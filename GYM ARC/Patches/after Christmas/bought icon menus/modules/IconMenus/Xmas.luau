@@ -17,6 +17,7 @@ local function robux(parent: Instance, name: string, price: number, size: number
 	Pieces.Icon("robux", Color3.new(1, 1, 1), { Name = "Robux", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, -size * 0.29 * #tostring(price) - 2, 0.5, -2), Size = UDim2.fromOffset(s, s), ZIndex = word.ZIndex, Parent = word.Parent })
 	return b
 end
+local asked = {} -- (you tapped Get: the big band comes when it is yours)
 -- one prize you get for candy canes. it: id, name, image, perk, price, color, state = "soon" | "save" | "ready" | "mine" | "worn", left (soon), step (Climb)
 local function prize(stage: Instance, api, ctx, it, x: number, w: number, have: number)
 	local face = M.Card(stage, "Prize" .. it.id, x, 66, w, 308, Color3.fromHex(it.color), true, nil, { calm = it.state == "soon", at = { w / 2, 78 } })
@@ -29,7 +30,16 @@ local function prize(stage: Instance, api, ctx, it, x: number, w: number, have: 
 		set(have / it.price)
 		M.Text(face, if it.state == "ready" then "Ready!" else ctx.format(math.min(have, it.price)) .. " / " .. ctx.format(it.price), 16, 18, 220, w - 36)
 	end
-	local function go() api.once("prize" .. it.id, function() ctx.use(it.id) end) end
+	if asked[it.id] and (it.state == "mine" or it.state == "worn") then
+		asked[it.id] = nil
+		if M.Skin() then require(script.Parent.Motion).Band(it.name .. "!", Color3.fromHex(it.color)) end
+	end
+	local function go()
+		api.once("prize" .. it.id, function()
+			if it.state == "ready" then asked[it.id] = true end
+			ctx.use(it.id)
+		end)
+	end
 	local by, bh = 246, 50
 	if it.state == "soon" then M.Button(face, "Soon", "off", "In " .. it.left, 22, 16, by, w - 32, bh)
 	elseif it.state == "worn" then

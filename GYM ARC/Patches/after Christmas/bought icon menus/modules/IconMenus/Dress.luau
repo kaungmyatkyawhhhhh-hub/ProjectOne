@@ -469,6 +469,10 @@ end
 local BARE = { pill = true, chip = true }
 local SURFACE = { card = true, card_selected = true, card_gold = true, banner_gold = true, well = true }
 function Dress.Theme(Theme)
+	-- (every button of the game: 5 % nearer under the mouse, 92 % when pressed; the cards of a window come one after the other)
+	Theme.Motion.HoverScale, Theme.Motion.PressScale = 1.05, 0.92
+	local fadeWindow = Theme.FadeWindow
+	function Theme.FadeWindow(root, visible, time, cascade) return fadeWindow(root, visible, time, if visible and cascade == false and not Theme.ReducedMotion() then true else cascade) end
 	function Theme.TextDepth() end
 	function Theme.Uppercase(label) label:SetAttribute("Upper", true) end
 	local setPiece = Theme.SetPiece
@@ -762,6 +766,7 @@ local function tidy(item: Instance)
 end
 
 function Dress.Kit(Kit, Theme)
+	require(script.Parent.Motion).Start(Kit)
 	local you = game:GetService("Players").LocalPlayer
 	if you then
 		-- (Tilt needs Kit, and Kit is only being loaded now)
@@ -783,6 +788,7 @@ function Dress.Kit(Kit, Theme)
 	function Kit.Modal(spec)
 		local modal = modalOf(spec)
 		Dress.Window(modal)
+		require(script.Parent.Tilt).Old(modal)
 		return modal
 	end
 	local calm = Kit.Calm

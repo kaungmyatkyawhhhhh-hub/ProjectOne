@@ -78,6 +78,7 @@ function M.Skin(): boolean return M.On("Skin") end
 ------------------------------------------------------------------ the steel look's plates (no strokes: a picture's edge stays smooth when the window tilts)
 local Paint = require(script.Paint)
 Paint.Use(Glow.New)
+local Motion = require(script.Motion)
 local INK, LETTERS = Paint.Ink, Paint.Look.Letters
 local seq, hex, plate, box = Paint.Seq, Paint.Hex, Paint.Plate1, Paint.Box
 -- the whole card: look { calm = done or waiting, brown = the darker orange of the growth card, picked, at = { cx, cy } of its picture (false = none), w, h, k = size of its lines, r = its corner }
@@ -115,10 +116,11 @@ function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number,
 	local part = New("Frame", { Name = "Share", Size = UDim2.fromScale(0, 1) }, room)
 	plate(part, "Fill", 1.5, 0, 0, 0, 0, if color == M.Color.Green then hex("#8DFFBD", "#16A957") elseif color == M.Color.Orange then hex("#FFD98A", "#FF7A1A") else seq(color:Lerp(M.Color.White, 0.45), color:Lerp(INK, 0.12)))
 	local least = 2 * 1.5 / math.max(w - 2 * e, 1)
+	local key = (if parent.Parent then parent.Parent.Name else "") .. "|" .. x .. "|" .. y
 	return track, function(share: number)
 		share = math.clamp(share, 0, 1)
 		part.Visible = share > 0.004
-		part.Size = UDim2.fromScale(math.max(share, least), 1)
+		Motion.Fill(part, key, share, least)
 	end
 end
 -- a line beside the tabs (Daily): two rows where the bright look has less room
@@ -139,7 +141,7 @@ local function press(button: GuiButton, face: GuiObject, w: number)
 		end
 		if dark then dark.Visible = down end
 		if light then light.Visible = over and not down end
-		local want = if down then math.max(1 - 10 / w, 0.86) elseif over then math.min(1 + 8 / w, 1.05) else 1
+		local want = if down then Motion.Press elseif over then math.min(1 + 8 / w, 1.05) else 1
 		TweenService:Create(scale, TweenInfo.new(if down then 0.06 else 0.22, if down then Enum.EasingStyle.Quad else Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = want }):Play()
 	end
 	button.InputBegan:Connect(function(input)
@@ -158,14 +160,14 @@ local function press(button: GuiButton, face: GuiObject, w: number)
 	end)
 end
 M.Press = press
--- the cards of a window jump up one after the other, left to right (0.3 s in all, taps work at once)
+-- the cards of a window jump up one after the other, left to right (0.05 s apart, taps work at once)
 function M.PopIn(root: Instance)
 	local n = 0
 	for _, face in ipairs(root:GetDescendants()) do
 		if face:IsA("GuiObject") and face:GetAttribute("Pop") and n < 40 then
 			local scale = face:FindFirstChildOfClass("UIScale") or New("UIScale", { Name = "Pop" }, face)
-			scale.Scale = 0.72
-			TweenService:Create(scale, TweenInfo.new(0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, math.min(n * 0.018, 0.22)), { Scale = 1 }):Play()
+			scale.Scale = 0.8
+			TweenService:Create(scale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, math.min(n * 0.05, 0.4)), { Scale = 1 }):Play()
 			n += 1
 		end
 	end
@@ -189,7 +191,9 @@ function M.Icon(parent: Instance, art: string?, x: number, y: number, s: number,
 	local p: { [string]: any } = { Name = "Icon", Image = "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(s, s) }
 	if art and art ~= "" then p.Image = if string.find(art, "rbx", 1, true) then art else IconArt.Get(art) or "" end
 	for key, value in pairs(props or {}) do p[key] = value end
-	return New("ImageLabel", p, parent)
+	local icon = New("ImageLabel", p, parent)
+	if s >= 40 and p.Name ~= "TitleIcon" and M.Skin() then Motion.Float(icon, math.min(s / 20, 5)) end -- (stands a little in front of its card)
+	return icon
 end
 -- (on bright cards: numbers yellow, light blue and light green words white)
 local SKINWORD = { ffd84a = Color3.fromHex("#FFE14F"), ffb35c = Color3.fromHex("#FFD35C"), ["8fd0ff"] = Color3.new(1, 1, 1), ["7dffb0"] = Color3.new(1, 1, 1), c3c8d2 = Color3.fromHex("#DFE4EE") }
@@ -446,6 +450,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 	if spec.have then
 		M.Icon(stage, "coins", tx + 1, 12, 32)
 		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, M.Color.Coin, LEFT, { Name = "Amount" })
+		Motion.Money(api.have)
 	end
 	local close, face = M.Tap(stage, "Close", 782, 0, 54, 54, function() api.click() api.shut() end)
 	M.Plate(face, "red", 54)
@@ -519,6 +524,7 @@ function M.Window(modal, spec)
 	function api.open()
 		if opened then return end
 		opened, drawn, busy = true, nil, {}
+		Motion.Fresh()
 		turn += 1
 		local mine = turn
 		build()
@@ -653,6 +659,7 @@ function Daily.Start(ctx)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
 	end
 	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
+	local asked = false -- (you tapped Get: the big band comes when the server says yes)
 	local function workout(stage, api)
 		M.Hint(stage, "New in " .. ctx.left(), api.tabsEnd)
 		local re = ctx.reroll()
@@ -681,7 +688,11 @@ function Daily.Start(ctx)
 			if task.item then M.Icon(card, task.item, 498, 9, 54, clear) end
 		end
 		local bonus = ctx.bonus()
-		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil, { calm = bonus.taken })
+		if asked and bonus.taken then
+			asked = false
+			if M.Skin() then require(script.Parent.Motion).Band("All done!", C.Gold) end
+		end
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", function() asked = true ctx.claimBonus() end) end else nil, { calm = bonus.taken })
 		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then
@@ -1192,6 +1203,10 @@ end
 local BARE = { pill = true, chip = true }
 local SURFACE = { card = true, card_selected = true, card_gold = true, banner_gold = true, well = true }
 function Dress.Theme(Theme)
+	-- (every button of the game: 5 % nearer under the mouse, 92 % when pressed; the cards of a window come one after the other)
+	Theme.Motion.HoverScale, Theme.Motion.PressScale = 1.05, 0.92
+	local fadeWindow = Theme.FadeWindow
+	function Theme.FadeWindow(root, visible, time, cascade) return fadeWindow(root, visible, time, if visible and cascade == false and not Theme.ReducedMotion() then true else cascade) end
 	function Theme.TextDepth() end
 	function Theme.Uppercase(label) label:SetAttribute("Upper", true) end
 	local setPiece = Theme.SetPiece
@@ -1485,6 +1500,7 @@ local function tidy(item: Instance)
 end
 
 function Dress.Kit(Kit, Theme)
+	require(script.Parent.Motion).Start(Kit)
 	local you = game:GetService("Players").LocalPlayer
 	if you then
 		-- (Tilt needs Kit, and Kit is only being loaded now)
@@ -1506,6 +1522,7 @@ function Dress.Kit(Kit, Theme)
 	function Kit.Modal(spec)
 		local modal = modalOf(spec)
 		Dress.Window(modal)
+		require(script.Parent.Tilt).Old(modal)
 		return modal
 	end
 	local calm = Kit.Calm
@@ -2039,6 +2056,254 @@ function More.Start(ctx)
 end
 return More
 ]=] },
+	{ function() return S.UI.IconMenus end, "Motion", [=[
+-- IconMenus.Motion: what moves in every window. The ideas are the owner's tower defense menus (24 Dec), the code is ours.
+-- One light over the ONE main button every 3 s, pictures that float against the tilt, bars that fill, coins that fly from your tap to your money, a big band.
+-- Reduced Motion: nothing moves by itself. Slow device (under 38 frames): only what answers a tap. One loop for the whole game.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local UI = script.Parent.Parent
+local IconArt = require(UI.Parent.Config.IconArt)
+local Paint = require(script.Parent.Paint)
+local INK, WHITE = Color3.fromHex(Paint.Look.Ink), Color3.new(1, 1, 1)
+
+local Motion = { Every = 3, Coins = 7, Hover = 1.05, Press = 0.92 }
+local beat = 1 / 60 -- (how long a frame takes, on average)
+local function New(class: string, props: { [string]: any }, parent: Instance?): any
+	local item = Instance.new(class)
+	if item:IsA("GuiObject") then item.BackgroundTransparency, item.BorderSizePixel = 1, 0 end
+	for key, value in pairs(props) do (item :: any)[key] = value end
+	item.Parent = parent
+	return item
+end
+function Motion.Still(): boolean return require(UI.Theme).ReducedMotion() == true end
+function Motion.Rich(): boolean return beat < 1 / 38 and not Motion.Still() end
+local function go(item: Instance, seconds: number, goal, style: Enum.EasingStyle?, way: Enum.EasingDirection?, wait: number?): Tween
+	local tween = TweenService:Create(item, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, way or Enum.EasingDirection.Out, 0, false, wait or 0), goal)
+	tween:Play()
+	return tween
+end
+
+-- the window that is open now: the tilted plate, or a flat one
+function Motion.Open(): Instance?
+	local player = Players.LocalPlayer
+	local all = player and player:FindFirstChildOfClass("PlayerGui")
+	if not all then return nil end
+	local tilted = all:FindFirstChild("MenuPlate")
+	if tilted then return tilted end
+	if player:GetAttribute("WindowOpen") ~= true then return nil end
+	for _, gui in ipairs(all:GetChildren()) do if gui:IsA("ScreenGui") and gui.Enabled and gui:GetAttribute("KitWindow") then return gui end end
+	return nil
+end
+local function shown(item: Instance?, root: Instance): boolean
+	while item and item ~= root do
+		if item:IsA("GuiObject") and not item.Visible then return false end
+		item = item.Parent
+	end
+	return item == root
+end
+
+------------------------------------------------------------------ the light over the one main button
+-- the green button that is clearly the biggest (three equal ones, or a page of switches: none is the main one)
+function Motion.Main(root: Instance): GuiObject?
+	local best, most, second = nil, 0, 0
+	for _, face in ipairs(root:GetDescendants()) do
+		if face:GetAttribute("Go") == true and face:IsA("GuiObject") and shown(face, root) then
+			if face.Parent and face.Parent.Name == "Main" then return face end
+			local size = face.AbsoluteSize.X * face.AbsoluteSize.Y
+			if size > most then best, most, second = face, size, most elseif size > second then second = size end
+		end
+	end
+	return if most > second * 1.15 then best else nil
+end
+function Motion.Sweep(face: GuiObject)
+	local light = New("Frame", { Name = "Shine", BackgroundColor3 = WHITE, BackgroundTransparency = 0, Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), ZIndex = 30001 }, face)
+	local fade = New("UIGradient", { Rotation = 18, Offset = Vector2.new(-1, 0), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 1), NumberSequenceKeypoint.new(0.5, 0.45), NumberSequenceKeypoint.new(0.6, 1), NumberSequenceKeypoint.new(1, 1) }) }, light)
+	go(fade, 0.8, { Offset = Vector2.new(1, 0) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Connect(function() light:Destroy() end)
+end
+
+------------------------------------------------------------------ pictures float against the tilt (Tilt asks each frame)
+local floats = setmetatable({}, { __mode = "k" })
+function Motion.Float(item: GuiObject, by: number) floats[item] = { by = by } end
+function Motion.Drift(gui: Instance, x: number, y: number)
+	for item, f in pairs(floats) do
+		if item:IsDescendantOf(gui) then
+			if item.Position ~= f.last then f.at = item.Position end -- (somebody else moved it: that is its place now)
+			item.Position = f.at + UDim2.fromOffset(-x * f.by, -y * f.by * 0.7)
+			f.last = item.Position
+		end
+	end
+end
+
+------------------------------------------------------------------ bars fill smoothly: from what they showed before; from nothing when the window opens
+local shares, running = {}, setmetatable({}, { __mode = "k" })
+function Motion.Fresh() table.clear(shares) end
+function Motion.Fill(part: GuiObject, key: string, share: number, least: number)
+	local from = shares[key] or 0
+	shares[key] = share
+	local goal = UDim2.fromScale(math.max(share, least), 1)
+	if running[part] then running[part]:Cancel() running[part] = nil end
+	if math.abs(share - from) < 0.01 or Motion.Still() then part.Size = goal return end
+	part.Size = UDim2.fromScale(math.max(from, least), 1)
+	running[part] = go(part, 0.45, { Size = goal })
+end
+
+------------------------------------------------------------------ money
+-- where the last tap or click was, in pixels of the whole screen
+local tap, tapped = Vector2.zero, -10
+local function layer(): (Instance, Vector2)
+	local open = Motion.Open()
+	if open and open.Name == "MenuPlate" then return open, Vector2.zero end -- (it tilts with the window)
+	local all = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local gui = all:FindFirstChild("MenuMotion")
+	if not gui then
+		gui = New("ScreenGui", { Name = "MenuMotion", DisplayOrder = 90, ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+		gui:SetAttribute("Dressed", true)
+		gui.Parent = all
+	end
+	return gui, gui.AbsolutePosition
+end
+-- your money in the open window: the number in the title bar
+local function purse(root: Instance?): Vector2?
+	for _, name in ipairs({ "Amount", "Coins" }) do
+		local item = root and root:FindFirstChild(name, true)
+		if item and item:IsA("GuiObject") and shown(item, root :: Instance) and item.AbsoluteSize.X > 0 then
+			local corner = if (root :: Instance).Name == "MenuPlate" then Vector2.zero else (root :: any).AbsolutePosition
+			return item.AbsolutePosition - corner + Vector2.new(if name == "Amount" then -14 else 14, item.AbsoluteSize.Y / 2)
+		end
+	end
+	return nil
+end
+local flew = -10
+-- coins jump out of the place you tapped and fly to your money; a window that shows no money: they jump up and fade
+function Motion.Fly(from: Vector2?)
+	if os.clock() - flew < 1 then return end
+	flew = os.clock()
+	if Motion.Still() then return end
+	local at, home, to = from or tap, layer(), purse(Motion.Open())
+	local s = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 420, 1, 1.8)
+	for i = 1, if beat < 1 / 38 then Motion.Coins else 3 do
+		local coin = New("ImageLabel", { Name = "FlyCoin", Image = IconArt.Get("coins") or "", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(at.X, at.Y), Size = UDim2.fromOffset(26 * s, 26 * s), ZIndex = 32000 }, home)
+		local out = at + Vector2.new(math.random(-46, 46), math.random(-44, 14)) * s
+		go(coin, 0.16, { Position = UDim2.fromOffset(out.X, out.Y) })
+		task.delay(0.16 + i * 0.03, function()
+			local last
+			if to then last = go(coin, 0.3, { Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(16 * s, 16 * s) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			else last = go(coin, 0.45, { Position = UDim2.fromOffset(out.X, out.Y - 60 * s), ImageTransparency = 1 }) end
+			last.Completed:Connect(function() coin:Destroy() end)
+		end)
+	end
+end
+-- "+2K" rises from the tap
+function Motion.Plus(text: string)
+	local home = layer()
+	local s = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 420, 1, 1.8)
+	local word = New("TextLabel", { Name = "Plus", Text = text, FontFace = Paint.Font, TextSize = 30 * s, TextColor3 = Color3.fromHex("#FFE14F"), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(tap.X, tap.Y - 34 * s), Size = UDim2.fromOffset(200, 40), ZIndex = 32001 }, home)
+	word:SetAttribute("KeepLook", true)
+	local edge = New("UIStroke", { Color = INK, Thickness = 2.4 * s, LineJoinMode = Enum.LineJoinMode.Round }, word)
+	if not Motion.Still() then go(word, 0.8, { Position = UDim2.fromOffset(tap.X, tap.Y - 74 * s) }) end
+	go(word, 0.3, { TextTransparency = 1 }, nil, nil, 0.7).Completed:Connect(function() word:Destroy() end)
+	go(edge, 0.3, { Transparency = 1 }, nil, nil, 0.7)
+end
+-- the number in the title bar counts up from what it showed last
+local last: number? = nil
+function Motion.Money(label: TextLabel)
+	local ok, now = pcall(function() return require(UI.Parent.ClientData).Get().coins end)
+	if not ok or type(now) ~= "number" then return end
+	local from, text = last, label.Text
+	last = now
+	if not from or from >= now or Motion.Still() then return end
+	task.spawn(function()
+		local short, began = require(UI.Kit).Short, os.clock()
+		while label.Parent do
+			local a = math.min((os.clock() - began) / 0.6, 1)
+			if a >= 1 then break end
+			label.Text = short(math.floor(from + (now - from) * (1 - (1 - a) ^ 2)))
+			RunService.RenderStepped:Wait()
+		end
+		if label.Parent then label.Text = text end
+	end)
+end
+
+------------------------------------------------------------------ the big band: opens from the middle, the word lands on it. Only for a big moment
+local turn = 0
+function Motion.Band(text: string, color: Color3)
+	turn += 1
+	local mine, all = turn, Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local old = all:FindFirstChild("MenuBand")
+	if old then old:Destroy() end
+	local gui = New("ScreenGui", { Name = "MenuBand", DisplayOrder = 95, ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+	gui:SetAttribute("Dressed", true)
+	gui.Parent = all
+	local s = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 420, 0.9, 1.8)
+	local still = Motion.Still()
+	local band = New("Frame", { Name = "Band", BackgroundColor3 = INK, BackgroundTransparency = 0.12, ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(if still then 1 else 0.2, 0, 0, 86 * s) }, gui)
+	New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(44 * s, 44 * s), Size = UDim2.fromScale(1, 1) }, band)
+	for _, y in ipairs({ 0, 1 }) do New("Frame", { Name = "Edge", BackgroundColor3 = color, BackgroundTransparency = 0, AnchorPoint = Vector2.new(0, y), Position = UDim2.fromScale(0, y), Size = UDim2.new(1, 0, 0, 5 * s), ZIndex = 2 }, band) end
+	local word = New("TextLabel", { Name = "Word", Text = text, FontFace = Paint.Font, TextSize = 48 * s, TextColor3 = WHITE, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.44, 5 * s), Size = UDim2.new(1, 0, 0, 60 * s), ZIndex = 3 }, gui)
+	New("UIStroke", { Color = INK, Thickness = 4 * s, LineJoinMode = Enum.LineJoinMode.Round }, word)
+	if not still then
+		local size = New("UIScale", { Scale = 1.5 }, word)
+		go(band, 0.2, { Size = UDim2.new(1, 0, 0, 86 * s) })
+		go(size, 0.2, { Scale = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	end
+	task.delay(1.4, function()
+		if mine ~= turn then return end
+		word:Destroy()
+		if not still then
+			go(band, 0.12, { Size = UDim2.new(0, 0, 0, 86 * s) })
+			task.wait(0.12)
+		end
+		gui:Destroy()
+	end)
+end
+
+------------------------------------------------------------------ once, when Kit is ready
+local started = false
+function Motion.Start(Kit)
+	if started or not RunService:IsClient() then return end
+	started = true
+	RunService.Heartbeat:Connect(function(dt) beat += (math.min(dt, 0.2) - beat) * 0.03 end)
+	UserInputService.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then tap, tapped = UserInputService:GetMouseLocation(), os.clock()
+		elseif input.UserInputType == Enum.UserInputType.Touch then tap, tapped = Vector2.new(input.Position.X, input.Position.Y) - game:GetService("GuiService"):GetInsetArea(Enum.ScreenInsets.None).Min, os.clock() end
+	end)
+	-- (a claim in an open window: the same coins, but to the money of that window)
+	local burst = Kit.CoinBurst
+	function Kit.CoinBurst(from)
+		if not Motion.Open() then return burst(from) end
+		Kit.LastCoinFly = os.clock()
+		Motion.Fly(if os.clock() - tapped < 2.5 then nil else workspace.CurrentCamera.ViewportSize / 2)
+	end
+	task.spawn(function()
+		local data = require(UI.Parent.ClientData)
+		local had = nil
+		data.Changed:Connect(function(path)
+			if type(path) ~= "table" or path[1] ~= "coins" then return end
+			local now = data.Get().coins
+			local more = if type(now) == "number" and type(had) == "number" then now - had else 0
+			had = now
+			if more > 0 and os.clock() - tapped < 2.5 and Motion.Open() then
+				Motion.Fly()
+				Motion.Plus("+" .. Kit.Short(more))
+			end
+		end)
+		local ok, now = pcall(function() return data.Get().coins end)
+		if ok then had = now end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(Motion.Every)
+			local root = if Motion.Rich() then Motion.Open() else nil
+			local face = root and Motion.Main(root)
+			if face then Motion.Sweep(face) end
+		end
+	end)
+end
+return Motion
+]=] },
 	{ function() return S.UI.IconMenus end, "Paint", [=[
 -- Paint: the steel look (owner's yes, 24 Dec): deep to bright colour, tread plate, a glowing rim, a black foot, a weight plate pressed in behind the
 -- picture, a black rubber window, chunky letters. Drawings and numbers: Art/UIKit/gym_steel_24dec. IconMenus draws the new windows with it and
@@ -2179,6 +2444,7 @@ function M.Card(face: Instance, color: Color3, w: number, h: number, look)
 end
 -- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)
+	face:SetAttribute("Go", if art == "green" then true else nil) -- (Motion looks for the one main button)
 	local k = math.clamp(h / 40, 0.55, 1)
 	steel(face, three(LOOK.Buttons[art] or LOOK.Buttons.glass), h * 3, h, { k = k, line = LOOK.Line.button, down = LOOK.Down.button, tread = LOOK.Tread.button, rim = if art == "off" then 0.3 else LOOK.Rim.button, rimK = 0.15 })
 end
@@ -2497,6 +2763,7 @@ local GlowUI = require(Shared.Config.GlowUI)
 local Glow = require(script.Parent.Parent.Glow)
 local Kit = require(script.Parent.Parent.Kit)
 local Layout = require(script.Parent.Parent.Layout)
+local Motion = require(script.Parent.Motion)
 
 local Tilt = {}
 Tilt.Max = { Mouse = Vector2.new(10, 7), Finger = Vector2.new(4, 3) } -- degrees: sideways, up and down
@@ -2625,6 +2892,10 @@ local function plate(size: Vector2, away: () -> ())
 		dim.Size = Vector3.new(8 * ax * Tilt.Away, 8 * ay * Tilt.Away, 0.05)
 		dim.CFrame = camera.CFrame * CFrame.new(0, 0, -Tilt.Away * 1.8)
 		dim.Transparency = 1 - 0.5 * math.clamp(t * 3, 0, 1) * (1 - out)
+		-- the pictures stand in front of their cards: they move against the turn (a finger has no mouse: a small slow sway)
+		if t > 1 and not ended and not held and Motion.Rich() then
+			if finger then Motion.Drift(gui, 0.5 * math.sin(t * 0.9), 0.4 * math.sin(t * 0.7 + 1)) else Motion.Drift(gui, now.X, now.Y) end
+		end
 		-- the title's picture floats a little
 		if not (icon and icon.Parent) then icon = gui:FindFirstChild("TitleIcon", true) end
 		if icon and t > 1 then icon.Rotation = (icon:GetAttribute("Lean") or 0) + math.sin((t - 1) * 1.1) * 5 end
@@ -2643,16 +2914,49 @@ local function plate(size: Vector2, away: () -> ())
 	return p
 end
 
+local function backdropOf(modal, on: boolean)
+	local back = modal.gui:FindFirstChild("Backdrop")
+	if back then back.Visible = on end
+	-- (flat screens always draw over a tilted window: UI/TopBar takes its row away while this is set)
+	open += if on then -1 else 1
+	Players.LocalPlayer:SetAttribute("MenuTilted", if open > 0 then true else nil)
+	calm(open > 0)
+end
+-- an older window hangs on the same plate: its whole root moves over when it opens and back when it is closed
+-- FLAT: your live body stands beside these two (the plate's dark sheet would lie over it); the admin's panel stays plain
+local FLAT = { MusclesScreen = true, GeneticsScreen = true, AdminPanel = true }
+function Tilt.Old(modal)
+	local gui, root = modal.gui, modal.root
+	if FLAT[gui.Name] then return end
+	local p = nil
+	local function back()
+		local was = p
+		if not was then return end
+		p = nil
+		root.Parent = gui
+		backdropOf(modal, true)
+		was.destroy()
+	end
+	local function look()
+		if not gui.Enabled then return back() end
+		if p or not modal.isOpen() or not root.Visible or not Tilt.Wanted() or Tilt.Pointing(gui.Name) then return end
+		for _, item in ipairs(gui:GetChildren()) do if item:IsA("Frame") and string.sub(item.Name, 1, 4) == "Icon" then return end end -- (a new window has its own plate)
+		local size = Layout.Screen()
+		p = plate(size, function() modal.close() end)
+		root.ZIndex, root.Parent = 5, p.gui
+		backdropOf(modal, false)
+	end
+	gui:GetPropertyChangedSignal("Enabled"):Connect(look)
+	Layout.OnViewport(function()
+		if not p then return end
+		p.size = Layout.Screen()
+		p.gui.CanvasSize = p.size
+	end)
+end
+
 function Tilt.Attach(modal, holder: Frame, shut: () -> ())
 	local api, p, flat = {}, nil, false
-	local function backdrop(on: boolean)
-		local back = modal.gui:FindFirstChild("Backdrop")
-		if back then back.Visible = on end
-		-- (flat screens always draw over a tilted window: UI/TopBar takes its row away while this is set)
-		open += if on then -1 else 1
-		Players.LocalPlayer:SetAttribute("MenuTilted", if open > 0 then true else nil)
-		calm(open > 0)
-	end
+	local function backdrop(on: boolean) backdropOf(modal, on) end
 	function api.active(): boolean return p ~= nil end
 	-- fresh = the window opens now (else it is drawn again: a flat one stays flat until it closes)
 	function api.start(fresh: boolean, tab: string?)
@@ -2828,6 +3132,7 @@ local function robux(parent: Instance, name: string, price: number, size: number
 	Pieces.Icon("robux", Color3.new(1, 1, 1), { Name = "Robux", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, -size * 0.29 * #tostring(price) - 2, 0.5, -2), Size = UDim2.fromOffset(s, s), ZIndex = word.ZIndex, Parent = word.Parent })
 	return b
 end
+local asked = {} -- (you tapped Get: the big band comes when it is yours)
 -- one prize you get for candy canes. it: id, name, image, perk, price, color, state = "soon" | "save" | "ready" | "mine" | "worn", left (soon), step (Climb)
 local function prize(stage: Instance, api, ctx, it, x: number, w: number, have: number)
 	local face = M.Card(stage, "Prize" .. it.id, x, 66, w, 308, Color3.fromHex(it.color), true, nil, { calm = it.state == "soon", at = { w / 2, 78 } })
@@ -2840,7 +3145,16 @@ local function prize(stage: Instance, api, ctx, it, x: number, w: number, have: 
 		set(have / it.price)
 		M.Text(face, if it.state == "ready" then "Ready!" else ctx.format(math.min(have, it.price)) .. " / " .. ctx.format(it.price), 16, 18, 220, w - 36)
 	end
-	local function go() api.once("prize" .. it.id, function() ctx.use(it.id) end) end
+	if asked[it.id] and (it.state == "mine" or it.state == "worn") then
+		asked[it.id] = nil
+		if M.Skin() then require(script.Parent.Motion).Band(it.name .. "!", Color3.fromHex(it.color)) end
+	end
+	local function go()
+		api.once("prize" .. it.id, function()
+			if it.state == "ready" then asked[it.id] = true end
+			ctx.use(it.id)
+		end)
+	end
 	local by, bh = 246, 50
 	if it.state == "soon" then M.Button(face, "Soon", "off", "In " .. it.left, 22, 16, by, w - 32, bh)
 	elseif it.state == "worn" then

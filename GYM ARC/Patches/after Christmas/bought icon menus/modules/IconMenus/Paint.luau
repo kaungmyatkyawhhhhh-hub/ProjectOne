@@ -137,6 +137,7 @@ function M.Card(face: Instance, color: Color3, w: number, h: number, look)
 end
 -- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)
+	face:SetAttribute("Go", if art == "green" then true else nil) -- (Motion looks for the one main button)
 	local k = math.clamp(h / 40, 0.55, 1)
 	steel(face, three(LOOK.Buttons[art] or LOOK.Buttons.glass), h * 3, h, { k = k, line = LOOK.Line.button, down = LOOK.Down.button, tread = LOOK.Tread.button, rim = if art == "off" then 0.3 else LOOK.Rim.button, rimK = 0.15 })
 end
