@@ -695,12 +695,13 @@ end
 -- plus `back`: everything it made (destroy it to close)
 function PackKit.open(parent: Instance, title: string, onClose: () -> (), size: { w: number, h: number }?): any
 	local back = new("Frame", { Name = "Screen", BackgroundColor3 = PackKit.INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, Active = true, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = parent })
-	local win = PackKit.window({ Parent = back }, title, onClose, size)
+	-- (a holder moves, not the window: a screen may put its window somewhere else)
+	local holder = new("Frame", { Name = "Holder", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = back })
+	local win = PackKit.window({ Parent = holder }, title, onClose, size)
 	win.back = back
 	if not GuiService.ReducedMotionEnabled then
-		local home = win.frame.Position
-		win.frame.Position = home + UDim2.fromOffset(0, 14)
-		TweenService:Create(win.frame, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = home }):Play()
+		holder.Position = UDim2.fromOffset(0, 14)
+		TweenService:Create(holder, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.new() }):Play()
 	end
 	return win
 end

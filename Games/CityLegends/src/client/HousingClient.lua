@@ -539,7 +539,10 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	end)
 	local f, body = panel("CLAIM LOT " .. lot.number, TIER_NAME[tier] .. " TIER · PICK A HOUSE TO PUT HERE", 420, 420)
 	f.AnchorPoint = Vector2.new(0, 0.5)
-	f.Position = UDim2.new(0, 20, 0.5, 0)
+	f.Position = UDim2.new(0, 34, 0.5, 4)
+	if screen then
+		screen.BackgroundTransparency = 1 -- (the house stands beside it)
+	end
 	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -62), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ZIndex = 73, Parent = body }, {
 		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})

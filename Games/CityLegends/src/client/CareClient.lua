@@ -194,7 +194,7 @@ end
 local function drawFuel(st: any)
 	local unit = if st.electric then "kWh" else "L"
 	local have = math.floor(st.f * st.tank + 0.5)
-	local card = sheet(460, 300, if st.electric then "RIVIERA FUEL · CHARGER" else "RIVIERA FUEL", st.name)
+	local card = sheet(460, 300, if st.electric then "CHARGER" else "FUEL STATION", st.name)
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(1, -40, 1, -86), Parent = card })
 	meter(body, 0, if st.electric then "Battery" else "Tank", st.f, string.format("%d / %d %s", have, st.tank, unit))
 	local price = if st.freeFill then "FREE" else money(st.fill)
