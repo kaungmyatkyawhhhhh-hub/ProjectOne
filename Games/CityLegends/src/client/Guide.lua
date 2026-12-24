@@ -2,8 +2,8 @@
 	Guide (client; owner approved 24 Nov 2026: "the first 5 minutes for new players"; vault
 	"City Legends/2026-11-24 First 5 minutes for new players.md"; server/Guide.lua keeps the step)
 	Runs only while the player attribute "Guide" is set (a new save). One hint pill at a time, in the
-	StartPrompt's style (UI kit: panel, accent outline, pulsing accent badge) at the top middle under the
-	level / job bars (the road and the car stay clear), never over a menu, a screen, the start-up
+	StartPrompt's style (PackKit: outlined tile, pulsing gold square, red X) at the top middle under the
+	job bar (the road and the car stay clear), never over a menu, a screen, the start-up
 	prompt, a popup or a toast:
 	  1  the menu's own "Pick your first car" does the talking (no pill)
 	  2  car out -> the Delivery job is taken for you (JobsClient then shows the dispatch label, the
@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
@@ -30,7 +31,6 @@ local MainMenu = require(script.Parent:WaitForChild("MainMenu")) :: any
 local GoalsClient = require(script.Parent:WaitForChild("GoalsClient")) :: any
 
 local player = Players.LocalPlayer
-local Theme = Config.Theme
 local kit = UI.kit
 
 local Guide = {}
@@ -44,7 +44,7 @@ local pill: Frame? = nil
 local pillText: TextLabel
 local arrow: Frame
 local goalMark: Frame
-local badge: Frame
+local badge: any
 local tapArea: TextButton
 local onTap: (() -> ())? = nil
 local topSlot = UDim2.new()
@@ -97,21 +97,19 @@ local function build()
 			Parent = arrow,
 		}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
 	end
-	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = badge })
-	kit.icon("flag", goalMark, s - 8, Theme.Panel) -- (the GOALS button's icon)
-	pillText = label({
-		Text = "",
-		TextSize = if touch then 16 else 19,
+	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3, Parent = badge })
+	kit.icon("flag", goalMark, s - 10, Pack.INK)
+	pillText = Pack.text("", if touch then 14 else 26, 0, {
 		TextScaled = true, -- (a long drop name: smaller, never cut)
 		TextWrapped = false, -- (one line: wrapped it went to two small lines)
-		Font = Enum.Font.GothamBold,
-		TextColor3 = Theme.Text,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(h + 2, 0),
-		Size = UDim2.new(1, -(h + 2) - 40, 1, 0),
+		Size = UDim2.new(1, -(h + 2) - h * 0.6, 0.94, 0),
+		ZIndex = 2,
 		Parent = f,
-	}, { new("UITextSizeConstraint", { MaxTextSize = if touch then 16 else 19, MinTextSize = 10 }) })
-	tapArea = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, -38, 1, 0), Parent = f })
+	})
+	new("UITextSizeConstraint", { MaxTextSize = if touch then 17 else 31, MinTextSize = 11, Parent = pillText })
+	tapArea = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, -38, 1, 0), ZIndex = 4, Parent = f })
 	tapArea.Activated:Connect(function()
 		if onTap then
 			onTap()
@@ -121,16 +119,14 @@ local function build()
 	local x = new("TextButton", {
 		Name = "Skip",
 		Text = "",
-		AutoButtonColor = true,
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.fromOffset(26, 26),
-		BackgroundColor3 = Theme.Danger,
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, 10, 0, -10),
+		Size = UDim2.fromOffset(h, h),
+		ZIndex = 5,
 		Parent = f,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	for _, r in { 45, -45 } do
-		new("Frame", { BackgroundColor3 = Theme.Text, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(13, 3), Rotation = r, Parent = x }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	end
+	})
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Rotation = 4, Size = UDim2.fromOffset(h * 0.62, h * 0.62), ZIndex = 6, Parent = x })
 	x.Activated:Connect(function()
 		f.Visible = false
 		player:SetAttribute("GuideSkipped", true) -- (hides it at once; the server's answer clears "Guide")
@@ -170,8 +166,9 @@ local function show(text: string, target: Vector3?, tap: (() -> ())?, low: boole
 	pp.Position = if low then UDim2.new(0.5, 0, 0.66, 0) else topSlot
 	-- (26 Nov, modern-HUD study: keep the middle third of a phone clear) while you drive on a phone the level and job
 	-- bars hide (UI.setSpeed), so the pill takes their place at the top edge instead of sitting over the road
-	if not low and UI.isTouch and UI.topBarsHidden() then
-		pp.Position = UDim2.new(0.5, 0, 0, 10)
+	-- (24 Dec: on every device, and whenever no job bar is up)
+	if not low and UI.topBarsHidden() then
+		pp.Position = UDim2.new(0.5, 0, 0, if UI.isTouch then 12 else 24)
 	end
 	pillText.Text = text
 	onTap = tap
@@ -183,7 +180,7 @@ local function show(text: string, target: Vector3?, tap: (() -> ())?, low: boole
 		local v = cam.CFrame:VectorToObjectSpace(target - cam.CFrame.Position)
 		arrow.Rotation = math.deg(math.atan2(v.X, -v.Z))
 	end
-	badge.BackgroundTransparency = 0.25 - 0.25 * math.cos(os.clock() * 4) -- (the StartPrompt's pulse)
+	badge.ImageTransparency = 0.2 - 0.2 * math.cos(os.clock() * 4) -- (the StartPrompt's pulse)
 	local p = pill :: Frame
 	p.Visible = player:GetAttribute("GuideSkipped") ~= true and not blocked()
 end
@@ -348,7 +345,7 @@ function Guide.init()
 					local v = cam.CFrame:VectorToObjectSpace(target - cam.CFrame.Position)
 					arrow.Rotation = math.deg(math.atan2(v.X, -v.Z))
 				end
-				badge.BackgroundTransparency = 0.25 - 0.25 * math.cos(os.clock() * 4)
+				badge.ImageTransparency = 0.2 - 0.2 * math.cos(os.clock() * 4)
 			end
 			return
 		end

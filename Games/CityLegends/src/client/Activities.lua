@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 
@@ -183,65 +184,48 @@ local function buildHud()
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 11
 	gui.Parent = player:WaitForChild("PlayerGui")
-	card = Instance.new("Frame")
-	card.Name = "RunCard" -- (GoalsClient hides its tracker while this shows: same spot)
-	card.AnchorPoint = Vector2.new(1, 0)
-	card.Position = UDim2.new(1, -24, 0, 170)
-	card.Size = UDim2.fromOffset(250, 86)
-	card.BackgroundColor3 = Theme.Panel
-	card.BackgroundTransparency = 0.1
-	card.Visible = false
-	card.Parent = gui
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 12)
-	c.Parent = card
-	local st = Instance.new("UIStroke")
-	st.Color = Color3.fromRGB(255, 160, 40)
-	st.Thickness = 1.5
-	st.Parent = card
-	local function lbl(y: number, h: number, size: number, font: Enum.Font, color: Color3): TextLabel
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Position = UDim2.fromOffset(14, y)
-		t.Size = UDim2.new(1, -28, 0, h)
-		t.Font = font
-		t.TextSize = size
-		t.TextColor3 = color
-		t.TextXAlignment = Enum.TextXAlignment.Left
-		t.Parent = card
-		return t
+	-- (24 Dec) outlined words under the round map, right-aligned like the goal it stands in for: what, the time, what counts
+	local touch = UI.isTouch
+	card = Pack.scaled({
+		Name = "RunCard", -- (GoalsClient hides its tracker while this shows: same spot)
+		AnchorPoint = Vector2.new(1, 0),
+		Position = if touch then UDim2.new(1, -14, 0, 117) else UDim2.new(1, -36, 0, 268),
+		Size = if touch then UDim2.fromOffset(230, 62) else UDim2.fromOffset(440, 120),
+		Visible = false,
+		Parent = gui,
+	})
+	local function lbl(y: number, h: number, size: number, outline: number, color: Color3): TextLabel
+		return Pack.text("", size, outline, { TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), Parent = card })
 	end
-	cardTitle = lbl(6, 18, 13, Enum.Font.GothamBlack, Color3.fromRGB(255, 170, 60))
-	cardTime = lbl(24, 36, 32, Enum.Font.GothamBlack, Color3.new(1, 1, 1))
-	cardSub = lbl(60, 20, 13, Enum.Font.GothamBold, Theme.SubText)
+	cardTitle = lbl(0, if touch then 16 else 28, if touch then 12.5 else 22, if touch then 3.6 else 6, Pack.GOLD)
+	cardTime = lbl(if touch then 15 else 27, if touch then 28 else 54, if touch then 25 else 48, if touch then 5 else 9, Pack.WHITE)
+	cardSub = lbl(if touch then 44 else 82, if touch then 16 else 28, if touch then 12 else 21, if touch then 3.6 else 6, Pack.WHITE)
 	-- (2026-11-03) in a race lobby: each racer's car class badge, under the card's text
 	racersRow = Instance.new("Frame")
 	racersRow.Name = "Racers"
 	racersRow.BackgroundTransparency = 1
-	racersRow.Position = UDim2.fromOffset(14, 84)
-	racersRow.Size = UDim2.new(1, -28, 0, 20)
+	racersRow.Position = UDim2.new(0, 0, 1, if touch then 2 else 6)
+	racersRow.Size = UDim2.new(1, 0, 0, if touch then 20 else 34)
 	racersRow.Visible = false
 	racersRow.Parent = card
 	local rl = Instance.new("UIListLayout")
 	rl.FillDirection = Enum.FillDirection.Horizontal
+	rl.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	rl.Padding = UDim.new(0, 6)
 	rl.Wraps = true
 	rl.Parent = racersRow
 	-- closeable (owner, 2026-10-23): hides the card; the run carries on (the arrow still points)
 	local close = Instance.new("TextButton")
-	close.AnchorPoint = Vector2.new(0.5, 0.5)
-	close.Position = UDim2.new(1, -4, 0, 4)
-	close.Size = UDim2.fromOffset(24, 24)
-	close.BackgroundColor3 = Theme.Panel
-	close.Font = Enum.Font.GothamBlack
-	close.Text = "X"
-	close.TextSize = 12
-	close.TextColor3 = Color3.fromRGB(255, 120, 120)
+	close.Name = "Close"
+	close.BackgroundTransparency = 1
+	close.Text = ""
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, if touch then -92 else -190, 0, if touch then 8 else 22)
+	close.Size = if touch then UDim2.fromOffset(44, 42) else UDim2.fromOffset(56, 56)
 	close.Parent = card
-	local ck = Instance.new("UICorner")
-	ck.CornerRadius = UDim.new(0.5, 0)
-	ck.Parent = close
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = 4, Size = if touch then UDim2.fromOffset(22, 22) else UDim2.fromOffset(38, 38), Parent = close })
 	close.Activated:Connect(function()
+		Audio.click()
 		card.Visible = false
 	end)
 	big = Instance.new("TextLabel")
@@ -359,7 +343,6 @@ local function endRun()
 	lobbyRace = nil
 	racers = 1
 	card.Visible = false
-	card.Size = UDim2.fromOffset(250, 86)
 	racersRow.Visible = false
 	racersKey = ""
 	arrow.Visible = false
@@ -379,26 +362,13 @@ local function cancel(reason: string)
 	UI.toast(reason, Theme.Warning)
 end
 
--- the race / delivery card sits under the minimap (top right), and on touch under the daily gift too
+-- the race / delivery words sit under the minimap (top right), where the goal was
 local function showCard()
 	local map = player.PlayerGui:FindFirstChild("Minimap")
 	local bottom = if map then map:GetAttribute("Bottom") else nil
-	local y = (if type(bottom) == "number" then bottom else 230) + 12
-	if UI.isTouch then
-		-- (24 Nov, first-5 test: under the minimap it lay on the GAS / BRAKE pedals) top left, beside the
-		-- icon column, a little smaller
-		card.AnchorPoint = Vector2.new(0, 0)
-		card.Position = UDim2.fromOffset(64, 52)
-		if not card:FindFirstChild("TouchScale") then
-			local sc = Instance.new("UIScale")
-			sc.Name = "TouchScale"
-			sc.Scale = 0.8
-			sc.Parent = card
-		end
-		card.Visible = true
-		return
+	if type(bottom) == "number" then
+		card.Position = UDim2.new(1, card.Position.X.Offset, 0, bottom + (if UI.isTouch then 5 else 12) * Pack.scaleNow())
 	end
-	card.Position = UDim2.new(1, -24, 0, y)
 	card.Visible = true
 end
 
@@ -857,11 +827,10 @@ local function update(dt: number)
 				end
 			end
 			for i, c in classes do
-				local _, set = UI.kit.classBadge({ Height = 20, LayoutOrder = i, Parent = racersRow })
-				set(tostring(c[1]), tonumber(c[2]) or 0)
+				local _, set = Pack.classBadge(if UI.isTouch then 18 else 32, { LayoutOrder = i, Parent = racersRow })
+				set(tostring(c[1]), tonumber(c[2]) or 0, Config.CarClasses.Colors[tostring(c[1])])
 			end
 			racersRow.Visible = #classes > 0
-			card.Size = UDim2.fromOffset(250, if #classes > 0 then 112 else 86)
 		end
 		return
 	end

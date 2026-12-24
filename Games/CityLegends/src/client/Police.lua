@@ -19,6 +19,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -79,7 +80,8 @@ local function buildHud()
 		l.TextSize = 30
 		l.TextColor3 = Color3.fromRGB(255, 255, 255)
 		l.TextTransparency = 0.75
-		l.TextStrokeTransparency = 0.4
+		-- (24 Dec) the HUD's thick black outline
+		Pack.new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 2 else 3, Parent = l })
 		l.Parent = row
 		stars[i] = l
 	end
@@ -94,7 +96,7 @@ local function buildHud()
 	chaseLabel.Font = Enum.Font.GothamBlack
 	chaseLabel.TextSize = 15
 	chaseLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-	chaseLabel.TextStrokeTransparency = 0.5
+	Pack.new("UIStroke", { Color = Pack.INK, Thickness = 2, Parent = chaseLabel })
 	chaseLabel.Visible = false
 	chaseLabel.Parent = gui
 
@@ -102,16 +104,16 @@ local function buildHud()
 	bustBar.AnchorPoint = Vector2.new(0.5, 0)
 	bustBar.Position = UDim2.new(0.5, 0, 0, 66)
 	bustBar.Size = UDim2.fromOffset(220, 26)
-	bustBar.BackgroundColor3 = Color3.fromRGB(18, 20, 27)
-	bustBar.BackgroundTransparency = 0.15
+	bustBar.BackgroundColor3 = Pack.BAR
+	bustBar.BorderSizePixel = 0
 	bustBar.Visible = false
 	bustBar.Parent = gui
-	Instance.new("UICorner").Parent = bustBar
+	Pack.new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 2 else 3, LineJoinMode = Enum.LineJoinMode.Miter, Parent = bustBar })
 	bustFill = Instance.new("Frame")
 	bustFill.Size = UDim2.fromScale(0, 1)
 	bustFill.BackgroundColor3 = Theme.Danger
+	bustFill.BorderSizePixel = 0
 	bustFill.Parent = bustBar
-	Instance.new("UICorner").Parent = bustFill
 	bustText = Instance.new("TextLabel")
 	bustText.BackgroundTransparency = 1
 	bustText.Size = UDim2.fromScale(1, 1)

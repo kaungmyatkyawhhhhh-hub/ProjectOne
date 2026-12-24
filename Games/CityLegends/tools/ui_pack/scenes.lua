@@ -20,7 +20,8 @@ return function(R, page, PHONE)
 	mm.Name, mm.IgnoreGuiInset, mm.DisplayOrder = "Minimap", true, 9
 	mm.Parent = R.gui
 	UI.init()
-	local map = Pack.mapPlace and Pack.mapPlace() or { size = 96, right = 14, top = 14 }
+	local mk = Pack.scaleNow()
+	local map = PHONE and { size = 96 * mk, right = 14 * mk, top = 14 * mk } or { size = 218 * mk, right = 36 * mk, top = 36 * mk } -- (Minimap.lua layout)
 	mm:SetAttribute("Bottom", map.top + map.size)
 	local disc = Pack.new("Frame", { Name = "Disc", BackgroundColor3 = Color3.fromRGB(16, 20, 28), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -map.right, 0, map.top), Size = UDim2.fromOffset(map.size, map.size), Parent = mm })
 	Pack.new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = disc })

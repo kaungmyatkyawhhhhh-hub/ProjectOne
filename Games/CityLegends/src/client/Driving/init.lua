@@ -506,43 +506,16 @@ local function nitroHud(): (ScreenGui, Frame)
 	gui.DisplayOrder = 6
 	gui.Enabled = false
 	gui.Parent = player:WaitForChild("PlayerGui")
-	local back = Instance.new("Frame")
-	back.AnchorPoint = Vector2.new(1, 1)
-	back.Position = if UI.isTouch then UDim2.new(1, -24, 1, -232) else UDim2.new(1, -36, 1, -262)
-	back.Size = UDim2.fromOffset(if UI.isTouch then 150 else 200, 12)
-	back.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
-	back.BackgroundTransparency = 0.2
-	back.BorderSizePixel = 0
-	back.Parent = gui
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(1, 0)
-	c.Parent = back
-	local st = Instance.new("UIStroke")
-	st.Color = Color3.fromRGB(90, 150, 255)
-	st.Transparency = 0.4
-	st.Parent = back
-	local fill = Instance.new("Frame")
-	fill.Size = UDim2.fromScale(0, 1)
-	fill.BackgroundColor3 = Color3.fromRGB(70, 150, 255)
-	fill.BorderSizePixel = 0
-	fill.Parent = back
-	local fc = Instance.new("UICorner")
-	fc.CornerRadius = UDim.new(1, 0)
-	fc.Parent = fill
-	local g = Instance.new("UIGradient")
-	g.Color = ColorSequence.new(Color3.fromRGB(60, 120, 255), Color3.fromRGB(150, 220, 255))
-	g.Parent = fill
-	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(1, 0.5)
-	label.Position = UDim2.new(0, -8, 0.5, 0)
-	label.Size = UDim2.fromOffset(40, 16)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBlack
-	label.Text = "N2O"
-	label.TextSize = 13
-	label.TextXAlignment = Enum.TextXAlignment.Right
-	label.TextColor3 = Color3.fromRGB(150, 200, 255)
-	label.Parent = back
+	-- (24 Dec) on a phone the bottle is drawn on the N2O button itself; on PC it stands left of the dial
+	local fill: any = UI.nitroFill
+	if not fill then
+		local Pack = require(script.Parent:WaitForChild("PackKit"))
+		local at = Pack.scaled({ Name = "Bottle", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -352, 1, -44), Size = UDim2.fromOffset(180, 48), Parent = gui })
+		Pack.text("N2O", 20, 6, { TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, 0, 0, 26), Parent = at })
+		local _, bar = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 14), Parent = at })
+		bar.UIGradient.Color = ColorSequence.new(Color3.fromRGB(150, 220, 255), Color3.fromRGB(60, 130, 255))
+		fill = bar
+	end
 	-- (19 Nov) the phone's N2O button is in the touch layout now (UI.buildTouchControls), over GAS
 	UI.onNitroTouch = function(on: boolean)
 		nitroTouch = on
