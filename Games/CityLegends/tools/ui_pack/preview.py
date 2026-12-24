@@ -14,6 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import luau
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 SRC = os.path.join(HERE, "..", "..", "src")
 ART = os.path.join(HERE, "..", "..", "imports", "ui_pack")
 VAULT = os.path.join(HERE, "..", "..", "..", "..", "City Legends")

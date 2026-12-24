@@ -2029,6 +2029,7 @@ export type GarageCallbacks = {
 	-- true at the dealership: every car, to buy; otherwise "my cars": only the ones you own
 	dealer: boolean?,
 	focus: string?, -- the car to show first (a turntable's car at the dealership)
+	buyCars: (() -> ())?, -- "my cars": the gold BUY CARS button (the dealer menu)
 }
 
 local garageFrame: Frame? = nil
@@ -2118,7 +2119,16 @@ function UI.openGarage(data: GarageData, callbacks: GarageCallbacks)
 	-- header
 	local header = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(40, 40), Size = UDim2.new(1, -80, 0, 50), ZIndex = 61, Parent = page })
 	label({ Text = if dealer then Config.Dealership.Name else "MY CARS", TextSize = 38, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 1, 0), ZIndex = 61, Parent = header })
+	if callbacks.buyCars then
+		local more = Pack.button("gold", "BUY CARS", 28, { Position = UDim2.fromOffset(250, -8), Size = UDim2.fromOffset(230, 66), ZIndex = 62, Parent = header })
+		more.Name = "BuyCars"
+		more.Activated:Connect(function()
+			UI.closeGarage();
+			(callbacks.buyCars :: () -> ())()
+		end)
+	end
 	label({
+		Visible = callbacks.buyCars == nil, -- (the button says it)
 		Text = if dealer then "NEW CARS · BUY HERE, DRIVE OUT OF THE BAY" else "NEW CARS ARE SOLD AT " .. Config.Dealership.Name .. ", THE DEALERSHIP",
 		TextSize = 12,
 		Font = Enum.Font.GothamBold,

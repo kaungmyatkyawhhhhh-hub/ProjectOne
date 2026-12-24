@@ -174,7 +174,7 @@ return function(R, page, PHONE)
 	R.run(0.6) page("menu_houses")
 	push("Close")
 	push("Map") page("menu_map") menuGui():FindFirstChild("Symbols", true):GetChildren()[4].Activated:Fire() R.run(0.4) page("menu_place")
-	push("dealer_none" == "" and "" or "Close")
+	push("Close")
 	push("Settings") page("menu_set1")
 	for i, c in ipairs({ "GRAPHICS", "WEATHER", "CAMERA", "DRIVING", "SOUND" }) do push(c) page("menu_set" .. i + 1) end
 	push("Close")
@@ -198,4 +198,17 @@ return function(R, page, PHONE)
 	push("nisun_350z") page("menu_claimed")
 	push("Close") page("menu_newfront")
 	Main.close()
+	-- MY CARS with its way to the dealer (the car itself is not drawn: no 3D here)
+	UI.showHud(false)
+	st.CarBuilder.build = function() local m = Instance.new("Model") m:SetAttribute("Height", 4) m:SetAttribute("Length", 14) return m end
+	local okG, whyG = pcall(UI.openGarage, { Cash = 50011100, Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Level = 61 }, { buyCars = function() end, close = function() end })
+	if not okG then print("garage: " .. tostring(whyG)) end
+	R.run(0.6) page("menu_garage")
+	if os.getenv("GAMELANG") == "my" then
+		-- (whole sentences the pages join from pieces: each must come out in Burmese)
+		local tr = require("Strings").tr
+		for _, s in ipairs({ "$100 a paycheck + per task", "$200 a paycheck at the post", "$200 a paycheck (Double Pay)", "You quit: Taxi", "Tea Shop: follow the gold waypoint to Shwe Lahpet Tea Shop, Inya Lake. You're paid while you stand at your post", "Taxi: you're on the job. Tap GET TAXI for your vehicle", "Delivery: you're on the job. Follow the gold ring", "TAXI: only you can drive it. It goes when you quit", "2 owned: Villa, Loft", "None yet  ·  open the catalogue", "Low tier  ·  Inya Lake\nLot 4", "You own the Horizon Z33: pick another", "2x Cash: you own it", "Waypoint: CB Bank (on your map)", "Drive your car out first", "Can't travel right now", "Try again", "Catch wanted players: red stars on the map", "Couldn't get you home", "2.3 km away", "Lose the police first" }) do
+			if tr(s) == s then print("   no Burmese: " .. s) end
+		end
+	end
 end

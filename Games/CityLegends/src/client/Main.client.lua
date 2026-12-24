@@ -964,6 +964,15 @@ local function openGarage(fromMenu: boolean, dealer: boolean?, focus: string?)
 		end,
 		dealer = dealer,
 		focus = focus,
+		-- (24 Dec) the HUD has no DEALER button any more: MY CARS leads there. Not from the start screen: the
+		-- dealer menu needs you in the world to come back to
+		buyCars = if not dealer and (Driving.isDriving() or OnFoot.active)
+			then function()
+				if UI.onDealerButton then
+					UI.onDealerButton()
+				end
+			end
+			else nil,
 	})
 end
 
