@@ -49,9 +49,10 @@ local function prizes(stage: Instance, api, ctx, list, width: number)
 	for i, it in ipairs(list) do prize(stage, api, ctx, it, 24 + (i - 1) * (w + 8), w, ctx.canes()) end
 end
 local function rewards(stage: Instance, api, ctx)
-	prizes(stage, api, ctx, ctx.prizes(), 524)
-	-- (what is for sale: canes, the pass, a present for a friend)
-	local x, w, packs = 556, 272, ctx.packs()
+	-- (what is for sale: canes, the pass, a present for a friend; nothing for sale = the prizes take the whole page)
+	local x, w, packs, pass = 556, 272, ctx.packs(), ctx.pass()
+	local none = #packs == 0 and not pass and not ctx.gift
+	prizes(stage, api, ctx, ctx.prizes(), if none then 804 else 524)
 	for i, p in ipairs(packs) do
 		local face = M.Card(stage, "Pack" .. p.key, x, 66 + (i - 1) * 62, w, 56, C.Red, false, nil, { at = false })
 		M.Icon(face, "cane", 8, 5, 46)
@@ -62,7 +63,6 @@ local function rewards(stage: Instance, api, ctx)
 			p.buy()
 		end)
 	end
-	local pass = ctx.pass()
 	if pass then
 		local face = M.Card(stage, "PackPass", x, 252, w, 62, C.Gold, true, nil, { at = false })
 		M.Icon(face, "starwings", 4, 8, 46)

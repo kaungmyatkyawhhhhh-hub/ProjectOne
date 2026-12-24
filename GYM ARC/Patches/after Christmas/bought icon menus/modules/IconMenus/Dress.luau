@@ -41,7 +41,7 @@ local function write(label)
 	if label:IsA("TextBox") or label:GetAttribute("Written") or OWN[label.Name] or label:GetAttribute("OwnWords") then return end
 	label:SetAttribute("Written", true)
 	local function fix()
-		local nice = Dress.Write(label.Text)
+		local nice = string.gsub(Dress.Write(label.Text), "#8E8B92", "#DFE4EE") -- (grey words on a gold card could not be read)
 		if nice ~= label.Text then label.Text = nice end
 	end
 	fix()
@@ -66,6 +66,32 @@ local function homeOf(frame: GuiObject): Instance
 		return frame:FindFirstChild("LoadlineLayers") or New("Folder", { Name = "LoadlineLayers" }, frame)
 	end
 	return frame
+end
+-- a button as wide as its words: Roblox also counts our plates and lets it grow for ever, so the width is worked out here from the words alone
+local function hug(button: GuiObject)
+	if button.AutomaticSize ~= Enum.AutomaticSize.X or button:GetAttribute("Hug") then return end
+	button:SetAttribute("Hug", true)
+	button.AutomaticSize = Enum.AutomaticSize.None
+	local list = button:FindFirstChildOfClass("UIListLayout")
+	local function fit()
+		local k = if button.AbsoluteSize.X > 0 then button.AbsoluteSize.X / math.max(ownSize(button).X, 0.01) else 1
+		local w = 0
+		if list then w = list.AbsoluteContentSize.X / k else
+			for _, item in ipairs(button:GetChildren()) do if item:IsA("TextLabel") and item.Visible then w = math.max(w, item.TextBounds.X / k) end end
+		end
+		if w <= 0 then return end
+		local pad = button:FindFirstChildOfClass("UIPadding")
+		if pad then w += pad.PaddingLeft.Offset + pad.PaddingRight.Offset end
+		w = math.ceil(w)
+		if math.abs(button.Size.X.Offset - w) > 0.5 then button.Size = UDim2.new(0, w, button.Size.Y.Scale, button.Size.Y.Offset) end
+	end
+	if list then list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit) end
+	local function watch(item) if item:IsA("TextLabel") then item:GetPropertyChangedSignal("TextBounds"):Connect(fit) end end
+	for _, item in ipairs(button:GetChildren()) do watch(item) end
+	button.ChildAdded:Connect(function(item) watch(item) task.defer(fit) end)
+	button:GetPropertyChangedSignal("Size"):Connect(fit)
+	button:GetPropertyChangedSignal("AutomaticSize"):Connect(function() if button.AutomaticSize ~= Enum.AutomaticSize.None then button.AutomaticSize = Enum.AutomaticSize.None end end)
+	task.defer(fit)
 end
 -- the room for the plates: always the whole frame, whatever its padding is
 local function room(home: Instance, frame: GuiObject, name: string, step: number): Frame
@@ -97,7 +123,12 @@ end
 local function edge(label: TextLabel, size: number, clear: number?)
 	local stroke = label:FindFirstChild("TextStroke")
 	if not (stroke and stroke:IsA("UIStroke")) then stroke = New("UIStroke", { Name = "TextStroke" }, label) end
-	stroke.Enabled, stroke.Color, stroke.Thickness, stroke.Transparency, stroke.LineJoinMode = true, INK, math.clamp(size * 0.08, 1, 2.6), clear or 0, Enum.LineJoinMode.Round
+	if not label:GetAttribute("EdgeWatch") then
+		label:SetAttribute("EdgeWatch", true)
+		-- (the word on the picked tab is dark: a dark edge would make it a blob)
+		label:GetPropertyChangedSignal("TextColor3"):Connect(function() stroke.Enabled = label.TextColor3 ~= Paint.TabWord end)
+	end
+	stroke.Enabled, stroke.Color, stroke.Thickness, stroke.Transparency, stroke.LineJoinMode = label.TextColor3 ~= Paint.TabWord, INK, math.clamp(size * 0.08, 1, 2.6), clear or 0, Enum.LineJoinMode.Round
 end
 
 ------------------------------------------------------------------ buttons
@@ -110,7 +141,7 @@ local KIND = {
 Dress.Kinds = KIND
 local function paintButton(face: Instance, art: string, h: number)
 	face:ClearAllChildren()
-	if art == "tabOn" or art == "tab" then Paint.Tab(face, art == "tabOn") else Paint.Plate(face, art, h) end
+	Paint.Flat(function() if art == "tabOn" or art == "tab" then Paint.Tab(face, art == "tabOn") else Paint.Plate(face, art, h) end end)
 end
 
 function Dress.Loadline(L)
@@ -166,9 +197,9 @@ function Dress.Loadline(L)
 			drawn = big
 			face:SetAttribute("H", h)
 			face:ClearAllChildren()
-			if big then Paint.Window(face) else
+			if big then Paint.Flat(function() Paint.Window(face) end) else
 				local k = math.clamp(h / 60, 0.5, 1)
-				Paint.Card(face, C.Slate, size.X, h, { k = k, foot = false })
+				Paint.Flat(function() Paint.Card(face, C.Slate, size.X, h, { k = k, foot = false }) end)
 			end
 			if big and frame:GetAttribute("BandTop") then unpad(face, 0, 0, -frame:GetAttribute("BandTop"), 0) end
 		end
@@ -225,7 +256,7 @@ function Dress.Loadline(L)
 				if not st or st.kind == "disabled" or not st.face.Parent then return end
 				st.refit(if on then 1 else 0)
 				local dark = st.face:FindFirstChild("Down")
-				if on and not dark then dark = Paint.Plate1(st.face, "Down", LOOK.Corner, 0, 0, 0, 0, INK, 0.8) end
+				if on and not dark then Paint.Flat(function() dark = Paint.Plate1(st.face, "Down", LOOK.Corner, 0, 0, 0, 0, INK, 0.8) end) end
 				if dark then dark.Visible = on end
 			end
 			if button:IsA("GuiButton") then
@@ -256,6 +287,7 @@ function Dress.Loadline(L)
 			end)
 		end
 		button.BackgroundTransparency = 1
+		hug(button)
 		return spec
 	end
 	local oldWords = L.FinishWords
@@ -378,6 +410,31 @@ end
 
 ------------------------------------------------------------------ a window: the rubber window starts under the title, the title, the tabs and the X lie in its coloured bar
 local TOP = 24 -- (px of the header above the window's upper edge)
+-- a small window fills the free screen (at most 1.6 times): on a phone its words can be read
+local function grow(modal)
+	local group, panel, root = modal.group, modal.panel, modal.root
+	if not (group and root) or panel:FindFirstChildOfClass("UIScale") then return end
+	local Layout, Kit = require(script.Parent.Parent.Layout), nil
+	panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	local scale = New("UIScale", { Name = "Grow" }, panel)
+	local rootScale = root:FindFirstChildOfClass("UIScale")
+	local function fit()
+		if not Kit then Kit = require(script.Parent.Parent.Kit) end
+		local k, screen = if rootScale then rootScale.Scale else 1, Layout.Screen()
+		local size = Vector2.new(group.Size.X.Offset, group.Size.Y.Offset) * k * Kit.PanelScale
+		if size.X < 10 or size.Y < 10 then return end
+		local at, anchor = group.Position, group.AnchorPoint
+		local x = at.X.Scale * screen.X + at.X.Offset * k + (0.5 - anchor.X) * size.X
+		local y = at.Y.Scale * screen.Y + at.Y.Offset * k + (0.5 - anchor.Y) * size.Y
+		local top = game:GetService("GuiService").TopbarInset.Max.Y + 4
+		local wide, high = math.min(x, screen.X - x) - 12, math.min(y - top, screen.Y - y - 10)
+		scale.Scale = math.clamp(math.min(wide * 2 / size.X, high * 2 / size.Y), 1, 1.6)
+	end
+	for _, name in ipairs({ "Size", "Position" }) do group:GetPropertyChangedSignal(name):Connect(fit) end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	modal.gui:GetPropertyChangedSignal("Enabled"):Connect(fit)
+	task.defer(fit)
+end
 function Dress.Window(modal)
 	local panel, title = modal.panel, modal.title
 	hush(panel, { "HeaderPlate" })
@@ -396,11 +453,14 @@ function Dress.Window(modal)
 	if not row:FindFirstChild("BandGap") then New("Frame", { Name = "BandGap", LayoutOrder = 2, Size = UDim2.fromOffset(6, 1) }, row) end -- (a little room before the first tab)
 	title.TextColor3 = WHITE
 	Paint.Write(title)
+	title.TextSize = 33
 	edge(title, 26)
-	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 56), ZIndex = 0 }, panel)
+	row.Position = UDim2.new(row.Position.X.Scale, row.Position.X.Offset, 0, 3)
+	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), ZIndex = 0 }, panel)
 	band:SetAttribute("KeepLook", true)
 	Paint.Band(band, C[look[1]])
-	if modal.closeButton then modal.closeButton.Position = UDim2.new(1, -8, 0, 7) end
+	if modal.closeButton then modal.closeButton.Position = UDim2.new(1, -5, 0, 4) end
+	grow(modal)
 end
 
 ------------------------------------------------------------------ THEME
@@ -495,7 +555,7 @@ local function slabFace(slab: GuiObject, kind: string)
 end
 
 -- one tidy pass over a window's own hand-made parts (and whatever is added later)
-local OLD_PARTS = { Rays = true, Gloss = true, InnerRing = true, Lip = true, TopLight = true, ShineClip = true, Hex = true, Stripes = true, BadgeShade = true, Underline = true, Seam = true, Lit = true }
+local OLD_PARTS = { Rays = true, Gloss = true, InnerRing = true, Lip = true, TopLight = true, ShineClip = true, Hex = true, Stripes = true, BadgeShade = true, Underline = true, Seam = true, Lit = true, Rings = true }
 local function mine(item: Instance): boolean -- (our own plates and anything marked KeepLook)
 	local at: Instance? = item
 	while at and not at:IsA("LayerCollector") do
@@ -504,12 +564,186 @@ local function mine(item: Instance): boolean -- (our own plates and anything mar
 	end
 	return false
 end
+-- a card or a row that can be tapped answers like the buttons: a white edge under the mouse, darker while it is pressed
+local function feel(button: GuiButton)
+	if button:FindFirstAncestor("Figure") or button.Name == "Panel" or button.Name == "Backdrop" or button.Name == "TapCatch" then return end
+	local light, dark
+	local function piece(name: string, image: string, w: number, clear: number, color: Color3)
+		return New("ImageLabel", { Name = name, Image = image, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = w, ImageTransparency = clear, ImageColor3 = color, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), ZIndex = 30000 }, button)
+	end
+	local function show(over: boolean, down: boolean)
+		if button:GetAttribute("FinishWired") or not button.Active or button:FindFirstChildOfClass("UIListLayout") or button:FindFirstChildOfClass("UIGridLayout") then over, down = false, false end
+		if not (button:FindFirstChild("SteelFace") or button.BackgroundTransparency < 0.9 or (button:IsA("ImageButton") and button.Image ~= "" and button.ImageTransparency < 0.9)) then over, down = false, false end
+		if over and not light then light = piece("Over", IconArt.Shape.rim, 0.15, 0.25, WHITE) end
+		if down and not dark then
+			dark = New("Frame", { Name = "Down", BackgroundColor3 = INK, BackgroundTransparency = 0.75, BorderSizePixel = 0, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), ZIndex = 29999 }, button)
+			New("UICorner", { CornerRadius = UDim.new(0, LOOK.Corner) }, dark)
+		end
+		if light then light.Visible = over and not down end
+		if dark then dark.Visible = down end
+	end
+	local Input = game:GetService("UserInputService")
+	button.MouseEnter:Connect(function() show(Input.MouseEnabled, false) end)
+	button.MouseLeave:Connect(function() show(false, false) end)
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then show(false, true) end
+	end)
+	button.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then show(false, false) end
+	end)
+end
 local function tidy(item: Instance)
 	if mine(item) then return end
-	if OLD_PARTS[item.Name] and item:IsA("GuiObject") then
+	if item:IsA("GuiButton") then
+		feel(item)
+		if item.Name == "VsPlayer" and item.Parent then
+			-- (Arm Wrestling: a gap between the two buttons)
+			local function gap()
+				local left = item.Parent and item.Parent:FindFirstChild("Wrestle")
+				if left and item.Size.X.Offset > 80 and item.AbsolutePosition.X - left.AbsolutePosition.X - left.AbsoluteSize.X < 5 then item.Size -= UDim2.fromOffset(10, 0) end
+			end
+			task.delay(0.1, gap)
+			item:GetPropertyChangedSignal("Size"):Connect(function() task.delay(0.1, gap) end)
+		end
+	end
+	local offer = item:IsA("GuiObject") and item.Parent and item:FindFirstAncestor("StarterPack") ~= nil
+	if offer and (item.Name == "DealBg" or item.Name == "DealShade" or item.Name == "ArtGlow" or (item.Name == "Now" and item.Parent.Name == "Price")) then
+		-- (the pack windows: no light rays, and the price once, on the button)
+		local function off() if item.Visible then item.Visible = false end end
+		off()
+		item:GetPropertyChangedSignal("Visible"):Connect(off)
+		if item.Name == "DealBg" then
+			-- the picture gets a steel card like in the Shop: purple = Premium, gold = the others
+			local card = New("Frame", { Name = "PackCard", Position = UDim2.fromOffset(-2, -2), Size = UDim2.new(0, 132, 1, 4), ZIndex = -2 }, item.Parent)
+			card:SetAttribute("KeepLook", true)
+			local function paint()
+				card:ClearAllChildren()
+				local premium = item.Image == "rbxassetid://104713053707852"
+				Paint.Flat(function() Paint.Card(card, if premium then C.Purple else C.Gold, 132, 180, {}) end)
+				local art = card:FindFirstAncestorOfClass("ScreenGui"):FindFirstChild("TitleArt", true) -- (each pack its own picture, as in the Shop)
+				if art then art.Image = IconArt.Get(if premium then "chest_open" else "gifts") or art.Image end
+			end
+			paint()
+			item:GetPropertyChangedSignal("Image"):Connect(paint)
+		end
+		return
+	elseif offer and (item.Name == "Countdown" or item.Name == "Limited") then
+		item.Position -= UDim2.fromOffset(0, 7)
+	elseif offer and item.Name == "Was" then
+		item.Position = UDim2.fromOffset(0, 14)
+	end
+	if item.Name == "Theme" and item:IsA("Frame") and item:FindFirstChildOfClass("UIGradient") then
+		if item:GetAttribute("Lifted") then return end
+		item:SetAttribute("Lifted", true)
+		-- (Road, Star Track, Plates: a card in its own colour; the script paints it nearly black)
+		local light, was = item:FindFirstChildOfClass("UIGradient"), nil
+		local function lift()
+			local now = light.Color
+			if now == was or now.Keypoints[1].Value == WHITE then return end
+			local dark = now.Keypoints[1].Value
+			local color = Color3.new(math.min(dark.R / 0.34, 1), math.min(dark.G / 0.34, 1), math.min(dark.B / 0.34, 1))
+			was = ColorSequence.new(color:Lerp(INK, 0.35), color:Lerp(INK, 0.72))
+			light.Color = was
+			was = light.Color
+		end
+		lift()
+		light:GetPropertyChangedSignal("Color"):Connect(lift)
+		Dress.Steel(item)
+	elseif item.Name == "Rule" and item:IsA("TextLabel") and item.Parent and item.Parent:GetAttribute("BandTop") then
+		-- (Ranks: one short line in the title bar)
+		Paint.Write(item)
+		item.Text, item.TextSize, item.TextColor3, item.TextWrapped = "Squat + Bench + Deadlift", 19, WHITE, false
+		item.Position, item.Size = UDim2.fromOffset(172, 12), UDim2.new(1, -240, 0, 24)
+		edge(item, 16)
+	elseif item.Name == "Line" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item.Parent:FindFirstChild("Buttons") then
+		-- (Supplements: the sentence stops before the price buttons)
+		Paint.Write(item)
+		write(item)
+		local buttons = item.Parent.Buttons
+		local function fit()
+			local k = item.AbsoluteSize.Y / math.max(item.Size.Y.Offset, 1)
+			local left = buttons.AbsolutePosition.X
+			for _, b in ipairs(buttons:GetChildren()) do if b:IsA("GuiObject") and b.Visible then left = if left == buttons.AbsolutePosition.X then b.AbsolutePosition.X else math.min(left, b.AbsolutePosition.X) end end
+			local w = (left - item.AbsolutePosition.X) / math.max(k, 0.01) - 10
+			if w > 60 and math.abs(item.Size.X.Offset - w) > 1 then item.Size = UDim2.new(0, w, 0, item.Size.Y.Offset) end
+		end
+		task.delay(0.1, fit)
+		item:GetPropertyChangedSignal("Text"):Connect(function() task.delay(0.05, fit) end)
+		buttons:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
+	elseif item.Name == "Tile" and item:IsA("ImageLabel") and item.Parent and (item.Parent.Name == "SideChest" or item.Parent.Name == "AbsAndThigh") then
+		item.Image = IconArt.Get(if item.Parent.Name == "SideChest" then "dumbbell" else "barbell") or item.Image -- (Poses: the old bar looked like a needle)
+	elseif item:IsA("TextLabel") and string.find(item.Text, "%s+·%s+%d+ %a%a%a$") and item:FindFirstAncestor("Updates") then
+		Paint.Write(item)
+		item.Text = string.gsub(item.Text, "%s+·%s+%d+ %a%a%a$", "") -- (no old dates)
+	elseif item.Name == "LvChip" and item:IsA("GuiObject") and item.Parent and item.Parent:FindFirstChild("Stage") and item.Parent:FindFirstChild("Level") then
+		-- (trainer card: on a small one only the name and the level, big enough to read; the edge has the rarity's colour)
+		local card = item.Parent
+		local name, stage, level = card:FindFirstChild("Name"), card.Stage, card.Level
+		if not name then return end
+		local was = { name.Position, name.Size, level.Position, level.Size, item.Position, item.Size }
+		local small = false
+		local function fit()
+			local h = card.AbsoluteSize.Y
+			if h < 40 then return end
+			if h < 150 then
+				small = true
+				stage.Visible = false
+				name.Position, name.Size = UDim2.fromScale(0.5, 0.57), UDim2.fromScale(0.94, 0.2)
+				level.Position, level.Size = UDim2.fromScale(0.5, 0.79), UDim2.fromScale(0.6, 0.18)
+				item.Position, item.Size = level.Position, level.Size
+			elseif small then
+				small = false
+				stage.Visible = true
+				name.Position, name.Size, level.Position, level.Size, item.Position, item.Size = table.unpack(was)
+			end
+		end
+		fit()
+		card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		stage:GetPropertyChangedSignal("Visible"):Connect(function() if small and stage.Visible then stage.Visible = false end end)
+	elseif item.Name == "Figure" and item.Parent and item.Parent:FindFirstChild("SizeRow") then
+		-- (Physique: the little body map. No pattern behind it, and a muscle that is not trained yet can still be seen)
+		local function solid(part)
+			if not part:IsA("GuiObject") or part:IsA("TextLabel") then return end
+			local function fit() if part.BackgroundTransparency > 0.5 and part.BackgroundTransparency < 1 then part.BackgroundTransparency = 0.5 end end
+			fit()
+			part:GetPropertyChangedSignal("BackgroundTransparency"):Connect(fit)
+		end
+		for _, part in ipairs(item:GetDescendants()) do solid(part) end
+		item.DescendantAdded:Connect(solid)
+		task.delay(0.2, function()
+			local face = item.Parent and item.Parent:FindFirstChild("SteelFace")
+			for _, part in ipairs(if face then face:GetDescendants() else {}) do if part.Name == "Tread" and part:IsA("GuiObject") then part.Visible = false end end
+		end)
+	elseif item.Name == "LikeGoalNote" then
+		item.Visible = false -- (Codes: a tiny second line under "Next code at 300 likes")
+	elseif item.Name == "Redeem" and item:IsA("GuiButton") and not item:GetAttribute("GlowKind") then
+		item:SetAttribute("GlowKind", "primary")
+		require(script.Parent.Parent.Theme).SetButtonStyle(item, "Red")
+	elseif OLD_PARTS[item.Name] and item:IsA("GuiObject") then
 		item.Visible = false
 	elseif item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox") then
 		Paint.Write(item)
+		if item.Name == "Free" and item.Parent and item.Parent.Name == "Side" then item.Size = UDim2.new(1, 0, 0, 32) -- (Aura Roll: two lines)
+		elseif item.Name == "BarText" and item.Parent and item.Parent:FindFirstChild("Train") then item.Position -= UDim2.fromOffset(0, 4)
+		elseif item.Name == "K" and item.Parent and item.Parent.Parent and item.Parent.Parent.Name == "Rewards" and item.TextScaled then
+			if item.Text == "First win bonus" then item.Text = "Bonus" end
+			item.TextScaled, item.TextWrapped, item.TextSize = false, false, 14 -- (Arm Wrestling, the prizes: sized by their width, not by the low box)
+		elseif item.Parent and item.Parent.Name == "NextGoal" and (item.Name == "Title" or item.Name == "Missing") then
+			-- (Physique, the small goal card: fewer words, so they can be big enough to read)
+			local limit = item:FindFirstChildOfClass("UITextSizeConstraint")
+			if limit then limit.MaxTextSize = 18 end
+			local function short()
+				local nice = string.gsub(string.gsub(item.Text, "^Next: Growth Spurt", "Next: Spurt"), "^Train next: ([^+]-)%s*%+%d+ more$", "Train: %1")
+				if nice ~= item.Text then item.Text = nice end
+			end
+			short()
+			item:GetPropertyChangedSignal("Text"):Connect(short)
+		elseif string.find(item.Text, "^Reach Growth Spurt %d+$") and item:FindFirstAncestor("Pill") then
+			-- (Road: the card already says which spurt)
+			local function short() if string.find(item.Text, "^Reach Growth Spurt %d+$") then item.Text = "Locked" end end
+			short()
+			item:GetPropertyChangedSignal("Text"):Connect(short)
+		end
 		if item.TextTransparency > 0 and item.TextTransparency < 0.5 then item.TextTransparency = 0 end
 		if item:IsA("TextLabel") and item.TextSize >= 14 and item.TextColor3 ~= Paint.TabWord then edge(item, item.TextSize) end
 		write(item)
@@ -523,6 +757,12 @@ local function tidy(item: Instance)
 end
 
 function Dress.Kit(Kit, Theme)
+	local you = game:GetService("Players").LocalPlayer
+	if you then
+		-- (Tilt needs Kit, and Kit is only being loaded now)
+		local function names() require(script.Parent.Tilt).Names("window", you:GetAttribute("WindowOpen") == true) end
+		you:GetAttributeChangedSignal("WindowOpen"):Connect(names)
+	end
 	local closeButton = Kit.CloseButton
 	function Kit.CloseButton(props)
 		local button = closeButton(props)
@@ -595,10 +835,136 @@ function Dress.Kit(Kit, Theme)
 		if corner and corner.CornerRadius.Scale == 0 then corner.CornerRadius = UDim.new(0, LOOK.Corner) end
 		return tile
 	end
+	-- screens that are no windows of Kit: the trainer you rolled, Coach Dex's box
+	local SCREENS = { TrainerRoll = true, RarePullBanner = true, Guide = true, Tutorial = true, Tour = true, GeneticsScreen = true }
+	-- everything else on the flat screen (tasks, prompts, chips, the lifting screen): the same letters and the same way of writing
+	local LEAVE = { TopbarStandard = true, TopbarCentered = true, TouchGui = true, Chat = true, BubbleChat = true, Freecam = true, MenuPlate = true, AdminPanel = true }
+	local function chip(stroke: UIStroke) -- a dark chip with a thin coloured line round it -> a slate steel card
+		local p = stroke.Parent
+		if not (p and p:IsA("Frame")) or stroke.Thickness > 2 or p.BackgroundTransparency > 0.5 or p:FindFirstChildOfClass("UIGradient") then return end
+		local c = p.BackgroundColor3
+		if math.max(c.R, c.G, c.B) > 0.3 or not p:FindFirstChildWhichIsA("TextLabel", true) then return end
+		stroke.Color, stroke.Thickness, stroke.Transparency = INK, 3, 0
+		p.BackgroundColor3, p.BackgroundTransparency = WHITE, 0
+		New("UIGradient", { Name = "Slate", Rotation = LOOK.Turn, Color = CARD }, p)
+		Dress.Steel(p)
+		for _, bar in ipairs(p:GetChildren()) do if bar:IsA("Frame") and bar.Size.X.Scale == 0 and bar.Size.X.Offset <= 5 and bar.Size.Y.Scale == 1 then bar.Visible = false end end
+	end
+	-- the lifting screen's own buttons (Stop, Change: five plates and a word) -> the steel button
+	local function plates(button: GuiButton)
+		local face, edge2, lip = button:FindFirstChild("Face"), button:FindFirstChild("Edge"), button:FindFirstChild("Lip")
+		if not (face and edge2 and lip and face:IsA("ImageLabel")) or button:FindFirstChild("SteelFace") then return end
+		local g = face:FindFirstChildOfClass("UIGradient")
+		local c = if g then g.Color.Keypoints[1].Value else face.ImageColor3
+		local art = if c.R > 0.6 and c.G < 0.55 then "red" elseif c.G > 0.55 and c.R < 0.6 then "green" elseif c.R > 0.7 and c.G > 0.55 and c.B < 0.5 then "gold" else "glass"
+		for _, name in ipairs({ "Under", "Edge", "Lip", "Face", "Top" }) do
+			local old = button:FindFirstChild(name)
+			if old and old:IsA("GuiObject") then
+				old.Visible = false
+				old:GetPropertyChangedSignal("Visible"):Connect(function() if old.Visible then old.Visible = false end end)
+			end
+		end
+		local home = room(button, button, "SteelFace", 1)
+		Paint.Flat(function() Paint.Plate(home, art, math.max(button.AbsoluteSize.Y, 30)) end)
+		feel(button)
+	end
+	local function words(item: Instance)
+		if mine(item) then return end
+		if item:IsA("GuiButton") then task.delay(0.05, function() if item.Parent then plates(item) end end) end
+		if item:IsA("TextLabel") or item:IsA("TextButton") then
+			Paint.Write(item)
+			write(item)
+			local c = item.TextColor3
+			if item:IsA("TextLabel") and not item.TextScaled and item.TextSize >= 12 and math.max(c.R, c.G, c.B) > 0.35 and not item:FindFirstChildOfClass("UIStroke") then edge(item, item.TextSize) end
+		elseif item:IsA("UIStroke") then chip(item) end
+	end
+	local function screen(item: Instance)
+		if mine(item) then return end
+		if item.Name == "Again" and item:IsA("GuiButton") and not item:GetAttribute("GlowKind") then
+			item:SetAttribute("GlowKind", "primary")
+			Theme.SetButtonStyle(item, "Red")
+		elseif item.Name == "Bar" and item:IsA("Frame") and item.Parent and item.Parent.Name == "BarRoot" then
+			for _, old in ipairs(item:GetChildren()) do if old:IsA("UIStroke") then old.Enabled = false elseif old.Name == "Overlay" then old.Visible = false end end
+			local close, glow = item:WaitForChild("Close", 5), item:WaitForChild("AgainGlow", 5)
+			if close then for _, old in ipairs(close:GetChildren()) do if old:IsA("UIStroke") then old.Enabled = false end end end
+			if glow then
+				local green = Color3.fromHex(LOOK.Colors.Green[1])
+				local function tint() if glow.ImageColor3 ~= green then glow.ImageColor3 = green end end
+				tint()
+				glow:GetPropertyChangedSignal("ImageColor3"):Connect(tint)
+			end
+			item.BackgroundTransparency = 1
+			Paint.Flat(function() Paint.Window(room(item, item, "SteelFace", 5)) end)
+		elseif item.Name == "LoadlineFill" and item:FindFirstAncestor("CoachDialog") then
+			item.Visible = false
+			item:GetPropertyChangedSignal("Visible"):Connect(function() if item.Visible then item.Visible = false end end)
+		elseif (item.Name == "Gene" or item.Name == "GetRolls") and item:IsA("ImageLabel") then
+			-- (Genes: a window like the others, its title in a band)
+			for _, name in ipairs({ "SteelFace", "Border", "Sheen" }) do local old = item:FindFirstChild(name) if old then old:Destroy() end end
+			item.BackgroundTransparency = 1
+			item:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function() if item.BackgroundTransparency < 1 then item.BackgroundTransparency = 1 end end)
+			local back = room(item, item, "SteelFace", 5)
+			local band = New("Frame", { Name = "Band", Size = UDim2.new(1, 0, 0, 38), ZIndex = 3 }, back)
+			local face = New("Frame", { Name = "Window", Size = UDim2.fromScale(1, 1), ZIndex = 1 }, back)
+			Paint.Flat(function() Paint.Window(face) Paint.Band(band, C.Purple) end)
+			local title = item:WaitForChild("Title", 5)
+			if title then
+				title.Position, title.TextColor3 = UDim2.fromOffset(14, 5), WHITE
+				Paint.Write(title)
+				title.TextSize = 26
+				edge(title, 22)
+			end
+			local rolls = item:FindFirstChild("Rolls")
+			if rolls then rolls.Position = UDim2.new(1, -12, 0, 7) end
+		elseif item.Name == "CoachDialog" then
+			local face = item:WaitForChild("Face", 5)
+			local line = face and face:WaitForChild("Text", 5)
+			local foot = face and face:FindFirstChild("Continue")
+			if line and item:FindFirstAncestor("Tour") then
+				local place = line.Position
+				line.TextWrapped, line.Position = false, place + UDim2.fromOffset(0, 7) -- (one whole line, clear of Skip)
+				if foot then
+					-- (the low box has no room for "Tap to continue" under the words: the arrow and Skip are enough)
+					local function low() if foot.Visible and item.Size.Y.Offset < 115 then foot.Visible = false elseif not foot.Visible and item.Size.Y.Offset >= 115 then foot.Visible = true end line.Position = place + UDim2.fromOffset(0, if item.Size.Y.Offset < 115 then 18 else 7) end
+					low()
+					foot:GetPropertyChangedSignal("Visible"):Connect(low)
+					item:GetPropertyChangedSignal("Size"):Connect(low)
+				end
+			end
+			if not face or item:FindFirstChild("SteelFace") then return end
+			hush(item, { "Lip" })
+			hush(face, { "LoadlineFill" })
+			face.ImageTransparency = 1
+			face:GetPropertyChangedSignal("ImageTransparency"):Connect(function() if face.ImageTransparency < 1 then face.ImageTransparency = 1 end end)
+			Paint.Flat(function() Paint.Window(room(face, face, "SteelFace", 5)) end)
+		elseif item.Name == "Card" and item:IsA("Frame") then
+			local tread = New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(44, 44), Size = UDim2.fromScale(1, 1), ZIndex = item.ZIndex }, item)
+			tread:SetAttribute("KeepLook", true)
+		end
+		tidy(item)
+	end
+	local player = game:GetService("Players").LocalPlayer
+	local gui = player and player:FindFirstChildOfClass("PlayerGui")
+	local function dress(item: Instance)
+		if not item:IsA("LayerCollector") or LEAVE[item.Name] or item:GetAttribute("Dressed") or item:GetAttribute("KitWindow") then return end
+		item:SetAttribute("Dressed", true)
+		local fix = if SCREENS[item.Name] then screen else words
+		for _, d in ipairs(item:GetDescendants()) do task.spawn(fix, d) end
+		item.DescendantAdded:Connect(function(d) task.defer(function() if d.Parent then fix(d) end end) end)
+	end
+	if gui then
+		for _, item in ipairs(gui:GetChildren()) do dress(item) end
+		gui.ChildAdded:Connect(function(item) task.defer(dress, item) end)
+	end
 	-- (Studio only) Workspace attribute TestOpenWindow = a window's ScreenGui name opens it for a screenshot; "" closes the open one
 	if game:GetService("RunService"):IsStudio() then
 		workspace:GetAttributeChangedSignal("TestOpenWindow"):Connect(function()
 			local want = workspace:GetAttribute("TestOpenWindow")
+			-- (the game's own way in, so the window has what it shows)
+			local ways = { HomeMenu = "OpenHome", Road = "OpenRoad", StarTrack = "OpenStarTrack", Trainers = "OpenAgency", MusclesScreen = "OpenMuscles", Ranks = "OpenRanks", AuraRoll = "OpenAuraRoll", Profile = "OpenProfile", SpurtNeeds = "OpenNeeds", Store = "OpenShop",
+				Settings = "OpenSettings", Codes = "OpenCodes", PumpShop = "OpenBoostShop", GeneticsScreen = "OpenGenetics", Inventory = "OpenInventory", DailyQuests = "OpenQuests" }
+			local way = ways[want] and require(script.Parent.Parent.UIBus)[ways[want]]
+			if way then way:Fire(if want == "Profile" then player.UserId else nil) return end
 			for _, modal in ipairs(Kit.Modals) do
 				if want == "" and modal.isOpen() then modal.close() elseif modal.gui.Name == want then modal.open() end
 			end

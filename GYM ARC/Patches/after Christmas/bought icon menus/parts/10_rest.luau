@@ -11,7 +11,8 @@ local PATCH = {
 	-- the Shop's packs: two sizes of words on a card, what is inside, nothing shouted
 	{ S.UI.GlowStore, {
 		{ "			if #extra > 0 and not lim then line = ", "			if skin and #extra > 1 and not entry.isXPass and not lim then\n				table.remove(extra, 1)\n				for i, more in ipairs(extra) do extra[i] = require(script.Parent.IconMenus.Dress).Write(more) end\n			end\n			if #extra > 0 and not lim then line = " },
-		{ "			local es = if ph then 12.5 else 16\n", "			local es = if skin then ls elseif ph then 12.5 else 16\n" },
+		{ "			local es = if ph then 12.5 else 16\n", "			local es = if skin then ls elseif ph then 12.5 else 16\n			if skin and not lim then\n				-- (the picture keeps a third of the card: what does not fit is on the item's own page)\n				local function high(): number\n					local n = rowsOf(line, ls, w - 2 * pad) * 1.219\n					for _, more in ipairs(extra) do n += rowsOf(more, es, w - 2 * pad) * 1.42 end\n					return n * ls\n				end\n				while #extra > 0 and by - high() - ns * 1.219 - 20 < h * 0.32 do table.remove(extra) end\n			end\n" },
+		{ "		local note = ctx.owners(entry)\n", "		if skin then\n			-- (nothing twice: a line that says the same as the one above it goes)\n			local function plain(text: string): string return (string.gsub(string.lower(text), \"[^%w]\", \"\")) end\n			local top, kept = plain(line), {}\n			for _, text in ipairs(lines) do\n				local p = plain(text)\n				if p ~= top and not (p == \"yoursforever\" and string.find(top, \"forever\", 1, true)) then table.insert(kept, text) end\n			end\n			lines = kept\n		end\n		local note = ctx.owners(entry)\n" },
 	} },
 	{ C.EmoteClient, {
 		{ "title = \"Emotes\", icon = \"smile\", width = 540, height = 262, displayOrder = 24,\n	tabs = { { id = \"Poses\", text = \"Poses\", icon = \"biceps-flexed\" } } })", "title = \"Poses\", icon = \"smile\", width = 540, height = 262, displayOrder = 24 })" },

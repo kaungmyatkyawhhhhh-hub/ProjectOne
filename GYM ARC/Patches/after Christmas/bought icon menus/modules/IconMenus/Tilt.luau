@@ -40,13 +40,24 @@ local open = 0 -- tilted windows open now (one can open while another closes)
 -- (JoystickClient keeps GuiService.TouchControlsEnabled on, so only the joystick's own screen is hidden here)
 local seen: number? = nil
 local pad: ScreenGui? = nil
-local function calm(on: boolean)
+local askers = {}
+-- the names over people's heads are gone while a window (tilted or flat) asks for it
+function Tilt.Names(who: string, away: boolean)
+	askers[who] = if away then true else nil
 	local body = Players.LocalPlayer.Character
-	local human, rim = body and body:FindFirstChildOfClass("Humanoid"), body and body:FindFirstChild("PlayerOutline")
-	if rim then rim.Enabled = not on end
-	if human and on and not seen then seen, human.NameDisplayDistance = human.NameDisplayDistance, 0
-	elseif human and not on and seen then human.NameDisplayDistance = seen end
-	if not on then seen = nil end
+	local human = body and body:FindFirstChildOfClass("Humanoid")
+	local rim = body and body:FindFirstChild("PlayerOutline")
+	if rim then rim.Enabled = next(askers) == nil end -- (it is drawn through a window)
+	if not human then return end
+	if next(askers) then
+		if human.NameDisplayDistance > 0 then seen, human.NameDisplayDistance = human.NameDisplayDistance, 0 end
+	elseif seen then
+		human.NameDisplayDistance = seen
+		seen = nil
+	end
+end
+local function calm(on: boolean)
+	Tilt.Names("tilted", on)
 	local gui = Players.LocalPlayer:FindFirstChild("PlayerGui")
 	if on and not pad then
 		local touch = gui and gui:FindFirstChild("TouchGui")

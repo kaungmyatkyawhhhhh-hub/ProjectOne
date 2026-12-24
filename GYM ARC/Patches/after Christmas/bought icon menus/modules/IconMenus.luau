@@ -234,6 +234,10 @@ function M.Pill(icon, button: GuiObject, label: TextLabel?)
 		pcall(function() rim.BorderStrokePosition = Enum.BorderStrokePosition.Inner end) -- (the pill cuts off what is outside it)
 	end
 	icon:modifyTheme({ "IconImageScale", "Value", 0.8 })
+	if label then
+		icon:modifyTheme({ "IconLabel", "FontFace", Paint.Font })
+		if not label:FindFirstChild("Lower") then New("UIPadding", { Name = "Lower", PaddingTop = UDim.new(0, 4) }, label) end -- (this font has its empty room below)
+	end
 	if label and (icon.name == "Coins" or icon.name == "Level") then icon:modifyTheme({ "IconLabel", "TextColor3", Color3.fromHex(if icon.name == "Coins" then "#FFE14F" else "#9FD8FF") }) end
 end
 M.Boost = { coin = "coins", zap = "bolt", timer = "bolt", ["biceps-flexed"] = "star_blue", ["heart-pulse"] = "treadmill", flame = "flame", dumbbell = "dumbbell", sparkles = "star_blue" } -- the small boost labels' pictures

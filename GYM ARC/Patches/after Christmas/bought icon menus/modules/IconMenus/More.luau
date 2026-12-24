@@ -21,7 +21,7 @@ More.Cards = {
 	{ word = "Crew", art = "flag", color = C.Blue, tile = "Crew" },
 	{ word = "Stats", art = "book", color = C.Purple, tile = "Stats" },
 	{ word = "Poses", art = "screen", color = C.Blue, tile = "Emotes" },
-	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home" }, -- (HOME: codes, what's new, offers)
+	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
 	{ word = "Sound", art = "sound", color = C.Green, own = "Sound" },
 	{ word = "Settings", art = "gear", color = C.Blue, pill = "Settings" },
 	{ word = "Free 1K", art = "coins", color = C.Green, foot = "LikeReward", tap = "LikeReward" },
@@ -33,6 +33,7 @@ function More.Start(ctx)
 	table.insert(UIBus.CoverGuis, "MoreMenu")
 	UIBus.RegisterPanel("MoreMenu", function() if modal.isOpen() then modal.close() end end)
 	local Audio = require(Shared.Audio)
+	local rest = require(Shared.Config.GlowUI).On("IconRest")
 	local lastOn, lastEffects = 1, 1
 
 	local function tileOf(id)
@@ -65,7 +66,7 @@ function More.Start(ctx)
 				if entry and not hidden and (away or not card.aside) and (entry.button.Visible or entry.button:GetAttribute("SteppedAside")) then
 					local other = card.also and tileOf(card.also)
 					local n = (entry.count or 0) + (other and other.count or 0)
-					item = { dot = entry.dot or n > 0, count = n, fn = go(TopBar.Taps[card.pill]) }
+					item = { dot = entry.dot or n > 0, count = n, fn = go(if card.straight and rest then function() UIBus[card.straight]:Fire() end else TopBar.Taps[card.pill]) }
 				end
 			elseif card.tile then
 				local entry = tileOf(card.tile)

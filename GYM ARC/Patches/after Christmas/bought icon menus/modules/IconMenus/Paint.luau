@@ -72,7 +72,19 @@ end
 local function hex(a: string, b: string): ColorSequence return seq(Color3.fromHex(a), Color3.fromHex(b)) end
 local function fillOf(t: { Color3 }): ColorSequence return seq(t[1], { 0.42, t[2] }, t[3]) end
 -- one of our pictures with 16 empty px round it (so an edge stays smooth when the window tilts), stretched over `parent`: left, top, right, bottom = how far in from its edges
+-- flat windows (they never tilt) go without that empty edge: a button that is as wide as its word would count it and grow for ever
+local flat = false
+function M.Flat(fn: () -> ())
+	flat = true
+	fn()
+	flat = false
+end
 local function stretch(parent: Instance, name: string, id: string, mid: Rect, k: number, l: number, t: number, r: number, b: number, m: number): ImageLabel
+	if flat then
+		local side = (if id == IconArt.Shape.rim then 176 else 256) - 32
+		return New("ImageLabel", { Name = name, Image = id, ImageRectOffset = Vector2.new(16, 16), ImageRectSize = Vector2.new(side, side), ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(mid.Min.X - 16, mid.Min.Y - 16, mid.Max.X - 16, mid.Max.Y - 16),
+			SliceScale = k, Position = UDim2.fromOffset(l, t), Size = UDim2.new(1, -l - r, 1, -t - b) }, parent)
+	end
 	return New("ImageLabel", { Name = name, Image = id, ScaleType = Enum.ScaleType.Slice, SliceCenter = mid, SliceScale = k, Position = UDim2.fromOffset(l - m, t - m), Size = UDim2.new(1, 2 * m - l - r, 1, 2 * m - t - b) }, parent)
 end
 -- one plain plate: hard corners = the slab picture (corner 16), round ones = the plate picture (corner 64)
@@ -155,32 +167,170 @@ function M.Tab(face: Instance, on: boolean)
 	plate(face, "Foot", 1.5, e, e, e, e, if on then Color3.fromHex(t.foot) else Color3.fromHex("#4B4F5B"))
 	if on then plate(face, "Fill", 1.5, e, e, e, e + 4, hex(t.on[1], t.on[2])) else plate(face, "Fill", 1.5, e + 1.2, e + 1.2, e + 1.2, e + 1.2, hex(t.off[1], t.off[2])) end
 end
--- letters 1 px high -> TextSize. An older label (made for Montserrat, at any time any size) gets the chunky letters: as high as before, in the same place
+-- how much smaller than drawn this is shown (a phone: about 0.7)
+local function zoom(item: any): number
+	local k, at = 1, item.Parent
+	while at and not at:IsA("LayerCollector") do
+		local scale = at:FindFirstChildOfClass("UIScale")
+		if scale then k *= scale.Scale end
+		at = at.Parent
+	end
+	return math.max(k, 0.2)
+end
+-- Measuring words is slow (each look makes Roblox lay the text out again). So: once, a moment after the last change, only in a screen
+-- that is open, and at most 1.5 ms per frame. (24 Dec: measuring on every frame of the opening froze a window for seconds.)
+local RunService = game:GetService("RunService")
+local asked: { [any]: { at: number, go: () -> () } } = {}
+local closed: { [any]: { [any]: () -> () } } = {}
+local runs = false
+local ask
+local function work()
+	local start, now, left = os.clock(), os.clock(), false
+	for label, job in pairs(asked) do
+		if os.clock() - start > 0.0015 then return end
+		if job.at > now then left = true continue end
+		asked[label] = nil
+		local screen = label:FindFirstAncestorWhichIsA("LayerCollector")
+		if not screen then continue end
+		if screen.Enabled then
+			job.go()
+		else
+			if not closed[screen] then
+				closed[screen] = {}
+				screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+					if not screen.Enabled then return end
+					local list = closed[screen]
+					closed[screen] = {}
+					for item, go in pairs(list) do ask(item, go) end
+				end)
+				screen.Destroying:Connect(function() closed[screen] = nil end)
+			end
+			closed[screen][label] = job.go
+		end
+	end
+	if not left and next(asked) == nil then runs = false end
+end
+ask = function(label, go)
+	asked[label] = { at = os.clock() + 0.12, go = go }
+	if runs then return end
+	runs = true
+	task.spawn(function()
+		while runs do
+			RunService.Heartbeat:Wait()
+			work()
+		end
+	end)
+end
+-- letters 1 px high -> TextSize. An older label (made for Montserrat, at any time any size) gets the chunky letters: as high as before, in the same place;
+-- on a phone bigger if its box has room, and smaller (never cut) if it does not fit
 function M.Write(label: any)
 	label:SetAttribute("KeepFont", true) -- (Kit's own rules would put the old font back)
 	if label.FontFace ~= M.Font then label.FontFace = M.Font end
 	if label:GetAttribute("Chunky") then return end
 	label:SetAttribute("Chunky", true)
+	local times = 0
+	label:GetPropertyChangedSignal("FontFace"):Connect(function() -- (a script that puts its old letters back, like the pack windows)
+		if label.FontFace == M.Font or times > 20 then return end
+		times += 1
+		label.FontFace = M.Font
+		local stroke = label:GetAttribute("EdgeWatch") and label:FindFirstChild("TextStroke")
+		if stroke then stroke.Transparency = 0 end
+	end)
 	local L = LOOK.Letters
-	local mine = nil
+	local base, mine = nil, nil -- the size asked for (in these letters), the size it has now
 	local pad, top = nil, 0
+	local seen = nil
 	if label:IsA("TextLabel") and not label:FindFirstChildWhichIsA("GuiObject") and label.TextYAlignment ~= Enum.TextYAlignment.Bottom then
 		pad = label:FindFirstChildOfClass("UIPadding")
 		if pad then top = pad.PaddingTop.Offset else pad = New("UIPadding", { Name = "Chunky" }, label) end
 	end
+	local function set(size: number)
+		size = math.floor(size + 0.01) -- (Roblox keeps whole sizes only: 20.5 came back as 20, looked like someone else's change and shrank the word twice)
+		mine = size
+		if math.abs(label.TextSize - size) > 0.01 then label.TextSize = size end
+		if pad then pad.PaddingTop = UDim.new(0, top + math.floor(size * 0.27 + 0.5)) end
+	end
+	local function settle()
+		if label.Text == "" or label.AbsoluteSize.X < 4 or label.AbsoluteSize.Y < 4 then return end
+		local k, auto = zoom(label), label.AutomaticSize
+		local wide, high = label.AbsoluteSize.X, label.AbsoluteSize.Y / k
+		local key = `{label.Text}|{math.floor(wide)}|{math.floor(high)}|{math.floor(k * 50)}|{base}|{label.TextScaled}`
+		if key == seen then return end
+		seen = key
+		if label.TextScaled then
+			local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+			if limit and high <= 18 and k < 0.95 and label:IsA("TextLabel") and auto == Enum.AutomaticSize.None then
+				-- (one short line that shrinks to a low box: the box is what made it tiny; from here on it is sized by its width)
+				base = math.min(limit.MaxTextSize, high) / 1.219
+				limit:Destroy()
+				label.TextWrapped = false
+				set(base)
+				label.TextScaled = false
+			else
+				if limit and limit.MinTextSize > 8 then limit.MinTextSize = 8 end
+				if pad and auto == Enum.AutomaticSize.None then
+					pad.PaddingTop = UDim.new(0.18, top)
+					-- (two lines need all the room)
+					if label.TextFits == false or label.TextBounds.Y > label.AbsoluteSize.Y * 0.8 then pad.PaddingTop = UDim.new(0.04, top) end
+				end
+				return
+			end
+		end
+		if not mine or not label:IsA("TextLabel") then return end
+		local size = math.max(base, math.min(base * 1.85, L.Least / k))
+		if auto == Enum.AutomaticSize.X then
+			-- (the word on a button: bigger while the button has room)
+			local button = label:FindFirstAncestorWhichIsA("GuiButton")
+			if not button or size < mine + 0.4 or label.TextBounds.X < 2 or button.AbsoluteSize.X < 4 then return end
+			local other = 0
+			for _, item in ipairs(label.Parent:GetChildren()) do if item ~= label and item:IsA("GuiObject") and item.Visible and item.Name ~= "SteelFace" and item.AbsoluteSize.X < button.AbsoluteSize.X * 0.5 then other += item.AbsoluteSize.X + 4 * k end end
+			size = math.floor(math.min(size, mine * (button.AbsoluteSize.X - other - 8 * k) / label.TextBounds.X, button.AbsoluteSize.Y / k * 0.62) * 2) / 2
+			if size > mine + 0.4 then set(size) end
+		elseif auto == Enum.AutomaticSize.None then
+			if label.TextTruncate ~= Enum.TextTruncate.None then label.TextTruncate = Enum.TextTruncate.None end
+			if not label.TextWrapped then
+				size = math.max(math.min(size, math.max(base, high / 0.8)), math.min(base, 9))
+				local bounds = label.TextBounds.X
+				if bounds > 1 then size = math.min(size, mine * (wide + 1) / bounds) end
+				if size < 9 and base > 9 then
+					size = 9
+					label.TextTruncate = Enum.TextTruncate.AtEnd
+				end
+				set(math.floor(size * 2) / 2)
+			else
+				-- (more lines: the biggest of a few sizes that fits)
+				local keep = pad and pad.PaddingTop
+				for _, try in ipairs({ size, base, base * 0.9, base * 0.8, base * 0.7 }) do
+					set(math.max(math.floor(try * 2) / 2, math.min(base, 8.5)))
+					if label.TextFits ~= false then break end
+					-- (one line that only misses the room for its padding is drawn all the same)
+					if pad then
+						keep = pad.PaddingTop
+						pad.PaddingTop = UDim.new(0, 0)
+						local ok = label.TextFits ~= false and label.TextBounds.Y < mine * k * 1.6
+						pad.PaddingTop = keep
+						if ok then break end
+					end
+				end
+			end
+		end
+	end
 	local function fit()
 		if label.TextScaled then
 			if pad and label.AutomaticSize == Enum.AutomaticSize.None then pad.PaddingTop = UDim.new(0.18, top) end
-			return
+			seen = nil
+		else
+			local size = label.TextSize
+			if mine and math.abs(size - mine) < 0.6 then return end
+			base = math.max(math.floor(size / 1.219 + 0.5), math.min(size, L.Least))
+			set(base)
 		end
-		local size = label.TextSize
-		if mine == nil or math.abs(size - mine) > 0.01 then
-			mine = math.max(math.floor(size / 1.219 * 2 + 0.5) / 2, math.min(size, L.Least))
-			label.TextSize = mine
-		end
-		if pad then pad.PaddingTop = UDim.new(0, top + math.floor(mine * 0.27 + 0.5)) end
+		ask(label, settle)
 	end
+	local function again() ask(label, settle) end
 	fit()
+	label:GetPropertyChangedSignal("Text"):Connect(again)
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(again)
 	label:GetPropertyChangedSignal("TextSize"):Connect(fit)
 	label:GetPropertyChangedSignal("TextScaled"):Connect(fit)
 end
