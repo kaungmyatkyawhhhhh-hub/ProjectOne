@@ -91,6 +91,8 @@ local LAMPS = {
 }
 -- how much more light while it lands and knocks: the doors must be easy to read before the dark
 local LAND = { Key = 1.45, Fill = 5 }
+-- how much more light on the car itself, by its paint: up to this for a dark one, nothing extra for a white one (it burnt out)
+local SHOW = 2.2
 -- the ground: dry and dark until its pictures are there and while that strong light is on (it went pale grey), then wet
 local DRY, WET = K.hex("#121317"), K.hex("#3e4046")
 local HEAD = { "SpotLight", Vector3.new(0, 2, 0), Vector3.new(0, 1.4, 20), 46, 44, K.hex("#eaf4ff"), 3 }
@@ -162,8 +164,35 @@ local function load(list, done)
 		done(ok and not bad)
 	end)
 end
+-- the pictures of the ground and the steel only really load once a part that wears them is drawn: two crumbs of them stand
+-- behind the shop's window for a while (without them the first crate landed on a flat grey floor)
+local warmed = false
+local function warm()
+	if warmed then
+		return
+	end
+	warmed = true
+	local camera = workspace.CurrentCamera
+	local crumbs = {}
+	for i, e in ipairs({ { CrateArt.floor, Enum.Material.Concrete }, { CrateArt.steel, Enum.Material.Metal } }) do
+		local p = new("Part", { Name = "Warm", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.25, 0.25, 0.25), Material = e[2], MaterialVariant = e[1], Color = BLACK, Parent = camera })
+		crumbs[i] = p
+	end
+	local follow = RunService.PreRender:Connect(function()
+		for i, p in ipairs(crumbs) do
+			p.CFrame = camera.CFrame * CFrame.new(i * 0.6 - 0.9, 0, -14)
+		end
+	end)
+	task.delay(12, function()
+		follow:Disconnect()
+		for _, p in ipairs(crumbs) do
+			p:Destroy()
+		end
+	end)
+end
 -- the shop calls it when it opens. After a miss the next call tries again
 function CrateOpening.preload()
+	warm()
 	if wetState == "none" then
 		wetState = "loading"
 		local list, floor = {}, nil
@@ -674,8 +703,13 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if ground and ground.MaterialVariant == CrateArt.floor then
 			ground.Color = WET:Lerp(DRY, lands * 0.5)
 		end
-		shine("Key", dim * mix(1, LAND.Key, lands))
-		shine("Fill", dim * mix(1, LAND.Fill, lands))
+		local more = 1
+		if shows then
+			local c = Cars.get(car.id).Color
+			more = math.clamp(1 + (0.95 - (c.R * 0.3 + c.G * 0.59 + c.B * 0.11)) * 3, 1, SHOW)
+		end
+		shine("Key", dim * mix(1, LAND.Key, lands) * more)
+		shine("Fill", dim * mix(1, LAND.Fill, lands) * more)
 		shine("Rim", dim)
 		local out0 = glow
 		if not parts then
