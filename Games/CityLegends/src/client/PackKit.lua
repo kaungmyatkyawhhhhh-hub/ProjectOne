@@ -1490,7 +1490,9 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	drop.SliceScale = soft / 50
 	PackKit.piece("panel", nil, { Name = "Body", Active = true, Size = UDim2.fromScale(1, 1), Parent = win }) -- (a press on the window stays in it)
 	-- (the CRATES GUI's glass: soft spots of light and a pane across; the glowing line with its bright spot on the foot's edge)
-	new("ImageLabel", { Name = "Glass", BackgroundTransparency = 1, Image = PackKit.IDS.glass, ImageTransparency = 0.12, ImageRectOffset = Vector2.zero, Position = UDim2.fromOffset(line, line), Size = UDim2.new(1, -line * 2, 1, -line * 2), Parent = win })
+	-- (its own thin foot line stays outside the box: ours lies on the edge)
+	local glassBox = new("Frame", { Name = "GlassBox", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(line, line), Size = UDim2.new(1, -line * 2, 1, -line * 2), Parent = win })
+	new("ImageLabel", { Name = "Glass", BackgroundTransparency = 1, Image = PackKit.IDS.glass, ImageTransparency = 0.12, Size = UDim2.fromScale(1, 1.1), Parent = glassBox })
 	PackKit.material(win, 0.78, nil, { Position = UDim2.fromOffset(line, line), Size = UDim2.new(1, -line * 2, 1, -line * 2) })
 	PackKit.piece("line", nil, { Name = "Foot", ImageColor3 = rgb(96, 226, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -line * 0.5), Size = UDim2.new(0.86, 0, 0, line * 7), ZIndex = 5, Parent = win })
 	local bar = PackKit.piece("bar", nil, { Name = "Bar", Size = UDim2.new(1, 0, 0, WIN.bh), ZIndex = 2, Parent = win })

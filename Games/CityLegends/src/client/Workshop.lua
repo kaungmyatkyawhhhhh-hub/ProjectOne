@@ -840,12 +840,12 @@ end
 local function row(order: number, def: any, about: string, on: boolean, acts: { { any } })
 	local r = Pack.card(Pack.look(PartData.Rarity[def.rarity].color), { Name = "Row", LayoutOrder = order, Size = UDim2.new(1, 0, 0, 106), Parent = ui.list })
 	if on then
-		mark(r, 1, { ZIndex = 2 })
+		mark(r, 1, { BackgroundTransparency = 0.9, ZIndex = 2 })
 	end
 	-- (the studio photo, or the white icon while a part has none)
 	new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Image = PartArt.Photo[def.icon] or PartArt[def.icon] or PartArt.block, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(6, 5), Size = UDim2.fromOffset(44, 44), ZIndex = 3, Parent = r })
 	word(def.name, 12, { TextXAlignment = LEFT, Position = UDim2.fromOffset(56, 5), Size = UDim2.new(1, -62, 0, 16), ZIndex = 3, Parent = r })
-	local what = Pack.text(about, 10, 0, { TextColor3 = GREY, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(56, 21), Size = UDim2.new(1, -62, 0, 29), ZIndex = 3, Parent = r })
+	local what = Pack.text(about, 10, 0, { TextColor3 = if on then WHITE else GREY, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(56, 21), Size = UDim2.new(1, -62, 0, 29), ZIndex = 3, Parent = r })
 	Pack.fit(what, Pack.textSize(10), 9)
 	local n = #acts
 	for k, a in acts do

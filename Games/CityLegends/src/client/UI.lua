@@ -515,6 +515,14 @@ function UI.buildTouchControls()
 			Pack.paint(sprintBtn, if on then "pick" else "tile")
 		end
 	end
+	-- (24 Dec, owner: "our gui looks super plain") the pedals say what they do: a glow and a line of light at the foot, GAS green,
+	-- BRAKE red
+	local function lit(b: any, color: Color3)
+		local e = 3
+		local f = new("Frame", { Name = "Lit", BackgroundColor3 = color, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, e, 1, -e), Size = UDim2.new(1, -2 * e, 0.6, 0), ZIndex = 1, Parent = b })
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.2) }), Parent = f })
+		new("Frame", { Name = "Line", BackgroundColor3 = color:Lerp(WHITE, 0.45), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 2), ZIndex = 1, Parent = f })
+	end
 	local noop = function() end
 	local function key(k: Enum.KeyCode): () -> ()
 		return function()
@@ -556,16 +564,18 @@ function UI.buildTouchControls()
 	drawOn(sr, "right", 40)
 
 	-- right: the pedals, N2O over BRAKE, DRIFT over GAS, the paddles over the dial
-	touchButton(right, "GAS", at(222, 0), UDim2.fromOffset(78, 112), "tile", function()
+	local gas = touchButton(right, "GAS", at(222, 0), UDim2.fromOffset(78, 112), "tile", function()
 		UI.touch.throttle = 1
 	end, function()
 		UI.touch.throttle = 0
 	end)
-	touchButton(right, "BRAKE", at(130, 0), UDim2.fromOffset(84, 78), "tile", function()
+	local brake = touchButton(right, "BRAKE", at(130, 0), UDim2.fromOffset(84, 78), "tile", function()
 		UI.touch.brake = 1
 	end, function()
 		UI.touch.brake = 0
 	end)
+	lit(gas, Color3.fromRGB(64, 214, 72))
+	lit(brake, Color3.fromRGB(240, 58, 52))
 	touchButton(right, "DRIFT", at(222, 120), UDim2.fromOffset(78, 48), "tile", function()
 		UI.touch.handbrake = true
 	end, function()
@@ -611,11 +621,11 @@ function UI.buildTouchControls()
 	-- middle: CAM, LIGHTS, RADIO, ••• under the GET OUT pill (makePill puts it here)
 	-- (26 Nov, modern-HUD study: touch targets 44 pt+, no text under 18 px over gameplay) drawn icons, not 8-10 px
 	-- words: they read the same in Burmese (the LIGHTS word became a long Burmese one that didn't fit)
-	-- (24 Dec) no plates under them: a white outlined drawing in a 44 px touch area
-	local icons = new("Frame", { Name = "Icons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(188, 46), Parent = middle })
+	-- (24 Dec, the evening) on the same dark tiles as the rest: drawings alone got lost over the car
+	local icons = new("Frame", { Name = "Icons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(194, 46), Parent = middle })
 	local function small(kind: string, x: number, onDown: () -> (), onUp: (() -> ())?): any
-		local b = touchButton(icons, kind, at(x, 0), UDim2.fromOffset(47, 46), nil, onDown, onUp or noop)
-		drawOn(b, kind, 26)
+		local b = touchButton(icons, kind, at(x, 0), UDim2.fromOffset(44, 44), "tile", onDown, onUp or noop)
+		drawOn(b, kind, 24)
 		return b
 	end
 	small("camera", 0, function()
@@ -624,15 +634,15 @@ function UI.buildTouchControls()
 		end
 	end)
 	-- (2026-11-07) the new models' headlights: tap = next mode, hold = flash (Driving.lampPress / lampRelease)
-	lampButton = small("light", 47, key(Enum.KeyCode.L), function()
+	lampButton = small("light", 50, key(Enum.KeyCode.L), function()
 		if UI.onLampRelease then
 			UI.onLampRelease()
 		end
 	end)
 	-- the lamp mode as one letter in the corner (A auto, L low, H high) and as the drawing's colour (setLampMode)
 	lampMark = Pack.text("", 12, 3, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -2, 1, -2), Size = UDim2.fromOffset(14, 14), ZIndex = 3, Parent = lampButton })
-	small("radio", 94, key(Enum.KeyCode.R))
-	local moreBtn = small("dots", 141, noop)
+	small("radio", 100, key(Enum.KeyCode.R))
+	local moreBtn = small("dots", 150, noop)
 
 	-- the ••• car menu: a panel over the middle, in the side panels' style; ••• (now X) closes it
 	-- (24 Dec: a dark tile with the title band; four columns, so it stands left of the dial and never under its warning
@@ -1221,7 +1231,7 @@ local function buildSideButtons()
 		}, "ImageButton")
 		-- (Menu's three bars sit lower and smaller than the other drawings)
 		local menu = kind == "menu"
-		Pack.icon(kind, if touch then (if menu then 30 else 36) else (if menu then 56 else 66), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then (if menu then -1 else -7) else (if menu then -2 else -14)), ZIndex = 2, Parent = b })
+		Pack.icon(kind, if touch then (if menu then 27 else 32) else (if menu then 52 else 60), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then (if menu then 5 else 2) else (if menu then 8 else 2)), ZIndex = 2, Parent = b })
 		Pack.text(word, if touch then 14 else 23, if touch then 4.5 else 7, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -2 else -4), Size = UDim2.new(1, if touch then -4 else -8, 0, if touch then 19 else 30), ZIndex = 3, Parent = b })
 		local _, set = Pack.badge(b, if touch then 12 else 22, { Position = if touch then UDim2.new(1, -2, 0, 3) else UDim2.new(1, -2, 0, 4) })
 		badges[word] = set
