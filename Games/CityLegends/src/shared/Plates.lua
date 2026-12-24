@@ -22,6 +22,11 @@ Plates.LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ" -- (no I, no O)
 Plates.TAXI = "ABCDEFGH" -- AA..HH (the real taxi series has reached HH)
 Plates.EVENT = { GGFEST26 = true } -- event plates (Customs looks) that still show
 
+-- a plate nobody can pick: an event's, or a Launch Edition car's number ("LAUNCH 37", given by server/Store.lua)
+function Plates.isEvent(t: any): boolean
+	return type(t) == "string" and (Plates.EVENT[t] == true or string.match(t, "^LAUNCH [1-9]%d*$") ~= nil)
+end
+
 Plates.ROLL_COST = 3000 -- a new random plate from the menu
 Plates.BASE = 25000 -- choosing your own number at the office (no pattern)
 Plates.SELL_SHARE = 0.5 -- selling a plate back pays half of what you paid

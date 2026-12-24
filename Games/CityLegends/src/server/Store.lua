@@ -124,11 +124,11 @@ end
 local grants: { [number]: (Player, any, any, string) -> ((() -> ())?, (() -> ())?) } = {}
 
 grants[Config.Products.Spin] = function(player, _profile, d)
-	d.Spins.wheel = (d.Spins.wheel or 0) + 1
+	d.Spins.wheel = (d.Spins.wheel or 0) + Shop.Spins
 	return function()
-		d.Spins.wheel -= 1
+		d.Spins.wheel -= Shop.Spins
 	end, function()
-		deps.Rewards.send(player, { kind = "bought", what = "1 " .. Config.Rewards.Wheels.wheel.name })
+		deps.Rewards.send(player, { kind = "bought", what = Shop.Spins .. " " .. Config.Rewards.Wheels.wheel.name })
 		deps.Rewards.refresh(player)
 	end
 end

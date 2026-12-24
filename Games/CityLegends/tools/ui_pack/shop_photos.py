@@ -1,0 +1,669 @@
+"""shop_photos.py: the product photos of the Robux shop (24 Dec 2026): stacks of our made-up notes, our cars with money, envelopes, a
+clock, the VIP bay. Cars, paint, glass and the studio's light come from car_photos.py / studio_car.py; the notes are real sheets (56 a
+bundle, each a little off its place), a bundle = $10,000 in the game, so a pack shows as many bundles as it gives.
+  python tools/ui_pack/shop_photos.py render <picture ...|all> [draft]   Blender, one at a time (takes build/swarm/heavy.lock) -> OUT/raw
+  python tools/ui_pack/shop_photos.py finish <picture ...|all>           -> imports/ui_pack/shopphotos/<picture>.png
+  python tools/ui_pack/shop_photos.py sheet                              -> build/swarm/money/shop_photos_sheet.jpg
+Cash packs: one camera for all of them and one scale, so the pictures' own sizes are true to each other.
+The cleaned car files come from: python tools/ui_pack/car_photos.py glb"""
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+import time
+
+HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import car_photos as C
+
+OUT = os.environ.get('SHOPPHOTOS', os.path.dirname(C.OUT) + '/shopphotos')
+RAW, ART = OUT + '/raw', OUT + '/art'
+DEST = HERE + '/imports/ui_pack/shopphotos'
+LOCK = HERE + '/build/swarm/heavy.lock'
+pi, sin, cos = math.pi, math.sin, math.cos
+ALL = 'cash_4 cash_13 cash_38 cash_80 cash_180 cash2x doublepay vip starter3 passes3 boost launch'.split()
+
+C.SRC['probox'] = (HERE + '/imports/sync/traffic_cars/Traffic_A_probox.glb', None)
+C.CARS['probox'] = dict(paint='(?!)', front='+y', dark_lamps=True)
+LONG = dict(lambrini_svj=4.94, probox=4.20, bentz_s680=5.47, toyoka_ae86=4.20, nisun_350z=4.31, bnw_330i_g20=4.71, nisun_r34=4.60)  # metres
+
+
+# ---------------------------------------------------------------- Blender
+def in_blender(names, draft):
+    import ast
+    import bpy
+    import numpy as np
+    from mathutils import Matrix, Vector as V
+    import part_photos as P
+    from part_photos import T, R, S, put, mesh, lathe, cyl, box, sweep, plate, rrect
+
+    # car_photos' own tools (paint, glass, lamps, marks cut out), taken from its Blender half
+    G = dict(vars(C), bpy=bpy, np=np, Vector=V, Matrix=Matrix, PAINT=r'paint|coloured_p', GLASS=set(), quick=False)
+    half = next(n for n in ast.parse(open(C.__file__, encoding='utf-8').read()).body if isinstance(n, ast.FunctionDef) and n.name == 'in_blender')
+    exec(compile(ast.Module([n for n in half.body if isinstance(n, ast.FunctionDef)], []), C.__file__, 'exec'), G)
+
+    def lin(rgb):
+        return tuple((v / 255 / 12.92) if v <= 10 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in rgb)
+
+    # ------------------------------------------------------------ materials
+    def mat(name, build):
+        if name not in P.MATS:
+            m = bpy.data.materials.new(name); m.use_nodes = True; P.MATS[name] = m
+            nt = m.node_tree
+            b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+
+            def node(kind, **kw):
+                n = nt.nodes.new(kind)
+                for k, v in kw.items():
+                    setattr(n, k, v)
+                return n
+            build(node, nt.links.new, b)
+        return name
+
+    def printed(name, png, rough=0.62, tint=None, bump=0.0, spec=0.35):
+        def f(node, link, b):
+            t = node('ShaderNodeTexImage', image=bpy.data.images.load(png), extension='EXTEND', interpolation='Cubic')
+            link(node('ShaderNodeUVMap', uv_map='UVMap').outputs[0], t.inputs[0])
+            out = t.outputs[0]
+            if tint:  # each sheet its own shade
+                h, s = node('ShaderNodeUVMap', uv_map='heat'), node('ShaderNodeSeparateXYZ')
+                link(h.outputs[0], s.inputs[0])
+                r = node('ShaderNodeMapRange'); link(s.outputs[0], r.inputs['Value'])
+                r.inputs['To Min'].default_value, r.inputs['To Max'].default_value = tint
+                m = node('ShaderNodeMixRGB', blend_type='MULTIPLY'); m.inputs[0].default_value = 1
+                link(out, m.inputs[1]); link(r.outputs[0], m.inputs[2]); out = m.outputs[0]
+            link(out, b.inputs['Base Color'])
+            b.inputs['Roughness'].default_value, b.inputs['Specular'].default_value = rough, spec
+            if bump:
+                n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 9; n.inputs['Detail'].default_value = 5
+                link(node('ShaderNodeTexCoord').outputs['Object'], n.inputs['Vector'])
+                q = node('ShaderNodeBump'); q.inputs['Strength'].default_value = bump; q.inputs['Distance'].default_value = 0.02
+                link(n.outputs['Fac'], q.inputs['Height']); link(q.outputs[0], b.inputs['Normal'])
+        return mat(name, f)
+
+    def plain(name, col, rough, metal=0.0, coat=0.0, spec=0.5, sheen=0.0):
+        def f(node, link, b):
+            for k, v in (('Base Color', (*col, 1)), ('Roughness', rough), ('Metallic', metal), ('Clearcoat', coat), ('Specular', spec), ('Sheen', sheen)):
+                b.inputs[k].default_value = v
+        return mat(name, f)
+
+    def paper_edge():
+        """the cut edge of a stack of notes: pale, every sheet its own shade, darker toward the gaps"""
+        def f(node, link, b):
+            h, s = node('ShaderNodeUVMap', uv_map='heat'), node('ShaderNodeSeparateXYZ')
+            link(h.outputs[0], s.inputs[0])
+            r = node('ShaderNodeValToRGB'); e = r.color_ramp.elements
+            e[0].position, e[1].position = 0, 1
+            e[0].color, e[1].color = (0.20, 0.29, 0.20, 1), (0.66, 0.72, 0.58, 1)
+            e.new(0.35).color = (0.42, 0.52, 0.39, 1)
+            link(s.outputs[0], r.inputs[0]); link(r.outputs[0], b.inputs['Base Color'])
+            b.inputs['Roughness'].default_value, b.inputs['Specular'].default_value = 0.85, 0.2
+        return mat('edge', f)
+
+    # ------------------------------------------------------------ a bundle of notes: 1.5 long (x), 0.72 deep (y), 0.17 high (z = 0 its foot)
+    BL, BW, BT = 1.5, 0.72, 0.17
+    KINDS = []
+
+    def sheets(rng, n, thick, jitter, press, xs, zof, foot=0.0):
+        """n sheets as closed strips; gives verts, faces, uv (a corner each), shade, material (0 print, 1 edge)"""
+        vs, fs, uv, sh, mi = [], [], [], [], []
+        t = thick / n * 0.88
+        k = len(xs)
+        for i in range(n):
+            u = (i + 0.5) / n
+            dx, dy = np.clip(rng.normal(0, jitter[0]), -2.4 * jitter[0], 2.4 * jitter[0]), np.clip(rng.normal(0, jitter[1]), -2 * jitter[1], 2 * jitter[1])
+            if rng.random() < 0.06:
+                dx += rng.choice((-1, 1)) * rng.uniform(1.5, 3.2) * jitter[0]
+            a = np.radians(rng.normal(0, 0.16))
+            shade = float(np.clip(rng.beta(4, 2.2), 0, 1))
+            base = len(vs)
+            for x in xs:
+                z = foot + zof(x, u)
+                for y in (-0.5, 0.5):
+                    X, Y = x * BL, y * BW
+                    vs += [(X * cos(a) - Y * sin(a) + dx, X * sin(a) + Y * cos(a) + dy, z - t / 2), (X * cos(a) - Y * sin(a) + dx, X * sin(a) + Y * cos(a) + dy, z + t / 2)]
+            at = lambda j, s, h: base + j * 4 + s * 2 + h
+            q = [x + 0.5 for x in xs]
+            for j in range(k - 1):
+                fs += [(at(j, 0, 1), at(j + 1, 0, 1), at(j + 1, 1, 1), at(j, 1, 1)), (at(j, 1, 0), at(j + 1, 1, 0), at(j + 1, 0, 0), at(j, 0, 0)),
+                       (at(j, 0, 0), at(j + 1, 0, 0), at(j + 1, 0, 1), at(j, 0, 1)), (at(j + 1, 1, 0), at(j, 1, 0), at(j, 1, 1), at(j + 1, 1, 1))]
+                uv += [(q[j], 0), (q[j + 1], 0), (q[j + 1], 1), (q[j], 1), (q[j], 1), (q[j + 1], 1), (q[j + 1], 0), (q[j], 0)] + [(0, 0)] * 8
+                mi += [0, 0, 1, 1]; sh += [shade] * 16
+            fs += [(at(0, 1, 0), at(0, 0, 0), at(0, 0, 1), at(0, 1, 1)), (at(k - 1, 0, 0), at(k - 1, 1, 0), at(k - 1, 1, 1), at(k - 1, 0, 1))]
+            uv += [(0, 0)] * 8; mi += [1, 1]; sh += [shade] * 8
+        return vs, fs, uv, sh, mi
+
+    def object_of(name, vs, fs, uv, sh, mi, mats, smooth=None):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(vs, [], fs)
+        a, b = me.uv_layers.new(name='UVMap'), me.uv_layers.new(name='heat')
+        a.data.foreach_set('uv', np.array(uv, np.float32).ravel())
+        b.data.foreach_set('uv', np.c_[np.array(sh, np.float32), np.zeros(len(sh), np.float32)].ravel())
+        for m in mats:
+            me.materials.append(P.M(m))
+        me.polygons.foreach_set('material_index', mi)
+        if smooth:
+            me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(smooth)
+        me.update()
+        o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
+        return o
+
+    def notes_look():
+        printed('note', ART + '/note.png', 0.60, (0.86, 1.04), 0.10)
+        printed('band', ART + '/band.png', 0.55, None, 0.06)
+        paper_edge(); plain('strap', (0.74, 0.70, 0.60), 0.6)
+
+    def kinds():
+        """six bundles, all a little different; every bundle in a picture is a copy of one of them"""
+        notes_look()
+        for s in range(6):
+            rng = np.random.default_rng(40 + s)
+            xs = sorted({0.0, *(q for v in (0.03, 0.06, 0.09, 0.105, 0.12, 0.15, 0.19, 0.24, 0.30, 0.36, 0.42, 0.46, 0.485, 0.5) for q in (-v, v))})
+            c1, c2, w1, w2, ph = rng.uniform(0.006, 0.020), rng.uniform(0.006, 0.020), rng.uniform(-0.006, 0.006), rng.uniform(-0.005, 0.005), rng.uniform(0, 6)
+
+            def zof(x, u, c1=c1, c2=c2, w1=w1, w2=w2, ph=ph):
+                a = min(1, max(0, (abs(x) - 0.095) / 0.16)); a = a * a * (3 - 2 * a)
+                z = BT * (0.5 + (u - 0.5) * (0.80 + 0.19 * a))  # pressed by the band, looser at the ends
+                lift = (c1 if x < 0 else c2) * max(0, abs(x) * 2 - 0.45) ** 2 * u ** 3  # the top sheets curl up a hair
+                wave = (w1 * sin(9 * x + ph) + w2 * sin(17 * x + 2 * ph)) * a * u * (1 - u) * 2
+                return z + lift + wave
+            body = object_of('bundle%d' % s, *sheets(rng, 56, BT, (0.0075, 0.0050), 0, xs, zof), ['note', 'edge'])
+            # the paper band: a thin sleeve round the pressed middle
+            z0, z1, e, r = BT * 0.10 - 0.005, BT * 0.90 + 0.006, 0.013, 0.012
+            hw = 0.150
+            sec = [(p[0], p[1]) for p in rrect(BW + 2 * e, z1 - z0, r, 0, (z0 + z1) / 2, 4)]
+            nx = 7
+            vs, fs, uv, mi = [], [], [], []
+            m = len(sec)
+            for j in range(nx):
+                x = (j / (nx - 1) * 2 - 1) * hw
+                q = 0.0022 * (abs(j / (nx - 1) * 2 - 1)) ** 3
+                for y, z in sec:
+                    vs.append((x + 0.0025 * sin(9 * y + s), y * (1 + q), (z - BT / 2) * (1 + 4 * q) + BT / 2))
+            for j in range(nx - 1):
+                for i in range(m):
+                    k = (i + 1) % m
+                    f = (j * m + i, (j + 1) * m + i, (j + 1) * m + k, j * m + k)
+                    ys = [vs[v][1] for v in f]; top = min(vs[v][2] for v in f) > BT * 0.8
+                    fs.append(f[::-1]); mi.append(0)
+                    c = [((vs[v][0] + hw) / (2 * hw), vs[v][1] / (BW + 2 * e) + 0.5 if top else 0.06) for v in f]
+                    uv += c[::-1]
+            strap = object_of('strap%d' % s, vs, fs, uv, [1] * len(uv), mi, ['band'], 40)
+            for o in (body, strap):
+                o.hide_render = True
+            KINDS.append((body, strap))
+    rnd = random.Random(7)
+    COUNT = [0]
+
+    def bundle(m, kind=None):
+        """a bundle with its foot's middle at m's origin"""
+        COUNT[0] += 1
+        out = []
+        for o in KINDS[rnd.randrange(6) if kind is None else kind]:
+            c = o.copy(); sc.collection.objects.link(c); c.hide_render = False
+            c.matrix_world = m @ (R('Z', 180) if rnd.random() < 0.5 else Matrix()); out.append(c)
+        return out
+    PITCH = BT * 1.035  # one layer
+
+    def lay(x, y, layer, deg=0, off=0.010, turn=0.7, z=None):
+        return bundle(T(x + rnd.uniform(-off, off), y + rnd.uniform(-off, off), (layer * PITCH) if z is None else z) @ R('Z', deg + rnd.uniform(-turn, turn)))
+
+    def bricks(nx, ny, layers, x0=0, y0=0, off=0.010):
+        """layers of nx x ny squares; a square = two bundles side by side, the next layer turned a quarter: laid like bricks"""
+        q = 1.53
+        for h in range(layers):
+            for i in range(nx):
+                for j in range(ny):
+                    cx, cy = x0 + (i - (nx - 1) / 2) * q, y0 + (j - (ny - 1) / 2) * q
+                    flat = (i + j + h) % 2 == 0
+                    for s in (-0.383, 0.383):
+                        lay(cx + (0 if flat else s), cy + (s if flat else 0), h, 0 if flat else 90, off)
+
+    def leaning(x, y, deg, tilt, kind=None, z=0.0):
+        """standing on its long edge and leaning back by `tilt` from flat (0 flat, 90 upright); (x, y) = the middle of that edge, its face looks to -y turned by deg"""
+        return bundle(T(x, y, z) @ R('Z', deg) @ R('X', tilt) @ T(0, BW / 2 + 0.013, 0), kind)
+
+    def pile(nx, layers, x, y, k, deg=0, extra=0):
+        """a small pile for the car pictures: bundles side by side, k times as big as in the cash pictures"""
+        M = T(x, y, 0) @ R('Z', deg) @ S(k)
+        for h in range(layers):
+            for i in range(nx):
+                bundle(M @ T(rnd.uniform(-0.012, 0.012), (i - (nx - 1) / 2) * 0.765 + rnd.uniform(-0.008, 0.008), h * PITCH) @ R('Z', rnd.uniform(-0.9, 0.9)))
+        for e in range(extra):
+            bundle(M @ T(0.05, 0.1, layers * PITCH) @ R('Z', 14))
+        return M
+
+    # ------------------------------------------------------------ cars
+    CARS = {}
+
+    def car(cid, x=0, y=0, turn=-40, colour=None, real=False, tops=None, plate_png=None, plate_at=None):
+        """a car of ours, debadged, on z = 0; turn: 0 = nose to the camera, -40 = three-quarter with the nose to the left"""
+        src, root = C.SRC[cid]
+        before = {o: o.hide_render for o in bpy.data.objects}
+        (bpy.ops.import_scene.fbx if src.lower().endswith('.fbx') else bpy.ops.import_scene.gltf)(filepath=src)
+        new = [o for o in bpy.data.objects if o not in before]
+        if root:
+            keep = set()
+            for o in new:
+                q = o
+                while q:
+                    if q.name.split('.')[0] == root:
+                        keep.add(o)
+                    q = q.parent
+            for o in [o for o in new if o not in keep]:
+                if not any(c in keep for c in o.children_recursive):
+                    bpy.data.objects.remove(o)
+            new = [o for o in bpy.data.objects if o not in before]
+        top = bpy.data.objects.new('CAR' + cid, None); sc.collection.objects.link(top)
+        for o in new:
+            if o.parent is None or o.parent not in new:
+                w = o.matrix_world.copy(); o.parent = top; o.matrix_world = w
+        bpy.context.view_layer.update()
+        C.CARS.setdefault(cid, {}).setdefault('front', '-y')
+        os.environ['PICK'] = '0,0'
+        G['shot'](cid, src, top.name)
+        for o in [o for o in bpy.data.objects if o.name.startswith('STU')]:
+            bpy.data.objects.remove(o)
+        for o, h in before.items():
+            o.hide_render = h
+        mine = [o for o in new if o.type == 'MESH' and not o.hide_render]
+        for m in {s.material for o in mine for s in o.material_slots if s.material}:
+            t = m.node_tree
+            if colour and t and any(n.type == 'OUTPUT_AOV' for n in t.nodes):
+                for b in [b for b in t.nodes if b.type == 'BSDF_PRINCIPLED']:
+                    b.inputs['Base Color'].default_value = (*(colour if max(colour) <= 1 else lin(colour)), 1)
+        k = LONG[cid] / 4.4 if real else 1.0
+        bpy.context.view_layer.update()
+        if plate_png:
+            number_plate(mine, plate_png, *plate_at)
+        M = T(x, y, 0) @ R('Z', turn) @ S(k)
+        for o in ([top] + [o for o in bpy.data.objects if o.get('own') == 1]):
+            o.matrix_world = M @ o.matrix_world
+            if 'own' in o:
+                del o['own']
+        CARS[cid] = (M, mine)
+        bpy.context.view_layer.update()
+        return M, mine
+
+    def number_plate(mine, png, up, w=0.36, h=0.172, lean=0.0, out=0.0):
+        """on the car's nose (-y), its middle `up` metres over the ground, just in front of what is there"""
+        front = 9.0
+        dg = bpy.context.evaluated_depsgraph_get()
+        for dz in (-h * 0.45, 0, h * 0.45):
+            for dx in (-w * 0.45, 0, w * 0.45):
+                o = V((dx, -6, up + dz)); d = V((0, 1, 0))
+                for _ in range(8):
+                    hit, p, _n, _f, ob, _m = sc.ray_cast(dg, o, d)
+                    if not hit:
+                        break
+                    if not ob.hide_render:
+                        front = min(front, p.y); break
+                    o = p + d * 1e-4
+        printed('plate' + os.path.basename(png), png, 0.30, spec=0.6)
+        m = T(0, front - 0.010 - out, up) @ R('X', 90 - lean)
+        b = plate([rrect(w, h, 0.012)], 0.008, None, 0.002)
+        b.data.materials.append(P.M(plain('platerim', (0.02, 0.02, 0.022), 0.35)))
+        o = mesh([(-w / 2 + .004, -h / 2 + .004, 0), (w / 2 - .004, -h / 2 + .004, 0), (w / 2 - .004, h / 2 - .004, 0), (-w / 2 + .004, h / 2 - .004, 0)], [(0, 1, 2, 3)], 'plate' + os.path.basename(png), [(0, 0), (1, 0), (1, 1), (0, 1)], weld=False)
+        for q, z in ((b, 0), (o, 0.0046)):
+            q.matrix_world = m @ T(0, 0, z) @ q.matrix_world; q['own'] = 1
+
+    # ------------------------------------------------------------ props
+    def envelope(m, k=1.0, seed=0):
+        """a brown pay envelope standing on its short edge, 1.0 wide x 1.75 high, notes out of its open top; faces -y"""
+        printed('kraft', ART + '/envelope.png', 0.72, None, 0.25)
+        plain('kraft_in', (0.30, 0.17, 0.08), 0.8)
+        notes_look()
+        rng = np.random.default_rng(seed)
+        W, H, B = 1.0, 1.75, 0.13
+        nx, nz = 24, 40
+        out = []
+
+        def skin(side):
+            vs, fs, uv = [], [], []
+            top = lambda x: H - (0.10 * math.exp(-(x / 0.16) ** 4) if side < 0 else -0.02)  # the thumb cut in front
+            for j in range(nz + 1):
+                for i in range(nx + 1):
+                    a, b = i / nx * 2 - 1, j / nz
+                    x = a * W / 2; z = b * top(x)
+                    puff = (1 - abs(a) ** 3.2) * (1 - (1 - b) ** 6) * (0.62 + 0.38 * b)
+                    y = side * (B / 2 * puff + 0.004) + 0.006 * sin(5 * a + 3 * b + seed) * puff
+                    vs.append((x, y, z)); uv.append((0.5 + a / 2, b))
+            for j in range(nz):
+                for i in range(nx):
+                    q = j * (nx + 1) + i; f = (q, q + 1, q + nx + 2, q + nx + 1)
+                    fs.append(f if side < 0 else f[::-1])
+            o = mesh(vs, fs, 'kraft', uv, smooth=60, weld=False)
+            mod = o.modifiers.new('t', 'SOLIDIFY'); mod.thickness = 0.008; mod.offset = 0
+            return o
+        out += [skin(-1), skin(1)]
+        # the notes: long side up, fanned a little
+        n = 9
+        for i in range(n):
+            u = i / (n - 1)
+            xs = np.linspace(-0.5, 0.5, 13)
+            v, f, uv, sh, mi = sheets(rng, 1, 0.003, (0, 0), 0, xs, lambda x, _u: 0)
+            o = object_of('n', v, f, uv, sh, mi, ['note', 'edge'])
+            lean = (u - 0.5) * 9 + rng.normal(0, 1.2)
+            up = 1.22 + 0.10 * (1 - abs(u - 0.45) * 1.6) + rng.uniform(-0.03, 0.03)
+            o.matrix_world = T((u - 0.5) * 0.10, -B * 0.30 + u * B * 0.60, up) @ R('Y', lean) @ R('X', rng.normal(0, 0.5)) @ R('X', 90) @ R('Z', 90)
+            out.append(o)
+        for o in out:
+            o.matrix_world = m @ S(k) @ o.matrix_world
+        return out
+
+    def gold():
+        return plain('gold', (0.86, 0.56, 0.20), 0.16, 1.0, 0.3)
+
+    def post(x, y, h=0.98):
+        g = gold()
+        k = h / 0.98
+        o = [lathe([(0, 0), (0.165, 0), (0.17, 0.008), (0.165, 0.018), (0.13, 0.030), (0.06, 0.050), (0.030, 0.075), (0.024, 0.10), (0.0235, 0.86), (0.036, 0.868), (0.036, 0.885), (0.026, 0.893), (0.026, 0.905), (0.040, 0.915)]
+                   + [(0.047 * sin(a), 0.950 - 0.047 * cos(a)) for a in np.linspace(0.75, pi, 18)], g, 72, smooth=40)]
+        return put(o, T(x, y, 0) @ S(k))
+
+    def rope(a, b, sag=0.24, r=0.021):
+        a, b = V(a), V(b)
+        L = [a.lerp(b, t) - V((0, 0, sag * (1 - (2 * t - 1) ** 2))) for t in np.linspace(0, 1, 60)]
+        def velvet(node, link, bs):
+            bs.inputs['Base Color'].default_value = (0.42, 0.006, 0.014, 1); bs.inputs['Roughness'].default_value = 0.75
+            bs.inputs['Sheen'].default_value = 1.0; bs.inputs['Sheen Tint'].default_value = 0.6; bs.inputs['Specular'].default_value = 0.3
+        sweep(L[3:-3], r, mat('velvet', velvet), seg=28)
+        g = gold()
+        for p in (L[:5], L[-5:]):
+            sweep(p, r * 1.18, g, seg=28)
+
+    def clock(m, k=1.0, at=(10, 9)):
+        """a rally clock: steel bezel, crown on top, white dial, no name; radius 1, it looks to -y, its middle at the origin"""
+        printed('dial', ART + '/dial.png', 0.45)
+        st = plain('bezel', (0.74, 0.75, 0.78), 0.14, 1.0); bk = plain('ink', (0.010, 0.010, 0.012), 0.35); rd = plain('hand2', (0.75, 0.05, 0.008), 0.3, 0, 0.4)
+        dk = plain('case', (0.03, 0.032, 0.036), 0.30, 0.6, 0.6)
+        o = [lathe([(0, -0.34), (0.90, -0.34), (0.97, -0.30), (1.0, -0.22), (1.0, 0.02), (0.985, 0.05)], dk, 160),
+             lathe([(1.0, -0.02), (1.075, 0.0), (1.09, 0.03), (1.085, 0.075), (1.05, 0.115), (0.985, 0.125), (0.945, 0.10), (0.925, 0.045), (0.92, 0.0)], st, 200, smooth=50)]
+        n = 160
+        vs = [(0, 0, 0.012)] + [(0.93 * cos(a), 0.93 * sin(a), 0.012) for a in np.linspace(0, 2 * pi, n, endpoint=False)]
+        uv = [(0.5 + x / 2, 0.5 + y / 2) for x, y, _ in vs]
+        o.append(mesh(vs, [(0, i + 1, (i + 1) % n + 1) for i in range(n)], 'dial', uv, weld=False))
+
+        def hand(L, w, deg, z, m_, tail=0.14):
+            h = plate([[(-w, -tail), (w, -tail), (w * 0.8, L * 0.9), (0, L), (-w * 0.8, L * 0.9)]], 0.018, m_, 0.004, z)
+            return put(h, R('Z', -deg))
+        hh, mm = at
+        o += [hand(0.46, 0.040, (hh % 12 + mm / 60) * 30, 0.035, bk), hand(0.72, 0.028, mm * 6, 0.056, bk), hand(0.78, 0.010, 200, 0.076, rd, 0.22), cyl(0.055, 0.03, bk, z=0.07, ch=0.006), cyl(0.030, 0.02, rd, z=0.098, ch=0.004)]
+        # the crown and its neck on top, a pusher beside it
+        for deg, r, L in ((0, 0.17, 0.20), (-38, 0.085, 0.13)):
+            q = [cyl(r * 0.62, 0.14, st, z=0), put(cyl(r, L, st, ch=0.02, seg=60), T(0, 0, 0.12))]
+            if deg == 0:
+                q += [put(box(0.018, 0.022, L * 0.86, st, 0.005), R('Z', a) @ T(r + 0.002, 0, 0.12 + L / 2)) for a in range(0, 360, 12)]
+            o += put(q, R('Z', -deg) @ T(0, 0.99, -0.12) @ R('X', -90))
+
+        def glass(node, link, b):
+            b.inputs['Base Color'].default_value = (1, 1, 1, 1); b.inputs['Roughness'].default_value = 0.0; b.inputs['Alpha'].default_value = 0.06; b.inputs['Specular'].default_value = 1.0
+        o.append(lathe([(0, 0.125)] + [(0.95 * sin(a), 0.125 - 0.04 * (1 - cos(a))) for a in np.linspace(0.1, pi / 2, 14)], mat('crystal', glass), 120, smooth=60))
+        return put(o, m @ S(k) @ R('X', 90))
+
+    def pallet(w, d, h):
+        """a low skid of raw boards; gives its height"""
+        W = HERE + '/build/materials/wood_raw/roblox/wood_raw_'
+
+        def f(node, link, b):
+            co = node('ShaderNodeTexCoord'); mp = node('ShaderNodeMapping'); link(co.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = (0.42, 0.42, 0.42)
+            ob = node('ShaderNodeObjectInfo'); link(ob.outputs['Random'], mp.inputs['Location'])
+            for file, to in (('color.jpg', 'Base Color'), ('roughness.png', 'Roughness')):
+                t = node('ShaderNodeTexImage', image=bpy.data.images.load(W + file), projection='BOX', projection_blend=0.2)
+                if to != 'Base Color':
+                    t.image.colorspace_settings.name = 'Non-Color'
+                link(mp.outputs[0], t.inputs[0])
+                if to == 'Base Color':
+                    hs = node('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 1.7; hs.inputs['Saturation'].default_value = 1.15
+                    link(t.outputs[0], hs.inputs['Color']); link(hs.outputs[0], b.inputs[to])
+                    q = node('ShaderNodeBump'); q.inputs['Strength'].default_value = 0.4; q.inputs['Distance'].default_value = 0.02
+                    link(t.outputs[0], q.inputs['Height']); link(q.outputs[0], b.inputs['Normal'])
+                else:
+                    link(t.outputs[0], b.inputs[to])
+        wd = mat('wood', f)
+        t, n = 0.075, 7
+        for y in (-d / 2 + 0.16, 0, d / 2 - 0.16):
+            put(box(w, 0.26, h - t - 0.002, wd, 0.012), T(0, y, (h - t) / 2))
+        bw = w / n
+        for i in range(n):
+            put(box(bw - 0.075, d, t, wd, 0.010), T(-w / 2 + bw * (i + 0.5), rnd.uniform(-0.012, 0.012), h - t / 2) @ R('Z', rnd.uniform(-0.2, 0.2)))
+        return h
+
+    # ------------------------------------------------------------ light and camera
+    def lamp(at, to, wide, tall, watts, col=(1, 1, 1), spin=None):
+        l = bpy.data.lights.new('L', 'AREA'); l.shape, l.size, l.size_y, l.energy, l.color = 'RECTANGLE', wide, tall, watts, col
+        o = bpy.data.objects.new('L', l); sc.collection.objects.link(o)
+        o.location = at
+        o.rotation_euler = (V(to) - V(at)).to_track_quat('-Z', 'Y').to_euler() if spin is None else (0, 0, math.radians(spin))
+        return o
+
+    def room(v, col=(0.42, 0.46, 0.52)):
+        w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+        bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*col, 1); bg.inputs[1].default_value = v
+
+    def camera(at, to, lens, size, shift=(0, 0)):
+        cd = bpy.data.cameras.new('c'); cd.lens = lens; cd.shift_x, cd.shift_y = shift
+        cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
+        cam.location = at; cam.rotation_euler = (V(to) - V(at)).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.resolution_x, sc.render.resolution_y = size
+
+    def car_studio(cars, wide=1.0, top=520, rims=420, fill=1.0, r=0.06):
+        """studio_car.py's light: a long box over every car along its own length, a strip at each side of the camera, two rims behind"""
+        for x, y, turn in cars:
+            lamp((x, y + 0.7, 3.4 + 0.62), (x, y, 0), 1.5, 7.5, top, spin=turn)
+        k = wide
+        lamp((-5.5 * k, -2.2, 2.1), (0, 0, 0.6), 0.55 * k, 5, 150 * k * fill)
+        lamp((5.5 * k, -2.6, 1.8), (0, 0, 0.6), 0.45 * k, 4.5, 80 * k * fill)
+        lamp((-3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k, (1, 0.86, 0.68))
+        lamp((3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k, (0.72, 0.86, 1))
+        lamp((0, -7, 1.1), (0, 0, 0.6), 5, 0.5, 40 * fill)
+        room(r)
+
+    def cash_light(c=(0, 0, 0.6), k=1.0):
+        c = V(c)
+        L = lambda v, w, t, e, col=(1, 1, 1): lamp(c + V(v) * k, c, w * k, t * k, e * k * k, col)
+        L((-5.0, -3.4, 7.0), 4.5, 4.5, 900)  # the key: soft, from the top left
+        L((-1.0, 2.0, 8.5), 6, 3, 420)
+        L((7.0, -3.5, 2.6), 1.2, 6, 210)
+        L((-6.5, 6.5, 3.6), 2, 6, 620, (1, 0.84, 0.64))
+        L((7.0, 6.0, 3.6), 2, 6, 620, (0.68, 0.84, 1))
+        L((0, -9, 0.4), 7, 0.8, 90)
+        room(0.10)
+
+    def cash_camera():
+        az, el, d = math.radians(33), math.radians(24), 21.0
+        to = V((0, 0, 1.15))
+        camera(to + V((sin(az) * cos(el), -cos(az) * cos(el), sin(el))) * d, to, 85, (1500, 1200))
+
+    # ------------------------------------------------------------ the pictures
+    def cash_4():
+        lay(-0.16, 0.42, 0, 6); lay(0.10, -0.42, 0, -5)
+        lay(0.02, 0.0, 1, 27)
+        leaning(-0.72, -1.02, -12, 33)
+        cash_light(); cash_camera()
+
+    def cash_13():
+        bricks(2, 1, 3)
+        lay(0.12, 0.05, 3, 21)
+        cash_light(); cash_camera()
+
+    def cash_38():
+        bricks(2, 2, 4)
+        for x in (-0.765, 0.765):
+            for s in (-0.383, 0.383):
+                lay(x - 0.0, 0.765 + s, 4, 0)
+        lay(-0.60, -0.62, 4, -17)
+        leaning(1.05, -2.02, 13, 38)
+        cash_light(); cash_camera()
+
+    def cash_80():
+        bricks(2, 2, 9)
+        for x in (-0.765, 0.765):
+            for s in (-0.383, 0.383):
+                lay(x, 0.765 + s, 9, 0)
+        for s in (-0.383, 0.383):
+            lay(-0.765 + s, -0.765, 9, 90)
+        lay(0.72, -0.70, 9, 24)
+        leaning(-0.95, -2.04, -9, 40)
+        cash_light(); cash_camera()
+
+    def cash_180():
+        h = pallet(4.86, 3.32, 0.42)
+        old = set(bpy.data.objects)
+        bricks(3, 2, 14)
+        for x in (-1.53, 0):
+            for s in (-0.383, 0.383):
+                lay(x, 0.765 + s, 14, 0)
+        for s in (-0.383, 0.383):
+            lay(1.53 + s, 0.765, 14, 90)
+        for s in (-0.383, 0.383):
+            lay(-1.53 + s, -0.765, 14, 90)
+        lay(-0.02, -0.66, 14, 19); lay(1.40, -0.58, 14, -22); lay(0.10, 0.62, 15, -13); lay(-1.35, 0.70, 15, 17)
+        for o in [o for o in bpy.data.objects if o not in old]:
+            o.matrix_world = T(0, 0, h + 0.003) @ o.matrix_world
+        cash_light(); cash_camera()
+
+    def boost():
+        lay(-0.42, 0.10, 0, 5); lay(0.50, -0.40, 0, -8); lay(-0.05, -0.12, 1, 14)
+        clock(T(0.18, 1.35, 1.16) @ R('Z', 10) @ R('X', -8), 1.05)
+        cash_light(); cash_camera()
+
+    ORANGE = (0.75, 0.13, 0.005)
+
+    def cash2x():
+        car('lambrini_svj', 0, 0, -40, ORANGE)
+        for x, y in ((0.35, -2.35), (1.30, -2.15)):
+            pile(2, 4, x, y, 0.40, 14)
+        car_studio([(0, 0, -40)])
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1600, 900))
+
+    def doublepay():
+        car('probox', 0, 0, 40, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,))
+        taxi_sign(CARS['probox'][0])
+        for x, y, z in ((-1.55, -1.75, 9), (-0.95, -2.0, -8)):
+            envelope(T(x, y, 0) @ R('Z', z) @ R('X', -13), 0.42, int(x * 10))
+        car_studio([(0, 0, 40)])
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1600, 900))
+
+    def taxi_sign(M):
+        """TAXI on both long faces of the roof sign"""
+        ink = plain('signink', (0.01, 0.01, 0.01), 0.4)
+        o = V((0, -6, 0)); dg = bpy.context.evaluated_depsgraph_get()
+        inv = M.inverted()
+        top = max((inv @ (q.matrix_world @ V(c))).z for q in CARS['probox'][1] for c in q.bound_box)
+        a, b = M @ V((0, -6, top - 0.06)), M @ V((0, 6, top - 0.06))
+        hit, p, *_ = sc.ray_cast(dg, a, (b - a).normalized())
+        t = bpy.data.curves.new('t', 'FONT'); t.body = 'TAXI'; t.align_x = t.align_y = 'CENTER'; t.size = 0.112; t.extrude = 0.002
+        t.font = bpy.data.fonts.load('C:/Windows/Fonts/arialbd.ttf'); t.materials.append(P.M(ink))
+        x = bpy.data.objects.new('t', t); sc.collection.objects.link(x)
+        q = inv @ p
+        x.matrix_world = M @ T(0, q.y - 0.010, q.z) @ R('X', 90 - 13)
+
+    def vip():
+        car('bentz_s680', 0, 0, -36, (0.004, 0.004, 0.005), plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.44, 0.20))
+        post(-2.55, -1.1); post(-2.75, 1.5)
+        rope((-2.55, -1.1, 0.86), (-2.75, 1.5, 0.86))
+        car_studio([(0, 0, -36)], rims=560)
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1700, 900))
+
+    def starter3():
+        car('toyoka_ae86', 0, 0, 38, real=True, colour=(235, 236, 238))
+        car('nisun_350z', -2.7, 3.1, 38, real=True, colour=(235, 120, 30))
+        car('bnw_330i_g20', 2.7, 3.3, -38, real=True, colour=(40, 100, 200))
+        car_studio([(0, 0, 38), (-2.7, 3.1, 38), (2.7, 3.3, -38)], 1.35)
+        camera((0, -9.5, 1.55), (0, 1.0, 0.75), 50, (1700, 950))
+
+    def passes3():
+        car('lambrini_svj', 0.1, 0, -38, ORANGE, real=True)
+        car('probox', -2.7, 3.4, 36, real=True, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,)); taxi_sign(CARS['probox'][0])
+        car('bentz_s680', 2.9, 3.6, -36, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19))
+        for x, y, d, n, h in ((0.75, -2.3, 16, 2, 3), (1.65, -2.05, 8, 2, 4)):
+            pile(n, h, x, y, 0.42, d)
+        car_studio([(0, 0, -38), (-2.7, 3.4, 36), (2.9, 3.6, -36)], 1.35)
+        camera((0, -9.5, 1.7), (0, 1.0, 0.75), 50, (1700, 1000))
+
+    def launch():
+        car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.30, 0.40, 0.19))
+        for m in {s.material for o in CARS['nisun_r34'][1] for s in o.material_slots if s.material}:
+            if any(n.type == 'OUTPUT_AOV' for n in m.node_tree.nodes):
+                flip(m)
+        car_studio([(0, 0, -40)])
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1600, 900))
+
+    def flip(m):
+        """metallic paint: deep purple from the front, blue-violet where it turns away"""
+        t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+        lw = t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.35
+        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((64, 30, 104)), 1); mx.inputs[2].default_value = (*lin((70, 66, 190)), 1)
+        t.links.new(lw.outputs['Facing'], mx.inputs[0]); t.links.new(mx.outputs[0], b.inputs['Base Color'])
+        b.inputs['Metallic'].default_value = 0.75; b.inputs['Roughness'].default_value = 0.30
+
+    # ------------------------------------------------------------ run
+    pics = {k: v for k, v in locals().items() if k in ALL}
+    for name in names:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        sc = bpy.context.scene
+        P.sc = sc
+        for d in (P.MATS, CARS):
+            d.clear()
+        KINDS.clear(); G['GLASS'].clear(); COUNT[0] = 0; rnd.seed(7)
+        kinds()
+        pics[name]()
+        for o in [q for k in KINDS for q in k]:
+            bpy.data.objects.remove(o)
+        bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); fl = bpy.context.object; fl.is_shadow_catcher = True; fl.name = 'FLOOR'
+        for o in sc.objects:
+            o.pass_index = 0 if o is fl else 1
+        r = sc.render
+        size = r.resolution_x, r.resolution_y
+        P.setup(64, 40 if draft else 320)
+        r.resolution_x, r.resolution_y = size
+        if draft:
+            r.resolution_percentage = 60
+        sc.cycles.transparent_max_bounces = 24
+        sc.view_layers[0].use_pass_object_index = True
+        sc.use_nodes = True
+        t = sc.node_tree
+        rl = next(n for n in t.nodes if n.type == 'R_LAYERS')
+        f = t.nodes.new('CompositorNodeOutputFile'); f.base_path = RAW; f.file_slots[0].path = name + '_i#'
+        f.format.file_format = 'PNG'; f.format.color_mode = 'BW'; f.format.color_depth = '8'
+        f.format.color_management = 'OVERRIDE'; f.format.view_settings.view_transform = 'Raw'
+        t.links.new(rl.outputs['IndexOB'], f.inputs[0])
+        r.filepath = RAW + '/%s.png' % name
+        print('BUNDLES', name, COUNT[0], 'triangles', sum(len(o.data.loop_triangles) or len(o.data.polygons) * 2 for o in sc.objects if o.type == 'MESH' and not o.hide_render), flush=True)
+        bpy.ops.render.render(write_still=True)
+        print('SHOT', name, flush=True)
+
+
+# ---------------------------------------------------------------- plain Python
+def render(names, draft):
+    import shop_art
+    os.makedirs(RAW, exist_ok=True)
+    if not os.path.exists(ART + '/envelope.png') or os.path.getmtime(ART + '/envelope.png') < os.path.getmtime(shop_art.__file__):
+        shop_art.all_of(ART)
+    for n in names:  # one at a time, the lock given back between them
+        while True:
+            try:
+                os.mkdir(LOCK); break
+            except FileExistsError:
+                time.sleep(3)
+        try:
+            q = subprocess.run([C.BLENDER, '-b', '--factory-startup', '--python-exit-code', '3', '--python', os.path.abspath(__file__), '--', json.dumps([[n], draft])], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        finally:
+            os.rmdir(LOCK)
+        open(OUT + '/%s.log' % n, 'w', encoding='utf-8').write(q.stdout + q.stderr)
+        print(n, 'ok' if q.returncode == 0 and 'SHOT ' + n in q.stdout else 'FAILED\n' + (q.stdout + q.stderr)[-1800:], *[l for l in q.stdout.splitlines() if l.startswith(('BUNDLES', 'NOTE'))], flush=True)
+
+
+if __name__ == '__main__':
+    try:
+        import bpy  # noqa: F401
+    except ImportError:
+        a = sys.argv[2:]
+        names = [n for n in a if n in ALL] or (ALL if 'all' in a else [])
+        if sys.argv[1] == 'render':
+            render(names, 'draft' in a)
+    else:
+        in_blender(*json.loads(sys.argv[sys.argv.index('--') + 1]))

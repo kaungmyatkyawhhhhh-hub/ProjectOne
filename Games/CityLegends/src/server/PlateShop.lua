@@ -172,7 +172,7 @@ end
 -- the player's live car shows `plate` (unless an event plate is on it)
 local function showOn(player: Player, carId: string, plate: string)
 	local car = ctx and ctx.getCar(player)
-	if car and car:GetAttribute("CarId") == carId and not Plates.EVENT[car:GetAttribute("Plate") :: any] and not car:GetAttribute("JobCar") then
+	if car and car:GetAttribute("CarId") == carId and not Plates.isEvent(car:GetAttribute("Plate")) and not car:GetAttribute("JobCar") then
 		car:SetAttribute("PlateKind", "private")
 		car:SetAttribute("Plate", plate)
 	end

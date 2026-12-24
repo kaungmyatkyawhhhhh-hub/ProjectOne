@@ -21,6 +21,9 @@ Shop.Cash = {
 	{ key = "cash5", id = 0, cash = 1800000 }, -- 1,699
 } :: { Pack }
 
+-- how many spins the Spin product gives (25; it was 1, worth about 4 Robux of cash)
+Shop.Spins = 5
+
 -- double cash for an hour of play (25). The clock only runs in the game. Adds one more time the pay, like 2x Cash: with Double Pay
 -- a job pays x3, never x4. Never in races, duels or robberies (Store.earnMult is not asked there)
 Shop.Boost = { key = "boost", id = 0, seconds = 3600, max = 24 * 3600 }

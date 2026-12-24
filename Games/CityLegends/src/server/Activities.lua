@@ -30,7 +30,18 @@ local ctx: any
 local Push: RemoteEvent? = nil
 
 -- a race ring's lobby: players waiting, then racing together
-type Lobby = { id: string, players: { Player }, startAt: number, racers: number, finished: number, t0: number, friends: { [Player]: boolean } }
+type Lobby = {
+	id: string,
+	players: { Player },
+	startAt: number,
+	racers: number,
+	finished: number,
+	t0: number,
+	friends: { [Player]: boolean },
+	class: { [Player]: string }, -- each racer's car class at the start
+	of: { [string]: number }, -- racers of each class
+	done: { [string]: number }, -- and how many of them finished
+}
 local lobbies: { [string]: Lobby } = {}
 -- (2026-11-04) lobbies out on the road: apart from `lobbies`, so a race never locks its ring
 local racing: { [Lobby]: boolean } = {}
@@ -191,14 +202,19 @@ handlers.raceFinish = function(player, clientTime)
 	end
 	-- racing other players: the place, and its share of the pot
 	local place, racers, pot = nil, 1, 0
+	local class: string?, classPlace, classRacers = nil, 1, 1
 	local l = if run.lobby and racing[run.lobby] then run.lobby else nil
 	if l then
 		l.finished += 1
 		place = l.finished
 		racers = l.racers
 		if racers >= 2 then
-			local share = A.PotShares[math.min(place, #A.PotShares)]
-			pot = math.floor(A.PotPerRacer * racers * share * (if l.friends[player] then A.FriendBonus else 1))
+			-- (24 Dec, with the cash packs: the pot is shared inside each car class, so no bought car takes a slower car's money)
+			class = l.class[player] or "D"
+			l.done[class] = (l.done[class] or 0) + 1
+			classPlace, classRacers = l.done[class], l.of[class] or 1
+			local share = A.PotShares[math.min(classPlace, #A.PotShares)]
+			pot = math.floor(A.PotPerRacer * classRacers * share * (if l.friends[player] then A.FriendBonus else 1))
 			ctx.note(player, "pvp", 1)
 			if place == 1 then
 				ctx.note(player, "pvpwins", 1)
@@ -213,7 +229,7 @@ handlers.raceFinish = function(player, clientTime)
 	cash += pot
 	PlayerData.addCash(player, cash)
 	PlayerData.saveSoon(player)
-	return { ok = true, time = t, medal = medal, cash = cash, best = if act then act.races[race.id] else t, newBest = newBest, place = place, racers = racers, pot = pot, friend = l ~= nil and l.friends[player] == true }
+	return { ok = true, time = t, medal = medal, cash = cash, best = if act then act.races[race.id] else t, newBest = newBest, place = place, racers = racers, class = class, classPlace = classPlace, classRacers = classRacers, pot = pot, friend = l ~= nil and l.friends[player] == true }
 end
 
 ---------------------------------------------------------------------
@@ -285,7 +301,7 @@ handlers.raceJoin = function(player, id)
 	local now = os.clock()
 	local l = lobbies[race.id]
 	if not l then
-		l = { id = race.id, players = {}, startAt = now + A.LobbySeconds, racers = 0, finished = 0, t0 = 0, friends = {} }
+		l = { id = race.id, players = {}, startAt = now + A.LobbySeconds, racers = 0, finished = 0, t0 = 0, friends = {}, class = {}, of = {}, done = {} }
 		lobbies[race.id] = l
 	end
 	if not table.find(l.players, player) then
@@ -337,6 +353,12 @@ local function startLobby(l: Lobby)
 	l.players = racers
 	l.racers = #racers
 	l.t0 = os.clock() + A.Hub.GridSeconds
+	for _, p in racers do
+		local c = carClass(p)
+		local class = if c then c[1] else "D"
+		l.class[p] = class
+		l.of[class] = (l.of[class] or 0) + 1
+	end
 	for i, p in racers do
 		runs[p] = { kind = "race", id = race.id, t0 = l.t0, cp = 0, lobby = l }
 		local cf = gridSpot(race, i, #racers)

@@ -64,10 +64,10 @@ local function plateText(v: any): string?
 	if type(v) ~= "string" then
 		return nil
 	end
-	local t = string.upper(v):gsub("[^%w ]", ""):sub(1, 8)
+	local t = string.upper(v):gsub("[^%w ]", ""):sub(1, 16)
 	t = t:gsub("^%s+", ""):gsub("%s+$", "")
 	-- (2026-11-19) number plates are the Plate Office's now (PlateShop): a look keeps only an event plate
-	return if Plates.EVENT[t] then t else nil
+	return if Plates.isEvent(t) then t else nil
 end
 
 -- a look from anywhere (a save, a client) with only valid fields left
@@ -200,16 +200,8 @@ handlers.buy = function(player, raw, pay)
 	end
 	local old = Customs.lookOf(profile, carId)
 	local new = Customs.clean(raw)
-	-- a new plate goes through Roblox's text filter (anything it hides is refused)
-	if new.plate and new.plate ~= old.plate then
-		local ok, filtered = pcall(function()
-			local result = TextService:FilterStringAsync(new.plate :: string, player.UserId, Enum.TextFilterContext.PublicChat)
-			return result:GetNonChatStringForBroadcastAsync()
-		end)
-		if not ok or filtered ~= new.plate then
-			return { ok = false, message = "That plate isn't allowed" }
-		end
-	end
+	-- (24 Dec) an event plate or a Launch Edition number is given, never picked: the look keeps the one it has
+	new.plate = old.plate
 	local cost, changed = Customs.cost(carId, old, new, player)
 	if #changed == 0 then
 		return { ok = false, message = "Nothing changed" }

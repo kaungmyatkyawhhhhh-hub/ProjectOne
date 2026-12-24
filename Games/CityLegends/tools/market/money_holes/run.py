@@ -38,7 +38,7 @@ def server(name):
     return open(path if os.path.exists(path) else os.path.join(ROOT, "src", "server", name), encoding="utf-8").read()
 
 
-NEED = ("Activities", "Challenges", "Crime", "CarLevels", "PlayerData")
+NEED = ("Activities", "Challenges", "Crime", "CarLevels", "PlayerData", "Store", "Shop", "Rewards")
 for f in glob.glob(ROOT + "/src/shared/*.lua") + glob.glob(ROOT + "/src/server/*.lua"):
     name = os.path.basename(f)[:-4]
     if name.endswith(".server") or "Lanes1to1" in name or "StreetLife" in name or os.path.getsize(f) > 200000:

@@ -83,17 +83,17 @@ def note(out, k=2):
         if q > 0.002:
             hw = rx * math.sqrt(q) - 5 * k
             d.line((cx - hw, yy, cx + hw, yy), fill=(140, 166, 132), width=max(1, int((1 + j / 40) * k)))
-    base = cy + 168 * k
-    for dx, h in ((-150, 120), (150, 120), (-98, 165), (98, 165)):
+    base = cy + 128 * k
+    for dx, h in ((-134, 96), (134, 96), (-92, 150), (92, 150)):
         pagoda(d, cx + dx * k, base, h * k, MID)
-    pagoda(d, cx, base, 372 * k, INK)
+    pagoda(d, cx, base, 336 * k, INK)
     lay = Image.new('RGB', (W, H), INK); o = Image.new('L', (W, H), 0); q = ImageDraw.Draw(o)
     for j in range(60):  # light side of the bell: thin cuts
         q.line((cx - 130 * k, base - j * 6.2 * k, cx - 12 * k, base - j * 6.2 * k), fill=95, width=2 * k)
-    s = Image.new('L', (W, H), 0); pagoda(ImageDraw.Draw(s), cx - 3 * k, base, 366 * k, 255)
+    s = Image.new('L', (W, H), 0); pagoda(ImageDraw.Draw(s), cx - 3 * k, base, 330 * k, 255)
     o = Image.fromarray((np.array(o).astype(int) * np.array(s) // 255).astype(np.uint8))
     im.paste(Image.new('RGB', (W, H), (176, 196, 166)), (0, 0), o)
-    d.rectangle((cx - 214 * k, base, cx + 214 * k, base + 7 * k), fill=INK)
+    d.rectangle((cx - 186 * k, base, cx + 186 * k, base + 7 * k), fill=INK)
     d.arc((cx - rx - 12 * k, cy - ry - 12 * k, cx + rx + 12 * k, cy + ry + 12 * k), 0, 360, fill=WARM, width=4 * k)
     # middle: plain bars of engraved lines (the band sits on it)
     for j in range(36):
@@ -139,7 +139,7 @@ def plate(out, text, top=None, taxi=False):
     if top:
         line(top, 0.12, 0.27); line(text, 0.36, 0.86)
     else:
-        line(text, 0.20, 0.80)
+        line(text, 0.15, 0.85)
     im.resize((W, H), Image.LANCZOS).save(out)
 
 
