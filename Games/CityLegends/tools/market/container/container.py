@@ -97,9 +97,17 @@ def door(side):
             add(n, q if side > 0 else q[::-1], G(.92))
     a, b = sorted((X(0), X(1)))
     box(n, a, b, .1, .3, DZ0, DZ1, G(.86), 'fb')
-    m = (a + b) / 2; zz = [DZ0, 2.9, 5.9, DZ1]
-    for z0, z1 in zip(zz, zz[1:]):
-        for x0, x1 in ((a, m), (m, b)): add(n, [(x1, .3, z0), (x0, .3, z0), (x0, .3, z1), (x1, .3, z1)], G(.8))
+    # the inner face (seen while the doors stand open): the same five bends, and the black rubber seal round it
+    UB, e = [.04, .115, .885, .96], .13
+    zb, db = [DZ0 + e] + zs[1:-1] + [DZ1 - e], dep
+    YB = lambda iu, iz: .3 + (.08 if db[iz] and 0 < iu < 3 else 0)
+    for iz in range(len(zb) - 1):
+        for iu in range(3):
+            q = [(X(UB[iu]), YB(iu, iz), zb[iz]), (X(UB[iu + 1]), YB(iu + 1, iz), zb[iz]), (X(UB[iu + 1]), YB(iu + 1, iz + 1), zb[iz + 1]), (X(UB[iu]), YB(iu, iz + 1), zb[iz + 1])]
+            add(n, q[::-1] if side > 0 else q, G(.8))
+    c, d = sorted((X(UB[0]), X(UB[3])))
+    for x0, x1, z0, z1 in ((a, b, DZ0, zb[0]), (a, b, zb[-1], DZ1), (a, c, zb[0], zb[-1]), (d, b, zb[0], zb[-1])):
+        add(n, [(x1, .3, z0), (x0, .3, z0), (x0, .3, z1), (x1, .3, z1)], G(.07))
     # rubber seal round the door, just in front of it
     k, y = (.03, .035, .04), .04
     for x0, x1, z0, z1 in ((a, b, DZ0 - .02, DZ0 + .07), (a, b, DZ1 - .07, DZ1 + .02), (a, a + .07, DZ0 + .07, DZ1 - .07), (b - .07, b, DZ0 + .07, DZ1 - .07)):
