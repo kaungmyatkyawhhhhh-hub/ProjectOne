@@ -45,10 +45,10 @@ SHAPES = {
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
                    fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB"),
-                   edge_s=("flameB", "tip", "flameA"), size=(2.7, 3.6), step=1.07),
+                   edge_s=("flameA", "flameA", "tip"), size=(2.3, 3.1), step=0.93),
     "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
                    fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "rainA"), low_s=("rainB", "rainC"),
-                   edge_s=("flameB", "tip"), size=(2.7, 3.6), step=1.07, tilt=-0.14),
+                   edge_s=("flameB", "flameA", "tip"), size=(2.3, 3.1), step=0.92, tilt=-0.14),
 }
 FLAT = 0.52                                  # lobes are wider than tall
 
@@ -186,7 +186,8 @@ def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, 
         c = Vector((c.x, c.y, 0))
         c = c.normalized() if c.length > 0.2 else Vector((0, 0, 0))
         h = max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
-        return (wing * 0.50 + c * 0.25 + a * 0.45 + Vector((0, 0, 0.15 + 0.40 * h))).normalized()
+        want = (c * 0.30 + a * 0.50 + Vector((0, 0, 0.20 + 0.40 * h))).normalized()
+        return (wing * 0.75 + want * 1.25 * max(0.12, wing.dot(want))).normalized()     # (bends only as far as it is seen)
 
     le, ri = (o["l"], o["r"]) if not mirror else (o["r"], o["l"])
     mt, mb = vert(0, o["mid"][0]), vert(0, o["mid"][1])
