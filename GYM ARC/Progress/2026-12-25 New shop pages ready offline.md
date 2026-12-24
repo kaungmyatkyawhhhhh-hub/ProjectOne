@@ -27,4 +27,4 @@
 - Smallest phone: three short words are 11.9 px, the rest 12 or more.
 - The Auras page is the present one and reports taps, but not "shown".
 
-Goal: a shop where a kid sees in 2 seconds what each buy gives, with only true numbers | Check: `test/pages.sh` (first run 156 faults, now 0; Chances and Buy finger areas overlapped 63 times, now 0) | Verified by: NOT YET, offline only: coordinator looks at the picture, then a Play after the publish | Buffer: two lines | 3D gate: no 3D
+Goal: a shop where a kid sees in 2 seconds what each buy gives, with only true numbers | Check: `test/pages.sh` (63 overlaps in the first run, Chances over Buy among them, now 0; one label, "1 hour" on the Premium Pack, still sits 2.5 to 3.5 px from its edge, left as it is) | Verified by: NOT YET, offline only: coordinator looks at the picture, then a Play after the publish | Buffer: two lines | 3D gate: no 3D
