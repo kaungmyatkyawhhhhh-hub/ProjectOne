@@ -1,5 +1,7 @@
 # City Legends GUI with the pack tricks (24 Dec 2026)
 
+> Built 24 Dec: [[2026-12-24 Myanmar City GUI - built]]
+
 Owner: "use tips from the GUI packs because theyre really good in GUIs". Same black and gold as the approved dealer, built the way the good packs are built: [[GUI tricks from the owner's packs]].
 **Drawings only. Owner said yes on 24 Dec ("Ok good"). Not in the game, nothing uploaded, no pack pictures used.**
 
