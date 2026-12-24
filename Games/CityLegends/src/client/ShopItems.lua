@@ -31,7 +31,7 @@ ShopItems.ART = {
 	starter = "rbxassetid://97879083865362",
 	cash2x = "rbxassetid://119333285043160",
 	doublepay = "rbxassetid://133849557216418",
-	garage = "rbxassetid://85966217791168",
+	garage = "rbxassetid://88925830430970",
 	vip = "rbxassetid://92286692199570",
 	passes3 = "rbxassetid://125136035158512",
 	launch = "rbxassetid://108732740922449",
@@ -48,6 +48,13 @@ ShopItems.ART = {
 	job_tea = "rbxassetid://76624245243600",
 	menu_garage = "rbxassetid://94568067290806",
 	menu_house = "rbxassetid://97732416986202",
+	-- (tools/ui_pack/menu_photos.py: HOUSES and the daily tasks)
+	blueprints = "rbxassetid://97754465230314",
+	house_keys = "rbxassetid://74259404787330",
+	for_sale = "rbxassetid://90097097907845",
+	trophy = "rbxassetid://103749734182915",
+	speed_camera = "rbxassetid://100776956676474",
+	odometer = "rbxassetid://99059862989931",
 } :: { [string]: string }
 
 local items: { [string]: Item } = {}

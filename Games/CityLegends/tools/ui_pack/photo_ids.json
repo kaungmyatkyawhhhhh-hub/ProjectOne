@@ -854,5 +854,33 @@
 "shop.vip.png": [
 "dd4df5bf9d9c898698acf8969e5451f071ba2437",
 "rbxassetid://92286692199570"
+],
+"menu.garage_space.png": [
+"25e5f72b7f743c6bd6565fb764e5e2401dfe6ddd",
+"rbxassetid://88925830430970"
+],
+"menu.blueprints.png": [
+"bef8dcb65b8b82b06242d940d94c06a99f1bf2bc",
+"rbxassetid://97754465230314"
+],
+"menu.trophy.png": [
+"e4ceac372b18b516c7c3790dd1b0a913fd1f048b",
+"rbxassetid://103749734182915"
+],
+"menu.speed_camera.png": [
+"e3cbb2c70980f14deeaa060e023c695dcf5573bc",
+"rbxassetid://100776956676474"
+],
+"menu.odometer.png": [
+"af0991915d18699c80abe6b82c2ede7fe2875deb",
+"rbxassetid://99059862989931"
+],
+"menu.for_sale.png": [
+"318dbccb93dbfb74959893d723b545906caefafb",
+"rbxassetid://90097097907845"
+],
+"menu.house_keys.png": [
+"6afb600bde0b1e08f8d3820179194c52f5edb276",
+"rbxassetid://74259404787330"
 ]
 }
