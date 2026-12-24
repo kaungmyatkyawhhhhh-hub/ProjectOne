@@ -22,3 +22,24 @@ Sources: make_sprites.py, make_arc.py (Blender headless). Tests: `lune run test_
 | light A, light B | 105022238227439, 109253080879901 |
 | fall fire, fall ice | 128409772171352, 127491416628606 |
 | floor | 114794290861531 |
+
+## Shaded versions tested in game, NOT used (24 Dec 2026)
+Pictures: `GYM ARC/Progress/2026-12-24 Elemental + Living Legend today vs new.jpg`. Coordinator's decision: no swap, today's versions stay for Christmas.
+
+| Model | Asset | Result |
+|---|---|---|
+| Elemental, shaded | 111816521201507 | washed out: ice loses its blue, lava rock turns grey-beige, ring goes white. Don't use |
+| Living Legend, shaded | 83434950580390 | no difference a player would see. Drop it |
+
+If picked up again after Christmas:
+- Keep today's saturated colours. Add shading only by darkening the undersides, never by lifting the whole surface.
+- Likely cause: `aura_shade.py` flattened the model's own colours (rock and ice nearly grey, glowing parts pure white). Fix that first.
+- Check Forged (138606447850639) and Gemstone (80083845664465) for the same colour loss before they go in.
+- Compare old and new in full colour from the same spot (`../ab_24dec/`) before any swap. In that test, leave the `LoadedArt` ScreenGui on, or the light never loads.
+
+## Next auras: start from the bought VFX pack (coordinator, 25 Dec 2026)
+**In the Christmas version** (owner, 25 Dec: "noo, just do before christmas publish"): no new auras; the 10 rolled + 5 exclusive ones get better looks from the layers in `GYM ARC/Art/Bought packs/VFX Pack TU.md` (16 auras, 7 bursts), not from nothing.
+- Our own code and our own names. Never commit the pack's files: the vault's GitHub copy is public.
+- Face and clothes stay visible. About a third of the particle rate on phones. Every aura gives a perk.
+- One picture (now beside new) and the owner's yes before the auras are installed. If the yes is late, the bursts go in alone.
+- Code: `Art/VFX/pack/` (PackBursts, PackBurstClient, PackAura, check.luau).
