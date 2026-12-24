@@ -15,6 +15,7 @@ V3.__index = function(v, k)
 	if k == "Magnitude" then return math.sqrt(v.X ^ 2 + v.Y ^ 2 + v.Z ^ 2) end
 	if k == "Unit" then local m = math.max(1e-9, v.Magnitude) return Vector3.new(v.X / m, v.Y / m, v.Z / m) end
 	if k == "Dot" then return function(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end end
+	if k == "Cross" then return function(a, b) return Vector3.new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end end
 	return V3[k]
 end
 V3.__add = function(a, b) return Vector3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
@@ -35,7 +36,14 @@ UDim2.fromScale = function(x, y) return UDim2.new(x, 0, y, 0) end
 local C3 = class({ kind = "Color3" })
 C3.__eq = function(a, b) return a.R == b.R and a.G == b.G and a.B == b.B end
 function C3:Lerp(o, k) return Color3.new(self.R + (o.R - self.R) * k, self.G + (o.G - self.G) * k, self.B + (o.B - self.B) * k) end
-function C3:ToHSV() return 0, 0, 1 end
+function C3:ToHSV()
+	local mx, mn = math.max(self.R, self.G, self.B), math.min(self.R, self.G, self.B)
+	local d, h = mx - mn, 0
+	if d > 0 then
+		if mx == self.R then h = ((self.G - self.B) / d) % 6 elseif mx == self.G then h = (self.B - self.R) / d + 2 else h = (self.R - self.G) / d + 4 end
+	end
+	return h / 6, mx > 0 and d / mx or 0, mx
+end
 Color3 = {
 	new = function(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0 }, C3) end,
 	fromRGB = function(r, g, b) return Color3.new(r / 255, g / 255, b / 255) end,

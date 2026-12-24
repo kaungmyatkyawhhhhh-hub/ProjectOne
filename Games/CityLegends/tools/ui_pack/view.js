@@ -1,5 +1,5 @@
 // view.js: lays a saved PlayerGui out the way Roblox does and draws it (preview.py puts it in a page)
-const TEXT = { B: 1 / 1.2, X: 1 / 1.2, M: 1 / 1.219 }; // CSS px for one Roblox TextSize (a font's line height)
+const TEXT = { O: 1 / 1.482, B: 1 / 1.2, X: 1 / 1.2, M: 1 / 1.219 }; // CSS px for one Roblox TextSize (a font's line height)
 const imgs = {}, checks = [];
 const W = window.SW, H = window.SH;
 const GUI = new Set('Frame TextLabel TextButton TextBox ImageLabel ImageButton ScrollingFrame ViewportFrame CanvasGroup'.split(' '));
@@ -8,7 +8,7 @@ const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const meas = document.createElement('canvas').getContext('2d');
 function font(n) {
   let fam = 'B', w = 700;
-  if (n.FontFace) { fam = /Extended/.test(n.FontFace[0]) ? 'X' : /Montserrat/.test(n.FontFace[0]) ? 'M' : 'B'; w = { ExtraBold: 800, Heavy: 800, Bold: 700, SemiBold: 700, Medium: 500, Regular: 500, Light: 500 }[n.FontFace[1]] || 700; }
+  if (n.FontFace) { fam = /Oswald/.test(n.FontFace[0]) ? 'O' : /Extended/.test(n.FontFace[0]) ? 'X' : /Montserrat/.test(n.FontFace[0]) ? 'M' : 'B'; w = { ExtraBold: 800, Heavy: 800, Bold: 700, SemiBold: 700, Medium: 500, Regular: 500, Light: 500 }[n.FontFace[1]] || 700; }
   else if (n.Font) w = { GothamBlack: 800, GothamBold: 700, GothamMedium: 500, Gotham: 500 }[n.Font] || 700;
   return [fam, w];
 }
@@ -56,7 +56,8 @@ function content(n, w, h) {
   return [cw + p[2], ch + p[3]];
 }
 // children with their places, in the node's own units
-function layout(n, w, h) {
+function layout(n, w, h) { const o = layout0(n, w, h), c = n.CanvasPosition; if (n.c === 'ScrollingFrame' && c && (c[0] || c[1])) for (const q of o) { q.x -= c[0] / (n._k || 1); q.y -= c[1] / (n._k || 1); } return o; }
+function layout0(n, w, h) {
   const p = pad(n), iw = w - p[0] - p[2], ih = h - p[1] - p[3];
   const list = kid(n, 'UIListLayout'), grid = kid(n, 'UIGridLayout');
   let kids = n.kids.filter(k => GUI.has(k.c) && k.Visible !== false);
@@ -133,7 +134,7 @@ function picture(n, w, h, scale) {
 }
 function draw(q, host, k, order, path) {
   const n = q.n, w = q.w, h = q.h, el = document.createElement('div'), an = n.AnchorPoint || [0, 0];
-  k *= q.s;
+  k *= q.s; n._k = k;
   let css = `position:absolute;box-sizing:border-box;isolation:isolate;left:${q.x}px;top:${q.y}px;width:${w}px;height:${h}px;z-index:${(n.ZIndex || 1) * 1000 + order};transform-origin:0 0;`;
   const tf = []; if (q.s !== 1) tf.push(`scale(${q.s})`); if (n.Rotation) { tf.push(`translate(${w / 2}px,${h / 2}px) rotate(${n.Rotation}deg) translate(${-w / 2}px,${-h / 2}px)`); }
   if (tf.length) css += `transform:${tf.join(' ')};`;
@@ -148,7 +149,7 @@ function draw(q, host, k, order, path) {
   el.style.cssText = css; el.dataset.n = path + '/' + n.Name;
   if (n.Image) { const p = picture(n, w, h, k); if (p) { p.style.opacity = 1 - (n.ImageTransparency || 0); el.append(p); } else if (n.Image !== '') { el.insertAdjacentHTML('beforeend', `<div style="position:absolute;inset:0;border:1px dashed #fff6"></div>`); } }
   if (n.c === 'ViewportFrame') el.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:grid;place-items:center;font:700 12px B;color:#fff8;border:1px dashed #fff4">3D car</div>');
-  if (isText && n.Text) {
+  if (isText && n.Text && n.MaxVisibleGraphemes !== 0) {
     let size = n.TextSize || 8; const box = pad(n), iw = w - box[0] - box[2], ih = h - box[1] - box[3], cap = kid(n, 'UITextSizeConstraint');
     if (n.TextScaled) { /* (Roblox: the limits are screen px) */ size = Math.min(100, cap ? cap.MaxTextSize || 100 : 100) / k; const min = (cap ? cap.MinTextSize || 1 : 1) / k; while (size > min) { const l = wrap(n, size, iw); if (l.length * size <= ih + 1 && Math.max(...l.map(x => textW(n, size, x.trimEnd()))) <= iw + .5) break; size -= .5; } }
     // LangUI's one-line fit for Burmese
@@ -162,7 +163,7 @@ function draw(q, host, k, order, path) {
     const st = strokes.find(s => s.ApplyStrokeMode !== 'Border');
     if (st) t.style.cssText += `-webkit-text-stroke:${(st.Thickness ?? 1) * 2}px ${rgba(st.Color || [0, 0, 0], 1 - (st.Transparency || 0))};stroke-linejoin:round;`;
     else if ((n.TextStrokeTransparency ?? 1) < 1) t.style.textShadow = `0 0 1px ${rgba([0, 0, 0], 1 - n.TextStrokeTransparency)},0 1px 1px ${rgba([0, 0, 0], 1 - n.TextStrokeTransparency)}`;
-    for (const l of (n.RichText ? n.Text.split('\n') : lines)) { const d = document.createElement('div'); if (n.RichText) d.innerHTML = l.replace(/<font color="?(#\w+|rgb\([^)]*\))"?>/g, '<span style="color:$1">').replace(/<font[^>]*>/g, '<span>').replace(/<\/font>/g, '</span>'); else d.textContent = l.trimEnd() || ' '; if (grad) { d.style.background = cssGrad(grad, n.TextColor3 || [255, 255, 255], 1); d.style.webkitBackgroundClip = 'text'; d.style.color = 'transparent'; } t.append(d); }
+    for (const l of (n.RichText ? n.Text.split('\n') : lines)) { const d = document.createElement('div'); if (n.RichText) d.innerHTML = l.replace(/<font color="?(#\w+|rgb\([^)]*\))"?>/g, '<span style="color:$1">').replace(/<font[^>]*>/g, '<span>').replace(/<\/font>/g, '</span>'); else d.textContent = l.trimEnd() || ' '; if (grad) { const g = document.createElement('div'); g.textContent = d.textContent; d.style.position = 'relative'; g.style.cssText = 'position:absolute;inset:0;-webkit-text-stroke:0 transparent;color:transparent;'; g.style.background = cssGrad(grad, n.TextColor3 || [255, 255, 255], 1); g.style.opacity = 1 - (n.TextTransparency || 0); g.style.webkitBackgroundClip = 'text'; d.append(g); } t.append(d); }
     el.append(t);
   }
   host.append(el);
@@ -170,7 +171,7 @@ function draw(q, host, k, order, path) {
   layout(n, w, h).forEach((c, i) => draw(c, el, k, i, path + '/' + n.Name));
 }
 async function main() {
-  await document.fonts.load('800 20px B'); await document.fonts.load('700 20px B'); await document.fonts.load('500 20px B'); await document.fonts.load('700 20px X'); for (const w of [500, 700, 800]) await document.fonts.load(w + ' 20px M'); await document.fonts.load('400 20px My', 'က');
+  await document.fonts.load('800 20px B'); await document.fonts.load('700 20px B'); await document.fonts.load('500 20px B'); await document.fonts.load('700 20px X'); await document.fonts.load('700 20px O'); for (const w of [500, 700, 800]) await document.fonts.load(w + ' 20px M'); await document.fonts.load('400 20px My', 'က');
   await Promise.all(Object.entries(window.PICS).map(([id, url]) => new Promise(r => { const i = new Image(); i.onload = () => { imgs[id] = i; r(); }; i.onerror = r; i.src = url; })));
   const guis = window.TREE.kids.filter(g => g.c === 'ScreenGui' && g.Enabled !== false).sort((a, b) => (a.DisplayOrder || 0) - (b.DisplayOrder || 0));
   guis.forEach((g, i) => {

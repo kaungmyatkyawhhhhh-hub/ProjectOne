@@ -1516,7 +1516,7 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 		icon = PackKit.icon(kind, d, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pad + d * 0.46, WIN.bh * 0.45), ZIndex = 3, Parent = win })
 		pad += math.floor(d * 1.35)
 	end
-	local tw = math.min(math.floor(#title * WIN.text * 0.64 + WIN.bh * 0.3), w - pad - math.floor(WIN.bh * 1.24)) -- (never under the X)
+	local tw = math.min(math.floor((utf8.len(title) or #title) * WIN.text * 0.64 + WIN.bh * 0.3), w - pad - math.floor(WIN.bh * 1.24)) -- (never under the X)
 	local word = PackKit.text(title, WIN.text, WIN.text * 0.23, { Name = "Title", TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, 0), Size = UDim2.fromOffset(tw, WIN.bh - math.floor(line * 0.8)), ZIndex = 3, Parent = win })
 	PackKit.fitLine(word, function()
 		return PackKit.textSize(WIN.text)

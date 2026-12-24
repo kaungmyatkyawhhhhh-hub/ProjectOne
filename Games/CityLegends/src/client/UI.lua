@@ -450,7 +450,7 @@ function UI.buildTouchControls()
 	end
 	stepAside()
 	sg:GetPropertyChangedSignal("AbsoluteSize"):Connect(stepAside)
-	local middle = cluster(aside, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 176, 92)
+	local middle = cluster(aside, Vector2.new(0.5, 1), UDim2.new(0.5, -7, 1, -8), 176, 92)
 	touchPillParent = middle
 	-- GET OUT and the tow pill: they step aside while the car menu is open
 	local pills = new("Frame", { Name = "Pills", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 8, Parent = middle })
@@ -622,9 +622,9 @@ function UI.buildTouchControls()
 	-- (26 Nov, modern-HUD study: touch targets 44 pt+, no text under 18 px over gameplay) drawn icons, not 8-10 px
 	-- words: they read the same in Burmese (the LIGHTS word became a long Burmese one that didn't fit)
 	-- (24 Dec, the evening) on the same dark tiles as the rest: drawings alone got lost over the car
-	local icons = new("Frame", { Name = "Icons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(194, 46), Parent = middle })
+	local icons = new("Frame", { Name = "Icons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(180, 46), Parent = middle })
 	local function small(kind: string, x: number, onDown: () -> (), onUp: (() -> ())?): any
-		local b = touchButton(icons, kind, at(x, 0), UDim2.fromOffset(44, 44), "tile", onDown, onUp or noop)
+		local b = touchButton(icons, kind, at(x, 0), UDim2.fromOffset(42, 44), "tile", onDown, onUp or noop)
 		drawOn(b, kind, 24)
 		return b
 	end
@@ -634,15 +634,15 @@ function UI.buildTouchControls()
 		end
 	end)
 	-- (2026-11-07) the new models' headlights: tap = next mode, hold = flash (Driving.lampPress / lampRelease)
-	lampButton = small("light", 50, key(Enum.KeyCode.L), function()
+	lampButton = small("light", 46, key(Enum.KeyCode.L), function()
 		if UI.onLampRelease then
 			UI.onLampRelease()
 		end
 	end)
 	-- the lamp mode as one letter in the corner (A auto, L low, H high) and as the drawing's colour (setLampMode)
 	lampMark = Pack.text("", 12, 3, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -2, 1, -2), Size = UDim2.fromOffset(14, 14), ZIndex = 3, Parent = lampButton })
-	small("radio", 100, key(Enum.KeyCode.R))
-	local moreBtn = small("dots", 150, noop)
+	small("radio", 92, key(Enum.KeyCode.R))
+	local moreBtn = small("dots", 138, noop)
 
 	-- the ••• car menu: a panel over the middle, in the side panels' style; ••• (now X) closes it
 	-- (24 Dec: a dark tile with the title band; four columns, so it stands left of the dial and never under its warning
@@ -755,7 +755,7 @@ function UI.buildTouchControls()
 	placeTiles()
 	-- beside the dial; on a screen too narrow for that (16:9 phones) the dial steps aside while the menu is open
 	local function standBeside()
-		local k = icons.AbsoluteSize.X / 188
+		local k = icons.AbsoluteSize.X / 180
 		local gauge = hud:FindFirstChild("Speedometer") :: any
 		if k <= 0 or not gauge then
 			return
