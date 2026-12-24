@@ -1,6 +1,7 @@
 """sync_auto.py: send every changed script to Studio, bases found by checksum (24 Dec 2026).
 1. In Edit run tools/repo_vs_studio.luau (execute_luau): "side/name bytes checksum;..." for every script.
-2. python tools/sync_auto.py <session .jsonl or a text file with that list> [--only a,b] [--skip a,b] [--dry]
+2. python tools/sync_auto.py "<that list, or just the lines of the scripts you want>" [--new RewardFx] [--dry]
+   or: python tools/sync_auto.py <session .jsonl or a text file with that list> [--only a,b] [--skip a,b] [--dry]
    (names as in the list without the side: UI, Driving/Step). It picks the scripts that differ from src/, finds the commit
    each Studio script came from by its checksum (a same-length text can't fool it), then runs studio_pack_sync.py.
 A script Studio changed by hand has no commit: it is named and left out. A NEW script in src/ is sent as a new one."""
@@ -17,16 +18,17 @@ def opt(name):
     return set(args[args.index(name) + 1].split(',')) if name in args else set()
 only, skip = opt('--only'), opt('--skip')
 best = {}
-with open(args[0], 'rb') as f: # (the newest list is near the end of a long transcript)
-    f.seek(0, 2)
-    f.seek(max(0, f.tell() - 150_000_000))
-    for line in f.read().split(b'\n'):
-        if b'shared/Config ' not in line: # (pictures make a transcript huge)
-            continue
-        line = line.decode('utf-8', 'replace')
-        rows = re.findall(r'((?:client|server|shared)/[\w/]+) (\d+) (\d+)', line)
-        if len(rows) > 100:
-            best = {a: (int(b), int(c)) for a, b, c in rows}
+if ' ' in args[0]: # (the list itself, as one argument: only its scripts are looked at)
+    best = {a: (int(b), int(c)) for a, b, c in re.findall(r'((?:client|server|shared)/[\w/]+) (\d+) (\d+)', args[0])}
+    only = only or {k.split('/', 1)[1] for k in best} | opt('--new')
+else:
+    with open(args[0], 'rb') as f: # (the newest list is near the end of a long transcript; pictures make one huge)
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 100_000_000))
+        for line in f.read().split(b'\n'):
+            rows = re.findall(r'((?:client|server|shared)/[\w/]+) (\d+) (\d+)', line.decode('utf-8', 'replace')) if b'shared/Config ' in line else []
+            if len(rows) > 100:
+                best = {a: (int(b), int(c)) for a, b, c in rows}
 assert best, 'no list found'
 send, lost = [], []
 for f in sorted(glob.glob('src/**/*.lua', recursive=True)):
