@@ -316,14 +316,17 @@ function MenuShop.open(M: any, tab: string?)
 			hero = item
 		end
 	end
-	for _, key in { "cash2x", "doublepay", "vip", "starter" } do
+	local starter: any, boost: any = Items.offered("starter"), Items.offered("boost")
+	-- (a Starter Pack he has leaves its place to the 2x hour: every card on the first page can be bought)
+	local swap = starter and boost and Items.state(starter) == "OWNED"
+	for _, key in { "cash2x", "doublepay", "vip", if swap then "boost" else "starter" } do
 		local item = Items.offered(key)
 		if item and item ~= hero then
 			table.insert(tops, item)
 		end
 	end
 	local extras: { any } = {}
-	for _, key in { "garage", "boost" } do
+	for _, key in { "garage", if swap then "starter" else "boost" } do
 		local item = Items.offered(key)
 		if item then
 			table.insert(if #tops < 4 then tops else extras, item)
