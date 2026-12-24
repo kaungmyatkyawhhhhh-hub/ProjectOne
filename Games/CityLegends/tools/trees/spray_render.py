@@ -10,7 +10,8 @@ Writes build/trees/v2/spray_<name>.png (straight alpha, 2 x the atlas size). too
   rainA rainB   rain tree sprays     rainC  the hanging, shaded kind for the crown's underside
   broad         mango / mahogany type: long simple leaves, darker
   flameA        flame tree, flowers all over its top      flameB  flowers here and there
-  dense         a leaf wall with no gaps (the dark inside of the crown)
+  tip           a thin, sparse spray for the crown's outline
+  dense         a leaf wall (the dark inside of the crown; tree_atlas.py closes its gaps with dark green)
 """
 import math
 import os
@@ -26,7 +27,8 @@ OUT = os.path.join(ROOT, "build", "trees", "v2")
 LEAF = os.path.join(ROOT, "imports", "trees", "src", "jacaranda_leaves_cc0.png")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CELL = (512, 293)
-W_M = 3.2                                   # metres across one sprite
+TALL = 0.98
+W_M = 3.5                                   # metres across one sprite
 H_M = W_M * CELL[1] / CELL[0]
 # scanned leaves: (u0, v0, u1, v1) of the box (v up), stem at the left end (flip = the scan points the other way)
 SCANS = [((0.160, 0.530, 0.992, 0.980), False), ((0.0, 0.303, 0.430, 0.677), False), ((0.243, 0.0, 1.0, 0.412), True)]
@@ -139,18 +141,21 @@ def rot(az, elev, roll):
     return Matrix.Rotation(az, 4, "Z") @ Matrix.Rotation(-elev, 4, "Y") @ Matrix.Rotation(roll, 4, "X")
 
 
-def tuft_spots(r, n, wide, tall, back, minz=None):
+def top_of(x, tall):
+    """height of the spray's upper outline at x (-1 .. 1)"""
+    return tall * (0.60 - 0.62 * abs(x) ** 2.2)
+
+
+def tuft_spots(r, n, wide, tall, back, gap=0.30):
     """tuft centres over a flat-topped arch (the end of a rain tree branch), at least ~0.4 m apart in the picture"""
     spots, tries = [], 0
     while len(spots) < n and tries < 4000:
         tries += 1
         x = r.uniform(-1, 1)
-        arch = 1 - abs(x) ** 2.2
-        lvl = r.random() ** 0.8                              # 1 = on the top surface, 0 = under it
-        z = tall * (arch * 0.62 - 0.30 + (lvl - 1) * 0.62 * (0.35 + 0.65 * arch))
+        z = top_of(x, tall) - (1 - r.random() ** 0.75) * tall * 0.95 * (0.42 + 0.58 * (1 - abs(x) ** 2.2))
         y = r.uniform(-back, back)
         p = Vector((x * wide, y, z))
-        if all(math.hypot(p.x - q.x, (p.z - q.z) * 1.7) > 0.36 for q in spots):
+        if all(math.hypot(p.x - q.x, (p.z - q.z) * 1.6) > gap for q in spots):
             spots.append(p)
     return spots
 
@@ -163,9 +168,11 @@ def spray(name, seed):
     hang = name == "rainC"
     if name == "dense":
         spots = [Vector((r.uniform(-1.7, 1.7), r.uniform(-0.2, 0.5), r.uniform(-1.0, 1.0))) for _ in range(130)]
+    elif name == "tip":
+        spots = tuft_spots(r, 13, 1.20, 0.62, 0.40, 0.34)
     else:
-        spots = tuft_spots(r, {"rainC": 17, "broad": 20}.get(name, 19), 1.12, 1.02, 0.55)
-    root = Vector((r.uniform(-0.15, 0.15), 0.35, -0.62))
+        spots = tuft_spots(r, {"broad": 44}.get(name, 30), 1.20, TALL, 0.50, 0.24 if broad else 0.29)
+    root = Vector((r.uniform(-0.15, 0.15), 0.45, -0.55))
     for s in spots:
         near = 0.5 - 0.5 * s.y / 0.55
         # twig
@@ -176,13 +183,13 @@ def spray(name, seed):
                 t = k / 6
                 q = root * (1 - t) ** 2 + mid * 2 * t * (1 - t) + s * t * t
                 d = (q - prev).normalized()
-                side = d.cross(Vector((0, 1, 0))).normalized() * (0.022 * (1 - t) + 0.006)
-                wood.poly([prev - side, prev + side, q + side, q - side], srgb((92, 80, 62)))
+                side = d.cross(Vector((0, 1, 0))).normalized() * (0.012 * (1 - t) + 0.004)
+                wood.poly([prev - side, prev + side, q + side, q - side], srgb((78, 68, 50)))
                 prev = q
         if broad:
-            for _ in range(26):
+            for _ in range(30):
                 az, el = r.uniform(0, 2 * math.pi), r.uniform(-0.9, 0.75)
-                L, Wd = r.uniform(0.17, 0.27), r.uniform(0.050, 0.072)
+                L, Wd = r.uniform(0.15, 0.23), r.uniform(0.048, 0.066)
                 g = r.uniform(0.75, 1.2)
                 young = r.random() < 0.10
                 c = srgb((104 * g, 128 * g, 48 * g)) if young else srgb((62 * g, 92 * g, 38 * g))
@@ -207,27 +214,27 @@ def spray(name, seed):
                 rect, flip = SCANS[r.choice((0, 0, 2, 2, 1))]
                 wide = L * (rect[3] - rect[1]) / (rect[2] - rect[0]) * 1.05
                 g = r.uniform(0.82, 1.18)
-                tone = (0.98 * g, 1.0 * g, 0.80 * g) if not flame else (1.02 * g, 1.04 * g, 0.72 * g)
+                tone = (0.94 * g, 1.10 * g, 0.62 * g) if not flame else (0.98 * g, 1.14 * g, 0.58 * g)
                 if r.random() < 0.10:
-                    tone = (1.35 * g, 1.22 * g, 0.75 * g)     # a yellow-green young leaf
+                    tone = (1.30 * g, 1.34 * g, 0.62 * g)     # a yellow-green young leaf
                 m = Matrix.Translation(s + Vector((0, 0, r.uniform(-0.05, 0.07)))) @ rot(az, el, r.uniform(-0.45, 0.45))
                 leaves.grid(m, L, wide, rect, flip, 6, r.uniform(0.5, 1.25), r.uniform(0.05, 0.35), tone)
         if flame:
-            top = s.z > 1.02 * (0.62 * (1 - abs(s.x / 1.12) ** 2.2) - 0.30) - 0.42
-            share = (0.95 if top else 0.30) if name == "flameA" else (0.42 if top else 0.05)
+            under = top_of(s.x / 1.20, TALL) - s.z          # 0 = on the top outline
+            share = (1.0 if under < 0.34 else 0.45 if under < 0.6 else 0.12) if name == "flameA" else (0.5 if under < 0.3 else 0.06)
             if r.random() < share:
-                for _ in range(r.randint(2, 4)):
-                    c0 = s + Vector((r.uniform(-0.30, 0.30), r.uniform(-0.30, 0.20), r.uniform(0.10, 0.20)))
-                    for _f in range(r.randint(10, 16)):
-                        a, rr = r.uniform(0, 2 * math.pi), abs(r.gauss(0, 0.085))
+                for _ in range(r.randint(4, 6) if name == "flameA" else r.randint(2, 4)):
+                    c0 = s + Vector((r.uniform(-0.32, 0.32), r.uniform(-0.40, 0.15), r.uniform(0.06, 0.22)))
+                    for _f in range(r.randint(14, 24)):
+                        a, rr = r.uniform(0, 2 * math.pi), abs(r.gauss(0, 0.10))
                         fc = c0 + Vector((math.cos(a) * rr * 1.25, math.sin(a) * rr, r.uniform(-0.04, 0.07) - rr * 0.25))
                         fm = Matrix.Translation(fc) @ rot(r.uniform(0, 6.28), r.uniform(0.2, 1.4), r.uniform(0, 6.28))
                         b = r.uniform(0.78, 1.12)
-                        base = r.choice(((222, 52, 20), (232, 70, 24), (238, 92, 34), (206, 38, 20)))
+                        base = r.choice(((224, 50, 18), (232, 66, 22), (240, 96, 36), (204, 34, 18), (226, 58, 20)))
                         col = srgb(tuple(min(255, v * b) for v in base))
                         for pt in range(5):
                             pa = 2 * math.pi * pt / 5 + r.uniform(-0.2, 0.2)
-                            pl, pw = r.uniform(0.045, 0.062), r.uniform(0.030, 0.042)
+                            pl, pw = r.uniform(0.034, 0.050), r.uniform(0.024, 0.034)
                             ca, sa = math.cos(pa), math.sin(pa)
                             def at(u, v, h):
                                 return fm @ Vector((ca * u - sa * v, sa * u + ca * v, h))
@@ -238,8 +245,8 @@ def spray(name, seed):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    names = [a for a in ARGS if not a.startswith("-")] or ["rainA", "rainB", "rainC", "broad", "flameA", "flameB", "dense"]
-    seeds = {"rainA": 5, "rainB": 23, "rainC": 41, "broad": 7, "flameA": 13, "flameB": 31, "dense": 2}
+    names = [a for a in ARGS if not a.startswith("-")] or ["rainA", "rainB", "rainC", "broad", "flameA", "flameB", "tip", "dense"]
+    seeds = {"rainA": 5, "rainB": 23, "rainC": 41, "broad": 7, "flameA": 13, "flameB": 31, "tip": 17, "dense": 2}
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     try:
