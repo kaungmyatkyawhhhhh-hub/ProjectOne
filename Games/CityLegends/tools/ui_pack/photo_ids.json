@@ -782,5 +782,33 @@
 "shop.vip.png": [
 "1d0b165a630fc030b56ab90d666f29ab17bc4d32",
 "rbxassetid://75915960208577"
+],
+"job.job_tea.png": [
+"2b49761b9c22fa280cb68971bccd80ce63154e26",
+"rbxassetid://117720909179324"
+],
+"job.job_delivery.png": [
+"0e0b127737085590f5d7a6f472d8353fc5bbae6d",
+"rbxassetid://80785002745802"
+],
+"job.menu_house.png": [
+"6e486029e482d9a8e3785f05f07d2b3e86473a0c",
+"rbxassetid://108774919631753"
+],
+"job.job_police.png": [
+"af6102b4f143caafd943acb64393e88f6ba5855f",
+"rbxassetid://98011042938036"
+],
+"job.wheel_crate.png": [
+"7cbf480dffe07f69cb39710e4b14c1c87da57d9e",
+"rbxassetid://83447494811234"
+],
+"job.menu_garage.png": [
+"8ce9e26dbd496aa9c540abc9bb38da5d5d117798",
+"rbxassetid://136924777463999"
+],
+"job.job_taxi.png": [
+"e4560d616291b8c6c6f1b13f013737123132b442",
+"rbxassetid://77769673624323"
 ]
 }

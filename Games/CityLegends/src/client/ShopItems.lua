@@ -41,14 +41,13 @@ ShopItems.ART = {
 	cash3 = "rbxassetid://94204191472669",
 	cash4 = "rbxassetid://104580980287920",
 	cash5 = "rbxassetid://95165009369861",
-	-- (tools/ui_pack/job_photos.py: the JOBS cards, the main menu's bars, the wheel)
-	job_delivery = "",
-	job_taxi = "",
-	job_police = "",
-	job_tea = "",
-	menu_garage = "",
-	menu_house = "",
-	crate = "",
+	-- (tools/ui_pack/job_photos.py: the JOBS cards, the main menu's bars, HOUSES)
+	job_delivery = "rbxassetid://80785002745802",
+	job_taxi = "rbxassetid://77769673624323",
+	job_police = "rbxassetid://98011042938036",
+	job_tea = "rbxassetid://117720909179324",
+	menu_garage = "rbxassetid://136924777463999",
+	menu_house = "rbxassetid://108774919631753",
 } :: { [string]: string }
 
 local items: { [string]: Item } = {}

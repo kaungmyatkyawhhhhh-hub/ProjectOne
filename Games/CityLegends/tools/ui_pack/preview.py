@@ -68,7 +68,7 @@ for k, f in {"rbxassetid://122970420444125": "shop_starter", "rbxassetid://12695
 for f in glob.glob(ART + "/shopphotos/*.png") + glob.glob(ART + "/jobphotos/*.png"):
     pics["shop:" + os.path.basename(f)[:-4]] = url(f)
 # the car, part, shop and jewel photos by id (photo_ids.json), and two sheets
-kinds = {"car": "carphotos", "part": "partphotos", "shop": "shopphotos", "jewel": "jewelphotos"}
+kinds = {"car": "carphotos", "part": "partphotos", "shop": "shopphotos", "jewel": "jewelphotos", "job": "jobphotos"}
 for name, v in json.load(open(HERE + "/photo_ids.json")).items():
     kind, f = name.split(".", 1)
     p = os.path.join(ART, kinds.get(kind, kind), f)
