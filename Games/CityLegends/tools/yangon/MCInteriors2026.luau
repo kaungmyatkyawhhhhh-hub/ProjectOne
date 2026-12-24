@@ -9,6 +9,8 @@
 	  M.collide()         drops / adds the collision boxes; a pitched box becomes an EscalatorRamp (tag MallEscalator)
 	                      running the other way than the escalator beside it
 	  M.lights()          drops / adds the point lights
+	  M.look()            the final colours (tuned in Studio against the dated clips), the lamps' height and warmth, the sun stop
+	  M.refresh(holding)  swaps only the Melia lobby's meshes again (holding = int26_hall.glb)
 	  M.texts()           the few plain-text plates (SurfaceGui)
 	  M.undo()            everything back, from ServerStorage.MCInt26Old
 	  M.clean()           deletes the undo copy (the place is at its size limit)
@@ -24,22 +26,45 @@ local MC = workspace.Yangon1to1.Landmarks.MyanmarCentre
 
 -- colour map, roughness map, base material, studs a tile (tools/yangon/materials/interior_textures.py)
 local VARIANTS = {
-	YgnGranitePolished = { 71482403930739, 84330558597884, "Granite", 8 },
+	YgnGranitePolished = { 100087887081795, 84330558597884, "Granite", 8 },
 	YgnMarbleVein = { 100891196588799, 110420297340493, "Marble", 12 },
 	YgnOakVeneer = { 112106611257801, 85350884133372, "Wood", 10.8 },
 }
 -- tools/yangon/materials/interior_signs.py
 local PICTURES = { SG1 = 122672224223330, SG2 = 75834413282515, RB1 = 135864269253665, RB3 = 101245642633104 }
 -- the mall floor and its band: grey polished granite and the amber inlay
-local FLOOR = { MAR = Color3.fromRGB(236, 231, 224), CAR = Color3.fromRGB(226, 178, 118) }
--- the same numbers as P1Refit's SPEC
+local FLOOR = { MAR = Color3.fromRGB(152, 144, 133), CAR = Color3.fromRGB(188, 128, 66) }
+-- the class meshes' tints. Never tint CEL, MUW, RAL or GLS: those meshes run through the whole building, so the white
+-- outside walls, the balcony rails and the shop fronts would turn cream with them.
+local MELIA_Z = 27640 -- the lobby lies south of this, the mall north of it
+local TINT = {
+	mall = {
+		MIX = Color3.fromRGB(218, 192, 152),
+		FAB = Color3.fromRGB(226, 206, 174),
+		OAK = Color3.fromRGB(230, 184, 140),
+		GRA = Color3.fromRGB(192, 184, 174),
+	},
+	hall = {
+		MIX = Color3.fromRGB(216, 190, 152),
+		FAB = Color3.fromRGB(182, 166, 146),
+		OAK = Color3.fromRGB(238, 206, 166),
+		GRA = Color3.fromRGB(196, 186, 172),
+		MBL = Color3.fromRGB(180, 164, 138),
+		AMR = Color3.fromRGB(134, 86, 34),
+		LWM = Color3.fromRGB(178, 140, 84),
+		TVL = Color3.fromRGB(34, 62, 74),
+	},
+}
+local PICTURE_TINT = Color3.fromRGB(225, 225, 225)
+-- range, brightness, colour
 local LIGHT = {
-	mall = { 22, 0.9, Color3.fromRGB(255, 250, 242) },
-	atrium = { 30, 1.0, Color3.fromRGB(255, 252, 246) },
-	shop = { 14, 0.7, Color3.fromRGB(250, 252, 255) },
-	lobby = { 26, 1.2, Color3.fromRGB(255, 240, 214) },
+	mall = { 28, 0.7, Color3.fromRGB(255, 226, 186) },
+	atrium = { 30, 0.6, Color3.fromRGB(255, 240, 216) },
+	shop = { 14, 0.7, Color3.fromRGB(255, 226, 186) },
+	lobby = { 26, 0.55, Color3.fromRGB(255, 240, 214) },
 	soffit = { 16, 0.8, Color3.fromRGB(255, 226, 180) },
 }
+local LAMP_DROP = 4.5 -- the ceiling lamps hang 7.5 under the next floor: at 3 they lit that floor from below
 
 local function store(): Folder
 	local f = ServerStorage:FindFirstChild("MCInt26Old")
@@ -204,6 +229,32 @@ local function dress(q: MeshPart, name: string, grp: string, c: Vector3, s: Vect
 	q.TextureID = ""
 end
 
+local function make(n: string, look, from: MeshPart, folder: Instance)
+	local grp, c, s = parse(n)
+	local q = from:Clone()
+	dress(q, n, grp, c, s)
+	-- Roblox's Fabric draws a dark ribbed cloth over everything: the covers and sofas are plain
+	q.Material = if grp == "FAB" then Enum.Material.SmoothPlastic else Enum.Material[look.mat]
+	q.MaterialVariant = look.var or ""
+	q.Color = Color3.fromRGB(look.rgb[1], look.rgb[2], look.rgb[3])
+	q.Transparency = look.tr
+	if PICTURES[grp] then
+		q.TextureID = "rbxassetid://" .. PICTURES[grp]
+	end
+	q:SetAttribute("Int26", true)
+	q.Parent = folder
+	q.CollisionFidelity = Enum.CollisionFidelity.Box
+end
+
+local function tint(d: BasePart)
+	local set = if d.Position.Z > MELIA_Z then TINT.hall else TINT.mall
+	if set[d.Name] then
+		d.Color = set[d.Name]
+	elseif PICTURES[d.Name] then
+		d.Color = PICTURE_TINT
+	end
+end
+
 function M.meshes(holding: Instance): string
 	local D = M.data
 	local src = sources(holding)
@@ -245,26 +296,84 @@ function M.meshes(holding: Instance): string
 		end
 	end
 	for n, look in D.looks do
-		local from = src[n]
-		if from then
-			local grp, c, s = parse(n)
-			local q = from:Clone()
-			dress(q, n, grp, c, s)
-			q.Material = Enum.Material[look.mat]
-			q.MaterialVariant = look.var or ""
-			q.Color = Color3.fromRGB(look.rgb[1], look.rgb[2], look.rgb[3])
-			q.Transparency = look.tr
-			if PICTURES[grp] then
-				q.TextureID = "rbxassetid://" .. PICTURES[grp]
-				q.Color = Color3.new(1, 1, 1)
-			end
-			q.Parent = folder
-			q.CollisionFidelity = Enum.CollisionFidelity.Box
+		if src[n] then
+			make(n, look, src[n], folder)
 			made += 1
 		end
 	end
 	folder.Parent = MC.Meshes
 	return string.format("swapped %d, removed %d, new %d", swapped, gone, made)
+end
+
+function M.refresh(holding: Instance): string
+	local src, folder = sources(holding), MC.Meshes.Interior2026
+	local want = {}
+	for n, look in M.data.looks do
+		if string.find(n, "_i26h", 1, true) then
+			if not src[n] then
+				return "nothing changed: not in holding " .. n
+			end
+			want[n] = look
+		end
+	end
+	local gone, made = 0, 0
+	for _, d in folder:GetChildren() do
+		if d:IsA("MeshPart") and d.Position.Z > MELIA_Z then
+			d:Destroy()
+			gone += 1
+		end
+	end
+	for n, look in want do
+		make(n, look, src[n], folder)
+		made += 1
+	end
+	for _, d in folder:GetChildren() do
+		if d:IsA("MeshPart") then
+			tint(d)
+		end
+	end
+	return string.format("lobby meshes: %d out, %d in", gone, made)
+end
+
+function M.look(): string
+	local folder = MC.Meshes.Interior2026
+	for _, d in folder:GetChildren() do
+		if d:IsA("MeshPart") then
+			tint(d)
+		end
+	end
+	for _, d in MC.Meshes:GetChildren() do
+		if d:IsA("MeshPart") and d:GetAttribute("Int26") then
+			if FLOOR[d.Name] then
+				d.Color = FLOOR[d.Name]
+			elseif d.Name == "GFA" then -- the galleries' fascia: inside only
+				d.Color = Color3.fromRGB(224, 196, 152)
+			end
+		end
+	end
+	for _, p in MC.Lights:GetChildren() do
+		local s = LIGHT[string.sub(p.Name, 7)]
+		local l = p:FindFirstChildOfClass("PointLight")
+		if s and l then
+			l.Range, l.Brightness, l.Color = s[1], s[2], s[3]
+			if (p.Name == "Light_mall" or p.Name == "Light_shop") and not p:GetAttribute("Lowered") then
+				p.Position -= Vector3.new(0, LAMP_DROP, 0)
+				p:SetAttribute("Lowered", true)
+			end
+		end
+	end
+	-- the roof over the atrium is a glass dome: without this disc the sun shone through the new ceiling onto the fair
+	local d = folder:FindFirstChild("SunStop") or Instance.new("Part")
+	d.Name = "SunStop"
+	d.Shape = Enum.PartType.Cylinder
+	d.Size = Vector3.new(0.3, 108, 108)
+	d.CFrame = CFrame.new(34813.4, 110.5, 27333.2) * CFrame.Angles(0, 0, math.rad(90))
+	d.Anchored, d.CastShadow = true, true
+	d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+	d.Material = Enum.Material.SmoothPlastic
+	d.Color = Color3.fromRGB(214, 206, 192)
+	d.Parent = folder
+	return "looks set"
 end
 
 function M.collide(): string
