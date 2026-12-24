@@ -799,7 +799,7 @@ playerCars.ChildAdded:Connect(function(model)
 	end
 end)
 
-local BODY_MAX_WAIT = 6 -- s after the car came out: then it is shown with whatever has loaded
+local BODY_MAX_WAIT = 15 -- (24 Dec: was 6; a slow line showed four wheels; it is ~1 s as a rule) s after the car came out: then it is shown with whatever has loaded
 local arrivedYet = false
 local driveAskedAt = 0 -- (os.clock of the last drive request: the spawn's load time is printed)
 local function tryAttach(model: Instance)

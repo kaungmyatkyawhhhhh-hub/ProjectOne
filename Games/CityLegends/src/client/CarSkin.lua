@@ -2627,13 +2627,12 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 	-- a trim on another car's model looks exactly like that car
 	local id = Cars.modelOf(rawId)
 	local liteMode = lite == true
-	-- imported models first for the cars you look at; runtime lite meshes first for traffic
-	local imported = if liteMode then nil else importedFor(id)
-	local body = if imported then imported.body else bodyFor(id, class, liteMode)
-	if not body then
-		imported = importedFor(id)
-		body = if imported then (if liteMode then exteriorOf(id, imported, CarBuilder.getDims(class, id).wb) else imported.body) else nil
-	end
+	-- the real model always first, lite = without its cabin (24 Dec: lite cars, i.e. parked ones and the dealer's and
+	-- market's pictures, still tried the old hand-made meshes first and ate the EditableMesh memory)
+	local imported = importedFor(id)
+	local body = if not imported then bodyFor(id, class, liteMode)
+		elseif liteMode then exteriorOf(id, imported, CarBuilder.getDims(class, id).wb)
+		else imported.body
 	if not body then
 		return false
 	end
