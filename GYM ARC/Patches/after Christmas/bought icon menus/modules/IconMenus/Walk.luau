@@ -12,8 +12,8 @@ function Walk.Share(onScreen: number): number -- a tile is 68 px of the 844 px d
 	return (if s.phone then 68 else 92) * s.unit / math.max(onScreen, 1)
 end
 local B = IconArt.Button
-local LOOK = { Store = { B.Shop, "Shop", C.Gold }, Muscles = { B.Body, "Body", C.Purple }, Inventory = { B.Items, "Items", C.Blue }, Menu = { B.More, "More", C.Green },
-	TopAdvent = { "calendar", "Xmas", C.Red }, TopDaily = { "gifts", "Daily", C.Red } }
+local LOOK = { Store = { B.Shop, "Shop", M.Of("Store") }, Muscles = { B.Body, "Body", M.Of("Muscles") }, Inventory = { B.Items, "Items", M.Of("Inventory") }, Menu = { B.More, "More", M.Of("Menu") },
+	TopAdvent = { "calendar", "Xmas", M.Of("TopAdvent") }, TopDaily = { "gifts", "Daily", M.Of("TopDaily") } }
 function Walk.Has(id: string): boolean return LOOK[id] ~= nil end
 
 -- the same table SideMenu's own makeTile gives back
@@ -103,7 +103,7 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
 	end
 	if M.Skin() then
-		M.Slot(face, require(script.Parent.Items).Color[boostId or ""] or C.Blue) -- (the same colour as in Items)
+		M.Slot(face, M.Of("Slot"))
 		count.TextStrokeTransparency = 1
 		count.ZIndex = 30001 -- (over the picture)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end

@@ -2,6 +2,8 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 25 Dec | gui-modern | a flat crown icon was laid on the live character's head: it read as a sticker | flat icons go on words or corners; what a character wears is a real 3D item
+- 25 Dec | gui-modern | a live character's picture ended behind a button: a big body showed a hard cut beside it, a small one did not | run the picture to the card's edge and look at the biggest body too
 - 25 Dec | gui-modern | a person in front of the Poses camera flickered: our window hid them, NpcLookClient drew them again | one script owns the fade of a person; others mark them (OutOfView) and it does the hiding
 - 25 Dec | gui-modern | a bar at 38% stood under "600 / 600 coins": the bar counted the day's goals, the words counted coins | one bar, one number: the one in the words above it
 - 25 Dec | gui-modern | Studio's execute_luau puts the camera back when it ends, so a window that turns the camera looked broken: open it with task.delay, after the call | rule out the test tool before you fix the game
@@ -241,4 +243,3 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | tutorial-audit | a button looked missing in every picture but worked: the Studio picture tool leaves out everything drawn AlwaysOnTop | turn AlwaysOnTop off for the photo before calling it missing
 - 25 Dec | tutorial-audit | PLAY and STOP looked dead because Roblox's top bar had not started, so every tap was 58 px off | read GetGuiInset (0, 58) right after start; 0, 0 = restart the Play
 - 25 Dec | vfx-lead | new aura pieces came out at a quarter on phones: MobilePerfClient already halves every emitter that enters the world | read the emitter's real Rate in a phone Play; if your code halves by itself, set the MobileRate attribute
-- 25 Dec | gym arc | the tidy new shop dropped items that made 24% of last month's Robux; the live tutorial was stuck for 11 days and nobody looked | read the funnel and the sales per item before every shop change and the day after every publish

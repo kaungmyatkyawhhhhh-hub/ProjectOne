@@ -7,7 +7,6 @@ local C = M.Color
 local LEFT = Enum.TextXAlignment.Left
 local Xmas = {}
 Xmas.Tabs = { { id = "Calendar", text = "Days", art = "calendar" }, { id = "Rewards", text = "Prizes", art = "gifts" }, { id = "Climb", text = "Climb", art = "trophy" }, { id = "Present", text = "Present", art = "gift_red" } }
-local RARE = { Common = C.Blue, Rare = C.Green, Epic = C.Purple, Legendary = C.Gold }
 
 -- a green button with the Robux sign and a price
 local function robux(parent: Instance, name: string, price: number, size: number, x: number, y: number, w: number, h: number, fn: () -> ())
@@ -20,19 +19,19 @@ end
 local asked = {} -- (you tapped Get: the big band comes when it is yours)
 -- one prize you get for candy canes. it: id, name, image, perk, price, color, state = "soon" | "save" | "ready" | "mine" | "worn", left (soon), step (Climb)
 local function prize(stage: Instance, api, ctx, it, x: number, w: number, have: number)
-	local face = M.Card(stage, "Prize" .. it.id, x, 66, w, 308, Color3.fromHex(it.color), true, nil, { calm = it.state == "soon", at = { w / 2, 78 } })
+	local face = M.Card(stage, "Prize" .. it.id, x, 66, w, 308, M.Of("Prize"), true, nil, { calm = it.state == "soon", ready = it.state == "ready", at = { w / 2, 78 } })
 	local pic = M.Icon(face, it.image, (w - 146) / 2, 8, 146)
 	if it.step then M.Text(face, tostring(it.step), 42, 12, 10, 44, nil, LEFT) end
 	M.Text(face, it.name, 26, 8, 158, w - 16)
 	M.Text(face, it.perk, 18, 8, 192, w - 16)
 	if it.state == "save" or it.state == "ready" then
-		local _, set = M.Bar(face, C.Green, 18, 220, w - 36, 16)
+		local _, set = M.Bar(face, it.state == "ready", 18, 220, w - 36, 16)
 		set(have / it.price)
 		M.Text(face, if it.state == "ready" then "Ready!" else ctx.format(math.min(have, it.price)) .. " / " .. ctx.format(it.price), 16, 18, 220, w - 36)
 	end
 	if asked[it.id] and (it.state == "mine" or it.state == "worn") then
 		asked[it.id] = nil
-		if M.Skin() then require(script.Parent.Motion).Band(it.name .. "!", Color3.fromHex(it.color)) end
+		if M.Skin() then require(script.Parent.Motion).Band(it.name .. "!", M.Of("best")) end
 	end
 	local function go()
 		api.once("prize" .. it.id, function()
@@ -64,7 +63,7 @@ local function rewards(stage: Instance, api, ctx)
 	local none = #packs == 0 and not pass and not ctx.gift
 	prizes(stage, api, ctx, ctx.prizes(), if none then 804 else 524)
 	for i, p in ipairs(packs) do
-		local face = M.Card(stage, "Pack" .. p.key, x, 66 + (i - 1) * 62, w, 56, C.Red, false, nil, { at = false })
+		local face = M.Card(stage, "Pack" .. p.key, x, 66 + (i - 1) * 62, w, 56, M.Of("CanePack"), false, nil, { at = false })
 		M.Icon(face, "cane", 8, 5, 46)
 		M.Text(face, "+" .. ctx.format(p.canes), 24, 58, if p.more then 8 else 18, 100, nil, LEFT)
 		if p.more then M.Text(face, p.more .. "% more", 16, 58, 34, 100, C.Coin, LEFT) end
@@ -74,7 +73,7 @@ local function rewards(stage: Instance, api, ctx)
 		end)
 	end
 	if pass then
-		local face = M.Card(stage, "PackPass", x, 252, w, 62, C.Gold, true, nil, { at = false })
+		local face = M.Card(stage, "PackPass", x, 252, w, 62, M.Of("BigPass"), true, nil, { at = false })
 		M.Icon(face, "starwings", 4, 8, 46)
 		M.Text(face, "Holiday Pass", 16, 52, 10, 118, nil, LEFT)
 		M.Text(face, "2x canes", 16, 52, 34, 100, nil, LEFT)
@@ -95,7 +94,7 @@ local function present(stage: Instance, api, ctx)
 	local P, have = ctx.present, ctx.canes()
 	local got = P.got() -- (what came out of the last one)
 	local w = 296
-	local face = M.Card(stage, "Star", 24, 66, w, 308, if got then RARE[got.rarity] or C.Red else C.Red, true, nil, { at = { w / 2, 100 } })
+	local face = M.Card(stage, "Star", 24, 66, w, 308, if got then M.Rare(got.rarity) else M.Of("StarPresent"), true, nil, { at = { w / 2, 100 } })
 	local pic = M.Icon(face, if got then got.art else "gift_red", (w - 158) / 2, 14, 158)
 	M.Text(face, if got then got.text else "Star Present", if got then 22 else 28, 10, 184, w - 20, nil, nil, { TextWrapped = true, Size = UDim2.fromOffset(w - 20, 56) })
 	local enough = have >= P.price
@@ -106,24 +105,24 @@ local function present(stage: Instance, api, ctx)
 	P.seen(pic)
 	for i, r in ipairs(P.list) do
 		local x, y = 328 + (i - 1) % 2 * 252, 66 + (i - 1) // 2 * 95
-		local f = M.Card(stage, "In" .. i, x, y, 248, 89, RARE[r.rarity] or C.Blue, false, nil, { at = { 44, 44 } })
+		local f = M.Card(stage, "In" .. i, x, y, 248, 89, M.Rare(r.rarity), false, nil, { at = { 44, 44 } })
 		M.Icon(f, r.art, 8, 11, 66)
 		M.Text(f, r.text, 16, 77, 9, 108, nil, LEFT, { TextWrapped = true, Size = UDim2.fromOffset(108, 64), TextYAlignment = Enum.TextYAlignment.Center })
-		M.Text(f, r.chance, 23, 184, 32, 58, if r.rarity == "Legendary" then nil else C.Coin)
+		M.Text(f, r.chance, 23, 184, 32, 58, M.Rare(r.rarity))
 	end
 	M.Text(stage, "Same chances for everyone", 16, 328, 355, 500, C.Quiet)
 end
 -- ctx: canes(), format(n), prizes(), climb() (lists for `prize`), use(id), seen(id, face, picture), packs(), pass(), gift(), present; and: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
 function Xmas.Start(ctx)
 	-- (25 Dec) card and present in turn: a present never has the colour of its card, and every row starts with the next pair
-	local PAIR = { { C.Red, "gift_green" }, { C.Blue, "gift_red" }, { C.Green, "gift_purple" } }
+	local PAIR = { "gift_green", "gift_red", "gift_purple" }
 	local api
 	local function ready(): number
 		local n = 0
 		for day = 1, ctx.days do if ctx.state(day) == "ready" then n += 1 end end
 		return n
 	end
-	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", color = "Red", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
+	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", color = "xmas", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
 		pick = function(id)
 			ctx.openTab(id)
 			api.refresh()
@@ -144,14 +143,14 @@ function Xmas.Start(ctx)
 				local state = ctx.state(day)
 				local hot = state == "ready"
 				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
-				local pair, done = PAIR[((day - 1) % 6 + (day - 1) // 6) % 3 + 1], state == "claimed"
-				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, pair[1], hot, if state == "claimed" then nil else function()
+				local present, done = PAIR[((day - 1) % 6 + (day - 1) // 6) % 3 + 1], state == "claimed"
+				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, M.Of("Calendar"), hot, if state == "claimed" then nil else function()
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
-				end, { calm = done, at = false, picked = day == newest })
-				M.Icon(face, pair[2], if hot then 15 else 11, if hot then -6 else 2, if hot then 54 else 62, { ImageTransparency = if done then 0.55 else 0 })
+				end, { calm = not hot, ready = hot, at = false, picked = day == newest })
+				M.Icon(face, present, if hot then 15 else 11, if hot then -6 else 2, if hot then 54 else 62, { ImageTransparency = if done then 0.55 elseif hot then 0 else 0.25 })
 				M.Text(face, tostring(day), 17, if M.Skin() then 9 else 7, 6, 40, nil, LEFT)
-				if hot then M.Text(face, "Open!", 18, 2, 49, 78)
-				elseif state == "claimed" then M.Icon(face, "check", 17, 12, 48) end
+				if hot and M.Skin() then M.Go(face, "Open!", 17, 6, 44, 70, 23) elseif hot then M.Text(face, "Open!", 18, 2, 49, 78)
+				elseif state == "claimed" then M.Icon(face, "check", 17, 12, 48) else M.Lock(face, 56, 44, 21) end
 			end
 			if n >= 2 then
 				local b = M.Button(stage, "OpenAll", "green", "Open\nall " .. n, 19, 464, 304, 82, 62, function() api.once("all", ctx.openAll) end)
@@ -159,7 +158,7 @@ function Xmas.Start(ctx)
 				word.Size = UDim2.new(1, -8, 0, 50)
 			end
 			local state = ctx.state(ctx.days)
-			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true, nil, { at = { 133, 88 } })
+			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, M.Of("BigDay"), true, nil, { at = { 133, 88 } })
 			M.Text(last, tostring(ctx.days), 46, 14, 10, 90, nil, LEFT)
 			M.Icon(last, "gifts", 58, 14, 150)
 			M.Text(last, ctx.prize, 29, 8, 166, 250, C.Sky)

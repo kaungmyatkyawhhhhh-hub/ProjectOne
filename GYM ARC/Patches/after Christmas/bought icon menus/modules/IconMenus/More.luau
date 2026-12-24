@@ -12,20 +12,20 @@ local C = M.Color
 local More = {}
 -- pill = a tile of the top right row (TopBar), tile = a tile of the old drawer (SideMenu), foot = a row under it
 More.Cards = {
-	{ word = "Daily", art = "gifts", color = C.Red, pill = "Daily", also = "Quests" },
-	{ word = "Xmas", art = "calendar", color = C.Red, pill = "Advent", aside = true }, -- (only when its tile has no room on the walking screen)
-	{ word = "Pass", art = "starwings", color = C.Gold, pill = "XPass" },
-	{ word = "Top", art = "trophy", color = C.Orange, pill = "Players" },
-	{ word = "Trainers", art = "whistle", color = C.Red, tile = "Trainers", footDot = "RollReady" },
-	{ word = "Genes", art = "dna", color = C.Purple, tile = "Genetics" },
-	{ word = "Crew", art = "flag", color = C.Blue, tile = "Crew" },
-	{ word = "Stats", art = "star_blue", color = C.Purple, tile = "Stats" },
-	{ word = "Poses", art = "screen", color = C.Blue, tile = "Emotes" },
-	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
-	{ word = "Sound", art = "sound", color = C.Green, own = "Sound" },
-	{ word = "Settings", art = "gear", color = C.Blue, pill = "Settings" },
-	{ word = "Free 1K", art = "coins", color = C.Green, foot = "LikeReward", tap = "LikeReward" },
-	{ word = "Admin", art = "gear", color = C.Red, foot = "Admin", tap = "Admin" }, -- (only the owner's row shows)
+	{ word = "Daily", art = "gifts", color = M.Of("Daily"), pill = "Daily", also = "Quests" },
+	{ word = "Xmas", art = "calendar", color = M.Of("Xmas"), pill = "Advent", aside = true }, -- (only when its tile has no room on the walking screen)
+	{ word = "Pass", art = "starwings", color = M.Of("Pass"), pill = "XPass" },
+	{ word = "Top", art = "trophy", color = M.Of("Top"), pill = "Players" },
+	{ word = "Trainers", art = "whistle", color = M.Of("Trainers"), tile = "Trainers", footDot = "RollReady" },
+	{ word = "Genes", art = "dna", color = M.Of("Genes"), tile = "Genetics" },
+	{ word = "Crew", art = "flag", color = M.Of("Crew"), tile = "Crew" },
+	{ word = "Stats", art = "star_blue", color = M.Of("Stats"), tile = "Stats" },
+	{ word = "Poses", art = "screen", color = M.Of("Poses"), tile = "Emotes" },
+	{ word = "Codes", art = "scroll", color = M.Of("Codes"), pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
+	{ word = "Sound", art = "sound", color = M.Of("Sound"), own = "Sound" },
+	{ word = "Settings", art = "gear", color = M.Of("Settings"), pill = "Settings" },
+	{ word = "Free 1K", art = "coins", color = M.Of("Free 1K"), foot = "LikeReward", tap = "LikeReward" },
+	{ word = "Admin", art = "gear", color = M.Of("Admin"), foot = "Admin", tap = "Admin" }, -- (only the owner's row shows)
 }
 
 function More.Start(ctx)
@@ -98,14 +98,14 @@ function More.Start(ctx)
 		-- anything else the old drawer had (a new tile nobody told this list about): never lost
 		for _, entry in ipairs(ctx.entries) do
 			if not entry.placeholder and not entry.hidden and not entry.locked and not ctx.pinned(entry) and not used[entry.id] and string.sub(entry.id, 1, 4) ~= "More" and entry.id ~= "Quests" then
-				table.insert(out, { id = entry.id, word = (ctx.look[entry.id] or {}).label or entry.id, art = (ctx.look[entry.id] or {}).image or "star_blue", color = C.Blue, dot = entry.dot or entry.isNew, count = entry.count or 0, fn = go(entry.tap) })
+				table.insert(out, { id = entry.id, word = (ctx.look[entry.id] or {}).label or entry.id, art = (ctx.look[entry.id] or {}).image or "star_blue", color = M.Of("Other"), dot = entry.dot or entry.isNew, count = entry.count or 0, fn = go(entry.tap) })
 			end
 		end
 		return out
 	end
 
 	local api
-	api = M.Window(modal, { name = "More", title = "More", art = require(Shared.Config.IconArt).Button.More, color = "Green",
+	api = M.Window(modal, { name = "More", title = "More", art = require(Shared.Config.IconArt).Button.More,
 		key = function()
 			local out = {}
 			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end

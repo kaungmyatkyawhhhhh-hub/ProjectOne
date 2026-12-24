@@ -8,17 +8,18 @@ local IconArt = require(Shared:WaitForChild("Config"):WaitForChild("IconArt"))
 local New, hex = Paint.New, Paint.Hex
 local WHITE, INK, C = Color3.new(1, 1, 1), Paint.Ink, Paint.Color
 local LOOK, LETTERS = Paint.Look, Paint.Font
-local CARD, WELL, WINDOW = hex(LOOK.Colors.Slate[2], LOOK.Colors.Slate[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
+local PLAIN = Paint.Tones(Paint.Of("plain")) -- (cards of older windows)
+local CARD, WELL, WINDOW = ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
 local Dress = {}
 
--- a window's band colour and picture: the same as its card in More (Config/IconArt names)
+-- a window's picture: the same as its card in More (Config/IconArt names), and what its bar means when it is not just a title (Paint.Of)
 Dress.Look = {
-	Christmas = { "Red", "calendar" }, XmasPass = { "Gold", "starwings" }, Ranks = { "Orange", "trophy" }, Trainers = { "Red", "whistle" }, Crew = { "Blue", "flag" },
-	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", IconArt.Button.Body },
-	ArmLadder = { "Orange", "trophy" }, AuraRoll = { "Purple", "star_fire" }, PumpShop = { "Orange", "barbell" }, MealShop = { "Green", "shaker" }, SpurtNeeds = { "Orange", "dumbbell" },
-	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "gifts" }, Profile = { "Blue", "star_blue" }, Updates = { "Blue", "scroll" },
-	WinterLifts = { "Red", "cane" }, GiftPicker = { "Red", "gifts" }, DumbbellPicker = { "Orange", "dumbbell" }, LaunchInfo = { "Gold", "crown" }, DailyQuests = { "Red", "gifts" },
-	Inventory = { "Blue", IconArt.Button.Items }, Store = { "Orange", IconArt.Button.Shop }, AdminPanel = { "Red", "gear" },
+	Christmas = { "calendar", "xmas" }, XmasPass = { "starwings", "xmas" }, Ranks = { "trophy" }, Trainers = { "whistle" }, Crew = { "flag" },
+	Emotes = { "screen" }, Codes = { "scroll" }, Settings = { "gear" }, LikeReward = { "coins" }, MusclesScreen = { IconArt.Button.Body },
+	ArmLadder = { "trophy" }, AuraRoll = { "star_fire" }, PumpShop = { "barbell" }, MealShop = { "shaker" }, SpurtNeeds = { "dumbbell" },
+	Road = { "star_blue" }, StarTrack = { "star_blue" }, StarterPack = { "gifts" }, Profile = { "star_blue" }, Updates = { "scroll" },
+	WinterLifts = { "cane", "xmas" }, GiftPicker = { "gifts" }, DumbbellPicker = { "dumbbell" }, LaunchInfo = { "crown" }, DailyQuests = { "gifts" },
+	Inventory = { IconArt.Button.Items }, Store = { IconArt.Button.Shop }, AdminPanel = { "gear" },
 }
 
 ------------------------------------------------------------------ writing: "CHRISTMAS PASS" -> "Christmas Pass" (short names stay: EXP, VIP, 2x)
@@ -241,7 +242,7 @@ function Dress.Loadline(L)
 			face:ClearAllChildren()
 			if big then Paint.Flat(function() Paint.Window(face) end) else
 				local k = math.clamp(h / 60, 0.5, 1)
-				Paint.Flat(function() Paint.Card(face, C.Slate, size.X, h, { k = k, foot = false }) end)
+				Paint.Flat(function() Paint.Card(face, Paint.Of("plain"), size.X, h, { k = k, foot = false }) end)
 			end
 			if big and frame:GetAttribute("BandTop") then unpad(face, 0, 0, -frame:GetAttribute("BandTop"), 0) end
 		end
@@ -421,7 +422,7 @@ function Dress.Loadline(L)
 		return setActive
 	end
 end
--- tread plate and a line of light on an older card (its own frame keeps the colour)
+-- brushed steel and a line of light on an older card (its own frame keeps the colour)
 function Dress.Steel(frame: GuiObject)
 	local home = homeOf(frame)
 	if home:FindFirstChild("SteelFace") then return end
@@ -429,8 +430,8 @@ function Dress.Steel(frame: GuiObject)
 	local face = room(home, frame, "SteelFace", 5)
 	local pad = frame:FindFirstChildOfClass("UIPadding")
 	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
-	New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 1 - LOOK.Tread.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Tread.tile, LOOK.Tread.tile), Size = UDim2.fromScale(1, 1) }, face)
-	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = Color3.fromHex(LOOK.Colors.Slate[1]), ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
+	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 1 - LOOK.Brushed.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1) }, face)
+	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = PLAIN.rim or PLAIN[1], ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
 end
 -- a bar: a black track with a black edge, hard corners
 function Dress.Track(track: GuiObject)
@@ -441,6 +442,32 @@ function Dress.Track(track: GuiObject)
 	end
 	local stroke = track:FindFirstChildOfClass("UIStroke") or New("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, track)
 	stroke.Color, stroke.Transparency, stroke.Thickness = INK, 0, 2
+	-- (one colour for every bar; green stays green: you can take it, red stays red: danger)
+	local fill = track:FindFirstChild("Fill")
+	local light = fill and fill:FindFirstChildOfClass("UIGradient")
+	if not light then return end
+	local own
+	local function tint()
+		if light.Color == own then return end
+		local h, sat = light.Color.Keypoints[1].Value:ToHSV()
+		if sat > 0.5 and (h < 0.03 or h > 0.95) then own = light.Color return end -- (red = danger)
+		light.Color = Paint.Fill(sat > 0.25 and h > 0.3 and h < 0.45)
+		own = light.Color
+	end
+	tint()
+	light:GetPropertyChangedSignal("Color"):Connect(tint)
+end
+-- a stop of Road or Star Track: locked = a dimmer card and a lock in its corner
+local OPEN = { You = true, Reached = true, Earned = true, Open = true, Next = true }
+function Dress.Lock(tile: GuiObject, locked: boolean)
+	tile.Theme:SetAttribute("Locked", locked or nil)
+	local rim, lock = tile.Theme:FindFirstChild("Rim", true), tile:FindFirstChild("Lock")
+	if rim then rim.ImageTransparency = if locked then 0.8 else 0.35 end
+	if locked and not lock then
+		lock = New("ImageLabel", { Name = "Lock", Image = IconArt.Get("lock") or "", ImageColor3 = Color3.fromHex("#C3C8D2"), Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(20, 20), ZIndex = 7 }, tile)
+		lock:SetAttribute("KeepLook", true)
+	end
+	if lock then lock.Visible = locked end
 end
 function Dress.Cross(button: GuiObject)
 	local old = button:FindFirstChild("GlowX")
@@ -486,14 +513,14 @@ function Dress.Window(modal)
 	local row = title and title:FindFirstAncestor("TitleRow")
 	if not (row and row.Visible) or panel:GetAttribute("BandTop") then return end
 	panel:SetAttribute("BandTop", TOP)
-	local look = Dress.Look[modal.gui.Name] or { "Blue", nil }
+	local look = Dress.Look[modal.gui.Name] or {}
 	local list = row:FindFirstChildOfClass("UIListLayout")
 	if list then list.Padding = UDim.new(0, 8) end
 	-- the picture: ours, bigger than the band
 	local art = row:FindFirstChild("TitleArt")
-	if look[2] then
+	if look[1] then
 		art = art or New("ImageLabel", { Name = "TitleArt", LayoutOrder = 1, ScaleType = Enum.ScaleType.Fit }, row)
-		art.Image, art.Size = IconArt.Get(look[2]) or "", UDim2.fromOffset(46, 46)
+		art.Image, art.Size = IconArt.Get(look[1]) or "", UDim2.fromOffset(46, 46)
 	end
 	if not row:FindFirstChild("BandGap") then New("Frame", { Name = "BandGap", LayoutOrder = 2, Size = UDim2.fromOffset(6, 1) }, row) end -- (a little room before the first tab)
 	title.TextColor3 = WHITE
@@ -503,7 +530,7 @@ function Dress.Window(modal)
 	row.Position = UDim2.new(row.Position.X.Scale, row.Position.X.Offset, 0, 3)
 	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), ZIndex = 0 }, panel)
 	band:SetAttribute("KeepLook", true)
-	Paint.Band(band, C[look[1]])
+	Paint.Band(band, Paint.Of(look[2] or "title"))
 	if modal.closeButton then modal.closeButton.Position = UDim2.new(1, -5, 0, 4) end
 	grow(modal)
 end
@@ -670,9 +697,9 @@ local function tidy(item: Instance)
 			local function paint()
 				card:ClearAllChildren()
 				local premium = item.Image == "rbxassetid://104713053707852"
-				Paint.Flat(function() Paint.Card(card, if premium then C.Purple else C.Gold, 132, 180, {}) end)
+				Paint.Flat(function() Paint.Card(card, Paint.Of(if premium then "PremiumPack" else "StarterPack"), 132, 180, {}) end)
 				local art = card:FindFirstAncestorOfClass("ScreenGui"):FindFirstChild("TitleArt", true) -- (each pack its own picture, as in the Shop)
-				if art then art.Image = IconArt.Get(if premium then "chest_shut" else "gifts") or art.Image end
+				if art then art.Image = IconArt.Get(if premium then "coins" else "gifts") or art.Image end
 			end
 			paint()
 			item:GetPropertyChangedSignal("Image"):Connect(paint)
@@ -686,18 +713,18 @@ local function tidy(item: Instance)
 	if item.Name == "Theme" and item:IsA("Frame") and item:FindFirstChildOfClass("UIGradient") then
 		if item:GetAttribute("Lifted") then return end
 		item:SetAttribute("Lifted", true)
-		-- (Road, Star Track, Plates: a card in its own colour; the script paints it nearly black)
+		-- (Road, Star Track, Plates: steel like every card; the script paints it in its own colour, nearly black)
 		local light, was = item:FindFirstChildOfClass("UIGradient"), nil
 		local function lift()
 			local now = light.Color
 			if now == was or now.Keypoints[1].Value == WHITE then return end
-			local dark = now.Keypoints[1].Value
-			local color = Color3.new(math.min(dark.R / 0.34, 1), math.min(dark.G / 0.34, 1), math.min(dark.B / 0.34, 1))
-			was = ColorSequence.new(color:Lerp(INK, 0.35), color:Lerp(INK, 0.72))
+			local t = if item:GetAttribute("Locked") then Paint.Tones(Paint.Of("plain"), true) else PLAIN
+			was = ColorSequence.new(t[2], t[3])
 			light.Color = was
 			was = light.Color
 		end
 		lift()
+		item:GetAttributeChangedSignal("Locked"):Connect(function() was = nil lift() end)
 		light:GetPropertyChangedSignal("Color"):Connect(lift)
 		Dress.Steel(item)
 	elseif item.Name == "Rule" and item:IsA("TextLabel") and item.Parent and item.Parent:GetAttribute("BandTop") then
@@ -765,7 +792,7 @@ local function tidy(item: Instance)
 		item.DescendantAdded:Connect(solid)
 		task.delay(0.2, function()
 			local face = item.Parent and item.Parent:FindFirstChild("SteelFace")
-			for _, part in ipairs(if face then face:GetDescendants() else {}) do if part.Name == "Tread" and part:IsA("GuiObject") then part.Visible = false end end
+			for _, part in ipairs(if face then face:GetDescendants() else {}) do if part.Name == "Brushed" and part:IsA("GuiObject") then part.Visible = false end end
 		end)
 	elseif item.Name == "LikeGoalNote" then
 		item.Visible = false -- (Codes: a tiny second line under "Next code at 300 likes")
@@ -791,11 +818,15 @@ local function tidy(item: Instance)
 			end
 			short()
 			item:GetPropertyChangedSignal("Text"):Connect(short)
-		elseif string.find(item.Text, "^Reach Growth Spurt %d+$") and item:FindFirstAncestor("Pill") then
-			-- (Road: the card already says which spurt)
-			local function short() if string.find(item.Text, "^Reach Growth Spurt %d+$") then item.Text = "Locked" end end
-			short()
+		elseif item:FindFirstAncestor("Pill") and item:FindFirstAncestor("Pill").Parent:FindFirstChild("Theme") then
+			-- (Road, Star Track: the card already says which spurt; a stop you have not reached is dimmed, with a lock. No tick on a reached one: owner, 4 Nov)
+			local tile = item:FindFirstAncestor("Pill").Parent
+			local function short()
+				if string.find(item.Text, "^Reach Growth Spurt %d+$") then item.Text = "Locked" return end
+				Dress.Lock(tile, not (OPEN[item.Text] or string.find(item.Text, "%%$")))
+			end
 			item:GetPropertyChangedSignal("Text"):Connect(short)
+			short()
 		end
 		if item.TextTransparency > 0 and item.TextTransparency < 0.5 then item.TextTransparency = 0 end
 		if item:IsA("TextLabel") and item.TextSize >= 14 and item.TextColor3 ~= Paint.TabWord then edge(item, item.TextSize) end
@@ -960,14 +991,14 @@ function Dress.Kit(Kit, Theme)
 	end
 	local function screen(item: Instance)
 		if mine(item) then return end
-		if item.Name == "Panel" and item.Parent and item.Parent.Name == "StoryCard" then boxed(item, 66, C.Red) end
+		if item.Name == "Panel" and item.Parent and item.Parent.Name == "StoryCard" then boxed(item, 66, Paint.Of("title")) end
 		if item:IsA("GuiButton") and not item:GetAttribute("GlowKind") and item:FindFirstAncestor("StoryCard") then -- (the fight is the one green button, the X is red like everywhere)
 			if item.Name == "Wrestle" then item:SetAttribute("GlowKind", "primary") Theme.SetButtonStyle(item, "Red")
 			elseif item.Name == "Close" then item:SetAttribute("GlowKind", "close") Theme.SetButtonStyle(item, "Red") end
 		end
 		if item.Name == "Card" and item:FindFirstAncestor("ArmResult") then
 			local title = item:FindFirstChild("Title")
-			boxed(item, 38, if title and string.find(title.Text, "lose") then C.Red elseif title and title.Text == "Draw" then C.Blue else C.Green)
+			boxed(item, 38, Paint.Of(if title and string.find(title.Text, "lose") then "Lose" elseif title and title.Text == "Draw" then "Draw" else "Win"))
 			tidy(item)
 			return
 		end
@@ -997,7 +1028,7 @@ function Dress.Kit(Kit, Theme)
 			local back = room(item, item, "SteelFace", 5)
 			local band = New("Frame", { Name = "Band", Size = UDim2.new(1, 0, 0, 38), ZIndex = 3 }, back)
 			local face = New("Frame", { Name = "Window", Size = UDim2.fromScale(1, 1), ZIndex = 1 }, back)
-			Paint.Flat(function() Paint.Window(face) Paint.Band(band, C.Purple) end)
+			Paint.Flat(function() Paint.Window(face) Paint.Band(band, Paint.Of("title")) end)
 			local title = item:WaitForChild("Title", 5)
 			if title then
 				title.Position, title.TextColor3 = UDim2.fromOffset(14, 5), WHITE
@@ -1029,8 +1060,8 @@ function Dress.Kit(Kit, Theme)
 			face:GetPropertyChangedSignal("ImageTransparency"):Connect(function() if face.ImageTransparency < 1 then face.ImageTransparency = 1 end end)
 			Paint.Flat(function() Paint.Window(room(face, face, "SteelFace", 5)) end)
 		elseif item.Name == "Card" and item:IsA("Frame") then
-			local tread = New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(44, 44), Size = UDim2.fromScale(1, 1), ZIndex = item.ZIndex }, item)
-			tread:SetAttribute("KeepLook", true)
+			local brushed = New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1), ZIndex = item.ZIndex }, item)
+			brushed:SetAttribute("KeepLook", true)
 		end
 		tidy(item)
 	end

@@ -35,7 +35,7 @@ Paint.Use(Glow.New)
 local Motion = require(script.Motion)
 local INK, LETTERS = Paint.Ink, Paint.Look.Letters
 local seq, hex, plate, box = Paint.Seq, Paint.Hex, Paint.Plate1, Paint.Box
--- the whole card: look { calm = done or waiting, brown = the darker orange of the growth card, picked, at = { cx, cy } of its picture (false = none), w, h, k = size of its lines, r = its corner }
+-- the whole card: look { calm = done or locked, ready = you can take it now: a bright gold rim and a soft glow, bare = the growth card: no weight plate, no dark foot, picked, at = { cx, cy } of its picture (false = none), w, h, k = size of its lines, r = its corner }
 local function paint(face: Instance, color: Color3, w: number, h: number, look)
 	local k = look.k or 1
 	local down = Paint.Look.Down[if math.min(w, h) > 90 then "big" else "small"]
@@ -44,22 +44,24 @@ local function paint(face: Instance, color: Color3, w: number, h: number, look)
 		Glow.Piece(face, "halo", 0.8 * k, { ImageColor3 = M.Color.White, ImageTransparency = 0.35 })
 		plate(face, "Ring", 7 * k, -4 * k, -4 * k, -4 * k, -(4 + down) * k, M.Color.White)
 	end
+	if look.ready and not look.picked then Glow.Piece(face, "halo", 0.8 * k, { ImageColor3 = Color3.fromHex(Paint.Look.Ready), ImageTransparency = 0.4 }) end
 	local at = look.at
-	if at == nil and not look.brown then at = { w * 0.5, h * 0.38 } end
-	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm or look.brown, at = at or nil, foot = not look.brown, down = down, button = look.walk })
+	if at == nil and not look.bare then at = { w * 0.5, h * 0.38 } end
+	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm, ready = look.ready, at = at or nil, foot = not look.bare, down = down, button = look.walk })
 end
 -- a layer under what an older script drew in `parent`
 function M.Under(parent: Instance, z: number?): Frame return New("Frame", { Name = "Skin", Size = UDim2.fromScale(1, 1), ZIndex = z or 0 }, parent) end
+M.Of, M.Rare, M.Knows, M.Tell = Paint.Of, Paint.Rare, Paint.Knows, Paint.Tell -- (the colour of a thing by its meaning: the one table is Paint.Look)
 function M.Tile(face: Instance, color: Color3, w: number, h: number, look: { [string]: any }?) paint(face, color, w, h, look or {}) end
 -- a small dark button (growth card) or a dark label
 function M.Mini(face: GuiObject)
 	face.BackgroundTransparency = 1
 	box(M.Under(face), { r = Paint.Look.Corner, line = 2.5, fill = hex(Paint.Look.Buttons.glass[1], Paint.Look.Buttons.glass[2]) })
 end
--- a progress bar: colour in a dark track
-function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number, h: number)
+-- a progress bar in a dark track; go = green: you can take it
+function M.Bar(parent: Instance, go: boolean?, x: number, y: number, w: number, h: number)
 	if not M.Skin() then
-		local track, set = Glow.Bar(parent, color, { Name = "Bar", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, h)
+		local track, set = Glow.Bar(parent, if go then M.Color.Green else M.Color.Orange, { Name = "Bar", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, h)
 		return track, set
 	end
 	local track = New("Frame", { Name = "Bar", Position = UDim2.fromOffset(x, y - 2), Size = UDim2.fromOffset(w, h + 4) }, parent)
@@ -68,7 +70,7 @@ function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number,
 	plate(track, "Well", 1.5, e, e, e, e, hex(Paint.Look.Well[1], Paint.Look.Well[2]))
 	local room = New("Frame", { Name = "Room", Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, track)
 	local part = New("Frame", { Name = "Share", Size = UDim2.fromScale(0, 1) }, room)
-	plate(part, "Fill", 1.5, 0, 0, 0, 0, if color == M.Color.Green then hex("#8DFFBD", "#16A957") elseif color == M.Color.Orange then hex("#FFD98A", "#FF7A1A") else seq(color:Lerp(M.Color.White, 0.45), color:Lerp(INK, 0.12)))
+	plate(part, "Fill", 1.5, 0, 0, 0, 0, Paint.Fill(go))
 	local least = 2 * 1.5 / math.max(w - 2 * e, 1)
 	local key = (if parent.Parent then parent.Parent.Name else "") .. "|" .. x .. "|" .. y
 	return track, function(share: number)
@@ -82,7 +84,7 @@ function M.Hint(stage: Instance, text: string, from: number)
 	local x = math.max(508, from + 4)
 	if not M.Skin() then return M.Text(stage, text, 16, x, 20, 774 - x, M.Color.Warm) end
 	x = from + 6
-	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.Warm, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
+	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.White, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 end
 -- buttons answer: under the mouse they come 4 % nearer and get a white edge, pressed they go in and get darker, let go they spring back
 local function press(button: GuiButton, face: GuiObject, w: number)
@@ -192,7 +194,7 @@ end
 function M.Grow(face: Frame, picture: string)
 	local skin = M.Skin()
 	if skin then
-		paint(face, M.Color.Orange, 268, 78, { brown = true, r = 7 })
+		paint(face, Paint.Of("Grow"), 268, 78, { bare = true, r = 7 })
 		local d = 64
 		local round = New("ImageLabel", { Name = "You", Image = Glow.Art.pill, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -8, 0.5, 0), Size = UDim2.fromOffset(d, d) }, face)
 		local you = New("ImageLabel", { Name = "Face", Image = picture, BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8) }, round)
@@ -208,7 +210,7 @@ function M.Grow(face: Frame, picture: string)
 	local set
 	if skin then
 		local _
-		_, set = M.Bar(face, M.Color.Orange, 72, 54, 160, 13)
+		_, set = M.Bar(face, false, 72, 54, 160, 13)
 	else
 		local _
 		_, set = Glow.Bar(face, M.Color.Orange, { Name = "Bar", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -10), Size = UDim2.new(1, -108, 0, 14) }, 14)
@@ -312,6 +314,14 @@ function M.Button(parent: Instance, name: string, art: string, text: string, siz
 	if art == "glass" or art == "off" then Glow.Glass(face, k) else Glow.Piece(face, art, k) end
 	return b, M.Text(face, text, size, 0, 0, 10, if art == "off" then M.Color.Quiet else nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.new(1, -16, 0, math.ceil(size * 1.219) + 1) })
 end
+-- a green button drawn on a card that is one big button itself
+function M.Go(face: Instance, text: string, size: number, x: number, y: number, w: number, h: number)
+	local b = New("Frame", { Name = "Go", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, face)
+	M.Plate(b, "green", h)
+	M.Text(b, text, size, 0, 0, w, nil, nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, math.ceil(size) + 1) })
+end
+-- the lock on something you do not have yet (its card is dimmed)
+function M.Lock(face: Instance, x: number, y: number, s: number) M.Icon(face, "lock", x, y, s, { Name = "Lock", ImageColor3 = M.Color.Quiet }) end
 -- the red mark: something new or waiting
 function M.Dot(parent: Instance, x: number, y: number, text: string?, s: number?): ImageLabel
 	local d = s or 24
@@ -365,7 +375,7 @@ local function wordOf(text: string): number return WORD[text] or #text * 0.6 end
 -- a tab is as wide as its word: 4 px stay free on both sides
 local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 48 + wordOf(text) * 15.5 end
 -- the steel look: the rubber window behind everything, one title bar in the window's colour over the whole width; the title, the tabs, what you have (coins) and X lie in it
--- spec as in M.Window, and: color = the bar's name in M.Color, have() -> "251K" (yours, beside the tabs)
+-- spec as in M.Window, and: color = what its bar means (Paint.Of), title unless said, have() -> "251K" (yours, beside the tabs)
 local function steelTop(stage: Frame, screen, k: number, left: number, spec, api)
 	local edge = spec.from or 10
 	Paint.Window(New("Frame", { Name = "Window", Position = UDim2.fromOffset(edge, 34), Size = UDim2.fromOffset(836 - edge, 351) }, stage))
@@ -381,7 +391,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 		thin = math.min(1, (last - first) / wide)
 	end
 	local room = first - x - 74
-	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), M.Color[spec.color or "Orange"])
+	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), Paint.Of(spec.color or "title"))
 	M.Icon(stage, spec.art, x + 4, -2, 58, { Name = "TitleIcon", Rotation = -6 }):SetAttribute("Lean", -6)
 	if room >= 56 then M.Text(stage, spec.title, 36, x + 65, 9, room, nil, LEFT, { Name = "Title" }) end
 	local on, tx = spec.tabs and spec.tab(), first
@@ -405,7 +415,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 	api.tabsEnd = tx
 	if spec.have then
 		M.Icon(stage, "coins", tx + 1, 12, 32)
-		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, M.Color.Coin, LEFT, { Name = "Amount" })
+		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, if M.Skin() then M.Color.White else M.Color.Coin, LEFT, { Name = "Amount" })
 		Motion.Money(api.have)
 	end
 	local close, face = M.Tap(stage, "Close", 782, 0, 54, 54, function() api.click() api.shut() end)

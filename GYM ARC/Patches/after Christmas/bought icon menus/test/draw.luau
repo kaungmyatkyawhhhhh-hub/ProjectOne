@@ -105,6 +105,7 @@ node("UI", cfg, UI)
 node("IconArt", cfg, nil, MODULES .. "/IconArt.luau")
 node("GlowUI", cfg, nil, at .. "/GlowUI.luau")
 for n, v in { Layout = Layout, Kit = Kit, Pieces = Pieces, UIBus = UIBus, TopBar = TopBar, Theme = { Tween = function() end, ReducedMotion = function() return true end } } do node(n, ui, v) end
+node("ClearShot", ui, { Follow = function() return { shot = nil, step = function() end, free = function() end, restore = function() end } end })
 node("Glow", ui, nil, at .. "/Glow.luau")
 node("GlowStore", ui, nil, at .. "/GlowStore.luau")
 local menus = node("IconMenus", ui, nil, MODULES .. "/IconMenus.luau")
@@ -364,8 +365,8 @@ do
 	tapAll("xmas_early", modal, { Day10 = "open10", Day15 = "open15" }, function() tab = "Calendar" end)
 	state = was
 end
--------------------------------------------------------------- Poses
-do
+-------------------------------------------------------------- Poses (needs your real character, so it is checked in Studio: poses.luau, clear_view.luau)
+if process.args[5] then
 	local modal = modalOf("Emotes")
 	local list = {}
 	for _, e in { { "FrontDoubleBiceps", "Front Double Biceps" }, { "FrontLatSpread", "Front Lat Spread" }, { "SideChest", "Side Chest" }, { "AbsAndThigh", "Abs and Thigh" }, { "MostMuscular", "Most Muscular" }, { "BackDoubleBiceps", "Back Double Biceps" }, { "HighFive", "High Five", 2 }, { "VictoryWave", "Victory Wave", 2 } } do table.insert(list, { id = e[1], name = e[2], seconds = e[3] }) end
@@ -390,7 +391,7 @@ do
 	local function item(key, name, price, tabId, more) local e = { item = { key = key, name = name, text = "A line about it" }, price = price, tab = tabId, isPass = tabId == "Passes" } for k, v in more or {} do e[k] = v end return e end
 	local items = { item("VIP", "VIP", 299, "Passes"), item("Pumped", "Pumped", 39, "Passes"), item("DoubleGains", "2x EXP", 249, "Passes"), item("DoubleCoins", "2x Coins", 149, "Passes"), item("AutoLift", "Auto Lift", 249, "Passes"),
 		item("ExtraTrainer", "Extra Trainer", 199, "Passes"), item("AutoGainsPack", "Auto Gains Bundle", 399, "Passes"), item("CoinsLarge", "Big coins", 399, "Boosts"), item("CoinsSmall", "Small coins", 49, "Boosts"), item("ServerBoost", "Server Boost", 99, "Boosts"),
-		item("DnaTokenPack", "5 DNA Tokens", 199, "Boosts"), item("StarterPack", "Starter Pack", 99, "Bundles"), item("AuraFlame", "Flame Aura", 149, "Auras"), item("AuraGalaxy", "Inferno Galaxy", 299, "Auras") }
+		item("DnaTokenPack", "5 DNA Tokens", 199, "Boosts"), item("StarterPack", "Starter Pack", 99, "Bundles"), item("PremiumPack", "Premium Pack", 249, "Bundles"), item("AuraFlame", "Flame Aura", 149, "Auras"), item("AuraGalaxy", "Inferno Galaxy", 299, "Auras") }
 	items[8].item.coins, items[9].item.coins = 60000, 5000
 	local SELL = { VIP = { card = "+25% coins, VIP gym" }, Pumped = { card = "+15% EXP forever" }, DoubleGains = { card = "2x EXP on every rep" }, DoubleCoins = { card = "2x coins forever" }, AutoLift = { card = "Reps for you" }, ExtraTrainer = { card = "+1 trainer slot" }, AutoGainsPack = { card = "Worth 498" } }
 	local ownedKey = "DoubleCoins"
