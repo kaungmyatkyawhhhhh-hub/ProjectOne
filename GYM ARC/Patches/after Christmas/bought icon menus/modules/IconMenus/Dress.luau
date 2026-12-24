@@ -169,7 +169,16 @@ function Dress.Loadline(L)
 		if frame:IsA("ImageLabel") or frame:IsA("ImageButton") then frame.Image = "" end
 		frame.BorderSizePixel, frame.BackgroundColor3, frame.BackgroundTransparency = 0, WHITE, 0
 		local well, major = tone == "well", tone == "window" or tone == "panel"
-		New("UIGradient", { Name = "LoadlineFace", Rotation = if major or well then 90 else LOOK.Turn, Color = if well then WELL elseif major then WINDOW else CARD }, frame)
+		local face = frame
+		if frame:IsA("CanvasGroup") then -- (a gradient on a CanvasGroup darkens the words inside it too: the colour goes on its own layer)
+			frame.BackgroundTransparency = 1
+			face = room(homeOf(frame), frame, "Colour", 6)
+			local pad = frame:FindFirstChildOfClass("UIPadding")
+			if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
+			face.BackgroundColor3, face.BackgroundTransparency = WHITE, 0
+			New("UICorner", { CornerRadius = UDim.new(0, LOOK.Corner) }, face)
+		end
+		New("UIGradient", { Name = "LoadlineFace", Rotation = if major or well then 90 else LOOK.Turn, Color = if well then WELL elseif major then WINDOW else CARD }, face)
 		New("UIStroke", { Name = "LoadlineSeam", Color = INK, Thickness = if well then 2 else 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
 		New("UICorner", { Name = "LoadlineCorner", CornerRadius = UDim.new(0, LOOK.Corner) }, frame)
 		frame:SetAttribute("Loadline", tone)
