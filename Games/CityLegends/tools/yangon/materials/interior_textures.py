@@ -49,14 +49,14 @@ def granite():
     v = np.where(b < -0.75, 0.42, v)
     v = np.where(b < -1.35, 0.22, v)
     v = np.where(c > 1.9, 0.30, v)
-    v = blur(v, 0.55) + 0.02 * noise(rng, 40)
+    v = 0.60 + 0.36 * (blur(v, 0.8) - 0.60) + 0.012 * noise(rng, 40)   # calm: full contrast read as terrazzo in the game
     y, x = np.mgrid[0:N, 0:N]
     step = N / 3
     tone = rng.uniform(-0.03, 0.03, (3, 3))
     v = v + tone[(y / step).astype(int) % 3, (x / step).astype(int) % 3]
     d = np.minimum(np.minimum(x % step, step - x % step), np.minimum(y % step, step - y % step))
     j = d < 1.4
-    v = np.where(j, 0.33, v)
+    v = np.where(j, 0.46, v)
     col = np.stack([v * 1.005, v, v * 0.975], -1)
     save("granite", col, np.where(j, 0.75, 0.42 + 0.02 * noise(rng, 3)))
 
