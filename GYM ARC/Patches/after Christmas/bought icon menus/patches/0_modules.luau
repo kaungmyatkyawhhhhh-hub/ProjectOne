@@ -14,13 +14,14 @@ IconArt.Pack = {
 	book = 88251876852077, treadmill = 88613768130850, trophy = 94922324878489,
 }
 IconArt.Own = {
+	basket = "rbxassetid://88678567800678", dumbbell_red = "rbxassetid://118330562502493", -- (25 Dec, owner "Use A": Shop and Body; Art/UIKit/hud_icons_25dec)
 	flame = "rbxassetid://138753147129835", crown = "rbxassetid://106475518441645", whistle = "rbxassetid://79679174655903", gymbag = "rbxassetid://91344395472689", more = "rbxassetid://134464285953310", shaker = "rbxassetid://72630746139893", meal = "rbxassetid://120350631254071", serum = "rbxassetid://139278851957970", beast = "rbxassetid://123949741223280", mix = "rbxassetid://95014890992444", tub = "rbxassetid://109276063687982", pump = "rbxassetid://136886640116018", gains = "rbxassetid://105693003059343",
 	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
 -- SHAPE: plain patterns of ours for the steel look (Art/UIKit/icons_24dec/own/shape_*.png): two plates, tread plate, rubber grain, a weight plate pressed in, a line of light
 IconArt.Shape = { plate = "rbxassetid://71849075510664", slab = "rbxassetid://136774272377782", tread = "rbxassetid://110112633789142", rubber = "rbxassetid://98644574422674", relief = "rbxassetid://71779343487157", rim = "rbxassetid://104946949279924" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
-IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
+IconArt.Old = { basket = "shopping-bag", dumbbell_red = "dumbbell", flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
 	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
 	auto = "timer", skate = "timer", barbell = "dumbbell", dna = "sparkles", flag = "users", trash = "list-checks" }
 -- what a thing in the game looks like: item (Config/Boosts id), Store item (key), daily task (type)
@@ -32,6 +33,8 @@ IconArt.Store = { VIP = "crown", DoubleGains = "star_blue", DoubleCoins = "coins
 	SuppLink = "gymbag", XPass_Premium = "starwings", HolidayPass = "cane" }
 IconArt.Task = { reps = "dumbbell", groupReps = "dumbbell", groups = "barbell", cardio = "treadmill", spots = "whistle", posing = "screen", armWins = "trophy", chores = "trash",
 	prs = "star_blue", liftLb = "barbell" }
+-- the walking screen's buttons; the window a button opens has the same picture in its title bar (Walk, More, Items, GlowStore and Dress all read this)
+IconArt.Button = { Shop = "basket", Body = "dumbbell_red", Items = "chest_open", More = "book" }
 function IconArt.Get(name: string): string?
 	local id = IconArt.Pack[name]
 	if id then return "rbxassetid://" .. id end
@@ -92,7 +95,7 @@ local function paint(face: Instance, color: Color3, w: number, h: number, look)
 	end
 	local at = look.at
 	if at == nil and not look.brown then at = { w * 0.5, h * 0.38 } end
-	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm or look.brown, at = at or nil, foot = not look.brown, down = down })
+	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm or look.brown, at = at or nil, foot = not look.brown, down = down, button = look.walk })
 end
 -- a layer under what an older script drew in `parent`
 function M.Under(parent: Instance, z: number?): Frame return New("Frame", { Name = "Skin", Size = UDim2.fromScale(1, 1), ZIndex = z or 0 }, parent) end
@@ -337,7 +340,7 @@ function M.Tint(face: GuiObject, color: Color3, k: number?, w: number, h: number
 	if M.Skin() then
 		local s = if k then w / 68 else 1
 		local ring = plate(face, "Ring", (if k then 10 else 7) * s, -4 * s, -4 * s, -4 * s, -(if k then 7 else 9) * s, M.Color.White, 1)
-		paint(face, color, w, h, { k = s, r = if k then 7 * s else nil })
+		paint(face, color, w, h, { k = s, r = if k then 7 * s else nil, walk = k ~= nil })
 		return ring
 	end
 	Glow.Piece(face, "panel", k or 0.8)
@@ -748,11 +751,11 @@ local Dress = {}
 -- a window's band colour and picture: the same as its card in More (Config/IconArt names)
 Dress.Look = {
 	Christmas = { "Red", "calendar" }, XmasPass = { "Gold", "starwings" }, Ranks = { "Orange", "trophy" }, Trainers = { "Red", "whistle" }, Crew = { "Blue", "flag" },
-	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", "dumbbell" },
+	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", IconArt.Button.Body },
 	ArmLadder = { "Orange", "trophy" }, AuraRoll = { "Purple", "star_fire" }, PumpShop = { "Orange", "barbell" }, MealShop = { "Green", "shaker" }, SpurtNeeds = { "Orange", "dumbbell" },
 	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "chest_open" }, Profile = { "Blue", "book" }, Updates = { "Blue", "scroll" },
 	WinterLifts = { "Red", "cane" }, GiftPicker = { "Red", "gifts" }, DumbbellPicker = { "Orange", "dumbbell" }, LaunchInfo = { "Gold", "crown" }, DailyQuests = { "Red", "gifts" },
-	Inventory = { "Blue", "gymbag" }, Store = { "Orange", "bag" }, AdminPanel = { "Red", "gear" },
+	Inventory = { "Blue", IconArt.Button.Items }, Store = { "Orange", IconArt.Button.Shop }, AdminPanel = { "Red", "gear" },
 }
 
 ------------------------------------------------------------------ writing: "CHRISTMAS PASS" -> "Christmas Pass" (short names stay: EXP, VIP, 2x)
@@ -828,6 +831,36 @@ local function hug(button: GuiObject)
 	button:GetPropertyChangedSignal("Size"):Connect(fit)
 	button:GetPropertyChangedSignal("AutomaticSize"):Connect(function() if button.AutomaticSize ~= Enum.AutomaticSize.None then button.AutomaticSize = Enum.AutomaticSize.None end end)
 	task.defer(fit)
+end
+-- a card as high as what is in it, for the same reason (25 Dec: the cards on the right became a panel down to the bottom of the screen)
+local function stand(frame: GuiObject)
+	if frame.AutomaticSize ~= Enum.AutomaticSize.Y or frame:GetAttribute("Stand") then return end
+	local list, held = nil, false
+	local function fit()
+		if not list or list.Parent ~= frame then return end
+		local k = if frame.AbsoluteSize.X > 0 then frame.AbsoluteSize.X / math.max(ownSize(frame).X, 0.01) else 1
+		local h = list.AbsoluteContentSize.Y / k
+		if h <= 0 then return end
+		local pad = frame:FindFirstChildOfClass("UIPadding")
+		if pad then h += pad.PaddingTop.Offset + pad.PaddingBottom.Offset end
+		h = math.ceil(h)
+		if math.abs(frame.Size.Y.Offset - h) > 0.5 then frame.Size = UDim2.new(frame.Size.X.Scale, frame.Size.X.Offset, 0, h) end
+	end
+	local function take() -- (its list may come after its plate; a card without a list keeps its own way)
+		if held then return end
+		list = frame:FindFirstChildOfClass("UIListLayout")
+		if not list then return end
+		held = true
+		frame:SetAttribute("Stand", true)
+		frame.AutomaticSize = Enum.AutomaticSize.None
+		list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+		frame:GetPropertyChangedSignal("Size"):Connect(fit)
+		frame:GetPropertyChangedSignal("AutomaticSize"):Connect(function() if frame.AutomaticSize ~= Enum.AutomaticSize.None then frame.AutomaticSize = Enum.AutomaticSize.None end end)
+		fit()
+		task.defer(fit)
+	end
+	take()
+	if not held then frame.ChildAdded:Connect(function() task.defer(take) end) end
 end
 -- the room for the plates: always the whole frame, whatever its padding is
 local function room(home: Instance, frame: GuiObject, name: string, step: number): Frame
@@ -929,6 +962,7 @@ function Dress.Loadline(L)
 		hush(frame, { "LoadlineFill", "LoadlineEdge", "LoadlineLit" })
 		if frame:GetAttribute("HudPlate") then return end
 		frame:SetAttribute("HudPlate", true)
+		stand(frame)
 		local face = room(home, frame, "HudPlateFace", 6)
 		local drawn = nil
 		local function fit()
@@ -1880,7 +1914,7 @@ function Items.Start(ctx)
 	end
 	local at = Vector2.zero
 	local api
-	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = IconArt.Button.Items, color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
 		pick = function(id)
 			if ctx.locked(id) then return end
 			at = Vector2.zero
@@ -1898,7 +1932,7 @@ function Items.Start(ctx)
 		draw = function(stage)
 			local entries = list()
 			if #entries == 0 then
-				M.Icon(stage, "gymbag", 342, 78, 160)
+				M.Icon(stage, IconArt.Button.Items, 342, 78, 160)
 				M.Text(stage, "Nothing here yet!", 34, 172, 244, 500)
 				M.Button(stage, "Main", "green", "Go to Coach Dex", 24, 282, 302, 280, 54, function()
 					api.click()
@@ -2075,7 +2109,7 @@ function More.Start(ctx)
 	end
 
 	local api
-	api = M.Window(modal, { name = "More", title = "More", art = "more", color = "Green",
+	api = M.Window(modal, { name = "More", title = "More", art = require(Shared.Config.IconArt).Button.More, color = "Green",
 		key = function()
 			local out = {}
 			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end
@@ -2386,6 +2420,7 @@ local LOOK = {
 	Corner = 4, Line = { card = 3.5, window = 4, button = 3, tab = 3 }, Down = { big = 5, small = 3, button = 4, window = 5 },
 	Turn = 65, -- (the light comes from the top left)
 	Tread = { tile = 44, card = 0.75, bar = 0.6, button = 0.5 }, Rubber = 190, Rim = { card = 1, dim = 0.33, button = 0.6 }, Light = 0.4, Foot = 0.85,
+	Button = { tread = 0.32, light = 0.6, size = 1.25, foot = 0.64 }, -- the walking screen's buttons: calm behind the icon (no weight plate, a soft white light, a faint tread, dark only behind the word)
 	Dim = 0.62, DimInk = "#0A0C12", -- done, waiting and the growth card: mixed this much with this
 	-- letters: Line = TextSize for letters of 1 px (Montserrat: 1.219), Down = how much lower the word sits than Montserrat did (this font has its empty room under the letters)
 	Letters = { Family = "rbxasset://fonts/families/LuckiestGuy.json", Line = 1, Top = 0.268, Middle = 0.155, Edge = 0.085, Least = 12 },
@@ -2468,14 +2503,16 @@ end
 local function tile(parent: Instance, name: string, id: string, size: number, clear: number): ImageLabel
 	return New("ImageLabel", { Name = name, Image = id, ImageTransparency = clear, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(size, size), Size = UDim2.fromScale(1, 1) }, parent)
 end
--- a plate of steel w x h. look: k (size of its lines), r, line, down, tread, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom)
+-- a plate of steel w x h. look: k (size of its lines), r, line, down, tread, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom), button (true = LOOK.Button)
 local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
 	local k = look.k or 1
 	local e = (look.line or LOOK.Line.card) * k
 	box(face, { r = look.r or LOOK.Corner * k, line = e, fill = fillOf(t), turn = LOOK.Turn, down = (look.down or 0) * k })
 	local inside = New("Frame", { Name = "Inside", ClipsDescendants = true, Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, face)
-	tile(inside, "Tread", IconArt.Shape.tread, LOOK.Tread.tile * math.clamp(k, 0.7, 1.2), 1 - (look.tread or LOOK.Tread.card) * (if look.dim then 0.5 else 1))
-	if look.at then
+	tile(inside, "Tread", IconArt.Shape.tread, LOOK.Tread.tile * math.clamp(k, 0.7, 1.2), 1 - (look.tread or (if look.button then LOOK.Button.tread else LOOK.Tread.card)) * (if look.dim then 0.5 else 1))
+	if look.button then
+		New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Button.light, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w * 0.46 - e, h * 0.4 - e), Size = UDim2.fromOffset(w * LOOK.Button.size, w * LOOK.Button.size) }, inside)
+	elseif look.at then
 		local cx, cy, big = look.at[1], look.at[2], math.min(w, h)
 		local R = big * (if big < 200 then 0.46 else 0.43)
 		if cx < w * 0.4 then R = math.min(R, cx + 12) end
@@ -2484,8 +2521,8 @@ local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
 		if not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
 		New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside)
 	end
-	if look.foot and h / k >= 76 then
-		local from = if w < h * 1.35 and math.min(w, h) < 170 then 0.56 elseif w > h then 0.62 else 0.6
+	if look.foot and (h / k >= 76 or look.button) then
+		local from = if look.button then LOOK.Button.foot elseif w < h * 1.35 and math.min(w, h) < 170 then 0.56 elseif w > h then 0.62 else 0.6
 		local foot = New("Frame", { Name = "Foot", BackgroundColor3 = INK, BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1) }, inside)
 		New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(from, 1), NumberSequenceKeypoint.new(from + 0.3, 1 - LOOK.Foot), NumberSequenceKeypoint.new(1, 1 - LOOK.Foot) }) }, foot)
 	end
@@ -2496,7 +2533,7 @@ end
 M.SteelPlate = steel
 -- a card in one of the colours
 function M.Card(face: Instance, color: Color3, w: number, h: number, look)
-	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
 end
 -- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)
@@ -3065,7 +3102,8 @@ function Walk.Share(onScreen: number): number -- a tile is 68 px of the 844 px d
 	local s = Glow.Screen()
 	return (if s.phone then 68 else 92) * s.unit / math.max(onScreen, 1)
 end
-local LOOK = { Store = { "bag", "Shop", C.Red }, Muscles = { "dumbbell", "Body", C.Purple }, Inventory = { "gymbag", "Items", C.Blue }, Menu = { "more", "More", C.Green },
+local B = IconArt.Button
+local LOOK = { Store = { B.Shop, "Shop", C.Gold }, Muscles = { B.Body, "Body", C.Purple }, Inventory = { B.Items, "Items", C.Blue }, Menu = { B.More, "More", C.Green },
 	TopAdvent = { "calendar", "Xmas", C.Red }, TopDaily = { "gifts", "Daily", C.Red } }
 function Walk.Has(id: string): boolean return LOOK[id] ~= nil end
 
@@ -3078,7 +3116,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local button = Glow.New("TextButton", { Name = id, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
 	local ring = M.Tint(face, look[3], s / 92, s, s)
-	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
+	local art = M.Icon(face, look[1], s * 0.04, -s * 0.24, s * 0.92) -- (it ends above the word)
 	local label = M.Text(face, look[2], s * (if M.Skin() then 0.23 else 0.25), -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
 	-- (an old script writes some words in capitals: XMAS)

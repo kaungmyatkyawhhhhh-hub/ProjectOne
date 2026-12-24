@@ -11,7 +11,8 @@ function Walk.Share(onScreen: number): number -- a tile is 68 px of the 844 px d
 	local s = Glow.Screen()
 	return (if s.phone then 68 else 92) * s.unit / math.max(onScreen, 1)
 end
-local LOOK = { Store = { "bag", "Shop", C.Red }, Muscles = { "dumbbell", "Body", C.Purple }, Inventory = { "gymbag", "Items", C.Blue }, Menu = { "more", "More", C.Green },
+local B = IconArt.Button
+local LOOK = { Store = { B.Shop, "Shop", C.Gold }, Muscles = { B.Body, "Body", C.Purple }, Inventory = { B.Items, "Items", C.Blue }, Menu = { B.More, "More", C.Green },
 	TopAdvent = { "calendar", "Xmas", C.Red }, TopDaily = { "gifts", "Daily", C.Red } }
 function Walk.Has(id: string): boolean return LOOK[id] ~= nil end
 
@@ -24,7 +25,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local button = Glow.New("TextButton", { Name = id, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
 	local ring = M.Tint(face, look[3], s / 92, s, s)
-	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
+	local art = M.Icon(face, look[1], s * 0.04, -s * 0.24, s * 0.92) -- (it ends above the word)
 	local label = M.Text(face, look[2], s * (if M.Skin() then 0.23 else 0.25), -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
 	-- (an old script writes some words in capitals: XMAS)

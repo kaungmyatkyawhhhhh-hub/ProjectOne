@@ -14,11 +14,11 @@ local Dress = {}
 -- a window's band colour and picture: the same as its card in More (Config/IconArt names)
 Dress.Look = {
 	Christmas = { "Red", "calendar" }, XmasPass = { "Gold", "starwings" }, Ranks = { "Orange", "trophy" }, Trainers = { "Red", "whistle" }, Crew = { "Blue", "flag" },
-	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", "dumbbell" },
+	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", IconArt.Button.Body },
 	ArmLadder = { "Orange", "trophy" }, AuraRoll = { "Purple", "star_fire" }, PumpShop = { "Orange", "barbell" }, MealShop = { "Green", "shaker" }, SpurtNeeds = { "Orange", "dumbbell" },
 	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "chest_open" }, Profile = { "Blue", "book" }, Updates = { "Blue", "scroll" },
 	WinterLifts = { "Red", "cane" }, GiftPicker = { "Red", "gifts" }, DumbbellPicker = { "Orange", "dumbbell" }, LaunchInfo = { "Gold", "crown" }, DailyQuests = { "Red", "gifts" },
-	Inventory = { "Blue", "gymbag" }, Store = { "Orange", "bag" }, AdminPanel = { "Red", "gear" },
+	Inventory = { "Blue", IconArt.Button.Items }, Store = { "Orange", IconArt.Button.Shop }, AdminPanel = { "Red", "gear" },
 }
 
 ------------------------------------------------------------------ writing: "CHRISTMAS PASS" -> "Christmas Pass" (short names stay: EXP, VIP, 2x)
@@ -94,6 +94,36 @@ local function hug(button: GuiObject)
 	button:GetPropertyChangedSignal("Size"):Connect(fit)
 	button:GetPropertyChangedSignal("AutomaticSize"):Connect(function() if button.AutomaticSize ~= Enum.AutomaticSize.None then button.AutomaticSize = Enum.AutomaticSize.None end end)
 	task.defer(fit)
+end
+-- a card as high as what is in it, for the same reason (25 Dec: the cards on the right became a panel down to the bottom of the screen)
+local function stand(frame: GuiObject)
+	if frame.AutomaticSize ~= Enum.AutomaticSize.Y or frame:GetAttribute("Stand") then return end
+	local list, held = nil, false
+	local function fit()
+		if not list or list.Parent ~= frame then return end
+		local k = if frame.AbsoluteSize.X > 0 then frame.AbsoluteSize.X / math.max(ownSize(frame).X, 0.01) else 1
+		local h = list.AbsoluteContentSize.Y / k
+		if h <= 0 then return end
+		local pad = frame:FindFirstChildOfClass("UIPadding")
+		if pad then h += pad.PaddingTop.Offset + pad.PaddingBottom.Offset end
+		h = math.ceil(h)
+		if math.abs(frame.Size.Y.Offset - h) > 0.5 then frame.Size = UDim2.new(frame.Size.X.Scale, frame.Size.X.Offset, 0, h) end
+	end
+	local function take() -- (its list may come after its plate; a card without a list keeps its own way)
+		if held then return end
+		list = frame:FindFirstChildOfClass("UIListLayout")
+		if not list then return end
+		held = true
+		frame:SetAttribute("Stand", true)
+		frame.AutomaticSize = Enum.AutomaticSize.None
+		list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+		frame:GetPropertyChangedSignal("Size"):Connect(fit)
+		frame:GetPropertyChangedSignal("AutomaticSize"):Connect(function() if frame.AutomaticSize ~= Enum.AutomaticSize.None then frame.AutomaticSize = Enum.AutomaticSize.None end end)
+		fit()
+		task.defer(fit)
+	end
+	take()
+	if not held then frame.ChildAdded:Connect(function() task.defer(take) end) end
 end
 -- the room for the plates: always the whole frame, whatever its padding is
 local function room(home: Instance, frame: GuiObject, name: string, step: number): Frame
@@ -195,6 +225,7 @@ function Dress.Loadline(L)
 		hush(frame, { "LoadlineFill", "LoadlineEdge", "LoadlineLit" })
 		if frame:GetAttribute("HudPlate") then return end
 		frame:SetAttribute("HudPlate", true)
+		stand(frame)
 		local face = room(home, frame, "HudPlateFace", 6)
 		local drawn = nil
 		local function fit()

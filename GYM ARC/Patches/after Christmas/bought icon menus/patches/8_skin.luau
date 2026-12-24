@@ -63,7 +63,7 @@ local PATCH = {
 				if (ctx.hasTab[tab.id] and filled(tab.id)) or tab.id == ctx.tab() then table.insert(tabs, { id = tab.id, text = look[1], art = look[2] }) end
 			end
 			local top = { click = function() end, shut = modal.close }
-			M.Top(stage, s, k, left, { title = "Shop", art = "bag", color = "Orange", tabs = tabs, tab = ctx.tab, pick = ctx.pickTab, tabName = true, have = purseText }, top)
+			M.Top(stage, s, k, left, { title = "Shop", art = require(script.Parent.Parent.Config.IconArt).Button.Shop, color = "Orange", tabs = tabs, tab = ctx.tab, pick = ctx.pickTab, tabName = true, have = purseText }, top)
 			new.coins = top.have
 		else
 ]] },

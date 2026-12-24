@@ -23,6 +23,7 @@ local LOOK = {
 	Corner = 4, Line = { card = 3.5, window = 4, button = 3, tab = 3 }, Down = { big = 5, small = 3, button = 4, window = 5 },
 	Turn = 65, -- (the light comes from the top left)
 	Tread = { tile = 44, card = 0.75, bar = 0.6, button = 0.5 }, Rubber = 190, Rim = { card = 1, dim = 0.33, button = 0.6 }, Light = 0.4, Foot = 0.85,
+	Button = { tread = 0.32, light = 0.6, size = 1.25, foot = 0.64 }, -- the walking screen's buttons: calm behind the icon (no weight plate, a soft white light, a faint tread, dark only behind the word)
 	Dim = 0.62, DimInk = "#0A0C12", -- done, waiting and the growth card: mixed this much with this
 	-- letters: Line = TextSize for letters of 1 px (Montserrat: 1.219), Down = how much lower the word sits than Montserrat did (this font has its empty room under the letters)
 	Letters = { Family = "rbxasset://fonts/families/LuckiestGuy.json", Line = 1, Top = 0.268, Middle = 0.155, Edge = 0.085, Least = 12 },
@@ -105,14 +106,16 @@ end
 local function tile(parent: Instance, name: string, id: string, size: number, clear: number): ImageLabel
 	return New("ImageLabel", { Name = name, Image = id, ImageTransparency = clear, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(size, size), Size = UDim2.fromScale(1, 1) }, parent)
 end
--- a plate of steel w x h. look: k (size of its lines), r, line, down, tread, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom)
+-- a plate of steel w x h. look: k (size of its lines), r, line, down, tread, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom), button (true = LOOK.Button)
 local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
 	local k = look.k or 1
 	local e = (look.line or LOOK.Line.card) * k
 	box(face, { r = look.r or LOOK.Corner * k, line = e, fill = fillOf(t), turn = LOOK.Turn, down = (look.down or 0) * k })
 	local inside = New("Frame", { Name = "Inside", ClipsDescendants = true, Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, face)
-	tile(inside, "Tread", IconArt.Shape.tread, LOOK.Tread.tile * math.clamp(k, 0.7, 1.2), 1 - (look.tread or LOOK.Tread.card) * (if look.dim then 0.5 else 1))
-	if look.at then
+	tile(inside, "Tread", IconArt.Shape.tread, LOOK.Tread.tile * math.clamp(k, 0.7, 1.2), 1 - (look.tread or (if look.button then LOOK.Button.tread else LOOK.Tread.card)) * (if look.dim then 0.5 else 1))
+	if look.button then
+		New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Button.light, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w * 0.46 - e, h * 0.4 - e), Size = UDim2.fromOffset(w * LOOK.Button.size, w * LOOK.Button.size) }, inside)
+	elseif look.at then
 		local cx, cy, big = look.at[1], look.at[2], math.min(w, h)
 		local R = big * (if big < 200 then 0.46 else 0.43)
 		if cx < w * 0.4 then R = math.min(R, cx + 12) end
@@ -121,8 +124,8 @@ local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
 		if not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
 		New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside)
 	end
-	if look.foot and h / k >= 76 then
-		local from = if w < h * 1.35 and math.min(w, h) < 170 then 0.56 elseif w > h then 0.62 else 0.6
+	if look.foot and (h / k >= 76 or look.button) then
+		local from = if look.button then LOOK.Button.foot elseif w < h * 1.35 and math.min(w, h) < 170 then 0.56 elseif w > h then 0.62 else 0.6
 		local foot = New("Frame", { Name = "Foot", BackgroundColor3 = INK, BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1) }, inside)
 		New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(from, 1), NumberSequenceKeypoint.new(from + 0.3, 1 - LOOK.Foot), NumberSequenceKeypoint.new(1, 1 - LOOK.Foot) }) }, foot)
 	end
@@ -133,7 +136,7 @@ end
 M.SteelPlate = steel
 -- a card in one of the colours
 function M.Card(face: Instance, color: Color3, w: number, h: number, look)
-	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
 end
 -- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)

@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, v4884 (saved, not published): the four walking buttons (gui-modern)
+- **Decision (owner, "Use A"):** Shop gold + red basket, Body purple + red dumbbell, Items blue + open chest, More green + purple book; no weight plate behind these icons.
+- **Reason:** the old Items and More icons "look bad"; a red basket on a red button was one blob.
+- **Where:** `Shared.Config.IconArt.Button` (names), `IconMenus.Walk` (colours), `Paint.LOOK.Button` (how it is drawn).
+- **Checked:** `Progress/2026-12-25 New walking buttons and right-hand card v4884.md`.
+- **Don't:** give a card that has our plate in it an automatic height; `Dress` works it out from the list (`stand()`).
+
 ## 24 Dec 2026, v4878 (saved, not published): motions in the menus (gui-modern)
 - **Decision (owner):** pieces of the bought packs may be used in GYM ARC. We took the motion ideas; no pack file or script is in the place.
 - **Decision:** all motions live in `Shared/UI/IconMenus/Motion`; the light runs only over the ONE main button, and reduced motion turns them off.

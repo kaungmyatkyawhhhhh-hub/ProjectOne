@@ -9,13 +9,14 @@ IconArt.Pack = {
 	book = 88251876852077, treadmill = 88613768130850, trophy = 94922324878489,
 }
 IconArt.Own = {
+	basket = "rbxassetid://88678567800678", dumbbell_red = "rbxassetid://118330562502493", -- (25 Dec, owner "Use A": Shop and Body; Art/UIKit/hud_icons_25dec)
 	flame = "rbxassetid://138753147129835", crown = "rbxassetid://106475518441645", whistle = "rbxassetid://79679174655903", gymbag = "rbxassetid://91344395472689", more = "rbxassetid://134464285953310", shaker = "rbxassetid://72630746139893", meal = "rbxassetid://120350631254071", serum = "rbxassetid://139278851957970", beast = "rbxassetid://123949741223280", mix = "rbxassetid://95014890992444", tub = "rbxassetid://109276063687982", pump = "rbxassetid://136886640116018", gains = "rbxassetid://105693003059343",
 	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
 -- SHAPE: plain patterns of ours for the steel look (Art/UIKit/icons_24dec/own/shape_*.png): two plates, tread plate, rubber grain, a weight plate pressed in, a line of light
 IconArt.Shape = { plate = "rbxassetid://71849075510664", slab = "rbxassetid://136774272377782", tread = "rbxassetid://110112633789142", rubber = "rbxassetid://98644574422674", relief = "rbxassetid://71779343487157", rim = "rbxassetid://104946949279924" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
-IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
+IconArt.Old = { basket = "shopping-bag", dumbbell_red = "dumbbell", flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
 	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
 	auto = "timer", skate = "timer", barbell = "dumbbell", dna = "sparkles", flag = "users", trash = "list-checks" }
 -- what a thing in the game looks like: item (Config/Boosts id), Store item (key), daily task (type)
@@ -27,6 +28,8 @@ IconArt.Store = { VIP = "crown", DoubleGains = "star_blue", DoubleCoins = "coins
 	SuppLink = "gymbag", XPass_Premium = "starwings", HolidayPass = "cane" }
 IconArt.Task = { reps = "dumbbell", groupReps = "dumbbell", groups = "barbell", cardio = "treadmill", spots = "whistle", posing = "screen", armWins = "trophy", chores = "trash",
 	prs = "star_blue", liftLb = "barbell" }
+-- the walking screen's buttons; the window a button opens has the same picture in its title bar (Walk, More, Items, GlowStore and Dress all read this)
+IconArt.Button = { Shop = "basket", Body = "dumbbell_red", Items = "chest_open", More = "book" }
 function IconArt.Get(name: string): string?
 	local id = IconArt.Pack[name]
 	if id then return "rbxassetid://" .. id end

@@ -103,7 +103,7 @@ function Items.Start(ctx)
 	end
 	local at = Vector2.zero
 	local api
-	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = IconArt.Button.Items, color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
 		pick = function(id)
 			if ctx.locked(id) then return end
 			at = Vector2.zero
@@ -121,7 +121,7 @@ function Items.Start(ctx)
 		draw = function(stage)
 			local entries = list()
 			if #entries == 0 then
-				M.Icon(stage, "gymbag", 342, 78, 160)
+				M.Icon(stage, IconArt.Button.Items, 342, 78, 160)
 				M.Text(stage, "Nothing here yet!", 34, 172, 244, 500)
 				M.Button(stage, "Main", "green", "Go to Coach Dex", 24, 282, 302, 280, 54, function()
 					api.click()

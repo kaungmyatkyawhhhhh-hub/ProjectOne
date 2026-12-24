@@ -46,7 +46,7 @@ local function paint(face: Instance, color: Color3, w: number, h: number, look)
 	end
 	local at = look.at
 	if at == nil and not look.brown then at = { w * 0.5, h * 0.38 } end
-	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm or look.brown, at = at or nil, foot = not look.brown, down = down })
+	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm or look.brown, at = at or nil, foot = not look.brown, down = down, button = look.walk })
 end
 -- a layer under what an older script drew in `parent`
 function M.Under(parent: Instance, z: number?): Frame return New("Frame", { Name = "Skin", Size = UDim2.fromScale(1, 1), ZIndex = z or 0 }, parent) end
@@ -291,7 +291,7 @@ function M.Tint(face: GuiObject, color: Color3, k: number?, w: number, h: number
 	if M.Skin() then
 		local s = if k then w / 68 else 1
 		local ring = plate(face, "Ring", (if k then 10 else 7) * s, -4 * s, -4 * s, -4 * s, -(if k then 7 else 9) * s, M.Color.White, 1)
-		paint(face, color, w, h, { k = s, r = if k then 7 * s else nil })
+		paint(face, color, w, h, { k = s, r = if k then 7 * s else nil, walk = k ~= nil })
 		return ring
 	end
 	Glow.Piece(face, "panel", k or 0.8)

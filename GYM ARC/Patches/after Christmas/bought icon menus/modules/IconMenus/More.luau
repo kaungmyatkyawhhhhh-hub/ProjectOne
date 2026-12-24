@@ -105,7 +105,7 @@ function More.Start(ctx)
 	end
 
 	local api
-	api = M.Window(modal, { name = "More", title = "More", art = "more", color = "Green",
+	api = M.Window(modal, { name = "More", title = "More", art = require(Shared.Config.IconArt).Button.More, color = "Green",
 		key = function()
 			local out = {}
 			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end
