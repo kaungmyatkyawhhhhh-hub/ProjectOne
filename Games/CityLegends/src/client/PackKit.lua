@@ -15,7 +15,7 @@
 	PackKit.bar(props, k)                   an outlined bar with a gold fill: returns the frame and the fill
 	PackKit.scaled(props, own?, px?)        a frame that grows with the screen: size, content AND the offsets of its Position are
 	                                        drawing px (844 x 390 / 1600 x 900); own = an extra scale, px = real px added to Y
-	PackKit.window(props, title, onClose)   the shop's window: dots, title band, red X
+	PackKit.window(props, title, onClose)   the shop's window: dots, title band, red X; returns { frame, page, x, title, w, h }
 ]]
 
 local GuiService = game:GetService("GuiService")
@@ -28,6 +28,8 @@ local PackKit = {}
 PackKit.IDS = {
 	sheet = "rbxassetid://139931021228033", -- ui_pack.png
 	icons = "rbxassetid://123121493652283", -- ui_icons.png
+	icons2 = "", -- ui_icons2.png
+	window = "", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
 	dialFace = "rbxassetid://122780179582596", -- ui_dial_face.png
 	dialGold = "rbxassetid://119711986651521", -- ui_dial_gold.png
@@ -73,7 +75,6 @@ local PIECE: { [string]: { any } } = {
 	badge = { 440, 136, 48, 48, Rect.new(18, 18, 30, 30) },
 	x = { 492, 136, 112, 112 },
 	edge = { 608, 136, 48, 48, Rect.new(18, 18, 30, 30) },
-	window = { 440, 256, 128, 128, Rect.new(44, 24, 84, 104) },
 	vip = { 572, 256, 176, 128 },
 	rim = { 758, 2, 256, 256 },
 	rays = { 758, 262, 248, 248 },
@@ -83,7 +84,6 @@ local FLAT: { [string]: any } = {
 	tile = PackKit.DARK,
 	dark = PackKit.DARK,
 	slant_dark = PackKit.DARK,
-	window = rgb(22, 25, 34),
 	red = rgb(211, 40, 51),
 	green = rgb(43, 183, 101),
 	gold = rgb(255, 193, 46),
@@ -112,7 +112,27 @@ local ICON: { [string]: { number } } = {
 	bolt = { 896, 128 },
 	out = { 0, 256 },
 	key = { 128, 256 },
+	-- (the second sheet: ui_icons2.png)
+	house = { 0, 0, 2 },
+	gear = { 128, 0, 2 },
+	trophy = { 256, 0, 2 },
+	phone = { 384, 0, 2 },
+	garage = { 512, 0, 2 },
+	parcel = { 640, 0, 2 },
+	bus = { 768, 0, 2 },
+	star = { 896, 0, 2 },
+	cup = { 0, 128, 2 },
+	bag = { 128, 128, 2 },
+	pin = { 256, 128, 2 },
+	plan = { 384, 128, 2 },
+	plate = { 512, 128, 2 },
+	day = { 640, 128, 2 },
+	crate = { 768, 128, 2 },
+	flag = { 896, 128, 2 },
 }
+local function iconSheet(cell: { number }): string
+	return if cell[3] == 2 then PackKit.IDS.icons2 else PackKit.IDS.icons
+end
 
 function PackKit.new(className: string, props: { [string]: any }?): any
 	local inst = Instance.new(className)
@@ -170,6 +190,7 @@ end
 
 -- another drawing on an icon that is already there
 function PackKit.setIcon(img: any, kind: string)
+	img.Image = iconSheet(ICON[kind])
 	img.ImageRectOffset = Vector2.new(ICON[kind][1], ICON[kind][2])
 end
 
@@ -179,7 +200,7 @@ function PackKit.icon(kind: string, size: number, props: { [string]: any }?): an
 	local img = new("ImageLabel", {
 		Name = "Icon",
 		BackgroundTransparency = 1,
-		Image = PackKit.IDS.icons,
+		Image = iconSheet(cell),
 		ImageRectOffset = Vector2.new(cell[1], cell[2]),
 		ImageRectSize = Vector2.new(128, 128),
 		Size = UDim2.fromOffset(d, d),
@@ -368,6 +389,84 @@ function PackKit.mid(w: number): (number, number)
 	local cam = workspace.CurrentCamera
 	local wide = if cam then cam.ViewportSize.X / PackKit.scaleNow() else 844
 	return 66, math.clamp(wide - 390, 280, w) -- (tiles to 254, the map from 116 before the right edge)
+end
+
+---------------------------------------------------------------------
+-- a window (the approved shop): dark, dotted, sides leaning in, a gold title band sticking out at the top left and a red X
+-- at the top right. Returns { frame, page, x, title, scale, w, h }: `page` is the room inside (w x h drawing px)
+---------------------------------------------------------------------
+local WIN = if PackKit.phone
+	then { w = 792, h = 352, y = 3, bw = 270, bh = 46, out = 8, text = 27, x = 46, side = 16, top = 48, low = 13 }
+	else { w = 1400, h = 770, y = 9, bw = 560, bh = 98, out = 22, text = 56, x = 86, side = 34, top = 104, low = 30 }
+
+-- its scale and width on this screen (a short phone gets a narrower one, never smaller letters)
+local function windowFit(): (number, number)
+	local k = PackKit.scaleNow()
+	local cam = workspace.CurrentCamera
+	local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
+	if not PackKit.phone then
+		return math.min(k, vp.X / 1480, vp.Y / 830), WIN.w
+	end
+	local wide = if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true then 812 else vp.X
+	local w = math.min(WIN.w, wide / k - 48)
+	if w < 620 then
+		return wide / 668, 620
+	end
+	return k, math.floor(w)
+end
+
+function PackKit.window(props: { [string]: any }, title: string, onClose: (() -> ())?): any
+	local k, w = windowFit()
+	local h, line = WIN.h, PackKit.K
+	local win = new("Frame", { Name = "Window", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, math.floor(WIN.y * k)), Size = UDim2.fromOffset(w, h) })
+	local scale = new("UIScale", { Name = "Fit", Scale = k, Parent = win })
+	local lean = math.floor(w * 0.014)
+	new("Frame", { Name = "Drop", BackgroundColor3 = PackKit.INK, BackgroundTransparency = 0.5, BorderSizePixel = 0, Position = UDim2.new(0, lean, 1, 0), Size = UDim2.new(1, -2 * lean, 0, line * 3), Parent = win })
+	local body = new("ImageLabel", {
+		Name = "Body",
+		BorderSizePixel = 0,
+		BackgroundColor3 = rgb(22, 25, 34),
+		BackgroundTransparency = if PackKit.IDS.window ~= "" then 1 else 0,
+		Image = PackKit.IDS.window,
+		ScaleType = Enum.ScaleType.Slice,
+		SliceCenter = Rect.new(44, 24, 84, 104),
+		SliceScale = line / SHEET_K,
+		Active = true, -- (a press on the window stays in it)
+		Size = UDim2.fromScale(1, 1),
+		Parent = win,
+	})
+	new("ImageLabel", {
+		Name = "Dots",
+		BackgroundTransparency = 1,
+		Image = PackKit.IDS.dots,
+		ImageTransparency = 0.92,
+		ScaleType = Enum.ScaleType.Tile,
+		TileSize = UDim2.fromOffset(line * 5, line * 5),
+		Position = UDim2.fromOffset(lean + line, line),
+		Size = UDim2.new(1, -2 * (lean + line), 1, -2 * line),
+		Parent = body,
+	})
+	local band, word = PackKit.slant("band", title, WIN.text, { Name = "Title", Interactable = false, Selectable = false, Position = UDim2.fromOffset(-WIN.out, -WIN.out), Size = UDim2.fromOffset(WIN.bw, WIN.bh), ZIndex = 3, Parent = win })
+	local _ = band
+	local d = math.floor(WIN.x * 1.12) -- (the picture has room for the tilt round the drawn 46 / 86)
+	local x = PackKit.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, WIN.out, 0, -WIN.out), Size = UDim2.fromOffset(d, d), ZIndex = 4, Parent = win }, "ImageButton")
+	if onClose then
+		x.Activated:Connect(onClose)
+	end
+	local page = new("Frame", { Name = "Page", BackgroundTransparency = 1, Position = UDim2.fromOffset(WIN.side, WIN.top), Size = UDim2.new(1, -2 * WIN.side, 1, -WIN.top - WIN.low), ZIndex = 2, Parent = win })
+	for key, v in props do
+		win[key] = v
+	end
+	local cam = workspace.CurrentCamera
+	if cam then
+		local conn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			scale.Scale = windowFit()
+		end)
+		win.Destroying:Connect(function()
+			conn:Disconnect()
+		end)
+	end
+	return { frame = win, page = page, x = x, title = word, scale = scale, w = w - 2 * WIN.side, h = h - WIN.top - WIN.low }
 end
 
 -- how far down Roblox's own buttons reach at the top left (0 in a console / hidden top bar)
