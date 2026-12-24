@@ -1,0 +1,59 @@
+import re,subprocess,sys
+import calm,rich,gen as g
+from gen import pic,T
+from sk import H,A
+calm.look('plates')
+RBX=g.RBX
+STE=('#6b7386','#343a47','#14171e');GOLD=('#f3d25e','#d79f1c','#6b4906')
+for k in list(rich.C): rich.C[k]=GOLD
+st=rich.R;Y='#ffe14f';GR='#7dff9a'
+def hc(n,x,y,s,e=''): return f'<img class=a src="file:///{H}/hc/{n.replace(" ","%20")}.png" style="left:{x}px;top:{y}px;width:{s}px;height:{s}px;object-fit:contain;filter:drop-shadow(0 4px 4px #0009);{e}">'
+def slab(x,y,w,h,c,m=None):
+    cx,cy=m or (0,0);R=min(w,h)*.43
+    inn=(f'<div class=a style="inset:0;background:radial-gradient(circle at {cx}px {cy}px,#ffffff55,#fff0 {R*1.25:.0f}px)"></div>'+rich.relief(cx,cy,R)) if m else ''
+    s=rich.slab(st,x,y,w,h,c,inn,foot=(60 if h>100 else 0))
+    return s.replace('box-shadow:inset 0 0 0 2px','box-shadow:inset 0 0 0 2px #d9a93af0,inset 0 0 14px #d9a93a44,inset 0 0 0 0 #0000;--x:',1) if c is STE else s
+def price(x,y,w,h,p,fs=23,extra=''): return rich.btn(st,x,y,w,h,RBX(fs-1)+str(p)+extra,fs)
+def tag(x,y,t,fs=13.5,c='#12151c',bg='#ffe14f'): return f'<div class=a style="left:{x}px;top:{y}px;padding:3px 7px 2px;background:{bg};border:2.500px solid #06070a;border-radius:4px;font-size:{fs}px;line-height:1;color:{c};white-space:nowrap">{t}</div>'
+TABS=(('crown','Best'),('star_purple','Auras'),('bolt','Boosts'),('gifts','Packs'))
+def frame(on): return rich.window(st,g.GOL)+rich.top(st,'bag','Shop',TABS,on,g.GOL).replace('pack/bag.png',f'file:///{H}/hc/Red%20Shopping%20Cart%201st%20Ou.png')
+def small(x,y,w,h,icon,name,line,p,sub='',ic=96,tg='',px=None):
+    b=slab(x,y,w,h,STE,(52,50))+icon(x,y)
+    tx=x+100;tw=w-106
+    b+=T(tx,y+11,tw,name,27 if len(name)<9 else 20.5)+T(tx,y+(44 if len(name)<9 else 38),tw,line,17.5 if len(line)<12 else 15.5,Y)+(T(tx,y+67,tw,sub,13.5,'#e8ecf4') if sub else '')
+    return b+(tag(x+6,y+h-66,tg) if tg else '')+price(x+13,y+h-49,w-28,41,p)
+P=lambda n,s=108,dx=-2,dy=-10,e='':(lambda x,y:pic(n,x+dx,y+dy,s,e))
+Q=lambda n,s=104,dx=0,dy=-8,e='':(lambda x,y:hc(n,x+dx,y+dy,s,e))
+def best():
+    b=frame(0)+slab(24,64,306,308,GOLD,(153,140))
+    b+=f'<div class=a style="left:27px;top:68px;width:299px;height:300px;overflow:hidden"><img class=a src="file:///{H}/hero_o.png" style="left:-44px;top:52px;width:322px;filter:drop-shadow(0 4px 5px #0007)"></div>'
+    b+=T(34,86,110,'VIP',50,'#fff','left','transform:rotate(-6deg)')+'<img class=a src=own/crown.png style="left:28px;top:44px;width:50px;height:50px;transform:rotate(-16deg);filter:drop-shadow(0 3px 2px #0008)">'
+    for k,(i,t) in enumerate((('coins','+25%'),('star_blue','+10%'))): b+=pic(i,234,78+k*62,50)+T(224,112+k*62,96,t,22,Y)
+    b+=hc('Red House 1st Ou',236,204,46)+T(218,240,102,'VIP Gym',17,Y)
+    b+=price(38,318,278,46,299,27)
+    for k,a in enumerate(((P('star_blue'),'2x EXP','+10 &gt; +20',249),((lambda x,y:P('dumbbell')(x,y)+pic('auto',x+62,y+42,48)),'Auto Rep','Lifts for you',249),(P('coins'),'2x Coins','100 &gt; 200',149),(P('flame'),'Pumped','+15% EXP',39))):
+        i,n,l,p=a;b+=small(342+k%2*246,64+k//2*157,238,151,i,n,l,p,'Yours forever')
+    return b+rich.close(st)
+def boosts():
+    b=frame(2)
+    L=((Q('Lighting 1st Ou',100,2,-6),'Stamina','Never runs out',49,'15 min'),(P('star_blue'),'2x EXP','+10 &gt; +20',15,'15 min'),(Q('Green Potion 1st Ou',100,2,-6),'Pump','+30% speed',19,'30 min'),
+       (Q('Add Player 1st Ou',98,2,-4),'Trainer','One more',99,'Free at Spurt 8'),(Q('4 Players 1st Ou',102,0,-6),'Party','2x for all',99,'30 min'),(P('dna',100,2,-6),'DNA','1 gene roll',99,'See chances'))
+    for k,(i,n,l,p,s) in enumerate(L): b+=small(24+k%3*270,64+k//3*157,262,151,i,n,l,p,s)
+    return b+rich.close(st)
+def packs():
+    b=frame(3)+slab(24,64,372,308,GOLD,(186,120))+T(34,76,352,'Starter Pack',36)
+    it=((P('coins',92),'10K','Coins'),(P('shaker',92),'x3','Shakes'),(P('star_blue',92),'30 min','2x EXP'))
+    for k,(i,a,c) in enumerate(it):
+        x=36+k*121;b+=slab(x,124,106,142,STE)+i(x+9,140)+T(x,206,106,a,25)+T(x,236,106,c,17,Y)
+        if k: b+=T(x-27,172,38,'+',44,GR)
+    b+=T(34,276,352,'One time only',18,'#fff')+price(38,312,344,50,79,29)
+    for k,(i1,i2,n,p,sep) in enumerate(((P('dumbbell',84),P('star_blue',84),'Auto Rep + 2x EXP',349,498),((lambda x,y:pic('crown',x,y-4,84)),P('coins',84),'VIP + 2x Coins',329,448))):
+        y=64+k*157;b+=slab(408,y,412,151,STE)+i1(420,y+16)+T(494,y+26,34,'+',42,GR)+i2(528,y+16)+T(606,y+18,208,n,19.5)+T(606,y+46,208,'Yours forever',15,'#e8ecf4')+T(606,y+70,208,f'Apart: {sep}',18,Y)+price(422,y+101,384,42,p,24)
+    return b+rich.close(st)
+z=1.16;W=int(844*z)+0
+def win(y,t,h): return f'<div class=a style="left:16px;top:{y}px;font-size:25px;color:#ffe14f">{t}</div><div class=a style="left:0;top:{y+34}px;width:{W}px;height:{int(400*z)}px;overflow:hidden"><div class=a style="inset:-10px;background:url(file:///{H}/gym_bg.jpg) center/cover;filter:blur(3px) brightness(.62)"></div><div class=a style="left:0;top:4px;width:844px;height:390px;transform-origin:0 0;transform:scale({z})">{h}</div></div>'
+step=int(400*z)+46
+b=win(8,'1. BEST: every card shows what you get',best())+win(8+step,'2. BOOSTS: the small buys on one page',boosts())+win(8+2*step,'3. PACKS: what is inside, and the real sum',packs())
+HT=step*3+6
+open('money_shop.html','w',encoding='utf-8').write(g.CSS.replace('<meta charset=utf-8>',f'<meta charset=utf-8><base href="file:///{A.replace(" ","%20")}/">')+f'<body style="width:{W}px;height:{HT}px;background:#14161c">{b}')
+subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files',f'--window-size={W},{HT}',f'--screenshot={H}/money_shop.png',f'--user-data-dir={H}/prof_money',f'file:///{H}/money_shop.html'],capture_output=True,timeout=60)

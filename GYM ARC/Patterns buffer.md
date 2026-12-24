@@ -241,3 +241,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | tutorial-audit | a button looked missing in every picture but worked: the Studio picture tool leaves out everything drawn AlwaysOnTop | turn AlwaysOnTop off for the photo before calling it missing
 - 25 Dec | tutorial-audit | PLAY and STOP looked dead because Roblox's top bar had not started, so every tap was 58 px off | read GetGuiInset (0, 58) right after start; 0, 0 = restart the Play
 - 25 Dec | vfx-lead | new aura pieces came out at a quarter on phones: MobilePerfClient already halves every emitter that enters the world | read the emitter's real Rate in a phone Play; if your code halves by itself, set the MobileRate attribute
+- 25 Dec | gym arc | the tidy new shop dropped items that made 24% of last month's Robux; the live tutorial was stuck for 11 days and nobody looked | read the funnel and the sales per item before every shop change and the day after every publish
