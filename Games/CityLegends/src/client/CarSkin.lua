@@ -2264,7 +2264,8 @@ local function exteriorOf(id: string, out: Imported, wb: number): { [string]: Te
 		local inside = math.abs(p.X) + ex < halfW and p.Z - ez > front and p.Z + ez < back and p.Y + ey < top and p.Y - ey > 0.3
 		-- (bolt-sized detail is left off traffic too: nobody sees it on a passing car)
 		local tiny = math.max(t.part.Size.X, t.part.Size.Y, t.part.Size.Z) < 0.3 and t.part.Material ~= Enum.Material.Neon
-		if (not inside or t.part.Transparency >= 0.3 or t.part.Material == Enum.Material.Glass) and not tiny then
+		-- (24 Dec: paint always stays: Body_Paint_Fill covers the holes of a maker's letters)
+		if string.find(name, "^Body_Paint") or (not inside or t.part.Transparency >= 0.3 or t.part.Material == Enum.Material.Glass) and not tiny then
 			body[name] = t
 		end
 	end
