@@ -44,10 +44,10 @@ SHAPES = {
                   fork=3.4, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",), drop=(2.9, 0.8, 0), flat=0.66),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
-                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("flameB", "rainC", "flameA"),
+                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB", "rainC"),
                    edge_s=("flameA", "flameA", "tip")),
     "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
-                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameB"), low_s=("flameB", "rainC", "rainB"),
+                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameB"), low_s=("rainC", "rainB", "rainC"),
                    edge_s=("flameB", "flameA", "tip"), tilt=-0.14),
 }
 
@@ -139,7 +139,7 @@ def leaf_points(cr, r):
     cand = []
     for li, (c, rad) in enumerate(cr.lobes):
         for _ in range(420):
-            zz = r.uniform(-0.30, 1.0)
+            zz = r.uniform(-0.22, 1.0)
             az = r.uniform(0, 6.283)
             rr = math.sqrt(1 - zz * zz)
             u = Vector((rr * math.cos(az), rr * math.sin(az), zz))
@@ -201,22 +201,23 @@ def card(g, sprite, p, face, up, scale, cr, mirror, look="out"):
 
 
 def clump(g, r, cr, p, n, s):
-    """three crossed cards round p, the outside of the crown being towards n: two upright ones turned 40 degrees left and right
-    (so that none is edge-on where the crown stands against the sky: a thin upright spike) and one lying card between them"""
-    az = math.atan2(n.y, n.x) + r.uniform(-0.25, 0.25) if n.z < 0.92 else r.uniform(0, 6.28)
-    lift = math.degrees(math.asin(max(-1, min(1, n.z))))
+    """three crossed cards round p that look outwards (n), 58 degrees apart; on the roof they look all the way round. Hardly
+    any roll: a rolled card seen edge-on sticks its far corner out of the crown as a spike; a level one stays behind the
+    dome-shaped card that crosses it"""
+    roof = n.z > 0.80
+    az = math.atan2(n.y, n.x) + r.uniform(-0.35, 0.35) if not roof else r.uniform(0, 6.28)
     k = r.uniform(0.94, 1.06)
-    for j, turn, el in ((0, 0, 48 if n.z > 0.35 else -48), (1, 40, 0), (2, -40, 0)):
-        a = az + math.radians(turn * (1 + max(0, n.z)) + r.uniform(-8, 8))        # (on the roof they spread further apart)
-        el = math.radians((el if j == 0 else -14 + lift * 0.62) + r.uniform(-9, 9))
+    for j in (-1, 0, 1):
+        a = az + j * math.radians(120 if roof else 58) + r.uniform(-0.17, 0.17)
+        el = math.radians((26 if roof else -20 + 42 * max(0.0, n.z)) + r.uniform(-8, 8))
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
-        up = Vector((0, 0, 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.40, 0.40)
-        if n.z < -0.05:
+        up = Vector((0, 0, -1 if n.z < 0.12 else 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.13, 0.13)   # (the hem hangs)
+        if n.z < 0.12:
             names = s["low_s"]
         else:
             names = s["top_s"] if j == 0 or r.random() < 0.65 else s["edge_s"]
-        q = p + face * r.uniform(0.08, 0.30) + Vector((0, 0, r.uniform(-0.20, 0.12) - (0.25 if j == 0 and n.z <= 0.35 else 0)))
-        card(g, r.choice(names), q, face, up, k, cr, r.random() < 0.5)
+        q = p + face * r.uniform(0.05, 0.22) + Vector((0, 0, r.uniform(-0.12, 0.10) - (0.12 if j == 0 else 0)))
+        card(g, r.choice(names), q, face, up, k * (0.94 if j == 0 else 1), cr, r.random() < 0.5)
     return 3
 
 
@@ -235,7 +236,8 @@ def ceiling(g, r, cr, s, step):
         a = r.uniform(0, 6.28)
         el = math.radians(-90 + r.uniform(30, 55))
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
-        up = Vector((math.cos(a), math.sin(a), 0.5)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.5, 0.5)
+        # (the spray grows down the slope: its ragged tips hang lowest, its straight stalk side is up in the crown)
+        up = -Vector((math.cos(a), math.sin(a), 0.5)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.5, 0.5)
         card(g, r.choice(s["low_s"]), p, face, up, r.uniform(0.96, 1.08), cr, r.random() < 0.5, look="under")
     return len(kept)
 
@@ -278,6 +280,7 @@ def limbs_of(s, r, cr):
 
 
 MAX_TRIS = 2090
+CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.67))     # ceiling cards stand this much closer than clumps
 
 
 def build(name):
@@ -311,7 +314,7 @@ def build(name):
         n = 0
         for p, d in ends:                                          # no limb or branch ends in the air
             n += clump(g, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s)
-        n += ceiling(g, q, cr, s, step * s.get("ceil", 1.05))
+        n += ceiling(g, q, cr, s, step * s.get("ceil", CEIL))
         for p, nn, li in spread(cand, step):
             n += clump(g, q, cr, p - nn * 0.35, nn, s)
         return g, n

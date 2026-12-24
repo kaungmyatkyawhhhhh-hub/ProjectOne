@@ -21,7 +21,7 @@ PAD = 5
 CELLS = {"rainA": (0, 0, 512, 222), "rainB": (512, 0, 512, 222), "rainC": (0, 222, 512, 222),
          "broad": (512, 222, 512, 222), "flameA": (0, 444, 512, 240), "flameB": (512, 444, 512, 240),
          "broadB": (0, 684, 512, 172), "tip": (512, 684, 512, 172)}
-BARK = (0, 856, 1024, 168)
+BARK = (0, 872, 1024, 152)                         # (16 clear rows over it: solid bark bled into the leaf cards as hairlines)
 # grade per sprite (multiply R, G, B): the game's noon light and haze are blue, so leaves came out blue-green next to the
 # photos (sunlit 90,132,93 against 110,119,67): more red, less blue
 WARM, BROAD = (1.17, 1.0, 0.72), (1.18, 1.0, 0.70)
