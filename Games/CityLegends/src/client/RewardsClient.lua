@@ -991,7 +991,7 @@ function RewardsClient.open(tab: string?)
 	local back = win.back
 	screen = back
 	screenK = win.scale.Scale
-	local tabW, tabGap, gap = q(236, if win.w < 680 then 106 else 118), q(8, 5), q(24, 10)
+	local tabW, tabGap, gap = q(236, 118), q(8, 5), q(24, 10)
 	bodyW, bodyH = win.w - tabW - gap, win.h
 	local goW, xRoom = q(220, 112), q(122, 58)
 	GoalsClient.headButton(win, "Waypoint", "WAYPOINT", win.frame.Size.X.Offset - xRoom - goW, goW, goThere)
@@ -1042,6 +1042,9 @@ function RewardsClient.open(tab: string?)
 		word.TextXAlignment = LEFT
 		word.Position = UDim2.fromOffset(q(18, 9), 0)
 		word.Size = UDim2.new(1, -q(66, 33), 1, 0)
+		Pack.fitLine(word, function()
+			return Pack.textSize(q(26, 13.5))
+		end, 9)
 		local _, set = Pack.badge(b, q(20, 11), { Position = UDim2.new(1, -q(26, 13), 0.5, 0) })
 		tabButtons[t[1]] = { b, set }
 		if t[1] == screenTab then

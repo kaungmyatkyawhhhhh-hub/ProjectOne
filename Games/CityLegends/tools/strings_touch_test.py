@@ -27,6 +27,8 @@ local services = {
 }
 game = { GetService = function(_, n) return services[n] end }
 workspace = { GetAttribute = function() end }
+script = { Parent = { WaitForChild = function(_, n) return n end } }
+require = function() return dofile((arg[1]:gsub("S%.lua$", "More.lua"))) end
 local S = dofile(arg[1])
 S.setLang(lang)
 local keys = {}
@@ -50,6 +52,8 @@ def run(tmp, who, lang):
 
 tmp = tempfile.mkdtemp().replace("\\", "/")
 src = open(os.path.join(HERE, "..", "src", "shared", "Strings.lua"), encoding="utf-8").read()
+more = open(os.path.join(HERE, "..", "src", "shared", "StringsMore.lua"), encoding="utf-8").read()
+open(tmp + "/More.lua", "w", encoding="utf-8", newline="\n").write(luau.convert(more, "StringsMore")[0])
 open(tmp + "/S.lua", "w", encoding="utf-8", newline="\n").write(luau.convert(src, "Strings")[0])
 open(tmp + "/run.lua", "w", encoding="utf-8", newline="\n").write(STUB)
 my_of = {k: my for k, en, my, rev in rows}

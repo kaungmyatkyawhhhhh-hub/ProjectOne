@@ -20,7 +20,7 @@ if bpy is None:
     import numpy as np
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-    def finish(src, out, size=256, long=238):
+    def finish(src, out, size=256, long=230):
         a = np.array(Image.open(src).convert('RGBA')).astype(np.float32) / 255
         al = a[..., 3]
         part = (al > 0.5) & (a[..., :3].max(2) > 0.03)
@@ -30,11 +30,15 @@ if bpy is None:
         far = cv2.distanceTransform((~part).astype(np.uint8), cv2.DIST_L2, 5) / (0.13 * max(x1 - x0, y1 - y0))
         low = np.clip((np.arange(al.shape[0]) - (y0 + (y1 - y0) * 0.45)) / (0.25 * (y1 - y0)), 0, 1)[:, None]
         shadow = (a[..., :3].max(2) < 0.03) & (al < 0.98)
-        al = np.where(shadow, al * 0.85 * np.clip(1 - far, 0, 1) ** 1.6 * low, al)
-        pre = np.dstack([a[..., :3] * al[..., None], al])
         k = long / max(x1 - x0, y1 - y0)
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         half = size / 2 / k
+        # ... and is gone before the picture's own edge, or the card shows a straight cut
+        gx = half - np.abs(np.arange(al.shape[1]) + 0.5 - cx)
+        gy = half - np.abs(np.arange(al.shape[0]) + 0.5 - cy)
+        rim_ = np.clip((np.minimum(gx[None, :], gy[:, None]) * k - 1.5) / 14, 0, 1)
+        al = np.where(shadow, al * 0.85 * np.clip(1 - far, 0, 1) ** 1.6 * low * rim_ * rim_ * (3 - 2 * rim_), al)
+        pre = np.dstack([a[..., :3] * al[..., None], al])
         ch = [Image.fromarray(pre[..., i].astype(np.float32), 'F').transform((size * 4, size * 4), Image.EXTENT, (cx - half, cy - half, cx + half, cy + half), Image.BICUBIC).resize((size, size), Image.LANCZOS) for i in range(4)]
         p = np.dstack([np.array(c) for c in ch])
         al = np.clip(p[..., 3], 0, 1)
@@ -484,7 +488,7 @@ SPEC = {
     'steel': dict(c=(0.56, 0.57, 0.60), r=0.24),
     'steel_m': dict(c=(0.62, 0.63, 0.66), r=0.27, turned=(70, 0.08), an=0.5),
     'steel_d': dict(c=(0.24, 0.25, 0.27), r=0.30, turned=(70, 0.08), an=0.4),
-    'disc': dict(c=(0.60, 0.61, 0.63), r=0.25, turned=(60, 0.16), an=0.75),
+    'disc': dict(c=(0.58, 0.59, 0.61), r=0.30, turned=(190, 0.05), an=0.70),
     'ceramic': dict(c=(0.16, 0.165, 0.17), r=0.33, grain=(26, 0.25), blotch=0.5),
     'black_m': dict(c=(0.045, 0.047, 0.052), r=0.34, m=0.85, grain=(120, 0.10)),
     'black': dict(c=(0.022, 0.023, 0.026), r=0.38, m=0.0, spec=0.6, grain=(130, 0.16)),

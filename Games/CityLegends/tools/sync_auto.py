@@ -19,8 +19,11 @@ only, skip = opt('--only'), opt('--skip')
 best = {}
 with open(args[0], 'rb') as f: # (the newest list is near the end of a long transcript)
     f.seek(0, 2)
-    f.seek(max(0, f.tell() - 6_000_000))
-    for line in f.read().decode('utf-8', 'replace').splitlines():
+    f.seek(max(0, f.tell() - 150_000_000))
+    for line in f.read().split(b'\n'):
+        if b'shared/Config ' not in line: # (pictures make a transcript huge)
+            continue
+        line = line.decode('utf-8', 'replace')
         rows = re.findall(r'((?:client|server|shared)/[\w/]+) (\d+) (\d+)', line)
         if len(rows) > 100:
             best = {a: (int(b), int(c)) for a, b, c in rows}

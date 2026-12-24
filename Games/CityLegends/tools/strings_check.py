@@ -10,7 +10,11 @@ import re
 import sys
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "shared", "Strings.lua")
-src = open(PATH, encoding="utf-8").read()
+MORE = PATH.replace("Strings.lua", "StringsMore.lua")
+src = open(PATH, encoding="utf-8").read() + "\n" + open(MORE, encoding="utf-8").read()
+for f in (PATH, MORE):
+    size = len(open(f, "rb").read().replace(b"\r\n", b"\n"))
+    assert size < 195000, "%s is %d bytes: Studio refuses a script over 200,000, move words to the other file" % (os.path.basename(f), size)
 ROW = re.compile(r'^\s*\["([^"]+)"\]\s*=\s*\{\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"(\s*,\s*true)?\s*\},?\s*$', re.M)
 FMT = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[dsfxXgq%]")
 rows = ROW.findall(src)
@@ -58,7 +62,7 @@ for k, en, my, rev in rows:
 known = {en for k, en, my, rev in rows}
 ROOT = os.path.join(os.path.dirname(PATH), "..")
 for path in sorted(glob.glob(os.path.join(ROOT, "**", "*.lua"), recursive=True)):
-    if path.endswith("Strings.lua"):
+    if path.endswith(("Strings.lua", "StringsMore.lua")):
         continue
     for i, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
         code = line.split("--")[0]

@@ -44,7 +44,7 @@ SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 # picture ({material: {rgb, tol, no = boxes that are not paint, add = boxes that are (of 1024)}}), hide = parts to leave out, front = '+y' ...
 # where the nose points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length),
 # uvcut = faces that read a box of a picture (material, box of 1024), cut = loose pieces wholly inside a box of the photo (material, x0, y0, x1, y1
-# in the 1400 x 800 photo), straight = the front wheels are turned in the file: put them straight, inpaint = boxes of the photo painted out
+# in the 1400 x 800 photo), topaint = the same, but the pieces become body paint, straight = the front wheels are turned in the file: put them straight, inpaint = boxes of the photo painted out
 CARS = {
     'astin_dbx': dict(inpaint=[[1086, 364, 1138, 382]]),
     'audy_r8': dict(paint=r'^phong1($|\.)', inpaint=[[706, 501, 722, 522], [315, 453, 326, 470]]),
@@ -74,7 +74,7 @@ CARS = {
     'ferrara_458spider': dict(paint=r'^Fphong1SG1'),
     'ferrara_599': dict(paint='Fphong4SG1', inpaint=[[614, 440, 627, 453]]),
     # (its flat side glass turned into a white sheet under the top light)
-    'lambrini_countach': dict(mat={'Glass': {'Specular': 0.012}}, inpaint=[[1099, 462, 1123, 478]]),
+    'lambrini_countach': dict(mat={'Glass': {'Specular': 0.0, 'Transmission': 0.0}}, inpaint=[[1099, 462, 1123, 478], [840, 475, 854, 484]]),
     'lambrini_lp560': dict(paint='MMAT__Base1', inpaint=[[385, 483, 407, 496]]),
     'lambrini_lp570': dict(paint='SLMI_1288050001_002'),
     'lambrini_lp640': dict(paint=r'^material($|\.)|E7_D1_E3_C2'),
@@ -91,12 +91,21 @@ CARS = {
     'nisun_r34': dict(straight=True),
     'pleiad_gc8': dict(paint='(?!)', pix={'gc8_ext': dict(rgb=(0, 91, 176), no=[(440, 0, 650, 280), (650, 0, 822, 84), (636, 90, 678, 178), (868, 393, 937, 452), (808, 84, 1022, 122)])},
                        uvcut=[('gc8_grid', 0, 0, 1024, 354), ('gc8_grid', 690, 300, 1024, 578)]),
+    # the side strip with the model's name, and a carbon hood whose weave came out as grey stripes
+    'porsha_gt3': dict(topaint=[('Black_Gloss', 380, 440, 650, 540)], mat={'Carbon1': {'Normal': None, 'Base Color': (0.02, 0.02, 0.022), 'Metallic': 0.0, 'Roughness': 0.32, 'Clearcoat': 1.0, 'Clearcoat Roughness': 0.03}},
+                       inpaint=[[706, 492, 718, 515], [352, 450, 359, 466]]),
+    'ronin_cp9a': dict(inpaint=[[737, 507, 747, 525], [353, 459, 361, 475]]),
+    'ronin_ct9a': dict(cut=[('.', 1100, 430, 1132, 466)]),
+    'ronin_cz4a': dict(cut=[('chrome', 1120, 414, 1158, 456)], inpaint=[[647, 393, 668, 406], [1123, 415, 1155, 454]]),
     'pleiad_zc6': dict(inpaint=[[1113, 411, 1157, 437]]),
     # the two stripes and the wing's white top go with the paint, as in the game
     'ronin_cp9a_champ': dict(paint='(?!)', pix={'champ_ext': dict(rgb=(200, 36, 36), no=[(845, 990, 945, 1024), (688, 207, 805, 252)],
                                                                  add=[(100, 330, 910, 382), (100, 438, 268, 472), (100, 738, 268, 766), (100, 822, 910, 874), (305, 472, 400, 730)])},
                              uvcut=[('champ_grid|misc', 632, 688, 1024, 1024)]),
-    'toyoka_chaser': dict(paint='Meshesdoor1'),
+    'toyoka_ae86': dict(inpaint=[[1119, 438, 1162, 454], [750, 512, 769, 525], [362, 464, 373, 473], [411, 405, 427, 416]]),
+    'toyoka_supra_mk4': dict(inpaint=[[1103, 415, 1132, 434]]),
+    'toyoka_chaser': dict(paint='Meshesdoor1', mat={'uorenhc': {'Base Color': (0.75, 0.2, 0.01), 'Metallic': 0.0, 'Roughness': 0.3, 'Transmission': 0.0, 'Alpha': 0.85}},
+                          cut=[('.', 1105, 429, 1123, 452)]),
 }
 PROVE = [(200, 30, 36), (20, 21, 24), (40, 90, 160)]
 THETA = 38.0  # the camera stands this far round from the nose, on the car's right side (nose to the right of the photo, as starter.png)
@@ -312,7 +321,8 @@ def in_blender(jobs, quick, colour):
         import bmesh
         import numpy as np
         V = np.array(bpy.context.scene.camera.matrix_world.inverted())
-        for q in k.get('uvcut', []) + k.get('cut', []):
+        paint = next((s.material for o in ms for s in o.material_slots if s.material and any(n.type == 'OUTPUT_AOV' for n in s.material.node_tree.nodes)), None)
+        for q in k.get('uvcut', []) + k.get('cut', []) + k.get('topaint', []):
             uvs = q in k.get('uvcut', [])
             x0, y0, x1, y1 = q[1:]
             for o in ms:
@@ -344,6 +354,12 @@ def in_blender(jobs, quick, colour):
                 if kill:
                     if me.users > 1:
                         me = o.data = me.copy()
+                    if q in k.get('topaint', []):
+                        me.materials.append(paint); o.material_slots[len(me.materials) - 1].material = paint
+                        for i in kill:
+                            me.polygons[i].material_index = len(me.materials) - 1
+                        print('TOPAINT', cid, o.name, len(kill), 'faces')
+                        continue
                     b = bmesh.new(); b.from_mesh(me); b.faces.ensure_lookup_table()
                     bmesh.ops.delete(b, geom=[b.faces[i] for i in kill], context='FACES'); b.to_mesh(me); b.free()
                     print('CUT', cid, o.name, len(kill), 'faces')
@@ -402,6 +418,10 @@ def in_blender(jobs, quick, colour):
                 for v in own:
                     kind += ' OWN'
                     for key, val in v.items():
+                        if val is None:  # only take its picture off
+                            for l in list(i[key].links):
+                                t.links.remove(l)
+                            continue
                         put(key, tuple(val) + (1,) if isinstance(val, (tuple, list)) else val)
                 print('MAT', cid, n, kind)
         return out

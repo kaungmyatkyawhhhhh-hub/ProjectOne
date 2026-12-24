@@ -32,6 +32,9 @@ OLD_GLB = os.path.join(ROOT, "imports", "sync", "yangon_traffic_cars_v2.glb")
 BLENDER = "C:/Program Files/Blender Foundation/Blender 3.6/blender.exe"
 ATLAS = os.path.join(OUT, "traffic_atlas.png")
 ATLAS_JSON = os.path.join(WORK, "atlas.json")
+# (24 Dec 2026) IN THE GAME: traffic_atlas.png halved to 512 = image 133757648423751, set on every part's TextureID. The 1024 image
+# that came in with the .glb (83133119412406) loaded as an ImageLabel but never on a mesh: vans and taxis drove as grey clay.
+# After a new import look at one car close up in a Play.
 ATLAS_PX = 1024
 STUDS = {"A_probox": 12.7, "C_hiace": 14.5, "H_carry": 10.2, "D_ybs": 33.0}  # TrafficMix len
 BUDGET = {"A_probox": 6000, "C_hiace": 6000, "H_carry": 6000, "D_ybs": 9000}

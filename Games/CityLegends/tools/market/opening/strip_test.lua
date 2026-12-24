@@ -141,7 +141,7 @@ return function(R, T)
 			end
 		end
 	end
-	-- the glints (Epic up) and the paper (Legendary up): seen in the scene, at most three glints a second, one full flash, all
+	-- the glints (Epic up) and the paper (Legendary up): seen in the scene, one glint after the other (under three a second), one full flash, all
 	-- gone before the buttons, none with Reduced Motion or on a weak phone, and never over the words
 	local fx = { Epic = { 3, 0 }, Legendary = { 3, 1 }, Mythic = { 3, 1 }, Hypercar = { 3, 1 } }
 	for _, rarity in ipairs(T.order) do
@@ -171,7 +171,7 @@ return function(R, T)
 			end
 			local want = how == "all" and fx[rarity] or { 0, 0 }
 			check(#lit == want[1], tag .. ": " .. #lit .. " glints")
-			for i = 4, #lit do check(lit[i] - lit[i - 3] > 1, tag .. ": more than three glints in a second") end
+			for i = 2, #lit do check(lit[i] - lit[i - 1] > 0.3, tag .. ": two glints at once") end
 			check((most > 0) == (want[2] == 1) and most <= 38, tag .. ": " .. most .. " papers")
 			check(not last, tag .. ": a glint or paper is still there when the buttons come")
 			check(flashes == (how == "all" and 1 or 0), tag .. ": " .. flashes .. " flashes")

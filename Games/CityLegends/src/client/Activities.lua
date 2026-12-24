@@ -261,7 +261,7 @@ local function pointArrow(at: Vector3?)
 	end
 	flatLook, to = flatLook.Unit, to.Unit
 	local ang = math.atan2(flatLook:Cross(to).Y, flatLook:Dot(to))
-	arrow.Visible = true
+	arrow.Visible = big.Text == "" or big.TextTransparency > 0.5 -- (it goes round the place of the big words: they go first)
 	arrow.Rotation = -math.deg(ang)
 	arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, 0.42 - math.cos(ang) * 0.18, 0)
 end
@@ -273,7 +273,7 @@ local function refreshLabels()
 		local l = lobbies[r.id]
 		if label then
 			if l and l.racing then
-				label.Text = "RACING NOW · " .. l.count .. " racers"
+				label.Text = "RACING NOW · " .. l.count .. (if l.count == 1 then " racer" else " racers")
 			elseif l then
 				label.Text = l.count .. " waiting · starts in " .. math.max(0, math.ceil(l.startsIn - (os.clock() - lobbiesAt))) .. " · stop here to join"
 			else

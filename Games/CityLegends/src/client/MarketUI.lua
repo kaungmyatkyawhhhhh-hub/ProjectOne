@@ -328,7 +328,7 @@ local function flipModal()
 	end
 	local body = openModal("FLIP-OFF", "Flip-off vs Slick Vinny", 160, "trophy")
 	wrapped("Three minutes. Whoever makes the most profit from flips wins. Vinny is fast, but he gets greedy. Beat him for a cash prize and a hype point.", 13.5, { Position = UDim2.fromOffset(2, 0), Size = UDim2.new(1, -4, 0, 68), Parent = body })
-	line(("Record: %d wins · lifetime profit %s"):format(s.wins or 0, money(s.profit or 0)), 13.5, { Position = UDim2.fromOffset(2, 76), Size = UDim2.new(1, -4, 0, 20), Parent = body })
+	line((if s.wins == 1 then "Record: 1 win · lifetime profit %s" else "Record: " .. (s.wins or 0) .. " wins · lifetime profit %s"):format(money(s.profit or 0)), 13.5, { Position = UDim2.fromOffset(2, 76), Size = UDim2.new(1, -4, 0, 20), Parent = body })
 	local label = if s.flip then "RUNNING" elseif (s.flipReadyIn or 0) > 0 then ("READY IN %ds"):format(s.flipReadyIn) else "START FLIP-OFF"
 	local can = not s.flip and (s.flipReadyIn or 0) <= 0
 	local b, word = Pack.button(if can then "go" else "off", label, 18, { Name = "Start", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 50), Parent = body })
