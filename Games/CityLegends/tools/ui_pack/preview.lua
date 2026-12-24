@@ -53,7 +53,7 @@ R.page = page
 local Pack = require("PackKit")
 Pack.flat = true -- (no camera here: the windows lie flat)
 if os.getenv("NOART") ~= "1" then
-	for k, v in pairs({ sheet = "ui_pack3", picons = "ui_picons", picons2 = "ui_picons2", icons = "ui_icons", icons2 = "ui_icons2", icons3 = "ui_icons3", window = "ui_window", dots = "ui_dots", dialFace = "ui_dial_face", dialGold = "ui_dial_gold", dialRed = "ui_dial_red" }) do Pack.IDS[k] = v end
+	for k, v in pairs({ sheet = "ui_glass", icons = "ui_glyphs1", icons2 = "ui_glyphs2", icons3 = "ui_glyphs3", icons4 = "ui_glyphs4", window = "ui_window", dots = "ui_dots", dialFace = "ui_dial_face", dialGold = "ui_dial_gold", dialRed = "ui_dial_red" }) do Pack.IDS[k] = v end
 end
 dofile((arg[0]:gsub("preview%.lua$", "scenes.lua")))(R, page, PHONE)
 print("ok " .. tag .. " " .. LANG)

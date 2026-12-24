@@ -644,19 +644,19 @@ function PackKit.classBadge(h: number, props: { [string]: any }?): (any, (string
 end
 
 -- the cards: dark glass, top and foot; the light at the foot (class, rarity, what it is about); 1 = no light; the middle
-local function look(light: Color3): { any }
+function PackKit.look(light: Color3): { any }
 	return { rgb(58, 62, 69), rgb(27, 29, 33):Lerp(light, 0.1), light, 0, rgb(42, 45, 51):Lerp(light, 0.03) }
 end
 PackKit.LOOK = {
-	gold = look(rgb(222, 182, 104)),
-	amber = look(rgb(208, 134, 72)),
-	red = look(rgb(214, 92, 86)),
-	grey = look(rgb(150, 158, 168)),
-	blue = look(rgb(104, 152, 196)),
-	green = look(rgb(110, 184, 118)),
-	violet = look(rgb(154, 128, 200)),
-	cyan = look(rgb(112, 170, 180)),
-	pink = look(rgb(190, 130, 160)),
+	gold = PackKit.look(rgb(222, 182, 104)),
+	amber = PackKit.look(rgb(208, 134, 72)),
+	red = PackKit.look(rgb(214, 92, 86)),
+	grey = PackKit.look(rgb(150, 158, 168)),
+	blue = PackKit.look(rgb(104, 152, 196)),
+	green = PackKit.look(rgb(110, 184, 118)),
+	violet = PackKit.look(rgb(154, 128, 200)),
+	cyan = PackKit.look(rgb(112, 170, 180)),
+	pink = PackKit.look(rgb(190, 130, 160)),
 	dark = { rgb(48, 51, 57), rgb(30, 32, 36), rgb(255, 255, 255), 1, rgb(38, 41, 46) },
 } :: { [string]: { any } }
 -- its content goes into the returned frame with ZIndex 3 or more; it may stick out over the edge (the drawn cars do)

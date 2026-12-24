@@ -817,7 +817,7 @@ local function build(root: Frame)
 		local rare = K.RARITY[spec.Rarity or "Common"] or K.RARITY.Common
 		local look = K.look(rare[1])
 		card.Bg:FindFirstChildOfClass("UIGradient").Color = ColorSequence.new(look[1], look[2])
-		card.Bg.rays.ImageColor3 = look[3]
+		card.Bg.Line.BackgroundColor3, card.Bg.Lit.BackgroundColor3 = look[3], look[3]
 		if other then
 			Pack.hop(nameText, 0.9)
 		end

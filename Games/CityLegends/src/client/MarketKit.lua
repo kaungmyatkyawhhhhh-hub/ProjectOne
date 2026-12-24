@@ -120,7 +120,7 @@ local text = MarketKit.text
 
 -- a card's colours from one colour (as in PackKit.LOOK)
 function MarketKit.look(color)
-	return { color:Lerp(WHITE, 0.4), color:Lerp(INK, 0.3), color:Lerp(WHITE, 0.72), 0.45, color }
+	return Pack.look(color)
 end
 -- the plain dark card
 local DARK_LOOK = Pack.LOOK.dark
