@@ -62,6 +62,8 @@ local function buildHud()
 	gui.DisplayOrder = 12
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	-- (24 Dec) stars, clock and catch bar in one frame, sized like the rest of the HUD (on a PC they were tiny)
+	local top = Pack.scaled({ Name = "Top", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(340, 100), Parent = gui }, if UI.isTouch then 1 else 1.7)
 	local row = Instance.new("Frame")
 	row.Name = "Stars"
 	row.AnchorPoint = Vector2.new(0.5, 0)
@@ -69,7 +71,7 @@ local function buildHud()
 	row.Size = UDim2.fromOffset(5 * 34, 34)
 	row.BackgroundTransparency = 1
 	row.Visible = false
-	row.Parent = gui
+	row.Parent = top
 	for i = 1, 5 do
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
@@ -98,7 +100,7 @@ local function buildHud()
 	chaseLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	Pack.new("UIStroke", { Color = Pack.INK, Thickness = 2, Parent = chaseLabel })
 	chaseLabel.Visible = false
-	chaseLabel.Parent = gui
+	chaseLabel.Parent = top
 
 	bustBar = Instance.new("Frame")
 	bustBar.AnchorPoint = Vector2.new(0.5, 0)
@@ -107,7 +109,7 @@ local function buildHud()
 	bustBar.BackgroundColor3 = Pack.BAR
 	bustBar.BorderSizePixel = 0
 	bustBar.Visible = false
-	bustBar.Parent = gui
+	bustBar.Parent = top
 	Pack.new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 2 else 3, LineJoinMode = Enum.LineJoinMode.Miter, Parent = bustBar })
 	bustFill = Instance.new("Frame")
 	bustFill.Size = UDim2.fromScale(0, 1)

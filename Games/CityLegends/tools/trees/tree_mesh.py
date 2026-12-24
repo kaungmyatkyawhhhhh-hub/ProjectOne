@@ -79,7 +79,8 @@ def bez(a, b, c, n):
     return [a * (1 - t) ** 2 + b * 2 * t * (1 - t) + c * t * t for t in (i / n for i in range(n + 1))]
 
 
-BU0, BV0, BU1, BV1 = ATL["bark"][0], 1 - ATL["bark"][3], ATL["bark"][2], 1 - ATL["bark"][1]
+SEAM = 10 / 1024                                    # (at 1 px the small mip levels mixed in the clear rows beside the strip: dots of daylight along every limb)
+BU0, BV0, BU1, BV1 = ATL["bark"][0], 1 - ATL["bark"][3] + SEAM, ATL["bark"][2], 1 - ATL["bark"][1] - SEAM
 
 
 FLAT = {3: 2.0, 4: 1.2, 5: 0.8, 8: 0.3}             # how much a side keeps its own flat normal
@@ -590,12 +591,15 @@ def build(name):
                     continue
             k = [0, 2, 4, 6, 9, 12] if sides == 5 else [0, 4, 8, 12]
             line = [along(l, j / 12 * t) for j in k]
+            rad = [r1 + (r2 - r1) * j / 12 for j in k]
             if sides == 5:
                 drawn += [(a, b) for a, b in zip(line, line[1:])]
+                line[0] = Vector((fork.x, fork.y, line[0].z)).lerp(line[0], 0.25) - Vector((0, 0, r0 * 0.75))   # the open foot of a limb sits deep in
+                rad[0] = r0 * 0.40                                                                             # the trunk: no step at the fork
             else:
                 line[0] = min((a + (b - a) * max(0, min(1, (line[0] - a).dot(b - a) / (b - a).length_squared)) for a, b in drawn),
                               key=lambda q: (q - line[0]).length)
-            tube(g, line, [r1 + (r2 - r1) * j / 12 for j in k], sides, seed=sd)
+            tube(g, line, rad, sides, seed=sd)
         return g
     wood = grow()
     leaf = LEAF_SEED if LEAF_SEED is not None else s.get("leaf", 0)      # (the best of eight tries each: fewest needles)

@@ -88,7 +88,7 @@ local function buildBar()
 	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.44, -6, 0, h), Parent = f })
 	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 7 else 13), Parent = f })
 	barFill = fill
-	local b: TextButton = new("TextButton", { Name = "Open", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if touch then 8 else 0), ZIndex = 3, Parent = f })
+	local b: TextButton = new("TextButton", { Name = "Open", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if touch then 14 else 0), ZIndex = 3, Parent = f })
 	b.Activated:Connect(function()
 		Audio.click()
 		JobsClient.open()

@@ -9,6 +9,7 @@
 	                 place, attribute W = how often)
 	  B.placed()     the hand-placed RainTree / FlameTree models + GreenEdgeKit.BANKTREE
 	  B.far()        Workspace.Yangon1to1.Green.Far: every OKF_ot1far gets the far mesh of the same shape
+	  B.renew(old)   a new version of the model into trees that already stand (old = this tool, required before the upload)
 	  B.undo()       all three back to the 27 Nov tree: the old templates and placed trees come out of
 	                 ServerStorage.TreeSwapUndo, the far layer is turned back (its mesh is still uploaded)
 	  B.done()       deletes ServerStorage.TreeSwapUndo when everything is checked (the place is near its size limit)
@@ -43,6 +44,7 @@ local function mesh(name)
 	src = src or game:GetService("InsertService"):LoadAsset(B.MODEL)
 	return src:FindFirstChild(name, true)
 end
+B.mesh = mesh
 local oldSrc
 local function oldMesh(name)
 	oldSrc = oldSrc or game:GetService("InsertService"):LoadAsset(B.OLD.model)
@@ -266,6 +268,43 @@ function B.far(only, most)
 		end
 	end
 	return "far: " .. n .. " trees"
+end
+
+-- a new version of the model (same shapes, same boxes) into the trees that already stand: only the meshes change, place and
+-- size stay. from = the tool as it was required BEFORE the new version was uploaded (its B.mesh still holds the old meshes)
+function B.renew(from)
+	local new = {}
+	for _, sh in B.SHAPES do
+		for _, n in { sh.name, sh.name .. "_Far" } do
+			local a, b = from.mesh(n), mesh(n)
+			if (a.Size - b.Size).Magnitude > 0.005 or (a.Position - b.Position).Magnitude > 0.005 then
+				return "STOP: the box of " .. n .. " changed, use undo + templates + placed + far"
+			end
+			b.CollisionFidelity = Enum.CollisionFidelity.Box
+			new[a.MeshId] = b
+		end
+	end
+	local n, k = {}, 0
+	for _, root in { RS.YgnKit.Templates, workspace.Yangon1to1, SS:FindFirstChild("GreenEdgeKit") } do
+		for _, q in root:GetDescendants() do
+			local b = q:IsA("MeshPart") and new[q.MeshId]
+			if b then
+				local size, cf = q.Size, q.CFrame
+				q:ApplyMesh(b)
+				q.Size, q.CFrame = size, cf
+				n[b.Name] = (n[b.Name] or 0) + 1
+			end
+			k += 1
+			if k % 1500 == 0 then
+				task.wait()
+			end
+		end
+	end
+	local t = {}
+	for name, c in n do
+		table.insert(t, name .. " " .. c)
+	end
+	return "renewed: " .. table.concat(t, ", ")
 end
 
 function B.count()

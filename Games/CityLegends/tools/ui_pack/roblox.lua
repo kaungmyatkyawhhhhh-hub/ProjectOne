@@ -306,6 +306,7 @@ repl.p.Name = "ReplicatedStorage"
 R.repl = repl
 local function loose(t) return setmetatable(t or {}, { __index = function(x, k) if type(k) == "string" and (EVENTS[k] or k:find("Changed$") or k:find("Finished$") or k:find("Added$") or k:find("Removing$")) then x[k] = signal() return x[k] end return function() return nil end end }) end
 R.services = {
+	Workspace = workspace,
 	Players = loose({ LocalPlayer = R.player, GetPlayers = function() return { R.player } end }),
 	ReplicatedStorage = setmetatable({ WaitForChild = function(_, n) if n == "Remotes" then return R.remotes end if n == "Shared" then return shared end return repl:FindFirstChild(n) end, FindFirstChild = function(_, n) if n == "Remotes" then return R.remotes end return repl:FindFirstChild(n) end }, {}),
 	RunService = { IsStudio = function() return false end, IsClient = function() return true end, IsServer = function() return false end, RenderStepped = rendered, Heartbeat = beat, Stepped = beat, PreRender = rendered, BindToRenderStep = function(_, _, _, f) rendered:Connect(f) end, UnbindFromRenderStep = function() end },

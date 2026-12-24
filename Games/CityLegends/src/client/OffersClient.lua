@@ -81,7 +81,8 @@ local function showStarter()
 	-- (24 Dec) the outlined tile, a gold price button and the red X, like the shop
 	local touch = UI.isTouch
 	local q = if touch then 1 else 1.75
-	local mid, w = Pack.mid(344 * q)
+	local mid, w = Pack.mid(330 * q)
+	mid = math.min(mid, 40) -- (this one is tall: clear of the goal's words under the map)
 	local h = 104 * q
 	local c: Frame = Pack.scaled({
 		Name = "StarterOffer",
