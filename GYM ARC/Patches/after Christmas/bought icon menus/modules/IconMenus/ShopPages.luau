@@ -369,7 +369,7 @@ function Pages.Signature(tab: string, ctx): string
 	for _, entry in ipairs(ctx.items) do
 		if entry.tab == tab then table.insert(out, entry.item.key .. tostring(ctx.soldOut(entry)) .. tostring(ctx.owned(entry)) .. tostring(ctx.live(entry)) .. tostring(ctx.full(entry)) .. (if entry.item.coins then tostring(ctx.coinsOf(entry.item)) else "")) end
 	end
-	if tab == "Bundles" then for _, key in ipairs(BEST) do local e = ctx.entry(key) table.insert(out, tostring(e and ctx.live(e))) end end
+	if tab == "Bundles" then for _, key in ipairs(BEST) do local e = ctx.entry(key) table.insert(out, tostring(e and ctx.live(e)) .. tostring(e and ctx.soldOut(e))) end end
 	return table.concat(out, "~")
 end
 return Pages
