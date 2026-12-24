@@ -238,3 +238,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | tutorial-audit | a tour said "tap a trainer" and listened to the frame, not to the button inside it | do what the helper says, word for word, and see that it moves on
 - 25 Dec | tutorial-audit | Open all looked dead for 3 taps: Roblox's own notification window, invisible in pictures, was eating every click | when a button seems dead, look for a Roblox window on top before calling it a fault
 - 25 Dec | vfx-lead | two sessions read the Founder lock as free and both took it within a minute; my edits landed in the other one's Play | after writing WORKING, wait a few seconds and read the lock again; go only if yours is the only fresh WORKING line
+- 25 Dec | tutorial-audit | a button looked missing in every picture but worked: the Studio picture tool leaves out everything drawn AlwaysOnTop | turn AlwaysOnTop off for the photo before calling it missing
+- 25 Dec | tutorial-audit | PLAY and STOP looked dead because Roblox's top bar had not started, so every tap was 58 px off | read GetGuiInset (0, 58) right after start; 0, 0 = restart the Play
