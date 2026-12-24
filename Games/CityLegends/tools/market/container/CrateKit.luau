@@ -2,10 +2,10 @@
 	CrateKit (Studio, Edit): puts the container of the crate opening into the place, once, after container.glb is uploaded
 	(assetType Model, group 33151111, file imports/market/crate_container.glb). client/CrateArt must be installed first:
 	its `box` table says how big each piece is and where it stands.
-	Set ID, then run it in the command bar or with execute_luau. It makes ReplicatedStorage.CrateKit (9 MeshParts, 2,609
+	Run it in the command bar or with execute_luau. It makes ReplicatedStorage.CrateKit (9 MeshParts, 2,609
 	triangles) and prints a line for each piece; "OK 9 of 9" = done. Running it again replaces the folder.
 ]]
-local ID = 0 -- the Model's asset id
+local ID = 114957758118351 -- the Model (uploaded 24 Dec 2026)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local art = game:GetService("StarterPlayer"):FindFirstChild("CrateArt", true)

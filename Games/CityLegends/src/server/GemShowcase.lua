@@ -14,6 +14,11 @@
 
 	CityBuilder calls GemShowcase.buildWorld(kit, parent) once Downtown is built; Main.server calls
 	GemShowcase.init(ctx, Police, Luxe).
+
+	In Yangon the inside is the real Myanma Gems Museum's ground floor, saved in the place as
+	Interiors.GemsMuseumInside (24 Dec 2026, owner on the old hall: "This look awful"; made by
+	tools/yangon/GemsMuseumInside.luau): `wire` hangs the prompts, splinters and alarm on it. Without
+	that model the hall below is built from parts as before.
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -51,7 +56,7 @@ local Z_FRONT, Z_BACK = -40, 70
 type Case = {
 	model: Model,
 	glass: BasePart,
-	contents: Model,
+	contents: Instance, -- (what a grab takes out)
 	smash: ProximityPrompt,
 	grab: ProximityPrompt,
 	shards: ParticleEmitter,
@@ -197,9 +202,84 @@ local function looseStones(kit: any, contents: Model, top: CFrame, w: number, d:
 end
 
 ---------------------------------------------------------------------
+-- The saved inside (tools/yangon/GemsMuseumInside.luau): Look.Cases holds a model per stall and the
+-- Showpiece, each with Glass and Contents; Points marks the two desks and the alarm
+---------------------------------------------------------------------
+local function wire(kit: any, saved: Instance): boolean
+	local look, points = saved:FindFirstChild("Look"), saved:FindFirstChild("Points")
+	local group = look and look:FindFirstChild("Cases")
+	local shop, vip = points and points:FindFirstChild("ShopDesk"), points and points:FindFirstChild("VipDesk")
+	if not (group and shop and vip) then
+		warn("[CityLegends] GemsMuseumInside is not complete: the old hall is built instead")
+		return false
+	end
+	for _, m in group:GetChildren() do
+		local glass, contents = m:FindFirstChild("Glass"), m:FindFirstChild("Contents")
+		if not (glass and contents) then
+			continue
+		end
+		local big = m.Name == "Showpiece"
+		local shards = Instance.new("ParticleEmitter")
+		shards.Color = ColorSequence.new(Color3.fromRGB(220, 240, 255))
+		shards.LightEmission = 0.4
+		shards.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.1) })
+		shards.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		shards.Lifetime = NumberRange.new(0.6, 1.2)
+		shards.Speed = NumberRange.new(10, 18)
+		shards.SpreadAngle = Vector2.new(180, 180)
+		shards.Acceleration = Vector3.new(0, -60, 0)
+		shards.Rotation = NumberRange.new(0, 360)
+		shards.RotSpeed = NumberRange.new(-300, 300)
+		shards.Rate = 0
+		shards.Parent = glass
+		local name = if big then "The Legends Heart" else "Myanmar Gems Museum"
+		local smash = prompt(glass, if big then "Cut the glass dome" else "Smash the case", name, if big then S.ShowpieceSeconds else S.SmashSeconds, if big then 9 else 8)
+		local grab = prompt(glass, if big then "Take the Legends Heart" else "Grab the stones", name, S.GrabSeconds, if big then 9 else 8)
+		grab.Enabled = false
+		if big then
+			kit.addLight("PointLight", contents, Color3.fromRGB(255, 90, 170), 14, 1.6)
+			local hs = Instance.new("Sparkles")
+			hs.SparkleColor = Color3.fromRGB(255, 160, 210)
+			hs.Parent = contents
+		end
+		table.insert(cases, { model = m, glass = glass, contents = contents, smash = smash, grab = grab, shards = shards, state = "whole", smashedAt = 0, showpiece = big })
+	end
+	shopPrompt = prompt(shop, "Browse the collection", "Myanmar Gems Museum", 0, 10)
+	vipPrompt = prompt(vip, "VIP membership", "Myanmar Gems Museum", 0, 10) -- (a desk of its own: E, like the shop's)
+	for _, name in { "Alarm", "AlarmLobby" } do
+		local at = points:FindFirstChild(name)
+		if at then
+			local l = Instance.new("PointLight")
+			l.Color = Color3.fromRGB(255, 20, 20)
+			l.Range = 40
+			l.Brightness = 0
+			l.Parent = at
+			table.insert(alarmLights, l)
+			if not alarm then
+				local snd = Instance.new("Sound")
+				snd.Name = "Alarm"
+				snd.SoundId = Config.Sounds.Alarm
+				snd.Looped = true
+				snd.Volume = 0.9
+				snd.RollOffMaxDistance = 600
+				snd.Parent = at
+				alarm = snd
+			end
+		end
+	end
+	return true
+end
+
+---------------------------------------------------------------------
 -- The building
 ---------------------------------------------------------------------
 local function build(kit: any, parent: Instance, base: CFrame, lot: number)
+	local map = Config.mapRoot()
+	local interiors = map and map:FindFirstChild("Interiors")
+	local saved = interiors and interiors:FindFirstChild("GemsMuseumInside")
+	if saved and wire(kit, saved) then
+		return
+	end
 	local mk, deco = kit.mk, kit.deco
 	local model = Instance.new("Model")
 	model.Name = "LegendsGemShowcase"

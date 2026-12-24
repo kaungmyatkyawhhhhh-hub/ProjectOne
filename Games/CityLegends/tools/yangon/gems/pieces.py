@@ -215,15 +215,19 @@ def tree():
     m = M('Tree'); J = (172, 116, 48); m.lathe((0, 0, 0), [(.62, 0), (.62, .1), (.5, .2), (.46, .75), (.56, .95), (.42, .98), (.62, 1.12), (.9, 1.5), (.93, 1.8), (.78, 2.05), (.86, 2.14), (.8, 2.16), (.72, 2.02), (0, 2.02)], 14, [J, mul(J, .8), mul(J, .55), J, mul(J, .5), J, mul(J, .75), mul(J, 1.1), J, mul(J, 1.2), J, mul(J, .5), (206, 204, 196)])
     for a, b, r in (((0, 2.0, 0), (.08, 3.5, .03), .1), ((.08, 3.4, .03), (-.5, 4.6, .1), .06), ((.08, 3.4, .03), (.6, 4.7, -.1), .06), ((.05, 3.2, .0), (.0, 4.8, .45), .05)): m.cyl(a, b, r, 6, (96, 72, 54), r1=r * .7)
     g = random.Random(5); m.reg = 'blossom'; m.px = 40       # the crown: loose clumps of leaves and small flowers, twigs showing between them
-    for x, y, z, R_ in ((.05, 5.35, 0, .95), (-.62, 4.75, .1, .74), (.68, 4.85, -.12, .74), (.05, 4.7, .62, .7), (.02, 4.75, -.62, .68), (-.4, 5.85, -.15, .62), (.45, 5.9, .15, .6)):
+    CL = ((.05, 5.35, 0, .95), (-.62, 4.75, .1, .74), (.68, 4.85, -.12, .74), (.05, 4.7, .62, .7), (.02, 4.75, -.62, .68), (-.4, 5.85, -.15, .62), (.45, 5.9, .15, .6))
+    for x, y, z, R_ in CL:
         c = V((x, y, z)); N, K = 7, 5; sd = V((x * 5, y * 3, z * 7))
         def p(i, k): t = math.pi * k / K; a = 2 * math.pi * (i % N) / N + k * .4; d = V((math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a))); e = 1 + .34 * noise.noise(d * 2.4 + sd); return c + V((d.x * R_, d.y * R_ * .86, d.z * R_)) * e, d
         for k in range(K):
             for i in range(N):
                 q = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)]; q = q[1:] if k == 0 else q[:3] if k == K - 1 else q; m.face([v for v, _ in q], (240, 232, 216), [d for _, d in q])
     m.reg = None
-    for i in range(46):                                    # single flowers and leaves standing a little off the clumps
-        z = g.uniform(-.95, 1); a = i * 2.4; d = V((math.sqrt(1 - z * z) * math.cos(a), z, math.sqrt(1 - z * z) * math.sin(a))); o = V((.03, 5.15, 0)) + V((d.x * 1.5, d.y * 1.3, d.z * 1.4)) * g.uniform(.94, 1.06); u = d.orthogonal().normalized(); w = d.cross(u); t = g.random() * 6.3; u, w = u * math.cos(t) + w * math.sin(t), w * math.cos(t) - u * math.sin(t); r = g.uniform(.09, .15)
+    n = i = 0
+    while n < 46:                                          # single flowers and leaves, each lying on the skin of a clump
+        x, y, z, R_ = CL[i % 7]; q = g.uniform(-.8, 1); a = i * 2.4; i += 1; d = V((math.sqrt(1 - q * q) * math.cos(a), q, math.sqrt(1 - q * q) * math.sin(a))); o = V((x, y, z)) + V((d.x * R_, d.y * R_ * .86, d.z * R_)) * (1 + .34 * noise.noise(d * 2.4 + V((x * 5, y * 3, z * 7)))) + d * .03
+        if any((o - V(c[:3])).length < c[3] * .95 for c in CL if c[:3] != (x, y, z)): continue
+        n += 1; u = d.orthogonal().normalized(); w = d.cross(u); t = g.random() * 6.3; u, w = u * math.cos(t) + w * math.sin(t), w * math.cos(t) - u * math.sin(t); r = g.uniform(.09, .15)
         col = g.choice([(222, 140, 112), (232, 176, 146), (206, 116, 96), (112, 128, 66), (92, 110, 54)]); m.face([o + (u * math.cos(k * 1.2566) + w * math.sin(k * 1.2566)) * r for k in range(5)], col, [d] * 5)
     m.reg = None; return m
 

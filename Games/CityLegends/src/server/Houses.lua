@@ -184,7 +184,7 @@ local function signFace(board: BasePart, face: Enum.NormalId, lot: IsleLayout.Lo
 	text(mid, "Walk up to claim this lot", 74, 34, 26, Color3.fromRGB(60, 62, 68), Enum.Font.GothamMedium)
 	text(mid, "Lot " .. lot.number .. "  ·  " .. tierRange(tier), 110, 30, 22, Color3.fromRGB(110, 112, 118), Enum.Font.GothamBold)
 	local bottom = frame(246, 54, band)
-	text(bottom, "LEGENDS PROPERTIES", 6, 42, 30, ink, Enum.Font.GothamBlack)
+	text(bottom, "LEGENDS REALTY", 6, 42, 30, ink, Enum.Font.GothamBlack)
 	-- the thin white keyline inside the board's edge
 	local key = Instance.new("Frame")
 	key.BackgroundTransparency = 1

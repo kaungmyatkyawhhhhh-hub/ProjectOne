@@ -930,7 +930,7 @@ function PackKit.mid(w: number): (number, number)
 	end
 	local cam = workspace.CurrentCamera
 	local wide = if cam then cam.ViewportSize.X / PackKit.scaleNow() else 844
-	return 66, math.clamp(wide - 390, 280, w) -- (tiles to 254, the map from 116 before the right edge)
+	return 66, math.min(w, math.max(280, wide - 390)) -- (tiles to 254, the map from 116 before the right edge)
 end
 
 ---------------------------------------------------------------------
@@ -1003,8 +1003,11 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 		icon = PackKit.icon(kind, d, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pad + d / 2, WIN.bh * 0.49), ZIndex = 3, Parent = win })
 		pad += math.floor(d * 1.22)
 	end
-	local tw = math.floor(#title * WIN.text * 0.64 + WIN.bh * 0.3)
+	local tw = math.min(math.floor(#title * WIN.text * 0.64 + WIN.bh * 0.3), w - pad - math.floor(WIN.bh * 1.24)) -- (never under the X)
 	local word = PackKit.text(title, WIN.text, WIN.text * 0.23, { Name = "Title", TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, 0), Size = UDim2.fromOffset(tw, WIN.bh - math.floor(line * 0.8)), ZIndex = 3, Parent = win })
+	PackKit.fitLine(word, function()
+		return PackKit.textSize(WIN.text)
+	end, 12)
 	local x = PackKit.piece("red", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(math.floor(WIN.bh * 1.12), WIN.bh), ZIndex = 4, Parent = win }, "ImageButton")
 	PackKit.text("X", WIN.text * 1.1, WIN.text * 0.24, { Name = "Word", ZIndex = 5, Size = UDim2.new(1, 0, 1, -math.floor(line * 0.8)), Parent = x }):SetAttribute("NoLang", true)
 	if onClose then

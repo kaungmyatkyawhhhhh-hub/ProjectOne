@@ -34,7 +34,7 @@ while z > -900: w = random.choice((30, 42, 50)); house(-150 - random.uniform(0, 
 wall = mat("cw", col=(.5, .47, .4), cull=False); box(50, 0, -900, 50.8, 6.5, 40, wall)
 # the game's own street trees and vans
 bpy.ops.import_scene.gltf(filepath=G + "/imports/trees/broadleaf.glb"); tr = {o.name: o for o in bpy.context.selected_objects if o.type == "MESH"}
-at = image(G + "/imports/trees/tree_atlas.png"); lm = mat("leaf", at, vcol=True, rough=.85); nt = lm.node_tree; t = next(n for n in nt.nodes if n.type == "TEX_IMAGE"); mx = next(n for n in nt.nodes if n.type == "MIX_SHADER"); g = next(n for n in nt.nodes if n.type == "NEW_GEOMETRY"); th = nt.nodes.new("ShaderNodeMath"); th.operation = "LESS_THAN"; th.inputs[1].default_value = .5; nt.links.new(t.outputs["Alpha"], th.inputs[0]); mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MAXIMUM"; nt.links.new(th.outputs[0], mm.inputs[0]); nt.links.new(g.outputs["Backfacing"], mm.inputs[1]); nt.links.new(mm.outputs[0], mx.inputs[0])
+at = image(G + "/imports/trees/tree_atlas.png"); lm = mat("leaf", at, rough=.85); nt = lm.node_tree; t = next(n for n in nt.nodes if n.type == "TEX_IMAGE"); mx = next(n for n in nt.nodes if n.type == "MIX_SHADER"); g = next(n for n in nt.nodes if n.type == "NEW_GEOMETRY"); th = nt.nodes.new("ShaderNodeMath"); th.operation = "LESS_THAN"; th.inputs[1].default_value = .5; nt.links.new(t.outputs["Alpha"], th.inputs[0]); mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MAXIMUM"; nt.links.new(th.outputs[0], mm.inputs[0]); nt.links.new(g.outputs["Backfacing"], mm.inputs[1]); nt.links.new(mm.outputs[0], mx.inputs[0])
 for o in tr.values(): o.hide_render = True
 def tree(kind, x, z, k=3.0):
     s = tr[kind]; o = s.copy(); o.data = s.data.copy(); vc = o.data.color_attributes; 
@@ -50,11 +50,11 @@ def car(f, x, z, col, back=True):
         if m and "Paint" in m.name:
             for n in m.node_tree.nodes:
                 if n.type == "BSDF_PRINCIPLED": n.inputs["Base Color"].default_value = (*col, 1); n.inputs["Roughness"].default_value = .25
-    e.scale = (3, 3, 3); e.location = bl((x, 0, z)); e.rotation_euler = (0, 0, math.pi if back else 0)
-car("Traffic_A_probox.glb", 0, -62, (.66, .66, .64)); car("Traffic_C_hiace.glb", -12, -96, (.55, .57, .6)); car("Traffic_H_carry.glb", -12, -190, (.1, .16, .3)) 
+    e.scale = (3, 3, 3); e.location = bl((x, 0, z)); e.rotation_euler = (0, 0, 0 if back else math.pi)
+car("Traffic_A_probox.glb", 0, -62, (.66, .66, .64)); car("Traffic_C_hiace.glb", -12, -96, (.55, .57, .6)); car("Traffic_H_carry.glb", -12, -190, (.1, .16, .3)); car("Traffic_D_ybs.glb", -48, -150, (.5, .08, .06), False)
 # power poles with their bundles
 pm = mat("pole", col=(.42, .41, .38), cull=False); wm = mat("wire", col=(.02, .02, .02), cull=False); prev = None
-for i, z in enumerate(range(30, -900, -105)):
+for i, z in enumerate(range(-14, -900, -105)):
     box(10, 0, z - .5, 11, 30, z + .5, pm); box(7.5, 27, z - .2, 13.5, 27.5, z + .2, pm)
     if prev is not None:
         for (x, y, r) in ((8, 27.8, .06), (13, 27.8, .06), (10.6, 21, .22), (10.4, 19.6, .15)):
@@ -83,6 +83,6 @@ else:
 if shot == "walk": cam((13, 5.4, bz + 34), (bx - 1, 17, bz), 62)
 else: cam((-1, 4.2, 6), (12, 13, -100), 55)
 S.view_settings.view_transform = "Filmic"; vt = S.view_settings
-os.makedirs(out, exist_ok=True); s = S; s.render.engine = "CYCLES"; s.cycles.samples = 48; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = 1280, 640; s.cycles.transparent_max_bounces = 16; s.render.threads_mode = "FIXED"; s.render.threads = 6
+os.makedirs(out, exist_ok=True); s = S; s.render.engine = "CYCLES"; s.cycles.samples = 48; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = 1280, 640; s.cycles.transparent_max_bounces = 48; s.render.threads_mode = "FIXED"; s.render.threads = 6
 s.view_settings.look = "Medium High Contrast"; s.view_settings.exposure = .35 if not night else .1
 s.render.filepath = os.path.join(out, f"{shot}_{when}.png"); bpy.ops.render.render(write_still=True)

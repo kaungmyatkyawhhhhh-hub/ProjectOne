@@ -356,6 +356,10 @@ function UI.toast(text: string, color: Color3?)
 	toast.TextColor3 = color or Theme.Text
 	-- (24 Dec) under the LOOT card while one is up
 	toast.Position = UDim2.fromOffset(0, if not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
+	-- (over an open window: a dark back, so its words don't mix with the window's)
+	toast.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
+	toast.BackgroundTransparency = if UI.modalOpen then 0.1 else 1
+	toast.TextYAlignment = if UI.modalOpen then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
 	toast.Visible = true
 	toast.TextTransparency = 0
 	Pack.hop(toast, 0.9)
@@ -363,7 +367,7 @@ function UI.toast(text: string, color: Color3?)
 	edge.Transparency = 0
 	task.delay(2.2, function()
 		if my == toastToken then
-			tween(toast, 0.4, { TextTransparency = 1 })
+			tween(toast, 0.4, { TextTransparency = 1, BackgroundTransparency = 1 })
 			tween(edge, 0.3, { Transparency = 1 })
 		end
 	end)

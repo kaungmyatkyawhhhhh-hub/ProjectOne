@@ -633,8 +633,8 @@ end
 
 -- (24 Dec 2026) the free cars' pictures: renders of our own debadged cars (tools/ui_pack/render_shop_car.py)
 MenuPages.STARTER_ART = {
-	nisun_350z = "@z33",
-	bnw_330i_g20 = "@g20",
+	nisun_350z = "rbxassetid://95516420518313",
+	bnw_330i_g20 = "rbxassetid://104768746987587",
 	toyoka_ae86 = "rbxassetid://87894453944545",
 }
 
