@@ -438,6 +438,7 @@ function MarketKit.window(o)
 		DisplayOrder = 50,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		ClipToDeviceSafeArea = false,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
 	win.gui = gui

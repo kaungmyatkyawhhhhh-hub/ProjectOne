@@ -217,7 +217,6 @@ def draw(g, cr, c):
 
 
 # ---- edge-on cards against the sky: found and turned
-LONE = 1.45                                        # metres to the fifth neighbour: farther than this a spray hangs alone
 CELL, GX, GY = 0.02, 150, 130
 
 
@@ -257,76 +256,82 @@ def on_card(Q, u, v):
     return lo + (hi - lo) * v[None, :, None]
 
 
-def comb(cr, cards, r, most, passes=7):
-    """turns every card that shows edge-on against the sky from somewhere; the last passes take the ones out that cannot be
-    hidden, down to `most` cards. Returns the count per pass"""
+def comb(cr, cards, r, most, passes=6):
+    """turns or lowers every card that shows from somewhere as a needle (edge-on against the sky) or as an ear (a whole spray
+    that stands out of the crown on its own); the last passes take the worst ones out, down to `most` cards.
+    Returns the count of such cards per pass"""
     V = Views()
-    fu, fv = grid(12, 7, 0.80)
-    eu, ev = grid(5, 4, 1.0)
+    n = len(V.eye)
+    full, few = grid(12, 7, 0.80), grid(6, 4, 1.0)
+    row = np.arange(n)[:, None, None]
     log = []
 
-    def facing(Q, F):
-        mid = Q.mean(1)
-        d = V.eye[:, None] - mid[None]
-        return (d / np.linalg.norm(d, axis=2)[..., None] * F[None]).sum(2)
+    def shape(cs):
+        G = [corners(cr, c) for c in cs]
+        Q = np.array([[tuple(k) for k in g[0]] for g in G])
+        d = V.eye[:, None] - Q.mean(1)[None]
+        return Q, (d / np.linalg.norm(d, axis=2)[..., None] * np.array([tuple(g[2]) for g in G])[None]).sum(2)
 
-    def score(Q, F, cover):
-        """per card: how much of it hangs in the sky while it is seen nearly edge-on, summed over the views"""
-        D = facing(Q, F)
-        I = V.cells(on_card(Q, eu, ev))
-        k = np.arange(len(V.eye))[:, None, None]
-        bare = (cover[k, np.maximum(I, 0)] == 0) & (I >= 0)
-        return (bare.mean(2) * ((D > 0) & (D < 0.42))).sum(0)
+    def splat(Q, D):
+        """the cells a card fills, for the views that see it well (views * (gx * gy) + cell)"""
+        I = V.cells(on_card(Q, *full))
+        I = np.where((I >= 0) & (D[..., None] > 0.45), I + row * (GX * GY), -1)
+        return I
+
+    def score(Q, D, cover):
+        I = V.cells(on_card(Q, *few))
+        bare = ((cover[np.maximum(I, 0) + row * (GX * GY)] == 0) & (I >= 0)).mean(2)
+        return (bare * ((D > 0) & (D < 0.42)) + 1.6 * np.maximum(0, bare - 0.5) * (D >= 0.42)).sum(0)
 
     for it in range(passes + 1):
-        G = [corners(cr, c) for c in cards]
-        Q = np.array([[tuple(k) for k in g[0]] for g in G])
-        F = np.array([tuple(g[2]) for g in G])
-        D = facing(Q, F)
-        I = V.cells(on_card(Q, fu, fv))
-        cover = np.zeros((len(V.eye), GX * GY), np.int32)
-        for v in range(len(V.eye)):
-            i = I[v][D[v] > 0.45].ravel()
-            np.add.at(cover[v], i[i >= 0], 1)
-        sc = score(Q, F, cover)
+        Q, D = shape(cards)
+        I = splat(Q, D)
+        cover = np.zeros(n * GX * GY, np.int32)
+        np.add.at(cover, I[I >= 0], 1)
+        sc = np.zeros(len(cards))
+        own = [I[:, i][I[:, i] >= 0] for i in range(len(cards))]
+        for i in range(len(cards)):                                 # each card against the others
+            np.subtract.at(cover, own[i], 1)
+            sc[i] = score(Q[i:i + 1], D[:, i:i + 1], cover)[0]
+            np.add.at(cover, own[i], 1)
+        log.append(int((sc > 0.6).sum()))
         worst = [i for i in np.argsort(-sc) if cards[i][6] != "end"]     # (a branch end always keeps its leaves)
-        log.append(int((sc > 0.25).sum()))
         if it == passes:
             for i in sorted(worst[:max(0, len(cards) - most)], reverse=True):
                 del cards[i]
             break
-        if it >= passes - 3 and len(cards) > most:                  # a third of the surplus each time, the worst first
+        gone = set()
+        if it >= passes - 3 and len(cards) > most:                  # a part of the surplus each time, the worst first
             gone = set(worst[:max(1, (len(cards) - most) // (passes - it))])
-        else:
-            gone = set()
         for i in np.argsort(-sc):
             if sc[i] < 0.12:
                 break
             c = cards[i]
+            if i in gone:
+                np.subtract.at(cover, own[i], 1)
+                continue
             az, el = math.atan2(c[2].y, c[2].x), math.asin(max(-1, min(1, c[2].normalized().z)))
-            tries = []
-            for _ in range(18):
-                a, e = az + r.uniform(-1.0, 1.0), el + r.uniform(-0.35, 0.35)
-                lim = (-1.05, -0.45) if c[6] == "under" else (-0.55, 0.16)
-                e = max(lim[0], min(lim[1], e))
+            end = c[6] == "end"
+            lim = (-1.05, -0.45) if c[6] == "under" else (-0.55, 0.16)
+            tries = [c]
+            for _ in range(20):
+                a, e = az + r.uniform(-1.0, 1.0) * (0.4 if end else 1), max(lim[0], min(lim[1], el + r.uniform(-0.35, 0.35)))
                 face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
                 up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
-                inw = Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * (0 if c[6] == "end" else r.choice((0, 0, 0.06)))
-                tries.append([c[0], c[1] + inw - Vector((0, 0, r.choice((0, 0.15, 0.3)))), face, up, c[4], c[5], c[6]])
-            T = [corners(cr, t) for t in tries]
-            ts = score(np.array([[tuple(k) for k in t[0]] for t in T]), np.array([tuple(t[2]) for t in T]), cover)
+                move = Vector((0, 0, 0)) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0.06, 0.12)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.45))))
+                tries.append([c[0], c[1] + move, face, up, c[4], c[5], c[6]])
+            np.subtract.at(cover, own[i], 1)
+            q, d = shape(tries)
+            ts = score(q, d, cover)
             k = int(np.argmin(ts))
-            if ts[k] < sc[i] * 0.8:
+            if ts[k] < ts[0] * 0.85:
                 cards[i] = tries[k]
+            else:
+                k = 0
+            j = splat(q[k:k + 1], d[:, k:k + 1])
+            np.add.at(cover, j[j >= 0], 1)
         for i in sorted(gone, reverse=True):
             del cards[i]
-        # a spray that hangs on its own moves in to its neighbours
-        P = np.array([tuple(c[1]) for c in cards])
-        for i, c in enumerate(cards):
-            d = np.linalg.norm(P - P[i], axis=1)
-            k = np.argsort(d)[1:6]
-            if d[k[-1]] > LONE and c[6] != "end":
-                c[1] = c[1].lerp(Vector(P[k].mean(0)), min(0.6, 1 - LONE / d[k[-1]] + 0.15))
     # no two cards on one plane (flicker)
     for i in range(len(cards)):
         for j in range(i):
@@ -353,13 +358,13 @@ def clump(cards, r, cr, p, n, s, look="out"):
     """three crossed cards round p that look outwards (n), two of them 46 degrees left and right; on the roof they look all the way round. Hardly
     any roll: a rolled card seen edge-on sticks its far corner out of the crown as a spike; a level one stays behind the
     dome-shaped card that crosses it"""
-    roof = n.z > 0.80
+    roof = n.z > 0.80 or look == "end"                             # (single-sided cards: a branch end needs leaves to every side)
     az = math.atan2(n.y, n.x) + r.uniform(-0.35, 0.35) if not roof else r.uniform(0, 6.28)
     k = r.uniform(0.94, 1.06)
     odd = r.choice((-1, 1))
     for j in (-1, 0, 1):
         a = az + (j * math.radians(120) if roof else math.radians((-46, 22 * odd, 46)[j + 1])) + r.uniform(-0.14, 0.14)
-        el = math.radians((9 if roof else -20 + 30 * max(0.0, n.z)) + r.uniform(-7, 7))     # (from the road one always looks up)
+        el = math.radians((-16 if look == "end" else 9 if roof else -20 + 30 * max(0.0, n.z)) + r.uniform(-7, 7))     # (from the road one always looks up)
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
         up = Vector((0, 0, -1 if n.z < -0.08 else 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.13, 0.13)   # (the hem hangs)
         if n.z < (-0.08 if s["top_s"][0][0] == "f" else 0.05):
@@ -452,8 +457,9 @@ def build(name):
         h = max(0.3, p.z - a.z)
         m = Vector((a.x + (p.x - a.x) * 0.38, a.y + (p.y - a.y) * 0.38, a.z + h * 0.72)) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0))
         q = bez(a, m, p, 3)
+        q[3] = q[2].lerp(q[3], 0.75)                              # (it stops inside its leaves)
         tube(wood, q, [0.15, 0.11, 0.075, 0.03], 3, seed=i)
-        ends.append((p, p - q[2]))
+        ends.append((q[3], q[3] - q[2]))
     seed = r.random()
 
     def leaves(step):
