@@ -298,7 +298,9 @@ function DayCycle.phase(hour: number?): string
 end
 
 -- (24 Dec 2026) low-end phones draw no shadows, so no roof kept the sun out: every floor indoors was white at noon.
--- On foot under a roof the sun is turned down, as the roof would do.
+-- On foot inside a building the sun is turned down, as the roof would do: a roof overhead and something on at least
+-- three of four sides (a flyover, an awning or a bus shelter is open on two).
+local SIDES = { Vector3.new(150, 55, 0), Vector3.new(-150, 55, 0), Vector3.new(0, 55, 150), Vector3.new(0, 55, -150) }
 local function underRoof(cam: Camera): boolean
 	if Lighting.GlobalShadows then
 		return false
@@ -308,8 +310,19 @@ local function underRoof(cam: Camera): boolean
 	if not hum or hum.SeatPart then
 		return false
 	end
-	local hit = workspace:Raycast(cam.CFrame.Position, Vector3.new(0, 80, 0))
-	return hit ~= nil and hit.Instance:IsA("BasePart") and hit.Instance.Transparency < 0.5 and hit.Instance.Material ~= Enum.Material.Glass
+	local at = cam.CFrame.Position
+	local hit = workspace:Raycast(at, Vector3.new(0, 80, 0))
+	local roof = hit and hit.Instance
+	if not roof or not roof:IsA("BasePart") or roof.Transparency >= 0.5 or roof.Material == Enum.Material.Glass then
+		return false
+	end
+	local n = 0
+	for _, d in SIDES do
+		if workspace:Raycast(at, d) then
+			n += 1
+		end
+	end
+	return n >= 3
 end
 
 function DayCycle.start()
