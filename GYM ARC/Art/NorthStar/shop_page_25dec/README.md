@@ -2,7 +2,7 @@
 tags: [gymarc, gui, northstar]
 ---
 # North Star page, 25 Dec 2026
-Owner on the page in the game (`owner_25dec_so_ugly.jpg`): "This is so ugly". New drawing: `NEW North Star page.jpg`. **Waiting for the owner's yes to the look.** The faults below are bugs and get fixed anyway.
+Owner on the page in the game (`owner_25dec_so_ugly.jpg`): "This is so ugly". New drawing: `NEW North Star page.jpg`. **Owner: "Yes, build it" (25 Dec), for the Christmas version, the star behind the head included.** Menus builds the window, lifting the body and the dragon.
 
 **Wrong now**
 - The brown block is the stand figure's head without face or hair; `LimitedShop.avatarCopy` clones `Gym.NorthStarStand.Mannequin`.
