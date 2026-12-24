@@ -66,7 +66,7 @@ local COLD = K.hex("#dfe8ff")
 local LAMPS = {
 	Key = { "SpotLight", Vector3.new(-15, 19, 27), Vector3.new(0, 2.5, 5), 60, 58, K.hex("#fff3e0"), 2.6 },
 	Fill = { "PointLight", Vector3.new(12, 9, 30), nil, 44, nil, COLD, 0.5 },
-	Rim = { "SpotLight", Vector3.new(15, 11, -5), Vector3.new(0, 1.5, 9), 42, 70, COLD, 2.4 },
+	Rim = { "SpotLight", Vector3.new(15, 11, -5), Vector3.new(0, 2, 4), 42, 78, COLD, 2.4 },
 	Inside = { "PointLight", Vector3.new(0, 5.5, -9), nil, 12, nil, COLD, 1.6 },
 	Door = { "SpotLight", Vector3.new(0, 6.5, -1.5), Vector3.new(0, 0, 12), 34, 120, COLD, 2.2 },
 }
@@ -180,7 +180,7 @@ local function stage(origin, crate, tint, tier)
 		local wall = block("Wall", Vector3.new(w[1], w[2], w[3]), CFrame.new(w[4], w[5], w[6]), BLACK, Enum.Material.Neon)
 		wall.CanQuery = true
 	end
-	-- wet concrete. It fades to black before its edge, so no line shows where it ends
+	-- wet concrete, black long before its edge: no line shows where the ground ends and the wall begins
 	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#5b5e66"), Enum.Material.Concrete)
 	if game:GetService("MaterialService"):FindFirstChild(CrateArt.floor) then
 		ground.MaterialVariant = CrateArt.floor
@@ -188,8 +188,8 @@ local function stage(origin, crate, tint, tier)
 		ground.Material, ground.Color = Enum.Material.SmoothPlastic, K.hex("#1b1c20")
 	end
 	local fade = new("SurfaceGui", { Name = "Fade", Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 4, LightInfluence = 0, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = ground })
-	local dark = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0), NumberSequenceKeypoint.new(0.65, 0.55), NumberSequenceKeypoint.new(1, 1) })
-	for i, e in ipairs({ { 0, 0, 0.28, 1 }, { 0, 0, 1, 0.28 }, { 1, 0, 0.28, 1 }, { 0, 1, 1, 0.28 } }) do
+	local dark = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(0.75, 0.6), NumberSequenceKeypoint.new(1, 1) })
+	for i, e in ipairs({ { 0, 0, 0.38, 1 }, { 0, 0, 1, 0.38 }, { 1, 0, 0.38, 1 }, { 0, 1, 1, 0.38 } }) do
 		new("Frame", { Name = "Edge", BackgroundColor3 = BLACK, BorderSizePixel = 0, AnchorPoint = Vector2.new(e[1], e[2]), Position = UDim2.fromScale(e[1], e[2]), Size = UDim2.fromScale(e[3], e[4]), Parent = fade }, {
 			new("UIGradient", { Rotation = (i - 1) * 90, Transparency = dark }),
 		})
