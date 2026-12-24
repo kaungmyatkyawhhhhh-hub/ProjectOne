@@ -66,7 +66,7 @@ function Daily.Start(ctx)
 		end
 		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, if M.Skin() then C.Orange else C.Gold)
 		local s = ctx.streak()
-		M.Text(streak, tostring(s), 62, 4, 22, 108)
+		if M.Skin() then M.Text(streak, tostring(s), 62, 11, 22, 94) else M.Text(streak, tostring(s), 62, 4, 22, 108) end
 		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
 		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
 		local name, picture = ctx.trainer()
@@ -80,8 +80,13 @@ function Daily.Start(ctx)
 		end
 		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
 		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
-		M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
-		M.Text(last, name, 25, 14, 192, 178, C.Coin)
+		if M.Skin() and #name > 11 then -- (a long name: two lines, clear of the card's sides)
+			M.Icon(last, if picture ~= "" then picture else "whistle", 32, 28, 142)
+			M.Text(last, name, 21, 18, 172, 170, nil, nil, { TextWrapped = true, Size = UDim2.fromOffset(170, 52) })
+		else
+			M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
+			M.Text(last, name, 25, 14, 192, 178, if M.Skin() then nil else C.Coin)
+		end
 		M.Icon(last, "coins", 42, 224, 58)
 		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end

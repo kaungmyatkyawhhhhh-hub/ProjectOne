@@ -6,8 +6,8 @@ local C = game:GetService("StarterPlayer").StarterPlayerScripts
 local SKIN = "(require(Shared.Config.GlowUI).On(\"IconWalk\") and require(Shared.Config.GlowUI).On(\"IconSkin\"))"
 local PATCH = {
 	{ S.Config.GlowUI, {
-		{ "	Tilt3D = false, -- the windows above hang in 3D and turn towards the mouse\n", "	Tilt3D = false, -- the windows above hang in 3D and turn towards the mouse\n	IconSkin = false, -- the bright look of all of them: coloured cards in one dark window\n",
-			"	Tilt3D = true, -- the windows above hang in 3D and turn towards the mouse\n", "	Tilt3D = true, -- the windows above hang in 3D and turn towards the mouse\n	IconSkin = false, -- the bright look of all of them: coloured cards in one dark window\n" },
+		{ "	Tilt3D = false, -- the windows above hang in 3D and turn towards the mouse\n", "	Tilt3D = false, -- the windows above hang in 3D and turn towards the mouse\n	IconSkin = false, -- the bright look of all of them: coloured cards in one dark window\n	IconLive = false, -- (bright look) your live character on the Shop's VIP card; off = your head picture with the crown\n",
+			"	Tilt3D = true, -- the windows above hang in 3D and turn towards the mouse\n", "	Tilt3D = true, -- the windows above hang in 3D and turn towards the mouse\n	IconSkin = false, -- the bright look of all of them: coloured cards in one dark window\n	IconLive = false, -- (bright look) your live character on the Shop's VIP card; off = your head picture with the crown\n" },
 	} },
 	{ S.UI.GlowStore, {
 		{ "	local tilt = nil -- (switch Tilt3D)\n", [[

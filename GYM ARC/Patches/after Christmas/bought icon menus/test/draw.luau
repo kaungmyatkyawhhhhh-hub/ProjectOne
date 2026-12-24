@@ -118,7 +118,7 @@ local function req(n)
 		for k in { NumberRange = 1, Instance = 1, UDim2 = 1, UDim = 1, Vector2 = 1, Vector3 = 1, Color3 = 1, CFrame = 1, Enum = 1, Rect = 1, Font = 1, NumberSequence = 1, NumberSequenceKeypoint = 1, ColorSequence = 1, ColorSequenceKeypoint = 1 } do env[k] = roblox[k] end
 		env.Enum = setmetatable({ Font = {} }, { __index = roblox.Enum })
 		env.TweenInfo = { new = function() return {} end }
-		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()")), { environment = env, injectGlobals = true, debugName = n.Name })()
+		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()"):gsub("(%w+):IsDescendantOf%(game%)", "%1.Parent")), { environment = env, injectGlobals = true, debugName = n.Name })()
 	end
 	return n.value
 end
@@ -140,7 +140,7 @@ function Art.Get(n) local id = real(n) say(id ~= nil and id ~= "", "no picture c
 -------------------------------------------------------------- boxes
 local function boxes(gui)
 	local list = {}
-	local function walk(item, x, y, w, h, k, clip, depth, path)
+	local function walk(item, x, y, w, h, k, clip, depth, path, lean)
 		for _, c in item:GetChildren() do
 			if not c:IsA("GuiObject") or not c.Visible then continue end
 			local s = 1
@@ -155,6 +155,7 @@ local function boxes(gui)
 			c:SetAttribute("AY", ay)
 			local row = { path = path .. "/" .. c.Name, class = c.ClassName, x = ax, y = ay, w = cw * k, h = ch * k, depth = depth, clip = clip }
 			if c:IsA("GuiButton") then row.tap = true end
+			if lean ~= 0 then row.lean = lean end -- (turned with its parent)
 			if c:IsA("TextLabel") then
 				local lim = c:FindFirstChildOfClass("UITextSizeConstraint")
 				row.text, row.size, row.wrap = c.Text, (if lim then lim.MaxTextSize else c.TextSize) * k * s, c.TextWrapped
@@ -180,12 +181,12 @@ local function boxes(gui)
 			table.insert(list, row)
 			local inner = clip
 			if c.ClipsDescendants then inner = { ax, ay, cw * k, ch * k } end
-			walk(c, 0, 0, cw / s, ch / s, k * s, inner, depth + 1, row.path)
+			walk(c, 0, 0, cw / s, ch / s, k * s, inner, depth + 1, row.path, lean + c.Rotation)
 		end
 	end
 	gui:SetAttribute("AX", 0)
 	gui:SetAttribute("AY", 0)
-	walk(gui, 0, 0, view.size.X, view.size.Y, 1, nil, 0, "")
+	walk(gui, 0, 0, view.size.X, view.size.Y, 1, nil, 0, "", 0)
 	return list
 end
 local SIZES = { small = { 667, 375, 0, 0, 208, 58 }, phone = { 844, 390, 47, 47, 255, 58 }, notch = { 874, 401, 62, 62, 270, 58 }, wide = { 932, 430, 59, 59, 267, 58 }, tablet = { 1024, 768, 0, 0, 104, 58 }, pc = { 1366, 768, 0, 0, 104, 58 }, big = { 1920, 1080, 0, 0, 104, 58 } }
@@ -380,6 +381,30 @@ do
 	picked, tab = items[1], "Passes"
 	shoot("shop_page", modal)
 	tapAll("shop_page", modal, { Back = "page none" })
+	if SKIN then -- the live character on the VIP card (switch IconLive)
+		say(GlowUI.Switch.IconLive == false, "IconLive is not off")
+		local G, me = req(ui.Glow), services.Players.LocalPlayer
+		local old, spawnWas, waitWas, dressed, made, waits = G.Avatar, fakeTask.spawn, fakeTask.wait, true, 0, 0
+		G.Avatar = function(v) made += 1 roblox.Instance.new("WorldModel").Parent = v end
+		me.HasAppearanceLoaded = function() return true end
+		me.Character = { FindFirstChild = function() return true end, FindFirstChildOfClass = function(_, c) return dressed or c ~= "Shirt" end }
+		fakeTask.spawn = function(fn) local ok, e = pcall(fn) if not ok and not tostring(e):find("enough") then say(false, "live: " .. tostring(e)) end end
+		fakeTask.wait = function() waits += 1 if waits % 40 == 0 then error("enough") end end
+		local function count() local n = 0 for _, d in modal.gui:GetDescendants() do if d:IsA("ViewportFrame") then n += 1 end end return n end
+		local function at_(t, p) modal.close() tab, picked = t, p modal.open() return count() end
+		say(at_("Passes") == 0 and made == 0, "live: a character with the switch off")
+		GlowUI.Switch.IconLive = true
+		say(at_("Passes") == 1, "live: not one character on Best")
+		for _, t in { "Auras", "Boosts", "Bundles" } do say(at_(t) == 0, "live: a character on " .. t) end
+		say(at_("Passes", items[1]) == 0, "live: a character on the item page")
+		at_("Passes") modal.close()
+		say(count() == 0, "live: still there with the Shop closed")
+		dressed = false
+		say(at_("Passes") == 0 and modal.gui:FindFirstChild("Crown", true) ~= nil, "live: shown before the clothes are on")
+		GlowUI.Switch.IconLive, G.Avatar, fakeTask.spawn, fakeTask.wait, me.Character = false, old, spawnWas, waitWas, nil
+		modal.close()
+		print("live character: one, on Best only, never without clothes (" .. made .. " made)")
+	end
 end
 -------------------------------------------------------------- the walking screen's tiles
 do

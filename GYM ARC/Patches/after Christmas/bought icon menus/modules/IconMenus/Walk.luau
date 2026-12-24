@@ -25,7 +25,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
 	local ring = M.Tint(face, look[3], s / 92, s, s)
 	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
-	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
+	local label = M.Text(face, look[2], s * (if M.Skin() then 0.23 else 0.25), -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
 	-- (an old script writes some words in capitals: XMAS)
 	label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end)
@@ -92,7 +92,6 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
 end
-local SLOT = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Green, BeastFormula = C.Orange, StaminaSupp = C.Purple }
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	local art = IconArt.Item[boostId or ""]
@@ -102,7 +101,7 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
 	end
 	if M.Skin() then
-		M.Slot(face, SLOT[boostId or ""] or C.Blue)
+		M.Slot(face, require(script.Parent.Items).Color[boostId or ""] or C.Blue) -- (the same colour as in Items)
 		count.TextStrokeTransparency = 1
 		count.ZIndex = 30001 -- (over the picture)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end

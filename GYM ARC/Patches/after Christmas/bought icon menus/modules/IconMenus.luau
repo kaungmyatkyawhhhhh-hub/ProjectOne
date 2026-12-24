@@ -22,7 +22,7 @@ M.Touch = 59 -- the smallest tap area: 44 real px on the smallest phone (667 x 3
 M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
 	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
 	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
-M.Rays, M.Dots, M.Live = true, true, true -- (bright look) light rays in a card, dots on the window, your own character on the VIP card: false = without
+M.Rays, M.Dots = true, true -- (bright look) light rays in a card, dots on the window: false = without
 function M.On(screen: string): boolean return GlowUI.On(if screen == "Tilt" then "Tilt3D" else "Icon" .. screen) end
 
 -- where the 844x390 stage goes on this screen (all in Glow.Root's units). A notch makes it a little smaller, so nothing sits under it
@@ -369,6 +369,20 @@ local function calmTop(stage: Frame, screen, k: number, left: number, spec, api)
 	Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
 	return close
 end
+-- (bright look) how wide a tab's word is, for letters 1 px high (Montserrat Black); an unknown word is guessed
+local WORD = { Best = 2.42, Auras = 3.17, Boosts = 3.7, Packs = 3.3, Bag = 2.12, Bars = 2.42, Ranks = 3.38, Gifts = 2.55, Workout = 4.88, Days = 2.67, Prizes = 3.3, Climb = 3.12, Present = 4.2, Saturday = 4.92 }
+local function wordOf(text: string): number return WORD[text] or #text * 0.62 end
+-- a tab is as wide as its word: 4 px stay free on both sides
+local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 46 + wordOf(text) * 15 end
+-- the thick white cross on the X button: two bars with a dark edge (plates, so it stays smooth when the window tilts)
+local function cross(face: Instance)
+	for _, p in ipairs({ { 34, 14, INK, 6.5 }, { 27, 7.5, M.Color.White, 3.4 } }) do
+		for _, turn in ipairs({ 45, -45 }) do
+			local bar = New("Frame", { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(p[1], p[2]), Rotation = turn }, face)
+			plate(bar, "Bar", p[4], 0, 0, 0, 0, p[3])
+		end
+	end
+end
 -- the bright look: the dark window behind everything, the title on its coloured band, the tabs, what you have (coins), X
 -- spec as in M.Window, and: color = the band's name in M.Color, have() -> "251K" (yours, beside the tabs)
 local function brightTop(stage: Frame, screen, k: number, left: number, spec, api)
@@ -383,7 +397,7 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	local last = if spec.have then 698 elseif spec.small then 680 elseif spec.hint then 640 else 780
 	local tabs = spec.tabs or {}
 	local wide, first = -3, x + 192
-	for _, tab in ipairs(tabs) do wide += (if spec.small then 75 elseif #tab.text < 7 then 95 else 120) + 3 end
+	for _, tab in ipairs(tabs) do wide += tabWidth(tab.text, spec.small) + 3 end
 	local thin = 1
 	if #tabs > 0 then
 		first = math.max(x + 70, math.min(first, last - wide))
@@ -405,18 +419,18 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	local on, tx = spec.tabs and spec.tab(), first
 	for _, tab in ipairs(tabs) do
 		local id = tab.id
-		local tw = (if spec.small then 75 elseif #tab.text < 7 then 95 else 120) * thin
+		local tw = tabWidth(tab.text, spec.small) * thin
 		local y, th = if spec.small then 3 elseif on == id then 7 else 10, if spec.small then 52 elseif on == id then 44 else 40
 		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() api.click() spec.pick(id) end)
 		if on == id then box(face, { r = 13, line = 3.5, fill = hex("#FFFFFF", "#E3E8F2"), lip = { 4, Color3.fromHex("#B9C2D3") }, down = 3, dim = 0.55 }) else box(face, { r = 13, line = 3, fill = hex("#66738F", "#3D475C"), light = 0.35 }) end
 		local color1, clear = if on == id then Color3.fromHex("#12151C") else nil, { TextStrokeTransparency = if on == id then 1 else 0.35 }
 		if spec.small then
 			M.Icon(face, tab.art, tw / 2 - 16.5, -1, 33)
-			M.Text(face, tab.text, 14, 1, 33, tw - 2, color1, nil, clear)
+			M.Text(face, tab.text, math.min(14, (tw - 19) / wordOf(tab.text)), 1, 33, tw - 2, color1, nil, clear)
 		else
-			local s = if thin < 0.97 then 21 else 29 * thin -- (the smallest phone: the word needs the room)
-			M.Icon(face, tab.art, 4, 13 - y + (29 - s) / 2, s)
-			M.Text(face, tab.text, 16, s + 5, 20 - y, tw - s - 11, color1, LEFT, clear)
+			local s = if thin < 0.97 then 21 else 28 -- (the smallest phone: the word needs the room)
+			M.Icon(face, tab.art, 5, 13 - y + (29 - s) / 2, s)
+			M.Text(face, tab.text, math.min(15, (tw - s - 18) / wordOf(tab.text)), s + 8, 21 - y, tw - s - 8, color1, LEFT, clear)
 		end
 		tx += tw + 3
 	end
@@ -427,7 +441,7 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	end
 	local close, face = M.Tap(stage, "Close", 787, 3, 52, 50, function() api.click() api.shut() end)
 	M.Plate(face, "red", 50)
-	Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(21, 21) })
+	cross(face)
 	return close
 end
 function M.Top(stage: Frame, screen, k: number, left: number, spec, api) return (if M.Skin() then brightTop else calmTop)(stage, screen, k, left, spec, api) end

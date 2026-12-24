@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (offline): the open music row on a phone folds by itself (gui-modern)
+- **Decision:** while the row is open on a screen under 1200 px, the tiles and the growth card step aside; after 8 s without a tap it folds.
+- **Reason:** the row covered them. Without the folding, a forgotten row would hide the growth card for good.
+- **Where:** `9_music.luau`: `MusicPlayerClient`, `UI/TopBar`, `UI/RightColumn`, player attribute `MusicOpen`.
+- **Checked:** offline: the old scripts fail 9 checks, the new ones pass. Not in Studio.
+- **Don't:** hide the growth card behind anything that can stay open forever.
+
 ## 24 Dec 2026 (offline): the bright menu look is one switch over v4841 (gui-modern)
 - **Decision:** `IconSkin` changes only the drawing in `UI/IconMenus`; places stay the same. In the Shop a PC gets the same window as a phone, bigger. Coin cards are purple.
 - **Reason:** one file to change after the owner's answer, and off must be exactly v4841. Gold coins on a gold card disappear.

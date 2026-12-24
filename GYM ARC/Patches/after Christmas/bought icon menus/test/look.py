@@ -57,7 +57,7 @@ FACE = {'panel': '#171a21', 'green': '#22b060', 'red': '#e0404e', 'solid': None,
 for f in sorted(glob.glob(src + '/*_*.json')):
     d = json.load(open(f)); name = os.path.basename(f)[:-5]; W, H = d['w'], d['h']
     if name == 'glow': continue
-    im = Image.new('RGBA', (round(W), round(H)), '#3a4250'); taps = []; words = []
+    im = Image.new('RGBA', (round(W), round(H)), '#3a4250'); taps = []; words = []; solid = []; plates = {}; near = []
     # (what is drawn first: Roblox goes by ZIndex among the children of one parent)
     kids = {}; order = []; stack = []
     for it in d['items']:
@@ -70,6 +70,7 @@ for f in sorted(glob.glob(src + '/*_*.json')):
     for it in flat:
         x, y, w, h = it['x'], it['y'], it['w'], it['h']; leaf = it['path'].split('/')[-1]
         c = it.get('clip')
+        if leaf == 'Ink' and w > 0: plates[it['path'][:-4]] = plates.get(it['path'][:-4], []) + [(x + 16 * it['slice'], y + 16 * it['slice'], w - 32 * it['slice'], h - 32 * it['slice'])]
         lay = Image.new('RGBA', im.size); dr = ImageDraw.Draw(lay); box = [x, y, x + max(w, 1), y + max(h, 1)]
         def col(hexa, clear): return ImageColor.getrgb('#' + hexa) + (round(255 * (1 - (clear or 0))),)
         img = it.get('image'); art = GLOW.get(img or '')
@@ -99,7 +100,10 @@ for f in sorted(glob.glob(src + '/*_*.json')):
             A = np.asarray(q.getchannel('A')).astype(float) * (1 - it['clear'])
             if round_:
                 m = Image.new('L', q.size); ImageDraw.Draw(m).rounded_rectangle([0, 0, W1 - 1, H1 - 1], round_[1] + round_[0] * min(W1, H1), fill=255); A *= np.asarray(m) / 255
-            q.putalpha(Image.fromarray(A.astype(np.uint8))); lay.paste(q, (round(x), round(y)))
+            q.putalpha(Image.fromarray(A.astype(np.uint8)))
+            if it.get('lean'): # (turned round its middle)
+                q = q.rotate(-it['lean'], expand=True, resample=Image.BICUBIC); lay.paste(q, (round(x + w / 2 - q.width / 2), round(y + h / 2 - q.height / 2)))
+            else: lay.paste(q, (round(x), round(y)))
         elif img and art and w > 0 and h > 0:
             if it.get('slice') and art in ('panel', 'ring', 'halo', 'green', 'red', 'ember'):
                 k = it['slice'] * 2; p = 30 * k; b = [x + p, y + p, x + w - p, y + h - p]; r = 16 * k
@@ -122,7 +126,7 @@ for f in sorted(glob.glob(src + '/*_*.json')):
             else:
                 s = min(w, h); q = p.resize((max(1, round(s)), max(1, round(s))), Image.LANCZOS)
                 if it['clear']: q.putalpha(q.getchannel('A').point(lambda v: round(v * (1 - it['clear']))))
-                lay.paste(q, (round(x + (w - s) / 2), round(y + (h - s) / 2)), q)
+                lay.paste(q, (round(x + (w - s) / 2), round(y + (h - s) / 2)), q); solid.append((x + (w - s) / 2, y + (h - s) / 2, np.asarray(q.getchannel('A')) > 128, it['path'], c))
         elif it.get('text'):
             t, size = it['text'], it['size']; rows = wraps(t, size, w) if it['wrap'] else t.split('\n'); real = size
             while real > 6 and (max(width(r, real) for r in rows) > w or len(rows) * real > h * 1.02 + 1.5):
@@ -131,10 +135,15 @@ for f in sorted(glob.glob(src + '/*_*.json')):
                 if real < size * .8 and real / 1.219 < 13: note('shrunk', name, f'"{t}" {size/1.219:.1f} -> {real/1.219:.1f} px')
                 if real / 1.219 < 9.5: note('tiny', name, f'"{t}" {real/1.219:.1f} px')
             if (it['clear'] or 0) < .6: words.append((t, x if it['align'] == 'Left' else x + w - max(width(r, real) for r in rows) if it['align'] == 'Right' else x + (w - max(width(r, real) for r in rows)) / 2, y + (h - len(rows) * real) / 2 + real * .15, max(width(r, real) for r in rows), len(rows) * real - real * .3, c))
+            near.append((*words[-1][:5], it['path'], c)) if words and words[-1][0] == t else None
             for i, r in enumerate(rows):
                 rw = width(r, real); tx = x if it['align'] == 'Left' else x + w - rw if it['align'] == 'Right' else x + (w - rw) / 2
                 ty = y + (h - len(rows) * real) / 2 + i * real + real * .5
-                dr.text((tx, ty), r, font=font(real / 1.219), fill=col(it['color'], it['clear']), anchor='lm', stroke_width=round(real * it['edge'][1]) if it.get('edge') else 0 if it['color'].lower() in ('12151c', '0f1115', '101216') or it.get('ink', ['', 0])[1] >= 1 else 1, stroke_fill=(11, 13, 18, 255) if it.get('edge') else (10, 12, 18, 200))
+                # (drawn 4 x as big and made smaller: at its own size the letters' widths round up to whole pixels and a word looks wider than it is)
+                sw = real * it['edge'][1] if it.get('edge') else 0 if it['color'].lower() in ('12151c', '0f1115', '101216') or it.get('ink', ['', 0])[1] >= 1 else 1; tw_ = math.ceil(rw + 2 * sw + 8); th_ = math.ceil(real * 1.6)
+                q = Image.new('RGBA', (tw_ * 4, th_ * 4)); ImageDraw.Draw(q).text((((tx % 1) + sw + 2) * 4, (th_ / 2 + ty % 1) * 4), r, font=font(real / 1.219 * 4), fill=col(it['color'], it['clear']), anchor='lm', stroke_width=round(sw * 4), stroke_fill=(11, 13, 18, 255) if it.get('edge') else (10, 12, 18, 200))
+                q = q.resize((tw_, th_), Image.LANCZOS); X, Y = math.floor(tx) - round(sw + 2), math.floor(ty) - th_ // 2
+                lay.alpha_composite(q.crop((max(0, -X), max(0, -Y), tw_, th_)), (max(0, X), max(0, Y))) if X < W and Y < H and X + tw_ > 0 and Y + th_ > 0 else None
             if c is None and (x < -1 or x + w > W + 1 or y < -4 or y + h > H + 4): note('outside', name, f'word "{t}"')
         if c:
             m = Image.new('L', im.size); ImageDraw.Draw(m).rectangle([c[0], c[1], c[0] + c[2], c[1] + c[3]], fill=255); lay = Image.composite(lay, Image.new('RGBA', im.size), m)
@@ -149,6 +158,19 @@ for f in sorted(glob.glob(src + '/*_*.json')):
             if b[0].startswith(a[0] + '/') or a[0].startswith(b[0] + '/'): continue
             ox = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]); oy = min(a[2] + a[4], b[2] + b[4]) - max(a[2], b[2])
             if ox > 0 and oy > 0 and ox * oy > .12 * min(a[3] * a[4], b[3] * b[4]): note('overlap', name, f'{a[0].split("/")[-1]} / {b[0].split("/")[-1]} {ox:.0f}x{oy:.0f}')
+    for t, x, y, w, h, path, c in near: # (bright look) 4 px free inside its plate's 3.5 px edge; in the Shop no word on a picture
+        up = path.rsplit('/', 1)[0]
+        while up and up not in plates: up = up.rsplit('/', 1)[0]
+        k = min(W / 844, 1.4) if W > 700 else W / 844
+        for p in plates.get(up, []):
+            if p[0] <= x + w / 2 <= p[0] + p[2] and p[1] <= y + h / 2 <= p[1] + p[3]:
+                room = min(x - p[0], p[0] + p[2] - x - w)
+                if room < 7.3 * k and t not in ('!', '?'): note('touches the edge', name, f'"{t}" {room / k - 3.5:.1f} px free')
+        if name.startswith('shop') and '/Body/' in path:
+            for a, b, m, q, c1 in solid:
+                if q.split('/Body/')[-1].split('/')[:2] != path.split('/Body/')[-1].split('/')[:2] or c1 != c: continue
+                x0, y0 = max(0, round(x - a)), max(0, round(y - b)); hit = m[y0:max(0, round(y + h - b)), x0:max(0, round(x + w - a))].sum()
+                if hit > 6: note('word on a picture', name, f'"{t}" {hit} px')
     for i, a in enumerate(words): # words on top of other words
         for b in words[i + 1:]:
             ox = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]); oy = min(a[2] + a[4], b[2] + b[4]) - max(a[2], b[2])
@@ -156,5 +178,5 @@ for f in sorted(glob.glob(src + '/*_*.json')):
     im.convert('RGB').save(os.path.join(out, name + '.png'))
 for k, v in total.items():
     print(f'== {k}: {len(v)}')
-    for l in sorted(set(v))[:40]: print('  ', l)
+    for l in sorted(set(v)): print('  ', l)
 print('PASS' if not total else 'LOOK')

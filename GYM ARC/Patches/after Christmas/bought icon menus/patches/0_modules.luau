@@ -68,7 +68,7 @@ M.Touch = 59 -- the smallest tap area: 44 real px on the smallest phone (667 x 3
 M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
 	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
 	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
-M.Rays, M.Dots, M.Live = true, true, true -- (bright look) light rays in a card, dots on the window, your own character on the VIP card: false = without
+M.Rays, M.Dots = true, true -- (bright look) light rays in a card, dots on the window: false = without
 function M.On(screen: string): boolean return GlowUI.On(if screen == "Tilt" then "Tilt3D" else "Icon" .. screen) end
 
 -- where the 844x390 stage goes on this screen (all in Glow.Root's units). A notch makes it a little smaller, so nothing sits under it
@@ -415,6 +415,20 @@ local function calmTop(stage: Frame, screen, k: number, left: number, spec, api)
 	Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
 	return close
 end
+-- (bright look) how wide a tab's word is, for letters 1 px high (Montserrat Black); an unknown word is guessed
+local WORD = { Best = 2.42, Auras = 3.17, Boosts = 3.7, Packs = 3.3, Bag = 2.12, Bars = 2.42, Ranks = 3.38, Gifts = 2.55, Workout = 4.88, Days = 2.67, Prizes = 3.3, Climb = 3.12, Present = 4.2, Saturday = 4.92 }
+local function wordOf(text: string): number return WORD[text] or #text * 0.62 end
+-- a tab is as wide as its word: 4 px stay free on both sides
+local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 46 + wordOf(text) * 15 end
+-- the thick white cross on the X button: two bars with a dark edge (plates, so it stays smooth when the window tilts)
+local function cross(face: Instance)
+	for _, p in ipairs({ { 34, 14, INK, 6.5 }, { 27, 7.5, M.Color.White, 3.4 } }) do
+		for _, turn in ipairs({ 45, -45 }) do
+			local bar = New("Frame", { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(p[1], p[2]), Rotation = turn }, face)
+			plate(bar, "Bar", p[4], 0, 0, 0, 0, p[3])
+		end
+	end
+end
 -- the bright look: the dark window behind everything, the title on its coloured band, the tabs, what you have (coins), X
 -- spec as in M.Window, and: color = the band's name in M.Color, have() -> "251K" (yours, beside the tabs)
 local function brightTop(stage: Frame, screen, k: number, left: number, spec, api)
@@ -429,7 +443,7 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	local last = if spec.have then 698 elseif spec.small then 680 elseif spec.hint then 640 else 780
 	local tabs = spec.tabs or {}
 	local wide, first = -3, x + 192
-	for _, tab in ipairs(tabs) do wide += (if spec.small then 75 elseif #tab.text < 7 then 95 else 120) + 3 end
+	for _, tab in ipairs(tabs) do wide += tabWidth(tab.text, spec.small) + 3 end
 	local thin = 1
 	if #tabs > 0 then
 		first = math.max(x + 70, math.min(first, last - wide))
@@ -451,18 +465,18 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	local on, tx = spec.tabs and spec.tab(), first
 	for _, tab in ipairs(tabs) do
 		local id = tab.id
-		local tw = (if spec.small then 75 elseif #tab.text < 7 then 95 else 120) * thin
+		local tw = tabWidth(tab.text, spec.small) * thin
 		local y, th = if spec.small then 3 elseif on == id then 7 else 10, if spec.small then 52 elseif on == id then 44 else 40
 		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() api.click() spec.pick(id) end)
 		if on == id then box(face, { r = 13, line = 3.5, fill = hex("#FFFFFF", "#E3E8F2"), lip = { 4, Color3.fromHex("#B9C2D3") }, down = 3, dim = 0.55 }) else box(face, { r = 13, line = 3, fill = hex("#66738F", "#3D475C"), light = 0.35 }) end
 		local color1, clear = if on == id then Color3.fromHex("#12151C") else nil, { TextStrokeTransparency = if on == id then 1 else 0.35 }
 		if spec.small then
 			M.Icon(face, tab.art, tw / 2 - 16.5, -1, 33)
-			M.Text(face, tab.text, 14, 1, 33, tw - 2, color1, nil, clear)
+			M.Text(face, tab.text, math.min(14, (tw - 19) / wordOf(tab.text)), 1, 33, tw - 2, color1, nil, clear)
 		else
-			local s = if thin < 0.97 then 21 else 29 * thin -- (the smallest phone: the word needs the room)
-			M.Icon(face, tab.art, 4, 13 - y + (29 - s) / 2, s)
-			M.Text(face, tab.text, 16, s + 5, 20 - y, tw - s - 11, color1, LEFT, clear)
+			local s = if thin < 0.97 then 21 else 28 -- (the smallest phone: the word needs the room)
+			M.Icon(face, tab.art, 5, 13 - y + (29 - s) / 2, s)
+			M.Text(face, tab.text, math.min(15, (tw - s - 18) / wordOf(tab.text)), s + 8, 21 - y, tw - s - 8, color1, LEFT, clear)
 		end
 		tx += tw + 3
 	end
@@ -473,7 +487,7 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	end
 	local close, face = M.Tap(stage, "Close", 787, 3, 52, 50, function() api.click() api.shut() end)
 	M.Plate(face, "red", 50)
-	Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(21, 21) })
+	cross(face)
 	return close
 end
 function M.Top(stage: Frame, screen, k: number, left: number, spec, api) return (if M.Skin() then brightTop else calmTop)(stage, screen, k, left, spec, api) end
@@ -651,7 +665,7 @@ function Daily.Start(ctx)
 		end
 		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, if M.Skin() then C.Orange else C.Gold)
 		local s = ctx.streak()
-		M.Text(streak, tostring(s), 62, 4, 22, 108)
+		if M.Skin() then M.Text(streak, tostring(s), 62, 11, 22, 94) else M.Text(streak, tostring(s), 62, 4, 22, 108) end
 		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
 		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
 		local name, picture = ctx.trainer()
@@ -665,8 +679,13 @@ function Daily.Start(ctx)
 		end
 		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
 		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
-		M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
-		M.Text(last, name, 25, 14, 192, 178, C.Coin)
+		if M.Skin() and #name > 11 then -- (a long name: two lines, clear of the card's sides)
+			M.Icon(last, if picture ~= "" then picture else "whistle", 32, 28, 142)
+			M.Text(last, name, 21, 18, 172, 170, nil, nil, { TextWrapped = true, Size = UDim2.fromOffset(170, 52) })
+		else
+			M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
+			M.Text(last, name, 25, 14, 192, 178, if M.Skin() then nil else C.Coin)
+		end
 		M.Icon(last, "coins", 42, 224, 58)
 		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
@@ -751,6 +770,8 @@ local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt
 	["Holds up to"] = "barbell" }
 
 local SHORT = { TitanSerum = "Titan", MonsterMix = "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
+-- (bright look) each food has its own colour, here and in the item bar
+Items.Color = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Purple, BeastFormula = C.Red, StaminaSupp = C.Green, ElitePreWorkout = C.Orange, GainsSupp = C.Gold }
 local function boostOf(entry): string? return string.match(entry.key, "^boost:(.+)$") end
 function Items.Name(entry): string return SHORT[boostOf(entry) or ""] or entry.name or "" end
 
@@ -785,6 +806,8 @@ function Items.Start(ctx)
 	for _, tab in ipairs(ctx.tabs) do table.insert(tabs, { id = tab.id, text = WORD[tab.id] or tab.text, art = ART[tab.id] }) end
 
 	local function colorOf(entry): Color3
+		local own = if M.Skin() then Items.Color[boostOf(entry) or ""] else nil
+		if own then return own end
 		if entry.glow then return entry.glow end
 		if entry.tier and entry.tier.color then return entry.tier.color end
 		if entry.rank then return Color3.fromHex(entry.rank.color or "#4AA3FF") end
@@ -879,12 +902,12 @@ function Items.Start(ctx)
 				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
 				picture(face, entry, 30, 6, 104)
 				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet else nil)
-				if entry.count then M.Text(face, "x" .. entry.count, 22, 96, 8, 60, nil, Enum.TextXAlignment.Right)
+				if entry.count then M.Text(face, "x" .. entry.count, 22, if M.Skin() then 94 else 96, 8, 60, nil, Enum.TextXAlignment.Right)
 				elseif entry.equipped then M.Icon(face, "check", 122, 6, 36) end
 			end
 			grid.CanvasPosition = at
 			-- the one you tapped
-			local face = M.Card(stage, "Picked", 552, 66, 276, 307, colorOf(now), nil, nil, { at = { 138, 50 } })
+			local face = M.Card(stage, "Picked", 552, 66, 276, 307, if M.Skin() then C.Orange else colorOf(now), nil, nil, { at = { 138, 50 } })
 			picture(face, now, 76, -12, 124)
 			M.Text(face, Items.Name(now), 30, 16, 110, 244)
 			local f = facts(now)
@@ -1053,7 +1076,7 @@ function More.Start(ctx)
 				end)
 				M.Tint(face, item.color, nil, w, 108)
 				M.Icon(face, item.art, w / 2 - 42, -12, 84, { ImageTransparency = if item.off then 0.55 else 0 })
-				M.Text(face, item.word, if cols == 7 then 19 else 22, 4, 80, w - 8)
+				M.Text(face, item.word, if cols == 7 then 19 else 22, if M.Skin() then 9 else 4, 80, if M.Skin() then w - 18 else w - 8)
 				if item.dot then M.Dot(face, w - 17, -8, if (item.count or 0) > 0 then tostring(math.min(item.count, 99)) else nil) end
 			end
 			local invite = footOf("InviteFriends")
@@ -1109,7 +1132,7 @@ function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: numb
 	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.5, box * 0.46, box * 0.48) end
 	return image
 end
--- your own character, live, with its clothes on (bright look, the VIP card). Until its clothes have loaded, and when anything is missing, your head picture stays
+-- your own character, live, with its clothes on (bright look, the VIP card, switch IconLive: the only live 3D picture in the menus). One character, only while the Best tab shows; one idle clip, the same as in My Body. Until its clothes have loaded, and when anything is missing, your head picture stays
 local function live(parent: Instance, instead: GuiObject, x: number, y: number, w: number, h: number)
 	local Glow = require(script.Parent.Parent.Glow)
 	local player = game:GetService("Players").LocalPlayer
@@ -1135,7 +1158,7 @@ end
 -- (bright look) the VIP card, 306 x 308
 function Shop.Vip(card: GuiObject, entry, picture, buy)
 	local head = picture(card, entry, 153, 160, 190)
-	if M.Live and head then live(card, head, 6, 66, 294, 190) end
+	if M.On("Live") and head then live(card, head, 6, 66, 294, 190) end
 	M.Text(card, "VIP", 50, 12, 14, 110, nil, LEFT, { Rotation = -6 })
 	M.Icon(card, "coins", 222, 8, 58)
 	M.Text(card, "+25%", 26, 204, 66, 94, C.Coin)
@@ -1149,17 +1172,27 @@ function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number
 	local face = require(script.Parent.Parent.Glow).New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(236, 150 + more) }, card)
 	require(script.Parent.Parent.Glow).New("UIScale", { Scale = k }, face)
 	local skin = M.Skin()
-	local image = if skin then picture(face, 59, 47 + mid, 114) else picture(face, 57, 51 + mid, 104)
+	local image = if skin then picture(face, if entry.item.key == "AutoLift" then 48 else 52, 48 + mid, if entry.item.key == "AutoLift" then 92 else 100) else picture(face, 57, 51 + mid, 104)
 	if owned and image then image.ImageTransparency = 0.35 end
 	local words = Shop.Words[entry.item.key]
-	if words and words[3] then
+	if skin then -- (the picture ends at 102, the words stand in the middle of the rest: 107 to 229)
+		if words and words[3] then
+			M.Text(face, words[1], 46, 107, 8 + mid, 122)
+			M.Text(face, words[2], 24, 107, 60 + mid, 122)
+		else
+			local first = if words then words[1] else name
+			local two = string.find(first, " ", 1, true) ~= nil and #first > 9
+			M.Text(face, first, if two then 21 else 24, 107, (if two then 8 else 22) + mid, 122, nil, nil, if two then { TextWrapped = true, Size = UDim2.fromOffset(122, 52) } else nil)
+			if words then M.Text(face, words[2], 17, 107, 55 + mid, 122)
+			else M.Text(face, line, 14.5, 108, (if two then 60 else 52) + mid, 120, C.White, nil, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(120, 38) }) end
+		end
+	elseif words and words[3] then
 		M.Text(face, words[1], 46, 108, 8 + mid, 122)
-		M.Text(face, words[2], 24, 108, 60 + mid, 122, if skin then nil else words[3])
+		M.Text(face, words[2], 24, 108, 60 + mid, 122, words[3])
 	else
 		local two = string.find(if words then words[1] else name, " ", 1, true) ~= nil and #(if words then words[1] else name) > 9
 		M.Text(face, if words then words[1] else name, 24, 110, (if two then 8 else 20) + mid, 120, nil, LEFT, if two then { TextWrapped = true, Size = UDim2.fromOffset(120, 50) } else nil)
-		if skin and words then M.Text(face, words[2], 20, 107, 54 + mid, 124)
-		else M.Text(face, if words then words[2] else line, 16, 114, (if two then (if skin then 60 else 62) else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) }) end
+		M.Text(face, if words then words[2] else line, 16, 114, (if two then 62 else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) })
 	end
 	if owned then M.Text(face, "Yours!", 24, 12, 110 + more, 212, C.Green) elseif skin then buy(face, 13, 101 + more, 210, 42) else buy(face, 12, 104 + more, 212, 38) end
 end
@@ -1389,7 +1422,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
 	local ring = M.Tint(face, look[3], s / 92, s, s)
 	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
-	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
+	local label = M.Text(face, look[2], s * (if M.Skin() then 0.23 else 0.25), -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
 	-- (an old script writes some words in capitals: XMAS)
 	label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end)
@@ -1456,7 +1489,6 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
 end
-local SLOT = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Green, BeastFormula = C.Orange, StaminaSupp = C.Purple }
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	local art = IconArt.Item[boostId or ""]
@@ -1466,7 +1498,7 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
 	end
 	if M.Skin() then
-		M.Slot(face, SLOT[boostId or ""] or C.Blue)
+		M.Slot(face, require(script.Parent.Items).Color[boostId or ""] or C.Blue) -- (the same colour as in Items)
 		count.TextStrokeTransparency = 1
 		count.ZIndex = 30001 -- (over the picture)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
@@ -1518,7 +1550,7 @@ function Xmas.Start(ctx)
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
 				end, { calm = not hot, at = { 43, 24 } })
 				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
-				M.Text(face, tostring(day), 17, 7, 6, 40, nil, LEFT)
+				M.Text(face, tostring(day), 17, if M.Skin() then 9 else 7, 6, 40, nil, LEFT)
 				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
 				elseif state == "claimed" then M.Icon(face, "check", 38, 30, 38) end
 			end

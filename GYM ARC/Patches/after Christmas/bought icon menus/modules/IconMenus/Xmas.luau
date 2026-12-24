@@ -38,7 +38,7 @@ function Xmas.Start(ctx)
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
 				end, { calm = not hot, at = { 43, 24 } })
 				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
-				M.Text(face, tostring(day), 17, 7, 6, 40, nil, LEFT)
+				M.Text(face, tostring(day), 17, if M.Skin() then 9 else 7, 6, 40, nil, LEFT)
 				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
 				elseif state == "claimed" then M.Icon(face, "check", 38, 30, 38) end
 			end

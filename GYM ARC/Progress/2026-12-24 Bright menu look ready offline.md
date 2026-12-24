@@ -26,11 +26,19 @@ Not tested, needs Studio: the live character on the VIP card, the four older Chr
 `Art/UIKit/icons_24dec/own/`: `shape_plate.png` (rounded square), `shape_rays.png` (light rays), `shape_dots.png` (one dot). Ids go in `Config/IconArt` Shape. Without them the game's older plate stands in, without rays and dots.
 
 ## The owner's yes must cover
-1. **VIP card = your live character.** That is a ViewportFrame; the rule is none except My Body. Off: `M.Live = false`, then your head picture with the crown.
+1. **VIP card = your live character.** That is a ViewportFrame; the rule is none except My Body. Its own switch `IconLive` (Studio: `TestIconLive`), off: your head picture with the crown. On: one character, only while the Best tab shows, never before the clothes have loaded, the same one idle clip as in My Body. Measure it in Studio with phone settings; if it costs frames or the light looks bad, it stays off.
 2. **Rays in the cards.** The rule says no sunburst rays. Off: `M.Rays = false`.
-3. **Title band on phones.** Roblox's own buttons with the microphone reach further than in the drawing. The band starts after them; in the Shop and Xmas only the picture fits, not the word.
+3. Title on phones: in the Shop and Xmas only the picture fits, not the word (coordinator: fine).
 
-## The phone's music row
-- Unfolded it is about 270 px wide. `TopBar.makeRoom` only counts pieces under 260 px, so the tiles do not step aside. The volume card can also run off the right edge.
-- v4828 did the same: its music code is the same, and the tiles and the growth card stood in the same corner. Read in the code, not seen in a picture.
-- Fix (not made): on a phone the open row hides the tiles and the growth card until it is closed, and the volume card stays inside the screen. One script, `MusicPlayerClient`.
+## Fixed after the first look (24 Dec, coordinator's list)
+Each food has its own colour, also in the item bar, and the big card is orange. Shop words stand clear of the pictures and in the middle of their half. A long trainer name gets two lines. The X is thick with a dark edge. Every tab is as wide as its word, about 4 px free on both sides.
+
+Our drawing tool made small words wider than they are; it now draws them at their true width. It also has two new checks: a word too near its plate's edge, a word on a picture in the Shop.
+
+## The phone's music row: `patches/9_music.luau`
+Goes in after `8_skin.luau`. **It has no switch: it mends the old look too.**
+- Before: unfolded, the row covers the tiles, Xmas and the growth card, and the volume card can run off the right edge. v4828 did the same (read in the code).
+- Now, on screens under 1200 px wide: the tiles and the growth card step aside while the row is open and come back when it folds. The volume card stays on the screen.
+- Added: on those screens the row folds by itself after 8 s without a tap, so a forgotten row never hides the growth card for good.
+- `test/music.luau`: the old scripts fail 9 checks, the new ones pass all. Not seen in Studio.
+- Scripts: `MusicPlayerClient`, `UI/TopBar`, `UI/RightColumn` (they read the player attribute `MusicOpen`).

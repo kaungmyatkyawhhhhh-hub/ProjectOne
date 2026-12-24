@@ -35,7 +35,7 @@ function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: numb
 	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.5, box * 0.46, box * 0.48) end
 	return image
 end
--- your own character, live, with its clothes on (bright look, the VIP card). Until its clothes have loaded, and when anything is missing, your head picture stays
+-- your own character, live, with its clothes on (bright look, the VIP card, switch IconLive: the only live 3D picture in the menus). One character, only while the Best tab shows; one idle clip, the same as in My Body. Until its clothes have loaded, and when anything is missing, your head picture stays
 local function live(parent: Instance, instead: GuiObject, x: number, y: number, w: number, h: number)
 	local Glow = require(script.Parent.Parent.Glow)
 	local player = game:GetService("Players").LocalPlayer
@@ -61,7 +61,7 @@ end
 -- (bright look) the VIP card, 306 x 308
 function Shop.Vip(card: GuiObject, entry, picture, buy)
 	local head = picture(card, entry, 153, 160, 190)
-	if M.Live and head then live(card, head, 6, 66, 294, 190) end
+	if M.On("Live") and head then live(card, head, 6, 66, 294, 190) end
 	M.Text(card, "VIP", 50, 12, 14, 110, nil, LEFT, { Rotation = -6 })
 	M.Icon(card, "coins", 222, 8, 58)
 	M.Text(card, "+25%", 26, 204, 66, 94, C.Coin)
@@ -75,17 +75,27 @@ function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number
 	local face = require(script.Parent.Parent.Glow).New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(236, 150 + more) }, card)
 	require(script.Parent.Parent.Glow).New("UIScale", { Scale = k }, face)
 	local skin = M.Skin()
-	local image = if skin then picture(face, 59, 47 + mid, 114) else picture(face, 57, 51 + mid, 104)
+	local image = if skin then picture(face, if entry.item.key == "AutoLift" then 48 else 52, 48 + mid, if entry.item.key == "AutoLift" then 92 else 100) else picture(face, 57, 51 + mid, 104)
 	if owned and image then image.ImageTransparency = 0.35 end
 	local words = Shop.Words[entry.item.key]
-	if words and words[3] then
+	if skin then -- (the picture ends at 102, the words stand in the middle of the rest: 107 to 229)
+		if words and words[3] then
+			M.Text(face, words[1], 46, 107, 8 + mid, 122)
+			M.Text(face, words[2], 24, 107, 60 + mid, 122)
+		else
+			local first = if words then words[1] else name
+			local two = string.find(first, " ", 1, true) ~= nil and #first > 9
+			M.Text(face, first, if two then 21 else 24, 107, (if two then 8 else 22) + mid, 122, nil, nil, if two then { TextWrapped = true, Size = UDim2.fromOffset(122, 52) } else nil)
+			if words then M.Text(face, words[2], 17, 107, 55 + mid, 122)
+			else M.Text(face, line, 14.5, 108, (if two then 60 else 52) + mid, 120, C.White, nil, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(120, 38) }) end
+		end
+	elseif words and words[3] then
 		M.Text(face, words[1], 46, 108, 8 + mid, 122)
-		M.Text(face, words[2], 24, 108, 60 + mid, 122, if skin then nil else words[3])
+		M.Text(face, words[2], 24, 108, 60 + mid, 122, words[3])
 	else
 		local two = string.find(if words then words[1] else name, " ", 1, true) ~= nil and #(if words then words[1] else name) > 9
 		M.Text(face, if words then words[1] else name, 24, 110, (if two then 8 else 20) + mid, 120, nil, LEFT, if two then { TextWrapped = true, Size = UDim2.fromOffset(120, 50) } else nil)
-		if skin and words then M.Text(face, words[2], 20, 107, 54 + mid, 124)
-		else M.Text(face, if words then words[2] else line, 16, 114, (if two then (if skin then 60 else 62) else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) }) end
+		M.Text(face, if words then words[2] else line, 16, 114, (if two then 62 else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) })
 	end
 	if owned then M.Text(face, "Yours!", 24, 12, 110 + more, 212, C.Green) elseif skin then buy(face, 13, 101 + more, 210, 42) else buy(face, 12, 104 + more, 212, 38) end
 end

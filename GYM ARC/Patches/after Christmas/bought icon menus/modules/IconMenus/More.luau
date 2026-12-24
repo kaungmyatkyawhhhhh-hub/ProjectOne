@@ -123,7 +123,7 @@ function More.Start(ctx)
 				end)
 				M.Tint(face, item.color, nil, w, 108)
 				M.Icon(face, item.art, w / 2 - 42, -12, 84, { ImageTransparency = if item.off then 0.55 else 0 })
-				M.Text(face, item.word, if cols == 7 then 19 else 22, 4, 80, w - 8)
+				M.Text(face, item.word, if cols == 7 then 19 else 22, if M.Skin() then 9 else 4, 80, if M.Skin() then w - 18 else w - 8)
 				if item.dot then M.Dot(face, w - 17, -8, if (item.count or 0) > 0 then tostring(math.min(item.count, 99)) else nil) end
 			end
 			local invite = footOf("InviteFriends")
