@@ -452,7 +452,7 @@ function HousingClient.openCatalog(focus: string?)
 		msgText.TextColor3 = Pack.WHITE
 		local go = owned[id] or (level >= d.level and cash >= d.price)
 		buyBtn.BackgroundColor3 = if go then Theme.Money else Theme.PanelLight
-		buyBtn.TextColor3 = if go then Theme.Text else Theme.SubText
+		buyBtn.TextColor3 = if go then Theme.Text else Color3.fromRGB(204, 210, 220)
 		if owned[id] then
 			priceText.Text = "OWNED"
 			priceText.TextColor3 = Pack.WHITE

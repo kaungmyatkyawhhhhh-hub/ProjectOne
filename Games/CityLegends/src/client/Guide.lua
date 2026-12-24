@@ -227,6 +227,7 @@ local function waypoint(pos: Vector3, here: Vector3?)
 		Minimap.setWaypoint(pos)
 	end
 end
+local lastRun = -10 -- when a delivery run was last on
 local asked: { [number]: boolean } = {}
 local function report(n: number)
 	if not asked[n] then
@@ -301,6 +302,7 @@ local function tick()
 	local name = dropName(drop)
 	if drop and name then
 		-- a delivery run is on
+		lastRun = os.clock()
 		if s < 3 then
 			report(3)
 		end
@@ -309,7 +311,8 @@ local function tick()
 		show(if close then "Stop at the beam to deliver" else string.format("Deliver to %s: follow the arrow", name), drop)
 		return
 	end
-	local target = if here then nearestDispatch(here) else nil
+	-- (25 Dec: the server's "paid" takes a moment, and the first hint came back for 3 s after the delivery)
+	local target = if here and os.clock() - lastRun > 5 then nearestDispatch(here) else nil
 	if not target then
 		hide()
 		return

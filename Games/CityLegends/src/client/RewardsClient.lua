@@ -251,7 +251,7 @@ end
 -- a green button that is off: the same button in grey
 local function lit(b: any, word: any, on: boolean, style: string?)
 	Pack.paint(b, if on then style or "go" else "off")
-	word.TextColor3 = if on then Pack.WHITE else Theme.SubText
+	word.TextColor3 = if on then Pack.WHITE else Color3.fromRGB(204, 210, 220) -- (the words of every button that is off)
 end
 -- the big button along the bottom of a page
 local function wide(parent: Instance, words: string, on: boolean): (any, any)
@@ -690,6 +690,10 @@ local function randomOdd(odds: { any }): any
 	return odds[1]
 end
 
+-- (25 Dec) what each wheel stopped on: the page is drawn again after a spin, and a random card between the arrows
+-- read as another prize than the one paid ("$20K" after $1,800)
+local lastReels: { [string]: { any } } = {}
+
 local function pageWheel(body: Frame, id: string): (() -> ())?
 	local w = (state :: any).wheels[id]
 	if not w then
@@ -746,7 +750,10 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		return won
 	end
 	for r = 1, n do
-		fill(r, nil, nil)
+		local won = fill(r, 3, if lastReels[id] then lastReels[id][r] else nil)
+		if won and not won:FindFirstChild("Mark") then
+			mark(won)
+		end
 		strips[r].Position = UDim2.fromOffset(0, offsetFor(3))
 	end
 	-- the odds (Roblox's rule: shown before you spin)
@@ -931,6 +938,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			UI.flash(GOLD)
 		end
 		spinning = false
+		lastReels[id] = result.reels
 		if type(result.state) == "table" then
 			setState(result.state)
 		end

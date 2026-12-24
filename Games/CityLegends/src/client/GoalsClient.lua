@@ -316,7 +316,7 @@ local function buildStreak(body: Frame): () -> ()
 		if now ~= look then
 			look = now
 			Pack.paint(claim, now)
-			word.TextColor3 = if now == "off" then Theme.SubText else Pack.WHITE
+			word.TextColor3 = if now == "off" then Color3.fromRGB(204, 210, 220) else Pack.WHITE
 			if ink then
 				ink.Enabled = now == "green"
 			end

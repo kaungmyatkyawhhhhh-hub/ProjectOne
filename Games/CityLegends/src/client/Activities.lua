@@ -764,6 +764,13 @@ end
 
 local chipCooldown = 0
 local function update(dt: number)
+	-- the dispatches' signs: only for the Delivery job, and not while you carry a parcel (they lay under the way arrow)
+	local signs = dispatchShown and state ~= "job"
+	for _, bb in dispatchSigns do
+		if bb.Enabled ~= signs then
+			bb.Enabled = signs
+		end
+	end
 	local pos, speed = myPos()
 	-- chips spin; touch one to collect it
 	-- (2026-11-06, FPS: only the ones you can see: all 25 moved every frame, the whole map over)
@@ -1049,9 +1056,6 @@ end
 -- (27 Nov) the dispatch rings' DELIVERY JOBS signs show only while your job is Delivery
 function Activities.showDispatch(on: boolean)
 	dispatchShown = on
-	for _, bb in dispatchSigns do
-		bb.Enabled = on
-	end
 end
 
 return Activities
