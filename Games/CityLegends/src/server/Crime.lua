@@ -192,6 +192,21 @@ local function buildLockup()
 	end
 	setLamp("green")
 	room.Parent = workspace
+	-- the two ceiling tubes' light (no shadows: cheap on a phone)
+	local tubes = room:FindFirstChild("Tubes", true) :: BasePart?
+	if tubes then
+		for _, x in { -10, 10 } do
+			local at = Instance.new("Attachment")
+			at.Parent = tubes
+			at.WorldPosition = (LK.At * CFrame.new(x, 10, 0)).Position
+			local l = Instance.new("PointLight")
+			l.Color = Color3.fromRGB(240, 246, 255)
+			l.Range = 34
+			l.Brightness = 1.1
+			l.Shadows = false
+			l.Parent = at
+		end
+	end
 	-- the lamp's round, only while someone is in there
 	task.spawn(function()
 		while true do

@@ -6,21 +6,21 @@ local WHITE = Color3.new(1, 1, 1)
 -- name = { material, colour, reflectance }
 local LOOK = {
 	LightBar = {
-		Base = { Enum.Material.SmoothPlastic, WHITE, 0.04 },
+		Base = { Enum.Material.SmoothPlastic, Color3.fromRGB(176, 176, 178), 0.02 },
 		Red = { Enum.Material.SmoothPlastic, Color3.fromRGB(226, 44, 40), 0.03 },
 		Blue = { Enum.Material.SmoothPlastic, Color3.fromRGB(44, 104, 232), 0.03 },
 	},
 	Lockup = {
 		Walls = { Enum.Material.SmoothPlastic, WHITE },
-		Floor = { Enum.Material.SmoothPlastic, WHITE, 0.03 },
+		Floor = { Enum.Material.SmoothPlastic, Color3.fromRGB(255, 253, 250) },
 		Ceiling = { Enum.Material.SmoothPlastic, WHITE },
 		Bars = { Enum.Material.SmoothPlastic, WHITE, 0.03 },
 		Wood = { Enum.Material.Wood, WHITE },
 		Props = { Enum.Material.SmoothPlastic, WHITE },
 		BackDoor = { Enum.Material.SmoothPlastic, WHITE, 0.03 },
 		Lamp = { Enum.Material.SmoothPlastic, Color3.fromRGB(120, 22, 20) },
-		Tubes = { Enum.Material.Neon, Color3.fromRGB(214, 222, 218) },
-		Outside = { Enum.Material.Neon, Color3.fromRGB(205, 205, 205) },
+		Tubes = { Enum.Material.Neon, Color3.fromRGB(190, 200, 204) },
+		Outside = { Enum.Material.Neon, Color3.fromRGB(165, 160, 160) },
 	},
 }
 
@@ -97,6 +97,23 @@ function M.lockup()
 	box("Bench", v(17.86, 0, -8), v(20, 1.62, 8))
 	box("PotStand", v(-20, 0, -5), v(-17.6, 1.85, 0.8))
 	c.Parent = m
+	-- Shade: solid boxes round the outside. The meshes cast no shadow, so without these the sun and the sky's light
+	-- fall straight through the room (washed out at noon). They also stop the camera just outside the walls.
+	local shade = Instance.new("Folder")
+	shade.Name = "Shade"
+	for _, s in {
+		{ "Top", v(-26, 13.2, -21), v(23, 15.2, 21) }, { "Bottom", v(-26, -3.2, -21), v(23, -1.2, 21) },
+		{ "Left", v(-26, -1.2, -21), v(-24, 13.2, 21) }, { "Right", v(21.2, -1.2, -21), v(23, 13.2, 21) },
+		{ "Front", v(-24, -1.2, -21), v(21.2, 13.2, -19.2) }, { "Back", v(-24, -1.2, 19), v(21.2, 13.2, 21) },
+	} do
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.CFrame = s[1], s[3] - s[2], CFrame.new((s[2] + s[3]) / 2)
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, true, true, false, true
+		p.Material, p.Color = Enum.Material.SmoothPlastic, Color3.fromRGB(120, 118, 112)
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Parent = shade
+	end
+	shade.Parent = m
 	local function mark(name, pos)
 		local p = Instance.new("Part")
 		p.Name, p.Size, p.CFrame = name, v(1, 1, 1), CFrame.lookAt(pos, pos + v(0, 0, 1)) -- facing the back door
@@ -114,7 +131,7 @@ function M.lockup()
 		a.Parent = tubes
 		a.WorldPosition = v(x, 9.6, 0)
 		local l = Instance.new("PointLight")
-		l.Name, l.Color, l.Brightness, l.Range, l.Shadows = "Light", Color3.fromRGB(255, 246, 228), 0.9, 30, false
+		l.Name, l.Color, l.Brightness, l.Range, l.Shadows = "Light", Color3.fromRGB(238, 242, 255), 0.42, 26, false
 		l.Parent = a
 	end
 	return m

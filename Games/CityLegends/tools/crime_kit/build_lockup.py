@@ -121,10 +121,9 @@ def shell():
     q = lambda x, z: (x - ox, oz - z)
     for x in xs: L += [[q(x + s, ZC), q(x + s, ZB)] for s in (-j, j)]
     for z in zs: L += [[q(-W, z + s), q(W, z + s)] for s in (-j, j)]
-    a = PATCH; n = 16
-    L.append([q(a['x0'] - .9, a['z0'] - .6), q(a['x1'] + 1.2, a['z0'] - .6), q(a['x1'] + 1.2, a['z1'] + .6), q(a['x0'] - .9, a['z1'] + .6), q(a['x0'] - .9, a['z0'] - .6)])
+    a = PATCH; n = 10
     for i in range(n + 1):
-        z = a['z0'] + (a['z1'] - a['z0']) * i / n; L.append([q(a['x0'], z), q(a['x1'], z)])
+        z = a['z0'] + (a['z1'] - a['z0']) * i / n; L.append([q(x, z) for x in (a['x0'], a['x0'] + 1.3, a['x1'] - 1.7, a['x1'])])
     for x in (-W, -W + .5, -W + 1.6, -W + 3, -14.5, -10.2, -7.8, -5.6, -2, 0, 2, 6, 8.5, 10.4, 14.4, 16.4, W - 2.6, W - 1.3, W - .3, W):
         for z in (ZC, ZC + .5, ZC + 2.2, ZF - .9, ZF, ZF + .9, ZF + 2.2, -8.2, -6.6, -1.8, 1.8, 6.6, 8.3, 10.2, ZB - 1.4, ZB - .4, ZB):
             if not (a['x0'] - 1 < x < a['x1'] + 1.3 and a['z0'] - .7 < z < a['z1'] + .7): P.append(q(x, z))
@@ -338,7 +337,7 @@ def post(part, tag, p, n, c, d):
     if tag == 'floor' and p.y > -.01:
         a = PATCH
         if a['x0'] - .01 <= p.x <= a['x1'] + .01 and a['z0'] - .01 <= p.z <= a['z1'] + .01:      # evening light, striped by the window bars
-            i = round((p.z - a['z0']) / (a['z1'] - a['z0']) * 16); k = 0 if i in (0, 16) else (.34 if i % 2 else .12); c = mix(c, (255, 214, 166), k)
+            i = round((p.z - a['z0']) / (a['z1'] - a['z0']) * 10); k = 0 if i in (0, 10) or min(p.x - a['x0'], a['x1'] - p.x) < .1 else (.3 if i % 2 else .1); c = mix(c, (255, 216, 172), k)
         else:                                                    # soft shine of the tubes on polished concrete
             t = min(math.hypot(max(0, abs(p.x - s * 9) - .4) / 2.2, max(0, abs(p.z) - 4) / 2.5) for s in (-1, 1)); c = mix(c, (206, 208, 204), .20 * math.exp(-t * t))
     return c
