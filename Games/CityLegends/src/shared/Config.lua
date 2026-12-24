@@ -71,7 +71,7 @@ Config.Menu = {
 	-- (owner, 18 Nov: the ids made in Creator Hub; no cash for Robux, so the two cash packs are gone)
 	Store = {
 		{ key = "cash2x", name = "2x Cash", kind = "Pass", id = 2094087139, art = "store_cash2x", effect = "Double the cash from driving, cut-ups and jobs, for good" },
-		{ key = "vip", name = "VIP", kind = "Pass", id = 2094033148, art = "store_vip", effect = "A VIP tag, free VIP bays in every tower garage and +10% cash from cut-ups" },
+		{ key = "vip", name = "VIP", kind = "Pass", id = 2094033148, art = "store_vip", effect = "+20% cash from driving, cut-ups and jobs, a VIP tag and free VIP bays in every tower garage" },
 		{ key = "doublepay", name = "Double Pay", kind = "Pass", id = 2094591074, art = "store_cash2x", effect = "Double the pay from every job, for good" },
 		{ key = "starter", name = "Starter Pack", kind = "Product", id = 3733093451, art = "store_starter", effect = "$50,000 and a starter car of your choice, once per player" },
 		{ key = "garage", name = "Garage Space", kind = "Product", id = 3733093637, art = "store_garage", effect = "One more garage space at the house you live in" },
@@ -92,8 +92,9 @@ Config.Products = {
 	Spin = 3733093797,
 }
 Config.StarterPackCash = 50000
-Config.VipCutBonus = 1.1 -- VIP: +10% cut-up cash
-Config.PremiumBonus = 1.1 -- Roblox Premium: +10% cash (driving, cut-ups, jobs)
+Config.StarterPackNoCar = 50000 -- (24 Dec) owns all three starter cars already: this much more cash in place of the car
+Config.VipBonus = 1.2 -- VIP: +20% cash (driving, cut-ups, jobs; 24 Dec: was +10% on cut-ups only)
+Config.PremiumBonus = 1.1 -- Roblox Premium / Plus: +10% cash (driving, cut-ups, jobs)
 
 Config.Testing = {
 	StudioUnlockAll = true,
@@ -901,10 +902,11 @@ Config.Hotel = {
 	IncomeEvery = 60, -- seconds in the game per payment
 	Suites = {
 		-- (price: the tier's full value; an upgrade costs the difference from the tier below)
-		{ id = "grand_skyline", name = "SKYLINE SUITE", price = 2000000, perMinute = 2000, adds = "Lounge, kitchen, bed" },
-		{ id = "grand_ocean", name = "OCEAN SUITE", price = 6000000, perMinute = 6500, adds = "+ Car turntable" },
-		{ id = "grand_royal", name = "ROYAL SUITE", price = 12000000, perMinute = 14000, adds = "+ DJ booth, chandelier" },
-		{ id = "grand_presidential", name = "PENTHOUSE", price = 25000000, perMinute = 30000, adds = "+ Roof pool, helipad" },
+		-- (24 Dec, before cash packs: pay cut to a third. The dearest paid 4 times what a late player makes by playing, for being there)
+		{ id = "grand_skyline", name = "SKYLINE SUITE", price = 2000000, perMinute = 700, adds = "Lounge, kitchen, bed" },
+		{ id = "grand_ocean", name = "OCEAN SUITE", price = 6000000, perMinute = 2200, adds = "+ Car turntable" },
+		{ id = "grand_royal", name = "ROYAL SUITE", price = 12000000, perMinute = 4700, adds = "+ DJ booth, chandelier" },
+		{ id = "grand_presidential", name = "PENTHOUSE", price = 25000000, perMinute = 10000, adds = "+ Roof pool, helipad" },
 	},
 	ValetRange = 20, -- how close to the middle of the valet bay your car must stop
 	ValetSpeed = 14, -- studs/s: slow enough to hand over

@@ -1,0 +1,65 @@
+--[[
+	Shop (shared): what is sold for Robux besides the passes in Config.Menu.Store (owner, 24 Dec 2026: "do microtransactions
+	actually work? if it does, try to implement it in our game ... you can decide on these after studying about them"; the
+	study and why each price: vault "City Legends/2026-12-24 Money plan - passes, products, prices.md").
+
+	  * id = 0: the product is not made on Roblox yet. The shop hides it, nothing else to do. Paste the id and it is on sale.
+	  * No price is written here: the shop reads each one from Roblox. The numbers in the comments are what they were made at.
+	  * server/Store.lua grants all of them (one `grants[id]` each). No prize by chance in here, and nothing that makes a car faster.
+]]
+
+local Shop = {}
+
+export type Pack = { key: string, id: number, cash: number }
+
+-- cash packs, small to big. More cash for each Robux the bigger it is: 6%, 15%, 22%, 29% (the shop works it out from the live prices)
+Shop.Cash = {
+	{ key = "cash1", id = 0, cash = 40000 }, -- 49
+	{ key = "cash2", id = 0, cash = 130000 }, -- 149
+	{ key = "cash3", id = 0, cash = 375000 }, -- 399
+	{ key = "cash4", id = 0, cash = 800000 }, -- 799
+	{ key = "cash5", id = 0, cash = 1800000 }, -- 1,699
+} :: { Pack }
+
+-- double cash for an hour of play (25). The clock only runs in the game. Adds one more time the pay, like 2x Cash: with Double Pay
+-- a job pays x3, never x4. Never in races, duels or robberies (Store.earnMult is not asked there)
+Shop.Boost = { key = "boost", id = 0, seconds = 3600, max = 24 * 3600 }
+
+-- the three passes in one (699 against 847 one by one). For a player who owns none of them. `cash`: he owned them all already
+Shop.Bundle = { key = "passes3", id = 0, passes = { "Cash2x", "DoublePay", "Vip" }, cash = 690000 }
+
+-- the Launch Edition (399): one car in its own paint with a numbered plate, never sold again after `ends`.
+-- `cash`: the player owns the car already, he gets the look, the number and this
+Shop.Launch = {
+	key = "launch",
+	id = 0,
+	car = "nisun_r34",
+	paint = { 58, 30, 92 },
+	finish = "metallic",
+	cash = 375000,
+	ends = os.time({ year = 2027, month = 2, day = 1, hour = 0, min = 0, sec = 0 }), -- (UTC: the last day is 31 January)
+}
+
+-- a pass for somebody else: the same price as the pass, as a product
+Shop.Gifts = { Cash2x = 0, DoublePay = 0, Vip = 0 } :: { [string]: number }
+
+function Shop.launchOpen(now: number): boolean
+	return Shop.Launch.id ~= 0 and now < Shop.Launch.ends
+end
+
+-- the plate of a Launch Edition car
+function Shop.launchPlate(n: number): string
+	return "LAUNCH " .. n
+end
+
+-- the smallest pack that covers what is missing (nil: none does, or none is on sale)
+function Shop.packFor(missing: number): Pack?
+	for _, p in Shop.Cash do
+		if p.id ~= 0 and p.cash >= missing then
+			return p
+		end
+	end
+	return nil
+end
+
+return Shop

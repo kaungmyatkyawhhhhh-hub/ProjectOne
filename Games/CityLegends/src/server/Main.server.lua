@@ -450,7 +450,13 @@ guard("Store", function()
 	Store.init(ctx, { Rewards = Rewards, Houses = Houses, Cars = Cars, notify = function(player: Player, msg: string)
 		Towers.send(player, { kind = "toast", text = msg, color = "accent" })
 	end, sold = function(player: Player, id: number)
-		(require(script.Parent:WaitForChild("Offers")) :: any).bought(player, id)
+		local offers: any = require(script.Parent:WaitForChild("Offers"))
+		offers.bought(player, id)
+	end, wear = function(player: Player, carId: string) -- (the Launch Edition: its look on the car you are in, if it is that one)
+		local car = ctx.getCar(player)
+		if car and car:GetAttribute("CarId") == carId then
+			Customs.applyTo(player, car, carId)
+		end
 	end })
 end)
 -- (19 Nov) the Starter Pack card at a right moment, the STORE's "!", Seen / Prompted / Bought events

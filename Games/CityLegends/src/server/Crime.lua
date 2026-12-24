@@ -96,7 +96,8 @@ local function lock(player: Player)
 		return
 	end
 	local profile = PlayerData.get(player)
-	local bail = math.floor((if profile then profile.Cash else 0) * LK.BailFrac)
+	-- (24 Dec: at most 5,000. A tenth of a full wallet took more than a bought cash pack from one arrest)
+	local bail = math.min(math.floor((if profile then profile.Cash else 0) * LK.BailFrac), 5000)
 	local m: Inmate = { free = workspace:GetServerTimeNow() + LK.Seconds, bail = bail, picks = 0, holding = false, moving = true }
 	inmates[player] = m
 	player:SetAttribute("Bail", bail)

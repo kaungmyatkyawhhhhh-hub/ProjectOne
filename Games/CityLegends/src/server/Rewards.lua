@@ -604,6 +604,13 @@ type Data = {
 	Receipts: { string }, -- the last Robux purchase ids granted (never twice; Store.lua)
 	StarterPack: boolean, -- the Robux Starter Pack was bought (once per player; Store.lua)
 	StarterPick: boolean, -- its car is still to be picked (Main.server ClaimStarter)
+	-- (24 Dec, all Store.lua's)
+	BoostLeft: number, -- seconds of the one-hour 2x cash left (it only runs in the game)
+	Gifted: { [string]: boolean }, -- passes owned without the pass: from a gift or the bundle ("Cash2x", "DoublePay", "Vip")
+	GiftTo: { [string]: number }, -- who the next gift of this pass is for (picked before the buy window)
+	GiftCredit: { [string]: number }, -- gifts paid for that nobody got yet
+	Launch: boolean, -- the Launch Edition was bought
+	LaunchNo: number, -- its number (0: not given out yet)
 }
 
 local deps: any = {} -- Goals, Towers, Hotel (from Main: no require loops)
@@ -654,6 +661,17 @@ local function data(profile: any): Data
 		end
 		return out
 	end
+	local function byPass(v: any, hi: number): { [string]: number }
+		local out = {}
+		if type(v) == "table" then
+			for k, n in v do
+				if type(k) == "string" and Config.Passes[k] and int(n, 0, hi) > 0 then
+					out[k] = int(n, 0, hi)
+				end
+			end
+		end
+		return out
+	end
 	local receipts = {}
 	if type(raw.Receipts) == "table" then
 		for _, id in raw.Receipts do
@@ -680,6 +698,12 @@ local function data(profile: any): Data
 		Receipts = receipts,
 		StarterPack = raw.StarterPack == true,
 		StarterPick = raw.StarterPick == true,
+		BoostLeft = int(raw.BoostLeft, 0, 7 * 86400),
+		Gifted = set(raw.Gifted),
+		GiftTo = byPass(raw.GiftTo, 2 ^ 53),
+		GiftCredit = byPass(raw.GiftCredit, 1000),
+		Launch = raw.Launch == true,
+		LaunchNo = int(raw.LaunchNo, 0, 1e9),
 	}
 	-- (the welcome back gift is decided once, when the save loads)
 	profile.Away = 0
