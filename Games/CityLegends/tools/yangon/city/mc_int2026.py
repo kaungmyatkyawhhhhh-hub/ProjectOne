@@ -498,8 +498,8 @@ def gallery_extras(k, F, zc, cx, cy, A, B):
             # looking against nn, right = (-nn.y, nn.x) turned: right_hand = (nn[1]*-1, nn[0]) for a reader facing -nn
             uvquad("SG2", [(lft[0], lft[1], zc - 3.1), (rgt[0], rgt[1], zc - 3.1), (rgt[0], rgt[1], zc - 1.4), (lft[0], lft[1], zc - 1.4)],
                    [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], (nn[0], nn[1], 0))
-    for a in (math.radians(20), math.radians(110), math.radians(200), math.radians(290)):
-        x, y = P(a, 13.0)
+    for a in (math.radians(30), math.radians(120), math.radians(210), math.radians(300)):   # at a column, clear of the names
+        x, y = P(a, 11.6)
         yaw = a
         box("EXS", x, y, zc - 1.35, 2.2, 0.25, 0.85, yaw)
         for d in (-0.8, 0.8):
@@ -624,8 +624,8 @@ def oak_door(y, x=EX, w=3.4, h=7.4, slit=False, hand=-1):
         quad("BPN", (x - 0.13, y + 0.5, 3.0), (x - 0.13, y + 0.95, 3.0), (x - 0.13, y + 0.95, 6.4), (x - 0.13, y + 0.5, 6.4), (-1, 0, 0))
 
 
-def tv(x, y, z, w, h, n):
-    """A wall screen facing the plan direction n."""
+def tv(x, y, z, w, h, n, menu=False):
+    """A wall screen facing the plan direction n; menu = the restaurant card the lobby screens show (dish left, text right)."""
     yaw = math.atan2(n[1], n[0]) - math.pi / 2
     box("BPN", x + n[0] * 0.12, y + n[1] * 0.12, z, w, 0.24, h, yaw)
     t = (-n[1], n[0])
@@ -633,6 +633,25 @@ def tv(x, y, z, w, h, n):
     c = (x + n[0] * f, y + n[1] * f)
     quad("TVL", *[(c[0] + t[0] * a, c[1] + t[1] * a, z + b) for a, b in
                   ((-w / 2 + 0.12, 0.12), (w / 2 - 0.12, 0.12), (w / 2 - 0.12, h - 0.12), (-w / 2 + 0.12, h - 0.12))], n=(n[0], n[1], 0))
+    if menu:
+        at = lambda a, b, d: (x + n[0] * d + t[0] * a, y + n[1] * d + t[1] * a, z + b)
+        rect = lambda grp, a0, a1, b0, b1, d: quad(grp, at(a0, b0, d), at(a1, b0, d), at(a1, b1, d), at(a0, b1, d), n=(n[0], n[1], 0))
+        L, R, B, T = -w / 2 + 0.12, w / 2 - 0.12, 0.12, h - 0.12          # t runs to the reader's left
+        m = 0.05 * w
+        rect("PR2", m, R, B, T, f + 0.06)
+        rect("WPL", L, m, B, T, f + 0.06)
+        for k, (u, v, r) in enumerate(((0.28, 0.32, 0.2), (0.62, 0.6, 0.24), (0.75, 0.24, 0.15))):      # the dishes
+            c0, c1 = m + (R - m) * u, B + (T - B) * v
+            for grp, q, d in (("PR4", 1.0, 0.12), ("PR1", 0.66, 0.18)):
+                P8 = [at(c0 + r * q * h * math.cos(j * math.pi / 4), c1 + r * q * h * math.sin(j * math.pi / 4), f + d) for j in range(8)]
+                for j in range(1, 7):
+                    A, C = P8[j], P8[j + 1]
+                    nx = (A[1] - P8[0][1]) * (C[2] - P8[0][2]) - (A[2] - P8[0][2]) * (C[1] - P8[0][1])
+                    ny_ = (A[2] - P8[0][2]) * (C[0] - P8[0][0]) - (A[0] - P8[0][0]) * (C[2] - P8[0][2])
+                    M.g.tri(grp, *((P8[0], A, C) if nx * n[0] + ny_ * n[1] > 0 else (P8[0], C, A)))
+        for k in range(5):
+            b = T - (T - B) * (0.2 + 0.15 * k)
+            rect("ACD", L + (m - L) * (0.3 if k % 2 else 0.15), L + (m - L) * 0.85, b, b + 0.045 * h, f + 0.12)
 
 
 def parasol(y, z, d, col, seed, x=EX):
@@ -713,7 +732,7 @@ def frame(y, z, w, h, inner, x=EX, shirt=None, depth=0.14):
 
 def vase(x, y, rng):
     """A tall dark-grey ribbed vase (1.75 m) of cream orchids."""
-    prof = [(0.06, 0.62), (0.8, 0.78), (1.8, 0.95), (2.9, 1.02), (3.9, 0.94), (4.7, 0.78), (5.25, 0.66)]
+    prof = [(0.06, 0.44), (0.8, 0.53), (1.8, 0.65), (2.9, 0.75), (3.9, 0.78), (4.7, 0.73), (5.25, 0.68)]
     out = []
     for (z0, r0), (z1, r1) in zip(prof, prof[1:]):                        # each stretch in ribs
         for k in range(2):
@@ -721,9 +740,9 @@ def vase(x, y, rng):
             out.append((z0 + (z1 - z0) * t, r0 + (r1 - r0) * t + (0.035 if k % 2 else 0.0)))
     out.append(prof[-1])
     lathe("WNG", x, y, out, 12)
-    M.g.cap("SOI", ngon(x, y, 0.66, 12), 5.2)
+    M.g.cap("SOI", ngon(x, y, 0.67, 12), 5.2)
     orchids(x, y, 5.2, 1.0, 1.3, rng, 18)
-    coll(x, y, 0.0, 1.8, 1.8, 5.2)
+    coll(x, y, 0.0, 1.4, 1.4, 5.2)
 
 
 def round_table(x, y, d, h=1.75, top="FOK"):
@@ -874,19 +893,19 @@ def arc_sofa(ang, r, span, n=5):
 def chandelier():
     """The spiral of clear glass rods over the lounge: one long sheet of thin rods winding 3.2 turns down a cone, 4.8 m
     across at the ceiling, its lower edge flaring out."""
-    N = 270
+    N = 420
     for k in range(N):
         s = k / (N - 1)
         a = 2 * math.pi * 3.2 * s
         r = 7.2 * (1 - s) ** 0.85 + 1.0
         zt = ZV - 0.9 - 11.4 * s
         ca, sa = math.cos(a), math.sin(a)
-        M.g.tube("CRG", (VX + (r - 0.25) * ca, VY + (r - 0.25) * sa, zt), (VX + (r + 0.95) * ca, VY + (r + 0.95) * sa, zt - 4.1), 0.16)
-        if k % 7 == 3:
+        M.g.tube("CRG", (VX + (r - 0.25) * ca, VY + (r - 0.25) * sa, zt), (VX + (r + 0.95) * ca, VY + (r + 0.95) * sa, zt - 4.7), 0.15)
+        if k % 11 == 3:
             box("LWM", VX + (r - 0.6) * ca, VY + (r - 0.6) * sa, zt - 1.6, 0.2, 0.2, 0.2)
     M.g.cap("CHM", ngon(VX, VY, 8.6, 32), ZV - 0.75, down=True)
     M.g.ring("CHM", ngon(VX, VY, 8.6, 32), ZV - 0.75, ZV - 0.02)
-    M.g.tube("CHM", (VX, VY, ZV - 0.8), (VX, VY, ZV - 15.5), 0.24)
+    M.g.tube("CHM", (VX, VY, ZV - 0.8), (VX, VY, ZV - 5.0), 0.24)
 
 
 def lobby(base, fs):
@@ -1057,7 +1076,7 @@ def lobby(base, fs):
                 w = 0.05
                 quad("WLN", (EX - 0.07, prev[0], prev[1] - w), (EX - 0.07, yy, zz - w), (EX - 0.07, yy, zz + w), (EX - 0.07, prev[0], prev[1] + w), (-1, 0, 0))
             prev = cur
-    tv(EX - 1.8, -177.0, 5.2, 1.7, 1.1, (-1, 0))
+    tv(EX - 1.8, -177.0, 5.2, 1.7, 1.1, (-1, 0), menu=True)
     # the long white marble desk, black foot, three screens, a flower at its end
     box("BPN", -19.0, -192.5, 0.06, 2.2, 25.4, 0.34, faces=S4)
     box("MWV", -19.0, -192.5, 0.4, 2.7, 26.0, 3.1, faces=ALL)
@@ -1185,7 +1204,7 @@ def lobby(base, fs):
     for y, z, d, c in ((-98.9 - 0.4, 6.2, 2.4, "PR1"), (-101.3, 9.3, 2.9, "PR2"), (-101.5, 4.2, 2.1, "PR4"), (-104.9, 8.5, 4.1, "PR3"),
                        (-106.2, 4.9, 2.9, "PR4"), (-108.6, 7.4, 2.8, "PR2"), (-111.0, 5.6, 1.6, "PR5"), (-112.3, 8.7, 2.6, "PR6")):
         parasol(y, z, d, c, 0)
-    text((EX - 0.1, -111.9, 3.9), (-1, 0), 3.4, 0.62, "#Meli\u00e1Yangon", (40, 40, 42), "Gotham")
+    text((EX - 0.1, -111.9, 3.9), (-1, 0), 3.4, 0.62, "#Meli\u00e1 Yangon", (40, 40, 42), "Gotham")
     for y, z, d, c in ((-91.2, 9.0, 1.3, "PR4"), (-88.9, 8.6, 2.8, "PR3"), (-90.7, 6.3, 1.6, "PR1"), (-86.7, 7.4, 1.2, "PR5"),
                        (-87.5, 5.6, 2.3, "PR6"), (-85.4, 5.2, 1.9, "PR5")):
         parasol(y, z, d, c, 0)
@@ -1259,6 +1278,10 @@ def lobby(base, fs):
         x = wx0 + (wx1 - wx0) * k / 4
         c = at(x, 0.5)
         box("SKS" if k in (0, 4) else "WNG", c[0], c[1], 0.06, 1.6 if k in (0, 4) else 0.4, 1.0, ZH - 0.06, yaw, faces=("-y", "+x", "-x"))
+    r2 = random.Random(77)
+    for k in range(7):                                                    # a second, taller set between them
+        c = at(wx0 + 4.9 + k * 3.8, 1.6)
+        plant(c[0], c[1], 2.2, r2.uniform(6.0, 8.5), 2.0, 8, r2, 0.75)
     for k in range(8):                                                    # planting against the windows
         x = wx0 + 3 + k * 3.8
         c = at(x, 1.6)
@@ -1323,7 +1346,7 @@ def lobby(base, fs):
             c = (x + fx * (s / 2 + 0.07), y + fy * (s / 2 + 0.07))
             quad("GBR", *[(c[0] + t[0] * a, c[1] + t[1] * a, z) for a, z in ((-1.25, 0.5), (1.25, 0.5), (1.25, ZH), (-1.25, ZH))], n=(fx, fy, 0))
         if tvn:
-            tv(x + tvn[0] * s / 2, y + tvn[1] * s / 2, 6.0, 2.9, 1.7, tvn)
+            tv(x + tvn[0] * s / 2, y + tvn[1] * s / 2, 6.0, 2.9, 1.7, tvn, menu=True)
         coll(x, y, 0.0, s, s, ZH)
     # the folding screens: waist-high framed oak leaves in a zigzag, between the bar and the hall
     x, y = -45.0, -127.0
@@ -1388,12 +1411,12 @@ def lobby(base, fs):
         L = math.dist(pa, pb)
         box("SKS", (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, -0.4, L, 1.7, 1.3, yaw, faces=S4)
         box("SOI", (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, 0.8, L, 1.7, 0.1, yaw, faces=("top",))
-        k = max(2, int(L / 2.8))
+        k = max(2, int(L / 1.75))
         for j in range(k):
             t = (j + 0.5) / k
             x, y = pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t
-            tall = j % 3 == 0
-            plant(x, y, 0.9, rng.uniform(7.0, 10.5) if tall else rng.uniform(2.6, 4.6), 2.4 if tall else 1.9, 10 if tall else 9, rng, 0.6)
+            tall = j % 2 == 0
+            plant(x, y, 0.9, rng.uniform(7.5, 11.5) if tall else rng.uniform(3.0, 5.6), 3.0 if tall else 2.1, 10 if tall else 9, rng, 0.85)
     # ---- lights ----
     for p in ((-17, -210, 10.5), (-20, -193, 10.5), (-17, -170, 10.5), (-17, -154, 10.5), (-17, -138, 10.5), (-17, -106, 10.5), (-17, -88, 10.5),
               (1.5, -125, 10.0), (-4.5, -77.5, 7.5), (-45, -212, 12.5), (-85, -212, 12.5), (-94, -188, 12.5), (-94, -158, 12.5),

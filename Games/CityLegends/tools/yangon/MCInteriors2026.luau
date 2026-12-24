@@ -10,7 +10,8 @@
 	                      running the other way than the escalator beside it
 	  M.lights()          drops / adds the point lights
 	  M.look()            the final colours (tuned in Studio against the dated clips), the lamps' height and warmth, the sun stop
-	  M.refresh(holding)  swaps only the Melia lobby's meshes again (holding = int26_hall.glb)
+	  M.refresh(holding)  swaps the new meshes again (holding = int26_new_h.glb + int26_new_m.glb), the old building stays as it is
+	  M.banners()         the two long red school banners over the fair (in the Jan, Mar and Jun 2026 clips), plain text
 	  M.texts()           the few plain-text plates (SurfaceGui)
 	  M.undo()            everything back, from ServerStorage.MCInt26Old
 	  M.clean()           deletes the undo copy (the place is at its size limit)
@@ -41,7 +42,7 @@ local TINT = {
 	mall = {
 		MIX = Color3.fromRGB(218, 192, 152),
 		FAB = Color3.fromRGB(226, 206, 174),
-		OAK = Color3.fromRGB(230, 184, 140),
+		OAK = Color3.fromRGB(255, 232, 190), -- golden tan in the clips, not walnut
 		GRA = Color3.fromRGB(192, 184, 174),
 	},
 	hall = {
@@ -309,16 +310,14 @@ function M.refresh(holding: Instance): string
 	local src, folder = sources(holding), MC.Meshes.Interior2026
 	local want = {}
 	for n, look in M.data.looks do
-		if string.find(n, "_i26h", 1, true) then
-			if not src[n] then
-				return "nothing changed: not in holding " .. n
-			end
-			want[n] = look
+		if not src[n] then
+			return "nothing changed: not in holding " .. n
 		end
+		want[n] = look
 	end
 	local gone, made = 0, 0
 	for _, d in folder:GetChildren() do
-		if d:IsA("MeshPart") and d.Position.Z > MELIA_Z then
+		if d:IsA("MeshPart") then
 			d:Destroy()
 			gone += 1
 		end
@@ -332,7 +331,72 @@ function M.refresh(holding: Instance): string
 			tint(d)
 		end
 	end
-	return string.format("lobby meshes: %d out, %d in", gone, made)
+	return string.format("meshes: %d out, %d in", gone, made)
+end
+
+-- middle x, z; bottom, top; the lines (read bottom to top) and the line across the head
+local BANNERS = {
+	{ 34797, 27311, 60, 86, "MSc Computer Science", "STRATEGY FIRST" },
+	{ 34832, 27356, 60, 86, "Global Pathways", "GPIS" },
+}
+
+function M.banners(): string
+	local folder = MC.Meshes.Interior2026
+	for _, d in folder:GetChildren() do
+		if d.Name == "Banner" then
+			d:Destroy()
+		end
+	end
+	for _, b in BANNERS do
+		local h = b[4] - b[3]
+		local p = Instance.new("Part")
+		p.Name = "Banner"
+		p.Anchored = true
+		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = Color3.fromRGB(178, 26, 44)
+		p.Size = Vector3.new(4.4, h, 0.12)
+		-- its faces look at the two long sides of the hall
+		p.CFrame = CFrame.new(b[1], b[3] + h / 2, b[2]) * CFrame.Angles(0, math.rad(90), 0)
+		for _, dx in { -1.8, 1.8 } do -- the two wires up to the ceiling
+			local w = Instance.new("Part")
+			w.Name = "Wire"
+			w.Anchored = true
+			w.CanCollide, w.CanQuery, w.CanTouch, w.CastShadow = false, false, false, false
+			w.Material = Enum.Material.Metal
+			w.Color = Color3.fromRGB(120, 120, 124)
+			w.Size = Vector3.new(0.06, 105 - b[4], 0.06)
+			w.CFrame = p.CFrame * CFrame.new(dx, h / 2 + w.Size.Y / 2, 0)
+			w.Parent = p
+		end
+		for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+			local g = Instance.new("SurfaceGui")
+			g.Face = face
+			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			g.PixelsPerStud = 30
+			g.LightInfluence = 1
+			g.MaxDistance = 220
+			local function line(text: string, y: number, w: number, hh: number, turn: number)
+				local l = Instance.new("TextLabel")
+				l.BackgroundTransparency = 1
+				l.AnchorPoint = Vector2.new(0.5, 0.5)
+				l.Position = UDim2.new(0.5, 0, 0, y * 30)
+				l.Size = UDim2.fromOffset(w * 30, hh * 30)
+				l.Rotation = turn
+				l.Text = text
+				l.TextScaled = true
+				l.TextColor3 = Color3.fromRGB(246, 240, 238)
+				l.Font = Enum.Font.GothamBold
+				l.Parent = g
+			end
+			line(b[6], 1.6, 3.8, 1.0, 0)
+			line(b[5], 3 + (h - 4) / 2, h - 4.5, 2.4, -90)
+			g.Parent = p
+		end
+		p:SetAttribute("Int26", true)
+		p.Parent = folder
+	end
+	return "banners " .. #BANNERS
 end
 
 function M.look(): string
