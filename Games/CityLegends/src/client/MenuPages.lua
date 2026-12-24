@@ -561,11 +561,13 @@ end
 function MenuPages.leaderboard(M: any, back: (() -> ())?)
 	local win = M.window("LEADERBOARD", back)
 	local gap, foot = q(16, 8), q(64, 34)
+	local MEDALS = { Color3.fromRGB(255, 205, 84), Color3.fromRGB(208, 214, 224), Color3.fromRGB(222, 150, 96) }
 	local function board(i: number, title: string, look: string): any
 		local place = cell(i, 2, 1, gap)
 		place.Size += UDim2.fromOffset(0, -foot)
 		local c = Pack.card(Pack.LOOK[look], place)
 		c.Parent = win.page
+		c.Bg.Rays.ImageTransparency = 0.72 -- (names and numbers stand on it)
 		line(c, title, q(14, 7), q(30, 16))
 		local list = new("Frame", { Name = "List", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(20, 10), q(64, 32)), Size = UDim2.new(1, -q(40, 20), 1, -q(80, 40)), ZIndex = 3, Parent = c })
 		new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
@@ -577,20 +579,23 @@ function MenuPages.leaderboard(M: any, back: (() -> ())?)
 		text(words, q(24, 13), q(6, 3.4), { TextXAlignment = LEFT, TextWrapped = true, TextYAlignment = TOP, Size = UDim2.new(1, 0, 0, q(60, 32)), Parent = list })
 	end
 	note(speed, "Loading...")
-	local function fill(list: any, rows: any, unit: string)
+	local function fill(list: any, rows: any, unit: string?) -- (no unit = a speed)
 		for _, c in list:GetChildren() do
 			if c:IsA("GuiObject") then
 				c:Destroy()
 			end
 		end
 		local n = 0
+		local share = 1 / math.clamp(if type(rows) == "table" then #rows else 0, 6, 10) -- (a short board gets taller rows)
 		for i, r in (if type(rows) == "table" then rows else {}) :: { any } do
 			if type(r) == "table" and n < 10 then
 				n += 1
-				local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0.1, 0), LayoutOrder = i, Parent = list })
-				text(tostring(i), q(24, 12.5), q(6, 3.4), { TextColor3 = SOFT, TextXAlignment = LEFT, Parent = row })
+				-- (each second row a shade darker; the first three in gold, silver and bronze)
+				local row = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = if n % 2 == 1 then 0.62 else 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, share, 0), LayoutOrder = i, Parent = list })
+				new("UIPadding", { PaddingLeft = UDim.new(0, q(12, 6)), PaddingRight = UDim.new(0, q(12, 6)), Parent = row })
+				text(tostring(i), q(28, 14.5), q(6, 3.4), { TextColor3 = MEDALS[n] or SOFT, TextXAlignment = LEFT, Parent = row })
 				text(tostring(r.name), q(24, 12.5), q(6, 3.4), { TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(q(44, 24), 0), Size = UDim2.new(0.66, -q(44, 24), 1, 0), Parent = row })
-				text(tostring(r.value) .. unit, q(24, 12.5), q(6, 3.4), { TextXAlignment = RIGHT, Parent = row })
+				text(if unit then tostring(r.value) .. unit else UI.speedText(tonumber(r.value) or 0), q(24, 12.5), q(6, 3.4), { TextXAlignment = RIGHT, Parent = row })
 			end
 		end
 		if n == 0 then
@@ -614,10 +619,10 @@ function MenuPages.leaderboard(M: any, back: (() -> ())?)
 			mine.Text = "Couldn't load the board: try again"
 			return
 		end
-		fill(speed, res.speed, " mph")
+		fill(speed, res.speed, nil)
 		fill(drift, res.drift, "")
 		if type(res.mine) == "table" then
-			mine.Text = string.format("YOU  ·  top speed %d mph  ·  best drift %d  ·  longest jump %.1fs", tonumber(res.mine.speed) or 0, tonumber(res.mine.drift) or 0, tonumber(res.mine.air) or 0)
+			mine.Text = string.format("YOU  ·  top speed %s  ·  best drift %d  ·  longest jump %.1fs", UI.speedText(tonumber(res.mine.speed) or 0), tonumber(res.mine.drift) or 0, tonumber(res.mine.air) or 0)
 		end
 	end)
 end

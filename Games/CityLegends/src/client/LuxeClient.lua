@@ -122,7 +122,7 @@ end
 -- 3D previews of the pieces
 ---------------------------------------------------------------------
 local function preview(parent: Instance, it: Flex.Item, w: number, h: number)
-	-- (a soft light behind the dark stand, as behind the cars and houses)
+	-- (a soft light behind the jewel, as behind the cars and houses)
 	local gw, gh = math.floor(w * 0.96), math.floor(h * 1.02)
 	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.6, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 4 + h / 2), Size = UDim2.fromOffset(gw, gh), ZIndex = 3, Parent = parent })
 	glow.SliceScale = math.min(gw, gh) / 114
@@ -131,31 +131,14 @@ local function preview(parent: Instance, it: Flex.Item, w: number, h: number)
 		Size = UDim2.new(1, -12, 0, h),
 		Position = UDim2.fromOffset(6, 4),
 		ZIndex = 4,
-		Ambient = Color3.fromRGB(150, 140, 130),
-		LightColor = Color3.fromRGB(255, 240, 220),
-		LightDirection = Vector3.new(-0.4, -1, -0.6),
+		Ambient = Color3.fromRGB(128, 124, 124),
+		LightColor = Color3.fromRGB(255, 248, 236),
+		LightDirection = Vector3.new(0.5, -0.8, 1),
 		Parent = parent,
 	})
 	local world = Instance.new("Model")
-	-- what it sits on: a bust, a head, a wrist
-	local size: Vector3
-	local stand = Instance.new("Part")
-	stand.Color = Color3.fromRGB(30, 31, 34)
-	stand.Material = Enum.Material.Fabric
-	stand.Anchored = true
-	if it.slot == "Neck" then
-		size = Vector3.new(2, 1.6, 1)
-		stand.Size = size
-	elseif it.slot == "Wrist" or it.slot == "Hand" then
-		size = if it.slot == "Wrist" then Vector3.new(0.7, 1, 0.7) else Vector3.new(0.5, 0.6, 0.3)
-		stand.Size = Vector3.new(size.X * 0.95, 1.6, size.Z * 0.95)
-	else
-		size = Vector3.new(1.2, 1.2, 1.2)
-		stand.Shape = Enum.PartType.Ball
-		stand.Size = size
-	end
-	stand.CFrame = CFrame.new()
-	stand.Parent = world
+	-- (the jewel alone in the light, like the parts' photos: the stand it lay on read as a block of stone)
+	local size = if it.slot == "Neck" then Vector3.new(2, 1.6, 1) elseif it.slot == "Wrist" then Vector3.new(0.7, 1, 0.7) elseif it.slot == "Hand" then Vector3.new(0.5, 0.6, 0.3) else Vector3.new(1.2, 1.2, 1.2)
 	local m = Flex.build(it, size)
 	m.Parent = world
 	world.Parent = vp
@@ -398,6 +381,10 @@ local function openVip()
 						Parent = metal,
 					})
 					t:SetAttribute("NoLang", true) -- (a name is a name)
+					local edge = t:FindFirstChildOfClass("UIStroke")
+					if edge then
+						edge:Destroy() -- (cut into metal: the kit's dark line made a smudge of it)
+					end
 					Pack.fitLine(t, function()
 						return size * cardW / 246
 					end, 12) -- (a very long name ends in "...", like on a real card)

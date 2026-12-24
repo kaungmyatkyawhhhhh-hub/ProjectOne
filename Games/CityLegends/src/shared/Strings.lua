@@ -139,7 +139,7 @@ local T: { [string]: { any } } = {
 	["board.failed"] = { "Couldn't load the board: try again", "အဆင့်ဇယား ဖွင့်မရပါ: ထပ်ကြိုးစားပါ" },
 	["board.topSpeed"] = { "TOP SPEED", "အမြန်ဆုံး" },
 	["board.bestDrift"] = { "BEST DRIFT", "အကောင်းဆုံး Drift" },
-	["board.you"] = { "YOU  ·  top speed %d mph  ·  best drift %d  ·  longest jump %.1fs", "သင်  ·  အမြန်ဆုံး %d mph  ·  Drift %d  ·  အရှည်ဆုံးခုန် %.1fs" },
+	["board.you"] = { "YOU  ·  top speed %s  ·  best drift %d  ·  longest jump %.1fs", "သင်  ·  အမြန်ဆုံး %s  ·  Drift %d  ·  အရှည်ဆုံးခုန် %.1fs" },
 
 	-- settings
 	["set.stuck"] = { "Stuck? Back on the road", "ပိတ်မိနေလား? လမ်းပေါ် ပြန်တင်မည်" },
