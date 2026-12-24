@@ -4,6 +4,8 @@ created: 2026-11-18
 ---
 # City Legends: the Robux store is live in code (18-19 Nov 2026)
 
+> **Prices and what is sold changed on 24 Dec 2026:** [[2026-12-24 Money plan - passes, products, prices]]. The ids below are still right. "No cash for Robux" no longer holds.
+
 Phase 1 of [[2026-11-18 Monetization and economy - plan]]. The owner made the passes and products in Creator Hub on 18 Nov (Managed Pricing off).
 
 | Kind | Name | Id | Price | What it does now |

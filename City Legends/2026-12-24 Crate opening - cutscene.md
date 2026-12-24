@@ -2,7 +2,7 @@
 
 What a player sees after OPEN 1 or OPEN 5: our own container lands, the car knocks from inside, it goes dark and quiet, the doors swing open, one flash in the rarity's colour, and the car stands there with its name. The better the car, the longer. SKIP always works.
 
-**State (24 Dec, round 3):** round 2 was played in Studio: the 3D stage works, no script errors, camera, light and money all come back. That Play also showed eight faults. They are fixed in the code and tested on the PC. **Round 3 still has to go into Studio and be played. The pictures below are drawings made from the real code, not Roblox screenshots.** The red car is a stand-in: in the game it is the car the player got. Not checked yet: real brightness, and speed and memory on a phone.
+**State (24 Dec, late evening):** round 3 is in Studio and was seen in Play: the doors open into a real box, the first opening of a visit is whole, low-end mode shows the car before its name. Not published, and not seen on a real phone. **The pictures below are drawings made from the real code, not Roblox screenshots.** The red car is a stand-in: in the game it is the car the player won.
 
 Shop, prices and odds: [[2026-12-24 Night Market and crates - built]]. They did not change: the server picks and saves the car before the scene starts.
 
@@ -123,7 +123,7 @@ SKIP drops the sounds that are left and plays only the name's note.
 **What we took from it:** dark and quiet right before the big moment; the rarity's colour in the light; hold the car 1 to 2 s; under 6 s even for the best; SKIP from the first moment.
 
 ## The container
-Our own Blender model from a sheet of real container doors: 9 pieces, 2,609 triangles, shadows baked in, a made-up number (MCRG 2412).
+Our own Blender model from a sheet of real container doors: 9 pieces, shadows baked in, a made-up number (MCRG 2412). **Version 2 (24 Dec, model 130283382522250):** the inside of the doors has bends and a seal too, because an open door shows both sides. The triangle count and the gate result below are from version 1; version 2 passed the 3D gate as well.
 
 ![[2026-12-24 Crate opening - container views.jpg]]
 
@@ -149,7 +149,7 @@ Our own Blender model from a sheet of real container doors: 9 pieces, 2,609 tria
 - `tools/market/container/`: the Blender maker, the sheet, `CrateKit.luau` (puts the container in the place)
 - `tools/market/container/WetFloor.luau`: makes the wet ground's material, run once in Edit; `wet_floor.py` draws its pictures (our own, no photo)
 - `tools/market/opening/`: the tests of the opening
-- Roblox: picture sheet 74059688495978 (the old one was 100724520191596), container model 114957758118351, ground 113907954952266 / 129959886059421 / 134437826803837, reflections 105331256429489 / 127006218364368 / 78315596455636
+- Roblox: picture sheet 74059688495978 (the old one was 100724520191596), container model 130283382522250 (version 2; the first was 114957758118351), ground 113907954952266 / 129959886059421 / 134437826803837, reflections 105331256429489 / 127006218364368 / 78315596455636
 
 ## Lessons
 - **Roblox's import turns every mesh of a .glb half round its own middle.** A piece that looks the same from both ends hides it: here the frame looked right, the open box was closed. After an import, look at something that has only one right way (a label, a hinge, an open side).
@@ -164,3 +164,5 @@ Our own Blender model from a sheet of real container doors: 9 pieces, 2,609 tria
 - Load everything the first picture needs before the scene starts, and test the very first opening after joining, not the second.
 - Metal and wet ground mirror the sky even in a closed room. The scene needs its own dark sky with a few lamps in it.
 - Check that a broken copy fails for the right reason. One of mine was "caught" by noise in the test, while the real fault went unseen. The test is fixed.
+- **A door that opens must be modelled on both sides.** Closed it looked finished; open it showed a flat plate.
+- **Test the first opening of a visit and low-end mode.** Both had faults the second opening on a PC never showed.

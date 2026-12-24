@@ -141,3 +141,8 @@ Owner, on the before/after picture:
 - The "holes" sheet sits 0.12 under the mall floor: fine in the views checked, but if the mall floor is moved, re-run `mp_front_2026.py`.
 - `mc3d.plinth()` still builds the old 2019 sign: switch it before any full re-export.
 
+## 24 Dec 2026: the edge to the pavement
+The platform was cut to the road's collision boxes, and their steps left scallops of dark paving between the platform and the pavement, right beside the spot where every player starts. It was made again with its edge cut to the pavement's own mesh and an even dark line (a drain) between the two: model 74077244276540, in the game as `MyanmarCentre.Front2026`.
+- Made by `tools/yangon/city/mp_front_2026.py`. The pavement's edge points are in `mp_front_pavement.txt`. A copy lies beside the script; the script itself reads the one in `build/landmarks/myanmar_centre/`, which is only on the PC.
+- **Not done:** the 3D gate (`model_gate.py`) was not run on this file.
+- **Lesson:** cut ground pieces to the edge of the real mesh, not to its collision boxes, and look closely at the first thing a player sees.

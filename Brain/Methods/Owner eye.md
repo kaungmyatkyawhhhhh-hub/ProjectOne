@@ -20,7 +20,7 @@ The vault's CLAUDE.md is marked IMPORTANT and overrides habits. Every task, befo
 ## 2. Look questions the owner always asks
 - **Does it look like the real thing?** Right parts (a bar has two sleeves, collars, end caps, knurling), right shape (plates are flat with square edges, not donuts or car rims), right SIZE differences (a 5 LB plate is much smaller than a 45).
 - **Is it premium?** Shine = real reflections and gloss (PBR roughness/metalness, environment reflections), never a gradient that goes dark-light-dark, never the Reflectance property's flat mirror bands.
-- **Is it detailed up close?** Zoom into every button, icon and part (see [[polish-means-close-up-ui-pass]] in memory). Thin line icons, plain boxes, empty bars, a white dot on a square = placeholder = bug.
+- **Is it detailed up close?** Zoom into every button, icon and part (the owner sees every small thing, so find it first). Thin line icons, plain boxes, empty bars, a white dot on a square = placeholder = bug.
 - **Is it branded and ours?** Our name on our things (plates say GYM-ARC), our UI kit only, our art style.
 - **Does it look like the same game as the best screens** (Store, Pump Shop, Coach Dex)? Phone-size screenshot side by side.
 - **Is it a SALES screen (store, offer, pack)?** Then calm glass is wrong. Product art is the biggest thing (about half the card), lit from behind in its own theme; contents read at a glance (icon + big number + word, never "x3" / "2x 30m" codes); price on the kit buy button with the Robux icon; text never over art; one card is the hero and the rest step back.

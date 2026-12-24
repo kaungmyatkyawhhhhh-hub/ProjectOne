@@ -31,11 +31,12 @@ Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM
 ## For each game
 - **GYM ARC:** VFX Pack - TU's auras are ideas for the aura rolls (our own mesh auras stay the main thing). The approved steel look stays the surface. Window, motions, letters and icons from the packs. Rank icons for leagues, keys for "press F", emojis for NPC moods, CRATES GUI as layout for aura rolls. Uploads only after the Christmas publish, except what the steel menus need.
 - **Myanmar City** (owner, 24 Dec: "Pack GUI's beat yours"; no studs: "we are a jailbreak-type of game"). The look: [[2026-12-24 The look - smoked glass, carbon weave, photos]]. From the packs it uses now:
-    - **CRATES GUI** and **MERCHANT GUI:** the layouts of the import crates and the Night Market, and their dark glass as the look of every window.
+    - **CRATES GUI** and **MERCHANT GUI:** the layouts of the import crates and the Night Market, and their dark glass as the look of every window. Two of the CRATES pictures are used by number: the glass with soft light spots and the dotted light rays.
+    - **How the plain look got rich** (owner: "in our gui, it looks super plain and looks nothing compared to the very great stud gui"): put your screen beside the pack's picture and count the layers. The packs have light spots in the glass, rays on the cards, a black and a white edge round each button, light behind the product and a shadow under the letters. A dark colour with a texture alone has none of that.
     - **Studspack:** only its strong button colours (green, red, gold), and only on what you press or must notice. Not its studs, not its coloured windows. Owner: "Ngl the studgui pack colors are good, its just that its colorful everywhere".
     - **3D Ui Pack:** the windows (and the main menu) that stand in 3D and turn, the motions, Montserrat letters. Not its cartoon icons: ours are plain white.
     - Our own on top: a carbon weave on every piece, studio photos of cars and parts.
-    - **VFX Pack - TU:** values only, written again in our own code (checked clean, no scripts inside). For: money landing, part fitted, crate opened (none of it built yet, 24 Dec evening). Its 16 auras suit GYM ARC, not this game.
+    - **VFX Pack - TU:** values only, written again in our own code (checked clean, no scripts inside). Built 24 Dec in `client/RewardFx.lua`: money landing (after `MoneyCollect`) and part fitted (after `Upgrade`). Trap: an emitter with TimeScale under 1 shows nothing of a short burst. The crate opening has its own scene. Its 16 auras suit GYM ARC, not this game.
     - Free to use later: rank icons for police and job ranks, keys for the PC hints.
 - **Tower defense (LegendsTD):** already in the Studspack. Free: rank icons for the best list, emojis, CRATES GUI layout for chests.
 

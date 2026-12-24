@@ -5,14 +5,40 @@
 - Second copy of `SVJClusterArt` removed.
 - Save store name is the live one, no test settings left on the place (checked at version 2704).
 
+- **Audit of the server code:** the points that had to be fixed before release are fixed. [[2026-12-24 Audit before release - results]]
+- **Ways to get money for nothing** closed and tested: [[2026-12-24 Money plan - passes, products, prices]], part 7.
+- **Shop, passes, small purchases, funnels:** built and tested in Studio with test ids.
+- **All main screens** seen in Play, phone and PC size, English and most in Burmese.
+- Newest good save: **place version 2761.**
+
+## Before the publish (Claude)
+- Compare every script once more, by checksum.
+- Store name `CityLegends_v1`, every test switch and false shop id off, `_PlayKit` out ([[2026-12-24 How to test in Studio]]).
+- Delete `ServerStorage.Billboards_old21Nov`.
+- Does every picture in the world load? Check in Play.
+- Put the ids of the new products into `Shop.lua`, then change the three pass prices right before the publish.
+
 ## Still to test in Studio
 - Menu: every page opens and closes, map drag and fast travel, settings kept after a rejoin, take a job and QUIT, CLAIM CAR on a new save.
-- Low-end mode with the new screens. A gamepad in the menu.
+- Low-end mode with the new screens. A gamepad in the menu. Reduced Motion.
+- Not opened yet in the new look: the other settings tabs, the odds page of the Premium crate, the workshop's LOOKS page, some customs tabs, the chauffeur window.
 
 ## Only the owner can test
-- **Two players:** police catching a robber, and both buying the last Night Market car.
+- **Two players:** police catching a robber, both buying the last Night Market car, a gift, the race pot.
+- **A real purchase** of one cheap thing.
 - **A real phone** (Samsung A51 or iPhone): speed, memory, thumbs reaching every button.
 
 ## Owner's own clicks
 - create.roblox.com -> Creations -> City Legends -> Configure -> name "Myanmar City" -> Save. (The name can't be changed from here.)
+- **Shop:** the 8 clicks in [[2026-12-24 Money plan - passes, products, prices]], part 9 (first: allow Claude to make the products).
+- **Chat:** Studio > Explorer > TextChatService > Properties > ChatVersion > TextChatService, then save. The old chat lies over the left buttons.
 - Publish.
+
+## For the owner to know or decide
+- Cars from crates sell for 30%, and 70% of Basic crates give the same car (only one Common car).
+- The sure cars lift the real Premium chances to 12.5% Legendary and 5.2% Hypercar.
+- The place allows 60 players, the map has 42 house lots.
+- **Names of real places and firms** (CB Bank, Myanmar Gems Museum) can bring a complaint. "City Police" is made up.
+- **Shwedagon Pagoda** in the icon or thumbnail: some people may not like it in an advert.
+- Three judges called the hypercar "a Lamborghini" from its shape.
+- About 900 Burmese lines wait for a reader.

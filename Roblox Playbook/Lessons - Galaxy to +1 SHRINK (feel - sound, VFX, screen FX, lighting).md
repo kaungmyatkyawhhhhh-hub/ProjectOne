@@ -1325,3 +1325,73 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 - **Fix:** the menu's front page stands on the same turning glass, a little turned all the time.
 - **Rule:** an effect chosen for the look goes on the first screen most of all. If a screen can't have it, say so at once.
 - **Check:** open the game like a new player and go through the screens in the order they come: loading, main menu, driving, first window. The effect must be on the first one it can be on.
+
+## 24 Dec 2026, Myanmar City: dark but plain ("it looks super plain and looks nothing compared to the very great stud gui")
+- **What felt bad:** owner: "the 3rd pic is the studgui pack, their textures and effects looks good but in our gui, it looks super plain and looks nothing compared to the very great stud gui".
+- **Cause:** I thought a dark colour plus a woven texture was enough. The pack has five or six layers on every piece; ours had two. I never laid the two pictures side by side.
+- **Fix:** light spots in the glass, dotted rays on the cards, a black and a white edge with a gloss on every button, a glowing line at the foot, a light behind the product, a shadow under the letters.
+- **Rule:** a texture alone isn't richness. No card with only a gradient.
+- **Check:** put our screen beside the pack's picture and count the layers. Fewer = not done.
+
+## 24 Dec 2026, Myanmar City: the shop (own checks, before the owner saw it)
+- **What was wrong:** the biggest card sold the cheapest thing. Owned things stood first and still wore a sale tag. After a buy the screen under the offer kept its red line and its grey button.
+- **Cause:** the shop was judged as a drawing, never by using it: buy, close, look again.
+- **Rules:**
+  - The biggest card never sells the cheapest thing. What is owned goes behind everything that can still be bought, without a tag.
+  - After a buy look at the screen UNDER the offer: the money and the button must have changed, and what the pack promises must open by itself.
+  - A price or pay is judged from the running numbers, not from the raw table.
+  - Shown odds must be true as printed. A card shows a count, never a long list.
+  - Before selling cash, close every way to get it for nothing.
+  - A sale counts when the receipt is saved, and a funnel starts when the player arrives.
+- **Check:** buy each thing once in a test and take a picture before, during and after.
+
+## 24 Dec 2026, Myanmar City: big moments (crate opening, rewards)
+- **What was wrong:** the first opening of a visit showed the car before the box; on weak phones the name came 3 s before the car; the open doors were flat plates; one effect showed nothing at all.
+- **Cause:** only the second opening on a PC was tested.
+- **Rules:**
+  - Test the FIRST run of a big moment, and test it in low-end mode.
+  - A big moment needs a real 3D stage in the world. The prize is lit for its own paint: several lamps on a white car blow it out.
+  - Words that say what you got wait for the thing itself. A window goes away when the thing it announces arrives.
+  - A door that opens is modelled on both sides.
+  - A motion that moves an anchor must survive being started twice.
+  - A Roblox emitter with TimeScale under 1 shows nothing of a short `Emit()`.
+
+## 24 Dec 2026, Myanmar City: screens and messages (owner: "simple is better than complex btw.")
+- **Rules:**
+  - Simple wins: no two tabs that sell the same thing, no two maps.
+  - One number reads the same on every screen (speed unit, price, time).
+  - The thing being changed stands in full view beside its window.
+  - A message never covers what the player is doing. Timers and arrows never lie over an open window.
+  - Phone messages name phone buttons, never keys. Every "stopped" state needs a way back with phone buttons (empty tank, car off).
+  - Words over the street need a strong dark line. Measure a text before "correcting" its size, then look at the message again.
+  - The first screen of a new player must show the cars.
+  - The loading screen holds until the player's own car is whole. Old fallback code can still run first: search for it.
+
+## 24 Dec 2026, Myanmar City: rooms, cars and map pieces
+- **Rules:**
+  - A car's picture has the colour of the car you get. Paint is judged in the game's own sun beside that picture.
+  - Look at every car close up for a real maker's name.
+  - Leaf-card trees, palms and cars need RenderFidelity Precise.
+  - After an upload measure the mesh's foot: the import can turn it half round.
+  - Cut ground pieces to the edge of the real mesh, not to its collision boxes. Look closely at the first view at the spawn, and at the menu's view.
+  - A surface must look right BEFORE its pictures load.
+  - Indoor rooms are judged in Play light by day AND by night. Matte ceilings and floors, nothing floating, no two faces in one plane, nothing between a showroom camera and the car.
+  - Ads look printed, and never stand over a road.
+
+## 24 Dec 2026, Myanmar City: testing
+- **A missing message after pressing Escape in a test was Roblox's own menu taking the next key, not a bug: log the presses before blaming the screen.**
+- A test picture that is a still copy proves nothing about a change. Take a new one.
+- Never press the key after a "not found".
+- Check a tool's picture against what players see: a plain screenshot left the turned windows out.
+- After changing shared code run every test that stubs it again. When behaviour changes on purpose, update the test that holds the old rule.
+- Save the place before a long Play test. Never save with test switches on. Read the errors before saving any change.
+- Before a release run "does every picture in the world load?" in Play.
+- The server's saves need a limit for each player, or one player can stop everybody's.
+
+## 24 Dec 2026, shared folder: many helpers at once
+- **What went wrong:** a plain `git merge` failed halfway and put old copies over 12 files that helpers had open (nothing was lost). Two pictures drawn from a pack reached the public vault for a short while.
+- **Rules:**
+  - Never merge, pull or stash in a folder others are editing. Push with a tool that never touches open files (`Games/CityLegends/tools/safe_push.sh`).
+  - Before taking a helper's files compare checksums. Compare scripts by checksum, not by length.
+  - Pictures made from a pack are ignored by git BEFORE they are written.
+  - A public vault never says how an open cheat is done.

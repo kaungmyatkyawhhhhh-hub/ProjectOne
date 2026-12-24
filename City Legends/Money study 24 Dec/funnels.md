@@ -196,6 +196,8 @@ Creator Hub > your game > Analytics. Same day each week, last 7 days.
 
 ## 7. What this means for us
 
+*Since then (24 Dec evening): Track is in, cash packs of 49 to 1,699 exist, and the "to go" card offers the smallest one that covers the gap (points 1 and 2 are done).*
+
 1. **Put Track in before 31 Dec.** Without it week 1 teaches nothing about why people leave or what they want.
 2. **Don't guess cash prices or pack sizes yet.** ShortOfCash gives the real gaps after 1 week. Until then the only fitting offer is the Starter Pack at the dealer (`code_map.md`, offer 1). Count it with ShortCash steps 2 to 4.
 3. **Compare offers by place.** Field 2 tells store, card, paylink, wheel and Roblox's own Shop apart. Under 1 sale per 100 cards shown after 300 cards: take the card away (GUESS for the limit).

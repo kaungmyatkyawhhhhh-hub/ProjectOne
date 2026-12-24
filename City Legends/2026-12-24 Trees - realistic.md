@@ -96,7 +96,11 @@ These photos were only looked at. The pictures inside the game come from CC0 tex
 ![[2026-12-24 Trees - leaf picture, yellow and mid green.jpg]]
 
 ## Palms
-The tall palms are as they were: real fronds and bent trunks, not cheap next to the new trees. The small fan palms got the new colour (see "The swap").
+**Later on 24 Dec the palms got a version 2** (model 71632052131304, "CL Palms v2"): the leaf cards now end where the leaf ends. Triangles: CocoPalm 1,190, CocoPalmT 1,190, ToddyPalm 300. The picture is the same (86989180507805).
+- Made by `tools/trees/palm_atlas.py` and `palm_tree.py`; put in with `tools/yangon/Palms.luau`, `P.v2()`.
+- **The uploaded mesh came in turned half round.** With the numbers from the PC every coconut palm stood 6 studs off its place. The foot is now measured on the uploaded mesh.
+
+**Precise, for palms and near trees.** Roblox's automatic detail throws leaf cards away, and the crown gets holes. All near trees and palms are set to RenderFidelity Precise (`B.precise()` in `BroadleafTrees.luau`).
 
 ## Not checked
 - The fixed limbs at exactly 120 and 200 studs (calculated only; 60 and the road view were looked at).

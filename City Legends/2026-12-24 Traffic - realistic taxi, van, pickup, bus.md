@@ -70,9 +70,11 @@ The van's hitbox grows about 0.6 studs in width (real width; the old one was too
 - Big flat triangles smear shading. Keep one extra row of points where a panel starts to bend.
 
 ## In the game since 24 Dec (place version 2704)
-- Model asset 87588228996962 (texture 83133119412406 came inside it). The four old boxes in `ReplicatedStorage.TrafficModels` are replaced. All parts Precise, plates sit in their frames (`PlateK` / `PlateIn`).
+- **Shared picture now 512 x 512 (133757648423751).** The 1024 one (83133119412406, it came inside the model) failed to load in Play, and the cars were grey.
+- Model asset 87588228996962. The four old boxes in `ReplicatedStorage.TrafficModels` are replaced. All parts Precise, plates sit in their frames (`PlateK` / `PlateIn`).
 - A Probox has the taxi sign on its roof, so it now always gets the red taxi plate (was half of them).
 - **Seen in Play:** day (front, rear, driving), night, plates, wheels turning, bodies stay whole. Low-end: only the numbers were measured.
 - **Cost at Myanmar Plaza** (Studio, day / night, before -> after): normal 4.66M -> 4.48M and 4.84M -> 4.37M triangles, low-end 4.10M -> 3.28M and 4.05M -> 3.37M. Draw calls about +4% (2,970 -> 3,089). So no visible extra cost: traffic changes from minute to minute, so read these as "about the same". The falls are NOT from the new cars.
 - Sun shadow triangles by day went up, 565k -> 780k to 1,308k. In the one test with their shadows off, about 330k of that was the traffic; the rest was not pinned down. Low-end draws no shadows.
 - Not checked: a real phone.
+- **Good to know:** the other traffic cars are light copies of our real car models and stay that way; cars are never simplified to save speed. Traffic cars have no working lamps.

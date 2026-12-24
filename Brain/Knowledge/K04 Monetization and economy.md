@@ -48,3 +48,7 @@ Back to [[00 BRAIN]] · Sources: [[Playbook notes - Monetization]], [[Playbook n
 - Source: `GYM ARC/Monetization/2026-12-07 GYM ARC - Limited items (study, design, sim).md`.
 - **Ads + updates (owner, 7 Dec 2026, GYM ARC):** 150 USD of ads once gave 5k+ R$ a day at the peak, then it died after 3 weeks because no updates came. Ads start the wave; weekly updates keep it going. Before an ad push, have the first-buy offers live and the next updates ready.
 - **Cash-grab cost (owner, 7 Dec 2026):** the old GYM ARC peak was a cash-grab: it made Robux but lost a lot of like ratio and felt messy, and it died fast. Track the like ratio during every monetization push, and earn the money with honest offers.
+
+## Shop, small purchases, funnels (24 Dec 2026, Myanmar City)
+- 12 lessons with their sources: [[2026-12-24 Research - What makes players spend Robux (shop, small purchases, funnels)]]. Shortest form: a pass must fit a 400 Robux wallet; small purchases multiply players and don't replace them; offer something for Robux only from the third "not enough cash", with the free way first; the biggest card sells a dear honest bundle; paint sells nothing; judge by Robux per 1,000 players.
+- The simulation is only as good as its guesses. Never call its number an income.

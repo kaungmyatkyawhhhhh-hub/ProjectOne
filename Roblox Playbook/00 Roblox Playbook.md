@@ -24,6 +24,7 @@ How to make Roblox games better in every way, researched 28 Oct 2026 for GYM ARC
 8. **Trends:** big hits come from a clear concept + weekly updates + creators/TikTok; late clones rarely win. Treat a trend as "theme + one twist", build small and fast.
 
 ## Detailed research notes (with all sources)
+- [[2026-12-24 Research - What makes players spend Robux (shop, small purchases, funnels)]]: 12 lessons on prices, small purchases, shop layout and what to count, from 46 games and web tests; the plan one game made of it
 - [[01 Patterns from all 100]]: the top 100 new chart games of 22 Dec 2026, one video watched each; what they share, the gaps, and five part notes with every game (folder `Research notes/2026-12-22 Top 100 new chart games`)
 - [[2026-12-22 Watch study - How people use Opus 5.6 for Roblox (4 TikToks)]]: every frame of four viral Opus 5.6 clips; the method (research, reference sheet, Blender in phases, shot list) and the cutscene recipe with exact times
 - [[Roblox Playbook - Making games better]]
