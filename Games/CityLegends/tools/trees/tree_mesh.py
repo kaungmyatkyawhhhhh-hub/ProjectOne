@@ -7,7 +7,7 @@ umbrella (or round) crown with air between them. Each clump = leaf sprays (tools
 the wings are folded forwards, so a card is never seen edge-on as a streak and only ragged leaf tips make the outline, and its outline is cut to the leaves
 (little see-through area = little overdraw). Under the leaf masses lies a layer of sprays that look down (the shaded ceiling
 seen from the pavement). The mesh is single-sided; leaf normals = the way the leaf looks + outwards from the crown.
-Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape>, <shape>_Mid for every shape in SHAPES, and
+Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape> (near) and <shape>_Far for every shape in SHAPES, and
 imports/trees/broadleaf.json (size / centre in studs, Roblox axes X, Y up, Z = -Blender Y; triangles).
 """
 import json
@@ -236,41 +236,37 @@ def limbs_of(s, r, cr):
     return base, fork, limbs, twigs
 
 
-def build(name, mid=False):
+def build(name):
     s = SHAPES[name]
     r = random.Random(s["seed"])
     cr = Crown(s, r)
     base, fork, limbs, twigs = limbs_of(s, r, cr)
-    pts = leaf_points(cr, r, s["step"] * (1.75 if mid else 1.0))
+    pts = leaf_points(cr, r, s["step"])
     g = Geo()
     r0 = s["r0"]
     # wood first, then the leaves: the solid parts are drawn first and hide leaf cards behind them
-    tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5 if not mid else 2)
-    if not mid:
-        tr.insert(1, tr[0].lerp(tr[1], 0.45))
-        tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.74, 0.70)], 8, seed=s["seed"], flare=0.55)
-    else:
-        tube(g, tr, [r0 * 1.2, r0 * 0.78, r0 * 0.7], 5, seed=s["seed"])
+    tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5)
+    tr.insert(1, tr[0].lerp(tr[1], 0.45))
+    tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.74, 0.70)], 8, seed=s["seed"], flare=0.55)
     for i, l in enumerate(limbs):
-        k = [0, 3, 6, 9, 12] if not mid else [0, 6, 12]
-        tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.88 * j / 12) for j in k], 5 if not mid else 3, seed=i + 1)
-    if not mid:
-        for i, (a, p, d) in enumerate(twigs):
-            m = a.lerp(p, 0.5) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.3))
-            tube(g, bez(a, m, p, 2), [0.13, 0.085, 0.04], 4, seed=i)
-            # two forks off every branch end
-            for sgn in (-1, 1):
-                e = p + Vector((r.uniform(0.8, 1.5) * sgn, r.uniform(-1.3, 1.3), r.uniform(0.2, 0.7)))
-                tube(g, [m.lerp(p, 0.5), e], [0.06, 0.025], 3, seed=i)
+        k = [0, 3, 6, 9, 12]
+        tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.88 * j / 12) for j in k], 5, seed=i + 1)
+    for i, (a, p, d) in enumerate(twigs):
+        m = a.lerp(p, 0.5) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.3))
+        tube(g, bez(a, m, p, 2), [0.13, 0.085, 0.04], 4, seed=i)
+        # two forks off every branch end
+        for sgn in (-1, 1):
+            e = p + Vector((r.uniform(0.8, 1.5) * sgn, r.uniform(-1.3, 1.3), r.uniform(0.2, 0.7)))
+            tube(g, [m.lerp(p, 0.5), e], [0.06, 0.025], 3, seed=i)
     cards = 0
     Z = Vector((0, 0, 1))
     for li, (c, rad) in enumerate(cr.lobes):                      # the shaded leaf layer inside every lobe, seen from below
         a0 = r.uniform(0, 6.28)
-        for k in range(3 if not mid else 1):
+        for k in range(3):
             a = a0 + k * 2.1 + r.uniform(-0.3, 0.3)
             out = Vector((math.cos(a), math.sin(a), 0))
-            w = rad * r.uniform(0.95, 1.15) * (1.0 if not mid else 1.5)
-            wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30 if not mid else 0) + Z * (rad * cr.flat * r.uniform(-0.15, 0.30)),
+            w = rad * r.uniform(0.95, 1.15)
+            wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30) + Z * (rad * cr.flat * r.uniform(-0.15, 0.30)),
                       -Z + out * 0.3, out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.2, 0.4), None, cr, r.random() < 0.5, look="under")
             cards += 1
     for p, n, li in pts:
@@ -281,7 +277,7 @@ def build(name, mid=False):
         tang = Vector((-flat.y, flat.x, 0)) * r.choice((-1, 1))
         away = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
         away = away.normalized() if away.length > 0.1 else flat
-        k = r.uniform(*s["size"]) * (1.32 if mid else 1.0)
+        k = r.uniform(*s["size"])
         turn = r.uniform(-0.6, 0.6)
         look = "out"
         out = (flat * math.cos(turn) + tang * math.sin(turn)).normalized()
@@ -301,6 +297,41 @@ def build(name, mid=False):
                   droop=r.uniform(0.0, 0.18), look=look, back=look == "side")
         cards += 1
     return g, cards, len(cr.lobes)
+
+
+def build_far(name):
+    """the far tree, opaque (a far tree has no SurfaceAppearance: 27,000 of them, and Roblox cuts no holes without one):
+    the same trunk and limbs, and one jagged leafy hat per lobe, so the outline is still this tree with sky under it"""
+    s = SHAPES[name]
+    r = random.Random(s["seed"])
+    cr = Crown(s, r)
+    base, fork, limbs, _ = limbs_of(s, r, cr)
+    g = Geo()
+    tube(g, [base, fork], [s["r0"] * 1.05, s["r0"] * 0.8], 4, seed=s["seed"])
+    for i, l in enumerate(limbs):
+        tube(g, [l[0], l[12]], [s["r0"] * 0.55, s["r0"] * 0.2], 3, seed=i + 1)
+    for c, rad in cr.lobes:
+        names = s["top_s"] if c.z > s["rim"] else s["low_s"]
+        x0, y0, x1, y1 = ATL["sprites"][r.choice(names)]["rect"]
+        um, vm, su, sv = (x0 + x1) / 2, 1 - (y0 + y1) / 2 - (y1 - y0) * 0.02, (x1 - x0) * 0.33, (y1 - y0) * 0.34
+        top = g.add_v(c + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), rad * cr.flat)))
+        ring, n, a0 = [], 7, r.uniform(0, 6.28)
+        for k in range(n):
+            a = a0 + 2 * math.pi * k / n
+            w = rad * (r.uniform(1.0, 1.16) if k % 2 else r.uniform(0.80, 0.96))
+            p = c + Vector((math.cos(a) * w, math.sin(a) * w, rad * r.uniform(-0.30, 0.10)))
+            out = Vector((p.x - cr.c.x, p.y - cr.c.y, 0)).normalized()
+            ring.append((g.add_v(p), a, (out * 0.6 + Vector((math.cos(a), math.sin(a), 0)) * 0.5 + Vector((0, 0, 0.35))).normalized()))
+
+        def uv(a, q):
+            return um + math.cos(a) * su * q, vm + math.sin(a) * sv * q
+        for k in range(n):
+            a, b = ring[k], ring[(k + 1) % n]
+            g.face([top, a[0], b[0]], [uv(0, 0), uv(a[1], 1), uv(b[1], 1)], [Vector((0, 0, 1)), a[2], b[2]])
+        for k in range(1, n - 1):                                 # the underside
+            t = [ring[0], ring[k + 1], ring[k]]
+            g.face([q[0] for q in t], [uv(q[1], 0.9) for q in t], [Vector((0, 0, -1))] * 3)
+    return g
 
 
 # ------------------------------------------------------------------------------------------------ blender
@@ -394,14 +425,14 @@ def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     names = [n for n in SHAPES if not ONLY or n in ONLY[0]]
-    info, near, midd = {}, {}, {}
+    info, near, far = {}, {}, {}
     for n in names:
         g, cards, nc = build(n)
         near[n] = to_object(n, g)
-        info[n] = dict(tris=g.tris(), cards=cards, clumps=nc, **bbox_studs(near[n]))
-        g, cards, nc = build(n, True)
-        midd[n] = to_object(n + "_Mid", g)
-        info[n + "_Mid"] = dict(tris=g.tris(), cards=cards, **bbox_studs(midd[n]))
+        info[n] = dict(tris=g.tris(), cards=cards, lobes=nc, **bbox_studs(near[n]))
+        g = build_far(n)
+        far[n] = to_object(n + "_Far", g)
+        info[n + "_Far"] = dict(tris=g.tris(), cards=0, **bbox_studs(far[n]))
     for k, v in info.items():
         print("%-11s tris %5d cards %4d  size %s" % (k, v["tris"], v["cards"], [round(x, 1) for x in v["size"]]))
     if not ONLY:
@@ -415,13 +446,13 @@ def main():
         x = 0
         for i, n in enumerate(names):
             near[n].location = (i * 20, 0, 0)
-            midd[n].location = (i * 20, 200, 0)
+            far[n].location = (i * 20, 200, 0)
         L = (len(names) - 1) * 20
         shoot(sc, cam, (L / 2, -46 if L else -30, 2.2), (L / 2, 0, 6.0), 32 if L else 34, os.path.join(OUTR, "r_row.png"))
         shoot(sc, cam, (-14, -16, 1.8), (0 if not L else 8, 0, 6.5), 60, os.path.join(OUTR, "r_street.png"))
         shoot(sc, cam, (L / 2, -50, 38), (L / 2, 0, 6.0), 34, os.path.join(OUTR, "r_above.png"))
         shoot(sc, cam, (2.5, -7.0, 1.6), (0, 0, 7.5), 70, os.path.join(OUTR, "r_under.png"))
-        shoot(sc, cam, (L / 2, 200 - 46, 2.2), (L / 2, 200, 6.0), 32, os.path.join(OUTR, "r_mid.png"))
+        shoot(sc, cam, (L / 2, 200 - 46, 2.2), (L / 2, 200, 6.0), 32, os.path.join(OUTR, "r_far.png"))
 
 
 if __name__ == "__main__":
