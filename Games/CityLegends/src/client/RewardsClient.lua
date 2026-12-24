@@ -771,16 +771,16 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		oddsPanel = op
 		reelsArea.Visible = false
 		Pack.paint(oddsBtn, "pick")
-		local pad, head = q(24, 12), q(52, 27)
+		local pad, head = q(24, 10), q(52, 27)
 		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.WHITE, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(1, -2 * pad, 0, q(38, 20)) })
 		local per = math.ceil(#w.odds / 2)
 		local lineH = math.min(q(52, 28), (colH - head - q(12, 6)) / per)
 		for k, o in w.odds do
 			local prize = if o.car then "A free car (or " .. UI.formatCash(o.carCash or 0) .. ")" elseif o.flex then "A Gems Museum jewel (or " .. UI.formatCash(o.flexCash or 0) .. ")" elseif o.part then "A free " .. tostring(o.part) .. " part" elseif o.spin then "One more spin" else UI.formatCash(o.cash)
 			local col, at = (k - 1) // per, (k - 1) % per
-			local pw = q(90, 44)
+			local pw = q(90, 38)
 			-- (the second column holds the long names: jewel, part, car)
-			local from, share = if col == 0 then 0 else 0.4, if col == 0 then 0.4 else 0.6
+			local from, share = if col == 0 then 0 else 0.38, if col == 0 then 0.38 else 0.62
 			local rarity = if o.part then MarketKit.RARITY[o.part] else nil
 			line(op, prize, q(23, 12.5), if o == best then Pack.GOLD elseif rarity then rarity[2] else GREY, { Position = UDim2.new(from, pad, 0, head + at * lineH), Size = UDim2.new(share, -2 * pad - pw, 0, lineH) })
 			line(op, tostring(o.percent) .. "%", q(23, 12.5), Pack.WHITE, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(from + share, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
@@ -960,8 +960,13 @@ end
 local KEEP_PAGE = { codes = true, gifts = true, levels = true, achievements = true, wheel = true, super = true }
 local function shownKey(st: any): string
 	local w = st.wheels or {}
+	local taken = 0 -- (a new day opens the playtime gifts again)
+	for _, p in if st.gifts then st.gifts.play else {} do
+		taken += if p.got then 1 else 0
+	end
 	return table.concat({
 		tostring(st.ready),
+		tostring(taken),
 		tostring(st.levels and st.levels.total),
 		tostring(st.achievements and st.achievements.done),
 		tostring(w.wheel and w.wheel.spins),

@@ -2753,7 +2753,7 @@ function UI.levelUp(level: number, reward: number)
 	end
 	local pay = if reward > 0 then "+" .. formatCash(reward) else nil
 	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", pay, "grey", if UI.isTouch then 0.42 else 0.34, 2.2)
-	levelUpFrame.Size = if UI.isTouch then UDim2.fromOffset(330, 58) else UDim2.fromOffset(740, 118) -- (clear of the goal under the map)
+	levelUpFrame.Size = if UI.isTouch then UDim2.fromOffset(300, 58) else UDim2.fromOffset(740, 118) -- (clear of the goal under the map)
 	for _, w in levelUpFrame:GetChildren() do
 		if w:IsA("TextLabel") and w.Text == pay then
 			w.TextColor3 = Pack.MONEY

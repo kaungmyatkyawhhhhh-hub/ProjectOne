@@ -197,7 +197,10 @@ local function showService(win: any, st: any)
 	end
 	local cardW = math.floor((W - 4 * gap) / 5)
 	local cardH = H - topH - fullH - footH - gap - q(4)
-	local pic, pad = q(52), q(8)
+	local pad = q(8)
+	local btnH = q(50)
+	local free = cardH - btnH - pad -- (over the button: the picture, the name, the state, its bar)
+	local pic = math.floor(math.min(cardW * 0.62, free - q(66)))
 	for i, part in
 		{
 			{ "oil", "oil", "Oil", "OIL SERVICE", st.oil, if st.due >= 0 then Strings.get("care.dueIn", string.sub(money(st.due), 2)) else Strings.get("care.overdue", string.sub(money(-st.due), 2)) },
@@ -210,8 +213,6 @@ local function showService(win: any, st: any)
 		local id, art, name, job = part[1], part[2], part[3], part[4]
 		local share = math.clamp(part[5], 0, 1)
 		local card = Pack.card(Pack.LOOK.grey, { Name = id, Position = UDim2.fromOffset((i - 1) * (cardW + gap), topH), Size = UDim2.fromOffset(cardW, cardH), Parent = page })
-		local btnH = q(50)
-		local free = cardH - btnH - pad -- (over the button: the picture, the name, the state, its bar)
 		local y = math.floor((free - pic - q(52)) / 2)
 		MarketKit.partPicture(card, art, (cardW - pic) / 2, y, pic, pic, Pack.WHITE)
 		line(card, name, q(15), pad, y + pic + q(2), cardW - 2 * pad, q(19), { FontFace = Pack.FONT })

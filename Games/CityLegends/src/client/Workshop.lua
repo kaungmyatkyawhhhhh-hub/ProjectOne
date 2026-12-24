@@ -156,6 +156,9 @@ local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local function button(style: string, text: string, size: number, props: { [string]: any }, fn: () -> ()): (any, any)
 	local b, w = Pack.button(style, text, size, props)
 	Pack.paint(b, style, K)
+	if style == "off" then
+		w.TextColor3 = GREY
+	end
 	w.Size = UDim2.new(1, -12, 1, 0)
 	w.Position = UDim2.fromOffset(6, 0)
 	Pack.fitLine(w, function()

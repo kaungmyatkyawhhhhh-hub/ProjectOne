@@ -284,7 +284,7 @@ function HousingClient.openCatalog(focus: string?)
 		local t = Pack.text(words, size, outline, props)
 		Pack.fitLine(t, function()
 			return Pack.textSize(size)
-		end, 8)
+		end, 9)
 		return t
 	end
 	-- (a short phone: narrower tabs and the cash in short, so nothing lies on the other)
@@ -456,7 +456,7 @@ function HousingClient.openCatalog(focus: string?)
 			priceText.Text = "OWNED"
 			priceText.TextColor3 = Pack.WHITE
 			buyBtn.Text = "CLAIM A LOT"
-			msgText.Text = "CLAIM A LOT marks the nearest free " .. TIER_NAME[d.tier] .. " FOR SALE sign on your map"
+			msgText.Text = "Shows the nearest free lot on your map"
 		elseif level < d.level then
 			priceText.Text = money(d.price)
 			priceText.TextColor3 = Theme.SubText

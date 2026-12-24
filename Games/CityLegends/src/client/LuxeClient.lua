@@ -258,6 +258,7 @@ local function openShop()
 				end, 9)
 			end
 			line(it.name, low - 43, 20, 15.5, { Name = "Title" })
+			card.Title:SetAttribute("NoLang", true) -- (a name is a name: the medals' "Gold %s" turned half of it Burmese)
 			local price = priceOf(it)
 			local short = not owned and cash() < price
 			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), low - 23, 18, 15, { Name = "Price", TextColor3 = if owned then GREY elseif short then Theme.SubText else Pack.MONEY })

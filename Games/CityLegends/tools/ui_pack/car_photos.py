@@ -46,8 +46,8 @@ SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 # uvcut = faces that read a box of a picture (material, box of 1024), cut = loose pieces wholly inside a box of the photo (material, x0, y0, x1, y1
 # in the 1400 x 800 photo), topaint = the same, but the pieces become body paint, straight = the front wheels are turned in the file: put them straight, inpaint = boxes of the photo painted out (+ dx, dy: with the picture that far away)
 CARS = {
-    'astin_dbx': dict(inpaint=[[1086, 364, 1138, 382]]),
-    'audy_r8': dict(paint=r'^phong1($|\.)', inpaint=[[706, 501, 722, 522], [315, 453, 326, 470]]),
+    'astin_dbx': dict(inpaint=[[1101, 368, 1146, 380]]),
+    'audy_r8': dict(paint=r'^phong1($|\.)', inpaint=[[706, 501, 722, 522], [315, 453, 326, 470], [1097, 470, 1126, 493, 30, -2]]),
     'audy_r8_4s': dict(cut=[('.', 1084, 414, 1142, 444)], inpaint=[[704, 506, 717, 519]]),
     'audy_r8_lw': dict(inpaint=[[639, 387, 656, 397], [712, 504, 724, 517], [321, 454, 329, 466]]),
     'bentlee_contgt': dict(paint='(?!)', pix={'mm_ext1': dict(rgb=(109, 109, 117), tol=0.05)}, inpaint=[[750, 507, 764, 523], [363, 456, 375, 472], [642, 503, 656, 512]]),
@@ -60,7 +60,7 @@ CARS = {
     'bnw_330i_g20': dict(inpaint=[[1097, 381, 1131, 403]]),
     'bnw_m3_e92': dict(inpaint=[[1084, 396, 1116, 417], [662, 401, 678, 411]]),
     'bnw_m4_f82': dict(inpaint=[[1110, 411, 1143, 433], [1183, 443, 1199, 453]]),
-    'bnw_m5_e60': dict(inpaint=[[1103, 395, 1131, 414], [1181, 443, 1194, 455]]),
+    'bnw_m5_e60': dict(inpaint=[[1103, 395, 1131, 414], [1181, 443, 1194, 456, -15, 0]]),
     'bnw_m5_f90': dict(inpaint=[[1094, 397, 1122, 413], [1181, 430, 1197, 441]]),
     'bugotti_chiron_supersport': dict(inpaint=[[724, 511, 738, 527], [350, 460, 360, 474]]),
     'bugotti_veyron_sport': dict(inpaint=[[1106, 465, 1136, 488]]),
@@ -84,7 +84,7 @@ CARS = {
     'lambrini_lp570': dict(paint='SLMI_1288050001_002', inpaint=[[1086, 438, 1114, 457]]),
     'lambrini_lp640': dict(paint=r'^material($|\.)|E7_D1_E3_C2', inpaint=[[1078, 442, 1106, 467]]),
     'lambrini_lp700': dict(inpaint=[[1100, 466, 1138, 494]]),
-    'lambrini_lp750': dict(inpaint=[[1106, 476, 1136, 500], [396, 472, 452, 516]]),
+    'lambrini_lp750': dict(inpaint=[[1106, 476, 1136, 500]], cut=[('Coloured_Material', 390, 470, 455, 512)]),
     'lambrini_performante': dict(inpaint=[[1093, 457, 1128, 483]]),
     'lambrini_sto': dict(inpaint=[[1095, 468, 1140, 495], [518, 404, 600, 448]]),
     'lambrini_svj': dict(inpaint=[[1096, 482, 1124, 505], [412, 503, 446, 518]]),
@@ -102,7 +102,6 @@ CARS = {
     'ronin_cp9a': dict(inpaint=[[737, 507, 747, 525], [353, 459, 361, 475]]),
     'ronin_ct9a': dict(cut=[('.', 1100, 430, 1132, 466)]),
     'ronin_cz4a': dict(cut=[('chrome', 1120, 414, 1158, 456)], inpaint=[[647, 393, 668, 406], [1126, 421, 1154, 451]]),
-    'pleiad_zc6': dict(inpaint=[[1113, 411, 1157, 437]]),
     # the two stripes and the wing's white top go with the paint, as in the game
     'ronin_cp9a_champ': dict(paint='(?!)', pix={'champ_ext': dict(rgb=(200, 36, 36), no=[(845, 990, 945, 1024), (688, 207, 805, 252)],
                                                                  add=[(100, 330, 910, 382), (100, 438, 268, 472), (100, 738, 268, 766), (100, 822, 910, 874), (305, 472, 400, 730)])},
@@ -554,12 +553,10 @@ def layers(i):
     H, L = A.shape
     # the car's edge and the shadow round it (as finish_car.py)
     lum = np.maximum(W[..., :3].max(2), B[..., :3].max(2))
-    car = ((A > 0.78) & (lum > 0.055)).astype(np.uint8)
-    car = cv2.morphologyEx(car, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    car = ((A > 0.6) & (lum > 0.006)).astype(np.uint8)  # (black parts count too: a roof rack, an aerial; the shadow is pure black)
     n, lab, st, _ = cv2.connectedComponentsWithStats(car)
-    big = 1 + int(np.argmax(st[1:, 4]))
     for j in range(1, n):
-        if j != big and st[j, 4] < 60:
+        if st[j, 4] < 40:
             car[lab == j] = 0
     ys, xs = np.nonzero(car)
     tyre = np.nonzero(((A > 0.9) & (lum > 0.008)).sum(1) > 12)[0].max()  # the lowest row that is still car: under it only shadow, which fades away
