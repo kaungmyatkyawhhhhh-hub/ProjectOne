@@ -8,6 +8,8 @@ created: 2026-12-24
 
 **The 18 new ones:** [[New packs 24 Dec]]
 
+**The VFX pack (25 Dec):** [[VFX Pack TU]]
+
 The four pack files are in `files/`, **on the owner's PC only**: this vault is public online, and the files are other makers' paid work. `.gitignore` keeps them out; never force them in. The pictures show how each pack is supposed to look.
 
 ## 1. 3D UI Pack: our favourite

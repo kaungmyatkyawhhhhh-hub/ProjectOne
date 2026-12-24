@@ -1,0 +1,1 @@
+Reads and draws the VFX pack without Studio. Copy these scripts and `VFX Pack - TU.rbxm` into one folder, make a folder `tex` with the pictures by id, then: `python scan.py "VFX Pack - TU.rbxm"` (what is inside), `python draw.py a` (auras), `python draw.py e` (bursts). `full.py`: `loadfull(file)` gives every value.
