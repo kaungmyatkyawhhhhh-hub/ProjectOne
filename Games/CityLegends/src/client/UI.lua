@@ -349,26 +349,49 @@ function UI.startPrompt(show: boolean)
 end
 
 local toastToken = 0
+local toastAt: any = nil -- the frame round it
+local toastPlate: any = nil
+local TOAST_Y = 0 -- its place from the top (drawing px)
+local function plateSize()
+	-- only as wide as its words (both are measured on the screen, so no scale matters)
+	local room, words = toast.AbsoluteSize, toast.TextBounds
+	if room.X > 0 and room.Y > 0 then
+		local by = if UI.isTouch then 14 else 26
+		toastPlate.Size = UDim2.new(math.min(1, words.X / room.X), by * 2, math.min(1, words.Y / room.Y), by)
+	end
+end
 function UI.toast(text: string, color: Color3?)
 	toastToken += 1
 	local my = toastToken
 	toast.Text = text
 	toast.TextColor3 = color or Theme.Text
-	-- (24 Dec) under the LOOT card while one is up
-	toast.Position = UDim2.fromOffset(0, if not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
-	-- (over an open window: a dark back, so its words don't mix with the window's)
-	toast.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
+	-- (24 Dec) over an open window: a small panel on the window's title bar, so it never lies on what the player is doing
 	local over = UI.modalOpen or Pack.isUp()
-	toast.BackgroundTransparency = if over then 0.1 else 1
+	local head = if over then Pack.headAt() else nil
+	toastPlate.Visible = over
+	toastPlate.ImageTransparency = 0
 	toast.TextYAlignment = if over then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
+	local z = toastAt.Size
+	if head then
+		local around = toastAt.Parent
+		local k = around:FindFirstChildOfClass("UIScale")
+		local at = (Pack.at(toastAt, head) - around.AbsolutePosition) / (if k then k.Scale else 1)
+		toastAt.Position = UDim2.fromOffset(at.X, at.Y - z.Y.Offset * Pack.scaleNow() / 2)
+	else
+		toastAt.Position = UDim2.new(0.5, 0, 0, TOAST_Y * Pack.scaleNow())
+	end
+	-- (under the LOOT card while one is up)
+	toast.Position = UDim2.fromOffset(0, if over or not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
 	toast.Visible = true
 	toast.TextTransparency = 0
+	plateSize()
 	Pack.hop(toast, 0.9)
 	local edge: any = toast:FindFirstChildOfClass("UIStroke")
 	edge.Transparency = 0
 	task.delay(2.2, function()
 		if my == toastToken then
-			tween(toast, 0.4, { TextTransparency = 1, BackgroundTransparency = 1 })
+			tween(toast, 0.4, { TextTransparency = 1 })
+			tween(toastPlate, 0.4, { ImageTransparency = 1 })
 			tween(edge, 0.3, { Transparency = 1 })
 		end
 	end)
@@ -1500,8 +1523,9 @@ function UI.init()
 	-- (2026-11-04) toasts on their own screen, over the main menu: in this one (order 10) they fell
 	-- behind it (order 40), so SPAWN, the Store and Realty seemed to do nothing
 	local toastGui = new("ScreenGui", { Name = "Toasts", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 70, Parent = pg })
-	-- (24 Dec) outlined words, no plate: under the combo's place
-	local toastAt = Pack.scaled({ Name = "Toast", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 108 else 196), Size = if touch then UDim2.fromOffset(460, 44) else UDim2.fromOffset(900, 76), Parent = toastGui })
+	-- (24 Dec) outlined words under the combo's place; over a window they get the pack's panel (UI.toast)
+	TOAST_Y = if touch then 108 else 196
+	toastAt = Pack.scaled({ Name = "Toast", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, TOAST_Y), Size = if touch then UDim2.fromOffset(460, 44) else UDim2.fromOffset(900, 76), Parent = toastGui })
 	toast = Pack.text("", if touch then 15 else 27, if touch then 5 else 8, {
 		TextWrapped = true,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -1510,6 +1534,8 @@ function UI.init()
 		ZIndex = 75, -- readable over the garage too
 		Parent = toastAt,
 	})
+	toastPlate = Pack.piece("panel", nil, { Name = "Plate", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 74, Parent = toast })
+	toast:GetPropertyChangedSignal("TextBounds"):Connect(plateSize)
 
 	-- Overlay (fades, letterbox, title) --------------------------------
 	overlay = new("Frame", { Name = "Overlay", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = gui })
