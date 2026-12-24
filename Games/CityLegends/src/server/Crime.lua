@@ -382,6 +382,7 @@ local function buildAtms()
 			elseif d:IsA("Light") then
 				d.Shadows = false
 				d:AddTag("LODLight")
+				d:AddTag("DayOff") -- (24 Dec: by day it painted the pavement and your legs cyan)
 			end
 		end
 		-- one plain box to bump into; the street people walk round it (PedBlock)

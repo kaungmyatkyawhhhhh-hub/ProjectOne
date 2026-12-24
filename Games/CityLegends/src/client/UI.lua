@@ -2117,7 +2117,9 @@ function UI.openGarage(data: GarageData, callbacks: GarageCallbacks)
 	local small = pageScale.Scale < 1
 
 	-- header
-	local header = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(40, 40), Size = UDim2.new(1, -80, 0, 50), ZIndex = 61, Parent = page })
+	-- (phones: clear of Roblox's own buttons)
+	local headX = if small then math.max(40, math.ceil(Pack.freeLeft() / pageScale.Scale) + 6) else 40
+	local header = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(headX, 40), Size = UDim2.new(1, -40 - headX, 0, 50), ZIndex = 61, Parent = page })
 	label({ Text = if dealer then Config.Dealership.Name else "MY CARS", TextSize = 38, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 1, 0), ZIndex = 61, Parent = header })
 	if callbacks.buyCars then
 		local more = Pack.button("gold", "BUY CARS", 28, { Position = UDim2.fromOffset(250, -8), Size = UDim2.fromOffset(230, 66), ZIndex = 62, Parent = header })

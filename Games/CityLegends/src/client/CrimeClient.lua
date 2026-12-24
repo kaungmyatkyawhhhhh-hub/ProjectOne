@@ -18,9 +18,9 @@ local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
-local kit = UI.kit
 local player = Players.LocalPlayer
 
 local CrimeClient = {}
@@ -29,45 +29,24 @@ local call: RemoteFunction
 local card: Frame? = nil
 local timeText: TextLabel
 local pickText: TextLabel
-local bailButton: TextButton
+local bailText: TextLabel
+local pips: { any } = {}
 
+-- (24 Dec, the Myanmar City look) the time big and gold, one padlock pip per pick, bail in green
 local function buildCard(): Frame
-	local c: Frame = kit.new("Frame", {
-		Name = "LockupCard",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12), -- (the level and job bars are hidden: UI.setChase)
-		Size = UDim2.fromOffset(360, 92),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.1,
-		Visible = false,
-		ZIndex = 20,
-		Parent = UI.screen(),
-	}, { kit.corner(12), kit.stroke(Theme.Accent, 1.5, 0.2) })
-	local function line(text: string, y: number, h: number, size: number, color: Color3, heavy: boolean): TextLabel
-		return kit.label({
-			Text = text,
-			TextSize = size,
-			Font = if heavy then Enum.Font.GothamBlack else Enum.Font.GothamMedium,
-			TextColor3 = color,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(14, y),
-			Size = UDim2.new(1, -28, 0, h),
-			ZIndex = 21,
-			Parent = c,
-		})
+	local at = if UI.isTouch then (Pack.mid(320)) else 0
+	local c = Pack.scaled({ Name = "LockupCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, at, 0, 8), Size = UDim2.fromOffset(300, 84), Visible = false, Parent = UI.screen() }, if UI.isTouch then 1 else 1.7)
+	local tile = Pack.piece("tile", 2.5, { Name = "Tile", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
+	timeText = Pack.text("", 19, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 5), Size = UDim2.new(1, -24, 0, 22), ZIndex = 21, Parent = tile })
+	Pack.text("Hold the back door while the lamp is green", 11.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 27), Size = UDim2.new(1, -24, 0, 16), ZIndex = 21, Parent = tile })
+	pickText = Pack.text("", 14, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 47), Size = UDim2.fromOffset(110, 16), ZIndex = 21, Parent = tile })
+	for i = 1, CD.Lockup.Picks do
+		local _, fill = Pack.bar({ Position = UDim2.fromOffset(14 + (i - 1) * 34, 67), Size = UDim2.fromOffset(28, 7), ZIndex = 21, Parent = tile }, 2)
+		fill.ZIndex = 22
+		pips[i] = fill
 	end
-	timeText = line("", 8, 24, 20, Theme.Text, true)
-	line("Hold the back door while the lamp is green", 31, 16, 13, Theme.SubText, false)
-	pickText = line("", 56, 26, 16, Theme.Accent, true)
-	bailButton = kit.button("", Theme.Money, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -10, 1, -8),
-		Size = UDim2.fromOffset(180, 36),
-		TextSize = 15,
-		TextColor3 = Theme.Money,
-		ZIndex = 21,
-		Parent = c,
-	})
+	local bailButton, word = Pack.button("green", "", 14, { Name = "Bail", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -7), Size = UDim2.fromOffset(152, 32), ZIndex = 21, Parent = tile })
+	bailText = word
 	local asking = false
 	bailButton.Activated:Connect(function()
 		if asking then
@@ -105,8 +84,11 @@ local function refresh()
 	local left = math.max(0, math.ceil(free - workspace:GetServerTimeNow()))
 	timeText.Text = string.format("LOCKUP: OUT IN %d:%02d", left // 60, left % 60)
 	pickText.Text = string.format("LOCK %d/%d", (player:GetAttribute("Picks") :: number?) or 0, CD.Lockup.Picks)
-	bailButton.Text = "PAY BAIL " .. UI.formatCash((player:GetAttribute("Bail") :: number?) or 0);
-	(c :: Frame).Visible = true
+	for i, fill in pips do
+		fill.Size = UDim2.fromScale(if i <= ((player:GetAttribute("Picks") :: number?) or 0) then 1 else 0, 1)
+	end
+	bailText.Text = "PAY BAIL " .. UI.formatCash((player:GetAttribute("Bail") :: number?) or 0)
+	c.Visible = true
 end
 
 -- the room is lit for the night, and the camera stays inside it

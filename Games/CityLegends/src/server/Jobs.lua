@@ -739,7 +739,7 @@ end
 local function tags(player: Player, text: string?)
 	player:SetAttribute("JobTag", text)
 	local head = player.Character and player.Character:FindFirstChild("Head") :: BasePart?
-	tagOn(head, text, nil, 4.7) -- (over the VIP tag at 3.9)
+	tagOn(head, text, player, 4.7) -- (over the VIP tag at 3.9; 24 Dec: not for yourself, it lay over the cards at the top)
 	local car = ctx.getCar(player)
 	if car and car.PrimaryPart then
 		local h = (car:GetAttribute("Height") :: number?) or 5

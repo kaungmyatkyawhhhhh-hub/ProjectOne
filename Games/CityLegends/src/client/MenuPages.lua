@@ -330,7 +330,7 @@ function MenuPages.jobs(M: any)
 				n += 1
 				return line(words, t, 0, size, color, { TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, math.floor(size * 1.2)), LayoutOrder = n })
 			end
-			title = para(job.name, q(36, 19))
+			title = para(job.name, if small > 0 then 16.5 else q(36, 19))
 			rankLine = para("", q(23, 12.5), Pack.GOLD)
 			payLine = para("", q(23, 12.5), Pack.MONEY)
 			whereLine = para(job.where, q(21, 11.5))

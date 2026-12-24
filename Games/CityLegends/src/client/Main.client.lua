@@ -136,6 +136,23 @@ Audio.init() -- test-loads the Creator Store sounds (falls back to built-in ones
 phase("sounds")
 UI.showLoading("Building the city...")
 
+-- (24 Dec, Play: 20 s after joining the buttons were bare words, people came as loose hands and feet and the own car as
+-- four wheels: the city's pictures and meshes stood ahead of them in the queue) what stands right in front of the player
+-- is asked for first; it has to load anyway
+local function loadFirst(things: { any })
+	pcall(game:GetService("ContentProvider").PreloadAsync, game:GetService("ContentProvider"), things)
+end
+task.spawn(function()
+	local first: { any } = {}
+	for _, id in require(script.Parent:WaitForChild("PackKit")).IDS do
+		local i = Instance.new("ImageLabel")
+		i.Image = id
+		table.insert(first, i)
+	end
+	loadFirst(first)
+	loadFirst({ ReplicatedStorage:FindFirstChild("PedKit") })
+end)
+
 local pendingAttach = false
 -- (27 Nov, owner: terrain "in like the roblox optimizing state" when lagging) the terrain's own MaterialVariants
 -- (MaterialService base overrides: road beds Asphalt / Concrete, Slate, Limestone) load behind the loading screen,
@@ -228,6 +245,15 @@ task.spawn(function()
 		warn("[CityLegends] GetData failed:", got)
 	end
 	dataIn = true
+	-- (24 Dec) your own car's body loads while the menu is up
+	local models = ReplicatedStorage:FindFirstChild("CarModels", true)
+	local id = ok and type(got) == "table" and got.Selected
+	if not (models and type(id) == "string") then
+		return
+	end
+	local name = require(Shared:WaitForChild("Cars")).modelOf(id)
+	local mine = ((Config :: any).Doors and (Config :: any).Doors[name] == true and models:FindFirstChild(name .. "@doors", true)) or models:FindFirstChild(name, true)
+	loadFirst({ mine })
 end)
 Driving.init()
 OnFoot.init()
@@ -748,6 +774,7 @@ playerCars.ChildAdded:Connect(function(model)
 	end
 end)
 
+local BODY_MAX_WAIT = 6 -- s after the car came out: then it is shown with whatever has loaded
 local arrivedYet = false
 local driveAskedAt = 0 -- (os.clock of the last drive request: the spawn's load time is printed)
 local function tryAttach(model: Instance)
@@ -761,6 +788,12 @@ local function tryAttach(model: Instance)
 		if not okSkin then
 			warn("[CityLegends] car skin failed:", errSkin)
 		end
+		-- (24 Dec) the body's meshes load during the wait for the streets: no more car that is four wheels for 3 s
+		local bodyIn = false
+		task.spawn(function()
+			loadFirst({ model })
+			bodyIn = true
+		end)
 		stopOrbit()
 		OnFoot.reset()
 		Traffic.clearAround(model:GetPivot().Position, 35)
@@ -777,6 +810,9 @@ local function tryAttach(model: Instance)
 		-- (the streets round the car finish loading behind the loading screen, the car held)
 		Driving.loadHold = true
 		waitForMap("Loading the streets...", jumped, model:GetPivot().Position)
+		while not bodyIn and os.clock() - tArrived < BODY_MAX_WAIT and UI.loadingWaiting() do
+			task.wait(0.05)
+		end
 		Driving.loadHold = false
 		-- (the first car of a visit: you start on foot in the casino's garden)
 		if not arrivedYet then

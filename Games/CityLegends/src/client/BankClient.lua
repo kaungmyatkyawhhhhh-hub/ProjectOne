@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -39,56 +40,18 @@ function BankClient.init()
 	gui.DisplayOrder = 11
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local card = Instance.new("Frame")
-	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 98) -- (24 Dec: under the police bar, client/Police.lua)
-	card.Size = UDim2.fromOffset(260, 54)
-	card.BackgroundColor3 = Theme.Panel
-	card.BackgroundTransparency = 0.1
-	card.Visible = false
-	card.Parent = gui
-	local cc = Instance.new("UICorner")
-	cc.CornerRadius = UDim.new(0, 12)
-	cc.Parent = card
-	local st = Instance.new("UIStroke")
-	st.Color = Theme.Money
-	st.Thickness = 1.5
-	st.Transparency = 0.2
-	st.Parent = card
-	local loot = Instance.new("TextLabel")
-	loot.BackgroundTransparency = 1
-	loot.Position = UDim2.fromOffset(14, 4)
-	loot.Size = UDim2.new(1, -28, 0, 26)
-	loot.Font = Enum.Font.GothamBlack
-	loot.TextSize = 22
-	loot.TextColor3 = Theme.Money
-	loot.TextXAlignment = Enum.TextXAlignment.Left
-	loot.Parent = card
-	local hint = Instance.new("TextLabel")
-	hint.BackgroundTransparency = 1
-	hint.Position = UDim2.fromOffset(14, 29)
-	hint.Size = UDim2.new(1, -28, 0, 18)
-	hint.Font = Enum.Font.GothamMedium
-	hint.TextSize = 13
-	hint.TextColor3 = Theme.SubText
-	hint.TextXAlignment = Enum.TextXAlignment.Left
-	hint.Parent = card
+	-- (24 Dec, the Myanmar City look) the same tile as the daily streak: bag, cash, how far. Under the police bar and
+	-- scaled like it (client/Police.lua: stars, clock and catch bar take the top 92)
+	local top = Pack.scaled({ Name = "Top", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(340, 140), Parent = gui }, if UI.isTouch then 1 else 1.7)
+	local card = Pack.piece("tile", 2.5, { Name = "Loot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 97), Size = UDim2.fromOffset(204, 36), Visible = false, Parent = top })
+	Pack.icon("bag", 27, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.46, 0), ZIndex = 2, Parent = card })
+	local loot = Pack.text("", 15, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 2), Size = UDim2.new(1, -56, 0, 18), ZIndex = 2, Parent = card })
+	local hint = Pack.text("", 10.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 18), Size = UDim2.new(1, -46, 0, 14), ZIndex = 2, Parent = card })
 
 	-- closeable (owner, 2026-10-23): hidden until the next haul; the arrow still points the way
 	local hidden = false
-	local close = Instance.new("TextButton")
-	close.AnchorPoint = Vector2.new(0.5, 0.5)
-	close.Position = UDim2.new(1, -4, 0, 4)
-	close.Size = UDim2.fromOffset(24, 24)
-	close.BackgroundColor3 = Theme.Panel
-	close.Font = Enum.Font.GothamBlack
-	close.Text = "X"
-	close.TextSize = 12
-	close.TextColor3 = Color3.fromRGB(255, 120, 120)
-	close.Parent = card
-	local ck = Instance.new("UICorner")
-	ck.CornerRadius = UDim.new(0.5, 0)
-	ck.Parent = close
+	local close = Pack.new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -2, 0, 2), Size = UDim2.fromOffset(34, 34), ZIndex = 4, Parent = card })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(17, 17), ZIndex = 5, Parent = close })
 	close.Activated:Connect(function()
 		hidden = true
 	end)

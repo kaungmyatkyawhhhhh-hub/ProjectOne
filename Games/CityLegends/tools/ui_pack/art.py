@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "imports", "ui_pack")
@@ -185,13 +185,24 @@ def window():
     shoot("ui_window.png", 128, 128, '<svg width=128 height=128 style="display:block"><defs><linearGradient id=wg x2=0 y2=1><stop stop-color="#262b3a"/><stop offset=.55 stop-color="#161922"/><stop offset=1 stop-color="#0e1017"/></linearGradient></defs><polygon points="%s" fill="%s"/><polygon points="%s" fill="url(#wg)"/></svg>' % (poly(0), INK, poly(K)))
 
 
+# 14 white rays, fading outward (the card tints them with ImageColor3 / ImageTransparency). Drawn 6x and made smaller:
+# Chrome's conic gradient has hard stair-step edges, and a card shows this picture about 3x its size
+def rays(sheet, k=6):
+    x, y, w, h, _ = PIECES["rays"]
+    yy, xx = (np.mgrid[0:h * k, 0:w * k] + 0.5) / k
+    turn = np.degrees(np.arctan2(xx - w * 0.5, h * 0.46 - yy)) % 25.714
+    fade = np.clip((0.96 - np.hypot(xx - w / 2, yy - h / 2) / (w / 2)) / 0.76, 0, 1)
+    al = ((turn < 12.857) * fade * 255).astype(np.uint8)
+    al = Image.fromarray(al).filter(ImageFilter.GaussianBlur(0.7 * k)).resize((w, h), Image.BOX)
+    sheet[y:y + h, x:x + w, :3] = 255
+    sheet[y:y + h, x:x + w, 3] = np.asarray(al)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    # rays: 14 white rays, fading outward (the card tints them with ImageColor3 / ImageTransparency)
-    add("rays", 758, 262, 248, 248, None, '<div class=a style="inset:0;background:repeating-conic-gradient(from 0deg at 50% 46%,#fff 0 12.857deg,transparent 12.857deg 25.714deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 96%)"></div>')
+    PIECES["rays"] = (758, 262, 248, 248, None)
     a = shoot("ui_pack.png", 1024, 512, "".join(SHEET))
-    rx, ry, rw, rh, _ = PIECES["rays"]
-    a[ry:ry + rh, rx:rx + rw, :3] = 255
+    rays(a)
     Image.fromarray(a).save(os.path.join(OUT, "ui_pack.png"), optimize=True)
     s, cells = icons()
     shoot("ui_icons.png", 1024, 384, s)
