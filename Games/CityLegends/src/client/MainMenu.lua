@@ -2017,7 +2017,9 @@ local function buildStore(page: Frame)
 	local plate = new("Frame", { BackgroundColor3 = GOLD, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14), Size = UDim2.fromOffset(130, 34), ZIndex = 4, Parent = b }, { corner(8) })
 	text({ Text = "OPEN", FontFace = HEAVY, TextSize = 14, TextColor3 = NAVY0, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = plate })
 	focusable(b, function()
-		CrateShopUI.open(gui)
+		CrateShopUI.open(gui, function(): boolean
+			return isOpen
+		end)
 	end, GOLD)
 	-- (no crates for a player where paid random items are not allowed: server/Crates)
 	b.Visible = CrateShopUI.allowed()

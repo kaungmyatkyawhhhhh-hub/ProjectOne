@@ -37,6 +37,8 @@ end }
 
 local clock = 1766570400
 os.time = function() return clock end
+local cpu = 0
+os.clock = function() return cpu end
 local function signal()
 	local s = { f = {} }
 	function s:Connect(f) table.insert(self.f, f) end
@@ -88,12 +90,12 @@ end
 local studio = false
 local Players = { list = {}, PlayerAdded = signal(), PlayerRemoving = signal() }
 function Players:GetPlayers() return self.list end
-local restricted = {}
+local restricted, policyDown = {}, false
 local services = {
 	Players = Players,
 	RunService = { IsStudio = function() return studio end },
 	DataStoreService = { GetDataStore = function() return store end },
-	PolicyService = { GetPolicyInfoForPlayerAsync = function(_, p) return { ArePaidRandomItemsRestricted = restricted[p] == true } end },
+	PolicyService = { GetPolicyInfoForPlayerAsync = function(_, p) if policyDown then error("down") end return { ArePaidRandomItemsRestricted = restricted[p] == true } end },
 }
 local shared = { WaitForChild = function(_, name) return name end }
 services.ReplicatedStorage = { WaitForChild = function() return shared end }
@@ -311,6 +313,7 @@ check("a broken save is cleaned", r.ok and #r.waiting == 1 and r.unseen == nil a
 wprof.Crates = { Pending = { "nisun_350z", "bnw_330i_g20" } }
 wprof.Owned = { nisun_350z = true }
 wprof.Cash = 0
+cpu = cpu + 60
 local at = Vector3.new(0, 0, 0)
 w.Character = { FindFirstChild = function() return { Position = at } end }
 wake()
@@ -337,6 +340,28 @@ restricted[z] = true
 profiles[z] = { Loaded = true, Cash = 1e7, Owned = {}, Level = 1 }
 Players.PlayerAdded:Fire(z)
 check("no crates where they are not allowed", z.attr.CratesOff == true and not crates(z, "open", { crate = "Basic", count = 1 }).ok)
+-- Roblox doesn't answer: closed, asked again, then open
+policyDown = true
+local y, yprof = join(1e7)
+yprof.Owned = {}
+check("no crates while Roblox hasn't answered", y.attr.CratesOff == true and not crates(y, "open", { crate = "Basic", count = 1 }).ok and yprof.Cash == 1e7)
+policyDown = false
+wake()
+check("open once it has", y.attr.CratesOff == nil and crates(y, "open", { crate = "Basic", count = 1 }).ok)
+-- parked at the airport: the car comes after the opening scene, not during it
+y.Character = { FindFirstChild = function() return { Position = at } end }
+wake()
+check("no pick-up during the scene", #yprof.Crates.Pending == 1)
+crates(y, "seen")
+wake()
+check("nor in the moment after it", #yprof.Crates.Pending == 1)
+cpu = cpu + 3
+wake()
+check("then it is picked up", #yprof.Crates.Pending == 0)
+crates(y, "open", { crate = "Premium", count = 5 })
+cpu = cpu + 21
+wake()
+check("a lost scene doesn't block the pick-up", #yprof.Crates.Pending == 0)
 
 ---------------------------------------------------------------------
 -- 3. the Night Market
@@ -435,6 +460,16 @@ aprof.PartBag = { [sa.offers.part.id] = {} }
 for i = 1, 99 do aprof.PartBag[sa.offers.part.id][i] = 1 end
 check("a full bag", night(a, "buy", ask(sa, "part")).key == "nm.bagFull" and aprof.Cash == 1e7)
 aprof.Crates = { Pending = { sa.offers.car.id } }
+-- a claim that was saved although the store said "error": the same player can still buy it, and never twice
+clock = clock + 10800
+sa = night(a, "state")
+aprof.Cash, aprof.PartBag, aprof.Plates = 1e7, {}, { Car = {}, Bag = {} }
+storeData[sa.offers.plate.id] = a.UserId
+r = night(a, "buy", ask(sa, "plate"))
+check("his own lost claim: he gets the plate", r.ok and aprof.Plates.Bag[sa.offers.plate.id] and aprof.Cash == 1e7 - sa.offers.plate.price)
+aprof.Plates = { Car = { nisun_gtr = sa.offers.plate.id }, Bag = {} }
+sa = night(a, "state")
+check("a plate on his car is his already", sa.offers.plate.why == "ownPlate" and night(a, "buy", ask(sa, "plate")).key == "nm.why.ownPlate" and aprof.Cash < 1e7)
 check("the same car waits at the airport", night(a, "buy", ask(sa, "car")).key == "nm.why.airport")
 
 print(string.format("\n%d checks, %d failed", checks, fails))

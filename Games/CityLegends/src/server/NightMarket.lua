@@ -58,7 +58,8 @@ local function claimPlate(plate, uid)
 	end
 	local ok, result = pcall(function()
 		return claims:UpdateAsync(plate, function(old)
-			if old == nil or old == 0 then
+			-- (already this player's, who doesn't have it: a claim that was saved while the store said "error")
+			if old == nil or old == 0 or old == uid then
 				return uid
 			end
 			return nil
@@ -195,7 +196,25 @@ local function atAirport(profile, carId)
 	return false
 end
 
--- why this player can't have the car / plate ("own", "airport", "level"), or nil
+local function hasPlate(profile, plate)
+	local plates = profile.Plates
+	if type(plates) ~= "table" then
+		return false
+	end
+	if type(plates.Bag) == "table" and plates.Bag[plate] then
+		return true
+	end
+	if type(plates.Car) == "table" then
+		for _, on in pairs(plates.Car) do
+			if on == plate then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- why this player can't have the car / plate ("own", "airport", "level", "ownPlate"), or nil
 local function blocked(player, profile, slot)
 	if slot == "car" then
 		if profile.Owned[stock.car] and not (RunService:IsStudio() and player:GetAttribute("TestNotOwned") == true) then
@@ -205,10 +224,8 @@ local function blocked(player, profile, slot)
 		elseif (profile.Level or 1) < CarStats.requiredLevel(stock.car) then
 			return "level"
 		end
-	elseif slot == "plate" and type(profile.Plates) == "table" and type(profile.Plates.Bag) == "table" then
-		if profile.Plates.Bag[stock.plate] then
-			return "own"
-		end
+	elseif slot == "plate" and hasPlate(profile, stock.plate) then
+		return "ownPlate"
 	end
 	return nil
 end

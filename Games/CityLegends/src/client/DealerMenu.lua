@@ -1509,7 +1509,9 @@ local function build(root: Frame)
 				return
 			end
 			s.busy = true
-			local ok = NightMarketUI.open(gui, function(res: any)
+			local ok = NightMarketUI.open(gui, function(): boolean
+				return open and st == s
+			end, function(res: any)
 				-- (bought there: this screen knows it when it comes back)
 				if res.data then
 					s.data = res.data

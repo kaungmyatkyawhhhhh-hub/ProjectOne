@@ -444,6 +444,7 @@ end
 local openWindow = nil
 
 --[[ o = { name, title, words = the title's width in title heights, foot = { lines }, under = a ScreenGui to hide meanwhile,
+	still = function: is the menu of `under` still open? (it is only shown again when it is),
 	clock = true: a box for the time, side = true: room for a button, onClose }
 -> win: v (sizes), W, H, root, body (y 0 = under the title; bodyH high), say(text, color), setTitle, cash(n), clockText(long,
 	time), side = { x, w }, close(), back (set it: what Escape does first; returns true when it did something) ]]
@@ -630,11 +631,12 @@ function MarketKit.window(o)
 			c:Disconnect()
 		end
 		gui:Destroy()
-		if under and under.Parent then
+		-- (the menu under it may be closed by now: then it stays away and no screen is open any more)
+		local there = not (o.under and not o.under.Parent) and not (o.still and not o.still())
+		if under and there then
 			under.Enabled = true
 		end
-		-- (the menu under it may be gone by now: then no screen is open any more)
-		UI.modalOpen = modalBefore and not (o.under and not o.under.Parent)
+		UI.modalOpen = modalBefore and there
 		-- (a moment later: the key that closed this must not close the menu under it too)
 		task.delay(0.15, function()
 			if not openWindow then

@@ -75,6 +75,10 @@ local function showUnseen()
 	if not u then
 		return
 	end
+	-- (results kept from before may have been picked up since)
+	for _, r in ipairs(u.list) do
+		r.waits = r.new and table.find(state.waiting, r.id) ~= nil
+	end
 	CrateOpening.play(win, u.crate, u.list, function()
 		task.spawn(function()
 			local r = ask("seen")
@@ -285,7 +289,8 @@ function CrateShopUI.allowed()
 	return player:GetAttribute("CratesOff") ~= true
 end
 
-function CrateShopUI.open(under)
+-- under: the ScreenGui it covers, still(): is that menu still open
+function CrateShopUI.open(under, still)
 	if CrateShopUI.isOpen() or busy or not CrateShopUI.allowed() then
 		return
 	end
@@ -296,6 +301,9 @@ function CrateShopUI.open(under)
 		UI.toast(S.get("common.noServerShort"), K.RED)
 		return
 	end
+	if still and not still() then
+		return -- (closed while the server answered)
+	end
 	state = r
 	win = K.window({
 		name = "ImportCrates",
@@ -303,6 +311,7 @@ function CrateShopUI.open(under)
 		words = 4.4,
 		side = true,
 		under = under,
+		still = still,
 		foot = { S.get("crate.foot1"), S.get("crate.foot2") },
 	})
 	win.cash(state.cash)

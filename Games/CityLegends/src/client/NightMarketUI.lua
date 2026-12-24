@@ -354,15 +354,18 @@ function NightMarketUI.timeLeft()
 	return string.sub(clock(NightRules.endsAt(NightRules.block(now)) - now), 1, -4)
 end
 
--- under: the ScreenGui it covers. bought(result): after each buy (result.data = the player's new data).
+-- under: the ScreenGui it covers, still(): is that menu still open. bought(result): after each buy (result.data = the player's new data).
 -- -> false when the server didn't answer
-function NightMarketUI.open(under, bought)
+function NightMarketUI.open(under, still, bought)
 	if NightMarketUI.isOpen() then
 		return true
 	end
 	local r = ask("state")
 	if not (r and r.ok) then
 		return false
+	end
+	if still and not still() then
+		return true -- (closed while the server answered)
 	end
 	state, onBought, busy = r, bought, false
 	listen()
@@ -372,6 +375,7 @@ function NightMarketUI.open(under, bought)
 		words = 4.2,
 		clock = true,
 		under = under,
+		still = still,
 		foot = { S.get("nm.foot1", NightRules.Hours), S.get("nm.foot2") },
 	})
 	win.cash(state.cash)

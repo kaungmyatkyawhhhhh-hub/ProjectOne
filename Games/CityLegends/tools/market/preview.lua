@@ -105,6 +105,7 @@ mt.__index = function(o, k)
 		return k == "AbsoluteSize" and Vector2.new(w, h) or Vector2.new(x, y)
 	end
 	if k == "Enabled" or k == "Visible" then return true end
+	if k == "AncestryChanged" then d[k] = signal() return d[k] end
 	if k == "Parent" then return nil end
 	for _, c in ipairs(d._kids) do if c.p.Name == k then return c end end
 	if PROPS[k] then return nil end
@@ -388,7 +389,7 @@ for _, sz in ipairs(sizes) do
 		me:SetAttribute("TestCrateRoll", nil)
 		calm = false
 		-- the Night Market: open, ask once, buy
-		assert(Night.open(nil, function(r) print("   bought " .. r.slot .. " " .. r.id) end), "the Night Market did not open")
+		assert(Night.open(nil, nil, function(r) print("   bought " .. r.slot .. " " .. r.id) end), "the Night Market did not open")
 		run(1)
 		page(tag .. "night")
 		press(S("common.buy"))
@@ -444,4 +445,24 @@ page("phone_en_sky_odds")
 press(S("odds.back"))
 press(S("crate.open1"))
 page("phone_en_sky_ask")
+inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }) -- (the question)
+inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
+run(1)
+assert(not Shop.isOpen(), "Escape does not leave")
+-- the menu under it closes meanwhile: it stays closed and no screen counts as open
+local menu = Instance.new("ScreenGui")
+menu.Parent = playerGui
+local menuOpen = true
+UI.modalOpen = true
+Shop.open(menu, function() return menuOpen end)
+assert(menu.Enabled == false and Shop.isOpen(), "the menu under it still shows")
+inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
+assert(menu.Enabled == true and UI.modalOpen == true, "back to the menu")
+Shop.open(menu, function() return menuOpen end)
+menuOpen = false
+inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
+assert(menu.Enabled == false and UI.modalOpen == false, "a closed menu came back")
+menu.Enabled = true
+Shop.open(menu, function() return menuOpen end)
+assert(not Shop.isOpen(), "opened over a closed menu")
 print("all screens drawn")

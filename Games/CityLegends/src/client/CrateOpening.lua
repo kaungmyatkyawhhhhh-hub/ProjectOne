@@ -42,10 +42,10 @@ local function resultPage(win, page, list, best, done)
 	local car = list[best]
 	local colors = K.RARITY[car.r]
 	local many = #list > 1
-	local anyNew = false
+	local anyWaits = false
 	for _, r in ipairs(list) do
-		if r.new then
-			anyNew = true
+		if r.waits then
+			anyWaits = true
 		end
 	end
 	local listW = 0
@@ -66,6 +66,8 @@ local function resultPage(win, page, list, best, done)
 		local line, color = S.get("crate.waits"), K.GREEN
 		if not car.new then
 			line, color = S.get("crate.haveIt", K.money(car.back)), K.GOLD_TEXT
+		elseif not car.waits then
+			line = S.get("crate.picked", Cars.get(car.id).Name)
 		end
 		K.text(page, line, v.fs * 1.25, 0, buttonsY - v.fs * 2.1, carW, v.fs * 1.8, mid({ TextColor3 = color }))
 	else
@@ -87,7 +89,7 @@ local function resultPage(win, page, list, best, done)
 	end
 	-- the buttons: in the middle, off both thumbs
 	local bw = v.bw * 2
-	if anyNew then
+	if anyWaits then
 		K.button(page, W / 2 - bw - v.g / 2, buttonsY, bw, v.bh, v, "dark", S.get("plates.waypoint"), "", function()
 			done(true)
 		end)
@@ -101,7 +103,7 @@ local function resultPage(win, page, list, best, done)
 	end
 end
 
---[[ win: MarketKit's window. crate: which one. list: { { id, r, new, back } }. shown(): the results are on screen (the
+--[[ win: MarketKit's window. crate: which one. list: { { id, r, new, back, waits } } (waits: at the airport). shown(): the results are on screen (the
 server may forget them). finished(showMap) when the player closes it ]]
 function CrateOpening.play(win, crate, list, shown, finished)
 	local v, W, H = win.v, win.W, win.H

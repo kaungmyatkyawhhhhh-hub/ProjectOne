@@ -46,6 +46,7 @@ local push = nil
 local rng = Random.new()
 local pools = CrateLogic.pools(Cars.List)
 local paidOk = {} -- player -> true: paid random items are allowed for this player
+local hold = {} -- player -> no pick-up before this time: the opening scene is on the screen
 local saving = {} -- player -> 1 a save runs, 2 one more is needed after it
 local spot = Crates.SPOT
 
@@ -296,12 +297,14 @@ handlers.open = function(player, profile, c, a)
 	if #c.Pending + a.count > MOST or not CrateLogic.canSell(rule, pools) then
 		return { ok = false, key = "nm.tryAgain", state = stateOf(player, profile, c) }
 	end
+	hold[player] = os.clock() + 20
 	deliver(player, profile, c, a.crate, a.count, cost)
 	return { ok = true, state = stateOf(player, profile, c) }
 end
 
 handlers.seen = function(player, profile, c)
 	c.Unseen = nil
+	hold[player] = os.clock() + 2.5
 	return stateOf(player, profile, c)
 end
 
@@ -356,7 +359,7 @@ local function watchPickups()
 		for _, player in ipairs(Players:GetPlayers()) do
 			local profile = PlayerData.get(player)
 			local c = profile and profile.Loaded and profile.Crates
-			if type(c) == "table" and type(c.Pending) == "table" and #c.Pending > 0 and isThere(player) then
+			if type(c) == "table" and type(c.Pending) == "table" and #c.Pending > 0 and (hold[player] or 0) < os.clock() and isThere(player) then
 				c = data(profile)
 				if #c.Pending > 0 then
 					pickUp(player, profile, c)
@@ -370,18 +373,27 @@ end
 -- Start
 ---------------------------------------------------------------------
 local function onJoin(player)
-	local ok, info = pcall(function()
-		return PolicyService:GetPolicyInfoForPlayerAsync(player)
-	end)
-	if not player.Parent then
-		return
+	-- closed until Roblox says this player may have them (no answer: asked again, and closed)
+	if not RunService:IsStudio() then
+		player:SetAttribute("CratesOff", true)
 	end
-	if ok and type(info) == "table" then
-		if info.ArePaidRandomItemsRestricted == false then
-			paidOk[player] = true
-		elseif not RunService:IsStudio() then
-			player:SetAttribute("CratesOff", true)
+	for try = 1, 5 do
+		local ok, info = pcall(function()
+			return PolicyService:GetPolicyInfoForPlayerAsync(player)
+		end)
+		if not player.Parent then
+			return
 		end
+		if ok and type(info) == "table" then
+			if info.ArePaidRandomItemsRestricted == false then
+				paidOk[player] = true
+				if not RunService:IsStudio() then
+					player:SetAttribute("CratesOff", nil)
+				end
+			end
+			break
+		end
+		task.wait(try * 5)
 	end
 	-- a word about cars that wait, once a session, when the start is over
 	task.wait(45)
@@ -442,6 +454,7 @@ function Crates.init(c)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		paidOk[player] = nil
+		hold[player] = nil
 		saving[player] = nil
 	end)
 	task.spawn(watchPickups)
