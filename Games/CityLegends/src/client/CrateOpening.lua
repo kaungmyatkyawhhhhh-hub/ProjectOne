@@ -209,7 +209,7 @@ local function stage(origin, crate, tint, tier)
 	end
 	-- wet concrete, black long before its edge: no line shows where the ground ends and the wall begins
 	-- (the map's own concrete, dark, until its pictures are loaded: smooth plastic mirrored the lamps and lay there pale)
-	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#33353b"), Enum.Material.Concrete)
+	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#121317"), Enum.Material.Concrete)
 	local function wet()
 		if wetState == "ready" and ground.MaterialVariant ~= CrateArt.floor then
 			ground.Material, ground.Color, ground.MaterialVariant = Enum.Material.Concrete, K.hex("#5b5e66"), CrateArt.floor

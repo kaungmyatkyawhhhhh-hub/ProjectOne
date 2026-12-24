@@ -96,7 +96,7 @@ function CarStudio.open(at: Vector3): Folder
 	-- (the ceiling also keeps the rain off: Weather looks for a roof over the camera)
 	block("Ceiling", Vector3.new(HALF * 2 + 2, 1, HALF * 2 + 2), CFrame.new(at + Vector3.new(0, TALL, 0)), BLACK, Enum.Material.Neon).CanQuery = true
 	-- the ground: dark concrete, wet as soon as its pictures are there; towards the walls it takes the glow's colour
-	local floor = block("Ground", Vector3.new(HALF * 2, 1, HALF * 2), CFrame.new(at - Vector3.new(0, 0.5, 0)), Color3.fromRGB(51, 53, 59), Enum.Material.Concrete)
+	local floor = block("Ground", Vector3.new(HALF * 2, 1, HALF * 2), CFrame.new(at - Vector3.new(0, 0.5, 0)), Color3.fromRGB(22, 23, 27), Enum.Material.Concrete)
 	ground = floor
 	local fade = Instance.new("SurfaceGui")
 	fade.Name = "Fade"

@@ -1,14 +1,30 @@
 -- play_kit.luau: helpers for looking at screens in a Studio Play test. Put it in the place as ReplicatedStorage._PlayKit
 -- (ModuleScript) before the Play, take it out before a save. On the CLIENT, once per Play:
---   workspace:SetAttribute("PreviewHour", 13), player attributes TestDrive true, TestGearbox "Auto", TestLowEnd true / false
---   _G.K = require(game.ReplicatedStorage._PlayKit)      (MCP mouse clicks don't reach the game: pick, then press Return)
+--   _G.K = require(game.ReplicatedStorage:WaitForChild("_PlayKit"))   K.start(lang?, lowEnd?)  waits for the main menu
+--   (MCP mouse clicks don't reach the game: pick, then press Return)
 --   K.phone()  every screen into an 812 x 375 box (needs workspace PreviewPhone = true, set in Edit)
 --   K.pick(words, gui?, n?)   K.seq({ {words, gui?, n?}, ... }, gap?)  one button per Return
+--   K.row(gui, word) smallest shown button with that name / word   K.shut() the X on top   K.lab(gui, text)   K.press(name, on)
+--   K.shot(from, to, fov?, hideGui?) holds the camera   K.free() gives it back
 --   K.see(gui?) selection off + errors + what is open    K.bad(gui) cut / tiny words, low or off-screen buttons
 local p = game.Players.LocalPlayer
 local GS, UIS = game:GetService("GuiService"), game:GetService("UserInputService")
 local K = { errs = {}, seqLog = {} }
-game:GetService("ScriptContext").Error:Connect(function(m, tr) if #K.errs < 40 then table.insert(K.errs, m .. " | " .. string.sub(tr or "", 1, 160)) end end)
+game:GetService("ScriptContext").Error:Connect(function(m, tr)
+	for _, e in K.errs do if e.m == m then e.n += 1 return end end
+	if #K.errs < 20 then table.insert(K.errs, { m = m, n = 1, tr = string.sub(tr or "", 1, 160) }) end
+end)
+function K.wrong() local o = {} for _, e in K.errs do table.insert(o, e.n .. "x " .. e.m .. " | " .. e.tr) end return "errs " .. #K.errs .. " " .. table.concat(o, "\n") end
+function K.start(lang, lowEnd)
+	workspace:SetAttribute("PreviewHour", 13)
+	p:SetAttribute("TestDrive", true) p:SetAttribute("TestGearbox", "Auto") p:SetAttribute("TestLowEnd", lowEnd == true) p:SetAttribute("TestLang", lang or "en")
+	local m = p.PlayerGui:WaitForChild("MainMenu", 90)
+	local t = os.clock()
+	while m and not m.Enabled and os.clock() - t < 30 do task.wait(0.5) end
+	task.wait(5)
+	K.phone()
+	return K.wrong() .. "\n" .. K.open()
+end
 function K.phone()
 	if not workspace:GetAttribute("PreviewPhone") then return end
 	local W, H = 812, 375
@@ -69,6 +85,60 @@ function K.list(guiName)
 end
 function K.open() local o = {} for _, g in p.PlayerGui:GetChildren() do if g:IsA("ScreenGui") and g.Enabled then table.insert(o, g.Name) end end return table.concat(o, ", ") end
 function K.off() K.phone() GS.SelectedObject = nil return K.open() end
+function K.row(guiName, word)
+	local best, size
+	for _, d in each(guiName) do
+		if d.Name ~= "Pad" and d.AbsoluteSize.X > 0 then
+			local hit = string.find(d.Name, word, 1, true)
+			if not hit then for _, t in d:GetDescendants() do if t:IsA("TextLabel") and string.find(t:GetAttribute("En") or t.Text, word, 1, true) then hit = true break end end end
+			local a = d.AbsoluteSize.X * d.AbsoluteSize.Y
+			if hit and (not size or a < size) then best, size = d, a end
+		end
+	end
+	if not best then GS.SelectedObject = nil return "none: " .. word end
+	best.Selectable = true GS.SelectedObject = best
+	return best:GetFullName()
+end
+function K.lab(guiName, text)
+	for _, d in p.PlayerGui[guiName]:GetDescendants() do
+		if d:IsA("TextLabel") and d.Text == text and K.shown(d) then
+			local b = d
+			while b and not b:IsA("GuiButton") do b = b.Parent end
+			if b then GS.SelectedObject = b return b:GetFullName() end
+		end
+	end
+	GS.SelectedObject = nil
+	return "none: " .. text
+end
+function K.shut()
+	local best, order
+	for _, d in each() do
+		local g = d:FindFirstAncestorOfClass("ScreenGui")
+		if d.Name == "Close" and d.AbsoluteSize.X > 0 and g.Name ~= "ActivitiesHUD" and (not order or g.DisplayOrder >= order) then best, order = d, g.DisplayOrder end
+	end
+	GS.SelectedObject = best
+	return best and best:GetFullName() or "none"
+end
+function K.press(name, on)
+	for _, d in p.PlayerGui.TouchDrive:GetDescendants() do if d.Name == name and d:IsA("GuiButton") then d:SetAttribute("TestPress", on) return true end end
+	return false
+end
+local held, hidden = {}, {}
+function K.free()
+	for _, c in held do c:Disconnect() end
+	for _, g in hidden do g.Enabled = true end
+	held, hidden = {}, {}
+end
+function K.shot(from, to, fov, hideGui)
+	K.free()
+	local cam, busy = workspace.CurrentCamera, false
+	local cf = CFrame.lookAt(from, to)
+	local function set() if busy then return end busy = true cam.CFrame = cf cam.FieldOfView = fov or 70 busy = false end
+	local R = game:GetService("RunService")
+	held = { R.RenderStepped:Connect(set), R.Heartbeat:Connect(set), cam:GetPropertyChangedSignal("CFrame"):Connect(set) }
+	if hideGui then for _, g in p.PlayerGui:GetChildren() do if g:IsA("ScreenGui") and g.Enabled then g.Enabled = false table.insert(hidden, g) end end end
+	set()
+end
 function K.seq(list, gap)
 	K.seqLog = {}
 	local i = 1
@@ -88,7 +158,7 @@ function K.seq(list, gap)
 	return K.seqLog[1]
 end
 -- for a picture: selection off, what went wrong, what is on
-function K.see(guiName) K.off() task.wait(0.4) return table.concat(K.seqLog, "\n") .. "\nerrs " .. #K.errs .. " " .. table.concat(K.errs, "\n") .. "\n" .. (guiName and K.list(guiName) or K.open()) end
+function K.see(guiName) K.off() task.wait(0.4) return table.concat(K.seqLog, "\n") .. "\n" .. K.wrong() .. "\n" .. (guiName and K.list(guiName) or K.open()) end
 -- words that run out of their label, buttons under 30 px high, things off the 812x375 screen
 function K.bad(guiName)
 	local o = {}
