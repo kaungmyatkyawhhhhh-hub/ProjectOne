@@ -45,9 +45,9 @@ ShopItems.ART = {
 	job_delivery = "rbxassetid://80785002745802",
 	job_taxi = "rbxassetid://77769673624323",
 	job_police = "rbxassetid://98011042938036",
-	job_tea = "rbxassetid://117720909179324",
-	menu_garage = "rbxassetid://136924777463999",
-	menu_house = "rbxassetid://108774919631753",
+	job_tea = "rbxassetid://76624245243600",
+	menu_garage = "rbxassetid://94568067290806",
+	menu_house = "rbxassetid://97732416986202",
 } :: { [string]: string }
 
 local items: { [string]: Item } = {}

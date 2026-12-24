@@ -249,7 +249,7 @@ local function openShop()
 			end
 			local b, word = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, TAB), ZIndex = 5, Parent = card })
 			if short then
-				word.TextColor3 = Theme.SubText
+				word.TextColor3 = Color3.fromRGB(204, 210, 220)
 			end
 			b.Activated:Connect(function()
 				if wearing then
@@ -409,7 +409,7 @@ local function openVip()
 			local words = if mine == tier.id then "YOUR CARD" elseif have then "INCLUDED" else (if current then "UPGRADE  " else "BUY ") .. UI.formatCash(cost)
 			local b, word = Pack.button(if have or short then "off" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 55 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
 			if have or short then
-				word.TextColor3 = if mine == tier.id then look.glow else GREY
+				word.TextColor3 = if mine == tier.id then look.glow else Color3.fromRGB(204, 210, 220)
 			end
 			Pack.fitLine(word, function()
 				return 18

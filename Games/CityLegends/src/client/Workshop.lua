@@ -61,6 +61,7 @@ local PANEL_H = 318
 -- (the owner's look, 24 Dec: dark glass, white and grey; green = the one button to press and money, red = no)
 local WHITE = Pack.WHITE
 local GREY = Pack.ACCENTS.grey:Lerp(Pack.INK, 0.2) -- small words beside a value
+local PALE = Color3.fromRGB(204, 210, 220) -- (words on a button that is off: grey on grey could not be read)
 local NO = Pack.RED:Lerp(WHITE, 0.3) -- red words on dark glass
 local BLACK = Color3.new(0, 0, 0)
 
@@ -158,7 +159,7 @@ local function button(style: string, text: string, size: number, props: { [strin
 	local b, w = Pack.button(style, text, size, props)
 	Pack.paint(b, style, K)
 	if style == "off" then
-		w.TextColor3 = GREY
+		w.TextColor3 = PALE
 	end
 	w.Size = UDim2.new(1, -12, 1, 0)
 	w.Position = UDim2.fromOffset(6, 0)
@@ -793,13 +794,13 @@ local function refreshUpgrade()
 	local cash = UI.getCash()
 	local cp = CarUpgrades.get(st.carId).cp
 	if not s.parts then
-		restyle(ui.buy, ui.buyWord, "off", GREY)
+		restyle(ui.buy, ui.buyWord, "off", PALE)
 		ui.buyWord.Text = "TOP STAGE"
 	elseif cash >= s.cash then
 		restyle(ui.buy, ui.buyWord, "go")
 		ui.buyWord.Text = if s.cash > 0 then "UPGRADE  " .. money(s.cash) else "UPGRADE  FREE"
 	else
-		restyle(ui.buy, ui.buyWord, "off", GREY)
+		restyle(ui.buy, ui.buyWord, "off", PALE)
 		ui.buyWord.Text = string.format("NEED %s MORE", money(s.cash - cash))
 	end
 	-- (Car Points come from driving this car: only shown when they can pay)
