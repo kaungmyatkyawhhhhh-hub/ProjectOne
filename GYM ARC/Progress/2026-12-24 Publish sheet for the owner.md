@@ -27,11 +27,11 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 6. [ ] Prices: table A. Do the two that go **up** (Starter, Premium) last.
 7. [ ] Names: table B.
 8. [ ] Descriptions: table C.
-9. [ ] Take 8 passes off sale: table D.
+9. [ ] Take 4 passes and 3 products off sale: table D.
 10. [ ] **Configs > Create config:** key `LikeGoal_Current`, type number, value = the likes on the game page (251 now). Then **Publish now**. Type a new number when the likes move.
 11. [ ] Same place, key `Xmas_Enabled`, type boolean, value **true**. It changes nothing now; it is the off switch for Christmas.
 12. [ ] **Configurations > Server management > Restart Servers.** Turn **off** "Restart only servers with outdated versions", so every server restarts. Now everyone has the new version and the new prices.
-13. [ ] Join once more: the Shop must show North Star **499** and Starter Pack **79**.
+13. [ ] Join once more: the Shop must show Starter Pack **79**. North Star and the coin packs keep their old prices.
 14. [ ] Game page: paste the text from part 4.
 15. [ ] Tell a session "published". It turns the test switch back on. **Until then nobody presses Play in Studio.**
 15b. [ ] A day later, Creator Hub > Analytics > Funnels > Onboarding: compare step 13 with 14 and 15. Live before: about 4% reach 14.
@@ -42,15 +42,9 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 
 ## 2. Creator Hub tables
 
-**A. Prices** (15 to change)
+**A. Prices** (9 to change)
 | Item (its name on Creator Hub now) | Now | New |
 |---|---|---|
-| North Star (Limited) | 799 | **499** |
-| North Star Gauntlets | 799 | **399** |
-| North Star Pack | 1,299 | **699** |
-| Medium Coin Pack | 99 | **49** |
-| Large Coin Pack | 249 | **129** |
-| Huge Coins | 699 | **349** |
 | Christmas Pass Premium | 399 | **299** |
 | Gains Supplement | 25 | **19** |
 | Gains Supplement x5 | 99 | **79** |
@@ -60,6 +54,8 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 | Elite Pre-Workout X5 | 99 | **79** |
 | Starter Pack (goes up) | 29 | **79** |
 | Premium Pack (goes up) | 199 | **249** |
+
+Not in this table on purpose (changed 25 Dec): North Star stays 799 / 799 / 1,299 and the coin packs stay 99 / 249 / 699.
 
 **B. Names**
 | Now | New |
@@ -72,10 +68,9 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 **C. Descriptions** (the text there now is not true for the new version)
 | Item | Paste this |
 |---|---|
-| Medium Coin Pack | 15,000 coins. |
-| Large Coin Pack | 45,000 coins. |
-| Huge Coins | 150,000 coins. |
-| Shake Bundle | 3 Protein Shakes. Each: full stamina, free reps and +50% EXP for 30 seconds. |
+| Medium Coin Pack | WAIT: 15,000 coins. (a session still checks the amount) |
+| Large Coin Pack | WAIT: 45,000 coins. (the same) |
+| Huge Coins | WAIT: 150,000 coins. (the same) |
 | Starter Pack | 10,000 coins, 3 Protein Shakes, a 30 min 2x EXP boost and the STARTER title. One time only. |
 | Premium Pack | 50,000 coins, 5 trainer rolls, 3 DNA Tokens, 6 Protein Shakes, 1 hour of 2x EXP, the PREMIUM title and +100% EXP and coins for 24 hours. One time only. |
 | Pump Supplement | +30% rep speed for 30 minutes, Auto Rep too. |
@@ -84,27 +79,20 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 | Recovery Supplement x5 | 5 Recovery Supplements. Each: full stamina now, then every rep costs 35% less stamina for 30 minutes. |
 | North Star (Limited) | +100% EXP and 2X Coins while you wear it, plus STARLIGHT: every player near you gets +10% EXP. A Christmas aura. At most 100 will ever exist, each one numbered, never sold again after 27 Dec. |
 | North Star Gauntlets | Limited Christmas gauntlets: +50% Max Stamina, +35% Auto Rep Speed, Boosts +50% longer. At most 100 will ever exist, never sold again after 27 Dec. |
-| North Star Pack | North Star aura + North Star Gauntlets together (898 R$ apart). Takes one copy of each limited. |
+| North Star Pack | North Star aura + North Star Gauntlets together (1,598 R$ apart). Takes one copy of each limited. |
 
-**D. Passes to take off sale** (all 8 are still on sale; owners keep them)
-Lucky Auras · Holiday Pass · Extra Trainer · Extra Trainer 2 · VIP 30% OFF · Auto + 2X EXP · VIP + 2X Coins · Aura Pack
+**D. Take off sale** (players who own one keep it)
+- Passes (4): Lucky Auras · Holiday Pass · VIP 30% OFF · Aura Pack
+- Products (3): Shake Bundle · Christmas Pass +1 level · Christmas Pass +5 levels
+- **Stay ON sale:** Extra Trainer · Extra Trainer 2 · Auto + 2X EXP · VIP + 2X Coins. (WAIT: a session still confirms that the game sells them again.)
 
-**Leave alone:** 2x EXP 249, 2x Coins 149, VIP 299, Auto Rep 249, Pumped 39, Aura Rolls 75 / 199 / 799, Shake Bundle 49, DNA 99 / 249 / 699, Server Boost 99, 2X EXP 15 Min 15, Create Crew 99, gifts and skins. Old products no screen sells can wait.
+**Leave alone:** North Star 799 / 799 / 1,299, coin packs 99 / 249 / 699, Endless Stamina 49, 2x EXP 249, 2x Coins 149, VIP 299, Auto Rep 249, Pumped 39, Aura Rolls 75 / 199 / 799, DNA 99 / 249 / 699, Server Boost 99, 2X EXP 15 Min 15, Create Crew 99, gifts and skins. Old products no screen sells can wait.
 
-## 3. What players see for North Star
+## 3. While you change prices
 
-| When | Button in the game | Roblox's buy window |
-|---|---|---|
-| After publishing, before you change the price | 799 / 799 / 1,299, "SAVE 299" | the same |
-| You changed the price; the player joined **before** that | may still say 799 | 499 |
-| You changed the price; the player joined **after** that | 499 / 399 / 699, "SAVE 199" | the same |
-
-- The new version reads the price from Roblox, so the button follows you by itself.
-- The middle row is the only gap. It can't be fully avoided while people play; **step 12 ends it**. Do steps 6 to 12 in one go.
-- During the gap nobody pays more than the button says for North Star. Only Starter and Premium go up, so do them last. Roblox's own window always shows the real price before anyone pays.
+- North Star keeps its prices: 799 / 799 / 1,299, and the button says "SAVE 299". It ends **27 Dec, 14:30** PC clock.
 - Don't change prices before publishing: the old version sells the same products.
-
-North Star ends **27 Dec, 14:30** PC clock.
+- A player who is already in the game may see an old price on a button until step 12. Roblox's own window always shows the real price before anyone pays. Only Starter and Premium go up, so do them last, and do steps 6 to 12 in one go.
 
 ## 4. Game page text
 
