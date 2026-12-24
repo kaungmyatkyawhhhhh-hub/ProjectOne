@@ -206,6 +206,26 @@ class GG(Geo):
         self.gg.setdefault(grp, []).append((tuple(a), tuple(b), tuple(c)))
 
 
+def _pavement():
+    """(24 Dec 2026) The corner island's real pavement, read from the placed road mesh (Cell_22x17.RMeshP, world x - 34600,
+    y, z - 27000): the road boxes the platform was clipped to are a raster, and their steps left scallops of dark
+    paving between the platform and the pavement, right beside the spot every player starts at."""
+    vs, ts = open(os.path.join(ROOT, "mp_front_pavement.txt")).read().strip().split("\n")
+    V = [tuple(map(float, v.split())) for v in vs.split("|")]
+    return unary_union([Polygon([(V[int(i) - 1][0] + 34600 - X1.OX1, -(V[int(i) - 1][2] + 27000 - X1.OZ1))
+                                 for i in t.split(",")]).buffer(0.01) for t in ts.split()])
+
+
+DRAIN = 0.6             # an even dark line (a drain) between the platform and the pavement. Never a lip over it: the
+                        # pavement climbs from 0.15 to 1.3 over the platform's plane round the corner, so it would flicker
+
+
+def _slab():
+    parts = sector(0, R_FILL, -90, 90).difference(_pavement().buffer(DRAIN, join_style=1))
+    parts = list(parts.geoms) if parts.geom_type != "Polygon" else [parts]
+    return max(parts, key=lambda q: q.area).simplify(0.03)      # (the small part lies out on the road)
+
+
 def sector(r0, r1, t0, t1, step=2.0):
     n = max(2, int(math.ceil((t1 - t0) / step)))
     angs = [math.radians(t0 + (t1 - t0) * k / n) + FA for k in range(n + 1)]
@@ -222,7 +242,7 @@ def build():
     beds = [sector(BED_R[0], BED_R[1], a, b).intersection(LOT) for a, b in BEDS]
     pool = sector(POOL[2], POOL[3], POOL[0], POOL[1]).intersection(LOT)
     wall = sector(R_IN_WALL[0], R_IN_WALL[1], -80, 80).intersection(LOT)
-    slab = sector(0, R_FILL, -90, 90).intersection(LOT)
+    slab = _slab()
     top = slab.difference(unary_union(beds + [pool, wall]))
     fct = _forecourt().difference(slab.buffer(0.01))
     g.capshape("PAV", fct, Z_FCT)
