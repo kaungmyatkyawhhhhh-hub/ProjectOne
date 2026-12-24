@@ -1912,6 +1912,10 @@ function UI.setLoadingMap(draw: (Frame) -> (Vector2, Vector2))
 		addLoadingMap(loadingFrame)
 	end
 end
+-- the game's logo (24 Dec: Myanmar City; vault "City Legends/Pack tricks GUI 24 Dec/Logo"): with the car, and words only
+UI.LOGO = "rbxassetid://101645256596285"
+UI.LOGO_WORDS = "rbxassetid://99124446834448"
+
 function UI.showLoading(text: string)
 	if loadingSkipped then
 		return
@@ -1940,7 +1944,9 @@ function UI.showLoading(text: string)
 		addLoadingMap(f)
 	end
 	-- (the title sits low, under the map)
-	label({ Text = "MYANMAR CITY", TextSize = 46, Font = Enum.Font.GothamBlack, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -86), Size = UDim2.fromOffset(600, 60), ZIndex = 101, Parent = f })
+	-- (the approved logo, 24 Dec: 40% of the screen's height, at most 300 px)
+	local logo = new("ImageLabel", { Name = "Logo", Image = UI.LOGO, ScaleType = Enum.ScaleType.Fit, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -84), Size = UDim2.fromScale(0.6, 0.4), ZIndex = 101, Parent = f })
+	new("UISizeConstraint", { MaxSize = Vector2.new(600, 300), Parent = logo })
 	label({ Name = "Status", Text = text, TextSize = 14, TextColor3 = Theme.SubText, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -60), Size = UDim2.fromOffset(600, 20), ZIndex = 101, Parent = f })
 	local bar = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -44), Size = UDim2.fromOffset(220, 3), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, ZIndex = 101, Parent = f })
 	local fill = new("Frame", { Size = UDim2.fromScale(0.3, 1), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, ZIndex = 102, Parent = bar })

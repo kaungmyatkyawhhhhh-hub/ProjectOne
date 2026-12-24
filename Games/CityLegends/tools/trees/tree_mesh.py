@@ -155,7 +155,7 @@ def leaf_points(cr, r, step):
     return keep
 
 
-def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, dark=False):
+def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, look="out"):
     """one spray on a two-winged card. p = the middle of the card; face = the way it looks; up = the way the spray grows
     (its stalk end is the other one: keep that inside the crown); fold = how far each wing is swept FORWARD, towards face:
     then the straight middle edge lies inside the crown and only ragged leaf tips make the outline"""
@@ -174,15 +174,21 @@ def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, 
         cu = hx if not mirror else -hx
         return q, (x0 + (x1 - x0) * (cu * 0.5 + 0.5), 1 - (y0 + (y1 - y0) * vy))
 
+    # Roblox turns the normal round on a card's back, and a sunlit leaf whose normal is square to the view washes out
+    # white (stage test, 24 Dec): so the normal always keeps a good part of the way the card looks, never straight up
     def nrm(q):
-        if dark:                                                  # the underside: turned from the sun
-            a = Vector((q.x - cr.c.x, q.y - cr.c.y, 0))
-            return (a.normalized() * 0.7 + Vector((0, 0, -0.55))).normalized() if a.length > 0.2 else Vector((0, 0, -1))
-        a = q - ncen
-        a = Vector((a.x, a.y, a.z * 1.5 + 0.5)).normalized()
-        b = q - cr.c
-        b = Vector((b.x / cr.s["rx"], b.y / cr.s["ry"], (q.z - cr.s["rim"] + 1.5) / (cr.s["top"] - cr.s["rim"] + 1.5) * 1.1)).normalized()
-        return (a * 0.45 + b * 0.55 + Vector((0, 0, 0.30))).normalized()
+        a = Vector((q.x - cr.c.x, q.y - cr.c.y, 0))
+        a = a.normalized() if a.length > 0.2 else Vector((0, 0, 0))
+        fh = Vector((face.x, face.y, 0))
+        if look == "under":
+            return (a * 0.45 + face * 0.75).normalized()
+        if look == "side":
+            return (fh * 0.80 + a * 0.45 + Vector((0, 0, 0.15))).normalized()
+        c = q - ncen
+        c = Vector((c.x, c.y, 0))
+        c = c.normalized() if c.length > 0.2 else Vector((0, 0, 0))
+        lift = 0.40 + 0.35 * max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
+        return (fh.normalized() * 0.62 + c * 0.30 + a * 0.25 + Vector((0, 0, lift))).normalized()
 
     le, ri = (o["l"], o["r"]) if not mirror else (o["r"], o["l"])
     mt, mb = vert(0, o["mid"][0]), vert(0, o["mid"][1])
@@ -288,7 +294,7 @@ def build(name, mid=False):
             out = Vector((math.cos(a), math.sin(a), 0))
             w = rad * r.uniform(0.95, 1.15) * (1.0 if not mid else 1.5)
             wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30 if not mid else 0) + Z * (rad * FLAT * r.uniform(-0.15, 0.30)),
-                      -Z + out * 0.3, out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.2, 0.4), None, cr, r.random() < 0.5, dark=True)
+                      -Z + out * 0.3, out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.2, 0.4), None, cr, r.random() < 0.5, look="under")
             cards += 1
     for p, n, li in pts:
         c, rad = cr.lobes[li]
@@ -300,20 +306,21 @@ def build(name, mid=False):
         away = away.normalized() if away.length > 0.1 else flat
         k = r.uniform(*s["size"]) * (1.32 if mid else 1.0)
         turn = r.uniform(-0.7, 0.7)
-        dark = False
+        look = "out"
         out = (flat * math.cos(turn) + tang * math.sin(turn)).normalized()
         if n.z < -0.10:                                           # the ceiling: lies outwards, seen from below
             sp = r.choice(s["low_s"])
             up, face = out + Z * r.uniform(-0.10, 0.25), -Z + out * 0.4
-            dark = True
+            look = "under"
         elif n.z < 0.45 and r.random() < 0.40:                    # side on: the outline stays leafy from every side
             sp = r.choice(s["edge_s"])
             up, face = Z * 0.75 + away * r.uniform(0.35, 0.8), tang
+            look = "side"
         else:
             sp = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"])
             up, face = Z + out * (r.uniform(0.15, 0.55) - 0.75 * max(0, n.z)), out + Z * 0.3
         wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(0.38, 0.66), ncen, cr, r.random() < 0.5,
-                  droop=r.uniform(0.0, 0.18), dark=dark)
+                  droop=r.uniform(0.0, 0.18), look=look)
         cards += 1
     return g, cards, len(cr.lobes)
 
