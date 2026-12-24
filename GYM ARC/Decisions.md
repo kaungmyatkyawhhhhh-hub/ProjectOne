@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026, v4874 (saved, not published): steel menus in every window (gui-modern)
+- **Decision (owner):** yes to the steel look. It replaces the light rays of v4849.
+- **Decision:** one table in `Shared/UI/IconMenus` for all looks; older windows are dressed by `IconMenus/Dress`, their own scripts keep their functions, prices and places.
+- **Decision (gui-modern, may be undone):** the Codes tile opens the Codes window, not the HOME board. Reason: HOME's words cannot be read on a phone and its X covers the offer; what it shows is in Shop, Stats and Codes.
+- **Decision:** the weight plate picture has three grip slots, so it reads as a plate and nothing else.
+- **How it was checked:** `Progress/2026-12-24 Steel menus in the game v4874.md`.
+- **Don't:** bring light rays back; measure text sizes in every frame (windows froze for up to 10 seconds); use part sizes for words, Roblox keeps whole numbers only.
+
 ## 24 Dec 2026, v4849 (saved, not published): the bright menu look, with rays (gui-modern)
 - **Decision (owner):** "with rays". `IconSkin` on, rays and dots on.
 - **Decision (measured, as told to the owner):** the VIP card shows your live character (`IconLive` on): 59.5 against 59.1 frames a second at graphics 1; 60 moving copies cost nothing measurable. It is the second allowed ViewportFrame, after My Body.

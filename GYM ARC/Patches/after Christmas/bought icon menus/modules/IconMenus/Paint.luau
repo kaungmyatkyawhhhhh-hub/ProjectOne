@@ -277,19 +277,19 @@ function M.Write(label: any)
 			end
 		end
 		if not mine or not label:IsA("TextLabel") then return end
-		local size = math.max(base, math.min(base * 1.85, L.Least / k))
+		local size = math.max(base, math.min(base * 1.85, math.ceil(L.Least / k)))
 		if auto == Enum.AutomaticSize.X then
 			-- (the word on a button: bigger while the button has room)
 			local button = label:FindFirstAncestorWhichIsA("GuiButton")
 			if not button or size < mine + 0.4 or label.TextBounds.X < 2 or button.AbsoluteSize.X < 4 then return end
 			local other = 0
 			for _, item in ipairs(label.Parent:GetChildren()) do if item ~= label and item:IsA("GuiObject") and item.Visible and item.Name ~= "SteelFace" and item.AbsoluteSize.X < button.AbsoluteSize.X * 0.5 then other += item.AbsoluteSize.X + 4 * k end end
-			size = math.floor(math.min(size, mine * (button.AbsoluteSize.X - other - 8 * k) / label.TextBounds.X, button.AbsoluteSize.Y / k * 0.62) * 2) / 2
+			size = math.floor(math.min(size, mine * (button.AbsoluteSize.X - other - 8 * k) / label.TextBounds.X, button.AbsoluteSize.Y / k * 0.74) * 2) / 2
 			if size > mine + 0.4 then set(size) end
 		elseif auto == Enum.AutomaticSize.None then
 			if label.TextTruncate ~= Enum.TextTruncate.None then label.TextTruncate = Enum.TextTruncate.None end
 			if not label.TextWrapped then
-				size = math.max(math.min(size, math.max(base, high / 0.8)), math.min(base, 9))
+				size = math.max(math.min(size, math.max(base, high / 0.72)), math.min(base, 9))
 				local bounds = label.TextBounds.X
 				if bounds > 1 then size = math.min(size, mine * (wide + 1) / bounds) end
 				if size < 9 and base > 9 then
@@ -300,7 +300,7 @@ function M.Write(label: any)
 			else
 				-- (more lines: the biggest of a few sizes that fits)
 				local keep = pad and pad.PaddingTop
-				for _, try in ipairs({ size, base, base * 0.9, base * 0.8, base * 0.7 }) do
+				for _, try in ipairs({ size, math.max(size - 1, base), base, base * 0.9, base * 0.8, base * 0.7 }) do
 					set(math.max(math.floor(try * 2) / 2, math.min(base, 8.5)))
 					if label.TextFits ~= false then break end
 					-- (one line that only misses the room for its padding is drawn all the same)

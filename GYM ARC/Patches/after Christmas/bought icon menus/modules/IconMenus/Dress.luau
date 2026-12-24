@@ -42,6 +42,8 @@ local function write(label)
 	label:SetAttribute("Written", true)
 	local function fix()
 		local nice = string.gsub(Dress.Write(label.Text), "#8E8B92", "#DFE4EE") -- (grey words on a gold card could not be read)
+		nice = string.gsub(nice, "^Not [Ll]ifted [Yy]et$", "None yet") -- (Ranks: it ran into the lift's name)
+		if label:FindFirstAncestor("MealShop") then nice = string.gsub(nice, "(%d) min", "%1\u{A0}min") end -- ("5 min" stays on one line)
 		if nice ~= label.Text then label.Text = nice end
 	end
 	fix()
@@ -606,6 +608,7 @@ local function tidy(item: Instance)
 			item:GetPropertyChangedSignal("Size"):Connect(function() task.delay(0.1, gap) end)
 		end
 	end
+	if item:IsA("ImageLabel") and item.Image == "rbxassetid://94964296498308" then item.Image = IconArt.Get("coins") or item.Image end -- (one coin picture in every window)
 	local offer = item:IsA("GuiObject") and item.Parent and item:FindFirstAncestor("StarterPack") ~= nil
 	if offer and (item.Name == "DealBg" or item.Name == "DealShade" or item.Name == "ArtGlow" or (item.Name == "Now" and item.Parent.Name == "Price")) then
 		-- (the pack windows: no light rays, and the price once, on the button)
@@ -688,7 +691,8 @@ local function tidy(item: Instance)
 			if h < 150 then
 				small = true
 				stage.Visible = false
-				name.Position, name.Size = UDim2.fromScale(0.5, 0.57), UDim2.fromScale(0.94, 0.2)
+				name.Position, name.Size = UDim2.fromScale(0.5, if h < 66 then 0.66 else 0.57), UDim2.fromScale(0.94, 0.2)
+				level.Visible, item.Visible = h >= 66, h >= 66 -- (a tiny card has room for the name only)
 				level.Position, level.Size = UDim2.fromScale(0.5, 0.79), UDim2.fromScale(0.6, 0.18)
 				item.Position, item.Size = level.Position, level.Size
 			elseif small then
@@ -699,6 +703,7 @@ local function tidy(item: Instance)
 		end
 		fit()
 		card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		level:GetPropertyChangedSignal("Visible"):Connect(function() if small and level.Visible and card.AbsoluteSize.Y < 66 then level.Visible = false end end)
 		stage:GetPropertyChangedSignal("Visible"):Connect(function() if small and stage.Visible then stage.Visible = false end end)
 	elseif item.Name == "Figure" and item.Parent and item.Parent:FindFirstChild("SizeRow") then
 		-- (Physique: the little body map. No pattern behind it, and a muscle that is not trained yet can still be seen)

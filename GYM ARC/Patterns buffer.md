@@ -2,6 +2,11 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | two modules asked for each other at load and the whole screen went dead; a script now looks for circles before every install -> check check_circles.py | module circle
+- 24 Dec | gui-modern | measured every word in every frame and a window froze for 10 seconds; measure once, in a queue, only on the open screen | slow work every frame
+- 24 Dec | gui-modern | set a word to size 20.5, Roblox kept 20, my code took that for somebody else's change and shrank it again; read a value back before you trust it | engine rounds in silence
+- 24 Dec | gui-modern | called every window done while the pack windows, HOME and the lifting buttons, opened another way, still had the old look; list every screen the game holds, not the ones in the menu | checked the list I made, not the game
+- 24 Dec | gui-modern | a new coat on old windows passed every check I had and failed the first fresh viewer: same colours, still a form with small words -> look and layout are two jobs, judge them apart | restyled where a redesign was needed
 - 24 Dec | gui-modern | the drawing tool rounded small letters up and passed words that lay on pictures; the coordinator saw it, the tool did not. Now checked: word on a picture, word near an edge -> check look.py | tool passes what the eye rejects
 - 24 Dec | gui-modern | a drawing had no room for Roblox's own phone buttons, so its title cannot stand where it was drawn; put the real top bar in a drawing before showing it | drawn without the real screen
 - 24 Dec | gui-modern | computed where the tilted X was and clicked there, so the test passed while a player's click missed (the X fled from the mouse). Click where a player clicks | test follows the code, not the player
