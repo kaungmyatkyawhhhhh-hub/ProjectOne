@@ -313,7 +313,6 @@ function MenuPages.jobs(M: any)
 	end
 	-- (4 jobs in the release: one row of tall cards; more = two rows of small ones)
 	local tall = #J.List <= 4
-	local mid, wrap = Enum.TextXAlignment.Center, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None }
 	for k, job in J.List do
 		local look = JOB_LOOK[job.id] or "grey"
 		local b = Pack.card(Pack.LOOK[if look == "gold" then "amber" else look], cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
@@ -322,17 +321,19 @@ function MenuPages.jobs(M: any)
 		local title, rankLine, payLine, whereLine, whatLine
 		if tall then
 			Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(22, 7)), ZIndex = 3, Parent = b })
-			title = line(b, job.name, q(196, 78), q(36, 19))
-			rankLine = line(b, "", q(244, 101), q(23, 12.5), Pack.GOLD)
-			payLine = line(b, "", q(284, 119), q(23, 12.5), Pack.MONEY, wrap)
-			payLine.Size = UDim2.new(1, -q(40, 20), 0, q(58, 31))
-			whereLine = line(b, job.where, q(350, 153), q(21, 11.5), nil, wrap)
-			whereLine.Size = UDim2.new(1, -q(40, 20), 0, q(54, 29))
-			whatLine = line(b, JD.What[job.id] or "", q(412, 185), q(20, 11.5), nil, wrap)
-			whatLine.Size = UDim2.new(1, -q(40, 20), 0, q(104, 56))
-			for _, t in { title, rankLine, payLine, whereLine, whatLine } do
-				t.TextXAlignment = mid
+			-- (one under the other, each as tall as its words: Burmese and the narrow phones take more lines)
+			local words = new("Frame", { Name = "Words", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(q(12, 5), q(190, 75)), Size = UDim2.new(1, -q(24, 10), 1, -q(190 + 92, 75 + 51)), ZIndex = 3, Parent = b })
+			new("UIListLayout", { Padding = UDim.new(0, q(10, 3)), SortOrder = Enum.SortOrder.LayoutOrder, Parent = words })
+			local n = 0
+			local function para(t: string, size: number, color: Color3?): any
+				n += 1
+				return line(words, t, 0, size, color, { TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, math.floor(size * 1.2)), LayoutOrder = n })
 			end
+			title = para(job.name, q(36, 19))
+			rankLine = para("", q(23, 12.5), Pack.GOLD)
+			payLine = para("", q(23, 12.5), Pack.MONEY)
+			whereLine = para(job.where, q(21, 11.5))
+			whatLine = para(JD.What[job.id] or "", q(20, 11.5))
 		else
 			Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
 			title = line(b, job.name, q(16, 7), q(28, 15.5), nil, { Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
@@ -448,7 +449,7 @@ function MenuPages.houses(M: any)
 	local function card(name: string, look: string, icon: string, iconSize: number, pos: UDim2, size: UDim2, go: () -> ()): (any, any)
 		local b = Pack.card(Pack.LOOK[look], { Name = name, Position = pos, Size = size, Parent = win.page }, "TextButton")
 		Pack.icon(icon, iconSize, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(18, 8), 0, q(18, 8)), ZIndex = 3, Parent = b })
-		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", Size = UDim2.new(1, -iconSize - q(50, 24), 0, q(42, 23)) })
+		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -iconSize - q(50, 24), 0, q(84, 46)) })
 		M.focus(b, go)
 		return b, title
 	end
@@ -659,7 +660,8 @@ function MenuPages.claim(M: any)
 		b.Name = carId
 		b.Parent = win.page
 		cards[carId] = b
-		line(b, spec.Name, q(16, 7), if #spec.Name > 17 then q(25, 13.5) else q(30, 16.5), nil, { Name = "Title", Size = UDim2.new(1, -q(80, 42), 0, q(40, 22)) })
+		local name = line(b, spec.Name, q(16, 7), q(30, 16.5), nil, { Name = "Title", TextScaled = true, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(80, 42), 0, q(38, 21)) })
+		new("UITextSizeConstraint", { MaxTextSize = Pack.textSize(q(30, 16.5)), MinTextSize = 9, Parent = name })
 		-- the colour it comes in
 		local paint = new("Frame", { Name = "Paint", BackgroundColor3 = spec.Color, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(20, 11), 0, q(20, 11)), Size = UDim2.fromOffset(q(34, 17), q(34, 17)), ZIndex = 3, Parent = b })
 		new("UIStroke", { Color = Pack.INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = paint })
@@ -679,7 +681,7 @@ function MenuPages.claim(M: any)
 			local _ = back
 			fill.ZIndex = 3
 			fill.Size = UDim2.fromScale(math.clamp(s[2] :: number, 0.04, 1), 1)
-			y += q(82, 45)
+			y += q(108, 45)
 		end
 		local pick = new("UIStroke", { Name = "Pick", Color = Pack.GOLD, Thickness = q(6, 3), LineJoinMode = Enum.LineJoinMode.Miter, Enabled = false, Parent = b })
 		pick.ApplyStrokeMode = Enum.ApplyStrokeMode.Border

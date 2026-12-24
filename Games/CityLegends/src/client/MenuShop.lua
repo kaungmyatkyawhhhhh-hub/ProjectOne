@@ -239,11 +239,12 @@ function MenuShop.open(M: any)
 
 	-- the import crates (not for a player where paid random items are not allowed: server/Crates)
 	local tight = PHONE and win.w < 690
-	local crates, word = Pack.button("dark", "IMPORT CRATES", q(26, 13), { Name = "Crates", Position = UDim2.fromOffset(win.free, q(16, 1)), Size = UDim2.fromOffset(if tight then 50 else q(330, 164), q(70, 42)), ZIndex = 4, Parent = frame })
-	word.Visible = not tight
-	word.Position = UDim2.fromOffset(q(70, 36), 0)
-	word.Size = UDim2.new(1, -q(84, 42), 1, 0)
-	Pack.icon("crate", q(40, 20), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, if tight then 14 else q(20, 10), 0.5, 0), ZIndex = 5, Parent = crates })
+	local crates, word = Pack.button("dark", if tight then "CRATES" else "IMPORT CRATES", q(26, 13), { Name = "Crates", Position = UDim2.fromOffset(win.free, q(16, 1)), Size = UDim2.fromOffset(if tight then 70 else q(330, 164), q(70, 42)), ZIndex = 4, Parent = frame })
+	if not tight then
+		word.Position = UDim2.fromOffset(q(70, 36), 0)
+		word.Size = UDim2.new(1, -q(84, 42), 1, 0)
+		Pack.icon("parcel", q(42, 21), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(20, 10), 0.5, 0), ZIndex = 5, Parent = crates })
+	end
 	M.focus(crates, function()
 		CrateShopUI.open(M.gui(), M.isOpen)
 	end)
