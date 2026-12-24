@@ -1,33 +1,25 @@
 --[[
 	MainMenu (client)
-	The City Legends main menu (owner, 2026-11-02, "Main menu (tile style)"): big tiles over the live
-	game scene (blurred), a top bar (the car you drive by name, or CLAIM CAR for a new player; the
-	player, level and cash on the right) and the tabs CAMPAIGN, CARS, HOUSES, JOBS, STORE. The look
-	(2026-11-04, owner-away step 7: same bar as the dealer menu): dark glass panels, Builder Sans,
-	gold for the main action, drawn icons from DealerArt (no emoji, no cartoon tiles).
+	The Myanmar City main menu in the approved look (owner, 24 Dec 2026, "Ok good"; vault "City Legends/2026-12-24 Myanmar
+	City GUI - built.md"): the logo and slanted bars over the live city, and one window at a time on top.
 
-	  * CAMPAIGN: PLAY (the big highlighted tile: back to driving, or your car out), WORLD MAP (a live
-	    map: venue symbols, a card with FAST TRAVEL and SET WAYPOINT), ACHIEVEMENTS (the cars
-	    collection and the Legends Path; opens the GOALS screen) and SETTINGS (mini map on / off and
-	    corner, graphics, camera, units, gearbox, music and sound sliders, radio, controls).
-	  * CARS: opens the HUD's garage (26 Nov; the old cars page was removed).
-	  * HOUSES (2026-11-04): the house standing in this server (TELEPORT HOME), your blueprints, the
-	    house settings (HousingClient's house menu) and Legends Realty (fast travel).
-	  * STORE: passes and products by name and exact effect, prices read from Roblox; greyed with
-	    "Coming soon" until the owner gives the ids (Config.Menu.Store).
-	  * A new player: CLAIM CAR (and PLAY) open the pick of 3 starter cars; the pick is the server's.
+	  * DRIVE: back to driving, or your car out (a new player: CLAIM CAR, the pick of 3 starter cars; the pick is the
+	    server's). CARS: the HUD's garage. JOBS, HOUSES, SHOP: windows. Under them Map, Goals (the GOALS screen), Settings
+	    and More (dealer, rewards, daily streak, chauffeur, leaderboard, photo mode, plates, put the car away).
+	  * This file: opening and closing, the windows, keys, the map and the settings. The pages: MenuPages.lua and
+	    MenuShop.lua (they get `M`, below). The look: PackKit.lua.
+	  * Cheap when shut: the front and the windows are built when they open and destroyed when they close; the once-a-second
+	    refresh and the key listener only live while the menu is open.
 
-	It opens from the HUD's MENU button (in place of SETTINGS; no extra key, owner) and as the start
-	screen. While it's open the game runs on and your car is braked and held (Driving.menuHold).
-	Keys inside it: Enter select, arrows move, Q / E switch tab, Backspace back; gamepad A / B / LB / RB.
+	It opens from the HUD's Menu tile (no extra key, owner) and as the start screen. While it's open the game runs on and
+	your car is braked and held (Driving.menuHold); the other screens under it are hidden and come back when it closes.
+	Keys inside it: Enter select, arrows move, Q / E the next page, Backspace back; gamepad A / B / LB / RB.
 ]]
 
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
-local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -48,9 +40,10 @@ local LookFx = require(script.Parent:WaitForChild("LookFx"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 local MenuArt = require(script.Parent:WaitForChild("MenuArt"))
-local DealerArt = require(script.Parent:WaitForChild("DealerArt"))
 local CarUpgrades = require(script.Parent:WaitForChild("CarUpgrades"))
-local CrateShopUI = require(script.Parent:WaitForChild("CrateShopUI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
+local MenuPages = require(script.Parent:WaitForChild("MenuPages")) :: any
+local MenuShop = require(script.Parent:WaitForChild("MenuShop")) :: any
 
 local MainMenu = {}
 -- (19 Nov) the STORE's measuring and its "!" (OffersClient): ("tab") the tab shown, ("prompted", key) a buy window
@@ -58,90 +51,19 @@ MainMenu.onStore = nil :: ((string, string?) -> ())?
 
 local player = Players.LocalPlayer
 
--- the look, the dealer menu's (colour = meaning: MINT the main action, drawn gold; GOLD a gold
--- outline; BLUE / NAVY plain glass; RED close, grey locked, green money)
-local NAVY0 = Color3.fromRGB(10, 12, 20) -- the darkest glass
-local NAVY = Color3.fromRGB(30, 33, 46)
-local PANEL = Color3.fromRGB(18, 21, 32) -- panels (new() gives them the glass edge)
-local BLUE = Color3.fromRGB(44, 48, 64)
-local GOLD = Color3.fromRGB(255, 196, 82)
-local GOLD_D = Color3.fromRGB(226, 146, 40)
-local MINT = Color3.fromRGB(255, 197, 83)
-local WHITE = Color3.fromRGB(246, 247, 251)
-local SUB = Color3.fromRGB(160, 166, 184)
-local RED = Color3.fromRGB(236, 72, 78)
-local GREY = Color3.fromRGB(72, 76, 92)
-local GREEN = Color3.fromRGB(116, 228, 160)
-
-local FAMILY = "rbxasset://fonts/families/BuilderSans.json"
-local HEAVY = Font.new(FAMILY, Enum.FontWeight.ExtraBold)
-local BOLD = Font.new(FAMILY, Enum.FontWeight.Bold)
-local MEDIUM = Font.new(FAMILY, Enum.FontWeight.Medium)
-
--- the design canvas (scaled to the screen). (19 Nov, owner: "the mobile interface is bad") phones
--- get a smaller canvas, so the whole menu is drawn about 20% bigger there: text and buttons readable
-local PHONE = (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
-	or (RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true)
-local W, H = if PHONE then 1000 else 1180, if PHONE then 540 else 640
+-- the design sizes (PackKit): PC 900 high, phones 390 high. (19 Nov, owner: "the mobile interface is bad") phones have
+-- their own numbers, so nothing on them is small
+local PHONE = Pack.phone
+local new, text = Pack.new, Pack.text
+local WHITE, GOLD, INK = Pack.WHITE, Pack.GOLD, Pack.INK
+local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+local function q(pc: number, ph: number): number
+	return if PHONE then ph else pc
+end
 
 ---------------------------------------------------------------------
 -- Helpers
 ---------------------------------------------------------------------
-local function new(className: string, props: { [string]: any }?, children: { Instance }?): any
-	local inst = Instance.new(className)
-	local parent = nil
-	for k, v in (props or {}) :: { [string]: any } do
-		if k == "Parent" then
-			parent = v
-		else
-			(inst :: any)[k] = v
-		end
-	end
-	for _, c in (children or {}) :: { Instance } do
-		c.Parent = inst
-	end
-	-- a panel is dark glass: a soft gradient and a thin light edge
-	if inst:IsA("GuiObject") and inst.BackgroundColor3 == PANEL and inst.BackgroundTransparency < 0.9 and not inst:FindFirstChildOfClass("UIStroke") then
-		local g = Instance.new("UIGradient")
-		g.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 154, 168))
-		g.Rotation = 90
-		g.Parent = inst
-		local e = Instance.new("UIStroke")
-		e.Color = Color3.new(1, 1, 1)
-		e.Transparency = 0.86
-		e.Thickness = 1
-		e.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		e.Parent = inst
-	end
-	if parent then
-		inst.Parent = parent
-	end
-	return inst
-end
-
-local function corner(r: number): UICorner
-	return new("UICorner", { CornerRadius = UDim.new(0, r) })
-end
-
-local function text(props: { [string]: any }): TextLabel
-	local base: { [string]: any } = {
-		BackgroundTransparency = 1,
-		FontFace = BOLD,
-		TextColor3 = WHITE,
-		TextSize = 18,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "",
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	return new("TextLabel", base)
-end
-
-local function gradient(top: Color3, bottom: Color3, rot: number?): UIGradient
-	return new("UIGradient", { Color = ColorSequence.new(top, bottom), Rotation = rot or 90 })
-end
-
 local calm = GuiService.ReducedMotionEnabled
 local function tween(inst: Instance, t: number, props: { [string]: any }, style: Enum.EasingStyle?)
 	local tw = TweenService:Create(inst, TweenInfo.new(if calm then 0 else t, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
@@ -155,81 +77,11 @@ end
 local function selectSound()
 	Audio.click()
 end
-
-local function money(n: number): string
-	return UI.formatCash(n)
+local function onGamepad(): boolean
+	return string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
 end
-
--- a button with our finish: rounded, a colour by meaning, a press-in
-local function button(label: string, color: Color3, props: { [string]: any }): TextButton
-	local primary = color == MINT or color == GREEN
-	local base: { [string]: any } = {
-		AutoButtonColor = false,
-		BackgroundColor3 = if primary then Color3.new(1, 1, 1) else BLUE,
-		FontFace = HEAVY,
-		Text = label,
-		TextColor3 = if primary then NAVY0 elseif color == GOLD then GOLD elseif color == RED then RED else WHITE,
-		TextSize = 18,
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	local b: TextButton = new("TextButton", base, { corner(10) })
-	if primary then
-		new("UIGradient", { Color = ColorSequence.new(GOLD, GOLD_D), Rotation = 90, Parent = b })
-	else
-		new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(176, 180, 192)), Rotation = 90, Parent = b })
-	end
-	local rest = if primary then 0.6 elseif color == GOLD then 0.45 else 0.84
-	local edge = new("UIStroke", { Color = if color == GOLD then GOLD else Color3.new(1, 1, 1), Transparency = rest, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	local scale = new("UIScale", { Parent = b })
-	b.MouseEnter:Connect(function()
-		hoverSound()
-		tween(scale, 0.12, { Scale = 1.03 })
-		tween(edge, 0.12, { Transparency = rest * 0.55 })
-	end)
-	b.MouseLeave:Connect(function()
-		tween(scale, 0.12, { Scale = 1 })
-		tween(edge, 0.12, { Transparency = rest })
-	end)
-	b.MouseButton1Down:Connect(function()
-		tween(scale, 0.07, { Scale = 0.96 })
-	end)
-	b.MouseButton1Up:Connect(function()
-		tween(scale, 0.14, { Scale = 1.03 })
-	end)
-	return b
-end
-
--- a drawn icon from the sheet (white, tinted)
-local function glyph(name: string, size: number, color: Color3?, props: { [string]: any }?): ImageLabel
-	local i = (table.find(DealerArt.icons, name) or 1) - 1
-	local c = DealerArt.cell
-	local base: { [string]: any } = {
-		BackgroundTransparency = 1,
-		Image = DealerArt.sheet,
-		ImageRectOffset = Vector2.new((i % DealerArt.cols) * c, (i // DealerArt.cols) * c),
-		ImageRectSize = Vector2.new(c, c),
-		ImageColor3 = color or WHITE,
-		Size = UDim2.fromOffset(size, size),
-		ScaleType = Enum.ScaleType.Fit,
-	}
-	if props then
-		for k, v in props do
-			base[k] = v
-		end
-	end
-	return new("ImageLabel", base)
-end
-
--- key caps for the hints
-local function keyCap(parent: Instance, key: string, order: number): Frame
-	local f = new("Frame", { BackgroundColor3 = BLUE, Size = UDim2.fromOffset(math.max(26, #key * 9 + 14), 24), LayoutOrder = order, Parent = parent }, {
-		corner(6),
-		new("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.8, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
-	})
-	text({ Text = key, FontFace = HEAVY, TextColor3 = WHITE, TextSize = 13, Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, Parent = f })
-	return f
+local function onTouch(): boolean
+	return not onGamepad() and (UI.isTouch or UserInputService:GetLastInputType() == Enum.UserInputType.Touch)
 end
 
 ---------------------------------------------------------------------
@@ -252,18 +104,34 @@ type Api = {
 local api: Api? = nil
 
 local gui: ScreenGui? = nil
-local canvas: Frame
-local scaler: UIScale
+local root: Frame
+local veil: Frame
+local front: Frame? = nil -- the logo and the bars
+local win: any = nil -- the open window (PackKit.window), on top of the front
+local winBack: (() -> ())? = nil -- where its X goes, if not to the front
+local winName = "" -- JOBS, HOUSES or STORE: the pages Q / E step through
+local winTab: ((number) -> ())? = nil -- Q / E inside a window (the settings)
+local direct = false -- opened straight from the HUD's Shop or Jobs tile: the X closes the menu
 local blur: BlurEffect? = nil
 local isOpen = false
 local startMode = false -- the start screen: no car yet (nothing to go back to)
-local tabName = "CAMPAIGN"
 local openedAt = 0
-local TAB_PITCH = { 1, 1.12, 1.26, 1.5, 1.68 } -- (A minor pentatonic steps over CL_Tab's E)
-local TABS = { "CAMPAIGN", "CARS", "HOUSES", "JOBS", "STORE" } -- (19 Nov: JOBS)
-local tabButtons: { [string]: TextButton } = {}
-local tabBadges: { [string]: Frame } = {}
-local pages: { [string]: Frame } = {}
+local TAB_PITCH = { JOBS = 1.12, HOUSES = 1.26, STORE = 1.5 } -- (A minor pentatonic steps over CL_Tab's E)
+local TABS = { "JOBS", "HOUSES", "STORE" }
+
+-- what keeps a page in step (once a second while it's open): the front's, and the open window's
+local frontRefresh: { () -> () } = {}
+local winRefresh: { () -> () } = {}
+local function onRefresh(f: () -> ())
+	table.insert(if win then winRefresh else frontRefresh, f)
+	f()
+end
+local function refreshNow()
+	for _, f in if win then winRefresh else frontRefresh do
+		f()
+	end
+end
+
 -- (26 Nov, TDS study: a window's cards build in top-left to bottom-right, ~40 ms apart) each card grows from 0.92
 local function enterCards(page: Instance?)
 	if not page or calm then
@@ -271,18 +139,10 @@ local function enterCards(page: Instance?)
 	end
 	task.defer(function()
 		local list = {}
-		local function collect(from: Instance)
-			for _, c in from:GetChildren() do
-				if c:IsA("GuiObject") and c.Visible and c.AbsoluteSize.X > 40 and c.AbsoluteSize.Y > 30 then
-					table.insert(list, c)
-				end
+		for _, c in page:GetChildren() do
+			if c:IsA("GuiObject") and c.Visible and c.AbsoluteSize.X > 40 and c.AbsoluteSize.Y > 30 then
+				table.insert(list, c)
 			end
-		end
-		collect(page)
-		if #list == 1 then -- (a page holding one scroller or frame: its cards)
-			local only = list[1]
-			table.clear(list)
-			collect(only)
 		end
 		table.sort(list, function(a, b)
 			local pa, pb = a.AbsolutePosition, b.AbsolutePosition
@@ -292,7 +152,7 @@ local function enterCards(page: Instance?)
 			if i > 14 then
 				break -- (a long list: the first screenful is enough)
 			end
-			-- (the cards' own UIScale, the hover one, if they have it: two UIScales on one frame don't add up)
+			-- (the cards' own UIScale, the press one, if they have it: two UIScales on one frame don't add up)
 			local s = c:FindFirstChildOfClass("UIScale")
 			if not s then
 				local ns = Instance.new("UIScale")
@@ -308,57 +168,75 @@ local function enterCards(page: Instance?)
 		end
 	end)
 end
-local sub: Frame? = nil -- an open page on top (world map, settings, claim)
-local topLeft: Frame
-local topRight: Frame
-local hintsBar: Frame
-local refreshers: { () -> () } = {}
 
--- keyboard / gamepad: the things you can move between on the current page
-type Focus = { button: GuiButton, activate: () -> () }
+-- keyboard / gamepad: the things you can move between on the front or in the open window
+type Focus = { button: GuiButton, activate: () -> (), look: ((boolean) -> ())? }
 local focusList: { Focus } = {}
+local frontFocus: { Focus } = {}
 local focused: Focus? = nil
 
-local function setFocus(f: Focus?)
-	if focused and focused.button.Parent then
-		local st = focused.button:FindFirstChild("FocusStroke") :: UIStroke?
-		if st then
-			st.Transparency = 1
-		end
+-- quiet = chosen, but not shown as chosen (what Enter presses before you move)
+local function setFocus(f: Focus?, quiet: boolean?)
+	local was = focused
+	if was and was ~= f and was.button.Parent and was.look then
+		was.look(false)
 	end
 	focused = f
-	if f then
-		local st = f.button:FindFirstChild("FocusStroke") :: UIStroke?
-		if st then
-			st.Transparency = 0
-		end
+	if f and f.button.Parent then
 		-- (only for a gamepad: with a keyboard Roblox's own UI navigation would take the arrows)
-		if string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" then
+		if onGamepad() then
 			GuiService.SelectedObject = f.button
+		end
+		if f.look and not quiet and not onTouch() then
+			f.look(true)
 		end
 	end
 end
 
-local function focusable(b: GuiButton, activate: () -> (), color: Color3?): Focus
-	if not b:FindFirstChild("FocusStroke") then
-		new("UIStroke", { Name = "FocusStroke", Color = color or GOLD, Thickness = 2, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+-- the look of the chosen card: a gold frame, and it comes forward a little
+local function cardLook(b: GuiButton): (boolean) -> ()
+	local edge: UIStroke? = nil
+	return function(on: boolean)
+		if on and not edge then
+			edge = new("UIStroke", { Name = "FocusStroke", Color = GOLD, Thickness = q(5, 2.5), LineJoinMode = Enum.LineJoinMode.Miter, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+		end
+		if edge then
+			edge.Enabled = on
+		end
+		local s = b:FindFirstChildOfClass("UIScale")
+		if s then
+			tween(s, 0.12, { Scale = if on then 1.025 else 1 })
+		end
 	end
-	local f = { button = b, activate = activate }
-	table.insert(focusList, f)
-	b.MouseEnter:Connect(function()
-		setFocus(f)
-	end)
-	-- (2026-11-04) a double tap ran it twice (PLAY and SPAWN asked for the car twice): not once the
-	-- menu is shutting, and not the same press again
+end
+
+-- (2026-11-04) a double tap ran it twice (DRIVE asked for the car twice): not once the menu is shutting, and not the same
+-- press again
+local function press(b: GuiButton, activate: () -> (), again: number?)
 	local lastPress = 0
 	b.Activated:Connect(function()
-		if not isOpen or os.clock() - lastPress < 0.35 then
+		if not isOpen or os.clock() - lastPress < (again or 0.35) then
 			return
 		end
 		lastPress = os.clock()
 		selectSound()
 		activate()
 	end)
+end
+
+local function focusable(b: GuiButton, activate: () -> (), look: ((boolean) -> ())?): Focus
+	local f: Focus = { button = b, activate = activate, look = look or cardLook(b) }
+	table.insert(focusList, f)
+	b.MouseEnter:Connect(function()
+		if focused ~= f then
+			hoverSound()
+		end
+		setFocus(f)
+	end)
+	b.SelectionGained:Connect(function()
+		setFocus(f)
+	end)
+	press(b, activate)
 	return f
 end
 
@@ -372,7 +250,7 @@ local function moveFocus(dir: Vector2)
 	local c0 = cur.button.AbsolutePosition + cur.button.AbsoluteSize / 2
 	local best, bestScore = nil, math.huge
 	for _, f in focusList do
-		if f ~= cur and f.button.Parent and f.button.Visible and f.button:IsDescendantOf(canvas) then
+		if f ~= cur and f.button.Parent and f.button.Visible and f.button:IsDescendantOf(root) then
 			local c = f.button.AbsolutePosition + f.button.AbsoluteSize / 2
 			local d = c - c0
 			local along = d.X * dir.X + d.Y * dir.Y
@@ -434,310 +312,98 @@ local function here(): Vector3
 	return workspace.CurrentCamera.Focus.Position
 end
 
-
 ---------------------------------------------------------------------
--- Background, top bar, tabs, hints
+-- Windows: one at a time, over the front. Built when opened, destroyed when closed
 ---------------------------------------------------------------------
-local function buildBackground(root: Frame)
-	-- the live game behind a dark veil (the blur is MenuBlur in Lighting), darker at the edges
-	new("Frame", { Name = "Back", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 0, BorderSizePixel = 0, Parent = root }, {
-		new("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.fromRGB(26, 29, 42), NAVY0),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.22), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(1, 0.12) }),
-		}),
-	})
-end
-
--- (2026-11-03, "classes only": the Starter / Mid / High tiers aren't shown any more) a car's parts
--- (its level and CP too) from CarUpgrades, for the class badge
-local function partsOf(id: string): { [string]: string }?
-	local info = if UI.carInfo then UI.carInfo(id) else nil
-	return info and info.parts
-end
-
-local openClaim: () -> ()
-
-local function buildTopBar()
-	topLeft = new("Frame", { Name = "Car", BackgroundColor3 = PANEL, BackgroundTransparency = 0.1, Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(400, 104), Parent = canvas }, { corner(10) })
-	topRight = new("Frame", { Name = "Player", BackgroundColor3 = PANEL, BackgroundTransparency = 0.1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(400, 104), Parent = canvas }, { corner(10) })
-
-	local function fillLeft()
-		for _, c in topLeft:GetChildren() do
-			if c.Name == "Fill" then
-				c:Destroy()
-			end
-		end
-		local fill = new("Frame", { Name = "Fill", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = topLeft })
-		if not claimed() then
-			-- a new player: CLAIM CAR (gold = claim), pulsing
-			local b = button("CLAIM CAR", MINT, { Position = UDim2.fromOffset(22, 16), Size = UDim2.new(1, -40, 0, 50), TextSize = 26, Parent = fill })
-			text({ Text = "Pick your first car: it's free", TextColor3 = SUB, TextSize = 15, FontFace = MEDIUM, Position = UDim2.fromOffset(24, 72), Size = UDim2.new(1, -40, 0, 20), Parent = fill })
-			b.Activated:Connect(function()
-				selectSound()
-				openClaim()
-			end)
-			task.spawn(function()
-				while b.Parent do
-					tween(b, 0.6, { BackgroundColor3 = Color3.fromRGB(255, 226, 176) }, Enum.EasingStyle.Sine)
-					task.wait(0.6)
-					tween(b, 0.6, { BackgroundColor3 = Color3.new(1, 1, 1) }, Enum.EasingStyle.Sine)
-					task.wait(0.6)
-				end
-			end)
-			return
-		end
-		local model = Driving.getModel()
-		local id = (if model then model:GetAttribute("CarId") else nil) or data().Selected
-		local spec = Cars.ById[id]
-		if not spec then
-			return
-		end
-		text({ Text = if model then "DRIVING" else "YOUR CAR", FontFace = HEAVY, TextSize = 13, TextColor3 = GOLD, Position = UDim2.fromOffset(24, 12), Size = UDim2.fromOffset(200, 16), Parent = fill })
-		text({ Text = spec.Name, FontFace = HEAVY, TextSize = 28, TextScaled = true, Position = UDim2.fromOffset(24, 30), Size = UDim2.new(1, -80, 0, 36), Parent = fill })
-		UI.classBadgeFor(spec.Id, partsOf(spec.Id), { Height = 22, Position = UDim2.fromOffset(24, 72), Parent = fill })
-		local info = if UI.carInfo then UI.carInfo(spec.Id) else nil
-		text({ Text = string.upper(Cars.ClassLabels[spec.Class] or spec.Class) .. (if info then "  ·  CAR LV " .. info.level else ""), FontFace = BOLD, TextSize = 14, TextColor3 = SUB, Position = UDim2.fromOffset(98, 72), Size = UDim2.fromOffset(220, 22), Parent = fill })
-		new("Frame", { BackgroundColor3 = spec.Color, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0), Size = UDim2.fromOffset(34, 34), Parent = fill }, {
-			new("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			new("UIStroke", { Color = WHITE, Thickness = 2 }),
-		})
-	end
-
-	-- the player: headshot, name, level and XP, cash
-	local avatar = new("ImageLabel", { BackgroundColor3 = NAVY, Position = UDim2.fromOffset(14, 14), Size = UDim2.fromOffset(76, 76), Parent = topRight }, { corner(10) })
-	task.spawn(function()
-		local ok, img = pcall(function()
-			return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
-		end)
-		if ok then
-			avatar.Image = img
-		end
-	end)
-	text({ Text = player.DisplayName, FontFace = HEAVY, TextSize = 22, Position = UDim2.fromOffset(104, 12), Size = UDim2.fromOffset(200, 26), TextTruncate = Enum.TextTruncate.AtEnd, Parent = topRight })
-	local lvl = new("Frame", { BackgroundColor3 = GOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(74, 24), Parent = topRight }, { corner(12) })
-	local lvlText = text({ Text = "LV 1", FontFace = HEAVY, TextSize = 15, TextColor3 = NAVY0, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = lvl })
-	local xpBack = new("Frame", { BackgroundColor3 = NAVY, Position = UDim2.fromOffset(104, 46), Size = UDim2.new(1, -118, 0, 10), Parent = topRight }, { corner(5) })
-	local xpFill = new("Frame", { BackgroundColor3 = MINT, Size = UDim2.fromScale(0, 1), Parent = xpBack }, { corner(5) })
-	local cash = text({ Text = "$0", FontFace = HEAVY, TextSize = 26, TextColor3 = GREEN, Position = UDim2.fromOffset(104, 62), Size = UDim2.new(1, -118, 0, 30), Parent = topRight })
-
-	table.insert(refreshers, function()
-		fillLeft()
-		local level, xp, need = UI.getProgress()
-		lvlText.Text = "LV " .. tostring(level)
-		xpFill.Size = UDim2.fromScale(math.clamp(xp / math.max(need, 1), 0, 1), 1)
-		local stats = player:FindFirstChild("leaderstats")
-		local c = stats and stats:FindFirstChild("Cash")
-		cash.Text = money(if c and c:IsA("IntValue") then c.Value else (data().Cash or 0))
-	end)
-end
-
-local switchTab: (string) -> ()
-local closeSubPage: () -> ()
-
-local function buildTabs()
-	local strip = new("Frame", { Name = "Tabs", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 118), Size = UDim2.new(1, 0, 0, 46), Parent = canvas }, { corner(6) })
-	new("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = 0.86, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1), Parent = strip })
-	-- (19 Nov: five tabs fit between the Q / E arrows on the phone canvas too)
-	local tabW = math.min(190, math.floor((W - 150) / #TABS) - 6)
-	local row = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(#TABS * (tabW + 6), 36), Parent = strip }, {
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }),
-	})
-	for i, name in TABS do
-		local b = new("TextButton", { AutoButtonColor = false, Text = name, FontFace = HEAVY, TextSize = 20, TextColor3 = WHITE, BackgroundColor3 = WHITE, BackgroundTransparency = 1, LayoutOrder = i, Size = UDim2.fromOffset(tabW, 36), Parent = row }, { corner(6) })
-		b.MouseEnter:Connect(hoverSound)
-		b.Activated:Connect(function()
-			if sub then
-				closeSubPage()
-			end
-			if tabName ~= name then
-				selectSound()
-				switchTab(name)
-			end
-		end)
-		tabButtons[name] = b
-		b.BackgroundTransparency = 1
-		new("Frame", { Name = "Under", BackgroundColor3 = GOLD, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 4), Size = UDim2.new(0.5, 0, 0, 3), Visible = false, Parent = b }, { corner(2) })
-		local badge = new("Frame", { Name = "Badge", BackgroundColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -14, 0, 2), Size = UDim2.fromOffset(22, 22), Visible = false, ZIndex = 3, Parent = b }, {
-			new("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			new("UIStroke", { Color = NAVY0, Thickness = 2 }),
-		})
-		text({ Name = "N", Text = "1", FontFace = HEAVY, TextSize = 13, TextColor3 = NAVY0, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = badge })
-		tabBadges[name] = badge
-	end
-	-- the arrows either side (Q / E)
-	for _, side in { -1, 1 } do
-		local b = new("TextButton", {
-			AutoButtonColor = false,
-			Text = if side < 0 then "Q" else "E",
-			FontFace = HEAVY,
-			TextSize = 16,
-			TextColor3 = WHITE,
-			BackgroundColor3 = BLUE,
-			AnchorPoint = Vector2.new(if side < 0 then 0 else 1, 0),
-			Position = if side < 0 then UDim2.fromOffset(2, 8) else UDim2.new(1, -2, 0, 8),
-			Size = UDim2.fromOffset(64, 30),
-			TextXAlignment = if side < 0 then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,
-			Parent = strip,
-		}, {
-			corner(8),
-			new("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
-			new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
-		})
-		glyph(if side < 0 then "back" else "next", 16, WHITE, { AnchorPoint = Vector2.new(if side < 0 then 0 else 1, 0.5), Position = UDim2.new(if side < 0 then 0 else 1, 0, 0.5, 0), Parent = b })
-		b.MouseEnter:Connect(hoverSound)
-		b.Selectable = false
-		b.Activated:Connect(function()
-			if sub then
-				closeSubPage()
-			end
-			local i = table.find(TABS, tabName) or 1
-			selectSound()
-			switchTab(TABS[(i - 1 + side) % #TABS + 1])
-		end)
-	end
-	table.insert(refreshers, function()
-		local campaignNew = (not claimed()) or ((data().DailyIn or 1) <= 0)
-		tabBadges.CAMPAIGN.Visible = campaignNew
-	end)
-end
-
 local closeMenu: () -> ()
 local goBack: () -> ()
-local outOfMenu: (after: (() -> ())?) -> ()
+local M: any = {} -- what the pages get (filled in below)
 
-local function buildHints()
-	hintsBar = new("Frame", { Name = "Hints", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, H - 36), Size = UDim2.new(1, 0, 0, 32), Parent = canvas }, {
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), VerticalAlignment = Enum.VerticalAlignment.Center }),
-	})
-	local hintsShown = ""
-	local function refresh()
-		local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled
-		local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and not pad
-		-- (2026-11-04) only when they change: rebuilt every second, a tap across the rebuild was lost,
-		-- and on a phone the Close pill is the way out
-		local shownNow = tostring(sub ~= nil) .. tostring(startMode) .. tostring(pad) .. tostring(touch)
-		if shownNow == hintsShown then
-			return
-		end
-		hintsShown = shownNow
-		for _, c in hintsBar:GetChildren() do
-			if not c:IsA("UIListLayout") then
-				c:Destroy()
-			end
-		end
-		local order = 0
-		local function hint(keys: { string }, label: string, onClick: (() -> ())?)
-			order += 1
-			local pill = new("TextButton", { AutoButtonColor = false, Text = "", BackgroundColor3 = PANEL, BackgroundTransparency = 0.15, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 32), LayoutOrder = order, Parent = hintsBar }, {
-				corner(8),
-				new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 10) }),
-				new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center }),
-			})
-			if not touch then
-				for k, key in keys do
-					keyCap(pill, key, k)
-				end
-			end
-			local t = text({ Text = label, TextSize = 15, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 32), LayoutOrder = 10, Parent = pill })
-			t.TextXAlignment = Enum.TextXAlignment.Left
-			if onClick then
-				pill.MouseEnter:Connect(hoverSound)
-				pill.Activated:Connect(function()
-					selectSound()
-					onClick()
-				end)
-			end
-		end
-		if not touch then
-			hint(if pad then { "A" } else { "Enter" }, "Select", nil)
-		end
-		if sub or not startMode then
-			hint(if pad then { "B" } else { "Backspace" }, if sub then "Back" else "Close", goBack)
-		end
-		if not touch and not sub then
-			hint(if pad then { "LB", "RB" } else { "Q", "E" }, "Switch tab", nil)
-		end
+local function setBlur(size: number)
+	if size > 0 and (LowEnd.on or calm) then
+		return
 	end
-	table.insert(refreshers, refresh)
+	if size > 0 and (not blur or not blur.Parent) then
+		blur = Instance.new("BlurEffect")
+		blur.Name = "MenuBlur"
+		blur.Size = 0
+		blur.Parent = Lighting
+	end
+	local b = blur
+	if b then
+		tween(b, 0.2, { Size = size }).Completed:Once(function()
+			if size == 0 and blur == b and not win then
+				blur = nil
+				b:Destroy()
+			end
+		end)
+	end
+end
+
+-- takes the open window away (nothing comes back by itself)
+local function dropWindow()
+	local w = win
+	if not w then
+		return
+	end
+	GuiService.SelectedObject = nil
+	setFocus(nil)
+	win, winBack, winTab, winName = nil, nil, nil, ""
+	table.clear(winRefresh)
+	w.frame:Destroy()
+end
+
+local function openWindow(title: string, back: (() -> ())?, name: string?): any
+	if not win then
+		frontFocus = focusList
+	end
+	dropWindow()
+	-- (its own sound, not on the menu's own opening)
+	if os.clock() - openedAt > 0.2 then
+		Audio.ui("Tab", TAB_PITCH[name or ""] or 1)
+	end
+	setFocus(nil)
+	focusList = {}
+	if front then
+		front.Visible = false
+	end
+	veil.Visible = true
+	setBlur(10)
+	local w = Pack.window({ Parent = root }, title, function()
+		goBack()
+	end)
+	win, winBack, winName = w, back, name or ""
+	if not calm then
+		local home = w.frame.Position
+		w.frame.Position = home + UDim2.fromOffset(0, 14)
+		tween(w.frame, 0.2, { Position = home }, Enum.EasingStyle.Quint)
+	end
+	-- (a gamepad starts on the page's first button)
+	task.defer(function()
+		if win == w and not focused then
+			setFocus(focusList[1], true)
+		end
+	end)
+	return w
+end
+
+local function closeWindow()
+	dropWindow()
+	veil.Visible = false
+	setBlur(0)
+	focusList = frontFocus
+	if front then
+		front.Visible = true
+	end
+	setFocus(focusList[1], true)
+	refreshNow()
 end
 
 ---------------------------------------------------------------------
--- Tiles
+-- The map
 ---------------------------------------------------------------------
-type TileOpts = { title: string, sub: string?, icon: string?, iconSize: number?, iconPos: UDim2?, titleSize: number?, primary: boolean? }
-
--- a tile: dark glass, or gold for the main action, with a drawn icon
-local function tile(parent: Instance, x: number, y: number, w: number, h: number, o: TileOpts): TextButton
-	local b: TextButton = new("TextButton", { AutoButtonColor = false, Text = "", BackgroundColor3 = WHITE, BackgroundTransparency = if o.primary then 0 else 0.06, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ClipsDescendants = true, Parent = parent }, {
-		corner(12),
-		if o.primary then gradient(GOLD, GOLD_D, 100) else gradient(Color3.fromRGB(38, 42, 56), PANEL, 100),
-	})
-	-- a thin highlight along the top
-	new("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = if o.primary then 0.55 else 0.8, BorderSizePixel = 0, Position = UDim2.fromOffset(14, 1), Size = UDim2.new(1, -28, 0, 1), Parent = b })
-	if o.icon then
-		local size = o.iconSize or math.floor(math.min(h * 0.46, 120))
-		glyph(o.icon, size, if o.primary then NAVY0 else GOLD, {
-			Name = "Art",
-			AnchorPoint = Vector2.new(1, 0),
-			Position = o.iconPos or UDim2.new(1, -20, 0, 20),
-			ImageTransparency = if o.primary then 0.12 else 0,
-			ZIndex = 2,
-			Parent = b,
-		})
-	end
-	local ink = if o.primary then NAVY0 else WHITE
-	text({ Name = "Title", Text = o.title, FontFace = HEAVY, TextSize = o.titleSize or 40, TextColor3 = ink, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(20, 16), Size = UDim2.new(1, -40, 0, (o.titleSize or 40) * 2.2), ZIndex = 3, Parent = b })
-	if o.sub then
-		text({ Name = "Sub", Text = o.sub, FontFace = MEDIUM, TextSize = 17, TextColor3 = ink, TextTransparency = 0.1, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Bottom, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -14), Size = UDim2.new(1, -40, 0, 44), ZIndex = 3, Parent = b })
-	end
-	-- (2026-11-04) a thin light edge, brighter on hover, like the dealer menu's glass
-	local edge = new("UIStroke", { Color = WHITE, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	-- hover: lift a little; press: squeeze
-	local scale = new("UIScale", { Parent = b })
-	b.MouseEnter:Connect(function()
-		hoverSound()
-		tween(scale, 0.12, { Scale = 1.015 })
-		tween(edge, 0.12, { Transparency = 0.45 })
-	end)
-	b.MouseLeave:Connect(function()
-		tween(scale, 0.12, { Scale = 1 })
-		tween(edge, 0.12, { Transparency = 0.84 })
-	end)
-	b.MouseButton1Down:Connect(function()
-		tween(scale, 0.07, { Scale = 0.985 })
-	end)
-	b.MouseButton1Up:Connect(function()
-		tween(scale, 0.14, { Scale = 1.015 })
-	end)
-	return b
-end
-
----------------------------------------------------------------------
--- The map (drawn once, shown in the WORLD MAP tile and on the map page)
----------------------------------------------------------------------
-local mapDrawing: Frame? = nil
 -- Monaco's middle (world x, z); Yangon's when it is in the place (build step 9)
 local MAP_CENTRE = if Config.activeMap() == "Yangon" then Vector2.new(34500, 31000) else Vector2.new(14300, 250)
-local function getMap(): Frame
-	if mapDrawing then
-		return mapDrawing
-	end
-	local f = new("Frame", { Name = "MapDrawing", BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0) })
-	new("UIScale", { Name = "Zoom", Parent = f })
-	pcall(Minimap.drawWhole, f)
-	mapDrawing = f
-	return f
-end
--- shows the map in `pane` centred on world (cx, cz) at `scale` px per stud
-local function placeMap(pane: GuiObject, cx: number, cz: number, scale: number)
-	local m = getMap()
-	m.Parent = pane
-	local zoom = m:FindFirstChild("Zoom") :: UIScale
-	zoom.Scale = scale
-	local size = pane.AbsoluteSize / (if scaler then scaler.Scale else 1)
-	m.Position = UDim2.fromOffset(-cx * scale + size.X / 2, -cz * scale + size.Y / 2)
-end
 
 local ICON_COLOR: { [string]: Color3 } = {
 	dealership = GOLD,
@@ -747,7 +413,7 @@ local ICON_COLOR: { [string]: Color3 } = {
 	hotel = Color3.fromRGB(255, 196, 120),
 	rewards = Color3.fromRGB(255, 200, 90),
 	gems = Color3.fromRGB(110, 205, 255),
-	realty = MINT,
+	realty = Color3.fromRGB(255, 214, 120),
 	home = Color3.fromRGB(120, 255, 200),
 	race = Color3.fromRGB(255, 110, 60),
 	delivery = Color3.fromRGB(226, 186, 120),
@@ -764,21 +430,24 @@ local function venueIcon(parent: Instance, kind: string, size: number): ImageBut
 	local k = k2 or table.find(MenuArt.venues, kind) or 1
 	local b: ImageButton = new("ImageButton", {
 		AutoButtonColor = false,
-		BackgroundColor3 = ICON_COLOR[kind] or BLUE,
+		BackgroundColor3 = ICON_COLOR[kind] or Color3.fromRGB(110, 122, 150),
+		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(size, size),
 		Image = "",
 		Parent = parent,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), new("UIStroke", { Color = NAVY0, Thickness = 2 }) })
+	})
+	new("UIStroke", { Color = INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = b })
 	new("ImageLabel", {
+		Name = "Sign",
 		BackgroundTransparency = 1,
 		Image = if k2 then MenuArt.menu_venues2 else MenuArt.menu_venues,
 		ImageRectOffset = Vector2.new((k - 1) * 64, 0),
 		ImageRectSize = Vector2.new(64, 64),
-		ImageColor3 = NAVY0,
+		ImageColor3 = INK,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.72, 0.72),
+		Size = UDim2.fromScale(0.86, 0.86),
 		Parent = b,
 	})
 	return b
@@ -810,72 +479,28 @@ local function district(): string
 	return best
 end
 
----------------------------------------------------------------------
--- Sub pages (open over the tabs' area)
----------------------------------------------------------------------
-local function closeSub()
-	GuiService.SelectedObject = nil
-	if sub then
-		local m = mapDrawing
-		if m and m:IsDescendantOf(sub) then
-			m.Parent = nil
-		end
-		sub:Destroy()
-		sub = nil
-	end
-	for _, p in pages do
-		p.Visible = false
-	end
-	if pages[tabName] then
-		pages[tabName].Visible = true
-	end
-	switchTab(tabName)
-end
-
-closeSubPage = function()
-	closeSub()
-end
-
-local function openSub(title: string): Frame
-	if sub then
-		sub:Destroy()
-	end
-	for _, p in pages do
-		p.Visible = false
-	end
-	setFocus(nil)
-	table.clear(focusList)
-	local f = new("Frame", { Name = "Sub", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 176), Size = UDim2.new(1, 0, 0, H - 176 - 46), Parent = canvas })
-	local back = button("BACK", BLUE, { Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(120, 36), TextSize = 16, Parent = f })
-	back.Activated:Connect(function()
-		selectSound()
-		goBack()
-	end)
-	text({ Text = title, FontFace = HEAVY, TextSize = 30, Position = UDim2.fromOffset(136, 0), Size = UDim2.fromOffset(600, 36), Parent = f })
-	sub = f
-	for _, r in refreshers do
-		r()
-	end
-	return f
-end
-
----------------------------------------------------------------------
--- The world map page: symbols, a card, fast travel and waypoints
----------------------------------------------------------------------
+-- the page: symbols, a card, fast travel and waypoints
 local function openWorldMap()
-	local page = openSub("World Map")
-	local paneW, paneH = W - 380, H - 272 -- (800, 368 on the PC canvas)
-	local pane = new("Frame", { Name = "Pane", BackgroundColor3 = Color3.fromRGB(14, 34, 58), Position = UDim2.fromOffset(0, 46), Size = UDim2.fromOffset(paneW, paneH), ClipsDescendants = true, Parent = page }, {
-		corner(10),
-		new("UIStroke", { Color = GOLD, Thickness = 2, Transparency = 0.3 }),
-	})
+	local w = openWindow("MAP")
+	local page = w.page
+	local gap, cardW = q(16, 8), q(380, 216)
+	local paneW, paneH = w.w - cardW - gap, w.h
+	-- when, the weather, the nearest place
+	local when = text("", q(26, 12.5), q(7, 3.4), { Name = "When", TextXAlignment = RIGHT, TextTruncate = Enum.TextTruncate.AtEnd, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(36, 15)), Size = UDim2.new(1, -q(700, 340), 0, q(36, 18)), ZIndex = 3, Parent = w.frame })
+	local pane = new("Frame", { Name = "Pane", BackgroundColor3 = Color3.fromRGB(14, 34, 58), BorderSizePixel = 0, Active = true, Size = UDim2.fromOffset(paneW, paneH), ClipsDescendants = true, Parent = page })
+	-- the drawing goes with the page
+	local map = new("Frame", { Name = "MapDrawing", BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = pane })
+	local zoom = new("UIScale", { Name = "Zoom", Parent = map })
+	pcall(Minimap.drawWhole, map)
 	local layer = new("Frame", { Name = "Symbols", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = pane })
+	Pack.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = pane })
 	local cx, cz = MAP_CENTRE.X, MAP_CENTRE.Y
 	local p0 = here()
 	if p0.X > 10000 then
 		cx, cz = p0.X, p0.Z
 	end
-	local scale = 0.12
+	local scale = q(0.18, 0.12)
+	local maxScale = q(0.9, 0.6)
 	-- filters
 	local show = { venue = true, race = true, job = true }
 	local function groupOf(s: TravelSpots.Spot): string
@@ -894,90 +519,105 @@ local function openWorldMap()
 		end
 	end
 	local icons: { { b: ImageButton, s: TravelSpots.Spot } } = {}
-	local you = text({ Text = "▲", FontFace = HEAVY, TextSize = 22, TextColor3 = MINT, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(24, 24), ZIndex = 25, Parent = layer })
-	new("UIStroke", { Color = NAVY0, Thickness = 2, Parent = you })
-	local youTag = text({ Text = "You are here", FontFace = HEAVY, TextSize = 13, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(110, 16), ZIndex = 25, Parent = layer })
-	new("UIStroke", { Color = NAVY0, Thickness = 2, Parent = youTag })
+	local you = Pack.icon("up", q(38, 22), { Name = "You", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 25, Parent = layer })
+	local youTag = text("You are here", q(20, 11.5), q(6, 3.2), { Name = "YouTag", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(200, 120), q(26, 15)), ZIndex = 25, Parent = layer })
 
 	-- the card on the right
-	local card = new("Frame", { Name = "Card", BackgroundColor3 = PANEL, BackgroundTransparency = 0.05, Position = UDim2.fromOffset(paneW + 16, 46), Size = UDim2.fromOffset(W - paneW - 16, paneH), Parent = page }, { corner(10) })
+	local card = Pack.card(Pack.LOOK.blue, { Name = "Card", Position = UDim2.fromOffset(paneW + gap, 0), Size = UDim2.fromOffset(cardW, paneH), Parent = page })
+	local pad = q(20, 10)
+	local fill: Frame? = nil
 	local function fillCard(s: TravelSpots.Spot?)
-		for _, c in card:GetChildren() do
-			if not c:IsA("UICorner") then
-				c:Destroy()
+		if fill then
+			fill:Destroy()
+		end
+		-- (the last card's buttons leave the arrow keys' list)
+		for i = #focusList, 1, -1 do
+			if not focusList[i].button.Parent then
+				table.remove(focusList, i)
 			end
 		end
+		local f = new("Frame", { Name = "Fill", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad, pad), Size = UDim2.new(1, -2 * pad, 1, -2 * pad), ZIndex = 3, Parent = card })
+		fill = f
+		local function words(t: string, y: number, h: number, size: number, props: { [string]: any }?): any
+			local l = text(t, size, size * 0.27, { TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
+			for k, v in props or {} do
+				l[k] = v
+			end
+			return l
+		end
 		if not s then
-			text({ Text = "Pick a place", FontFace = HEAVY, TextSize = 26, Position = UDim2.fromOffset(20, 18), Size = UDim2.new(1, -40, 0, 32), Parent = card })
-			text({ Text = "Click or tap a symbol on the map to see what's there, fast travel to it or set a waypoint.\n\nDrag to move, scroll or + / - to zoom.", FontFace = MEDIUM, TextSize = 16, TextColor3 = SUB, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(20, 60), Size = UDim2.new(1, -40, 0, 160), Parent = card })
+			words("Pick a place", 0, q(44, 24), q(34, 18), { TextColor3 = GOLD })
+			words("Tap a sign on the map: see what's there, travel to it or set a waypoint.\n\nDrag to move, + and - to zoom.", q(56, 30), q(300, 170), q(22, 13))
 			return
 		end
-		local ic = venueIcon(card, s.icon, 56)
-		ic.AnchorPoint = Vector2.new(0, 0)
-		ic.Position = UDim2.fromOffset(20, 18)
-		text({ Text = s.name, FontFace = HEAVY, TextSize = 24, TextWrapped = true, TextScaled = true, Position = UDim2.fromOffset(88, 18), Size = UDim2.new(1, -104, 0, 56), Parent = card })
-		text({ Text = s.info, FontFace = MEDIUM, TextSize = 17, TextColor3 = SUB, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(20, 88), Size = UDim2.new(1, -40, 0, 48), Parent = card })
+		local ic = venueIcon(f, s.icon, q(76, 38))
+		ic.AnchorPoint = Vector2.zero
+		ic.Position = UDim2.fromOffset(q(4, 2), q(4, 2))
+		ic.Active = false
+		ic.Selectable = false
+		ic.ZIndex = 4
+		ic.Sign.ZIndex = 5
+		words(s.name, 0, q(84, 42), q(30, 16), { Position = UDim2.fromOffset(q(96, 49), 0), Size = UDim2.new(1, -q(96, 49), 0, q(84, 42)), TextYAlignment = Enum.TextYAlignment.Center })
+		words(s.info, q(100, 50), q(110, 48), q(21, 12.5))
 		local d = (Vector3.new(s.cf.Position.X, 0, s.cf.Position.Z) - Vector3.new(here().X, 0, here().Z)).Magnitude
 		local metres = d / 3
-		text({ Text = if metres >= 1000 then string.format("%.1f km away", metres / 1000) else string.format("%d m away", math.floor(metres)), FontFace = BOLD, TextSize = 17, TextColor3 = GOLD, Position = UDim2.fromOffset(20, 140), Size = UDim2.new(1, -40, 0, 22), Parent = card })
-		local status = text({ Text = "", FontFace = BOLD, TextSize = 15, TextColor3 = RED, TextWrapped = true, Position = UDim2.fromOffset(20, 170), Size = UDim2.new(1, -40, 0, 40), Parent = card })
+		words(if metres >= 1000 then string.format("%.1f km away", metres / 1000) else string.format("%d m away", math.floor(metres)), q(220, 100), q(32, 18), q(24, 14), { TextColor3 = GOLD })
+		local status = words("", q(262, 120), q(70, 34), q(21, 12), { TextColor3 = Color3.fromRGB(255, 138, 138) })
 		if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
 			status.Text = "Lose the police first"
 		end
-		local go = button("FAST TRAVEL", MINT, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -76), Size = UDim2.new(1, -40, 0, 50), TextSize = 22, Parent = card })
-		local way = button("SET WAYPOINT", BLUE, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -16), Size = UDim2.new(1, -40, 0, 50), TextSize = 20, Parent = card })
+		local h = q(76, 46)
+		local go, goWord = Pack.button("gold", "FAST TRAVEL", q(32, 17), { Name = "Go", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -h - q(12, 7)), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
+		local way, wayWord = Pack.button("dark", "SET WAYPOINT", q(28, 15), { Name = "Way", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
 		focusable(go, function()
 			if not api then
 				return
 			end
-			go.Text = "TRAVELLING..."
+			goWord.Text = "TRAVELLING..."
 			local result = api.travel(s.id)
 			if result.ok then
 				closeMenu()
-			else
-				go.Text = "FAST TRAVEL"
+			elseif f.Parent then
+				goWord.Text = "FAST TRAVEL"
 				status.Text = result.message or "Can't travel now"
-				Audio.play("thud", 0.3, 1.2)
+				Audio.ui("Error")
 			end
-		end, MINT)
+		end)
 		focusable(way, function()
 			Minimap.setWaypoint(s.cf.Position)
-			UI.toast("Waypoint: " .. s.name .. " (on your map)", MINT)
-			way.Text = "WAYPOINT SET ✓"
+			UI.toast("Waypoint: " .. s.name .. " (on your map)", GOLD)
+			wayWord.Text = "WAYPOINT SET"
 		end)
 	end
 	fillCard(nil)
 
+	local iconSize = q(46, 26)
 	for _, s in spots do
-		local b = venueIcon(layer, s.icon, 30)
+		local b = venueIcon(layer, s.icon, iconSize)
 		b.ZIndex = 21
-		for _, c in b:GetDescendants() do
-			if c:IsA("GuiObject") then
-				c.ZIndex = 22
-			end
-		end
-		b.MouseEnter:Connect(function()
-			hoverSound()
-			tween(b, 0.1, { Size = UDim2.fromOffset(38, 38) })
-		end)
-		b.MouseLeave:Connect(function()
-			tween(b, 0.1, { Size = UDim2.fromOffset(30, 30) })
-		end)
-		-- (keyboard and gamepad move between the symbols too)
+		b.Sign.ZIndex = 22
+		-- (keyboard and gamepad move between the signs too)
 		focusable(b, function()
 			fillCard(s)
-		end, WHITE)
+		end, function(on: boolean)
+			b.ZIndex = if on then 23 else 21
+			b.Sign.ZIndex = b.ZIndex + 1
+			tween(b, 0.1, { Size = UDim2.fromOffset(iconSize * (if on then 1.3 else 1), iconSize * (if on then 1.3 else 1)) })
+		end)
 		table.insert(icons, { b = b, s = s })
 	end
 
 	local function redraw()
-		placeMap(pane, cx, cz, scale)
-		Minimap.sharpen(getMap(), cx, cz, paneW / scale) -- (2026-11-19) sharp tiles when zoomed in
-		local size = Vector2.new(paneW, paneH)
+		if not pane.Parent then
+			return
+		end
+		zoom.Scale = scale
+		map.Position = UDim2.fromOffset(-cx * scale + paneW / 2, -cz * scale + paneH / 2)
+		Minimap.sharpen(map, cx, cz, paneW / scale) -- (2026-11-19) sharp tiles when zoomed in
 		local function put(g: GuiObject, p: Vector3): boolean
-			local x, y = (p.X - cx) * scale + size.X / 2, (p.Z - cz) * scale + size.Y / 2
+			local x, y = (p.X - cx) * scale + paneW / 2, (p.Z - cz) * scale + paneH / 2
 			g.Position = UDim2.fromOffset(x, y)
-			return x > -20 and x < size.X + 20 and y > -20 and y < size.Y + 20
+			return x > -20 and x < paneW + 20 and y > -20 and y < paneH + 20
 		end
 		for _, it in icons do
 			local on = put(it.b, it.s.cf.Position)
@@ -987,7 +627,7 @@ local function openWorldMap()
 		local onYou = put(you, p)
 		you.Visible = onYou
 		youTag.Visible = onYou
-		youTag.Position = you.Position + UDim2.fromOffset(0, 14)
+		youTag.Position = you.Position + UDim2.fromOffset(0, q(18, 11))
 		local look = workspace.CurrentCamera.CFrame.LookVector
 		local model = Driving.getModel()
 		if model and model.PrimaryPart then
@@ -1009,12 +649,9 @@ local function openWorldMap()
 		end
 	end)
 	table.insert(conns, UserInputService.InputChanged:Connect(function(input)
-		if not pane.Parent then
-			return
-		end
 		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
 			local p = Vector2.new(input.Position.X, input.Position.Y)
-			local d = (p - dragging) / (scaler.Scale * scale)
+			local d = (p - dragging) / (w.scale.Scale * scale)
 			cx -= d.X
 			cz -= d.Y
 			dragging = p
@@ -1023,7 +660,7 @@ local function openWorldMap()
 			local m = UserInputService:GetMouseLocation() -- (the menu ignores the top bar inset: screen pixels)
 			local a, s = pane.AbsolutePosition, pane.AbsoluteSize
 			if m.X >= a.X and m.Y >= a.Y and m.X <= a.X + s.X and m.Y <= a.Y + s.Y then
-				scale = math.clamp(scale * (if input.Position.Z > 0 then 1.2 else 1 / 1.2), Minimap.fitScale(paneW), 0.6)
+				scale = math.clamp(scale * (if input.Position.Z > 0 then 1.2 else 1 / 1.2), Minimap.fitScale(paneW), maxScale)
 				redraw()
 			end
 		end
@@ -1033,163 +670,230 @@ local function openWorldMap()
 			dragging = nil
 		end
 	end))
-	for k, z in { { "+", 1.3 }, { "−", 1 / 1.3 } } do
-		local b = button(z[1] :: string, NAVY, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10 + (k - 1) * 44), Size = UDim2.fromOffset(38, 38), TextSize = 24, ZIndex = 30, Parent = pane })
-		b.Activated:Connect(function()
-			selectSound()
-			scale = math.clamp(scale * (z[2] :: number), Minimap.fitScale(paneW), 0.6)
-			redraw()
-		end)
-	end
-	local centre = button("◎", NAVY, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 98), Size = UDim2.fromOffset(38, 38), TextSize = 22, ZIndex = 30, Parent = pane })
-	centre.Activated:Connect(function()
-		selectSound()
-		local p = here()
-		cx, cz = p.X, p.Z
+	-- two fingers: zoom (phones)
+	local pinch = scale
+	pane.TouchPinch:Connect(function(_, by: number, _, state: Enum.UserInputState)
+		dragging = nil
+		if state == Enum.UserInputState.Begin then
+			pinch = scale
+		end
+		scale = math.clamp(pinch * by, Minimap.fitScale(paneW), maxScale)
 		redraw()
 	end)
-	-- the legend: filters
-	local legend = new("Frame", { BackgroundColor3 = NAVY0, BackgroundTransparency = 0.2, Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(330, 40), ZIndex = 30, Parent = pane }, {
-		corner(8),
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center }),
-		new("UIPadding", { PaddingLeft = UDim.new(0, 6) }),
-	})
-	for k, f in { { "venue", "Places", GOLD }, { "race", "Races", Color3.fromRGB(255, 110, 60) }, { "job", "Jobs", Color3.fromRGB(226, 186, 120) } } do
-		local key, label, col = f[1] :: string, f[2] :: string, f[3] :: Color3
-		local chip = new("TextButton", { AutoButtonColor = false, Text = "● " .. label, FontFace = HEAVY, TextSize = 15, TextColor3 = NAVY0, BackgroundColor3 = col, Size = UDim2.fromOffset(100, 28), LayoutOrder = k, ZIndex = 31, Parent = legend }, { corner(14) })
-		chip.Activated:Connect(function()
-			selectSound()
-			show[key] = not show[key]
-			chip.BackgroundColor3 = if show[key] then col else GREY
+	local side = q(64, 38)
+	for k, name in { "+", "-", "me" } do
+		local b = Pack.button("dark", if k == 3 then "" else name, q(44, 25), { Name = "Zoom" .. k, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 8), 0, q(16, 8) + (k - 1) * (side + q(10, 6))), Size = UDim2.fromOffset(side, side), ZIndex = 41, Parent = pane })
+		if k == 3 then
+			Pack.icon("up", q(34, 20), { ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 42, Parent = b })
+		end
+		press(b, function()
+			if k == 3 then
+				local p = here()
+				cx, cz = p.X, p.Z
+			else
+				scale = math.clamp(scale * (if k == 1 then 1.3 else 1 / 1.3), Minimap.fitScale(paneW), maxScale)
+			end
 			redraw()
-		end)
+		end, 0.05)
+	end
+	-- the filters: gold = shown
+	local fw = q(150, 74)
+	for k, f in { { "venue", "Places" }, { "race", "Races" }, { "job", "Jobs" } } do
+		local key = f[1]
+		local b, word = Pack.button("gold", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 36)), ZIndex = 41, Parent = pane })
+		press(b, function()
+			show[key] = not show[key]
+			Pack.paint(b, if show[key] then "gold" else "dark")
+			word.TextColor3 = if show[key] then Pack.ON_GOLD else GOLD
+			redraw()
+		end, 0.05)
 	end
 	task.defer(redraw)
-	page:GetPropertyChangedSignal("AbsoluteSize"):Connect(redraw)
-end
-
----------------------------------------------------------------------
--- The leaderboard (2026-11-04): the J key's board, here for phones and gamepads too
----------------------------------------------------------------------
-local function openLeaderboard()
-	local page = openSub("Leaderboard")
-	local paneW = (W - 16) / 2
-	local paneH = H - 176 - 46 - 46 - 62
-	local function pane(x: number): TextLabel
-		local f = new("Frame", { BackgroundColor3 = PANEL, BackgroundTransparency = 0.08, Position = UDim2.fromOffset(x, 46), Size = UDim2.fromOffset(paneW, paneH), Parent = page }, { corner(10) })
-		return text({ Text = "Loading...", FontFace = BOLD, TextSize = 19, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -40, 1, -28), Parent = f })
-	end
-	local speedList, driftList = pane(0), pane(paneW + 16)
-	local mine = text({ Text = "", FontFace = BOLD, TextSize = 18, TextColor3 = GOLD, TextWrapped = true, Position = UDim2.fromOffset(4, 46 + paneH + 8), Size = UDim2.new(1, -8, 0, 46), Parent = page })
-	local function lines(title: string, rows: any, unit: string): string
-		local out = { title, "" }
-		for i, r in (if type(rows) == "table" then rows else {}) :: { any } do
-			if type(r) == "table" then
-				table.insert(out, string.format("%d. %s  %s%s", i, tostring(r.name), tostring(r.value), unit))
-			end
-		end
-		if #out == 2 then
-			table.insert(out, "No one yet")
-		end
-		return table.concat(out, "\n")
-	end
-	task.spawn(function()
-		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
-		local call = remotes and remotes:FindFirstChild("ChallengeBoard")
-		local ok, res = false, nil
-		if call and call:IsA("RemoteFunction") then
-			ok, res = pcall(function()
-				return (call :: RemoteFunction):InvokeServer()
-			end)
-		end
-		if not page.Parent then
-			return
-		end
-		if not (ok and type(res) == "table") then
-			speedList.Text = "Couldn't load the board: try again"
-			driftList.Text = ""
-			return
-		end
-		speedList.Text = lines("TOP SPEED", res.speed, " mph")
-		driftList.Text = lines("BEST DRIFT", res.drift, "")
-		if type(res.mine) == "table" then
-			mine.Text = string.format("YOU  ·  top speed %d mph  ·  best drift %d  ·  longest jump %.1fs", tonumber(res.mine.speed) or 0, tonumber(res.mine.drift) or 0, tonumber(res.mine.air) or 0)
+	onRefresh(function()
+		when.Text = timeOfDay() .. "  ·  " .. (if Weather.isRaining() then "Rain" else "Clear") .. "  ·  " .. district()
+		if not dragging then
+			redraw()
 		end
 	end)
 end
 
 ---------------------------------------------------------------------
--- Settings
+-- Settings: the kinds on the left, one kind's rows on the right
 ---------------------------------------------------------------------
+local CATS = { "GENERAL", "GRAPHICS", "WEATHER", "CAMERA", "DRIVING", "SOUND" }
+local CAT_OF = {
+	["LANGUAGE"] = "GENERAL",
+	["YOUR CAR"] = "GENERAL",
+	["MAP"] = "GENERAL",
+	["ON SCREEN"] = "GENERAL",
+	["GRAPHICS"] = "GRAPHICS",
+	["TIME AND WEATHER"] = "WEATHER",
+	["CAMERA"] = "CAMERA",
+	["DRIVING"] = "DRIVING",
+	["SOUND"] = "SOUND",
+}
+local fillSettings: (any, string) -> Frame
+
 local function openSettings()
-	local page = openSub("Settings")
+	local w = openWindow("SETTINGS")
+	local gap = q(8, 6)
+	local colW = q(300, 150)
+	local h = math.floor((w.h - gap * (#CATS - 1)) / #CATS)
+	if not PHONE then
+		h = math.min(h, 74)
+	end
+	local bars: { [string]: any } = {}
+	local shown: Frame? = nil
+	local at = ""
+	local function pick(cat: string)
+		if cat == at then
+			return
+		end
+		at = cat
+		for name, b in bars do
+			Pack.paint(b[1], if name == cat then "slant_gold" else "slant_dark")
+			b[1].SliceScale = h / 128
+			b[2].TextColor3 = if name == cat then Pack.ON_GOLD else WHITE
+			local s = b[2]:FindFirstChildOfClass("UIStroke")
+			if s then
+				s.Enabled = name ~= cat
+			end
+		end
+		if shown then
+			shown:Destroy()
+		end
+		shown = fillSettings(w, cat)
+	end
+	for i, name in CATS do
+		local b, word = Pack.slant("dark", name, q(30, 16), { Name = name, Position = UDim2.fromOffset(0, (i - 1) * (h + gap)), Size = UDim2.fromOffset(colW, h), Parent = w.page })
+		bars[name] = { b, word }
+		focusable(b, function()
+			pick(name)
+		end, function(on: boolean)
+			tween(b, 0.12, { Position = UDim2.fromOffset(if on then q(10, 0) else 0, (i - 1) * (h + gap)) })
+		end)
+	end
+	pick(CATS[1])
+	winTab = function(dir: number)
+		local i = table.find(CATS, at) or 1
+		pick(CATS[(i - 1 + dir) % #CATS + 1])
+	end
+end
+
+fillSettings = function(w: any, cat: string): Frame
 	local a = api :: Api
 	local st = a.settings
+	local x = q(330, 162)
+	local rowW = w.w - x - q(14, 7) -- (room for the scroll bar)
+	local rowH = q(68, 42)
 	local list = new("ScrollingFrame", {
-		BackgroundColor3 = PANEL,
-		BackgroundTransparency = 0.08,
-		Position = UDim2.fromOffset(0, 46),
-		Size = UDim2.new(1, 0, 1, -46),
+		Name = "Rows",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(x, 0),
+		Size = UDim2.new(1, -x, 1, 0),
 		CanvasSize = UDim2.fromOffset(0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 6,
+		ScrollBarThickness = q(10, 5),
 		ScrollBarImageColor3 = GOLD,
 		BorderSizePixel = 0,
-		Parent = page,
-	}, {
-		corner(10),
-		new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
-		new("UIPadding", { PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 20), PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12) }),
+		Selectable = false,
+		Parent = w.page,
 	})
+	new("UIListLayout", { Padding = UDim.new(0, q(8, 5)), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
 	local order = 0
+	local on = false -- (is the part of the rows we're in shown on this page?)
 	local refreshers: { () -> () } = {} -- (a graphics level changes what the rows below it show)
 	local function heading(t: string)
-		order += 1
-		local h = text({ Text = t, FontFace = HEAVY, TextSize = 15, TextColor3 = GOLD, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = order, Parent = list })
-		h.TextYAlignment = Enum.TextYAlignment.Bottom
+		on = CAT_OF[t] == cat
 	end
-	local function row(label: string): Frame
+	-- a row, or nil when it isn't on this page (the helpers below then do nothing)
+	local function row(label: string): Frame?
+		if not on then
+			return nil
+		end
 		order += 1
-		local r = new("Frame", { BackgroundColor3 = NAVY, BackgroundTransparency = 0.3, Size = UDim2.new(1, 0, 0, 46), LayoutOrder = order, Parent = list }, { corner(8) })
-		text({ Text = label, FontFace = BOLD, TextSize = 18, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(0.4, 0, 1, 0), Parent = r })
+		local r = new("Frame", { Name = "Row", BackgroundColor3 = Color3.fromRGB(46, 52, 70), BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromOffset(rowW, rowH), LayoutOrder = order, Parent = list })
+		text(label, q(25, 13.5), q(7, 3.6), { Name = "Label", TextXAlignment = LEFT, TextWrapped = true, Position = UDim2.fromOffset(q(18, 9), 0), Size = UDim2.new(1, -q(490, 250), 1, 0), Parent = r })
 		return r
 	end
-	-- a row of choices; the picked one is mint
-	local function choices(r: Frame, options: { string }, current: () -> string, pick: (string) -> ())
-		local holder = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0.58, 0, 0, 34), Parent = r }, {
-			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Right }),
-		})
+	local ctrlW, ctrlH = q(440, 228), q(52, 34)
+	local function holder(r: Frame): Frame
+		return new("Frame", { Name = "Control", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(10, 5), 0.5, 0), Size = UDim2.fromOffset(ctrlW, ctrlH), Parent = r })
+	end
+	-- < value >: the arrows go through the choices
+	local function stepper(r: Frame, say: () -> string, step: (number) -> ())
+		local h = holder(r)
+		local value = text("", q(26, 14), q(7, 3.8), { Name = "Value", TextColor3 = GOLD, Position = UDim2.fromOffset(q(72, 46), 0), Size = UDim2.new(1, -2 * q(72, 46), 1, 0), Parent = h })
+		local function refresh()
+			value.Text = say()
+		end
+		table.insert(refreshers, refresh)
+		for _, d in { -1, 1 } do
+			local b = Pack.button("dark", "", 10, { Name = if d < 0 then "Less" else "More", AnchorPoint = Vector2.new(if d < 0 then 0 else 1, 0), Position = UDim2.fromScale(if d < 0 then 0 else 1, 0), Size = UDim2.fromOffset(q(66, 42), ctrlH), Parent = h })
+			Pack.icon(if d < 0 then "left" else "right", q(26, 16), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = b })
+			press(b, function()
+				step(d)
+				refresh()
+				a.saveSettings()
+			end, 0.05)
+		end
+		refresh()
+	end
+	-- a row of choices: two = both shown, the picked one gold; more = a stepper
+	local function choices(r: Frame?, options: { string }, current: () -> string, pick: (string) -> ())
+		if not r then
+			return
+		end
+		if #options > 2 then
+			stepper(r, current, function(d: number)
+				local i = table.find(options, current())
+				pick(options[if i then (i - 1 + d) % #options + 1 elseif d > 0 then 1 else #options])
+			end)
+			return
+		end
+		local h = holder(r)
 		local buttons = {}
 		local function refresh()
 			local cur = current()
 			for name, b in buttons do
-				b.BackgroundColor3 = if name == cur then MINT else BLUE
-				b.TextColor3 = if name == cur then NAVY0 else WHITE
+				Pack.paint(b[1], if name == cur then "gold" else "dark")
+				b[2].TextColor3 = if name == cur then Pack.ON_GOLD else WHITE
 			end
 		end
 		table.insert(refreshers, refresh)
+		local gap = q(8, 5)
 		for k, name in options do
-			local b = new("TextButton", { AutoButtonColor = false, Text = name, FontFace = HEAVY, TextSize = 15, Size = UDim2.fromOffset(math.max(84, (utf8.len(name) or #name) * 10 + 24), 34), LayoutOrder = k, Parent = holder }, { corner(8) })
-			b.MouseEnter:Connect(hoverSound)
-			b.Activated:Connect(function()
-				selectSound()
+			local b, word = Pack.button("dark", name, q(24, 13.5), { Name = name, Position = UDim2.new((k - 1) / 2, (k - 1) * gap / 2, 0, 0), Size = UDim2.new(0.5, -gap / 2, 1, 0), Parent = h })
+			buttons[name] = { b, word }
+			press(b, function()
 				pick(name)
 				refresh()
 				a.saveSettings()
-			end)
-			buttons[name] = b
+			end, 0.05)
 		end
 		refresh()
 	end
+	-- one button; returns its word
+	local function action(r: Frame?, words: string, style: string, go: (any) -> ())
+		if not r then
+			return
+		end
+		local b, word = Pack.button(style, words, q(24, 13.5), { Name = "Button", Size = UDim2.fromScale(1, 1), Parent = holder(r) })
+		press(b, function()
+			go(word)
+		end, 0.05)
+	end
 	-- a slider 0..1 (`say`: its value in words, `steps`: how many stops, 20 unless given)
-	local function slider(r: Frame, get: () -> number, set: (number) -> (), say: ((number) -> string)?, steps: number?)
-		local back = new("TextButton", { AutoButtonColor = false, Text = "", BackgroundColor3 = BLUE, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -70, 0.5, 0), Size = UDim2.new(0.5, 0, 0, 10), Parent = r }, { corner(5) })
-		local fill = new("Frame", { BackgroundColor3 = MINT, Size = UDim2.fromScale(get(), 1), Parent = back }, { corner(5) })
-		local knob = new("Frame", { BackgroundColor3 = WHITE, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(get(), 0.5), Size = UDim2.fromOffset(22, 22), Parent = back }, {
-			new("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			new("UIStroke", { Color = MINT, Thickness = 3 }),
-		})
-		local value = text({ Text = "", FontFace = HEAVY, TextSize = 16, TextColor3 = MINT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(52, 30), TextXAlignment = Enum.TextXAlignment.Right, Parent = r })
+	local function slider(r: Frame?, get: () -> number, set: (number) -> (), say: ((number) -> string)?, steps: number?)
+		if not r then
+			return
+		end
+		local h = holder(r)
+		local wordW = q(96, 54)
+		local back = new("TextButton", { Name = "Slide", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(14, 9), 0), Size = UDim2.new(1, -wordW - q(28, 18), 1, 0), Parent = h })
+		local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, q(16, 9)), Parent = back }, q(4, 2))
+		local knob = Pack.piece("gold", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 30)), ZIndex = 2, Parent = back })
+		local value = text("", q(24, 13), q(7, 3.6), { Name = "Value", TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, wordW, 1, 0), Parent = h })
 		local function show(v: number)
 			fill.Size = UDim2.fromScale(v, 1)
 			knob.Position = UDim2.fromScale(v, 0.5)
@@ -1200,8 +904,8 @@ local function openSettings()
 			show(get())
 		end)
 		local held = false
-		local function at(x: number)
-			local v = math.clamp((x - back.AbsolutePosition.X) / back.AbsoluteSize.X, 0, 1)
+		local function at(px: number)
+			local v = math.clamp((px - back.AbsolutePosition.X) / back.AbsoluteSize.X, 0, 1)
 			local n = steps or 20
 			v = math.floor(v * n + 0.5) / n
 			set(v)
@@ -1210,6 +914,7 @@ local function openSettings()
 		back.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				held = true
+				list.ScrollingEnabled = false -- (the finger moves the knob, not the page)
 				at(input.Position.X)
 			end
 		end)
@@ -1221,16 +926,18 @@ local function openSettings()
 		local c2 = UserInputService.InputEnded:Connect(function(input)
 			if held and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 				held = false
+				list.ScrollingEnabled = true
 				selectSound()
 				a.saveSettings()
 			end
 		end)
-		page.Destroying:Connect(function()
+		list.Destroying:Connect(function()
 			c1:Disconnect()
 			c2:Disconnect()
 		end)
 	end
 
+	heading("LANGUAGE")
 	-- (2026-11-19) language: AUTO follows the player's Roblox language (Burmese for my-mm); switches live
 	do
 		local LANG = { AUTO = "auto", ENGLISH = "en", ["မြန်မာ"] = "my" }
@@ -1245,28 +952,18 @@ local function openSettings()
 
 	-- (2026-11-04) reset and the camera views, first: on a phone there's no Backspace or V
 	heading("YOUR CAR")
-	do
-		local r = row("Stuck? Back on the road")
-		local b = button("RESET CAR", GOLD, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(160, 34), TextSize = 16, Parent = r })
-		b.Activated:Connect(function()
-			selectSound()
-			if not Driving.isDriving() then
-				UI.toast("Get in your car first", SUB)
-				return
-			end
-			closeMenu()
-			Driving.reset()
-		end)
-	end
-	do
-		local r = row("Camera view")
-		local b = button(string.upper(Driving.cameraMode) .. "  ▶", BLUE, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(240, 34), TextSize = 16, Parent = r })
-		b.Activated:Connect(function()
-			selectSound()
-			Driving.toggleCamera()
-			b.Text = string.upper(Driving.cameraMode) .. "  ▶"
-		end)
-	end
+	action(row("Stuck? Back on the road"), "RESET CAR", "gold", function()
+		if not Driving.isDriving() then
+			UI.toast("Get in your car first")
+			return
+		end
+		closeMenu()
+		Driving.reset()
+	end)
+	action(row("Camera view"), string.upper(Driving.cameraMode), "dark", function(word: any)
+		Driving.toggleCamera()
+		word.Text = string.upper(Driving.cameraMode)
+	end)
 
 	heading("MAP")
 	choices(row("Mini map"), { "ON", "OFF" }, function()
@@ -1388,7 +1085,7 @@ local function openSettings()
 				return name
 			end
 		end
-		return ""
+		return string.format("%02d:%02d", math.floor(t), math.floor(t % 1 * 60 + 0.5)) -- (an hour set with the slider)
 	end, function(v)
 		look("Time", HOURS[v])
 		for _, f in refreshers do
@@ -1457,20 +1154,13 @@ local function openSettings()
 	end)
 	do
 		local r = row("Chase camera FOV")
-		local holder = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(180, 34), Parent = r })
-		local value = text({ Text = "", FontFace = HEAVY, TextSize = 18, TextColor3 = MINT, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(46, 0), Size = UDim2.fromOffset(88, 34), Parent = holder })
-		local function show()
-			value.Text = tostring(Driving.camFx.fov)
-		end
-		show()
-		for k, d in { -2, 2 } do
-			local b = button(if d < 0 then "−" else "+", BLUE, { Position = UDim2.fromOffset(if k == 1 then 0 else 142, 0), Size = UDim2.fromOffset(38, 34), TextSize = 22, Parent = holder })
-			b.Activated:Connect(function()
-				selectSound()
+		if r then
+			stepper(r, function()
+				return tostring(Driving.camFx.fov)
+			end, function(d: number)
 				local t = fx()
-				t.fov = math.clamp(t.fov + d, Config.Camera.FovMin, Config.Camera.FovMax)
+				t.fov = math.clamp(t.fov + 2 * d, Config.Camera.FovMin, Config.Camera.FovMax)
 				setFx(t)
-				show()
 			end)
 		end
 	end
@@ -1560,6 +1250,7 @@ local function openSettings()
 		st.Marks = v == "ON"
 		Driving.marks = v == "ON"
 	end)
+	heading("ON SCREEN")
 	choices(row("Controls on screen"), { "SHOW", "HIDE" }, function()
 		return if st.HideKeys then "HIDE" else "SHOW"
 	end, function(v)
@@ -1593,155 +1284,45 @@ local function openSettings()
 		st.Sfx = v
 		Audio.setSfxLevel(v)
 	end)
-	do
-		local r = row("Radio")
-		local b = button(Audio.stationName() .. "  ▶", BLUE, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(240, 34), TextSize = 16, Parent = r })
-		b.Activated:Connect(function()
-			selectSound()
-			b.Text = Audio.nextStation() .. "  ▶"
-		end)
-	end
+	action(row("Radio"), Audio.stationName(), "dark", function(word: any)
+		word.Text = Audio.nextStation()
+	end)
 
-	heading("MORE")
-	do
-		local r = row("Photo mode")
-		local b = button("OPEN", BLUE, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(120, 34), TextSize = 16, Parent = r })
-		b.Activated:Connect(function()
-			selectSound()
-			-- (2026-11-04) the start screen has no car to frame yet, and closing it left nothing on screen
-			if startMode then
-				UI.toast("Drive your car out first", SUB)
-				return
-			end
-			closeMenu()
-			-- (2026-11-04) off now, not in a moment: photo mode saves what's on and puts it back, and it
-			-- put this menu back over the game, closed, with Close doing nothing
-			if gui then
-				gui.Enabled = false
-			end
-			a.openPhoto()
-		end)
+	if cat == "GENERAL" then
+		order += 1
+		text(table.concat(Config.Credits, "\n"), q(17, 11.5), 0, { Name = "Credits", TextXAlignment = LEFT, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.fromOffset(rowW, 20), LayoutOrder = order, Parent = list })
 	end
-	do
-		local r = row("Leaderboard")
-		local b = button("OPEN", BLUE, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(120, 34), TextSize = 16, Parent = r })
-		b.Activated:Connect(function()
-			selectSound()
-			openLeaderboard()
-		end)
-	end
-	order += 1
-	text({ Text = table.concat(Config.Credits, "\n"), FontFace = MEDIUM, TextSize = 13, TextColor3 = SUB, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = order, Parent = list })
+	return list
 end
 
 ---------------------------------------------------------------------
--- The first car: 1 of 3
+-- What the bars do, and leaving the menu
 ---------------------------------------------------------------------
-local function statBar(parent: Instance, y: number, label: string, k: number, valueText: string)
-	text({ Text = label, FontFace = BOLD, TextSize = 14, TextColor3 = SUB, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(120, 18), Parent = parent })
-	text({ Text = valueText, FontFace = HEAVY, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.fromOffset(120, 18), Parent = parent })
-	local back = new("Frame", { BackgroundColor3 = BLUE, Position = UDim2.fromOffset(0, y + 21), Size = UDim2.new(1, 0, 0, 8), Parent = parent }, { corner(4) })
-	new("Frame", { BackgroundColor3 = MINT, Size = UDim2.fromScale(math.clamp(k, 0.04, 1), 1), Parent = back }, { corner(4) })
+local function openClaim()
+	MenuPages.claim(M)
 end
 
-local BEST_TOP, BEST_060 = 1, 99
-for _, c in Cars.List do
-	BEST_TOP = math.max(BEST_TOP, c.TopSpeed)
-	BEST_060 = math.min(BEST_060, c.ZeroToSixty)
-end
-local function speedText(mph: number): string
-	return if Driving.units == "kmh" then string.format("%d km/h", math.floor(mph * 1.609 + 0.5)) else string.format("%d mph", mph)
-end
-local function carStats(parent: Instance, y: number, spec: any)
-	statBar(parent, y, "TOP SPEED", spec.TopSpeed / BEST_TOP, speedText(spec.TopSpeed))
-	statBar(parent, y + 38, "0-60 MPH", BEST_060 / spec.ZeroToSixty, string.format("%.1f s", spec.ZeroToSixty))
-	statBar(parent, y + 76, "HANDLING", spec.Handling, string.format("%d / 100", math.floor(spec.Handling * 100 + 0.5)))
-end
-
-openClaim = function()
-	-- (18 Nov) the Robux Starter Pack's car opens this same pick, for a car not owned yet
-	local pack = player:GetAttribute("StarterPick") == true
-	if claimed() and not pack then
+-- leaves the menu for another screen; on the start screen (no car, no avatar yet) your car comes
+-- out first, or you'd be left looking at the backdrop
+local function outOfMenu(after: (() -> ())?)
+	-- (2026-11-04) a new player picks their car first
+	if startMode and not claimed() then
+		openClaim()
 		return
 	end
-	local owned: { [string]: boolean } = {}
-	if pack then
-		for _, id in ownedList() do
-			owned[id] = true
+	local needCar = startMode or (not Driving.isDriving() and not (player.Character and player.Character.Parent))
+	local id = data().Selected
+	closeMenu()
+	if needCar and api and id then
+		api.drive(id)
+		if after then
+			task.delay(2.5, after)
 		end
+	elseif after then
+		after()
 	end
-	local page = openSub(if pack then "Starter Pack: pick your car" else "Pick your first car")
-	text({ Text = if pack then "One of these, yours for good. Cars you own are greyed out." else "It's yours for good. You can buy more at Rider Auto.", FontFace = MEDIUM, TextSize = 17, TextColor3 = SUB, Position = UDim2.fromOffset(136, 34), Size = UDim2.fromOffset(700, 22), Parent = page })
-	local picked: string? = nil
-	local cards: { [string]: TextButton } = {}
-	local confirm: TextButton
-	local n = #Config.Menu.StarterChoices
-	local cw = (W - (n - 1) * 16) / n
-	for k, choice in Config.Menu.StarterChoices do
-		-- (a pick still waiting for its model shows its stand-in: Config.Menu.StarterChoices fallback)
-		local useFallback = choice.fallback ~= nil and not Cars.forSale(choice.id)
-		local carId = if useFallback then choice.fallback :: string else choice.id
-		local feel = if useFallback then choice.fallbackFeel or choice.feel else choice.feel
-		local spec = Cars.ById[carId]
-		if not spec then
-			continue
-		end
-		local have = owned[carId] == true
-		local card: TextButton = new("TextButton", { AutoButtonColor = false, Text = "", BackgroundColor3 = WHITE, Position = UDim2.fromOffset((k - 1) * (cw + 16), 66), Size = UDim2.fromOffset(cw, 268), Parent = page }, {
-			corner(10),
-			gradient(Color3.fromRGB(38, 42, 56), PANEL, 115),
-		})
-		new("UIStroke", { Name = "Pick", Color = MINT, Thickness = 4, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = card })
-		local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 16), Size = UDim2.new(1, -40, 1, -32), Parent = card })
-		UI.classBadgeFor(spec.Id, nil, { Height = 18, Position = UDim2.fromOffset(0, -1), Parent = body })
-		text({ Text = string.upper(Cars.ClassLabels[spec.Class] or spec.Class), FontFace = HEAVY, TextSize = 13, TextColor3 = GOLD, Position = UDim2.fromOffset(60, 0), Size = UDim2.new(1, -60, 0, 16), Parent = body })
-		text({ Text = spec.Name, FontFace = HEAVY, TextSize = 28, TextScaled = true, Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, -44, 0, 34), Parent = body })
-		new("Frame", { BackgroundColor3 = spec.Color, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 20), Size = UDim2.fromOffset(30, 30), Parent = body }, {
-			new("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			new("UIStroke", { Color = WHITE, Thickness = 2 }),
-		})
-		text({ Text = "“" .. feel .. "”", FontFace = BOLD, TextSize = 18, TextColor3 = MINT, Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 24), Parent = body })
-		carStats(body, 96, spec)
-		cards[carId] = card
-		if have then
-			card.BackgroundTransparency = 0.6
-			text({ Text = "OWNED", FontFace = HEAVY, TextSize = 16, TextColor3 = SUB, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 16), Size = UDim2.fromOffset(90, 20), TextXAlignment = Enum.TextXAlignment.Right, Parent = card })
-		end
-		focusable(card, function()
-			if have then
-				UI.toast("You own the " .. spec.Name .. ": pick another", SUB)
-				return
-			end
-			picked = carId
-			for id, c in cards do
-				(c:FindFirstChild("Pick") :: UIStroke).Transparency = if id == picked then 0 else 1
-			end
-			confirm.Text = "CLAIM THE " .. string.upper(spec.Name)
-			confirm.BackgroundColor3 = MINT
-			confirm.TextColor3 = NAVY0 -- (it was pale on gold)
-		end, MINT)
-	end
-	confirm = button("PICK A CAR ABOVE", GREY, { Position = UDim2.fromOffset(0, 348), Size = UDim2.new(1, 0, 0, 56), TextSize = 24, Parent = page })
-	focusable(confirm, function()
-		if not picked or not api then
-			return
-		end
-		confirm.Text = "ONE MOMENT..."
-		local result = api.claim(picked)
-		if result.ok then
-			UI.popup(if pack then "STARTER PACK CAR" else "YOUR FIRST CAR", 0, GOLD)
-			local id = picked
-			closeMenu()
-			api.drive(id)
-		else
-			confirm.Text = result.message or "Try again"
-		end
-	end, MINT)
 end
 
----------------------------------------------------------------------
--- The tabs' pages
----------------------------------------------------------------------
 local function playNow()
 	if not claimed() then
 		openClaim()
@@ -1765,724 +1346,211 @@ local function playNow()
 	end
 end
 
-local function buildCampaign(page: Frame)
-	local y0 = 0
-	local hTall = page.Size.Y.Offset
-	local c1, c2 = math.floor(W * 0.2545), math.floor(W * 0.441) -- (300, 520 on the PC canvas; the phone one is narrower)
-	local c3 = W - c1 - c2 - 24
-	local x2, x3 = c1 + 12, c1 + c2 + 24
-	local topH = 196
-	local lowY = topH + 12
-	local lowH = hTall - lowY
-
-	-- ACHIEVEMENTS (tall, left)
-	local ach = tile(page, 0, y0, c1, hTall, { title = "Achievements", sub = "", icon = "trophy", iconSize = 150, iconPos = UDim2.new(0.5, 75, 0.5, -90), titleSize = 32 })
-	local achSub = ach:FindFirstChild("Sub") :: TextLabel
-	achSub.Size = UDim2.new(1, -40, 0, 70)
-	-- (2026-11-04) outOfMenu, here and below: on the start screen a plain close left nothing to go
-	-- back to, no HUD and no menu
-	focusable(ach, function()
-		outOfMenu(function()
-			if api then
-				api.openGoals()
-			end
-		end)
-	end)
-
-	-- WORLD MAP (wide, top)
-	-- (owner, 2026-11-21: "nvm put goals and chauffeur in the menu"): the right column is three equal cards (Settings,
-	-- Goals, Chauffeur), each about the size the Settings card had on a phone; the map is as wide as PLAY
-	local mapTile = tile(page, x2, y0, c2, topH, { title = "World Map", titleSize = 32 })
-	local mapPane = new("Frame", { Name = "MapPane", BackgroundColor3 = Color3.fromRGB(14, 34, 58), Size = UDim2.fromScale(1, 1), ZIndex = 1, Parent = mapTile })
-	local shadeL = new("Frame", { BackgroundColor3 = NAVY0, BorderSizePixel = 0, Size = UDim2.new(0.55, 0, 1, 0), ZIndex = 2, Parent = mapTile }, {
-		new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }) }),
-	})
-	local _ = shadeL
-	local chips = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -14), Size = UDim2.new(1, -40, 0, 32), ZIndex = 4, Parent = mapTile }, {
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center }),
-	})
-	local function chip(t: string, color: Color3, order: number): TextLabel
-		local c = text({ Text = t, FontFace = HEAVY, TextSize = 15, TextColor3 = color, BackgroundColor3 = NAVY0, BackgroundTransparency = 0.2, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 30), LayoutOrder = order, ZIndex = 5, Parent = chips })
-		new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = c })
-		corner(8).Parent = c
-		new("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = c })
-		return c
-	end
-	local timeChip = chip("", WHITE, 1)
-	local weatherChip = chip("", WHITE, 2)
-	local placeChip = chip("", GOLD, 3)
-	local youDot = new("Frame", { BackgroundColor3 = MINT, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(14, 14), ZIndex = 3, Parent = mapTile }, {
-		new("UICorner", { CornerRadius = UDim.new(1, 0) }),
-		new("UIStroke", { Color = NAVY0, Thickness = 3 }),
-	})
-	local function refreshMap()
-		if not mapPane.Parent or sub then
-			return
-		end
-		local p = here()
-		local cx, cz = MAP_CENTRE.X, MAP_CENTRE.Y
-		if p.X > 10000 then
-			cx, cz = p.X + 600, p.Z
-		end
-		local scale = 0.085
-		placeMap(mapPane, cx, cz, scale)
-		Minimap.sharpen(getMap(), cx, cz, 1e9) -- (the small tile: the overview only)
-		youDot.Position = UDim2.fromOffset((p.X - cx) * scale + mapPane.AbsoluteSize.X / scaler.Scale / 2, (p.Z - cz) * scale + mapPane.AbsoluteSize.Y / scaler.Scale / 2)
-		timeChip.Text = timeOfDay()
-		weatherChip.Text = if Weather.isRaining() then "Rain" else "Clear"
-		placeChip.Text = district()
-	end
-	table.insert(refreshers, refreshMap)
-	focusable(mapTile, openWorldMap)
-
-	-- PLAY (the big highlighted one)
-	local play = tile(page, x2, lowY, c2, lowH, { title = "Play", sub = "", icon = "play", iconSize = 96, iconPos = UDim2.new(1, -28, 0.5, -48), titleSize = 50, primary = true })
-	local playSub = play:FindFirstChild("Sub") :: TextLabel
-	playSub.Size = UDim2.new(0.62, 0, 0, 60)
-	local playFocus = focusable(play, playNow, GOLD)
-	table.insert(refreshers, function()
-		local title = play:FindFirstChild("Title") :: TextLabel
+-- a bar of the front page, by name
+local function go(name: string)
+	if name == "CARS" then
+		-- (owner, 26 Nov) CARS is the same garage as the HUD's Cars tile (closing it comes back to the menu)
 		if not claimed() then
-			title.Text = "Play"
-			playSub.Text = "First, pick your free car"
-		elseif Driving.isDriving() then
-			title.Text = "Play"
-			playSub.Text = "Back to the road"
-		else
-			title.Text = "Play"
-			playSub.Text = "Drive your car out"
+			openClaim()
+		elseif api and api.openCars then
+			api.openCars()
 		end
-		local ok, Goals = pcall(function()
-			return require(script.Parent:WaitForChild("GoalsClient", 1)) :: any
-		end)
-		if ok and Goals and Goals.getState then
-			local done, total, nxt = Goals.getState()
-			if nxt then
-				playSub.Text ..= "\nNext goal: " .. tostring(nxt.text)
-			end
-			achSub.Text = string.format("Legends Path %d / %d\nCars %d / %d", done, total, ownedOnSale(), #Cars.List)
-		else
-			achSub.Text = string.format("Cars %d / %d", ownedOnSale(), #Cars.List)
-		end
-	end)
-
-	-- SETTINGS
-	local h3 = math.floor((hTall - 24) / 3)
-	local set = tile(page, x3, y0, c3, h3, { title = "Settings", sub = "Map, graphics, camera, sound", icon = "gear", iconSize = 64, titleSize = 30 })
-	focusable(set, openSettings)
-	-- GOALS and CHAUFFEUR: the same tile, with the HUD side buttons' own drawn icons
-	local function sideCard(row: number, title: string, caption: string, kind: string, open: () -> ()): TextButton
-		local b = tile(page, x3, y0 + row * (h3 + 12), c3, h3, { title = title, sub = caption, titleSize = 30 })
-		local art = new("Frame", { Name = "Art", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 20), Size = UDim2.fromOffset(64, 64), ZIndex = 2, Parent = b })
-		UI.kit.icon(kind, art, 64, GOLD)
-		focusable(b, function()
-			outOfMenu(open)
-		end)
-		return b
-	end
-	local goals = sideCard(1, "Goals", "Daily tasks and rewards", "flag", function()
-		if api then
-			api.openGoals()
-		end
-	end)
-	-- the old GOALS side button's red dot: something to claim
-	local goalsDot = new("Frame", { Name = "Dot", BackgroundColor3 = Color3.fromRGB(255, 72, 72), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -20, 0, 20), Size = UDim2.fromOffset(14, 14), Visible = false, ZIndex = 4, Parent = goals }, {
-		new("UICorner", { CornerRadius = UDim.new(1, 0) }),
-		new("UIStroke", { Color = NAVY0, Thickness = 2 }),
-	})
-	table.insert(refreshers, function()
-		goalsDot.Visible = UI.goalsReady
-	end)
-	sideCard(2, "Chauffeur", "Call your driver", "phone", function()
-		if UI.onChauffeurButton then
-			UI.onChauffeurButton()
-		end
-	end)
-	return playFocus
-end
-
-local STORE_ICON = { store_vip = "crown", store_cash2x = "cash", store_starter = "gift", store_bundle = "cash", store_garage = "garage" }
--- the pass tiles' owned flags (player attributes set by server/Store.lua)
-local STORE_PASS_ATTR: { [string]: string } = { cash2x = "Cash2x", vip = "Vip", doublepay = "DoublePay" }
-
-local function buildStore(page: Frame)
-	local items = Config.Menu.Store
-	local cols = 3
-	local gap = 14
-	local cw = (W - (cols - 1) * gap) / cols
-	local ch = (page.Size.Y.Offset - gap) / 2
-	for k, item in items do
-		local col, rowN = (k - 1) % cols, (k - 1) // cols
-		local live = item.id ~= nil
-		local b = tile(page, col * (cw + gap), rowN * (ch + gap), cw, ch, {
-			title = item.name,
-			sub = item.effect,
-			icon = STORE_ICON[item.art or ""] or "tag",
-			iconSize = 78,
-			titleSize = 28,
-		})
-		local subLabel = b:FindFirstChild("Sub") :: TextLabel
-		subLabel.Size = UDim2.new(0.62, 0, 0, 66)
-		subLabel.TextSize = 15
-		subLabel.Position = UDim2.new(0, 20, 1, -58)
-		local price = new("Frame", { BackgroundColor3 = if live then GREEN else GREY, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14), Size = UDim2.fromOffset(130, 34), ZIndex = 4, Parent = b }, { corner(8) })
-		local priceText = text({ Text = if live then "..." else "COMING SOON", FontFace = HEAVY, TextSize = 14, TextColor3 = if live then NAVY0 else WHITE, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = price })
-		local robux: string? = nil
-		-- (18 Nov) what the tile can do now: buy, OWNED (a pass, the Starter Pack), PICK YOUR CAR
-		-- (the pack's car still to pick), NEED A HOUSE (Garage Space with no room); the server's
-		-- attributes (Store.lua, Houses.lua) decide
-		local function status(): string?
-			local attr = STORE_PASS_ATTR[item.key]
-			if attr and player:GetAttribute(attr) == true then
-				return "OWNED"
-			elseif item.key == "starter" and player:GetAttribute("StarterPick") == true then
-				return "PICK YOUR CAR"
-			elseif item.key == "starter" and player:GetAttribute("StarterPack") == true then
-				return "OWNED"
-			elseif item.key == "garage" and player:GetAttribute("BayRoom") ~= true then
-				return "NEED A HOUSE"
-			end
-			return nil
-		end
-		local function paint()
-			if not live then
-				return
-			end
-			local st = status()
-			price.BackgroundColor3 = if st == "PICK YOUR CAR" then GOLD elseif st then GREY else GREEN
-			priceText.TextColor3 = if st and st ~= "PICK YOUR CAR" then WHITE else NAVY0
-			priceText.Text = st or robux or "..."
-		end
-		if not live then
-			-- greyed until the owner gives the id
-			local art = b:FindFirstChild("Art") :: ImageLabel?
-			if art then
-				art.ImageTransparency = 0.3
-				art.ImageColor3 = SUB
-			end
-		else
-			for _, attr in { STORE_PASS_ATTR[item.key] or "", "StarterPick", "StarterPack", "BayRoom" } do
-				if attr ~= "" then
-					player:GetAttributeChangedSignal(attr):Connect(paint)
-				end
-			end
-			paint()
-			task.spawn(function()
-				local ok, info = pcall(function()
-					return MarketplaceService:GetProductInfo(item.id, if item.kind == "Pass" then Enum.InfoType.GamePass else Enum.InfoType.Product)
-				end)
-				robux = if ok and info and info.PriceInRobux then "R$ " .. tostring(info.PriceInRobux) else "UNAVAILABLE"
-				paint()
-			end)
-		end
-		focusable(b, function()
-			if not live then
-				UI.toast(item.name .. ": coming soon", SUB)
-				return
-			end
-			local st = status()
-			if st == "PICK YOUR CAR" then
-				openClaim()
-				return
-			elseif st == "OWNED" then
-				UI.toast(item.name .. ": you own it", GREEN)
-				return
-			elseif st == "NEED A HOUSE" then
-				UI.toast("Garage Space: place a house with room for one more space first (Legends Realty)", SUB)
-				return
-			end
-			if MainMenu.onStore then
-				MainMenu.onStore("prompted", item.key)
-			end
-			if item.kind == "Pass" then
-				MarketplaceService:PromptGamePassPurchase(player, item.id)
-			else
-				MarketplaceService:PromptProductPurchase(player, item.id)
-			end
-		end, if live then GREEN else GREY)
-	end
-	-- (24 Dec 2026) the import crates (cash), in the cell after the last item: their own screen opens over the menu
-	local k = #items
-	local b = tile(page, (k % cols) * (cw + gap), (k // cols) * (ch + gap), cw, ch, {
-		title = "Import Crates",
-		sub = "A car in every crate. See every chance first",
-		icon = "key",
-		iconSize = 78,
-		titleSize = 28,
-	})
-	local subLabel = b:FindFirstChild("Sub") :: TextLabel
-	subLabel.Size = UDim2.new(0.62, 0, 0, 66)
-	subLabel.TextSize = 15
-	subLabel.Position = UDim2.new(0, 20, 1, -58)
-	local plate = new("Frame", { BackgroundColor3 = GOLD, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14), Size = UDim2.fromOffset(130, 34), ZIndex = 4, Parent = b }, { corner(8) })
-	text({ Text = "OPEN", FontFace = HEAVY, TextSize = 14, TextColor3 = NAVY0, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = plate })
-	focusable(b, function()
-		CrateShopUI.open(gui, function(): boolean
-			return isOpen
-		end)
-	end, GOLD)
-	-- (no crates for a player where paid random items are not allowed: server/Crates)
-	b.Visible = CrateShopUI.allowed()
-	player:GetAttributeChangedSignal("CratesOff"):Connect(function()
-		b.Visible = CrateShopUI.allowed()
-	end)
-end
-
----------------------------------------------------------------------
--- HOUSES (2026-11-04, owner-away run step 7.2): your house(s) in one place: the house standing in
--- this server (TELEPORT HOME), your blueprints (the catalogue), the house settings (who can come
--- in, roommates, change house, garage, remove: HousingClient's house menu) and Legends Realty (fast
--- travel there). Reads the player's "HouseLot" / "HouseDesign" / "Houses" attributes (Houses.lua).
----------------------------------------------------------------------
-local TIER_WORD = { [0] = "Low", [1] = "Mid", [2] = "High" }
-
-local function housing(): any
-	local ok, mod = pcall(function()
-		return require(script.Parent:WaitForChild("HousingClient", 2)) :: any
-	end)
-	return if ok then mod else nil
-end
-
-local function houseCall(what: string, arg: any?): any
-	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
-	local call = remotes and remotes:FindFirstChild("HouseCall")
-	if not (call and call:IsA("RemoteFunction")) then
-		return { ok = false }
-	end
-	local ok, r = pcall(function()
-		return (call :: RemoteFunction):InvokeServer(what, arg)
-	end)
-	return if ok and type(r) == "table" then r else { ok = false }
-end
-
-local function ownedHouses(): { string }
-	local out = {}
-	local raw = player:GetAttribute("Houses")
-	if type(raw) == "string" then
-		for id in raw:gmatch("[^,]+") do
-			table.insert(out, id)
-		end
-	end
-	return out
-end
-
--- leaves the menu for another screen; on the start screen (no car, no avatar yet) your car comes
--- out first, or you'd be left looking at the backdrop
-outOfMenu = function(after: (() -> ())?)
-	-- (2026-11-04) a new player picks their car first
-	if startMode and not claimed() then
-		openClaim()
-		return
-	end
-	local needCar = startMode or (not Driving.isDriving() and not (player.Character and player.Character.Parent))
-	local id = data().Selected
-	closeMenu()
-	if needCar and api and id then
-		api.drive(id)
-		if after then
-			task.delay(2.5, after)
-		end
-	elseif after then
-		after()
-	end
-end
-
-local function buildHouses(page: Frame)
-	local hTall = page.Size.Y.Offset
-	local c1 = 470
-	local c2 = (W - c1 - 24) / 2
-	local x2, x3 = c1 + 12, c1 + 12 + c2 + 12
-	local rowH = (hTall - 12) / 2
-
-	-- MY HOUSE (tall, left): the house standing in this server
-	local mine = tile(page, 0, 0, c1, hTall, { title = "My House", sub = "", icon = "house", iconSize = 110, titleSize = 34 })
-	local mineSub = mine:FindFirstChild("Sub") :: TextLabel
-	mineSub.Size = UDim2.new(1, -40, 0, 96)
-	local action = new("Frame", { BackgroundColor3 = NAVY0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -122), Size = UDim2.fromOffset(230, 44), ZIndex = 4, Parent = mine }, { corner(10) })
-	local actionText = text({ Text = "", FontFace = HEAVY, TextSize = 17, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = action })
-	focusable(mine, function()
-		local lot = player:GetAttribute("HouseLot")
-		outOfMenu(function()
-			if type(lot) == "string" then
-				local r = houseCall("home")
-				if not r.ok then
-					UI.toast(r.message or "Couldn't get you home", RED)
-				end
-			else
-				local H = housing()
-				if H then
-					if #ownedHouses() > 0 then
-						H.openMenu(nil)
-					else
-						H.openCatalog(nil)
-					end
-				end
-			end
-		end)
-	end, GOLD)
-
-	-- BLUEPRINTS (top middle): the houses you own, the catalogue
-	local blue = tile(page, x2, 0, c2, rowH, { title = "Blueprints", sub = "", icon = "blueprint", iconSize = 64, titleSize = 30 })
-	local blueSub = blue:FindFirstChild("Sub") :: TextLabel
-	focusable(blue, function()
-		outOfMenu(function()
-			local H = housing()
-			if H then
-				H.openCatalog(nil)
-			end
-		end)
-	end)
-
-	-- HOUSE SETTINGS (top right)
-	local set = tile(page, x3, 0, c2, rowH, { icon = "gear", iconSize = 64, title = "House Settings", sub = "Who can come in, roommates, garage", art = MenuArt.menu_settings, artSize = Vector2.new(120, 120), artPos = UDim2.new(1, 10, 0.55, 0), titleSize = 30 })
-	focusable(set, function()
-		local lot = player:GetAttribute("HouseLot")
-		outOfMenu(function()
-			local H = housing()
-			if H then
-				H.openMenu(if type(lot) == "string" then lot else nil)
-			end
-		end)
-	end)
-
-	-- LEGENDS REALTY (bottom, wide): fast travel to the agency
-	local realty = tile(page, x2, rowH + 12, c2 * 2 + 12, rowH, { title = "Legends Realty", sub = "Buy a house, then claim a FOR SALE lot  ·  fast travel there", icon = "pin", iconSize = 64, titleSize = 30 })
-	local realtySub = realty:FindFirstChild("Sub") :: TextLabel
-	realtySub.Size = UDim2.new(0.8, 0, 0, 44)
-	focusable(realty, function()
-		if api then
-			local r = api.travel("realty")
-			if r and r.ok then
-				closeMenu()
-			else
-				UI.toast((r and r.message) or "Can't travel right now", RED)
-			end
-		end
-	end, MINT)
-
-	table.insert(refreshers, function()
-		if not page.Visible then
-			return
-		end
-		local lot = player:GetAttribute("HouseLot")
-		local design = player:GetAttribute("HouseDesign")
-		local owned = ownedHouses()
-		local d = if type(design) == "string" then (Config.Houses.ById :: any)[design] else nil
-		local title = mine:FindFirstChild("Title") :: TextLabel
-		if type(lot) == "string" and d then
-			title.Text = d.name
-			mineSub.Text = string.format("%s tier  ·  %s\nLot %s", TIER_WORD[d.tier] or "", d.style or "", tostring(lot))
-			actionText.Text = "TELEPORT HOME"
-		elseif #owned > 0 then
-			title.Text = "My House"
-			mineSub.Text = "Nothing standing in this server yet. Put your house back, or claim a FOR SALE lot of its tier."
-			actionText.Text = "PLACE MY HOUSE"
-		else
-			title.Text = "My House"
-			mineSub.Text = "You don't own a house yet. Pick one at Legends Realty, then claim a lot."
-			actionText.Text = "SEE THE HOUSES"
-		end
-		local names = {}
-		for _, id in owned do
-			local dd = (Config.Houses.ById :: any)[id]
-			if dd then
-				table.insert(names, dd.name)
-			end
-		end
-		blueSub.Text = if #names == 0 then "None yet  ·  open the catalogue" else #names .. " owned: " .. table.concat(names, ", ")
-		blueSub.TextTruncate = Enum.TextTruncate.AtEnd
-	end)
-end
-
----------------------------------------------------------------------
--- JOBS (19 Nov, owner: "u should make jobs like in roblox southwest florida"): every job from
--- anywhere (a team change: the job shows over your head), its workplace, your rank, the pay per
--- paycheck and what you do; TAKE JOB / QUIT on the tile, and for a field job its vehicle. The
--- server decides everything (server/Jobs.lua); JobsClient gives the state and the calls.
----------------------------------------------------------------------
-local JOB_ICON = { delivery = "drop", taxi = "key", bus = "map", police = "star", tea = "cash", fuel = "fuel", dealer = "tag", mall = "crown" }
-
-local function jobsClient(): any
-	local ok, mod = pcall(function()
-		return require(script.Parent:WaitForChild("JobsClient", 2)) :: any
-	end)
-	return if ok then mod else nil
-end
-
-local function buildJobs(page: Frame)
-	local JC = jobsClient()
-	local J = Config.Jobs
-	local JD = require(Shared:WaitForChild("JobsData")) :: any
-	local JobRules = require(Shared:WaitForChild("JobRules")) :: any
-	local cols, gap = 4, 12
-	local cw = (W - (cols - 1) * gap) / cols
-	local ch = (page.Size.Y.Offset - gap) / 2
-	local small = PHONE
-	local paints: { () -> () } = {}
-	for k, job in J.List do
-		local col, rowN = (k - 1) % cols, (k - 1) // cols
-		local b = tile(page, col * (cw + gap), rowN * (ch + gap), cw, ch, { title = job.name, icon = JOB_ICON[job.id] or "tag", iconSize = if small then 34 else 44, iconPos = UDim2.new(1, -12, 0, 12), titleSize = if small then 20 else 24 })
-		local title = b:FindFirstChild("Title") :: TextLabel
-		title.Size = UDim2.new(1, -70, 0, 30)
-		title.TextWrapped = false
-		title.TextTruncate = Enum.TextTruncate.AtEnd
-		local y = if small then 42 else 50
-		local rankLine = text({ Text = "", FontFace = HEAVY, TextSize = if small then 15 else 17, TextColor3 = GOLD, Position = UDim2.fromOffset(20, y), Size = UDim2.new(1, -40, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3, Parent = b })
-		local payLine = text({ Text = "", FontFace = HEAVY, TextSize = if small then 14 else 16, TextColor3 = GREEN, Position = UDim2.fromOffset(20, y + 19), Size = UDim2.new(1, -40, 0, 17), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3, Parent = b })
-		text({ Text = job.where, FontFace = BOLD, TextSize = if small then 13 else 15, TextColor3 = WHITE, Position = UDim2.fromOffset(20, y + 38), Size = UDim2.new(1, -40, 0, 17), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3, Parent = b })
-		-- (one line on a phone: the tile is ~150 high there)
-		text({ Text = JD.What[job.id] or "", FontFace = MEDIUM, TextSize = if small then 13 else 15, TextColor3 = SUB, TextWrapped = not small, TextTruncate = if small then Enum.TextTruncate.AtEnd else Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(20, y + 56), Size = UDim2.new(1, -40, 0, if small then 16 else 40), ZIndex = 3, Parent = b })
-		local pill = new("Frame", { BackgroundColor3 = GREEN, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -12), Size = UDim2.fromOffset(if small then 104 else 116, if small then 28 else 32), ZIndex = 4, Parent = b }, { corner(8) })
-		local pillText = text({ Text = "TAKE JOB", FontFace = HEAVY, TextSize = 14, TextColor3 = NAVY0, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = pill })
-		-- the job vehicle (field jobs, on this job only)
-		local v = JD.Vehicles[job.id]
-		local vb: TextButton? = nil
-		if v then
-			local vbtn = button("GET " .. v.label, GOLD, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), Size = UDim2.fromOffset(if small then 112 else 130, if small then 28 else 32), TextSize = 13, Visible = false, ZIndex = 5, Parent = b })
-			vbtn.Activated:Connect(function()
-				local res = JC and JC.call("vehicle")
-				if type(res) == "table" and res.ok then
-					UI.toast(v.label .. ": only you can drive it. It goes when you quit", GOLD)
-					closeMenu()
-				else
-					UI.toast((type(res) == "table" and res.message) or "Try again", RED)
-				end
-			end)
-			vb = vbtn
-		end
-		local function paint()
-			local st = if JC then JC.getState() else {}
-			local mine = st.job == job.id
-			local r = (st.ranks and st.ranks[job.id]) or 1
-			local pay = JobRules.paycheck(J, job, r, st.double)
-			rankLine.Text = string.format("R%d/%d  %s", r, #job.ranks, job.ranks[r])
-			payLine.Text = money(pay) .. " a paycheck" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + per task")
-			pill.BackgroundColor3 = if mine then RED else GREEN
-			pillText.Text = if mine then "QUIT" else "TAKE JOB"
-			pillText.TextColor3 = if mine then WHITE else NAVY0
-			if vb then
-				vb.Visible = mine
-			end
-		end
-		table.insert(paints, paint)
-		focusable(b, function()
-			if not JC then
-				return
-			end
-			local mine = JC.getState().job == job.id
-			local res = JC.call(if mine then "quit" else "take", job.id)
-			if type(res) == "table" and res.ok then
-				if mine then
-					UI.toast("You quit: " .. job.name, SUB)
-				elseif job.kind == "post" then
-					UI.toast(job.name .. ": follow the gold waypoint to " .. job.where .. ". You're paid while you stand at your post", GOLD)
-					closeMenu()
-				elseif job.id == "police" and (Driving.isDriving() or player.Character) then
-					-- (24 Dec) already in the city: straight into the patrol car
-					task.wait(0.3)
-					local got = JC.call("vehicle")
-					if type(got) == "table" and got.ok then
-						UI.toast("Catch wanted players: red stars on the map", GOLD)
-						closeMenu()
-					else
-						UI.toast((type(got) == "table" and got.message) or "Try again", RED)
-					end
-				else
-					UI.toast(job.name .. ": you're on the job" .. (if v then ". Tap GET " .. v.label .. " for your vehicle" else ". Follow the gold ring"), GOLD)
-				end
-				for _, p in paints do
-					p()
-				end
-			else
-				UI.toast((type(res) == "table" and res.message) or "Try again", RED)
-			end
-		end, if job.kind == "post" then MINT else GOLD)
-	end
-	table.insert(refreshers, function()
-		if page.Visible then
-			for _, p in paints do
-				p()
-			end
-		end
-	end)
-end
-
----------------------------------------------------------------------
--- Tabs, open, close
----------------------------------------------------------------------
-local playFocus: Focus? = nil
-local campaignFocus: { Focus } = {}
-local storeFocus: { Focus } = {}
-local housesFocus: { Focus } = {}
-local jobsFocus: { Focus } = {}
-
-switchTab = function(name: string)
-	-- (owner, 26 Nov) CARS is the same garage as the HUD's CARS button (closing it comes back to the menu)
-	if name == "CARS" and api and api.openCars then
-		api.openCars()
-		return
-	end
-	-- (26 Nov) a tab of its own sound, a step higher for each tab to the right (not on the menu's own opening)
-	if name ~= tabName and os.clock() - openedAt > 0.2 then
-		Audio.ui("Tab", TAB_PITCH[table.find(TABS, name) or 1])
-	end
-	tabName = name
-	for n, b in tabButtons do
-		local on = n == name
-		b.TextColor3 = if on then WHITE else SUB
-		local under = b:FindFirstChild("Under")
-		if under then
-			(under :: any).Visible = on
-		end
-	end
-	if sub then
-		return
-	end
-	for n, p in pages do
-		p.Visible = n == name
-	end
-	if os.clock() - openedAt > 0.2 then
-		enterCards(pages[name])
-	end
-	setFocus(nil)
-	table.clear(focusList)
-	if name == "CAMPAIGN" then
-		for _, f in campaignFocus do
-			table.insert(focusList, f)
-		end
-		setFocus(playFocus)
-	elseif name == "STORE" then
-		if MainMenu.onStore then
-			MainMenu.onStore("tab")
-		end
-		for _, f in storeFocus do
-			table.insert(focusList, f)
-		end
-		setFocus(focusList[1])
-	elseif name == "HOUSES" then
-		for _, f in housesFocus do
-			table.insert(focusList, f)
-		end
-		setFocus(focusList[1])
 	elseif name == "JOBS" then
-		for _, f in jobsFocus do
-			table.insert(focusList, f)
-		end
-		setFocus(focusList[1])
-	end
-	-- (a little slide in)
-	local p = pages[name]
-	if p and not calm then
-		p.Position = UDim2.fromOffset(18, 176)
-		tween(p, 0.18, { Position = UDim2.fromOffset(0, 176) }, Enum.EasingStyle.Quint)
-	end
-	for _, r in refreshers do
-		r()
+		MenuPages.jobs(M)
+	elseif name == "HOUSES" then
+		MenuPages.houses(M)
+	elseif name == "STORE" then
+		MenuShop.open(M)
 	end
 end
 
--- the canvas's scale for this screen (Studio: workspace attribute PreviewPhone draws it phone size)
-local function fitScale(): number
-	local vp = workspace.CurrentCamera.ViewportSize
-	if workspace:GetAttribute("PreviewPhone") then
-		vp = Vector2.new(667, 375)
+local function openPhoto()
+	-- (2026-11-04) the start screen has no car to frame yet, and closing it left nothing on screen
+	if startMode then
+		UI.toast("Drive your car out first")
+		return
 	end
-	return math.min((vp.X - 24) / W, (vp.Y - 16) / H)
+	closeMenu()
+	if api then
+		api.openPhoto()
+	end
 end
 
-local function build()
-	local pg = player:WaitForChild("PlayerGui")
-	gui = new("ScreenGui", { Name = "MainMenu", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = pg })
-	local root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
-	buildBackground(root)
-	canvas = new("Frame", { Name = "Canvas", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), Parent = root })
-	scaler = new("UIScale", { Parent = canvas })
-	local function fit()
-		scaler.Scale = fitScale()
+-- 12345 -> 12,345
+local function comma(n: number): string
+	local s = tostring(math.floor(n + 0.5))
+	while true do
+		local out, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+		s = out
+		if k == 0 then
+			return s
+		end
 	end
-	fit()
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+end
 
-	buildTopBar()
-	buildTabs()
-	buildHints()
-	local pageH = H - 176 - 46
-	for _, name in TABS do
-		pages[name] = new("Frame", { Name = name, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 176), Size = UDim2.fromOffset(W, pageH), Visible = false, Parent = canvas })
+local PAGE = { JOBS = "JOBS", HOUSES = "HOUSES", SHOP = "STORE" } -- (a window's title -> the page Q / E steps through)
+M.window = function(title: string, back: (() -> ())?): any
+	return openWindow(title, back, PAGE[title])
+end
+M.onRefresh = onRefresh
+M.focus = focusable
+M.press = press
+M.tween = tween
+M.enterCards = enterCards
+M.enter = function(b: GuiObject, i: number, home: UDim2)
+	if calm then
+		return
 	end
-	-- each page's focusables are collected as it's built
-	table.clear(focusList)
-	playFocus = buildCampaign(pages.CAMPAIGN)
-	campaignFocus = table.clone(focusList)
-	table.clear(focusList)
-	buildStore(pages.STORE)
-	storeFocus = table.clone(focusList)
-	table.clear(focusList)
-	buildHouses(pages.HOUSES)
-	housesFocus = table.clone(focusList)
-	table.clear(focusList)
-	buildJobs(pages.JOBS)
-	jobsFocus = table.clone(focusList)
-	table.clear(focusList)
-
-	-- keys inside the menu
-	UserInputService.InputBegan:Connect(function(input, processed)
-		-- (2026-11-04) not behind the parts screen: Backspace shut both at once
-		if not isOpen or UserInputService:GetFocusedTextBox() or CarUpgrades.isOpen() or UI.overlayOpen then
-			return
-		end
-		local k = input.KeyCode
-		if k == Enum.KeyCode.Q or k == Enum.KeyCode.ButtonL1 then
-			if not sub then
-				local i = table.find(TABS, tabName) or 1
-				selectSound()
-				switchTab(TABS[(i - 2) % #TABS + 1])
-			end
-		elseif k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonR1 then
-			if not sub then
-				local i = table.find(TABS, tabName) or 1
-				selectSound()
-				switchTab(TABS[i % #TABS + 1])
-			end
-		elseif k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB then
-			goBack()
-		elseif processed then
-			return
-		elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter then
-			if focused and focused.button.Parent then
-				selectSound()
-				focused.activate()
-			end
-		elseif k == Enum.KeyCode.Left then
-			moveFocus(Vector2.new(-1, 0))
-		elseif k == Enum.KeyCode.Right then
-			moveFocus(Vector2.new(1, 0))
-		elseif k == Enum.KeyCode.Up then
-			moveFocus(Vector2.new(0, -1))
-		elseif k == Enum.KeyCode.Down then
-			moveFocus(Vector2.new(0, 1))
-		end
+	b.Position = home - UDim2.fromOffset(q(120, 60), 0)
+	task.delay((i - 1) * 0.035, function()
+		tween(b, 0.24, { Position = home }, Enum.EasingStyle.Quint)
 	end)
+end
+M.comma = comma
+M.cashText = function(): string
+	local stats = player:FindFirstChild("leaderstats")
+	local c = stats and stats:FindFirstChild("Cash")
+	return UI.formatCash(if c and c:IsA("IntValue") then c.Value else (data().Cash or 0))
+end
+M.gui = function(): any
+	return gui
+end
+M.isOpen = function(): boolean
+	return isOpen
+end
+M.starting = function(): boolean
+	return startMode
+end
+M.data = data
+M.claimed = claimed
+M.ownedList = ownedList
+M.ownedOnSale = ownedOnSale
+M.play = playNow
+M.go = go
+M.out = outOfMenu
+M.openMap = openWorldMap
+M.openSettings = openSettings
+M.openClaim = openClaim
+M.openGoals = function()
+	if api then
+		api.openGoals()
+	end
+end
+M.photo = openPhoto
+M.close = function()
+	closeMenu()
+end
+M.drive = function(id: string)
+	if api then
+		api.drive(id)
+	end
+end
+M.travel = function(id: string): any
+	return if api then api.travel(id) else nil
+end
+M.claimCar = function(id: string): any
+	return if api then api.claim(id) else { ok = false }
+end
+M.stored = function(what: string, key: string?)
+	if MainMenu.onStore then
+		MainMenu.onStore(what, key)
+	end
+end
 
-	-- live bits (the map tile, the car name) while it's open
-	task.spawn(function()
-		while gui and gui.Parent do
-			task.wait(1)
-			if isOpen and not sub then
-				for _, r in refreshers do
-					r()
-				end
-			end
+---------------------------------------------------------------------
+-- Open, close, keys
+---------------------------------------------------------------------
+-- the screens under the menu (HUD, touch controls, round map ...): off while it's open, or they show through the city
+local hidden: { ScreenGui } = {}
+local function hideOthers()
+	for _, g in player:WaitForChild("PlayerGui"):GetChildren() do
+		if g:IsA("ScreenGui") and g.Enabled and g.DisplayOrder < 40 and g ~= gui and g.Name ~= "TouchGui" then
+			g.Enabled = false
+			table.insert(hidden, g)
 		end
-	end)
+	end
+	if UI.isTouch then
+		pcall(function()
+			GuiService.TouchControlsEnabled = false
+		end)
+	end
+end
+local function showOthers()
+	if #hidden == 0 then
+		return
+	end
+	for _, g in hidden do
+		if g.Parent then
+			g.Enabled = true
+		end
+	end
+	table.clear(hidden)
+	-- (the touch controls and Roblox's thumbstick as they belong now: you may have left the car meanwhile)
+	local hud = UI.screen():FindFirstChild("HUD")
+	if hud then
+		UI.showHud((hud :: any).Visible)
+	end
+end
+
+local keys: RBXScriptConnection? = nil
+local function onKey(input: InputObject, processed: boolean)
+	-- (2026-11-04) not behind the parts screen: Backspace shut both at once
+	if not isOpen or UserInputService:GetFocusedTextBox() or CarUpgrades.isOpen() or UI.overlayOpen then
+		return
+	end
+	local k = input.KeyCode
+	local tab = if k == Enum.KeyCode.Q or k == Enum.KeyCode.ButtonL1 then -1 elseif k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonR1 then 1 else 0
+	if tab ~= 0 then
+		if winTab then
+			selectSound()
+			winTab(tab)
+		elseif winName ~= "" then
+			go(TABS[((table.find(TABS, winName) or 1) - 1 + tab) % #TABS + 1])
+		elseif not win then
+			moveFocus(Vector2.new(0, tab))
+		end
+	elseif k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB then
+		goBack()
+	elseif processed then
+		return
+	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter then
+		if focused and focused.button.Parent then
+			selectSound()
+			focused.activate()
+		end
+	elseif k == Enum.KeyCode.Left then
+		moveFocus(Vector2.new(-1, 0))
+	elseif k == Enum.KeyCode.Right then
+		moveFocus(Vector2.new(1, 0))
+	elseif k == Enum.KeyCode.Up then
+		moveFocus(Vector2.new(0, -1))
+	elseif k == Enum.KeyCode.Down then
+		moveFocus(Vector2.new(0, 1))
+	end
+end
+
+local function dropFront()
+	if front then
+		front:Destroy()
+		front = nil
+	end
+	table.clear(frontRefresh)
+	frontFocus = {}
+	focusList = {}
 end
 
 goBack = function()
-	if sub then
-		selectSound()
-		closeSub()
+	if win then
+		local back = winBack
+		if back then
+			back()
+		elseif direct then
+			closeMenu()
+		else
+			selectSound()
+			closeWindow()
+		end
 	elseif not startMode then
-		selectSound()
 		closeMenu()
 	end
 end
@@ -2492,29 +1560,25 @@ closeMenu = function()
 		return
 	end
 	isOpen = false
+	direct = false
 	Audio.ui("Close")
-	if sub then
-		closeSub()
-	end
 	GuiService.SelectedObject = nil
+	dropWindow()
+	setFocus(nil)
+	dropFront()
+	setBlur(0)
+	if keys then
+		keys:Disconnect()
+		keys = nil
+	end
+	gui.Enabled = false
+	showOthers()
 	Driving.menuHold = false
 	-- (2026-11-04) the driving keys come back a beat later: Backspace closes this, and the same press
 	-- went on to put the car back on the road
 	task.delay(0.1, function()
 		if not isOpen then
 			UI.modalOpen = false
-		end
-	end)
-	local g = gui
-	tween(scaler, 0.16, { Scale = scaler.Scale * 0.97 })
-	local b = blur
-	if b then
-		tween(b, 0.2, { Size = 0 })
-	end
-	task.delay(if calm then 0 else 0.16, function()
-		if not isOpen then
-			g.Enabled = false
-			scaler.Scale = fitScale()
 		end
 	end)
 	if api and api.onClosed then
@@ -2524,8 +1588,11 @@ end
 
 function MainMenu.init(a: Api)
 	api = a
-	build()
-	-- (18 Nov) a Starter Pack bought from the STORE tab: its car pick opens right away
+	local pg = player:WaitForChild("PlayerGui")
+	gui = new("ScreenGui", { Name = "MainMenu", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = pg })
+	root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Active = true, Size = UDim2.fromScale(1, 1), Parent = gui })
+	veil = new("Frame", { Name = "Veil", BackgroundColor3 = INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Parent = root })
+	-- (18 Nov) a Starter Pack bought in the shop: its car pick opens right away
 	player:GetAttributeChangedSignal("StarterPick"):Connect(function()
 		if player:GetAttribute("StarterPick") == true and isOpen then
 			openClaim()
@@ -2541,31 +1608,42 @@ function MainMenu.open(start: boolean?)
 	if not gui then
 		return
 	end
-	if api then
-		pcall(api.refresh)
-	end
+	dropWindow()
+	dropFront()
 	startMode = start == true
+	direct = false
 	isOpen = true
 	UI.modalOpen = true
 	if Driving.isDriving() then
 		Driving.menuHold = true
 	end
-	gui.Enabled = true
-	if not blur or not blur.Parent then
-		blur = new("BlurEffect", { Name = "MenuBlur", Size = 0, Parent = Lighting })
+	if not startMode then
+		hideOthers()
 	end
-	tween(blur :: BlurEffect, 0.25, { Size = 14 })
-	local target = fitScale()
-	scaler.Scale = if calm then target else target * 0.96
-	tween(scaler, 0.22, { Scale = target }, Enum.EasingStyle.Quint)
 	Audio.ui("Open")
 	openedAt = os.clock()
-	GuiService.SelectedObject = nil -- (the HUD's MENU button may still hold the gamepad selection)
-	if sub then
-		closeSub()
+	GuiService.SelectedObject = nil -- (the HUD's Menu tile may still hold the gamepad selection)
+	veil.Visible = false
+	local f, first = MenuPages.front(M, root)
+	front = f
+	frontFocus = focusList
+	gui.Enabled = true
+	setFocus(first, true)
+	if not keys then
+		keys = UserInputService.InputBegan:Connect(onKey)
 	end
-	switchTab("CAMPAIGN")
-	enterCards(pages.CAMPAIGN)
+	-- live bits once a second, for as long as this opening lasts
+	local mine = openedAt
+	task.spawn(function()
+		-- (the server's latest numbers; the menu doesn't wait for them)
+		if api then
+			pcall(api.refresh)
+		end
+		while isOpen and openedAt == mine do
+			refreshNow()
+			task.wait(1)
+		end
+	end)
 	-- a new player: straight to the pick
 	if not claimed() and startMode then
 		task.defer(openClaim)
@@ -2591,17 +1669,22 @@ function MainMenu.toggle()
 	end
 end
 
--- (screenshots / tests) open a tab or a page by name
+-- a page by name: the HUD's Shop and Jobs tiles (its X then closes the menu), screenshots, tests
 function MainMenu.show(what: string)
-	if table.find(TABS, what) then
-		if sub then
-			closeSub()
-		end
-		switchTab(what)
+	if not isOpen then
+		return
+	end
+	direct = not startMode and os.clock() - openedAt < 0.1
+	if table.find(TABS, what) or what == "CARS" then
+		go(what)
 	elseif what == "MAP" then
 		openWorldMap()
 	elseif what == "SETTINGS" then
 		openSettings()
+	elseif what == "MORE" then
+		MenuPages.more(M)
+	elseif what == "LEADERBOARD" then
+		MenuPages.leaderboard(M)
 	elseif what == "CLAIM" then
 		openClaim()
 	end
@@ -2696,5 +1779,4 @@ LowEnd.changed(function()
 	end
 end)
 
-local _ = RunService
 return MainMenu
