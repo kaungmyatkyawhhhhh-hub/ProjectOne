@@ -7,10 +7,13 @@
 	    costs nothing, and after a lost connection the results are shown first
 	  * a new car waits at the airport (Pending) with no time limit. The map has no airport yet, so the pick-up is the
 	    last bit of the road there: the north end of Kabar Aye Pagoda Road (SPOT). Getting near it is enough
+	  * a car from a crate is remembered (From) and sells for the same 30% as a duplicate (server/Care asks isFrom /
+	    sellShare): at the usual 60% a Premium crate would pay back 1.5 times its price, for ever
 	  * Skyfreight (Robux): shared/SkyfreightRules is switched off, so nothing here ever tells a client about it
 	  * where Roblox says paid random items are not allowed for a player, there are no crates at all (cash can come from
 	    the Starter Pack, which costs Robux): the player attribute CratesOff
-	Saved: profile.Crates = { Pity = { [crate] = { [tier] = n } }, Pending = { car ids }, Unseen = { crate, list } }.
+	Saved: profile.Crates = { Pity = { [crate] = { [tier] = n } }, Pending = { car ids }, Unseen = { crate, list },
+	From = { [car id] = true } }.
 	Remotes: CrateCall ("state", "open" { crate, count }, "seen"), CratePush ({ kind = "pickup" / "waiting" }).
 	Studio hooks (player attributes, set on the server): TestCrateRoll = "Hypercar" (every roll), TestPity = "7,19"
 	(Legendary, Hypercar counters of Premium), TestNotOwned = true (cars you own count as new ones), TestAirport = true
@@ -87,6 +90,17 @@ local function data(profile)
 		end
 	end
 	c.Pending = waiting
+	-- (a car put away for its new model is still the player's: Shelved)
+	local from, shelved = {}, type(profile.Shelved) == "table" and profile.Shelved or {}
+	if type(c.From) == "table" then
+		for raw in pairs(c.From) do
+			local id = carId(raw)
+			if id and (profile.Owned[id] or shelved[id] or shelved[raw]) then
+				from[id] = true
+			end
+		end
+	end
+	c.From = from
 	local u = c.Unseen
 	if u ~= nil then
 		local list = {}
@@ -151,6 +165,25 @@ end
 
 local function owns(player, profile, id)
 	return profile.Owned[id] == true and hook(player, "TestNotOwned") ~= true
+end
+
+---------------------------------------------------------------------
+-- Selling a car that came from a crate (server/Care)
+---------------------------------------------------------------------
+function Crates.isFrom(profile, id)
+	return data(profile).From[id] == true
+end
+
+-- the share of its worth a car sells for: `normal`, or the 30% of a duplicate when it came from a crate
+function Crates.sellShare(profile, id, normal)
+	if Crates.isFrom(profile, id) then
+		return math.min(normal, CrateRules.DupRefund)
+	end
+	return normal
+end
+
+function Crates.sold(profile, id)
+	data(profile).From[id] = nil
 end
 
 ---------------------------------------------------------------------
@@ -303,6 +336,7 @@ local function pickUp(player, profile, c)
 		else
 			if not profile.Owned[id] then
 				profile.Owned[id] = true
+				c.From[id] = true
 				ctx.care.onBought(player, id)
 			end
 			table.insert(cars, id)

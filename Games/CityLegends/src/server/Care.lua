@@ -23,6 +23,7 @@ local CarStats = require(Shared:WaitForChild("CarStats"))
 local Config = require(Shared:WaitForChild("Config"))
 local PlayerData = require(Server:WaitForChild("PlayerData"))
 local Dealership = require(Server:WaitForChild("Dealership"))
+local Crates = require(Server:WaitForChild("Crates")) -- (24 Dec) a car from a crate sells for less, or crates print money
 
 local W = Config.Wear
 local F = Config.Fuel
@@ -380,6 +381,11 @@ local function atPump(car: Model?): boolean
 	return false
 end
 
+-- what Rider Auto pays for a car worth `value` (rounded to $10): the sell screen's number and the sale's are this one
+local function sellPrice(profile: any, id: string, value: number): number
+	return math.floor(value * Crates.sellShare(profile, id, Config.Value.SellShare) / 10 + 0.5) * 10
+end
+
 local function stateFor(player: Player, id: string): { [string]: any }?
 	local c = Care.record(player, id)
 	if not c then
@@ -399,7 +405,8 @@ local function stateFor(player: Player, id: string): { [string]: any }?
 		check = CarCare.checkEngine(c),
 		value = value,
 		breakdown = CarCare.breakdown(id, c),
-		sell = math.floor(value * Config.Value.SellShare / 10 + 0.5) * 10,
+		sell = sellPrice(profile, id, value),
+		fromCrate = Crates.isFrom(profile, id),
 		prices = CarCare.prices(id, c),
 		fill = CarCare.fillPrice(id, c),
 		tank = CarCare.tank(id),
@@ -659,8 +666,9 @@ handlers.sell = function(player, id)
 		return { ok = false, message = "You're driving that one" }
 	end
 	local c = Care.record(player, id) :: CarCare.Care
-	local pay = math.floor(CarCare.value(id, c) * Config.Value.SellShare / 10 + 0.5) * 10
+	local pay = sellPrice(profile, id, (CarCare.value(id, c)))
 	profile.Owned[id] = nil
+	Crates.sold(profile, id)
 	profile.CarCare[id] = nil
 	if profile.Selected == id then
 		profile.Selected = next(profile.Owned)

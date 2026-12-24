@@ -77,7 +77,7 @@ local store = {}
 function store:GetAsync(k) return storeData[k] end
 function store:UpdateAsync(k, f)
 	if storeSlow then
-		table.insert(storeSlow, coroutine.running())
+		storeSlow[#storeSlow + 1] = coroutine.running()
 		coroutine.yield()
 	end
 	if storeDown then error("down") end
@@ -163,7 +163,7 @@ for _, crate in ipairs({ "Basic", "Premium" }) do
 	check(crate .. " chances add up to 100", math.abs(total - 100) < 1e-9, total)
 	check(crate .. " every rarity has a car", CrateLogic.canSell(rule, pools))
 end
-for i = 0, 3 do -- the ends of the roll
+do -- the ends of the roll
 	local rule = CrateRules.Cash.Premium
 	local none = { Legendary = 0, Hypercar = 0 }
 	check("roll 0 = the first rarity", CrateLogic.roll(rule, none, 0) == "Rare")
@@ -213,9 +213,9 @@ local function simulate(crate, n)
 				lo, hi = math.min(lo, perCar[id] or 0), math.max(hi, perCar[id] or 0)
 			end
 			print(string.format("  %-10s %6.2f%%  (shown %4s%%)  %2d cars, each %d to %d times", name, count[name] / n * 100, tostring(rule.odds[name]), #pools[name], lo, hi))
-			check(crate .. " " .. name .. " cars are even", (hi - lo) / math.max(1, count[name] / #pools[name]) < 0.12)
+			check(crate .. " " .. name .. " cars are even", hi - lo < 8 * math.sqrt(count[name] / #pools[name]), hi - lo)
 			if not rule.pity then
-				check(crate .. " " .. name .. " share", math.abs(count[name] / n * 100 - rule.odds[name]) < 0.3)
+				check(crate .. " " .. name .. " share", math.abs(count[name] / n * 100 - rule.odds[name]) < 50 / math.sqrt(n) * 5)
 			else
 				check(crate .. " " .. name .. " share is not below what is shown", name == "Rare" or name == "Epic" or count[name] / n * 100 > rule.odds[name] - 0.1)
 			end
@@ -223,6 +223,10 @@ local function simulate(crate, n)
 	end
 	print(string.format("  the car is worth %s on average = %.0f%% of the price", money(value / n), value / n / rule.price * 100))
 	print(string.format("  a player who owns every car gets %s back = %.0f%% of the price", money(value / n * CrateRules.DupRefund), value / n * CrateRules.DupRefund / rule.price * 100))
+	-- open, pick up, sell at Rider Auto, again and again: the best way to turn a crate into cash
+	local usual, now = value / n * 0.6, value / n * CrateRules.DupRefund
+	print(string.format("  every car sold at once: %s back = %.0f%% of the price (at the usual 60%% it was %s = %.0f%%)", money(now), now / rule.price * 100, money(usual), usual / rule.price * 100))
+	check(crate .. ": selling every car can't make money, even with the 3%% service bonus", now * 1.03 < rule.price)
 	check(crate .. ": a full garage can't make money", value / n * CrateRules.DupRefund < rule.price)
 	if rule.pity then
 		for _, tier in ipairs({ "Legendary", "Hypercar" }) do
@@ -300,9 +304,9 @@ for i = 1, 3000 do
 end
 check("pity through the server", worst8 == 7 and worst20 == 19, worst8 .. " " .. worst20)
 -- a broken save
-wprof.Crates = { Pity = { Premium = { Legendary = "x", Hypercar = 9e9 } }, Pending = { "nope", 5, "supra_mk4", "supra_mk4" }, Unseen = { crate = "x", list = 4 } }
+wprof.Crates = { Pity = { Premium = { Legendary = "x", Hypercar = 9e9 } }, Pending = { "nope", 5, "nisun_gtr", "nisun_gtr" }, Unseen = { crate = "x", list = 4 } }
 r = crates(w, "state")
-check("a broken save is cleaned", r.ok and r.unseen == nil and r.pity.Premium.Legendary == 0 and r.pity.Premium.Hypercar == 19)
+check("a broken save is cleaned", r.ok and #r.waiting == 1 and r.unseen == nil and r.pity.Premium.Legendary == 0 and r.pity.Premium.Hypercar == 19)
 -- the pick-up: only there, once
 wprof.Crates = { Pending = { "nisun_350z", "bnw_330i_g20" } }
 wprof.Owned = { nisun_350z = true }
@@ -316,9 +320,18 @@ wake()
 check("the pick-up gives the car", wprof.Owned.bnw_330i_g20 and #wprof.Crates.Pending == 0)
 check("owned meanwhile: 30% back", wprof.Cash == math.floor(byId.nisun_350z.Price * 0.3 + 0.5), wprof.Cash)
 wake()
+-- selling: a crate car 30%, until it is sold; kept in the save
+check("a crate car is marked and sells for 30%", Crates.isFrom(wprof, "bnw_330i_g20") and Crates.sellShare(wprof, "bnw_330i_g20", 0.6) == 0.3)
+check("a car that was owned before sells as always", not Crates.isFrom(wprof, "nisun_350z") and Crates.sellShare(wprof, "nisun_350z", 0.6) == 0.6)
+wprof.Crates = { From = { bnw_330i_g20 = true, junk = true, nisun_gtr = true, [3] = 1 } } -- (loaded again)
+check("the mark survives a save", Crates.isFrom(wprof, "bnw_330i_g20") and not wprof.Crates.From.junk and not wprof.Crates.From.nisun_gtr)
+Crates.sold(wprof, "bnw_330i_g20")
+check("sold: the mark is gone", Crates.sellShare(wprof, "bnw_330i_g20", 0.6) == 0.6)
+wprof.Shelved = { nisun_gtr = true }
+wprof.Crates.From = { nisun_gtr = true }
+check("a car put away keeps its mark", Crates.isFrom(wprof, "nisun_gtr"))
 check("only once", wprof.Cash == math.floor(byId.nisun_350z.Price * 0.3 + 0.5))
 -- where paid random items are not allowed
-restricted.next = true
 local z = attributes({ UserId = 999, Parent = Players })
 restricted[z] = true
 profiles[z] = { Loaded = true, Cash = 1e7, Owned = {}, Level = 1 }
@@ -418,7 +431,7 @@ local cheap = ask(sa, "part")
 cheap.price = 1
 check("a wrong price is refused", night(a, "buy", cheap).key == "nm.newPrice")
 aprof.Cash = 1e7
-aprof.PartBag[sa.offers.part.id] = {}
+aprof.PartBag = { [sa.offers.part.id] = {} }
 for i = 1, 99 do aprof.PartBag[sa.offers.part.id][i] = 1 end
 check("a full bag", night(a, "buy", ask(sa, "part")).key == "nm.bagFull" and aprof.Cash == 1e7)
 aprof.Crates = { Pending = { sa.offers.car.id } }

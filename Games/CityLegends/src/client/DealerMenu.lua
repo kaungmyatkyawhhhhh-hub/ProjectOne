@@ -1370,7 +1370,7 @@ local function build(root: Frame)
 			if st and st.ok and line.Parent then
 				line.Text = st.breakdown
 				pays = st.sell
-				offer.Text = "Rider Auto pays " .. money(pays)
+				offer.Text = if st.fromCrate then S.get("crate.sellBack", money(pays)) else "Rider Auto pays " .. money(pays)
 			end
 		end)
 		yes.b.Activated:Connect(function()

@@ -3,8 +3,8 @@
 "C:/Program Files/Blender Foundation/Blender 3.6/blender.exe" -b --factory-startup --python tools/trees/tree_mesh.py -- [render [views]] [only=RainA]
 
 Real tree plan: trunk with a root flare -> limbs that rise out of a low fork and arch outwards -> branches -> leaf clumps on an
-umbrella (or round) crown. A clump = three crossed flat cards (leaf sprays of tools/trees/tree_atlas.py) turned about 58
-degrees from each other: whatever side it is seen from, one of them looks at you, so no streaks, no lonely shards. Every
+umbrella (or round) crown. A clump = three crossed flat cards (leaf sprays of tools/trees/tree_atlas.py) turned well away
+from each other: whatever side it is seen from, one of them looks at you, so no streaks, no lonely shards. Every
 card has the same leaf size and no stretch. Under the crown lies a ceiling of cards tilted 30-55 degrees out of the flat
 layer (seen from the pavement: hardly any sky in the middle), and every limb and branch ends inside a clump. Cards are
 single-sided and look outwards; normals = the way the card looks + outwards from the crown.
@@ -18,6 +18,7 @@ import random
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -175,57 +176,152 @@ def spread(cand, step):
 LEAF = 0.86                                        # size of a leaf spray on the tree / its real size, the same for EVERY card
 
 
-def card(g, sprite, p, face, up, scale, cr, mirror, look="out"):
-    """one leaf spray on a flat four-sided card (2 triangles) that looks along `face`; up = the way the spray grows"""
+def corners(cr, c):
+    """the four corners of a card plan c = [sprite, p, face, up, scale, mirror, look] + their place in the atlas cell"""
+    sprite, p, face, up, scale, mirror, look = c
     sp = ATL["sprites"][sprite]
-    x0, y0, x1, y1 = sp["rect"]
     w = sp["metres"] * LEAF * scale
     h = w / sp["aspect"]
     t, b, lt, lb, rt, rb = sp["card"]
     face = face.normalized()
     up = (up - face * up.dot(face)).normalized()
     side = up.cross(face)
+    uv = [(lb, b), (rb, b), (rt, t), (lt, t)]
+    if mirror:                                      # the outline is mirrored with the picture
+        uv = [(1 - rb, b), (1 - lb, b), (1 - lt, t), (1 - rt, t)]
+    q = [p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h) for u, v in uv]
     # no corner stands higher than the crown itself: seen edge-on it would be a spike against the sky
-    over = 0
-    for u, v in ((lb, b), (rb, b), (rt, t), (lt, t)):
-        q = p + side * ((u - 0.5) * w * (-1 if mirror else 1)) + up * ((0.5 - v) * h)
-        over = max(over, q.z - cr.roof(q.x, q.y) - 0.18)
-    p = p - Vector((0, 0, min(over, 0.75)))
-    want = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
+    over = min(0.75, max(0, max(k.z - cr.roof(k.x, k.y) - 0.18 for k in q)))
+    q = [k - Vector((0, 0, over)) for k in q]
+    return q, [((1 - u) if mirror else u, v) for u, v in uv], face
+
+
+def draw(g, cr, c):
+    """one leaf spray on a flat four-sided card (2 triangles) that looks along its face; up = the way the spray grows"""
+    q, uv, face = corners(cr, c)
+    x0, y0, x1, y1 = ATL["sprites"][c[0]]["rect"]
+    want = Vector((c[1].x - cr.c.x, c[1].y - cr.c.y, 0))
     want = want.normalized() if want.length > 0.2 else Vector((0, 0, 0))
-    ids, uvs, ns = [], [], []
-    for u, v in ((lb, b), (rb, b), (rt, t), (lt, t)):
-        q = p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h)
-        ids.append(g.add_v(q))
-        uvs.append((x0 + (x1 - x0) * ((1 - u) if mirror else u), 1 - (y0 + (y1 - y0) * v)))
+    ns = []
+    for k in q:
         # The mesh is single-sided (DoubleSided off): a leaf whose normal points away from the view, or square to it, washes
         # out white in Roblox (stage test, 24 Dec), so a normal bends towards the crown's own shape only a little
-        if look == "under":
+        if c[6] == "under":
             ns.append((want * 0.45 + face * 0.80).normalized())
         else:
-            hgt = max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
+            hgt = max(0.0, min(1.0, (k.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
             m = (want * 0.75 + Vector((0, 0, 0.20 + 0.40 * hgt))).normalized()
             ns.append((face * 0.75 + m * 1.25 * max(0.12, face.dot(m))).normalized())
-    if mirror:                                      # the outline is mirrored with the picture
-        ids2 = []
-        for (u, v) in ((1 - rb, b), (1 - lb, b), (1 - lt, t), (1 - rt, t)):
-            ids2.append((u, v))
-        for i, (u, v) in enumerate(ids2):
-            g.v[ids[i]] = p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h)
-            uvs[i] = (x0 + (x1 - x0) * (1 - u), 1 - (y0 + (y1 - y0) * v))
-    g.face(ids, uvs, ns)
+    g.face([g.add_v(k) for k in q], [(x0 + (x1 - x0) * u, 1 - (y0 + (y1 - y0) * v)) for u, v in uv], ns)
 
 
-def clump(g, r, cr, p, n, s):
-    """three crossed cards round p that look outwards (n), 58 degrees apart; on the roof they look all the way round. Hardly
+# ---- edge-on cards against the sky: found and turned
+CELL, GX, GY = 0.02, 150, 130
+
+
+class Views:
+    """the eye points: 16 round the tree at 13 m and 16 at 30 m (a car), 8 at 6 m (on foot); all look at the crown"""
+
+    def __init__(self):
+        e = [(d, 2 * math.pi * (k + o) / n) for d, n, o in ((13.3, 16, 0), (30, 16, 0.5), (6, 8, 0.25)) for k in range(n)]
+        self.eye = np.array([(d * math.cos(a), d * math.sin(a), 2.0) for d, a in e])
+        f = np.array([(0, 0, 8.0)]) - self.eye
+        self.f = f / np.linalg.norm(f, axis=1)[:, None]
+        r = np.cross(self.f, (0, 0, 1.0))
+        self.r = r / np.linalg.norm(r, axis=1)[:, None]
+        self.u = np.cross(self.r, self.f)
+
+    def cells(self, P):                                            # P (..., 3) -> index per view (views, ...), -1 = off
+        out = []
+        for e, f, r, u in zip(self.eye, self.f, self.r, self.u):
+            d = P - e
+            z = d @ f
+            x, y = np.floor(d @ r / np.maximum(z, 0.3) / CELL).astype(int) + GX // 2, np.floor(d @ u / np.maximum(z, 0.3) / CELL).astype(int) + GY // 2
+            i = x * GY + y
+            i[(x < 0) | (y < 0) | (x >= GX) | (y >= GY) | (z < 0.3)] = -1
+            out.append(i)
+        return np.array(out)
+
+
+def grid(n, m, shrink):
+    u, v = np.meshgrid(np.linspace(0.5 - shrink / 2, 0.5 + shrink / 2, n), np.linspace(0.5 - shrink / 2, 0.5 + shrink / 2, m))
+    return u.ravel(), v.ravel()
+
+
+def on_card(Q, u, v):
+    """points of the quads Q (n, 4, 3: bottom left, bottom right, top right, top left)"""
+    lo = Q[:, None, 0] + (Q[:, None, 1] - Q[:, None, 0]) * u[None, :, None]
+    hi = Q[:, None, 3] + (Q[:, None, 2] - Q[:, None, 3]) * u[None, :, None]
+    return lo + (hi - lo) * v[None, :, None]
+
+
+def comb(cr, cards, r, passes=4):
+    """turns every card that shows edge-on against the sky from somewhere; returns the count before and after"""
+    V = Views()
+    fu, fv = grid(12, 7, 0.80)
+    eu, ev = grid(5, 4, 1.0)
+    log = []
+
+    def facing(Q, F):
+        mid = Q.mean(1)
+        d = V.eye[:, None] - mid[None]
+        return (d / np.linalg.norm(d, axis=2)[..., None] * F[None]).sum(2)
+
+    def score(Q, F, cover):
+        """per card: how much of it hangs in the sky while it is seen nearly edge-on, summed over the views"""
+        D = facing(Q, F)
+        I = V.cells(on_card(Q, eu, ev))
+        k = np.arange(len(V.eye))[:, None, None]
+        bare = (cover[k, np.maximum(I, 0)] == 0) & (I >= 0)
+        return (bare.mean(2) * ((D > 0) & (D < 0.42))).sum(0)
+
+    for it in range(passes + 1):
+        G = [corners(cr, c) for c in cards]
+        Q = np.array([[tuple(k) for k in g[0]] for g in G])
+        F = np.array([tuple(g[2]) for g in G])
+        D = facing(Q, F)
+        I = V.cells(on_card(Q, fu, fv))
+        cover = np.zeros((len(V.eye), GX * GY), np.int32)
+        for v in range(len(V.eye)):
+            i = I[v][D[v] > 0.45].ravel()
+            np.add.at(cover[v], i[i >= 0], 1)
+        sc = score(Q, F, cover)
+        log.append(int((sc > 0.25).sum()))
+        if it == passes:
+            break
+        for i in np.argsort(-sc):
+            if sc[i] < 0.12:
+                break
+            c = cards[i]
+            az, el = math.atan2(c[2].y, c[2].x), math.asin(max(-1, min(1, c[2].normalized().z)))
+            tries = []
+            for _ in range(18):
+                a, e = az + r.uniform(-1.0, 1.0), el + r.uniform(-0.35, 0.35)
+                lim = (-1.05, -0.45) if c[6] == "under" else (-0.55, 0.16)
+                e = max(lim[0], min(lim[1], e))
+                face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
+                up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
+                inw = Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0.06))
+                tries.append([c[0], c[1] + inw - Vector((0, 0, r.choice((0, 0.15, 0.3)))), face, up, c[4], c[5], c[6]])
+            T = [corners(cr, t) for t in tries]
+            ts = score(np.array([[tuple(k) for k in t[0]] for t in T]), np.array([tuple(t[2]) for t in T]), cover)
+            k = int(np.argmin(ts))
+            if ts[k] < sc[i] * 0.8:
+                cards[i] = tries[k]
+    return log
+
+
+def clump(cards, r, cr, p, n, s):
+    """three crossed cards round p that look outwards (n), two of them 46 degrees left and right; on the roof they look all the way round. Hardly
     any roll: a rolled card seen edge-on sticks its far corner out of the crown as a spike; a level one stays behind the
     dome-shaped card that crosses it"""
     roof = n.z > 0.80
     az = math.atan2(n.y, n.x) + r.uniform(-0.35, 0.35) if not roof else r.uniform(0, 6.28)
     k = r.uniform(0.94, 1.06)
+    odd = r.choice((-1, 1))
     for j in (-1, 0, 1):
-        a = az + j * math.radians(120 if roof else 58) + r.uniform(-0.17, 0.17)
-        el = math.radians((26 if roof else -20 + 42 * max(0.0, n.z)) + r.uniform(-8, 8))
+        a = az + (j * math.radians(120) if roof else math.radians((-46, 22 * odd, 46)[j + 1])) + r.uniform(-0.14, 0.14)
+        el = math.radians((9 if roof else -20 + 30 * max(0.0, n.z)) + r.uniform(-7, 7))     # (from the road one always looks up)
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
         up = Vector((0, 0, -1 if n.z < -0.08 else 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.13, 0.13)   # (the hem hangs)
         if n.z < (-0.08 if s["top_s"][0][0] == "f" else 0.05):
@@ -233,11 +329,10 @@ def clump(g, r, cr, p, n, s):
         else:
             names = s["top_s"] if j == 0 or r.random() < 0.65 else s["edge_s"]
         q = p + face * r.uniform(0.05, 0.22) + Vector((0, 0, r.uniform(-0.12, 0.10) - (0.12 if j == 0 else 0)))
-        card(g, r.choice(names), q, face, up, k * (0.94 if j == 0 else 1), cr, r.random() < 0.5)
-    return 3
+        cards.append([r.choice(names), q, face, up, k * (0.94 if j == 0 else 1), r.random() < 0.5, "out"])
 
 
-def ceiling(g, r, cr, s, step):
+def ceiling(cards, r, cr, s, step):
     """the shaded underside: cards tilted 30-55 degrees out of the flat layer, every way round, so that few of them are
     edge-on from eye height and the middle of the crown closes"""
     cand = []
@@ -247,15 +342,13 @@ def ceiling(g, r, cr, s, step):
             p = c + Vector((math.cos(a) * rad * q, math.sin(a) * rad * q, rad * cr.flat * (r.uniform(-0.32, 0.12) - 0.10 * (1 - q))))
             cand.append((p, li))
     r.shuffle(cand)
-    kept = spread(cand, step)
-    for p, li in kept:
+    for p, li in spread(cand, step):
         a = r.uniform(0, 6.28)
         el = math.radians(-90 + r.uniform(30, 55))
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
         # (the spray grows down the slope: its ragged tips hang lowest, its straight stalk side is up in the crown)
         up = -Vector((math.cos(a), math.sin(a), 0.5)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.5, 0.5)
-        card(g, r.choice(s["low_s"]), p, face, up, r.uniform(0.96, 1.08), cr, r.random() < 0.5, look="under")
-    return len(kept)
+        cards.append([r.choice(s["low_s"]), p, face, up, r.uniform(0.96, 1.08), r.random() < 0.5, "under"])
 
 
 def limbs_of(s, r, cr):
@@ -326,27 +419,29 @@ def build(name):
     seed = r.random()
 
     def leaves(step):
-        g, q = Geo(), random.Random(seed)
-        n = 0
+        q, cards = random.Random(seed), []
         for p, d in ends:                                          # no limb or branch ends in the air
-            n += clump(g, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s)
-        n += ceiling(g, q, cr, s, step * s.get("ceil", CEIL))
+            clump(cards, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s)
+        ceiling(cards, q, cr, s, step * s.get("ceil", CEIL))
         for p, nn, li in spread(cand, step):
-            n += clump(g, q, cr, p - nn * 0.35, nn, s)
-        return g, n
+            clump(cards, q, cr, p - nn * 0.35, nn, s)
+        return cards
     lo, hi = 0.7, 3.0                                             # as many leaves as the budget allows
     for _ in range(9):
         mid = (lo + hi) / 2
-        g, n = leaves(mid)
-        lo, hi = (lo, mid) if g.tris() + wood.tris() <= MAX_TRIS else (mid, hi)
-    g, n = leaves(hi)
+        lo, hi = (lo, mid) if 2 * len(leaves(mid)) + wood.tris() <= MAX_TRIS else (mid, hi)
+    cards = leaves(hi)
+    print(name, "cards seen edge-on against the sky, per pass:", comb(cr, cards, random.Random(5)))
+    g = Geo()
+    for c in cards:
+        draw(g, cr, c)
     o = len(wood.v)
     wood.v += g.v
     wood.c += g.c
     wood.f += [[i + o for i in f] for f in g.f]
     wood.uv += g.uv
     wood.n += g.n
-    return wood, n, len(cr.lobes)
+    return wood, len(cards), len(cr.lobes)
 
 
 FAR_TOP, FAR_LOW = 0.84, 0.50                      # shade of a far tier, top and hem (matched to the near trees at 500 studs)
