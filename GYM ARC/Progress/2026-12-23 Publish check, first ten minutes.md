@@ -1,3 +1,26 @@
+# FINAL CHECK, finished (24 Dec, 06:26 to 06:45 UTC): READY, publish v4828
+
+**READY. No blocker. The version to publish is v4828**, which is v4826 with FreshPlayer off. The Studio save button said "nothing to save" because Team Create had it already; Roblox's own version list shows v4828 at 06:34:00 UTC, after FreshPlayer went off (v4827 at 06:21:42 was the place saving itself after it was opened, before my Plays).
+
+**Nobody presses Play in GYM ARC until the owner has published:** with FreshPlayer off a Play writes real saves.
+
+| Last open points | Result |
+|---|---|
+| PC size: title, HUD, lift, reps, Stop, Inventory | whole, nothing cut or covered |
+| Gold, respawn, every frame on film | body back 0.5 s after the old one is gone, in clothes; gold 1.4 s later; never bare |
+| Gym Buddy + orange "You can afford" bar, PC | both readable, card at the bottom, bar at the top |
+| Same on iPhone 16 Pro | card at the top; the bar came up while it was there and stayed hidden |
+| Script errors | 0 on server and client in the PC Play; 0 on the client in the phone Play |
+
+New SMALL: on a phone the orange bar's 6 s run out behind the Gym Buddy card, so the player never sees that note (the next one can come 5 min later).
+Not a fault: the camera stood still after a trainer reveal; Studio's log shows my test tool put it back, without the tool it is right.
+
+Not tested: two players, a real phone, a real purchase, a real player's old save, Auto for an owner, what happens after Roblox's own Favorite and Notification windows.
+
+Receipt: Goal: is the frozen version fit to publish | Check: bare for 0.3 s after a respawn on v4819, never bare now, also in gold | Verified by: onboarding, not the authors | Buffer: 1 line added | 3D gate: no 3D
+
+---
+
 # FINAL CHECK of the frozen v4826 (24 Dec, 00:20 to 00:58 UTC): NOT FINISHED
 
 **No blocker found. Not READY yet:** the Studio with GYM ARC stopped at 00:58:13 UTC (07:28 PC clock) with "Device removed (0x887a0007)", a reset of the PC's graphics card. The owner has to press OK and open GYM ARC again. Nothing was edited or saved by me. Test* flags were cleared in Edit before it stopped; FreshPlayer is still ON in the place.
