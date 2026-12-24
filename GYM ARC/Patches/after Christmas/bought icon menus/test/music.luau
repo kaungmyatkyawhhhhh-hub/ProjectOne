@@ -21,9 +21,9 @@ local function phone(width, pillX, pillY)
 	function me:GetAttribute(k) return attributes[k] end
 	function me:SetAttribute(k, v) if attributes[k] ~= v then attributes[k] = v if watch[k] then watch[k].fire() end end end
 	function me:GetAttributeChangedSignal(k) watch[k] = watch[k] or signal() return watch[k] end
-	local icons = {}
+	local icons, hud = {}, { Coins = true, Level = true }
 	local Icon = { new = function()
-		local i = { events = {}, isSelected = false, widget = { Parent = true, AbsolutePosition = V2.new(pillX, pillY), AbsoluteSize = V2.new(44, 44) } }
+		local i = { events = {}, isSelected = false, widget = { Parent = true, AbsolutePosition = V2.new(pillX, pillY), AbsoluteSize = V2.new(44, 44), GetPropertyChangedSignal = function() return signal() end } }
 		for _, n in { "setOrder", "setImage", "setLabel", "oneClick", "setMenu", "setImageScale", "setEnabled" } do i[n] = function(self) return self end end
 		function i:setName(n) i.name = n icons[n] = i return i end
 		function i:bindEvent(n, fn) i.events[n] = i.events[n] or {} table.insert(i.events[n], fn) return i end
@@ -31,12 +31,12 @@ local function phone(width, pillX, pillY)
 		function i:select() i.isSelected = true i:fire("selected") end
 		function i:deselect() i.isSelected = false i:fire("deselected") end
 		return i
-	end }
+	end, getIcon = function(n) return { setEnabled = function(_, on) hud[n] = on end } end }
 	local volume = 1
 	local Audio = { GetVolumes = function() return volume, 1 end, NowPlaying = function() return nil end, GetStation = function() return "Phonk" end, SetStation = function() end, Skip = function() end, VolumesChanged = { Event = signal() }, TrackChanged = { Event = signal() } }
 	function Audio.SetVolumes(v) volume = v Audio.VolumesChanged.Event.fire() end
 	local card = { AbsoluteSize = V2.new(236, 42) }
-	local gui = { AbsoluteSize = V2.new(width, 390) }
+	local gui = setmetatable({}, { __index = function(t, k) if k == "AbsoluteSize" then return if rawget(t, "Enabled") then V2.new(width, 390) else V2.new(800, 600) end end }) -- (as in Roblox: off = a made-up size)
 	local slide
 	local Kit = { Card = function() return card end, OnScale = function() end, Text = function() return {} end, Slider = function(_, fn) slide = fn return {}, function() end end }
 	local value = { UI = { TopBar = { Style = function(i) return i end, Icon = Icon }, Kit = Kit }, Audio = Audio, Config = { Sounds = {}, UI = { Glyphs = {} }, GlowUI = { On = function() return false end } } }
@@ -55,7 +55,7 @@ local function phone(width, pillX, pillY)
 		require = function() return { LayoutMode = function() return "phone" end } end, script = { Parent = {} }, gui = column, geneticsUp = false, coverOpen = function() return false end, liftHidden = function() return false end, Players = { LocalPlayer = me }, idle = {}, tutorialHid = false, Theme = {} }
 	local top = luau.load(between("TopBar", "local function refreshVisible()", "-- (6 Dec, owner screenshot: the CANDY CANES pill") .. "\nreturn refreshVisible", { environment = env2, injectGlobals = true })()
 	local right = luau.load(between("RightColumn", "	local function refreshCovered()", "	-- (hidden behind the main menu:") .. "\nreturn refreshCovered", { environment = env2, injectGlobals = true })()
-	return { music = icons.Music, icons = icons, card = card, tiles = tiles, column = column, look = function() top() right() end, late = function() local list = delays delays = {} for _, d in list do if d[1] == 8 then d[2]() end end end, slide = function(v) slide(v) end }
+	return { music = icons.Music, icons = icons, card = card, tiles = tiles, column = column, hud = hud, look = function() top() right() end, late = function() local list = delays delays = {} for _, d in list do if d[1] == 8 then d[2]() end end end, slide = function(v) slide(v) end }
 end
 for _, size in { { 667, 480 }, { 844, 610 }, { 1024, 700 } } do
 	local p = phone(size[1], size[2], 8)
@@ -64,11 +64,13 @@ for _, size in { { 667, 480 }, { 844, 610 }, { 1024, 700 } } do
 	p.music:select()
 	p.look()
 	say(not p.tiles.Enabled and not p.column.Enabled, size[1] .. ": both step aside while the row is open")
+	say((p.hud.Coins == false and p.hud.Level == false) == (size[1] < 1000), size[1] .. ": coins and EXP give the row their room only on a phone")
 	local x = p.card.Position.X.Offset
 	say(x >= 8 and x + 236 <= size[1] - 8, size[1] .. ": the volume card is on the screen (" .. x .. " to " .. x + 236 .. ")")
 	p.music:deselect()
 	p.look()
 	say(p.tiles.Enabled and p.column.Enabled, size[1] .. ": both come back when it folds")
+	say(p.hud.Coins and p.hud.Level, size[1] .. ": coins and EXP come back too")
 	p.music:select()
 	p.late()
 	p.look()

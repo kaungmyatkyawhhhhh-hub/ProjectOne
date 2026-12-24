@@ -17,13 +17,24 @@ local function stayOpen()
 end
 for _, icon in ipairs({ back, play, nextIcon, station }) do icon:bindEvent("selected", stayOpen) end
 Audio.VolumesChanged.Event:Connect(function() if main.isSelected then stayOpen() end end)
+-- (a phone: NEXT and the station stood past the screen's edge, so the coins and EXP pills give the row their room)
+local function others(on: boolean)
+	if on == false and not narrow() then return end
+	for _, name in ipairs({ "Coins", "Level" }) do
+		local icon = Icon.getIcon(name)
+		if icon then icon:setEnabled(on and (name == "Level" or Players.LocalPlayer:GetAttribute("WindowOpen") ~= true)) end
+	end
+end
+main.widget:GetPropertyChangedSignal("AbsolutePosition"):Connect(function() if volGui.Enabled then placeVolume() end end) -- (the pill slides to its new place)
 main:bindEvent("selected", function()
 	local cam = workspace.CurrentCamera
 	if cam and cam.ViewportSize.X < 1200 then Players.LocalPlayer:SetAttribute("MusicOpen", true) end
+	others(false)
 	stayOpen()
+	volGui.Enabled = true -- (first: a layer that is off gives a wrong screen size)
 	showVolume()
 ]] },
-		{ "main:bindEvent(\"deselected\", function()\n", "main:bindEvent(\"deselected\", function()\n	Players.LocalPlayer:SetAttribute(\"MusicOpen\", nil)\n" },
+		{ "main:bindEvent(\"deselected\", function()\n", "main:bindEvent(\"deselected\", function()\n	Players.LocalPlayer:SetAttribute(\"MusicOpen\", nil)\n	others(true)\n" },
 	} },
 	{ S.UI.TopBar, {
 		{ "	if tileGui then tileGui.Enabled = on and not lift end\n", "	if tileGui then tileGui.Enabled = on and not lift and me:GetAttribute(\"MusicOpen\") ~= true end -- (the phone's music row is open)\n" },

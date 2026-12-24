@@ -85,8 +85,8 @@ function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number
 		else
 			local first = if words then words[1] else name
 			local two = string.find(first, " ", 1, true) ~= nil and #first > 9
-			M.Text(face, first, if two then 21 else 24, 107, (if two then 8 else 22) + mid, 122, nil, nil, if two then { TextWrapped = true, Size = UDim2.fromOffset(122, 52) } else nil)
-			if words then M.Text(face, words[2], 17, 107, 55 + mid, 122)
+			M.Text(face, first, if two then 21 else 23, 108, (if two then 8 else 22) + mid, 116, nil, nil, if two then { TextWrapped = true, Size = UDim2.fromOffset(116, 52) } else nil)
+			if words then M.Text(face, words[2], 16, 108, 55 + mid, 116)
 			else M.Text(face, line, 14.5, 108, (if two then 60 else 52) + mid, 120, C.White, nil, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(120, 38) }) end
 		end
 	elseif words and words[3] then

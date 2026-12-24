@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026, v4849 (saved, not published): the bright menu look, with rays (gui-modern)
+- **Decision (owner):** "with rays". `IconSkin` on, rays and dots on.
+- **Decision (measured, as told to the owner):** the VIP card shows your live character (`IconLive` on): 59.5 against 59.1 frames a second at graphics 1; 60 moving copies cost nothing measurable. It is the second allowed ViewportFrame, after My Body.
+- **Where:** `Shared/UI/IconMenus`, `Config/GlowUI`, `MusicPlayerClient`. How it was checked: `Progress/2026-12-24 Bright menu look in the game v4849.md`.
+- **Don't:** add more live characters to menus; turn the coins and EXP pills back on while the phone's music row is open (the row has no room).
+
 ## 24 Dec 2026 (offline): the open music row on a phone folds by itself (gui-modern)
 - **Decision:** while the row is open on a screen under 1200 px, the tiles and the growth card step aside; after 8 s without a tap it folds.
 - **Reason:** the row covered them. Without the folding, a forgotten row would hide the growth card for good.
