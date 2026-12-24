@@ -124,7 +124,7 @@ end
 local function preview(parent: Instance, it: Flex.Item, w: number, h: number)
 	-- (a soft light behind the dark stand, as behind the cars and houses)
 	local gw, gh = math.floor(w * 0.96), math.floor(h * 1.02)
-	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 4 + h / 2), Size = UDim2.fromOffset(gw, gh), ZIndex = 3, Parent = parent })
+	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.6, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 4 + h / 2), Size = UDim2.fromOffset(gw, gh), ZIndex = 3, Parent = parent })
 	glow.SliceScale = math.min(gw, gh) / 114
 	local vp = new("ViewportFrame", {
 		BackgroundTransparency = 1,
