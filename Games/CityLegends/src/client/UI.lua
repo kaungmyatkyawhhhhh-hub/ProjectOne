@@ -1240,7 +1240,7 @@ local function buildSideButtons()
 	local size, gap = if touch then 52 else 92, if touch then 9 else 24
 	local column = Pack.scaled({
 		Name = "SideButtons",
-		Position = if touch then UDim2.fromOffset(14, 6) else UDim2.fromOffset(36, 20),
+		Position = if touch then UDim2.fromOffset(14, 6) else UDim2.fromOffset(36, 32),
 		Size = if touch then UDim2.fromOffset(size * 4 + gap * 3, size) else UDim2.fromOffset(size, size * 4 + gap * 3),
 		Parent = hud,
 	}, nil, Pack.topInset())

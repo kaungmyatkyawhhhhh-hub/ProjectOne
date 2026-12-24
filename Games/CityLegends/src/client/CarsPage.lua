@@ -143,7 +143,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local statY = bigH - pad - btnH - q(74, 42)
 
 		-- the car, behind the words, with a light behind it
-		local top = q(58, 22)
+		local top = q(98, 22)
 		local look = data.Customs and data.Customs[car.id]
 		local paint = look and look.paint
 		local mid = UDim2.fromOffset(bigW / 2, top + (statY - top) * 0.52)
