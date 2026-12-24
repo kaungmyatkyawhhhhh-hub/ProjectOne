@@ -243,7 +243,7 @@ function M.Grow(face: Frame, picture: string)
 		-- (your Roblox head picture, never a live copy of the body: a copy taken before the clothes had loaded showed a bare chest)
 		M.Icon(face, picture, 0, 0, 62, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0) })
 	end
-	local word = M.Text(face, "", 19, 72, 7, 90, nil, LEFT, { Name = "Word" })
+	local word = M.Text(face, "", 19, 72, 7, if skin then 82 else 90, nil, LEFT, { Name = "Word" })
 	local big = M.Text(face, "", if skin then 28 else 26, 0, 6, if skin then 71 else 66, if skin then M.Color.Coin else M.Color.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, if skin then 3 else 4) })
 	local todo = M.Text(face, "", 15.5, 72, 32, 162, M.Color.Warm, LEFT, { Name = "Needs" }) -- (what to train: "Needs legs")
 	local set
@@ -1468,6 +1468,7 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	if M.Skin() then
 		M.Slot(face, SLOT[boostId or ""] or C.Blue)
 		count.TextStrokeTransparency = 1
+		count.ZIndex = 30001 -- (over the picture)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
 	end
 	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
