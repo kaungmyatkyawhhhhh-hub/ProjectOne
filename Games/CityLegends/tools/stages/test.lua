@@ -80,7 +80,8 @@ local me, h = R.player, nil
 local call = { }
 R.remotes = R.remotes
 Levels.init({ remote = function(class, name) local r = { FireClient = function() end } if name == "CarCall" then call = r end return r end, getCar = function() end, note = function() end })
-local function ask(what, a) return call.OnServerInvoke(me, what, a) end
+-- (a finger is slower than the server's half second between two buys: the clock runs on before each one)
+local function ask(what, a) if not onSave then R.run(0.6) end return call.OnServerInvoke(me, what, a) end
 local car = "toyoka_ae86"
 P.Owned[car] = true
 P.Cash = 1e7
