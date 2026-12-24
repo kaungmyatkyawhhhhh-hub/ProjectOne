@@ -231,10 +231,10 @@ CELL, GX, GY = 0.02, 150, 130
 
 
 class Views:
-    """the eye points: 16 round the tree at 13 m and 16 at 30 m (a car), 8 at 6 m (on foot); all look at the crown"""
+    """the eye points: 24 round the tree at 14 m and 16 at 30 m (a car), 8 at 6 m (on foot); all look at the crown"""
 
     def __init__(self):
-        e = [(d, 2 * math.pi * (k + o) / n) for d, n, o in ((13.3, 16, 0), (30, 16, 0.5), (6, 8, 0.25)) for k in range(n)]
+        e = [(d, 2 * math.pi * (k + o) / n) for d, n, o in ((14, 24, 0), (30, 16, 0.5), (6, 8, 0.25)) for k in range(n)]
         self.eye = np.array([(d * math.cos(a), d * math.sin(a), 2.0) for d, a in e])
         f = np.array([(0, 0, 8.0)]) - self.eye
         self.f = f / np.linalg.norm(f, axis=1)[:, None]
@@ -294,20 +294,33 @@ def comb(cr, cards, r, most, passes=8):
         bare = ((cover[np.maximum(I, 0) + row * (GX * GY)] == 0) & (I >= 0)).mean(2)
         return (bare * ((D > 0) & (D < 0.42)) + 2.4 * np.maximum(0, bare - 0.45) * (D >= 0.42)).sum(0)
 
-    for it in range(passes + 1):
+    def measure():
+        """each card against the others"""
         Q, D = shape(cards)
         I = splat(Q, D)
         cover = np.zeros(n * GX * GY, np.int32)
         np.add.at(cover, I[I >= 0], 1)
         sc = np.zeros(len(cards))
         own = [I[:, i][I[:, i] >= 0] for i in range(len(cards))]
-        for i in range(len(cards)):                                 # each card against the others
+        for i in range(len(cards)):
             np.subtract.at(cover, own[i], 1)
             sc[i] = score(Q[i:i + 1], D[:, i:i + 1], cover)[0]
             np.add.at(cover, own[i], 1)
+        return cover, own, sc
+
+    for it in range(passes + 1):
+        cover, own, sc = measure()
         log.append(int((sc > 0.6).sum()))
-        worst = [i for i in np.argsort(-sc) if cards[i][6] not in ("end", "top")]     # (a branch end always keeps its leaves)
-        if it == passes:
+        worst = [i for i in np.argsort(-sc) if cards[i][6] != "top"]
+        if it == passes:                                            # what is still a needle or an ear goes
+            for _ in range(4):
+                out = [i for i in np.argsort(-sc)[:12] if sc[i] > 0.7]
+                if not out:
+                    break
+                for i in sorted(out, reverse=True):
+                    del cards[i]
+                cover, own, sc = measure()
+            log.append(int((sc > 0.6).sum()))
             break
         gone = set(worst[:max(0, math.ceil((len(cards) - most) / max(1, 5 - it)))]) if it else set()
         for i in np.argsort(-sc):
@@ -320,14 +333,13 @@ def comb(cr, cards, r, most, passes=8):
                 np.subtract.at(cover, own[i], 1)
                 continue
             az, el = math.atan2(c[2].y, c[2].x), math.asin(max(-1, min(1, c[2].normalized().z)))
-            end = c[6] == "end"
             lim = (-1.05, -0.45) if c[6] == "under" else (-0.55, 0.16)
             tries = [c]
             for _ in range(26):
                 a, e = az + r.uniform(-1.0, 1.0), max(lim[0], min(lim[1], el + r.uniform(-0.35, 0.35)))
                 face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
                 up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
-                move = Vector((0, 0, -r.choice((0, 0, 0.2)))) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.10)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.5))))
+                move = Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.10)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.5))))
                 tries.append([c[0], c[1] + move, face, up, c[4], c[5], c[6]])
             np.subtract.at(cover, own[i], 1)
             q, d = shape(tries)
@@ -426,7 +438,7 @@ def shade(cards, r, cr, s):
         mid = (lo + hi) / 2
         lo, hi = (lo, mid) if len(spread(cand, mid)) <= SHADE_CARDS else (mid, hi)
     for p, li in spread(cand, hi):
-        a, el = math.atan2(p.y - cr.c.y, p.x - cr.c.x) + r.uniform(-0.8, 0.8), math.radians(r.uniform(58, 80))
+        a, el = math.atan2(p.y - cr.c.y, p.x - cr.c.x) + r.uniform(-0.8, 0.8), math.radians(r.uniform(88, 90))      # (tilted ones show as pale lines from far away)
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
         b = r.uniform(0, 6.28)
         cards.append([r.choice(s["top_s"]), p, face, Vector((math.cos(b), math.sin(b), 0)), 1.6, r.random() < 0.5, "top"])
