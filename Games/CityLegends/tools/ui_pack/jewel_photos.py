@@ -211,7 +211,7 @@ def lens(name, top, low, z0, z1, mirror, coat=0.10):
 def leather(name, c):
     """alligator strap: square scales with dark furrows"""
     nt, node, link, b, _ = nodes(name)
-    uv, vo, rp, bp = node('ShaderNodeUVMap'), node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE', distance='CHEBYCHEV') if False else node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'), node('ShaderNodeValToRGB'), node('ShaderNodeBump')
+    uv, vo, rp, bp = node('ShaderNodeUVMap'), node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'), node('ShaderNodeValToRGB'), node('ShaderNodeBump')
     link(uv.outputs[0], vo.inputs['Vector'])
     vo.inputs['Scale'].default_value = 1
     vo.inputs['Randomness'].default_value = 0.45
@@ -567,17 +567,13 @@ def basket(r, n, mat, a0=0.0, w=0.075, sx=1, sy=1, rails=(-0.30, -0.60)):
     return out
 
 
-def halo(r, n, d, mat, ice='ice', z=0.0, sx=1, sy=1, bead=True):
-    """a ring of small stones of diameter d in a metal channel, middle line at radius r"""
-    out = [put(lathe([(r - d * 0.62, z - d * 0.9), (r + d * 0.60, z - d * 0.9), (r + d * 0.66, z - 0.1 * d), (r + d * 0.62, z + d * 0.12), (r + d * 0.50, z + d * 0.10), (r + d * 0.46, z - d * 0.05), (r - d * 0.46, z - d * 0.05), (r - d * 0.50, z + d * 0.10), (r - d * 0.62, z + d * 0.12)], mat, 120, closed=True), S(sx, sy, 1))]
-    pts, _, _ = even([(r * cos(2 * pi * i / 720) * sx, r * sin(2 * pi * i / 720) * sy, 0) for i in range(720)], n)
-    for i, p in enumerate(pts):
-        out.append(gem('small', ice, d * 0.48, T(p.x, p.y, z + d * 0.02) @ R('Z', i * 29)))
-    if bead:
-        for sg in (1, -1):
-            q, _, _ = even([((r + sg * d * 0.42) * cos(2 * pi * (i + 0.5 / n * 720) / 720) * sx, (r + sg * d * 0.42) * sin(2 * pi * (i + 0.5 / n * 720) / 720) * sy, 0) for i in range(720)], n)
-            out += copies(ball(d * 0.10, mat, seg=12), [T(p.x, p.y, z + d * 0.14) for p in q])
-    return out
+def halo(r, n, d, mat, ice='ice', z=0.0):
+    """a ring of n small stones of diameter d in a metal channel, its middle line at radius r, little beads between them"""
+    prof = [(-0.62, -0.9), (0.60, -0.9), (0.66, -0.1), (0.62, 0.12), (0.50, 0.10), (0.46, -0.05), (-0.46, -0.05), (-0.50, 0.10), (-0.62, 0.12)]
+    lathe([(r + d * x, z + d * y) for x, y in prof], mat, 120, closed=True)
+    for i in range(n):
+        gem('small', ice, d * 0.48, R('Z', 360 / n * i) @ T(r, 0, z + d * 0.02) @ R('Z', i * 29))
+    copies(ball(d * 0.10, mat, seg=12), [R('Z', 360 / n * (i + 0.5)) @ T(r + sg * d * 0.42, 0, z + d * 0.14) for i in range(n) for sg in (1, -1)])
 
 
 # ---------------------------------------------------------------- necklaces
@@ -646,9 +642,7 @@ def p_pendant_legend():
     halo(r * 1.27, 24, 0.115, 'gold', z=-0.05)
     torus(r * 1.46, 0.018, 'gold', -0.06)
     lathe([(0.1, -0.30), (r * 1.1, -0.18), (r * 1.4, -0.12)], 'gold_d', 96)
-    put(gem('round', 'ice', 0.085), T(0, r * 1.62, -0.02))
-    put(halo(0.10, 1, 0.01, 'gold', bead=False)[:1], T(0, r * 1.62, -0.02))
-    put(torus(0.095, 0.020, 'gold'), T(0, r * 1.62, -0.04))
+    set_stone('round', 'ice', 'gold', 0.080, T(0, r * 1.62, -0.06))
     put(new(b), T(0, -d - 0.02, -h - r * 1.86 * 1.2) @ FRONT @ S(1.2))
     bail(-h + 0.01, -d, 'gold')
     return dict(az=-8, el=6, floor=False, room=0.9)
@@ -777,18 +771,17 @@ def bracelet(kind, mat, n=25, w0=0.98, w1=0.80, ice=None):
         h = 0.13
         if kind == 'president':  # half-round pieces, the middle one polished
             for x, ww, m in ((0, 0.42, mat), (-0.355, 0.285, mat + '_s'), (0.355, 0.285, mat + '_s')):
-                put(sweep([(x * w - ww * w / 2, 0, 0), (x * w - ww * w / 2 + 0.02, 0, 0), (x * w + ww * w / 2 - 0.02, 0, 0), (x * w + ww * w / 2, 0, 0)], lambda q: 1 if 0.05 < q < 0.95 else 0.86, m, shape=[(h * 0.85 * cos(a), p_ * 0.49 * sin(a)) for a in [2 * pi * j / 28 for j in range(28)]], smooth=50, up=(0, 0, 1)), Matrix())
+                sweep([(x * w - ww * w / 2, 0, 0), (x * w - ww * w / 2 + 0.02, 0, 0), (x * w + ww * w / 2 - 0.02, 0, 0), (x * w + ww * w / 2, 0, 0)], lambda q: 1 if 0.05 < q < 0.95 else 0.86, m, shape=[(h * 0.85 * cos(a), p_ * 0.49 * sin(a)) for a in [2 * pi * j / 28 for j in range(28)]], smooth=50, up=(0, 0, 1))
         else:
-            half = (i % 1) * 0
             for x, ww, m in ((0, 0.40, mat if kind == 'polished' or ice else mat + '_s'), (-0.35, 0.29, mat + '_s' if not ice else mat), (0.35, 0.29, mat + '_s' if not ice else mat)):
-                put(box(ww * w, p_ * 0.94, h * (1.12 if x == 0 else 1.0), m, 0.022), T(x * w, half, 0))
+                put(box(ww * w, p_ * 0.94, h * (1.12 if x == 0 else 1.0), m, 0.022), T(x * w, 0, 0))
             if ice:
                 for x in (-0.12, 0, 0.12):
                     for y in (-0.25, 0.25):
                         gem('small', ice, 0.056, T(x * w * 1.05, y * p_, h * 0.58))
         a = frame_at(p, t, V((0, p.y, p.z + 1.0)))
         # frame_at has x along the path: the row lies across it
-        put(new(k), a @ R('Z', 90 if True else 0))
+        put(new(k), a @ R('Z', 90))
 
 
 def strap(mat='croc', w0=0.98, w1=0.78):
@@ -828,8 +821,8 @@ def lugs(mat, w=0.50, t=0.17):
             sweep(p, lambda q: 1.12 - 0.40 * q, mat, shape=[(x, y) for x, y in rrect(t, t * 1.25, 0.035)], smooth=35, up=(0, 0, 1))
 
 
-def case(mat, satin=None):
-    lathe([(0, -0.30), (0.80, -0.30), (0.94, -0.20), (0.985, -0.10), (0.985, 0.03), (0.95, 0.075), (0.80, 0.075), (0.77, 0.0), (0, -0.02)], satin or mat, 160)
+def case(mat):
+    lathe([(0, -0.30), (0.80, -0.30), (0.94, -0.20), (0.985, -0.10), (0.985, 0.03), (0.95, 0.075), (0.80, 0.075), (0.77, 0.0), (0, -0.02)], mat, 160)
 
 
 def wcrown(mat, guard=True, r=0.115):
@@ -865,7 +858,7 @@ def dial_glass(r=0.77, z=0.17, dome=0.035):
 def p_watch_diver():
     """a steel diver: black ceramic bezel with a minute scale, lume dots, three-row bracelet"""
     case('steel_')
-    lugs('steel_s' if False else 'steel_')
+    lugs('steel_')
     bracelet('oyster', 'steel_')
     wcrown('steel_')
     # bezel: a fluted rim and the ceramic ring with its scale
@@ -1029,7 +1022,7 @@ def p_watch_tourbillon():
 
 
 # ---------------------------------------------------------------- rings (the finger goes through along y, the stone on top)
-def shank(mat, ri=0.80, th=lambda q: 0.15, wd=lambda q: 0.20, n=160, m=28, round_=2.6, gap=0):
+def shank(mat, ri=0.80, th=lambda q: 0.15, wd=lambda q: 0.20, n=160, m=28, round_=2.6):
     """a band: th / wd = thickness and half width at q (1 = top, 0 = bottom)"""
     vs, fs = [], []
     for i in range(n):
@@ -1213,7 +1206,6 @@ def shades(mat, lensmat, outline, wire=0.026, cx=0.62, brow=False):
         arm = spline([(sg * (x1 + 0.082), y1, z1 - 0.12), (sg * (x1 + 0.085), y1 + 0.005, z1 - 0.5), (sg * (x1 + 0.055), y1, z1 - 0.90), (sg * (x1 + 0.02), y1 - 0.06, z1 - 1.14), (sg * (x1 - 0.02), y1 - 0.28, z1 - L)], 16)
         sweep(arm, 1, mat, shape=[(y, x) for x, y in rrect(0.034 if not brow else 0.045, 0.062 if not brow else 0.11, 0.014)], smooth=40, up=(0, 1, 0))
         sweep(arm[38:], lambda t: 0.047 if t > 0.03 else 0.036, 'horn' if not brow else 'black_', seg=16, smooth=60)
-    return outline
 
 
 AVIATOR = [(-0.44, 0.27), (-0.20, 0.375), (0.14, 0.385), (0.43, 0.31), (0.53, 0.08), (0.49, -0.24), (0.31, -0.53), (0.02, -0.62), (-0.24, -0.46), (-0.40, -0.10)]
@@ -1222,7 +1214,7 @@ AVIATOR = [(-0.44, 0.27), (-0.20, 0.375), (0.14, 0.385), (0.43, 0.31), (0.53, 0.
 def p_shades_gold():
     """gold aviators: drop-shaped lenses, brown fading to amber, a double bridge"""
     shades('gold', 'lens_brown', closed_spline(AVIATOR))
-    top = [(x, 0.375 - 0.10 * (x / 0.55) ** 4 * 0.2 + 0.0, wrap_z(x, 0.37) + 0.012) for x in np.linspace(-0.46, 0.46, 24)]
+    top = [(x, 0.375 - 0.02 * (x / 0.55) ** 4, wrap_z(x, 0.37) + 0.012) for x in np.linspace(-0.46, 0.46, 24)]
     sweep(top, 0.022, 'gold', seg=14, smooth=60)
     sweep(spline([(-0.20, 0.16, 0), (-0.10, 0.215, 0.04), (0, 0.23, 0.05), (0.10, 0.215, 0.04), (0.20, 0.16, 0)], 10), 0.024, 'gold', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
@@ -1289,7 +1281,7 @@ def on_wall(at, a, z, dr=0.0, lean_=8):
 
 def set_stone(kind, mat, metal_, r, m, sx=1.0, sy=1.0):
     """a stone in a rubbed-over collar"""
-    out = [gem(kind, mat, r, m @ T(0, 0, r * 0.48) @ S(1, 1, 0.50), sx, sy)]  # shallow and proud: the wall must not reach into the stone
+    out = [gem(kind, mat, r, m @ T(0, 0, r * 0.50) @ S(1, 1, 0.50), sx, sy)]  # shallow and proud: the wall must not reach into the stone
     c = [(r * 0.96, r * 0.40), (r * 1.02, r * 0.57), (r * 1.14, r * 0.50), (r * 1.24, -r * 0.10), (r * 1.0, -r * 0.10)]
     if kind == 'round':
         out.append(put(lathe(c, metal_, 64, closed=True), m @ S(sx, sy, 1)))
@@ -1303,25 +1295,25 @@ def set_stone(kind, mat, metal_, r, m, sx=1.0, sy=1.0):
 def p_crown_gold():
     """a gold crown with eight points, rubies on its band and points, a red velvet cap inside"""
     n, a0 = 8, -pi / 2
-    wall, edge, at = crown_wall(0.84, 0.20, 0.0, 0.50, 1.16, n, 'gold', 0.035, a0=a0, tilt=0.10)
-    sweep(edge[::2], 0.026, 'gold', seg=12, closed=True, smooth=60)
+    wall, edge, at = crown_wall(0.84, 0.20, 0.0, 0.50, 1.16, n, 'gold', 0.080, a0=a0, tilt=0.10)
+    sweep(edge[::2], 0.040, 'gold', seg=12, closed=True, smooth=60)
     for z, r in ((0.02, 0.042), (0.10, 0.018), (0.36, 0.018), (0.42, 0.030)):
         torus(0.84 + 0.20 * z + 0.008, r, 'gold', z, 200, 14)
     copies(ball(0.024, 'gold', seg=16), [on_wall(at, 2 * pi * i / 88, 0.42, 0.034) for i in range(88)])
     for i in range(n):
         a = a0 + 2 * pi * i / n
-        x, y, z = at(a, 1.16, -0.02)
+        x, y, z = at(a, 1.16, -0.04)
         ball(0.075, 'gold', (x, y, z + 0.060), 32)
-        torus_ = put(torus(0.040, 0.014, 'gold', 0, 32, 10), T(x, y, z - 0.004))
-        set_stone('round', 'ruby', 'gold', 0.088, on_wall(at, a, 0.64, 0.004, 12))
-        set_stone('round', 'ruby', 'gold', 0.048, on_wall(at, a, 0.86, 0.004, 14))
-        set_stone('emerald', 'ruby', 'gold', 0.115, on_wall(at, a, 0.23, 0.006) @ R('Z', 90))
+        put(torus(0.040, 0.014, 'gold', 0, 32, 10), T(x, y, z - 0.004))
+        set_stone('round', 'ruby', 'gold', 0.088, on_wall(at, a, 0.64, 0.004, -14))
+        set_stone('round', 'ruby', 'gold', 0.048, on_wall(at, a, 0.86, 0.004, -16))
+        set_stone('emerald', 'ruby', 'gold', 0.115, on_wall(at, a, 0.23, 0.010, -4) @ R('Z', 90))
         set_stone('round', 'ice', 'gold', 0.058, on_wall(at, a + pi / n, 0.23, 0.006))
         for q in (-1, 1):
             copies(ball(0.018, 'gold', seg=14), [on_wall(at, a + pi / n + q * 0.115, 0.23 + dz, 0.006) for dz in (-0.05, 0, 0.05)])
     puff(0.80, 0.20, 0.62, 'velvet_red')
     ball(0.05, 'gold', (0, 0, 0.80), 24)
-    return dict(az=-10, el=17)
+    return dict(az=-10, el=17, gems=0.9, cells=5)
 
 
 def p_crown_imperial():
@@ -1347,7 +1339,7 @@ def p_crown_imperial():
         a = a0 + pi / 2 * i
         line = spline([(0.925, 0, 0.44), (0.985, 0, 0.72), (0.90, 0, 1.00), (0.64, 0, 1.17), (0.32, 0, 1.18), (0.05, 0, 1.10)], 20)
         k = have()
-        sweep(line, 1, 'white', shape=[(x, y) for x, y in rrect(0.17, 0.05, 0.018)] if False else [(y, x) for x, y in rrect(0.17, 0.05, 0.018)], smooth=40, up=(1, 0, 0))
+        sweep(line, 1, 'white', shape=[(y, x) for x, y in rrect(0.17, 0.05, 0.018)], smooth=40, up=(1, 0, 0))
         q, t, _ = even([tuple(p) for p in line], 14, closed=False)
         for j, (p, d) in enumerate(zip(q[:-1], t)):
             m = frame_at(p, d, V((p.x, 0, p.z - 0.45)))
@@ -1361,7 +1353,7 @@ def p_crown_imperial():
     lathe([(0.045, 1.43), (0.06, 1.45), (0.03, 1.47)], 'white', 32)
     put(set_stone('round', 'sapphire', 'white', 0.085, Matrix()) + [put(basket(0.085, 4, 'white', pi / 4, 0.10, rails=()), T(0, 0, 0.02))], T(0, 0, 1.55) @ FRONT)
     puff(0.80, 0.24, 0.66, 'velvet_blue', depth=0.09)
-    return dict(az=-20, el=12)
+    return dict(az=-20, el=12, gems=0.9, cells=5)
 
 
 # ---------------------------------------------------------------- the room the stones see
