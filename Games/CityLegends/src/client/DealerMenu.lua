@@ -718,6 +718,7 @@ local function build(root: Frame)
 		cell.Parent = facts
 		glyph(iconName, fs(16), GREY, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Parent = cell })
 		local v = text({ Text = "", FontFace = HEAVY, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(24)), Size = UDim2.new(1, 0, 0, fs(16)), Parent = cell })
+		Pack.fit(v, v.TextSize)
 		text({ Text = name, FontFace = BOLD, TextSize = 11, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(40)), Size = UDim2.new(1, 0, 0, fs(12)), Parent = cell })
 		return v
 	end
@@ -781,6 +782,8 @@ local function build(root: Frame)
 		local ic = glyph(iconName, fs(18), WHITE, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Parent = cell })
 		local v = text({ Text = "", FontFace = HEAVY, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(27)), Size = UDim2.new(1, 0, 0, fs(13)), Parent = cell })
 		local sub = text({ Text = name, FontFace = BOLD, TextSize = 11, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(41)), Size = UDim2.new(1, 0, 0, fs(12)), Parent = cell })
+		Pack.fit(v, v.TextSize)
+		Pack.fit(sub, sub.TextSize)
 		return v, sub, ic, cell
 	end
 	local absVal = feature("abs", "brakes")
@@ -1100,8 +1103,9 @@ local function build(root: Frame)
 		end
 		descText.Text = stats.description
 		absVal.Text = if stats.abs then "ABS" else "—"
-		fuelVal.Text = string.upper(stats.fuel)
-		fuelSub.Text = if spec.Electric then "power" else "fuel"
+		local octane = string.match(stats.fuel, "^(%d+) octane$") -- ("98" over "octane": the box is narrow)
+		fuelVal.Text = octane or string.upper(stats.fuel)
+		fuelSub.Text = if spec.Electric then "power" elseif octane then "octane" else "fuel"
 		setGlyph(fuelIcon, if spec.Electric then "bolt" else "fuel")
 		boxVal.Text = if stats.gearbox == "1" then "1-SPEED" elseif stats.gearbox == "M/A" then "M / A" else "AUTO"
 		mpgVal.Text = stats.mpg
@@ -1189,7 +1193,7 @@ local function build(root: Frame)
 
 	-- a modal card over a dimmed screen
 	local function modal(w: number, h: number, z: number): (Frame, any)
-		local over = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = z, Active = true, Parent = root })
+		local over = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), ZIndex = z, Active = true, Parent = root })
 		tween(over, 0.25, { BackgroundTransparency = 0.45 })
 		local card = glass({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 24), Size = UDim2.fromOffset(w, h), ZIndex = z + 1, Parent = over })
 		tween(card, 0.35, { Position = UDim2.fromScale(0.5, 0.5) })
