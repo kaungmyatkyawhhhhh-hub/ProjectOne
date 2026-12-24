@@ -2,8 +2,13 @@
 
 How every screen of Myanmar City looks. This note counts; every older look note is replaced (list at the end).
 
+**From the game (24 Dec, late evening):**
+![[Game - shop, first page (phone).jpg]]
+![[Game - Gems Museum shop (phone).jpg]]
+
+**The first dark version, now replaced (too plain):**
 ![[2026-12-24 The look - phone.jpg]]
-Drawings from the real code, not the game. The windows lie flat here; in the game they turn. The shop was taken before its buttons got the weave. The dotted boxes are where the car and part photos go.
+Drawings from the real code, not the game.
 
 ## What the owner said, and what it means
 
@@ -15,6 +20,7 @@ Drawings from the real code, not the game. The windows lie flat here; in the gam
 | "Ngl the studgui pack colors are good, its just that its colorful everywhere and it has the stud texture when we dont use studs in our game" | The pack's strong colours, but only on what you press or must notice |
 | "the main menu should have 3d effect too" | The main menu stands on the turning glass too |
 | "On these too, theres no textures" (the menu buttons) | The weave lies on every button and title bar as well |
+| "the 3rd pic is the studgui pack, their textures and effects looks good but in our gui, it looks super plain and looks nothing compared to the very great stud gui" | Light in everything: spots in the glass, rays on the cards, glossy buttons, glowing lines, a shadow under the letters. Still no studs |
 
 Earlier the same day: "Lesson for you: Pack GUI's beat yours", "no 3d effect like the 3d GUI pack? like on some GUI's for example, shop".
 
@@ -23,11 +29,24 @@ Earlier the same day: "Lesson for you: Pack GUI's beat yours", "no 3d effect lik
 - **Green:** the ONE button to press, and money.
 - **Red:** X, no, sale tag, the small numbers.
 - **Gold:** a featured card, a legendary.
-- **A rarity's colour:** only the light at the foot of its card and its word.
-- **All the rest** is white, light grey or dark grey. A picked tab is light steel. A picked card has a light line and a soft fill.
-- **Letters:** Montserrat, white with a dark outline. Burmese has its own letters. **Icons:** plain white.
+- **Blue:** the picked tab and the fill of a bar. The title bar is one deep blue on every window.
+- **A rarity's colour:** only the edge and foot of its own card, and its word.
+- **All the rest** is white, light grey or dark. A picked card has a light line and a soft fill.
+- **Letters:** Montserrat, white with a light gradient and a black shadow. Burmese has its own letters. **Icons:** plain white.
 - **Pictures of things** (cars, parts, crates, houses) are photos or renders with studio light. No line art, no small 3D view that looks like plastic.
-- **Never:** studs, sun rays, coloured title bars, one colour per window, cartoon icons.
+- **Never:** studs, cartoon icons, one colour per window, a flat plain panel.
+
+**The layers (what makes it look rich).** Every piece has them, `PackKit` puts them there by itself:
+
+| Piece | Layers |
+|---|---|
+| Window | the CRATES GUI's glass picture with soft light spots, carbon weave, a glowing cyan line at the foot |
+| Title bar | deep blue steel, light rays, a glowing cyan line under it |
+| Card | dotted light rays, a sheen, an edge in the card's own colour, a soft light behind the product |
+| Button | strong colour in 3 steps, black edge, white inner edge, darker foot, weave, a light across it |
+| Letters and bars | gradient and black shadow; bars electric blue |
+
+
 - **While driving** everything lies flat. The glass turns only in windows and in the main menu.
 
 ## Where it lives (`Games/CityLegends/`)
@@ -35,7 +54,8 @@ Earlier the same day: "Lesson for you: Pack GUI's beat yours", "no 3d effect lik
 | Piece | Where |
 |---|---|
 | The whole look | `src/client/PackKit.lua` (read its header) |
-| Weave | `weave` in PackKit puts it on every button and title bar, `PackKit.material` on windows and cards |
+| Weave and gloss | `weave` in PackKit puts both on every button and title bar (children `Mat` and `Gloss`), `PackKit.material` on windows and cards |
+| Glass and rays pictures | `PackKit.IDS.glass`, `rays` (from the bought CRATES GUI, used by number, never the file), `soft` (our own round light), `sheet` (our own pieces) |
 | Card colours | `PackKit.LOOK` (grey, gold, green, cyan = near white, dark), `PackKit.look(colour)` for a rarity |
 | Turning glass | `PackKit.stage`; `PackKit.open`, `sheet` and the main menu (`MenuPages.front`) use it |
 | Motions (spring in, hop, light over the button, coins) | PackKit's header, "Motions". All stand still with Reduced Motion |
@@ -52,7 +72,7 @@ The turning window is the idea and the numbers of the "3D Ui Pack" (made by SLIC
 1. Open it with `PackKit.open(parent, "TITLE", onClose)`. An older card with its own sizes: `PackKit.sheet`. Glass, weave, title bar, X and the turning come by themselves.
 2. Put the title and its icon in `PackKit.HEADS`. (The colour written there no longer colours the window.)
 3. Cards: `PackKit.card(PackKit.LOOK.grey, ...)`. One featured card: `LOOK.gold`. A rarity: `PackKit.look(colour)`.
-4. Buttons: `PackKit.button("go", ...)` for the one to press. The others `"dark"`, a picked tab `"pick"`, not possible now `"off"`, no or remove `"red"`.
+4. Buttons: `PackKit.button("go", ...)` for the one to press. The others `"dark"`, a picked tab (blue) `"pick"`, not possible now `"off"`, no or remove `"red"`.
 5. Pictures: `MarketKit.carPicture` and `MarketKit.partPicture`. Without a photo they show the 3D car or the white icon.
 6. Words go in `Strings.lua`, English and Burmese.
 7. Never draw a panel, button, card, title or bar in the screen's own file. Is a piece missing? Build it in PackKit, with the weave.
@@ -80,14 +100,17 @@ Run these in `Games/CityLegends`. One Blender at a time. `car_photos.py` keeps i
 1. `python tools/ui_pack/luau.py <file>` says "0 to look at".
 2. `python tools/ui_pack/preview.py <out folder> <screen> phone,small,pc en,my`, one run at a time. It draws the windows flat and leaves 3D views empty.
 3. Go through the picture piece by piece: windows, cards, buttons, bars, driving buttons. **Is the weave on each one? Is a strong colour anywhere that you can't press?**
-4. In a Studio Play with `tools/ui_pack/play_kit.luau`: `K.real()` shows the turning windows (a normal screen capture leaves them out). See that they turn, that taps land, and that every picture loads.
-5. A new look: show the owner ONE picture first. Dress the other screens after the yes.
+4. **Put the picture beside the pack's own picture and count the layers.** Fewer than the pack = not done.
+5. In a Studio Play with `tools/ui_pack/play_kit.luau`: `K.real()` shows the turning windows (a normal screen capture leaves them out). See that they turn, that taps land, and that every picture loads.
+6. `K.real()` is a still copy: after a change call `K.un()`, then `K.real()` again, or you judge the old screen.
+7. A new look: show the owner ONE picture first. Dress the other screens after the yes.
 
-## State (24 Dec, 19:45)
-- In the code: glass, weave on windows, cards, buttons and title bars, the turning main menu, the four shop photos.
-- Being made: the car photos for the lists and the part photos. `CarPhotos.lua` and `PartArt.Photo` are still empty, so those places show the 3D car or the white icon.
-- No weave: the thin fill bars, the dial, the round map and the red number tags.
-- Not checked here: the look on a real phone.
+## State (24 Dec, about midnight)
+- **In the code and in Studio:** all windows, the main menu, the driving buttons and the shop, in the rich look above. The car photos for the lists, the part photos, the jewellery photos and the shop photos are in (`CarPhotos.lua`, `PartArt`, `tools/ui_pack/photo_ids.json`).
+- **Seen in Play:** all main windows in English, most of them in Burmese, phone and PC size.
+- **Not seen in Play yet:** the other settings tabs, the odds page of the Premium crate, the workshop's LOOKS page, some customs tabs, the chauffeur window, and this look on a weak phone.
+- **Not checked:** a real phone.
+- **The owner** got before / now pictures and shop pictures. No answer yet.
 
 ## Replaced by this note (for the look; what the screens hold still counts)
 - [[2026-12-24 Whole UI in the bought pack - plan]]: one colour per window. Its list of motions still counts.
