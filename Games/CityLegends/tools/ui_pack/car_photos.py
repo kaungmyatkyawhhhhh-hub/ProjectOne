@@ -43,6 +43,7 @@ SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 # per car: paint = its paint material (regex, when it is not called paint), hide = parts to leave out, front = '+y' ... where the nose
 # points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length)
 CARS = {}
+PROVE = [(200, 30, 36), (20, 21, 24), (40, 90, 160)]
 THETA = 38.0  # the camera stands this far round from the nose, on the car's right side (nose to the right of the photo, as starter.png)
 
 
@@ -324,6 +325,7 @@ def layers(i):
     near = cv2.dilate(on, np.ones((5, 5), np.uint8)) > 0
     pa = np.where((G <= 0) & near & (da > 0.985), 1.0, pa)
     os.makedirs(DEST, exist_ok=True)
+    json.dump([int(v) for v in (x0, y0, x1, y1)], open(RAW + '/%s.box' % i, 'w'))
     im = lambda rgb, a: Image.fromarray((np.clip(np.dstack([rgb, a]), 0, 1) * 255).round().astype(np.uint8), 'RGBA')
     im(np.repeat(p[..., None], 3, 2), pa).save(DEST + '/%s_p.png' % i, optimize=True)
     im(d, da).save(DEST + '/%s_d.png' % i, optimize=True)
@@ -340,6 +342,34 @@ def put_together(i, rgb, bg=(44, 47, 53)):
     o = o * (1 - p[..., 3:]) + p[..., :3] * np.array(rgb) / 255 * p[..., 3:]
     o = o * (1 - d[..., 3:]) + d[..., :3] * d[..., 3:]
     return Image.fromarray((o * 255).round().astype(np.uint8))
+
+
+def prove(ids, cols):
+    """each car in each colour: the direct photo, the two layers, the difference (x 4)"""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    rows = []
+    for i in ids:
+        x0, y0, x1, y1 = json.load(open(RAW + '/%s.box' % i))
+        for c in cols:
+            f = RAW + '/%s_c%d_%d_%d.png' % (i, *c)
+            if not os.path.exists(f):
+                continue
+            a = np.array(Image.open(f).convert('RGBA')).astype(np.float32)[y0:y1, x0:x1] / 255
+            L = put_together(i, c)
+            a = Image.fromarray(((a[..., :3] * a[..., 3:] + (1 - a[..., 3:]) * np.array((44, 47, 53)) / 255) * 255).round().astype(np.uint8)).resize(L.size, Image.LANCZOS)
+            a = a.filter(ImageFilter.UnsharpMask(0.8, 45, 0))
+            D = np.abs(np.array(a).astype(int) - np.array(L).astype(int))
+            row = Image.new('RGB', (L.width * 3 + 20, L.height + 10), (44, 47, 53))
+            row.paste(a, (0, 5)); row.paste(L, (L.width + 10, 5)); row.paste(Image.fromarray(np.clip(D * 4, 0, 255).astype(np.uint8)), (L.width * 2 + 20, 5))
+            rows.append(row)
+            M = np.array(Image.open(DEST + '/%s_p.png' % i))[..., 3] > 128
+            print(i, c, 'mean difference on the paint %.1f of 255, everywhere %.1f' % (D[M].mean(), D.mean()))
+    S = Image.new('RGB', (max(r.width for r in rows), sum(r.height for r in rows)), (44, 47, 53))
+    y = 0
+    for r in rows:
+        S.paste(r, (0, y)); y += r.height
+    S.save(OUT + '/prove.png')
 
 
 def colours():
@@ -372,6 +402,8 @@ def main():
             print(i, z[i])
         z = {i: z[i] for i in sorted(z)}
         json.dump(z, open(f, 'w'), indent=1)
+    elif cmd == 'prove':
+        prove(ids, PROVE)
     elif cmd == 'sheet':
         from PIL import Image, ImageDraw
         c, done = colours(), [i for i in SRC if os.path.exists(DEST + '/%s_d.png' % i)]

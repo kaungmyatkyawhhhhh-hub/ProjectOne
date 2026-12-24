@@ -72,6 +72,7 @@ return function(R, T)
 		if cam.CFrame.Position.Y < 3790 or cam.CameraType.Name ~= "Scriptable" or cam.FieldOfView ~= 30 then check(false, "somebody else has the camera") end
 		if L.Brightness ~= 0 or L.ExposureCompensation ~= 0 or L:FindFirstChildOfClass("Atmosphere").Density ~= 0 then check(false, "the light of the town in the stage") end
 		if (L:FindFirstChildOfClass("Sky").Name == "CrateLamps") == Low.on then check(false, "the town's sky in the stage") end
+		if glass() and not glass().Enabled then check(false, "the scene's own light is off") end
 		if R.gui:FindFirstChild("HUD").Enabled or not R.gui:FindFirstChild("Toasts").Enabled then check(false, "the HUD shows") end
 	end
 	local function close(win) win.close() R.run(0.4) check(R.gui:FindFirstChild("Glass") == nil, "the glass stays") end

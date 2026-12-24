@@ -1334,6 +1334,260 @@ def p_block():
     return dict(az=-36, el=33)
 
 
+def injector(col='ano_red'):
+    """a fuel injector hanging down from its O-ring at z = 0"""
+    b = set(sc.objects)
+    lathe([(0, 0.03), (0.055, 0.03), (0.065, 0.02), (0.065, -0.06), (0.052, -0.07), (0.052, -0.20)], 'steel_m', 64)
+    put(lathe([(0.062 + 0.026 * cos(a), -0.105 + 0.026 * sin(a)) for a in [2 * pi * i / 20 for i in range(20)]], 'green_pl', 64, closed=True, smooth=80), T())
+    lathe([(0.052, -0.14), (0.105, -0.16), (0.115, -0.18), (0.115, -0.30)], 'plastic', 64)
+    lathe([(0.115, -0.30), (0.122, -0.305), (0.122, -0.42), (0.115, -0.425)], col, 64)
+    lathe([(0.115, -0.425), (0.115, -0.52), (0.10, -0.54), (0.095, -0.54)], 'plastic', 64)
+    lathe([(0.095, -0.54), (0.095, -0.66), (0.082, -0.68), (0.082, -0.74), (0.064, -0.76), (0.064, -0.90), (0.052, -0.92), (0, -0.92)], 'steel_m', 64)
+    put(lathe([(0.072 + 0.026 * cos(a), -0.80 + 0.026 * sin(a)) for a in [2 * pi * i / 20 for i in range(20)]], 'green_pl', 64, closed=True, smooth=80), T())
+    cyl(0.045, 0.012, 'brass', z=-0.926, seg=32)
+    # its plug, angled up
+    q = [box(0.17, 0.15, 0.20, 'plastic', 0.02, (0, 0, 0.10)), plate([rrect(0.20, 0.17, 0.03), rrect(0.16, 0.13, 0.02)], 0.16, 'plastic', 0.006, z=0.26), box(0.15, 0.12, 0.02, 'hole', 0, (0, 0, 0.21))]
+    q += [box(0.018, 0.05, 0.13, 'brass', 0.003, (x, 0, 0.25)) for x in (-0.035, 0.035)]
+    put(q, T(0, -0.06, -0.24) @ R('X', 62))
+    return [o for o in sc.objects if o not in b]
+
+
+def p_inj():
+    n, st = 3, 0.52
+    X = n * st + 0.14
+    # fuel rail: a milled bar with a groove and a coloured skin
+    sec = [(-0.13, -0.10), (0.13, -0.10), (0.15, -0.08), (0.15, 0.02), (0.10, 0.05), (0.10, 0.09), (0.15, 0.12), (0.13, 0.17), (-0.13, 0.17), (-0.15, 0.12), (-0.10, 0.09), (-0.10, 0.05), (-0.15, 0.02), (-0.15, -0.08)]
+    put(plate([sec], X, 'ano_blue', 0.0), R('Z', 90) @ R('X', 90))
+    for sx in (1, -1):
+        put(cyl(0.085, 0.03, 'alu_t', ch=0.006, seg=48), T(sx * X / 2, 0, 0.03) @ R('Y', 90 * sx))
+        fitting(0.075, (sx * (X / 2 + 0.02), 0, 0.03), (sx, 0, 0), 'black_m', 'ano_red')
+    for i in range(n):
+        x = (i - (n - 1) / 2) * st
+        cyl(0.115, 0.10, 'ano_blue', hole=0.07, z=-0.19, ch=0.012, seg=64)
+        put(sc.objects[-1], T(x, 0, 0))
+        put(injector(), T(x, 0, -0.14))
+    for x in (-st / 2, st / 2):
+        put(box(0.10, 0.10, 0.30, 'black_m', 0.012), T(x, 0.12, -0.16))
+        bolt(0.040, (x, 0, 0.17), mat='steel')
+    return dict(az=-30, el=14, floor=False)
+
+
+def p_pump():
+    """a surge tank with two billet pumps on its side"""
+    cyl(0.42, 1.30, 'black_m', ch=0.02, seg=128)
+    for z in (0.04, 1.22):
+        cyl(0.455, 0.09, 'ano_red', z=z, ch=0.014, seg=128)
+    cyl(0.44, 0.05, 'black_m', z=1.31, ch=0.012, seg=128)
+    for i in range(8):
+        a = math.radians(45 * i + 22)
+        bolt(0.028, (0.385 * cos(a), 0.385 * sin(a), 1.36))
+    for x, y, c in ((-0.18, -0.12, 'ano_blue'), (0.18, -0.12, 'ano_red'), (0.0, 0.18, 'ano_blue')):
+        fitting(0.075, (x, y, 1.36), (0, 0, 1), c, c)
+    put(cyl(0.05, 0.05, 'brass', ch=0.01, seg=6), T(0, -0.02, 1.36))
+    # the pumps, upright in a bracket, a hose between tank and pumps
+    for i, x in enumerate((0.64, 1.02)):
+        b = set(sc.objects)
+        lathe([(0, 0.18), (0.10, 0.18), (0.155, 0.20), (0.17, 0.23), (0.17, 1.02), (0.155, 1.05), (0.10, 1.07), (0, 1.07)], 'alu_t', 96)
+        lathe([(0.172, 0.34), (0.174, 0.35), (0.174, 0.44), (0.172, 0.45)], 'ano_red', 96)
+        for z in (0.55, 0.86):
+            cyl(0.185, 0.075, 'black_m', z=z, ch=0.01, seg=96)
+        fitting(0.075, (0, 0, 1.07), (0, 0, 1), 'ano_blue', 'ano_blue')
+        fitting(0.075, (0, 0, 0.18), (0, 0, -1), 'ano_blue', 'ano_blue')
+        for sx, m in ((-0.10, 'ano_red'), (0.10, 'black')):
+            put([cyl(0.022, 0.06, 'brass', seg=24), plate([circle(0.035, 6)], 0.03, 'steel', 0.004, z=0.03)], T(sx, -0.07, 1.055))
+        put([o for o in sc.objects if o not in b], T(x, -0.10, 0.10))
+    put(box(0.72, 0.05, 0.10, 'black_m', 0.012), T(0.70, 0.10, 0.69))
+    put(box(0.72, 0.05, 0.10, 'black_m', 0.012), T(0.70, 0.10, 1.00))
+    for x in (0.64, 1.02):
+        p = spline([(x, -0.10, 1.40), (x - 0.02, -0.10, 1.60), (x * 0.55 + 0.02, -0.08, 1.78 + (x - 0.64) * 0.35), ((0.18 if x < 0.8 else 0.0) + 0.02, -0.12 if x < 0.8 else 0.18, 1.72 + (x - 0.64) * 0.3), (0.18 if x < 0.8 else 0.0, -0.12 if x < 0.8 else 0.18, 1.52)], 16)
+        sweep(p, 0.062, 'braid', seg=24)
+    plate([rrect(1.62, 0.90, 0.08)], 0.05, 'black_m', 0.01, z=-0.02)
+    put(sc.objects[-1], T(0.36, 0, 0))
+    return dict(az=-24, el=17, exp=0.35)
+
+
+def coilpack(col='red_pl'):
+    """a coil-on-plug: head at the top, spring end down; round Z, about 1.9 long"""
+    b = set(sc.objects)
+    plate([rrect(0.46, 0.40, 0.07)], 0.34, col, 0.03, z=0.62)
+    plate([rrect(0.36, 0.30, 0.05)], 0.03, 'black_m', 0.008, z=0.80)
+    for i in range(3):
+        put(box(0.26, 0.026, 0.02, 'steel', 0.006), T(0, -0.08 + i * 0.08, 0.818))
+    # bolt ear
+    plate([lobes([(0.10, 0, 0.12), (0.36, 0, 0.085)]), circle(0.045, 32, 0.37, 0)], 0.09, col, 0.012, z=0.55)
+    put(cyl(0.050, 0.10, 'brass', hole=0.036, seg=32), T(0.37, 0, 0.50))
+    # plug
+    q = [box(0.24, 0.20, 0.10, 'plastic', 0.02, (0, 0, 0.05)), plate([rrect(0.26, 0.21, 0.04), rrect(0.20, 0.15, 0.03)], 0.22, 'plastic', 0.008, z=0.18), box(0.20, 0.15, 0.02, 'hole', 0, (0, 0, 0.10))]
+    q += [box(0.022, 0.05, 0.16, 'brass', 0.003, (x, 0, 0.18)) for x in (-0.055, 0, 0.055)]
+    put(q, T(0, -0.18, 0.60) @ R('X', 90))
+    # stem
+    lathe([(0.17, 0.46), (0.17, 0.40), (0.135, 0.36), (0.135, 0.22), (0.13, 0.20)], 'plastic', 80)
+    lathe([(0.13, 0.22), (0.135, 0.21), (0.135, -0.10), (0.13, -0.11)], 'alu_t', 80)
+    pr = [(0.13, -0.10)]
+    for i in range(4):
+        z = -0.14 - i * 0.075
+        pr += [(0.122, z), (0.145, z - 0.02), (0.145, z - 0.04), (0.122, z - 0.055)]
+    lathe(pr + [(0.115, -0.46), (0.115, -0.82), (0.128, -0.84), (0.128, -0.92), (0.115, -0.94), (0.075, -0.94), (0.075, -0.80)], 'rubber', 80)
+    put(coil_spring(0.045, 0.010, 8, 0.24, 'steel', seg=10), T(0, 0, -1.06))
+    return [o for o in sc.objects if o not in b]
+
+
+def p_coils():
+    for i, (x, y, a) in enumerate(((-0.62, 0.10, 10), (0.0, -0.05, 0), (0.62, 0.10, -10))):
+        put(coilpack(), T(x, y, 0) @ R('Y', -a) @ R('Z', -20))
+    return dict(az=-14, el=26, floor=False)
+
+
+def sparkplug():
+    b = set(sc.objects)
+    lathe([(0, 1.0), (0.055, 1.0), (0.075, 0.98), (0.075, 0.90), (0.05, 0.87), (0.05, 0.84), (0.075, 0.82), (0.075, 0.80)], 'steel_m', 64)
+    pr = [(0.085, 0.80)]
+    for i in range(5):
+        z = 0.76 - i * 0.075
+        pr += [(0.105, z), (0.118, z - 0.015), (0.118, z - 0.035), (0.100, z - 0.050)]
+    lathe(pr + [(0.115, 0.36), (0.135, 0.33), (0.135, 0.20)], 'ceramic_w', 96, smooth=50)
+    lathe([(0.135, 0.22), (0.19, 0.20), (0.205, 0.17)], 'steel_m', 80)
+    plate([circle(0.245, 6)], 0.24, 'steel_m', 0.022, z=0.05)
+    lathe([(0.20, -0.07), (0.215, -0.09), (0.215, -0.15), (0.16, -0.17)], 'steel_m', 80)
+    lathe([(0.17, -0.165), (0.225, -0.17), (0.235, -0.19), (0.225, -0.21), (0.17, -0.215)], 'copper', 80)
+    pr = [(0.155, -0.20)]
+    for i in range(15):
+        z = -0.23 - i * 0.036
+        pr += [(0.160, z), (0.138, z - 0.018)]
+    lathe(pr + [(0.145, -0.785), (0.140, -0.81), (0.11, -0.815), (0.105, -0.74)], 'steel', 96, smooth=20)
+    lathe([(0, -0.88), (0.040, -0.87), (0.062, -0.80), (0.075, -0.72)], 'ceramic_w', 48, smooth=60)
+    cyl(0.020, 0.09, 'steel_m', z=-0.955, seg=24, ch=0.003)
+    p = fillet([(0.125, 0, -0.78), (0.125, 0, -1.01), (-0.02, 0, -1.01)], 0.07, 12)
+    sweep(p, 0.034, 'steel', shape=[(x * 0.7, y * 1.35) for x, y in rrect(2, 2, 0.4)])
+    return [o for o in sc.objects if o not in b]
+
+
+def p_plug():
+    put(sparkplug(), T(-0.30, 0.20, 0) @ R('Y', -24))
+    put(sparkplug(), T(0.30, -0.20, 0) @ R('Y', 24) @ R('Z', 40))
+    return dict(az=0, el=10, floor=False)
+
+
+def p_bigTurbo():
+    put(turbo(big=True, cover='polish', fin=7), R('X', 90))
+    return dict(az=-20, el=12)
+
+
+def p_twinTurbo():
+    a = turbo()
+    c = dup(a, T(2.05, 0, 0.0) @ S(-1, 1, 1))
+    put(a + c, R('X', 90))
+    return dict(az=-24, el=16)
+
+
+def pulley(r, n, w, mat='black_m', col='ano_blue', z=0, spokes=6):
+    """a ribbed belt wheel round Z, its front at +Z"""
+    b = set(sc.objects)
+    pr = [(r * 0.80, z + w / 2), (r * 1.02, z + w / 2), (r * 1.04, z + w / 2 - 0.02)]
+    for i in range(n):
+        q = z + w / 2 - 0.03 - (w - 0.06) * i / n
+        s_ = (w - 0.06) / n
+        pr += [(r, q), (r - 0.032, q - s_ / 2)]
+    pr += [(r, z - w / 2 + 0.03), (r * 1.04, z - w / 2 + 0.02), (r * 1.02, z - w / 2), (r * 0.80, z - w / 2)]
+    lathe(pr, mat, 160, closed=True, smooth=20)
+    h = []
+    for i in range(spokes):
+        a = math.radians(360 / spokes * i)
+        h.append(circle(r * 0.145, 32, r * 0.52 * cos(a), r * 0.52 * sin(a)))
+    plate([circle(r * 0.82, 96), circle(r * 0.10, 24)] + h, w * 0.35, col, 0.012, z=z + w * 0.10)
+    lathe([(0, z + w * 0.40), (r * 0.17, z + w * 0.40), (r * 0.21, z + w * 0.36), (r * 0.24, z + w * 0.2)], 'steel_m', 64)
+    put(plate([circle(r * 0.16, 6)], 0.07, 'steel', 0.008), T(0, 0, z + w * 0.42 + 0.02))
+    return [o for o in sc.objects if o not in b]
+
+
+def p_centri():
+    b = set(sc.objects)
+    e, d = scroll(0.60, 0.10, 0.275, 'polish', a0=30, turn=345, out=0.55, side=-1)
+    pipe_end(e, d, 0.272)
+    lathe([(0.42, 0.56), (0.46, 0.56), (0.475, 0.54), (0.475, 0.44), (0.455, 0.42), (0.455, 0.28), (0.52, 0.18), (0.78, 0.11), (0.90, -0.08), (0.94, -0.16), (0.94, -0.26), (0.4, -0.26)], 'polish', 160)
+    lathe([(0.42, 0.56), (0.40, 0.50), (0.36, 0.30), (0.345, 0.16)], 'alu_t', 160)
+    impeller(0.09, 0.33, 0.46, 0.42, 7, 'polish', wrap=58)
+    lathe([(0, 0.52), (0.04, 0.51), (0.06, 0.47), (0.06, 0.40)], 'ano_blue', 48)
+    for i in range(6):  # ribs from the mouth to the scroll
+        a = 60 * i + 10
+        put(box(0.36, 0.035, 0.14, 'polish', 0.012), R('Z', a) @ T(0.62, 0, 0.20) @ R('Y', 22))
+    for i in range(10):
+        a = math.radians(36 * i)
+        put(cyl(0.07, 0.10, 'polish', z=-0.26, ch=0.01, seg=32), T(0.90 * cos(a), 0.90 * sin(a), 0))
+        bolt(0.040, (0.90 * cos(a), 0.90 * sin(a), -0.16))
+    # gear case, the drive shaft off centre, its pulley behind
+    plate([lobes([(0, 0, 0.92), (0.28, 0.10, 0.72)])], 0.10, 'alu', 0.012, z=-0.32)
+    plate([lobes([(0, 0, 0.60), (0.30, 0.10, 0.52)])], 0.34, 'cast_bright', 0.03, z=-0.54)
+    put(lathe([(0.34, -0.70), (0.34, -0.76), (0.24, -0.78), (0.24, -0.96), (0, -0.96)], 'alu_t', 96), T(0.30, 0.10, 0))
+    put(put(pulley(0.44, 8, 0.36), R('X', 180)), T(0.30, 0.10, -1.16))
+    put([o for o in sc.objects if o not in b], R('X', 90))
+    return dict(az=-42, el=12)
+
+
+def screw(r, L, lobes_, twist, mat, z=0):
+    """a supercharger rotor round Z"""
+    n = 120
+    def prof(a):
+        k = (cos(lobes_ * a) + 1) / 2
+        return r * (0.52 + 0.48 * k ** 0.62)
+    m = 60
+    rings = []
+    for i in range(m + 1):
+        t = i / m
+        tw = math.radians(twist) * t
+        rings.append([(prof(2 * pi * j / n) * cos(2 * pi * j / n + tw), prof(2 * pi * j / n) * sin(2 * pi * j / n + tw), z + L * t) for j in range(n)])
+    return loft(rings, mat, smooth=45)
+
+
+def p_sc():
+    """a twin-screw supercharger along X, its top cut open over the two rotors, the pulley at -X"""
+    L, w = 1.62, 0.80
+    # case: two round bores side by side, thick, ribs outside
+    def shell(q, up=1.0):
+        return [(0.50 * q + 0.02) * 1 for _ in range(1)]
+    outer = lobes([(-0.26, 0, 0.44), (0.26, 0, 0.44)], 64)
+    foot = [(-0.72, -0.44), (0.72, -0.44), (0.72, -0.56), (-0.72, -0.56)]
+    o = plate([outer], L, 'cast_bright', 0.0)
+    base = plate([foot], L, 'cast_bright', 0.0)
+    c = [put(cyl(0.375, L * 1.02, 'alu', z=-L * 0.46, seg=96), T(x, 0, 0)) for x in (-0.255, 0.255)]
+    win = plate([rrect(0.98, 0.92, 0.10, 0, 0)], 0.9, 'alu', 0.0)
+    put(win, T(0, 0.55, 0.02) @ R('X', 90))
+    cut(o, c + [win])
+    fl = plate([rrect(1.14, 1.10, 0.14), rrect(0.94, 0.90, 0.10)], 0.07, 'alu', 0.010)  # the machined frame of the window
+    put(fl, T(0, 0.405, 0.02) @ R('X', 90))
+    for x in (-0.51, 0, 0.51):
+        for z in (-0.47, 0.51):
+            put(bolt(0.034), T(x, 0.44, z) @ R('X', -90))
+    for z in (-0.22, 0.24):
+        for x in (-0.52, 0.52):
+            put(bolt(0.034), T(x, 0.44, z) @ R('X', -90))
+    put(screw(0.355, L * 0.86, 4, 165, 'polish', -L * 0.42), T(-0.245, 0, 0))
+    put(screw(0.355, L * 0.86, 5, -132, 'ano_blue', -L * 0.42), T(0.262, 0, 0) @ R('Z', 36))
+    for i in range(11):  # cooling ribs
+        z = -L / 2 + 0.14 + i * (L - 0.28) / 10
+        for sx in (1, -1):
+            r = [(sx * (0.26 + 0.43 * cos(a)), 0.43 * sin(a)) for a in [math.radians(-55 + 90 * k / 14) for k in range(15)]]
+            r += [(sx * (0.26 + 0.50 * cos(a)), 0.50 * sin(a)) for a in [math.radians(35 - 90 * k / 14) for k in range(15)]]
+            plate([r], 0.035, 'cast_bright', 0.006, z=z)
+    for sg in (1, -1):  # end plates
+        plate([lobes([(-0.30, 0.0, 0.47), (0.30, 0.0, 0.47), (-0.62, -0.46, 0.10), (0.62, -0.46, 0.10)])], 0.11, 'alu', 0.016, z=sg * (L / 2 + 0.04))
+        for x, y in ((-0.62, 0.22), (0.62, 0.22), (-0.30, 0.40), (0.30, 0.40), (-0.62, -0.46), (0.62, -0.46), (0, -0.46), (-0.70, -0.12), (0.70, -0.12)):
+            put(bolt(0.036), T(x, y, sg * (L / 2 + 0.095)) @ (R('X', 180) if sg < 0 else Matrix()))
+    put([cyl(0.20, 0.05, 'ano_blue', ch=0.012, seg=64), cyl(0.05, 0.07, 'steel', seg=6)], T(-0.28, 0, L / 2 + 0.09))
+    # nose: a cone with ribs, a pulley
+    b = set(sc.objects)
+    lathe([(0.42, 0), (0.42, 0.06), (0.30, 0.10), (0.20, 0.36), (0.19, 0.62), (0.23, 0.63), (0.23, 0.72), (0, 0.72)], 'cast_bright', 96)
+    ring_of(put(box(0.16, 0.035, 0.40, 'cast_bright', 0.012), T(0.27, 0, 0.24) @ R('Y', -14)), 8)
+    pulley(0.40, 8, 0.36, z=0.92, col='ano_blue')
+    put([o for o in sc.objects if o not in b], T(0.24, 0, L / 2 + 0.09))
+    # feet
+    for sx in (1, -1):
+        for z in (-0.6, -0.2, 0.2, 0.6):
+            put(bolt(0.040, kind='hex'), T(sx * 0.66, -0.435, z) @ R('X', -90))
+    put(list(sc.objects), R('Z', -90) @ R('X', 90))
+    return dict(az=-38, el=34)
+
+
 #PARTS#
 
 if __name__ == '__main__':
