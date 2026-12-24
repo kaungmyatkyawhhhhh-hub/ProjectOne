@@ -124,8 +124,9 @@ def mesh(verts, faces, mat, uvs=None, heat=None, smooth=38, weld=True, name='m')
         for k, i in enumerate(idx):
             lay.data[k].uv = uvs[i]
     if heat is not None:
-        at = me.attributes.new('heat', 'FLOAT', 'POINT')
-        at.data.foreach_set('value', heat)
+        lay = me.uv_layers.new(name='heat')  # (Cycles read a plain point attribute as 0; a UV layer comes through)
+        for k, i in enumerate(i for f in faces for i in f):
+            lay.data[k].uv = (heat[i], 0)
     b = bmesh.new()
     b.from_mesh(me)
     if weld:
@@ -586,12 +587,13 @@ def M(name):
         link(n.outputs[0], i['Roughness'])
 
     if name in ('ti_heat', 'ss_heat'):  # titanium burnt by the 'heat' of each point: straw, purple, blue
-        at = node('ShaderNodeAttribute', attribute_name='heat')
+        hu, at = node('ShaderNodeUVMap', uv_map='heat'), node('ShaderNodeSeparateXYZ')
+        link(hu.outputs[0], at.inputs[0])
         add_ = node('ShaderNodeMath', operation='MULTIPLY_ADD')
         link(noise(5, 3), add_.inputs[0])
         add_.inputs[1].default_value = 0.10
         ad = node('ShaderNodeMath', operation='SUBTRACT')
-        link(at.outputs['Fac'], ad.inputs[0])
+        link(at.outputs[0], ad.inputs[0])
         ad.inputs[1].default_value = 0.05
         link(ad.outputs[0], add_.inputs[2])
         raw = (0.62, 0.59, 0.56) if name == 'ti_heat' else (0.72, 0.71, 0.70)
@@ -3011,7 +3013,7 @@ def p_bonnet():
         w = 1 / (d[near] + 0.01) ** 2
         return float((P[near, 2] * w).sum() / w.sum())
     lo, hi = P.min(0), P.max(0)
-    under = dup(o, T(0, 0, -0.045))  # the inner panel
+    under = dup([o], T(0, 0, -0.045))[0]  # the inner panel
     under.data = under.data.copy()
     under.data.materials.clear()
     under.data.materials.append(M('black_m'))
@@ -3031,7 +3033,7 @@ def p_bonnet():
 
 def p_weight():
     """a bare race shell: our own R34 in primer, no glass, lamps, trim or wheels, a carbon bonnet"""
-    car_bits(lambda n, lo, hi: 'carbon' if is_bonnet(n, lo, hi) else n.startswith('Body_Paint'), 0.45, 'primer')
+    car_bits(lambda n, lo, hi: 'carbon_f' if is_bonnet(n, lo, hi) else n.startswith('Body_Paint'), 0.45, 'primer')
     return dict(az=-36, el=17, exp=-0.35)
 
 

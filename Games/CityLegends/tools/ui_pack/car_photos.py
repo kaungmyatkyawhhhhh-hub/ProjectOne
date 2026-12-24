@@ -44,7 +44,7 @@ SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 # picture ({material: {rgb, tol, no = boxes that are not paint, add = boxes that are (of 1024)}}), hide = parts to leave out, front = '+y' ...
 # where the nose points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length),
 # uvcut = faces that read a box of a picture (material, box of 1024), cut = loose pieces wholly inside a box of the photo (material, x0, y0, x1, y1
-# in the 1400 x 800 photo), inpaint = boxes of the photo painted out
+# in the 1400 x 800 photo), straight = the front wheels are turned in the file: put them straight, inpaint = boxes of the photo painted out
 CARS = {
     'astin_dbx': dict(inpaint=[[1086, 364, 1138, 382]]),
     'audy_r8': dict(paint=r'^phong1($|\.)', inpaint=[[706, 501, 722, 522], [315, 453, 326, 470]]),
@@ -52,22 +52,31 @@ CARS = {
     'audy_r8_lw': dict(inpaint=[[639, 387, 656, 397], [712, 504, 724, 517], [321, 454, 329, 466]]),
     'bentlee_contgt': dict(paint='(?!)', pix={'mm_ext1': dict(rgb=(109, 109, 117), tol=0.05)}, inpaint=[[750, 507, 764, 523], [363, 456, 375, 472], [642, 503, 656, 512]]),
     'bentz_gls': dict(paint=r'gls_paint\.0', cut=[('.', 1118, 294, 1146, 332)], inpaint=[[776, 494, 791, 516]]),
-    'bentz_s680': dict(paint='Mphong4SG1'),
-    'bentz_sls': dict(paint='BlackSeries_Base'),
+    # (two-tone: the lower body is the paint, the gold top stays)
+    'bentz_s680': dict(paint='Mphong4SG1', mat={'Mphong6SG1': {'Metallic': 0.55, 'Roughness': 0.36, 'Clearcoat': 1.0, 'Clearcoat Roughness': 0.02}},
+                       cut=[('.', 1080, 366, 1110, 404)], inpaint=[[1118, 416, 1152, 425]]),
+    'bentz_sl65bs': dict(cut=[('.', 1080, 410, 1148, 480)]),
+    'bentz_sls': dict(paint='BlackSeries_Base', cut=[('.', 1106, 452, 1170, 528)], inpaint=[[1108, 419, 1138, 439]]),
+    'bnw_330i_g20': dict(inpaint=[[1097, 381, 1131, 403]]),
+    'bnw_m3_e92': dict(inpaint=[[662, 401, 678, 411]]),
+    'bnw_m4_f82': dict(inpaint=[[1183, 443, 1199, 453]]),
+    'bugotti_chiron_pursport': dict(inpaint=[[1084, 494, 1148, 570], [700, 508, 712, 524], [324, 454, 338, 472]]),
     'bugotti_chiron': dict(paint='(?!)', pix={'ChironMI_1245063001_014': dict(rgb=(0, 85, 168))}),
     'bugotti_veyron': dict(paint='(?!)', pix={r'^body($|\.)': dict(rgb=(62, 0, 0), dark=0.5)}),
     'dearb_focus_rs': dict(paint='(?!)', pix={'ChangeB_Decals_Paint1|ChangeB_Paint1': dict(rgb=(0, 98, 209))}),
+    'ferrara_california': dict(inpaint=[[1111, 427, 1160, 458], [1117, 474, 1158, 511], [615, 446, 626, 459]]),
     'ferrara_458spider': dict(paint=r'^Fphong1SG1'),
     'ferrara_599': dict(paint='Fphong4SG1'),
     'lambrini_lp560': dict(paint='MMAT__Base1', inpaint=[[385, 483, 407, 496]]),
     'lambrini_lp570': dict(paint='SLMI_1288050001_002'),
-    'lambrini_lp640': dict(paint=r'^material($|\.)'),
+    'lambrini_lp640': dict(paint=r'^material($|\.)', hide='E7_D1_E3_C2'),
     'lambrini_lp700': dict(inpaint=[[1100, 466, 1138, 494]]),
     'lambrini_lp750': dict(inpaint=[[396, 472, 452, 516]]),
     'lambrini_sto': dict(inpaint=[[518, 404, 600, 448]]),
     'lambrini_svj63': dict(paint='MAIN_PINT'),
     'mclaran_12c': dict(paint='Fphong5SG1'),
     'nisun_350z': dict(paint='mm_ext1'),
+    'nisun_r34': dict(straight=True),
     'pleiad_gc8': dict(paint='(?!)', pix={'gc8_ext': dict(rgb=(0, 91, 176), no=[(440, 0, 650, 280), (650, 0, 822, 84), (636, 90, 678, 178), (868, 393, 937, 452), (808, 84, 1022, 122)])},
                        uvcut=[('gc8_grid', 0, 0, 1024, 354), ('gc8_grid', 690, 300, 1024, 578)]),
     # the two stripes and the wing's white top go with the paint, as in the game
@@ -87,6 +96,7 @@ def spec(i):
 # ---------------------------------------------------------------- Blender
 def in_blender(jobs, quick, colour):
     import bpy
+    import numpy as np
     from mathutils import Vector, Matrix
     PAINT = r'paint|coloured_p'
     GLASS = set()
@@ -145,6 +155,16 @@ def in_blender(jobs, quick, colour):
         for o, m in old.items():
             o.matrix_world = M @ m
         bpy.context.view_layer.update()
+        if k.get('straight'):
+            for w in ('FL', 'FR'):
+                parts = [o for o in cars if o.name.startswith(w + '_')]
+                a, b = box([o for o in parts if 'Tyre' in o.name]); at = Matrix.Translation((a + b) / 2)
+                P = np.vstack([world(o) for o in parts if 'Tyre' in o.name]) - np.array((a + b) / 2)
+                deg = min(np.arange(-25, 25.5, 0.5), key=lambda q: np.ptp(P[:, 0] * math.cos(math.radians(q)) - P[:, 1] * math.sin(math.radians(q))))
+                print('STRAIGHT', cid, w, deg)
+                for o in parts:
+                    o.matrix_world = at @ Matrix.Rotation(math.radians(deg), 4, 'Z') @ at.inverted() @ o.matrix_world
+            bpy.context.view_layer.update()
         lo, hi = box(ms)
         print('BOX', cid, [round(v, 2) for v in hi - lo], len(ms))
         paints = looks(cid, k, ms)
@@ -233,13 +253,11 @@ def in_blender(jobs, quick, colour):
         return np.array([top(x) for x in key])
 
     def world(o):
-        import numpy as np
         me = o.data; n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co)
         return (np.c_[co.reshape(-1, 3), np.ones(n)] @ np.array(o.matrix_world).T)[:, :3]
 
     def lamp_covers(cid, k, ms, glass, lo, hi):
         """many cars wear the window glass over the headlamps too (a white sheet or a black hole in the photo): those pieces become clear"""
-        import numpy as np
         clear = None
         for o in ms:
             slots = [i for i, s in enumerate(o.material_slots) if s.material and s.material.name in glass]

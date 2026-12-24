@@ -19,7 +19,12 @@ B=(('SKIP keeps the old picture','			bare = true -- (nothing moves any more)\n		
   ('buttons at the edge','	local edge = math.max(v.p, EDGE / k)','	local edge = v.p / 2'),
   ('the import\'s turn stays',' * CFrame.Angles(0, math.pi, 0)\n			p.Anchored','\n			p.Anchored'),
   ('the floor wears pictures it has not got','if wetState == "ready" and ground','if ground'),
-  ('the floor loads after the container','		load(list, function()\n','		load({}, function()\n'))
+  ('the floor loads after the container','		load(list, function()\n','		load({}, function()\n'),
+  ('the shop window stays up','		Pack.hide(win.pack.back, true)\n',''),
+  ('the shop window stays away','			Pack.hide(win.pack.back, false)\n',''),
+  ('the paper stays','			for _, q in ipairs(papers) do\n				q.o:Destroy()\n			end\n',''),
+  ('the glints go on under the buttons','local GLINT_GAP = 0.34','local GLINT_GAP = 0.6'),
+  ('too many glints at once','local GLINT_GAP = 0.34','local GLINT_GAP = 0.01'))
 a=[int(x) for x in sys.argv[1:]]; lo=a[0] if a else 0; hi=a[1] if len(a)>1 else len(B)
 for name,x,y in B: assert src.count(x)==1,(name,src.count(x))
 for name,x,y in B[lo:hi]:

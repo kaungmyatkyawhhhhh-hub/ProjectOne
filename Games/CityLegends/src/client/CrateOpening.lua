@@ -871,7 +871,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			local gx, gy, gu = seen(cf, aspect, where.X * broad / 2, where.Y * tall, 3 + long / 2 + where.Z * long / 2)
 			g.Visible = up > 0.01 and not ghost
 			g.Position = UDim2.fromScale(gx, gy)
-			g.Size = UDim2.fromOffset(gu * high * 1.9 * up, gu * high * 1.9 * up)
+			g.Size = UDim2.fromOffset(gu * high * 1.4 * up, gu * high * 1.4 * up)
 			g.Rotation = 12 + 20 * n
 			g.ImageTransparency = 1 - 0.95 * up
 		end

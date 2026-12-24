@@ -121,12 +121,16 @@ end
 ---------------------------------------------------------------------
 -- 3D previews of the pieces
 ---------------------------------------------------------------------
-local function preview(parent: Instance, it: Flex.Item)
+local function preview(parent: Instance, it: Flex.Item, w: number, h: number)
+	-- (a soft light behind the dark stand, as behind the cars and houses)
+	local gw, gh = math.floor(w * 0.96), math.floor(h * 1.02)
+	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 4 + h / 2), Size = UDim2.fromOffset(gw, gh), ZIndex = 3, Parent = parent })
+	glow.SliceScale = math.min(gw, gh) / 114
 	local vp = new("ViewportFrame", {
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, -12, 0, 98),
+		Size = UDim2.new(1, -12, 0, h),
 		Position = UDim2.fromOffset(6, 4),
-		ZIndex = 3,
+		ZIndex = 4,
 		Ambient = Color3.fromRGB(150, 140, 130),
 		LightColor = Color3.fromRGB(255, 240, 220),
 		LightDirection = Vector3.new(-0.4, -1, -0.6),
@@ -171,20 +175,24 @@ end
 local shopSlot = "Neck"
 
 local function openShop()
-	local _, body, cashLabel = window("MYANMAR GEMS MUSEUM", if (state.discount or 0) > 0 then string.format("The collection  ·  your VIP card takes %d%% off", math.floor(state.discount * 100 + 0.5)) else "The collection  ·  VIP members pay less (VIP desk, press R)", GOLD, nil, { Icon = "gem" })
-	local tabs = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 132, 1, 0), Parent = body })
+	-- (24 Dec) the kinds in a row along the top, the pieces side by side under them like a shop window: a button is 44 px
+	-- high on every phone (it was 38) and the jewel gets the room
+	local touch = UI.isTouch
+	local _, body, cashLabel, win = window("MYANMAR GEMS MUSEUM", if (state.discount or 0) > 0 then string.format("The collection  ·  your VIP card takes %d%% off", math.floor(state.discount * 100 + 0.5)) else "The collection  ·  VIP members pay less (VIP desk, press R)", GOLD, if touch then 349 else 420, { Icon = "gem" })
+	local W, H = win.card.Size.X.Offset - 40, win.card.Size.Y.Offset - 92
+	local TAB, GAP = 44, if touch then 6 else 8
+	local cardH = H - TAB - GAP - 6
+	local tabs = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, TAB), Parent = body })
 	local list = new("ScrollingFrame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(144, 0),
-		Size = UDim2.new(1, -144, 1, 0),
+		Position = UDim2.fromOffset(0, TAB + GAP),
+		Size = UDim2.new(1, 0, 0, cardH + 6),
+		ScrollingDirection = Enum.ScrollingDirection.X,
 		ScrollBarThickness = 4,
 		ScrollBarImageColor3 = Pack.SCROLL,
 		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		BorderSizePixel = 0,
 		Parent = body,
-	}, {
-		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -10, 0, 200), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 
 	local renderCards: () -> ()
@@ -216,19 +224,26 @@ local function openShop()
 				c:Destroy()
 			end
 		end
-		local order = 0
-		for _, raw in L.Items do
-			local it = raw :: any
-			if it.slot ~= shopSlot then
-				continue
+		local items = {}
+		for _, it in L.Items do
+			if it.slot == shopSlot then
+				table.insert(items, it :: any)
 			end
-			order += 1
+		end
+		-- (a few pieces fill the row with wider cards; more than fit: the list slides sideways)
+		local n = #items
+		local cw = math.floor(math.clamp((W - (n - 1) * GAP) / n, 174, 246))
+		local wide = n * (cw + GAP) - GAP
+		local left = math.max(0, math.floor((W - wide) / 2))
+		list.CanvasSize = UDim2.fromOffset(if wide > W then wide else 0, 0)
+		for i, it in items do
 			local owned = ownedSet[it.id] == true
 			local wearing = state.worn and state.worn[it.slot] == it.id
-			local card = Pack.card(if wearing then Pack.LOOK.gold else Pack.LOOK.grey, { Name = it.id, LayoutOrder = order, Parent = list })
-			preview(card, it)
+			local card = Pack.card(if wearing then Pack.LOOK.gold else Pack.LOOK.grey, { Name = it.id, Position = UDim2.fromOffset(left + (i - 1) * (cw + GAP), 0), Size = UDim2.fromOffset(cw, cardH), Parent = list })
+			local low = cardH - 44 - 7 -- (where its button starts)
+			preview(card, it, cw - 12, low - 48)
 			local function line(words: string, y: number, h: number, size: number, props: { [string]: any })
-				local t = Pack.text(words, size, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, y), Size = UDim2.new(1, -20, 0, h), ZIndex = 4, Parent = card })
+				local t = Pack.text(words, size, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, y), Size = UDim2.new(1, -20, 0, h), ZIndex = 5, Parent = card })
 				for k, v in props do
 					t[k] = v
 				end
@@ -236,14 +251,14 @@ local function openShop()
 					return size
 				end, 9)
 			end
-			line(it.name, 102, 20, 15, { Name = "Title" })
+			line(it.name, low - 43, 20, 15.5, { Name = "Title" })
 			local price = priceOf(it)
-			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), 122, 18, 14, { Name = "Price", TextColor3 = if owned then GREY else Pack.MONEY })
+			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), low - 23, 18, 15, { Name = "Price", TextColor3 = if owned then GREY else Pack.MONEY })
 			if not owned and price < it.price then
-				line("<s>" .. UI.formatCash(it.price) .. "</s>", 122, 18, 11, { Name = "Was", RichText = true, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Right })
+				line("<s>" .. UI.formatCash(it.price) .. "</s>", low - 23, 18, 12.5, { Name = "Was", RichText = true, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Right })
 			end
 			local short = not owned and cash() < price
-			local b = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 46), ZIndex = 4, Parent = card })
+			local b = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 44), ZIndex = 5, Parent = card })
 			b.Activated:Connect(function()
 				if wearing then
 					act("remove", it.slot)
@@ -260,14 +275,16 @@ local function openShop()
 			Pack.paint(b, if slot == shopSlot then "pick" else "dark")
 		end
 	end
+	local tw = math.floor((W - (#L.Slots - 1) * GAP) / #L.Slots)
 	for k, slot in L.Slots do
-		local b, word = Pack.button("dark", SLOT_NAMES[slot] or slot, 13.5, { Name = "Slot_" .. slot, Position = UDim2.fromOffset(0, (k - 1) * 51), Size = UDim2.new(1, 0, 0, 45), Parent = tabs })
+		local b, word = Pack.button("dark", SLOT_NAMES[slot] or slot, 14.5, { Name = "Slot_" .. slot, Position = UDim2.fromOffset((k - 1) * (tw + GAP), 0), Size = UDim2.fromOffset(tw, TAB), Parent = tabs })
 		Pack.fitLine(word, function()
-			return 13.5
+			return 14.5
 		end, 9)
 		tabButtons[slot] = b
 		b.Activated:Connect(function()
 			shopSlot = slot
+			list.CanvasPosition = Vector2.zero
 			paintTabs()
 			renderCards()
 		end)

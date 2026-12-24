@@ -85,7 +85,7 @@ local function buildHud()
 	chaseLabel = Pack.text("", 14.5, 4, { Name = "ChaseTimer", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 42), Size = UDim2.fromOffset(270, 20), Visible = false, Parent = top })
 
 	-- the catch bar: a small tile with its words over the bar (red: they catch you; white: you catch someone)
-	bustBar = Pack.piece("tile", 2.5, { Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 65), Size = UDim2.fromOffset(236, 33), Visible = false, Parent = top })
+	bustBar = Pack.piece("tile", 2.5, { Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 65), Size = UDim2.fromOffset(264, 33), Visible = false, Parent = top })
 	for _, accent in { "red", "grey" } do
 		local bar, fill = Pack.bar({ Accent = accent, Position = UDim2.new(0, 9, 1, -11), Size = UDim2.new(1, -18, 0, 5), ZIndex = 2, Parent = bustBar })
 		fill.ZIndex = 3
@@ -113,8 +113,8 @@ local function buildHud()
 
 	-- red / blue light from the sides while police are close: soft, gone before the middle of the screen
 	for i = 1, 2 do
-		local side = Pack.new("Frame", { Name = "Light", BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, AnchorPoint = Vector2.new(i - 1, 0), Position = UDim2.fromScale(i - 1, 0), Size = UDim2.fromScale(0.13, 1), Visible = false, ZIndex = 0, Parent = gui })
-		Pack.new("UIGradient", { Rotation = if i == 1 then 0 else 180, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.62), NumberSequenceKeypoint.new(0.45, 0.9), NumberSequenceKeypoint.new(1, 1) }), Parent = side })
+		local side = Pack.new("Frame", { Name = "Light", BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, AnchorPoint = Vector2.new(i - 1, 0), Position = UDim2.fromScale(i - 1, 0), Size = UDim2.fromScale(0.09, 1), Visible = false, ZIndex = 0, Parent = gui })
+		Pack.new("UIGradient", { Rotation = if i == 1 then 0 else 180, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.68), NumberSequenceKeypoint.new(0.45, 0.91), NumberSequenceKeypoint.new(1, 1) }), Parent = side })
 		glow[i] = side
 	end
 end

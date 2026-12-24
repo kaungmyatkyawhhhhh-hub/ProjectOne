@@ -2014,7 +2014,7 @@ local T: { [string]: { any } } = {
 	["up.less"] = { "LESS", "နည်း", true },
 	["part.antilagShort"] = { "Boost stays up between gears, with bangs and flames", "ဂီယာကြားမှာ boost မကျပါ၊ ပေါက်သံနဲ့ မီးပါ ထွက်သည်", true },
 	["part.flameShort"] = { "Big flames when you lift off and on upshifts", "လီဗာလွှတ်ရင်၊ ဂီယာတင်ရင် မီးကြီးကြီး ထွက်သည်", true },
-	["act.noNitrousWord"] = { "No nitrous", "Nitrous မရ", true },
+	["act.noNitrousWord"] = { "No nitrous", "Nitrous မသုံးရ", true },
 	["act.stopHereRing"] = { "stop here", "ဒီမှာ ရပ်ပါ", true },
 	-- the tuning bay, car care and house screens (garagescreens_needs, homes_needs)
 	["cust.tabAccent"] = { "2ND COLOUR", "ဒုတိယ အရောင်", true },

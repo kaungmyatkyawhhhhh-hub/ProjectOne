@@ -289,11 +289,11 @@ function HousingClient.openCatalog(focus: string?)
 	end
 	-- (a short phone: narrower tabs and the cash in short, so nothing lies on the other)
 	local free = win.frame.Size.X.Offset - win.free - q(126, 58)
-	local tight = if free < q(920, 460) then math.max(0.6, (free - q(140, 70)) / q(700, 344)) else 1
+	local tight = if free < q(920, 460) then math.max(0.6, (free - q(140, 70)) / q(724, 356)) else 1
 	local function cashWords(n: number): string
 		return if tight < 1 and n >= 1e6 then (if n >= 1e9 then string.format("$%.2fB", n / 1e9) else short(n)) else money(n)
 	end
-	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
+	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(724, 356), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local cashText = line(cashWords(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 10)), Size = UDim2.fromOffset(if tight < 1 then q(140, 64) else q(210, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
@@ -367,7 +367,7 @@ function HousingClient.openCatalog(focus: string?)
 
 	-- the 3D preview: the camera circles the house from its street side on; drag to turn it yourself
 	local previewModel: Model? = nil
-	local radius = 80
+	local radius, lookY = 80, 7
 	local FRONT = -0.95 -- (the houses face -Z)
 	local spin, dragging, lastX = FRONT, false, 0
 	local previewAsk = 0
@@ -387,7 +387,9 @@ function HousingClient.openCatalog(focus: string?)
 			local m = HouseBuilder.build(d, CFrame.new(0, 0, 0), size[1], size[2], {})
 			m.Parent = viewport
 			previewModel = m
-			radius = math.max(size[1], size[2]) * 1.35 -- (the whole house with its garden, from every side)
+			-- (the whole house with its garden, from every side; a small lot's house stands tall in it)
+			radius = math.max(size[1], size[2]) * (if d.tier == 0 then 1.5 else 1.35)
+			lookY = if d.tier == 0 then 8 else 7
 			spin = FRONT
 		end)
 	end
@@ -405,7 +407,7 @@ function HousingClient.openCatalog(focus: string?)
 		if not dragging then
 			spin += dt * 0.25
 		end
-		vpCam.CFrame = CFrame.lookAt(Vector3.new(math.cos(spin) * radius, radius * 0.36, math.sin(spin) * radius), Vector3.new(0, 7, 0))
+		vpCam.CFrame = CFrame.lookAt(Vector3.new(math.cos(spin) * radius, radius * 0.36, math.sin(spin) * radius), Vector3.new(0, lookY, 0))
 	end)
 	Pack.drag(viewport, function(p: Vector2, first: boolean)
 		if not first then
@@ -458,7 +460,7 @@ function HousingClient.openCatalog(focus: string?)
 		elseif level < d.level then
 			priceText.Text = money(d.price)
 			priceText.TextColor3 = Theme.SubText
-			buyBtn.Text = "LEVEL " .. d.level
+			buyBtn.Text = "LOCKED" -- (the level stands over it)
 			msgText.Text = "Unlocks at level " .. d.level .. " (you're level " .. level .. ")"
 		else
 			priceText.Text = money(d.price)
@@ -538,6 +540,7 @@ function HousingClient.openCatalog(focus: string?)
 		end)
 	end
 	lightTab("ALL")
+	new("Frame", { Name = "Space", BackgroundTransparency = 1, Size = UDim2.fromOffset(q(14, 7), 1), LayoutOrder = 5, Parent = tabs }) -- (the order isn't one of the tabs)
 	local sortBtn, sortWord = small("SORT: PRICE", q(196, 100), 9)
 	sortBtn.Activated:Connect(function()
 		sortBy = if sortBy == "price" then "garage" else "price"
@@ -557,7 +560,7 @@ function HousingClient.openCatalog(focus: string?)
 		end
 		if not confirming then
 			confirming = true
-			buyBtn.Text = "CONFIRM " .. short(d.price)
+			buyBtn.Text = "CONFIRM" -- (the price stands on the picture)
 			msgText.Text = "Tap again to buy the " .. bare(d.name)
 			return
 		end
