@@ -245,17 +245,27 @@ local settingsPanel: Frame
 local camFxPanel: Frame
 local camFx = { shake = 1, head = 1, blur = true, fov = Config.Camera.Immersive.Fov }
 local refreshCamFx: () -> () = function() end
-local dailyPanel: Frame
 local controlsPanel: Frame? = nil
-local controlsArrow: TextLabel? = nil
-local giftDot: Frame
-local dailyCardFrame: TextButton? = nil
+local dailyCardFrame: any = nil
 local dailyCardClosed = false
-local dailyCardTime: TextLabel
 local dailyCardSub: TextLabel
-local dailyCardStroke: UIStroke
-local dailyPanelAmount: TextLabel
-local dailyClaimBtn: TextButton
+-- (24 Dec) the red numbers on the four tiles. UI.setBadge("Jobs", 1), 0 hides it; UI.setReady("rewards", n) = how much of
+-- one kind there is to claim: Menu shows the sum (MainMenu reads UI.ready for its own numbers)
+local badges: { [string]: (any) -> () } = {}
+UI.ready = { daily = 0, rewards = 0 } :: { [string]: number }
+function UI.setBadge(tile: string, n: any)
+	if badges[tile] then
+		badges[tile](n)
+	end
+end
+function UI.setReady(kind: string, n: number)
+	UI.ready[kind] = n
+	local sum = 0
+	for _, v in UI.ready do
+		sum += v
+	end
+	UI.setBadge("Menu", sum)
+end
 local displayedCash = 0
 local targetCash = 0
 
@@ -964,185 +974,53 @@ function UI.setCarHud(info: { [string]: any }?)
 	end
 end
 
--- the level: a glass pill at the top, the level number in a gold badge, the XP bar beside it
--- (owner, 2026-10-24: studio-made look; it was a big pink "Level 20")
-local levelBadge: TextLabel
-local function buildLevelBar()
-	local barWidth = if UI.isTouch then 250 else 360
-	local h = if UI.isTouch then 40 else 46
-	-- (19 Nov) the level bar and JobsClient's job bar share a layer, hidden on a phone while you drive
-	local bars = new("Frame", { Name = "TopBars", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = hud })
-	local top = new("Frame", {
-		Name = "Level",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.fromOffset(barWidth, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.18,
-		Parent = bars,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(Theme.Stroke, 1, 0.5) })
-	-- the badge
-	local badge = new("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 5, 0.5, 0),
-		Size = UDim2.fromOffset(h - 10, h - 10),
-		BackgroundColor3 = WHITE,
-		Parent = top,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 222, 130), Theme.Accent2), Parent = badge })
-	levelBadge = label({
-		Text = "1",
-		TextSize = if UI.isTouch then 17 else 20,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Color3.fromRGB(28, 20, 6),
-		Size = UDim2.fromScale(1, 1),
-		Parent = badge,
-	})
-	local left = h + 2
-	levelLabel = label({
-		Text = "LEVEL 1",
-		TextSize = 12,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Theme.Text,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(left, 6),
-		Size = UDim2.new(0.5, 0, 0, 16),
-		Parent = top,
-	})
-	xpText = label({
-		Text = "0 / 40 XP",
-		TextSize = 12,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = Theme.SubText,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -16, 0, 6),
-		Size = UDim2.new(0.5, 0, 0, 16),
-		Parent = top,
-	})
-	local back = new("Frame", {
-		Position = UDim2.new(0, left, 1, -15),
-		Size = UDim2.new(1, -left - 16, 0, 6),
-		BackgroundColor3 = WHITE,
-		BackgroundTransparency = 0.88,
-		ClipsDescendants = true,
-		Parent = top,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	xpFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, Parent = back }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 214, 110), Theme.Accent2), Parent = xpFill })
-	xpGain = label({
-		Text = "",
-		TextSize = 14,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Theme.Accent2,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTransparency = 1,
-		TextStrokeTransparency = 1,
-		Position = UDim2.new(1, 10, 0, 15),
-		Size = UDim2.fromOffset(90, 16),
-		Parent = top,
-	})
-end
-
-local function buildCashTab()
-	local width = if UI.isTouch then 160 else 240
-	local height = if UI.isTouch then 32 else 46
-	-- the pill extends below the screen edge so only its top corners round
-	-- (19 Nov) phones: small, top right (Roblox's top bar has nothing there), the minimap under it
-	local tab = new("Frame", {
-		Name = "Cash",
-		AnchorPoint = if UI.isTouch then Vector2.new(1, 0) else Vector2.new(0.5, 1),
-		Position = if UI.isTouch then UDim2.new(1, -14, 0, 6) else UDim2.new(0.5, 0, 1, 14),
-		Size = UDim2.fromOffset(width, height + (if UI.isTouch then 0 else 14)),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.12,
+-- (24 Dec, owner's approved drawing) your money, your level and its bar: no plates, black outlines. Phones: top left
+-- under the four tiles; PC: bottom left. They stay while you drive (the "+" went: the SHOP tile is right above it)
+local function buildWallet()
+	local touch = UI.isTouch
+	-- (19 Nov) JobsClient's job bar sits in this layer, hidden while you drive
+	new("Frame", { Name = "TopBars", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = hud })
+	local wallet = Pack.scaled({
+		Name = "Wallet",
+		AnchorPoint = if touch then Vector2.zero else Vector2.new(0, 1),
+		Position = if touch then UDim2.new(0, 14, 0, 67) else UDim2.new(0, 36, 1, -32),
+		Size = if touch then UDim2.fromOffset(240, 82) else UDim2.fromOffset(620, 104),
 		Parent = hud,
-	}, { corner(14), stroke(Theme.Stroke, 1.5, 0.15) })
-	new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.new(0.5, 0, 0, 2), BackgroundColor3 = Theme.Money, BorderSizePixel = 0, Parent = tab }, { corner(1) })
-	cashLabel = label({
-		Text = "$0",
-		TextSize = if UI.isTouch then 24 else 30,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Theme.Money,
-		Size = UDim2.new(1, -16, 0, height),
-		Position = UDim2.fromOffset(8, 0),
-		Parent = tab,
-	})
-	new("UIStroke", { Color = Color3.fromRGB(0, 30, 14), Thickness = 1.5, Transparency = 0.3, Parent = cashLabel })
-	-- (2026-11-04, owner's HUD reference: "the cash in a pill with a +") a round + at the pill's
-	-- right end opens the main menu's STORE
-	cashLabel.Size = UDim2.new(1, -16 - height, 0, height)
-	local plusSize = height - 12
-	local plus: TextButton = new("TextButton", {
-		Name = "CashPlus",
-		AutoButtonColor = false,
-		Text = "+",
-		Font = Enum.Font.GothamBlack,
-		TextSize = math.floor(plusSize * 0.8),
-		TextColor3 = Color3.fromRGB(8, 30, 16),
-		BackgroundColor3 = Theme.Money,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -7, 0, 6),
-		Size = UDim2.fromOffset(plusSize, plusSize),
-		Parent = tab,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	plus.Activated:Connect(function()
-		Audio.click()
-		if UI.onCashPlus then
-			UI.onCashPlus()
-		end
-	end)
-	-- (19 Nov) a small gold "2x" on the pill's left end for owners of the 2x Cash pass
-	local x2: Frame = new("Frame", {
-		Name = "Cash2xBadge",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0, 2, 0, if UI.isTouch then 4 else 6),
-		Size = UDim2.fromOffset(if UI.isTouch then 26 else 32, if UI.isTouch then 16 else 19),
-		BackgroundColor3 = Theme.Accent2,
-		Visible = false,
-		ZIndex = 3,
-		Parent = tab,
-	}, { corner(6), stroke(Theme.Background, 1.5, 0) })
-	label({ Text = "2x", TextSize = if UI.isTouch then 12 else 14, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(20, 22, 34), Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = x2 })
+	}, nil, if touch then Pack.topInset() else 0)
+	local function row(name: string, y: number, h: number, gap: number): any
+		return new("Frame", { Name = name, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), Parent = wallet }, {
+			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, gap) }),
+		})
+	end
+	local auto = { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), TextXAlignment = Enum.TextXAlignment.Left }
+	local cash = row("Cash", 0, if touch then 30 else 58, if touch then 8 else 16)
+	cashLabel = Pack.text("$0", if touch then 24 else 50, if touch then 5.5 else 10, auto)
+	cashLabel.TextColor3 = Pack.MONEY
+	cashLabel.Parent = cash
+	local lvl = row("Level", if touch then 36 else 72, if touch then 18 else 32, if touch then 6 else 12)
+	levelLabel = Pack.text("Level 1", if touch then 14 else 26, if touch then 4.5 else 7, auto)
+	levelLabel.Parent = lvl
+	local back
+	back, xpFill = Pack.bar({ LayoutOrder = 1, Size = if touch then UDim2.fromOffset(96, 11) else UDim2.fromOffset(230, 22), Parent = lvl })
+	xpGain = Pack.text("", if touch then 13 else 22, if touch then 4 else 6, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, 10, 0.5, 0), Size = UDim2.fromOffset(if touch then 80 else 160, 20), Parent = back })
+	xpGain.UIStroke.Transparency = 1
+	buildCarStrip(wallet)
+
+	-- (19 Nov) a gold "2x" beside the money for owners of the 2x Cash pass
+	local x2 = Pack.piece("gold", if touch then 1.8 else 3.2, { Name = "Cash2xBadge", LayoutOrder = 1, Rotation = -6, Size = if touch then UDim2.fromOffset(28, 19) else UDim2.fromOffset(50, 34), Visible = false, Parent = cash })
+	Pack.text("2x", if touch then 12.5 else 22, 0, { TextColor3 = Pack.ON_GOLD, Parent = x2 })
 	local function paint2x()
 		x2.Visible = player:GetAttribute("Cash2x") == true
 	end
 	player:GetAttributeChangedSignal("Cash2x"):Connect(paint2x)
 	paint2x()
 
-	-- controls hint tab next to the cash (keyboard players only)
-	if UI.isTouch then
+	-- the list of keys (keyboard players only): a word over the money, gone while you drive
+	if touch then
 		return
 	end
-	local ctab: TextButton = new("TextButton", {
-		AutoButtonColor = false,
-		Text = "",
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0.5, width / 2 + 8, 1, 14),
-		Size = UDim2.fromOffset(124, 30 + 14),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.12,
-		Parent = hud,
-	}, { corner(10), stroke(Theme.Stroke, 1.5, 0.15) })
-	label({
-		Text = "CONTROLS",
-		TextSize = 12,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Theme.SubText,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(14, 0),
-		Size = UDim2.new(1, -14, 0, 30),
-		Parent = ctab,
-	})
-	controlsArrow = label({
-		Text = "▲",
-		TextSize = 10,
-		TextColor3 = Theme.SubText,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 0),
-		Size = UDim2.fromOffset(14, 30),
-		Parent = ctab,
-	})
+	local ctab: any = new("TextButton", { Name = "KeysButton", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, -52), Size = UDim2.fromOffset(190, 40), Parent = wallet })
+	local ctext = Pack.text("CONTROLS", 21, 6, { TextXAlignment = Enum.TextXAlignment.Left, Parent = ctab })
 
 	local rows = {
 		{ "W / S", "Throttle  ·  brake / reverse" },
@@ -1173,27 +1051,22 @@ local function buildCashTab()
 			end
 		end
 	end
-	local panel = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -56),
-		Size = UDim2.fromOffset(380, 44 + #rows * 28),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.1,
+	-- (a dark tile with the gold title band, over the money)
+	local panel = Pack.piece("tile", nil, {
+		Name = "Keys",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromOffset(0, -64),
+		Size = UDim2.fromOffset(560, 48 + #rows * 31),
+		Active = true,
 		Visible = false,
 		ZIndex = 5,
-		Parent = hud,
-	}, {
-		corner(12),
-		stroke(Theme.Stroke, 1.5, 0.1),
-		new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }),
-		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Parent = wallet,
 	})
-	label({ Text = "CONTROLS", TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 0, ZIndex = 5, Parent = panel })
+	Pack.slant("band", "CONTROLS", 26, { Name = "Title", Position = UDim2.fromOffset(-10, -22), Size = UDim2.fromOffset(250, 50), ZIndex = 7, Active = false, Selectable = false, Parent = panel })
 	for i, row in rows do
-		local r = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22), LayoutOrder = i, ZIndex = 5, Parent = panel })
-		local chip = new("Frame", { Size = UDim2.fromOffset(86, 22), BackgroundColor3 = Theme.PanelLight, ZIndex = 5, Parent = r }, { corner(6), stroke(Theme.Stroke, 1, 0.2) })
-		label({ Text = row[1], TextSize = 12, Font = Enum.Font.GothamBlack, Size = UDim2.fromScale(1, 1), ZIndex = 6, Parent = chip })
-		label({ Text = row[2], TextSize = 13, Font = Enum.Font.GothamMedium, TextColor3 = Theme.Text, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(98, 0), Size = UDim2.new(1, -98, 1, 0), ZIndex = 5, Parent = r })
+		local y = 38 + (i - 1) * 31
+		Pack.text(row[1], 16, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(24, y), Size = UDim2.fromOffset(130, 28), ZIndex = 6, Parent = panel })
+		Pack.text(row[2], 16, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(160, y), Size = UDim2.new(1, -176, 0, 28), ZIndex = 6, Parent = panel })
 	end
 	controlsPanel = panel
 
@@ -1202,10 +1075,10 @@ local function buildCashTab()
 		UI.toggleControls()
 	end)
 	ctab.MouseEnter:Connect(function()
-		tween(ctab, 0.12, { BackgroundColor3 = Theme.PanelLight })
+		ctext.TextColor3 = Pack.GOLD
 	end)
 	ctab.MouseLeave:Connect(function()
-		tween(ctab, 0.12, { BackgroundColor3 = Theme.Panel })
+		ctext.TextColor3 = WHITE
 	end)
 end
 
@@ -1232,7 +1105,6 @@ end
 local function closePanels()
 	settingsPanel.Visible = false
 	camFxPanel.Visible = false
-	dailyPanel.Visible = false
 end
 
 local function togglePanel(p: Frame)
@@ -1253,156 +1125,72 @@ end
 local claimDaily: () -> ()
 
 local function buildSideButtons()
-	local size = if UI.isTouch then 40 else 64
-	-- (2026-11-04) on a phone seven in one column ran off the top (MENU under Roblox's own icon) and
-	-- down under the steering buttons. (19 Nov, owner's Driving Empire reference) a slim column at the
-	-- far left again, under Roblox's top bar and above the steering: 40 px icons, five of them (the
-	-- car's DESPAWN is PUT AWAY in the phone's ••• car menu)
-	-- (19 Nov, DEALER / SHOP / JOBS added: 8-9 icons) a column fills top down and wraps into a
-	-- second one: 5 high on a phone (above the steering), 6 on PC
-	local gap = if UI.isTouch then 4 else 10
-	local column = new("Frame", {
+	-- (24 Dec, owner's approved drawing) four square tiles, a drawn icon sticking out of each: Cars, Jobs, Shop, Menu.
+	-- Everything else (dealer, goals, rewards, houses, chauffeur, put away, daily streak) opens from Menu, whose red
+	-- number says how much there is to claim. Phones: a row under Roblox's own buttons; PC: a column
+	local touch = UI.isTouch
+	local size, gap = if touch then 52 else 92, if touch then 9 else 24
+	local column = Pack.scaled({
 		Name = "SideButtons",
-		AnchorPoint = if UI.isTouch then Vector2.zero else Vector2.new(0, 0.5),
-		Position = if UI.isTouch then UDim2.fromOffset(10, 52) else UDim2.new(0, 20, 0.5, 0),
-		Size = UDim2.fromOffset(size, size),
-		AutomaticSize = Enum.AutomaticSize.XY,
-		BackgroundTransparency = 1,
+		Position = if touch then UDim2.fromOffset(14, 6) else UDim2.fromOffset(36, 20),
+		Size = if touch then UDim2.fromOffset(size * 4 + gap * 3, size) else UDim2.fromOffset(size, size * 4 + gap * 3),
 		Parent = hud,
-	}, {
-		new("UIGridLayout", {
-			CellSize = UDim2.fromOffset(size, size),
-			CellPadding = UDim2.fromOffset(gap, gap),
-			FillDirection = Enum.FillDirection.Vertical,
-			FillDirectionMaxCells = if UI.isTouch then 5 else 6,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
-	})
-	local function sideButton(kind: string, caption: string, order: number): TextButton
-		local b: TextButton = new("TextButton", {
-			AutoButtonColor = false,
-			Text = "",
-			LayoutOrder = order,
+	}, nil, Pack.topInset())
+	local function tile(kind: string, word: string, order: number, open: () -> ()): any
+		local at = (order - 1) * (size + gap)
+		local b = Pack.piece("tile", nil, {
+			Name = word .. "Button",
+			Position = if touch then UDim2.fromOffset(at, 0) else UDim2.fromOffset(0, at),
 			Size = UDim2.fromOffset(size, size),
-			BackgroundColor3 = Theme.Panel,
-			BackgroundTransparency = 0.12,
 			Parent = column,
-		}, { corner(if UI.isTouch then 10 else 14) })
-		local st = stroke(Theme.Stroke, 1.5, 0.1)
-		st.Parent = b
-		local iconArea = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if UI.isTouch then 0 else -12), Parent = b })
-		icon(kind, iconArea, size * (if UI.isTouch then 0.55 else 0.48))
-		if not UI.isTouch then
-			label({ Text = caption, TextSize = 9, Font = Enum.Font.GothamBlack, TextColor3 = Theme.SubText, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, 0, 0, 10), Parent = b })
-		end
-		b.Activated:Connect(Audio.click)
+		}, "ImageButton")
+		-- (Menu's three bars sit lower and smaller than the other drawings)
+		local menu = kind == "menu"
+		Pack.icon(kind, if touch then (if menu then 30 else 36) else (if menu then 56 else 66), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then (if menu then -1 else -7) else (if menu then -2 else -14)), ZIndex = 2, Parent = b })
+		local cap = Pack.text(word, if touch then 14 else 23, if touch then 4.5 else 7, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -2 else -4), Size = UDim2.new(1, 4, 0, if touch then 19 else 30), ZIndex = 3, Parent = b })
+		local _, set = Pack.badge(b, if touch then 12 else 22, { Position = if touch then UDim2.new(1, -2, 0, 3) else UDim2.new(1, -2, 0, 4) })
+		badges[word] = set
+		b.Activated:Connect(function()
+			Audio.click()
+			closePanels()
+			open()
+		end)
 		b.MouseEnter:Connect(function()
-			tween(b, 0.12, { BackgroundColor3 = Theme.PanelLight })
-			tween(st, 0.12, { Color = Theme.Accent })
+			cap.TextColor3 = Pack.GOLD
 		end)
 		b.MouseLeave:Connect(function()
-			tween(b, 0.12, { BackgroundColor3 = Theme.Panel })
-			tween(st, 0.12, { Color = Theme.Stroke })
+			cap.TextColor3 = WHITE
 		end)
 		return b
 	end
-
-	-- (owner, 2026-11-02: SETTINGS became MENU, the big-tile main menu; settings live in it)
-	-- (owner, 2026-11-21: "put menu at first, shop at second, cars at 3rd, dealer at 4th, goals at 5th, chaffuer at 6th")
-	local settingsBtn = sideButton("menu", "MENU", 1)
-	settingsBtn.Name = "MenuButton"
-	-- (owner, 2026-10-23: the SHOP became CARS, your own cars; new ones are sold at the dealership)
-	local shopBtn = sideButton("car", "CARS", 3)
-	-- (owner, 2026-10-30: GIFTS became GOALS: Legends Path, daily tasks and the daily streak)
-	local giftBtn = sideButton("flag", "GOALS", 5)
-	giftBtn.Visible = false -- (owner, 2026-11-21: "nvm put goals and chauffeur in the menu"): the main menu's Goals card; its dot sits on MENU
-	local marketBtn = sideButton("chart", "MARKET", 7)
-	marketBtn.Visible = Config.Market.Enabled == true
-	marketBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onMarketButton then
-			UI.onMarketButton()
+	tile("cars", "Cars", 1, function()
+		if UI.onGarageButton then
+			UI.onGarageButton()
 		end
 	end)
-	-- owner (2026-10-23): "add a function to despawn car"
-	local despawnBtn = sideButton("despawn", "DESPAWN", 8)
-	despawnBtn.Visible = false -- (owner, 2026-11-21: "remove despawn and replace it with cars in the side buttons")
-	despawnBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onDespawnButton then
-			UI.onDespawnButton()
-		end
-	end)
-	-- (owner, 2026-10-29: housing like Driving Empire's, a house button on the HUD)
-	local houseBtn = sideButton("house", "HOUSE", 9)
-	houseBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onHouseButton then
-			UI.onHouseButton()
-		end
-	end)
-	-- (19 Nov, owner: make the dealership and the store easy to find) DEALER opens the dealer menu
-	-- from anywhere, SHOP the main menu's STORE tab; column order Dealer, Shop, Jobs, then the rest
-	local dealerBtn = sideButton("dealer", "DEALER", 4)
-	dealerBtn.Name = "DealerButton"
-	dealerBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onDealerButton then
-			UI.onDealerButton()
-		end
-	end)
-	local storeBtn = sideButton("cart", "SHOP", 2)
-	storeBtn.Name = "ShopButton"
-	storeBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onShopButton then
-			UI.onShopButton()
-		end
-	end)
-	-- "!" while the store has an item this player hasn't looked at (server/Offers.lua: StoreUnseen)
-	local storeDot: Frame = new("Frame", {
-		Name = "New",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -5, 0, 5),
-		Size = UDim2.fromOffset(15, 15),
-		BackgroundColor3 = Theme.Danger,
-		ZIndex = 3,
-		Parent = storeBtn,
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(Theme.Background, 2, 0) })
-	label({ Text = "!", TextSize = 12, Font = Enum.Font.GothamBlack, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = storeDot })
-	local function paintStoreDot()
-		storeDot.Visible = (tonumber(player:GetAttribute("StoreUnseen")) or 0) > 0
-	end
-	player:GetAttributeChangedSignal("StoreUnseen"):Connect(paintStoreDot)
-	paintStoreDot()
-	-- (19 Nov, owner: jobs like Southwest Florida) JOBS: the main menu's JOBS tab
-	local jobsBtn = sideButton("jobs", "JOBS", 10)
-	jobsBtn.Activated:Connect(function()
-		closePanels()
+	tile("jobs", "Jobs", 2, function()
 		if UI.onJobsButton then
 			UI.onJobsButton()
 		end
 	end)
-	-- (owner, 2026-11-20: "only add the important buttons. 9 buttons is alot"): CARS, HOUSE and JOBS are tabs of
-	-- MENU, so their buttons are hidden: one column of Dealer, Shop, Menu, Goals, Chauffeur, Despawn
-	houseBtn.Visible, jobsBtn.Visible = false, false -- (21 Nov: CARS is back in the column, DESPAWN is out)
-	local chauffeurBtn = sideButton("phone", "CHAUFFEUR", 6)
-	chauffeurBtn.Visible = false -- (owner, 2026-11-21: "nvm put goals and chauffeur in the menu"): the main menu's Chauffeur card
-	chauffeurBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onChauffeurButton then
-			UI.onChauffeurButton()
+	tile("shop", "Shop", 3, function()
+		if UI.onShopButton then
+			UI.onShopButton()
 		end
 	end)
-	giftDot = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -6, 0, 6),
-		Size = UDim2.fromOffset(12, 12),
-		BackgroundColor3 = Theme.Danger,
-		Visible = false,
-		ZIndex = 3,
-		Parent = settingsBtn, -- (21 Nov: GOALS moved into the menu, so MENU carries its dot)
-	}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(Theme.Background, 2, 0) })
+	tile("menu", "Menu", 4, function()
+		if UI.onMenuButton then
+			UI.onMenuButton()
+		else
+			togglePanel(settingsPanel)
+		end
+	end)
+	-- the shop's number: how many items this player hasn't looked at (server/Offers.lua: StoreUnseen)
+	local function paintUnseen()
+		UI.setBadge("Shop", tonumber(player:GetAttribute("StoreUnseen")) or 0)
+	end
+	player:GetAttributeChangedSignal("StoreUnseen"):Connect(paintUnseen)
+	paintUnseen()
 
 	-- settings: camera + music toggles (same actions as C and M)
 	settingsPanel = sidePanel("SETTINGS", 360, if UI.isTouch then 0.4 else 0.5)
@@ -1522,118 +1310,70 @@ local function buildSideButtons()
 		end
 	end)
 
-	-- daily gift panel
-	dailyPanel = sidePanel("DAILY GIFT", 196, if UI.isTouch then 0.4 else 0.5)
-	local giftArea = new("Frame", { Position = UDim2.fromOffset(16, 48), Size = UDim2.fromOffset(64, 64), BackgroundColor3 = Theme.Warning:Lerp(Theme.Panel, 0.75), ZIndex = 5, Parent = dailyPanel }, { corner(12), stroke(Theme.Warning, 1.5, 0.4) })
-	icon("gift", giftArea, 38, Theme.Warning)
-	dailyPanelAmount = label({ Text = "$0", TextSize = 26, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(94, 52), Size = UDim2.new(1, -104, 0, 30), ZIndex = 5, Parent = dailyPanel })
-	label({ Text = "Free cash every 24 hours.\nGrows with your level.", TextSize = 12, Font = Enum.Font.GothamMedium, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(94, 84), Size = UDim2.new(1, -104, 0, 30), ZIndex = 5, Parent = dailyPanel })
-	dailyClaimBtn = button("CLAIM", Theme.Money, { Position = UDim2.new(0, 16, 1, -62), Size = UDim2.new(1, -32, 0, 46), TextSize = 18, ZIndex = 6, Parent = dailyPanel })
-	dailyClaimBtn.Activated:Connect(function()
-		claimDaily()
-	end)
-
-	settingsBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onMenuButton then
-			UI.onMenuButton()
-		else
-			togglePanel(settingsPanel)
-		end
-	end)
-	shopBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onGarageButton then
-			UI.onGarageButton()
-		end
-	end)
-	giftBtn.Activated:Connect(function()
-		closePanels()
-		if UI.onGoalsButton then
-			UI.onGoalsButton()
-		else
-			togglePanel(dailyPanel)
-		end
-	end)
 end
 
--- "DAILY GIFT" offer card on the right with the countdown to the next gift
-local function buildDailyCard()
-	local w = if UI.isTouch then 176 else 212
-	local h = if UI.isTouch then 70 else 84
-	local card: TextButton = new("TextButton", {
-		Name = "DailyCard",
-		AutoButtonColor = false,
-		Text = "",
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.08,
-		Parent = hud,
-	}, { corner(14) })
-	dailyCardFrame = card
-	-- PC: bottom left, clear of the rev counter (beside the side buttons when they reach that far
-	-- down); touch: top right under the minimap, on foot only (setOnFoot): on a 375-high phone it lay
-	-- on DRIFT and GAS, and a press opened the gift
-	local function place()
-		local cam = workspace.CurrentCamera
-		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		if UI.isTouch then
-			local map = player.PlayerGui:FindFirstChild("Minimap")
-			local bottom = if map then map:GetAttribute("Bottom") else nil
-			card.AnchorPoint = Vector2.new(1, 0)
-			card.Position = UDim2.new(1, -14, 0, (if type(bottom) == "number" then bottom else 190) + 10)
-		else
-			local sideBottom = vp.Y * 0.5 + 217
-			card.AnchorPoint = Vector2.new(0, 1)
-			card.Position = UDim2.new(0, if vp.Y - 20 - h > sideBottom + 8 then 20 else 104, 1, -20)
-		end
+-- (24 Dec) what stands under the round map, right-aligned: the goal (GoalsClient), then one gift row, the daily streak's
+-- (here) or the rewards' (RewardsClient), only when there is something to claim. It follows the map's "Bottom"
+local rightStack: any = nil
+function UI.rightStack(): any
+	if rightStack or not hud then
+		return rightStack
 	end
-	place()
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
+	local touch = UI.isTouch
+	local side = new("Frame", { Name = "RightSide", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), Parent = hud })
+	rightStack = Pack.scaled({
+		Name = "RightStack",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = if touch then UDim2.new(1, -14, 0, 7) else UDim2.new(1, -36, 0, 16),
+		Size = if touch then UDim2.fromOffset(200, 140) else UDim2.fromOffset(420, 300),
+		Parent = side,
+	})
+	new("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, if touch then 8 else 16), Parent = rightStack })
+	local function place(map: Instance?)
+		local bottom = map and map:GetAttribute("Bottom")
+		side.Position = UDim2.fromOffset(0, if type(bottom) == "number" then bottom else 110)
 	end
+	place(nil)
 	task.spawn(function()
 		local map = player.PlayerGui:WaitForChild("Minimap", 60)
 		if map then
-			place()
-			map:GetAttributeChangedSignal("Bottom"):Connect(place)
+			place(map)
+			map:GetAttributeChangedSignal("Bottom"):Connect(function()
+				place(map)
+			end)
 		end
 	end)
-	new("UIGradient", {
-		Rotation = 0,
-		Color = ColorSequence.new(Theme.Warning:Lerp(Theme.Panel, 0.72), Theme.Panel),
-		Parent = card,
-	})
-	dailyCardStroke = stroke(Theme.Warning, 1.5, 0.35)
-	dailyCardStroke.Parent = card
-	local iconBox = new("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, 0),
-		Size = UDim2.fromOffset(h - 22, h - 22),
-		BackgroundColor3 = Theme.Background,
-		BackgroundTransparency = 0.4,
-		Parent = card,
-	}, { corner(10) })
-	icon("gift", iconBox, (h - 22) * 0.62, Theme.Warning)
-	local textX = h - 2
-	dailyCardTitle = label({ Text = "DAILY STREAK", TextSize = if UI.isTouch then 11 else 13, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Warning, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, textX, 0, 8), Size = UDim2.new(1, -textX - 8, 0, 16), Parent = card })
-	dailyCardTime = label({ Text = "--:--", TextSize = if UI.isTouch then 22 else 28, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, textX, 0.5, -14), Size = UDim2.new(1, -textX - 8, 0, 30), Parent = card })
-	dailyCardSub = label({ Text = "", TextSize = if UI.isTouch then 10 else 12, Font = Enum.Font.GothamBold, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, textX, 1, -22), Size = UDim2.new(1, -textX - 8, 0, 16), Parent = card })
-	card.Activated:Connect(function()
+	return rightStack
+end
+
+-- a gift row: the drawing of a gift, a line and what you get. Returns the button, its two words
+function UI.giftRow(name: string, order: number, open: () -> ()): (any, any, any)
+	local touch = UI.isTouch
+	local h = if touch then 42 else 74
+	local b = Pack.piece("tile", nil, { Name = name, LayoutOrder = order, Size = if touch then UDim2.fromOffset(188, h) else UDim2.fromOffset(330, h), Visible = false, Parent = UI.rightStack() }, "ImageButton")
+	Pack.icon("gift", h * 0.72, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.42, 0), ZIndex = 2, Parent = b })
+	local x = math.floor(h * 1.05)
+	local one = Pack.text("", if touch then 12 else 20, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0, h * 0.1), Size = UDim2.new(1, -x - h * 0.6, 0.4, 0), ZIndex = 2, Parent = b })
+	local two = Pack.text("", if touch then 14.5 else 25, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0.48, 0), Size = UDim2.new(1, -x - 8, 0.42, 0), ZIndex = 2, Parent = b })
+	b.Activated:Connect(function()
 		Audio.click()
+		open()
+	end)
+	return b, one, two
+end
+
+-- the daily streak, when it is ready to claim (one tap claims it)
+local function buildDailyCard()
+	dailyCardFrame, dailyCardTitle, dailyCardSub = UI.giftRow("DailyCard", 2, function()
 		claimDaily()
 	end)
-	-- closeable (owner, 2026-10-23): gone for this visit; the GIFTS button still opens the gift
-	local close = button("X", Theme.Danger, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(if UI.isTouch then 24 else 22, if UI.isTouch then 24 else 22), TextSize = 11, ZIndex = 3, Parent = card })
+	-- closeable (owner, 2026-10-23): gone for this visit; it can still be claimed from Goals
+	local d = if UI.isTouch then 30 else 40
+	local close: any = new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 8, 0, -8), Size = UDim2.fromOffset(d + 10, d + 6), ZIndex = 4, Parent = dailyCardFrame })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(d * 0.8, d * 0.8), ZIndex = 5, Parent = close })
 	close.Activated:Connect(function()
-		dailyCardClosed = true
-		card.Visible = false
-	end)
-	card.MouseEnter:Connect(function()
-		tween(card, 0.12, { BackgroundColor3 = Theme.PanelLight })
-	end)
-	card.MouseLeave:Connect(function()
-		tween(card, 0.12, { BackgroundColor3 = Theme.Panel })
+		dailyCardClosed = true;
+		(dailyCardFrame :: any).Visible = false
 	end)
 end
 
@@ -1647,24 +1387,16 @@ local function refreshDaily(force: boolean?)
 		return
 	end
 	daily.shown = shown
-	local amount = if streak.reward ~= "" then streak.reward else formatCash(Config.dailyReward(progress.level))
-	dailyCardTitle.Text = "DAILY STREAK  ·  DAY " .. streak.day
-	dailyPanelAmount.Text = amount
-	giftDot.Visible = ready
 	UI.goalsReady = ready
+	UI.setReady("daily", if ready then 1 else 0)
 	if ready then
-		dailyCardTime.Text = "READY!"
-		dailyCardTime.TextColor3 = Theme.Money
+		local amount = if streak.reward ~= "" then streak.reward else formatCash(Config.dailyReward(progress.level))
+		dailyCardTitle.Text = "DAILY STREAK  ·  DAY " .. streak.day
 		dailyCardSub.Text = "CLAIM  +" .. amount
-		dailyClaimBtn.Text = if daily.claiming then "..." else "CLAIM"
-		dailyClaimBtn.TextColor3 = Theme.Money
-	else
-		dailyCardTime.Text = if daily.known then formatClock(left) else "--:--"
-		dailyCardTime.TextColor3 = Theme.Text
-		dailyCardSub.Text = "NEXT  " .. amount
-		dailyClaimBtn.Text = if daily.known then "READY IN " .. formatClock(left) else "..."
-		dailyClaimBtn.TextColor3 = Theme.SubText
 	end
+	-- (phones: on foot only: in the car it would sit over the pedals)
+	local card = dailyCardFrame :: any
+	card.Visible = ready and not daily.claiming and not dailyCardClosed and (touchOnFoot or not UI.isTouch)
 end
 
 claimDaily = function()
@@ -1706,25 +1438,25 @@ function UI.init()
 	-- HUD ------------------------------------------------------------
 	hud = new("Frame", { Name = "HUD", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = gui })
 
-	buildLevelBar()
 	buildSpeedometer()
-	buildCashTab()
+	buildWallet()
 	buildSideButtons()
 	buildDailyCard()
 
-	-- combo (under the level bar)
-	comboFrame = new("Frame", {
+	-- combo (top middle, under the guide's line): gold outlined words and the time left as a bar
+	local touch = UI.isTouch
+	comboFrame = Pack.scaled({
+		Name = "Combo",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 84),
-		Size = UDim2.fromOffset(260, 66),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.15,
+		Position = UDim2.new(0.5, 0, 0, if touch then 56 else 96),
+		Size = if touch then UDim2.fromOffset(220, 48) else UDim2.fromOffset(420, 90),
 		Visible = false,
 		Parent = hud,
-	}, { corner(10), stroke(Theme.Accent2, 1.5, 0.1) })
-	comboLabel = label({ Text = "x1 COMBO", TextSize = 28, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Accent2, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 4), Parent = comboFrame })
-	local comboBack = new("Frame", { Position = UDim2.new(0, 16, 1, -14), Size = UDim2.new(1, -32, 0, 5), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = comboFrame }, { corner(3) })
-	comboBar = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Accent2, BorderSizePixel = 0, Parent = comboBack }, { corner(3) })
+	})
+	comboLabel = Pack.text("x1 COMBO", if touch then 26 else 48, if touch then 6 else 10, { TextColor3 = Pack.GOLD, Size = UDim2.new(1, 0, 0.75, 0), Parent = comboFrame })
+	local comboBack
+	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Parent = comboFrame }, if touch then 2 else 4)
+	comboBack.Name = "Left"
 
 	popupHolder = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(500, 200), Parent = hud })
 
@@ -1769,10 +1501,6 @@ function UI.init()
 		if dailyTick >= 0.2 then
 			dailyTick = 0
 			refreshDaily()
-		end
-		if hud.Visible then
-			-- breathe the card outline while a gift is waiting
-			dailyCardStroke.Transparency = if daily.shown == 0 then 0.25 + 0.25 * math.sin(os.clock() * 4) else 0.35
 		end
 	end)
 end

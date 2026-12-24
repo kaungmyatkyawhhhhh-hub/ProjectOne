@@ -82,7 +82,9 @@ end
 -- warm sodium lamps. Grade kept subtle: a touch more saturation and contrast, warm by day.
 -- (owner, 2026-11-21: "its the real life yangon city", the night videos) Yangon's night is a near-black sky over
 -- neutral warm grey streets, not navy: was ambient 74,86,124 / outdoor 88,104,154 / atmo 34,50,96 / tint 255,242,226
-local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(80, 78, 74), outdoor = rgb(96, 94, 90), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), water = rgb(10, 18, 24), sat = 0.04, con = 0.12, fog = 0.1 }
+-- (owner, 2026-12-24: "at night its hard to see", "it becomes dark on some spots which we dont want") the fill light was
+-- 80,78,74 / 96,94,90, and REAL.shade took it to 66 / 86: past the lamps everything went black. The sky stays black.
+local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(124, 122, 118), outdoor = rgb(146, 144, 140), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), water = rgb(10, 18, 24), sat = 0.04, con = 0.12, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),
@@ -376,8 +378,9 @@ function DayCycle.start()
 			r.haze = math.max(r.haze, REAL.hazeMin)
 			r.bloom *= REAL.bloom
 			r.brightness *= REAL.brightness
-			r.ambient = r.ambient:Lerp(Color3.new(0, 0, 0), REAL.shade)
-			r.outdoor = r.outdoor:Lerp(Color3.new(0, 0, 0), REAL.shade * 0.6)
+			local shade = REAL.shade * (1 - DayCycle.night(hour)) -- (deeper shade is for daylight; at night it only blacks out)
+			r.ambient = r.ambient:Lerp(Color3.new(0, 0, 0), shade)
+			r.outdoor = r.outdoor:Lerp(Color3.new(0, 0, 0), shade * 0.6)
 			for key, v in r do
 				local base = (k :: any)[key]
 				if typeof(v) == "Color3" then

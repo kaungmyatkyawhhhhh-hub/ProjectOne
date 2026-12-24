@@ -34,14 +34,14 @@ local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 
 local LampPools = {}
 
-local IMAGE = "" -- imports/ui_pack/lamp_pool.png, uploaded ("" = no pools)
+local IMAGE = "rbxassetid://83679450963874" -- imports/ui_pack/lamp_pool.png ("" = no pools)
 local RANGE, FADE_FROM = 700, 430 -- studs: gone at RANGE, full up to FADE_FROM
 local BEHIND = 260 -- lamps behind the camera count only this near
 local COUNT, COUNT_LOW = 64, 44 -- pools shown at once (normal, low-end)
 local SPARE = 10 -- more Beams, for the pools fading out
 local MAIN, SIDE = 0.25, 0.17 -- strength (1 - Transparency): white main roads, dim yellow side streets
 local REAL = 0.35 -- of it, where the lamp's real light is on
-local FADE_TIME = 0.5 -- s from nothing to MAIN
+local FADE_TIME = 0.8 -- s from nothing to MAIN
 local OVERLAP = 1.35 -- pool length / distance to the next lamp (lamp_pool.py: the darkest spot is then ~63 %)
 local LEN_MIN, LEN_MAX, LEN_DEFAULT = 110, 215, 142
 local LIFT = 0.16 -- over the road (its paint is at 0.08); over the pavement 0.1
@@ -64,6 +64,8 @@ type Lamp = {
 	nextTry: number,
 	score: number,
 	slot: any,
+	checkAt: number, -- (planned lamps) when to look again for a real lamp beside it
+	taken: boolean,
 }
 
 local cells: { [number]: { Lamp } } = {}
@@ -88,7 +90,7 @@ local function eachNear(p: Vector3, r: number, f: (Lamp) -> ())
 	end
 end
 local function newLamp(at: Vector3, u: Vector3, side: boolean): Lamp
-	return { at = at, u = u, side = side, light = nil, shape = nil, base = nil, length = 0, stale = true, tries = 0, nextTry = 0, score = 0, slot = nil }
+	return { at = at, u = u, side = side, light = nil, shape = nil, base = nil, length = 0, stale = true, tries = 0, nextTry = 0, score = 0, slot = nil, checkAt = 0, taken = false }
 end
 
 ---------------------------------------------------------------------
@@ -131,14 +133,18 @@ end
 ---------------------------------------------------------------------
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
+local collide: Instance? = nil
 local function roadHere(): boolean
+	if collide and collide.Parent then
+		return true
+	end
 	local root = Config.mapRoot and Config.mapRoot()
 	local roads = root and root:FindFirstChild("Roads")
-	local collide = roads and roads:FindFirstChild("Collide")
+	collide = roads and roads:FindFirstChild("Collide")
 	if not collide then
 		return false
 	end
-	rayParams.FilterDescendantsInstances = { collide, workspace.Terrain }
+	rayParams.FilterDescendantsInstances = { collide :: Instance, workspace.Terrain }
 	return true
 end
 -- the ground near height y: its height and kind (RoadBox: R road, D deck, P pavement, M median ...; T terrain)
@@ -150,52 +156,77 @@ local function ground(p: Vector3, y: number, up: number, down: number): (number?
 	return hit.Position.Y, if hit.Instance == workspace.Terrain then "T" else hit.Instance:GetAttribute("RoadBox")
 end
 
--- across the road from the lamp: the carriageway and up to 12 studs of pavement on each side
+-- across the road from the lamp: the carriageway and up to 12 studs of pavement on each side. A lamp may hang over the
+-- pavement or stand on a median: then the road is looked for from there (a median's twin lamp lights both sides of it).
 local function across(lamp: Lamp): any
 	local y0, kind0 = ground(lamp.at, lamp.at.Y, 0, 45)
 	if not y0 then
 		return nil
 	end
 	local n = lamp.u:Cross(Vector3.yAxis)
-	local deck = kind0 == "D"
+	local deck, top = kind0 == "D", 0 -- top = the highest pavement over the road beside it
+	local onRoad: { { off: number, y: number } } = {}
+	if kind0 == "R" or deck then
+		table.insert(onRoad, { off = 0, y = y0 })
+	end
 	local ends = {}
-	local top = 0 -- the highest pavement over the road beside it
-	local road = kind0 == "R" or deck
 	for _, way in { 1, -1 } do
-		local last, y, roadY, walk = 0, y0, y0, 0
+		local seen = kind0 == "R" or kind0 == "D"
+		local roadY: number? = if seen then y0 else nil
+		local paveY: number? = if kind0 == "P" then y0 else nil
+		local last, y, walk = 0, y0, 0
 		for off = 4, 60, 4 do
 			local h, kind = ground(lamp.at + n * (off * way), y, 3, 4)
 			if not h or math.abs(h - y) > 1.2 then
 				break
 			end
 			if kind == "R" or kind == "D" then
-				if walk > 0 then
+				if seen and walk > 0 then
 					break -- (another road past the pavement)
 				end
-				road = true
-				roadY = h
-			elseif deck or kind == "M" or (kind ~= "P" and kind ~= "T") then
-				break
-			else
+				seen, walk, roadY = true, 0, h
+				deck = deck or kind == "D"
+				table.insert(onRoad, { off = off * way, y = h })
+				if paveY then
+					top = math.max(top, paveY - h)
+				end
+			elseif kind == "M" then
+				if seen then
+					break
+				end
+			elseif (kind == "P" or kind == "T") and not deck then
 				walk += 4
 				if walk > 12 then
 					break
 				end
 				if kind == "P" then
-					top = math.max(top, h - roadY)
+					paveY = h
+					if roadY then
+						top = math.max(top, h - roadY)
+					end
 				end
+			else
+				break
 			end
 			last, y = off, h
 		end
 		table.insert(ends, last * way)
 	end
-	if not road then
+	if #onRoad == 0 then
 		return nil
 	end
 	local a, b = ends[1], ends[2]
+	local mid = (a + b) / 2
+	local line = onRoad[1] -- (heights are read on the carriageway, not on a median or a kerb in the middle)
+	for _, s in onRoad do
+		if math.abs(s.off - mid) < math.abs(line.off - mid) then
+			line = s
+		end
+	end
 	return {
-		mid = lamp.at + n * ((a + b) / 2),
-		y = y0,
+		mid = lamp.at + n * mid,
+		line = lamp.at + n * line.off,
+		y = line.y,
 		deck = deck,
 		-- (the picture is soft at its edges: a little wider than the road; on a deck nothing may hang over its edge)
 		width = if deck then math.max(a - b, 24) else math.clamp((a - b) * 1.15, 34, 100),
@@ -208,7 +239,7 @@ local function lay(lamp: Lamp, base: any, length: number): Shape?
 	for _, k in { 1, 0.7, 0.45 } do -- (shorter where the road ends, bends off a deck or drops)
 		local half = length / 2 * k
 		local ys: { [number]: number } = {}
-		local mid = ground(base.mid, base.y, 5, 6)
+		local mid = ground(base.line, base.y, 5, 6)
 		if not mid then
 			return nil
 		end
@@ -217,7 +248,7 @@ local function lay(lamp: Lamp, base: any, length: number): Shape?
 		for _, way in { 1, -1 } do
 			local y = mid
 			for i = 1, 2 do
-				local h, kind = ground(base.mid + lamp.u * (half * way * i / 2), y, 12, 14)
+				local h, kind = ground(base.line + lamp.u * (half * way * i / 2), y, 12, 14)
 				if not h or math.abs(h - y) > half / 2 * 0.14 + 0.8 or (base.deck and kind ~= "D" and kind ~= "R") then
 					good = false
 					break
@@ -509,15 +540,18 @@ function LampPools.start()
 							local lamp = planned[id]
 							if not lamp then
 								local pole = p.poles[id]
-								lamp = newLamp(pole.pos - pole.right * 10.5 + Vector3.new(0, 24, 0), pole.dir, false)
+								-- (12 over the lane: under any flyover's deck)
+								lamp = newLamp(pole.pos - pole.right * 10.5 + Vector3.new(0, 12, 0), pole.dir, false)
 								planned[id] = lamp
 							end
 							if lamp.shape ~= false then
-								local taken = false
-								eachNear(lamp.at, 60, function(other)
-									taken = taken or flat(other.at - lamp.at).Magnitude < 60
-								end)
-								if not taken then
+								if now > lamp.checkAt then
+									lamp.checkAt, lamp.taken = now + 1, false
+									eachNear(lamp.at, 60, function(other)
+										lamp.taken = lamp.taken or flat(other.at - lamp.at).Magnitude < 60
+									end)
+								end
+								if not lamp.taken then
 									consider(lamp, PLANNED_FROM)
 								end
 							end

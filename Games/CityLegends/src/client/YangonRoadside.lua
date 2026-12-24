@@ -39,6 +39,7 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
 local Config = require(Shared:WaitForChild("Config"))
+local LampPools = require(script.Parent:WaitForChild("LampPools"))
 
 local YangonRoadside = {}
 
@@ -1844,6 +1845,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 	for _, q in CollectionService:GetTagged("ShelterAd") do
 		dressShelterAd(q)
 	end
+	LampPools.start() -- (24 Dec) the light the lamps throw on the road, low-end mode too
 	task.spawn(function()
 		local g
 		for _ = 1, 60 do
@@ -1974,6 +1976,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 		folder.Name = "YangonRoadside"
 		folder.Parent = workspace
 		local built: { [string]: Model | false } = {}
+		LampPools.usePlan(poles, chunks, CHUNK, built)
 		local prevAt, prevT, vel = nil, os.clock(), Vector3.zero
 		while true do
 			local q = if qualityScale then qualityScale() else 1
