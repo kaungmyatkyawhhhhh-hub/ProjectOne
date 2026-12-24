@@ -484,24 +484,8 @@ function Traffic.rareCounts(): { [string]: number }
 	return counts
 end
 
-local function spawnNpc(center: Vector3?, highway: boolean): Npc?
-	local seg, s = findSpot(center, 0, if center then 700 else math.huge, nil, false, highway)
-	if not seg and center then
-		seg, s = findSpot(nil, 0, math.huge, nil, false, highway) -- none near: anywhere on its roads
-	end
-	if not seg then
-		return nil
-	end
-	-- the imported low-poly traffic cars when the place has them, else our own built ones
-	-- (2026-11-19: the Yangon mix, rare supercars under their caps, buses on main roads only)
-	local model = TrafficBodies.build(rng, Traffic.rareCounts(), besideMap == nil or besideOf(seg) ~= nil)
-	if not model then
-		local spec = CarBuilder.randomTrafficSpec(rng)
-		local color = Cars.TrafficColors[rng:NextInteger(1, #Cars.TrafficColors)]
-		model = CarBuilder.build(spec, { anchored = true, driver = true, simpleWheels = true, lite = true, color = color })
-		CarSkin.apply(model :: Model, true, true)
-	end
-	assert(model)
+-- puts a finished traffic body on the road at (seg, s) as a traffic car
+local function addNpc(model: Model, seg: CityLayout.Segment, s: number, highway: boolean): Npc
 	local tails = {}
 	local wheels: { Motor6D } = {}
 	local fronts: { [Motor6D]: boolean } = {}
@@ -571,6 +555,27 @@ local function spawnNpc(center: Vector3?, highway: boolean): Npc?
 	model.Parent = folder
 	table.insert(Traffic.cars, npc)
 	return npc
+end
+
+local function spawnNpc(center: Vector3?, highway: boolean): Npc?
+	local seg, s = findSpot(center, 0, if center then 700 else math.huge, nil, false, highway)
+	if not seg and center then
+		seg, s = findSpot(nil, 0, math.huge, nil, false, highway) -- none near: anywhere on its roads
+	end
+	if not seg then
+		return nil
+	end
+	-- the imported low-poly traffic cars when the place has them, else our own built ones
+	-- (2026-11-19: the Yangon mix, rare supercars under their caps, buses on main roads only)
+	local model = TrafficBodies.build(rng, Traffic.rareCounts(), besideMap == nil or besideOf(seg) ~= nil)
+	if not model then
+		local spec = CarBuilder.randomTrafficSpec(rng)
+		local color = Cars.TrafficColors[rng:NextInteger(1, #Cars.TrafficColors)]
+		model = CarBuilder.build(spec, { anchored = true, driver = true, simpleWheels = true, lite = true, color = color })
+		CarSkin.apply(model :: Model, true, true)
+	end
+	assert(model)
+	return addNpc(model, seg, s, highway)
 end
 
 -- Player cars as obstacles (replicated models in workspace.PlayerCars)
@@ -842,8 +847,24 @@ end
 -- (owner, 2026-11-21: "also make it so that rare cars can race with each other") the piece a car takes after
 -- `prev`: in a race the first car to look decides and the others take the same when they get there, so a race stays
 -- together through junctions. In the lane beside that car's: the way on that ends nearest its way on.
+-- (24 Dec) where the wanted player is, for the police cars (npc.cop): Traffic.setPolice
+local copGoal: { pos: Vector3, vel: Vector3, top: number }? = nil
 local function raceNext(npc: Npc, prev: CityLayout.Segment): CityLayout.Segment?
 	local way = npc.way
+	-- (24 Dec) a police car: the way out that points most at the wanted player and doesn't stop dead
+	if (npc :: any).cop and copGoal then
+		local goal = copGoal.pos
+		local best, bestK = chooseNext(prev), -math.huge
+		for _, o in publicNext[prev] or {} do
+			local out = o.p2 - o.p0
+			local to = goal - o.p2
+			local k = (if out.Magnitude > 0.01 and to.Magnitude > 0.01 then out.Unit:Dot(to.Unit) else 0) - (if publicNext[o] and #publicNext[o] > 0 then 0 else 2)
+			if k > bestK then
+				best, bestK = o, k
+			end
+		end
+		return best
+	end
 	-- (2026-11-21) chasing another racer: at a junction the way out that points most at it (a turn back too)
 	local t = npc.chase
 	if t then
@@ -903,7 +924,7 @@ local function raceRival(npc: Npc): Npc?
 	local right = fwd:Cross(Vector3.yAxis)
 	local best: Npc?, bestD = nil, RACE.Split
 	for _, o in Traffic.cars do
-		if o ~= npc and o.racer then
+		if o ~= npc and o.racer and not (o :: any).cop then
 			local rel = o.pos - npc.pos
 			if not (npc.race and o.race) and math.abs(rel.Y) < 12 and TrafficMix.raceMeets(rel:Dot(fwd), rel:Dot(right), fwd:Dot(o.fwd)) then
 				local a, b = npc, o -- a = the one ahead: its way is the race's
@@ -992,7 +1013,7 @@ local function racerCap(npc: Npc, now: number): number
 			v = math.min(v, if q.turnSpeed then Config.mphToSps(q.turnSpeed) else TURN_SPEED)
 		end
 		-- a light at the end of a piece ahead (the one we're on: the normal stop logic)
-		if prev ~= seg and prev.signal and CityLayout.lightState(prev.i, prev.j, prev.axis, now) ~= "G" then
+		if prev ~= seg and prev.signal and not (npc :: any).cop and CityLayout.lightState(prev.i, prev.j, prev.axis, now) ~= "G" then
 			cap = math.min(cap, math.sqrt(2 * RACER.Brake * math.max(0, d - npc.halfLen - T.StopLineMargin)))
 		end
 		cap = math.min(cap, math.sqrt(v * v + 2 * RACER.Brake * math.max(0, d)))
@@ -1981,7 +2002,8 @@ function Traffic.update(dt: number)
 			-- within TowGap) and the one well in front eases to the slower car's pace (x Race.Ease), so they trade
 			-- places; passing is the normal strip logic and every no-touch rule holds between them
 			local top = npc.racer
-			local rival = raceRival(npc)
+			local cop = (npc :: any).cop
+			local rival = if cop then nil else raceRival(npc)
 			if rival then
 				local k = TrafficMix.raceFactor((npc.pos - rival.pos):Dot(npc.fwd + rival.fwd) / 2)
 				top = (if k < 1 then math.min(top, rival.racer or top) else top) * k
@@ -2004,6 +2026,19 @@ function Traffic.update(dt: number)
 				top *= RACE.Wait
 			end
 			target = math.min(top * (1 + 0.03 * math.sin(now * npc.wanderRate + npc.wanderPhase)), racerCap(npc, now))
+			if cop and copGoal then
+				-- (24 Dec) close to the wanted player it keeps their pace (in front: slower than them), never into them;
+				-- the player behind it on the other side of the road: a U-turn
+				local rel = (copGoal.pos - npc.pos) * Vector3.new(1, 0, 1)
+				local along = rel:Dot(npc.fwd)
+				if rel.Magnitude < 120 then
+					target = math.min(target, math.max(0, copGoal.vel:Dot(npc.fwd) + (along - 14) * 0.9))
+				elseif along < -40 and not npc.wantU then
+					npc.wantU = RACE.UTurnTry
+				elseif along > 0 then
+					npc.wantU = nil
+				end
+			end
 			if npc.wantU then
 				-- slow right down and turn round where the oncoming lane can be reached and all is clear
 				local slow = Config.mphToSps(RACE.UTurnMph)
@@ -2093,7 +2128,7 @@ function Traffic.update(dt: number)
 					q = planNext(npc, k, q)
 				end
 			end
-			local state = if sigSeg then CityLayout.lightState(sigSeg.i, sigSeg.j, sigSeg.axis, now) else "G"
+			local state = if sigSeg and not (npc :: any).cop then CityLayout.lightState(sigSeg.i, sigSeg.j, sigSeg.axis, now) else "G"
 			if state ~= "G" then
 				local stopDist = sigDist - npc.halfLen - T.StopLineMargin
 				local mustStop = state == "R"
@@ -2152,7 +2187,7 @@ function Traffic.update(dt: number)
 				local keep = T.StopGap + (T.FollowGap - T.StopGap) * math.min(npc.speed / 8, 1) + npc.speed * (if npc.racer then RACER.Headway else T.Headway)
 				local safe = gap - keep
 				local brake = if npc.racer then RACER.Brake * 0.7 else T.PlanBrake
-				if npc.racer and isPlayer then
+				if npc.racer and isPlayer and not (npc :: any).cop then
 					-- (owner, 2026-11-21: racers don't stop for a player's car, they move over and pass; was a 1 s wider gap and a full stop)
 					target = TrafficMix.racerBehindPlayer(target, gap, keep, otherSpeed, math.abs(npc.offTo - npc.off) > 0.01)
 				elseif safe <= 0 then
@@ -2350,6 +2385,9 @@ function Traffic.update(dt: number)
 				if moved >= 3 then
 					break
 				end
+				if (npc :: any).cop then
+					continue -- (Traffic.setPolice moves those)
+				end
 				-- (flat: with the car's height in it, a mountain road 215 up counted as 215 further
 				-- away, and cars turning off a route there were whisked away right in front of you;
 				-- owner, 2026-11-04: "the cars are bugging here")
@@ -2391,6 +2429,63 @@ function Traffic.update(dt: number)
 			end
 		end
 	end
+end
+
+-- (24 Dec, cops and robbers) police cars after a wanted player: ordinary traffic cars with a light bar that take the turns
+-- toward `goal`, pass red lights and never touch anyone (all the racers' no-touch rules hold). Call it a few times a
+-- second; count 0 sends them away (gone once out of sight). Returns the live ones.
+local cops: { Npc } = {}
+local function copSpot(goal: Vector3, ignore: Npc?): (CityLayout.Segment?, number)
+	local seg, s = findSpot(goal, 260, 480, ignore, true, false)
+	if not seg and #highwayLanes > 0 then
+		seg, s = findSpot(goal, 260, 480, ignore, true, true)
+	end
+	return seg, s
+end
+function Traffic.setPolice(count: number, goal: Vector3?, vel: Vector3?, topSps: number?): { Npc }
+	local cam = workspace.CurrentCamera
+	if goal then
+		copGoal = { pos = goal, vel = vel or Vector3.zero, top = topSps or 0 }
+	end
+	for i = #cops, 1, -1 do
+		local npc = cops[i]
+		local away = if goal then (npc.pos - goal).Magnitude else (if cam then (npc.pos - cam.CFrame.Position).Magnitude else 0)
+		local seen = cam ~= nil and away < 500 and (npc.pos - cam.CFrame.Position).Unit:Dot(cam.CFrame.LookVector) > 0.5
+		local at = table.find(Traffic.cars, npc)
+		if not at or npc.model.Parent == nil then
+			table.remove(cops, i)
+		elseif i > count and (not seen or away > 400) then
+			Traffic.cars[at] = Traffic.cars[#Traffic.cars]
+			table.remove(Traffic.cars)
+			npc.model:Destroy()
+			table.remove(cops, i)
+		elseif i <= count and goal then
+			npc.racer = topSps
+			npc.maxSpeed = topSps or npc.maxSpeed
+			-- lost you (far off, or stuck at a dead end): it comes round another corner
+			if (away > 750 or npc.deadEnd or npc.held > 8) and not seen then
+				local seg, s = copSpot(goal, npc)
+				if seg then
+					placeNpc(npc, seg, s)
+					npc.speed = npc.maxSpeed * 0.5
+				end
+			end
+		end
+	end
+	if running and folder and goal and #cops < count then
+		local seg, s = copSpot(goal, nil)
+		local model = if seg then TrafficBodies.buildPolice(rng) else nil
+		local npc = if model then addNpc(model, seg :: any, s, false) else nil
+		if npc then
+			(npc :: any).cop = true
+			npc.racer = topSps
+			npc.maxSpeed = topSps or npc.maxSpeed
+			npc.plan = nil
+			npc.nextSeg = raceNext(npc, npc.seg)
+			table.insert(cops, npc)
+		end
+	end
+	return cops
 end
 
 -- Move NPCs out of the way (used when a player car spawns)

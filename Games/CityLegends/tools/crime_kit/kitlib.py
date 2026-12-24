@@ -170,13 +170,15 @@ def inside(poly, x, y):
 
 
 # ---- baked shadows -------------------------------------------------------------------------------------------------------
-def bake(parts, blockers, reach, k=.62, floor=.12, cap=.45, rays=64, post=None):
+def bake(parts, blockers, reach, k=.62, floor=.12, cap=.45, rays=64, post=None, sheets=(), simple=None, weak={}):
     """Soft corner shadows: how closed in each corner is (short rays over its open side), multiplied in as the part's own darker
     colour. No sun direction. post(part, tag, point, normal, colour, shade) can add more."""
-    P, F = [], []
-    for m in blockers:
-        for t in m.T: F.append((len(P), len(P) + 1, len(P) + 2)); P += t[0]
-    tree = BVHTree.FromPolygons(P, F); dirs = []
+    def grow(ms):
+        P, F = [], []
+        for m in ms:
+            for t in m.T: F.append((len(P), len(P) + 1, len(P) + 2)); P += t[0]
+        return BVHTree.FromPolygons(P, F)
+    tree = grow(blockers); plain = grow(simple) if simple else tree; dirs = []
     for i in range(rays):
         z = math.sqrt(1 - (i + .5) / rays); r = math.sqrt(1 - z * z); a = i * 2.39996; dirs.append((r * math.cos(a), r * math.sin(a), z))
     memo = {}; stat = []
@@ -188,11 +190,17 @@ def bake(parts, blockers, reach, k=.62, floor=.12, cap=.45, rays=64, post=None):
                 key = tuple(round(x, 2) for x in p) + tuple(round(x, 1) for x in n)
                 if key not in memo:
                     d = mid - p; s = p + d * min(.05, .12 / max(d.length, 1e-6)) + gn * .03
-                    a = n.orthogonal().normalized(); b = n.cross(a); hit = 0
-                    for x, y, z in dirs:
-                        h = tree.ray_cast(s, a * x + b * y + n * z, reach)
-                        if h[0] is not None: hit += (1 - h[3] / reach) ** .6
-                    memo[key] = hit / rays
+                    a = n.orthogonal().normalized(); b = n.cross(a); hit = 0; S = [s]; tr = tree
+                    if tag in sheets:
+                        tr = plain
+                        for q in (a, -a, b, -b):
+                            for f in (.35, .8):
+                                if tr.ray_cast(s, q, f + .05)[0] is None: S.append(s + q * f)
+                    for s in S:
+                        for x, y, z in dirs:
+                            h = tr.ray_cast(s, a * x + b * y + n * z, reach)
+                            if h[0] is not None: hit += (1 - h[3] / reach) ** .6
+                    memo[key] = hit / rays / len(S) * weak.get(tag, 1)
                 d = min(cap, k * max(0, memo[key] - floor) / .6)
                 q = tuple(255 * ((x / 255) ** (1 + .35 * d)) * (1 - d) for x in c)
                 if post: q = post(m.name, tag, p, n, q, d)
@@ -261,7 +269,7 @@ def flicker(parts, gap=.049):
                 if D[b] - D[a] > gap: break
                 A, B = L[I[a]], L[I[b]]
                 if A[2].dot(B[2]) > .999 and over(A[1], B[1], A[2]):
-                    k = (A[0], A[3], B[0], B[3], round(D[b] - D[a], 3)); bad.setdefault(k, [0, [round(x, 2) for x in A[1][0]]])[0] += 1
+                    k = (A[0], A[3], B[0], B[3], round(D[b] - D[a], 3), tuple(round(x, 1) for x in A[2])); bad.setdefault(k, [0, [tuple(round(x, 2) for x in sum(q[1], V((0, 0, 0))) / 3) for q in (A, B)]])[0] += 1
     return bad
 
 

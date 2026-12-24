@@ -5,10 +5,10 @@ from kitlib import *
 R = random.Random(11)
 W, ZB, ZF, ZC, H = 20., 13., -13., -18., 12.
 
-CREAM, GREEN, SKIRT = (224, 218, 203), (126, 164, 148), (88, 86, 80)
-FLOOR, JOINT, CEIL = (158, 155, 149), (112, 110, 105), (232, 229, 220)
-BAR, BARL, STEEL, STEELD = (86, 87, 87), (104, 105, 105), (138, 144, 146), (104, 109, 111)
-WOOD, WOODD, CLAY, WHITE, LOCK = (142, 98, 66), (112, 76, 51), (186, 106, 76), (226, 226, 220), (122, 82, 60)
+CREAM, GREEN, SKIRT = (230, 223, 206), (130, 168, 150), (126, 122, 112)
+FLOOR, JOINT, CEIL = (170, 165, 155), (122, 119, 112), (236, 233, 224)
+BAR, BARL, STEEL, STEELD = (108, 109, 109), (126, 127, 127), (150, 155, 156), (118, 123, 125)
+WOOD, WOODD, CLAY, WHITE, LOCK = (154, 108, 73), (126, 87, 59), (186, 106, 76), (226, 226, 220), (122, 82, 60)
 PAPER, RED = (236, 230, 212), (214, 44, 36)
 
 COLOR = dict(Lamp=(150, 26, 22), Tubes=(236, 244, 240))
@@ -29,7 +29,7 @@ def steps(a, b, d):
 def wall(M, o, u, w, holes=(), z0=.4):
     """A painted wall: sea-green band to 4, off-white over it, a hand-painted uneven edge with small flakes. holes: (x0, y0, x1, y1)."""
     o = V(o); h = H - z0; L = []; P = []
-    edge = [(x if 0 < x < w else x, 4 - z0 + R.uniform(-.13, .13)) for x in [0] + [x + R.uniform(-.25, .25) for x in steps(0, w, 1.05)[1:-1]] + [w]]
+    edge = [(x if 0 < x < w else x, 4 - z0 + .035 * math.sin(x * .9 + z0) + R.uniform(-.035, .035)) for x in [0] + [x + R.uniform(-.2, .2) for x in steps(0, w, 1.25)[1:-1]] + [w]]
     hs = [(a, max(0, b - z0), c, d - z0) for a, b, c, d in holes]
     inh = lambda x, y, g=0: any(a - g < x < c + g and b - g < y < d + g for a, b, c, d in hs)
     runs = [[]]                                                   # the paint edge stops at a hole
@@ -43,15 +43,17 @@ def wall(M, o, u, w, holes=(), z0=.4):
     L += [r for r in runs if len(r) > 1]
     for a, b, c, d in hs: L.append([(a, b), (c, b), (c, d), (a, d), (a, b)])
     fl = []
-    for _ in range(int(w / 5.5)):                                 # flakes: green chips over the edge, bare chips under it
-        x = R.uniform(1.2, w - 1.2); up = R.random() < .4; y = 3.6 + (R.uniform(.28, .5) if up else -R.uniform(.35, 1.3)); r = R.uniform(.09, .2)
+    for _ in range(int(w / 6)):                                 # flakes: green chips over the edge, bare chips under it
+        x = R.uniform(1.2, w - 1.2); up = R.random() < .3; y = 3.6 + (R.uniform(.2, .3) if up else -R.uniform(.2, .55)); r = R.uniform(.07, .15)
         if inh(x, y, .5): continue
         q = [(x + r * R.uniform(.7, 1.6) * math.cos(t), y + r * R.uniform(.5, .95) * math.sin(t)) for t in [2 * math.pi * k / 5 for k in range(5)]]
         fl.append((q, up)); L.append(q + q[:1])
-    for y in (.08, 1.3, 2.7, 5.2, 7.4, 9.6, 11):
-        for x in [0, .5, 1.6] + steps(4., w - 4., 4.4) + [w - 1.6, w - .5, w]:
-            if not inh(x, y, .15): P.append((x, min(y, h)))
-    P += [(x, h) for x in steps(0, w, 4.4)]
+    for i, y in enumerate((.08, .9, 2.3, 4.7, 6.6, 8.6, 10.1, 11.1)):
+        for x in [0, .5, 1.6] + [q + (1 if i % 2 else 0) for q in steps(3.4, w - 4.4, 3.3)] + [w - 1.6, w - .5, w]:
+            if not inh(x, y, .5): P.append((x, min(y, h)))
+    for a, b, c, d in hs:                                          # rings round a hole, for its soft edge shadow
+        for g in (.6, 1.5): P += [(x, y) for x in steps(a - g, c + g, 1.8) for y in steps(max(.1, b - g), d + g, 1.8) if 0 < x < w and 0 < y < h - .3 and not inh(x, y, g - .02)]
+    P += [(x, h) for x in steps(0, w, 3.3)]
     def ey(x):
         for (x0, y0), (x1, y1) in zip(edge, edge[1:]):
             if x0 <= x <= x1: return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -59,7 +61,7 @@ def wall(M, o, u, w, holes=(), z0=.4):
     def col(x, y):
         if inh(x, y): return None
         for q, up in fl:
-            if inside(q, x, y): return GREEN if up else mix(CREAM, GREEN, .25)
+            if inside(q, x, y): return mix(GREEN, CREAM, .2) if up else mix(CREAM, GREEN, .35)
         return GREEN if y < ey(x) else CREAM
     M.panel(o + V((0, z0, 0)), u, (0, 1, 0), (w, h), col, L, P, 'wall')
 
@@ -97,22 +99,23 @@ def shell():
     A.tag = 'trim'; t = .34; x = -W + .12; e = mul(CREAM, .97)
     A.box((-W, y1, z0 - t), (x, y1 + t, z1 + t), e, '-x', [z0, z1], 2); A.box((-W, y0 - t, z0 - t), (x + .12, y0, z1 + t), e, '-x', [z0, z1], 2)
     A.box((-W, y0, z0 - t), (x, y1, z0), e, '-x-y+y'); A.box((-W, y0, z1), (x, y1, z1 + t), e, '-x-y+y')
-    S.tag = 'outside'; top, mid, low = (150, 164, 190), (214, 188, 166), (226, 176, 134)
+    S.tag = 'outside'; top, mid, low = (166, 178, 200), (218, 202, 188), (230, 194, 160)
     for ya, yb, ca, cb in ((y0, (y0 + y1) / 2, low, mid), ((y0 + y1) / 2, y1, mid, top)):
         S.face([(b, ya, z1), (b, ya, z0), (b, yb, z0), (b, yb, z1)], low, cols=[ca, ca, cb, cb])
     # behind the back door: a short way out with the evening street at its end
     A.tag = 'reveal'; zo = 16.; c = mul(CREAM, .9); g = mul(GREEN, .92)
     for s in (-1, 1):
         f = lambda ya, yb: [(s * 2.5, ya, 13.15), (s * 2.5, ya, zo), (s * 2.5, yb, zo), (s * 2.5, yb, 13.15)]
-        for ya, yb, k in ((0, 4, g), (4, 8, c)): A.face(f(ya, yb) if s < 0 else f(ya, yb)[::-1], k)
+        for ya, yb, k in ((0, 4, g), (4, 8, c)): A.face(f(ya, yb)[::-1] if s < 0 else f(ya, yb), k)
     A.face([(-2.5, 8, 13.15), (2.5, 8, 13.15), (2.5, 8, zo), (-2.5, 8, zo)], c)
     roof = [(-2.5, 2.9), (-1.7, 2.9), (-1.7, 3.6), (-.9, 3.6), (-.9, 2.6), (.1, 2.6), (.1, 4.1), (1.2, 4.1), (1.2, 3.1), (2.5, 3.1)]
-    dusk = (74, 76, 92); S.panel((2.5, 0, zo), (-1, 0, 0), (0, 1, 0), (5, 8), lambda x, y: dusk if y < next((r[1] for r, q in zip(roof, roof[1:]) if r[0] <= 2.5 - x <= q[0]), 3) else (1, 1, 1),
+    dusk = (92, 94, 110); S.panel((2.5, 0, zo), (-1, 0, 0), (0, 1, 0), (5, 8), lambda x, y: dusk if y < next((r[1] for r, q in zip(roof, roof[1:]) if r[0] <= 2.5 - x <= q[0]), 3) else (1, 1, 1),
             [[(2.5 - x, y) for x, y in roof], [(0, 1.2), (5, 1.2)]], [], 'outside')
     T = []
     for p, n, cc, tag in S.T:                                    # sky colours by height over the roofs
         T.append((p, n, [mix(low, mix(mid, top, max(0, min(1, (q.y - 5) / 3))), max(0, min(1, (q.y - 2.5) / 2.5))) if k == (1, 1, 1) else k for q, k in zip(p, cc)], tag))
     S.T = T
+    for x, y in ((-2.1, 2.2), (-1.4, 3.1), (-1.4, 2.3), (.5, 3.5), (.85, 2.7), (.5, 2.2), (2, 2.5)): S.tag = 'outside'; S.face([(x + .09, y, zo - .06), (x - .09, y, zo - .06), (x - .09, y + .22, zo - .06), (x + .09, y + .22, zo - .06)], (240, 206, 140))
     # floor: cast slabs with thin joints, the window's light on it
     xs, zs = (-12., -4., 4., 12.), (-4.33, 4.33); j = .05; L = []; P = []; ox, oz = -W, ZB    # u = +X, v = -Z
     q = lambda x, z: (x - ox, oz - z)
@@ -122,12 +125,12 @@ def shell():
     L.append([q(a['x0'] - .9, a['z0'] - .6), q(a['x1'] + 1.2, a['z0'] - .6), q(a['x1'] + 1.2, a['z1'] + .6), q(a['x0'] - .9, a['z1'] + .6), q(a['x0'] - .9, a['z0'] - .6)])
     for i in range(n + 1):
         z = a['z0'] + (a['z1'] - a['z0']) * i / n; L.append([q(a['x0'], z), q(a['x1'], z)])
-    for x in (-W, -W + .5, -W + 1.7, -16, -8.5, -6, 0, 6, 8.5, 14.5, 16, W - 1.7, W - .5, W):
-        for z in (ZC, ZC + .6, ZC + 2, ZF - 1, ZF - .3, ZF + .3, ZF + 1.4, -9, -1.5, 1.8, 8.6, ZB - 1.6, ZB - .5, ZB):
+    for x in (-W, -W + .5, -W + 1.6, -W + 3, -14.5, -10.2, -7.8, -5.6, -2, 0, 2, 6, 8.5, 10.4, 14.4, 16.4, W - 2.6, W - 1.3, W - .3, W):
+        for z in (ZC, ZC + .5, ZC + 2.2, ZF - .9, ZF, ZF + .9, ZF + 2.2, -8.2, -6.6, -1.8, 1.8, 6.6, 8.3, 10.2, ZB - 1.4, ZB - .4, ZB):
             if not (a['x0'] - 1 < x < a['x1'] + 1.3 and a['z0'] - .7 < z < a['z1'] + .7): P.append(q(x, z))
     F.panel((-W, 0, ZB), (1, 0, 0), (0, 0, -1), (2 * W, ZB - ZC), lambda x, y: JOINT if any(abs(x + ox - k) < j for k in xs) or any(abs(oz - y - k) < j for k in zs) else FLOOR, L, P, 'floor')
     F.tag = 'floor'; F.face([(-2.5, -.06, ZB), (-2.5, -.06, zo), (2.5, -.06, zo), (2.5, -.06, ZB)], mul(FLOOR, .9))
-    P = [(x + W, z - ZC) for x in (-W, -W + .7, -W + 2.4, -13, -9.9, -8.1, -4, 0, 4, 8.1, 9.9, 13, W - 2.4, W - .7, W) for z in (ZC, ZC + .7, ZF - .5, ZF + .5, -10, -5, 0, 5, 10, ZB - .7, ZB)]
+    P = [(x + W, z - ZC) for x in (-W, -W + .7, -W + 2.4, -13.6, -11.2, -9.8, -8.2, -6.8, -4.2, 0, 4.2, 6.8, 8.2, 9.8, 11.2, 13.6, W - 2.4, W - .7, W) for z in (ZC, ZC + .7, ZF - .5, ZF + .5, -9.5, -6.8, -4.6, 0, 4.6, 6.8, 9.5, ZB - .7, ZB)]
     C.panel((-W, H, ZC), (1, 0, 0), (0, 0, 1), (2 * W, ZB - ZC), lambda x, y: CEIL, [], P, 'ceil')
     return A, F, C, S
 
@@ -175,17 +178,17 @@ def rivet(M, p, u, v, r=.085, h=.05, c=STEELD):
 def door():
     """BackDoor: the leaf and everything on it (hidden as one when the door opens). Seen from the cell, looking +Z: the lock is on the viewer's
     left (+X), the hinges on the right."""
-    M = Mesh('BackDoor'); z = 13.0; r = V((-1, 0, 0)); up = V((0, 1, 0)); X, Y0, Y1 = 2.46, .06, 7.95
+    M = Mesh('BackDoor'); z = 13.0; r = V((-1, 0, 0)); up = V((0, 1, 0)); X, Y0, Y1 = 2.5, .05, 8.0
     M.tag = 'leaf'; M.box((-X, Y0, z), (X, Y1, z + .22), STEEL, '-z')
     rust = (128, 92, 70)
-    pts = [(x, y) for x in (0, .35, 1.6, 3.3, 4.57, 4.92) for y in (0, .3, 1, 2.3, 3.6, 4.9, 6.2, 7.3, 7.89)]
+    pts = [(x, y) for x in (0, .3, 1.6, 3.4, 4.7, 5) for y in (0, .3, 1, 2.3, 3.6, 4.9, 6.2, 7.3, 7.95)]
     M.panel((X, Y0, z), r, up, (2 * X, Y1 - Y0), lambda x, y: STEEL, [], pts, 'leaf')
     M.tag = 'panel'
     for a, b in ((1.05, 3.05), (5.1, 7.35)):
         M.box((-1.85, a, z - .07), (1.85, b, z), mul(STEEL, 1.05), '+z', [0], 0)
     M.tag = 'kick'; M.box((-2.2, .14, z - .06), (2.2, .78, z), mul(STEELD, 1.1), '+z', [-1, 1], 0)
     for y in (1.6, 4.1, 6.7):
-        M.tag = 'hinge'; M.box((-2.4, y - .3, z - .06), (-1.98, y + .3, z), STEELD, '+z'); M.cyl((-2.4, y - .34, z - .1), (-2.4, y + .34, z - .1), .1, 6, mul(STEELD, .9), '-+')
+        M.tag = 'hinge'; M.box((-2.4, y - .3, z - .06), (-1.98, y + .3, z), STEELD, '+z'); M.cyl((-2.38, y - .37, z - .1), (-2.38, y + .37, z - .1), .1, 6, mul(STEELD, .9), '-+')
     for y in (.95, 2.4, 3.4, 4.8, 5.6, 7.6):
         for x in (-2.2, 2.25): M.tag = 'rivet'; rivet(M, (x, y, z), r, up)
     # the big old lock box: a plate, the box with its edges taken off, keyhole plate, bolt into the frame
@@ -196,7 +199,7 @@ def door():
     F += [[ring0[i], ring0[(i + 1) % 4], ring1[(i + 1) % 4], ring1[i]] for i in range(4)] + [[ring1[i], ring1[(i + 1) % 4], ring2[(i + 1) % 4], ring2[i]] for i in range(4)]
     M.tag = 'lockbox'; M.solid(F, (1.7, 4.06, z - .2), [LOCK] + [mul(LOCK, 1.3)] * 4 + [mul(LOCK, .92)] * 4)
     M.tag = 'keyplate'; M.box((1.48, 3.72, zf - .06), (1.92, 4.42, zf), (150, 128, 92), '+z')
-    M.tag = 'keyhole'; M.box((1.655, 3.86, zf - .112), (1.745, 4.1, zf - .06), (34, 30, 28), '+z'); M.prism([(1.7 + .1 * math.cos(t), 4.17 + .1 * math.sin(t)) for t in [math.pi / 3 * i for i in range(6)]], 2, zf - .112, zf - .06, (34, 30, 28), '-')
+    M.tag = 'keyhole'; M.box((1.655, 3.86, zf - .112), (1.745, 4.083, zf - .06), (34, 30, 28), '+z'); M.prism([(1.7 + .1 * math.cos(t), 4.17 + .1 * math.sin(t)) for t in [math.pi / 3 * i for i in range(6)]], 2, zf - .112, zf - .06, (34, 30, 28), '-')
     M.tag = 'handle'; M.cyl((.55, 3.5, z - .34), (.55, 4.7, z - .34), .075, 6, mul(STEEL, 1.15), '-+')
     for y in (3.62, 4.58): M.cyl((.55, y, z - .34), (.55, y, z), .06, 5, mul(STEEL, 1.05), '')
     # old steel: rust low down, round the hinges and in streaks under the plates
@@ -225,8 +228,8 @@ def wood():
         if e: M.box((18.2, .42, z - .08), (19.36, .66, z + .08), tint(WOODD), '-x+x'); M.plank((17.78, 2.42, z - .22), (19.62, 2.55, z + .22), 0, '+y', tint(WOOD), .045)
     M.box((18.66, .46, z0 + .33), (18.86, .62, z1 - .33), tint(WOODD), '-z+z')
     M.M = Matrix.Translation((19.42, sy + .1, 0)) @ Matrix.Rotation(math.radians(-7), 4, 'Z')
-    for z in fr: M.box((-.06, -.1, z - .14), (.2, 2.16, z + .14), tint(WOODD), '-y')
-    M.plank((-.1, 1.86, z0), (.1 + .14, 2.2, z1), 2, '+y', tint(WOOD), .05, cuts=[-4, 0, 4]); M.box((-.02, .3, z0 + .2), (.14, .52, z1 - .2), tint(WOOD), '', [-4, 0, 4], 2)
+    for z in fr: M.box((-.06, -.1, z - .08), (.2, 2.13, z + .08), tint(WOODD), '-y')
+    M.plank((-.12, 1.86, z0), (.26, 2.2, z1), 2, '+y', tint(WOOD), .05, cuts=[-4, 0, 4]); M.box((0, .3, z0 + .2), (.14, .52, z1 - .2), tint(WOOD), '', [-4, 0, 4], 2)
     zs = [z0 + .55 + i * (z1 - z0 - 1.1) / 23 for i in range(24)]
     for z in zs:
         if min(abs(z - f) for f in fr) > .3: M.box((.02, .52, z - .15), (.1, 1.86, z + .15), tint(WOOD, .1), '-y+y')
@@ -238,17 +241,17 @@ def wood():
         for z in (a + .15, b - .39): M.box((x, 0, z), (x + .24, ty - .14, z + .24), tint(WOODD), '-y+y', [.5], 1)
     for x in (x0 + .16, x1 - .3): M.box((x, ty - .42, a + .39), (x + .14, ty - .14, b - .39), tint(WOODD), '-z+z+y')
     for z in (a + .19, b - .33): M.box((x0 + .36, ty - .42, z), (x1 - .36, ty - .14, z + .14), tint(WOODD), '-x+x+y')
-    M.plank((x0 + .1, .5, a + .1), (x1 - .1, .62, b - .1), 2, '+y', tint(WOODD), .035)
+    M.plank((x0 + .2, .5, a + .24), (x1 - .2, .62, b - .24), 2, '+y', tint(WOODD), .035)
     # guard's desk and chair in the corridor
     M.tag = 'desk'; x0, x1, a, b, ty = -13.4, -6.9, -17.55, -15.15, 2.6
     M.plank((x0, ty - .16, a), (x1, ty, b), 0, '+y', WOOD, .05, cuts=[-10.5])
-    M.box((-8.95, .3, a + .15), (-7.1, ty - .16, b - .12), WOODD, '+y'); M.box((x0 + .15, 1.95, a + .15), (-8.95, ty - .16, b - .12), WOODD, '+y+x'); M.box((x0 + .3, .7, a + .15), (-8.95, 1.95, a + .27), WOODD, '+y+x')
+    M.box((-8.95, .3, a + .15), (-7.1, ty - .16, b - .12), WOODD, '+y'); M.box((x0 + .15, 1.95, a + .15), (-8.95, ty - .16, b - .12), WOODD, '+y+x'); M.box((x0 + .3, .7, a + .15), (-8.95, 1.95, a + .27), WOODD, '+y+x-z')
     for x in (x0 + .15, -8.95, -7.4):
         for z in (a + .15, b - .42): M.box((x, 0, z), (x + .3, .3 if x > -9 else 1.95, z + .3), WOODD, '-y+y')
     for i in range(3): y = .42 + i * .67; M.box((-8.8, y, b - .12), (-7.25, y + .58, b - .06), tint(WOOD), '-z'); M.box((-8.1, y + .24, b - .06), (-7.95, y + .37, b + .05), LOCK, '-z')
     M.box((-12.9, 2.02, b - .12), (-9.3, 2.38, b - .06), tint(WOOD), '-z'); M.box((-11.2, 2.13, b - .06), (-11.0, 2.27, b + .05), LOCK, '-z')
     M.M = Matrix.Translation((-11.0, 0, -14.42)) @ Matrix.Rotation(math.radians(14), 4, 'Y'); M.tag = 'chair'   # turned a little, as left by someone
-    M.plank((-.68, 1.42, -.68), (.68, 1.54, .62), 0, '+y', WOOD, .04)
+    M.plank((-.7, 1.42, -.68), (.7, 1.54, .56), 0, '+y', WOOD, .04)
     for x in (-.64, .46):
         M.box((x, 0, -.62), (x + .18, 1.42, -.44), WOODD, '-y+y'); M.box((x, 0, .44), (x + .18, 3.1, .62), WOODD, '-y')
         M.box((x + .04, .55, -.44), (x + .14, .7, .44), WOODD, '-z+z')
@@ -271,8 +274,8 @@ def props():
     M.tag = 'cup'; M.lathe((-17.98, 1.85, .3), [(0, .02), (.17, .02), (.2, .42), (.17, .42), (.15, .08), (0, .08)], 8, [(176, 180, 182), (190, 194, 196), (215, 218, 218), (120, 124, 126), (110, 112, 114)])
     # door frame: steel, proud of the wall, riveted, with a threshold
     M.tag = 'frame'; z = 12.72
-    for s in (-1, 1): M.box((min(s * 2.5, s * 3.05), 0, z), (max(s * 2.5, s * 3.05), 8.0, 13.2), STEELD, '-y+y+z', [1.2, 4, 6.8], 1)
-    M.box((-3.05, 8.0, z), (3.05, 8.55, 13.2), STEELD, '+z', [-2.5, 2.5], 0); M.tag = 'sill'; M.box((-2.5, -.06, 12.78), (2.5, .05, 13.3), mul(STEELD, .85), '-y-x+x')
+    for s in (-1, 1): M.box((min(s * 2.5, s * 3.05), 0, z), (max(s * 2.5, s * 3.05), 8.0, 13.15), STEELD, '-y+y+z', [1.2, 4, 6.8], 1)
+    M.box((-3.05, 8.0, z), (3.05, 8.55, 13.15), STEELD, '+z', [-2.5, 2.5], 0); M.tag = 'sill'; M.box((-2.5, -.06, 12.78), (2.5, .05, 13.3), mul(STEELD, .85), '-y-x+x')
     for s in (-1, 1):
         for y in (.7, 2.2, 3.7, 5.2, 6.7, 8.27): M.tag = 'rivet'; rivet(M, (s * 2.775, y, z), (-1, 0, 0), (0, 1, 0), c=mul(STEELD, 1.05))
     for x in (-1.4, 0, 1.4): rivet(M, (x, 8.27, z), (-1, 0, 0), (0, 1, 0), c=mul(STEELD, 1.05))
@@ -341,15 +344,24 @@ def post(part, tag, p, n, c, d):
     return c
 
 
+def simple(A, F, C):
+    M = Mesh('simple')
+    for lo, hi in (((17.9, 1.35, -8), (19.7, 1.62, 8)), ((19.5, 2, -8), (19.75, 3.85, 8)), ((-19.7, 1.4, -5), (-17.6, 1.85, .8)), ((-19.6, .5, -4.9), (-17.7, .62, .7)),
+                   ((-19.5, 1.85, -4.5), (-17.8, 4, -2.6)), ((-19.5, 1.85, -1.9), (-17.8, 3.9, -.2)), ((-13.4, .3, -17.5), (-6.9, 2.6, -15.2)), ((-11.6, 1.4, -15), (-10.3, 1.54, -13.8)),
+                   ((-W, 0, ZF - .2), (-2.77, .22, ZF + .2)), ((2.77, 0, ZF - .2), (W, .22, ZF + .2)), ((-W, H - .3, ZF - .2), (W, H, ZF + .2)), ((-9.5, 11.7, -5), (-8.5, 12, 5)), ((8.5, 11.7, -5), (9.5, 12, 5))): M.box(lo, hi, WHITE)
+    K = [Mesh('k')]; K[0].T = [t for m in (A, F, C) for t in m.T if t[3] in ('wall', 'floor', 'ceil')]
+    return [M] + K
+
+
 def build():
     A, F, C, S = shell(); B = bars(); D = door(); Wd = wood(); M, L, T = props()
     solid = [A, F, C, B, Wd, M]
-    bake(solid, solid, 3.2, k=.66, cap=.46, post=post); bake([D], solid + [D], 1.6, k=.6, cap=.45)
+    bake(solid, solid, 3.2, k=.62, cap=.44, post=post, sheets=('wall', 'floor', 'ceil'), simple=simple(A, F, C), weak=dict(rivet=.3, conduit=.5, cage=.6, fancage=.5)); bake([D], solid + [D], 1.3, k=.55, cap=.42, weak=dict(rivet=.3, keyplate=.5, lockbox=.6))
     bake([L], [L, M], .5, k=.5, cap=.35); 
     return [A, F, C, B, Wd, M, D, L, T, S]
 
 
-WORLD = ((.62, .64, .68), .42)
+WORLD = ((.62, .64, .66), .55)
 e = 4.6
 VIEWS = [('front', (3, e, 11.5), (-1, 5, -13), 78, 0, (), (1400, 700)), ('back', (-3, e, -11.5), (.5, 5.2, 13), 78, 0, (), (1400, 700)), ('side_window', (15.5, e, 3), (-20, 5, -2.5), 74, 0, (), (1400, 700)), ('side_bench', (-15.5, e, -3), (20, 4.4, 1), 74, 0, (), (1400, 700)),
          ('corner1', (17.5, e, 11), (-12, 4.6, -13), 80, 0, (), (1400, 700)), ('corner2', (-17.5, e, 11), (12, 4.6, -13), 80, 0, (), (1400, 700)), ('corner3', (-17, e, -11), (12, 4.6, 13), 80, 0, (), (1400, 700)), ('corner4', (17, e, -11), (-12, 4.6, 13), 80, 0, (), (1400, 700)),
@@ -359,4 +371,4 @@ VIEWS = [('front', (3, e, 11.5), (-1, 5, -13), 78, 0, (), (1400, 700)), ('back',
 
 
 def lights(area, point):
-    for s in (-1, 1): point((s * 9, 9.5, 0), 420, (1, .98, .93), 1)
+    for s in (-1, 1): point((s * 9, 9.5, 0), 760, (1, .98, .93), 1)
