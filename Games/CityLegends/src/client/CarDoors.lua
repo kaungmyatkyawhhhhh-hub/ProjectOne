@@ -14,6 +14,8 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
 
 local CarDoors = {}
@@ -22,7 +24,7 @@ local player = Players.LocalPlayer
 local FEEL = Config.DoorFeel
 local SIDES = { "L", "R", "L2", "R2" } -- (2026-11-14: L2 / R2 = the rear doors of four-door cars)
 
-type State = { t: number, want: number?, sound: Sound? }
+type State = { t: number, want: number?, sound: Sound?, light: PointLight? }
 local states: { [Motor6D]: State } = {}
 
 local function myCar(): Model?
@@ -59,11 +61,42 @@ local function play(m: Motor6D, st: State, open: boolean)
 	snd:Play()
 end
 
+-- (24 Dec 2026) your own car, front doors: opening one lights the cabin and the ground beside it. One small light a door,
+-- no shadows, only while it is open; none in low-end mode
+local function doorLight(root: BasePart, m: Motor6D, st: State, e: number)
+	if e <= 0 or LowEnd.on then
+		if st.light then
+			st.light.Enabled = false
+		end
+		return
+	end
+	local l = st.light
+	if not l then
+		local hinge = m.C0.Position
+		local out = if hinge.X < 0 then -1 else 1
+		local at = Instance.new("Attachment")
+		at.Name = "DoorLight"
+		at.Position = Vector3.new(hinge.X + out * 0.3, math.min(hinge.Y, 0.6), hinge.Z + 2.2)
+		at.Parent = root
+		local new = Instance.new("PointLight")
+		new.Color = Color3.fromRGB(255, 240, 216)
+		new.Range = 9
+		new.Shadows = false
+		new.Parent = at
+		st.light = new
+		l = new
+	end
+	local light = l :: PointLight
+	light.Brightness = 1.5 * e * (0.1 + 0.9 * CarLamps.night())
+	light.Enabled = true
+end
+
 local function step(dt: number)
 	local cars = workspace:FindFirstChild("PlayerCars")
 	if not cars then
 		return
 	end
+	local mine = myCar()
 	for _, car in cars:GetChildren() do
 		local root = if car:IsA("Model") then car.PrimaryPart else nil
 		if not root then
@@ -91,6 +124,9 @@ local function step(dt: number)
 				local e = st.t * st.t * (3 - 2 * st.t) -- (a soft start and a soft stop)
 				local open = (m:GetAttribute("Open") :: number?) or 70
 				m.Transform = CFrame.Angles(math.rad(open * e), 0, 0)
+				if car == mine and #side == 1 then
+					doorLight(root, m, st, e)
+				end
 			end
 		end
 	end
