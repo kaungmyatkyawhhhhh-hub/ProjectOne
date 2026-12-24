@@ -353,6 +353,7 @@ def comb(cr, cards, r, most, passes=8):
             np.add.at(cover, j[j >= 0], 1)
         for i in sorted(gone, reverse=True):
             del cards[i]
+    smooth(cr, cards, V)
     # no two cards on one plane (flicker): tested on the corners as they are drawn; the later one sinks until it is clear
     done = []
     for c in cards:
@@ -369,9 +370,65 @@ def comb(cr, cards, r, most, passes=8):
         I = splat(Q, D)
         seen = np.zeros(n * GX * GY, bool)
         seen[I[I >= 0]] = True
-        J = V.cells(np.array([tuple(p) for p in points]))
-        return (seen[np.maximum(J, 0) + row[..., 0] * (GX * GY)] | (J < 0)).mean(0)
+        P = np.array([tuple(p) for p in points])
+        J = V.cells(P)
+        near = np.linalg.norm(P[:, None] - Q.mean(1)[None], axis=2)      # it also has to end in a clump, not in front of the leaves
+        return (seen[np.maximum(J, 0) + row[..., 0] * (GX * GY)] | (J < 0)).mean(0) * ((near < 1.2).sum(1) >= 3)
     return log, hidden
+
+
+SPIKE = 0.30                                       # metres a steep spray may raise the crown's outline
+
+
+def smooth(cr, cards, V):
+    """sprays that stand steeply (over 35 degrees off the crown's surface) and rise out of the crown's outline sink until they
+    raise it by less than SPIKE from every eye point; one that would have to sink over 1.6 m goes"""
+    cell, nx = 0.012, 260
+    u, v = grid(30, 12, 0.92)
+    views = range(40)                                              # (those at 14 and 30 m)
+    sunk = {}
+
+    def steep(c):
+        x, y = c[1].x, c[1].y
+        g = Vector((cr.roof(x - 0.3, y) - cr.roof(x + 0.3, y), cr.roof(x, y - 0.3) - cr.roof(x, y + 0.3), 0.6)).normalized()
+        return math.degrees(math.acos(min(1, abs(c[2].normalized().dot(g))))) > 35
+
+    log = []
+    for it in range(14):
+        P = on_card(np.array([[tuple(k) for k in corners(cr, c)[0]] for c in cards]), u, v)
+        rise = np.zeros(len(cards))
+        for w in views:
+            d = P - V.eye[w]
+            z = d @ V.f[w]
+            x = np.clip(np.floor(d @ V.r[w] / z / cell).astype(int) + nx // 2, 0, nx - 1)
+            y = d @ V.u[w] / z
+            top = np.full((len(cards), nx), -9.0)
+            np.maximum.at(top, (np.arange(len(cards))[:, None], x), y)
+            who = top.argmax(0)
+            first = top.max(0)
+            top[who, np.arange(nx)] = -9.0
+            rest = top.max(0)
+            dist = np.linalg.norm(V.eye[w][:2])
+            half = int(1.3 / dist / cell)
+            for k in np.nonzero(first > -9)[0]:
+                win = rest[max(0, k - half):k + half + 1]
+                if (win > -9).mean() > 0.8:                        # (the crown's left and right ends have no neighbours to compare)
+                    r_ = (first[k] - max(rest[k], np.median(win[win > -9]))) * dist
+                    rise[who[k]] = max(rise[who[k]], r_)
+        out = [i for i in range(len(cards)) if rise[i] > SPIKE and cards[i][6] != "top" and steep(cards[i])]
+        log.append(len(out))
+        if not out or it == 13:
+            break
+        for i in sorted(out, reverse=True):
+            c = cards[i]
+            sunk[id(c)] = sunk.get(id(c), 0) + rise[i]
+            if sunk[id(c)] > 1.6:
+                del cards[i]
+                continue
+            z0 = sum(k.z for k in corners(cr, c)[0]) / 4
+            while sum(k.z for k in corners(cr, c)[0]) / 4 > z0 - rise[i]:
+                c[1] = c[1] - Vector((0, 0, 0.08))
+    print("steep sprays that raise the outline by more than %.2f m, per round:" % SPIKE, log)
 
 
 def washed(cards, V):
