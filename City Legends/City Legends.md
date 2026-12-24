@@ -1,10 +1,14 @@
 # City Legends
 
-> **NEW NAME (2026-12-24, owner): the game will be called MYANMAR CITY.** Not renamed yet. What to change, and the save name that must never change: [[2026-12-24 New name - Myanmar City]].
+> **NEW NAME (2026-12-24, owner): the game will be called MYANMAR CITY.** The game's own texts have the new name; the Roblox page is still the owner's click ([[2026-12-24 Release check]]). What to change, and the save name that must never change: [[2026-12-24 New name - Myanmar City]].
 
 > **DIRECTION (owner, 24 Dec 2026):** "I want the game to be like Jailbreak but Myanmar". "We are releasing the game in a week" (about 31 Dec). "we also need to EXTRA OPTIMIZE the game since most of the target audiences are gonna be on low end phones like iphone 9 and samsung a51". So: our own Yangon cops-and-robbers game (street ATMs, CB Bank, Gems Museum, City Police job, lockup), built light. Only the kind of game is shared: no names, characters, art or maps from other games. Design and state: [[2026-12-24 Yangon cops and robbers - release plan]]. Studies: [[2026-12-24 Reference study - PICKPOCKET Maybach clip]], [[2026-12-24 Bought UI packs - what is in them]].
 >
-> **Built 24 Dec:** [[2026-12-24 Release check]] (what is left) · [[2026-12-24 Myanmar City GUI - built]] · [[2026-12-24 Night Market and crates - built]] · [[2026-12-24 Yangon cops and robbers - release plan]] · [[2026-12-24 Traffic - realistic taxi, van, pickup, bus]] · [[2026-12-24 Indoor light and roof shadows]] · [[2026-12-24 Low-end phones - optimisation]]
+> **Notes of 24 Dec** (each one says what is in the game and what is not yet)**:**
+> - **Release:** [[2026-12-24 Release check]] (what is left) · [[2026-12-24 Yangon cops and robbers - release plan]] · [[2026-12-24 Low-end phones - optimisation]] · [[2026-12-24 Icon and thumbnails - Myanmar City]] · [[2026-12-24 What to use from the TikTok videos]]
+> - **Screens:** [[2026-12-24 The look - smoked glass, carbon weave, photos]] (read first for any screen) · [[2026-12-24 Myanmar City GUI - built]] · [[2026-12-24 Screens - full check]] · [[2026-12-24 Night Market and crates - built]] · [[2026-12-24 Crate opening - cutscene]] · [[2026-12-24 Membership cards - premium look]]
+> - **City:** [[2026-12-24 Billboards - real prints, off the roads]] · [[2026-12-24 Gems Museum inside - real photos and rebuild]] · [[2026-12-24 Myanmar Plaza and Melia interiors]] · [[2026-12-24 Street corners - clean road meshes]] · [[2026-12-24 Trees - realistic]] · [[2026-12-24 Indoor light and roof shadows]]
+> - **Cars:** [[2026-12-24 Traffic - realistic taxi, van, pickup, bus]] · [[2026-12-24 Cars - crumpled bodies and wrong lamps]]
 >
 > **MYITTAR NYUNT BLOCK (2026-11-26, saved v2171, not published):** the old 5-storey walk-up from clips 0927/0928 (OSM 1430305132, Waizayandar Road south end) is part-built with a walkable dog-leg stair and the floor-3 flat laid out to the owner's sketch (living, yellow room, back room, bedroom, dining, kitchen, bath, shrine); generic furniture only (privacy). [[2026-11-26 Myittar Nyunt block - walkable stair and flat]]
 >

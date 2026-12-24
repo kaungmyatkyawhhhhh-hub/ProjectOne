@@ -1,5 +1,7 @@
 # New icons: our own gold set (24 Dec 2026)
 
+> **REPLACED (24 Dec, evening).** Icons are plain white now (`tools/ui_pack/glass_art.py`), and things for sale are photos: [[2026-12-24 The look - smoked glass, carbon weave, photos]]. Do not upload this set.
+
 Owner: "how about the icons for city legends too". **NOT USED: the owner said the look is slop. See [[2026-12-24 Road sign GUI - drawings]].** Nothing was uploaded.
 
 ![[Icons 24 Dec/Compare - now, bought, ours.jpg]]

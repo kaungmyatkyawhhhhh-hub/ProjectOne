@@ -1,7 +1,7 @@
 # Road sign GUI: the new look without slop (24 Dec 2026)
 
 Owner: "doesnt city legends GUI look ai generated", then "it dont matter about AI, it matters if it looks slop".
-**REJECTED by the owner the same day: "it look so bad now, it dont fit our game style". Do not build.** Use [[2026-12-24 Black and gold GUI - drawings]].
+**REJECTED by the owner the same day: "it look so bad now, it dont fit our game style". Do not build.** Use [[2026-12-24 The look - smoked glass, carbon weave, photos]].
 
 ![[Road sign GUI 24 Dec/Before and after.jpg]]
 (Before: the driving screen is the real game on 27 Nov. The old shop picture is the real shop with my gold icons put in.)

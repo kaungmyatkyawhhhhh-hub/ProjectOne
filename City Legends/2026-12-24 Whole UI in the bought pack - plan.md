@@ -1,8 +1,12 @@
 # Myanmar City: the whole UI in the bought pack (24 Dec 2026)
 
+> [!warning] REPLACED for the look (24 Dec, later the same evening): [[2026-12-24 The look - smoked glass, carbon weave, photos]]
+> No colour per window, no pack at full strength everywhere, no studs. The owner: "the colorful gui's dont fit a realistic game". Windows do turn in 3D now.
+> **Still true here:** the table of motions, the points on Burmese, weak phones, reduced motion and true words.
+
 Owner, 24 Dec, after the tower defense game's menus: "i think city legends need the entire pack things like in the tower defense game, there is every animation and motion effects and interactive animations and every thing for GUI and the colors of it are so great too, and that session just used the entire UI Pack, it didnt even make their own one or customize and it still outperforms the guis".
 
-> [!important] Changed the same evening (24 Dec): the pack's motions yes, its stud look no
+> [!important] (First change, replaced too: see the box above.) Changed the same evening (24 Dec): the pack's motions yes, its stud look no
 > The owner, on seeing the pack's picture again: "This is more of a simulator GUI, but we are a jailbreak-type of game", "That pack is the BEST like the TOP 1 Simulator GUI's and kids love those" and "I already advertised on social media, the game is gonna be the most realistic myanmar game and its actually gonna be fun instead of like roleplaying".
 > Claude's reading: a game advertised as the most realistic one can't wear stud textures, LuckiestGuy letters and rainbow cards. So Myanmar City gets: the clean kit (dark panel, black outline, Builder Sans), **one solid colour per window** (the table below) in place of gold everywhere, green = buy / yes, red = X, gold only for money, legendary and crates, and **every motion of the table below**. Pictures inside are real renders of the game's cars and houses. The pack stays the right choice for simulators and the tower defense game.
 > Not taken over: the window that turns in 3D (it needs its own 3D screen in front of the camera, which is a risk a week before release and is off on weak phones anyway); windows spring, slide and follow the cursor a little instead.
@@ -22,6 +26,8 @@ Top left: the pack's own picture. The rest: the tower defense game, in Studio. T
 
 ## How
 `PackKit.lua` is already the one style file behind the menus. **Keep its function names and swap what is inside,** so the screens change together: `piece`, `button`, `slant`, `card`, `window`, `open`, `sheet`, `side`, `skin`, `badge`, `bar`, `text`, `LOOK`. Then look for screens that still draw themselves (`DealerMenu`, `MarketKit`, `UIStyle`, `CrateShopUI`, `CrateOpening`) and bring them over too. **No mixed looks:** when it goes in, every screen has it.
+
+(Replaced: no window has a colour of its own any more.)
 
 | Window | Colour of its bar |
 |---|---|

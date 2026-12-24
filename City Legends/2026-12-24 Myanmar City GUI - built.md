@@ -1,5 +1,7 @@
 # Myanmar City GUI - built (24 Dec 2026)
 
+> **REPLACED for the look and the car pictures (24 Dec, evening):** [[2026-12-24 The look - smoked glass, carbon weave, photos]]. What each screen holds, where the buttons went and the test list still count.
+
 The approved drawings ([[2026-12-24 Pack tricks GUI - drawings]]) are now code: driving screen, main menu, shop. Phones first (812 x 375), then PC. English and Burmese.
 
 **Not seen in the game by the builder.** It was checked offline: the real scripts ran in a stand-in for Roblox on this PC and were photographed. Letters, outlines and touch can differ in Studio. Studio, a real phone, a gamepad and a real purchase are still to be tested.
@@ -54,13 +56,13 @@ Dropped: player picture on the menu, the key hint row.
 
 ## Code map
 
-- `client/PackKit.lua`: the look (pieces, icons, buttons, slants, windows, cards, badges). New screens use this.
+- `client/PackKit.lua`: the look (pieces, icons, buttons, slants, windows, cards, badges, weave, turning glass). New screens use this.
 - `client/MenuPages.lua`: front, More, Jobs, Houses, Leaderboard, Your car. `client/MenuShop.lua`: the shop.
 - `client/MainMenu.lua`: opens and closes them, map, settings.
-- `tools/ui_pack/art.py` draws the pictures into `imports/ui_pack/`. `tools/ui_pack/preview.py <out folder> <screen> <phone,small,pc,hd> <en,my>` photographs the screens with no Studio.
+- `tools/ui_pack/glass_art.py` and `materials.py` draw the pictures into `imports/ui_pack/` (the first version was `art.py`; `glass_art.py` still uses its icon drawings). `tools/ui_pack/preview.py <out folder> <screen> <phone,small,pc,hd> <en,my>` photographs the screens with no Studio.
 - Base commit before the work: `8e4dce603`.
 
-## Still to upload
+## Still to upload (done or replaced, 24 Dec evening: the shop has four studio photos, ids in `MenuShop.ART`)
 
 1. `Games/CityLegends/imports/ui_pack/ui_pack.png` again (the rays on the cards had stair-step edges; only that part changed) -> `PackKit.IDS.sheet`.
 2. Car pictures for the shop, see-through background, cut to the car -> `MenuShop.ART`. Until then a drawn icon stands there.
@@ -91,7 +93,7 @@ PC: the same, plus arrows / Enter / Backspace / Q / E in the menu, a gamepad (ev
 
 ## Not like the drawing
 
-- The tilt of the PC menu bars (7 degrees) and shop window (4 degrees): Roblox's flat screens can't turn in depth.
+- (Solved the same evening: windows and main menu stand on a turning sheet of glass, `PackKit.stage`.) The tilt of the PC menu bars (7 degrees) and shop window (4 degrees): Roblox's flat screens can't turn in depth.
 - The shop's 4 car pictures (see above).
 - MY CARS is still the old blue screen, and its letters are 7 to 10 px on a phone. It was not in the drawings. It opens from the first button on the screen, so it should be the next one.
 

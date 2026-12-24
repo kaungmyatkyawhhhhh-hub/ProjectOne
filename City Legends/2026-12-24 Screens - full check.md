@@ -1,8 +1,10 @@
 # Screens: full check before release (24 Dec 2026)
 
-Goal: every window, card and message a player can open looks like one game, is simple, fits a phone in English and Burmese, and nothing is cut or broken. Look and kit: [[2026-12-24 Myanmar City GUI - built]]. Release list: [[2026-12-24 Release check]].
+Goal: every window, card and message a player can open looks like one game, is simple, fits a phone in English and Burmese, and nothing is cut or broken. Look: [[2026-12-24 The look - smoked glass, carbon weave, photos]]. Kit and screens: [[2026-12-24 Myanmar City GUI - built]]. Release list: [[2026-12-24 Release check]].
 
 **State:** 19 client files moved onto the kit (`PackKit`) and checked in the offline preview. **Not seen in Studio or on a real phone yet.** `TrailerClient` needed no change.
+
+> **The colours in this note and its pictures are from the afternoon and are replaced:** no colour per window, no blue outline for "picked", gold only for a featured card or a legendary. The faults, the list of screens and what was not checked still count.
 
 ## What changed
 - One dark window style with thick black outlines, one colour per window: rewards and goals cyan, houses and garage green, plates and chauffeur blue, fuel / charger / service grey, market orange.

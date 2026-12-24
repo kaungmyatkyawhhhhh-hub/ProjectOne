@@ -1,5 +1,7 @@
 # Black and gold GUI: driving, main menu, shop (24 Dec 2026)
 
+> **REPLACED (24 Dec, evening).** The look of today: [[2026-12-24 The look - smoked glass, carbon weave, photos]]. Gold is only for a featured card or a legendary now.
+
 Owner on the road sign look: "it look so bad now, it dont fit our game style". So these go back to the look the owner approved the same day for the [[2026-12-24 Crate shop and dealer - drawings|crate shop and dealer]].
 **Replaced the same day by [[2026-12-24 Pack tricks GUI - drawings]]** (same colours, stronger building). Not in the game.
 

@@ -1,6 +1,6 @@
 # Crate shop and dealer: drawings (24 Dec 2026)
 
-> **Out of date for the LOOK (owner, 24 Dec evening):** the whole UI now goes into the bought pack, see [[2026-12-24 Whole UI in the bought pack - plan]]. What the screens hold still counts.
+> **Out of date for the LOOK (owner, 24 Dec evening):** the look of today is [[2026-12-24 The look - smoked glass, carbon weave, photos]]. What the screens hold still counts.
 
 **APPROVED (owner, 24 Dec, after seeing the four pictures): "Yes, use it".** This is the look for the crate shop and the dealer. **Built in code on 24 Dec, not in Studio yet: [[2026-12-24 Night Market and crates - built]].** The build order is below.
 

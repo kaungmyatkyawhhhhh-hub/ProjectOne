@@ -1,6 +1,6 @@
 # City Legends GUI with the pack tricks (24 Dec 2026)
 
-> **Out of date for the LOOK (owner, 24 Dec evening):** the whole UI now goes into the bought pack, see [[2026-12-24 Whole UI in the bought pack - plan]]. What the screens hold still counts.
+> **Out of date for the LOOK (owner, 24 Dec evening):** the look of today is [[2026-12-24 The look - smoked glass, carbon weave, photos]]. What the screens hold still counts.
 
 > Built 24 Dec: [[2026-12-24 Myanmar City GUI - built]]
 

@@ -3,6 +3,7 @@
 Owner, 24 Dec 2026: "Not just that pack, we can use any packs like i sent so many files like 30+ and we can use for any games including gym arc and myanmar city". And the day's lesson: the tower defense game used a pack **as it is** "and it still outperforms the guis".
 
 **So, before drawing or coding any screen, icon or effect: look here first.** Use the pack as it is, change only what the game needs. It is faster and it looks better.
+**The game's promise picks the pack** (owner, the same evening: "the colorful gui's dont fit a realistic game"): a simulator may be bright everywhere, a realistic game takes the dark packs. Show ONE picture of the look before dressing every screen.
 Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM ARC/Art/Bought packs/New packs 24 Dec|the 18 new ones]]. 22 GUI and icon packs are on record, and since the evening of 24 Dec one effects pack: [[GYM ARC/Art/Bought packs/VFX Pack TU|VFX Pack - TU, with pictures of every effect]].
 
 ## Which pack for what
@@ -29,7 +30,13 @@ Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM
 
 ## For each game
 - **GYM ARC:** VFX Pack - TU's auras are ideas for the aura rolls (our own mesh auras stay the main thing). The approved steel look stays the surface. Window, motions, letters and icons from the packs. Rank icons for leagues, keys for "press F", emojis for NPC moods, CRATES GUI as layout for aura rolls. Uploads only after the Christmas publish, except what the steel menus need.
-- **Myanmar City:** the **3D Ui Pack** is the look of every window (owner, 24 Dec: "Pack GUI's beat yours"; no studs: "we are a jailbreak-type of game"): its exact colours, Montserrat letters, icons and the window that stands in 3D and turns. Layouts: **CRATES GUI** for the import crates, **MERCHANT GUI** for the Night Market. Icons: Free Icon Pack v3.1. Rank icons for police and job ranks, keys for the PC hints. **VFX Pack - TU**: money landing, part fitted, crate opened; no auras on people (the game is the realistic one). Plan: `City Legends/2026-12-24 Whole UI in the bought pack - plan.md`.
+- **Myanmar City** (owner, 24 Dec: "Pack GUI's beat yours"; no studs: "we are a jailbreak-type of game"). The look: [[2026-12-24 The look - smoked glass, carbon weave, photos]]. From the packs it uses now:
+    - **CRATES GUI** and **MERCHANT GUI:** the layouts of the import crates and the Night Market, and their dark glass as the look of every window.
+    - **Studspack:** only its strong button colours (green, red, gold), and only on what you press or must notice. Not its studs, not its coloured windows. Owner: "Ngl the studgui pack colors are good, its just that its colorful everywhere".
+    - **3D Ui Pack:** the windows (and the main menu) that stand in 3D and turn, the motions, Montserrat letters. Not its cartoon icons: ours are plain white.
+    - Our own on top: a carbon weave on every piece, studio photos of cars and parts.
+    - **VFX Pack - TU:** values only, written again in our own code (checked clean, no scripts inside). For: money landing, part fitted, crate opened (none of it built yet, 24 Dec evening). Its 16 auras suit GYM ARC, not this game.
+    - Free to use later: rank icons for police and job ranks, keys for the PC hints.
 - **Tower defense (LegendsTD):** already in the Studspack. Free: rank icons for the best list, emojis, CRATES GUI layout for chests.
 
 ## Rules

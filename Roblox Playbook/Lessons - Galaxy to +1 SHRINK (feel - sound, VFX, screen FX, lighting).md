@@ -1290,3 +1290,38 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - The custom key's tap called InputHoldBegin and InputHoldEnd one frame apart, which cancels any hold.
 - **Fix:** NPC prompts are HoldDuration 0, and the custom tap holds for the prompt's own HoldDuration before letting go.
 - **Rule:** when you change a prompt's look, key or style, list every affected prompt's HoldDuration, Enabled and handler. A custom prompt UI must either show hold progress or use HoldDuration 0. A tap button must hold for HoldDuration + 0.05 s.
+
+## 24 Dec 2026, Myanmar City: bright pack windows in a realistic game ("the colorful gui's dont fit a realistic game")
+- **What felt bad:** every menu wore one strong colour per window (orange shop, blue cars, green houses, purple market), after the bought simulator pack. Owner: "the colorful gui's dont fit a realistic game".
+- **Cause:** I picked the look because the pack is good and works in another game, not by what this game promises (the most realistic Myanmar game). Then all screens were dressed before he had seen one.
+- **Fix:** dark smoked glass after the two dark packs we already had (MERCHANT GUI, CRATES GUI).
+- **Rule:** the game's promise picks the pack. Realistic game = dark, quiet, real materials. Bright everywhere = simulators only.
+- **Check:** put ONE screen in the new look over a real game picture and show it to the owner. The other screens wait for his yes.
+
+## 24 Dec 2026, Myanmar City: strong colours everywhere ("its just that its colorful everywhere")
+- **What felt bad:** owner: "Ngl the studgui pack colors are good, its just that its colorful everywhere and it has the stud texture when we dont use studs in our game".
+- **Cause:** the colours were never the fault, the amount was. When everything is bright, the button to press is lost. And a pack's own texture came along that has nothing to do with our game.
+- **Fix:** the pack's green, red and gold came back, only on buttons and marks. All the rest went dark, white or grey.
+- **Rule:** strong colour only on what you press or must notice: green = the ONE button to press and money, red = X / no / sale, gold = featured or legendary, a rarity's colour only where there is a rarity. Dark everywhere else. "Too colourful" does not mean "make the buttons dull too".
+- **Check:** point at every strong colour on the screen and say what it is for. No answer = make it dark. The button to press must be found in one look.
+
+## 24 Dec 2026, Myanmar City: the texture was missing, twice ("On these too, theres no textures")
+- **What felt bad:** owner, on the dark windows: "for our windows, we dont have any textures". The windows and cards got a carbon weave. Then, on the menu buttons: "On these too, theres no textures".
+- **Cause:** flat dark panels look unfinished. The first fix went only on the pieces he had named, so he had to say the same thing again for the next piece.
+- **Fix:** the kit itself lays the weave on every window, card, button and title bar, so the driving buttons have it too and no screen can forget it.
+- **Rule:** an effect chosen for the look goes on EVERY piece the same day: windows, cards, buttons, bars, driving screen. Flat dark panels need a real material that fits the game (ours: carbon weave, from cars). Put it in the kit, never in one screen.
+- **Check:** write the list of pieces first, then zoom into each one in the picture and tick it off before showing.
+
+## 24 Dec 2026, Myanmar City: car pictures looked like toys ("these cars pictures could look way better")
+- **What felt bad:** owner: "these cars pictures could look way better like the one in the studgui pack".
+- **Cause:** plain renders with even light, and small live 3D views in the lists. Without something bright and something dark to reflect, car paint looks like plastic.
+- **Fix:** a car studio in Blender (`Games/CityLegends/tools/ui_pack/studio_car.py`, `car_photos.py`; parts: `part_photos.py`).
+- **Rule:** a product picture needs studio light: big soft boxes, a dark room, rim lights from behind, a shadow where it touches the ground. Never a small live 3D view as the product picture.
+- **Check:** put it on the real card at the real size, next to the best pack picture. Then look at it at full size, nose, wheels, tyres and tail, for any maker's name or badge.
+
+## 24 Dec 2026, Myanmar City: the first screen was the flat one ("the main menu should have 3d effect too")
+- **What felt bad:** all windows stood in 3D and turned, but the main menu, the first thing a player sees, was flat. Owner: "the main menu should have 3d effect too".
+- **Cause:** the effect was built for windows. The main menu has no window round it, so it stayed flat.
+- **Fix:** the menu's front page stands on the same turning glass, a little turned all the time.
+- **Rule:** an effect chosen for the look goes on the first screen most of all. If a screen can't have it, say so at once.
+- **Check:** open the game like a new player and go through the screens in the order they come: loading, main menu, driving, first window. The effect must be on the first one it can be on.
