@@ -1105,9 +1105,10 @@ local function buildWallet()
 	local x2 = Pack.piece("tile", if touch then 1.8 else 3.2, { Name = "Cash2xBadge", LayoutOrder = 1, Size = if touch then UDim2.fromOffset(32, 21) else UDim2.fromOffset(56, 37), Visible = false, Parent = cash })
 	Pack.text("2x", if touch then 13 else 23, 0, { TextColor3 = Pack.MONEY, ZIndex = 2, Parent = x2 })
 	local function paint2x()
-		x2.Visible = player:GetAttribute("Cash2x") == true
+		x2.Visible = player:GetAttribute("Cash2x") == true or ((player:GetAttribute("BoostLeft") :: number?) or 0) > 0
 	end
 	player:GetAttributeChangedSignal("Cash2x"):Connect(paint2x)
+	player:GetAttributeChangedSignal("BoostLeft"):Connect(paint2x) -- (the 1 hour boost)
 	paint2x()
 
 	if Shop.Cash[1].id ~= 0 then

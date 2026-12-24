@@ -37,7 +37,7 @@ Shop.Launch = {
 	key = "launch",
 	id = 0,
 	car = "nisun_r34",
-	paint = { 58, 30, 92 },
+	paint = { 78, 34, 150 }, -- (measured in the game's sun against the shop's photo; 58, 30, 92 came out nearly black)
 	finish = "metallic",
 	cash = 375000,
 	ends = os.time({ year = 2027, month = 2, day = 1, hour = 0, min = 0, sec = 0 }), -- (UTC: the last day is 31 January)

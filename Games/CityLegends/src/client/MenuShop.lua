@@ -129,6 +129,13 @@ function MenuShop.open(M: any, tab: string?)
 		Parent = page,
 	})
 
+	-- (a sale tag has nothing to say on a thing you own)
+	local function once(item: any, tag: any)
+		table.insert(paints, function()
+			tag.Visible = Items.state(item) ~= "OWNED"
+		end)
+	end
+
 	-- the price at a card's foot (a picture: the whole card is what you press)
 	local function priceTag(item: any, parent: any, size: number, x: number, y: number, w: number, h: number): any
 		local gift = if Items.PASS[item.key] then Items.of("gift_" .. item.key) else nil
@@ -225,7 +232,7 @@ function MenuShop.open(M: any, tab: string?)
 				Pack.text(says.big, q(48, 24), q(10, 5.5), { Name = "Big", TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(q(16, 8), q(8, 3)), Size = UDim2.fromOffset(w * 0.5, q(54, 27)), ZIndex = 5, Parent = b })
 			end
 			if item.key == "starter" then
-				badge(b, "ONLY ONCE", { Position = UDim2.new(1, -q(12, 5), 0, q(12, 6)), Size = UDim2.fromOffset(q(130, 68), q(32, 17)) })
+				once(item, badge(b, "ONLY ONCE", { Position = UDim2.new(1, -q(12, 5), 0, q(12, 6)), Size = UDim2.fromOffset(q(130, 68), q(32, 17)) }))
 			elseif item.key == "boost" then
 				table.insert(paints, function()
 					local left = (player:GetAttribute("BoostLeft") :: number?) or 0
@@ -264,7 +271,7 @@ function MenuShop.open(M: any, tab: string?)
 		local foot = line(b, "Foot", l2, q(19, 11), q(496, 224), BW, GREY)
 		local at = { Position = UDim2.new(1, -q(14, 7), 0, q(20, 11)), Size = UDim2.fromOffset(q(148, 82), q(38, 21)) }
 		if key == "starter" or key == "launch" then
-			badge(b, "ONLY ONCE", at)
+			once(item, badge(b, "ONLY ONCE", at))
 		elseif key == "passes3" then
 			local less = badge(b, "", at)
 			table.insert(paints, function()
@@ -278,7 +285,7 @@ function MenuShop.open(M: any, tab: string?)
 					end
 				end
 				local off = if sum and all then math.floor((1 - all / sum) * 100) else 0
-				less.Visible = off >= 10
+				less.Visible = off >= 10 and Items.state(item) ~= "OWNED"
 				less.Word.Text = off .. "% LESS"
 				foot.Text = if sum and all and sum > all then "One by one: " .. M.comma(sum) else ""
 			end)
