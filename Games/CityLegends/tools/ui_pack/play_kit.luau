@@ -1,7 +1,8 @@
 -- play_kit.luau: helpers for looking at screens in a Studio Play test. Put it in the place as ReplicatedStorage._PlayKit
 -- (ModuleScript) before the Play, take it out before a save. On the CLIENT, once per Play:
 --   _G.K = require(game.ReplicatedStorage:WaitForChild("_PlayKit"))   K.start(lang?, lowEnd?)  waits for the main menu
---   (MCP mouse clicks don't reach the game: pick, then press Return)
+--   pick, then press Return. (MCP mouse clicks reach the game too, on turned windows as well: y = the picture's y - 58)
+--   K.real() shows a true picture of what the player sees (screen_capture alone leaves the turned windows out); K.un() takes it away
 --   K.phone()  every screen into an 812 x 375 box (needs workspace PreviewPhone = true, set in Edit)
 --   K.pick(words, gui?, n?)   K.seq({ {words, gui?, n?}, ... }, gap?)  one button per Return
 --   K.row(gui, word) smallest shown button with that name / word   K.shut() the X on top   K.lab(gui, text)   K.press(name, on)
@@ -140,6 +141,24 @@ function K.press(name, on)
 	for _, d in p.PlayerGui.TouchDrive:GetDescendants() do if d.Name == name and d:IsA("GuiButton") then d:SetAttribute("TestPress", on) return true end end
 	return false
 end
+function K.un() local g = p.PlayerGui:FindFirstChild("CapShow") if g then g:Destroy() end end
+function K.real()
+	K.off() K.un() task.wait(0.3)
+	local cap = nil
+	game:GetService("CaptureService"):TakeScreenshotCaptureAsync(function(...) for _, a in { ... } do if typeof(a) == "Instance" then cap = a end end end, { UICaptureMode = Enum.UICaptureMode.All })
+	local t = os.clock()
+	while not cap and os.clock() - t < 8 do task.wait(0.1) end
+	if not cap then return "no picture" end
+	local g = Instance.new("ScreenGui")
+	g.Name, g.DisplayOrder, g.IgnoreGuiInset = "CapShow", 5000, true
+	local i = Instance.new("ImageLabel")
+	i.Size, i.BackgroundColor3, i.BorderSizePixel = UDim2.fromScale(1, 1), Color3.new(), 0
+	i.ImageContent = Content.fromObject(cap)
+	i.Parent = g
+	g.Parent = p.PlayerGui
+	task.wait(0.5)
+	return "ok"
+end
 local held, hidden = {}, {}
 function K.free()
 	for _, c in held do c:Disconnect() end
@@ -181,6 +200,7 @@ function K.bad(guiName)
 	local o = {}
 	local all = roots(guiName)
 	local g = all[#all] -- (its window on the glass, if it has one)
+	if not g then return "no screen named " .. guiName .. "; open: " .. K.open() end
 	local ph = g and (g:FindFirstChild("PhonePreview") or (g:FindFirstChild("Preview") and g))
 	local k = if ph then ph:FindFirstChildOfClass("UIScale").Scale else 1
 	local box = if ph then { ph.AbsolutePosition, ph.AbsoluteSize } else { Vector2.zero, workspace.CurrentCamera.ViewportSize }
