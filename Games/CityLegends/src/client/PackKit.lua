@@ -1,26 +1,26 @@
 --[[
-	PackKit (client): the look of the Myanmar City screens = the "3D Ui Pack" (FREE KIT, made by SLICE, shared by CYBER;
-	keep this line). Owner, 24 Dec 2026: "Pack GUI's beat yours", "no 3d effect like the 3d GUI pack?". Its colour fades,
-	letters (Montserrat Heavy, white with a black line), sliding light in the title bar, tilted icons, sun rays, shadows and
-	motions, with its own numbers (read from the pack file: vault "City Legends/2026-12-24 Whole UI in the bought pack -
-	plan.md"), in our own code. No studs ("we are a jailbreak-type of game"). While driving everything stays flat.
+	PackKit (client): the look of the Myanmar City screens = smoked glass (owner, 24 Dec 2026: "the colorful gui's dont fit
+	a realistic game"): dark see-through windows with a hairline edge, diagonal light and one thin line of light, after the
+	bought MERCHANT GUI and CRATES GUI; white letters, plain white icons, green only for the button to press and for money,
+	red only for danger; a card's class or rarity is a thin line of light at its foot. No sun rays, no cartoon icons, no
+	bright title bars, no studs.
 	The windows stand in 3D: a sheet of glass in front of the camera carries them and turns to the cursor (PackKit.stage).
-	One sheet holds the stretchable pieces (tools/ui_pack/pack_art.py -> imports/ui_pack/ui_pack3.png), so a button is one
-	picture + one word, and phones draw the whole set in a few batches. Coloured icons: Free Icon Pack v3.1 (@gvesster) and
-	our own car, on ui_picons.png (kept out of the public repo).
+	That way and its numbers are the "3D Ui Pack" (FREE KIT, made by SLICE, shared by CYBER; keep this line), in our own code.
+	While driving everything stays flat. One sheet holds the stretchable pieces (tools/ui_pack/glass_art.py ->
+	imports/ui_pack/ui_glass.png), so a button is one picture + one word, and phones draw the whole set in a few batches.
 
 	PackKit.IDS            the uploaded pictures. "" = not uploaded: the piece shows as a flat colour, nothing breaks
 	PackKit.piece(name, k, props, class?)   a stretchable piece; k = its outline in px
 	PackKit.icon(kind, size, props)         a drawn icon (size = the 24-unit drawing's size in px)
 	PackKit.text(words, size, outline, props)   outlined text. size / outline are the drawing's (CSS) px
 	PackKit.button(style, words, size, props)   "go" (the one to press: green; "gold" is its old name) | "pick" / "tab" (the
-	                                        picked tab: yellow) | "dark" (a tab that is not picked, the second choice: deep blue) | "off" (not now,
-	                                        locked: grey) | "tile" (a dark row) | "red" | "money" (yellow) | an accent's name
+	                                        picked tab: light steel) | "dark" (a tab that is not picked, the second choice: dark grey) | "off" (not
+	                                        now, locked) | "tile" (a dark row) | "red" | "money" (dull gold) | an accent's name
 	PackKit.slant(style, words, size, props)    a long bar with its words on the left: "gold" (the main one: green) | "dark" | "pick" | "band"
 	PackKit.badge(parent, size, props)      the tilted red number: returns the frame and set(n)
 	PackKit.classBadge(height, props)       the car class letter + number: returns the frame and set(letter, number)
 	PackKit.bar(props, k)                   an outlined bar with a gold fill: returns the frame and the fill
-	PackKit.card(look, props, class?)       a coloured card with rays (PackKit.LOOK); class "TextButton" makes it pressable
+	PackKit.card(look, props, class?)       a dark glass card, its colour a thin light at the foot (PackKit.LOOK); class "TextButton" makes it pressable
 	PackKit.scaled(props, own?, px?)        a frame that grows with the screen: size, content AND the offsets of its Position are
 	                                        drawing px (844 x 390 / 1600 x 900); own = an extra scale, px = real px added to Y
 	PackKit.stage(parent, props)            a full screen on the glass, where `parent` is and as long as it lives and shows
@@ -48,12 +48,11 @@ local PackKit = {}
 
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
-	sheet = "rbxassetid://83873023331744", -- ui_pack3.png
-	picons = "rbxassetid://78328606035196", -- ui_picons.png (the coloured icons)
-	picons2 = "rbxassetid://139667233689010", -- ui_picons2.png
-	icons = "rbxassetid://91567266326988", -- ui_icons.png
-	icons2 = "rbxassetid://106015518948989", -- ui_icons2.png
-	icons3 = "rbxassetid://92827040908184", -- ui_icons3.png
+	sheet = "", -- ui_glass.png
+	icons = "", -- ui_glyphs1.png
+	icons2 = "", -- ui_glyphs2.png
+	icons3 = "", -- ui_glyphs3.png
+	icons4 = "", -- ui_glyphs4.png
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
 	dialFace = "rbxassetid://122780179582596", -- ui_dial_face.png
@@ -68,25 +67,25 @@ PackKit.K = if PackKit.phone then 2.5 else 5 -- the usual outline
 local rgb = Color3.fromRGB
 PackKit.INK = rgb(0, 0, 0)
 PackKit.WHITE = rgb(255, 255, 255)
-PackKit.GOLD = rgb(255, 211, 84)
-PackKit.SCROLL = rgb(150, 176, 216) -- (scroll bars: gold is for money and legendary only)
-PackKit.PICKED = rgb(134, 220, 255) -- (the picked row or tile: line + a soft fill)
-PackKit.MONEY = rgb(142, 246, 102)
-PackKit.RED = rgb(255, 60, 60)
+PackKit.GOLD = rgb(226, 188, 112)
+PackKit.SCROLL = rgb(150, 156, 164) -- (scroll bars: gold is for money and legendary only)
+PackKit.PICKED = rgb(236, 240, 244) -- (the picked row or tile: line + a soft fill)
+PackKit.MONEY = rgb(134, 214, 136)
+PackKit.RED = rgb(214, 70, 64)
 PackKit.ON_GOLD = PackKit.WHITE -- (the words on every coloured button are white with a black outline)
-PackKit.DARK = rgb(44, 58, 84)
-PackKit.BAR = rgb(14, 22, 40)
--- the pack's colours (the middle of each fade): windows, tabs, buttons
+PackKit.DARK = rgb(38, 41, 46)
+PackKit.BAR = rgb(12, 13, 15)
+-- (dull on purpose; a bar's fill is white unless it asks for a colour)
 PackKit.ACCENTS = {
-	orange = rgb(255, 154, 48),
-	blue = rgb(63, 168, 242),
-	cyan = rgb(61, 205, 214),
-	green = rgb(92, 214, 58),
-	purple = rgb(166, 92, 245),
-	grey = rgb(138, 155, 180),
-	pink = rgb(255, 95, 191),
-	red = rgb(255, 48, 48),
-	gold = rgb(255, 201, 58),
+	orange = rgb(208, 134, 72),
+	blue = rgb(104, 152, 196),
+	cyan = rgb(112, 170, 180),
+	green = rgb(104, 184, 112),
+	purple = rgb(150, 124, 196),
+	grey = rgb(214, 220, 226),
+	pink = rgb(190, 130, 160),
+	red = rgb(206, 72, 66),
+	gold = rgb(214, 172, 92),
 }
 PackKit.last = nil :: any -- the window opened last (its money label is named "Cash": coins fly there)
 PackKit.ACCENT = "blue" -- of the window that opened last ("pick" pieces wear it)
@@ -119,19 +118,20 @@ PackKit.HEADS = {
 	["GEMS"] = { "purple", "gem" },
 } :: { [string]: { string } }
 PackKit.GOLD_FADE = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, rgb(255, 240, 138)),
-	ColorSequenceKeypoint.new(0.5, rgb(255, 201, 58)),
-	ColorSequenceKeypoint.new(1, rgb(245, 154, 18)),
+	ColorSequenceKeypoint.new(0, rgb(244, 218, 158)),
+	ColorSequenceKeypoint.new(0.5, rgb(222, 184, 108)),
+	ColorSequenceKeypoint.new(1, rgb(188, 146, 70)),
 })
 
 local FACE = "rbxasset://fonts/families/Montserrat.json"
-PackKit.FONT = Font.new(FACE, Enum.FontWeight.Heavy)
-PackKit.FONT_BOLD = Font.new(FACE, Enum.FontWeight.Bold)
+PackKit.FONT = Font.new(FACE, Enum.FontWeight.Bold)
+PackKit.FONT_BOLD = Font.new(FACE, Enum.FontWeight.SemiBold)
 PackKit.FONT_WIDE = Font.new("rbxasset://fonts/families/BuilderExtended.json", Enum.FontWeight.Bold) -- (the dial's speed, plates)
 local TEXT = 1 -- Roblox TextSize for one px of the drawings (measured 24 Dec: Montserrat Heavy at 50 is as wide as Builder Sans at 60)
-local LINE = 0.085 -- the letters' black line, of their size
+local LINE = 0.04 -- the letters' dark line, of their size (only so they read over the street)
+local FAINT = 0.5 -- how see-through that line is
 
--- the sheet: x, y, width, height, the part that stretches (printed by tools/ui_pack/pack_art.py)
+-- the sheet: x, y, width, height, the part that stretches (printed by tools/ui_pack/glass_art.py)
 local SHEET_K = 8 -- the outline as drawn in the sheet
 local PIECE: { [string]: { any } } = {
 	panel = { 422, 134, 112, 112, Rect.new(30, 30, 82, 82) },
@@ -142,7 +142,7 @@ local PIECE: { [string]: { any } } = {
 	x = { 182, 250, 112, 112 },
 	spark = { 298, 250, 64, 64 },
 	rim = { 758, 2, 256, 256 },
-	rays = { 758, 262, 248, 248 },
+	sheen = { 758, 262, 248, 248 }, -- (the light in the glass)
 	shadow = { 640, 262, 114, 114, Rect.new(50, 50, 64, 64) }, -- (white and soft: takes any colour)
 }
 for i, name in { "green", "red", "gold", "blue", "orange", "purple", "cyan", "grey", "pink", "tab", "off", "tile" } do
@@ -156,8 +156,8 @@ local NAMES: { [string]: string } = {
 	go = "b_green",
 	gold = "b_green", -- (the main button's old name)
 	money = "b_gold",
-	pick = "b_gold",
-	tab = "b_gold",
+	pick = "b_grey",
+	tab = "b_grey",
 	dark = "b_tab",
 	off = "b_off",
 	tile = "b_tile",
@@ -165,36 +165,26 @@ local NAMES: { [string]: string } = {
 	slant_go = "b_green",
 	slant_dark = "b_tab",
 	slant_tile = "b_tile",
-	slant_pick = "b_gold",
+	slant_pick = "b_grey",
 }
 for name in PackKit.ACCENTS do
 	NAMES[name] = NAMES[name] or "b_" .. name
 end
 -- without the picture: one flat colour (none = nothing)
 local FLAT: { [string]: any } = {
-	b_tab = rgb(31, 87, 168),
-	b_off = rgb(67, 78, 102),
+	b_tab = rgb(49, 53, 59),
+	b_off = rgb(37, 40, 44),
 	b_tile = PackKit.DARK,
-	panel = rgb(31, 48, 80),
+	panel = rgb(25, 27, 31),
 	badge = PackKit.RED,
-	x = PackKit.RED,
+	x = PackKit.DARK,
 	vip = PackKit.INK,
 }
 for name, c in PackKit.ACCENTS do
 	FLAT["b_" .. name] = c
-	FLAT["h_" .. name] = c
+	FLAT["h_" .. name] = PackKit.DARK
 end
--- the coloured icons (used wherever no colour is asked for), eight in a row
-local COLOURED: { [string]: { number } } = {}
-for i, name in string.split("cars shop jobs house gift gear trophy star pin crate bag key day clock coin cash gem crown lock bolt flame flag parcel garage swap check vip wheel stats medal info warn", " ") do
-	COLOURED[name] = { (i - 1) % 8 * 128, (i - 1) // 8 * 128, 4 }
-end
--- (never "card": that picture says Roblox)
-for i, name in string.split("mystery ticket - shield scroll upgrade sound music chat player hammer find rocket ask skip news", " ") do
-	COLOURED[name] = { (i - 1) % 8 * 128, (i - 1) // 8 * 128, 5 }
-end
-COLOURED["-"] = nil
--- the white ones (arrows, driving controls, car parts; also what a screen colours itself)
+-- the icons: plain white drawings (a screen may colour one with ImageColor3)
 local ICON: { [string]: { number } } = {
 	cars = { 0, 0 },
 	jobs = { 128, 0 },
@@ -251,14 +241,36 @@ local ICON: { [string]: { number } } = {
 	crown = { 640, 128, 3 },
 	lock = { 768, 128, 3 },
 	sliders = { 896, 128, 3 },
+	-- (the fourth sheet: ui_glyphs4.png)
+	vip = { 0, 0, 4 },
+	wheel = { 128, 0, 4 },
+	stats = { 256, 0, 4 },
+	medal = { 384, 0, 4 },
+	info = { 512, 0, 4 },
+	warn = { 640, 0, 4 },
+	mystery = { 768, 0, 4 },
+	ticket = { 896, 0, 4 },
+	shield = { 0, 128, 4 },
+	scroll = { 128, 128, 4 },
+	upgrade = { 256, 128, 4 },
+	sound = { 384, 128, 4 },
+	music = { 512, 128, 4 },
+	chat = { 640, 128, 4 },
+	player = { 768, 128, 4 },
+	hammer = { 896, 128, 4 },
+	find = { 0, 256, 4 },
+	rocket = { 128, 256, 4 },
+	ask = { 256, 256, 4 },
+	skip = { 384, 256, 4 },
+	news = { 512, 256, 4 },
+	cash = { 640, 256, 4 },
 }
-local SHEETS = { "icons", "icons2", "icons3", "picons", "picons2" }
+local SHEETS = { "icons", "icons2", "icons3", "icons4" }
 local function iconSheet(cell: { number }): string
 	return PackKit.IDS[SHEETS[cell[3] or 1]]
 end
--- plain = a colour is asked for: the white drawing takes it
-local function iconCell(kind: string, plain: boolean?): { number }
-	return if plain then ICON[kind] or COLOURED[kind] else COLOURED[kind] or ICON[kind]
+local function iconCell(kind: string): { number }
+	return ICON[kind] or ICON.ask
 end
 
 function PackKit.new(className: string, props: { [string]: any }?): any
@@ -322,14 +334,13 @@ end
 
 -- another drawing on an icon that is already there
 function PackKit.setIcon(img: any, kind: string)
-	local cell = iconCell(kind, img.ImageColor3 ~= PackKit.WHITE)
+	local cell = iconCell(kind)
 	img.Image = iconSheet(cell)
 	img.ImageRectOffset = Vector2.new(cell[1], cell[2])
 end
 
--- coloured, unless props ask for a colour (ImageColor3): then the white drawing in that colour
 function PackKit.icon(kind: string, size: number, props: { [string]: any }?): any
-	local cell = iconCell(kind, props ~= nil and props.ImageColor3 ~= nil)
+	local cell = iconCell(kind)
 	local d = size * 27.4 / 24 -- (the picture has room for the outline round the 24-unit drawing)
 	local img = new("ImageLabel", {
 		Name = "Icon",
@@ -349,7 +360,7 @@ function PackKit.textSize(size: number): number
 	return math.max(1, math.floor(size * TEXT + 0.5))
 end
 
--- every word has the pack's black line; outline = 0: small words and sentences (thinner letters, a thinner line)
+-- every word has a thin soft line; outline = 0: small words and sentences (thinner letters, a thinner line)
 function PackKit.text(words: string, size: number, outline: number, props: { [string]: any }?): any
 	local t = new("TextLabel", {
 		BackgroundTransparency = 1,
@@ -359,7 +370,7 @@ function PackKit.text(words: string, size: number, outline: number, props: { [st
 		TextColor3 = PackKit.WHITE,
 		Size = UDim2.fromScale(1, 1),
 	})
-	new("UIStroke", { Color = PackKit.INK, Thickness = math.max(0.7, size * (if outline > 0 then LINE else 0.065)), LineJoinMode = Enum.LineJoinMode.Round, Parent = t })
+	new("UIStroke", { Color = PackKit.INK, Transparency = FAINT, Thickness = math.max(0.7, size * (if outline > 0 then LINE else 0.035)), LineJoinMode = Enum.LineJoinMode.Round, Parent = t })
 	for k, v in props or {} do
 		t[k] = v
 	end
@@ -491,7 +502,7 @@ function PackKit.skin(b: any, accent: Color3?)
 		art.ImageTransparency = b.TextTransparency
 		word.TextXAlignment = b.TextXAlignment
 		word.Size = UDim2.new(1, if b.TextXAlignment == Enum.TextXAlignment.Center then -8 else -20, 1, 0)
-		ink.Thickness = math.clamp(b.TextSize * LINE, 0.8, 4)
+		ink.Thickness = math.clamp(b.TextSize * LINE, 0.7, 2)
 		if b.TextWrapped then
 			word.TextWrapped = true
 			word.TextSize = b.TextSize
@@ -542,7 +553,6 @@ function PackKit.badge(parent: Instance, size: number, props: { [string]: any }?
 	local f = PackKit.piece("badge", PackKit.K * 0.8, {
 		Name = "Badge",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Rotation = -6,
 		Size = UDim2.fromOffset(h, h),
 		Visible = false,
 		ZIndex = 4,
@@ -596,13 +606,12 @@ local function fade(top: Color3, mid: Color3, foot: Color3): ColorSequence
 	return ColorSequence.new({ ColorSequenceKeypoint.new(0, top), ColorSequenceKeypoint.new(0.5, mid), ColorSequenceKeypoint.new(1, foot) })
 end
 
-function PackKit.bar(props: { [string]: any }, k: number?): (any, any)
+function PackKit.bar(props: { [string]: any }): (any, any)
 	local f = new("Frame", { BackgroundColor3 = PackKit.BAR, BorderSizePixel = 0 })
-	new("UIStroke", { Color = PackKit.INK, Thickness = (k or PackKit.K) * 0.8, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
+	new("UIStroke", { Color = PackKit.WHITE, Transparency = 0.84, Thickness = if PackKit.phone then 1 else 1.5, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
 	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = f })
-	-- (its colour: props.Accent, else the open window's)
-	local c = PackKit.ACCENTS[props.Accent or (if PackKit.ACCENT == "grey" then "blue" else PackKit.ACCENT)]
-	new("UIGradient", { Rotation = 90, Color = fade(c:Lerp(PackKit.WHITE, 0.5), c, c:Lerp(PackKit.INK, 0.22)), Parent = fill })
+	local c = PackKit.ACCENTS[props.Accent or "grey"]
+	new("UIGradient", { Rotation = 90, Color = fade(c:Lerp(PackKit.WHITE, 0.2), c, c:Lerp(PackKit.INK, 0.14)), Parent = fill })
 	for key, v in props do
 		if key ~= "Accent" then
 			f[key] = v
@@ -614,7 +623,7 @@ end
 function PackKit.classBadge(h: number, props: { [string]: any }?): (any, (string, number, Color3?) -> ())
 	local edge = math.max(1, PackKit.K * 0.6)
 	local f = new("Frame", { Name = "ClassBadge", BackgroundColor3 = rgb(20, 22, 30), BorderSizePixel = 0, Size = UDim2.fromOffset(math.floor(h * 2.75), h) })
-	new("UIStroke", { Color = PackKit.INK, Thickness = edge, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
+	new("UIStroke", { Color = PackKit.WHITE, Transparency = 0.8, Thickness = edge * 0.6, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
 	local chip = new("Frame", { BackgroundColor3 = rgb(92, 110, 245), BorderSizePixel = 0, Size = UDim2.new(0, math.floor(h * 1.15), 1, 0), Parent = f })
 	local letter = PackKit.text("", h * 0.72, h * 0.16, { Parent = chip })
 	local number = PackKit.text("", h * 0.68, 0, { Position = UDim2.fromOffset(math.floor(h * 1.15), 0), Size = UDim2.new(1, -math.floor(h * 1.15), 1, 0), Parent = f })
@@ -634,18 +643,21 @@ function PackKit.classBadge(h: number, props: { [string]: any }?): (any, (string
 		end
 end
 
--- the cards: the colour at the top, at the foot, the sun rays and how see-through they are (1 = none), the middle colour
+-- the cards: dark glass, top and foot; the light at the foot (class, rarity, what it is about); 1 = no light; the middle
+local function look(light: Color3): { any }
+	return { rgb(58, 62, 69), rgb(27, 29, 33):Lerp(light, 0.1), light, 0, rgb(42, 45, 51):Lerp(light, 0.03) }
+end
 PackKit.LOOK = {
-	gold = { rgb(255, 240, 138), rgb(245, 154, 18), rgb(255, 224, 166), 0.35, rgb(255, 201, 58) },
-	amber = { rgb(255, 196, 106), rgb(240, 102, 26), rgb(255, 224, 166), 0.4, rgb(255, 154, 48) },
-	red = { rgb(255, 140, 140), rgb(186, 22, 32), rgb(255, 206, 206), 0.5, rgb(242, 58, 64) },
-	grey = { rgb(150, 166, 192), rgb(70, 84, 112), rgb(226, 236, 255), 0.62, rgb(104, 120, 150) },
-	blue = { rgb(134, 220, 255), rgb(34, 118, 212), rgb(189, 235, 255), 0.4, rgb(63, 168, 242) },
-	green = { rgb(166, 245, 122), rgb(42, 154, 36), rgb(214, 255, 190), 0.45, rgb(76, 203, 58) },
-	violet = { rgb(215, 166, 255), rgb(106, 40, 200), rgb(236, 212, 255), 0.45, rgb(156, 85, 240) },
-	cyan = { rgb(158, 242, 245), rgb(21, 151, 168), rgb(206, 252, 255), 0.45, rgb(61, 205, 214) },
-	pink = { rgb(255, 194, 236), rgb(216, 56, 154), rgb(255, 224, 244), 0.45, rgb(255, 122, 203) },
-	dark = { rgb(58, 74, 102), rgb(34, 45, 68), rgb(255, 255, 255), 1, rgb(44, 58, 84) },
+	gold = look(rgb(222, 182, 104)),
+	amber = look(rgb(208, 134, 72)),
+	red = look(rgb(214, 92, 86)),
+	grey = look(rgb(150, 158, 168)),
+	blue = look(rgb(104, 152, 196)),
+	green = look(rgb(110, 184, 118)),
+	violet = look(rgb(154, 128, 200)),
+	cyan = look(rgb(112, 170, 180)),
+	pink = look(rgb(190, 130, 160)),
+	dark = { rgb(48, 51, 57), rgb(30, 32, 36), rgb(255, 255, 255), 1, rgb(38, 41, 46) },
 } :: { [string]: { any } }
 -- its content goes into the returned frame with ZIndex 3 or more; it may stick out over the edge (the drawn cars do)
 function PackKit.card(look: { any }, props: { [string]: any }, className: string?): any
@@ -657,8 +669,12 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 	-- (1 px inside the outline: on a window that stands turned, the colour peeped out past the black edge)
 	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), Parent = c })
 	new("UIGradient", { Rotation = 90, Color = if look[5] then fade(look[1], look[5], look[2]) else ColorSequence.new(look[1], look[2]), Parent = bg })
+	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.45, Size = UDim2.fromScale(1, 1), Parent = bg })
 	if look[4] < 1 then
-		PackKit.piece("rays", nil, { ImageColor3 = look[3], ImageTransparency = look[4], Position = UDim2.fromScale(-0.4, -0.4), Size = UDim2.fromScale(1.8, 1.8), Parent = bg })
+		local line = if PackKit.phone then 2 else 4
+		local lit = new("Frame", { Name = "Lit", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.34), Parent = bg })
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.78), Parent = lit })
+		new("Frame", { Name = "Line", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, line), Parent = bg })
 	end
 	PackKit.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = c })
 	for key, v in props do
@@ -671,7 +687,7 @@ end
 ---------------------------------------------------------------------
 -- motions
 ---------------------------------------------------------------------
-local TILT = -6 -- how the pack's icons stand
+local TILT = 0 -- how a title's icon stands
 local me = game:GetService("Players").LocalPlayer
 local BACK = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local function calm(): boolean
@@ -1356,15 +1372,16 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	PackKit.last = win
 	local scale = new("UIScale", { Name = "Fit", Scale = k, Parent = win })
 	local soft = line * 12.8
-	local drop = PackKit.piece("shadow", nil, { Name = "Drop", ImageColor3 = rgb(5, 8, 26), ImageTransparency = 0.1, Position = UDim2.fromOffset(-soft, -soft + line * 2.8), Size = UDim2.new(1, 2 * soft, 1, 2 * soft), ZIndex = 0, Parent = win })
+	local drop = PackKit.piece("shadow", nil, { Name = "Drop", ImageColor3 = rgb(0, 0, 0), ImageTransparency = 0.25, Position = UDim2.fromOffset(-soft, -soft + line * 2.8), Size = UDim2.new(1, 2 * soft, 1, 2 * soft), ZIndex = 0, Parent = win })
 	drop.SliceScale = soft / 50
 	PackKit.piece("panel", nil, { Name = "Body", Active = true, Size = UDim2.fromScale(1, 1), Parent = win }) -- (a press on the window stays in it)
+	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.3, Position = UDim2.fromOffset(line * 0.4, line * 0.4), Size = UDim2.new(1, -line * 0.8, 1, -line * 0.8), Parent = win })
 	local bar = PackKit.piece("bar", nil, { Name = "Bar", Size = UDim2.new(1, 0, 0, WIN.bh), ZIndex = 2, Parent = win })
 	PackKit.paint(bar, "bar", nil, accent)
 	if not (calm() or weak()) then
 		-- a light that keeps running over the bar
 		local clip = new("Frame", { Name = "Light", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(line, line), Size = UDim2.new(1, -2 * line, 1, -2 * line), Parent = bar })
-		local lit = PackKit.piece("bands", nil, { ImageTransparency = 0.74, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(-0.15, 0), Size = UDim2.fromOffset(WIN.bh * 1.8, WIN.bh), Parent = clip })
+		local lit = PackKit.piece("bands", nil, { ImageTransparency = 0.93, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(-0.15, 0), Size = UDim2.fromOffset(WIN.bh * 1.8, WIN.bh), Parent = clip })
 		play(lit, TweenInfo.new(6.4, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1), { Position = UDim2.fromScale(1.15, 0) })
 	end
 	-- (phones: Roblox's own buttons lie over the corner, so the title starts to the right of them)
@@ -1375,10 +1392,10 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	end
 	local icon: any = nil
 	local kind = props.Icon or head[2]
-	if kind and (COLOURED[kind] or ICON[kind]) then
-		local d = WIN.bh * (if COLOURED[kind] then 0.84 else 0.62)
+	if kind and ICON[kind] then
+		local d = WIN.bh * 0.5
 		icon = PackKit.icon(kind, d, { AnchorPoint = Vector2.new(0.5, 0.5), Rotation = TILT, Position = UDim2.fromOffset(pad + d * 0.46, WIN.bh * 0.45), ZIndex = 3, Parent = win })
-		pad += math.floor(d * 1.08)
+		pad += math.floor(d * 1.35)
 	end
 	local tw = math.min(math.floor(#title * WIN.text * 0.64 + WIN.bh * 0.3), w - pad - math.floor(WIN.bh * 1.24)) -- (never under the X)
 	local word = PackKit.text(title, WIN.text, WIN.text * 0.23, { Name = "Title", TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, 0), Size = UDim2.fromOffset(tw, WIN.bh - math.floor(line * 0.8)), ZIndex = 3, Parent = win })
@@ -1415,7 +1432,7 @@ end
 function PackKit.open(parent: Instance, title: string, onClose: () -> (), size: { w: number, h: number }?, opts: { [string]: any }?): any
 	local back = PackKit.stage(parent, { ZIndex = 70 })
 	local up = glass ~= nil and back.Parent == glass.sg
-	local dim = new("Frame", { Name = "Dim", BackgroundColor3 = rgb(5, 8, 20), BackgroundTransparency = 0.5, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if up then UDim2.fromScale(2 / math.max(0.3, glass.pop), 2 / math.max(0.3, glass.pop)) else UDim2.fromScale(1, 1), ZIndex = 0, Parent = back })
+	local dim = new("Frame", { Name = "Dim", BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if up then UDim2.fromScale(2 / math.max(0.3, glass.pop), 2 / math.max(0.3, glass.pop)) else UDim2.fromScale(1, 1), ZIndex = 0, Parent = back })
 	if up then
 		stages[#stages].dim = dim
 	end
