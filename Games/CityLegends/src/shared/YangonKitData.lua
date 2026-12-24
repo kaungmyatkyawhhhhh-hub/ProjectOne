@@ -119,6 +119,14 @@ function KD.look(q: BasePart, code: string, color: Color3?)
 end
 
 -- templates are named KIND_<pid> with attributes C (middle) and S (size) in the piece's own frame
+-- (24 Dec 2026, realistic trees) one piece can come in several shapes: extra templates OKA_<pid>v2, OKA_<pid>v3 ... with
+-- attribute W (how often, 1 = once). A record takes its shape from where it stands, so a tree is the same shape every
+-- time, near and far (tools/yangon/BroadleafTrees.luau uses the same pick for the far layer)
+function KD.pick(alts: { any }, x: number, z: number): any
+	local a = bit32.bxor((math.floor(x + 0.5) * 73856093) % 4294967296, (math.floor(z + 0.5) * 19349663) % 4294967296)
+	return alts[bit32.rshift(a, 5) % #alts + 1]
+end
+
 function KD.index(store: Instance)
 	local T = {}
 	for _, q in store:GetChildren() do
@@ -128,6 +136,19 @@ function KD.index(store: Instance)
 			-- (2026-11-16, greenery) optional attribute R: the piece's own rotation in the record frame (CFrame; the
 			-- reused old-map tree meshes sit turned in their models)
 			table.insert(T[pid], { kind = kind, part = q, c = q:GetAttribute("C"), size = q:GetAttribute("S"), r = q:GetAttribute("R") })
+		end
+	end
+	for pid, pieces in table.clone(T) do
+		if T[pid .. "v2"] then
+			local alts, k, shape = {}, 1, pieces
+			while shape do
+				for _ = 1, shape[1].part:GetAttribute("W") or 1 do
+					table.insert(alts, shape)
+				end
+				k += 1
+				shape = T[pid .. "v" .. k]
+			end
+			pieces.alts = alts
 		end
 	end
 	return T
@@ -997,8 +1018,11 @@ function Job:step(budget: number, untilClock: number?): boolean
 			if not pieces then
 				self.missing += 1
 			else
+				if pieces.alts then
+					pieces = KD.pick(pieces.alts, x, z)
+				end
 				local cf = CFrame.new(x, y, z) * CFrame.Angles(0, yaw, 0)
-				for _, tp in pieces do
+				for _, tp in ipairs(pieces) do -- (ipairs: a piece with several shapes also carries "alts")
 					local q = tp.part:Clone()
 					q.Size = Vector3.new(tp.size.X * sx, tp.size.Y * sy, tp.size.Z * sz)
 					q.CFrame = cf * CFrame.new(tp.c.X * sx, tp.c.Y * sy, tp.c.Z * sz) * (tp.r or CFrame.identity)

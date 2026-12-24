@@ -1,11 +1,11 @@
 """City Legends broadleaf trees v2 (24 Dec 2026, owner: "These trees look so low quality" + "max realism and not lag").
 
-"C:/Program Files/Blender Foundation/Blender 3.6/blender.exe" -b --factory-startup --python tools/trees/tree_mesh.py -- [render] [only=RainA]
+"C:/Program Files/Blender Foundation/Blender 3.6/blender.exe" -b --factory-startup --python tools/trees/tree_mesh.py -- [render [views]] [only=RainA]
 
 Real tree plan: trunk with a root flare -> limbs that arch out of a low fork -> branches -> leaf clumps that sit on an
 umbrella (or round) crown with air between them. Each clump = leaf sprays (tools/trees/tree_atlas.py) on two-winged cards:
-the wings are folded forwards, so a card is never seen edge-on as a streak and only ragged leaf tips make the outline, and its outline is cut to the leaves
-(little see-through area = little overdraw). Under the leaf masses lies a layer of sprays that look down (the shaded ceiling
+the wings are folded forwards, so a card is never seen edge-on as a streak and only ragged leaf tips make the outline;
+its shape is cut to the leaves (little see-through area = little overdraw). Under the leaf masses lies a layer of sprays that look down (the shaded ceiling
 seen from the pavement). The mesh is single-sided; leaf normals = the way the leaf looks + outwards from the crown.
 Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape> (near) and <shape>_Far for every shape in SHAPES, and
 imports/trees/broadleaf.json (size / centre in studs, Roblox axes X, Y up, Z = -Blender Y; triangles).
@@ -300,7 +300,7 @@ def build(name):
     return g, cards, len(cr.lobes)
 
 
-FAR_TOP, FAR_LOW = 0.74, 0.42                      # shade of a far tier, top and hem (matched to the near trees at 500 studs)
+FAR_TOP, FAR_LOW = 0.84, 0.50                      # shade of a far tier, top and hem (matched to the near trees at 500 studs)
 
 
 def build_far(name):
@@ -395,7 +395,7 @@ def to_object(name, g, solid=False):
         col = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
         for l in me.loops:
             k = min(1.0, g.c[l.vertex_index])
-            col.data[l.index].color_srgb = (k, k, k, 1)
+            col.data[l.index].color = (k, k, k, 1)        # (the .glb carries linear values and Roblox multiplies by them as they are)
     me.materials.append(leaf_material("tree_atlas.png", solid))
     return ob
 
@@ -478,6 +478,10 @@ def main():
         shoot(sc, cam, (L / 2, -50, 38), (L / 2, 0, 6.0), 34, os.path.join(OUTR, "r_above.png"))
         shoot(sc, cam, (2.5, -7.0, 1.6), (0, 0, 7.5), 70, os.path.join(OUTR, "r_under.png"))
         shoot(sc, cam, (L / 2, 200 - 46, 2.2), (L / 2, 200, 6.0), 32, os.path.join(OUTR, "r_far.png"))
+        for view, turn in (("front", 0), ("back", 180), ("side", 90), ("34", 45)) if "views" in ARGS else ():     # model_gate's pictures
+            for n in names:
+                near[n].rotation_euler.z = math.radians(turn)
+            shoot(sc, cam, (L / 2, -46 if L else -30, 2.2), (L / 2, 0, 6.0), 32 if L else 34, os.path.join(IMP, "trees_%s.jpg" % view))
 
 
 if __name__ == "__main__":
