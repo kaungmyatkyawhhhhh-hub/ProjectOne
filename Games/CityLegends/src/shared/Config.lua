@@ -1021,7 +1021,6 @@ Config.Luxe = {
 ---------------------------------------------------------------------
 Config.Rewards = {
 	Name = "LEGENDS REWARDS",
-	DeskRange = 22, -- studs: how close to a claim desk you must stand (codes work anywhere)
 	-- playtime gifts: minutes played today (UTC) -> cash; they start again each day
 	Playtime = {
 		{ minutes = 5, cash = 6000 },

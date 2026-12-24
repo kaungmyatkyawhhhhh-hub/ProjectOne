@@ -59,8 +59,6 @@ local HX = 85 -- half the building's width
 local Z_FRONT = -40
 local Z_HALL = 80
 
--- the claim desks' prompt parts (the server checks a claimer stands near one)
-local deskParts: { BasePart } = {}
 
 ---------------------------------------------------------------------
 -- Small builders
@@ -457,7 +455,6 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 		local p = prompt(spot, action, title, 0, 12)
 		p:SetAttribute("Tab", tab)
 		CollectionService:AddTag(p, "RewardsDesk")
-		table.insert(deskParts, spot)
 		-- a palm either side
 		for _, sx in { -1, 1 } do
 			if not kitPiece("PottedPalm", cf * CFrame.new(sx * (w / 2 + 4), 0, 1.5), 1.6, inside) then
@@ -564,7 +561,6 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 		local p = prompt(spot, "Spin", title, 0, 12)
 		p:SetAttribute("Tab", id)
 		CollectionService:AddTag(p, "RewardsDesk")
-		table.insert(deskParts, spot)
 		local wl = deco(inside, Vector3.new(2, 0.3, 2), at(x, fy + H - 6, Z_HALL - 8), WARM, Enum.Material.Neon, { transparency = 0.2 })
 		kit.addLight("SpotLight", wl, WARM, 40, 2, Enum.NormalId.Bottom, 40)
 	end
@@ -854,21 +850,6 @@ local function refresh(player: Player)
 	end
 end
 
--- is the player standing at one of the desks?
-local function atDesk(player: Player): boolean
-	local char = player.Character
-	if not char then
-		return false
-	end
-	local p = char:GetPivot().Position
-	for _, part in deskParts do
-		if (part.Position - p).Magnitude <= R.DeskRange then
-			return true
-		end
-	end
-	return false
-end
-
 -- (2026-11-04) marks the claim and adds its cash, then saves them together; both are taken back if
 -- the save didn't go through (paying after the save lost the cash of a player who left during it)
 local function settle(player: Player, amount: number, mark: () -> (), undo: () -> ()): boolean
@@ -897,7 +878,6 @@ local function pickCar(profile: any, maxPrice: number, tiers: { string }?): stri
 end
 
 local handlers: { [string]: (Player, any, Data, any) -> { [string]: any } } = {}
-local DESK_ONLY = { daily = true, play = true, weekly = true, welcome = true, levels = true, friend = true, invite = true, group = true, rent = true, spin = true, buy = true }
 
 handlers.daily = function(player)
 	local result = deps.Goals.claimStreak(player)
@@ -1243,9 +1223,6 @@ local function call(player: Player, what: any, arg: any): { [string]: any }
 	s.last = now
 	if s.busy then
 		return { ok = false, message = "One moment..." }
-	end
-	if DESK_ONLY[what] and not atDesk(player) then
-		return { ok = false, message = "Claim this at a desk in Legends Rewards", far = true }
 	end
 	s.busy = true
 	local ok, result = pcall(h, player, arg, data(profile), profile)

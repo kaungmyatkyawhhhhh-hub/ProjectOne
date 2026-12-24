@@ -4,15 +4,15 @@
 	  * the REWARDS READY row on the HUD (under the goal, only while something is ready): how many things
 	    are ready; tap it for the rewards screen
 	  * the rewards screen: a page per desk (DAILY, GIFTS, LEVELS, FRIENDS, CODES, PROPERTY,
-	    ACHIEVEMENTS, SPIN, SUPER SPIN). The desks in Legends Rewards open their page; away from
-	    the desks you can look, use a code, and set a waypoint to Legends Rewards
+	    ACHIEVEMENTS, SPIN, SUPER SPIN). The desks in Legends Rewards open their page; (25 Dec)
+	    everything can be claimed anywhere: a player bought 5 spins and couldn't use them without driving there
 	  * the spins: reels of prize cards that roll and stop on the prizes (SPIN one reel, SUPER SPIN
 	    three, brighter), the odds (ODDS), BUY WITH CASH / BUY WITH ROBUX (hidden where Roblox
 	    restricts paid random items, or until the owner adds the Robux products)
 	  * a popup, a sound and the amount on every claim
 	Drawn by PackKit like the other screens (24 Dec). The server decides everything. What is ready has its CLAIM (or the
 	outline) and a red number on its page's tab; what is taken is quiet with a tick; what still takes time shows a clock.
-	The streak's cards, the title bar's button and the outline are GoalsClient's (days, headButton, mark).
+	The streak's cards and the outline are GoalsClient's (days, mark).
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -28,11 +28,9 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local Config = require(Shared:WaitForChild("Config"))
 local Shop = require(Shared:WaitForChild("Shop"))
 local Strings = require(Shared:WaitForChild("Strings"))
-local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
-local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local GoalsClient = require(script.Parent:WaitForChild("GoalsClient"))
 local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
@@ -131,14 +129,6 @@ local function invoke(what: string, arg: any?): any
 	return if ok then result else nil
 end
 
-local function goThere()
-	local spot = TravelSpots.get("rewards")
-	if spot then
-		Minimap.setWaypoint(spot.cf.Position)
-		UI.toast("Waypoint set: Legends Rewards")
-	end
-end
-
 local setState: (any) -> ()
 
 -- a claim: ask, then a popup, a sound and the amount (or why not)
@@ -153,9 +143,6 @@ local function claim(what: string, arg: any?): any
 	end
 	if not result.ok then
 		UI.toast(tostring(result.message or "Not ready yet"), Theme.Warning)
-		if result.far then
-			goThere()
-		end
 		return result
 	end
 	if not result.quiet then
@@ -882,9 +869,6 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			spinning = false
 			if type(result) == "table" then
 				UI.toast(tostring(result.message or "Can't spin now"), Theme.Warning)
-				if result.far then
-					goThere()
-				end
 			end
 			tick()
 			return
@@ -1012,9 +996,8 @@ function RewardsClient.open(tab: string?)
 	screenK = win.scale.Scale
 	local tabW, tabGap, gap = q(236, 118), q(8, 5), q(24, 10)
 	bodyW, bodyH = win.w - tabW - gap, win.h
-	local goW, xRoom = q(220, 112), q(122, 58)
-	GoalsClient.headButton(win, "Waypoint", "WAYPOINT", win.frame.Size.X.Offset - xRoom - goW, goW, goThere)
-	local info = line(win.frame, "", q(24, 12.5), nil, { Name = "Info", TextXAlignment = RIGHT, Position = UDim2.fromOffset(win.free + q(10, 5), q(26, 11)), Size = UDim2.new(1, -win.free - xRoom - goW - q(26, 13), 0, q(50, 24)) })
+	local xRoom = q(122, 58)
+	local info = line(win.frame, "", q(24, 12.5), nil, { Name = "Info", TextXAlignment = RIGHT, Position = UDim2.fromOffset(win.free + q(10, 5), q(26, 11)), Size = UDim2.new(1, -win.free - xRoom - q(26, 13), 0, q(50, 24)) })
 	local body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(tabW + gap, 0), Size = UDim2.fromOffset(bodyW, bodyH), Parent = win.page })
 	local tabButtons: { [string]: { any } } = {}
 	local ticker: (() -> ())? = nil
@@ -1050,7 +1033,7 @@ function RewardsClient.open(tab: string?)
 		if fn then
 			ticker = fn(body)
 		end
-		info.Text = if (st.ready or 0) > 0 then string.format("%d READY  ·  claim at Legends Rewards", st.ready) else "Legends Rewards"
+		info.Text = if (st.ready or 0) > 0 then string.format("%d READY", st.ready) else ""
 	end
 	-- the pages' names, as in SETTINGS. Phones: each a finger high, so the list scrolls
 	local bar = q(0, 4)
@@ -1117,7 +1100,7 @@ function RewardsClient.init()
 					setState(msg.state)
 				end
 			elseif msg.kind == "gift" then
-				UI.toast(string.format("Playtime gift ready (%d minutes): claim it at Legends Rewards", tonumber(msg.minutes) or 0))
+				UI.toast(string.format("Playtime gift ready (%d minutes): open REWARDS in the menu", tonumber(msg.minutes) or 0))
 				Audio.cutUp(4, "GIFT")
 			elseif msg.kind == "bought" then
 				UI.popup(tostring(msg.what or "SPIN"), 0, WIN)

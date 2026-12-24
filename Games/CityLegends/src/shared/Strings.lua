@@ -531,8 +531,7 @@ local T: { [string]: { any } } = {
 	["rew.wonJewel"] = { "You won the %s! Wear it from the Gems Museum", "%s ကို နိုင်ပြီ! Gems Museum မှာ ဝတ်ပါ" },
 	["rew.wonPart"] = { "You won the %s! It's in My Parts at the workshop", "%s ကို နိုင်ပြီ! အလုပ်ရုံရဲ့ My Parts ထဲမှာ ရှိသည်" },
 	["rew.loading"] = { "Rewards are still loading: try again", "ဆုများ ဖွင့်နေဆဲ: ထပ်ကြိုးစားပါ" },
-	["rew.readyAtDesks"] = { "%d READY  ·  claim at the desks in Legends Rewards (codes work anywhere)", "%d ခု ရပြီ  ·  Legends Rewards ကောင်တာမှာ ယူပါ (code ကို ဘယ်မှာမဆို သုံးရ)" },
-	["rew.playtimeReady"] = { "Playtime gift ready (%d minutes): claim it at Legends Rewards", "ကစားချိန် လက်ဆောင် ရပြီ (%d မိနစ်): Legends Rewards မှာ ယူပါ" },
+	["rew.playtimeReady"] = { "Playtime gift ready (%d minutes): open REWARDS in the menu", "ကစားချိန် လက်ဆောင် ရပြီ (%d မိနစ်)။ MENU ထဲက ဆုများ မှာ ယူပါ", true },
 
 	-- dealership (Rider Auto) and the garage car card
 	["deal.myCars"] = { "MY CARS", "ကိုယ့်ကားများ" },
