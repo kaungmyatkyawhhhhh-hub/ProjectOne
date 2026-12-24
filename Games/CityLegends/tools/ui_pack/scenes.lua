@@ -125,5 +125,76 @@ return function(R, page, PHONE)
 	if ok7 then UI.chaseOn = true Pol.t(3) R.run(0.2) page("stars") R.gui:FindFirstChild("PoliceHUD").Enabled = false else print("police: " .. tostring(Pol)) end
 	UI.chaseOn = false
 	R.driving = false
-	if R.menuScenes then R.menuScenes(UI) end
+	-- the main menu: its front, every window, the shop with and without car pictures
+	local hud = UI.screen()
+	local st = R.stubs
+	st.MainMenu = nil
+	st.LowEnd = { on = false, mode = "Auto", changed = function() end, setMode = function() end, applyWorld = function() end }
+	st.DayCycle = { hour = function() return 17.3 end, holdMenu = function() end }
+	st.Weather = { isRaining = function() return false end }
+	st.WorldFx = { defaultQuality = function() return "Medium" end, setQuality = function() end, qualityScale = function() return 1 end }
+	st.CarUpgrades = { isOpen = function() return false end }
+	st.CrateShopUI = { allowed = function() return true end, open = function() print("   crates") end }
+	st.HousingClient = { openMenu = function() end, openCatalog = function() end }
+	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end }
+	local spots = {}
+	for i, s in ipairs({ { "dealership", "Rider Auto" }, { "customs", "Optima Werkz" }, { "bank", "CB Bank" }, { "hotel", "Novotel Yangon Max" }, { "race", "Kabar Aye Sprint" }, { "delivery", "Delivery dispatch" }, { "fuel", "Fuel station" }, { "gems", "Gem Museum" } }) do
+		spots[i] = { id = s[1], name = s[2], icon = s[1], info = "Buy new cars, test drive them", cf = CFrame.new(34500 + math.sin(i * 2.3) * 1500, 10, 31000 + math.cos(i * 1.7) * 900) }
+	end
+	st.TravelSpots = { list = function() return spots end, INFO = { home = "Your own house" } }
+	st.IsleLayout = { lots = function() return {} end }
+	st.Audio.setMusicLevel, st.Audio.setSfxLevel = function() end, function() end
+	st.Driving.cameraMode, st.Driving.getModel, st.Driving.units = "Chase", function() return nil end, "mph"
+	st.Driving.camFx.speed = 1
+	R.services.Lighting.ClockTime = 17.3
+	R.price = function(id) return ({ [2094087139] = 399, [2094033148] = 299, [2094591074] = 249, [3733093451] = 149, [3733093637] = 99 })[id] end
+	R.remote("ChallengeBoard", function()
+		local t = { speed = {}, drift = {}, mine = { speed = 187, drift = 3200, air = 2.4 } }
+		for i = 1, 10 do t.speed[i] = { name = "Player_" .. i * 317, value = 260 - i * 7 } t.drift[i] = { name = "DriftKing" .. i, value = 9000 - i * 420 } end
+		return t
+	end)
+	local Main = require("MainMenu")
+	local Shop = require("MenuShop")
+	local save = { Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Claimed = true, Cash = 50011100 }
+	Main.init({ getData = function() return save end, refresh = function() end, drive = function(id) print("   drive " .. tostring(id)) end, travel = function() return { ok = false, message = "Lose the police first" } end, claim = function() return { ok = true } end, settings = {}, saveSettings = function() end, openGoals = function() end, openPhoto = function() end, openCars = function() print("   cars") end })
+	-- (test doors: press a button of the open menu by its path)
+	local function menuGui() return R.gui:FindFirstChild("MainMenu") end
+	local function push(name) local b = assert(menuGui():FindFirstChild(name, true), "no button " .. name) b.Activated:Fire() R.run(0.6) return b end
+	UI.setBadge("Shop", 3)
+	Main.open(false)
+	R.run(1)
+	page("menu_front")
+	assert(not hud.Enabled, "the HUD stays on under the menu")
+	push("More") page("menu_more")
+	push("Leaderboard") page("menu_board")
+	push("Close") assert(menuGui():FindFirstChild("Chauffeur", true), "the board's X goes back to MORE")
+	push("Close") assert(menuGui():FindFirstChild("DRIVE", true).Parent.Parent.Visible, "MORE's X goes to the front")
+	push("JOBS") page("menu_jobs")
+	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.E, UserInputType = Enum.UserInputType.Keyboard }, false)
+	R.run(0.6) page("menu_houses")
+	push("Close")
+	push("Map") page("menu_map")
+	push("dealer_none" == "" and "" or "Close")
+	push("Settings") page("menu_set1")
+	for i, c in ipairs({ "GRAPHICS", "WEATHER", "CAMERA", "DRIVING", "SOUND" }) do push(c) page("menu_set" .. i + 1) end
+	push("Close")
+	push("SHOP") R.run(1) page("menu_shop")
+	push("Close")
+	for k in pairs(Shop.ART) do Shop.ART[k] = "car_" .. k end
+	me:SetAttribute("Vip", true)
+	me:SetAttribute("BayRoom", true)
+	push("SHOP") R.run(1) page("menu_shopart")
+	push("Close")
+	push("DRIVE")
+	assert(not Main.isOpen() and hud.Enabled and #menuGui():GetChildren()[1]:GetChildren() == 1, "closed: nothing left but the veil")
+	Main.open(false) Main.show("STORE") R.run(0.6)
+	push("Close") assert(not Main.isOpen(), "the shop from the HUD's tile closes the menu")
+	-- a new player
+	save = { Owned = {}, Claimed = false, Cash = 0 }
+	Main.open(true)
+	R.run(1)
+	page("menu_claim")
+	push("nisun_350z") page("menu_claimed")
+	push("Close") page("menu_newfront")
+	Main.close()
 end

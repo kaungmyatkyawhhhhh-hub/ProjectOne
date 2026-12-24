@@ -58,6 +58,9 @@ pics = {os.path.basename(p)[:-4]: url(p) for p in glob.glob(ART + "/*.png")}
 logo = VAULT + "/Pack tricks GUI 24 Dec/Logo/"
 pics["rbxassetid://99124446834448"] = url(logo + "Myanmar City logo - words only.png")
 pics["rbxassetid://101645256596285"] = url(logo + "Myanmar City logo.png")
+for n, f in (("car_starter", "ae_c"), ("car_cash2x", "svj2_c"), ("car_doublepay", "taxi_c"), ("car_garage", "r34_c")):  # (the shop with cars in it: the drawing's own, only here)
+    if os.path.exists(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png"):
+        pics[n] = url(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png")
 back = url(VAULT + "/2026-11-18 rebuild P3 - Strand Road - after.jpg")
 
 

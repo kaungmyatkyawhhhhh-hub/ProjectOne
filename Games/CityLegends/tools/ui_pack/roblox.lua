@@ -192,14 +192,14 @@ HorizontalAlignment Padding SortOrder Wraps CellSize CellPadding FillDirectionMa
 DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea IgnoreGuiInset Offset Value CanvasSize ScrollBarThickness ScrollBarImageColor3
 ScrollBarImageTransparency AutomaticCanvasSize ScrollingDirection ScrollingEnabled CanvasPosition Modal PlaceholderText ClearTextOnFocus GroupTransparency GroupColor3
 NextSelectionUp NextSelectionDown NextSelectionLeft NextSelectionRight SelectionImageObject SelectionOrder SelectionGroup Selected HorizontalFlex VerticalFlex ItemLineAlignment TopImage
-BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence]]):gmatch("%S+") do PROPS[k] = true end
+BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable]]):gmatch("%S+") do PROPS[k] = true end
 local GUI = { Frame = 1, TextLabel = 1, TextButton = 1, TextBox = 1, ImageLabel = 1, ImageButton = 1, ScrollingFrame = 1, ViewportFrame = 1, CanvasGroup = 1, VideoFrame = 1 }
 local BUTTON = { TextButton = 1, ImageButton = 1 }
 local function isA(c, want)
 	return c == want or want == "Instance" or (want == "GuiObject" or want == "GuiBase2d") and GUI[c] ~= nil or want == "GuiButton" and BUTTON[c] ~= nil or want == "LayerCollector" and c == "ScreenGui" or want == "UIComponent" and c:sub(1, 2) == "UI"
 end
 local EVENTS = { PromptTriggered = true, PromptShown = true, PromptHidden = true,}
-for k in ("Activated MouseEnter MouseLeave MouseButton1Down MouseButton1Up MouseButton1Click InputBegan InputEnded InputChanged ChildAdded ChildRemoved DescendantAdded DescendantRemoving AncestryChanged Destroying FocusLost Event OnClientEvent Changed SelectionGained SelectionLost CharacterAdded AttributeChanged Stopped Ended OnTeleport Idled"):gmatch("%S+") do EVENTS[k] = true end
+for k in ("Activated MouseEnter MouseLeave MouseButton1Down MouseButton1Up MouseButton1Click InputBegan InputEnded InputChanged ChildAdded ChildRemoved DescendantAdded DescendantRemoving AncestryChanged Destroying FocusLost Event OnClientEvent Changed SelectionGained SelectionLost CharacterAdded AttributeChanged Stopped Ended OnTeleport Idled TouchPinch"):gmatch("%S+") do EVENTS[k] = true end
 local DEF = {
 	BackgroundTransparency = function() return 0 end, Visible = function() return true end, Enabled = function() return true end, ZIndex = function() return 1 end, Rotation = function() return 0 end,
 	Position = function() return UDim2.new(0, 0, 0, 0) end, Size = function() return UDim2.new(0, 0, 0, 0) end, AnchorPoint = function() return Vector2.new(0, 0) end, Text = function() return "" end, TextSize = function() return 8 end,
@@ -252,7 +252,7 @@ mt.__newindex = function(o, k, v)
 	if old ~= v and d._sig[k] then d._sig[k]:Fire() end
 end
 Instance = { new = function(c, parent) local o = setmetatable({ p = { ClassName = c, Name = c, _kids = {}, _attr = {}, _sig = {}, _asig = {} } }, mt) if parent then o.Parent = parent end return o end }
-function M:Destroy() for _, c in ipairs({ table.unpack(self.p._kids) }) do c:Destroy() end self.Parent = nil self.p._dead = true end
+function M:Destroy() if self.p._dead then return end if rawget(self.p, "Destroying") then self.p.Destroying:Fire() end for _, c in ipairs({ table.unpack(self.p._kids) }) do c:Destroy() end self.Parent = nil self.p._dead = true end
 function M:ClearAllChildren() for _, c in ipairs({ table.unpack(self.p._kids) }) do c:Destroy() end end
 function M:Clone() local o = Instance.new(self.p.ClassName) for k, v in pairs(self.p) do if k:sub(1, 1) ~= "_" and k ~= "Parent" and not EVENTS[k] then o.p[k] = v end end for _, c in ipairs(self.p._kids) do c:Clone().Parent = o end return o end
 function M:FindFirstChild(n, deep) for _, c in ipairs(self.p._kids) do if c.p.Name == n then return c end end if deep then for _, c in ipairs(self.p._kids) do local f = c:FindFirstChild(n, true) if f then return f end end end end
@@ -312,7 +312,7 @@ R.services = {
 	ReplicatedStorage = setmetatable({ WaitForChild = function(_, n) if n == "Remotes" then return R.remotes end if n == "Shared" then return shared end return repl:FindFirstChild(n) end, FindFirstChild = function(_, n) if n == "Remotes" then return R.remotes end return repl:FindFirstChild(n) end }, {}),
 	RunService = { IsStudio = function() return false end, IsClient = function() return true end, IsServer = function() return false end, RenderStepped = rendered, Heartbeat = beat, Stepped = beat, PreRender = rendered, BindToRenderStep = function(_, _, _, f) rendered:Connect(f) end, UnbindFromRenderStep = function() end },
 	GuiService = loose({ TopbarInset = Rect.new(108, 0, 812, 58), GetGuiInset = function() return Vector2.new(0, R.inset), Vector2.new(0, 0) end, ReducedMotionEnabled = false, SelectedObject = false }),
-	UserInputService = loose({ TouchEnabled = true, KeyboardEnabled = false, GamepadEnabled = false, MouseEnabled = false, InputBegan = signal(), InputEnded = signal(), InputChanged = signal(), IsKeyDown = function() return false end }),
+	UserInputService = loose({ TouchEnabled = true, KeyboardEnabled = false, GamepadEnabled = false, MouseEnabled = false, InputBegan = signal(), InputEnded = signal(), InputChanged = signal(), IsKeyDown = function() return false end, GetLastInputType = function() return R.lastInput or Enum.UserInputType.Touch end, GetFocusedTextBox = function() return nil end }),
 	TweenService = { Create = function(_, o, info, props) return { Completed = signal(), Cancel = function() end, Pause = function() end, Play = function(self)
 		if info.RepeatCount ~= 0 then return end
 		assert(not o.p._dead, "tween on a destroyed " .. o.p.ClassName)
