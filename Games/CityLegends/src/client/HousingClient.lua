@@ -439,7 +439,7 @@ function HousingClient.openCatalog(focus: string?)
 	for t, tb in tabButtons do
 		tb.TextColor3 = if t == "ALL" then Theme.Accent else Theme.SubText
 	end
-	local sortBtn = button("SORT: PRICE", Theme.Accent2, { Size = UDim2.new(0, q(196, 96), 1, 0), TextSize = q(22, 11), LayoutOrder = 9, Parent = tabs })
+	local sortBtn = button("SORT: PRICE", Theme.SubText, { Size = UDim2.new(0, q(196, 96), 1, 0), TextSize = q(22, 11), LayoutOrder = 9, Parent = tabs })
 	sortBtn.Activated:Connect(function()
 		sortBy = if sortBy == "price" then "garage" else "price"
 		sortBtn.Text = if sortBy == "price" then "SORT: PRICE" else "SORT: GARAGE"

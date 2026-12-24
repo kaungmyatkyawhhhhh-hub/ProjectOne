@@ -228,7 +228,7 @@ local function openShop()
 		BorderSizePixel = 0,
 		Parent = body,
 	}, {
-		new("UIGridLayout", { CellSize = UDim2.fromOffset(172, 206), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
+		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -14, 0, 206), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 
 	local renderCards: () -> ()
@@ -275,7 +275,7 @@ local function openShop()
 			local price = priceOf(it)
 			label({
 				Text = if owned then "IN YOUR COLLECTION" else UI.formatCash(price),
-				Font = Enum.Font.RobotoMono,
+				Font = Enum.Font.GothamBlack,
 				TextColor3 = if owned then C.green else C.gold,
 				TextSize = 13,
 				Position = UDim2.fromOffset(10, 142),
@@ -283,7 +283,7 @@ local function openShop()
 				Parent = card,
 			})
 			if not owned and price < it.price then
-				label({ Text = UI.formatCash(it.price), Font = Enum.Font.RobotoMono, TextColor3 = C.sub, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.fromOffset(10, 142), Size = UDim2.new(1, -20, 0, 16), Parent = card })
+				label({ Text = UI.formatCash(it.price), Font = Enum.Font.GothamBlack, TextColor3 = C.sub, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.fromOffset(10, 142), Size = UDim2.new(1, -20, 0, 16), Parent = card })
 			end
 			local b = button({ Position = UDim2.new(0, 10, 1, -40), Size = UDim2.new(1, -20, 0, 30), Parent = card })
 			if wearing then
