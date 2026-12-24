@@ -2,7 +2,7 @@
 
 What a player sees after OPEN 1 or OPEN 5: our own container lands, the car knocks from inside, it goes dark and quiet, the doors swing open, one flash in the rarity's colour, and the car stands there with its name. The better the car, the longer. SKIP always works.
 
-**State (24 Dec, round 2):** the scene now plays in the real 3D world instead of a flat picture box. The new code is written and tested on the PC. It still has to go into Studio and be played. **The pictures below are drawings made from the real code, not Roblox screenshots.** The red car is a stand-in: in the game it is the car the player got. Real brightness, shadows, reflections and speed on a phone are not checked yet.
+**State (24 Dec, round 3):** round 2 was played in Studio: the 3D stage works, no script errors, camera, light and money all come back. That Play also showed eight faults. They are fixed in the code and tested on the PC. **Round 3 still has to go into Studio and be played. The pictures below are drawings made from the real code, not Roblox screenshots.** The red car is a stand-in: in the game it is the car the player got. Not checked yet: real brightness, and speed and memory on a phone.
 
 Shop, prices and odds: [[2026-12-24 Night Market and crates - built]]. They did not change: the server picks and saves the car before the scene starts.
 
@@ -38,14 +38,30 @@ In Burmese:
 On a PC:
 ![[2026-12-24 Crate opening - PC open 5 Hypercar.jpg]]
 
-**Low-end phones and Reduced Motion:** no scene. The last picture fades in from black in half a second.
+**Low-end phones and Reduced Motion:** the short version. The closed container stands there (on low-end it knocks) while the car loads, then the car beside the open container, then the words.
 ![[2026-12-24 Crate opening - low-end.jpg]]
+
+**A car that is still not loaded after 6 s:** its dark shape from the shop stands there, and the real car takes its place when it comes.
+![[2026-12-24 Crate opening - car never loads.jpg]]
+
+## Round 3: what the second Play showed, and the fix
+
+| Fault in the game | Cause | Fix |
+|---|---|---|
+| Low-end: the name came about 3 s before the car | The short version wrote the words at once, whether the car was loaded or not | No word before the car is really there, in both versions. The container knocks on until then, 6 s at most, then the dark shape. SKIP still works at once |
+| The container looked bricked up with a grey wall, and the car inside could not be seen | Roblox's import had turned every piece half round its own middle, so the back wall stood at the front | The scene turns the pieces back. The model itself was right: no new upload |
+| The doors were nearly black before the dark moment | The same turned pieces, and too little light | Pieces turned back, and more light on the doors while it lands and knocks |
+| White dots beside the front post | Hinge parts poked through behind the post, right beside a lamp | The doors now turn round a line in front of the post, as on a real container. Nothing cuts through any more |
+| First opening: the floor was a flat grey sheet | Its pictures loaded after the container's | Both load when the shop opens. Until they are there the floor is plain and dark |
+| SKIP sat in the screen's corner | It was 8 px from the edge | Every word and button stays 20 px inside the safe part of the screen |
+| OPEN 5 showed a cheaper Epic than the best one | Equal rarities were not compared by price | The dearest car of the best rarity, and its row is marked |
+| A quick second press closed the result unread | OK worked from its first moment | OK, SHOW ON MAP and Escape do nothing for the first 0.6 s |
 
 ## Round 2: what the first Play showed, and the fix
 
 | Fault in the game | Fix |
 |---|---|
-| The first time, the car was on the screen before the container's walls had loaded | The container starts loading when the shop window opens. The car comes only after every container piece is there. Still missing after 2 s: black, then the last picture without the container |
+| The first time, the car was on the screen before the container's walls had loaded | The container starts loading when the shop window opens. The car comes only after every container piece is there. Still missing after 3 s: black, then the last picture without the container |
 | It looked flat: no real light, shadows or reflections | A closed dark room of its own at y 3800, seen only by this player: real steel, wet concrete with puddles, real lamps |
 | The maker's "SV" letters showed on the car's side | The full player car with its covers, not the light copy |
 | A thin light line on the horizon | The ground fades to black well before its edge, in front of black walls |
@@ -70,7 +86,7 @@ On a PC:
 | Hypercar | 0.80 | 1.48 | 2.78 | 3.68 | 5.68 | 3 | 0.80 | 24 |
 
 - One full-screen flash per scene, never more.
-- If the car is still loading, the dark part lasts up to 1 s longer.
+- If the car is still loading, the container knocks on (two knocks every 0.9 s) until it is there, 6 s from the start at most. The dark moment comes after that.
 - OPEN 5 stays at least 1.5 s after the car is shown, so all five cards come in.
 - Nothing hints at a better car that the player did not get.
 
@@ -135,6 +151,11 @@ Our own Blender model from a sheet of real container doors: 9 pieces, 2,609 tria
 - Roblox: picture sheet 74059688495978 (the old one was 100724520191596), container model 114957758118351, ground 113907954952266 / 129959886059421 / 134437826803837, reflections 105331256429489 / 127006218364368 / 78315596455636
 
 ## Lessons
+- **Roblox's import turns every mesh of a .glb half round its own middle.** A piece that looks the same from both ends hides it: here the frame looked right, the open box was closed. After an import, look at something that has only one right way (a label, a hinge, an open side).
+- Draw a model from both face sides when checking it: my drawings hid the back faces, so the wall did not show there.
+- When something in the game looks wrong, first rebuild the game's own picture with the suspected cause. Here it matched in three pictures, and only then did I change code.
+- "Is it loaded?" has three answers: yes, not yet, and it failed. A failed download also ends the wait.
+- Words that say what the player got must wait for the thing itself.
 - Look at which way a stand-in faces. Mine stood backwards for a while, and the headlights shone from its tail.
 - Take a picture of a page after its cards have come in, not 0.2 s after the press.
 - The gate looks for the four views beside the exact file it is given.

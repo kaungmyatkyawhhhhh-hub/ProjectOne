@@ -2,6 +2,8 @@
 	CrateKit (Studio, Edit): puts the container of the crate opening into the place, once, after container.glb is uploaded
 	(assetType Model, group 33151111, file imports/market/crate_container.glb). client/CrateArt must be installed first:
 	its `box` table says how big each piece is and where it stands.
+	Roblox's import turns every mesh half round its own middle (the back wall of `Inside` came to the front and closed the
+	box): the pieces stay like that here, client/CrateOpening turns them back when it builds the stage.
 	Run it in the command bar or with execute_luau. It makes ReplicatedStorage.CrateKit (9 MeshParts, 2,609
 	triangles) and prints a line for each piece; "OK 9 of 9" = done. Running it again replaces the folder.
 ]]

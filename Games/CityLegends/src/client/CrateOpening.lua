@@ -742,8 +742,8 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 		if shows then
 			placeCar("front")
-		elseif t >= at.land then
-			placeCar("inside")
+		elseif t >= at.land and (loaded or t < at.swing) then
+			placeCar("inside") -- (the doors never open on half a car)
 		else
 			placeCar("away")
 		end
