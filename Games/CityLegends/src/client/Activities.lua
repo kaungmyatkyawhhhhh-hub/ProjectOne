@@ -208,8 +208,8 @@ local function buildHud()
 	close.BackgroundTransparency = 1
 	close.Text = ""
 	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, if touch then -92 else -190, 0, if touch then 8 else 22)
-	close.Size = if touch then UDim2.fromOffset(44, 42) else UDim2.fromOffset(56, 56)
+	close.Position = UDim2.new(1, if touch then -91 else -190, 0, if touch then 6 else 22)
+	close.Size = if touch then UDim2.fromOffset(46, 46) else UDim2.fromOffset(56, 56)
 	close.Parent = card
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if touch then UDim2.fromOffset(22, 22) else UDim2.fromOffset(38, 38), Parent = close })
 	close.Activated:Connect(function()

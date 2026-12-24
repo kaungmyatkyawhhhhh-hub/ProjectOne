@@ -1627,7 +1627,15 @@ end
 -- is a window of the kit on the screen? (messages then get a dark back)
 function PackKit.isUp(): boolean
 	local win = PackKit.last
-	return win ~= nil and win:IsDescendantOf(game:GetService("Players").LocalPlayer)
+	if win ~= nil and win:IsDescendantOf(me) then
+		return true
+	end
+	for _, st in stages do -- (an older window still open under one that just closed)
+		if not st.lean and not st.off and st.back.Parent and st.back.Visible then
+			return true
+		end
+	end
+	return false
 end
 -- the middle of the open window's title bar, px of the whole screen (nil: no window of the kit)
 function PackKit.headAt(): Vector2?

@@ -26,7 +26,7 @@ local PHONE = Pack.phone
 
 -- the car pictures: studio photos of our own cars, maker marks painted out (tools/ui_pack/studio_car.py, finish_car.py). "" = not uploaded yet: a drawn icon stands there
 MenuShop.ART = {
-	starter = "rbxassetid://122970420444125", -- toyoka_ae86, white, front three-quarter facing right, 1000 x 412
+	starter = "rbxassetid://70548021556826", -- toyoka_ae86, white, front three-quarter facing right, 1000 x 412
 	cash2x = "rbxassetid://126958290276708", -- lambrini_svj, orange, front three-quarter facing left, 950 x 320
 	doublepay = "rbxassetid://114753085106198", -- the Probox taxi, white, front three-quarter facing right, 958 x 500
 	garage = "rbxassetid://85966217791168", -- nisun_r34, blue, lamps on, front three-quarter facing right, 973 x 393

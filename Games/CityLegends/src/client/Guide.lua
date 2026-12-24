@@ -67,7 +67,7 @@ end
 local function build()
 	local new = kit.new
 	local touch = UI.isTouch
-	local h = if touch then 44 else 74
+	local h = if touch then 46 else 74
 	local k = Pack.scaleNow()
 	local mid, w = Pack.mid(if touch then 400 else 720)
 	topSlot = UDim2.new(0.5, mid * k, 0, (if touch then 48 else 84) * k)

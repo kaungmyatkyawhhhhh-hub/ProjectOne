@@ -418,7 +418,8 @@ function Goals.state(player: Player): { [string]: any }?
 	local day, readyIn = Goals.streak(player)
 	local rewards = {}
 	for d = 1, 7 do
-		rewards[d] = if d <= #G.Streak then G.Streak[d] else "car"
+		-- (24 Dec) the card says what day 7 really pays: the car, or the cash when they own every car it can be
+		rewards[d] = if d <= #G.Streak then G.Streak[d] elseif streakCar(profile) then "car" else G.StreakCarCash
 	end
 	return {
 		path = path,

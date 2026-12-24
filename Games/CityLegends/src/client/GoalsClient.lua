@@ -172,7 +172,7 @@ end
 
 -- the streak's seven days in `parent`: taken ones quiet with a tick, today's with the outline, day 7 wide with its car.
 -- Returns what puts today's outline on or off
-local DAY7_CAR = "rbxassetid://122970420444125" -- (the shop's photo of the Apex AE86: the one dealer car under Config.Goals.StreakCarMaxPrice)
+local DAY7_CAR = "rbxassetid://70548021556826" -- (the shop's photo of the Apex AE86: the one dealer car under Config.Goals.StreakCarMaxPrice)
 function GoalsClient.days(parent: any, s: any): (boolean) -> ()
 	local gap, wide = q(14, 7), 1.75
 	local n = 6 + wide
@@ -301,7 +301,7 @@ local function buildStreak(body: Frame): () -> ()
 	local btnH = q(92, 48)
 	local days = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -btnH - q(76, 38)), Parent = body })
 	local outline = GoalsClient.days(days, s)
-	Pack.text("Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), 0, { TextWrapped = true, TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -btnH - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)), Parent = body })
+	Pack.text("Come back every day. Day 7 gives you a free car, or cash if you own it.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), 0, { TextWrapped = true, TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -btnH - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)), Parent = body })
 	local claim, word = Pack.button("green", "", q(38, 20), { Name = "Claim", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(0.6, 0, 0, btnH), Parent = body })
 	local ink = word:FindFirstChildOfClass("UIStroke")
 	local busy = false
@@ -513,9 +513,12 @@ function GoalsClient.init()
 			local t = tracker
 			local hudGui = player.PlayerGui:FindFirstChild("ActivitiesHUD")
 			local card = hudGui and hudGui:FindFirstChild("RunCard", true)
+			-- (24 Dec) the Starter Pack card lies there on a small phone: one thing at a time
+			local hud = UI.isTouch and UI.screen():FindFirstChild("HUD", true)
+			local offer = hud and hud:FindFirstChild("StarterOffer")
 			if t then
 				-- (24 Dec) in the car on a phone too: it is only words now, right under the map
-				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff
+				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff and not offer
 			end
 		end
 	end)

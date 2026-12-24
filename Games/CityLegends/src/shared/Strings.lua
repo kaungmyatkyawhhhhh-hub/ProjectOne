@@ -443,7 +443,7 @@ local T: { [string]: { any } } = {
 	["daily.claimFailed"] = { "Could not claim the gift, try again", "လက်ဆောင် ယူမရပါ၊ ထပ်ကြိုးစားပါ" },
 	["daily.day7"] = { "DAY 7: FREE CAR", "နေ့ 7: အခမဲ့ကား" },
 	["daily.freeCar"] = { "FREE CAR", "အခမဲ့ကား" },
-	["daily.rules"] = { "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", "နေ့တိုင်း ပြန်လာပါ။ နေ့ 7 မှာ မပိုင်သေးတဲ့ ကား တစ်စီး အခမဲ့ ရမည်။\n2 ရက်ထက် ပိုလွတ်ရင် streak က နေ့ 1 က ပြန်စမည်။" },
+	["daily.rules"] = { "Come back every day. Day 7 gives you a free car, or cash if you own it.\nMiss more than 2 days and the streak starts again at day 1.", "နေ့တိုင်း ပြန်လာပါ။ နေ့ 7 မှာ ကား တစ်စီး အခမဲ့ ရမည် (ပိုင်ပြီးသားဆို ငွေ ရမည်)။\n2 ရက်ထက် ပိုလွတ်ရင် streak က နေ့ 1 က ပြန်စမည်။" },
 	["daily.claimDay"] = { "CLAIM DAY %d", "နေ့ %d ယူမည်" },
 
 	-- goals

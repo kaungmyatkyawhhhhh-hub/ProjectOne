@@ -346,7 +346,7 @@ local function pageDaily(body: Frame): (() -> ())?
 	-- (the same seven cards as GOALS > STREAK)
 	local days = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -BTN - q(76, 38)), Parent = body })
 	local outline = GoalsClient.days(days, s)
-	text(body, "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), nil, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -BTN - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)) })
+	text(body, "Come back every day. Day 7 gives you a free car, or cash if you own it.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), nil, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -BTN - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)) })
 	local b, word = wide(body, "", true)
 	local busy, on = false, true
 	local function tick()

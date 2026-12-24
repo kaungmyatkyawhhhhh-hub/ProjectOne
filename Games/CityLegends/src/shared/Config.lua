@@ -1079,7 +1079,7 @@ Config.Rewards = {
 				{ cash = 100000, weight = 2 },
 				{ part = "Rare", weight = 1.5 }, -- (2026-11-06) a free part of this rarity, into My Parts
 				{ cash = 200000, weight = 1 },
-				{ car = true, carTiers = { "Mid" }, carMax = 120000, carCash = 120000, weight = 0.5 },
+				{ car = true, carTiers = { "Starter", "Mid" }, carMax = 120000, carCash = 120000, weight = 0.5 },
 			},
 		},
 		super = {

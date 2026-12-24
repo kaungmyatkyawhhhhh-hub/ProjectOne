@@ -23,7 +23,7 @@ local OffersClient = {}
 local new, tween = UI.kit.new, UI.kit.tween
 local player = Players.LocalPlayer
 local PAYLINK_GAP = 600 -- seconds between two Double Pay links
-local CAR = "rbxassetid://122970420444125" -- the Starter Pack's photo (MenuShop.ART.starter, the Apex AE86, 1000 x 412)
+local CAR = "rbxassetid://70548021556826" -- the Starter Pack's photo (MenuShop.ART.starter, the Apex AE86, 1000 x 412)
 
 local call: RemoteFunction? = nil
 local lastLink = -math.huge
