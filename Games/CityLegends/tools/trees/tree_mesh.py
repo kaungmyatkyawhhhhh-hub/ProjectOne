@@ -201,7 +201,7 @@ def corners(cr, c):
         uv = [(1 - rb, b), (1 - lb, b), (1 - lt, t), (1 - rt, t)]
     q = [p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h) for u, v in uv]
     # no corner stands higher than the crown itself: seen edge-on it would be a spike against the sky
-    over = min(1.2, max(0, max(k.z - cr.roof(k.x, k.y) - 0.02 for k in q)))
+    over = min(1.2, max(0, max(k.z - cr.roof(k.x, k.y) for k in q) - (0.02 if look == "top" else -0.30)))
     q = [k - Vector((0, 0, over)) for k in q]
     return q, [((1 - u) if mirror else u, v) for u, v in uv], face
 
@@ -353,12 +353,16 @@ def comb(cr, cards, r, most, passes=8):
             np.add.at(cover, j[j >= 0], 1)
         for i in sorted(gone, reverse=True):
             del cards[i]
-    # no two cards on one plane (flicker)
-    for i in range(len(cards)):
-        for j in range(i):
-            a, b = cards[i], cards[j]
-            if a[2].normalized().dot(b[2].normalized()) > 0.999 and (a[1] - b[1]).length < 3.6 and abs((a[1] - b[1]).dot(a[2].normalized())) < 0.03:
-                a[1] = a[1] - a[2].normalized() * 0.06
+    # no two cards on one plane (flicker): tested on the corners as they are drawn; the later one sinks until it is clear
+    done = []
+    for c in cards:
+        for _ in range(60):
+            q, _, f = corners(cr, c)
+            mid = sum(q, Vector()) / 4
+            if not any(f.dot(g) > 0.999 and (mid - m).length < 6 and max(abs((k - m).dot(g)) for k in q) < 0.05 for m, g in done):
+                break
+            c[1] = c[1] - Vector((0, 0, 0.05)) - f * (0.02 if f.z < 0.5 else 0)
+        done.append((mid, f))
 
     def hidden(points):
         Q, D = shape(cards)
@@ -521,7 +525,7 @@ def build(name):
                 at = [k / 24 for k in range(24, -1, -1) if k / 24 >= least] or [least]
                 ok = hidden([along(l, u) for u in at])
                 t = next((u for u, h in zip(at, ok) if h > 0.96), at[-1] if sides == 5 else 0)
-                if t == 0:                                          # a branch that shows bare all the way is left out
+                if t == 0 or (sides == 3 and (along(l, t) - l[0]).length < 1.0):      # bare all the way, or only a stub: left out
                     continue
             k = [0, 2, 4, 6, 9, 12] if sides == 5 else [0, 4, 8, 12]
             line = [along(l, j / 12 * t) for j in k]
