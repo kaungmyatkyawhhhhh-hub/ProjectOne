@@ -48,9 +48,11 @@ def shop(p):
     x=f'<div class=x style="right:{q(-20,-8)}px;top:{q(-20,-8)}px;width:{q(86,46)}px;height:{q(86,46)}px;font-size:{q(48,25)}px">✕</div>'
     tilt='' if p else 'transform:perspective(2300px) rotateY(-4deg) rotateX(1.5deg)'
     return f'<body style="--k:{k}px"><div class=scr style="background-image:url(night.jpg);filter:blur({q(7,4)}px) brightness(.9);inset:-20px"></div><div class=win style="left:{q(100,26)}px;top:{q(74,22)}px;width:{W}px;height:{H}px;{tilt}"><div class=body></div>{tb}{cash}{ban}{cs}{x}</div>'
+import finals;LOGO=[finals.WIN()[0],finals.words_only()[0]]
+LOGO=[l.replace('<svg ','<svg style="display:block" ') for l in LOGO]
 def menu(p):
     k=2.5 if p else 5;q=lambda a,b:b if p else a
-    li='';h=q(86,48);w=q(430,218)
+    li='';h=q(74,43);w=q(420,218)
     for i,n in enumerate(('DRIVE','CARS','JOBS','HOUSES','SHOP')):
         on=i==0;W=w*(1.14 if on else 1);HH=h*(1.12 if on else 1)
         inn=f'<div style="padding-left:{q(34,17)}px;font-size:{HH*.5:.0f}px;line-height:1;{"" if on else "background:linear-gradient(105deg,transparent 60%,#ffffff12 60% 66%,transparent 66% 69%,#ffffff12 69% 71%,transparent 71%),linear-gradient(180deg,#3a4054,#1c202c 55%,#0f1118);color:#fff"}">{n}</div>'
@@ -58,7 +60,7 @@ def menu(p):
     ft=''.join(f'<span class=o style="--s:{q(7,4)}px;line-height:{q(40,30)}px">{x}</span>' for x in('Map','Goals','Settings'))
     m=q(80,22)
     return f'''<body style="--k:{k}px"><div class=scr style="background-image:linear-gradient(90deg,#07080dbb,#07080d00 50%),url(night.jpg);background-size:cover,110%;background-position:0 0,0% 92%;filter:brightness(1.4)"></div>
-<div class=a style="left:{m}px;top:{q(48,10)}px;{"" if p else "transform:perspective(1500px) rotateY(7deg);transform-origin:0 50%"}"><div class=o style="--s:{q(14,7)}px;font-family:X;font-size:{q(70,28)}px">CITY <span class=g>LEGENDS</span></div><div style="height:{q(44,10)}px"></div>{li}<div style="display:flex;gap:{q(36,20)}px;font-size:{q(28,15)}px;margin-top:{q(18,2)}px">{ft}</div></div>
+<div class=a style="left:{m}px;top:{q(48,10)}px;{"" if p else "transform:perspective(1500px) rotateY(7deg);transform-origin:0 50%"}"><div style="width:{q(420,206)}px;margin:{q(-34,-4)}px 0 {q(8,4)}px {q(-6,-4)}px">{LOGO[1 if p else 0]}</div>{li}<div style="display:flex;gap:{q(36,20)}px;font-size:{q(28,15)}px;margin-top:{q(18,2)}px">{ft}</div></div>
 <div class="a o" style="--s:{q(9,5)}px;right:{m}px;top:{q(52,14)}px;text-align:right;font-size:{q(46,23)}px"><span class=c>$50,011,100</span><div style="font-size:{q(27,14)}px;margin-top:{q(10,5)}px">Level 61</div></div>
 <div class=a style="right:{m}px;bottom:{q(46,16)}px;text-align:right"><div class=o style="--s:{q(9,5)}px;font-size:{q(38,20)}px">Enfurecido LB834</div><div style="display:inline-flex;margin-top:{q(12,6)}px;border:{k*.8}px solid #07080c;font-size:{q(26,14)}px;line-height:1.35"><b style="background:linear-gradient(180deg,#7d8dff,#3b4ce0);padding:0 .5em">R</b><b style="background:#14161e;padding:0 .5em">841</b></div></div>'''
 def gauge(D,sp,rev):

@@ -1,5 +1,7 @@
 # City Legends
 
+> **NEW NAME (2026-12-24, owner): the game will be called MYANMAR CITY.** Not renamed yet. What to change, and the save name that must never change: [[2026-12-24 New name - Myanmar City]].
+
 > **DIRECTION (owner, 24 Dec 2026):** "I want the game to be like Jailbreak but Myanmar". "We are releasing the game in a week" (about 31 Dec). "we also need to EXTRA OPTIMIZE the game since most of the target audiences are gonna be on low end phones like iphone 9 and samsung a51". So: our own Yangon cops-and-robbers game (street ATMs, CB Bank, Gems Museum, City Police job, lockup), built light. Only the kind of game is shared: no names, characters, art or maps from other games. Design and state: [[2026-12-24 Yangon cops and robbers - release plan]]. Studies: [[2026-12-24 Reference study - PICKPOCKET Maybach clip]], [[2026-12-24 Bought UI packs - what is in them]].
 >
 > **MYITTAR NYUNT BLOCK (2026-11-26, saved v2171, not published):** the old 5-storey walk-up from clips 0927/0928 (OSM 1430305132, Waizayandar Road south end) is part-built with a walkable dog-leg stair and the floor-3 flat laid out to the owner's sketch (living, yellow room, back room, bedroom, dining, kitchen, bath, shrine); generic furniture only (privacy). [[2026-11-26 Myittar Nyunt block - walkable stair and flat]]

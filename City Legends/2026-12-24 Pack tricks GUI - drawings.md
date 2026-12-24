@@ -9,6 +9,22 @@ Owner: "use tips from the GUI packs because theyre really good in GUIs". Same bl
 ![[Pack tricks GUI 24 Dec/Phone - driving.jpg]]
 ![[Pack tricks GUI 24 Dec/Phone - shop.jpg]]
 
+## Logo (new name: Myanmar City)
+![[Pack tricks GUI 24 Dec/Logo/Myanmar City logo.png]]
+Owner on earlier ones: typed letters "looks bad ... the worst looking one"; hard two-tone gold "This gradient is bad. U should use the tiktok trick ... chooses the best one in 10 and it keeps on doing until it becomes the best". Name: [[2026-12-24 New name - Myanmar City]]. **Waiting for the owner's yes.**
+
+**How it was picked:** 7 rounds, 66 entries (each round's winner stayed in), three fresh AI judges per round who did not know which was ours. Pictures in `Logo/rounds/`. The last winner beat every newer version (2 firsts, 1 second). Judges' score for it: about 6 out of 10 against the best Roblox logos. It stopped rising after round 3, so more rounds of this idea won't help. These are AI judges, not real players.
+
+| File in `Logo/` | Use |
+|---|---|
+| Myanmar City logo.png | loading screen, PC menu |
+| Myanmar City logo - words only.png | phone menu and small places |
+| Myanmar City logo - our own car.png | spare for the Roblox page: a car we drew, no real maker's shape |
+
+- The winner's car has the shape of a real supercar (badges and numbers removed). For the public icon and thumbnails the "own car" one is the safe choice.
+- No pagoda: a sacred building in a car game logo can upset people. The tower is a red-brick clock tower in the style of Yangon's High Court.
+- `ScaleType = Fit`. Never type the name as a plain label in a title spot.
+
 ## Build order (after the owner's yes)
 1. Driving screen, 2. main menu, 3. shop, 4. give the approved crate shop and dealer the same outlines, title band and corners (layout stays).
 - Black outline #07080c. Gold #ffe58c / #ffc12e / #ee8f0c. Window #262b3a / #161922 / #0e1017. Red #ff6b6b / #e02a35 / #a81420. Money #62e892.
