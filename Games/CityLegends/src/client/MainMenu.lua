@@ -465,6 +465,7 @@ local function openWorldMap()
 	pcall(Minimap.drawWhole, map)
 	local layer = new("Frame", { Name = "Symbols", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = pane })
 	Pack.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = pane })
+	new("UIStroke", { Color = Pack.INK, Thickness = 1, LineJoinMode = Enum.LineJoinMode.Miter, Parent = pane }) -- (the pane's own colour peeped out on a turned window)
 	local cx, cz = MAP_CENTRE.X, MAP_CENTRE.Y
 	local p0 = here()
 	if p0.X > 10000 then

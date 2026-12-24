@@ -654,7 +654,8 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 		c.Text = ""
 		c.AutoButtonColor = false
 	end
-	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), Parent = c })
+	-- (1 px inside the outline: on a window that stands turned, the colour peeped out past the black edge)
+	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), Parent = c })
 	new("UIGradient", { Rotation = 90, Color = if look[5] then fade(look[1], look[5], look[2]) else ColorSequence.new(look[1], look[2]), Parent = bg })
 	if look[4] < 1 then
 		PackKit.piece("rays", nil, { ImageColor3 = look[3], ImageTransparency = look[4], Position = UDim2.fromScale(-0.4, -0.4), Size = UDim2.fromScale(1.8, 1.8), Parent = bg })
@@ -948,7 +949,8 @@ local function stepGlass(dt: number)
 end
 
 local function raiseGlass()
-	local part = new("Part", { Name = "Glass", Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false, Transparency = 1, Size = Vector3.new(16, 9, 0.05), Parent = workspace.CurrentCamera })
+	-- (CanQuery: Roblox's manual asks for it, else its buttons may get no taps. The driving camera's ray only sees parts that collide)
+	local part = new("Part", { Name = "Glass", Anchored = true, CanCollide = false, CanTouch = false, CanQuery = true, CastShadow = false, Transparency = 1, Size = Vector3.new(16, 9, 0.05), Parent = workspace.CurrentCamera })
 	local sg = new("SurfaceGui", {
 		Name = "Glass",
 		Adornee = part,

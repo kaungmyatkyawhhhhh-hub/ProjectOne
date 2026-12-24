@@ -300,7 +300,7 @@ function HousingClient.openCatalog(focus: string?)
 	new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(205, 214, 226)), Rotation = 90, Parent = viewport })
 	local vpCam = new("Camera", { FieldOfView = 38, Parent = viewport })
 	viewport.CurrentCamera = vpCam
-	Pack.piece("edge", nil, { Size = UDim2.fromOffset(dw, picH), ZIndex = 2, Interactable = false, Parent = detail })
+	Pack.piece("edge", nil, { Position = UDim2.fromOffset(-1, -1), Size = UDim2.fromOffset(dw + 2, picH + 2), ZIndex = 2, Interactable = false, Parent = detail })
 	local pad = q(20, 10)
 	local nameText = line("", q(38, 20), q(8, 4), { TextXAlignment = LEFT, Position = UDim2.fromOffset(pad, q(12, 6)), Size = UDim2.fromOffset(dw * 0.6 - pad, q(48, 26)), ZIndex = 3, Parent = detail })
 	local priceText = line("", q(38, 20), q(8, 4), { TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(dw - pad, q(12, 6)), Size = UDim2.fromOffset(dw * 0.4 - pad, q(48, 26)), ZIndex = 3, Parent = detail })
