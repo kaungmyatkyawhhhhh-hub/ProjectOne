@@ -17,6 +17,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
+local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 
 local Theme = Config.Theme
 local kit = UI.kit
@@ -108,6 +109,20 @@ local function refresh()
 	(c :: Frame).Visible = true
 end
 
+-- the room is lit for the night, and the camera stays inside it
+local zoomBefore: number? = nil
+local function inRoom(on: boolean)
+	if on and not zoomBefore then
+		zoomBefore = player.CameraMaxZoomDistance
+		player.CameraMaxZoomDistance = 9
+		DayCycle.override = 22
+	elseif not on and zoomBefore then
+		player.CameraMaxZoomDistance = zoomBefore :: number
+		zoomBefore = nil
+		DayCycle.override = nil
+	end
+end
+
 -- arrested: the BUSTED banner over the street, then black, then on your feet in the lockup
 local entering = 0
 local function enter()
@@ -130,6 +145,7 @@ local function enter()
 		Driving.park()
 	end
 	OnFoot.footMode()
+	inRoom(true)
 	refresh()
 	UI.fade(false, 0.4)
 end
@@ -143,6 +159,7 @@ local function onEvent(info: any)
 		refresh()
 		-- (Main.client's tryAttach puts you in the car and fades back in; this is only for when no car comes)
 		UI.fade(true, 0.3)
+		inRoom(false)
 		if info.how == "bail" then
 			UI.toast("Bail paid: you're out", Theme.Money)
 		elseif info.how == "time" then

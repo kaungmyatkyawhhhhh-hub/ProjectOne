@@ -11,8 +11,12 @@ What it turns down (measured 19 Nov, vault note "2026-11-19 Performance - low-en
   * terrain decoration off; the shells' roof Textures hidden
 
 Auto: phones (touch, no keyboard) start low-end, because the load is the moment a 3 GB phone runs out
-of memory; after 25 s in the world a phone that holds ~55 fps under 1,800 MB goes back to normal
-(traffic counts stay until the next join). Any device that runs under 28 fps for 25 s goes low-end.
+of memory; after 25 s in the world a phone that holds ~55 fps under PHONE_OUT_MB goes back to normal
+(traffic counts stay until the next join). Any device that runs under 28 fps for 25 s goes low-end, and
+so does a phone over PHONE_IN_MB, whatever its fps.
+(24 Dec, owner: "most of the target audiences are gonna be on low end phones") a phone is low-end from the
+moment this module loads, not from when its save arrives: the map streams in and the menu's city is built
+before that, which is when a 2-4 GB phone runs out of memory.
 Studio: player attribute TestLowEnd = true forces it on (false forces it off); workspace attribute
 TestLowEnd (set in Edit) does the same from the start.
 Not game look on PC: a PC on Auto stays normal unless it is that slow. ]]
@@ -28,6 +32,9 @@ LowEnd.SCALE = 0.5 -- the WorldFx.qualityScale() cap while on
 
 local player = Players.LocalPlayer
 local listeners: { (boolean) -> () } = {}
+-- (24 Dec) a 2-4 GB phone's app is closed at roughly 1.3-2 GB, so 1,800 MB was no limit at all. Out of low-end only
+-- with room to spare (normal mode needs a few hundred MB more), back in before it runs out
+local PHONE_OUT_MB, PHONE_IN_MB = 1200, 1600
 
 local function isPhone(): boolean
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
@@ -128,9 +135,10 @@ local function autoWatch()
 		if frames > 0 and auto then
 			local fps = frames / (os.clock() - t0)
 			local mem = Stats:GetTotalMemoryUsageMb()
-			if LowEnd.on and fps >= 55 and mem < 1800 then
+			local phone = isPhone()
+			if LowEnd.on and fps >= 55 and mem < (if phone then PHONE_OUT_MB else 1800) then
 				set(false)
-			elseif not LowEnd.on and fps < 28 then
+			elseif not LowEnd.on and (fps < 28 or (phone and mem > PHONE_IN_MB)) then
 				set(true)
 				drops += 1
 			end
@@ -172,5 +180,7 @@ function LowEnd.setMode(m: string)
 	LowEnd.mode = if m == "Low" or m == "Normal" then m else "Auto"
 	decide()
 end
+
+decide() -- (24 Dec) a first answer right away (Auto: phone or not); init() decides again with the saved choice
 
 return LowEnd

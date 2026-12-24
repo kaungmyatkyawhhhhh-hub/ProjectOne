@@ -358,7 +358,7 @@ local function plan(g, skipTile: (number, number) -> boolean)
 	-- (27 Nov, TorqX street-level gap) manhole covers: one every MH_EVERY studs along each main-road lane (offset by
 	-- lane), in a wheel track, never within MH_END of a lane's ends or MH_JUNCTION of a signalled junction's edge (zebras,
 	-- stop lines and arrows are there). Every district, P1 too (its street layer has none).
-	for li, l in g.lanesData do
+	for li, l in (if MANHOLES then g.lanesData else {}) do -- (24 Dec) off = not planned either (phone memory)
 		if li % 300 == 0 then
 			task.wait()
 		end
@@ -1952,6 +1952,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 				end
 			end
 		end
+		outerPts = {} -- (24 Dec) only the bus stops above needed them: ~10 MB on a phone
 		-- the map folders the overlap query can't see into (visual meshes): indexed once, then as they stream in
 		task.spawn(function()
 			local root = Config.mapRoot and Config.mapRoot()

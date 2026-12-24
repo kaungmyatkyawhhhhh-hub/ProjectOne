@@ -815,6 +815,11 @@ function WorldFx.start()
 	end)
 	local lampCache: { [Instance]: boolean } = {}
 	task.spawn(trimShadows)
+	-- (24 Dec) a low-end phone loads the map with the Low look already (no shadows, glow or rays), not from when its
+	-- save arrives
+	if LowEnd.on then
+		WorldFx.setQuality("Low")
+	end
 	startLod(WorldFx.qualityScale())
 
 	-- lamps + beacons (5 Hz is plenty)

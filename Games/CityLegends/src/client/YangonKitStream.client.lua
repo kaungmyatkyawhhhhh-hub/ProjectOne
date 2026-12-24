@@ -9,7 +9,8 @@
 	nearest tiles first. While a tile is built its shells are hidden on this client only (LocalTransparencyModifier;
 	collision and camera rays still use them). Visual parts only: no collision, no rays, no touches.
 	Studio test hook: player attribute KitStreamOff = true takes everything down and stops.
-	(2026-11-18, Settings > Render distance) player attribute RenderDist (MainMenu: 0.5 / 0.75 / 1 / 1.5, nil = 1)
+	(2026-11-18, Settings > Render distance) player attribute RenderDist (MainMenu: 0.5 / 0.75 / 1 / 1.5; until the
+	save is in: 0.5 in low-end mode, else 1)
 	multiplies every folder's LOAD; a change re-checks the tiles at once (loads or takes down).
 	(2026-11-16, the street detail layer) a data folder whose Meta has LOAD=<studs> (Data_<district>S: poles, cables,
 	lamps, signals, stops, stalls ...) is built within its own radius; its tiles are keyed "S<i>_<j>" and hide no shells.
@@ -35,13 +36,15 @@ if not kdModule then
 	return
 end
 local KD = require(kdModule)
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local templates = root:WaitForChild("Templates", 60)
 if not templates then
 	return
 end
 local T = KD.index(templates)
 
--- tiles: key "i_j" -> { { s, meta }, ... } (two districts may share a tile on their border)
+-- tiles: key "i_j" -> { { v, meta }, ... } (two districts may share a tile on their border). v = the tile's StringValue:
+-- its text is read when the tile is built (24 Dec: a copy of every tile's text here was 25 MB of a phone's memory)
 local tiles = {}
 local centre = {}
 local loadOf = {} -- key -> its build radius
@@ -63,7 +66,7 @@ local function addData(folder: Instance)
 			if i then
 				local key = pre .. v.Name
 				tiles[key] = tiles[key] or {}
-				table.insert(tiles[key], { s = v.Value, meta = meta, i = tonumber(i), j = tonumber(j) })
+				table.insert(tiles[key], { v = v, meta = meta, i = tonumber(i), j = tonumber(j) })
 				centre[key] = Vector2.new((tonumber(i) + 0.5) * meta.tile, (tonumber(j) + 0.5) * meta.tile)
 				loadOf[key] = meta.load or LOAD
 			end
@@ -204,7 +207,7 @@ local mult = 1
 local function readMult()
 	local plr = Players.LocalPlayer
 	local v = plr and plr:GetAttribute("RenderDist")
-	mult = if type(v) == "number" and v > 0 then v else 1
+	mult = if type(v) == "number" and v > 0 then v elseif LowEnd.on then 0.5 else 1
 	lastPos = nil -- (re-check the tiles on the next beat)
 end
 if Players.LocalPlayer then
@@ -306,7 +309,7 @@ RunService.Heartbeat:Connect(function(dt)
 			folders[nk] = f
 			local list = {}
 			for _, d in tiles[nk] do
-				table.insert(list, KD.job(d.s, d.i, d.j, d.meta, T, f))
+				table.insert(list, KD.job(d.v.Value, d.i, d.j, d.meta, T, f))
 			end
 			jobs[nk] = list
 			key = nk
