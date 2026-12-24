@@ -507,6 +507,9 @@ function T.newSet(holding: Instance, turn: boolean?): { string }
 			for _, d in car:GetDescendants() do
 				if d:IsA("BasePart") then
 					tidy(d)
+					if d:IsA("MeshPart") then
+						d.RenderFidelity = Enum.RenderFidelity.Precise -- (Automatic crumples a car body from ~20 studs)
+					end
 					local isBody = string.find(d.Name, "^Body") or (d.Parent and string.find(d.Parent.Name, "^Body"))
 					if isBody then
 						d:SetAttribute("TrafficPaint", true)

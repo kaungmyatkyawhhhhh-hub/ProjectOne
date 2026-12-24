@@ -131,10 +131,15 @@ local function rearPlate(m: Model, cf: CFrame, box: Vector3): Part?
 	end
 	m.Parent = nil
 	m:PivotTo(CFrame.new())
-	if not hit then
+	-- (24 Dec) our own street cars say where their plate goes (shares of the height and the length): a ray stops at
+	-- their box collision, a little behind the real panel
+	local k, inset = m:GetAttribute("PlateK"), m:GetAttribute("PlateIn")
+	if not hit and not k then
 		return nil
 	end
-	local pos = hit.Position - away + Vector3.new(0, 0, -0.06)
+	local pos = if k
+		then cf.Position + Vector3.new(0, box.Y * (k - 0.5), box.Z * (inset - 0.5) - 0.06)
+		else (hit :: RaycastResult).Position - away + Vector3.new(0, 0, -0.06)
 	local plate = Instance.new("Part")
 	plate.Name = "PlateText"
 	plate.Size = Vector3.new(1.07, 0.49, 0.02)
