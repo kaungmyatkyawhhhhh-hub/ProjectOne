@@ -5,6 +5,8 @@ tags: [gymarc, progress, ui]
 
 Saved, not published. All seven switches on. FreshPlayer is still ON: onboarding turns it off as the last save. Way back: v4828.
 
+Next look: [[2026-12-24 Bright menu look ready offline]].
+
 Pictures: `refs_2026-12-24_icon_menus/` (Daily is cut on the right, the trainer card is left out).
 
 ## Seen working (Play on temporary data)

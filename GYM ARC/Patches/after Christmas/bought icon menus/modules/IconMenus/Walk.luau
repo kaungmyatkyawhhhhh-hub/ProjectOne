@@ -23,7 +23,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local s = size
 	local button = Glow.New("TextButton", { Name = id, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
-	local ring = M.Tint(face, look[3], s / 92)
+	local ring = M.Tint(face, look[3], s / 92, s, s)
 	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
 	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
@@ -34,7 +34,9 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	Glow.Press(button)
 	local entry = { id = id, order = if id == "Muscles" then 2.5 else (cfg.order or 50), button = button, label = label, count = 0, dot = false, active = false, hover = false,
 		face = face, border = ring, isNew = false, locked = false, inDrawer = false }
+	local skin = M.Skin()
 	function entry.paint()
+		if skin then return Theme.Tween(ring, { ImageTransparency = if (entry.active or entry.hover) and not entry.locked then 0 else 1 }, 0.15) end
 		Theme.Tween(ring, { ImageColor3 = if entry.active and not entry.locked then C.White else look[3], ImageTransparency = if entry.hover or entry.active then 0 else 0.15 }, 0.15)
 	end
 	function entry.paintLock()
@@ -71,13 +73,8 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	strip:SetAttribute("GlowStrip", true)
 	strip:SetAttribute("IconStrip", true) -- (ProgressClient then stops painting the old card under this one)
 	local face = Glow.New("Frame", { Name = "IconCard", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, strip)
-	Glow.Glass(face, 0.8, C.Orange)
-	-- (your Roblox head picture, never a live copy of the body: a copy taken before the clothes had loaded showed a bare chest)
-	M.Icon(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150", 0, 0, 62, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0) })
-	local word = M.Text(face, "", 19, 72, 7, 90, nil, Enum.TextXAlignment.Left, { Name = "Word" })
-	local big = M.Text(face, "", 26, 0, 6, 66, C.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, 4) })
-	local todo = M.Text(face, "", 15.5, 72, 32, 162, C.Warm, Enum.TextXAlignment.Left, { Name = "Needs" }) -- (what to train: "Needs legs")
-	local track, set = Glow.Bar(face, C.Orange, { Name = "Bar", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -10), Size = UDim2.new(1, -108, 0, 14) }, 14)
+	local card = M.Grow(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150")
+	local word, big, todo, set = card.word, card.big, card.todo, card.set
 	local function words()
 		local text = title.Text
 		local ready = text == "TAP TO GROW" or text == "ALTER NOW"
@@ -90,12 +87,12 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 		set((tonumber((string.gsub(pct.Text, "%D", ""))) or 0) / 100)
 		word.TextColor3 = if ready then Color3.fromHex("#7DFFB0") else C.White
 	end
-	local _ = track
 	title:GetPropertyChangedSignal("Text"):Connect(words)
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
 end
+local SLOT = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Green, BeastFormula = C.Orange, StaminaSupp = C.Purple }
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	local art = IconArt.Item[boostId or ""]
@@ -103,6 +100,11 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	if art and old then
 		old.Visible = false
 		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
+	end
+	if M.Skin() then
+		M.Slot(face, SLOT[boostId or ""] or C.Blue)
+		count.TextStrokeTransparency = 1
+		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
 	end
 	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
 	count.FontFace = Glow.Black

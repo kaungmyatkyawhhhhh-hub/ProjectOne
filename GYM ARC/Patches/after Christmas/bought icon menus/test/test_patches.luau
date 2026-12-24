@@ -48,9 +48,14 @@ for _, order in { files, { files[7], files[6], files[5], files[4], files[3], fil
 		check(r:find("^patched"), f .. ": " .. r)
 		check(run(game, new, f):find("^NOTHING WRITTEN"), f .. ": a second run stops")
 	end
+	do -- the bright look, last of all
+		local r = run(game, new, "8_skin.luau")
+		check(r:find("^patched"), "8_skin.luau: " .. r)
+		check(run(game, new, "8_skin.luau"):find("^NOTHING WRITTEN"), "8_skin.luau: a second run stops")
+	end
 	if process.args[2] then
-		for n, path in { GlowUI = "Config", GlowStore = "UI", Glow = "UI", SideMenu = "UI", TopBar = "UI" } do fs.writeFile(process.args[2] .. "/" .. n .. ".luau", game.ReplicatedStorage.Shared[path][n].Source) end
-		for _, n in { "DailyClient", "InventoryClient", "StoreClient", "AdventClient", "ProgressClient", "HotbarClient", "SkateClient", "TopBarClient", "FriendClient", "LikeRewardClient", "AdminPanelClient", "SettingsClient", "RollChipClient" } do fs.writeFile(process.args[2] .. "/" .. n .. ".luau", game.StarterPlayer.StarterPlayerScripts[n].Source) end
+		for n, path in { GlowUI = "Config", GlowStore = "UI", Glow = "UI", SideMenu = "UI", TopBar = "UI", RightColumn = "UI" } do fs.writeFile(process.args[2] .. "/" .. n .. ".luau", game.ReplicatedStorage.Shared[path][n].Source) end
+		for _, n in { "DailyClient", "InventoryClient", "StoreClient", "AdventClient", "ProgressClient", "HotbarClient", "SkateClient", "TopBarClient", "FriendClient", "LikeRewardClient", "AdminPanelClient", "SettingsClient", "RollChipClient", "ActiveBoostsClient" } do fs.writeFile(process.args[2] .. "/" .. n .. ".luau", game.StarterPlayer.StarterPlayerScripts[n].Source) end
 	end
 end
 for _, f in files do -- each alone

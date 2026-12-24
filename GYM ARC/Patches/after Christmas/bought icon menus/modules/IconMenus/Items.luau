@@ -98,7 +98,7 @@ function Items.Start(ctx)
 	end
 	local at = Vector2.zero
 	local api
-	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", tabs = tabs, tab = ctx.tab, close = ctx.close,
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
 		pick = function(id)
 			if ctx.locked(id) then return end
 			at = Vector2.zero
@@ -126,7 +126,7 @@ function Items.Start(ctx)
 			end
 			local now = chosen(entries)
 			local cols, rows = 3, math.ceil(#entries / 3)
-			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, 332), ScrollBarThickness = if rows > 2 then 5 else 0,
+			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, if M.Skin() then 323 else 332), ScrollBarThickness = if rows > 2 then 5 else 0,
 				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + 12) }, stage)
 			for i, entry in ipairs(entries) do
 				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
@@ -134,7 +134,7 @@ function Items.Start(ctx)
 					picked[ctx.tab()] = entry.key
 					at = grid.CanvasPosition
 					api.refresh()
-				end)
+				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
 				picture(face, entry, 30, 6, 104)
 				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet else nil)
 				if entry.count then M.Text(face, "x" .. entry.count, 22, 96, 8, 60, nil, Enum.TextXAlignment.Right)
@@ -142,7 +142,7 @@ function Items.Start(ctx)
 			end
 			grid.CanvasPosition = at
 			-- the one you tapped
-			local face = M.Card(stage, "Picked", 552, 66, 276, 307, colorOf(now))
+			local face = M.Card(stage, "Picked", 552, 66, 276, 307, colorOf(now), nil, nil, { at = { 138, 50 } })
 			picture(face, now, 76, -12, 124)
 			M.Text(face, Items.Name(now), 30, 16, 110, 244)
 			local f = facts(now)
@@ -159,7 +159,7 @@ function Items.Start(ctx)
 				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
 				local total, share, nextWords = ctx.rank()
 				M.Text(face, "You: " .. total, 19, 16, 243, 244)
-				local _, set = require(script.Parent.Parent.Glow).Bar(face, C.Blue, { Name = "Bar", Position = UDim2.fromOffset(20, 268), Size = UDim2.fromOffset(236, 10) }, 10)
+				local _, set = M.Bar(face, C.Blue, 20, 268, 236, 10)
 				set(share)
 				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
 			end

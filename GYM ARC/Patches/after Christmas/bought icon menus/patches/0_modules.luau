@@ -17,6 +17,8 @@ IconArt.Own = {
 	flame = "rbxassetid://138753147129835", crown = "rbxassetid://106475518441645", whistle = "rbxassetid://79679174655903", gymbag = "rbxassetid://91344395472689", more = "rbxassetid://134464285953310", shaker = "rbxassetid://72630746139893", meal = "rbxassetid://120350631254071", serum = "rbxassetid://139278851957970", beast = "rbxassetid://123949741223280", mix = "rbxassetid://95014890992444", tub = "rbxassetid://109276063687982", pump = "rbxassetid://136886640116018", gains = "rbxassetid://105693003059343",
 	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
+-- SHAPE: three plain white shapes of ours for the bright look (Art/UIKit/icons_24dec/own/shape_*.png). "" = not uploaded yet: the game's older plate stands in, no rays, no dots.
+IconArt.Shape = { plate = "", rays = "", dots = "" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
 IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
 	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
@@ -46,6 +48,8 @@ return IconArt
 -- It only DRAWS. Each old window keeps every rule (what you own, prices, claims) and hands over ctx; a switch that is off = this is never loaded.
 -- One layout, 844x390 (phone px); a PC shows the same one 1.4x in the middle. Drawings: Art/UIKit/icons_24dec. Pictures: Config/IconArt.
 -- Switches: Config/GlowUI IconMore, IconDaily, IconItems, IconShop, IconXmas, IconWalk, and Tilt3D. In Studio: workspace attribute TestIconMore = true ...
+-- IconSkin = the bright look (coloured cards in one dark window; drawings and numbers: Art/UIKit/pack_tricks_24dec). Off = the look of v4841, to the pixel.
+-- EVERY card, button, tab, title, window, pill and the growth card is drawn here, for all screens: change the look in this file only.
 local TweenService = game:GetService("TweenService")
 local Shared = script.Parent.Parent
 local GlowUI = require(Shared.Config.GlowUI)
@@ -64,12 +68,136 @@ M.Touch = 59 -- the smallest tap area: 44 real px on the smallest phone (667 x 3
 M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
 	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
 	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
+M.Rays, M.Dots, M.Live = true, true, true -- (bright look) light rays in a card, dots on the window, your own character on the VIP card: false = without
 function M.On(screen: string): boolean return GlowUI.On(if screen == "Tilt" then "Tilt3D" else "Icon" .. screen) end
 
 -- where the 844x390 stage goes on this screen (all in Glow.Root's units). A notch makes it a little smaller, so nothing sits under it
 function M.Fit(screen)
 	local k = if screen.phone then math.min(1, (screen.size.X - 2 * math.max(screen.left, screen.right) - 8) / (M.W - 40)) else M.Big
 	return k, (screen.size.X - M.W * k) / 2, (screen.size.Y - M.H * k) / 2
+end
+
+function M.Skin(): boolean return M.On("Skin") end
+
+------------------------------------------------------------------ the bright look's plates (no strokes: a picture's edge stays smooth when the window tilts)
+local BLACK, BROWN = Color3.fromHex("#0D0F14"), Color3.fromHex("#2A0A00")
+local function seq(...): ColorSequence -- colour, or { at, colour }
+	local list, points = { ... }, {}
+	for i, c in ipairs(list) do table.insert(points, if type(c) == "table" then ColorSequenceKeypoint.new(c[1], c[2]) else ColorSequenceKeypoint.new((i - 1) / (#list - 1), c)) end
+	return ColorSequence.new(points)
+end
+local function hex(a: string, b: string): ColorSequence return seq(Color3.fromHex(a), Color3.fromHex(b)) end
+local function bright(c: Color3): ColorSequence return seq(c:Lerp(M.Color.White, 0.16), { 0.38, c }, c:Lerp(BROWN, 0.36)) end
+local function brown(c: Color3): ColorSequence return seq(c:Lerp(Color3.fromHex("#10131C"), 0.1), { 0.45, c:Lerp(Color3.fromHex("#10131C"), 0.3) }, c:Lerp(Color3.fromHex("#0A0C12"), 0.56)) end
+local function calm(c: Color3): ColorSequence return seq(c:Lerp(Color3.fromHex("#14171E"), 0.38), c:Lerp(BLACK, 0.74)) end
+local function top1(colors: ColorSequence): Color3 return colors.Keypoints[1].Value end
+-- one plain rounded plate inside `parent`: left, top, right, bottom = how far in from its edges
+local function plate(parent: Instance, name: string, radius: number, l: number, t: number, r: number, b: number, color: Color3 | ColorSequence, clear: number?): ImageLabel
+	local id = IconArt.Shape.plate
+	local own = id ~= ""
+	-- (our plate has 16 empty px round it, corner 64; without its id the game's older plate stands in: corner 32, no empty edge)
+	local k = radius / (if own then 64 else 32)
+	local m = if own then 16 * k else 0
+	local item = New("ImageLabel", { Name = name, Image = if own then id else Glow.Art.solid, ScaleType = Enum.ScaleType.Slice, SliceCenter = if own then Rect.new(84, 84, 172, 172) else Rect.new(36, 36, 124, 124), SliceScale = k,
+		Position = UDim2.fromOffset(l - m, t - m), Size = UDim2.new(1, 2 * m - l - r, 1, 2 * m - t - b), ImageTransparency = clear or 0 }, parent)
+	if typeof(color) == "ColorSequence" then New("UIGradient", { Rotation = 90, Color = color }, item) else item.ImageColor3 = color end
+	return item
+end
+-- outline, colour, light line on top, lip at the bottom, shadow. spec: r, line, fill, light 0-1, down (shadow), lip { height, colour }
+local function box(parent: Instance, spec): ImageLabel
+	local r, e, lip = spec.r, spec.line, spec.lip and spec.lip[1] or 0
+	if spec.down then plate(parent, "Shadow", r, 0, spec.down, 0, -spec.down, INK, spec.dim or 0.5) end
+	plate(parent, "Ink", r, 0, 0, 0, 0, INK)
+	local inner = math.max(r - e, 2)
+	if spec.lip then plate(parent, "Lip", inner, e, e, e, e, spec.lip[2]) end
+	if spec.light then plate(parent, "Light", inner, e, e, e, e + lip, top1(spec.fill):Lerp(M.Color.White, spec.light)) end
+	return plate(parent, "Fill", inner, e, e + (if spec.light then 2 else 0), e, e + lip, spec.fill)
+end
+-- light rays from behind the icon at cx, cy (the card is w x h; only the shape counts, so any unit does)
+local function rays(parent: Instance, e: number, r: number, w: number, h: number, cx: number, cy: number)
+	local id = IconArt.Shape.rays
+	if not M.Rays or id == "" then return end
+	local far = math.max(cx, w - cx, cy, h - cy)
+	local k = 512 / far -- (the picture is 1024 x 1024, its middle is the light)
+	local item = New("ImageLabel", { Name = "Rays", Image = id, ImageTransparency = 0.83, ImageRectOffset = Vector2.new(512 - cx * k, 512 - cy * k), ImageRectSize = Vector2.new(w * k, h * k),
+		Position = UDim2.fromOffset(e, e + 2), Size = UDim2.new(1, -2 * e, 1, -2 * e - 2) }, parent)
+	New("UICorner", { CornerRadius = UDim.new(0, math.max(r - e, 2)) }, item)
+end
+-- the whole card: look { calm = done or waiting, brown = the quieter orange of the growth card, picked, at = { cx, cy }, w, h, k = size of its outline }
+local function paint(face: Instance, color: Color3, w: number, h: number, look)
+	local k = look.k or 1
+	if look.picked then
+		Glow.Piece(face, "halo", 0.8 * k, { ImageColor3 = M.Color.White, ImageTransparency = 0.35 })
+		plate(face, "Ring", 17 * k, -4 * k, -4 * k, -4 * k, -4 * k, M.Color.White)
+	end
+	box(face, { r = 13 * k, line = 4 * k, fill = if look.calm then calm(color) elseif look.brown then brown(color) else bright(color), light = if look.calm then 0.22 else 0.44, down = 5 * k })
+	if not look.calm and not look.brown and look.at ~= false then
+		local at = look.at or { w * 0.5, h * 0.38 }
+		rays(face, 4 * k, 13 * k, w, h, at[1], at[2])
+	end
+end
+-- a layer under what an older script drew in `parent`
+function M.Under(parent: Instance, z: number?): Frame return New("Frame", { Name = "Skin", Size = UDim2.fromScale(1, 1), ZIndex = z or 0 }, parent) end
+function M.Tile(face: Instance, color: Color3, w: number, h: number, look: { [string]: any }?) paint(face, color, w, h, look or {}) end
+-- a small dark button (growth card) or a dark label
+function M.Mini(face: GuiObject)
+	face.BackgroundTransparency = 1
+	box(M.Under(face), { r = 7, line = 2.5, fill = hex("#59627A", "#3A4256"), light = 0.2 })
+end
+-- a progress bar: colour in a dark track
+function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number, h: number)
+	if not M.Skin() then
+		local track, set = Glow.Bar(parent, color, { Name = "Bar", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, h)
+		return track, set
+	end
+	local track = New("Frame", { Name = "Bar", Position = UDim2.fromOffset(x, y - 2), Size = UDim2.fromOffset(w, h + 4) }, parent)
+	local r, e = math.min(7, (h + 4) * 0.42), if h < 12 then 2 else 3
+	plate(track, "Ink", r, 0, 0, 0, 0, INK)
+	plate(track, "Well", math.max(r - e, 2), e, e, e, e, Color3.fromHex("#10131B"))
+	local room = New("Frame", { Name = "Room", Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, track)
+	local part = New("Frame", { Name = "Share", Size = UDim2.fromScale(0, 1) }, room)
+	plate(part, "Fill", math.max(r - e, 2), 0, 0, 0, 0, if color == M.Color.Green then hex("#8DFFBD", "#16A957") elseif color == M.Color.Orange then hex("#FFD98A", "#FF7A1A") else seq(color:Lerp(M.Color.White, 0.45), color:Lerp(BLACK, 0.12)))
+	local least = 2 * math.max(r - e, 2) / math.max(w - 2 * e, 1)
+	return track, function(share: number)
+		share = math.clamp(share, 0, 1)
+		part.Visible = share > 0.004
+		part.Size = UDim2.fromScale(math.max(share, least), 1)
+	end
+end
+-- a line beside the tabs (Daily): two rows where the bright look has less room
+function M.Hint(stage: Instance, text: string, from: number)
+	local x = math.max(508, from + 4)
+	if not M.Skin() then return M.Text(stage, text, 16, x, 20, 774 - x, M.Color.Warm) end
+	x = from + 6
+	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.Warm, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
+end
+-- buttons press in: 4 px smaller on each side and 12 % darker
+local function press(button: GuiButton, face: GuiObject, w: number, r: number)
+	local scale = New("UIScale", { Name = "Press" }, button)
+	local dark = nil
+	local function to(down: boolean)
+		if down and not dark then dark = plate(face, "Down", r, 0, 0, 0, 0, INK, 0.88) end
+		if dark then dark.Visible = down end
+		TweenService:Create(scale, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = if down then math.max(1 - 8 / w, 0.86) else 1 }):Play()
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then to(true) end
+	end)
+	button.InputEnded:Connect(function() to(false) end)
+	button.MouseLeave:Connect(function() to(false) end)
+end
+M.Press = press
+-- a window fades in, the words' outlines with it
+function M.Fade(root: Instance, seconds: number)
+	if M.Skin() then
+		for _, item in ipairs(root:GetDescendants()) do
+			if item:IsA("UIStroke") and item.Name == "Edge" then
+				item.Transparency = 1
+				TweenService:Create(item, TweenInfo.new(seconds), { Transparency = 0 }):Play()
+			end
+		end
+	end
+	Glow.FadeIn(root, seconds)
 end
 
 ------------------------------------------------------------------ pieces (x, y, w, h in stage px)
@@ -79,31 +207,124 @@ function M.Icon(parent: Instance, art: string?, x: number, y: number, s: number,
 	for key, value in pairs(props or {}) do p[key] = value end
 	return New("ImageLabel", p, parent)
 end
+-- (on bright cards: numbers yellow, light blue and light green words white)
+local SKINWORD = { ffd84a = Color3.fromHex("#FFE14F"), ffb35c = Color3.fromHex("#FFD35C"), ["8fd0ff"] = Color3.new(1, 1, 1), ["7dffb0"] = Color3.new(1, 1, 1), c3c8d2 = Color3.fromHex("#DFE4EE") }
 -- (the letters start at y, like the drawing; a long text shrinks)
 function M.Text(parent: Instance, text: string, size: number, x: number, y: number, w: number, color: Color3?, align: Enum.TextXAlignment?, props: { [string]: any }?): TextLabel
 	local p: { [string]: any } = { TextColor3 = color or M.Color.White, TextXAlignment = align or CENTER, TextStrokeColor3 = INK, TextStrokeTransparency = 0.35 }
 	for key, value in pairs(props or {}) do p[key] = value end
-	return Glow.Text(parent, text, size, x, y - size * 0.085, w, p)
+	if not M.Skin() then return Glow.Text(parent, text, size, x, y - size * 0.085, w, p) end
+	local edge = p.TextStrokeTransparency < 1
+	p.TextColor3 = SKINWORD[string.lower(p.TextColor3:ToHex())] or p.TextColor3
+	p.TextStrokeTransparency = 1
+	local label = Glow.Text(parent, text, size, x, y - size * 0.085, w, p)
+	if edge then M.Edge(label, size) end
+	return label
 end
+-- the thick dark outline of a word
+function M.Edge(label: TextLabel, size: number)
+	local edge = New("UIStroke", { Name = "Edge", Color = INK, Thickness = math.max(1.3, size * 0.085), LineJoinMode = Enum.LineJoinMode.Round }, label)
+	pcall(function() -- (a share of the letters' own size: right on every screen)
+		edge.StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize
+		edge.Thickness = math.max(0.07, 1.3 / (size * 1.219))
+	end)
+end
+-- the growth card's drawing. Gives back { word, big, todo, set(share) }; Walk.Strip fills them
+function M.Grow(face: Frame, picture: string)
+	local skin = M.Skin()
+	if skin then
+		paint(face, M.Color.Orange, 268, 78, { brown = true })
+		local d = 64
+		local round = New("ImageLabel", { Name = "You", Image = Glow.Art.pill, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -8, 0.5, 0), Size = UDim2.fromOffset(d, d) }, face)
+		local you = New("ImageLabel", { Name = "Face", Image = picture, BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8) }, round)
+		New("UICorner", { CornerRadius = UDim.new(1, 0) }, you)
+	else
+		Glow.Glass(face, 0.8, M.Color.Orange)
+		-- (your Roblox head picture, never a live copy of the body: a copy taken before the clothes had loaded showed a bare chest)
+		M.Icon(face, picture, 0, 0, 62, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0) })
+	end
+	local word = M.Text(face, "", 19, 72, 7, 90, nil, LEFT, { Name = "Word" })
+	local big = M.Text(face, "", if skin then 28 else 26, 0, 6, if skin then 71 else 66, if skin then M.Color.Coin else M.Color.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, if skin then 3 else 4) })
+	local todo = M.Text(face, "", 15.5, 72, 32, 162, M.Color.Warm, LEFT, { Name = "Needs" }) -- (what to train: "Needs legs")
+	local set
+	if skin then
+		local _
+		_, set = M.Bar(face, M.Color.Orange, 72, 54, 160, 13)
+	else
+		local _
+		_, set = Glow.Bar(face, M.Color.Orange, { Name = "Bar", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -10), Size = UDim2.new(1, -108, 0, 14) }, 14)
+	end
+	return { word = word, big = big, todo = todo, set = set }
+end
+-- a slot of the item bar in its item's colour (the old plate under it is put away; the gold edge of the one you hold stays)
+function M.Slot(face: GuiObject, color: Color3)
+	face.BackgroundTransparency = 1
+	for _, d in ipairs(face:GetDescendants()) do
+		if d.Name == "HudPlateFace" or d.Name == "HudPlateTrim" then d.Visible = false end
+	end
+	paint(M.Under(face), color, 48, 48, { k = 0.75, at = { 24, 20 } })
+end
+-- a tile behind an older button that is only a picture (Skate)
+function M.Behind(button: GuiObject, color: Color3, size: number)
+	local tile = New("Frame", { Name = "Tile", AnchorPoint = button.AnchorPoint, Position = button.Position, Size = button.Size, ZIndex = button.ZIndex - 1 }, button.Parent)
+	New("UIAspectRatioConstraint", { AspectRatio = 1 }, tile)
+	paint(tile, color, size, size, { k = size / 72 })
+end
+-- the frame of the bright look round an older window (Christmas: Prizes, Climb, Present, Saturday): the dark window and the coloured title band, under everything the old window draws
+function M.OldFrame(modal, name: string)
+	local panel = modal.panel
+	local band = panel and panel:FindFirstChild("HeaderPlate")
+	local group = panel and panel.Parent
+	if not band or not group then return end
+	band.BackgroundTransparency = 1
+	local frame = New("Frame", { Name = "Skin", Position = UDim2.fromOffset(-6, -6) }, band)
+	local function fit() frame.Size = UDim2.fromOffset(group.Size.X.Offset, group.Size.Y.Offset) end
+	group:GetPropertyChangedSignal("Size"):Connect(fit)
+	fit()
+	box(frame, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 })
+	local color = M.Color[name]
+	local head = New("Frame", { Name = "Band", Size = UDim2.fromScale(1, 1) }, band)
+	box(head, { r = 13, line = 3.5, fill = seq(color:Lerp(M.Color.White, 0.42), { 0.45, color }, color:Lerp(BROWN, 0.22)) })
+end
+-- the coins and EXP pills of Roblox's top row (TopBar.Style made them)
+function M.Pill(icon, button: GuiObject, label: TextLabel?)
+	local light, rim = button:FindFirstChild("HudFace"), button:FindFirstChild("PlateRim")
+	if light then light.Color = hex("#3B4252", "#1C202A") end
+	if rim then
+		rim.Color, rim.Thickness, rim.Transparency = INK, 3, 0
+		pcall(function() rim.BorderStrokePosition = Enum.BorderStrokePosition.Inner end) -- (the pill cuts off what is outside it)
+	end
+	icon:modifyTheme({ "IconImageScale", "Value", 0.8 })
+	if label and (icon.name == "Coins" or icon.name == "Level") then icon:modifyTheme({ "IconLabel", "TextColor3", Color3.fromHex(if icon.name == "Coins" then "#FFE14F" else "#9FD8FF") }) end
+end
+M.Boost = { coin = "coins", zap = "bolt", timer = "bolt", ["biceps-flexed"] = "star_blue", ["heart-pulse"] = "treadmill", flame = "flame", dumbbell = "dumbbell", sparkles = "star_blue" } -- the small boost labels' pictures
+
 -- a tap area (never under M.Touch) with its picture frame `face` inside
 function M.Tap(parent: Instance, name: string, x: number, y: number, w: number, h: number, fn: (() -> ())?): (GuiObject, Frame)
 	local tw, th = math.max(w, M.Touch), math.max(h, M.Touch)
 	local at = { Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h / 2), Size = UDim2.fromOffset(tw, th) }
 	local b
+	local skin = M.Skin()
 	if fn then
 		at.Text, at.AutoButtonColor = "", false
 		b = New("TextButton", at, parent)
-		Glow.Press(b)
+		if not skin then Glow.Press(b) end
 		b.Activated:Connect(fn)
 	else
 		at.Size = UDim2.fromOffset(w, h)
 		b = New("Frame", at, parent)
 	end
-	return b, New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h) }, b)
+	local face = New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h) }, b)
+	if skin and fn then press(b, face, w, 13) end
+	return b, face
 end
--- calm glass with one soft light of its colour; hot = the one strong card
-function M.Card(parent: Instance, name: string, x: number, y: number, w: number, h: number, color: Color3, hot: boolean?, fn: (() -> ())?): (Frame, GuiObject)
+-- calm glass with one soft light of its colour; hot = the one strong card. look (bright look only): calm = done or waiting, picked, at = { x, y } of the rays
+function M.Card(parent: Instance, name: string, x: number, y: number, w: number, h: number, color: Color3, hot: boolean?, fn: (() -> ())?, look: { [string]: any }?): (Frame, GuiObject)
 	local b, face = M.Tap(parent, name, x, y, w, h, fn)
+	if M.Skin() then
+		paint(face, color, w, h, look or {})
+		return face, b
+	end
 	Glow.Glass(face, 0.8, color, hot)
 	local inside = New("Frame", { Name = "Inside", ClipsDescendants = true, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) }, face)
 	Glow.Image(inside, "soft", { ImageColor3 = color, ImageTransparency = if hot then 0.3 else 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(1.5, 1.45) })
@@ -118,16 +339,32 @@ function M.Soft(plate: ImageLabel, radius: number): ImageLabel
 	Glow.Piece(plate, "ring", radius / 16, { Name = "Soft", ImageColor3 = plate.ImageColor3 })
 	return plate
 end
--- the coloured tile of the walking screen and of More
-function M.Tint(face: GuiObject, color: Color3, k: number?)
+-- the coloured tile of the walking screen and of More (w, h: its size, for the bright look; gives back what lights up when it is on)
+function M.Tint(face: GuiObject, color: Color3, k: number?, w: number, h: number): ImageLabel
+	if M.Skin() then
+		local s = if k then w / 68 else 1
+		local ring = plate(face, "Ring", 17 * s, -4 * s, -4 * s, -4 * s, -4 * s, M.Color.White, 1)
+		paint(face, color, w, h, { k = s })
+		return ring
+	end
 	Glow.Piece(face, "panel", k or 0.8)
 	Glow.Solid(face, color, 14 * (k or 0.8) / 0.8, { Name = "Tint", ImageTransparency = 0.38, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2) })
 	New("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHex("#6E727C")) }, face:FindFirstChild("Tint"))
 	return Glow.Piece(face, "ring", k or 0.8, { ImageColor3 = color, ImageTransparency = 0.05 })
 end
+-- a button's face in the bright look
+local FACE = { green = { "#6BFAA9", "#17B45C", "#0A6E35", 0.56 }, red = { "#FF8A7E", "#E0303F", "#8C1322", 0.56 }, glass = { "#3A404E", "#1A1D26", "#08090C", 0.3 }, off = { "#59627A", "#3A4256", "#262C3A", 0.22 } }
+function M.Plate(face: Instance, art: string, h: number)
+	local f = FACE[art] or FACE.glass
+	box(face, { r = math.min(h * 0.3, 12.4), line = 3.5, fill = hex(f[1], f[2]), light = f[4], lip = { math.min(5, h * 0.12), Color3.fromHex(f[3]) }, down = 3, dim = 0.55 })
+end
 -- art: green (do it now), red, glass (quiet), off (does nothing)
 function M.Button(parent: Instance, name: string, art: string, text: string, size: number, x: number, y: number, w: number, h: number, fn: (() -> ())?): (GuiObject, TextLabel)
 	local b, face = M.Tap(parent, name, x, y, w, h, if art == "off" then nil else fn)
+	if M.Skin() then
+		M.Plate(face, art, h)
+		return b, M.Text(face, text, size, 0, 0, 10, if art == "off" then Color3.fromHex("#C3CAD8") else nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.new(1, -16, 0, math.ceil(size * 1.219) + 1) })
+	end
 	local k = math.clamp(h / 60, 0.5, 1)
 	if art == "glass" or art == "off" then Glow.Glass(face, k) else Glow.Piece(face, art, k) end
 	return b, M.Text(face, text, size, 0, 0, 10, if art == "off" then M.Color.Quiet else nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.new(1, -16, 0, math.ceil(size * 1.219) + 1) })
@@ -135,10 +372,111 @@ end
 -- the red mark: something new or waiting
 function M.Dot(parent: Instance, x: number, y: number, text: string?, s: number?): ImageLabel
 	local d = s or 24
-	local dot = New("ImageLabel", { Name = "Dot", Image = Glow.Art.pill, ImageColor3 = Color3.fromHex("#FF3D4F"), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(d, d) }, parent)
-	M.Text(dot, text or "!", d * 0.62, 0, 0, d, nil, nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.48) })
+	local e = if M.Skin() then 2 else 0 -- (its dark edge)
+	local dot = New("ImageLabel", { Name = "Dot", Image = Glow.Art.pill, ImageColor3 = if e > 0 then INK else Color3.fromHex("#FF3D4F"), Position = UDim2.fromOffset(x - e, y - e), Size = UDim2.fromOffset(d + 2 * e, d + 2 * e) }, parent)
+	if e > 0 then New("ImageLabel", { Name = "Red", Image = Glow.Art.pill, ImageColor3 = Color3.fromHex("#FF3D4F"), Position = UDim2.fromOffset(e, e), Size = UDim2.fromOffset(d, d) }, dot) end
+	M.Text(dot, text or "!", d * 0.62, 0, 0, d + 2 * e, nil, nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.48) })
 	return dot
 end
+
+------------------------------------------------------------------ the top row of a window: picture, title, tabs, X
+local function calmTop(stage: Frame, screen, k: number, left: number, spec, api)
+	-- (Roblox's own buttons are top left: the title starts after them)
+	local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
+	local first = if spec.small then 276 elseif spec.tabs then 300 else 760
+	-- (the smallest phone: Roblox's buttons reach far, so the tabs step aside for the picture; no room for the word = no word, no room for the picture = no picture)
+	if spec.tabs and not spec.small then
+		local wide = -4
+		for _, tab in ipairs(spec.tabs) do wide += (if #tab.text < 7 then 92 else 116) + 4 end
+		first = math.max(first, math.min(x + 58, 776 - wide))
+	end
+	if first - x >= 52 then M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" }) end
+	if first - x - 64 >= 40 then M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" }) end
+	local on, tx = spec.tabs and spec.tab(), first
+	for _, tab in ipairs(spec.tabs or {}) do
+		local w = if spec.small then 76 elseif #tab.text < 7 then 92 else 116
+		local id = tab.id
+		local _, face = M.Tap(stage, "Tab" .. id, tx, if spec.small then 3 else 8, w, if spec.small then 54 else 42, function() api.click() spec.pick(id) end)
+		if on == id then M.Soft(Glow.Solid(face, M.Color.White, 13, { Name = "On" }), 13) end
+		local color = if on == id then Color3.fromHex("#12151C") else nil
+		local clear = { TextStrokeTransparency = if on == id then 1 else 0.35 }
+		if spec.small then
+			M.Icon(face, tab.art, 22, 0, 33)
+			M.Text(face, tab.text, 14, 2, 35, w - 4, color, nil, clear)
+		else
+			M.Icon(face, tab.art, 3, 4, 32)
+			M.Text(face, tab.text, 14.5, 36, 14, w - 40, color, LEFT, clear)
+		end
+		tx += w + 4
+	end
+	api.tabsEnd = tx -- (what a page writes beside its tabs starts here)
+	local close, face = M.Tap(stage, "Close", 784, 8, 44, 42, function() api.click() api.shut() end)
+	Glow.Piece(face, "red", 0.7)
+	Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
+	return close
+end
+-- the bright look: the dark window behind everything, the title on its coloured band, the tabs, what you have (coins), X
+-- spec as in M.Window, and: color = the band's name in M.Color, have() -> "251K" (yours, beside the tabs)
+local function brightTop(stage: Frame, screen, k: number, left: number, spec, api)
+	local color = M.Color[spec.color or "Orange"]
+	local window = New("Frame", { Name = "Window", Position = UDim2.fromOffset(10, 34), Size = UDim2.fromOffset(826, 350) }, stage)
+	box(window, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 })
+	if M.Dots and IconArt.Shape.dots ~= "" then
+		New("ImageLabel", { Name = "Dots", Image = IconArt.Shape.dots, ImageTransparency = 0.92, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(15, 15), Position = UDim2.fromOffset(8, 10), Size = UDim2.fromOffset(810, 330) }, window)
+	end
+	-- (Roblox's own buttons are top left: on a phone the band starts after them, and gives room to the tabs: no room for the word = the picture alone)
+	local x = if screen.phone then math.max(112, (screen.barLeft - left) / k + 6) else 112
+	local last = if spec.have then 698 elseif spec.small then 680 elseif spec.hint then 640 else 780
+	local tabs = spec.tabs or {}
+	local wide, first = -3, x + 192
+	for _, tab in ipairs(tabs) do wide += (if spec.small then 75 elseif #tab.text < 7 then 95 else 120) + 3 end
+	local thin = 1
+	if #tabs > 0 then
+		first = math.max(x + 70, math.min(first, last - wide))
+		thin = math.min(1, (last - first) / wide)
+	end
+	local w = first - 8 - x
+	local word = w - 68 >= 62
+	if not word then x, w = first - 70, 62 end
+	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w, 56) }, stage)
+	box(band, { r = 13, line = 4, fill = seq(color:Lerp(M.Color.White, 0.42), { 0.45, color }, color:Lerp(BROWN, 0.22)) })
+	if word then -- two streaks of light
+		local shine = plate(band, "Shine", 9, 4, 4, 4, 4, M.Color.White, 0.65)
+		local points = {}
+		for _, p in ipairs({ { 0, 1 }, { 0.66, 1 }, { 0.661, 0 }, { 0.77, 0 }, { 0.771, 1 }, { 0.81, 1 }, { 0.811, 0 }, { 0.855, 0 }, { 0.856, 1 }, { 1, 1 } }) do table.insert(points, NumberSequenceKeypoint.new(p[1], p[2])) end
+		New("UIGradient", { Rotation = 16, Transparency = NumberSequence.new(points) }, shine)
+	end
+	M.Icon(stage, spec.art, x + (if word then 2 else 4), 1, 54, { Name = "TitleIcon" })
+	if word then M.Text(stage, spec.title, 32, x + 60, 11, w - 68, nil, LEFT, { Name = "Title" }) end
+	local on, tx = spec.tabs and spec.tab(), first
+	for _, tab in ipairs(tabs) do
+		local id = tab.id
+		local tw = (if spec.small then 75 elseif #tab.text < 7 then 95 else 120) * thin
+		local y, th = if spec.small then 3 elseif on == id then 7 else 10, if spec.small then 52 elseif on == id then 44 else 40
+		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() api.click() spec.pick(id) end)
+		if on == id then box(face, { r = 13, line = 3.5, fill = hex("#FFFFFF", "#E3E8F2"), lip = { 4, Color3.fromHex("#B9C2D3") }, down = 3, dim = 0.55 }) else box(face, { r = 13, line = 3, fill = hex("#66738F", "#3D475C"), light = 0.35 }) end
+		local color1, clear = if on == id then Color3.fromHex("#12151C") else nil, { TextStrokeTransparency = if on == id then 1 else 0.35 }
+		if spec.small then
+			M.Icon(face, tab.art, tw / 2 - 16.5, -1, 33)
+			M.Text(face, tab.text, 14, 1, 33, tw - 2, color1, nil, clear)
+		else
+			local s = if thin < 0.97 then 21 else 29 * thin -- (the smallest phone: the word needs the room)
+			M.Icon(face, tab.art, 4, 13 - y + (29 - s) / 2, s)
+			M.Text(face, tab.text, 16, s + 5, 20 - y, tw - s - 11, color1, LEFT, clear)
+		end
+		tx += tw + 3
+	end
+	api.tabsEnd = tx
+	if spec.have then
+		M.Icon(stage, "coins", tx + 1, 14, 30)
+		api.have = M.Text(stage, spec.have(), 17, tx + 32, 20, 783 - tx - 32, M.Color.Coin, LEFT, { Name = "Amount" })
+	end
+	local close, face = M.Tap(stage, "Close", 787, 3, 52, 50, function() api.click() api.shut() end)
+	M.Plate(face, "red", 50)
+	Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(21, 21) })
+	return close
+end
+function M.Top(stage: Frame, screen, k: number, left: number, spec, api) return (if M.Skin() then brightTop else calmTop)(stage, screen, k, left, spec, api) end
 
 ------------------------------------------------------------------ a window: the old Kit.Modal opens and closes it, this draws it
 -- spec: name, title, art, tabs { { id, text, art } }, tab() -> id, pick(id), key() -> string (what is shown: a change draws again), draw(stage, api), old() -> show the old window now?
@@ -149,41 +487,6 @@ function M.Window(modal, spec)
 	local tilt = require(script.Tilt).Attach(modal, holder, function() api.shut() end)
 	modal.root.Visible = false
 
-	local function top(stage: Frame, screen, k: number, left: number)
-		-- (Roblox's own buttons are top left: the title starts after them)
-		local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
-		local first = if spec.small then 276 elseif spec.tabs then 300 else 760
-		-- (the smallest phone: Roblox's buttons reach far, so the tabs step aside for the picture; no room for the word = no word, no room for the picture = no picture)
-		if spec.tabs and not spec.small then
-			local wide = -4
-			for _, tab in ipairs(spec.tabs) do wide += (if #tab.text < 7 then 92 else 116) + 4 end
-			first = math.max(first, math.min(x + 58, 776 - wide))
-		end
-		if first - x >= 52 then M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" }) end
-		if first - x - 64 >= 40 then M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" }) end
-		local on, tx = spec.tabs and spec.tab(), first
-		for _, tab in ipairs(spec.tabs or {}) do
-			local w = if spec.small then 76 elseif #tab.text < 7 then 92 else 116
-			local id = tab.id
-			local _, face = M.Tap(stage, "Tab" .. id, tx, if spec.small then 3 else 8, w, if spec.small then 54 else 42, function() api.click() spec.pick(id) end)
-			if on == id then M.Soft(Glow.Solid(face, M.Color.White, 13, { Name = "On" }), 13) end
-			local color = if on == id then Color3.fromHex("#12151C") else nil
-			local clear = { TextStrokeTransparency = if on == id then 1 else 0.35 }
-			if spec.small then
-				M.Icon(face, tab.art, 22, 0, 33)
-				M.Text(face, tab.text, 14, 2, 35, w - 4, color, nil, clear)
-			else
-				M.Icon(face, tab.art, 3, 4, 32)
-				M.Text(face, tab.text, 14.5, 36, 14, w - 40, color, LEFT, clear)
-			end
-			tx += w + 4
-		end
-		api.tabsEnd = tx -- (what a page writes beside its tabs starts here)
-		local close, face = M.Tap(stage, "Close", 784, 8, 44, 42, function() api.click() api.shut() end)
-		Glow.Piece(face, "red", 0.7)
-		Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
-		return close
-	end
 	local function build()
 		local old = spec.old ~= nil and spec.old() == true
 		modal.root.Visible = old
@@ -194,7 +497,7 @@ function M.Window(modal, spec)
 			return
 		end
 		local screen = Glow.Screen()
-		local key = table.concat({ screen.size.X, screen.size.Y, screen.barLeft, screen.left, tostring(spec.tab and spec.tab()), spec.key() }, "|")
+		local key = table.concat({ screen.size.X, screen.size.Y, screen.barLeft, screen.left, tostring(spec.tab and spec.tab()), spec.key() }, "|") -- (the look cannot change while the game runs)
 		if root and key == drawn then return end
 		local fresh = drawn == nil
 		drawn = key
@@ -214,7 +517,7 @@ function M.Window(modal, spec)
 		New("UIScale", { Scale = k }, stage)
 		M.Floor(stage)
 		api.stage = stage
-		top(stage, screen, k, x)
+		M.Top(stage, screen, k, x, spec, api)
 		-- (a fault in one screen must not leave a window without its X)
 		local ok, fault = pcall(spec.draw, stage, api)
 		if not ok then warn("IconMenus " .. spec.name .. ": " .. tostring(fault)) end
@@ -244,7 +547,7 @@ function M.Window(modal, spec)
 		local mine = turn
 		build()
 		if root then
-			task.defer(Glow.FadeIn, root, 0.2)
+			task.defer(M.Fade, root, 0.2)
 			local icon = api.stage and api.stage:FindFirstChild("TitleIcon")
 			if icon and not Glow.Still() then
 				icon.Rotation = -90
@@ -303,11 +606,11 @@ end
 function Daily.Start(ctx)
 	local function gifts(stage, api)
 		local days, today, claimed = ctx.days(), ctx.state()
-		M.Text(stage, "Miss 2 days = back to day 1!", 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
+		M.Hint(stage, "Miss 2 days = back to day 1!", api.tabsEnd)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
-		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed)
+		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed, nil, { calm = claimed })
 		M.Text(card, if claimed then "Tomorrow" else "Today", 28, 6, 12, 194)
 		if show == 7 then
 			local _, picture = ctx.trainer()
@@ -334,7 +637,7 @@ function Daily.Start(ctx)
 				local got = day < today or (day == today and claimed)
 				local d = days[day]
 				local extra = d.item or (if d.dna > 0 then "dna" else nil)
-				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue)
+				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue, nil, nil, { calm = got })
 				M.Text(c, tostring(day), 24, 10, 9, 60, nil, LEFT)
 				local clear = { ImageTransparency = if got then 0.45 else 0 }
 				if extra then
@@ -346,21 +649,21 @@ function Daily.Start(ctx)
 				M.Text(c, ctx.short(d.coins), 24, 4, 116, 108, C.Coin)
 			end
 		end
-		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, C.Gold)
+		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, if M.Skin() then C.Orange else C.Gold)
 		local s = ctx.streak()
 		M.Text(streak, tostring(s), 62, 4, 22, 108)
 		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
 		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
 		local name, picture = ctx.trainer()
 		if show == 7 then -- (day 7 is the big card today: its place shows day 6)
-			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green)
+			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green, nil, nil, { calm = true })
 			M.Text(six, "6", 38, 12, 10, 60, nil, LEFT)
 			M.Icon(six, "coins", 28, 62, 150, { ImageTransparency = 0.45 })
 			M.Icon(six, "check", 58, 92, 90)
 			M.Text(six, ctx.short(days[6].coins), 42, 8, 234, 190, C.Coin)
 			return
 		end
-		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed))
+		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
 		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
 		M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
 		M.Text(last, name, 25, 14, 192, 178, C.Coin)
@@ -370,7 +673,7 @@ function Daily.Start(ctx)
 	end
 	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
 	local function workout(stage, api)
-		M.Text(stage, "New in " .. ctx.left(), 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
+		M.Hint(stage, "New in " .. ctx.left(), api.tabsEnd)
 		local re = ctx.reroll()
 		for i, task in ipairs(ctx.tasks()) do
 			local y = 66 + (i - 1) * 78
@@ -381,13 +684,12 @@ function Daily.Start(ctx)
 					ctx.go(i)
 				end
 				api.refresh()
-			end)
+			end, { calm = done, at = { 40, 35 } })
 			local clear = { ImageTransparency = if done then 0.5 else 0 }
 			M.Icon(card, task.art, 8, 3, 64, clear)
 			M.Text(card, Daily.Short(task.text), 21, 84, 11, 306, if done then C.Quiet else nil, LEFT)
-			local track, set = require(script.Parent.Parent.Glow).Bar(card, C.Green, { Position = UDim2.fromOffset(84, 41), Size = UDim2.fromOffset(212, 19) }, 19)
+			local _, set = M.Bar(card, C.Green, 84, 41, 212, 19)
 			set(if done or ready then 1 else task.share)
-			track.Name = "Bar"
 			if ready or done then
 				M.Text(card, if ready then "Get!" else "Done!", 25, 304, 36, 88, if ready then Color3.fromHex("#7DFFB0") else C.Quiet)
 			else
@@ -398,7 +700,7 @@ function Daily.Start(ctx)
 			if task.item then M.Icon(card, task.item, 498, 9, 54, clear) end
 		end
 		local bonus = ctx.bonus()
-		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil)
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil, { calm = bonus.taken })
 		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then
@@ -410,12 +712,11 @@ function Daily.Start(ctx)
 		else M.Text(card, if bonus.taken then "Done!" else bonus.done .. " / " .. bonus.of, 19, 8, 165, 214) end
 		local week = ctx.week()
 		if week then
-			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange)
+			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange, nil, nil, { at = false, calm = week.done })
 			M.Icon(face, "trophy", 6, 2, 40)
 			M.Text(face, if week.done then "Week goal: done!" else week.text, 17, 50, if week.done then 15 else 7, 162, nil, LEFT)
 			if not week.done then
-				local track, set = require(script.Parent.Parent.Glow).Bar(face, C.Orange, { Position = UDim2.fromOffset(50, 29), Size = UDim2.fromOffset(168, 10) }, 10)
-				track.Name = "Bar"
+				local _, set = M.Bar(face, C.Orange, 50, 29, 168, 10)
 				set(week.share)
 			end
 		end
@@ -428,7 +729,7 @@ function Daily.Start(ctx)
 		end
 	end
 	local api
-	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
+	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", color = "Red", hint = true, tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
 		tab = ctx.tab, pick = function(id)
 			ctx.pickTab(id)
 			api.refresh()
@@ -539,7 +840,7 @@ function Items.Start(ctx)
 	end
 	local at = Vector2.zero
 	local api
-	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", tabs = tabs, tab = ctx.tab, close = ctx.close,
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = "gymbag", color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
 		pick = function(id)
 			if ctx.locked(id) then return end
 			at = Vector2.zero
@@ -567,7 +868,7 @@ function Items.Start(ctx)
 			end
 			local now = chosen(entries)
 			local cols, rows = 3, math.ceil(#entries / 3)
-			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, 332), ScrollBarThickness = if rows > 2 then 5 else 0,
+			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, if M.Skin() then 323 else 332), ScrollBarThickness = if rows > 2 then 5 else 0,
 				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + 12) }, stage)
 			for i, entry in ipairs(entries) do
 				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
@@ -575,7 +876,7 @@ function Items.Start(ctx)
 					picked[ctx.tab()] = entry.key
 					at = grid.CanvasPosition
 					api.refresh()
-				end)
+				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
 				picture(face, entry, 30, 6, 104)
 				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet else nil)
 				if entry.count then M.Text(face, "x" .. entry.count, 22, 96, 8, 60, nil, Enum.TextXAlignment.Right)
@@ -583,7 +884,7 @@ function Items.Start(ctx)
 			end
 			grid.CanvasPosition = at
 			-- the one you tapped
-			local face = M.Card(stage, "Picked", 552, 66, 276, 307, colorOf(now))
+			local face = M.Card(stage, "Picked", 552, 66, 276, 307, colorOf(now), nil, nil, { at = { 138, 50 } })
 			picture(face, now, 76, -12, 124)
 			M.Text(face, Items.Name(now), 30, 16, 110, 244)
 			local f = facts(now)
@@ -600,7 +901,7 @@ function Items.Start(ctx)
 				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
 				local total, share, nextWords = ctx.rank()
 				M.Text(face, "You: " .. total, 19, 16, 243, 244)
-				local _, set = require(script.Parent.Parent.Glow).Bar(face, C.Blue, { Name = "Bar", Position = UDim2.fromOffset(20, 268), Size = UDim2.fromOffset(236, 10) }, 10)
+				local _, set = M.Bar(face, C.Blue, 20, 268, 236, 10)
 				set(share)
 				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
 			end
@@ -733,7 +1034,7 @@ function More.Start(ctx)
 	end
 
 	local api
-	api = M.Window(modal, { name = "More", title = "More", art = "more",
+	api = M.Window(modal, { name = "More", title = "More", art = "more", color = "Green",
 		key = function()
 			local out = {}
 			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end
@@ -750,7 +1051,7 @@ function More.Start(ctx)
 					item.fn()
 					api.refresh()
 				end)
-				M.Tint(face, item.color)
+				M.Tint(face, item.color, nil, w, 108)
 				M.Icon(face, item.art, w / 2 - 42, -12, 84, { ImageTransparency = if item.off then 0.55 else 0 })
 				M.Text(face, item.word, if cols == 7 then 19 else 22, 4, 80, w - 8)
 				if item.dot then M.Dot(face, w - 17, -8, if (item.count or 0) > 0 then tostring(math.min(item.count, 99)) else nil) end
@@ -781,6 +1082,9 @@ local Shop = {}
 Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "chest_open" } }
 -- the fewest words: a big one, then a small one (the item's own page says it all)
 Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
+-- (bright look) a card's colour. Coins are gold, so their cards are purple
+Shop.Light = { VIP = C.Gold, DoubleGains = C.Blue, Pumped = C.Orange, AutoLift = C.Red }
+function Shop.Color(entry, other: Color3): Color3 return if entry.item.coins or entry.item.key == "DoubleCoins" then C.Purple else Shop.Light[entry.item.key] or other end
 function Shop.Icon(entry): string? return if entry.isSkin or entry.isAura then nil else IconArt.Store[entry.item.key] or (if entry.item.coins then "coins" else nil) end
 -- the picture round (cx, cy); false = the pack has none, the Store's own picture stays
 function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: number): ImageLabel?
@@ -805,6 +1109,38 @@ function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: numb
 	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.5, box * 0.46, box * 0.48) end
 	return image
 end
+-- your own character, live, with its clothes on (bright look, the VIP card). Until its clothes have loaded, and when anything is missing, your head picture stays
+local function live(parent: Instance, instead: GuiObject, x: number, y: number, w: number, h: number)
+	local Glow = require(script.Parent.Parent.Glow)
+	local player = game:GetService("Players").LocalPlayer
+	task.spawn(function()
+		local since = nil
+		while instead:IsDescendantOf(game) do
+			local character = player.Character
+			local dressed = character and player:HasAppearanceLoaded() and character:FindFirstChild("Head") and character:FindFirstChildOfClass("Shirt") and character:FindFirstChildOfClass("Pants")
+			since = if dressed then since or os.clock() else nil
+			if since and os.clock() - since > 1 then -- (the muscle parts get their cloth a moment after the shirt arrives)
+				local view = Glow.New("ViewportFrame", { Name = "Live", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = instead.ZIndex }, parent)
+				local ok = pcall(Glow.Avatar, view, character, 1, "bust")
+				if ok and view:FindFirstChildOfClass("WorldModel") then
+					instead.Visible = false
+					M.Icon(parent, "crown", x + w / 2 - 32, y - 30, 64, { Name = "Crown", Rotation = -6 })
+				else view:Destroy() end
+				return
+			end
+			task.wait(0.25)
+		end
+	end)
+end
+-- (bright look) the VIP card, 306 x 308
+function Shop.Vip(card: GuiObject, entry, picture, buy)
+	local head = picture(card, entry, 153, 160, 190)
+	if M.Live and head then live(card, head, 6, 66, 294, 190) end
+	M.Text(card, "VIP", 50, 12, 14, 110, nil, LEFT, { Rotation = -6 })
+	M.Icon(card, "coins", 222, 8, 58)
+	M.Text(card, "+25%", 26, 204, 66, 94, C.Coin)
+	if buy then buy(card, 14, 252, 278, 46) else M.Text(card, "Yours!", 32, 14, 256, 278) end
+end
 -- a small card, drawn 236 x 150 (or higher) and grown to its place. draw(parent, x, y, w, h) puts the Buy button; picture(parent, cx, cy, box)
 function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number, h: number, owned: boolean, picture, buy)
 	local k = math.min(w / 236, h / 150)
@@ -812,18 +1148,20 @@ function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number
 	local mid = more * 0.45
 	local face = require(script.Parent.Parent.Glow).New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(236, 150 + more) }, card)
 	require(script.Parent.Parent.Glow).New("UIScale", { Scale = k }, face)
-	local image = picture(face, 57, 51 + mid, 104)
+	local skin = M.Skin()
+	local image = if skin then picture(face, 59, 47 + mid, 114) else picture(face, 57, 51 + mid, 104)
 	if owned and image then image.ImageTransparency = 0.35 end
 	local words = Shop.Words[entry.item.key]
 	if words and words[3] then
 		M.Text(face, words[1], 46, 108, 8 + mid, 122)
-		M.Text(face, words[2], 24, 108, 60 + mid, 122, words[3])
+		M.Text(face, words[2], 24, 108, 60 + mid, 122, if skin then nil else words[3])
 	else
 		local two = string.find(if words then words[1] else name, " ", 1, true) ~= nil and #(if words then words[1] else name) > 9
 		M.Text(face, if words then words[1] else name, 24, 110, (if two then 8 else 20) + mid, 120, nil, LEFT, if two then { TextWrapped = true, Size = UDim2.fromOffset(120, 50) } else nil)
-		M.Text(face, if words then words[2] else line, 16, 114, (if two then 62 else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) })
+		if skin and words then M.Text(face, words[2], 20, 107, 54 + mid, 124)
+		else M.Text(face, if words then words[2] else line, 16, 114, (if two then (if skin then 60 else 62) else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) }) end
 	end
-	if owned then M.Text(face, "Yours!", 24, 12, 110 + more, 212, C.Green) else buy(face, 12, 104 + more, 212, 38) end
+	if owned then M.Text(face, "Yours!", 24, 12, 110 + more, 212, C.Green) elseif skin then buy(face, 13, 101 + more, 210, 42) else buy(face, 12, 104 + more, 212, 38) end
 end
 return Shop
 ]=] },
@@ -1049,7 +1387,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local s = size
 	local button = Glow.New("TextButton", { Name = id, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
-	local ring = M.Tint(face, look[3], s / 92)
+	local ring = M.Tint(face, look[3], s / 92, s, s)
 	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
 	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
@@ -1060,7 +1398,9 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	Glow.Press(button)
 	local entry = { id = id, order = if id == "Muscles" then 2.5 else (cfg.order or 50), button = button, label = label, count = 0, dot = false, active = false, hover = false,
 		face = face, border = ring, isNew = false, locked = false, inDrawer = false }
+	local skin = M.Skin()
 	function entry.paint()
+		if skin then return Theme.Tween(ring, { ImageTransparency = if (entry.active or entry.hover) and not entry.locked then 0 else 1 }, 0.15) end
 		Theme.Tween(ring, { ImageColor3 = if entry.active and not entry.locked then C.White else look[3], ImageTransparency = if entry.hover or entry.active then 0 else 0.15 }, 0.15)
 	end
 	function entry.paintLock()
@@ -1097,13 +1437,8 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	strip:SetAttribute("GlowStrip", true)
 	strip:SetAttribute("IconStrip", true) -- (ProgressClient then stops painting the old card under this one)
 	local face = Glow.New("Frame", { Name = "IconCard", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, strip)
-	Glow.Glass(face, 0.8, C.Orange)
-	-- (your Roblox head picture, never a live copy of the body: a copy taken before the clothes had loaded showed a bare chest)
-	M.Icon(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150", 0, 0, 62, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0) })
-	local word = M.Text(face, "", 19, 72, 7, 90, nil, Enum.TextXAlignment.Left, { Name = "Word" })
-	local big = M.Text(face, "", 26, 0, 6, 66, C.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, 4) })
-	local todo = M.Text(face, "", 15.5, 72, 32, 162, C.Warm, Enum.TextXAlignment.Left, { Name = "Needs" }) -- (what to train: "Needs legs")
-	local track, set = Glow.Bar(face, C.Orange, { Name = "Bar", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -10), Size = UDim2.new(1, -108, 0, 14) }, 14)
+	local card = M.Grow(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150")
+	local word, big, todo, set = card.word, card.big, card.todo, card.set
 	local function words()
 		local text = title.Text
 		local ready = text == "TAP TO GROW" or text == "ALTER NOW"
@@ -1116,12 +1451,12 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 		set((tonumber((string.gsub(pct.Text, "%D", ""))) or 0) / 100)
 		word.TextColor3 = if ready then Color3.fromHex("#7DFFB0") else C.White
 	end
-	local _ = track
 	title:GetPropertyChangedSignal("Text"):Connect(words)
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
 end
+local SLOT = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Green, BeastFormula = C.Orange, StaminaSupp = C.Purple }
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	local art = IconArt.Item[boostId or ""]
@@ -1129,6 +1464,11 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	if art and old then
 		old.Visible = false
 		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
+	end
+	if M.Skin() then
+		M.Slot(face, SLOT[boostId or ""] or C.Blue)
+		count.TextStrokeTransparency = 1
+		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
 	end
 	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
 	count.FontFace = Glow.Black
@@ -1147,13 +1487,14 @@ Xmas.Tabs = { { id = "Calendar", text = "Days", art = "calendar" }, { id = "Rewa
 -- ctx: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
 function Xmas.Start(ctx)
 	local GIFT = { "gift_red", "gift_blue", "gift_green", "gift_purple" }
+	if M.Skin() then M.OldFrame(ctx.modal, "Red") end
 	local api
 	local function ready(): number
 		local n = 0
 		for day = 1, ctx.days do if ctx.state(day) == "ready" then n += 1 end end
 		return n
 	end
-	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
+	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", color = "Red", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
 		old = function() return ctx.tab() ~= "Calendar" end,
 		pick = function(id)
 			ctx.openTab(id)
@@ -1174,7 +1515,7 @@ function Xmas.Start(ctx)
 				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
 				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, if hot then C.Green else C.Blue, hot, if state == "claimed" then nil else function()
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
-				end)
+				end, { calm = not hot, at = { 43, 24 } })
 				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
 				M.Text(face, tostring(day), 17, 7, 6, 40, nil, LEFT)
 				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
@@ -1186,7 +1527,7 @@ function Xmas.Start(ctx)
 				word.Size = UDim2.new(1, -8, 0, 50)
 			end
 			local state = ctx.state(ctx.days)
-			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true)
+			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true, nil, { at = { 133, 88 } })
 			M.Text(last, tostring(ctx.days), 46, 14, 10, 90, nil, LEFT)
 			M.Icon(last, "gifts", 58, 14, 150)
 			M.Text(last, ctx.prize, 29, 8, 166, 250, C.Sky)

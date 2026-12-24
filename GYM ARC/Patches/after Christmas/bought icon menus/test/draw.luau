@@ -2,6 +2,7 @@
 -- taps every button and writes each screen's boxes as JSON (look.py draws them and measures words and buttons)
 local fs, luau, process, roblox, serde, task = require("@lune/fs"), require("@lune/luau"), require("@lune/process"), require("@lune/roblox"), require("@lune/serde"), require("@lune/task")
 local at, out = process.args[1], process.args[2]
+local MODULES, SKIN = process.args[3] or "../modules", process.args[4] ~= nil -- (another modules folder = compare with an older version; skin = with the bright look on)
 local V2 = roblox.Vector2
 local fails = 0
 local function say(ok, what) if not ok then fails += 1 print("FAIL", what) end end
@@ -101,13 +102,13 @@ local Shared = node("Shared")
 local cfg, ui = node("Config", Shared), node("UI", Shared)
 node("Audio", Shared, Audio)
 node("UI", cfg, UI)
-node("IconArt", cfg, nil, "../modules/IconArt.luau")
+node("IconArt", cfg, nil, MODULES .. "/IconArt.luau")
 node("GlowUI", cfg, nil, at .. "/GlowUI.luau")
 for n, v in { Layout = Layout, Kit = Kit, Pieces = Pieces, UIBus = UIBus, TopBar = TopBar, Theme = { Tween = function() end, ReducedMotion = function() return true end } } do node(n, ui, v) end
 node("Glow", ui, nil, at .. "/Glow.luau")
 node("GlowStore", ui, nil, at .. "/GlowStore.luau")
-local menus = node("IconMenus", ui, nil, "../modules/IconMenus.luau")
-for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop" } do node(n, menus, nil, "../modules/IconMenus/" .. n .. ".luau") end
+local menus = node("IconMenus", ui, nil, MODULES .. "/IconMenus.luau")
+for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
 node("ClientData", Shared, { Get = function() return saved end })
 node("Guides", cfg, { Tours = { { id = "TourA", gui = "TourGui", tab = "Two" } } })
 services.ReplicatedStorage.Shared = Shared
@@ -123,9 +124,15 @@ local function req(n)
 end
 local GlowUI = req(cfg.GlowUI)
 for _, s in { "IconMore", "IconDaily", "IconItems", "IconShop", "IconXmas", "IconWalk", "Tilt3D" } do say(GlowUI.Switch[s] == false and GlowUI.On(s) == false, s .. " is not off") end
+if SKIN then
+	say(GlowUI.Switch.IconSkin == false and GlowUI.On("IconSkin") == false, "IconSkin is not off")
+	GlowUI.Switch.IconSkin = true
+end
 say(GlowUI.On("Lift") == GlowUI.Switch.Lift, "Lift switch changed")
 -- (the pictures' names travel in the id, so look.py knows which file to draw)
 local Art = req(cfg.IconArt)
+if process.args[4] == "skin" then -- ("plain" = before our three shapes are uploaded)
+	 Art.Shape.plate, Art.Shape.rays, Art.Shape.dots = "rbxassetid://shape_plate", "rbxassetid://shape_rays", "rbxassetid://shape_dots" end
 for n in Art.Own do Art.Own[n] = "rbxassetid://own_" .. n end
 local real = Art.Get
 function Art.Get(n) local id = real(n) say(id ~= nil and id ~= "", "no picture called " .. n) return if Art.Pack[n] then "rbxassetid://pack_" .. n else id end
@@ -156,6 +163,20 @@ local function boxes(gui)
 				row.image, row.color, row.clear, row.slice, row.turn = c.Image, c.ImageColor3:ToHex(), c.ImageTransparency, if c.ScaleType.Name == "Slice" then c.SliceScale * k * s else nil, c.Rotation
 			end
 			if c.BackgroundTransparency < 1 then row.back, row.backClear = c.BackgroundColor3:ToHex(), c.BackgroundTransparency end
+			-- (everything else that changes the look, for the comparison and for look.py)
+			row.z, row.spin, row.cut = c.ZIndex, c.Rotation, c.ClipsDescendants
+			if c:IsA("ImageLabel") then
+				row.scale, row.mid, row.tile = c.ScaleType.Name, tostring(c.SliceCenter), c.TileSize.X.Offset * k * s
+				row.rect = { c.ImageRectOffset.X, c.ImageRectOffset.Y, c.ImageRectSize.X, c.ImageRectSize.Y }
+			elseif c:IsA("TextLabel") then row.ink = { c.TextStrokeColor3:ToHex(), c.TextStrokeTransparency } end
+			for _, u in c:GetChildren() do
+				if u:IsA("UIGradient") then
+					row.grad = { turn = u.Rotation, colors = {}, clear = {} }
+					for _, p in u.Color.Keypoints do table.insert(row.grad.colors, { p.Time, p.Value:ToHex() }) end
+					for _, p in u.Transparency.Keypoints do table.insert(row.grad.clear, { p.Time, p.Value }) end
+				elseif u:IsA("UICorner") then row.round = { u.CornerRadius.Scale, u.CornerRadius.Offset * k * s }
+				elseif u:IsA("UIStroke") then row.edge = { u.Color:ToHex(), u.Thickness, u.Name } end
+			end
 			table.insert(list, row)
 			local inner = clip
 			if c.ClipsDescendants then inner = { ax, ay, cw * k, ch * k } end
@@ -377,8 +398,46 @@ do
 	needs.Text, needs.Parent = "SHOULDERS FULL · TRAIN CHEST", strip
 	title.Text, pct.Text, title.Parent, pct.Parent = "HALL OF FAME", "100%", strip, strip
 	Walk.Strip(strip, title, pct, needs)
-	view = { size = V2.new(844, 160) }
-	fs.writeFile(out .. "/walk_phone.json", serde.encode("json", { w = 844, h = 160, items = boxes(gui) }))
+	if SKIN then
+		local menu = req(menus)
+		for i, id in { "Shake", "GymMeal", "TitanSerum" } do
+			local face = roblox.Instance.new("TextButton")
+			face.Name, face.Text, face.Size, face.Position, face.Parent = "Slot" .. i, "", roblox.UDim2.fromOffset(48, 48), roblox.UDim2.fromOffset(20 + i * 56, 170), gui
+			for _, n in { "HudPlateFace", "Icon" } do local old = roblox.Instance.new("ImageLabel") old.Name, old.Image, old.Size, old.Parent = n, "rbxassetid://art", roblox.UDim2.fromScale(1, 1), face end
+			local count = roblox.Instance.new("TextLabel")
+			count.Name, count.Text, count.AnchorPoint, count.BackgroundTransparency, count.TextColor3, count.TextXAlignment, count.Parent = "Count", "x" .. i * 5, V2.new(1, 1), 1, roblox.Color3.new(1, 1, 1), roblox.Enum.TextXAlignment.Right, face
+			count.ZIndex = 3
+			Walk.Slot(face, id, count)
+			say(face.HudPlateFace.Visible == false, "slot: the old plate still shows")
+		end
+		local skate = roblox.Instance.new("ImageButton")
+		skate.Name, skate.Image, skate.BackgroundTransparency, skate.Size, skate.Position, skate.Parent = "Skate", "rbxassetid://own_skate", 1, roblox.UDim2.fromOffset(64, 64), roblox.UDim2.fromOffset(300, 160), gui
+		skate.ZIndex = 2
+		menu.Behind(skate, menu.Color.Orange, 64)
+		local badge = roblox.Instance.new("Frame")
+		badge.Name, badge.Size, badge.Position, badge.Parent = "Badge", roblox.UDim2.fromOffset(120, 34), roblox.UDim2.fromOffset(500, 130), gui
+		menu.Mini(badge)
+		for old, art in menu.Boost do say(Art.Get(art) ~= nil, "no picture for " .. old) end
+		-- the pill: what it changes on an icon of TopbarPlus
+		local button, set = roblox.Instance.new("Frame"), {}
+		local g, rim = roblox.Instance.new("UIGradient"), roblox.Instance.new("UIStroke")
+		g.Name, g.Parent, rim.Name, rim.Parent = "HudFace", button, "PlateRim", button
+		menu.Pill({ name = "Coins", modifyTheme = function(_, t) set[t[1] .. t[2]] = t[3] end }, button, skate)
+		say(set.IconImageScaleValue == 0.8 and set.IconLabelTextColor3 ~= nil and rim.Thickness == 3, "pill")
+		-- the frame round an old window
+		local m = modalOf("Old")
+		local group, panel, plate = roblox.Instance.new("Frame"), roblox.Instance.new("Frame"), roblox.Instance.new("Frame")
+		group.Name, group.Size, group.Position, group.BackgroundTransparency, group.Parent = "Group", roblox.UDim2.fromOffset(700, 330), roblox.UDim2.fromOffset(72, 40), 1, m.gui
+		panel.Name, panel.Size, panel.Parent = "Panel", roblox.UDim2.fromScale(1, 1), group
+		plate.Name, plate.Position, plate.Size, plate.Parent = "HeaderPlate", roblox.UDim2.fromOffset(6, 6), roblox.UDim2.new(1, -12, 0, 40), panel
+		m.panel = panel
+		menu.OldFrame(m, "Red")
+		say(plate:FindFirstChild("Skin") ~= nil and plate.Skin.Size.X.Offset == 700, "old window: no frame")
+		view = { size = V2.new(844, 390) }
+		fs.writeFile(out .. "/oldwindow_phone.json", serde.encode("json", { w = 844, h = 390, items = boxes(m.gui) }))
+	end
+	view = { size = V2.new(844, if SKIN then 240 else 160) }
+	fs.writeFile(out .. "/walk_phone.json", serde.encode("json", { w = 844, h = view.size.Y, items = boxes(gui) }))
 end
 -------------------------------------------------------------- the tilt
 do
