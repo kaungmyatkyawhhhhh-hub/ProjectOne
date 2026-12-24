@@ -1,13 +1,17 @@
 """City Legends broadleaf trees v2 (24 Dec 2026, owner: "These trees look so low quality" + "max realism and not lag").
 
-"C:/Program Files/Blender Foundation/Blender 3.6/blender.exe" -b --factory-startup --python tools/trees/tree_mesh.py -- [render [views]] [only=RainA]
+"C:/Program Files/Blender Foundation/Blender 3.6/blender.exe" -b --factory-startup --python tools/trees/tree_mesh.py -- [render [views]] [only=RainA] [leaf=3]
 
-Real tree plan: trunk with a root flare -> limbs that rise out of a low fork and arch outwards -> branches -> leaf clumps on an
-umbrella (or round) crown. A clump = three crossed flat cards (leaf sprays of tools/trees/tree_atlas.py) turned well away
-from each other: whatever side it is seen from, one of them looks at you, so no streaks, no lonely shards. Every
-card has the same leaf size and no stretch. Under the crown lies a ceiling of cards tilted 30-55 degrees out of the flat
-layer (seen from the pavement: hardly any sky in the middle), and every limb and branch ends inside a clump. Cards are
-single-sided and look outwards; normals = the way the card looks + outwards from the crown.
+Real tree plan: trunk with a root flare -> limbs that rise out of a low fork and arch outwards -> branches -> leaf cards on an
+umbrella (or round) crown. All cards have the same leaf size and no stretch; they are single-sided and look outwards.
+1. clump(): three crossed upright cards all over the crown, and one that looks all the way round at every limb / branch end.
+2. ceiling(): tilted cards that close the underside. shade(): bigger sprays inside the crown that look up at the sky (full
+   shadow, closed from above; the street never sees them).
+3. comb(): from 48 eye points, cards that show as a needle or stand alone against the sky are turned, lowered or taken out.
+4. smooth(): steep cards that raise the crown's outline by more than SPIKE sink until they don't.
+5. grow(hidden): only now the wood is cut back to where it ends inside the leaves; bare branches and stubs are left out.
+`leaf` in SHAPES = the best of eight random starts (leaf=<n> tries another). A full run takes about 5 minutes. Afterwards: the
+same-plane test (tools/trees/overlap.py) and Roblox Playbook/Tools/model_gate.py --max-tris 11500.
 Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape> (near) and <shape>_Far for every shape in SHAPES, and
 imports/trees/broadleaf.json (size / centre in studs, Roblox axes X, Y up, Z = -Blender Y; triangles).
 """
