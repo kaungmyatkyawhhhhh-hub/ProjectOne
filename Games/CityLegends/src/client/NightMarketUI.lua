@@ -82,6 +82,9 @@ local function paint(slot)
 		return
 	end
 	btn.sure = nil
+	if btn.sale then
+		btn.sale.Visible = offer.why == nil and offer.left > 0 -- (what is his or gone carries no sale tag)
+	end
 	if offer.why then
 		btn.set("off", S.get("nm.why." .. offer.why .. ".short"), "")
 	elseif offer.left <= 0 then
@@ -280,7 +283,7 @@ local function carCard(body, w, h)
 		end,
 	})
 	UI.classBadgeFor(offer.id, nil, { Height = badgeH, Position = UDim2.fromOffset(v.p, v.p * 0.8 + v.fn * 1.1), ZIndex = 4, Parent = f })
-	K.sale(f, string.format("-%d%%", NightRules.OffPercent), v)
+	buttons.car.sale = K.sale(f, string.format("-%d%%", NightRules.OffPercent), v)
 end
 
 local function itemCard(body, slot, x, w, h)
