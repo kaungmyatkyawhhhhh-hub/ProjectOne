@@ -20,14 +20,21 @@ local P = {}
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 
-P.MODEL = 111240851902621 -- CL Palms v1 (CocoPalm 1,190 / CocoPalmT 1,190 / ToddyPalm 300 tris)
+P.MODEL = 71632052131304 -- CL Palms v2 (24 Dec: leaf cards end at the leaf; CocoPalm 1,190 / CocoPalmT 1,190 / ToddyPalm 300 tris)
 P.ATLAS = "rbxassetid://86989180507805" -- palm_atlas.png
 P.ROUGH = "rbxassetid://129339459957618" -- plain white roughness (the rain tree's: no sky sheen)
--- imports/trees/palms.json (studs, Roblox axes; origin = trunk foot)
+-- imports/trees/palms.json in studs. centre = the mesh's middle seen from the trunk's foot, MEASURED on the uploaded mesh
+-- (24 Dec: it comes in turned half round against the json, so with the json's signs every coconut palm stood 6 studs off)
 P.MESH = {
-	CocoPalm = { size = Vector3.new(25.40, 43.65, 23.64), centre = Vector3.new(3.13, 21.38, -0.66) },
-	CocoPalmT = { size = Vector3.new(26.38, 56.65, 23.82), centre = Vector3.new(2.03, 27.87, 0.18) },
-	ToddyPalm = { size = Vector3.new(25.29, 68.16, 24.47), centre = Vector3.new(0.21, 33.66, -0.62) },
+	CocoPalm = { size = Vector3.new(25.411, 43.692, 23.578), centre = Vector3.new(-3.131, 21.396, 0.651) },
+	CocoPalmT = { size = Vector3.new(26.377, 56.647, 23.808), centre = Vector3.new(-2.036, 27.874, -0.153) },
+	ToddyPalm = { size = Vector3.new(18.871, 64.621, 18.966), centre = Vector3.new(0.122, 31.860, 0.369) },
+}
+-- the 27 Nov meshes (P.v2 swaps them): h = their height, foot = the trunk's foot seen from the mesh's middle / height
+P.V1 = {
+	["rbxassetid://98663367910318"] = { kind = "CocoPalm", h = 43.692, foot = Vector3.new(0.07167, -0.5, -0.0149) },
+	["rbxassetid://72042975005593"] = { kind = "CocoPalmT", h = 56.647, foot = Vector3.new(0.03594, -0.5, 0.0027) },
+	["rbxassetid://105310359287642"] = { kind = "ToddyPalm", h = 68.25, foot = Vector3.new(0.00226, -0.5, -0.00908) },
 }
 P.OLD_H = { op1 = 36.73, op2 = 48.85 } -- old template model heights (studs) at record scale 1
 P.TRUNK, P.CROWN = "rbxassetid://10562881447", "rbxassetid://10562874217"
@@ -63,6 +70,9 @@ function P.part(kind: string, h: number)
 	q.Color = Color3.new(1, 1, 1)
 	pcall(function()
 		q.CollisionFidelity = Enum.CollisionFidelity.Box
+	end)
+	pcall(function()
+		q.RenderFidelity = Enum.RenderFidelity.Precise -- (24 Dec: Automatic drops leaf cards from ~40 studs)
 	end)
 	q.Size = P.MESH[kind].size * f
 	local sa = Instance.new("SurfaceAppearance")
@@ -182,6 +192,57 @@ function P.toddy()
 	old.Parent = b
 	nm.Parent = kit
 	return "toddy palm in, h " .. h
+end
+
+-- (24 Dec) every palm in the place from the v1 meshes to v2: same foot, turn and height; a placed coconut palm that stands
+-- off its model's pivot by the old sign mistake goes back onto it
+function P.v2()
+	local hold = Instance.new("Folder")
+	hold.Name = "PalmV2_tmp"
+	hold.Parent = SS
+	local new = {}
+	for kind in P.MESH do
+		local q = P.part(kind, P.MESH[kind].size.Y)
+		q.Parent = hold
+		q.CollisionFidelity = Enum.CollisionFidelity.Box
+		new[kind] = q
+	end
+	local n, moved, most = {}, 0, 0
+	for _, root in { RS.YgnKit.Templates, RS.RoadsideKit, workspace.Yangon1to1, SS } do
+		for i, q in root:GetDescendants() do
+			local v = q:IsA("MeshPart") and P.V1[q.MeshId]
+			if v then
+				local M = P.MESH[v.kind]
+				local f = q.Size.Y / v.h
+				local off = v.foot * q.Size.Y -- the foot, in the part's frame
+				local cf = q.CFrame
+				local foot = cf * off
+				local m = q.Parent
+				if m and m:IsA("Model") and m.PrimaryPart == nil then
+					local d = m.WorldPivot.Position - foot
+					local slip = Vector3.new(d.X, 0, d.Z).Magnitude
+					if math.abs(d.Y) < 1.5 and math.abs(slip - 2 * Vector3.new(off.X, 0, off.Z).Magnitude) < 0.4 then
+						foot += Vector3.new(d.X, 0, d.Z)
+						moved += 1
+						most = math.max(most, slip)
+					end
+				end
+				q:ApplyMesh(new[v.kind])
+				q.Size = M.size * f
+				q.CFrame = cf.Rotation + foot + cf:VectorToWorldSpace(M.centre * f)
+				if q:GetAttribute("C") then
+					q:SetAttribute("C", M.centre * f)
+					q:SetAttribute("S", q.Size)
+				end
+				n[v.kind] = (n[v.kind] or 0) + 1
+			end
+			if i % 20000 == 0 then
+				task.wait()
+			end
+		end
+	end
+	hold:Destroy()
+	return string.format("CocoPalm %d, CocoPalmT %d, ToddyPalm %d; %d put back on their spot (up to %.1f studs)", n.CocoPalm or 0, n.CocoPalmT or 0, n.ToddyPalm or 0, moved, most)
 end
 
 --[[ The 3D landmarks (Myanmar Plaza = Landmarks.MyanmarCentre, Sedona) carry their palms and broad trees baked into one

@@ -70,6 +70,9 @@ local function nearPart(sh)
 	quiet(q)
 	q.Material = Enum.Material.Plastic
 	q.CastShadow = true
+	-- (24 Dec) never Automatic: at a phone's quality level Roblox drops most leaf cards from ~40 studs and trees stand bare
+	-- (+2 to 5% triangles, no more draw calls: measured at Sule and Novotel)
+	q.RenderFidelity = Enum.RenderFidelity.Precise
 	local sa = Instance.new("SurfaceAppearance")
 	sa.ColorMap = B.ATLAS
 	sa.RoughnessMap = B.ROUGH
@@ -378,6 +381,26 @@ function B.undo()
 		end
 	end
 	return "the 27 Nov tree is back"
+end
+
+-- every near tree in the place to RenderFidelity Precise (see nearPart)
+function B.precise()
+	local n = 0
+	for _, root in { RS.YgnKit.Templates, workspace.Yangon1to1, SS } do
+		for i, q in root:GetDescendants() do
+			if q:IsA("SurfaceAppearance") and q.ColorMap == B.ATLAS and q.Parent:IsA("MeshPart") and q.Parent.RenderFidelity ~= Enum.RenderFidelity.Precise then
+				q.Parent.RenderFidelity = Enum.RenderFidelity.Precise
+				n += 1
+				if n % 10 == 0 then
+					task.wait()
+				end
+			end
+			if i % 20000 == 0 then
+				task.wait()
+			end
+		end
+	end
+	return n .. " trees set to Precise"
 end
 
 function B.done()
