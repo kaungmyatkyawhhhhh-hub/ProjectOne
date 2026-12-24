@@ -26,10 +26,10 @@ local PHONE = Pack.phone
 -- the car pictures: renders of our own debadged cars, see-through background, cut to the car (vault note "Myanmar City GUI
 -- - built" says which car, side and size). "" = not uploaded yet: a drawn icon stands there
 MenuShop.ART = {
-	starter = "", -- toyoka_ae86, white, front three-quarter facing right, 984 x 512
-	cash2x = "", -- lambrini_svj, orange, front three-quarter facing left, 910 x 438
-	doublepay = "", -- the taxi, white, from behind, 668 x 440
-	garage = "", -- nisun_r34, blue, front three-quarter facing right, 910 x 438
+	starter = "rbxassetid://87894453944545", -- toyoka_ae86, white, front three-quarter facing right, 984 x 512
+	cash2x = "rbxassetid://130363651908955", -- lambrini_svj, orange, front three-quarter facing left, 910 x 438
+	doublepay = "rbxassetid://98707549650724", -- the taxi, white, from behind, 668 x 440
+	garage = "rbxassetid://93955318565496", -- nisun_r34, blue, front three-quarter facing right, 910 x 438
 }
 local ART_ICON = { starter = "gift", cash2x = "cars", doublepay = "jobs", garage = "garage" }
 
