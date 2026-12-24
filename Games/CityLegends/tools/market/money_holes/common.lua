@@ -74,6 +74,7 @@ end
 -- the ctx Main.server gives its modules; cars[player], remotes[name], xp[userId]
 cars, remotes, xp, notes = {}, {}, {}, {}
 ctx = {
+	track = setmetatable({}, { __index = function() return function() end end }), -- (Analytics: does nothing here)
 	remote = function(_, name) remotes[name] = remotes[name] or { FireClient = function() end, FireAllClients = function() end, OnServerEvent = R.signal() } return remotes[name] end,
 	getCar = function(p) return cars[p] end,
 	isTowing = function() return false end,
