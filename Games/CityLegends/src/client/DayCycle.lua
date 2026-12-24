@@ -301,8 +301,11 @@ end
 -- Inside a building (on foot, or in a slow or parked car) the sun is turned down, as the roof would do: a roof overhead and something on at least
 -- three of four sides (a flyover, an awning or a bus shelter is open on two).
 local SIDES = { Vector3.new(150, 55, 0), Vector3.new(-150, 55, 0), Vector3.new(0, 55, 150), Vector3.new(0, 55, -150) }
+DayCycle.inside = false -- (the upgrade screen's own room says so itself)
 local function underRoof(cam: Camera): boolean
-	if Lighting.GlobalShadows then
+	if DayCycle.inside then
+		return true
+	elseif Lighting.GlobalShadows then
 		return false
 	end
 	-- (a driver has no walking character: the car is found by its name)

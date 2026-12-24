@@ -34,6 +34,7 @@ PackKit.IDS = {
 	sheet = "rbxassetid://107848686949045", -- ui_pack.png
 	icons = "rbxassetid://123121493652283", -- ui_icons.png
 	icons2 = "rbxassetid://106015518948989", -- ui_icons2.png
+	icons3 = "rbxassetid://92827040908184", -- ui_icons3.png
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
 	dialFace = "rbxassetid://122780179582596", -- ui_dial_face.png
@@ -134,9 +135,26 @@ local ICON: { [string]: { number } } = {
 	day = { 640, 128, 2 },
 	crate = { 768, 128, 2 },
 	flag = { 896, 128, 2 },
+	-- (the third sheet: ui_icons3.png)
+	engine = { 0, 0, 3 },
+	turbo = { 128, 0, 3 },
+	exhaust = { 256, 0, 3 },
+	gearbox = { 384, 0, 3 },
+	tyre = { 512, 0, 3 },
+	coil = { 640, 0, 3 },
+	feather = { 768, 0, 3 },
+	swap = { 896, 0, 3 },
+	flame = { 0, 128, 3 },
+	wing = { 128, 128, 3 },
+	steer = { 256, 128, 3 },
+	gauge = { 384, 128, 3 },
+	gem = { 512, 128, 3 },
+	crown = { 640, 128, 3 },
+	lock = { 768, 128, 3 },
+	sliders = { 896, 128, 3 },
 }
 local function iconSheet(cell: { number }): string
-	return if cell[3] == 2 then PackKit.IDS.icons2 else PackKit.IDS.icons
+	return if cell[3] == 3 then PackKit.IDS.icons3 elseif cell[3] == 2 then PackKit.IDS.icons2 else PackKit.IDS.icons
 end
 
 function PackKit.new(className: string, props: { [string]: any }?): any
