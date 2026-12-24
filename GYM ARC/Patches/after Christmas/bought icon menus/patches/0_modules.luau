@@ -1345,6 +1345,7 @@ local function feel(button: GuiButton)
 end
 local function tidy(item: Instance)
 	if mine(item) then return end
+	if item.Name == "Free" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Side" then item.TextYAlignment = Enum.TextYAlignment.Top end -- (Aura Roll on the smallest phone: clear of the buttons under it)
 	if item:IsA("GuiButton") then
 		feel(item)
 		if item.Name == "VsPlayer" and item.Parent then
@@ -1512,6 +1513,12 @@ end
 
 function Dress.Kit(Kit, Theme)
 	require(script.Parent.Motion).Start(Kit)
+	-- (a window on the tilted plate counts from the very top of the screen, a flat one from under Roblox's bar)
+	local under = Kit.UnderTopbar
+	function Kit.UnderTopbar(item, gap)
+		if not item:FindFirstAncestor("MenuPlate") then return under(item, gap) end
+		return math.max(0, (game:GetService("GuiService").TopbarInset.Max.Y + (gap or Kit.TopbarGap) - item.AbsolutePosition.Y) / Kit.Scale())
+	end
 	local you = game:GetService("Players").LocalPlayer
 	if you then
 		-- (Tilt needs Kit, and Kit is only being loaded now)
@@ -1656,9 +1663,13 @@ function Dress.Kit(Kit, Theme)
 	local function screen(item: Instance)
 		if mine(item) then return end
 		if item.Name == "Panel" and item.Parent and item.Parent.Name == "StoryCard" then boxed(item, 66, C.Red) end
+		if item:IsA("GuiButton") and not item:GetAttribute("GlowKind") and item:FindFirstAncestor("StoryCard") then -- (the fight is the one green button, the X is red like everywhere)
+			if item.Name == "Wrestle" then item:SetAttribute("GlowKind", "primary") Theme.SetButtonStyle(item, "Red")
+			elseif item.Name == "Close" then item:SetAttribute("GlowKind", "close") Theme.SetButtonStyle(item, "Red") end
+		end
 		if item.Name == "Card" and item:FindFirstAncestor("ArmResult") then
 			local title = item:FindFirstChild("Title")
-			boxed(item, 46, if title and string.find(title.Text, "lose") then C.Red elseif title and title.Text == "Draw" then C.Blue else C.Green)
+			boxed(item, 38, if title and string.find(title.Text, "lose") then C.Red elseif title and title.Text == "Draw" then C.Blue else C.Green)
 			tidy(item)
 			return
 		end
@@ -1732,6 +1743,14 @@ function Dress.Kit(Kit, Theme)
 		item:SetAttribute("Dressed", true)
 		local fix = if SCREENS[item.Name] then screen else words
 		for _, d in ipairs(item:GetDescendants()) do task.spawn(fix, d) end
+		if item.Name == "StoryMarker" then -- (the next boss's name in the world: outlined words, no plate)
+			for _, d in ipairs(item:GetDescendants()) do
+				if d:IsA("Frame") then
+					d.BackgroundTransparency = 1
+					if d.Name == "SteelFace" then d.Visible = false end
+				elseif d:IsA("UIStroke") and not d.Parent:IsA("TextLabel") then d.Enabled = false end
+			end
+		end
 		item.DescendantAdded:Connect(function(d) task.defer(function() if d.Parent then fix(d) end end) end)
 	end
 	if gui then
