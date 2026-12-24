@@ -104,7 +104,7 @@ function More.Start(ctx)
 	end
 
 	local api
-	api = M.Window(modal, { name = "More", title = "More", art = "more",
+	api = M.Window(modal, { name = "More", title = "More", art = "more", color = "Green",
 		key = function()
 			local out = {}
 			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end
@@ -121,7 +121,7 @@ function More.Start(ctx)
 					item.fn()
 					api.refresh()
 				end)
-				M.Tint(face, item.color)
+				M.Tint(face, item.color, nil, w, 108)
 				M.Icon(face, item.art, w / 2 - 42, -12, 84, { ImageTransparency = if item.off then 0.55 else 0 })
 				M.Text(face, item.word, if cols == 7 then 19 else 22, 4, 80, w - 8)
 				if item.dot then M.Dot(face, w - 17, -8, if (item.count or 0) > 0 then tostring(math.min(item.count, 99)) else nil) end

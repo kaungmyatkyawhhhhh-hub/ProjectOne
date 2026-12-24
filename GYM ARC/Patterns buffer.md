@@ -2,6 +2,7 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | a drawing had no room for Roblox's own phone buttons, so its title cannot stand where it was drawn; put the real top bar in a drawing before showing it | drawn without the real screen
 - 24 Dec | gui-modern | computed where the tilted X was and clicked there, so the test passed while a player's click missed (the X fled from the mouse). Click where a player clicks | test follows the code, not the player
 - 24 Dec | gui-modern | my offline stand-in had the same wrong idea of the notch as the code, so both agreed and the Shop tabs sat under the microphone | stand-in copies the mistake
 - 24 Dec | gui-modern | compared "flat" and "tilted" colours with the window tilted both times; prove the two pictures differ first | comparison without a control

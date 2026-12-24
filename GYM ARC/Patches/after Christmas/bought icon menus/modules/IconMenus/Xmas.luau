@@ -8,13 +8,14 @@ Xmas.Tabs = { { id = "Calendar", text = "Days", art = "calendar" }, { id = "Rewa
 -- ctx: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
 function Xmas.Start(ctx)
 	local GIFT = { "gift_red", "gift_blue", "gift_green", "gift_purple" }
+	if M.Skin() then M.OldFrame(ctx.modal, "Red") end
 	local api
 	local function ready(): number
 		local n = 0
 		for day = 1, ctx.days do if ctx.state(day) == "ready" then n += 1 end end
 		return n
 	end
-	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
+	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", color = "Red", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
 		old = function() return ctx.tab() ~= "Calendar" end,
 		pick = function(id)
 			ctx.openTab(id)
@@ -35,7 +36,7 @@ function Xmas.Start(ctx)
 				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
 				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, if hot then C.Green else C.Blue, hot, if state == "claimed" then nil else function()
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
-				end)
+				end, { calm = not hot, at = { 43, 24 } })
 				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
 				M.Text(face, tostring(day), 17, 7, 6, 40, nil, LEFT)
 				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
@@ -47,7 +48,7 @@ function Xmas.Start(ctx)
 				word.Size = UDim2.new(1, -8, 0, 50)
 			end
 			local state = ctx.state(ctx.days)
-			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true)
+			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true, nil, { at = { 133, 88 } })
 			M.Text(last, tostring(ctx.days), 46, 14, 10, 90, nil, LEFT)
 			M.Icon(last, "gifts", 58, 14, 150)
 			M.Text(last, ctx.prize, 29, 8, 166, 250, C.Sky)

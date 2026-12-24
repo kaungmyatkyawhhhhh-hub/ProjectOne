@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (offline): the bright menu look is one switch over v4841 (gui-modern)
+- **Decision:** `IconSkin` changes only the drawing in `UI/IconMenus`; places stay the same. In the Shop a PC gets the same window as a phone, bigger. Coin cards are purple.
+- **Reason:** one file to change after the owner's answer, and off must be exactly v4841. Gold coins on a gold card disappear.
+- **Where:** `Patches/after Christmas/bought icon menus/` (patch 8), `Config/IconArt` Shape.
+- **Checked:** offline: off = 0 of 16,708 pieces different; on = 7 screen sizes, every button tapped. Not in Studio.
+- **Don't:** draw a card or button in Shop, Items, Daily, More, Xmas or Walk; don't turn it on before the owner's yes and the three uploads.
+
 ## 24 Dec 2026 (v4841): a tilted window turns round the place under the mouse (gui-modern)
 - **Decision:** the button you point at stays where it is, the far side sinks. All seven switches on at once (owner: "get it in the game, i dont want one at a time").
 - **Reason:** in the first version the side you point at sank, and the X slid about 180 px away from the mouse, so a click on it missed. The film the owner saw still shows that first direction.

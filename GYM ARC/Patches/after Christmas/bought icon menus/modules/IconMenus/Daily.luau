@@ -21,11 +21,11 @@ end
 function Daily.Start(ctx)
 	local function gifts(stage, api)
 		local days, today, claimed = ctx.days(), ctx.state()
-		M.Text(stage, "Miss 2 days = back to day 1!", 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
+		M.Hint(stage, "Miss 2 days = back to day 1!", api.tabsEnd)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
-		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed)
+		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed, nil, { calm = claimed })
 		M.Text(card, if claimed then "Tomorrow" else "Today", 28, 6, 12, 194)
 		if show == 7 then
 			local _, picture = ctx.trainer()
@@ -52,7 +52,7 @@ function Daily.Start(ctx)
 				local got = day < today or (day == today and claimed)
 				local d = days[day]
 				local extra = d.item or (if d.dna > 0 then "dna" else nil)
-				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue)
+				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue, nil, nil, { calm = got })
 				M.Text(c, tostring(day), 24, 10, 9, 60, nil, LEFT)
 				local clear = { ImageTransparency = if got then 0.45 else 0 }
 				if extra then
@@ -64,21 +64,21 @@ function Daily.Start(ctx)
 				M.Text(c, ctx.short(d.coins), 24, 4, 116, 108, C.Coin)
 			end
 		end
-		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, C.Gold)
+		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, if M.Skin() then C.Orange else C.Gold)
 		local s = ctx.streak()
 		M.Text(streak, tostring(s), 62, 4, 22, 108)
 		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
 		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
 		local name, picture = ctx.trainer()
 		if show == 7 then -- (day 7 is the big card today: its place shows day 6)
-			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green)
+			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green, nil, nil, { calm = true })
 			M.Text(six, "6", 38, 12, 10, 60, nil, LEFT)
 			M.Icon(six, "coins", 28, 62, 150, { ImageTransparency = 0.45 })
 			M.Icon(six, "check", 58, 92, 90)
 			M.Text(six, ctx.short(days[6].coins), 42, 8, 234, 190, C.Coin)
 			return
 		end
-		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed))
+		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
 		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
 		M.Icon(last, if picture ~= "" then picture else "whistle", 23, 34, 160)
 		M.Text(last, name, 25, 14, 192, 178, C.Coin)
@@ -88,7 +88,7 @@ function Daily.Start(ctx)
 	end
 	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
 	local function workout(stage, api)
-		M.Text(stage, "New in " .. ctx.left(), 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
+		M.Hint(stage, "New in " .. ctx.left(), api.tabsEnd)
 		local re = ctx.reroll()
 		for i, task in ipairs(ctx.tasks()) do
 			local y = 66 + (i - 1) * 78
@@ -99,13 +99,12 @@ function Daily.Start(ctx)
 					ctx.go(i)
 				end
 				api.refresh()
-			end)
+			end, { calm = done, at = { 40, 35 } })
 			local clear = { ImageTransparency = if done then 0.5 else 0 }
 			M.Icon(card, task.art, 8, 3, 64, clear)
 			M.Text(card, Daily.Short(task.text), 21, 84, 11, 306, if done then C.Quiet else nil, LEFT)
-			local track, set = require(script.Parent.Parent.Glow).Bar(card, C.Green, { Position = UDim2.fromOffset(84, 41), Size = UDim2.fromOffset(212, 19) }, 19)
+			local _, set = M.Bar(card, C.Green, 84, 41, 212, 19)
 			set(if done or ready then 1 else task.share)
-			track.Name = "Bar"
 			if ready or done then
 				M.Text(card, if ready then "Get!" else "Done!", 25, 304, 36, 88, if ready then Color3.fromHex("#7DFFB0") else C.Quiet)
 			else
@@ -116,7 +115,7 @@ function Daily.Start(ctx)
 			if task.item then M.Icon(card, task.item, 498, 9, 54, clear) end
 		end
 		local bonus = ctx.bonus()
-		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil)
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil, { calm = bonus.taken })
 		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then
@@ -128,12 +127,11 @@ function Daily.Start(ctx)
 		else M.Text(card, if bonus.taken then "Done!" else bonus.done .. " / " .. bonus.of, 19, 8, 165, 214) end
 		local week = ctx.week()
 		if week then
-			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange)
+			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange, nil, nil, { at = false, calm = week.done })
 			M.Icon(face, "trophy", 6, 2, 40)
 			M.Text(face, if week.done then "Week goal: done!" else week.text, 17, 50, if week.done then 15 else 7, 162, nil, LEFT)
 			if not week.done then
-				local track, set = require(script.Parent.Parent.Glow).Bar(face, C.Orange, { Position = UDim2.fromOffset(50, 29), Size = UDim2.fromOffset(168, 10) }, 10)
-				track.Name = "Bar"
+				local _, set = M.Bar(face, C.Orange, 50, 29, 168, 10)
 				set(week.share)
 			end
 		end
@@ -146,7 +144,7 @@ function Daily.Start(ctx)
 		end
 	end
 	local api
-	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
+	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", color = "Red", hint = true, tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
 		tab = ctx.tab, pick = function(id)
 			ctx.pickTab(id)
 			api.refresh()

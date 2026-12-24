@@ -1,5 +1,6 @@
 # python look.py <json folder> <out folder> <icon folders...>: draws every screen draw.luau made and measures it: words that shrink or are cut, buttons under 44 px, things outside the screen, buttons on top of each other
-import json, sys, glob, os, io
+import json, sys, glob, os, io, math, re
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageColor
 src, out, icons = sys.argv[1], sys.argv[2], sys.argv[3:]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,26 @@ def wraps(t, size, w):
             else: line = (line + ' ' + word).strip()
         rows.append(line)
     return rows
+def grad(im, g, color):
+    # colour x UIGradient (colour and transparency along its angle) x the picture's own alpha
+    w, h = im.size; a = np.asarray(im).astype(float); t = math.radians(g['turn'] if g else 0); y, x = np.mgrid[0:h, 0:w]
+    c = np.array(ImageColor.getrgb('#' + color)) / 255; a[..., :3] *= c
+    if g:
+        p = ((x - w / 2) * math.cos(t) + (y - h / 2) * math.sin(t)) / max(1, abs(w * math.cos(t)) + abs(h * math.sin(t))) + .5
+        at = [q[0] for q in g['colors']]; cs = [ImageColor.getrgb('#' + q[1]) for q in g['colors']]
+        for i in range(3): a[..., i] *= np.interp(p, at, [q[i] / 255 for q in cs])
+        a[..., 3] *= 1 - np.interp(p, [q[0] for q in g['clear']], [q[1] for q in g['clear']])
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+def nine(src, mid, k, w, h):
+    # Roblox's 9-slice: the corners keep their size (x k), the middle stretches
+    out = Image.new('RGBA', (max(1, w), max(1, h))); W, H = src.size; k = min(k, w / max(1, mid[0] + W - mid[2]), h / max(1, mid[1] + H - mid[3]))
+    xs, ys = [0, mid[0], mid[2], W], [0, mid[1], mid[3], H]; l, t, rr, b = [round(v * k) for v in (mid[0], mid[1], W - mid[2], H - mid[3])]
+    xd, yd = [0, l, w - rr, w], [0, t, h - b, h]
+    for i in range(3):
+        for j in range(3):
+            sw, sh = xd[i + 1] - xd[i], yd[j + 1] - yd[j]
+            if sw > 0 and sh > 0: out.paste(src.crop((xs[i], ys[j], xs[i + 1], ys[j + 1])).resize((sw, sh), Image.BILINEAR), (xd[i], yd[j]))
+    return out
 cache = {}
 def pic(name):
     if name not in cache:
@@ -37,7 +58,16 @@ for f in sorted(glob.glob(src + '/*_*.json')):
     d = json.load(open(f)); name = os.path.basename(f)[:-5]; W, H = d['w'], d['h']
     if name == 'glow': continue
     im = Image.new('RGBA', (round(W), round(H)), '#3a4250'); taps = []; words = []
+    # (what is drawn first: Roblox goes by ZIndex among the children of one parent)
+    kids = {}; order = []; stack = []
     for it in d['items']:
+        while stack and stack[-1]['depth'] >= it['depth']: stack.pop()
+        (stack[-1].setdefault('kids', []) if stack else order).append(it); stack.append(it)
+    flat = []
+    def put(l):
+        for it in sorted(l, key=lambda q: q.get('z', 1)): flat.append(it); put(it.get('kids', []))
+    put(order)
+    for it in flat:
         x, y, w, h = it['x'], it['y'], it['w'], it['h']; leaf = it['path'].split('/')[-1]
         c = it.get('clip')
         lay = Image.new('RGBA', im.size); dr = ImageDraw.Draw(lay); box = [x, y, x + max(w, 1), y + max(h, 1)]
@@ -49,7 +79,28 @@ for f in sorted(glob.glob(src + '/*_*.json')):
                 ox = min(t[1] + t[3], x + w - q) - max(t[1], x + q); oy = min(t[2] + t[4], y + h - q) - max(t[2], y + q)
                 if ox > 1.5 and oy > 1.5 and t[5] == it.get('clip'): note('covered word', name, f'"{t[0]}" by {it["path"].split("/")[-2]} {ox:.0f}x{oy:.0f}')
         if it.get('back'): dr.rectangle(box, fill=col(it['back'], it['backClear']))
-        if img and art and w > 0 and h > 0:
+        shape = 'shape_' in (img or ''); round_ = it.get('round')
+        if shape or (img and it.get('grad') and art == 'solid'):
+            n = img.split('/')[-1]; W1, H1 = max(1, round(w)), max(1, round(h))
+            p = Image.open(os.path.join(icons[0], n + '.png')).convert('RGBA') if shape else Image.new('RGBA', (160, 160), 'white')
+            if it['scale'] == 'Slice': q = nine(p, [int(float(v)) for v in re.findall(r'[-\d.]+', it['mid'])], it['slice'], W1, H1)
+            elif it['scale'] == 'Tile':
+                s = max(1, it['tile']); q = Image.new('RGBA', (W1, H1)); dot = p.resize((round(s),) * 2, Image.LANCZOS)
+                for gx in range(0, W1, 1):
+                    if gx * s >= W1: break
+                    for gy in range(0, H1):
+                        if gy * s >= H1: break
+                        q.paste(dot, (round(gx * s), round(gy * s)))
+            else:
+                a, b, c1, d1 = it['rect']
+                if a < -.6 or b < -.6 or a + c1 > 1024.6 or b + d1 > 1024.6: note('outside its picture', name, f'{leaf} {it["rect"]}')
+                q = p.crop((round(a), round(b), round(a + c1), round(b + d1))).resize((W1, H1), Image.LANCZOS)
+            q = grad(q, it.get('grad'), it['color'])
+            A = np.asarray(q.getchannel('A')).astype(float) * (1 - it['clear'])
+            if round_:
+                m = Image.new('L', q.size); ImageDraw.Draw(m).rounded_rectangle([0, 0, W1 - 1, H1 - 1], round_[1] + round_[0] * min(W1, H1), fill=255); A *= np.asarray(m) / 255
+            q.putalpha(Image.fromarray(A.astype(np.uint8))); lay.paste(q, (round(x), round(y)))
+        elif img and art and w > 0 and h > 0:
             if it.get('slice') and art in ('panel', 'ring', 'halo', 'green', 'red', 'ember'):
                 k = it['slice'] * 2; p = 30 * k; b = [x + p, y + p, x + w - p, y + h - p]; r = 16 * k
                 if b[2] > b[0] and b[3] > b[1]:
@@ -83,7 +134,7 @@ for f in sorted(glob.glob(src + '/*_*.json')):
             for i, r in enumerate(rows):
                 rw = width(r, real); tx = x if it['align'] == 'Left' else x + w - rw if it['align'] == 'Right' else x + (w - rw) / 2
                 ty = y + (h - len(rows) * real) / 2 + i * real + real * .5
-                dr.text((tx, ty), r, font=font(real / 1.219), fill=col(it['color'], it['clear']), anchor='lm', stroke_width=0 if it['color'].lower() in ('12151c', '0f1115', '101216') else 1, stroke_fill=(10, 12, 18, 200))
+                dr.text((tx, ty), r, font=font(real / 1.219), fill=col(it['color'], it['clear']), anchor='lm', stroke_width=round(real * it['edge'][1]) if it.get('edge') else 0 if it['color'].lower() in ('12151c', '0f1115', '101216') or it.get('ink', ['', 0])[1] >= 1 else 1, stroke_fill=(11, 13, 18, 255) if it.get('edge') else (10, 12, 18, 200))
             if c is None and (x < -1 or x + w > W + 1 or y < -4 or y + h > H + 4): note('outside', name, f'word "{t}"')
         if c:
             m = Image.new('L', im.size); ImageDraw.Draw(m).rectangle([c[0], c[1], c[0] + c[2], c[1] + c[3]], fill=255); lay = Image.composite(lay, Image.new('RGBA', im.size), m)
