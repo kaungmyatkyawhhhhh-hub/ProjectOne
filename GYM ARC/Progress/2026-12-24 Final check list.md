@@ -5,6 +5,20 @@ Scripts to paste: `GYM ARC/Tools/final_check/` (1 to 5; compiled offline, not ru
 
 **Blocker** = can't go on, loses progress or coins, a body that vanishes or breaks, a wrong product or price, a script error that repeats, text or a button that stops the first ten minutes. All else goes to the fix list, not in the verdict.
 
+## FIRST in the final check: every spawn (v4822 is new code; coordinator, 24 Dec)
+On film. Way out if it fails: attribute `Off = true` on `ReplicatedStorage.Shared.DressedFirst` (body-limbs or the coordinator does it, then everybody rejoins); details in `Patches/2026-12-24 dressed at spawn`.
+
+| # | Look at | Good when |
+|---|---|---|
+| S1 | First join, from the tap on Play | body there within about 1 s, dressed, stays |
+| S2 | Three respawns: plain, with gold, from a machine during a lift | the same each time; `Spawn(print, 12)` says PASS SPAWN |
+| S3 | A growth spurt | body never gone for good, dressed |
+| S4 | S1 and S2 once more on the phone at graphics 1 | the same |
+| S5 | After each: every body part of the player has Transparency 0 five seconds later (read by script) | none left at 1, except the root part and what a glove hides |
+| S6 | Second player joining while pictures load | **I can't:** a two-player test opens extra Studio windows, not allowed for me. Say so; it goes on the owner's 5-minute phone check. What I can do in my own Play: a copy of the body without clothes, given to the module, dressed later: must become visible |
+
+Known rare case, shown offline only: a body that streams out while hidden and comes back stays invisible (phones short of memory). `Tools/final_check/offline_body_leaves_while_hidden.luau`, one-line fix sent to body-limbs.
+
 ## Recheck of the lifting screen, v4809 or later (first thing, about 5 minutes)
 Since v4812 the lifting screen is ON for real, so `TestLift` is not needed. Edit: device `samsung_galaxy_a06`, `DarkOutfit` if it is not on yet; new player first. Way back if it blocks: `Lift = false` in Config/GlowUI and save (menus does that, not me). Taps: x = from the display's left edge, y = from the display's top minus 58. Never tap Auto: without the pass it opens a Robux window. Outcome = the yes or no for the lifting screen.
 
