@@ -681,7 +681,7 @@ function CarBuilder.build(spec: Cars.CarSpec, options: BuildOptions?): Model
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromScale(1, 1)
 		t.Font = Enum.Font.GothamBlack
-		t.Text = "CITY LEGENDS"
+		t.Text = "MYANMAR CITY"
 		t.TextColor3 = Color3.new(1, 1, 1)
 		t.TextScaled = true
 		t.Parent = bg

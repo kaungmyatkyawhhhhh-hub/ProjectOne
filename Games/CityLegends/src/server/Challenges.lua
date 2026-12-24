@@ -501,7 +501,7 @@ local function leaderboard(kit: any, parent: Instance)
 	title.BackgroundColor3 = YELLOW
 	title.BorderSizePixel = 0
 	title.Font = Enum.Font.GothamBlack
-	title.Text = "CITY LEGENDS  ·  LEADERBOARD"
+	title.Text = "MYANMAR CITY  ·  LEADERBOARD"
 	title.TextScaled = true
 	title.TextColor3 = INK
 	title.Parent = bg

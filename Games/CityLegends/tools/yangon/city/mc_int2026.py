@@ -613,13 +613,13 @@ def wall_e(grp, y0, y1, z0, z1, x=EX):
     quad(grp, (x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1), (-1, 0, 0))
 
 
-def oak_door(y, x=EX, w=3.4, h=7.4, slit=False):
-    """A flush oak door in the east wall: frame, leaf, steel handle; slit = the tall vision panel."""
+def oak_door(y, x=EX, w=3.4, h=7.4, slit=False, hand=-1):
+    """A flush oak door in the east wall: frame, leaf, steel handle (hand = its side along y); slit = the tall vision panel."""
     box("FOK", x - 0.1, y - w / 2 - 0.12, 0.06, 0.2, 0.24, h + 0.24, faces=("-x", "+y", "-y"))
     box("FOK", x - 0.1, y + w / 2 + 0.12, 0.06, 0.2, 0.24, h + 0.24, faces=("-x", "+y", "-y"))
     box("FOK", x - 0.1, y, h + 0.06, 0.2, w, 0.24, faces=("-x", "bottom", "top"))
     quad("OKC", (x - 0.07, y - w / 2, 0.06), (x - 0.07, y + w / 2, 0.06), (x - 0.07, y + w / 2, h + 0.06), (x - 0.07, y - w / 2, h + 0.06), (-1, 0, 0))
-    box("SPS", x - 0.24, y - w / 2 + 0.45, 3.0, 0.12, 0.12, 1.5)
+    box("SPS", x - 0.24, y + hand * (w / 2 - 0.45), 3.0, 0.12, 0.12, 1.5)
     if slit:
         quad("BPN", (x - 0.13, y + 0.5, 3.0), (x - 0.13, y + 0.95, 3.0), (x - 0.13, y + 0.95, 6.4), (x - 0.13, y + 0.5, 6.4), (-1, 0, 0))
 
@@ -1100,23 +1100,26 @@ def lobby(base, fs):
         for z0, z1, grp in cuts:
             quad(grp, (EX - da, ya, z0), (EX - db, yb, z0), (EX - db, yb, z1), (EX - da, ya, z1), (-1, 0, 0))
     wall_e("SKS", -164, -148, 0.06, SK, EX - 0.52)
+    for y, s_ in ((-148, 1), (-164, -1)):                                 # the fold stands proud of the oak: close its two ends
+        quad("SKS", (EX - 0.52, y, 0.06), (EX, y, 0.06), (EX, y, SK), (EX - 0.52, y, SK), (0, s_, 0))
+        quad("MWV", (EX - 0.45, y, SK), (EX, y, SK), (EX, y, ZT), (EX - 0.45, y, ZT), (0, s_, 0))
     for k in range(4):
         vase(EX - 2.3, -161.4 + 3.6 * k, rng)
-    # the oak wall with slats, two doors, the screen and three lozenges
+    # the oak wall, read left to right off the clips (-1pLVzY4nZM, 2lNMZKxLO98): the screen, a blue diamond, the door with the
+    # glass slit, a slatted strip with the red alarm over it, the second door, the purple diamond high, a blue one lower
     wall_e("OKW", -148, -132, 0.06, ZT)
     slats(EX, -148, -132.4, 8.9, ZT - 0.02)
-    for a, b in ((-148, -143.6), (-137.4, -132.4)):
+    for a, b in ((-148, -143.65), (-140.65, -139.65), (-136.65, -132.4)):
         slats(EX, a, b, SK, 2.9)
-    wall_e("SKS", -148, -143.4, 0.06, SK, EX - 0.24)
-    wall_e("SKS", -137.4, -132, 0.06, SK, EX - 0.24)
-    oak_door(-139.3, slit=True)
-    oak_door(-142.0 + 0.2, w=2.6)
-    tv(EX, -134.3, 4.4, 2.2, 1.35, (-1, 0))
-    lozenge(-136.9 + 0.1, 6.0, 1.45, "LZB")
-    lozenge(-143.9, 7.2, 1.35, "LZP")
-    lozenge(-146.4, 5.4, 1.35, "LZB")
-    for z in (6.6, 7.3):
-        box("PR1", EX - 0.1, -140.95 + 0.2, z, 0.2, 0.4, 0.4)
+        wall_e("SKS", a, -132 if b == -132.4 else b, 0.06, SK, EX - 0.24)
+    oak_door(-138.15, w=2.4, slit=True)
+    oak_door(-142.15, w=2.4, hand=1)
+    tv(EX, -133.3, 4.4, 1.7, 1.05, (-1, 0))
+    lozenge(-135.45, 6.0, 1.1, "LZB")
+    lozenge(-144.75, 7.2, 1.1, "LZP")
+    lozenge(-146.85, 5.4, 1.1, "LZB")
+    for z in (7.85, 8.35):
+        box("PR1", EX - 0.1, -140.15, z, 0.2, 0.32, 0.32)
     # the lift lobby: three steel doors in oak frames on its south side, white marble piers with light strips
     zl = 13.2
     ys = -132.0

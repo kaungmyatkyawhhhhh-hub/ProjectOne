@@ -1,5 +1,5 @@
 --[[
-	Cutscene (client) - "CITY LEGENDS" intro, directed like a car commercial.
+	Cutscene (client) - "MYANMAR CITY" intro, directed like a car commercial.
 
 	SHOT LIST (real seconds)
 	  1  0.0 - 4.0   Aerial: slow orbit past the Legends Tower crown and its
@@ -515,7 +515,7 @@ function Cutscene.play()
 				titleShownAt = t
 				UI.whiteFlash(0.35, 0.6)
 				Audio.boom(0.75)
-				UI.cinematicTitle("CITY LEGENDS", "CUT UP  ·  GET PAID  ·  BECOME A LEGEND")
+				UI.cinematicTitle("MYANMAR CITY", "CUT UP  ·  GET PAID  ·  BECOME A LEGEND")
 			end
 		end
 

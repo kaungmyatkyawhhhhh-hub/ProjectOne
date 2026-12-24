@@ -129,7 +129,7 @@ local function legendsTower(kit: any, parent: Instance, cx: number, cz: number, 
 		end
 		y = y1 + 2
 	end
-	logoBand(kit, model, cx, cz, w, y + 6, "CITY LEGENDS")
+	logoBand(kit, model, cx, cz, w, y + 6, "MYANMAR CITY")
 	-- glass crown pyramid
 	local cy = y + 12
 	for k, cw in { 46, 32, 18 } do

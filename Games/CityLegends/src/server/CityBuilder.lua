@@ -256,7 +256,7 @@ local SHOP_NAMES = {
 	"TACOS", "VINYL", "LOUNGE", "BOBA", "GARAGE", "TUNING", "DONUTS",
 }
 local BILLBOARDS = {
-	"CITY LEGENDS", "DRIVE FAST\nLIVE LEGEND", "VORTEX V10", "NIGHT RUN", "ECLIPSE JX", "KAIZEN RZ",
+	"MYANMAR CITY", "DRIVE FAST\nLIVE LEGEND", "VORTEX V10", "NIGHT RUN", "ECLIPSE JX", "KAIZEN RZ",
 	"MIDNIGHT FM 98.7", "NEON NIGHTS", "NOCTURNE V12", "CUT UP\nGET PAID",
 }
 
@@ -1142,7 +1142,7 @@ local function cityLegendsSign(parent: Instance, pos: Vector3, width: number, he
 		label.Size = UDim2.fromScale(0.9, 0.62)
 		label.Position = UDim2.fromScale(0.05, 0.12)
 		label.Font = Enum.Font.GothamBlack
-		label.Text = "CITY LEGENDS"
+		label.Text = "MYANMAR CITY"
 		label.TextScaled = true
 		label.TextColor3 = Color3.new(1, 1, 1)
 		label.Parent = frame
@@ -1318,7 +1318,7 @@ buildLoop = function(hwy: Instance)
 	gantry(loop, LOOP_C - 700, "DOWNTOWN  →  NEXT EXIT", "KEEP RIGHT")
 	gantry(loop, LOOP_C - 140, "EXIT  →  DOWNTOWN")
 	for k = 0, 3 do
-		gantry(loop, k * (side + arc) + side + arc + 300, "LEGENDS LOOP", if k % 2 == 0 then "CITY LEGENDS 8 KM" else "NIGHT RUN  →")
+		gantry(loop, k * (side + arc) + side + arc + 300, "LEGENDS LOOP", if k % 2 == 0 then "MYANMAR CITY 8 KM" else "NIGHT RUN  →")
 	end
 end
 

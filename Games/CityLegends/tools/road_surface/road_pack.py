@@ -106,6 +106,8 @@ def write(work, stem, cells):
         U = None if all(u is None for _, _, u in parts) else np.concatenate([u for _, _, u in parts])
         for k in range(0, len(T), MAX_TRIS):
             w = weld(T[k:k + MAX_TRIS], None if C is None else C[k:k + MAX_TRIS], None if U is None else U[k:k + MAX_TRIS])
+            if not len(w[4]):   # only slivers narrower than SNAP
+                continue
             lo, hi = w[0].min(0), w[0].max(0)
             assert (hi - lo).max() <= 2048, (kind, cell, hi - lo)
             named.append((code(kind, '%ss%d' % (cell, k // MAX_TRIS), tuple((lo + hi) / 2), tuple(np.maximum(hi - lo, 0.05))), (lo + hi) / 2, w))
