@@ -41,6 +41,8 @@ for f in sorted(glob.glob('src/**/*.lua', recursive=True)):
     if best.get(k) == (len(b), ck(b)):
         continue
     if k not in best:
+        if ' ' in args[0] and short not in opt('--new'):
+            continue # (a list was given and this one isn't in it: server/Guide is not client/Guide)
         send.append(f + '@4b825dc642cb6eb9a060e54bf8d69288fbee4904') # (the empty tree: a new script)
         continue
     for c in subprocess.run(['git', 'log', '-60', '--format=%h', '--', f], capture_output=True, text=True).stdout.split():

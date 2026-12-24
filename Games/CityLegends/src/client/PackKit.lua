@@ -1639,7 +1639,7 @@ function PackKit.isUp(): boolean
 end
 -- the middle of the open window's title bar, px of the whole screen (nil: no window of the kit)
 function PackKit.headAt(): Vector2?
-	local bar = PackKit.isUp() and PackKit.last:FindFirstChild("Bar")
+	local bar = PackKit.last and PackKit.last:IsDescendantOf(me) and PackKit.last:FindFirstChild("Bar")
 	return if bar then seen(bar, bar.AbsolutePosition + bar.AbsoluteSize / 2) else nil
 end
 
