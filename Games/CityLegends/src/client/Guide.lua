@@ -292,6 +292,12 @@ local function tick()
 		end
 		return
 	end
+	-- (24 Dec) another job was picked: no delivery hints until it is quit
+	local tag = Players.LocalPlayer:GetAttribute("JobTag")
+	if type(tag) == "string" and not string.find(tag, "Delivery", 1, true) then
+		hide()
+		return
+	end
 	-- (step 4 "paid" is the server's: a delivery that pays notes "jobs"; a late one doesn't)
 	local drop = Activities.getTarget()
 	local name = dropName(drop)
