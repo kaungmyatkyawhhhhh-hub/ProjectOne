@@ -301,12 +301,12 @@ local function buildFrom(list: { Model }, rng: Random, pick: Model?): Model?
 		ready[template] = done
 	end
 	local car = done:Clone()
-	-- (2026-11-19) its number plate: private black, a share of Probox / small cars as red taxis
+	-- (2026-11-19) its number plate: private black; a Probox has the taxi sign on its roof, so always red; a share of the others too
 	local plate = car:FindFirstChild("PlateText")
 	local sg = plate and plate:FindFirstChildOfClass("SurfaceGui")
 	if sg then
 		local e = TrafficMix.byName[template.Name]
-		local taxi = e ~= nil and not e.rare and rng:NextNumber() < (if e.id == "probox" then 0.5 else 0.12)
+		local taxi = e ~= nil and not e.rare and rng:NextNumber() < (if e.id == "probox" then 1 else 0.12)
 		Plates.draw(sg, if taxi then Plates.taxi(rng) else Plates.roll(rng), if taxi then "taxi" else "private")
 	end
 	-- livery: the parts marked TrafficPaint take one of the car's colours (TrafficMix)
