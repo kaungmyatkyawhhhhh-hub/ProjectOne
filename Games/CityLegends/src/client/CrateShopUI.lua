@@ -355,6 +355,7 @@ function CrateShopUI.open(under, still)
 		return
 	end
 	busy = true
+	CrateOpening.preload() -- (the container of the opening loads while the player looks at the crates)
 	local r = ask("state")
 	busy = false
 	if not (r and r.ok) then

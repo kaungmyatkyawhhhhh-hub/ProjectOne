@@ -3,7 +3,7 @@
 -- at = { x, y, w, h } in the sheet: the three containers, Car = the dark car of the "?" tiles (all in their own colours),
 -- Glow, Flare, Spill (light on the ground), Dust and Spark are white: tint them
 return {
-	sheet = "rbxassetid://100724520191596",
+	sheet = "rbxassetid://74059688495978",
 	at = {
 		Basic = { 0, 0, 512, 332 },
 		Premium = { 512, 0, 512, 332 },
@@ -32,4 +32,9 @@ return {
 	},
 	hinge = { 3.53, 0.2 },
 	room = { 0.62, -20 },
+	-- the opening's surfaces (MaterialVariants): painted steel, and our wet concrete (tools/market/container/WetFloor.luau
+	-- makes it in the place). sky = the lamps that paint and glass mirror there, a sky of our own (wet_floor.py)
+	steel = "YgnSteelPainted",
+	floor = "CrateWetConcrete",
+	sky = { up = "rbxassetid://127006218364368", side = "rbxassetid://105331256429489", down = "rbxassetid://78315596455636" },
 }

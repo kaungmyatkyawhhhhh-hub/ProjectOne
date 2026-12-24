@@ -242,13 +242,14 @@ function MarketKit.picture(parent, id, x, y, w, h, color)
 	return new("ImageLabel", { BackgroundTransparency = 1, Image = id, ImageColor3 = color or WHITE, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
 end
 
--- a car of the game as a light model, standing on y 0 with its nose to -Z (nil when it can't be made). It takes a moment
-function MarketKit.carModel(id)
-	local ok, m = pcall(CarBuilder.build, Cars.get(id), { anchored = true, interior = false, lite = true })
+-- a car of the game, standing on y 0 with its nose to -Z (nil when it can't be made). It takes a moment. A light model,
+-- or full: the whole car as it drives in the world (cabin, glass, lamps, badge covers)
+function MarketKit.carModel(id, full)
+	local ok, m = pcall(CarBuilder.build, Cars.get(id), { anchored = true, interior = false, lite = not full })
 	if not ok or not m then
 		return nil
 	end
-	pcall(CarSkin.apply, m, true, true)
+	pcall(CarSkin.apply, m, true, not full)
 	m:PivotTo(CFrame.new(0, (m:GetAttribute("Height") or 4) / 2, 0))
 	return m
 end
@@ -290,9 +291,10 @@ function MarketKit.car(parent, id, x, y, w, h)
 	return vp
 end
 
--- a crate's picture on its card (a render of our own container: tools/market/container)
+-- a crate's picture on its card (a render of our own container: tools/market/container). It is drawn larger than its box:
+-- the picture has an empty edge, where its soft shadow ends
 function MarketKit.crate(parent, crate, x, y, w, h)
-	return MarketKit.art(crate, { ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h / 2), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+	return MarketKit.art(crate, { ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h / 2), Size = UDim2.fromOffset(w * 1.17, h * 1.17), ZIndex = 3, Parent = parent })
 end
 
 ---------------------------------------------------------------------

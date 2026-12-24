@@ -1,17 +1,24 @@
 --[[
 	CrateOpening (client, 24 Dec 2026): what a crate gave. The server has decided and saved it before this starts, so
 	nothing here can change it, and nothing here hints at a car the player did not get.
-	  * one 3D stage for the whole screen: our own container on the ground, and the best car inside it. The container
-	    lands, the car knocks, then it is dark and quiet, the doors swing open, one flash in the rarity's own colour, and
-	    the car stands in front of the open doors with its name. The better the car, the longer (TIER, about 2 to 5.6 s)
-	  * everything on the stage is worked out from the time alone (draw(t)). SKIP or Escape = draw(the end), so the end is
-	    always the same picture. One frame connection runs while the scene does, and it is gone after it
+	  * a stage in the 3D world, only on this client: a closed black room high over the camera with our own container on
+	    wet ground, real lights, and the best car (the whole car, as it drives). The container lands, the car knocks,
+	    then it is dark and quiet, the doors swing open, one flash in the rarity's own colour, and the car stands in front
+	    of the open doors with its name. The better the car, the longer (TIER, about 2 to 5.6 s)
+	  * everything is worked out from the time alone (draw(t)). SKIP or Escape = draw(the end), so the end is always the
+	    same picture
+	  * what the scene borrows (the camera, the light, the sky, the other screens, the car's controls) goes through put(),
+	    and give() gives it all back: on OK, on Escape, when the window closes, on a reset, and after an error
+	  * no car before the container is there: its pieces load when the shop opens (preload). Not there in time = the last
+	    picture without a container
 	  * OPEN 5: the best car's scene once, then the five cards pop in one by one
 	  * low-end mode, Reduced Motion, or no container in the place: the last picture fades in, nothing moves
 	The study and the shot list: vault "City Legends/2026-12-24 Crate opening - cutscene.md"
 ]]
 
 local ContentProvider = game:GetService("ContentProvider")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -21,7 +28,9 @@ local CrateLogic = require(Shared:WaitForChild("CrateLogic"))
 local S = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local CrateArt = require(script.Parent:WaitForChild("CrateArt"))
+local Driving = require(script.Parent:WaitForChild("Driving"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -42,8 +51,29 @@ local TIER = {
 local KNOCK = 0.2
 local OPEN = 106 -- degrees: the doors, all the way
 local WAIT = 1 -- the dark lasts at most this much longer when the car is still loading
+local LOAD = 2 -- the scene starts at most this late when the container is still loading
+local LATE = 4 -- a car whose pictures still load after this long is shown anyway
 local NOTES = { 1, 1.189, 1.335, 1.498, 1.782 } -- the cards of OPEN 5: rising notes
 CrateOpening.TIER = TIER
+
+local HIGH = 3800 -- the stage's floor (the dealer's room is at 3000, the workshop's at 3400)
+local FOV = 30
+local HOLD = "CrateOpening" -- the one frame step, from the start until it closes
+local BLACK = Color3.new(0, 0, 0)
+local COLD = K.hex("#dfe8ff")
+-- the lights: kind, where, what it looks at, range, angle, colour, how bright. With a hypercar's two headlights 7 (never
+-- over 8), and only Key throws shadows. Inside and Door shine out of the container, in the rarity's colour
+local LAMPS = {
+	Key = { "SpotLight", Vector3.new(-15, 19, 27), Vector3.new(0, 2.5, 5), 60, 58, K.hex("#fff3e0"), 2.6 },
+	Fill = { "PointLight", Vector3.new(12, 9, 30), nil, 44, nil, COLD, 0.5 },
+	Rim = { "SpotLight", Vector3.new(15, 11, -5), Vector3.new(0, 1.5, 9), 42, 70, COLD, 2.4 },
+	Inside = { "PointLight", Vector3.new(0, 5.5, -9), nil, 12, nil, COLD, 1.6 },
+	Door = { "SpotLight", Vector3.new(0, 6.5, -1.5), Vector3.new(0, 0, 12), 34, 120, COLD, 2.2 },
+}
+local HEAD = { "SpotLight", Vector3.new(0, 2, 0), Vector3.new(0, 1.4, 20), 46, 44, K.hex("#eaf4ff"), 3 }
+-- the sun, the sky and the haze are off in there (the clock writes them again and again: set every frame)
+local NIGHT = { Brightness = 0, Ambient = BLACK, OutdoorAmbient = BLACK, EnvironmentDiffuseScale = 0, EnvironmentSpecularScale = 0, ExposureCompensation = 0 }
+local HAZE = { Density = 0, Haze = 0, Glare = 0 }
 
 -- 0 before a, 1 after b
 local function part(t, a, b)
@@ -77,49 +107,149 @@ function CrateOpening.times(rarity, many)
 end
 
 ---------------------------------------------------------------------
--- The stage: the container, the ground, the car, the light
+-- Loading: the container's pieces, before anybody needs them
 ---------------------------------------------------------------------
--- view, camera, parts (name -> { part, where it stands }), or no parts when the container isn't in the place
-local function stage(layer, crate)
-	local view = new("ViewportFrame", {
-		Name = "Stage",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		LightDirection = Vector3.new(-0.5, -1, -0.6),
-		ZIndex = 3,
-		Parent = layer,
-	})
-	local camera = new("Camera", { FieldOfView = 30, Parent = view })
-	view.CurrentCamera = camera
+-- the container in the place, when all its pieces are there
+local function kitThere()
 	local kit = ReplicatedStorage:FindFirstChild(CrateArt.kit)
 	if not kit then
-		return view, camera, nil
+		return nil
+	end
+	for name in pairs(CrateArt.box) do
+		if not kit:FindFirstChild(name) then
+			return nil
+		end
+	end
+	return kit
+end
+
+local kitState = "none" -- "none", "loading" or "ready"
+-- the shop calls it when it opens. After a miss the next call tries again
+function CrateOpening.preload()
+	local kit = kitThere()
+	if kitState ~= "none" or not kit then
+		return
+	end
+	kitState = "loading"
+	task.spawn(function()
+		local bad = false
+		local ok = pcall(function()
+			ContentProvider:PreloadAsync(kit:GetChildren(), function(_, status)
+				if status == Enum.AssetFetchStatus.Failure or status == Enum.AssetFetchStatus.TimedOut then
+					bad = true
+				end
+			end)
+		end)
+		if ok and not bad then
+			kitState = "ready"
+		else
+			kitState = "none"
+		end
+		-- the steel, the ground, and what they mirror (nothing waits for these)
+		pcall(function()
+			local materials = game:GetService("MaterialService")
+			local list = { CrateArt.sky.up, CrateArt.sky.side, CrateArt.sky.down }
+			for _, name in ipairs({ CrateArt.steel, CrateArt.floor }) do
+				table.insert(list, materials:FindFirstChild(name))
+			end
+			ContentProvider:PreloadAsync(list)
+		end)
+	end)
+end
+
+---------------------------------------------------------------------
+-- The stage: the room, the ground, the container, the lights
+---------------------------------------------------------------------
+-- origin: where its middle is in the world. Returns the folder, parts (name -> { p, home }; nil: no container) and
+-- lights (name -> { l, how bright })
+local function stage(origin, crate, tint, tier)
+	local folder = new("Folder", { Name = "CrateStage" })
+	local function block(name, size, cf, color, material)
+		return new("Part", { Name = name, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = material, Color = color, Size = size, CFrame = origin * cf, Parent = folder })
+	end
+
+	-- a closed room, black whatever shines on it (the ceiling also keeps the rain off: Weather looks for a roof)
+	for _, w in ipairs({
+		{ 122, 1, 182, 0, 40.5, 40 },
+		{ 122, 1, 182, 0, -2.5, 40 },
+		{ 122, 42, 1, 0, 19, -50.5 },
+		{ 122, 42, 1, 0, 19, 130.5 },
+		{ 1, 42, 180, -60.5, 19, 40 },
+		{ 1, 42, 180, 60.5, 19, 40 },
+	}) do
+		local wall = block("Wall", Vector3.new(w[1], w[2], w[3]), CFrame.new(w[4], w[5], w[6]), BLACK, Enum.Material.Neon)
+		wall.CanQuery = true
+	end
+	-- wet concrete. It fades to black before its edge, so no line shows where it ends
+	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#5b5e66"), Enum.Material.Concrete)
+	if game:GetService("MaterialService"):FindFirstChild(CrateArt.floor) then
+		ground.MaterialVariant = CrateArt.floor
+	else
+		ground.Material, ground.Color = Enum.Material.SmoothPlastic, K.hex("#1b1c20")
+	end
+	local fade = new("SurfaceGui", { Name = "Fade", Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 4, LightInfluence = 0, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = ground })
+	local dark = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0), NumberSequenceKeypoint.new(0.65, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	for i, e in ipairs({ { 0, 0, 0.28, 1 }, { 0, 0, 1, 0.28 }, { 1, 0, 0.28, 1 }, { 0, 1, 1, 0.28 } }) do
+		new("Frame", { Name = "Edge", BackgroundColor3 = BLACK, BorderSizePixel = 0, AnchorPoint = Vector2.new(e[1], e[2]), Position = UDim2.fromScale(e[1], e[2]), Size = UDim2.fromScale(e[3], e[4]), Parent = fade }, {
+			new("UIGradient", { Rotation = (i - 1) * 90, Transparency = dark }),
+		})
+	end
+
+	local lights = {}
+	local function lamp(name, t)
+		local cf = CFrame.new(t[2])
+		if t[3] then
+			cf = CFrame.lookAt(t[2], t[3])
+		end
+		local p = block(name, Vector3.new(0.2, 0.2, 0.2), cf, BLACK, Enum.Material.SmoothPlastic)
+		p.Transparency = 1
+		local l = new(t[1], { Color = t[6], Range = t[4], Brightness = 0, Shadows = false, Parent = p })
+		if t[5] then
+			l.Angle, l.Face = t[5], Enum.NormalId.Front
+		end
+		lights[name] = { l = l, full = t[7], p = p }
+	end
+	for name, t in pairs(LAMPS) do
+		lamp(name, t)
+	end
+	lights.Key.l.Shadows = LowEnd.on ~= true
+	lights.Inside.l.Color, lights.Door.l.Color = tint, tint
+	if tier.lamps then
+		lamp("Head1", HEAD)
+		lamp("Head2", HEAD)
+	end
+
+	local kit = kitThere()
+	if not kit then
+		return folder, nil, lights
 	end
 	local paint = K.CRATE[crate] or K.CRATE.Basic
 	local colors = { Walls = paint[1], DoorL = paint[1], DoorR = paint[1], Frame = paint[2] }
 	local parts = {}
 	for name, b in pairs(CrateArt.box) do
-		local mesh = kit:FindFirstChild(name)
-		if not mesh then
-			return view, camera, nil
+		if name ~= "Ground" then -- (the viewport's own ground: the wet one is there now)
+			local p = kit:FindFirstChild(name):Clone()
+			local home = CFrame.new(b[1], b[2], b[3])
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+			p.CastShadow = name ~= "Inside" and name ~= "Trim"
+			p.Material, p.MaterialVariant = Enum.Material.Metal, CrateArt.steel
+			p.Color = colors[name] or K.WHITE
+			p.CFrame = origin * home
+			p.Parent = folder
+			parts[name] = { p = p, home = home }
 		end
-		local p = mesh:Clone()
-		local home = CFrame.new(b[1], b[2], b[3])
-		p.Color = colors[name] or K.WHITE
-		p.CFrame = home
-		p.Parent = view
-		parts[name] = { p = p, home = home }
 	end
-	-- the light in it: the back wall behind the car, and a tube along each side of the roof
-	local function light(name, x, y, z, sx, sy, sz)
-		local home = CFrame.new(x, y, z)
-		parts[name] = { p = new("Part", { Name = name, Anchored = true, Material = Enum.Material.Neon, Color = K.INK, Size = Vector3.new(sx, sy, sz), CFrame = home, Parent = view }), home = home }
-	end
+	-- the light one sees in it: the back wall behind the car, and a tube along each side of the roof
 	local back = CrateArt.room[2]
-	light("Light", 0, 4.5, back + 0.4, 7.4, 7.6, 0.1)
-	light("TubeL", -3.3, 8, back / 2, 0.16, 0.16, -back - 1.6)
-	light("TubeR", 3.3, 8, back / 2, 0.16, 0.16, -back - 1.6)
-	return view, camera, parts
+	for name, t in pairs({
+		Light = { 0, 4.5, back + 0.4, 7.4, 7.6, 0.1 },
+		TubeL = { -3.3, 8, back / 2, 0.16, 0.16, -back - 1.6 },
+		TubeR = { 3.3, 8, back / 2, 0.16, 0.16, -back - 1.6 },
+	}) do
+		local home = CFrame.new(t[1], t[2], t[3])
+		parts[name] = { p = block(name, Vector3.new(t[4], t[5], t[6]), home, K.INK, Enum.Material.Neon), home = home }
+	end
+	return folder, parts, lights
 end
 
 -- where a point of the stage is on the screen (0 to 1), and how much of the screen's height one stud is there
@@ -221,17 +351,12 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local car = list[best]
 	local colors = K.RARITY[car.r]
 	local tier, at = TIER[car.r], CrateOpening.times(car.r, many)
-
-	-- over the whole screen, a phone's notch side too
-	local layer = new("Frame", { Name = "Opening", BackgroundColor3 = K.INK, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), ZIndex = 200, Parent = win.gui })
-	local view, camera, parts = stage(layer, crate)
-	local calm = K.calm() or parts == nil
 	local tint = colors[1]
-	local halo = K.art("Glow", { AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = tint, ZIndex = 2, Parent = layer })
-	-- black at the foot, under the words
-	local shade = new("Frame", { Name = "Foot", BackgroundColor3 = K.INK, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.5), ZIndex = 6, Parent = layer }, {
-		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 0.05) }) }),
-	})
+	local rim = tint:Lerp(K.WHITE, 0.45)
+	CrateOpening.preload() -- (again after a miss)
+
+	-- the words and the buttons, in the window's own screen; the 3D world shows through
+	local layer = new("Frame", { Name = "Opening", BackgroundColor3 = K.INK, BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), ZIndex = 200, Parent = win.gui })
 	-- the same sizes as in the window: `page` is the screen inside the notch
 	local k = win.scale.Scale
 	local room = win.gui.AbsoluteSize
@@ -240,58 +365,186 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	new("UIScale", { Scale = k, Parent = page })
 	local landWords = words(page, v, W, H, list, best)
 
-	-- the moving lights (only the ones this scene uses)
+	local open, ended, told, broken = true, false, false, false
+	local calm = false
+	local finish = nil
+
+	-----------------------------------------------------------------
+	-- What the scene borrows, and gives back
+	-----------------------------------------------------------------
+	local undo = {}
+	local function put(o, key, value)
+		local was = o[key]
+		table.insert(undo, function()
+			o[key] = was
+		end)
+		o[key] = value
+	end
+	-- everything back as it was, the last thing first (a second call does nothing)
+	local function give()
+		while #undo > 0 do
+			pcall(table.remove(undo))
+		end
+	end
+	-- an error in the scene: the camera and the controls come back, and what the crate gave still stands there, on black
+	local function safe(f, ...)
+		if broken then
+			return
+		end
+		local ok, err = pcall(f, ...)
+		if ok then
+			return
+		end
+		broken = true
+		warn("[CrateOpening] " .. tostring(err))
+		give()
+		if open then
+			layer.BackgroundTransparency = 0
+			finish()
+		end
+	end
+
+	-----------------------------------------------------------------
+	-- The set
+	-----------------------------------------------------------------
+	local camera = workspace.CurrentCamera
+	local origin, folder, parts, lights = nil, nil, nil, nil
+	local glass, shade, cover = nil, nil, nil
 	local seam, burst, flash, dust, lamps, sparks = nil, nil, nil, {}, {}, {}
-	if not calm then
-		seam = K.art("Glow", { Name = "Seam", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 4, Parent = layer })
-		burst = K.art("Glow", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 5, Parent = layer })
-		flash = new("Frame", { Name = "Flash", BackgroundColor3 = tint, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 9, Parent = layer })
+	local atmosphere = nil
+	local shot = { cf = nil, spec = 0, ambient = BLACK } -- what the frame step holds: the camera, the mirror, the dark
+
+	local function build()
+		-- straight over the camera: the streets round it stay loaded
+		local eye = camera.CFrame.Position
+		origin = CFrame.new(math.floor(eye.X), HIGH, math.floor(eye.Z))
+
+		for _, key in ipairs({ "CameraType", "FieldOfView", "CFrame", "Focus" }) do
+			put(camera, key, camera[key])
+		end
+		put(Driving, "cameraHold", true)
+		put(Driving, "menuHold", true)
+		-- the other screens, and the window under the words
+		for _, g in ipairs(win.gui.Parent:GetChildren()) do
+			if g:IsA("ScreenGui") and g ~= win.gui and g.Enabled and g.DisplayOrder < win.gui.DisplayOrder then
+				put(g, "Enabled", false)
+			end
+		end
+		for _, o in ipairs(win.gui:GetChildren()) do
+			if o:IsA("GuiObject") and o ~= layer and o.Visible then
+				put(o, "Visible", false)
+			end
+		end
+		-- the light of the world outside
+		for key, value in pairs(NIGHT) do
+			put(Lighting, key, value)
+		end
+		for _, e in ipairs(Lighting:GetChildren()) do
+			if e:IsA("BlurEffect") or e:IsA("DepthOfFieldEffect") or e:IsA("ColorCorrectionEffect") or e:IsA("SunRaysEffect") then
+				if e.Enabled then
+					put(e, "Enabled", false)
+				end
+			elseif e:IsA("Atmosphere") then
+				atmosphere = e
+				for key, value in pairs(HAZE) do
+					put(e, key, value)
+				end
+			elseif e:IsA("Sky") and not LowEnd.on then
+				put(e, "Parent", nil)
+			end
+		end
+
+		folder, parts, lights = stage(origin, crate, tint, tier)
+		table.insert(undo, function()
+			folder:Destroy()
+		end)
+		if not LowEnd.on then
+			local side = CrateArt.sky.side
+			local sky = new("Sky", { Name = "CrateLamps", SkyboxUp = CrateArt.sky.up, SkyboxDn = CrateArt.sky.down, SkyboxLf = side, SkyboxRt = side, SkyboxFt = side, SkyboxBk = side, CelestialBodiesShown = false, StarCount = 0, Parent = Lighting })
+			table.insert(undo, function()
+				sky:Destroy()
+			end)
+		end
+		folder.Parent = workspace
+
+		-- light on the glass, under the words: a screen of its own, over the whole display
+		glass = new("ScreenGui", { Name = "CrateLight", ResetOnSpawn = false, DisplayOrder = win.gui.DisplayOrder - 1, ScreenInsets = Enum.ScreenInsets.None, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = win.gui.Parent })
+		table.insert(undo, function()
+			glass:Destroy()
+		end)
+		calm = K.calm() or parts == nil
+		-- black at the foot, under the words
+		shade = new("Frame", { Name = "Foot", BackgroundColor3 = K.INK, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.5), ZIndex = 6, Parent = glass }, {
+			new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 0.05) }) }),
+		})
+		-- black over the whole picture until the car is there
+		cover = new("Frame", { Name = "Cover", BackgroundColor3 = BLACK, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 8, Parent = glass })
+		if calm then
+			return
+		end
+		-- the moving lights (only the ones this scene uses)
+		seam = K.art("Glow", { Name = "Seam", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 4, Parent = glass })
+		burst = K.art("Glow", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 5, Parent = glass })
+		flash = new("Frame", { Name = "Flash", BackgroundColor3 = tint, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 9, Parent = glass })
 		if tier.drop > 0 then
 			for i = 1, 2 do
-				dust[i] = K.art("Dust", { AnchorPoint = Vector2.new(0.5, 0.8), ImageColor3 = K.hex("#8d8f98"), ZIndex = 4, Parent = layer })
+				dust[i] = K.art("Dust", { AnchorPoint = Vector2.new(0.5, 0.8), ImageColor3 = K.hex("#8d8f98"), ZIndex = 4, Parent = glass })
 			end
 		end
 		if tier.lamps then
 			for i = 1, 2 do
-				lamps[i] = K.art("Flare", { Name = "Lamp", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = K.hex("#eaf4ff"), ZIndex = 5, Parent = layer })
+				lamps[i] = K.art("Flare", { Name = "Lamp", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = K.hex("#eaf4ff"), ZIndex = 5, Parent = glass })
 			end
 		end
 		for i = 1, tier.sparks do
-			sparks[i] = K.art("Spark", { AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2]:Lerp(K.WHITE, 0.3), ZIndex = 5, Parent = layer })
+			sparks[i] = K.art("Spark", { AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2]:Lerp(K.WHITE, 0.3), ZIndex = 5, Parent = glass })
 		end
 	end
 
 	-- the car, made behind the closed doors
 	local model, tall, long, broad, carAt = nil, 4, 14, 6, nil
 	local ready = false
-	local shadow = {}
-	-- "away" (far under the ground, till the container stands there), "inside" or "front"
+	-- "away" (far under the room, till the container stands there), "inside" or "front"
 	local function placeCar(where)
-		if not model or carAt == where then
+		if carAt == where then
 			return
 		end
-		carAt = where
-		local turn = CFrame.Angles(0, math.pi, 0)
+		local x, y, z = 0, tall / 2, 3 + long / 2
 		if where == "away" then
-			model:PivotTo(CFrame.new(0, -200, 0))
+			y = -200
 		elseif where == "inside" then
-			model:PivotTo(CFrame.new(0, CrateArt.room[1] + tall / 2, -10.3) * turn)
-		else
-			model:PivotTo(CFrame.new(0, tall / 2, 3 + long / 2) * turn)
-			-- its shadow: thin dark sheets, each a little smaller (a ViewportFrame has no shadows)
-			for i = 1, 6 do
-				if not shadow[i] then
-					shadow[i] = new("Part", { Name = "Shadow", Anchored = true, Material = Enum.Material.SmoothPlastic, Color = Color3.new(0, 0, 0), Transparency = 0.8, Parent = view })
-				end
-				shadow[i].Size = Vector3.new(broad * (1.3 - i * 0.09), 0.02, long * (1.13 - i * 0.04))
-				shadow[i].CFrame = CFrame.new(0, i * 0.06, 3 + long / 2)
+			y, z = CrateArt.room[1] + tall / 2, -10.3
+		end
+		if model then
+			carAt = where
+			model:PivotTo(origin * CFrame.new(x, y, z) * CFrame.Angles(0, math.pi, 0))
+		end
+		for i = 1, 2 do
+			local l = lights["Head" .. i]
+			if l and where ~= "away" then
+				l.p.CFrame = origin * CFrame.new((i * 2 - 3) * broad * 0.36, y - tall * 0.04, z + long / 2 + 0.3) * CFrame.lookAt(Vector3.new(0, 0, 0), Vector3.new(0, -0.06, 1))
 			end
 		end
+	end
+	-- a light at k of its full strength
+	local function shine(name, much)
+		local l = lights[name]
+		if l then
+			l.l.Brightness = l.full * much
+			l.l.Enabled = much > 0.002
+		end
+	end
+	-- the container never came: the last picture goes without it
+	local function dropBox()
+		for _, p in pairs(parts) do
+			p.p:Destroy()
+		end
+		parts = nil
 	end
 
 	local lastDoor = nil
 	local function draw(t)
-		local size = layer.AbsoluteSize
+		local size = glass.AbsoluteSize
 		local aspect = size.X / math.max(1, size.Y)
 		local high = size.Y
 		local after = t - at.reveal -- since the reveal
@@ -300,12 +553,26 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		-- the light: it goes out for the quiet moment
 		local dim = part(t, 0, tier.lead) * (1 - 0.94 * smooth(part(t, at.dark - 0.05, at.dark + 0.12)))
 		local glow = smooth(part(t, at.swing, at.reveal)) -- the light from inside
-		dim = math.max(dim, glow * 0.5)
+		dim = math.max(dim, glow * 0.3)
 		if shows then
 			dim, glow = 1, 1
 		end
-		view.Ambient = K.INK:Lerp(K.hex("#c4c4ce"), dim)
-		view.LightColor = K.INK:Lerp(K.hex("#fff8ec"), dim)
+		shot.ambient = BLACK:Lerp(K.hex("#1c1e26"), dim)
+		shot.spec = dim * 0.6
+		lights.Rim.l.Color = COLD
+		if shows then
+			shot.spec = 1
+			lights.Rim.l.Color = rim
+		end
+		shine("Key", dim)
+		shine("Fill", dim)
+		shine("Rim", dim)
+		local out0 = glow
+		if not parts then
+			out0 = 0
+		end
+		shine("Inside", out0)
+		shine("Door", out0)
 
 		-- the camera: closer and closer to the doors, then a cut to the car, low, and slowly back
 		local pos, look
@@ -320,7 +587,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			look = Vector3.new(0, mix(tall * 0.55, tall * 0.42, back), 3 + long * 0.42)
 		end
 		-- (a narrow screen stands further back, and so does the car beside the five cards)
-		local away = math.max(1, 1.7 / aspect)
+		local away = math.clamp(1.7 / aspect, 1, 3)
 		if many and shows then
 			away = away * 1.14
 		end
@@ -340,7 +607,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if tier.drop > 0 and hit > 0 and hit < 1 then
 			cf = cf * CFrame.new(0, math.sin(hit * 19) * 0.22 * (1 - hit), 0)
 		end
-		camera.CFrame = cf
+		shot.cf, shot.look = origin * cf, origin * CFrame.new(look)
 
 		-- the container: it falls, rocks with every knock, its doors turn
 		if parts then
@@ -361,7 +628,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 					rock = way * math.sin(n * math.pi * 2) * 0.012 * (1 - n) * (1 + i * 0.35)
 				end
 			end
-			local all = CFrame.new(0, up, 0) * CFrame.Angles(0, 0, rock)
+			local all = origin * CFrame.new(0, up, 0) * CFrame.Angles(0, 0, rock)
 			local ajar = 0
 			if tier.lamps then
 				ajar = 70 * smooth(part(t, at.swing - 0.85, at.swing - 0.1)) -- (they creak open in the dark: two headlights)
@@ -377,9 +644,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 					elseif name == "DoorR" or name == "SteelR" then
 						side = 1
 					end
-					if name == "Ground" then
-						p.p.CFrame = p.home
-					elseif side == 0 then
+					if side == 0 then
 						p.p.CFrame = all * p.home
 					else
 						local hinge = CFrame.new(side * CrateArt.hinge[1], 0, -CrateArt.hinge[2])
@@ -387,11 +652,9 @@ function CrateOpening.play(win, crate, list, shown, finished)
 					end
 				end
 			end
-			parts.Light.p.Color = K.INK:Lerp(tint, glow * 0.85)
-			parts.TubeL.p.Color = K.INK:Lerp(tint:Lerp(K.WHITE, 0.6), glow)
+			parts.Light.p.Color = BLACK:Lerp(tint, glow * 0.6)
+			parts.TubeL.p.Color = BLACK:Lerp(tint:Lerp(K.WHITE, 0.6), glow)
 			parts.TubeR.p.Color = parts.TubeL.p.Color
-			parts.Inside.p.Color = K.WHITE:Lerp(tint, glow * 0.7)
-			parts.Ground.p.Color = K.WHITE:Lerp(tint, glow * 0.45)
 		end
 		if shows then
 			placeCar("front")
@@ -400,82 +663,82 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		else
 			placeCar("away")
 		end
-
-		-- the glow behind the container
-		local x, y, unit = seen(cf, aspect, 0, 4.4, -8)
-		halo.Position = UDim2.fromScale(x, y)
-		halo.Size = UDim2.fromOffset(unit * high * 46, unit * high * 34)
-		halo.ImageTransparency = 1 - 0.55 * glow
 		shade.BackgroundTransparency = 1 - part(after, 0, 0.3)
+		if shows and not ready then
+			cover.Visible = true -- (black until the car is there)
+			cover.BackgroundTransparency = 0
+		end
 
-		if not calm then
-			-- light between the doors: at every knock, and when they start to open
-			x, y, unit = seen(cf, aspect, 0, 4.4, 0.1)
-			local leak = 0
-			for i = 1, tier.knocks do
-				local from = at.land + 0.08 + (i - 1) * KNOCK
-				local n = part(t, from, from + KNOCK)
-				if n > 0 and n < 1 then
-					leak = math.sin(n * math.pi) * (0.35 + 0.2 * i)
-				end
-			end
-			local opens = part(t, at.swing, at.reveal)
-			if not tier.lamps then
-				leak = math.max(leak, part(t, at.swing, at.swing + 0.08) * (1 - part(opens, 0.05, 0.4)))
-			end
-			local gap = 2 * CrateArt.hinge[1] * (1 - math.cos(math.rad(OPEN) * out(opens)))
-			seam.Visible = leak > 0.01 and not shows
-			seam.Position = UDim2.fromScale(x, y)
-			seam.Size = UDim2.fromOffset(unit * high * (1.1 + gap * 1.2), unit * high * 10)
-			seam.ImageTransparency = 1 - math.min(1, leak)
-			-- the light grows in the doors, turns into the one flash, and goes out over the car
-			local grows = part(t, at.swing + 0.1, at.reveal)
-			burst.Visible = grows > 0 and not shows
-			burst.Position = UDim2.fromScale(x, y)
-			burst.Size = UDim2.fromOffset(high * mix(0.2, 1.9, grows * grows), high * mix(0.2, 1.9, grows * grows))
-			burst.ImageTransparency = 1 - 0.8 * grows
-			local full = part(t, at.reveal - 0.14, at.reveal) * tier.flash
-			if shows then
-				full = tier.flash * (1 - out(part(after, 0, 0.45)))
-			end
-			flash.Visible = full > 0.004
-			flash.BackgroundTransparency = 1 - full
-			-- dust where it lands
-			local puff = part(t, at.land, at.land + 0.55)
-			for i, d in ipairs(dust) do
-				local side = i * 2 - 3
-				local dx, dy, du = seen(cf, aspect, side * (4 + 3 * out(puff)), 0, 0.5)
-				d.Visible = puff > 0 and puff < 1
-				d.Position = UDim2.fromScale(dx, dy)
-				d.Size = UDim2.fromOffset(du * high * mix(3, 8, out(puff)), du * high * mix(1.6, 4.4, out(puff)))
-				d.ImageTransparency = mix(0.45, 1, puff)
-			end
-			-- its headlights, in the dark
-			local on = part(t, at.swing - 0.34, at.swing - 0.24)
-			for i, l in ipairs(lamps) do
-				local side = i * 2 - 3
-				local lx, ly, lu = seen(cf, aspect, side * broad * 0.36, CrateArt.room[1] + tall * 0.46, -10.3 + long / 2)
-				l.Visible = on > 0 and not shows
-				l.Position = UDim2.fromScale(lx, ly)
-				local wide = lu * high * mix(1, 4.2, on)
-				l.Size = UDim2.fromOffset(wide, wide)
-				l.ImageTransparency = 1 - 0.9 * on
-			end
-			-- sparks out of the doors
-			local flies = part(after, 0, 1)
-			for i, s in ipairs(sparks) do
-				local a = i * 2.39996
-				local fast = 0.32 + 0.3 * ((i * 7) % 10) / 10
-				local far = 0.07 + fast * out(flies)
-				local dx, dy = math.cos(a) * far, math.sin(a) * far * 0.8 + 0.22 * flies * flies
-				s.Visible = shows and flies < 1
-				s.Position = UDim2.new(x, dx * high, y - 0.04, dy * high)
-				s.Rotation = math.deg(math.atan2(math.sin(a) * 0.8 + 0.5 * flies, math.cos(a)))
-				s.Size = UDim2.fromOffset(high * 0.11 * (1 - flies * 0.7), high * 0.013)
-				s.ImageTransparency = flies * flies
+		-- its headlights, in the dark, and on when it stands outside
+		local on = part(t, at.swing - 0.34, at.swing - 0.24)
+		shine("Head1", on)
+		shine("Head2", on)
+		if calm then
+			return
+		end
+		-- light between the doors: at every knock, and when they start to open
+		local x, y, unit = seen(cf, aspect, 0, 4.4, 0.1)
+		local leak = 0
+		for i = 1, tier.knocks do
+			local from = at.land + 0.08 + (i - 1) * KNOCK
+			local n = part(t, from, from + KNOCK)
+			if n > 0 and n < 1 then
+				leak = math.sin(n * math.pi) * (0.35 + 0.2 * i)
 			end
 		end
-		landWords(after)
+		local opens = part(t, at.swing, at.reveal)
+		if not tier.lamps then
+			leak = math.max(leak, part(t, at.swing, at.swing + 0.08) * (1 - part(opens, 0.05, 0.4)))
+		end
+		local gap = 2 * CrateArt.hinge[1] * (1 - math.cos(math.rad(OPEN) * out(opens)))
+		seam.Visible = leak > 0.01 and not shows
+		seam.Position = UDim2.fromScale(x, y)
+		seam.Size = UDim2.fromOffset(unit * high * (1.1 + gap * 1.2), unit * high * 10)
+		seam.ImageTransparency = 1 - math.min(1, leak)
+		-- the light grows in the doors, turns into the one flash, and goes out over the car
+		local grows = part(t, at.swing + 0.1, at.reveal)
+		burst.Visible = grows > 0 and not shows
+		burst.Position = UDim2.fromScale(x, y)
+		burst.Size = UDim2.fromOffset(high * mix(0.2, 1.9, grows * grows), high * mix(0.2, 1.9, grows * grows))
+		burst.ImageTransparency = 1 - 0.8 * grows
+		local full = part(t, at.reveal - 0.14, at.reveal) * tier.flash
+		if shows then
+			full = tier.flash * (1 - out(part(after, 0, 0.45)))
+		end
+		flash.Visible = full > 0.004
+		flash.BackgroundTransparency = 1 - full
+		-- dust where it lands
+		local puff = part(t, at.land, at.land + 0.55)
+		for i, d in ipairs(dust) do
+			local side = i * 2 - 3
+			local dx, dy, du = seen(cf, aspect, side * (4 + 3 * out(puff)), 0, 0.5)
+			d.Visible = puff > 0 and puff < 1
+			d.Position = UDim2.fromScale(dx, dy)
+			d.Size = UDim2.fromOffset(du * high * mix(3, 8, out(puff)), du * high * mix(1.6, 4.4, out(puff)))
+			d.ImageTransparency = mix(0.45, 1, puff)
+		end
+		for i, l in ipairs(lamps) do
+			local side = i * 2 - 3
+			local lx, ly, lu = seen(cf, aspect, side * broad * 0.36, CrateArt.room[1] + tall * 0.46, -10.3 + long / 2)
+			l.Visible = on > 0 and not shows
+			l.Position = UDim2.fromScale(lx, ly)
+			local wide = lu * high * mix(1, 4.2, on)
+			l.Size = UDim2.fromOffset(wide, wide)
+			l.ImageTransparency = 1 - 0.9 * on
+		end
+		-- sparks out of the doors
+		local flies = part(after, 0, 1)
+		for i, s in ipairs(sparks) do
+			local a = i * 2.39996
+			local fast = 0.32 + 0.3 * ((i * 7) % 10) / 10
+			local far = 0.07 + fast * out(flies)
+			local dx, dy = math.cos(a) * far, math.sin(a) * far * 0.8 + 0.22 * flies * flies
+			s.Visible = shows and flies < 1
+			s.Position = UDim2.new(x, dx * high, y - 0.04, dy * high)
+			s.Rotation = math.deg(math.atan2(math.sin(a) * 0.8 + 0.5 * flies, math.cos(a)))
+			s.Size = UDim2.fromOffset(high * 0.11 * (1 - flies * 0.7), high * 0.013)
+			s.ImageTransparency = flies * flies
+		end
 	end
 
 	-- the sounds, each at its moment. Nothing sounds in the dark (but the engine of a hypercar)
@@ -525,15 +788,17 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 	end
 
-	-- the end: the buttons, at the right (the words are at the left)
-	local open, ended, told = true, false, false
-	local frames, skip = nil, nil
+	-----------------------------------------------------------------
+	-- The end: the buttons, at the right (the words are at the left)
+	-----------------------------------------------------------------
+	local skip = nil
 	local function done(showMap)
 		if not open then
 			return
 		end
 		open = false
 		win.back = nil
+		give()
 		layer:Destroy()
 		finished(showMap)
 	end
@@ -543,25 +808,27 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			shown()
 		end
 	end
-	local function finish()
+	finish = function()
 		if ended or not open then
 			return
 		end
 		ended = true
-		if frames then
-			frames:Disconnect()
-			frames = nil
-		end
 		if skip then
 			skip.b:Destroy()
 		end
-		draw(at.stop)
-		for _, group in ipairs({ dust, lamps, sparks, { seam, burst, flash } }) do
-			for _, o in pairs(group) do
-				o:Destroy()
+		safe(function()
+			if parts and kitState ~= "ready" then
+				dropBox()
 			end
-		end
-		calm = true -- (they are gone: nothing moves any more)
+			calm = true -- (nothing moves any more)
+			draw(at.stop)
+			for _, group in ipairs({ dust, lamps, sparks, { seam, burst, flash } }) do
+				for _, o in pairs(group) do
+					o:Destroy()
+				end
+			end
+		end)
+		landWords(99)
 		tell()
 		local anyWaits = false
 		for _, r in ipairs(list) do
@@ -599,59 +866,100 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 		return true
 	end
+	-- the window closes in the middle, or the player resets: nothing stays, and the shop shows the result the next time
 	layer.Destroying:Connect(function()
 		open = false
-		if frames then
-			frames:Disconnect()
-			frames = nil
-		end
+		give()
+	end)
+	local reset = Players.LocalPlayer.CharacterRemoving:Connect(function()
+		win.close()
+	end)
+	table.insert(undo, function()
+		reset:Disconnect()
 	end)
 
+	-----------------------------------------------------------------
+	-- Go
+	-----------------------------------------------------------------
+	safe(build)
+	if broken then
+		return
+	end
 	task.spawn(function()
 		task.wait()
-		if not open then
+		if not open or broken then
 			return
 		end
-		local m = K.carModel(car.id)
-		if not m then
+		local m = K.carModel(car.id, true)
+		if m then
+			for _, d in ipairs(m:GetDescendants()) do
+				if d:IsA("Light") then
+					d:Destroy() -- (the stage has its own)
+				end
+			end
+			local loaded, waited = false, 0
+			task.spawn(function()
+				pcall(function()
+					ContentProvider:PreloadAsync({ m })
+				end)
+				loaded = true
+			end)
+			while open and not broken and ((not loaded and waited < LATE) or (parts and kitState ~= "ready" and not ended)) do
+				waited = waited + task.wait()
+			end
+		end
+		if not open or broken then
+			if m then
+				m:Destroy()
+			end
+			return
+		end
+		safe(function()
+			if m then
+				model = m
+				tall, long, broad = m:GetAttribute("Height") or 4, m:GetAttribute("Length") or 14, m:GetAttribute("Width") or 6
+				placeCar("away")
+				m.Parent = folder
+			end
 			ready = true
-			return
-		end
-		if not open then
-			m:Destroy()
-			return
-		end
-		model = m
-		tall, long, broad = m:GetAttribute("Height") or 4, m:GetAttribute("Length") or 14, m:GetAttribute("Width") or 6
-		m.Parent = view
-		if ended then
-			draw(at.stop) -- (the car came after SKIP)
-		else
-			placeCar("away")
-		end
-		pcall(function()
-			ContentProvider:PreloadAsync({ m })
+			if ended then
+				draw(at.stop) -- (it came after the end)
+			end
+			if cover.Visible then
+				tween(cover, 0.5, { BackgroundTransparency = 1 })
+				task.delay(0.55, function()
+					cover.Visible = false
+				end)
+			end
 		end)
-		ready = true
 	end)
 
 	if calm then
-		-- the last picture, out of the dark
 		Audio.ui(note)
-		finish()
-		local wash = new("Frame", { BackgroundColor3 = K.INK, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = layer })
-		tween(wash, 0.5, { BackgroundTransparency = 1 })
-		task.delay(0.55, function()
-			wash:Destroy()
-		end)
-		return
+		finish() -- the last picture, out of the dark
+	else
+		skip = K.button(page, W - v.p - v.bw * 1.4, v.p, v.bw * 1.4, v.bh, v, "dark", S.get("crate.skip"), "", jump)
+		landWords(-1)
+		safe(draw, 0)
 	end
-	skip = K.button(page, W - v.p - v.bw * 1.4, v.p, v.bw * 1.4, v.bh, v, "dark", S.get("crate.skip"), "", jump)
-	local t, waited = 0, 0
-	draw(0)
-	frames = RunService.RenderStepped:Connect(function(dt)
+
+	local t, waited, size = 0, 0, glass.AbsoluteSize
+	local function play(dt)
+		if ended then
+			return
+		end
 		-- (a slow frame makes the scene slower, it never jumps over a moment)
 		dt = math.min(dt, 0.1)
+		if t == 0 and kitState ~= "ready" then
+			waited = waited + dt -- black: the container is still loading
+			if waited >= LOAD then
+				jump()
+			end
+			return
+		end
+		if t == 0 then
+			waited = 0
+		end
 		if not ready and t + dt >= at.swing and waited < WAIT then
 			waited = waited + dt -- the car is still loading: the dark lasts a little longer
 			return
@@ -667,7 +975,51 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			finish()
 		else
 			draw(t)
+			landWords(t - at.reveal)
 		end
+	end
+	-- the last step of a frame: no other camera and no clock comes after it
+	local function frame(dt)
+		play(dt)
+		if broken then
+			return
+		end
+		if ended and glass.AbsoluteSize ~= size then
+			draw(at.stop) -- (the screen was turned or resized)
+		end
+		size = glass.AbsoluteSize
+		camera.CameraType = Enum.CameraType.Scriptable
+		camera.FieldOfView = FOV
+		camera.CFrame = shot.cf
+		camera.Focus = shot.look
+		NIGHT.Ambient, NIGHT.EnvironmentSpecularScale = shot.ambient, shot.spec
+		if LowEnd.on then
+			NIGHT.EnvironmentSpecularScale = 0 -- (its sky stays: nothing may mirror it)
+		end
+		for key, value in pairs(NIGHT) do
+			if Lighting[key] ~= value then
+				Lighting[key] = value
+			end
+		end
+		if atmosphere then
+			for key, value in pairs(HAZE) do
+				if atmosphere[key] ~= value then
+					atmosphere[key] = value
+				end
+			end
+		end
+	end
+	if broken then
+		return
+	end
+	pcall(function()
+		RunService:UnbindFromRenderStep(HOLD)
+	end)
+	table.insert(undo, function()
+		RunService:UnbindFromRenderStep(HOLD)
+	end)
+	RunService:BindToRenderStep(HOLD, Enum.RenderPriority.Last.Value + 1, function(dt)
+		safe(frame, dt)
 	end)
 end
 
