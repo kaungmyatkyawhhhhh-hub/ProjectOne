@@ -19,7 +19,7 @@ import json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shapely.geometry import Polygon  # noqa: E402
+from shapely.geometry import Point, Polygon  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 import geo as GEO  # noqa: E402
 
@@ -226,6 +226,17 @@ def _slab():
     return max(parts, key=lambda q: q.area).simplify(0.03)      # (the small part lies out on the road)
 
 
+def _to_pavement(fct):
+    """The dark paving right up to the pavement's real edge round the platform (the raster boxes left slivers of
+    terrain there), and none of it on the road side."""
+    pav = _pavement()
+    hull = pav.convex_hull.difference(pav.buffer(0.01))
+    inner = max(hull.geoms if hull.geom_type != "Polygon" else [hull], key=lambda q: q.area)
+    near = Point(CX, CY).buffer(60)
+    fct = fct.difference(pav.buffer(3).difference(inner))
+    return fct.union(pav.buffer(5).intersection(inner).intersection(near))
+
+
 def sector(r0, r1, t0, t1, step=2.0):
     n = max(2, int(math.ceil((t1 - t0) / step)))
     angs = [math.radians(t0 + (t1 - t0) * k / n) + FA for k in range(n + 1)]
@@ -244,7 +255,7 @@ def build():
     wall = sector(R_IN_WALL[0], R_IN_WALL[1], -80, 80).intersection(LOT)
     slab = _slab()
     top = slab.difference(unary_union(beds + [pool, wall]))
-    fct = _forecourt().difference(slab.buffer(0.01))
+    fct = _to_pavement(_forecourt()).difference(slab.buffer(0.01))
     g.capshape("PAV", fct, Z_FCT)
     g.wallshape("PAV", fct, -1.0, Z_FCT)
     under = _edge_fill().difference(fct.buffer(0.01)).difference(slab.buffer(0.01))
