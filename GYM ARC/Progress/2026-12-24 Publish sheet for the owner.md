@@ -16,6 +16,13 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 1. [ ] In your browser, sign in with the alt and open Creator Hub > GYM ARC. Can you see **Monetization** and **Configurations**, and does a product's price box let you type? Change nothing yet. If not, give the alt rights in the group first.
 2. [ ] In Studio, signed in as the alt, open GYM ARC > Version History. Write down the version that is live now: ______ (we think v3560).
 
+> **25 Dec: BLOCKED, do not press Publish.** Three things must be in the place first:
+> 1. **Gifts (new, about money):** if a gift's payment message comes late, or the buyer leaves and rejoins, the buyer can get the item instead of the friend. In one case both get it. Found by the money session in a test outside Studio. The published game may have it too, that is not checked.
+> 2. **Goal card:** a new player who presses "-" on it has no goal left on screen.
+> 3. **VIP daily gift:** a fixed gift for players who may not get random items.
+>
+> After that comes the last check on the newest version.
+
 **Publish: WAIT for a new READY line here.** (v4828 was READY on 24 Dec 13:13; the open place is newer now.)
    **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
 3. [ ] Studio: **File > Publish**. Write down the new version: ______
