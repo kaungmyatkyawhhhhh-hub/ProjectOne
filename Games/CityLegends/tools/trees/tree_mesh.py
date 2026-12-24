@@ -4,9 +4,9 @@
 
 Real tree plan: trunk with a root flare -> limbs that arch out of a low fork -> branches -> leaf clumps that sit on an
 umbrella (or round) crown with air between them. Each clump = leaf sprays (tools/trees/tree_atlas.py) on two-winged cards:
-the wings are folded about 65 degrees, so a card is never seen edge-on as a streak, and its outline is cut to the leaves
-(little see-through area = little overdraw). Under every clump lies one small dark leafy tier (opaque). Leaf normals follow
-the clump and the crown, so the tree is lit as one round mass.
+the wings are folded forwards, so a card is never seen edge-on as a streak and only ragged leaf tips make the outline, and its outline is cut to the leaves
+(little see-through area = little overdraw). Under the leaf masses lies a layer of sprays that look down (the shaded ceiling
+seen from the pavement). The mesh is single-sided; leaf normals = the way the leaf looks + outwards from the crown.
 Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape>, <shape>_Mid for every shape in SHAPES, and
 imports/trees/broadleaf.json (size / centre in studs, Roblox axes X, Y up, Z = -Blender Y; triangles).
 """
@@ -33,22 +33,22 @@ SHAPES = {
     # the wide rain tree umbrella
     "RainA": dict(seed=11, rx=9.0, ry=8.6, top=12.8, rim=6.2, power=2.4, lobe=(2.9, 3.6), rings=((0.70, 9), (0.33, 5), (0.0, 1)),
                   fork=2.9, limbs=5, r0=0.60, lean=(0.1, -0.1), top_s=("rainA", "rainB"), low_s=("rainC", "rainB"),
-                  edge_s=("tip", "rainA", "rainB"), size=(2.7, 3.7), step=1.16),
+                  edge_s=("tip", "rainA", "rainB"), size=(2.7, 3.7), step=1.08),
     # two-headed, leaning, one side lower
     "RainB": dict(seed=29, rx=8.7, ry=7.2, top=13.4, rim=6.0, power=1.9, lobe=(2.6, 3.7), rings=((0.70, 8), (0.36, 4)),
                   fork=2.3, limbs=4, r0=0.54, lean=(0.9, 0.3), top_s=("rainB", "rainA"), low_s=("rainC", "rainA"),
-                  edge_s=("tip", "rainB", "rainA"), size=(2.7, 3.7), step=1.16, tilt=0.16),
+                  edge_s=("tip", "rainB", "rainA"), size=(2.7, 3.7), step=1.08, tilt=0.16),
     # the slim dark roadside tree of Kabar Aye (mango / mahogany type): taller than wide
     "Shade": dict(seed=7, rx=5.4, ry=5.1, top=13.6, rim=5.6, power=2.2, lobe=(2.2, 2.9), rings=((0.60, 6), (0.45, 5), (0.0, 1)),
-                  fork=3.6, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad",), low_s=("broad",), edge_s=("broad",),
-                  size=(2.2, 3.0), step=1.02, drop=(0, 2.6, 0)),
+                  fork=3.6, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",),
+                  size=(2.2, 3.0), step=0.92, drop=(0, 2.6, 0)),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
                    fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB"),
-                   edge_s=("flameB", "tip", "flameA"), size=(2.7, 3.6), step=1.15),
+                   edge_s=("flameB", "tip", "flameA"), size=(2.7, 3.6), step=1.07),
     "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
                    fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "rainA"), low_s=("rainB", "rainC"),
-                   edge_s=("flameB", "tip"), size=(2.7, 3.6), step=1.15, tilt=-0.14),
+                   edge_s=("flameB", "tip"), size=(2.7, 3.6), step=1.07, tilt=-0.14),
 }
 FLAT = 0.52                                  # lobes are wider than tall
 
@@ -155,7 +155,7 @@ def leaf_points(cr, r, step):
     return keep
 
 
-def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, look="out"):
+def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, look="out", back=False):
     """one spray on a two-winged card. p = the middle of the card; face = the way it looks; up = the way the spray grows
     (its stalk end is the other one: keep that inside the crown); fold = how far each wing is swept FORWARD, towards face:
     then the straight middle edge lies inside the crown and only ragged leaf tips make the outline"""
@@ -174,54 +174,32 @@ def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, 
         cu = hx if not mirror else -hx
         return q, (x0 + (x1 - x0) * (cu * 0.5 + 0.5), 1 - (y0 + (y1 - y0) * vy))
 
-    # Roblox turns the normal round on a card's back, and a sunlit leaf whose normal is square to the view washes out
-    # white (stage test, 24 Dec): so the normal always keeps a good part of the way the card looks, never straight up
-    def nrm(q):
+    # The mesh is single-sided (DoubleSided off): a leaf whose normal points away from the view, or square to it, washes
+    # out white in Roblox (stage test, 24 Dec), and DoubleSided turns bent normals the wrong way on a card's back. So
+    # every visible side has its own faces, and its normal = the way that side looks + outwards from the crown + a bit up
+    def nrm(q, wing):
         a = Vector((q.x - cr.c.x, q.y - cr.c.y, 0))
         a = a.normalized() if a.length > 0.2 else Vector((0, 0, 0))
-        fh = Vector((face.x, face.y, 0))
         if look == "under":
-            return (a * 0.45 + face * 0.75).normalized()
-        if look == "side":
-            return (fh * 0.80 + a * 0.45 + Vector((0, 0, 0.15))).normalized()
+            return (a * 0.45 + wing * 0.80).normalized()
         c = q - ncen
         c = Vector((c.x, c.y, 0))
         c = c.normalized() if c.length > 0.2 else Vector((0, 0, 0))
-        lift = 0.40 + 0.35 * max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
-        return (fh.normalized() * 0.62 + c * 0.30 + a * 0.25 + Vector((0, 0, lift))).normalized()
+        h = max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
+        return (wing * 0.50 + c * 0.25 + a * 0.45 + Vector((0, 0, 0.15 + 0.40 * h))).normalized()
 
     le, ri = (o["l"], o["r"]) if not mirror else (o["r"], o["l"])
     mt, mb = vert(0, o["mid"][0]), vert(0, o["mid"][1])
     lt, lb = vert(-1, le[0]), vert(-1, le[1])
     rt, rb = vert(1, ri[0]), vert(1, ri[1])
-    i_mt, i_mb = g.add_v(mt[0]), g.add_v(mb[0])
-    i_lt, i_lb, i_rt, i_rb = (g.add_v(q[0]) for q in (lt, lb, rt, rb))
-    # wound so the front (seen from where the card faces) is the front face
-    g.face([i_lb, i_mb, i_mt, i_lt], [lb[1], mb[1], mt[1], lt[1]], [nrm(q[0]) for q in (lb, mb, mt, lt)])
-    g.face([i_mb, i_rb, i_rt, i_mt], [mb[1], rb[1], rt[1], mt[1]], [nrm(q[0]) for q in (mb, rb, rt, mt)])
-
-
-def tier(g, c, rad, r, cr, sides=6):
-    """the dark leafy tier inside a clump: a low hexagonal hat, opaque"""
-    u0, v0, u1, v1 = ATL["dense"]
-    v0, v1 = 1 - v1, 1 - v0
-    a0 = r.uniform(0, 6.28)
-    top = g.add_v(c + Vector((0, 0, rad * 0.34)))
-    off = r.uniform(0, 0.25)
-    ring = []
-    for k in range(sides):
-        a = a0 + 2 * math.pi * k / sides
-        w = rad * r.uniform(0.82, 1.12)
-        ring.append((g.add_v(c + Vector((math.cos(a) * w, math.sin(a) * w, -rad * r.uniform(0.02, 0.22)))), a))
-    su, sv = (u1 - u0), (v1 - v0)
-
-    def uv(a, q):
-        return (u0 + su * (0.30 + off + 0.28 * q * math.cos(a)), v0 + sv * (0.5 + 0.48 * q * math.sin(a)))
-    for k in range(sides):
-        a, b = ring[k], ring[(k + 1) % sides]
-        na = Vector((math.cos(a[1]) * 0.6, math.sin(a[1]) * 0.6, 0.8)).normalized()
-        nb = Vector((math.cos(b[1]) * 0.6, math.sin(b[1]) * 0.6, 0.8)).normalized()
-        g.face([top, a[0], b[0]], [uv(0, 0), uv(a[1], 1), uv(b[1], 1)], [Vector((0, 0, 1)), na, nb])
+    ids = {k: g.add_v(q[0]) for k, q in (("mt", mt), ("mb", mb), ("lt", lt), ("lb", lb), ("rt", rt), ("rb", rb))}
+    at = dict(mt=mt, mb=mb, lt=lt, lb=lb, rt=rt, rb=rb)
+    for ring in (("lb", "mb", "mt", "lt"), ("mb", "rb", "rt", "mt")):
+        w = (at[ring[1]][0] - at[ring[0]][0]).cross(at[ring[3]][0] - at[ring[0]][0]).normalized()
+        g.face([ids[k] for k in ring], [at[k][1] for k in ring], [nrm(at[k][0], w) for k in ring])
+        if back:
+            b = ring[::-1]
+            g.face([g.add_v(at[k][0]) for k in b], [at[k][1] for k in b], [nrm(at[k][0], -w) for k in b])
 
 
 def limbs_of(s, r, cr):
@@ -267,7 +245,7 @@ def build(name, mid=False):
     pts = leaf_points(cr, r, s["step"] * (1.75 if mid else 1.0))
     g = Geo()
     r0 = s["r0"]
-    # wood first, then the dark tiers, then the leaves: the solid parts are drawn first and hide leaf cards behind them
+    # wood first, then the leaves: the solid parts are drawn first and hide leaf cards behind them
     tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5 if not mid else 2)
     if not mid:
         tr.insert(1, tr[0].lerp(tr[1], 0.45))
@@ -275,12 +253,12 @@ def build(name, mid=False):
     else:
         tube(g, tr, [r0 * 1.2, r0 * 0.78, r0 * 0.7], 5, seed=s["seed"])
     for i, l in enumerate(limbs):
-        k = [0, 2, 4, 6, 9, 12] if not mid else [0, 6, 12]
+        k = [0, 3, 6, 9, 12] if not mid else [0, 6, 12]
         tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.74 * j / 12) for j in k], 5 if not mid else 3, seed=i + 1)
     if not mid:
         for i, (a, p, d) in enumerate(twigs):
             m = a.lerp(p, 0.5) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.3))
-            tube(g, bez(a, m, p, 3), [0.13, 0.10, 0.075, 0.04], 4, seed=i)
+            tube(g, bez(a, m, p, 2), [0.13, 0.085, 0.04], 4, seed=i)
             # two forks off every branch end
             for sgn in (-1, 1):
                 e = p + Vector((r.uniform(0.8, 1.5) * sgn, r.uniform(-1.3, 1.3), r.uniform(0.2, 0.7)))
@@ -305,7 +283,7 @@ def build(name, mid=False):
         away = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
         away = away.normalized() if away.length > 0.1 else flat
         k = r.uniform(*s["size"]) * (1.32 if mid else 1.0)
-        turn = r.uniform(-0.7, 0.7)
+        turn = r.uniform(-0.6, 0.6)
         look = "out"
         out = (flat * math.cos(turn) + tang * math.sin(turn)).normalized()
         if n.z < -0.10:                                           # the ceiling: lies outwards, seen from below
@@ -320,7 +298,7 @@ def build(name, mid=False):
             sp = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"])
             up, face = Z + out * (r.uniform(0.15, 0.55) - 0.75 * max(0, n.z)), out + Z * 0.3
         wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(0.38, 0.66), ncen, cr, r.random() < 0.5,
-                  droop=r.uniform(0.0, 0.18), look=look)
+                  droop=r.uniform(0.0, 0.18), look=look, back=look == "side")
         cards += 1
     return g, cards, len(cr.lobes)
 
@@ -345,7 +323,7 @@ def leaf_material(image):
     m.blend_method = "CLIP"
     m.shadow_method = "CLIP"
     m.alpha_threshold = 0.5
-    m.use_backface_culling = False
+    m.use_backface_culling = True
     _mat[image] = m
     return m
 

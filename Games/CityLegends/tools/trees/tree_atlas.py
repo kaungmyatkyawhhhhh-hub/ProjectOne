@@ -3,7 +3,7 @@
 python tools/trees/tree_atlas.py      (from Games/CityLegends; needs scipy)
 Writes imports/trees/tree_atlas.png (1024 x 1024 RGBA) and tree_atlas.json: per sprite its rect and the tight outline of
 the two-winged card that carries it (tree_mesh.py), so little see-through area is drawn (overdraw is what costs a phone).
-Rows: rain sprays, hanging + broad, flame, dense + tip, bark (runs along U, wraps left-right, tiles top-bottom).
+Rows: rain sprays, hanging + broad, flame, sparse broad + tip, bark (runs along U, wraps left-right, tiles top-bottom).
 """
 import json
 import os
@@ -20,12 +20,11 @@ W = 1024
 PAD = 5
 CELLS = {"rainA": (0, 0, 512, 222), "rainB": (512, 0, 512, 222), "rainC": (0, 222, 512, 222),
          "broad": (512, 222, 512, 222), "flameA": (0, 444, 512, 240), "flameB": (512, 444, 512, 240),
-         "tip": (512, 684, 512, 172)}
-DENSE = (0, 684, 512, 172)
+         "broadB": (0, 684, 512, 172), "tip": (512, 684, 512, 172)}
 BARK = (0, 856, 1024, 168)
 # grade per sprite (multiply, saturation): set against the game's light, see the vault note
 GRADE = {"rainA": (1.0, 1.0), "rainB": (1.0, 1.0), "rainC": (0.92, 1.0), "broad": (1.0, 1.0), "flameA": (1.0, 1.0),
-         "flameB": (1.0, 1.0), "tip": (1.0, 1.0), "dense": (0.62, 1.0)}
+         "flameB": (1.0, 1.0), "tip": (1.0, 1.0), "broadB": (1.0, 1.0)}
 
 
 def grade(rgb, mul, sat):
@@ -120,15 +119,6 @@ def main():
                                  "metres": float((x1 - x0) / 1024 * 3.5 * cw / iw)}
         print("%-7s leaf share of its card %.2f, card area of its cell %.2f, %.2f m wide" % (
             name, ca.sum() / (area * cw * ch), area, info["sprites"][name]["metres"]))
-    # the dark inside: the leaf wall over deep green
-    x, y, w, h = DENSE
-    rgb, a = load("dense")
-    rgb, a = resize_premul(rgb, a, w, int(w * 293 / 512))
-    rgb, a = rgb[60:60 + h], a[60:60 + h]
-    back = np.array([20, 30, 12], np.float32) / 255
-    rgbA[y:y + h, x:x + w] = rgb * a[..., None] + back * (1 - a[..., None])
-    alp[y:y + h, x:x + w] = 1
-    info["dense"] = [(x + 6) / W, (y + 6) / W, (x + w - 6) / W, (y + h - 6) / W]
     # bark: the scan turned so the furrows run along U
     b = Image.open(os.path.join(IMP, "src", "camphor_bark_cc0.jpg")).convert("RGB").transpose(Image.ROTATE_90)
     x, y, w, h = BARK

@@ -11,7 +11,7 @@ Writes build/trees/v2/spray_<name>.png (straight alpha, 2 x the atlas size). too
   broad         mango / mahogany type: long simple leaves, darker
   flameA        flame tree, flowers all over its top      flameB  flowers here and there
   tip           a thin, sparse spray for the crown's outline
-  dense         a leaf wall (the dark inside of the crown; tree_atlas.py closes its gaps with dark green)
+  broadB        a sparser broad-leaf spray
 """
 import math
 import os
@@ -163,36 +163,34 @@ def tuft_spots(r, n, wide, tall, back, gap=0.30):
 def spray(name, seed):
     r = random.Random(seed)
     leaves, wood, flowers = Mesh(), Mesh(), Mesh()
-    broad = name == "broad"
+    broad = name.startswith("broad")
     flame = name.startswith("flame")
     hang = name == "rainC"
-    if name == "dense":
-        spots = [Vector((r.uniform(-1.7, 1.7), r.uniform(-0.2, 0.5), r.uniform(-1.0, 1.0))) for _ in range(130)]
-    elif name == "tip":
+    if name == "tip":
         spots = tuft_spots(r, 13, 1.20, 0.62, 0.40, 0.34)
     else:
-        spots = tuft_spots(r, {"broad": 44}.get(name, 30), 1.20, TALL, 0.50, 0.24 if broad else 0.29)
+        spots = tuft_spots(r, {"broad": 44, "broadB": 27}.get(name, 30), 1.20, TALL if name != "broadB" else 0.80, 0.50, 0.24 if broad else 0.29)
     root = Vector((r.uniform(-0.15, 0.15), 0.45, -0.55))
     for s in spots:
         near = 0.5 - 0.5 * s.y / 0.55
         # twig
-        if name != "dense":
-            mid = root.lerp(s, 0.55) + Vector((0, 0, -0.10))
-            prev = root
-            for k in range(1, 7):
-                t = k / 6
-                q = root * (1 - t) ** 2 + mid * 2 * t * (1 - t) + s * t * t
+        mid = root.lerp(s, 0.55) + Vector((0, 0, -0.10))
+        prev = None
+        for k in range(2, 7):                                 # (not down to the root: all twigs from one point read as a fan)
+            t = k / 6
+            q = root * (1 - t) ** 2 + mid * 2 * t * (1 - t) + s * t * t
+            if prev is not None:
                 d = (q - prev).normalized()
                 side = d.cross(Vector((0, 1, 0))).normalized() * (0.012 * (1 - t) + 0.004)
                 wood.poly([prev - side, prev + side, q + side, q - side], srgb((78, 68, 50)))
-                prev = q
+            prev = q
         if broad:
             for _ in range(30):
                 az, el = r.uniform(0, 2 * math.pi), r.uniform(-0.9, 0.75)
                 L, Wd = r.uniform(0.15, 0.23), r.uniform(0.048, 0.066)
                 g = r.uniform(0.75, 1.2)
                 young = r.random() < 0.10
-                c = srgb((104 * g, 128 * g, 48 * g)) if young else srgb((62 * g, 92 * g, 38 * g))
+                c = srgb((104 * g, 128 * g, 48 * g)) if young else srgb((78 * g, 108 * g, 40 * g))
                 p = s + Vector((math.cos(az) * 0.10, math.sin(az) * 0.10, r.uniform(-0.08, 0.10)))
                 m = Matrix.Translation(p) @ rot(az, el, r.uniform(-0.5, 0.5))
                 pts, N = [], 7
@@ -206,7 +204,7 @@ def spray(name, seed):
                 for k in range(N):
                     leaves.poly([m @ Vector(v) for v in (dn[k], dn[k + 1], up[k + 1], up[k])], c)
         else:
-            n = 11 if name != "dense" else 8
+            n = 11
             for k in range(n):
                 az = 2 * math.pi * k / n + r.uniform(-0.3, 0.3)
                 el = r.uniform(-0.05, 0.50) if not hang else r.uniform(-0.65, 0.25)
@@ -221,10 +219,10 @@ def spray(name, seed):
                 leaves.grid(m, L, wide, rect, flip, 6, r.uniform(0.5, 1.25), r.uniform(0.05, 0.35), tone)
         if flame:
             under = top_of(s.x / 1.20, TALL) - s.z          # 0 = on the top outline
-            share = (1.0 if under < 0.34 else 0.45 if under < 0.6 else 0.12) if name == "flameA" else (0.5 if under < 0.3 else 0.06)
+            share = (1.0 if under < 0.34 else 0.45 if under < 0.6 else 0.12) if name == "flameA" else (0.6 if under < 0.3 and abs(s.x) < 0.85 else 0.05)
             if r.random() < share:
                 for _ in range(r.randint(4, 6) if name == "flameA" else r.randint(2, 4)):
-                    c0 = s + Vector((r.uniform(-0.32, 0.32), r.uniform(-0.40, 0.15), r.uniform(0.06, 0.22)))
+                    c0 = s + Vector((r.uniform(-0.32, 0.32), r.uniform(-0.40, 0.15), r.uniform(0.06, 0.22) if name == "flameA" else r.uniform(0.0, 0.12)))
                     for _f in range(r.randint(14, 24)):
                         a, rr = r.uniform(0, 2 * math.pi), abs(r.gauss(0, 0.10))
                         fc = c0 + Vector((math.cos(a) * rr * 1.25, math.sin(a) * rr, r.uniform(-0.04, 0.07) - rr * 0.25))
@@ -245,8 +243,8 @@ def spray(name, seed):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    names = [a for a in ARGS if not a.startswith("-")] or ["rainA", "rainB", "rainC", "broad", "flameA", "flameB", "tip", "dense"]
-    seeds = {"rainA": 5, "rainB": 23, "rainC": 41, "broad": 7, "flameA": 13, "flameB": 31, "tip": 17, "dense": 2}
+    names = [a for a in ARGS if not a.startswith("-")] or ["rainA", "rainB", "rainC", "broad", "flameA", "flameB", "tip", "broadB"]
+    seeds = {"rainA": 5, "rainB": 23, "rainC": 41, "broad": 7, "flameA": 13, "flameB": 31, "tip": 17, "broadB": 52}
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     try:
@@ -306,7 +304,7 @@ def main():
         for o in [o for o in bpy.data.objects if o.type == "MESH"]:
             bpy.data.objects.remove(o)
         lv, wd, fl = spray(name, seeds[name])
-        lv.to_object("L", mb if name == "broad" else ml)
+        lv.to_object("L", mb if name.startswith("broad") else ml)
         if wd.f:
             wd.to_object("Wd", mw)
         if fl.f:
