@@ -2,6 +2,9 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | two scripts each put a UIScale on one panel, only one counted and the window ran off the small phone; before adding a scale, look for one | two owners of one value
+- 24 Dec | gui-modern | a colour gradient on a CanvasGroup darkened every word in it; colour goes on its own layer under the words | effect on the parent hits the children
+- 24 Dec | gui-modern | two photo rounds wasted: my own check said a roll card was still open and I went on; a check that says no stops the round | ignored my own check
 - 24 Dec | gui-modern | two modules asked for each other at load and the whole screen went dead; a script now looks for circles before every install -> check check_circles.py | module circle
 - 24 Dec | gui-modern | measured every word in every frame and a window froze for 10 seconds; measure once, in a queue, only on the open screen | slow work every frame
 - 24 Dec | gui-modern | set a word to size 20.5, Roblox kept 20, my code took that for somebody else's change and shrank it again; read a value back before you trust it | engine rounds in silence

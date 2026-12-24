@@ -6,6 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026, v4878 (saved, not published): motions in the menus (gui-modern)
+- **Decision (owner):** pieces of the bought packs may be used in GYM ARC. We took the motion ideas; no pack file or script is in the place.
+- **Decision:** all motions live in `Shared/UI/IconMenus/Motion`; the light runs only over the ONE main button, and reduced motion turns them off.
+- **How it was checked:** `Progress/2026-12-24 Steel menus with motions v4878.md`.
+- **Don't:** put a UIGradient on a CanvasGroup that holds words (it darkens them); give one panel two UIScales (only one counts).
+
 ## 24 Dec 2026, v4874 (saved, not published): steel menus in every window (gui-modern)
 - **Decision (owner):** yes to the steel look. It replaces the light rays of v4849.
 - **Decision:** one table in `Shared/UI/IconMenus` for all looks; older windows are dressed by `IconMenus/Dress`, their own scripts keep their functions, prices and places.
