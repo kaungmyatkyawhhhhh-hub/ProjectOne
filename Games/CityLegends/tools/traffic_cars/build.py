@@ -496,11 +496,15 @@ LINE = (0.20, 0.20, 0.20)  # a shut line on the paint (x the livery colour)
 class Region:
     """a shape cut into the skin. tile None = paint (Body) in `col`; hole = nothing there (wheel arch)"""
 
-    def __init__(self, poly, tile=None, depth=0.0, col=WHITE3, hole=False, wall=None, side=None, fit=None, flat=False, flip=False):
-        self.poly, self.tile, self.depth, self.col, self.hole, self.wall, self.side, self.flip = poly, tile, depth, col, hole, wall, side, flip
+    def __init__(self, poly, tile=None, depth=0.0, col=WHITE3, hole=False, wall=None, side=None, view=None, flat=False):
+        self.poly, self.tile, self.depth, self.col, self.hole, self.wall, self.side = poly, tile, depth, col, hole, wall, side
         us, vs = [p[0] for p in poly], [p[1] for p in poly]
-        self.box = fit or (min(us), min(vs), max(us), max(vs))
-        self.bb = (min(us), min(vs), max(us), max(vs))
+        self.bb = self.box = (min(us), min(vs), max(us), max(vs))
+        self.view = None
+        if view:  # the picture is laid on as seen from the front / side / rear (left = the car's middle, or its front)
+            self.view, P = view
+            xs = [(-p[0] if self.view == "sd" else p[0]) for p in P]
+            self.box = (min(xs), min(p[1] for p in P), max(xs), max(p[1] for p in P))
         self.flat = flat
 
 
@@ -528,19 +532,23 @@ class Vehicle:
         self.body, self.detail = Geo(), Geo()
         self.wheels = {}
         self.regs, self.lines = [], []
+        self._memo = {}
         # chart widths of the five pieces (near true size, so the triangles come out even)
         mid = self.at(self.y[len(self.y) // 3])
         self.seg = [mid["w"] - mid["cr"], 1.2 * mid["cr"], mid["af"] - mid["ar"], 1.2 * mid["rr"], mid["w"] - mid["rr"]]
         self.cum = [0]
         for q in self.seg:
             self.cum.append(self.cum[-1] + q)
-        self._memo = {}
 
     # ---------------------------------------------------------------- the skin
     def at(self, v):
+        o = self._memo.get(v)
+        if o:
+            return o
         w, f, r, fb, cr, cl, rb, rr, rl = [k(v) for k in self.K]
         f += self.L
-        return dict(w=w, f=f, r=r, fb=fb, cr=cr, cl=cl, rb=rb, rr=rr, rl=rl, af=f - fb - cl, ar=r + rb + rl)
+        o = self._memo[v] = dict(w=w, f=f, r=r, fb=fb, cr=cr, cl=cl, rb=rb, rr=rr, rl=rl, af=f - fb - cl, ar=r + rb + rl)
+        return o
 
     def side_x(self, o, a):
         t = (a - self.L / 2) / (self.L / 2)
@@ -631,6 +639,8 @@ class Vehicle:
             else:
                 hi = m
         v = (lo + hi) / 2
+        if axis == 0 and abs(val) < 1e-9:
+            return (0.0 if rising else self.cum[5], v)
         for r in self.y:  # (within 5 mm of a row: on the row, no sliver)
             if abs(r - v) < 0.005:
                 v = r
@@ -664,10 +674,13 @@ class Vehicle:
     def run(self, f, p, q, tol=0.004, deep=0):
         """chart points from p (included) to q (left out), close enough together that the line is straight on the car"""
         a, b, m = f(*p), f(*q), ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-        c = f(*m)
         d = (b[0] - a[0], b[1] - a[1])
         n = math.hypot(*d)
-        off = abs((c[0] - a[0]) * d[1] - (c[1] - a[1]) * d[0]) / n if n > 1e-9 else 0
+        off = 0
+        if n > 0.03:
+            for t in (0.2, 0.4, 0.6, 0.8):
+                c = f(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                off = max(off, abs((c[0] - a[0]) * d[1] - (c[1] - a[1]) * d[0]) / n)
         if off < tol or deep > 4:
             return [a]
         return self.run(f, p, m, tol, deep + 1) + self.run(f, m, q, tol, deep + 1)
@@ -677,9 +690,15 @@ class Vehicle:
         if isinstance(where, str):
             f, P = getattr(self, where), fillet(pts, r, n)
             poly = [c for i in range(len(P)) for c in self.run(f, P[i], P[(i + 1) % len(P)])]
-            k.setdefault("flip", where == "re")
+            k.setdefault("view", (where, P))
         else:
-            poly = fillet([getattr(self, w)(*p) for w, p in zip(where, pts)], r, n)
+            c, rad = [], []
+            for i, (w, p) in enumerate(zip(where, pts)):
+                w2, p2 = where[(i + 1) % len(pts)], pts[(i + 1) % len(pts)]
+                add = self.run(getattr(self, w), p, p2) if w == w2 else [getattr(self, w)(*p)]
+                c += add
+                rad += [r[i] if isinstance(r, (list, tuple)) else r] + [0] * (len(add) - 1)
+            poly = fillet(c, rad, n)
         self.regs.append(Region(poly, **k))
         return self.regs[-1]
 
@@ -729,6 +748,47 @@ class Vehicle:
                 self.lines.append([self.sd(a + rr_ * math.cos(t), r + rr_ * math.sin(t)) for t in [math.pi * k / 10 for k in range(11)]])
 
     # ---------------------------------------------------------------- build
+    def relax(self, tri_r, edges, vs, sv):
+        """turn the shared edge of two triangles of one region when the other way lies closer to the real surface (the
+        triangles were made on the flat chart: thin ones can fold over on a tight curve)"""
+        pos = [self.S(*sv[i]) for i in range(len(vs))]
+        mid = {}
+
+        def bad(f):
+            """how far the triangle's own normal is off the surface's (0 = none, 2 = back to front)"""
+            if f not in mid:
+                a, b, c = (vs[i] for i in f)
+                if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > -1e-7:
+                    mid[f] = 9.0  # (not a proper triangle on the chart)
+                else:
+                    n = norm(cross(sub(pos[f[1]], pos[f[0]]), sub(pos[f[2]], pos[f[0]])))
+                    m = self.Nrm(self.s_of((a[0] + b[0] + c[0]) / 3), (a[1] + b[1] + c[1]) / 3)
+                    mid[f] = 1 - sum(n[i] * m[i] for i in range(3))
+            return mid[f]
+        for _ in range(4):
+            turned = 0
+            for (i, j) in list(edges):
+                k, o = edges.get((i, j)), edges.get((j, i))
+                if k is None or o is None or tri_r[k][1] is not tri_r[o][1]:
+                    continue
+                if any(abs(vs[i][1] - c) < 1e-6 and abs(vs[j][1] - c) < 1e-6 for c in self.crease):
+                    continue
+                f, g = tri_r[k][0], tri_r[o][0]
+                p, q = next(x for x in f if x not in (i, j)), next(x for x in g if x not in (i, j))
+                f2, g2 = (i, q, p), (q, j, p)
+                if max(bad(f2), bad(g2)) < max(bad(f), bad(g)) - 0.002:
+                    r = tri_r[k][1]
+                    for h, t in ((k, f), (o, g)):
+                        for e in range(3):
+                            edges.pop((t[e], t[(e + 1) % 3]), None)
+                    for h, t in ((k, f2), (o, g2)):
+                        tri_r[h] = (t, r, tuple(sum(vs[x][w] for x in t) / 3 for w in (0, 1)))
+                        for e in range(3):
+                            edges[(t[e], t[(e + 1) % 3])] = h
+                    turned += 1
+            if not turned:
+                break
+
     def rect(self, tile, fu, fv):
         """atlas place: fu left to right, fv bottom to top (glTF's v goes down)"""
         x0, y0, x1, y1 = self.rects[tile]
@@ -736,7 +796,7 @@ class Vehicle:
         return (x0 + e + (x1 - x0 - 2 * e) * min(1, max(0, fu)), y1 - e - (y1 - y0 - 2 * e) * min(1, max(0, fv)))
 
     def skin(self, cols=(), rows=None, limits=None):
-        """cols: extra s lines; limits: {row y: (s from, s to)} where a row is only needed on part of the car"""
+        """cols: extra s lines; limits: {row y: [(s from, s to), ..]} where a row is only needed on part of the car"""
         from mathutils import Vector
         from mathutils.geometry import delaunay_2d_cdt
         import mathutils
@@ -753,8 +813,8 @@ class Vehicle:
                 E.extend((i0 + i, i0 + (i + 1) % n) for i in range(n if closed else n - 1))
             path([(0, self.v0), (U1, self.v0), (U1, self.v1), (0, self.v1)], True)
             for y in self.y[1:-1]:
-                s0, s1 = (limits or {}).get(y, (0, 5))
-                path([self.uv(s0, y), self.uv(s1, y)])
+                for s0, s1 in (limits or {}).get(y, [(0, 5)]):
+                    path([self.uv(s0, y), self.uv(s1, y)])
             for s in [0.4, 0.72, 1, 1.33, 1.67, 2, 3, 3.33, 3.67, 4, 4.4] + list(cols):
                 path([self.uv(s, self.v0), self.uv(s, self.v1)])
             for r in regs:
@@ -762,11 +822,11 @@ class Vehicle:
             for ln in self.lines:
                 path(ln)
             vs, _, fs, _, _, _ = delaunay_2d_cdt(V, E, [], 0, 1e-5)
-            vs = [(min(U1, max(0, p[0])), min(self.v1, max(self.v0, p[1]))) for p in vs]
+            vs = [tuple(lo if q < lo + 2e-5 else hi if q > hi - 2e-5 else q for q, lo, hi in ((p[0], 0, U1), (p[1], self.v0, self.v1))) for p in vs]
             tri_r, edges = [], {}
             for f in fs:
                 a, b, c = (vs[i] for i in f)
-                if abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-9:
+                if abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-5 * max(math.dist(a, b), math.dist(b, c), math.dist(c, a)):
                     continue
                 m = ((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)
                 hit = None
@@ -779,9 +839,8 @@ class Vehicle:
                 tri_r.append((f, hit, m))
                 for i in range(3):
                     edges[(f[i], f[(i + 1) % 3])] = k
-            pos, sv = {}, {}
-            for i, p in enumerate(vs):
-                sv[i] = (self.s_of(p[0]), p[1])
+            sv = {i: (self.s_of(p[0]), p[1]) for i, p in enumerate(vs)}
+            self.relax(tri_r, edges, vs, sv)
             nc = {}
 
             def nrm(i, mv):
@@ -814,7 +873,13 @@ class Vehicle:
                 N = [nrm(i, m[1]) for i in f]
                 if r and r.tile:
                     b = r.box
-                    T = [self.rect(r.tile, ((b[2] - vs[i][0]) if r.flip else (vs[i][0] - b[0])) / (b[2] - b[0]), (vs[i][1] - b[1]) / (b[3] - b[1])) for i in f]
+                    T = []
+                    for i in f:
+                        g = vs[i]
+                        if r.view:
+                            x, y, a = self.flat(*sv[i])
+                            g = (-a if r.view == "sd" else x, y)
+                        T.append(self.rect(r.tile, (g[0] - b[0]) / (b[2] - b[0]), (g[1] - b[1]) / (b[3] - b[1])))
                     put(self.detail, P, N, T, [r.col] * 3)
                 else:
                     put(self.body, P, N, [(0, 0)] * 3, [r.col if r else WHITE3] * 3, keep=bool(r and r.flat))
@@ -855,7 +920,7 @@ class Vehicle:
                     c = (xin, r.hub[1], -(r.hub[0] - self.L / 2))
                     t = [self.rect("chassis", 0.5, 0.5)] * 3
                     for q in range(len(ring) - 1):
-                        put(self.detail, [c, ring[q + 1], ring[q]], [(1, 0, 0)] * 3, t, [WHITE3] * 3)
+                        put(self.detail, [c, ring[q], ring[q + 1]], [(1, 0, 0)] * 3, t, [WHITE3] * 3)
             halves[sg] = dict(
                 top=sorted((sv[i][0], self.S(*sv[i])) for i in range(len(vs)) if abs(sv[i][1] - self.v1) < 1e-7),
                 bot=sorted((sv[i][0], self.S(*sv[i])) for i in range(len(vs)) if abs(sv[i][1] - self.v0) < 1e-7))
@@ -905,9 +970,9 @@ class Vehicle:
                 w = max(p[0] for p, _ in ring)
                 for q in (-0.5, 0, 0.5):
                     ln((q * w, z0 + 0.06), (q * w, z1 - 0.06))
-                k = max(3, int((z1 - z0) / 0.55))
-                for i in range(1, k):
-                    zz = z0 + (z1 - z0) * i / k
+                D = 0.42 if self.L > 3 else 0.3
+                k = max(2, int((z1 - z0 - 2 * D) / 0.75))
+                for zz in [z0 + D * q for q in (0.3, 0.62)] + [z0 + D + (z1 - z0 - 2 * D) * i / k for i in range(k + 1)] + [z1 - D * q for q in (0.62, 0.3)]:
                     ln((-w * 0.93, zz), (w * 0.93, zz))
             else:
                 for r in self.regs:
@@ -959,10 +1024,12 @@ class Vehicle:
     def pt(self, x, y, a):
         return (x, y, -(a - self.L / 2))
 
-    def poly(self, P, tile=None, uvs=None, col=WHITE3, N=None):
+    def poly(self, P, tile=None, uvs=None, col=WHITE3, N=None, out=None):
         """a flat (or given-normal) convex polygon, counter-clockwise from outside; points are (x, y, a)"""
         Q = [self.pt(*p) for p in P]
         n = norm(cross(sub(Q[1], Q[0]), sub(Q[2], Q[0])))
+        if out and n[0] * out[0] + n[1] * out[1] - n[2] * out[2] < 0:  # (out = (x, y, a))
+            return self.poly(P[::-1], tile, uvs[::-1] if uvs else None, col, N[::-1] if N else None)
         g = self.detail if tile else self.body
         T = [self.rect(tile, *(uvs[i] if uvs else (0.5, 0.5))) for i in range(len(P))] if tile else [(0, 0)] * len(P)
         for i in range(1, len(P) - 1):
@@ -1045,6 +1112,11 @@ class Vehicle:
                 N = [norm(tuple(fn[q] * 2 + n[q] for q in range(3))) for n in N] if len(f) == 4 else N
                 for i in range(1, len(P) - 1):
                     self.detail.tri([P[0], P[i], P[i + 1]], [N[0], N[i], N[i + 1]], [T] * 3, [WHITE3] * 3)
+
+    def handle(self, a, y, la, ly):
+        """a door handle on both sides, a little proud of the panel"""
+        x = min(self.S(self.s_of(self.sd(q, y)[0]), y)[0] for q in (a - la / 2, a + la / 2))
+        self.pair(x - .006, x + .030, y - ly / 2, y + ly / 2, a - la / 2, a + la / 2, "handle", skip="L")
 
     def bar(self, p, q, t, tile, w=None):
         """a thin 4-sided rod from p to q ((x, y, a)), t thick; no ends"""
@@ -1240,13 +1312,14 @@ def probox(uv):
     c.shape("re", [(0, .815), (.345, .815), (.345, .850), (0, .850)], tile="trim", depth=.022, wall="trim")
     c.shape("re", [(0, .530), (.27, .530), (.27, .800), (0, .800)], r=[0, .03, .03, 0], n=2, depth=-.016, wall="paint")
     c.gap("re", [(.700, .985), (.655, 1.20), (.590, 1.440), (0, 1.446)], w=.012)
-    lim = {.768: (0, 2.3), .805: (0, 2.3), .860: (0, 2.3), .920: (0, 2.3), .965: (0, 5), .205: (0, 5), .560: (0, 5), 1.455: (0, 5), .390: (0, 5)}
-    c.skin(cols=(2.33, 2.62), limits=lim)
+    ends = [(0, 2), (3, 5)]
+    lim = {.300: ends, .390: ends, .460: ends, .515: ends, .560: ends, .735: ends, .768: [(0, 2)], .805: [(0, 2)], .860: [(0, 2)], .920: [(0, 2)], .965: [(0, 2)]}
+    c.skin(cols=(2.5,), limits=lim)
     # loose pieces
     c.soft_box(.900, 1.035, 2.80, .150, .125, .085, .028, "handle")
     c.pair(.770, .850, .985, 1.015, 2.785, 2.825, "handle", skip="LR")
     for a, y in ((2.115, .860), (1.265, .875)):
-        c.soft_box(c.S(2.5, y)[0] + .012, y, a, .036, .034, .17, .011, "handle")
+        c.handle(a, y, .17, .034)
     c.wiper(-.46, 1.015, .06, 1.055)
     c.wiper(.06, 1.015, .56, 1.055)
     P = c.S(5, 1.03)
@@ -1315,11 +1388,12 @@ def hiace(uv):
     c.shape("re", [(0, .528), (.62, .528), (.62, .560), (0, .560)], tile="trim")
     c.gap("re", [(.790, 1.110), (.770, 1.30), (.690, 1.80), (.640, 1.925), (0, 1.940)])
     c.shape("re", [(0, 1.835), (.14, 1.835), (.14, 1.868), (0, 1.868)], tile="red")
-    lim = {.880: (0, 2.2), .970: (0, 2.2), 1.070: (0, 2.2), 1.140: (0, 2.2), .565: (0, 5), 1.845: (0, 5)}
+    ends = [(0, 2), (3, 5)]
+    lim = {.440: ends, .520: ends, .565: ends, .630: ends, .880: [(0, 2)], .970: [(0, 2)], 1.070: [(0, 2)], 1.140: [(0, 2)]}
     c.skin(cols=(2.3, 2.6), limits=lim)
     c.soft_box(1.000, 1.390, 4.200, .130, .215, .105, .032, "handle")
     c.pair(.870, .965, 1.300, 1.340, 4.180, 4.225, "handle", skip="LR")
-    c.soft_box(c.S(2.5, 1.09)[0] + .012, 1.09, 3.375, .038, .036, .16, .012, "handle")
+    c.handle(3.375, 1.09, .16, .036)
     c.wiper(-.52, 1.215, .06, 1.262)
     c.wiper(.06, 1.215, .62, 1.262)
     P = c.S(5, 1.25)
@@ -1367,14 +1441,14 @@ def carry(uv):
     c.shape("sd", [(2.985, 1.085), (2.725, 1.585), (2.180, 1.595), (2.180, 1.085)], r=[.04, .07, .04, .04], tile="glass_front", depth=-.018)
     c.shape("re", [(0, 1.190), (.480, 1.190), (.480, 1.500), (0, 1.500)], r=[0, .07, .07, 0], tile="glass_tail", depth=-.017)
     # doors
-    c.gap("sd", [(3.080, 1.035), (3.110, .90), (3.110, .73), (3.010, .600)])
-    c.gap("sd", [(2.715, 1.640), (2.090, 1.640), (2.090, .620), (2.180, .470), (2.390, .330)])
+    c.gap("sd", [(3.080, 1.035), (3.110, .90), (3.110, .60), (2.985, .475)])
+    c.gap("sd", [(2.715, 1.640), (2.090, 1.640), (2.090, .345), (2.120, .300), (2.425, .300)])
     c.gap("sd", [(3.110, .860), (2.090, .860)], w=.010, col=(.55, .55, .55))
-    lim = {.620: (0, 2.3), .760: (0, 5), .900: (0, 2.3), .990: (0, 2.3), .360: (0, 2.4), 1.200: (0, 5)}
+    lim = {.360: [(0, 2)], .460: [(0, 2)], .575: [(0, 2)], .620: [(0, 2)], .760: [(0, 2)], .900: [(0, 2)], .990: [(0, 2)]}
     c.skin(cols=(2.5,), limits=lim)
     c.soft_box(.815, 1.215, 2.955, .125, .215, .085, .028, "handle")
     c.pair(.690, .780, 1.130, 1.165, 2.940, 2.975, "handle", skip="LR")
-    c.soft_box(c.S(2.5, .965)[0] + .010, .965, 2.205, .032, .040, .13, .011, "handle")
+    c.handle(2.205, .965, .13, .038)
     c.wiper(-.40, 1.060, .05, 1.100)
     c.wiper(.05, 1.060, .48, 1.100)
     # the load bed: subframe, floor, three drop sides with a pressed line and a black top rail
@@ -1384,22 +1458,21 @@ def carry(uv):
     def side(xo, xi, sg):
         # outer face in bands (no overlay): gap under the board, the board, a pressed step, the board, the rail
         for ya, yb, col in ((y0, y0 + .014, dk), (y0 + .014, .760, WHITE3), (.760, .772, rib), (.772, .895, WHITE3), (.895, .905, rib), (.905, y1 - .022, WHITE3)):
-            P = [(xo * sg, ya, a1), (xo * sg, ya, a0), (xo * sg, yb, a0), (xo * sg, yb, a1)]
-            c.poly(P if sg > 0 else P[::-1], None, None, col)
+            c.poly([(xo * sg, ya, a1), (xo * sg, ya, a0), (xo * sg, yb, a0), (xo * sg, yb, a1)], None, None, col, out=(sg, 0, 0))
         P = [(xi * sg, y0, a0 + .03), (xi * sg, y0, a1 - .03), (xi * sg, y1 - .022, a1 - .03), (xi * sg, y1 - .022, a0 + .03)]
-        c.poly(P if sg > 0 else P[::-1], None, None, (.9, .9, .9))
+        c.poly(P, None, None, (.9, .9, .9), out=(-sg, 0, 0))
     for sg in (1, -1):
         side(W, W - .035, sg)
     c.pair(W - .040, W + .004, y1 - .022, y1 + .006, a0 - .004, a1, "rubber", skip="")
     for ya, yb, col in ((y0, y0 + .014, dk), (y0 + .014, .760, WHITE3), (.760, .772, rib), (.772, .895, WHITE3), (.895, .905, rib), (.905, y1 - .022, WHITE3)):
-        c.poly([(-W, ya, a0), (-W, yb, a0), (W, yb, a0), (W, ya, a0)], None, None, col)
-    c.poly([(W - .035, y0, a0 + .03), (W - .035, y1 - .022, a0 + .03), (-W + .035, y1 - .022, a0 + .03), (-W + .035, y0, a0 + .03)], None, None, (.9, .9, .9))
+        c.poly([(-W, ya, a0), (-W, yb, a0), (W, yb, a0), (W, ya, a0)], None, None, col, out=(0, 0, -1))
+    c.poly([(W - .035, y0, a0 + .03), (W - .035, y1 - .022, a0 + .03), (-W + .035, y1 - .022, a0 + .03), (-W + .035, y0, a0 + .03)], None, None, (.9, .9, .9), out=(0, 0, 1))
     c.box(-W + .040, W - .040, y1 - .022, y1 + .006, a0 - .004, a0 + .036, "rubber", skip="RL")
-    c.poly([(-W + .035, y0, a1 - .03), (-W + .035, y1, a1 - .03), (W - .035, y1, a1 - .03), (W - .035, y0, a1 - .03)], None, None, (.85, .85, .85))
-    c.poly([(-W + .035, y1, a1 - .03), (-W + .035, y1, a1), (W - .035, y1, a1), (W - .035, y1, a1 - .03)], None, None)
-    c.poly([(-W + .035, y0 + .004, a1 - .03), (W - .035, y0 + .004, a1 - .03), (W - .035, y0 + .004, a0 + .03), (-W + .035, y0 + .004, a0 + .03)], "bed", [(1, 0), (1, 1), (0, 1), (0, 0)])
-    c.poly([(-W, y0, a0), (W, y0, a0), (W, y0, a1), (-W, y0, a1)], "chassis")
-    c.poly([(-W, y0, a1), (W, y0, a1), (W, y1 - .022, a1), (-W, y1 - .022, a1)], None)
+    c.poly([(-W + .035, y0, a1 - .03), (-W + .035, y1, a1 - .03), (W - .035, y1, a1 - .03), (W - .035, y0, a1 - .03)], None, None, (.85, .85, .85), out=(0, 0, -1))
+    c.poly([(-W + .035, y1, a1 - .03), (-W + .035, y1, a1), (W - .035, y1, a1), (W - .035, y1, a1 - .03)], None, None, out=(0, 1, 0))
+    c.poly([(-W + .035, y0 + .004, a1 - .03), (W - .035, y0 + .004, a1 - .03), (W - .035, y0 + .004, a0 + .03), (-W + .035, y0 + .004, a0 + .03)], "bed", [(1, 0), (1, 1), (0, 1), (0, 0)], out=(0, 1, 0))
+    c.poly([(-W, y0, a0), (W, y0, a0), (W, y0, a1), (-W, y0, a1)], "chassis", out=(0, -1, 0))
+    c.poly([(-W, y0, a1), (W, y0, a1), (W, y1 - .022, a1), (-W, y1 - .022, a1)], None, out=(0, 0, 1))
     # subframe rail under the boards, and the rear panel with its lamps
     c.pair(W - .055, W - .020, .585, y0, ar + .36, a1, None, skip="TL")
     c.pair(W - .055, W - .020, .585, y0, a0 + .035, ar - .36, None, skip="TL")
@@ -1411,12 +1484,12 @@ def carry(uv):
             lamp, mid = (i in (1, 5) and j == 1), i == 3
             tile = "tail_carry" if lamp else ("chassis" if mid else None)
             P = [(xs[i], ys[j], ap), (xs[i], ys[j + 1], ap), (xs[i + 1], ys[j + 1], ap), (xs[i + 1], ys[j], ap)]
-            c.poly(P, tile, [(0, 0), (0, 1), (1, 1), (1, 0)])
-    c.poly([(-W + .02, .490, ap), (W - .02, .490, ap), (W - .02, .490, ap + .04), (-W + .02, .490, ap + .04)], "chassis")
-    c.bar((-.66, .400, .022), (.66, .400, .022), .040, "steel")
-    c.pair(.40, .44, .400, .490, .015, .050, "steel", skip="TB")
+            c.poly(P, tile, [(0, 0), (0, 1), (1, 1), (1, 0)], out=(0, 0, -1))
+    c.poly([(-W + .02, .490, ap), (W - .02, .490, ap), (W - .02, .490, ap + .04), (-W + .02, .490, ap + .04)], "chassis", out=(0, -1, 0))
+    c.box(-.66, .66, .380, .420, .002, .042, "steel")
+    c.pair(.40, .44, .420, .490, .010, .034, "steel", skip="TB")
     # underneath
-    c.box(-.36, .36, .330, .600, a0 + .10, 2.02, "chassis", skip="T")
+    c.box(-.36, .36, .330, .655, a0 + .10, 2.02, "chassis", skip="T")
     c.pair(.40, .665, .300, .560, 1.300, 1.780, "chassis", skip="")
     c.box(-.56, .56, .215, .300, ar - .05, ar + .05, "chassis", skip="")
     c.pair(.490, .700, .165, .600, ar - .375, ar - .355, "rubber", skip="")
@@ -1449,14 +1522,14 @@ def carry(uv):
     for i in range(len(out) - 1):
         n0, n1 = (dn[i][0], dn[i][1], 0), (dn[i + 1][0], dn[i + 1][1], 0)
         f0, f1 = cum[i] / cum[-1], cum[i + 1] / cum[-1]
-        c.poly([(*out[i], ab), (*out[i], aa), (*out[i + 1], aa), (*out[i + 1], ab)], "tarp", [(1, f0), (0, f0), (0, f1), (1, f1)], N=[n0, n0, n1, n1])
+        c.poly([(*out[i], ab), (*out[i], aa), (*out[i + 1], aa), (*out[i + 1], ab)], "tarp", [(1, f0), (0, f0), (0, f1), (1, f1)], N=[n0, n0, n1, n1], out=n0)
         m0, m1 = tuple(-x for x in n0), tuple(-x for x in n1)
-        c.poly([(*inn[i], aa), (*inn[i], ab), (*inn[i + 1], ab), (*inn[i + 1], aa)], "tarpdark", N=[m0, m0, m1, m1])
-        c.poly([(*out[i], aa), (*inn[i], aa), (*inn[i + 1], aa), (*out[i + 1], aa)], "tarpdark")
-        c.poly([(*inn[i], ab), (*out[i], ab), (*out[i + 1], ab), (*inn[i + 1], ab)], "tarpdark")
+        c.poly([(*inn[i], aa), (*inn[i], ab), (*inn[i + 1], ab), (*inn[i + 1], aa)], "tarpdark", N=[m0, m0, m1, m1], out=m0)
+        c.poly([(*out[i], aa), (*inn[i], aa), (*inn[i + 1], aa), (*out[i + 1], aa)], "tarpdark", out=(0, 0, -1))
+        c.poly([(*inn[i], ab), (*out[i], ab), (*out[i + 1], ab), (*inn[i + 1], ab)], "tarpdark", out=(0, 0, 1))
     for i in (0, -1):
         P = [(*out[i], aa), (*out[i], ab), (*inn[i], ab), (*inn[i], aa)]
-        c.poly(P if i == 0 else P[::-1], "tarpdark")
+        c.poly(P, "tarpdark", out=(0, -1, 0))
     c.four(af, ar, r, .150, .722, "wheel_carry", .63, .030, n=18)
     return c
 
@@ -1527,7 +1600,8 @@ def ybs(uv):
     c.shape("re", [(0, 1.130), (.780, 1.130), (.780, 1.420), (0, 1.420)], r=[0, .02, .02, 0], n=1, tile="louvre", depth=-.018)
     c.shape("re", [(0, .845), (.290, .845), (.290, 1.080), (0, 1.080)], r=[0, .02, .02, 0], n=1, depth=-.016, wall="paint")
     c.gap("re", [(.900, .835), (.900, 1.500), (0, 1.500)], w=.014)
-    lim = {1.360: (0, 1.0), 1.420: (0, 1.0), .500: (0, 5), .832: (0, 5), 1.100: (0, 2.0)}
+    ends = [(0, 2), (3, 5)]
+    lim = {.500: ends, .660: ends, .795: ends, .832: ends, 1.100: ends, 1.360: ends, 1.420: ends}
     c.skin(cols=(2.2, 2.4, 2.6, 2.8), limits=lim)
     # air-con on the roof, a hatch, mirrors on arms, wipers
     y = 2.955
@@ -1676,7 +1750,7 @@ def check():
         key = name.replace("Traffic_", "")
         lo, hi = box_of(parts)
         k = STUDS[key] / (hi[2] - lo[2])  # (TrafficBodies: ScaleTo by the box's length)
-        items, wrong, tris, n = [], 0, {}, 0
+        items, wrong, where, tris = [], 0, [], {}
         for pn, q in parts.items():
             tris[pn] = len(q["I"]) // 3
             for t in range(0, len(q["I"]), 3):
@@ -1686,6 +1760,7 @@ def check():
                 fn = norm(cross(sub(P[1], P[0]), sub(P[2], P[0])))
                 if any(sum(fn[a] * q["N"][j][a] for a in range(3)) < 0.0 for j in i):
                     wrong += 1
+                    where.append((pn, [round(sum(p[a] for p in P) / 3, 2) for a in range(3)]))
         bad, tt = flicker(items)
         worst = sorted(((round(a, 4), round(g, 3), tt[i][1], tt[j][1], [round(v / k, 3) for v in tt[i][0][0]]) for i, j, g, a in bad), reverse=True)[:12]
         # the rear plate ray of TrafficBodies.rearPlate: from behind, on the middle, at these parts of the box height
@@ -1718,6 +1793,8 @@ def check():
         print("  plate", hit, plate)
         for w in worst:
             print("   flicker", w)
+        if where:
+            print("   wrong way:", where[:14])
     json.dump(rep, open(os.path.join(WORK, "report.json"), "w"), indent=1)
     return rep
 
@@ -1754,7 +1831,7 @@ def render(views):
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy, sun.data.angle = 2.0, 0.03
     sun.data.shadow_cascade_max_distance = 80
-    sun.rotation_euler = (math.radians(42), math.radians(8), math.radians(-60))
+    sun.rotation_euler = (math.radians(42), math.radians(0), math.radians(112))
     sc.collection.objects.link(sun)
     gm = bpy.data.meshes.new("g")
     gm.from_pydata([(-300, -300, 0), (300, -300, 0), (300, 300, 0), (-300, 300, 0)], [], [(0, 1, 2, 3)])
@@ -1857,7 +1934,7 @@ def view_list(which=None):
     V = []
     dims = {k: STUDS[k] for k in STUDS}
     for key, L in dims.items():
-        d = L * (0.98 if L < 20 else 0.80)
+        d = L * (1.0 if L < 20 else 0.92)
         h = 5.2 if L < 20 else 8.5
         z = {"A_probox": 2.2, "C_hiace": 2.9, "H_carry": 2.6, "D_ybs": 4.4}[key]
         for st in ("new", "old"):

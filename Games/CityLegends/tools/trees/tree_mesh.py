@@ -11,7 +11,7 @@ umbrella (or round) crown. All cards have the same leaf size and no stretch; the
 4. smooth(): steep cards that raise the crown's outline by more than SPIKE sink until they don't.
 5. grow(hidden): only now the wood is cut back to where it ends inside the leaves; bare branches and stubs are left out.
 `leaf` in SHAPES = the best of eight random starts (leaf=<n> tries another). A full run takes about 5 minutes. Afterwards: the
-same-plane test (tools/trees/overlap.py) and Roblox Playbook/Tools/model_gate.py --max-tris 11500.
+same-plane test (tools/trees/overlap.py), the daylight tests (seam.py, daylight.py) and Roblox Playbook/Tools/model_gate.py --max-tris 11500.
 Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape> (near) and <shape>_Far for every shape in SHAPES, and
 imports/trees/broadleaf.json (size / centre in studs, Roblox axes X, Y up, Z = -Blender Y; triangles).
 """

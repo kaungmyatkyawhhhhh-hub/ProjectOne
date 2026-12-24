@@ -9,7 +9,7 @@
 	                 place, attribute W = how often)
 	  B.placed()     the hand-placed RainTree / FlameTree models + GreenEdgeKit.BANKTREE
 	  B.far()        Workspace.Yangon1to1.Green.Far: every OKF_ot1far gets the far mesh of the same shape
-	  B.renew(old)   a new version of the model into trees that already stand (old = this tool, required before the upload)
+	  B.renew(id)    a new model into trees that already stand (id = the model that stands there now; same boxes only)
 	  B.undo()       all three back to the 27 Nov tree: the old templates and placed trees come out of
 	                 ServerStorage.TreeSwapUndo, the far layer is turned back (its mesh is still uploaded)
 	  B.done()       deletes ServerStorage.TreeSwapUndo when everything is checked (the place is near its size limit)
@@ -20,7 +20,7 @@ local B = {}
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 
-B.MODEL = 86960032760134 -- "CL broadleaf trees": <shape> + <shape>_Far
+B.MODEL = 79265110321988 -- "CL broadleaf trees 2": <shape> + <shape>_Far (86960032760134 = the first one, bark seam open)
 B.ATLAS = "rbxassetid://77387285317844" -- tree_atlas.png
 B.ROUGH = "rbxassetid://129339459957618" -- plain white roughness (no sky sheen on the leaves)
 -- f = how much the mesh is scaled for record scale 1; w = how often; tint = the shape's own leaf colour
@@ -44,7 +44,6 @@ local function mesh(name)
 	src = src or game:GetService("InsertService"):LoadAsset(B.MODEL)
 	return src:FindFirstChild(name, true)
 end
-B.mesh = mesh
 local oldSrc
 local function oldMesh(name)
 	oldSrc = oldSrc or game:GetService("InsertService"):LoadAsset(B.OLD.model)
@@ -271,16 +270,15 @@ function B.far(only, most)
 end
 
 -- a new version of the model (same shapes, same boxes) into the trees that already stand: only the meshes change, place and
--- size stay. from = the tool as it was required BEFORE the new version was uploaded (its B.mesh still holds the old meshes)
+-- size stay. from = the asset id of the model whose meshes stand there now (a new version goes up as a NEW model)
 function B.renew(from)
-	local new = {}
+	local was, new = game:GetService("InsertService"):LoadAsset(from), {}
 	for _, sh in B.SHAPES do
 		for _, n in { sh.name, sh.name .. "_Far" } do
-			local a, b = from.mesh(n), mesh(n)
+			local a, b = was:FindFirstChild(n, true), mesh(n)
 			if (a.Size - b.Size).Magnitude > 0.005 or (a.Position - b.Position).Magnitude > 0.005 then
 				return "STOP: the box of " .. n .. " changed, use undo + templates + placed + far"
 			end
-			b.CollisionFidelity = Enum.CollisionFidelity.Box
 			new[a.MeshId] = b
 		end
 	end
@@ -289,9 +287,15 @@ function B.renew(from)
 		for _, q in root:GetDescendants() do
 			local b = q:IsA("MeshPart") and new[q.MeshId]
 			if b then
-				local size, cf = q.Size, q.CFrame
+				local size, cf, tex, box = q.Size, q.CFrame, q.TextureID, q.CollisionFidelity
 				q:ApplyMesh(b)
 				q.Size, q.CFrame = size, cf
+				if q.TextureID ~= tex then
+					q.TextureID = tex
+				end
+				if q.CollisionFidelity ~= box and q.Name ~= "OKF_ot1far" then -- (slow to set, and a far tree collides with nothing)
+					q.CollisionFidelity = box
+				end
 				n[b.Name] = (n[b.Name] or 0) + 1
 			end
 			k += 1
