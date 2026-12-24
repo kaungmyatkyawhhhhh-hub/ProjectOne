@@ -2870,15 +2870,27 @@ end)
 
 -- (2026-11-06) several at once (a race, a level, a goal) landed on top of each other: now they wait
 -- their turn
-local POPUP_GAP = 0.55
+-- (25 Dec) a delivery threw four GOAL DONE, DELIVERED and a new level at the player inside a second, each gone after 0.9 s:
+-- the same words that still wait are one popup with the sum, and each stays long enough to read
+local POPUP_GAP, POPUP_STAY = 1.1, 1.5
 local popupFree = 0
+local popupWaits: { [string]: number } = {} -- words -> cash, of those that wait
 local showPopup: (string, number, Color3) -> ()
 function UI.popup(text: string, amount: number, color: Color3)
+	if popupWaits[text] then
+		popupWaits[text] += amount
+		return
+	end
 	local now = os.clock()
 	local wait = popupFree - now
 	popupFree = math.max(now, popupFree) + POPUP_GAP
 	if wait > 0 then
-		task.delay(wait, showPopup, text, amount, color)
+		popupWaits[text] = amount
+		task.delay(wait, function()
+			local sum = popupWaits[text]
+			popupWaits[text] = nil
+			showPopup(text, sum, color)
+		end)
 	else
 		showPopup(text, amount, color)
 	end
@@ -2901,8 +2913,8 @@ showPopup = function(text: string, amount: number, color: Color3)
 	local moneyEdge = new("UIStroke", { Color = Pack.INK, Thickness = 3, Parent = money })
 	main.TextSize = 50
 	tween(main, 0.25, { TextSize = 34 }, Enum.EasingStyle.Back)
-	tween(holder, 1.4, { Position = UDim2.fromScale(0.5, 0.1) }, Enum.EasingStyle.Quad)
-	task.delay(0.8, function()
+	tween(holder, POPUP_STAY + 0.7, { Position = UDim2.fromScale(0.5, 0.24) }, Enum.EasingStyle.Quad)
+	task.delay(POPUP_STAY, function()
 		for _, t in { main, money } do
 			tween(t, 0.6, { TextTransparency = 1 })
 		end
@@ -2910,7 +2922,7 @@ showPopup = function(text: string, amount: number, color: Color3)
 			tween(s, 0.45, { Transparency = 1 })
 		end
 	end)
-	task.delay(1.5, function()
+	task.delay(POPUP_STAY + 0.7, function()
 		holder:Destroy()
 	end)
 end
