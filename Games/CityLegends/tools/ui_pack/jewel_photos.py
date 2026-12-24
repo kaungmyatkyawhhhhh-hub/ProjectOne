@@ -86,9 +86,10 @@ def metal(name, c, r, bev=0.006, brush=0, sun=0, m=1.0, coat=0, spec=0.5, bump=N
     link(nor, i['Normal'])
 
 
-def stone(name, tint, ior, fire=0.018):
+def stone(name, tint, ior, fire=0.018, foil=False):
     """a clear stone. Going in, each of the three colours is bent by its own index (the fire); inside, one index, and tint is what each
-    pass or inner reflection leaves. (Three colours at every facet would throw away two of three paths each time: grey, noisy stones.)"""
+    pass or inner reflection leaves. (Three colours at every facet would throw away two of three paths each time: grey, noisy stones.) foil: the underside
+    of a coloured stone, a mirror inside as with a foiled setting: below an index of 2 the light would fall out at the bottom"""
     nt, node, link, b, out = nodes(name)
     nt.nodes.remove(b)
 
@@ -121,7 +122,7 @@ def stone(name, tint, ior, fire=0.018):
         return n.outputs[0]
     t = tint
     split = plus(plus(bend((t[0], 0, 0), ior - fire), bend((0, t[1], 0), ior)), bend((0, 0, t[2]), ior + fire))
-    outer, inner = mix(fresnel(), split, mirror((1, 1, 1))), mix(fresnel(), bend(t, ior), mirror(t))
+    outer, inner = mix(fresnel(), split, mirror((1, 1, 1))), mirror(t) if foil else mix(fresnel(), bend(t, ior), mirror(t))
     link(mix(node('ShaderNodeNewGeometry').outputs['Backfacing'], outer, inner), out.inputs[0])
 
 
@@ -173,7 +174,7 @@ def crystal(name='crystal', k=0.8):
     link(ms.outputs[0], out.inputs[0])
 
 
-def lens(name, top, low, z0, z1, mirror):
+def lens(name, top, low, z0, z1, mirror, coat=0.10):
     """a sunglass lens, dark above and lighter below, with a thin mirror coat"""
     nt, node, link, b, out = nodes(name)
     nt.nodes.remove(b)
@@ -198,7 +199,7 @@ def lens(name, top, low, z0, z1, mirror):
     fr.inputs['IOR'].default_value = 1.6
     ad = node('ShaderNodeMath', operation='ADD', use_clamp=True)
     link(fr.outputs[0], ad.inputs[0])
-    ad.inputs[1].default_value = 0.12
+    ad.inputs[1].default_value = coat
     gl, m2 = node('ShaderNodeBsdfGlossy'), node('ShaderNodeMixShader')
     gl.inputs[0].default_value, gl.inputs['Roughness'].default_value = (*mirror, 1), 0.015
     link(ad.outputs[0], m2.inputs[0])
@@ -238,10 +239,11 @@ def materials():
         metal(n + '_s', c, 0.30, brush=0.12)  # satin
         metal(n + '_d', [v * 0.45 for v in c], 0.32)  # the ground behind stones, in its own shadow
     stone('diamond', (0.985, 0.985, 0.985), 2.418, 0.045)
-    stone('ruby', (0.86, 0.055, 0.10), 1.77)
-    stone('emerald', (0.08, 0.74, 0.34), 1.58, 0.014)
-    stone('sapphire', (0.22, 0.40, 0.95), 1.77)
-    stone('pink', (0.985, 0.70, 0.83), 2.418, 0.045)
+    for f in ('', '_foil'):
+        stone('ruby' + f, (0.90, 0.13, 0.20), 1.77, foil=bool(f))
+        stone('emerald' + f, (0.13, 0.80, 0.42), 1.58, 0.014, foil=bool(f))
+        stone('sapphire' + f, (0.20, 0.38, 0.94), 1.77, foil=bool(f))
+    stone('pink', (0.975, 0.60, 0.77), 2.418, 0.045)
     spark('ice', (1, 1, 1), 0.85)
     spark('ice_c', (1, 1, 1), 0.80, floor=0.16)
     spark('black_dia', (0.9, 0.95, 1.1), 0.05, (0.004, 0.004, 0.005))
@@ -377,6 +379,10 @@ def gem(kind, mat, r, m=None, sx=1.0, sy=1.0):
         me = cut_mesh(kind).copy()
         me.materials.clear()
         me.materials.append(P.M(mat))
+        if mat + '_foil' in P.MATS:
+            me.materials.append(P.M(mat + '_foil'))
+            for f in me.polygons:
+                f.material_index = 1 if f.normal.z < -0.1 else 0
         MESHES[key] = me
     o = bpy.data.objects.new('gem', MESHES[key])
     P.sc.collection.objects.link(o)
@@ -458,6 +464,14 @@ def neck(w=0.90, h=1.0, d=0.42, top=0.60, vee=0.0, narrow=0.20, n=1440):
     return out
 
 
+def drape(gap, h=1.10):
+    """a heavy chain alone: a deep U that closes toward its clasp at the back of the neck; an open line, gap = room for the clasp"""
+    half = [(0, 0, -h), (0.40, 0, -h + 0.09), (0.68, 0, -h + 0.37), (0.775, 0, -h + 0.78), (0.70, 0, -h + 1.22), (0.52, 0, -h + 1.60), (0.36, 0, -h + 1.84), (gap, 0, -h + 1.98)]
+    half = [(x, -0.32 + 0.30 * (z + h), z) for x, _, z in half]
+    p = spline([(-x, y, z) for x, y, z in half[:0:-1]] + half, 60)
+    return [tuple(q) for q in p]
+
+
 def chest(p):
     return V((p.x * 0.42, -1, 0.34 + 0.10 * p.z))
 
@@ -499,10 +513,10 @@ def link_field(cut_, r, gap=1.05, edge=0.55, a=1.0, b=0.82, h=0.40, r_end=0.33, 
     return out
 
 
-def curb_chain(path, n, mat, face=chest, ice=None, wide=1.0):
-    """a cuban chain of n links along a closed path; ice = the stones' material"""
-    ps, ts, L = even(path, n)
-    k = L / n / 1.335
+def curb_chain(path, n, mat, face=chest, ice=None, wide=1.0, closed=True):
+    """a cuban chain of n links along a path; ice = the stones' material"""
+    ps, ts, L = even(path, n, closed)
+    k = L / (n if closed else n - 1) / 1.335
     top = 0.28 if ice else 0.46
     kit = [mesh(*curb_link(top), mat, smooth=32)]
     if ice:
@@ -510,10 +524,10 @@ def curb_chain(path, n, mat, face=chest, ice=None, wide=1.0):
     return copies(kit, [frame_at(p, t, face(p)) @ S(k, k * wide, k) for p, t in zip(ps, ts)])
 
 
-def rope_chain(path, mat, R1=0.054, r1=0.027, rho=0.066, turn=0.50, face=chest, k=1.0):
+def rope_chain(path, mat, R1=0.054, r1=0.027, rho=0.066, turn=0.50, face=chest, k=1.0, closed=True):
     """a rope chain: two strands of small rings wound round each other"""
     R1, r1, rho, turn = R1 * k, r1 * k, rho * k, turn * k
-    ps, ts, L = even(path, 4000)
+    ps, ts, L = even(path, 4000, closed)
     turns = round(L / turn)
     out = []
     for s in (0, 1):
@@ -522,8 +536,8 @@ def rope_chain(path, mat, R1=0.054, r1=0.027, rho=0.066, turn=0.50, face=chest, 
             f = frame_at(p, t, face(p))
             a = 2 * pi * turns * i / len(ps) + pi * s
             line.append(f @ V((0, rho * cos(a), rho * sin(a))))
-        m = int(even(line, 10)[2] / (r1 * 1.95))
-        q, d, _ = even(line, m)
+        m = int(even(line, 10, closed)[2] / (r1 * 1.95))
+        q, d, _ = even(line, m, closed)
         out += copies(torus(R1, r1, mat, seg=28, k=12), [frame_at(x, y, V((0.3, -1, 0.2))) @ R('Y', 90) @ R('X', 18) for x, y in zip(q, d)])
     return out
 
@@ -569,19 +583,47 @@ def halo(r, n, d, mat, ice='ice', z=0.0, sx=1, sy=1, bead=True):
 # ---------------------------------------------------------------- necklaces
 def p_rope_silver():
     """a thick twisted silver rope chain with its lobster clasp behind the neck"""
-    rope_chain(neck(0.82, 1.15), 'silver')
+    path = drape(0.24)
+    rope_chain(path, 'silver', closed=False)
+    a, b = V(path[-1]), V(path[-1]) - V(path[-12])
+    for sg in (1, -1):  # end caps, each with its eye
+        e, d = V((sg * a.x, a.y, a.z)), V((sg * b.x, b.y, b.z)).normalized()
+        m = T(*e) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        put(lathe([(0, 0.13), (0.045, 0.125), (0.085, 0.07), (0.128, 0.05), (0.132, 0.03), (0.132, -0.09), (0.120, -0.11), (0, -0.11)], 'silver', 64), m)
+        put(put(torus(0.050, 0.016, 'silver', 0, 40, 10), R('X', 90)), m @ T(0, 0, 0.155))
+    # the lobster clasp between them: a drop-shaped hook with its lever
+    y, z = a.y, a.z + 0.115
+    hook = spline([(0.10, 0, 0.02), (0.05, 0, 0.075), (-0.03, 0, 0.082), (-0.09, 0, 0.045), (-0.095, 0, -0.015), (-0.055, 0, -0.050), (-0.01, 0, -0.045)], 8)
+    put(sweep(hook, lambda t: 0.034 * (1 - 0.35 * t), 'silver', seg=16, smooth=60), T(-0.03, y, z))
+    put(sweep([(0.10, 0, 0.02), (0.05, 0, -0.045), (-0.01, 0, -0.045)], 0.020, 'silver', seg=12, smooth=60), T(-0.03, y, z))
+    put(put(torus(0.040, 0.013, 'silver', 0, 40, 10), R('Y', 40)), T(0.115, y, z - 0.005) @ R('X', 90))
     return dict(az=-8, el=5, floor=False, room=0.7)
+
+
+def box_clasp(mat, ice=None):
+    """the box clasp of a heavy chain, across the back of the neck"""
+    x, y, z = drape(0.30)[-1]
+    m = T(0, y, z + 0.02) @ FRONT
+    put(plate([rrect(0.50, 0.30, 0.07)], 0.15, mat, 0.030), m)
+    put(plate([rrect(0.40, 0.20, 0.04), rrect(0.37, 0.17, 0.03)], 0.02, mat, 0.004, 0.076), m)
+    put(box(0.10, 0.05, 0.05, mat, 0.012), m @ T(0, 0.155, 0.0))
+    if ice:
+        for i in range(5):
+            for j in (-1, 0, 1):
+                gem('small', ice, 0.030, m @ T((i - 2) * 0.066, j * 0.058, 0.080) @ R('Z', 40 * i + 17 * j))
 
 
 def p_cuban_gold():
     """a heavy gold cuban link chain, filed flat"""
-    curb_chain(neck(0.80, 1.13), 28, 'gold')
+    curb_chain(drape(0.30), 26, 'gold', closed=False)
+    box_clasp('gold')
     return dict(az=-8, el=5, floor=False, room=0.9)
 
 
 def p_cuban_iced():
     """the same chain in white gold, every link paved"""
-    curb_chain(neck(0.78, 1.10), 21, 'white', ice='ice_c')
+    curb_chain(drape(0.30), 20, 'white', ice='ice_c', closed=False)
+    box_clasp('white', 'ice_c')
     return dict(az=-8, el=5, floor=False, room=0.7)
 
 
@@ -596,7 +638,7 @@ def bail(z, d, mat, w=0.075, h=0.13):
 def p_pendant_legend():
     """a large brilliant in gold claws, a halo of small diamonds, on a gold curb chain"""
     h, d = 0.66, 0.42
-    curb_chain(neck(0.88, h, d, 0.62, 0.55), 58, 'gold')
+    curb_chain(neck(0.88, h, d, 0.62, 0.80), 58, 'gold')
     b = have()
     r = 0.40
     gem('round', 'diamond', r)
@@ -649,7 +691,7 @@ def step_outline(w, h, c, k=0.0):
 def p_pendant_emerald():
     """a step-cut emerald in a gold frame of beads, a small gold crown on it, on a gold rope chain"""
     h, d = 0.64, 0.42
-    rope_chain(neck(0.88, h, d, 0.62, 0.55), 'gold', k=0.50)
+    rope_chain(neck(0.88, h, d, 0.62, 0.80), 'gold', k=0.50)
     b = have()
     r = 0.47
     w = 0.78 * r
@@ -687,7 +729,7 @@ def p_pendant_emerald():
 def p_pendant_midnight():
     """a white gold star with folded arms, a round sapphire in its middle in a ring of diamonds"""
     h, d = 0.62, 0.42
-    cable_chain(neck(0.88, h, d, 0.62, 0.55), 74, 'white')
+    cable_chain(neck(0.88, h, d, 0.62, 0.80), 74, 'white')
     b = have()
     Ro, Ri, z1, z0 = 0.66, 0.285, 0.17, 0.0
     o_ = [(Ro if i % 2 == 0 else Ri, pi / 2 + i * pi / 5) for i in range(10)]
@@ -1058,7 +1100,7 @@ def p_ring_ruby():
             w, t = 0.18 + 0.20 * q ** 3, 0.13 + 0.17 * q ** 4
             put(sweep([(0, -w * 0.98, -0.03), (0, -w * 0.7, 0.012), (0, 0, 0.022), (0, w * 0.7, 0.012), (0, w * 0.98, -0.03)], 0.030, 'gold', seg=12, smooth=60), R('Y', a) @ T(0, 0, 0.80 + t))
     lean(38, 24)
-    return dict(az=0, el=22, gems=1.8, cells=6, room=0.7)
+    return dict(az=0, el=22, gems=1.0, room=0.7)
 
 
 def p_ring_black():
@@ -1166,8 +1208,8 @@ def shades(mat, lensmat, outline, wire=0.026, cx=0.62, brow=False):
         z1 = wrap_z(x1, y1)
         sweep(spline([(sg * (x1 - 0.06), y1 - 0.03, z1 + 0.01), (sg * (x1 + 0.03), y1, z1 - 0.005), (sg * (x1 + 0.075), y1, z1 - 0.07)], 8), 0.034, mat, seg=14)
         put(box(0.045, 0.10, 0.11, mat, 0.012), T(sg * (x1 + 0.078), y1, z1 - 0.12))
-        L = 1.75
-        arm = spline([(sg * (x1 + 0.082), y1, z1 - 0.12), (sg * (x1 + 0.085), y1 + 0.005, z1 - 0.6), (sg * (x1 + 0.055), y1, z1 - 1.15), (sg * (x1 + 0.02), y1 - 0.06, z1 - 1.42), (sg * (x1 - 0.02), y1 - 0.28, z1 - L)], 16)
+        L = 1.42  # (a little short, so that the front fills more of the picture)
+        arm = spline([(sg * (x1 + 0.082), y1, z1 - 0.12), (sg * (x1 + 0.085), y1 + 0.005, z1 - 0.5), (sg * (x1 + 0.055), y1, z1 - 0.90), (sg * (x1 + 0.02), y1 - 0.06, z1 - 1.14), (sg * (x1 - 0.02), y1 - 0.28, z1 - L)], 16)
         sweep(arm, 1, mat, shape=[(y, x) for x, y in rrect(0.034 if not brow else 0.045, 0.062 if not brow else 0.11, 0.014)], smooth=40, up=(0, 1, 0))
         sweep(arm[38:], lambda t: 0.047 if t > 0.03 else 0.036, 'horn' if not brow else 'black_', seg=16, smooth=60)
     return outline
@@ -1183,7 +1225,7 @@ def p_shades_gold():
     sweep(top, 0.022, 'gold', seg=14, smooth=60)
     sweep(spline([(-0.20, 0.16, 0), (-0.10, 0.215, 0.04), (0, 0.23, 0.05), (0.10, 0.215, 0.04), (0.20, 0.16, 0)], 10), 0.024, 'gold', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
-    return dict(az=-34, el=14)
+    return dict(az=-30, el=14)
 
 
 def p_shades_iced():
@@ -1217,7 +1259,7 @@ def p_shades_iced():
     sweep(spline([(-0.22, 0.30, 0.0), (-0.10, 0.335, 0.02), (0, 0.34, 0.025), (0.10, 0.335, 0.02), (0.22, 0.30, 0.0)], 10), 0.030, 'white', seg=14, smooth=60)
     sweep(spline([(-0.20, 0.14, 0), (-0.10, 0.195, 0.04), (0, 0.21, 0.05), (0.10, 0.195, 0.04), (0.20, 0.14, 0)], 10), 0.024, 'white', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
-    return dict(az=-34, el=14)
+    return dict(az=-30, el=14)
 
 
 # ---------------------------------------------------------------- crowns
@@ -1367,8 +1409,8 @@ if __name__ == '__main__':
     cy.caustics_reflective = cy.caustics_refractive = False
     cy.sample_clamp_indirect = 8
     materials()
-    lens('lens_brown', (0.012, 0.004, 0.0015), (0.20, 0.070, 0.012), -0.45, 0.30, (1.0, 0.86, 0.66))
-    lens('lens_grey', (0.002, 0.0025, 0.004), (0.014, 0.022, 0.045), -0.40, 0.30, (0.82, 0.90, 1.0))
+    lens('lens_brown', (0.012, 0.004, 0.0015), (0.24, 0.075, 0.009), -0.45, 0.30, (1.0, 0.86, 0.66), 0.05)
+    lens('lens_grey', (0.002, 0.0025, 0.004), (0.014, 0.022, 0.045), -0.40, 0.30, (0.82, 0.90, 1.0), 0.03)
     import time
     for n in names:
         for o in list(bpy.data.objects):
