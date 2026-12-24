@@ -25,6 +25,7 @@ local S = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local ShortCash = require(script.Parent:WaitForChild("ShortCash")) :: any
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
 local Driving = require(script.Parent:WaitForChild("Driving"))
 
@@ -557,7 +558,7 @@ function HousingClient.openCatalog(focus: string?)
 		end
 		if level < d.level or cash < d.price then
 			if level >= d.level then
-				ReplicatedStorage.Remotes.TrackPush:FireServer("short", "House", d.id, d.price)
+				ShortCash.ask({ kind = "House", item = d.id, name = bare(d.name), price = d.price, sign = "house", leave = close }) -- (else: how much is missing stands over the button)
 			end
 			return
 		end
@@ -785,6 +786,9 @@ function HousingClient.openMenu(lotId: string?)
 	end
 	if data.bayPrice then
 		row("dark", "garage", string.format("GARAGE %d → %d", data.garage, data.garage + 1), short(data.bayPrice), Pack.MONEY).Activated:Connect(function()
+			if UI.getCash() < data.bayPrice and ShortCash.ask({ kind = "House", item = "bay", name = "GARAGE " .. data.garage .. " → " .. data.garage + 1, price = data.bayPrice, sign = "garage", instead = "garage", leave = close }) then
+				return
+			end
 			local r = invoke("buyBay")
 			if r.ok then
 				UI.toast("Your garage has one more space", Theme.Money)
@@ -1039,7 +1043,7 @@ function HousingClient.init()
 	end)
 	-- Esc closes a housing screen
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and input.KeyCode == Enum.KeyCode.Escape and screen then
+		if not processed and input.KeyCode == Enum.KeyCode.Escape and screen and not UI.overlayOpen then
 			close()
 		end
 	end)

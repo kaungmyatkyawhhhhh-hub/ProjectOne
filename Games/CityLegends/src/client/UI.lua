@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Shop = require(Shared:WaitForChild("Shop"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
 local Cars = require(Shared:WaitForChild("Cars"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
@@ -60,7 +61,7 @@ UI.onLeaderboard = nil :: (() -> ())? -- (24 Dec) the main menu's leaderboard (t
 UI.onPhotoButton = nil :: (() -> ())? -- photo mode (PhotoMode)
 UI.onPlatesButton = nil :: (() -> ())? -- (19 Nov) the NUMBER PLATES screen (PlateClient)
 UI.onMenuButton = nil :: (() -> ())? -- the main menu (MainMenu; the MENU button replaced SETTINGS, 2026-11-02)
-UI.onCashPlus = nil :: (() -> ())? -- the "+" on the cash pill: the main menu's STORE (2026-11-04)
+UI.onCashPlus = nil :: ((string?) -> ())? -- the main menu's STORE; "CASH": its cash page (the "+" beside the money)
 -- (2026-11-03, car levels: CarUpgrades sets these) a car's level, CP and parts, and its parts screen
 UI.carInfo = nil :: ((string) -> { level: number, xp: number, need: number, cp: number, parts: { [string]: string } })?
 UI.onUpgrade = nil :: ((string) -> ())?
@@ -1068,7 +1069,8 @@ function UI.setCarHud(info: { [string]: any }?)
 end
 
 -- (24 Dec, owner's approved drawing) your money, your level and its bar: no plates, black outlines. Phones: top left
--- under the four tiles; PC: bottom left. They stay while you drive (the "+" went: the SHOP tile is right above it)
+-- under the four tiles; PC: bottom left. They stay while you drive. (24 Dec, later: the "+" is there again, but only while
+-- cash packs are on sale, and gone while you drive fast)
 local function buildWallet()
 	local touch = UI.isTouch
 	-- (19 Nov) JobsClient's job bar sits in this layer, hidden while you drive
@@ -1107,6 +1109,18 @@ local function buildWallet()
 	end
 	player:GetAttributeChangedSignal("Cash2x"):Connect(paint2x)
 	paint2x()
+
+	if Shop.Cash[1].id ~= 0 then
+		local side = if touch then 26 else 48
+		local plus: any = new("ImageButton", { Name = "CashPlus", LayoutOrder = 2, BackgroundTransparency = 1, AutoButtonColor = false, Size = if touch then UDim2.fromOffset(44, 44) else UDim2.fromOffset(60, 60), Parent = cash })
+		local face = Pack.piece("go", if touch then 1.6 else 2.6, { Name = "Face", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(side, side), ZIndex = 2, Parent = plus })
+		Pack.text("+", side * 0.8, 0, { Position = UDim2.fromScale(0, -0.05), ZIndex = 3, Parent = face })
+		plus.Activated:Connect(function()
+			if UI.onCashPlus then
+				UI.onCashPlus("CASH")
+			end
+		end)
+	end
 
 	-- the list of keys (keyboard players only): a word over the money, gone while you drive
 	if touch then
@@ -2194,7 +2208,7 @@ local pillFade = function(_moving: boolean) end -- (set with the pills, below)
 -- only the speedometer, cash, minimap and messages you must act on stay; these HUD parts hide and come back exactly
 -- as they were when you stop (or leave the car). Other code may show / hide them meanwhile: that wish is kept for later.
 -- (24 Dec, the approved drawing: the four tiles, the money, the level, the goal's words, the map and the dial stay)
-local CALM = { "RewardsPill", "DailyCard", "KeysButton", "Cash2xBadge", "CarStrip" } -- (found anywhere in the HUD)
+local CALM = { "RewardsPill", "DailyCard", "KeysButton", "Cash2xBadge", "CashPlus", "CarStrip" } -- (found anywhere in the HUD)
 local calmWant: { [GuiObject]: boolean } = {}
 local calmOwn = false
 local calmOn = false

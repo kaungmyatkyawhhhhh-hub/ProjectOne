@@ -39,6 +39,7 @@ local K = require(script.Parent:WaitForChild("MarketKit")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local CarStudio = require(script.Parent:WaitForChild("CarStudio"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local ShortCash = require(script.Parent:WaitForChild("ShortCash")) :: any
 local CustomsClient = require(script.Parent:WaitForChild("CustomsClient"))
 local TrailerClient = require(script.Parent:WaitForChild("TrailerClient"))
 local CareClient = require(script.Parent:WaitForChild("CareClient"))
@@ -1170,8 +1171,9 @@ local function build(root: Frame)
 			return
 		end
 		if (s.data.Cash or 0) < priceOf(id) then
-			say("Not enough cash: " .. money(priceOf(id) - (s.data.Cash or 0)) .. " more", RED)
-			ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Car", id, priceOf(id))
+			if not ShortCash.ask({ kind = "Car", item = id, name = Cars.get(id).Name, price = priceOf(id), car = id, leave = DealerMenu.close }) then
+				say("Not enough cash: " .. money(priceOf(id) - (s.data.Cash or 0)) .. " more", RED)
+			end
 			return
 		end
 		confirmBuy(id)
@@ -1212,7 +1214,7 @@ local function build(root: Frame)
 				if open and st == s then
 					refreshAll()
 				end
-			end)
+			end, DealerMenu.close)
 			s.busy = false
 			if not ok then
 				say(S.get("common.noServerShort"), RED)

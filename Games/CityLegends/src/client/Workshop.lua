@@ -33,6 +33,7 @@ local Strings = require(Shared:WaitForChild("Strings"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local ShortCash = require(script.Parent:WaitForChild("ShortCash")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local CustomsClient = require(script.Parent:WaitForChild("CustomsClient"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
@@ -709,9 +710,11 @@ local function buildUpgrade()
 			return
 		end
 		if (ui.cash or UI.getCash()) < s.cash then
-			Audio.ui("Error")
-			showMsg("Not enough cash", NO)
-			ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Part", st.group, s.cash)
+			local g = groupOf(st.group)
+			if not ShortCash.ask({ kind = "Part", item = st.group, name = g.name, price = s.cash, icon = g.icon, leave = Workshop.close }) then
+				Audio.ui("Error")
+				showMsg("Not enough cash", NO)
+			end
 			return
 		end
 		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
@@ -985,9 +988,10 @@ local function refreshExtras()
 		else
 			acts = { { if spare then (if fee > 0 then "FIT  " .. short(fee) else "FIT") else money(cost), if cash >= cost then "go" else "off", function()
 				if (ui.cash or UI.getCash()) < cost then
-					Audio.ui("Error")
-					showMsg("Not enough cash", NO)
-					ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Part", def.id, cost)
+					if not ShortCash.ask({ kind = "Part", item = def.id, name = def.name, price = cost, icon = def.icon, leave = Workshop.close }) then
+						Audio.ui("Error")
+						showMsg("Not enough cash", NO)
+					end
 				elseif spare then
 					act("install", { part = def.id }, "Upgrade fitted")
 				else
@@ -1518,7 +1522,9 @@ local function buildGui()
 		end
 	end))
 	table.insert(conns, UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Escape or (not processed and input.KeyCode == Enum.KeyCode.Backspace) then
+		if UI.overlayOpen then
+			return -- (the "to go" card, ShortCash, lies over this)
+		elseif input.KeyCode == Enum.KeyCode.Escape or (not processed and input.KeyCode == Enum.KeyCode.Backspace) then
 			if not (st and st.dyno) then
 				Workshop.close()
 			end

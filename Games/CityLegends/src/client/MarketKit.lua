@@ -345,6 +345,7 @@ end
 -- The window
 ---------------------------------------------------------------------
 local openWindow = nil
+MarketKit.covered = false
 
 --[[ o = { name, title, accent + icon (PackKit's), foot = { lines }, under = a ScreenGui to hide meanwhile,
 	still = function: is the menu of `under` still open? (it is only shown again when it is),
@@ -511,7 +512,9 @@ function MarketKit.window(o)
 	end
 	table.insert(win.conns, UserInputService.InputBegan:Connect(function(input)
 		local key = input.KeyCode
-		if key == Enum.KeyCode.Escape or key == Enum.KeyCode.Backspace or key == Enum.KeyCode.ButtonB then
+		if MarketKit.covered then
+			return -- (the "to go" card, ShortCash, lies over this)
+		elseif key == Enum.KeyCode.Escape or key == Enum.KeyCode.Backspace or key == Enum.KeyCode.ButtonB then
 			if not (win.back and win.back()) then
 				Audio.ui("Close")
 				win.close()

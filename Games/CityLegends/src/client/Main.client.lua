@@ -1278,11 +1278,11 @@ UI.onMenuButton = MainMenu.toggle
 UI.onShopButton = function()
 	UI.onCashPlus()
 end
-UI.onCashPlus = function()
+UI.onCashPlus = function(tab: string?)
 	if not MainMenu.isOpen() then
 		MainMenu.open(false)
 	end
-	MainMenu.show("STORE")
+	MainMenu.show("STORE", tab)
 end
 -- (19 Nov, owner: jobs like Southwest Florida) the HUD's JOBS icon, the job bar and the Job Center kiosk
 UI.onJobsButton = function()

@@ -17,6 +17,7 @@ local S = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
+local ShortCash = require(script.Parent:WaitForChild("ShortCash"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local NightMarketUI = {}
@@ -24,6 +25,7 @@ local NightMarketUI = {}
 local win = nil
 local state = nil
 local onBought = nil
+local leave = nil
 local buttons = {} -- slot -> its button
 local busy = false
 local listening = false
@@ -146,8 +148,18 @@ local function press(slot)
 	end
 	local short = offer.price - UI.getCash()
 	if short > 0 then
-		win.say(S.get("nm.noCashMore", K.money(short)), K.RED)
-		ReplicatedStorage.Remotes.TrackPush:FireServer("short", "NightMarket", slot, offer.price)
+		local car = slot == "car" and Cars.get(offer.id)
+		local part = PartData.Parts[offer.id]
+		local wish = { kind = "NightMarket", item = slot, name = car and car.Name or part and part.name or offer.id, price = offer.price, car = car and offer.id or nil, icon = part and part.icon, sign = "plate" }
+		wish.leave = function()
+			win.close()
+			if leave then
+				leave()
+			end
+		end
+		if not ShortCash.ask(wish) then
+			win.say(S.get("nm.noCashMore", K.money(short)), K.RED)
+		end
 		return
 	end
 	local now = os.clock()
@@ -366,8 +378,8 @@ function NightMarketUI.timeLeft()
 end
 
 -- under: the ScreenGui it covers, still(): is that menu still open. bought(result): after each buy (result.data = the player's new data).
--- -> false when the server didn't answer
-function NightMarketUI.open(under, still, bought)
+-- gone(): closes the menu under it too (START A JOB). -> false when the server didn't answer
+function NightMarketUI.open(under, still, bought, gone)
 	if NightMarketUI.isOpen() then
 		return true
 	end
@@ -378,7 +390,7 @@ function NightMarketUI.open(under, still, bought)
 	if still and not still() then
 		return true -- (closed while the server answered)
 	end
-	state, onBought, busy = r, bought, false
+	state, onBought, leave, busy = r, bought, gone, false
 	listen()
 	win = K.window({
 		name = "NightMarket",

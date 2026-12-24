@@ -130,16 +130,17 @@ function ShopItems.more(item: Item): number?
 	return math.floor(((item.cash / b) / (first.cash / a) - 1) * 100 + 1e-6)
 end
 
-function ShopItems.report(what: string, key: string?, where: string?)
+-- where: "store", "card", "gift", "short" ... ; slot: "short" only, the wish it was shown for ("Car:toyoka_ae86")
+function ShopItems.report(what: string, key: string?, where: string?, slot: string?)
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 	local call = remotes and remotes:FindFirstChild("OfferCall")
 	if call then
-		task.spawn(pcall, (call :: any).InvokeServer, call, what, key, where)
+		task.spawn(pcall, (call :: any).InvokeServer, call, what, key, where, slot)
 	end
 end
 
-function ShopItems.buy(item: Item, where: string)
-	ShopItems.report("prompted", item.key, where)
+function ShopItems.buy(item: Item, where: string, slot: string?)
+	ShopItems.report("prompted", item.key, where, slot)
 	if item.kind == "Pass" then
 		MarketplaceService:PromptGamePassPurchase(player, item.id)
 	else
