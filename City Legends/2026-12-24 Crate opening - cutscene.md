@@ -137,9 +137,10 @@ Our own Blender model from a sheet of real container doors: 9 pieces, 2,609 tria
 - Memory and frame rate on a phone: not measured.
 
 ## Checks (on the PC, without Roblox)
-- **Opening:** 3,036 checks each on phone and PC size, 0 wrong. SKIP every 0.23 s of every version, pressed twice in one frame, ends in the same picture as waiting. After OK, SKIP, a closed window, a reset and three forced errors the world is exactly as before. A container or car that loads late, or never, is covered too.
-- The checks can fail: eight copies broken on purpose were all caught.
-- Run them: `python tools/market/opening/runtest.py` (about a minute) and `mutate.py` (about 90 s).
+- **Opening (round 3):** 3,428 checks each on phone and PC size, 0 wrong. In every single frame: no word while no car (or its dark shape) is visible. SKIP every 0.23 s of every version, pressed twice in one frame, ends in the same picture as waiting. After OK, SKIP, a closed window, a reset and three forced errors the world is exactly as before. A car that takes 5 s, comes after 7.5 s, never comes or fails to download is covered, and a late container and late floor pictures too.
+- 780 SKIPs at mixed moments: no difference in the last picture.
+- The checks can fail: 19 copies broken on purpose were all caught.
+- Run them: `python tools/market/opening/runtest.py` (about 80 s) and `mutate.py` (about 10 minutes).
 - **ODDS page:** 129 checks each on phone and PC size, 0 wrong. It always ends at full size, also after fast double taps.
 - **Chances:** `python tools/market/run.py 20000` and `200000`: 122 checks, 0 failed. It compares the shown chances with normal crates (no sure car due). A copy with a slightly crooked roll fails.
 

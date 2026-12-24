@@ -8,17 +8,33 @@ return function(R, page, PHONE)
 	local log, t0 = {}, 0
 	st.Audio = setmetatable({}, { __index = function(_, name) return function(a, b, c) log[#log + 1] = ("%.2f %s %s"):format(R.now - t0, name, type(a) == "table" and "" or tostring(a or "")) end end })
 	local builds = 0
+	local DIM = { 3.9, 14.4, 6.6 } -- height, length, width of the stand-in car
+	if os.getenv("DIM") then DIM = {} for n in os.getenv("DIM"):gmatch("[%d%.]+") do DIM[#DIM + 1] = tonumber(n) end end
 	local slow = tonumber(os.getenv("SLOWCAR") or "0")
 	-- the car: a model with a lamp of its own; the loader: a time for the container, a time for the car
-	T0 = { kit = 0, car = slow, kitFails = false }
-	st.CarBuilder = { build = function() builds = builds + 1 local m = Instance.new("Model") m.Name = "Car" m.p.PivotTo = function(self, cf) self.p.CFrame = cf end Instance.new("SpotLight").Parent = m m:SetAttribute("Height", 3.9) m:SetAttribute("Length", 14.4) m:SetAttribute("Width", 6.6) return m end }
+	-- (kit, car, wet: seconds until they are loaded; carFails, kitFails: the download says no. carIn: the car is really there)
+	T0 = { kit = 0, car = slow, wet = 0, kitFails = false, carFails = false, carIn = setmetatable({}, { __mode = "k" }), asked = {} }
+	st.CarBuilder = { build = function() builds = builds + 1 local m = Instance.new("Model") m.Name = "Car" m.p.PivotTo = function(self, cf) self.p.CFrame = cf end Instance.new("SpotLight").Parent = m m:SetAttribute("Height", DIM[1]) m:SetAttribute("Length", DIM[2]) m:SetAttribute("Width", DIM[3]) return m end }
 	st.CarSkin = { apply = function() end }
+	local Status = Enum.AssetFetchStatus
 	R.services.ContentProvider.PreloadAsync = function(_, list, back)
 		local first = list[1]
 		if type(first) ~= "table" then return end
-		if first.p.ClassName == "MeshPart" then if T0.kit > 0 then task.wait(T0.kit) end for _ in ipairs(list) do back("x", T0.kitFails and Enum.AssetFetchStatus.Failure or Enum.AssetFetchStatus.Success) end return end
-		if T0.car > 0 then task.wait(T0.car) end
+		local c = first.p.ClassName
+		T0.asked[#T0.asked + 1] = c
+		if c == "MeshPart" then
+			if T0.kit > 0 then task.wait(T0.kit) end
+			for _ in ipairs(list) do back("x", T0.kitFails and Status.Failure or Status.Success) end
+		elseif c == "MaterialVariant" then
+			if T0.wet > 0 then task.wait(T0.wet) end
+		else
+			local ask = first
+			if T0.car > 0 then task.wait(T0.car) end
+			for i = 1, 10 do back("x", (T0.carFails or i == 1) and Status.Failure or Status.Success) end
+			if not T0.carFails then T0.carIn[ask] = true end
+		end
 	end
+	for _, n in ipairs({ "CrateWetConcrete", "YgnSteelPainted" }) do local m = Instance.new("MaterialVariant") m.Name = n m.Parent = R.services.MaterialService end
 	-- the world outside: its light, its sky, a clock that writes the light four times a second, a camera somebody moves
 	local L = R.services.Lighting
 	L.Brightness, L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale, L.ExposureCompensation = 2.3, Color3.fromRGB(70, 70, 80), Color3.fromRGB(120, 120, 130), 0.3, 1, 0.4
@@ -65,20 +81,21 @@ return function(R, page, PHONE)
 	local function start(rarity, many, calm)
 		K.calm = function() return calm == true end
 		seen, closed = 0, nil
+
 		local win = K.window({ name = "Shot", title = "IMPORT CRATES", accent = "orange", icon = "crate", foot = { "a", "b" } })
 		win.newBody()
 		R.run(0.6)
 		log, t0 = {}, R.now
 		local crate = "Premium"
 		if rarity == "Common" or rarity == "Uncommon" then crate = "Basic" end
-		Open.play(win, crate, listOf(rarity, many), function() seen = seen + 1 end, function(map) closed = map == true and "map" or "ok" end)
+		Open.play(win, crate, type(many) == "table" and many or listOf(rarity, many), function() seen = seen + 1 end, function(map) closed = map == true and "map" or "ok" end)
 		return win
 	end
 	local function layer() local g = R.gui:FindFirstChild("Shot") return g and g:FindFirstChild("Opening") end
 	local function button(word) for _, d in ipairs(layer():GetDescendants()) do if d.ClassName == "TextLabel" and d.Text == word then return d.Parent end end end
-	local function fresh() st.CrateOpening = nil Open = require("CrateOpening") end
-	if os.getenv("TEST") == "1" then return dofile((arg[0]:gsub("preview%.lua$", os.getenv("TESTFILE") or "strip_test.lua")))(R, { start = start, fresh = fresh, st = st, layer = layer, button = button, Open = Open, K = K, order = Logic.ORDER, state = function() return seen, closed, builds, log end }) end
-	require("LowEnd").on = false
+	local function fresh() st.CrateOpening = nil Open = require("CrateOpening") return Open end
+	if os.getenv("TEST") == "1" then return dofile((arg[0]:gsub("preview%.lua$", os.getenv("TESTFILE") or "strip_test.lua")))(R, { start = function(r, m, c) WHAT = r .. (m and ' x5' or '') .. (c and ' calm' or '') return start(r, m, c) end, fresh = fresh, st = st, layer = layer, button = button, Open = Open, K = K, order = Logic.ORDER, state = function() return seen, closed, builds, log end, Cars = Cars, Logic = Logic, ids = ids }) end
+	require("LowEnd").on = os.getenv("CALM") == "1"
 	local rarity, many, calm = os.getenv("TIER"), os.getenv("MANY") == "1", os.getenv("CALM") == "1"
 	local at = Open.times(rarity, many)
 	local marks = {}
