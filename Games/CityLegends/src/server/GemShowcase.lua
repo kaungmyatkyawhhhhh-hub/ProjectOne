@@ -106,22 +106,22 @@ local function display(kit: any, parent: Instance, itemId: string, at: CFrame)
 		-- a black velvet bust
 		size = Vector3.new(2.6, 2.2, 1.3)
 		origin = at * CFrame.new(0, 1.6, 0)
-		deco(parent, size, origin, VELVET, Enum.Material.Fabric)
-		deco(parent, Vector3.new(0.9, 0.9, 0.9), origin * CFrame.new(0, size.Y / 2 + 0.4, 0) * CFrame.Angles(0, 0, math.rad(90)), VELVET, Enum.Material.Fabric, { shape = Enum.PartType.Cylinder })
+		deco(parent, size, origin, VELVET, Enum.Material.SmoothPlastic)
+		deco(parent, Vector3.new(0.9, 0.9, 0.9), origin * CFrame.new(0, size.Y / 2 + 0.4, 0) * CFrame.Angles(0, 0, math.rad(90)), VELVET, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder })
 	elseif item.slot == "Wrist" or item.slot == "Hand" then
 		-- a velvet cushion with a roll the piece sits round (the roll lies along X; the piece's
 		-- band runs round it, its face or stone on top)
-		deco(parent, Vector3.new(3, 0.6, 2.2), at * CFrame.new(0, 0.3, 0), VELVET, Enum.Material.Fabric)
+		deco(parent, Vector3.new(3, 0.6, 2.2), at * CFrame.new(0, 0.3, 0), VELVET, Enum.Material.SmoothPlastic)
 		local roll = if item.slot == "Wrist" then 0.8 else 0.3
 		size = if item.slot == "Wrist" then Vector3.new(0.8, 1, 0.8) else Vector3.new(0.55, 0.6, 0.3)
 		origin = at * CFrame.new(0, 0.6 + roll / 2, 0) * CFrame.Angles(0, 0, math.rad(-90))
-		deco(parent, Vector3.new(2.4, roll, roll), at * CFrame.new(0, 0.6 + roll / 2, 0), VELVET, Enum.Material.Fabric, { shape = Enum.PartType.Cylinder })
+		deco(parent, Vector3.new(2.4, roll, roll), at * CFrame.new(0, 0.6 + roll / 2, 0), VELVET, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Cylinder })
 	else
 		-- a head on a slim stand
 		size = Vector3.new(1.3, 1.3, 1.3)
 		origin = at * CFrame.new(0, 2.6, 0)
 		deco(parent, Vector3.new(0.3, 2, 0.3), at * CFrame.new(0, 1, 0), GOLD, Enum.Material.Metal)
-		deco(parent, size, origin, VELVET, Enum.Material.Fabric, { shape = Enum.PartType.Ball })
+		deco(parent, size, origin, VELVET, Enum.Material.SmoothPlastic, { shape = Enum.PartType.Ball })
 	end
 	local m = Flex.build(item, size)
 	for _, p in m:GetDescendants() do
@@ -144,7 +144,7 @@ local function glassCase(kit: any, parent: Instance, cf: CFrame, w: number, d: n
 	local plinthH = 3.4
 	mk(model, Vector3.new(w, plinthH, d), cf * CFrame.new(0, plinthH / 2, 0), BLACK, PLINTH_MAT, { name = "Plinth" })
 	deco(model, Vector3.new(w + 0.2, 0.25, d + 0.2), cf * CFrame.new(0, plinthH, 0), GOLD, Enum.Material.Metal)
-	deco(model, Vector3.new(w - 0.6, 0.08, d - 0.6), cf * CFrame.new(0, plinthH + 0.16, 0), Color3.fromRGB(26, 20, 36), Enum.Material.Fabric)
+	deco(model, Vector3.new(w - 0.6, 0.08, d - 0.6), cf * CFrame.new(0, plinthH + 0.16, 0), Color3.fromRGB(26, 20, 36), Enum.Material.SmoothPlastic)
 	local glassH = 4.6
 	local glass = mk(model, Vector3.new(w, glassH, d), cf * CFrame.new(0, plinthH + glassH / 2 + 0.1, 0), Color3.fromRGB(230, 244, 255), Enum.Material.Glass, { transparency = 0.82, reflectance = 0.15, name = "Glass" })
 	-- gold corner posts and a lit top
@@ -187,7 +187,7 @@ local function looseStones(kit: any, contents: Model, top: CFrame, w: number, d:
 	local rng = Random.new(seed)
 	-- velvet trays of stones in rows
 	for row = -1, 1, 2 do
-		kit.deco(contents, Vector3.new(w * 0.8, 0.2, d * 0.3), top * CFrame.new(0, 0.1, row * d * 0.2), VELVET, Enum.Material.Fabric)
+		kit.deco(contents, Vector3.new(w * 0.8, 0.2, d * 0.3), top * CFrame.new(0, 0.1, row * d * 0.2), VELVET, Enum.Material.SmoothPlastic)
 		for k = 0, 4 do
 			local x = (k - 2) * w * 0.16
 			local col = L.GemColors[GEM_COLORS[rng:NextInteger(1, #GEM_COLORS)]]
@@ -327,7 +327,7 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	end -- (not museum)
 
 	-- inside: a coffered ceiling with chandeliers (the Gems Mart: a white ceiling)
-	deco(inside, Vector3.new(HX * 2 - 4, 0.5, Z_BACK - Z_FRONT - 4), at(0, FLOOR + H - 1, (Z_FRONT + Z_BACK) / 2), if museum then Color3.fromRGB(240, 238, 232) else Color3.fromRGB(28, 22, 30), if museum then Enum.Material.SmoothPlastic else Enum.Material.Fabric)
+	deco(inside, Vector3.new(HX * 2 - 4, 0.5, Z_BACK - Z_FRONT - 4), at(0, FLOOR + H - 1, (Z_FRONT + Z_BACK) / 2), if museum then Color3.fromRGB(240, 238, 232) else Color3.fromRGB(28, 22, 30), if museum then Enum.Material.SmoothPlastic else Enum.Material.SmoothPlastic)
 	for x = -HX + 12, HX - 12, 16 do
 		deco(inside, Vector3.new(0.6, 1, Z_BACK - Z_FRONT - 8), at(x, FLOOR + H - 1.6, (Z_FRONT + Z_BACK) / 2), GOLD, Enum.Material.Metal)
 	end
@@ -428,8 +428,8 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	vipPrompt = vp
 	for _, dx in { -5, 5 } do
 		local chair = at(dx0 + dx, FLOOR, -12)
-		deco(inside, Vector3.new(3.4, 1.6, 3.4), chair * CFrame.new(0, 1, 0), Color3.fromRGB(110, 14, 40), Enum.Material.Fabric)
-		deco(inside, Vector3.new(3.4, 3, 0.8), chair * CFrame.new(0, 2.4, 1.4), Color3.fromRGB(110, 14, 40), Enum.Material.Fabric)
+		deco(inside, Vector3.new(3.4, 1.6, 3.4), chair * CFrame.new(0, 1, 0), Color3.fromRGB(110, 14, 40), Enum.Material.SmoothPlastic)
+		deco(inside, Vector3.new(3.4, 3, 0.8), chair * CFrame.new(0, 2.4, 1.4), Color3.fromRGB(110, 14, 40), Enum.Material.SmoothPlastic)
 	end
 	deco(inside, Vector3.new(2.4, 1.4, 2.4), at(dx0, FLOOR + 0.7, -12), GOLD, Enum.Material.Metal)
 
@@ -508,10 +508,10 @@ function GemShowcase.dress(kit: any, model: Model, inside: Instance, at: (number
 	-- velvet walls inside, a bronze rail
 	local velvet = VELVET:Lerp(Color3.fromRGB(60, 20, 40), 0.35)
 	for _, sx in { -1, 1 } do
-		deco(inside, Vector3.new(0.3, H - 4, Z_BACK - Z_FRONT - 6), at(sx * (HX - 3.2), FLOOR + (H - 4) / 2, (Z_FRONT + Z_BACK) / 2), velvet, Enum.Material.Fabric)
+		deco(inside, Vector3.new(0.3, H - 4, Z_BACK - Z_FRONT - 6), at(sx * (HX - 3.2), FLOOR + (H - 4) / 2, (Z_FRONT + Z_BACK) / 2), velvet, Enum.Material.SmoothPlastic)
 		deco(inside, Vector3.new(0.5, 0.3, Z_BACK - Z_FRONT - 6), at(sx * (HX - 3.4), FLOOR + 4, (Z_FRONT + Z_BACK) / 2), GOLD, Enum.Material.Metal)
 	end
-	deco(inside, Vector3.new(HX * 2 - 6, H - 4, 0.3), at(0, FLOOR + (H - 4) / 2, Z_BACK - 3.2), velvet, Enum.Material.Fabric)
+	deco(inside, Vector3.new(HX * 2 - 6, H - 4, 0.3), at(0, FLOOR + (H - 4) / 2, Z_BACK - 3.2), velvet, Enum.Material.SmoothPlastic)
 	-- a spot over every case
 	local floorY = at(0, FLOOR, 0).Position.Y
 	for _, c in cases do
