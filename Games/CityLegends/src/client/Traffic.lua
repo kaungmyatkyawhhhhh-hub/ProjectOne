@@ -2481,6 +2481,7 @@ function Traffic.setPolice(count: number, goal: Vector3?, vel: Vector3?, topSps:
 				local seg, s = copSpot(goal, vel or Vector3.zero, npc)
 				if seg then
 					placeNpc(npc, seg, s)
+					npc.wantU = nil
 					npc.speed = math.min(npc.maxSpeed, math.max(npc.maxSpeed * 0.5, (vel or Vector3.zero).Magnitude));
 					(npc :: any).placedAt = os.clock()
 				end

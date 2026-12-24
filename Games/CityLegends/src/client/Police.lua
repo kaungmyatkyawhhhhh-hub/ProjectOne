@@ -85,7 +85,7 @@ local function buildHud()
 	local row = Instance.new("Frame")
 	row.Name = "Stars"
 	row.AnchorPoint = Vector2.new(0.5, 0)
-	row.Position = UDim2.new(0.5, 0, 0, 58)
+	row.Position = UDim2.new(0.5, 0, 0, 8)
 	row.Size = UDim2.fromOffset(5 * 34, 34)
 	row.BackgroundTransparency = 1
 	row.Visible = false
@@ -109,7 +109,7 @@ local function buildHud()
 	chaseLabel = Instance.new("TextLabel")
 	chaseLabel.Name = "ChaseTimer"
 	chaseLabel.AnchorPoint = Vector2.new(0.5, 0)
-	chaseLabel.Position = UDim2.new(0.5, 0, 0, 92)
+	chaseLabel.Position = UDim2.new(0.5, 0, 0, 42)
 	chaseLabel.Size = UDim2.fromOffset(260, 20)
 	chaseLabel.BackgroundTransparency = 1
 	chaseLabel.Font = Enum.Font.GothamBlack
@@ -121,7 +121,7 @@ local function buildHud()
 
 	bustBar = Instance.new("Frame")
 	bustBar.AnchorPoint = Vector2.new(0.5, 0)
-	bustBar.Position = UDim2.new(0.5, 0, 0, 116)
+	bustBar.Position = UDim2.new(0.5, 0, 0, 66)
 	bustBar.Size = UDim2.fromOffset(220, 26)
 	bustBar.BackgroundColor3 = Color3.fromRGB(18, 20, 27)
 	bustBar.BackgroundTransparency = 0.15
@@ -145,7 +145,7 @@ local function buildHud()
 	-- the zone's countdown over the bar
 	zoneText = Instance.new("TextLabel")
 	zoneText.AnchorPoint = Vector2.new(0.5, 1)
-	zoneText.Position = UDim2.new(0.5, 0, 0, 114)
+	zoneText.Position = UDim2.new(0.5, 0, 0, 64)
 	zoneText.Size = UDim2.fromOffset(420, 40)
 	zoneText.BackgroundTransparency = 1
 	zoneText.Font = Enum.Font.GothamBlack
@@ -157,7 +157,7 @@ local function buildHud()
 
 	banner = Instance.new("Frame")
 	banner.AnchorPoint = Vector2.new(0.5, 0.5)
-	banner.Position = UDim2.fromScale(0.5, 0.3)
+	banner.Position = UDim2.new(0.5, 0, 0.12, 170) -- (under the stars and the loot card on a phone too)
 	banner.Size = UDim2.fromOffset(520, 110)
 	banner.BackgroundTransparency = 1
 	banner.Visible = false

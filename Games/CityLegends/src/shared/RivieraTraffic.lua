@@ -317,6 +317,7 @@ function RivieraTraffic.build()
 	-- modules YangonLanes1to1_<k>, numbered from 1 within the 1:1 set (`first`, links too) so they don't depend on the
 	-- old map's modules; added after everything above with that count as the offset. The frame lies far from the old
 	-- map (Config.isYangon1to1At), so Traffic's spawns near the player keep each map's cars on its own lanes.
+	local raw = {} -- the 1:1 modules' own tables
 	do
 		local base = #data.lanes
 		local la, li = nil, nil
@@ -337,6 +338,7 @@ function RivieraTraffic.build()
 				for _, x in mod.links do
 					table.insert(li, { x[1] + base, x[2], x[3] + base, x[4] })
 				end
+				table.insert(raw, mod)
 			else
 				warn("RivieraTraffic: YangonLanes1to1_" .. k .. " is out of step; the 1:1 frame's traffic is incomplete")
 				break
@@ -897,8 +899,12 @@ function RivieraTraffic.build()
 	for i, seg in all do
 		seg.id = base + i
 	end
-	-- (rows, links and corner are for the Studio tools, in Edit: TurnPicks; a running game drops them, 24 Dec)
+	-- (rows, links and corner are for the Studio tools, in Edit: TurnPicks; a running game drops them, and the modules'
+	-- lists of links, which only this function reads: 24 Dec, phone memory)
 	if game and game:GetService("RunService"):IsRunning() then
+		for _, mod in raw do
+			table.clear(mod.links)
+		end
 		cached = { lanes = live, all = all, lanesData = dataLanes, signals = signals }
 		return cached
 	end

@@ -160,6 +160,7 @@ local function blocked(): boolean
 		or (hud ~= nil and hud:FindFirstChild("StartPrompt") ~= nil)
 		or UI.messageShowing()
 		or UI.chaseOn -- (24 Dec) wanted, or in the lockup
+		or (tonumber(player:GetAttribute("Loot")) or 0) > 0 -- (the loot card says where to go)
 end
 
 local function show(text: string, target: Vector3?, tap: (() -> ())?, low: boolean?)
