@@ -57,7 +57,7 @@ local services = {
 		if k == "ReducedMotionEnabled" then return true end
 		return nil end }),
 	TextService = { GetTextSize = function(_, text, size) return V2.new(#text * size * 0.52, size) end },
-	Players = { LocalPlayer = { UserId = 1, FindFirstChild = function() return nil end, WaitForChild = function() return playerGui end, SetAttribute = function(_, k, v) attributes[k] = v end, CharacterAppearanceLoaded = signal(), GetAttributeChangedSignal = function() return signal() end, GetAttribute = function() return nil end } },
+	Players = { LocalPlayer = { UserId = 1, FindFirstChild = function() return nil end, WaitForChild = function() return playerGui end, SetAttribute = function(_, k, v) attributes[k] = v end, CharacterAppearanceLoaded = signal(), CharacterAdded = signal(), GetAttributeChangedSignal = function() return signal() end, GetAttribute = function() return nil end } },
 	ReplicatedStorage = { Remotes = { PlayerAction = { FireServer = function(_, a, b) hear(a .. (if b and b.music then b.music else "")) end } } },
 	UserInputService = input,
 }
@@ -108,7 +108,7 @@ for n, v in { Layout = Layout, Kit = Kit, Pieces = Pieces, UIBus = UIBus, TopBar
 node("Glow", ui, nil, at .. "/Glow.luau")
 node("GlowStore", ui, nil, at .. "/GlowStore.luau")
 local menus = node("IconMenus", ui, nil, MODULES .. "/IconMenus.luau")
-for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop", "Paint" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
+for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop", "Poses", "Paint", "Motion" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
 node("ClientData", Shared, { Get = function() return saved end })
 node("Guides", cfg, { Tours = { { id = "TourA", gui = "TourGui", tab = "Two" } } })
 services.ReplicatedStorage.Shared = Shared
@@ -363,6 +363,26 @@ do
 	shoot("xmas_early", modal)
 	tapAll("xmas_early", modal, { Day10 = "open10", Day15 = "open15" }, function() tab = "Calendar" end)
 	state = was
+end
+-------------------------------------------------------------- Poses
+do
+	local modal = modalOf("Emotes")
+	local list = {}
+	for _, e in { { "FrontDoubleBiceps", "Front Double Biceps" }, { "FrontLatSpread", "Front Lat Spread" }, { "SideChest", "Side Chest" }, { "AbsAndThigh", "Abs and Thigh" }, { "MostMuscular", "Most Muscular" }, { "BackDoubleBiceps", "Back Double Biceps" }, { "HighFive", "High Five", 2 }, { "VictoryWave", "Victory Wave", 2 } } do table.insert(list, { id = e[1], name = e[2], seconds = e[3] }) end
+	req(menus.Poses).Start({ modal = modal, list = list, use = function(id) hear("pose " .. id) end })
+	shoot("poses", modal)
+	local want = { Close = "closed" }
+	for _, e in list do want[e.id] = "pose " .. e.id end
+	tapAll("poses", modal, want)
+	modal.open()
+	local art, twice, bodies = {}, false, false
+	for _, d in modal.gui:GetDescendants() do
+		if d.ClassName == "ViewportFrame" then bodies = true end
+		if d:IsA("ImageLabel") and (d.Image:find("own_") or d.Image:find("pack_")) then twice = twice or art[d.Image] art[d.Image] = true end
+	end
+	say(not twice and not bodies, "poses: every card has its own picture, no body")
+	say(modal.isOpen(), "poses: open")
+	modal.close()
 end
 -------------------------------------------------------------- Shop
 do

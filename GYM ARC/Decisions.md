@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, v4890 (saved, not published): calendar, Poses, one picture for one thing (gui-modern)
+- **Decision (owner, "Yes, build it"):** calendar with pack presents on cards of another colour; Poses shows the player's real character beside eight colour cards.
+- **Decision (coordinator):** Stats = blue star, the book is only More; the open chest is only Items; Packs tab and Starter Pack = gift pile; Premium Pack = closed chest.
+- **Reason:** the old presents "look bad", Poses "need rework too"; the same picture on two buttons confuses kids.
+- **Where:** `IconMenus.Xmas` (PAIR), `IconMenus.Poses` (switch `IconPoses`), `IconArt.Store`, `UI.MiniOffer` place().
+- **Checked:** `Progress/2026-12-25 Calendar, Poses and Gym Buddy card v4890.md`.
+- **Don't:** put body pictures or a ViewportFrame back in Poses; place a pop-up card by the growth card only, the buttons on the left count too.
+
 ## 25 Dec 2026, v4884 (saved, not published): the four walking buttons (gui-modern)
 - **Decision (owner, "Use A"):** Shop gold + red basket, Body purple + red dumbbell, Items blue + open chest, More green + purple book; no weight plate behind these icons.
 - **Reason:** the old Items and More icons "look bad"; a red basket on a red button was one blob.

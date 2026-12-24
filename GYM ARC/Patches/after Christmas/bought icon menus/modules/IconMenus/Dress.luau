@@ -16,7 +16,7 @@ Dress.Look = {
 	Christmas = { "Red", "calendar" }, XmasPass = { "Gold", "starwings" }, Ranks = { "Orange", "trophy" }, Trainers = { "Red", "whistle" }, Crew = { "Blue", "flag" },
 	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", IconArt.Button.Body },
 	ArmLadder = { "Orange", "trophy" }, AuraRoll = { "Purple", "star_fire" }, PumpShop = { "Orange", "barbell" }, MealShop = { "Green", "shaker" }, SpurtNeeds = { "Orange", "dumbbell" },
-	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "chest_open" }, Profile = { "Blue", "book" }, Updates = { "Blue", "scroll" },
+	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "gifts" }, Profile = { "Blue", "star_blue" }, Updates = { "Blue", "scroll" },
 	WinterLifts = { "Red", "cane" }, GiftPicker = { "Red", "gifts" }, DumbbellPicker = { "Orange", "dumbbell" }, LaunchInfo = { "Gold", "crown" }, DailyQuests = { "Red", "gifts" },
 	Inventory = { "Blue", IconArt.Button.Items }, Store = { "Orange", IconArt.Button.Shop }, AdminPanel = { "Red", "gear" },
 }
@@ -425,6 +425,7 @@ end
 function Dress.Steel(frame: GuiObject)
 	local home = homeOf(frame)
 	if home:FindFirstChild("SteelFace") then return end
+	stand(frame) -- (the Updates cards were all 404 high: the plate counted itself)
 	local face = room(home, frame, "SteelFace", 5)
 	local pad = frame:FindFirstChildOfClass("UIPadding")
 	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
@@ -671,7 +672,7 @@ local function tidy(item: Instance)
 				local premium = item.Image == "rbxassetid://104713053707852"
 				Paint.Flat(function() Paint.Card(card, if premium then C.Purple else C.Gold, 132, 180, {}) end)
 				local art = card:FindFirstAncestorOfClass("ScreenGui"):FindFirstChild("TitleArt", true) -- (each pack its own picture, as in the Shop)
-				if art then art.Image = IconArt.Get(if premium then "chest_open" else "gifts") or art.Image end
+				if art then art.Image = IconArt.Get(if premium then "chest_shut" else "gifts") or art.Image end
 			end
 			paint()
 			item:GetPropertyChangedSignal("Image"):Connect(paint)

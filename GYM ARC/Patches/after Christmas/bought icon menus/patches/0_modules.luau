@@ -11,24 +11,25 @@ IconArt.Pack = {
 	starwings = 100407563910767, bag = 100502433134221, clock = 109263089239848, dumbbell = 121134385003943, gear = 124331924736766,
 	sound = 124496008605478, screen = 131389088670356, scroll = 132069584048529, gifts = 132412812403924, star_fire = 137928719725866,
 	calendar = 76107714179216, coins = 78190095108772, chest_open = 79466628555036, bolt = 82448039577598, star_blue = 87525393024431,
-	book = 88251876852077, treadmill = 88613768130850, trophy = 94922324878489,
+	book = 88251876852077, wing = 124057758130514, chest_shut = 81851082928770, treadmill = 88613768130850, trophy = 94922324878489,
 }
 IconArt.Own = {
 	basket = "rbxassetid://88678567800678", dumbbell_red = "rbxassetid://118330562502493", -- (25 Dec, owner "Use A": Shop and Body; Art/UIKit/hud_icons_25dec)
+	fire = "rbxassetid://100026375807091", shield = "rbxassetid://104063002882105", heart = "rbxassetid://130616747285895", -- (25 Dec, with the three presents and the tick: plain pack objects; Art/UIKit/rework_25dec)
 	flame = "rbxassetid://138753147129835", crown = "rbxassetid://106475518441645", whistle = "rbxassetid://79679174655903", gymbag = "rbxassetid://91344395472689", more = "rbxassetid://134464285953310", shaker = "rbxassetid://72630746139893", meal = "rbxassetid://120350631254071", serum = "rbxassetid://139278851957970", beast = "rbxassetid://123949741223280", mix = "rbxassetid://95014890992444", tub = "rbxassetid://109276063687982", pump = "rbxassetid://136886640116018", gains = "rbxassetid://105693003059343",
-	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
+	gift_red = "rbxassetid://99974029251542", gift_green = "rbxassetid://132910470814027", gift_purple = "rbxassetid://94119058773433", check = "rbxassetid://139900005232766", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
 -- SHAPE: plain patterns of ours for the steel look (Art/UIKit/icons_24dec/own/shape_*.png): two plates, tread plate, rubber grain, a weight plate pressed in, a line of light
 IconArt.Shape = { plate = "rbxassetid://71849075510664", slab = "rbxassetid://136774272377782", tread = "rbxassetid://110112633789142", rubber = "rbxassetid://98644574422674", relief = "rbxassetid://71779343487157", rim = "rbxassetid://104946949279924" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
 IconArt.Old = { basket = "shopping-bag", dumbbell_red = "dumbbell", flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
-	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
+	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", fire = "flame", shield = "medal", heart = "heart-pulse", gift_red = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
 	auto = "timer", skate = "timer", barbell = "dumbbell", dna = "sparkles", flag = "users", trash = "list-checks" }
 -- what a thing in the game looks like: item (Config/Boosts id), Store item (key), daily task (type)
 IconArt.Item = { Shake = "shaker", GymMeal = "meal", TitanSerum = "serum", MonsterMix = "mix", BeastFormula = "beast", StaminaSupp = "tub",
 	ElitePreWorkout = "pump", GainsSupp = "gains", Creatine = "tub", BcaaRecovery = "tub", WheyIsolate = "gains", MassGainer = "gains" }
 IconArt.Store = { VIP = "crown", DoubleGains = "star_blue", DoubleCoins = "coins", AutoLift = "dumbbell", Pumped = "flame", AutoGainsPack = "star_blue", VipCoinsPack = "crown",
-	CoinsSmall = "coins", CoinsMedium = "coins", CoinsLarge = "coins", CoinsHuge = "coins", StarterPack = "chest_open", PremiumPack = "chest_open", ShakePack = "shaker", ServerBoost = "bolt",
+	CoinsSmall = "coins", CoinsMedium = "coins", CoinsLarge = "coins", CoinsHuge = "coins", StarterPack = "gifts", PremiumPack = "chest_shut", ShakePack = "shaker", ServerBoost = "bolt",
 	DnaToken = "dna", DnaTokenPack = "dna", DnaTokenPack10 = "dna", ExtraTrainer = "whistle", ExtraTrainer2 = "whistle", AuraPack = "star_fire", AuraRollsLink = "star_fire",
 	SuppLink = "gymbag", XPass_Premium = "starwings", HolidayPass = "cane" }
 IconArt.Task = { reps = "dumbbell", groupReps = "dumbbell", groups = "barbell", cardio = "treadmill", spots = "whistle", posing = "screen", armWins = "trophy", chores = "trash",
@@ -375,6 +376,7 @@ end
 local function calmTop(stage: Frame, screen, k: number, left: number, spec, api)
 	-- (Roblox's own buttons are top left: the title starts after them)
 	local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
+	x = math.max(x, spec.from or 0)
 	local first = if spec.small then 276 elseif spec.tabs then 300 else 760
 	-- (the smallest phone: Roblox's buttons reach far, so the tabs step aside for the picture; no room for the word = no word, no room for the picture = no picture)
 	if spec.tabs and not spec.small then
@@ -415,9 +417,10 @@ local function tabWidth(text: string, small: boolean?): number return if small t
 -- the steel look: the rubber window behind everything, one title bar in the window's colour over the whole width; the title, the tabs, what you have (coins) and X lie in it
 -- spec as in M.Window, and: color = the bar's name in M.Color, have() -> "251K" (yours, beside the tabs)
 local function steelTop(stage: Frame, screen, k: number, left: number, spec, api)
-	Paint.Window(New("Frame", { Name = "Window", Position = UDim2.fromOffset(10, 34), Size = UDim2.fromOffset(826, 351) }, stage))
+	local edge = spec.from or 10
+	Paint.Window(New("Frame", { Name = "Window", Position = UDim2.fromOffset(edge, 34), Size = UDim2.fromOffset(836 - edge, 351) }, stage))
 	-- (Roblox's own buttons are top left: on a phone the bar starts after them, and gives room to the tabs: no room for the word = the picture alone)
-	local x = if screen.phone then math.max(108, (screen.barLeft - left) / k + 6) else 108
+	local x = math.max(if screen.phone then math.max(108, (screen.barLeft - left) / k + 6) else 108, spec.from or 0)
 	local last = if spec.have then 698 elseif spec.small then 680 elseif spec.hint then 640 else 776
 	local tabs = spec.tabs or {}
 	local wide, first = -3, x + 196
@@ -464,11 +467,12 @@ function M.Top(stage: Frame, screen, k: number, left: number, spec, api) return 
 
 ------------------------------------------------------------------ a window: the old Kit.Modal opens and closes it, this draws it
 -- spec: name, title, art, tabs { { id, text, art } }, tab() -> id, pick(id), key() -> string (what is shown: a change draws again), draw(stage, api), old() -> show the old window now?
--- small tabs = true: the word under the picture (five tabs)
+-- small tabs = true: the word under the picture (five tabs). from = its left edge (a window on the right half), flat = never tilted, opening() -> true: you see the game beside it, no dim
 function M.Window(modal, spec)
 	local holder = New("Frame", { Name = "Icon" .. spec.name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 5 }, modal.gui)
 	local api, opened, drawn, dirty, root, busy, turn = {}, false, nil, false, nil, {}, 0
-	local tilt = require(script.Tilt).Attach(modal, holder, function() api.shut() end)
+	local tilt = if spec.flat then { active = function() return false end, start = function() end, stop = function() end } else require(script.Tilt).Attach(modal, holder, function() api.shut() end)
+	local clear = false
 	modal.root.Visible = false
 
 	local function build()
@@ -493,9 +497,10 @@ function M.Window(modal, spec)
 		local k, x, y = M.Fit(screen)
 		holder:ClearAllChildren()
 		root = Glow.Root(holder, screen)
+		api.free = (x + (spec.from or 0) * k) / screen.size.X
 		if not tilt.active() then
-			New("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = Color3.fromHex("#07080A"), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1) }, root).Activated:Connect(api.shut)
-			Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) })
+			New("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = Color3.fromHex("#07080A"), BackgroundTransparency = if clear then 1 else 0.3, Size = UDim2.fromScale(1, 1) }, root).Activated:Connect(api.shut)
+			if not clear then Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) }) end
 		end
 		local stage = New("Frame", { Name = "Stage", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(M.W, M.H) }, root)
 		New("UIScale", { Scale = k }, stage)
@@ -527,6 +532,7 @@ function M.Window(modal, spec)
 	function api.open()
 		if opened then return end
 		opened, drawn, busy = true, nil, {}
+		clear = spec.opening ~= nil and spec.opening() == true
 		Motion.Fresh()
 		turn += 1
 		local mine = turn
@@ -753,7 +759,7 @@ Dress.Look = {
 	Christmas = { "Red", "calendar" }, XmasPass = { "Gold", "starwings" }, Ranks = { "Orange", "trophy" }, Trainers = { "Red", "whistle" }, Crew = { "Blue", "flag" },
 	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", IconArt.Button.Body },
 	ArmLadder = { "Orange", "trophy" }, AuraRoll = { "Purple", "star_fire" }, PumpShop = { "Orange", "barbell" }, MealShop = { "Green", "shaker" }, SpurtNeeds = { "Orange", "dumbbell" },
-	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "chest_open" }, Profile = { "Blue", "book" }, Updates = { "Blue", "scroll" },
+	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "gifts" }, Profile = { "Blue", "star_blue" }, Updates = { "Blue", "scroll" },
 	WinterLifts = { "Red", "cane" }, GiftPicker = { "Red", "gifts" }, DumbbellPicker = { "Orange", "dumbbell" }, LaunchInfo = { "Gold", "crown" }, DailyQuests = { "Red", "gifts" },
 	Inventory = { "Blue", IconArt.Button.Items }, Store = { "Orange", IconArt.Button.Shop }, AdminPanel = { "Red", "gear" },
 }
@@ -1162,6 +1168,7 @@ end
 function Dress.Steel(frame: GuiObject)
 	local home = homeOf(frame)
 	if home:FindFirstChild("SteelFace") then return end
+	stand(frame) -- (the Updates cards were all 404 high: the plate counted itself)
 	local face = room(home, frame, "SteelFace", 5)
 	local pad = frame:FindFirstChildOfClass("UIPadding")
 	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
@@ -1408,7 +1415,7 @@ local function tidy(item: Instance)
 				local premium = item.Image == "rbxassetid://104713053707852"
 				Paint.Flat(function() Paint.Card(card, if premium then C.Purple else C.Gold, 132, 180, {}) end)
 				local art = card:FindFirstAncestorOfClass("ScreenGui"):FindFirstChild("TitleArt", true) -- (each pack its own picture, as in the Shop)
-				if art then art.Image = IconArt.Get(if premium then "chest_open" else "gifts") or art.Image end
+				if art then art.Image = IconArt.Get(if premium then "chest_shut" else "gifts") or art.Image end
 			end
 			paint()
 			item:GetPropertyChangedSignal("Image"):Connect(paint)
@@ -2023,7 +2030,7 @@ More.Cards = {
 	{ word = "Trainers", art = "whistle", color = C.Red, tile = "Trainers", footDot = "RollReady" },
 	{ word = "Genes", art = "dna", color = C.Purple, tile = "Genetics" },
 	{ word = "Crew", art = "flag", color = C.Blue, tile = "Crew" },
-	{ word = "Stats", art = "book", color = C.Purple, tile = "Stats" },
+	{ word = "Stats", art = "star_blue", color = C.Purple, tile = "Stats" },
 	{ word = "Poses", art = "screen", color = C.Blue, tile = "Emotes" },
 	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
 	{ word = "Sound", art = "sound", color = C.Green, own = "Sound" },
@@ -2739,6 +2746,232 @@ M.Seq, M.Hex, M.Plate1, M.Box, M.Cross = seq, hex, plate, box, cross
 M.TabWord = Color3.fromHex(LOOK.Tab.word) -- the word on the picked tab
 return M
 ]=] },
+	{ function() return S.UI.IconMenus end, "Poses", [=[
+-- IconMenus.Poses (25 Dec, owner's yes): eight big colour cards on the right, YOU on the left. The camera turns to your real character (like the Body window);
+-- a tap = you hit the pose at once, the window stays open. No ViewportFrame and no body picture. EmoteClient keeps the poses themselves (ctx).
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local M = require(script.Parent)
+local Glow = require(script.Parent.Parent.Glow)
+local C = M.Color
+local Poses = {}
+Poses.Look = { FrontDoubleBiceps = { C.Purple, "bolt" }, FrontLatSpread = { C.Blue, "wing" }, SideChest = { C.Red, "shield" }, AbsAndThigh = { C.Purple, "fire" },
+	MostMuscular = { C.Orange, "star_fire" }, BackDoubleBiceps = { C.Green, "dumbbell_red" }, HighFive = { C.Blue, "heart" }, VictoryWave = { C.Red, "trophy" } }
+local FROM = 400 -- the window's left edge on the 844 px stage: you stand left of it
+local WAIT = 1.05 -- (the server takes one pose a second: a faster tap waits its turn, the last one counts)
+
+------------------------------------------------------------------ the camera
+local player = Players.LocalPlayer
+local cam = nil -- { type, cframe, dir, size, conn }
+local function rootOf(character: Model?): BasePart? return character and character:FindFirstChild("HumanoidRootPart") :: any end
+-- how far the way from `from` to `to` is free. thick = a wide look that counts people too (to pick a side); else people do not count: they are out of the picture (clear)
+local function free(character: Model, from: Vector3, to: Vector3, thick: boolean?): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = { character }
+	for _ = 1, 8 do
+		params.FilterDescendantsInstances = skip
+		local hit = if thick then workspace:Spherecast(from, 1.4, to - from, params) else workspace:Raycast(from, to - from, params)
+		if not hit then return (to - from).Magnitude end
+		local model = hit.Instance:FindFirstAncestorOfClass("Model")
+		if not thick and model and model:FindFirstChildOfClass("Humanoid") then table.insert(skip, model)
+		elseif hit.Instance.Transparency > 0.9 then table.insert(skip, hit.Instance)
+		else return hit.Distance end
+	end
+	return (to - from).Magnitude
+end
+-- somebody between you and the camera (Coach Dex, a trainer, a friend) is not drawn on your screen while the window is open
+local hidden: { [Instance]: number } = {}
+local function clear(from: Vector3, to: Vector3, wide: number)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: any }
+	local seen = {}
+	for _, part in ipairs(workspace:GetPartBoundsInBox(CFrame.lookAt((from + to) / 2, to), Vector3.new(wide, 9, (to - from).Magnitude + 2), params)) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		while model and not model:FindFirstChildOfClass("Humanoid") do model = model:FindFirstAncestorOfClass("Model") end
+		if model and not seen[model] then
+			seen[model] = true
+			for _, item in ipairs(model:GetDescendants()) do
+				if item:IsA("BasePart") or item:IsA("Decal") then
+					hidden[item] = hidden[item] or (item :: any).LocalTransparencyModifier;
+					(item :: any).LocalTransparencyModifier = 1
+				end
+			end
+		end
+	end
+end
+local function unclear()
+	for item, was in pairs(hidden) do (item :: any).LocalTransparencyModifier = was end
+	table.clear(hidden)
+end
+-- where the camera stands: you fill the room left of the window (share = that room's part of the screen); while Coach Dex talks his box has the bottom of it
+local function view(share: number): CFrame?
+	local c = cam
+	local root = rootOf(player.Character)
+	local camera = workspace.CurrentCamera
+	if not c or not root or not camera then return nil end
+	local tall = math.tan(math.rad(camera.FieldOfView / 2))
+	local wide = tall * camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1)
+	local top, bottom = 0.14, if require(script.Parent.Parent.UIBus).TourRunning then 0.72 else 0.94
+	local far = math.max(c.size.Y / (2 * tall * (bottom - top)), c.size.X * 1.55 / (2 * wide * share)) + c.size.Z / 2
+	local target = root.Position + Vector3.new(0, c.size.Y * 0.03, 0)
+	far = math.max(math.min(far, free(player.Character :: Model, target, target + c.dir * (far + 1)) - 0.6), 3)
+	local at = CFrame.lookAt(target + c.dir * far, target)
+	-- (turned a little to the right and up or down, so you stand in the middle of your room)
+	return CFrame.lookAt(at.Position, target + at.RightVector * far * wide * (1 - share) + Vector3.yAxis * far * tall * ((top + bottom) - 1))
+end
+local function face()
+	local root, humanoid = rootOf(player.Character), player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not cam or not root or root.Anchored or not humanoid or humanoid.Sit then return end
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + cam.dir)
+end
+function Poses.Hide()
+	local was = cam
+	if not was then return end
+	cam = nil
+	was.conn:Disconnect()
+	unclear()
+	local camera = workspace.CurrentCamera
+	if camera and camera.CameraType == Enum.CameraType.Scriptable then
+		camera.CFrame = was.cframe
+		camera.CameraType = was.type
+	end
+	-- (the pose goes on after the window: its name and "Move or jump to stop" come back)
+	local name = player.PlayerGui:FindFirstChild("PoseName")
+	local held = player.Character and player.Character:GetAttribute("Pose")
+	if name and was.name and held and held ~= "" then name.Enabled = true end
+end
+-- share() = the part of the screen left of the window
+function Poses.Show(modal, share: () -> number): boolean
+	local camera, root = workspace.CurrentCamera, rootOf(player.Character)
+	if cam then return true end
+	if not camera or not root or player:GetAttribute("OnMachine") == true or camera.CameraType == Enum.CameraType.Scriptable then return false end
+	local character = player.Character :: Model
+	local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	flat = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(0, 0, -1)
+	local size = character:GetExtentsSize()
+	-- in front of you; a wall there = the side with the most room
+	local best, room = flat, 0
+	for _, turn in ipairs({ 0, 40, -40, 80, -80, 130, -130, 180 }) do
+		local dir = CFrame.fromAxisAngle(Vector3.yAxis, math.rad(turn)) * flat
+		local n = free(character, root.Position, root.Position + dir * (size.Y * 1.3 + 4), true)
+		if n > room + 0.5 then best, room = dir, n end
+	end
+	local before = { type = camera.CameraType, cframe = camera.CFrame, dir = best, size = size, name = false }
+	cam = before
+	camera.CameraType = Enum.CameraType.Scriptable
+	face()
+	local from, began, still = camera.CFrame, os.clock(), Glow.Still()
+	local lastPose, looked = "", 0
+	before.conn = RunService.RenderStepped:Connect(function()
+		-- (another camera took over, or you are gone: let go)
+		if camera.CameraType ~= Enum.CameraType.Scriptable or workspace.CurrentCamera ~= camera then return Poses.Hide() end
+		local backdrop = modal.gui:FindFirstChild("Backdrop")
+		if backdrop then backdrop.BackgroundTransparency = 1 end
+		local blur = game:GetService("Lighting"):FindFirstChild("ModalBlur")
+		if blur then blur.Size = 0 end
+		local name = player.PlayerGui:FindFirstChild("PoseName")
+		if name and name.Enabled then name.Enabled, before.name = false, true end -- (the picked card says it)
+		local pose = player.Character and player.Character:GetAttribute("Pose") or ""
+		if pose ~= lastPose then
+			lastPose = pose
+			if pose ~= "" then face() end -- (PoseClient turned you along the camera's line; look into it)
+		end
+		local want = view(share())
+		if not want then return end
+		if os.clock() - looked > 0.2 then
+			looked = os.clock()
+			clear((rootOf(player.Character) :: BasePart).Position + best * 1.5, want.Position, size.X * 2.4)
+		end
+		local t = if still then 1 else math.clamp((os.clock() - began) / 0.45, 0, 1)
+		camera.CFrame = if t >= 1 then want else from:Lerp(want, 1 - (1 - t) ^ 2)
+	end)
+	return true
+end
+
+------------------------------------------------------------------ the window
+-- ctx: modal, list (Config/ShowOff.Emotes), use(id)
+function Poses.Start(ctx)
+	local api
+	local faces, picked, sent, waiting, turn = {}, nil, 0, nil, 0
+	local function pick(id: string?)
+		picked = id
+		for name, card in pairs(faces) do
+			for _, part in ipairs({ "Ring", "halo" }) do
+				local item = card:FindFirstChild(part)
+				if item then item.Visible = name == id end
+			end
+		end
+	end
+	local function send(id: string)
+		sent = os.clock()
+		ctx.use(id)
+	end
+	local function hit(emote)
+		api.click()
+		pick(emote.id)
+		turn += 1
+		local mine = turn
+		local left = sent + WAIT - os.clock()
+		if left <= 0 then send(emote.id) else
+			local first = waiting == nil
+			waiting = emote.id
+			if first then
+				task.delay(left, function()
+					local id = waiting
+					waiting = nil
+					if id and ctx.modal.isOpen() then send(id) end
+				end)
+			end
+		end
+		if emote.seconds then task.delay(emote.seconds + math.max(left, 0), function() if turn == mine then pick(nil) end end) end
+	end
+	api = M.Window(ctx.modal, { name = "Poses", title = "Poses", art = "screen", color = "Blue", from = FROM, flat = true,
+		key = function() return "" end,
+		opening = function() return Poses.Show(ctx.modal, function() return api.free or 0.48 end) end,
+		closed = function()
+			table.clear(faces)
+			picked, waiting = nil, nil
+			Poses.Hide()
+		end,
+		draw = function(stage)
+			table.clear(faces)
+			for i, emote in ipairs(ctx.list) do
+				local look = Poses.Look[emote.id] or { C.Blue, "star_blue" }
+				local x, y = FROM + 10 + (i - 1) % 2 * 212, 64 + (i - 1) // 2 * 79
+				local card = M.Card(stage, emote.id, x, y, 204, 73, look[1], false, function() hit(emote) end, { at = { 38, 36 }, picked = true })
+				faces[emote.id] = card
+				M.Icon(card, look[2], 6, 5, 62)
+				-- (two lines: the last word stands under the others)
+				local words = string.gsub(emote.name, " (%S+)$", "\n%1")
+				M.Text(card, words, 17.5, 74, 0, 126, nil, Enum.TextXAlignment.Left, { TextWrapped = false, Size = UDim2.fromOffset(126, 73), Position = UDim2.fromOffset(74, 0), TextYAlignment = Enum.TextYAlignment.Center })
+			end
+			pick(picked)
+			Glow.New("Frame", { Name = "DexSpot", Position = UDim2.fromOffset(0, 288), Size = UDim2.fromOffset(FROM - 6, 100) }, stage) -- (his box: under you, never over the cards or the title)
+		end })
+	-- the pose let go (you walked, or its time was up): no card is lit
+	local function watch(character: Model)
+		character:GetAttributeChangedSignal("Pose"):Connect(function()
+			local pose = character:GetAttribute("Pose")
+			if (pose == nil or pose == "") and picked and not (Poses.Timed and Poses.Timed[picked]) and os.clock() - sent > 0.5 then pick(nil) end
+		end)
+		local humanoid = character:WaitForChild("Humanoid", 20)
+		if humanoid then humanoid.Died:Connect(function() if ctx.modal.isOpen() then ctx.modal.close() end end) end
+	end
+	Poses.Timed = {}
+	for _, emote in ipairs(ctx.list) do if emote.seconds then Poses.Timed[emote.id] = true end end
+	if player.Character then task.spawn(watch, player.Character) end
+	player.CharacterAdded:Connect(function(character)
+		Poses.Hide()
+		if ctx.modal.isOpen() then ctx.modal.close() end
+		watch(character)
+	end)
+	player:GetAttributeChangedSignal("OnMachine"):Connect(function() if player:GetAttribute("OnMachine") == true then Poses.Hide() end end)
+	return api
+end
+return Poses
+]=] },
 	{ function() return S.UI.IconMenus end, "Shop", [=[
 -- IconMenus.Shop: what Shared/UI/GlowStore draws differently with the bought icons (switch IconShop). Prices, products and the buying stay in StoreClient.
 local Shared = script.Parent.Parent.Parent
@@ -2747,7 +2980,7 @@ local IconArt = require(Shared.Config.IconArt)
 local C = M.Color
 local LEFT = Enum.TextXAlignment.Left
 local Shop = {}
-Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "chest_open" } }
+Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "gifts" } }
 -- the fewest words: a big one, then a small one (the item's own page says it all)
 Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
 -- (bright look) a card's colour. Coins are gold, so their cards are purple
@@ -3324,7 +3557,8 @@ local function present(stage: Instance, api, ctx)
 end
 -- ctx: canes(), format(n), prizes(), climb() (lists for `prize`), use(id), seen(id, face, picture), packs(), pass(), gift(), present; and: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
 function Xmas.Start(ctx)
-	local GIFT = { "gift_red", "gift_blue", "gift_green", "gift_purple" }
+	-- (25 Dec) card and present in turn: a present never has the colour of its card, and every row starts with the next pair
+	local PAIR = { { C.Red, "gift_green" }, { C.Blue, "gift_red" }, { C.Green, "gift_purple" } }
 	local api
 	local function ready(): number
 		local n = 0
@@ -3346,18 +3580,20 @@ function Xmas.Start(ctx)
 			M.Text(stage, tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
 			local tab = ctx.tab()
 			if tab == "Rewards" then return rewards(stage, api, ctx) elseif tab == "Climb" then return prizes(stage, api, ctx, ctx.climb(), 804) elseif tab == "Present" then return present(stage, api, ctx) end
-			local n = ready()
+			local n, newest = ready(), 0
+			for day = 1, ctx.days - 1 do if ctx.state(day) == "ready" then newest = day end end
 			for day = 1, ctx.days - 1 do
 				local state = ctx.state(day)
 				local hot = state == "ready"
 				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
-				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, if hot then C.Green else C.Blue, hot, if state == "claimed" then nil else function()
+				local pair, done = PAIR[((day - 1) % 6 + (day - 1) // 6) % 3 + 1], state == "claimed"
+				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, pair[1], hot, if state == "claimed" then nil else function()
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
-				end, { calm = not hot, at = { 43, 24 } })
-				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
+				end, { calm = done, at = false, picked = day == newest })
+				M.Icon(face, pair[2], if hot then 15 else 11, if hot then -6 else 2, if hot then 54 else 62, { ImageTransparency = if done then 0.55 else 0 })
 				M.Text(face, tostring(day), 17, if M.Skin() then 9 else 7, 6, 40, nil, LEFT)
-				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
-				elseif state == "claimed" then M.Icon(face, "check", 38, 30, 38) end
+				if hot then M.Text(face, "Open!", 18, 2, 49, 78)
+				elseif state == "claimed" then M.Icon(face, "check", 17, 12, 48) end
 			end
 			if n >= 2 then
 				local b = M.Button(stage, "OpenAll", "green", "Open\nall " .. n, 19, 464, 304, 82, 62, function() api.once("all", ctx.openAll) end)

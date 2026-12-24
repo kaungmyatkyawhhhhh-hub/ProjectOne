@@ -5,7 +5,7 @@ local IconArt = require(Shared.Config.IconArt)
 local C = M.Color
 local LEFT = Enum.TextXAlignment.Left
 local Shop = {}
-Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "chest_open" } }
+Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "gifts" } }
 -- the fewest words: a big one, then a small one (the item's own page says it all)
 Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
 -- (bright look) a card's colour. Coins are gold, so their cards are purple

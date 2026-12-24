@@ -3,8 +3,7 @@
 local REST = "(function() local look = require(game:GetService(\"ReplicatedStorage\"):WaitForChild(\"Shared\"):WaitForChild(\"Config\"):WaitForChild(\"GlowUI\")) return look.On(\"IconRest\") and look.On(\"IconSkin\") end)()"
 local function hook(at: string, kind: string, args: string) return { at, "\n-- (24 Dec) the bright look on every window (switch IconRest)\nif " .. REST .. " then require(" .. (if kind == "Loadline" then "UI" else "script.Parent") .. ":WaitForChild(\"IconMenus\"):WaitForChild(\"Dress\"))." .. kind .. "(" .. args .. ") end" .. at } end
 local PATCH = {
-	{ S.Config.GlowUI, { { "	IconLive = ", "	IconRest = false, -- (bright look) every other window too: Pass, Trainers, Genes, Crew, Poses, Settings, Physique, Home ... and the walking screen's labels\n	IconLive = " } } },
-	{ S.Config.IconArt, { { "StarterPack = \"chest_open\"", "StarterPack = \"gifts\"" } } },
+	{ S.Config.GlowUI, { { "	IconLive = ", "	IconPoses = false, -- (25 Dec) the Poses window: your real character on the left, eight colour cards on the right (needs IconSkin)\n	IconRest = false, -- (bright look) every other window too: Pass, Trainers, Genes, Crew, Poses, Settings, Physique, Home ... and the walking screen's labels\n	IconLive = " } } },
 	{ S.UI.Loadline, { hook("\n\nreturn Loadline", "Loadline", "Loadline") } },
 	{ S.UI.Theme, { { "local CASCADE_STEP, CASCADE_MAX = 0.03, 0.42", "local CASCADE_STEP, CASCADE_MAX = 0.05, 0.4" }, hook("\n\nreturn Theme", "Theme", "Theme") } },
 	{ S.UI.Kit, { hook("\n\nreturn Kit", "Kit", "Kit, Theme") } },
@@ -16,7 +15,15 @@ local PATCH = {
 	} },
 	{ C.EmoteClient, {
 		{ "title = \"Emotes\", icon = \"smile\", width = 540, height = 262, displayOrder = 24,\n	tabs = { { id = \"Poses\", text = \"Poses\", icon = \"biceps-flexed\" } } })", "title = \"Poses\", icon = \"smile\", width = 540, height = 262, displayOrder = 24 })" },
+		{ "\nfor order, emote in ipairs(ShowOff.Emotes) do\n", [[
+
+-- (25 Dec, switch IconPoses) Shared/UI/IconMenus/Poses draws this window: you on the left, eight colour cards on the right; a tap keeps it open
+local iconPoses = require(Shared.Config.GlowUI).On("IconPoses") and require(Shared.Config.GlowUI).On("IconSkin")
+if iconPoses then require(Shared.UI.IconMenus.Poses).Start({ modal = modal, list = ShowOff.Emotes, use = function(id) remote:FireServer(id) end }) end
+for order, emote in ipairs(if iconPoses then {} else ShowOff.Emotes) do
+]] },
 	} },
+	{ S.Config.Guides, { { "		{ target = \"Root.Group.Panel.Body.Grid.FrontDoubleBiceps\", line = \"Tap a pose to hit it.\" },", "		{ target = if require(script.Parent.GlowUI).On(\"IconPoses\") then \"IconPoses.GlowRoot.Stage.FrontDoubleBiceps\" else \"Root.Group.Panel.Body.Grid.FrontDoubleBiceps\", line = \"Tap a pose to hit it.\",\n			over = if require(script.Parent.GlowUI).On(\"IconPoses\") then \"IconPoses.GlowRoot.Stage.DexSpot\" else nil }," } } },
 	-- (phone) the walk stick and the jump button leave while a window is open: they lay over its buttons
 	{ C.JoystickClient, { { "	local want = not onMachine()\n", "	local want = not onMachine() and not (player:GetAttribute(\"WindowOpen\") == true and rest)\n" }, { "local function apply()\n", "local rest = " .. REST .. "\nlocal function apply()\n" } } },
 	{ C.ActiveBoostsClient, {

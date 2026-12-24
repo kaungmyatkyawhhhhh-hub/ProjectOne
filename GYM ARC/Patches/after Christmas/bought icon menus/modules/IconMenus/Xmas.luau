@@ -115,7 +115,8 @@ local function present(stage: Instance, api, ctx)
 end
 -- ctx: canes(), format(n), prizes(), climb() (lists for `prize`), use(id), seen(id, face, picture), packs(), pass(), gift(), present; and: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
 function Xmas.Start(ctx)
-	local GIFT = { "gift_red", "gift_blue", "gift_green", "gift_purple" }
+	-- (25 Dec) card and present in turn: a present never has the colour of its card, and every row starts with the next pair
+	local PAIR = { { C.Red, "gift_green" }, { C.Blue, "gift_red" }, { C.Green, "gift_purple" } }
 	local api
 	local function ready(): number
 		local n = 0
@@ -137,18 +138,20 @@ function Xmas.Start(ctx)
 			M.Text(stage, tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
 			local tab = ctx.tab()
 			if tab == "Rewards" then return rewards(stage, api, ctx) elseif tab == "Climb" then return prizes(stage, api, ctx, ctx.climb(), 804) elseif tab == "Present" then return present(stage, api, ctx) end
-			local n = ready()
+			local n, newest = ready(), 0
+			for day = 1, ctx.days - 1 do if ctx.state(day) == "ready" then newest = day end end
 			for day = 1, ctx.days - 1 do
 				local state = ctx.state(day)
 				local hot = state == "ready"
 				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
-				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, if hot then C.Green else C.Blue, hot, if state == "claimed" then nil else function()
+				local pair, done = PAIR[((day - 1) % 6 + (day - 1) // 6) % 3 + 1], state == "claimed"
+				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, pair[1], hot, if state == "claimed" then nil else function()
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
-				end, { calm = not hot, at = { 43, 24 } })
-				M.Icon(face, GIFT[(day - 1) % 4 + 1], 16, if hot then -3 else 7, 54, { ImageTransparency = if state == "claimed" then 0.35 else 0 })
+				end, { calm = done, at = false, picked = day == newest })
+				M.Icon(face, pair[2], if hot then 15 else 11, if hot then -6 else 2, if hot then 54 else 62, { ImageTransparency = if done then 0.55 else 0 })
 				M.Text(face, tostring(day), 17, if M.Skin() then 9 else 7, 6, 40, nil, LEFT)
-				if hot then M.Text(face, "Open!", 18, 2, 49, 78, Color3.fromHex("#7DFFB0"))
-				elseif state == "claimed" then M.Icon(face, "check", 38, 30, 38) end
+				if hot then M.Text(face, "Open!", 18, 2, 49, 78)
+				elseif state == "claimed" then M.Icon(face, "check", 17, 12, 48) end
 			end
 			if n >= 2 then
 				local b = M.Button(stage, "OpenAll", "green", "Open\nall " .. n, 19, 464, 304, 82, 62, function() api.once("all", ctx.openAll) end)

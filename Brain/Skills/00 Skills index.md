@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-25: roblox-ui-pro: measure only what is drawn; windows that turn the camera. Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-25: roblox-ui-pro: AutomaticSize counts our own plates, in height too. Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-24: roblox-ui-pro: one UIScale per panel, no gradient on a CanvasGroup with words, top bar once on a tilted plate. Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-24: roblox-ui-pro: restyling a whole game (one table, list every ScreenGui, words give way to the picture). Installed + vault copy; the plugin needs a re-upload.

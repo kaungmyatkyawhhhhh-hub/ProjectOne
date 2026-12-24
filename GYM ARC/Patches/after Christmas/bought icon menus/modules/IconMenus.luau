@@ -326,6 +326,7 @@ end
 local function calmTop(stage: Frame, screen, k: number, left: number, spec, api)
 	-- (Roblox's own buttons are top left: the title starts after them)
 	local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
+	x = math.max(x, spec.from or 0)
 	local first = if spec.small then 276 elseif spec.tabs then 300 else 760
 	-- (the smallest phone: Roblox's buttons reach far, so the tabs step aside for the picture; no room for the word = no word, no room for the picture = no picture)
 	if spec.tabs and not spec.small then
@@ -366,9 +367,10 @@ local function tabWidth(text: string, small: boolean?): number return if small t
 -- the steel look: the rubber window behind everything, one title bar in the window's colour over the whole width; the title, the tabs, what you have (coins) and X lie in it
 -- spec as in M.Window, and: color = the bar's name in M.Color, have() -> "251K" (yours, beside the tabs)
 local function steelTop(stage: Frame, screen, k: number, left: number, spec, api)
-	Paint.Window(New("Frame", { Name = "Window", Position = UDim2.fromOffset(10, 34), Size = UDim2.fromOffset(826, 351) }, stage))
+	local edge = spec.from or 10
+	Paint.Window(New("Frame", { Name = "Window", Position = UDim2.fromOffset(edge, 34), Size = UDim2.fromOffset(836 - edge, 351) }, stage))
 	-- (Roblox's own buttons are top left: on a phone the bar starts after them, and gives room to the tabs: no room for the word = the picture alone)
-	local x = if screen.phone then math.max(108, (screen.barLeft - left) / k + 6) else 108
+	local x = math.max(if screen.phone then math.max(108, (screen.barLeft - left) / k + 6) else 108, spec.from or 0)
 	local last = if spec.have then 698 elseif spec.small then 680 elseif spec.hint then 640 else 776
 	local tabs = spec.tabs or {}
 	local wide, first = -3, x + 196
@@ -415,11 +417,12 @@ function M.Top(stage: Frame, screen, k: number, left: number, spec, api) return 
 
 ------------------------------------------------------------------ a window: the old Kit.Modal opens and closes it, this draws it
 -- spec: name, title, art, tabs { { id, text, art } }, tab() -> id, pick(id), key() -> string (what is shown: a change draws again), draw(stage, api), old() -> show the old window now?
--- small tabs = true: the word under the picture (five tabs)
+-- small tabs = true: the word under the picture (five tabs). from = its left edge (a window on the right half), flat = never tilted, opening() -> true: you see the game beside it, no dim
 function M.Window(modal, spec)
 	local holder = New("Frame", { Name = "Icon" .. spec.name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 5 }, modal.gui)
 	local api, opened, drawn, dirty, root, busy, turn = {}, false, nil, false, nil, {}, 0
-	local tilt = require(script.Tilt).Attach(modal, holder, function() api.shut() end)
+	local tilt = if spec.flat then { active = function() return false end, start = function() end, stop = function() end } else require(script.Tilt).Attach(modal, holder, function() api.shut() end)
+	local clear = false
 	modal.root.Visible = false
 
 	local function build()
@@ -444,9 +447,10 @@ function M.Window(modal, spec)
 		local k, x, y = M.Fit(screen)
 		holder:ClearAllChildren()
 		root = Glow.Root(holder, screen)
+		api.free = (x + (spec.from or 0) * k) / screen.size.X
 		if not tilt.active() then
-			New("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = Color3.fromHex("#07080A"), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1) }, root).Activated:Connect(api.shut)
-			Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) })
+			New("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = Color3.fromHex("#07080A"), BackgroundTransparency = if clear then 1 else 0.3, Size = UDim2.fromScale(1, 1) }, root).Activated:Connect(api.shut)
+			if not clear then Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) }) end
 		end
 		local stage = New("Frame", { Name = "Stage", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(M.W, M.H) }, root)
 		New("UIScale", { Scale = k }, stage)
@@ -478,6 +482,7 @@ function M.Window(modal, spec)
 	function api.open()
 		if opened then return end
 		opened, drawn, busy = true, nil, {}
+		clear = spec.opening ~= nil and spec.opening() == true
 		Motion.Fresh()
 		turn += 1
 		local mine = turn

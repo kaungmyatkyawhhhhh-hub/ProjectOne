@@ -19,7 +19,7 @@ More.Cards = {
 	{ word = "Trainers", art = "whistle", color = C.Red, tile = "Trainers", footDot = "RollReady" },
 	{ word = "Genes", art = "dna", color = C.Purple, tile = "Genetics" },
 	{ word = "Crew", art = "flag", color = C.Blue, tile = "Crew" },
-	{ word = "Stats", art = "book", color = C.Purple, tile = "Stats" },
+	{ word = "Stats", art = "star_blue", color = C.Purple, tile = "Stats" },
 	{ word = "Poses", art = "screen", color = C.Blue, tile = "Emotes" },
 	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
 	{ word = "Sound", art = "sound", color = C.Green, own = "Sound" },
