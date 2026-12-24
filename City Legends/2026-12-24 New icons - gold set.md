@@ -1,6 +1,6 @@
 # New icons: our own gold set (24 Dec 2026)
 
-Owner: "how about the icons for city legends too". **Drawn, not picked yet, not in the game, nothing uploaded.**
+Owner: "how about the icons for city legends too". **NOT USED: the owner said the look is slop. See [[2026-12-24 Road sign GUI - drawings]].** Nothing was uploaded.
 
 ![[Icons 24 Dec/Compare - now, bought, ours.jpg]]
 ![[Icons 24 Dec/Phone screen.jpg]]
