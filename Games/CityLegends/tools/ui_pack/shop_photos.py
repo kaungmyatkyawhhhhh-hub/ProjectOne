@@ -543,7 +543,7 @@ def in_blender(names, draft):
         car('probox', 0, 0, 40, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,))
         taxi_sign(CARS['probox'][0])
         for x, y, z in ((-1.55, -1.75, 9), (-0.95, -2.0, -8)):
-            envelope(T(x, y, 0) @ R('Z', z) @ R('X', -13), 0.42, int(x * 10))
+            envelope(T(x, y, 0) @ R('Z', z) @ R('X', -13), 0.42, int(-x * 10))
         car_studio([(0, 0, 40)])
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
