@@ -12,7 +12,7 @@ In the game since v4927 (saved, not published), with menus' window. Menus looked
 
 **Where else**
 - Players who wear it: no fault found in the code: own face, dragon at rest on the shoulders. On v4928 it stays there during reps too: nothing calls `NorthStarBig.FireRep` since the calmer lift of 15 Dec, on purpose (seen by menus on the flat bench; `TestDragon = "rep:1"` still makes it rise and circle).
-- Stand in the gym: also no face, always. It wakes its dragon every 8 to 10 s. Hands are inside gloves. Not fixed here: it needs a head from the game that can show a face, tried in Studio.
+- Stand in the gym: also no face, always. It wakes its dragon every 8 to 10 s. Hands are inside gloves. Fixed in v4930, see `GYM ARC/Patches/2026-12-25 North Star page/stand.md`.
 
 **Files**
 - `GYM ARC/Patches/2026-12-25 North Star page/LimitedLive.luau`: the new module, `ReplicatedStorage.Shared.UI`. `LimitedLive.Show(frame, items, opts) -> handle` as agreed with menus (they build the window and own LimitedShop).
@@ -26,4 +26,4 @@ In the game since v4927 (saved, not published), with menus' window. Menus looked
 **Check** (bodies 0, 1, 6, 12, 25 x no, tall, wide hat; 60 moments each; boxes, not pixels)
 - Old page: face covered in 31 of 60 moments, up to 79 of 81 points; dragon's head cut off in 28.
 - New picture: dragon alone and dragon + fists: 12 of 12 clean on bodies 1 to 25; body 0 has 1 of 81 points at the cheek's rim touched now and then (a bulb's box corner), allowed. Fists on the hands, all in view above the name strip: 9 of 9 on bodies 1, 12, 25; fists alone too.
-- Small difference from the drawing: the camera is turned 12 degrees, so the star shows a little to the right of the head instead of right behind it.
+- Star: since v4930 right behind the head on every body (`wreath.aim`: it stands on the line from the camera through the head). Before it was 0.29 / 0.40 / 0.46 heads to the side on bodies 0 / 12 / 25, now 0.00.

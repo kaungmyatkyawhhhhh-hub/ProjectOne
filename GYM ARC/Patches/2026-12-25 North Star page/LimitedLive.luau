@@ -59,8 +59,8 @@ local function wreath(body: Model, tall: number, world: Instance): any
 	local kh = math.clamp(tall / 5, 0.7, 3)
 	local s = 1.3 * 0.9 * 2 / 5 * 5 * kh / 4.2
 	local up = -0.2 * kh
-	up += (torso.CFrame:PointToObjectSpace(head.Position).Y + head.Size.Y * OVER - up) * Portrait.HALO
 	local base = torso.CFrame * CFrame.new(0, up, torso.Size.Z * 0.5 + 1.9 * kh) * CFrame.Angles(0, math.pi, 0)
+	local worn = base
 	local turn = { [0] = CFrame.identity, CFrame.new(0, 0, 0.34 * s) * CFrame.fromAxisAngle(Vector3.new(1, 1, 0).Unit, math.rad(4)), CFrame.fromAxisAngle(Vector3.new(-1, 1, 0).Unit, math.rad(34)) }
 	local m = Instance.new("Model")
 	m.Name = "Wreath"
@@ -82,8 +82,16 @@ local function wreath(body: Model, tall: number, world: Instance): any
 		local spin = { [0] = 0, math.rad(20 * t), math.rad(-26 * t) }
 		for _, e in ipairs(list) do e[1].CFrame = base * turn[e[2]] * CFrame.Angles(0, 0, spin[e[2]]) * e[3] end
 	end
-	step(0)
-	return { model = m, step = step }
+	-- seen from the picture's camera (12 degrees to the side) the star stands right behind the head and looks at you: on the line
+	-- from the camera through the head, as deep as it is worn
+	local function aim(eye: Vector3, t: number)
+		local target = head.Position + Vector3.new(0, head.Size.Y * OVER, 0)
+		local way = target - eye
+		local at = target + way * ((worn.Position.Z - target.Z) / way.Z)
+		base = worn:Lerp(CFrame.new(at) * CFrame.Angles(0, math.atan2(way.X, way.Z) + math.pi, 0), Portrait.HALO)
+		step(t)
+	end
+	return { model = m, step = step, aim = aim }
 end
 
 -- a body that already stands in `world` (Show makes yours; the check in the vault brings its own); items = Portrait.Wants(...)
@@ -147,6 +155,7 @@ function Portrait:Aim()
 	local half = math.max((hi.Y - lo.Y) / 2 / (1 - STRIP), (hi.X - lo.X) / 2 / self.aspect) * 1.05
 	local at = rot:VectorToWorldSpace(Vector3.new(mid.X, mid.Y - half * STRIP, hi.Z + half / tan))
 	self.camera.FieldOfView, self.camera.CFrame = FOV, rot + at
+	if self.wreath then self.wreath.aim(at, self.t) end
 end
 
 function Portrait:Destroy()
