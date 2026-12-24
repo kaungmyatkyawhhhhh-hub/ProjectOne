@@ -2,7 +2,7 @@
 
 Owner, 24 Dec: "These trees look so low quality" (rain trees and flame trees along Kabar Aye Pagoda Road). Goal: "make the game max realism and not lag the players in fps and memory and ping." It replaces the tree of [[2026-11-27 Trees - new broadleaf tree]].
 
-**Status: the trees are final as files. They are NOT in the game yet.** The swap in Studio waits for a free slot (see "The swap").
+**Status, 24 Dec midday:** the new trees are in the Studio place (28,901 far trees, 80 placed trees, the near templates). **A small fix still has to go in:** a reviewer found dots of daylight along the limbs. The fixed file is uploaded and tested, it waits for a Studio slot (see "The fix after the review").
 
 ![[2026-12-24 Trees - owner picture, Kabar Aye Pagoda Road - before.jpg]]
 
@@ -28,13 +28,45 @@ The old tree: 1,670 near, 220 far. Budget from the brief: 1,500 to 2,500 near, a
 (Round 3 is one step before the final: after it the pointed sprays on the top edge, the branch stubs and the yellow leaves were fixed.)
 
 ## The swap
-Tool: `Games/CityLegends/tools/yangon/BroadleafTrees.luau` (`templates`, `placed`, `far`, `count`, `undo`, `done`). `shared/YangonKitData` picks the shape (`KD.pick`): Studio still has the old copy (36,958 characters, commit 687b26e89), the repo has the new one (37,957). Both must go in together with the templates.
+Tool: `Games/CityLegends/tools/yangon/BroadleafTrees.luau` (`templates`, `placed`, `far`, `renew`, `count`, `undo`, `done`). `shared/YangonKitData` picks the shape (`KD.pick`): it went from 36,958 characters (commit 687b26e89) to 37,957, the same as the repo.
+
+Same cameras, before and after (Studio Edit, middle of 60 frames):
+
+| View | Draw calls | Triangles |
+|---|---|---|
+| Kabar Aye by Myanmar Plaza, day | 3,098 -> 3,116 | 5,219,457 -> 5,199,083 |
+| Road with a row of trees, day | 2,130 -> 2,150 | 6,997,335 -> 7,044,622 |
+| Kabar Aye, night | 3,098 -> 3,156 | 5,219,457 -> 5,216,993 (134 more street parts were loaded in the second one) |
+
+So the new trees cost about the same as the old ones. FPS and memory were not measured.
+
+![[2026-12-24 Trees - Kabar Aye by day, before and after.jpg]]
+![[2026-12-24 Trees - tree road by day, before and after.jpg]]
+![[2026-12-24 Trees - Kabar Aye at night, before and after.jpg]]
+![[2026-12-24 Trees - under a street lamp, before and after.jpg]]
+
+**Undo:** the old templates and placed trees sit in `ServerStorage.TreeSwapUndo` until the second step is judged. `undo` was run on the whole map once: 120 sampled far trees came back exactly.
+
+**The palms beside them:** the new trees let more light into their shade, and the small fan palms (56, no roughness map) turned pale blue-white. Fixed the same day: roughness map 129339459957618 and colour 196, 186, 92.
+
+## The fix after the review
+A fresh reviewer looked at the final pictures: clearly better than before, good at night. He found two faults the maker had missed, both real:
+- **Dots of daylight along the limbs.** The bark strip was used up to 1 pixel from its edge. From far away the picture is blurred and the clear pixels beside the strip mix in. Now the bark stays 40 pixels (top) and 16 pixels (bottom) inside. Calculated for a 400 pixel high picture with normal texture filtering: at 60 studs 1,973 open pixels before, 1 after; at 120 studs 1,020 and 5; at 200 studs 375 and 0. With no filtering at all some stay open, on faces seen almost edge-on.
+- **A hard step where a limb meets the trunk**, and a sawn-off peg of trunk between the limbs. The limbs now start deep inside the trunk and the trunk closes flat under them.
+
+Leaves, sizes and triangle counts did not change.
+
+![[2026-12-24 Trees - limb joints, before and after (Blender).jpg]]
+
+He also finds the rain tree crowns too solid and "combed". The crowns were approved as they are, so they stay.
 
 ## Asset ids (group 33151111)
 | What | Id |
 |---|---|
-| Model "CL broadleaf trees" | 86960032760134 (the final file still has to be uploaded as its next version) |
-| Leaf picture, yellow version | 79450250728338 (the mid green one still has to be uploaded) |
+| Model "CL broadleaf trees 2" (the fixed one) | 79265110321988 |
+| Model "CL broadleaf trees" (in the place until the fix goes in) | 86960032760134 |
+| Leaf and bark picture, mid green (in use) | 77387285317844 |
+| Leaf picture, yellow version (not used) | 79450250728338 |
 | White roughness | 129339459957618 |
 | Uploads not used | 97542587016677, 99002122886768, 130804258807952, 80789640974606, 110500542098115 |
 
@@ -44,6 +76,9 @@ Tool: `Games/CityLegends/tools/yangon/BroadleafTrees.luau` (`templates`, `placed
 - **Judge a leaf picture under a white lamp too.** Its hue was 63 (yellow is 60). The blue noon sky hid that, the night did not. Rain tree leaves need about 76 to 80.
 - **Test the last file, not the one before.** Laying the hidden sprays flat put two pairs of them on one plane in one tree; the overlap test caught it, but only after the upload.
 - **The best start is found, not guessed:** the same tree from 8 random starts had between 7 and 41 bad cards. Run them all and keep the best.
+- **Bark next to clear pixels needs a wide margin** (`tools/trees/seam.py`, `daylight.py`). Close up it looks perfect, from 60 studs it leaks.
+- **After a swap compare the whole picture, not only the tree.** The palms next to them changed too.
+- **Test the undo before the big run.** The first version brought about 1,900 stretched far trees back in the wrong size.
 - **A test lamp must copy the game's lamp** (`Config.NightLamps`), or the night picture proves nothing.
 
 ## Real photos used to study the trees
@@ -61,9 +96,10 @@ These photos were only looked at. The pictures inside the game come from CC0 tex
 ![[2026-12-24 Trees - leaf picture, yellow and mid green.jpg]]
 
 ## Palms
-Compared with the new trees in the 27 Nov pictures: real fronds and bent trunks, not cheap next to them. Left as they are. The pale blue-white trunks of the toddy palms still need a look in Studio.
+The tall palms are as they were: real fronds and bent trunks, not cheap next to the new trees. The small fan palms got the new colour (see "The swap").
 
 ## Not checked
-- The final file in Studio, by day and under the real street lamps.
-- Triangles, draw calls and FPS on a real street, before and after.
-- A real phone.
+- The fixed limbs in Studio at 60, 120 and 200 studs (calculated only).
+- FPS and memory, before and after.
+- Driving past the trees: shimmer, and the change from the far tree to the near one.
+- Play, low-end mode and a real phone.
