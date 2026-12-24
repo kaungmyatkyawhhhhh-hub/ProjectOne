@@ -13,7 +13,7 @@ local M = {}
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
-local R_NIGHT = { brightness = 1.3, ambient = rgb(80, 78, 74), outdoor = rgb(96, 94, 90), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), sat = 0.04, con = 0.12, soft = 0.12, offset = 0.12 }
+local R_NIGHT = { brightness = 1.3, ambient = rgb(124, 122, 118), outdoor = rgb(146, 144, 140), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), sat = 0.04, con = 0.12, soft = 0.12, offset = 0.12 }
 local function with(k, h)
 	local c = table.clone(k)
 	c.hour = h
@@ -93,8 +93,14 @@ function M.apply(hour, over)
 	k.haze = math.max(k.haze, REAL.hazeMin)
 	k.bloom *= REAL.bloom
 	k.brightness *= REAL.brightness
-	k.ambient = k.ambient:Lerp(Color3.new(0, 0, 0), REAL.shade)
-	k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), REAL.shade * 0.6)
+	-- (client/DayCycle.lua, 24 Dec: the deeper shade is for daylight only; same ramps as DayCycle.night)
+	local function ramp(a: number, b: number): number
+		local t = math.clamp((hour - a) / (b - a), 0, 1)
+		return t * t * (3 - 2 * t)
+	end
+	local shade = REAL.shade * (1 - (if hour < 12 then 1 - ramp(5.6, 7.6) else ramp(17.8, 19.9)))
+	k.ambient = k.ambient:Lerp(Color3.new(0, 0, 0), shade)
+	k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), shade * 0.6)
 	-- Yangon's daylight (client/DayCycle.lua YANGON_DAY, keep in step)
 	-- owner 2026-11-16: Riviera (Monaco) light in Yangon too (DayCycle YANGON_LOOK = false), so no Yangon blend
 	local mid = 0 * math.clamp(math.min((hour - 6.4) / 1.6, (17.6 - hour) / 1.1), 0, 1)
