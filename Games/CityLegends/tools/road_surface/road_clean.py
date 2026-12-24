@@ -12,7 +12,8 @@ and stats per cell; road_pack.py turns them into .glb files.
 
 Rules: kerb top 0.1 over the pavement (unchanged heights); the pavement runs EXT studs under the kerb, so no slit can
 show between them; walls only where they can be seen (kerb: not against pavement / grass; pavement: not against a kerb);
-kerb scraps under MIN_AREA are dropped (loose bits lying on a carriageway).
+loose kerb scraps under 1.4 are dropped. (Tried and dropped: cutting stubs that stick out into a carriageway: it made clean
+double kerbs jagged.)
 """
 import collections, json, math, os, sys, time
 from multiprocessing import Pool
@@ -34,7 +35,6 @@ SET = {'K': (0.12, 0.07, 0.03, 1.4), 'P': (0.10, 0.07, 0.03, 0.6), 'L': (0.02, 0
        'LY': (0.02, 0.02, 0.015, 0.05), 'LZ': (0.02, 0.02, 0.015, 0.05)}
 EXT = 0.6      # pavement under the kerb (the kerb is 0.9 wide)
 DEPTH = 6.0    # walls go this far down (as the old pieces)
-SCRAP = 4.0    # kerb pieces inside a carriageway smaller than this are loose bits
 LEVEL = 0.5    # pieces touching in plan join only within this height
 
 
@@ -183,12 +183,12 @@ def clean(cell_rows):
     src = collections.defaultdict(list)
     cache = {}
     for v in rows:
-        if v['kind'] not in GROUP and v['kind'] not in ('MG', 'R', 'RC', 'RA', 'RU'):
+        if v['kind'] not in GROUP and v['kind'] not in ('MG',):
             continue
         g = v['glb']
         if g not in cache:
             cache[g] = read_glb(os.path.join(ROOT, g) if not g.startswith('p8:') else g)
-        src[GROUP.get(v['kind'], 'ROAD' if v['kind'][0] == 'R' else v['kind'])].append(np.asarray(cache[g][v['name']], float))
+        src[GROUP.get(v['kind'], v['kind'])].append(np.asarray(cache[g][v['name']], float))
     p8 = any(v['glb'].startswith('p8:') for v in rows)
     st = collections.OrderedDict(cell=cell)
     up = {}
@@ -200,27 +200,6 @@ def clean(cell_rows):
         up[k] = T[u]
     out = {}
     lay = {k: outline(up[k], k) for k in SET if k in up and len(up[k])}
-    # kerb scraps lying inside a carriageway (stubs of a mouth cut, stuck to the real kerb): out. Medians and noses are
-    # far bigger than SCRAP, so they stay
-    if 'K' in lay and 'ROAD' in up:
-        RT, KU = up['ROAD'], up['K']
-        RG = shapely.polygons(RT[:, :, [0, 2]])
-        rtree = shapely.STRtree(RG)
-        Gk, items = lay['K']
-        new, cut = [], 0
-        for ii, p in items:
-            lo, hi = KU[ii][:, :, 1].min() - 1.5, KU[ii][:, :, 1].max() + 0.5
-            j = rtree.query(p, predicate='intersects')
-            j = j[(RT[j][:, :, 1].min(1) < hi) & (RT[j][:, :, 1].max(1) > lo)]
-            if len(j):
-                road = shapely.union_all(RG[j]).buffer(-0.25)
-                bits = [b for b in polys(shapely.make_valid(p.intersection(road))) if b.area < SCRAP]
-                if bits:
-                    cut += len(bits)
-                    p = shapely.make_valid(p.difference(shapely.union_all(bits).buffer(0.02, join_style='mitre')))
-            new += [(ii, q) for q in polys(p) if q.area >= SET['K'][3]]
-        lay['K'] = (Gk, new)
-        st['scraps'] = cut
     # pavement runs under the kerb it touches
     if 'P' in lay and 'K' in lay:
         KG = [p for _, p in lay['K'][1]]
@@ -328,7 +307,7 @@ def main(work, only=None, procs=8):
     S = collections.Counter()
     for s in stats:
         for k, v in s.items():
-            if k.startswith(('in_', 'out_', 'kept_', 'scraps')):
+            if k.startswith(('in_', 'out_', 'kept_')):
                 S[k] += v
     print('cells', len(stats), dict(sorted(S.items())))
     for k in SET:

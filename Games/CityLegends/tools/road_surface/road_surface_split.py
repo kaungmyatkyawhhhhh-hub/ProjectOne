@@ -17,8 +17,13 @@ over the road, so nothing can z-fight, and the paint (0.08 over the road) is unt
 work dir holds match.json (roadbugs_index.py with RB_OUT=<work dir>, meshes_place.txt = Studio RMLIST rows of RMeshR
 only). Writes <work dir>/glb/rsurf_<n>.glb (meshes KIND_<cell>s<k>_<box>), <work dir>/swap.json {old place row -> new
 mesh names} and stats.json. Network: NET (roads05 P1-P12, the place's roads), OSM: build/osm_ygn/roads.json.
+
+(24 Dec 2026, owner's picture of a street corner) The edge between a big road and a side street is cut EXACTLY along the
+big road's own edge (BigArea); before, whole triangles went to one side or the other and every street mouth ended in white
+spikes on the asphalt. Meshes are welded (road_pack), so the files are about a quarter of the size.
 """
 import collections, json, math, os, sys
+from multiprocessing import Pool
 import numpy as np
 import shapely
 from shapely.geometry import Polygon, LineString, box as sbox
@@ -32,7 +37,8 @@ sys.stdout.reconfigure(encoding='utf-8')
 import geo
 import roads05_clip
 from roadbugs_index import read_glb
-from glb import Mesh, write_glb, code
+sys.path.insert(0, HERE)
+import road_pack
 
 NET = os.path.join(ROOT, 'build', 'city_1to1', 'roads05_P1_P2_P3_P4_P5_P6_P7_P8_P9_P10_P11_P12', 'roads.json')
 OSM = os.path.join(ROOT, 'build', 'osm_ygn', 'roads.json')
@@ -41,14 +47,9 @@ BIG = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link',
 SURF = {'asphalt': 'RA', 'paved': 'RA', 'concrete': 'RC', 'concrete:lanes': 'RC', 'concrete:plates': 'RC',
         'paving_stones': 'RC', 'sett': 'RC', 'unpaved': 'RU', 'ground': 'RU', 'gravel': 'RU', 'dirt': 'RU',
         'compacted': 'RU', 'fine_gravel': 'RU', 'sand': 'RU', 'earth': 'RU', 'mud': 'RU'}
-MAX_TRIS = 17000
-FILE_TRIS = int(os.environ.get('RSURF_FILE_TRIS', 45000))   # ~5 MB a file: 10 MB uploads hung Studio's Assistant (27 Nov)
-FILE_MESHES = 100
-WHITE = (255, 255, 255)
 # patches and tar seams ride in the R mesh as vertex colours (a .glb's vertex colour tints the MaterialVariant): no extra
 # meshes for them (each is a unique mesh asset to stream)
 ONLY = set(c for c in os.environ.get('RSURF_ONLY', '').split(',') if c)   # pilot: only these cells
-MERGE = {'RP': 'R', 'RT': 'R'}
 TINT = {'RP': (196, 196, 200), 'RT': (110, 110, 116)}
 rng = np.random.default_rng(1127)
 
@@ -101,6 +102,56 @@ def osm_surface(roads):
     return out
 
 
+MOUTH = 14.0   # a surface outside every big road belongs to a small street whose edge is this near
+
+
+class BigArea:
+    """the big roads' (and big roundabouts') own surface as polygons, in overlapping runs, each with its heights"""
+
+    def __init__(self, roads, decks, rings):
+        G, lo, hi = [], [], []
+        for s in [r['s'] for r in roads if r.get('hw') in BIG] + [d['s'] for d in decks]:
+            a = np.array([q[:8] for q in s], float)
+            n = np.stack([-a[:, 4], a[:, 3]], 1)
+            L = a[:, [0, 2]] - n * a[:, 6:7]
+            R = a[:, [0, 2]] + n * a[:, 7:8]
+            for k in range(0, max(1, len(a) - 1), 8):
+                e = min(len(a), k + 12)
+                q = np.stack([L[k:e - 1], L[k + 1:e], R[k + 1:e], R[k:e - 1]], 1)
+                g = shapely.make_valid(shapely.polygons(q))
+                G.append(shapely.union_all(g).buffer(0.02, join_style='mitre'))
+                lo.append(a[k:e, 1].min())
+                hi.append(a[k:e, 1].max())
+        big = {r['name'] for r in roads if r.get('hw') in BIG}
+        for c in rings:
+            if any(x in big for x in c['arms']):
+                G.append(shapely.Point(c['c'][0], c['c'][2]).buffer(c['r_out'] + 0.1, quad_segs=48))
+                lo.append(c['c'][1])
+                hi.append(c['c'][1])
+        self.G, self.lo, self.hi = np.array(G, object), np.array(lo), np.array(hi)
+        self.tree = shapely.STRtree(self.G)
+
+    def cut(self, T):
+        """triangles -> (on a big road, off it); a triangle over the edge is cut on it, in its own plane"""
+        P = shapely.polygons(T[:, :, [0, 2]])
+        y0, y1 = T[:, :, 1].min(1) - 4, T[:, :, 1].max(1) + 4
+        i, j = self.tree.query(P, predicate='covered_by')
+        ok = (self.lo[j] <= y1[i]) & (self.hi[j] >= y0[i])
+        ins = np.zeros(len(T), bool)
+        ins[i[ok]] = True
+        rest = np.flatnonzero(~ins)
+        i, j = self.tree.query(P[rest], predicate='intersects')
+        ok = (self.lo[j] <= y1[rest[i]]) & (self.hi[j] >= y0[rest[i]])
+        i, j = i[ok], j[ok]
+        IN, OUT = [T[ins]], [T[np.setdiff1d(rest, rest[i])]]
+        for k in np.unique(i):
+            t = T[rest[k]]
+            a, b = cut(t[None], shapely.union_all(self.G[j[i == k]]))
+            IN.append(a)
+            OUT.append(b)
+        return np.concatenate(IN), np.concatenate(OUT)
+
+
 class Classifier:
     def __init__(self, S):
         self.A = np.array([s[0] for s in S], float)
@@ -136,7 +187,7 @@ class Classifier:
         out[bad] = 'R'
         road = self.Rd[seg]
         road[bad] = -1
-        return out, road
+        return out, road, np.where(bad, np.inf, over[np.arange(len(P)), j])
 
 
 # ------------------------------------------------------------------------------------------------ patches, seams
@@ -224,12 +275,6 @@ def street_uv(T, rid, roads):
     return UV.reshape(-1, 3, 2), np.clip(C, 0, 255).reshape(-1, 3, 3)
 
 
-def uv_of(p, n):
-    """box projection, 1 UV = 1 stud (roads05_bake.uv_of)"""
-    ax = int(np.argmax(np.abs(n)))
-    return (p[0], p[2]) if ax == 1 else (p[2], p[1]) if ax == 0 else (p[0], p[1])
-
-
 # ------------------------------------------------------------------------------------------------ main
 def cut(T, poly):
     """T split into (inside poly, outside poly), both exact and in the old triangles' planes"""
@@ -264,110 +309,66 @@ def area(T):
     return float(np.abs(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])[:, 1]).sum() / 2) if len(T) else 0.0
 
 
-def main(work):
-    match = json.load(open(os.path.join(work, 'match.json')))['match']
-    roads, decks, S = segments()
-    classify = Classifier(S)
-    ov = big_overlays(roads, decks)
-    otree = shapely.STRtree([g for _, g, _ in ov])
-    coloured = collections.defaultdict(list)   # (kind, cell) -> [(triangles, per-corner colours, per-corner UVs)]
-    print('network segments', len(S), 'overlays', collections.Counter(k for k, _, _ in ov))
-    glbs = {}
-    out = collections.defaultdict(list)   # (kind, cell) -> triangles
-    swap = collections.defaultdict(list)  # cell -> old place rows
-    stats = collections.Counter()
-    for row, m in sorted(match.items(), key=lambda kv: str(kv[0])):
-        if m['kind'] != 'R' or (ONLY and m['cell'] not in ONLY):
-            continue
-        if m['glb'] not in glbs:
-            glbs[m['glb']] = read_glb(os.path.join(ROOT, m['glb']))
-        T = glbs[m['glb']][m['name']]
-        stats['tris_in'] += len(T)
-        stats['area_in'] += area(T)
-        swap[m['cell']].append(row)
-        mids = T.mean(1)
-        cls, rid = classify.many(mids)
+def one(m):
+    """one old mesh -> {kind: [(triangles, colours, uvs)]}, area in"""
+    T = np.asarray(read_glb(m['glb'] if m['glb'].startswith('p8:') else os.path.join(ROOT, m['glb']))[m['name']], float)
+    out = collections.defaultdict(list)
+    a0 = area(T)
+    TB, TS = N['big'].cut(T)
+    if len(TS):
+        cls, rid, over = N['small'].many(TS.mean(1))
+        cls = np.where(over <= MOUTH, cls, 'R')
         for k in ('RA', 'RU'):
-            out[(k, m['cell'])].extend(T[cls == k])
+            if (cls == k).any():
+                out[k].append((TS[cls == k], None, None))
         rc = cls == 'RC'
         if rc.any():
-            ts = T[rc]
-            uv, cs = street_uv(ts, rid[rc], roads)
-            coloured[('RC', m['cell'])].append((ts, cs, uv))
-        TB = T[cls == 'R']
-        # overlays on this mesh's big triangles (same level only)
-        if len(TB):
-            lo, hi = TB[:, :, [0, 2]].min((0, 1)), TB[:, :, [0, 2]].max((0, 1))
-            near = otree.query(sbox(lo[0], lo[1], hi[0], hi[1]))
-            ymin, ymax = TB[:, :, 1].min() - 4, TB[:, :, 1].max() + 4
-            for k in ('RT', 'RP'):   # seams win over patches where they cross
-                gs = [ov[i][1] for i in near if ov[i][0] == k and ymin <= ov[i][2] <= ymax]
-                if not gs or not len(TB):
-                    continue
-                poly = shapely.union_all(gs)
-                # only triangles near their overlay's own level (a deck patch never cuts the road under the deck)
-                ins, TB = cut(TB, poly)
-                out[(k, m['cell'])].extend(ins)
-            out[('R', m['cell'])].extend(TB)
-    # meshes (<= MAX_TRIS each), files (<= FILE_MESHES meshes, FILE_TRIS triangles)
-    gdir = os.path.join(work, 'glb')
-    os.makedirs(gdir, exist_ok=True)
-    for f in os.listdir(gdir):
-        os.remove(os.path.join(gdir, f))
-    named = []
-    merged = collections.defaultdict(list)   # (mesh kind, cell) -> [(triangles, tint)]
-    for (kind, cell), ts in sorted(out.items()):
-        ts = np.array(ts, float).reshape(-1, 3, 3)
-        stats['tris_' + kind] += len(ts)
-        stats['area_out'] += area(ts)
-        stats['area_' + kind] += area(ts)
-        tint = np.array(TINT.get(kind, WHITE), float)
-        merged[(MERGE.get(kind, kind), cell)].append((ts, np.broadcast_to(tint, (len(ts), 3, 3)), None))
-    for (kind, cell), parts in coloured.items():
-        for ts, cs, uv in parts:
-            stats['tris_' + kind] += len(ts)
-            stats['area_out'] += area(ts)
-            stats['area_' + kind] += area(ts)
-            merged[(kind, cell)].append((ts, cs, uv))
-    for (kind, cell), parts in sorted(merged.items()):
-        ts = np.concatenate([t for t, _, _ in parts])
-        cs = np.concatenate([np.asarray(c, float).reshape(-1, 3, 3) for t, c, _ in parts])
-        uvs = np.concatenate([u if u is not None else np.full((len(t), 3, 2), np.nan) for t, _, u in parts])
-        for s0 in range(0, len(ts), MAX_TRIS):
-            chunk = ts[s0:s0 + MAX_TRIS]
-            P = chunk.reshape(-1, 3)
-            lo, hi = P.min(0), P.max(0)
-            centre, size = (lo + hi) / 2, np.maximum(hi - lo, 0.05)
-            assert size.max() <= 2048, (kind, cell, size)
-            mesh = Mesh()
-            for t, rgb, tuv in zip(chunk, cs[s0:s0 + MAX_TRIS], uvs[s0:s0 + MAX_TRIS]):
-                n = np.cross(t[1] - t[0], t[2] - t[0])
-                if np.linalg.norm(n) < 1e-9:
-                    continue
-                uv = [uv_of(q, n) for q in t] if np.isnan(tuv[0, 0]) else [tuple(q) for q in tuv]
-                k0 = len(mesh.C)
-                mesh.tri(tuple(t[0]), tuple(t[1]), tuple(t[2]), uv[0], uv[1], uv[2], (255, 255, 255))
-                if len(mesh.C) > k0:   # per-corner colours (slab tones, tyre paths, edge dirt)
-                    mesh.C[k0:] = [tuple(int(max(0, min(255, round(v)))) for v in q) for q in rgb]
-            named.append((code(kind, '%ss%d' % (cell, s0 // MAX_TRIS), tuple(centre), tuple(size)), mesh, len(chunk)))
-    files, cur, ct = [], [], 0
-    for item in named:
-        if cur and (len(cur) >= FILE_MESHES or ct + item[2] > FILE_TRIS):
-            files.append(cur)
-            cur, ct = [], 0
-        cur.append(item)
-        ct += item[2]
-    if cur:
-        files.append(cur)
-    for i, f in enumerate(files):
-        write_glb(os.path.join(gdir, 'rsurf_%d.glb' % (i + 1)), [(nm, mm) for nm, mm, _ in f], generator='road_surface_split.py')
-    stats['meshes_out'] = len(named)
-    stats['files'] = len(files)
+            uv, cs = street_uv(TS[rc], rid[rc], N['roads'])
+            out['RC'].append((TS[rc], cs, uv))
+        TB = np.concatenate([TB, TS[cls == 'R']])
+    if len(TB):   # overlays on this mesh's big triangles (same level only)
+        ov = N['ov']
+        lo, hi = TB[:, :, [0, 2]].min((0, 1)), TB[:, :, [0, 2]].max((0, 1))
+        near = N['otree'].query(sbox(lo[0], lo[1], hi[0], hi[1]))
+        ymin, ymax = TB[:, :, 1].min() - 4, TB[:, :, 1].max() + 4
+        for k in ('RT', 'RP'):   # seams win over patches where they cross
+            gs = [ov[i][1] for i in near if ov[i][0] == k and ymin <= ov[i][2] <= ymax]
+            if gs and len(TB):
+                ins, TB = cut(TB, shapely.union_all(gs))
+                if len(ins):
+                    out['R'].append((ins, np.broadcast_to(np.array(TINT[k], float), (len(ins), 3, 3)), None))
+        out['R'].append((TB, None, None))
+    return m['cell'], dict(out), a0
+
+
+N = {}
+
+
+def setup():
+    d = json.load(open(NET, encoding='utf-8'))
+    roads, decks, S = segments()
+    ov = big_overlays(roads, decks)
+    N.update(roads=roads, big=BigArea(roads, decks, d['roundabouts']), small=Classifier([s for s in S if s[3] != 'R']),
+             ov=ov, otree=shapely.STRtree([g for _, g, _ in ov]))
+
+
+def main(work):
+    match = json.load(open(os.path.join(work, 'match.json')))['match']
+    rows = [m for _, m in sorted(match.items(), key=lambda kv: str(kv[0])) if m['kind'] == 'R' and (not ONLY or m['cell'] in ONLY)]
+    cells, stats = collections.defaultdict(list), collections.Counter()
+    with Pool(min(8, len(rows)), setup) as pool:
+        for cell, out, a0 in pool.imap_unordered(one, rows):
+            stats['area_in'] += a0
+            for k, parts in out.items():
+                for t, c, u in parts:
+                    stats['area_out'] += area(t)
+                    stats['tris_' + k] += len(t)
+                    cells[(k, cell)].append((t, c, u))
     # self-check: the cut keeps the surface (area in = area out within 0.1%)
-    assert abs(stats['area_out'] - stats['area_in']) < 0.001 * stats['area_in'] + 1, (stats['area_in'], stats['area_out'])
-    json.dump({c: rows for c, rows in swap.items()}, open(os.path.join(work, 'swap.json'), 'w'))
-    json.dump(dict(stats), open(os.path.join(work, 'stats.json'), 'w'), indent=1)
     print(dict(stats))
+    assert abs(stats['area_out'] - stats['area_in']) < 0.001 * stats['area_in'] + 1, (stats['area_in'], stats['area_out'])
+    json.dump(dict(stats), open(os.path.join(work, 'stats.json'), 'w'), indent=1)
+    road_pack.write(work, 'rsurf', cells)
 
 
 if __name__ == '__main__':
