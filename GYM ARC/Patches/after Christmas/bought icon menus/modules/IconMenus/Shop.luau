@@ -5,7 +5,7 @@ local IconArt = require(Shared.Config.IconArt)
 local C = M.Color
 local LEFT = Enum.TextXAlignment.Left
 local Shop = {}
-Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "gifts" } }
+Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_purple" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "gifts" } }
 -- the fewest words: a big one, then a small one (the item's own page says it all)
 Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
 -- (bright look) a card's colour (an aura keeps its own colour: it tells which one it is: the rim)
@@ -68,6 +68,14 @@ local function live(parent: Instance, instead: GuiObject, x: number, y: number, 
 			task.wait(0.25)
 		end
 	end)
+end
+Shop.Live = live -- (IconMenus.ShopPages: the same character on the new BEST page)
+-- THE ONE CALL for every offer card (the money session's Purchase funnel, Shared.UI.OfferLog, hangs on it): what = "shown", "card" (opens the item's page) or "buy" (the server opens Roblox's window next).
+-- place = ShopBest, ShopAuras, ShopBoosts, ShopPacks or ShopPage (an item's own page). Nothing you own is ever reported
+Shop.Place = { Passes = "ShopBest", Auras = "ShopAuras", Boosts = "ShopBoosts", Bundles = "ShopPacks" }
+function Shop.Tapped(ctx, entry, what: string)
+	if not ctx.offer or ctx.owned(entry) then return end
+	ctx.offer(what, entry.isAura and entry.item.pass or entry.item.key, if what ~= "card" and ctx.picked() then "ShopPage" else Shop.Place[ctx.tab()] or "Other")
 end
 -- (bright look) the VIP card, 306 x 308
 function Shop.Vip(card: GuiObject, entry, picture, buy)

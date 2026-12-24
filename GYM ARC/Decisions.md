@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, offline (not in the game): new shop pages BEST, BOOSTS, PACKS (gui-modern)
+- **Decision:** one result line per card, live prices only, Chances beside the DNA price, the server opens the Robux window through OfferLog.
+- **Reason:** owner: "Yes, build it" on the drawing; a kid must see what a buy gives; two buttons above each other shared finger room.
+- **Where:** `Patches/after Christmas/bought icon menus/modules/IconMenus/ShopPages.luau`, `parts/13_shop_pages.luau`, switch `IconShopPages`.
+- **Checked:** `Progress/2026-12-25 New shop pages ready offline.md` (offline only).
+- **Don't:** type a price or a sum, put a second button above a Buy button, or call a Prompt...Purchase from a card.
+
 ## 25 Dec 2026, v4912 (saved, not published): one colour style, dark steel + gold (gui-modern)
 - **Decision:** every menu uses four colours: steel (all cards), gold (title bars and the one best thing), green (buy, go, claim), red (close, alert). Brushed steel instead of tread plate. No flat icon on a 3D character.
 - **Reason:** owner: "our map isnt" colourful, "we need to have like a colorstyle", "Use A"; the VIP crown "looks bad".

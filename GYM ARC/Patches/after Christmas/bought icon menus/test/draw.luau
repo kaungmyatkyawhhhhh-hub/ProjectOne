@@ -13,6 +13,7 @@ local function signal()
 	local s = { list = {} }
 	function s:Connect(fn) table.insert(s.list, fn) return { Disconnect = function() local i = table.find(s.list, fn) if i then table.remove(s.list, i) end end } end
 	function s:Once(fn) return s:Connect(fn) end
+	function s:Wait() return 1 end
 	function s.fire(...) for _, fn in table.clone(s.list) do fn(...) end end
 	return s
 end
@@ -109,7 +110,7 @@ node("ClearShot", ui, { Follow = function() return { shot = nil, step = function
 node("Glow", ui, nil, at .. "/Glow.luau")
 node("GlowStore", ui, nil, at .. "/GlowStore.luau")
 local menus = node("IconMenus", ui, nil, MODULES .. "/IconMenus.luau")
-for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop", "Poses", "Paint", "Motion" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
+for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop", "Poses", "Paint", "Motion", "Dress" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
 node("ClientData", Shared, { Get = function() return saved end })
 node("Guides", cfg, { Tours = { { id = "TourA", gui = "TourGui", tab = "Two" } } })
 services.ReplicatedStorage.Shared = Shared
@@ -119,7 +120,7 @@ local function req(n)
 		for k in { NumberRange = 1, Instance = 1, UDim2 = 1, UDim = 1, Vector2 = 1, Vector3 = 1, Color3 = 1, CFrame = 1, Enum = 1, Rect = 1, Font = 1, NumberSequence = 1, NumberSequenceKeypoint = 1, ColorSequence = 1, ColorSequenceKeypoint = 1 } do env[k] = roblox[k] end
 		env.Enum = setmetatable({ Font = {} }, { __index = roblox.Enum })
 		env.TweenInfo = { new = function() return {} end }
-		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()"):gsub("(%w+):IsDescendantOf%(game%)", "%1.Parent")), { environment = env, injectGlobals = true, debugName = n.Name })()
+		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()"):gsub("(%w+):IsDescendantOf%(game%)", "%1.Parent"):gsub("if item:IsDescendantOf%(gui%) then", "if select(2, pcall(function() return item:IsDescendantOf(gui) end)) == true then")), { environment = env, injectGlobals = true, debugName = n.Name })()
 	end
 	return n.value
 end
@@ -366,7 +367,7 @@ do
 	state = was
 end
 -------------------------------------------------------------- Poses (needs your real character, so it is checked in Studio: poses.luau, clear_view.luau)
-if process.args[5] then
+if (process.args[5] or "") ~= "" then
 	local modal = modalOf("Emotes")
 	local list = {}
 	for _, e in { { "FrontDoubleBiceps", "Front Double Biceps" }, { "FrontLatSpread", "Front Lat Spread" }, { "SideChest", "Side Chest" }, { "AbsAndThigh", "Abs and Thigh" }, { "MostMuscular", "Most Muscular" }, { "BackDoubleBiceps", "Back Double Biceps" }, { "HighFive", "High Five", 2 }, { "VictoryWave", "Victory Wave", 2 } } do table.insert(list, { id = e[1], name = e[2], seconds = e[3] }) end
@@ -626,6 +627,117 @@ do
 	say(next(steps) == nil and attributes.MenuTilted == nil, "tilt: something is left after the tours")
 	req(ui.Theme).ReducedMotion = function() return true end
 	say(not Tilt.Wanted(), "tilt: Reduced Motion")
+end
+-------------------------------------------------------------- the new Shop pages (switch IconShopPages): lune run draw.luau <..> <..> <..> skin "" <folder from apply_pages.luau + the real configs>
+if process.args[6] then
+	local new = process.args[6]
+	for _, n in { "Monetization", "Trainers", "Products", "Boosts", "Genetics", "SetPay" } do node(n, cfg, nil, new .. "/" .. n .. ".luau") end
+	node("Alters", cfg, { Variants = {} })
+	node("Limiteds", cfg, { List = {} })
+	node("ArtIds", cfg, { Serums = {} })
+	node("Muscles", cfg, setmetatable({ ById = {}, List = {}, Groups = {} }, { __index = function() return {} end }))
+	node("ShopPages", menus, nil, MODULES .. "/IconMenus/ShopPages.luau")
+	local store2 = node("GlowStorePages", ui, nil, new .. "/GlowStore.luau")
+	services.RunService.IsClient = function() return false end
+	services.RunService.IsServer = function() return false end
+	local Money, Train = req(cfg.Monetization), req(cfg.Trainers)
+	say(Money.Effects.PumpedGains == 1.15, "pages: not the real config")
+	GlowUI.On = function(n) return GlowUI.Switch[n] == true end -- (the tilt test above left its own)
+	clockStep = 2
+	GlowUI.Switch.IconShopPages = true
+	local real = { VIP = 299, DoubleGains = 249, AutoLift = 249, DoubleCoins = 149, Pumped = 39, EndlessStamina = 49, LiftBoost2x = 15, Supp_ElitePreWorkout_1 = 19, ExtraTrainer = 99, ExtraTrainer2 = 149, ServerBoost = 99, DnaToken = 99, DnaTokenPack = 249, DnaTokenPack10 = 699,
+		CoinsMedium = 99, CoinsLarge = 249, CoinsHuge = 699, StarterPack = 99, PremiumPack = 249, AutoGainsPack = 349, VipCoinsPack = 329 }
+	local TAB = { VIP = "Passes", DoubleGains = "Passes", AutoLift = "Passes", DoubleCoins = "Passes", Pumped = "Passes", StarterPack = "Bundles", PremiumPack = "Bundles", AutoGainsPack = "Bundles", VipCoinsPack = "Bundles" }
+	local items, byKey = {}, {}
+	for key in real do
+		local item = Money.PassByKey[key] or Money.ProductByKey[key]
+		say(item ~= nil, "pages: the config has no " .. key)
+		local e = { item = item, isPass = Money.PassByKey[key] ~= nil, tab = TAB[key] or "Boosts" }
+		table.insert(items, e)
+		byKey[key] = e
+	end
+	for _, link in { "AuraRollsLink", "SuppLink" } do local e = { item = { key = link, name = link, text = "" }, isLink = true, tab = "Boosts" } table.insert(items, e) byKey[link] = e end
+	table.sort(items, function(a, b) return a.item.key < b.item.key end)
+	local st, modal, tab, picked, store
+	local function fresh() st = { seen = {}, own = {}, gone = { PremiumPack = true }, price = table.clone(real), spurts = 2, slots = 1 } tab, picked = "Passes", nil end
+	fresh()
+	modal = modalOf("StorePages")
+	local ctx
+	ctx = { icons = req(menus.Shop), modal = modal, items = items, tabs = { { id = "Passes", text = "Passes" }, { id = "Auras", text = "Auras" }, { id = "Boosts", text = "Boosts" }, { id = "Bundles", text = "Bundles" } },
+		hasTab = { Passes = true, Auras = false, Boosts = true, Bundles = true }, feature = {}, sell = {}, tab = function() return tab end, pickTab = function(id) tab, picked = id, nil hear("tab " .. id) store.refresh() end,
+		picked = function() return picked end, pick = function(e) picked = e hear("page " .. (if e then e.item.key else "none")) store.refresh() end, click = function() end, buy = function(e) hear("buy " .. e.item.key) end,
+		order = function(e) return table.find(items, e) end, soldOut = function(e) return st.gone[e.item.key] == true end, owned = function(e) return st.own[e.item.key] == true end, price = function() say(false, "pages: a typed price was asked for") return 1 end,
+		text = function(e) return e.item.text or "" end, color = function() return roblox.Color3.fromHex("#FFC23D") end, art = function(i) i.Image = "rbxassetid://art" end, limited = function() return nil end, auraBonus = function() return "" end,
+		coinsOf = function(i) return Money.PackCoins(i, st.spurts, 0) end, packCoins = function(k) return if k == "PremiumPack" then Money.PremiumCoins(0) else Money.StarterCoins(st.spurts, 0) end, bestCoins = function() return nil end, serverBoost = function() return "2x for all" end,
+		full = function(e) return st.full == e.item.key end, passesKnown = function() return st.unknown ~= true end, coins = function() return "1,251,300" end, coinPrice = function() return nil end, owners = function() return nil end, firstBuy = function() return nil end,
+		gift = function() return nil end, tryOn = function() end, coinBuy = function() end, skinPerk = function() return nil end,
+		entry = function(k) return byKey[k] end, live = function(e) return st.price[e.item.key] end, focus = function() return st.focus end, unfocus = function() st.focus = nil end, spurts = function() return st.spurts end, slots = function() return st.slots end,
+		rarity = function(r) return roblox.Color3.fromHex(({ Common = "#D5DAE3", Uncommon = "#7DE38C", Rare = "#6FB8FF", Epic = "#C98BFF", Legendary = "#FFC94A", Mythic = "#FF7A9C", Secret = "#FFFFFF" })[r] or "#FFFFFF") end,
+		offer = function(what, key, place) if what == "shown" then st.seen[key .. " " .. place] = true else hear(what .. " " .. key .. " " .. place) end end }
+	store = req(store2).Attach(ctx)
+	local function open(t, p) modal.close() tab, picked = t, p modal.open() end
+	local function find(name) return modal.gui:FindFirstChild(name, true) end
+	local function says(name) local all = {} local c = find(name) if c then for _, d in c:GetDescendants() do if d:IsA("TextLabel") and d.Name ~= "Deep" then table.insert(all, d.Text) end end end return table.concat(all, "|") end
+	local function has(name, text, what) local s = says(name) say(s:find(text, 1, true) ~= nil, "pages: " .. what .. ": " .. name .. " says '" .. s .. "'") end
+	local function hasnt(name, text, what) say(says(name):find(text, 1, true) == nil, "pages: " .. what .. ": " .. name .. " says '" .. says(name) .. "'") end
+	local function buyOf(name) local c = find(name) return c and c:FindFirstChild("Buy", true) end
+	local function tap(b) heard = {} signalOf(b, "Activated").fire() return table.concat(heard, ",") end
+
+	-- BEST
+	shoot("pages_best", modal)
+	for key, line in { DoubleGains = "+10 > +20", AutoLift = "Lifts for you", DoubleCoins = "100 > 200", Pumped = "+15% EXP" } do
+		open("Passes") has(key, line, "result") has(key, "Yours forever", "forever") has(key, tostring(real[key]), "price")
+		say(tap(buyOf(key)) == "buy " .. key .. " ShopBest,buy " .. key, "pages: buying " .. key .. " gave " .. table.concat(heard, ","))
+		open("Passes") say(tap(find(key)) == "card " .. key .. " ShopBest,page " .. key, "pages: tapping " .. key .. " gave " .. table.concat(heard, ","))
+		say(tap(find("Buy")):find("buy " .. key .. " ShopPage", 1, true) ~= nil, "pages: buying on the page gave " .. table.concat(heard, ","))
+	end
+	open("Passes") has("VIP", "+25%", "perks") has("VIP", "+10%", "perks") has("VIP", "VIP Gym", "perks") has("VIP", "299", "price")
+	open("Passes", byKey.AutoLift) local half = false for _, d in modal.gui:GetDescendants() do if d:IsA("TextLabel") and d.Text == "Auto reps earn half the set pay" then half = true end end
+	say(half, "pages: Auto Rep hides the half pay") shoot("pages_autorep", modal)
+	st.price.Pumped = nil open("Passes") has("Pumped", "Buy", "no live price") hasnt("Pumped", "39", "a typed price")
+	fresh() st.own = { VIP = true, DoubleCoins = true, AutoGainsPack = true } open("Passes")
+	for _, key in { "VIP", "DoubleCoins" } do say(buyOf(key) == nil, "pages: sells an owned " .. key) has(key, "Owned", "owned") say(not tap(find(key)):find("card "), "pages: an owned item is reported") open("Passes") end
+	shoot("pages_best_owned", modal)
+	-- BOOSTS
+	fresh() open("Boosts") shoot("pages_boosts", modal)
+	has("EndlessStamina", "15 min", "time") has("LiftBoost2x", "+10 > +20", "result") has("Supp_ElitePreWorkout_1", "+30% speed", "result") has("ExtraTrainer", "Free at Spurt 4", "trainer") has("ServerBoost", "2x for all", "result") has("DnaToken", "1 gene roll", "result")
+	st.spurts = 5 open("Boosts") has("ExtraTrainer", "Free at Spurt 8", "trainer") st.spurts = 20 open("Boosts") hasnt("ExtraTrainer", "Free", "trainer after the last free one")
+	st.own.ExtraTrainer = true open("Boosts") has("ExtraTrainer2", "149", "the next slot") say(find("ExtraTrainer") == nil, "pages: two trainer cards")
+	st.own.ExtraTrainer2 = true open("Boosts") has("TrainerOwned", "Owned", "both slots") say(buyOf("TrainerOwned") == nil, "pages: sells an owned trainer slot")
+	fresh() st.slots = Train.MaxSlots open("Boosts") has("TrainerOwned", "Owned", "every slot open")
+	shoot("pages_boosts_owned", modal)
+	fresh() open("Boosts") say(tap(find("Chances")) == "", "pages: Chances buys or opens an item: " .. table.concat(heard, ","))
+	say(find("ChancesCard") ~= nil, "pages: no chances") shoot("pages_chances_closed", modal)
+	fresh() open("Boosts") tap(find("Chances"))
+	for size, v in SIZES do view = { size = V2.new(v[1], v[2]), left = v[3], right = v[4], bar = v[5], barBottom = v[6] } store.refresh() fs.writeFile(out .. "/pages_chances_" .. size .. ".json", serde.encode("json", { w = v[1], h = v[2], old = modal.root.Visible, items = boxes(modal.gui) })) end
+	local Gen = req(cfg.Genetics)
+	for _, list in { Gen.Genes, Gen.Heights, Gen.Bodies } do local sum = 0 for _, g in list do sum += g.chance has("ChancesCard", g.name, "chances") end say(math.abs(sum - 100) < 0.05, "pages: the chances add up to " .. sum) end
+	say(tap(find("ChancesCard"):FindFirstChild("Buy", true)):find("buy DnaToken", 1, true) ~= nil, "pages: chances page buys " .. table.concat(heard, ","))
+	tap(find("Back")) say(find("ChancesCard") == nil and find("DnaToken") ~= nil, "pages: Back from the chances")
+	for _, k in { "DnaToken", "DnaTokenPack", "DnaTokenPack10", "CoinsMedium", "CoinsLarge", "CoinsHuge", "StarterPack", "PremiumPack", "AuraRollsLink", "ServerBoost" } do if not Money.Allowed or true then st.gone[k] = k:find("Dna") ~= nil or k:find("Aura") ~= nil end end
+	open("Boosts") say(find("DnaToken") == nil and find("Chances") == nil, "pages: DNA shown where it is restricted") shoot("pages_boosts_restricted", modal)
+	fresh() st.full = "LiftBoost2x" open("Boosts") has("LiftBoost2x", "Full", "full boost")
+	fresh() st.focus = "Coins" open("Boosts") say(st.focus == nil, "pages: the coins jump stays on")
+	fresh() open("Boosts") say(st.seen["ServerBoost ShopBoosts"] and not st.seen["CoinsHuge ShopBoosts"], "pages: a card under the edge counts as seen, or a visible one does not")
+	st.gone.ExtraTrainer = true open("Boosts") say(find("ExtraTrainer") == nil, "pages: a switched-off trainer slot is sold")
+	-- PACKS
+	fresh() open("Bundles") shoot("pages_packs", modal)
+	has("StarterPack", "10K", "contents") has("StarterPack", "x3", "contents") has("StarterPack", "30 min", "contents") has("StarterPack", "One time only", "once")
+	say(find("StarterPack"):FindFirstChild("Plus", true).ZIndex > find("Inside3").ZIndex, "pages: the + between the tiles is under a tile")
+	has("AutoGainsPack", "Apart: 498", "sum") has("VipCoinsPack", "Apart: 448", "sum") has("AutoGainsPack", "349", "price")
+	st.price.AutoLift = nil open("Bundles") hasnt("AutoGainsPack", "Apart", "a part that cannot be bought") has("VipCoinsPack", "Apart: 448", "the other sum")
+	fresh() st.gone.AutoLift = true open("Bundles") hasnt("AutoGainsPack", "Apart", "a part that is switched off")
+	fresh() st.price.AutoLift = 60 st.price.DoubleGains = 60 open("Bundles") hasnt("AutoGainsPack", "Apart", "a bundle that saves nothing")
+	fresh() st.gone.AutoGainsPack = true open("Bundles") say(find("AutoGainsPack") == nil, "pages: a bundle although a part is owned") shoot("pages_packs_one", modal)
+	fresh() st.gone.StarterPack, st.gone.PremiumPack = true, nil open("Bundles") shoot("pages_packs_premium", modal)
+	fresh() st.gone.StarterPack = true open("Bundles") shoot("pages_packs_noslab", modal)
+	-- every button is alive
+	fresh() open("Passes") tapAll("pages_best", modal, { Pumped = "page Pumped" }, function() fresh() end)
+	open("Boosts") tapAll("pages_boosts", modal, { ServerBoost = "page ServerBoost" }, function() fresh() tab = "Boosts" end)
+	fresh() open("Bundles") tapAll("pages_packs", modal, { StarterPack = "page StarterPack" }, function() fresh() tab = "Bundles" end)
+	GlowUI.Switch.IconShopPages = false
+	modal.close()
+	print("shop pages: checked")
 end
 do local g = {} for n, id in GlowUI.Art do g[id] = n end fs.writeFile(out .. "/glow.json", serde.encode("json", g)) end
 print(if fails == 0 then "PASS" else fails .. " FAILED")

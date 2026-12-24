@@ -2,6 +2,8 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 25 Dec | gui-modern | the "Chances" button stood above the price; their invisible finger areas overlapped, so a tap on Chances could buy | the drawing test measures finger areas, not pictures; a second button goes beside Buy, never above it
+- 25 Dec | gui-modern | the test copy of the Shop was older than the game (brown bag, missing module) and still passed | compare the copy's length with the live script before trusting an offline pass
 - 25 Dec | gui-modern | a flat crown icon was laid on the live character's head: it read as a sticker | flat icons go on words or corners; what a character wears is a real 3D item
 - 25 Dec | gui-modern | a live character's picture ended behind a button: a big body showed a hard cut beside it, a small one did not | run the picture to the card's edge and look at the biggest body too
 - 25 Dec | gui-modern | a person in front of the Poses camera flickered: our window hid them, NpcLookClient drew them again | one script owns the fade of a person; others mark them (OutOfView) and it does the hiding
