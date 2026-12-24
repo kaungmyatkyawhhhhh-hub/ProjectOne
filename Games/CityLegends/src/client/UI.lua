@@ -251,7 +251,9 @@ local dailyCardSub: TextLabel
 -- one kind there is to claim: Menu shows the sum (MainMenu reads UI.ready for its own numbers)
 local badges: { [string]: (any) -> () } = {}
 UI.ready = { daily = 0, rewards = 0 } :: { [string]: number }
+UI.badgeNow = {} :: { [string]: any } -- (what each tile shows now: the main menu's bars show the same)
 function UI.setBadge(tile: string, n: any)
+	UI.badgeNow[tile] = n
 	if badges[tile] then
 		badges[tile](n)
 	end
@@ -3177,6 +3179,11 @@ function UI.setStreak(day: number, reward: string, readyIn: number)
 	streak.day = day
 	streak.reward = reward
 	UI.setDaily(readyIn)
+end
+
+-- the streak's day you claim next (the main menu's MORE page)
+function UI.getStreak(): number
+	return streak.day
 end
 
 -- seconds until the next daily gift (0 = ready now)

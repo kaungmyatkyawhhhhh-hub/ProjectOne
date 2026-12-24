@@ -156,19 +156,17 @@ local function blocked(): boolean
 		or (tonumber(player:GetAttribute("Loot")) or 0) > 0 -- (the loot card says where to go)
 end
 
-local function show(text: string, target: Vector3?, tap: (() -> ())?, low: boolean?)
+local function show(text: string, target: Vector3?, tap: (() -> ())?)
 	if not pill then
 		build()
 	end
-	-- (third test: close to the dispatch the top slot hid the DELIVERY sign it talks about: when you are
-	-- stopping there, the pill drops to the start-up prompt's slot over the bottom buttons)
+	-- (24 Dec) always at the top: the lower slot covered the car and the fuel bar while driving up to the dispatch
 	local pp = pill :: Frame
-	pp.AnchorPoint = if low then Vector2.new(0.5, 1) else Vector2.new(0.5, 0)
-	pp.Position = if low then UDim2.new(0.5, 0, 0.66, 0) else topSlot
+	pp.Position = topSlot
 	-- (26 Nov, modern-HUD study: keep the middle third of a phone clear) while you drive on a phone the level and job
 	-- bars hide (UI.setSpeed), so the pill takes their place at the top edge instead of sitting over the road
 	-- (24 Dec: on every device, and whenever no job bar is up)
-	if not low and UI.topBarsHidden() then
+	if UI.topBarsHidden() then
 		pp.Position = UDim2.new(0.5, topSlot.X.Offset, 0, if UI.isTouch then 12 else 24)
 	end
 	pillText.Text = text
@@ -304,7 +302,7 @@ local function tick()
 		end
 		waypoint(drop, here) -- (the beam on the drop; JobsClient clears its own when a run starts)
 		local close = here ~= nil and flat(here, drop) < NEAR
-		show(if close then "Stop at the beam to deliver" else string.format("Deliver to %s: follow the arrow", name), drop, nil, close)
+		show(if close then "Stop at the beam to deliver" else string.format("Deliver to %s: follow the arrow", name), drop)
 		return
 	end
 	local target = if here then nearestDispatch(here) else nil
@@ -316,7 +314,7 @@ local function tick()
 		waypoint(target, here) -- (JobsClient puts it there once the Delivery job is on; this covers a slow answer)
 	end
 	local close = flat(here :: Vector3, target) < NEAR
-	show(if close then "Stop next to the DELIVERY sign to load the parcel" else "Drive to the green beam: your first delivery job", target, nil, close)
+	show(if close then "Stop next to the DELIVERY sign to load the parcel" else "Drive to the green beam: your first delivery job", target)
 end
 
 function Guide.init()

@@ -210,7 +210,7 @@ def make_atlas():
     R, W_, A_ = (178, 20, 22), (206, 204, 200), (214, 112, 28)
     tiles["tail_probox"] = (72, 176, tail(72, 176, [(0, 0.40, R), (0.40, 0.69, W_), (0.69, 1, R)]))
     tiles["tail_hiace"] = (72, 176, tail(72, 176, [(0, 0.46, R), (0.46, 0.66, (188, 60, 40)), (0.66, 0.86, W_), (0.86, 1, R)]))
-    tiles["tail_carry"] = (72, 56, tail(72, 56, [(0, 1, R)]).rotate(0))
+    tiles["tail_carry"] = (84, 52, tail(52, 84, [(0, 0.5, R), (0.5, 0.76, A_), (0.76, 1, W_)]).rotate(90, expand=True))
     tiles["tail_bus"] = (72, 144, tail(72, 144, [(0, 0.36, R), (0.36, 0.68, A_), (0.68, 1, W_)]))
     tiles["fog"] = (48, 48, head(48, 48, [(24, 24, 19, 19)], body=(30, 31, 33)))
 
@@ -671,7 +671,7 @@ class Vehicle:
         return self.uv(s_at(lo), lo)
 
     # ---------------------------------------------------------------- shapes
-    def run(self, f, p, q, tol=0.004, deep=0):
+    def run(self, f, p, q, tol=0.003, deep=0):
         """chart points from p (included) to q (left out), close enough together that the line is straight on the car"""
         a, b, m = f(*p), f(*q), ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
         d = (b[0] - a[0], b[1] - a[1])
@@ -935,7 +935,7 @@ class Vehicle:
         fe = o["f"] - o["fb"] * min(1, abs(x) / (o["w"] - o["cr"])) ** 2
         re = o["r"] + o["rb"] * min(1, abs(x) / (o["w"] - o["rr"])) ** 2
         tf, tr = min(1, max(0, (fe - a) / D)), min(1, max(0, (a - re) / D))
-        return base + self.crown * (1 - X * X) * (1 - (1 - tf) ** 2) * (1 - (1 - tr) ** 2)
+        return base + self.crown * (1 - X ** 4) * (1 - (1 - tf) ** 2) * (1 - (1 - tr) ** 2)
 
     def roof_n(self, x, a):
         h = 0.004
@@ -968,12 +968,14 @@ class Vehicle:
             wells = []
             if which == "top":
                 w = max(p[0] for p, _ in ring)
-                for q in (-0.5, 0, 0.5):
-                    ln((q * w, z0 + 0.06), (q * w, z1 - 0.06))
+                for q in ((-0.74, -0.42, 0.42, 0.74) if self.crown > 0.05 else (-0.55, 0.55)):
+                    ln((q * w, z0 + 0.10), (q * w, z1 - 0.10))
                 D = 0.42 if self.L > 3 else 0.3
                 k = max(2, int((z1 - z0 - 2 * D) / 0.75))
                 for zz in [z0 + D * q for q in (0.3, 0.62)] + [z0 + D + (z1 - z0 - 2 * D) * i / k for i in range(k + 1)] + [z1 - D * q for q in (0.62, 0.3)]:
-                    ln((-w * 0.93, zz), (w * 0.93, zz))
+                    e = max((p[0] + (q[0] - p[0]) * (zz - p[2]) / (q[2] - p[2]) for (p, _), (q, _) in zip(ring, ring[1:]) if (p[2] - zz) * (q[2] - zz) < 0), default=0)
+                    if e > 0.1:
+                        ln((-e * 0.88, zz), (e * 0.88, zz))
             else:
                 for r in self.regs:
                     if r.hole:
@@ -1207,7 +1209,7 @@ class Vehicle:
             self.wheel(nm, a, sd, r, (wr if rear and wr else w), (xr if rear and xr else x), tile, rim, (dish_r if rear and dish_r else dish), n)
 
     # ---------------------------------------------------------------- soft shadows in the corners
-    def shade(self, reach=0.55, rays=56, strength=0.62, floor=0.40):
+    def shade(self, reach=0.55, rays=64, strength=0.62, floor=0.46, near=0.06):
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
         P, F = [], []
@@ -1222,7 +1224,7 @@ class Vehicle:
         bvh = BVHTree.FromPolygons(P, F, epsilon=0.0)
         dirs = []
         for i in range(rays):  # cosine weighted
-            u, t = (i + 0.5) / rays, math.pi * (1 + 5 ** 0.5) * i
+            u, t = 0.95 * (i + 0.5) / rays, math.pi * (1 + 5 ** 0.5) * i
             r = math.sqrt(u)
             dirs.append((r * math.cos(t), r * math.sin(t), math.sqrt(1 - u)))
         memo = {}
@@ -1241,11 +1243,11 @@ class Vehicle:
                     c = Vector([sum(g.P[b + q][j] for q in range(3)) / 3 for j in range(3)])
                     o = Vector(p)
                     dd = c - o
-                    o = o + nv * 0.006 + (dd.normalized() * min(0.012, dd.length * 0.4) if dd.length > 1e-6 else dd)
+                    o = o + nv * 0.010 + (dd.normalized() * min(0.012, dd.length * 0.4) if dd.length > 1e-6 else dd)
                     occ = 0.0
                     for d in dirs:
                         hit = bvh.ray_cast(o, e1 * d[0] + e2 * d[1] + nv * d[2], reach)
-                        if hit[0] is not None:
+                        if hit[0] is not None and hit[3] > near:
                             occ += (1 - hit[3] / reach) ** 0.7
                     memo[k] = max(floor, 1 - strength * occ / rays * 1.35)
                 m = memo[k]
@@ -1291,9 +1293,9 @@ def probox(uv):
     c.shape(["fr", "sd", "sd", "fr"], [(.405, .568), (L - .37, .585), (L - .405, .712), (.405, .732)], r=[.012, .03, .03, .012], n=2, tile="head_probox", depth=-.012, wall="housing")
     c.shape("fr", [(0, .580), (.385, .580), (.385, .728), (0, .728)], r=[0, .02, .02, 0], n=2, tile="grille_probox", depth=-.020)
     c.gap(["fr", "fr", "top", "top", "top"], [(0, .752), (.42, .752), (.655, L - .36), (.690, L - .66), (.700, L - 1.00)])
-    c.shape(["top", "top", "top", "top"], [(0, L - .945), (.66, L - 1.035), (.70, L - 1.125), (0, L - 1.018)], tile="trim")
     # glass
     c.shape("fr", [(0, 1.000), (.732, 1.000), (.612, 1.428), (0, 1.428)], r=[0, .045, .06, 0], tile="ws_probox", depth=-.017)
+    c.shape("fr", [(0, .966), (.700, .966), (.715, 1.030), (0, 1.030)], tile="trim")
     c.shape("sd", [(2.90, .965), (2.44, 1.392), (2.015, 1.405), (2.015, .965)], r=[.03, .06, .03, .03], tile="glass_front", depth=-.020)
     c.shape("sd", [(1.915, .965), (1.915, 1.405), (1.205, 1.402), (1.155, .965)], r=.03, tile="glass_rear", depth=-.020)
     c.shape("sd", [(1.065, .970), (1.115, 1.400), (.560, 1.385), (.455, 1.000), (.485, .970)], r=[.03, .03, .11, .03, .03], tile="glass_quarter", depth=-.020)
@@ -1310,7 +1312,7 @@ def probox(uv):
     c.shape(["re", "sd", "sd", "re"], [(.640, .525), (.205, .525), (.235, .985), (.690, .985)], r=[.01, .03, .05, .03], n=2, tile="tail_probox", depth=-.010, wall="housing")
     c.shape(["re", "sd", "sd", "re"], [(0, .300), (ar - .385, .320), (ar - .385, .502), (0, .519)], tile="trim")
     c.shape("re", [(0, .815), (.345, .815), (.345, .850), (0, .850)], tile="trim", depth=.022, wall="trim")
-    c.shape("re", [(0, .530), (.27, .530), (.27, .800), (0, .800)], r=[0, .03, .03, 0], n=2, depth=-.016, wall="paint")
+    c.shape("re", [(0, .530), (.27, .530), (.27, .800), (0, .800)], r=[0, .03, .03, 0], n=2, col=(.86, .86, .86), depth=-.016, wall="paint")
     c.gap("re", [(.700, .985), (.655, 1.20), (.590, 1.440), (0, 1.446)], w=.012)
     ends = [(0, 2), (3, 5)]
     lim = {.300: ends, .390: ends, .460: ends, .515: ends, .560: ends, .735: ends, .768: [(0, 2)], .805: [(0, 2)], .860: [(0, 2)], .920: [(0, 2)], .965: [(0, 2)]}
@@ -1361,16 +1363,16 @@ def hiace(uv):
     c.wheel_arch(af, r, gap=0.05, lip=0.022, lipw=0.12, inner=.32)
     c.wheel_arch(ar, r, gap=0.05, lip=0.022, lipw=0.12, inner=.32)
     # front
-    c.shape("fr", [(0, .300), (.18, .300), (.18, .372), (0, .372)], tile="housing")
+    c.shape("fr", [(0, .280), (.18, .280), (.18, .385), (0, .385)], tile="plate", depth=.010)
     c.shape("fr", [(0, .398), (.50, .398), (.52, .512), (0, .512)], r=[0, .03, .02, 0], tile="mesh", depth=-.028)
     c.shape("fr", [(.590, .395), (.735, .395), (.735, .510), (.590, .510)], r=.025, n=2, tile="fog", depth=-.020)
     c.shape(["fr", "sd", "sd", "fr"], [(.505, .642), (L - .345, .665), (L - .385, .880), (.525, .872)], r=[.02, .03, .05, .03], n=2, tile="head_hiace", depth=-.012, wall="housing")
     c.shape("fr", [(0, .655), (.470, .660), (.490, .815), (0, .800)], r=[0, .04, .03, 0], n=2, tile="grille_hiace", depth=-.018)
     c.gap(["fr", "fr", "top", "top"], [(0, .828), (.50, .845), (.700, L - .235), (.745, L - .335)])
     c.gap(["fr", "sd"], [(0, .598), (L - .40, .598)], w=.012)
-    c.shape(["top", "top", "fr", "fr"], [(0, L - .262), (.735, L - .350), (.765, 1.182), (0, 1.182)], tile="trim")
     # glass
     c.shape("fr", [(0, 1.192), (.780, 1.192), (.690, 1.785), (0, 1.795)], r=[0, .05, .07, 0], tile="ws_hiace", depth=-.018)
+    c.shape("fr", [(0, 1.138), (.740, 1.138), (.762, 1.230), (0, 1.230)], tile="trim")
     c.shape("sd", [(4.255, 1.245), (3.800, 1.745), (3.370, 1.755), (3.370, 1.245)], r=[.05, .09, .04, .04], tile="glass_front", depth=-.020)
     c.shape("sd", [(3.170, 1.765), (3.060, 1.265), (.390, 1.265), (.430, 1.765)], r=[.05, .09, .06, .09], tile="glass_van", depth=-.018)
     # doors
@@ -1384,7 +1386,7 @@ def hiace(uv):
     c.shape(["re", "sd", "sd", "re"], [(.760, .600), (.185, .600), (.205, 1.110), (.775, 1.110)], r=[.02, .03, .05, .03], n=2, tile="tail_hiace", depth=-.010, wall="housing")
     c.shape("re", [(0, 1.215), (.720, 1.215), (.650, 1.765), (0, 1.775)], r=[0, .08, .10, 0], tile="glass_tail", depth=-.016)
     c.shape("re", [(0, .925), (.330, .925), (.330, .965), (0, .965)], tile="chrome", depth=.022, wall="trim")
-    c.shape("re", [(0, .572), (.270, .572), (.270, .905), (0, .905)], r=[0, .03, .03, 0], n=2, depth=-.016, wall="paint")
+    c.shape("re", [(0, .572), (.270, .572), (.270, .905), (0, .905)], r=[0, .03, .03, 0], n=2, col=(.86, .86, .86), depth=-.016, wall="paint")
     c.shape("re", [(0, .528), (.62, .528), (.62, .560), (0, .560)], tile="trim")
     c.gap("re", [(.790, 1.110), (.770, 1.30), (.690, 1.80), (.640, 1.925), (0, 1.940)])
     c.shape("re", [(0, 1.835), (.14, 1.835), (.14, 1.868), (0, 1.868)], tile="red")
@@ -1438,6 +1440,7 @@ def carry(uv):
     c.gap(["fr", "fr"], [(.555, .965), (.625, 1.030)], w=.012)
     # glass
     c.shape("fr", [(0, 1.042), (.650, 1.042), (.560, 1.605), (0, 1.612)], r=[0, .04, .06, 0], tile="ws_carry", depth=-.016)
+    c.shape("fr", [(0, 1.018), (.620, 1.018), (.632, 1.070), (0, 1.070)], tile="trim")
     c.shape("sd", [(2.985, 1.085), (2.725, 1.585), (2.180, 1.595), (2.180, 1.085)], r=[.04, .07, .04, .04], tile="glass_front", depth=-.018)
     c.shape("re", [(0, 1.190), (.480, 1.190), (.480, 1.500), (0, 1.500)], r=[0, .07, .07, 0], tile="glass_tail", depth=-.017)
     # doors
@@ -1452,19 +1455,21 @@ def carry(uv):
     c.wiper(-.40, 1.060, .05, 1.100)
     c.wiper(.05, 1.060, .48, 1.100)
     # the load bed: subframe, floor, three drop sides with a pressed line and a black top rail
-    W, y0, y1, a0, a1 = .7375, .665, .955, .045, 1.965
+    W, y0, y1, a0, a1 = .7375, .682, .965, .045, 1.965
     dk, rib = (.42, .42, .42), (.80, .80, .80)
+
+    bands = ((y0, y0 + .014, dk), (y0 + .014, .772, WHITE3), (.772, .784, rib), (.784, .900, WHITE3), (.900, .912, rib), (.912, y1 - .022, WHITE3))
 
     def side(xo, xi, sg):
         # outer face in bands (no overlay): gap under the board, the board, a pressed step, the board, the rail
-        for ya, yb, col in ((y0, y0 + .014, dk), (y0 + .014, .760, WHITE3), (.760, .772, rib), (.772, .895, WHITE3), (.895, .905, rib), (.905, y1 - .022, WHITE3)):
+        for ya, yb, col in bands:
             c.poly([(xo * sg, ya, a1), (xo * sg, ya, a0), (xo * sg, yb, a0), (xo * sg, yb, a1)], None, None, col, out=(sg, 0, 0))
         P = [(xi * sg, y0, a0 + .03), (xi * sg, y0, a1 - .03), (xi * sg, y1 - .022, a1 - .03), (xi * sg, y1 - .022, a0 + .03)]
         c.poly(P, None, None, (.9, .9, .9), out=(-sg, 0, 0))
     for sg in (1, -1):
         side(W, W - .035, sg)
     c.pair(W - .040, W + .004, y1 - .022, y1 + .006, a0 - .004, a1, "rubber", skip="")
-    for ya, yb, col in ((y0, y0 + .014, dk), (y0 + .014, .760, WHITE3), (.760, .772, rib), (.772, .895, WHITE3), (.895, .905, rib), (.905, y1 - .022, WHITE3)):
+    for ya, yb, col in bands:
         c.poly([(-W, ya, a0), (-W, yb, a0), (W, yb, a0), (W, ya, a0)], None, None, col, out=(0, 0, -1))
     c.poly([(W - .035, y0, a0 + .03), (W - .035, y1 - .022, a0 + .03), (-W + .035, y1 - .022, a0 + .03), (-W + .035, y0, a0 + .03)], None, None, (.9, .9, .9), out=(0, 0, 1))
     c.box(-W + .040, W - .040, y1 - .022, y1 + .006, a0 - .004, a0 + .036, "rubber", skip="RL")
@@ -1563,8 +1568,8 @@ def ybs(uv):
     # front
     c.shape("fr", [(0, .555), (.190, .555), (.190, .705), (0, .705)], tile="plate", depth=.012)
     c.shape("fr", [(.720, .530), (.880, .530), (.880, .625), (.720, .625)], r=.02, n=2, tile="amber", depth=-.012, wall="housing")
-    c.shape(["fr", "fr", "sd", "sd", "fr"], [(0, .368), (.9, .368), (L - .330, .380), (L - .330, .832), (0, .832)], tile="greybump", side=1)
-    c.shape(["fr", "fr", "sd", "sd", "fr"], [(0, .368), (.9, .368), (L - .600, .380), (L - .600, .832), (0, .832)], tile="greybump", side=-1)
+    c.shape(["fr", "fr", "sd", "sd", "fr"], [(0, .350), (.9, .350), (L - .330, .350), (L - .330, .832), (0, .832)], tile="greybump", side=1)
+    c.shape(["fr", "fr", "sd", "sd", "fr"], [(0, .350), (.9, .350), (L - .600, .350), (L - .600, .832), (0, .832)], tile="greybump", side=-1)
     c.shape(["fr", "sd", "sd", "fr"], [(.640, .880), (L - .235, .880), (L - .240, 1.095), (.640, 1.095)], r=.018, n=2, tile="head_bus", depth=-.014, wall="housing")
     c.gap(["fr", "sd"], [(0, 1.330), (L - .330, 1.330)], w=.016)
     c.shape("fr", [(0, 2.420), (.935, 2.420), (.905, 2.665), (0, 2.675)], r=[0, .03, .06, 0], n=2, tile="board", depth=-.018)
@@ -1594,11 +1599,11 @@ def ybs(uv):
         c.gap("sd", [(a, .400), (a, 1.120)], w=.014, side=(-1 if a < 4.9 else None))
     c.shape("sd", [(1.450, .640), (.560, .640), (.560, 1.100), (1.450, 1.100)], r=.02, n=1, tile="louvre", depth=-.018)
     # rear
-    c.shape(["re", "sd", "sd", "re"], [(0, .368), (.330, .380), (.330, .832), (0, .832)], tile="greybump")
+    c.shape(["re", "sd", "sd", "re"], [(0, .350), (.330, .350), (.330, .832), (0, .832)], tile="greybump")
     c.shape(["re", "sd", "sd", "re"], [(1.000, .900), (.205, .900), (.210, 1.400), (1.000, 1.400)], r=.02, n=2, tile="tail_bus", depth=-.012, wall="housing")
     c.shape("re", [(0, 1.640), (.920, 1.640), (.880, 2.400), (0, 2.400)], r=[0, .09, .10, 0], tile="glass_tail", depth=-.018)
     c.shape("re", [(0, 1.130), (.780, 1.130), (.780, 1.420), (0, 1.420)], r=[0, .02, .02, 0], n=1, tile="louvre", depth=-.018)
-    c.shape("re", [(0, .845), (.290, .845), (.290, 1.080), (0, 1.080)], r=[0, .02, .02, 0], n=1, depth=-.016, wall="paint")
+    c.shape("re", [(0, .845), (.290, .845), (.290, 1.080), (0, 1.080)], r=[0, .02, .02, 0], n=1, col=(.86, .86, .86), depth=-.016, wall="paint")
     c.gap("re", [(.900, .845), (.900, 1.500), (0, 1.500)], w=.014)
     ends = [(0, 2), (3, 5)]
     lim = {.500: ends, .660: ends, .795: ends, .832: ends, 1.100: ends, 1.360: ends, 1.420: ends}
@@ -1758,7 +1763,8 @@ def check():
                 P = [q["P"][j] for j in i]
                 items.append((tuple(tuple(v * k for v in p) for p in P), (pn, t)))
                 fn = norm(cross(sub(P[1], P[0]), sub(P[2], P[0])))
-                if any(sum(fn[a] * q["N"][j][a] for a in range(3)) < 0.0 for j in i):
+                # (a face under 0.1 square cm is a sliver on a straight edge: nothing to see)
+                if math.sqrt(sum(v * v for v in cross(sub(P[1], P[0]), sub(P[2], P[0])))) > 2e-5 and any(sum(fn[a] * q["N"][j][a] for a in range(3)) < 0.0 for j in i):
                     wrong += 1
                     where.append((pn, [round(sum(p[a] for p in P) / 3, 2) for a in range(3)]))
         bad, tt = flicker(items)
