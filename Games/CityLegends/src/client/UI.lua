@@ -556,12 +556,12 @@ function UI.buildTouchControls()
 		nitroBtn.Visible = on
 	end
 	-- (2026-11-08) the manual gearbox on a phone: shift paddles, down and up (shown while it's sequential)
-	local shiftDown = touchButton(right, "ShiftDown", at(4, 152), UDim2.fromOffset(54, 46), "tile", function()
+	local shiftDown = touchButton(right, "ShiftDown", at(4, 168), UDim2.fromOffset(54, 46), "tile", function()
 		if UI.onShift then
 			UI.onShift(-1)
 		end
 	end, noop)
-	local shiftUp = touchButton(right, "ShiftUp", at(64, 152), UDim2.fromOffset(54, 46), "tile", function()
+	local shiftUp = touchButton(right, "ShiftUp", at(64, 168), UDim2.fromOffset(54, 46), "tile", function()
 		if UI.onShift then
 			UI.onShift(1)
 		end

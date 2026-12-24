@@ -406,6 +406,7 @@ local T: { [string]: { any } } = {
 	["drive.battery"] = { "Battery empty", "ဘက်ထရီ ကုန်ပြီ" },
 	["drive.electric"] = { "Electric: one gear, just drive", "လျှပ်စစ်ကား: ဂီယာ တစ်ခုတည်း၊ မောင်းရုံပဲ" },
 	["drive.automatic"] = { "Automatic: press M for sequential (Q / E)", "Auto: sequential အတွက် M နှိပ်ပါ (Q / E)" },
+	["drive.manualTouch"] = { "Manual: shift with the arrows", "Manual: မြှားတွေနဲ့ ဂီယာ ပြောင်းပါ" },
 	["drive.sequential"] = { "Sequential: Q / E to shift", "Sequential: ဂီယာ ပြောင်းရန် Q / E" },
 	["drive.handbrakeOn"] = { "Handbrake on", "လက်ဘရိတ် ဆွဲထား" },
 	["drive.handbrakeOff"] = { "Handbrake off", "လက်ဘရိတ် ချထား" },

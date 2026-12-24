@@ -1795,7 +1795,7 @@ local function carKey(s: State, key: Enum.KeyCode)
 			if Driving.onGearboxChanged then
 				Driving.onGearboxChanged(mode)
 			end
-			UI.toast(if mode == "Manual" then "Sequential: Q / E to shift" else "Automatic")
+			UI.toast(if mode ~= "Manual" then "Automatic" elseif UI.isTouch then "Manual: shift with the arrows" else "Sequential: Q / E to shift")
 		end
 	elseif key == Enum.KeyCode.P and not UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
 		-- (Shift + P is the free camera, PhotoMode)
@@ -1838,7 +1838,7 @@ function Driving.lampRelease()
 	local mode = CarLamps.release()
 	if mode and state and state.lamps then
 		UI.setLampMode(mode)
-		UI.toast("Lights: " .. LAMP_MODES[mode])
+		UI.toast(if mode == "off" then "Lights off" else "Lights: " .. LAMP_MODES[mode])
 	end
 end
 
