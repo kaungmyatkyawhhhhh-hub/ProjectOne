@@ -269,11 +269,14 @@ end
 -- highway lanes are few but very long, so a plain random pick rarely lands near a driver out there
 -- (city cars and highway cars keep to their own lanes when placed: fewer cars in the city's
 -- streets, and well spaced cars on the highways to split and race past; owner, 2026-10-29)
-local laneBox: { [CityLayout.Segment]: { Vector3 } } = {}
+-- (24 Dec, phone memory) worked out when asked: a stored pair for each of the ~176,000 pieces was ~20 MB
+local function laneBox(seg: CityLayout.Segment): (Vector3, Vector3)
+	local a, b, c = seg.p0, seg.p1, seg.p2
+	return a:Min(b):Min(c), a:Max(b):Max(c)
+end
 local cityLanes: { CityLayout.Segment } = {}
 local highwayLanes: { CityLayout.Segment } = {}
 for _, seg in graph.lanes do
-	laneBox[seg] = { seg.p0:Min(seg.p1):Min(seg.p2), seg.p0:Max(seg.p1):Max(seg.p2) }
 	if not seg.private then
 		table.insert(if seg.speedK >= Config.City.HighwaySpeedK - 0.01 then highwayLanes else cityLanes, seg)
 	end
@@ -291,7 +294,6 @@ if workspace:FindFirstChild("Riviera") or Config.mapRoot() then
 	local riv = RivieraTraffic.build()
 	if riv then
 		for _, seg in riv.lanes do
-			laneBox[seg] = { seg.p0:Min(seg.p1):Min(seg.p2), seg.p0:Max(seg.p1):Max(seg.p2) }
 			if Config.isYangon1to1At(seg.p0) then
 				(seg :: any).oneToOne = true
 			end
@@ -315,9 +317,9 @@ local function gridOf(lanes: { CityLayout.Segment })
 	end
 	g = { n = #lanes, cells = {} }
 	for _, seg in lanes do
-		local b = laneBox[seg]
-		for cx = math.floor(b[1].X / GRID), math.floor(b[2].X / GRID) do
-			for cz = math.floor(b[1].Z / GRID), math.floor(b[2].Z / GRID) do
+		local lo, hi = laneBox(seg)
+		for cx = math.floor(lo.X / GRID), math.floor(hi.X / GRID) do
+			for cz = math.floor(lo.Z / GRID), math.floor(hi.Z / GRID) do
 				local k = cx * 100003 + cz
 				local cell = g.cells[k]
 				if not cell then
@@ -342,9 +344,9 @@ local function lanesNear(lanes: { CityLayout.Segment }, center: Vector3, maxDist
 				for _, seg in cell do
 					if seen[seg] ~= stamp then
 						seen[seg] = stamp
-						local b = laneBox[seg]
-						local dx = math.max(b[1].X - center.X, 0, center.X - b[2].X)
-						local dz = math.max(b[1].Z - center.Z, 0, center.Z - b[2].Z)
+						local lo, hi = laneBox(seg)
+						local dx = math.max(lo.X - center.X, 0, center.X - hi.X)
+						local dz = math.max(lo.Z - center.Z, 0, center.Z - hi.Z)
 						if dx * dx + dz * dz <= maxDist * maxDist then
 							table.insert(nearby, seg)
 						end
@@ -377,6 +379,9 @@ local function areaPool(lanes: { CityLayout.Segment }): { CityLayout.Segment }
 			if ((seg :: any).oneToOne == true) == want then
 				table.insert(pool, seg)
 			end
+		end
+		if #pool == #lanes then
+			pool = lanes -- (every lane is in this area: no second copy of the list)
 		end
 		byArea[want] = pool
 	end
@@ -2431,8 +2436,8 @@ function Traffic.laneAt(pos: Vector3, r: number, dy: number): boolean
 	for _, lanes in { cityLanes, highwayLanes } do
 		if #lanes > 0 then
 			for _, seg in lanesNear(lanes, pos, r) do
-				local b = laneBox[seg]
-				if pos.Y >= b[1].Y - dy and pos.Y <= b[2].Y + dy then
+				local lo, hi = laneBox(seg)
+				if pos.Y >= lo.Y - dy and pos.Y <= hi.Y + dy then
 					return true
 				end
 			end
