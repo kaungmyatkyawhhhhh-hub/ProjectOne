@@ -67,8 +67,8 @@ local money = UI.formatCash
 ---------------------------------------------------------------------
 local ACCENT = "blue"
 local INK, WHITE, GREEN = Pack.INK, Pack.WHITE, Pack.MONEY
-local GREY = Color3.fromRGB(200, 205, 218)
-local DIM = Color3.fromRGB(162, 169, 186) -- what can't be had now
+local GREY = Color3.fromRGB(196, 201, 207)
+local DIM = Color3.fromRGB(150, 155, 162) -- what can't be had now
 local RED = K.RED
 local ORANGE = Color3.fromRGB(255, 180, 96) -- (the crates' colour)
 local LEFT, RIGHT, CENTER = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
@@ -370,7 +370,7 @@ end
 -- the screen
 ---------------------------------------------------------------------
 local ROW_LOOK = { Pack.LOOK.grey[1], Pack.LOOK.grey[2], WHITE, 1 } -- (no rays: a row is too flat for them)
-local ROW_LOCKED = { Color3.fromRGB(43, 49, 66), Color3.fromRGB(25, 28, 39), WHITE, 1 }
+local ROW_LOCKED = { Color3.fromRGB(38, 41, 46), Color3.fromRGB(26, 28, 32), WHITE, 1 }
 
 local function build(root: Frame)
 	local s = st :: State

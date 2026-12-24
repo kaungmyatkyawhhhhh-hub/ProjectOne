@@ -31,7 +31,7 @@ local new, text = Pack.new, Pack.text
 local LEFT, RIGHT, TOP = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextYAlignment.Top
 
 -- (plain values and small headings; gold is only for money, legendary and crates)
-local SOFT = Color3.fromRGB(200, 210, 232)
+local SOFT = Color3.fromRGB(196, 201, 207)
 
 local function q(pc: number, ph: number): number
 	return if PHONE then ph else pc
@@ -299,7 +299,6 @@ end
 -- JOBS
 ---------------------------------------------------------------------
 local JOB_ICON = { delivery = "parcel", taxi = "cars", bus = "bus", police = "star", tea = "cup", fuel = "fuel", dealer = "key", mall = "bag" }
-local JOB_LOOK = { delivery = "amber", taxi = "cyan", bus = "blue", police = "violet", tea = "green", fuel = "red", dealer = "grey", mall = "violet" }
 
 function MenuPages.jobs(M: any)
 	local win = M.window("JOBS")
@@ -318,8 +317,7 @@ function MenuPages.jobs(M: any)
 	local tall = #J.List <= 4
 	local small = if PHONE and win.w < 690 then 16 else 0 -- (a narrow phone: a smaller drawing, more room for the words)
 	for k, job in J.List do
-		local look = JOB_LOOK[job.id] or "grey"
-		local b = Pack.card(Pack.LOOK[if look == "gold" then "amber" else look], cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
+		local b = Pack.card(Pack.LOOK.grey, cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
 		b.Name = job.id
 		b.Parent = win.page
 		local title, rankLine, payLine, whereLine, whatLine

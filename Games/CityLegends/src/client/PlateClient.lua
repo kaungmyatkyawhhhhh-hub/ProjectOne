@@ -92,7 +92,7 @@ function PlateClient.open()
 	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close, { Accent = "blue", Icon = "plate" })
 	Pack.side(win)
 	local panel, sub = win.card, win.sub
-	local GREY = Color3.fromRGB(190, 196, 210)
+	local GREY = Color3.fromRGB(196, 201, 207)
 	local LEFT = Enum.TextXAlignment.Left
 	local list = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(18, 76),
@@ -240,7 +240,7 @@ function PlateClient.open()
 			-- CLAIM is green, CHECK is dark
 			local function claimLook(words: string, ready: boolean)
 				Pack.paint(claimBtn, if ready then "green" else "dark") -- (dark = CHECK, the second choice)
-				claimWord.TextColor3 = if ready then Pack.WHITE else Color3.fromRGB(200, 205, 218)
+				claimWord.TextColor3 = if ready then Pack.WHITE else Color3.fromRGB(196, 201, 207)
 				claimWord.Text = words
 			end
 			local want: string? = nil

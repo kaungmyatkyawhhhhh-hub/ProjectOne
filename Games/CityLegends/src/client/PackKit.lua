@@ -648,17 +648,16 @@ function PackKit.look(light: Color3): { any }
 	return { rgb(58, 62, 69), rgb(27, 29, 33):Lerp(light, 0.1), light, 0, rgb(42, 45, 51):Lerp(light, 0.03) }
 end
 PackKit.LOOK = {
-	gold = PackKit.look(rgb(222, 182, 104)),
-	amber = PackKit.look(rgb(208, 134, 72)),
-	red = PackKit.look(rgb(214, 92, 86)),
 	grey = PackKit.look(rgb(150, 158, 168)),
-	blue = PackKit.look(rgb(104, 152, 196)),
-	green = PackKit.look(rgb(110, 184, 118)),
-	violet = PackKit.look(rgb(154, 128, 200)),
-	cyan = PackKit.look(rgb(112, 170, 180)),
-	pink = PackKit.look(rgb(190, 130, 160)),
+	gold = PackKit.look(rgb(222, 182, 104)), -- the featured one
+	green = PackKit.look(rgb(110, 184, 118)), -- done, yours
+	cyan = PackKit.look(rgb(236, 240, 244)), -- the next one
 	dark = { rgb(48, 51, 57), rgb(30, 32, 36), rgb(255, 255, 255), 1, rgb(38, 41, 46) },
 } :: { [string]: { any } }
+-- (one accent: the screens' other card colours are the same grey glass)
+for _, name in { "amber", "red", "blue", "violet", "pink" } do
+	PackKit.LOOK[name] = PackKit.LOOK.grey
+end
 -- its content goes into the returned frame with ZIndex 3 or more; it may stick out over the edge (the drawn cars do)
 function PackKit.card(look: { any }, props: { [string]: any }, className: string?): any
 	local c = new(className or "Frame", { BackgroundTransparency = 1, BorderSizePixel = 0 })
@@ -673,7 +672,7 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 	if look[4] < 1 then
 		local line = if PackKit.phone then 2 else 4
 		local lit = new("Frame", { Name = "Lit", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.34), Parent = bg })
-		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.78), Parent = lit })
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.84), Parent = lit })
 		new("Frame", { Name = "Line", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, line), Parent = bg })
 	end
 	PackKit.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = c })
@@ -687,7 +686,6 @@ end
 ---------------------------------------------------------------------
 -- motions
 ---------------------------------------------------------------------
-local TILT = 0 -- how a title's icon stands
 local me = game:GetService("Players").LocalPlayer
 local BACK = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local function calm(): boolean
@@ -1206,10 +1204,6 @@ function PackKit.pop(win: any, mover: any?)
 	if calm() then
 		return
 	end
-	if win.icon then
-		win.icon.Rotation = -200
-		play(win.icon, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.1), { Rotation = TILT })
-	end
 	if glass and os.clock() - glass.born < 0.1 then
 		return
 	end
@@ -1394,7 +1388,7 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	local kind = props.Icon or head[2]
 	if kind and ICON[kind] then
 		local d = WIN.bh * 0.5
-		icon = PackKit.icon(kind, d, { AnchorPoint = Vector2.new(0.5, 0.5), Rotation = TILT, Position = UDim2.fromOffset(pad + d * 0.46, WIN.bh * 0.45), ZIndex = 3, Parent = win })
+		icon = PackKit.icon(kind, d, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pad + d * 0.46, WIN.bh * 0.45), ZIndex = 3, Parent = win })
 		pad += math.floor(d * 1.35)
 	end
 	local tw = math.min(math.floor(#title * WIN.text * 0.64 + WIN.bh * 0.3), w - pad - math.floor(WIN.bh * 1.24)) -- (never under the X)

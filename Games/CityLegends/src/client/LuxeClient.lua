@@ -31,16 +31,8 @@ local camera = workspace.CurrentCamera
 
 local LuxeClient = {}
 
-local C = {
-	bg = Color3.fromRGB(10, 9, 12),
-	card = Color3.fromRGB(22, 20, 26),
-	cardHi = Color3.fromRGB(32, 28, 36),
-	stroke = Color3.fromRGB(70, 58, 40),
-	gold = Color3.fromRGB(232, 190, 96),
-	text = Color3.fromRGB(240, 236, 228),
-	sub = Color3.fromRGB(150, 142, 130),
-	green = Color3.fromRGB(74, 222, 128),
-}
+local GOLD = Pack.GOLD
+local GREY = Color3.fromRGB(196, 201, 207)
 local SLOT_NAMES = { Neck = "NECKLACES", Wrist = "WATCHES", Hand = "RINGS", Ears = "EARRINGS", Eyes = "SHADES", Head = "CROWNS" }
 
 type State = { vip: number, owned: { string }, worn: { [string]: string }, discount: number }
@@ -70,44 +62,6 @@ local function new(className: string, props: { [string]: any }?, children: { Ins
 	end
 	return inst
 end
-local function corner(r: number): UICorner
-	return new("UICorner", { CornerRadius = UDim.new(0, math.min(r, 2)) })
-end
-local function stroke(color: Color3, t: number?, tr: number?): UIStroke
-	return new("UIStroke", { Color = color, Thickness = t or 1, Transparency = tr or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-end
-local function label(props: { [string]: any }): TextLabel
-	local base = {
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = C.text,
-		TextSize = 14,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Text = "",
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	return new("TextLabel", base)
-end
-local function button(props: { [string]: any }): TextButton
-	local base = {
-		AutoButtonColor = true,
-		BackgroundColor3 = C.gold,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = Color3.fromRGB(24, 18, 8),
-		TextSize = 14,
-		Text = "",
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	local b = new("TextButton", base)
-	corner(8).Parent = b
-	return b
-end
-
 local function cash(): number
 	local stats = player:FindFirstChild("leaderstats")
 	local v = stats and stats:FindFirstChild("Cash")
@@ -169,19 +123,20 @@ end
 ---------------------------------------------------------------------
 local function preview(parent: Instance, it: Flex.Item)
 	local vp = new("ViewportFrame", {
-		BackgroundColor3 = Color3.fromRGB(16, 14, 20),
-		Size = UDim2.new(1, -12, 0, 110),
-		Position = UDim2.fromOffset(6, 6),
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -12, 0, 98),
+		Position = UDim2.fromOffset(6, 4),
+		ZIndex = 3,
 		Ambient = Color3.fromRGB(150, 140, 130),
 		LightColor = Color3.fromRGB(255, 240, 220),
 		LightDirection = Vector3.new(-0.4, -1, -0.6),
 		Parent = parent,
-	}, { corner(10) })
+	})
 	local world = Instance.new("Model")
 	-- what it sits on: a bust, a head, a wrist
 	local size: Vector3
 	local stand = Instance.new("Part")
-	stand.Color = Color3.fromRGB(26, 22, 34)
+	stand.Color = Color3.fromRGB(30, 31, 34)
 	stand.Material = Enum.Material.Fabric
 	stand.Anchored = true
 	if it.slot == "Neck" then
@@ -216,10 +171,8 @@ end
 local shopSlot = "Neck"
 
 local function openShop()
-	local _, body, cashLabel = window("MYANMAR GEMS MUSEUM", if (state.discount or 0) > 0 then string.format("The collection  ·  your VIP card takes %d%% off", math.floor(state.discount * 100 + 0.5)) else "The collection  ·  VIP members pay less (VIP desk, press R)", C.gold)
-	local tabs = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 132, 1, 0), Parent = body }, {
-		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-	})
+	local _, body, cashLabel = window("MYANMAR GEMS MUSEUM", if (state.discount or 0) > 0 then string.format("The collection  ·  your VIP card takes %d%% off", math.floor(state.discount * 100 + 0.5)) else "The collection  ·  VIP members pay less (VIP desk, press R)", GOLD, nil, { Icon = "gem" })
+	local tabs = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 132, 1, 0), Parent = body })
 	local list = new("ScrollingFrame", {
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(144, 0),
@@ -231,7 +184,7 @@ local function openShop()
 		BorderSizePixel = 0,
 		Parent = body,
 	}, {
-		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -14, 0, 206), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
+		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -10, 0, 200), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 
 	local renderCards: () -> ()
@@ -247,7 +200,7 @@ local function openShop()
 		end
 		if res.ok then
 			if what == "buy" then
-				UI.toast("Bought for " .. UI.formatCash(res.cost or 0) .. ": you're wearing it", C.gold)
+				UI.toast("Bought for " .. UI.formatCash(res.cost or 0) .. ": you're wearing it", GOLD)
 				Audio.cutUp(3, "FLEX")
 			end
 		elseif res.message then
@@ -272,57 +225,46 @@ local function openShop()
 			order += 1
 			local owned = ownedSet[it.id] == true
 			local wearing = state.worn and state.worn[it.slot] == it.id
-			local card = new("Frame", { BackgroundColor3 = C.card, LayoutOrder = order, Parent = list }, { corner(12), stroke(if wearing then C.gold else C.stroke, if wearing then 2 else 1) })
+			local card = Pack.card(if wearing then Pack.LOOK.gold else Pack.LOOK.grey, { Name = it.id, LayoutOrder = order, Parent = list })
 			preview(card, it)
-			label({ Text = it.name, Position = UDim2.fromOffset(10, 122), Size = UDim2.new(1, -20, 0, 18), TextSize = 13, Parent = card })
-			local price = priceOf(it)
-			label({
-				Text = if owned then "IN YOUR COLLECTION" else UI.formatCash(price),
-				Font = Enum.Font.GothamBlack,
-				TextColor3 = if owned then C.green else C.gold,
-				TextSize = 13,
-				Position = UDim2.fromOffset(10, 142),
-				Size = UDim2.new(1, -20, 0, 16),
-				Parent = card,
-			})
-			if not owned and price < it.price then
-				label({ Text = UI.formatCash(it.price), Font = Enum.Font.GothamBlack, TextColor3 = C.sub, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.fromOffset(10, 142), Size = UDim2.new(1, -20, 0, 16), Parent = card })
-			end
-			local b = button({ Position = UDim2.new(0, 10, 1, -40), Size = UDim2.new(1, -20, 0, 30), Parent = card })
-			if wearing then
-				b.Text = "TAKE OFF"
-				b.BackgroundColor3 = C.cardHi
-				b.TextColor3 = C.text
-				b.Activated:Connect(function()
-					act("remove", it.slot)
-				end)
-			elseif owned then
-				b.Text = "WEAR"
-				b.Activated:Connect(function()
-					act("wear", it.id)
-				end)
-			else
-				b.Text = "BUY"
-				if cash() < price then
-					b.BackgroundColor3 = Color3.fromRGB(70, 60, 44)
-					b.TextColor3 = C.sub
+			local function line(words: string, y: number, h: number, size: number, props: { [string]: any })
+				local t = Pack.text(words, size, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, y), Size = UDim2.new(1, -20, 0, h), ZIndex = 4, Parent = card })
+				for k, v in props do
+					t[k] = v
 				end
-				b.Activated:Connect(function()
-					act("buy", it.id)
-				end)
+				Pack.fitLine(t, function()
+					return size
+				end, 9)
 			end
+			line(it.name, 102, 20, 15, { Name = "Title" })
+			local price = priceOf(it)
+			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), 122, 18, 14, { Name = "Price", TextColor3 = if owned then GREY else Pack.MONEY })
+			if not owned and price < it.price then
+				line("<s>" .. UI.formatCash(it.price) .. "</s>", 122, 18, 11, { Name = "Was", RichText = true, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Right })
+			end
+			local short = not owned and cash() < price
+			local b = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 46), ZIndex = 4, Parent = card })
+			b.Activated:Connect(function()
+				if wearing then
+					act("remove", it.slot)
+				else
+					act(if owned then "wear" else "buy", it.id)
+				end
+			end)
 		end
 	end
 
-	local tabButtons: { [string]: TextButton } = {}
+	local tabButtons: { [string]: any } = {}
 	local function paintTabs()
 		for slot, b in tabButtons do
-			b.BackgroundColor3 = if slot == shopSlot then C.gold else C.card
-			b.TextColor3 = if slot == shopSlot then Color3.fromRGB(24, 18, 8) else C.text
+			Pack.paint(b, if slot == shopSlot then "pick" else "dark")
 		end
 	end
 	for k, slot in L.Slots do
-		local b = button({ Text = SLOT_NAMES[slot] or slot, LayoutOrder = k, Size = UDim2.new(1, 0, 0, 38), TextSize = 13, Parent = tabs })
+		local b, word = Pack.button("dark", SLOT_NAMES[slot] or slot, 13.5, { Name = "Slot_" .. slot, Position = UDim2.fromOffset(0, (k - 1) * 51), Size = UDim2.new(1, 0, 0, 45), Parent = tabs })
+		Pack.fitLine(word, function()
+			return 13.5
+		end, 9)
 		tabButtons[slot] = b
 		b.Activated:Connect(function()
 			shopSlot = slot
@@ -342,11 +284,11 @@ end
 local CARD_ART = "rbxassetid://106772548003250" -- cards.png (24 Dec, approved)
 local CARD_CELL = Vector2.new(512, 341)
 local CARD_FACE = Vector2.new(474, 288.8) -- the metal in its cell, in the middle (cards.py prints it)
--- ink = the engraved letters, lip = the lit edge under them, glow = the soft light behind the card, panel = PackKit.card's look
+-- ink = the engraved letters, lip = the lit edge under them, glow = the soft light behind the card
 local CARD_LOOK = {
-	{ ink = Color3.fromRGB(74, 42, 4), lip = Color3.fromRGB(255, 236, 178), glow = Color3.fromRGB(255, 196, 84), panel = { Color3.fromRGB(66, 52, 28), Color3.fromRGB(20, 17, 13), Color3.fromRGB(255, 201, 63), 0.88 } },
-	{ ink = Color3.fromRGB(34, 42, 56), lip = Color3.fromRGB(246, 251, 255), glow = Color3.fromRGB(190, 218, 255), panel = { Color3.fromRGB(56, 70, 94), Color3.fromRGB(17, 20, 28), Color3.fromRGB(214, 232, 255), 0.86 } },
-	{ ink = Color3.fromRGB(250, 214, 134), lip = Color3.fromRGB(0, 0, 0), glow = Color3.fromRGB(255, 176, 96), panel = { Color3.fromRGB(78, 38, 104), Color3.fromRGB(16, 9, 22), Color3.fromRGB(255, 200, 110), 0.8 } },
+	{ ink = Color3.fromRGB(74, 42, 4), lip = Color3.fromRGB(255, 236, 178), glow = Color3.fromRGB(255, 196, 84) },
+	{ ink = Color3.fromRGB(34, 42, 56), lip = Color3.fromRGB(246, 251, 255), glow = Color3.fromRGB(190, 218, 255) },
+	{ ink = Color3.fromRGB(250, 214, 134), lip = Color3.fromRGB(0, 0, 0), glow = Color3.fromRGB(255, 176, 96) },
 }
 local vipBusy = false -- (a fast double tap, or the desk closed and opened again while the server answers: one purchase)
 
@@ -375,7 +317,7 @@ local function openVip()
 		local current = L.Vip[mine]
 		for k, tier in L.Vip do
 			local look = CARD_LOOK[k] or CARD_LOOK[1]
-			local col = Pack.card(look.panel, { Name = "Tier" .. k, Position = UDim2.fromOffset((k - 1) * (colW + gap), rise), Size = UDim2.new(0, colW, 1, -rise - foot), Parent = body })
+			local col = Pack.card(Pack.look(look.glow), { Name = "Tier" .. k, Position = UDim2.fromOffset((k - 1) * (colW + gap), rise), Size = UDim2.new(0, colW, 1, -rise - foot), Parent = body })
 			-- the soft light behind the card (the street lamps' glow picture: it is loaded already)
 			new("ImageLabel", {
 				Name = "Glow",
@@ -454,7 +396,7 @@ local function openVip()
 			local words = if mine == tier.id then "YOUR CARD" elseif have then "INCLUDED" else (if current then "UPGRADE  " else "BUY ") .. UI.formatCash(cost)
 			local b, word = Pack.button(if have or short then "off" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 47 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
 			if have or short then
-				word.TextColor3 = if mine == tier.id then look.glow else Color3.fromRGB(176, 182, 196)
+				word.TextColor3 = if mine == tier.id then look.glow else GREY
 			end
 			Pack.fitLine(word, function()
 				return 18

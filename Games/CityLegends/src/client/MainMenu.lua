@@ -401,7 +401,7 @@ local function venueIcon(parent: Instance, kind: string, size: number): ImageBut
 	local k = k2 or table.find(MenuArt.venues, kind) or 1
 	local b: ImageButton = new("ImageButton", {
 		AutoButtonColor = false,
-		BackgroundColor3 = ICON_COLOR[kind] or Color3.fromRGB(110, 122, 150),
+		BackgroundColor3 = (ICON_COLOR[kind] or Color3.fromRGB(110, 116, 124)):Lerp(Pack.DARK, 0.5), -- (dull: the white sign reads, the map stays calm)
 		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(size, size),
@@ -700,7 +700,7 @@ local function openWorldMap()
 		press(b, function()
 			show[key] = not show[key]
 			Pack.paint(b, if show[key] then "pick" else "dark")
-			word.TextColor3 = if show[key] then WHITE else Color3.fromRGB(170, 178, 196)
+			word.TextColor3 = if show[key] then WHITE else Color3.fromRGB(176, 181, 188)
 			redraw()
 		end, 0.05)
 	end
@@ -806,7 +806,7 @@ fillSettings = function(w: any, cat: string): Frame
 			return nil
 		end
 		order += 1
-		local r = new("Frame", { Name = "Row", BackgroundColor3 = Color3.fromRGB(46, 52, 70), BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromOffset(rowW, rowH), LayoutOrder = order, Parent = list })
+		local r = new("Frame", { Name = "Row", BackgroundColor3 = Color3.fromRGB(52, 55, 61), BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromOffset(rowW, rowH), LayoutOrder = order, Parent = list })
 		text(label, q(25, 13.5), q(7, 3.6), { Name = "Label", TextXAlignment = LEFT, TextWrapped = true, Position = UDim2.fromOffset(q(18, 9), 0), Size = UDim2.new(1, -q(490, 250), 1, 0), Parent = r })
 		return r
 	end

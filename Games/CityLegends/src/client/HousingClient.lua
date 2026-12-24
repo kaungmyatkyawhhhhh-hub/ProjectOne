@@ -35,7 +35,7 @@ local Theme = Config.Theme
 local H = Config.Houses
 local kit = UI.kit
 local new, button, stroke = kit.new, kit.button, kit.stroke
-local GREY = Color3.fromRGB(190, 196, 210)
+local GREY = Color3.fromRGB(196, 201, 207)
 
 -- (24 Dec) everything here is drawn by PackKit. A line that wraps, or (one = true) gets smaller instead of being cut
 local function say(parent: Instance, words: string, size: number, props: { [string]: any }, one: boolean?): any
@@ -448,7 +448,7 @@ function HousingClient.openCatalog(focus: string?)
 			line(TIER_NAME[d.tier], q(22, 12), q(5, 3), { TextColor3 = tierInk(d.tier), TextXAlignment = LEFT, Position = UDim2.fromOffset(q(20, 11), q(54, 28)), Size = UDim2.fromOffset(q(64, 34), q(30, 16)), ZIndex = 3, Parent = row })
 			line(string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), q(22, 11.5), 0, { TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(q(90, 48), q(54, 28)), Size = UDim2.new(0.7, -q(90, 48), 0, q(30, 16)), ZIndex = 3, Parent = row })
 			local right = if owned[d.id] then "OWNED" elseif level < d.level then "LVL " .. d.level else short(d.price)
-			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then Color3.fromRGB(200, 205, 218) elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
+			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then Color3.fromRGB(196, 201, 207) elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
 			row.Activated:Connect(function()
 				show(d.id)
 			end)

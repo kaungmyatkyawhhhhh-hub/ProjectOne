@@ -45,7 +45,7 @@ local camera = workspace.CurrentCamera
 local ChauffeurClient = {}
 
 local GOLD = Color3.fromRGB(214, 178, 98)
-local GREY = Color3.fromRGB(190, 196, 210)
+local GREY = Color3.fromRGB(196, 201, 207)
 
 local remotes: Folder
 local callRemote: RemoteFunction

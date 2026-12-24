@@ -248,7 +248,7 @@ local function openPanel(plotId: string)
 		assign("")
 	end)
 	for k, id in owned do
-		local b = row(right, k, if Cars.get(id).Tier == "High" then "★" else "•", carName(id), if Cars.get(id).Tier == "High" then Pack.GOLD else Color3.fromRGB(200, 205, 218))
+		local b = row(right, k, if Cars.get(id).Tier == "High" then "★" else "•", carName(id), if Cars.get(id).Tier == "High" then Pack.GOLD else Color3.fromRGB(196, 201, 207))
 		b.Activated:Connect(function()
 			assign(id)
 		end)

@@ -177,7 +177,7 @@ local function q(pc: number, ph: number): number
 	return if Pack.phone then ph else pc
 end
 local LEFT, RIGHT, CENTER = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
-local GREY = Color3.fromRGB(190, 196, 210)
+local GREY = Color3.fromRGB(196, 201, 207)
 local BTN = q(84, 44) -- the button along the bottom of a page
 local ROW, ROW_GAP = q(92, 48), q(12, 6)
 local bodyW, bodyH = 0, 0 -- the room a page has (set when the screen opens)

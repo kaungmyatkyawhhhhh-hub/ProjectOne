@@ -31,7 +31,7 @@ local new = Pack.new
 local MarketUI = {}
 MarketUI.isOpen = false
 
-local GREY = Color3.fromRGB(200, 205, 218)
+local GREY = Color3.fromRGB(196, 201, 207)
 local UP, DOWN = Pack.MONEY, Color3.fromRGB(255, 112, 112) -- a price that rose / fell
 local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local HOLD = 0.7 -- seconds to hold BUY for a lowball

@@ -164,7 +164,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		do
 			local cell = new("Frame", { Name = "Stat", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad + (i - 1) * (col + gap), statY), Size = UDim2.fromOffset(col, q(60, 34)), ZIndex = 4, Parent = big })
 			line(cell, s[2], q(24, 13), 0, 0, { Name = "Value", TextXAlignment = RIGHT })
-			shrink(line(cell, s[1], q(20, 11.5), 0, q(3, 1), { Name = "Label", TextColor3 = Color3.fromRGB(200, 205, 218), Size = UDim2.new(0.46, 0, 0, q(28, 16)) }))
+			shrink(line(cell, s[1], q(20, 11.5), 0, q(3, 1), { Name = "Label", TextColor3 = Color3.fromRGB(196, 201, 207), Size = UDim2.new(0.46, 0, 0, q(28, 16)) }))
 			local _, fill = Pack.bar({ Position = UDim2.fromOffset(0, q(40, 22)), Size = UDim2.new(1, 0, 0, q(14, 7)), ZIndex = 4, Parent = cell })
 			fill.Size = UDim2.fromScale(math.clamp(s[3], 0.05, 1), 1)
 			fill.ZIndex = 4
@@ -209,7 +209,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local room = UDim2.new(1, -px * 2 - badge.Size.X.Offset - q(12, 6), 0, q(38, 20))
 		shrink(line(row, car.spec.Name, q(27, 14.5), px, if car.info then q(12, 6) else q(27, 15), { Size = room }))
 		if car.info then
-			line(row, "LV " .. car.info.level, q(20, 11.5), px, q(50, 27), { TextColor3 = Color3.fromRGB(200, 205, 218), Size = room })
+			line(row, "LV " .. car.info.level, q(20, 11.5), px, q(50, 27), { TextColor3 = Color3.fromRGB(196, 201, 207), Size = room })
 		end
 		row.Activated:Connect(function()
 			Audio.click()
