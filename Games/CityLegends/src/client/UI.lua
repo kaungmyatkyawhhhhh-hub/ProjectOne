@@ -446,6 +446,16 @@ function UI.buildTouchControls()
 				onUp()
 			end
 		end)
+		-- Studio hook: attribute TestPress true / false = a finger down / up (a test can't make a real touch)
+		if RunService:IsStudio() then
+			b:GetAttributeChangedSignal("TestPress"):Connect(function()
+				if b:GetAttribute("TestPress") then
+					onDown()
+				else
+					onUp()
+				end
+			end)
+		end
 		return b, word
 	end
 	-- (2026-11-26) on foot: the SPRINT button left of Roblox's jump button (a tap toggles it;
