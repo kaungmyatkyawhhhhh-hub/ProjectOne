@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, v4902 (saved, not published): you in full view in Body and Poses (gui-modern)
+- **Decision:** a window that shows your real character uses `ClearShot.Follow`. On a short screen the boost row hides when there is no room under the card.
+- **Reason:** every new player ends the tutorial beside a cable machine, and Body showed only its weights.
+- **Where:** `UI/ClearShot`, `StatsClient` startShowcase, `UI/IconMenus/Poses`, `NpcLookClient` (attribute OutOfView), `ActiveBoostsClient`.
+- **Checked:** `Progress/2026-12-25 Calendar, Poses and Gym Buddy card v4890.md`, last part.
+- **Don't:** write a new camera or a new way to hide people for the next window.
+
 ## 25 Dec 2026, v4896 (saved, not published): two small menu faults (gui-modern)
 - **Decision:** pose words hide while any window is open; a goal that costs coins shows the coins in its bar. The Poses camera change waits for the first update.
 - **Reason:** the words covered days 22 and 23 of the calendar; "600 / 600 coins" stood over a bar at 38%.

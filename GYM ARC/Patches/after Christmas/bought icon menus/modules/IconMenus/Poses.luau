@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local M = require(script.Parent)
 local Glow = require(script.Parent.Parent.Glow)
+local ClearShot = require(script.Parent.Parent.ClearShot)
 local C = M.Color
 local Poses = {}
 Poses.Look = { FrontDoubleBiceps = { C.Purple, "bolt" }, FrontLatSpread = { C.Blue, "wing" }, SideChest = { C.Red, "shield" }, AbsAndThigh = { C.Purple, "fire" },
@@ -13,49 +14,8 @@ local WAIT = 1.05 -- (the server takes one pose a second: a faster tap waits its
 
 ------------------------------------------------------------------ the camera
 local player = Players.LocalPlayer
-local cam = nil -- { type, cframe, dir, size, conn }
+local cam = nil -- { type, cframe, dir, size, follow, conn }
 local function rootOf(character: Model?): BasePart? return character and character:FindFirstChild("HumanoidRootPart") :: any end
--- how far the way from `from` to `to` is free. thick = a wide look that counts people too (to pick a side); else people do not count: they are out of the picture (clear)
-local function free(character: Model, from: Vector3, to: Vector3, thick: boolean?): number
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local skip: { Instance } = { character }
-	for _ = 1, 8 do
-		params.FilterDescendantsInstances = skip
-		local hit = if thick then workspace:Spherecast(from, 1.4, to - from, params) else workspace:Raycast(from, to - from, params)
-		if not hit then return (to - from).Magnitude end
-		local model = hit.Instance:FindFirstAncestorOfClass("Model")
-		if not thick and model and model:FindFirstChildOfClass("Humanoid") then table.insert(skip, model)
-		elseif hit.Instance.Transparency > 0.9 then table.insert(skip, hit.Instance)
-		else return hit.Distance end
-	end
-	return (to - from).Magnitude
-end
--- somebody between you and the camera (Coach Dex, a trainer, a friend) is not drawn on your screen while the window is open
-local hidden: { [Instance]: number } = {}
-local function clear(from: Vector3, to: Vector3, wide: number)
-	local params = OverlapParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character :: any }
-	local seen = {}
-	for _, part in ipairs(workspace:GetPartBoundsInBox(CFrame.lookAt((from + to) / 2, to), Vector3.new(wide, 9, (to - from).Magnitude + 2), params)) do
-		local model = part:FindFirstAncestorOfClass("Model")
-		while model and not model:FindFirstChildOfClass("Humanoid") do model = model:FindFirstAncestorOfClass("Model") end
-		if model and not seen[model] then
-			seen[model] = true
-			for _, item in ipairs(model:GetDescendants()) do
-				if item:IsA("BasePart") or item:IsA("Decal") then
-					hidden[item] = hidden[item] or (item :: any).LocalTransparencyModifier;
-					(item :: any).LocalTransparencyModifier = 1
-				end
-			end
-		end
-	end
-end
-local function unclear()
-	for item, was in pairs(hidden) do (item :: any).LocalTransparencyModifier = was end
-	table.clear(hidden)
-end
 -- where the camera stands: you fill the room left of the window (share = that room's part of the screen); while Coach Dex talks his box has the bottom of it
 local function view(share: number): CFrame?
 	local c = cam
@@ -67,7 +27,7 @@ local function view(share: number): CFrame?
 	local top, bottom = 0.14, if require(script.Parent.Parent.UIBus).TourRunning then 0.72 else 0.94
 	local far = math.max(c.size.Y / (2 * tall * (bottom - top)), c.size.X * 1.55 / (2 * wide * share)) + c.size.Z / 2
 	local target = root.Position + Vector3.new(0, c.size.Y * 0.03, 0)
-	far = math.max(math.min(far, free(player.Character :: Model, target, target + c.dir * (far + 1)) - 0.6), 3)
+	far = math.max(math.min(far, c.follow.free(target, target + c.dir * (far + 1)) - 0.6), 3)
 	local at = CFrame.lookAt(target + c.dir * far, target)
 	-- (turned a little to the right and up or down, so you stand in the middle of your room)
 	return CFrame.lookAt(at.Position, target + at.RightVector * far * wide * (1 - share) + Vector3.yAxis * far * tall * ((top + bottom) - 1))
@@ -82,7 +42,7 @@ function Poses.Hide()
 	if not was then return end
 	cam = nil
 	was.conn:Disconnect()
-	unclear()
+	was.follow.restore()
 	local camera = workspace.CurrentCamera
 	if camera and camera.CameraType == Enum.CameraType.Scriptable then
 		camera.CFrame = was.cframe
@@ -102,14 +62,16 @@ function Poses.Show(modal, share: () -> number): boolean
 	local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	flat = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(0, 0, -1)
 	local size = character:GetExtentsSize()
-	-- in front of you; a wall there = the side with the most room
-	local best, room = flat, 0
+	-- in front of you; a wall there = another side. A machine or person still in the way is not drawn on your screen while the window is open
+	local reach = size.Y * 1.3 + 4
+	local shots = {}
 	for _, turn in ipairs({ 0, 40, -40, 80, -80, 130, -130, 180 }) do
 		local dir = CFrame.fromAxisAngle(Vector3.yAxis, math.rad(turn)) * flat
-		local n = free(character, root.Position, root.Position + dir * (size.Y * 1.3 + 4), true)
-		if n > room + 0.5 then best, room = dir, n end
+		table.insert(shots, { eye = root.Position + dir * reach, dir = dir })
 	end
-	local before = { type = camera.CameraType, cframe = camera.CFrame, dir = best, size = size, name = false }
+	local follow = ClearShot.Follow(character, shots, reach)
+	local best = follow.shot.dir
+	local before = { type = camera.CameraType, cframe = camera.CFrame, dir = best, size = size, follow = follow, name = false }
 	cam = before
 	camera.CameraType = Enum.CameraType.Scriptable
 	face()
@@ -133,13 +95,14 @@ function Poses.Show(modal, share: () -> number): boolean
 		if not want then return end
 		if os.clock() - looked > 0.2 then
 			looked = os.clock()
-			clear((rootOf(player.Character) :: BasePart).Position + best * 1.5, want.Position, size.X * 2.4)
+			follow.step(want.Position)
 		end
 		local t = if still then 1 else math.clamp((os.clock() - began) / 0.45, 0, 1)
 		camera.CFrame = if t >= 1 then want else from:Lerp(want, 1 - (1 - t) ^ 2)
 	end)
 	return true
 end
+player.CharacterRemoving:Connect(Poses.Hide)
 
 ------------------------------------------------------------------ the window
 -- ctx: modal, list (Config/ShowOff.Emotes), use(id)
