@@ -22,7 +22,7 @@ local LOOK = {
 		-- Daily, Items, Poses
 		Day = "reward", LastDay = "best", Streak = "plain", Task = "train", AllTasks = "best", Week = "train", Snack = "train", Bars = "train", Ranks = "you", Picked = "plain", Pose = "you",
 		-- Shop (the keys of Config/Monetization; a key that is not here = money)
-		VIP = "best", DoubleGains = "train", Pumped = "train", AutoLift = "train", AutoGainsPack = "train", ServerBoost = "train", SuppLink = "train", ShakePack = "train", ExtraTrainer = "you", ExtraTrainer2 = "you",
+		VIP = "best", DoubleGains = "train", Pumped = "train", AutoLift = "train", AutoGainsPack = "train", ServerBoost = "train", LiftBoost2x = "train", EndlessStamina = "train", Supp_ElitePreWorkout_1 = "train", VipCoinsPack = "best", TrainerOwned = "you", SuppLink = "train", ShakePack = "train", ExtraTrainer = "you", ExtraTrainer2 = "you",
 		DnaToken = "you", DnaTokenPack = "you", DnaTokenPack10 = "you", StarterPack = "reward", PremiumPack = "best", XPass_Premium = "best",
 		-- Christmas
 		Prize = "reward", CanePack = "money", BigPass = "best", StarPresent = "best", Calendar = "reward", BigDay = "best",
