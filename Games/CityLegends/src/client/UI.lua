@@ -390,7 +390,8 @@ function UI.toast(text: string, color: Color3?)
 	Pack.hop(toast, 0.9)
 	local edge: any = toast:FindFirstChildOfClass("UIStroke")
 	edge.Transparency = 0
-	task.delay(2.2, function()
+	-- (24 Dec, kid check: long ones were gone before a 9-year-old had read them)
+	task.delay(math.clamp((utf8.len(text) or 30) / 12, 2.2, 5), function()
 		if my == toastToken then
 			tween(toast, 0.4, { TextTransparency = 1 })
 			tween(toastPlate, 0.4, { ImageTransparency = 1 })

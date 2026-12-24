@@ -26,7 +26,7 @@ local PAYLINK_GAP = 600 -- seconds between two Double Pay links
 local CARS = "rbxassetid://97879083865362" -- the Starter Pack's photo (MenuShop.ART.starter)
 local CARS_SHAPE = 368 / 1000 -- its height / width
 
-local lastLink = -math.huge
+local lastLink = os.clock() -- (24 Dec, kid check: none in the first 10 minutes, it came 2 s before the Starter Pack card)
 
 -- the top slot under the job bar; below the job's shift card when that is up (drawing px, see PackKit.scaled)
 local function slotY(): number
@@ -122,6 +122,7 @@ local function showStarter()
 	tween(c, 0.25, { Position = at })
 	Audio.play("tick", 0.6, 1.1)
 	Items.report("seen", "starter", "card")
+	task.delay(15, gone, false) -- (it lies over the road: it goes by itself, the shop still has it)
 end
 
 -- a right moment from the server: wait for a calm screen (no menu, garage or dealer open)

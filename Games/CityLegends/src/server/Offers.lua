@@ -131,11 +131,12 @@ end
 function Offers.init(ctx: any)
 	push = ctx.remote("RemoteEvent", "OfferPush")
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "OfferCall")
-	-- the moments: Activities notes "races", Jobs "paychecks" (Goals' note, wrapped here)
+	-- the moments: Activities notes "races", Jobs "jobtasks" = a delivery or fare just paid (Goals' note, wrapped here; "paychecks"
+	-- come in the middle of a run: the card lay over a timed delivery for 2 kids of 3)
 	local note = ctx.note
 	ctx.note = function(player: Player, what: string, n: number, ...)
 		note(player, what, n, ...)
-		if what == "races" or what == "paychecks" then
+		if what == "races" or what == "jobtasks" then
 			task.delay(3, Offers.moment, player) -- (after the race result / paycheck popup)
 		end
 	end

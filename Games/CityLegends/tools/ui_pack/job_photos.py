@@ -24,7 +24,10 @@ CARD_BG = (18, 24, 38)
 C.SRC['hiace'] = (HERE + '/imports/sync/traffic_cars/Traffic_C_hiace.glb', None)
 C.CARS['hiace'] = dict(paint='(?!)', front='+y', dark_lamps=True)
 # (the big lamps stood as hard white sheets in its flat windscreen)
-C.CARS['toyoka_chaser']['mat']['(?i)glass|window'] = {'Specular': 0.22, 'Roughness': 0.20}
+C.CARS['toyoka_chaser']['mat']['whindow'] = {'Specular': 0.22, 'Roughness': 0.20}
+C.CARS['toyoka_chaser']['mat']['rim1|uchromar'] = {'Roughness': 0.24}
+for _c, _g in (('lambrini_svj', 'A_GLASS'), ('nisun_r34', 'r34_glass'), ('bnw_330i_g20', 'MI_Glass')):
+    C.CARS[_c].setdefault('mat', {})[_g] = {'Specular': 0.35, 'Roughness': 0.16}
 SP.LONG.update(hiace=4.84, toyoka_chaser=4.75, nisun_gtr=4.67)
 
 
@@ -563,7 +566,7 @@ def menu_house():
     X0, X1, Y0, Y1 = -8.4, 8.2, -7.2, 5.4
     P.plate([P.rrect(X1 - X0, Y1 - Y0, 0.35, (X0 + X1) / 2, (Y0 + Y1) / 2)], 0.50, dark, 0.05, -0.30)
     box(X1 - X0 - 0.5, Y1 - Y0 - 0.5, 0.05, surface('lawn', 'grass_lawn', 0.5, (0.55, 0.62, 0.5), (0.8, 0.95), spec=0.1), 0.01, ((X0 + X1) / 2, (Y0 + Y1) / 2, -0.026))
-    pav = surface('drive', 'pavers_forecourt', 0.42, (0.62, 0.61, 0.60), (0.6, 0.8), spec=0.3, bump=0.5)
+    pav = surface('drive', 'pavers_forecourt', 0.30, (0.62, 0.61, 0.60), (0.6, 0.8), spec=0.3, bump=0.9)
     box(3.9, 4.0, 0.07, pav, 0.015, (4.45, -4.93, 0.030)); slab_ = surface('pathslab', None, 1, (0.34, 0.34, 0.335), (0.6, 0.8))
     path = [(-1.35, 0.65, -6.90 + 0.62 * i, -6.40 + 0.62 * i) for i in range(4)]
     for a, b, c, d in path:
@@ -621,9 +624,9 @@ def menu_house():
     us = T(3.4, -2.7 + t, 0) @ R('Z', 90); wall(us, 6.7 - 2 * t, fz, C2, white, [w3]); window(us, *w3, bars=(0.5,))
     wall(T(-5.2, 4 - t, 0) @ R('Z', -90), 6.7 - 2 * t, fz, C2, white); wall(T(3.4, 4, 0) @ R('Z', 180), 8.6, fz, C2, white)
     box(10.2, 8.1, 0.30, white, 0.015, (-0.9, 0.25, C2 + 0.15)); box(10.26, 8.16, 0.07, dark, 0.012, (-0.9, 0.25, C2 + 0.335))
-    box(9.6, 7.5, 0.05, surface('gravel', 'gravel', 0.4, (0.5, 0.5, 0.5), (0.8, 0.9)), 0, (-0.9, 0.25, C2 + 0.395))
+    box(9.6, 7.5, 0.05, surface('gravel', 'gravel', 0.4, (0.40, 0.43, 0.50), (0.85, 0.95), sat=0.25, spec=0.1), 0, (-0.9, 0.25, C2 + 0.395))
     box(1.3, 1.0, 0.55, surface('acbox', None, 1, (0.42, 0.42, 0.42), (0.4, 0.6)), 0.03, (0.9, 1.9, C2 + 0.42 + 0.275))
-    sol, sfr = surface('solar', None, 1, (0.006, 0.012, 0.035), (0.10, 0.16), 0.8), plain('solarframe', (0.45, 0.46, 0.48), 0.3, 1.0)
+    sol, sfr = surface('solar', None, 1, (0.006, 0.014, 0.045), (0.32, 0.42), 0.0, spec=0.25), plain('solarframe', (0.45, 0.46, 0.48), 0.3, 1.0)
     for i in range(5):  # sun panels on low racks
         F = T(-4.75 + 1.12 * i, -1.2, C2 + 0.60) @ R('X', 12)
         put(box(1.05, 1.75, 0.04, sfr, 0.006), F); put(box(0.99, 1.69, 0.012, sol, 0), F @ T(0, 0, 0.0205))
@@ -726,25 +729,25 @@ def job_taxi():
     car('toyoka_chaser', 0, 0, 40, (236, 186, 34), plate_png=ART + '/plate_job_taxi.png', plate_at=(0.40, 0.40, 0.19))
     livery('toyoka_chaser', [((12, 12, 14), {'z': (-1, 0.285)})])
     taxi_lamp(CARS['toyoka_chaser'][0])
-    car_studio([(0, 0, 40)], top=330, rims=300, warm=0.6)
+    car_studio([(0, 0, 40)], top=330, rims=130, warm=0.8)
     camera(*CAM)
 
 
 def job_police():
     car('toyoka_chaser', 0, 0, -40, (244, 246, 250), plate_png=ART + '/plate_job_police.png', plate_at=(0.40, 0.42, 0.20))
-    blue = (16, 42, 122)  # (28, 56, 138 under the lamps)
+    blue = (22, 68, 132)  # (28, 56, 138 under the lamps)
     livery('toyoka_chaser', [(blue, {'x': (0.60, 2), 'z': (0.50, 0.66)}), (blue, {'x': (-1, 0.24), 'y': (-3, -0.4), 'z': (0.62, 2)})])
     light_bar(CARS['toyoka_chaser'][0])
-    car_studio([(0, 0, -40)], top=330, rims=300)
+    car_studio([(0, 0, -40)], top=330, rims=130)
     camera(*CAM)
 
 
 def menu_garage():
     at = [(0.15, 0, -38), (-2.05, 2.75, -38), (2.55, 2.75, -38)]
     car('lambrini_svj', *at[0], (148, 153, 160), real=True)
-    car('nisun_r34', *at[1], (36, 72, 122), real=True)
+    car('nisun_r34', *at[1], (42, 68, 98), real=True)
     car('bnw_330i_g20', *at[2], (104, 22, 30), real=True)
-    layers([('lambrini_svj',), ('nisun_r34',), ('bnw_330i_g20',)], at, warm=(0.6, 0.6, 0.8))
+    layers([('lambrini_svj',), ('nisun_r34',), ('bnw_330i_g20',)], at, warm=(0.35, 0.35, 0.5))
     camera((0, -9.5, 2.0), (0, 1.0, 0.75), 50, (2200, 1170))
 
 
@@ -773,7 +776,7 @@ def weathered(name):
     co, s = node('ShaderNodeTexCoord'), node('ShaderNodeSeparateXYZ'); link(co.outputs['Object'], s.inputs[0])
     mp = node('ShaderNodeMapping'); link(co.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = (2.2, 2.2, 0.16)
     n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.0; n.inputs['Detail'].default_value = 7; link(mp.outputs[0], n.inputs['Vector'])
-    f = node('ShaderNodeTexNoise'); f.inputs['Scale'].default_value = 1.7; f.inputs['Detail'].default_value = 9; link(co.outputs['Object'], f.inputs['Vector'])
+    f = node('ShaderNodeTexNoise'); f.inputs['Scale'].default_value = 2.6; f.inputs['Detail'].default_value = 12; f.inputs['Roughness'].default_value = 0.62; link(co.outputs['Object'], f.inputs['Vector'])
 
     def mask(src, a, z, k):
         r = node('ShaderNodeMapRange'); link(src, r.inputs['Value']); r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = a, z; r.inputs['To Max'].default_value = k
@@ -785,10 +788,11 @@ def weathered(name):
 
     def over(on, col):
         m = node('ShaderNodeMixRGB'); link(on, m.inputs[0]); link(b.inputs['Base Color'].links[0].from_socket, m.inputs[1]); m.inputs[2].default_value = (*col, 1); link(m.outputs[0], b.inputs['Base Color'])
-    over(mask(n.outputs['Fac'], 0.50, 0.72, 0.35), (0.10, 0.10, 0.10))
+    ge = node('ShaderNodeNewGeometry'); up = node('ShaderNodeSeparateXYZ'); link(ge.outputs['Normal'], up.inputs[0])
+    over(times(mask(up.outputs[2], 0.6, 0.2, 1.0), mask(n.outputs['Fac'], 0.50, 0.72, 0.35)), (0.10, 0.10, 0.10))
     low = mask(s.outputs[2], 2.6, 0.0, 1.0)
     over(times(low, mask(f.outputs['Fac'], 0.40, 0.70, 0.55)), (0.16, 0.13, 0.10))
-    over(times(mask(s.outputs[2], 1.3, 0.0, 1.0), mask(f.outputs['Fac'], 0.56, 0.62, 0.9)), (0.15, 0.045, 0.014))
+    over(times(mask(s.outputs[2], 1.3, 0.0, 1.0), mask(f.outputs['Fac'], 0.555, 0.58, 0.95)), (0.15, 0.045, 0.014))
     bv = node('ShaderNodeBevel', samples=6); bv.inputs['Radius'].default_value = 0.05
     q = next((l.to_node for l in t.links if l.to_node.type == 'BUMP'), None)
     link(bv.outputs[0], q.inputs['Normal'] if q else b.inputs['Normal'])
@@ -800,7 +804,7 @@ def wheel_crate():
     bpy.ops.import_scene.gltf(filepath=HERE + '/imports/market/crate_container.glb')
     new = [o for o in bpy.data.objects if o not in before]
     bpy.context.view_layer.update()
-    paint = surface('steelpaint', 'steel_painted', 0.11, (0.016, 0.052, 0.150), (0.32, 0.50), 0.25, 0.06)
+    paint = surface('steelpaint', 'steel_painted', 0.11, (0.012, 0.042, 0.120), (0.32, 0.50), 0.25, 0.06)
     galv = surface('galv', None, 1, (0.42, 0.43, 0.45), (0.28, 0.45), metal=0.9)
     weathered(paint); weathered(galv)
     for o in new:
