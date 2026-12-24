@@ -23,7 +23,7 @@ G, W_, O = "YgnGranitePolished", "YgnMarbleVein", "YgnOakVeneer"
 GROUPS26 = {
     # the mall
     "GRC": ("Granite", (214, 210, 203), 0.0, 0.0, True, G),          # square columns, grey speckled granite
-    "OKM": ("Wood", (196, 134, 82), 0.0, 0.0, False, O),             # void edges, GF-1F escalator sides: wood veneer
+    "OKM": ("Wood", (204, 140, 80), 0.0, 0.0, False, O),             # void edges, GF-1F escalator sides: wood veneer
     "WDS": ("Wood", (232, 164, 100), 0.0, 0.0, False, O),            # the ceiling's wood band (corner colours = lamp pools)
     "HRL": ("Wood", (124, 60, 38), 0.0, 0.0, False, O),              # red-brown timber handrail
     "SPS": ("Metal", (150, 152, 156), 0.0, 0.0, False, None),        # flat steel posts
@@ -55,10 +55,11 @@ GROUPS26 = {
     "C6F": ("Fabric", (222, 168, 62), 0.0, 0.0, False, None),
     # the Melia lobby
     "OKW": ("Wood", (214, 158, 94), 0.0, 0.0, False, O),             # smooth oak veneer walls, slats, gallery band
-    "OKC": ("Wood", (190, 132, 78), 0.0, 0.0, False, O),             # the timber ceiling strip along the east wall
-    "TKR": ("Wood", (178, 104, 56), 0.0, 0.0, True, O),              # round and square teak columns
+    "OKB": ("Wood", (232, 174, 104), 0.0, 0.0, False, O),            # the round gallery's band, panel by panel
+    "OKC": ("Wood", (212, 156, 86), 0.0, 0.0, False, O),             # the timber ceiling strip along the east wall
+    "TKR": ("Wood", (194, 128, 68), 0.0, 0.0, True, O),              # round and square teak columns
     "FOK": ("Wood", (208, 152, 92), 0.0, 0.0, False, O),             # oak furniture
-    "FTK": ("Wood", (168, 92, 52), 0.0, 0.0, False, O),              # the folding screens by the bar
+    "FTK": ("Wood", (222, 150, 82), 0.0, 0.0, False, O),              # the folding screens by the bar
     "MWV": ("Marble", (252, 251, 248), 0.0, 0.0, False, W_),         # white veined marble: walls, desks
     "MFC": ("Marble", (244, 234, 214), 0.0, 0.0, False, W_),         # the cream polished marble floor
     "SKS": ("SmoothPlastic", (104, 102, 98), 0.0, 0.0, False, None),  # grey stone skirting, stone faces of the round columns
@@ -457,6 +458,46 @@ def gallery_extras(k, F, zc, cx, cy, A, B):
             box("SPS", x + math.cos(a) * d, y + math.sin(a) * d, zc - 0.5, 0.08, 0.08, 0.5, yaw, faces=S4)
 
 
+def garment(grp, x, y, z, cut, rng):
+    """One piece of clothing on the rail, seen flat across the row: a shirt, a dress or trousers over a hanger."""
+    L = rng.uniform(2.3, 2.7)
+    if cut == 0:
+        half = [(0.16, 0.0), (0.62, -0.22), (0.92, -0.95), (0.68, -1.1), (0.54, -0.72), (0.56, -L)]
+    elif cut == 1:
+        half = [(0.18, 0.0), (0.5, -0.2), (0.44, -0.95), (0.86, -L - 0.7), (0.0, -L - 0.78)]
+    else:
+        half = [(0.42, 0.0), (0.46, -0.3), (0.5, -L - 0.5), (0.12, -L - 0.5), (0.05, -0.85)]
+    lean = rng.uniform(-0.12, 0.12)
+    P = lambda a, b: (x + lean * a - 0.02 * b, y + a, z + b)
+    for sg in (-1, 1):
+        ring = [(0.0, half[0][1])] + half + [(0.0, half[-1][1] if cut != 2 else -0.85)]
+        for k in range(1, len(ring) - 1):
+            t = [P(sg * ring[0][0], ring[0][1]), P(sg * ring[k][0], ring[k][1]), P(sg * ring[k + 1][0], ring[k + 1][1])]
+            M.g.tri(grp, *t)
+            M.g.tri(grp, *t[::-1])
+    M.g.tube("SPS", (x, y, z), (x, y, z + 0.16), 0.05)
+
+
+def ware(kind, x, y, z, rng, goods):
+    """Something for sale on a table: folded clothes, a stack of toy boxes, plush toys, or jars."""
+    y += rng.uniform(-0.25, 0.25)
+    if kind == 0:                                                         # folded clothes, three high
+        for k in range(3):
+            box(goods[rng.randrange(6)], x + rng.uniform(-0.04, 0.04), y, z + k * 0.17, 0.95, 1.2, 0.16, rng.uniform(-0.06, 0.06), faces=SIDES)
+    elif kind == 1:                                                       # toy boxes: two rows, the back row higher
+        for dx, dy, h in ((-0.3, 0.3, 1.0), (0.3, 0.3, 0.95), (-0.28, -0.4, 0.55), (0.3, -0.4, 0.6)):
+            box(goods[rng.randrange(6)], x + dx, y + dy, z, 0.5, 0.5, h, rng.uniform(-0.1, 0.1), faces=SIDES)
+    elif kind == 2:                                                       # plush: a body and a head with ears
+        g_ = goods[rng.randrange(6)]
+        lathe(g_, x, y, [(z, 0.3), (z + 0.25, 0.42), (z + 0.55, 0.28), (z + 0.72, 0.36), (z + 0.95, 0.3), (z + 1.08, 0.0)], 8)
+        for s_ in (-1, 1):
+            lathe(g_, x + s_ * 0.24, y, [(z + 0.92, 0.12), (z + 1.12, 0.12), (z + 1.2, 0.0)], 6)
+    else:                                                                 # jars and bottles
+        for dx, dy in ((-0.35, 0.25), (0.05, 0.3), (0.4, 0.2), (-0.15, -0.35), (0.3, -0.35)):
+            h = rng.uniform(0.45, 0.8)
+            lathe(goods[rng.randrange(6)], x + dx, y + dy, [(z, 0.15), (z + h * 0.7, 0.15), (z + h * 0.82, 0.07), (z + h, 0.07), (z + h + 0.01, 0.0)], 7)
+
+
 def fair(cx, cy):
     """The "Promotion Area" fair on the atrium floor (there in the Jan, Mar and Jun 2026 clips): rows of white-framed
     stalls under wavy white canopies, black-clothed tables, clothes rails, string bulbs."""
@@ -484,15 +525,15 @@ def fair(cx, cy):
             x = cx - L / 2 + (i + 0.5) * BAY
             for sd in (-1, 1):                                            # one stall each side of the row
                 ty = y + sd * (DEP / 2 - 1.5)
-                box("BCL", x, ty, 0.06, BAY - 1.2, 2.4, 2.5, faces=SIDES)
+                box("STW" if rng.random() < 0.3 else "BCL", x, ty, 0.06, BAY - 1.2, 2.4, 2.5, faces=SIDES)
                 coll(x, ty, 0.0, BAY - 1.2, 2.4, 2.6)
-                for j in range(5):                                        # goods on the table
-                    h = rng.uniform(0.35, 0.95)
-                    box(goods[rng.randrange(6)], x - 2.7 + j * 1.35, ty + rng.uniform(-0.3, 0.3), 2.56, rng.uniform(0.6, 1.1),
-                        rng.uniform(0.7, 1.5), h, faces=SIDES)
+                kind = rng.randrange(4)
+                for j in range(5):
+                    ware((kind, rng.randrange(4))[j % 2], x - 2.7 + j * 1.35, ty, 2.56, rng, goods)
             M.g.tube("SPS", (x - BAY / 2 + 0.5, y, 6.0), (x + BAY / 2 - 0.5, y, 6.0), 0.12)   # the clothes rail between
-            for j in range(9):
-                box(goods[rng.randrange(6)], x - 3.1 + j * 0.78, y, 6.0 - rng.uniform(2.6, 3.3), 0.16, 1.5, 2.5, rng.uniform(-0.2, 0.2))
+            cut = rng.randrange(3)
+            for j in range(11):
+                garment(goods[rng.randrange(6)], x - 3.2 + j * 0.64, y, 5.86, cut if j % 4 else rng.randrange(3), rng)
             for sd in (-1, 1):
                 for j in range(2):                                        # string bulbs along the frame
                     bx, by = x - BAY / 4 + j * BAY / 2, y + sd * DEP / 2
@@ -562,11 +603,17 @@ def parasol(y, z, d, col, seed, x=EX):
                 M.g.tri(grp, A[(k + 1) % n], A[k], (X(0), y, z))
             else:
                 M.g.quad(grp, A[(k + 1) % n], A[k], B[k], B[(k + 1) % n])
+    for k in range(24):                                                   # the zigzag painted round the paper
+        r0, r1 = (0.67, 0.9) if k % 2 else (0.9, 0.67)
+        a0, a1 = 2 * math.pi * k / 24, 2 * math.pi * (k + 1) / 24
+        w = 0.022
+        Q = lambda r, a: (X(R * r) - 0.07, y + R * r * math.cos(a), z + R * r * math.sin(a))
+        quad("PRK", Q(r0 - w, a0), Q(r0 + w, a0), Q(r1 + w, a1), Q(r1 - w, a1), (-1, 0, 0))
     for k in range(16):                                                   # ribs 0.06 proud of the paper
         a = 2 * math.pi * (k + 0.25) / 16
         ca, sa = math.cos(a), math.sin(a)
         w = 0.012 * d
-        P = lambda r, s: (X(r) - 0.07, y + r * ca - s * sa, z + r * sa + s * ca)
+        P = lambda r, s: (X(r) - 0.13, y + r * ca - s * sa, z + r * sa + s * ca)
         quad("PRK", P(R * 0.93, -w), P(R * 0.93, w), P(R * 0.14, w), P(R * 0.14, -w), (-1, 0, 0))
     # the rim's edge back to the wall
     A, B = ring(R, X(R)), ring(R, x)
@@ -779,18 +826,18 @@ def arc_sofa(ang, r, span, n=5):
 def chandelier():
     """The spiral of clear glass rods over the lounge: one long sheet of thin rods winding 3.2 turns down a cone, 4.8 m
     across at the ceiling, its lower edge flaring out."""
-    N = 250
+    N = 270
     for k in range(N):
         s = k / (N - 1)
         a = 2 * math.pi * 3.2 * s
-        r = 6.3 * (1 - s) ** 0.8 + 0.95
+        r = 7.2 * (1 - s) ** 0.85 + 1.0
         zt = ZV - 0.9 - 11.4 * s
         ca, sa = math.cos(a), math.sin(a)
-        M.g.tube("CRG", (VX + (r - 0.25) * ca, VY + (r - 0.25) * sa, zt), (VX + (r + 0.55) * ca, VY + (r + 0.55) * sa, zt - 4.1), 0.17)
+        M.g.tube("CRG", (VX + (r - 0.25) * ca, VY + (r - 0.25) * sa, zt), (VX + (r + 0.95) * ca, VY + (r + 0.95) * sa, zt - 4.1), 0.16)
         if k % 7 == 3:
             box("LWM", VX + (r - 0.6) * ca, VY + (r - 0.6) * sa, zt - 1.6, 0.2, 0.2, 0.2)
-    M.g.cap("CHM", ngon(VX, VY, 7.6, 32), ZV - 0.75, down=True)
-    M.g.ring("CHM", ngon(VX, VY, 7.6, 32), ZV - 0.75, ZV - 0.02)
+    M.g.cap("CHM", ngon(VX, VY, 8.6, 32), ZV - 0.75, down=True)
+    M.g.ring("CHM", ngon(VX, VY, 8.6, 32), ZV - 0.75, ZV - 0.02)
     M.g.tube("CHM", (VX, VY, ZV - 0.8), (VX, VY, ZV - 15.5), 0.24)
 
 
@@ -849,7 +896,10 @@ def lobby(base, fs):
     # ---- the round void: oak band, five timber rails, white upper walls, spiral plaster ceiling ----
     N = 48
     rin, rout = ngon(VX, VY, VR, N), ngon(VX, VY, VR + 1.0, N)
-    g.ring("OKW", rin, ZB, ZG, inward=True)
+    for k in range(N):                                                    # veneer panels 5.5 wide, each its own tone
+        p, q = rin[k], rin[(k + 1) % N]
+        c = (255, 232, 246, 222, 250, 236, 228)[(k // 2) * 3 % 7]
+        vcquad("OKB", [(q[0], q[1], ZB), (p[0], p[1], ZB), (p[0], p[1], ZG), (q[0], q[1], ZG)], [(c,) * 3] * 4)
     g.ring("OKW", rout, ZB, ZH)
     g.annulus("WNG", rout, rin, ZB, down=True)
     g.annulus("OKW", rout, rin, ZG)
@@ -858,10 +908,10 @@ def lobby(base, fs):
         z = ZG + 0.75 + j * 0.62
         rp = ngon(VX, VY, VR + 0.5, N)
         for k in range(N):
-            g.tube("TKR", (*rp[k], z), (*rp[(k + 1) % N], z), 0.26 if j < 4 else 0.36)
+            g.tube("OKC", (*rp[k], z), (*rp[(k + 1) % N], z), 0.26 if j < 4 else 0.36)
     for k in range(0, N, 3):
         a = 2 * math.pi * k / N
-        box("TKR", VX + (VR + 0.72) * math.cos(a), VY + (VR + 0.72) * math.sin(a), ZG, 0.16, 0.36, 3.4, a, faces=SIDES)
+        box("OKC", VX + (VR + 0.72) * math.cos(a), VY + (VR + 0.72) * math.sin(a), ZG, 0.16, 0.36, 3.4, a, faces=SIDES)
     RU = 32.0
     up = ngon(VX, VY, RU, N)
     for k in range(N):
@@ -1229,15 +1279,13 @@ def lobby(base, fs):
         a = math.radians(180 + ang[k % 2])
         cur = (prev[0] + 1.75 * math.cos(a), prev[1] + 1.75 * math.sin(a))
         m = ((prev[0] + cur[0]) / 2, (prev[1] + cur[1]) / 2)
-        h = 3.9 + 0.12 * (k % 2)
+        h = 3.8 + (0.0, 0.32, 0.12, 0.42)[k % 4]
         box("FTK", m[0], m[1], 0.25, 1.62, 0.14, h - 0.25, a)
-        for z, hh in ((0.5, 0.0), (h - 0.35, 0.0)):
-            pass
         nn2 = (-math.sin(a), math.cos(a))
         for sg in (-1, 1):                                                # the raised frame round each panel
             for s in (-1, 1):
-                c = (m[0] + math.cos(a) * s * 0.68 + nn2[0] * sg * 0.12, m[1] + math.sin(a) * s * 0.68 + nn2[1] * sg * 0.12)
-                box("FTK", c[0], c[1], 0.25, 0.24, 0.1, h - 0.27, a, faces=ALL)
+                c = (m[0] + math.cos(a) * s * 0.72 + nn2[0] * sg * 0.1, m[1] + math.sin(a) * s * 0.72 + nn2[1] * sg * 0.1)
+                box("FTK", c[0], c[1], 0.25, 0.14, 0.06, h - 0.27, a, faces=ALL)
         coll(m[0], m[1], 0.0, 1.7, 0.3, 3.9, a)
         prev = cur
     # terrace chairs and tables between the screens and the counter

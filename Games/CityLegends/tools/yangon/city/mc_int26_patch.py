@@ -34,7 +34,7 @@ WORK = os.path.join(HERE, "..", "..", "..", "build", "landmarks", "p1_refit", "i
 OUT = os.path.join(D, "mc1_int26.glb")
 MELIA_Z = 27640.0          # world Z: the Melia hall lies south of this, the atrium north of it
 WHITE_FLOOR = ("MAR", "CAR")   # the mall's floors wear the granite variant now: white vertex colours, the Part has the tint
-TESS = {"MFC": 4.0, "OKW": 5.0, "WPL": 6.0, "MWV": 5.0, "OKC": 6.0, "RGB": 3.0, "GRC": 7.5}
+TESS = {"MFC": 4.0, "OKW": 5.0, "WPL": 3.5, "MWV": 2.0, "OKC": 6.0, "RGB": 3.0, "GRC": 7.5}
 CLASS = {("SmoothPlastic", None): "MIX", ("Ground", None): "MIX", ("Metal", None): "MIX", ("Fabric", None): "FAB",
          ("Wood", "YgnOakVeneer"): "OAK", ("Marble", "YgnMarbleVein"): "MBL", ("Granite", "YgnGranitePolished"): "GRA"}
 PICT = ("SG1", "SG2", "RB1", "RB3")

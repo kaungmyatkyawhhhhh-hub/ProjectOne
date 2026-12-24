@@ -20,7 +20,7 @@ DIR = A[0]
 S = json.load(open(os.path.join(DIR, "scene.json")))
 G = S["groups"]
 REACH = 7.0
-NO_OCC = ("CRG", "GLC", "GLF", "AMR", "LWM", "LT2", "WLN", "GYG")   # clear glass and lamps throw no shadow
+NO_OCC = ("CRG", "GLC", "GLF", "AMR", "LWM", "LT2", "WLN", "GYG", "CGL")   # clear glass and lamps throw no shadow
 items = S["items"]
 
 
@@ -51,7 +51,7 @@ def bake():
     cache, out = {}, []
     for grp, t, _c, uv in items:
         mat, rgb, tr = G[grp][0], G[grp][1], G[grp][2]
-        if tr > 0 or mat == "Neon" or uv is not None:
+        if tr > 0 or mat == "Neon" or uv is not None or grp in ("FLM", "CGR", "CGL"):
             out.append([1.0, 1.0, 1.0])
             continue
         P = [Vector(p) for p in t]
