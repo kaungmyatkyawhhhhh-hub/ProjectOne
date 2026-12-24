@@ -88,6 +88,7 @@ return function(R, page, PHONE)
 	job.ask = false
 	R.push("JobPush", { kind = "state", state = job })
 	R.run(1)
+	R.expose.ShopItems = "ShopItems.t = add"
 	local ok4, Offers = pcall(require, "OffersClient")
 	if ok4 then
 		Offers.showStarter()
@@ -154,7 +155,6 @@ return function(R, page, PHONE)
 		for i = 1, 10 do t.speed[i] = { name = "Player_" .. i * 317, value = 260 - i * 7 } t.drift[i] = { name = "DriftKing" .. i, value = 9000 - i * 420 } end
 		return t
 	end)
-	R.expose.ShopItems = "ShopItems.t = add"
 	local Main = require("MainMenu")
 	local save = { Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Claimed = true, Cash = 50011100 }
 	Main.init({ getData = function() return save end, refresh = function() end, drive = function(id) print("   drive " .. tostring(id)) end, travel = function() return { ok = false, message = "Lose the police first" } end, claim = function() return { ok = true } end, settings = {}, saveSettings = function() end, openGoals = function() end, openPhoto = function() end, openCars = function() print("   cars") end })
@@ -196,6 +196,10 @@ return function(R, page, PHONE)
 		Items.t(key, n, "Product", names[key] or "", cashOf[key], key:sub(1, 5) == "gift_" and Items.PASS[key:sub(6)] or nil)
 	end
 	Goods.Launch.id = 99
+	for _, p in ipairs(Goods.Cash) do p.id = 200 end
+	for k, f in pairs({ starter = "starter3", cash2x = "cash2x", doublepay = "doublepay", vip = "vip", passes3 = "passes3", launch = "launch", boost = "boost", cash1 = "cash_4", cash2 = "cash_13", cash3 = "cash_38", cash4 = "cash_80", cash5 = "cash_180" }) do
+		require("MenuShop").ART[k] = "shop:" .. f
+	end
 	push("SHOP") R.run(1) page("menu_shopall")
 	local function slid(to, name)
 		local b = menuGui():FindFirstChild("Tab_" .. to, true)
@@ -209,6 +213,19 @@ return function(R, page, PHONE)
 	me:SetAttribute("BayRoom", true)
 	push("SHOP") R.run(1) page("menu_shopvip")
 	push("Close")
+	-- BUY without the cash for it: the first time, then with the Robux way beside it (a pack; the Starter Pack; a garage space)
+	local okS, Short = pcall(require, "ShortCash")
+	if okS then
+		local realCash = UI.getCash
+		UI.getCash = function() return 60000 end
+		local wish = { kind = "Car", item = "toyoka_ae86", name = "Apex AE86", price = 110000, car = "toyoka_ae86" }
+		Short.preview(wish, false) R.run(1) page("menu_shopshort1") Short.close() R.run(0.4)
+		Short.preview(wish, true) R.run(1) page("menu_shopshort2") Short.close() R.run(0.4)
+		Short.preview({ kind = "Part", item = "engine", name = "ENGINE", price = 150000, icon = "block" }, true) R.run(1) page("menu_shopshort3") Short.close() R.run(0.4)
+		me:SetAttribute("BayRoom", true)
+		Short.preview({ kind = "House", item = "bay", name = "GARAGE 2 → 3", price = 90000, sign = "garage", instead = "garage" }, true) R.run(1) page("menu_shopshort4") Short.close() R.run(0.4)
+		UI.getCash = realCash
+	else print("short: " .. tostring(Short)) end
 	me:SetAttribute("Cash2x", true) me:SetAttribute("DoublePay", true) me:SetAttribute("StarterPack", true) me:SetAttribute("Launch", true)
 	push("SHOP") R.run(1) page("menu_shopowned")
 	push("Close")

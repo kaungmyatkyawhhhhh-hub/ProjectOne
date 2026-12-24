@@ -9,7 +9,6 @@
 	The card is the shop's Starter Pack in small (PackKit: a gold card, the car's photo, green button, red X).
 ]]
 
-local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,32 +16,17 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local Items = require(script.Parent:WaitForChild("ShopItems"))
 
 local OffersClient = {}
 
 local new, tween = UI.kit.new, UI.kit.tween
 local player = Players.LocalPlayer
 local PAYLINK_GAP = 600 -- seconds between two Double Pay links
-local CAR = "rbxassetid://70548021556826" -- the Starter Pack's photo (MenuShop.ART.starter, the Apex AE86, 1000 x 412)
+local CARS = "rbxassetid://70548021556826" -- the Starter Pack's photo (MenuShop.ART.starter)
+local CARS_SHAPE = 412 / 1000 -- its height / width
 
-local call: RemoteFunction? = nil
 local lastLink = -math.huge
-
-local function report(what: string, key: string?, where: string?)
-	local c = call
-	if c then
-		task.spawn(pcall, c.InvokeServer, c, what, key, where)
-	end
-end
-
-local function item(key: string): any
-	for _, it in Config.Menu.Store do
-		if it.key == key then
-			return it
-		end
-	end
-	return nil
-end
 
 -- the top slot under the job bar; below the job's shift card when that is up (drawing px, see PackKit.scaled)
 local function slotY(): number
@@ -55,20 +39,9 @@ local function slotY(): number
 	return y
 end
 
-local function priceOf(it: any, into: TextLabel, word: string)
-	task.spawn(function()
-		local ok, info = pcall(function()
-			return MarketplaceService:GetProductInfo(it.id, if it.kind == "Pass" then Enum.InfoType.GamePass else Enum.InfoType.Product)
-		end)
-		if ok and info and info.PriceInRobux and into.Parent then
-			into.Text = word .. "  R$ " .. tostring(info.PriceInRobux)
-		end
-	end)
-end
-
 local card: Frame? = nil
 local function showStarter()
-	local it = item("starter")
+	local it = Items.of("starter")
 	local hud = UI.screen():FindFirstChild("HUD")
 	if card or not it or not hud or player:GetAttribute("StarterPack") == true then
 		return
@@ -95,7 +68,7 @@ local function showStarter()
 	card = c
 	local face = Pack.card(Pack.LOOK.gold, { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
 	local art = w * 0.47
-	new("ImageLabel", { Name = "Car", Image = CAR, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4 * q, 0.5, 4 * q), Size = UDim2.fromOffset(art, art * 412 / 1000), ZIndex = 21, Parent = face })
+	new("ImageLabel", { Name = "Car", Image = CARS, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4 * q, 0.5, 4 * q), Size = UDim2.fromOffset(art, art * CARS_SHAPE), ZIndex = 21, Parent = face })
 	local once = Pack.piece("badge", Pack.K * 0.8, { Name = "Once", Rotation = -6, Position = UDim2.fromOffset(9 * q, 9 * q), Size = UDim2.fromOffset(76 * q, 20 * q), ZIndex = 22, Parent = face })
 	Pack.text("ONLY ONCE", 10.5 * q, 0, { ZIndex = 23, Parent = once })
 	local tx = art + 14 * q
@@ -107,9 +80,13 @@ local function showStarter()
 	end
 	line("STARTER PACK", 7, 17, 4, Pack.WHITE, 26)
 	line(UI.formatCash(Config.StarterPackCash) .. " + a car", 28, 14.5, 3.6, Pack.MONEY, 10)
-	line("Pick 1 of 3 starter cars", 46, 11.5, 0, Pack.WHITE, 10)
+	line("Pick 1 of 3 cars", 46, 11.5, 0, Pack.WHITE, 10)
 	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -7 * q), Size = UDim2.new(1, -tx - 9 * q, 0, 46 * q), ZIndex = 21, Parent = face })
-	priceOf(it, price, "BUY")
+	Items.price(it, function(robux)
+		if robux and price.Parent then
+			price.Text = Items.ROBUX .. " " .. robux
+		end
+	end)
 	local close: any = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 12 * q, 0, -12 * q), Size = UDim2.fromOffset(46 * q, 46 * q), ZIndex = 22, Parent = c })
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2 * q, 0, 2 * q), Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
 	local function gone(closed: boolean)
@@ -118,7 +95,10 @@ local function showStarter()
 		end
 		card = nil
 		if closed then
-			report("closed", "starter", "card")
+			Items.report("closed", "starter", "card")
+		end
+		if not c.Parent then
+			return
 		end
 		tween(c, 0.18, { Position = UDim2.new(0.5, c.Position.X.Offset, 0, -h * Pack.scaleNow() - 20) })
 		task.delay(0.2, function()
@@ -126,8 +106,7 @@ local function showStarter()
 		end)
 	end
 	buy.Activated:Connect(function()
-		report("prompted", "starter", "card")
-		MarketplaceService:PromptProductPurchase(player, it.id)
+		Items.buy(it, "card")
 	end)
 	close.Activated:Connect(function()
 		gone(true)
@@ -142,16 +121,22 @@ local function showStarter()
 	c.Position = UDim2.new(0.5, at.X.Offset, 0, -h * Pack.scaleNow() - 20)
 	tween(c, 0.25, { Position = at })
 	Audio.play("tick", 0.6, 1.1)
-	report("seen", "starter", "card")
+	Items.report("seen", "starter", "card")
 end
 
 -- a right moment from the server: wait for a calm screen (no menu, garage or dealer open)
+local waiting = false
 local function onStarter()
+	if waiting then
+		return
+	end
+	waiting = true
 	task.spawn(function()
 		local deadline = os.clock() + 90
 		while UI.modalOpen and os.clock() < deadline do
 			task.wait(1)
 		end
+		waiting = false
 		if not UI.modalOpen then
 			showStarter()
 		end
@@ -159,7 +144,7 @@ local function onStarter()
 end
 
 local function showPayLink()
-	local it = item("doublepay")
+	local it = Items.of("doublepay")
 	local hud = UI.screen():FindFirstChild("HUD")
 	if not it or not hud or card or UI.modalOpen or player:GetAttribute("DoublePay") == true or os.clock() - lastLink < PAYLINK_GAP then
 		return
@@ -177,11 +162,10 @@ local function showPayLink()
 	})
 	local b, word = Pack.button("green", "2x with Double Pay  ›", if touch then 16 else 28, { Name = "Open", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
 	b.Activated:Connect(function()
-		report("prompted", "doublepay", "paylink")
-		MarketplaceService:PromptGamePassPurchase(player, it.id)
+		Items.buy(it, "paylink")
 		f:Destroy()
 	end)
-	report("seen", "doublepay", "paylink")
+	Items.report("seen", "doublepay", "paylink")
 	task.delay(6, function()
 		if f.Parent then
 			tween(b, 0.3, { ImageTransparency = 1, BackgroundTransparency = 1 })
@@ -199,7 +183,6 @@ end
 
 function OffersClient.init()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	call = remotes:WaitForChild("OfferCall", 20) :: RemoteFunction?
 	local push = remotes:WaitForChild("OfferPush", 20) :: RemoteEvent?
 	if push then
 		push.OnClientEvent:Connect(function(msg: any)
@@ -218,11 +201,9 @@ function OffersClient.init()
 		end)
 	end
 	local MainMenu = require(script.Parent:WaitForChild("MainMenu")) :: any
-	MainMenu.onStore = function(what: string, key: string?)
+	MainMenu.onStore = function(what: string)
 		if what == "tab" then
-			report("storeSeen")
-		elseif what == "prompted" and key then
-			report("prompted", key, "store")
+			Items.report("storeSeen")
 		end
 	end
 end

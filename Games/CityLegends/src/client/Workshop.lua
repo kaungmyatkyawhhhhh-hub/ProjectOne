@@ -64,15 +64,15 @@ local GREY = Pack.ACCENTS.grey:Lerp(Pack.INK, 0.2) -- small words beside a value
 local NO = Pack.RED:Lerp(WHITE, 0.3) -- red words on dark glass
 local BLACK = Color3.new(0, 0, 0)
 
--- the 7 tiles: short words that fit a small phone
+-- the 7 tiles: short words that fit a small phone (photo: PartArt's, for the "to go" card)
 local GROUPS = {
-	{ key = "engine", name = "ENGINE", icon = "engine" },
-	{ key = "boost", name = "TURBO", icon = "turbo" },
-	{ key = "exhaust", name = "EXHAUST", icon = "exhaust" },
-	{ key = "drive", name = "GEARS", icon = "gearbox" },
-	{ key = "grip", name = "TYRES", icon = "tyre" },
-	{ key = "chassis", name = "SPRINGS", icon = "coil" },
-	{ key = "body", name = "WEIGHT", icon = "feather" },
+	{ key = "engine", name = "ENGINE", icon = "engine", photo = "block" },
+	{ key = "boost", name = "TURBO", icon = "turbo", photo = "turbo" },
+	{ key = "exhaust", name = "EXHAUST", icon = "exhaust", photo = "tips" },
+	{ key = "drive", name = "GEARS", icon = "gearbox", photo = "gear" },
+	{ key = "grip", name = "TYRES", icon = "tyre", photo = "tyre" },
+	{ key = "chassis", name = "SPRINGS", icon = "coil", photo = "coils" },
+	{ key = "body", name = "WEIGHT", icon = "feather", photo = "seat" },
 }
 local EXTRAS = {
 	{ key = "swap", name = "SWAP", title = "ENGINE SWAP", icon = "swap", zoom = "engine" },
@@ -711,7 +711,7 @@ local function buildUpgrade()
 		end
 		if (ui.cash or UI.getCash()) < s.cash then
 			local g = groupOf(st.group)
-			if not ShortCash.ask({ kind = "Part", item = st.group, name = g.name, price = s.cash, icon = g.icon, leave = Workshop.close }) then
+			if not ShortCash.ask({ kind = "Part", item = st.group, name = g.name, price = s.cash, icon = g.photo, leave = Workshop.close }) then
 				Audio.ui("Error")
 				showMsg("Not enough cash", NO)
 			end

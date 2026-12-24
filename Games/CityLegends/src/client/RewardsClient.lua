@@ -26,6 +26,7 @@ local SocialService = game:GetService("SocialService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cars = require(Shared:WaitForChild("Cars"))
 local Config = require(Shared:WaitForChild("Config"))
+local Shop = require(Shared:WaitForChild("Shop"))
 local Strings = require(Shared:WaitForChild("Strings"))
 local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
 local UI = require(script.Parent:WaitForChild("UI"))
@@ -805,7 +806,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			end)
 		end
 		if hasRobux then
-			local buyRobux, robuxWord = press("dark", "BUY 1  ·  ROBUX", q(27, 14.5), { Name = "BuyRobux", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(if hasCash then 0.5 else 1, if hasCash then -gap / 2 else 0, 1, 0), Parent = buyRow })
+			local buyRobux, robuxWord = press("dark", Shop.Spins .. " SPINS  ·  ROBUX", q(27, 14.5), { Name = "BuyRobux", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(if hasCash then 0.5 else 1, if hasCash then -gap / 2 else 0, 1, 0), Parent = buyRow })
 			buyFirst = buyFirst or buyRobux
 			-- the price from Roblox (never typed in: Playbook)
 			local robuxText = "ROBUX"
@@ -814,9 +815,9 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 					return MarketplaceService:GetProductInfo(w.productId, Enum.InfoType.Product)
 				end)
 				if ok and info and info.PriceInRobux then
-					robuxText = "R$ " .. tostring(info.PriceInRobux)
+					robuxText = utf8.char(0xE002) .. " " .. tostring(info.PriceInRobux)
 					if buyRobux.Parent then
-						robuxWord.Text = "BUY 1  ·  " .. robuxText
+						robuxWord.Text = Shop.Spins .. " SPINS  ·  " .. robuxText
 					end
 				end
 			end)
@@ -824,7 +825,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			buyRobux.Activated:Connect(function()
 				if not oddsPanel then
 					toggleOdds()
-					robuxWord.Text = "ODDS SHOWN  ·  BUY " .. robuxText
+					robuxWord.Text = "ODDS SHOWN  ·  " .. robuxText
 					return
 				end
 				task.spawn(function()

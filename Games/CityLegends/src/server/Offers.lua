@@ -4,12 +4,13 @@
 	    tutorial): the first finished race or job paycheck of a session, once the first car is
 	    claimed, never once bought, never again after it was closed twice; at most once a session.
 	  * The STORE's "!" (HUD SHOP button): player attribute StoreUnseen = store items this player
-	    hasn't looked at yet (a new item in Config.Menu.Store shows it again).
+	    hasn't looked at yet (Config.Menu.Store, the passes in one and the Launch Edition: a new one shows it again).
 	  * Measuring (24 Dec, through Track): the Shop funnel (one try per opening), the Offer funnel (one per
-	    card / link shown), OfferPrompted / OfferBought per item and place: "store", "card", "paylink",
-	    "wheel" (a spin), "roblox" (bought in Roblox's own Shop or outside the game: no window of ours).
+	    card / link shown), OfferPrompted / OfferBought per item and place: "store", "card", "paylink", "gift",
+	    "short" (the "to go" card, client/ShortCash: it steps the ShortCash funnel, `slot` = the wish it was shown for),
+	    "wheel" (spins), "roblox" (bought in Roblox's own Shop or outside the game: no window of ours).
 	Saved in profile.Activities.offers = { seen = { [key] = true }, shown = n, closed = n }.
-	Remote OfferCall(what, key?, where?): "seen", "prompted", "closed" (the card), "storeSeen".
+	Remote OfferCall(what, key?, where?, slot?): "seen", "prompted", "closed" (the card), "storeSeen".
 	Remote OfferPush: { kind = "starter" }.
 	Studio hook: server player attribute TestOfferReset = true clears the saved state and the session.
 ]]
@@ -20,26 +21,41 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Shop = require(ReplicatedStorage.Shared:WaitForChild("Shop"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Track = require(script.Parent:WaitForChild("Track")) :: any
 
 local Offers = {}
 
 local MAX_CLOSED = 2 -- the card never comes back after it was closed this many times
-local WHERE = { store = true, card = true, paylink = true, wheel = true }
+local WHERE = { store = true, card = true, paylink = true, wheel = true, gift = true, short = true }
 
-local items: { [string]: { key: string, id: number, kind: string } } = {}
+local items: { [string]: boolean } = {} -- the ones that count for the "!"
+local known: { [string]: boolean } = {} -- everything we sell
 local byId: { [number]: string } = {}
-for _, it in Config.Menu.Store do
-	if it.id then
-		items[it.key] = it
-		byId[it.id] = it.key
+local function sold(key: string, id: number?, new: boolean?)
+	if id and id ~= 0 then
+		byId[id] = key
+		known[key] = true
+		items[key] = new
 	end
 end
-byId[Config.Products.Spin] = "spin" -- (sold on the wheel, not in the shop: no "!" for it)
+for _, it in Config.Menu.Store do
+	sold(it.key, it.id, true)
+end
+sold(Shop.Bundle.key, Shop.Bundle.id, true)
+sold(Shop.Launch.key, Shop.Launch.id, true)
+for _, p in Shop.Cash do
+	sold(p.key, p.id)
+end
+sold(Shop.Boost.key, Shop.Boost.id)
+sold("spin", Config.Products.Spin)
+for pass, id in Shop.Gifts do
+	sold("gift_" .. string.lower(pass), id)
+end
 
 local offeredThisSession: { [Player]: boolean } = {}
-local lastWhere: { [Player]: { [string]: string } } = {}
+local lastWhere: { [Player]: { [string]: string } } = {} -- [key] = where the last buy window was opened ("short:<slot>")
 local calls: { [Player]: { n: number, t: number } } = {}
 local push: RemoteEvent
 
@@ -61,8 +77,11 @@ end
 
 -- got to step `inShop` of this opening of the shop, or step `inOffer` of this card / link
 local function reached(player: Player, key: string, where: string, inShop: number, inOffer: number)
+	local slot = string.match(where, "^short:(.+)$")
 	if where == "store" then
 		Track.step(player, "Shop", "", inShop)
+	elseif slot then
+		Track.step(player, "ShortCash", slot, inShop) -- (the same places: 3 = the buy window, 4 = bought)
 	else
 		Track.step(player, "Offer", key, inOffer)
 	end
@@ -77,7 +96,7 @@ function Offers.bought(player: Player, id: number)
 		if from then
 			from[key] = nil
 		end
-		Track.event(player, "OfferBought", 1, key, where, Track.band(player))
+		Track.event(player, "OfferBought", 1, key, string.match(where, "^%a+"), Track.band(player))
 		reached(player, key, where, 4, 3)
 	end
 end
@@ -106,8 +125,7 @@ function Offers.moment(player: Player)
 	if not (o and profile.Claimed == true) or o.closed >= MAX_CLOSED then
 		return
 	end
-	offeredThisSession[player] = true
-	push:FireClient(player, { kind = "starter" })
+	push:FireClient(player, { kind = "starter" }) -- (once a session: from the moment it was really on the screen, "seen")
 end
 
 function Offers.init(ctx: any)
@@ -121,7 +139,7 @@ function Offers.init(ctx: any)
 			task.delay(3, Offers.moment, player) -- (after the race result / paycheck popup)
 		end
 	end
-	call.OnServerInvoke = function(player: Player, what: any, key: any, where: any)
+	call.OnServerInvoke = function(player: Player, what: any, key: any, where: any, slot: any)
 		-- (a few calls a second at most: they only count)
 		local c = calls[player]
 		local now = os.clock()
@@ -145,19 +163,29 @@ function Offers.init(ctx: any)
 			Track.open(player, "Shop", "", "menu", Track.band(player), Track.VERSION)
 			return true
 		end
-		if type(key) ~= "string" or not (items[key] or key == "spin") or type(where) ~= "string" or not WHERE[where] then
+		if type(key) ~= "string" or not known[key] or type(where) ~= "string" or not WHERE[where] then
+			return false
+		end
+		local short = where == "short"
+		if short and (type(slot) ~= "string" or #slot > 60) then
 			return false
 		end
 		if what == "seen" then
 			if where == "card" then
 				o.shown += 1
+				offeredThisSession[player] = true
 			end
-			Track.open(player, "Offer", key, key, where, Track.VERSION)
+			if short then
+				Track.step(player, "ShortCash", slot, 2)
+			else
+				Track.open(player, "Offer", key, key, where, Track.VERSION)
+			end
 		elseif what == "prompted" then
 			lastWhere[player] = lastWhere[player] or {}
-			lastWhere[player][key] = where
+			local place = if short then "short:" .. slot else where
+			lastWhere[player][key] = place
 			Track.event(player, "OfferPrompted", 1, key, where, Track.band(player))
-			reached(player, key, where, 3, 2)
+			reached(player, key, place, 3, 2)
 		elseif what == "closed" and where == "card" then
 			o.closed += 1
 		else
