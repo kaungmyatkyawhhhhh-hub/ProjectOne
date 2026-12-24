@@ -10,6 +10,10 @@
 - 667x375: small, middle and biggest body, tall hat (traffic cone); dragon, fists, both. PC window: small and middle body, from the Shop's own North Star card with real clicks, dragon owned, X.
 - Prices 799 / 799 / 1,299 and "Save 299" came from Roblox. All numbers match the perk table. No word is cut. X removes the character. No script errors.
 
+## v4928 (saved, not published)
+- If your character can't be drawn, even a moment later, the frame shows the item's own picture instead of staying empty. Forced in Play: picture shown.
+- Dragon worn in the gym, seen on the bench: it rests beside the head and does not circle during reps. Not from these edits: told about a rep by hand (`TestDragon`), it rises and circles. Nothing sends that signal since the calmer lift of 15 Dec, on purpose (too many flashes). See `Progress/2026-12-22 Lift VFX inventory (keep, fix, redo).md`, point 4.
+
 ## Not seen
 - A purchase (no Robux prompt was opened), sold out / price not loaded / time over in the game (offline only), a phone with a notch in the game (offline only), a real phone, Both owned.
 

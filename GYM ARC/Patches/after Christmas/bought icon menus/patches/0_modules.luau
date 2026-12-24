@@ -2166,13 +2166,20 @@ function Limited.Start(ctx)
 			end
 		end
 		local source = script.Parent.Parent:FindFirstChild("LimitedLive")
+		local item, you = picked, page.you
+		local function instead() -- no character: the item's own picture (also when drawing fails a moment later)
+			if page.you ~= you or picked ~= item or you:FindFirstChild("Picture") then return end
+			local words = you:FindFirstChild("Words")
+			if words then words:Destroy() end
+			pictureOf(you, item, 41, 12, 240).ZIndex = 3
+		end
 		local ok, made = false, "not in the game"
 		if source then
-			ok, made = pcall(function() return require(source).Show(page.you, parts, { still = Glow.Still(), phone = Glow.Screen().phone }) end)
+			ok, made = pcall(function() return require(source).Show(page.you, parts, { still = Glow.Still(), phone = Glow.Screen().phone, failed = instead }) end)
 		end
 		if ok and made then live = made else
 			if source then warn("IconMenus.Limited character: " .. tostring(made)) end
-			pictureOf(page.you, picked, 41, 12, 240).ZIndex = 3
+			instead()
 			return
 		end
 		local dark = Glow.New("Frame", { Name = "Dark", BackgroundColor3 = Color3.new(), BackgroundTransparency = 0, Position = UDim2.new(0, 0, 1, -44), Size = UDim2.new(1, 0, 0, 44), ZIndex = 4 }, page.you)
