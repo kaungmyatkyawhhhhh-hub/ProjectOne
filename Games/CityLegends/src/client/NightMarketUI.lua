@@ -203,8 +203,10 @@ local function prices(parent, offer, x, y, w, size, v)
 	local row = UI.kit.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, size * 1.15), Parent = parent }, {
 		UI.kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, v.fs * 0.5), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	UI.kit.new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), RichText = true, Text = "<s>" .. K.money(offer.old) .. "</s>", FontFace = K.MEDIUM, TextSize = math.floor(size * 0.78 + 0.5), TextColor3 = K.hex("#a2a9ba"), LayoutOrder = 1, Parent = row })
-	UI.kit.new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Text = K.money(offer.price), FontFace = K.HEAVY, TextSize = math.floor(size + 0.5), TextColor3 = K.GREEN, LayoutOrder = 2, Parent = row })
+	UI.kit.new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), RichText = true, Text = "<s>" .. K.money(offer.old) .. "</s>", FontFace = K.MEDIUM, TextSize = math.floor(size * 0.94 + 0.5), TextColor3 = K.hex("#a2a9ba"), LayoutOrder = 1, Parent = row })
+	UI.kit.new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Text = K.money(offer.price), FontFace = K.HEAVY, TextSize = math.floor(size * 1.2 + 0.5), TextColor3 = K.GREEN, LayoutOrder = 2, Parent = row }, {
+		UI.kit.new("UIStroke", { Color = K.INK, Thickness = math.max(1, size * 0.1) }),
+	})
 end
 
 local function carCard(body, w, h)
@@ -215,8 +217,7 @@ local function carCard(body, w, h)
 	end
 	local spec = Cars.get(offer.id)
 	local rarity = K.RARITY[spec.Rarity] or K.RARITY.Common
-	local f = K.card(body, 0, 0, w, h, v, true)
-	K.glow(f, rarity[1], 3, h * 0.2, w - 6, h * 0.5)
+	local f = K.card(body, 0, 0, w, h, v, true, K.look(rarity[1]))
 	K.text(f, S.get("nm.carOfNight"), v.fs, v.p, v.p * 0.8, w * 0.7, v.fs * 1.5, { TextColor3 = K.GOLD, FontFace = K.HEAVY })
 	K.text(f, string.format("-%d%%", NightRules.OffPercent), v.fs * 1.25, w - v.p - v.fs * 5, v.p * 0.8, v.fs * 5, v.fs * 1.5, { TextColor3 = K.RED, FontFace = K.HEAVY, TextXAlignment = Enum.TextXAlignment.Right })
 	local y = v.p * 0.8 + v.fs * 1.45
@@ -238,8 +239,7 @@ end
 local function itemCard(body, slot, x, y, w, h)
 	local v = win.v
 	local offer = state.offers[slot]
-	local f = K.card(body, x, y, w, h, v)
-	local color, textColor = K.hex("#ffb52e"), K.GOLD_TEXT
+	local color, textColor = K.hex("#d08a1c"), K.GOLD_TEXT
 	local kicker, name, why, warn = "", "", "", false
 	if slot == "plate" then
 		kicker = S.get("nm.plateCaps")
@@ -259,7 +259,7 @@ local function itemCard(body, slot, x, y, w, h)
 		name = def.name
 		why, warn = partWhy(offer.id)
 	end
-	K.glow(f, color, 3, 3, v.iw * 1.5, h - 6, true)
+	local f = K.card(body, x, y, w, h, v, false, K.look(color))
 	local tx = v.p + v.iw + v.p * 1.1
 	local tw = w - tx - v.p * 2 - v.bw
 	local top = (h - (v.fs * 2.55 + v.fn * 0.95 + v.fp * 0.85)) / 2
@@ -372,7 +372,7 @@ function NightMarketUI.open(under, still, bought)
 	win = K.window({
 		name = "NightMarket",
 		title = S.get("nm.title"),
-		words = 4.2,
+		words = 4.5,
 		clock = true,
 		under = under,
 		still = still,

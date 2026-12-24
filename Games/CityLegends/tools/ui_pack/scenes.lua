@@ -189,6 +189,44 @@ return function(R, page, PHONE)
 	assert(not Main.isOpen() and hud.Enabled and #menuGui():GetChildren()[1]:GetChildren() == 1, "closed: nothing left but the veil")
 	Main.open(false) Main.show("STORE") R.run(0.6)
 	push("Close") assert(not Main.isOpen(), "the shop from the HUD's tile closes the menu")
+	-- the crates, the odds, what a crate gave, the dealer's Night Market
+	local realShop = st.CrateShopUI
+	st.CrateShopUI = nil
+	st.Audio.whoosh = function() end
+	local crateState = { ok = true, cash = 24500000, pity = { Premium = { Legendary = 3 } }, waiting = {}, spot = Vector3.new(0, 0, 0) }
+	R.remote("CrateCall", function(what)
+		if what == "open" then crateState.unseen = { crate = "Premium", list = { { id = "nisun_gtr", r = "Epic", new = true }, { id = "toyoka_ae86", r = "Common", new = false, back = 33000 } } } return { ok = true, state = crateState } end
+		return crateState
+	end)
+	R.remote("CratePush") R.remote("NightPush")
+	UI.setCash(24500000, true)
+	local Crates = require("CrateShopUI")
+	Crates.open(nil)
+	R.run(1) page("market_crates")
+	local function word(gui, w)
+		for _, d in ipairs(R.gui:FindFirstChild(gui):GetDescendants()) do if d.ClassName == "TextLabel" and d.Text == w then return d.Parent end end
+		error("no " .. w)
+	end
+	word("ImportCrates", "%").Activated:Fire() R.run(0.2) page("market_odds")
+	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.2)
+	local K = require("MarketKit")
+	K.calm = function() return true end
+	word("ImportCrates", "$750,000").Activated:Fire() R.run(1) page("market_result")
+	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
+	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
+	assert(not Crates.isOpen(), "the crates did not close")
+	st.PartArt = setmetatable({}, { __index = function() return "ui_part" end })
+	local nightState = { ok = true, cash = 24500000, block = 1, n = 1, ends = workspace:GetServerTimeNow() + 8045, plateReady = true, offers = {
+		car = { id = "nisun_gtr", price = 414000, old = 460000, left = 1 }, plate = { id = "8F-8899", price = 279000, old = 310000, left = 1 },
+		wheels = { id = "wheels_forged", price = 85500, old = 95000, left = 0 }, part = { id = "ecu_flame", price = 225000, old = 250000, left = 2 } } }
+	local PD = require("PartData")
+	if not PD.Parts.wheels_forged then for id, d in pairs(PD.Parts) do if d.slot == "wheels" then nightState.offers.wheels.id = id elseif d.slot == "ecu" then nightState.offers.part.id = id end end end
+	R.remote("NightCall", function() return nightState end)
+	local okN, whyN = pcall(function() require("NightMarketUI").open(nil) end)
+	if not okN then print("night: " .. tostring(whyN)) end
+	R.run(1.2) page("market_night")
+	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
+	st.CrateShopUI = realShop
 	-- a new player
 	save = { Owned = {}, Claimed = false, Cash = 0 }
 	UI.showHud(false)

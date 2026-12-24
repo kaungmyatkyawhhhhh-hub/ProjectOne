@@ -189,17 +189,15 @@ local function pityLine(f, crate, y, w)
 	end
 	local textW = (w - 2 * v.p) * 0.68
 	K.text(f, str, v.fs, v.p, y, textW, h, { RichText = true, TextColor3 = K.hex("#d5d9e4") })
-	local barH = math.max(5, v.fs * 0.5)
-	local bar = new("Frame", { BackgroundColor3 = K.hex("#2a3042"), BorderSizePixel = 0, Position = UDim2.fromOffset(v.p + textW + v.g * 0.5, y + (h - barH) / 2), Size = UDim2.fromOffset((w - 2 * v.p) * 0.32 - v.g * 0.5, barH), Parent = f }, { K.corner(barH / 2) })
+	local barH = math.max(6, v.fs * 0.6)
 	local share = math.max(0.03, (limit - left) / (limit - 1))
-	new("Frame", { BackgroundColor3 = K.GOLD, BorderSizePixel = 0, Size = UDim2.fromScale(share, 1), Parent = bar }, { K.corner(barH / 2) })
+	K.bar(f, v.p + textW + v.g * 0.5, y + (h - barH) / 2, (w - 2 * v.p) * 0.32 - v.g * 0.5, barH, v, share)
 end
 
 local function crateCard(body, crate, x, w, h)
 	local v = win.v
 	local rule = ruleOf(crate)
-	local f = K.card(body, x, 0, w, h, v, crate == SKY)
-	K.glow(f, K.CRATE[crate][6], 3, v.fn, w - 6, h * 0.55)
+	local f = K.card(body, x, 0, w, h, v, crate == SKY, K.look(K.CRATE[crate][6]))
 	K.text(f, S.get("crate.name." .. crate), v.fn, v.p, v.p * 0.7, w - 2 * v.p, v.fn * 1.25, { FontFace = K.HEAVY })
 	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, v.p * 0.7 + v.fn * 1.25, w - 2 * v.p, v.fs * 1.4, { FontFace = K.MEDIUM, TextColor3 = K.GREY })
 	-- from the bottom up: buttons, the pity line, the chances; the picture gets the rest
@@ -308,7 +306,7 @@ function CrateShopUI.open(under, still)
 	win = K.window({
 		name = "ImportCrates",
 		title = S.get("crate.title"),
-		words = 4.4,
+		words = 4.8,
 		side = true,
 		under = under,
 		still = still,
