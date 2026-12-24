@@ -9,7 +9,8 @@
 	  * a buy is checked here (stock, price, owned, level, room, cash) and done in one go without a pause, so two
 	    players can't both get the last one. The plate has to ask the store: it is held first, paid when it's theirs
 	Remotes: NightCall ("state", "buy" { slot, block, price, n }), NightPush (to every client: { block, left }).
-	Studio hooks: workspace attribute TestNightBlock = n (another stock).
+	Studio hooks: workspace attribute TestNightBlock = n (another stock), player attribute TestNotOwned = true (a car
+	you own can be bought again: Studio unlocks every car).
 	Written without Luau-only grammar, so tools/market/run.py runs this very file.
 ]]
 
@@ -195,9 +196,9 @@ local function atAirport(profile, carId)
 end
 
 -- why this player can't have the car / plate ("own", "airport", "level"), or nil
-local function blocked(profile, slot)
+local function blocked(player, profile, slot)
 	if slot == "car" then
-		if profile.Owned[stock.car] then
+		if profile.Owned[stock.car] and not (RunService:IsStudio() and player:GetAttribute("TestNotOwned") == true) then
 			return "own"
 		elseif atAirport(profile, stock.car) then
 			return "airport"
@@ -217,7 +218,7 @@ local function stateOf(player, profile)
 	for _, slot in ipairs(NightRules.Slots) do
 		if stock[slot] then
 			local price, normal = priceOf(player, slot)
-			offers[slot] = { id = stock[slot], price = price, old = normal, left = stock.left[slot], why = blocked(profile, slot) }
+			offers[slot] = { id = stock[slot], price = price, old = normal, left = stock.left[slot], why = blocked(player, profile, slot) }
 		end
 	end
 	return {
@@ -256,8 +257,10 @@ grant.car = function(player, profile, price)
 	local id = stock.car
 	stock.left.car = stock.left.car - 1
 	PlayerData.addCash(player, -price)
-	profile.Owned[id] = true
-	ctx.care.onBought(player, id)
+	if not profile.Owned[id] then
+		profile.Owned[id] = true
+		ctx.care.onBought(player, id)
+	end
 	sendLeft()
 	return done(player, profile, "car", id, price)
 end
@@ -349,7 +352,7 @@ handlers.buy = function(player, profile, a)
 	if stock.left[slot] <= 0 then
 		return refuse(player, profile, "nm.soldOut")
 	end
-	local why = blocked(profile, slot)
+	local why = blocked(player, profile, slot)
 	if why then
 		return refuse(player, profile, "nm.why." .. why)
 	end

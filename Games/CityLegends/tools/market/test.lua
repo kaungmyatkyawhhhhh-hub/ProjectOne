@@ -1,0 +1,428 @@
+-- Runs the game's own crate and Night Market code under plain Lua (run.py makes data.lua and starts this).
+-- arg: 1 = src folder, 2 = data.lua, 3 = crates to open
+local SRC, DATA, CRATES = arg[1], arg[2], tonumber(arg[3])
+local cars, parts = dofile(DATA)
+
+local fails, checks = 0, 0
+local function check(name, ok, more)
+	checks = checks + 1
+	if not ok then
+		fails = fails + 1
+		print("FAIL  " .. name .. (more and ("  (" .. tostring(more) .. ")") or ""))
+	end
+end
+local function money(n)
+	local s = string.format("%d", math.floor(n + 0.5))
+	return "$" .. s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+end
+
+---------------------------------------------------------------------
+-- a small stand-in for Roblox
+---------------------------------------------------------------------
+Random = { new = function(seed)
+	-- xorshift64*: only the interface is Roblox's, not the numbers
+	local x = ((seed or os.time()) * 2654435761 + 88172645463325252) | 1
+	local r = {}
+	function r:NextNumber()
+		x = x ~ (x >> 12)
+		x = x ~ (x << 25)
+		x = x ~ (x >> 27)
+		return ((x * 2685821657736338717) >> 11) / 9007199254740992.0
+	end
+	function r:NextInteger(a, b)
+		return a + math.floor(self:NextNumber() * (b - a + 1))
+	end
+	return r
+end }
+
+local clock = 1766570400
+os.time = function() return clock end
+local function signal()
+	local s = { f = {} }
+	function s:Connect(f) table.insert(self.f, f) end
+	function s:Fire(...) for _, f in ipairs(self.f) do coroutine.wrap(f)(...) end end
+	return s
+end
+local waiting = {} -- threads in task.wait
+task = {
+	spawn = function(f, ...) return coroutine.wrap(f)(...) end,
+	wait = function(t) table.insert(waiting, { coroutine.running(), t }) coroutine.yield() end,
+}
+local function wake()
+	local now = waiting
+	waiting = {}
+	for _, w in ipairs(now) do
+		local ok, err = coroutine.resume(w[1])
+		if not ok then error(err) end
+	end
+end
+Vector3 = { new = function(x, y, z)
+	return setmetatable({ x = x, y = y, z = z }, { __sub = function(a, b)
+		local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
+		return { Magnitude = math.sqrt(dx * dx + dy * dy + dz * dz) }
+	end })
+end }
+local function attributes(o)
+	o.attr = {}
+	function o:GetAttribute(k) return self.attr[k] end
+	function o:SetAttribute(k, v) self.attr[k] = v end
+	function o:GetAttributeChangedSignal() return signal() end
+	return o
+end
+workspace = attributes({})
+function workspace:FindFirstChild() return true end
+
+local storeData, storeSlow, storeDown = {}, nil, false
+local store = {}
+function store:GetAsync(k) return storeData[k] end
+function store:UpdateAsync(k, f)
+	if storeSlow then
+		table.insert(storeSlow, coroutine.running())
+		coroutine.yield()
+	end
+	if storeDown then error("down") end
+	local v = f(storeData[k])
+	if v ~= nil then storeData[k] = v end
+	return v
+end
+local studio = false
+local Players = { list = {}, PlayerAdded = signal(), PlayerRemoving = signal() }
+function Players:GetPlayers() return self.list end
+local restricted = {}
+local services = {
+	Players = Players,
+	RunService = { IsStudio = function() return studio end },
+	DataStoreService = { GetDataStore = function() return store end },
+	PolicyService = { GetPolicyInfoForPlayerAsync = function(_, p) return { ArePaidRandomItemsRestricted = restricted[p] == true } end },
+}
+local shared = { WaitForChild = function(_, name) return name end }
+services.ReplicatedStorage = { WaitForChild = function() return shared end }
+game = { GetService = function(_, name) return assert(services[name], name) end }
+script = { Parent = shared }
+
+local profiles, saves = {}, 0
+local PlayerData = { storeName = "X" }
+function PlayerData.get(p) return profiles[p] end
+function PlayerData.addCash(p, n) profiles[p].Cash = math.max(0, math.floor(profiles[p].Cash + n)) end
+function PlayerData.save() saves = saves + 1 return true end
+function PlayerData.snapshot() return {} end
+local byId = {}
+for _, c in ipairs(cars) do byId[c.Id] = c end
+local mods = {
+	PlayerData = PlayerData,
+	Cars = { List = cars, ById = byId, Swapped = {}, StarterId = "toyoka_ae86" },
+	CarStats = { requiredLevel = function(id) return byId[id].X and 50 or 1 end },
+	CarLevels = { priceFor = function(_, id) return byId[id].Price end },
+	Config = { partCash = function(list) return math.floor(list * 2.5 / 10 + 0.5) * 10 end },
+	PartData = { Parts = parts },
+	Plates = { BAG_MAX = 20, price = function() return 400000, { "four 7s" } end, ideas = function(r, n)
+		local t = {}
+		for i = 1, n do t[i] = "9E-" .. r:NextInteger(1000, 9999) end
+		return t
+	end },
+}
+function require(name)
+	if not mods[name] then
+		local path = SRC .. "/shared/" .. name .. ".lua"
+		mods[name] = assert(loadfile(path))()
+	end
+	return mods[name]
+end
+local remotes = {}
+local pushed = {}
+local ctx = {
+	care = { onBought = function() end },
+	getCar = function() return nil end,
+	remote = function(_, name)
+		remotes[name] = remotes[name] or {
+			FireAllClients = function(_, m) pushed[name] = m end,
+			FireClient = function(_, _, m) pushed[name] = m end,
+		}
+		return remotes[name]
+	end,
+}
+local uid = 0
+local function join(cash)
+	uid = uid + 1
+	local p = attributes({ UserId = uid, Parent = Players, Name = "P" .. uid })
+	profiles[p] = { Loaded = true, Cash = cash, Owned = { toyoka_ae86 = true }, Level = 1 }
+	table.insert(Players.list, p)
+	Players.PlayerAdded:Fire(p)
+	return p, profiles[p]
+end
+
+---------------------------------------------------------------------
+-- 1. the roll
+---------------------------------------------------------------------
+local CrateLogic, CrateRules, NightRules = require("CrateLogic"), require("CrateRules"), require("NightRules")
+local pools = CrateLogic.pools(cars)
+for _, crate in ipairs({ "Basic", "Premium" }) do
+	local rule = CrateRules.Cash[crate]
+	local total = 0
+	for _, v in pairs(rule.odds) do total = total + v end
+	check(crate .. " chances add up to 100", math.abs(total - 100) < 1e-9, total)
+	check(crate .. " every rarity has a car", CrateLogic.canSell(rule, pools))
+end
+for i = 0, 3 do -- the ends of the roll
+	local rule = CrateRules.Cash.Premium
+	local none = { Legendary = 0, Hypercar = 0 }
+	check("roll 0 = the first rarity", CrateLogic.roll(rule, none, 0) == "Rare")
+	check("roll 1 = the last rarity", CrateLogic.roll(rule, none, 1) == "Hypercar")
+end
+local rule = CrateRules.Cash.Premium
+local got, after = CrateLogic.roll(rule, { Legendary = 7, Hypercar = 7 }, 0)
+check("the 8th is a Legendary", got == "Legendary" and after.Legendary == 0 and after.Hypercar == 8, got)
+got, after = CrateLogic.roll(rule, { Legendary = 3, Hypercar = 19 }, 0)
+check("the 20th is a Hypercar", got == "Hypercar" and after.Legendary == 0 and after.Hypercar == 0, got)
+got = CrateLogic.roll(rule, { Legendary = 7, Hypercar = 7 }, 0.999)
+check("a better roll stays on the 8th", got == "Hypercar", got)
+
+local function simulate(crate, n)
+	local rule = CrateRules.Cash[crate]
+	local rng = Random.new(20261224)
+	local pity, count, value = {}, {}, 0
+	local gap, longest = { Legendary = 0, Hypercar = 0 }, { Legendary = 0, Hypercar = 0 }
+	local perCar = {}
+	local o = {
+		rule = rule, pity = pity, count = 1, pools = pools, refund = CrateRules.DupRefund,
+		have = function() return false end,
+		value = function(id) return byId[id].Price end,
+		rnd = function() return rng:NextNumber() end,
+	}
+	for _ = 1, n do
+		local out = CrateLogic.open(o)
+		o.pity = out.pity
+		local r = out.results[1]
+		count[r.r] = (count[r.r] or 0) + 1
+		perCar[r.id] = (perCar[r.id] or 0) + 1
+		value = value + byId[r.id].Price
+		for tier in pairs(gap) do
+			if CrateLogic.RANK[r.r] >= CrateLogic.RANK[tier] then
+				gap[tier] = 0
+			else
+				gap[tier] = gap[tier] + 1
+				longest[tier] = math.max(longest[tier], gap[tier])
+			end
+		end
+	end
+	print(string.format("\n%s: %d crates at %s", crate, n, money(rule.price)))
+	for _, name in ipairs(CrateLogic.ORDER) do
+		if count[name] then
+			local lo, hi = math.huge, 0
+			for _, id in ipairs(pools[name]) do
+				lo, hi = math.min(lo, perCar[id] or 0), math.max(hi, perCar[id] or 0)
+			end
+			print(string.format("  %-10s %6.2f%%  (shown %4s%%)  %2d cars, each %d to %d times", name, count[name] / n * 100, tostring(rule.odds[name]), #pools[name], lo, hi))
+			check(crate .. " " .. name .. " cars are even", (hi - lo) / math.max(1, count[name] / #pools[name]) < 0.12)
+			if not rule.pity then
+				check(crate .. " " .. name .. " share", math.abs(count[name] / n * 100 - rule.odds[name]) < 0.3)
+			else
+				check(crate .. " " .. name .. " share is not below what is shown", name == "Rare" or name == "Epic" or count[name] / n * 100 > rule.odds[name] - 0.1)
+			end
+		end
+	end
+	print(string.format("  the car is worth %s on average = %.0f%% of the price", money(value / n), value / n / rule.price * 100))
+	print(string.format("  a player who owns every car gets %s back = %.0f%% of the price", money(value / n * CrateRules.DupRefund), value / n * CrateRules.DupRefund / rule.price * 100))
+	check(crate .. ": a full garage can't make money", value / n * CrateRules.DupRefund < rule.price)
+	if rule.pity then
+		for _, tier in ipairs({ "Legendary", "Hypercar" }) do
+			print(string.format("  longest row without %s or better: %d (allowed %d)", tier, longest[tier], rule.pity[tier] - 1))
+			check(crate .. " " .. tier .. " pity", longest[tier] == rule.pity[tier] - 1, longest[tier])
+		end
+	end
+end
+simulate("Basic", math.floor(CRATES / 5))
+simulate("Premium", CRATES)
+
+---------------------------------------------------------------------
+-- 2. the crate server
+---------------------------------------------------------------------
+local Crates = assert(loadfile(SRC .. "/server/Crates.lua"))()
+Crates.init(ctx)
+local crateCall = remotes.CrateCall
+local function crates(p, what, a) return crateCall.OnServerInvoke(p, what, a) end
+
+local p, prof = join(750000 * 5 + 10)
+local r = crates(p, "open", { crate = "Premium", count = 5 })
+check("open 5 works", r.ok and #r.state.unseen.list == 5)
+local back, new = 0, 0
+for _, x in ipairs(r.state.unseen.list) do
+	back = back + x.back
+	new = new + (x.new and 1 or 0)
+end
+check("open 5 costs five", prof.Cash == 10 + back, prof.Cash)
+check("the new cars wait", #r.state.waiting == new)
+check("nothing is owned yet", next(prof.Owned) == "toyoka_ae86" and next(prof.Owned, "toyoka_ae86") == nil)
+prof.Cash = 10000000
+local r2 = crates(p, "open", { crate = "Basic", count = 1 })
+check("a second open before the first was seen is refused, free", not r2.ok and r2.key == "nm.moment" and prof.Cash == 10000000)
+crates(p, "seen")
+check("seen", prof.Crates.Unseen == nil)
+r2 = crates(p, "open", { crate = "Basic", count = 1 })
+local b = r2.state.unseen.list[1]
+check("and then it opens", r2.ok and prof.Cash == 10000000 - 90000 + b.back)
+crates(p, "seen")
+for _, bad in ipairs({ { crate = "Skyfreight", count = 1 }, { crate = "Premium", count = 2 }, { crate = "Premium", count = -5 }, { crate = "Premium", count = 0 / 0 }, { crate = {}, count = 1 }, 7 }) do
+	local cash = prof.Cash
+	check("a wrong ask is refused", not crates(p, "open", bad).ok and prof.Cash == cash)
+end
+check("Skyfreight is not in the state", crates(p, "state").sky == nil)
+check("Skyfreight can't be given while off", Crates.giveSkyfreight(p) == false)
+prof.Cash = 749999
+check("not enough cash", crates(p, "open", { crate = "Premium", count = 1 }).key == "nm.noCash" and prof.Cash == 749999)
+
+-- a duplicate: the only Common car is already owned
+studio = true
+local q, qprof = join(90000)
+q.attr.TestCrateRoll = "Common"
+r = crates(q, "open", { crate = "Basic", count = 1 })
+check("a duplicate pays 30%", r.ok and not r.state.unseen.list[1].new and qprof.Cash == 33000 and #r.state.waiting == 0, qprof.Cash)
+-- waiting counts as had; twice in one OPEN 5 too
+local q2, q2prof = join(450000)
+q2prof.Owned = {}
+q2.attr.TestCrateRoll = "Common"
+r = crates(q2, "open", { crate = "Basic", count = 5 })
+check("five the same: one new, four paid back", #r.state.waiting == 1 and q2prof.Cash == 4 * 33000, q2prof.Cash)
+-- pity through the server, over many opens and a save in between
+studio = false
+local w, wprof = join(0)
+local since8, since20, worst8, worst20 = 0, 0, 0, 0
+for i = 1, 3000 do
+	wprof.Cash = 3750000
+	wprof.Crates = wprof.Crates and { Pity = wprof.Crates.Pity, Pending = {}, Unseen = nil } -- (as if loaded again)
+	r = crates(w, "open", { crate = "Premium", count = (i % 3 == 0) and 5 or 1 })
+	for _, x in ipairs(r.state.unseen.list) do
+		since8 = CrateLogic.RANK[x.r] >= 5 and 0 or since8 + 1
+		since20 = CrateLogic.RANK[x.r] >= 7 and 0 or since20 + 1
+		worst8, worst20 = math.max(worst8, since8), math.max(worst20, since20)
+	end
+	crates(w, "seen")
+end
+check("pity through the server", worst8 == 7 and worst20 == 19, worst8 .. " " .. worst20)
+-- a broken save
+wprof.Crates = { Pity = { Premium = { Legendary = "x", Hypercar = 9e9 } }, Pending = { "nope", 5, "supra_mk4", "supra_mk4" }, Unseen = { crate = "x", list = 4 } }
+r = crates(w, "state")
+check("a broken save is cleaned", r.ok and r.unseen == nil and r.pity.Premium.Legendary == 0 and r.pity.Premium.Hypercar == 19)
+-- the pick-up: only there, once
+wprof.Crates = { Pending = { "nisun_350z", "bnw_330i_g20" } }
+wprof.Owned = { nisun_350z = true }
+wprof.Cash = 0
+local at = Vector3.new(0, 0, 0)
+w.Character = { FindFirstChild = function() return { Position = at } end }
+wake()
+check("no pick-up far away", #wprof.Crates.Pending == 2)
+at = Vector3.new(34972.8, 60, 16233.5)
+wake()
+check("the pick-up gives the car", wprof.Owned.bnw_330i_g20 and #wprof.Crates.Pending == 0)
+check("owned meanwhile: 30% back", wprof.Cash == math.floor(byId.nisun_350z.Price * 0.3 + 0.5), wprof.Cash)
+wake()
+check("only once", wprof.Cash == math.floor(byId.nisun_350z.Price * 0.3 + 0.5))
+-- where paid random items are not allowed
+restricted.next = true
+local z = attributes({ UserId = 999, Parent = Players })
+restricted[z] = true
+profiles[z] = { Loaded = true, Cash = 1e7, Owned = {}, Level = 1 }
+Players.PlayerAdded:Fire(z)
+check("no crates where they are not allowed", z.attr.CratesOff == true and not crates(z, "open", { crate = "Basic", count = 1 }).ok)
+
+---------------------------------------------------------------------
+-- 3. the Night Market
+---------------------------------------------------------------------
+local pool = NightRules.carPool(cars, "toyoka_ae86", mods.CarStats.requiredLevel)
+local wheels, other = NightRules.partPools(parts)
+print(string.format("\nNight Market: %d cars, %d wheels, %d other parts", #pool, #wheels, #other))
+check("the pools are filled", #pool >= 8 and #wheels >= 3 and #other >= 8)
+for _, id in ipairs(pool) do
+	check("never an Import: " .. id, byId[id].Source == "Local")
+end
+local seen, block = {}, NightRules.block(clock)
+local base = block - block % #pool
+for i = 0, #pool - 1 do seen[NightRules.pick(pool, base + i, 1, Random.new)] = true end
+local n = 0
+for _ in pairs(seen) do n = n + 1 end
+check("no car comes back before all were there", n == #pool, n)
+check("the same time gives the same stock", NightRules.pick(pool, block, 1, Random.new) == NightRules.pick(pool, block, 1, Random.new))
+check("a block is 3 hours", NightRules.endsAt(block) - clock <= 10800 and NightRules.endsAt(block) > clock and NightRules.block(NightRules.endsAt(block)) == block + 1)
+
+local Night = assert(loadfile(SRC .. "/server/NightMarket.lua"))()
+Night.init(ctx)
+local function night(p, what, a) return remotes.NightCall.OnServerInvoke(p, what, a) end
+local a, aprof = join(1e7)
+local d, dprof = join(1e7)
+local function ask(st, slot) return { slot = slot, block = st.block, price = st.offers[slot].price, n = st.n } end
+local sa, sd = night(a, "state"), night(d, "state")
+local car = sa.offers.car
+check("10% off", car.price <= car.old * 0.9 and car.price > car.old * 0.9 - 100, car.price)
+check("one car left", car.left == 1)
+r = night(a, "buy", ask(sa, "car"))
+check("the car is bought", r.ok and aprof.Owned[car.id] and aprof.Cash == 1e7 - car.price)
+r = night(a, "buy", ask(sa, "car"))
+check("a second fast tap costs nothing", not r.ok and aprof.Cash == 1e7 - car.price)
+r = night(d, "buy", ask(sd, "car"))
+check("the other player: sold out", not r.ok and r.key == "nm.soldOut" and dprof.Cash == 1e7 and not dprof.Owned[car.id])
+check("everybody is told", pushed.NightPush.left.car == 0)
+-- wheels: three, one buy per tap
+sd = night(d, "state")
+local cash = dprof.Cash
+r = night(d, "buy", ask(sd, "wheels"))
+local again = night(d, "buy", ask(sd, "wheels"))
+check("a double tap buys one set", r.ok and not again.ok and again.key == "nm.moment" and dprof.Cash == cash - sd.offers.wheels.price)
+check("it is in My Parts", #dprof.PartBag[sd.offers.wheels.id] == 1)
+for _ = 1, 2 do r = night(d, "buy", ask(r.state, "wheels")) end
+check("three sets sold", r.ok and r.state.offers.wheels.left == 0)
+check("the fourth: sold out", night(d, "buy", ask(r.state, "wheels")).key == "nm.soldOut")
+-- the plate: two players at the same moment, the store answers late
+sa, sd = night(a, "state"), night(d, "state")
+storeSlow = {}
+local ra, rd
+local cashA, cashD = aprof.Cash, dprof.Cash
+coroutine.wrap(function() ra = night(a, "buy", ask(sa, "plate")) end)()
+local ra2 = night(a, "buy", ask(sa, "plate"))
+coroutine.wrap(function() rd = night(d, "buy", ask(sd, "plate")) end)()
+check("no money before the plate is theirs", aprof.Cash == cashA and ra == nil and not ra2.ok)
+check("the second player: sold out at once", rd and rd.key == "nm.soldOut" and dprof.Cash == cashD)
+local threads = storeSlow
+storeSlow = nil
+for _, t in ipairs(threads) do coroutine.resume(t) end
+local plate = sa.offers.plate
+check("the first one has it", ra and ra.ok and aprof.Plates.Bag[plate.id] == plate.price and aprof.Cash == cashA - plate.price and storeData[plate.id] == a.UserId)
+-- the next stock: a plate somebody claimed elsewhere, then a player who leaves while the store answers
+clock = clock + 10800
+r = night(d, "buy", ask(sd, "part"))
+check("an old stock is refused", not r.ok and r.key == "nm.newStock")
+sd = night(d, "state")
+check("a new stock is full", sd.offers.car.left == 1 and sd.offers.wheels.left == 3 and sd.offers.plate.left == 1)
+storeData[sd.offers.plate.id] = 4242
+cashD = dprof.Cash
+r = night(d, "buy", ask(sd, "plate"))
+check("a plate taken elsewhere: sold out, no money", r.key == "nm.soldOut" and dprof.Cash == cashD and r.state.offers.plate.left == 0)
+clock = clock + 10800
+sd = night(d, "state")
+storeDown = true
+r = night(d, "buy", ask(sd, "plate"))
+check("the store is down: no money, still there", r.key == "nm.tryAgain" and dprof.Cash == cashD and r.state.offers.plate.left == 1)
+storeDown = false
+storeSlow = {}
+coroutine.wrap(function() rd = night(d, "buy", ask(sd, "plate")) end)()
+d.Parent = nil
+profiles[d] = nil
+threads = storeSlow
+storeSlow = nil
+for _, t in ipairs(threads) do coroutine.resume(t) end
+check("left meanwhile: no money, the plate is free again", dprof.Cash == cashD and storeData[sd.offers.plate.id] == 0)
+-- poor, too low a level, a full bag, a wrong price
+aprof.Cash = 5
+sa = night(a, "state")
+check("not enough cash", night(a, "buy", ask(sa, "part")).key == "nm.noCash" and aprof.Cash == 5)
+local cheap = ask(sa, "part")
+cheap.price = 1
+check("a wrong price is refused", night(a, "buy", cheap).key == "nm.newPrice")
+aprof.Cash = 1e7
+aprof.PartBag[sa.offers.part.id] = {}
+for i = 1, 99 do aprof.PartBag[sa.offers.part.id][i] = 1 end
+check("a full bag", night(a, "buy", ask(sa, "part")).key == "nm.bagFull" and aprof.Cash == 1e7)
+aprof.Crates = { Pending = { sa.offers.car.id } }
+check("the same car waits at the airport", night(a, "buy", ask(sa, "car")).key == "nm.why.airport")
+
+print(string.format("\n%d checks, %d failed", checks, fails))
+os.exit(fails == 0 and 0 or 1)

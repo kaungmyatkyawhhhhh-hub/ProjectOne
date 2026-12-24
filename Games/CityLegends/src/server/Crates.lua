@@ -13,7 +13,8 @@
 	Saved: profile.Crates = { Pity = { [crate] = { [tier] = n } }, Pending = { car ids }, Unseen = { crate, list } }.
 	Remotes: CrateCall ("state", "open" { crate, count }, "seen"), CratePush ({ kind = "pickup" / "waiting" }).
 	Studio hooks (player attributes, set on the server): TestCrateRoll = "Hypercar" (every roll), TestPity = "7,19"
-	(Legendary, Hypercar counters of Premium), TestNotOwned = true (every car counts as new), TestAirport = true (pick up now).
+	(Legendary, Hypercar counters of Premium), TestNotOwned = true (cars you own count as new ones), TestAirport = true
+	(pick up now), CratesOff = true (as where paid random items are not allowed; set it before opening the menu).
 	Written without Luau-only grammar, so tools/market/run.py runs this very file.
 ]]
 
@@ -41,7 +42,7 @@ local ctx = nil
 local push = nil
 local rng = Random.new()
 local pools = CrateLogic.pools(Cars.List)
-local policy = {} -- player -> "ok" / "restricted" (nil: not known yet)
+local paidOk = {} -- player -> true: paid random items are allowed for this player
 local saving = {} -- player -> 1 a save runs, 2 one more is needed after it
 local spot = Crates.SPOT
 
@@ -202,7 +203,7 @@ end
 
 -- the Robux crate can be sold to this player (off: SkyfreightRules)
 local function skyOpen(player)
-	return SkyfreightRules.Enabled == true and SkyfreightRules.ProductId ~= nil and policy[player] == "ok"
+	return SkyfreightRules.Enabled == true and SkyfreightRules.ProductId ~= nil and paidOk[player] == true
 end
 
 --[[ for Store.lua's ProcessReceipt, the day the owner switches Skyfreight on: gives one paid crate. The results wait
@@ -300,8 +301,10 @@ local function pickUp(player, profile, c)
 			-- (bought somewhere else while it waited: the same deal as a second one from a crate)
 			back = back + math.floor(Cars.ById[id].Price * CrateRules.DupRefund + 0.5)
 		else
-			profile.Owned[id] = true
-			ctx.care.onBought(player, id)
+			if not profile.Owned[id] then
+				profile.Owned[id] = true
+				ctx.care.onBought(player, id)
+			end
 			table.insert(cars, id)
 		end
 	end
@@ -341,9 +344,8 @@ local function onJoin(player)
 	end
 	if ok and type(info) == "table" then
 		if info.ArePaidRandomItemsRestricted == false then
-			policy[player] = "ok"
-		else
-			policy[player] = "restricted"
+			paidOk[player] = true
+		elseif not RunService:IsStudio() then
 			player:SetAttribute("CratesOff", true)
 		end
 	end
@@ -387,7 +389,7 @@ function Crates.init(c)
 		if type(what) == "string" then
 			run = handlers[what]
 		end
-		if not (profile and profile.Loaded and run) or policy[player] == "restricted" then
+		if not (profile and profile.Loaded and run) or player:GetAttribute("CratesOff") == true then
 			return { ok = false }
 		end
 		return run(player, profile, data(profile), a)
@@ -405,7 +407,7 @@ function Crates.init(c)
 		join(player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		policy[player] = nil
+		paidOk[player] = nil
 		saving[player] = nil
 	end)
 	task.spawn(watchPickups)
