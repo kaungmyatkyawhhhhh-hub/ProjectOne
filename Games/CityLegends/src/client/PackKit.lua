@@ -290,6 +290,48 @@ end
 local new = PackKit.new
 
 -- shows piece `name` on an ImageLabel / ImageButton (also to change one, e.g. dark -> go). accent: the title bar's colour
+-- (owner, 24 Dec: "On these too, theres no textures": the windows' weave lies on every button and bar as well.) It fades with
+-- its piece, stays under what the piece holds, and leaves again when the piece lays its children out in a list
+local WEAVE: { [string]: number } = { b_tile = 0.42, b_tab = 0.3, b_off = 0.45, b_grey = 0.4 } -- (how see-through; the rest:)
+local WEAVE_BRIGHT, WEAVE_BAR = 0.45, 0.45
+local function weave(img: any, name: string)
+	local kind = string.sub(name, 1, 2)
+	local mat = img:FindFirstChild("Mat")
+	if kind ~= "b_" and kind ~= "h_" then
+		if mat then
+			mat:Destroy()
+		end
+		return
+	end
+	local fresh = mat == nil
+	if fresh then
+		local e = if PackKit.phone then 1 else 2 -- (inside the outline)
+		mat = PackKit.material(img, 0, nil, { Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e), ZIndex = -5 })
+	end
+	mat:SetAttribute("See", WEAVE[name] or (if kind == "h_" then WEAVE_BAR else WEAVE_BRIGHT))
+	local function fit()
+		mat.ImageTransparency = 1 - (1 - mat:GetAttribute("See")) * (1 - img.ImageTransparency)
+	end
+	fit()
+	if not fresh then
+		return
+	end
+	img:GetPropertyChangedSignal("ImageTransparency"):Connect(fit)
+	local function layer()
+		local g = img:FindFirstAncestorWhichIsA("LayerCollector")
+		if g then
+			mat.ZIndex = if g.ZIndexBehavior == Enum.ZIndexBehavior.Sibling then -5 else img.ZIndex
+		end
+	end
+	img.AncestryChanged:Connect(layer)
+	task.defer(function()
+		if mat.Parent and img:FindFirstChildWhichIsA("UILayout") then
+			mat:Destroy()
+			return
+		end
+		layer()
+	end)
+end
 function PackKit.paint(img: any, name: string, k: number?, accent: string?)
 	if name == "bar" or name == "slant_band" then
 		name = "h_" .. (accent or PackKit.ACCENT)
@@ -312,6 +354,7 @@ function PackKit.paint(img: any, name: string, k: number?, accent: string?)
 		img.BackgroundColor3 = flat
 	end
 	img.BorderSizePixel = 0
+	weave(img, name)
 end
 
 function PackKit.piece(name: string, k: number?, props: { [string]: any }?, className: string?): any

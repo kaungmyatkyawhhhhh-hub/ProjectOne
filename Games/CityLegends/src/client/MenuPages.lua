@@ -133,9 +133,6 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 		local home = UDim2.fromOffset(margin, y)
 		local b, word = Pack.slant(if main then "gold" else "dark", name, h * 0.5, { Name = name, Position = home, Size = UDim2.fromOffset(math.floor(w), math.floor(h)), ZIndex = 2, Parent = left })
 		y += math.floor(h) + q(9, 5)
-		if not main then
-			Pack.material(b, 0.25, nil, { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) })
-		end
 		local f = M.focus(b, function()
 			if main then
 				M.play()
