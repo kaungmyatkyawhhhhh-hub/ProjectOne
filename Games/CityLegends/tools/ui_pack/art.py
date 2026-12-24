@@ -84,7 +84,7 @@ G3 = (("0", "#ffe58c"), (".52", "#ffc12e"), ("1", "#f0930f"))
 D3 = (("0", "#3a4054"), (".55", "#1c202c"), ("1", "#0f1118"))
 slant("slant_gold", 2, G3, "#ffffff55", 0)
 slant("slant_dark", 134, D3, "#ffffff12", 0)
-slant("band_gold", 266, G3, "#ffffff55", 19)
+slant("slant_band", 266, G3, "#ffffff55", 19)
 # the red number, the red X, a card's edge, the window
 add("badge", 440, 136, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:%dpx solid %s;background:linear-gradient(180deg,#ff6b6b,#e02a35 55%%,#b81824)"></div>' % (K, INK))
 add("x", 492, 136, 112, 112, None, '<svg width=112 height=112 viewBox="0 0 112 112"><defs><linearGradient id=xg x2=0 y2=1><stop stop-color="#ff6b6b"/><stop offset=.55 stop-color="#e02a35"/><stop offset=1 stop-color="#a81420"/></linearGradient></defs><g transform="rotate(4 56 56)"><rect x=9 y=9 width=94 height=94 fill="url(#xg)" stroke="%s" stroke-width=7 /><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=12 /></g></svg>' % INK)
