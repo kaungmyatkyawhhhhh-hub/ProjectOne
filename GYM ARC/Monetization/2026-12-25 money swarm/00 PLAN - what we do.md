@@ -21,7 +21,7 @@ Why: the unpublished shop stops selling things that made 24% of the last 28 days
 6. **Shake Bundle off sale:** 49 R$ for 3 shakes worth 750 coins.
 
 ## Step 2: first money update (about a week after the publish)
-1. **New shop pages** (`NEW SHOP three pages.jpg`, needs the owner's yes): every card shows the result (+10 > +20), "yours forever", all VIP perks; small buys on one page; packs show what is inside and the real sum.
+1. **New shop pages** (`NEW SHOP three pages.jpg`; owner, 25 Dec: **"Yes, build it"**, for the first update after the publish): every card shows the result (+10 > +20), "yours forever", all VIP perks; small buys on one page; packs show what is inside and the real sum.
 2. **Funnels: 6 instead of 16 names.** Keep Onboarding, FirstSession, Progression. New: **Purchase** (item tapped > Roblox window opened > bought), **Payer** (offer seen > tapped > window > 1st > 2nd > 3rd buy), **Pass** (opened > free reward > Buy > bought). Remove Advent, Intro, Loading, PlateShop, Session, NextGrowthSpurt, old Store. One event `Offer` (item, action, place) replaces the 200+ event names (Roblox's limit is 100).
 3. **Aura packs: same prices 75 / 199 / 799, many more rolls** (about 12 / 35 / 150). Today 49-99 R$ of coins buys more rolls than the 75 pack. Odds in % for every aura, restricted players blocked.
 4. **One quiet offer at a time:** Starter card at the side from minute 10; "2X EXP 15 min" after a new record, once per visit. Never in the first 10 minutes, never after a fail.
