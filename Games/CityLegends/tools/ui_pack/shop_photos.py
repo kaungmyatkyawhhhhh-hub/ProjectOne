@@ -667,43 +667,64 @@ def in_blender(names, draft):
 
     ORANGE = (0.75, 0.13, 0.005)
 
+    # The passes (25 Dec): what a pass gives, never a car: a judge said children read a car on the card as a car they get.
+    UX, VX = (cos(math.radians(33)), sin(math.radians(33))), (sin(math.radians(33)), -cos(math.radians(33)))  # right and near, as cash_camera sees them
+
+    def spot(right, near=0.0):
+        return UX[0] * right + VX[0] * near, UX[1] * right + VX[1] * near
+
     def cash2x():
-        car('lambrini_svj', 0, 0, -40, ORANGE)
-        for x, y in ((0.10, -2.30), (1.02, -2.10)):
-            pile(2, 4, x, y, 0.38, 24)
-        car_studio([(0, 0, -40)], warm=0.6)
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
+        """the same stack twice"""
+        for s in (-1.42, 1.42):
+            x, y = spot(s)
+            rnd.seed(11)
+            bricks(1, 1, 8, x, y)
+            lay(x + 0.02, y - 0.05, 8, 18)
+        cash_light(k=1.15); cash_camera()
 
     def doublepay():
-        car('probox', 0, 0, 40, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,))
-        taxi_sign(CARS['probox'][0])
-        wall = CARS['probox'][0].to_3x3() @ V((1, 0, 0))
-        for y, turn, s in ((0.62, -30, 3), (-0.20, -24, 8)):
-            p = CARS['probox'][0] @ V((-2.0, y, 0))
-            against(envelope(T(p.x, p.y, 0) @ R('Z', turn) @ R('X', -13), 0.50, s), wall)
-        car_studio([(0, 0, 40)])
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
+        """two pay envelopes, full"""
+        for r, n, turn, s in ((-0.82, -0.10, 24, 3), (0.72, 0.28, 40, 8)):
+            x, y = spot(r, n)
+            envelope(T(x, y, 0) @ R('Z', turn), 1.32, s)
+        cash_light(k=1.1); cash_camera()
 
-    def taxi_sign(M):
-        """TAXI on both long faces of the roof sign"""
-        ink = plain('signink', (0.01, 0.01, 0.01), 0.4)
-        inv = M.inverted()
-        top = max((inv @ (q.matrix_world @ V(c))).z for q in CARS['probox'][1] for c in q.bound_box)
-        a, b = M @ V((0, -6, top - 0.06)), M @ V((0, 6, top - 0.06))
-        p = seen(a, b - a)
-        t = bpy.data.curves.new('t', 'FONT'); t.body = 'TAXI'; t.align_x = t.align_y = 'CENTER'; t.size = 0.112; t.extrude = 0.002
-        t.font = bpy.data.fonts.load('C:/Windows/Fonts/arialbd.ttf'); t.materials.append(P.M(ink))
-        x = bpy.data.objects.new('t', t); sc.collection.objects.link(x)
-        q = inv @ p
-        x.matrix_world = M @ T(0, q.y - 0.010, q.z) @ R('X', 90 - 13)
-        CARS['probox'][1].append(x)
+    def sign(png, w, m):
+        """a number plate standing at m on a low black foot, its face to -y"""
+        h = w * 0.478
+        printed('plate' + os.path.basename(png), png, 0.45, spec=0.25)
+        rim, foot = plain('platerim', (0.02, 0.02, 0.022), 0.35), plain('platefoot', (0.015, 0.016, 0.018), 0.30, 0.2, 0.5)
+        up = m @ T(0, 0, 0.10) @ R('X', -9)
+        put([plate([rrect(w, h, 0.07)], 0.05, rim, 0.012)], up @ T(0, 0, h / 2) @ R('X', 90))
+        put([mesh([(-w / 2 + .03, -h / 2 + .03, 0), (w / 2 - .03, -h / 2 + .03, 0), (w / 2 - .03, h / 2 - .03, 0), (-w / 2 + .03, h / 2 - .03, 0)], [(0, 1, 2, 3)], 'plate' + os.path.basename(png), [(0, 0), (1, 0), (1, 1), (0, 1)], weld=False)], up @ T(0, 0, h / 2) @ R('X', 90) @ T(0, 0, 0.054))
+        put([box(w * 0.62, 0.46, 0.13, foot, 0.03, (0, 0.02, 0.065))], m)
 
     def vip():
-        car('bentz_s680', 0, 0, -36, (0.004, 0.004, 0.005), plate_png=ART + '/plate_vip.png', plate_at=(0.40, 0.46, 0.21)); black_top()
-        for a, b in (((-2.35, -0.55), (-1.75, 1.75)), ((2.45, 0.2), (2.2, 2.4))):
-            post(*a); post(*b); rope((*a, 0.86), (*b, 0.86))
-        car_studio([(0, 0, -36)], rims=560, warm=0.35)
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2100, 1110))
+        """the VIP plate behind a gold rope"""
+        x, y = spot(0, -0.35)
+        sign(ART + '/plate_vip.png', 2.75, T(x, y, 0.0) @ R('Z', 28))
+        ends = [spot(-2.05, 0.35), spot(2.05, 0.35)]
+        for p in ends:
+            post(*p, 1.62)
+        far = spot(-1.75, -1.75), spot(1.75, -1.75)
+        for p in far:
+            post(*p, 1.62)
+        for a, b in ((ends[0], far[0]), (ends[1], far[1]), (far[0], far[1])):
+            rope((*a, 1.42), (*b, 1.42), 0.40, 0.050)
+        cash_light(k=1.15); cash_camera()
+
+    def passes3():
+        """the three together"""
+        x, y = spot(-2.15, -0.55)
+        bricks(1, 1, 9, x, y); lay(x, y - 0.05, 9, 18)
+        for r, n, turn, s in ((-0.30, -0.75, 24, 3), (1.05, -0.62, 40, 8)):
+            x, y = spot(r, n)
+            envelope(T(x, y, 0) @ R('Z', turn), 1.25, s)
+        x, y = spot(1.05, 0.95)
+        sign(ART + '/plate_vip.png', 2.30, T(x, y, 0) @ R('Z', 28))
+        x, y = spot(-1.30, 0.85)
+        lay(x, y, 0, 44); lay(x + 0.02, y, 1, 28)
+        cash_light(k=1.3); cash_camera()
 
     def starter3():
         car('toyoka_ae86', 0, 0, 38, real=True, colour=(235, 236, 238))
@@ -711,15 +732,6 @@ def in_blender(names, draft):
         car('bnw_330i_g20', 2.45, 3.9, -38, real=True, colour=(40, 100, 200))
         layers([('toyoka_ae86',), ('nisun_350z',), ('bnw_330i_g20',)], [(0, 0, 38), (-2.45, 3.7, 38), (2.45, 3.9, -38)])
         camera((0, -9.5, 2.0), (0, 1.0, 0.75), 50, (2100, 1170))
-
-    def passes3():
-        car('lambrini_svj', 0.1, 0, -38, ORANGE, real=True)
-        car('probox', -2.35, 3.9, -30, real=True, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,)); taxi_sign(CARS['probox'][0])
-        car('bentz_s680', 2.30, 4.1, 32, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19)); black_top()
-        for x, y, d, n, h in ((0.55, -2.35, 24, 2, 3), (1.50, -2.10, 20, 2, 4)):
-            pile(n, h, x, y, 0.42, d)
-        layers([('lambrini_svj',), ('probox',), ('bentz_s680',)], [(0, 0, -38), (-2.35, 3.9, -30), (2.30, 4.1, 32)], warm=(0.45, 1, 0.35))
-        camera((0, -9.5, 2.5), (0, 1.0, 0.75), 43, (2300, 1350))
 
     def launch():
         car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.315, 0.42, 0.20))
@@ -752,7 +764,7 @@ def in_blender(names, draft):
         for d in (P.MATS, CARS):
             d.clear()
         KINDS.clear(); G['GLASS'].clear(); SPOTS.clear(); LAYERS.clear(); COUNT[0] = 0; rnd.seed(7)
-        GAIN[0] = 1.0 if name.startswith(('cash_', 'boost')) else 0.60
+        GAIN[0] = 0.60 if name in ('starter3', 'launch') else 1.0
         kinds()
         pics[name]()
         for o in [q for k in KINDS for q in k]:
@@ -815,7 +827,7 @@ def render(names, draft):
         print(n, 'ok' if q.returncode == 0 and 'SHOT ' + n in q.stdout else 'FAILED\n' + (q.stdout + q.stderr)[-1800:], *[l for l in q.stdout.splitlines() if l.startswith(('BUNDLES', 'NOTE'))], flush=True)
 
 
-MARKS = {'launch': [[1044, 668, 1058, 686]], 'cash2x': [[967, 723, 977, 740], [1511, 655, 1518, 670]], 'passes3': [[1174, 948, 1182, 960], [1617, 794, 1624, 804]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
+MARKS = {'launch': [[1044, 668, 1058, 686]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
 CARD = dict(cash_4=110, cash_13=110, cash_38=110, cash_80=110, cash_180=180, cash2x=190, doublepay=150, vip=190, starter3=190, passes3=266, boost=110, launch=266)
 
 
@@ -885,7 +897,7 @@ def finish(names):
         print(n, im.size, 'raw box', box)
 
 
-LOOK = {'cash': (1.10, 1.25), 'boost': (1.08, 1.20)}  # (contrast, colour)
+LOOK = {'cash': (1.10, 1.25), 'boost': (1.08, 1.20), 'cash2x': (1.10, 1.25), 'doublepay': (1.10, 1.20), 'vip': (1.10, 1.15), 'passes3': (1.10, 1.20)}  # (contrast, colour)
 
 
 def sheet():
