@@ -591,7 +591,7 @@ local function openWorldMap()
 	end
 	fillCard(nil)
 
-	local iconSize = q(46, 26)
+	local iconSize = q(46, 30)
 	for _, s in spots do
 		local b = venueIcon(layer, s.icon, iconSize)
 		b.ZIndex = 21

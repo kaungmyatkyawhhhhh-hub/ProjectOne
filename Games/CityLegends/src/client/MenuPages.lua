@@ -313,6 +313,7 @@ function MenuPages.jobs(M: any)
 	end
 	-- (4 jobs in the release: one row of tall cards; more = two rows of small ones)
 	local tall = #J.List <= 4
+	local small = if PHONE and win.w < 690 then 16 else 0 -- (a narrow phone: a smaller drawing, more room for the words)
 	for k, job in J.List do
 		local look = JOB_LOOK[job.id] or "grey"
 		local b = Pack.card(Pack.LOOK[if look == "gold" then "amber" else look], cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
@@ -320,9 +321,9 @@ function MenuPages.jobs(M: any)
 		b.Parent = win.page
 		local title, rankLine, payLine, whereLine, whatLine
 		if tall then
-			Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(22, 7)), ZIndex = 3, Parent = b })
+			Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62) - small, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(22, 7)), ZIndex = 3, Parent = b })
 			-- (one under the other, each as tall as its words: Burmese and the narrow phones take more lines)
-			local words = new("Frame", { Name = "Words", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(q(12, 5), q(190, 75)), Size = UDim2.new(1, -q(24, 10), 1, -q(190 + 92, 75 + 51)), ZIndex = 3, Parent = b })
+			local words = new("Frame", { Name = "Words", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(q(12, 5), q(190, 75) - small), Size = UDim2.new(1, -q(24, 10), 1, small - q(190 + 92, 75 + 51)), ZIndex = 3, Parent = b })
 			new("UIListLayout", { Padding = UDim.new(0, q(10, 3)), SortOrder = Enum.SortOrder.LayoutOrder, Parent = words })
 			local n = 0
 			local function para(t: string, size: number, color: Color3?): any

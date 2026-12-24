@@ -14,6 +14,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -282,6 +283,11 @@ local function step()
 			setIf(player, "Catch", nil)
 			setIf(player, "CopNear", nil)
 		end
+	end
+	-- Studio only: workspace attribute TestCop (Vector3) = a stand-in officer there, for testing alone
+	local cop = if RunService:IsStudio() then workspace:GetAttribute("TestCop") else nil
+	if typeof(cop) == "Vector3" and robbers[1] then
+		table.insert(officers, { player = robbers[1].player, root = { Position = cop } :: any })
 	end
 	local C = CD.Catch
 	for _, r in robbers do
