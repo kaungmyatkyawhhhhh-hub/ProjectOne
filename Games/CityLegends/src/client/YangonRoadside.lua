@@ -1325,7 +1325,8 @@ local function boardClear(ctx, sets, b): Vector3?
 			for _, q in ctx.laneGrid[(cx + dx) .. "," .. (cz + dz)] or {} do
 				local o = q - at
 				local a, d = math.abs(o:Dot(r)), o:Dot(f)
-				if a < k.w / 2 + BOARD_RULE.LANE and d < k.front + BOARD_RULE.LANE and d > -k.back - BOARD_RULE.LANE then
+				local ea, ed = math.max(a - k.w / 2, 0), math.max(d - k.front, -d - k.back, 0) -- (to the shadow's edge)
+				if ea * ea + ed * ed < BOARD_RULE.LANE * BOARD_RULE.LANE then
 					return nil
 				end
 			end
