@@ -111,6 +111,7 @@ def lens(name, col, alpha=0.45):
 def bulb(at, watts, col, size=0.05):
     l = bpy.data.lights.new('b', 'POINT'); l.energy, l.shadow_soft_size, l.color = watts, size, col
     o = bpy.data.objects.new('b', l); sc.collection.objects.link(o); o.location = at
+    o.visible_glossy = o.visible_transmission = False  # (it would show as a disc in the windscreen)
     return o
 
 
@@ -252,6 +253,229 @@ def light_bar(M, y=0.12, w=1.12, d=0.25):
     CARS[next(c for c in CARS if CARS[c][0] == M)][1].extend(out)
 
 
+# ---------------------------------------------------------------- the tea shop table
+def wood(name, dark, pale, coat=0.5, rough=(0.25, 0.42), along='x', fine=1.0):
+    """planed boards: grain along the board's own long side, a few darker streaks, varnish worn dull in places"""
+    def f(node, link, b):
+        co, ob, mp = node('ShaderNodeTexCoord'), node('ShaderNodeObjectInfo'), node('ShaderNodeMapping')
+        link(co.outputs['Object'], mp.inputs[0]); link(ob.outputs['Random'], mp.inputs['Location'])
+        mp.inputs['Scale'].default_value = (0.35 * fine, 5.5 * fine, 5.5 * fine) if along == 'x' else (5.5 * fine, 5.5 * fine, 0.35 * fine)
+        n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.6; n.inputs['Detail'].default_value = 8; n.inputs['Distortion'].default_value = 0.6; link(mp.outputs[0], n.inputs['Vector'])
+        n2 = node('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 9; n2.inputs['Detail'].default_value = 4; link(mp.outputs[0], n2.inputs['Vector'])
+        r = node('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = 0.30, 0.70
+        e[0].color, e[1].color = (*dark, 1), (*pale, 1); e.new(0.5).color = (*[(a + 2 * q) / 3 for a, q in zip(dark, pale)], 1); link(n.outputs['Fac'], r.inputs[0])
+        m = node('ShaderNodeMixRGB', blend_type='MULTIPLY'); m.inputs[0].default_value = 0.45; link(r.outputs[0], m.inputs[1]); link(n2.outputs['Color'], m.inputs[2])
+        tone = node('ShaderNodeMapRange'); link(ob.outputs['Random'], tone.inputs['Value']); tone.inputs['To Min'].default_value, tone.inputs['To Max'].default_value = 0.80, 1.15  # every board its own shade
+        h = node('ShaderNodeHueSaturation'); link(tone.outputs[0], h.inputs['Value']); link(m.outputs[0], h.inputs['Color']); link(h.outputs[0], b.inputs['Base Color'])
+        w = node('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 1.1; w.inputs['Detail'].default_value = 5; link(co.outputs['Object'], w.inputs['Vector'])
+        rr = node('ShaderNodeMapRange'); link(w.outputs['Fac'], rr.inputs['Value']); rr.inputs['From Min'].default_value, rr.inputs['From Max'].default_value = 0.35, 0.65
+        rr.inputs['To Min'].default_value, rr.inputs['To Max'].default_value = rough; link(rr.outputs[0], b.inputs['Roughness'])
+        q = node('ShaderNodeBump'); q.inputs['Strength'].default_value = 0.18; q.inputs['Distance'].default_value = 0.02; link(n2.outputs['Fac'], q.inputs['Height']); link(q.outputs[0], b.inputs['Normal'])
+        b.inputs['Clearcoat'].default_value = coat; b.inputs['Clearcoat Roughness'].default_value = 0.12
+    return mat(name, f)
+
+
+def china(name, ring, bands, radial=False):
+    """white glazed china with painted rings: bands of height (cup) or of radius (saucer, plate) in the thing's own units"""
+    def f(node, link, b):
+        s = node('ShaderNodeSeparateXYZ'); link(node('ShaderNodeTexCoord').outputs['Object'], s.inputs[0])
+        v = s.outputs[2]
+        if radial:
+            c = node('ShaderNodeCombineXYZ'); link(s.outputs[0], c.inputs[0]); link(s.outputs[1], c.inputs[1])
+            n = node('ShaderNodeVectorMath', operation='LENGTH'); link(c.outputs[0], n.inputs[0]); v = n.outputs['Value']
+        out = None
+        for lo, hi in bands:
+            q = node('ShaderNodeMath', operation='COMPARE'); link(v, q.inputs[0]); q.inputs[1].default_value, q.inputs[2].default_value = (lo + hi) / 2, (hi - lo) / 2
+            if out:
+                a = node('ShaderNodeMath', operation='ADD', use_clamp=True); link(out, a.inputs[0]); link(q.outputs[0], a.inputs[1]); out = a.outputs[0]
+            else:
+                out = q.outputs[0]
+        m = node('ShaderNodeMixRGB'); link(out, m.inputs[0]); m.inputs[1].default_value = (0.78, 0.77, 0.73, 1); m.inputs[2].default_value = (*ring, 1); link(m.outputs[0], b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = 0.12; b.inputs['Clearcoat'].default_value = 1.0
+    return mat(name, f)
+
+
+def smooth_prof(pts, step):
+    """a lathe profile through these points, round"""
+    return [(max(0, p.x), p.z) for p in P.dense(P.spline([(r, 0, z) for r, z in pts], 10), step)]
+
+
+def dents(o, spots):
+    """pushes a sheet-metal thing in at (point, how wide, how deep)"""
+    me = o.data; me.calc_normals_split() if hasattr(me, 'calc_normals_split') else None
+    n = len(me.vertices); co, no = np.empty(n * 3), np.empty(n * 3); me.vertices.foreach_get('co', co); me.vertices.foreach_get('normal', no)
+    co, no = co.reshape(-1, 3), no.reshape(-1, 3); q = co.copy()
+    for at, r, deep in spots:
+        q -= no * (deep * np.exp(-(np.linalg.norm(co - np.array(at), axis=1) / r) ** 2))[:, None]
+    me.vertices.foreach_set('co', q.ravel()); me.update()
+
+
+def kettle(m):
+    """a well used aluminium kettle, 2 across: spun body, lid with a black knob, spout to +x, wire handle with a wooden grip"""
+    def f(node, link, b):
+        co = node('ShaderNodeTexCoord'); s = node('ShaderNodeSeparateXYZ'); link(co.outputs['Object'], s.inputs[0])
+        n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 3.2; n.inputs['Detail'].default_value = 8; link(co.outputs['Object'], n.inputs['Vector'])
+        a = node('ShaderNodeMath', operation='MULTIPLY_ADD'); link(n.outputs['Fac'], a.inputs[0]); a.inputs[1].default_value = 0.9; link(s.outputs[2], a.inputs[2])
+        r = node('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = 0.30, 0.95  # soot at the foot, clean above
+        e[0].color, e[1].color = (0.13, 0.115, 0.10, 1), (0.66, 0.66, 0.665, 1); e.new(0.58).color = (0.50, 0.49, 0.475, 1); link(a.outputs[0], r.inputs[0]); link(r.outputs[0], b.inputs['Base Color'])
+        q = node('ShaderNodeMapRange'); link(n.outputs['Fac'], q.inputs['Value']); q.inputs['From Min'].default_value, q.inputs['From Max'].default_value = 0.35, 0.65; q.inputs['To Min'].default_value, q.inputs['To Max'].default_value = 0.24, 0.44
+        link(q.outputs[0], b.inputs['Roughness']); b.inputs['Metallic'].default_value = 1
+        w = node('ShaderNodeTexWave', wave_type='BANDS', bands_direction='Z'); w.inputs['Scale'].default_value = 9; w.inputs['Distortion'].default_value = 0.5; link(co.outputs['Object'], w.inputs[0])
+        u = node('ShaderNodeBump'); u.inputs['Strength'].default_value = 0.07; u.inputs['Distance'].default_value = 0.02; link(w.outputs['Fac'], u.inputs['Height'])
+        g = node('ShaderNodeTexNoise'); g.inputs['Scale'].default_value = 2.6; link(co.outputs['Object'], g.inputs['Vector'])
+        u2 = node('ShaderNodeBump'); u2.inputs['Strength'].default_value = 0.35; u2.inputs['Distance'].default_value = 0.10; link(g.outputs['Fac'], u2.inputs['Height']); link(u.outputs[0], u2.inputs['Normal']); link(u2.outputs[0], b.inputs['Normal'])
+    al = mat('kettle', f)
+    bk = plain('knob', (0.012, 0.012, 0.013), 0.3)
+    out = []
+    body = lathe([(0, 0.02), (0.80, 0.02), (0.86, 0.0)] + smooth_prof([(0.90, 0.02), (0.965, 0.12), (1.0, 0.34), (0.985, 0.58), (0.90, 0.84), (0.74, 1.05), (0.60, 1.14)], 0.035) + [(0.575, 1.16), (0.575, 1.185), (0.55, 1.185)], al, 180, smooth=50)
+    dents(body, [((0.55, -0.80, 0.52), 0.24, 0.075), ((0.20, -0.95, 0.30), 0.16, 0.045), ((-0.62, -0.62, 0.72), 0.20, 0.06), ((0.80, -0.35, 0.86), 0.17, 0.05), ((-0.2, -0.82, 0.88), 0.15, 0.035)])
+    out.append(body)
+    out.append(lathe([(0.60, 1.180), (0.605, 1.198), (0.585, 1.212), (0.54, 1.216)] + smooth_prof([(0.50, 1.235), (0.36, 1.31), (0.18, 1.355), (0.05, 1.365)], 0.03) + [(0, 1.366)], al, 120, smooth=50))
+    out.append(lathe([(0, 1.36), (0.055, 1.365), (0.045, 1.42), (0.10, 1.455), (0.125, 1.505), (0.105, 1.555), (0.05, 1.578), (0, 1.58)], bk, 48, smooth=60))
+    path = P.spline([(0.80, 0, 0.36), (1.12, 0, 0.50), (1.34, 0, 0.82), (1.50, 0, 1.12), (1.72, 0, 1.27)], 10)
+    out.append(sweep(path, lambda t: 0.225 - 0.125 * t ** 0.75, al, wall=0.018, seg=48))
+    out.append(put(P.lathe([(0.226, 0), (0.262, 0.012), (0.262, 0.030), (0.226, 0.055)], al, 48, closed=True), T(0.965, 0, 0.415) @ R('Y', 58)))  # the seam where the spout is put on
+    arc = [(-0.70, 0, 1.06), (-0.80, 0, 1.45), (-0.66, 0, 1.95), (-0.32, 0, 2.17), (0, 0, 2.22), (0.32, 0, 2.17), (0.66, 0, 1.95), (0.80, 0, 1.45), (0.70, 0, 1.06)]
+    L = P.spline(arc, 12)
+    out.append(sweep(L, 0.036, al, seg=20))
+    k = len(L); out.append(sweep(L[int(k * 0.36):int(k * 0.64) + 1], lambda t: 0.085 - 0.02 * abs(2 * t - 1) ** 6, wood('grip', (0.05, 0.018, 0.008), (0.17, 0.07, 0.03), 0.3), seg=28))
+    for s in (-1, 1):
+        out.append(put(box(0.05, 0.16, 0.22, al, 0.012), T(s * 0.725, 0, 1.075) @ R('Y', s * 38)))
+        out.append(put(cyl(0.050, 0.10, al, ch=0.012, seg=32), T(s * 0.715, 0.05, 1.10) @ R('X', 90)))
+    return put(out, m)
+
+
+def tea_cup(m, spoon=False, handle=-30, ring=(0.02, 0.16, 0.09)):
+    """a small cup of milk tea on its saucer"""
+    cu, sa = china('cup%.2f' % ring[1], ring, [(0.555, 0.583), (0.525, 0.533)]), china('saucer%.2f' % ring[1], ring, [(0.655, 0.690), (0.615, 0.625)], True)
+    out = [lathe([(0, 0.012), (0.30, 0.012), (0.31, 0.0), (0.345, 0.0), (0.36, 0.018), (0.56, 0.060), (0.73, 0.118), (0.745, 0.130), (0.735, 0.140), (0.56, 0.088), (0.36, 0.044), (0.30, 0.036), (0, 0.036)], sa, 128, smooth=45)]
+    z = 0.037
+    c = [(0, 0.030), (0.200, 0.030), (0.215, 0.0), (0.250, 0.0), (0.265, 0.035)] + smooth_prof([(0.32, 0.075), (0.405, 0.20), (0.435, 0.38), (0.455, 0.60)], 0.03) + [(0.452, 0.612), (0.440, 0.612), (0.432, 0.600)] + smooth_prof([(0.415, 0.40), (0.385, 0.215), (0.30, 0.10), (0.10, 0.060)], 0.03) + [(0, 0.058)]
+    out.append(put(lathe(c, cu, 128, smooth=50), T(0, 0, z)))
+
+    def tea(node, link, b):
+        co, s = node('ShaderNodeTexCoord'), node('ShaderNodeVectorMath', operation='LENGTH'); link(co.outputs['Object'], s.inputs[0])
+        n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 7; n.inputs['Detail'].default_value = 5; link(co.outputs['Object'], n.inputs['Vector'])
+        a = node('ShaderNodeMath', operation='MULTIPLY_ADD'); link(n.outputs['Fac'], a.inputs[0]); a.inputs[1].default_value = 0.16; link(s.outputs['Value'], a.inputs[2])
+        r = node('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = 0.40, 0.50; e[0].color, e[1].color = (0.44, 0.165, 0.052, 1), (0.66, 0.34, 0.14, 1); link(a.outputs[0], r.inputs[0])  # a paler ring of froth at the china
+        link(r.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.10; b.inputs['Specular'].default_value = 0.4
+    out.append(lathe([(0, z + 0.515)] + [(0.4235 * t, z + 0.515) for t in (0.3, 0.6, 0.9)] + [(0.4245, z + 0.519)], mat('tea', tea), 96, smooth=60))
+    h = sweep(P.spline([(0.425, 0, 0.50), (0.56, 0, 0.535), (0.665, 0, 0.42), (0.62, 0, 0.25), (0.415, 0, 0.17)], 12), 0.040, cu, shape=[(x * 0.75, y * 1.25) for x, y in P.circle(1, 24)])
+    out.append(put(h, T(0, 0, z) @ R('Z', handle)))
+    if spoon:
+        st = P.M('polish')
+        b = put(lathe([(1.0 * sin(a), -0.32 * cos(a)) for a in np.linspace(0.0, pi / 2, 14)] + [(0.93 * sin(a), 0.02 - 0.27 * cos(a)) for a in np.linspace(pi / 2, 0.0, 14)], 'polish', 48, smooth=60), S(0.17, 0.115, 0.13))
+        q = [b, sweep(P.spline([(0.15, 0, 0.0), (0.26, 0, 0.022), (0.55, 0, 0.055), (0.86, 0, 0.115)], 10), 1.0, 'polish', shape=[(x * 0.010, y * 0.034) for x, y in P.circle(1, 20)])]
+        put(q, T(-0.30, -0.47, 0.118) @ R('Z', 10) @ R('Y', -4))
+        out += q
+    return put(out, m)
+
+
+def dough_stick(m, L=2.0, seed=0, bend=0.05):
+    """e kya kway: two strips of dough grown together in the oil, puffed, blistered; lies on z = 0 along x"""
+    rng = np.random.default_rng(seed)
+    ph, fr = rng.uniform(0, 6.28, 12), rng.uniform(2, 9, 12)
+    nx, na = 150, 72
+    vs, uv = [], []
+    from mathutils import noise as N
+    for i in range(nx):
+        t = i / (nx - 1); x = (t - 0.5) * L
+        end = max(0.02, 1 - abs(2 * t - 1) ** 7) ** 0.5
+        puff = 1 + 0.10 * sin(fr[0] * t * 2 + ph[0]) + 0.07 * sin(fr[1] * t * 3 + ph[1])
+        for j in range(na):
+            a = 2 * pi * j / na
+            # the outline: a figure of eight lying down, one half a little higher
+            w = 0.175 + 0.105 * abs(cos(a)) ** 0.9 + 0.012 * cos(a)
+            crease = math.exp(-((abs(cos(a))) / 0.16) ** 2)
+            r = w * puff - 0.050 * crease
+            y, z = r * 1.05 * cos(a), r * 0.92 * sin(a)
+            p = V((x * 3.2, y * 3.2 + seed * 9, z * 3.2))
+            lump = 0.034 * N.noise(p) + 0.016 * N.noise(p * 2.7) + 0.007 * N.noise(p * 7)
+            y, z = (y + lump * cos(a)) * end, (z + lump * sin(a)) * end
+            vs.append(V((x + 0.02 * sin(7 * a + x), y + bend * sin(pi * t + ph[2]) + 0.02 * sin(3 * t + ph[3]), z + 0.03 * sin(pi * t))))
+            uv.append(min(1, max(0, 0.55 + 5 * lump - 0.55 * crease - 0.35 * (1 - end))))
+    low = sorted(v.z for v in vs)[len(vs) // 60]
+    vs = [V((v.x, v.y, max(v.z - low, 0.0))) for v in vs]
+    fs = [(i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j) for i in range(nx - 1) for j in range(na)] + [tuple(range(na)), tuple(range((nx - 1) * na, nx * na))]
+
+    def f(node, link, b):
+        h, s = node('ShaderNodeUVMap', uv_map='heat'), node('ShaderNodeSeparateXYZ'); link(h.outputs[0], s.inputs[0])
+        co = node('ShaderNodeTexCoord'); n = node('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 5; n.inputs['Detail'].default_value = 9; link(co.outputs['Object'], n.inputs['Vector'])
+        a = node('ShaderNodeMath', operation='MULTIPLY_ADD'); link(n.outputs['Fac'], a.inputs[0]); a.inputs[1].default_value = -0.7; ad = node('ShaderNodeMath', operation='ADD'); link(s.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = 0.35; link(ad.outputs[0], a.inputs[2])
+        r = node('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = 0.10, 0.90  # pale where it stayed under, dark on the blisters
+        e[0].color, e[1].color = (0.78, 0.47, 0.16, 1), (0.22, 0.065, 0.013, 1); e.new(0.42).color = (0.62, 0.29, 0.065, 1); e.new(0.66).color = (0.44, 0.165, 0.030, 1); link(a.outputs[0], r.inputs[0]); link(r.outputs[0], b.inputs['Base Color'])
+        v = node('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 16; link(co.outputs['Object'], v.inputs['Vector'])
+        q = node('ShaderNodeBump'); q.inputs['Strength'].default_value = 0.35; q.inputs['Distance'].default_value = 0.02; link(v.outputs['Distance'], q.inputs['Height'])
+        q2 = node('ShaderNodeBump'); q2.inputs['Strength'].default_value = 0.4; q2.inputs['Distance'].default_value = 0.03; link(n.outputs['Fac'], q2.inputs['Height']); link(q.outputs[0], q2.inputs['Normal']); link(q2.outputs[0], b.inputs['Normal'])
+        b.inputs['Roughness'].default_value = 0.42; b.inputs['Specular'].default_value = 0.45; b.inputs['Subsurface'].default_value = 0.06; b.inputs['Subsurface Radius'].default_value = (0.10, 0.04, 0.02); b.inputs['Subsurface Color'].default_value = (0.75, 0.38, 0.10, 1)
+    return put(mesh(vs, fs, mat('dough', f), None, uv, 60, False), m)
+
+
+def stool(m, col='red_pl', h=2.35):
+    """the low square plastic stool of every Yangon tea shop: legs flare out, an arch between them, a grip slot in the seat"""
+    def shell(d, top, z0):
+        rings = []
+        for z, w in ((z0, 1.46), (h * 0.35, 1.335), (h * 0.7, 1.215), (h - 0.18, 1.125), (h - 0.09, 1.105), (h - 0.03, 1.06), (h, 0.985)):
+            if d and z > top:
+                continue
+            q = w - d
+            rings.append([(x, y, min(z, top)) for x, y in P.rrect(2 * q, 2 * q, max(0.06, 0.26 - d), n=8)])
+        if d:
+            q = 1.10 - d; rings.append([(x, y, top) for x, y in P.rrect(2 * q, 2 * q, max(0.06, 0.26 - d), n=8)])
+        return P.loft(rings, col, smooth=50)
+    o = shell(0, h, 0.0)
+    cutters = [shell(0.075, h - 0.085, -0.05)]
+    for a in (0, 90):
+        cutters.append(put(P.plate([P.rrect(1.72, 3.0, 0.34, 0, 0, 10)], 4.0, col, 0), R('Z', a) @ T(0, 0, 0.02) @ R('X', 90)))
+    cutters.append(P.plate([P.rrect(0.62, 0.22, 0.10, 0, 0, 10)], 1.0, col, 0, h))
+    out = [P.cut(o, cutters)]
+    # the pressed rim round the seat and the foot pads
+    rim_ = P.sweep([(x, y, h - 0.155) for x, y in P.rrect(2.27, 2.27, 0.27, n=10)], 0.028, col, seg=14, closed=True)
+    out.append(rim_)
+    return put(out, m)
+
+
+def job_tea():
+    """1 = 10 cm; the group is turned so that -y looks into the camera"""
+    before = set(bpy.data.objects)
+    G0 = R('Z', 33) @ S(0.62)
+    Tm = G0 @ T(-0.55, 0.15, 0) @ R('Z', 27)
+    top = wood('table', (0.085, 0.030, 0.012), (0.36, 0.150, 0.055), 0.55)
+    leg = wood('tableleg', (0.070, 0.024, 0.010), (0.27, 0.105, 0.038), 0.45)
+    W, D, H, t = 5.4, 3.9, 2.45, 0.24
+    n = 4; bw = (D - 0.03 * (n - 1)) / n
+    for i in range(n):  # the top: four boards
+        put(box(W + rnd.uniform(-0.02, 0.02), bw, t, top, 0.035), Tm @ T(rnd.uniform(-0.015, 0.015), -D / 2 + bw / 2 + i * (bw + 0.03), H - t / 2))
+    a, b = W / 2 - 0.42, D / 2 - 0.38
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            put(box(H - t, 0.36, 0.36, leg, 0.03), Tm @ T(sx * a, sy * b, (H - t) / 2) @ R('Y', 90))
+        put(box(2 * b - 0.36, 0.13, 0.46, leg, 0.02), Tm @ T(sx * a, 0, H - t - 0.23) @ R('Z', 90))
+        put(box(2 * b - 0.36, 0.13, 0.24, leg, 0.02), Tm @ T(sx * a, 0, 0.62) @ R('Z', 90))
+    for sy in (-1, 1):
+        put(box(2 * a - 0.36, 0.13, 0.46, leg, 0.02), Tm @ T(0, sy * b, H - t - 0.23))
+    on = Tm @ T(0, 0, H + 0.001)
+    kettle(on @ T(-1.35, 0.72, 0) @ R('Z', -152) @ S(1.06))
+    tea_cup(on @ T(-0.62, -1.05, 0), True, 150 - 27)
+    tea_cup(on @ T(0.62, 1.12, 0), False, 20)
+    pl = china('plate', (0.02, 0.07, 0.30), [(1.17, 1.215)], True)
+    at = on @ T(1.28, -0.48, 0)
+    put(lathe([(0, 0.02), (0.68, 0.02), (0.70, 0.0), (0.76, 0.0), (0.79, 0.03), (0.95, 0.075), (1.24, 0.150), (1.262, 0.164), (1.25, 0.178), (0.94, 0.110), (0.80, 0.070), (0.72, 0.052), (0, 0.052)], pl, 160, smooth=45), at)
+    q = at @ R('Z', -38)
+    dough_stick(q @ T(-0.02, -0.52, 0.066) @ R('X', 3), 1.90, 1)
+    dough_stick(q @ T(0.05, 0.06, 0.056) @ R('Z', 2), 2.05, 2, -0.04)
+    dough_stick(q @ T(-0.05, 0.62, 0.066) @ R('Z', -4) @ R('X', -3), 1.85, 3)
+    dough_stick(q @ T(0.0, 0.04, 0.485) @ R('Z', 34), 1.95, 4, 0.06)
+    stool(G0 @ T(3.35, -0.55, 0) @ R('Z', 12))
+    cash_light((0, 0, 0.8)); eye(33, 21, (0.25, 0.1, 1.05))
+
+
+def eye(az, el, to, lens=85, d=21.0, size=(2200, 1760)):
+    """cash_camera, free"""
+    a, e, to = math.radians(az), math.radians(el), V(to)
+    camera(to + V((sin(a) * cos(e), -cos(a) * cos(e), sin(e))) * d, to, lens, size)
+
+
 # ---------------------------------------------------------------- the pictures
 CAM = ((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))  # the shop's single car
 
@@ -287,10 +511,6 @@ def job_police():
     camera(*CAM)
 
 
-def job_tea():
-    pass
-
-
 def menu_house():
     pass
 
@@ -314,7 +534,7 @@ def wheel_crate():
     for o in new:
         if o.type != 'MESH':
             continue
-        if o.name.split('.')[0] in ('Ground', 'Trim'):
+        if o.name.split('.')[0] in ('Ground', 'Trim'):  # (its floor; its warning stripes)
             o.hide_render = True
             continue
         print('NOTE', o.name, [a.name for a in o.data.color_attributes])
