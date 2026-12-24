@@ -225,7 +225,7 @@ local function openShop()
 		Position = UDim2.fromOffset(144, 0),
 		Size = UDim2.new(1, -144, 1, 0),
 		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = C.gold,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		BorderSizePixel = 0,

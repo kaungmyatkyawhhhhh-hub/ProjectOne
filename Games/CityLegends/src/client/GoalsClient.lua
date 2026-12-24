@@ -162,7 +162,7 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = q(10, 5),
-		ScrollBarImageColor3 = Pack.GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.fromOffset(0, math.ceil(#entries / 2) * (h + gap) - gap),
 		Parent = body,

@@ -610,7 +610,7 @@ local function showAsk(from: string, seconds: number)
 	local touch = UI.isTouch
 	local mid, w = Pack.mid(if touch then 340 else 620)
 	local h, btn = if touch then 104 else 186, if touch then 40 else 72
-	local f: any = Pack.scaled({ Name = "DuelCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 104 else 190), Size = UDim2.fromOffset(w, h), ZIndex = 30, Parent = gui })
+	local f: any = Pack.scaled({ Name = "DuelCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, if touch then mid - 26 else mid, 0, if touch then 104 else 190), Size = UDim2.fromOffset(w, h), ZIndex = 30, Parent = gui }) -- (a phone: left of the running job's words)
 	askFrame = f
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 30, Active = true, Parent = f })
 	local function words(t: string, y: number, high: number, size: number, outline: number, color: Color3)

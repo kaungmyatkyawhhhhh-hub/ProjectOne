@@ -781,7 +781,7 @@ local function buildExtras()
 		Position = UDim2.fromOffset(12, 30),
 		Size = UDim2.new(1, -20, 1, -42),
 		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),

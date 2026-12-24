@@ -786,7 +786,7 @@ fillSettings = function(w: any, cat: string): Frame
 		CanvasSize = UDim2.fromOffset(0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = q(10, 5),
-		ScrollBarImageColor3 = GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		BorderSizePixel = 0,
 		Selectable = false,
 		Parent = w.page,
@@ -815,7 +815,7 @@ fillSettings = function(w: any, cat: string): Frame
 	-- < value >: the arrows go through the choices
 	local function stepper(r: Frame, say: () -> string, step: (number) -> ())
 		local h = holder(r)
-		local value = text("", q(26, 14), q(7, 3.8), { Name = "Value", TextColor3 = GOLD, Position = UDim2.fromOffset(q(72, 46), 0), Size = UDim2.new(1, -2 * q(72, 46), 1, 0), Parent = h })
+		local value = text("", q(26, 14), q(7, 3.8), { Name = "Value", Position = UDim2.fromOffset(q(72, 46), 0), Size = UDim2.new(1, -2 * q(72, 46), 1, 0), Parent = h })
 		local function refresh()
 			value.Text = say()
 		end
@@ -885,7 +885,7 @@ fillSettings = function(w: any, cat: string): Frame
 		local back = new("TextButton", { Name = "Slide", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(14, 9), 0), Size = UDim2.new(1, -wordW - q(28, 18), 1, 0), Parent = h })
 		local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, q(16, 9)), Parent = back }, q(4, 2))
 		local knob = Pack.piece("pick", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 32)), ZIndex = 2, Parent = back })
-		local value = text("", q(24, 13), q(7, 3.6), { Name = "Value", TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, wordW, 1, 0), Parent = h })
+		local value = text("", q(24, 13), q(7, 3.6), { Name = "Value", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, wordW, 1, 0), Parent = h })
 		local function show(v: number)
 			fill.Size = UDim2.fromScale(v, 1)
 			knob.Position = UDim2.fromScale(v, 0.5)

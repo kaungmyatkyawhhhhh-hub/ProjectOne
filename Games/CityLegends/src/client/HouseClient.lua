@@ -165,7 +165,7 @@ local function openPanel(plotId: string)
 		f.BackgroundTransparency = 1
 		f.BorderSizePixel = 0
 		f.ScrollBarThickness = 5
-		f.ScrollBarImageColor3 = Pack.GOLD
+		f.ScrollBarImageColor3 = Pack.SCROLL
 		f.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		f.CanvasSize = UDim2.new()
 		f.Parent = panel

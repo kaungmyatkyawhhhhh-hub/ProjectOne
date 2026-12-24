@@ -272,7 +272,7 @@ function HousingClient.openCatalog(focus: string?)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = q(10, 5),
-		ScrollBarImageColor3 = Pack.GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -555,7 +555,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	end
 	local tier = lot.tier
 	if #options == 0 then
-		local f, body = panel("LOT " .. lot.number .. " · " .. TIER_NAME[tier] .. " TIER", "FOR SALE · LEGENDS REALTY", 440, 230)
+		local f, body = panel("LOT " .. lot.number .. "  ·  " .. TIER_NAME[tier] .. " TIER", "FOR SALE · LEGENDS REALTY", 440, 230)
 		say(body, "You don't own a " .. TIER_NAME[tier] .. " house yet. Buy one at Legends Realty, then come back and claim this lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 78) })
 		local open = button("SEE THE HOUSES", Theme.Accent, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 50), TextSize = 18, ZIndex = 73, Parent = body })
 		open.Activated:Connect(function()
@@ -575,7 +575,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	-- (the house stands beside it; on a phone it starts right of Roblox's own two buttons)
 	f.AnchorPoint = Vector2.new(0, 0.5)
 	f.Position = UDim2.new(0, if UI.isTouch then 116 else 34, 0.5, 4)
-	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -62), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Pack.GOLD, ZIndex = 73, Parent = body }, {
+	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -62), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 73, Parent = body }, {
 		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 		-- (room for the picked row's line, or the list cuts it)
 		new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 9) }),
@@ -671,7 +671,7 @@ function HousingClient.openMenu(lotId: string?)
 		return
 	end
 	local d = H.ById[data.design]
-	local f, body = panel(string.upper(d.name), "LOT " .. data.lot .. " · " .. TIER_NAME[d.tier] .. " TIER" .. (if data.owner then "" else " · ROOMMATE"), 460, if data.owner then 88 + 56 * (4 + (if #data.fits > 1 then 1 else 0) + (if data.bayPrice then 1 else 0)) - 6 else 140)
+	local f, body = panel(string.upper(d.name), "LOT " .. data.lot .. "  ·  " .. TIER_NAME[d.tier] .. " TIER" .. (if data.owner then "" else " · ROOMMATE"), 460, if data.owner then 88 + 56 * (4 + (if #data.fits > 1 then 1 else 0) + (if data.bayPrice then 1 else 0)) - 6 else 140)
 	local y = 0
 	local function row(text: string, color: Color3): TextButton
 		local b = button(text, color, { Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, ZIndex = 73, Parent = body })
@@ -737,7 +737,7 @@ end
 
 function HousingClient.openRoommates(lotId: string, current: { { id: number, name: string } })
 	local f, body = panel("ROOMMATES", "THEY CAN USE YOUR HOUSE AND OPEN ITS GATES", 440, 420)
-	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -58), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Pack.GOLD, ZIndex = 73, Parent = body }, {
+	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -58), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 73, Parent = body }, {
 		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local mates: { [number]: boolean } = {}

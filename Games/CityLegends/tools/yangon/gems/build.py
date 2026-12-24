@@ -17,7 +17,7 @@ room = [fh, fl, wa, ce, bo, pa, pf, jo, lo, dg, dr, sh, si]
 low = M('stallblock'); q = inset(0); low.prism([(p.x, p.z) for p in q], 1, 0, 3.05, G(200)); hi = M('frame'); q = inset(.95); hi.prism([(p.x, p.z) for p in q], 1, 6.62, 7.12, G(200))
 block = [ground] + [moved(o, at(x, z, w)) for x, z, w in STALLS for o in (low, hi)] + [moved(col, at(x, z)) for x, z in COLS] + [moved(mos, at(x, z)) for x, z in MOS] + [moved(sta, at(*s)) for s in STATUES] + [moved(tre, at(*s)) for s in TREES] + [moved(sto, at(*s)) for s in STOOLS]
 solid = [wa, ce, bo, jo, lo, dr, sh]
-bake([fh, fl, wa, ce, bo], solid + block[1:], 5., k=.62, floor=.07, cap=.46, rays=96); bake([pf, jo, lo, dr, sh, si], solid + block, 2.4, k=.6, floor=.12, cap=.42)
+bake([fh, fl], solid + block[1:], 4.5, k=.62, floor=.07, cap=.46, rays=96); bake([wa, ce, bo], [wa, ce, bo, fh, fl] + block[1:], 3.0, k=.55, floor=.10, cap=.36, rays=96); bake([pf, jo, lo, dr, sh, si], solid + block, 2.4, k=.6, floor=.12, cap=.42)
 info = {}
 for n, parts in (('kit/GemsKit', kit), ('room/GemsRoom', room)):
     p = os.path.join(D, n + '.glb'); os.makedirs(os.path.dirname(p), exist_ok=True); info[n[-3:] if 'Kit' in n else 'Room'] = write(p, parts); write(os.path.join(IMP, os.path.basename(p)), parts); print(n, os.path.getsize(p))

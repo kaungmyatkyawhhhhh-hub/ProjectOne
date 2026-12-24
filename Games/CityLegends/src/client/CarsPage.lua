@@ -108,7 +108,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		CanvasSize = UDim2.fromOffset(0, #list * (rowH + rowGap) - rowGap + 2 * edge),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = q(8, 4),
-		ScrollBarImageColor3 = Pack.GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		ZIndex = 2,
 		Parent = win.page,
 	})
@@ -197,8 +197,8 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local y = edge + (i - 1) * (rowH + rowGap)
 		local row = Pack.card(rowLook, { Name = car.id, Position = UDim2.fromOffset(edge, y), Size = UDim2.new(1, -2 * edge - q(16, 9), 0, rowH), ZIndex = 2, Parent = scroll }, "TextButton")
 		local inset = math.ceil(Pack.K * 1.6)
-		local mark = new("Frame", { Name = "Picked", BackgroundTransparency = 1, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), Visible = false, ZIndex = 5, Parent = row })
-		new("UIStroke", { Color = Pack.GOLD, Thickness = Pack.K * 0.9, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
+		local mark = new("Frame", { Name = "Picked", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = 0.72, BorderSizePixel = 0, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), Visible = false, ZIndex = 5, Parent = row })
+		new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 0.9, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
 		lit[car.id] = mark
 		local bh = q(32, 18)
 		local badge, setBadge = Pack.classBadge(bh, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(20, 11), 0.5, 0), ZIndex = 4, Parent = row })
@@ -207,7 +207,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local room = UDim2.new(1, -px * 2 - badge.Size.X.Offset - q(12, 6), 0, q(38, 20))
 		shrink(line(row, car.spec.Name, q(27, 14.5), px, if car.info then q(12, 6) else q(27, 15), { Size = room }))
 		if car.info then
-			line(row, "LV " .. car.info.level, q(20, 11.5), px, q(50, 27), { TextColor3 = Pack.GOLD, Size = room })
+			line(row, "LV " .. car.info.level, q(20, 11.5), px, q(50, 27), { TextColor3 = Color3.fromRGB(200, 205, 218), Size = room })
 		end
 		row.Activated:Connect(function()
 			Audio.click()

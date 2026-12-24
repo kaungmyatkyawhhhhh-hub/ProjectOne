@@ -228,7 +228,7 @@ local function scroller(order: number, head: number): ScrollingFrame
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 5,
-		ScrollBarImageColor3 = Pack.GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		LayoutOrder = order,
 		Selectable = false,
 		Parent = screen,

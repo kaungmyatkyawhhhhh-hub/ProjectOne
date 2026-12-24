@@ -27,7 +27,7 @@ def run(m, d0, y0, d1, y1, col, segs=range(5), pic=None, tw=3., flip=False):
 
 def bust(m, p, yaw, h, body, bead):
     """a necklace stand: neck and shoulders, slightly leaning back, with a necklace"""
-    old = m.M; m.M = old @ Matrix.Translation(p) @ Matrix.Rotation(math.radians(yaw), 4, 'Y') @ Matrix.Scale(h, 4); n = 8; R = [(0, .20, .13, 0), (.34, .33, .16, .02), (.56, .36, .12, .05), (.70, .13, .09, .06), (1, .10, .085, .07)]
+    old = m.M; m.M = old @ Matrix.Translation(p) @ Matrix.Rotation(math.radians(yaw), 4, 'Y') @ Matrix.Scale(h, 4); n = 7; R = [(0, .20, .13, 0), (.34, .33, .16, .02), (.56, .36, .12, .05), (.70, .13, .09, .06), (1, .10, .085, .07)]
     P = [[V((math.cos(2 * math.pi * i / n) * a, y, math.sin(2 * math.pi * i / n) * b + z)) for i in range(n)] for y, a, b, z in R]
     Nn = [[V((math.cos(2 * math.pi * i / n) / a, .25 if k < 2 else .9 if k == 2 else .2, math.sin(2 * math.pi * i / n) / b)).normalized() for i in range(n)] for k, (y, a, b, z) in enumerate(R)]
     for k in range(4):
@@ -50,8 +50,8 @@ def tray(m, c, yaw, w, d, name, tilt=.16, y=2.08):
 
 def lamp(m, x, y, z, lean=(0, 0)):
     """a small silver spot on the frame"""
-    a = V((lean[0], -1, lean[1])).normalized(); p = V((x, y, z)); m.cyl(p, p + a * .22, .05, 5, (220, 224, 226)); m.cyl(p + a * .2, p + a * .52, .11, 8, ALU, '-', r1=.19); n = 8; u = a.orthogonal().normalized(); w = a.cross(u); q = p + a * .5
-    m.face([q + (u * math.cos(2 * math.pi * i / n) + w * math.sin(2 * math.pi * i / n)) * .165 for i in range(n)], (255, 250, 236))
+    a = V((lean[0], -1, lean[1])).normalized(); p = V((x, y, z)); m.cyl(p, p + a * .5, .1, 7, ALU, r1=.18); n = 7; u = a.orthogonal().normalized(); w = a.cross(u); q = p + a * .46
+    m.face([q + (u * math.cos(2 * math.pi * i / n) + w * math.sin(2 * math.pi * i / n)) * .16 for i in range(n)][::1], (255, 250, 236))
 
 
 def stall():
@@ -88,12 +88,16 @@ def stall():
     for i in (0, 1, 3, 4): p, q = I[i].lerp(I[i + 1], .04), I[i].lerp(I[i + 1], .96); p.y = q.y = 2.93; t.bar(p, q, .05, .05, WHITE)
     for x, z, l in ((-3.9, -3.0, (0, -.1)), (3.9, -3.0, (0, -.1)), (-1.0, -3.0, (-.1, -.1)), (1.0, -3.0, (.1, -.1)), (-5.1, -1.6, (-.15, -.1)), (5.1, -1.6, (.15, -.1)), (-5.22, 1.6, (-.15, 0)), (5.22, 1.6, (.15, 0))): lamp(b, x, 6.63, z, l)
     # necklaces hung from the frame, front left and right and at the sides
-    def strand(x, z, L, i, ax=(1, 0)):
-        x0, y0, x1, y1 = reg('beads'); w = (x1 - x0) / 8; u = [(x0 + w * i, y1), (x0 + w * (i + 1), y1), (x0 + w * (i + 1), y1 - (y1 - y0) * L / 2.1), (x0 + w * i, y1 - (y1 - y0) * L / 2.1)]; r = V((ax[0], 0, ax[1])); n = r.cross(V((0, 1, 0)))
+    def strand(x, z, L, i, ax=(1, 0)):                     # one necklace: down on both sides, meeting in a small stone
+        x0, y0, x1, y1 = reg('beads'); w = (x1 - x0) / 8; r = V((ax[0], 0, ax[1])); n = r.cross(V((0, 1, 0))); c = V((x, 0, z)); h = .055
         for k in (-1, 1):
-            c = V((x, 0, z)) + r * k * .085
-            for a, e in ((r, n), (n, -r), (-r, -n), (-n, r)): b.face([c + e * .05 + a * -.05 + V((0, 6.6 - L, 0)), c + e * .05 + a * .05 + V((0, 6.6 - L, 0)), c + e * .05 + a * .05 + V((0, 6.6, 0)), c + e * .05 + a * -.05 + V((0, 6.6, 0))], WHITE, uv=u)
-        c = V((x, 6.6 - L, z)); b.solid([[c + r * .14, c + n * .07, c - r * .14], [c + r * .14, c - r * .14, c - n * .07], [c + r * .14, c + V((0, -.16, 0)), c + n * .07], [c - r * .14, c + n * .07, c + V((0, -.16, 0))], [c + r * .14, c - n * .07, c + V((0, -.16, 0))], [c - r * .14, c + V((0, -.16, 0)), c - n * .07]], c + V((0, -.05, 0)), GEMC[(i * 3) % 7])
+            P = [c + r * k * .11 + V((0, 6.6, 0)), c + r * k * .13 + V((0, 6.6 - L * .72, 0)), c + r * k * .02 + V((0, 6.6 - L, 0))]; f = [0, .72, 1]
+            for j in (0, 1):
+                v0, v1 = y0 + (y1 - y0) * f[j] * L / 2.0, y0 + (y1 - y0) * f[j + 1] * L / 2.0; u0, u1 = x0 + w * i, x0 + w * (i + 1); O_ = [n * h, r * h, n * -h, r * -h]
+                for q in range(4):
+                    a, e = O_[q], O_[(q + 1) % 4]; F = [P[j + 1] + a, P[j + 1] + e, P[j] + e, P[j] + a]; N = [a, e, e, a]; o = (F[1] - F[0]).cross(F[3] - F[0]).dot(a + e) > 0; U = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]
+                    b.face(F if o else F[::-1], WHITE, N if o else N[::-1], uv=U if o else U[::-1])
+        c = c + V((0, 6.56 - L, 0)); b.solid([[c + r * .08 * p + V((0, .06, 0)), c + n * .05 * q, c + V((0, -.1, 0))] for p in (-1, 1) for q in (-1, 1)] + [[c + r * .08 * p + V((0, .06, 0)), c + n * .05 * q, c + V((0, .08, 0))] for p in (-1, 1) for q in (-1, 1)], c, GEMC[(i * 3) % 7])
     for k, (x, L, i) in enumerate(((-3.2, 1.7, 0), (-2.85, 1.45, 3), (-2.5, 1.75, 1), (-2.15, 1.35, 6), (2.0, 1.5, 2), (2.35, 1.8, 7), (2.7, 1.4, 4), (3.05, 1.65, 5), (3.4, 1.5, 3))): strand(x, -2.86, L, i)
     for x, s_ in ((-5.12, 1), (5.12, -1)):
         for k, (z, L, i) in enumerate(((-.6, 1.5, 5), (-.2, 1.7, 1), (.2, 1.4, 3), (.6, 1.6, 0))): strand(x, z, L, i, (0, 1))
@@ -146,7 +150,7 @@ def column(h=12.):
     m = M('Column'); a = 1.5; w = .34; T = (142, 82, 56)
     for k in range(4):
         old = m.M; m.M = Matrix.Rotation(math.pi / 2 * k, 4, 'Y'); f = -a
-        m.tiled((a - .1, 0.42, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .2, 1.1, 'plaster', 2.8, 3., (232, 224, 198)); m.tiled((a - w, 1.86, f + .1), (-1, 0, 0), (0, 1, 0), 2 * (a - w), 8.5, 'plaster', 2.32, 2.83, (236, 229, 204)); m.tiled((a - .1, 10.7, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .2, .85, 'plaster', 2.8, 3., (232, 224, 198))
+        m.tiled((a - .1, 0.42, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .2, 1.1, 'plaster', 2.8, 3., (246, 240, 218)); m.tiled((a - w, 1.86, f + .1), (-1, 0, 0), (0, 1, 0), 2 * (a - w), 8.5, 'plaster', 2.32, 2.83, (248, 242, 222)); m.tiled((a - .1, 10.7, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .2, .85, 'plaster', 2.8, 3., (246, 240, 218))
         m.reg = 'wood'; m.px = 40
         def fr(x0, x1, y0, y1): m.box((x0, y0, f), (x1, y1, f + .16), T, '+z')
         fr(-a, -a + w, 1.52, 10.7); m.box((a - w, 1.52, f), (a - .16, 10.7, f + .16), T, '+z+x'); fr(-a + w, a - w, 1.52, 1.86); fr(-a + w, a - w, 10.36, 10.7)
@@ -169,8 +173,8 @@ def stool():
     m.ring((0, .5, 0), (0, 1, 0), .62, .04, 12, 4, K); return m
 
 
-POST = [(.31, 0), (.31, .07), (.19, .2), (.1, .3), (.14, .62), (.09, .78), (.085, 1.35), (.15, 1.5), (.09, 1.64), (.085, 2.2), (.14, 2.32), (.09, 2.46), (.13, 2.62), (0, 2.92)]
-def post(m, x, z): m.lathe((x, 0, z), POST, 8, [mul(REDW, .75)] * 2 + [REDW, mul(REDW, 1.15)] * 5 + [REDW])
+POST = [(.31, .07), (.17, .22), (.1, .3), (.14, .62), (.085, .8), (.085, 1.36), (.145, 1.5), (.085, 1.64), (.085, 2.3), (.14, 2.44), (.09, 2.56), (.125, 2.66), (0, 2.92)]
+def post(m, x, z): m.lathe((x, 0, z), [(.31, 0)] + POST, 7, [mul(REDW, .75)] * 2 + [REDW, mul(REDW, 1.15)] * 5 + [REDW])
 def chain(m, a, b, y=2.42, sag=.75, n=11):
     a, b = V((a[0], y, a[1])), V((b[0], y, b[1])); P = [a.lerp(b, i / n) - V((0, sag * 4 * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]
     for i, (p, q) in enumerate(zip(P, P[1:])): d = (q - p) * .12; m.bar(p - d, q + d, .1 if i % 2 else .035, .035 if i % 2 else .1, (204, 186, 128))
@@ -184,7 +188,7 @@ def ropes(P, closed=False):
 
 def statue():
     """bronze lady with a bowl at each side of the mural (photo Jul 2024)"""
-    m = M('Statue'); C = (98, 72, 58); n = 12
+    m = M('Statue'); C = (84, 66, 56); n = 12
     def loft(R, c=C):
         P = [[V((x + math.cos(2 * math.pi * i / n) * a, y, z + math.sin(2 * math.pi * i / n) * b)) for i in range(n)] for y, x, z, a, b in R]
         for k in range(len(R) - 1):

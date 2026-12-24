@@ -24,13 +24,13 @@ def rects():
 
 
 def floors():
-    m = M('FloorHall', 'terrazzo'); L = rects(); ex = [v for r in L for v in r[:2]] + [s[0] + d for s in STALLS for d in (-4, 4)]; ez = [v for r in L for v in r[2:4]] + [s[1] + d for s in STALLS for d in (-6.25, 6.25)]
+    m = M('FloorHall', 'terrazzo'); L = rects(); ex = [v for r in L for v in r[:2]]; ez = [v for r in L for v in r[2:4]]
     def col(x, z):
         c = GREEN
         for r in L:
             if r[0] < x < r[1] and r[2] < z < r[3]: c = r[4]
         return c
-    m.sheet((X, 0, ZH0), (-1, 0, 0), (0, 0, 1), cuts(0, 2 * X, 2.9, [X - v for v in ex]), cuts(0, ZH1 - ZH0, 2.9, [v - ZH0 for v in ez]), lambda x, y: col(X - x, y + ZH0))
+    m.sheet((X, 0, ZH0), (-1, 0, 0), (0, 0, 1), cuts(0, 2 * X, 4.4, [X - v for v in ex]), cuts(0, ZH1 - ZH0, 4.4, [v - ZH0 for v in ez]), lambda x, y: col(X - x, y + ZH0))
     n = M('FloorLobby', 'granite'); n.sheet((X, 0, LZ0), (-1, 0, 0), (0, 0, 1), cuts(0, X - LX0, 2.4), cuts(0, LZ1 - LZ0, 2.4), (112, 100, 99))
     n.sheet((DOOR[1], 0, -41.2), (-1, 0, 0), (0, 0, 1), [0, 5, 10], [0, 1.6], (112, 100, 99))                 # the threshold in the street door
     for a, b in DOORS: n.sheet((b, 0, LZ1), (-1, 0, 0), (0, 0, 1), [0, (b - a) / 2, b - a], [0, 1.0], (112, 100, 99))
@@ -72,7 +72,7 @@ def panels():
     P = [(x, z) for x in (-30.6, -14.4, 0, 14.4, 30.6) for z in (-7.2, 7.2, 21.6, 36, 50.4)]
     for i, (x, z) in enumerate(P):
         x = round((x + X) / 3.6) * 3.6 - X + 1.8; z = round((z - ZH0) / 1.8) * 1.8 + ZH0 + .9
-        for a, b, c, d in ((x - 1.75, x + 1.75, z - .85, z + .85),): m.face([(a, HH - .07, c), (b, HH - .07, c), (b, HH - .07, d), (a, HH - .07, d)], (236, 240, 238)); u.box((a - .06, HH - .06, c - .06), (b + .06, HH, d + .06), (214, 216, 214), '+y')
+        for a, b, c, d in ((x - 1.75, x + 1.75, z - .85, z + .85),): m.face([(a, HH - .07, c), (b, HH - .07, c), (b, HH - .07, d), (a, HH - .07, d)], (250, 246, 226)); u.box((a - .06, HH - .06, c - .06), (b + .06, HH, d + .06), (214, 216, 214), '+y')
         if i % 2 == 0:                                     # an air grille beside every second one
             g = z + 3.6 if z < 45 else z - 3.6; u.box((x - .9, HH - .07, g - .9), (x + .9, HH, g + .9), (222, 224, 222), '+y-y'); u.pic([(x - .9, HH - .07, g - .9), (x + .9, HH - .07, g - .9), (x + .9, HH - .07, g + .9), (x - .9, HH - .07, g + .9)], 'grille')
     for x, z in ((3.8, -34), (10.9, -34), (24.7, -34), (31.7, -34), (38.8, -34), (3.8, -20.5), (10.9, -20.5), (17.7, -21), (24.7, -21), (31.7, -20.5), (38.8, -20.5)):
@@ -100,8 +100,8 @@ def joinery():
         for k in (-1, 1): strip((x + k * 1.15 - .15, ZH1), (x + k * 1.15 + .15, ZH1), .42, HH - .4, .42, (142, 82, 56), (0, -1))
     m.reg = 'plaster'; m.px = 46
     for s in (-1, 1):
-        for z in (-4, 12, 28, 44, 60): x = s * (X - .3); q = [(x, .42, z + 1), (x, .42, z - 1), (x, HH - .4, z - 1), (x, HH - .4, z + 1)]; m.tiled((x, .42, z + s * 1), (0, 0, -s), (0, 1, 0), 2, HH - .82, 'plaster', 2.8, 2.8, (236, 229, 204))
-    for x in (-28, -14, 14, 28): m.tiled((x + 1, .42, ZH1 - .3), (-1, 0, 0), (0, 1, 0), 2, HH - .82, 'plaster', 2.8, 2.8, (236, 229, 204))
+        for z in (-4, 12, 28, 44, 60): x = s * (X - .3); q = [(x, .42, z + 1), (x, .42, z - 1), (x, HH - .4, z - 1), (x, HH - .4, z + 1)]; m.tiled((x, .42, z + s * 1), (0, 0, -s), (0, 1, 0), 2, HH - .82, 'plaster', 2.8, 2.8, (248, 242, 222))
+    for x in (-28, -14, 14, 28): m.tiled((x + 1, .42, ZH1 - .3), (-1, 0, 0), (0, 1, 0), 2, HH - .82, 'plaster', 2.8, 2.8, (248, 242, 222))
     # hall ceiling strips: along both column rows and across between the columns
     m.reg = 'wood'; m.px = 44; T = (134, 78, 54); zz = [ZH0 + .16, 0, 14, 28, 42, 56, ZH1 - .16]; xx = [-X + .16, -21, 21, X - .16]
     def beam(a, b, axis): 

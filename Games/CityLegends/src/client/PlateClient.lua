@@ -91,7 +91,7 @@ function PlateClient.open()
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 5,
-		ScrollBarImageColor3 = Pack.GOLD,
+		ScrollBarImageColor3 = Pack.SCROLL,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
 	}, panel)

@@ -110,9 +110,15 @@ local function stage(layer, crate)
 		p.Parent = view
 		parts[name] = { p = p, home = home }
 	end
-	-- the light at the back of it: a plain glowing wall behind the car
-	local wall = new("Part", { Name = "Light", Anchored = true, Material = Enum.Material.Neon, Color = K.INK, Size = Vector3.new(7.2, 7.4, 0.1), CFrame = CFrame.new(0, 4.5, CrateArt.room[2] + 0.4), Parent = view })
-	parts.Light = { p = wall, home = wall.CFrame }
+	-- the light in it: the back wall behind the car, and a tube along each side of the roof
+	local function light(name, x, y, z, sx, sy, sz)
+		local home = CFrame.new(x, y, z)
+		parts[name] = { p = new("Part", { Name = name, Anchored = true, Material = Enum.Material.Neon, Color = K.INK, Size = Vector3.new(sx, sy, sz), CFrame = home, Parent = view }), home = home }
+	end
+	local back = CrateArt.room[2]
+	light("Light", 0, 4.5, back + 0.4, 7.4, 7.6, 0.1)
+	light("TubeL", -3.3, 8, back / 2, 0.16, 0.16, -back - 1.6)
+	light("TubeR", 3.3, 8, back / 2, 0.16, 0.16, -back - 1.6)
 	return view, camera, parts
 end
 
@@ -140,12 +146,12 @@ local function words(page, v, W, H, list, best)
 	local car = list[best]
 	local colors = K.RARITY[car.r]
 	local many = #list > 1
-	local left = v.p * 1.2
+	local left = v.p * 1.6
 	local wide = W * 0.56
 	if many then
 		wide = W * 0.5
 	end
-	local foot = H - v.p * 1.1
+	local foot = H - v.p * 1.3
 	local rarity = K.text(page, string.upper(K.rarityName(car.r)), v.fs * 1.5, left, foot - v.fs * 1.9 - v.fn * 2.1 - v.fs * 1.9, wide, v.fs * 1.9, { Name = "Rarity", TextColor3 = colors[2], FontFace = K.HEAVY, ZIndex = 12 })
 	local hold = new("Frame", { Name = "Name", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(left, foot - v.fs * 1.9 - v.fn * 1.05), Size = UDim2.fromOffset(wide, v.fn * 2.1), ZIndex = 12, Parent = page })
 	local grow = new("UIScale", { Parent = hold })
@@ -164,7 +170,7 @@ local function words(page, v, W, H, list, best)
 	if many then
 		local cw = W * 0.36
 		local top = v.bh + v.g * 2
-		local rowH = (H - v.bh - v.p - v.g - top) / #list - v.g * 0.6
+		local rowH = (H - v.bh - v.p * 1.5 - v.g - top) / #list - v.g * 0.6
 		for i, r in ipairs(list) do
 			local c = K.RARITY[r.r]
 			local box = new("Frame", { Name = "Card" .. i, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(W - v.p - cw / 2, top + (i - 1) * (rowH + v.g * 0.6) + rowH / 2), Size = UDim2.fromOffset(cw, rowH), Visible = false, ZIndex = 12, Parent = page })
@@ -236,7 +242,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local seam, burst, flash, dust, lamps, sparks = nil, nil, nil, {}, {}, {}
 	if not calm then
 		seam = K.art("Glow", { Name = "Seam", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 4, Parent = layer })
-		burst = K.art("Flare", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 5, Parent = layer })
+		burst = K.art("Glow", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2], ZIndex = 5, Parent = layer })
 		flash = new("Frame", { Name = "Flash", BackgroundColor3 = tint, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 9, Parent = layer })
 		if tier.drop > 0 then
 			for i = 1, 2 do
@@ -254,16 +260,29 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	end
 
 	-- the car, made behind the closed doors
-	local model, tall, long, broad, carIn = nil, 4, 14, 6, nil
+	local model, tall, long, broad, carAt = nil, 4, 14, 6, nil
 	local ready = false
-	local function placeCar(inside)
-		if model and carIn ~= inside then
-			carIn = inside
-			local turn = CFrame.Angles(0, math.pi, 0)
-			if inside then
-				model:PivotTo(CFrame.new(0, CrateArt.room[1] + tall / 2, -10.3) * turn)
-			else
-				model:PivotTo(CFrame.new(0, tall / 2, 3 + long / 2) * turn)
+	local shadow = {}
+	-- "away" (far under the ground, till the container stands there), "inside" or "front"
+	local function placeCar(where)
+		if not model or carAt == where then
+			return
+		end
+		carAt = where
+		local turn = CFrame.Angles(0, math.pi, 0)
+		if where == "away" then
+			model:PivotTo(CFrame.new(0, -200, 0))
+		elseif where == "inside" then
+			model:PivotTo(CFrame.new(0, CrateArt.room[1] + tall / 2, -10.3) * turn)
+		else
+			model:PivotTo(CFrame.new(0, tall / 2, 3 + long / 2) * turn)
+			-- its shadow: thin dark sheets, each a little smaller (a ViewportFrame has no shadows)
+			for i = 1, 6 do
+				if not shadow[i] then
+					shadow[i] = new("Part", { Name = "Shadow", Anchored = true, Material = Enum.Material.SmoothPlastic, Color = Color3.new(0, 0, 0), Transparency = 0.8, Parent = view })
+				end
+				shadow[i].Size = Vector3.new(broad * (1.3 - i * 0.09), 0.02, long * (1.13 - i * 0.04))
+				shadow[i].CFrame = CFrame.new(0, i * 0.06, 3 + long / 2)
 			end
 		end
 	end
@@ -283,8 +302,8 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if shows then
 			dim, glow = 1, 1
 		end
-		view.Ambient = K.INK:Lerp(K.hex("#a6a6b2"), dim)
-		view.LightColor = K.INK:Lerp(K.hex("#f0eadf"), dim)
+		view.Ambient = K.INK:Lerp(K.hex("#c4c4ce"), dim)
+		view.LightColor = K.INK:Lerp(K.hex("#fff8ec"), dim)
 
 		-- the camera: closer and closer to the doors, then a cut to the car, low, and slowly back
 		local pos, look
@@ -295,7 +314,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			look = Vector3.new(mix(0.5, 0, near), 4.2, mix(-3, 0, near))
 		else
 			local back = out(part(after, 0, tier.hold))
-			pos = Vector3.new(mix(8.5, 14.5, back), mix(1.7, 4.8, back), mix(6, 7, back) + long * 1.5)
+			pos = Vector3.new(mix(8.5, 14.5, back), mix(1.7, 4.8, back), mix(5, 7, back) + long * 1.4)
 			look = Vector3.new(0, mix(tall * 0.55, tall * 0.42, back), 3 + long * 0.42)
 		end
 		-- (a narrow screen stands further back)
@@ -362,11 +381,19 @@ function CrateOpening.play(win, crate, list, shown, finished)
 					end
 				end
 			end
-			parts.Light.p.Color = K.INK:Lerp(tint:Lerp(K.WHITE, 0.25), glow)
+			parts.Light.p.Color = K.INK:Lerp(tint, glow * 0.85)
+			parts.TubeL.p.Color = K.INK:Lerp(tint:Lerp(K.WHITE, 0.6), glow)
+			parts.TubeR.p.Color = parts.TubeL.p.Color
 			parts.Inside.p.Color = K.WHITE:Lerp(tint, glow * 0.7)
 			parts.Ground.p.Color = K.WHITE:Lerp(tint, glow * 0.45)
 		end
-		placeCar(not shows)
+		if shows then
+			placeCar("front")
+		elseif t >= at.land then
+			placeCar("inside")
+		else
+			placeCar("away")
+		end
 
 		-- the glow behind the container
 		local x, y, unit = seen(cf, aspect, 0, 4.4, -8)
@@ -386,11 +413,14 @@ function CrateOpening.play(win, crate, list, shown, finished)
 					leak = math.sin(n * math.pi) * (0.35 + 0.2 * i)
 				end
 			end
-			local opens = part(t, at.swing, at.swing + 0.12)
-			leak = math.max(leak, opens * (1 - part(t, at.swing + 0.12, at.reveal)))
+			local opens = part(t, at.swing, at.reveal)
+			if not tier.lamps then
+				leak = math.max(leak, part(t, at.swing, at.swing + 0.08) * (1 - part(opens, 0.12, 0.5)))
+			end
+			local gap = 2 * CrateArt.hinge[1] * (1 - math.cos(math.rad(OPEN) * out(opens)))
 			seam.Visible = leak > 0.01 and not shows
 			seam.Position = UDim2.fromScale(x, y)
-			seam.Size = UDim2.fromOffset(unit * high * mix(1.1, 3, opens), unit * high * 10)
+			seam.Size = UDim2.fromOffset(unit * high * (1.1 + gap * 1.2), unit * high * 10)
 			seam.ImageTransparency = 1 - math.min(1, leak)
 			-- the light grows in the doors, turns into the one flash, and goes out over the car
 			local grows = part(t, at.swing + 0.1, at.reveal)
@@ -430,7 +460,8 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			for i, s in ipairs(sparks) do
 				local a = i * 2.39996
 				local fast = 0.32 + 0.3 * ((i * 7) % 10) / 10
-				local dx, dy = math.cos(a) * fast * out(flies), math.sin(a) * fast * out(flies) * 0.8 + 0.22 * flies * flies
+				local far = 0.07 + fast * out(flies)
+				local dx, dy = math.cos(a) * far, math.sin(a) * far * 0.8 + 0.22 * flies * flies
 				s.Visible = shows and flies < 1
 				s.Position = UDim2.new(x, dx * high, y - 0.04, dy * high)
 				s.Rotation = math.deg(math.atan2(math.sin(a) * 0.8 + 0.5 * flies, math.cos(a)))
@@ -528,7 +559,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			end
 		end
 		local bw = v.bw * 1.9
-		local y = H - v.p - v.bh
+		local y = H - v.p * 1.5 - v.bh
 		local ok = K.button(page, W - v.p - bw, y, bw, v.bh, v, "gold", S.get("crate.ok"), "", function()
 			done(false)
 		end)
@@ -585,7 +616,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if ended then
 			draw(at.stop) -- (the car came after SKIP)
 		else
-			placeCar(true)
+			placeCar("away")
 		end
 		pcall(function()
 			ContentProvider:PreloadAsync({ m })

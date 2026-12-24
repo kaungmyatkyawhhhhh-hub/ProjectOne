@@ -222,7 +222,7 @@ local function wide(parent: Instance, words: string, on: boolean): (any, any)
 end
 -- a list that scrolls, from y down to `low` px over the bottom
 local function scroller(parent: Instance, y: number, low: number, high: number): any
-	return new("ScrollingFrame", { Name = "List", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 1, -y - low), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = q(10, 5), ScrollBarImageColor3 = Pack.GOLD, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, high), ZIndex = 2, Parent = parent })
+	return new("ScrollingFrame", { Name = "List", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 1, -y - low), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = q(10, 5), ScrollBarImageColor3 = Pack.SCROLL, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, high), ZIndex = 2, Parent = parent })
 end
 local function row(parent: Instance, y: number, h: number, done: boolean): any
 	return Pack.piece("tile", nil, { Name = "Row", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, -q(20, 10), 0, h), ImageTransparency = if done then 0.45 else 0, ZIndex = 2, Parent = parent })
@@ -330,7 +330,7 @@ local function pageLevels(body: Frame): (() -> ())?
 	text(body, string.format("Every level you reach pays %s x the level here, and every %dth level opens a chest of %s x the level.", UI.formatCash(lv.cash), lv.every, UI.formatCash(lv.chest)), q(21, 11.5), GREY, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, head) })
 	local n = #lv.list
 	if n == 0 then
-		text(body, "Nothing waiting. Level up to earn level rewards (you're level " .. lv.level .. ").", q(26, 14), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(0, head), Size = UDim2.new(1, 0, 1, -head - BTN) })
+		text(body, "Nothing waiting. Level up to earn level rewards (you're level " .. lv.level .. ")", q(26, 14), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(0, head), Size = UDim2.new(1, 0, 1, -head - BTN) })
 	else
 		local list = scroller(body, head + q(6, 3), BTN + q(14, 7), n * (LINE_H + LINE_GAP) - LINE_GAP)
 		for i, l in lv.list do
@@ -599,8 +599,10 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			local prize = if o.car then "A free car (or " .. UI.formatCash(o.carCash or 0) .. ")" elseif o.flex then "A Gems Museum jewel (or " .. UI.formatCash(o.flexCash or 0) .. ")" elseif o.part then "A free " .. tostring(o.part) .. " part" elseif o.spin then "One more spin" else UI.formatCash(o.cash)
 			local col, at = (k - 1) // per, (k - 1) % per
 			local pw = q(90, 44)
-			line(op, prize, q(23, 12.5), nil, { Position = UDim2.new(col / 2, pad, 0, head + at * lineH), Size = UDim2.new(0.5, -2 * pad - pw, 0, lineH) })
-			line(op, tostring(o.percent) .. "%", q(23, 12.5), Pack.MONEY, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new((col + 1) / 2, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
+			-- (the second column holds the long names: jewel, part, car)
+			local from, share = if col == 0 then 0 else 0.4, if col == 0 then 0.4 else 0.6
+			line(op, prize, q(23, 12.5), nil, { Position = UDim2.new(from, pad, 0, head + at * lineH), Size = UDim2.new(share, -2 * pad - pw, 0, lineH) })
+			line(op, tostring(o.percent) .. "%", q(23, 12.5), Pack.MONEY, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(from + share, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
 		end
 	end
 	oddsBtn.Activated:Connect(toggleOdds)

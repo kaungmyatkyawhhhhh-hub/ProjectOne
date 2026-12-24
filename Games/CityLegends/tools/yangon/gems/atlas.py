@@ -72,7 +72,10 @@ im = new(320, 216, (30, 27, 28)); d = ImageDraw.Draw(im); g, gd = (212, 184, 96)
 words(d, (18, 16, 302, 46), 'MYANMA GEMS MUSEUM', 'arialbd.ttf', g, gd); words(d, (100, 58, 220, 80), 'FLOOR PLAN', 'arialbd.ttf', g, gd)
 for k, (a, b) in enumerate((('GROUND FLOOR', 'Gems & Jewellery Shops'), ('FIRST FLOOR', 'Gems & Jewellery Shops'), ('SECOND FLOOR', 'Gems & Jewellery Shops'), ('TOP FLOOR', 'GEMS MUSEUM'))):
     y = 98 + k * 27; ft = font('arialbd.ttf', 15.5 * S)
-    for x, t in ((16, a), (134, '-'), (152, b)): d.text((x * S + 2, y * S + 2), t, font=ft, fill=gd); d.text((x * S, y * S), t, font=ft, fill=g)
+    for x, t, w_ in ((14, a, 122), (142, '-', 10), (156, b, 152)):
+        z = 15.5 * S; ft = font('arialbd.ttf', z)
+        while d.textlength(t, font=ft) > w_ * S: z -= 1; ft = font('arialbd.ttf', z)
+        d.text((x * S + 2, y * S + 2), t, font=ft, fill=gd); d.text((x * S, y * S), t, font=ft, fill=g)
 put('board', 0, 432, im)
 
 # ---- the monitor: the entrance seen by the security camera (own drawing)
@@ -93,7 +96,7 @@ for k in range(2):
 
 # ---- metal lattice in front of old gold curtains (photo Jul 2024: long six-sided links)
 w, h = 128 * S, 216 * S; x = np.arange(w) / w; n = noise(w, h, 40, 9); fold = .74 + .2 * np.sin(x * math.pi * 2 * 6) + .06 * np.sin(x * math.pi * 2 * 14 + 1)
-cur = np.array((150, 128, 80))[None, None] * (fold[None, :, None] * (.86 + .22 * n[..., None])); im = Image.fromarray(np.clip(cur, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
+cur = np.array((158, 138, 88))[None, None] * (fold[None, :, None] * (.86 + .22 * n[..., None])); im = Image.fromarray(np.clip(cur, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
 def bars(off, col, wd):
     for i in range(-1, 5):                                     # 4 chains of links across, 2 links high
         cx = i * 32 + 16
@@ -101,11 +104,11 @@ def bars(off, col, wd):
             p = []
             for k in range(-1, 3): p += [(cx + s * 15.6, k * 108 + 14), (cx + s * 15.6, k * 108 + 62), (cx + s * 5, k * 108 + 78), (cx + s * 5, k * 108 + 106), (cx + s * 15.6, k * 108 + 122)]
             d.line([((a + off) * S, (b + off) * S) for a, b in p], fill=col, width=int(wd * S), joint='curve')
-sh = im.copy(); bars(2.5, (70, 56, 34), 3); im = Image.blend(sh, im.filter(ImageFilter.GaussianBlur(3)), .75); d = ImageDraw.Draw(im); bars(0, (40, 38, 38), 2.6)
+sh = im.copy(); bars(2.2, (84, 68, 42), 2.2); im = Image.blend(sh, im.filter(ImageFilter.GaussianBlur(3)), .75); d = ImageDraw.Draw(im); bars(0, (44, 42, 42), 1.7)
 put('lattice', 512, 432, im)
 
 # ---- jade mosaic of the round columns: small upright tiles, pale green to white, some dark (photo Jul 2024)
-w, h = 192, 216; im = new(w, h, (206, 214, 206)); d = ImageDraw.Draw(im); C = [(176, 208, 196), (150, 190, 178), (196, 216, 206), (218, 226, 218), (128, 168, 154), (166, 200, 190), (188, 210, 208), (112, 146, 126), (140, 140, 112), (206, 220, 214)]; P = [18, 16, 16, 12, 10, 14, 10, 5, 3, 12]
+w, h = 192, 216; im = new(w, h, (206, 214, 206)); d = ImageDraw.Draw(im); C = [(176, 208, 196), (150, 190, 178), (196, 216, 206), (218, 226, 218), (128, 168, 154), (166, 200, 190), (188, 210, 208), (112, 146, 126), (140, 140, 112), (206, 220, 214)]; P = [20, 16, 20, 18, 7, 16, 14, 3, 1.2, 18]
 for i in range(16):
     off = random.random() * 24
     for j in range(-1, 10):
@@ -198,7 +201,7 @@ for i in range(330):
         for oy in (-128, 0, 128): d.ellipse(((X + ox - r) * S, (Y + oy - r) * S, (X + ox + r) * S, (Y + oy + r) * S), fill=c); d.ellipse(((X + ox - r * .3) * S, (Y + oy - r * .3) * S, (X + ox + r * .3) * S, (Y + oy + r * .3) * S), fill=tuple(int(v * .7) for v in c))
 put('blossom', 320, 768, im)
 # ---- rough-cast wall between the wood trims (photo Oct 2019)
-n = noise(128 * S, 128 * S, 7, 61, 3); e = np.gradient(n, axis=0) * 9; put('plaster', 448, 768, tint(np.clip(.72 + e + (noise(128 * S, 128 * S, 50, 62) - .5) * .2, 0, 1), (196, 188, 168), (255, 253, 244)))
+n = noise(128 * S, 128 * S, 3.2, 61, 2); e = np.gradient(n, axis=0) * 1.5; put('plaster', 448, 768, tint(np.clip(.72 + e + (noise(128 * S, 128 * S, 50, 62) - .5) * .2, 0, 1), (206, 200, 184), (255, 254, 248)))
 put('spare5', 576, 768, new(64, 128, (120, 90, 60)))
 # ---- panelled wooden door and the glazed cabinet at the back wall (photo Jun 2026)
 def door(glass):

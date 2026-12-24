@@ -291,7 +291,7 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.ScrollBarThickness = 5
-	list.ScrollBarImageColor3 = Pack.GOLD
+	list.ScrollBarImageColor3 = Pack.SCROLL
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.CanvasSize = UDim2.new()
 	list.Parent = panel
