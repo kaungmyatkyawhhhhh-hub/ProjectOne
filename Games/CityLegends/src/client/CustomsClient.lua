@@ -519,8 +519,8 @@ local function open()
 	local away = 17
 	local camRay = RaycastParams.new()
 	camRay.FilterType = Enum.RaycastFilterType.Exclude
-	local skip: { Instance } = { car }
-	table.move(hidden, 1, #hidden, 2, skip)
+	local skip: { Instance } = { car, workspace.CurrentCamera } -- (our own window stands in the camera)
+	table.move(hidden, 1, #hidden, 3, skip)
 	camRay.FilterDescendantsInstances = skip
 	local dragging = false
 	local win: any = nil
