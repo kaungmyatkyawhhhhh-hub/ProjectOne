@@ -449,6 +449,7 @@ function UI.buildTouchControls()
 		if not style then
 			b.Image = ""
 			b.BackgroundTransparency = 1
+			b.Mat:Destroy()
 		end
 		local tall = size.Y.Offset >= 70
 		local word = Pack.text(text, if tall then 17 else 13, if tall then 4.5 else 3.6, { Name = "Word", ZIndex = 2, Parent = b })

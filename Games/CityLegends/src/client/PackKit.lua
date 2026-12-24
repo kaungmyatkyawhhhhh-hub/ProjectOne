@@ -306,7 +306,7 @@ local function weave(img: any, name: string)
 	local fresh = mat == nil
 	if fresh then
 		local e = if PackKit.phone then 1 else 2 -- (inside the outline)
-		mat = PackKit.material(img, 0, nil, { Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e), ZIndex = -5 })
+		mat = PackKit.material(img, 0, nil, { Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e), ZIndex = 0 })
 	end
 	mat:SetAttribute("See", WEAVE[name] or (if kind == "h_" then WEAVE_BAR else WEAVE_BRIGHT))
 	local function fit()
@@ -320,7 +320,7 @@ local function weave(img: any, name: string)
 	local function layer()
 		local g = img:FindFirstAncestorWhichIsA("LayerCollector")
 		if g then
-			mat.ZIndex = if g.ZIndexBehavior == Enum.ZIndexBehavior.Sibling then -5 else img.ZIndex
+			mat.ZIndex = if g.ZIndexBehavior == Enum.ZIndexBehavior.Sibling then 0 else img.ZIndex
 		end
 	end
 	img.AncestryChanged:Connect(layer)
