@@ -2,6 +2,7 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | drew HUD buttons as dark glass that looked fine big and nearly black at phone size next to Power Lifters; judge buttons small and beside a rival before showing them | judged at the wrong size
 - 24 Dec | gui-modern | called the notch fix done after one notch phone (A06); two iPhones still cut a plate. Test the widest notch too (iPhone 16 Pro) | one sample taken for all sizes
 - 24 Dec | gui-modern | set a ScrollingFrame's CanvasPosition in units under a UIScale; it is in screen pixels, so the row stopped in the wrong place | scaled units vs pixels (also the reps gap, same day: 2nd time)
 - 24 Dec | gui-modern | moved the BLIZZARD chip down by a fixed 24 px: right on one phone, over the lifter's hands on a smaller one; now measured from the weight's real end | fixed offset instead of measuring the neighbour
