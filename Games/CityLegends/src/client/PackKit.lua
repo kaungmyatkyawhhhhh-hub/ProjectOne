@@ -48,15 +48,15 @@ local PackKit = {}
 
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
-	sheet = "", -- ui_glass.png
-	icons = "", -- ui_glyphs1.png
-	icons2 = "", -- ui_glyphs2.png
-	icons3 = "", -- ui_glyphs3.png
-	icons4 = "", -- ui_glyphs4.png
+	sheet = "rbxassetid://137379327522583", -- ui_glass.png
+	icons = "rbxassetid://90046753186834", -- ui_glyphs1.png
+	icons2 = "rbxassetid://75683538578937", -- ui_glyphs2.png
+	icons3 = "rbxassetid://108287473280261", -- ui_glyphs3.png
+	icons4 = "rbxassetid://86575279771391", -- ui_glyphs4.png
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
-	dialFace = "rbxassetid://122780179582596", -- ui_dial_face.png
-	dialGold = "rbxassetid://119711986651521", -- ui_dial_gold.png
+	dialFace = "rbxassetid://83130333265476", -- ui_dial_face.png
+	dialGold = "rbxassetid://122113646139366", -- ui_dial_gold.png
 	dialRed = "rbxassetid://107283910601552", -- ui_dial_red.png
 }
 
@@ -432,12 +432,12 @@ end
 ---------------------------------------------------------------------
 -- (24 Dec) the older screens' buttons: a plain TextButton gets the kit's picture and its words are drawn again over it
 -- (a button's own words lie under everything inside it). The screens keep setting Text / TextColor3 / BackgroundColor3
--- as before. accent = what it is for (green money, red danger, any other strong colour = the gold main action); none =
+-- as before. accent = what it is for (green money, red danger, Theme.Accent or any other strong colour = the green main action); none =
 -- its own background colour, followed live. Grey words (off, wait) = the grey piece
 ---------------------------------------------------------------------
 local function strong(c: Color3): boolean
 	local _, s, v = c:ToHSV()
-	return s > 0.45 and v > 0.5
+	return (s > 0.3 and v > 0.5) or (s < 0.1 and v > 0.8) -- (nearly white = Theme.Accent: the main action)
 end
 local function styleOf(accent: Color3, words: Color3): string
 	local _, s, v = words:ToHSV()
