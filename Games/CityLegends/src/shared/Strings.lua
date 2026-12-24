@@ -1011,6 +1011,9 @@ local T: { [string]: { any } } = {
 	["mini.inyaLake"] = { "INYA LAKE", "အင်းလျားကန်" },
 	["mini.city"] = { "THE CITY", "မြို့" },
 	-- number plates (2026-11-19: PlateClient, CustomsClient)
+	["deal.title"] = { "CAR DEALER", "ကားဆိုင်" },
+	["deal.usedCar"] = { "Used car", "တစ်ပတ်ရစ်ကား" },
+	["deal.collectorCar"] = { "Collector car", "Collector ကား" },
 	["plates.title"] = { "NUMBER PLATES", "ကားနံပါတ်ပြားများ", true },
 	["plates.customsButton"] = { "NUMBER PLATES  ›", "ကားနံပါတ်ပြားများ  ›", true },
 	["plates.atOffice"] = { "Plate Office: choose any free number", "နံပါတ်ရုံး: လွတ်နေသော နံပါတ်ကို ရွေးနိုင်သည်", true },

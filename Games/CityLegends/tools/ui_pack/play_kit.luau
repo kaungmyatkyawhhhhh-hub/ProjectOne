@@ -45,8 +45,22 @@ function K.phone()
 		end
 	end
 end
+-- (24 Dec) a window stands on PackKit's glass: PlayerGui.Glass.Screen, attribute Of = the ScreenGui it belongs to
+local function guiOf(o)
+	local up = o
+	while up and up.Parent and up.Parent.Name ~= "Glass" do up = up.Parent end
+	local g = if up and up.Parent then p.PlayerGui:FindFirstChild(up:GetAttribute("Of") or "") else o:FindFirstAncestorOfClass("ScreenGui")
+	return g, up ~= nil and up.Parent ~= nil and up or nil
+end
+K.guiOf = guiOf
+local function roots(guiName)
+	local o = { p.PlayerGui:FindFirstChild(guiName) }
+	local glass = p.PlayerGui:FindFirstChild("Glass")
+	if glass then for _, s in glass:GetChildren() do if s:GetAttribute("Of") == guiName then table.insert(o, s) end end end
+	return o
+end
 function K.shown(o)
-	while o and not o:IsA("ScreenGui") do
+	while o and not o:IsA("LayerCollector") do
 		if o:IsA("GuiObject") and not o.Visible then return false end
 		o = o.Parent
 	end
@@ -55,7 +69,7 @@ end
 local function each(guiName)
 	local o = {}
 	for _, d in p.PlayerGui:GetDescendants() do
-		if d:IsA("GuiButton") and K.shown(d) and (not guiName or d:FindFirstAncestorOfClass("ScreenGui").Name == guiName) then table.insert(o, d) end
+		if d:IsA("GuiButton") and K.shown(d) and (not guiName or (guiOf(d) or d).Name == guiName) then table.insert(o, d) end
 	end
 	return o
 end
@@ -83,7 +97,7 @@ function K.list(guiName)
 	end
 	return table.concat(o, " | ")
 end
-function K.open() local o = {} for _, g in p.PlayerGui:GetChildren() do if g:IsA("ScreenGui") and g.Enabled then table.insert(o, g.Name) end end return table.concat(o, ", ") end
+function K.open() local o = {} for _, g in p.PlayerGui:GetChildren() do if g:IsA("LayerCollector") and g.Enabled then table.insert(o, g.Name) end end return table.concat(o, ", ") end
 function K.off() K.phone() GS.SelectedObject = nil return K.open() end
 function K.row(guiName, word)
 	local best, size
@@ -100,11 +114,13 @@ function K.row(guiName, word)
 	return best:GetFullName()
 end
 function K.lab(guiName, text)
-	for _, d in p.PlayerGui[guiName]:GetDescendants() do
-		if d:IsA("TextLabel") and d.Text == text and K.shown(d) then
-			local b = d
-			while b and not b:IsA("GuiButton") do b = b.Parent end
-			if b then GS.SelectedObject = b return b:GetFullName() end
+	for _, root in roots(guiName) do
+		for _, d in root:GetDescendants() do
+			if d:IsA("TextLabel") and d.Text == text and K.shown(d) then
+				local b = d
+				while b and not b:IsA("GuiButton") do b = b.Parent end
+				if b then GS.SelectedObject = b return b:GetFullName() end
+			end
 		end
 	end
 	GS.SelectedObject = nil
@@ -113,8 +129,9 @@ end
 function K.shut()
 	local best, order
 	for _, d in each() do
-		local g = d:FindFirstAncestorOfClass("ScreenGui")
-		if d.Name == "Close" and d.AbsoluteSize.X > 0 and g.Name ~= "ActivitiesHUD" and (not order or g.DisplayOrder >= order) then best, order = d, g.DisplayOrder end
+		local g, screen = guiOf(d)
+		local at = if screen then 1000 + screen.ZIndex else g.DisplayOrder
+		if d.Name == "Close" and d.AbsoluteSize.X > 0 and g.Name ~= "ActivitiesHUD" and (not order or at >= order) then best, order = d, at end
 	end
 	GS.SelectedObject = best
 	return best and best:GetFullName() or "none"
@@ -162,8 +179,9 @@ function K.see(guiName) K.off() task.wait(0.4) return table.concat(K.seqLog, "\n
 -- words that run out of their label, buttons under 30 px high, things off the 812x375 screen
 function K.bad(guiName)
 	local o = {}
-	local g = p.PlayerGui:FindFirstChild(guiName)
-	local ph = g and g:FindFirstChild("PhonePreview")
+	local all = roots(guiName)
+	local g = all[#all] -- (its window on the glass, if it has one)
+	local ph = g and (g:FindFirstChild("PhonePreview") or (g:FindFirstChild("Preview") and g))
 	local k = if ph then ph:FindFirstChildOfClass("UIScale").Scale else 1
 	local box = if ph then { ph.AbsolutePosition, ph.AbsoluteSize } else { Vector2.zero, workspace.CurrentCamera.ViewportSize }
 	for _, d in g:GetDescendants() do

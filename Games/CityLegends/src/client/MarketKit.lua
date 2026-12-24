@@ -39,7 +39,7 @@ MarketKit.HEAVY, MarketKit.BOLD, MarketKit.MEDIUM = HEAVY, BOLD, BOLD
 local INK, WHITE = Pack.INK, Pack.WHITE
 local GOLD = Pack.GOLD
 local GOLD_TEXT = hex("#ffd078")
-local GREY = hex("#c3c9d8")
+local GREY = hex("#dfe6f2")
 local RED = hex("#ff8a8a")
 MarketKit.INK, MarketKit.WHITE, MarketKit.GOLD, MarketKit.GOLD_TEXT = INK, WHITE, GOLD, GOLD_TEXT
 MarketKit.GREY, MarketKit.RED, MarketKit.GREEN = GREY, RED, Pack.MONEY
@@ -112,9 +112,8 @@ function MarketKit.text(parent, str, size, x, y, w, h, props)
 	end
 	local l = new("TextLabel", base)
 	Pack.fit(l, math.max(8, Pack.textSize(size)))
-	if base.FontFace == HEAVY then
-		new("UIStroke", { Color = INK, Thickness = math.max(0.8, size * 0.085), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
-	end
+	-- (every word has the pack's black line: grey words got lost on the bright cards)
+	new("UIStroke", { Color = INK, Thickness = math.max(0.7, size * (if base.FontFace == HEAVY then 0.085 else 0.065)), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
 	return l
 end
 local text = MarketKit.text

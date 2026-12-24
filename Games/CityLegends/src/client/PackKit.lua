@@ -834,9 +834,11 @@ local function stepGlass(dt: number)
 			if on then
 				up += 1
 				local at, size = st.parent.AbsolutePosition - origin(), st.parent.AbsoluteSize
-				if studio and PackKit.phone and workspace:GetAttribute("PreviewPhone") == true then -- (tools/mobile/phone_preview.luau)
+				if studio and PackKit.phone and workspace:GetAttribute("PreviewPhone") == true then -- (tools/ui_pack/play_kit.luau: an 812 x 375 box blown up)
 					size = Vector2.new(812, 375)
-					at = (vp - size) / 2
+					local s = st.back:FindFirstChild("Preview") or new("UIScale", { Name = "Preview", Parent = st.back })
+					s.Scale = math.min(vp.X / 812, vp.Y / 375)
+					at = (vp - size * s.Scale) / 2
 				end
 				if st.at ~= at or st.size ~= size then
 					st.at, st.size = at, size
@@ -983,6 +985,9 @@ function PackKit.stage(parent: any, props: { [string]: any }?): any
 	back.ZIndex = layer
 	back.Parent = glass.sg
 	table.insert(stages, { back = back, parent = parent, host = host, off = false })
+	if studio then
+		back:SetAttribute("Of", host.Name) -- (the test kit finds a screen by its gui's name)
+	end
 	stepGlass(0)
 	return back
 end
