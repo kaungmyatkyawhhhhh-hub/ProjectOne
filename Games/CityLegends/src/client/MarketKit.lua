@@ -144,7 +144,7 @@ function MarketKit.text(parent, str, size, x, y, w, h, props)
 	end
 	local l = new("TextLabel", base)
 	-- (`size` is the drawing's px: Roblox needs 1.2 of it for letters that tall)
-	new("UITextSizeConstraint", { MaxTextSize = math.max(8, math.floor(size * 1.2 + 0.5)), MinTextSize = 7, Parent = l })
+	Pack.fit(l, math.max(8, math.floor(size * 1.2 + 0.5)))
 	if base.FontFace == HEAVY and base.TextColor3 ~= DARK_TEXT then
 		new("UIStroke", { Color = INK, Thickness = math.max(1, size * 0.1), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
 	end

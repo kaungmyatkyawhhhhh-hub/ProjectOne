@@ -661,8 +661,8 @@ function MenuPages.claim(M: any)
 		b.Name = carId
 		b.Parent = win.page
 		cards[carId] = b
-		local name = line(b, spec.Name, q(16, 7), q(30, 16.5), nil, { Name = "Title", TextScaled = true, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(80, 42), 0, q(38, 21)) })
-		new("UITextSizeConstraint", { MaxTextSize = Pack.textSize(q(30, 16.5)), MinTextSize = 9, Parent = name })
+		local name = line(b, spec.Name, q(16, 7), q(30, 16.5), nil, { Name = "Title", TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(80, 42), 0, q(38, 21)) })
+		Pack.fit(name, name.TextSize, 9)
 		-- the colour it comes in
 		local paint = new("Frame", { Name = "Paint", BackgroundColor3 = spec.Color, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(20, 11), 0, q(20, 11)), Size = UDim2.fromOffset(q(34, 17), q(34, 17)), ZIndex = 3, Parent = b })
 		new("UIStroke", { Color = Pack.INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = paint })

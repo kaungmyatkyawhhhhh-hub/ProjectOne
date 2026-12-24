@@ -41,10 +41,8 @@ local function line(parent: any, words: string, size: number, x: number, y: numb
 	return t
 end
 
--- its letters get smaller instead of being cut off
 local function shrink(t: any)
-	new("UITextSizeConstraint", { MaxTextSize = t.TextSize, Parent = t })
-	t.TextScaled = true
+	Pack.fit(t, t.TextSize)
 end
 
 type Info = { level: number, cp: number, parts: { [string]: string } }

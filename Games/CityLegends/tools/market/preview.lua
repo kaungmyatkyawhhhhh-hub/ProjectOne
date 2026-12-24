@@ -228,6 +228,7 @@ function Pack.piece(name, _, props, class)
 	Pack.paint(i, name)
 	return i
 end
+function Pack.fit(t, size, least) t.TextScaled = true UI.kit.new("UITextSizeConstraint", { MaxTextSize = size, MinTextSize = least or 7, Parent = t }) end
 function Pack.bar(props) local f = UI.kit.new("Frame", props) return f, UI.kit.new("Frame", { Parent = f }) end
 local mods = {
 	PackKit = Pack, UI = UI, Audio = soundless, LowEnd = { on = false }, PlayerData = PlayerData,

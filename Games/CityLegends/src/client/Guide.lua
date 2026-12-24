@@ -101,7 +101,6 @@ local function build()
 	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3, Parent = badge })
 	kit.icon("flag", goalMark, s - 10, Pack.INK)
 	pillText = Pack.text("", if touch then 14 else 26, 0, {
-		TextScaled = true, -- (a long drop name: smaller, never cut)
 		TextWrapped = false, -- (one line: wrapped it went to two small lines)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(h + 2, 0),
@@ -109,7 +108,7 @@ local function build()
 		ZIndex = 2,
 		Parent = f,
 	})
-	new("UITextSizeConstraint", { MaxTextSize = if touch then 17 else 31, MinTextSize = 11, Parent = pillText })
+	Pack.fit(pillText, if touch then 17 else 31, 11) -- (a long drop name: smaller, never cut)
 	tapArea = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, -38, 1, 0), ZIndex = 4, Parent = f })
 	tapArea.Activated:Connect(function()
 		if onTap then

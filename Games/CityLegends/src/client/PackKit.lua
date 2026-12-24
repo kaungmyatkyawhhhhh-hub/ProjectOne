@@ -235,6 +235,28 @@ function PackKit.text(words: string, size: number, outline: number, props: { [st
 	return t
 end
 
+-- the words get smaller instead of being cut: never bigger than `size` (Roblox size), nor smaller than `least`.
+-- (a UITextSizeConstraint counts screen px, whatever the UIScales over the label: 24 Dec, letters came out too small
+-- on every screen that is scaled up, so the limit follows the scale)
+function PackKit.fit(t: any, size: number, least: number?)
+	local low = least or 7
+	local c = new("UITextSizeConstraint", { MinTextSize = low, Parent = t })
+	t.TextScaled = true
+	local function set()
+		local k, up = 1, t
+		while up and not up:IsA("LayerCollector") do
+			local s = up:FindFirstChildOfClass("UIScale")
+			if s then
+				k *= s.Scale
+			end
+			up = up.Parent
+		end
+		c.MaxTextSize = math.clamp(math.floor(size * k + 0.5), low, 100)
+	end
+	t:GetPropertyChangedSignal("AbsoluteSize"):Connect(set)
+	set()
+end
+
 -- the red number, tilted. set(n): 0 hides it, a word ("!") shows as it is
 function PackKit.badge(parent: Instance, size: number, props: { [string]: any }?): (any, (any) -> ())
 	local h = math.floor(size * 1.5 + 0.5)

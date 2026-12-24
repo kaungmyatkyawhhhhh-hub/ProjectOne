@@ -150,7 +150,7 @@ function draw(q, host, k, order, path) {
   if (n.c === 'ViewportFrame') el.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:grid;place-items:center;font:700 12px B;color:#fff8;border:1px dashed #fff4">3D car</div>');
   if (isText && n.Text) {
     let size = n.TextSize || 8; const box = pad(n), iw = w - box[0] - box[2], ih = h - box[1] - box[3], cap = kid(n, 'UITextSizeConstraint');
-    if (n.TextScaled) { size = Math.min(100, cap ? cap.MaxTextSize || 100 : 100); const min = cap ? cap.MinTextSize || 1 : 1; while (size > min) { const l = wrap(n, size, iw); if (l.length * size <= ih + 1 && Math.max(...l.map(x => textW(n, size, x.trimEnd()))) <= iw + .5) break; size -= .5; } }
+    if (n.TextScaled) { /* (Roblox: the limits are screen px) */ size = Math.min(100, cap ? cap.MaxTextSize || 100 : 100) / k; const min = (cap ? cap.MinTextSize || 1 : 1) / k; while (size > min) { const l = wrap(n, size, iw); if (l.length * size <= ih + 1 && Math.max(...l.map(x => textW(n, size, x.trimEnd()))) <= iw + .5) break; size -= .5; } }
     // LangUI's one-line fit for Burmese
     if (n.En && !n.TextScaled && (n.AutomaticSize || 'None') === 'None' && !n.TextWrapped) { size = Math.ceil(size * (size <= 12 ? 1.15 : 1)); while (size > 9 && textW(n, size) > iw - 2) size--; if (size <= 10) checks.push(`Burmese small (${size}): ${n.Text} in ${n.Name}`); }
     const lines = wrap(n, size, iw), [f, wt] = font(n), px = size * TEXT;
