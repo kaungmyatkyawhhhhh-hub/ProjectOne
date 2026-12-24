@@ -1,9 +1,7 @@
 --[[
 	PlateClient (19 Nov 2026): the NUMBER PLATES screen (server: PlateShop, shared: Plates).
 	Opens from the phone car menu (PLATES), Optima Werkz (NUMBER PLATES button) and the Plate
-	Office counter (PlateOpen). Built like the Customs panel (Theme colours, 14 px panel corners,
-	8 px buttons, Gotham weights that UIStyle turns into Builder Sans); phone first: on touch the
-	panel takes half the screen width, full height.
+	Office counter (PlateOpen). The menu's window (PackKit.sheet) on the right side, so your car stays in view.
 	  * THIS CAR: its plate drawn big, < > to pick another of your cars, ROLL NEW PLATE
 	  * PLATE OFFICE: type a number or tap an idea -> price + why -> CLAIM (only at the office;
 	    elsewhere a waypoint button)
@@ -12,13 +10,13 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local S = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local PlateClient = {}
 
@@ -76,41 +74,17 @@ function PlateClient.open()
 		UI.toast(S.get("common.noServerShort"), Theme.Warning)
 		return
 	end
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45 }, player:WaitForChild("PlayerGui"))
+	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
-	local panel = new("Frame", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -16, 0.5, 0),
-		Size = UDim2.new(if touch then 0.5 else 0, if touch then 0 else 380, 1, -40),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.06,
-		Active = true,
-	}, screen)
-	corner(panel, 2)
-	new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5 }, panel)
-	new("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(18, 10),
-		Size = UDim2.new(1, -36, 0, 26),
-		Font = Enum.Font.GothamBlack,
-		Text = S.get("plates.title"),
-		TextSize = 22,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Theme.Text,
-	}, panel)
-	local sub = new("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(18, 36),
-		Size = UDim2.new(1, -36, 0, 16),
-		Font = Enum.Font.Gotham,
-		TextSize = 13,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Theme.SubText,
-	}, panel)
+	-- (24 Dec) the menu's window, on the right: your car stays in view on the left
+	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close)
+	win.back.BackgroundTransparency = 1
+	win.frame.AnchorPoint = Vector2.new(1, 0.5)
+	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
+	local panel, sub = win.card, win.sub
 	local list = new("ScrollingFrame", {
-		Position = UDim2.fromOffset(12, 58),
-		Size = UDim2.new(1, -24, 1, -112),
+		Position = UDim2.fromOffset(18, 76),
+		Size = UDim2.new(1, -36, 1, -90),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
@@ -118,20 +92,6 @@ function PlateClient.open()
 		CanvasSize = UDim2.new(),
 	}, panel)
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, list)
-	local closeBtn = new("TextButton", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -10),
-		Size = UDim2.new(1, -28, 0, 40),
-		BackgroundColor3 = Theme.PanelLight,
-		Font = Enum.Font.GothamBlack,
-		Text = S.get("common.close"),
-		TextSize = 15,
-		TextColor3 = Theme.Text,
-		AutoButtonColor = true,
-	}, panel)
-	corner(closeBtn, 2)
-	closeBtn.Activated:Connect(PlateClient.close)
-
 	local pick = 1 -- index into state.cars
 	for i, c in state.cars do
 		if c.id == state.current then
@@ -220,12 +180,12 @@ function PlateClient.open()
 		-- THIS CAR
 		heading(S.get("plates.thisCar"))
 		if car then
-			local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 0, 32), LayoutOrder = nextOrder() }, list)
-			local prev = button("‹", Theme.PanelLight, Theme.Text, row, UDim2.fromOffset(36, 32))
-			local nxt = button("›", Theme.PanelLight, Theme.Text, row, UDim2.fromOffset(36, 32))
+			local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 0, 40), LayoutOrder = nextOrder() }, list)
+			local prev = button("‹", Theme.PanelLight, Theme.Text, row, UDim2.fromOffset(48, 40))
+			local nxt = button("›", Theme.PanelLight, Theme.Text, row, UDim2.fromOffset(48, 40))
 			nxt.AnchorPoint = Vector2.new(1, 0)
 			nxt.Position = UDim2.fromScale(1, 0)
-			new("TextLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -84, 1, 0), Font = Enum.Font.GothamBold, Text = car.name, TextSize = 14, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = Theme.Text }, row)
+			new("TextLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -108, 1, 0), Font = Enum.Font.GothamBold, Text = car.name, TextSize = 14, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = Theme.Text }, row)
 			prev.Activated:Connect(function()
 				pick = (pick - 2) % #state.cars + 1
 				rebuild()
@@ -341,10 +301,10 @@ function PlateClient.open()
 			if (b.paid or 0) <= 0 and not (car and b.car == car.id) then
 				continue
 			end
-			local row = new("Frame", { BackgroundColor3 = Theme.PanelLight, Size = UDim2.new(1, -6, 0, 64), LayoutOrder = nextOrder() }, list)
+			local row = new("Frame", { BackgroundColor3 = Theme.PanelLight, Size = UDim2.new(1, -6, 0, 74), LayoutOrder = nextOrder() }, list)
 			corner(row, 2)
 			local p = plateBox(row, b.plate, 100, 0)
-			p.Position = UDim2.fromOffset(8, 9)
+			p.Position = UDim2.fromOffset(8, 14)
 			new("TextLabel", {
 				BackgroundTransparency = 1,
 				Position = UDim2.fromOffset(116, 8),
@@ -356,18 +316,18 @@ function PlateClient.open()
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = Theme.Text,
 			}, row)
-			local btns = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(116, 30), Size = UDim2.new(1, -124, 0, 28) }, row)
+			local btns = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(116, 30), Size = UDim2.new(1, -124, 0, 36) }, row)
 			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }, btns)
 			if car and b.car ~= car.id then
-				local put = button(S.get("plates.putOn"), Theme.Accent, Theme.Background, btns, UDim2.fromOffset(78, 28))
-				put.TextSize = 11
+				local put = button(S.get("plates.putOn"), Theme.Accent, Theme.Background, btns, UDim2.fromOffset(90, 36))
+				put.TextSize = 13
 				put.Activated:Connect(function()
 					apply(ask("move", b.plate, car.id), S.get("plates.moved", b.plate))
 				end)
 			end
 			if (b.paid or 0) > 0 then
-				local sell = button(S.get("plates.sell", money(math.floor(b.paid * Plates.SELL_SHARE))), Theme.Danger, Theme.Text, btns, UDim2.fromOffset(96, 28))
-				sell.TextSize = 11
+				local sell = button(S.get("plates.sell", money(math.floor(b.paid * Plates.SELL_SHARE))), Theme.Danger, Theme.Text, btns, UDim2.fromOffset(110, 36))
+				sell.TextSize = 13
 				sell.Activated:Connect(function()
 					local r = ask("sell", b.plate)
 					apply(r, r and r.ok and S.get("plates.sold", b.plate, money(r.refund or 0)) or nil)
