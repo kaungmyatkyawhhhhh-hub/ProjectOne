@@ -228,6 +228,12 @@ end
 local thumbQueue: { { vp: ViewportFrame, id: string } } = {}
 local thumbRunning = false
 local function thumb(parent: Instance, id: string, props: { [string]: any })
+	-- (24 Dec 2026) its studio photo: lighter than a 3D model of its own for every row. The 3D shot is for a car without one
+	local photo = K.photo(id, nil, props)
+	if photo then
+		photo.Parent = parent
+		return
+	end
 	local vp: ViewportFrame = new("ViewportFrame", {
 		Name = "Thumb",
 		BackgroundTransparency = 1,

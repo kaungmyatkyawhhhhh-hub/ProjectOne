@@ -17,10 +17,12 @@ local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local S = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local CarPhotos = require(script.Parent:WaitForChild("CarPhotos"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local CrateArt = require(script.Parent:WaitForChild("CrateArt"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local PartArt = require(script.Parent:WaitForChild("PartArt"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local new = UI.kit.new
@@ -287,6 +289,45 @@ function MarketKit.car(parent, id, x, y, w, h)
 		vp.CurrentCamera = cam
 	end)
 	return vp
+end
+
+-- a soft round light behind a picture (our street lamps' glow: tools/yangon/city/lamp_glow.py)
+MarketKit.HALO = "rbxassetid://83825952241880"
+
+--[[ a car's studio photo (tools/ui_pack/car_photos.py, ids in CarPhotos), whole inside `props`' box; nil for a car without
+	one. Two layers: the paint in light grey, tinted with `color` (nil: the car's own), and all the rest with the reflections ]]
+function MarketKit.photo(id, color, props)
+	local shot = CarPhotos[Cars.modelOf(id)]
+	if not shot then
+		return nil
+	end
+	local f = new("Frame", { Name = "CarPhoto", BackgroundTransparency = 1, ZIndex = 3 })
+	for i = 1, 2 do
+		new("ImageLabel", { Name = "Layer" .. i, BackgroundTransparency = 1, Image = shot[i], ImageColor3 = if i == 1 then color or Cars.get(id).Color else WHITE, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromScale(1, 1), ZIndex = 2 + i, Parent = f })
+	end
+	for key, value in pairs(props) do
+		f[key] = value
+	end
+	return f
+end
+
+-- a car in the box x, y, w, h: its photo, or the live 3D model while it has none
+function MarketKit.carPicture(parent, id, x, y, w, h, color)
+	return MarketKit.photo(id, color, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent }) or MarketKit.car(parent, id, x, y, w, h)
+end
+
+-- a part's studio photo (tools/ui_pack/part_photos.py), or its white icon in `color` while it has none
+function MarketKit.partPicture(parent, icon, x, y, w, h, color)
+	local photo = PartArt.Photo[icon]
+	local size = math.floor(math.min(w, h * (if photo then 1 else 0.86)))
+	return MarketKit.picture(parent, photo or PartArt[icon] or "", x + (w - size) / 2, y + (h - size) / 2, size, size, if photo then WHITE else color)
+end
+
+-- the red sale tag in a card's corner
+function MarketKit.sale(card, words, v)
+	local tag = Pack.piece("badge", Pack.K * 0.8, { Name = "Sale", AnchorPoint = Vector2.new(1, 0), Rotation = -6, Position = UDim2.new(1, -v.p, 0, v.p * 0.8 + v.fn * 1.12), Size = UDim2.fromOffset(v.fs * 4.2, v.fs * 1.75), ZIndex = 5, Parent = card })
+	Pack.text(words, v.fs * 1.15, 0, { ZIndex = 6, Parent = tag })
+	return tag
 end
 
 -- a crate's picture on its card (a render of our own container: tools/market/container). It is drawn larger than its box:

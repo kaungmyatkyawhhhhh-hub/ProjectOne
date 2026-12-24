@@ -681,7 +681,16 @@ function MenuPages.claim(M: any)
 		Pack.fit(name, name.TextSize, 9)
 		-- the car itself; no picture yet: the colour it comes in
 		local art = MenuPages.STARTER_ART[carId]
-		if art and art ~= "" then
+		local kit = module("MarketKit")
+		local box = { Name = "Car", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(152, 74)), Size = UDim2.new(1, -q(20, 10), 0, q(206, 92)), Parent = b }
+		local photo = kit and kit.photo(carId, nil, box)
+		if photo then
+			art = "photo"
+			if have then
+				photo.Layer1.ImageTransparency, photo.Layer2.ImageTransparency = 0.6, 0.6
+			end
+			Pack.float(photo, q(6, 3))
+		elseif art and art ~= "" then
 			local car = new("ImageLabel", { Name = "Car", BackgroundTransparency = 1, Image = art, ImageColor3 = if have then Color3.fromRGB(120, 124, 134) else Pack.WHITE, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(152, 74)), Size = UDim2.new(1, -q(20, 10), 0, q(206, 92)), ZIndex = 3, Parent = b })
 			Pack.float(car, q(6, 3))
 		end

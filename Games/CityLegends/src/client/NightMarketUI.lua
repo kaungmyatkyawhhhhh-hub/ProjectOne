@@ -1,7 +1,7 @@
 --[[
 	NightMarketUI (client, 24 Dec 2026): the dealer's NIGHT MARKET (server: NightMarket, numbers: shared/NightRules).
-	Opened by the button over the car list in the dealer menu. Left the car of the night, right a plate, wheels and a
-	part; the time to the next stock; "n left" is the server's count and changes the moment anybody buys.
+	Opened by the button over the car list in the dealer menu. Four upright cards (the MERCHANT pack's layout): the car of
+	the night, a plate, wheels and a part; the time to the next stock; "n left" is the server's count and changes the moment anybody buys.
 	BUY asks once ("SURE?"), the second tap buys. Every price here came from the server and goes back with the buy.
 ]]
 
@@ -17,7 +17,6 @@ local S = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
-local PartArt = require(script.Parent:WaitForChild("PartArt"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local NightMarketUI = {}
@@ -196,17 +195,54 @@ local function press(slot)
 end
 
 ---------------------------------------------------------------------
--- The cards
+-- The cards (the MERCHANT pack's layout: upright cards side by side, each one name, tier, picture, price, button)
 ---------------------------------------------------------------------
-local function prices(parent, offer, x, y, w, size, v)
-	-- the old price struck through, the new one green beside it (numbers only: the same in every language)
-	local row = UI.kit.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, size * 1.15), Parent = parent }, {
-		UI.kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, v.fs * 0.5), SortOrder = Enum.SortOrder.LayoutOrder }),
+local MIDDLE = Enum.TextXAlignment.Center
+
+-- the old price struck through, the new one green beside it (numbers only: the same in every language)
+local function prices(parent, offer, y, w, v)
+	local new = UI.kit.new
+	local row = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(v.p, y), Size = UDim2.fromOffset(w - 2 * v.p, v.fp * 1.1), ZIndex = 3, Parent = parent }, {
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, v.fs * 0.5), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	UI.kit.new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), RichText = true, Text = "<s>" .. K.money(offer.old) .. "</s>", FontFace = K.MEDIUM, TextSize = math.floor(size * 0.94 + 0.5), TextColor3 = K.hex("#a2a9ba"), LayoutOrder = 1, Parent = row })
-	UI.kit.new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Text = K.money(offer.price), FontFace = K.HEAVY, TextSize = math.floor(size * 1.2 + 0.5), TextColor3 = K.GREEN, LayoutOrder = 2, Parent = row }, {
-		UI.kit.new("UIStroke", { Color = K.INK, Thickness = math.max(1, size * 0.1) }),
-	})
+	local function label(str, font, size, color, order)
+		new("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), RichText = true, Text = str, FontFace = font, TextSize = math.floor(size + 0.5), TextColor3 = color, LayoutOrder = order, ZIndex = 4, Parent = row }, {
+			new("UIStroke", { Color = K.INK, Thickness = math.max(1, size * 0.08) }),
+		})
+	end
+	label("<s>" .. K.money(offer.old) .. "</s>", K.MEDIUM, v.fs * 1.05, K.hex("#a2a9ba"), 1)
+	label(K.money(offer.price), K.HEAVY, v.fp * 0.86, K.GREEN, 2)
+end
+
+-- one card. o = { name, tier, tierColor, why, warn, color, best, picture = function(f, x, y, w, h) }
+local function card(body, slot, x, w, h, o)
+	local v = win.v
+	local offer = state.offers[slot]
+	local f = K.card(body, x, 0, w, h, v, o.best, K.look(o.color))
+	local iw = w - 2 * v.p
+	local y = v.p * 0.8
+	K.text(f, o.name, v.fn * 0.86, v.p, y, iw, v.fn * 1.1, { FontFace = K.HEAVY, TextXAlignment = MIDDLE })
+	y = y + v.fn * 1.1
+	K.text(f, o.tier, v.fs, v.p, y, iw, v.fs * 1.4, { TextColor3 = o.tierColor, FontFace = K.HEAVY, TextXAlignment = MIDDLE })
+	y = y + v.fs * 1.5
+	if not offer then
+		return f
+	end
+	-- from the foot up: the button, the prices, what it does
+	local by = h - v.p - v.bh
+	local py = by - v.g * 0.6 - v.fp * 1.1
+	local wy = py - v.fs * 1.4
+	K.text(f, o.why, v.fs, v.p, wy, iw, v.fs * 1.35, { FontFace = K.MEDIUM, TextColor3 = if o.warn then K.hex("#ffb36b") else K.GREY, TextXAlignment = MIDDLE })
+	prices(f, offer, py, w, v)
+	-- a soft light in the item's colour behind its picture
+	local room = wy - y
+	local glow = math.min(iw * 1.2, room * 1.9)
+	UI.kit.new("ImageLabel", { Name = "Halo", BackgroundTransparency = 1, Image = K.HALO, ImageColor3 = o.color, ImageTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w / 2, y + room / 2), Size = UDim2.fromOffset(glow, glow), ZIndex = 2, Parent = f })
+	o.picture(f, v.p, y, iw, room)
+	buttons[slot] = K.button(f, v.p, by, iw, v.bh, v, "off", "", "", function()
+		press(slot)
+	end)
+	return f
 end
 
 local function carCard(body, w, h)
@@ -217,94 +253,67 @@ local function carCard(body, w, h)
 	end
 	local spec = Cars.get(offer.id)
 	local rarity = K.RARITY[spec.Rarity] or K.RARITY.Common
-	local f = K.card(body, 0, 0, w, h, v, true, K.look(rarity[1]))
-	K.text(f, S.get("nm.carOfNight"), v.fs, v.p, v.p * 0.8, w * 0.7, v.fs * 1.5, { TextColor3 = K.GOLD, FontFace = K.HEAVY })
-	K.text(f, string.format("-%d%%", NightRules.OffPercent), v.fs * 1.25, w - v.p - v.fs * 5, v.p * 0.8, v.fs * 5, v.fs * 1.5, { TextColor3 = K.RED, FontFace = K.HEAVY, TextXAlignment = Enum.TextXAlignment.Right })
-	local y = v.p * 0.8 + v.fs * 1.45
-	K.text(f, spec.Name, v.fn, v.p, y, w - 2 * v.p, v.fn * 1.25, { FontFace = K.HEAVY })
-	y = y + v.fn * 1.35
 	local badgeH = math.floor(v.fs * 1.55)
-	UI.classBadgeFor(offer.id, nil, { Height = badgeH, Position = UDim2.fromOffset(v.p, y), Parent = f })
-	K.text(f, string.upper(K.rarityName(spec.Rarity)), v.fs, v.p + badgeH * 3.1, y, w * 0.4, badgeH, { TextColor3 = rarity[2], FontFace = K.HEAVY })
-	y = y + badgeH + 2
-	local bottom = h - v.p - v.bh
-	K.car(f, offer.id, 4, y, w - 8, bottom - y - 2)
-	K.text(f, "<s>" .. K.money(offer.old) .. "</s>", v.fs, v.p, bottom - v.fs * 0.1, w * 0.4, v.fs * 1.4, { RichText = true, FontFace = K.MEDIUM, TextColor3 = K.hex("#a2a9ba") })
-	K.text(f, K.money(offer.price), v.fp, v.p, bottom + v.fs * 1.2, w - 3 * v.p - v.bw * 1.45, v.fp * 1.25, { FontFace = K.HEAVY, TextColor3 = K.GREEN })
-	buttons.car = K.button(f, w - v.p - v.bw * 1.45, bottom, v.bw * 1.45, v.bh, v, "off", "", "", function()
-		press("car")
-	end)
+	local f = card(body, "car", 0, w, h, {
+		name = spec.Name,
+		tier = string.upper(K.rarityName(spec.Rarity)),
+		tierColor = rarity[2],
+		why = S.get("nm.carOfNight"),
+		color = rarity[1],
+		best = true,
+		picture = function(f, x, y, pw, ph)
+			K.carPicture(f, offer.id, x - v.p * 0.4, y, pw + v.p * 0.8, ph)
+		end,
+	})
+	UI.classBadgeFor(offer.id, nil, { Height = badgeH, Position = UDim2.fromOffset(v.p, v.p * 0.8 + v.fn * 1.1), ZIndex = 4, Parent = f })
+	K.sale(f, string.format("-%d%%", NightRules.OffPercent), v)
 end
 
-local function itemCard(body, slot, x, y, w, h)
+local function itemCard(body, slot, x, w, h)
 	local v = win.v
 	local offer = state.offers[slot]
-	local color, textColor = K.hex("#d08a1c"), K.GOLD_TEXT
-	local kicker, name, why, warn = "", "", "", false
+	local o = { name = "", tier = "", tierColor = K.GOLD_TEXT, why = "", warn = false, color = K.hex("#d08a1c") }
 	if slot == "plate" then
-		kicker = S.get("nm.plateCaps")
+		o.tier = S.get("nm.plateCaps")
 		if offer then
 			local _, list = Plates.price(offer.id)
-			name = S.get("nm.luckyPlate")
-			why = list[1] or ""
+			o.name = S.get("nm.luckyPlate")
+			o.why = list[1] or ""
 			if S.lang() ~= "my" then
-				why = string.upper(string.sub(why, 1, 1)) .. string.sub(why, 2)
+				o.why = string.upper(string.sub(o.why, 1, 1)) .. string.sub(o.why, 2)
 			end
+		elseif not state.plateReady then
+			o.name = "..." -- (the plate is still being looked up)
+		else
+			o.name = S.get("nm.noPlate") -- (or the office doesn't answer)
+		end
+		o.picture = function(f, px, py, pw, ph)
+			local tall = math.min(pw / 2.2, ph)
+			local holder = UI.kit.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(px + (pw - tall * 2.2) / 2, py + (ph - tall) / 2), Size = UDim2.fromOffset(tall * 2.2, tall), ZIndex = 3, Parent = f })
+			Plates.draw(holder, offer.id, "private")
 		end
 	elseif offer then
 		local def = PartData.Parts[offer.id]
 		local rarity = K.RARITY[def.rarity]
-		color, textColor = rarity[1], rarity[2]
-		kicker = string.upper(K.rarityName(def.rarity))
-		name = def.name
-		why, warn = partWhy(offer.id)
-	end
-	local f = K.card(body, x, y, w, h, v, false, K.look(color))
-	local tx = v.p + v.iw + v.p * 1.1
-	local tw = w - tx - v.p * 2 - v.bw
-	local top = (h - (v.fs * 2.55 + v.fn * 0.95 + v.fp * 0.85)) / 2
-	K.text(f, kicker, v.fs, tx, top, tw, v.fs * 1.3, { TextColor3 = textColor, FontFace = K.HEAVY })
-	if not offer then
-		-- (the plate is still being looked up, or the office doesn't answer)
-		if not state.plateReady then
-			name = "..."
-		else
-			name = S.get("nm.noPlate")
+		o.color, o.tierColor = rarity[1], rarity[2]
+		o.tier = string.upper(K.rarityName(def.rarity))
+		o.name = def.name
+		o.why, o.warn = partWhy(offer.id)
+		o.picture = function(f, px, py, pw, ph)
+			K.partPicture(f, def.icon, px, py, pw, ph, rarity[2])
 		end
-		K.text(f, name, v.fn * 0.76, tx, top + v.fs * 1.3, tw + v.bw, v.fn * 0.95, { TextColor3 = K.GREY })
-		return
 	end
-	if slot == "plate" then
-		local ph = v.iw / 2.2
-		local holder = UI.kit.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(v.p, (h - ph) / 2), Size = UDim2.fromOffset(v.iw, ph), Parent = f })
-		Plates.draw(holder, offer.id, "private")
-	else
-		local def = PartData.Parts[offer.id]
-		local size = math.min(v.iw * 0.8, h - v.p * 1.6)
-		K.picture(f, PartArt[def.icon] or "", v.p + (v.iw - size) / 2, (h - size) / 2, size, size, textColor)
-	end
-	K.text(f, name, v.fn * 0.76, tx, top + v.fs * 1.3, tw, v.fn * 0.95, { FontFace = K.HEAVY })
-	local whyColor = K.GREY
-	if warn then
-		whyColor = K.hex("#ffb36b")
-	end
-	K.text(f, why, v.fs, tx, top + v.fs * 1.3 + v.fn * 0.95, tw, v.fs * 1.3, { FontFace = K.MEDIUM, TextColor3 = whyColor })
-	prices(f, offer, tx, top + v.fs * 2.6 + v.fn * 0.95, tw, v.fp * 0.74, v)
-	buttons[slot] = K.button(f, w - v.p - v.bw, (h - v.bh) / 2, v.bw, v.bh, v, "off", "", "", function()
-		press(slot)
-	end)
+	card(body, slot, x, w, h, o)
 end
 
 build = function()
 	local v, W, H = win.v, win.W, win.bodyH
 	local body = win.newBody()
 	buttons = {}
-	local leftW = math.floor((W - v.g) / 2.25)
-	carCard(body, leftW, H)
-	local x, w = leftW + v.g, W - leftW - v.g
-	local h = (H - 2 * v.g) / 3
+	local one = (W - 3 * v.g) / 4.5
+	carCard(body, one * 1.5, H)
 	for i, slot in ipairs({ "plate", "wheels", "part" }) do
-		itemCard(body, slot, x, (i - 1) * (h + v.g), w, h)
+		itemCard(body, slot, one * 1.5 + v.g + (i - 1) * (one + v.g), one, H)
 	end
 	paintAll()
 end

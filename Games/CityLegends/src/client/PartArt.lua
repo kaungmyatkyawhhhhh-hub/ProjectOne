@@ -78,4 +78,8 @@ return {
 	swap_R = "rbxassetid://112216861926151",
 	swap_F4 = "rbxassetid://113293646688248",
 	swap_F6 = "rbxassetid://101428717030399",
+
+	-- the same parts as studio photos (tools/ui_pack/part_photos.py -> tools/ui_pack/photo_ids.py): [icon] = picture.
+	-- MarketKit.partPicture shows the photo and falls back to the white icon
+	Photo = {},
 }

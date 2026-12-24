@@ -138,8 +138,9 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 
 		-- the car, behind the words
 		local top = q(70, 30)
-		local vp = MarketKit.car(big, car.id, pad, top, bigW - 2 * pad, statY - top)
-		vp.ZIndex = 3
+		local look = data.Customs and data.Customs[car.id]
+		local paint = look and look.paint
+		local vp = MarketKit.carPicture(big, car.id, pad, top, bigW - 2 * pad, statY - top, paint and Color3.fromRGB(paint[1], paint[2], paint[3]))
 		if shown then
 			Pack.hop(vp)
 		end
