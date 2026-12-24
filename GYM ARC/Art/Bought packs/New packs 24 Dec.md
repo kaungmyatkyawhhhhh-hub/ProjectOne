@@ -50,6 +50,13 @@ A part of the keys.
 - **Button and gui new by Mr_Wyzoxx**: its scripts carry the mark of a decompiler (a tool that takes code out of other people's games).
 - **CHARACTERCREATIONR6**: a whole place from a game called Young Drillers. Its scripts **send players to someone else's game** (place 18203642239), sell that game's product and save under its name. Never publish it or copy its scripts. The idea (pick face, skin, hair, clothes, name) is fine to build ourselves.
 
+## Fit for City Legends (24 Dec; its look: black glass, gold, Burmese text, cheap phones first)
+- **Yes, as a layout to redraw in black and gold:** CRATES GUI (for the planned import crates: buy 1 / buy 5, an eye to see what is inside, a line for countries where crates may not be sold) and MERCHANT GUI (a dealer whose stock changes on a timer).
+- **Yes, the pictures:** Rank icons (job and police ranks), Keyboard keys (key hints). Both CC0.
+- **Only the idea:** Player Profile Card (a driver card), Character creator (never its scripts).
+- **No:** Hud, anime gui pack, Mr_Wyzoxx, eggs, emojis, tileset; the cartoon icons fight with the realistic city.
+- Leave more room in titles and buttons: Burmese text is longer and taller.
+
 ## Rules
 - Nothing here goes straight into a game: pick single pictures, upload plain objects in small batches, check that they load in a Play.
 - GYM ARC uploads wait until the owner has published Christmas.

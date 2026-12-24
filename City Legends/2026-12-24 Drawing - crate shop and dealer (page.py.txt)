@@ -1,0 +1,99 @@
+import subprocess,os,math
+from PIL import Image,ImageFilter
+S=os.getcwd().replace('\\','/')
+for n in('car','wheel'):
+    a=Image.open(n+'.png').convert('RGBA');a=a.crop(a.getbbox())
+    if n=='wheel':  # hide the engraved word on the spoke
+        w,h=a.size;b=(int(w*.52),int(h*.50),int(w*.80),int(h*.78));p=a.crop(b).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.MedianFilter(9));a.paste(p,b[:2])
+    a.save(n+'_c.png')
+def P(*p): return ' '.join(f'{x:.1f},{y:.1f}' for x,y in p)
+def L(a,b,t): return (a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
+def crate(uid,c,stripe,label,logo,trim,txt='#fff'):
+    dk,md,lt,tp=c
+    A,B,C=(26,108),(228,158),(356,112)      # top edge: left, front corner, right
+    A2,B2,C2=(26,226),(228,290),(356,232)   # bottom edge
+    D=(154,70)
+    o=[f'<svg viewBox="0 0 382 310" class="crate"><defs><linearGradient id="l{uid}" x1="0" x2="1"><stop offset="0" stop-color="{md}"/><stop offset="1" stop-color="{lt}"/></linearGradient><linearGradient id="r{uid}" x1="0" x2="1"><stop offset="0" stop-color="{md}"/><stop offset="1" stop-color="{dk}"/></linearGradient><linearGradient id="s{uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient><filter id="b{uid}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="11"/></filter></defs>']
+    o.append(f'<ellipse cx="205" cy="270" rx="176" ry="24" fill="#000" opacity=".75" filter="url(#b{uid})"/>')
+    o.append(f'<polygon points="{P(A,B,C,D)}" fill="{tp}"/>')
+    for i in range(1,14):
+        t=i/14;o.append(f'<polyline points="{P(L(A,B,t),L(D,C,t))}" stroke="{md}" stroke-width="2.4" fill="none" opacity=".75"/>')
+    o.append(f'<polygon points="{P(A,B,B2,A2)}" fill="url(#l{uid})"/><polygon points="{P(B,C,C2,B2)}" fill="url(#r{uid})"/>')
+    n=20
+    for i in range(n):
+        t0,t1,t2=(i+.0)/n,(i+.42)/n,(i+.56)/n
+        o.append(f'<polygon points="{P(L(L(A,B,t0),L(A2,B2,t0),.07),L(L(A,B,t1),L(A2,B2,t1),.07),L(L(A,B,t1),L(A2,B2,t1),.93),L(L(A,B,t0),L(A2,B2,t0),.93))}" fill="{dk}" opacity=".55"/>')
+        o.append(f'<polyline points="{P(L(L(A,B,t2),L(A2,B2,t2),.07),L(L(A,B,t2),L(A2,B2,t2),.93))}" stroke="#fff" stroke-width="1.3" opacity=".2" fill="none"/>')
+    def band(a,b,a2,b2,u,v,f,op=1): o.append(f'<polygon points="{P(L(a,a2,u),L(b,b2,u),L(b,b2,v),L(a,a2,v))}" fill="{f}" opacity="{op}"/>')
+    band(A,B,A2,B2,.62,.78,stripe,.94);band(B,C,B2,C2,.62,.78,stripe,.75)
+    o.append(f'<polygon points="{P(A,B,B2,A2)}" fill="url(#s{uid})"/><polygon points="{P(B,C,C2,B2)}" fill="url(#s{uid})"/>')
+    for t in(.5,): o.append(f'<polyline points="{P(L(L(B,C,t),L(B2,C2,t),.05),L(L(B,C,t),L(B2,C2,t),.95))}" stroke="#000" stroke-width="2.5" opacity=".6"/>')
+    for t in(.2,.4,.62,.82):
+        o.append(f'<polyline points="{P(L(L(B,C,t),L(B2,C2,t),.06),L(L(B,C,t),L(B2,C2,t),.94))}" stroke="#c9ced8" stroke-width="3" opacity=".85"/><polyline points="{P(L(L(B,C,t),L(B2,C2,t),.55),L(L(B,C,t+.1),L(B2,C2,t+.1),.57))}" stroke="#e8ebf1" stroke-width="4"/>')
+    for a,b in((A,B),(B,C),(A2,B2),(B2,C2)): o.append(f'<polyline points="{P(a,b)}" stroke="{trim}" stroke-width="6" stroke-linecap="round"/>')
+    for a,b in((A,A2),(B,B2),(C,C2)): o.append(f'<polyline points="{P(a,b)}" stroke="{trim}" stroke-width="7" stroke-linecap="round"/>')
+    for q in(A,B,C,A2,B2,C2): o.append(f'<rect x="{q[0]-6:.1f}" y="{q[1]-6:.1f}" width="12" height="12" rx="2" fill="{trim}" stroke="#000" stroke-opacity=".5"/>')
+    o.append(f'<polyline points="{P(A,B,C)}" stroke="#fff" stroke-width="1.4" opacity=".5" fill="none" transform="translate(0 -2.5)"/>')
+    # lettering painted on the long side
+    o.append(f'<g transform="matrix(1 .2475 0 1 44 128)"><text x="0" y="26" font-family="X" font-size="{31 if len(label)<8 else 25}" fill="{txt}" letter-spacing="1">{label}</text>{logo}</g></svg>')
+    return ''.join(o)
+PLANE='<path transform="translate(150 59) scale(.8)" d="M22 14v-2l-8-5V1.8C14 .8 13.200 0 12.300 0s-1.700.8-1.700 1.800V7l-8 5v2l8-2.500V17l-2 1.500V20l3.700-1 3.700 1v-1.500L14 17v-5.500z" fill="#fff"/>'
+STAR='<path transform="translate(150 57) scale(.86)" d="M12 1l3.200 7 7.500.8-5.600 5.100 1.600 7.500L12 17.600 5.300 21.400l1.600-7.500L1.300 8.800 8.800 8z" fill="#15171e"/>'
+CAR='<svg viewBox="0 0 64 26" class="sil"><path d="M3 19c-1-5 1-7 9-8 6-6 10-8 20-8 8 0 12 3 18 8 8 1 11 3 11 7 0 2-1 3-3 3h-3a6 6 0 0 0-12 0H23a6 6 0 0 0-12 0H6c-2 0-3-1-3-2z"/><circle cx="17" cy="21" r="4.300"/><circle cx="49" cy="21" r="4.300"/></svg>'
+EYE='<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M12 5C6 5 2.500 10 1.500 12 2.500 14 6 19 12 19s9.500-5 10.500-7C21.500 10 18 5 12 5zm0 11.500A4.500 4.500 0 1 1 12 7.500a4.500 4.500 0 0 1 0 9zm0-2.300a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400z"/></svg>'
+CLK='<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.300 10.600 4 2.400-1.200 2-5.300-3.200V6h2.500z"/></svg>'
+LOCK='<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-7.500 0V7a2.500 2.500 0 0 1 5 0v2z"/></svg>'
+R={'Common':('#8d95a3','#d6dae0'),'Uncommon':('#2fae5a','#7ef0a4'),'Rare':('#2f7bea','#84beff'),'Epic':('#9b45e4','#d6a0ff'),'Legendary':('#ff9a1f','#ffd078'),'Mythic':('#f0355a','#ff9aac'),'Hypercar':('#22c7e8','#a4f1ff')}
+CSS='''@font-face{font-family:B;font-weight:400;src:url(BuilderSans-Regular.otf)}@font-face{font-family:B;font-weight:500;src:url(BuilderSans-Medium.otf)}@font-face{font-family:B;font-weight:700;src:url(BuilderSans-Bold.otf)}@font-face{font-family:B;font-weight:800;src:url(BuilderSans-ExtraBold.otf)}@font-face{font-family:X;src:url(BuilderExtended-Bold.otf)}
+*{box-sizing:border-box}body{margin:0;font-family:B;font-weight:700;color:#fff;overflow:hidden;position:relative;background:#0a0c12 center/cover}
+.win{position:absolute;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:var(--g);height:var(--th);flex:none}
+.ttl{position:relative;height:100%;display:flex;align-items:center;padding:0 calc(var(--th)*.62) 0 calc(var(--th)*.42);font-weight:800;font-size:calc(var(--th)*.54);letter-spacing:.5px;color:#1c1404;background:linear-gradient(180deg,#ffe39a,#ffc24a 45%,#f59f1c);clip-path:polygon(0 0,100% 0,calc(100% - var(--th)*.42) 100%,0 100%);border-radius:calc(var(--th)*.16) 0 0 calc(var(--th)*.16)}
+.ch{height:100%;display:flex;margin-left:calc(var(--g)*-1 - var(--th)*.24)}.ch i{width:calc(var(--th)*.56);height:100%;margin-right:calc(var(--th)*-.2);background:linear-gradient(180deg,#ffd675,#f59f1c);clip-path:polygon(76% 0,100% 0,24% 100%,0 100%)}.ch i:nth-child(2){opacity:.6}.ch i:nth-child(3){opacity:.28}
+.sp{flex:1}.pill{height:100%;display:flex;align-items:center;gap:.4em;padding:0 .85em;border-radius:calc(var(--th)*.2);background:rgba(14,16,25,.92);border:1.5px solid #333a4d;font-size:calc(var(--th)*.4);white-space:nowrap}.cash{color:#5be08e;font-weight:800}.gold{color:#ffc24a}
+.x{height:100%;width:var(--th);border-radius:calc(var(--th)*.2);background:#f0444e;display:flex;align-items:center;justify-content:center;font-size:calc(var(--th)*.55);font-weight:800}
+.row{flex:1;display:flex;gap:var(--g);margin-top:var(--g);min-height:0}
+.card{position:relative;flex:1;border-radius:var(--r);background:linear-gradient(180deg,rgba(30,35,51,.95),rgba(13,15,23,.96));border:1.5px solid #353d52;padding:var(--p);display:flex;flex-direction:column;overflow:hidden}
+.card>*{position:relative}.glow{position:absolute!important;inset:0;background:radial-gradient(60% 42% at 50% 34%,var(--c),transparent 72%);opacity:.42}
+.card.best{border:2.5px solid #ffc24a;box-shadow:0 0 34px rgba(255,178,50,.28)}
+.nm{font-weight:800;font-size:var(--fn);line-height:1}.sub{color:#aeb5c6;font-size:var(--fs);margin-top:.25em;font-weight:500}
+.tag{position:absolute!important;right:var(--p);top:calc(var(--p) + var(--fn)*1.12);background:#ffc24a;color:#1c1404;border-radius:99px;font-size:calc(var(--fs)*.95);padding:.22em .75em;font-weight:800}
+.crate{display:block;flex:1;min-height:0;width:100%;margin:calc(var(--p)*-.1) 0 calc(var(--p)*.25)}
+.odds{display:flex;gap:calc(var(--g)*.45)}.t{flex:1 1 auto;min-width:0;border-radius:calc(var(--r)*.55);background:linear-gradient(180deg,color-mix(in srgb,var(--k) 62%,#0c0e16),color-mix(in srgb,var(--k) 20%,#0c0e16));border:1.5px solid var(--k);text-align:center;padding:var(--tp) 0 calc(var(--tp)*.8);position:relative}.sil{display:block;margin:0 auto;height:var(--sh);fill:#07080d;opacity:.88}.q{position:absolute;left:0;right:0;top:calc(var(--tp)*.6);font-size:calc(var(--sh)*.92);font-weight:800;color:#fff;text-shadow:0 1px 4px #000}.t b{display:block;font-size:var(--fo);font-weight:800;line-height:1.05;margin-top:.12em}.t span{display:block;font-size:var(--ft);color:var(--x);line-height:1.1}
+.n5{gap:calc(var(--g)*.32)}.n5 .t b{font-size:calc(var(--fo)*.84)}.n5 .t span{font-size:calc(var(--ft)*.87)}.n5 .sil{max-width:88%}
+.pity{display:flex;align-items:center;gap:.6em;font-size:var(--fs);margin-top:calc(var(--g)*.55);color:#d5d9e4;height:1.35em;white-space:nowrap}.pity em{font-style:normal;color:#ffd078}.bar{flex:1;height:.5em;border-radius:9px;background:#2a3042;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffde82,#f59f1c)}
+.btns{display:flex;gap:calc(var(--g)*.55);margin-top:calc(var(--g)*.55)}.b{height:var(--bh);border-radius:calc(var(--r)*.62);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.02;font-weight:800;font-size:var(--fb);white-space:nowrap}.b small{font-size:.76em;font-weight:700}
+.b1{flex:1.35;background:linear-gradient(180deg,#ffd675,#f7a928);color:#1c1404;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(150,80,0,.35)}.b5{flex:1.1;background:#232939;border:2px solid #ffc24a;color:#ffd078}.b5 small{color:#fff}.no{flex:1.1;background:#20242f;border:2px solid #454c5f;color:#8d95a8}.no small{color:#8d95a8}.ey{width:var(--bh);flex:none;background:#232939;border:2px solid #4a536b;color:#fff;font-size:calc(var(--fb)*.68)}.ic{width:1.5em;height:1.5em;flex:none}.ey .ic{width:2.1em;height:2.1em}
+.foot{display:flex;justify-content:center;gap:2.2em;color:#e1e5ee;font-size:var(--ff);margin-top:var(--g);height:calc(var(--ff)*2.1);align-items:center;border-radius:calc(var(--r)*.7);background:rgba(14,16,25,.88);font-weight:500;flex:none;white-space:nowrap}.foot b{color:#ffc24a}
+.pc{left:120px;top:76px;width:1360px;height:748px;--th:62px;--g:18px;--r:18px;--p:20px;--fn:36px;--fs:19px;--sh:27px;--tp:8px;--fo:25px;--ft:16px;--bh:66px;--fb:24px;--ff:20px}
+.ph{left:22px;top:12px;width:800px;height:366px;--th:36px;--g:8px;--r:11px;--p:9px;--fn:20px;--fs:11.5px;--sh:14px;--tp:4px;--fo:15px;--ft:9.8px;--bh:44px;--fb:15.5px;--ff:12px}
+.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.pic img{max-width:100%;max-height:100%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6))}
+.cls{display:inline-flex;border-radius:.35em;overflow:hidden;font-size:var(--fs);margin-right:.5em;font-weight:800;line-height:1.5}.cls u{text-decoration:none;padding:0 .5em}.cls u:first-child{background:#f3d23b;color:#1c1404}.cls u:last-child{background:#07080d}
+.rr{color:var(--x);font-weight:800;font-size:var(--fs)}.old{color:#949cae;text-decoration:line-through;font-size:.72em;margin-right:.45em;font-weight:500}.pr{font-size:var(--fp);font-weight:800;color:#5be08e;line-height:1.1;white-space:nowrap}
+.side{flex:1.25;display:flex;flex-direction:column;gap:var(--g);min-width:0}.it{flex-direction:row;align-items:center;gap:calc(var(--p)*1.1);padding:calc(var(--p)*.6) var(--p)}.it .pic{flex:none;width:var(--iw);height:100%}.it .mid{flex:1;min-width:0}.it .nm{font-size:calc(var(--fn)*.76)}.it .b{width:var(--bw);flex:none}.it .glow{background:radial-gradient(34% 90% at 12% 50%,var(--c),transparent 75%)}
+.off{display:inline-block;background:#f0444e;border-radius:.35em;padding:.06em .42em;font-size:var(--fs);font-weight:800}
+.plate{background:#0a0a0c;border:3px solid #e9e9ec;border-radius:9px;color:#fff;text-align:center;width:100%;padding:3px 0 5px;box-shadow:0 8px 16px #000a}.plate i{font-style:normal;display:block;font-size:calc(var(--iw)*.1);letter-spacing:1px;line-height:1.1}.plate b{display:block;font-size:calc(var(--iw)*.196);font-weight:800;line-height:.95;letter-spacing:.5px;white-space:nowrap}
+.pc{--iw:176px;--bw:150px;--fp:38px}.ph{--iw:92px;--bw:78px;--fp:20px}'''
+def tiles(o): return f'<div class="odds n{len(o)}">'+''.join(f'<div class=t style="--k:{R[k][0]};--x:{R[k][1]}">{CAR}<div class=q>?</div><b>{v:g}%</b><span>{k}</span></div>' for k,v in o)+'</div>'
+def cc(uid,name,sub,cr,glow,odds,pity,p1,p5,ok5=True,tag='',best=''):
+    return f'<div class="card {best}"><div class=glow style="--c:{glow}"></div><div class=nm>{name}</div><div class=sub>{sub}</div>{f"<div class=tag>{tag}</div>" if tag else ""}{cr}{tiles(odds)}<div class=pity>{pity}</div><div class=btns><div class="b b1">OPEN 1<small>{p1}</small></div><div class="b {"b5" if ok5 else "no"}">OPEN 5<small>{p5}</small></div><div class="b ey">{EYE}ODDS</div></div></div>'
+def crates(cls):
+    a=cc('a','Basic Crate','Good first imports',crate('a',('#1d2c3a','#35506a','#54789a','#6b8fb0'),'#e8edf3','BASIC','','#2b4056'),'#4f7ea8',[('Common',70),('Uncommon',25),('Rare',5)],'Got the same car again? You get <em>30% back</em>','$90,000','$450,000')
+    b=cc('b','Premium Crate','Rare cars and better',crate('b',('#07080b','#15171e','#2b2f3b','#3a3f4d'),'#ffc24a','PREMIUM',STAR,'#d99a26','#ffd675'),'#d08a1c',[('Rare',60),('Epic',32.5),('Legendary',6),('Mythic',1),('Hypercar',.5)],'<span><em>5 crates</em> to a sure Legendary</span><div class=bar><i style="width:38%"></i></div>','$750,000','$3.75M',False)
+    c=cc('c','Skyfreight Crate','Flown in. Epic or better',crate('c',('#8a2f00','#d9560a','#ff8424','#ffa055'),'#1f5fd0','SKYFREIGHT',PLANE,'#a63c04'),'#ff7a1c',[('Epic',58),('Legendary',32),('Mythic',7),('Hypercar',3)],'<span><em>10 crates</em> to a sure Legendary</span><div class=bar><i style="width:3%"></i></div>','R$ 399','R$ 1,995',True,'BEST CARS','best')
+    return f'<div class="win {cls}"><div class=top><div class=ttl>IMPORT CRATES</div><div class=ch><i></i><i></i><i></i></div><div class=sp></div><div class="pill cash">$1,240,000</div><div class=x>✕</div></div><div class=row>{a}{b}{c}</div><div class=foot><span><b>✓</b> A car in every crate</span><span><b>✓</b> Pick it up at the airport</span><span><b>!</b> Skyfreight cars can’t be traded</span></div></div>'
+FLAME='<svg viewBox="0 0 150 110" style="width:100%;height:92%"><defs><linearGradient id=f1 x1=0 x2=1><stop offset=0 stop-color="#fff3b8"/><stop offset=.4 stop-color="#ffb32e"/><stop offset=1 stop-color="#f0341e" stop-opacity=".1"/></linearGradient><linearGradient id=pp x1=0 x2=0 y1=0 y2=1><stop offset=0 stop-color="#f3f5f9"/><stop offset=.45 stop-color="#8d95a6"/><stop offset=1 stop-color="#3a4050"/></linearGradient></defs><path d="M52 28C84 14 104 34 146 22 130 38 142 46 126 54c10 6 8 16 16 28-34-4-58 8-90-2z" fill="url(#f1)"/><path d="M54 40c22-6 36 6 60 2-12 8-8 12-16 14 6 4 4 8 8 12-20-2-34 4-52 0z" fill="#fff6cf" opacity=".9"/><path d="M4 28h44v52H4z" fill="url(#pp)"/><ellipse cx=48 cy=54 rx=13 ry=27 fill="#c5cbd8"/><ellipse cx=49 cy=54 rx=9 ry=21 fill="#1a1208"/><ellipse cx=51 cy=54 rx=6 ry=15 fill="#ffb32e"/></svg>'
+def item(col,x,pic,nm,why,rar,old,new,left,btn='BUY'):
+    return f'<div class="card it" style="--x:{x}"><div class=glow style="--c:{col}"></div><div class=pic>{pic}</div><div class=mid><div class=rr>{rar}</div><div class=nm>{nm}</div><div class=sub style="margin:.15em 0 .2em">{why}</div><div class=pr style="font-size:calc(var(--fp)*.74)"><span class=old>{old}</span>{new}</div></div><div class="b b1">{btn}<small>{left}</small></div></div>'
+def market(cls):
+    big=f'<div class="card best" style="--x:{R["Rare"][1]}"><div class=glow style="--c:#2a62d8"></div><div style="display:flex;align-items:center"><span class=rr style="flex:1;color:#ffc24a">CAR OF THE NIGHT</span><span class=off>-10%</span></div><div class=nm style="margin-top:.12em">Horizon BNR34</div><div style="margin-top:.35em"><span class=cls><u>B</u><u>534</u></span><span class=rr>RARE</span></div><div class=pic><img src=car_c.png></div><div style="display:flex;align-items:center;gap:var(--g)"><div style="flex:1"><div class=old style="font-size:var(--fs)">$460,000</div><div class=pr>$414,000</div></div><div class="b b1" style="flex:none;width:calc(var(--bw)*1.45)">BUY<small>1 left</small></div></div></div>'
+    s=item('#ffb52e','#ffd078','<div class=plate><i>YGN-6</i><b>8F-8899</b></div>','Lucky plate','Only 8s and 9s','NUMBER PLATE','$310,000','$279,000','1 left')+item(R['Epic'][0],R['Epic'][1],'<img src=wheel_c.png>','Forged Light Wheels','Better grip and speed','EPIC','$95,000','$85,500','3 left')+item(R['Legendary'][0],R['Legendary'][1],FLAME,'Flame Tune ECU','Big flames when you lift off','LEGENDARY','$250,000','$225,000','1 left')
+    return f'<div class="win {cls}"><div class=top><div class=ttl>NIGHT MARKET</div><div class=ch><i></i><i></i><i></i></div><div class=sp></div><div class="pill">{CLK.replace("ic","ic gold")}New stock in <span class=gold>2:14:32</span></div><div class="pill cash">$1,240,000</div><div class=x>✕</div></div><div class=row>{big}<div class=side>{s}</div></div><div class=foot><span><b>✓</b> New stock every 3 hours, always free</span><span><b>!</b> When it’s gone, it’s gone</span></div></div>'
+import sys
+C='C:/Program Files/Google/Chrome/Application/chrome.exe'
+for n,f,bg in(('crate',crates,'bg_crate.jpg'),('market',market,'bg_night.jpg')):
+    if len(sys.argv)>1 and n not in sys.argv[1:]: continue
+    for d,W,H,k in(('pc',1600,900,1),('ph',844,390,2)):
+        open(f'{n}_{d}.html','w',encoding='utf-8').write(f'<!doctype html><meta charset=utf-8><style>{CSS}body{{width:{W}px;height:{H}px;background-image:url({bg})}}</style>{f(d)}')
+        subprocess.run([C,'--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files',f'--user-data-dir={S}/prof',f'--force-device-scale-factor={k}',f'--window-size={W},{H}',f'--screenshot={S}/{n}_{d}.png',f'file:///{S}/{n}_{d}.html'],capture_output=True,timeout=25)
+        print(n,d,Image.open(f'{n}_{d}.png').size)
