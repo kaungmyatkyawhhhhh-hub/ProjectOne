@@ -261,7 +261,7 @@ local function pageDaily(body: Frame): (() -> ())?
 		local c = Pack.card(Pack.LOOK[if past then "green" elseif car then "gold" elseif isNext then "cyan" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
 		line(c, "DAY " .. d, q(28, 15), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(0, q(18, 8)), Size = UDim2.new(1, 0, 0, q(36, 19)) }, q(7, 4))
 		Pack.icon(if car then "cars" else "gift", q(94, 46), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageTransparency = if past then 0.4 else 0, ZIndex = 3, Parent = c })
-		line(c, if past then "✓" elseif car then "FREE CAR" else UI.formatCash(reward :: number), q(27, 14.5), if car and not past then Pack.WHITE else Pack.MONEY, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 8)), Size = UDim2.new(1, -q(14, 8), 0, q(36, 19)) }, q(7, 4))
+		line(c, if past then "✓" elseif car then "FREE CAR" else UI.formatCash(reward :: number), q(27, 14.5), if car and not past then Pack.WHITE else Pack.MONEY, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 8)), Size = UDim2.new(1, -q(26, 8), 0, q(36, 19)) }, q(7, 4))
 	end
 	text(body, "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), nil, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -BTN - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)) })
 	local b, word = wide(body, "", true)

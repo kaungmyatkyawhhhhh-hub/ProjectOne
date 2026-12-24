@@ -127,10 +127,10 @@ function PhotoMode.open()
 	gui = g
 	local compact = camera.ViewportSize.X < 760
 	-- (24 Dec) the kit's tile, with the buttons in a row on it
-	local b: any = Pack.piece("tile", 2.5, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(if compact then 600 else 720, 64), Active = true, Parent = g })
+	local b: any = Pack.piece("tile", 2.5, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(if compact then 640 else 720, 64), Active = true, Parent = g })
 	kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = b })
 	local sc = kit.new("UIScale", { Parent = b })
-	sc.Scale = math.min(if UI.isTouch then 1 else 1.25, (camera.ViewportSize.X - 20) / (if compact then 600 else 720))
+	sc.Scale = math.min(if UI.isTouch then 1 else 1.25, (camera.ViewportSize.X - 20) / (if compact then 640 else 720))
 	local timeLabel: TextLabel
 	local fovLabel: TextLabel
 	local function group(name: string, minus: () -> (), plus: () -> ()): TextLabel

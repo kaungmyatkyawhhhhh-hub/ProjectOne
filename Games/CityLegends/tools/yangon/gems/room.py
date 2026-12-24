@@ -7,6 +7,7 @@ DOOR, DOORS, DH, MUR = (19., 29.), ((5.3, 11.8), (30.8, 37.3)), 8.4, (13.8, 28.8
 STALLS = [(s * 37.15, z, 90 * s) for s in (1, -1) for z in (4, 20, 36, 52)] + [(s * 4.15, z, -90 * s) for z in (7, 31) for s in (1, -1)]      # x, z, turn: 8 along the walls, 2 islands of two
 COLS = [(s * 21., z) for s in (-1, 1) for z in (0, 14, 28, 42, 56)]; MOS = [(13.0, -23.6), (35.2, -23.6)]; STOOLS = [(31.4, 6.6), (31.4, 18.0), (31.2, 38.8), (-31.4, 1.6), (-31.4, 33.4), (-31.2, 54.2), (10.2, 9.6), (-10.2, 28.2)]
 STATUES = [(12.9, -17.0, 12), (29.7, -17.0, -12)]; TREES = [(9.9 + .7, -16.6 - .1), (32.0 - .4, -16.7)]; SHOW = (0., 52.)
+LIGHTS = [(s * 27., 8.6, z, 36, 'hall') for s in (-1, 1) for z in (8, 40)] + [(0, 8.6, 19, 36, 'hall'), (0, 9.2, 51, 34, 'hall'), (21.2, 9.4, -28, 32, 'lobby'), (21.2, 9.8, -19.5, 20, 'lobby')]      # x, y, z, range
 CREAM, MINT, SKIRT, PLANK, FRAME = (238, 232, 208), (176, 212, 197), (112, 70, 50), (118, 62, 42), (62, 54, 50)
 GREEN, PINK, LINE, BROWN, DKG = (166, 200, 184), (206, 188, 180), (232, 216, 178), (150, 104, 92), (118, 146, 130)
 
@@ -59,7 +60,8 @@ def ceilings():
     while z < LZ1 - .01:
         e = min(z + w, LZ1); t = [.86, 1.0, .93, 1.06, .9][k % 5]
         for a, b in zip(xs, xs[1:]): p.face([(a, LH, z + .03), (b, LH, z + .03), (b, LH, e - .03), (a, LH, e - .03)], mul(PLANK, t * (.96 + .08 * rnd.random())))
-        p.face([(0, LH + .02, e - .03), (X, LH + .02, e - .03), (X, LH + .02, min(e + .03, LZ1)), (0, LH + .02, min(e + .03, LZ1))], (34, 16, 12)); z += w; k += 1
+        z += w; k += 1
+    p.face([(0, LH + .06, LZ0), (X, LH + .06, LZ0), (X, LH + .06, LZ1), (0, LH + .06, LZ1)], (30, 15, 11))      # the dark joints
     for x in xs[1:-1]: p.box((x - .3, LH - .42, LZ0 + .3), (x + .3, LH - .02, LZ1 - .3), mul(PLANK, 1.05), '+y-z+z', cuts=[-33, -27, -21], axis=2)
     for za, zb in ((LZ0, LZ0 + .3), (LZ1 - .3, LZ1), (-28.0, -27.4)): 
         for a, b in zip(xs, xs[1:]): p.box((a + (.3 if a else 0), LH - .42, za), (b - (.3 if b < X else 0), LH - .02, zb), mul(PLANK, 1.05), '+y-x+x')
@@ -113,7 +115,7 @@ def joinery():
         for a, b in zip(xx, xx[1:]): beam((a + (1.82 if abs(a) == 21 else 0), z), (b - (1.82 if abs(b) == 21 else 0), z), 0)
     # lobby: skirting and door frames of dark metal
     for a, b, n in (((X, LZ0), (X, LZ1), (-1, 0)), ((LX0, LZ0), (LX0, LZ1), (1, 0)), ((LX0 + .1, LZ0), (DOOR[0], LZ0), (0, 1)), ((DOOR[1], LZ0), (X - .1, LZ0), (0, 1))): strip(a, b, 0, .4, .1, (128, 66, 50), n)
-    m.reg = None; z0, z1 = LZ1 - .42, LZ1 - .16; F = lambda x0, x1, y0, y1, zz0=z0, zz1=z1: m.box((x0, y0, zz0), (x1, y1, zz1), FRAME)
+    m.reg = None; z0, z1 = LZ1 - .42, LZ1 - .005; F = lambda x0, x1, y0, y1, zz0=z0, zz1=z1: m.box((x0, y0, zz0), (x1, y1, zz1), FRAME, '+z' if zz1 > LZ1 - .1 else '')
     LAT = []
     for lo, hi, (a, b) in ((LX0 + .02, MUR[0], DOORS[0]), (MUR[1], X - .02, DOORS[1])):
         V_ = [lo, a - .3, b, hi - .3]
@@ -141,7 +143,7 @@ def joinery():
 
 def leaf(m, g, hinge, yaw, w, h=8.1):
     """an open door leaf: grey frame, glass (photo Jul 2024)"""
-    old = m.M; m.M = Matrix.Translation(hinge) @ Matrix.Rotation(math.radians(yaw), 4, 'Y'); g.M = m.M; t = .09; c = (120, 116, 110)
+    old = m.M; m.M = Matrix.Translation(hinge) @ Matrix.Rotation(math.radians(yaw), 4, 'Y'); g.M = m.M; t = .09; c = (78, 72, 66)
     for a, b, y0, y1 in ((0, .36, .08, h), (w - .36, w, .08, h), (.36, w - .36, .08, .6), (.36, w - .36, h - .36, h)): m.box((a, y0, -t), (b, y1, t), c)
     for s in (-1, 1): m.bar((w - .55, 3.2, s * .2), (w - .55, 4.6, s * .2), .07, .07, (190, 190, 186))
     for s in (-1, 1): q = [(.36, .6, s * .02), (w - .36, .6, s * .02), (w - .36, h - .36, s * .02), (.36, h - .36, s * .02)]; g.face(q if s > 0 else q[::-1], WHITE)
@@ -216,6 +218,7 @@ def dressing():
         m.M = Matrix.Identity(4)
     Zb = ZH1 - .02; flat(-7.4, Zb, 0, 3.6, .02, 7.6, .32, 'door', (110, 52, 36)); flat(7.4, Zb, 0, 3.6, .02, 7.6, .32, 'door', (110, 52, 36)); flat(-21, Zb, 0, 5.2, .02, 7.0, .5, 'cabinet', (100, 48, 34)); flat(21, Zb, 0, 5.2, .02, 7.0, .5, 'cabinet', (100, 48, 34))
     screen(-13.9 + 2.9 - .4, 59.7, 6, 2); screen(12.0, 59.8, -8, 2); screen(-34.6 + 1.2, 60.6, 0, 2)
+    flat(-14, ZH0 + .02, 180, 5.2, .02, 7.0, .5, 'cabinet', (100, 48, 34)); flat(-28, ZH0 + .02, 180, 3.6, .02, 7.6, .32, 'door', (110, 52, 36)); screen(-20.6, ZH0 + 1.5, 180, 2)
     for s in (-1, 1):
         for z, k in ((4, 'door'), (20, 'cabinet'), (36, 'cabinet'), (52, 'door')): flat(s * (X - .02), z, 90 * s, 4.6 if k == 'cabinet' else 3.6, .02, 7.4, .34, k, (104, 50, 35))
         extinguisher(m, s * (X - .05), 12 - 2.2, 90 * s); extinguisher(m, s * (X - .05), 44 - 2.2, 90 * s)
@@ -228,10 +231,10 @@ def dressing():
 def showpiece():
     """the stand of the Legends Heart and its rope ring. No photo of such a stand: made up for the game, in the carved red-brown wood of the lobby"""
     m = M('ShowStand'); n = 20; c = (SHOW[0], 0, SHOW[1]); W_ = (232, 200, 190); D_ = (150, 110, 100)
-    m.drum(c, 3.5, 3.45, 0, .5, n, 'carve', 5, W_); m.drum(c, 3.45, 3.05, .5, .62, n, 'carve', 5, D_, (0, 0, 1, .1)); m.drum(c, 3.05, 2.95, .62, 2.3, n, 'carve', 5, W_); m.drum(c, 2.95, 3.3, 2.3, 2.5, n, 'carve', 5, D_, (0, 0, 1, .1)); m.drum(c, 3.3, 3.3, 2.5, 2.9, n, 'gilt', 5, WHITE); m.drum(c, 3.3, 2.6, 2.9, 2.95, n, 'gilt', 5, (200, 170, 120), (0, 0, 1, .1))
+    m.drum(c, 3.5, 3.45, 0, .5, n, 'carve', 5, W_); m.drum(c, 3.45, 3.05, .5, .62, n, 'carve', 5, D_, (0, 0, 1, .1)); m.drum(c, 3.05, 3.0, .62, 1.46, n, 'carve', 5, W_); m.drum(c, 3.0, 2.95, 1.46, 2.3, n, 'carve', 5, W_); m.drum(c, 2.95, 3.3, 2.3, 2.5, n, 'carve', 5, D_, (0, 0, 1, .1)); m.drum(c, 3.3, 3.3, 2.5, 2.9, n, 'gilt', 5, WHITE); m.drum(c, 3.3, 2.6, 2.9, 2.95, n, 'gilt', 5, (200, 170, 120), (0, 0, 1, .1))
     m.lathe((c[0], 2.95, c[2]), [(2.6, 0), (2.62, .14), (2.45, .16), (2.45, -.05), (1.1, -.05), (.95, .75), (.55, 1.05), (0, 1.05)], n, [(214, 176, 92)] * 3 + [(40, 14, 22), (74, 16, 32), (88, 20, 38), (60, 12, 26)])
     m.box((c[0] - 1.3, 1.05, c[2] - 3.2), (c[0] + 1.3, 1.85, c[2] - 3.02), (120, 84, 40), '-z'); m.pic([(c[0] + 1.3, 1.05, c[2] - 3.2), (c[0] - 1.3, 1.05, c[2] - 3.2), (c[0] - 1.3, 1.85, c[2] - 3.2), (c[0] + 1.3, 1.85, c[2] - 3.2)], 'heart')
-    P = [(c[0] + 5.6 * math.sin(2 * math.pi * (i + .5) / 9 + math.pi), c[2] + 5.6 * math.cos(2 * math.pi * (i + .5) / 9 + math.pi)) for i in range(9)]; r = M('r'); [post(r, *p) for p in P]; [chain(r, P[i], P[i + 1], n=9) for i in range(8)]; return m.add(r)
+    P = [(c[0] + 5.6 * math.sin(2 * math.pi * (i + .5) / 8 + math.pi), c[2] + 5.6 * math.cos(2 * math.pi * (i + .5) / 8 + math.pi)) for i in range(8)]; r = M('r'); [post(r, *p) for p in P]; [chain(r, P[i], P[i + 1], n=8) for i in range(7)]; return m.add(r)
 
 
 def signs():

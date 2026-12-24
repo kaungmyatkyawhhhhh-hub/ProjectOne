@@ -297,7 +297,7 @@ function GoalsClient.open(tab: string?)
 	end
 	local gap = q(12, 6)
 	local free = win.frame.Size.X.Offset - win.free - q(100, 52)
-	local tw = math.min(q(190, 96), math.floor(free / #tabs) - gap)
+	local tw = math.min(q(190, 96), math.floor((free - q(300, 118)) / #tabs) - gap) -- (the words beside them keep their room)
 	local buttons: { [string]: { any } } = {}
 	local ticker: (() -> ())? = nil
 	local info = Pack.text("", q(26, 13), 0, { Name = "Info", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 11)), Size = UDim2.fromOffset(free - #tabs * (tw + gap) - q(28, 7), q(50, 24)), ZIndex = 3, Parent = win.frame })
@@ -315,7 +315,7 @@ function GoalsClient.open(tab: string?)
 		local note = ""
 		if which == "path" then
 			buildPath(win, win.page)
-			note = string.format("LEGENDS PATH: %d OF %d DONE", st.done, st.total)
+			note = if Pack.phone then st.done .. " / " .. st.total else string.format("LEGENDS PATH: %d OF %d DONE", st.done, st.total)
 		elseif which == "gg" and st.gg then
 			buildPath(win, win.page, st.gg.list)
 			note = st.gg.pts .. " PTS"

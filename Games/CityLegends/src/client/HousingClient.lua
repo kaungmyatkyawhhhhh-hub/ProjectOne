@@ -261,10 +261,16 @@ function HousingClient.openCatalog(focus: string?)
 		end, 8)
 		return t
 	end
+	-- (a short phone: narrower tabs and the cash in short, so nothing lies on the other)
+	local free = win.frame.Size.X.Offset - win.free - q(126, 58)
+	local tight = if free < q(920, 460) then math.max(0.6, (free - q(140, 70)) / q(700, 344)) else 1
+	local function cashWords(n: number): string
+		return if tight < 1 and n >= 1e6 then (if n >= 1e9 then string.format("$%.2fB", n / 1e9) else short(n)) else money(n)
+	end
 	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local cashText = line(money(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.WHITE, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 10)), Size = UDim2.fromOffset(q(210, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	local cashText = line(cashWords(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.WHITE, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 10)), Size = UDim2.fromOffset(if tight < 1 then q(140, 64) else q(210, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
 
 	local listW, gap = math.floor(W * 0.42), q(18, 9)
 	local list = new("ScrollingFrame", {
@@ -388,8 +394,17 @@ function HousingClient.openCatalog(focus: string?)
 		tierChip.TextColor3 = tierInk(d.tier)
 		styleText.Text = d.style
 		local garage = if d.maxBays > d.bays then string.format("%d (up to %d)", d.bays, d.maxBays) else tostring(d.bays)
-		facts.Text = string.format("%d %s  ·  %d bed  ·  %d bath  ·  %s sq ft<br/><font color=\"#96a0b4\">GARAGE</font> %s  ·  <font color=\"#96a0b4\">DRIVEWAY</font> %d  ·  <font color=\"#96a0b4\">LOT</font> %s",
-			d.floors, if d.floors == 1 then "floor" else "floors", d.beds, d.baths, string.format("%d,%03d", d.sqft // 1000, d.sqft % 1000), garage, d.drive, TIER_NAME[d.tier])
+		-- (rich text isn't translated on its own: piece by piece here)
+		local t = S.tr
+		local function grey(words: string): string
+			return '<font color="#96a0b4">' .. t(words) .. "</font> "
+		end
+		facts.Text = table.concat({
+			t(if d.floors == 1 then "1 floor" else d.floors .. " floors"),
+			t(d.beds .. " bed"),
+			t(d.baths .. " bath"),
+			t(string.format("%d,%03d sq ft", d.sqft // 1000, d.sqft % 1000)),
+		}, "  ·  ") .. "<br/>" .. table.concat({ grey("GARAGE") .. t(garage), grey("DRIVEWAY") .. d.drive, grey("LOT") .. t(TIER_NAME[d.tier]) }, "  ·  ")
 		sellBtn.Visible = owned[id] == true
 		buyBtn.Size = UDim2.new(1, if owned[id] then -(sellW + gap) else 0, 0, bh)
 		msgText.TextColor3 = GREY
@@ -456,7 +471,7 @@ function HousingClient.openCatalog(focus: string?)
 	-- (they stand in the title bar: the picked one is the kit's lighter "tab")
 	local tabButtons: { [string]: any } = {}
 	local function small(words: string, w: number, order: number): (any, any)
-		local b, word = Pack.button("dark", words, q(28, 14.5), { Name = words, Size = UDim2.new(0, w, 1, 0), LayoutOrder = order, Parent = tabs })
+		local b, word = Pack.button("dark", words, q(28, 14.5), { Name = words, Size = UDim2.new(0, math.floor(w * tight), 1, 0), LayoutOrder = order, Parent = tabs })
 		word.Position = UDim2.fromOffset(q(8, 4), 0)
 		word.Size = UDim2.new(1, -q(16, 8), 1, 0)
 		Pack.fitLine(word, function()
@@ -507,7 +522,7 @@ function HousingClient.openCatalog(focus: string?)
 		if r.ok then
 			owned[d.id] = true
 			cash = r.cash or cash
-			cashText.Text = money(cash)
+			cashText.Text = cashWords(cash)
 			UI.toast("You bought the " .. d.name .. ": now claim a " .. TIER_NAME[d.tier] .. " lot", Theme.Money)
 			refresh()
 		else
@@ -537,7 +552,7 @@ function HousingClient.openCatalog(focus: string?)
 		if r.ok then
 			owned[d.id] = nil
 			cash = r.cash or cash
-			cashText.Text = money(cash)
+			cashText.Text = cashWords(cash)
 			UI.toast("Sold the " .. d.name .. " for " .. money(r.refund or 0), Theme.Money)
 			refresh()
 		end

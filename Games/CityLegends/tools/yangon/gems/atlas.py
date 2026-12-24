@@ -79,10 +79,16 @@ for k, (a, b) in enumerate((('GROUND FLOOR', 'Gems & Jewellery Shops'), ('FIRST 
 put('board', 0, 432, im)
 
 # ---- the monitor: the entrance seen by the security camera (own drawing)
-im = new(192, 112, (120, 168, 214)); d = ImageDraw.Draw(im); q = lambda *p: [(a * S, b * S) for a, b in p]
-d.polygon(q((0, 112), (62, 44), (130, 44), (192, 112)), fill=(150, 186, 226)); d.polygon(q((52, 112), (72, 70), (122, 70), (146, 112)), fill=(66, 86, 110))
-d.polygon(q((66, 14), (126, 14), (130, 44), (62, 44)), fill=(232, 244, 255)); d.polygon(q((0, 40), (62, 14), (62, 44), (0, 112)), fill=(92, 150, 176)); d.polygon(q((192, 40), (130, 14), (130, 44), (192, 112)), fill=(98, 156, 180))
-d.polygon(q((6, 66), (44, 50), (44, 66), (8, 96)), fill=(120, 44, 40)); d.polygon(q((186, 66), (148, 50), (148, 66), (184, 96)), fill=(120, 44, 40))
+im = new(192, 112, (150, 178, 190)); d = ImageDraw.Draw(im); q = lambda *p: [(a * S, b * S) for a, b in p]
+d.polygon(q((0, 112), (52, 46), (140, 46), (192, 112)), fill=(136, 154, 186)); d.polygon(q((0, 0), (58, 0), (52, 46), (0, 112)), fill=(142, 196, 190)); d.polygon(q((192, 0), (134, 0), (140, 46), (192, 112)), fill=(150, 204, 198))
+d.polygon(q((58, 0), (134, 0), (140, 46), (52, 46)), fill=(238, 246, 252)); d.polygon(q((52, 46), (58, 0), (68, 0), (64, 52)), fill=(92, 104, 118)); d.polygon(q((140, 46), (134, 0), (124, 0), (128, 52)), fill=(92, 104, 118))
+for k in range(5):
+    for (xa, xb) in ((57, 66), (126, 135)): d.line(q((xa, 6 + k * 9), (xb, 9 + k * 9)), fill=(190, 206, 216), width=S)
+d.polygon(q((46, 112), (62, 84), (128, 84), (146, 112)), fill=(72, 80, 100)); d.line(q((78, 84), (70, 112)), fill=(92, 100, 120), width=S); d.line(q((112, 84), (120, 112)), fill=(92, 100, 120), width=S)
+for sx in (0, 1):                                         # a desk with somebody sitting behind it on each side
+    f = lambda *p: q(*[((192 - a) if sx else a, b) for a, b in p]); d.polygon(f((0, 66), (30, 48), (38, 52), (38, 66), (0, 96)), fill=(126, 62, 52)); d.polygon(f((0, 62), (30, 45), (38, 50), (0, 72)), fill=(196, 190, 180))
+    d.polygon(f((14, 50), (18, 36), (28, 35), (31, 46)), fill=(226, 232, 238)); X = 167 if sx else 17; d.ellipse([(X * S, 22 * S), ((X + 8) * S, 34 * S)], fill=(58, 46, 44))
+im = im.filter(ImageFilter.GaussianBlur(1.6)); d = ImageDraw.Draw(im)
 d.text((6 * S, 3 * S), 'CAM 01', font=font('arialbd.ttf', 9 * S), fill=(255, 255, 255)); d.rectangle((0, 0, 192 * S - 1, 112 * S - 1), outline=(14, 14, 16), width=4 * S); put('tv', 320, 432, im)
 
 # ---- two framed pictures of a jade boulder (own drawings)
@@ -96,7 +102,7 @@ for k in range(2):
 
 # ---- metal lattice in front of old gold curtains (photo Jul 2024: long six-sided links)
 w, h = 128 * S, 216 * S; x = np.arange(w) / w; n = noise(w, h, 40, 9); fold = .74 + .2 * np.sin(x * math.pi * 2 * 6) + .06 * np.sin(x * math.pi * 2 * 14 + 1)
-cur = np.array((158, 138, 88))[None, None] * (fold[None, :, None] * (.86 + .22 * n[..., None])); im = Image.fromarray(np.clip(cur, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
+cur = np.array((176, 150, 88))[None, None] * (fold[None, :, None] * (.86 + .22 * n[..., None])); im = Image.fromarray(np.clip(cur, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
 def bars(off, col, wd):
     for i in range(-1, 5):                                     # 4 chains of links across, 2 links high
         cx = i * 32 + 16
@@ -195,7 +201,7 @@ def carve(w, h, n, lo, hi):
 put('carve', 192, 896, carve(320, 64, 10, (70, 24, 18), (214, 118, 92))); put('gilt', 192, 960, carve(320, 64, 10, (92, 56, 14), (255, 214, 104)))
 # ---- blossom of the potted trees: small pink and orange flowers between leaves
 im = tint(noise(128 * S, 128 * S, 12, 51), (40, 56, 30), (84, 100, 52)); d = ImageDraw.Draw(im)
-for i in range(330):
+for i in range(210):
     X, Y = random.random() * 128, random.random() * 128; c = random.choice([(214, 132, 104), (226, 160, 132), (196, 108, 88), (150, 160, 86), (232, 178, 150)]); r = 2 + random.random() * 2.2
     for ox in (-128, 0, 128):
         for oy in (-128, 0, 128): d.ellipse(((X + ox - r) * S, (Y + oy - r) * S, (X + ox + r) * S, (Y + oy + r) * S), fill=c); d.ellipse(((X + ox - r * .3) * S, (Y + oy - r * .3) * S, (X + ox + r * .3) * S, (Y + oy + r * .3) * S), fill=tuple(int(v * .7) for v in c))

@@ -15,6 +15,15 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local S = require(Shared:WaitForChild("Strings"))
+
+-- why a plate costs what it does, each reason in the player's language
+local function reasons(why: { string }): string
+	local out = {}
+	for i, w in why do
+		out[i] = S.tr(w)
+	end
+	return table.concat(out, ", ")
+end
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -190,7 +199,7 @@ function PlateClient.open()
 			if car.plate then
 				local value, why = Plates.price(car.plate)
 				if value and value > Plates.BASE then
-					line(S.get("plates.worth", money(value), table.concat(why, ", ")), Pack.GOLD)
+					line(S.get("plates.worth", money(value), reasons(why)), Pack.GOLD)
 				end
 			end
 			if player:GetAttribute("CratesOff") ~= true then -- (where paid random items aren't allowed: no roll)
@@ -245,7 +254,7 @@ function PlateClient.open()
 					return
 				end
 				box.Text = r.plate
-				quote.Text = S.get("plates.quote", money(r.price), table.concat(r.why, ", "))
+				quote.Text = S.get("plates.quote", money(r.price), reasons(r.why))
 				if r.free then
 					want = r.plate
 					quote.TextColor3 = Pack.MONEY

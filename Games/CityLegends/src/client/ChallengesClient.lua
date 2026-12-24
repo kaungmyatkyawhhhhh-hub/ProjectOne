@@ -84,7 +84,9 @@ local function buildHud()
 	driftInk = driftScore:FindFirstChildOfClass("UIStroke") :: UIStroke
 	driftMult = word(driftFrame, if touch then 57 else 104, if touch then 20 else 34, if touch then 15 else 27, if touch then 4 else 7, Pack.GOLD)
 	-- result pop-up (speed traps, jumps, banked drifts): a tile of the kit in a holder that grows with the screen
-	local holder = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.26), Size = if touch then UDim2.fromOffset(330, 60) else UDim2.fromOffset(620, 112), Parent = gui })
+	-- (a phone: between the four tiles and the map, like every card there)
+	local mid, cardW = Pack.mid(if touch then 330 else 620)
+	local holder = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = if touch then UDim2.new(0.5, mid, 0, 40) else UDim2.fromScale(0.5, 0.26), Size = UDim2.fromOffset(cardW, if touch then 60 else 112), Parent = gui })
 	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), Visible = false, Parent = holder })
 	popTitle = word(popup, if touch then 6 else 12, if touch then 28 else 52, if touch then 23 else 42, if touch then 5 else 9, Pack.GOLD)
 	popSub = word(popup, if touch then 34 else 64, if touch then 18 else 34, if touch then 13 else 24, 0, Pack.WHITE)

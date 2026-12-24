@@ -27,7 +27,7 @@ for k in info.values():
         if n.startswith('KitRef'): continue
         u = use.get(n, 1); tot += u * i['tris']; print('PART %-12s %6d tris x%2d  verts %6d  size %s' % (n, i['tris'], u, i['verts'], i['size']))
 print('TOTAL in the hall', tot, 'triangles;', sum(use.values()) + len(room), 'mesh parts')
-json.dump(dict(stalls=STALLS, columns=COLS, mosaic=MOS, stools=STOOLS, statues=STATUES, trees=TREES, show=SHOW, info=info, total=tot), open(os.path.join(D, 'layout.json'), 'w'), indent=1)
+json.dump(dict(stalls=STALLS, columns=COLS, mosaic=MOS, stools=STOOLS, statues=STATUES, trees=TREES, show=SHOW, lights=LIGHTS, info=info, total=tot), open(os.path.join(D, 'layout.json'), 'w'), indent=1)
 scene = [(m, None) for m in room] + [(o, at(x, z, w)) for i, (x, z, w) in enumerate(STALLS) for o in (body, side, case, tubes, (sa, sb)[i % 2])] + [(col, at(*c)) for c in COLS] + [(mos, at(*c)) for c in MOS] + [(sto, at(*c)) for c in STOOLS] + [(sta, at(*c)) for c in STATUES] + [(tre, at(*c)) for c in TREES] + [(ge, Matrix.Translation((SHOW[0], 5.05, SHOW[1])) @ Matrix.Scale(.8, 4))]
 if 'noflicker' not in opt:
     for nme, S_ in (('kit', [[body, sa, side, tubes], [body, sb], [col], [mos], [sto], [sta], [tre]]), ('room', [[m for m in room if m.tex != 'glass'] + [moved(o, w) for o, w in scene[len(room):] if o in (col, mos, body, sta, tre)]])):

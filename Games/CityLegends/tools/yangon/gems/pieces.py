@@ -1,7 +1,7 @@
 """pieces.py: the pieces that stand in the hall more than once. Sizes from the photos (3 studs = 1 m), see sheet/gems_sheet.png."""
 from gemlib import *
 ALU, LAM, TRIM, WOOD, DARK = (232, 236, 238), (255, 255, 255), (150, 112, 78), (134, 74, 48), (34, 28, 26)
-REDW = (150, 66, 44)                                    # the varnished posts and the board
+REDW = (106, 44, 31)                                    # the varnished posts and the board
 O = [(-6.25, 4), (-6.25, -2.3), (-4.55, -4), (4.55, -4), (6.25, -2.3), (6.25, 4)]      # a stall seen from above: a front with two cut corners and two sides
 GEMC = [(196, 20, 54), (30, 70, 190), (24, 150, 86), (236, 168, 36), (158, 92, 206), (120, 196, 64), (226, 104, 142)]
 
@@ -126,7 +126,7 @@ def stall():
 def ringbox(m, x, z, c, k):
     """a white wedge with one ring"""
     b, t = 2.055, .26; w = .16; m.solid([[(x - w, b, z - .2), (x + w, b, z - .2), (x + w, b + .1, z - .2), (x - w, b + .1, z - .2)], [(x - w, b + .1, z - .2), (x + w, b + .1, z - .2), (x + w, b + t, z + .15), (x - w, b + t, z + .15)], [(x - w, b, z - .2), (x - w, b + .1, z - .2), (x - w, b + t, z + .15), (x - w, b, z + .15)], [(x + w, b, z - .2), (x + w, b + .1, z - .2), (x + w, b + t, z + .15), (x + w, b, z + .15)]], (x, b + .08, z), (244, 244, 242))
-    y = b + .24; g = (214, 172, 84) if k % 3 else (206, 212, 220); m.bar((x - .07, y - .03, z - .02), (x + .07, y - .03, z - .02), .05, .04, g); q = V((x, y + .13, z - .06)); r = [q + V((.075 * math.cos(a), -.05, .075 * math.sin(a))) for a in (0, 1.57, 3.14, 4.71)]; lo = q + V((0, -.12, 0))
+    y = b + .24; g = (214, 172, 84) if k % 3 else (206, 212, 220); m.bar((x - .06, y - .03, z - .03), (x + .06, y - .03, z - .03), .03, .05, g); q = V((x, y + .13, z - .06)); r = [q + V((.075 * math.cos(a), -.05, .075 * math.sin(a))) for a in (0, 1.57, 3.14, 4.71)]; lo = q + V((0, -.12, 0))
     m.solid([[r[i], r[(i + 1) % 4], q] for i in range(4)] + [[r[i], r[(i + 1) % 4], lo] for i in range(4)], q + V((0, -.05, 0)), [mul(c, f) for f in (1.25, .9, 1.05, 1.4, .7, .6, .8, .9)])
 
 
@@ -135,8 +135,8 @@ def stones(kind):
     m = M('Stones' + kind)
     if kind == 'A':
         for k, n in enumerate(('trayA', 'trayD', 'trayB', 'trayC', 'trayA')): tray(m, (-3.44 + k * 1.72, -2.92), 0, 1.58, 1.0, n, .3)
-        for k in range(20):
-            x = -4.05 + k * .426
+        for k in range(18):
+            x = -4.05 + k * .4765
             if abs(x) > .2: ringbox(m, x, -3.62, GEMC[(k * 3) % 7], k)
         for x, c in ((-4.0, 2), (4.0, 1)): bust(m, (x, 2.36, -2.55), 0, .56, (240, 238, 232), GEMC[c])
     else:
@@ -153,20 +153,20 @@ def column(h=12.):
     m = M('Column'); a = 1.5; w = .34; T = (142, 82, 56)
     for k in range(4):
         old = m.M; m.M = Matrix.Rotation(math.pi / 2 * k, 4, 'Y'); f = -a
-        m.tiled((a - .1, 0.42, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .2, 1.1, 'plaster', 2.8, 3., (246, 240, 218)); m.tiled((a - w, 1.86, f + .1), (-1, 0, 0), (0, 1, 0), 2 * (a - w), 8.5, 'plaster', 2.32, 2.83, (248, 242, 222)); m.tiled((a - .1, 10.7, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .2, .85, 'plaster', 2.8, 3., (246, 240, 218))
+        m.tiled((a - .06, 0.42, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .12, 1.1, 'plaster', 2.8, 3., (246, 240, 218)); m.tiled((a - w, 1.86, f + .1), (-1, 0, 0), (0, 1, 0), 2 * (a - w), 8.5, 'plaster', 2.32, 2.83, (248, 242, 222)); m.tiled((a - .06, 10.7, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .12, .85, 'plaster', 2.8, 3., (246, 240, 218))
         m.reg = 'wood'; m.px = 40
         def fr(x0, x1, y0, y1): m.box((x0, y0, f), (x1, y1, f + .16), T, '+z')
         fr(-a, -a + w, 1.52, 10.7); m.box((a - w, 1.52, f), (a - .16, 10.7, f + .16), T, '+z+x'); fr(-a + w, a - w, 1.52, 1.86); fr(-a + w, a - w, 10.36, 10.7)
-        m.face([(a, 0, f - .06), (-a - .06, 0, f - .06), (-a - .06, .42, f - .06), (a, .42, f - .06)], T); m.face([(a, .42, f - .06), (-a - .06, .42, f - .06), (-a + .06, .48, f + .06), (a, .48, f + .06)], mul(T, 1.15))
-        for y0, y1, d in ((11.55, 11.78, .08), (11.78, h, .3)): m.face([(a + d, y0, f - d), (-a - d, y0, f - d), (-a - d, y1, f - d), (a + d, y1, f - d)], T); m.face([(a - .1, y0, f + .06), (-a + .1, y0, f + .06), (-a - d, y0, f - d), (a + d, y0, f - d)], mul(T, .8))
+        m.face([(a + .06, 0, f - .06), (-a - .06, 0, f - .06), (-a - .06, .42, f - .06), (a + .06, .42, f - .06)], T); m.face([(a + .06, .42, f - .06), (-a - .06, .42, f - .06), (-a + .06, .48, f + .06), (a - .06, .48, f + .06)], mul(T, 1.15))
+        for y0, y1, d in ((11.55, 11.78, .08), (11.78, h, .3)): m.face([(a + d, y0, f - d), (-a - d, y0, f - d), (-a - d, y1, f - d), (a + d, y1, f - d)], T); m.face([(a - .06, y0, f + .06), (-a + .06, y0, f + .06), (-a - d, y0, f - d), (a + d, y0, f - d)], mul(T, .8))
         m.reg = None; m.M = old
     return m
 
 
 def mosaic(h=13.2):
     """round lobby column in pale green mosaic on a carved red-brown foot (photo Jul 2024)"""
-    m = M('MosaicColumn'); m.drum((0, 0, 0), 1.3, 1.3, .92, h, 18, 'mosaic', 3, WHITE, rows=4)
-    m.drum((0, 0, 0), 1.72, 1.66, 0, .5, 18, 'carve', 3, (232, 200, 190)); m.drum((0, 0, 0), 1.66, 1.5, .5, .62, 18, 'carve', 3, (150, 110, 100), (0, 0, 1, .1)); m.drum((0, 0, 0), 1.5, 1.38, .62, .92, 18, 'carve', 3, (232, 200, 190), (0, .2, 1, .8)); m.drum((0, 0, 0), 1.38, 1.3, .92, .94, 18, 'carve', 3, (150, 110, 100), (0, 0, 1, .1)); return m
+    m = M('MosaicColumn'); m.drum((0, 0, 0), 1.3, 1.3, .92, h, 20, 'mosaic', 5, WHITE, rows=6)
+    m.drum((0, 0, 0), 1.72, 1.66, 0, .5, 20, 'carve', 5, (232, 200, 190)); m.drum((0, 0, 0), 1.66, 1.5, .5, .62, 20, 'carve', 5, (150, 110, 100), (0, 0, 1, .1)); m.drum((0, 0, 0), 1.5, 1.38, .62, .92, 20, 'carve', 5, (232, 200, 190), (0, .2, 1, .8)); m.drum((0, 0, 0), 1.38, 1.3, .92, .94, 20, 'carve', 5, (150, 110, 100), (0, 0, 1, .1)); return m
 
 
 def stool():
@@ -178,9 +178,9 @@ def stool():
 
 POST = [(.31, .07), (.17, .22), (.1, .3), (.14, .62), (.085, .8), (.085, 1.36), (.145, 1.5), (.085, 1.64), (.085, 2.3), (.14, 2.44), (.09, 2.56), (.125, 2.66), (0, 2.92)]
 def post(m, x, z): m.lathe((x, 0, z), [(.31, 0)] + POST, 6, [mul(REDW, .75)] * 2 + [REDW, mul(REDW, 1.15)] * 5 + [REDW])
-def chain(m, a, b, y=2.42, sag=.75, n=9):
+def chain(m, a, b, y=2.42, sag=.75, n=8):
     a, b = V((a[0], y, a[1])), V((b[0], y, b[1])); d = (b - a).normalized() * .1; a, b = a + d, b - d; P = [a.lerp(b, i / n) - V((0, sag * 4 * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]
-    for i, (p, q) in enumerate(zip(P, P[1:])): m.bar(p, q, .1 if i % 2 else .035, .035 if i % 2 else .1, (204, 186, 128))
+    for i, (p, q) in enumerate(zip(P, P[1:])): m.bar(p, q, .085 if i % 2 else .03, .03 if i % 2 else .085, (178, 152, 86))
 def ropes(P, closed=False):
     m = M('Ropes')
     for p in P: post(m, *p)
@@ -191,7 +191,7 @@ def ropes(P, closed=False):
 
 def statue():
     """bronze lady with a bowl at each side of the mural (photo Jul 2024)"""
-    m = M('Statue'); C = (84, 66, 56); n = 10
+    m = M('Statue'); C = (80, 52, 38); n = 10
     def loft(R, c=C):
         P = [[V((x + math.cos(2 * math.pi * i / n) * a, y, z + math.sin(2 * math.pi * i / n) * b)) for i in range(n)] for y, x, z, a, b in R]
         for k in range(len(R) - 1):
@@ -214,14 +214,17 @@ def tree():
     """potted tree with gems for flowers: a glazed jar on a stand (photo Jul 2024)"""
     m = M('Tree'); J = (172, 116, 48); m.lathe((0, 0, 0), [(.62, 0), (.62, .1), (.5, .2), (.46, .75), (.56, .95), (.42, .98), (.62, 1.12), (.9, 1.5), (.93, 1.8), (.78, 2.05), (.86, 2.14), (.8, 2.16), (.72, 2.02), (0, 2.02)], 14, [J, mul(J, .8), mul(J, .55), J, mul(J, .5), J, mul(J, .75), mul(J, 1.1), J, mul(J, 1.2), J, mul(J, .5), (206, 204, 196)])
     for a, b, r in (((0, 2.0, 0), (.08, 3.5, .03), .1), ((.08, 3.4, .03), (-.5, 4.6, .1), .06), ((.08, 3.4, .03), (.6, 4.7, -.1), .06), ((.05, 3.2, .0), (.0, 4.8, .45), .05)): m.cyl(a, b, r, 6, (96, 72, 54), r1=r * .7)
-    c = V((.02, 5.1, 0)); N, K = 12, 7; m.reg = 'blossom'; m.px = 46
-    def p(i, k): t = math.pi * k / K; a = 2 * math.pi * (i % N) / N; d = V((math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a))); e = 1 + .16 * noise.noise(d * 2.6 + V((3, 1, 7))) + .1 * noise.noise(d * 6); return c + V((d.x * 1.32, d.y * 1.5, d.z * 1.32)) * e, d
-    for k in range(K):
-        for i in range(N):
-            q = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)]; q = q[1:] if k == 0 else q[:3] if k == K - 1 else q; m.face([x for x, _ in q], (236, 228, 214), [d for _, d in q])
-    g = random.Random(3)
-    for i in range(74):
-        z = g.uniform(-1, 1); a = i * 2.4; d = V((math.sqrt(1 - z * z) * math.cos(a), z, math.sqrt(1 - z * z) * math.sin(a))); o = c + V((d.x * 1.42, d.y * 1.6, d.z * 1.42)); u = d.orthogonal().normalized() * .17; w = d.cross(u).normalized() * .17; t = d * .1; m.face([o - u - t, o - w + t, o + u - t, o + w + t], WHITE, [d] * 4)
+    g = random.Random(5); m.reg = 'blossom'; m.px = 40       # the crown: loose clumps of leaves and small flowers, twigs showing between them
+    for x, y, z, R_ in ((.05, 5.35, 0, .95), (-.62, 4.75, .1, .74), (.68, 4.85, -.12, .74), (.05, 4.7, .62, .7), (.02, 4.75, -.62, .68), (-.4, 5.85, -.15, .62), (.45, 5.9, .15, .6)):
+        c = V((x, y, z)); N, K = 7, 5; sd = V((x * 5, y * 3, z * 7))
+        def p(i, k): t = math.pi * k / K; a = 2 * math.pi * (i % N) / N + k * .4; d = V((math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a))); e = 1 + .34 * noise.noise(d * 2.4 + sd); return c + V((d.x * R_, d.y * R_ * .86, d.z * R_)) * e, d
+        for k in range(K):
+            for i in range(N):
+                q = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)]; q = q[1:] if k == 0 else q[:3] if k == K - 1 else q; m.face([v for v, _ in q], (240, 232, 216), [d for _, d in q])
+    m.reg = None
+    for i in range(46):                                    # single flowers and leaves standing a little off the clumps
+        z = g.uniform(-.95, 1); a = i * 2.4; d = V((math.sqrt(1 - z * z) * math.cos(a), z, math.sqrt(1 - z * z) * math.sin(a))); o = V((.03, 5.15, 0)) + V((d.x * 1.5, d.y * 1.3, d.z * 1.4)) * g.uniform(.94, 1.06); u = d.orthogonal().normalized(); w = d.cross(u); t = g.random() * 6.3; u, w = u * math.cos(t) + w * math.sin(t), w * math.cos(t) - u * math.sin(t); r = g.uniform(.09, .15)
+        col = g.choice([(222, 140, 112), (232, 176, 146), (206, 116, 96), (112, 128, 66), (92, 110, 54)]); m.face([o + (u * math.cos(k * 1.2566) + w * math.sin(k * 1.2566)) * r for k in range(5)], col, [d] * 5)
     m.reg = None; return m
 
 
