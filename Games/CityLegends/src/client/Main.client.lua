@@ -163,7 +163,11 @@ do
 	g.ResetOnSpawn = false
 	g.DisplayOrder = 1000
 	local n = 0
-	for _, id in require(script.Parent:WaitForChild("PackKit")).IDS do
+	local sheets = table.clone(require(script.Parent:WaitForChild("PackKit")).IDS)
+	for key, id in require(script.Parent:WaitForChild("MenuShop")).ART do -- (the shop's pictures came a minute late)
+		sheets[key] = id
+	end
+	for _, id in sheets do
 		local i = Instance.new("ImageLabel")
 		i.BackgroundTransparency = 1
 		i.ImageTransparency = 0.98

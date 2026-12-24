@@ -715,6 +715,7 @@ local Lighting = game:GetService("Lighting")
 local DIST = 6 -- studs to the glass
 local YAW, PITCH = math.rad(8), math.rad(5) -- with the cursor at the edge of the screen
 local SWAY_YAW, SWAY_PITCH = math.rad(3.4), math.rad(2) -- phones and gamepads
+local LEAN = math.rad(6) -- the menu's front page has no window round it: it stands a little turned all the time (its left side nearer)
 local POP = 0.6 -- s
 local studio = RunService:IsStudio()
 local glass: any = nil -- { part, sg, dof, conns, born, pop, idle, yaw, pitch }
@@ -835,7 +836,7 @@ local function stepGlass(dt: number)
 		return
 	end
 	local vp = cam.ViewportSize
-	local up, dark = 0, false
+	local up, dark, lean = 0, false, 0
 	for i = #stages, 1, -1 do
 		local st = stages[i]
 		if not st.back.Parent or not st.parent:IsDescendantOf(game) then
@@ -860,6 +861,9 @@ local function stepGlass(dt: number)
 					st.back.Position, st.back.Size = UDim2.fromOffset(at.X, at.Y), UDim2.fromOffset(size.X, size.Y)
 				end
 				dark = dark or (st.dim ~= nil and st.dim.Parent ~= nil)
+				if st.lean then
+					lean = LEAN
+				end
 			end
 		end
 	end
@@ -923,14 +927,17 @@ local function stepGlass(dt: number)
 		end
 	end
 	local k = 1 - math.exp(-dt * 7)
-	g.yaw += (tx * most - g.yaw) * k
+	if dark or calm() then
+		lean = 0
+	end
+	g.yaw += (tx * most + lean - g.yaw) * k
 	g.pitch += (ty * high - g.pitch) * k
 	-- and steps back so its near edge stays inside the view (phones: always by the same bit, so it doesn't breathe)
 	local tan = math.tan(math.rad(cam.FieldOfView) / 2)
 	local wide = tan * vp.X / math.max(1, vp.Y)
 	local a, b = math.abs(g.yaw), math.abs(g.pitch)
 	if most == SWAY_YAW then
-		a, b = SWAY_YAW * 0.8, SWAY_PITCH * 0.8
+		a, b = SWAY_YAW * 0.8 + lean, SWAY_PITCH * 0.8
 	end
 	if calm() then
 		a, b = 0, 0
@@ -984,7 +991,8 @@ local function raiseGlass()
 	table.insert(glass.conns, workspace.CurrentCamera:GetPropertyChangedSignal("CFrame"):Connect(poseGlass))
 end
 
-function PackKit.stage(parent: any, props: { [string]: any }?): any
+-- still = the main menu's front page: its own things move in, so the glass doesn't spring up with it; it leans
+function PackKit.stage(parent: any, props: { [string]: any }?, still: boolean?): any
 	local back = new("Frame", { Name = "Screen", BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, Size = UDim2.fromScale(1, 1) })
 	for key, v in props or {} do
 		back[key] = v
@@ -996,11 +1004,14 @@ function PackKit.stage(parent: any, props: { [string]: any }?): any
 	end
 	if not glass then
 		raiseGlass()
+		if still then
+			glass.born = 0
+		end
 	end
 	layer += 1
 	back.ZIndex = layer
 	back.Parent = glass.sg
-	table.insert(stages, { back = back, parent = parent, host = host, off = false })
+	table.insert(stages, { back = back, parent = parent, host = host, off = false, lean = still })
 	if studio then
 		back:SetAttribute("Of", host.Name) -- (the test kit finds a screen by its gui's name)
 	end
@@ -1426,6 +1437,17 @@ end
 function PackKit.open(parent: Instance, title: string, onClose: () -> (), size: { w: number, h: number }?, opts: { [string]: any }?): any
 	local back = PackKit.stage(parent, { ZIndex = 70 })
 	local up = glass ~= nil and back.Parent == glass.sg
+	if up then
+		-- (the first window over the menu's front page: the glass springs up for it too)
+		local alone = true
+		for _, st in stages do
+			alone = alone and st.dim == nil
+		end
+		if alone and glass.pop == 1 then
+			glass.born = os.clock()
+			stepGlass(0)
+		end
+	end
 	local dim = new("Frame", { Name = "Dim", BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if up then UDim2.fromScale(2 / math.max(0.3, glass.pop), 2 / math.max(0.3, glass.pop)) else UDim2.fromScale(1, 1), ZIndex = 0, Parent = back })
 	if up then
 		stages[#stages].dim = dim

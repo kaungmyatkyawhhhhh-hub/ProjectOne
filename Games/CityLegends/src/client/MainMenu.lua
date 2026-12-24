@@ -345,7 +345,6 @@ local function openWindow(title: string, back: (() -> ())?, name: string?): any
 	if front then
 		front.Visible = false
 	end
-	root.Active = false -- (the window stands on the glass behind this screen: taps go through)
 	local w = Pack.open(root, title, function()
 		goBack()
 	end)
@@ -361,7 +360,6 @@ end
 
 local function closeWindow()
 	dropWindow()
-	root.Active = true
 	focusList = frontFocus
 	if front then
 		front.Visible = true
@@ -1567,7 +1565,8 @@ function MainMenu.init(a: Api)
 	api = a
 	local pg = player:WaitForChild("PlayerGui")
 	gui = new("ScreenGui", { Name = "MainMenu", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = pg })
-	root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Active = true, Size = UDim2.fromScale(1, 1), Parent = gui })
+	-- (not Active: the pages stand on the glass behind this screen, taps go through)
+	root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = gui })
 
 	-- (18 Nov) a Starter Pack bought in the shop: its car pick opens right away
 	player:GetAttributeChangedSignal("StarterPick"):Connect(function()
@@ -1600,7 +1599,6 @@ function MainMenu.open(start: boolean?)
 	Audio.ui("Open")
 	openedAt = os.clock()
 	GuiService.SelectedObject = nil -- (the HUD's Menu tile may still hold the gamepad selection)
-	root.Active = true
 	local f, first = MenuPages.front(M, root)
 	front = f
 	frontFocus = focusList

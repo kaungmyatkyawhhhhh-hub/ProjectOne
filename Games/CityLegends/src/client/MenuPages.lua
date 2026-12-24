@@ -102,10 +102,15 @@ end
 -- The front page. Returns its frame and the first thing to select (DRIVE)
 ---------------------------------------------------------------------
 function MenuPages.front(M: any, root: Instance): (any, any)
-	local front = new("Frame", { Name = "Front", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = root })
-	-- the city stays clear; only the side with the words is darker
-	local shade = new("Frame", { Name = "Shade", BackgroundColor3 = Color3.fromRGB(7, 8, 13), BorderSizePixel = 0, Size = UDim2.fromScale(0.5, 1), Parent = front })
-	new("UIGradient", { Transparency = NumberSequence.new(0.25, 1), Parent = shade })
+	-- (owner, 24 Dec: "the main menu should have 3d effect too": the page stands on the turning glass, like the windows)
+	local stage = Pack.stage(root, nil, true)
+	local front = new("Frame", { Name = "Front", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = stage })
+	front.Destroying:Connect(function()
+		stage:Destroy()
+	end)
+	-- the city stays clear; only the side with the words is darker (it runs on past the screen: no edge shows when the glass turns)
+	local shade = new("Frame", { Name = "Shade", BackgroundColor3 = Color3.fromRGB(7, 8, 10), BorderSizePixel = 0, Position = UDim2.fromScale(-1, -0.5), Size = UDim2.fromScale(1.5, 2), Parent = front })
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.667, 0.25), NumberSequenceKeypoint.new(1, 1) }), Parent = shade })
 
 	local margin = q(80, 22)
 	local left = Pack.scaled({ Name = "Left", Size = UDim2.fromOffset(q(620, 420), q(900, 390)), Parent = front })
