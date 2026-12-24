@@ -217,6 +217,7 @@ def draw(g, cr, c):
 
 
 # ---- edge-on cards against the sky: found and turned
+LONE = 1.45                                        # metres to the fifth neighbour: farther than this a spray hangs alone
 CELL, GX, GY = 0.02, 150, 130
 
 
@@ -288,13 +289,14 @@ def comb(cr, cards, r, most, passes=7):
             i = I[v][D[v] > 0.45].ravel()
             np.add.at(cover[v], i[i >= 0], 1)
         sc = score(Q, F, cover)
+        worst = [i for i in np.argsort(-sc) if cards[i][6] != "end"]     # (a branch end always keeps its leaves)
         log.append(int((sc > 0.25).sum()))
         if it == passes:
-            for i in sorted(np.argsort(-sc)[:max(0, len(cards) - most)], reverse=True):
+            for i in sorted(worst[:max(0, len(cards) - most)], reverse=True):
                 del cards[i]
             break
         if it >= passes - 3 and len(cards) > most:                  # a third of the surplus each time, the worst first
-            gone = set(np.argsort(-sc)[:max(1, (len(cards) - most) // (passes - it))].tolist())
+            gone = set(worst[:max(1, (len(cards) - most) // (passes - it))])
         else:
             gone = set()
         for i in np.argsort(-sc):
@@ -309,7 +311,7 @@ def comb(cr, cards, r, most, passes=7):
                 e = max(lim[0], min(lim[1], e))
                 face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
                 up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
-                inw = Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0.06))
+                inw = Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * (0 if c[6] == "end" else r.choice((0, 0, 0.06)))
                 tries.append([c[0], c[1] + inw - Vector((0, 0, r.choice((0, 0.15, 0.3)))), face, up, c[4], c[5], c[6]])
             T = [corners(cr, t) for t in tries]
             ts = score(np.array([[tuple(k) for k in t[0]] for t in T]), np.array([tuple(t[2]) for t in T]), cover)
@@ -318,6 +320,13 @@ def comb(cr, cards, r, most, passes=7):
                 cards[i] = tries[k]
         for i in sorted(gone, reverse=True):
             del cards[i]
+        # a spray that hangs on its own moves in to its neighbours
+        P = np.array([tuple(c[1]) for c in cards])
+        for i, c in enumerate(cards):
+            d = np.linalg.norm(P - P[i], axis=1)
+            k = np.argsort(d)[1:6]
+            if d[k[-1]] > LONE and c[6] != "end":
+                c[1] = c[1].lerp(Vector(P[k].mean(0)), min(0.6, 1 - LONE / d[k[-1]] + 0.15))
     # no two cards on one plane (flicker)
     for i in range(len(cards)):
         for j in range(i):
@@ -340,7 +349,7 @@ def washed(cards, V):
     return bad / n
 
 
-def clump(cards, r, cr, p, n, s):
+def clump(cards, r, cr, p, n, s, look="out"):
     """three crossed cards round p that look outwards (n), two of them 46 degrees left and right; on the roof they look all the way round. Hardly
     any roll: a rolled card seen edge-on sticks its far corner out of the crown as a spike; a level one stays behind the
     dome-shaped card that crosses it"""
@@ -358,7 +367,7 @@ def clump(cards, r, cr, p, n, s):
         else:
             names = s["top_s"] if j == 0 or r.random() < 0.65 else s["edge_s"]
         q = p + face * r.uniform(0.05, 0.22) + Vector((0, 0, r.uniform(-0.12, 0.10) - (0.12 if j == 0 else 0)))
-        cards.append([r.choice(names), q, face, up, k * (0.94 if j == 0 else 1), r.random() < 0.5, "out"])
+        cards.append([r.choice(names), q, face, up, k * (0.94 if j == 0 else 1), r.random() < 0.5, look])
 
 
 def ceiling(cards, r, cr, s, step):
@@ -450,7 +459,7 @@ def build(name):
     def leaves(step):
         q, cards = random.Random(seed), []
         for p, d in ends:                                          # no limb or branch ends in the air
-            clump(cards, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s)
+            clump(cards, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s, "end")
         ceiling(cards, q, cr, s, step * s.get("ceil", CEIL))
         for p, nn, li in spread(cand, step):
             clump(cards, q, cr, p - nn * 0.35, nn, s)
