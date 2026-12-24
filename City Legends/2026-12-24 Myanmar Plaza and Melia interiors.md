@@ -33,7 +33,7 @@ The frames stay on this PC only (`Games/CityLegends/build/landmarks/interiors_20
 | Escalators | black, one on its own for floors 1-2 and 2-3 | in pairs on every floor: wood and green glass, navy blue, light grey; yellow step edges |
 | Shop fronts | old names | a coloured name band over each shop, names read from the June 2026 walk, as plain text |
 | Ground floor | empty | the fair: 4 rows of stalls under wavy white covers, clothes rails, tables, string lamps |
-| Signs | none | hanging FLOOR signs, green exit signs |
+| Signs | none | hanging FLOOR signs, green exit signs, two long red school banners over the fair (plain text, no portraits) |
 
 ## Melia lobby: ours before, the real one, now
 | Part | Before | Real (2026) and now |
@@ -51,6 +51,12 @@ The frames stay on this PC only (`Games/CityLegends/build/landmarks/interiors_20
 | Bar | none | black stone counter, 6 stools, hanging rack with plants, folding oak screens |
 | Street side | plain glass | garden plants behind dark-framed windows, sofas along them |
 
+## Still different from the real place (known)
+- Melia: the real hall runs on past the parasol wall, along a long glass shop front. In our building an oak wall stands there, because the building's outline ends at that point.
+- Mall: the real 1st and 3rd floor screens change their picture; ours stand still, and the adverts have no portraits.
+- Mall: the dark hanging mesh frame in the middle of the hall (March 2026 only) is left out as temporary.
+- Mall: the furniture inside the shops is the old simple set, not matched shop by shop.
+
 ## No photo, so not made up
 - The stair behind the bar (only a corner of it is seen) and the north wall of the lift recess: left out / left plain.
 - Exactly which shop stands in which bay: the names are real, their order round the hall is a guess.
@@ -64,12 +70,13 @@ PICTURES
 
 ## How it was made (for the next session)
 - `tools/yangon/city/mc_int2026.py` = the new geometry and look table; `mc3d.py` calls it when `MC_INT26` is on (default). `mc_int26_patch.py geo` builds the mall twice (old / new) and keeps only the difference, removes flicker, `mc_int26_bake.py` (Blender 3.6) bakes soft shadows into the corner colours and renders previews, `mc_int26_patch.py write` makes `mc1_int26_<n>.glb` + `.json`. Always `YANGON_SCALE=1to1`. Never a full re-export (it runs out of memory and would bring the old corner sign back).
-- Studio: `tools/yangon/MCInteriors2026.luau` (`variants`, `check`, `meshes`, `collide`, `lights`, `texts`, `look`, `refresh` (the lobby alone), `undo`, `clean`). Models: 109307629698756, 104813444166963, 95969316776296, 80579437253780, 136693269990731; the final lobby meshes: HALL_ID.
+- Studio: `tools/yangon/MCInteriors2026.luau` (`variants`, `check`, `meshes`, `collide`, `lights`, `texts`, `look`, `refresh` (the lobby alone), `undo`, `clean`). Models: 109307629698756, 104813444166963, 95969316776296, 80579437253780, 136693269990731; the final new meshes (all 30, for `refresh`): HALL_ID.
 - Our own surface pictures: `tools/yangon/materials/interior_textures.py` (granite, marble, oak) and `interior_signs.py` (shop bands, ribbons).
-- 78,000 triangles in 30 new meshes; 35 old meshes removed.
+- 82,000 triangles in 30 new meshes; 35 old meshes removed.
 - **Trap:** `mc1_corner.glb` names carry the OLD box, but the meshes are re-centred: read where they stand from Studio (`STANDS` in the patch script).
 - **Trap:** a flicker check over the whole mall takes many minutes; only faces within 2 studs of a new one matter.
 - **Trap: whole-building meshes.** CEL, MUW, RAL and GLS run through the mall, the towers and the outside. Warming them for the galleries turned the outside walls cream (the owner wants them white). Tint only the inside meshes; let warm lamps colour the rest.
 - **Trap: sun through the roof.** The hall's roof is a glass dome, so sunlight came through the new ceiling onto the fair. A thin disc above the ceiling (`SunStop`) stops it.
 - **Trap: a picture check misses slits.** 18 preview angles showed no hole, a close-up in Studio did. Ray test now: 540,000 rays from 9 points in the lobby, 47 escaped through the east wall before the fix, 0 after.
 - Roblox's Fabric material draws dark ribs over any colour: cloth here is SmoothPlastic.
+- **A second pair of eyes paid off.** A fresh reviewer, given only the photos and our shots, found what I had stopped seeing: vases twice too fat, the glass lamp too thin with its pole showing, blank blue screens, a thin garden, exit signs over the shop names, wood too dark, missing banners. All fixed. Do this before the first save next time.
