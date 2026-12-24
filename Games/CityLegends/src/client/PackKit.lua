@@ -704,6 +704,11 @@ function PackKit.bar(props: { [string]: any }): (any, any)
 		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, light), ColorSequenceKeypoint.new(0.46, c:Lerp(light, 0.4)), ColorSequenceKeypoint.new(0.5, c), ColorSequenceKeypoint.new(1, c:Lerp(PackKit.INK, 0.28)) }),
 		Parent = fill,
 	})
+	-- (an empty one is hidden: at width 0 it still left white specks on a turned window)
+	fill.Visible = false
+	fill:GetPropertyChangedSignal("Size"):Connect(function()
+		fill.Visible = fill.Size.X.Scale > 0 or fill.Size.X.Offset > 0
+	end)
 	for key, v in props do
 		if key ~= "Accent" then
 			f[key] = v
