@@ -27,6 +27,8 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
 	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
+	-- (an old script writes some words in capitals: XMAS)
+	label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end)
 	local dot = M.Dot(face, s - 14, -8, "!", s * 0.33)
 	dot.Name, dot.Visible = "Badge", false
 	Glow.Press(button)
@@ -52,7 +54,7 @@ end
 -- the row at the top right: only Christmas (after Christmas: Daily) and the show's clock stay, the rest is in More
 function Walk.Row(row: Instance, entries)
 	if not M.On("More") then return end
-	local away = row:FindFirstChild("IconAway") or Glow.New("Folder", { Name = "IconAway" }, row)
+	local away = row:FindFirstChild("IconAway") or Glow.New("Frame", { Name = "IconAway", Visible = false, Size = UDim2.fromOffset(0, 0) }, row) -- (not a Folder: tiles inside one are still drawn)
 	local xmas = entries.Advent and (entries.Advent.button.Visible or entries.Advent.button:GetAttribute("SteppedAside"))
 	for id, entry in pairs(entries) do
 		local keep = id == "Show" or id == "Advent" or (id == "Daily" and not xmas)
@@ -70,7 +72,8 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	strip:SetAttribute("IconStrip", true) -- (ProgressClient then stops painting the old card under this one)
 	local face = Glow.New("Frame", { Name = "IconCard", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, strip)
 	Glow.Glass(face, 0.8, C.Orange)
-	local view = Glow.New("ViewportFrame", { Name = "You", Position = UDim2.fromOffset(4, 6), Size = UDim2.new(0, 62, 1, -12) }, face)
+	-- (your Roblox head picture, never a live copy of the body: a copy taken before the clothes had loaded showed a bare chest)
+	M.Icon(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150", 0, 0, 62, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0) })
 	local word = M.Text(face, "", 19, 72, 7, 90, nil, Enum.TextXAlignment.Left, { Name = "Word" })
 	local big = M.Text(face, "", 26, 0, 6, 66, C.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, 4) })
 	local todo = M.Text(face, "", 15.5, 72, 32, 162, C.Warm, Enum.TextXAlignment.Left, { Name = "Needs" }) -- (what to train: "Needs legs")
@@ -92,20 +95,6 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
-	local player, token, stop = Players.LocalPlayer, 0, nil
-	local function you()
-		token += 1
-		local mine = token
-		task.delay(1.5, function()
-			local character = player.Character
-			if mine ~= token or not character or not character:FindFirstChild("Head") then return end
-			if stop then stop() end
-			stop = Glow.Avatar(view, character, 1, "bust")
-		end)
-	end
-	player.CharacterAppearanceLoaded:Connect(you)
-	player:GetAttributeChangedSignal("BodyStage"):Connect(you)
-	you()
 end
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)

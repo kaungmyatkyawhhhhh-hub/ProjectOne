@@ -1,6 +1,6 @@
 # Our menus with the bought icons (24 Dec 2026, drawing only)
 
-The owner said "Yes, build it" (24 Dec) to `OUR MENUS with the bought icons.jpg`. The code is ready in `GYM ARC/Patches/after Christmas/bought icon menus/`, not in Studio; nothing is uploaded.
+**In the game since v4841 (24 Dec), not published.** All 25 icons of ours are uploaded (ids in `Config/IconArt`, `Own`). The owner said "Yes, build it" (24 Dec) to `OUR MENUS with the bought icons.jpg`. Code: `GYM ARC/Patches/after Christmas/bought icon menus/`.
 
 - **Now** pictures: shots of 22 Dec (v4658). A screen with only one shot says so on the sheet.
 - **Moving 3D Shop:** `tilt/SHOP 3D TILT.mp4`. The page `tilt/SHOP 3D TILT.html` and `pack/` stay on the PC (pack pictures are not published).

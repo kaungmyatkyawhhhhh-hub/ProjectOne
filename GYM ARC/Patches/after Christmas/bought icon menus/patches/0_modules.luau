@@ -14,8 +14,8 @@ IconArt.Pack = {
 	book = 88251876852077, treadmill = 88613768130850, trophy = 94922324878489,
 }
 IconArt.Own = {
-	flame = "", crown = "", whistle = "", gymbag = "", more = "", shaker = "", meal = "", serum = "", beast = "", mix = "", tub = "", pump = "", gains = "",
-	gift_red = "", gift_blue = "", gift_green = "", gift_purple = "", check = "", cane = "", auto = "", skate = "", barbell = "", dna = "", flag = "", trash = "",
+	flame = "rbxassetid://138753147129835", crown = "rbxassetid://106475518441645", whistle = "rbxassetid://79679174655903", gymbag = "rbxassetid://91344395472689", more = "rbxassetid://134464285953310", shaker = "rbxassetid://72630746139893", meal = "rbxassetid://120350631254071", serum = "rbxassetid://139278851957970", beast = "rbxassetid://123949741223280", mix = "rbxassetid://95014890992444", tub = "rbxassetid://109276063687982", pump = "rbxassetid://136886640116018", gains = "rbxassetid://105693003059343",
+	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
 IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
@@ -113,6 +113,11 @@ end
 function M.Floor(stage: Frame)
 	New("TextButton", { Name = "Floor", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, stage)
 end
+-- a plain plate has stair steps along its edge when a window is tilted: the ring picture in its own colour hides them
+function M.Soft(plate: ImageLabel, radius: number): ImageLabel
+	Glow.Piece(plate, "ring", radius / 16, { Name = "Soft", ImageColor3 = plate.ImageColor3 })
+	return plate
+end
 -- the coloured tile of the walking screen and of More
 function M.Tint(face: GuiObject, color: Color3, k: number?)
 	Glow.Piece(face, "panel", k or 0.8)
@@ -147,15 +152,21 @@ function M.Window(modal, spec)
 	local function top(stage: Frame, screen, k: number, left: number)
 		-- (Roblox's own buttons are top left: the title starts after them)
 		local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
-		M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" })
 		local first = if spec.small then 276 elseif spec.tabs then 300 else 760
-		M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" })
+		-- (the smallest phone: Roblox's buttons reach far, so the tabs step aside for the picture; no room for the word = no word, no room for the picture = no picture)
+		if spec.tabs and not spec.small then
+			local wide = -4
+			for _, tab in ipairs(spec.tabs) do wide += (if #tab.text < 7 then 92 else 116) + 4 end
+			first = math.max(first, math.min(x + 58, 776 - wide))
+		end
+		if first - x >= 52 then M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" }) end
+		if first - x - 64 >= 40 then M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" }) end
 		local on, tx = spec.tabs and spec.tab(), first
 		for _, tab in ipairs(spec.tabs or {}) do
 			local w = if spec.small then 76 elseif #tab.text < 7 then 92 else 116
 			local id = tab.id
 			local _, face = M.Tap(stage, "Tab" .. id, tx, if spec.small then 3 else 8, w, if spec.small then 54 else 42, function() api.click() spec.pick(id) end)
-			if on == id then Glow.Solid(face, M.Color.White, 13, { Name = "On" }) end
+			if on == id then M.Soft(Glow.Solid(face, M.Color.White, 13, { Name = "On" }), 13) end
 			local color = if on == id then Color3.fromHex("#12151C") else nil
 			local clear = { TextStrokeTransparency = if on == id then 1 else 0.35 }
 			if spec.small then
@@ -167,6 +178,7 @@ function M.Window(modal, spec)
 			end
 			tx += w + 4
 		end
+		api.tabsEnd = tx -- (what a page writes beside its tabs starts here)
 		local close, face = M.Tap(stage, "Close", 784, 8, 44, 42, function() api.click() api.shut() end)
 		Glow.Piece(face, "red", 0.7)
 		Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
@@ -184,14 +196,14 @@ function M.Window(modal, spec)
 		local screen = Glow.Screen()
 		local key = table.concat({ screen.size.X, screen.size.Y, screen.barLeft, screen.left, tostring(spec.tab and spec.tab()), spec.key() }, "|")
 		if root and key == drawn then return end
+		local fresh = drawn == nil
 		drawn = key
 		-- (a controller keeps the button it stands on when the window is drawn again)
 		local GuiService = game:GetService("GuiService")
 		local on = GuiService.SelectedObject
 		on = if on and root and on:IsDescendantOf(root) then on.Name else nil
-		tilt.start()
+		tilt.start(fresh, spec.tab and spec.tab())
 		local k, x, y = M.Fit(screen)
-		tilt.fills(M.W * k / screen.size.X, M.H * k / screen.size.Y)
 		holder:ClearAllChildren()
 		root = Glow.Root(holder, screen)
 		if not tilt.active() then
@@ -291,7 +303,7 @@ end
 function Daily.Start(ctx)
 	local function gifts(stage, api)
 		local days, today, claimed = ctx.days(), ctx.state()
-		M.Text(stage, "Miss 2 days = back to day 1!", 16, 508, 20, 262, C.Warm)
+		M.Text(stage, "Miss 2 days = back to day 1!", 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
@@ -358,7 +370,7 @@ function Daily.Start(ctx)
 	end
 	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
 	local function workout(stage, api)
-		M.Text(stage, "New in " .. ctx.left(), 16, 508, 20, 262, C.Warm)
+		M.Text(stage, "New in " .. ctx.left(), 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
 		local re = ctx.reroll()
 		for i, task in ipairs(ctx.tasks()) do
 			local y = 66 + (i - 1) * 78
@@ -776,37 +788,49 @@ function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: numb
 	if not art then return nil end
 	if entry.item.key == "VIP" and box > 120 then -- (the big card: your own head under the crown)
 		local head = M.Icon(parent, "rbxthumb://type=AvatarHeadShot&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&w=420&h=420", cx - box * 0.38, cy - box * 0.26, box * 0.76, { Name = "Picture" })
-		M.Icon(head, "crown", box * 0.16, -box * 0.27, box * 0.44, { Name = "Crown", Rotation = -6 })
+		local crown = M.Icon(head, "crown", box * 0.16, -box * 0.27, box * 0.44, { Name = "Crown", Rotation = -6 })
+		require(script.Parent.Parent.Glow).New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.72, 0), NumberSequenceKeypoint.new(1, 1) }) }, head) -- (no hard edge under the shoulders)
+		-- (until your face has loaded the crown fills the card, never an empty one)
+		if not head.IsLoaded then
+			local place, size = crown.Position, crown.Size
+			crown.Position, crown.Size = UDim2.fromOffset(-box * 0.02, -box * 0.12), UDim2.fromOffset(box * 0.8, box * 0.8)
+			task.spawn(function()
+				repeat task.wait(0.2) until head.IsLoaded or not head:IsDescendantOf(game)
+				crown.Position, crown.Size = place, size
+			end)
+		end
 		return head
 	end
 	local image = M.Icon(parent, art, cx - box / 2, cy - box / 2, box, { Name = "Picture" })
-	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.56, box * 0.44, box * 0.52) end
+	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.5, box * 0.46, box * 0.48) end
 	return image
 end
--- a small card, drawn 236 x 150 and grown to its place. draw(parent, x, y, w, h) puts the Buy button; picture(parent, cx, cy, box)
+-- a small card, drawn 236 x 150 (or higher) and grown to its place. draw(parent, x, y, w, h) puts the Buy button; picture(parent, cx, cy, box)
 function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number, h: number, owned: boolean, picture, buy)
 	local k = math.min(w / 236, h / 150)
-	local face = require(script.Parent.Parent.Glow).New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(236, 150) }, card)
+	local more = math.clamp(h / k - 150, 0, 70) -- (a high card: the button sits at the bottom)
+	local mid = more * 0.45
+	local face = require(script.Parent.Parent.Glow).New("Frame", { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(236, 150 + more) }, card)
 	require(script.Parent.Parent.Glow).New("UIScale", { Scale = k }, face)
-	local image = picture(face, 57, 51, 104)
+	local image = picture(face, 57, 51 + mid, 104)
 	if owned and image then image.ImageTransparency = 0.35 end
 	local words = Shop.Words[entry.item.key]
 	if words and words[3] then
-		M.Text(face, words[1], 46, 108, 8, 122)
-		M.Text(face, words[2], 24, 108, 60, 122, words[3])
+		M.Text(face, words[1], 46, 108, 8 + mid, 122)
+		M.Text(face, words[2], 24, 108, 60 + mid, 122, words[3])
 	else
 		local two = string.find(if words then words[1] else name, " ", 1, true) ~= nil and #(if words then words[1] else name) > 9
-		M.Text(face, if words then words[1] else name, 24, 110, if two then 8 else 20, 120, nil, LEFT, if two then { TextWrapped = true, Size = UDim2.fromOffset(120, 50) } else nil)
-		M.Text(face, if words then words[2] else line, 16, 114, if two then 62 else 52, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) })
+		M.Text(face, if words then words[1] else name, 24, 110, (if two then 8 else 20) + mid, 120, nil, LEFT, if two then { TextWrapped = true, Size = UDim2.fromOffset(120, 50) } else nil)
+		M.Text(face, if words then words[2] else line, 16, 114, (if two then 62 else 52) + mid, 114, C.Warm, LEFT, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(114, 38) })
 	end
-	if owned then M.Text(face, "Yours!", 24, 12, 110, 212, C.Green) else buy(face, 12, 104, 212, 38) end
+	if owned then M.Text(face, "Yours!", 24, 12, 110 + more, 212, C.Green) else buy(face, 12, 104 + more, 212, 38) end
 end
 return Shop
 ]=] },
 	{ function() return S.UI.IconMenus end, "Tilt", [=[
 -- Tilt idea from UI PACK (SLICE), free kit. The code is our own.
 -- IconMenus.Tilt: the real 3D tilt from the owner's recording. The open window hangs on an unseen plate in front of the camera and turns in true perspective.
--- Mouse: the side under the mouse sinks back. Finger: it leans towards the last touch and goes flat again, never while scrolling. It pops open in 0.6 s.
+-- Mouse: the side you point at stays where it is, the far side sinks back. Finger: the same round the last tap, then flat again, never while scrolling. It pops open in 0.6 s.
 -- Own switch: Config/GlowUI Tilt3D. Off, Reduced Motion or a controller = the flat window, same layout. One loop, only for the open window.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -820,43 +844,52 @@ local Layout = require(script.Parent.Parent.Layout)
 local Tilt = {}
 Tilt.Max = { Mouse = Vector2.new(10, 7), Finger = Vector2.new(4, 3) } -- degrees: sideways, up and down
 Tilt.Away = 2 -- studs in front of the camera (near, so no wall stands between). It looks the same at any distance: the plate grows with it
-Tilt.Edge = 0.98 -- nothing passes this share of the half screen
 Tilt.Open, Tilt.Close, Tilt.From, Tilt.Lean = 0.6, 0.24, 0.3, 0.45 -- seconds, seconds, first size, seconds a finger's lean stays
 function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad() end
+-- Coach Dex's tours and the tutorial darken the flat screen round one button: a window they still have to show opens flat, the next time it tilts
+function Tilt.Pointing(gui: string, tab: string?): boolean
+	local UIBus = require(script.Parent.Parent.UIBus)
+	if UIBus.InTutorial() or UIBus.TourRunning then return true end
+	local data = require(Shared.ClientData).Get()
+	if not data or (type(data.settings) == "table" and data.settings.hints == "Off") then return false end
+	local seen = type(data.guides) == "table" and type(data.guides.seen) == "table" and data.guides.seen or {}
+	for _, tour in ipairs(require(Shared.Config.Guides).Tours) do
+		if tour.gui == gui and (not tour.tab or tour.tab == tab) and not seen["Tour:" .. tour.id] then return true end
+	end
+	return false
+end
 
 -- the size while it opens: a little past full, then back (Back easing)
 function Tilt.Pop(t: number): number
 	local u = math.clamp(t, 0, 1) - 1
 	return Tilt.From + (1 - Tilt.From) * (1 + 2.70158 * u ^ 3 + 1.70158 * u ^ 2)
 end
--- a point of the plate (x, y = share of its half) after the turn (radians; + = the right / the lower side sinks), in half screens; ax, ay = half screen at 1 stud
-function Tilt.Point(x: number, y: number, yaw: number, pitch: number, ax: number, ay: number, push: number): (number, number)
-	local px, py = x * ax, y * ay
-	local qy, z = py * math.cos(pitch), py * math.sin(pitch)
-	local qx = px * math.cos(yaw) - z * math.sin(yaw)
-	z = px * math.sin(yaw) + z * math.cos(yaw)
-	local far = 1 + push + z
-	return qx / far / ax, qy / far / ay
-end
--- share = how much of the half screen the window fills. How far the plate steps back so the corner that comes towards you stays on the screen (so the far side sinks, the near side never grows)
-function Tilt.Push(yaw: number, pitch: number, ax: number, ay: number, share: Vector2): number
-	local push = 0
-	for _, x in ipairs({ -share.X, share.X }) do
-		for _, y in ipairs({ -share.Y, share.Y }) do
-			local sx, sy = Tilt.Point(x, y, yaw, pitch, ax, ay, 0)
-			local far = 1 + x * ax * math.sin(yaw) + y * ay * math.sin(pitch) * math.cos(yaw)
-			push = math.max(push, (math.max(math.abs(sx), math.abs(sy)) / Tilt.Edge - 1) * far)
-		end
-	end
-	return push
-end
-
 local count = 0
 local open = 0 -- tilted windows open now (one can open while another closes)
+-- name labels, your own white outline and the phone's joystick + jump button are drawn over a tilted window: gone while one is open
+-- (JoystickClient keeps GuiService.TouchControlsEnabled on, so only the joystick's own screen is hidden here)
+local seen: number? = nil
+local pad: ScreenGui? = nil
+local function calm(on: boolean)
+	local body = Players.LocalPlayer.Character
+	local human, rim = body and body:FindFirstChildOfClass("Humanoid"), body and body:FindFirstChild("PlayerOutline")
+	if rim then rim.Enabled = not on end
+	if human and on and not seen then seen, human.NameDisplayDistance = human.NameDisplayDistance, 0
+	elseif human and not on and seen then human.NameDisplayDistance = seen end
+	if not on then seen = nil end
+	local gui = Players.LocalPlayer:FindFirstChild("PlayerGui")
+	if on and not pad then
+		local touch = gui and gui:FindFirstChild("TouchGui")
+		if touch and touch.Enabled then pad, touch.Enabled = touch, false end
+	elseif not on and pad then
+		pad.Enabled = true
+		pad = nil
+	end
+end
 local function plate(size: Vector2, away: () -> ())
 	count += 1
 	local bind = "MenuPlate" .. count
-	local p = { size = size, share = Vector2.new(Tilt.Edge, Tilt.Edge) }
+	local p = { size = size }
 	local function part(name: string, seen: number): Part
 		local item = Instance.new("Part")
 		item.Name, item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery, item.CastShadow, item.Transparency = name, true, false, false, false, false, seen
@@ -873,20 +906,27 @@ local function plate(size: Vector2, away: () -> ())
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	p.gui = gui
 
-	-- the finger: where it went down, and when; a finger that moves is scrolling
+	-- the finger: where it was let go, and when; a finger that moves is scrolling. While it is down the window stands still:
+	-- a window that leans under the finger turns the tap into a drag, and the button never hears it
 	local finger = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
-	local touch, touched, moved = nil, 0, false
+	local touch, touched, moved, down = nil, 0, false, false
 	local links = {}
 	if finger then
 		table.insert(links, UserInputService.InputBegan:Connect(function(input)
 			if input.UserInputType ~= Enum.UserInputType.Touch then return end
-			touch, touched, moved = Vector2.new(input.Position.X, input.Position.Y), os.clock(), false
+			-- (Roblox counts a tap from under its top bar and past the notch; the screen itself starts earlier)
+			touch, touched, moved, down = Vector2.new(input.Position.X, input.Position.Y) - game:GetService("GuiService"):GetInsetArea(Enum.ScreenInsets.None).Min, os.clock(), false, true
 		end))
 		table.insert(links, UserInputService.InputChanged:Connect(function(input)
-			if touch and input.UserInputType == Enum.UserInputType.Touch and (Vector2.new(input.Position.X, input.Position.Y) - touch).Magnitude > 10 then moved = true end
+			if touch and input.UserInputType == Enum.UserInputType.Touch and (Vector2.new(input.Position.X, input.Position.Y) - game:GetService("GuiService"):GetInsetArea(Enum.ScreenInsets.None).Min - touch).Magnitude > 10 then moved = true end
+		end))
+		table.insert(links, UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch then touched, down = os.clock(), false end
 		end))
 	end
 	local now, began, ended, icon = Vector2.zero, os.clock(), nil, nil
+	-- the place under the mouse (or the last tap), -1 to 1 of the screen
+	local function place(at: Vector2): Vector2 return Vector2.new(math.clamp(at.X / p.size.X * 2 - 1, -1, 1), math.clamp(at.Y / p.size.Y * 2 - 1, -1, 1)) end
 	local function step(dt: number)
 		local camera = workspace.CurrentCamera
 		if not camera then return end
@@ -896,24 +936,27 @@ local function plate(size: Vector2, away: () -> ())
 		local view = camera.ViewportSize
 		local want, most = Vector2.zero, if finger then Tilt.Max.Finger else Tilt.Max.Mouse
 		if t >= 1 and not ended and not UserInputService:GetFocusedTextBox() and not Kit.UsingGamepad() then
-			local at = if not finger then UserInputService:GetMouseLocation() elseif touch and not moved and os.clock() - touched < Tilt.Lean then touch else nil
-			if at then want = Vector2.new(math.clamp(at.X / view.X * 2 - 1, -1, 1), math.clamp(at.Y / view.Y * 2 - 1, -1, 1)) end
+			local at = if not finger then UserInputService:GetMouseLocation() elseif touch and not moved and not down and os.clock() - touched < Tilt.Lean then touch else nil
+			if at then want = place(at) end
 		end
-		now = now:Lerp(want, 1 - math.exp(-dt * 7))
+		local held = if finger then down else UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
+		if not held then now = now:Lerp(want, 1 - math.exp(-dt * 7)) end
 		-- (a finger has no mouse to follow, so there the window also swings in from the side)
-		local swing = if finger then 4 * (1 - math.clamp(t / 1.6, 0, 1)) ^ 2 else 0
-		local yaw, pitch = math.rad(now.X * most.X + swing), math.rad(now.Y * most.Y)
+		local swing = if finger then 4 * (1 - math.clamp(t, 0, 1)) ^ 2 else 0
+		local yaw, pitch = math.rad(swing - now.X * most.X), math.rad(-now.Y * most.Y)
 		local size1 = Tilt.Pop(t) * (1 - out * out * 0.7)
 		local ay = math.tan(math.rad(camera.FieldOfView / 2))
 		local ax = ay * view.X / view.Y
-		local away = Tilt.Away * (1 + Tilt.Push(yaw, pitch, ax, ay, p.share * math.min(size1, 1)))
 		if face.Parent ~= camera then face.Parent, dim.Parent = camera, camera end
 		face.Size = Vector3.new(2 * Tilt.Away * ax * p.size.X / view.X * size1, 2 * Tilt.Away * ay * p.size.Y / view.Y * size1, 0.05)
 		-- (its front looks at the camera; 0.025 = half its thickness)
-		face.CFrame = camera.CFrame * CFrame.new(0, 0, -away) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * CFrame.Angles(0, math.pi, 0) * CFrame.new(0, 0, 0.025)
+		-- the window turns round the place under the mouse: that button stays where it is and as big as it is, the far side sinks. So nothing slides away from the mouse and nothing leaves the screen
+		local turned = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+		local spot = Vector3.new(now.X * ax * p.size.X / view.X, -now.Y * ay * p.size.Y / view.Y, 0) * Tilt.Away * size1
+		face.CFrame = camera.CFrame * CFrame.new(0, 0, -Tilt.Away) * CFrame.new(spot - turned * spot) * turned * CFrame.Angles(0, math.pi, 0) * CFrame.new(0, 0, 0.025)
 		dim.Size = Vector3.new(8 * ax * Tilt.Away, 8 * ay * Tilt.Away, 0.05)
 		dim.CFrame = camera.CFrame * CFrame.new(0, 0, -Tilt.Away * 1.8)
-		dim.Transparency = 1 - 0.7 * math.clamp(t * 3, 0, 1) * (1 - out)
+		dim.Transparency = 1 - 0.5 * math.clamp(t * 3, 0, 1) * (1 - out)
 		-- the title's picture floats a little
 		if not (icon and icon.Parent) then icon = gui:FindFirstChild("TitleIcon", true) end
 		if icon and t > 1 then icon.Rotation = math.sin((t - 1) * 1.1) * 5 end
@@ -933,20 +976,24 @@ local function plate(size: Vector2, away: () -> ())
 end
 
 function Tilt.Attach(modal, holder: Frame, shut: () -> ())
-	local api, p = {}, nil
+	local api, p, flat = {}, nil, false
 	local function backdrop(on: boolean)
 		local back = modal.gui:FindFirstChild("Backdrop")
 		if back then back.Visible = on end
 		-- (flat screens always draw over a tilted window: UI/TopBar takes its row away while this is set)
 		open += if on then -1 else 1
 		Players.LocalPlayer:SetAttribute("MenuTilted", if open > 0 then true else nil)
+		calm(open > 0)
 	end
 	function api.active(): boolean return p ~= nil end
-	-- how much of the screen the window fills (1 = to the edge): a small one can turn without stepping back
-	function api.fills(x: number, y: number)
-		if p then p.share = Vector2.new(math.min(x, Tilt.Edge), math.min(y, Tilt.Edge)) end
-	end
-	function api.start()
+	-- fresh = the window opens now (else it is drawn again: a flat one stays flat until it closes)
+	function api.start(fresh: boolean, tab: string?)
+		if fresh then flat = false end
+		if flat or Tilt.Pointing(modal.gui.Name, tab) then
+			flat = true
+			api.stop()
+			return
+		end
 		local size = Layout.Screen()
 		if not p then
 			if not Tilt.Wanted() then return end
@@ -1006,6 +1053,8 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local art = M.Icon(face, look[1], s * 0.03, -s * 0.21, s * 0.94)
 	local label = M.Text(face, look[2], s * 0.25, -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
+	-- (an old script writes some words in capitals: XMAS)
+	label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end)
 	local dot = M.Dot(face, s - 14, -8, "!", s * 0.33)
 	dot.Name, dot.Visible = "Badge", false
 	Glow.Press(button)
@@ -1031,7 +1080,7 @@ end
 -- the row at the top right: only Christmas (after Christmas: Daily) and the show's clock stay, the rest is in More
 function Walk.Row(row: Instance, entries)
 	if not M.On("More") then return end
-	local away = row:FindFirstChild("IconAway") or Glow.New("Folder", { Name = "IconAway" }, row)
+	local away = row:FindFirstChild("IconAway") or Glow.New("Frame", { Name = "IconAway", Visible = false, Size = UDim2.fromOffset(0, 0) }, row) -- (not a Folder: tiles inside one are still drawn)
 	local xmas = entries.Advent and (entries.Advent.button.Visible or entries.Advent.button:GetAttribute("SteppedAside"))
 	for id, entry in pairs(entries) do
 		local keep = id == "Show" or id == "Advent" or (id == "Daily" and not xmas)
@@ -1049,7 +1098,8 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	strip:SetAttribute("IconStrip", true) -- (ProgressClient then stops painting the old card under this one)
 	local face = Glow.New("Frame", { Name = "IconCard", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, strip)
 	Glow.Glass(face, 0.8, C.Orange)
-	local view = Glow.New("ViewportFrame", { Name = "You", Position = UDim2.fromOffset(4, 6), Size = UDim2.new(0, 62, 1, -12) }, face)
+	-- (your Roblox head picture, never a live copy of the body: a copy taken before the clothes had loaded showed a bare chest)
+	M.Icon(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150", 0, 0, 62, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0) })
 	local word = M.Text(face, "", 19, 72, 7, 90, nil, Enum.TextXAlignment.Left, { Name = "Word" })
 	local big = M.Text(face, "", 26, 0, 6, 66, C.Warm, Enum.TextXAlignment.Right, { Name = "Big", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -34, 0, 4) })
 	local todo = M.Text(face, "", 15.5, 72, 32, 162, C.Warm, Enum.TextXAlignment.Left, { Name = "Needs" }) -- (what to train: "Needs legs")
@@ -1071,20 +1121,6 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
-	local player, token, stop = Players.LocalPlayer, 0, nil
-	local function you()
-		token += 1
-		local mine = token
-		task.delay(1.5, function()
-			local character = player.Character
-			if mine ~= token or not character or not character:FindFirstChild("Head") then return end
-			if stop then stop() end
-			stop = Glow.Avatar(view, character, 1, "bust")
-		end)
-	end
-	player.CharacterAppearanceLoaded:Connect(you)
-	player:GetAttributeChangedSignal("BodyStage"):Connect(you)
-	you()
 end
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)

@@ -14,6 +14,7 @@ local PATCH = {
 	} },
 	{ S.UI.TopBar, {
 		{ "local function makeRoom()\n	if not (tileRow and tileGui and tileGui.Enabled and tileRow.Visible) then return end\n", "local iconWalk = if require(script.Parent.Parent.Config.GlowUI).On(\"IconWalk\") then require(script.Parent.IconMenus.Walk) else nil -- (after Christmas)\nlocal function makeRoom()\n	if not (tileRow and tileGui and tileGui.Enabled and tileRow.Visible) then return end\n	if iconWalk then iconWalk.Row(tileRow, TopBar.Entries or {}) end\n" },
+		{ "TopbarInset.Max.Y + 4 else 6\n", "TopbarInset.Max.Y + (if iconWalk then 14 else 4) else (if iconWalk then 14 else 6)\n" }, -- (the icons stand out over their tile)
 	} },
 	{ C.TopBarClient, {
 		{ "TopBar.NewIcon(\"Coins\", 1):setImage(UI.IconArt.coin)", "TopBar.NewIcon(\"Coins\", 1):setImage(if require(Shared.Config.GlowUI).On(\"IconWalk\") then require(Shared.Config.IconArt).Get(\"coins\") else UI.IconArt.coin)" },
@@ -28,6 +29,10 @@ local PATCH = {
 		{ "local SLOT = 39 ", "local iconWalk = " .. WALK .. " -- (after Christmas)\nlocal SLOT = if iconWalk then 48 else 39 " },
 		{ "local GAP = if glow then 6 else 1\n", "local GAP = if glow or iconWalk then 6 else 1\n" },
 		{ "			slots[tool] = slot\n", "			if iconWalk then iconWalk.Slot(face, boostId, count) end\n			slots[tool] = slot\n" },
+	} },
+	{ S.UI.Spotlight, {
+		{ "		local ax = math.max(x1, right) + half + 6 + bounce\n", "		-- (after Christmas) two tiles side by side on a phone: the arrow stands on the neighbour, right beside the tile it means\n		local walk = require(script.Parent.Parent.Config.GlowUI).On(\"IconWalk\")\n		local ax = (if walk then x1 else math.max(x1, right)) + half + 6 + bounce\n" },
+		{ "		word.Position = UDim2.fromOffset(ax + half + 4, center.Y)\n	elseif center.X > screen.X * 0.65", "		word.Position = UDim2.fromOffset(if walk then math.max(ax + half, right) + 4 else ax + half + 4, center.Y)\n	elseif center.X > screen.X * 0.65" },
 	} },
 	{ C.SkateClient, {
 		{ "local button = Theme.New(\"ImageButton\", { Name = \"Skate\", Image = UIConfig.SkateButton,", "local newArt = if require(Shared.Config.GlowUI).On(\"IconWalk\") and require(Shared.Config.IconArt).Own.skate ~= \"\" then require(Shared.Config.IconArt).Get(\"skate\") else nil -- (after Christmas)\nlocal button = Theme.New(\"ImageButton\", { Name = \"Skate\", Image = newArt or UIConfig.SkateButton, ScaleType = if newArt then Enum.ScaleType.Fit else Enum.ScaleType.Stretch," },

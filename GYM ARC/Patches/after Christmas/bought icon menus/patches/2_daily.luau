@@ -100,7 +100,10 @@ if require(Shared.Config.GlowUI).On("IconDaily") then
 end
 game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
 	if prompt.Name == "QuestPrompt" and not modal.isOpen() then
-]] } } } }
+]] } } },
+	{ S.Config.Guides, { { "		{ target = \"Root.Group.Panel.Body.Daily.Bonus.Claim\", line = \"New quests every day. Do all 3 for this bonus.\" },\n", "		{ target = if require(script.Parent.GlowUI).On(\"IconDaily\") then \"IconDaily.GlowRoot.Stage.Bonus\" else \"Root.Group.Panel.Body.Daily.Bonus.Claim\",\n			line = if require(script.Parent.GlowUI).On(\"IconDaily\") then \"New tasks every day. Do them all for this bonus.\" else \"New quests every day. Do all 3 for this bonus.\" },\n" },
+		{ "	{ id = \"Quests\", gui = \"DailyQuests\", steps = {\n", "	{ id = \"Quests\", gui = \"DailyQuests\", tab = \"Daily\", steps = { -- (tab: the page it plays on)\n" } } },
+}
 local bad, ready = {}, {}
 for _, item in ipairs(PATCH) do
 	local where, src = item[1], item[1].Source

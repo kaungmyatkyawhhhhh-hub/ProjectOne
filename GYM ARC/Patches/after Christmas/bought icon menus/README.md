@@ -1,16 +1,14 @@
-# Bought icon menus: code, ready to go into Studio after the Christmas publish
+# Bought icon menus: in the game since v4841 (24 Dec 2026)
 
-Offline only. Nothing here has been in Studio, nothing is uploaded, every switch is OFF.
+All seven switches are ON in v4841 (saved, not published). The owner wanted all of it at once. The way back: v4828, or set a switch to false in Config/GlowUI.
 Drawings the owner said yes to: `GYM ARC/Art/UIKit/icons_24dec/OUR MENUS with the bought icons.jpg`.
-
-**Do not start** before the coordinator says the owner has published and FreshPlayer is back on.
 
 ## Files
 - `patches/0_modules.luau` writes the new modules and puts the switches in. Then `1_more` to `7_tilt`, in any order. Run them in Edit (command bar or `execute_luau`).
 - Each patch looks for its places first. If one place is missing or there twice it writes nothing and says which. A second run also writes nothing.
 - `modules/` and `parts/` are the sources. After a change: `python build.py`.
 
-## Switches (Config/GlowUI, all false)
+## Switches (Config/GlowUI, all true)
 | Switch | Screen | Test in Studio only |
 |---|---|---|
 | IconMore | More | `TestIconMore` |
@@ -22,11 +20,6 @@ Drawings the owner said yes to: `GYM ARC/Art/UIKit/icons_24dec/OUR MENUS with th
 | Tilt3D | the new windows hang in 3D | `TestTilt3D` |
 
 Off = the old screen, untouched. Patch 1 must be in before IconWalk goes on (the walking screen moves buttons into More).
-
-## Order in Studio
-1. Icon load test (table below), then the uploads: plain objects only, small batches. Put the new ids in `Config/IconArt` under `Own`.
-2. One screen at a time: More, Daily, Items, Shop, Christmas, walking screen. Onboarding checks each on phone and PC before its switch goes on.
-3. Tilt3D last.
 
 An icon with no id yet shows the game's old picture, so nothing is ever blank.
 
@@ -65,12 +58,14 @@ Limits: made-up data, a home-made copy of Roblox's layout, not Roblox. It cannot
 To see it: `Art/UIKit/icons_24dec/tilt/SHOP 3D TILT.mp4`, or on this PC open `SHOP 3D TILT.html` and move the mouse (the page holds pack pictures, so it stays on the PC).
 - Mouse: up to 10 degrees sideways, 7 up and down, smoothed with 1 - exp(-dt x 7). Finger: at most 4 and 3, for 0.45 s after a tap, then flat; never while scrolling. The phone also swings in 4 degrees on opening.
 - Opens in 0.6 s from 0.3 size with a little overshoot, no lean before that. Closes in 0.24 s. Our game's own blur and hidden HUD stay.
-- Different from the pack: when the window turns it also steps back a little, so the near side never leaves the screen. Because of that the layout is the same flat and tilted, on every phone.
+- Different from the pack: the window turns round the place under the mouse (or the last tap). The button you point at stays where it is and as big as it is, and the far side sinks. The first version sank the side you point at, and the X slid about 180 px away from the mouse. The film and the html page still show that first version.
+- During the tutorial and Coach Dex's tours the window is flat, because they darken the flat screen round one button.
+- Name labels, outlines and the phone joystick would draw over a 3D window, so they hide while one is open.
 - One loop for the open window only; the test checks it is gone after closing. Reduced Motion or a controller = flat.
 - The top right row hides while a tilted window is open (it would lie over the X).
 - The Christmas tabs Prizes, Climb, Present and Saturday are the old flat window.
 
-## Check in Studio (cannot be seen offline)
+## What had to be checked in Studio (done 24 Dec, except a controller; notes in Progress/2026-12-24 Bought icon menus in the game.md)
 1. Each pack icon loads. The 25 uploads load.
 2. Tilt, on the smallest phone at graphics 1 and on PC: text is sharp (if soft: canvas x2 with a UIScale); every button hits where it is drawn, corners at full lean too; scrolling; the coach picture and other pictures; standing with the back to a wall (nothing may block taps); a notch phone (camera size against screen size).
 3. Colours: the same window flat and tilted, side by side, in the dark gym and outside in the snow. Our light grade must not change them.
