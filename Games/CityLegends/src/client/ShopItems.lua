@@ -1,0 +1,150 @@
+--[[
+	ShopItems (client): everything sold for Robux in one list, for the shop page (MenuShop), the "to go" card (ShortCash),
+	the Starter Pack card (OffersClient) and the gift window (GiftUI). Ids: Config.Menu.Store and shared/Shop.lua.
+
+	  * A price is never typed in: ShopItems.price asks Roblox once a visit. An item without an id is not on sale: of() = nil.
+	  * ShopItems.state(item): "OWNED", "PICK YOUR CAR", "NEED A HOUSE" or nil (can be bought). The server's player
+	    attributes decide (server/Store.lua, server/Houses.lua).
+	  * ShopItems.buy(item, where): opens Roblox's buy window and tells server/Offers.lua where it was pressed.
+	  * server/Store.lua is the only ProcessReceipt.
+]]
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Shop = require(Shared:WaitForChild("Shop"))
+
+local ShopItems = {}
+local player = Players.LocalPlayer
+
+export type Item = { key: string, id: number, kind: string, name: string, cash: number?, pass: string? }
+
+ShopItems.ROBUX = utf8.char(0xE002) -- Roblox's own coin, a letter in every font
+ShopItems.PASS = { cash2x = "Cash2x", doublepay = "DoublePay", vip = "Vip" } :: { [string]: string } -- [key] = attribute
+
+local items: { [string]: Item } = {}
+local function add(key: string, id: number?, kind: string, name: string, cash: number?, pass: string?)
+	if id and id ~= 0 then
+		items[key] = { key = key, id = id, kind = kind, name = name, cash = cash, pass = pass }
+	end
+end
+for _, it in Config.Menu.Store do
+	add(it.key, it.id, it.kind, it.name)
+end
+for _, p in Shop.Cash do
+	add(p.key, p.id, "Product", "", p.cash)
+end
+add("boost", Shop.Boost.id, "Product", "2x Cash, 1 hour")
+add("passes3", Shop.Bundle.id, "Product", "ALL 3 PASSES")
+add("launch", Shop.Launch.id, "Product", "LAUNCH EDITION")
+for key, pass in ShopItems.PASS do
+	add("gift_" .. key, Shop.Gifts[pass], "Product", if items[key] then items[key].name else pass, nil, pass)
+end
+
+function ShopItems.of(key: string): Item?
+	return items[key]
+end
+
+local prices: { [number]: number } = {}
+local asking: { [number]: { (number?) -> () } } = {}
+function ShopItems.known(item: Item?): number?
+	return if item then prices[item.id] else nil
+end
+-- fn(price) at once when it is known, else as soon as Roblox says it (nil: it is not for sale, or Roblox didn't answer)
+function ShopItems.price(item: Item, fn: (number?) -> ())
+	if prices[item.id] then
+		fn(prices[item.id])
+		return
+	end
+	if asking[item.id] then
+		table.insert(asking[item.id], fn)
+		return
+	end
+	asking[item.id] = { fn }
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return MarketplaceService:GetProductInfo(item.id, if item.kind == "Pass" then Enum.InfoType.GamePass else Enum.InfoType.Product)
+		end)
+		if ok and info and info.IsForSale ~= false and type(info.PriceInRobux) == "number" then
+			prices[item.id] = info.PriceInRobux
+		end
+		local list = asking[item.id]
+		asking[item.id] = nil
+		for _, f in list do
+			task.spawn(f, prices[item.id])
+		end
+	end)
+end
+
+function ShopItems.owns(key: string): boolean
+	return player:GetAttribute(ShopItems.PASS[key]) == true
+end
+function ShopItems.ownsAnyPass(): boolean
+	return ShopItems.owns("cash2x") or ShopItems.owns("doublepay") or ShopItems.owns("vip")
+end
+
+function ShopItems.state(item: Item): string?
+	local key = item.key
+	if ShopItems.PASS[key] then
+		return if ShopItems.owns(key) then "OWNED" else nil
+	elseif key == "starter" then
+		return if player:GetAttribute("StarterPick") == true then "PICK YOUR CAR" elseif player:GetAttribute("StarterPack") == true then "OWNED" else nil
+	elseif key == "garage" then
+		return if player:GetAttribute("BayRoom") ~= true then "NEED A HOUSE" else nil
+	elseif key == "launch" then
+		return if player:GetAttribute("Launch") == true then "OWNED" else nil
+	elseif key == "passes3" then
+		return if ShopItems.ownsAnyPass() then "OWNED" else nil
+	end
+	return nil
+end
+-- the attributes that change what an item says
+ShopItems.WATCH = { "Cash2x", "DoublePay", "Vip", "StarterPick", "StarterPack", "BayRoom", "Launch", "BoostLeft", "GiftCreditCash2x", "GiftCreditDoublePay", "GiftCreditVip" }
+
+-- on sale for this player right now
+function ShopItems.offered(key: string): Item?
+	local item = items[key]
+	if not item then
+		return nil
+	elseif key == "launch" then
+		return if Shop.launchOpen(Workspace:GetServerTimeNow()) or player:GetAttribute("Launch") == true then item else nil
+	elseif key == "passes3" then
+		return if ShopItems.ownsAnyPass() then nil else item
+	elseif key == "boost" then
+		return if ShopItems.owns("cash2x") then nil else item
+	end
+	return item
+end
+
+-- what `item` gives more of for each Robux than the smallest pack, in % (nil: not known yet)
+function ShopItems.more(item: Item): number?
+	local first = items[Shop.Cash[1].key]
+	local a, b = ShopItems.known(first), ShopItems.known(item)
+	if not (first and a and b and first.cash and item.cash) or item == first then
+		return nil
+	end
+	return math.floor(((item.cash / b) / (first.cash / a) - 1) * 100 + 1e-6)
+end
+
+function ShopItems.report(what: string, key: string?, where: string?)
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	local call = remotes and remotes:FindFirstChild("OfferCall")
+	if call then
+		task.spawn(pcall, (call :: any).InvokeServer, call, what, key, where)
+	end
+end
+
+function ShopItems.buy(item: Item, where: string)
+	ShopItems.report("prompted", item.key, where)
+	if item.kind == "Pass" then
+		MarketplaceService:PromptGamePassPurchase(player, item.id)
+	else
+		MarketplaceService:PromptProductPurchase(player, item.id)
+	end
+end
+
+return ShopItems

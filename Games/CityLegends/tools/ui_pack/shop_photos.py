@@ -89,22 +89,23 @@ def in_blender(names, draft):
                 b.inputs[k].default_value = v
         return mat(name, f)
 
-    def paper_edge():
+    def paper_edge(g=1.0):
         """the cut edge of a stack of notes: pale, every sheet its own shade, darker toward the gaps"""
         def f(node, link, b):
             h, s = node('ShaderNodeUVMap', uv_map='heat'), node('ShaderNodeSeparateXYZ')
             link(h.outputs[0], s.inputs[0])
             r = node('ShaderNodeValToRGB'); e = r.color_ramp.elements
             e[0].position, e[1].position = 0, 1
-            e[0].color, e[1].color = (0.20, 0.29, 0.20, 1), (0.66, 0.72, 0.58, 1)
-            e.new(0.35).color = (0.42, 0.52, 0.39, 1)
+            c = lambda *v: (*[q * g for q in v], 1)
+            e[0].color, e[1].color = c(0.10, 0.18, 0.11), c(0.58, 0.67, 0.50)
+            e.new(0.45).color = c(0.32, 0.44, 0.30)
             link(s.outputs[0], r.inputs[0]); link(r.outputs[0], b.inputs['Base Color'])
             b.inputs['Roughness'].default_value, b.inputs['Specular'].default_value = 0.85, 0.2
         return mat('edge', f)
 
     # ------------------------------------------------------------ a bundle of notes: 1.5 long (x), 0.72 deep (y), 0.17 high (z = 0 its foot)
     BL, BW, BT = 1.5, 0.72, 0.17
-    KINDS = []
+    KINDS, GAIN = [], [1.0]
 
     def sheets(rng, n, thick, jitter, press, xs, zof, foot=0.0):
         """n sheets as closed strips; gives verts, faces, uv (a corner each), shade, material (0 print, 1 edge)"""
@@ -117,7 +118,7 @@ def in_blender(names, draft):
             if rng.random() < 0.06:
                 dx += rng.choice((-1, 1)) * rng.uniform(1.5, 3.2) * jitter[0]
             a = np.radians(rng.normal(0, 0.16))
-            shade = float(np.clip(rng.beta(4, 2.2), 0, 1))
+            shade = float(np.clip(rng.beta(3.4, 2.0), 0, 1))
             base = len(vs)
             for x in xs:
                 z = foot + zof(x, u)
@@ -151,9 +152,10 @@ def in_blender(names, draft):
         return o
 
     def notes_look():
-        printed('note', ART + '/note.png', 0.60, (0.86, 1.04), 0.10)
-        printed('band', ART + '/band.png', 0.55, None, 0.06)
-        paper_edge(); plain('strap', (0.74, 0.70, 0.60), 0.6)
+        g = GAIN[0]
+        printed('note', ART + '/note.png', 0.60, (0.86 * g, 1.04 * g), 0.10)
+        printed('band', ART + '/band.png', 0.55, (g, g), 0.06)
+        paper_edge(g)
 
     def kinds():
         """six bundles, all a little different; every bundle in a picture is a copy of one of them"""
@@ -236,7 +238,68 @@ def in_blender(names, draft):
         return M
 
     # ------------------------------------------------------------ cars
-    CARS = {}
+    CARS, SPOTS = {}, []
+    STRIP = {'bentz_s680': [((-0.16, -2.5, 0.44), (0.16, -2.0, 0.625))]}  # the maker's cover plate in the grille
+
+    def seen(o, d, skip=(), n=30):
+        """the first face that is in the photo, from o along d"""
+        dg = bpy.context.evaluated_depsgraph_get(); o, d = V(o), V(d).normalized()
+        for _ in range(n):
+            hit, p, _n, _f, ob, _m = sc.ray_cast(dg, o, d)
+            if not hit:
+                return None
+            if not ob.hide_render and ob not in skip and not ob.name.startswith('STU'):
+                return p
+            o = p + d * 1e-4
+
+    def marks_of(cid):
+        cam = sc.camera.matrix_world.copy(); out = []
+        for b in C.CARS[cid].get('inpaint', []):
+            q = []
+            for x in np.linspace(b[0], b[2], 4):
+                for y in np.linspace(b[1], b[3], 4):
+                    p = seen(cam.translation, cam.to_3x3() @ V(((x - 700) / 1400 * 36 / 50, (400 - y) / 1400 * 36 / 50, -1)))
+                    if p:
+                        q.append(p)
+            if q:
+                near = min((p - cam.translation).length for p in q)
+                out.append([p for p in q if (p - cam.translation).length < near + 0.25])
+        return out
+
+    def marks_in_photo(name):
+        """where those marks are in this photo (raw pixels at full size), written next to it for the finishing"""
+        from bpy_extras.object_utils import world_to_camera_view as see
+        w, h = sc.render.resolution_x, sc.render.resolution_y
+        cam = sc.camera; at = cam.matrix_world.translation; out = []
+        for M, q, other in SPOTS:
+            if other:  # nose to the left: the same mark on the car's other side
+                q = [V((-p.x, p.y, p.z)) for p in q]
+            q = [M @ p for p in q]
+            mid = sum(q, V()) / len(q); hit = seen(at, mid - at)
+            if not hit or (hit - at).length < (mid - at).length - 0.12:
+                continue
+            u = [see(sc, cam, p) for p in q]
+            x, y = [p.x * w for p in u], [(1 - p.y) * h for p in u]
+            out.append([round(min(x)) - 3, round(min(y)) - 3, round(max(x)) + 3, round(max(y)) + 3])
+        json.dump(out, open(RAW + '/%s_marks.json' % name, 'w')); json.dump([w, h], open(RAW + '/%s_size.json' % name, 'w'))
+        print('NOTE marks', name, out)
+
+    def strip(mine, b):
+        """loose pieces wholly inside a box of the car taken away"""
+        import bmesh
+        lo, hi = np.array(b[0]), np.array(b[1])
+        for o in mine:
+            if not len(o.data.vertices):
+                continue
+            Q = G['world'](o); ok = ((Q >= lo) & (Q <= hi)).all(1)
+            if not ok.any():
+                continue
+            root = G['pieces'](o.data, Q); bad = set(root[~ok])
+            kill = [f.index for f in o.data.polygons if root[f.vertices[0]] not in bad]
+            if kill:
+                o.data = o.data.copy(); q = bmesh.new(); q.from_mesh(o.data); q.faces.ensure_lookup_table()
+                bmesh.ops.delete(q, geom=[q.faces[i] for i in kill], context='FACES'); q.to_mesh(o.data); q.free()
+                print('NOTE strip', o.name, len(kill))
 
     def car(cid, x=0, y=0, turn=-40, colour=None, real=False, tops=None, plate_png=None, plate_at=None):
         """a car of ours, debadged, on z = 0; turn: 0 = nose to the camera, -40 = three-quarter with the nose to the left"""
@@ -264,6 +327,9 @@ def in_blender(names, draft):
         C.CARS.setdefault(cid, {}).setdefault('front', '-y')
         os.environ['PICK'] = '0,0'
         G['shot'](cid, src, top.name)
+        spots = marks_of(cid)
+        for b in STRIP.get(cid, []):
+            strip([o for o in new if o.type == 'MESH' and not o.hide_render], b)
         for o in [o for o in bpy.data.objects if o.name.startswith('STU')]:
             bpy.data.objects.remove(o)
         for o, h in before.items():
@@ -282,26 +348,20 @@ def in_blender(names, draft):
         for o in ([top] + [o for o in bpy.data.objects if o.get('own') == 1]):
             o.matrix_world = M @ o.matrix_world
             if 'own' in o:
-                del o['own']
+                del o['own']; mine.append(o)
         CARS[cid] = (M, mine)
+        SPOTS.extend((M, q, turn < 0) for q in spots)
         bpy.context.view_layer.update()
         return M, mine
 
     def number_plate(mine, png, up, w=0.36, h=0.172, lean=0.0, out=0.0):
         """on the car's nose (-y), its middle `up` metres over the ground, just in front of what is there"""
         front = 9.0
-        dg = bpy.context.evaluated_depsgraph_get()
         for dz in (-h * 0.45, 0, h * 0.45):
             for dx in (-w * 0.45, 0, w * 0.45):
-                o = V((dx, -6, up + dz)); d = V((0, 1, 0))
-                for _ in range(8):
-                    hit, p, _n, _f, ob, _m = sc.ray_cast(dg, o, d)
-                    if not hit:
-                        break
-                    if not ob.hide_render:
-                        front = min(front, p.y); break
-                    o = p + d * 1e-4
-        printed('plate' + os.path.basename(png), png, 0.30, spec=0.6)
+                p = seen((dx, -6, up + dz), (0, 1, 0))
+                front = min(front, p.y if p else 9.0)
+        printed('plate' + os.path.basename(png), png, 0.55, spec=0.12)
         m = T(0, front - 0.010 - out, up) @ R('X', 90 - lean)
         b = plate([rrect(w, h, 0.012)], 0.008, None, 0.002)
         b.data.materials.append(P.M(plain('platerim', (0.02, 0.02, 0.022), 0.35)))
@@ -316,7 +376,7 @@ def in_blender(names, draft):
         plain('kraft_in', (0.30, 0.17, 0.08), 0.8)
         notes_look()
         rng = np.random.default_rng(seed)
-        W, H, B = 1.0, 1.75, 0.13
+        W, H, B = 1.0, 1.75, 0.20
         nx, nz = 24, 40
         out = []
 
@@ -327,9 +387,9 @@ def in_blender(names, draft):
                 for i in range(nx + 1):
                     a, b = i / nx * 2 - 1, j / nz
                     x = a * W / 2; z = b * top(x)
-                    puff = (1 - abs(a) ** 3.2) * (1 - (1 - b) ** 6) * (0.62 + 0.38 * b)
+                    puff = (1 - abs(a) ** 6) * (1 - (1 - b) ** 5) * (0.80 + 0.20 * b)
                     y = side * (B / 2 * puff + 0.004) + 0.006 * sin(5 * a + 3 * b + seed) * puff
-                    vs.append((x, y, z)); uv.append((0.5 + a / 2, b))
+                    vs.append((x, y, z)); uv.append((0.5 + a / 2, z / H))
             for j in range(nz):
                 for i in range(nx):
                     q = j * (nx + 1) + i; f = (q, q + 1, q + nx + 2, q + nx + 1)
@@ -345,13 +405,25 @@ def in_blender(names, draft):
             xs = np.linspace(-0.5, 0.5, 13)
             v, f, uv, sh, mi = sheets(rng, 1, 0.003, (0, 0), 0, xs, lambda x, _u: 0)
             o = object_of('n', v, f, uv, sh, mi, ['note', 'edge'])
-            lean = (u - 0.5) * 9 + rng.normal(0, 1.2)
+            lean = (u - 0.5) * 7 + rng.normal(0, 0.8)
             up = 1.22 + 0.10 * (1 - abs(u - 0.45) * 1.6) + rng.uniform(-0.03, 0.03)
-            o.matrix_world = T((u - 0.5) * 0.10, -B * 0.30 + u * B * 0.60, up) @ R('Y', lean) @ R('X', rng.normal(0, 0.5)) @ R('X', 90) @ R('Z', 90)
+            o.matrix_world = T((u - 0.5) * 0.08, -0.030 + u * 0.060, up) @ R('Y', lean) @ R('X', rng.normal(0, 0.5)) @ R('X', 90) @ R('Z', 90)
             out.append(o)
         for o in out:
             o.matrix_world = m @ S(k) @ o.matrix_world
         return out
+
+    def against(out, d):
+        """slides a thing along d until it touches what is in the way"""
+        bpy.context.view_layer.update()
+        d = V(d).normalized(); gap = 9.0
+        for o in out:
+            for c in (o.data.vertices if len(o.data.vertices) < 4000 else o.data.vertices[::7]):
+                w = o.matrix_world @ c.co
+                p = seen(w, d, out)
+                if p:
+                    gap = min(gap, (p - w).length)
+        put(out, T(*(d * (gap - 0.004)))); print('NOTE slid', round(gap, 3))
 
     def gold():
         return plain('gold', (0.86, 0.56, 0.20), 0.16, 1.0, 0.3)
@@ -367,8 +439,8 @@ def in_blender(names, draft):
         a, b = V(a), V(b)
         L = [a.lerp(b, t) - V((0, 0, sag * (1 - (2 * t - 1) ** 2))) for t in np.linspace(0, 1, 60)]
         def velvet(node, link, bs):
-            bs.inputs['Base Color'].default_value = (0.42, 0.006, 0.014, 1); bs.inputs['Roughness'].default_value = 0.75
-            bs.inputs['Sheen'].default_value = 1.0; bs.inputs['Sheen Tint'].default_value = 0.6; bs.inputs['Specular'].default_value = 0.3
+            bs.inputs['Base Color'].default_value = (0.24, 0.003, 0.008, 1); bs.inputs['Roughness'].default_value = 0.7
+            bs.inputs['Sheen'].default_value = 0.25; bs.inputs['Sheen Tint'].default_value = 1.0; bs.inputs['Specular'].default_value = 0.3
         sweep(L[3:-3], r, mat('velvet', velvet), seg=28)
         g = gold()
         for p in (L[:5], L[-5:]):
@@ -401,7 +473,10 @@ def in_blender(names, draft):
         def glass(node, link, b):
             b.inputs['Base Color'].default_value = (1, 1, 1, 1); b.inputs['Roughness'].default_value = 0.0; b.inputs['Alpha'].default_value = 0.06; b.inputs['Specular'].default_value = 1.0
         o.append(lathe([(0, 0.125)] + [(0.95 * sin(a), 0.125 - 0.04 * (1 - cos(a))) for a in np.linspace(0.1, pi / 2, 14)], mat('crystal', glass), 120, smooth=60))
-        return put(o, m @ S(k) @ R('X', 90))
+        o = put(o, R('X', 90))
+        # a dashboard foot: the rim sits in it
+        foot = put(plate([[(-0.62, -1.30), (0.62, -1.30), (0.56, -1.14), (0.46, -0.99), (0.30, -0.93), (-0.30, -0.93), (-0.46, -0.99), (-0.56, -1.14)]], 0.46, dk, 0.03), T(0, 0.10, 0) @ R('X', 90))
+        return put(o + [foot], m @ S(k))
 
     def pallet(w, d, h):
         """a low skid of raw boards; gives its height"""
@@ -460,6 +535,19 @@ def in_blender(names, draft):
         lamp((3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k, (0.72, 0.86, 1))
         lamp((0, -7, 1.1), (0, 0, 0.6), 5, 0.5, 40 * fill)
         room(r)
+
+    LAYERS = []
+
+    def layers(cars, at):
+        """a group: every car is lit and photographed alone (its own studio round it, as in the single photos; the others stay as the black
+        shapes in front of it and as reflections), then the photos are laid together"""
+        for (cid,), (x, y, t) in zip(cars, at):
+            before = set(sc.objects)
+            car_studio([(0, 0, t)])
+            mine = [o for o in sc.objects if o not in before]
+            for o in mine:
+                o.location += V((x, y, 0))
+            LAYERS.append((cid, mine))
 
     def cash_light(c=(0, 0, 0.6), k=1.0):
         c = V(c)
@@ -526,45 +614,47 @@ def in_blender(names, draft):
         cash_light(); cash_camera()
 
     def boost():
-        lay(-0.42, 0.10, 0, 5); lay(0.50, -0.40, 0, -8); lay(-0.05, -0.12, 1, 14)
-        clock(T(0.18, 1.35, 1.16) @ R('Z', 10) @ R('X', -8), 1.05)
+        lay(-0.62, -0.42, 0, 12); lay(0.62, -0.98, 0, 27); lay(-0.05, -0.62, 1, 38); lay(0.95, 0.35, 0, -6)
+        clock(T(-0.32, 0.72, 1.30 * 0.95) @ R('Z', 25), 0.95)
         cash_light(); cash_camera()
 
     ORANGE = (0.75, 0.13, 0.005)
 
     def cash2x():
         car('lambrini_svj', 0, 0, -40, ORANGE)
-        for x, y in ((0.35, -2.35), (1.30, -2.15)):
-            pile(2, 4, x, y, 0.40, 14)
+        for x, y in ((0.10, -2.30), (1.02, -2.10)):
+            pile(2, 4, x, y, 0.38, 24)
         car_studio([(0, 0, -40)])
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def doublepay():
         car('probox', 0, 0, 40, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,))
         taxi_sign(CARS['probox'][0])
-        for x, y, z in ((-1.55, -1.75, 9), (-0.95, -2.0, -8)):
-            envelope(T(x, y, 0) @ R('Z', z) @ R('X', -13), 0.42, int(-x * 10))
+        wall = CARS['probox'][0].to_3x3() @ V((1, 0, 0))
+        for y, turn, s in ((0.95, -30, 3), (0.10, -22, 8)):
+            p = CARS['probox'][0] @ V((-2.0, y, 0))
+            against(envelope(T(p.x, p.y, 0) @ R('Z', turn) @ R('X', -13), 0.50, s), wall)
         car_studio([(0, 0, 40)])
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def taxi_sign(M):
         """TAXI on both long faces of the roof sign"""
         ink = plain('signink', (0.01, 0.01, 0.01), 0.4)
-        o = V((0, -6, 0)); dg = bpy.context.evaluated_depsgraph_get()
         inv = M.inverted()
         top = max((inv @ (q.matrix_world @ V(c))).z for q in CARS['probox'][1] for c in q.bound_box)
         a, b = M @ V((0, -6, top - 0.06)), M @ V((0, 6, top - 0.06))
-        hit, p, *_ = sc.ray_cast(dg, a, (b - a).normalized())
+        p = seen(a, b - a)
         t = bpy.data.curves.new('t', 'FONT'); t.body = 'TAXI'; t.align_x = t.align_y = 'CENTER'; t.size = 0.112; t.extrude = 0.002
         t.font = bpy.data.fonts.load('C:/Windows/Fonts/arialbd.ttf'); t.materials.append(P.M(ink))
         x = bpy.data.objects.new('t', t); sc.collection.objects.link(x)
         q = inv @ p
         x.matrix_world = M @ T(0, q.y - 0.010, q.z) @ R('X', 90 - 13)
+        CARS['probox'][1].append(x)
 
     def vip():
-        car('bentz_s680', 0, 0, -36, (0.004, 0.004, 0.005), plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.44, 0.20))
-        post(-2.55, -1.1); post(-2.75, 1.5)
-        rope((-2.55, -1.1, 0.86), (-2.75, 1.5, 0.86))
+        car('bentz_s680', 0, 0, -36, (0.004, 0.004, 0.005), plate_png=ART + '/plate_vip.png', plate_at=(0.40, 0.46, 0.21))
+        for a, b in (((-2.35, -0.55), (-1.75, 1.75)), ((2.45, 0.2), (2.2, 2.4))):
+            post(*a); post(*b); rope((*a, 0.86), (*b, 0.86))
         car_studio([(0, 0, -36)], rims=560)
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2100, 1110))
 
@@ -572,7 +662,7 @@ def in_blender(names, draft):
         car('toyoka_ae86', 0, 0, 38, real=True, colour=(235, 236, 238))
         car('nisun_350z', -2.7, 3.1, 38, real=True, colour=(235, 120, 30))
         car('bnw_330i_g20', 2.7, 3.3, -38, real=True, colour=(40, 100, 200))
-        car_studio([(0, 0, 38), (-2.7, 3.1, 38), (2.7, 3.3, -38)], 1.35)
+        layers([('toyoka_ae86',), ('nisun_350z',), ('bnw_330i_g20',)], [(0, 0, 38), (-2.7, 3.1, 38), (2.7, 3.3, -38)])
         camera((0, -9.5, 1.55), (0, 1.0, 0.75), 50, (2100, 1170))
 
     def passes3():
@@ -581,22 +671,28 @@ def in_blender(names, draft):
         car('bentz_s680', 2.9, 3.6, -36, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19))
         for x, y, d, n, h in ((0.75, -2.3, 16, 2, 3), (1.65, -2.05, 8, 2, 4)):
             pile(n, h, x, y, 0.42, d)
-        car_studio([(0, 0, -38), (-2.7, 3.4, 36), (2.9, 3.6, -36)], 1.35)
+        layers([('lambrini_svj',), ('probox',), ('bentz_s680',)], [(0, 0, -38), (-2.7, 3.4, 36), (2.9, 3.6, -36)])
         camera((0, -9.5, 1.7), (0, 1.0, 0.75), 50, (2100, 1235))
 
     def launch():
-        car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.30, 0.40, 0.19))
+        car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.315, 0.42, 0.20))
+        lamps_on(-0.66, 0.66)
         for m in {s.material for o in CARS['nisun_r34'][1] for s in o.material_slots if s.material}:
             if any(n.type == 'OUTPUT_AOV' for n in m.node_tree.nodes):
                 flip(m)
         car_studio([(0, 0, -40)])
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
+    def lamps_on(*xs, up=0.62, y=-1.98):
+        for x in xs:
+            l = bpy.data.lights.new('h', 'POINT'); l.energy, l.shadow_soft_size, l.color = 25, 0.05, (0.86, 0.93, 1)
+            o = bpy.data.objects.new('h', l); sc.collection.objects.link(o); o.location = CARS['nisun_r34'][0] @ V((x, y, up))
+
     def flip(m):
         """metallic paint: deep purple from the front, blue-violet where it turns away"""
         t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
         lw = t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.35
-        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((64, 30, 104)), 1); mx.inputs[2].default_value = (*lin((70, 66, 190)), 1)
+        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((46, 22, 82)), 1); mx.inputs[2].default_value = (*lin((62, 50, 170)), 1)
         t.links.new(lw.outputs['Facing'], mx.inputs[0]); t.links.new(mx.outputs[0], b.inputs['Base Color'])
         b.inputs['Metallic'].default_value = 0.75; b.inputs['Roughness'].default_value = 0.30
 
@@ -608,14 +704,13 @@ def in_blender(names, draft):
         P.sc = sc
         for d in (P.MATS, CARS):
             d.clear()
-        KINDS.clear(); G['GLASS'].clear(); COUNT[0] = 0; rnd.seed(7)
+        KINDS.clear(); G['GLASS'].clear(); SPOTS.clear(); LAYERS.clear(); COUNT[0] = 0; rnd.seed(7)
+        GAIN[0] = 1.0 if name.startswith(('cash_', 'boost')) else 0.60
         kinds()
         pics[name]()
         for o in [q for k in KINDS for q in k]:
             bpy.data.objects.remove(o)
         bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); fl = bpy.context.object; fl.is_shadow_catcher = True; fl.name = 'FLOOR'
-        for o in sc.objects:
-            o.pass_index = 0 if o is fl else 1
         r = sc.render
         size = r.resolution_x, r.resolution_y
         P.setup(64, 40 if draft else 320)
@@ -627,13 +722,29 @@ def in_blender(names, draft):
         sc.use_nodes = True
         t = sc.node_tree
         rl = next(n for n in t.nodes if n.type == 'R_LAYERS')
-        f = t.nodes.new('CompositorNodeOutputFile'); f.base_path = RAW; f.file_slots[0].path = name + '_i#'
+        f = t.nodes.new('CompositorNodeOutputFile'); f.base_path = RAW
         f.format.file_format = 'PNG'; f.format.color_mode = 'BW'; f.format.color_depth = '8'
         f.format.color_management = 'OVERRIDE'; f.format.view_settings.view_transform = 'Raw'
-        t.links.new(rl.outputs['IndexOB'], f.inputs[0])
-        r.filepath = RAW + '/%s.png' % name
+        k = t.nodes.new('CompositorNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = 0.25
+        t.links.new(rl.outputs['IndexOB'], k.inputs[0]); t.links.new(k.outputs[0], f.inputs[0])
+        marks_in_photo(name)
         print('BUNDLES', name, COUNT[0], 'triangles', sum(len(o.data.loop_triangles) or len(o.data.polygons) * 2 for o in sc.objects if o.type == 'MESH' and not o.hide_render), flush=True)
-        bpy.ops.render.render(write_still=True)
+        first = LAYERS[0][0] if LAYERS else None
+        for old in [q for q in os.listdir(RAW) if q.startswith((name + '.', name + '_L', name + '_i'))]:
+            os.remove(RAW + '/' + old)
+        for j, (cid, lights) in enumerate(LAYERS or [(None, [])]):
+            others = {o: c for c, (_, q) in CARS.items() for o in q}
+            for o in sc.objects:
+                if o.type == 'LIGHT' and LAYERS:
+                    o.hide_render = o not in lights
+                if o.type in ('MESH', 'FONT') and o is not fl:
+                    mine = not LAYERS or others.get(o, first) == cid  # (what is no car goes with the front one)
+                    o.pass_index = 1 if mine else 2
+                    o.is_holdout = not mine
+            tag = '_L%d' % j if LAYERS else ''
+            r.filepath = RAW + '/%s%s.png' % (name, tag)
+            f.file_slots[0].path = name + (tag or '_') + 'i#'
+            bpy.ops.render.render(write_still=True)
         print('SHOT', name, flush=True)
 
 
@@ -666,11 +777,25 @@ def cut_out(n):
     import cv2
     import numpy as np
     from PIL import Image
-    a = np.array(Image.open(RAW + '/%s.png' % n).convert('RGBA')).astype(np.float32) / 255
-    m = np.array(Image.open(RAW + '/%s_i1.png' % n).convert('L')) > 100
+    load = lambda f: np.array(Image.open(RAW + '/' + f).convert('RGBA')).astype(np.float32) / 255
+    index = lambda f: np.round(np.array(Image.open(RAW + '/' + f).convert('L')) / 63.75).astype(int)
+    if os.path.exists(RAW + '/%s.png' % n):
+        a, m = load(n + '.png'), index(n + '_i1.png') == 1
+    else:  # a group: each car's own photo, holes where the others stand
+        L = [(load('%s_L%d.png' % (n, j)), index('%s_L%di1.png' % (n, j))) for j in range(9) if os.path.exists(RAW + '/%s_L%d.png' % (n, j))]
+        body = np.any([i > 0 for _, i in L], 0)
+        near = cv2.dilate(body.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        al = np.stack([q[..., 3] for q, _ in L]); pre = np.stack([q[..., :3] * q[..., 3:] for q, _ in L])
+        total = np.where(near, np.minimum(al.sum(0), 1), al.max(0))
+        a = np.dstack([np.clip(pre.sum(0) / np.maximum(total, 1e-3)[..., None], 0, 1), total]); m = body
     rgb, al = a[..., :3].copy(), a[..., 3].copy()
-    for b in MARKS.get(n, []):
-        C.fill(rgb, b)
+    f = RAW + '/%s_marks.json' % n
+    full = json.load(open(RAW + '/%s_size.json' % n))
+    s = a.shape[1] / full[0]
+    for b in (json.load(open(f)) if os.path.exists(f) else []) + MARKS.get(n, []):
+        b = [round(v * s) for v in b]
+        if min(b) >= 0 and b[2] - b[0] > 2 and b[3] - b[1] > 2:
+            C.fill(rgb, b)
     ys, xs = np.nonzero(m & (al > 0.3))
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     big = max(x1 - x0, y1 - y0)
