@@ -11,6 +11,7 @@
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,6 +22,7 @@ local Flex = require(Shared:WaitForChild("Flex"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 
 local L = Config.Luxe
 local Theme = Config.Theme
@@ -142,19 +144,20 @@ local function closePanel()
 	openedAt = nil
 end
 
-local function window(title: string, subtitle: string, _accent: Color3): (Frame, Frame, TextLabel)
+-- high / opts = another height, its colour and icon (Pack.sheet)
+local function window(title: string, subtitle: string, _accent: Color3, high: number?, opts: { [string]: any }?): (Frame, Frame, TextLabel, any)
 	closePanel()
 	-- (24 Dec) the menu's window round the same pages
 	local touch = UI.isTouch
-	local win = Pack.sheet(gui, title, subtitle, if touch then 860 else 880, if touch then 400 else 480, 76, closePanel)
+	local win = Pack.sheet(gui, title, subtitle, if touch then 860 else 880, high or (if touch then 400 else 480), 76, closePanel, opts)
 	local panel = win.card
-	local cashLabel = Pack.text(UI.formatCash(cash()), if touch then 16 else 32, if touch then 3 else 6, { TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if touch then -56 else -108, 0, if touch then 10 else 26), Size = UDim2.fromOffset(if touch then 130 else 260, if touch then 24 else 50), ZIndex = 3, Parent = win.frame })
+	local cashLabel = Pack.text(UI.formatCash(cash()), if touch then 16 else 32, if touch then 3 else 6, { Name = "Cash", TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if touch then -56 else -124, 0, if touch then 10 else 26), Size = UDim2.fromOffset(if touch then 130 else 260, if touch then 24 else 50), ZIndex = 3, Parent = win.frame })
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -92), Parent = panel })
 	openPanel = win.back
 	local character = player.Character
 	local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 	openedAt = if hrp then hrp.Position else nil
-	return panel, body, cashLabel
+	return panel, body, cashLabel, win
 end
 
 local function refreshCash(cashLabel: TextLabel)
@@ -332,76 +335,169 @@ local function openShop()
 end
 
 ---------------------------------------------------------------------
--- The VIP desk
+-- The VIP desk: three heavy metal membership cards (owner, 24 Dec 2026: "These have nothing and gradients only, we should
+-- make it look like premium card"). One picture holds all three (our own render: tools/ui_pack/cards.py ->
+-- imports/ui_pack/cards/cards.png, 512 x 1024, a cell of 512 x 341 each); the player's number and name are live text on it
 ---------------------------------------------------------------------
+local CARD_ART = "rbxassetid://106772548003250" -- cards.png (24 Dec, approved)
+local CARD_CELL = Vector2.new(512, 341)
+local CARD_FACE = Vector2.new(474, 288.8) -- the metal in its cell, in the middle (cards.py prints it)
+-- ink = the engraved letters, lip = the lit edge under them, glow = the soft light behind the card, panel = PackKit.card's look
+local CARD_LOOK = {
+	{ ink = Color3.fromRGB(74, 42, 4), lip = Color3.fromRGB(255, 236, 178), glow = Color3.fromRGB(255, 196, 84), panel = { Color3.fromRGB(66, 52, 28), Color3.fromRGB(20, 17, 13), Color3.fromRGB(255, 201, 63), 0.88 } },
+	{ ink = Color3.fromRGB(34, 42, 56), lip = Color3.fromRGB(246, 251, 255), glow = Color3.fromRGB(190, 218, 255), panel = { Color3.fromRGB(56, 70, 94), Color3.fromRGB(17, 20, 28), Color3.fromRGB(214, 232, 255), 0.86 } },
+	{ ink = Color3.fromRGB(250, 214, 134), lip = Color3.fromRGB(0, 0, 0), glow = Color3.fromRGB(255, 176, 96), panel = { Color3.fromRGB(78, 38, 104), Color3.fromRGB(16, 9, 22), Color3.fromRGB(255, 200, 110), 0.8 } },
+}
+local vipBusy = false -- (a fast double tap, or the desk closed and opened again while the server answers: one purchase)
+
 local function openVip()
-	local _, body, cashLabel = window("LEGENDS VIP", "Membership cards  ·  in-game cash only  ·  a higher card costs the difference", Color3.fromRGB(200, 150, 255))
-	local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = body }, {
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
-	})
-	local render: () -> ()
-	render = function()
-		for _, c in row:GetChildren() do
-			if c:IsA("Frame") then
-				c:Destroy()
-			end
-		end
-		local current = L.Vip[state.vip or 0]
+	local touch = UI.isTouch
+	local panel, body, cashLabel, win = window("LEGENDS VIP", "Membership cards  ·  in-game cash only  ·  a higher card costs the difference", Color3.fromRGB(200, 150, 255), if touch then nil else 404, { Accent = "purple", Icon = "crown" })
+	local calm = LowEnd.on or GuiService.ReducedMotionEnabled
+	-- the grey line goes to the foot: the cards stand out over the top of their panels
+	local foot = 20
+	win.sub.AnchorPoint = Vector2.new(0, 1)
+	win.sub.Position = UDim2.new(0, 20, 1, if touch then -13 else -11)
+	body.Position = UDim2.fromOffset(20, 60) -- (nothing over the cards now: up to the title bar)
+	body.Size = UDim2.new(1, -40, 1, -76)
+	local gap = if touch then 10 else 14
+	local colW = math.floor((panel.Size.X.Offset - 40 - 2 * gap) / 3)
+	local cardW = colW * 0.93
+	local cardH = cardW * CARD_FACE.Y / CARD_FACE.X
+	local rise = if touch then 14 else 18 -- how far a card stands out over its panel
+	local digits = string.format("%08d", math.abs(player.UserId) % 100000000)
+	digits = string.sub(digits, 1, 4) .. " " .. string.sub(digits, 5)
+
+	local render: (number, boolean?) -> ()
+	render = function(lit: number, bought: boolean?) -- lit = the card the light runs over (0 = none), bought = it was bought just now
+		body:ClearAllChildren()
+		local mine = state.vip or 0
+		local current = L.Vip[mine]
 		for k, tier in L.Vip do
-			local card = new("Frame", { BackgroundColor3 = C.card, LayoutOrder = k, Size = UDim2.new(1 / 3, -8, 1, 0), Parent = row }, { corner(14), stroke(tier.color, if (state.vip or 0) == tier.id then 2.5 else 1, 0.1) })
-			-- the card itself
-			local face = new("Frame", { BackgroundColor3 = tier.color, Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 96), Parent = card }, {
-				corner(10),
-				new("UIGradient", { Color = ColorSequence.new(tier.color, tier.color:Lerp(Color3.new(0, 0, 0), 0.55)), Rotation = 35 }),
+			local look = CARD_LOOK[k] or CARD_LOOK[1]
+			local col = Pack.card(look.panel, { Name = "Tier" .. k, Position = UDim2.fromOffset((k - 1) * (colW + gap), rise), Size = UDim2.new(0, colW, 1, -rise - foot), Parent = body })
+			-- the soft light behind the card (the street lamps' glow picture: it is loaded already)
+			new("ImageLabel", {
+				Name = "Glow",
+				BackgroundTransparency = 1,
+				Image = Config.NightLamps.Glow,
+				ImageColor3 = look.glow,
+				ImageTransparency = if mine == tier.id then 0 else 0.45,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(colW / 2, cardH / 2 - rise),
+				Size = UDim2.fromOffset(colW * 2.4, cardH * 3.2),
+				ZIndex = 2,
+				Parent = col:FindFirstChild("Bg") or col,
 			})
-			label({ Text = "LEGENDS", Font = Enum.Font.Garamond, TextSize = 16, TextColor3 = Color3.fromRGB(20, 16, 10), Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, 18), Parent = face })
-			label({ Text = tier.name, Font = Enum.Font.GothamBlack, TextSize = 18, TextColor3 = Color3.new(1, 1, 1), Position = UDim2.new(0, 12, 1, -30), Size = UDim2.new(1, -24, 0, 22), Parent = face })
-			local perks = {
-				"Title over your head:\n◆ " .. tier.title .. " ◆",
-				string.format("%d%% off at the Gems Museum", math.floor(tier.discount * 100 + 0.5)),
-			}
-			label({
-				Text = table.concat(perks, "\n\n"),
-				TextWrapped = true,
-				TextTruncate = Enum.TextTruncate.None,
-				TextYAlignment = Enum.TextYAlignment.Top,
-				Font = Enum.Font.GothamMedium,
-				TextSize = 13,
-				TextColor3 = C.text,
-				Position = UDim2.fromOffset(14, 120),
-				Size = UDim2.new(1, -28, 1, -186),
-				Parent = card,
+			if mine == tier.id then
+				-- (the kit's mark of a picked card: client/CarsPage.lua)
+				local inset = math.ceil(Pack.K * 1.6)
+				local mark = new("Frame", { Name = "Mine", BackgroundTransparency = 1, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), ZIndex = 3, Parent = col })
+				new("UIStroke", { Color = Pack.GOLD, Thickness = Pack.K * 0.9, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
+			end
+
+			-- the card
+			local art = new("ImageLabel", {
+				Name = "Card",
+				BackgroundTransparency = 1,
+				Image = CARD_ART,
+				ImageRectOffset = Vector2.new(0, (k - 1) * CARD_CELL.Y),
+				ImageRectSize = CARD_CELL,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(colW / 2, cardH / 2 + 5 - rise),
+				Size = UDim2.fromOffset(cardW * CARD_CELL.X / CARD_FACE.X, cardH * CARD_CELL.Y / CARD_FACE.Y),
+				Rotation = -3,
+				ZIndex = 4,
+				Parent = col,
 			})
+			Pack.float(art, if touch then 2 else 4)
+			local metal = new("Frame", { Name = "Metal", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(cardW, cardH), Parent = art }, { new("UICorner", { CornerRadius = UDim.new(0.063, 0) }) })
+			-- letters cut into the metal: a lit lower edge, the dark cut over it
+			local function engrave(words: string, y: number, room: number, size: number, font: Font)
+				for i, c in { look.lip, look.ink } do
+					local t = Pack.text(words, 10, 0, {
+						Name = if i == 1 then "Lip" else "Ink",
+						FontFace = font,
+						TextColor3 = c,
+						TextTransparency = if i == 1 then 0.25 else 0,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						Position = UDim2.new(0.094, 0, y, if i == 1 then 1 else 0),
+						Size = UDim2.new(room, 0, 0.12, 0),
+						ZIndex = 4 + i,
+						Parent = metal,
+					})
+					t:SetAttribute("NoLang", true) -- (a name is a name)
+					Pack.fitLine(t, function()
+						return size * cardW / 246
+					end, 12) -- (a very long name ends in "...", like on a real card)
+				end
+			end
+			engrave(digits, 0.595, 0.3, 16, Pack.FONT_BOLD)
+			engrave(string.upper(player.DisplayName), 0.715, 0.35, 15, Pack.FONT)
+
+			-- the name, what it gives, the button
+			local y = cardH - rise + (if touch then 7 else 12)
+			Pack.text(tier.name, if touch then 17 else 19, if touch then 4 else 5, { Name = "Title", Position = UDim2.fromOffset(6, y), Size = UDim2.new(1, -12, 0, 24), ZIndex = 5, Parent = col })
+			y += if touch then 25 else 30
+			for i, perk in { { "crown", "Title: " .. tier.title }, { "gem", string.format("%d%% off at the Gems Museum", math.floor(tier.discount * 100 + 0.5)) } } do
+				Pack.icon(perk[1], if touch then 15 else 17, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(9, y + 9), ZIndex = 5, Parent = col })
+				local t = Pack.text(perk[2], 11.5, 0, { Name = "Perk" .. i, FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(30, y), Size = UDim2.new(1, -38, 0, 18), ZIndex = 5, Parent = col })
+				Pack.fitLine(t, function()
+					return if touch then 14 else 16
+				end, 9)
+				y += if touch then 19 else 23
+			end
+			local have = mine >= tier.id
 			local cost = tier.price - (if current then current.price else 0)
-			local b = button({ Position = UDim2.new(0, 12, 1, -50), Size = UDim2.new(1, -24, 0, 38), BackgroundColor3 = tier.color, Parent = card })
-			if (state.vip or 0) >= tier.id then
-				b.Text = if (state.vip or 0) == tier.id then "YOUR CARD" else "INCLUDED"
-				b.BackgroundColor3 = C.cardHi
-				b.TextColor3 = C.sub
-			else
-				b.Text = (if current then "UPGRADE  " else "BUY  ") .. UI.formatCash(cost)
+			local short = not have and cash() < cost
+			local words = if mine == tier.id then "YOUR CARD" elseif have then "INCLUDED" else (if current then "UPGRADE  " else "BUY ") .. UI.formatCash(cost)
+			local b, word = Pack.button(if have or short then "dark" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 47 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
+			if have or short then
+				word.TextColor3 = if mine == tier.id then look.glow else Color3.fromRGB(176, 182, 196)
+			end
+			Pack.fitLine(word, function()
+				return 18
+			end, 9)
+			if not have then
 				b.Activated:Connect(function()
+					if vipBusy then
+						return
+					end
+					vipBusy = true
 					local ok, res = pcall(function()
 						return call:InvokeServer("vip", tier.id)
 					end)
+					vipBusy = false
+					local done = false
 					if ok and type(res) == "table" then
 						if res.state then
 							setState(res.state)
 						end
 						if res.ok then
+							done = true
 							UI.toast("Welcome, " .. tier.title, tier.color)
 							Audio.cutUp(4, "VIP")
 						elseif res.message then
 							UI.toast(res.message, Theme.Warning)
 						end
 					end
-					refreshCash(cashLabel)
-					render()
+					if openPanel == win.back then -- (not closed while the server answered)
+						refreshCash(cashLabel)
+						render(if done then tier.id else 0, done)
+					end
 				end)
+			end
+			-- one light over your card, once
+			if lit == tier.id and not calm then
+				UI.shine(metal, 0.4, 0.9)
+				if bought then
+					Pack.hop(art)
+				end
 			end
 		end
 	end
-	render()
+	render(state.vip or 0)
 end
 
 ---------------------------------------------------------------------

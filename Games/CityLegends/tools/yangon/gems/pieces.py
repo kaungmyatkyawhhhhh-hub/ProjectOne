@@ -35,16 +35,16 @@ def bust(m, p, yaw, h, body, bead):
     m.face(P[4][::-1], body)
     L = [(-.13, .72), (-.17, .52), (-.09, .34), (0, .27), (.09, .34), (.17, .52), (.13, .72)]; z = lambda x, y: -(.215 - .55 * abs(x) ** 1.4) + (.10 if y > .6 else 0)
     for (a, b), (c, d) in zip(L, L[1:]):                 # the necklace: a flat string of beads in front
-        e = V((d - b, a - c, 0)).normalized() * .035; q = [V((a, b, z(a, b))), V((c, d, z(c, d)))]; m.face([q[0] + e, q[1] + e, q[1] - e, q[0] - e] if e.y > 0 or True else None, bead); m.face([q[0] - e, q[1] - e, q[1] + e, q[0] + e], bead)
+        e = V((d - b, a - c, 0)).normalized() * .035; q = [V((a, b, z(a, b))), V((c, d, z(c, d)))]; m.face([q[0] + e, q[1] + e, q[1] - e, q[0] - e], bead); m.face([q[0] - e, q[1] - e, q[1] + e, q[0] + e], bead)
     m.face([(-.045, .28, -.235), (0, .2, -.235), (.045, .28, -.235), (0, .33, -.24)][::-1], mul(bead, 1.15)); m.M = old
 
 
 def tray(m, c, yaw, w, d, name, tilt=.16, y=2.08):
     """a white tray lying a little towards the visitor"""
     old = m.M; m.M = old @ Matrix.Translation((c[0], y, c[1])) @ Matrix.Rotation(math.radians(yaw), 4, 'Y'); h0, h1 = .1, .1 + tilt
-    p = lambda x, y, z: V((x * w / 2, y, z * d / 2)); a, b, e, f = p(1, h0, -1), p(-1, h0, -1), p(-1, h1, 1), p(1, h1, 1); m.pic([b, a, f, e][::-1] if False else [a, b, e, f], name)
+    p = lambda x, y, z: V((x * w / 2, y, z * d / 2)); a, b, e, f = p(1, h0, -1), p(-1, h0, -1), p(-1, h1, 1), p(1, h1, 1); m.pic([a, b, e, f], name)
     lo = [p(1, 0, -1), p(-1, 0, -1), p(-1, 0, 1), p(1, 0, 1)]; hi = [a, b, e, f]
-    for i in range(4): j = (i + 1) % 4; m.face([lo[i], lo[j], hi[j], hi[i]][::1], (236, 236, 234)) if i != 2 else None
+    for i in range(4): j = (i + 1) % 4; m.face([lo[i], lo[j], hi[j], hi[i]], (236, 236, 234))
     m.M = old
 
 
@@ -92,17 +92,17 @@ def stall():
         x0, y0, x1, y1 = reg('beads'); w = (x1 - x0) / 8; u = [(x0 + w * i, y1), (x0 + w * (i + 1), y1), (x0 + w * (i + 1), y1 - (y1 - y0) * L / 2.1), (x0 + w * i, y1 - (y1 - y0) * L / 2.1)]; r = V((ax[0], 0, ax[1])); n = r.cross(V((0, 1, 0)))
         for k in (-1, 1):
             c = V((x, 0, z)) + r * k * .085
-            for a, e in ((r, n), (n, -r), (-r, -n), (-n, r)): b.face([c + e * .05 - a * .05 * 0 + a * -.05 + V((0, 6.6 - L, 0)), c + e * .05 + a * .05 + V((0, 6.6 - L, 0)), c + e * .05 + a * .05 + V((0, 6.6, 0)), c + e * .05 + a * -.05 + V((0, 6.6, 0))], WHITE, uv=u)
+            for a, e in ((r, n), (n, -r), (-r, -n), (-n, r)): b.face([c + e * .05 + a * -.05 + V((0, 6.6 - L, 0)), c + e * .05 + a * .05 + V((0, 6.6 - L, 0)), c + e * .05 + a * .05 + V((0, 6.6, 0)), c + e * .05 + a * -.05 + V((0, 6.6, 0))], WHITE, uv=u)
         c = V((x, 6.6 - L, z)); b.solid([[c + r * .14, c + n * .07, c - r * .14], [c + r * .14, c - r * .14, c - n * .07], [c + r * .14, c + V((0, -.16, 0)), c + n * .07], [c - r * .14, c + n * .07, c + V((0, -.16, 0))], [c + r * .14, c - n * .07, c + V((0, -.16, 0))], [c - r * .14, c + V((0, -.16, 0)), c - n * .07]], c + V((0, -.05, 0)), GEMC[(i * 3) % 7])
     for k, (x, L, i) in enumerate(((-3.2, 1.7, 0), (-2.85, 1.45, 3), (-2.5, 1.75, 1), (-2.15, 1.35, 6), (2.0, 1.5, 2), (2.35, 1.8, 7), (2.7, 1.4, 4), (3.05, 1.65, 5), (3.4, 1.5, 3))): strand(x, -2.86, L, i)
     for x, s_ in ((-5.12, 1), (5.12, -1)):
         for k, (z, L, i) in enumerate(((-.6, 1.5, 5), (-.2, 1.7, 1), (.2, 1.4, 3), (.6, 1.6, 0))): strand(x, z, L, i, (0, 1))
     # the side counters are always full: trays and stands
     for sx in (-1, 1):
-        for k, nme in enumerate(('trayB', 'trayD', 'trayC', 'trayA') if sx < 0 else ('trayA', 'trayC', 'trayB', 'trayD')): tray(b, (sx * 5.42, 3.05 - k * 1.42), 90 * -sx * -1 if sx > 0 else -90, 1.3, 1.02, nme)
-        tray(b, (sx * 4.72, -2.44), 45 * sx, 1.35, .95, 'trayD' if sx < 0 else 'trayA')
-        bust(b, (sx * 4.72, 3.075, 2.7), 90 * sx, .92, (26, 25, 28), GEMC[1 if sx < 0 else 2]); bust(b, (sx * 4.95, 3.075, -.4), 80 * sx, .8, (238, 236, 230), GEMC[2 if sx < 0 else 0])
-    p = [(-5.6, 3.1, .75), (-4.7, 3.1, .75), (-4.7, 3.1, 1.55), (-5.6, 3.1, 1.55)]                  # a roll of bracelets, left counter
+        for k, nme in enumerate(('trayB', 'trayD', 'trayC', 'trayA') if sx < 0 else ('trayA', 'trayC', 'trayB', 'trayD')): tray(b, (sx * 5.42, 3.05 - k * 1.42), -90 * sx, 1.3, 1.02, nme)
+        tray(b, (sx * 4.72, -2.44), -45 * sx, 1.35, .95, 'trayD' if sx < 0 else 'trayA')
+        bust(b, (sx * 4.72, 3.075, 2.7), -90 * sx, .92, (26, 25, 28), GEMC[1 if sx < 0 else 2]); bust(b, (sx * 4.95, 3.075, -.4), -80 * sx, .8, (238, 236, 230), GEMC[2 if sx < 0 else 0])
+    # a roll of bracelets, left counter
     b.cyl((-5.15, 3.36, .55), (-5.15, 3.36, 1.75), .17, 8, (40, 40, 44), '-+'); b.box((-5.3, 3.075, .7), (-5.0, 3.2, 1.6), DARK, '-y')
     x0, y0, x1, y1 = reg('bracelets')
     for i in range(8):
