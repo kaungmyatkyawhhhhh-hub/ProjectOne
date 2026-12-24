@@ -9,10 +9,13 @@ return function(R, page, PHONE)
 	R.remote("GoalsCall", function() return answers.goals end)
 	R.remote("RewardsCall", function() return answers.rewards end)
 	R.remote("RewardCall", function() return answers.rewards end)
-	R.remote("JobCall", function() return { job = "taxi", rank = 2, title = "Driver", into = 40, span = 100, onDuty = true, payIn = 95, paycheck = 2400, jobs = {} } end)
+	local job = { job = "taxi", rank = 2, title = "Driver", into = 40, span = 100, onDuty = true, payIn = 95, paycheck = 2400, jobs = {} }
+	R.remote("JobCall", function() return job end)
 	R.remote("OfferCall", function() return {} end)
 	R.remote("GuideCall", function() return {} end)
 	for _, n in ipairs({ "GoalsPush", "RewardsPush", "RewardPush", "JobPush", "OfferPush", "GuidePush" }) do R.remote(n) end
+	local Config = require("Config")
+	Config.activeMap = function() return "Yangon" end
 	local UI = require("UI")
 	-- (the map is drawn by Minimap.lua from the real city: here a plain disc at its place)
 	local Pack = require("PackKit")
@@ -77,5 +80,26 @@ return function(R, page, PHONE)
 	UI.setAction("GET IN", "F")
 	R.run(5)
 	page("foot")
+	-- a job with the shift question, then the offers
+	job.ask = true
+	R.push("JobPush", { kind = "state", state = job })
+	R.run(1)
+	page("shift")
+	job.ask = false
+	R.push("JobPush", { kind = "state", state = job })
+	R.run(1)
+	local ok4, Offers = pcall(require, "OffersClient")
+	if ok4 then
+		Offers.showStarter()
+		R.run(1)
+		page("starter")
+		local c = UI.screen():FindFirstChild("HUD"):FindFirstChild("StarterOffer")
+		if c then c:Destroy() end
+	else print("offers: " .. tostring(Offers)) end
+	UI.toast("Radio off", Color3.fromRGB(255, 201, 63))
+	UI.popup("CLOSE PASS", 1200, Color3.fromRGB(98, 232, 146))
+	R.run(0.4)
+	page("toast")
+	R.run(4)
 	if R.menuScenes then R.menuScenes(UI) end
 end

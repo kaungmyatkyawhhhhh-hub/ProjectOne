@@ -299,6 +299,7 @@ function R.remote(name, answer)
 	r.Parent = R.remotes
 	return r
 end
+function R.push(name, ...) R.remotes:FindFirstChild(name).OnClientEvent:Fire(...) end
 local shared = setmetatable({ WaitForChild = function(_, n) return n end, FindFirstChild = function(_, n) return n end }, { __index = function(_, k) return k end })
 local repl = Instance.new("Folder")
 repl.p.Name = "ReplicatedStorage"

@@ -231,7 +231,6 @@ local lightsLamp: TextLabel
 local towLamp: TextLabel? = nil
 local cruiseLamp: TextLabel? = nil
 local checkLamp: TextLabel? = nil
-local lowFuelLamp: TextLabel? = nil
 local fuelFill: Frame? = nil
 local fuelBack: Frame? = nil
 local fuelIcon: any = nil
@@ -363,7 +362,7 @@ function UI.startPrompt(show: boolean)
 	-- a slow pulse on the key so it catches the eye
 	local t0 = os.clock()
 	startPulse = RunService.RenderStepped:Connect(function()
-		key.ImageTransparency = 0.2 - 0.2 * math.cos((os.clock() - t0) * 4)
+		key.ImageTransparency = 0.12 - 0.12 * math.cos((os.clock() - t0) * 4)
 	end)
 end
 
@@ -375,10 +374,12 @@ function UI.toast(text: string, color: Color3?)
 	toast.TextColor3 = color or Theme.Text
 	toast.Visible = true
 	toast.TextTransparency = 0
-	toast.BackgroundTransparency = 0.1
+	local edge: any = toast:FindFirstChildOfClass("UIStroke")
+	edge.Transparency = 0
 	task.delay(2.2, function()
 		if my == toastToken then
-			tween(toast, 0.4, { TextTransparency = 1, BackgroundTransparency = 1 })
+			tween(toast, 0.4, { TextTransparency = 1 })
+			tween(edge, 0.3, { Transparency = 1 })
 		end
 	end)
 end
@@ -927,7 +928,6 @@ local function buildSpeedometer()
 	towLamp = lamp("TOWING", Theme.Warning, 6)
 	cruiseLamp = lamp("CRUISE", LAMP_GREEN, 7)
 	checkLamp = lamp("CHECK ENGINE", Theme.Warning, 8)
-	lowFuelLamp = lamp("LOW FUEL", Theme.Warning, 9)
 	blinkR = blinker("right", 10)
 	-- (2026-11-07) the fuel (or battery) gauge: the drawing of a pump and a bar
 	fuelBack = new("Frame", { Name = "FuelGauge", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(if touch then 84 else 190, fuelH), BackgroundTransparency = 1, Visible = false, Parent = gauge })
@@ -953,8 +953,8 @@ local function buildCarStrip(wallet: any)
 		Parent = if touch then wallet else hud:FindFirstChild("Speedometer"),
 	})
 	local _, setBadge = Pack.classBadge(h, { Parent = strip })
-	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, 0), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
-	local _, fill = Pack.bar({ Position = UDim2.new(0, gap, 1, if touch then -4 else -8), Size = UDim2.new(1, -gap, 0, if touch then 4 else 8), Parent = strip }, if touch then 1.6 else 3)
+	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, if touch then -3 else -5), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
+	local _, fill = Pack.bar({ Position = UDim2.new(0, gap, 1, if touch then -5 else -9), Size = UDim2.new(1, -gap, 0, if touch then 5 else 9), Parent = strip }, if touch then 1.6 else 3)
 	carStripSet = function(info: { [string]: any }?)
 		strip.Visible = info ~= nil
 		if not info then
@@ -1085,7 +1085,7 @@ end
 local function sidePanel(title: string, height: number, anchorY: number): Frame
 	local p = new("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, if UI.isTouch then 76 else 96, anchorY, 0),
+		Position = UDim2.new(0, if UI.isTouch then 250 else 150, anchorY, 0),
 		Size = UDim2.fromOffset(270, height),
 		BackgroundColor3 = Theme.Panel,
 		BackgroundTransparency = 0.06,
@@ -1462,25 +1462,42 @@ function UI.init()
 	-- (2026-11-04) toasts on their own screen, over the main menu: in this one (order 10) they fell
 	-- behind it (order 40), so SPAWN, the Store and Realty seemed to do nothing
 	local toastGui = new("ScreenGui", { Name = "Toasts", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 70, Parent = pg })
-	toast = label({
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 162),
-		Size = UDim2.fromOffset(420, 40),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.1,
-		TextSize = 16,
+	-- (24 Dec) outlined words, no plate: under the combo's place
+	local toastAt = Pack.scaled({ Name = "Toast", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 108 else 196), Size = if touch then UDim2.fromOffset(460, 44) else UDim2.fromOffset(900, 76), Parent = toastGui })
+	toast = Pack.text("", if touch then 15 else 27, if touch then 5 else 8, {
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		TextTransparency = 1,
 		Visible = false,
 		ZIndex = 75, -- readable over the garage too
-		Parent = toastGui,
+		Parent = toastAt,
 	})
-	corner(8).Parent = toast
 
 	-- Overlay (fades, letterbox, title) --------------------------------
 	overlay = new("Frame", { Name = "Overlay", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = gui })
 
 	if UI.isTouch then
 		UI.buildTouchControls()
+	else
+		-- (24 Dec) PC: Roblox's chat window opens over the four tiles and its player list over the round map: both start
+		-- closed. "/" or the chat button opens the chat; the first Tab brings the list, from then on Roblox's own Tab works
+		local StarterGui = game:GetService("StarterGui")
+		task.spawn(function()
+			for _ = 1, 20 do
+				if pcall(StarterGui.SetCore, StarterGui, "ChatActive", false) then
+					break
+				end
+				task.wait(0.5)
+			end
+		end)
+		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.PlayerList, false)
+		local tab: RBXScriptConnection
+		tab = UserInputService.InputBegan:Connect(function(input)
+			if input.KeyCode == Enum.KeyCode.Tab then
+				tab:Disconnect()
+				pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.PlayerList, true)
+			end
+		end)
 	end
 
 	refreshDaily(true)
@@ -2792,9 +2809,6 @@ function UI.setFuel(share: number?, electric: boolean?)
 	local back = fuelBack :: Frame
 	back.Visible = share ~= nil
 	if not share then
-		if lowFuelLamp then
-			lowFuelLamp.Visible = false
-		end
 		return
 	end
 	local low = share <= Config.Fuel.Low;
@@ -2804,10 +2818,8 @@ function UI.setFuel(share: number?, electric: boolean?)
 		fuelBattery = electric
 		Pack.setIcon(fuelIcon, if electric then "bolt" else "fuel")
 	end
-	if lowFuelLamp then
-		lowFuelLamp.Visible = low
-		lowFuelLamp.Text = if electric then "LOW BATTERY" else "LOW FUEL"
-	end
+	-- (low: the bar and its drawing turn red; the words LOW FUEL said the same thing twice)
+	fuelIcon.ImageColor3 = if low then Color3.fromRGB(255, 120, 120) else WHITE
 end
 
 function UI.setLampMode(mode: string?)
@@ -2907,12 +2919,12 @@ local function makePill(name: string, line: number, tap: () -> ()): Pill
 	local b: any, key: any, words: any
 	if UI.isTouch and touchPillParent then
 		-- (19 Nov) bottom middle over camera / lights / radio / ••• (buildTouchControls), the trailer's above it
-		b, words = Pack.button("dark", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 46), Size = UDim2.fromOffset(150, 40), ZIndex = 8, Parent = touchPillParent })
+		b, words = Pack.button("dark", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 48), Size = UDim2.fromOffset(150, 44), ZIndex = 8, Parent = touchPillParent })
 	else
-		-- (owner, 2026-11-03: "move the Get out button, it's in the way") on the right, over the dial, its lights and
-		-- the car strip, under what stands below the map
+		-- (owner, 2026-11-03: "move the Get out button, it's in the way") at the bottom, left of the dial (and of the
+		-- nitro bottle under it), off the middle of the road
 		if not pcPills then
-			pcPills = Pack.scaled({ Name = "Pills", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -36, 1, -448), Size = UDim2.fromOffset(420, 110), Parent = gui })
+			pcPills = Pack.scaled({ Name = "Pills", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -352, 1, -108), Size = UDim2.fromOffset(420, 110), Parent = gui })
 		end
 		b = new("TextButton", { Name = name, AutoButtonColor = false, Text = "", BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 1, -line * 56), Size = UDim2.fromOffset(0, 48), ZIndex = 8, Parent = pcPills }, {
 			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }),
@@ -3213,7 +3225,7 @@ end
 showPopup = function(text: string, amount: number, color: Color3)
 	local holder = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
 	local main = label({ Text = text, TextSize = 34, Font = Enum.Font.GothamBlack, TextColor3 = color, Size = UDim2.new(1, 0, 0, 40), Parent = holder })
-	new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2, Transparency = 0.4, Parent = main })
+	local edge = new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 3 else 4, Parent = main })
 	local money = label({ Text = if amount > 0 then "+" .. formatCash(amount) else "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 28), Parent = holder })
 	money.Visible = amount > 0 -- (a popup with nothing paid: just the words)
 	-- (26 Nov) money in: the coin sound. Only money-coloured popups (pay, delivery, heist, paycheck): cut-ups are
@@ -3222,13 +3234,17 @@ showPopup = function(text: string, amount: number, color: Color3)
 		Audio.ui("Cash")
 		UI.shine(money, 0.12, 0.5)
 	end
-	new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 2, Transparency = 0.4, Parent = money })
+	local moneyEdge = new("UIStroke", { Color = Pack.INK, Thickness = 3, Parent = money })
 	main.TextSize = 50
 	tween(main, 0.25, { TextSize = 34 }, Enum.EasingStyle.Back)
 	tween(holder, 1.4, { Position = UDim2.fromScale(0.5, 0.1) }, Enum.EasingStyle.Quad)
 	task.delay(0.8, function()
-		tween(main, 0.6, { TextTransparency = 1 })
-		tween(money, 0.6, { TextTransparency = 1 })
+		for _, t in { main, money } do
+			tween(t, 0.6, { TextTransparency = 1 })
+		end
+		for _, s in { edge, moneyEdge } do
+			tween(s, 0.45, { Transparency = 1 })
+		end
 	end)
 	task.delay(1.5, function()
 		holder:Destroy()

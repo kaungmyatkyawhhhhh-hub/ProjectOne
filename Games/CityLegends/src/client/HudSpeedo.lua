@@ -86,7 +86,7 @@ local function buildNumbers()
 			BackgroundTransparency = 1,
 			FontFace = Pack.FONT,
 			Text = tostring(v),
-			TextSize = math.max(11, Pack.textSize(D * 16 / 208)),
+			TextSize = math.max(12, Pack.textSize(D * 16 / 208)),
 			TextColor3 = if v >= redline then RED else SPEED,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5 + math.cos(a) * 62 / 208, 0.5 + math.sin(a) * 62 / 208),
@@ -144,10 +144,10 @@ local function buildAnalogue(D: number)
 	end
 	aSpeed = word(54, 98, 7, { FontFace = Pack.FONT_WIDE })
 	aUnits = word(17, 132, 0, { TextColor3 = SPEED })
-	aUnits.TextSize = math.max(11, aUnits.TextSize)
+	aUnits.TextSize = math.max(12, aUnits.TextSize)
 	aGear = word(34, 170, 5, { FontFace = Pack.FONT_WIDE, TextColor3 = Pack.GOLD })
 	aTag = word(17, 170, 4, { TextColor3 = Pack.WHITE, Position = UDim2.fromScale(0.62, 174 / 208), Text = "M", Visible = false })
-	aTag.TextSize = math.max(11, aTag.TextSize)
+	aTag.TextSize = math.max(12, aTag.TextSize)
 end
 
 ---------------------------------------------------------------------
@@ -167,7 +167,7 @@ local function buildDigital(W: number, H: number)
 	dSpeed = Pack.text("0", H * 0.52, H * 0.09, { FontFace = Pack.FONT_WIDE, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.fromScale(0.26, 0.1), Size = UDim2.fromScale(0.46, 0.56), ZIndex = 3, Parent = digital })
 	dUnits = Pack.text("MPH", H * 0.17, 0, { TextColor3 = SPEED, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromScale(0.75, 0.34), Size = UDim2.fromScale(0.22, 0.24), ZIndex = 3, Parent = digital })
 	for _, t in { dTag, dUnits } do
-		t.TextSize = math.max(11, t.TextSize)
+		t.TextSize = math.max(12, t.TextSize)
 	end
 	local bar
 	bar, dFill = Pack.bar({ Position = UDim2.new(0, H * 0.12, 1, -H * 0.24), Size = UDim2.new(1, -H * 0.24, 0, H * 0.12), ZIndex = 2, Parent = digital }, Pack.K * 0.7)
@@ -248,6 +248,11 @@ function HudSpeedo.update(mph: number, gear: string, rpm: number, kmh: boolean, 
 		local t = tostring(math.min(vi, 999))
 		aSpeed.Text = t
 		dSpeed.Text = t
+		-- (three figures: a little smaller, clear of the dial's own numbers)
+		local size = Pack.textSize(analogue.Size.X.Offset * (if #t > 2 then 44 else 54) / 208)
+		if aSpeed.TextSize ~= size then
+			aSpeed.TextSize = size
+		end
 	end
 	local units = if launch then "LC" elseif kmh then "KM/H" else "MPH"
 	if units ~= lastUnits then
