@@ -2027,18 +2027,13 @@ function Traffic.update(dt: number)
 			end
 			target = math.min(top * (1 + 0.03 * math.sin(now * npc.wanderRate + npc.wanderPhase)), racerCap(npc, now))
 			if cop and copGoal then
-				-- (24 Dec) close to the wanted player it keeps their pace (in front: slower than them), never into them;
-				-- the player behind it on the other side of the road: a U-turn
+				-- (24 Dec) close to the wanted player it keeps their pace (in front: slower than them), never into them. A
+				-- player going the other way just goes by: no U-turn (most big roads have a median, it crawled along at
+				-- U-turn pace); Traffic.setPolice brings it up behind them again
 				local rel = (copGoal.pos - npc.pos) * Vector3.new(1, 0, 1)
-				local along = rel:Dot(npc.fwd)
-				if rel.Magnitude < 120 then
-					target = math.min(target, math.max(0, copGoal.vel:Dot(npc.fwd) + (along - 14) * 0.9))
-				elseif along < -40 and not npc.wantU and now - ((npc :: any).uTried or 0) > 15 then
-					-- (one try, then it drives on at speed: at a median it crawled at U-turn pace for good)
-					npc.wantU = RACE.UTurnTry;
-					(npc :: any).uTried = now
-				elseif along > 0 then
-					npc.wantU = nil
+				local pace = copGoal.vel:Dot(npc.fwd)
+				if rel.Magnitude < 120 and pace > -8 then
+					target = math.min(target, math.max(0, pace + (rel:Dot(npc.fwd) - 14) * 0.9))
 				end
 			end
 			if npc.wantU then
@@ -2474,10 +2469,11 @@ function Traffic.setPolice(count: number, goal: Vector3?, vel: Vector3?, topSps:
 		elseif i <= count and goal then
 			npc.racer = topSps
 			npc.maxSpeed = topSps or npc.maxSpeed
-			-- lost you (far off, going the wrong way, or stuck at a dead end): it comes round another corner, 12 s after the
-			-- last time at the earliest (a fast getaway shakes it off)
-			local wrongWay = away > 200 and npc.fwd:Dot(goal - npc.pos) < 0
-			if (away > 420 or npc.deadEnd or wrongWay) and not seen and os.clock() - ((npc :: any).placedAt or 0) > 12 then
+			-- going the wrong way: it comes up behind you again once it's out of view. Lost you (far off, or stuck at a dead
+			-- end): the same, 12 s after the last time at the earliest, so a fast getaway shakes it off
+			local since = os.clock() - ((npc :: any).placedAt or 0)
+			local wrongWay = away > 120 and npc.fwd:Dot(goal - npc.pos) < 0
+			if not seen and (if wrongWay then since > 3 else (away > 420 or npc.deadEnd) and since > 12) then
 				local seg, s = copSpot(goal, vel or Vector3.zero, npc)
 				if seg then
 					placeNpc(npc, seg, s)
