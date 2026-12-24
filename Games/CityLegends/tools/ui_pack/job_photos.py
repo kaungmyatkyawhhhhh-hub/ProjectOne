@@ -743,7 +743,7 @@ def job_police():
 
 
 def menu_garage():
-    at = [(0.15, 0, -38), (-2.05, 2.75, -38), (2.55, 2.75, -38)]
+    at = [(0.15, 0, -38), (-2.05, 2.75, -38), (3.45, 3.9, -38)]
     car('lambrini_svj', *at[0], (148, 153, 160), real=True)
     car('nisun_r34', *at[1], (42, 68, 98), real=True)
     car('bnw_330i_g20', *at[2], (104, 22, 30), real=True)
