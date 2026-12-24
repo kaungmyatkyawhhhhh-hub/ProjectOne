@@ -30,7 +30,7 @@ def floors():
         for r in L:
             if r[0] < x < r[1] and r[2] < z < r[3]: c = r[4]
         return c
-    m.sheet((X, 0, ZH0), (-1, 0, 0), (0, 0, 1), cuts(0, 2 * X, 4.4, [X - v for v in ex]), cuts(0, ZH1 - ZH0, 4.4, [v - ZH0 for v in ez]), lambda x, y: col(X - x, y + ZH0))
+    m.sheet((X, 0, ZH0), (-1, 0, 0), (0, 0, 1), cuts(0, 2 * X, 5.2, [X - v for v in ex]), cuts(0, ZH1 - ZH0, 5.2, [v - ZH0 for v in ez]), lambda x, y: col(X - x, y + ZH0))
     n = M('FloorLobby', 'granite'); n.sheet((X, 0, LZ0), (-1, 0, 0), (0, 0, 1), cuts(0, X - LX0, 2.4), cuts(0, LZ1 - LZ0, 2.4), (112, 100, 99))
     n.sheet((DOOR[1], 0, -41.2), (-1, 0, 0), (0, 0, 1), [0, 5, 10], [0, 1.6], (112, 100, 99))                 # the threshold in the street door
     for a, b in DOORS: n.sheet((b, 0, LZ1), (-1, 0, 0), (0, 0, 1), [0, (b - a) / 2, b - a], [0, 1.0], (112, 100, 99))
@@ -72,11 +72,11 @@ def panels():
     P = [(x, z) for x in (-30.6, -14.4, 0, 14.4, 30.6) for z in (-7.2, 7.2, 21.6, 36, 50.4)]
     for i, (x, z) in enumerate(P):
         x = round((x + X) / 3.6) * 3.6 - X + 1.8; z = round((z - ZH0) / 1.8) * 1.8 + ZH0 + .9
-        for a, b, c, d in ((x - 1.75, x + 1.75, z - .85, z + .85),): m.face([(a, HH - .07, c), (b, HH - .07, c), (b, HH - .07, d), (a, HH - .07, d)], (250, 246, 226)); u.box((a - .06, HH - .06, c - .06), (b + .06, HH, d + .06), (214, 216, 214), '+y')
+        for a, b, c, d in ((x - 1.75, x + 1.75, z - .85, z + .85),): m.face([(a, HH - .11, c), (b, HH - .11, c), (b, HH - .11, d), (a, HH - .11, d)], (250, 246, 226)); u.box((a - .06, HH - .06, c - .06), (b + .06, HH, d + .06), (214, 216, 214), '+y')
         if i % 2 == 0:                                     # an air grille beside every second one
             g = z + 3.6 if z < 45 else z - 3.6; u.box((x - .9, HH - .07, g - .9), (x + .9, HH, g + .9), (222, 224, 222), '+y-y'); u.pic([(x - .9, HH - .07, g - .9), (x + .9, HH - .07, g - .9), (x + .9, HH - .07, g + .9), (x - .9, HH - .07, g + .9)], 'grille')
     for x, z in ((3.8, -34), (10.9, -34), (24.7, -34), (31.7, -34), (38.8, -34), (3.8, -20.5), (10.9, -20.5), (17.7, -21), (24.7, -21), (31.7, -20.5), (38.8, -20.5)):
-        u.lathe((x, LH - .1, z), [(.34, .1), (.42, .0), (.36, -.02), (.3, .03)], 12, (226, 224, 218)); m.face([(x + math.cos(i * math.pi / 5) * .3, LH - .07, z + math.sin(i * math.pi / 5) * .3) for i in range(10)], (255, 238, 208))
+        u.lathe((x, LH - .1, z), [(.34, .1), (.42, .0), (.36, -.02), (.3, .03)], 8, (226, 224, 218)); m.face([(x + math.cos(i * math.pi / 5) * .3, LH - .07, z + math.sin(i * math.pi / 5) * .3) for i in range(10)], (255, 238, 208))
     return m, u
 
 
@@ -90,9 +90,10 @@ def joinery():
         m.solid(F, (a + b) / 2 + n / 2 + V((0, (y0 + y1) / 2, 0)), col)
     # hall: skirting, the brown line at the ceiling, wall piers with trims
     HW = [((X, ZH0), (X, ZH1), (-1, 0)), ((-X, ZH0), (-X, ZH1), (1, 0)), ((-X, ZH1), (X, ZH1), (0, -1))]; FR = [(-X, DOORS[0][0]), (DOORS[0][1], DOORS[1][0]), (DOORS[1][1], X)]
-    for a, b, n in HW: strip(a, b, 0, .42, .1, SKIRT, n); strip(a, b, HH - .4, HH - .01, .16, SKIRT, n)
-    for a, b in FR: strip((a, ZH0), (b, ZH0), 0, .42, .1, SKIRT, (0, 1))
-    strip((-X, ZH0), (X, ZH0), HH - .4, HH - .01, .16, SKIRT, (0, 1))
+    tuck = lambda p, d: (max(-X + d, min(X - d, p[0])), p[1])                 # the front and back strips stop at the side ones
+    for a, b, n in HW: f = (lambda p, d: p) if n[0] else tuck; strip(f(a, .1), f(b, .1), 0, .42, .1, SKIRT, n); strip(f(a, .16), f(b, .16), HH - .4, HH - .01, .16, SKIRT, n)
+    for a, b in FR: strip(tuck((a, ZH0), .1), tuck((b, ZH0), .1), 0, .42, .1, SKIRT, (0, 1))
+    strip(tuck((-X, ZH0), .16), tuck((X, ZH0), .16), HH - .4, HH - .01, .16, SKIRT, (0, 1))
     for s in (-1, 1):
         for z in (-4, 12, 28, 44, 60):
             for k in (-1, 1): strip((s * X, z + k * 1.15 - .15), (s * X, z + k * 1.15 + .15), .42, HH - .4, .42, (142, 82, 56), (-s, 0))
@@ -111,7 +112,7 @@ def joinery():
     for z in (0, 14, 28, 42, 56):
         for a, b in zip(xx, xx[1:]): beam((a + (1.82 if abs(a) == 21 else 0), z), (b - (1.82 if abs(b) == 21 else 0), z), 0)
     # lobby: skirting and door frames of dark metal
-    for a, b, n in (((X, LZ0), (X, LZ1), (-1, 0)), ((LX0, LZ0), (LX0, LZ1), (1, 0)), ((LX0, LZ0), (DOOR[0], LZ0), (0, 1)), ((DOOR[1], LZ0), (X, LZ0), (0, 1))): strip(a, b, 0, .4, .1, (128, 66, 50), n)
+    for a, b, n in (((X, LZ0), (X, LZ1), (-1, 0)), ((LX0, LZ0), (LX0, LZ1), (1, 0)), ((LX0 + .1, LZ0), (DOOR[0], LZ0), (0, 1)), ((DOOR[1], LZ0), (X - .1, LZ0), (0, 1))): strip(a, b, 0, .4, .1, (128, 66, 50), n)
     m.reg = None; z0, z1 = LZ1 - .42, LZ1 - .16; F = lambda x0, x1, y0, y1, zz0=z0, zz1=z1: m.box((x0, y0, zz0), (x1, y1, zz1), FRAME)
     LAT = []
     for lo, hi, (a, b) in ((LX0 + .02, MUR[0], DOORS[0]), (MUR[1], X - .02, DOORS[1])):
@@ -132,7 +133,7 @@ def joinery():
     # lobby side windows: lattice over curtains on the south wall (photo Jul 2024 shows them on the open side of the lobby)
     for z in (-34.6, -27.6, -20.6):
         x = X - .28; W_ = 2.6
-        for a, b, c, d in ((z - W_, z + W_, 2.2, 2.5), (z - W_, z + W_, 11.5, 11.8), (z - W_, z + W_, 8.0, 8.2), (z - W_, z - W_ + .25, 2.5, 11.5), (z + W_ - .25, z + W_, 2.5, 11.5), (z - .12, z + .12, 2.5, 8.0)): m.box((x, c, a), (X - .02, d, b), FRAME, '+x')
+        for a, b, c, d in ((z - W_, z + W_, 2.2, 2.5), (z - W_, z + W_, 11.5, 11.8), (z - W_ + .25, z + W_ - .25, 8.0, 8.2), (z - W_, z - W_ + .25, 2.5, 11.5), (z + W_ - .25, z + W_, 2.5, 11.5), (z - .12, z + .12, 2.5, 8.0)): m.box((x, c, a), (X - .02, d, b), FRAME, '+x')
         for a, b in ((z - W_ + .25, z - .12), (z + .12, z + W_ - .25)): m.tiled((X - .1, 2.5, a), (0, 0, 1), (0, 1, 0), b - a, 5.5, 'lattice', 1.9, 3.2, (255, 252, 240))
         m.tiled((X - .1, 8.2, z - W_ + .25), (0, 0, 1), (0, 1, 0), 2 * W_ - .5, 3.3, 'lattice', 1.9, 3.3, (255, 252, 240))
     return m
@@ -194,7 +195,7 @@ def lobby():
 
 
 def extinguisher(m, x, z, yaw):
-    m.M = at(x, z, yaw); m.lathe((0, 1.9, -.3), [(0, 0), (.24, 0), (.26, .08), (.26, 1.2), (.14, 1.42), (.08, 1.46), (0, 1.46)], 10, (196, 24, 28)); m.box((-.12, 3.36, -.42), (.12, 3.52, -.2), DARK); m.cyl((.1, 3.4, -.3), (.24, 2.2, -.42), .04, 5, DARK); m.face([(.16, 2.3, -.565), (-.16, 2.3, -.565), (-.16, 2.9, -.565), (.16, 2.9, -.565)], (236, 232, 220)); m.M = Matrix.Identity(4)
+    m.M = at(x, z, yaw); m.lathe((0, 1.9, -.3), [(0, 0), (.24, 0), (.26, .08), (.26, 1.2), (.14, 1.42), (.08, 1.46), (0, 1.46)], 10, (196, 24, 28)); m.box((-.12, 3.36, -.42), (.12, 3.52, -.2), DARK); m.cyl((.1, 3.4, -.3), (.24, 2.2, -.42), .04, 5, DARK); m.face([(.16, 2.3, -.615), (-.16, 2.3, -.615), (-.16, 2.9, -.615), (.16, 2.9, -.615)], (236, 232, 220)); m.M = Matrix.Identity(4)
 
 
 def dressing():
@@ -210,7 +211,7 @@ def dressing():
             q = p + V((w * .94, 0, (.5 if i % 2 == 0 else -.5))); a, b = p + V((.03, 0, 0)), q - V((.03, 0, 0)); nn = (b - a).cross(V((0, 1, 0))).normalized() * .05; up = V((0, 6.0, 0)); lo = V((0, .3, 0))
             for s, k in ((1, (a, b)), (-1, (b, a))): m.pic([k[0] + nn * s + lo, k[1] + nn * s + lo, k[1] + nn * s + up, k[0] + nn * s + up], 'cane')
             c = (120, 80, 48); m.face([a - nn + up, a + nn + up, b + nn + up, b - nn + up], c); m.face([a - nn + lo, a + nn + lo, a + nn + up, a - nn + up], c); m.face([b + nn + lo, b - nn + lo, b - nn + up, b + nn + up], c)
-            for e in (a, b): m.box((e.x - .06, 0, e.z - .06), (e.x + .06, .3, e.z + .06), c, '-y+y')
+            for e in ((a, b) if i == 0 else (b,)): m.box((e.x - .06, 0, e.z - .06), (e.x + .06, .3, e.z + .06), c, '-y+y')
             p = q
         m.M = Matrix.Identity(4)
     Zb = ZH1 - .02; flat(-7.4, Zb, 0, 3.6, .02, 7.6, .32, 'door', (110, 52, 36)); flat(7.4, Zb, 0, 3.6, .02, 7.6, .32, 'door', (110, 52, 36)); flat(-21, Zb, 0, 5.2, .02, 7.0, .5, 'cabinet', (100, 48, 34)); flat(21, Zb, 0, 5.2, .02, 7.0, .5, 'cabinet', (100, 48, 34))
@@ -230,7 +231,7 @@ def showpiece():
     m.drum(c, 3.5, 3.45, 0, .5, n, 'carve', 5, W_); m.drum(c, 3.45, 3.05, .5, .62, n, 'carve', 5, D_, (0, 0, 1, .1)); m.drum(c, 3.05, 2.95, .62, 2.3, n, 'carve', 5, W_); m.drum(c, 2.95, 3.3, 2.3, 2.5, n, 'carve', 5, D_, (0, 0, 1, .1)); m.drum(c, 3.3, 3.3, 2.5, 2.9, n, 'gilt', 5, WHITE); m.drum(c, 3.3, 2.6, 2.9, 2.95, n, 'gilt', 5, (200, 170, 120), (0, 0, 1, .1))
     m.lathe((c[0], 2.95, c[2]), [(2.6, 0), (2.62, .14), (2.45, .16), (2.45, -.05), (1.1, -.05), (.95, .75), (.55, 1.05), (0, 1.05)], n, [(214, 176, 92)] * 3 + [(40, 14, 22), (74, 16, 32), (88, 20, 38), (60, 12, 26)])
     m.box((c[0] - 1.3, 1.05, c[2] - 3.2), (c[0] + 1.3, 1.85, c[2] - 3.02), (120, 84, 40), '-z'); m.pic([(c[0] + 1.3, 1.05, c[2] - 3.2), (c[0] - 1.3, 1.05, c[2] - 3.2), (c[0] - 1.3, 1.85, c[2] - 3.2), (c[0] + 1.3, 1.85, c[2] - 3.2)], 'heart')
-    P = [(c[0] + 5.6 * math.sin(2 * math.pi * (i + .5) / 9 + math.pi), c[2] + 5.6 * math.cos(2 * math.pi * (i + .5) / 9 + math.pi)) for i in range(9)]; r = M('r'); [post(r, *p) for p in P]; [chain(r, P[i], P[i + 1], n=13) for i in range(8)]; return m.add(r)
+    P = [(c[0] + 5.6 * math.sin(2 * math.pi * (i + .5) / 9 + math.pi), c[2] + 5.6 * math.cos(2 * math.pi * (i + .5) / 9 + math.pi)) for i in range(9)]; r = M('r'); [post(r, *p) for p in P]; [chain(r, P[i], P[i + 1], n=9) for i in range(8)]; return m.add(r)
 
 
 def signs():

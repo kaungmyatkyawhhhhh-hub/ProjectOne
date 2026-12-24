@@ -50,7 +50,7 @@ def tray(m, c, yaw, w, d, name, tilt=.16, y=2.08):
 
 def lamp(m, x, y, z, lean=(0, 0)):
     """a small silver spot on the frame"""
-    a = V((lean[0], -1, lean[1])).normalized(); p = V((x, y, z)); m.cyl(p, p + a * .5, .1, 7, ALU, r1=.18); n = 7; u = a.orthogonal().normalized(); w = a.cross(u); q = p + a * .46
+    a = V((lean[0], -1, lean[1])).normalized(); p = V((x, y, z)); m.cyl(p, p + a * .5, .1, 6, ALU, '', r1=.18); n = 6; u = a.orthogonal().normalized(); w = a.cross(u); q = p + a * .46
     m.face([q + (u * math.cos(2 * math.pi * i / n) + w * math.sin(2 * math.pi * i / n)) * .16 for i in range(n)][::1], (255, 250, 236))
 
 
@@ -75,39 +75,42 @@ def stall():
     # posts, the frame above and its tubes
     P = inset(1.62); mid = (P[2] + P[3]) / 2
     for i, p in enumerate(P + [mid]):
-        z = p.z - (.12 if i in (0, 5) else 0); b.box((p.x - .08, 3.02, z - .08), (p.x + .08, 6.66, z + .08), ALU, '-y+y')
-        if i % 2 == 0: b.box((p.x - .087, 4.1, z - .087), (p.x + .087, 4.22, z + .087), DARK, '-y+y')
+        z = p.z - (.2 if i in (0, 5) else 0); b.box((p.x - .08, 3.02, z - .08), (p.x + .08, 6.66, z + .08), ALU, '-y+y')
+        if i % 2 == 0: b.box((p.x - .135, 4.1, z - .135), (p.x + .135, 4.24, z + .135), DARK)
     run(b, .95, 6.62, .95, 7.12, ALU); run(b, .95, 7.12, 1.12, 7.12, ALU); run(b, 1.12, 6.62, 1.12, 7.12, mul(ALU, .95), flip=True); run(b, 1.12, 6.62, .95, 6.62, mul(ALU, .85)); run(b, 1.12, 6.62, 1.7, 6.66, mul(ALU, .9), flip=True); run(b, 1.12, 7.0, 1.7, 7.0, ALU); run(b, 1.7, 6.66, 1.7, 7.0, ALU, flip=True)
     for i, f in ((0, 1), (5, -1)): p, q, r = inset(.95)[i], inset(1.12)[i], inset(1.7)[i]; k = [(p.x, 6.62, 4), (q.x, 6.62, 4), (q.x, 7.12, 4), (p.x, 7.12, 4)]; b.face(k if f > 0 else k[::-1], ALU); k = [(q.x, 6.63, 4), (r.x, 6.66, 4), (r.x, 7, 4), (q.x, 7, 4)]; b.face(k if f > 0 else k[::-1], ALU)
+    def tube(p, q, h):                                     # only the three sides one can see
+        d = (q - p).normalized(); e = d.cross(V((0, 1, 0))) * h / 2; y = V((0, h / 2, 0))
+        for a, c in ((-e + y, -e - y), (-e - y, e - y), (e - y, e + y)): F = [p + a, p + c, q + c, q + a]; f = (F[1] - F[0]).cross(F[2] - F[0]).dot(a + c) > 0; t.face(F if f else F[::-1], WHITE)
     T = inset(1.42)
     for i, (f0, f1) in ((0, (.06, .47)), (0, (.53, .94)), (1, (.15, .85)), (2, (.05, .47)), (2, (.53, .95)), (3, (.15, .85)), (4, (.06, .47)), (4, (.53, .94))):
-        p, q = T[i].lerp(T[i + 1], f0), T[i].lerp(T[i + 1], f1); p.y = q.y = 6.52; t.bar(p, q, .11, .11, WHITE)
-        for e in (p, q): d = (q - p).normalized() * (.03 if e is p else -.03); b.box((e.x - .09, 6.44, e.z - .09), (e.x + .09, 6.62, e.z + .09), (210, 212, 214), '+y')
+        p, q = T[i].lerp(T[i + 1], f0), T[i].lerp(T[i + 1], f1); p.y = q.y = 6.52; tube(p, q, .11)
+        for e in [e for e, f in ((p, f0), (q, f1)) if abs(f - .5) > .1]: d = (q - p).normalized() * (.03 if e is p else -.03); b.box((e.x - .11, 6.41, e.z - .11), (e.x + .11, 6.62, e.z + .11), (210, 212, 214), '+y')
     I = inset(.34)                                       # the light strip inside the top front edge of the glass
-    for i in (2,): p, q = I[i].lerp(I[i + 1], .02), I[i].lerp(I[i + 1], .98); p.y = q.y = 2.93; t.bar(p, q, .05, .05, WHITE)
-    for i in (0, 1, 3, 4): p, q = I[i].lerp(I[i + 1], .04), I[i].lerp(I[i + 1], .96); p.y = q.y = 2.93; t.bar(p, q, .05, .05, WHITE)
+    for i in (2,): p, q = I[i].lerp(I[i + 1], .02), I[i].lerp(I[i + 1], .98); p.y = q.y = 2.93; tube(p, q, .05)
+    for i in (0, 1, 3, 4): p, q = I[i].lerp(I[i + 1], .04), I[i].lerp(I[i + 1], .96); p.y = q.y = 2.93; tube(p, q, .05)
     for x, z, l in ((-3.9, -3.0, (0, -.1)), (3.9, -3.0, (0, -.1)), (-1.0, -3.0, (-.1, -.1)), (1.0, -3.0, (.1, -.1)), (-5.1, -1.6, (-.15, -.1)), (5.1, -1.6, (.15, -.1)), (-5.22, 1.6, (-.15, 0)), (5.22, 1.6, (.15, 0))): lamp(b, x, 6.63, z, l)
     # necklaces hung from the frame, front left and right and at the sides
     def strand(x, z, L, i, ax=(1, 0)):                     # one necklace: down on both sides, meeting in a small stone
         x0, y0, x1, y1 = reg('beads'); w = (x1 - x0) / 8; r = V((ax[0], 0, ax[1])); n = r.cross(V((0, 1, 0))); c = V((x, 0, z)); h = .055
         for k in (-1, 1):
-            P = [c + r * k * .11 + V((0, 6.6, 0)), c + r * k * .13 + V((0, 6.6 - L * .72, 0)), c + r * k * .02 + V((0, 6.6 - L, 0))]; f = [0, .72, 1]
+            P = [c + r * k * .09 + V((0, 6.6, 0)), c + r * k * .11 + V((0, 6.6 - L * .72, 0)), c + r * k * .058 + V((0, 6.6 - L, 0))]; f = [0, .72, 1]
             for j in (0, 1):
-                v0, v1 = y0 + (y1 - y0) * f[j] * L / 2.0, y0 + (y1 - y0) * f[j + 1] * L / 2.0; u0, u1 = x0 + w * i, x0 + w * (i + 1); O_ = [n * h, r * h, n * -h, r * -h]
-                for q in range(4):
-                    a, e = O_[q], O_[(q + 1) % 4]; F = [P[j + 1] + a, P[j + 1] + e, P[j] + e, P[j] + a]; N = [a, e, e, a]; o = (F[1] - F[0]).cross(F[3] - F[0]).dot(a + e) > 0; U = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]
+                v0, v1 = y0 + (y1 - y0) * f[j] * L / 2.0, y0 + (y1 - y0) * f[j + 1] * L / 2.0; u0, u1 = x0 + w * i, x0 + w * (i + 1); O_ = [n * h, r * h - n * h * .6, r * -h - n * h * .6]
+                for q in range(3):
+                    a, e = O_[q], O_[(q + 1) % 3]; F = [P[j + 1] + a, P[j + 1] + e, P[j] + e, P[j] + a]; N = [a, e, e, a]; o = (F[1] - F[0]).cross(F[3] - F[0]).dot(a + e) > 0; U = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]
                     b.face(F if o else F[::-1], WHITE, N if o else N[::-1], uv=U if o else U[::-1])
         c = c + V((0, 6.56 - L, 0)); b.solid([[c + r * .08 * p + V((0, .06, 0)), c + n * .05 * q, c + V((0, -.1, 0))] for p in (-1, 1) for q in (-1, 1)] + [[c + r * .08 * p + V((0, .06, 0)), c + n * .05 * q, c + V((0, .08, 0))] for p in (-1, 1) for q in (-1, 1)], c, GEMC[(i * 3) % 7])
     for k, (x, L, i) in enumerate(((-3.2, 1.7, 0), (-2.85, 1.45, 3), (-2.5, 1.75, 1), (-2.15, 1.35, 6), (2.0, 1.5, 2), (2.35, 1.8, 7), (2.7, 1.4, 4), (3.05, 1.65, 5), (3.4, 1.5, 3))): strand(x, -2.86, L, i)
     for x, s_ in ((-5.12, 1), (5.12, -1)):
-        for k, (z, L, i) in enumerate(((-.6, 1.5, 5), (-.2, 1.7, 1), (.2, 1.4, 3), (.6, 1.6, 0))): strand(x, z, L, i, (0, 1))
+        for k, (z, L, i) in enumerate(((-.45, 1.5, 5), (0, 1.7, 1), (.45, 1.4, 3))): strand(x, z, L, i, (0, 1))
     # the side counters are always full: trays and stands
     for sx in (-1, 1):
         for k, nme in enumerate(('trayB', 'trayD', 'trayC', 'trayA') if sx < 0 else ('trayA', 'trayC', 'trayB', 'trayD')): tray(b, (sx * 5.42, 3.05 - k * 1.42), -90 * sx, 1.3, 1.02, nme)
         tray(b, (sx * 4.72, -2.44), -45 * sx, 1.35, .95, 'trayD' if sx < 0 else 'trayA')
         bust(b, (sx * 4.72, 3.075, 2.7), -90 * sx, .92, (26, 25, 28), GEMC[1 if sx < 0 else 2]); bust(b, (sx * 4.95, 3.075, -.4), -80 * sx, .8, (238, 236, 230), GEMC[2 if sx < 0 else 0])
     # a roll of bracelets, left counter
-    b.cyl((-5.15, 3.36, .55), (-5.15, 3.36, 1.75), .17, 8, (40, 40, 44), '-+'); b.box((-5.3, 3.075, .7), (-5.0, 3.2, 1.6), DARK, '-y')
+    b.cyl((-5.15, 3.36, .55), (-5.15, 3.36, 1.75), .15, 6, (40, 40, 44), '-+'); b.box((-5.3, 3.075, .7), (-5.0, 3.2, 1.6), DARK, '-y')
     x0, y0, x1, y1 = reg('bracelets')
     for i in range(8):
         a0, a1 = 2 * math.pi * i / 8, 2 * math.pi * (i + 1) / 8; q = lambda a, z: V((-5.15 + math.cos(a) * .22, 3.36 + math.sin(a) * .22, z)); n = [V((math.cos(a), math.sin(a), 0)) for a in (a0, a1)]
@@ -116,7 +119,7 @@ def stall():
     for i in range(9): a = i * 2.4; r = .1 + .03 * (i % 3); c = V((5.2, 3.45, 1.5)); e = V((math.cos(a), 0, math.sin(a))); up = V((0, .62 + .1 * (i % 3), 0)); w = V((-e.z, 0, e.x)) * .07; q = [c, c + e * .2 + up * .55 + w, c + e * .42 + up, c + e * .2 + up * .55 - w]; b.face(q, (90, 158, 62)); b.face(q[::-1], (76, 140, 54))
     # the sign board (its front with the name is laid by the room: Signs)
     b.box((-2.25, 6.72, -3.3), (2.25, 8.0, -3.12), ALU, '-z')
-    for x in (-1.9, 1.9): b.box((x - .05, 7.0, -3.12), (x + .05, 7.1, -3.0), ALU, '-z+z')
+    for x in (-1.9, 1.9): b.box((x - .05, 6.86, -3.12), (x + .05, 6.96, -3.05), ALU, '-z+z')
     return b, s, g, t, stones('A'), stones('B')
 
 
@@ -137,11 +140,11 @@ def stones(kind):
             if abs(x) > .2: ringbox(m, x, -3.62, GEMC[(k * 3) % 7], k)
         for x, c in ((-4.0, 2), (4.0, 1)): bust(m, (x, 2.36, -2.55), 0, .56, (240, 238, 232), GEMC[c])
     else:
-        for k in range(9): x = -3.9 + k * .975; bust(m, (x, 2.055, -3.2 + (.18 if k % 2 else -.05)), rnd.uniform(-9, 9), .86, (240, 238, 232) if k % 3 else (28, 27, 30), GEMC[(k * 2 + 1) % 7])
+        for k in range(8): x = -3.85 + k * 1.1; bust(m, (x, 2.055, -3.2 + (.18 if k % 2 else -.05)), rnd.uniform(-9, 9), .86, (240, 238, 232) if k % 3 else (28, 27, 30), GEMC[(k * 2 + 1) % 7])
         for x, n in ((-2.9, 'trayC'), (0, 'trayB'), (2.9, 'trayD')): tray(m, (x, -2.6), 0, 1.9, .5, n, .2)
-        for k in range(14):
-            x = -3.95 + k * .6
-            if abs(x) > .2: ringbox(m, x, -3.72, GEMC[(k * 5 + 1) % 7], k)
+        for k in range(12):
+            x = -3.9 + k * .71
+            if abs(x) > .2: ringbox(m, x, -3.62, GEMC[(k * 5 + 1) % 7], k)
     return m
 
 
@@ -168,16 +171,16 @@ def mosaic(h=13.2):
 
 def stool():
     """round visitor stool: pink seat, black legs and foot ring (photo Jul 2024)"""
-    m = M('Stool'); K = (30, 30, 34); m.lathe((0, 0, 0), [(0, 1.98), (.56, 1.98), (.64, 2.06), (.62, 2.2), (.45, 2.26), (0, 2.27)], 12, [(60, 24, 40)] + [(178, 46, 104)] * 4); m.cyl((0, .55, 0), (0, 1.98, 0), .09, 6, K)
+    m = M('Stool'); K = (30, 30, 34); m.lathe((0, 0, 0), [(0, 1.98), (.56, 1.98), (.64, 2.06), (.62, 2.2), (.45, 2.26), (0, 2.27)], 10, [(60, 24, 40)] + [(178, 46, 104)] * 4); m.cyl((0, .55, 0), (0, 1.98, 0), .09, 6, K)
     for i in range(4): a = math.pi / 4 + i * math.pi / 2; c, s = math.cos(a), math.sin(a); m.cyl((c * .66, 0, s * .66), (c * .62, .5, s * .62), .045, 5, K); m.cyl((c * .62, .5, s * .62), (c * .06, .72, s * .06), .045, 5, K)
-    m.ring((0, .5, 0), (0, 1, 0), .62, .04, 12, 4, K); return m
+    m.ring((0, .5, 0), (0, 1, 0), .62, .04, 10, 3, K); return m
 
 
 POST = [(.31, .07), (.17, .22), (.1, .3), (.14, .62), (.085, .8), (.085, 1.36), (.145, 1.5), (.085, 1.64), (.085, 2.3), (.14, 2.44), (.09, 2.56), (.125, 2.66), (0, 2.92)]
-def post(m, x, z): m.lathe((x, 0, z), [(.31, 0)] + POST, 7, [mul(REDW, .75)] * 2 + [REDW, mul(REDW, 1.15)] * 5 + [REDW])
-def chain(m, a, b, y=2.42, sag=.75, n=11):
-    a, b = V((a[0], y, a[1])), V((b[0], y, b[1])); P = [a.lerp(b, i / n) - V((0, sag * 4 * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]
-    for i, (p, q) in enumerate(zip(P, P[1:])): d = (q - p) * .12; m.bar(p - d, q + d, .1 if i % 2 else .035, .035 if i % 2 else .1, (204, 186, 128))
+def post(m, x, z): m.lathe((x, 0, z), [(.31, 0)] + POST, 6, [mul(REDW, .75)] * 2 + [REDW, mul(REDW, 1.15)] * 5 + [REDW])
+def chain(m, a, b, y=2.42, sag=.75, n=9):
+    a, b = V((a[0], y, a[1])), V((b[0], y, b[1])); d = (b - a).normalized() * .1; a, b = a + d, b - d; P = [a.lerp(b, i / n) - V((0, sag * 4 * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]
+    for i, (p, q) in enumerate(zip(P, P[1:])): m.bar(p, q, .1 if i % 2 else .035, .035 if i % 2 else .1, (204, 186, 128))
 def ropes(P, closed=False):
     m = M('Ropes')
     for p in P: post(m, *p)
@@ -188,7 +191,7 @@ def ropes(P, closed=False):
 
 def statue():
     """bronze lady with a bowl at each side of the mural (photo Jul 2024)"""
-    m = M('Statue'); C = (84, 66, 56); n = 12
+    m = M('Statue'); C = (84, 66, 56); n = 10
     def loft(R, c=C):
         P = [[V((x + math.cos(2 * math.pi * i / n) * a, y, z + math.sin(2 * math.pi * i / n) * b)) for i in range(n)] for y, x, z, a, b in R]
         for k in range(len(R) - 1):
