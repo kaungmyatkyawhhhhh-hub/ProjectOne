@@ -9,10 +9,12 @@
 	    client does this, so everyone sees everyone's look.
 	  * the tuning screen: stop in the tuning bay and the action pill says CUSTOMISE (Y). The camera
 	    circles the car, every pick shows on the car at once, the total is worked out per change
-	    and by the car's tier, BUY saves it (CustomsCall), CLOSE puts the saved look back.
-	  * (2026-11-03, car levels) the looks can be paid with the car's Car Points too (BUY CP:
-	    Config.CarLevels.LookCp per change), and PERFORMANCE PARTS opens the car's parts screen
-	    (CarUpgrades, through UI.onUpgrade)
+	    and by the car's tier, BUY saves it (CustomsCall), the X puts the saved look back.
+	  * (2026-11-03, car levels) the looks can be paid with the car's Car Points too (the second BUY:
+	    Config.CarLevels.LookCp per change)
+	  * (24 Dec) a window of PackKit on the right: six tabs down its left side, each with its price, one page at a
+	    time, RESET / BUY with CP / BUY under it. Beside the car: PERFORMANCE PARTS (the car's parts screen, through
+	    UI.onUpgrade) and NUMBER PLATES (PlateClient)
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -31,6 +33,8 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 
 local CustomsClient = {}
@@ -439,8 +443,16 @@ local function new(className: string, props: { [string]: any }, parent: Instance
 	return o
 end
 
-local function corner(parent: Instance, r: number)
-	new("UICorner", { CornerRadius = UDim.new(0, r) }, parent)
+-- the sizes are the phone's px; a PC draws them 1.85 times as big
+local function q(n: number): number
+	return if Pack.phone then n else math.floor(n * 1.85 + 0.5)
+end
+
+-- a round spot (the colour wheel's knob and its shade)
+local function disc(size: UDim2, color: Color3, parent: Instance): any
+	local f = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = size, BackgroundColor3 = color, BorderSizePixel = 0 }, parent)
+	new("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+	return f
 end
 
 local function close()
@@ -548,52 +560,48 @@ local function open()
 	local bringBack = Pack.alone()
 	local screen = new("ScreenGui", { Name = "LegendsCustoms", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
-	win = Pack.sheet(screen, string.upper(CU.Name), "Drag to turn the car", 430, if UI.isTouch then 370 else 600, 76, function()
+	win = Pack.open(screen, string.upper(CU.Name), function()
+		Audio.click()
 		finish()
-	end)
+	end, { w = q(440), h = if Pack.phone then 352 else 770 }, { Accent = "grey", Icon = "wheel" })
 	Pack.side(win) -- (drag beside the window: the car turns)
-	local panel, carName = win.card, win.sub
-	local list = new("ScrollingFrame", {
-		Position = UDim2.fromOffset(18, 76),
-		Size = UDim2.new(1, -36, 1, -164),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		CanvasSize = UDim2.new(),
-	}, panel)
-	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, list)
-	local order = 0
-
-	-- footer: the total, BUY, RESET, CLOSE
-	local total = new("TextLabel", {
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 20, 1, -60),
-		Size = UDim2.new(1, -40, 0, 22),
-		Font = Enum.Font.GothamBlack,
-		TextSize = 16,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Theme.Money,
-	}, panel)
-	local function button(text: string, x: number, w: number, color: Color3, textColor: Color3): TextButton
-		local b = new("TextButton", {
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(x, if x == 0 then 18 else 4, 1, -14),
-			Size = UDim2.new(w, -22, 0, 42),
-			BackgroundColor3 = color,
-			Font = Enum.Font.GothamBlack,
-			Text = text,
-			TextSize = 15,
-			TextColor3 = textColor,
-			AutoButtonColor = true,
-		}, panel)
-		corner(b, 2)
-		return b
+	local GREY = Color3.fromRGB(196, 201, 207)
+	local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+	-- one line of the kit's letters in the box x, y, w, h, smaller instead of cut
+	local function line(parent: Instance, words: string, size: number, x: number, y: number, w: number, h: number, props: { [string]: any }?): any
+		local t = Pack.text(words, size, 0, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+		for k, v in props or {} do
+			t[k] = v
+		end
+		Pack.fitLine(t, function()
+			return Pack.textSize(size)
+		end, if Pack.phone then 9.5 else 14)
+		return t
 	end
-	local buyBtn = button("BUY $", 0, 0.38, Theme.Money, Theme.Background)
-	local cpBtn = button("BUY CP", 0.38, 0.33, Theme.Accent2, Theme.Background)
-	local resetBtn = button("RESET", 0.71, 0.29, Theme.PanelLight, Theme.Text)
+	-- what you can pay with, at the right of the title bar
+	local barH = win.bar.Size.Y.Offset
+	local right = math.floor(barH * 1.24)
+	local cashW = math.min(win.frame.Size.X.Offset - win.free - right, q(180))
+	line(win.frame, money(cash), q(16), 0, 0, cashW, q(21), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, q(4)) })
+	line(win.frame, cp .. " CP", q(12), 0, 0, cashW, q(15), { Name = "CarPoints", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, q(25)) })
+
+	-- beside the car: its parts and its number plate, screens of their own
+	local links = Pack.scaled({ Name = "Links", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(16), 1, -q(12)), Size = UDim2.fromOffset(q(186), q(122)), ZIndex = 2, Parent = win.back })
+	line(links, "Drag to turn the car", q(13), 0, 0, q(186), q(20))
+	MarketKit.button(links, 0, q(24), q(186), q(46), { fb = q(14) }, "dark", "PERFORMANCE PARTS  ›", "", function()
+		if UI.onUpgrade then
+			UI.onUpgrade(carId)
+		end
+	end)
+	MarketKit.button(links, 0, q(76), q(186), q(46), { fb = q(14) }, "dark", Strings.get("plates.customsButton"), "", function()
+		require(script.Parent:WaitForChild("PlateClient")).open()
+	end)
+
+	local W, H = win.w, win.h
+	local gap, footH, railW = q(8), q(46), q(88)
+	local x0 = railW + gap
+	local CW, CH = W - x0, H - footH - gap
+	local page = new("Frame", { Name = "Tab", BackgroundTransparency = 1, Position = UDim2.fromOffset(x0, 0), Size = UDim2.fromOffset(CW, CH), ZIndex = 2 }, win.page)
 
 	local function cost(): number
 		local sum = 0
@@ -614,117 +622,104 @@ local function open()
 		end
 		return sum
 	end
-	local refreshers: { () -> () } = {}
-	local function changed()
+	local refreshers: { () -> () } = {} -- (of the page that is open)
+	local buy: (string) -> ()
+	local changed: () -> ()
+	-- under the page: back to what it was, pay with the car's points, pay with money (the green one)
+	local resetW, cpW = q(66), q(98)
+	local buyW = CW - resetW - cpW - 2 * q(6)
+	local resetBtn = MarketKit.button(win.page, x0, H - footH, resetW, footH, { fb = q(13) }, "off", "RESET", "", function()
+		look = copy(saved)
+		changed()
+	end)
+	local cpBtn = MarketKit.button(win.page, x0 + resetW + q(6), H - footH, cpW, footH, { fb = q(15) }, "off", "BUY", "", function()
+		buy("cp")
+	end)
+	local buyBtn = MarketKit.button(win.page, W - buyW, H - footH, buyW, footH, { fb = q(15) }, "off", "BUY", "", function()
+		buy("cash")
+	end)
+	Pack.shine(buyBtn.b)
+	changed = function()
 		preview[car] = look
 		refresh(car)
 		local c = cost()
 		local n = cpCost()
-		total.Text = if c > 0 then string.format("TOTAL  %s  or  %d CP  (you have %d CP)", money(c), n, cp) else "NO CHANGES   ·   " .. cp .. " CP"
-		total.TextColor3 = if c > cash and n > cp then Theme.Danger else Theme.Money
+		local some = c > 0
+		resetBtn.set(if some then "dark" else "off")
+		cpBtn.set(if some and n <= cp then "dark" else "off", nil, n .. " CP")
+		buyBtn.set(if some and c <= cash then "gold" else "off", if some then "BUY" else "NO CHANGES", if some then money(c) else "")
+		cpBtn.small.TextColor3 = if n > cp then Theme.Danger else Pack.WHITE
+		buyBtn.small.TextColor3 = if c > cash then Theme.Danger else Pack.WHITE
+		local light = buyBtn.b:FindFirstChild("Shine")
+		if light then
+			light.Visible = some and c <= cash
+		end
 		for _, f in refreshers do
 			f()
 		end
 	end
 
-	local function section(title: string, price: number?): Frame
-		order += 1
-		local f = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order }, list)
-		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, f)
-		new("TextLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 0, 18),
-			Font = Enum.Font.GothamBlack,
-			Text = title .. (if price then "   " .. money(price * mult) else ""),
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = Theme.SubText,
-			LayoutOrder = 0,
-		}, f)
+	-- the picked one: an outline and a soft glow
+	local function pickedMark(parent: any, fill: number): any
+		local f = new("Frame", { Name = "Picked", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = fill, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 4 }, parent)
+		new("UIStroke", { Color = Pack.PICKED, Thickness = q(2), LineJoinMode = Enum.LineJoinMode.Miter }, f)
+		local glow = new("Frame", { Name = "Glow", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, f)
+		new("UIStroke", { Color = Pack.PICKED, Transparency = 0.65, Thickness = q(4), LineJoinMode = Enum.LineJoinMode.Round }, glow)
 		return f
 	end
-	-- a wrap of choices; isOn tells which one is picked
-	local function choices(parent: Frame, items: { { label: string?, color: Color3?, pick: () -> (), isOn: () -> boolean } })
-		local grid = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1 }, parent)
-		new("UIGridLayout", { CellSize = UDim2.fromOffset(if items[1] and items[1].label then 84 else 42, 40), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
-		for k, it in items do
-			local b = new("TextButton", {
-				LayoutOrder = k,
-				BackgroundColor3 = it.color or Theme.PanelLight,
-				Font = Enum.Font.GothamBold,
-				Text = it.label or "",
-				TextSize = 12,
-				TextColor3 = Theme.Text,
-				AutoButtonColor = true,
-			}, grid)
-			corner(b, 2)
-			local st = new("UIStroke", { Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
-			local function show()
-				local on = it.isOn()
-				st.Color = if on then Theme.Accent else Theme.Stroke
-				st.Transparency = if on then 0 else 0.4
+	local function choice(b: any, art: any, fill: number, isOn: () -> boolean, pick: () -> ())
+		local mark: any = nil
+		table.insert(refreshers, function()
+			local on = isOn()
+			if on and not mark then
+				mark = pickedMark(art, fill)
+			elseif mark then
+				mark.Visible = on
 			end
-			table.insert(refreshers, show)
-			b.Activated:Connect(function()
-				it.pick()
-				changed()
-			end)
-		end
-	end
-	local function paletteItems(key: string, withNone: string?): { any }
-		local items = {}
-		if withNone then
-			table.insert(items, { label = withNone, pick = function()
-				look[key] = nil
-			end, isOn = function()
-				return look[key] == nil
-			end })
-		end
-		for _, c in CU.Palette do
-			local v = { c[2], c[3], c[4] }
-			table.insert(items, { color = Color3.fromRGB(c[2], c[3], c[4]), pick = function()
-				look[key] = { v[1], v[2], v[3] }
-			end, isOn = function()
-				return same(look[key], v)
-			end })
-		end
-		return items
-	end
-	-- a slider 0..1 (hue / saturation / brightness of a custom paint)
-	local function slider(parent: Frame, label: string, get: () -> number, set: (number) -> ())
-		local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = 2 }, parent)
-		new("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(0, 52, 1, 0), Font = Enum.Font.GothamBold, Text = label, TextSize = 12, TextColor3 = Theme.SubText }, row)
-		local track = new("Frame", { Position = UDim2.new(0, 58, 0.5, -4), Size = UDim2.new(1, -66, 0, 8), BackgroundColor3 = Theme.PanelLight }, row)
-		corner(track, 4)
-		local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(get(), 0.5), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = Theme.Text }, track)
-		corner(knob, 8)
-		Pack.drag(track, function(p: Vector2)
-			set(math.clamp((p.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1))
+		end)
+		b.Activated:Connect(function()
+			Audio.click()
+			pick()
 			changed()
 		end)
-		table.insert(refreshers, function()
-			knob.Position = UDim2.fromScale(get(), 0.5)
-		end)
 	end
-
-	-- the car's performance parts: their own screen (CarUpgrades)
-	order += 1
-	local partsBtn = new("TextButton", {
-		LayoutOrder = order,
-		Size = UDim2.new(1, -6, 0, 44),
-		BackgroundColor3 = Theme.PanelLight,
-		Font = Enum.Font.GothamBlack,
-		Text = "PERFORMANCE PARTS  ›",
-		TextSize = 15,
-		TextColor3 = Theme.Accent2,
-		AutoButtonColor = true,
-	}, list)
-	corner(partsBtn, 2)
-	partsBtn.Activated:Connect(function()
-		if UI.onUpgrade then
-			UI.onUpgrade(carId)
+	-- a colour to pick: the colour itself under the kit's glass (the finger's area is the whole cell)
+	local function swatch(parent: Instance, x: number, y: number, w: number, h: number, color: Color3, isOn: () -> boolean, pick: () -> ())
+		local b = new("ImageButton", { Name = "Colour", BackgroundTransparency = 1, AutoButtonColor = false, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 2 }, parent)
+		local e = q(3)
+		local art = new("Frame", { Name = "Art", BackgroundColor3 = color, BorderSizePixel = 0, Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e), ZIndex = 2 }, b)
+		Pack.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.35, Size = UDim2.fromScale(1, 1), Parent = art })
+		Pack.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = art })
+		choice(b, art, 1, isOn, pick)
+	end
+	-- a dark tile with a word; draw(tile, side): what stands left of the word, in a square of that size
+	local function tile(parent: Instance, x: number, y: number, w: number, h: number, words: string, isOn: () -> boolean, pick: () -> (), draw: ((any, number) -> ())?)
+		local e = q(2)
+		local b = Pack.piece("tile", nil, { Name = words, Position = UDim2.fromOffset(x + e, y + e), Size = UDim2.fromOffset(w - 2 * e, h - 2 * e), ZIndex = 2, Parent = parent }, "ImageButton")
+		local pad = q(6)
+		local side = h - 2 * e - 2 * pad
+		if draw then
+			local box = new("Frame", { Name = "Sample", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad, pad), Size = UDim2.fromOffset(side, side), ZIndex = 3 }, b)
+			draw(box, side)
 		end
-	end)
+		local tx = if draw then pad + side + q(8) else pad
+		line(b, words, q(14), tx, 0, w - 2 * e - tx - pad, h - 2 * e, { FontFace = Pack.FONT, TextXAlignment = if draw then LEFT else Enum.TextXAlignment.Center })
+		choice(b, b, 0.84, isOn, pick)
+	end
+	-- a small sample of paint or glass, drawn with one fade
+	local function sample(box: any, fade: ColorSequence, turn: number)
+		local f = new("Frame", { BackgroundColor3 = Pack.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 3 }, box)
+		new("UIGradient", { Color = fade, Rotation = turn }, f)
+		Pack.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = f })
+	end
+	local function stops(...): ColorSequence
+		local keys = {}
+		local list = { ... }
+		for k = 1, #list, 2 do
+			table.insert(keys, ColorSequenceKeypoint.new(list[k], list[k + 1]))
+		end
+		return ColorSequence.new(keys)
+	end
 
 	-- a colour of the look (paint / accent) as hue, saturation, brightness, and setting it back
 	local function hsvOf(key: string): (number, number, number)
@@ -737,178 +732,231 @@ local function open()
 		look[key] = { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
 	end
 	-- (owner, 2026-12-07: "make it so that u can choose ur own color in the colorwheel") a colour wheel: drag on it for
-	-- the hue (round) and the strength (middle = white, rim = full colour); the BRIGHT slider under it; a swatch and the
-	-- colour's code beside it. The wheel picture: tools/ui_art/colour_wheel.py (hue as Color3.fromHSV: 0 = red at the
-	-- right, counter-clockwise)
-	local function colourWheel(parent: Frame, key: string)
-		local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 132), LayoutOrder = 2 }, parent)
-		local disc = new("ImageButton", {
-			Size = UDim2.fromOffset(128, 128),
-			Position = UDim2.fromOffset(2, 2),
-			BackgroundTransparency = 1,
-			Image = WHEEL_IMAGE,
-			AutoButtonColor = false,
-		}, row)
-		local shade = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Active = false }, disc)
-		corner(shade, 64)
-		local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), BackgroundTransparency = 1 }, disc)
-		corner(knob, 8)
-		new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2.5 }, knob)
-		local inner = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(10, 10), BackgroundTransparency = 1 }, knob)
-		corner(inner, 5)
-		new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0.3 }, inner)
-		local swatch = new("Frame", { Position = UDim2.new(0, 144, 0, 18), Size = UDim2.new(1, -150, 0, 52), BackgroundColor3 = Theme.PanelLight }, row)
-		corner(swatch, 2)
-		new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, swatch)
-		local code = new("TextLabel", {
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 144, 0, 78),
-			Size = UDim2.new(1, -150, 0, 20),
-			Font = Enum.Font.GothamBold,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = Theme.SubText,
-		}, row)
-		new("TextLabel", {
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 144, 0, 100),
-			Size = UDim2.new(1, -150, 0, 18),
-			Font = Enum.Font.Gotham,
-			Text = "Drag on the wheel",
-			TextSize = 12,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = Theme.SubText,
-		}, row)
-		local function at(pos: Vector2)
-			local c = disc.AbsolutePosition + disc.AbsoluteSize / 2
-			local d = pos - c
-			local r = disc.AbsoluteSize.X / 2 - 2
-			local h = (math.atan2(-d.Y, d.X) / (2 * math.pi)) % 1
-			local sat = math.clamp(d.Magnitude / math.max(1, r), 0, 1)
+	-- the hue (round) and the strength (middle = white, rim = full colour); under it a bar from black to that colour for
+	-- how bright it is, and the colour's name. The wheel picture: tools/ui_art/colour_wheel.py (hue as Color3.fromHSV:
+	-- 0 = red at the right, counter-clockwise)
+	local function colourWheel(key: string, x: number, w: number)
+		local d = math.min(w, CH - q(74))
+		local wheel = new("ImageButton", { Name = "Wheel", Size = UDim2.fromOffset(d, d), Position = UDim2.fromOffset(x + (w - d) / 2, 0), BackgroundTransparency = 1, Image = WHEEL_IMAGE, AutoButtonColor = false, ZIndex = 2 }, page)
+		local shade = disc(UDim2.fromScale(1, 1), Color3.new(0, 0, 0), wheel)
+		shade.BackgroundTransparency = 1
+		local knob = disc(UDim2.fromOffset(q(22), q(22)), Color3.new(0, 0, 0), wheel)
+		knob.BackgroundTransparency = 0.45
+		knob.ZIndex = 2
+		disc(UDim2.fromOffset(q(19), q(19)), Pack.WHITE, knob)
+		local inner = disc(UDim2.fromOffset(q(13), q(13)), Pack.WHITE, knob)
+		inner.ZIndex = 2
+		Pack.drag(wheel, function(pos: Vector2)
+			local c = wheel.AbsolutePosition + wheel.AbsoluteSize / 2
+			local dv = pos - c
+			local r = wheel.AbsoluteSize.X / 2 - 2
+			local h = (math.atan2(-dv.Y, dv.X) / (2 * math.pi)) % 1
+			local sat = math.clamp(dv.Magnitude / math.max(1, r), 0, 1)
 			local _, _, v = hsvOf(key)
 			if look[key] == nil then
 				v = 1 -- (stock paint: start at full brightness)
 			end
 			setHsvOf(key, h, sat, v)
 			changed()
-		end
-		Pack.drag(disc, at)
+		end)
+		-- (the finger's area is higher than the bar)
+		local slide = new("ImageButton", { Name = "Bright", BackgroundTransparency = 1, AutoButtonColor = false, Position = UDim2.fromOffset(x + q(6), d + q(4)), Size = UDim2.fromOffset(w - q(12), q(46)), ZIndex = 2 }, page)
+		local _, ramp = Pack.bar({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, q(14)), Parent = slide })
+		ramp.Size = UDim2.fromScale(1, 1)
+		local fade = ramp:FindFirstChildOfClass("UIGradient")
+		fade.Rotation = 0
+		local grip = Pack.piece("pick", nil, { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(15), q(30)), ZIndex = 3, Parent = slide })
+		Pack.drag(slide, function(pos: Vector2)
+			setHsvOf(key, nil, nil, math.clamp((pos.X - slide.AbsolutePosition.X) / math.max(1, slide.AbsoluteSize.X), 0, 1))
+			changed()
+		end)
+		local name = line(page, "", q(13), x, d + q(52), w, q(20), { Name = "ColourName" })
 		table.insert(refreshers, function()
 			local c = rgb(look[key])
+			local h, sat, v = hsvOf(key)
+			knob.Visible = c ~= nil
+			shade.BackgroundTransparency = if c then math.clamp(v, 0, 1) else 1 -- (the wheel darkens with the bar)
+			fade.Color = ColorSequence.new(Color3.new(0, 0, 0), if c then Color3.fromHSV(h, sat, 1) else GREY)
+			grip.Position = UDim2.fromScale(if c then v else 1, 0.5)
+			local words = ""
 			if c then
-				local h, sat, v = c:ToHSV()
 				local a = h * 2 * math.pi
-				knob.Position = UDim2.new(0.5 + math.cos(a) * sat * 0.48, 0, 0.5 - math.sin(a) * sat * 0.48, 0)
-				knob.Visible = true
-				shade.BackgroundTransparency = math.clamp(v, 0, 1) -- the wheel darkens with BRIGHT
-				swatch.BackgroundColor3 = c
-				code.Text = string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
-			else
-				knob.Visible = false
-				shade.BackgroundTransparency = 1
-				swatch.BackgroundColor3 = Theme.PanelLight
-				code.Text = "STOCK"
+				knob.Position = UDim2.fromScale(0.5 + math.cos(a) * sat * 0.48, 0.5 - math.sin(a) * sat * 0.48)
+				inner.BackgroundColor3 = c
+				words = string.format("#%02X%02X%02X", look[key][1], look[key][2], look[key][3])
+				for _, p in CU.Palette do
+					if same(look[key], { p[2], p[3], p[4] }) then
+						words = p[1]
+					end
+				end
 			end
-		end)
-		slider(parent, "BRIGHT", function()
-			local _, _, v = hsvOf(key)
-			return v
-		end, function(f)
-			setHsvOf(key, nil, nil, f)
+			name.Text = words
 		end)
 	end
 
-	-- PAINT: palette, then your own colour on the wheel
-	local paintSec = section("PAINT", CU.Prices.paint)
-	choices(paintSec, paletteItems("paint", "STOCK"))
-	colourWheel(paintSec, "paint")
-
-	local finishSec = section("FINISH", CU.Prices.finish)
-	local finishItems = {}
-	local finishes = { { "STOCK", nil }, { "GLOSS", "gloss" }, { "MATTE", "matte" }, { "METALLIC", "metallic" } }
-	if CarFinish.hasPaint(carId) then
-		table.insert(finishes, 3, { "SATIN", "satin" }) -- (2026-11-06: the new models)
+	-- PAINT and 2ND COLOUR: the ready colours at the left, your own on the wheel at the right
+	local function colourPage(key: string)
+		local cell, cols = q(46), 4
+		local listW = cols * cell + q(6)
+		local top = q(46)
+		local list = new("ScrollingFrame", { Name = "Colours", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromOffset(listW, CH), CanvasSize = UDim2.fromOffset(0, top + math.ceil(#CU.Palette / cols) * cell), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = q(4), ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 2 }, page)
+		tile(list, q(1), 0, cols * cell - q(2), top, "STOCK", function()
+			return look[key] == nil
+		end, function()
+			look[key] = nil
+		end)
+		for k, c in CU.Palette do
+			local v = { c[2], c[3], c[4] }
+			local row = (k - 1) // cols
+			swatch(list, (k - 1) % cols * cell, top + row * cell, cell, cell, Color3.fromRGB(v[1], v[2], v[3]), function()
+				return same(look[key], v)
+			end, function()
+				look[key] = { v[1], v[2], v[3] }
+			end)
+			if same(look[key], v) then
+				list.CanvasPosition = Vector2.new(0, math.max(0, (top + (row + 1.5) * cell - CH) * win.scale.Scale)) -- (the colour it has is in sight)
+			end
+		end
+		colourWheel(key, listW + q(6), CW - listW - q(6))
 	end
-	for _, f in finishes do
-		local id = f[2]
-		table.insert(finishItems, { label = f[1], pick = function()
-			look.finish = id
-		end, isOn = function()
-			return look.finish == id
-		end })
+
+	-- a column of tiles over the whole page: { word, is it the picked one, pick it, its sample }
+	local function rows(items: { any })
+		local h = math.min(q(56), math.floor(CH / #items))
+		for k, it in items do
+			tile(page, 0, (k - 1) * h, CW, h, it[1], it[2], it[3], it[4])
+		end
 	end
-	choices(finishSec, finishItems)
-
-	local accentSec = section("SECOND COLOUR", CU.Prices.accent)
-	choices(accentSec, paletteItems("accent", "STOCK"))
-	colourWheel(accentSec, "accent")
-
-	local tintItems = {}
-	for k, name in { "NONE", "LIGHT", "DARK", "LIMO" } do
-		local level = k - 1
-		table.insert(tintItems, { label = name, pick = function()
-			look.tint = if level > 0 then level else nil
-		end, isOn = function()
-			return (look.tint or 0) == level
-		end })
+	local function finishPage()
+		local c = rgb(look.paint) or Color3.fromRGB(150, 156, 164)
+		local light, dark = c:Lerp(Pack.WHITE, 0.75), c:Lerp(Pack.INK, 0.5)
+		local FADE: { [string]: { any } } = {
+			gloss = { stops(0, light, 0.34, c:Lerp(Pack.WHITE, 0.25), 0.36, c, 1, dark), 70 },
+			satin = { stops(0, c:Lerp(Pack.WHITE, 0.3), 1, c:Lerp(Pack.INK, 0.2)), 70 },
+			matte = { stops(0, c, 1, c), 0 },
+			metallic = { stops(0, dark, 0.3, c, 0.45, light, 0.6, c, 1, dark), 45 },
+		}
+		local finishes = { { "STOCK", nil }, { "GLOSS", "gloss" }, { "MATTE", "matte" }, { "METALLIC", "metallic" } }
+		if CarFinish.hasPaint(carId) then
+			table.insert(finishes, 3, { "SATIN", "satin" }) -- (2026-11-06: the new models)
+		end
+		local items = {}
+		for _, f in finishes do
+			local id = f[2]
+			table.insert(items, { f[1], function()
+				return look.finish == id
+			end, function()
+				look.finish = id
+			end, function(box: any, side: number)
+				if id then
+					sample(box, FADE[id][1], FADE[id][2])
+				else
+					Pack.icon("cars", side * 0.86, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = box })
+				end
+			end })
+		end
+		rows(items)
 	end
-	choices(section("WINDOW TINT", CU.Prices.tint), tintItems)
-
-	local glowItems = { { label = "OFF", pick = function()
-		look.glow = nil
-	end, isOn = function()
-		return look.glow == nil
-	end } }
-	for _, c in { { 0, 200, 255 }, { 140, 60, 255 }, { 255, 40, 60 }, { 40, 255, 120 }, { 255, 255, 255 }, { 255, 70, 170 }, { 255, 140, 30 }, { 40, 90, 255 } } do
-		table.insert(glowItems, { color = Color3.fromRGB(c[1], c[2], c[3]), pick = function()
-			look.glow = { c[1], c[2], c[3] }
-		end, isOn = function()
-			return same(look.glow, c)
-		end })
+	local function tintPage()
+		local items = {}
+		for k, name in { "NONE", "LIGHT", "DARK", "LIMO" } do
+			local level = k - 1
+			table.insert(items, { name, function()
+				return (look.tint or 0) == level
+			end, function()
+				look.tint = if level > 0 then level else nil
+			end, function(box: any)
+				-- (the street through that window)
+				local t = (CU.TintLevels[k] or 0) * 0.92
+				sample(box, stops(0, Color3.fromRGB(186, 210, 226):Lerp(Pack.INK, t), 0.55, Color3.fromRGB(226, 232, 234):Lerp(Pack.INK, t), 0.57, Color3.fromRGB(92, 104, 96):Lerp(Pack.INK, t), 1, Color3.fromRGB(70, 74, 78):Lerp(Pack.INK, t)), 90)
+			end })
+		end
+		rows(items)
 	end
-	choices(section("UNDERGLOW", CU.Prices.glow), glowItems)
-
-	local rimItems = { { label = "STOCK", pick = function()
-		look.rim = nil
-	end, isOn = function()
-		return look.rim == nil
-	end } }
-	for _, c in { { 200, 204, 210 }, { 20, 20, 22 }, { 70, 74, 80 }, { 200, 160, 70 }, { 160, 100, 60 }, { 236, 236, 232 }, { 176, 16, 20 }, { 24, 70, 160 } } do
-		table.insert(rimItems, { color = Color3.fromRGB(c[1], c[2], c[3]), pick = function()
-			look.rim = { c[1], c[2], c[3] }
-		end, isOn = function()
-			return same(look.rim, c)
-		end })
+	-- colours in rows of `cols` from cell `from` on
+	local function colours(key: string, list: { any }, y: number, cols: number, h: number, from: number)
+		local w = math.floor(CW / cols)
+		for k, c in list do
+			local at = from + k - 1
+			swatch(page, at % cols * w, y + at // cols * h, w, h, Color3.fromRGB(c[1], c[2], c[3]), function()
+				return same(look[key], c)
+			end, function()
+				look[key] = { c[1], c[2], c[3] }
+			end)
+		end
 	end
-	choices(section("RIMS", CU.Prices.rim), rimItems)
-
-	local headItems = {}
-	for _, h in { { "WHITE", nil }, { "WARM", "warm" }, { "ICE", "ice" } } do
-		local id = h[2]
-		table.insert(headItems, { label = h[1], pick = function()
-			look.head = id
-		end, isOn = function()
-			return look.head == id
-		end })
+	local function rimPage()
+		tile(page, q(1), 0, math.floor(CW / 4) * 4 - q(2), q(48), "STOCK", function()
+			return look.rim == nil
+		end, function()
+			look.rim = nil
+		end)
+		colours("rim", { { 200, 204, 210 }, { 20, 20, 22 }, { 70, 74, 80 }, { 200, 160, 70 }, { 160, 100, 60 }, { 236, 236, 232 }, { 176, 16, 20 }, { 24, 70, 160 } }, q(48), 4, q(66), 0)
 	end
-	choices(section("HEADLIGHTS", CU.Prices.head), headItems)
+	local function lightsPage()
+		local function heading(words: string, price: number, y: number)
+			line(page, words, q(13.5), q(2), y, CW * 0.65, q(20), { Name = "Heading", FontFace = Pack.FONT, TextXAlignment = LEFT })
+			line(page, money(price * mult), q(12.5), CW * 0.67, y, CW * 0.33 - q(4), q(20), { Name = "Price", TextColor3 = Pack.MONEY, TextXAlignment = RIGHT })
+		end
+		heading("HEADLIGHTS", CU.Prices.head, 0)
+		local w = math.floor(CW / 3)
+		for k, h in { { "WHITE", nil, "white" }, { "WARM", "warm", "warm" }, { "ICE", "ice", "ice" } } do
+			local id = h[2]
+			local c = CU.Headlights[h[3] :: string]
+			tile(page, (k - 1) * w, q(22), w, q(48), h[1] :: string, function()
+				return look.head == id
+			end, function()
+				look.head = id
+			end, function(box: any, side: number)
+				Pack.icon("light", side * 0.86, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Color3.fromRGB(c[1], c[2], c[3]), ZIndex = 3, Parent = box })
+			end)
+		end
+		heading("UNDERGLOW", CU.Prices.glow, q(80))
+		local cw = math.floor(CW / 5)
+		tile(page, 0, q(102), cw, q(48), "OFF", function()
+			return look.glow == nil
+		end, function()
+			look.glow = nil
+		end)
+		colours("glow", { { 0, 200, 255 }, { 140, 60, 255 }, { 255, 40, 60 }, { 40, 255, 120 }, { 255, 255, 255 }, { 255, 70, 170 }, { 255, 140, 30 }, { 40, 90, 255 } }, q(102), 5, q(48), 1)
+	end
 
-	-- (2026-11-19) number plates: their own screen (PlateClient; fancy numbers at the Plate Office)
-	order += 1
-	local plateBtn = new("TextButton", {
-		LayoutOrder = order,
-		Size = UDim2.new(1, -6, 0, 44),
-		BackgroundColor3 = Theme.PanelLight,
-		Font = Enum.Font.GothamBlack,
-		Text = Strings.get("plates.customsButton"),
-		TextSize = 15,
-		TextColor3 = Theme.Accent2,
-		AutoButtonColor = true,
-	}, list)
-	corner(plateBtn, 2)
-	plateBtn.Activated:Connect(function()
-		require(script.Parent:WaitForChild("PlateClient")).open()
-	end)
+	-- the tabs down the left side, each with what a change costs on this car
+	local PAGES = {
+		{ "PAINT", CU.Prices.paint, function()
+			colourPage("paint")
+		end },
+		{ "FINISH", CU.Prices.finish, finishPage },
+		{ "2ND COLOUR", CU.Prices.accent, function()
+			colourPage("accent")
+		end },
+		{ "TINT", CU.Prices.tint, tintPage },
+		{ "RIMS", CU.Prices.rim, rimPage },
+		{ "LIGHTS", nil, lightsPage },
+	}
+	local tabs: { any } = {}
+	local shown = 0
+	local function show(n: number)
+		if n == shown then
+			return
+		end
+		shown = n
+		table.clear(refreshers)
+		page:ClearAllChildren()
+		for k, t in tabs do
+			t.set(if k == n then "pick" else "dark")
+			t.small.TextColor3 = if k == n then Pack.WHITE else Pack.MONEY
+		end
+		PAGES[n][3]()
+		changed()
+	end
+	local tabGap = q(3)
+	local tabH = (H - (#PAGES - 1) * tabGap) / #PAGES
+	for k, p in PAGES do
+		tabs[k] = MarketKit.button(win.page, 0, (k - 1) * (tabH + tabGap), railW, tabH, { fb = q(13.5) }, "dark", p[1], if p[2] then money(p[2] * mult) else "", function()
+			show(k)
+		end)
+	end
 
 	local busy = false
 	local finished = false
@@ -935,7 +983,7 @@ local function open()
 		bringBack()
 		close()
 	end
-	local function buy(pay: string)
+	buy = function(pay: string)
 		if busy then
 			return
 		end
@@ -961,17 +1009,7 @@ local function open()
 			UI.toast(if type(result) == "table" and result.message then result.message else "Couldn't save that", Theme.Warning)
 		end
 	end
-	buyBtn.Activated:Connect(function()
-		buy("cash")
-	end)
-	cpBtn.Activated:Connect(function()
-		buy("cp")
-	end)
-	resetBtn.Activated:Connect(function()
-		look = copy(saved)
-		changed()
-	end)
-	changed()
+	show(1)
 end
 
 -- (the dealer menu paints its preview car in the colour picked before buying)

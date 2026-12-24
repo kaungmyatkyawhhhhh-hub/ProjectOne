@@ -40,9 +40,36 @@ RAWS = ('astin_dbx audy_r8 audy_r8_4s audy_r8_lw bentlee_bentayga bentlee_contgt
 SRC = {i: (f, i) for f, ids in PACKS.items() for i in ids.split()}
 SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 
-# per car: paint = its paint material (regex, when it is not called paint), hide = parts to leave out, front = '+y' ... where the nose
-# points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length)
-CARS = {}
+# per car: paint = its paint material (regex, when it is not called paint), nopaint = not these, pix = a paint that is only a colour in a
+# picture ({material: {rgb, tol, no = boxes that are not paint, add = boxes that are (of 1024)}}), hide = parts to leave out, front = '+y' ...
+# where the nose points in the file, mat = material looks {regex: {input: value}}, up = lift of the ground (metres at 4.4 m length),
+# uvcut = faces that read a box of a picture (material, box of 1024), cut = loose pieces wholly inside a box of the photo (material, x0, y0, x1, y1
+# in the 1400 x 800 photo), inpaint = boxes of the photo painted out
+CARS = {
+    'audy_r8': dict(paint=r'^phong1($|\.)'),
+    'bentlee_contgt': dict(paint='(?!)', pix={'mm_ext1': dict(rgb=(109, 109, 117), tol=0.05)}),
+    'bentz_gls': dict(paint=r'gls_paint\.0'),
+    'bentz_s680': dict(paint='Mphong4SG1'),
+    'bentz_sls': dict(paint='BlackSeries_Base'),
+    'bugotti_chiron': dict(paint='(?!)', pix={'ChironMI_1245063001_014': dict(rgb=(0, 85, 168))}),
+    'bugotti_veyron': dict(paint='(?!)', pix={r'^body($|\.)': dict(rgb=(62, 0, 0), dark=0.5)}),
+    'dearb_focus_rs': dict(paint='(?!)', pix={'ChangeB_Decals_Paint1|ChangeB_Paint1': dict(rgb=(0, 98, 209))}),
+    'ferrara_458spider': dict(paint=r'^Fphong1SG1'),
+    'ferrara_599': dict(paint='Fphong4SG1'),
+    'lambrini_lp560': dict(paint='MMAT__Base1'),
+    'lambrini_lp570': dict(paint='SLMI_1288050001_002'),
+    'lambrini_lp640': dict(paint=r'^material($|\.)'),
+    'lambrini_svj63': dict(paint='MAIN_PINT'),
+    'mclaran_12c': dict(paint='Fphong5SG1'),
+    'nisun_350z': dict(paint='mm_ext1'),
+    'pleiad_gc8': dict(paint='(?!)', pix={'gc8_ext': dict(rgb=(0, 91, 176), no=[(440, 0, 650, 280), (650, 0, 822, 84), (636, 90, 678, 178), (868, 393, 937, 452), (808, 84, 1022, 122)])},
+                       uvcut=[('gc8_grid', 0, 0, 1024, 354), ('gc8_grid', 690, 300, 1024, 578)]),
+    # the two stripes and the wing's white top go with the paint, as in the game
+    'ronin_cp9a_champ': dict(paint='(?!)', pix={'champ_ext': dict(rgb=(200, 36, 36), no=[(845, 990, 945, 1024), (688, 207, 805, 252)],
+                                                                 add=[(100, 330, 910, 382), (100, 438, 268, 472), (100, 738, 268, 766), (100, 822, 910, 874), (305, 472, 400, 730)])},
+                             uvcut=[('champ_grid|misc', 632, 688, 1024, 1024)]),
+    'toyoka_chaser': dict(paint='Meshesdoor1'),
+}
 PROVE = [(200, 30, 36), (20, 21, 24), (40, 90, 160)]
 THETA = 38.0  # the camera stands this far round from the nose, on the car's right side (nose to the right of the photo, as starter.png)
 
@@ -76,7 +103,8 @@ def in_blender(jobs, quick, colour):
         ms = []
         for o in cars:
             mats = [s.material.name for s in o.material_slots if s.material]
-            if not keep.search(o.name) and (hide.search(o.name) or (mats and all(hide.search(m) and not keep.search(m) for m in mats))):
+            named = hide.search(o.name) and not (mats and all(re.search(r'rim|paint|plastic|chassis|mirror|window|lamp|light|_grid', m, re.I) for m in mats))  # (a wheel can be called RimBadge)
+            if not keep.search(o.name) and (named or (mats and all(hide.search(m) and not keep.search(m) for m in mats))):
                 o.hide_render = True
                 print('HID', cid, o.name, mats)
             else:
@@ -114,6 +142,8 @@ def in_blender(jobs, quick, colour):
         print('BOX', cid, [round(v, 2) for v in hi - lo], len(ms))
         paints = looks(cid, k, ms)
         studio(k, lo, hi)
+        bpy.context.view_layer.update()
+        cut(cid, k, ms)
         r = sc.render
         what = [('w', (1, 1, 1)), ('b', (0, 0, 0))] if not colour else [('c' + '_'.join(map(str, colour)), [((v / 255 + 0.055) / 1.055) ** 2.4 if v > 10 else v / 3294.6 for v in colour])]
         for tag, rgb in what:
@@ -153,6 +183,8 @@ def in_blender(jobs, quick, colour):
             m[y0 * h // 1024:y1 * h // 1024, x0 * w // 1024:x1 * w // 1024] = 0
         lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
         shade = np.clip(v / ref.max(), 0, 1) ** 1.5
+        for x0, y0, x1, y1 in pix.get('add', []):
+            shade[y0 * h // 1024:y1 * h // 1024, x0 * w // 1024:x1 * w // 1024] = 1
 
         def image(rgb):
             q = bpy.data.images.new('pix', w, h, float_buffer=True); q.colorspace_settings.name = 'Non-Color'
@@ -174,6 +206,57 @@ def in_blender(jobs, quick, colour):
             i[key].default_value = val
         o = t.nodes.new('ShaderNodeOutputAOV'); o.name = 'paint'; t.links.new(sep.outputs[1], o.inputs['Value'])
         return mul.inputs[2]
+
+    def cut(cid, k, ms):
+        """marks that are their own faces: by the part of the picture they read (uvcut) or by where they stand in the photo (cut)"""
+        import bmesh
+        import numpy as np
+        V = np.array(bpy.context.scene.camera.matrix_world.inverted())
+        for q in k.get('uvcut', []) + k.get('cut', []):
+            uvs = q in k.get('uvcut', [])
+            x0, y0, x1, y1 = q[1:]
+            for o in ms:
+                slots = {i for i, s in enumerate(o.material_slots) if s.material and re.search(q[0], s.material.name, re.I)}
+                if not slots:
+                    continue
+                me = o.data
+                if uvs:
+                    if not me.uv_layers.active:
+                        continue
+                    u = me.uv_layers.active.data
+                    kill = []
+                    for f in me.polygons:
+                        a = sum((u[l].uv for l in f.loop_indices), Vector((0, 0))) / f.loop_total
+                        if f.material_index in slots and x0 <= a.x % 1 * 1024 <= x1 and y0 <= (1 - a.y % 1) * 1024 <= y1:
+                            kill.append(f.index)
+                else:
+                    n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co)
+                    P = np.c_[co.reshape(-1, 3), np.ones(n)] @ np.array(o.matrix_world).T
+                    c = P @ V.T
+                    px = 700 + c[:, 0] / -c[:, 2] * 50 / 36 * 1400; py = 400 - c[:, 1] / -c[:, 2] * 50 / 36 * 1400
+                    inside = (px >= x0) & (px <= x1) & (py >= y0) & (py <= y1)
+                    if not inside.any():
+                        continue
+                    key = np.unique(np.round(P[:, :3], 4), axis=0, return_inverse=True)[1].reshape(-1)
+                    par = np.arange(key.max() + 1)
+
+                    def top(x):
+                        while par[x] != x:
+                            par[x] = par[par[x]]; x = par[x]
+                        return x
+                    for e in me.edges:
+                        a, b = top(key[e.vertices[0]]), top(key[e.vertices[1]])
+                        if a != b:
+                            par[a] = b
+                    root = np.array([top(x) for x in key])
+                    out = set(root[~inside])
+                    kill = [f.index for f in me.polygons if f.material_index in slots and root[f.vertices[0]] not in out]
+                if kill:
+                    if me.users > 1:
+                        me = o.data = me.copy()
+                    b = bmesh.new(); b.from_mesh(me); b.faces.ensure_lookup_table()
+                    bmesh.ops.delete(b, geom=[b.faces[i] for i in kill], context='FACES'); b.to_mesh(me); b.free()
+                    print('CUT', cid, o.name, len(kill), 'faces')
 
     def looks(cid, k, ms):
         """the paint, the glass and the lamps' lenses the way the studio wants them; gives back the paint's shaders"""

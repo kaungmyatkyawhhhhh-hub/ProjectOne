@@ -283,9 +283,17 @@ function HudSpeedo.update(mph: number, gear: string, rpm: number, kmh: boolean, 
 		lastLit = lit
 		if style == "Analogue" then
 			local a = A0 + lit
-			goldLFade.Rotation = (math.min(a, 270) + 90) % 360
-			goldL.Visible = lit > 0.5
-			goldR.Visible = a > 270
+			local left = (math.min(a, 270) + 90) % 360
+			if goldLFade.Rotation ~= left then
+				goldLFade.Rotation = left
+			end
+			-- (most frames the needle only moves inside one half: the pictures themselves are left alone)
+			if goldL.Visible ~= (lit > 0.5) then
+				goldL.Visible = lit > 0.5
+			end
+			if goldR.Visible ~= (a > 270) then
+				goldR.Visible = a > 270
+			end
 			if a > 270 then
 				goldRFade.Rotation = (a + 90) % 360
 			end

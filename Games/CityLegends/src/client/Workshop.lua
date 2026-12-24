@@ -224,11 +224,12 @@ local function showMsg(text: string, color: Color3?)
 	end
 	m.Text = text
 	m.TextColor3 = color or WHITE
-	m.Parent.Visible = true
+	local line = m.Parent -- (kept: the screen may be shut before the message goes)
+	line.Visible = true
 	ui.msgPlate()
 	task.delay(2.5, function()
 		if m.Text == text then
-			m.Parent.Visible = false
+			line.Visible = false
 		end
 	end)
 end

@@ -74,7 +74,7 @@ local function placeReward()
 	local two = text.AbsoluteSize.Y > 0 and text.TextBounds.Y > text.AbsoluteSize.Y * 0.62
 	local y = (if two then 2 else 1) * LINE + (if UI.isTouch then 2 else 4)
 	sub.Position = UDim2.fromOffset(0, y)
-	t.Size = UDim2.new(1, 0, 0, y + (if UI.isTouch then 22 else 38))
+	t.Size = UDim2.new(1, 0, 0, y + (if UI.isTouch then 26 else 38)) -- (phones: a finger high)
 end
 
 local function buildTracker()

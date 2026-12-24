@@ -54,7 +54,8 @@ local lobbyRace: ActivityData.Race? = nil
 local lobbyStartsAt = 0
 local racers = 1
 local duel: { finish: Vector3, vs: string }? = nil
-local duelPill: TextButton? = nil
+local duelPill: any = nil
+local duelWord: any = nil
 local duelTarget: Player? = nil
 local askFrame: Frame? = nil
 
@@ -134,7 +135,7 @@ local function buildWorld()
 	for _, d in ActivityData.dispatch do
 		local p = ring(d.pos - Vector3.new(0, Config.City.CurbHeight, 0), Color3.fromRGB(40, 150, 255), 24)
 		p.Transparency = 1 -- (owner, 2026-11-21: "remove the delivery job blue neon circle area"): sign only
-		billboard(p, "DELIVERY JOBS", d.name .. " · stop here", Color3.fromRGB(90, 180, 255))
+		billboard(p, "DELIVERY JOBS", d.name .. " · stop here", Pack.WHITE)
 		-- (27 Nov, owner: "the delivery job beam are annoying ... make it show for only that specific job") hidden
 		-- unless your job is Delivery (JobsClient calls Activities.showDispatch)
 		local bb = p:FindFirstChildOfClass("BillboardGui")
@@ -169,6 +170,7 @@ local function buildHud()
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 11
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
 	-- (24 Dec) outlined words under the round map, right-aligned like the goal it stands in for: what, the time, what counts
 	local touch = UI.isTouch
@@ -220,8 +222,10 @@ local function buildHud()
 	bigInk = big:FindFirstChildOfClass("UIStroke") :: UIStroke
 	bigPop = Instance.new("UIScale")
 	bigPop.Parent = big
-	-- the way to the next point: the kit's arrow
-	arrow = Pack.icon("up", if touch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.ACCENTS.cyan, Visible = false, Parent = gui })
+	-- the way to the next point: the kit's arrow, white on a dark one a little bigger (seen on a white sky too)
+	local size = if touch then 32 else 54
+	arrow = Pack.icon("up", size * 1.34, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.INK, ImageTransparency = 0.25, Visible = false, Parent = gui })
+	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = arrow })
 end
 
 local function flashBig(text: string, color: Color3, seconds: number)
@@ -533,7 +537,7 @@ local function startJob(which: number)
 		cpNow.CFrame = CFrame.new(drop.pos + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		cpNow.Color = Color3.fromRGB(60, 160, 255)
 		cpNow.Transparency = 0.72
-		flashBig("DELIVER", Color3.fromRGB(90, 180, 255), 1.2)
+		flashBig("DELIVER", Pack.WHITE, 1.2)
 	end)
 end
 
@@ -606,10 +610,10 @@ local function showAsk(from: string, seconds: number)
 	if askFrame then
 		askFrame:Destroy()
 	end
-	-- (24 Dec) the kit's tile and buttons; the driver's own name, never cut
+	-- (24 Dec) the kit's tile and buttons; the driver's own name, never cut; a line that runs out with the time
 	local touch = UI.isTouch
-	local mid, w = Pack.mid(if touch then 340 else 620)
-	local h, btn = if touch then 104 else 186, if touch then 40 else 72
+	local mid, w = Pack.mid(if touch then 300 else 560)
+	local h, btn = if touch then 96 else 180, if touch then 38 else 68
 	local f: any = Pack.scaled({ Name = "DuelCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 10 else 190), Size = UDim2.fromOffset(w, h), ZIndex = 30, Parent = gui }) -- (a phone: the free place between the tiles and the map)
 	askFrame = f
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 30, Active = true, Parent = f })
@@ -619,9 +623,13 @@ local function showAsk(from: string, seconds: number)
 			return Pack.textSize(size)
 		end, 9)
 	end
-	words("RACE CHALLENGE", if touch then 7 else 14, if touch then 18 else 32, if touch then 13 else 24, 0, Color3.fromRGB(200, 205, 218))
-	words(string.upper(from) .. " WANTS TO RACE YOU", if touch then 25 else 48, if touch then 24 else 44, if touch then 17 else 32, if touch then 4 else 7, Pack.WHITE)
-	local pad = if touch then 10 else 18
+	words("RACE CHALLENGE", if touch then 6 else 14, if touch then 16 else 30, if touch then 12 else 22, 0, Color3.fromRGB(200, 205, 218))
+	words(string.upper(from), if touch then 21 else 42, if touch then 24 else 44, if touch then 19 else 36, if touch then 4 else 7, Pack.WHITE)
+	local pad = if touch then 8 else 16
+	local _, left = Pack.bar({ Position = UDim2.fromOffset(pad, if touch then 45 else 87), Size = UDim2.new(1, -pad * 2, 0, if touch then 3 else 5), ZIndex = 31, Parent = f })
+	left.ZIndex = 32
+	left.Size = UDim2.fromScale(1, 1)
+	TweenService:Create(left, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(0, 1) }):Play()
 	local yes = Pack.button("green", "ACCEPT", if touch then 17 else 32, { Name = "Accept", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, pad, 1, -pad), Size = UDim2.new(0.5, -pad * 1.5, 0, btn), ZIndex = 31, Parent = f })
 	local no = Pack.button("red", "NO", if touch then 17 else 32, { Name = "No", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -pad, 1, -pad), Size = UDim2.new(0.5, -pad * 1.5, 0, btn), ZIndex = 31, Parent = f })
 	yes.Activated:Connect(Audio.click)
@@ -694,19 +702,28 @@ local function challenge()
 end
 
 local function buildDuelPill()
-	local kit = UI.kit
-	local b: TextButton = kit.button("", Theme.Money, {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -112),
-		Size = if UI.isTouch then UDim2.fromOffset(210, 40) else UDim2.fromOffset(360, 48),
-		TextSize = if UI.isTouch then 14 else 20,
-		TextColor3 = Pack.WHITE,
-		Visible = false,
-		ZIndex = 12,
+	-- (24 Dec) a small dark button with the flag, at the left edge between the level bar and the steering arrows: in the
+	-- middle it lay over your own car and the road
+	local touch = UI.isTouch
+	local at = Pack.scaled({
+		Name = "DuelAt",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = if touch then UDim2.new(0, 14, 1, -98) else UDim2.new(0, 36, 1, -36),
+		Size = if touch then UDim2.fromOffset(196, 38) else UDim2.fromOffset(400, 64),
 		Parent = gui,
 	})
+	local b: any, word: any = Pack.button("dark", "", if touch then 13 else 22, { Name = "Duel", Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 12, Parent = at })
+	local side = if touch then 36 else 62
+	Pack.icon("flag", side * 0.56, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, side / 2, 0.47, 0), ZIndex = 13, Parent = b })
+	word.Position = UDim2.fromOffset(side, 0)
+	word.Size = UDim2.new(1, -side - 8, 1, 0)
+	word.TextXAlignment = Enum.TextXAlignment.Left
+	word.TextTruncate = Enum.TextTruncate.AtEnd
+	Pack.fitLine(word, function()
+		return Pack.textSize(if touch then 13 else 22)
+	end, 9.5)
 	b.Activated:Connect(challenge)
-	duelPill = b
+	duelPill, duelWord = b, word
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and input.KeyCode == Enum.KeyCode.U and b.Visible then
 			challenge()
@@ -775,7 +792,7 @@ local function update(dt: number)
 		duelTarget = who
 		duelPill.Visible = who ~= nil
 		if who then
-			duelPill.Text = (if UI.isTouch then "RACE " else "U   RACE ") .. string.upper(who.DisplayName)
+			duelWord.Text = (if UI.isTouch then "RACE " else "U   RACE ") .. string.upper(who.DisplayName)
 		end
 	end
 	if state == "lobby" then
@@ -1000,9 +1017,9 @@ function Activities.init()
 	refreshLabels()
 	RunService.Heartbeat:Connect(function(dt)
 		update(dt)
-		-- (24 Dec) this screen lies over the windows: the arrow and the time step aside while one is open
-		-- (another player's race question stays: it runs out)
-		gui.Enabled = askFrame ~= nil or not (UI.modalOpen or Pack.isUp())
+		-- (24 Dec) this screen lies over the windows: all of it steps aside while one is open (another player's race
+		-- question too: it runs out by itself)
+		gui.Enabled = not (UI.modalOpen or Pack.isUp())
 	end)
 end
 

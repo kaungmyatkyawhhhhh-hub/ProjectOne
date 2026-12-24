@@ -232,7 +232,7 @@ local function hero(f, crate, w, y, tall)
 	local k = tall / BOX.h
 	local paint = K.CRATE[crate]
 	local light = paint[2]:Lerp(K.WHITE, 0.25)
-	new("ImageLabel", { Name = "Halo", BackgroundTransparency = 1, Image = K.HALO, ImageColor3 = light, ImageTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w / 2, y + tall * 0.48), Size = UDim2.fromOffset(tall * 2.5, tall * 1.9), ZIndex = 2, Parent = f })
+	new("ImageLabel", { Name = "Halo", BackgroundTransparency = 1, Image = K.HALO, ImageColor3 = light, ImageTransparency = 0.05, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w / 2, y + tall * 0.48), Size = UDim2.fromOffset(tall * 3.2, tall * 2.4), ZIndex = 2, Parent = f })
 	local pic = K.art(crate, { ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w / 2 + (256 - BOX.midX) * k, y + (166 - BOX.top) * k), Size = UDim2.fromOffset(512 * k, 332 * k), ZIndex = 3, Parent = f })
 	Pack.float(pic, if win.v.phone then 3 else 6)
 	return pic
@@ -259,7 +259,6 @@ local function crateCard(body, crate, x, w, h, shine)
 	local oddsW = math.max(v.bh * 1.15, 44)
 	local tx = iw - oddsW - v.g
 	K.text(f, S.get("crate.name." .. crate), v.fn, v.p, y, tx, v.fn * 1.25, { FontFace = K.HEAVY, ZIndex = 5 })
-	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y + v.fn * 1.25, tx, v.fs * 1.4, { TextColor3 = K.hex("#e4e8f1"), ZIndex = 5 })
 	K.button(f, w - v.p - oddsW, v.p, oddsW, v.bh, v, "plain", "%", S.get("odds.button"), function()
 		win.back = function()
 			build()
@@ -270,10 +269,15 @@ local function crateCard(body, crate, x, w, h, shine)
 	-- the container: as big as the room allows, its foot behind the strip. On a narrow card under the words
 	local top = y + v.fn * 1.1
 	local tall = (ty - top) * 1.08
+	-- (the line stands left of the container, in two lines when it must; under the name when the container is lower)
+	local sub = { TextColor3 = K.hex("#e4e8f1"), TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, ZIndex = 5 }
+	local sw, sh = (w - tall * BOX.w / BOX.h) / 2 - v.p - v.g * 0.5, v.fs * 2.8
 	if tall * BOX.w / BOX.h > iw * 0.95 then
 		tall = iw * 0.95 * BOX.h / BOX.w
 		top = ty - tall / 1.08
+		sw, sh = tx, v.fs * 1.4
 	end
+	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y + v.fn * 1.25, sw, sh, sub)
 	pictures[crate] = hero(f, crate, w, top, tall)
 	local gap = v.g * 0.6
 	local tw = (iw - gap * (#names - 1)) / #names

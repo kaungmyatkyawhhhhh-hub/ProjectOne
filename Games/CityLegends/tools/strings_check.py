@@ -1,6 +1,10 @@
 """strings_check.py: checks src/shared/Strings.lua (run from anywhere).
 Every entry has English + Myanmar, the Myanmar has Myanmar letters or is a kept loanword, the same format
-specifiers in the same order, no Zawgyi-only code points, no duplicate keys. Prints counts."""
+specifiers in the same order, no Zawgyi-only code points, no duplicate keys. Prints counts.
+A text that names a keyboard key needs a "<key>.touch" entry (24 Dec: a phone player never reads about a key);
+the game's own literals are searched too ("look at": a key in a text that has no entry here).
+Same English under two keys must have the same Burmese (the lookup is by the English words)."""
+import glob
 import os
 import re
 import sys
@@ -31,6 +35,36 @@ for k, en, my, rev in rows:
 for k, en, my, rev in rows:
     if "င်္" in my:
         bad.append("%s: kinzi (Roblox draws it broken): reword" % k)
+# phone wording: "x.touch" beside "x"
+KEYNAME = re.compile(r"\b[Pp]ress(?:es)? +(?:the )?[A-Z]\b|\bPRESS\b|\((?:[A-Z]|Esc|Shift)\)|\[[A-Z]\]|\b[A-Z] / [A-Z]\b|\b[Cc]lick\b|\bscroll to\b"
+                     r"|\bnitro key\b|(?:^|· +)X to |: E at |· [A-Z] for |\b(?:SHIFT|Shift|Ctrl|CTRL) \+|\bEsc\b|\bkeyboard\b|\b[Mm]ouse\b|^[A-Z] {2,}\w")
+PC_ONLY = {"act.raceWithKey"}  # (Activities picks "RACE ..." itself on a phone)
+en_of = {k: en for k, en, my, rev in rows}
+for k, en, my, rev in rows:
+    if k.endswith(".touch"):
+        base = en_of.get(k[:-6])
+        if base is None:
+            bad.append("%s: no entry without .touch" % k)
+        elif "%" in base or "%" in en or "|" in base:
+            bad.append("%s: a .touch line can't have %%s / %%d or |" % k)
+        if KEYNAME.search(en) or KEYNAME.search(my):
+            bad.append("%s: the phone line names a key" % k)
+    elif KEYNAME.search(en) and not k.startswith("keys.") and k not in PC_ONLY and k + ".touch" not in en_of:
+        bad.append("%s: names a key and has no .touch entry: %s" % (k, en[:60]))
+burmese = {}
+for k, en, my, rev in rows:
+    if not k.endswith(".touch") and burmese.setdefault(en, (k, my))[1] != my:
+        bad.append("%s / %s: same English, two Burmese texts" % (k, burmese[en][0]))
+known = {en for k, en, my, rev in rows}
+ROOT = os.path.join(os.path.dirname(PATH), "..")
+for path in sorted(glob.glob(os.path.join(ROOT, "**", "*.lua"), recursive=True)):
+    if path.endswith("Strings.lua"):
+        continue
+    for i, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
+        code = line.split("--")[0]
+        for lit in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
+            if " " in lit.strip() and KEYNAME.search(lit) and lit not in known:
+                print("  look at %s:%d  %s" % (os.path.basename(path), i, lit[:70]))
 total = len(rows)
 review = sum(1 for r in rows if r[3])
 print("entries %d, to review %d, bad %d" % (total, review, len(bad)))

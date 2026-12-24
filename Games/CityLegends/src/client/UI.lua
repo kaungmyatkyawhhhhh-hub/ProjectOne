@@ -1554,15 +1554,16 @@ function UI.init()
 	-- screen: from then on it is the player's
 	local StarterGui = game:GetService("StarterGui")
 	task.spawn(function()
-		for _ = 1, 20 do
-			if pcall(StarterGui.SetCore, StarterGui, "ChatActive", false) then
-				task.wait(0.5)
-				local ok, open = pcall(StarterGui.GetCore, StarterGui, "ChatActive")
-				if not (ok and open == true) then
+		local answered = 0
+		for _ = 1, 40 do
+			local ok = pcall(StarterGui.SetCore, StarterGui, "ChatActive", false)
+			task.wait(0.5)
+			if ok then
+				answered += 1
+				local known, open = pcall(StarterGui.GetCore, StarterGui, "ChatActive")
+				if answered >= 3 or not (known and open == true) then
 					break
 				end
-			else
-				task.wait(0.5)
 			end
 		end
 	end)
@@ -2605,7 +2606,7 @@ local speedRng = Random.new()
 -- (owner, 2026-11-03: "realistic wind blur, not cartoon lines") the hard white lines are gone: a
 -- few soft, see-through streaks at the outer edge only, each fading in and out as it drifts outward
 -- (no flicker), feathered at both ends and along its width
-type Streak = { f: Frame, a: number, r: number, len: number }
+type Streak = { f: Frame, a: number, r: number, len: number, wide: number? }
 local streaks: { Streak } = {}
 local streaksOff = true
 local lastStreak = os.clock()
@@ -2658,12 +2659,17 @@ function UI.setSpeedLines(k: number)
 			st.r = 0.8
 			st.a = speedRng:NextNumber(0, math.pi * 2)
 			st.len = speedRng:NextNumber(0.08, 0.16)
+			st.wide = nil
 		end
 		local life = math.clamp((st.r - 0.8) / 0.28, 0, 1)
 		local dx, dy = math.cos(st.a), math.sin(st.a)
 		f.Position = UDim2.fromScale(0.5 + dx * st.r * 0.62, 0.5 + dy * st.r * 0.62)
-		f.Size = UDim2.new(st.len * (0.5 + k * 0.5) * 0.62, 0, 0, 3)
-		f.Rotation = math.deg(st.a)
+		local wide = st.len * (0.5 + k * 0.5) * 0.62
+		if not st.wide or math.abs(wide - st.wide) > 0.002 then -- (its turn and length: new with each streak, then only as the speed changes)
+			st.wide = wide
+			f.Size = UDim2.new(wide, 0, 0, 3)
+			f.Rotation = math.deg(st.a)
+		end
 		f.BackgroundTransparency = 1 - k * 0.22 * math.sin(life * math.pi)
 	end
 end

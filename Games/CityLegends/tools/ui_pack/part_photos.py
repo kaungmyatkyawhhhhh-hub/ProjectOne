@@ -70,9 +70,11 @@ if bpy is None:
 
 # ---------------------------------------------------------------- Blender: tools
 import random
+import bmesh
 import numpy as np
 from mathutils import Matrix, Vector as V
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 sc = None
 pi, sin, cos = math.pi, math.sin, math.cos
 
@@ -469,8 +471,8 @@ def clamp(r, at, axis, w=0.09, mat='steel_m', a=0):
 # colour, metal, rough, then: grain (size, strength) = cast skin; turned = lathe rings; brush = milled lines; coat; spec; wear
 ALU = (0.66, 0.67, 0.695)
 SPEC = {
-    'cast': dict(c=(0.50, 0.51, 0.53), r=0.42, grain=(70, 0.35)),
-    'cast_bright': dict(c=(0.60, 0.61, 0.63), r=0.36, grain=(80, 0.25)),
+    'cast': dict(c=(0.46, 0.47, 0.49), r=0.42, grain=(120, 0.20)),
+    'cast_bright': dict(c=(0.60, 0.61, 0.63), r=0.36, grain=(130, 0.14)),
     'cast_dark': dict(c=(0.20, 0.205, 0.215), r=0.42, grain=(70, 0.35)),
     'iron': dict(c=(0.23, 0.205, 0.19), r=0.48, grain=(55, 0.55)),
     'alu': dict(c=ALU, r=0.26, brush=(1, 0.10)),
@@ -515,6 +517,7 @@ SPEC = {
     'grey_pl': dict(c=(0.20, 0.21, 0.22), r=0.4, m=0.0),
     'ceramic_w': dict(c=(0.86, 0.86, 0.84), r=0.10, m=0.0, coat=1.0),
     'gauze': dict(c=(0.50, 0.010, 0.012), r=0.62, m=0.0, spec=0.3),
+    'primer': dict(c=(0.60, 0.61, 0.62), r=0.42, m=0.0, coat=0.25),
     'weld': dict(c=(0.62, 0.60, 0.58), r=0.24),
     'gasket': dict(c=(0.10, 0.10, 0.11), r=0.5, m=0.3),
     'suede': dict(c=(0.030, 0.030, 0.033), r=0.95, m=0.0, spec=0.15, grain=(90, 0.35), sheen=0.6),
@@ -619,7 +622,7 @@ def M(name):
         im = twill()
         mp = node('ShaderNodeMapping')
         link(co.outputs['Object'], mp.inputs[0])
-        k = 2.1 if name == 'carbon' else 3.4
+        k = 3.6 if name == 'carbon' else 5.2
         mp.inputs['Scale'].default_value = (k, k, k)
         t = node('ShaderNodeTexImage', image=im, projection='BOX', projection_blend=0.1)
         link(mp.outputs[0], t.inputs[0])
@@ -2529,16 +2532,16 @@ def core(X, Z, D, rows, mat_t='alu', fin='steel', z=0, pitch=0.030):
 
 
 def p_oil():
-    """a stacked-plate oil cooler with braided lines"""
-    core(1.30, 0.86, 0.20, 13, 'black_m', 'gun', 0)
+    """a stacked-plate oil cooler with one braided line looped over it"""
+    core(1.30, 0.86, 0.20, 13, 'black_m', 'steel', 0)
     for sx in (1, -1):
         put(cyl(0.115, 0.98, 'black_m', z=-0.49, ch=0.02, seg=64), T(sx * 0.70, 0, 0))
         put(box(0.05, 0.22, 0.98, 'black_m', 0.012), T(sx * 0.60, 0, 0))
         fitting(0.095, (sx * 0.70, 0, 0.49), (0, 0, 1), 'ano_blue', 'ano_red')
         for z in (-0.42, 0.42):
             put([plate([lobes([(0, 0, 0.07), (0.14, 0, 0.06)]), circle(0.032, 24, 0.14, 0)], 0.04, 'black_m', 0.008)], T(sx * 0.80, 0, z) @ R('X', 90) @ R('Z', 0 if sx > 0 else 180))
-        p = spline([(sx * 0.70, 0, 0.75), (sx * 0.70, 0, 0.92), (sx * 0.52, -0.02, 1.10), (sx * 0.22, -0.06, 1.07), (sx * -0.06, -0.14 * sx - 0.08, 0.98)], 18)
-        sweep(p, 0.080, 'braid', seg=28)
+    p = spline([(-0.70, 0, 0.74), (-0.70, 0, 0.90), (-0.56, 0.02, 1.09), (-0.28, 0.05, 1.17), (0, 0.06, 1.19), (0.28, 0.05, 1.17), (0.56, 0.02, 1.09), (0.70, 0, 0.90), (0.70, 0, 0.74)], 14)
+    sweep(p, 0.080, 'braid', seg=28)
     for z in (0.47, -0.47):
         put(box(1.30, 0.24, 0.05, 'black_m', 0.010), T(0, 0, z))
     return dict(az=-28, el=16, exp=0.45)
@@ -2573,25 +2576,24 @@ def p_radiator():
 
 def p_ic():
     """a front-mount intercooler: bar-and-plate core, cast end tanks, red couplers"""
-    core(1.50, 0.74, 0.28, 9, 'alu', 'steel', 0, 0.044)
-    for z in (0.40, -0.40):
-        put(box(1.52, 0.30, 0.06, 'alu', 0.012), T(0, 0, z))
+    X, H = 1.24, 0.98
+    core(X, H - 0.12, 0.30, 11, 'alu', 'steel', 0, 0.044)
+    for z in (H / 2 - 0.03, 0.03 - H / 2):
+        put(box(X + 0.02, 0.32, 0.06, 'alu', 0.012), T(0, 0, z))
+    n, x0, zc = 48, X / 2, 0.20
+
+    def ov(w, h, c, x, m=2.6):
+        return [(x, c[0] + w * math.copysign(abs(cos(2 * pi * i / n)) ** (2 / m), cos(2 * pi * i / n)), c[1] + h * math.copysign(abs(sin(2 * pi * i / n)) ** (2 / m), sin(2 * pi * i / n))) for i in range(n)]
     for sx in (1, -1):
-        n = 48
-        def ov(w, h, c, x, m=2.6):
-            return [(x, c[0] + w * math.copysign(abs(cos(2 * pi * i / n)) ** (2 / m), cos(2 * pi * i / n)), c[1] + h * math.copysign(abs(sin(2 * pi * i / n)) ** (2 / m), sin(2 * pi * i / n))) for i in range(n)]
-        zc = 0.12
-        rings = [ov(0.15, 0.43, (0, 0), 0.75, 8), ov(0.15, 0.43, (0, 0), 0.79, 7), ov(0.155, 0.40, (0, 0.01), 0.86, 5), ov(0.158, 0.31, (0, 0.05), 0.95, 3.4), ov(0.155, 0.21, (0, 0.10), 1.04, 2.4), ov(0.150, 0.150, (0, zc), 1.12, 2), ov(0.150, 0.150, (0, zc), 1.22, 2)]
+        rings = [ov(0.16, H / 2, (0, 0), x0, 8), ov(0.16, H / 2, (0, 0), x0 + 0.04, 7), ov(0.165, 0.45, (0, 0.015), x0 + 0.10, 5), ov(0.168, 0.35, (0, 0.08), x0 + 0.18, 3.4), ov(0.165, 0.23, (0, 0.16), x0 + 0.26, 2.4), ov(0.160, 0.160, (0, zc), x0 + 0.33, 2), ov(0.160, 0.160, (0, zc), x0 + 0.42, 2)]
         put(loft(rings, 'cast_bright', smooth=60), S(sx, 1, 1))
-        for i in range(2):
-            pass
-        sweep([(sx * 0.755, y, z) for _, y, z in ov(0.152, 0.432, (0, 0), 0, 8)], lambda t: 0.013 * (0.8 + 0.3 * abs(sin(pi * 50 * t))), 'weld', seg=8, closed=True)
-        put(cyl(0.178, 0.34, 'silicone_red', hole=0.15, seg=96, ch=0.01), T(sx * 1.18, 0, zc) @ R('Y', 90 * sx))
-        for x in (1.24, 1.44):
-            clamp(0.180, (sx * x, 0, zc), (sx, 0, 0), 0.055, a=90)
-        put(cyl(0.150, 0.30, 'polish', hole=0.135, seg=96), T(sx * 1.40, 0, zc) @ R('Y', 90 * sx))
-        put([plate([lobes([(0, 0, 0.09), (0, 0.16, 0.06)]), circle(0.030, 24, 0, 0.17)], 0.05, 'alu', 0.01)], T(sx * 0.66, 0.05, 0.43) @ R('X', 90))
-    return dict(az=-27, el=20, roll=-14, floor=False)
+        sweep([(sx * (x0 + 0.005), y, z) for _, y, z in ov(0.162, H / 2 + 0.002, (0, 0), 0, 8)], lambda t: 0.013 * (0.8 + 0.3 * abs(sin(pi * 50 * t))), 'weld', seg=8, closed=True)
+        put(cyl(0.188, 0.26, 'silicone_red', hole=0.16, seg=96, ch=0.01), T(sx * (x0 + 0.38), 0, zc) @ R('Y', 90 * sx))
+        for x in (0.43, 0.59):
+            clamp(0.190, (sx * (x0 + x), 0, zc), (sx, 0, 0), 0.055, a=90)
+        put(cyl(0.160, 0.20, 'polish', hole=0.145, seg=96), T(sx * (x0 + 0.56), 0, zc) @ R('Y', 90 * sx))
+        put([plate([lobes([(0, 0, 0.09), (0, 0.16, 0.06)]), circle(0.030, 24, 0, 0.17)], 0.05, 'alu', 0.01)], T(sx * (x0 - 0.10), 0.05, H / 2 + 0.02) @ R('X', 90))
+    return dict(az=-27, el=18, roll=-10, floor=False)
 
 
 def p_bov():
@@ -2700,7 +2702,7 @@ def p_limiter():
     for i in range(7):
         c = [(0.05, 1.0, 0.15), (0.05, 1.0, 0.15), (1.0, 0.62, 0.02), (1.0, 0.62, 0.02), (1.0, 0.05, 0.02), (1.0, 0.05, 0.02), (0.10, 0.25, 1.0)][i]
         a = math.radians(128 - i * 76 / 6)
-        put([cyl(0.052, 0.05, glow('sl%d' % i, c, 6), z=0.0, ch=0.018, seg=40), cyl(0.066, 0.035, 'steel_m', hole=0.053, z=0, seg=40)], T(1.03 * cos(a), -0.02, 1.03 * sin(a)) @ R('X', 90))
+        put([cyl(0.052, 0.05, glow('sl%d' % i, c, 1.6), z=0.0, ch=0.018, seg=40), cyl(0.066, 0.035, 'steel_m', hole=0.053, z=0, seg=40)], T(1.03 * cos(a), -0.02, 1.03 * sin(a)) @ R('X', 90))
     o = arc_plate(0.90, 1.14, 92, 0.20, 'black_m', 0.02)
     put(o, T(0, 0.09, 0) @ R('X', 90) @ R('Z', 90))
     return dict(az=-20, el=8, exp=0.3)
@@ -2747,7 +2749,7 @@ def p_battery():
     plate([rrect(0.62, 0.36, 0.04)], 0.012, 'alu', 0.004)
     put(sc.objects[-1], T(0, -0.436, 0.50) @ R('X', 90))
     for i in range(4):  # charge lamps
-        put(box(0.085, 0.05, 0.03, glow('bat', (0.05, 1.0, 0.18), 5) if i < 3 else 'inside', 0.008), T(-0.17 + i * 0.113, -0.446, 0.50) @ R('X', 90))
+        put(box(0.085, 0.05, 0.03, glow('bat', (0.05, 1.0, 0.18), 1.6) if i < 3 else 'inside', 0.008), T(-0.17 + i * 0.113, -0.446, 0.50) @ R('X', 90))
     return dict(az=-30, el=24, exp=0.35)
 
 
@@ -2798,6 +2800,10 @@ def seat_surface(t, u, d_in=0.0, wk=1.0):
     if ny > 0 and nz < 0:
         ny, nz = -ny, -nz
     w, d = g(Wd, t) * wk, g(D, t)
+    if t > 0.90:
+        w *= 1 - 0.42 * ((t - 0.90) / 0.10) ** 2.4
+    if t < 0.06:
+        w *= 1 - 0.16 * ((0.06 - t) / 0.06) ** 2
     k = abs(u)
     h = d * max(0, (k - 0.42) / 0.58) ** 1.6
     xx = math.copysign(w * (k if k < 0.75 else 0.75 + 0.25 * sin((k - 0.75) / 0.25 * pi / 2) * 0.80), u)
@@ -2831,7 +2837,8 @@ def p_seat():
     # a rolled edge
     e = [seat_surface(i / n, -1) for i in range(n + 1)] + [seat_surface(1, -1 + 2 * j / m) for j in range(1, m)] + [seat_surface(1 - i / n, 1) for i in range(n + 1)] + [seat_surface(0, 1 - 2 * j / m) for j in range(1, m)]
     sweep(e, 0.021, 'black_g', seg=14, closed=True)
-    # cushions
+    # a dark liner over the whole inside, then the pads
+    seat_patch(0.012, 0.985, -0.955, 0.955, 0.022, 'suede', 0.0, 110, 60)
     for t0, t1, c in ((0.03, 0.245, 'suede_red'), (0.335, 0.50, 'suede_red'), (0.515, 0.66, 'suede_red')):
         seat_patch(t0, t1, -0.46, 0.46, 0.050, c)
     seat_patch(0.80, 0.955, -0.52, 0.52, 0.050, 'suede_red')
@@ -2847,12 +2854,12 @@ def p_seat():
         o = [plate([rrect(0.215, 0.115, 0.050), rrect(0.165, 0.068, 0.032)], 0.036, 'ano_red', 0.010), plate([rrect(0.17, 0.07, 0.033)], 0.010, 'hole', 0, z=0.004)]
         put(o, T(*q) @ nrm.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ R('Z', 0))
     for sx in (1, -1):  # side brackets
-        o = plate([[(-0.62, 0.0), (0.42, 0.0), (0.42, 0.08), (0.30, 0.30), (0.14, 0.30), (0.02, 0.14), (-0.30, 0.14), (-0.42, 0.34), (-0.58, 0.34), (-0.62, 0.10)], circle(0.042, 24, -0.12, 0.07), circle(0.042, 24, 0.18, 0.09), circle(0.042, 24, -0.46, 0.10)], 0.035, 'alu', 0.008)
-        put(o, T(sx * 0.47, 0, 0.02) @ R('Z', 90) @ R('X', 90))
-        for y, z in ((-0.50, 0.29), (0.22, 0.27)):
-            put(bolt(0.036), T(sx * 0.49, y, z) @ R('Y', 90 * sx))
-        put(box(0.10, 1.12, 0.03, 'alu', 0.008), T(sx * 0.49, -0.10, 0.012))
-    return dict(az=-36, el=17, exp=0.5)
+        o = plate([[(-0.62, 0.0), (0.42, 0.0), (0.42, 0.08), (0.30, 0.44), (0.14, 0.44), (0.02, 0.14), (-0.30, 0.14), (-0.40, 0.46), (-0.56, 0.46), (-0.62, 0.10)], circle(0.042, 24, -0.12, 0.07), circle(0.042, 24, 0.18, 0.09), circle(0.042, 24, -0.46, 0.10)], 0.035, 'alu', 0.008)
+        put(o, T(sx * 0.425, 0, 0.02) @ R('Z', 90) @ R('X', 90))
+        for y, z in ((-0.48, 0.42), (0.22, 0.40)):
+            put(bolt(0.036), T(sx * 0.445, y, z) @ R('Y', 90 * sx))
+        put(box(0.10, 1.12, 0.03, 'alu', 0.008), T(sx * 0.445, -0.10, 0.012))
+    return dict(az=-27, el=15, exp=0.55)
 
 
 def p_cage():
@@ -2909,7 +2916,7 @@ def airfoil(c, th=0.13, camber=0.09, n=40):
 
 def p_wing():
     """a swan-neck carbon wing: the plane hangs from two milled necks, tall end plates"""
-    S2, c = 1.18, 0.46
+    S2, c = 0.92, 0.50
     f = airfoil(c)
     rings = []
     for i in range(41):
@@ -2935,61 +2942,76 @@ def p_wing():
             l_.append((P[i].x - d.y * w, P[i].y + d.x * w))
             r_.append((P[i].x + d.y * w, P[i].y - d.x * w))
         h = [circle(float(np.interp(i, [10, 50], [0.060, 0.036])), 24, P[i].x, P[i].y) for i in (12, 24, 36, 48)]
-        put(plate([l_ + r_[::-1]] + h, 0.040, 'alu', 0.008), T(s_ * 0.44, 0, 0) @ R('Z', 90) @ R('X', 90))
-        put([box(0.17, 0.44, 0.030, 'alu', 0.008)] + [bolt(0.030, (sx * 0.052, y, 0.015)) for sx in (1, -1) for y in (-0.15, 0.15)], T(s_ * 0.44, 0.56, 0.0))
-        put(box(0.10, 0.18, 0.018, 'alu', 0.005), T(s_ * 0.44, 0.27, 0.842) @ R('X', 4))
-    return dict(az=-28, el=20, exp=0.55)
+        put(plate([l_ + r_[::-1]] + h, 0.040, 'alu', 0.008), T(s_ * 0.36, 0, 0) @ R('Z', 90) @ R('X', 90))
+        put([box(0.17, 0.44, 0.030, 'alu', 0.008)] + [bolt(0.030, (sx * 0.052, y, 0.015)) for sx in (1, -1) for y in (-0.15, 0.15)], T(s_ * 0.36, 0.56, 0.0))
+        put(box(0.10, 0.18, 0.018, 'alu', 0.005), T(s_ * 0.36, 0.27, 0.842) @ R('X', 4))
+    return dict(az=-30, el=24, exp=0.5)
+
+
+def car_bits(want, k, mat):
+    """pieces of our own R34 (imports/new_cars): want(object name, lowest corner, highest corner) says which"""
+    before = set(sc.objects)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(HERE, '..', '..', 'imports', 'new_cars', 'nisun_r34.fbx'))
+    new = [o for o in sc.objects if o not in before]
+    got = []
+    for o in new:
+        if o.type != 'MESH' or not o.name.startswith(('Body_Paint', 'Body_Carbon')):
+            continue
+        b = bmesh.new()
+        b.from_mesh(o.data)
+        b.transform(o.matrix_world)
+        bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
+        b.verts.index_update()
+        seen = set()
+        for f0 in b.faces:
+            if f0 in seen:
+                continue
+            seen.add(f0)
+            st, fs = [f0], []
+            while st:
+                g = st.pop()
+                fs.append(g)
+                for e in g.edges:
+                    for h in e.link_faces:
+                        if h not in seen:
+                            seen.add(h)
+                            st.append(h)
+            vs = {v for f in fs for v in f.verts}
+            lo, hi = [min(v.co[i] for v in vs) for i in range(3)], [max(v.co[i] for v in vs) for i in range(3)]
+            m = want(o.name, lo, hi)
+            if m:
+                ix = {v: i for i, v in enumerate(vs)}
+                got.append(([tuple(v.co * k) for v in ix], [tuple(ix[v] for v in f.verts) for f in fs], mat if m is True else m))
+        b.free()
+    for o in new:
+        bpy.data.objects.remove(o)
+    return [mesh(v, f, m, smooth=40) for v, f, m in got]
+
+
+def is_bonnet(n, lo, hi):
+    return n == 'Body_Carbon_p1' and hi[2] > 0.9 and hi[0] - lo[0] > 1.3
 
 
 def p_bonnet():
-    """a carbon bonnet: crowned, two louvred vents, a raised middle"""
-    n, m = 160, 150
-    Y0, Y1 = -0.85, 0.85
+    """a carbon bonnet off our own R34, its quick-release pins in red"""
+    o = car_bits(is_bonnet, 1.25, 'carbon')[0]
+    me = o.data
+    for x in (-0.62, 0.62):  # pins near the front edge, on the skin
+        y = -2.0 * 1.25
+        z = max(v.co.z for v in me.vertices if abs(v.co.x - x) < 0.12 and abs(v.co.y - y) < 0.16)
+        put([cyl(0.060, 0.018, 'ano_red', ch=0.005, seg=48), cyl(0.026, 0.050, 'steel', z=0.01, seg=32, ch=0.006), put(cyl(0.008, 0.14, 'steel', z=-0.07, seg=12), T(0, 0, 0.042) @ R('X', 90))], T(x, y, z) @ R('X', 9))
+    return dict(az=-30, el=34, exp=0.6, floor=False, roll=-5)
 
-    def half(y):
-        t = (y - Y0) / (Y1 - Y0)
-        return 0.70 + 0.24 * t ** 0.8
 
-    def z(x, y):
-        t = (y - Y0) / (Y1 - Y0)
-        w = half(y)
-        q = abs(x) / w
-        zz = 0.42 * (1 - (1 - t) ** 2.2) * 0.62 - 0.13 * q ** 3 - 0.05 * q ** 12
-        b = 1 / (1 + math.exp((abs(x) - (0.20 + 0.12 * t)) / 0.016))  # raised middle
-        zz += 0.040 * b * min(1, t * 6) * min(1, (1 - t) * 8 + 0.25)
-        zz -= 0.10 * max(0, (0.07 - t) / 0.07) ** 2
-        return zz
+def p_weight():
+    """a bare race shell: our own R34 in primer, no glass, lamps, trim or wheels, a carbon bonnet"""
+    car_bits(lambda n, lo, hi: 'carbon' if is_bonnet(n, lo, hi) else n.startswith('Body_Paint'), 0.45, 'primer')
+    return dict(az=-38, el=15, exp=0.15)
 
-    def vent(x, y):
-        k = abs(x) - 0.49 - (y + 0.05) * 0.10
-        return abs(k) < 0.125 and abs(y + 0.02) < 0.30
-    vs, idx, fs = [], {}, []
-    for i in range(n + 1):
-        y = Y0 + (Y1 - Y0) * i / n
-        for j in range(m + 1):
-            u = -1 + 2 * j / m
-            yy = y - 0.16 * (1 - u * u) * (1 - i / n) ** 2 + 0.10 * (1 - u * u) * (i / n) ** 3  # bowed ends
-            x = u * half(y)
-            idx[i, j] = len(vs)
-            vs.append((x, yy, z(x, y)))
-    for i in range(n):
-        for j in range(m):
-            y, u = Y0 + (Y1 - Y0) * (i + 0.5) / n, -1 + 2 * (j + 0.5) / m
-            if not vent(u * half(y), y):
-                fs.append((idx[i, j], idx[i, j + 1], idx[i + 1, j + 1], idx[i + 1, j]))
-    o = mesh(vs, fs, 'carbon', smooth=60)
-    s_ = o.modifiers.new('s', 'SOLIDIFY')
-    s_.thickness, s_.offset = 0.040, -1
-    for sg in (1, -1):
-        for k in range(6):  # louvres
-            y = -0.26 + k * 0.104
-            x = sg * (0.49 + (y + 0.05) * 0.10)
-            put(box(0.27, 0.115, 0.014, 'carbon', 0.004), T(x, y, z(x, y) + 0.004) @ R('Y', sg * 9) @ R('X', -24))
-        put(box(0.34, 0.74, 0.02, 'hole', 0), T(sg * 0.49, -0.02, z(0.49, -0.02) - 0.16) @ R('X', 9))
-        # quick-release pins
-        x, y = sg * 0.52, -0.68
-        put([cyl(0.055, 0.016, 'ano_red', ch=0.005, seg=48), cyl(0.024, 0.045, 'steel', z=0.01, seg=32, ch=0.006), put(cyl(0.007, 0.13, 'steel', z=-0.065, seg=12), T(0, 0, 0.038) @ R('X', 90))], T(x, y, z(x, y) + 0.004) @ R('X', 20) @ R('Y', sg * 5))
-    return dict(az=-26, el=36, exp=0.55, floor=False, roll=-6)
+
+def throttle(r, col='ano_blue', L=0.17):
+    """an open throttle body looking along Z, its plate half shut"""
+    return [cyl(r, L, col, hole=r * 0.84, seg=96, ch=0.010), cyl(r * 0.86, 0.02, 'hole', z=0.01, seg=64), put(cyl(r * 0.82, 0.010, 'brass', z=-0.005, seg=64), T(0, 0, L * 0.62) @ R('X', 34)), put(cyl(r * 0.07, r * 1.7, 'steel', z=-r * 0.85, seg=16), T(0, 0, L * 0.62) @ R('Y', 90))] + [bolt(0.016, (r * 0.92 * cos(a), r * 0.92 * sin(a), L)) for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)]
 
 
 def engine_front(z0=0.34, col='ano_blue', x=0.0):
@@ -3075,7 +3097,7 @@ def p_engine_inline():
         y = -L / 2 + L * (i + 0.5) / n
         sweep(fillet([(0.26, y, 0.66), (0.50, y, 0.68), (0.60, y, 0.90)], 0.12), 0.060, 'cast_bright', seg=32)
     put(cyl(0.14, L * 0.98, 'cast_bright', z=-L * 0.49, seg=64, ch=0.04), T(0.60, 0, 0.98) @ R('X', 90))
-    put([cyl(0.12, 0.16, 'ano_blue', seg=64, ch=0.01), cyl(0.10, 0.17, 'inside', seg=48)], T(0.60, -L * 0.49, 0.98) @ R('X', 90))
+    put(throttle(0.135), T(0.60, -L * 0.49, 0.98) @ R('X', 90))
     return dict(az=-44, el=22)
 
 
@@ -3105,7 +3127,7 @@ def p_engine_v():
             sweep(spline([(sg * 0.36, y, 0.66), (sg * 0.30, y, 0.86), (sg * 0.16, y, 0.98)], 12), 0.075, 'cast_bright', seg=32)
     put(plate([rrect(0.50, L * 0.96, 0.12)], 0.20, 'cast_bright', 0.05), T(0, 0, 1.02))
     put(plate([rrect(0.38, L * 0.80, 0.09)], 0.04, 'carbon_f', 0.012), T(0, 0, 1.13))
-    put([cyl(0.15, 0.18, 'ano_blue', seg=80, ch=0.012), cyl(0.128, 0.19, 'inside', seg=64), put(cyl(0.127, 0.01, 'brass', z=0.185, seg=48), R('X', 6))], T(0, -L * 0.48, 1.03) @ R('X', 90))
+    put(throttle(0.16), T(0, -L * 0.48, 1.03) @ R('X', 90))
     return dict(az=-34, el=22)
 
 
@@ -3116,9 +3138,9 @@ def p_engine_rotary():
     out = [(x * 1.27, y * 1.32) for x, y in tro]
     hs = [(1.13, a) for a in range(0, 360, 30)]
     hol = [circle(0.034, 20, (e * cos(3 * q) + R1 * cos(q)) * 1.165, (e * sin(3 * q) + R1 * sin(q)) * 1.19) for q in [math.radians(a + 15) for _, a in hs]]
-    for z, m, t in ((0, 'alu', 0.34), (-0.27, 'cast_dark', 0.16), (-0.54, 'alu', 0.34), (-0.80, 'cast_dark', 0.14)):
+    for z, m, t in ((0, 'alu', 0.34), (-0.27, 'ano_blue', 0.16), (-0.54, 'alu', 0.34), (-0.80, 'ano_blue', 0.14)):
         plate([out] + ([tro] if z == 0 else []) + (hol if z == 0 else []), t, m, 0.012, z=z)
-    plate([tro], 0.02, 'steel_m', 0, z=-0.18)
+    plate([tro], 0.02, 'steel_d', 0, z=-0.18)
     n = len(tro)
     vs = [(x * 0.999, y * 0.999, z) for z in (0.165, -0.17) for x, y in tro]
     mesh(vs, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], 'polish', smooth=60)
@@ -3176,7 +3198,7 @@ def p_engine_flat():
             sweep(fillet([(sg * 0.46, y, 0.10), (sg * 0.46, y, -0.08), (sg * 0.30, y * 0.4 + 0.10, -0.14), (sg * 0.24, 0.50, -0.14)], 0.10), 0.052, 'ti_heat', seg=32, heat=heat_at((0.0, 0.8, 0.3), (1, 0.9, 0.3)))
     put(plate([rrect(0.46, L * 0.98, 0.14)], 0.24, 'cast_bright', 0.07), T(0, 0, 0.94))
     put(plate([rrect(0.32, L * 0.74, 0.09)], 0.04, 'carbon_f', 0.012), T(0, 0, 1.07))
-    put([cyl(0.135, 0.18, 'ano_blue', seg=80, ch=0.012), cyl(0.115, 0.19, 'inside', seg=64)], T(0, -L * 0.48, 0.94) @ R('X', 90))
+    put(throttle(0.15), T(0, -L * 0.48, 0.94) @ R('X', 90))
     put(box(0.70, 0.06, 0.50, 'alu', 0.03), T(0, -L / 2 - 0.02, 0.32))
     put(engine_front(0.10), T(0, -L / 2 - 0.12, 0.05))
     put(loft([[(x, y, 0.09) for x, y in rrect(0.56, L * 0.9, 0.06)], [(x, y, -0.10) for x, y in rrect(0.44, L * 0.7, 0.08)]], 'black_m'), Matrix())

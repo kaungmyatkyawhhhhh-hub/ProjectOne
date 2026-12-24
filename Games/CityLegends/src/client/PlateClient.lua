@@ -87,7 +87,7 @@ function PlateClient.open()
 		return
 	end
 	bringBack = Pack.alone()
-	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
 	gui = screen
 	-- (24 Dec) a window of the kit, on the right: your car stays in view on the left
 	local win = Pack.open(screen, S.get("plates.title"), function()
