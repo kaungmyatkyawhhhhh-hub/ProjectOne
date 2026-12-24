@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Strings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Strings"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local LangUI = {}
 
@@ -96,12 +97,22 @@ local function fit(l: any)
 	l:SetAttribute("LangScaled", l.TextScaled)
 	local c = Instance.new("UITextSizeConstraint")
 	c.Name = FIT
-	-- (a small label in a button-sized box may grow a little; paragraphs keep the English size)
-	local grow = l.TextSize <= 12
-	c.MaxTextSize = math.max(9, math.ceil(l.TextSize * (if grow then 1.25 else 1)))
+	-- (a small label in a button-sized box may grow a little; paragraphs keep the English size. 24 Dec: in screen px
+	-- and with PackKit.MY: Burmese paragraphs came out a third too small)
+	local size = l.TextSize * (if l.TextSize <= 12 then 1.15 else 1)
 	c.MinTextSize = 9
 	c.Parent = l
 	l.TextScaled = true
+	local link: RBXScriptConnection
+	local function set()
+		if c.Parent then
+			c.MaxTextSize = math.clamp(math.ceil(Pack.scaledSize(l, size)), 9, 100)
+		else
+			link:Disconnect()
+		end
+	end
+	link = l:GetPropertyChangedSignal("AbsoluteSize"):Connect(set)
+	set()
 end
 
 local function apply(l: any)

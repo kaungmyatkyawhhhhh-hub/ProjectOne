@@ -353,22 +353,29 @@ end
 -- the words get smaller instead of being cut: never bigger than `size` (Roblox size), nor smaller than `least`.
 -- (a UITextSizeConstraint counts screen px, whatever the UIScales over the label: 24 Dec, letters came out too small
 -- on every screen that is scaled up, so the limit follows the scale)
+-- (24 Dec: TextScaled fits the whole Burmese line, marks included, into TextSize, so the same size draws Burmese a third
+-- smaller than an ordinary label does: MY gives it back; the box still limits it)
+PackKit.MY = 1.5
+function PackKit.scaledSize(t: any, size: number): number
+	local k, up = 1, t
+	while up and not up:IsA("LayerCollector") do
+		local s = up:FindFirstChildOfClass("UIScale")
+		if s then
+			k *= s.Scale
+		end
+		up = up.Parent
+	end
+	return size * k * (if string.find(t.Text, "\225[\128-\130]") then PackKit.MY else 1)
+end
 function PackKit.fit(t: any, size: number, least: number?)
 	local low = least or 7
 	local c = new("UITextSizeConstraint", { MinTextSize = low, Parent = t })
 	t.TextScaled = true
 	local function set()
-		local k, up = 1, t
-		while up and not up:IsA("LayerCollector") do
-			local s = up:FindFirstChildOfClass("UIScale")
-			if s then
-				k *= s.Scale
-			end
-			up = up.Parent
-		end
-		c.MaxTextSize = math.clamp(math.floor(size * k + 0.5), low, 100)
+		c.MaxTextSize = math.clamp(math.floor(PackKit.scaledSize(t, size) + 0.5), low, 100)
 	end
 	t:GetPropertyChangedSignal("AbsoluteSize"):Connect(set)
+	t:GetPropertyChangedSignal("Text"):Connect(set)
 	set()
 end
 
