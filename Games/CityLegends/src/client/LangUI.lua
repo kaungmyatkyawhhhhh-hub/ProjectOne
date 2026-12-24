@@ -86,6 +86,9 @@ local function fit(l: any)
 	if l:FindFirstChild(FIT) or l.TextScaled then
 		return
 	end
+	if l.AutomaticSize == Enum.AutomaticSize.Y and l.TextWrapped then
+		return -- (it grows down with its words: nothing to fit. 24 Dec: shrunk, the job cards' pay came out at 9 px)
+	end
 	if l.AutomaticSize ~= Enum.AutomaticSize.None then
 		shrinkAuto(l)
 		return
