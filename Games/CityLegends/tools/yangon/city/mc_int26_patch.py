@@ -330,11 +330,21 @@ def write():
         if m is not None:
             pack.append((nm, m))
             size += w
-    for part in "hm":                                                     # the new meshes alone (lobby, mall), for M.refresh
-        new = [(nm, m) for nm, m in out if nm.split("_")[1].startswith("i26" + part)]
-        path = os.path.join(os.path.dirname(os.path.dirname(D)), "int26_new_%s.glb" % part)
-        check_glb(path, write_glb(path, new, generator="mc_int26_patch.py"))
-        print(path, len(new), "meshes", os.path.getsize(path), "bytes")
+    sync = os.path.dirname(os.path.dirname(D))                            # the new meshes alone, for M.refresh: under 5 MB a file
+    for f in glob.glob(os.path.join(sync, "int26_new_*.glb")):
+        os.remove(f)
+    new, pack, size, no = [o for o in out if o[0].split("_")[1].startswith("i26")], [], 0, 0
+    for nm, m in new + [(None, None)]:
+        w = 0 if m is None else len(m.P) * 36 + len(m.T) * 4
+        if pack and (m is None or size + w > 4_300_000):
+            no += 1
+            path = os.path.join(sync, "int26_new_%d.glb" % no)
+            n, bad = check_glb(path, write_glb(path, pack, generator="mc_int26_patch.py"))
+            print(os.path.basename(path), n, "meshes", os.path.getsize(path), "bytes", bad or "ok")
+            pack, size = [], 0
+        if m is not None:
+            pack.append((nm, m))
+            size += w
     json.dump({"files": files, "swap": swap, "destroy": destroy, "looks": looks, "drop": S["drop"], "add": S["add"],
                "lights_drop": S["lights_drop"], "lights_add": S["lights_add"], "texts": S["texts"]},
               open(OUT.replace(".glb", ".json"), "w"))

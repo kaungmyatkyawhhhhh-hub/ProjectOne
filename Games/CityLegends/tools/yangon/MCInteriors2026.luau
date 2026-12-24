@@ -10,7 +10,7 @@
 	                      running the other way than the escalator beside it
 	  M.lights()          drops / adds the point lights
 	  M.look()            the final colours (tuned in Studio against the dated clips), the lamps' height and warmth, the sun stop
-	  M.refresh(holding)  swaps the new meshes again (holding = int26_new_h.glb + int26_new_m.glb), the old building stays as it is
+	  M.refresh(holding)  swaps the new meshes again (holding = every int26_new_<n>.glb), the old building stays as it is
 	  M.banners()         the two long red school banners over the fair (in the Jan, Mar and Jun 2026 clips), plain text
 	  M.texts()           the few plain-text plates (SurfaceGui)
 	  M.undo()            everything back, from ServerStorage.MCInt26Old
