@@ -412,9 +412,16 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local glass, shade, cover = nil, nil, nil
 	local seam, burst, flash, dust, lamps, sparks = nil, nil, nil, {}, {}, {}
 	local atmosphere = nil
-	local shot = { cf = nil, spec = 0, ambient = BLACK } -- what the frame step holds: the camera, the mirror, the dark
+	local shot = { cf = nil, look = nil } -- the camera
+	local night = table.clone(NIGHT)
 
 	local function build()
+		local reset = Players.LocalPlayer.CharacterRemoving:Connect(function()
+			win.close()
+		end)
+		table.insert(undo, function()
+			reset:Disconnect()
+		end)
 		-- straight over the camera: the streets round it stay loaded
 		local eye = camera.CFrame.Position
 		origin = CFrame.new(math.floor(eye.X), HIGH, math.floor(eye.Z))
@@ -436,7 +443,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			end
 		end
 		-- the light of the world outside
-		for key, value in pairs(NIGHT) do
+		for key, value in pairs(night) do
 			put(Lighting, key, value)
 		end
 		for _, e in ipairs(Lighting:GetChildren()) do
@@ -557,12 +564,15 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if shows then
 			dim, glow = 1, 1
 		end
-		shot.ambient = BLACK:Lerp(K.hex("#1c1e26"), dim)
-		shot.spec = dim * 0.6
+		night.Ambient = BLACK:Lerp(K.hex("#1c1e26"), dim)
+		night.EnvironmentSpecularScale = dim * 0.6
 		lights.Rim.l.Color = COLD
 		if shows then
-			shot.spec = 1
+			night.EnvironmentSpecularScale = 1
 			lights.Rim.l.Color = rim
+		end
+		if LowEnd.on then
+			night.EnvironmentSpecularScale = 0 -- (the town's sky stays there: nothing may mirror it)
 		end
 		shine("Key", dim)
 		shine("Fill", dim)
@@ -817,9 +827,6 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			skip.b:Destroy()
 		end
 		safe(function()
-			if parts and kitState ~= "ready" then
-				dropBox()
-			end
 			calm = true -- (nothing moves any more)
 			draw(at.stop)
 			for _, group in ipairs({ dust, lamps, sparks, { seam, burst, flash } }) do
@@ -871,12 +878,6 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		open = false
 		give()
 	end)
-	local reset = Players.LocalPlayer.CharacterRemoving:Connect(function()
-		win.close()
-	end)
-	table.insert(undo, function()
-		reset:Disconnect()
-	end)
 
 	-----------------------------------------------------------------
 	-- Go
@@ -891,22 +892,23 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			return
 		end
 		local m = K.carModel(car.id, true)
+		local loaded, late = m == nil, 0
 		if m then
 			for _, d in ipairs(m:GetDescendants()) do
 				if d:IsA("Light") then
 					d:Destroy() -- (the stage has its own)
 				end
 			end
-			local loaded, waited = false, 0
 			task.spawn(function()
 				pcall(function()
 					ContentProvider:PreloadAsync({ m })
 				end)
 				loaded = true
 			end)
-			while open and not broken and ((not loaded and waited < LATE) or (parts and kitState ~= "ready" and not ended)) do
-				waited = waited + task.wait()
-			end
+		end
+		-- the car comes when it is loaded, and never before the container
+		while open and not broken and ((not loaded and late < LATE) or (parts and kitState ~= "ready" and late < LOAD)) do
+			late = late + task.wait()
 		end
 		if not open or broken then
 			if m then
@@ -915,6 +917,10 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			return
 		end
 		safe(function()
+			if parts and kitState ~= "ready" then
+				dropBox()
+				jump() -- (black, then the last picture)
+			end
 			if m then
 				model = m
 				tall, long, broad = m:GetAttribute("Height") or 4, m:GetAttribute("Length") or 14, m:GetAttribute("Width") or 6
@@ -951,14 +957,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		-- (a slow frame makes the scene slower, it never jumps over a moment)
 		dt = math.min(dt, 0.1)
 		if t == 0 and kitState ~= "ready" then
-			waited = waited + dt -- black: the container is still loading
-			if waited >= LOAD then
-				jump()
-			end
-			return
-		end
-		if t == 0 then
-			waited = 0
+			return -- black: the container is still loading (it comes, or the car's loader ends the scene)
 		end
 		if not ready and t + dt >= at.swing and waited < WAIT then
 			waited = waited + dt -- the car is still loading: the dark lasts a little longer
@@ -992,11 +991,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		camera.FieldOfView = FOV
 		camera.CFrame = shot.cf
 		camera.Focus = shot.look
-		NIGHT.Ambient, NIGHT.EnvironmentSpecularScale = shot.ambient, shot.spec
-		if LowEnd.on then
-			NIGHT.EnvironmentSpecularScale = 0 -- (its sky stays: nothing may mirror it)
-		end
-		for key, value in pairs(NIGHT) do
+		for key, value in pairs(night) do
 			if Lighting[key] ~= value then
 				Lighting[key] = value
 			end
