@@ -34,6 +34,7 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 13. [ ] Join once more: the Shop must show North Star **499** and Starter Pack **79**.
 14. [ ] Game page: paste the text from part 4.
 15. [ ] Tell a session "published". It turns the test switch back on. **Until then nobody presses Play in Studio.**
+15b. [ ] A day later, Creator Hub > Analytics > Funnels > Onboarding: compare step 13 with 14 and 15. Live before: about 4% reach 14.
 
 **Ads (last)**
 16. [ ] Not before you have looked at the new version's numbers: no new top error, and at least 45% of new players stay 5 minutes. Then the $150 test, $50 a day.
