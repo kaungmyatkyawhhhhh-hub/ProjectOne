@@ -8,7 +8,7 @@ def long(s):
     while ']' + '=' * n + ']' in s: n += 1
     return '[' + '=' * n + '[\n' + s + ']' + '=' * n + ']'
 head, tail = rd('parts/_head.luau'), rd('parts/_tail.luau')
-for f in sorted(glob.glob('parts/[0-9]_*.luau')): wr('patches/' + os.path.basename(f), head + rd(f) + tail)
+for f in sorted(glob.glob('parts/[0-9]*_*.luau')): wr('patches/' + os.path.basename(f), head + rd(f) + tail)
 mods = [('S.Config', 'IconArt', 'modules/IconArt.luau'), ('S.UI', 'IconMenus', 'modules/IconMenus.luau')]
 mods += [('S.UI.IconMenus', os.path.basename(f)[:-5], f.replace('\\', '/')) for f in sorted(glob.glob('modules/IconMenus/*.luau'))]
 out = head.replace('-- ONE screen of the icon menus. Run in Studio (Edit) through MCP execute_luau after 0_modules.luau. Every piece must be found exactly once, else nothing is written.',

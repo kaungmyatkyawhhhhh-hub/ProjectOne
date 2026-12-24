@@ -1,5 +1,7 @@
 # City Legends GUI with the pack tricks (24 Dec 2026)
 
+> **Out of date for the LOOK (owner, 24 Dec evening):** the whole UI now goes into the bought pack, see [[2026-12-24 Whole UI in the bought pack - plan]]. What the screens hold still counts.
+
 > Built 24 Dec: [[2026-12-24 Myanmar City GUI - built]]
 
 Owner: "use tips from the GUI packs because theyre really good in GUIs". Same black and gold as the approved dealer, built the way the good packs are built: [[GUI tricks from the owner's packs]].
