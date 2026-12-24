@@ -184,21 +184,9 @@ local function panel(title: string, sub: string, w: number, h: number): (Frame, 
 	return win.frame, body
 end
 
-local function chip(parent: Instance, tier: number, x: number, y: number): TextLabel
-	local c = label({
-		Text = TIER_NAME[tier],
-		TextSize = 11,
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = if tier == 2 then Color3.fromRGB(17, 17, 17) else Color3.fromRGB(255, 255, 255),
-		BackgroundTransparency = 0,
-		BackgroundColor3 = TIER_COLOR[tier],
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(42, 18),
-		ZIndex = 74,
-		Parent = parent,
-	})
-	corner(4).Parent = c
-	return c
+-- a tier's colour for its word (LOW / MID / HIGH): plain outlined words, never a pill
+local function tierInk(tier: number): Color3
+	return TIER_COLOR[tier]:Lerp(Color3.new(1, 1, 1), if tier == 2 then 0.1 else 0.45)
 end
 
 ---------------------------------------------------------------------
@@ -227,67 +215,73 @@ function HousingClient.openCatalog(focus: string?)
 		owned[id] = true
 	end
 	local cash, level = data.cash, data.level or 1
-	local root = UI.screen()
-	local f = new("Frame", { BackgroundColor3 = Theme.Background, BackgroundTransparency = 0.06, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = root })
-	screen = f
-	local compact = camera.ViewportSize.X < 900
-	local pad = if compact then 14 else 40
-	label({ Text = "LEGENDS REALTY", TextSize = if compact then 26 else 38, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, if compact then 10 else 34), Size = UDim2.new(0.6, 0, 0, 40), ZIndex = 71, Parent = f })
-	label({ Text = "BUY A HOUSE, THEN CLAIM A FOR SALE LOT OF ITS TIER ON THE HILLSIDE ROADS", TextSize = 12, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, if compact then 44 else 76), Size = UDim2.new(0.7, 0, 0, 14), ZIndex = 71, Parent = f })
-	local cashText = label({ Text = money(cash), TextColor3 = Theme.Money, TextSize = 24, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -(pad + 56), 0, if compact then 10 else 36), Size = UDim2.new(0.3, 0, 0, 36), ZIndex = 71, Parent = f })
-	local x = button("×", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad, 0, if compact then 8 else 34), Size = UDim2.fromOffset(44, 44), TextSize = 20, ZIndex = 71, Parent = f })
-	x.Activated:Connect(close)
-
-	local top = if compact then 66 else 104
-	-- tabs and sort
-	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(pad, top), Size = UDim2.new(if compact then 0.5 else 0.38, 0, 0, 44), ZIndex = 71, Parent = f }, {
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }),
+	-- (24 Dec) in the menu's window: the list on the left, the house on the right with its price on the picture and
+	-- the buttons on a line of their own (they lay over the facts on a phone)
+	local phone = Pack.phone
+	local function q(pc: number, ph: number): number
+		return if phone then ph else pc
+	end
+	local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+	local win = Pack.open(UI.screen(), "HOUSES", close)
+	screen = win.back
+	local W, HT = win.w, win.h
+	local function line(words: string, size: number, outline: number, props: { [string]: any }): any
+		local t = Pack.text(words, size, outline, props)
+		Pack.fitLine(t, function()
+			return Pack.textSize(size)
+		end, 8)
+		return t
+	end
+	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local listW = if compact then 0.5 else 0.38
+	local cashText = line(money(cash), q(34, 17), q(6, 3), { TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 10)), Size = UDim2.fromOffset(q(220, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
+
+	local listW, gap = math.floor(W * 0.42), q(18, 9)
 	local list = new("ScrollingFrame", {
-		Position = UDim2.fromOffset(pad, top + 52),
-		Size = UDim2.new(listW, -pad, 1, -(top + 52 + pad)),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.1,
+		Size = UDim2.fromOffset(listW, HT),
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = Theme.Accent,
+		ScrollBarThickness = q(10, 5),
+		ScrollBarImageColor3 = Pack.GOLD,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ZIndex = 71,
-		Parent = f,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Parent = win.page,
 	}, {
-		corner(10),
-		stroke(Theme.Stroke, 1, 0.2),
-		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-		new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 12) }),
+		new("UIListLayout", { Padding = UDim.new(0, q(12, 7)), SortOrder = Enum.SortOrder.LayoutOrder }),
+		new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, q(18, 10)) }),
 	})
-	local detail = new("Frame", { Position = UDim2.new(listW, pad / 2 + 10, 0, top), Size = UDim2.new(1 - listW, -(pad * 1.5 + 10), 1, -(top + pad)), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.1, ZIndex = 71, Parent = f }, { corner(12), stroke(Theme.Stroke, 1, 0.2) })
+	local dw = W - listW - gap
+	local detail = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(listW + gap, 0), Size = UDim2.fromOffset(dw, HT), Parent = win.page })
+	local picH = HT - q(232, 122)
 	local viewport = new("ViewportFrame", {
-		Position = UDim2.fromOffset(12, 12),
-		Size = UDim2.new(1, -24, 0.5, 0),
+		Size = UDim2.fromOffset(dw, picH),
 		BackgroundColor3 = Color3.fromRGB(170, 196, 220),
+		BorderSizePixel = 0,
 		Ambient = Color3.fromRGB(170, 172, 182),
 		LightColor = Color3.fromRGB(255, 250, 240),
 		LightDirection = Vector3.new(-0.5, -1, -0.4),
-		ZIndex = 72,
 		Parent = detail,
-	}, { corner(10) })
+	})
 	new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(205, 214, 226)), Rotation = 90, Parent = viewport })
 	local vpCam = new("Camera", { FieldOfView = 38, Parent = viewport })
 	viewport.CurrentCamera = vpCam
-	label({ Text = "DRAG TO TURN", TextSize = 10, TextColor3 = Color3.fromRGB(70, 80, 96), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.fromOffset(120, 12), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 73, Parent = viewport })
-
-	local nameText = label({ Text = "", TextSize = if compact then 22 else 30, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, 20, 0.5, 20), Size = UDim2.new(0.62, 0, 0, 34), ZIndex = 72, Parent = detail })
-	local tierChip = chip(detail, 0, 20, 0)
-	tierChip.Position = UDim2.new(0, 20, 0.5, 58)
-	local styleText = label({ Text = "", TextSize = 13, TextColor3 = Theme.Accent, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, 70, 0.5, 58), Size = UDim2.new(0.6, 0, 0, 18), ZIndex = 72, Parent = detail })
-	local descText = label({ Text = "", TextSize = 13, TextColor3 = Theme.SubText, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Font = Enum.Font.GothamMedium, Position = UDim2.new(0, 20, 0.5, 82), Size = UDim2.new(0.58, 0, 0, 34), ZIndex = 72, Parent = detail })
-	local facts = label({ Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Font = Enum.Font.GothamBold, RichText = true, Position = UDim2.new(0, 20, 0.5, 122), Size = UDim2.new(0.58, 0, 0, 60), ZIndex = 72, Parent = detail })
-	local priceText = label({ Text = "", TextSize = if compact then 22 else 30, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0.5, 20), Size = UDim2.new(0.36, 0, 0, 34), ZIndex = 72, Parent = detail })
-	local msgText = label({ Text = "", TextSize = 13, TextColor3 = Theme.SubText, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0.5, 58), Size = UDim2.new(0.36, 0, 0, 34), ZIndex = 72, Parent = detail })
-	local buyBtn = button("BUY", Theme.Accent, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -20, 1, -20), Size = UDim2.fromOffset(if compact then 150 else 220, if compact then 46 else 56), TextSize = if compact then 18 else 22, ZIndex = 72, Parent = detail })
-	local sellBtn = button("SELL", Theme.Danger, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -(if compact then 180 else 256), 1, -20), Size = UDim2.fromOffset(if compact then 100 else 130, if compact then 46 else 56), TextSize = 16, ZIndex = 72, Parent = detail })
+	Pack.piece("edge", nil, { Size = UDim2.fromOffset(dw, picH), ZIndex = 2, Interactable = false, Parent = detail })
+	local pad = q(20, 10)
+	local nameText = line("", q(38, 20), q(8, 4), { TextXAlignment = LEFT, Position = UDim2.fromOffset(pad, q(12, 6)), Size = UDim2.fromOffset(dw * 0.6 - pad, q(48, 26)), ZIndex = 3, Parent = detail })
+	local priceText = line("", q(38, 20), q(8, 4), { TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(dw - pad, q(12, 6)), Size = UDim2.fromOffset(dw * 0.4 - pad, q(48, 26)), ZIndex = 3, Parent = detail })
+	line("DRAG TO TURN", q(20, 10), q(5, 3), { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromOffset(dw - pad, picH - q(8, 4)), Size = UDim2.fromOffset(q(240, 120), q(26, 14)), ZIndex = 3, Parent = detail })
+	local y = picH + q(10, 5)
+	local tierChip = line("", q(26, 14), q(6, 3), { TextXAlignment = LEFT, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(q(84, 44), q(30, 16)), Parent = detail })
+	local styleText = line("", q(26, 14), 0, { TextXAlignment = LEFT, Position = UDim2.fromOffset(q(92, 48), y), Size = UDim2.fromOffset(dw - q(92, 48), q(30, 16)), Parent = detail })
+	y += q(34, 18)
+	local facts = Pack.text("", q(24, 12.5), 0, { RichText = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(dw - 4, q(62, 32)), Parent = detail })
+	y += q(66, 34)
+	local msgText = line("", q(22, 12), 0, { TextColor3 = Color3.fromRGB(190, 196, 210), TextXAlignment = LEFT, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(dw - 4, q(28, 15)), Parent = detail })
+	local bh, sellW = q(76, 42), q(220, 116)
+	local buyBtn = button("BUY", Theme.Accent, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(1, -(sellW + gap), 0, bh), TextSize = q(32, 17), Parent = detail })
+	local sellBtn = button("SELL", Theme.Danger, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(sellW, bh), TextSize = q(28, 15), Parent = detail })
 
 	-- the 3D preview: the camera circles the house; drag to turn it yourself
 	local previewModel: Model? = nil
@@ -361,14 +355,14 @@ function HousingClient.openCatalog(focus: string?)
 		setPreview(d)
 		nameText.Text = string.upper(d.name)
 		tierChip.Text = TIER_NAME[d.tier]
-		tierChip.BackgroundColor3 = TIER_COLOR[d.tier]
-		tierChip.TextColor3 = if d.tier == 2 then Color3.fromRGB(17, 17, 17) else Color3.fromRGB(255, 255, 255)
+		tierChip.TextColor3 = tierInk(d.tier)
 		styleText.Text = d.style
-		descText.Text = d.desc
 		local garage = if d.maxBays > d.bays then string.format("%d (up to %d)", d.bays, d.maxBays) else tostring(d.bays)
 		facts.Text = string.format("%d %s  ·  %d bed  ·  %d bath  ·  %s sq ft<br/><font color=\"#96a0b4\">GARAGE</font> %s  ·  <font color=\"#96a0b4\">DRIVEWAY</font> %d  ·  <font color=\"#96a0b4\">LOT</font> %s",
 			d.floors, if d.floors == 1 then "floor" else "floors", d.beds, d.baths, string.format("%d,%03d", d.sqft // 1000, d.sqft % 1000), garage, d.drive, TIER_NAME[d.tier])
 		sellBtn.Visible = owned[id] == true
+		buyBtn.Size = UDim2.new(1, if owned[id] then -(sellW + gap) else 0, 0, bh)
+		msgText.TextColor3 = Color3.fromRGB(190, 196, 210)
 		if owned[id] then
 			priceText.Text = "OWNED"
 			priceText.TextColor3 = Theme.Accent
@@ -411,13 +405,13 @@ function HousingClient.openCatalog(focus: string?)
 			return a.price < b.price
 		end)
 		for i, d in items do
-			local row: TextButton = new("TextButton", { AutoButtonColor = false, Text = "", LayoutOrder = i, Size = UDim2.new(1, 0, 0, 62), BackgroundColor3 = Theme.PanelLight, ZIndex = 72, Parent = list }, { corner(8), stroke(Theme.Stroke, 1, 0.2) })
-			new("Frame", { BackgroundColor3 = TIER_COLOR[d.tier], BorderSizePixel = 0, Position = UDim2.fromOffset(8, 10), Size = UDim2.new(0, 4, 1, -20), ZIndex = 73, Parent = row }, { corner(2) })
-			label({ Text = d.name, TextSize = 15, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(22, 8), Size = UDim2.new(0.62, -22, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 73, Parent = row })
-			chip(row, d.tier, 22, 34)
-			label({ Text = string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), TextSize = 11, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(70, 34), Size = UDim2.new(0.6, -70, 0, 18), ZIndex = 73, Parent = row })
+			local rh = q(100, 52)
+			local row: TextButton = new("TextButton", { AutoButtonColor = false, Text = "", LayoutOrder = i, Size = UDim2.new(1, 0, 0, rh), BackgroundColor3 = Theme.PanelLight, Parent = list }, { corner(2), stroke(Theme.Stroke, 1, 0.2) })
+			line(d.name, q(28, 15), 0, { TextXAlignment = LEFT, Position = UDim2.fromOffset(q(20, 11), q(10, 5)), Size = UDim2.new(0.68, -q(20, 11), 0, q(38, 20)), ZIndex = 3, Parent = row })
+			line(TIER_NAME[d.tier], q(22, 12), q(5, 3), { TextColor3 = tierInk(d.tier), TextXAlignment = LEFT, Position = UDim2.fromOffset(q(20, 11), q(54, 28)), Size = UDim2.fromOffset(q(64, 34), q(30, 16)), ZIndex = 3, Parent = row })
+			line(string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), q(22, 11.5), 0, { TextColor3 = Color3.fromRGB(190, 196, 210), TextXAlignment = LEFT, Position = UDim2.fromOffset(q(90, 48), q(54, 28)), Size = UDim2.new(0.7, -q(90, 48), 0, q(30, 16)), ZIndex = 3, Parent = row })
 			local right = if owned[d.id] then "OWNED" elseif level < d.level then "LVL " .. d.level else short(d.price)
-			label({ Text = right, TextSize = 15, Font = Enum.Font.GothamBlack, TextColor3 = if owned[d.id] then Theme.Accent elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.new(0.36, 0, 0, 20), ZIndex = 73, Parent = row })
+			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then Pack.GOLD elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
 			row.Activated:Connect(function()
 				show(d.id)
 			end)
@@ -428,7 +422,7 @@ function HousingClient.openCatalog(focus: string?)
 
 	local tabButtons: { [string]: TextButton } = {}
 	local function tab(text: string, tier: number?)
-		local b = button(text, Theme.Accent, { Size = UDim2.fromOffset(if compact then 52 else 64, 44), TextSize = 13, ZIndex = 72, Parent = tabs })
+		local b = button(text, Theme.Accent, { Size = UDim2.new(0, q(116, 56), 1, 0), TextSize = q(28, 14), LayoutOrder = #tabs:GetChildren(), Parent = tabs })
 		tabButtons[text] = b
 		b.Activated:Connect(function()
 			tierFilter = tier
@@ -445,7 +439,7 @@ function HousingClient.openCatalog(focus: string?)
 	for t, tb in tabButtons do
 		tb.TextColor3 = if t == "ALL" then Theme.Accent else Theme.SubText
 	end
-	local sortBtn = button("SORT: PRICE", Theme.Accent2, { Size = UDim2.fromOffset(if compact then 96 else 130, 44), TextSize = 12, ZIndex = 72, Parent = tabs })
+	local sortBtn = button("SORT: PRICE", Theme.Accent2, { Size = UDim2.new(0, q(196, 96), 1, 0), TextSize = q(22, 11), LayoutOrder = 9, Parent = tabs })
 	sortBtn.Activated:Connect(function()
 		sortBy = if sortBy == "price" then "garage" else "price"
 		sortBtn.Text = if sortBy == "price" then "SORT: PRICE" else "SORT: GARAGE"
