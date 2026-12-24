@@ -17,7 +17,8 @@ return {
 	},
 	-- the 3D container of the opening (tools/market/container/container.glb): ReplicatedStorage[kit] holds its 9 MeshParts.
 	-- box = each one's middle and size, x, y, z: the doors at z 0 look to +Z, the ground is y 0. hinge = the doors turn round
-	-- the upright line at x +-hinge[1], z -hinge[2]. room = { floor y, back wall z } inside it
+	-- the upright line at x +-hinge[1], z -hinge[2] (the pins stand in front of the posts: further in, the hinges cut
+	-- through the post and show inside). room = { floor y, back wall z } inside it
 	kit = "CrateKit",
 	box = {
 		Frame = { 0, 4.4, -10.3, 8.38, 8.8, 20.68 },
@@ -30,7 +31,7 @@ return {
 		SteelR = { 2.035, 4.42, 0.13, 3.99, 8.12, 0.34 },
 		Ground = { 0, 0, -1, 56, 0.05, 56 },
 	},
-	hinge = { 3.53, 0.2 },
+	hinge = { 4, -0.12 },
 	room = { 0.62, -20 },
 	-- the opening's surfaces (MaterialVariants): painted steel, and our wet concrete (tools/market/container/WetFloor.luau
 	-- makes it in the place). sky = the lamps that paint and glass mirror there, a sky of our own (wet_floor.py)
