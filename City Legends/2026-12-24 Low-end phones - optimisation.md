@@ -23,8 +23,9 @@ Owner (24 Dec): "we also need to EXTRA OPTIMIZE the game since most of the targe
 **Numbers to trust:** the client's own part, light and instance counts, its script memory, draw calls and triangles.
 **Only for comparing:** frame rates and frame times (a strong PC), and Studio's memory tags (server, client and editor in one process).
 
-## Status (24 Dec, 09:55)
-- **In Studio, not saved yet:** the script memory cuts below.
+## Status (24 Dec, 11:45)
+- **In Studio:** the script memory cuts below. They are saved with the main session's next save.
+- **Written, not tested in Studio yet:** the light under the street lamps at night (next part).
 - **Waiting for Studio time:** a smaller streaming radius, the far view for PC only, and a test on Studio's simulated phone.
 
 ## What costs most on a phone
@@ -51,6 +52,19 @@ Owner (24 Dec): "we also need to EXTRA OPTIMIZE the game since most of the targe
 - **House bodies (`Houses.lua`, `HouseBuilder.lua`, `HousingClient.lua`):** they stay on the server. A phone gets one body when the player looks at that house (0.06 to 0.22 s in Studio). The catalogue still needs a look on screen.
 - **Low-end mode (`LowEnd.lua`, `WorldFx.lua`, `YangonKitStream.client.lua`):** decided before the heavy systems start, so a phone never loads the full look first. Not yet tested on a simulated phone.
   - A phone leaves low-end mode only if the game uses less than 1,200 MB, and returns to it above 1,600 MB.
+
+## Light on the road at night (written, not tested yet)
+Owner: "at night its hard to see", "it becomes dark on some spots which we dont want", "irl, night lights are white, not dim".
+
+- **Why it was dark:** low-end mode has no real lamp lights at all. In normal mode a lamp lights about 50 studs, the lamps stand 100 to 160 apart, and none is lit past about 220.
+- **What was built (`LampPools.lua`):** a soft picture of light lies flat on the road under every lamp. It costs no real light, so low-end phones get it too.
+  - White on main roads and flyovers, dim yellow on side streets.
+  - It reaches 700 studs ahead and fades in, so lamps no longer switch on late at speed.
+  - A fixed number of pictures moves from lamp to lamp (64, or 44 in low-end mode). Nothing is made while driving.
+  - Each one is 1.35 times as long as the distance to the next lamp, because its edges are soft. On paper the darkest spot between two lamps is then about 63 % of the brightest.
+- **Own headlights in low-end mode:** one more picture shows the beam further ahead, up to 150 studs.
+- **Base light at night (`DayCycle.lua`):** a daytime setting that deepens shade (`REAL.shade`) also ran at night and took the fill light from 80 to 66. It now stops at night, and the fill is 124. The sky stays black.
+- **Picture:** made by `tools/lamps/lamp_pool.py`, image 83679450963874.
 
 ## Before numbers at the three spots
 PC view, radius 4096, new scripts, old road meshes. Each cell: draw calls / triangles / shadow triangles.
