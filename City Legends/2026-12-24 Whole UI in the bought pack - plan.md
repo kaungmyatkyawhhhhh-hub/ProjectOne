@@ -2,6 +2,11 @@
 
 Owner, 24 Dec, after the tower defense game's menus: "i think city legends need the entire pack things like in the tower defense game, there is every animation and motion effects and interactive animations and every thing for GUI and the colors of it are so great too, and that session just used the entire UI Pack, it didnt even make their own one or customize and it still outperforms the guis".
 
+> [!important] Changed the same evening (24 Dec): the pack's motions yes, its stud look no
+> The owner, on seeing the pack's picture again: "This is more of a simulator GUI, but we are a jailbreak-type of game", "That pack is the BEST like the TOP 1 Simulator GUI's and kids love those" and "I already advertised on social media, the game is gonna be the most realistic myanmar game and its actually gonna be fun instead of like roleplaying".
+> Claude's reading: a game advertised as the most realistic one can't wear stud textures, LuckiestGuy letters and rainbow cards. So Myanmar City gets: the clean kit (dark panel, black outline, Builder Sans), **one solid colour per window** (the table below) in place of gold everywhere, green = buy / yes, red = X, gold only for money, legendary and crates, and **every motion of the table below**. Pictures inside are real renders of the game's cars and houses. The pack stays the right choice for simulators and the tower defense game.
+> Not taken over: the window that turns in 3D (it needs its own 3D screen in front of the camera, which is a risk a week before release and is off on weak phones anyway); windows spring, slide and follow the cursor a little instead.
+
 **So: use the pack as it is, at full strength. Do not redraw it, do not tone it down, do not turn it black and gold.** This replaces the look of `2026-12-24 Pack tricks GUI - drawings.md`, `Crate shop and dealer - drawings.md` and the line "studspack: does not fit" in `Bought UI packs - what is in them.md`. What each screen holds, where it is and how it works stays as built.
 
 ![[Pack UI kit 24 Dec/What it must look like.jpg]]

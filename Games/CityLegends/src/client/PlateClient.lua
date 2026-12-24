@@ -17,6 +17,7 @@ local Plates = require(Shared:WaitForChild("Plates"))
 local S = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 
 local PlateClient = {}
 
@@ -33,10 +34,6 @@ local function new(className: string, props: { [string]: any }, parent: Instance
 	end
 	o.Parent = parent
 	return o
-end
-
-local function corner(parent: Instance, r: number)
-	new("UICorner", { CornerRadius = UDim.new(0, r) }, parent)
 end
 
 local function money(n: number): string
@@ -83,15 +80,18 @@ function PlateClient.open()
 	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
 	-- (24 Dec) the menu's window, on the right: your car stays in view on the left
-	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close)
+	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close, { Accent = "blue" })
 	Pack.side(win)
 	local panel, sub = win.card, win.sub
+	local GREY = Color3.fromRGB(190, 196, 210)
+	local LEFT = Enum.TextXAlignment.Left
 	local list = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(18, 76),
 		Size = UDim2.new(1, -36, 1, -90),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
+		ScrollBarThickness = 5,
+		ScrollBarImageColor3 = Pack.GOLD,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
 	}, panel)
@@ -107,45 +107,28 @@ function PlateClient.open()
 		order += 1
 		return order
 	end
+	-- (24 Dec) everything here is drawn by PackKit
 	local function heading(t: string)
-		new("TextLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, -6, 0, 18),
-			Font = Enum.Font.GothamBlack,
-			Text = t,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = Theme.SubText,
-			LayoutOrder = nextOrder(),
-		}, list)
+		Pack.text(t, 14, 0, { Name = "Heading", TextXAlignment = LEFT, TextColor3 = GREY, Size = UDim2.new(1, -6, 0, 20), LayoutOrder = nextOrder(), Parent = list })
 	end
-	local function line(t: string, color: Color3?, size: number?): TextLabel
-		return new("TextLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, -6, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			Font = Enum.Font.GothamMedium,
-			Text = t,
-			TextSize = size or 13,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = color or Theme.Text,
-			LayoutOrder = nextOrder(),
-		}, list)
+	local function line(t: string, color: Color3?): TextLabel
+		return Pack.text(t, 12.5, 0, { Name = "Line", FontFace = Pack.FONT_BOLD, TextWrapped = true, TextXAlignment = LEFT, TextColor3 = color or Pack.WHITE, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nextOrder(), Parent = list })
 	end
-	local function button(t: string, color: Color3, textColor: Color3, parent: Instance?, size: UDim2?): TextButton
-		local b = new("TextButton", {
-			Size = size or UDim2.new(1, -6, 0, 40),
-			BackgroundColor3 = color,
-			Font = Enum.Font.GothamBlack,
-			Text = t,
-			TextSize = 14,
-			TextColor3 = textColor,
-			AutoButtonColor = true,
-			LayoutOrder = nextOrder(),
-		}, parent or list)
-		corner(b, 2)
-		return b
+	-- one line that gets smaller instead of being cut
+	local function shrink(t: any, size: number): any
+		Pack.fitLine(t, function()
+			return Pack.textSize(size)
+		end, 9)
+		return t
+	end
+	-- style: "green" (pay), "dark", "red" (sell)
+	local function button(style: string, t: string, parent: Instance?, size: UDim2?): (any, any)
+		local b, word = Pack.button(style, t, 15, { Size = size or UDim2.new(1, -6, 0, 42), LayoutOrder = nextOrder(), Parent = parent or list })
+		word.Size = UDim2.new(1, -16, 1, 0)
+		word.Position = UDim2.fromOffset(8, 0)
+		shrink(word, 15)
+		b.Activated:Connect(Audio.click)
+		return b, word
 	end
 	-- a drawn plate in a box of width w (real 2.2 : 1)
 	local function plateBox(parent: Instance, text: string, w: number, lo: number?): Frame
@@ -185,11 +168,13 @@ function PlateClient.open()
 		heading(S.get("plates.thisCar"))
 		if car then
 			local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 0, 40), LayoutOrder = nextOrder() }, list)
-			local prev = button("‹", Theme.PanelLight, Theme.Text, row, UDim2.fromOffset(48, 40))
-			local nxt = button("›", Theme.PanelLight, Theme.Text, row, UDim2.fromOffset(48, 40))
+			local prev = button("dark", "", row, UDim2.fromOffset(48, 40))
+			local nxt = button("dark", "", row, UDim2.fromOffset(48, 40))
 			nxt.AnchorPoint = Vector2.new(1, 0)
 			nxt.Position = UDim2.fromScale(1, 0)
-			new("TextLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -108, 1, 0), Font = Enum.Font.GothamBold, Text = car.name, TextSize = 14, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = Theme.Text }, row)
+			Pack.icon("left", 24, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = prev })
+			Pack.icon("right", 24, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = nxt })
+			shrink(Pack.text(car.name, 16, 0, { Name = "Car", Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -108, 1, 0), Parent = row }), 16)
 			prev.Activated:Connect(function()
 				pick = (pick - 2) % #state.cars + 1
 				rebuild()
@@ -205,10 +190,10 @@ function PlateClient.open()
 			if car.plate then
 				local value, why = Plates.price(car.plate)
 				if value and value > Plates.BASE then
-					line(S.get("plates.worth", money(value), table.concat(why, ", ")), Theme.Accent2)
+					line(S.get("plates.worth", money(value), table.concat(why, ", ")), Pack.GOLD)
 				end
 			end
-			button(S.get("plates.roll", money(Plates.ROLL_COST)), Theme.Money, Theme.Background).Activated:Connect(function()
+			button("green", S.get("plates.roll", money(Plates.ROLL_COST))).Activated:Connect(function()
 				local r = ask("roll", car.id)
 				apply(r, r and r.ok and (if r.lucky then S.get("plates.lucky", r.plate, r.lucky) else S.get("plates.rolled", r.plate)) or nil)
 			end)
@@ -217,8 +202,8 @@ function PlateClient.open()
 		-- PLATE OFFICE
 		heading(S.get("plates.office"))
 		if not state.office then
-			line(S.get("plates.officeOnly"), Theme.SubText)
-			button(S.get("plates.waypoint"), Theme.PanelLight, Theme.Accent2).Activated:Connect(function()
+			line(S.get("plates.officeOnly"), GREY)
+			button("dark", S.get("plates.waypoint")).Activated:Connect(function()
 				local Minimap = require(script.Parent:WaitForChild("Minimap")) :: any
 				if typeof(state.officeAt) == "Vector3" then
 					Minimap.setWaypoint(state.officeAt)
@@ -226,21 +211,26 @@ function PlateClient.open()
 				end
 			end)
 		else
+			local field = Pack.piece("tile", 2.5, { Name = "Field", Size = UDim2.new(1, -6, 0, 44), LayoutOrder = nextOrder(), Parent = list })
 			local box = new("TextBox", {
-				Size = UDim2.new(1, -6, 0, 40),
-				BackgroundColor3 = Color3.fromRGB(16, 16, 18),
-				Font = Enum.Font.GothamBlack,
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(1, 1),
+				FontFace = Pack.FONT,
 				PlaceholderText = "9E-9999",
-				PlaceholderColor3 = Color3.fromRGB(110, 110, 116),
+				PlaceholderColor3 = Theme.SubText,
 				Text = "",
-				TextSize = 22,
-				TextColor3 = Color3.fromRGB(246, 246, 242),
+				TextSize = 26,
+				TextColor3 = Pack.WHITE,
 				ClearTextOnFocus = false,
-				LayoutOrder = nextOrder(),
-			}, list)
-			corner(box, 2)
-			local quote = line(S.get("plates.hint"), Theme.SubText)
-			local claimBtn = button(S.get("plates.check"), Theme.PanelLight, Theme.Text)
+			}, field)
+			local quote = line(S.get("plates.hint"), GREY)
+			local claimBtn, claimWord = button("dark", S.get("plates.check"))
+			-- CLAIM is green, CHECK is dark
+			local function claimLook(words: string, ready: boolean)
+				Pack.paint(claimBtn, if ready then "green" else "dark")
+				claimWord.TextColor3 = if ready then Pack.WHITE else Pack.GOLD
+				claimWord.Text = words
+			end
 			local want: string? = nil
 			local function check(text: string)
 				local r = ask("quote", text)
@@ -248,22 +238,20 @@ function PlateClient.open()
 					want = nil
 					quote.Text = if r and r.message then r.message else S.get("plates.hint")
 					quote.TextColor3 = Theme.Warning
-					claimBtn.Text = S.get("plates.check")
+					claimLook(S.get("plates.check"), false)
 					return
 				end
 				box.Text = r.plate
 				quote.Text = S.get("plates.quote", money(r.price), table.concat(r.why, ", "))
 				if r.free then
 					want = r.plate
-					quote.TextColor3 = Theme.Money
-					claimBtn.Text = S.get("plates.claim", money(r.price))
-					claimBtn.BackgroundColor3 = Theme.Accent2
-					claimBtn.TextColor3 = Theme.Background
+					quote.TextColor3 = Pack.MONEY
+					claimLook(S.get("plates.claim", money(r.price)), true)
 				else
 					want = nil
 					quote.Text ..= "  ·  " .. S.get("plates.taken")
 					quote.TextColor3 = Theme.Danger
-					claimBtn.Text = S.get("plates.check")
+					claimLook(S.get("plates.check"), false)
 				end
 			end
 			box.FocusLost:Connect(function()
@@ -283,12 +271,12 @@ function PlateClient.open()
 			local grid = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nextOrder() }, list)
 			new("UIGridLayout", { CellSize = UDim2.fromOffset(108, 70), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 			for k, t in Plates.ideas(Random.new(), 6) do
-				local cell = new("TextButton", { Text = "", BackgroundColor3 = Theme.PanelLight, AutoButtonColor = true, LayoutOrder = k }, grid)
-				corner(cell, 2)
+				local cell = Pack.piece("tile", 2.5, { Name = "Idea", LayoutOrder = k, Parent = grid }, "ImageButton")
 				local p = plateBox(cell, t, 92, 0)
 				p.Position = UDim2.fromOffset(8, 4)
-				new("TextLabel", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 1, -22), Size = UDim2.new(1, 0, 0, 20), Font = Enum.Font.GothamBold, Text = money(Plates.price(t) :: number), TextSize = 12, TextColor3 = Theme.Money }, cell)
+				shrink(Pack.text(money(Plates.price(t) :: number), 12.5, 0, { Name = "Price", TextColor3 = Pack.MONEY, Position = UDim2.new(0, 4, 1, -23), Size = UDim2.new(1, -8, 0, 19), Parent = cell }), 12.5)
 				cell.Activated:Connect(function()
+					Audio.click()
 					check(t)
 				end)
 			end
@@ -300,43 +288,35 @@ function PlateClient.open()
 		for _, c in state.cars do
 			names[c.id] = c.name
 		end
+		local shown = 0
 		for _, b in state.bag do
 			-- (bought plates, plus this car's free one: the free plates of your other cars show with the < > picker)
 			if (b.paid or 0) <= 0 and not (car and b.car == car.id) then
 				continue
 			end
-			local row = new("Frame", { BackgroundColor3 = Theme.PanelLight, Size = UDim2.new(1, -6, 0, 74), LayoutOrder = nextOrder() }, list)
-			corner(row, 2)
+			shown += 1
+			local row = Pack.piece("tile", 2.5, { Name = "Plate", Size = UDim2.new(1, -6, 0, 74), LayoutOrder = nextOrder(), Parent = list })
 			local p = plateBox(row, b.plate, 100, 0)
 			p.Position = UDim2.fromOffset(8, 14)
-			new("TextLabel", {
-				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(116, 8),
-				Size = UDim2.new(1, -124, 0, 18),
-				Font = Enum.Font.GothamBold,
-				Text = if b.car then S.get("plates.on", names[b.car] or b.car) else S.get("plates.spare"),
-				TextSize = 12,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextColor3 = Theme.Text,
-			}, row)
-			local btns = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(116, 30), Size = UDim2.new(1, -124, 0, 36) }, row)
+			shrink(Pack.text(if b.car then S.get("plates.on", names[b.car] or b.car) else S.get("plates.spare"), 13, 0, { Name = "On", TextXAlignment = LEFT, Position = UDim2.fromOffset(118, 7), Size = UDim2.new(1, -128, 0, 20), Parent = row }), 13)
+			local btns = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(116, 30), Size = UDim2.new(1, -126, 0, 36) }, row)
 			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }, btns)
 			if car and b.car ~= car.id then
-				local put = button(S.get("plates.putOn"), Theme.Accent, Theme.Background, btns, UDim2.fromOffset(90, 36))
-				put.TextSize = 13
+				local put = button("dark", S.get("plates.putOn"), btns, UDim2.new(0.44, -3, 1, 0))
 				put.Activated:Connect(function()
 					apply(ask("move", b.plate, car.id), S.get("plates.moved", b.plate))
 				end)
 			end
 			if (b.paid or 0) > 0 then
-				local sell = button(S.get("plates.sell", money(math.floor(b.paid * Plates.SELL_SHARE))), Theme.Danger, Theme.Text, btns, UDim2.fromOffset(110, 36))
-				sell.TextSize = 13
+				local sell = button("red", S.get("plates.sell", money(math.floor(b.paid * Plates.SELL_SHARE))), btns, UDim2.new(0.56, -3, 1, 0))
 				sell.Activated:Connect(function()
 					local r = ask("sell", b.plate)
 					apply(r, r and r.ok and S.get("plates.sold", b.plate, money(r.refund or 0)) or nil)
 				end)
 			end
+		end
+		if shown == 0 then
+			line("No plates yet: your car gets one on its first drive", GREY)
 		end
 	end
 	rebuild()

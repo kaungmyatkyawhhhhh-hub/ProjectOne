@@ -17,6 +17,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 
 local HouseClient = {}
@@ -112,29 +113,12 @@ local function closePanel()
 	end
 end
 
-local function corner(parent: Instance, r: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, math.min(r, 2))
-	c.Parent = parent
-end
-
-local function stroke(parent: Instance)
-	local s = Instance.new("UIStroke")
-	s.Color = Theme.Stroke
-	s.Thickness = 1
-	s.Parent = parent
-end
-
-local function label(parent: Instance, text: string, size: number, color: Color3, font: Enum.Font?): TextLabel
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Text = text
-	l.TextSize = size
-	l.TextColor3 = color
-	l.Font = font or Enum.Font.GothamMedium
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextTruncate = Enum.TextTruncate.AtEnd
-	l.Parent = parent
+-- (24 Dec) everything in the window is drawn by PackKit
+local function label(parent: Instance, text: string, size: number, color: Color3): any
+	local l = Pack.text(text, size, 0, { TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left, Parent = parent })
+	Pack.fitLine(l, function()
+		return Pack.textSize(size)
+	end, 9)
 	return l
 end
 
@@ -172,20 +156,19 @@ local function openPanel(plotId: string)
 	gui = screen
 
 	-- (24 Dec) the menu's window round the same two lists
-	local panel = Pack.sheet(screen, "GARAGE", "Pick a bay, then the car that stands in it", 800, if UI.isTouch then 390 else 460, 72, closePanel).card
+	local panel = Pack.sheet(screen, "GARAGE", "Pick a bay, then the car that stands in it", 800, if UI.isTouch then 390 else 460, 72, closePanel, { Accent = "green" }).card
 
 	local function column(x: number, w: number): ScrollingFrame
 		local f = Instance.new("ScrollingFrame")
 		f.Position = UDim2.new(x, if x == 0 then 16 else 8, 0, 72)
 		f.Size = UDim2.new(w, -24, 1, -88)
-		f.BackgroundColor3 = Theme.Background
-		f.BackgroundTransparency = 0.3
+		f.BackgroundTransparency = 1
 		f.BorderSizePixel = 0
 		f.ScrollBarThickness = 5
+		f.ScrollBarImageColor3 = Pack.GOLD
 		f.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		f.CanvasSize = UDim2.new()
 		f.Parent = panel
-		corner(f, 10)
 		local list = Instance.new("UIListLayout")
 		list.Padding = UDim.new(0, 6)
 		list.SortOrder = Enum.SortOrder.LayoutOrder
@@ -201,23 +184,20 @@ local function openPanel(plotId: string)
 	local left = column(0, 0.45)
 	local right = column(0.45, 0.55)
 
-	local bayButtons: { TextButton } = {}
-	local function row(parent: Instance, order: number, head: string, text: string, color: Color3): TextButton
-		local b = Instance.new("TextButton")
-		b.LayoutOrder = order
-		b.Size = UDim2.new(1, 0, 0, 44)
-		b.BackgroundColor3 = Theme.PanelLight
-		b.AutoButtonColor = true
-		b.Text = ""
-		b.Parent = parent
-		corner(b, 8)
-		local h = label(b, head, 15, color, Enum.Font.GothamBlack)
-		h.Position = UDim2.new(0, 10, 0, 0)
+	local bayButtons: { any } = {}
+	-- a row of the kit; picked = a gold line and a soft glow (PackKit.skin shows both while the line is gold)
+	local function row(parent: Instance, order: number, head: string, text: string, color: Color3): any
+		local b = Pack.new("TextButton", { Text = "", LayoutOrder = order, Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Theme.PanelLight, Parent = parent })
+		Pack.new("UIStroke", { Name = "Line", Color = Theme.Stroke, Parent = b })
+		Pack.skin(b)
+		b.Activated:Connect(Audio.click)
+		local h = label(b, head, 15, color)
+		h.Position = UDim2.fromOffset(12, 0)
 		h.Size = UDim2.new(0, 34, 1, 0)
-		local t = label(b, text, 14, Theme.Text)
+		local t = label(b, text, 14, Pack.WHITE)
 		t.Name = "Text"
-		t.Position = UDim2.new(0, 46, 0, 0)
-		t.Size = UDim2.new(1, -52, 1, 0)
+		t.Position = UDim2.fromOffset(50, 0)
+		t.Size = UDim2.new(1, -60, 1, 0)
 		return b
 	end
 
@@ -226,15 +206,15 @@ local function openPanel(plotId: string)
 			local id = bays[k]
 			local t = b:FindFirstChild("Text") :: TextLabel
 			t.Text = if id ~= "" then carName(id) else "Empty"
-			t.TextColor3 = if id ~= "" then Theme.Text else Theme.SubText
-			b.BackgroundColor3 = if k == selected then Theme.Stroke else Theme.PanelLight
+			t.TextColor3 = if id ~= "" then Pack.WHITE else Theme.SubText
+			b.Line.Color = if k == selected then Pack.GOLD else Theme.Stroke
 		end
 	end
 
 	for k = 1, #bays do
 		-- (the garage's bays first, then the driveway spots: D1, D2...)
 		local tag = if type(state.garage) == "number" and k > state.garage then "D" .. (k - state.garage) else string.format("%02d", k)
-		local b = row(left, k, tag, "", Theme.Accent)
+		local b = row(left, k, tag, "", Pack.GOLD)
 		bayButtons[k] = b
 		b.Activated:Connect(function()
 			selected = k
@@ -268,11 +248,7 @@ local function openPanel(plotId: string)
 		assign("")
 	end)
 	for k, id in owned do
-		local b = row(right, k, "", carName(id), Theme.Money)
-		local tag = b:FindFirstChildWhichIsA("TextLabel")
-		if tag then
-			tag.Text = Cars.get(id).Tier == "High" and "★" or "•"
-		end
+		local b = row(right, k, if Cars.get(id).Tier == "High" then "★" else "•", carName(id), Pack.GOLD)
 		b.Activated:Connect(function()
 			assign(id)
 		end)

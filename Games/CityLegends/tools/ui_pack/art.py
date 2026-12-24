@@ -15,7 +15,8 @@ OUT = os.path.join(HERE, "..", "..", "imports", "ui_pack")
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 INK = "#07080c"
 DARK = "#3a4054,#1c202c 55%,#0f1118"
-GOLD = "#ffe58c,#ffc12e 50%,#ee8f0c"
+# (24 Dec, evening: one solid colour per window) white pieces: the game gives them their colour with ImageColor3
+WHITES = "#ffffff,#f0f0f0 50%,#e0e0e0"
 
 
 def shoot(name, w, h, body, white=False):
@@ -54,10 +55,10 @@ lip = lambda top, low: "inset 0 %.1fpx 0 %s,inset 0 -%.1fpx 0 %s" % (K * .6, top
 x = 440
 for name, grad, sh in (
     ("tile", DARK, ring),
-    ("red", "#ff6b6b,#d32833 55%,#8e1019", ring),
-    ("green", "#7df0a6,#2bb765 55%,#12703a", ring),
-    ("gold", GOLD, lip("#ffffff88", "#a85a00aa")),
-    ("dark", "#3a4054,#1c202c 50%,#0f1118", lip("#ffffff40", "#00000088")),
+    ("red", "#ff5a62,#dc2f3c 50%,#c92431", lip("#ffffff55", "#00000055")),
+    ("green", "#3fd77f,#27b863 50%,#1fa557", lip("#ffffff55", "#00000050")),
+    ("paint", WHITES, lip("#ffffff", "#00000050")),
+    ("dark", "#323848,#232836 50%,#1b1f2a", lip("#ffffff30", "#00000070")),
 ):
     add(name, x, 2, 48, 128, (20, 20, 28, 108), box(grad, sh))
     x += 52
@@ -80,15 +81,18 @@ def slant(name, y, grad, streak, left):
     add(name, 2, y, W, H, (70, 0, 100, H), svg)
 
 
-G3 = (("0", "#ffe58c"), (".52", "#ffc12e"), ("1", "#f0930f"))
+G3 = (("0", "#ffffff"), (".52", "#eeeeee"), ("1", "#d6d6d6"))
 D3 = (("0", "#3a4054"), (".55", "#1c202c"), ("1", "#0f1118"))
-slant("slant_gold", 2, G3, "#ffffff55", 0)
+slant("slant_paint", 2, G3, "#ffffffaa", 0)
 slant("slant_dark", 134, D3, "#ffffff12", 0)
-slant("slant_band", 266, G3, "#ffffff55", 19)
+slant("slant_band", 266, G3, "#ffffffaa", 19)
 # the red number, the red X, a card's edge, the window
 add("badge", 440, 136, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:%dpx solid %s;background:linear-gradient(180deg,#ff6b6b,#e02a35 55%%,#b81824)"></div>' % (K, INK))
 add("x", 492, 136, 112, 112, None, '<svg width=112 height=112 viewBox="0 0 112 112"><defs><linearGradient id=xg x2=0 y2=1><stop stop-color="#ff6b6b"/><stop offset=.55 stop-color="#e02a35"/><stop offset=1 stop-color="#a81420"/></linearGradient></defs><g transform="rotate(4 56 56)"><rect x=9 y=9 width=94 height=94 fill="url(#xg)" stroke="%s" stroke-width=7 /><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=12 /></g></svg>' % INK)
 add("edge", 608, 136, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:%dpx solid %s;box-shadow:%s"></div>' % (K, INK, ring))
+# a window's title bar (as wide as the window, two light streaks near its right end) and a panel with straight sides
+add("bar", 2, 398, 420, 112, (30, 20, 60, 92), '''<svg width=420 height=112 style="display:block"><defs><linearGradient id=bg x2=0 y2=1><stop stop-color="#f6f6f6"/><stop offset=.5 stop-color="#e6e6e6"/><stop offset=1 stop-color="#d2d2d2"/></linearGradient><clipPath id=bc><rect x=8 y=8 width=404 height=96 /></clipPath></defs><rect width=420 height=112 fill="%s"/><rect x=8 y=8 width=404 height=96 fill="url(#bg)"/><g clip-path="url(#bc)"><polygon points="250,0 300,0 270,112 220,112" fill="#ffffffb0"/><polygon points="318,0 332,0 302,112 288,112" fill="#ffffffb0"/><rect x=8 y=8 width=404 height=4 fill="#ffffff"/><rect x=8 y=95 width=404 height=9 fill="#00000038"/></g></svg>''' % INK)
+add("panel", 440, 390, 112, 118, (30, 30, 82, 88), '<div class=a style="inset:0;border:%dpx solid %s;background:linear-gradient(180deg,#232837,#171a24) padding-box;box-shadow:inset 0 0 0 3px #ffffff14"></div>' % (K, INK))
 W, H = 128, 128
 add("window", 440, 256, W, H, (44, 24, 84, 104), '''<svg width=128 height=128><defs><linearGradient id=wg x2=0 y2=1><stop stop-color="#262b3a"/><stop offset=.55 stop-color="#161922"/><stop offset=1 stop-color="#0e1017"/></linearGradient></defs>
 <polygon points="0,0 128,0 117,128 11,128" fill="%s"/><polygon points="8.7,8 119.3,8 109.6,120 18.4,120" fill="url(#wg)"/></svg>''' % INK)
@@ -116,7 +120,10 @@ I = {
     "out": "M3 3h10v3H6.300v12H13v3H3zM14 6.500l7.500 5.500-7.500 5.500V14H9v-4h5z",
     "key": "M8 6.500a5.500 5.500 0 1 0 5.200 7.200H15l1.500 1.500 1.700-1.700 1.700 1.700 2.600-3-1.700-2H13.200A5.500 5.500 0 0 0 8 6.500zm-1.300 4a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z",
 }
-GOLDEN = ("cars", "jobs", "shop", "menu", "gift")
+I["coin"] = "M12 2.200a9.800 9.800 0 1 0 0 19.600 9.800 9.800 0 0 0 0-19.600zM10.900 5.200h2.200v1.500c1.900.3 3.100 1.400 3.300 3.100h-2.500c-.2-.7-.8-1.100-1.800-1.100-1.100 0-1.700.4-1.700 1.100 0 .7.5 1 2.200 1.300 2.700.5 4.100 1.300 4.100 3.300 0 1.700-1.300 2.900-3.600 3.200v1.600h-2.200v-1.600c-2.200-.3-3.500-1.500-3.600-3.400h2.600c.1.900.8 1.300 2.100 1.300 1.300 0 2-.4 2-1.100 0-.8-.6-1-2.500-1.400-2.500-.5-3.800-1.300-3.800-3.200 0-1.600 1.200-2.800 3.200-3.100z"
+I["check"] = "M9.300 20.200L2 12.900l3.300-3.300 4 4L18.800 4 22 7.300z"
+I["clock"] = "M12 2.200a9.800 9.800 0 1 0 0 19.600 9.800 9.800 0 0 0 0-19.600zM10.600 6h2.800v5.400l3.700 2.200-1.400 2.400-5.100-3z"
+GOLDEN = ("cars", "jobs", "shop", "menu", "gift", "coin")
 
 
 def ring_of(n, r0, r1, cx=12, cy=12, flat=0.0, turn=-90):
