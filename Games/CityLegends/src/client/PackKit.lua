@@ -48,12 +48,12 @@ local PackKit = {}
 
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
-	sheet = "rbxassetid://137379327522583", -- ui_glass.png
+	sheet = "rbxassetid://75238610961711", -- ui_glass.png
 	icons = "rbxassetid://90046753186834", -- ui_glyphs1.png
 	icons2 = "rbxassetid://75683538578937", -- ui_glyphs2.png
 	icons3 = "rbxassetid://108287473280261", -- ui_glyphs3.png
 	icons4 = "rbxassetid://86575279771391", -- ui_glyphs4.png
-	mat = "", -- ui_mat.png
+	mat = "rbxassetid://84218890126944", -- ui_mat.png (carbon weave, tools/ui_pack/materials.py)
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
 	dialFace = "rbxassetid://83130333265476", -- ui_dial_face.png
@@ -646,7 +646,9 @@ end
 
 -- the cards: dark glass, top and foot; the light at the foot (class, rarity, what it is about); 1 = no light; the middle
 function PackKit.look(light: Color3): { any }
-	return { rgb(58, 62, 69), rgb(27, 29, 33):Lerp(light, 0.1), light, 0, rgb(42, 45, 51):Lerp(light, 0.03) }
+	local _, s = light:ToHSV()
+	local k = if s > 0.3 then 0.2 else 0.05 -- (a colour glows, plain grey stays dark)
+	return { rgb(58, 62, 69), rgb(27, 29, 33):Lerp(light, k), light, if s > 0.3 then 0 else 0.5, rgb(42, 45, 51):Lerp(light, k * 0.3) }
 end
 PackKit.LOOK = {
 	grey = PackKit.look(rgb(150, 158, 168)),
@@ -680,12 +682,12 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 	-- (1 px inside the outline: on a window that stands turned, the colour peeped out past the black edge)
 	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), Parent = c })
 	new("UIGradient", { Rotation = 90, Color = if look[5] then fade(look[1], look[5], look[2]) else ColorSequence.new(look[1], look[2]), Parent = bg })
-	PackKit.material(bg, 0.35)
+	PackKit.material(bg, 0.3)
 	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.45, Size = UDim2.fromScale(1, 1), Parent = bg })
 	if look[4] < 1 then
 		local line = if PackKit.phone then 2 else 4
 		local lit = new("Frame", { Name = "Lit", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.34), Parent = bg })
-		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.84), Parent = lit })
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, if look[4] > 0 then 0.9 else 0.7), Parent = lit })
 		new("Frame", { Name = "Line", BackgroundColor3 = look[3], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, line), Parent = bg })
 	end
 	PackKit.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = c })
@@ -1393,6 +1395,7 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	local drop = PackKit.piece("shadow", nil, { Name = "Drop", ImageColor3 = rgb(0, 0, 0), ImageTransparency = 0.25, Position = UDim2.fromOffset(-soft, -soft + line * 2.8), Size = UDim2.new(1, 2 * soft, 1, 2 * soft), ZIndex = 0, Parent = win })
 	drop.SliceScale = soft / 50
 	PackKit.piece("panel", nil, { Name = "Body", Active = true, Size = UDim2.fromScale(1, 1), Parent = win }) -- (a press on the window stays in it)
+	PackKit.material(win, 0.45, nil, { Position = UDim2.fromOffset(line * 0.6, line * 0.6), Size = UDim2.new(1, -line * 1.2, 1, -line * 1.2) })
 	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.3, Position = UDim2.fromOffset(line * 0.4, line * 0.4), Size = UDim2.new(1, -line * 0.8, 1, -line * 0.8), Parent = win })
 	local bar = PackKit.piece("bar", nil, { Name = "Bar", Size = UDim2.new(1, 0, 0, WIN.bh), ZIndex = 2, Parent = win })
 	PackKit.paint(bar, "bar", nil, accent)

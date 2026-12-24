@@ -15,13 +15,14 @@ rgb, al = a[..., :3].astype(int), a[..., 3].astype(float)
 car = (al > 200) & (rgb.max(2) > 14)
 car = cv2.morphologyEx(car.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
 ys, xs = np.nonzero(car)
-x0, x1, y0, y1 = xs.min() - 4, xs.max() + 5, ys.min() - 4, ys.max() + 12
+x0, x1, y0, y1 = xs.min() - 4, xs.max() + 5, ys.min() - 4, ys.max() + 18
 shadow = rgb.max(2) <= 6
 w = x1 - x0
 X = (np.arange(a.shape[1]) - x0) / w
 side = np.clip(np.minimum(X, 1 - X) / 0.12, 0, 1)
-Y = np.clip((y1 - np.arange(a.shape[0])) / 14.0, 0, 1)
-al = np.where(shadow & (al < 250), al * side[None, :] * Y[:, None], al)
+Y = np.clip((y1 - np.arange(a.shape[0])) / 20.0, 0, 1)
+al = np.where(shadow & (al < 250), al * side[None, :], al)
+al = np.where(shadow, al * Y[:, None], al)
 a[..., 3] = np.clip(al, 0, 255)
 im = Image.fromarray(a).crop((x0, y0, x1, y1))
 k = min(1000 / im.width, 500 / im.height, 1)

@@ -17,15 +17,16 @@ art.PIECES.clear()
 add = art.add
 C = lambda *s: ",".join("rgb%s %s%%" % (str(c).replace(" ", ""), p) for c, p in zip(s, (0, 50, 100)))
 BUTTONS = {
-    "green": C((92, 172, 98), (64, 143, 75), (46, 114, 58)),  # the one to press, money
-    "red": C((190, 66, 62), (160, 45, 43), (126, 32, 32)),
-    "gold": C((196, 152, 78), (170, 126, 54), (138, 99, 38)),
-    "blue": C((88, 126, 162), (64, 100, 136), (46, 77, 110)),
-    "orange": C((186, 118, 62), (158, 93, 43), (126, 71, 30)),
-    "purple": C((120, 104, 158), (94, 80, 132), (72, 60, 106)),
-    "cyan": C((78, 138, 150), (55, 112, 124), (40, 88, 98)),
+    # (owner, 24 Dec: "the studgui pack colors are good, its just that its colorful everywhere": its strong colours, only on what you press)
+    "green": C((104, 214, 96), (54, 176, 62), (28, 130, 42)),  # the one to press, money
+    "red": C((240, 86, 74), (208, 44, 42), (150, 22, 24)),
+    "gold": C((252, 206, 96), (234, 168, 42), (180, 116, 20)),
+    "blue": C((92, 172, 250), (42, 124, 220), (24, 80, 160)),
+    "orange": C((252, 156, 74), (230, 112, 32), (172, 74, 16)),
+    "purple": C((176, 116, 248), (130, 66, 214), (86, 38, 154)),
+    "cyan": C((92, 214, 232), (36, 166, 190), (20, 112, 134)),
     "grey": C((156, 164, 173), (126, 134, 144), (103, 110, 120)),  # the picked tab: light steel
-    "pink": C((160, 98, 128), (132, 74, 104), (104, 55, 82)),
+    "pink": C((248, 118, 190), (216, 62, 146), (152, 34, 100)),
     "tab": C((62, 67, 74), (49, 53, 59), (40, 43, 48)),  # not picked, the second choice
     "off": C((45, 48, 53), (37, 40, 44), (31, 33, 37)),
     "tile": C((44, 47, 52), (37, 40, 44), (31, 33, 37)),
@@ -56,7 +57,7 @@ add("badge", 538, 134, 48, 48, (18, 18, 30, 30), box(BUTTONS["red"], .4, .14))
 add("edge", 590, 134, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:3px solid rgba(0,0,0,.62);border-radius:7px;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.13)"></div><div class=a style="left:6px;right:6px;top:3px;height:2.5px;background:rgba(255,255,255,.16)"></div>')
 add("bands", 538, 190, 100, 56, None, '<svg width=100 height=56 style="display:block"><g fill="#fff"><polygon points="24,0 70,0 52,56 6,56" /><polygon points="80,0 98,0 80,56 62,56" /></g></svg>')
 add("vip", 2, 250, 176, 128, (40, 40, 136, 88), '<div class=a style="inset:4px;background:linear-gradient(180deg,#24262c,#0c0d10);border:7px solid #e9ebee;outline:4px solid rgba(0,0,0,.7);border-radius:16px"></div>')
-add("x", 182, 250, 112, 112, None, box(BUTTONS["tab"], .3, .14, 9) + '<svg class=a style="inset:0" width=112 height=112 viewBox="0 0 112 112"><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=10 /></svg>')
+add("x", 182, 250, 112, 112, None, box(BUTTONS["red"], .42, .16, 9) + '<svg class=a style="inset:0" width=112 height=112 viewBox="0 0 112 112"><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=10 /></svg>')
 SVG = '<svg width=%d height=%d viewBox="0 0 %d %d" style="display:block">%s</svg>'
 add("spark", 298, 250, 64, 64, None, SVG % (64, 64, 64, 64, '<path fill="#fff" d="M32 0C34.500 21 43 29.500 64 32C43 34.500 34.500 43 32 64C29.500 43 21 34.500 0 32C21 29.500 29.500 21 32 0z"/>'))
 add("rim", 758, 2, 256, 256, None, '<div class=a style="inset:0;border-radius:50%;border:5px solid rgba(0,0,0,.7);box-shadow:inset 0 0 0 5px rgba(228,233,238,.8)"></div>')

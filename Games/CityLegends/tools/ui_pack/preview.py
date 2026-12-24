@@ -62,8 +62,8 @@ logo = VAULT + "/Pack tricks GUI 24 Dec/Logo/"
 pics["rbxassetid://99124446834448"] = url(logo + "Myanmar City logo - words only.png")
 pics["rbxassetid://101645256596285"] = url(logo + "Myanmar City logo.png")
 # the car pictures of the shop and the first-car page
-for k, f in {"rbxassetid://87894453944545": "shop_starter", "rbxassetid://130363651908955": "shop_cash2x", "rbxassetid://98707549650724": "shop_doublepay",
-             "rbxassetid://93955318565496": "shop_garage", "rbxassetid://95516420518313": "starter_z33", "rbxassetid://104768746987587": "starter_g20"}.items():
+for k, f in {"rbxassetid://122970420444125": "shop_starter", "rbxassetid://126958290276708": "shop_cash2x", "rbxassetid://114753085106198": "shop_doublepay",
+             "rbxassetid://85966217791168": "shop_garage", "rbxassetid://95516420518313": "starter_z33", "rbxassetid://104768746987587": "starter_g20"}.items():
     pics[k] = url(os.path.dirname(os.path.abspath(__file__)) + "/../../imports/ui_pack/" + f + ".png")
 for n, f in (("car_starter", "ae_c"), ("car_cash2x", "svj2_c"), ("car_doublepay", "taxi_c"), ("car_garage", "r34_c")):  # (the shop with cars in it: the drawing's own, only here)
     if os.path.exists(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png"):

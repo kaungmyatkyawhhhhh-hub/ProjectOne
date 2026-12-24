@@ -24,13 +24,12 @@ local MenuShop = {}
 local player = Players.LocalPlayer
 local PHONE = Pack.phone
 
--- the car pictures: renders of our own debadged cars, see-through background, cut to the car (vault note "Myanmar City GUI
--- - built" says which car, side and size). "" = not uploaded yet: a drawn icon stands there
+-- the car pictures: studio photos of our own cars, maker marks painted out (tools/ui_pack/studio_car.py, finish_car.py). "" = not uploaded yet: a drawn icon stands there
 MenuShop.ART = {
-	starter = "rbxassetid://87894453944545", -- toyoka_ae86, white, front three-quarter facing right, 984 x 512
-	cash2x = "rbxassetid://130363651908955", -- lambrini_svj, orange, front three-quarter facing left, 910 x 438
-	doublepay = "rbxassetid://98707549650724", -- the taxi, white, from behind, 668 x 440
-	garage = "rbxassetid://93955318565496", -- nisun_r34, blue, front three-quarter facing right, 910 x 438
+	starter = "rbxassetid://122970420444125", -- toyoka_ae86, white, front three-quarter facing right, 1000 x 412
+	cash2x = "rbxassetid://126958290276708", -- lambrini_svj, orange, front three-quarter facing left, 950 x 320
+	doublepay = "rbxassetid://114753085106198", -- the Probox taxi, white, front three-quarter facing right, 958 x 500
+	garage = "rbxassetid://85966217791168", -- nisun_r34, blue, lamps on, front three-quarter facing right, 973 x 393
 }
 local ART_ICON = { starter = "gift", cash2x = "cars", doublepay = "jobs", garage = "garage" }
 
@@ -41,10 +40,10 @@ end
 -- the four cards, left to right
 type Card = { key: string, look: string, big: string?, line: string, w: number?, x: number?, lift: number?, shape: number? }
 local CARDS: { Card } = {
-	{ key = "cash2x", look = "amber", big = "2X", line = "Driving, cut-ups, jobs", w = 0.96, x = 0.04, lift = q(0.47, 0.51), shape = 910 / 438 },
-	{ key = "doublepay", look = "red", big = "2X", line = "From every job", w = q(0.66, 0.5), x = q(0.13, 0.2), lift = q(0.47, 0.56), shape = 668 / 440 },
+	{ key = "cash2x", look = "amber", big = "2X", line = "Driving, cut-ups, jobs", w = 1.02, x = 0.02, lift = q(0.5, 0.57), shape = 950 / 320 },
+	{ key = "doublepay", look = "red", big = "2X", line = "From every job", w = q(0.78, 0.62), x = q(0.1, 0.16), lift = q(0.5, 0.57), shape = 958 / 500 },
 	{ key = "vip", look = "grey", line = "VIP parking, +10% cut-ups" },
-	{ key = "garage", look = "blue", big = "+1", line = "At your house", w = 0.96, x = 0.04, lift = q(0.47, 0.51), shape = 910 / 438 },
+	{ key = "garage", look = "blue", big = "+1", line = "At your house", w = 1.0, x = 0.03, lift = q(0.5, 0.57), shape = 973 / 393 },
 }
 
 -- the passes' owned flags (player attributes set by server/Store.lua)
@@ -190,8 +189,8 @@ function MenuShop.open(M: any)
 		line(starter.name, q(28, 11), q(60, 31), q(11, 6), Pack.WHITE)
 		line(UI.formatCash(Config.StarterPackCash) .. " + a car", q(104, 49), q(42, 20), q(10, 6), Pack.MONEY)
 		line("Pick 1 of 3 starter cars", q(162, 75), q(25, 13), q(6, 3.4), Pack.WHITE)
-		local carH = bannerH * 1.2
-		picture(b, "starter", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(252, 146), 1, q(22, 10)), Size = UDim2.fromOffset(carH * 984 / 512, carH) }, q(170, 84))
+		local carH = bannerH * 1.06
+		picture(b, "starter", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(252, 146), 1, q(22, 10)), Size = UDim2.fromOffset(carH * 1000 / 412, carH) }, q(170, 84))
 		if MenuShop.ART.starter == "" then
 			b.Car.Position = UDim2.new(0.62, 0, 1, -q(54, 24))
 		end
