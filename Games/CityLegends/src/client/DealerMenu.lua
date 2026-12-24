@@ -548,7 +548,7 @@ local function build(root: Frame)
 	end
 
 	-- the foot: TEST DRIVE or SELL, and the one to press
-	local smallW = math.floor(inner * 0.36)
+	local smallW = math.floor(inner * q(0.36, 0.4))
 	local function foot(name: string, look: string, str: string, size: number, right: boolean, w: number, press: () -> ()): Btn
 		return button(look, str, size, { Name = name, AnchorPoint = Vector2.new(if right then 1 else 0, 1), Position = UDim2.new(if right then 1 else 0, if right then -pad else pad, 1, -pad), Size = UDim2.fromOffset(w, btnH), ZIndex = 4, Parent = card }, press)
 	end
