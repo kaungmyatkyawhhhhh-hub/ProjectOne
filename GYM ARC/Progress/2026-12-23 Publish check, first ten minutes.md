@@ -1,3 +1,37 @@
+# FINAL CHECK of the frozen v4826 (24 Dec, 00:20 to 00:58 UTC): NOT FINISHED
+
+**No blocker found. Not READY yet:** the Studio with GYM ARC stopped at 00:58:13 UTC (07:28 PC clock) with "Device removed (0x887a0007)", a reset of the PC's graphics card. The owner has to press OK and open GYM ARC again. Nothing was edited or saved by me. Test* flags were cleared in Edit before it stopped; FreshPlayer is still ON in the place.
+
+Probably the PC or Studio (the log counts about 128 play sessions in that Studio), not the game. Not proven. Windows logged nothing, the other Studio kept running.
+
+| What | Result |
+|---|---|
+| New player, Galaxy A06, graphics 1 | PASS: tutorial, first growth, Shop step, Ned beaten, 0 server errors |
+| First spawn on film | body and clothes from the first visible frame |
+| Respawns: 2 standing, 1 in a lift, 1 after a growth spurt | body back after 0.3 to 0.5 s, never bare |
+| Frost Titan: calendar, first wear, respawn | clothes stay on, then the skin (1.4 s here); respawn 0.15 s hidden, clothes, then the skin; never bare. UGLY below |
+| Gold, jade, Inferno preview from the Shop | right, clothes back afterwards |
+| Money's three signs | readable, nothing removed is named |
+| Old save, version 0 | loads, right body, right coins |
+| Old save that had reset | body back: 6'6", spurt 25, all muscles 400, gold; 0 errors |
+| Sam's fight, start to end | works, "VICTORY!", paid |
+| Shop, Dex's shop, Items, Physique, Daily (paid 100), More, Trainers, calendar, pass | open and close, bodies in them right |
+| Lifting: miss, New best, cable weight, North Star worn | all whole, nothing covers the lifter |
+| Doctor | new player 500 PASS, strong player 523 PASS; what is left is known or on purpose |
+
+## Faults
+- UGLY (vfx-lead, fix written, for after Christmas): Frost Titan loses his ice effects after a respawn, 5 of 5; wearing him again brings them back.
+- SMALL ones: in `After Christmas list.md`.
+
+## Not checked
+- Left for after Studio is open again: a short look on PC size, a gold respawn on film (the Doctor says PASS, 0.33 s hidden, never bare), Gym Buddy together with the orange bar.
+- I can't: a second player, a real phone, a real purchase, a real player's old save, Auto for an owner, what happens after Roblox's own Favorite and Notification windows.
+- Last step before READY: FreshPlayer off, save, check that the version number went up.
+
+Receipt: Goal: is v4826 fit to publish | Check: bare respawn on v4819, never bare on v4826 | Verified by: onboarding, not the authors | Buffer: 1 line | 3D gate: no 3D
+
+---
+
 # v4819 recheck (24 Dec, 23:37 to 23:46 UTC): lifting screen on phones, dark outfit, skins
 
 **New lifting screen: YES, it can stay on.** **Dark outfit and skins: YES, with one UGLY left: about 0.3 s without clothes right after a respawn.** No blocker. No switch was turned off, nothing edited or saved. 0 server script errors in the second Play.
