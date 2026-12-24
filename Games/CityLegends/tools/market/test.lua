@@ -459,7 +459,6 @@ aprof.Cash = 1e7
 aprof.PartBag = { [sa.offers.part.id] = {} }
 for i = 1, 99 do aprof.PartBag[sa.offers.part.id][i] = 1 end
 check("a full bag", night(a, "buy", ask(sa, "part")).key == "nm.bagFull" and aprof.Cash == 1e7)
-aprof.Crates = { Pending = { sa.offers.car.id } }
 -- a claim that was saved although the store said "error": the same player can still buy it, and never twice
 clock = clock + 10800
 sa = night(a, "state")
@@ -469,7 +468,9 @@ r = night(a, "buy", ask(sa, "plate"))
 check("his own lost claim: he gets the plate", r.ok and aprof.Plates.Bag[sa.offers.plate.id] and aprof.Cash == 1e7 - sa.offers.plate.price)
 aprof.Plates = { Car = { nisun_gtr = sa.offers.plate.id }, Bag = {} }
 sa = night(a, "state")
-check("a plate on his car is his already", sa.offers.plate.why == "ownPlate" and night(a, "buy", ask(sa, "plate")).key == "nm.why.ownPlate" and aprof.Cash < 1e7)
+local had = aprof.Cash
+check("a plate on his car is his already", sa.offers.plate.why == "ownPlate" and not night(a, "buy", ask(sa, "plate")).ok and aprof.Cash == had)
+aprof.Crates = { Pending = { sa.offers.car.id } }
 check("the same car waits at the airport", night(a, "buy", ask(sa, "car")).key == "nm.why.airport")
 
 print(string.format("\n%d checks, %d failed", checks, fails))

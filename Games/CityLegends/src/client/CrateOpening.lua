@@ -14,6 +14,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local CrateLogic = require(Shared:WaitForChild("CrateLogic"))
 local S = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local CrateArt = require(script.Parent:WaitForChild("CrateArt"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -183,7 +184,9 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		}),
 	})
 	new("Frame", { BackgroundColor3 = K.INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, Position = UDim2.fromScale(0, 0.8), Size = UDim2.fromScale(1, 0.2), Parent = light })
-	K.darkCar(light, cw * 0.14, ch * 0.36, cw * 0.66, ch * 0.48)
+	if CrateArt.sheet ~= "" then
+		K.darkCar(light, cw * 0.14, ch * 0.36, cw * 0.66, ch * 0.48)
+	end
 	local seam = new("Frame", { BackgroundColor3 = colors[2], BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 3, 1, 0), ZIndex = 6, Parent = inside })
 	K.button(page, W - v.bw * 1.2, v.g * 0.5, v.bw * 1.2, v.bh, v, "plain", S.get("crate.skip"), "", result)
 	box.Position = UDim2.fromOffset(cx, cy - H * 0.5)
