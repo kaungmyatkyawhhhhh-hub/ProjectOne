@@ -27,8 +27,8 @@ local HAZE = { Density = 0, Haze = 0, Glare = 0 }
 -- kind, where (seen from the camera: +X right, +Z towards it), what it looks at, range, angle, colour, how bright
 local LAMPS = {
 	{ "SpotLight", Vector3.new(-14, 19, 17), Vector3.new(0, 1.5, 0), 60, 62, Color3.fromRGB(255, 243, 224), 4.6, true },
-	{ "SpotLight", Vector3.new(17, 11, -12), Vector3.new(0, 2, 0), 46, 80, Color3.fromRGB(214, 228, 255), 3.2 },
-	{ "SpotLight", Vector3.new(-18, 9, -13), Vector3.new(0, 2, 0), 46, 80, Color3.fromRGB(214, 228, 255), 2.2 },
+	{ "SpotLight", Vector3.new(17, 11, -12), Vector3.new(0, 2, 0), 46, 46, Color3.fromRGB(214, 228, 255), 4 },
+	{ "SpotLight", Vector3.new(-18, 9, -13), Vector3.new(0, 2, 0), 46, 46, Color3.fromRGB(214, 228, 255), 3 },
 	{ "PointLight", Vector3.new(11, 8, 22), nil, 46, nil, Color3.fromRGB(223, 232, 255), 1 },
 }
 
