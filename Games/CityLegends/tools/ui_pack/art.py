@@ -1,7 +1,7 @@
 """art.py: draws our own pictures for the Myanmar City screens (approved drawings: vault "City Legends/Pack tricks GUI 24
 Dec"). Nothing here comes from the bought packs. Shapes are our own SVG / CSS, photographed by headless Chrome.
 Usage: python tools/ui_pack/art.py      writes imports/ui_pack/*.png and src/client/PackArt.lua's piece table to the screen
-Sheets: ui_pack.png (stretchable pieces), ui_icons.png and ui_icons2.png (icons), ui_window.png, ui_dial_face / _gold / _red.png, ui_dots.png (tiled)."""
+Sheets: ui_pack.png (stretchable pieces), ui_icons.png, ui_icons2.png and ui_icons3.png (icons), ui_window.png, ui_dial_face / _gold / _red.png, ui_dots.png (tiled)."""
 import math
 import os
 import subprocess
@@ -154,6 +154,28 @@ I2 = {
 }
 
 
+# the third sheet (the upgrade screen): ui_icons3.png, 16 cells
+CIRC = lambda x, y, r: "M%.2f %.2fa%.2f %.2f 0 1 0 0 %.2f %.2f %.2f 0 0 0 0-%.2fz" % (x, y - r, r, r, 2 * r, r, r, 2 * r)
+I3 = {
+    "engine": "M7.500 3H16.500V6H13.500V7.500H16L18 10V11.500H19.500V9H22.500V20H19.500V17.500H18V21H9.500L6.500 17.500H4.500V20.500H1.500V9.500H4.500V12.500H6V9.500L8 7.500H10.500V6H7.500zM8.500 11V15.500H10V11zM11.500 11V15.500H13V11zM14.500 11V15.500H16V11z",
+    "turbo": "M11 4.500H22.500V10.500H19.100A8.500 8.500 0 1 1 11 4.500z" + CIRC(11, 13, 5) + ring_of(6, 4.0, 1.7, 11, 13),
+    "exhaust": "M1.500 9.500H5V6H16.500V7.500H22.500V11H16.500V13H22.500V16.500H16.500V18H5V14.500H1.500zM7.800 8.700V15.300H9.300V8.700zM12 8.700V15.300H13.500V8.700z",
+    "gearbox": CIRC(12, 12, 10.8) + "M6 6.300H8.200V10.900H10.900V6.300H13.100V10.900H15.800V6.300H18V13.100H13.100V17.700H10.900V13.100H8.200V17.700H6z",
+    "tyre": CIRC(12, 12, 10.8) + CIRC(12, 12, 7.2) + CIRC(12, 12, 5.9) + "".join(CIRC(12 + 3.6 * math.sin(k * math.pi * .4), 12 - 3.6 * math.cos(k * math.pi * .4), 1.25) for k in range(5)),
+    "coil": "M5.500 1.500H18.500V4.300H5.500zM6 8.600L18 5.800V8.700L6 11.500zM6 12.900L18 10.100V13L6 15.800zM6 17.200L18 14.400V17.300L6 20.100zM9 19.800H15V22.800H9z",
+    "feather": "M21.500 2.300C13 2.300 5.500 7 5 15.500L2.200 21.200L4.500 22.500L7.200 18.600C15 18.600 19.700 14.500 19.500 11.200H16L20.600 8.500C21.200 6.500 21.500 4.500 21.500 2.300zM16.300 6.700L7.700 15.600L8.800 16.400L17.400 7.700z",
+    "swap": "M2 4.500H13.500V1.300L22 6.500L13.500 11.700V8.500H2zM22 15.500H10.500V12.300L2 17.500L10.500 22.700V19.500H22z",
+    "flame": "M12.500 1.500C13.500 5.500 19.800 8.500 19.800 15A7.800 7.800 0 0 1 4.200 15C4.200 11.500 6.300 9.500 7.300 7.500C8.500 8.500 9 9.500 9.300 10.500C11.500 8.500 12.500 5 12.500 1.500zM12 12.500C11.500 14.500 9 15.500 9 18A3 3 0 0 0 15 18C15 15.500 12.800 14.500 12 12.500z",
+    "wing": "M1.500 4H22.500V10.500H20V8.500H17.500L18.300 14.500H21.500V18.500H2.500V14.500H5.700L6.500 8.500H4V10.500H1.500zM9.300 8.500L8.600 14.500H15.400L14.700 8.500z",
+    "steer": CIRC(12, 12, 10.8) + CIRC(12, 12, 7.9) + "M4.300 9.800H19.700L19.900 13H15L13.800 19.700H10.200L9 13H4.100z",
+    "gauge": "M12 3.500A10.500 10.500 0 0 1 22.500 14V19.500H1.500V14A10.500 10.500 0 0 1 12 3.500zM12 6.800A7.200 7.200 0 0 0 4.800 14V16.200H19.200V14A7.200 7.200 0 0 0 12 6.800zM10.300 14.800L16 8.300L13.700 15.500z",
+    "gem": "M6 3H18L22.800 9.500L12 21.800L1.200 9.500zM7.300 5.200L4.500 9H8.500L10.500 5.200zM13.500 5.200L15.500 9H19.500L16.700 5.200zM5 11L10.200 17L8.400 11zM19 11H15.600L13.800 17z",
+    "crown": "M1.800 6.500L7 11L12 3L17 11L22.200 6.500L20.300 17H3.700zM3.700 18.600H20.300V21.500H3.700z",
+    "lock": "M7 10V7.500a5 5 0 0 1 10 0V10H19.500V21.500H4.500V10zM9.800 10H14.200V7.500a2.200 2.200 0 0 0-4.400 0zM10.800 13V18.500H13.200V13z",
+    "sliders": "M2 5H8.500V2.800H13V5H22V8H13V10.200H8.500V8H2zM2 16H12V13.800H16.500V16H22V19H16.500V21.200H12V19H2z",
+}
+
+
 def icons(I=I):
     s = '<svg class=a width=0 height=0><defs><linearGradient id=ig x2=0 y2=1><stop stop-color="#fff"/><stop offset=1 stop-color="#ffc12e"/></linearGradient></defs></svg>'
     cells = {}
@@ -208,6 +230,8 @@ if __name__ == "__main__":
     shoot("ui_icons.png", 1024, 384, s)
     s2, cells2 = icons(I2)
     shoot("ui_icons2.png", 1024, 256, s2)
+    s3, cells3 = icons(I3)
+    shoot("ui_icons3.png", 1024, 256, s3)
     window()
     dial()
     shoot("ui_dots.png", 32, 32, '<div class=a style="inset:0;background:radial-gradient(circle at 50% 50%,#fff 0 28%,transparent 31%)"></div>', white=True)
@@ -215,5 +239,6 @@ if __name__ == "__main__":
         print("\t%s = { %d, %d, %d, %d%s }," % (n, *p[:4], ", Rect.new(%d, %d, %d, %d)" % p[4] if p[4] else ""))
     print("\t" + ", ".join('%s = { %d, %d }' % (n, *c) for n, c in cells.items()))
     print("\t" + ", ".join('%s = { %d, %d, 2 }' % (n, *c) for n, c in cells2.items()))
+    print("\t" + ", ".join('%s = { %d, %d, 3 }' % (n, *c) for n, c in cells3.items()))
     for f in sorted(os.listdir(OUT)):
         print(f, os.path.getsize(os.path.join(OUT, f)))
