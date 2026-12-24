@@ -44,6 +44,7 @@ local CarCare = require(Shared:WaitForChild("CarCare"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local CustomsClient = require(script.Parent:WaitForChild("CustomsClient"))
@@ -66,7 +67,7 @@ export type Callbacks = {
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local kit = UI.kit
-local new, corner = kit.new, kit.corner
+local new = kit.new
 
 ---------------------------------------------------------------------
 -- the look
@@ -76,18 +77,15 @@ local HEAVY = Font.new(FAMILY, Enum.FontWeight.ExtraBold)
 local BOLD = Font.new(FAMILY, Enum.FontWeight.Bold)
 local MEDIUM = Font.new(FAMILY, Enum.FontWeight.Medium)
 
-local INK = Color3.fromRGB(10, 12, 20) -- the darkest glass
-local GLASS = Color3.fromRGB(18, 21, 32)
-local GLASS2 = Color3.fromRGB(32, 36, 50)
-local EDGE = Color3.new(1, 1, 1)
-local GOLD = Color3.fromRGB(255, 196, 82)
-local GOLD_D = Color3.fromRGB(226, 146, 40)
-local WHITE = Color3.fromRGB(246, 247, 251)
-local GREY = Color3.fromRGB(160, 166, 184)
-local DIM = Color3.fromRGB(104, 110, 130)
-local GREEN = Color3.fromRGB(116, 228, 160)
+-- (24 Dec 2026: the approved kit of the shop, MY CARS and the Night Market: dark tiles, thick outlines, gold buttons)
+local INK = Pack.INK
+local GOLD = Pack.GOLD
+local ON_GOLD = Pack.ON_GOLD
+local WHITE = Pack.WHITE
+local GREY = Color3.fromRGB(176, 182, 200)
+local GREEN = Pack.MONEY
 local BLUE = Color3.fromRGB(124, 192, 255)
-local RED = Color3.fromRGB(236, 72, 78)
+local RED = Color3.fromRGB(255, 107, 107)
 
 local STAGE = Vector3.new(0, 3000, 0) -- the showroom stage, high above the city (this screen only)
 local PALETTE = Config.Customs.Palette
@@ -113,13 +111,14 @@ type Layout = {
 	rowH: number,
 	btnH: number,
 	f: number, -- type scale
+	k: number, -- the outline
 }
-local L: Layout = { compact = false, W = 1240, H = 660, m = 20, topH = 78, leftW = 304, rightW = 336, bottomH = 70, rowH = 86, btnH = 52, f = 1 }
+local L: Layout = { compact = false, W = 1240, H = 660, m = 20, topH = 78, leftW = 304, rightW = 336, bottomH = 70, rowH = 86, btnH = 52, f = 1, k = 4 }
 local function layoutFor(vp: Vector2): Layout
 	if vp.Y < 520 or vp.X < 1000 then
-		return { compact = true, W = 860, H = 440, m = 10, topH = 60, leftW = 250, rightW = 256, bottomH = 54, rowH = 80, btnH = 46, f = 1.16 }
+		return { compact = true, W = 860, H = 440, m = 10, topH = 60, leftW = 250, rightW = 256, bottomH = 54, rowH = 80, btnH = 46, f = 1.16, k = 2.8 }
 	end
-	return { compact = false, W = 1240, H = 660, m = 20, topH = 78, leftW = 304, rightW = 336, bottomH = 70, rowH = 86, btnH = 52, f = 1 }
+	return { compact = false, W = 1240, H = 660, m = 20, topH = 78, leftW = 304, rightW = 336, bottomH = 70, rowH = 86, btnH = 52, f = 1, k = 4 }
 end
 local function fs(n: number): number
 	return math.floor(n * L.f + 0.5)
@@ -149,7 +148,12 @@ local function text(props: { [string]: any }): TextLabel
 	if props.TextSize then
 		base.TextSize = fs(props.TextSize)
 	end
-	return new("TextLabel", base)
+	base.Outline = nil
+	local l = new("TextLabel", base)
+	if base.FontFace == HEAVY and props.Outline ~= false then
+		new("UIStroke", { Color = INK, Thickness = math.max(1.2, base.TextSize * 0.1), Parent = l })
+	end
+	return l
 end
 
 local function tween(inst: Instance, t: number, props: { [string]: any }, style: Enum.EasingStyle?)
@@ -182,40 +186,17 @@ local function setGlyph(img: ImageLabel, name: string)
 	img.ImageRectOffset = Vector2.new((i % DealerArt.cols) * c, (i // DealerArt.cols) * c)
 end
 
--- dark glass: a soft top-to-bottom gradient, a thin light edge, a highlight along the top
-local function glass(props: { [string]: any }, radius: number?): Frame
-	local r = radius or 14
-	local base: { [string]: any } = { BackgroundColor3 = GLASS, BackgroundTransparency = 0.16, BorderSizePixel = 0 }
-	for k, v in props do
-		base[k] = v
-	end
-	local f: Frame = new("Frame", base, {
-		corner(r),
-		new("UIStroke", { Color = EDGE, Transparency = 0.86, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
-		new("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 156, 176)),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.18) }),
-		}),
-	})
-	new("Frame", {
-		Name = "Shine",
-		BackgroundColor3 = EDGE,
-		BackgroundTransparency = 0.82,
-		BorderSizePixel = 0,
-		Position = UDim2.fromOffset(r, 1),
-		Size = UDim2.new(1, -2 * r, 0, 1),
-		ZIndex = (base.ZIndex or 1),
-		Parent = f,
-	}, {
-		new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }),
-	})
-	return f
+-- a dark tile of the kit
+local function glass(props: { [string]: any }): any
+	return Pack.piece("tile", L.k, props)
 end
+
+-- a darker field on a tile (one fact)
+local INSET = { BackgroundColor3 = INK, BackgroundTransparency = 0.45, BorderSizePixel = 0 }
 
 -- a small caption over a section ("PERFORMANCE")
 local function caption(str: string, props: { [string]: any }): TextLabel
-	local p: { [string]: any } = { Text = str, TextSize = 12, FontFace = BOLD, TextColor3 = DIM }
+	local p: { [string]: any } = { Text = str, TextSize = 12, FontFace = BOLD, TextColor3 = GREY }
 	for k, v in props do
 		p[k] = v
 	end
@@ -245,34 +226,21 @@ local function alive(b: GuiButton, onHover: ((boolean) -> ())?)
 	end)
 end
 
-type Btn = { b: TextButton, label: TextLabel, icon: ImageLabel?, set: (string?, string?, string?) -> () }
--- kind: "primary" (gold, the main action), "secondary" (glass), "ghost" (icon only, no plate)
+type Btn = { b: any, label: TextLabel, icon: ImageLabel?, set: (string?, string?, string?) -> () }
+-- kind: "primary" (gold, the main action), "secondary" (dark, gold words), "ghost" (icon only, no plate)
 local function button(kind: string, str: string, iconName: string?, props: { [string]: any }): Btn
 	local primary = kind == "primary"
 	local ghost = kind == "ghost"
-	local base: { [string]: any } = {
-		AutoButtonColor = false,
-		Text = "",
-		BackgroundColor3 = if primary then GOLD else GLASS2,
-		BackgroundTransparency = if ghost then 1 elseif primary then 0 else 0.25,
-		BorderSizePixel = 0,
-	}
-	for k, v in props do
-		base[k] = v
+	local b: any
+	if ghost then
+		b = new("ImageButton", { AutoButtonColor = false, BackgroundTransparency = 1 })
+		for k, v in props do
+			b[k] = v
+		end
+	else
+		b = Pack.piece(if primary then "gold" else "dark", L.k, props, "ImageButton")
 	end
-	local b: TextButton = new("TextButton", base, { corner(if ghost then 10 else 12) })
-	local edge = new("UIStroke", { Color = EDGE, Transparency = if ghost then 1 elseif primary then 0.6 else 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
-	local grad = new("UIGradient", {
-		Rotation = 90,
-		Color = if primary then ColorSequence.new(Color3.fromRGB(255, 226, 150), Color3.fromRGB(255, 255, 255)) else ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(170, 176, 196)),
-		Parent = b,
-	})
-	if primary then
-		-- (the gold runs from a light top to a deeper bottom)
-		grad.Color = ColorSequence.new(Color3.fromRGB(255, 238, 190), GOLD_D)
-		b.BackgroundColor3 = Color3.new(1, 1, 1)
-	end
-	local fg = if primary then INK else WHITE
+	local fg = if primary then ON_GOLD elseif ghost then WHITE else GOLD
 	local row = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = b }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
@@ -280,16 +248,9 @@ local function button(kind: string, str: string, iconName: string?, props: { [st
 	if iconName then
 		ic = glyph(iconName, fs(if ghost then 26 else 20), fg, { LayoutOrder = 1, Parent = row })
 	end
-	local lab = text({ Text = str, FontFace = HEAVY, TextSize = 17, TextColor3 = fg, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), LayoutOrder = 2, Visible = str ~= "", Parent = row })
+	local lab = text({ Text = str, FontFace = HEAVY, Outline = false, TextSize = 17, TextColor3 = fg, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), LayoutOrder = 2, Visible = str ~= "", Parent = row })
 	b.Activated:Connect(Audio.click)
-	alive(b, function(on)
-		if not ghost then
-			tween(edge, 0.18, { Transparency = if on then (if primary then 0.3 else 0.6) else (if primary then 0.6 else 0.84) })
-		else
-			b.BackgroundTransparency = if on then 0.75 else 1
-			b.BackgroundColor3 = GLASS2
-		end
-	end)
+	alive(b)
 	local function set(t: string?, state: string?, iconN: string?)
 		if t then
 			lab.Text = t
@@ -299,14 +260,10 @@ local function button(kind: string, str: string, iconName: string?, props: { [st
 			setGlyph(ic, iconN)
 		end
 		if state then
-			-- "gold" (buy), "blue" (owned: drive), "off" (locked)
-			local light, dark, ink2 = Color3.fromRGB(255, 238, 190), GOLD_D, INK
-			if state == "blue" then
-				light, dark, ink2 = Color3.fromRGB(170, 214, 255), Color3.fromRGB(40, 110, 210), INK
-			elseif state == "off" then
-				light, dark, ink2 = Color3.fromRGB(96, 100, 116), Color3.fromRGB(52, 55, 68), GREY
-			end
-			grad.Color = ColorSequence.new(light, dark)
+			-- "gold" (buy, drive), "off" (locked)
+			local off = state == "off"
+			Pack.paint(b, if off then "dark" else "gold", L.k)
+			local ink2 = if off then GREY else ON_GOLD
 			lab.TextColor3 = ink2
 			if ic then
 				ic.ImageColor3 = ink2
@@ -462,7 +419,7 @@ type State = {
 local st: State? = nil
 local car: Model? = nil
 local carLen = 14
-local yaw, pitch, dist = -0.6, 0.14, 30
+local yaw, pitch, dist = 2.5, 0.14, 30 -- (from the front)
 local zoomK = 1
 local uiScale = 1
 local refreshAll: () -> () = function() end
@@ -536,21 +493,17 @@ local thumbQueue: { { vp: ViewportFrame, id: string } } = {}
 local thumbRunning = false
 local function thumb(parent: Instance, id: string, size: Vector2, pos: UDim2): Frame
 	local holder = new("Frame", {
-		BackgroundColor3 = Color3.fromRGB(44, 48, 64),
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		Position = pos,
 		Size = UDim2.fromOffset(size.X, size.Y),
 		Parent = parent,
-	}, {
-		corner(10),
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(90, 94, 112)) }),
 	})
 	local vp: ViewportFrame = new("ViewportFrame", {
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
 		Ambient = Color3.fromRGB(170, 170, 180),
 		LightColor = Color3.fromRGB(255, 250, 240),
-		LightDirection = Vector3.new(-0.5, -1, -0.4),
+		LightDirection = Vector3.new(-0.5, -1, 0.4),
 		Parent = holder,
 	})
 	table.insert(thumbQueue, { vp = vp, id = id })
@@ -569,7 +522,7 @@ local function thumb(parent: Instance, id: string, size: Vector2, pos: UDim2): F
 						m.Parent = job.vp
 						local cam = Instance.new("Camera")
 						cam.FieldOfView = 30
-						cam.CFrame = CFrame.lookAt(Vector3.new(len * 1.15, len * 0.42, len * 1.25), Vector3.new(0, h * 0.35, 0))
+						cam.CFrame = CFrame.lookAt(Vector3.new(len * 1.15, len * 0.42, -len * 1.25), Vector3.new(0, h * 0.35, 0))
 						cam.Parent = job.vp
 						job.vp.CurrentCamera = cam
 					end
@@ -621,46 +574,60 @@ local function build(root: Frame)
 	local compact = L.compact
 
 	-----------------------------------------------------------------
-	-- top bar: EXIT · brand / name + class · price · TEST DRIVE · BUY
+	-- top bar: brand / name + class · price · TEST DRIVE / SELL · BUY · X
+	-- (24 Dec: the X at the right like every window; the old EXIT lay under Roblox's own buttons on a phone)
 	-----------------------------------------------------------------
 	local top = glass({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, m), Size = UDim2.new(1, -2 * m, 0, L.topH), Parent = root })
 	local bh = L.btnH
 	local pad = math.floor((L.topH - bh) / 2)
-	local exitBtn = button("secondary", if compact then "" else "EXIT", "exit", { Position = UDim2.fromOffset(pad, pad), Size = UDim2.fromOffset(if compact then bh else 118, bh), Parent = top })
-	local buyBtn = button("primary", "BUY", "tag", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad, 0, pad), Size = UDim2.fromOffset(if compact then 132 else 172, bh), Parent = top })
+	local xW = L.topH - (if compact then 2 else 8)
+	local exitBtn = Pack.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 0), Size = UDim2.fromOffset(xW, xW), Parent = top }, "ImageButton")
+	alive(exitBtn)
+	local gap = if compact then 8 else 10
+	local buyW = if compact then 132 else 172
+	local buyBtn = button("primary", "BUY", "tag", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -xW - gap, 0, pad), Size = UDim2.fromOffset(buyW, bh), Parent = top })
+	local sideX = xW + 2 * gap + buyW
 	-- (2026-11-07) selling an owned car here, with its value worked out
-	local sellBtn = button("secondary", "SELL", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad - (if compact then 132 else 172) - 8, 0, pad), Size = UDim2.fromOffset(if compact then 70 else 92, bh), Parent = top })
+	local sellBtn = button("secondary", "SELL", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -sideX, 0, pad), Size = UDim2.fromOffset(if compact then 74 else 104, bh), Parent = top })
 	sellBtn.b.Visible = false
-	local testBtn = button("secondary", if compact then "" else "TEST DRIVE", "wheel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad - (if compact then 132 else 172) - 10, 0, pad), Size = UDim2.fromOffset(if compact then bh else 166, bh), Parent = top })
-	-- the name block
-	local nameX = pad + (if compact then bh else 118) + (if compact then 12 else 20)
+	local testBtn = button("secondary", if compact then "" else "TEST DRIVE", "wheel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -sideX, 0, pad), Size = UDim2.fromOffset(if compact then bh else 172, bh), Parent = top })
+	-- the name block (it starts to the right of Roblox's own buttons)
+	local nameX = math.max(if compact then 14 else 22, math.floor(Pack.freeLeft() / uiScale - m + 10))
 	local brandRow = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(nameX, if compact then 7 else 12), Size = UDim2.new(0.5, 0, 0, fs(18)), Parent = top }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local brandText = text({ Text = "", FontFace = BOLD, TextSize = 13, TextColor3 = GOLD, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), LayoutOrder = 1, Parent = brandRow })
 	local _, setClass = kit.classBadge({ Height = fs(18), LayoutOrder = 2, Parent = brandRow })
+	local nameText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 20 else 26, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(nameX, if compact then 26 else 34), Size = UDim2.fromOffset(100, fs(if compact then 24 else 32)), Parent = top })
 	-- the price, right of the name, left of the buttons
-	local priceRight = pad + (if compact then 132 + bh else 172 + 166) + (if compact then 22 else 30)
-	local nameText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 20 else 26, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(nameX, if compact then 25 else 34), Size = UDim2.new(1, -nameX - priceRight - (if compact then 120 else 200), 0, fs(if compact then 24 else 32)), Parent = top })
-	local priceCap = caption("PRICE", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -priceRight, 0, if compact then 8 else 13), Size = UDim2.fromOffset(200, fs(14)), TextXAlignment = Enum.TextXAlignment.Right, Parent = top })
-	local priceText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 20 else 26, TextColor3 = GREEN, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -priceRight, 0, if compact then 24 else 32), Size = UDim2.fromOffset(240, fs(if compact then 24 else 30)), TextXAlignment = Enum.TextXAlignment.Right, Parent = top })
+	local priceCap = caption("PRICE", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(200, fs(14)), TextXAlignment = Enum.TextXAlignment.Right, Parent = top })
+	local priceText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 20 else 26, TextColor3 = GREEN, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(240, fs(if compact then 24 else 30)), TextXAlignment = Enum.TextXAlignment.Right, Parent = top })
 	-- (2026-11-07) a car with a hitch
 	local function towTag(id: string): string
 		local kg = CarStats.towKg(id)
 		return if kg > 0 then "TOWS " .. string.format("%d,%03d", kg // 1000, kg % 1000) .. " KG" else ""
 	end
-	local priceNote = text({ Text = "", FontFace = BOLD, TextSize = 12, TextColor3 = GOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -priceRight - 120, 0, if compact then 8 else 13), Size = UDim2.fromOffset(160, fs(14)), TextXAlignment = Enum.TextXAlignment.Right, Parent = top })
+	local priceNote = text({ Text = "", FontFace = BOLD, TextSize = 12, TextColor3 = GOLD, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(160, fs(14)), TextXAlignment = Enum.TextXAlignment.Right, Parent = top })
+	-- (the button beside the price is SELL, TEST DRIVE or none: the price stands next to it)
+	local function fitTop()
+		local side = if sellBtn.b.Visible then sellBtn.b elseif testBtn.b.Visible then testBtn.b else nil
+		local right = sideX + (if side then side.Size.X.Offset + gap + 4 else 4)
+		priceCap.Position = UDim2.new(1, -right, 0, if compact then 8 else 13)
+		priceText.Position = UDim2.new(1, -right, 0, if compact then 25 else 32)
+		priceNote.Position = UDim2.new(1, -right - 120, 0, if compact then 8 else 13)
+		nameText.Size = UDim2.new(1, -nameX - right - (if compact then 120 else 200), 0, nameText.Size.Y.Offset)
+	end
 
 	-----------------------------------------------------------------
 	-- the trim selector over the car
 	-----------------------------------------------------------------
 	local barY = m + L.topH + (if compact then 6 else 12)
-	local trimBar = glass({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, barY), Size = UDim2.fromOffset(if compact then 280 else 400, if compact then 40 else 48), BackgroundTransparency = 0.3 }, 24)
+	local trimBar = glass({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, barY), Size = UDim2.fromOffset(if compact then 280 else 400, if compact then 40 else 48) })
 	trimBar.Parent = root
 	local prevTrim = button("ghost", "", "back", { Size = UDim2.new(0, if compact then 44 else 52, 1, 0), Parent = trimBar })
 	local nextTrim = button("ghost", "", "next", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0, if compact then 44 else 52, 1, 0), Parent = trimBar })
 	local trimText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 17 else 21, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -104, 1, 0), Parent = trimBar })
-	local trimNote = text({ Text = "", FontFace = BOLD, TextSize = 12, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 5), Size = UDim2.fromOffset(320, fs(14)), Parent = trimBar })
+	local trimNote = text({ Text = "", FontFace = HEAVY, TextSize = 12, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 5), Size = UDim2.fromOffset(320, fs(14)), Parent = trimBar })
 
 	-----------------------------------------------------------------
 	-- left: vehicles (models, then a model's trims)
@@ -673,10 +640,6 @@ local function build(root: Frame)
 	if nightH > 0 then
 		nightBtn = button("secondary", "", "tag", { Position = UDim2.fromOffset(m, panelTop), Size = UDim2.fromOffset(L.leftW, nightH), Parent = root })
 		local nb = nightBtn :: Btn
-		nb.label.TextColor3 = GOLD
-		if nb.icon then
-			nb.icon.ImageColor3 = GOLD
-		end
 		task.spawn(function()
 			while nb.b.Parent do
 				nb.set(S.get("nm.title") .. "  " .. NightMarketUI.timeLeft())
@@ -689,21 +652,20 @@ local function build(root: Frame)
 	local headH = if compact then 40 else 52
 	local headCap = caption("VEHICLES", { Position = UDim2.fromOffset(16, if compact then 5 else 9), Size = UDim2.new(1, -32, 0, fs(13)), Parent = left })
 	local headText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 16 else 19, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(16, if compact then 18 else 24), Size = UDim2.new(1, -32, 0, fs(22)), Parent = left })
-	new("Frame", { BackgroundColor3 = EDGE, BackgroundTransparency = 0.9, BorderSizePixel = 0, Position = UDim2.fromOffset(12, headH + 2), Size = UDim2.new(1, -24, 0, 1), Parent = left })
+	new("Frame", { BackgroundColor3 = INK, BorderSizePixel = 0, Position = UDim2.fromOffset(12, headH + 2), Size = UDim2.new(1, -24, 0, 2), Parent = left })
 	local list: ScrollingFrame = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(8, headH + 8),
 		Size = UDim2.new(1, -16, 1, -headH - 14),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = GREY,
-		ScrollBarImageTransparency = 0.5,
+		ScrollBarImageColor3 = GOLD,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
 		Parent = left,
 	}, {
 		new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-		new("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 2) }),
+		new("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 7) }),
 	})
 
 	-----------------------------------------------------------------
@@ -716,8 +678,7 @@ local function build(root: Frame)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = GREY,
-		ScrollBarImageTransparency = 0.5,
+		ScrollBarImageColor3 = GOLD,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
 		Parent = right,
@@ -739,11 +700,7 @@ local function build(root: Frame)
 		glyph(iconName, fs(16), GREY, { Position = UDim2.fromOffset(0, 0), Parent = row })
 		text({ Text = name, FontFace = BOLD, TextSize = 13, TextColor3 = GREY, Position = UDim2.fromOffset(fs(22), 0), Size = UDim2.new(0.55, 0, 0, fs(16)), Parent = row })
 		local val = text({ Text = "", FontFace = HEAVY, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.6, 0, 0, fs(16)), Parent = row })
-		local back = new("Frame", { Position = UDim2.new(0, 0, 1, -7), Size = UDim2.new(1, 0, 0, 6), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.9, BorderSizePixel = 0, Parent = row }, { corner(3) })
-		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Parent = back }, {
-			corner(3),
-			new("UIGradient", { Color = ColorSequence.new(GOLD_D, Color3.fromRGB(255, 232, 160)) }),
-		})
+		local _, fill = Pack.bar({ Position = UDim2.new(0, 0, 1, -8), Size = UDim2.new(1, 0, 0, 7), Parent = row }, L.k * 0.55)
 		return val, fill
 	end
 	local speedVal, speedFill = bar("gauge", "Top speed")
@@ -756,10 +713,12 @@ local function build(root: Frame)
 		new("UIGridLayout", { CellSize = UDim2.new(0.25, -6, 1, 0), CellPadding = UDim2.fromOffset(8, 0), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local function fact(iconName: string, name: string): TextLabel
-		local cell = new("Frame", { BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.94, LayoutOrder = nextOrder(), Parent = facts }, { corner(10), new("UIStroke", { Color = EDGE, Transparency = 0.9 }) })
+		local cell = new("Frame", INSET)
+		cell.LayoutOrder = nextOrder()
+		cell.Parent = facts
 		glyph(iconName, fs(16), GREY, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Parent = cell })
 		local v = text({ Text = "", FontFace = HEAVY, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(24)), Size = UDim2.new(1, 0, 0, fs(16)), Parent = cell })
-		text({ Text = name, FontFace = MEDIUM, TextSize = 10, TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(40)), Size = UDim2.new(1, 0, 0, fs(12)), Parent = cell })
+		text({ Text = name, FontFace = BOLD, TextSize = 11, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(40)), Size = UDim2.new(1, 0, 0, fs(12)), Parent = cell })
 		return v
 	end
 	local powerVal = fact("power", "power")
@@ -775,16 +734,15 @@ local function build(root: Frame)
 		new("UIGridLayout", { CellSize = UDim2.fromOffset(sw, sw), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local swatchStrokes: { [number]: UIStroke } = {}
-	local stockSwatch: TextButton = new("TextButton", { Text = "", AutoButtonColor = false, LayoutOrder = 0, Parent = swatches }, { corner(sw // 2) })
-	swatchStrokes[0] = new("UIStroke", { Thickness = 2, Color = WHITE, Parent = stockSwatch })
+	local stockSwatch: TextButton = new("TextButton", { Text = "", AutoButtonColor = false, LayoutOrder = 0, BorderSizePixel = 0, Parent = swatches })
+	swatchStrokes[0] = new("UIStroke", { Color = INK, LineJoinMode = Enum.LineJoinMode.Miter, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = stockSwatch })
 	glyph("star", math.floor(sw * 0.5), INK, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = stockSwatch })
 	alive(stockSwatch)
 	for i, swc in PALETTE do
-		local b: TextButton = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.fromRGB(swc[2], swc[3], swc[4]), LayoutOrder = i, Parent = swatches }, {
-			corner(sw // 2),
+		local b: TextButton = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.fromRGB(swc[2], swc[3], swc[4]), BorderSizePixel = 0, LayoutOrder = i, Parent = swatches }, {
 			new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 200)) }),
 		})
-		swatchStrokes[i] = new("UIStroke", { Thickness = 1, Color = WHITE, Transparency = 0.6, Parent = b })
+		swatchStrokes[i] = new("UIStroke", { Color = INK, LineJoinMode = Enum.LineJoinMode.Miter, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
 		alive(b)
 		b.Activated:Connect(function()
 			s.colour = i
@@ -814,15 +772,15 @@ local function build(root: Frame)
 		new("UIGridLayout", { CellSize = UDim2.new(1 / 5, -6, 1, 0), CellPadding = UDim2.fromOffset(7, 0), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local function feature(iconName: string, name: string, clickable: boolean?): (TextLabel, TextLabel, ImageLabel, GuiObject)
-		local cell: GuiObject = new(if clickable then "TextButton" else "Frame", { BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.94, LayoutOrder = nextOrder(), Parent = icons }, { corner(10), new("UIStroke", { Color = EDGE, Transparency = 0.9 }) })
+		local cell: any = if clickable then Pack.piece("dark", L.k * 0.8, nil, "ImageButton") else new("Frame", INSET)
+		cell.LayoutOrder = nextOrder()
+		cell.Parent = icons
 		if clickable then
-			(cell :: TextButton).Text = "";
-			(cell :: TextButton).AutoButtonColor = false
-			alive(cell :: TextButton)
+			alive(cell)
 		end
 		local ic = glyph(iconName, fs(18), WHITE, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Parent = cell })
 		local v = text({ Text = "", FontFace = HEAVY, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(27)), Size = UDim2.new(1, 0, 0, fs(13)), Parent = cell })
-		local sub = text({ Text = name, FontFace = MEDIUM, TextSize = 10, TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(41)), Size = UDim2.new(1, 0, 0, fs(12)), Parent = cell })
+		local sub = text({ Text = name, FontFace = BOLD, TextSize = 11, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, fs(41)), Size = UDim2.new(1, 0, 0, fs(12)), Parent = cell })
 		return v, sub, ic, cell
 	end
 	local absVal = feature("abs", "brakes")
@@ -830,8 +788,9 @@ local function build(root: Frame)
 	local boxVal = feature("gearbox", "gearbox")
 	local mpgVal = feature("drop", "economy")
 	local soundVal, _, _, soundCell = feature("sound", "listen", true)
-	soundVal.Text = "PLAY";
-	(soundCell :: TextButton).Activated:Connect(function()
+	soundVal.Text = "PLAY"
+	local listen = soundCell :: any
+	listen.Activated:Connect(function()
 		Audio.engineStart()
 	end)
 
@@ -859,7 +818,7 @@ local function build(root: Frame)
 		new("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }),
 	})
 	local tileW, tileH = if compact then 118 else 136, L.bottomH - (if compact then 14 else 18)
-	local tileByBrand: { [string]: { b: TextButton, t: TextLabel, e: UIStroke } } = {}
+	local tileByBrand: { [string]: { b: any, t: TextLabel } } = {}
 	local function pickBrand(b: string)
 		s.brand = b
 		s.series = nil
@@ -874,22 +833,20 @@ local function build(root: Frame)
 		refreshAll()
 	end
 	for i, b in s.brands do
-		local t: TextButton = new("TextButton", { Text = "", AutoButtonColor = false, LayoutOrder = i, BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.94, Size = UDim2.fromOffset(tileW, tileH), Parent = tiles }, { corner(10) })
-		local e = new("UIStroke", { Color = EDGE, Transparency = 0.88, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = t })
-		local lab = text({ Text = string.upper(b), FontFace = HEAVY, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = GREY, Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), Parent = t })
+		local t: any = Pack.piece("dark", L.k, { LayoutOrder = i, Size = UDim2.fromOffset(tileW, tileH), Parent = tiles }, "ImageButton")
+		local lab = text({ Text = string.upper(b), FontFace = HEAVY, Outline = false, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = WHITE, Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), Parent = t })
 		alive(t)
 		t.Activated:Connect(function()
 			Audio.click()
 			pickBrand(b)
 		end)
-		tileByBrand[b] = { b = t, t = lab, e = e }
+		tileByBrand[b] = { b = t, t = lab }
 	end
 	-- (2026-11-07) trailers: not a brand, a tile of its own at the end of the row
 	local buyTrailer: () -> ()
 	do
-		local t: TextButton = new("TextButton", { Name = "TrailersTile", Text = "", AutoButtonColor = false, LayoutOrder = #s.brands + 1, BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.94, Size = UDim2.fromOffset(tileW, tileH), Parent = tiles }, { corner(10) })
-		new("UIStroke", { Color = GOLD, Transparency = 0.45, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = t })
-		text({ Text = "TRAILERS", FontFace = HEAVY, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = GOLD, Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), Parent = t })
+		local t: any = Pack.piece("dark", L.k, { Name = "TrailersTile", LayoutOrder = #s.brands + 1, Size = UDim2.fromOffset(tileW, tileH), Parent = tiles }, "ImageButton")
+		text({ Text = "TRAILERS", FontFace = HEAVY, Outline = false, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = GOLD, Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), Parent = t })
 		alive(t)
 		t.Activated:Connect(function()
 			Audio.click()
@@ -910,20 +867,16 @@ local function build(root: Frame)
 	local lvlNum, xpFill, nextText
 	if not compact then
 		local lvlBox = glass({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, m, 1, -m), Size = UDim2.fromOffset(L.leftW, L.bottomH), Parent = root })
-		local ring = new("Frame", { Position = UDim2.fromOffset(12, (L.bottomH - 46) // 2), Size = UDim2.fromOffset(46, 46), BackgroundColor3 = INK, Parent = lvlBox }, {
-			corner(23),
-			new("UIStroke", { Color = GOLD, Thickness = 2 }),
-		})
-		lvlNum = text({ Text = "", FontFace = HEAVY, TextSize = 19, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = ring })
+		lvlNum = text({ Text = "", FontFace = HEAVY, TextSize = 30, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(8, 0), Size = UDim2.new(0, 56, 1, 0), Parent = lvlBox })
 		caption("YOUR LEVEL", { Position = UDim2.fromOffset(70, 12), Size = UDim2.fromOffset(200, 14), Parent = lvlBox })
-		local xpBack = new("Frame", { Position = UDim2.fromOffset(70, 31), Size = UDim2.new(1, -86, 0, 6), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.9, BorderSizePixel = 0, Parent = lvlBox }, { corner(3) })
-		xpFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Parent = xpBack }, { corner(3), new("UIGradient", { Color = ColorSequence.new(GOLD_D, Color3.fromRGB(255, 232, 160)) }) })
+		local _, levelFill = Pack.bar({ Position = UDim2.fromOffset(70, 31), Size = UDim2.new(1, -86, 0, 7), Parent = lvlBox }, L.k * 0.55)
+		xpFill = levelFill
 		nextText = text({ Text = "", FontFace = MEDIUM, TextSize = 12, TextColor3 = GREY, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(70, 42), Size = UDim2.new(1, -84, 0, 16), Parent = lvlBox })
 		slideIn(lvlBox, 0, 30, 0.1)
 	end
 
-	-- messages: a glass pill over the brand bar
-	local toast = glass({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -m - L.bottomH - 12), Size = UDim2.fromOffset(0, fs(40)), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 20, Parent = root }, 20)
+	-- messages: a tile over the brand bar
+	local toast = glass({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -m - L.bottomH - 12), Size = UDim2.fromOffset(0, fs(40)), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 20, Parent = root })
 	local toastRow = new("Frame", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), ZIndex = 21, Parent = toast }, {
 		new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 18) }),
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
@@ -946,29 +899,14 @@ local function build(root: Frame)
 			end
 		end
 	end
+	local ROW_LOOK = { Pack.LOOK.grey[1], Pack.LOOK.grey[2], WHITE, 1 } -- (no rays: a row is too flat for them)
 	local function rowBase(lo: number, h: number, selected: boolean): TextButton
-		local r: TextButton = new("TextButton", {
-			Text = "",
-			AutoButtonColor = false,
-			BackgroundColor3 = if selected then GOLD else Color3.fromRGB(255, 255, 255),
-			BackgroundTransparency = if selected then 0.86 else 0.95,
-			Size = UDim2.new(1, 0, 0, h),
-			LayoutOrder = lo,
-			Parent = list,
-		}, { corner(12) })
-		local e = new("UIStroke", { Color = if selected then GOLD else EDGE, Transparency = if selected then 0.1 else 0.9, Thickness = if selected then 1.5 else 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = r })
-		r.MouseEnter:Connect(function()
-			if not selected then
-				tween(r, 0.15, { BackgroundTransparency = 0.9 })
-				tween(e, 0.15, { Transparency = 0.75 })
-			end
-		end)
-		r.MouseLeave:Connect(function()
-			if not selected then
-				tween(r, 0.2, { BackgroundTransparency = 0.95 })
-				tween(e, 0.2, { Transparency = 0.9 })
-			end
-		end)
+		local r: any = Pack.card(ROW_LOOK, { Size = UDim2.new(1, 0, 0, h), LayoutOrder = lo, Parent = list }, "TextButton")
+		if selected then
+			local inset = math.ceil(L.k * 1.5)
+			local mark = new("Frame", { Name = "Picked", BackgroundTransparency = 1, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), ZIndex = 5, Parent = r })
+			new("UIStroke", { Color = GOLD, Thickness = L.k * 0.8, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
+		end
 		return r
 	end
 	local thumbW, thumbH = if compact then 64 else 104, if compact then 46 else L.rowH - 16
@@ -1036,7 +974,7 @@ local function build(root: Frame)
 				UI.classBadgeFor(baseId, nil, { Height = fs(17), Position = UDim2.new(0, tx, 1, -fs(17) - 9), Parent = row })
 				local sx = tx + math.floor(fs(17) * 2.9) + 8
 				text({ Text = #idsOf(ser) .. " trim" .. (if #idsOf(ser) == 1 then "" else "s"), FontFace = BOLD, TextSize = 12, TextColor3 = GREY, Position = UDim2.new(0, sx, 1, -fs(16) - 9), Size = UDim2.new(1, -sx - 24, 0, fs(15)), Parent = row })
-				glyph("next", fs(14), DIM, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Parent = row })
+				glyph("next", fs(14), GREY, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Parent = row })
 				row.Activated:Connect(function()
 					Audio.click()
 					s.series = ser
@@ -1055,7 +993,6 @@ local function build(root: Frame)
 	-- everything that follows the selection
 	-----------------------------------------------------------------
 	local lastListKey = ""
-	local lastId = ""
 	refreshAll = function()
 		local id = s.id
 		local spec = Cars.get(id)
@@ -1076,12 +1013,12 @@ local function build(root: Frame)
 		setClass(letter, pi)
 		local off = brandOff(id)
 		if owned then
-			priceCap.Text = "IN YOUR GARAGE"
+			priceCap.Text = ""
 			priceText.Text = "OWNED"
 			priceText.TextColor3 = BLUE
 			priceNote.Text = towTag(id)
 			sellBtn.b.Visible = true
-			buyBtn.set("DRIVE", "blue", "key")
+			buyBtn.set("DRIVE", "gold", "key")
 		else
 			-- (2026-11-07) real prices: what kind of price it is; a used or collector car shows its miles
 			local kind = spec.PriceSource
@@ -1107,24 +1044,17 @@ local function build(root: Frame)
 			end
 		end
 		testBtn.b.Visible = s.callbacks.testDrive ~= nil and not owned
-		-- the name fades in on a new car
-		if id ~= lastId then
-			lastId = id
-			nameText.TextTransparency = 1
-			trimText.TextTransparency = 1
-			tween(nameText, 0.35, { TextTransparency = 0 })
-			tween(trimText, 0.35, { TextTransparency = 0 })
-		end
+		fitTop()
 		-- trim selector
 		trimText.Text = string.upper(Cars.trimLabel(id))
 		local count = if ser then #idsOf(ser) else 1
 		local idx = if ser then (table.find(idsOf(ser), id) or 1) else 1
 		prevTrim.b.Visible = idx > 1
 		nextTrim.b.Visible = idx < count
-		trimNote.Text = if owned then "OWNED" elseif locked then "CLASS " .. letter .. " · REACH LEVEL " .. need else "TRIM " .. idx .. " OF " .. count
-		trimNote.TextColor3 = if owned then BLUE elseif locked then GOLD else GREY
+		trimNote.Text = if locked then "CLASS " .. letter .. " · REACH LEVEL " .. need else "TRIM " .. idx .. " OF " .. count
+		trimNote.TextColor3 = if locked then GOLD else WHITE
 		-- bars (they grow to the new value)
-		speedVal.Text = if compact then stats.kmh .. " km/h" else stats.kmh .. " km/h  ·  " .. stats.mph .. " mph"
+		speedVal.Text = stats.mph .. " mph"
 		tween(speedFill, 0.4, { Size = UDim2.fromScale(math.clamp(stats.kmh / best.kmh, 0.02, 1), 1) })
 		ptwVal.Text = stats.ptw .. " hp/t"
 		tween(ptwFill, 0.4, { Size = UDim2.fromScale(math.clamp(stats.ptw / best.ptw, 0.02, 1), 1) })
@@ -1137,12 +1067,11 @@ local function build(root: Frame)
 		torqueVal.Text = stats.torqueNm .. " Nm"
 		driveVal.Text = stats.drive
 		seatsVal.Text = tostring(stats.seats)
-		-- (the picked swatch gets a gold ring; the others a faint one, so black still shows)
+		-- (the picked swatch has the gold line)
 		for k, strokeInst in swatchStrokes do
 			local on = (s.colour or 0) == k
-			strokeInst.Color = if on then GOLD else WHITE
-			strokeInst.Transparency = if on then 0 else 0.6
-			strokeInst.Thickness = if on then 3 else 1
+			strokeInst.Color = if on then GOLD else INK
+			strokeInst.Thickness = L.k * (if on then 1 else 0.6)
 		end
 		stockSwatch.BackgroundColor3 = spec.Color
 		colourName.Text = if s.colour and PALETTE[s.colour] then PALETTE[s.colour][1] else "Factory colour"
@@ -1154,19 +1083,9 @@ local function build(root: Frame)
 		if ser then
 			for i, tid in idsOf(ser) do
 				local on = tid == id
-				local chip: TextButton = new("TextButton", {
-					Text = string.upper(Cars.trimLabel(tid)),
-					AutoButtonColor = false,
-					FontFace = HEAVY,
-					TextSize = fs(12),
-					TextColor3 = if on then INK else WHITE,
-					BackgroundColor3 = if on then GOLD else Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = if on then 0 else 0.92,
-					AutomaticSize = Enum.AutomaticSize.X,
-					Size = UDim2.fromOffset(0, fs(if compact then 30 else 28)),
-					LayoutOrder = i,
-					Parent = chips,
-				}, { corner(14), new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }), new("UIStroke", { Color = EDGE, Transparency = if on then 1 else 0.86, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }) })
+				local chip: any = Pack.piece(if on then "gold" else "dark", L.k * 0.8, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, fs(if compact then 30 else 28)), LayoutOrder = i, Parent = chips }, "ImageButton")
+				new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = chip })
+				text({ Text = string.upper(Cars.trimLabel(tid)), FontFace = HEAVY, Outline = false, TextSize = 12, TextColor3 = if on then ON_GOLD else WHITE, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Parent = chip })
 				alive(chip)
 				chip.Activated:Connect(function()
 					if s.id ~= tid then
@@ -1192,11 +1111,8 @@ local function build(root: Frame)
 		tween(tiles, 0.35, { CanvasPosition = Vector2.new(math.max(0, (bi - 1) * (tileW + 8) - (view / 2 - tileW / 2)), 0) })
 		for b, t in tileByBrand do
 			local on = b == s.brand
-			t.b.BackgroundColor3 = if on then GOLD else Color3.fromRGB(255, 255, 255)
-			t.b.BackgroundTransparency = if on then 0.84 else 0.94
-			t.e.Color = if on then GOLD else EDGE
-			t.e.Transparency = if on then 0.05 else 0.88
-			t.t.TextColor3 = if on then GOLD else GREY
+			Pack.paint(t.b, if on then "gold" else "dark", L.k)
+			t.t.TextColor3 = if on then ON_GOLD else WHITE
 		end
 		-- level box
 		local plv, pxp, pneed = UI.getProgress()
@@ -1272,10 +1188,10 @@ local function build(root: Frame)
 	end
 
 	-- a modal card over a dimmed screen
-	local function modal(w: number, h: number, z: number): (Frame, Frame)
+	local function modal(w: number, h: number, z: number): (Frame, any)
 		local over = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = z, Active = true, Parent = root })
 		tween(over, 0.25, { BackgroundTransparency = 0.45 })
-		local card = glass({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 24), Size = UDim2.fromOffset(w, h), ZIndex = z + 1, BackgroundTransparency = 0.06, Parent = over }, 18)
+		local card = glass({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 24), Size = UDim2.fromOffset(w, h), ZIndex = z + 1, Parent = over })
 		tween(card, 0.35, { Position = UDim2.fromScale(0.5, 0.5) })
 		return over, card
 	end
@@ -1500,7 +1416,8 @@ local function build(root: Frame)
 			showMsg((res and res.message) or "No test drive right now", RED, "wheel")
 		end
 	end)
-	exitBtn.b.Activated:Connect(function()
+	exitBtn.Activated:Connect(function()
+		Audio.click()
 		DealerMenu.close()
 	end)
 	if nightBtn then
@@ -1675,13 +1592,14 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 	savedHold = { Driving.cameraHold, Driving.menuHold }
 	Driving.cameraHold = true
 	Driving.menuHold = true
+	yaw, pitch = 2.5, 0.14
 	stage = buildStage()
 	showCar(first, nil)
 
 	local g = Instance.new("ScreenGui")
 	g.Name = "DealerMenu"
 	g.ResetOnSpawn = false
-	g.IgnoreGuiInset = true
+	g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- (never under a notch)
 	g.DisplayOrder = 40
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	g.Parent = player.PlayerGui
@@ -1693,7 +1611,7 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 		if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") then
 			return Vector2.new(667, 375)
 		end
-		local v = camera.ViewportSize
+		local v = if g.AbsoluteSize.X > 100 then g.AbsoluteSize else camera.ViewportSize
 		return Vector2.new(v.X, v.Y)
 	end
 	L = layoutFor(viewport())
@@ -1707,15 +1625,15 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 		root.Size = UDim2.fromOffset(vp.X / k, vp.Y / k)
 	end
 	fit()
-	table.insert(conns, camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit))
+	table.insert(conns, g:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
 	-- a soft dark edge round the screen (the car stays bright in the middle)
 	for _, side in { { 0, 0 }, { 0, 1 } } do
 		new("Frame", {
 			BackgroundColor3 = INK,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0, side[2]),
-			Position = UDim2.fromScale(0, side[2]),
-			Size = UDim2.new(1, 0, 0.22, 0),
+			Position = UDim2.new(0, -200, side[2], 0),
+			Size = UDim2.new(1, 400, 0.22, 0),
 			Parent = root,
 		}, {
 			new("UIGradient", { Rotation = if side[2] == 0 then 90 else -90, Transparency = NumberSequence.new(0.35, 1) }),

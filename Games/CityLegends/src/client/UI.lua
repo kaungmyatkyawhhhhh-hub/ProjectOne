@@ -127,30 +127,15 @@ end
 local function classBadge(props: { [string]: any }?): (Frame, (string, number) -> ())
 	local p = props or {}
 	local h = p.Height or 24
-	local z = p.ZIndex or 1
-	local r = math.max(3, math.floor(h * 0.22))
-	local chipW = math.floor(h * 1.25)
-	local f: Frame = new("Frame", {
-		Name = "ClassBadge",
-		BackgroundColor3 = Color3.fromRGB(14, 15, 20),
-		Size = UDim2.fromOffset(math.floor(h * 2.9), h),
-		Position = p.Position or UDim2.new(),
-		AnchorPoint = p.AnchorPoint or Vector2.zero,
-		LayoutOrder = p.LayoutOrder or 0,
-		ZIndex = z,
-		Parent = p.Parent,
-	}, { corner(r), stroke(Color3.new(1, 1, 1), 1, 0.72) })
-	local chip = new("Frame", { BackgroundColor3 = Theme.Accent, Size = UDim2.new(0, chipW, 1, 0), ZIndex = z, Parent = f }, { corner(r) })
-	-- (squares the chip's right edge where it meets the number)
-	local fill = new("Frame", { BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, r, 1, 0), ZIndex = z, Parent = chip })
-	local letter = label({ Text = "", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.fromRGB(14, 15, 20), Position = UDim2.fromScale(0.08, 0.14), Size = UDim2.fromScale(0.84, 0.72), ZIndex = z + 1, Parent = chip })
-	local pi = label({ Text = "", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Theme.Text, Position = UDim2.new(0, chipW + math.floor(h * 0.12), 0.18, 0), Size = UDim2.new(1, -chipW - math.floor(h * 0.28), 0.64, 0), ZIndex = z + 1, Parent = f })
+	local own: { [string]: any } = {}
+	for k, v in p do
+		if k ~= "Height" then
+			own[k] = v
+		end
+	end
+	local f, setBadge = Pack.classBadge(h, own)
 	local function set(l: string, n: number)
-		local c = Config.CarClasses.Colors[l] or Theme.Accent
-		chip.BackgroundColor3 = c
-		fill.BackgroundColor3 = c
-		letter.Text = l
-		pi.Text = tostring(n)
+		setBadge(l, n, Config.CarClasses.Colors[l] or Theme.Accent)
 	end
 	return f, set
 end
