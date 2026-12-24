@@ -815,7 +815,7 @@ def render(names, draft):
         print(n, 'ok' if q.returncode == 0 and 'SHOT ' + n in q.stdout else 'FAILED\n' + (q.stdout + q.stderr)[-1800:], *[l for l in q.stdout.splitlines() if l.startswith(('BUNDLES', 'NOTE'))], flush=True)
 
 
-MARKS = {'launch': [[1044, 668, 1058, 686]], 'cash2x': [[967, 722, 984, 742], [1508, 653, 1521, 671]], 'passes3': [[1174, 948, 1182, 960], [1617, 794, 1624, 804]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
+MARKS = {'launch': [[1044, 668, 1058, 686]], 'cash2x': [[967, 723, 977, 740], [1511, 655, 1518, 670]], 'passes3': [[1174, 948, 1182, 960], [1617, 794, 1624, 804]]}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
 CARD = dict(cash_4=110, cash_13=110, cash_38=110, cash_80=110, cash_180=180, cash2x=190, doublepay=150, vip=190, starter3=190, passes3=266, boost=110, launch=266)
 
 
