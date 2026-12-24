@@ -2,6 +2,8 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 25 Dec | gui-modern | a window opened while the title screen was up stayed empty for the rest of the session: its screen had been switched on again from outside, so our "just opened" signal never came | "open" must also draw when the window says it is already open
+- 25 Dec | gui-modern | the offline drawing passed, the first Play showed an empty window | an offline pass covers the layout only; opening and closing needs a Play
 - 25 Dec | gui-modern | the "Chances" button stood above the price; their invisible finger areas overlapped, so a tap on Chances could buy | the drawing test measures finger areas, not pictures; a second button goes beside Buy, never above it
 - 25 Dec | gui-modern | the test copy of the Shop was older than the game (brown bag, missing module) and still passed | compare the copy's length with the live script before trusting an offline pass
 - 25 Dec | gui-modern | a flat crown icon was laid on the live character's head: it read as a sticker | flat icons go on words or corners; what a character wears is a real 3D item
