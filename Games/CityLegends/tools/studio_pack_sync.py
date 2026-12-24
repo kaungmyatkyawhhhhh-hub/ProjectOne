@@ -1,9 +1,12 @@
 """Copy changed src files into Studio through one uploaded Model (24 Dec 2026): for syncs too big to paste.
-  python tools/studio_pack_sync.py <base commit> <out dir> <src files...>
-Writes imports/sync/pack_sync.rbxmx (PATCH it onto Model asset 133014134133489, content type model/x-rbxm) and
-<out dir>/pack_sync.luau (run it in Edit: loads the asset, checks every checksum, checks that each Studio script still equals
-the base commit's file (or is already the new text), compiles each new text, and only when all are fine writes them)."""
-import subprocess, sys, xml.dom.minidom
+  python tools/studio_pack_sync.py <base commit> <src files...>     (a file the base doesn't have = a new script; file@commit = its own base)
+1. Writes imports/sync/pack_sync.rbxmx: PATCH it onto Model asset 133014134133489 (open_cloud_invoke, content type model/x-rbxm).
+2. Run in Edit (it prints this too; <stamp> proves the new version was loaded, not a cached or another job's one):
+   local g = game:GetService("InsertService"):LoadAsset(133014134133489) local k = g:FindFirstChild("Load_<stamp>", true)
+   return k and loadstring(k.Source)(g) or "old version"
+It checks every checksum, checks that each Studio script still equals the base commit's file (or is already the new
+text), compiles each new text, and only when all are fine writes them."""
+import subprocess, sys, time, xml.dom.minidom
 
 def ck(b):
     h = 0
@@ -11,9 +14,12 @@ def ck(b):
         h = (h * 31 + x) % 2147483647
     return h
 
-base, outdir, files = sys.argv[1], sys.argv[2], sys.argv[3:]
+base, files = sys.argv[1], sys.argv[2:]
 items, rows = [], []
+main_base = base
 for n, f in enumerate(files, 1):
+    f, _, own = f.partition('@') # (file@commit: this file's own base)
+    base = own or main_base
     new = open(f, 'rb').read().replace(b'\r\n', b'\n')
     r = subprocess.run(['git', 'show', '%s:./%s' % (base, f)], capture_output=True)
     old = r.stdout.replace(b'\r\n', b'\n') if r.returncode == 0 else None
@@ -26,15 +32,11 @@ for n, f in enumerate(files, 1):
     assert ']]>' not in text and len(new) < 199000, (f, len(new))
     items.append('<Item class="ModuleScript" referent="R%d"><Properties><string name="Name">F%d</string><ProtectedString name="Source"><![CDATA[%s]]></ProtectedString></Properties></Item>' % (n + 1, n, text))
     rows.append('{"F%d","%s","%s","%s",%d,%d}' % (n, side, '/'.join(rest), cls, ck(new), ck(old) if old is not None else -1))
-x = '<roblox version="4"><Item class="Folder" referent="R1"><Properties><string name="Name">PackSync</string></Properties>%s</Item></roblox>' % ''.join(items)
-xml.dom.minidom.parseString(x.encode('utf-8'))
-open('imports/sync/pack_sync.rbxmx', 'w', encoding='utf-8', newline='\n').write(x)
-open(outdir + '/pack_sync.luau', 'w', encoding='utf-8', newline='\n').write('''local rows = {%s}
+loader = '''local rows = {%s}
 local roots = { client = game.StarterPlayer.StarterPlayerScripts.Client, server = game.ServerScriptService.Server, shared = game.ReplicatedStorage.Shared }
 local function ck(s) local h = 0 for i = 1, #s do h = (h * 31 + string.byte(s, i)) %% 2147483647 end return h end
-local got = game:GetService("InsertService"):LoadAsset(133014134133489)
+local got = ...
 local pack = got:FindFirstChild("PackSync", true)
-if not pack then return "no PackSync in the asset" end
 local out, plan, bad = {}, {}, false
 for _, r in rows do
 	local src = string.gsub(pack[r[1]].Source, "\\r\\n", "\\n")
@@ -67,5 +69,11 @@ if not bad then
 end
 got:Destroy()
 return (if bad then "NOTHING WRITTEN; " else "WRITTEN " .. #plan .. "; ") .. table.concat(out, " | ")
-''' % ','.join(rows))
+''' % ','.join(rows)
+stamp = time.strftime('%H%M%S')
+items.append('<Item class="ModuleScript" referent="R%d"><Properties><string name="Name">Load_%s</string><ProtectedString name="Source"><![CDATA[%s]]></ProtectedString></Properties></Item>' % (len(rows) + 2, stamp, loader))
+x = '<roblox version="4"><Item class="Folder" referent="R1"><Properties><string name="Name">PackSync</string></Properties>%s</Item></roblox>' % ''.join(items)
+xml.dom.minidom.parseString(x.encode('utf-8'))
+open('imports/sync/pack_sync.rbxmx', 'w', encoding='utf-8', newline='\n').write(x)
 print(len(x), 'bytes,', len(rows), 'files')
+print('local g = game:GetService("InsertService"):LoadAsset(133014134133489) local k = g:FindFirstChild("Load_%s", true) return k and loadstring(k.Source)(g) or "old version"' % stamp)
