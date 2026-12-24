@@ -121,7 +121,7 @@ local function titleTag(character: Model, vip: number)
 	bb.Size = UDim2.fromOffset(240, 34)
 	bb.StudsOffset = Vector3.new(0, 2.9, 0)
 	bb.MaxDistance = 140
-	bb.PlayerToHideFrom = player
+	bb.PlayerToHideFrom = game:GetService("Players"):GetPlayerFromCharacter(character) -- (24 Dec: it lay over your own cards at the top)
 	bb.LightInfluence = 0
 	bb.Parent = head
 	local label = Instance.new("TextLabel")
