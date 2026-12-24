@@ -177,6 +177,9 @@ local function closeModal()
 	if modal then
 		modal.back:Destroy()
 		modal = nil
+		if win then
+			Pack.last = win.frame -- (the market is the open window again: Pack.isUp)
+		end
 	end
 end
 

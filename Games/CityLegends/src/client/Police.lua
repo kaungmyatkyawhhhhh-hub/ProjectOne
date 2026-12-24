@@ -85,7 +85,10 @@ local function buildHud()
 	chaseLabel = Pack.text("", 14.5, 4, { Name = "ChaseTimer", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 42), Size = UDim2.fromOffset(270, 20), Visible = false, Parent = top })
 
 	-- the catch bar: a small tile with its words over the bar (red: they catch you; white: you catch someone)
-	bustBar = Pack.piece("tile", 2.5, { Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 65), Size = UDim2.fromOffset(264, 33), Visible = false, Parent = top })
+	-- (a small phone: a little to the right, off the MENU tile, which ends at 254; the loot card does the same)
+	local cam = workspace.CurrentCamera
+	local aside = if UI.isTouch and cam then math.clamp(254 + 140 - cam.ViewportSize.X / Pack.scaleNow() / 2, 0, 60) else 0
+	bustBar = Pack.piece("tile", 2.5, { Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 65), Size = UDim2.fromOffset(280, 33), Visible = false, Parent = top })
 	for _, accent in { "red", "grey" } do
 		local bar, fill = Pack.bar({ Accent = accent, Position = UDim2.new(0, 9, 1, -11), Size = UDim2.new(1, -18, 0, 5), ZIndex = 2, Parent = bustBar })
 		fill.ZIndex = 3

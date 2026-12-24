@@ -274,10 +274,10 @@ local function crateCard(body, crate, x, w, h, shine)
 	local sw, sh = (w - tall * BOX.w / BOX.h) / 2 - v.p - v.g * 0.5, v.fs * 2.8
 	if not v.phone or sw < v.fs * 6 then
 		top = y + v.fn * 1.25 + v.fs * 1.1
-		tall = (ty - top) * 1.08
-		if #crates() > 2 then
-			most = iw * 0.95
+		if #crates() > 2 then -- (three narrow cards: it stands under the button)
+			top, most = math.max(top, v.p + v.bh), iw * 0.95
 		end
+		tall = (ty - top) * 1.08
 		if tall * BOX.w / BOX.h > most then
 			tall = most * BOX.h / BOX.w
 			top = ty - tall / 1.08

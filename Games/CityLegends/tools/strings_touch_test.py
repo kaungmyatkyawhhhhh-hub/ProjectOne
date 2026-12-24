@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "ui_pack"))
 sys.stdout.reconfigure(encoding="utf-8")
 import luau
-from strings_check import KEYNAME, en_of, rows
+from strings_check import KEYNAME, PC_ONLY, en_of, rows
 
 STUB = r'''
 local who, lang = arg[2], arg[3]
@@ -64,7 +64,7 @@ for lang, want in (("en", en_of), ("my", my_of)):
             if got != should.replace('\\"', '"'):
                 wrong.append("%s %s %s: %s" % (lang, name, k, got))
     for k, (got, tr) in phone.items():
-        if not k.startswith("keys.") and k != "act.raceWithKey" and (KEYNAME.search(got) or KEYNAME.search(tr)):
+        if not k.startswith("keys.") and k not in PC_ONLY and (KEYNAME.search(got) or KEYNAME.search(tr)):
             wrong.append("%s phone reads a key in %s: %s | %s" % (lang, k, got, tr))
         if k[:-6] not in my_of and k + ".touch" not in en_of and (got, tr) != pc[k]:
             wrong.append("%s phone and PC differ in %s" % (lang, k))

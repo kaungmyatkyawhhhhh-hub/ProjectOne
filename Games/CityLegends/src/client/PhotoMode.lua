@@ -189,7 +189,7 @@ function PhotoMode.open()
 	hideBtn.Activated:Connect(function()
 		b.Visible = false
 		-- (24 Dec: it was a toast, but photo mode puts the toasts' screen away too, so nobody saw it)
-		local hint: any = Pack.text("Tap or click anywhere to bring the bar back", 15, 4, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.new(1, -40, 0, 26), Parent = g })
+		local hint: any = Pack.text("Tap or click anywhere to bring the bar back", if UI.isTouch then 15 else 26, 4, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.new(1, -40, 0, 36), Parent = g })
 		task.delay(2.5, function()
 			hint:Destroy()
 		end)

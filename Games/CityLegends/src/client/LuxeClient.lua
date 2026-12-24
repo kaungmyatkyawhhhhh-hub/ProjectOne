@@ -239,7 +239,13 @@ local function openShop()
 		for i, it in items do
 			local owned = ownedSet[it.id] == true
 			local wearing = state.worn and state.worn[it.slot] == it.id
-			local card = Pack.card(if wearing then Pack.LOOK.gold else Pack.LOOK.grey, { Name = it.id, Position = UDim2.fromOffset(left + (i - 1) * (cw + GAP), 0), Size = UDim2.fromOffset(cw, cardH), Parent = list })
+			local card = Pack.card(Pack.LOOK.grey, { Name = it.id, Position = UDim2.fromOffset(left + (i - 1) * (cw + GAP), 0), Size = UDim2.fromOffset(cw, cardH), Parent = list })
+			if wearing then
+				-- (what you have on: the kit's white line and a soft light over the card)
+				local inset = math.ceil(Pack.K * 0.8)
+				local mark = new("Frame", { Name = "Picked", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = 0.84, BorderSizePixel = 0, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), ZIndex = 3, Parent = card })
+				new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 0.6, LineJoinMode = Enum.LineJoinMode.Miter, Parent = mark })
+			end
 			local low = cardH - 44 - 7 -- (where its button starts)
 			preview(card, it, cw - 12, low - 48)
 			local function line(words: string, y: number, h: number, size: number, props: { [string]: any })
@@ -253,12 +259,15 @@ local function openShop()
 			end
 			line(it.name, low - 43, 20, 15.5, { Name = "Title" })
 			local price = priceOf(it)
-			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), low - 23, 18, 15, { Name = "Price", TextColor3 = if owned then GREY else Pack.MONEY })
+			local short = not owned and cash() < price
+			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), low - 23, 18, 15, { Name = "Price", TextColor3 = if owned then GREY elseif short then Theme.SubText else Pack.MONEY })
 			if not owned and price < it.price then
 				line("<s>" .. UI.formatCash(it.price) .. "</s>", low - 23, 18, 12.5, { Name = "Was", RichText = true, TextColor3 = GREY, TextXAlignment = Enum.TextXAlignment.Right })
 			end
-			local short = not owned and cash() < price
-			local b = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 44), ZIndex = 5, Parent = card })
+			local b, word = Pack.button(if wearing then "dark" elseif short then "off" else "go", if wearing then "TAKE OFF" elseif owned then "WEAR" else "BUY", 16, { Name = "Do", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, 44), ZIndex = 5, Parent = card })
+			if short then
+				word.TextColor3 = Theme.SubText
+			end
 			b.Activated:Connect(function()
 				if wearing then
 					act("remove", it.slot)

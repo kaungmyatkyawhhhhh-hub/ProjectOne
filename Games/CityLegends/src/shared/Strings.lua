@@ -2026,6 +2026,8 @@ local T: { [string]: { any } } = {
 	["mkt.record1"] = { "Record: 1 win · lifetime profit %s", "မှတ်တမ်း: 1 ပွဲ နိုင် · စုစုပေါင်း အမြတ် %s", true },
 	["realty.confirmBare"] = { "CONFIRM", "အတည်ပြုမည်", true },
 	["realty.lockedBare"] = { "LOCKED", "မရသေးပါ", true },
+	["act.raceShort"] = { "RACE", "ပြိုင်မည်", true },
+	["act.raceShortKey"] = { "U   RACE", "U   ပြိုင်မည်", true },
 	-- (end of the 24 Dec words)
 }
 

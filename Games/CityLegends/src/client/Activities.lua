@@ -56,6 +56,7 @@ local racers = 1
 local duel: { finish: Vector3, vs: string }? = nil
 local duelPill: any = nil
 local duelWord: any = nil
+local runSpace: any = nil -- keeps the run card's room free in the HUD's stack under the map
 local duelTarget: Player? = nil
 local askFrame: Frame? = nil
 
@@ -202,6 +203,8 @@ local function buildHud()
 	rl.Padding = UDim.new(0, 6)
 	rl.Wraps = true
 	rl.Parent = racersRow
+	-- (24 Dec) the goal steps aside for this card, and the daily streak under it slid up into the card's place
+	runSpace = Pack.new("Frame", { Name = "RunSpace", BackgroundTransparency = 1, LayoutOrder = 0, Size = if touch then UDim2.fromOffset(198, 84) else UDim2.fromOffset(340, 160), Visible = false, Parent = UI.rightStack() })
 	-- closeable (owner, 2026-10-23): hides the card; the run carries on (the arrow still points)
 	local close = Instance.new("TextButton")
 	close.Name = "Close"
@@ -703,12 +706,12 @@ end
 
 local function buildDuelPill()
 	-- (24 Dec) a small dark button with the flag, at the left edge between the level bar and the steering arrows: in the
-	-- middle it lay over your own car and the road
+	-- middle it lay over your own car and the road (a PC: between the four tiles and CONTROLS)
 	local touch = UI.isTouch
 	local at = Pack.scaled({
 		Name = "DuelAt",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = if touch then UDim2.new(0, 14, 1, -98) else UDim2.new(0, 36, 1, -36),
+		Position = if touch then UDim2.new(0, 14, 1, -98) else UDim2.new(0, 36, 1, -240),
 		Size = if touch then UDim2.fromOffset(196, 38) else UDim2.fromOffset(400, 64),
 		Parent = gui,
 	})
@@ -1019,6 +1022,7 @@ function Activities.init()
 	refreshLabels()
 	RunService.Heartbeat:Connect(function(dt)
 		update(dt)
+		runSpace.Visible = card.Visible
 		-- (24 Dec) this screen lies over the windows: all of it steps aside while one is open (another player's race
 		-- question too: it runs out by itself)
 		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil

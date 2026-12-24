@@ -45,3 +45,14 @@ From [[2026-12-25 Check of v4890 (menus)]]:
 - Console: no script errors. New in it: asset 124402305158630 does not load; it is in none of our scripts and on nothing in the running game, so I do not know where it comes from.
 
 Goal: no leftover words on other windows, and a bar that matches its words | Check: `test/small_faults.luau` 2 faults on v4894, 0 now (PC); looked at on the small phone | Verified by: NOT YET, onboarding re-checks | Buffer: one line | 3D gate: no 3D
+
+## Added in v4902 (saved, not published; on top of v4896)
+From [[2026-12-25 Last check before publish]]:
+- **Boost row on a phone:** when the card above leaves no room before the slots, TRAIN and jump, the row waits and comes back with a shorter card (`ActiveBoostsClient`).
+- **Body and Poses beside a machine:** both windows now use `UI/ClearShot` (Home and Genetics already did), through a new part, `ClearShot.Follow`. It takes the first view without a wall, and a machine still in the way is not drawn on your own screen. Everything comes back on close and on death.
+- **Found on the way, fixed too:** in Body on a phone the window covered your arm, so you now stand in the middle of the free part. A person who walks in front is hidden in both windows; before, they flickered in Poses and stood in the way in Body (one line in `NpcLookClient`).
+- **Seen:** small phone and PC (739 x 596), 16 views at four cable machines, dying with each window open, a person stepping in front. The person fix and the last run are phone only.
+- **Not seen:** the real end of the tutorial at Ned. The tall Workout card was shown by a test, not with a bench set and ">". No real phone.
+- **Cost:** opening takes about 39 ms once on this PC, then 1 ms five times a second. A slow phone will take longer on opening.
+
+Goal: nothing over the slots, TRAIN or jump, and you in full view in Body and Poses beside a machine | Check: `test/clear_view.luau` 13 of 16 views and the boost row failed on v4896; phone: 0 faults now | Verified by: NOT YET, onboarding re-checks | Buffer: one line | 3D gate: no 3D

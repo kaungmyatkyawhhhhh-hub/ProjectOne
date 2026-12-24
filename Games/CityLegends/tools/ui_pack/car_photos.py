@@ -51,11 +51,11 @@ CARS = {
     'audy_r8_4s': dict(cut=[('.', 1084, 414, 1142, 444)], inpaint=[[704, 506, 717, 519]]),
     'audy_r8_lw': dict(inpaint=[[639, 387, 656, 397], [712, 504, 724, 517], [321, 454, 329, 466]]),
     'bentlee_contgt': dict(paint='(?!)', pix={'mm_ext1': dict(rgb=(109, 109, 117), tol=0.05)}, inpaint=[[750, 507, 764, 523], [363, 456, 375, 472], [642, 503, 656, 512]]),
-    'bentz_gls': dict(paint=r'gls_paint\.0', cut=[('.', 1118, 294, 1146, 332)], inpaint=[[776, 494, 791, 516]]),
+    'bentz_gls': dict(paint=r'gls_paint\.0', cut=[('.', 1118, 294, 1146, 332)], inpaint=[[776, 494, 791, 516], [366, 446, 379, 464]]),
     # (two-tone: the lower body is the paint, the gold top stays)
     'bentz_s680': dict(paint='Mphong4SG1', mat={'Mphong6SG1': {'Metallic': 0.55, 'Roughness': 0.36, 'Clearcoat': 1.0, 'Clearcoat Roughness': 0.02}},
-                       cut=[('.', 1080, 366, 1110, 404)], inpaint=[[1118, 416, 1152, 425]]),
-    'bentz_sl65bs': dict(cut=[('.', 1080, 410, 1148, 480)]),
+                       cut=[('.', 1080, 366, 1110, 404)], inpaint=[[1118, 416, 1152, 425], [1086, 389, 1100, 399]]),
+    'bentz_sl65bs': dict(cut=[('.', 1080, 410, 1148, 480)], inpaint=[[711, 504, 719, 523]]),
     'bentz_sls': dict(paint='BlackSeries_Base', cut=[('.', 1106, 452, 1170, 528)], inpaint=[[1108, 419, 1138, 439]]),
     'bnw_330i_g20': dict(inpaint=[[1097, 381, 1131, 403]]),
     'bnw_m3_e92': dict(inpaint=[[662, 401, 678, 411]]),
@@ -74,20 +74,24 @@ CARS = {
     'ferrara_458spider': dict(paint=r'^Fphong1SG1'),
     'ferrara_599': dict(paint='Fphong4SG1', inpaint=[[614, 440, 627, 453]]),
     # (its flat side glass turned into a white sheet under the top light)
-    'lambrini_countach': dict(mat={'Glass': {'Specular': 0.12}}, inpaint=[[1099, 462, 1123, 478]]),
+    'lambrini_countach': dict(mat={'Glass': {'Specular': 0.012}}, inpaint=[[1099, 462, 1123, 478]]),
     'lambrini_lp560': dict(paint='MMAT__Base1', inpaint=[[385, 483, 407, 496]]),
     'lambrini_lp570': dict(paint='SLMI_1288050001_002'),
-    'lambrini_lp640': dict(paint=r'^material($|\.)', hide='E7_D1_E3_C2'),
+    'lambrini_lp640': dict(paint=r'^material($|\.)|E7_D1_E3_C2'),
     'lambrini_lp700': dict(inpaint=[[1100, 466, 1138, 494]]),
     'lambrini_lp750': dict(inpaint=[[396, 472, 452, 516]]),
+    'lambrini_performante': dict(inpaint=[[1093, 457, 1128, 483]]),
     'lambrini_sto': dict(inpaint=[[518, 404, 600, 448]]),
-    'lambrini_svj': dict(inpaint=[[1089, 480, 1116, 505]]),
-    'lambrini_svj63': dict(paint='MAIN_PINT', inpaint=[[1088, 486, 1116, 512]]),
+    'lambrini_svj': dict(inpaint=[[1096, 482, 1124, 505], [412, 503, 446, 518]]),
+    'lambrini_svj63': dict(paint='MAIN_PINT', inpaint=[[1095, 486, 1122, 509]]),
+    'lexis_lfa': dict(inpaint=[[1106, 438, 1147, 472]]),
+    'lexis_lfa_circuit': dict(inpaint=[[1104, 440, 1145, 473]]),
     'mclaran_12c': dict(paint='Fphong5SG1'),
     'nisun_350z': dict(paint='mm_ext1'),
     'nisun_r34': dict(straight=True),
     'pleiad_gc8': dict(paint='(?!)', pix={'gc8_ext': dict(rgb=(0, 91, 176), no=[(440, 0, 650, 280), (650, 0, 822, 84), (636, 90, 678, 178), (868, 393, 937, 452), (808, 84, 1022, 122)])},
                        uvcut=[('gc8_grid', 0, 0, 1024, 354), ('gc8_grid', 690, 300, 1024, 578)]),
+    'pleiad_zc6': dict(inpaint=[[1113, 411, 1157, 437]]),
     # the two stripes and the wing's white top go with the paint, as in the game
     'ronin_cp9a_champ': dict(paint='(?!)', pix={'champ_ext': dict(rgb=(200, 36, 36), no=[(845, 990, 945, 1024), (688, 207, 805, 252)],
                                                                  add=[(100, 330, 910, 382), (100, 438, 268, 472), (100, 738, 268, 766), (100, 822, 910, 874), (305, 472, 400, 730)])},
@@ -182,6 +186,17 @@ def in_blender(jobs, quick, colour):
         cut(cid, k, ms)
         if not k.get('dark_lamps'):
             lamp_covers(cid, k, ms, GLASS, lo, hi)
+        if os.environ.get('PICK'):  # what stands at a point of the photo (PICK=x,y): every face behind it, no render
+            x, y = map(float, os.environ['PICK'].split(','))
+            m = sc.camera.matrix_world; at = m.translation.copy(); d = (m.to_3x3() @ Vector(((x - 700) / 1400 * 36 / 50, (400 - y) / 1400 * 36 / 50, -1))).normalized()
+            dg = bpy.context.evaluated_depsgraph_get()
+            for _ in range(12):
+                hit, p, nor, fi, o, _m = sc.ray_cast(dg, at, d)
+                if not hit:
+                    break
+                print('PICK', cid, o.name, o.material_slots[o.data.polygons[fi].material_index].name if o.material_slots else '', [round(v, 3) for v in p], [round(v, 2) for v in nor])
+                at = p + d * 1e-4
+            return
         r = sc.render
         what = [('w', (1, 1, 1)), ('b', (0, 0, 0))] if not colour else [('c' + '_'.join(map(str, colour)), [((v / 255 + 0.055) / 1.055) ** 2.4 if v > 10 else v / 3294.6 for v in colour])]
         for tag, rgb in what:

@@ -38,7 +38,7 @@ for k, en, my, rev in rows:
 # phone wording: "x.touch" beside "x"
 KEYNAME = re.compile(r"\b[Pp]ress(?:es)? +(?:the )?[A-Z]\b|\bPRESS\b|\((?:[A-Z]|Esc|Shift)\)|\[[A-Z]\]|\b[A-Z] / [A-Z]\b|\b[Cc]lick\b|\bscroll to\b"
                      r"|\bnitro key\b|(?:^|· +)X to |: E at |· [A-Z] for |\b(?:SHIFT|Shift|Ctrl|CTRL) \+|\bEsc\b|\bkeyboard\b|\b[Mm]ouse\b|^[A-Z] {2,}\w")
-PC_ONLY = {"act.raceWithKey"}  # (Activities picks "RACE ..." itself on a phone)
+PC_ONLY = {"act.raceWithKey", "act.raceShortKey"}  # (Activities picks "RACE ..." itself on a phone)
 en_of = {k: en for k, en, my, rev in rows}
 for k, en, my, rev in rows:
     if k.endswith(".touch"):

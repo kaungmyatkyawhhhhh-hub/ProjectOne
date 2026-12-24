@@ -1184,7 +1184,8 @@ def rod(L=1.30, mat='steel'):
     # big end: rod half, cap, two bolts
     o = plate([lobes([(0, 0, 0.335), (0.315, 0.06, 0.09), (-0.315, 0.06, 0.09), (0.315, -0.12, 0.09), (-0.315, -0.12, 0.09)]), circle(0.250, 80)], w * 1.35, mat, 0.014)
     put(o, T(0, 0, -L) @ R('X', 90))
-    put(box(0.86, w * 1.4, 0.007, 'hole', 0), T(0, 0, -L - 0.012))
+    for x in (-0.325, 0.325):  # the split line of the cap, either side of the bore
+        put(box(0.145, w * 1.36, 0.007, 'hole', 0), T(x, 0, -L - 0.012))
     put(cyl(0.253, w * 1.28, 'brass', z=-w * 0.64, hole=0.232, seg=96), T(0, 0, -L) @ R('X', 90))
     for x in (-0.315, 0.315):
         put([cyl(0.062, 0.14, 'black_m', ch=0.01, seg=40), plate([circle(0.07, 12)], 0.05, 'black_m', 0.004, z=0.02)], T(x, 0, -L - 0.33))
@@ -1195,7 +1196,7 @@ def p_piston():
     p = piston()
     q = put(rod(), T(0, 0, -0.50) @ R('Y', 13))
     put(p + q, R('Z', 0))
-    return dict(az=-32, el=20, roll=-24, floor=False)
+    return dict(az=-32, el=20, roll=-24, floor=False, exp=0.4)
 
 
 def lobe(r=0.13, lift=0.095, a=0, n=64):
@@ -1252,7 +1253,7 @@ def camshaft(col, n=3, seed=0):
 def p_cam():
     a = put(camshaft('ano_purple', seed=20), R('Y', -90))
     c = put(camshaft('ano_purple', seed=200), T(0.22, 0.80, 0.10) @ R('Y', -90))
-    return dict(az=-52, el=26, floor=False, roll=-14)
+    return dict(az=-56, el=28, floor=False, roll=-14, exp=0.3)
 
 
 def p_head():
@@ -1340,18 +1341,18 @@ def p_block():
         put(box(X, 0.16, 0.08, 'ano_red', 0.012), T(0, sy * 0.46, -Z - 0.045))
         for i in range(9):
             put(bolt(0.026, kind='hex'), T(-0.9 + i * 0.225, sy * 0.537, -Z + 0.16) @ R('X', -90 * sy))
-    return dict(az=-36, el=33)
+    return dict(az=-36, el=33, exp=-0.3)
 
 
 def injector(col='ano_red'):
     """a fuel injector hanging down from its O-ring at z = 0"""
     b = set(sc.objects)
-    lathe([(0, 0.03), (0.055, 0.03), (0.065, 0.02), (0.065, -0.06), (0.052, -0.07), (0.052, -0.20)], 'steel_m', 64)
+    lathe([(0, 0.03), (0.055, 0.03), (0.065, 0.02), (0.065, -0.06), (0.052, -0.07), (0.052, -0.20)], 'alu_t', 64)
     put(lathe([(0.062 + 0.026 * cos(a), -0.105 + 0.026 * sin(a)) for a in [2 * pi * i / 20 for i in range(20)]], 'green_pl', 64, closed=True, smooth=80), T())
     lathe([(0.052, -0.14), (0.105, -0.16), (0.115, -0.18), (0.115, -0.30)], 'plastic', 64)
     lathe([(0.115, -0.30), (0.122, -0.305), (0.122, -0.42), (0.115, -0.425)], col, 64)
     lathe([(0.115, -0.425), (0.115, -0.52), (0.10, -0.54), (0.095, -0.54)], 'plastic', 64)
-    lathe([(0.095, -0.54), (0.095, -0.66), (0.082, -0.68), (0.082, -0.74), (0.064, -0.76), (0.064, -0.90), (0.052, -0.92), (0, -0.92)], 'steel_m', 64)
+    lathe([(0.095, -0.54), (0.095, -0.66), (0.082, -0.68), (0.082, -0.74), (0.064, -0.76), (0.064, -0.90), (0.052, -0.92), (0, -0.92)], 'alu_t', 64)
     put(lathe([(0.072 + 0.026 * cos(a), -0.80 + 0.026 * sin(a)) for a in [2 * pi * i / 20 for i in range(20)]], 'green_pl', 64, closed=True, smooth=80), T())
     cyl(0.045, 0.012, 'brass', z=-0.926, seg=32)
     # its plug, angled up
@@ -1378,7 +1379,7 @@ def p_inj():
     for x in (-st / 2, st / 2):
         put(box(0.10, 0.10, 0.30, 'black_m', 0.012), T(x, 0.12, -0.16))
         bolt(0.040, (x, 0, 0.17), mat='steel')
-    return dict(az=-34, el=16, floor=False, roll=-14, exp=0.35)
+    return dict(az=-30, el=14, floor=False, roll=-14, exp=0.55)
 
 
 def p_pump():
@@ -1594,7 +1595,7 @@ def p_sc():
         for z in (-0.6, -0.2, 0.2, 0.6):
             put(bolt(0.040, kind='hex'), T(sx * 0.66, -0.435, z) @ R('X', -90))
     put(list(sc.objects), R('Z', -90) @ R('X', 90))
-    return dict(az=-38, el=34)
+    return dict(az=-30, el=36)
 
 
 def shaft_gears(spec, mat='steel_m', r=0.12, L=2.2, spline_=True):
@@ -1917,7 +1918,7 @@ def p_shaft():
             put(cyl(0.034, 0.005, 'hole', z=0.7985, seg=24), T(0.255 * cos(a), 0.255 * sin(a), 0))
             bolt(0.036, (0.255 * cos(a), 0.255 * sin(a), 0.665), (0, 0, -1), kind='hex')
         put([o for o in sc.objects if o not in b], T(sg * L / 2, 0, 0) @ R('Y', 90 * sg))
-    return dict(az=-36, el=20, floor=False, roll=42)
+    return dict(az=-36, el=20, floor=False, roll=42, exp=0.35)
 
 
 def heat_at(*cs):
@@ -1993,7 +1994,8 @@ def p_filter():
     clamp(0.41, (0, 0, -0.36), (0, 0, 1), 0.10, a=60)
     # the pipe it sits on
     p = fillet([(0, 0, -0.30), (0, 0, -0.95), (0.95, 0, -1.25)], 0.40)
-    sweep(p, 0.36, 'polish', wall=0.02, seg=96)
+    sweep(p, 0.36, 'carbon', wall=0.02, seg=96)
+    put(cyl(0.375, 0.07, 'ano_red', hole=0.335, seg=96, ch=0.01), T(0.90, 0, -1.233) @ V((0.95, 0, -0.30)).to_track_quat('Z', 'Y').to_matrix().to_4x4())
     put(list(sc.objects), R('Y', 58) @ R('Z', 0))
     return dict(az=-26, el=22)
 
@@ -2030,19 +2032,13 @@ def p_down():
 def p_decat():
     """a metal race catalyst: polished bullet, the honeycomb seen through its open end"""
     r0, r1 = 0.30, 0.46
-    pr = [(r0, -1.0), (r0, -0.78), (r0 + 0.012, -0.74), (r1 - 0.02, -0.48), (r1, -0.42), (r1, 0.42), (r1 - 0.02, 0.48), (r0 + 0.012, 0.74), (r0, 0.78)]
-    lathe(pr, 'ss_heat', 160, smooth=50, heat=lambda r, z: max(0.80 * math.exp(-((abs(z) - 0.46) / 0.10) ** 2), 0.95 * math.exp(-((abs(z) - 0.95) / 0.14) ** 2)))
+    pr = [(r0, -1.0), (r0, -0.78), (r0 + 0.012, -0.74), (r1 - 0.02, -0.48), (r1, -0.42), (r1, 0.42)]
     lathe([(r1 + 0.004, -0.20), (r1 + 0.008, -0.18), (r1 + 0.008, 0.18), (r1 + 0.004, 0.20)], 'steel_m', 160)
     for z in (-0.46, 0.46):
         weld((0, 0, z), (0, 0, 1), r1 - 0.004, 0.020)
     weld((0, 0, -0.76), (0, 0, 1), r0, 0.018)
     # open end toward the camera: a wide mouth with the core behind it
     lathe([(r1 - 0.004, 0.44), (r1 + 0.03, 0.47), (r1 + 0.03, 0.55), (r1 - 0.03, 0.55), (r1 - 0.035, 0.30)], 'steel_m', 160)
-    for o in list(sc.objects):
-        if o.name.startswith('m') and len(o.data.vertices) == 160 * len(pr):
-            bpy.data.objects.remove(o)
-            break
-    pr = pr[:6]
     lathe(pr, 'ss_heat', 160, smooth=50, heat=lambda r, z: max(0.85 * math.exp(-((abs(z) - 0.46) / 0.12) ** 2), 0.95 * math.exp(-((z + 0.98) / 0.16) ** 2)))
     # honeycomb: wavy foil wound in rings
     k = 13
@@ -2239,7 +2235,7 @@ def p_air():
     r = 0.36
     n = 12
     dome = [(r * cos(pi / 2 * i / n), 0.62 + 0.20 * sin(pi / 2 * i / n)) for i in range(n + 1)]
-    lathe([(x, -z) for x, z in dome[::-1]] + dome, 'polish', 160, smooth=60)
+    lathe([(x, -z) for x, z in dome[::-1]] + dome, 'gun', 160, smooth=60)
     for z in (-0.60, 0.60):
         weld((0, 0, z), (0, 0, 1), r, 0.012)
     for sg in (1, -1):
@@ -2475,7 +2471,7 @@ def tyre(kind='slick', R0=1.0, W=0.40, rim_r=0.66, side='white_paint', band=True
             pr = []
             for r in np.linspace(r0, r1, 5):
                 q = (e - 0.06 - r) / (e - 0.06 - rim_r - 0.01)
-                pr.append((r, W + 0.0265 + 0.030 * sin(pi * min(1, max(q, 0) * 1.15) ** 0.9)))
+                pr.append((r, W + 0.0265 + wrinkle * 1.05 + 0.030 * sin(pi * min(1, max(q, 0) * 1.15) ** 0.9)))
             put(lathe(pr, side, 128, arc=136, smooth=60), R('Z', a + 22))
 
 
@@ -2775,7 +2771,7 @@ def p_shifter():
             bolt(0.032, (x, y, 0.615))
     # lever: ball, collar, bent rod, knob
     p = fillet([(0, 0, 0.18), (0, 0.02, 0.86), (0, -0.16, 1.60)], 0.8)
-    sweep(p, 0.052, 'polish', seg=48)
+    sweep(p, 0.052, 'steel', seg=48)
     lathe([(0.052, 0.60), (0.115, 0.61), (0.12, 0.64), (0.115, 0.67), (0.085, 0.74), (0.075, 0.80), (0.052, 0.80)], 'steel_m', 64)
     q = [lathe([(0.055, -0.14), (0.085, -0.13), (0.095, -0.08), (0.10, 0.0)] + [(0.10 + 0.115 * sin(a) ** 1.0, 0.10 - 0.10 * cos(a)) for a in np.linspace(0.05, pi / 2, 10)] + [(0.215, 0.24)] + [(0.215 * cos(a), 0.24 + 0.14 * sin(a)) for a in np.linspace(0.1, pi / 2, 12)], 'ano_red', 96, smooth=60)]
     q += [lathe([(0.0, 0.385), (0.10, 0.378), (0.105, 0.36)], 'steel_m', 64)]
@@ -2908,7 +2904,7 @@ def p_cage():
     bar([(Xt * 0.9, f0, zt - 0.03), (-Xt * 0.92, b0, zt - 0.01)], 0.1, 0.034)
     bar([(-X * 0.985, -1.0, 0.47), (X * 0.985, -1.0, 0.47)], 0.1, 0.034)
     bar([(-0.50, 1.06, 0.33), (0.40, b0 + 0.06, zt - 0.10)], 0.1, 0.034)
-    return dict(az=-38, el=22, exp=0.25)
+    return dict(az=-38, el=22, exp=-0.15)
 
 
 def airfoil(c, th=0.13, camber=0.09, n=40):
@@ -3235,7 +3231,6 @@ def p_engine_flat():
     return dict(az=-34, el=24)
 
 
-#PARTS#
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
