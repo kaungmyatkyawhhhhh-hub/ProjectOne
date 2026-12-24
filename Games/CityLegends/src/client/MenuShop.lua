@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local CrateShopUI = require(script.Parent:WaitForChild("CrateShopUI"))
+local CrateOpening = require(script.Parent:WaitForChild("CrateOpening"))
 
 local MenuShop = {}
 local player = Players.LocalPlayer
@@ -251,6 +252,9 @@ function MenuShop.open(M: any)
 		CrateShopUI.open(M.gui(), M.isOpen)
 	end)
 	crates.Visible = CrateShopUI.allowed()
+	if crates.Visible then
+		CrateOpening.preload() -- (its pictures are there by the time a crate is opened)
+	end
 	table.insert(conns, player:GetAttributeChangedSignal("CratesOff"):Connect(function()
 		crates.Visible = CrateShopUI.allowed()
 	end))

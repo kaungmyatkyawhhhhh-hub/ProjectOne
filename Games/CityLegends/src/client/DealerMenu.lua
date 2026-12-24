@@ -1,8 +1,8 @@
 --[[
 	DealerMenu (client) (owner, 2026-10-31: "make the UI look a lot better", like Midnight Racing's
 	dealership menu). E at the Rider Auto counter (or a display car's stand) opens it:
-	  * the camera goes to a showroom stage built on this screen only, high above the city: a round
-	    room, a polished dark floor, a turntable under spotlights. The picked car stands there and the
+	  * the camera goes to a dark photo studio built on this screen only, high above the city
+	    (24 Dec: client/CarStudio, was a round blue room). The picked car stands there and the
 	    camera circles it slowly (drag to turn round it, scroll or pinch to come closer). The
 	    dealership building itself isn't touched.
 	  * top bar: EXIT, the brand and the car's name with its class badge, the price, TEST DRIVE and
@@ -46,6 +46,7 @@ local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
+local CarStudio = require(script.Parent:WaitForChild("CarStudio"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local CustomsClient = require(script.Parent:WaitForChild("CustomsClient"))
 local DealerArt = require(script.Parent:WaitForChild("DealerArt"))
@@ -315,92 +316,6 @@ local function brandList(): { string }
 	return out
 end
 
----------------------------------------------------------------------
--- the showroom stage (built once, kept while the menu is open)
----------------------------------------------------------------------
-local function part(parent: Instance, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, opts: { [string]: any }?): Part
-	local p = Instance.new("Part")
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Size = size
-	p.CFrame = cf
-	p.Color = color
-	p.Material = material
-	if opts then
-		for k, v in opts do
-			(p :: any)[k] = v
-		end
-	end
-	p.Parent = parent
-	return p
-end
-
-local function buildStage(): Folder
-	local f = Instance.new("Folder")
-	f.Name = "DealerStage"
-	local c = CFrame.new(STAGE)
-	-- a polished dark floor (it mirrors the car and the lights), a turntable with a brushed rim
-	part(f, Vector3.new(150, 1, 150), c * CFrame.new(0, -0.5, 0), Color3.fromRGB(24, 25, 29), Enum.Material.SmoothPlastic, { Reflectance = 0.05 })
-	part(f, Vector3.new(0.6, 34, 34), c * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(46, 47, 52), Enum.Material.SmoothPlastic, { Shape = Enum.PartType.Cylinder, Reflectance = 0.06 })
-	part(f, Vector3.new(0.4, 35, 35), c * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(196, 198, 204), Enum.Material.Metal, { Shape = Enum.PartType.Cylinder })
-	-- a round room: dark panels with tall warm light slots between them and a thin warm line low down
-	local R, H, N = 62, 40, 28
-	for k = 0, N - 1 do
-		local a = k / N * math.pi * 2
-		local w = 2 * math.pi * R / N + 0.4
-		part(f, Vector3.new(w, H, 1), c * CFrame.Angles(0, a, 0) * CFrame.new(0, H / 2, -R), Color3.fromRGB(26, 27, 32), Enum.Material.SmoothPlastic)
-		part(f, Vector3.new(w, 0.5, 0.4), c * CFrame.Angles(0, a, 0) * CFrame.new(0, 2.2, -R + 0.7), Color3.fromRGB(255, 226, 190), Enum.Material.SmoothPlastic)
-		if k % 2 == 0 then
-			local slot = part(f, Vector3.new(1.2, H - 10, 0.3), c * CFrame.Angles(0, a + math.pi / N, 0) * CFrame.new(0, H / 2 + 2, -R + 0.8), Color3.fromRGB(255, 236, 206), Enum.Material.SmoothPlastic)
-			local l = Instance.new("SurfaceLight")
-			l.Face = Enum.NormalId.Back
-			l.Color = Color3.fromRGB(255, 220, 180)
-			l.Brightness = 0.45
-			l.Range = 14
-			l.Angle = 120
-			l.Parent = slot
-		end
-	end
-	-- the ceiling (also keeps the rain off: Weather sees a roof over the camera)
-	part(f, Vector3.new(150, 1, 150), c * CFrame.new(0, H + 0.5, 0), Color3.fromRGB(18, 18, 22), Enum.Material.SmoothPlastic)
-	for _, p in { { -18, -18 }, { 18, -18 }, { -18, 18 }, { 18, 18 } } do
-		local panelPart = part(f, Vector3.new(14, 0.3, 14), c * CFrame.new(p[1], H - 0.2, p[2]), Color3.fromRGB(250, 246, 238), Enum.Material.SmoothPlastic)
-		local l = Instance.new("SurfaceLight")
-		l.Face = Enum.NormalId.Bottom
-		l.Color = Color3.fromRGB(255, 240, 222)
-		l.Brightness = 0.7
-		l.Range = 48
-		l.Angle = 110
-		l.Parent = panelPart
-	end
-	-- spotlights on the car (soft shadows on the floor) and a key light over it for the paint
-	for k = 0, 3 do
-		local a = k * math.pi / 2 + math.pi / 4
-		local p = (c * CFrame.new(math.cos(a) * 20, 24, math.sin(a) * 20)).Position
-		local lamp = part(f, Vector3.new(1.4, 1.4, 2.2), CFrame.lookAt(p, STAGE + Vector3.new(0, 2, 0)), Color3.fromRGB(20, 20, 24), Enum.Material.Metal)
-		local s = Instance.new("SpotLight")
-		s.Face = Enum.NormalId.Front
-		s.Color = Color3.fromRGB(255, 242, 226)
-		s.Brightness = 1.8
-		s.Range = 46
-		s.Angle = 42
-		s.Shadows = k < 2
-		s.Parent = lamp
-	end
-	local key = part(f, Vector3.new(1, 1, 1), c * CFrame.new(0, 16, 0), Color3.new(0, 0, 0), Enum.Material.SmoothPlastic, { Transparency = 1 })
-	local pl = Instance.new("PointLight")
-	pl.Color = Color3.fromRGB(255, 248, 238)
-	pl.Brightness = 0.9
-	pl.Range = 26
-	pl.Parent = key
-	f.Parent = workspace
-	return f
-end
 
 ---------------------------------------------------------------------
 -- state shared by the screen
@@ -476,7 +391,7 @@ local function showCar(id: string, colour: number?)
 	pcall(CarSkin.apply, m, true)
 	local h = (m:GetAttribute("Height") :: number?) or 4
 	carLen = (m:GetAttribute("Length") :: number?) or 14
-	m:PivotTo(CFrame.new(STAGE + Vector3.new(0, 0.6 + h / 2, 0)) * CFrame.Angles(0, math.rad(20), 0))
+	m:PivotTo(CFrame.new(STAGE + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, math.rad(20), 0))
 	m.Parent = stage
 	if colour then
 		pcall(CustomsClient.paintCar, m, lookFor(id, colour))
@@ -1525,10 +1440,8 @@ function DealerMenu.close()
 		car:Destroy()
 		car = nil
 	end
-	if stage then
-		stage:Destroy()
-		stage = nil
-	end
+	stage = nil
+	CarStudio.close()
 	for g, was in hiddenGuis do
 		if g.Parent then
 			g.Enabled = was
@@ -1604,7 +1517,7 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 	Driving.cameraHold = true
 	Driving.menuHold = true
 	yaw, pitch = 2.5, 0.14
-	stage = buildStage()
+	stage = CarStudio.open(STAGE)
 	showCar(first, nil)
 
 	local g = Instance.new("ScreenGui")
@@ -1705,6 +1618,7 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 		camera.FieldOfView = 40
 		camera.CFrame = CFrame.lookAt(target + offset, target)
 		camera.Focus = CFrame.new(target)
+		CarStudio.step(yaw)
 	end)
 end
 
