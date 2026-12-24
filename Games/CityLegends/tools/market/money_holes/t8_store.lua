@@ -207,19 +207,32 @@ check("honest", "the friend left: the gift waits for the next visit", back:GetAt
 diskOk = false
 R.run(1)
 giftCall(giver, "choose", "Vip", fresh().UserId)
-check("honest", "the gift store is down: Roblox asks again later", pay(giver, 303, "gift4") == false)
+local spare = data(giver).GiftCredit.Vip or 0
+pay(giver, 303, "gift4")
+R.run(1)
+check("honest", "the gift store is down: the paid gift is kept as a spare one", data(giver).GiftCredit.Vip == spare + 1)
 diskOk = true
-check("honest", "and then it goes", pay(giver, 303, "gift4"))
 
--- the pass window's word
+-- the pass window's word (it may be faked: only Roblox's own yes counts)
 p = fresh()
 R.run(1)
 windowClosed(p, C.Passes.Cash2x, true)
-check("honest", "a pass works at once", p:GetAttribute("Cash2x") == true)
+check("cheat", "a faked window gives nothing at once", p:GetAttribute("Cash2x") ~= true)
 R.run(400)
-check("cheat", "a faked window: off again after some minutes", p:GetAttribute("Cash2x") ~= true)
+check("cheat", "nor later", p:GetAttribute("Cash2x") ~= true)
+p = fresh()
+owns[C.Passes.Cash2x] = true
 windowClosed(p, C.Passes.Cash2x, true)
-check("cheat", "faked again: nothing", p:GetAttribute("Cash2x") ~= true)
+R.run(1)
+check("honest", "a real buy is on within a second", p:GetAttribute("Cash2x") == true)
+owns[C.Passes.Cash2x] = nil
+-- the car of a Starter Pack still to be picked, and all three bought meanwhile
+p = fresh()
+pay(p, C.Products.StarterPack)
+was = cash(p)
+for _, c in ipairs(C.Menu.StarterChoices) do PD.get(p).Owned[c.id] = true if c.fallback then PD.get(p).Owned[c.fallback] = true end end
+R.run(12)
+check("honest", "Starter Pack: no car left to pick, the cash comes once", cash(p) - was == C.StarterPackNoCar and not data(p).StarterPick, cash(p) - was)
 owns[C.Passes.Vip] = true
 p = fresh()
 owns[C.Passes.Vip] = nil

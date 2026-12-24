@@ -70,8 +70,8 @@ Config.Menu = {
 	-- the store (Playbook money rules): names and exact effects here, prices read from Roblox.
 	-- (owner, 18 Nov: the ids made in Creator Hub; no cash for Robux, so the two cash packs are gone)
 	Store = {
-		{ key = "cash2x", name = "2x Cash", kind = "Pass", id = 2094087139, art = "store_cash2x", effect = "Double the cash from driving, cut-ups and jobs, for good" },
-		{ key = "vip", name = "VIP", kind = "Pass", id = 2094033148, art = "store_vip", effect = "+20% cash from driving, cut-ups and jobs, a VIP tag and free VIP bays in every tower garage" },
+		{ key = "cash2x", name = "2x Cash", kind = "Pass", id = 2094087139, art = "store_cash2x", effect = "Double the cash from driving, cut-ups and driving jobs, for good" },
+		{ key = "vip", name = "VIP", kind = "Pass", id = 2094033148, art = "store_vip", effect = "+20% cash from driving, cut-ups and driving jobs, a VIP tag and free VIP bays in every tower garage" },
 		{ key = "doublepay", name = "Double Pay", kind = "Pass", id = 2094591074, art = "store_cash2x", effect = "Double the pay from every job, for good" },
 		{ key = "starter", name = "Starter Pack", kind = "Product", id = 3733093451, art = "store_starter", effect = "$50,000 and a starter car of your choice, once per player" },
 		{ key = "garage", name = "Garage Space", kind = "Product", id = 3733093637, art = "store_garage", effect = "One more garage space at the house you live in" },

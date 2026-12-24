@@ -37,6 +37,8 @@ local Goals = require(script.Parent:WaitForChild("Goals"))
 local Brands = require(script.Parent:WaitForChild("Brands"))
 local CarLevels = require(script.Parent:WaitForChild("CarLevels"))
 local Store = require(script.Parent:WaitForChild("Store")) -- (18 Nov) passes, products, the only ProcessReceipt
+-- (24 Dec) before the map is built: a receipt that comes while nothing is set here counts as done for Roblox, paid and never given
+game:GetService("MarketplaceService").ProcessReceipt = Store.processReceipt
 
 Players.CharacterAutoLoads = false
 

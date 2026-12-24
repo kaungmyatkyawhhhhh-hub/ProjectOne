@@ -41,7 +41,7 @@ end
 
 local card: Frame? = nil
 local function showStarter()
-	local it = Items.of("starter")
+	local it = Items.offered("starter")
 	local hud = UI.screen():FindFirstChild("HUD")
 	if card or not it or not hud or player:GetAttribute("StarterPack") == true then
 		return

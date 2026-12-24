@@ -1168,7 +1168,7 @@ handlers.spin = function(player, arg, d, profile)
 		end
 		table.insert(reels, reel)
 	end
-	local beforeFree, beforeSpins = d.FreeLast[id], d.Spins[id]
+	local beforeFree = d.FreeLast[id]
 	local won = carId
 	local ok = settle(player, amount, function()
 		if free then
@@ -1184,7 +1184,9 @@ handlers.spin = function(player, arg, d, profile)
 			deps.Luxe.give(player, f, true)
 		end
 	end, function()
-		d.FreeLast[id], d.Spins[id] = beforeFree, beforeSpins
+		-- (by the difference: spins bought while this was being saved stay)
+		d.FreeLast[id] = beforeFree
+		d.Spins[id] = (d.Spins[id] or 0) - extraSpins + (if free then 0 else 1)
 		if won then
 			profile.Owned[won] = nil
 		end

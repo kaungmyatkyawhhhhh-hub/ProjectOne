@@ -103,7 +103,7 @@ function ShopItems.state(item: Item): string?
 	return nil
 end
 -- the attributes that change what an item says
-ShopItems.WATCH = { "Cash2x", "DoublePay", "Vip", "StarterPick", "StarterPack", "BayRoom", "Launch", "BoostLeft", "GiftCreditCash2x", "GiftCreditDoublePay", "GiftCreditVip" }
+ShopItems.WATCH = { "Cash2x", "DoublePay", "Vip", "StarterPick", "StarterPack", "StarterNoCar", "BayRoom", "Launch", "BoostLeft", "GiftCreditCash2x", "GiftCreditDoublePay", "GiftCreditVip" }
 
 -- on sale for this player right now
 function ShopItems.offered(key: string): Item?
@@ -115,7 +115,12 @@ function ShopItems.offered(key: string): Item?
 	elseif key == "passes3" then
 		return if ShopItems.ownsAnyPass() then nil else item
 	elseif key == "boost" then
-		return if ShopItems.owns("cash2x") then nil else item
+		-- (one more hour has to fit: the server stops at Shop.Boost.max)
+		local left = (player:GetAttribute("BoostLeft") :: number?) or 0
+		return if ShopItems.owns("cash2x") or left + Shop.Boost.seconds > Shop.Boost.max then nil else item
+	elseif key == "starter" then
+		-- (it says "a car": not for who has all three, unless he has the pack)
+		return if player:GetAttribute("StarterNoCar") and player:GetAttribute("StarterPack") ~= true then nil else item
 	end
 	return item
 end

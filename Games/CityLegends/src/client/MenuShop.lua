@@ -56,7 +56,7 @@ local DIM = Color3.fromRGB(112, 112, 112) -- (an owned thing's photo)
 
 -- what each thing says. line: under its name; big: over its name in gold; sub: on the big card, under the title
 local SAYS: { [string]: { line: string, big: string?, sub: string? } } = {
-	cash2x = { line = "All cash: driving, cut-ups, jobs", big = "2X", sub = "Yours for good" },
+	cash2x = { line = "Driving, cut-ups, driving jobs", big = "2X", sub = "Yours for good" },
 	doublepay = { line = "Jobs only. Adds to 2x Cash", big = "2X", sub = "Yours for good" },
 	vip = { line = "+20% cash, VIP parking, name tag", sub = "Yours for good" },
 	starter = { line = UI.formatCash(Config.StarterPackCash) .. " + 1 of 3 cars", sub = "Only once" },

@@ -425,26 +425,27 @@ end
 for pass, id in Shop.Gifts do
 	if id ~= 0 then
 		grants[id] = function(player, _profile, d, pid)
+			-- first the receipt is saved with a spare gift, only then the gift goes out (it went out first: leaving at that
+			-- moment sent one paid gift to a new friend at every visit)
 			local to = d.GiftTo[pass]
-			local credit = false
-			-- (nobody picked, or he got the pass meanwhile: the gift stays with the buyer to give to somebody else)
-			if type(to) ~= "number" or (Players:GetPlayerByUserId(to) and not canGet(player, to, pass)) then
-				credit = true
-			elseif not sendGift(player, to, pass, pid) then
-				return nil, nil
-			end
-			if credit then
-				d.GiftCredit[pass] = (d.GiftCredit[pass] or 0) + 1
-			end
 			d.GiftTo[pass] = nil
+			d.GiftCredit[pass] = (d.GiftCredit[pass] or 0) + 1
 			return function()
 				d.GiftTo[pass] = to
-				if credit then
-					d.GiftCredit[pass] -= 1
-				end
+				d.GiftCredit[pass] -= 1
 			end, function()
+				local sent = false
+				-- (nobody picked, or he got the pass meanwhile: the gift stays with the buyer to give to somebody else)
+				if type(to) == "number" and (not Players:GetPlayerByUserId(to) or canGet(player, to, pass)) then
+					d.GiftCredit[pass] -= 1
+					sent = sendGift(player, to, pass, pid)
+					if not sent then
+						d.GiftCredit[pass] += 1
+					end
+					PlayerData.saveSoon(player)
+				end
 				player:SetAttribute("GiftCredit" .. pass, d.GiftCredit[pass])
-				deps.notify(player, if credit then "Your gift is ready: pick a player" else "Gift sent. Thank you!")
+				deps.notify(player, if sent then "Gift sent. Thank you!" else "Your gift is ready: pick a player")
 			end
 		end
 	end
@@ -472,7 +473,7 @@ local function giftCall(player: Player, what: any, pass: any, toId: any): any
 		return { ok = true }
 	elseif what == "send" and (d.GiftCredit[pass] or 0) > 0 then
 		d.GiftCredit[pass] -= 1
-		if not sendGift(player, to.UserId, pass, "credit" .. player.UserId .. "_" .. os.time()) then
+		if not sendGift(player, to.UserId, pass, "credit" .. pass .. player.UserId .. "_" .. os.time()) then
 			d.GiftCredit[pass] += 1
 			return { ok = false, message = "Try again" }
 		end
@@ -488,9 +489,18 @@ local inProgress: { [string]: boolean } = {}
 
 -- (exposed for tools/store_test.luau)
 function Store.processReceipt(info: any): Enum.ProductPurchaseDecision
-	local player = Players:GetPlayerByUserId(info.PlayerId)
-	local profile = player and PlayerData.get(player) :: any
-	if not (player and profile and profile.Loaded) then
+	-- (Roblox asks at the join too, before the save is loaded, and then not again in that visit: wait for it)
+	local player: any, profile: any = nil, nil
+	local deadline = os.clock() + 60
+	while true do
+		player = Players:GetPlayerByUserId(info.PlayerId)
+		profile = player and PlayerData.get(player) :: any
+		if not player or (deps.Rewards and profile and profile.Loaded) or os.clock() > deadline then
+			break
+		end
+		task.wait(0.25)
+	end
+	if not (player and deps.Rewards and profile and profile.Loaded) then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local d = deps.Rewards.data(profile)
@@ -536,8 +546,7 @@ function Store.processReceipt(info: any): Enum.ProductPurchaseDecision
 end
 
 function Store.init(ctx: any, d: any)
-	deps = d
-	MarketplaceService.ProcessReceipt = Store.processReceipt
+	deps = d -- (ProcessReceipt itself is set at the top of Main.server: while it isn't, Roblox takes receipts as done)
 	if game:GetService("RunService"):IsStudio() then
 		-- (Studio only: a test can send the same receipt twice; ServerStorage is never on clients)
 		local hook = Instance.new("BindableFunction")
@@ -547,11 +556,10 @@ function Store.init(ctx: any, d: any)
 		end
 		hook.Parent = game:GetService("ServerStorage")
 	end
-	-- (24 Dec) the window's "bought" comes from the player's own device and can be faked: the pass works at once, and Roblox is
-	-- asked for some minutes. Never a yes: it goes off again, and the next "bought" from him waits for Roblox's yes
-	local doubted: { [string]: boolean } = {}
+	-- (24 Dec) the window's "bought" may be faked: the pass works from Roblox's own yes (the closed window refreshes that answer,
+	-- so a real buy is on within a second), asked again for some minutes in case it is slow
+	local confirming: { [string]: boolean } = {}
 	local function confirm(player: Player, name: string, id: number)
-		local noes = 0
 		for try = 1, 9 do
 			local ok, owns = pcall(function()
 				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
@@ -559,36 +567,30 @@ function Store.init(ctx: any, d: any)
 			if ok and owns then
 				player:SetAttribute(name, true)
 				vipTag(player)
+				deps.notify(player, "Thanks! Pass active")
 				return
 			end
-			noes += if ok then 1 else 0
-			task.wait(try * 6) -- (4.5 minutes in all: Roblox can be slow to say yes)
+			task.wait(try * try) -- (4.7 minutes in all)
 			if not player.Parent then
 				return
 			end
 		end
-		local profile = PlayerData.get(player) :: any
-		if noes >= 6 and profile and deps.Rewards.data(profile).Gifted[name] ~= true then
-			warn("[CityLegends] pass bought, says the window; not bought, says Roblox:", player.Name, name)
-			doubted[player.UserId .. name] = true
-			player:SetAttribute(name, nil)
-			vipTag(player)
-		end
+		warn("[CityLegends] pass bought, says the window; not bought, says Roblox:", player.Name, name)
 	end
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, passId: number, bought: boolean)
 		if not bought then
 			return
 		end
 		for name, id in Config.Passes do
-			if id == passId and player:GetAttribute(name) ~= true then
-				if not doubted[player.UserId .. name] then
-					player:SetAttribute(name, true)
-					deps.notify(player, "Thanks! Pass active")
-				end
-				task.spawn(confirm, player, name, id)
+			local key = player.UserId .. name
+			if id == passId and player:GetAttribute(name) ~= true and not confirming[key] then
+				confirming[key] = true
+				task.spawn(function()
+					confirm(player, name, id)
+					confirming[key] = nil
+				end)
 			end
 		end
-		vipTag(player)
 	end)
 	Players.PlayerMembershipChanged:Connect(member)
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "GiftCall")
@@ -612,7 +614,16 @@ function Store.init(ctx: any, d: any)
 						rd.BoostLeft = math.max(0, rd.BoostLeft - dt)
 						paintBoost(player, rd)
 					end
-					player:SetAttribute("StarterNoCar", if starterCarLeft(profile) then nil else true)
+					local free = starterCarLeft(profile)
+					player:SetAttribute("StarterNoCar", if free then nil else true)
+					if rd.StarterPick and not free then
+						-- (paid, and he bought all three cars before he picked: the cash in place of the car)
+						rd.StarterPick = false
+						player:SetAttribute("StarterPick", false)
+						PlayerData.addCash(player, Config.StarterPackNoCar, "IAP", "Starter Pack")
+						deps.notify(player, "STARTER PACK: +" .. money(Config.StarterPackNoCar))
+						PlayerData.saveSoon(player)
+					end
 				end
 			end
 		end
