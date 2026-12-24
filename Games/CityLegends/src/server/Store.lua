@@ -64,6 +64,7 @@ local function vipTag(player: Player)
 	bb.Size = UDim2.fromScale(2.4, 0.7)
 	bb.StudsOffset = Vector3.new(0, 3.9, 0)
 	bb.MaxDistance = 140
+	bb.PlayerToHideFrom = player -- (24 Dec: your own tags lay over the cards at the top)
 	bb.LightInfluence = 0
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
