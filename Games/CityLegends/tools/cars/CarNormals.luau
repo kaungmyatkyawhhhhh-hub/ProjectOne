@@ -242,8 +242,57 @@ function CN.measure(id: string, crease: number?)
 	return r
 end
 
+-- the same triangle twice on one spot (the copy faces the other way, or not): one flickers through the other, and a
+-- DoubleSided part draws both sides of the one that stays. Keeps the one facing away from the part's middle.
+function CN.dropTwins(em: any): number
+	local at: { [string]: number } = {}
+	local vmap: { [number]: number } = {}
+	local pos: { [number]: Vector3 } = {}
+	local lo, hi = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, v in em:GetVertices() do
+		local p = em:GetPosition(v)
+		pos[v] = p
+		lo, hi = lo:Min(p), hi:Max(p)
+	end
+	local q = 1 / math.max((hi - lo).Magnitude * 1e-5, 1e-9)
+	local mid = (lo + hi) / 2
+	local count = 0
+	for v, p in pos do
+		local k = string.format("%d,%d,%d", math.round(p.X * q), math.round(p.Y * q), math.round(p.Z * q))
+		if not at[k] then
+			count += 1
+			at[k] = count
+		end
+		vmap[v] = at[k]
+	end
+	local seen: { [string]: any } = {}
+	local gone = 0
+	for _, f in em:GetFaces() do
+		local v = em:GetFaceVertices(f)
+		local a, b, c = vmap[v[1]], vmap[v[2]], vmap[v[3]]
+		local x, z = math.min(a, b, c), math.max(a, b, c)
+		local k = string.format("%d,%d,%d", x, a + b + c - x - z, z)
+		local pa, pb, pc = pos[v[1]], pos[v[2]], pos[v[3]]
+		local out = (pb - pa):Cross(pc - pa):Dot((pa + pb + pc) / 3 - mid)
+		local o = seen[k]
+		if o then
+			gone += 1
+			if out > o[2] then
+				em:RemoveFace(o[1])
+				seen[k] = { f, out }
+			else
+				em:RemoveFace(f)
+			end
+		else
+			seen[k] = { f, out }
+		end
+	end
+	return gone
+end
+
 function CN.fix(id: string, name: string, crease: number?): (string?, any)
 	local em = open(id)
+	CN.dropTwins(em)
 	local m = read(em, crease or CN.CREASE)
 	local made: { [number]: number } = {}
 	for i, f in m.ids do

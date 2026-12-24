@@ -116,6 +116,8 @@ local function blackCover(q: MeshPart, car: Instance, rgb: { number }?)
 	q.Transparency = 0
 	local c = rgb or { 0.02, 0.02, 0.02 }
 	q.Color = Color3.new(c[1], c[2], c[3])
+	-- (24 Dec 2026: 12 cars had it two-sided and the black cut through the paint in zebra patches)
+	q.DoubleSided = false
 end
 
 function DoorsApply.run(carId: string, report: any): { string }
