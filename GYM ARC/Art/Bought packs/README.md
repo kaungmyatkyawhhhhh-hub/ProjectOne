@@ -9,6 +9,7 @@ created: 2026-12-24
 The four pack files are in `files/`, **on the owner's PC only**: this vault is public online, and the files are other makers' paid work. `.gitignore` keeps them out; never force them in. The pictures show how each pack is supposed to look.
 
 ## 1. 3D UI Pack: our favourite
+**It is a free kit:** its own Read Me says "FREE KIT, made by SLICE" and asks to keep the credit to the creator. Whoever sold it sold something free. Where we copy its tilt, put the credit line in our code.
 **Use:** the icons, by asset id (`3D UI Pack asset ids.txt`), and the 3D tilt, in our own code. Not its scripts: they belong to a dragon game with its own save.
 ![[3D UI Pack windows.jpg]]
 Frames from the owner's recording. Windows: Shop, Pets, Quests, Daily Rewards, Free Rewards, Settings, Index, and the button rail.
