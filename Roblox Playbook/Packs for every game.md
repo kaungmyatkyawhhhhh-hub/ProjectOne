@@ -1,0 +1,41 @@
+# Packs for every game
+
+Owner, 24 Dec 2026: "Not just that pack, we can use any packs like i sent so many files like 30+ and we can use for any games including gym arc and myanmar city". And the day's lesson: the tower defense game used a pack **as it is** "and it still outperforms the guis".
+
+**So, before drawing or coding any screen, icon or effect: look here first.** Use the pack as it is, change only what the game needs. It is faster and it looks better.
+Pictures of everything: [[GYM ARC/Art/Bought packs/README|first 4 packs]], [[GYM ARC/Art/Bought packs/New packs 24 Dec|the 18 new ones]]. 22 packs are on record.
+
+## Which pack for what
+| Need | Take | Notes |
+|---|---|---|
+| Whole menus: shop, rewards, missions, index, settings, buttons | **Studspack** | Ready as code with picture numbers: `City Legends/Pack UI kit 24 Dec/Studs.luau` |
+| Motion: tilting window, springs, coins that fly, cards one by one | **3D Ui Pack** and the tower defense game | Our own code: same folder, `Studs.luau` and `Motion pieces ...`. Keep the credit line (SLICE, shared by CYBER) |
+| Crate shop, limited offers | **CRATES GUI** | Arrow title, buy 1 / buy 5, an eye to see what is inside, a strip that can say where crates are not sold |
+| Dealer, night market, stock that changes | **MERCHANT GUI** | Time to the next stock, a wide bar at the foot. Take out its product numbers: they belong to another game |
+| Simulator buttons and money bars | **Hud** | Buttons with the key letter in the corner |
+| Player card: level, time played | **Player Profile Card UI** | Its level is not saved; connect ours |
+| Update news | **Button and gui new** (Mr_Wyzoxx) | The layout only |
+| Pick a face, skin, hair, name | **CHARACTERCREATIONR6** | The idea only |
+| Icons, big choice | **Free Icon Pack v3.1**, then 2.0 | 129 kinds in many colours; commercial use allowed |
+| Icons, menus | **3D Ui Pack icons** (by number), Cartoon_Icon_Pack, FreeIconPackV14, Pack Random Icons (by number) | Gifts, keys, gems, cash, gears, baskets, arrows |
+| Ranks, leagues, police and job badges | **Rank icons** | 363 badges in 10 colours, free for everything |
+| "Press F" hints | **Keyboard keys** | 1,216 keys, free for everything |
+| Faces for reactions, moods, chat | **vector-emojis** | 112 |
+| Pets, hatching | **Eggs Icon Pack!** | 58 eggs |
+| Halloween | **Seasonal Icon Pack** | 10, nothing for Christmas |
+| Small extras | Donation (coffee, certificate), rpg tileset (bushes, trees, stones in 2D) | |
+
+## For each game
+- **GYM ARC:** the approved steel look stays the surface. Window, motions, letters and icons from the packs. Rank icons for leagues, keys for "press F", emojis for NPC moods, CRATES GUI as layout for aura rolls. Uploads only after the Christmas publish, except what the steel menus need.
+- **Myanmar City:** Studspack everywhere (plan: `City Legends/2026-12-24 Whole UI in the bought pack - plan.md`). CRATES GUI for Import Crates and MERCHANT GUI for the Night Market as **layouts, in the Studspack's skin**. Rank icons for police and job ranks, keys for the PC hints.
+- **Tower defense (LegendsTD):** already in the Studspack. Free: rank icons for the best list, emojis, CRATES GUI layout for chests.
+
+## Rules
+1. **One look in one game.** Take many packs, but dress them alike: same letters, same outline, same corners. Two styles side by side is slop.
+2. **Pictures and layouts, never the packs' files or scripts** in a place. We write the code.
+3. **Three stay out completely:** F2APButton (opens an admin window), the scripts of CHARACTERCREATIONR6 (they send players to someone else's game) and the Pack Random Icons place (6,274 advert scripts). Single icons from that last one are fine.
+4. **anime gui pack:** learn from the layout only. It carries the logo of a real game, and using it can get ours taken down. Also no YouTube, Discord, X or Twitch logos.
+5. A pack without a licence inside: look at its shop page before its pictures go into a game.
+6. Check in a Play that every picture loads. It may belong to another account; then upload our own copy, plain objects only.
+7. The pack files are on the owner's PC only (`GYM ARC/Art/Bought packs/files/`), because this vault is public. Exception: Rank icons and Keyboard keys are free for everyone and lie in `Roblox Playbook/Free packs/`. A session that is not on that PC works with picture numbers, or asks the owner to attach the file.
+8. New pack from the owner: scan it for viruses first, read it as data, never open it in a Studio with a game. Then add it to the table.
