@@ -56,8 +56,28 @@ dk='M4 40C8 34 14 36 20 42L80 42C86 36 92 34 96 40C98 46 90 58 80 58H20C10 58 2 
 wh=lambda x:f'M{x} 58a10 10 0 1 0 .1 0Z'
 I['skate']=tilt(-24,icon([dk,wh(27),wh(73)],''.join(P(wh(x),'#ffd53a',L)+f'<circle cx="{x}" cy="68" r="4" fill="#eef3ff" stroke="{N}" stroke-width="1.6"/>' for x in(27,73))+P(dk,'#ff4d5e')+P('M4 40C8 34 14 36 20 42L80 42C86 36 92 34 96 40L88 48H12Z','#ff9a8f')+P('M42 42H50L46 58H38ZM56 42H64L60 58H52Z','#ffd53a',L),[dk],(18,50,6)))
 def pl(x,w,h,a,l,d): return P(f'M{x+3} {50-h}H{x+w-3}L{x+w} {53-h}V{47+h}L{x+w-3} {50+h}H{x+3}L{x} {47+h}V{53-h}Z',a,L)+P(f'M{x+3} {50-h}H{x+w-3}L{x+w-4} {58-h}H{x+4}Z',l)+P(f'M{x+w*.62} {58-h}H{x+w-1}V{49+h}H{x+w*.62}Z',d,'opacity=".7"')
-bs=['M2 44H98V56H2Z','M10 18H34V82H10Z','M66 18H90V82H66Z']
+bs=['M2 45H98V55H2Z','M9 26H20V74H9Z','M21 17H34V83H21Z','M66 17H79V83H66Z','M80 26H91V74H80Z']
 I['barbell']=tilt(-24,icon(bs,P('M2 45H98V55H2Z','#c4cbe8',L)+P('M2 45H98V48H2Z','#fff')+pl(9,11,24,'#ffc21f','#ffe45c','#e8850c')+pl(21,13,33,'#ff4d5e','#ff9a8f','#c9203a')+pl(66,13,33,'#ff4d5e','#ff9a8f','#c9203a')+pl(80,11,24,'#ffc21f','#ffe45c','#e8850c'),[],(27,28,7)))
+I['pump']=jar('#a04dff','#6d22d6','#cf9bff','#ffc21f','#ffe98a',bo)
+I['gains']=jar('#3fc8ff','#1487d6','#b5ecff','#eef3ff','#ffffff',P('M50 46L66 61H56V76H44V61H34Z','#39c24a',L))
+I['mix']=jar('#39c24a','#12862f','#9dff8a','#a04dff','#d3a8ff',P('M18 46H82V58C82 66 73 66 73 58C73 54 66 54 66 59V67C66 75 56 75 56 67V60C56 55 48 55 48 60V63C48 70 39 70 39 63V58C39 53 31 53 31 59C31 66 18 66 18 58Z','#7dff4a',L)+P('M18 46H82V50H18Z','#d2ffb0'))
+A='M30 6C30 34 70 34 70 50C70 66 30 66 30 94';B='M70 6C70 34 30 34 30 50C30 66 70 66 70 94'
+def ln(d,c,w): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
+ru=[(34,14,66),(35,86,65),(38,50,62)]
+I['dna']=tilt(18,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11 -11 122 122" width="420" height="420">'+ln(A,N,21)+ln(B,N,21)+''.join(ln(f'M{a} {y}H{b_}',N,14) for a,y,b_ in ru)+''.join(ln(f'M{a} {y}H{b_}','#ffc21f',6) for a,y,b_ in ru)+ln(A,'#2f8dff',12)+ln('M32 10C34 33 70 34 69 49','#7cc4ff',4)+ln(B,N,17)+ln(B,'#ff4d8d',12)+ln('M68 10C66 32 32 34 31 49','#ff9ac0',4)+star(33,18,8)+'</svg>')
+fg='M22 12C40 2 56 24 88 10L78 33L88 56C56 70 42 48 22 58Z';po='M14 6H24V96H14Z'
+I['flag']=icon([fg,po],P(fg,'#a04dff',L)+P('M60 17C70 17 80 14 88 10L78 33L88 56C80 60 70 61 60 60Z','#6d22d6')+P('M22 12C40 2 56 24 88 10L85 18C56 32 40 12 22 22Z','#cf9bff')+P('M54 22L58.500 32L69 33L61 40L63.500 50.500L54 45L44.500 50.500L47 40L39 33L49.500 32Z','#fff',L)+P(po,'#ffc21f',L)+P('M19 6H24V96H19Z','#e8850c'),[fg],(31,24,6))
+w='M4 40H54A24 24 0 1 1 38 78L32 62H4Z'
+def dash(d): return f'<path d="{d}" stroke="{N}" stroke-width="13" stroke-linecap="round" fill="none"/>'+f'<path d="{d}" stroke="#ffd53a" stroke-width="6" stroke-linecap="round" fill="none"/>'
+cd_='M80 52C96 44 100 62 92 72C86 82 90 92 98 94'
+I['whistle']=icon([w],dash('M34 24L28 10')+dash('M50 22V6')+dash('M66 25L74 11')+f'<path d="{cd_}" fill="none" stroke="{N}" stroke-width="12" stroke-linecap="round"/><path d="{cd_}" fill="none" stroke="#2f8dff" stroke-width="5" stroke-linecap="round"/>'+P(w,'#ff4d5e')+P('M78 62A24 24 0 0 1 38 78L34 68Z','#c9203a')+P('M4 40H54C62 40 70 44 74 50H4Z','#ff9a8f')+P('M4 40H16V62H4Z','#eef3ff',L)+P('M30 40H48L42 53H34Z',N)+f'<circle cx="55" cy="66" r="11" fill="{N}"/><circle cx="57" cy="68" r="7" fill="#d99a4a"/><circle cx="55" cy="66" r="2.500" fill="#ffd9a0"/>',[w],(24,57,5))
+jg='M20 34L32 22H60L72 34V88L66 95H26L20 88Z';jc='M34 6H58V22H34Z';jh='M72 40C92 38 92 74 72 72'
+def jug(a,d,l,lab,labd,mark,cap): return icon([jg,jc],f'<path d="{jh}" fill="none" stroke="{N}" stroke-width="17"/><path d="{jh}" fill="none" stroke="{d}" stroke-width="8"/>'+P(jg,a)+P('M58 22H60L72 34V88L66 95H58Z',d)+P('M20 34L32 22H60L64 26H36L28 36V95H26L20 88Z',l)+P('M20 46H72V78H20Z',lab,L)+P('M60 46H72V78H60Z',labd)+mark+P(jc,cap,L)+P('M34 6H58V11H34Z','#fff','opacity=".45"')+''.join(P(f'M{x} 13V21','none',f'stroke="{N}" stroke-width="1.800" opacity=".6"') for x in(40,46,52)),[jg],(27,40,6))
+I['serum']=jug('#ffc21f','#e8850c','#ffe98a','#4a5490','#343c70',P('M32 52H60V60H50V73H42V60H32Z','#ffd53a',L),'#4a5490')
+I['beast']=jug('#ff4d5e','#c9203a','#ff9aa4','#2a2f45','#1c2030',P('M46.0 47.0L48.9 55.1L56.6 51.4L52.9 59.1L61.0 62.0L52.9 64.9L56.6 72.6L48.9 68.9L46.0 77.0L43.1 68.9L35.4 72.6L39.1 64.9L31.0 62.0L39.1 59.1L35.4 51.4L43.1 55.1Z','#ff8a1f',L)+P('M46 54L49 60L55 62L49 64L46 70L43 64L37 62L43 60Z','#ffe45c'),'#2a2f45')
+I['tub']=jar('#35c750','#138536','#9dff8a','#eef3ff','#fff',P('M50 75L37 62C32 52 44 46 50 55C56 46 68 52 63 62Z','#ff4d5e',L)+P('M43 55a3 3 0 1 0 .1 0Z','#ffc0c8'))
+fd='M12 50C10 38 20 30 30 33C32 20 46 18 52 28L90 4L96 14L82 30C90 36 92 44 88 50Z'
+I['meal']=icon([bw,fd],P('M12 50C10 38 20 30 30 33C32 20 46 20 46 34L48 50Z','#39c24a',L)+P('M20 38a5 5 0 1 0 .1 0ZM32 28a6 6 0 1 0 .1 0Z','#7df06a')+P('M72 26L86 10C84 4 92 2 93 8C99 9 97 17 91 15L78 32Z','#fff6e0',L)+P('M42 50C38 32 54 18 70 22C84 26 86 42 78 50Z','#d9782a',L)+P('M50 38C52 30 60 27 66 28','none','stroke="#ffb870" stroke-width="5" stroke-linecap="round"')+P(bw,'#ff5a4a',L)+P('M94 50C92 76 76 92 50 92L64 50Z','#cf2a35')+P('M6 50H94L92 60H8Z','#ff9a80'),[bw],(26,68,7))
 for n,s in I.items():
     open('own/_.html','w').write('<style>*{margin:0}</style>'+s)
     subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--default-background-color=00000000','--window-size=420,420',f'--screenshot={D}/own/{n}.png',f'--user-data-dir={os.environ["TEMP"]}/mg_ic',f'file:///{D}/own/_.html'],capture_output=True,timeout=40)

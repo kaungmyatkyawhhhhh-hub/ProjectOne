@@ -42,7 +42,7 @@ def hud(pc):
 def top(icon,title,tabs,on,right=''):
     b=pic(icon,122,2,54)+T(180,12,200,title,32,al='left');x=300 if tabs else 0
     for k,(i,t) in enumerate(tabs):
-        w=92
+        w=92 if len(t)<7 else 116
         b+=(f'<div class=a style="left:{x}px;top:8px;width:{w}px;height:42px;border-radius:13px;background:#fff;border:2.500px solid #0b0d12;box-shadow:inset 0 -4px 0 #c5ccda,0 3px 0 #0007"></div>' if k==on else '')+pic(i,x+3,12,32)+(f'<div class=a style="left:{x+36}px;top:21px;font-size:14.500px;color:#12151c">{t}</div>' if k==on else T(x+36,21,60,t,14.5,al='left'))
         x+=w+4
     return b+right+btn(784,8,44,42,'<svg width=18 height=18 style="overflow:visible"><path d="M3 3L15 15M15 3L3 15" stroke="#0b0d12" stroke-width=8 stroke-linecap=round /><path d="M3 3L15 15M15 3L3 15" stroke="#fff" stroke-width=4 stroke-linecap=round /></svg>',18,'r')
@@ -55,7 +55,7 @@ def shop():
         b+=card(x,y,236,150,c)+pic(n,x+4,y-2 if k else y+2,106)+(pic('auto',x+66,y+46,56) if k==3 else '')
         b+=(T(x+108,y+12,124,big,46,'#fff')+T(x+108,y+60,124,t,24,c if c!=BLU else '#8fd0ff') if big else T(x+106,y+(24 if s else 36),128,t,25 if k<3 else 24)+T(x+106,y+54,128,s,17,'#ffb35c'))+btn(x+12,y+104,212,38,RBX(21)+str(p),21)
     return b
-IT=(('shaker','Shake',7,BLU),('meal','Meal',5,RED),('serum','Titan',1,GOL),('mix','Monster',1,PUR),('beast','Beast',1,RED),('tub','Heal',2,GRN))
+IT=(('shaker','Shake',7,BLU),('meal','Meal',5,RED),('serum','Titan',1,GOL),('mix','Monster',1,PUR),('beast','Beast',1,RED),('tub','Recover',2,GRN))
 def items():
     b=top('gymbag','Items',(('shaker','Food'),('star_fire','Auras'),('barbell','Bars'),('trophy','Ranks')),0)
     for k,(n,t,q,c) in enumerate(IT):
@@ -66,7 +66,7 @@ def items():
     return b+btn(566,312,248,50,'Use!',29)
 DAY=((1,'coins','100',''),(2,'coins','1K','beast'),(3,'coins','300',''),(4,'coins','400','mix'),(5,'coins','500','tub'),(6,'coins','700',''))
 def daily():
-    b=top('gifts','Daily',(),0,T(300,18,330,'A gift every day!',19,'#ffd84a','left'))
+    b=top('gifts','Daily',(('coins','Gifts'),('dumbbell','Workout')),0,T(508,20,262,'Miss 2 days = back to day 1!',16,'#ffb35c'))
     b+=card(24,66,206,308,GRN,hot=1)+T(24,78,206,'Today',28)+pic('coins',52,108,150)+T(24,256,206,'100',42,'#ffd84a')+btn(38,312,178,50,'Get!',30)
     for k,(d,n,q,e) in enumerate(DAY[1:]):
         x,y=244+k%3*126,66+k//3*157
@@ -77,15 +77,36 @@ def daily():
     b+=card(622,66,206,308,GOL,hot=1)+T(634,76,60,'7',38,al='left')+pic('whistle',645,100,160,'transform:rotate(-6deg)')+T(622,258,206,'New trainer!',25,'#ffd84a')+pic('coins',664,290,58)+T(724,306,90,'5K',34,'#ffd84a','left')
     return b
 def xmas():
-    b=top('calendar','Christmas',(),0,pic('cane',560,8,42)+T(604,18,60,'60',24,'#fff','left'))
+    b=pic('calendar',122,2,54)+T(180,14,100,'Xmas',28,al='left')
+    for k,(i,t) in enumerate((('calendar','Days'),('gifts','Prizes'),('trophy','Climb'),('gift_red','Present'),('clock','Saturday'))):
+        x=276+k*80
+        if k==0: b+=f'<div class=a style="left:{x}px;top:3px;width:76px;height:54px;border-radius:13px;background:#fff;border:2.500px solid #0b0d12;box-shadow:inset 0 -4px 0 #c5ccda"></div>'
+        b+=pic(i,x+22,3,33)+(f'<div class=a style="left:{x}px;top:37px;width:76px;text-align:center;font-size:14px;color:#12151c">{t}</div>' if k==0 else T(x-4,37,84,t,14))
+    b+=pic('cane',684,10,38)+T(722,19,50,'60',22,al='left')+btn(784,8,44,42,'<svg width=18 height=18 style="overflow:visible"><path d="M3 3L15 15M15 3L3 15" stroke="#0b0d12" stroke-width=8 stroke-linecap=round /><path d="M3 3L15 15M15 3L3 15" stroke="#fff" stroke-width=4 stroke-linecap=round /></svg>',18,'r')
     ready=(9,16,23);g=('gift_red','gift_blue','gift_green','gift_purple')
     for k in range(23):
         x,y=24+k%6*88,66+k//6*78;d=k+1;r=d in ready
-        b+=card(x,y,82,72,GRN if r else BLU,hot=r,r=13,e='' if r else 'opacity:.8;')+pic(g[k%4],x+16,y+7 if not r else y-3,54,'' if r else 'filter:saturate(.45) brightness(.5)')+T(x+7,y+6,40,d,17,'#fff' if r else '#b9c0cd','left')+(T(x-6,y+49,94,'Open!',18,'#7dffb0') if r else pic('check',x+34,y+24,42))
+        b+=card(x,y,82,72,GRN if r else BLU,hot=r,r=13)+pic(g[k%4],x+16,y+7 if not r else y-3,54,'' if r else 'filter:saturate(.75) brightness(.82)')+T(x+7,y+6,40,d,17,'#fff' if r else '#dfe4ee','left')+(T(x-6,y+49,94,'Open!',18,'#7dffb0') if r else pic('check',x+36,y+28,38))
     x,y=24+5*88,66+3*78
-    b+=T(x,y+16,82,'20',30,'#7dffb0')+T(x,y+46,82,'opened',15)
-    b+=card(562,66,266,308,RED,hot=1)+T(576,76,90,'24',50,al='left')+pic('gifts',602,96,186)+T(562,268,266,'Frost Titan!',30,'#8fd0ff')+btn(578,310,234,52,'Open!',31)
-    return b
+    b+=btn(x,y+4,82,62,'<div style="text-align:center;line-height:1.05">Open<br>all 3</div>',19)
+    b+=card(562,66,266,308,RED,hot=1)+T(576,76,90,'24',46,al='left')+btn(782,76,36,34,'?',20,'d')+pic('gifts',620,80,150)+T(562,232,266,'Frost Titan!',29,'#8fd0ff')+btn(578,268,234,50,'Open!',30)
+    return b+btn(578,326,234,40,'Invite'+ic('cane',28)+'+25',18,'d')
+QU=(('dumbbell','50 arm reps',0,50,'2K','pump'),('sack','Clean 10 trash',0,10,'3K',''),('barbell','Train 4 muscles',1,4,'5K','gains'),('trophy','Win 3 arm wrestles',0,3,'4K','tub'))
+def work():
+    b=top('gifts','Daily',(('coins','Gifts'),('dumbbell','Workout')),1,T(508,20,262,'New in 8h 45m',16,'#ffb35c'))
+    for k,(i,t,a,z,q,e) in enumerate(QU):
+        y=66+k*78
+        b+=card(24,y,560,72,(BLU,GRN,PUR,GOL)[k])+pic(i,32,y+3,64)+T(108,y+11,260,t,21,al='left')
+        b+=f'<div class=a style="left:108px;top:{y+41}px;width:240px;height:19px;border-radius:10px;background:#0b0d12;border:2px solid #0b0d12"><div style="width:{a/z*100}%;height:100%;border-radius:9px;background:linear-gradient(#7dffb0,#16a957)"></div></div>'+T(356,y+41,70,f'{a}/{z}',18,al='left')
+        b+=pic('coins',428,y+12,46)+T(474,y+26,50,q,21,'#ffd84a','left')+(pic(e,522,y+9,54) if e else '')
+    b+=card(598,66,230,194,GOL,hot=1)+T(598,76,230,'Do all 4!',25)+pic('coins',616,108,82)+pic('dna',724,108,82)+T(606,196,100,'3K',28,'#ffd84a')+T(716,196,100,'x1',28,'#ff9ac0')+T(598,231,230,'0 / 4',19)
+    return b+card(598,268,230,46,ORA)+pic('trophy',604,270,40)+T(648,283,176,'Week goal: done!',17,al='left')+btn(598,322,230,50,'New tasks: free',21)
+MO=(('gifts','Daily',RED,1),('starwings','Pass',GOL,1),('trophy','Top',ORA,0),('whistle','Trainers',RED,1),('dna','Genes',PUR,0),('flag','Crew',BLU,0),('book','Stats',PUR,0),('screen','Poses',BLU,0),('scroll','Codes',GOL,0),('sound','Sound',GRN,0),('gear','Settings',BLU,0),('coins','Free 1K',GRN,1))
+def more():
+    b=top('more','More',(),0)
+    for k,(i,t,c,d) in enumerate(MO):
+        b+=card(28+k%6*133,80+k//6*122,123,108,c,'',e=f'border-color:{c};background:linear-gradient(160deg,#ffffff33,#fff0 45%),linear-gradient({c}c0,{c}55 60%,#12151ce6);')+pic(i,28+k%6*133+20,68+k//6*122,84)+T(22+k%6*133,80+k//6*122+80,135,t,22)+(dot(28+k%6*133+108,72+k//6*122) if d else '')
+    return b+btn(262,326,320,48,'Invite a friend +10%',22)
 def page(n):
     k,dv=n.split('_');pc=dv=='pc';W,H=(1220,745) if pc else (844,390)
     bg='background:url(%sironhouse/%s.jpg) %s/cover;'%(G,'walk' if pc else 'walkph','center' if pc else 'top')
@@ -96,4 +117,4 @@ def page(n):
     open(n+'.html','w',encoding='utf-8').write(f'{CSS}<body style="width:{W}px;height:{H}px"><div class=a style="{bg}{st}"></div>{h}')
     subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files',f'--force-device-scale-factor={1.5 if pc else 2}',f'--window-size={W},{H}',f'--screenshot={D}/{n}.png',f'--user-data-dir={os.environ["TEMP"]}/mg_{n}',f'file:///{D}/{n}.html'],capture_output=True,timeout=60);os.remove(n+'.html')
 if __name__=='__main__':
-    with ThreadPoolExecutor(2) as ex: list(ex.map(page,sys.argv[1:] or [f'{a}_{d}' for a in('hud','shop','items','daily','xmas') for d in('ph','pc')]))
+    with ThreadPoolExecutor(2) as ex: list(ex.map(page,sys.argv[1:] or [f'{a}_{d}' for a in('hud','more','shop','items','daily','work','xmas') for d in('ph','pc')]))

@@ -1,27 +1,55 @@
 # Our menus with the bought icons (24 Dec 2026, drawing only)
 
-Nothing is built or uploaded. Waits for the owner's yes to `OUR MENUS with the bought icons.jpg`.
+Nothing is built or uploaded. Waits for the owner's yes to `OUR MENUS with the bought icons.jpg`, and no Studio before the owner has published.
 
-- **Now** pictures: shots of 22 Dec (v4658). Daily reward and calendar have no phone shot, so the PC shot stands in.
-- **Example numbers:** the new drawings use made-up counts (coins, items, 20 days opened), not the same save as the now pictures.
+- **Now** pictures: shots of 22 Dec (v4658). A screen with only one shot says so on the sheet.
+- **Example numbers:** the new drawings use made-up counts and saves.
 - **Run again:** `get_icons.py` (pack pictures by asset id, kept local in `pack/`), `draw_icons.py` (ours, `own/`), `gen.py`, `sheet.py`.
 
+## Where every function lives
+| Function | Place |
+|---|---|
+| Shop, Body (old Muscles), Items, More, Skate, 3 quick items | on the walking screen |
+| Christmas | walking screen, beside the growth card. After Christmas: Daily takes this spot |
+| Daily, Pass, Top, Trainers (Roll ready = its red dot), Genes, Crew, Stats, Poses, Sound, Settings, Free 1,000 coins | More, one tap each |
+| Home (codes, what's new, offers) | More > Codes |
+| Invite +10% | big button in More |
+| Admin | More, only for the owner (not drawn) |
+| Daily Workout, reroll, week goal | Daily > Workout |
+| Streak and its rule ("Miss 2 days = back to day 1!") | Daily > Gifts |
+| Christmas Rewards, Climb, Present, Saturday, Calendar | top row of the Christmas window: Prizes, Climb, Present, Saturday, Days |
+| Open all, Invite (+25 canes), How? | calendar: last square, under day 24, the ? |
+| Streak record, EASY/MEDIUM/HARD words, MOST BOUGHT ribbon | left out on purpose; say if one must stay |
+
 ## Icons
-- **From the 3D UI Pack:** bag, dumbbell, coins, blue star (EXP), bolt, treadmill (legs day), snowy calendar house, gift pile, open chest, clock, trophy, pink flaming star (auras).
-- **Not in the pack, redrawn by us to match:** flame, crown, whistle (trainers), gym bag, More squares, shaker, meal, Titan, Beast, Monster, Heal, single gift in 4 colours, green check, candy cane, auto arrows, skateboard, barbell, lock (lock not used yet).
-- **Weakest matches:** barbell (blocky outline), gym bag and jars (flatter than the pack, which is drawn at an angle).
-- **Not drawn yet:** single auras, skins and growth spurts. They keep our own pictures on their own pages.
-- One icon = one meaning: star is EXP, flame is Pumped, pink star is auras.
+Pack (by asset id, no upload): bag, dumbbell, coins, blue star (EXP), bolt, treadmill (legs day), snowy calendar house, gift pile, open chest, clock, trophy, winged star, book, screen, scroll, speaker, gear, green sack, pink flaming star (auras).
+
+**Would need an upload: 24 of ours** (`own/`). "Seen" = what fresh eyes said at 84 px with no label (an AI viewer, not a child).
+
+| Icon | Seen | OK to upload |
+|---|---|---|
+| whistle | whistle (first version read as a medal, redrawn) | yes |
+| shaker | shaker bottle | yes |
+| meal | bowl of food with a drumstick | yes |
+| serum (Titan) | gold jug with a T | yes |
+| beast | red bottle with a burst; "could be read as alcohol" | **no, redraw first** |
+| mix (Monster) | jar of green slime | yes |
+| pump, gains, tub (Recover) | tub with bolt / up arrow / heart | yes |
+| barbell | dumbbell | yes |
+| dna | double helix | yes |
+| flag (Crew) | purple flag, white star, no country | yes |
+| gymbag | blue bag | yes |
+| more | four gems | yes |
+| gift_red, gift_blue | gift box | yes |
+| gift_green, gift_purple | same drawing in other colours, not shown | yes |
+| flame, crown, check, cane, auto, skate | right first time | yes |
+
+`lock.png` is drawn but not used. Not drawn: single auras, skins, growth spurts (they keep our own pictures).
+
+Weak spots: the green sack for "Clean 10 trash" is really a money bag; Codes as a scroll and Stats as a book are guesses a kid may miss.
 
 ## Before building
-- Seller's licence not checked; check that each pack icon loads in a Play of GYM ARC. Our own icons need uploading.
-- Short names (Shake, Titan, Monster, Beast, Heal, Auto lift, Grow!) are new words: the owner decides.
-- Left out of the shop drawing: the MOST BOUGHT ribbon. Left out of the daily drawing: the Daily Workout tab, the record and "miss two days and it starts over". Left out of the calendar: the other Christmas tabs, Open all, How? and Invite. They need a place when built.
+Seller's licence not checked; each pack icon must load in a Play of GYM ARC. New short words are the owner's to approve.
 
 ## My own scores at phone size (one look, by the author)
-| | ours | Power Lifters | Gym League |
-|---|---|---|---|
-| Menus | 8.5 | 7 | 6 (its shop shot is dimmed by a tutorial) |
-| Walking screen | 6.5, then 8 | 7.5 | 7 |
-
-Worst thing found: the left buttons went nearly black from a distance. Fixed with bigger icons that break out of the tile and coloured glass.
+Menus: ours 8.5, Power Lifters 7, Gym League 6 (dimmed shot). Walking screen: ours 6.5, then 8 after the buttons got colour; Power Lifters 7.5, Gym League 7.
