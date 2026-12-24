@@ -1,6 +1,6 @@
 """Does daylight show through the bark at the seam of a limb?  python tools/trees/seam.py [file.glb]
 Reads the bark UVs of the near trees out of the glb and looks up the alpha of tree_atlas.png there at every mip level (box
-filter, bilinear, wrap: what the graphics card does from far away). Below 0.95 at mip 0-4 = FAIL (24 Dec: dots of daylight)."""
+filter, bilinear, wrap: what the graphics card does from far away). Below 0.95 at mip 0-5 = FAIL (24 Dec: dots of daylight). Level 5 = a 400 px high phone picture at 200 studs."""
 import json, struct, sys, os
 import numpy as np
 from PIL import Image
@@ -21,7 +21,7 @@ for mip in range(7):
     for e in edges:
         y = e * h - 0.5; y0 = int(np.floor(y)); f = y - y0
         res.append(float((a[y0 % h] * (1 - f) + a[(y0 + 1) % h] * f).min()))
-    bad = mip <= 4 and min(res) < 0.95; ok &= not bad
+    bad = mip <= 5 and min(res) < 0.95; ok &= not bad
     print("mip %d: least alpha at the seam %.2f / %.2f %s" % (mip, *res, "FAIL" if bad else ""))
     a = (a[0::2, 0::2] + a[1::2, 0::2] + a[0::2, 1::2] + a[1::2, 1::2]) / 4
 print("PASS" if ok else "FAIL")

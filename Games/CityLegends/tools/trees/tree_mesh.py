@@ -79,8 +79,10 @@ def bez(a, b, c, n):
     return [a * (1 - t) ** 2 + b * 2 * t * (1 - t) + c * t * t for t in (i / n for i in range(n + 1))]
 
 
-SEAM = 10 / 1024                                    # (at 1 px the small mip levels mixed in the clear rows beside the strip: dots of daylight along every limb)
-BU0, BV0, BU1, BV1 = ATL["bark"][0], 1 - ATL["bark"][3] + SEAM, ATL["bark"][2], 1 - ATL["bark"][1] - SEAM
+# the bark's edges stay well inside the strip: far away the picture is blurred (mip levels) and the clear rows beside it mix in,
+# dots of daylight along every limb. 40 rows at the top and 16 at the bottom are solid up to level 5 = a small phone at 200
+# studs (tools/trees/seam.py checks it; the strip starts at row 872, off the 32-row grid, so its top needs more)
+BU0, BV0, BU1, BV1 = ATL["bark"][0], 16 / 1024, ATL["bark"][2], 1 - (872 + 40) / 1024
 
 
 FLAT = {3: 2.0, 4: 1.2, 5: 0.8, 8: 0.3}             # how much a side keeps its own flat normal

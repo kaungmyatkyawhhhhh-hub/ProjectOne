@@ -267,6 +267,7 @@ function M:IsA(c) return isA(self.p.ClassName, c) end
 function M:GetAttribute(k) return self.p._attr[k] end
 function M:SetAttribute(k, v) self.p._attr[k] = v if self.p._asig[k] then self.p._asig[k]:Fire() end end
 function M:GetPropertyChangedSignal(k) self.p._sig[k] = self.p._sig[k] or signal() return self.p._sig[k] end
+function M:Fire(...) if self.p.Event then self.p.Event:Fire(...) end end
 function M:GetAttributeChangedSignal(k) self.p._asig[k] = self.p._asig[k] or signal() return self.p._asig[k] end
 function M:Play() end
 function M:CaptureFocus() end

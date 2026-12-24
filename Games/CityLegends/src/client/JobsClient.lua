@@ -84,8 +84,8 @@ local function buildBar()
 	})
 	local size, line = if touch then 12 else 20, if touch then 4 else 6
 	local h = if touch then 20 else 32
-	barLeft = Pack.text("", size, line, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.56, -6, 0, h), Parent = f })
-	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.44, -6, 0, h), Parent = f })
+	barLeft = Pack.text("", size, line, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.48, -4, 0, h), Parent = f })
+	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.52, -4, 0, h), Parent = f })
 	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 7 else 13), Parent = f })
 	barFill = fill
 	local b: TextButton = new("TextButton", { Name = "Open", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if touch then 14 else 0), ZIndex = 3, Parent = f })

@@ -1146,7 +1146,7 @@ local function buildSideButtons()
 		-- (Menu's three bars sit lower and smaller than the other drawings)
 		local menu = kind == "menu"
 		Pack.icon(kind, if touch then (if menu then 30 else 36) else (if menu then 56 else 66), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then (if menu then -1 else -7) else (if menu then -2 else -14)), ZIndex = 2, Parent = b })
-		local cap = Pack.text(word, if touch then 14 else 23, if touch then 4.5 else 7, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -2 else -4), Size = UDim2.new(1, 4, 0, if touch then 19 else 30), ZIndex = 3, Parent = b })
+		local cap = Pack.text(word, if touch then 14 else 23, if touch then 4.5 else 7, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -2 else -4), Size = UDim2.new(1, if touch then -4 else -8, 0, if touch then 19 else 30), ZIndex = 3, Parent = b })
 		local _, set = Pack.badge(b, if touch then 12 else 22, { Position = if touch then UDim2.new(1, -2, 0, 3) else UDim2.new(1, -2, 0, 4) })
 		badges[word] = set
 		b.Activated:Connect(function()

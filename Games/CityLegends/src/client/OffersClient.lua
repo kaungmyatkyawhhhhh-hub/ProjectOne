@@ -82,7 +82,7 @@ local function showStarter()
 	local touch = UI.isTouch
 	local q = if touch then 1 else 1.75
 	local mid, w = Pack.mid(330 * q)
-	mid = math.min(mid, 40) -- (this one is tall: clear of the goal's words under the map)
+	mid = if w >= 330 * q then math.min(mid, 40) else mid -- (this one is tall: clear of the goal's words under the map)
 	local h = 104 * q
 	local c: Frame = Pack.scaled({
 		Name = "StarterOffer",
