@@ -27,25 +27,30 @@ ATL = json.load(open(os.path.join(IMP, "tree_atlas.json")))
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ONLY = [a[5:].split(",") for a in ARGS if a.startswith("only=")]
 
-# crown: rx, ry half widths; top / rim heights; pow = dome shape (higher = flatter top); gap = clump spacing
+# rx, ry crown half widths (m); top / rim = height of the crown's top and of its lower edge; power = dome shape (higher =
+# flatter top); lobe = size of the leaf masses the crown is made of; rings = lobes per ring from the rim inwards
 SHAPES = {
     # the wide rain tree umbrella
-    "RainA": dict(seed=11, rx=9.0, ry=8.6, top=12.6, rim=6.6, power=2.3, gap=2.75, clump=1.75, fork=2.9, limbs=5, r0=0.60,
-                  lean=(0.1, -0.1), top_s=("rainA", "rainB"), low_s=("rainC", "rainB"), edge_s=("tip", "rainA"), size=(2.9, 3.6)),
+    "RainA": dict(seed=11, rx=9.0, ry=8.6, top=12.8, rim=6.2, power=2.4, lobe=(2.9, 3.6), rings=((0.70, 9), (0.33, 5), (0.0, 1)),
+                  fork=2.9, limbs=5, r0=0.60, lean=(0.1, -0.1), top_s=("rainA", "rainB"), low_s=("rainC", "rainB"),
+                  edge_s=("tip", "rainA", "rainB"), size=(2.7, 3.7), step=1.16),
     # two-headed, leaning, one side lower
-    "RainB": dict(seed=29, rx=8.8, ry=7.4, top=13.4, rim=6.2, power=1.8, gap=2.8, clump=1.75, fork=2.3, limbs=4, r0=0.54,
-                  lean=(0.9, 0.3), top_s=("rainB", "rainA"), low_s=("rainC", "rainA"), edge_s=("tip", "rainB"), size=(2.9, 3.6),
-                  notch=(2.1, 0.9), tilt=0.16),
-    # the slim dark roadside tree of Kabar Aye (mango / mahogany type): round, taller than wide
-    "Shade": dict(seed=7, rx=5.6, ry=5.3, top=13.2, rim=5.4, power=2.0, gap=2.45, clump=1.6, fork=3.6, limbs=4, r0=0.33,
-                  lean=(0.35, 0.1), top_s=("broad", "broad"), low_s=("broad", "broad"), edge_s=("broad",), size=(2.5, 3.1), deep=1),
+    "RainB": dict(seed=29, rx=8.7, ry=7.2, top=13.4, rim=6.0, power=1.9, lobe=(2.6, 3.7), rings=((0.70, 8), (0.36, 4)),
+                  fork=2.3, limbs=4, r0=0.54, lean=(0.9, 0.3), top_s=("rainB", "rainA"), low_s=("rainC", "rainA"),
+                  edge_s=("tip", "rainB", "rainA"), size=(2.7, 3.7), step=1.16, tilt=0.16),
+    # the slim dark roadside tree of Kabar Aye (mango / mahogany type): taller than wide
+    "Shade": dict(seed=7, rx=5.4, ry=5.1, top=13.6, rim=5.6, power=2.2, lobe=(2.2, 2.9), rings=((0.60, 6), (0.45, 5), (0.0, 1)),
+                  fork=3.6, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad",), low_s=("broad",), edge_s=("broad",),
+                  size=(2.2, 3.0), step=1.02, drop=(0, 2.6, 0)),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
-    "FlameA": dict(seed=19, rx=7.6, ry=7.2, top=9.6, rim=5.4, power=2.0, gap=2.65, clump=1.7, fork=2.1, limbs=5, r0=0.46,
-                   lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("flameB", "rainB"), edge_s=("flameA", "tip"), size=(2.8, 3.5)),
-    "FlameB": dict(seed=43, rx=7.0, ry=6.2, top=10.4, rim=5.6, power=1.7, gap=2.65, clump=1.7, fork=2.5, limbs=4, r0=0.42,
-                   lean=(0.7, -0.2), top_s=("flameB", "flameA", "rainA"), low_s=("rainB", "rainC"), edge_s=("flameB", "tip"), size=(2.8, 3.5),
-                   notch=(0.6, 0.8), tilt=-0.14),
+    "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
+                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB"),
+                   edge_s=("flameB", "tip", "flameA"), size=(2.7, 3.6), step=1.15),
+    "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
+                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "rainA"), low_s=("rainB", "rainC"),
+                   edge_s=("flameB", "tip"), size=(2.7, 3.6), step=1.15, tilt=-0.14),
 }
+FLAT = 0.52                                  # lobes are wider than tall
 
 
 class Geo:
@@ -92,67 +97,62 @@ def tube(g, pts, radii, sides, seed=0, flare=0.0, r=None):
             nrm = x * math.cos(an) + y * math.sin(an)
             ring.append((g.add_v(p + nrm * radii[i] * w), nrm))
         rings.append(ring)
-    wraps = 2 if radii[0] > 0.25 else 1
+    wraps = 2 if radii[0] > 0.25 and sides % 2 == 0 else 1
     u_off = (seed * 0.37) % 1
     for i in range(len(pts) - 1):
         u0, u1 = u_off + dist[i] / 5.5, u_off + dist[i + 1] / 5.5
         for k in range(sides):
             k2 = (k + 1) % sides
-            t0, t1 = k / sides * wraps, (k + 1) / sides * wraps   # mirrored wrap: 0..1..0
-            v0 = 1 - abs(1 - t0) if wraps == 2 else 1 - abs(1 - 2 * t0)
-            v1 = 1 - abs(1 - t1) if wraps == 2 else 1 - abs(1 - 2 * t1)
+            v0 = (k / sides * wraps) % 1                          # (the strip tiles top-bottom)
+            v1 = v0 + wraps / sides
             v0, v1 = BV0 + (BV1 - BV0) * v0, BV0 + (BV1 - BV0) * v1
             a, b, c, d = rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]
             g.face([a[0], b[0], c[0], d[0]], [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], [a[1], b[1], c[1], d[1]])
 
 
 class Crown:
-    def __init__(self, s):
+    """an umbrella (or round) dome made of lobes, the leaf masses a real crown is built of"""
+
+    def __init__(self, s, r):
         self.s = s
         self.c = Vector((s["lean"][0], s["lean"][1], s["rim"] - 0.4))
+        self.lobes = []
+        for i, (q, n) in enumerate(s["rings"]):
+            a0 = r.uniform(0, 6.28)
+            for k in range(n):
+                az = a0 + 2 * math.pi * (k + r.uniform(-0.2, 0.2)) / n
+                qq = q * r.uniform(0.88, 1.10)
+                x, y = self.c.x + math.cos(az) * s["rx"] * qq, self.c.y + math.sin(az) * s["ry"] * qq
+                rad = r.uniform(*s["lobe"])
+                z = self.z(x, y) - rad * FLAT - (s.get("drop", (0, 0, 0))[i]) + r.uniform(-0.55, 0.45)
+                self.lobes.append((Vector((x, y, z)), rad))
 
     def z(self, x, y):
-        """the dome's height over (x, y)"""
         s = self.s
         q = min(1.0, math.hypot((x - self.c.x) / s["rx"], (y - self.c.y) / s["ry"]))
-        z = s["top"] - (s["top"] - s["rim"]) * q ** s["power"]
-        z += s.get("tilt", 0) * (x - self.c.x)
-        if "notch" in s:                                          # a valley between two heads
-            az, dep = s["notch"]
-            off = abs((x - self.c.x) * math.cos(az) + (y - self.c.y) * math.sin(az))
-            z -= dep * 1.6 * math.exp(-(off / 1.5) ** 2) * (1 - q * 0.6)
-        return z
+        return s["top"] - (s["top"] - s["rim"]) * q ** s["power"] + s.get("tilt", 0) * (x - self.c.x)
 
 
-def clumps_of(s, r):
-    """clump centres on the dome: a relaxed scatter with gaps, a full ring at the rim, and (deep) a lower shell"""
-    cr = Crown(s)
-    pts = []
-
-    def ok(p, gap):
-        return all((p - q[0]).length > gap for q in pts)
-
-    n_rim = int(2 * math.pi * (s["rx"] + s["ry"]) / 2 / (s["gap"] * 1.12))
-    a0 = r.uniform(0, 6.28)
-    for i in range(n_rim):
-        az = a0 + 2 * math.pi * (i + r.uniform(-0.22, 0.22)) / n_rim
-        q = r.uniform(0.80, 1.0)
-        x, y = cr.c.x + math.cos(az) * s["rx"] * q, cr.c.y + math.sin(az) * s["ry"] * q
-        pts.append((Vector((x, y, cr.z(x, y) + r.uniform(-0.5, 0.35))), "edge"))
-    for _ in range(3000):
-        az, q = r.uniform(0, 6.283), math.sqrt(r.random()) * 0.86
-        x, y = cr.c.x + math.cos(az) * s["rx"] * q, cr.c.y + math.sin(az) * s["ry"] * q
-        p = Vector((x, y, cr.z(x, y) + r.uniform(-0.45, 0.30)))
-        if ok(p, s["gap"]):
-            pts.append((p, "top"))
-    if s.get("deep"):                                             # round crowns have leafy sides lower down
-        for i in range(n_rim - 2):
-            az = a0 + 0.3 + 2 * math.pi * i / (n_rim - 2)
-            q = r.uniform(0.62, 0.86)
-            x, y = cr.c.x + math.cos(az) * s["rx"] * q, cr.c.y + math.sin(az) * s["ry"] * q
-            p = Vector((x, y, s["rim"] - r.uniform(0.7, 1.4)))
-            pts.append((p, "low"))
-    return cr, pts
+def leaf_points(cr, r, step):
+    """points spread evenly over the outside of the joined lobes: (point, outward normal, lobe index)"""
+    cand = []
+    for li, (c, rad) in enumerate(cr.lobes):
+        for _ in range(420):
+            zz = r.uniform(-0.42, 1.0)
+            az = r.uniform(0, 6.283)
+            rr = math.sqrt(1 - zz * zz)
+            u = Vector((rr * math.cos(az), rr * math.sin(az), zz))
+            p = c + Vector((u.x * rad, u.y * rad, u.z * rad * FLAT))
+            if any(lj != li and Vector((p.x - d.x, p.y - d.y, (p.z - d.z) / FLAT)).length < q * 0.86 for lj, (d, q) in enumerate(cr.lobes)):
+                continue
+            n = Vector((u.x / rad, u.y / rad, u.z / (rad * FLAT))).normalized()
+            cand.append((p, n, li))
+    r.shuffle(cand)
+    keep = []
+    for p, n, li in cand:
+        if all(((p.x - q.x) ** 2 + (p.y - q.y) ** 2 + ((p.z - q.z) * 1.45) ** 2) > step * step for q, _, _ in keep):
+            keep.append((p, n, li))
+    return keep
 
 
 def wing_card(g, sprite, p, yaw, lean, width, fold, ncen, cr, mirror, droop=0.0, single=False):
@@ -215,91 +215,92 @@ def tier(g, c, rad, r, cr, sides=6):
         g.face([top, a[0], b[0]], [uv(0, 0), uv(a[1], 1), uv(b[1], 1)], [Vector((0, 0, 1)), na, nb])
 
 
-def limbs_of(s, r, cr, clumps):
-    """main limbs to points under the crown, then a branch from the nearest limb point to every clump"""
+def limbs_of(s, r, cr):
+    """main limbs to the biggest far lobes, then a branch from the nearest limb point to every other lobe"""
     base = Vector((0, 0, 0))
     fork = Vector((s["lean"][0] * 0.35, s["lean"][1] * 0.35, s["fork"]))
+    n = s["limbs"]
     a0 = r.uniform(0, 6.28)
-    limbs = []
-    for i in range(s["limbs"]):
-        az = a0 + 2 * math.pi * (i + r.uniform(-0.18, 0.18)) / s["limbs"]
-        q = r.uniform(0.50, 0.66)
-        x, y = cr.c.x + math.cos(az) * s["rx"] * q, cr.c.y + math.sin(az) * s["ry"] * q
-        end = Vector((x, y, cr.z(x, y) - r.uniform(1.0, 1.5)))
+    limbs, used = [], set()
+    for i in range(n):
+        want = a0 + 2 * math.pi * i / n
+        best = max((k for k in range(len(cr.lobes)) if k not in used), key=lambda k: (
+            math.cos(math.atan2(cr.lobes[k][0].y - fork.y, cr.lobes[k][0].x - fork.x) - want) * 3
+            + 0.25 * (cr.lobes[k][0] - fork).length))
+        used.add(best)
+        end = cr.lobes[best][0] - Vector((0, 0, cr.lobes[best][1] * FLAT * 0.25))
+        az = math.atan2(end.y - fork.y, end.x - fork.x)
         start = fork + Vector((math.cos(az), math.sin(az), 0)) * s["r0"] * 0.25 + Vector((0, 0, r.uniform(-0.35, 0.05)))
-        mid = start.lerp(end, r.uniform(0.38, 0.5)) + Vector((0, 0, r.uniform(-0.2, 0.7)))
-        limbs.append(bez(start, mid, end, 12))
-    lead = Vector((cr.c.x, cr.c.y, s["top"] - 1.6))
-    limbs.append(bez(fork, fork.lerp(lead, 0.5) + Vector((r.uniform(-0.5, 0.5), r.uniform(-0.5, 0.5), 0)), lead, 12))
+        mid = start.lerp(end, r.uniform(0.40, 0.52)) + Vector((0, 0, r.uniform(0.1, 1.0)))
+        l = bez(start, mid, end, 12)
+        wob = Vector((-math.sin(az), math.cos(az), 0)) * r.uniform(-0.5, 0.5)
+        limbs.append([q + wob * math.sin(k / 12 * 2 * math.pi) + Vector((0, 0, r.uniform(-0.12, 0.12) if 0 < k < 12 else 0))
+                      for k, q in enumerate(l)])
     twigs = []
-    for p, kind in clumps:
+    for li, (c, rad) in enumerate(cr.lobes):
+        if li in used:
+            continue
         best = None
-        for li, l in enumerate(limbs):
-            for k in range(4, 13):
-                d = (p - l[k]).length + max(0, l[k].z - p.z + 0.4) * 1.5
+        for l in limbs:
+            for k in range(3, 11):
+                d = (c - l[k]).length + max(0, l[k].z - c.z + 0.8) * 1.5
                 if best is None or d < best[0]:
-                    best = (d, li, k)
-        twigs.append((limbs[best[1]][best[2]], p, best[0], kind))
+                    best = (d, l[k])
+        twigs.append((best[1], c - Vector((0, 0, rad * FLAT * 0.3)), best[0]))
     return base, fork, limbs, twigs
 
 
 def build(name, mid=False):
     s = SHAPES[name]
     r = random.Random(s["seed"])
-    cr, clumps = clumps_of(s, r)
-    base, fork, limbs, twigs = limbs_of(s, r, cr, clumps)
+    cr = Crown(s, r)
+    base, fork, limbs, twigs = limbs_of(s, r, cr)
+    pts = leaf_points(cr, r, s["step"] * (1.75 if mid else 1.0))
     g = Geo()
     r0 = s["r0"]
     # wood first, then the dark tiers, then the leaves: the solid parts are drawn first and hide leaf cards behind them
     tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5 if not mid else 2)
     if not mid:
         tr.insert(1, tr[0].lerp(tr[1], 0.45))
-        rad = [r0 * 1.12, r0 * 0.93, r0 * 0.82, r0 * 0.76, r0 * 0.74, r0 * 0.74, r0 * 0.70]
-        tube(g, tr, rad, 8, seed=s["seed"], flare=0.55)
+        tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.74, 0.70)], 8, seed=s["seed"], flare=0.55)
     else:
         tube(g, tr, [r0 * 1.2, r0 * 0.78, r0 * 0.7], 5, seed=s["seed"])
     for i, l in enumerate(limbs):
-        k = [0, 3, 6, 9, 12] if not mid else [0, 6, 12]
-        w = r0 * (0.52 if i < len(limbs) - 1 else 0.46)
-        if mid and i == len(limbs) - 1:
-            continue
-        tube(g, [l[j] for j in k], [w * (1 - 0.72 * j / 12) for j in k], 5 if not mid else 3, seed=i + 1)
+        k = [0, 2, 4, 6, 9, 12] if not mid else [0, 6, 12]
+        tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.74 * j / 12) for j in k], 5 if not mid else 3, seed=i + 1)
     if not mid:
-        seen = sorted(twigs, key=lambda t: (t[3] == "top", -t[2]))[:16]
-        for i, (a, p, d, kind) in enumerate(seen):
-            m = a.lerp(p, 0.5) + Vector((0, 0, 0.35))
-            tube(g, bez(a, m, p - Vector((0, 0, 0.15)), 2), [0.085, 0.06, 0.03], 3, seed=i)
-    for p, kind in clumps:
-        if kind != "low":
-            tier(g, p + Vector((0, 0, -0.10)), s["clump"] * (0.62 if kind == "top" else 0.50), r, cr, 6 if not mid else 4)
+        for i, (a, p, d) in enumerate(twigs):
+            m = a.lerp(p, 0.5) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.3))
+            tube(g, bez(a, m, p, 3), [0.13, 0.10, 0.075, 0.04], 4, seed=i)
+            # two forks off every branch end
+            for sgn in (-1, 1):
+                e = p + Vector((r.uniform(0.8, 1.5) * sgn, r.uniform(-1.3, 1.3), r.uniform(0.2, 0.7)))
+                tube(g, [m.lerp(p, 0.5), e], [0.06, 0.025], 3, seed=i)
+    for c, rad in cr.lobes:
+        tier(g, c + Vector((0, 0, rad * FLAT * 0.12)), rad * (0.55 if not mid else 0.6), r, cr, 6 if not mid else 5)
     cards = 0
-    for p, kind in clumps:
+    for p, n, li in pts:
+        c, rad = cr.lobes[li]
+        ncen = c - Vector((0, 0, rad * 0.35))
         out = math.atan2(p.y - cr.c.y, p.x - cr.c.x)
-        rel = math.hypot((p.x - cr.c.x) / s["rx"], (p.y - cr.c.y) / s["ry"])
-        ncen = p + Vector((0, 0, -0.9))
-        spin = r.uniform(0, 6.28) if rel < 0.35 else out
-        if mid:
-            jobs = [(0.0, 0.5, s["top_s"], 1.12, 0.0), (math.pi, 0.2, s["top_s"], 1.08, 0.15)]
-        elif kind == "top":
-            jobs = [(0.0, 0.62, s["top_s"], 1.0, 0.15), (2.1, 0.42, s["top_s"], 0.96, 0.28), (-2.1, 0.42, s["top_s"], 0.96, 0.28),
-                    (0.0, 0.95, s["low_s"], 0.92, -0.42), (math.pi, 0.75, s["low_s"], 0.92, -0.34)]
-            jobs.append((r.uniform(0.9, 1.6) * r.choice((-1, 1)), 0.95, s["low_s"], 0.85, -0.38))
-        elif kind == "edge":
-            jobs = [(0.0, 0.50, s["top_s"], 0.98, 0.10), (1.75, 0.30, s["edge_s"], 0.98, 0.22), (-1.75, 0.30, s["edge_s"], 0.98, 0.16),
-                    (0.35, 0.70, s["low_s"], 0.95, -0.50), (math.pi, 0.55, s["low_s"], 0.85, -0.42)]
+        flat = math.hypot(n.x, n.y)
+        yaw = math.atan2(n.y, n.x) if flat > 0.25 else r.uniform(0, 6.28)
+        rim = n.z < 0.35 and math.cos(yaw - out) > 0.3
+        k = r.uniform(*s["size"]) * (1.32 if mid else 1.0)
+        if n.z < -0.10:
+            sp, lean = r.choice(s["low_s"]), r.uniform(0.75, 1.15)      # the ceiling: lies outwards, seen from below
+        elif rim and r.random() < 0.45:
+            sp, lean = r.choice(s["edge_s"]), r.uniform(0.10, 0.40)
+            yaw += r.choice((-1, 1)) * r.uniform(0.9, 1.5)              # side on: the crown's outline stays leafy
         else:
-            jobs = [(0.0, 0.45, s["low_s"], 1.0, 0.1), (1.7, 0.3, s["low_s"], 0.9, -0.1), (-1.7, 0.3, s["low_s"], 0.9, -0.1)]
-        for (da, reach, names, k, dz) in jobs:
-            yaw = spin + da + r.uniform(-0.30, 0.30)
-            w = r.uniform(*s["size"]) * k
-            sp = r.choice(names)
-            h = w / ATL["sprites"][sp]["aspect"]
-            rr = reach * s["clump"] * 0.55
-            q = p + Vector((math.cos(yaw) * rr, math.sin(yaw) * rr, dz - h * 0.42 + r.uniform(-0.12, 0.12)))
-            wing_card(g, sp, q, yaw, r.uniform(0.18, 0.55), w, r.uniform(0.45, 0.72), ncen, cr, r.random() < 0.5,
-                      droop=r.uniform(0.05, 0.22))
-            cards += 1
-    return g, cards, len(clumps)
+            sp, lean = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"]), 0.16 + 0.62 * max(0, n.z) + r.uniform(-0.12, 0.14)
+            yaw += r.uniform(-0.75, 0.75)
+        h = k / ATL["sprites"][sp]["aspect"]
+        q = p - n * r.uniform(0.05, 0.40)
+        up = Vector((-math.cos(yaw) * math.sin(lean), -math.sin(yaw) * math.sin(lean), math.cos(lean)))
+        wing_card(g, sp, q - up * h * 0.5, yaw, lean, k, r.uniform(0.42, 0.72), ncen, cr, r.random() < 0.5, droop=r.uniform(0.05, 0.22))
+        cards += 1
+    return g, cards, len(cr.lobes)
 
 
 # ------------------------------------------------------------------------------------------------ blender
