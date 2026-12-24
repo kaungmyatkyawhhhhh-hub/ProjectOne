@@ -196,7 +196,6 @@ return function(R, page, PHONE)
 		Items.t(key, n, "Product", names[key] or "", cashOf[key], key:sub(1, 5) == "gift_" and Items.PASS[key:sub(6)] or nil)
 	end
 	Goods.Launch.id = 99
-	print("LAUNCH", Goods.launchOpen(os.time()), Items.offered("launch"), Goods.Launch.ends, os.time(), Goods.Launch.id, Items.of("launch"))
 	push("SHOP") R.run(1) page("menu_shopall")
 	local function slid(to, name)
 		local b = menuGui():FindFirstChild("Tab_" .. to, true)

@@ -157,7 +157,8 @@ task = {
 }
 wait, spawn, delay = task.wait, task.spawn, task.delay
 os.clock = function() return R.now end
-os.time = function() return math.floor(1766570400 + R.now) end
+local realTime = os.time
+os.time = function(t) return type(t) == "table" and realTime(t) or math.floor(1766570400 + R.now) end
 tick = os.time
 local function signal()
 	local s = { f = {} }
