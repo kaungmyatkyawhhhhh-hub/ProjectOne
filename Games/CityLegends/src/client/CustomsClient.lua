@@ -539,7 +539,7 @@ local function open()
 		-- less room there is (a wall behind the camera brings it nearer)
 		local view = camera.ViewportSize
 		local free = if win then math.clamp(win.frame.AbsolutePosition.X / view.X, 0.3, 1) else 1
-		local c = root.Position + Vector3.new(0, 1.5 - 1.8 * (1 - free), 0)
+		local c = root.Position + Vector3.new(0, 1.5 - 5.5 * (1 - free), 0)
 		local way = Vector3.new(math.sin(angle), 0.32, math.cos(angle))
 		local want = 17 + 9 * (1 - free)
 		local wall = workspace:Raycast(c + Vector3.new(0, 1.5, 0), way * (want + 1), camRay)

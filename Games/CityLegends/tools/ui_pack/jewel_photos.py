@@ -309,10 +309,26 @@ def cut_planes(kind):
     return L
 
 
+def squarish(a, p=3.0):
+    """how much further out a cushion shape reaches than a circle, in direction a"""
+    return (abs(cos(a)) ** p + abs(sin(a)) ** p) ** (-1 / p)
+
+
+def cushion(r, k=0.0, n=160):
+    return [((r * squarish(a) + k) * cos(a), (r * squarish(a) + k) * sin(a)) for a in [2 * pi * i / n for i in range(n)]]
+
+
 def cut_mesh(kind):
     """the solid all the planes leave: corners = where three planes meet inside all others"""
     if kind in MESHES:
         return MESHES[kind]
+    if kind == 'cushion':  # a brilliant pulled into a soft square, a little deeper: a coloured stone leaks light below 41 degrees
+        me = cut_mesh('round').copy()
+        for v in me.vertices:
+            k = squarish(math.atan2(v.co.y, v.co.x))
+            v.co = (v.co.x * k, v.co.y * k, v.co.z * (1.22 if v.co.z < 0 else 1.1))
+        MESHES[kind] = me
+        return me
     L = cut_planes(kind)
     N, D = np.array([p[0] for p in L], float), np.array([p[1] for p in L], float)
     ix = np.array(list(itertools.combinations(range(len(L)), 3)))
@@ -428,13 +444,15 @@ def even(pts, n, closed=True):
     return [V(x) for x in q], [V(x).normalized() for x in t], d[-1]
 
 
-def neck(w=0.90, h=0.95, d=0.42, top=0.80, n=1440):
-    """a chain as it hangs on a neck: a U in front (its lowest point first), closed behind the neck, higher up and further back"""
+def neck(w=0.90, h=1.0, d=0.42, top=0.78, vee=0.0, n=1440):
+    """a chain as it hangs on a neck: a U in front (vee: pulled to a point by a pendant), closing behind the neck, narrower and further
+    back; its lowest point comes first"""
     out = []
     for i in range(n):
         t = 2 * pi * i / n
         c = cos(t)
-        x = w * math.copysign(abs(sin(t)) ** 0.92, sin(t)) * (1 + 0.10 * min(0, c))
+        e = 0.90 + vee * max(0, c) ** 0.7
+        x = w * math.copysign(abs(sin(t)) ** e, sin(t)) * (1 + 0.42 * min(0, c))
         out.append((x, -d * c, -h * c * (1 if c > 0 else top)))
     return out
 
@@ -462,26 +480,36 @@ def curb_link(cut_=0.44, a=1.0, b=0.82, h=0.40, r_end=0.33, r_side=0.43, tn=0.40
     return vs, fs
 
 
-def curb_chain(path, n, mat, face=chest, ice=None, skip=(), wide=1.0):
+def link_field(cut_, r, gap=1.05, edge=0.55, a=1.0, b=0.82, h=0.40, r_end=0.33, r_side=0.43, tn=0.40):
+    """where stones of radius r go on the flat of a link: a honeycomb, kept inside its edge"""
+    u = np.linspace(0, 2 * pi, 720, endpoint=False)
+    c = np.stack([a * np.cos(u), b * np.sin(u)], 1)
+    q = np.clip((cut_ - h * np.sin(2 * u)) / tn, 0, 1)
+    half = (r_end + (r_side - r_end) * np.sin(u) ** 2) * np.sqrt(1 - q * q) * (h * np.sin(2 * u) + tn > cut_)
+    out = []
+    s = 2 * r * gap
+    for j in range(-12, 13):
+        for i in range(-12, 13):
+            p = np.array([(i + (0.5 if j % 2 else 0)) * s, j * s * 0.866])
+            d = np.linalg.norm(c - p, axis=1)
+            k = int(d.argmin())
+            if d[k] < half[k] - r * edge:
+                out.append(p)
+    return out
+
+
+def curb_chain(path, n, mat, face=chest, ice=None, wide=1.0):
     """a cuban chain of n links along a closed path; ice = the stones' material"""
     ps, ts, L = even(path, n)
     k = L / n / 1.335
-    vs, fs = curb_link(0.40 if ice else 0.46)
-    o = mesh(vs, fs, mat, smooth=32)
-    kit = [o]
-    if ice:  # stones in two rows over the parts that lie on top
-        for u0, u1 in ((-20, 108), (160, 288)):
-            for off, m in ((-0.17, 5), (0.20, 7)):
-                for i in range(m):
-                    u = math.radians(u0 + (u1 - u0) * i / (m - 1))
-                    e = V((0.82 * cos(u), sin(u), 0)).normalized()
-                    q = V((cos(u), 0.82 * sin(u), 0)) + e * off
-                    kit.append(gem('small', ice, 0.155, T(q.x, q.y, 0.40) @ R('Z', i * 17)))
-    ms = [frame_at(p, t, face(p)) @ S(k, k * wide, k) for i, (p, t) in enumerate(zip(ps, ts)) if i not in skip]
-    return copies(kit, ms)
+    top = 0.28 if ice else 0.46
+    kit = [mesh(*curb_link(top), mat, smooth=32)]
+    if ice:
+        kit += [gem('small', ice, 0.150, T(x, y, top + 0.015) @ R('Z', 40 * i)) for i, (x, y) in enumerate(link_field(top, 0.145))]
+    return copies(kit, [frame_at(p, t, face(p)) @ S(k, k * wide, k) for p, t in zip(ps, ts)])
 
 
-def rope_chain(path, mat, R1=0.050, r1=0.021, rho=0.060, turn=0.47, face=chest, k=1.0):
+def rope_chain(path, mat, R1=0.054, r1=0.027, rho=0.066, turn=0.50, face=chest, k=1.0):
     """a rope chain: two strands of small rings wound round each other"""
     R1, r1, rho, turn = R1 * k, r1 * k, rho * k, turn * k
     ps, ts, L = even(path, 4000)
@@ -540,20 +568,20 @@ def halo(r, n, d, mat, ice='ice', z=0.0, sx=1, sy=1, bead=True):
 # ---------------------------------------------------------------- necklaces
 def p_rope_silver():
     """a thick twisted silver rope chain with its lobster clasp behind the neck"""
-    rope_chain(neck(0.88, 0.95), 'silver')
-    return dict(az=-10, el=8, floor=False)
+    rope_chain(neck(0.84, 1.0), 'silver')
+    return dict(az=-8, el=5, floor=False, room=0.7)
 
 
 def p_cuban_gold():
     """a heavy gold cuban link chain, filed flat"""
-    curb_chain(neck(0.86, 0.92), 27, 'gold')
-    return dict(az=-10, el=8, floor=False)
+    curb_chain(neck(0.82, 0.98), 27, 'gold')
+    return dict(az=-8, el=5, floor=False, room=0.9)
 
 
 def p_cuban_iced():
     """the same chain in white gold, every link paved"""
-    curb_chain(neck(0.84, 0.90), 21, 'white', ice='ice')
-    return dict(az=-10, el=8, floor=False)
+    curb_chain(neck(0.80, 0.96), 21, 'white', ice='ice')
+    return dict(az=-8, el=5, floor=False, room=0.7)
 
 
 def bail(z, d, mat, w=0.075, h=0.13):
@@ -566,8 +594,8 @@ def bail(z, d, mat, w=0.075, h=0.13):
 
 def p_pendant_legend():
     """a large brilliant in gold claws, a halo of small diamonds, on a gold curb chain"""
-    h, d = 0.62, 0.40
-    curb_chain(neck(0.72, h, d, 0.95), 50, 'gold')
+    h, d = 0.66, 0.42
+    curb_chain(neck(0.88, h, d, 0.72, 0.5), 58, 'gold')
     b = have()
     r = 0.40
     gem('round', 'diamond', r)
@@ -580,7 +608,7 @@ def p_pendant_legend():
     put(torus(0.095, 0.020, 'gold'), T(0, r * 1.62, -0.04))
     put(new(b), T(0, -d - 0.02, -h - r * 1.86) @ FRONT)
     bail(-h + 0.01, -d, 'gold')
-    return dict(az=-8, el=6, floor=False)
+    return dict(az=-8, el=6, floor=False, room=0.9)
 
 
 def crown_wall(R0, flare, low, valley, tip, n, mat, th=0.035, seg=960, levels=14, power=1.7, a0=0.0, tilt=0.0):
@@ -619,8 +647,8 @@ def step_outline(w, h, c, k=0.0):
 
 def p_pendant_emerald():
     """a step-cut emerald in a gold frame of beads, a small gold crown on it, on a gold rope chain"""
-    h, d = 0.60, 0.40
-    rope_chain(neck(0.72, h, d, 0.95), 'gold', k=0.50)
+    h, d = 0.64, 0.42
+    rope_chain(neck(0.88, h, d, 0.72, 0.5), 'gold', k=0.50)
     b = have()
     r = 0.47
     w = 0.78 * r
@@ -652,13 +680,13 @@ def p_pendant_emerald():
     put(new(k), T(0, r + 0.10, -0.04) @ R('X', -90 + 10) @ S(1.12))
     put(new(b), T(0, -d - 0.03, -h - r - 0.52) @ FRONT)
     bail(-h + 0.0, -d, 'gold', 0.06, 0.12)
-    return dict(az=-8, el=7, floor=False)
+    return dict(az=-8, el=7, floor=False, room=0.9, gems=1.3)
 
 
 def p_pendant_midnight():
     """a white gold star with folded arms, a round sapphire in its middle in a ring of diamonds"""
-    h, d = 0.58, 0.40
-    cable_chain(neck(0.72, h, d, 0.95), 64, 'white')
+    h, d = 0.62, 0.42
+    cable_chain(neck(0.88, h, d, 0.72, 0.5), 74, 'white')
     b = have()
     Ro, Ri, z1, z0 = 0.66, 0.285, 0.17, 0.0
     o_ = [(Ro if i % 2 == 0 else Ri, pi / 2 + i * pi / 5) for i in range(10)]
@@ -679,22 +707,24 @@ def p_pendant_midnight():
     put(torus(0.055, 0.016, 'white'), T(0, Ro + 0.03, -0.045))
     put(new(b), T(0, -d - 0.02, -h - Ro - 0.17) @ FRONT)
     bail(-h + 0.01, -d, 'white', 0.05, 0.12)
-    return dict(az=-8, el=6, floor=False)
+    return dict(az=-8, el=6, floor=False, room=0.9)
 
 
 # ---------------------------------------------------------------- watches (12 o'clock = y, the glass toward z, case radius 1)
-def watch_path(y0=1.10, A=1.30, B=1.02, n=400):
+def watch_path(y0=1.03, A=1.25, B=1.02, n=400):
     """from the upper lugs round behind to the lower lugs"""
     f0 = math.asin(y0 / A)
     out = []
     for i in range(n + 1):
         f = f0 + (2 * pi - 2 * f0) * i / n
         c = cos(f)
-        out.append((0, A * sin(f), -1.0 + B * math.copysign(abs(c) ** 0.72, c)))
+        out.append((0, A * sin(f), -1.0 + B * math.copysign(abs(c) ** 0.50, c)))
     return out
 
 
 def bracelet(kind, mat, n=25, w0=0.98, w1=0.80, ice=None):
+    for sg in (1, -1):  # the end piece that fills the space between the lugs
+        put(box(0.97, 0.26, 0.12, mat, 0.03), T(0, sg * 0.93, -0.105) @ R('X', sg * -24))
     ps, ts, L = even(watch_path(), n, closed=False)
     p_ = L / (n - 1)
     for i, (p, t) in enumerate(zip(ps, ts)):
@@ -718,8 +748,8 @@ def bracelet(kind, mat, n=25, w0=0.98, w1=0.80, ice=None):
         put(new(k), a @ R('Z', 90 if True else 0))
 
 
-def strap(mat='croc', w0=0.96, w1=0.78):
-    ps, ts, L = even(watch_path(1.12), 220, closed=False)
+def strap(mat='croc', w0=0.98, w1=0.78):
+    ps, ts, L = even(watch_path(0.93), 220, closed=False)
     rows, uv = [], []
     prof = [(-1, -0.4), (-1, 0.3), (-0.93, 0.72), (-0.8, 1.0), (-0.4, 1.25), (0, 1.32), (0.4, 1.25), (0.8, 1.0), (0.93, 0.72), (1, 0.3), (1, -0.4), (0.9, -0.6), (-0.9, -0.6)]
     vs, fs = [], []
@@ -751,7 +781,7 @@ def strap(mat='croc', w0=0.96, w1=0.78):
 def lugs(mat, w=0.50, t=0.17):
     for sx in (1, -1):
         for sy in (1, -1):
-            p = spline([(sx * (w + 0.10), sy * 0.66, -0.05), (sx * (w + 0.09), sy * 0.92, -0.07), (sx * (w + 0.06), sy * 1.12, -0.18), (sx * (w + 0.045), sy * 1.25, -0.38)], 10)
+            p = spline([(sx * (w + 0.10), sy * 0.62, -0.05), (sx * (w + 0.09), sy * 0.86, -0.06), (sx * (w + 0.07), sy * 1.04, -0.15), (sx * (w + 0.06), sy * 1.13, -0.32)], 10)
             sweep(p, lambda q: 1.12 - 0.40 * q, mat, shape=[(x, y) for x, y in rrect(t, t * 1.25, 0.035)], smooth=35, up=(0, 0, 1))
 
 
@@ -982,9 +1012,9 @@ def lean(deg=30, turn=0):
 def p_ring_signet():
     """a solid gold signet ring: an oval face with a polished rim round a satin field"""
     a, b = 0.62, 0.72
-    band = shank('gold', 0.80, lambda q: 0.13 + 0.20 * q ** 5, lambda q: 0.20 + 0.36 * q ** 3)
+    band = shank('gold', 0.80, lambda q: 0.13 + 0.30 * q ** 6, lambda q: 0.20 + 0.40 * q ** 4)
     prof = []
-    for z, k in ((0.86, 0.50), (0.95, 0.72), (1.06, 0.90), (1.18, 0.985), (1.26, 1.0), (1.30, 1.0)):
+    for z, k in ((0.84, 0.66), (0.94, 0.80), (1.04, 0.91), (1.14, 0.98), (1.24, 1.0), (1.32, 1.0)):
         prof.append([(a * k * cos(2 * pi * i / 96), b * k * sin(2 * pi * i / 96), z) for i in range(96)])
     top = loft(prof, 'gold')
     # one body: melted together, smoothed, the face cut flat again
@@ -997,7 +1027,7 @@ def p_ring_signet():
     m = o.modifiers.new('r', 'REMESH')
     m.mode, m.voxel_size = 'VOXEL', 0.011
     s = o.modifiers.new('s', 'SMOOTH')
-    s.iterations, s.factor = 26, 0.5
+    s.iterations, s.factor = 60, 0.5
     bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     o.modifiers.clear()
@@ -1016,40 +1046,38 @@ def p_ring_signet():
     el = lambda k, n=120: [(a * k * cos(2 * pi * i / n), b * k * sin(2 * pi * i / n)) for i in range(n)]
     plate([el(0.90), el(0.82)], 0.030, 'gold', 0.010, 1.238)
     plate([el(0.82)], 0.004, 'gold_s', 0, 1.2365)
-    for i in range(24):
-        t = 2 * pi * i / 24
-        L = 0.62 if i % 2 == 0 else 0.44
-        g = plate([[(0.20, -0.004), (0.26, -0.016), (L, 0), (0.26, 0.016), (0.20, 0.004)]], 0.014, 'gold', 0.003, 1.240)
-        put(g, S(a / 0.72, b / 0.72, 1) @ R('Z', math.degrees(t)))
-    put(lathe([(0, 1.262), (0.05, 1.256), (0.085, 1.238)], 'gold', 40), S(1))
-    for sx in (1, -1):  # three cuts on each shoulder
-        pass
+    plate([el(0.70), el(0.675)], 0.010, 'gold', 0.003, 1.2385)
     lean(34, 24)
     return dict(az=0, el=22)
 
 
+def claws(r, z, mat, w=0.042, spread=0.20, pairs=True):
+    """claws at the corners of a cushion stone"""
+    for c in range(4):
+        for d in ((-spread, spread) if pairs else (0,)):
+            a = pi / 4 + pi / 2 * c + d
+            q = r * squarish(a)
+            p = spline([((q * f) * cos(a), (q * f) * sin(a), z + zz) for f, zz in ((0.80, -0.44), (1.10, -0.12), (1.10, 0.05), (1.0, 0.13), (0.86, 0.185))], 8)
+            sweep(p, lambda t: w * (1 if t < 0.93 else math.sqrt(max(0.05, 1 - ((t - 0.93) / 0.07) ** 2))), mat, seg=14, smooth=60)
+
+
 def p_ring_ruby():
-    """a heavy gold ring with a square cushion ruby in eight claws"""
-    shank('gold', 0.80, lambda q: 0.13 + 0.17 * q ** 4, lambda q: 0.17 + 0.17 * q ** 3)
-    r, z = 0.50, 1.36
-    gem('square', 'ruby', r, T(0, 0, z))
-    c = 0.24 * r * 1.4
-    for k, zz, t in ((0.075, -0.05, 0.10), (0.03, -0.19, 0.06), (-0.05, -0.30, 0.08)):
-        plate([step_outline(r, r, c, k), step_outline(r, r, c, k - 0.10)], t, 'gold', 0.014, z + zz)
-    plate([step_outline(r, r, c, -0.06)], 0.02, 'gold_d', 0, z - 0.34)
+    """a heavy gold ring with a cushion ruby in four pairs of claws, ribs down its shoulders"""
+    shank('gold', 0.80, lambda q: 0.13 + 0.17 * q ** 4, lambda q: 0.18 + 0.20 * q ** 3)
+    r, z = 0.50, 1.40
+    gem('cushion', 'ruby', r, T(0, 0, z))
+    for k, zz, t in ((0.075, -0.06, 0.10), (0.03, -0.20, 0.06), (-0.04, -0.31, 0.09)):
+        plate([cushion(r, k), cushion(r, k - 0.10)], t, 'gold', 0.014, z + zz)
+    plate([cushion(r, -0.06)], 0.02, 'gold_d', 0, z - 0.52)
+    claws(r, z, 'gold')
     for sx in (1, -1):
-        for sy in (1, -1):
-            for t in (0.08, 0.92):
-                x, y = sx * (r - c * t), sy * (r - c * (1 - t))
-                sweep(spline([(x * 0.80, y * 0.80, z - 0.42), (x * 1.09, y * 1.09, z - 0.10), (x * 1.09, y * 1.09, z + 0.05), (x * 0.96, y * 0.96, z + 0.125), (x * 0.86, y * 0.86, z + 0.165)], 8), lambda q: 0.042 * (1 if q < 0.93 else math.sqrt(max(0.05, 1 - ((q - 0.93) / 0.07) ** 2))), 'gold', seg=14, smooth=60)
-        # ribs down the shoulders
         for i in range(4):
-            a = sx * (30 + i * 9)
-            w = 0.17 + 0.17 * ((1 + cos(math.radians(a))) / 2) ** 3
-            t = 0.13 + 0.17 * ((1 + cos(math.radians(a))) / 2) ** 4
+            a = sx * (31 + i * 9)
+            q = (1 + cos(math.radians(a))) / 2
+            w, t = 0.18 + 0.20 * q ** 3, 0.13 + 0.17 * q ** 4
             put(sweep([(0, -w * 0.98, -0.03), (0, -w * 0.7, 0.012), (0, 0, 0.022), (0, w * 0.7, 0.012), (0, w * 0.98, -0.03)], 0.030, 'gold', seg=12, smooth=60), R('Y', a) @ T(0, 0, 0.80 + t))
-    lean(36, 24)
-    return dict(az=0, el=22)
+    lean(38, 24)
+    return dict(az=0, el=22, gems=1.5, room=0.7)
 
 
 def p_ring_black():
@@ -1057,25 +1085,21 @@ def p_ring_black():
     th, wd = (lambda q: 0.12 + 0.10 * q ** 3), (lambda q: 0.13 + 0.06 * q ** 2)
     shank('white', 0.80, th, wd)
     for sg in (1, -1):
-        for i in range(8):
-            a = sg * (32 + i * 8.6)
+        for i in range(9):
+            a = sg * (28 + i * 8.2)
             q = (1 + cos(math.radians(a))) / 2
-            for y in (-0.078, 0.078):
+            for y in (-0.074, 0.074):
                 gem('small', 'ice', 0.066, R('Y', a) @ T(0, y, 0.80 + th(q) + 0.004))
-    r, z = 0.50, 1.33
-    gem('square', 'black_dia', r, T(0, 0, z + 0.03))
-    c = 0.24 * r * 1.4
-    plate([step_outline(r, r, c, 0.165), step_outline(r, r, c, -0.03)], 0.10, 'white', 0.012, z - 0.06)
-    plate([step_outline(r, r, c, 0.04), step_outline(r, r, c, -0.05)], 0.12, 'white', 0.012, z - 0.17)
-    plate([step_outline(r, r, c, 0.10), step_outline(r, r, c, -0.05)], 0.05, 'white', 0.012, z - 0.27)
-    q, _, _ = even([(x, y, 0) for x, y in step_outline(r, r, c, 0.090)], 34)
+    r, z = 0.50, 1.36
+    gem('cushion', 'black_dia', r, T(0, 0, z + 0.03))
+    plate([cushion(r, 0.165), cushion(r, -0.03)], 0.10, 'white', 0.012, z - 0.06)
+    plate([cushion(r, 0.04), cushion(r, -0.05)], 0.12, 'white', 0.012, z - 0.17)
+    plate([cushion(r, 0.10), cushion(r, -0.05)], 0.05, 'white', 0.012, z - 0.27)
+    q, _, _ = even([(x, y, 0) for x, y in cushion(r, 0.090)], 31)
     for i, p in enumerate(q):
         gem('small', 'ice', 0.058, T(p.x, p.y, z + 0.0) @ R('Z', i * 23))
-    for sx in (1, -1):
-        for sy in (1, -1):
-            x, y = sx * (r - c * 0.5), sy * (r - c * 0.5)
-            sweep(spline([(x * 1.05, y * 1.05, z - 0.10), (x * 1.07, y * 1.07, z + 0.06), (x * 0.98, y * 0.98, z + 0.145), (x * 0.86, y * 0.86, z + 0.20)], 8), lambda q: 0.046 * (1 if q < 0.93 else math.sqrt(max(0.05, 1 - ((q - 0.93) / 0.07) ** 2))), 'white', seg=14, smooth=60)
-    lean(36, 24)
+    claws(r, z + 0.02, 'white', 0.046, pairs=False)
+    lean(38, 24)
     return dict(az=0, el=22)
 
 
@@ -1178,29 +1202,41 @@ def p_shades_gold():
     sweep(top, 0.022, 'gold', seg=14, smooth=60)
     sweep(spline([(-0.20, 0.16, 0), (-0.10, 0.215, 0.04), (0, 0.23, 0.05), (0.10, 0.215, 0.04), (0.20, 0.16, 0)], 10), 0.024, 'gold', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
-    return dict(az=-24, el=10)
+    return dict(az=-34, el=14)
 
 
 def p_shades_iced():
-    """white gold shades: a heavy brow paved with diamonds, thin rims, dark blue-grey lenses"""
-    pts = [(-0.45, 0.24), (-0.22, 0.33), (0.14, 0.33), (0.45, 0.27), (0.53, 0.06), (0.45, -0.21), (0.24, -0.38), (-0.02, -0.41), (-0.27, -0.30), (-0.42, -0.06)]
-    shades('white', 'lens_grey', closed_spline(pts), wire=0.024, brow=True)
-    # the brow: one bar over both lenses, a stone field on its front
-    xs = np.linspace(-1.17, 1.17, 120)
-    up = lambda x: 0.375 + 0.03 * cos(min(abs(x) / 1.17, 1) * pi) - 0.05 * max(0, 1 - abs(x) / 0.16) ** 2
-    hh = lambda x: 0.105 - 0.030 * (abs(x) / 1.17) ** 2 - 0.028 * max(0, 1 - abs(x) / 0.22)
-    rings = []
-    for x in xs:
-        y, h, z = up(x), hh(x), wrap_z(x, 0.35)
-        rings.append([(x, y + a * h, z + b) for a, b in ((-1, -0.05), (-1, 0.045), (-0.9, 0.062), (0.9, 0.062), (1, 0.045), (1, -0.05))])
-    loft(rings, 'white', smooth=30)
-    for row in (-0.47, 0.47):
-        q, _, _ = even([(x, up(x) + row * hh(x), wrap_z(x, 0.35) + 0.064) for x in np.linspace(-1.13, 1.13, 200)], 26, closed=False)
-        for i, p in enumerate(q):
-            nx = 0.26 * p.x
-            gem('small', 'ice', 0.0435, T(p.x, p.y, p.z) @ R('Y', math.degrees(math.atan(nx))) @ R('Z', 31 * i))
+    """white gold aviators, near-black lenses, a thick brow over each lens paved with two rows of diamonds"""
+    o = closed_spline(AVIATOR, 20)
+    shades('white', 'lens_grey', o, wire=0.026, brow=True)
+    for sg in (1, -1):
+        # the upper edge of the lens from the nose to the outer corner
+        top = [p for p in o if p[1] > (0.17 if p[0] < 0 else 0.0)]
+        top.sort(key=lambda p: math.atan2(p[1] + 0.1, p[0]), reverse=True)
+        q, d, L = even([(x, y, 0) for x, y in top], 60, closed=False)
+        thick = lambda t: 0.19 * min(1, 0.45 + 2.6 * t, 0.50 + 2.4 * (1 - t))
+        rings, line = [], []
+        for i, (p, t) in enumerate(zip(q, d)):
+            n = V((-t.y, t.x, 0))
+            line.append((p, n, thick(i / 59)))
+            ring = []
+            for a, z in ((-0.022, -0.05), (-0.022, 0.035), (-0.004, 0.050), (thick(i / 59) - 0.014, 0.050), (thick(i / 59), 0.035), (thick(i / 59), -0.05)):
+                e = p + n * a
+                x, y = sg * (e.x + 0.62), e.y
+                ring.append((x, y, wrap_z(x, y) + z))
+            rings.append(ring)
+        loft(rings, 'white', smooth=30)
+        r = 0.042
+        for off, t0, t1 in ((0.045, 0.02, 0.98), (0.133, 0.17, 0.84)):
+            row = [p + n * off for i, (p, n, w) in enumerate(line) if t0 <= i / 59 <= t1]
+            m = int(even(row, 5, closed=False)[2] / (2 * r * 1.06)) + 1
+            for j, e in enumerate(even(row, m, closed=False)[0]):
+                x, y = sg * (e.x + 0.62), e.y
+                gem('small', 'ice', r, T(x, y, wrap_z(x, y) + 0.054) @ R('Y', math.degrees(math.atan(0.26 * x))) @ R('Z', 31 * j))
+    sweep(spline([(-0.22, 0.30, 0.0), (-0.10, 0.335, 0.02), (0, 0.34, 0.025), (0.10, 0.335, 0.02), (0.22, 0.30, 0.0)], 10), 0.030, 'white', seg=14, smooth=60)
+    sweep(spline([(-0.20, 0.14, 0), (-0.10, 0.195, 0.04), (0, 0.21, 0.05), (0.10, 0.195, 0.04), (0.20, 0.14, 0)], 10), 0.024, 'white', seg=14, smooth=60)
     put(list(P.sc.objects), FRONT)
-    return dict(az=-24, el=10)
+    return dict(az=-34, el=14)
 
 
 # ---------------------------------------------------------------- crowns
@@ -1229,7 +1265,7 @@ def on_wall(at, a, z, dr=0.0, lean_=8):
 
 def set_stone(kind, mat, metal_, r, m, sx=1.0, sy=1.0):
     """a stone in a rubbed-over collar"""
-    out = [gem(kind, mat, r, m @ T(0, 0, r * 0.22), sx, sy)]
+    out = [gem(kind, mat, r, m @ T(0, 0, r * 0.22) @ S(1, 1, 0.62), sx, sy)]  # shallow: its point must not come through the wall
     c = [(r * 0.94, r * 0.05), (r * 1.02, r * 0.33), (r * 1.15, r * 0.27), (r * 1.24, -r * 0.10), (r * 0.9, -r * 0.10)]
     if kind == 'round':
         out.append(put(lathe(c, metal_, 64, closed=True), m @ S(sx, sy, 1)))
