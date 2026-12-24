@@ -153,7 +153,7 @@ local function bar(parent: Instance, k: number, props: { [string]: any })
 	f.Parent = parent
 end
 
--- PATH (and the GG quest): two goals side by side; done ones are dim with a tick, the next one has a gold edge
+-- PATH (and the GG quest): two goals side by side; done ones are dim with a tick, the next one has an edge in the window's colour
 local function buildPath(win: any, body: Frame, items: { any }?)
 	local entries = items or (state :: any).path
 	local gap, h = q(14, 7), q(112, 58)
@@ -177,21 +177,25 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 		end
 		Pack.piece(if isNext then "dark" else "tile", nil, { Size = UDim2.fromScale(1, 1), ImageTransparency = if g.done then 0.45 else 0, Parent = cell })
 		if isNext then
-			new("Frame", { Name = "Next", BackgroundColor3 = Pack.GOLD, BorderSizePixel = 0, Position = UDim2.fromOffset(q(5, 2.5), q(5, 2.5)), Size = UDim2.new(0, q(10, 5), 1, -q(10, 5)), ZIndex = 2, Parent = cell })
+			new("Frame", { Name = "Next", BackgroundColor3 = Pack.ACCENTS.cyan, BorderSizePixel = 0, Position = UDim2.fromOffset(q(5, 2.5), q(5, 2.5)), Size = UDim2.new(0, q(10, 5), 1, -q(10, 5)), ZIndex = 2, Parent = cell })
 		end
 		local dim = if g.done then 0.35 else 0
 		local x = q(84, 40)
-		Pack.text(if g.done then "✓" else tostring(i), q(34, 17), q(7, 4), { TextColor3 = if g.done then Pack.MONEY else Pack.GOLD, Position = UDim2.fromOffset(q(14, 7), 0), Size = UDim2.new(0, x - q(20, 10), 1, 0), ZIndex = 3, Parent = cell })
+		Pack.text(if g.done then "✓" else tostring(i), q(34, 17), q(7, 4), { TextColor3 = if g.done then Pack.MONEY else Pack.WHITE, Position = UDim2.fromOffset(q(14, 7), 0), Size = UDim2.new(0, x - q(20, 10), 1, 0), ZIndex = 3, Parent = cell })
 		local words = Pack.text(g.text, q(26, 14), 0, { TextTransparency = dim, TextXAlignment = LEFT, Position = UDim2.fromOffset(x, q(14, 7)), Size = UDim2.new(1, -x - q(16, 8), 0, q(34, 18)), ZIndex = 3, Parent = cell })
 		Pack.fitLine(words, function()
 			return Pack.textSize(q(26, 14))
 		end, q(16, 10))
 		local low = q(62, 32)
 		if not g.done then
-			bar(cell, if g.need > 0 then g.have / g.need else 0, { Position = UDim2.fromOffset(x, low + q(8, 4)), Size = UDim2.new(1, -x - q(300, 158), 0, q(16, 8)), ZIndex = 3 })
-			Pack.text(count(g.have, g.need), q(22, 12), 0, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(150, 78), 0, low), Size = UDim2.fromOffset(q(134, 70), q(32, 16)), ZIndex = 3, Parent = cell })
+			-- (from the right: the pay up to +$99,999,999, the count, the bar)
+			bar(cell, if g.need > 0 then g.have / g.need else 0, { Position = UDim2.fromOffset(x, low + q(8, 4)), Size = UDim2.new(1, -x - q(346, 184), 0, q(16, 8)), ZIndex = 3 })
+			local have = Pack.text(count(g.have, g.need), q(22, 12), 0, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(206, 112), 0, low), Size = UDim2.fromOffset(q(130, 64), q(32, 16)), ZIndex = 3, Parent = cell })
+			Pack.fitLine(have, function()
+				return Pack.textSize(q(22, 12))
+			end, 9)
 		end
-		Pack.text(pays(g), q(26, 14), if g.done then 0 else q(6, 3.4), { TextTransparency = dim, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 9), 0, low), Size = UDim2.fromOffset(q(134, 74), q(32, 16)), ZIndex = 3, Parent = cell })
+		Pack.text(pays(g), q(26, 14), if g.done then 0 else q(6, 3.4), { TextTransparency = dim, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 9), 0, low), Size = UDim2.fromOffset(q(186, 100), q(32, 16)), ZIndex = 3, Parent = cell })
 	end
 	-- the next goal's row near the top (CanvasPosition counts screen px)
 	if nextOne then
