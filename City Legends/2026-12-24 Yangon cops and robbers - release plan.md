@@ -45,3 +45,12 @@ A real Yangon jail or police station is a bad idea for a kids' game, and we have
 Robbery on the move (a cash van), better patrol cars by rank, a robbers' garage.
 
 Related: [[2026-12-24 Reference study - PICKPOCKET Maybach clip]] · [[2026-12-24 Low-end phones - optimisation]] · [[Research - Driving games]]
+
+## Tested in Play, 24 Dec
+**Works:** robbing an ATM; a second ATM gives 2 stars; an officer within 300 studs stops the clock; drop-off refused with an officer near, paid without one; caught on foot (22 studs) and in a car (50 yes, 100 no); lockup: wait 60 s, bail (a double tap pays once), full breakout, picking on red gets you spotted; bank vault, cash grabs, $15,000 bag limit; gem cases; City Police job, patrol car, siren, "ROBBERY: ATM" call; police can't rob; police job refused while carrying loot.
+
+**Tested only with a stand-in officer, not with two real players:** every catch. Do this first with a friend before release.
+
+**Not tested:** the new bounty size, and the suite message showing only once.
+
+**Risk:** robbing places with real names (CB Bank) can bring complaints. "City Police" is made up, with no real badge or uniform, and no guns.

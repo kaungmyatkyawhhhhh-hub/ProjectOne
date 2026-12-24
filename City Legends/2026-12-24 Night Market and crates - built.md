@@ -38,3 +38,10 @@ All 18 files are in (they compile), the crate picture is uploaded (1051141448923
 - `python tools/market/preview.py <folder>`: draws every screen from the real code, phone and PC, English and Burmese.
 - `python tools/market/crate_art.py`: makes the crate picture.
 - A second reviewer read the code and found 6 problems. 5 are fixed, the last one is under "Still open".
+
+## Tested in Play, 24 Dec
+- `tools/market/play_test.luau`: 33 of 33 pass (double taps, stock, pity, duplicate pay-back, new stock).
+- Phone and PC, English and Burmese. A crate opened, SKIP shows the result in under a second, a duplicate paid $129,000 back, the pity line counted down to "The next one is Legendary or better".
+- Airport pick-up: 7 cars waiting, all 7 handed over.
+- **Good to know:** crate cars sell for 30%. There is only one Common car (Apex AE86), so 70% of Basic crates give that same car. The "at least every 8" rule lifts the real Legendary chance in Premium to 12.5% and Hypercar to 5.2%.
+- **Not tested:** two real players on the last car (only offline and on one PC), leaving in the middle of an opening.

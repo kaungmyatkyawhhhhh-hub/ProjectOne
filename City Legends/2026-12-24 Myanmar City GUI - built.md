@@ -94,3 +94,11 @@ PC: the same, plus arrows / Enter / Backspace / Q / E in the menu, a gamepad (ev
 - The tilt of the PC menu bars (7 degrees) and shop window (4 degrees): Roblox's flat screens can't turn in depth.
 - The shop's 4 car pictures (see above).
 - MY CARS is still the old blue screen, and its letters are 7 to 10 px on a phone. It was not in the drawings. It opens from the first button on the screen, so it should be the next one.
+
+## Tested in Studio, 24 Dec (Play, test save)
+- In Studio and saved: driving screen, main menu, shop, dealer, crates, odds page, and also MY CARS and the car showroom (both restyled after this note was first written, so "still the old blue screen" above is out of date).
+- **Phone size (812 x 375):** MY CARS -> DRIVE goes back into the car. Showroom: pick a brand, buy, NEW CAR card, sell card in Burmese, cancel, X.
+- **PC (1354 x 810):** main menu, driving screen, MY CARS, showroom, Night Market, shop and crates in English and Burmese, an opening with SKIP, then driving on.
+- **Still to test:** see the release list in [[2026-12-24 Release check]].
+- **Lesson:** `UITextSizeConstraint.MaxTextSize` counts real screen pixels and ignores `UIScale`, so letters came out too small on scaled windows. Use `PackKit.fit(text, size, least)`. The preview tool now behaves like Roblox here.
+- The UPGRADE screen (`Workshop.lua`) still has the old look: round corners, red pills, thin green rings.
