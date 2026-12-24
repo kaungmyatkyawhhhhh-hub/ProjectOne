@@ -37,10 +37,10 @@ def tea():
     d.rectangle([0,628,W,H],fill=(150,26,20)); d.rectangle([0,618,W,628],fill=(240,186,70))
     put(im,word('tea_c',92),130,652,(255,248,232)); put(im,latin('MORNING TEA HOUSE','ariblk.ttf',62),W-90,676,(255,220,140),anchor='r'); return im
 def lah():
-    im=strip('lahpet',150); put(im,word('lah_a',150),1330,56,(255,255,255),(22,62,30),9,((6,20,8),12,.6,6))
-    put(im,word('lah_b',262),1230,232,(255,214,40),(22,62,30),13,((6,20,8),16,.7,8))
-    d=ImageDraw.Draw(im); d.polygon([(1180,560),(W,560),(W,690),(1210,690)],fill=(188,30,28)); put(im,word('lah_c',96),1330,576,(255,255,255))
-    put(im,latin("GRANDMA MYA'S TEA LEAF SALAD",'trebucbd.ttf',52),W-60,706,(240,244,226),anchor='r'); return im
+    im=strip('lahpet',150); put(im,word('lah_a',150),1330,34,(255,255,255),(22,62,30),9,((6,20,8),12,.6,6))
+    put(im,word('lah_b',262),1230,198,(255,214,40),(22,62,30),13,((6,20,8),16,.7,8))
+    d=ImageDraw.Draw(im); d.polygon([(1180,518),(W,518),(W,648),(1210,648)],fill=(188,30,28)); put(im,word('lah_c',96),1330,534,(255,255,255))
+    put(im,latin("GRANDMA MYA'S TEA LEAF SALAD",'trebucbd.ttf',50),W-90,674,(240,244,226),anchor='r'); return im
 def pho():
     im=strip('phone',170); x0=1190; e=put(im,latin('NAGAR','ariblk.ttf',160),x0,84,(255,255,255)); put(im,latin('ONE','bahnschrift.ttf',168,6),e+40,84,(122,226,232))
     put(im,word('pho_b',150),x0,300,(255,206,92)); put(im,word('pho_c',104),x0,500,(232,244,246))
@@ -72,7 +72,7 @@ def sod():
     m=word('sod_c',300); m=m.resize((430,int(m.height*430/m.width)),Image.LANCZOS); put(im,m,W-80,H-m.height-46,(14,120,60),(255,255,255),7,anchor='r'); put(im,latin('LIME SODA','ariblk.ttf',72),1230,650,(14,120,60),(255,255,255),6); return im
 def nig():
     im=strip('night',200); put(im,word('nig_a',300),90,96,(255,206,60),(120,24,10),12,((255,120,20),30,.55,0)); put(im,word('nig_b',128),110,440,(255,255,255),None,0,((0,0,0),10,.8,4))
-    put(im,word('nig_c',88),110,630,(255,170,90),None,0,((0,0,0),10,.8,3)); put(im,latin('NIGHT MARKET','impact.ttf',96,8),W-60,40,(255,255,255),(150,26,16),8,anchor='r'); return im
+    put(im,word('nig_c',88),110,630,(255,170,90),None,0,((0,0,0),10,.8,3)); put(im,latin('NIGHT MARKET','impact.ttf',96,8),W-90,56,(255,255,255),(150,26,16),8,anchor='r'); return im
 def age(im,seed,wet=1.0):
     """a print that has hung for a year: faded, dust below, rain marks from the top edge, weld seams, folds, darker edge"""
     r=np.random.default_rng(seed); a=np.asarray(im,float)/255; h,w=a.shape[:2]; g=a.mean(2,keepdims=True); a=g+(a-g)*.86; a=a*.87+.075; a*=np.array([.985,1.0,.995])

@@ -208,7 +208,10 @@ local function itemModal(it: { [string]: any })
 	line(money(it.value), 24, { TextColor3 = Pack.MONEY, Position = UDim2.fromOffset(84, 0), Size = UDim2.new(1, -84, 0, 32), Parent = body })
 	local profit = it.value - it.paid
 	line(("%s · paid %s"):format(if it.paid > 0 then pct(profit / it.paid) else "+0%", money(it.paid)), 14, { TextColor3 = if profit >= 0 then UP else DOWN, Position = UDim2.fromOffset(84, 32), Size = UDim2.new(1, -84, 0, 20), Parent = body })
-	wrapped(("Market sale pays %s after the %d%% fee.%s"):format(money(net), math.floor(s.fee * 100 + 0.5), if deliver then "\nShowroom units can be delivered: the car joins your garage." else ""), 12.5, { Position = UDim2.fromOffset(2, 62), Size = UDim2.new(1, -4, 0, 50), Parent = body })
+	line(("Market sale pays %s after the %d%% fee."):format(money(net), math.floor(s.fee * 100 + 0.5)), 12.5, { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, Position = UDim2.fromOffset(2, 62), Size = UDim2.new(1, -4, 0, 20), Parent = body })
+	if deliver then
+		line("Showroom units can be delivered: the car joins your garage.", 12.5, { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, Position = UDim2.fromOffset(2, 86), Size = UDim2.new(1, -4, 0, 20), Parent = body })
+	end
 	local sellB, sellW = Pack.button("go", "SELL " .. money(net), 16, { Name = "Sell", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(if deliver then 0.5 else 1, if deliver then -6 else 0, 0, 46), Parent = body })
 	sellW.Size = UDim2.new(1, -16, 1, 0)
 	sellW.Position = UDim2.fromOffset(8, 0)
@@ -374,9 +377,10 @@ local function build()
 
 	-- the three tiles
 	local gap, th = q(16, 8), q(88, 42)
-	local tw = math.floor((W - 2 * gap) / 3)
+	local each = math.floor((W - 2 * gap) * 0.31)
 	local function tab(i: number, title: string, icon: string, open: () -> ()): any
-		local b = Pack.piece("tile", nil, { Name = title, Position = UDim2.fromOffset((i - 1) * (tw + gap), y), Size = UDim2.fromOffset(tw, th), Parent = page }, "ImageButton")
+		local tw = if i < 3 then each else W - 2 * (each + gap)
+		local b = Pack.piece("tile", nil, { Name = title, Position = UDim2.fromOffset((i - 1) * (each + gap), y), Size = UDim2.fromOffset(tw, th), Parent = page }, "ImageButton")
 		Pack.icon(icon, q(48, 24), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(16, 8), 0.47, 0), ZIndex = 2, Parent = b })
 		local x = q(80, 39)
 		line(title, q(26, 14), { Position = UDim2.fromOffset(x, q(12, 4)), Size = UDim2.fromOffset(tw - x - q(14, 7), q(34, 18)), ZIndex = 2, Parent = b })
@@ -397,7 +401,7 @@ local function build()
 	y += th + q(12, 4)
 
 	-- the two columns
-	local leftW = math.floor((W - gap) * 0.54)
+	local leftW = math.floor((W - gap) * q(0.54, 0.58))
 	local rightX, rightW = leftW + gap, W - leftW - gap
 	local headH = q(36, 18)
 	refs.listHead = line("Listings", q(26, 14), { Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(leftW * 0.4, headH), Parent = page })
@@ -420,7 +424,7 @@ end
 local ROW_H = q(104, 54)
 local function listingRow(parent: Instance, l: { [string]: any }, y: number, w: number)
 	local row = Pack.piece("tile", nil, { Name = "Listing", Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(w, ROW_H - q(12, 6)), Parent = parent })
-	local pad, buyW, askW = q(18, 9), q(150, 78), q(170, 88)
+	local pad, buyW, askW = q(18, 9), q(150, 66), q(170, 76)
 	local textW = w - buyW - askW - q(50, 25)
 	-- (2026-11-03) the car's class badge before its name
 	local bh = q(30, 15)
@@ -469,15 +473,15 @@ end
 
 local CARD_H = q(168, 84)
 local function stashCard(parent: Instance, it: { [string]: any }, x: number, y: number, w: number, hist: { number }?)
-	local pad = q(16, 8)
+	local pad, condW = q(16, 8), q(104, 54)
 	local card = Pack.piece("tile", nil, { Name = "Stash", Position = UDim2.fromOffset(x + 2, y), Size = UDim2.fromOffset(w, CARD_H - q(12, 6)), Parent = parent }, "ImageButton")
 	line(carName(it.car), q(21, 11.5), { Position = UDim2.fromOffset(pad, q(8, 4)), Size = UDim2.fromOffset(w - 2 * pad, q(30, 15)), ZIndex = 2, Parent = card })
-	line(money(it.value), q(28, 14.5), { TextColor3 = Pack.MONEY, Position = UDim2.fromOffset(pad, q(38, 19)), Size = UDim2.fromOffset(w * 0.6 - pad, q(36, 18)), ZIndex = 2, Parent = card })
-	line(condName(it.cond), q(20, 11), { TextColor3 = condColor(it.cond), TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(w - pad, q(42, 21)), Size = UDim2.fromOffset(w * 0.4 - pad, q(30, 15)), ZIndex = 2, Parent = card })
+	line(money(it.value), q(28, 14.5), { TextColor3 = Pack.MONEY, Position = UDim2.fromOffset(pad, q(38, 19)), Size = UDim2.fromOffset(w - 2 * pad, q(36, 18)), ZIndex = 2, Parent = card })
+	line(condName(it.cond), q(20, 11), { TextColor3 = condColor(it.cond), TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(w - pad, q(111, 56)), Size = UDim2.fromOffset(condW, q(30, 15)), ZIndex = 2, Parent = card })
 	local profit = it.value - it.paid
 	line(("%s · paid %s"):format(if it.paid > 0 then pct(profit / it.paid) else "+0%", money(it.paid)), q(20, 11), { FontFace = Pack.FONT_BOLD, TextColor3 = if profit >= 0 then UP else DOWN, Position = UDim2.fromOffset(pad, q(76, 38)), Size = UDim2.fromOffset(w - 2 * pad, q(30, 15)), ZIndex = 2, Parent = card })
 	if hist then
-		spark(card, hist, if COND[it.cond] then COND[it.cond].Mult else 1, pad, q(112, 57), w - 2 * pad, q(28, 13))
+		spark(card, hist, if COND[it.cond] then COND[it.cond].Mult else 1, pad, q(112, 57), w - 2 * pad - condW - q(8, 4), q(28, 13))
 	end
 	card.Activated:Connect(function()
 		Audio.click()
