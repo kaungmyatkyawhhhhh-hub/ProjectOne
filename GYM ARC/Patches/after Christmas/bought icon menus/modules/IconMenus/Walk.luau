@@ -104,6 +104,7 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	if M.Skin() then
 		M.Slot(face, SLOT[boostId or ""] or C.Blue)
 		count.TextStrokeTransparency = 1
+		count.ZIndex = 30001 -- (over the picture)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
 	end
 	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
