@@ -158,6 +158,11 @@ return function(R, page, PHONE)
 		for i = 1, 10 do t.speed[i] = { name = "Player_" .. i * 317, value = 260 - i * 7 } t.drift[i] = { name = "DriftKing" .. i, value = 9000 - i * 420 } end
 		return t
 	end)
+	-- (the job photos before they have an id)
+	local art = require("ShopItems").ART
+	for k, f in pairs({ job_delivery = "job_delivery", job_taxi = "job_taxi", job_police = "job_police", job_tea = "job_tea", menu_garage = "menu_garage", menu_house = "menu_house", crate = "wheel_crate" }) do
+		if art[k] == "" then art[k] = "shop:" .. f end
+	end
 	local Main = require("MainMenu")
 	local save = { Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Claimed = true, Cash = 50011100 }
 	Main.init({ getData = function() return save end, refresh = function() end, drive = function(id) print("   drive " .. tostring(id)) end, travel = function() return { ok = false, message = "Lose the police first" } end, claim = function() return { ok = true } end, settings = {}, saveSettings = function() end, openGoals = function() end, openPhoto = function() end, openCars = function() print("   cars") end })

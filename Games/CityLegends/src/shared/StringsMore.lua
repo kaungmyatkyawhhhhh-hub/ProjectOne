@@ -804,6 +804,14 @@ local T: { [string]: { any } } = {
 	["bought.noRoom"] = { "No house with room for a space: +%s instead", "နေရာချဲ့လို့ရတဲ့ အိမ် မရှိ: အစား +%s", true },
 	["act.classPlace"] = { "Class %s: place %s of %s", "Class %s: အဆင့် %s / %s", true },
 	["rew.spinsN"] = { "%s SPINS", "SPIN %s ကြိမ်", true },
+	["jobs.working"] = { "WORKING", "အလုပ်ဝင်နေသည်", true },
+	["jobs.perTask"] = { "a paycheck + per task", "လစာ + တာဝန်တစ်ခုစီ", true },
+	["jobs.perPost"] = { "a paycheck at the post", "ကိုယ့်နေရာမှာ လစာ", true },
+	["jobs.perDouble"] = { "a paycheck (Double Pay)", "လစာ (Double Pay)", true },
+	["jobShort.delivery"] = { "Carry parcels across town", "ပါဆယ်များ မြို့ထဲ ပို့ပါ", true },
+	["jobShort.taxi"] = { "Take people where they go", "ခရီးသည်များကို လိုက်ပို့ပါ", true },
+	["jobShort.police"] = { "Catch wanted players", "ဝရမ်းပြေး ကစားသမားများကို ဖမ်းပါ", true },
+	["jobShort.tea"] = { "Serve tea for tips", "လက်ဖက်ရည် ရောင်းပြီး tip ယူပါ", true },
 	-- (end of the 24 Dec words)
 }
 

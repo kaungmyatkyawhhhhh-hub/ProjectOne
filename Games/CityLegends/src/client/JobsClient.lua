@@ -73,7 +73,7 @@ local function buildBar()
 		return
 	end
 	local touch = UI.isTouch
-	local mid, w = Pack.mid(if touch then 336 else 620)
+	local mid, w = Pack.mid(if touch then 264 else 470)
 	local f = Pack.scaled({
 		Name = "JobBar",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -102,7 +102,9 @@ local function refreshBar()
 		return
 	end
 	local job = JobRules.byId(J, state.job)
-	b.Visible = job ~= nil
+	-- (24 Dec: "Off duty" said nothing worth the middle of the screen; a post worker away from his post still sees where to go)
+	local go = job ~= nil and job.kind == "post" and not state.asleep
+	b.Visible = job ~= nil and (state.onDuty == true or go)
 	if not job then
 		return
 	end
@@ -111,8 +113,7 @@ local function refreshBar()
 	local k = if (state.span or 0) > 0 then math.clamp((state.into or 0) / state.span, 0, 1) else 1
 	tween(f, 0.3, { Size = UDim2.fromScale(k, 1) })
 	if not state.onDuty then
-		local why = if job.kind == "post" and not state.asleep then "Go to your post" else "Off duty" -- (the card under it asks the question)
-		r.Text = why
+		r.Text = if go then "Go to your post" else "Off duty"
 		r.TextColor3 = Pack.WHITE
 	else
 		local left = (state.payIn or 0) - (os.clock() - stateAt)

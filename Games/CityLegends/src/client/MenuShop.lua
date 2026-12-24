@@ -31,22 +31,7 @@ local MenuShop = {}
 local player = Players.LocalPlayer
 local PHONE = Pack.phone
 
--- studio photos of our own cars and made-up notes, no background (tools/ui_pack/shop_photos.py, studio_car.py). "" = none yet
-MenuShop.ART = {
-	starter = "rbxassetid://97879083865362",
-	cash2x = "rbxassetid://80628354421422",
-	doublepay = "rbxassetid://72735410420262",
-	garage = "rbxassetid://85966217791168",
-	vip = "rbxassetid://75915960208577",
-	passes3 = "rbxassetid://96506090690324",
-	launch = "rbxassetid://108732740922449",
-	boost = "rbxassetid://82167642787350",
-	cash1 = "rbxassetid://131236569252263",
-	cash2 = "rbxassetid://82775838752335",
-	cash3 = "rbxassetid://94204191472669",
-	cash4 = "rbxassetid://104580980287920",
-	cash5 = "rbxassetid://95165009369861",
-} :: { [string]: string }
+MenuShop.ART = Items.ART
 
 local function q(pc: number, ph: number): number
 	return if PHONE then ph else pc
@@ -216,7 +201,9 @@ function MenuShop.open(M: any, tab: string?)
 		local b = card(item, x, y, w, sh, Pack.LOOK.grey)
 		local pad, ph = q(12, 6), q(59, 31)
 		local py = sh - ph - q(12, 5)
-		photo(b, item.key, w * 0.05, q(8, 3), w * 0.9, py - q(62, 33))
+		-- (clear of the "2X" in the corner)
+		local big = SAYS[item.key] and SAYS[item.key].big
+		photo(b, item.key, w * (if big then 0.18 else 0.05), q(8, 3), w * (if big then 0.8 else 0.9), py - q(62, 33))
 		if item.cash then
 			line(b, "Title", UI.formatCash(item.cash), q(30, 17), py - q(44, 22), w, Pack.MONEY, q(7, 4))
 			local more = line(b, "Line", "", q(20, 11), py - q(16, 7), w, Pack.GOLD)
@@ -347,7 +334,7 @@ function MenuShop.open(M: any, tab: string?)
 	local x = 0
 	-- (everything here is owned already: what can still be bought comes first, these stand at the end under OWNED)
 	local spent = hero == nil and #ordered > 0 and yours == #ordered
-	local starts: { { name: string, x: number } } = if spent then {} else { { name = "TOP", x = 0 } }
+	local starts: { { name: string, x: number, same: boolean? } } = if spent then {} else { { name = "TOP", x = 0 } }
 	-- two rows of small cards from here on
 	local function rows(list: { any }, w: number)
 		for i, item in list do
@@ -421,6 +408,11 @@ function MenuShop.open(M: any, tab: string?)
 	end
 	local wide = x - part + 2 * edge
 	scroll.CanvasSize = UDim2.fromOffset(wide, 0)
+	-- (a tab whose page already stands in the last view of the tab before it: no button of its own, it did nothing)
+	local last = math.max(0, wide - W - 2 * edge)
+	for i = #starts, 2, -1 do
+		starts[i].same = starts[i - 1].x >= last
+	end
 	repaint()
 
 	-- the tabs, in the title bar
@@ -435,7 +427,7 @@ function MenuShop.open(M: any, tab: string?)
 		if not now then
 			for _, s in starts do
 				if s.x <= scroll.CanvasPosition.X / math.max(k(), 0.01) + W * 0.45 then
-					now = s.name
+					now = if s.same then now else s.name
 				end
 			end
 		end
@@ -478,7 +470,9 @@ function MenuShop.open(M: any, tab: string?)
 	local names: { string } = {}
 	if #starts > 1 then
 		for _, s in starts do
-			table.insert(names, s.name)
+			if not s.same then
+				table.insert(names, s.name)
+			end
 		end
 	end
 	table.insert(names, "CRATES")

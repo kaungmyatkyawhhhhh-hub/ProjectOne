@@ -329,7 +329,7 @@ function HousingClient.openCatalog(focus: string?)
 		Position = UDim2.fromOffset(1, 1),
 		Size = UDim2.fromOffset(dw - 2, picH - q(6, 3)),
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(120, 124, 132),
+		Ambient = Color3.fromRGB(172, 175, 182),
 		LightColor = Color3.fromRGB(255, 248, 236),
 		LightDirection = Vector3.new(0.55, -1, 0.75), -- (from over the street: the front is the lit side)
 		ZIndex = 3,
@@ -389,7 +389,7 @@ function HousingClient.openCatalog(focus: string?)
 			m.Parent = viewport
 			previewModel = m
 			-- (the whole house with its garden, from every side; a small lot's house stands tall in it)
-			radius = math.max(size[1], size[2]) * (if d.tier == 0 then 1.5 else 1.35)
+			radius = math.max(size[1], size[2]) * (if d.tier == 0 then 1.32 else 1.18)
 			lookY = if d.tier == 0 then 8 else 7
 			spin = FRONT
 		end)

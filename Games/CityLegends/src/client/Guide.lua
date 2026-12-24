@@ -318,7 +318,7 @@ local function tick()
 		waypoint(target, here) -- (JobsClient puts it there once the Delivery job is on; this covers a slow answer)
 	end
 	local close = flat(here :: Vector3, target) < NEAR
-	show(if close then "Stop next to the DELIVERY sign to load the parcel" else "Drive to the green beam: your first delivery job", target)
+	show(if close then "Stop next to the DELIVERY sign to load the parcel" else "Follow the arrow to your first delivery job", target)
 end
 
 function Guide.init()

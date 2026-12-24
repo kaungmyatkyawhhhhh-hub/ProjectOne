@@ -36,6 +36,8 @@ local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local GoalsClient = require(script.Parent:WaitForChild("GoalsClient"))
 local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
+local Items = require(script.Parent:WaitForChild("ShopItems"))
+local PartArt = require(script.Parent:WaitForChild("PartArt"))
 
 local RewardsClient = {}
 
@@ -643,6 +645,9 @@ local function wonCar(name: string, props: { [string]: any }): any
 	return nil
 end
 
+local CAR_PHOTO = "rbxassetid://70548021556826" -- (the Apex AE86, as on the streak's day 7)
+local JEWEL_PHOTO = "rbxassetid://92024004672157" -- (the gem shop's signet ring)
+
 -- one prize card, a piece of the kit (a strip holds 34, so it stays light): the dark button with green money or a white
 -- icon and white words; a part has its rarity's line and colour, the best prize the gold outline. `name` is the won car's
 -- or jewel's name, w = the reel's width
@@ -664,12 +669,17 @@ local function card(parent: Instance, y: number, o: any, name: string?, best: bo
 	-- (SPIN's one reel is wide: the icon and its words stay together in the middle, like the money)
 	local box = math.min(w, q(330, 165))
 	local x = (w - box) / 2 + q(14, if tight then 5 else 8)
-	if plain then
-		text(c, words, size, color, { TextXAlignment = CENTER, TextWrapped = false }, size * 0.25)
-		return c
-	end
 	local d = if tight then q(44, 22) else q(62, 30)
-	local photo = if isCar and name then wonCar(name, { Position = UDim2.new(0, x - q(7, 4), 0, q(6, 3)), Size = UDim2.new(0, box * 0.5, 1, -q(12, 6)), Parent = c }) else nil
+	-- (24 Dec) a studio photo of the prize, as high as the row; a won car its own
+	local at = { Name = "Photo", Position = UDim2.new(0, x - q(7, 4), 0, q(6, 3)), Size = UDim2.new(0, box * 0.5, 1, -q(12, 6)), Parent = c }
+	local photo = if isCar and name then wonCar(name, at) else nil
+	local pic = if plain then Items.ART[if (o.cash or 0) < 2000 then "cash1" elseif o.cash < 10000 then "cash2" else "cash3"] elseif isCar then CAR_PHOTO elseif isPart then PartArt.Photo.turbo elseif o.flex then JEWEL_PHOTO else nil
+	if not photo and pic then
+		photo = new("ImageLabel", { BackgroundTransparency = 1, Image = pic, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+		for key, v in at do
+			photo[key] = v
+		end
+	end
 	if photo then
 		x += math.floor(box * 0.5)
 	else
@@ -790,8 +800,8 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	oddsBtn.Activated:Connect(toggleOdds)
 	-- the buttons under the stage
 	local gap = q(14, 7)
-	local spin, spinWord = press("go", "SPIN", q(36, 19), { Name = "Spin", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.42, -gap / 2, 0, BTN), Parent = body })
-	local buyRow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.58, -gap / 2, 0, BTN), Parent = body })
+	local spin, spinWord = press("go", "SPIN", q(36, 19), { Name = "Spin", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.6, -gap / 2, 0, BTN), Parent = body })
+	local buyRow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.4, -gap / 2, 0, BTN), Parent = body })
 	local hasRobux, hasCash = w.productId ~= 0, w.cashPrice ~= nil -- (server Rewards CASH_SPINS)
 	-- (one green button: SPIN; buying is the second choice, and the green one when no spin is left)
 	local buyFirst: any = nil

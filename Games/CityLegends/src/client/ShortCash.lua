@@ -276,6 +276,7 @@ function ShortCash.ask(o: Wish): boolean
 		Items.price(offer, function() end)
 	end
 	if tries == 1 then
+		lastOffer = os.clock() - GAP + 60 -- (never a price for Robux in the first minute after the free card)
 		show(o, nil)
 		return true
 	end

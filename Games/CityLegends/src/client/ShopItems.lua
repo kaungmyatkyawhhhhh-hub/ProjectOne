@@ -26,6 +26,31 @@ export type Item = { key: string, id: number, kind: string, name: string, cash: 
 ShopItems.ROBUX = utf8.char(0xE002) -- Roblox's own coin, a letter in every font
 ShopItems.PASS = { cash2x = "Cash2x", doublepay = "DoublePay", vip = "Vip" } :: { [string]: string } -- [key] = attribute
 
+-- studio photos of our own cars and made-up notes, no background (tools/ui_pack/shop_photos.py, studio_car.py). "" = none yet
+ShopItems.ART = {
+	starter = "rbxassetid://97879083865362",
+	cash2x = "rbxassetid://80628354421422",
+	doublepay = "rbxassetid://72735410420262",
+	garage = "rbxassetid://85966217791168",
+	vip = "rbxassetid://75915960208577",
+	passes3 = "rbxassetid://96506090690324",
+	launch = "rbxassetid://108732740922449",
+	boost = "rbxassetid://82167642787350",
+	cash1 = "rbxassetid://131236569252263",
+	cash2 = "rbxassetid://82775838752335",
+	cash3 = "rbxassetid://94204191472669",
+	cash4 = "rbxassetid://104580980287920",
+	cash5 = "rbxassetid://95165009369861",
+	-- (tools/ui_pack/job_photos.py: the JOBS cards, the main menu's bars, the wheel)
+	job_delivery = "",
+	job_taxi = "",
+	job_police = "",
+	job_tea = "",
+	menu_garage = "",
+	menu_house = "",
+	crate = "",
+} :: { [string]: string }
+
 local items: { [string]: Item } = {}
 local function add(key: string, id: number?, kind: string, name: string, cash: number?, pass: string?)
 	if id and id ~= 0 then

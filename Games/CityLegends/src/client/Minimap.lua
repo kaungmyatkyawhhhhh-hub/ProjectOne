@@ -1136,7 +1136,9 @@ function Minimap.start()
 		local wp = waypoint
 		if wp and Vector3.new(wp.X - here.X, 0, wp.Z - here.Z).Magnitude < 40 then
 			Minimap.setWaypoint(nil)
-			UI.toast("You've arrived", Color3.fromRGB(74, 234, 172))
+			if not player:GetAttribute("Guide") then -- (it hid the guide's "Stop next to the DELIVERY sign")
+				UI.toast("You've arrived", Color3.fromRGB(74, 234, 172))
+			end
 			wp = nil
 		end
 		if wp then

@@ -1,9 +1,10 @@
 --[[
-	PackKit (client): the look of the Myanmar City screens = smoked glass (owner, 24 Dec 2026: "the colorful gui's dont fit
-	a realistic game"): dark see-through windows with a hairline edge, diagonal light and one thin line of light, after the
-	bought MERCHANT GUI and CRATES GUI; white letters, plain white icons, green only for the button to press and for money,
-	red only for danger; a card's class or rarity is a thin line of light at its foot. No sun rays, no cartoon icons, no
-	bright title bars, no studs.
+	PackKit (client): the look of the Myanmar City screens = smoked glass after the bought MERCHANT GUI and CRATES GUI (owner,
+	24 Dec 2026: "the colorful gui's dont fit a realistic game", then "in our gui, it looks super plain"): windows of dark
+	glass with soft light spots, a weave and a glowing line at the foot; one deep blue title bar with rays; cards with dotted
+	light rays, an edge and a foot of light in their own colour; glossy buttons with a black edge and a white inner edge.
+	White letters, plain white icons, studio photos. Strong colours only on what you press or must notice: green = the button
+	to press and money, red = danger and sales, gold = featured, blue = the picked tab. No cartoon icons, no studs.
 	The windows stand in 3D: a sheet of glass in front of the camera carries them and turns to the cursor (PackKit.stage).
 	That way and its numbers are the "3D Ui Pack" (FREE KIT, made by SLICE, shared by CYBER; keep this line), in our own code.
 	While driving everything stays flat. One sheet holds the stretchable pieces (tools/ui_pack/glass_art.py ->
@@ -14,7 +15,7 @@
 	PackKit.icon(kind, size, props)         a drawn icon (size = the 24-unit drawing's size in px)
 	PackKit.text(words, size, outline, props)   outlined text. size / outline are the drawing's (CSS) px
 	PackKit.button(style, words, size, props)   "go" (the one to press: green; "gold" is its old name) | "pick" / "tab" (the
-	                                        picked tab: light steel) | "dark" (a tab that is not picked, the second choice: dark grey) | "off" (not
+	                                        picked tab: blue) | "dark" (a tab that is not picked, the second choice: dark grey) | "off" (not
 	                                        now, locked) | "tile" (a dark row) | "red" | "money" (dull gold) | an accent's name
 	PackKit.slant(style, words, size, props)    a long bar with its words on the left: "gold" (the main one: green) | "dark" | "pick" | "band"
 	PackKit.badge(parent, size, props)      the tilted red number: returns the frame and set(n)

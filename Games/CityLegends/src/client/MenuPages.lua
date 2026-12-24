@@ -23,6 +23,7 @@ local CarStats = require(Shared:WaitForChild("CarStats"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local Items = require(script.Parent:WaitForChild("ShopItems"))
 
 local MenuPages = {}
 local player = Players.LocalPlayer
@@ -98,6 +99,7 @@ local function cell(i: number, cols: number, rows: number, gap: number): { [stri
 	}
 end
 
+local BAR_PHOTO: { [string]: string } = { CARS = "menu_garage", JOBS = "job_taxi", HOUSES = "menu_house", SHOP = "cash3" }
 ---------------------------------------------------------------------
 -- The front page. Returns its frame and the first thing to select (DRIVE)
 ---------------------------------------------------------------------
@@ -149,6 +151,11 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 			badges[name] = set
 		end
 		M.enter(b, i, home)
+		-- (24 Dec) a studio photo on the empty half of the bar
+		local pic = BAR_PHOTO[name]
+		if pic then
+			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART[pic], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(34, 18), 0.5, -q(3, 1.5)), Size = UDim2.fromOffset(w * 0.42, h * 1.12), ZIndex = 3, Parent = b })
+		end
 	end
 
 	-- the small words under them
@@ -321,33 +328,55 @@ function MenuPages.jobs(M: any)
 	end
 	-- (4 jobs in the release: one row of tall cards; more = two rows of small ones)
 	local tall = #J.List <= 4
-	local small = if PHONE and win.w < 690 then 16 else 0 -- (a narrow phone: a smaller drawing, more room for the words)
+	-- (the one green button: the job he knows best, a new player the first; none while he has one)
+	local function suggested(st: any): string?
+		local best, top = nil, 0
+		for _, job in J.List do
+			local r = (st.ranks and st.ranks[job.id]) or 1
+			if r > top then
+				best, top = job.id, r
+			end
+		end
+		return if st.job then nil else best
+	end
 	for k, job in J.List do
 		local b = Pack.card(Pack.LOOK.grey, cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
 		b.Name = job.id
 		b.Parent = win.page
-		local title, rankLine, payLine, whereLine, whatLine
+		local title, rankLine, payLine, payWord, whatLine
+		local here: any = nil
 		if tall then
-			Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62) - small, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(22, 7)), ZIndex = 3, Parent = b })
+			-- (24 Dec) a studio photo of the work, the name, the pay as the biggest word, one short line
+			local pic = Items.ART["job_" .. job.id] or ""
+			local shot: any = if pic ~= "" then new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = pic, ScaleType = Enum.ScaleType.Fit }) else Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62), {})
+			shot.AnchorPoint, shot.Position, shot.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, q(18, 6)), 3
+			if pic ~= "" then
+				shot.Size = UDim2.new(1, -q(16, 6), 0, q(190, 92))
+				Pack.float(shot, q(5, 2.5))
+			end
+			shot.Parent = b
+			here = require(script.Parent:WaitForChild("GoalsClient")).mark(b, Pack.MONEY)
+			here.Visible = false
+			local top = q(216, 102)
 			-- (one under the other, each as tall as its words: Burmese and the narrow phones take more lines)
-			local words = new("Frame", { Name = "Words", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(q(12, 5), q(190, 75) - small), Size = UDim2.new(1, -q(24, 10), 1, small - q(190 + 92, 75 + 51)), ZIndex = 3, Parent = b })
-			new("UIListLayout", { Padding = UDim.new(0, q(10, 3)), SortOrder = Enum.SortOrder.LayoutOrder, Parent = words })
+			local words = new("Frame", { Name = "Words", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(q(12, 5), top), Size = UDim2.new(1, -q(24, 10), 1, -top - q(92, 51)), ZIndex = 3, Parent = b })
+			new("UIListLayout", { Padding = UDim.new(0, q(8, 2)), SortOrder = Enum.SortOrder.LayoutOrder, Parent = words })
 			local n = 0
 			local function para(t: string, size: number, color: Color3?): any
 				n += 1
 				return line(words, t, 0, size, color, { TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, math.floor(size * 1.2)), LayoutOrder = n })
 			end
-			title = para(job.name, if small > 0 then 16.5 else q(36, 19))
-			rankLine = para("", q(23, 12.5), SOFT)
-			payLine = para("", q(23, 12.5), Pack.MONEY)
-			whereLine = para(job.where, q(21, 11.5))
-			whatLine = para(JD.What[job.id] or "", q(20, 11.5))
+			title = para(job.name, if PHONE and win.w < 690 then 16.5 else q(36, 19))
+			payLine = para("", q(56, 28), Pack.MONEY)
+			payWord = para("", q(22, 12))
+			whatLine = para(JD.Short[job.id] or JD.What[job.id] or "", q(22, 12))
+			rankLine = para("", q(21, 11.5), SOFT)
 		else
 			Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
 			title = line(b, job.name, q(16, 7), q(28, 15.5), nil, { Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
 			rankLine = line(b, "", q(54, 27), q(20, 12), SOFT, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
 			payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
-			whereLine = line(b, job.where, q(128, 60), q(19, 11.5))
+			line(b, job.where, q(128, 60), q(19, 11.5))
 			whatLine = line(b, JD.What[job.id] or "", q(156, 75), q(18, 11.5))
 		end
 		title.Name = "Title"
@@ -357,7 +386,7 @@ function MenuPages.jobs(M: any)
 		local v = JD.Vehicles[job.id]
 		local vb: any = nil
 		if v then
-			vb = Pack.button("dark", "GET " .. v.label, if tall then q(28, 15) else q(20, 12), { Name = "Vehicle", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, if tall then -low - h - q(10, 6) else -low), Size = if tall then UDim2.new(1, -2 * low, 0, h) else UDim2.new(0.56, -low, 0, h), Visible = false, ZIndex = 5, Parent = b })
+			vb = Pack.button("go", "GET " .. v.label, if tall then q(28, 15) else q(20, 12), { Name = "Vehicle", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, if tall then -low - h - q(10, 6) else -low), Size = if tall then UDim2.new(1, -2 * low, 0, h) else UDim2.new(0.56, -low, 0, h), Visible = false, ZIndex = 5, Parent = b })
 			M.press(vb, function()
 				local res = JC and JC.call("vehicle")
 				if type(res) == "table" and res.ok then
@@ -372,9 +401,17 @@ function MenuPages.jobs(M: any)
 			local st = if JC then JC.getState() else {}
 			local mine = st.job == job.id
 			local r = (st.ranks and st.ranks[job.id]) or 1
-			rankLine.Text = string.format("R%d/%d  %s", r, #job.ranks, job.ranks[r])
-			payLine.Text = UI.formatCash(JobRules.paycheck(J, job, r, st.double)) .. " a paycheck" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + per task")
-			set(if mine then "QUIT" else "TAKE JOB", if mine then "red" else "gold")
+			local rank = string.format("R%d/%d  %s", r, #job.ranks, job.ranks[r])
+			rankLine.Text = if mine and tall then "WORKING" else rank
+			rankLine.TextColor3 = if mine and tall then Pack.MONEY else SOFT
+			local pay, per = UI.formatCash(JobRules.paycheck(J, job, r, st.double)), "a paycheck" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + per task")
+			payLine.Text = if tall then pay else pay .. " " .. per
+			if tall then
+				payWord.Text = per
+				payWord.Visible = not (mine and v)
+				here.Visible = mine
+			end
+			set(if mine then "QUIT" else "TAKE JOB", if suggested(st) == job.id then "gold" else "dark")
 			if vb then
 				vb.Visible = mine
 				if tall then
@@ -457,6 +494,11 @@ function MenuPages.houses(M: any)
 	local function card(name: string, look: string, icon: string, iconSize: number, pos: UDim2, size: UDim2, go: () -> ()): (any, any)
 		local b = Pack.card(Pack.LOOK[look], { Name = name, Position = pos, Size = size, Parent = win.page }, "TextButton")
 		Pack.icon(icon, iconSize, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(18, 8), 0, q(18, 8)), ZIndex = 3, Parent = b })
+		if name == "My House" and Items.ART.menu_house ~= "" then
+			b.Icon.Visible = false
+			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART.menu_house, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(8, 4), 0, q(12, 5)), Size = UDim2.fromOffset(q(300, 156), q(180, 90)), ZIndex = 3, Parent = b })
+			iconSize = q(290, 144)
+		end
 		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -iconSize - q(50, 24), 0, q(84, 46)) })
 		M.focus(b, go)
 		return b, title

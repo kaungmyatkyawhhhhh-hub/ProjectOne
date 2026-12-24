@@ -350,7 +350,7 @@ local function buildRoom(): Folder
 	f.Name = "WorkshopRoom"
 	local c = CFrame.new(STAGE)
 	local RW, RD, RH = 56, 46, 26
-	local wall = Color3.fromRGB(58, 60, 66)
+	local wall = Color3.fromRGB(128, 131, 138) -- (24 Dec: at 58 the room behind the car was a black hole on a PC)
 	-- polished concrete (it mirrors the lights a little), joints across it
 	part(f, Vector3.new(RW * 2, 1, RD * 2), c * CFrame.new(0, -0.5, 0), Color3.fromRGB(74, 76, 82), Enum.Material.SmoothPlastic, { Reflectance = 0.04 })
 	for k = -2, 2 do
@@ -362,8 +362,15 @@ local function buildRoom(): Folder
 		local wc = c * CFrame.new(w[1], 0, w[2]) * CFrame.Angles(0, w[3], 0)
 		local len = if w[1] == 0 then RW * 2 else RD * 2
 		part(f, Vector3.new(len, RH, 1), wc * CFrame.new(0, RH / 2, -0.5), wall, Enum.Material.Concrete, { CastShadow = true })
-		part(f, Vector3.new(len, 6, 0.2), wc * CFrame.new(0, 3, 0.1), Color3.fromRGB(36, 37, 42), Enum.Material.SmoothPlastic)
+		part(f, Vector3.new(len, 6, 0.2), wc * CFrame.new(0, 3, 0.1), Color3.fromRGB(62, 65, 74), Enum.Material.SmoothPlastic)
 		part(f, Vector3.new(len, 0.3, 0.24), wc * CFrame.new(0, 6.1, 0.12), Color3.fromRGB(196, 44, 48), Enum.Material.SmoothPlastic)
+		for _, sx in { -22, 22 } do -- (two lamps wash each wall)
+			local wash = Instance.new("PointLight")
+			wash.Color = Color3.fromRGB(255, 236, 210)
+			wash.Brightness = 1.1
+			wash.Range = 30
+			wash.Parent = part(f, Vector3.one, wc * CFrame.new(sx, 17, 9), BLACK, nil, { Transparency = 1 })
+		end
 	end
 	part(f, Vector3.new(RW * 2, 1, RD * 2), c * CFrame.new(0, RH + 0.5, 0), Color3.fromRGB(34, 35, 40), Enum.Material.Concrete, { CastShadow = true })
 	for _, sx in { -1, 1 } do
@@ -377,7 +384,7 @@ local function buildRoom(): Folder
 	for _, z in { -24, 0, 24 } do
 		for _, x in { -30, 0, 30 } do
 			local strip = part(f, Vector3.new(20, 0.3, 1.1), c * CFrame.new(x, RH - 0.2, z), Color3.fromRGB(255, 232, 196), Enum.Material.Neon)
-			surfaceLight(strip, Enum.NormalId.Bottom, Color3.fromRGB(255, 226, 190), 0.4, 40, 120)
+			surfaceLight(strip, Enum.NormalId.Bottom, Color3.fromRGB(255, 226, 190), 0.7, 48, 120)
 		end
 	end
 	-- spots on the car
@@ -388,7 +395,7 @@ local function buildRoom(): Folder
 		local s = Instance.new("SpotLight")
 		s.Face = Enum.NormalId.Front
 		s.Color = Color3.fromRGB(255, 240, 222)
-		s.Brightness = 0.6
+		s.Brightness = 0.75
 		s.Range = 42
 		s.Angle = 42
 		s.Shadows = k < 2
@@ -1682,8 +1689,8 @@ function Workshop.open(carId: string)
 	-- (the room is lit by its own lamps: the sky's light would wash it out)
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Name = "WorkshopGrade"
-	cc.Brightness = -0.05
-	cc.Contrast = 0.12
+	cc.Brightness = -0.01
+	cc.Contrast = 0.1
 	cc.Parent = Lighting
 	grade = cc
 

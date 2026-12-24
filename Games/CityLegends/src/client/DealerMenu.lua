@@ -303,7 +303,7 @@ local function button(look: string, str: string, size: number, props: { [string]
 	low.Position, low.Size = UDim2.new(0, 4, 0.48, 0), UDim2.new(1, -8, 0.38, 0)
 	local function set(as: string, line: string, small: string?)
 		Pack.paint(b, as)
-		local ink = if as == "off" then DIM else WHITE
+		local ink = if as == "off" then Color3.fromRGB(204, 210, 220) else WHITE
 		big.TextColor3, low.TextColor3 = ink, ink
 		big.Text, low.Text = line, small or ""
 		big.Position = UDim2.new(0, 4, if small then 0.1 else 0.07, 0)

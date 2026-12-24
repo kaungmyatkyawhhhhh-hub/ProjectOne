@@ -18,6 +18,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local Items = require(script.Parent:WaitForChild("ShopItems"))
 
 local GoalsClient = {}
 
@@ -188,8 +189,11 @@ function GoalsClient.days(parent: any, s: any): (boolean) -> ()
 		Pack.text("DAY " .. d, q(28, 15), q(7, 4), { TextTransparency = dim, Position = UDim2.fromOffset(0, q(18, 9)), Size = UDim2.new(1, 0, 0, q(36, 19)), ZIndex = 3, Parent = c })
 		if car and not past then
 			new("ImageLabel", { Name = "Car", BackgroundTransparency = 1, Image = DAY7_CAR, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -q(16, 8), 0.6, 0), ZIndex = 3, Parent = c })
+		elseif past then
+			Pack.icon("check", q(60, 30), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageTransparency = 0.5, ZIndex = 3, Parent = c })
 		else
-			Pack.icon(if past then "check" else "cash", if past then q(60, 30) else q(88, 44), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageTransparency = if past then 0.5 else 0, ZIndex = 3, Parent = c })
+			-- (the notes' photo grows with the days)
+			new("ImageLabel", { Name = "Cash", BackgroundTransparency = 1, Image = Items.ART[if d <= 2 then "cash1" elseif d <= 4 then "cash2" else "cash3"], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -q(10, 5), 0.52, 0), ZIndex = 3, Parent = c })
 		end
 		local pay = Pack.text(if car then "FREE CAR" else UI.formatCash(reward :: number), q(28, 15), q(7, 4), { TextTransparency = dim, TextColor3 = if car then Pack.GOLD elseif past then Pack.WHITE else Pack.MONEY, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 9)), Size = UDim2.new(1, -q(16, 8), 0, q(36, 19)), ZIndex = 3, Parent = c })
 		Pack.fitLine(pay, function()

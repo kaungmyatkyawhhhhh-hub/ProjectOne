@@ -17,6 +17,13 @@ return {
 		dealer = "Work the showroom floor. Help buyers for tips.",
 		mall = "Work the boutique counter. Serve shoppers for tips.",
 	},
+	-- the same in a few words, for the tall cards (4 jobs or fewer)
+	Short = {
+		delivery = "Carry parcels across town",
+		taxi = "Take people where they go",
+		police = "Catch wanted players",
+		tea = "Serve tea for tips",
+	},
 	-- field jobs' vehicles: an existing car re-painted (fictional livery, no logos), driven only by the
 	-- job holder (it is their car slot), gone when they quit. The car's model must have Customs paint
 	-- parts (Body_Paint*): the Apex Regent Sport (toyoka_crown) has none and stayed white. shortcut: the
