@@ -136,7 +136,7 @@ return function(R, page, PHONE)
 	st.CarUpgrades = { isOpen = function() return false end }
 	st.CrateShopUI = { allowed = function() return true end, open = function() print("   crates") end }
 	st.HousingClient = { openMenu = function() end, openCatalog = function() end }
-	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end, exploredPct = function() return 12 end }
+	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end, exploredPct = function() return 12 end, getWaypoint = function() end, liveEvents = function() return {} end, on = true, corner = true }
 	local spots = {}
 	for i, s in ipairs({ { "dealership", "Rider Auto" }, { "customs", "Optima Werkz" }, { "bank", "CB Bank" }, { "hotel", "Novotel Yangon Max" }, { "race", "Kabar Aye Sprint" }, { "delivery", "Delivery dispatch" }, { "fuel", "Fuel station" }, { "gems", "Gem Museum" } }) do
 		spots[i] = { id = s[1], name = s[2], icon = s[1], info = "Buy new cars, test drive them", cf = { Position = Vector3.new(34500 + math.sin(i * 2.3) * 1500, 10, 31000 + math.cos(i * 1.7) * 900) } }
@@ -186,7 +186,7 @@ return function(R, page, PHONE)
 	push("SHOP") R.run(1) page("menu_shopart")
 	push("Close")
 	push("DRIVE")
-	assert(not Main.isOpen() and hud.Enabled and #menuGui():GetChildren()[1]:GetChildren() == 1, "closed: nothing left but the veil")
+	assert(not Main.isOpen() and hud.Enabled and #menuGui():GetChildren()[1]:GetChildren() == 0, "closed: nothing left")
 	Main.open(false) Main.show("STORE") R.run(0.6)
 	push("Close") assert(not Main.isOpen(), "the shop from the HUD's tile closes the menu")
 	-- the crates, the odds, what a crate gave, the dealer's Night Market

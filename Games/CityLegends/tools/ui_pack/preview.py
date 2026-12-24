@@ -77,8 +77,7 @@ def shoot(f):
     html = out + "/" + name + ".html"
     open(html, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><style>%s body{margin:0;width:%dpx;height:%dpx;overflow:hidden;background:#567 url('%s') center/cover}</style><body><script>SW=%d;SH=%d;INSET=%d;PHONE=%d;PICS=%s;TREE=%s</script><script src='%s'></script>" % (face, w, h, back, w, h, inset, phone, json.dumps(pics), open(f, encoding="utf-8").read(), url(HERE + "/view.js")))
     args = [CHROME, "--headless=new", "--user-data-dir=" + tempfile.mkdtemp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=" + ("2" if phone else "1"), "--virtual-time-budget=4000"]
-    dom = subprocess.run(args + ["--dump-dom", url(html)], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
-    subprocess.run(args + ["--screenshot=" + out + "/" + name + ".png", url(html)], capture_output=True, timeout=90)
+    dom = subprocess.run(args + ["--dump-dom", "--screenshot=" + out + "/" + name + ".png", url(html)], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
     a = dom.find('id="checks"')
     from PIL import Image
     p = out + "/" + name + ".png"
