@@ -108,7 +108,9 @@ local function build()
 		ZIndex = 2,
 		Parent = f,
 	})
-	Pack.fit(pillText, if touch then 17 else 31, 11) -- (a long drop name: smaller, never cut)
+	Pack.fitLine(pillText, function() -- (a long drop name: smaller, never cut, never two lines)
+		return if touch then 17 else 31
+	end, 11)
 	tapArea = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, -38, 1, 0), ZIndex = 4, Parent = f })
 	tapArea.Activated:Connect(function()
 		if onTap then

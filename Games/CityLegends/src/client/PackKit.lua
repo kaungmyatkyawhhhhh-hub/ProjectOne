@@ -16,12 +16,15 @@
 	PackKit.card(look, props, class?)       a coloured card with rays (PackKit.LOOK); class "TextButton" makes it pressable
 	PackKit.scaled(props, own?, px?)        a frame that grows with the screen: size, content AND the offsets of its Position are
 	                                        drawing px (844 x 390 / 1600 x 900); own = an extra scale, px = real px added to Y
+	PackKit.open(parent, title, onClose)    a window with the game dark behind it: also returns `back` (destroy it to close)
+	PackKit.sheet(parent, title, sub, w, h, top, onClose)   an older card in that window: also `card` (its own px) and `sub`
 	PackKit.skin(textButton, accent?)       an older screen's button in the kit's look (UI.kit.button and UIStyle use it)
 	PackKit.window(props, title, onClose)   the shop's window: dots, title band, red X; returns { frame, page, x, title, w, h }
 ]]
 
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local PackKit = {}
@@ -622,9 +625,13 @@ local function windowFit(under: any): (number, number)
 	return k, math.floor(w)
 end
 
-function PackKit.window(props: { [string]: any }, title: string, onClose: (() -> ())?): any
+-- size (drawing px): a smaller window than the shop's
+function PackKit.window(props: { [string]: any }, title: string, onClose: (() -> ())?, size: { w: number, h: number }?): any
 	local k, w = windowFit(props.Parent)
 	local h, line = WIN.h, PackKit.K
+	if size then
+		w, h = math.min(w, math.floor(size.w)), math.min(h, math.floor(size.h))
+	end
 	local win = new("Frame", { Name = "Window", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, math.floor(WIN.y * k)), Size = UDim2.fromOffset(w, h) })
 	local scale = new("UIScale", { Name = "Fit", Scale = k, Parent = win })
 	local lean = math.floor(w * 0.014)
@@ -682,6 +689,36 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 		end)
 	end
 	return { frame = win, page = page, x = x, title = word, scale = scale, w = w - 2 * WIN.side, h = h - WIN.top - WIN.low, free = bw - WIN.out + math.floor(WIN.out * 0.9) }
+end
+
+-- a screen of its own (Goals, Rewards ...): the driving screen goes dark behind it, the window pops in. As `window`,
+-- plus `back`: everything it made (destroy it to close)
+function PackKit.open(parent: Instance, title: string, onClose: () -> (), size: { w: number, h: number }?): any
+	local back = new("Frame", { Name = "Screen", BackgroundColor3 = PackKit.INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, Active = true, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = parent })
+	local win = PackKit.window({ Parent = back }, title, onClose, size)
+	win.back = back
+	if not GuiService.ReducedMotionEnabled then
+		local home = win.frame.Position
+		win.frame.Position = home + UDim2.fromOffset(0, 14)
+		TweenService:Create(win.frame, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = home }):Play()
+	end
+	return win
+end
+
+-- an older card in the window: `card` keeps the card's own coordinates (w x h px, its first content at y = top, what stood
+-- over that is the window's title and the grey line `sub`), drawn as big as the screen allows
+function PackKit.sheet(parent: Instance, title: string, sub: string, w: number, h: number, top: number, onClose: () -> ()): any
+	local y0 = top - 24
+	local up = math.min(if PackKit.phone then 1.06 else 1.7, (WIN.h - WIN.top - 4) / (h - y0))
+	local win = PackKit.open(parent, title, onClose, { w = w * up, h = (h - y0) * up + WIN.top + 4 })
+	local card = new("Frame", { Name = "Card", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, WIN.top - math.floor(y0 * up)), Size = UDim2.fromOffset(math.floor((win.w + 2 * WIN.side) / up), h), ZIndex = 2, Parent = win.frame })
+	new("UIScale", { Scale = up, Parent = card })
+	win.card = card
+	win.sub = PackKit.text(sub, 12, 0, { Name = "Sub", TextColor3 = rgb(190, 196, 210), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, y0 + 1), Size = UDim2.new(1, -40, 0, 18), Parent = card })
+	PackKit.fitLine(win.sub, function()
+		return 15
+	end, 8)
+	return win
 end
 
 -- how far down Roblox's own buttons reach at the top left (0 in a console / hidden top bar)

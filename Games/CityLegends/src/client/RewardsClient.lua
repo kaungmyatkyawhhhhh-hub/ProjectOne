@@ -25,6 +25,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
@@ -181,8 +182,10 @@ local function row(parent: Instance, y: number, h: number, done: boolean): Frame
 	}, { corner(10), stroke(if done then Theme.Money else Theme.Stroke, 1, if done then 0.55 else 0.4) })
 end
 
+local bodyW = 510 -- how wide a page is (the card's own px)
+local BIG = if UI.isTouch then 1.25 else 1
 local function text(parent: Instance, t: string, size: number, color: Color3?, props: { [string]: any }?): TextLabel
-	local base = { Text = t, TextSize = size, Font = Enum.Font.GothamBold, TextColor3 = color or Theme.Text, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, ZIndex = 74, Parent = parent }
+	local base = { Text = t, TextSize = math.floor(size * BIG), Font = Enum.Font.GothamBold, TextColor3 = color or Theme.Text, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, ZIndex = 74, Parent = parent }
 	if props then
 		for k, v in props do
 			base[k] = v
@@ -211,7 +214,7 @@ local function pageDaily(body: Frame): (() -> ())?
 		text(body, "Loading...", 14, Theme.SubText, { Size = UDim2.new(1, 0, 0, 20) })
 		return nil
 	end
-	local w = (body.AbsoluteSize.X > 0 and body.AbsoluteSize.X or 440)
+	local w = bodyW
 	local gap = 6
 	local box = math.floor((w - gap * 6) / 7)
 	for d = 1, 7 do
@@ -541,7 +544,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	end
 	-- where a strip sits so its card i (1-based) is in the middle of the column
 	local function offsetFor(col: Frame, i: number): number
-		local h = col.AbsoluteSize.Y > 0 and col.AbsoluteSize.Y or 330
+		local h = if screen and col.AbsoluteSize.Y > 0 then col.AbsoluteSize.Y * bodyW / math.max(1, body.AbsoluteSize.X) else 330 -- (the card's own px, whatever the window's scale)
 		return h / 2 - ((i - 1) * (CARD_H + CARD_GAP) + CARD_H / 2)
 	end
 	-- fill a strip with random cards, the given prize (if any) at slot `at`; returns the prize card
@@ -768,31 +771,17 @@ function RewardsClient.open(tab: string?)
 		end
 	end
 	screenTab = tab or screenTab
-	local back = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = UI.screen() })
+	-- (24 Dec) the menu's window; the pages keep their own px (a phone's window is wide, so the letters can be bigger)
+	local touch = UI.isTouch
+	local win = Pack.sheet(UI.screen(), "LEGENDS REWARDS", "", if touch then 1060 else 900, 500, 72, closeScreen)
+	local back, f, sub = win.back, win.card, win.sub
 	screen = back
-	local w, h = 700, 500
-	local f = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.04,
-		ZIndex = 71,
-		Parent = back,
-	}, { corner(14), stroke(Theme.Stroke, 1.5, 0.1) })
-	local sc = new("UIScale", { Parent = f })
-	local function fit()
-		local vp = camera.ViewportSize
-		sc.Scale = math.min(1, (vp.X - 24) / w, (vp.Y - 24) / h)
-	end
-	fit()
-	label({ Text = "LEGENDS REWARDS", TextSize = 26, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -260, 0, 30), ZIndex = 72, Parent = f })
-	local sub = label({ Text = "", TextSize = 12, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 44), Size = UDim2.new(1, -260, 0, 16), ZIndex = 72, Parent = f })
-	local x = button("×", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.fromOffset(44, 44), TextSize = 20, ZIndex = 72, Parent = f })
-	x.Activated:Connect(closeScreen)
-	local go = button("WAYPOINT", GOLD, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 12), Size = UDim2.fromOffset(120, 44), TextSize = 14, ZIndex = 72, Parent = f })
-	go.TextColor3 = GOLD
-	go.Activated:Connect(goThere)
+	bodyW = f.Size.X.Offset - 190
+	local go = Pack.button("gold", "WAYPOINT", if touch then 14 else 28, { Name = "Waypoint", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if touch then -56 else -108, 0, if touch then 3 else 16), Size = UDim2.fromOffset(if touch then 110 else 220, if touch then 38 else 70), ZIndex = 3, Parent = win.frame })
+	go.Activated:Connect(function()
+		Audio.click()
+		goThere()
+	end)
 	-- the pages down the left
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(170, 72), Size = UDim2.new(1, -190, 1, -88), ZIndex = 72, Parent = f })
 	local tabButtons: { [string]: TextButton } = {}

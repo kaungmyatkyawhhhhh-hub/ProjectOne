@@ -21,6 +21,7 @@ local Driving = require(script.Parent:WaitForChild("Driving"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
 local kit = UI.kit
@@ -96,15 +97,10 @@ local function sheet(w: number, h: number, titleText: string, subText: string): 
 	sg = gui
 	UI.modalOpen = true
 	Driving.inputEnabled = false
-	local cam = workspace.CurrentCamera
-	local vs = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-	local scale = math.min(1, (vs.X - 24) / w, (vs.Y - 24) / h)
-	new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, Size = UDim2.fromScale(1, 1), Active = true, Parent = gui })
-	local card = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.04, Parent = gui }, { corner(14), stroke(Theme.Stroke, 1.5, 0.3), new("UIScale", { Scale = scale }) })
-	label({ Text = titleText, Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = Theme.Accent2, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 12), Size = UDim2.new(1, -90, 0, 28), Parent = card })
-	local sub = label({ Text = subText, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 40), Size = UDim2.new(1, -90, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
-	local x = button("X", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.fromOffset(40, 40), Parent = card })
-	x.Activated:Connect(close)
+	-- (24 Dec) the menu's window round the same card
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local win = Pack.sheet(gui, titleText, subText, w, h, 70, close)
+	local card, sub = win.card, win.sub
 	local keys: RBXScriptConnection
 	keys = game:GetService("UserInputService").InputBegan:Connect(function(input)
 		if sg ~= gui then

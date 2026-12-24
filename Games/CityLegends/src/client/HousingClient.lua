@@ -22,6 +22,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 local HouseBuilder = require(Shared:WaitForChild("HouseBuilder"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
 local Driving = require(script.Parent:WaitForChild("Driving"))
 
@@ -176,32 +177,11 @@ end
 -- a centred panel (phone first: never wider than the screen, buttons 44 px or more)
 local function panel(title: string, sub: string, w: number, h: number): (Frame, Frame)
 	close()
-	local root = UI.screen()
-	local back = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = root })
-	screen = back
-	local f = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.04,
-		ZIndex = 71,
-		Parent = back,
-	}, { corner(14), stroke(Theme.Stroke, 1.5, 0.1), new("UISizeConstraint", { MaxSize = Vector2.new(w, h) }) })
-	-- fits a phone: the panel shrinks to the screen with a margin
-	local function fit()
-		local vp = camera.ViewportSize
-		local s = math.min(1, (vp.X - 24) / w, (vp.Y - 24) / h)
-		local sc = f:FindFirstChildOfClass("UIScale") or new("UIScale", { Parent = f })
-		sc.Scale = s
-	end
-	fit()
-	label({ Text = title, TextSize = 26, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -90, 0, 30), ZIndex = 72, Parent = f })
-	label({ Text = sub, TextSize = 13, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 46), Size = UDim2.new(1, -90, 0, 16), ZIndex = 72, Parent = f })
-	local x = button("×", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.fromOffset(44, 44), TextSize = 20, ZIndex = 72, Parent = f })
-	x.Activated:Connect(close)
-	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 72), Size = UDim2.new(1, -40, 1, -88), ZIndex = 72, Parent = f })
-	return f, body
+	-- (24 Dec) the menu's window round the same card
+	local win = Pack.sheet(UI.screen(), title, sub, w, h, 72, close)
+	screen = win.back
+	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 72), Size = UDim2.new(1, -40, 1, -88), ZIndex = 72, Parent = win.card })
+	return win.frame, body
 end
 
 local function chip(parent: Instance, tier: number, x: number, y: number): TextLabel
@@ -462,7 +442,9 @@ function HousingClient.openCatalog(focus: string?)
 	tab("LOW", 0)
 	tab("MID", 1)
 	tab("HIGH", 2)
-	tabButtons.ALL.TextColor3 = Theme.Accent
+	for t, tb in tabButtons do
+		tb.TextColor3 = if t == "ALL" then Theme.Accent else Theme.SubText
+	end
 	local sortBtn = button("SORT: PRICE", Theme.Accent2, { Size = UDim2.fromOffset(if compact then 96 else 130, 44), TextSize = 12, ZIndex = 72, Parent = tabs })
 	sortBtn.Activated:Connect(function()
 		sortBy = if sortBy == "price" then "garage" else "price"

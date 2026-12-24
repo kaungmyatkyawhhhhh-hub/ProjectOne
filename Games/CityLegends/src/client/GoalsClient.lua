@@ -5,7 +5,7 @@
 	  * the GOALS screen (the GOALS side button): PATH (every goal), DAILY (today's 3 tasks and
 	    when new ones come), STREAK (the 7 days, CLAIM)
 	  * a popup and a sound when a goal or task is done
-	Same look as the other screens (UI.kit).
+	The screen is the menu's window (PackKit.open, 24 Dec).
 ]]
 
 local Players = game:GetService("Players")
@@ -21,10 +21,9 @@ local Pack = require(script.Parent:WaitForChild("PackKit"))
 local GoalsClient = {}
 
 local player = Players.LocalPlayer
-local camera = workspace.CurrentCamera
 local Theme = Config.Theme
 local kit = UI.kit
-local new, label, button, corner, stroke = kit.new, kit.label, kit.button, kit.corner, kit.stroke
+local new = kit.new
 
 local GOLD = Theme.Accent2
 local call: RemoteFunction? = nil
@@ -138,115 +137,117 @@ local function closeScreen()
 	refreshScreen = nil
 end
 
-local function row(parent: Instance, y: number, h: number, done: boolean): Frame
-	return new("Frame", {
-		Position = UDim2.fromOffset(0, y),
-		Size = UDim2.new(1, -8, 0, h),
-		BackgroundColor3 = if done then Theme.Background else Theme.PanelLight,
-		BackgroundTransparency = if done then 0.4 else 0.1,
-		ZIndex = 73,
-		Parent = parent,
-	}, { corner(10), stroke(if done then Theme.Money else Theme.Stroke, 1, if done then 0.55 else 0.4) })
+-- phones are drawn at 390 high, PC at 900 (as the menu's pages)
+local function q(pc: number, ph: number): number
+	return if Pack.phone then ph else pc
+end
+local LEFT, RIGHT, CENTER = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
+
+local function pays(g: any): string
+	return if g.pts then "+" .. g.pts .. " PTS" else "+" .. UI.formatCash(g.cash)
 end
 
-local function bar(parent: Instance, k: number, color: Color3, props: { [string]: any })
-	local back = new("Frame", props, { corner(3) })
-	back.BackgroundColor3 = Theme.Stroke
-	back.BorderSizePixel = 0
-	back.ZIndex = 74
-	back.Parent = parent
-	new("Frame", { Size = UDim2.fromScale(math.clamp(k, 0, 1), 1), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 75, Parent = back }, { corner(3) })
+local function bar(parent: Instance, k: number, props: { [string]: any })
+	local f, fill = Pack.bar(props, q(4, 2))
+	fill.Size = UDim2.fromScale(math.clamp(k, 0, 1), 1)
+	f.Parent = parent
 end
 
-local function buildPath(body: Frame, items: { any }?)
-	local st = state :: any
-	local entries = items or st.path
+-- PATH (and the GG quest): two goals side by side; done ones are dim with a tick, the next one has a gold edge
+local function buildPath(win: any, body: Frame, items: { any }?)
+	local entries = items or (state :: any).path
+	local gap, h = q(14, 7), q(112, 58)
 	local list = new("ScrollingFrame", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = Theme.Stroke,
-		CanvasSize = UDim2.fromOffset(0, #entries * 56),
-		ZIndex = 72,
+		ScrollBarThickness = q(10, 5),
+		ScrollBarImageColor3 = Pack.GOLD,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.fromOffset(0, math.ceil(#entries / 2) * (h + gap) - gap),
 		Parent = body,
 	})
-	local firstOpen: number? = nil
+	local nextOne: number? = nil
 	for i, g in entries do
-		local r = row(list, (i - 1) * 56, 50, g.done)
-		local mark = label({ Text = if g.done then "✓" else tostring(i), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = if g.done then Theme.Money else GOLD, Position = UDim2.fromOffset(8, 0), Size = UDim2.fromOffset(30, 50), ZIndex = 74, Parent = r })
-		mark.TextTransparency = 0
-		label({ Text = g.text, TextSize = 14, Font = Enum.Font.GothamBold, TextColor3 = if g.done then Theme.SubText else Theme.Text, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(44, 7), Size = UDim2.new(1, -160, 0, 18), ZIndex = 74, Parent = r })
-		if not g.done then
-			bar(r, if g.need > 0 then g.have / g.need else 0, GOLD, { Position = UDim2.fromOffset(44, 32), Size = UDim2.new(1, -230, 0, 5) })
-			label({ Text = count(g.have, g.need), TextSize = 11, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -116, 0, 26), Size = UDim2.fromOffset(70, 16), ZIndex = 74, Parent = r })
-			firstOpen = firstOpen or i
+		local col, r = (i - 1) % 2, (i - 1) // 2
+		local cell = new("Frame", { Name = "Goal" .. i, BackgroundTransparency = 1, Position = UDim2.new(col / 2, if col == 1 then -q(4, 2) else 0, 0, r * (h + gap)), Size = UDim2.new(0.5, -gap / 2 - q(8, 4), 0, h), Parent = list })
+		local isNext = not g.done and not nextOne
+		if isNext then
+			nextOne = r
 		end
-		label({ Text = if g.pts then "+" .. g.pts .. " PTS" else "+" .. UI.formatCash(g.cash), TextSize = 14, Font = Enum.Font.GothamBlack, TextColor3 = if g.done then Theme.SubText else Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(100, 20), ZIndex = 74, Parent = r })
+		Pack.piece(if isNext then "dark" else "tile", nil, { Size = UDim2.fromScale(1, 1), ImageTransparency = if g.done then 0.45 else 0, Parent = cell })
+		if isNext then
+			new("Frame", { Name = "Next", BackgroundColor3 = Pack.GOLD, BorderSizePixel = 0, Position = UDim2.fromOffset(q(5, 2.5), q(5, 2.5)), Size = UDim2.new(0, q(10, 5), 1, -q(10, 5)), ZIndex = 2, Parent = cell })
+		end
+		local dim = if g.done then 0.35 else 0
+		local x = q(84, 40)
+		Pack.text(if g.done then "✓" else tostring(i), q(34, 17), q(7, 4), { TextColor3 = if g.done then Pack.MONEY else Pack.GOLD, Position = UDim2.fromOffset(q(14, 7), 0), Size = UDim2.new(0, x - q(20, 10), 1, 0), ZIndex = 3, Parent = cell })
+		local words = Pack.text(g.text, q(26, 14), 0, { TextTransparency = dim, TextXAlignment = LEFT, Position = UDim2.fromOffset(x, q(14, 7)), Size = UDim2.new(1, -x - q(16, 8), 0, q(34, 18)), ZIndex = 3, Parent = cell })
+		Pack.fitLine(words, function()
+			return Pack.textSize(q(26, 14))
+		end, q(16, 10))
+		local low = q(62, 32)
+		if not g.done then
+			bar(cell, if g.need > 0 then g.have / g.need else 0, { Position = UDim2.fromOffset(x, low + q(8, 4)), Size = UDim2.new(1, -x - q(300, 158), 0, q(16, 8)), ZIndex = 3 })
+			Pack.text(count(g.have, g.need), q(22, 12), 0, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(150, 78), 0, low), Size = UDim2.fromOffset(q(134, 70), q(32, 16)), ZIndex = 3, Parent = cell })
+		end
+		Pack.text(pays(g), q(26, 14), if g.done then 0 else q(6, 3.4), { TextTransparency = dim, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 9), 0, low), Size = UDim2.fromOffset(q(134, 74), q(32, 16)), ZIndex = 3, Parent = cell })
 	end
-	-- show the next goal near the top
-	if firstOpen then
-		list.CanvasPosition = Vector2.new(0, math.max(0, (firstOpen - 2) * 56))
+	-- the next goal's row near the top (CanvasPosition counts screen px)
+	if nextOne then
+		list.CanvasPosition = Vector2.new(0, math.max(0, nextOne - 1) * (h + gap) * win.scale.Scale)
 	end
 end
 
+-- today's three tasks: three tall cards
+local DAILY_LOOK = { "amber", "blue", "violet" }
 local function buildDaily(body: Frame)
-	local st = state :: any
-	local resetLabel = label({ Text = "", TextSize = 13, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 18), ZIndex = 73, Parent = body })
-	for i, t in st.tasks do
-		local r = row(body, 26 + (i - 1) * 84, 76, t.done)
-		label({ Text = t.text, TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = if t.done then Theme.SubText else Theme.Text, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(16, 12), Size = UDim2.new(1, -150, 0, 20), ZIndex = 74, Parent = r })
-		bar(r, if t.need > 0 then t.have / t.need else 0, if t.done then Theme.Money else Theme.Accent, { Position = UDim2.fromOffset(16, 46), Size = UDim2.new(1, -170, 0, 7) })
-		label({ Text = if t.done then "DONE" else count(t.have, t.need), TextSize = 12, Font = Enum.Font.GothamBold, TextColor3 = if t.done then Theme.Money else Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -60, 0, 40), Size = UDim2.fromOffset(90, 18), ZIndex = 74, Parent = r })
-		label({ Text = "+" .. UI.formatCash(t.cash), TextSize = 16, Font = Enum.Font.GothamBlack, TextColor3 = if t.done then Theme.SubText else Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 12), Size = UDim2.fromOffset(110, 20), ZIndex = 74, Parent = r })
+	local gap = q(18, 9)
+	local tasks = (state :: any).tasks
+	for i, t in tasks do
+		local n = #tasks
+		local c = Pack.card(Pack.LOOK[if t.done then "green" else DAILY_LOOK[(i - 1) % 3 + 1]], { Name = "Task" .. i, Position = UDim2.new((i - 1) / n, (i - 1) * gap / n, 0, 0), Size = UDim2.new(1 / n, -(n - 1) * gap / n, 1, 0), Parent = body })
+		Pack.icon(if t.done then "star" else "flag", q(150, 62), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(30, 10)), ZIndex = 3, Parent = c })
+		Pack.text(t.text, q(32, 16.5), q(8, 4.4), { TextWrapped = true, Position = UDim2.fromOffset(q(20, 9), q(200, 78)), Size = UDim2.new(1, -q(40, 18), 0, q(130, 62)), ZIndex = 3, Parent = c })
+		bar(c, if t.need > 0 then t.have / t.need else 0, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(28, 14), 1, -q(128, 62)), Size = UDim2.new(1, -q(56, 28), 0, q(22, 11)), ZIndex = 3 })
+		Pack.text(if t.done then "DONE" else count(t.have, t.need), q(26, 14), q(7, 3.8), { TextColor3 = if t.done then Pack.MONEY else Pack.WHITE, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(156, 76)), Size = UDim2.new(1, 0, 0, q(34, 18)), ZIndex = 3, Parent = c })
+		Pack.text("+" .. UI.formatCash(t.cash), q(44, 23), q(10, 5.6), { TextColor3 = Pack.MONEY, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(38, 18)), Size = UDim2.new(1, 0, 0, q(60, 30)), ZIndex = 3, Parent = c })
 	end
-	local function tick()
-		resetLabel.Text = "NEW TASKS IN " .. clock((st.tasksIn or 0) - (os.clock() - stateAt))
-	end
-	tick()
-	return tick
 end
 
-local function buildStreak(body: Frame)
-	local st = state :: any
-	local s = st.streak
-	local w = (body.AbsoluteSize.X > 0 and body.AbsoluteSize.X or 480)
-	local gap = 8
-	local box = math.floor((w - gap * 6) / 7)
+-- the seven days and CLAIM. Returns what keeps its countdown right
+local function buildStreak(body: Frame): () -> ()
+	local s = (state :: any).streak
+	local gap, btnH = q(14, 7), q(92, 48)
+	local days = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -btnH - q(76, 38)), Parent = body })
 	for d = 1, 7 do
 		local reward = s.rewards[d]
-		local isNext = d == s.day
-		local past = d < s.day
-		local f = new("Frame", {
-			Position = UDim2.fromOffset((d - 1) * (box + gap), 10),
-			Size = UDim2.fromOffset(box, 120),
-			BackgroundColor3 = if isNext then GOLD:Lerp(Theme.Panel, 0.78) else Theme.PanelLight,
-			BackgroundTransparency = if past then 0.5 else 0.08,
-			ZIndex = 73,
-			Parent = body,
-		}, { corner(10), stroke(if isNext then GOLD elseif past then Theme.Money else Theme.Stroke, if isNext then 2 else 1, if past then 0.5 else 0.2) })
-		label({ Text = "DAY " .. d, TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = if isNext then GOLD else Theme.SubText, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 14), ZIndex = 74, Parent = f })
-		local area = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 50), ZIndex = 74, Parent = f })
-		kit.icon(if reward == "car" then "car" else "gift", area, math.min(40, box - 16), if past then Theme.Money elseif reward == "car" then GOLD else Theme.Text)
-		label({ Text = if reward == "car" then "FREE CAR" else UI.formatCash(reward :: number), TextSize = if box < 60 then 10 else 12, Font = Enum.Font.GothamBlack, TextColor3 = if reward == "car" then GOLD else Theme.Money, Position = UDim2.new(0, 2, 1, -32), Size = UDim2.new(1, -4, 0, 16), TextScaled = box < 60, ZIndex = 74, Parent = f })
-		if past then
-			label({ Text = "✓", TextSize = 14, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 4), Size = UDim2.fromOffset(16, 16), ZIndex = 75, Parent = f })
-		end
+		local isNext, past, car = d == s.day, d < s.day, reward == "car"
+		local c = Pack.card(Pack.LOOK[if past then "green" elseif isNext then "gold" elseif car then "red" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
+		Pack.text("DAY " .. d, q(28, 15), q(7, 4), { Position = UDim2.fromOffset(0, q(18, 8)), Size = UDim2.new(1, 0, 0, q(36, 19)), ZIndex = 3, Parent = c })
+		Pack.icon(if car then "cars" else "gift", q(104, 50), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), ImageTransparency = if past then 0.4 else 0, ZIndex = 3, Parent = c })
+		local pay = Pack.text(if past then "✓" elseif car then "FREE CAR" else UI.formatCash(reward :: number), q(28, 15), q(7, 4), { TextColor3 = if car and not past then Pack.WHITE else Pack.MONEY, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 8)), Size = UDim2.new(1, -q(16, 8), 0, q(36, 19)), ZIndex = 3, Parent = c })
+		Pack.fitLine(pay, function()
+			return Pack.textSize(q(28, 15))
+		end, q(16, 9))
 	end
-	label({ Text = "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", TextSize = 13, TextColor3 = Theme.SubText, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(0, 142), Size = UDim2.new(1, 0, 0, 40), ZIndex = 73, Parent = body })
-	local claim = button("CLAIM", Theme.Money, { Position = UDim2.new(0, 0, 1, -54), Size = UDim2.new(1, 0, 0, 50), TextSize = 20, ZIndex = 74, Parent = body })
+	Pack.text("Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), 0, { TextWrapped = true, TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -btnH - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)), Parent = body })
+	local claim, word = Pack.button("green", "", q(38, 20), { Name = "Claim", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(0.6, 0, 0, btnH), Parent = body })
+	local ink = word:FindFirstChildOfClass("UIStroke")
 	local busy = false
+	local look = "green"
 	local function tick()
 		local left = (s.readyIn or 0) - (os.clock() - stateAt)
-		if busy then
-			claim.Text = "..."
-		elseif left > 0 then
-			claim.Text = "DAY " .. s.day .. " READY IN " .. clock(left)
-			claim.TextColor3 = Theme.SubText
-		else
-			claim.Text = "CLAIM DAY " .. s.day
-			claim.TextColor3 = Theme.Money
+		local now = if left > 0 or busy then "dark" else "green"
+		if now ~= look then
+			look = now
+			Pack.paint(claim, now)
+			word.TextColor3 = if now == "dark" then Theme.SubText else Pack.WHITE
+			if ink then
+				ink.Enabled = now == "green"
+			end
 		end
+		word.Text = if busy then "..." elseif left > 0 then "DAY " .. s.day .. " READY IN " .. clock(left) else "CLAIM DAY " .. s.day
 	end
 	claim.Activated:Connect(function()
 		if busy or (s.readyIn or 0) - (os.clock() - stateAt) > 0 then
@@ -279,30 +280,10 @@ function GoalsClient.open(tab: string?)
 		end
 	end
 	screenTab = tab or screenTab
-	local root = UI.screen()
-	local back = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = root })
+	local win = Pack.open(UI.screen(), "GOALS", closeScreen)
+	local back = win.back
 	screen = back
-	-- (19 Nov, owner: mobile) shorter on a phone (the list scrolls), so it's drawn ~20% bigger there
-	local w, h = 560, if UI.isTouch then 380 else 470
-	local f = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.04,
-		ZIndex = 71,
-		Parent = back,
-	}, { corner(14), stroke(Theme.Stroke, 1.5, 0.1) })
-	local sc = new("UIScale", { Parent = f })
-	local function fit()
-		local vp = camera.ViewportSize
-		sc.Scale = math.min(1, (vp.X - 24) / w, (vp.Y - 24) / h)
-	end
-	fit()
-	label({ Text = "GOALS", TextSize = 26, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -90, 0, 30), ZIndex = 72, Parent = f })
-	local x = button("×", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.fromOffset(44, 44), TextSize = 20, ZIndex = 72, Parent = f })
-	x.Activated:Connect(closeScreen)
-	-- tabs
+	-- the tabs, beside the title
 	local tabs = { { "path", "PATH" }, { "daily", "DAILY" }, { "streak", "STREAK" } }
 	-- (2026-11-17) the GG Quest's tab while GG Gaming Fest is live
 	if (state :: any).gg then
@@ -310,39 +291,49 @@ function GoalsClient.open(tab: string?)
 	elseif screenTab == "gg" then
 		screenTab = "path"
 	end
-	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 110), Size = UDim2.new(1, -40, 1, -126), ZIndex = 72, Parent = f })
-	local tabButtons: { [string]: TextButton } = {}
+	local gap = q(12, 6)
+	local free = win.frame.Size.X.Offset - win.free - q(100, 52)
+	local tw = math.min(q(190, 96), math.floor(free / #tabs) - gap)
+	local buttons: { [string]: { any } } = {}
 	local ticker: (() -> ())? = nil
+	local info = Pack.text("", q(26, 13), 0, { Name = "Info", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 11)), Size = UDim2.fromOffset(free - #tabs * (tw + gap) - q(10, 5), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	Pack.fitLine(info, function()
+		return Pack.textSize(q(26, 13))
+	end, q(18, 9))
 	local function show(which: string)
 		screenTab = which
-		for id, b in tabButtons do
-			b.TextColor3 = if id == which then GOLD else Theme.SubText
-			b.BackgroundColor3 = if id == which then GOLD:Lerp(Theme.PanelLight, 0.82) else Theme.PanelLight
+		for id, b in buttons do
+			Pack.paint(b[1], if id == which then "gold" else "dark")
+			b[2].TextColor3 = if id == which then Pack.ON_GOLD else Pack.WHITE
 		end
-		body:ClearAllChildren()
+		win.page:ClearAllChildren()
 		ticker = nil
 		local st = state :: any
+		local note = ""
 		if which == "path" then
-			buildPath(body)
+			buildPath(win, win.page)
+			note = string.format("LEGENDS PATH: %d OF %d DONE", st.done, st.total)
 		elseif which == "gg" and st.gg then
-			buildPath(body, st.gg.list)
+			buildPath(win, win.page, st.gg.list)
+			note = st.gg.pts .. " PTS"
 		elseif which == "daily" then
-			ticker = buildDaily(body)
+			buildDaily(win.page)
+			ticker = function()
+				info.Text = "NEW TASKS IN " .. clock((st.tasksIn or 0) - (os.clock() - stateAt))
+			end
 		else
-			ticker = buildStreak(body)
+			ticker = buildStreak(win.page)
 		end
-		local sub = f:FindFirstChild("Sub") :: TextLabel?
-		if sub then
-			sub.Text = if which == "gg" and st.gg then string.format("GG GAMING FEST · 21-22 NOV · YANGON CONVENTION CENTRE · %d PTS", st.gg.pts)
-				elseif which == "path" then string.format("LEGENDS PATH: %d OF %d DONE", st.done, st.total) elseif which == "daily" then "3 NEW TASKS EVERY DAY" else "DAILY STREAK"
+		info.Text = note
+		if ticker then
+			ticker()
 		end
 	end
-	label({ Name = "Sub", Text = "", TextSize = 13, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(20, 46), Size = UDim2.new(1, -90, 0, 16), ZIndex = 72, Parent = f })
 	for i, t in tabs do
-		local n = #tabs
-		local b = button(t[2], GOLD, { Position = UDim2.new((i - 1) / n, 20 - (i - 1) * 40 / n, 0, 62), Size = UDim2.new(1 / n, -40 / n - 6, 0, 40), TextSize = 15, ZIndex = 72, Parent = f })
-		tabButtons[t[1]] = b
+		local b, word = Pack.button("dark", t[2], q(28, 14), { Name = "Tab_" .. t[1], Position = UDim2.fromOffset(win.free + (i - 1) * (tw + gap), q(16, 3)), Size = UDim2.fromOffset(tw, q(70, 38)), ZIndex = 3, Parent = win.frame })
+		buttons[t[1]] = { b, word }
 		b.Activated:Connect(function()
+			Audio.click()
 			show(t[1])
 		end)
 	end
