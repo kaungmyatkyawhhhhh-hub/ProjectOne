@@ -1596,9 +1596,6 @@ local TAIL_DIM_SOLID = Color3.fromRGB(104, 0, 5)
 -- the headlights' (CarLamps.makeHalos): faint with the lights on, strong when braking
 local tailHalo: { [BasePart]: ImageLabel } = setmetatable({}, { __mode = "k" }) :: any
 local function haloFor(t: BasePart): ImageLabel?
-	if t:GetAttribute("SrcName") == "LampFx_TailC" then
-		return nil -- (one shell over both lamps: its middle is the number plate)
-	end
 	local have = tailHalo[t]
 	if have then
 		return if have.Parent then have else nil

@@ -1436,7 +1436,7 @@ def carry(uv):
     for y in (.722, .800):
         c.shape("fr", [(0, y), (.345, y), (.345, y + .018), (0, y + .018)], tile="rubber")
     c.gap(["fr", "fr", "fr"], [(0, .905), (.385, .905), (.400, .895)], w=.012)
-    c.gap(["fr", "sd"], [(0, .606), (af + .33, .606)], w=.012)
+    c.gap(["fr", "sd"], [(0, .606), (3.116, .606)], w=.012)
     c.gap(["fr", "fr"], [(.555, .965), (.625, 1.030)], w=.012)
     # glass
     c.shape("fr", [(0, 1.042), (.650, 1.042), (.560, 1.605), (0, 1.612)], r=[0, .04, .06, 0], tile="ws_carry", depth=-.016)
@@ -1874,7 +1874,7 @@ def render(views):
                     ca.data[li].color = [lin(q["C"][i][c] * 255) * tint[c] for c in range(3)] + [1]
                 mat = bpy.data.materials.new(tag + key + pn)
                 mat.use_nodes = True
-                mat.use_backface_culling = True
+                mat.use_backface_culling = tag == "new"  # (the old set's end faces look inwards: drawn from both sides here, or it would be hollow)
                 mat.shadow_method = "OPAQUE"
                 nn = mat.node_tree
                 bs = next(n for n in nn.nodes if n.type == "BSDF_PRINCIPLED")
@@ -1952,6 +1952,10 @@ def view_list(which=None):
         V.append(dict(name=f"new_{key}_left34", set="new", show=sh, cam=(-d * .80, d * .84, h), look=(0, 0, z * .9), res=(960, 600), fov=40))
         V.append(dict(name=f"new_{key}_front", set="new", show=sh, cam=(0, 80, z), look=(0, 0, z), res=(600, 600), ortho=8.2 if L < 20 else 11))
         V.append(dict(name=f"new_{key}_back", set="new", show=sh, cam=(0, -80, z), look=(0, 0, z), res=(600, 600), ortho=8.2 if L < 20 else 11))
+        c = L * .42  # close-ups: this is where a cheap edge shows
+        for n, a, b in (("closefront", (c * .55, L / 2 + c * .75, 3.6), (0.6, L / 2 - 1.4, 1.9)), ("closerear", (c * .55, -L / 2 - c * .75, 3.6), (0.6, -L / 2 + 1.4, 2.2)),
+                        ("closeside", (c * 1.15, 0, 3.2), (0, 0, 2.4)), ("above", (5.5, L * .55, z * 2 + L * .42), (0, 0, z * 1.4))):
+            V.append(dict(name=f"new_{key}_{n}", set="new", show=sh, cam=a, look=b, res=(1100, 760), fov=46))
         for dist in (15, 30, 60):  # driver's eye (3.9 studs up), the game camera's 70 degrees
             for st in ("old", "new"):
                 V.append(dict(name=f"{st}_{key}_drive{dist}", set=st, show=[(st, key, 0, 0, 0)], cam=(-6, -L / 2 - dist, 3.9), look=(0.5, 0, 2.6), res=(1280, 720), fov=70))
