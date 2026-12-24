@@ -175,9 +175,9 @@ function B.templates()
 	return "templates in"
 end
 
-local function placedList()
+local function placedList(only)
 	local list = {}
-	for _, root in { workspace, SS:FindFirstChild("GreenEdgeKit") } do
+	for _, root in if only then { only } else { workspace, SS:FindFirstChild("GreenEdgeKit") } do
 		for _, d in root:GetDescendants() do
 			if d:IsA("Model") and (d.Name == "RainTree" or d.Name == "FlameTree") and d:FindFirstChild("Tree") then
 				table.insert(list, d)
@@ -187,9 +187,12 @@ local function placedList()
 	return list
 end
 
-function B.placed()
+function B.placed(only, most) -- (a folder and a number: only a few, to try it)
 	local n = {}
-	for i, m in placedList() do
+	for i, m in placedList(only) do
+		if most and i > most then
+			break
+		end
 		local o = m.Tree
 		if not o:GetAttribute("Shape") then
 			local s = o.Size.Y / (B.OLD.nearS.Y * B.OLD.F)
@@ -229,7 +232,7 @@ function B.placed()
 	return "placed: " .. table.concat(t, ", ")
 end
 
-function B.far()
+function B.far(only, most)
 	local kit, isNew = {}, {}
 	for _, sh in B.SHAPES do
 		local q = farPart(sh)
@@ -239,7 +242,10 @@ function B.far()
 		isNew[q.MeshId] = true
 	end
 	local n, k = 0, 0
-	for _, q in workspace.Yangon1to1.Green.Far:GetDescendants() do
+	for _, q in (only or workspace.Yangon1to1.Green.Far):GetDescendants() do
+		if most and n >= most then
+			break
+		end
 		if q.Name == "OKF_ot1far" and q:IsA("MeshPart") and not isNew[q.MeshId] then
 			if n == 0 then
 				keep("Far"):SetAttribute("DoubleSided", q.DoubleSided)

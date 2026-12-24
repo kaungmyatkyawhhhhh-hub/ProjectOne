@@ -16,7 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
-local Driving = require(script.Parent:WaitForChild("Driving"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local GoalsClient = {}
 
@@ -24,7 +24,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local Theme = Config.Theme
 local kit = UI.kit
-local new, label, button, corner, stroke, tween = kit.new, kit.label, kit.button, kit.corner, kit.stroke, kit.tween
+local new, label, button, corner, stroke = kit.new, kit.label, kit.button, kit.corner, kit.stroke
 
 local GOLD = Theme.Accent2
 local call: RemoteFunction? = nil
@@ -32,9 +32,7 @@ local state: { [string]: any }? = nil
 local stateAt = 0 -- os.clock() when the state came (for the countdowns)
 
 local tracker: TextButton? = nil
-local trackerTitle: TextLabel? = nil
 local trackerText: TextLabel? = nil
-local trackerFill: Frame? = nil
 local trackerSub: TextLabel? = nil
 
 local screen: Frame? = nil
@@ -67,60 +65,36 @@ local function invoke(what: string): any
 end
 
 ---------------------------------------------------------------------
--- The HUD tracker (under the minimap; on a phone left of it, and only on foot)
+-- The HUD tracker: the next goal as plain outlined words under the round map, what it pays under them
+-- (24 Dec, the approved drawing; the path's number and bar are on the Goals screen)
 ---------------------------------------------------------------------
-local function placeTracker()
-	local t = tracker
-	if not t then
-		return
-	end
-	-- (2026-11-04) on a phone left of the minimap and the GET OUT pill, under the level bar: under the
-	-- streak card this button sat on GAS, BRAKE and Roblox's jump button, and a press opened GOALS
-	if UI.isTouch then
-		t.Position = UDim2.new(1, -154, 0, 52)
-		return
-	end
-	local map = player.PlayerGui:FindFirstChild("Minimap")
-	local bottom = if map then map:GetAttribute("Bottom") else nil
-	local top = (if type(bottom) == "number" then bottom else 190) + 10
-	t.Position = UDim2.new(1, -14, 0, top)
+local LINE = if UI.isTouch then 18 else 32 -- one line of the goal's words (drawing px)
+
+-- the reward stands right under the last line of the words
+local function placeReward()
+	local text, sub, t = trackerText :: TextLabel, trackerSub :: TextLabel, tracker :: TextButton
+	local two = text.AbsoluteSize.Y > 0 and text.TextBounds.Y > text.AbsoluteSize.Y * 0.62
+	local y = (if two then 2 else 1) * LINE + (if UI.isTouch then 2 else 4)
+	sub.Position = UDim2.fromOffset(0, y)
+	t.Size = UDim2.new(1, 0, 0, y + (if UI.isTouch then 22 else 38))
 end
 
 local function buildTracker()
-	local hud = UI.screen():FindFirstChild("HUD")
-	if not hud then
+	local stack = UI.rightStack()
+	if not stack then
 		return
 	end
-	local w = if UI.isTouch then 196 else 248
-	local h = if UI.isTouch then 54 else 64
-	local t: TextButton = new("TextButton", {
-		Name = "GoalTracker",
-		AutoButtonColor = false,
-		Text = "",
-		AnchorPoint = Vector2.new(1, 0),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.12,
-		Parent = hud,
-	}, { corner(12), stroke(GOLD, 1.2, 0.45) })
+	local touch = UI.isTouch
+	local t: TextButton = new("TextButton", { Name = "GoalTracker", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 60), Parent = stack })
 	tracker = t
-	trackerTitle = label({ Text = "LEGENDS PATH", TextSize = if UI.isTouch then 10 else 11, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -24, 0, 13), Parent = t })
-	trackerText = label({ Text = "", TextSize = if UI.isTouch then 12 else 14, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(12, if UI.isTouch then 19 else 21), Size = UDim2.new(1, -24, 0, 17), Parent = t })
-	local back = new("Frame", { Position = UDim2.new(0, 12, 1, -12), Size = UDim2.new(0.5, -12, 0, 4), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = t }, { corner(2) })
-	trackerFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BorderSizePixel = 0, Parent = back }, { corner(2) })
-	trackerSub = label({ Text = "", TextSize = if UI.isTouch then 10 else 11, Font = Enum.Font.GothamBold, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -5), Size = UDim2.new(0.5, -8, 0, 13), Parent = t })
+	local words = Pack.text("", if touch then 14 else 26, if touch then 3.6 else 6, { Name = "Goal", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, LINE * 2 + 2), Parent = t })
+	trackerText = words
+	trackerSub = Pack.text("", if touch then 16 else 30, if touch then 4.5 else 7, { Name = "Pays", RichText = true, TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, 0, 0, if touch then 20 else 36), Parent = t })
+	words:GetPropertyChangedSignal("TextBounds"):Connect(placeReward)
+	placeReward()
 	t.Activated:Connect(function()
 		Audio.click()
 		GoalsClient.open(if state and (state :: any).gg then "gg" else "path")
-	end)
-	placeTracker()
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeTracker)
-	task.spawn(function()
-		local map = player.PlayerGui:WaitForChild("Minimap", 60)
-		if map then
-			placeTracker()
-			map:GetAttributeChangedSignal("Bottom"):Connect(placeTracker)
-		end
 	end)
 end
 
@@ -129,31 +103,27 @@ local function refreshTracker()
 	if not (tracker and st) then
 		return
 	end
-	local nxt = st.next
-	local title, text, fill, sub = trackerTitle :: TextLabel, trackerText :: TextLabel, trackerFill :: Frame, trackerSub :: TextLabel
-	title.Text = string.format("LEGENDS PATH  %d/%d", st.done or 0, st.total or 0)
+	local text, sub = trackerText :: TextLabel, trackerSub :: TextLabel
+	-- (how far you are, white, only when there is something to count; then what it pays, green)
+	local function show(words: string, have: number, need: number, pays: string)
+		text.Text = words
+		sub.Text = (if need > 1 then '<font color="#ffffff">' .. count(have, need) .. "</font>   " else "") .. pays
+	end
 	-- (2026-11-17) while GG Gaming Fest is live and its quest isn't done, the tracker shows the next quest step
 	local gg = st.gg
 	if gg and gg.done < gg.total then
 		for _, step in gg.list do
 			if not step.done then
-				title.Text = string.format("GG QUEST  %d/%d", gg.done, gg.total)
-				text.Text = step.text
-				tween(fill, 0.3, { Size = UDim2.fromScale(if step.need > 0 then math.clamp(step.have / step.need, 0, 1) else 0, 1) })
-				sub.Text = count(step.have, step.need) .. "   +" .. step.pts .. " PTS"
+				show(step.text, step.have, step.need, "+" .. step.pts .. " PTS")
 				return
 			end
 		end
 	end
+	local nxt = st.next
 	if nxt then
-		text.Text = nxt.text
-		local k = if nxt.need > 0 then math.clamp(nxt.have / nxt.need, 0, 1) else 0
-		tween(fill, 0.3, { Size = UDim2.fromScale(k, 1) })
-		sub.Text = count(nxt.have, nxt.need) .. "   +" .. UI.formatCash(nxt.cash)
+		show(nxt.text, nxt.have, nxt.need, "+" .. UI.formatCash(nxt.cash))
 	else
-		text.Text = "Every goal done: a true legend"
-		fill.Size = UDim2.fromScale(1, 1)
-		sub.Text = ""
+		show("Every goal done: a true legend", 0, 0, "")
 	end
 end
 
@@ -473,8 +443,8 @@ function GoalsClient.init()
 			local hudGui = player.PlayerGui:FindFirstChild("ActivitiesHUD")
 			local card = hudGui and hudGui:FindFirstChild("RunCard")
 			if t then
-				-- (2026-11-04) on a phone not while driving: there it would cover the combo
-				t.Visible = not (card and (card :: Frame).Visible) and not (UI.isTouch and Driving.isDriving()) and not UI.hudGoalsOff
+				-- (24 Dec) in the car on a phone too: it is only words now, right under the map
+				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff
 			end
 		end
 	end)

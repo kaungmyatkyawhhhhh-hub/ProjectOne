@@ -1,8 +1,8 @@
 --[[
 	RewardsClient (see server/Rewards.lua; owner, 2026-11-03: "Replace the casino with a rewards
 	centre", "add wheel spin and super wheel spins too")
-	  * the REWARDS pill on the HUD (under the goal tracker): how many things are ready, the time to
-	    the next playtime gift; tap it for the rewards screen
+	  * the REWARDS READY row on the HUD (under the goal, only while something is ready): how many things
+	    are ready; tap it for the rewards screen
 	  * the rewards screen: a page per desk (DAILY, GIFTS, LEVELS, FRIENDS, CODES, PROPERTY,
 	    ACHIEVEMENTS, SPIN, SUPER SPIN). The desks in Legends Rewards open their page; away from
 	    the desks you can look, use a code, and set a waypoint to Legends Rewards
@@ -42,9 +42,8 @@ local call: RemoteFunction? = nil
 local state: { [string]: any }? = nil
 local stateAt = 0
 
-local pill: TextButton? = nil
+local pill: any = nil
 local pillText: TextLabel? = nil
-local pillDot: Frame? = nil
 
 local screen: Frame? = nil
 local screenTab = "daily"
@@ -134,73 +133,38 @@ local function claim(what: string, arg: any?): any
 end
 
 ---------------------------------------------------------------------
--- The HUD pill
+-- The HUD row under the goal (24 Dec): only when a reward is ready, and not together with the daily streak's
+-- row (one at a time). The Menu tile's red number counts them too; the countdown is on the rewards screen
 ---------------------------------------------------------------------
-local function placePill()
-	local p = pill
-	if not p then
-		return
-	end
-	local hud = p.Parent
-	local tracker = hud and hud:FindFirstChild("GoalTracker") :: GuiObject?
-	if UI.isTouch then
-		-- (2026-11-04) on a phone with the tracker, left of the minimap, and only on foot: under it this
-		-- button sat on the pedals and Roblox's jump button
-		p.Visible = not Driving.isDriving()
-		p.Position = UDim2.new(1, -154, 0, if tracker and tracker.Visible then 110 else 52)
-	elseif tracker and tracker.Visible then
-		p.Position = UDim2.new(1, -14, 0, tracker.AbsolutePosition.Y - (hud :: GuiObject).AbsolutePosition.Y + tracker.AbsoluteSize.Y + 8)
-	else
-		local map = player.PlayerGui:FindFirstChild("Minimap")
-		local bottom = if map then map:GetAttribute("Bottom") else nil
-		p.Position = UDim2.new(1, -14, 0, (if type(bottom) == "number" then bottom else 190) + 10)
-	end
-end
-
 local function buildPill()
-	local hud = UI.screen():FindFirstChild("HUD")
-	if not hud then
-		return
-	end
-	local w = if UI.isTouch then 196 else 248
-	local p: TextButton = new("TextButton", {
-		Name = "RewardsPill",
-		AutoButtonColor = false,
-		Text = "",
-		AnchorPoint = Vector2.new(1, 0),
-		Size = UDim2.fromOffset(w, 34),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.12,
-		Parent = hud,
-	}, { corner(12), stroke(GOLD, 1.2, 0.45) })
-	pill = p
-	local area = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(6, 3), Size = UDim2.fromOffset(28, 28), Parent = p })
-	kit.icon("gift", area, 22, GOLD)
-	pillText = label({ Text = "REWARDS", TextSize = if UI.isTouch then 11 else 13, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(38, 0), Size = UDim2.new(1, -60, 1, 0), Parent = p })
-	pillDot = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.fromOffset(12, 12), BackgroundColor3 = Theme.Money, Visible = false, Parent = p }, { corner(6) })
-	p.Activated:Connect(function()
-		Audio.click()
+	local p, one, two = UI.giftRow("RewardsPill", 3, function()
 		RewardsClient.open(nil)
 	end)
-	placePill()
+	one.Text = "REWARDS"
+	two.Text = "CLAIM"
+	pill, pillText = p, one
 end
 
+local shownReady = -1
 local function refreshPill()
 	local st = state
-	if not (pill and st) then
+	local p = pill
+	if not (p and st) then
 		return
 	end
-	local text = pillText :: TextLabel
 	local ready = st.ready or 0
-	local nextIn = st.gifts and st.gifts.nextPlayIn
-	if ready > 0 then
-		text.Text = string.format("REWARDS READY  ·  %d", ready)
-	elseif nextIn then
-		text.Text = "NEXT GIFT IN " .. clock(left(nextIn))
-	else
-		text.Text = "REWARDS"
+	if ready ~= shownReady then
+		shownReady = ready
+		UI.setReady("rewards", ready)
+		local text = pillText :: TextLabel
+		text.Text = if ready > 0 then string.format("REWARDS READY  ·  %d", ready) else "REWARDS"
 	end
-	(pillDot :: Frame).Visible = ready > 0
+	-- (phones: on foot only, in the car it would sit over the pedals)
+	local show = ready > 0 and not UI.goalsReady and not (UI.isTouch and Driving.isDriving())
+	if p:GetAttribute("Want") ~= show then
+		p:SetAttribute("Want", show) -- (the calm HUD may hide it meanwhile: only write a change)
+		p.Visible = show
+	end
 end
 
 ---------------------------------------------------------------------
@@ -949,11 +913,10 @@ function RewardsClient.init()
 			end
 		end)
 	end
-	-- the pill follows the goal tracker, and counts down
+	-- the row comes and goes (in / out of the car, the daily streak claimed)
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			placePill()
 			refreshPill()
 		end
 	end)
