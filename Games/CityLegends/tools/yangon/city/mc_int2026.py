@@ -157,6 +157,42 @@ def text(p, n, w, h, s, rgb, font="GothamMedium"):
     TEXTS.append({"p": M.g.X(p), "n": n, "w": w, "h": h, "text": s, "rgb": rgb, "font": font})
 
 
+def fine(grp, shape, z, step, down=False):
+    """A flat cap cut into an even net of about `step` studs, so the baked shadows have corners to sit on. All triangles
+    share whole edges (Delaunay over the outline's points and a grid inside)."""
+    import shapely
+    for G in ([shape] if shape.geom_type == "Polygon" else shape.geoms):
+        if G.area < 0.01:
+            continue
+        pts = []
+        for r in [G.exterior] + list(G.interiors):
+            c = list(r.coords)
+            for (ax, ay), (bx, by) in zip(c, c[1:]):
+                k = max(1, int(math.ceil(math.hypot(bx - ax, by - ay) / step)))
+                pts += [(ax + (bx - ax) * i / k, ay + (by - ay) * i / k) for i in range(k)]
+        x0, y0, x1, y1 = G.bounds
+        inner = G.buffer(-step * 0.45)
+        j = 0
+        y = y0 + step / 2
+        while y < y1:
+            x = x0 + step * (0.5 if j % 2 else 0.25)
+            while x < x1:
+                if inner.contains(Point(x, y)):
+                    pts.append((x, y))
+                x += step
+            y += step * 0.9
+            j += 1
+        tris = [t for t in shapely.delaunay_triangles(shapely.MultiPoint(pts)).geoms if G.contains(t.representative_point())]
+        if abs(sum(t.area for t in tris) - G.area) > 0.002 * G.area or any(t.difference(G).area > 0.02 for t in tris):
+            print("fine(): plain cap for", grp, round(z, 2), round(G.area), round(sum(t.area for t in tris)))
+            M.g.capshape(grp, G, z, down=down)                            # an odd outline: the plain cap
+            continue
+        for t in tris:
+            c = [(p[0], p[1], z) for p in list(t.exterior.coords)[:3]]
+            a = (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[1][1] - c[0][1]) * (c[2][0] - c[0][0])
+            M.g.tri(grp, *(c if (a > 0) != down else c[::-1]))
+
+
 def ngon(cx, cy, r, n, a0=0.0):
     return [(cx + r * math.cos(a0 + 2 * math.pi * k / n), cy + r * math.sin(a0 + 2 * math.pi * k / n)) for k in range(n)]
 
@@ -178,8 +214,8 @@ def frond(grp, x, y, z, ang, L, H, w, droop=0.35):
     """One arching leaf, both faces: rises H, reaches L out, tip hanging by droop * H."""
     dx, dy = math.cos(ang), math.sin(ang)
     prev = None
-    for k in range(5):
-        t = k / 4
+    for k in range(4):
+        t = k / 3
         r = L * t
         zz = z + H * (1.0 - (1.0 - t) ** 2) - droop * H * t ** 3
         hw = w / 2 * (math.sin(math.pi * min(0.97, 0.12 + 0.88 * t)) + 0.05)
@@ -475,7 +511,6 @@ def garment(grp, x, y, z, cut, rng):
             t = [P(sg * ring[0][0], ring[0][1]), P(sg * ring[k][0], ring[k][1]), P(sg * ring[k + 1][0], ring[k + 1][1])]
             M.g.tri(grp, *t)
             M.g.tri(grp, *t[::-1])
-    M.g.tube("SPS", (x, y, z), (x, y, z + 0.16), 0.05)
 
 
 def ware(kind, x, y, z, rng, goods):
@@ -489,13 +524,13 @@ def ware(kind, x, y, z, rng, goods):
             box(goods[rng.randrange(6)], x + dx, y + dy, z, 0.5, 0.5, h, rng.uniform(-0.1, 0.1), faces=SIDES)
     elif kind == 2:                                                       # plush: a body and a head with ears
         g_ = goods[rng.randrange(6)]
-        lathe(g_, x, y, [(z, 0.3), (z + 0.25, 0.42), (z + 0.55, 0.28), (z + 0.72, 0.36), (z + 0.95, 0.3), (z + 1.08, 0.0)], 8)
+        lathe(g_, x, y, [(z, 0.36), (z + 0.5, 0.3), (z + 0.75, 0.38), (z + 1.08, 0.0)], 6)
         for s_ in (-1, 1):
-            lathe(g_, x + s_ * 0.24, y, [(z + 0.92, 0.12), (z + 1.12, 0.12), (z + 1.2, 0.0)], 6)
+            lathe(g_, x + s_ * 0.24, y, [(z + 0.9, 0.13), (z + 1.2, 0.0)], 4)
     else:                                                                 # jars and bottles
-        for dx, dy in ((-0.35, 0.25), (0.05, 0.3), (0.4, 0.2), (-0.15, -0.35), (0.3, -0.35)):
+        for dx, dy in ((-0.35, 0.25), (0.1, 0.3), (-0.15, -0.35), (0.35, -0.3)):
             h = rng.uniform(0.45, 0.8)
-            lathe(goods[rng.randrange(6)], x + dx, y + dy, [(z, 0.15), (z + h * 0.7, 0.15), (z + h * 0.82, 0.07), (z + h, 0.07), (z + h + 0.01, 0.0)], 7)
+            lathe(goods[rng.randrange(6)], x + dx, y + dy, [(z, 0.16), (z + h * 0.75, 0.16), (z + h, 0.0)], 6)
 
 
 def fair(cx, cy):
@@ -528,12 +563,12 @@ def fair(cx, cy):
                 box("STW" if rng.random() < 0.3 else "BCL", x, ty, 0.06, BAY - 1.2, 2.4, 2.5, faces=SIDES)
                 coll(x, ty, 0.0, BAY - 1.2, 2.4, 2.6)
                 kind = rng.randrange(4)
-                for j in range(5):
-                    ware((kind, rng.randrange(4))[j % 2], x - 2.7 + j * 1.35, ty, 2.56, rng, goods)
+                for j in range(4):
+                    ware((kind, rng.randrange(4))[j % 2], x - 2.5 + j * 1.66, ty, 2.56, rng, goods)
             M.g.tube("SPS", (x - BAY / 2 + 0.5, y, 6.0), (x + BAY / 2 - 0.5, y, 6.0), 0.12)   # the clothes rail between
             cut = rng.randrange(3)
             for j in range(11):
-                garment(goods[rng.randrange(6)], x - 3.2 + j * 0.64, y, 5.86, cut if j % 4 else rng.randrange(3), rng)
+                garment(goods[rng.randrange(6)], x - 3.2 + j * 0.64, y, 5.92, cut if j % 4 else rng.randrange(3), rng)
             for sd in (-1, 1):
                 for j in range(2):                                        # string bulbs along the frame
                     bx, by = x - BAY / 4 + j * BAY / 2, y + sd * DEP / 2
@@ -669,8 +704,8 @@ def vase(x, y, rng):
     prof = [(0.06, 0.62), (0.8, 0.78), (1.8, 0.95), (2.9, 1.02), (3.9, 0.94), (4.7, 0.78), (5.25, 0.66)]
     out = []
     for (z0, r0), (z1, r1) in zip(prof, prof[1:]):                        # each stretch in ribs
-        for k in range(4):
-            t = k / 4
+        for k in range(2):
+            t = k / 2
             out.append((z0 + (z1 - z0) * t, r0 + (r1 - r0) * t + (0.035 if k % 2 else 0.0)))
     out.append(prof[-1])
     lathe("WNG", x, y, out, 12)
@@ -790,7 +825,8 @@ def chrome_screen(ang, r, rng):
                     two("BPN" if kind < 0.36 else "MIR", *[P(s, d, z) for s, z in i_])
                 if iz < nz - 1:                                           # the short stem to the frame above
                     p = P(s0 + rng.uniform(-0.2, 0.2), d, 0)
-                    box("CHM", p[0], p[1], z0 + h, 0.08, 0.08, max(0.08, ch - h), yaw, faces=S4)
+                    a_, b_ = (p[0] - t[0] * 0.05, p[1] - t[1] * 0.05), (p[0] + t[0] * 0.05, p[1] + t[1] * 0.05)
+                    two("CHM", (*a_, z0 + h), (*b_, z0 + h), (*b_, z0 + max(ch, h + 0.08)), (*a_, z0 + max(ch, h + 0.08)))
         coll(c[0], c[1], 0.0, W, 0.4, H, yaw)
 
 
@@ -872,13 +908,13 @@ def lobby(base, fs):
         HW = max(HW.geoms, key=lambda p: p.area)
     FLOOR = HW.union(REC).union(DOORP).buffer(0.01).buffer(-0.01)
     for part in ([FLOOR] if FLOOR.geom_type == "Polygon" else FLOOR.geoms):
-        g.capshape("MFC", part, 0.06)
+        fine("MFC", part, 0.06, 3.6)
         for b in M.raster_boxes(part, -1.0, 0.06, 4.0):
             M.COLL.append(b)
     void = Polygon(ngon(VX, VY, VR + 1.0, 48))
-    g.capshape("WPL", HW.intersection(sbox(-200, -400, TX, 0)).difference(void), ZH, down=True)
+    fine("WPL", HW.intersection(sbox(-200, -400, TX, 0)).difference(void), ZH, 5.0, down=True)
     TS = HW.intersection(sbox(TX, -400, EX, 0))
-    g.capshape("OKC", TS, ZT, down=True)
+    fine("OKC", TS, ZT, 4.7, down=True)
     yn = ny(TX)
     quad("WPL", (TX, YS, ZT), (TX, yn, ZT), (TX, yn, ZH), (TX, YS, ZH), (-1, 0, 0))              # the white bulkhead
     quad("ACD", (TX - 0.07, YS + 1, 13.35), (TX - 0.07, yn - 1.5, 13.35), (TX - 0.07, yn - 1.5, 13.75), (TX - 0.07, YS + 1, 13.75), (-1, 0, 0))
@@ -906,9 +942,9 @@ def lobby(base, fs):
     g.ring("LWM", ngon(VX, VY, VR + 0.45, N), ZG, ZG + 0.16, inward=True)
     for j in range(5):
         z = ZG + 0.75 + j * 0.62
-        rp = ngon(VX, VY, VR + 0.5, N)
-        for k in range(N):
-            g.tube("OKC", (*rp[k], z), (*rp[(k + 1) % N], z), 0.26 if j < 4 else 0.36)
+        rp = ngon(VX, VY, VR + 0.55, 24)
+        for k in range(24):
+            g.tube("OKC", (*rp[k], z), (*rp[(k + 1) % 24], z), 0.26 if j < 4 else 0.36)
     for k in range(0, N, 3):
         a = 2 * math.pi * k / N
         box("OKC", VX + (VR + 0.72) * math.cos(a), VY + (VR + 0.72) * math.sin(a), ZG, 0.16, 0.36, 3.4, a, faces=SIDES)
@@ -1126,7 +1162,10 @@ def lobby(base, fs):
         quad("ACD", (EX - 0.92, -115.4, z), (EX - 0.92, -115.4 - w, z), (EX - 0.92, -115.4 - w, z + 0.09), (EX - 0.92, -115.4, z + 0.09), (-1, 0, 0))
     # the parasol walls, white marble either side of an oak bay with a door
     for a, b in ((-114, -98), (-92, -84)):
-        wall_e("MWV", a, b, 0.06, ZT)
+        ny_, nz_ = int((b - a) / 1.8), 7
+        for i in range(ny_):
+            for j in range(nz_):
+                wall_e("MWV", a + (b - a) * i / ny_, a + (b - a) * (i + 1) / ny_, 0.06 + (ZT - 0.06) * j / nz_, 0.06 + (ZT - 0.06) * (j + 1) / nz_)
         wall_e("SKS", a, b, 0.06, SK, EX - 0.07)
     for y, z, d, c in ((-98.9 - 0.4, 6.2, 2.4, "PR1"), (-101.3, 9.3, 2.9, "PR2"), (-101.5, 4.2, 2.1, "PR4"), (-104.9, 8.5, 4.1, "PR3"),
                        (-106.2, 4.9, 2.9, "PR4"), (-108.6, 7.4, 2.8, "PR2"), (-111.0, 5.6, 1.6, "PR5"), (-112.3, 8.7, 2.6, "PR6")):
@@ -1334,7 +1373,7 @@ def lobby(base, fs):
         L = math.dist(pa, pb)
         box("SKS", (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, -0.4, L, 1.7, 1.3, yaw, faces=S4)
         box("SOI", (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, 0.8, L, 1.7, 0.1, yaw, faces=("top",))
-        k = max(2, int(L / 2.3))
+        k = max(2, int(L / 2.8))
         for j in range(k):
             t = (j + 0.5) / k
             x, y = pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t
