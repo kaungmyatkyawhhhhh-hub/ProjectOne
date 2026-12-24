@@ -491,7 +491,7 @@ def main():
         for view, turn in (("front", 0), ("back", 180), ("side", 90), ("34", 45)) if "views" in ARGS else ():     # model_gate's pictures
             for n in names:
                 near[n].rotation_euler.z = math.radians(turn)
-            shoot(sc, cam, (L / 2, -46 if L else -30, 2.2), (L / 2, 0, 6.0), 32 if L else 34, os.path.join(IMP, "trees_%s.jpg" % view))
+            shoot(sc, cam, (L / 2, -46 if L else -30, 2.2), (L / 2, 0, 6.0), 32 if L else 34, os.path.join(IMP, "trees_%s.png" % view))
 
 
 if __name__ == "__main__":
