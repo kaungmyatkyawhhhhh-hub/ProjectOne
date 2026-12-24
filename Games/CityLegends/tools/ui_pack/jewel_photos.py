@@ -122,6 +122,37 @@ def stone(name, tint, ior, fire=0.018):
     link(last, out.inputs[0])
 
 
+def spark(name, tint, k, base=(0.02, 0.02, 0.022), floor=0.0):
+    """a stone too small to trace: each facet shows the bright or the dark card that lies in its mirror direction; every stone its own"""
+    nt, node, link, b, _ = nodes(name)
+    i = b.inputs
+    i['Base Color'].default_value, i['Metallic'].default_value, i['Roughness'].default_value, i['Specular'].default_value = (*base, 1), 0, 0.02, 1.0
+    co, ob, ad, vo, sp, rp, mx = (node(x) for x in ('ShaderNodeTexCoord', 'ShaderNodeObjectInfo', 'ShaderNodeVectorMath', 'ShaderNodeTexVoronoi', 'ShaderNodeSeparateXYZ', 'ShaderNodeValToRGB', 'ShaderNodeMixRGB'))
+    mu = node('ShaderNodeVectorMath', operation='SCALE')
+    cb = node('ShaderNodeCombineXYZ')
+    link(ob.outputs['Random'], cb.inputs[0])
+    link(cb.outputs[0], mu.inputs[0])
+    mu.inputs['Scale'].default_value = 60
+    link(co.outputs['Reflection'], ad.inputs[0])
+    link(mu.outputs[0], ad.inputs[1])
+    link(ad.outputs[0], vo.inputs['Vector'])
+    vo.inputs['Scale'].default_value = 2.6
+    link(vo.outputs['Color'], sp.inputs[0])
+    link(sp.outputs[0], rp.inputs[0])
+    rp.color_ramp.interpolation = 'CONSTANT'
+    e = rp.color_ramp.elements
+    e.new(0.5), e.new(0.5)
+    for x, (q, v) in zip(e, ((0.0, 0.05), (0.22, 0.30), (0.45, 0.62), (0.72, 1.6))):
+        v = max(v, floor)
+        x.position, x.color = q, (v * 0.96, v, v * 1.05, 1)
+    mx.blend_type = 'MULTIPLY'
+    mx.inputs[0].default_value = 1
+    link(rp.outputs[0], mx.inputs[1])
+    mx.inputs[2].default_value = (*tint, 1)
+    link(mx.outputs[0], i['Emission'])
+    i['Emission Strength'].default_value = k
+
+
 def crystal(name='crystal', k=0.8):
     """a watch glass: clear, with the reflection a flat glass has"""
     nt, node, link, b, out = nodes(name)
@@ -194,21 +225,22 @@ def leather(name, c):
     b.inputs['Roughness'].default_value, b.inputs['Clearcoat'].default_value, b.inputs['Clearcoat Roughness'].default_value = 0.34, 0.4, 0.2
 
 
-GOLD, WHITE, ROSE = (0.94, 0.56, 0.155), (0.76, 0.775, 0.81), (0.90, 0.44, 0.30)
+GOLD, WHITE, ROSE = (0.94, 0.59, 0.19), (0.66, 0.675, 0.71), (0.88, 0.43, 0.30)
 
 
 def materials():
     P.MATS.clear()
-    for n, c in (('gold', GOLD), ('white', WHITE), ('rose', ROSE), ('steel_', (0.60, 0.61, 0.635)), ('silver', (0.84, 0.84, 0.85))):
+    for n, c in (('gold', GOLD), ('white', WHITE), ('rose', ROSE), ('steel_', (0.47, 0.48, 0.505)), ('silver', (0.78, 0.78, 0.79))):
         metal(n, c, 0.10)
         metal(n + '_s', c, 0.30, brush=0.12)  # satin
         metal(n + '_d', [v * 0.45 for v in c], 0.32)  # the ground behind stones, in its own shadow
     stone('diamond', (0.985, 0.985, 0.985), 2.418, 0.030)
-    stone('ruby', (0.96, 0.30, 0.36), 1.77)
-    stone('emerald', (0.34, 0.93, 0.58), 1.58, 0.014)
-    stone('sapphire', (0.34, 0.50, 0.97), 1.77)
+    stone('ruby', (0.93, 0.16, 0.22), 1.77)
+    stone('emerald', (0.22, 0.90, 0.50), 1.58, 0.014)
+    stone('sapphire', (0.22, 0.40, 0.95), 1.77)
     stone('pink', (0.985, 0.70, 0.83), 2.418, 0.030)
-    metal('black_dia', (0.010, 0.010, 0.012), 0.02, bev=0, m=0.0, spec=1.0, coat=1.0)
+    spark('ice', (1, 1, 1), 0.85)
+    spark('black_dia', (0.9, 0.95, 1.1), 0.075, (0.004, 0.004, 0.005))
     crystal()
     metal('dial_black', (0.012, 0.013, 0.016), 0.36, sun=0.7, m=0.6, coat=0.6)
     metal('dial_blue', (0.010, 0.035, 0.16), 0.34, sun=0.8, m=0.8, coat=0.5)
@@ -252,7 +284,7 @@ def cut_planes(kind):
         L += [facet(22.5 * k + 11.25, -42.2, c1, 0) for k in range(16)]
         return L + [facet(360 / 32 * k, 90, 0.995, 0) for k in range(32)]
     if kind == 'small':  # the little ones: a single cut, 17 facets
-        L = [((0, 0, 1), 0.34)] + [facet(45 * k, 36, 0.98, 0.03) for k in range(8)]
+        L = [((0, 0, 1), 0.40)] + [facet(45 * k, 36, 0.98, 0.03) for k in range(8)]
         return L + [facet(45 * k, -40.8, 0.98, 0) for k in range(8)] + [facet(22.5 * k, 90, 0.98, 0) for k in range(16)]
     w, h, c = dict(emerald=(0.78, 1.0, 0.18), square=(1.0, 1.0, 0.24), baguette=(0.5, 1.0, 0.0))[kind]  # step cuts: half width, half height, corner
     L = [((0, 0, 1), 0.36)]
@@ -489,7 +521,7 @@ def basket(r, n, mat, a0=0.0, w=0.075, sx=1, sy=1, rails=(-0.30, -0.60)):
     return out
 
 
-def halo(r, n, d, mat, ice='diamond', z=0.0, sx=1, sy=1, bead=True):
+def halo(r, n, d, mat, ice='ice', z=0.0, sx=1, sy=1, bead=True):
     """a ring of small stones of diameter d in a metal channel, middle line at radius r"""
     out = [put(lathe([(r - d * 0.62, z - d * 0.9), (r + d * 0.60, z - d * 0.9), (r + d * 0.66, z - 0.1 * d), (r + d * 0.62, z + d * 0.12), (r + d * 0.50, z + d * 0.10), (r + d * 0.46, z - d * 0.05), (r - d * 0.46, z - d * 0.05), (r - d * 0.50, z + d * 0.10), (r - d * 0.62, z + d * 0.12)], mat, 120, closed=True), S(sx, sy, 1))]
     pts, _, _ = even([(r * cos(2 * pi * i / 720) * sx, r * sin(2 * pi * i / 720) * sy, 0) for i in range(720)], n)
@@ -517,7 +549,7 @@ def p_cuban_gold():
 
 def p_cuban_iced():
     """the same chain in white gold, every link paved"""
-    curb_chain(neck(0.84, 0.90), 21, 'white', ice='diamond')
+    curb_chain(neck(0.84, 0.90), 21, 'white', ice='ice')
     return dict(az=-10, el=8, floor=False)
 
 
@@ -540,7 +572,7 @@ def p_pendant_legend():
     halo(r * 1.27, 24, 0.115, 'gold', z=-0.05)
     torus(r * 1.46, 0.018, 'gold', -0.06)
     lathe([(0.1, -0.30), (r * 1.1, -0.18), (r * 1.4, -0.12)], 'gold_d', 96)
-    put(gem('round', 'diamond', 0.085), T(0, r * 1.62, -0.02))
+    put(gem('round', 'ice', 0.085), T(0, r * 1.62, -0.02))
     put(halo(0.10, 1, 0.01, 'gold', bead=False)[:1], T(0, r * 1.62, -0.02))
     put(torus(0.095, 0.020, 'gold'), T(0, r * 1.62, -0.04))
     put(new(b), T(0, -d - 0.02, -h - r * 1.86) @ FRONT)
@@ -613,7 +645,7 @@ def p_pendant_emerald():
         for q_ in (0, 0.5):
             e = a + 2 * pi / 6 * q_
             g = R('Z', math.degrees(e)) @ T(0.258, 0, 0.049) @ R('Y', 82)
-            gem('small', 'emerald' if q_ else 'diamond', 0.030, g)
+            gem('small', 'emerald' if q_ else 'ice', 0.030, g)
     put(new(k), T(0, r + 0.10, -0.04) @ R('X', -90 + 10) @ S(1.12))
     put(new(b), T(0, -d - 0.03, -h - r - 0.52) @ FRONT)
     bail(-h + 0.0, -d, 'gold', 0.06, 0.12)
@@ -837,14 +869,14 @@ def p_watch_iced():
     """a white gold chronograph: diamonds round the bezel and down the bracelet, blue dial with three small ones"""
     case('white')
     lugs('white')
-    bracelet('polished', 'white', 23, ice='diamond')
+    bracelet('polished', 'white', 23, ice='ice')
     wcrown('white', guard=False)
     for sg in (1, -1):  # pushers
         put(flat([cyl(0.055, 0.16, 'white', z=0, seg=32), cyl(0.085, 0.07, 'white', z=0.13, seg=40, ch=0.015)]), R('Z', sg * 30) @ T(0.95, 0, -0.06) @ R('Y', 90))
     lathe([(0.76, 0.21), (0.79, 0.215), (0.80, 0.155), (0.965, 0.135), (0.985, 0.175), (1.0, 0.14), (0.99, 0.06), (0.76, 0.06)], 'white', 160, closed=True)
     for i in range(32):
         a = 360 / 32 * i
-        gem('round', 'diamond', 0.083, R('Z', a) @ T(0.880, 0, 0.165) @ R('Y', 7) @ R('Z', 11 * i))
+        gem('round', 'ice', 0.083, R('Z', a) @ T(0.880, 0, 0.165) @ R('Y', 7) @ R('Z', 11 * i))
     copies(ball(0.014, 'white', seg=12), [R('Z', 360 / 32 * (i + 0.5)) @ T(r, 0, 0.19) for i in range(32) for r in (0.825, 0.945)])
     cyl(0.765, 0.02, 'dial_blue', z=0.045, seg=128)
     lathe([(0.765, 0.19), (0.72, 0.07), (0.765, 0.07)], 'white', 128)
@@ -1026,7 +1058,7 @@ def p_ring_black():
             a = sg * (32 + i * 8.6)
             q = (1 + cos(math.radians(a))) / 2
             for y in (-0.078, 0.078):
-                gem('small', 'diamond', 0.066, R('Y', a) @ T(0, y, 0.80 + th(q) + 0.004))
+                gem('small', 'ice', 0.066, R('Y', a) @ T(0, y, 0.80 + th(q) + 0.004))
     r, z = 0.50, 1.33
     gem('square', 'black_dia', r, T(0, 0, z + 0.03))
     c = 0.24 * r * 1.4
@@ -1035,7 +1067,7 @@ def p_ring_black():
     plate([step_outline(r, r, c, 0.10), step_outline(r, r, c, -0.05)], 0.05, 'white', 0.012, z - 0.27)
     q, _, _ = even([(x, y, 0) for x, y in step_outline(r, r, c, 0.090)], 34)
     for i, p in enumerate(q):
-        gem('small', 'diamond', 0.058, T(p.x, p.y, z + 0.0) @ R('Z', i * 23))
+        gem('small', 'ice', 0.058, T(p.x, p.y, z + 0.0) @ R('Z', i * 23))
     for sx in (1, -1):
         for sy in (1, -1):
             x, y = sx * (r - c * 0.5), sy * (r - c * 0.5)
@@ -1078,7 +1110,7 @@ def p_studs_diamond():
 
 def p_studs_pink():
     """a pair of pink diamonds in rose gold, each in a ring of small white ones"""
-    return studs('rose', 'pink', 'diamond')
+    return studs('rose', 'pink', 'ice')
 
 
 # ---------------------------------------------------------------- sunglasses (x across, y up, z toward the viewer)
@@ -1163,7 +1195,7 @@ def p_shades_iced():
         q, _, _ = even([(x, up(x) + row * hh(x), wrap_z(x, 0.35) + 0.064) for x in np.linspace(-1.13, 1.13, 200)], 26, closed=False)
         for i, p in enumerate(q):
             nx = 0.26 * p.x
-            gem('small', 'diamond', 0.0435, T(p.x, p.y, p.z) @ R('Y', math.degrees(math.atan(nx))) @ R('Z', 31 * i))
+            gem('small', 'ice', 0.0435, T(p.x, p.y, p.z) @ R('Y', math.degrees(math.atan(nx))) @ R('Z', 31 * i))
     put(list(P.sc.objects), FRONT)
     return dict(az=-24, el=10)
 
@@ -1221,7 +1253,7 @@ def p_crown_gold():
         set_stone('round', 'ruby', 'gold', 0.088, on_wall(at, a, 0.64, 0.004, 14), 1.0, 1.0)
         set_stone('round', 'ruby', 'gold', 0.048, on_wall(at, a, 0.86, 0.004, 18))
         set_stone('emerald', 'ruby', 'gold', 0.115, on_wall(at, a, 0.23, 0.006) @ R('Z', 90))
-        set_stone('round', 'diamond', 'gold', 0.058, on_wall(at, a + pi / n, 0.23, 0.006))
+        set_stone('round', 'ice', 'gold', 0.058, on_wall(at, a + pi / n, 0.23, 0.006))
         for q in (-1, 1):
             copies(ball(0.018, 'gold', seg=14), [on_wall(at, a + pi / n + q * 0.115, 0.23 + dz, 0.006) for dz in (-0.05, 0, 0.05)])
     puff(0.80, 0.20, 0.62, 'velvet_red')
@@ -1238,11 +1270,11 @@ def p_crown_imperial():
         torus(0.84 + 0.10 * z + 0.008, r, 'white', z, 200, 14)
     for z in (0.095, 0.350):
         for i in range(60):
-            gem('small', 'diamond', 0.042, on_wall(at, 2 * pi * i / 60, z, 0.010))
+            gem('small', 'ice', 0.042, on_wall(at, 2 * pi * i / 60, z, 0.010))
     for i in range(n):
         a = a0 + 2 * pi * i / n
         set_stone('emerald', 'sapphire', 'white', 0.115, on_wall(at, a, 0.222, 0.006) @ R('Z', 90))
-        set_stone('round', 'diamond', 'white', 0.066, on_wall(at, a + pi / n, 0.222, 0.006))
+        set_stone('round', 'ice', 'white', 0.066, on_wall(at, a + pi / n, 0.222, 0.006))
         if i % 2:
             set_stone('round', 'sapphire', 'white', 0.075, on_wall(at, a, 0.58, 0.004))
             x, y, z = at(a, 0.80, -0.02)
@@ -1256,13 +1288,13 @@ def p_crown_imperial():
         q, t, _ = even([tuple(p) for p in line], 14, closed=False)
         for j, (p, d) in enumerate(zip(q[:-1], t)):
             m = frame_at(p, d, V((p.x, 0, p.z - 0.45)))
-            gem('round' if j % 2 else 'round', 'diamond', 0.060, m @ T(0, 0, 0.030))
+            gem('round', 'ice', 0.060, m @ T(0, 0, 0.030))
             for sg in (1, -1):
                 put(ball(0.016, 'white', seg=12), m @ T(0.055, sg * 0.062, 0.030))
         put(new(k), R('Z', math.degrees(a)))
     lathe([(0, 1.08), (0.16, 1.10), (0.17, 1.14), (0.08, 1.18), (0.05, 1.22), (0.07, 1.235)], 'white', 64)
     ball(0.115, 'white', (0, 0, 1.33), 48)
-    copies(gem('small', 'diamond', 0.024), [T(0, 0, 1.33) @ R('Z', 360 / 20 * i) @ T(0.112, 0, 0) @ R('Y', 90) for i in range(20)])
+    copies(gem('small', 'ice', 0.024), [T(0, 0, 1.33) @ R('Z', 360 / 20 * i) @ T(0.112, 0, 0) @ R('Y', 90) for i in range(20)])
     lathe([(0.045, 1.43), (0.06, 1.45), (0.03, 1.47)], 'white', 32)
     put(set_stone('round', 'sapphire', 'white', 0.085, Matrix()) + [put(basket(0.085, 4, 'white', pi / 4, 0.10, rails=()), T(0, 0, 0.02))], T(0, 0, 1.55) @ FRONT)
     puff(0.80, 0.24, 0.66, 'velvet_blue', depth=0.09)
@@ -1270,14 +1302,14 @@ def p_crown_imperial():
 
 
 # ---------------------------------------------------------------- the room the stones see
-def gem_light(k=1.0):
+def gem_light(k=1.0, k_scale=3.6):
     """rays that leave a stone (two or more refractions) see small bright cards on black, so that every facet shows another one"""
     nt = P.sc.world.node_tree
     link = nt.links.new
     out = next(n for n in nt.nodes if n.type == 'OUTPUT_WORLD')
     bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
     co, vo, rp, b2 = (nt.nodes.new(x) for x in ('ShaderNodeTexCoord', 'ShaderNodeTexVoronoi', 'ShaderNodeValToRGB', 'ShaderNodeBackground'))
-    vo.inputs['Scale'].default_value = 5.5
+    vo.inputs['Scale'].default_value = k_scale
     link(co.outputs['Generated'], vo.inputs['Vector'])
     sp = nt.nodes.new('ShaderNodeSeparateXYZ')
     link(vo.outputs['Color'], sp.inputs[0])
@@ -1285,10 +1317,10 @@ def gem_light(k=1.0):
     rp.color_ramp.interpolation = 'CONSTANT'
     e = rp.color_ramp.elements
     e.new(0.5), e.new(0.5)
-    for x, (p, v) in zip(e, ((0.0, 0.03), (0.38, 0.22), (0.62, 0.55), (0.80, 1.0))):
+    for x, (p, v) in zip(e, ((0.0, 0.01), (0.33, 0.16), (0.50, 0.42), (0.76, 1.0))):
         x.position, x.color = p, (v * 0.97, v, v * 1.03, 1)
     link(rp.outputs[0], b2.inputs[0])
-    b2.inputs[1].default_value = 3.2 * k
+    b2.inputs[1].default_value = 7 * k
     lp, gt, mx = nt.nodes.new('ShaderNodeLightPath'), nt.nodes.new('ShaderNodeMath'), nt.nodes.new('ShaderNodeMixShader')
     gt.operation = 'GREATER_THAN'
     gt.inputs[1].default_value = 1.5
@@ -1325,9 +1357,9 @@ if __name__ == '__main__':
         t0 = time.time()
         try:
             view = globals()['p_' + n]() or {}
-            view.update({k: float(v) for k, v in K.items() if k in ('az', 'el', 'roll', 'exp', 'room', 'key')})
+            view.update({k: float(v) for k, v in K.items() if k in ('az', 'el', 'roll', 'exp', 'room', 'key', 'gems', 'cells')})
             P.studio(view)
-            gem_light(view.get('gems', 1.0))
+            gem_light(view.get('gems', 1.0), view.get('cells', 3.6))
             P.sc.render.filepath = os.path.join(raw, n + '.png')
             t1 = time.time()
             bpy.ops.render.render(write_still=True)
