@@ -6,7 +6,7 @@
 	  * the Double Pay link: under a job paycheck for players without Double Pay, at most once
 	    every 10 minutes, gone after 6 s; a tap opens the pass's buy window. Never blocks driving.
 	  * the STORE tab's measuring: the tab seen (clears the HUD SHOP "!"), each buy window opened.
-	Same look as the job's "Still on shift?" card (PackKit: outlined tile, green button, red X).
+	The card is the shop's Starter Pack in small (PackKit: a gold card, the car's photo, green button, red X).
 ]]
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -17,13 +17,13 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
-local MenuArt = require(script.Parent:WaitForChild("MenuArt"))
 
 local OffersClient = {}
 
 local new, tween = UI.kit.new, UI.kit.tween
 local player = Players.LocalPlayer
 local PAYLINK_GAP = 600 -- seconds between two Double Pay links
+local CAR = "rbxassetid://122970420444125" -- the Starter Pack's photo (MenuShop.ART.starter, the Apex AE86, 1000 x 412)
 
 local call: RemoteFunction? = nil
 local lastLink = -math.huge
@@ -50,7 +50,7 @@ local function slotY(): number
 	local hud = UI.screen():FindFirstChild("HUD")
 	local ask = hud and hud:FindFirstChild("JobShiftCheck")
 	if ask and (ask :: Frame).Visible then
-		y += if UI.isTouch then 60 else 100
+		y += if UI.isTouch then 66 else 100
 	end
 	return y
 end
@@ -78,12 +78,12 @@ local function showStarter()
 	if link then
 		link:Destroy()
 	end
-	-- (24 Dec) the outlined tile, a green price button (buy = green everywhere) and the red X, like the shop
+	-- (24 Dec) the shop's Starter Pack in small: the same car photo, the same words, one green button and the red X
 	local touch = UI.isTouch
 	local q = if touch then 1 else 1.75
-	local mid, w = Pack.mid(330 * q)
-	mid = if w >= 330 * q then math.min(mid, 40) else mid -- (this one is tall: clear of the goal's words under the map)
-	local h = 104 * q
+	local mid, w = Pack.mid(340 * q)
+	mid = if w >= 340 * q then math.min(mid, 40) else mid -- (this one is tall: clear of the goal's words under the map)
+	local h = 116 * q
 	local c: Frame = Pack.scaled({
 		Name = "StarterOffer",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -93,16 +93,25 @@ local function showStarter()
 		Parent = hud,
 	})
 	card = c
-	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
-	local art = h - 22 * q
-	new("ImageLabel", { Image = MenuArt.store_starter, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Position = UDim2.fromOffset(9 * q, 9 * q), Size = UDim2.fromOffset(art, art), ZIndex = 21, Parent = c })
-	local tx = art + 20 * q
-	Pack.text("STARTER PACK", 17 * q, 0, { TextColor3 = Pack.WHITE, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8 * q), Size = UDim2.new(1, -tx - 36 * q, 0, 20 * q), ZIndex = 21, Parent = c })
-	Pack.text("$50,000 + a starter car you pick. Once per player", 11.5 * q, 0, { TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(tx, 28 * q), Size = UDim2.new(1, -tx - 12 * q, 0, 28 * q), ZIndex = 21, Parent = c })
-	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8 * q), Size = UDim2.fromOffset(150 * q, 38 * q), ZIndex = 21, Parent = c })
+	local face = Pack.card(Pack.LOOK.gold, { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
+	local art = w * 0.47
+	new("ImageLabel", { Name = "Car", Image = CAR, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4 * q, 0.5, 4 * q), Size = UDim2.fromOffset(art, art * 412 / 1000), ZIndex = 21, Parent = face })
+	local once = Pack.piece("badge", Pack.K * 0.8, { Name = "Once", Rotation = -6, Position = UDim2.fromOffset(9 * q, 9 * q), Size = UDim2.fromOffset(76 * q, 20 * q), ZIndex = 22, Parent = face })
+	Pack.text("ONLY ONCE", 10.5 * q, 0, { ZIndex = 23, Parent = once })
+	local tx = art + 14 * q
+	local function line(words: string, y: number, size: number, outline: number, color: Color3, room: number)
+		local l = Pack.text(words, size * q, outline * q, { TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, y * q), Size = UDim2.new(1, -tx - room * q, 0, size * 1.25 * q), ZIndex = 21, Parent = face })
+		Pack.fitLine(l, function()
+			return Pack.textSize(size * q)
+		end, 9)
+	end
+	line("STARTER PACK", 7, 17, 4, Pack.WHITE, 26)
+	line(UI.formatCash(Config.StarterPackCash) .. " + a car", 28, 14.5, 3.6, Pack.MONEY, 10)
+	line("Pick 1 of 3 starter cars", 46, 11.5, 0, Pack.WHITE, 10)
+	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -7 * q), Size = UDim2.new(1, -tx - 9 * q, 0, 46 * q), ZIndex = 21, Parent = face })
 	priceOf(it, price, "BUY")
-	local close: any = new("TextButton", { Name = "Close", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10 * q, 0, -10 * q), Size = UDim2.fromOffset(44 * q, 44 * q), ZIndex = 22, Parent = c })
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
+	local close: any = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 12 * q, 0, -12 * q), Size = UDim2.fromOffset(46 * q, 46 * q), ZIndex = 22, Parent = c })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2 * q, 0, 2 * q), Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
 	local function gone(closed: boolean)
 		if card ~= c then
 			return
@@ -162,7 +171,7 @@ local function showPayLink()
 		Name = "DoublePayLink",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, mid, 0, slotY()),
-		Size = UDim2.fromOffset(w, if touch then 42 else 66),
+		Size = UDim2.fromOffset(w, if touch then 46 else 66),
 		ZIndex = 20,
 		Parent = hud,
 	})

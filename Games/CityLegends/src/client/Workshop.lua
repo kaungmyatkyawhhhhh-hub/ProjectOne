@@ -40,6 +40,7 @@ local Driving = require(script.Parent:WaitForChild("Driving"))
 local PartArt = require(script.Parent:WaitForChild("PartArt"))
 local CarUpgrades = require(script.Parent:WaitForChild("CarUpgrades"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local RewardFx = require(script.Parent:WaitForChild("RewardFx"))
 
 local Workshop = {}
 
@@ -569,6 +570,9 @@ local function act(what: string, arg: { [string]: any }, okText: string?): boole
 			showMsg(okText)
 		end
 		Audio.ui("Confirm") -- (26 Nov: the UI family's confirm; was the cut-up chime)
+		if okText == "Upgrade fitted" then
+			RewardFx.upgrade(car)
+		end
 	else
 		Audio.ui("Error")
 		showMsg(res.message or "Couldn't do that", NO)

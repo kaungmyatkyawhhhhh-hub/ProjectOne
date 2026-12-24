@@ -30,31 +30,36 @@ local panel = Pack.piece("tile")
 panel.AnchorPoint = Vector2.new(0.5, 1)
 local touch = game:GetService("UserInputService").TouchEnabled
 panel.Position = UDim2.new(0.5, 0, 1, if touch then -20 else -150) -- (a phone: under the HUD's cards, between the stick and the jump button)
-panel.AutomaticSize = Enum.AutomaticSize.X
-panel.Size = UDim2.fromOffset(0, 92)
+panel.Size = UDim2.fromOffset(100, 96) -- (its width: build)
 panel.Parent = gui
 Instance.new("UIScale", panel).Scale = if touch then 0.85 else 1.25 -- (a PC screen is bigger)
-local pad = Instance.new("UIPadding", panel)
-pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12), UDim.new(0, 8), UDim.new(0, 10)
-Pack.text("LIFT", 13, 3, { TextColor3 = Color3.fromRGB(200, 205, 218), Size = UDim2.new(1, 0, 0, 16), Parent = panel })
+Pack.text("LIFT", 13, 0, { TextColor3 = Color3.fromRGB(200, 205, 218), Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 16), ZIndex = 2, Parent = panel })
 local row = Instance.new("Frame")
-row.Position = UDim2.fromOffset(0, 20)
-row.AutomaticSize = Enum.AutomaticSize.X
-row.Size = UDim2.fromOffset(0, 56)
+row.Position = UDim2.fromOffset(0, 29)
+row.Size = UDim2.new(1, 0, 0, 56)
 row.BackgroundTransparency = 1
+row.ZIndex = 2
 row.Parent = panel
 local list = Instance.new("UIListLayout", row)
 list.FillDirection = Enum.FillDirection.Horizontal
 list.Padding = UDim.new(0, 8)
 list.SortOrder = Enum.SortOrder.LayoutOrder
+list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 
 local current: Model? = nil
 local buttons: { [number]: any } = {}
 local words: { [number]: any } = {}
-local asked: number? = nil -- the floor tapped last, blue until the lift is there
+local asked: number? = nil -- the floor tapped last, lit until the lift is there
 
 local function look(i: number, style: string)
-	Pack.paint(buttons[i], style, nil, "blue")
+	Pack.paint(buttons[i], style)
+end
+
+-- one lit button, like a real lift: the floor it goes to, else the floor it stands on
+local function light(at: any)
+	for i in buttons do
+		look(i, if i == (asked or at) then "pick" else "dark")
+	end
 end
 
 local function build(lift: Model)
@@ -66,19 +71,21 @@ local function build(lift: Model)
 	if not stops then
 		return
 	end
+	local n = 0
 	for _, s in stops:GetChildren() do
 		local i = tonumber(s.Name:match("^Stop(%d+)$"))
 		if i then
 			local b, word = Pack.button("dark", s:GetAttribute("Label") or tostring(i), 22, { LayoutOrder = i, Size = UDim2.fromOffset(56, 56), Parent = row })
 			buttons[i], words[i] = b, word
-			look(i, "dark")
+			n += 1
 			b.Activated:Connect(function()
 				call:FireServer(lift, i)
 				asked = i
-				look(i, "pick")
+				light(i)
 			end)
 		end
 	end
+	panel.Size = UDim2.fromOffset(n * 64 - 8 + 24, 96)
 end
 
 local function carOf(lift: Model): BasePart?
@@ -100,9 +107,7 @@ local function refresh(lift: Model)
 	if asked == at then
 		asked = nil
 	end
-	for i in buttons do
-		look(i, if i == at then "green" elseif i == asked then "pick" else "dark")
-	end
+	light(at)
 end
 
 while true do

@@ -185,36 +185,63 @@ local function openPanel(plotId: string)
 	local right = column(0.45, 0.55)
 
 	local bayButtons: { any } = {}
-	-- a row of the kit; picked = a line in the window's colour and a soft glow (PackKit.skin shows both while the line is a strong colour)
-	local function row(parent: Instance, order: number, head: string, text: string, color: Color3): any
+	local carButtons: { [string]: any } = {} -- [car id, "" = none] = its row
+	-- a row of the kit: a car's name and its class (as in MY CARS); picked = a white line and a soft glow (PackKit.skin
+	-- shows both while the line is a strong colour). tag = the bay's number
+	local function row(parent: Instance, order: number, tag: string?): any
 		local b = Pack.new("TextButton", { Text = "", LayoutOrder = order, Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Theme.PanelLight, Parent = parent })
 		Pack.new("UIStroke", { Name = "Line", Color = Theme.Stroke, Parent = b })
 		Pack.skin(b)
 		b.Activated:Connect(Audio.click)
-		local h = label(b, head, 15, color)
-		h.Position = UDim2.fromOffset(12, 0)
-		h.Size = UDim2.new(0, 34, 1, 0)
-		local t = label(b, text, 14, Pack.WHITE)
+		if tag then
+			local h = label(b, tag, 15, Color3.fromRGB(196, 201, 207))
+			h.Position = UDim2.fromOffset(13, 0)
+			h.Size = UDim2.new(0, 26, 1, 0)
+		end
+		local t = label(b, "", 15.5, Pack.WHITE)
 		t.Name = "Text"
-		t.Position = UDim2.fromOffset(50, 0)
-		t.Size = UDim2.new(1, -60, 1, 0)
+		t.Position = UDim2.fromOffset(if tag then 44 else 14, 0)
+		t.Size = UDim2.new(1, if tag then -122 else -92, 1, 0)
 		return b
+	end
+	local function fill(b: any, id: string, none: string)
+		if b:GetAttribute("Car") == id then
+			return
+		end
+		b:SetAttribute("Car", id)
+		local t = b:FindFirstChild("Text") :: TextLabel
+		t.Text = if id ~= "" then carName(id) else none
+		t.TextColor3 = if id ~= "" then Pack.WHITE else Theme.SubText
+		local old = b:FindFirstChild("ClassBadge")
+		if old then
+			old:Destroy()
+		end
+		if Cars.ById[id] then
+			local info = UI.carInfo and UI.carInfo(id)
+			UI.classBadgeFor(id, info and info.parts, { Height = 21, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), ZIndex = 3, Parent = b })
+		end
 	end
 
 	local function paint()
 		for k, b in bayButtons do
-			local id = bays[k]
-			local t = b:FindFirstChild("Text") :: TextLabel
-			t.Text = if id ~= "" then carName(id) else "Empty"
-			t.TextColor3 = if id ~= "" then Pack.WHITE else Theme.SubText
+			fill(b, bays[k], "Empty")
 			b.Line.Color = if k == selected then Pack.PICKED else Theme.Stroke
+		end
+		-- (and the car that stands in the picked bay)
+		for id, b in carButtons do
+			b.Line.Color = if id == bays[selected] then Pack.PICKED else Theme.Stroke
 		end
 	end
 
+	-- (the garage's bays first, then the driveway's spots under a line of their own)
+	local inside = if type(state.garage) == "number" then state.garage else #bays
 	for k = 1, #bays do
-		-- (the garage's bays first, then the driveway spots: D1, D2...)
-		local tag = if type(state.garage) == "number" and k > state.garage then "D" .. (k - state.garage) else string.format("%02d", k)
-		local b = row(left, k, tag, "", Pack.WHITE)
+		if k == inside + 1 then
+			local h = label(left, "DRIVEWAY", 13.5, Color3.fromRGB(196, 201, 207))
+			h.LayoutOrder = k * 2 - 1
+			h.Size = UDim2.new(1, 0, 0, 22)
+		end
+		local b = row(left, k * 2, tostring(if k > inside then k - inside else k))
 		bayButtons[k] = b
 		b.Activated:Connect(function()
 			selected = k
@@ -243,15 +270,17 @@ local function openPanel(plotId: string)
 		end
 	end
 
-	local empty = row(right, 0, "–", "Empty bay", Theme.SubText)
-	empty.Activated:Connect(function()
-		assign("")
-	end)
-	for k, id in owned do
-		local b = row(right, k, if Cars.get(id).Tier == "High" then "★" else "•", carName(id), if Cars.get(id).Tier == "High" then Pack.GOLD else Color3.fromRGB(196, 201, 207))
+	local function carRow(id: string, order: number)
+		local b = row(right, order)
+		fill(b, id, "Empty bay")
+		carButtons[id] = b
 		b.Activated:Connect(function()
 			assign(id)
 		end)
+	end
+	carRow("", 0)
+	for k, id in owned do
+		carRow(id, k)
 	end
 	paint()
 	screen.Parent = player:WaitForChild("PlayerGui")

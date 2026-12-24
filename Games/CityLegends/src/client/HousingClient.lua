@@ -24,6 +24,7 @@ local HouseBuilder = require(Shared:WaitForChild("HouseBuilder"))
 local S = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
 local Driving = require(script.Parent:WaitForChild("Driving"))
 
@@ -57,6 +58,27 @@ local function pickRow(parent: Instance, order: number, h: number): TextButton
 	local row: TextButton = new("TextButton", { Text = "", LayoutOrder = order, Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = Theme.PanelLight, Parent = parent }, { stroke(Theme.Stroke, 1, 0.1) })
 	Pack.skin(row)
 	return row
+end
+
+-- a wide button of the house windows (24 Dec): icon and words on the left, what it is set to (or costs) on the right
+local function bar(parent: Instance, y: number, h: number, style: string, icon: string, words: string, value: string?, ink: Color3?): (any, any, any)
+	local b, word = Pack.button(style, words, 16.5, { Name = icon, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), ZIndex = 73, Parent = parent })
+	b.Activated:Connect(Audio.click)
+	Pack.icon(icon, 20, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 30, 0.5, 0), ZIndex = 74, Parent = b })
+	word.TextXAlignment = Enum.TextXAlignment.Left
+	word.Position = UDim2.fromOffset(56, 0)
+	word.Size = UDim2.new(1, if value then -190 else -72, 1, 0)
+	Pack.fitLine(word, function()
+		return Pack.textSize(16.5)
+	end, 9)
+	local v: any = nil
+	if value then
+		v = Pack.text(value, 16.5, 4, { Name = "Value", TextColor3 = ink or GREY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 0), Size = UDim2.new(0, 114, 1, 0), ZIndex = 74, Parent = b })
+		Pack.fitLine(v, function()
+			return Pack.textSize(16.5)
+		end, 9)
+	end
+	return b, word, v
 end
 
 local TIER_NAME = { [0] = "LOW", [1] = "MID", [2] = "HIGH" }
@@ -592,9 +614,9 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	end
 	local tier = lot.tier
 	if #options == 0 then
-		local f, body = panel("LOT " .. lot.number .. "  ·  " .. TIER_NAME[tier] .. " TIER", "FOR SALE · LEGENDS REALTY", 440, 230)
-		say(body, "You don't own a " .. TIER_NAME[tier] .. " house yet. Buy one at Legends Realty, then come back and claim this lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 78) })
-		local open = button("SEE THE HOUSES", Theme.Accent, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 50), TextSize = 18, ZIndex = 73, Parent = body })
+		local f, body = panel("LOT " .. lot.number .. "  ·  " .. TIER_NAME[tier] .. " TIER", "FOR SALE", 440, 214)
+		say(body, "You don't own a " .. TIER_NAME[tier] .. " house yet. Buy one at Legends Realty, then come back and claim this lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 66) })
+		local open = bar(body, 76, 50, "go", "house", "SEE THE HOUSES")
 		open.Activated:Connect(function()
 			HousingClient.openCatalog(nil)
 		end)
@@ -633,8 +655,11 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	for i, id in options do
 		local d = H.ById[id]
 		local row = pickRow(list, i, 58)
-		say(row, (if id == last then "★ " else "") .. d.name, 15.5, { Position = UDim2.fromOffset(14, 7), Size = UDim2.new(1, -28, 0, 22) }, true)
-		say(row, string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), 13, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -28, 0, 18) }, true)
+		say(row, d.name, 17, { Position = UDim2.fromOffset(14, 7), Size = UDim2.new(1, -64, 0, 23) }, true)
+		say(row, string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), 14.5, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 31), Size = UDim2.new(1, -64, 0, 19) }, true)
+		if id == last then -- (the one that stood here, or stands here now)
+			Pack.icon("house", 20, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -28, 0.5, 0), ZIndex = 74, Parent = row })
+		end
 		row.Activated:Connect(function()
 			choose(id)
 		end)
@@ -668,30 +693,36 @@ function HousingClient.openMenu(lotId: string?)
 		for _ in owned do
 			n += 1
 		end
-		local f, body = panel("YOUR HOUSE", "NOTHING STANDING IN THIS SERVER YET", 440, 222 + (if n > 0 then 60 else 0) + (if hasHome then 60 else 0))
-		say(body, if n == 0 then "Buy a house at Legends Realty (fast travel: Legends Realty), then claim a FOR SALE lot of its tier." else "Put your last house back on its lot, or walk up to any FOR SALE sign of its tier to claim a new lot.", 14.5, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 74) })
-		local place = button("PLACE MY LAST HOUSE", Theme.Money, { Position = UDim2.fromOffset(0, 80), Size = UDim2.new(1, 0, 0, 50), TextSize = 16, ZIndex = 73, Parent = body })
-		place.Visible = n > 0
-		place.Activated:Connect(function()
-			local r = invoke("home")
-			if r.ok then
-				close()
-			else
-				UI.toast(r.message or "Couldn't place it", Theme.Warning)
-				-- (its lot is taken or gone: the way to another one)
-				if type(r.tier) == "number" then
+		local top = if n > 0 then 62 else 46
+		local f, body = panel("YOUR HOUSE", if n > 0 then "NOTHING STANDING IN THIS SERVER YET" else "", 440, 88 + top + 50 + (if n > 0 then 58 else 0) + (if hasHome then 58 else 0))
+		-- (no grey line over it: the words move up)
+		say(body, if n == 0 then "You don't own a house yet. Pick one at Legends Realty, then claim a lot." else "Put your last house back on its lot, or walk up to any FOR SALE sign of its tier to claim a new lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(0, if n > 0 then 0 else -18), Size = UDim2.new(1, 0, 0, 56) })
+		local y = top
+		local function nextBar(style: string, icon: string, words: string): any
+			local b = bar(body, y, 50, style, icon, words)
+			y += 58
+			return b
+		end
+		if n > 0 then
+			nextBar("go", "house", "PLACE MY LAST HOUSE").Activated:Connect(function()
+				local r = invoke("home")
+				if r.ok then
 					close()
-					findLot(r.tier)
+				else
+					UI.toast(r.message or "Couldn't place it", Theme.Warning)
+					-- (its lot is taken or gone: the way to another one)
+					if type(r.tier) == "number" then
+						close()
+						findLot(r.tier)
+					end
 				end
-			end
-		end)
-		local shop = button("SEE THE HOUSES", if n > 0 then Theme.PanelLight else Theme.Accent, { Position = UDim2.fromOffset(0, if n > 0 then 140 else 80), Size = UDim2.new(1, 0, 0, 50), TextSize = 16, ZIndex = 73, Parent = body })
-		shop.Activated:Connect(function()
+			end)
+		end
+		nextBar(if n > 0 then "dark" else "go", "plan", "SEE THE HOUSES").Activated:Connect(function()
 			HousingClient.openCatalog(nil)
 		end)
 		if hasHome then
-			local go = button("TELEPORT HOME", Theme.PanelLight, { Position = UDim2.fromOffset(0, if n > 0 then 200 else 140), Size = UDim2.new(1, 0, 0, 50), TextSize = 16, ZIndex = 73, Parent = body })
-			go.Activated:Connect(function()
+			nextBar("dark", "pin", "TELEPORT HOME").Activated:Connect(function()
 				local r = invoke("home", "penthouse")
 				close()
 				if not r.ok then
@@ -710,12 +741,13 @@ function HousingClient.openMenu(lotId: string?)
 	local d = H.ById[data.design]
 	local f, body = panel(string.upper(d.name), "LOT " .. data.lot .. "  ·  " .. TIER_NAME[d.tier] .. " TIER" .. (if data.owner then "" else " · ROOMMATE"), 460, if data.owner then 88 + 56 * (4 + (if #data.fits > 1 then 1 else 0) + (if data.bayPrice then 1 else 0)) - 6 else 140)
 	local y = 0
-	local function row(text: string, color: Color3): TextButton
-		local b = button(text, color, { Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, ZIndex = 73, Parent = body })
+	-- (24 Dec) one green button; the rest dark, what it is set to on its right; red takes the house away
+	local function row(style: string, icon: string, words: string, value: string?, ink: Color3?): (any, any, any)
+		local b, word, v = bar(body, y, 48, style, icon, words, value, ink)
 		y += 56
-		return b
+		return b, word, v
 	end
-	row("TELEPORT HOME", Theme.Accent).Activated:Connect(function()
+	row("go", "pin", "TELEPORT HOME").Activated:Connect(function()
 		-- (a roommate: to the house they share)
 		local r = invoke("home", if data.owner then nil else here)
 		close()
@@ -729,25 +761,24 @@ function HousingClient.openMenu(lotId: string?)
 	local ACCESS = { nobody = "NOBODY", friends = "FRIENDS", everyone = "EVERYONE" }
 	local NEXT = { nobody = "friends", friends = "everyone", everyone = "nobody" }
 	local access = data.access
-	local accessBtn = row("WHO CAN COME IN: " .. ACCESS[access], Theme.PanelLight)
+	local accessBtn, _, accessWord = row("dark", "lock", "WHO CAN COME IN", ACCESS[access], Pack.WHITE)
 	accessBtn.Activated:Connect(function()
 		local r = invoke("access", NEXT[access])
 		if r.ok then
 			access = r.access
-			accessBtn.Text = "WHO CAN COME IN: " .. ACCESS[access]
+			accessWord.Text = ACCESS[access]
 		end
 	end)
-	row("ROOMMATES (" .. #data.roommates .. ")", Theme.PanelLight).Activated:Connect(function()
+	row("dark", "player", "ROOMMATES", tostring(#data.roommates), Pack.WHITE).Activated:Connect(function()
 		HousingClient.openRoommates(here, data.roommates)
 	end)
 	if #data.fits > 1 then
-		row("CHANGE HOUSE", Theme.PanelLight).Activated:Connect(function()
+		row("dark", "house", "CHANGE HOUSE").Activated:Connect(function()
 			HousingClient.openClaim(here, data.fits, data.design)
 		end)
 	end
 	if data.bayPrice then
-		local gb = row(string.format("GARAGE %d → %d  ·  %s", data.garage, data.garage + 1, short(data.bayPrice)), Theme.Money)
-		gb.Activated:Connect(function()
+		row("dark", "garage", string.format("GARAGE %d → %d", data.garage, data.garage + 1), short(data.bayPrice), Pack.MONEY).Activated:Connect(function()
 			local r = invoke("buyBay")
 			if r.ok then
 				UI.toast("Your garage has one more space", Theme.Money)
@@ -758,11 +789,11 @@ function HousingClient.openMenu(lotId: string?)
 		end)
 	end
 	local sure = false
-	local rm = row("REMOVE HOUSE", Theme.Danger)
+	local rm, rmWord = row("red", "out", "REMOVE HOUSE")
 	rm.Activated:Connect(function()
 		if not sure then
 			sure = true
-			rm.Text = "SURE? IT GOES BACK TO FOR SALE"
+			rmWord.Text = "SURE? IT GOES BACK TO FOR SALE"
 			return
 		end
 		invoke("remove")
@@ -831,7 +862,8 @@ end
 
 -- someone rang your bell: let them in (two minutes) or ignore them
 function HousingClient.openBell(fromId: number, name: string)
-	local f, body = panel("DOORBELL", string.upper(name) .. " IS AT YOUR GATE", 420, 164)
+	local f, body = panel("DOORBELL", "", 420, 164)
+	say(body, string.upper(name) .. " IS AT YOUR GATE", 16.5, { Position = UDim2.fromOffset(0, -20), Size = UDim2.new(1, 0, 0, 30) }, true)
 	f.AnchorPoint = Vector2.new(1, 0)
 	f.Position = UDim2.new(1, -20, 0, 90)
 	local yes = button("LET IN", Theme.Money, { Position = UDim2.fromOffset(0, 20), Size = UDim2.new(0.5, -6, 0, 52), TextSize = 18, ZIndex = 73, Parent = body })

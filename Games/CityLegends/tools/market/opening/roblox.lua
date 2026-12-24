@@ -37,7 +37,8 @@ UDim2.fromScale = function(x, y) return UDim2.new(x, 0, y, 0) end
 local C3 = class({ kind = "Color3" })
 C3.__eq = function(a, b) return a.R == b.R and a.G == b.G and a.B == b.B end
 function C3:Lerp(o, k) return Color3.new(self.R + (o.R - self.R) * k, self.G + (o.G - self.G) * k, self.B + (o.B - self.B) * k) end
-function C3:ToHSV() return 0, 0, 1 end
+function C3:ToHSV() local a, b = math.max(self.R, self.G, self.B), math.min(self.R, self.G, self.B) return 0, a > 0 and (a - b) / a or 0, a end
+function C3:ToHex() return ("%02x%02x%02x"):format(math.floor(self.R * 255 + 0.5), math.floor(self.G * 255 + 0.5), math.floor(self.B * 255 + 0.5)) end
 Color3 = {
 	new = function(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0 }, C3) end,
 	fromRGB = function(r, g, b) return Color3.new(r / 255, g / 255, b / 255) end,

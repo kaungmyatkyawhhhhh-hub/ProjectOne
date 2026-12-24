@@ -80,10 +80,10 @@ local function build()
 		Visible = false,
 		Parent = UI.screen(),
 	})
-	-- (24 Dec) the outlined tile, a gold square with the arrow, the red X
+	-- (24 Dec) the outlined tile, the white arrow on a dark square, the red X
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Parent = f })
 	local s = math.floor(h * 0.68)
-	badge = Pack.piece("cyan", nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, h * 0.16, 0.47, 0), Size = UDim2.fromOffset(s, s), ZIndex = 2, Parent = f })
+	badge = Pack.piece("dark", nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, h * 0.16, 0.47, 0), Size = UDim2.fromOffset(s, s), ZIndex = 2, Parent = f })
 	-- the arrow: the kit's own, on the square in the goals' colour, turned toward the target
 	arrow = Pack.icon("up", s * 0.72, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = badge })
 	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3, Parent = badge })
@@ -116,7 +116,7 @@ local function build()
 		ZIndex = 5,
 		Parent = f,
 	})
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Rotation = 4, Size = UDim2.fromOffset(h * 0.62, h * 0.62), ZIndex = 6, Parent = x })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(h * 0.62, h * 0.62), ZIndex = 6, Parent = x })
 	x.Activated:Connect(function()
 		f.Visible = false
 		player:SetAttribute("GuideSkipped", true) -- (hides it at once; the server's answer clears "Guide")
@@ -132,6 +132,14 @@ local function build()
 	pill = f
 end
 
+-- (24 Dec) a phone has one place at the top: a race question or a speed trap's result goes first
+local function placeTaken(): boolean
+	local all = player:FindFirstChild("PlayerGui")
+	local races, results = all and all:FindFirstChild("ActivitiesHUD"), all and all:FindFirstChild("Challenges")
+	local result: any = results and results:FindFirstChild("Result", true)
+	return UI.isTouch and ((races ~= nil and races:FindFirstChild("DuelCard") ~= nil) or (result ~= nil and result.Visible))
+end
+
 -- nothing over a menu, a screen, the start-up prompt or while walking
 local function blocked(): boolean
 	local screen = UI.screen()
@@ -141,6 +149,7 @@ local function blocked(): boolean
 		or UI.isGarageOpen()
 		or (hud ~= nil and hud:FindFirstChild("StartPrompt") ~= nil)
 		or UI.messageShowing()
+		or placeTaken()
 		or UI.chaseOn -- (24 Dec) wanted, or in the lockup
 		or (tonumber(player:GetAttribute("Loot")) or 0) > 0 -- (the loot card says where to go)
 end
@@ -168,7 +177,7 @@ local function show(text: string, target: Vector3?, tap: (() -> ())?)
 		local v = cam.CFrame:VectorToObjectSpace(target - cam.CFrame.Position)
 		arrow.Rotation = math.deg(math.atan2(v.X, -v.Z))
 	end
-	badge.ImageTransparency = 0.2 - 0.2 * math.cos(os.clock() * 4) -- (the StartPrompt's pulse)
+	arrow.ImageTransparency = 0.15 - 0.15 * math.cos(os.clock() * 4) -- (the StartPrompt's pulse)
 	local p = pill :: Frame
 	p.Visible = player:GetAttribute("GuideSkipped") ~= true and not blocked()
 end
@@ -339,7 +348,7 @@ function Guide.init()
 					local v = cam.CFrame:VectorToObjectSpace(target - cam.CFrame.Position)
 					arrow.Rotation = math.deg(math.atan2(v.X, -v.Z))
 				end
-				badge.ImageTransparency = 0.2 - 0.2 * math.cos(os.clock() * 4)
+				arrow.ImageTransparency = 0.15 - 0.15 * math.cos(os.clock() * 4)
 			end
 			return
 		end

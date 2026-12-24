@@ -68,8 +68,9 @@ end
 local function condName(id: string): string
 	return if COND[id] then COND[id].Name else id
 end
+-- (24 Dec: a condition is no rarity, so no colour of its own: the best one is white, the rest grey)
 local function condColor(id: string): Color3
-	return if COND[id] then COND[id].Color:Lerp(Pack.WHITE, 0.35) else GREY
+	return if id == "Showroom" then Pack.WHITE else GREY
 end
 
 local function carName(id: string): string
@@ -182,7 +183,7 @@ end
 -- a smaller window over the market: `body` is the room under its grey line, w x h drawing px
 local function openModal(title: string, sub: string, h: number, icon: string): (any, number)
 	closeModal()
-	local m = Pack.sheet(gui :: any, title, sub, 560, h + 86, 72, closeModal, { Accent = "orange", Icon = icon })
+	local m = Pack.sheet(gui :: any, title, sub, 560, h + 86, 72, closeModal, { Accent = "grey", Icon = icon })
 	modal = m
 	local body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 72), Size = UDim2.new(1, -40, 0, h), Parent = m.card })
 	return body, m.card.Size.X.Offset - 40
@@ -350,7 +351,7 @@ local function build()
 	refs = {}
 	win = Pack.open(gui :: any, "CAR MARKET", function()
 		MarketUI.close()
-	end, nil, { Accent = "orange", Icon = "coin" })
+	end, nil, { Accent = "grey", Icon = "coin" })
 	local frame, page, W = win.frame, win.page, win.w
 	-- the title bar: how it works, the money
 	local help = Pack.button("dark", "?", q(40, 20), { Name = "Help", Position = UDim2.fromOffset(win.free + q(6, 3), q(14, 4)), Size = UDim2.fromOffset(q(70, 38), q(68, 36)), ZIndex = 3, Parent = frame })
@@ -372,7 +373,7 @@ local function build()
 		refs.newsText.Size = UDim2.fromOffset(math.max(20, W - x), h)
 	end
 	refs.newsTag:GetPropertyChangedSignal("TextBounds"):Connect(news)
-	news()
+	refs.news = news
 	y += h + q(8, 3)
 
 	-- the three tiles
@@ -407,8 +408,7 @@ local function build()
 	refs.listHead = line("Listings", q(26, 14), { Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(leftW * 0.4, headH), Parent = page })
 	line(if UI.isTouch then "Tap to buy · hold to lowball" else "Click to buy · hold to lowball", q(20, 11), { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(leftW - q(20, 10), y), Size = UDim2.fromOffset(leftW * 0.56, headH), Parent = page })
 	refs.stashHead = line("Stash", q(26, 14), { Position = UDim2.fromOffset(rightX + 2, y), Size = UDim2.fromOffset(rightW * 0.42, headH), Parent = page })
-	refs.hype = line("", q(20, 11), { TextColor3 = Pack.ACCENTS.orange, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(W - q(20, 10), y), Size = UDim2.fromOffset(rightW * 0.28, headH), Parent = page })
-	refs.fees = line("", q(20, 11), { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(W - q(20, 10) - rightW * 0.3, y), Size = UDim2.fromOffset(rightW * 0.24, headH), Parent = page })
+	refs.hype = line("", q(20, 11), { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(W - q(20, 10), y), Size = UDim2.fromOffset(rightW * 0.28, headH), Parent = page })
 	y += headH + q(4, 2)
 	refs.list = scroller({ Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(leftW, win.h - y), Parent = page })
 	refs.stash = scroller({ Position = UDim2.fromOffset(rightX, y), Size = UDim2.fromOffset(rightW, win.h - y), Parent = page })
@@ -442,7 +442,7 @@ local function listingRow(parent: Instance, l: { [string]: any }, y: number, w: 
 	line(("★%.1f"):format(l.rating), q(20, 11), { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(ax - askW * 0.5, q(48, 26)), Size = UDim2.fromOffset(askW * 0.48, q(30, 15)), ZIndex = 2, Parent = row })
 	local buy = Pack.button("go", "BUY", q(28, 15), { Name = "Buy", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(12, 6), 0.47, 0), Size = UDim2.fromOffset(buyW, q(72, 38)), ZIndex = 2, Parent = row })
 	-- hold progress (the bar along the row's foot, only while BUY is held)
-	local back, bar = Pack.bar({ Name = "Hold", Accent = "orange", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, pad, 1, -q(8, 4)), Size = UDim2.new(1, -buyW - pad - q(26, 13), 0, q(10, 5)), Visible = false, ZIndex = 4, Parent = row }, Pack.K * 0.6)
+	local back, bar = Pack.bar({ Name = "Hold", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, pad, 1, -q(8, 4)), Size = UDim2.new(1, -buyW - pad - q(26, 13), 0, q(10, 5)), Visible = false, ZIndex = 4, Parent = row }, Pack.K * 0.6)
 	bar.ZIndex = 5
 	local downAt: number? = nil
 	local tw: Tween? = nil
@@ -532,6 +532,7 @@ render = function()
 	refs.newsTag.Text = (n.tag or "") .. (if n.up then " ▲" else " ▼")
 	refs.newsTag.TextColor3 = if n.up then UP else DOWN
 	refs.newsText.Text = n.text or ""
+	refs.news()
 	local open = 0
 	for _, r in s.requests do
 		if not r.done then
@@ -555,7 +556,6 @@ render = function()
 
 	-- stash
 	refs.stashHead.Text = ("Stash  %d/%d"):format(#s.stash, s.slots)
-	refs.fees.Text = ("%d%% fees"):format(math.floor(s.fee * 100 + 0.5))
 	refs.hype.Text = ("HYPE %d/%d"):format(s.hype, s.hypeMax)
 	local grid = refs.stash :: ScrollingFrame
 	clear(grid)

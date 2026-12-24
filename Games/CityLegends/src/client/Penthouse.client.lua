@@ -299,18 +299,22 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 6)
 	layout.Parent = list
+	-- (room for the picked row's line, or the list cuts it)
+	Pack.new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 10), Parent = list })
 	local pickRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TowerShowcase") :: RemoteEvent
 	for _, id in cars do
 		local spec = if type(id) == "string" then Cars.ById[id] else nil
 		if spec then
-			-- (the car on show now = the window's colour, like a picked tab)
-			local on = id == current
-			local b, word = Pack.button(if on then "pick" else "dark", spec.Name, 15, { Name = id, Size = UDim2.new(1, -10, 0, 46), Parent = list })
-			word.Position = UDim2.fromOffset(12, 0)
-			word.Size = UDim2.new(1, -24, 1, 0)
+			-- (24 Dec) a row of the kit as in the house's garage: name, class; the car on show now has the white line and glow
+			local b = Pack.new("TextButton", { Name = id, Text = "", Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Theme.PanelLight, Parent = list })
+			Pack.new("UIStroke", { Color = if id == current then Pack.PICKED else Theme.Stroke, Parent = b })
+			Pack.skin(b)
+			local word = Pack.text(spec.Name, 15.5, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -92, 1, 0), ZIndex = 2, Parent = b })
 			Pack.fitLine(word, function()
-				return Pack.textSize(15)
+				return Pack.textSize(15.5)
 			end, 9)
+			local info = UI.carInfo and UI.carInfo(id)
+			UI.classBadgeFor(id, info and info.parts, { Height = 21, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), ZIndex = 2, Parent = b })
 			b.Activated:Connect(function()
 				pickRemote:FireServer(towerId, id)
 				UI.toast(spec.Name .. " is on show")

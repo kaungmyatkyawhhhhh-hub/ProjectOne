@@ -141,6 +141,46 @@ return function(R, T)
 			end
 		end
 	end
+	-- the glints (Epic up) and the paper (Legendary up): seen in the scene, at most three glints a second, one full flash, all
+	-- gone before the buttons, none with Reduced Motion or on a weak phone, and never over the words
+	local fx = { Epic = { 3, 0 }, Legendary = { 3, 1 }, Mythic = { 3, 1 }, Hypercar = { 3, 1 } }
+	for _, rarity in ipairs(T.order) do
+		for _, how in ipairs({ "all", "calm", "low" }) do
+			Low.on = how == "low"
+			local at, tag = T.Open.times(rarity, false), rarity .. " " .. how
+			local win = T.start(rarity, false, how ~= "all")
+			local lit, was, most, flashes, bright, last = {}, {}, 0, 0, false, false
+			for _ = 1, math.floor((at.stop - 0.04) / R.step) do
+				R.run(R.step)
+				local g, on = glass(), 0
+				last = false
+				for i, o in ipairs(g:GetChildren()) do
+					if o.Name == "Glint" then
+						if o.Visible and not was[o] then lit[#lit + 1] = R.now end
+						was[o] = o.Visible
+						last = last or o.Visible
+					elseif o.Name == "Paper" and o.Visible then on = on + 1 last = true
+						check(o.ZIndex < 6, tag .. ": paper over the dark foot")
+					elseif o.Name == "Flash" then
+						local b = o.Visible and o.BackgroundTransparency < 0.9
+						if b and not bright then flashes = flashes + 1 end
+						bright = b
+					end
+				end
+				most = math.max(most, on)
+			end
+			local want = how == "all" and fx[rarity] or { 0, 0 }
+			check(#lit == want[1], tag .. ": " .. #lit .. " glints")
+			for i = 4, #lit do check(lit[i] - lit[i - 3] > 1, tag .. ": more than three glints in a second") end
+			check((most > 0) == (want[2] == 1) and most <= 38, tag .. ": " .. most .. " papers")
+			check(not last, tag .. ": a glint or paper is still there when the buttons come")
+			check(flashes == (how == "all" and 1 or 0), tag .. ": " .. flashes .. " flashes")
+			R.run(8)
+			check(glass():FindFirstChild("Glint") == nil and glass():FindFirstChild("Paper") == nil, tag .. ": light or paper stays")
+			close(win)
+		end
+	end
+	Low.on = false
 	-- Escape: the first goes to the end, the second closes the result, the window stays
 	local win = T.start("Epic", true)
 	R.run(0.5) esc()

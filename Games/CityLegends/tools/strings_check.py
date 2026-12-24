@@ -70,4 +70,5 @@ review = sum(1 for r in rows if r[3])
 print("entries %d, to review %d, bad %d" % (total, review, len(bad)))
 for b in bad:
     print("  " + b)
-sys.exit(1 if bad else 0)
+if __name__ == "__main__":  # (strings_touch_test.py reads the rows)
+    sys.exit(1 if bad else 0)

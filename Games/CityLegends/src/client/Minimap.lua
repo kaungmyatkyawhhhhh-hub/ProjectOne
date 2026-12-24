@@ -531,11 +531,11 @@ end
 
 -- the landmarks (fixed): sign (a drawing of the kit, or a glyph) and colour per place
 local LANDMARKS: { [string]: { glyph: string, color: Color3, kind: string? } } = {
-	bank = { glyph = "", kind = "coin", color = Color3.fromRGB(80, 230, 130) },
+	bank = { glyph = "", kind = "cash", color = Color3.fromRGB(80, 230, 130) },
 	hotel = { glyph = "", kind = "key", color = Color3.fromRGB(255, 200, 120) },
 	rewards = { glyph = "", kind = "gift", color = Color3.fromRGB(255, 200, 90) },
 	gems = { glyph = "", kind = "gem", color = Color3.fromRGB(120, 210, 255) },
-	beach = { glyph = "", kind = "day", color = Color3.fromRGB(255, 220, 110) },
+	beach = { glyph = "", kind = "pin", color = Color3.fromRGB(255, 220, 110) },
 	downtown = { glyph = "D", color = Color3.fromRGB(200, 200, 210) },
 	ggfest = { glyph = "G", color = Color3.fromRGB(236, 38, 150) }, -- (2026-11-17) GG Gaming Fest at YCC
 	-- the 1:1 Yangon landmarks (2026-11-18): pagodas gold, markets / malls pink, the roundabout white
@@ -716,7 +716,7 @@ function Minimap.start()
 		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ChallengeData")) :: any
 	end)
 	if okCh and ChallengeData then
-		local kinds = { trap = "camera", ramp = "up", board = "trophy" }
+		local kinds = { trap = "camera", ramp = "rocket", board = "trophy" }
 		for _, pt in ChallengeData.points() do
 			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 204, 60), 13, 21, kinds[pt.kind] or "flag"), pos = pt.pos, edge = false })
 		end

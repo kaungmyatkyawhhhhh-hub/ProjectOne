@@ -63,6 +63,8 @@ local driftMult: TextLabel
 local driftInk: UIStroke -- (the score's outline: it fades with the score)
 local driftTitle: TextLabel
 local popup: any
+local popAt: any -- (its place)
+local popMid = 0
 local popTitle: TextLabel
 local popSub: TextLabel
 
@@ -85,28 +87,46 @@ local function buildHud()
 	driftMult = word(driftFrame, if touch then 57 else 104, if touch then 20 else 34, if touch then 15 else 27, if touch then 4 else 7, Pack.WHITE)
 	-- result pop-up (speed traps, jumps, banked drifts): a tile of the kit in a holder that grows with the screen
 	-- (a phone: between the four tiles and the map, like every card there)
-	local mid, cardW = Pack.mid(if touch then 330 else 620)
-	local holder = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = if touch then UDim2.new(0.5, mid, 0, 40) else UDim2.fromScale(0.5, 0.26), Size = UDim2.fromOffset(cardW, if touch then 60 else 112), Parent = gui })
-	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), Visible = false, Parent = holder })
-	popTitle = word(popup, if touch then 6 else 12, if touch then 28 else 52, if touch then 23 else 42, if touch then 5 else 9, Pack.WHITE)
-	popSub = word(popup, if touch then 34 else 64, if touch then 18 else 34, if touch then 13 else 24, 0, Pack.WHITE)
+	local mid, cardW = Pack.mid(if touch then 300 else 560)
+	popAt = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = if touch then UDim2.new(0.5, mid, 0, 10) else UDim2.fromScale(0.5, 0.26), Size = UDim2.fromOffset(cardW, if touch then 52 else 104), Parent = gui })
+	popMid = mid
+	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), Visible = false, Parent = popAt })
+	popTitle = word(popup, if touch then 4 else 10, if touch then 26 else 50, if touch then 22 else 42, if touch then 5 else 9, Pack.WHITE)
+	popSub = word(popup, if touch then 30 else 60, if touch then 16 else 32, if touch then 12.5 else 23, 0, Pack.WHITE)
 end
 
-local popToken = 0
+local popLeft = 0 -- seconds the result still has to show
 local function showPopup(title: string, sub: string, color: Color3?)
-	popToken += 1
-	local my = popToken
 	popTitle.Text = title
 	popTitle.TextColor3 = color or Pack.WHITE
 	popSub.Text = sub
-	popup.Visible = true
-	popup.Position = UDim2.fromScale(0.5, -0.2)
-	TweenService:Create(popup, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0) }):Play()
-	task.delay(3.2, function()
-		if popToken == my then
-			popup.Visible = false
+	popLeft = 3.2
+	popup.Visible = false -- (stepPopup brings it in)
+end
+
+-- (24 Dec) the result and another driver's race question want the same place: the question can run out, so it goes first
+-- and the result waits for it
+local function stepPopup(dt: number)
+	local races = player.PlayerGui:FindFirstChild("ActivitiesHUD")
+	local asked = races ~= nil and races:FindFirstChild("DuelCard") ~= nil
+	local show = popLeft > 0 and not asked
+	if show then
+		popLeft -= dt
+	end
+	if show == popup.Visible then
+		return
+	end
+	if show then
+		if UI.isTouch then
+			-- (wanted: under the stars and the catch bar; with loot under that card too)
+			local y = if not UI.chaseOn then 10 elseif (tonumber(player:GetAttribute("Loot")) or 0) > 0 then 142 else 102
+			local k = Pack.scaleNow()
+			popAt.Position = UDim2.new(0.5, popMid * k, 0, y * k)
 		end
-	end)
+		popup.Position = UDim2.fromScale(0.5, -0.2)
+		TweenService:Create(popup, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0) }):Play()
+	end
+	popup.Visible = show
 end
 
 ---------------------------------------------------------------------
@@ -278,7 +298,7 @@ local function onResult(info: any)
 		if (tonumber(info.cash) or 0) > 0 then
 			sub ..= "  +" .. money(info.cash)
 		end
-		showPopup(title, sub, if medal then MEDAL_COLOR[medal] else Theme.Text)
+		showPopup(title, sub, if medal then MEDAL_COLOR[medal] else Pack.WHITE)
 		Audio.cutUp(if medal == "GOLD" then 10 elseif medal == "SILVER" then 6 else 2, "TRAP")
 	elseif info.kind == "drift" then
 		showPopup(string.format("DRIFT  %d", info.score), "+" .. money(info.cash) .. (if info.newBest then "  ·  NEW BEST" else ""))
@@ -301,6 +321,8 @@ function ChallengesClient.init()
 		end
 	end)
 	RunService.Heartbeat:Connect(function(dt)
+		stepPopup(dt)
+		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil -- (24 Dec: never over an open window)
 		local ok, err = pcall(step, math.min(dt, 0.1))
 		if not ok and not warned then
 			warned = true

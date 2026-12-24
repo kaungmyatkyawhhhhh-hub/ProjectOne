@@ -7,9 +7,12 @@
 	it: UI's gearbox / sound toggles). Burmese runs taller and longer: a translated one-line label gets
 	TextScaled with its English TextSize as the cap, so it shrinks to fit and never clips.
 	Not translated: TextBoxes (player input), RichText labels, SurfaceGuis in the world (car clusters).
+	24 Dec: also the prompts at doors, desks and cars (ProximityPrompt words) while they are on screen, and
+	on a phone the lines that name a keyboard key (Strings' ".touch" entries), in English too.
 ]]
 
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Strings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Strings"))
@@ -133,6 +136,8 @@ local function apply(l: any)
 		l:SetAttribute("En", en)
 		if Strings.lang() == "my" then
 			fit(l)
+		else
+			unfit(l) -- (a phone's own English line)
 		end
 	else
 		l:SetAttribute("En", nil)
@@ -155,6 +160,66 @@ local function track(d: Instance)
 		apply(d)
 	end)
 	apply(d)
+end
+
+-- the words on a prompt (the tap / E bubble at a door, a desk, a car): in the player's language while it is on
+-- screen, back to English a moment after it goes (the game's own code reads and sets the English ones)
+local WORDS = { "ActionText", "ObjectText" }
+type Shown = { en: { [string]: string }, ours: { [string]: string }, turn: number, conns: { RBXScriptConnection } }
+local shown: { [Instance]: Shown } = {}
+
+local function sayPrompt(p: any, s: Shown)
+	for _, k in WORDS do
+		local now = p[k]
+		if now ~= s.ours[k] then
+			s.en[k] = now -- (new words from the game)
+		end
+		local t = Strings.tr(s.en[k])
+		s.ours[k] = t
+		if t ~= now then
+			p[k] = t
+		end
+	end
+end
+
+local function promptShown(p: any)
+	local s = shown[p]
+	if s then
+		s.turn += 1
+	else
+		local new: Shown = { en = {}, ours = {}, turn = 0, conns = {} }
+		shown[p] = new
+		for _, k in WORDS do
+			table.insert(new.conns, p:GetPropertyChangedSignal(k):Connect(function()
+				sayPrompt(p, new)
+			end))
+		end
+		s = new
+	end
+	sayPrompt(p, s)
+end
+
+local function promptHidden(p: any)
+	local s = shown[p]
+	if not s then
+		return
+	end
+	s.turn += 1
+	local turn = s.turn
+	task.delay(0.6, function() -- (after its fade-out, or the English words flash up)
+		if shown[p] ~= s or s.turn ~= turn then
+			return
+		end
+		shown[p] = nil
+		for _, c in s.conns do
+			c:Disconnect()
+		end
+		for _, k in WORDS do
+			if p[k] == s.ours[k] then
+				p[k] = s.en[k]
+			end
+		end
+	end)
 end
 
 -- the text a label shows in English (for code that compares a label's text)
@@ -192,6 +257,8 @@ function LangUI.init()
 		watchPlayer(p)
 	end
 	Players.PlayerAdded:Connect(watchPlayer)
+	ProximityPromptService.PromptShown:Connect(promptShown)
+	ProximityPromptService.PromptHidden:Connect(promptHidden)
 	-- Studio test hook: player attribute TestLang = "en" / "my" / "auto" switches live
 	player:GetAttributeChangedSignal("TestLang"):Connect(function()
 		Strings.setLang(tostring(player:GetAttribute("TestLang") or "auto"))
@@ -201,6 +268,9 @@ function LangUI.init()
 			if l.Parent then
 				apply(l)
 			end
+		end
+		for p, s in shown do
+			sayPrompt(p, s)
 		end
 	end)
 end

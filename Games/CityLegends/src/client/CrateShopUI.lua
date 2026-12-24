@@ -211,7 +211,7 @@ local function sureLine(f, crate, x, y, w)
 	local soft = { RichText = true, TextColor3 = K.hex("#e4e8f1"), ZIndex = 4 }
 	local limit = rule.pity and rule.pity.Legendary
 	if not limit then
-		K.text(f, S.get("crate.dupLine", string.format('<font color="#ffd078">%d%%</font>', math.floor(CrateRules.DupRefund * 100 + 0.5))), v.fs, x, y, w, h, soft)
+		K.text(f, S.get("crate.dupLine", string.format('<font color="#86d688">%d%%</font>', math.floor(CrateRules.DupRefund * 100 + 0.5))), v.fs, x, y, w, h, soft)
 		return
 	end
 	local left = CrateLogic.left(rule, state.pity[crate] or {}, "Legendary")
@@ -266,18 +266,25 @@ local function crateCard(body, crate, x, w, h, shine)
 		end
 		OddsPage.show(win, crate, crates(), state.pity, build)
 	end)
-	-- the container: as big as the room allows, its foot behind the strip. On a narrow card under the words
+	-- the container: as big as the room allows, its foot behind the strip, clear of the button in the corner. A phone has the
+	-- line about the crate at its left, in two lines when it must; a big screen and a narrow card have it over the container
+	local most = math.min(iw * 0.95, w - 2 * (v.p + oddsW + v.g * 0.5))
 	local top = y + v.fn * 1.1
 	local tall = (ty - top) * 1.08
-	-- (the line stands left of the container, in two lines when it must; under the name when the container is lower)
-	local sub = { TextColor3 = K.hex("#e4e8f1"), TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, ZIndex = 5 }
 	local sw, sh = (w - tall * BOX.w / BOX.h) / 2 - v.p - v.g * 0.5, v.fs * 2.8
-	if tall * BOX.w / BOX.h > iw * 0.95 then
-		tall = iw * 0.95 * BOX.h / BOX.w
-		top = ty - tall / 1.08
+	if not v.phone or sw < v.fs * 6 then
+		top = y + v.fn * 1.25 + v.fs * 1.1
+		tall = (ty - top) * 1.08
+		if #crates() > 2 then
+			most = iw * 0.95
+		end
+		if tall * BOX.w / BOX.h > most then
+			tall = most * BOX.h / BOX.w
+			top = ty - tall / 1.08
+		end
 		sw, sh = tx, v.fs * 1.4
 	end
-	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y + v.fn * 1.25, sw, sh, sub)
+	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y + v.fn * 1.25, sw, sh, { TextColor3 = K.hex("#e4e8f1"), TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, ZIndex = 5 })
 	pictures[crate] = hero(f, crate, w, top, tall)
 	local gap = v.g * 0.6
 	local tw = (iw - gap * (#names - 1)) / #names

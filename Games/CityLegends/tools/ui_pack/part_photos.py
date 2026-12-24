@@ -517,7 +517,7 @@ SPEC = {
     'grey_pl': dict(c=(0.20, 0.21, 0.22), r=0.4, m=0.0),
     'ceramic_w': dict(c=(0.86, 0.86, 0.84), r=0.10, m=0.0, coat=1.0),
     'gauze': dict(c=(0.50, 0.010, 0.012), r=0.62, m=0.0, spec=0.3),
-    'primer': dict(c=(0.60, 0.61, 0.62), r=0.42, m=0.0, coat=0.25),
+    'primer': dict(c=(0.42, 0.44, 0.47), r=0.40, m=0.0, coat=0.35),
     'weld': dict(c=(0.62, 0.60, 0.58), r=0.24),
     'gasket': dict(c=(0.10, 0.10, 0.11), r=0.5, m=0.3),
     'suede': dict(c=(0.030, 0.030, 0.033), r=0.95, m=0.0, spec=0.15, grain=(90, 0.35), sheen=0.6),
@@ -690,7 +690,7 @@ def twill():
     s = 0.35 + 0.65 * np.sin(np.pi * np.clip(across, 0, 1)) ** 0.6
     s *= 0.6 + 0.4 * np.sin(np.pi * (ph + along) / 2)
     s *= 0.92 + 0.08 * np.sin(across * 40)
-    v = np.where(warp, 0.030 + 0.20 * s, 0.012 + 0.065 * s)
+    v = np.where(warp, 0.018 + 0.125 * s, 0.007 + 0.040 * s)
     px = np.dstack([v, v * 1.02, v * 1.08, np.ones_like(v)]).astype(np.float32)
     im = bpy.data.images.new('twill', n, n, float_buffer=True)
     im.pixels.foreach_set(px.ravel())
@@ -2812,13 +2812,18 @@ def seat_surface(t, u, d_in=0.0, wk=1.0):
 
 
 def seat_patch(t0, t1, u0, u1, lift, mat, puff=0.03, n=48, m=24, wk=1.0):
-    """a cushion on the shell: soft edges, puffed in its middle"""
+    """a cushion on the shell: lifted along the shell's own normal, soft edges, puffed in its middle"""
     vs, fs = [], []
     for i in range(n + 1):
         for j in range(m + 1):
             a, b = i / n, j / m
+            tt, uu = t0 + (t1 - t0) * a, u0 + (u1 - u0) * b
             e = min(1, min(a, 1 - a) * n / 5) ** 0.5 * min(1, min(b, 1 - b) * m / 4) ** 0.5
-            vs.append(seat_surface(t0 + (t1 - t0) * a, u0 + (u1 - u0) * b, lift * e + puff * e * sin(pi * a) ** 0.4 * sin(pi * b) ** 0.6 - 0.004, wk))
+            q = V(seat_surface(tt, uu, 0, wk))
+            du = V(seat_surface(tt, min(1, uu + 0.01), 0, wk)) - V(seat_surface(tt, max(-1, uu - 0.01), 0, wk))
+            dt = V(seat_surface(min(1, tt + 0.01), uu, 0, wk)) - V(seat_surface(max(0, tt - 0.01), uu, 0, wk))
+            nr = du.cross(dt).normalized()  # x across, then up the shell: this points at the sitter
+            vs.append(tuple(q + nr * (0.012 + lift * e + puff * e * sin(pi * a) ** 0.4 * sin(pi * b) ** 0.6)))
     for i in range(n):
         for j in range(m):
             k = i * (m + 1) + j
@@ -2993,20 +2998,41 @@ def is_bonnet(n, lo, hi):
 
 
 def p_bonnet():
-    """a carbon bonnet off our own R34, its quick-release pins in red"""
-    o = car_bits(is_bonnet, 1.25, 'carbon')[0]
+    """a carbon bonnet off our own R34: two louvred vents let into it, quick-release pins, its dark underside"""
+    k = 1.25
+    o = car_bits(is_bonnet, k, 'carbon')[0]
     me = o.data
-    for x in (-0.62, 0.62):  # pins near the front edge, on the skin
-        y = -2.0 * 1.25
-        z = max(v.co.z for v in me.vertices if abs(v.co.x - x) < 0.12 and abs(v.co.y - y) < 0.16)
-        put([cyl(0.060, 0.018, 'ano_red', ch=0.005, seg=48), cyl(0.026, 0.050, 'steel', z=0.01, seg=32, ch=0.006), put(cyl(0.008, 0.14, 'steel', z=-0.07, seg=12), T(0, 0, 0.042) @ R('X', 90))], T(x, y, z) @ R('X', 9))
-    return dict(az=-30, el=34, exp=0.6, floor=False, roll=-5)
+    P = np.array([v.co for v in me.vertices])
+
+    def skin(x, y):  # the top skin's height there, from its nearest corners
+        d = np.hypot(P[:, 0] - x, P[:, 1] - y)
+        near = np.argsort(d)[:14]
+        near = near[P[near, 2] > P[near, 2].max() - 0.05]
+        w = 1 / (d[near] + 0.01) ** 2
+        return float((P[near, 2] * w).sum() / w.sum())
+    lo, hi = P.min(0), P.max(0)
+    under = dup(o, T(0, 0, -0.045))  # the inner panel
+    under.data = under.data.copy()
+    under.data.materials.clear()
+    under.data.materials.append(M('black_m'))
+    for sg in (1, -1):
+        cx, cy = sg * 0.44, (lo[1] + hi[1]) / 2 + 0.10
+        z0, z1 = skin(cx, cy - 0.28), skin(cx, cy + 0.28)
+        zx = skin(cx + sg * 0.16, cy) - skin(cx - sg * 0.16, cy)
+        fr = T(cx, cy, (z0 + z1) / 2 + 0.012) @ R('X', math.degrees(math.atan2(z1 - z0, 0.56))) @ R('Y', -math.degrees(math.atan2(zx * sg, 0.32))) @ R('Z', sg * 7)
+        put([plate([rrect(0.44, 0.74, 0.07), rrect(0.36, 0.66, 0.05)], 0.030, 'black_m', 0.008), plate([rrect(0.37, 0.67, 0.05)], 0.006, 'hole', 0, z=-0.006)], fr)
+        for i in range(6):
+            put(box(0.355, 0.085, 0.010, 'carbon', 0.003), fr @ T(0, -0.265 + i * 0.106, 0.012) @ R('X', -26))
+    for x in (-0.66, 0.66):  # pins near the front edge
+        y = lo[1] + 0.30
+        put([cyl(0.066, 0.020, 'ano_red', ch=0.005, seg=48), cyl(0.028, 0.055, 'steel', z=0.01, seg=32, ch=0.006), put(cyl(0.009, 0.15, 'steel', z=-0.075, seg=12), T(0, 0, 0.045) @ R('X', 90))], T(x, y, skin(x, y) + 0.004) @ R('X', 9))
+    return dict(az=-32, el=30, exp=0.0, floor=False, roll=-5)
 
 
 def p_weight():
     """a bare race shell: our own R34 in primer, no glass, lamps, trim or wheels, a carbon bonnet"""
     car_bits(lambda n, lo, hi: 'carbon' if is_bonnet(n, lo, hi) else n.startswith('Body_Paint'), 0.45, 'primer')
-    return dict(az=-38, el=15, exp=0.15)
+    return dict(az=-36, el=17, exp=-0.35)
 
 
 def throttle(r, col='ano_blue', L=0.17):

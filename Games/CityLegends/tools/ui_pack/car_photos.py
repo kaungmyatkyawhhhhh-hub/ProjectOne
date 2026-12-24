@@ -46,9 +46,12 @@ SRC.update({i: (GLB + '/' + i + '.glb', None) for i in RAWS})
 # uvcut = faces that read a box of a picture (material, box of 1024), cut = loose pieces wholly inside a box of the photo (material, x0, y0, x1, y1
 # in the 1400 x 800 photo), inpaint = boxes of the photo painted out
 CARS = {
-    'audy_r8': dict(paint=r'^phong1($|\.)'),
-    'bentlee_contgt': dict(paint='(?!)', pix={'mm_ext1': dict(rgb=(109, 109, 117), tol=0.05)}),
-    'bentz_gls': dict(paint=r'gls_paint\.0'),
+    'astin_dbx': dict(inpaint=[[1086, 364, 1138, 382]]),
+    'audy_r8': dict(paint=r'^phong1($|\.)', inpaint=[[706, 501, 722, 522], [315, 453, 326, 470]]),
+    'audy_r8_4s': dict(cut=[('.', 1084, 414, 1142, 444)], inpaint=[[704, 506, 717, 519]]),
+    'audy_r8_lw': dict(inpaint=[[639, 387, 656, 397], [712, 504, 724, 517], [321, 454, 329, 466]]),
+    'bentlee_contgt': dict(paint='(?!)', pix={'mm_ext1': dict(rgb=(109, 109, 117), tol=0.05)}, inpaint=[[750, 507, 764, 523], [363, 456, 375, 472], [642, 503, 656, 512]]),
+    'bentz_gls': dict(paint=r'gls_paint\.0', cut=[('.', 1118, 294, 1146, 332)], inpaint=[[776, 494, 791, 516]]),
     'bentz_s680': dict(paint='Mphong4SG1'),
     'bentz_sls': dict(paint='BlackSeries_Base'),
     'bugotti_chiron': dict(paint='(?!)', pix={'ChironMI_1245063001_014': dict(rgb=(0, 85, 168))}),
@@ -56,9 +59,12 @@ CARS = {
     'dearb_focus_rs': dict(paint='(?!)', pix={'ChangeB_Decals_Paint1|ChangeB_Paint1': dict(rgb=(0, 98, 209))}),
     'ferrara_458spider': dict(paint=r'^Fphong1SG1'),
     'ferrara_599': dict(paint='Fphong4SG1'),
-    'lambrini_lp560': dict(paint='MMAT__Base1'),
+    'lambrini_lp560': dict(paint='MMAT__Base1', inpaint=[[385, 483, 407, 496]]),
     'lambrini_lp570': dict(paint='SLMI_1288050001_002'),
     'lambrini_lp640': dict(paint=r'^material($|\.)'),
+    'lambrini_lp700': dict(inpaint=[[1100, 466, 1138, 494]]),
+    'lambrini_lp750': dict(inpaint=[[396, 472, 452, 516]]),
+    'lambrini_sto': dict(inpaint=[[518, 404, 600, 448]]),
     'lambrini_svj63': dict(paint='MAIN_PINT'),
     'mclaran_12c': dict(paint='Fphong5SG1'),
     'nisun_350z': dict(paint='mm_ext1'),
@@ -83,6 +89,7 @@ def in_blender(jobs, quick, colour):
     import bpy
     from mathutils import Vector, Matrix
     PAINT = r'paint|coloured_p'
+    GLASS = set()
 
     def shot(cid, src, root):
         k = spec(cid)
@@ -144,6 +151,8 @@ def in_blender(jobs, quick, colour):
         studio(k, lo, hi)
         bpy.context.view_layer.update()
         cut(cid, k, ms)
+        if not k.get('dark_lamps'):
+            lamp_covers(cid, k, ms, GLASS, lo, hi)
         r = sc.render
         what = [('w', (1, 1, 1)), ('b', (0, 0, 0))] if not colour else [('c' + '_'.join(map(str, colour)), [((v / 255 + 0.055) / 1.055) ** 2.4 if v > 10 else v / 3294.6 for v in colour])]
         for tag, rgb in what:
@@ -207,6 +216,55 @@ def in_blender(jobs, quick, colour):
         o = t.nodes.new('ShaderNodeOutputAOV'); o.name = 'paint'; t.links.new(sep.outputs[1], o.inputs['Value'])
         return mul.inputs[2]
 
+    def pieces(me, P):
+        """the loose piece of every corner (corners at one place are one: a .glb splits them at its seams)"""
+        import numpy as np
+        key = np.unique(np.round(P, 4), axis=0, return_inverse=True)[1].reshape(-1)
+        par = np.arange(key.max() + 1)
+
+        def top(x):
+            while par[x] != x:
+                par[x] = par[par[x]]; x = par[x]
+            return x
+        for e in me.edges:
+            a, b = top(key[e.vertices[0]]), top(key[e.vertices[1]])
+            if a != b:
+                par[a] = b
+        return np.array([top(x) for x in key])
+
+    def world(o):
+        import numpy as np
+        me = o.data; n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co)
+        return (np.c_[co.reshape(-1, 3), np.ones(n)] @ np.array(o.matrix_world).T)[:, :3]
+
+    def lamp_covers(cid, k, ms, glass, lo, hi):
+        """many cars wear the window glass over the headlamps too (a white sheet or a black hole in the photo): those pieces become clear"""
+        import numpy as np
+        clear = None
+        for o in ms:
+            slots = [i for i, s in enumerate(o.material_slots) if s.material and s.material.name in glass]
+            if not slots or not len(o.data.vertices):
+                continue
+            P = world(o); me = o.data; root = pieces(me, P); far = set()
+            for r in set(root):
+                q = P[root == r]
+                if q[:, 1].max() < lo.y + 0.32 * (hi.y - lo.y) and q[:, 2].max() < lo.z + 0.68 * (hi.z - lo.z):
+                    far.add(r)
+            if not far:
+                continue
+            if me.users > 1:
+                me = o.data = me.copy()
+            if not clear:
+                clear = o.material_slots[slots[0]].material.copy(); clear.name = 'lampcover'
+                b = next(x for x in clear.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
+                b.inputs['Base Color'].default_value = (0.05, 0.05, 0.05, 1); b.inputs['Alpha'].default_value = 0.1
+            me.materials.append(clear); j = len(me.materials) - 1; n = 0
+            o.material_slots[j].material = clear
+            for f in me.polygons:
+                if f.material_index in slots and root[f.vertices[0]] in far:
+                    f.material_index = j; n += 1
+            print('LAMP', cid, o.name, n, 'faces clear')
+
     def cut(cid, k, ms):
         """marks that are their own faces: by the part of the picture they read (uvcut) or by where they stand in the photo (cut)"""
         import bmesh
@@ -230,25 +288,15 @@ def in_blender(jobs, quick, colour):
                         if f.material_index in slots and x0 <= a.x % 1 * 1024 <= x1 and y0 <= (1 - a.y % 1) * 1024 <= y1:
                             kill.append(f.index)
                 else:
-                    n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co)
-                    P = np.c_[co.reshape(-1, 3), np.ones(n)] @ np.array(o.matrix_world).T
-                    c = P @ V.T
+                    P = world(o)
+                    if not len(P):
+                        continue
+                    c = np.c_[P, np.ones(len(P))] @ V.T
                     px = 700 + c[:, 0] / -c[:, 2] * 50 / 36 * 1400; py = 400 - c[:, 1] / -c[:, 2] * 50 / 36 * 1400
                     inside = (px >= x0) & (px <= x1) & (py >= y0) & (py <= y1)
                     if not inside.any():
                         continue
-                    key = np.unique(np.round(P[:, :3], 4), axis=0, return_inverse=True)[1].reshape(-1)
-                    par = np.arange(key.max() + 1)
-
-                    def top(x):
-                        while par[x] != x:
-                            par[x] = par[par[x]]; x = par[x]
-                        return x
-                    for e in me.edges:
-                        a, b = top(key[e.vertices[0]]), top(key[e.vertices[1]])
-                        if a != b:
-                            par[a] = b
-                    root = np.array([top(x) for x in key])
+                    root = pieces(me, P)
                     out = set(root[~inside])
                     kill = [f.index for f in me.polygons if f.material_index in slots and root[f.vertices[0]] not in out]
                 if kill:
@@ -301,7 +349,14 @@ def in_blender(jobs, quick, colour):
                     put('Base Color', (0.05, 0.05, 0.05, 1)); put('Alpha', 0.1); put('Roughness', 0.02); put('Metallic', 0.0); put('Specular', 0.6)
                 elif re.search(r'glass|window|windiws|whindow|seethrough|windshield', n, re.I):
                     kind = 'GLASS'
+                    GLASS.add(n)
                     put('Base Color', (0.012, 0.014, 0.016, 1)); put('Roughness', 0.02); put('Alpha', 0.72); put('Metallic', 0.0); put('Specular', 0.9)
+                src = i['Base Color'].links[0].from_node if i['Base Color'].links else None
+                if src and src.type == 'TEX_IMAGE' and src.image and src.image.size[0] <= 8:
+                    q = src.image.pixels[:3]
+                    if min(q[0], q[2]) > 0.4 and q[1] < 0.25 * min(q[0], q[2]):
+                        kind = 'MAGENTA -> white'  # a colour the model lost (the white of the performante's flag stripe)
+                        put('Base Color', (0.75, 0.75, 0.75, 1))
                 for v in own:
                     kind += ' OWN'
                     for key, val in v.items():

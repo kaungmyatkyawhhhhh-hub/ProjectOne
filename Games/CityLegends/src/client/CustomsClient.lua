@@ -646,7 +646,7 @@ local function open()
 		local n = cpCost()
 		local some = c > 0
 		resetBtn.set(if some then "dark" else "off")
-		cpBtn.set(if some and n <= cp then "dark" else "off", nil, n .. " CP")
+		cpBtn.set(if some and n <= cp then "dark" else "off", if some then "BUY" else "BUY CP", if some then n .. " CP" else "")
 		buyBtn.set(if some and c <= cash then "gold" else "off", if some then "BUY" else "NO CHANGES", if some then money(c) else "")
 		cpBtn.small.TextColor3 = if n > cp then Theme.Danger else Pack.WHITE
 		buyBtn.small.TextColor3 = if c > cash then Theme.Danger else Pack.WHITE

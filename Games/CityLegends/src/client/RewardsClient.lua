@@ -10,7 +10,9 @@
 	    three, brighter), the odds (ODDS), BUY WITH CASH / BUY WITH ROBUX (hidden where Roblox
 	    restricts paid random items, or until the owner adds the Robux products)
 	  * a popup, a sound and the amount on every claim
-	Drawn by PackKit like the other screens (24 Dec). The server decides everything.
+	Drawn by PackKit like the other screens (24 Dec). The server decides everything. What is ready has its CLAIM (or the
+	outline) and a red number on its page's tab; what is taken is quiet with a tick; what still takes time shows a clock.
+	The streak's cards, the title bar's button and the outline are GoalsClient's (days, headButton, mark).
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -22,13 +24,17 @@ local RunService = game:GetService("RunService")
 local SocialService = game:GetService("SocialService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Cars = require(Shared:WaitForChild("Cars"))
 local Config = require(Shared:WaitForChild("Config"))
+local Strings = require(Shared:WaitForChild("Strings"))
 local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local GoalsClient = require(script.Parent:WaitForChild("GoalsClient"))
+local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
 
 local RewardsClient = {}
 
@@ -53,16 +59,17 @@ local refreshScreen: (() -> ())? = nil
 local spinning = false
 local previewSpin: (() -> ())? = nil -- (Studio previews: the open spin page's SPIN)
 
+-- (24 Dec) a phone shows the first five or six and the rest by scrolling: the spins stand near the top
 local TABS = {
 	{ "daily", "DAILY" },
 	{ "gifts", "GIFTS" },
+	{ "wheel", "SPIN" },
+	{ "super", "SUPER SPIN" },
 	{ "levels", "LEVELS" },
 	{ "friends", "FRIENDS" },
 	{ "codes", "CODES" },
 	{ "property", "PROPERTY" },
 	{ "achievements", "ACHIEVE" },
-	{ "wheel", "SPIN" },
-	{ "super", "SUPER SPIN" },
 }
 
 local function clock(secs: number): string
@@ -79,6 +86,36 @@ end
 
 local function left(secs: number?): number
 	return (secs or 0) - (os.clock() - stateAt)
+end
+
+-- the claims waiting on each page (counted like the server's `ready`)
+local function waiting(st: any): { [string]: number }
+	local n: { [string]: number } = {}
+	local function add(id: string, on: any)
+		if on then
+			n[id] = (n[id] or 0) + 1
+		end
+	end
+	add("daily", st.daily and left(st.daily.readyIn) <= 0)
+	for _, p in st.gifts.play do
+		add("gifts", not p.got and left(p.readyIn) <= 0)
+	end
+	add("gifts", left(st.gifts.weeklyIn) <= 0)
+	add("gifts", st.gifts.returnReady)
+	add("levels", #st.levels.list > 0)
+	add("friends", st.friends.friendReady)
+	add("friends", st.friends.invites > 0)
+	add("friends", st.friends.groupReady)
+	for _, r in st.property.rent do
+		if left(r.readyIn) <= 0 then
+			add("property", true)
+			break
+		end
+	end
+	for id, w in st.wheels do
+		add(id, left(w.freeIn) <= 0 or (w.spins or 0) > 0)
+	end
+	return n
 end
 
 local function invoke(what: string, arg: any?): any
@@ -178,9 +215,20 @@ local function q(pc: number, ph: number): number
 end
 local LEFT, RIGHT, CENTER = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
 local GREY = Color3.fromRGB(196, 201, 207)
-local BTN = q(84, 44) -- the button along the bottom of a page
-local ROW, ROW_GAP = q(92, 48), q(12, 6)
+local BTN = q(84, 48) -- the button along the bottom of a page (phones: 46 is a finger's 44 px at the smallest)
+local ROW, ROW_GAP = q(92, 54), q(12, 6)
 local bodyW, bodyH = 0, 0 -- the room a page has (set when the screen opens)
+local screenK = 1 -- the window's scale (CanvasPosition counts screen px)
+local mark = GoalsClient.mark
+
+-- words that a clock writes: only when they change (each write is translated and measured again)
+local said: { [any]: string } = setmetatable({}, { __mode = "k" }) :: any
+local function say(l: any, t: string)
+	if said[l] ~= t then
+		said[l] = t
+		l.Text = t
+	end
+end
 
 -- words that wrap
 local function text(parent: Instance, t: string, size: number, color: Color3?, props: { [string]: any }?, outline: number?): any
@@ -225,24 +273,66 @@ end
 local function scroller(parent: Instance, y: number, low: number, high: number): any
 	return new("ScrollingFrame", { Name = "List", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 1, -y - low), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = q(10, 5), ScrollBarImageColor3 = Pack.SCROLL, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, high), ZIndex = 2, Parent = parent })
 end
-local function row(parent: Instance, y: number, h: number, done: boolean): any
-	return Pack.piece("tile", nil, { Name = "Row", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, -q(20, 10), 0, h), ImageTransparency = if done then 0.45 else 0, ZIndex = 2, Parent = parent })
+local QUIET = 0.45 -- how see-through a claimed thing is
+local function row(parent: Instance, y: number, h: number, done: boolean?): any
+	local bar = if parent:IsA("ScrollingFrame") then q(20, 10) else 0 -- (room for the scroll bar)
+	return Pack.piece("tile", nil, { Name = "Row", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, -bar, 0, h), ImageTransparency = if done then QUIET else 0, ZIndex = 2, Parent = parent })
 end
 
--- a row with a title, a line under it, the amount and a CLAIM button (or why it's not ready)
-local function claimRow(parent: Instance, y: number, title: string, sub: string, amount: string, isReady: boolean, done: boolean, onClaim: () -> ())
-	local r = row(parent, y, ROW, done)
-	local bw, aw, pad = q(180, 88), q(190, 88), q(20, 10)
-	local room = UDim2.new(1, -bw - aw - 3 * pad, 0, q(38, 20))
-	line(r, title, q(27, 14.5), if done then Theme.SubText else Pack.WHITE, { Position = UDim2.fromOffset(pad, q(8, 4)), Size = room })
-	local s = text(r, sub, q(20, 11.5), GREY, { FontFace = Pack.FONT_BOLD, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(pad, q(46, 23)), Size = UDim2.new(room.X.Scale, room.X.Offset, 0, q(40, 22)) })
-	Pack.fit(s, Pack.textSize(q(20, 11.5)), q(14, 9))
-	line(r, amount, q(28, 15), if done then Theme.SubText else Pack.MONEY, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -bw - pad * 1.6, 0.5, 0), Size = UDim2.fromOffset(aw, q(40, 22)) })
-	local on = isReady and not done
-	local b, word = press("green", if done then "TAKEN" elseif isReady then "CLAIM" else "WAIT", q(27, 15), { Name = "Claim", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(11, 6), 0.5, 0), Size = UDim2.fromOffset(bw, ROW - q(22, 11)), ZIndex = 3, Parent = r })
-	lit(b, word, on)
-	if on then
-		b.Activated:Connect(onClaim)
+-- a row: its icon, a title, a line under it, the amount, and at its end what is the matter: CLAIM, a clock (`wait` = the
+-- seconds left at the state) or a tick (taken: the whole row is quiet). `refill` = seconds, told in the line. Returns what keeps its clock right
+type RowOf = { icon: string, title: string?, sub: string?, refill: number?, amount: string?, wait: number?, done: boolean?, off: boolean?, claim: (() -> ())? }
+local function infoRow(parent: Instance, y: number, h: number, o: RowOf): (() -> ())?
+	local r = row(parent, y, h, o.done)
+	local dim = if o.done then QUIET else 0
+	local pad, ic = q(20, 10), q(50, 27)
+	Pack.icon(o.icon, ic, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, pad + ic * 0.55, 0.5, 0), ImageTransparency = dim, ZIndex = 3, Parent = r })
+	local x = pad + ic * 1.1 + pad
+	-- the end of the row, the amount left of it
+	local bw = if o.claim or o.wait or o.done then q(180, 92) else 0
+	local aw = if o.amount then q(190, 86) else 0
+	local tick: (() -> ())? = nil
+	if o.claim then
+		local b = press("go", "CLAIM", q(27, 15), { Name = "Claim", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(11, 4), 0.5, 0), Size = UDim2.fromOffset(bw, math.min(h - q(22, 8), q(84, 48))), ZIndex = 3, Parent = r })
+		b.Activated:Connect(o.claim)
+	elseif o.done then
+		Pack.icon("check", q(42, 22), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -bw / 2 - q(11, 4), 0.5, 0), ImageTransparency = dim, ZIndex = 3, Parent = r })
+	elseif o.wait then
+		local ci = q(32, 17)
+		Pack.icon("clock", ci, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -bw + q(4, 2), 0.5, 0), ImageColor3 = GREY, ZIndex = 3, Parent = r })
+		local t = line(r, clock(left(o.wait)), q(25, 13.5), GREY, { Name = "Clock", Position = UDim2.new(1, -bw + q(4, 2) + ci * 1.35, 0, 0), Size = UDim2.new(0, bw - ci * 1.35 - q(16, 8), 1, 0) })
+		tick = function()
+			say(t, clock(left(o.wait)))
+		end
+	end
+	if o.amount then
+		line(r, o.amount, q(28, 15), if o.done then Pack.WHITE elseif o.off then Theme.SubText else Pack.MONEY, { TextTransparency = dim, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -bw - pad * (if bw > 0 then 1.5 else 1), 0, 0), Size = UDim2.new(0, aw, 1, 0) })
+	end
+	-- the words: the title over the row's middle, what explains it under that
+	local room = -x - bw - aw - pad * 2.5
+	local th, size = q(36, 19), q(21, 12)
+	local sub = if o.refill then "Refills in " .. clock(left(o.refill)) else o.sub
+	if o.title then
+		line(r, o.title, q(27, 14.5), nil, { TextTransparency = dim, Position = if sub then UDim2.new(0, x, 0.5, -th) else UDim2.fromOffset(x, 0), Size = if sub then UDim2.new(1, room, 0, th) else UDim2.new(1, room, 1, 0) })
+	end
+	if sub then
+		local top = if o.title then math.floor(h / 2) + q(3, 1) else q(8, 4)
+		local s = text(r, sub, size, GREY, { FontFace = Pack.FONT_BOLD, TextTransparency = dim, TextYAlignment = if o.title then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center, Position = UDim2.fromOffset(x, top), Size = UDim2.new(1, room, 1, -top - q(6, 3)) })
+		Pack.fit(s, Pack.textSize(size), q(14, 9))
+		if o.refill then
+			tick = function()
+				say(s, "Refills in " .. clock(left(o.refill)))
+			end
+		end
+	end
+	return tick
+end
+-- several rows' clocks in one
+local function together(ticks: { () -> () }): () -> ()
+	return function()
+		for _, t in ticks do
+			t()
+		end
 	end
 end
 
@@ -254,16 +344,8 @@ local function pageDaily(body: Frame): (() -> ())?
 		return nil
 	end
 	-- (the same seven cards as GOALS > STREAK)
-	local gap = q(14, 7)
 	local days = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -BTN - q(76, 38)), Parent = body })
-	for d = 1, 7 do
-		local reward = s.rewards[d]
-		local isNext, past, car = d == s.day, d < s.day, reward == "car"
-		local c = Pack.card(Pack.LOOK[if past then "green" elseif car then "gold" elseif isNext then "cyan" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
-		line(c, "DAY " .. d, q(28, 15), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(0, q(18, 8)), Size = UDim2.new(1, 0, 0, q(36, 19)) }, q(7, 4))
-		Pack.icon(if car then "cars" else "gift", q(94, 46), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageTransparency = if past then 0.4 else 0, ZIndex = 3, Parent = c })
-		line(c, if past then "✓" elseif car then "FREE CAR" else UI.formatCash(reward :: number), q(27, 14.5), if car and not past then Pack.WHITE else Pack.MONEY, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 8)), Size = UDim2.new(1, -q(26, 8), 0, q(36, 19)) }, q(7, 4))
-	end
+	local outline = GoalsClient.days(days, s)
 	text(body, "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", q(21, 11.5), nil, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -BTN - q(6, 3)), Size = UDim2.new(1, 0, 0, q(64, 32)) })
 	local b, word = wide(body, "", true)
 	local busy, on = false, true
@@ -274,7 +356,8 @@ local function pageDaily(body: Frame): (() -> ())?
 			on = now
 			lit(b, word, on)
 		end
-		word.Text = if busy then "..." elseif l > 0 then "DAY " .. s.day .. " READY IN " .. clock(l) else "CLAIM DAY " .. s.day
+		outline(l <= 0)
+		say(word, if busy then "..." elseif l > 0 then "DAY " .. s.day .. " READY IN " .. clock(l) else "CLAIM DAY " .. s.day)
 	end
 	b.Activated:Connect(function()
 		if busy or left(s.readyIn) > 0 then
@@ -291,52 +374,92 @@ end
 
 local function pageGifts(body: Frame): (() -> ())?
 	local g = (state :: any).gifts
-	line(body, "PLAYTIME TODAY: " .. clock(g.playSecs) .. "  ·  the gifts start again every day", q(21, 11.5), GREY, { Size = UDim2.new(1, 0, 0, q(30, 16)) })
-	local rows = #g.play + 1 + (if g.returnReady then 1 else 0)
-	local list = scroller(body, q(38, 20), 0, rows * (ROW + ROW_GAP) - ROW_GAP)
-	local y = 0
-	-- (the welcome back gift first: it is the one you came for)
+	local played = line(body, "", q(21, 12), GREY, { Size = UDim2.new(1, 0, 0, q(30, 17)) })
+	-- what is ready first, then what still takes time, the taken ones last
+	local ready: { RowOf }, later: { RowOf }, done: { RowOf } = {}, {}, {}
 	if g.returnReady then
-		claimRow(list, y, "WELCOME BACK", "For coming back after a week away", "+" .. UI.formatCash(g.returnCash), true, false, function()
+		table.insert(ready, { icon = "gift", title = "WELCOME BACK", sub = "For coming back after a week away", amount = "+" .. UI.formatCash(g.returnCash), claim = function()
 			claim("welcome")
-		end)
-		y += ROW + ROW_GAP
+		end })
 	end
 	for i, p in g.play do
-		local isReady = not p.got and left(p.readyIn) <= 0
-		claimRow(list, y, p.minutes .. " MINUTES PLAYED", if p.got then "Taken today" elseif isReady then "Ready" else "Opens in " .. clock(left(p.readyIn)), "+" .. UI.formatCash(p.cash), isReady, p.got, function()
-			claim("play", i)
-		end)
-		y += ROW + ROW_GAP
+		local o: RowOf = { icon = "steer", title = p.minutes .. " MINUTES PLAYED", amount = "+" .. UI.formatCash(p.cash) }
+		if p.got then
+			o.done, o.sub = true, "Taken today"
+			table.insert(done, o)
+		elseif left(p.readyIn) <= 0 then
+			o.claim = function()
+				claim("play", i)
+			end
+			table.insert(ready, o)
+		else
+			o.wait = p.readyIn
+			table.insert(later, o)
+		end
 	end
-	local weekReady = left(g.weeklyIn) <= 0
-	claimRow(list, y, "WEEKLY GIFT", if weekReady then "Ready: once every 7 days" else "Next in " .. clock(left(g.weeklyIn)), "+" .. UI.formatCash(g.weekly), weekReady, false, function()
-		claim("weekly")
-	end)
-	return nil
+	local weekly: RowOf = { icon = "day", title = "WEEKLY GIFT", amount = "+" .. UI.formatCash(g.weekly) }
+	if left(g.weeklyIn) <= 0 then
+		weekly.sub = "Ready: once every 7 days"
+		weekly.claim = function()
+			claim("weekly")
+		end
+		table.insert(ready, weekly)
+	else
+		weekly.wait = g.weeklyIn
+		table.insert(later, weekly)
+	end
+	local top = q(40, 23)
+	local list = scroller(body, top, 0, (#ready + #later + #done) * (ROW + ROW_GAP) - ROW_GAP)
+	local ticks = {
+		function()
+			say(played, "PLAYTIME TODAY: " .. clock(g.playSecs - left(0)) .. "  ·  the gifts start again every day")
+		end,
+	}
+	local y = 0
+	for _, group in { ready, later, done } do
+		for _, o in group do
+			local tick = infoRow(list, y, ROW, o)
+			if tick then
+				table.insert(ticks, tick)
+			end
+			y += ROW + ROW_GAP
+		end
+	end
+	return together(ticks)
 end
 
--- a plain row of a long list: words left, money right
-local LINE_H, LINE_GAP = q(66, 36), q(10, 5)
-local function listRow(list: Instance, i: number, words: string, color: Color3, amount: string, done: boolean)
+-- a plain row of a long list: an icon (a tick, a chest, a lock), the words, the money at the right
+local LINE_H, LINE_GAP = q(66, 38), q(10, 5)
+local function listRow(list: Instance, i: number, icon: string?, words: string, amount: string, done: boolean): any
 	local r = row(list, (i - 1) * (LINE_H + LINE_GAP), LINE_H, done)
-	local pad, aw = q(20, 10), q(210, 104)
-	line(r, words, q(25, 13.5), color, { Position = UDim2.fromOffset(pad, 0), Size = UDim2.new(1, -aw - 3 * pad, 1, 0) })
-	line(r, amount, q(27, 14.5), if done then Theme.SubText else Pack.MONEY, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad, 0, 0), Size = UDim2.new(0, aw, 1, 0) })
+	local pad, aw, ic = q(20, 10), q(210, 104), q(34, 18)
+	local dim = if done then QUIET else 0
+	if icon then
+		Pack.icon(icon, ic, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, pad + ic / 2, 0.5, 0), ImageTransparency = dim, ZIndex = 3, Parent = r })
+	end
+	local x = pad + ic + q(18, 9)
+	line(r, words, q(25, 13.5), nil, { TextTransparency = dim, Position = UDim2.fromOffset(x, 0), Size = UDim2.new(1, -x - aw - 2 * pad, 1, 0) })
+	line(r, amount, q(27, 14.5), if done then Pack.WHITE else Pack.MONEY, { TextTransparency = dim, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad, 0, 0), Size = UDim2.new(0, aw, 1, 0) })
+	return r
 end
 
 local function pageLevels(body: Frame): (() -> ())?
 	local lv = (state :: any).levels
 	local head = q(64, 34)
-	text(body, string.format("Every level you reach pays %s x the level here, and every %dth level opens a chest of %s x the level.", UI.formatCash(lv.cash), lv.every, UI.formatCash(lv.chest)), q(21, 11.5), GREY, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, head) })
+	text(body, string.format("Every level you reach pays %s x the level here, and every %dth level opens a chest of %s x the level.", UI.formatCash(lv.cash), lv.every, UI.formatCash(lv.chest)), q(21, 12), GREY, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, head) })
+	-- (nothing waiting: the next levels and what they will pay, locked)
 	local n = #lv.list
+	local rows = lv.list
 	if n == 0 then
-		text(body, "Nothing waiting. Level up to earn level rewards (you're level " .. lv.level .. ")", q(26, 14), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(0, head), Size = UDim2.new(1, 0, 1, -head - BTN) })
-	else
-		local list = scroller(body, head + q(6, 3), BTN + q(14, 7), n * (LINE_H + LINE_GAP) - LINE_GAP)
-		for i, l in lv.list do
-			listRow(list, i, "LEVEL " .. l.level .. (if l.chest > 0 then "   ·   CHEST" else ""), if l.chest > 0 then Pack.GOLD else Pack.WHITE, "+" .. UI.formatCash(l.cash + l.chest), false)
+		rows = {}
+		for l = lv.level + 1, lv.level + lv.every do
+			table.insert(rows, { level = l, cash = lv.cash * l, chest = if l % lv.every == 0 then lv.chest * l else 0 })
 		end
+	end
+	local list = scroller(body, head + q(6, 3), BTN + q(14, 7), #rows * (LINE_H + LINE_GAP) - LINE_GAP)
+	for i, l in rows do
+		local chest = l.chest > 0
+		listRow(list, i, if chest then "crate" elseif n == 0 then "lock" else "upgrade", "LEVEL " .. l.level .. (if chest then "   ·   CHEST" else ""), "+" .. UI.formatCash(l.cash + l.chest), n == 0)
 	end
 	local b = wide(body, if n > 0 then "CLAIM " .. UI.formatCash(lv.total) else "NOTHING TO CLAIM", n > 0)
 	if n > 0 then
@@ -349,21 +472,27 @@ end
 
 local function pageFriends(body: Frame): (() -> ())?
 	local f = (state :: any).friends
-	local y = 0
-	claimRow(body, y, "FRIEND BONUS", if f.friendTaken then "Taken today" elseif f.friendReady then "A friend is in your server" else "Play in the same server as a friend (once a day)", "+" .. UI.formatCash(f.friendCash), f.friendReady, f.friendTaken, function()
-		claim("friend")
-	end)
-	y += ROW + ROW_GAP
-	claimRow(body, y, "INVITE GIFT", if f.invites > 0 then "Your friend joined from your invite" else "Invite a friend: when they join for the first time, you both get this", "+" .. UI.formatCash(f.inviteCash), f.invites > 0, false, function()
-		claim("invite")
-	end)
-	y += ROW + ROW_GAP
+	local rows: { RowOf } = {
+		{ icon = "player", title = "FRIEND BONUS", done = f.friendTaken, sub = if f.friendTaken then "Taken today" elseif f.friendReady then "A friend is in your server" else "Play in the same server as a friend (once a day)", amount = "+" .. UI.formatCash(f.friendCash), claim = if f.friendReady and not f.friendTaken then function()
+			claim("friend")
+		end else nil },
+		{ icon = "chat", title = "INVITE GIFT", sub = if f.invites > 0 then "Your friend joined from your invite" else "Invite a friend: when they join for the first time, you both get this", amount = "+" .. UI.formatCash(f.inviteCash), claim = if f.invites > 0 then function()
+			claim("invite")
+		end else nil },
+	}
 	if f.group then
-		claimRow(body, y, "GROUP GIFT", if f.groupGot then "Taken" elseif f.groupReady then "Thanks for joining the group" else "Join the game's group on Roblox (one time)", "+" .. UI.formatCash(f.groupCash), f.groupReady, f.groupGot, function()
+		table.insert(rows, { icon = "star", title = "GROUP GIFT", done = f.groupGot, sub = if f.groupReady or f.groupGot then "Thanks for joining the group" else "Join the game's group on Roblox (one time)", amount = "+" .. UI.formatCash(f.groupCash), claim = if f.groupReady and not f.groupGot then function()
 			claim("group")
-		end)
+		end else nil })
 	end
-	local inv = press("go", "INVITE FRIENDS", q(36, 19), { Name = "Invite", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
+	local h = math.min(q(130, 72), math.floor((bodyH - BTN - q(16, 8) - (#rows - 1) * ROW_GAP) / #rows))
+	local any = false
+	for i, o in rows do
+		infoRow(body, (i - 1) * (h + ROW_GAP), h, o)
+		any = any or o.claim ~= nil
+	end
+	-- (one green thing to press: the claim, when there is one)
+	local inv = press(if any then "dark" else "go", "INVITE FRIENDS", q(36, 19), { Name = "Invite", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
 	inv.Activated:Connect(function()
 		local ok, can = pcall(function()
 			return SocialService:CanSendGameInviteAsync(player)
@@ -382,11 +511,12 @@ end
 local function pageCodes(body: Frame): (() -> ())?
 	text(body, "Got a code? Type it here (it works once). New codes come with updates.", q(23, 12.5), GREY, { Size = UDim2.new(1, 0, 0, q(64, 34)) })
 	local field = Pack.piece("tile", nil, { Name = "Field", Position = UDim2.fromOffset(0, q(76, 40)), Size = UDim2.new(1, 0, 0, q(104, 54)), Parent = body })
+	Pack.icon("ticket", q(60, 31), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(24, 12), 0.5, 0), ImageColor3 = GREY, ZIndex = 3, Parent = field })
 	local box: TextBox = new("TextBox", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Text = "",
-		PlaceholderText = "ENTER CODE",
+		PlaceholderText = Strings.get("rew.enterCode"), -- (LangUI leaves text boxes alone)
 		PlaceholderColor3 = Theme.SubText,
 		TextColor3 = Pack.WHITE,
 		FontFace = Pack.FONT,
@@ -404,7 +534,12 @@ local function pageCodes(body: Frame): (() -> ())?
 			box.Text = clean
 		end
 	end)
-	local b = press("green", "REDEEM", q(36, 19), { Name = "Redeem", Position = UDim2.fromOffset(0, q(194, 101)), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
+	local b, word = press("off", "REDEEM", q(36, 19), { Name = "Redeem", Position = UDim2.fromOffset(0, q(194, 101)), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
+	local function typed()
+		lit(b, word, #box.Text >= 4)
+	end
+	box:GetPropertyChangedSignal("Text"):Connect(typed)
+	typed()
 	local busy = false
 	b.Activated:Connect(function()
 		if busy or #box.Text < 4 then
@@ -422,38 +557,34 @@ end
 
 local function pageProperty(body: Frame): (() -> ())?
 	local p = (state :: any).property
-	local y = 0
+	local rows: { RowOf } = {}
 	local anyReady = false
-	local pad, aw = q(20, 10), q(210, 104)
-	local function money(title: string, sub: string, amount: string, good: boolean)
-		local r = row(body, y, ROW, false)
-		local w = if amount ~= "" then -aw - 3 * pad else -2 * pad
-		line(r, title, q(27, 14.5), nil, { Position = UDim2.fromOffset(pad, q(8, 4)), Size = UDim2.new(1, w, 0, q(38, 20)) })
-		local s = text(r, sub, q(20, 11.5), GREY, { FontFace = Pack.FONT_BOLD, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(pad, q(46, 23)), Size = UDim2.new(1, w, 0, q(40, 22)) })
-		Pack.fit(s, Pack.textSize(q(20, 11.5)), q(14, 9))
-		if amount ~= "" then
-			line(r, amount, q(28, 15), if good then Pack.MONEY else Theme.SubText, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -pad, 0, 0), Size = UDim2.new(0, aw, 1, 0) })
-		end
-		y += ROW + ROW_GAP
-	end
 	if #p.rent == 0 then
-		text(body, "No penthouse yet. A penthouse's wall safe pays rent every day: collect it here or at the safe.", q(22, 12), GREY, { Size = UDim2.new(1, 0, 0, q(64, 34)) })
-		y = q(72, 38)
+		table.insert(rows, { icon = "house", sub = "No penthouse yet. A penthouse's wall safe pays rent every day: collect it here or at the safe." })
 	end
 	for _, r in p.rent do
 		local isReady = left(r.readyIn) <= 0
 		anyReady = anyReady or isReady
-		money(r.name, if isReady then "The safe is full" else "Refills in " .. clock(left(r.readyIn)), "+" .. UI.formatCash(r.rent), isReady)
+		table.insert(rows, { icon = "house", title = r.name, sub = if isReady then "The safe is full" else nil, refill = if isReady then nil else r.readyIn, amount = "+" .. UI.formatCash(r.rent), off = not isReady })
 	end
 	local suite = p.suite
-	money("HOTEL SUITE", if suite then suite.name .. " pays " .. UI.formatCash(suite.perMinute) .. " every minute you play, straight into your cash" else "Buy a suite at the Novotel Yangon Max: it pays every minute you play", "", false)
+	table.insert(rows, { icon = "key", title = "HOTEL SUITE", sub = if suite then suite.name .. " pays " .. UI.formatCash(suite.perMinute) .. " every minute you play, straight into your cash" else "Buy a suite at the Novotel Yangon Max: it pays every minute you play" })
+	local h = q(110, 62)
+	local list = scroller(body, 0, BTN + q(14, 7), #rows * (h + ROW_GAP) - ROW_GAP)
+	local ticks = {}
+	for i, o in rows do
+		local tick = infoRow(list, (i - 1) * (h + ROW_GAP), h, o)
+		if tick then
+			table.insert(ticks, tick)
+		end
+	end
 	local b = wide(body, if anyReady then "COLLECT RENT" else "NO SAFE READY", anyReady)
 	if anyReady then
 		b.Activated:Connect(function()
 			claim("rent")
 		end)
 	end
-	return nil
+	return together(ticks)
 end
 
 local function pageAchievements(body: Frame): (() -> ())?
@@ -461,17 +592,18 @@ local function pageAchievements(body: Frame): (() -> ())?
 	if not a then
 		return nil
 	end
-	line(body, string.format("LEGENDS PATH: %d OF %d DONE  ·  each goal pays the moment you finish it", a.done, a.total), q(21, 11.5), GREY, { Size = UDim2.new(1, 0, 0, q(30, 16)) })
-	local list = scroller(body, q(38, 20), 0, #a.path * (LINE_H + LINE_GAP) - LINE_GAP)
+	line(body, string.format("LEGENDS PATH: %d OF %d DONE  ·  each goal pays the moment you finish it", a.done, a.total), q(21, 12), GREY, { Size = UDim2.new(1, 0, 0, q(30, 17)) })
+	local list = scroller(body, q(40, 23), 0, #a.path * (LINE_H + LINE_GAP) - LINE_GAP)
 	local first: number? = nil
 	for i, g in a.path do
-		listRow(list, i, (if g.done then "✓  " else "") .. g.text, if g.done then Theme.SubText else Pack.WHITE, "+" .. UI.formatCash(g.cash), g.done)
+		local r = listRow(list, i, if g.done then "check" else "flag", g.text, "+" .. UI.formatCash(g.cash), g.done)
 		if not g.done and not first then
 			first = i
+			mark(r)
 		end
 	end
 	if first then
-		list.CanvasPosition = Vector2.new(0, math.max(0, (first - 2) * (LINE_H + LINE_GAP)) * Pack.scaleNow()) -- (it counts screen px)
+		list.CanvasPosition = Vector2.new(0, math.max(0, (first - 2) * (LINE_H + LINE_GAP)) * screenK)
 	end
 	return nil
 end
@@ -490,25 +622,58 @@ local function cashText(n: number): string
 	return UI.formatCash(n)
 end
 
--- one prize card, a piece of the kit (a strip holds 34, so it stays light): cash dark with green letters, the rare cash
--- green, a car gold, a jewel, a part or an extra spin a tile with its icon. `name` is the won car's or jewel's name
-local function card(parent: Instance, y: number, o: any, name: string?): any
+-- the best prize of a wheel (the only gold one): the rarest of its odds, but a part has its rarity's colour already
+local function bestOf(odds: { any }): any
+	local best: any = nil
+	for _, o in odds do
+		if o.part == nil and (best == nil or o.percent < best.percent) then
+			best = o
+		end
+	end
+	return best
+end
+-- a won car's photo by its name, when it has one
+local function wonCar(name: string, props: { [string]: any }): any
+	for _, spec in Cars.List do
+		if spec.Name == name then
+			return MarketKit.photo(spec.Id, nil, props)
+		end
+	end
+	return nil
+end
+
+-- one prize card, a piece of the kit (a strip holds 34, so it stays light): the dark button with green money or a white
+-- icon and white words; a part has its rarity's line and colour, the best prize the gold outline. `name` is the won car's
+-- or jewel's name, w = the reel's width
+local function card(parent: Instance, y: number, o: any, name: string?, best: boolean, w: number): any
 	local isCar = o.car == true
 	local isPart = o.part ~= nil
-	local isFlex = o.flex == true
-	local isSpin = o.spin == true
-	local plain = not (isCar or isPart or isFlex or isSpin)
-	local bigOne = plain and (o.percent or 100) <= 2
-	local c = Pack.piece(if isCar then "money" elseif bigOne then "go" elseif plain then "grey" else "blue", nil, { Name = "Prize", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, CARD_H), ZIndex = 2, Parent = parent })
-	local x = q(16, 8)
-	if not plain then
-		Pack.icon(if isCar then "cars" elseif isPart then "engine" elseif isFlex then "gem" else "star", q(62, 31), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, x, 0.5, 0), ZIndex = 3, Parent = c })
-		x += q(80, 40)
+	local plain = not (isCar or isPart or o.flex == true or o.spin == true)
+	local c = Pack.piece("dark", nil, { Name = "Prize", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, CARD_H), ZIndex = 2, Parent = parent })
+	local rarity = if isPart then MarketKit.RARITY[o.part] else nil
+	if best then
+		mark(c, Pack.GOLD)
+	elseif rarity then
+		new("Frame", { Name = "Line", BackgroundColor3 = rarity[1], BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(4, 2), 1, -q(3, 1.5)), Size = UDim2.new(1, -q(8, 4), 0, q(5, 2.5)), ZIndex = 2, Parent = c })
 	end
-	local words = if plain then cashText(o.cash or 0) else name or (if isCar then "FREE CAR" elseif isPart then string.upper(tostring(o.part)) .. " PART" elseif isFlex then "JEWEL" else "+1 SPIN")
-	local size = if plain then q(46, 24) else q(30, 16)
-	local color = if bigOne or isCar then Pack.WHITE elseif plain then Pack.MONEY else Pack.WHITE
-	local t = text(c, words, size, color, { TextXAlignment = if plain then CENTER else LEFT, Position = UDim2.fromOffset(x, q(10, 5)), Size = UDim2.new(1, -x - q(14, 7), 1, -q(20, 10)) }, size * 0.25)
+	local tight = w < q(260, 130) -- (three reels on a small phone)
+	local size = if plain then q(46, 24) elseif tight then q(26, 13) else q(30, 16)
+	local words = if plain then cashText(o.cash or 0) else name or (if isCar then "FREE CAR" elseif isPart then string.upper(tostring(o.part)) .. " PART" elseif o.flex then "JEWEL" else "+1 SPIN")
+	local color = if best then Pack.GOLD elseif plain then Pack.MONEY elseif rarity then rarity[2] else Pack.WHITE
+	local x = q(14, if tight then 5 else 8)
+	if plain then
+		text(c, words, size, color, { TextXAlignment = CENTER, TextWrapped = false }, size * 0.25)
+		return c
+	end
+	local d = if tight then q(44, 22) else q(62, 30)
+	local photo = if isCar and name then wonCar(name, { Position = UDim2.new(0, x * 0.5, 0, q(6, 3)), Size = UDim2.new(0.5, 0, 1, -q(12, 6)), Parent = c }) else nil
+	if photo then
+		x += math.floor(w * 0.5)
+	else
+		Pack.icon(if isCar then "cars" elseif isPart then "engine" elseif o.flex then "gem" else "ticket", d, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, x, 0.5, 0), ZIndex = 3, Parent = c })
+		x += math.floor(d * 1.14) + q(14, if tight then 4 else 8)
+	end
+	local t = text(c, words, size, color, { Position = UDim2.fromOffset(x, q(8, 4)), Size = UDim2.new(1, -x - q(10, 5), 1, -q(16, 8)) }, size * 0.25)
 	Pack.fit(t, Pack.textSize(size), q(14, 9))
 	return c
 end
@@ -534,20 +699,22 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local n = if super then 3 else 1
 	-- the stage: one card of the kit; the spins you have on the left, the reels on the right
 	local inset, stageH = q(18, 9), bodyH - BTN - q(16, 8)
-	local leftW = q(250, 122)
-	local stage = Pack.card(Pack.LOOK[if super then "violet" else "blue"], { Name = "Stage", Size = UDim2.fromOffset(bodyW, stageH), Parent = body })
+	local leftW = math.min(q(250, 122), math.floor(bodyW * 0.22))
+	local stage = Pack.card(Pack.LOOK.grey, { Name = "Stage", Size = UDim2.fromOffset(bodyW, stageH), Parent = body })
 	local count = line(stage, "0", q(96, 46), Pack.WHITE, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(18, 6)), Size = UDim2.fromOffset(leftW - 2 * inset, q(110, 52)) }, q(18, 9))
-	line(stage, "SPINS LEFT", q(24, 12.5), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(128, 58)), Size = UDim2.fromOffset(leftW - 2 * inset, q(32, 17)) })
-	local freeLbl = text(stage, "", q(21, 11.5), GREY, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(172, 80)), Size = UDim2.fromOffset(leftW - 2 * inset, q(84, 44)) })
-	local oddsBtn = press("dark", "ODDS", q(26, 14), { Name = "Odds", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(inset, stageH - inset), Size = UDim2.fromOffset(leftW - 2 * inset, q(72, 38)), ZIndex = 3, Parent = stage })
+	local countSub = line(stage, "SPINS LEFT", q(24, 12.5), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(128, 58)), Size = UDim2.fromOffset(leftW - 2 * inset, q(32, 17)) })
+	local freeLbl = text(stage, "", q(21, 12), GREY, { TextXAlignment = CENTER, Position = UDim2.fromOffset(inset, q(172, 78)), Size = UDim2.fromOffset(leftW - 2 * inset, q(84, 44)) })
+	local oddsBtn = press("dark", "ODDS", q(26, 14), { Name = "Odds", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(inset, stageH - inset), Size = UDim2.fromOffset(leftW - 2 * inset, q(72, 46)), ZIndex = 3, Parent = stage })
 	-- the reels
 	local colH = stageH - 2 * inset
 	local reelsArea = new("Frame", { Name = "Reels", BackgroundTransparency = 1, Position = UDim2.fromOffset(leftW, inset), Size = UDim2.fromOffset(bodyW - leftW - inset, colH), ZIndex = 3, Parent = stage })
 	local edge = math.ceil(Pack.K) + q(5, 3)
+	local reelGap = q(14, 7)
+	local cardW = (bodyW - leftW - inset - (n - 1) * reelGap) / n - 2 * edge
+	local best = bestOf(w.odds)
 	local strips: { any } = {}
 	for r = 1, n do
-		local gap = q(14, 7)
-		local col = Pack.piece("tile", nil, { Name = "Reel" .. r, Position = UDim2.new((r - 1) / n, (r - 1) * gap / n, 0, 0), Size = UDim2.new(1 / n, -(n - 1) * gap / n, 1, 0), Parent = reelsArea })
+		local col = Pack.piece("tile", nil, { Name = "Reel" .. r, Position = UDim2.new((r - 1) / n, (r - 1) * reelGap / n, 0, 0), Size = UDim2.new(1 / n, -(n - 1) * reelGap / n, 1, 0), Parent = reelsArea })
 		local hole = new("Frame", { Name = "Hole", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(edge, edge), Size = UDim2.new(1, -2 * edge, 1, -2 * edge), ZIndex = 2, Parent = col })
 		local strip = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, STRIP * (CARD_H + CARD_GAP)), Parent = hole })
 		table.insert(strips, strip)
@@ -570,9 +737,10 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			if at and i == at and prize then
 				local o = w.odds[prize.index] or randomOdd(w.odds)
 				local shown = if prize.car then { car = true } elseif prize.flex then { flex = true } elseif prize.part then { part = prize.part } elseif prize.spin then { spin = true } else { cash = prize.cash, percent = o.percent }
-				won = card(strip, y, shown, prize.car or prize.flex or prize.part)
+				won = card(strip, y, shown, prize.car or prize.flex or prize.part, o == best, cardW)
 			else
-				card(strip, y, randomOdd(w.odds), nil)
+				local o = randomOdd(w.odds)
+				card(strip, y, o, nil, o == best, cardW)
 			end
 		end
 		return won
@@ -583,15 +751,24 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	end
 	-- the odds (Roblox's rule: shown before you spin)
 	local oddsPanel: any = nil
-	local function toggleOdds()
+	local function closeOdds()
 		if oddsPanel then
 			oddsPanel:Destroy()
 			oddsPanel = nil
+			reelsArea.Visible = true
+			Pack.paint(oddsBtn, "dark")
+		end
+	end
+	local function toggleOdds()
+		if oddsPanel then
+			closeOdds()
 			return
 		end
 		-- (24 Dec) two columns, so every line stays big enough on a phone
 		local op = Pack.piece("tile", nil, { Name = "OddsPanel", Active = true, Position = UDim2.fromOffset(leftW, inset), Size = UDim2.fromOffset(bodyW - leftW - inset, colH), ZIndex = 8, Parent = stage })
 		oddsPanel = op
+		reelsArea.Visible = false
+		Pack.paint(oddsBtn, "pick")
 		local pad, head = q(24, 12), q(52, 27)
 		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.WHITE, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(1, -2 * pad, 0, q(38, 20)) })
 		local per = math.ceil(#w.odds / 2)
@@ -602,8 +779,9 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			local pw = q(90, 44)
 			-- (the second column holds the long names: jewel, part, car)
 			local from, share = if col == 0 then 0 else 0.4, if col == 0 then 0.4 else 0.6
-			line(op, prize, q(23, 12.5), nil, { Position = UDim2.new(from, pad, 0, head + at * lineH), Size = UDim2.new(share, -2 * pad - pw, 0, lineH) })
-			line(op, tostring(o.percent) .. "%", q(23, 12.5), Pack.MONEY, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(from + share, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
+			local rarity = if o.part then MarketKit.RARITY[o.part] else nil
+			line(op, prize, q(23, 12.5), if o == best then Pack.GOLD elseif rarity then rarity[2] else GREY, { Position = UDim2.new(from, pad, 0, head + at * lineH), Size = UDim2.new(share, -2 * pad - pw, 0, lineH) })
+			line(op, tostring(o.percent) .. "%", q(23, 12.5), Pack.WHITE, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(from + share, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
 		end
 	end
 	oddsBtn.Activated:Connect(toggleOdds)
@@ -612,8 +790,11 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local spin, spinWord = press("go", "SPIN", q(36, 19), { Name = "Spin", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.42, -gap / 2, 0, BTN), Parent = body })
 	local buyRow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.58, -gap / 2, 0, BTN), Parent = body })
 	local hasRobux, hasCash = w.productId ~= 0, w.cashPrice ~= nil -- (server Rewards CASH_SPINS)
+	-- (one green button: SPIN; buying is the second choice, and the green one when no spin is left)
+	local buyFirst: any = nil
 	if w.canBuy and (hasRobux or hasCash) then
-		local buyCash = if not hasCash then nil else press("green", "BUY 1  ·  " .. cashText(w.cashPrice), q(27, 14.5), { Name = "BuyCash", Size = UDim2.new(if hasRobux then 0.5 else 1, if hasRobux then -gap / 2 else 0, 1, 0), Parent = buyRow })
+		local buyCash = if not hasCash then nil else press("dark", "BUY 1  ·  " .. cashText(w.cashPrice), q(27, 14.5), { Name = "BuyCash", Size = UDim2.new(if hasRobux then 0.5 else 1, if hasRobux then -gap / 2 else 0, 1, 0), Parent = buyRow })
+		buyFirst = buyCash
 		if buyCash then
 			buyCash.Activated:Connect(function()
 				if not spinning then
@@ -622,7 +803,8 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			end)
 		end
 		if hasRobux then
-			local buyRobux, robuxWord = press("green", "BUY 1  ·  ROBUX", q(27, 14.5), { Name = "BuyRobux", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(if hasCash then 0.5 else 1, if hasCash then -gap / 2 else 0, 1, 0), Parent = buyRow })
+			local buyRobux, robuxWord = press("dark", "BUY 1  ·  ROBUX", q(27, 14.5), { Name = "BuyRobux", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(if hasCash then 0.5 else 1, if hasCash then -gap / 2 else 0, 1, 0), Parent = buyRow })
+			buyFirst = buyFirst or buyRobux
 			-- the price from Roblox (never typed in: Playbook)
 			local robuxText = "ROBUX"
 			task.spawn(function()
@@ -649,17 +831,23 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	else
 		line(buyRow, "Free spins only", q(25, 13.5), GREY, { TextXAlignment = CENTER })
 	end
-	local spinOn = true
+	local spinOn, buyLook = true, "dark"
 	local function tick()
 		local freeIn = left(w.freeIn)
 		local spins = (w.spins or 0) + (if freeIn <= 0 then 1 else 0)
-		count.Text = tostring(spins)
-		freeLbl.Text = if freeIn <= 0 then "A FREE SPIN IS READY" else "NEXT FREE SPIN\n" .. clock(freeIn)
-		spinWord.Text = if spinning then "SPINNING..." elseif spins > 0 then (if freeIn <= 0 then "SPIN (FREE)" else "SPIN") else "NO SPINS LEFT"
+		say(count, tostring(spins))
+		say(countSub, if spins == 1 and Strings.lang() == "en" then "SPIN LEFT" else "SPINS LEFT") -- (Burmese has one word for both)
+		say(freeLbl, if freeIn <= 0 then "" else "NEXT FREE SPIN\n" .. clock(freeIn))
+		say(spinWord, if spinning then "SPINNING..." elseif spins > 0 then (if freeIn <= 0 then "SPIN (FREE)" else "SPIN") else "NO SPINS LEFT")
 		local can = spins > 0 and not spinning
 		if can ~= spinOn then
 			spinOn = can
 			lit(spin, spinWord, can)
+		end
+		local want = if spins > 0 or spinning then "dark" else "go"
+		if buyFirst and want ~= buyLook then
+			buyLook = want
+			Pack.paint(buyFirst, want)
 		end
 	end
 	local function doSpin()
@@ -670,10 +858,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			UI.toast("No spins left: buy one, or wait for the free spin", Theme.Warning)
 			return
 		end
-		if oddsPanel then
-			oddsPanel:Destroy()
-			oddsPanel = nil
-		end
+		closeOdds()
 		spinning = true
 		tick()
 		local result = invoke("spin", id)
@@ -710,6 +895,9 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 				done += 1
 				-- the card that won pops
 				if won then
+					if not won:FindFirstChild("Mark") then
+						mark(won)
+					end
 					local sc = new("UIScale", { Scale = 1, Parent = won })
 					tween(sc, 0.15, { Scale = 1.12 }).Completed:Connect(function()
 						tween(sc, 0.25, { Scale = 1 })
@@ -767,7 +955,7 @@ end
 -- (2026-11-04) the pages with something you're in the middle of: a list you've scrolled, a code half
 -- typed, the odds open. The server's push every 30 s leaves these as they are, unless what they show
 -- changed. It keeps the old state, clocks included, so their countdowns stay right
-local KEEP_PAGE = { codes = true, levels = true, achievements = true, wheel = true, super = true }
+local KEEP_PAGE = { codes = true, gifts = true, levels = true, achievements = true, wheel = true, super = true }
 local function shownKey(st: any): string
 	local w = st.wheels or {}
 	return table.concat({
@@ -800,19 +988,22 @@ function RewardsClient.open(tab: string?)
 	local win = Pack.open(UI.screen(), "REWARDS", closeScreen, nil, { Accent = "cyan", Icon = "gift" })
 	local back = win.back
 	screen = back
-	local tabW, tabGap, gap = q(236, 118), q(8, 4), q(24, 10)
+	screenK = win.scale.Scale
+	local tabW, tabGap, gap = q(236, if win.w < 680 then 106 else 118), q(8, 5), q(24, 10)
 	bodyW, bodyH = win.w - tabW - gap, win.h
-	local goW, xRoom = q(220, 112), q(122, 56)
-	local go = press("dark", "WAYPOINT", q(26, 14), { Name = "Waypoint", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -xRoom, 0, q(16, 3)), Size = UDim2.fromOffset(goW, q(70, 38)), ZIndex = 3, Parent = win.frame })
-	go.Activated:Connect(goThere)
+	local goW, xRoom = q(220, 112), q(122, 58)
+	GoalsClient.headButton(win, "Waypoint", "WAYPOINT", win.frame.Size.X.Offset - xRoom - goW, goW, goThere)
 	local info = line(win.frame, "", q(24, 12.5), nil, { Name = "Info", TextXAlignment = RIGHT, Position = UDim2.fromOffset(win.free + q(10, 5), q(26, 11)), Size = UDim2.new(1, -win.free - xRoom - goW - q(26, 13), 0, q(50, 24)) })
 	local body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(tabW + gap, 0), Size = UDim2.fromOffset(bodyW, bodyH), Parent = win.page })
 	local tabButtons: { [string]: { any } } = {}
 	local ticker: (() -> ())? = nil
 	local function show(which: string, moves: boolean?)
 		screenTab = which
+		local st = state :: any
+		local ready = waiting(st)
 		for id, b in tabButtons do
-			Pack.paint(b[1], if id == which then "pick" else "dark", nil, "cyan")
+			Pack.paint(b[1], if id == which then "pick" else "dark")
+			b[2](ready[id] or 0)
 		end
 		body:ClearAllChildren()
 		if moves then
@@ -838,13 +1029,22 @@ function RewardsClient.open(tab: string?)
 		if fn then
 			ticker = fn(body)
 		end
-		local st = state :: any
-		info.Text = string.format("%d READY  ·  claim at Legends Rewards", st.ready or 0)
+		info.Text = if (st.ready or 0) > 0 then string.format("%d READY  ·  claim at Legends Rewards", st.ready) else "Legends Rewards"
 	end
-	local tabH = (bodyH - (#TABS - 1) * tabGap) / #TABS
+	-- the pages' names, as in SETTINGS. Phones: each a finger high, so the list scrolls
+	local bar = q(0, 4)
+	local tabH = math.max(q(0, 46), (bodyH - (#TABS - 1) * tabGap) / #TABS)
+	local tabs = new("ScrollingFrame", { Name = "Tabs", Size = UDim2.fromOffset(tabW, bodyH), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = bar, ScrollBarImageColor3 = Pack.SCROLL, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, #TABS * (tabH + tabGap) - tabGap), Parent = win.page })
 	for i, t in TABS do
-		local b, word = press("dark", t[2], q(26, 13.5), { Name = "Tab_" .. t[1], Position = UDim2.fromOffset(0, (i - 1) * (tabH + tabGap)), Size = UDim2.fromOffset(tabW, tabH), Parent = win.page })
-		tabButtons[t[1]] = { b, word }
+		local b, word = press("dark", t[2], q(26, 13.5), { Name = "Tab_" .. t[1], Position = UDim2.fromOffset(0, (i - 1) * (tabH + tabGap)), Size = UDim2.fromOffset(tabW - bar * 1.5, tabH), Parent = tabs })
+		word.TextXAlignment = LEFT
+		word.Position = UDim2.fromOffset(q(18, 9), 0)
+		word.Size = UDim2.new(1, -q(66, 33), 1, 0)
+		local _, set = Pack.badge(b, q(20, 11), { Position = UDim2.new(1, -q(26, 13), 0.5, 0) })
+		tabButtons[t[1]] = { b, set }
+		if t[1] == screenTab then
+			tabs.CanvasPosition = Vector2.new(0, math.clamp(i * (tabH + tabGap) - bodyH * 0.6, 0, math.max(0, #TABS * (tabH + tabGap) - tabGap - bodyH)) * screenK)
+		end
 		b.Activated:Connect(function()
 			show(t[1], true)
 		end)

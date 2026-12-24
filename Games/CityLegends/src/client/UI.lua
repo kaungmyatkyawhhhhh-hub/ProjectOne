@@ -25,6 +25,7 @@ local GuiService = game:GetService("GuiService")
 local HudSpeedo = require(script.Parent:WaitForChild("HudSpeedo"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) -- (24 Dec) the Myanmar City look: outlines, tiles, slants
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
+local RewardFx = require(script.Parent:WaitForChild("RewardFx")) -- (24 Dec) money jumps up at your car when it is paid
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -2835,6 +2836,7 @@ showPopup = function(text: string, amount: number, color: Color3)
 	-- coloured by kind and already have Audio.cutUp
 	if amount > 0 and color == Theme.Money then
 		Audio.ui("Cash")
+		RewardFx.cash(amount)
 		UI.shine(money, 0.12, 0.5)
 		task.delay(0.35, coinsFrom, money)
 	end

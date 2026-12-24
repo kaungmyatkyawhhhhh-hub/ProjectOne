@@ -27,12 +27,13 @@ local CrimeClient = {}
 
 local call: RemoteFunction
 local card: Frame? = nil
+local inside = false -- (on your feet in the lockup: not yet while the BUSTED words are up)
 local timeText: TextLabel
 local pickText: TextLabel
 local bailText: TextLabel
 local pips: { any } = {}
 
--- (24 Dec, the Myanmar City look) the time big and gold, one padlock pip per pick, bail in green
+-- (24 Dec, the Myanmar City look) the time big, one bar per pick, bail in green; away while a window is open
 local function buildCard(): Frame
 	local at = if UI.isTouch then (Pack.mid(320)) else 0
 	local c = Pack.scaled({ Name = "LockupCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, at, 0, 8), Size = UDim2.fromOffset(300, 84), Visible = false, Parent = UI.screen() }, if UI.isTouch then 1 else 1.7)
@@ -73,6 +74,7 @@ local function refresh()
 	local free = player:GetAttribute("Lockup")
 	local c = card
 	if type(free) ~= "number" then
+		inside = false
 		if c then
 			c.Visible = false
 		end
@@ -89,7 +91,7 @@ local function refresh()
 		fill.Size = UDim2.fromScale(if i <= ((player:GetAttribute("Picks") :: number?) or 0) then 1 else 0, 1)
 	end
 	bailText.Text = "PAY BAIL " .. UI.formatCash((player:GetAttribute("Bail") :: number?) or 0)
-	c.Visible = true
+	c.Visible = inside and not (UI.modalOpen or Pack.isUp())
 end
 
 -- the room is lit for the night, and the camera stays inside it
@@ -129,6 +131,7 @@ local function enter()
 	end
 	OnFoot.footMode()
 	inRoom(true)
+	inside = true
 	refresh()
 	UI.fade(false, 0.4)
 end
@@ -187,14 +190,14 @@ function CrimeClient.init()
 		if ((player:GetAttribute("Picks") :: number?) or 0) > 0 then
 			Audio.ui("Confirm")
 		end
-		if card and card.Visible then
+		if card then
 			refresh()
 		end
 	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			if card and card.Visible then
+			if card then
 				refresh()
 			end
 		end

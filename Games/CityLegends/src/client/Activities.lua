@@ -613,7 +613,7 @@ local function showAsk(from: string, seconds: number)
 	-- (24 Dec) the kit's tile and buttons; the driver's own name, never cut; a line that runs out with the time
 	local touch = UI.isTouch
 	local mid, w = Pack.mid(if touch then 300 else 560)
-	local h, btn = if touch then 96 else 180, if touch then 38 else 68
+	local h, btn = if touch then 100 else 186, if touch then 38 else 68
 	local f: any = Pack.scaled({ Name = "DuelCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 10 else 190), Size = UDim2.fromOffset(w, h), ZIndex = 30, Parent = gui }) -- (a phone: the free place between the tiles and the map)
 	askFrame = f
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 30, Active = true, Parent = f })
@@ -626,7 +626,7 @@ local function showAsk(from: string, seconds: number)
 	words("RACE CHALLENGE", if touch then 6 else 14, if touch then 16 else 30, if touch then 12 else 22, 0, Color3.fromRGB(200, 205, 218))
 	words(string.upper(from), if touch then 21 else 42, if touch then 24 else 44, if touch then 19 else 36, if touch then 4 else 7, Pack.WHITE)
 	local pad = if touch then 8 else 16
-	local _, left = Pack.bar({ Position = UDim2.fromOffset(pad, if touch then 45 else 87), Size = UDim2.new(1, -pad * 2, 0, if touch then 3 else 5), ZIndex = 31, Parent = f })
+	local _, left = Pack.bar({ Position = UDim2.fromOffset(pad, if touch then 46 else 88), Size = UDim2.new(1, -pad * 2, 0, if touch then 3 else 5), ZIndex = 31, Parent = f })
 	left.ZIndex = 32
 	left.Size = UDim2.fromScale(1, 1)
 	TweenService:Create(left, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(0, 1) }):Play()
@@ -715,8 +715,10 @@ local function buildDuelPill()
 	local b: any, word: any = Pack.button("dark", "", if touch then 13 else 22, { Name = "Duel", Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 12, Parent = at })
 	local side = if touch then 36 else 62
 	Pack.icon("flag", side * 0.56, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, side / 2, 0.47, 0), ZIndex = 13, Parent = b })
-	word.Position = UDim2.fromOffset(side, 0)
-	word.Size = UDim2.new(1, -side - 8, 1, 0)
+	-- (two lines: a long name keeps its size)
+	Pack.text(if touch then "RACE" else "U   RACE", if touch then 10.5 else 17, 0, { TextColor3 = Color3.fromRGB(200, 205, 218), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(side, if touch then 3 else 6), Size = UDim2.new(1, -side - 8, 0, if touch then 14 else 22), ZIndex = 13, Parent = b })
+	word.Position = UDim2.fromOffset(side, if touch then 16 else 28)
+	word.Size = UDim2.new(1, -side - 8, 0, if touch then 18 else 30)
 	word.TextXAlignment = Enum.TextXAlignment.Left
 	word.TextTruncate = Enum.TextTruncate.AtEnd
 	Pack.fitLine(word, function()
@@ -792,7 +794,7 @@ local function update(dt: number)
 		duelTarget = who
 		duelPill.Visible = who ~= nil
 		if who then
-			duelWord.Text = (if UI.isTouch then "RACE " else "U   RACE ") .. string.upper(who.DisplayName)
+			duelWord.Text = string.upper(who.DisplayName)
 		end
 	end
 	if state == "lobby" then
@@ -876,7 +878,7 @@ local function update(dt: number)
 		local r = race
 		local t = os.clock() - t0
 		cardTime.Text = fmtTime(t)
-		cardSub.Text = (if racers >= 2 then `{racers} RACERS · ` else "") .. `CP {cp - 1}/{#r.checkpoints} · Gold {fmtTime(r.gold)}`
+		cardSub.Text = `CP {cp - 1}/{#r.checkpoints} · Gold {fmtTime(r.gold)}` -- (how many race: it is in the title)
 		local target = r.checkpoints[cp]
 		pointArrow(target)
 		if target and Vector3.new(pos.X - target.X, 0, pos.Z - target.Z).Magnitude < A.CheckpointRadius then
@@ -1019,7 +1021,7 @@ function Activities.init()
 		update(dt)
 		-- (24 Dec) this screen lies over the windows: all of it steps aside while one is open (another player's race
 		-- question too: it runs out by itself)
-		gui.Enabled = not (UI.modalOpen or Pack.isUp())
+		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil
 	end)
 end
 

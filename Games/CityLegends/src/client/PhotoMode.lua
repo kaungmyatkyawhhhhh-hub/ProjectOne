@@ -8,14 +8,11 @@
 ]]
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
 local StarterGui = game:GetService("StarterGui")
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
@@ -25,7 +22,6 @@ local PhotoMode = {}
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local Theme = Config.Theme
 local kit = UI.kit
 
 local open = false
@@ -123,24 +119,35 @@ function PhotoMode.open()
 	g.ResetOnSpawn = false
 	g.IgnoreGuiInset = true
 	g.DisplayOrder = 50
+	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	g.Parent = player.PlayerGui
 	gui = g
 	local compact = camera.ViewportSize.X < 760
-	-- (24 Dec) the kit's tile, with the buttons in a row on it
-	local b: any = Pack.piece("tile", 2.5, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(if compact then 640 else 720, 64), Active = true, Parent = g })
-	kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = b })
+	-- (24 Dec) the kit's tile, with the buttons in a row on it (the row in a frame of its own: a list straight in the tile
+	-- would lay out the tile's weave too)
+	local wide = if compact then 652 else 684
+	local b: any = Pack.piece("tile", 2.5, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(wide, 60), Active = true, Parent = g })
+	local row = kit.new("Frame", { Name = "Row", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 0.96), ZIndex = 2, Parent = b })
+	kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, if compact then 6 else 12), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = row })
 	local sc = kit.new("UIScale", { Parent = b })
-	sc.Scale = math.min(if UI.isTouch then 1 else 1.25, (camera.ViewportSize.X - 20) / (if compact then 640 else 720))
+	sc.Scale = math.min(if UI.isTouch then 1 else 1.25, (camera.ViewportSize.X - 20) / wide)
+	local at = 0
+	local function button(style: string, words: string, w: number, parent: any): (any, any)
+		at += 1
+		return Pack.button(style, words, if #words == 1 then 20 else 14, { Name = words, LayoutOrder = at, Size = UDim2.fromOffset(w, 44), Parent = parent })
+	end
 	local timeLabel: TextLabel
 	local fovLabel: TextLabel
 	local function group(name: string, minus: () -> (), plus: () -> ()): TextLabel
-		local f = kit.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(150, 48), Parent = b })
-		local l = Pack.text(name, 12.5, 0, { Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -84, 1, 0), Parent = f })
+		at += 1
+		local f = kit.new("Frame", { BackgroundTransparency = 1, LayoutOrder = at, Size = UDim2.fromOffset(160, 44), Parent = row })
+		local l = Pack.text(name, 13, 0, { Position = UDim2.fromOffset(44, 0), Size = UDim2.new(1, -88, 1, 0), Parent = f })
 		Pack.fitLine(l, function()
-			return Pack.textSize(12.5)
+			return Pack.textSize(13)
 		end, 9)
-		local m = kit.button("-", Theme.PanelLight, { Size = UDim2.fromOffset(40, 44), Position = UDim2.fromOffset(0, 2), TextSize = 20, Parent = f })
-		local p = kit.button("+", Theme.PanelLight, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(40, 44), TextSize = 20, Parent = f })
+		local m = button("dark", "-", 42, f)
+		local p = button("dark", "+", 42, f)
+		p.AnchorPoint, p.Position = Vector2.new(1, 0), UDim2.fromScale(1, 0)
 		m.Activated:Connect(minus)
 		p.Activated:Connect(plus)
 		return l
@@ -169,15 +176,16 @@ function PhotoMode.open()
 		fovLabel.Text = "FOV " .. fov
 	end)
 	fovLabel.Text = "FOV " .. fov
-	local blurBtn = kit.button("BLUR ON", Theme.PanelLight, { Size = UDim2.fromOffset(110, 44), TextSize = 14, Parent = b })
+	local blurBtn, blurWord = button("pick", "BLUR ON", 106, row) -- (on = the kit's picked look)
 	blurBtn.Activated:Connect(function()
 		blur = not blur
-		blurBtn.Text = if blur then "BLUR ON" else "BLUR OFF"
+		blurWord.Text = if blur then "BLUR ON" else "BLUR OFF"
+		Pack.paint(blurBtn, if blur then "pick" else "dark")
 		if dof then
 			dof.Enabled = blur
 		end
 	end)
-	local hideBtn = kit.button("HIDE", Theme.PanelLight, { Size = UDim2.fromOffset(84, 44), TextSize = 14, Parent = b })
+	local hideBtn = button("dark", "HIDE", 82, row)
 	hideBtn.Activated:Connect(function()
 		b.Visible = false
 		-- (24 Dec: it was a toast, but photo mode puts the toasts' screen away too, so nobody saw it)
@@ -186,13 +194,13 @@ function PhotoMode.open()
 			hint:Destroy()
 		end)
 	end)
-	local exitBtn = kit.button("EXIT", Theme.Danger, { Size = UDim2.fromOffset(84, 44), TextSize = 14, TextColor3 = Theme.Danger, Parent = b })
+	local exitBtn = button("red", "EXIT", 82, row)
 	exitBtn.Activated:Connect(PhotoMode.close)
 	if UI.isTouch then
 		-- (on a phone: two buttons to come closer and go back)
 		local zoom = kit.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.45, 0), Size = UDim2.fromOffset(48, 104), BackgroundTransparency = 1, Parent = g })
-		local zin = kit.button("+", Theme.PanelLight, { Size = UDim2.fromOffset(48, 48), TextSize = 22, Parent = zoom })
-		local zout = kit.button("-", Theme.PanelLight, { Position = UDim2.fromOffset(0, 56), Size = UDim2.fromOffset(48, 48), TextSize = 22, Parent = zoom })
+		local zin = Pack.button("tile", "+", 22, { Name = "In", Size = UDim2.fromOffset(48, 48), Parent = zoom })
+		local zout = Pack.button("tile", "-", 22, { Name = "Out", Position = UDim2.fromOffset(0, 56), Size = UDim2.fromOffset(48, 48), Parent = zoom })
 		zin.Activated:Connect(function()
 			dist = math.clamp(dist * 0.8, 6, 90)
 		end)

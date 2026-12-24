@@ -303,7 +303,7 @@ refreshAsk = function()
 		end
 		local touch = UI.isTouch
 		local mid, w = Pack.mid(if touch then 340 else 620)
-		local h, side = if touch then 56 else 90, if touch then 136 else 236
+		local h, side = if touch then 60 else 90, if touch then 136 else 236
 		local c: Frame = Pack.scaled({
 			Name = "JobShiftCheck",
 			AnchorPoint = Vector2.new(0.5, 0),
@@ -314,7 +314,7 @@ refreshAsk = function()
 		})
 		Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
 		Pack.text("", if touch then 13 else 22, 0, { Name = "Q", TextColor3 = Pack.WHITE, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(h * 0.26, 0), Size = UDim2.new(1, -side - h * 0.5, 1, 0), ZIndex = 21, Parent = c })
-		local b = Pack.button("green", "KEEP WORKING", if touch then 14 else 24, { Name = "Keep", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -h * 0.12, 0.5, 0), Size = UDim2.fromOffset(side, h * 0.76), ZIndex = 21, Parent = c })
+		local b = Pack.button("green", "KEEP WORKING", if touch then 14 else 24, { Name = "Keep", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -h * 0.12, 0.5, 0), Size = UDim2.fromOffset(side, h * 0.78), ZIndex = 21, Parent = c })
 		b.Activated:Connect(function()
 			Audio.click()
 			JobsClient.call("keep")

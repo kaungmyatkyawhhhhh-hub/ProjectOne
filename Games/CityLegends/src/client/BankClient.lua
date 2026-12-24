@@ -38,6 +38,7 @@ function BankClient.init()
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 11
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- (24 Dec, the Myanmar City look) the same tile as the daily streak: bag, cash, how far. Under the police bar and
@@ -60,7 +61,10 @@ function BankClient.init()
 	end)
 
 	-- an arrow at the screen edge pointing to the drop-off
-	local arrow = Pack.icon("up", if UI.isTouch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.MONEY, Visible = false, Parent = gui })
+	-- (24 Dec: white on a dark one a little bigger, like the race's)
+	local size = if UI.isTouch then 32 else 54
+	local arrow = Pack.icon("up", size * 1.34, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.INK, ImageTransparency = 0.25, Visible = false, Parent = gui })
+	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = arrow })
 
 	local midY, reach = if UI.isTouch then 0.56 else 0.52, if UI.isTouch then 0.13 else 0.2 -- (24 Dec: under the loot card, not across its words)
 
@@ -96,6 +100,7 @@ function BankClient.init()
 		local amount = (player:GetAttribute("Loot") :: number?) or 0
 		local drop = workspace:GetAttribute("Dropoff") :: Vector3?
 		showMarker(amount > 0)
+		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil -- (24 Dec: never over an open window)
 		if amount <= 0 or not drop then
 			card.Visible = false
 			arrow.Visible = false

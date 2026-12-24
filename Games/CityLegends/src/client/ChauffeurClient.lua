@@ -250,7 +250,7 @@ local function row(parent: Instance, order: number, title: string, sub: string, 
 		onClick()
 	end)
 	b.SelectionGained:Connect(function()
-		Pack.paint(b, "blue", 2.5)
+		Pack.paint(b, "pick", 2.5)
 	end)
 	b.SelectionLost:Connect(function()
 		Pack.paint(b, "tile", 2.5)
@@ -426,7 +426,7 @@ function ChauffeurClient.open()
 	end
 	phoneOpen = true
 	local w, h = 440, if UI.isTouch then 286 else 380
-	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close, { Accent = "blue", Icon = "key" })
+	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close, { Accent = "grey", Icon = "key" })
 	phone = win.back
 	screenH = h - 14
 	screen = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, screenH), Parent = win.card }, {
