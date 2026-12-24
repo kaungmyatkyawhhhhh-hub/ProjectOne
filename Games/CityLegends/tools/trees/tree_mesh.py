@@ -210,8 +210,9 @@ def draw(g, cr, c):
             ns.append((want * 0.45 + face * 0.80).normalized())
         else:
             hgt = max(0.0, min(1.0, (k.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
-            m = (want * 0.75 + Vector((0, 0, 0.20 + 0.40 * hgt))).normalized()
-            ns.append((face * 0.75 + m * 1.25 * max(0.12, face.dot(m))).normalized())
+            m = (want * 0.75 + Vector((0, 0, 0.08 + 0.22 * hgt))).normalized()
+            ns.append((face * 0.75 + m * 1.10 * max(0.12, face.dot(m))).normalized())
+    c.append(ns)
     g.face([g.add_v(k) for k in q], [(x0 + (x1 - x0) * u, 1 - (y0 + (y1 - y0) * v)) for u, v in uv], ns)
 
 
@@ -255,8 +256,9 @@ def on_card(Q, u, v):
     return lo + (hi - lo) * v[None, :, None]
 
 
-def comb(cr, cards, r, passes=4):
-    """turns every card that shows edge-on against the sky from somewhere; returns the count before and after"""
+def comb(cr, cards, r, most, passes=7):
+    """turns every card that shows edge-on against the sky from somewhere; the last passes take the ones out that cannot be
+    hidden, down to `most` cards. Returns the count per pass"""
     V = Views()
     fu, fv = grid(12, 7, 0.80)
     eu, ev = grid(5, 4, 1.0)
@@ -288,7 +290,13 @@ def comb(cr, cards, r, passes=4):
         sc = score(Q, F, cover)
         log.append(int((sc > 0.25).sum()))
         if it == passes:
+            for i in sorted(np.argsort(-sc)[:max(0, len(cards) - most)], reverse=True):
+                del cards[i]
             break
+        if it >= passes - 3 and len(cards) > most:                  # a third of the surplus each time, the worst first
+            gone = set(np.argsort(-sc)[:max(1, (len(cards) - most) // (passes - it))].tolist())
+        else:
+            gone = set()
         for i in np.argsort(-sc):
             if sc[i] < 0.12:
                 break
@@ -308,7 +316,28 @@ def comb(cr, cards, r, passes=4):
             k = int(np.argmin(ts))
             if ts[k] < sc[i] * 0.8:
                 cards[i] = tries[k]
+        for i in sorted(gone, reverse=True):
+            del cards[i]
+    # no two cards on one plane (flicker)
+    for i in range(len(cards)):
+        for j in range(i):
+            a, b = cards[i], cards[j]
+            if a[2].normalized().dot(b[2].normalized()) > 0.9995 and (a[1] - b[1]).length < 3.2 and abs((a[1] - b[1]).dot(a[2].normalized())) < 0.03:
+                a[1] = a[1] - a[2].normalized() * 0.06
     return log
+
+
+def washed(cards, V):
+    """share of (card, view) pairs in which a card is seen, yet its normal points past the viewer: Roblox draws that pale"""
+    n = bad = 0
+    for c in cards:
+        f = c[2].normalized()
+        for e in V.eye:
+            v = (Vector(e) - c[1]).normalized()
+            if v.dot(f) > 0.25:
+                n += 1
+                bad += min(k.dot(v) for k in c[7]) < 0.15
+    return bad / n
 
 
 def clump(cards, r, cr, p, n, s):
@@ -429,12 +458,13 @@ def build(name):
     lo, hi = 0.7, 3.0                                             # as many leaves as the budget allows
     for _ in range(9):
         mid = (lo + hi) / 2
-        lo, hi = (lo, mid) if 2 * len(leaves(mid)) + wood.tris() <= MAX_TRIS else (mid, hi)
+        lo, hi = (lo, mid) if 2 * len(leaves(mid)) + wood.tris() <= MAX_TRIS + 330 else (mid, hi)
     cards = leaves(hi)
-    print(name, "cards seen edge-on against the sky, per pass:", comb(cr, cards, random.Random(5)))
+    print(name, "cards seen edge-on against the sky, per pass:", comb(cr, cards, random.Random(5), (MAX_TRIS - wood.tris()) // 2))
     g = Geo()
     for c in cards:
         draw(g, cr, c)
+    print(name, "washed-out card views per pass: %.3f" % washed(cards, Views()))
     o = len(wood.v)
     wood.v += g.v
     wood.c += g.c
