@@ -1282,7 +1282,11 @@ function HouseBuilder.build(design: any, lot: CFrame, lotW: number, lotD: number
 		end
 		mk(Vector3.new(w, 0.3, d), roofBase * CFrame.new(0, 0.15, 0), rc, Enum.Material.Slate)
 	elseif roof == "mono" then
-		mk(Vector3.new(w + 2, 0.8, d + 3), roofBase * CFrame.new(0, 2.2, 0) * CFrame.Angles(math.rad(8), 0, 0), rc, Enum.Material.Metal)
+		-- (25 Dec: the wall goes up to the slope; before, the slab hung in the air on the street side and cut into the back wall)
+		local tilt = math.rad(6)
+		local rise = math.tan(tilt) * d
+		mk(Vector3.new(w, rise, d), roofBase * CFrame.new(0, rise / 2, 0) * CFrame.Angles(0, math.pi, 0), look.wall, Enum.Material.Concrete, { wedge = true })
+		mk(Vector3.new(w + 2, 0.8, d + 3), roofBase * CFrame.new(0, rise / 2 + 0.4 / math.cos(tilt) - 0.1, 0) * CFrame.Angles(tilt, 0, 0), rc, Enum.Material.Metal)
 	elseif roof == "hip" then
 		hip(mk, roofBase, w, d, math.min(10, d * 0.32), rc, 1.5)
 	elseif roof == "gable" or roof == "tile" then

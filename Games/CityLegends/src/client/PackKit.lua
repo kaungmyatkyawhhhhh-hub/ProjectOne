@@ -1524,7 +1524,7 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 		pad += math.floor(d * 1.35)
 	end
 	local tw = math.min(math.floor((utf8.len(title) or #title) * WIN.text * 0.64 + WIN.bh * 0.3), w - pad - math.floor(WIN.bh * 1.24)) -- (never under the X)
-	local word = PackKit.text(title, WIN.text, WIN.text * 0.23, { Name = "Title", TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, 0), Size = UDim2.fromOffset(tw, WIN.bh - math.floor(line * 0.8)), ZIndex = 3, Parent = win })
+	local word = PackKit.text(title, WIN.text, WIN.text * 0.23, { Name = "Title", TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(pad, 0), Size = UDim2.fromOffset(tw - math.floor(WIN.bh * 0.16), WIN.bh - math.floor(line * 0.8)), ZIndex = 3, Parent = win }) -- (the last bit is air: a long Burmese title fills its room)
 	PackKit.fitLine(word, function()
 		return PackKit.textSize(WIN.text)
 	end, 12)
