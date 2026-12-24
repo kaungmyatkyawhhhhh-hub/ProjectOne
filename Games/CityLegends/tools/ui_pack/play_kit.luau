@@ -145,7 +145,7 @@ function K.un() local g = p.PlayerGui:FindFirstChild("CapShow") if g then g:Dest
 function K.real()
 	K.off() K.un() task.wait(0.3)
 	local cap = nil
-	game:GetService("CaptureService"):TakeScreenshotCaptureAsync(function(...) for _, a in { ... } do if typeof(a) == "Instance" then cap = a end end end, { UICaptureMode = Enum.UICaptureMode.All })
+	game:GetService("CaptureService"):TakeScreenshotCaptureAsync(function(...) for _, a in { ... } do if typeof(a) ~= "EnumItem" then cap = a end end end, { UICaptureMode = Enum.UICaptureMode.All })
 	local t = os.clock()
 	while not cap and os.clock() - t < 8 do task.wait(0.1) end
 	if not cap then return "no picture" end
