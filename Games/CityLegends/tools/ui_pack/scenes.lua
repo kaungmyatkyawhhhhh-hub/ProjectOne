@@ -207,7 +207,7 @@ return function(R, page, PHONE)
 		for _, d in ipairs(R.gui:FindFirstChild(gui):GetDescendants()) do if d.ClassName == "TextLabel" and d.Text == w then return d.Parent end end
 		error("no " .. w)
 	end
-	word("ImportCrates", "%").Activated:Fire() R.run(0.2) page("market_odds")
+	word("ImportCrates", "%").Activated:Fire() R.run(1) page("market_odds")
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.2)
 	local K = require("MarketKit")
 	K.calm = function() return true end

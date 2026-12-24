@@ -59,6 +59,8 @@ function BankClient.init()
 	-- an arrow at the screen edge pointing to the drop-off
 	local arrow = Pack.icon("up", if UI.isTouch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.MONEY, Visible = false, Parent = gui })
 
+	local midY, reach = if UI.isTouch then 0.56 else 0.52, if UI.isTouch then 0.13 else 0.2 -- (24 Dec: under the loot card, not across its words)
+
 	-- (owner, 2026-11-21) the drop-off's ring, beam and DROP-OFF text show only while you carry loot
 	local marker: Model? = nil
 	local markerShown: boolean? = nil
@@ -109,7 +111,7 @@ function BankClient.init()
 		local ang = math.atan2(flatLook:Cross(to).Y, flatLook:Dot(to))
 		arrow.Visible = dist > 30
 		arrow.Rotation = -math.deg(ang)
-		arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, 0.5 - math.cos(ang) * 0.2, 0)
+		arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, midY - math.cos(ang) * reach, 0)
 	end)
 
 	event.OnClientEvent:Connect(function(info)

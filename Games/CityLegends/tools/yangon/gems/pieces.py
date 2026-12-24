@@ -225,7 +225,7 @@ def tree():
     m.reg = None
     n = i = 0
     while n < 46:                                          # single flowers and leaves, each lying on the skin of a clump
-        x, y, z, R_ = CL[i % 7]; q = g.uniform(-.8, 1); a = i * 2.4; i += 1; d = V((math.sqrt(1 - q * q) * math.cos(a), q, math.sqrt(1 - q * q) * math.sin(a))); o = V((x, y, z)) + V((d.x * R_, d.y * R_ * .86, d.z * R_)) * (1 + .34 * noise.noise(d * 2.4 + V((x * 5, y * 3, z * 7)))) + d * .03
+        x, y, z, R_ = CL[i % 7]; q = g.uniform(-.8, 1); a = i * 2.4; i += 1; d = V((math.sqrt(1 - q * q) * math.cos(a), q, math.sqrt(1 - q * q) * math.sin(a))); o = V((x, y, z)) + V((d.x * R_, d.y * R_ * .86, d.z * R_)) * (1 + .34 * noise.noise(d * 2.4 + V((x * 5, y * 3, z * 7)))) * .94 + d * .02
         if any((o - V(c[:3])).length < c[3] * .95 for c in CL if c[:3] != (x, y, z)): continue
         n += 1; u = d.orthogonal().normalized(); w = d.cross(u); t = g.random() * 6.3; u, w = u * math.cos(t) + w * math.sin(t), w * math.cos(t) - u * math.sin(t); r = g.uniform(.09, .15)
         col = g.choice([(222, 140, 112), (232, 176, 146), (206, 116, 96), (112, 128, 66), (92, 110, 54)]); m.face([o + (u * math.cos(k * 1.2566) + w * math.sin(k * 1.2566)) * r for k in range(5)], col, [d] * 5)
