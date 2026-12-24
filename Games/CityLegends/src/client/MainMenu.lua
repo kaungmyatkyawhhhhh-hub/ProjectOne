@@ -486,7 +486,7 @@ local function openWorldMap()
 	local gap, cardW = q(16, 8), q(380, 216)
 	local paneW, paneH = w.w - cardW - gap, w.h
 	-- when, the weather, the nearest place
-	local when = text("", q(26, 12.5), q(7, 3.4), { Name = "When", TextXAlignment = RIGHT, TextTruncate = Enum.TextTruncate.AtEnd, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(36, 15)), Size = UDim2.new(1, -q(700, 340), 0, q(36, 18)), ZIndex = 3, Parent = w.frame })
+	local when = text("", q(26, 12.5), q(7, 3.4), { Name = "When", TextXAlignment = RIGHT, TextTruncate = Enum.TextTruncate.AtEnd, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(36, 15)), Size = UDim2.new(1, -w.free - q(112, 60), 0, q(36, 18)), ZIndex = 3, Parent = w.frame })
 	local pane = new("Frame", { Name = "Pane", BackgroundColor3 = Color3.fromRGB(14, 34, 58), BorderSizePixel = 0, Active = true, Size = UDim2.fromOffset(paneW, paneH), ClipsDescendants = true, Parent = page })
 	-- the drawing goes with the page
 	local map = new("Frame", { Name = "MapDrawing", BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = pane })
@@ -680,7 +680,7 @@ local function openWorldMap()
 		scale = math.clamp(pinch * by, Minimap.fitScale(paneW), maxScale)
 		redraw()
 	end)
-	local side = q(64, 38)
+	local side = q(64, 42)
 	for k, name in { "+", "-", "me" } do
 		local b = Pack.button("dark", if k == 3 then "" else name, q(44, 25), { Name = "Zoom" .. k, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 8), 0, q(16, 8) + (k - 1) * (side + q(10, 6))), Size = UDim2.fromOffset(side, side), ZIndex = 41, Parent = pane })
 		if k == 3 then
@@ -700,7 +700,7 @@ local function openWorldMap()
 	local fw = q(150, 74)
 	for k, f in { { "venue", "Places" }, { "race", "Races" }, { "job", "Jobs" } } do
 		local key = f[1]
-		local b, word = Pack.button("gold", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 36)), ZIndex = 41, Parent = pane })
+		local b, word = Pack.button("gold", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 42)), ZIndex = 41, Parent = pane })
 		press(b, function()
 			show[key] = not show[key]
 			Pack.paint(b, if show[key] then "gold" else "dark")
@@ -785,7 +785,7 @@ fillSettings = function(w: any, cat: string): Frame
 	local st = a.settings
 	local x = q(330, 162)
 	local rowW = w.w - x - q(14, 7) -- (room for the scroll bar)
-	local rowH = q(68, 42)
+	local rowH = q(68, 49)
 	local list = new("ScrollingFrame", {
 		Name = "Rows",
 		BackgroundTransparency = 1,
@@ -816,7 +816,7 @@ fillSettings = function(w: any, cat: string): Frame
 		text(label, q(25, 13.5), q(7, 3.6), { Name = "Label", TextXAlignment = LEFT, TextWrapped = true, Position = UDim2.fromOffset(q(18, 9), 0), Size = UDim2.new(1, -q(490, 250), 1, 0), Parent = r })
 		return r
 	end
-	local ctrlW, ctrlH = q(440, 228), q(52, 34)
+	local ctrlW, ctrlH = q(440, 228), q(52, 42)
 	local function holder(r: Frame): Frame
 		return new("Frame", { Name = "Control", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(10, 5), 0.5, 0), Size = UDim2.fromOffset(ctrlW, ctrlH), Parent = r })
 	end
@@ -892,7 +892,7 @@ fillSettings = function(w: any, cat: string): Frame
 		local wordW = q(96, 54)
 		local back = new("TextButton", { Name = "Slide", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(q(14, 9), 0), Size = UDim2.new(1, -wordW - q(28, 18), 1, 0), Parent = h })
 		local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, q(16, 9)), Parent = back }, q(4, 2))
-		local knob = Pack.piece("gold", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 30)), ZIndex = 2, Parent = back })
+		local knob = Pack.piece("gold", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 32)), ZIndex = 2, Parent = back })
 		local value = text("", q(24, 13), q(7, 3.6), { Name = "Value", TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, wordW, 1, 0), Parent = h })
 		local function show(v: number)
 			fill.Size = UDim2.fromScale(v, 1)

@@ -170,7 +170,7 @@ function MenuShop.open(M: any)
 			img.Parent = parent
 		else
 			local icon = Pack.icon(ART_ICON[key], iconSize, { Name = "Car", AnchorPoint = Vector2.new(0.5, 1), ZIndex = 3 })
-			icon.Position = props.Position
+			icon.Position = props.Position - UDim2.fromOffset(0, q(34, 17)) -- (over the name)
 			icon.Parent = parent
 		end
 	end
@@ -191,7 +191,7 @@ function MenuShop.open(M: any)
 		local carH = bannerH * 1.2
 		picture(b, "starter", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(252, 146), 1, q(22, 10)), Size = UDim2.fromOffset(carH * 984 / 512, carH) }, q(170, 84))
 		if MenuShop.ART.starter == "" then
-			b.Car.Position = UDim2.new(0.62, 0, 1, -q(50, 22))
+			b.Car.Position = UDim2.new(0.62, 0, 1, -q(54, 24))
 		end
 		priceTag(starter, b, "dark", q(42, 22), { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(31, 14), 1, -q(31, 14)), Size = UDim2.fromOffset(q(230, 128), q(88, 46)) })
 		local once = Pack.piece("badge", q(4, 2), { Name = "Once", AnchorPoint = Vector2.new(1, 0), Rotation = -6, Position = UDim2.new(1, -q(25, 11), 0, q(28, 12)), Size = UDim2.fromOffset(q(196, 96), q(44, 23)), ZIndex = 4, Parent = b })
@@ -238,10 +238,12 @@ function MenuShop.open(M: any)
 	end
 
 	-- the import crates (not for a player where paid random items are not allowed: server/Crates)
-	local crates, word = Pack.button("dark", "IMPORT CRATES", q(26, 13), { Name = "Crates", Position = UDim2.fromOffset(q(566, 276), q(16, 5)), Size = UDim2.fromOffset(q(330, 164), q(70, 36)), ZIndex = 4, Parent = frame })
+	local tight = PHONE and win.w < 690
+	local crates, word = Pack.button("dark", "IMPORT CRATES", q(26, 13), { Name = "Crates", Position = UDim2.fromOffset(win.free, q(16, 1)), Size = UDim2.fromOffset(if tight then 50 else q(330, 164), q(70, 42)), ZIndex = 4, Parent = frame })
+	word.Visible = not tight
 	word.Position = UDim2.fromOffset(q(70, 36), 0)
 	word.Size = UDim2.new(1, -q(84, 42), 1, 0)
-	Pack.icon("crate", q(40, 20), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(20, 10), 0.5, 0), ZIndex = 5, Parent = crates })
+	Pack.icon("crate", q(40, 20), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, if tight then 14 else q(20, 10), 0.5, 0), ZIndex = 5, Parent = crates })
 	M.focus(crates, function()
 		CrateShopUI.open(M.gui(), M.isOpen)
 	end)

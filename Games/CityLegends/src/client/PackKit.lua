@@ -421,14 +421,23 @@ end
 
 ---------------------------------------------------------------------
 -- a window (the approved shop): dark, dotted, sides leaning in, a gold title band sticking out at the top left and a red X
--- at the top right. Returns { frame, page, x, title, scale, w, h }: `page` is the room inside (w x h drawing px)
+-- at the top right. Returns { frame, page, x, title, scale, w, h, free }: `page` is the room inside
+-- (w x h drawing px); beside the title, `frame` is free from x = free to the X (112 / 60 px from the right)
 ---------------------------------------------------------------------
 local WIN = if PackKit.phone
 	then { w = 792, h = 352, y = 3, bw = 270, bh = 46, out = 8, text = 27, x = 46, side = 16, top = 48, low = 13 }
 	else { w = 1400, h = 770, y = 9, bw = 560, bh = 98, out = 22, text = 56, x = 86, side = 34, top = 104, low = 30 }
 
--- its scale and width on this screen (a short phone gets a narrower one, never smaller letters)
-local function windowFit(): (number, number)
+-- where Roblox's own buttons end at the top left, in screen px (0 = not known)
+function PackKit.freeLeft(): number
+	local ok, x = pcall(function()
+		return GuiService.TopbarInset.Min.X
+	end)
+	return if ok and type(x) == "number" then math.min(x, 200) else 0
+end
+
+-- its scale and width on this screen (a short phone gets a narrower one, never smaller letters). under = the screen it goes on
+local function windowFit(under: any): (number, number)
 	local k = PackKit.scaleNow()
 	local cam = workspace.CurrentCamera
 	local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
@@ -436,15 +445,20 @@ local function windowFit(): (number, number)
 		return math.min(k, vp.X / 1480, vp.Y / 830), WIN.w
 	end
 	local wide = if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true then 812 else vp.X
-	local w = math.min(WIN.w, wide / k - 48)
+	local gap = 48
+	-- (a phone with a notch: the screen is narrower than the glass)
+	if under and under.AbsoluteSize.X > 300 and under.AbsoluteSize.X < wide - 10 then
+		wide, gap = under.AbsoluteSize.X, 20
+	end
+	local w = math.min(WIN.w, wide / k - gap)
 	if w < 620 then
-		return wide / 668, 620
+		return wide / (620 + gap), 620
 	end
 	return k, math.floor(w)
 end
 
 function PackKit.window(props: { [string]: any }, title: string, onClose: (() -> ())?): any
-	local k, w = windowFit()
+	local k, w = windowFit(props.Parent)
 	local h, line = WIN.h, PackKit.K
 	local win = new("Frame", { Name = "Window", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, math.floor(WIN.y * k)), Size = UDim2.fromOffset(w, h) })
 	local scale = new("UIScale", { Name = "Fit", Scale = k, Parent = win })
@@ -474,8 +488,16 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 		Size = UDim2.new(1, -2 * (lean + line), 1, -2 * line),
 		Parent = body,
 	})
-	local band, word = PackKit.slant("band", title, WIN.text, { Name = "Title", Interactable = false, Selectable = false, Position = UDim2.fromOffset(-WIN.out, -WIN.out), Size = UDim2.fromOffset(WIN.bw, WIN.bh), ZIndex = 3, Parent = win })
-	local _ = band
+	-- (phones: Roblox's own buttons lie over the corner, so the title starts to the right of them)
+	local pad = math.floor(WIN.bh * 0.44)
+	if PackKit.phone then
+		local cam = workspace.CurrentCamera
+		pad = math.max(pad, math.floor((PackKit.freeLeft() - (if cam then cam.ViewportSize.X - w * k else 0) / 2) / k + WIN.out + 4))
+	end
+	local bw = math.max(WIN.bw, math.floor(pad + #title * WIN.text * 0.68 + WIN.bh * 0.6))
+	local _, word = PackKit.slant("band", title, WIN.text, { Name = "Title", Interactable = false, Selectable = false, Position = UDim2.fromOffset(-WIN.out, -WIN.out), Size = UDim2.fromOffset(bw, WIN.bh), ZIndex = 3, Parent = win })
+	word.Position = UDim2.fromOffset(pad, 0)
+	word.Size = UDim2.new(1, -pad - math.floor(WIN.bh * 0.42), 1, 0)
 	local d = math.floor(WIN.x * 1.12) -- (the picture has room for the tilt round the drawn 46 / 86)
 	local x = PackKit.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, WIN.out, 0, -WIN.out), Size = UDim2.fromOffset(d, d), ZIndex = 4, Parent = win }, "ImageButton")
 	if onClose then
@@ -488,13 +510,13 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 	local cam = workspace.CurrentCamera
 	if cam then
 		local conn = cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			scale.Scale = windowFit()
+			scale.Scale = windowFit(win.Parent)
 		end)
 		win.Destroying:Connect(function()
 			conn:Disconnect()
 		end)
 	end
-	return { frame = win, page = page, x = x, title = word, scale = scale, w = w - 2 * WIN.side, h = h - WIN.top - WIN.low }
+	return { frame = win, page = page, x = x, title = word, scale = scale, w = w - 2 * WIN.side, h = h - WIN.top - WIN.low, free = bw - WIN.out + math.floor(WIN.out * 0.9) }
 end
 
 -- how far down Roblox's own buttons reach at the top left (0 in a console / hidden top bar)

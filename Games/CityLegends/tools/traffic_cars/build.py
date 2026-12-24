@@ -1973,12 +1973,12 @@ def view_list(which=None):
     for key, L in dims.items():
         d = L * (1.0 if L < 20 else 0.92)
         h = 5.2 if L < 20 else 8.5
-        z = {"A_probox": 2.2, "C_hiace": 2.9, "H_carry": 2.6, "D_ybs": 4.4}[key]
+        z = {"A_probox": 2.2, "C_hiace": 2.9, "H_carry": 2.98, "D_ybs": 4.4}[key]
         for st in ("new", "old"):
             sh = [(st, key, 0, 0, 0)]
             V.append(dict(name=f"{st}_{key}_front34", set=st, show=sh, cam=(d * .72, d * .92, h), look=(0, 0, z * .9), res=(960, 600), fov=40))
             V.append(dict(name=f"{st}_{key}_rear34", set=st, show=sh, cam=(d * .72, -d * .92, h), look=(0, 0, z * .9), res=(960, 600), fov=40))
-            V.append(dict(name=f"{st}_{key}_side", set=st, show=sh, cam=(60, 0, z), look=(0, 0, z), res=(960, 480), ortho=L * 1.08))
+            V.append(dict(name=f"{st}_{key}_side", set=st, show=sh, cam=(60, 0, z), look=(0, 0, z), res=(960, 480), ortho=max(L * 1.08, z * 4.25)))
         sh = [("new", key, 0, 0, 0)]
         V.append(dict(name=f"new_{key}_left34", set="new", show=sh, cam=(-d * .80, d * .84, h), look=(0, 0, z * .9), res=(960, 600), fov=40))
         V.append(dict(name=f"new_{key}_front", set="new", show=sh, cam=(0, 80, z), look=(0, 0, z), res=(600, 600), ortho=8.2 if L < 20 else 11))

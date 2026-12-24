@@ -195,6 +195,12 @@ local function set(c: Car, name: string, transparency: number, colour: Color3?)
 	end
 end
 
+-- (24 Dec) people and lamp posts in the beams burned out to pure white: from lamp height a beam only grazes the road, so it
+-- needed 9 (18 where both meet), and anything standing up got all of it. From BEAM_UP studs higher and turned further down
+-- the road is as bright with 1.4 (same road in the test pictures, faces and clothes stay readable)
+local BEAM_UP = 9
+local BEAM = { low = { tilt = -30, b = 1.4 }, high = { tilt = -20, b = 2 }, reach = { up = 11, tilt = -14, b = 1.5 } }
+
 -- the real lights: made the first time a car needs them
 local function makeSpots(c: Car)
 	local spots = { low = {}, high = {}, haze = {}, glare = {} }
@@ -223,12 +229,12 @@ local function makeSpots(c: Car)
 		local function aim(name: string, tilt: number, out: number): Attachment
 			local at = Instance.new("Attachment")
 			at.Name = name
-			at.CFrame = CFrame.new(origin) * CFrame.Angles(0, -math.rad(out) * math.sign(x), 0) * CFrame.Angles(math.rad(tilt), 0, 0)
+			at.CFrame = CFrame.new(origin + Vector3.new(0, BEAM_UP, 0)) * CFrame.Angles(0, -math.rad(out) * math.sign(x), 0) * CFrame.Angles(math.rad(tilt), 0, 0)
 			at.Parent = root
 			return at
 		end
-		table.insert(spots.low, spot(aim("LampLow", L.LowTilt, L.LowOut), L.LowRange, L.LowAngle, L.LowBrightness))
-		table.insert(spots.high, spot(aim("LampHigh", L.HighTilt, L.HighOut), L.HighRange, L.HighAngle, L.HighBrightness))
+		table.insert(spots.low, spot(aim("LampLow", BEAM.low.tilt, L.LowOut), L.LowRange, L.LowAngle, BEAM.low.b))
+		table.insert(spots.high, spot(aim("LampHigh", BEAM.high.tilt, L.HighOut), L.HighRange, L.HighAngle, BEAM.high.b))
 		-- the soft cone in rain and mist
 		local a0 = Instance.new("Attachment")
 		a0.Name = "LampHaze"
@@ -277,9 +283,9 @@ local function makeSpots(c: Car)
 	-- high beam's reach: a SpotLight's range ends at 60 studs
 	local reach = Instance.new("Attachment")
 	reach.Name = "LampReach"
-	reach.CFrame = CFrame.new(0, L.ReachUp, -L.ReachAhead) * CFrame.Angles(math.rad(L.ReachTilt), 0, 0)
+	reach.CFrame = CFrame.new(0, BEAM.reach.up, -L.ReachAhead) * CFrame.Angles(math.rad(BEAM.reach.tilt), 0, 0)
 	reach.Parent = root
-	table.insert(spots.high, spot(reach, L.ReachRange, L.ReachAngle, L.ReachBrightness))
+	table.insert(spots.high, spot(reach, L.ReachRange, L.ReachAngle, BEAM.reach.b))
 end
 
 local function hazy(): boolean

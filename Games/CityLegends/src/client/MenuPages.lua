@@ -15,7 +15,6 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -110,12 +109,7 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 	-- the logo: words only on a phone. There it moves right of Roblox's own buttons, which sit in that corner
 	local logoX, logoY, logoW, logoH = q(74, 18), q(14, 6), q(420, 206), q(326, 98.5)
 	if PHONE then
-		local ok, free = pcall(function()
-			return GuiService.TopbarInset.Min.X
-		end)
-		if ok and type(free) == "number" and free > 0 then
-			logoX = math.max(logoX, math.min(free / Pack.scaleNow() + 2, 160))
-		end
+		logoX = math.max(logoX, math.floor((Pack.freeLeft() - (root :: any).AbsolutePosition.X) / Pack.scaleNow() + 2))
 	end
 	new("ImageLabel", { Name = "Logo", BackgroundTransparency = 1, Image = if PHONE then UI.LOGO_WORDS else UI.LOGO, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(logoX, logoY), Size = UDim2.fromOffset(logoW, logoH), Parent = left })
 
@@ -226,7 +220,7 @@ end
 function MenuPages.more(M: any)
 	local win = M.window("MORE")
 	-- your level in numbers, where the shop has your cash
-	local xpText = text("", q(27, 13), q(7, 3.6), { Name = "Xp", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(34, 15)), Size = UDim2.fromOffset(q(640, 340), q(36, 18)), ZIndex = 3, Parent = win.frame })
+	local xpText = text("", q(27, 13), q(7, 3.6), { Name = "Xp", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(34, 15)), Size = UDim2.new(1, -win.free - q(112, 60), 0, q(36, 18)), ZIndex = 3, Parent = win.frame })
 	M.onRefresh(function()
 		local level, xp, need = UI.getProgress()
 		xpText.Text = string.format("LV %d  ·  %s / %s XP", level, M.comma(xp), M.comma(need))
@@ -317,24 +311,44 @@ function MenuPages.jobs(M: any)
 			p()
 		end
 	end
+	-- (4 jobs in the release: one row of tall cards; more = two rows of small ones)
+	local tall = #J.List <= 4
+	local mid, wrap = Enum.TextXAlignment.Center, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None }
 	for k, job in J.List do
 		local look = JOB_LOOK[job.id] or "grey"
-		local b = Pack.card(Pack.LOOK[if look == "gold" then "amber" else look], cell(k, 4, math.max(2, math.ceil(#J.List / 4)), gap), "TextButton")
+		local b = Pack.card(Pack.LOOK[if look == "gold" then "amber" else look], cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
 		b.Name = job.id
 		b.Parent = win.page
-		Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
-		line(b, job.name, q(16, 7), q(28, 15.5), nil, { Name = "Title", Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
-		local rankLine = line(b, "", q(54, 27), q(20, 12), Pack.GOLD, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
-		local payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
-		line(b, job.where, q(128, 60), q(19, 11.5))
-		line(b, JD.What[job.id] or "", q(156, 75), q(18, 11.5), nil, if PHONE then nil else { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -40, 0, 50) })
-		local low, h = q(14, 7), q(62, 34)
-		local btn, set = plate(b, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -low, 1, -low), Size = UDim2.new(1, -2 * low, 0, h) }, q(28, 15))
+		local title, rankLine, payLine, whereLine, whatLine
+		if tall then
+			Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(22, 7)), ZIndex = 3, Parent = b })
+			title = line(b, job.name, q(196, 78), q(36, 19))
+			rankLine = line(b, "", q(244, 101), q(23, 12.5), Pack.GOLD)
+			payLine = line(b, "", q(284, 119), q(23, 12.5), Pack.MONEY, wrap)
+			payLine.Size = UDim2.new(1, -q(40, 20), 0, q(58, 31))
+			whereLine = line(b, job.where, q(350, 153), q(21, 11.5), nil, wrap)
+			whereLine.Size = UDim2.new(1, -q(40, 20), 0, q(54, 29))
+			whatLine = line(b, JD.What[job.id] or "", q(412, 185), q(20, 11.5), nil, wrap)
+			whatLine.Size = UDim2.new(1, -q(40, 20), 0, q(104, 56))
+			for _, t in { title, rankLine, payLine, whereLine, whatLine } do
+				t.TextXAlignment = mid
+			end
+		else
+			Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
+			title = line(b, job.name, q(16, 7), q(28, 15.5), nil, { Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
+			rankLine = line(b, "", q(54, 27), q(20, 12), Pack.GOLD, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
+			payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
+			whereLine = line(b, job.where, q(128, 60), q(19, 11.5))
+			whatLine = line(b, JD.What[job.id] or "", q(156, 75), q(18, 11.5))
+		end
+		title.Name = "Title"
+		local low, h = q(14, 7), if tall then q(72, 42) else q(62, 34)
+		local btn, set = plate(b, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -low, 1, -low), Size = UDim2.new(1, -2 * low, 0, h) }, if tall then q(30, 16.5) else q(28, 15))
 		-- the job's vehicle (field jobs, on this job only): a button of its own, left of QUIT
 		local v = JD.Vehicles[job.id]
 		local vb: any = nil
 		if v then
-			vb = Pack.button("dark", "GET " .. v.label, q(20, 12), { Name = "Vehicle", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(0.56, -low, 0, h), Visible = false, ZIndex = 5, Parent = b })
+			vb = Pack.button("dark", "GET " .. v.label, if tall then q(28, 15) else q(20, 12), { Name = "Vehicle", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, if tall then -low - h - q(10, 6) else -low), Size = if tall then UDim2.new(1, -2 * low, 0, h) else UDim2.new(0.56, -low, 0, h), Visible = false, ZIndex = 5, Parent = b })
 			M.press(vb, function()
 				local res = JC and JC.call("vehicle")
 				if type(res) == "table" and res.ok then
@@ -354,7 +368,11 @@ function MenuPages.jobs(M: any)
 			set(if mine then "QUIT" else "TAKE JOB", if mine then "red" else "gold")
 			if vb then
 				vb.Visible = mine
-				btn.Size = if mine then UDim2.new(0.44, -low - q(8, 4), 0, h) else UDim2.new(1, -2 * low, 0, h)
+				if tall then
+					whatLine.Visible = not mine -- (the vehicle's button is there)
+				else
+					btn.Size = if mine then UDim2.new(0.44, -low - q(8, 4), 0, h) else UDim2.new(1, -2 * low, 0, h)
+				end
 			end
 		end)
 		M.focus(b, function()
@@ -620,7 +638,7 @@ function MenuPages.claim(M: any)
 		end
 	end
 	local win = M.window(if pack then "STARTER PACK" else "YOUR CAR")
-	text(if pack then "One of these, yours for good." else "Pick your first car: it's free", q(27, 14), q(7, 3.8), { Name = "Hint", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(34, 14)), Size = UDim2.fromOffset(q(640, 400), q(36, 19)), ZIndex = 3, Parent = win.frame })
+	text(if pack then "One of these, yours for good." else "Pick your first car: it's free", q(27, 14), q(7, 3.8), { Name = "Hint", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(34, 14)), Size = UDim2.new(1, -win.free - q(112, 60), 0, q(36, 19)), ZIndex = 3, Parent = win.frame })
 	local picked: string? = nil
 	local cards: { [string]: any } = {}
 	local gap, foot = q(16, 8), q(108, 58)
@@ -641,7 +659,7 @@ function MenuPages.claim(M: any)
 		b.Name = carId
 		b.Parent = win.page
 		cards[carId] = b
-		line(b, spec.Name, q(16, 7), q(30, 16.5), nil, { Name = "Title", Size = UDim2.new(1, -q(80, 42), 0, q(40, 22)) })
+		line(b, spec.Name, q(16, 7), if #spec.Name > 17 then q(25, 13.5) else q(30, 16.5), nil, { Name = "Title", Size = UDim2.new(1, -q(80, 42), 0, q(40, 22)) })
 		-- the colour it comes in
 		local paint = new("Frame", { Name = "Paint", BackgroundColor3 = spec.Color, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(20, 11), 0, q(20, 11)), Size = UDim2.fromOffset(q(34, 17), q(34, 17)), ZIndex = 3, Parent = b })
 		new("UIStroke", { Color = Pack.INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = paint })

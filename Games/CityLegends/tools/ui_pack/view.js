@@ -28,6 +28,7 @@ const isMy = s => /[\u1000-\u109f]/.test(s || '');
 // size of a node (before its own UIScale) inside a parent of pw x ph
 function sizeOf(n, pw, ph) {
   const s = n.Size || [0, 0, 0, 0];
+  if (n.SizeConstraint === 'RelativeXX') ph = pw; else if (n.SizeConstraint === 'RelativeYY') pw = ph;
   let w = s[0] * pw + s[1], h = s[2] * ph + s[3];
   const auto = n.AutomaticSize;
   if (auto && auto !== 'None') {

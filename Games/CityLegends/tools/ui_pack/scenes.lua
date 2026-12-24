@@ -173,7 +173,7 @@ return function(R, page, PHONE)
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.E, UserInputType = Enum.UserInputType.Keyboard }, false)
 	R.run(0.6) page("menu_houses")
 	push("Close")
-	push("Map") page("menu_map")
+	push("Map") for _, c in ipairs(menuGui():FindFirstChild("Symbols", true):GetChildren()) do print(c.Name, c.Position.X.Offset, c.Position.Y.Offset, c.Visible) end page("menu_map")
 	push("dealer_none" == "" and "" or "Close")
 	push("Settings") page("menu_set1")
 	for i, c in ipairs({ "GRAPHICS", "WEATHER", "CAMERA", "DRIVING", "SOUND" }) do push(c) page("menu_set" .. i + 1) end
@@ -191,6 +191,7 @@ return function(R, page, PHONE)
 	push("Close") assert(not Main.isOpen(), "the shop from the HUD's tile closes the menu")
 	-- a new player
 	save = { Owned = {}, Claimed = false, Cash = 0 }
+	UI.showHud(false)
 	Main.open(true)
 	R.run(1)
 	page("menu_claim")
