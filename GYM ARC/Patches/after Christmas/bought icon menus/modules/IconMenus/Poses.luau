@@ -7,8 +7,8 @@ local Glow = require(script.Parent.Parent.Glow)
 local ClearShot = require(script.Parent.Parent.ClearShot)
 local C = M.Color
 local Poses = {}
-Poses.Look = { FrontDoubleBiceps = { C.Purple, "bolt" }, FrontLatSpread = { C.Blue, "wing" }, SideChest = { C.Red, "shield" }, AbsAndThigh = { C.Purple, "fire" },
-	MostMuscular = { C.Orange, "star_fire" }, BackDoubleBiceps = { C.Green, "dumbbell_red" }, HighFive = { C.Blue, "heart" }, VictoryWave = { C.Red, "trophy" } }
+Poses.Look = { FrontDoubleBiceps = "bolt", FrontLatSpread = "wing", SideChest = "shield", AbsAndThigh = "fire",
+	MostMuscular = "star_fire", BackDoubleBiceps = "dumbbell_red", HighFive = "heart", VictoryWave = "trophy" }
 local FROM = 400 -- the window's left edge on the 844 px stage: you stand left of it
 local WAIT = 1.05 -- (the server takes one pose a second: a faster tap waits its turn, the last one counts)
 
@@ -141,7 +141,7 @@ function Poses.Start(ctx)
 		end
 		if emote.seconds then task.delay(emote.seconds + math.max(left, 0), function() if turn == mine then pick(nil) end end) end
 	end
-	api = M.Window(ctx.modal, { name = "Poses", title = "Poses", art = "screen", color = "Blue", from = FROM, flat = true,
+	api = M.Window(ctx.modal, { name = "Poses", title = "Poses", art = "screen", from = FROM, flat = true,
 		key = function() return "" end,
 		opening = function() return Poses.Show(ctx.modal, function() return api.free or 0.48 end) end,
 		closed = function()
@@ -152,11 +152,11 @@ function Poses.Start(ctx)
 		draw = function(stage)
 			table.clear(faces)
 			for i, emote in ipairs(ctx.list) do
-				local look = Poses.Look[emote.id] or { C.Blue, "star_blue" }
+				local look = Poses.Look[emote.id] or "star_blue"
 				local x, y = FROM + 10 + (i - 1) % 2 * 212, 64 + (i - 1) // 2 * 79
-				local card = M.Card(stage, emote.id, x, y, 204, 73, look[1], false, function() hit(emote) end, { at = { 38, 36 }, picked = true })
+				local card = M.Card(stage, emote.id, x, y, 204, 73, M.Of("Pose"), false, function() hit(emote) end, { at = { 38, 36 }, picked = true })
 				faces[emote.id] = card
-				M.Icon(card, look[2], 6, 5, 62)
+				M.Icon(card, look, 6, 5, 62)
 				-- (two lines: the last word stands under the others)
 				local words = string.gsub(emote.name, " (%S+)$", "\n%1")
 				M.Text(card, words, 17.5, 74, 0, 126, nil, Enum.TextXAlignment.Left, { TextWrapped = false, Size = UDim2.fromOffset(126, 73), Position = UDim2.fromOffset(74, 0), TextYAlignment = Enum.TextYAlignment.Center })

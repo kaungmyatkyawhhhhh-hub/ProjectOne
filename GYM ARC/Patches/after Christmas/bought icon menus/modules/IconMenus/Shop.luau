@@ -8,32 +8,43 @@ local Shop = {}
 Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "gifts" } }
 -- the fewest words: a big one, then a small one (the item's own page says it all)
 Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
--- (bright look) a card's colour. Coins are gold, so their cards are purple
-Shop.Light = { VIP = C.Gold, DoubleGains = C.Blue, Pumped = C.Orange, AutoLift = C.Red }
-function Shop.Color(entry, other: Color3): Color3 return if entry.item.coins or entry.item.key == "DoubleCoins" then C.Purple else Shop.Light[entry.item.key] or other end
+-- (bright look) a card's colour (an aura keeps its own colour: it tells which one it is: the rim)
+function Shop.Color(entry, other: Color3): Color3 return if entry.isSkin or string.find(entry.item.key or "", "^Aura") then other else M.Of(if M.Knows(entry.item.key) then entry.item.key else "money") end
 function Shop.Icon(entry): string? return if entry.isSkin or entry.isAura then nil else IconArt.Store[entry.item.key] or (if entry.item.coins then "coins" else nil) end
 -- the picture round (cx, cy); false = the pack has none, the Store's own picture stays
 function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: number): ImageLabel?
 	local art = Shop.Icon(entry)
 	if not art then return nil end
-	if entry.item.key == "VIP" and box > 120 then -- (the big card: your own head under the crown)
-		local head = M.Icon(parent, "rbxthumb://type=AvatarHeadShot&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&w=420&h=420", cx - box * 0.38, cy - box * 0.26, box * 0.76, { Name = "Picture" })
-		local crown = M.Icon(head, "crown", box * 0.16, -box * 0.27, box * 0.44, { Name = "Crown", Rotation = -6 })
+	if entry.item.key == "VIP" and box > 120 then -- (the big card: your own head; never a flat crown on it, the crown stands on the word)
+		local head = M.Icon(parent, "rbxthumb://type=AvatarHeadShot&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&w=420&h=420", cx - box * 0.45, cy - box * 0.4, box * 0.9, { Name = "Picture" })
 		require(script.Parent.Parent.Glow).New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.72, 0), NumberSequenceKeypoint.new(1, 1) }) }, head) -- (no hard edge under the shoulders)
-		-- (until your face has loaded the crown fills the card, never an empty one)
-		if not head.IsLoaded then
-			local place, size = crown.Position, crown.Size
-			crown.Position, crown.Size = UDim2.fromOffset(-box * 0.02, -box * 0.12), UDim2.fromOffset(box * 0.8, box * 0.8)
-			task.spawn(function()
-				repeat task.wait(0.2) until head.IsLoaded or not head:IsDescendantOf(game)
-				crown.Position, crown.Size = place, size
-			end)
-		end
 		return head
 	end
 	local image = M.Icon(parent, art, cx - box / 2, cy - box / 2, box, { Name = "Picture" })
 	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.5, box * 0.46, box * 0.48) end
 	return image
+end
+-- head and shoulders fill the picture: your hair (or hat) ends just under its top, a tall one makes you smaller, never cut
+local function frame(view: ViewportFrame)
+	local copy = (view:FindFirstChildOfClass("WorldModel") :: any):FindFirstChildOfClass("Model")
+	local head = copy and copy:FindFirstChild("Head")
+	if not head then return end
+	local camera = view.CurrentCamera
+	local h, at = head.Size.Y, head.Position
+	local function topOf(part: BasePart): number
+		local c, s = part.CFrame, part.Size
+		return part.Position.Y + (math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z) / 2
+	end
+	local top, chin = topOf(head), at.Y - h / 2
+	for _, item in ipairs(copy:GetChildren()) do
+		local handle = item:IsA("Accessory") and item:FindFirstChild("Handle")
+		if handle and handle.Position.Y > chin and handle.Size.Y < h * 3 and (handle.Position - at).Magnitude < h * 2 then top = math.max(top, topOf(handle)) end
+	end
+	local tall = math.max(h * 3, (top - chin) / 0.55) -- (studs from the picture's top to its bottom)
+	local up = top + tall * 0.07
+	tall *= 278 / 250 -- (the last 28 px run on behind the price button to the card's rim, so big arms never stop in a cut beside it)
+	local middle = Vector3.new(at.X, up - tall / 2, at.Z)
+	camera.CFrame = CFrame.lookAt(middle + CFrame.Angles(0, math.rad(12), 0) * Vector3.new(0, 0, -tall / 2 / math.tan(math.rad(camera.FieldOfView / 2))), middle)
 end
 -- your own character, live, with its clothes on (bright look, the VIP card, switch IconLive: the only live 3D picture in the menus). One character, only while the Best tab shows; one idle clip, the same as in My Body. Until its clothes have loaded, and when anything is missing, your head picture stays
 local function live(parent: Instance, instead: GuiObject, x: number, y: number, w: number, h: number)
@@ -49,8 +60,8 @@ local function live(parent: Instance, instead: GuiObject, x: number, y: number, 
 				local view = Glow.New("ViewportFrame", { Name = "Live", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = instead.ZIndex }, parent)
 				local ok = pcall(Glow.Avatar, view, character, 1, "bust")
 				if ok and view:FindFirstChildOfClass("WorldModel") then
+					frame(view)
 					instead.Visible = false
-					M.Icon(parent, "crown", x + w / 2 - 32, y - 30, 64, { Name = "Crown", Rotation = -6 })
 				else view:Destroy() end
 				return
 			end
@@ -61,8 +72,9 @@ end
 -- (bright look) the VIP card, 306 x 308
 function Shop.Vip(card: GuiObject, entry, picture, buy)
 	local head = picture(card, entry, 153, 160, 190)
-	if M.On("Live") and head then live(card, head, 6, 66, 294, 190) end
-	M.Text(card, "VIP", 50, 12, 14, 110, nil, LEFT, { Rotation = -6 })
+	if M.On("Live") and head then live(card, head, 4, 26, 298, 278) end
+	M.Text(card, "VIP", 50, 12, 24, 110, nil, LEFT, { Rotation = -6 })
+	M.Icon(card, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 }) -- (on the V, over the card's edge)
 	M.Icon(card, "coins", 222, 8, 58)
 	M.Text(card, "+25%", 26, 204, 66, 94, C.Coin)
 	if buy then buy(card, 14, 252, 278, 46) else M.Text(card, "Yours!", 32, 14, 256, 278) end

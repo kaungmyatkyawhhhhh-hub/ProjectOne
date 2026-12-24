@@ -7,7 +7,7 @@ local all = you.PlayerGui
 local RAYS = {}
 for _, set in { Art.Shape, Glow.Art } do for name, id in set do if string.find(string.lower(name), "ray") or string.find(string.lower(name), "burst") then RAYS[id] = name end end end
 for _, id in { "103636065559879", "81830109060357", "86858601572392", "137707277473864", "108905013997821", "119799434717551", "87140139650976", "139803040080540", "107302177992670", "109674139313437", "116953938622323", "137341489257396", "111650198313825", "91670010831646", "72330459516867" } do RAYS["rbxassetid://" .. id] = "stud plate" end
-local OURS = { [Art.Shape.tread] = true, [Art.Shape.rubber] = true }
+local OURS = { [Art.Shape.brushed] = true, [Art.Shape.rubber] = true }
 local function shown(item, root) while item and item ~= root do if item:IsA("GuiObject") and not item.Visible then return false end item = item.Parent end return item == root end
 local function judge(root)
 	local words, other, steel, wrong, say = 0, 0, 0, {}, {}

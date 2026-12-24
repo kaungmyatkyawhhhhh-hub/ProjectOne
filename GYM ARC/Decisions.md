@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026, v4912 (saved, not published): one colour style, dark steel + gold (gui-modern)
+- **Decision:** every menu uses four colours: steel (all cards), gold (title bars and the one best thing), green (buy, go, claim), red (close, alert). Brushed steel instead of tread plate. No flat icon on a 3D character.
+- **Reason:** owner: "our map isnt" colourful, "we need to have like a colorstyle", "Use A"; the VIP crown "looks bad".
+- **Where:** `UI/IconMenus/Paint` (the only place with colours), `UI/IconArt` (brushed), `IconMenus/Shop` (VIP card).
+- **Checked:** `Progress/2026-12-25 Calm menus steel and gold v4912.md`.
+- **Don't:** write a colour in a window's own script, use the tread picture, or show ready / done / locked by card colour only.
+
 ## 25 Dec 2026, v4902 (saved, not published): you in full view in Body and Poses (gui-modern)
 - **Decision:** a window that shows your real character uses `ClearShot.Follow`. On a short screen the boost row hides when there is no room under the card.
 - **Reason:** every new player ends the tutorial beside a cable machine, and Body showed only its weights.

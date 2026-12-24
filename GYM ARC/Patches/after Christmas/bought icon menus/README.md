@@ -76,3 +76,7 @@ To see it: `Art/UIKit/icons_24dec/tilt/SHOP 3D TILT.mp4`, or on this PC open `SH
 
 ## Left out on purpose
 Best streak, EASY / MEDIUM / HARD, MOST BOUGHT, the calendar's rarity art and days left, the login streak in the Christmas window, the boost row inside the growth card (it keeps its old place). The Pass is called "Auto Rep" like the product (the drawing said Auto lift), and the first Items tab says "Bag", because belts and shirts are in it too (the drawing said Food).
+
+
+## v4912 (25 Dec): one colour style
+All colours are in `modules/IconMenus/Paint.luau` (steel, gold, green, red). `parts/12_calm.luau` holds the small edits outside IconMenus. Checks: `test/one_table.py` (no colour written anywhere else), `test/calm_look.luau` (in a Play, every window).

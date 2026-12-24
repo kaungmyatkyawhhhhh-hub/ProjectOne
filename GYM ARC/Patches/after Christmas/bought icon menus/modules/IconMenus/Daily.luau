@@ -25,7 +25,7 @@ function Daily.Start(ctx)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
-		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed, nil, { calm = claimed })
+		local card = M.Card(stage, "Today", 24, 66, 206, 308, M.Of("Day"), not claimed, nil, { calm = claimed, ready = not claimed })
 		M.Text(card, if claimed then "Tomorrow" else "Today", 28, 6, 12, 194)
 		if show == 7 then
 			local _, picture = ctx.trainer()
@@ -52,7 +52,7 @@ function Daily.Start(ctx)
 				local got = day < today or (day == today and claimed)
 				local d = days[day]
 				local extra = d.item or (if d.dna > 0 then "dna" else nil)
-				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue, nil, nil, { calm = got })
+				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, M.Of("Day"), nil, nil, { calm = got })
 				M.Text(c, tostring(day), 24, 10, 9, 60, nil, LEFT)
 				local clear = { ImageTransparency = if got then 0.45 else 0 }
 				if extra then
@@ -64,21 +64,21 @@ function Daily.Start(ctx)
 				M.Text(c, ctx.short(d.coins), 24, 4, 116, 108, C.Coin)
 			end
 		end
-		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, if M.Skin() then C.Orange else C.Gold)
+		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, M.Of("Streak"))
 		local s = ctx.streak()
 		if M.Skin() then M.Text(streak, tostring(s), 62, 11, 22, 94) else M.Text(streak, tostring(s), 62, 4, 22, 108) end
 		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
 		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
 		local name, picture = ctx.trainer()
 		if show == 7 then -- (day 7 is the big card today: its place shows day 6)
-			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green, nil, nil, { calm = true })
+			local six = M.Card(stage, "Day6", 622, 66, 206, 308, M.Of("Day"), nil, nil, { calm = true })
 			M.Text(six, "6", 38, 12, 10, 60, nil, LEFT)
 			M.Icon(six, "coins", 28, 62, 150, { ImageTransparency = 0.45 })
 			M.Icon(six, "check", 58, 92, 90)
 			M.Text(six, ctx.short(days[6].coins), 42, 8, 234, 190, C.Coin)
 			return
 		end
-		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
+		local last = M.Card(stage, "Day7", 622, 66, 206, 308, M.Of("LastDay"), not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
 		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
 		if M.Skin() and #name > 11 then -- (a long name: two lines, clear of the card's sides)
 			M.Icon(last, if picture ~= "" then picture else "whistle", 32, 28, 142)
@@ -91,7 +91,6 @@ function Daily.Start(ctx)
 		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
 	end
-	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
 	local asked = false -- (you tapped Get: the big band comes when the server says yes)
 	local function workout(stage, api)
 		M.Hint(stage, "New in " .. ctx.left(), api.tabsEnd)
@@ -99,19 +98,20 @@ function Daily.Start(ctx)
 		for i, task in ipairs(ctx.tasks()) do
 			local y = 66 + (i - 1) * 78
 			local ready, done = task.state == "claim", task.state == "done"
-			local card = M.Card(stage, if ready and not stage:FindFirstChild("Main") then "Main" else "Task" .. i, 24, y, 560, 72, if ready then C.Green else COLORS[i] or C.Blue, ready, if done then nil else function()
+			local card = M.Card(stage, if ready and not stage:FindFirstChild("Main") then "Main" else "Task" .. i, 24, y, 560, 72, M.Of("Task"), ready, if done then nil else function()
 				if ready then api.once("task" .. i, function() ctx.claim(i) end) else
 					api.click()
 					ctx.go(i)
 				end
 				api.refresh()
-			end, { calm = done, at = { 40, 35 } })
+			end, { calm = done, ready = ready, at = { 40, 35 } })
 			local clear = { ImageTransparency = if done then 0.5 else 0 }
 			M.Icon(card, task.art, 8, 3, 64, clear)
 			M.Text(card, Daily.Short(task.text), 21, 84, 11, 306, if done then C.Quiet else nil, LEFT)
-			local _, set = M.Bar(card, C.Green, 84, 41, 212, 19)
+			local _, set = M.Bar(card, ready, 84, 41, 212, 19)
 			set(if done or ready then 1 else task.share)
-			if ready or done then
+			if ready and M.Skin() then M.Go(card, "Get!", 22, 304, 30, 92, 34)
+			elseif ready or done then
 				M.Text(card, if ready then "Get!" else "Done!", 25, 304, 36, 88, if ready then Color3.fromHex("#7DFFB0") else C.Quiet)
 			else
 				M.Text(card, if re.picking then "Swap?" else Daily.Count(task.progress, task.share), 18, 304, 41, 92, if re.picking then C.Warm else nil)
@@ -123,9 +123,9 @@ function Daily.Start(ctx)
 		local bonus = ctx.bonus()
 		if asked and bonus.taken then
 			asked = false
-			if M.Skin() then require(script.Parent.Motion).Band("All done!", C.Gold) end
+			if M.Skin() then require(script.Parent.Motion).Band("All done!", M.Of("best")) end
 		end
-		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", function() asked = true ctx.claimBonus() end) end else nil, { calm = bonus.taken })
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, M.Of("AllTasks"), bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", function() asked = true ctx.claimBonus() end) end else nil, { calm = bonus.taken, ready = bonus.ready })
 		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then
@@ -133,15 +133,16 @@ function Daily.Start(ctx)
 			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, Color3.fromHex("#FF9AC0"))
 		end
 		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, C.Coin)
-		if bonus.ready then M.Text(card, "Get!", 27, 8, 158, 214, Color3.fromHex("#7DFFB0"))
+		if bonus.ready and M.Skin() then M.Go(card, "Get!", 24, 14, 150, 202, 34)
+		elseif bonus.ready then M.Text(card, "Get!", 27, 8, 158, 214, Color3.fromHex("#7DFFB0"))
 		else M.Text(card, if bonus.taken then "Done!" else bonus.done .. " / " .. bonus.of, 19, 8, 165, 214) end
 		local week = ctx.week()
 		if week then
-			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange, nil, nil, { at = false, calm = week.done })
+			local face = M.Card(stage, "Week", 598, 268, 230, 46, M.Of("Week"), nil, nil, { at = false, calm = week.done })
 			M.Icon(face, "trophy", 6, 2, 40)
 			M.Text(face, if week.done then "Week goal: done!" else week.text, 17, 50, if week.done then 15 else 7, 162, nil, LEFT)
 			if not week.done then
-				local _, set = M.Bar(face, C.Orange, 50, 29, 168, 10)
+				local _, set = M.Bar(face, false, 50, 29, 168, 10)
 				set(week.share)
 			end
 		end
@@ -154,7 +155,7 @@ function Daily.Start(ctx)
 		end
 	end
 	local api
-	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", color = "Red", hint = true, tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
+	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", hint = true, tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
 		tab = ctx.tab, pick = function(id)
 			ctx.pickTab(id)
 			api.refresh()

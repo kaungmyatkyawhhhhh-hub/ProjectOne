@@ -19,17 +19,17 @@ IconArt.Own = {
 	flame = "rbxassetid://138753147129835", crown = "rbxassetid://106475518441645", whistle = "rbxassetid://79679174655903", gymbag = "rbxassetid://91344395472689", more = "rbxassetid://134464285953310", shaker = "rbxassetid://72630746139893", meal = "rbxassetid://120350631254071", serum = "rbxassetid://139278851957970", beast = "rbxassetid://123949741223280", mix = "rbxassetid://95014890992444", tub = "rbxassetid://109276063687982", pump = "rbxassetid://136886640116018", gains = "rbxassetid://105693003059343",
 	gift_red = "rbxassetid://99974029251542", gift_green = "rbxassetid://132910470814027", gift_purple = "rbxassetid://94119058773433", check = "rbxassetid://139900005232766", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
--- SHAPE: plain patterns of ours for the steel look (Art/UIKit/icons_24dec/own/shape_*.png): two plates, tread plate, rubber grain, a weight plate pressed in, a line of light
-IconArt.Shape = { plate = "rbxassetid://71849075510664", slab = "rbxassetid://136774272377782", tread = "rbxassetid://110112633789142", rubber = "rbxassetid://98644574422674", relief = "rbxassetid://71779343487157", rim = "rbxassetid://104946949279924" }
+-- SHAPE: plain patterns of ours for the steel look (Art/UIKit/icons_24dec/own/shape_*.png): two plates, brushed steel (Art/UIKit/calm_steel_25dec), rubber grain, a weight plate pressed in, a line of light
+IconArt.Shape = { plate = "rbxassetid://71849075510664", slab = "rbxassetid://136774272377782", brushed = "rbxassetid://105731980167091", rubber = "rbxassetid://98644574422674", relief = "rbxassetid://71779343487157", rim = "rbxassetid://104946949279924" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
-IconArt.Old = { basket = "shopping-bag", dumbbell_red = "dumbbell", flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
+IconArt.Old = { lock = "lock", basket = "shopping-bag", dumbbell_red = "dumbbell", flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
 	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", fire = "flame", shield = "medal", heart = "heart-pulse", gift_red = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
 	auto = "timer", skate = "timer", barbell = "dumbbell", dna = "sparkles", flag = "users", trash = "list-checks" }
 -- what a thing in the game looks like: item (Config/Boosts id), Store item (key), daily task (type)
 IconArt.Item = { Shake = "shaker", GymMeal = "meal", TitanSerum = "serum", MonsterMix = "mix", BeastFormula = "beast", StaminaSupp = "tub",
 	ElitePreWorkout = "pump", GainsSupp = "gains", Creatine = "tub", BcaaRecovery = "tub", WheyIsolate = "gains", MassGainer = "gains" }
 IconArt.Store = { VIP = "crown", DoubleGains = "star_blue", DoubleCoins = "coins", AutoLift = "dumbbell", Pumped = "flame", AutoGainsPack = "star_blue", VipCoinsPack = "crown",
-	CoinsSmall = "coins", CoinsMedium = "coins", CoinsLarge = "coins", CoinsHuge = "coins", StarterPack = "gifts", PremiumPack = "chest_shut", ShakePack = "shaker", ServerBoost = "bolt",
+	CoinsSmall = "coins", CoinsMedium = "coins", CoinsLarge = "coins", CoinsHuge = "coins", StarterPack = "gifts", PremiumPack = "coins", ShakePack = "shaker", ServerBoost = "bolt",
 	DnaToken = "dna", DnaTokenPack = "dna", DnaTokenPack10 = "dna", ExtraTrainer = "whistle", ExtraTrainer2 = "whistle", AuraPack = "star_fire", AuraRollsLink = "star_fire",
 	SuppLink = "gymbag", XPass_Premium = "starwings", HolidayPass = "cane" }
 IconArt.Task = { reps = "dumbbell", groupReps = "dumbbell", groups = "barbell", cardio = "treadmill", spots = "whistle", posing = "screen", armWins = "trophy", chores = "trash",
@@ -85,7 +85,7 @@ Paint.Use(Glow.New)
 local Motion = require(script.Motion)
 local INK, LETTERS = Paint.Ink, Paint.Look.Letters
 local seq, hex, plate, box = Paint.Seq, Paint.Hex, Paint.Plate1, Paint.Box
--- the whole card: look { calm = done or waiting, brown = the darker orange of the growth card, picked, at = { cx, cy } of its picture (false = none), w, h, k = size of its lines, r = its corner }
+-- the whole card: look { calm = done or locked, ready = you can take it now: a bright gold rim and a soft glow, bare = the growth card: no weight plate, no dark foot, picked, at = { cx, cy } of its picture (false = none), w, h, k = size of its lines, r = its corner }
 local function paint(face: Instance, color: Color3, w: number, h: number, look)
 	local k = look.k or 1
 	local down = Paint.Look.Down[if math.min(w, h) > 90 then "big" else "small"]
@@ -94,22 +94,24 @@ local function paint(face: Instance, color: Color3, w: number, h: number, look)
 		Glow.Piece(face, "halo", 0.8 * k, { ImageColor3 = M.Color.White, ImageTransparency = 0.35 })
 		plate(face, "Ring", 7 * k, -4 * k, -4 * k, -4 * k, -(4 + down) * k, M.Color.White)
 	end
+	if look.ready and not look.picked then Glow.Piece(face, "halo", 0.8 * k, { ImageColor3 = Color3.fromHex(Paint.Look.Ready), ImageTransparency = 0.4 }) end
 	local at = look.at
-	if at == nil and not look.brown then at = { w * 0.5, h * 0.38 } end
-	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm or look.brown, at = at or nil, foot = not look.brown, down = down, button = look.walk })
+	if at == nil and not look.bare then at = { w * 0.5, h * 0.38 } end
+	Paint.Card(face, color, w, h, { k = k, r = look.r, dim = look.calm, ready = look.ready, at = at or nil, foot = not look.bare, down = down, button = look.walk })
 end
 -- a layer under what an older script drew in `parent`
 function M.Under(parent: Instance, z: number?): Frame return New("Frame", { Name = "Skin", Size = UDim2.fromScale(1, 1), ZIndex = z or 0 }, parent) end
+M.Of, M.Rare, M.Knows, M.Tell = Paint.Of, Paint.Rare, Paint.Knows, Paint.Tell -- (the colour of a thing by its meaning: the one table is Paint.Look)
 function M.Tile(face: Instance, color: Color3, w: number, h: number, look: { [string]: any }?) paint(face, color, w, h, look or {}) end
 -- a small dark button (growth card) or a dark label
 function M.Mini(face: GuiObject)
 	face.BackgroundTransparency = 1
 	box(M.Under(face), { r = Paint.Look.Corner, line = 2.5, fill = hex(Paint.Look.Buttons.glass[1], Paint.Look.Buttons.glass[2]) })
 end
--- a progress bar: colour in a dark track
-function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number, h: number)
+-- a progress bar in a dark track; go = green: you can take it
+function M.Bar(parent: Instance, go: boolean?, x: number, y: number, w: number, h: number)
 	if not M.Skin() then
-		local track, set = Glow.Bar(parent, color, { Name = "Bar", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, h)
+		local track, set = Glow.Bar(parent, if go then M.Color.Green else M.Color.Orange, { Name = "Bar", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, h)
 		return track, set
 	end
 	local track = New("Frame", { Name = "Bar", Position = UDim2.fromOffset(x, y - 2), Size = UDim2.fromOffset(w, h + 4) }, parent)
@@ -118,7 +120,7 @@ function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number,
 	plate(track, "Well", 1.5, e, e, e, e, hex(Paint.Look.Well[1], Paint.Look.Well[2]))
 	local room = New("Frame", { Name = "Room", Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, track)
 	local part = New("Frame", { Name = "Share", Size = UDim2.fromScale(0, 1) }, room)
-	plate(part, "Fill", 1.5, 0, 0, 0, 0, if color == M.Color.Green then hex("#8DFFBD", "#16A957") elseif color == M.Color.Orange then hex("#FFD98A", "#FF7A1A") else seq(color:Lerp(M.Color.White, 0.45), color:Lerp(INK, 0.12)))
+	plate(part, "Fill", 1.5, 0, 0, 0, 0, Paint.Fill(go))
 	local least = 2 * 1.5 / math.max(w - 2 * e, 1)
 	local key = (if parent.Parent then parent.Parent.Name else "") .. "|" .. x .. "|" .. y
 	return track, function(share: number)
@@ -132,7 +134,7 @@ function M.Hint(stage: Instance, text: string, from: number)
 	local x = math.max(508, from + 4)
 	if not M.Skin() then return M.Text(stage, text, 16, x, 20, 774 - x, M.Color.Warm) end
 	x = from + 6
-	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.Warm, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
+	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.White, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 end
 -- buttons answer: under the mouse they come 4 % nearer and get a white edge, pressed they go in and get darker, let go they spring back
 local function press(button: GuiButton, face: GuiObject, w: number)
@@ -242,7 +244,7 @@ end
 function M.Grow(face: Frame, picture: string)
 	local skin = M.Skin()
 	if skin then
-		paint(face, M.Color.Orange, 268, 78, { brown = true, r = 7 })
+		paint(face, Paint.Of("Grow"), 268, 78, { bare = true, r = 7 })
 		local d = 64
 		local round = New("ImageLabel", { Name = "You", Image = Glow.Art.pill, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -8, 0.5, 0), Size = UDim2.fromOffset(d, d) }, face)
 		local you = New("ImageLabel", { Name = "Face", Image = picture, BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8) }, round)
@@ -258,7 +260,7 @@ function M.Grow(face: Frame, picture: string)
 	local set
 	if skin then
 		local _
-		_, set = M.Bar(face, M.Color.Orange, 72, 54, 160, 13)
+		_, set = M.Bar(face, false, 72, 54, 160, 13)
 	else
 		local _
 		_, set = Glow.Bar(face, M.Color.Orange, { Name = "Bar", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -10), Size = UDim2.new(1, -108, 0, 14) }, 14)
@@ -362,6 +364,14 @@ function M.Button(parent: Instance, name: string, art: string, text: string, siz
 	if art == "glass" or art == "off" then Glow.Glass(face, k) else Glow.Piece(face, art, k) end
 	return b, M.Text(face, text, size, 0, 0, 10, if art == "off" then M.Color.Quiet else nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.new(1, -16, 0, math.ceil(size * 1.219) + 1) })
 end
+-- a green button drawn on a card that is one big button itself
+function M.Go(face: Instance, text: string, size: number, x: number, y: number, w: number, h: number)
+	local b = New("Frame", { Name = "Go", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, face)
+	M.Plate(b, "green", h)
+	M.Text(b, text, size, 0, 0, w, nil, nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, math.ceil(size) + 1) })
+end
+-- the lock on something you do not have yet (its card is dimmed)
+function M.Lock(face: Instance, x: number, y: number, s: number) M.Icon(face, "lock", x, y, s, { Name = "Lock", ImageColor3 = M.Color.Quiet }) end
 -- the red mark: something new or waiting
 function M.Dot(parent: Instance, x: number, y: number, text: string?, s: number?): ImageLabel
 	local d = s or 24
@@ -415,7 +425,7 @@ local function wordOf(text: string): number return WORD[text] or #text * 0.6 end
 -- a tab is as wide as its word: 4 px stay free on both sides
 local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 48 + wordOf(text) * 15.5 end
 -- the steel look: the rubber window behind everything, one title bar in the window's colour over the whole width; the title, the tabs, what you have (coins) and X lie in it
--- spec as in M.Window, and: color = the bar's name in M.Color, have() -> "251K" (yours, beside the tabs)
+-- spec as in M.Window, and: color = what its bar means (Paint.Of), title unless said, have() -> "251K" (yours, beside the tabs)
 local function steelTop(stage: Frame, screen, k: number, left: number, spec, api)
 	local edge = spec.from or 10
 	Paint.Window(New("Frame", { Name = "Window", Position = UDim2.fromOffset(edge, 34), Size = UDim2.fromOffset(836 - edge, 351) }, stage))
@@ -431,7 +441,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 		thin = math.min(1, (last - first) / wide)
 	end
 	local room = first - x - 74
-	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), M.Color[spec.color or "Orange"])
+	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), Paint.Of(spec.color or "title"))
 	M.Icon(stage, spec.art, x + 4, -2, 58, { Name = "TitleIcon", Rotation = -6 }):SetAttribute("Lean", -6)
 	if room >= 56 then M.Text(stage, spec.title, 36, x + 65, 9, room, nil, LEFT, { Name = "Title" }) end
 	local on, tx = spec.tabs and spec.tab(), first
@@ -455,7 +465,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 	api.tabsEnd = tx
 	if spec.have then
 		M.Icon(stage, "coins", tx + 1, 12, 32)
-		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, M.Color.Coin, LEFT, { Name = "Amount" })
+		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, if M.Skin() then M.Color.White else M.Color.Coin, LEFT, { Name = "Amount" })
 		Motion.Money(api.have)
 	end
 	local close, face = M.Tap(stage, "Close", 782, 0, 54, 54, function() api.click() api.shut() end)
@@ -601,7 +611,7 @@ function Daily.Start(ctx)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
-		local card = M.Card(stage, "Today", 24, 66, 206, 308, C.Green, not claimed, nil, { calm = claimed })
+		local card = M.Card(stage, "Today", 24, 66, 206, 308, M.Of("Day"), not claimed, nil, { calm = claimed, ready = not claimed })
 		M.Text(card, if claimed then "Tomorrow" else "Today", 28, 6, 12, 194)
 		if show == 7 then
 			local _, picture = ctx.trainer()
@@ -628,7 +638,7 @@ function Daily.Start(ctx)
 				local got = day < today or (day == today and claimed)
 				local d = days[day]
 				local extra = d.item or (if d.dna > 0 then "dna" else nil)
-				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, if got then C.Green elseif extra then C.Purple else C.Blue, nil, nil, { calm = got })
+				local c = M.Card(stage, "Day" .. day, x, y, 116, 150, M.Of("Day"), nil, nil, { calm = got })
 				M.Text(c, tostring(day), 24, 10, 9, 60, nil, LEFT)
 				local clear = { ImageTransparency = if got then 0.45 else 0 }
 				if extra then
@@ -640,21 +650,21 @@ function Daily.Start(ctx)
 				M.Text(c, ctx.short(d.coins), 24, 4, 116, 108, C.Coin)
 			end
 		end
-		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, if M.Skin() then C.Orange else C.Gold)
+		local streak = M.Card(stage, "Streak", 496, 223, 116, 150, M.Of("Streak"))
 		local s = ctx.streak()
 		if M.Skin() then M.Text(streak, tostring(s), 62, 11, 22, 94) else M.Text(streak, tostring(s), 62, 4, 22, 108) end
 		M.Text(streak, if s == 1 then "day" else "days", 22, 4, 88, 108)
 		M.Text(streak, "in a row", 18, 4, 116, 108, C.Coin)
 		local name, picture = ctx.trainer()
 		if show == 7 then -- (day 7 is the big card today: its place shows day 6)
-			local six = M.Card(stage, "Day6", 622, 66, 206, 308, C.Green, nil, nil, { calm = true })
+			local six = M.Card(stage, "Day6", 622, 66, 206, 308, M.Of("Day"), nil, nil, { calm = true })
 			M.Text(six, "6", 38, 12, 10, 60, nil, LEFT)
 			M.Icon(six, "coins", 28, 62, 150, { ImageTransparency = 0.45 })
 			M.Icon(six, "check", 58, 92, 90)
 			M.Text(six, ctx.short(days[6].coins), 42, 8, 234, 190, C.Coin)
 			return
 		end
-		local last = M.Card(stage, "Day7", 622, 66, 206, 308, C.Gold, not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
+		local last = M.Card(stage, "Day7", 622, 66, 206, 308, M.Of("LastDay"), not (today == 7 and claimed), nil, { calm = today == 7 and claimed })
 		M.Text(last, "7", 38, 12, 10, 60, nil, LEFT)
 		if M.Skin() and #name > 11 then -- (a long name: two lines, clear of the card's sides)
 			M.Icon(last, if picture ~= "" then picture else "whistle", 32, 28, 142)
@@ -667,7 +677,6 @@ function Daily.Start(ctx)
 		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
 	end
-	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
 	local asked = false -- (you tapped Get: the big band comes when the server says yes)
 	local function workout(stage, api)
 		M.Hint(stage, "New in " .. ctx.left(), api.tabsEnd)
@@ -675,19 +684,20 @@ function Daily.Start(ctx)
 		for i, task in ipairs(ctx.tasks()) do
 			local y = 66 + (i - 1) * 78
 			local ready, done = task.state == "claim", task.state == "done"
-			local card = M.Card(stage, if ready and not stage:FindFirstChild("Main") then "Main" else "Task" .. i, 24, y, 560, 72, if ready then C.Green else COLORS[i] or C.Blue, ready, if done then nil else function()
+			local card = M.Card(stage, if ready and not stage:FindFirstChild("Main") then "Main" else "Task" .. i, 24, y, 560, 72, M.Of("Task"), ready, if done then nil else function()
 				if ready then api.once("task" .. i, function() ctx.claim(i) end) else
 					api.click()
 					ctx.go(i)
 				end
 				api.refresh()
-			end, { calm = done, at = { 40, 35 } })
+			end, { calm = done, ready = ready, at = { 40, 35 } })
 			local clear = { ImageTransparency = if done then 0.5 else 0 }
 			M.Icon(card, task.art, 8, 3, 64, clear)
 			M.Text(card, Daily.Short(task.text), 21, 84, 11, 306, if done then C.Quiet else nil, LEFT)
-			local _, set = M.Bar(card, C.Green, 84, 41, 212, 19)
+			local _, set = M.Bar(card, ready, 84, 41, 212, 19)
 			set(if done or ready then 1 else task.share)
-			if ready or done then
+			if ready and M.Skin() then M.Go(card, "Get!", 22, 304, 30, 92, 34)
+			elseif ready or done then
 				M.Text(card, if ready then "Get!" else "Done!", 25, 304, 36, 88, if ready then Color3.fromHex("#7DFFB0") else C.Quiet)
 			else
 				M.Text(card, if re.picking then "Swap?" else Daily.Count(task.progress, task.share), 18, 304, 41, 92, if re.picking then C.Warm else nil)
@@ -699,9 +709,9 @@ function Daily.Start(ctx)
 		local bonus = ctx.bonus()
 		if asked and bonus.taken then
 			asked = false
-			if M.Skin() then require(script.Parent.Motion).Band("All done!", C.Gold) end
+			if M.Skin() then require(script.Parent.Motion).Band("All done!", M.Of("best")) end
 		end
-		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", function() asked = true ctx.claimBonus() end) end else nil, { calm = bonus.taken })
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, M.Of("AllTasks"), bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", function() asked = true ctx.claimBonus() end) end else nil, { calm = bonus.taken, ready = bonus.ready })
 		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then
@@ -709,15 +719,16 @@ function Daily.Start(ctx)
 			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, Color3.fromHex("#FF9AC0"))
 		end
 		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, C.Coin)
-		if bonus.ready then M.Text(card, "Get!", 27, 8, 158, 214, Color3.fromHex("#7DFFB0"))
+		if bonus.ready and M.Skin() then M.Go(card, "Get!", 24, 14, 150, 202, 34)
+		elseif bonus.ready then M.Text(card, "Get!", 27, 8, 158, 214, Color3.fromHex("#7DFFB0"))
 		else M.Text(card, if bonus.taken then "Done!" else bonus.done .. " / " .. bonus.of, 19, 8, 165, 214) end
 		local week = ctx.week()
 		if week then
-			local face = M.Card(stage, "Week", 598, 268, 230, 46, C.Orange, nil, nil, { at = false, calm = week.done })
+			local face = M.Card(stage, "Week", 598, 268, 230, 46, M.Of("Week"), nil, nil, { at = false, calm = week.done })
 			M.Icon(face, "trophy", 6, 2, 40)
 			M.Text(face, if week.done then "Week goal: done!" else week.text, 17, 50, if week.done then 15 else 7, 162, nil, LEFT)
 			if not week.done then
-				local _, set = M.Bar(face, C.Orange, 50, 29, 168, 10)
+				local _, set = M.Bar(face, false, 50, 29, 168, 10)
 				set(week.share)
 			end
 		end
@@ -730,7 +741,7 @@ function Daily.Start(ctx)
 		end
 	end
 	local api
-	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", color = "Red", hint = true, tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
+	api = M.Window(ctx.modal, { name = "Daily", title = "Daily", art = "gifts", hint = true, tabs = { { id = "Rewards", text = "Gifts", art = "coins" }, { id = "Daily", text = "Workout", art = "dumbbell" } },
 		tab = ctx.tab, pick = function(id)
 			ctx.pickTab(id)
 			api.refresh()
@@ -751,17 +762,18 @@ local IconArt = require(Shared:WaitForChild("Config"):WaitForChild("IconArt"))
 local New, hex = Paint.New, Paint.Hex
 local WHITE, INK, C = Color3.new(1, 1, 1), Paint.Ink, Paint.Color
 local LOOK, LETTERS = Paint.Look, Paint.Font
-local CARD, WELL, WINDOW = hex(LOOK.Colors.Slate[2], LOOK.Colors.Slate[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
+local PLAIN = Paint.Tones(Paint.Of("plain")) -- (cards of older windows)
+local CARD, WELL, WINDOW = ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
 local Dress = {}
 
--- a window's band colour and picture: the same as its card in More (Config/IconArt names)
+-- a window's picture: the same as its card in More (Config/IconArt names), and what its bar means when it is not just a title (Paint.Of)
 Dress.Look = {
-	Christmas = { "Red", "calendar" }, XmasPass = { "Gold", "starwings" }, Ranks = { "Orange", "trophy" }, Trainers = { "Red", "whistle" }, Crew = { "Blue", "flag" },
-	Emotes = { "Blue", "screen" }, Codes = { "Gold", "scroll" }, Settings = { "Blue", "gear" }, LikeReward = { "Green", "coins" }, MusclesScreen = { "Purple", IconArt.Button.Body },
-	ArmLadder = { "Orange", "trophy" }, AuraRoll = { "Purple", "star_fire" }, PumpShop = { "Orange", "barbell" }, MealShop = { "Green", "shaker" }, SpurtNeeds = { "Orange", "dumbbell" },
-	Road = { "Gold", "star_blue" }, StarTrack = { "Gold", "star_blue" }, StarterPack = { "Purple", "gifts" }, Profile = { "Blue", "star_blue" }, Updates = { "Blue", "scroll" },
-	WinterLifts = { "Red", "cane" }, GiftPicker = { "Red", "gifts" }, DumbbellPicker = { "Orange", "dumbbell" }, LaunchInfo = { "Gold", "crown" }, DailyQuests = { "Red", "gifts" },
-	Inventory = { "Blue", IconArt.Button.Items }, Store = { "Orange", IconArt.Button.Shop }, AdminPanel = { "Red", "gear" },
+	Christmas = { "calendar", "xmas" }, XmasPass = { "starwings", "xmas" }, Ranks = { "trophy" }, Trainers = { "whistle" }, Crew = { "flag" },
+	Emotes = { "screen" }, Codes = { "scroll" }, Settings = { "gear" }, LikeReward = { "coins" }, MusclesScreen = { IconArt.Button.Body },
+	ArmLadder = { "trophy" }, AuraRoll = { "star_fire" }, PumpShop = { "barbell" }, MealShop = { "shaker" }, SpurtNeeds = { "dumbbell" },
+	Road = { "star_blue" }, StarTrack = { "star_blue" }, StarterPack = { "gifts" }, Profile = { "star_blue" }, Updates = { "scroll" },
+	WinterLifts = { "cane", "xmas" }, GiftPicker = { "gifts" }, DumbbellPicker = { "dumbbell" }, LaunchInfo = { "crown" }, DailyQuests = { "gifts" },
+	Inventory = { IconArt.Button.Items }, Store = { IconArt.Button.Shop }, AdminPanel = { "gear" },
 }
 
 ------------------------------------------------------------------ writing: "CHRISTMAS PASS" -> "Christmas Pass" (short names stay: EXP, VIP, 2x)
@@ -984,7 +996,7 @@ function Dress.Loadline(L)
 			face:ClearAllChildren()
 			if big then Paint.Flat(function() Paint.Window(face) end) else
 				local k = math.clamp(h / 60, 0.5, 1)
-				Paint.Flat(function() Paint.Card(face, C.Slate, size.X, h, { k = k, foot = false }) end)
+				Paint.Flat(function() Paint.Card(face, Paint.Of("plain"), size.X, h, { k = k, foot = false }) end)
 			end
 			if big and frame:GetAttribute("BandTop") then unpad(face, 0, 0, -frame:GetAttribute("BandTop"), 0) end
 		end
@@ -1164,7 +1176,7 @@ function Dress.Loadline(L)
 		return setActive
 	end
 end
--- tread plate and a line of light on an older card (its own frame keeps the colour)
+-- brushed steel and a line of light on an older card (its own frame keeps the colour)
 function Dress.Steel(frame: GuiObject)
 	local home = homeOf(frame)
 	if home:FindFirstChild("SteelFace") then return end
@@ -1172,8 +1184,8 @@ function Dress.Steel(frame: GuiObject)
 	local face = room(home, frame, "SteelFace", 5)
 	local pad = frame:FindFirstChildOfClass("UIPadding")
 	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
-	New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 1 - LOOK.Tread.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Tread.tile, LOOK.Tread.tile), Size = UDim2.fromScale(1, 1) }, face)
-	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = Color3.fromHex(LOOK.Colors.Slate[1]), ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
+	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 1 - LOOK.Brushed.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1) }, face)
+	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = PLAIN.rim or PLAIN[1], ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
 end
 -- a bar: a black track with a black edge, hard corners
 function Dress.Track(track: GuiObject)
@@ -1184,6 +1196,32 @@ function Dress.Track(track: GuiObject)
 	end
 	local stroke = track:FindFirstChildOfClass("UIStroke") or New("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, track)
 	stroke.Color, stroke.Transparency, stroke.Thickness = INK, 0, 2
+	-- (one colour for every bar; green stays green: you can take it, red stays red: danger)
+	local fill = track:FindFirstChild("Fill")
+	local light = fill and fill:FindFirstChildOfClass("UIGradient")
+	if not light then return end
+	local own
+	local function tint()
+		if light.Color == own then return end
+		local h, sat = light.Color.Keypoints[1].Value:ToHSV()
+		if sat > 0.5 and (h < 0.03 or h > 0.95) then own = light.Color return end -- (red = danger)
+		light.Color = Paint.Fill(sat > 0.25 and h > 0.3 and h < 0.45)
+		own = light.Color
+	end
+	tint()
+	light:GetPropertyChangedSignal("Color"):Connect(tint)
+end
+-- a stop of Road or Star Track: locked = a dimmer card and a lock in its corner
+local OPEN = { You = true, Reached = true, Earned = true, Open = true, Next = true }
+function Dress.Lock(tile: GuiObject, locked: boolean)
+	tile.Theme:SetAttribute("Locked", locked or nil)
+	local rim, lock = tile.Theme:FindFirstChild("Rim", true), tile:FindFirstChild("Lock")
+	if rim then rim.ImageTransparency = if locked then 0.8 else 0.35 end
+	if locked and not lock then
+		lock = New("ImageLabel", { Name = "Lock", Image = IconArt.Get("lock") or "", ImageColor3 = Color3.fromHex("#C3C8D2"), Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(20, 20), ZIndex = 7 }, tile)
+		lock:SetAttribute("KeepLook", true)
+	end
+	if lock then lock.Visible = locked end
 end
 function Dress.Cross(button: GuiObject)
 	local old = button:FindFirstChild("GlowX")
@@ -1229,14 +1267,14 @@ function Dress.Window(modal)
 	local row = title and title:FindFirstAncestor("TitleRow")
 	if not (row and row.Visible) or panel:GetAttribute("BandTop") then return end
 	panel:SetAttribute("BandTop", TOP)
-	local look = Dress.Look[modal.gui.Name] or { "Blue", nil }
+	local look = Dress.Look[modal.gui.Name] or {}
 	local list = row:FindFirstChildOfClass("UIListLayout")
 	if list then list.Padding = UDim.new(0, 8) end
 	-- the picture: ours, bigger than the band
 	local art = row:FindFirstChild("TitleArt")
-	if look[2] then
+	if look[1] then
 		art = art or New("ImageLabel", { Name = "TitleArt", LayoutOrder = 1, ScaleType = Enum.ScaleType.Fit }, row)
-		art.Image, art.Size = IconArt.Get(look[2]) or "", UDim2.fromOffset(46, 46)
+		art.Image, art.Size = IconArt.Get(look[1]) or "", UDim2.fromOffset(46, 46)
 	end
 	if not row:FindFirstChild("BandGap") then New("Frame", { Name = "BandGap", LayoutOrder = 2, Size = UDim2.fromOffset(6, 1) }, row) end -- (a little room before the first tab)
 	title.TextColor3 = WHITE
@@ -1246,7 +1284,7 @@ function Dress.Window(modal)
 	row.Position = UDim2.new(row.Position.X.Scale, row.Position.X.Offset, 0, 3)
 	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), ZIndex = 0 }, panel)
 	band:SetAttribute("KeepLook", true)
-	Paint.Band(band, C[look[1]])
+	Paint.Band(band, Paint.Of(look[2] or "title"))
 	if modal.closeButton then modal.closeButton.Position = UDim2.new(1, -5, 0, 4) end
 	grow(modal)
 end
@@ -1413,9 +1451,9 @@ local function tidy(item: Instance)
 			local function paint()
 				card:ClearAllChildren()
 				local premium = item.Image == "rbxassetid://104713053707852"
-				Paint.Flat(function() Paint.Card(card, if premium then C.Purple else C.Gold, 132, 180, {}) end)
+				Paint.Flat(function() Paint.Card(card, Paint.Of(if premium then "PremiumPack" else "StarterPack"), 132, 180, {}) end)
 				local art = card:FindFirstAncestorOfClass("ScreenGui"):FindFirstChild("TitleArt", true) -- (each pack its own picture, as in the Shop)
-				if art then art.Image = IconArt.Get(if premium then "chest_shut" else "gifts") or art.Image end
+				if art then art.Image = IconArt.Get(if premium then "coins" else "gifts") or art.Image end
 			end
 			paint()
 			item:GetPropertyChangedSignal("Image"):Connect(paint)
@@ -1429,18 +1467,18 @@ local function tidy(item: Instance)
 	if item.Name == "Theme" and item:IsA("Frame") and item:FindFirstChildOfClass("UIGradient") then
 		if item:GetAttribute("Lifted") then return end
 		item:SetAttribute("Lifted", true)
-		-- (Road, Star Track, Plates: a card in its own colour; the script paints it nearly black)
+		-- (Road, Star Track, Plates: steel like every card; the script paints it in its own colour, nearly black)
 		local light, was = item:FindFirstChildOfClass("UIGradient"), nil
 		local function lift()
 			local now = light.Color
 			if now == was or now.Keypoints[1].Value == WHITE then return end
-			local dark = now.Keypoints[1].Value
-			local color = Color3.new(math.min(dark.R / 0.34, 1), math.min(dark.G / 0.34, 1), math.min(dark.B / 0.34, 1))
-			was = ColorSequence.new(color:Lerp(INK, 0.35), color:Lerp(INK, 0.72))
+			local t = if item:GetAttribute("Locked") then Paint.Tones(Paint.Of("plain"), true) else PLAIN
+			was = ColorSequence.new(t[2], t[3])
 			light.Color = was
 			was = light.Color
 		end
 		lift()
+		item:GetAttributeChangedSignal("Locked"):Connect(function() was = nil lift() end)
 		light:GetPropertyChangedSignal("Color"):Connect(lift)
 		Dress.Steel(item)
 	elseif item.Name == "Rule" and item:IsA("TextLabel") and item.Parent and item.Parent:GetAttribute("BandTop") then
@@ -1508,7 +1546,7 @@ local function tidy(item: Instance)
 		item.DescendantAdded:Connect(solid)
 		task.delay(0.2, function()
 			local face = item.Parent and item.Parent:FindFirstChild("SteelFace")
-			for _, part in ipairs(if face then face:GetDescendants() else {}) do if part.Name == "Tread" and part:IsA("GuiObject") then part.Visible = false end end
+			for _, part in ipairs(if face then face:GetDescendants() else {}) do if part.Name == "Brushed" and part:IsA("GuiObject") then part.Visible = false end end
 		end)
 	elseif item.Name == "LikeGoalNote" then
 		item.Visible = false -- (Codes: a tiny second line under "Next code at 300 likes")
@@ -1534,11 +1572,15 @@ local function tidy(item: Instance)
 			end
 			short()
 			item:GetPropertyChangedSignal("Text"):Connect(short)
-		elseif string.find(item.Text, "^Reach Growth Spurt %d+$") and item:FindFirstAncestor("Pill") then
-			-- (Road: the card already says which spurt)
-			local function short() if string.find(item.Text, "^Reach Growth Spurt %d+$") then item.Text = "Locked" end end
-			short()
+		elseif item:FindFirstAncestor("Pill") and item:FindFirstAncestor("Pill").Parent:FindFirstChild("Theme") then
+			-- (Road, Star Track: the card already says which spurt; a stop you have not reached is dimmed, with a lock. No tick on a reached one: owner, 4 Nov)
+			local tile = item:FindFirstAncestor("Pill").Parent
+			local function short()
+				if string.find(item.Text, "^Reach Growth Spurt %d+$") then item.Text = "Locked" return end
+				Dress.Lock(tile, not (OPEN[item.Text] or string.find(item.Text, "%%$")))
+			end
 			item:GetPropertyChangedSignal("Text"):Connect(short)
+			short()
 		end
 		if item.TextTransparency > 0 and item.TextTransparency < 0.5 then item.TextTransparency = 0 end
 		if item:IsA("TextLabel") and item.TextSize >= 14 and item.TextColor3 ~= Paint.TabWord then edge(item, item.TextSize) end
@@ -1703,14 +1745,14 @@ function Dress.Kit(Kit, Theme)
 	end
 	local function screen(item: Instance)
 		if mine(item) then return end
-		if item.Name == "Panel" and item.Parent and item.Parent.Name == "StoryCard" then boxed(item, 66, C.Red) end
+		if item.Name == "Panel" and item.Parent and item.Parent.Name == "StoryCard" then boxed(item, 66, Paint.Of("title")) end
 		if item:IsA("GuiButton") and not item:GetAttribute("GlowKind") and item:FindFirstAncestor("StoryCard") then -- (the fight is the one green button, the X is red like everywhere)
 			if item.Name == "Wrestle" then item:SetAttribute("GlowKind", "primary") Theme.SetButtonStyle(item, "Red")
 			elseif item.Name == "Close" then item:SetAttribute("GlowKind", "close") Theme.SetButtonStyle(item, "Red") end
 		end
 		if item.Name == "Card" and item:FindFirstAncestor("ArmResult") then
 			local title = item:FindFirstChild("Title")
-			boxed(item, 38, if title and string.find(title.Text, "lose") then C.Red elseif title and title.Text == "Draw" then C.Blue else C.Green)
+			boxed(item, 38, Paint.Of(if title and string.find(title.Text, "lose") then "Lose" elseif title and title.Text == "Draw" then "Draw" else "Win"))
 			tidy(item)
 			return
 		end
@@ -1740,7 +1782,7 @@ function Dress.Kit(Kit, Theme)
 			local back = room(item, item, "SteelFace", 5)
 			local band = New("Frame", { Name = "Band", Size = UDim2.new(1, 0, 0, 38), ZIndex = 3 }, back)
 			local face = New("Frame", { Name = "Window", Size = UDim2.fromScale(1, 1), ZIndex = 1 }, back)
-			Paint.Flat(function() Paint.Window(face) Paint.Band(band, C.Purple) end)
+			Paint.Flat(function() Paint.Window(face) Paint.Band(band, Paint.Of("title")) end)
 			local title = item:WaitForChild("Title", 5)
 			if title then
 				title.Position, title.TextColor3 = UDim2.fromOffset(14, 5), WHITE
@@ -1772,8 +1814,8 @@ function Dress.Kit(Kit, Theme)
 			face:GetPropertyChangedSignal("ImageTransparency"):Connect(function() if face.ImageTransparency < 1 then face.ImageTransparency = 1 end end)
 			Paint.Flat(function() Paint.Window(room(face, face, "SteelFace", 5)) end)
 		elseif item.Name == "Card" and item:IsA("Frame") then
-			local tread = New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(44, 44), Size = UDim2.fromScale(1, 1), ZIndex = item.ZIndex }, item)
-			tread:SetAttribute("KeepLook", true)
+			local brushed = New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1), ZIndex = item.ZIndex }, item)
+			brushed:SetAttribute("KeepLook", true)
 		end
 		tidy(item)
 	end
@@ -1828,7 +1870,6 @@ local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt
 
 local SHORT = { TitanSerum = "Titan", MonsterMix = "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
 -- (bright look) each food has its own colour, here and in the item bar
-Items.Color = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Purple, BeastFormula = C.Red, StaminaSupp = C.Green, ElitePreWorkout = C.Orange, GainsSupp = C.Gold }
 local function boostOf(entry): string? return string.match(entry.key, "^boost:(.+)$") end
 function Items.Name(entry): string return SHORT[boostOf(entry) or ""] or entry.name or "" end
 
@@ -1863,12 +1904,11 @@ function Items.Start(ctx)
 	for _, tab in ipairs(ctx.tabs) do table.insert(tabs, { id = tab.id, text = WORD[tab.id] or tab.text, art = ART[tab.id] }) end
 
 	local function colorOf(entry): Color3
-		local own = if M.Skin() then Items.Color[boostOf(entry) or ""] else nil
-		if own then return own end
-		if entry.glow then return entry.glow end
-		if entry.tier and entry.tier.color then return entry.tier.color end
-		if entry.rank then return Color3.fromHex(entry.rank.color or "#4AA3FF") end
-		return entry.iconColor or C.Blue
+		if boostOf(entry) then return M.Of("Snack") end
+		if entry.glow then return entry.glow end -- (an aura keeps its own colour: it tells which one it is)
+		if entry.tier then return M.Of("Bars") end
+		if entry.rank then return M.Of("Ranks") end
+		return M.Of("Snack")
 	end
 	local function picture(parent, entry, x, y, s)
 		local art = IconArt.Item[boostOf(entry) or ""]
@@ -1921,7 +1961,7 @@ function Items.Start(ctx)
 	end
 	local at = Vector2.zero
 	local api
-	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = IconArt.Button.Items, color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = IconArt.Button.Items, tabs = tabs, tab = ctx.tab, close = ctx.close,
 		pick = function(id)
 			if ctx.locked(id) then return end
 			at = Vector2.zero
@@ -1959,15 +1999,16 @@ function Items.Start(ctx)
 					api.refresh()
 				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
 				picture(face, entry, 30, 6, 104)
-				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet else nil)
+				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow then M.Tell(entry.glow) else nil)
+				if entry.dim and not entry.count then M.Lock(face, 126, 8, 30) end
 				if entry.count then M.Text(face, "x" .. entry.count, 22, if M.Skin() then 94 else 96, 8, 60, nil, Enum.TextXAlignment.Right)
 				elseif entry.equipped then M.Icon(face, "check", 122, 6, 36) end
 			end
 			grid.CanvasPosition = at
 			-- the one you tapped
-			local face = M.Card(stage, "Picked", 552, 66, 276, 307, if M.Skin() then C.Orange else colorOf(now), nil, nil, { at = { 138, 50 } })
+			local face = M.Card(stage, "Picked", 552, 66, 276, 307, if now.glow then now.glow else M.Of("Picked"), nil, nil, { at = { 138, 50 } })
 			picture(face, now, 76, -12, 124)
-			M.Text(face, Items.Name(now), 30, 16, 110, 244)
+			M.Text(face, Items.Name(now), 30, 16, 110, 244, if now.glow then M.Tell(now.glow) else nil)
 			local f = facts(now)
 			local line = note(now, #f)
 			local x0 = 138 - #f * 42
@@ -1982,7 +2023,7 @@ function Items.Start(ctx)
 				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
 				local total, share, nextWords = ctx.rank()
 				M.Text(face, "You: " .. total, 19, 16, 243, 244)
-				local _, set = M.Bar(face, C.Blue, 20, 268, 236, 10)
+				local _, set = M.Bar(face, false, 20, 268, 236, 10)
 				set(share)
 				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
 			end
@@ -2023,20 +2064,20 @@ local C = M.Color
 local More = {}
 -- pill = a tile of the top right row (TopBar), tile = a tile of the old drawer (SideMenu), foot = a row under it
 More.Cards = {
-	{ word = "Daily", art = "gifts", color = C.Red, pill = "Daily", also = "Quests" },
-	{ word = "Xmas", art = "calendar", color = C.Red, pill = "Advent", aside = true }, -- (only when its tile has no room on the walking screen)
-	{ word = "Pass", art = "starwings", color = C.Gold, pill = "XPass" },
-	{ word = "Top", art = "trophy", color = C.Orange, pill = "Players" },
-	{ word = "Trainers", art = "whistle", color = C.Red, tile = "Trainers", footDot = "RollReady" },
-	{ word = "Genes", art = "dna", color = C.Purple, tile = "Genetics" },
-	{ word = "Crew", art = "flag", color = C.Blue, tile = "Crew" },
-	{ word = "Stats", art = "star_blue", color = C.Purple, tile = "Stats" },
-	{ word = "Poses", art = "screen", color = C.Blue, tile = "Emotes" },
-	{ word = "Codes", art = "scroll", color = C.Gold, pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
-	{ word = "Sound", art = "sound", color = C.Green, own = "Sound" },
-	{ word = "Settings", art = "gear", color = C.Blue, pill = "Settings" },
-	{ word = "Free 1K", art = "coins", color = C.Green, foot = "LikeReward", tap = "LikeReward" },
-	{ word = "Admin", art = "gear", color = C.Red, foot = "Admin", tap = "Admin" }, -- (only the owner's row shows)
+	{ word = "Daily", art = "gifts", color = M.Of("Daily"), pill = "Daily", also = "Quests" },
+	{ word = "Xmas", art = "calendar", color = M.Of("Xmas"), pill = "Advent", aside = true }, -- (only when its tile has no room on the walking screen)
+	{ word = "Pass", art = "starwings", color = M.Of("Pass"), pill = "XPass" },
+	{ word = "Top", art = "trophy", color = M.Of("Top"), pill = "Players" },
+	{ word = "Trainers", art = "whistle", color = M.Of("Trainers"), tile = "Trainers", footDot = "RollReady" },
+	{ word = "Genes", art = "dna", color = M.Of("Genes"), tile = "Genetics" },
+	{ word = "Crew", art = "flag", color = M.Of("Crew"), tile = "Crew" },
+	{ word = "Stats", art = "star_blue", color = M.Of("Stats"), tile = "Stats" },
+	{ word = "Poses", art = "screen", color = M.Of("Poses"), tile = "Emotes" },
+	{ word = "Codes", art = "scroll", color = M.Of("Codes"), pill = "Home", straight = "OpenCodes" }, -- (IconRest: the Codes window itself; the old HOME board in the world had words too small for a phone)
+	{ word = "Sound", art = "sound", color = M.Of("Sound"), own = "Sound" },
+	{ word = "Settings", art = "gear", color = M.Of("Settings"), pill = "Settings" },
+	{ word = "Free 1K", art = "coins", color = M.Of("Free 1K"), foot = "LikeReward", tap = "LikeReward" },
+	{ word = "Admin", art = "gear", color = M.Of("Admin"), foot = "Admin", tap = "Admin" }, -- (only the owner's row shows)
 }
 
 function More.Start(ctx)
@@ -2109,14 +2150,14 @@ function More.Start(ctx)
 		-- anything else the old drawer had (a new tile nobody told this list about): never lost
 		for _, entry in ipairs(ctx.entries) do
 			if not entry.placeholder and not entry.hidden and not entry.locked and not ctx.pinned(entry) and not used[entry.id] and string.sub(entry.id, 1, 4) ~= "More" and entry.id ~= "Quests" then
-				table.insert(out, { id = entry.id, word = (ctx.look[entry.id] or {}).label or entry.id, art = (ctx.look[entry.id] or {}).image or "star_blue", color = C.Blue, dot = entry.dot or entry.isNew, count = entry.count or 0, fn = go(entry.tap) })
+				table.insert(out, { id = entry.id, word = (ctx.look[entry.id] or {}).label or entry.id, art = (ctx.look[entry.id] or {}).image or "star_blue", color = M.Of("Other"), dot = entry.dot or entry.isNew, count = entry.count or 0, fn = go(entry.tap) })
 			end
 		end
 		return out
 	end
 
 	local api
-	api = M.Window(modal, { name = "More", title = "More", art = require(Shared.Config.IconArt).Button.More, color = "Green",
+	api = M.Window(modal, { name = "More", title = "More", art = require(Shared.Config.IconArt).Button.More,
 		key = function()
 			local out = {}
 			for _, item in ipairs(list()) do table.insert(out, item.word .. tostring(item.dot) .. tostring(item.count)) end
@@ -2337,7 +2378,7 @@ function Motion.Band(text: string, color: Color3)
 	local s = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 420, 0.9, 1.8)
 	local still = Motion.Still()
 	local band = New("Frame", { Name = "Band", BackgroundColor3 = INK, BackgroundTransparency = 0.12, ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(if still then 1 else 0.2, 0, 0, 86 * s) }, gui)
-	New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(44 * s, 44 * s), Size = UDim2.fromScale(1, 1) }, band)
+	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(Paint.Look.Brushed.tile * s, Paint.Look.Brushed.tile * s), Size = UDim2.fromScale(1, 1) }, band)
 	for _, y in ipairs({ 0, 1 }) do New("Frame", { Name = "Edge", BackgroundColor3 = color, BackgroundTransparency = 0, AnchorPoint = Vector2.new(0, y), Position = UDim2.fromScale(0, y), Size = UDim2.new(1, 0, 0, 5 * s), ZIndex = 2 }, band) end
 	local word = New("TextLabel", { Name = "Word", Text = text, FontFace = Paint.Font, TextSize = 48 * s, TextColor3 = WHITE, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.44, 5 * s), Size = UDim2.new(1, 0, 0, 60 * s), ZIndex = 3 }, gui)
 	New("UIStroke", { Color = INK, Thickness = 4 * s, LineJoinMode = Enum.LineJoinMode.Round }, word)
@@ -2402,7 +2443,7 @@ end
 return Motion
 ]=] },
 	{ function() return S.UI.IconMenus end, "Paint", [=[
--- Paint: the steel look (owner's yes, 24 Dec): deep to bright colour, tread plate, a glowing rim, a black foot, a weight plate pressed in behind the
+-- Paint: the steel look (owner's yes, 24 Dec; calmer since 25 Dec: the colours of our own weight plates, brushed steel, no repeated pattern: Art/UIKit/calm_steel_25dec): brushed steel, a glowing rim, a black foot, a weight plate pressed in behind the
 -- picture, a black rubber window, chunky letters. Drawings and numbers: Art/UIKit/gym_steel_24dec. IconMenus draws the new windows with it and
 -- IconMenus.Dress dresses every older window with it. ANOTHER LOOK FOR THE WHOLE GAME = CHANGE THE TABLE `LOOK` (and M.Steel under it).
 -- It may require only the two configs (Loadline, Theme and Kit reach it while they load).
@@ -2412,22 +2453,40 @@ local IconArt = require(Shared.Config:WaitForChild("IconArt"))
 local M = {} -- (named M: the pieces read the same as in IconMenus)
 local LOOK = {
 	Ink = "#06070A", -- every outline, and the block under every plate
-	-- light, main, deep
-	Colors = {
-		Orange = { "#FFAE1A", "#FF7A00", "#C23C00" }, Blue = { "#2FB4FF", "#0A6CFF", "#0534B0" }, Purple = { "#E05BFF", "#A015E6", "#560A9C" },
-		Red = { "#FF6A3D", "#F01818", "#8F0412" }, Gold = { "#FFE23A", "#FFAE00", "#C06000" }, Green = { "#5DFF5A", "#0EC238", "#046A22" },
-		Slate = { "#7C89A6", "#4A556B", "#262C3A" }, -- (cards of older windows without a colour of their own)
+	-- THE COLOURS, light, main, deep (owner, 25 Dec: "we need to have like a colorstyle", "Use A": dark steel + gold; Art/UIKit/calm_steel_25dec). Two for everything; the icons bring the rest
+	Colors = { Steel = { "#6B7386", "#343A47", "#14171E" }, Gold = { "#F3D25E", "#D79F1C", "#6B4906" }, Green = { "#4FE06A", "#149A3C", "#0A5A25" }, Red = { "#DF5645", "#A8221A", "#4E0E0A" } },
+	Rim = "#D9A93A", Ready = "#FFE27A", -- the thin gold line in the edge of steel; the bright one of a thing you can take now
+	-- THE STYLE: what a thing means -> its colour. title = the bar of a window, xmas = the bar of a Christmas window (red until the event ends), best = the ONE best thing in a window
+	Style = { title = "Gold", xmas = "Red", best = "Gold", money = "Steel", reward = "Steel", train = "Steel", you = "Steel", plain = "Steel", slot = "Steel", go = "Green", bar = "Gold" },
+	-- what every window, card, tile and bar means (Paint.Of). A new thing = a new word here, never a colour in its own script
+	Things = {
+		-- the walking screen
+		Store = "money", Muscles = "you", Inventory = "train", Menu = "plain", TopAdvent = "xmas", TopDaily = "reward", Grow = "plain", Slot = "slot", Boost = "slot", Skate = "plain", Me = "best", Row = "plain",
+		-- More
+		Daily = "reward", Xmas = "reward", Pass = "reward", Top = "reward", Trainers = "you", Genes = "you", Crew = "you", Stats = "you", Poses = "you", Codes = "reward", Sound = "plain", Settings = "plain", ["Free 1K"] = "money", Admin = "plain", Other = "plain",
+		-- Daily, Items, Poses
+		Day = "reward", LastDay = "best", Streak = "plain", Task = "train", AllTasks = "best", Week = "train", Snack = "train", Bars = "train", Ranks = "you", Picked = "plain", Pose = "you",
+		-- Shop (the keys of Config/Monetization; a key that is not here = money)
+		VIP = "best", DoubleGains = "train", Pumped = "train", AutoLift = "train", AutoGainsPack = "train", ServerBoost = "train", SuppLink = "train", ShakePack = "train", ExtraTrainer = "you", ExtraTrainer2 = "you",
+		DnaToken = "you", DnaTokenPack = "you", DnaTokenPack10 = "you", StarterPack = "reward", PremiumPack = "best", XPass_Premium = "best",
+		-- Christmas
+		Prize = "reward", CanePack = "money", BigPass = "best", StarPresent = "best", Calendar = "reward", BigDay = "best",
+		-- results
+		Win = "best", Lose = "plain", Draw = "plain",
 	},
-	Buttons = { green = { "#4DFF62", "#08B52E", "#067A24" }, red = { "#FF5A3A", "#E31212", "#980614" }, glass = { "#5A6072", "#2F3440", "#1A1D26" }, white = { "#FFFFFF", "#E8ECF4", "#C2CAD8" },
-		off = { "#3C4250", "#262A34", "#181B22" }, gold = { "#FFE23A", "#FFAE00", "#C06000" } },
+	-- colours that tell something: how rare (the rim and the word, on steel), how hard (light, main)
+	Rarity = { Common = "#AEB6C8", Rare = "#4AA3FF", Epic = "#C07BFF", Legendary = "#FFD23D" },
+	Hard = { Light = { "#52CC70", "#14923E" }, Working = { "#4A8FEA", "#1152B8" }, Heavy = { "#F0A24A", "#CF6A14" }, PR = { "#DF5645", "#A8221A" } },
+	Buttons = { green = { "#4FE06A", "#149A3C", "#0A5A25" }, red = { "#FF5A3A", "#E31212", "#980614" }, glass = { "#5A6072", "#2F3440", "#1A1D26" }, white = { "#FFFFFF", "#E8ECF4", "#C2CAD8" },
+		off = { "#3C4250", "#262A34", "#181B22" }, gold = { "#F3D25E", "#D79F1C", "#6B4906" } },
 	Window = { "#363B49", "#1A1D26" }, Steel = "#8A93A8", -- the window and the thin steel line in it
 	Well = { "#08090D", "#14171F" }, -- a dark dip: bars, lists
 	Tab = { on = { "#FFFFFF", "#DFE5F1" }, foot = "#AEB8CC", word = "#12151C", off = { "#15171F", "#0A0B10" } },
 	-- px of the 844 x 390 drawing. Down = how far the black block comes out under a plate
 	Corner = 4, Line = { card = 3.5, window = 4, button = 3, tab = 3 }, Down = { big = 5, small = 3, button = 4, window = 5 },
 	Turn = 65, -- (the light comes from the top left)
-	Tread = { tile = 44, card = 0.75, bar = 0.6, button = 0.5 }, Rubber = 190, Rim = { card = 1, dim = 0.33, button = 0.6 }, Light = 0.4, Foot = 0.85,
-	Button = { tread = 0.32, light = 0.6, size = 1.25, foot = 0.64 }, -- the walking screen's buttons: calm behind the icon (no weight plate, a soft white light, a faint tread, dark only behind the word)
+	Brushed = { tile = 256, card = 0.75, bar = 0.6, button = 0.5 }, Rubber = 190, Edge = { card = 1, dim = 0.33, button = 0.6 }, Light = 0.4, Foot = 0.85,
+	Button = { brushed = 0.32, light = 0.6, size = 1.25, foot = 0.64 }, -- the walking screen's buttons: calm behind the icon (no weight plate, a soft white light, faint brushed steel, dark only behind the word)
 	Dim = 0.62, DimInk = "#0A0C12", -- done, waiting and the growth card: mixed this much with this
 	-- letters: Line = TextSize for letters of 1 px (Montserrat: 1.219), Down = how much lower the word sits than Montserrat did (this font has its empty room under the letters)
 	Letters = { Family = "rbxasset://fonts/families/LuckiestGuy.json", Line = 1, Top = 0.268, Middle = 0.155, Edge = 0.085, Least = 12 },
@@ -2435,10 +2494,10 @@ local LOOK = {
 M.Look = LOOK
 local INK = Color3.fromHex(LOOK.Ink)
 M.Ink = INK
--- the names every screen uses for its colours; a plate looks them up in LOOK.Colors, words and small marks use them as they are
+-- colours of words and small marks. A plate, card, bar or band never takes one of these: it asks Paint.Of
 M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
 	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
-	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2"), Slate = Color3.fromHex("#4A556B") }
+	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
 M.Font = Font.new(LOOK.Letters.Family)
 
 -- (one counter for the layers: IconMenus hands over Glow.New, so plates and words of a card stay in the order they are made)
@@ -2459,14 +2518,33 @@ function M.Use(fn) make = fn end
 
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
 local function three(t): { Color3 } return { Color3.fromHex(t[1]), Color3.fromHex(t[2]), Color3.fromHex(t[3]) } end
-local STEEL = {}
-for name, t in pairs(LOOK.Colors) do STEEL[M.Color[name]:ToHex()] = three(t) end
--- light, main and deep of any colour
-local function tones(color: Color3, dim: boolean?): { Color3 }
-	local t = STEEL[color:ToHex()] or { color:Lerp(WHITE, 0.3), color, color:Lerp(BLACK, 0.5) }
+local PLATE = {} -- main colour -> light, main, deep, rim
+for name, t in pairs(LOOK.Colors) do
+	local c = three(t) :: any
+	if name == "Steel" then c.rim = Color3.fromHex(LOOK.Rim) end
+	PLATE[c[2]:ToHex()] = c
+end
+local STEEL = three(LOOK.Colors.Steel)
+-- the colour of a thing (LOOK.Things) or of a meaning (LOOK.Style)
+function M.Of(thing: string): Color3 return Color3.fromHex(LOOK.Colors[LOOK.Style[LOOK.Things[thing] or thing] or LOOK.Style.plain][2]) end
+function M.Knows(thing: string?): boolean return LOOK.Things[thing or ""] ~= nil end
+function M.Rare(rarity: string): Color3 return Color3.fromHex(LOOK.Rarity[rarity] or LOOK.Rarity.Common) end
+-- a colour that tells something, bright enough for a word or a rim
+function M.Tell(color: Color3): Color3
+	local h, sat, v = color:ToHSV()
+	return Color3.fromHSV(h, math.min(sat, 0.72), math.max(v, 0.95))
+end
+-- light, main, deep and rim of a colour. A colour that is not one of ours (an aura, how rare a thing is) = a steel plate with a wide rim in it
+local function tones(color: Color3, dim: boolean?): any
+	local t = PLATE[color:ToHex()] or { STEEL[1], STEEL[2], STEEL[3], rim = M.Tell(color), wide = 1.7 }
 	if not dim then return t end
 	local ink = Color3.fromHex(LOOK.DimInk)
-	return { t[1]:Lerp(ink, LOOK.Dim), t[2]:Lerp(ink, LOOK.Dim), t[3]:Lerp(ink, LOOK.Dim) }
+	return { t[1]:Lerp(ink, LOOK.Dim), t[2]:Lerp(ink, LOOK.Dim), t[3]:Lerp(ink, LOOK.Dim), rim = t.rim, wide = t.wide }
+end
+-- the fill of a bar: gold in the whole game, green when it is full of something you can take
+function M.Fill(go: boolean?): ColorSequence
+	local t = tones(M.Of(if go then "go" else "bar"))
+	return ColorSequence.new(t[1]:Lerp(WHITE, 0.15), t[2])
 end
 M.Tones = tones
 local function seq(...): ColorSequence -- colour, or { at, colour }
@@ -2510,13 +2588,13 @@ end
 local function tile(parent: Instance, name: string, id: string, size: number, clear: number): ImageLabel
 	return New("ImageLabel", { Name = name, Image = id, ImageTransparency = clear, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(size, size), Size = UDim2.fromScale(1, 1) }, parent)
 end
--- a plate of steel w x h. look: k (size of its lines), r, line, down, tread, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom), button (true = LOOK.Button)
-local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
+-- a plate of steel w x h. look: k (size of its lines), r, line, down, brushed, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom), button (true = LOOK.Button)
+local function steel(face: Instance, t: any, w: number, h: number, look)
 	local k = look.k or 1
 	local e = (look.line or LOOK.Line.card) * k
 	box(face, { r = look.r or LOOK.Corner * k, line = e, fill = fillOf(t), turn = LOOK.Turn, down = (look.down or 0) * k })
 	local inside = New("Frame", { Name = "Inside", ClipsDescendants = true, Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, face)
-	tile(inside, "Tread", IconArt.Shape.tread, LOOK.Tread.tile * math.clamp(k, 0.7, 1.2), 1 - (look.tread or (if look.button then LOOK.Button.tread else LOOK.Tread.card)) * (if look.dim then 0.5 else 1))
+	tile(inside, "Brushed", IconArt.Shape.brushed, LOOK.Brushed.tile * math.clamp(k, 0.7, 1.2), 1 - (look.brushed or (if look.button then LOOK.Button.brushed else LOOK.Brushed.card)) * (if look.dim then 0.5 else 1))
 	if look.button then
 		New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Button.light, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(w * 0.46 - e, h * 0.4 - e), Size = UDim2.fromOffset(w * LOOK.Button.size, w * LOOK.Button.size) }, inside)
 	elseif look.at then
@@ -2533,20 +2611,20 @@ local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
 		local foot = New("Frame", { Name = "Foot", BackgroundColor3 = INK, BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1) }, inside)
 		New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(from, 1), NumberSequenceKeypoint.new(from + 0.3, 1 - LOOK.Foot), NumberSequenceKeypoint.new(1, 1 - LOOK.Foot) }) }, foot)
 	end
-	local rk = (look.rimK or 0.25) * k
+	local rk = (look.rimK or 0.25) * k * (if look.ready then 2 else t.wide or 1)
 	local rim = stretch(face, "Rim", IconArt.Shape.rim, Rect.new(80, 80, 96, 96), rk, e, e, e, e, 16 * rk)
-	rim.ImageColor3, rim.ImageTransparency = t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Rim.dim else look.rim or LOOK.Rim.card)
+	rim.ImageColor3, rim.ImageTransparency = if look.ready then Color3.fromHex(LOOK.Ready) else t.rim or t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Edge.dim else look.rim or LOOK.Edge.card)
 end
 M.SteelPlate = steel
 -- a card in one of the colours
 function M.Card(face: Instance, color: Color3, w: number, h: number, look)
-	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, ready = look.ready, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
 end
 -- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)
 	face:SetAttribute("Go", if art == "green" then true else nil) -- (Motion looks for the one main button)
 	local k = math.clamp(h / 40, 0.55, 1)
-	steel(face, three(LOOK.Buttons[art] or LOOK.Buttons.glass), h * 3, h, { k = k, line = LOOK.Line.button, down = LOOK.Down.button, tread = LOOK.Tread.button, rim = if art == "off" then 0.3 else LOOK.Rim.button, rimK = 0.15 })
+	steel(face, three(LOOK.Buttons[art] or LOOK.Buttons.glass), h * 3, h, { k = k, line = LOOK.Line.button, down = LOOK.Down.button, brushed = LOOK.Brushed.button, rim = if art == "off" then 0.3 else LOOK.Edge.button, rimK = 0.15 })
 end
 -- the thick white cross on the X button: two bars with a dark edge (plates, so it stays smooth when the window tilts)
 local function cross(face: Instance)
@@ -2558,7 +2636,7 @@ local function cross(face: Instance)
 	end
 end
 -- the title bar, over the whole width
-function M.Band(parent: Instance, color: Color3) steel(parent, tones(color), 728, 56, { line = LOOK.Line.window, down = LOOK.Down.window, tread = LOOK.Tread.bar }) end
+function M.Band(parent: Instance, color: Color3) steel(parent, tones(color), 728, 56, { line = LOOK.Line.window, down = LOOK.Down.window, brushed = LOOK.Brushed.bar }) end
 -- the black rubber window behind everything, a thin steel line in its edge
 function M.Window(parent: Instance)
 	local e = LOOK.Line.window
@@ -2756,8 +2834,8 @@ local Glow = require(script.Parent.Parent.Glow)
 local ClearShot = require(script.Parent.Parent.ClearShot)
 local C = M.Color
 local Poses = {}
-Poses.Look = { FrontDoubleBiceps = { C.Purple, "bolt" }, FrontLatSpread = { C.Blue, "wing" }, SideChest = { C.Red, "shield" }, AbsAndThigh = { C.Purple, "fire" },
-	MostMuscular = { C.Orange, "star_fire" }, BackDoubleBiceps = { C.Green, "dumbbell_red" }, HighFive = { C.Blue, "heart" }, VictoryWave = { C.Red, "trophy" } }
+Poses.Look = { FrontDoubleBiceps = "bolt", FrontLatSpread = "wing", SideChest = "shield", AbsAndThigh = "fire",
+	MostMuscular = "star_fire", BackDoubleBiceps = "dumbbell_red", HighFive = "heart", VictoryWave = "trophy" }
 local FROM = 400 -- the window's left edge on the 844 px stage: you stand left of it
 local WAIT = 1.05 -- (the server takes one pose a second: a faster tap waits its turn, the last one counts)
 
@@ -2890,7 +2968,7 @@ function Poses.Start(ctx)
 		end
 		if emote.seconds then task.delay(emote.seconds + math.max(left, 0), function() if turn == mine then pick(nil) end end) end
 	end
-	api = M.Window(ctx.modal, { name = "Poses", title = "Poses", art = "screen", color = "Blue", from = FROM, flat = true,
+	api = M.Window(ctx.modal, { name = "Poses", title = "Poses", art = "screen", from = FROM, flat = true,
 		key = function() return "" end,
 		opening = function() return Poses.Show(ctx.modal, function() return api.free or 0.48 end) end,
 		closed = function()
@@ -2901,11 +2979,11 @@ function Poses.Start(ctx)
 		draw = function(stage)
 			table.clear(faces)
 			for i, emote in ipairs(ctx.list) do
-				local look = Poses.Look[emote.id] or { C.Blue, "star_blue" }
+				local look = Poses.Look[emote.id] or "star_blue"
 				local x, y = FROM + 10 + (i - 1) % 2 * 212, 64 + (i - 1) // 2 * 79
-				local card = M.Card(stage, emote.id, x, y, 204, 73, look[1], false, function() hit(emote) end, { at = { 38, 36 }, picked = true })
+				local card = M.Card(stage, emote.id, x, y, 204, 73, M.Of("Pose"), false, function() hit(emote) end, { at = { 38, 36 }, picked = true })
 				faces[emote.id] = card
-				M.Icon(card, look[2], 6, 5, 62)
+				M.Icon(card, look, 6, 5, 62)
 				-- (two lines: the last word stands under the others)
 				local words = string.gsub(emote.name, " (%S+)$", "\n%1")
 				M.Text(card, words, 17.5, 74, 0, 126, nil, Enum.TextXAlignment.Left, { TextWrapped = false, Size = UDim2.fromOffset(126, 73), Position = UDim2.fromOffset(74, 0), TextYAlignment = Enum.TextYAlignment.Center })
@@ -2946,32 +3024,43 @@ local Shop = {}
 Shop.Tab = { Passes = { "Best", "crown" }, Auras = { "Auras", "star_fire" }, Boosts = { "Boosts", "bolt" }, Bundles = { "Packs", "gifts" } }
 -- the fewest words: a big one, then a small one (the item's own page says it all)
 Shop.Words = { DoubleGains = { "2x", "EXP", C.Sky }, DoubleCoins = { "2x", "Coins", C.Coin }, Pumped = { "Pumped", "+15% EXP" }, AutoLift = { "Auto Rep", "Lifts for you" }, VIP = { "VIP", "+25% coins" } }
--- (bright look) a card's colour. Coins are gold, so their cards are purple
-Shop.Light = { VIP = C.Gold, DoubleGains = C.Blue, Pumped = C.Orange, AutoLift = C.Red }
-function Shop.Color(entry, other: Color3): Color3 return if entry.item.coins or entry.item.key == "DoubleCoins" then C.Purple else Shop.Light[entry.item.key] or other end
+-- (bright look) a card's colour (an aura keeps its own colour: it tells which one it is: the rim)
+function Shop.Color(entry, other: Color3): Color3 return if entry.isSkin or string.find(entry.item.key or "", "^Aura") then other else M.Of(if M.Knows(entry.item.key) then entry.item.key else "money") end
 function Shop.Icon(entry): string? return if entry.isSkin or entry.isAura then nil else IconArt.Store[entry.item.key] or (if entry.item.coins then "coins" else nil) end
 -- the picture round (cx, cy); false = the pack has none, the Store's own picture stays
 function Shop.Picture(parent: Instance, entry, cx: number, cy: number, box: number): ImageLabel?
 	local art = Shop.Icon(entry)
 	if not art then return nil end
-	if entry.item.key == "VIP" and box > 120 then -- (the big card: your own head under the crown)
-		local head = M.Icon(parent, "rbxthumb://type=AvatarHeadShot&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&w=420&h=420", cx - box * 0.38, cy - box * 0.26, box * 0.76, { Name = "Picture" })
-		local crown = M.Icon(head, "crown", box * 0.16, -box * 0.27, box * 0.44, { Name = "Crown", Rotation = -6 })
+	if entry.item.key == "VIP" and box > 120 then -- (the big card: your own head; never a flat crown on it, the crown stands on the word)
+		local head = M.Icon(parent, "rbxthumb://type=AvatarHeadShot&id=" .. game:GetService("Players").LocalPlayer.UserId .. "&w=420&h=420", cx - box * 0.45, cy - box * 0.4, box * 0.9, { Name = "Picture" })
 		require(script.Parent.Parent.Glow).New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.72, 0), NumberSequenceKeypoint.new(1, 1) }) }, head) -- (no hard edge under the shoulders)
-		-- (until your face has loaded the crown fills the card, never an empty one)
-		if not head.IsLoaded then
-			local place, size = crown.Position, crown.Size
-			crown.Position, crown.Size = UDim2.fromOffset(-box * 0.02, -box * 0.12), UDim2.fromOffset(box * 0.8, box * 0.8)
-			task.spawn(function()
-				repeat task.wait(0.2) until head.IsLoaded or not head:IsDescendantOf(game)
-				crown.Position, crown.Size = place, size
-			end)
-		end
 		return head
 	end
 	local image = M.Icon(parent, art, cx - box / 2, cy - box / 2, box, { Name = "Picture" })
 	if entry.item.key == "AutoLift" then M.Icon(image, "auto", box * 0.5, box * 0.46, box * 0.48) end
 	return image
+end
+-- head and shoulders fill the picture: your hair (or hat) ends just under its top, a tall one makes you smaller, never cut
+local function frame(view: ViewportFrame)
+	local copy = (view:FindFirstChildOfClass("WorldModel") :: any):FindFirstChildOfClass("Model")
+	local head = copy and copy:FindFirstChild("Head")
+	if not head then return end
+	local camera = view.CurrentCamera
+	local h, at = head.Size.Y, head.Position
+	local function topOf(part: BasePart): number
+		local c, s = part.CFrame, part.Size
+		return part.Position.Y + (math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z) / 2
+	end
+	local top, chin = topOf(head), at.Y - h / 2
+	for _, item in ipairs(copy:GetChildren()) do
+		local handle = item:IsA("Accessory") and item:FindFirstChild("Handle")
+		if handle and handle.Position.Y > chin and handle.Size.Y < h * 3 and (handle.Position - at).Magnitude < h * 2 then top = math.max(top, topOf(handle)) end
+	end
+	local tall = math.max(h * 3, (top - chin) / 0.55) -- (studs from the picture's top to its bottom)
+	local up = top + tall * 0.07
+	tall *= 278 / 250 -- (the last 28 px run on behind the price button to the card's rim, so big arms never stop in a cut beside it)
+	local middle = Vector3.new(at.X, up - tall / 2, at.Z)
+	camera.CFrame = CFrame.lookAt(middle + CFrame.Angles(0, math.rad(12), 0) * Vector3.new(0, 0, -tall / 2 / math.tan(math.rad(camera.FieldOfView / 2))), middle)
 end
 -- your own character, live, with its clothes on (bright look, the VIP card, switch IconLive: the only live 3D picture in the menus). One character, only while the Best tab shows; one idle clip, the same as in My Body. Until its clothes have loaded, and when anything is missing, your head picture stays
 local function live(parent: Instance, instead: GuiObject, x: number, y: number, w: number, h: number)
@@ -2987,8 +3076,8 @@ local function live(parent: Instance, instead: GuiObject, x: number, y: number, 
 				local view = Glow.New("ViewportFrame", { Name = "Live", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = instead.ZIndex }, parent)
 				local ok = pcall(Glow.Avatar, view, character, 1, "bust")
 				if ok and view:FindFirstChildOfClass("WorldModel") then
+					frame(view)
 					instead.Visible = false
-					M.Icon(parent, "crown", x + w / 2 - 32, y - 30, 64, { Name = "Crown", Rotation = -6 })
 				else view:Destroy() end
 				return
 			end
@@ -2999,8 +3088,9 @@ end
 -- (bright look) the VIP card, 306 x 308
 function Shop.Vip(card: GuiObject, entry, picture, buy)
 	local head = picture(card, entry, 153, 160, 190)
-	if M.On("Live") and head then live(card, head, 6, 66, 294, 190) end
-	M.Text(card, "VIP", 50, 12, 14, 110, nil, LEFT, { Rotation = -6 })
+	if M.On("Live") and head then live(card, head, 4, 26, 298, 278) end
+	M.Text(card, "VIP", 50, 12, 24, 110, nil, LEFT, { Rotation = -6 })
+	M.Icon(card, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 }) -- (on the V, over the card's edge)
 	M.Icon(card, "coins", 222, 8, 58)
 	M.Text(card, "+25%", 26, 204, 66, 94, C.Coin)
 	if buy then buy(card, 14, 252, 278, 46) else M.Text(card, "Yours!", 32, 14, 256, 278) end
@@ -3299,8 +3389,8 @@ function Walk.Share(onScreen: number): number -- a tile is 68 px of the 844 px d
 	return (if s.phone then 68 else 92) * s.unit / math.max(onScreen, 1)
 end
 local B = IconArt.Button
-local LOOK = { Store = { B.Shop, "Shop", C.Gold }, Muscles = { B.Body, "Body", C.Purple }, Inventory = { B.Items, "Items", C.Blue }, Menu = { B.More, "More", C.Green },
-	TopAdvent = { "calendar", "Xmas", C.Red }, TopDaily = { "gifts", "Daily", C.Red } }
+local LOOK = { Store = { B.Shop, "Shop", M.Of("Store") }, Muscles = { B.Body, "Body", M.Of("Muscles") }, Inventory = { B.Items, "Items", M.Of("Inventory") }, Menu = { B.More, "More", M.Of("Menu") },
+	TopAdvent = { "calendar", "Xmas", M.Of("TopAdvent") }, TopDaily = { "gifts", "Daily", M.Of("TopDaily") } }
 function Walk.Has(id: string): boolean return LOOK[id] ~= nil end
 
 -- the same table SideMenu's own makeTile gives back
@@ -3390,7 +3480,7 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 		M.Icon(face, art, 0, 0, 10, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.86, 0.86) })
 	end
 	if M.Skin() then
-		M.Slot(face, require(script.Parent.Items).Color[boostId or ""] or C.Blue) -- (the same colour as in Items)
+		M.Slot(face, M.Of("Slot"))
 		count.TextStrokeTransparency = 1
 		count.ZIndex = 30001 -- (over the picture)
 		if not count:FindFirstChildWhichIsA("UIStroke") then M.Edge(count, 13) end
@@ -3412,7 +3502,6 @@ local C = M.Color
 local LEFT = Enum.TextXAlignment.Left
 local Xmas = {}
 Xmas.Tabs = { { id = "Calendar", text = "Days", art = "calendar" }, { id = "Rewards", text = "Prizes", art = "gifts" }, { id = "Climb", text = "Climb", art = "trophy" }, { id = "Present", text = "Present", art = "gift_red" } }
-local RARE = { Common = C.Blue, Rare = C.Green, Epic = C.Purple, Legendary = C.Gold }
 
 -- a green button with the Robux sign and a price
 local function robux(parent: Instance, name: string, price: number, size: number, x: number, y: number, w: number, h: number, fn: () -> ())
@@ -3425,19 +3514,19 @@ end
 local asked = {} -- (you tapped Get: the big band comes when it is yours)
 -- one prize you get for candy canes. it: id, name, image, perk, price, color, state = "soon" | "save" | "ready" | "mine" | "worn", left (soon), step (Climb)
 local function prize(stage: Instance, api, ctx, it, x: number, w: number, have: number)
-	local face = M.Card(stage, "Prize" .. it.id, x, 66, w, 308, Color3.fromHex(it.color), true, nil, { calm = it.state == "soon", at = { w / 2, 78 } })
+	local face = M.Card(stage, "Prize" .. it.id, x, 66, w, 308, M.Of("Prize"), true, nil, { calm = it.state == "soon", ready = it.state == "ready", at = { w / 2, 78 } })
 	local pic = M.Icon(face, it.image, (w - 146) / 2, 8, 146)
 	if it.step then M.Text(face, tostring(it.step), 42, 12, 10, 44, nil, LEFT) end
 	M.Text(face, it.name, 26, 8, 158, w - 16)
 	M.Text(face, it.perk, 18, 8, 192, w - 16)
 	if it.state == "save" or it.state == "ready" then
-		local _, set = M.Bar(face, C.Green, 18, 220, w - 36, 16)
+		local _, set = M.Bar(face, it.state == "ready", 18, 220, w - 36, 16)
 		set(have / it.price)
 		M.Text(face, if it.state == "ready" then "Ready!" else ctx.format(math.min(have, it.price)) .. " / " .. ctx.format(it.price), 16, 18, 220, w - 36)
 	end
 	if asked[it.id] and (it.state == "mine" or it.state == "worn") then
 		asked[it.id] = nil
-		if M.Skin() then require(script.Parent.Motion).Band(it.name .. "!", Color3.fromHex(it.color)) end
+		if M.Skin() then require(script.Parent.Motion).Band(it.name .. "!", M.Of("best")) end
 	end
 	local function go()
 		api.once("prize" .. it.id, function()
@@ -3469,7 +3558,7 @@ local function rewards(stage: Instance, api, ctx)
 	local none = #packs == 0 and not pass and not ctx.gift
 	prizes(stage, api, ctx, ctx.prizes(), if none then 804 else 524)
 	for i, p in ipairs(packs) do
-		local face = M.Card(stage, "Pack" .. p.key, x, 66 + (i - 1) * 62, w, 56, C.Red, false, nil, { at = false })
+		local face = M.Card(stage, "Pack" .. p.key, x, 66 + (i - 1) * 62, w, 56, M.Of("CanePack"), false, nil, { at = false })
 		M.Icon(face, "cane", 8, 5, 46)
 		M.Text(face, "+" .. ctx.format(p.canes), 24, 58, if p.more then 8 else 18, 100, nil, LEFT)
 		if p.more then M.Text(face, p.more .. "% more", 16, 58, 34, 100, C.Coin, LEFT) end
@@ -3479,7 +3568,7 @@ local function rewards(stage: Instance, api, ctx)
 		end)
 	end
 	if pass then
-		local face = M.Card(stage, "PackPass", x, 252, w, 62, C.Gold, true, nil, { at = false })
+		local face = M.Card(stage, "PackPass", x, 252, w, 62, M.Of("BigPass"), true, nil, { at = false })
 		M.Icon(face, "starwings", 4, 8, 46)
 		M.Text(face, "Holiday Pass", 16, 52, 10, 118, nil, LEFT)
 		M.Text(face, "2x canes", 16, 52, 34, 100, nil, LEFT)
@@ -3500,7 +3589,7 @@ local function present(stage: Instance, api, ctx)
 	local P, have = ctx.present, ctx.canes()
 	local got = P.got() -- (what came out of the last one)
 	local w = 296
-	local face = M.Card(stage, "Star", 24, 66, w, 308, if got then RARE[got.rarity] or C.Red else C.Red, true, nil, { at = { w / 2, 100 } })
+	local face = M.Card(stage, "Star", 24, 66, w, 308, if got then M.Rare(got.rarity) else M.Of("StarPresent"), true, nil, { at = { w / 2, 100 } })
 	local pic = M.Icon(face, if got then got.art else "gift_red", (w - 158) / 2, 14, 158)
 	M.Text(face, if got then got.text else "Star Present", if got then 22 else 28, 10, 184, w - 20, nil, nil, { TextWrapped = true, Size = UDim2.fromOffset(w - 20, 56) })
 	local enough = have >= P.price
@@ -3511,24 +3600,24 @@ local function present(stage: Instance, api, ctx)
 	P.seen(pic)
 	for i, r in ipairs(P.list) do
 		local x, y = 328 + (i - 1) % 2 * 252, 66 + (i - 1) // 2 * 95
-		local f = M.Card(stage, "In" .. i, x, y, 248, 89, RARE[r.rarity] or C.Blue, false, nil, { at = { 44, 44 } })
+		local f = M.Card(stage, "In" .. i, x, y, 248, 89, M.Rare(r.rarity), false, nil, { at = { 44, 44 } })
 		M.Icon(f, r.art, 8, 11, 66)
 		M.Text(f, r.text, 16, 77, 9, 108, nil, LEFT, { TextWrapped = true, Size = UDim2.fromOffset(108, 64), TextYAlignment = Enum.TextYAlignment.Center })
-		M.Text(f, r.chance, 23, 184, 32, 58, if r.rarity == "Legendary" then nil else C.Coin)
+		M.Text(f, r.chance, 23, 184, 32, 58, M.Rare(r.rarity))
 	end
 	M.Text(stage, "Same chances for everyone", 16, 328, 355, 500, C.Quiet)
 end
 -- ctx: canes(), format(n), prizes(), climb() (lists for `prize`), use(id), seen(id, face, picture), packs(), pass(), gift(), present; and: modal, tab(), openTab(id), days, state(day), canes(), prize (day 24's name), open(day), openAll(), how(), invite(), inviteCanes
 function Xmas.Start(ctx)
 	-- (25 Dec) card and present in turn: a present never has the colour of its card, and every row starts with the next pair
-	local PAIR = { { C.Red, "gift_green" }, { C.Blue, "gift_red" }, { C.Green, "gift_purple" } }
+	local PAIR = { "gift_green", "gift_red", "gift_purple" }
 	local api
 	local function ready(): number
 		local n = 0
 		for day = 1, ctx.days do if ctx.state(day) == "ready" then n += 1 end end
 		return n
 	end
-	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", color = "Red", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
+	api = M.Window(ctx.modal, { name = "Xmas", title = "Xmas", art = "calendar", color = "xmas", small = true, tabs = Xmas.Tabs, tab = ctx.tab,
 		pick = function(id)
 			ctx.openTab(id)
 			api.refresh()
@@ -3549,14 +3638,14 @@ function Xmas.Start(ctx)
 				local state = ctx.state(day)
 				local hot = state == "ready"
 				local x, y = 24 + (day - 1) % 6 * 88, 66 + (day - 1) // 6 * 78
-				local pair, done = PAIR[((day - 1) % 6 + (day - 1) // 6) % 3 + 1], state == "claimed"
-				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, pair[1], hot, if state == "claimed" then nil else function()
+				local present, done = PAIR[((day - 1) % 6 + (day - 1) // 6) % 3 + 1], state == "claimed"
+				local face = M.Card(stage, "Day" .. day, x, y, 82, 72, M.Of("Calendar"), hot, if state == "claimed" then nil else function()
 					if hot then api.once("day" .. day, function() ctx.open(day) end) else ctx.open(day) end
-				end, { calm = done, at = false, picked = day == newest })
-				M.Icon(face, pair[2], if hot then 15 else 11, if hot then -6 else 2, if hot then 54 else 62, { ImageTransparency = if done then 0.55 else 0 })
+				end, { calm = not hot, ready = hot, at = false, picked = day == newest })
+				M.Icon(face, present, if hot then 15 else 11, if hot then -6 else 2, if hot then 54 else 62, { ImageTransparency = if done then 0.55 elseif hot then 0 else 0.25 })
 				M.Text(face, tostring(day), 17, if M.Skin() then 9 else 7, 6, 40, nil, LEFT)
-				if hot then M.Text(face, "Open!", 18, 2, 49, 78)
-				elseif state == "claimed" then M.Icon(face, "check", 17, 12, 48) end
+				if hot and M.Skin() then M.Go(face, "Open!", 17, 6, 44, 70, 23) elseif hot then M.Text(face, "Open!", 18, 2, 49, 78)
+				elseif state == "claimed" then M.Icon(face, "check", 17, 12, 48) else M.Lock(face, 56, 44, 21) end
 			end
 			if n >= 2 then
 				local b = M.Button(stage, "OpenAll", "green", "Open\nall " .. n, 19, 464, 304, 82, 62, function() api.once("all", ctx.openAll) end)
@@ -3564,7 +3653,7 @@ function Xmas.Start(ctx)
 				word.Size = UDim2.new(1, -8, 0, 50)
 			end
 			local state = ctx.state(ctx.days)
-			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, C.Red, true, nil, { at = { 133, 88 } })
+			local last = M.Card(stage, "Day" .. ctx.days, 562, 66, 266, 308, M.Of("BigDay"), true, nil, { at = { 133, 88 } })
 			M.Text(last, tostring(ctx.days), 46, 14, 10, 90, nil, LEFT)
 			M.Icon(last, "gifts", 58, 14, 150)
 			M.Text(last, ctx.prize, 29, 8, 166, 250, C.Sky)

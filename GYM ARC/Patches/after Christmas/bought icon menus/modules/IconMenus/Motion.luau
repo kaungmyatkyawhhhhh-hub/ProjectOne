@@ -181,7 +181,7 @@ function Motion.Band(text: string, color: Color3)
 	local s = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 420, 0.9, 1.8)
 	local still = Motion.Still()
 	local band = New("Frame", { Name = "Band", BackgroundColor3 = INK, BackgroundTransparency = 0.12, ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.new(if still then 1 else 0.2, 0, 0, 86 * s) }, gui)
-	New("ImageLabel", { Name = "Tread", Image = IconArt.Shape.tread, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(44 * s, 44 * s), Size = UDim2.fromScale(1, 1) }, band)
+	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(Paint.Look.Brushed.tile * s, Paint.Look.Brushed.tile * s), Size = UDim2.fromScale(1, 1) }, band)
 	for _, y in ipairs({ 0, 1 }) do New("Frame", { Name = "Edge", BackgroundColor3 = color, BackgroundTransparency = 0, AnchorPoint = Vector2.new(0, y), Position = UDim2.fromScale(0, y), Size = UDim2.new(1, 0, 0, 5 * s), ZIndex = 2 }, band) end
 	local word = New("TextLabel", { Name = "Word", Text = text, FontFace = Paint.Font, TextSize = 48 * s, TextColor3 = WHITE, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.44, 5 * s), Size = UDim2.new(1, 0, 0, 60 * s), ZIndex = 3 }, gui)
 	New("UIStroke", { Color = INK, Thickness = 4 * s, LineJoinMode = Enum.LineJoinMode.Round }, word)

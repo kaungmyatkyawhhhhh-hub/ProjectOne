@@ -10,7 +10,6 @@ local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt
 
 local SHORT = { TitanSerum = "Titan", MonsterMix = "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
 -- (bright look) each food has its own colour, here and in the item bar
-Items.Color = { Shake = C.Blue, GymMeal = C.Red, TitanSerum = C.Gold, MonsterMix = C.Purple, BeastFormula = C.Red, StaminaSupp = C.Green, ElitePreWorkout = C.Orange, GainsSupp = C.Gold }
 local function boostOf(entry): string? return string.match(entry.key, "^boost:(.+)$") end
 function Items.Name(entry): string return SHORT[boostOf(entry) or ""] or entry.name or "" end
 
@@ -45,12 +44,11 @@ function Items.Start(ctx)
 	for _, tab in ipairs(ctx.tabs) do table.insert(tabs, { id = tab.id, text = WORD[tab.id] or tab.text, art = ART[tab.id] }) end
 
 	local function colorOf(entry): Color3
-		local own = if M.Skin() then Items.Color[boostOf(entry) or ""] else nil
-		if own then return own end
-		if entry.glow then return entry.glow end
-		if entry.tier and entry.tier.color then return entry.tier.color end
-		if entry.rank then return Color3.fromHex(entry.rank.color or "#4AA3FF") end
-		return entry.iconColor or C.Blue
+		if boostOf(entry) then return M.Of("Snack") end
+		if entry.glow then return entry.glow end -- (an aura keeps its own colour: it tells which one it is)
+		if entry.tier then return M.Of("Bars") end
+		if entry.rank then return M.Of("Ranks") end
+		return M.Of("Snack")
 	end
 	local function picture(parent, entry, x, y, s)
 		local art = IconArt.Item[boostOf(entry) or ""]
@@ -103,7 +101,7 @@ function Items.Start(ctx)
 	end
 	local at = Vector2.zero
 	local api
-	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = IconArt.Button.Items, color = "Blue", tabs = tabs, tab = ctx.tab, close = ctx.close,
+	api = M.Window(ctx.modal, { name = "Items", title = "Items", art = IconArt.Button.Items, tabs = tabs, tab = ctx.tab, close = ctx.close,
 		pick = function(id)
 			if ctx.locked(id) then return end
 			at = Vector2.zero
@@ -141,15 +139,16 @@ function Items.Start(ctx)
 					api.refresh()
 				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
 				picture(face, entry, 30, 6, 104)
-				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet else nil)
+				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow then M.Tell(entry.glow) else nil)
+				if entry.dim and not entry.count then M.Lock(face, 126, 8, 30) end
 				if entry.count then M.Text(face, "x" .. entry.count, 22, if M.Skin() then 94 else 96, 8, 60, nil, Enum.TextXAlignment.Right)
 				elseif entry.equipped then M.Icon(face, "check", 122, 6, 36) end
 			end
 			grid.CanvasPosition = at
 			-- the one you tapped
-			local face = M.Card(stage, "Picked", 552, 66, 276, 307, if M.Skin() then C.Orange else colorOf(now), nil, nil, { at = { 138, 50 } })
+			local face = M.Card(stage, "Picked", 552, 66, 276, 307, if now.glow then now.glow else M.Of("Picked"), nil, nil, { at = { 138, 50 } })
 			picture(face, now, 76, -12, 124)
-			M.Text(face, Items.Name(now), 30, 16, 110, 244)
+			M.Text(face, Items.Name(now), 30, 16, 110, 244, if now.glow then M.Tell(now.glow) else nil)
 			local f = facts(now)
 			local line = note(now, #f)
 			local x0 = 138 - #f * 42
@@ -164,7 +163,7 @@ function Items.Start(ctx)
 				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
 				local total, share, nextWords = ctx.rank()
 				M.Text(face, "You: " .. total, 19, 16, 243, 244)
-				local _, set = M.Bar(face, C.Blue, 20, 268, 236, 10)
+				local _, set = M.Bar(face, false, 20, 268, 236, 10)
 				set(share)
 				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
 			end
