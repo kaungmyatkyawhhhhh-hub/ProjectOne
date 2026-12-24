@@ -2,6 +2,10 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | computed where the tilted X was and clicked there, so the test passed while a player's click missed (the X fled from the mouse). Click where a player clicks | test follows the code, not the player
+- 24 Dec | gui-modern | my offline stand-in had the same wrong idea of the notch as the code, so both agreed and the Shop tabs sat under the microphone | stand-in copies the mistake
+- 24 Dec | gui-modern | compared "flat" and "tilted" colours with the window tilted both times; prove the two pictures differ first | comparison without a control
+- 24 Dec | gui-modern | the Studio capture tools leave out AlwaysOnTop guis; take the real window's picture | test tool misread (2nd time)
 - 24 Dec | gui-modern | tapped every new button and called it "nothing lost"; a second reader found 9 old functions missing (what to train, next rank, Christmas without room). Start from a list of what the OLD screen does, not from the new buttons | tested what is there, not what is gone
 - 24 Dec | gui-modern | the Shop test had no aura for sale, so the fourth tab never showed and its row covered the title on a phone. Test data must fill every tab and row | test data too small
 - 24 Dec | gui-modern | wrote the tilt with the sign the wrong way round (the near side came up instead of sinking); only a test that projects the plate through the camera showed it | 3D direction by feel

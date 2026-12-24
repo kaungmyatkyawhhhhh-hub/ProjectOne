@@ -48,7 +48,9 @@ if require(Shared.Config.GlowUI).On("IconItems") then
 end
 ClientData.Changed:Connect(function(path)
 	local key = path[1]
-	if modal.isOpen() and (key == "auras"]] } } } }
+	if modal.isOpen() and (key == "auras"]] } } },
+	{ S.Config.Guides, { { "	{ id = \"Inventory\", gui = \"Inventory\", when = \"Root.Group.Panel.Body.Items\", steps = {\n		{ target = \"Root.Group.Panel.TitleRow.Tabs.Items\",", "	{ id = \"Inventory\", gui = \"Inventory\", when = if require(script.Parent.GlowUI).On(\"IconItems\") then nil else \"Root.Group.Panel.Body.Items\", steps = {\n		{ target = if require(script.Parent.GlowUI).On(\"IconItems\") then \"IconItems.GlowRoot.Stage.TabItems\" else \"Root.Group.Panel.TitleRow.Tabs.Items\"," } } },
+}
 local bad, ready = {}, {}
 for _, item in ipairs(PATCH) do
 	local where, src = item[1], item[1].Source

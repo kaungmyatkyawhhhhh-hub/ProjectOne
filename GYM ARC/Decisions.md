@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (v4841): a tilted window turns round the place under the mouse (gui-modern)
+- **Decision:** the button you point at stays where it is, the far side sinks. All seven switches on at once (owner: "get it in the game, i dont want one at a time").
+- **Reason:** in the first version the side you point at sank, and the X slid about 180 px away from the mouse, so a click on it missed. The film the owner saw still shows that first direction.
+- **Where:** `Shared/UI/IconMenus/Tilt`; switches in `Config/GlowUI`.
+- **Checked:** PC and iPhone 7 in Play: X, tabs and cards hit at full lean; colours flat and tilted at most 1 of 255 apart.
+- **Don't:** turn the window round its middle again; don't tilt during the tutorial or a tour (they darken the flat screen round one button).
+
 ## 24 Dec 2026 (offline, not in the game): bought icon menus and the 3D tilt (gui-modern)
 - **Decision:** the new screens only draw; the old scripts keep every rule, price and server call. One switch per screen plus `Tilt3D`. While a window turns, it also steps back a little.
 - **Reason:** each screen can go on or back alone, and nothing about money changes. Stepping back keeps the near side on the screen, so tilted and flat share one layout and no button gets smaller at rest. A phone leans 4 degrees at most, only after a tap, because a finger has no mouse to follow.

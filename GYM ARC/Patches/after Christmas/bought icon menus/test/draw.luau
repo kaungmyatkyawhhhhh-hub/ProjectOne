@@ -28,6 +28,7 @@ end
 for _, name in { "Activated", "MouseEnter", "MouseLeave", "InputBegan", "InputEnded" } do roblox.implementProperty("GuiObject", name, function(self) return signalOf(self, name) end) end
 roblox.implementMethod("Instance", "GetPropertyChangedSignal", function(self, name) return signalOf(self, "Changed" .. name) end)
 roblox.implementMethod("Instance", "GetAttributeChangedSignal", function(self, name) return signalOf(self, "Attr" .. name) end)
+roblox.implementMethod("Instance", "Loaded", function() return false end)
 roblox.implementProperty("GuiObject", "AbsoluteSize", function() return V2.new(0, 0) end)
 roblox.implementProperty("ScrollingFrame", "CanvasPosition", function() return V2.new(0, 0) end, function() end)
 
@@ -38,7 +39,7 @@ local function hear(what) table.insert(heard, what) end
 local clock = 100
 local fakeTask = { defer = function(fn, ...) fn(...) end, spawn = function() end, delay = function() end, wait = function() end }
 local steps, attributes, clockStep = {}, {}, 2
-local input = { InputBegan = signal(), InputChanged = signal(), at = V2.new(0, 0), GetFocusedTextBox = function() return nil end }
+local input = { InputBegan = signal(), InputChanged = signal(), InputEnded = signal(), IsMouseButtonPressed = function() return false end, at = V2.new(0, 0), GetFocusedTextBox = function() return nil end }
 function input.GetMouseLocation() return input.at end
 local camera = roblox.Instance.new("Camera")
 local function cameraKids() return camera:GetChildren() end
@@ -48,12 +49,14 @@ local services = {
 	TweenService = { Create = function() return { Play = function() end } end },
 	RunService = { BindToRenderStep = function(_, name, _, fn) steps[name] = fn end, UnbindFromRenderStep = function(_, name) steps[name] = nil end, IsStudio = function() return false end, RenderStepped = signal(), Heartbeat = signal() },
 	GuiService = setmetatable({}, { __index = function(_, k)
-		if k == "TopbarInset" then return { Min = V2.new(view.bar, 0), Max = V2.new(view.size.X, view.barBottom) } end
-		if k == "GetInsetArea" then return function() return { Min = V2.new(view.left, 0), Max = V2.new(view.size.X - view.right, view.size.Y) } end end
+		if k == "TopbarInset" then return { Min = V2.new(view.bar - view.left, 0), Max = V2.new(view.size.X - view.left - view.right, view.barBottom) } end
+		if k == "GetInsetArea" then return function(_, kind) -- (counted from the safe area, as Roblox does)
+				if kind == roblox.Enum.ScreenInsets.None then return { Min = V2.new(-view.left, 0), Max = V2.new(view.size.X - view.left, view.size.Y) } end
+				return { Min = V2.new(0, 0), Max = V2.new(view.size.X - view.left - view.right, view.size.Y) } end end
 		if k == "ReducedMotionEnabled" then return true end
 		return nil end }),
 	TextService = { GetTextSize = function(_, text, size) return V2.new(#text * size * 0.52, size) end },
-	Players = { LocalPlayer = { UserId = 1, WaitForChild = function() return playerGui end, SetAttribute = function(_, k, v) attributes[k] = v end, CharacterAppearanceLoaded = signal(), GetAttributeChangedSignal = function() return signal() end, GetAttribute = function() return nil end } },
+	Players = { LocalPlayer = { UserId = 1, FindFirstChild = function() return nil end, WaitForChild = function() return playerGui end, SetAttribute = function(_, k, v) attributes[k] = v end, CharacterAppearanceLoaded = signal(), GetAttributeChangedSignal = function() return signal() end, GetAttribute = function() return nil end } },
 	ReplicatedStorage = { Remotes = { PlayerAction = { FireServer = function(_, a, b) hear(a .. (if b and b.music then b.music else "")) end } } },
 	UserInputService = input,
 }
@@ -83,7 +86,8 @@ local Pieces = { Icon = function(_, _, props)
 	for k, v in props do i[k] = v end
 	return i
 end }
-local UIBus = { CoverGuis = {}, RegisterPanel = function() end, PanelOpened = function() end, InviteFriends = { Fire = function() hear("invite") end }, InQuietStart = function() return false end, HudHidden = {} }
+local saved = { guides = { seen = {} } }
+local UIBus = { InTutorial = function() return saved.tutorial == true end, CoverGuis = {}, RegisterPanel = function() end, PanelOpened = function() end, InviteFriends = { Fire = function() hear("invite") end }, InQuietStart = function() return false end, HudHidden = {} }
 local TopBar = { Taps = {}, Entries = {} }
 local UI = { Icon3D = setmetatable({}, { __index = function(_, k) return "old:" .. k end }), Glyphs = {} }
 
@@ -104,6 +108,8 @@ node("Glow", ui, nil, at .. "/Glow.luau")
 node("GlowStore", ui, nil, at .. "/GlowStore.luau")
 local menus = node("IconMenus", ui, nil, "../modules/IconMenus.luau")
 for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop" } do node(n, menus, nil, "../modules/IconMenus/" .. n .. ".luau") end
+node("ClientData", Shared, { Get = function() return saved end })
+node("Guides", cfg, { Tours = { { id = "TourA", gui = "TourGui", tab = "Two" } } })
 services.ReplicatedStorage.Shared = Shared
 local function req(n)
 	if n.value == nil then
@@ -111,7 +117,7 @@ local function req(n)
 		for k in { NumberRange = 1, Instance = 1, UDim2 = 1, UDim = 1, Vector2 = 1, Vector3 = 1, Color3 = 1, CFrame = 1, Enum = 1, Rect = 1, Font = 1, NumberSequence = 1, NumberSequenceKeypoint = 1, ColorSequence = 1, ColorSequenceKeypoint = 1 } do env[k] = roblox[k] end
 		env.Enum = setmetatable({ Font = {} }, { __index = roblox.Enum })
 		env.TweenInfo = { new = function() return {} end }
-		n.value = luau.load(fs.readFile(n.file), { environment = env, injectGlobals = true, debugName = n.Name })()
+		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()")), { environment = env, injectGlobals = true, debugName = n.Name })()
 	end
 	return n.value
 end
@@ -161,7 +167,7 @@ local function boxes(gui)
 	walk(gui, 0, 0, view.size.X, view.size.Y, 1, nil, 0, "")
 	return list
 end
-local SIZES = { small = { 667, 375, 0, 0, 104, 36 }, phone = { 844, 390, 47, 47, 165, 36 }, wide = { 932, 430, 59, 59, 177, 36 }, tablet = { 1024, 768, 0, 0, 104, 58 }, pc = { 1366, 768, 0, 0, 104, 58 }, big = { 1920, 1080, 0, 0, 104, 58 } }
+local SIZES = { small = { 667, 375, 0, 0, 208, 58 }, phone = { 844, 390, 47, 47, 255, 58 }, notch = { 874, 401, 62, 62, 270, 58 }, wide = { 932, 430, 59, 59, 267, 58 }, tablet = { 1024, 768, 0, 0, 104, 58 }, pc = { 1366, 768, 0, 0, 104, 58 }, big = { 1920, 1080, 0, 0, 104, 58 } }
 local function shoot(name, modal, after)
 	for size, v in SIZES do
 		view = { size = V2.new(v[1], v[2]), left = v[3], right = v[4], bar = v[5], barBottom = v[6] }
@@ -378,28 +384,13 @@ end
 do
 	local Tilt = req(menus.Tilt)
 	local tan = math.tan(math.rad(35))
-	-- 1. whatever the turn, nothing leaves the screen and the near side is never bigger than flat
-	local worst, small = 0, 1
-	for _, v in { { 844, 390, "Finger" }, { 667, 375, "Finger" }, { 1024, 768, "Finger" }, { 1366, 768, "Mouse" }, { 1920, 1080, "Mouse" }, { 2560, 1080, "Mouse" } } do
-		local ax, ay, most = tan * v[1] / v[2], tan, Tilt.Max[v[3]]
-		for i = -10, 10 do for j = -10, 10 do
-			local yaw, pitch = math.rad(most.X * i / 10), math.rad(most.Y * j / 10)
-			local push = Tilt.Push(yaw, pitch, ax, ay, V2.new(Tilt.Edge, Tilt.Edge))
-			for _, x in { -Tilt.Edge, 0, Tilt.Edge } do for _, y in { -Tilt.Edge, 0, Tilt.Edge } do
-				local px, py = Tilt.Point(x, y, yaw, pitch, ax, ay, push)
-				worst = math.max(worst, math.abs(px), math.abs(py))
-				if v[3] == "Finger" then small = math.min(small, 1 / (1 + push + x * ax * math.sin(yaw) + y * ay * math.sin(pitch))) end
-			end end
-		end end
-	end
-	say(worst <= Tilt.Edge + 0.002, "tilt: something leaves the screen " .. worst)
-	print(string.format("tilt: furthest point %.3f of the half screen, the far side of a phone at most %.0f%% smaller", worst, (1 - small) * 100))
 	say(math.abs(Tilt.Pop(1) - 1) < 1e-9 and math.abs(Tilt.Pop(0) - Tilt.From) < 1e-9 and Tilt.Pop(0.6) > 1, "tilt: the pop")
 	-- 2. the real loop with a pretend camera: open, turn, close
 	GlowUI.On = function(n) return n == "Tilt3D" end
 	req(ui.Theme).ReducedMotion = function() return false end
-	for _, finger in { false, true } do
-		view = { size = if finger then V2.new(844, 390) else V2.new(1366, 768), left = 0, right = 0, bar = 100, barBottom = 36 }
+	for _, v in { { 1366, 768 }, { 976, 596 }, { 1024, 768 }, { 2560, 1080 }, { 844, 390, true }, { 667, 375, true } } do
+		local finger = v[3] == true
+		view = { size = V2.new(v[1], v[2]), left = 0, right = 0, bar = 100, barBottom = 36 }
 		camera.ViewportSize = view.size
 		input.TouchEnabled, input.MouseEnabled, input.at = finger, not finger, V2.new(view.size.X, view.size.Y / 2)
 		local modal = modalOf("T")
@@ -408,7 +399,7 @@ do
 		local t = Tilt.Attach(modal, holder, function() end)
 		say(next(steps) == nil, "tilt: a loop runs with no window open")
 		clockStep = 0
-		t.start()
+		t.start(true)
 		local n = 0
 		for _ in steps do n += 1 end
 		say(n == 1, "tilt: " .. n .. " loops for one window")
@@ -431,20 +422,46 @@ do
 		run(2)
 		if finger then
 			say(math.abs(heightAt(1) - 1) < 0.004 and math.abs(heightAt(-1) - 1) < 0.004, "tilt: a phone at rest is not flat and full size")
-			local press = { UserInputType = roblox.Enum.UserInputType.Touch, Position = roblox.Vector3.new(840, 195, 0) }
+			local press = { UserInputType = roblox.Enum.UserInputType.Touch, Position = roblox.Vector3.new(view.size.X - 4, view.size.Y / 2, 0) }
 			input.InputBegan.fire(press)
 			run(0.3)
+			say(math.abs(heightAt(1) - heightAt(-1)) < 0.004, "tilt: it leans while the finger is down, so a tap becomes a drag")
+			input.InputEnded.fire(press)
+			run(0.3)
 			print(string.format("tilt phone: opening at 0.2 s %.2f, touch on the right: left side %.3f, right side %.3f", mid, heightAt(-1), heightAt(1)))
-			say(heightAt(1) < heightAt(-1), "tilt: the touched side does not sink")
+			say(heightAt(1) > heightAt(-1) and heightAt(-1) > 0.85, "tilt: the far side of a phone does not sink, or too much")
 			run(1.5)
 			say(math.abs(heightAt(1) - heightAt(-1)) < 0.004, "tilt: it stays leaning after a touch")
 			input.InputBegan.fire(press)
-			input.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.Touch, Position = roblox.Vector3.new(840, 150, 0) })
+			input.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.Touch, Position = roblox.Vector3.new(view.size.X - 4, view.size.Y / 2 - 45, 0) })
+			run(0.3)
+			input.InputEnded.fire(press)
 			run(0.3)
 			say(math.abs(heightAt(1) - heightAt(-1)) < 0.004, "tilt: it leans while scrolling")
 		else
 			print(string.format("tilt mouse: opening at 0.2 s %.2f, mouse on the right: left side %.3f, right side %.3f", mid, heightAt(-1), heightAt(1)))
-			say(heightAt(1) < heightAt(-1) and heightAt(-1) <= 1.021, "tilt: the side under the mouse does not sink")
+			say(heightAt(1) > heightAt(-1) and heightAt(1) <= 1.021, "tilt: the far side does not sink")
+			-- the point under the mouse stays under it, and the window's corners stay on the screen
+			local off, out = 0, 0
+			for _, m in { V2.new(0.95, -0.92), V2.new(-0.95, -0.92), V2.new(0.95, 0.95), V2.new(-0.95, 0.95), V2.new(0.5, 0), V2.new(0, 0.7) } do
+				input.at = V2.new((m.X + 1) / 2 * view.size.X, (m.Y + 1) / 2 * view.size.Y)
+				run(2)
+				local face
+				for _, c in cameraKids() do if c.Name == "MenuPlate" then face = c end end
+				local function seen(x, y)
+					local p = camera.CFrame:PointToObjectSpace(face.CFrame:PointToWorldSpace(roblox.Vector3.new(-x * face.Size.X / 2, -y * face.Size.Y / 2, -face.Size.Z / 2)))
+					return p.X / -p.Z / (tan * view.size.X / view.size.Y), -p.Y / -p.Z / tan
+				end
+				local px, py = seen(m.X, m.Y)
+				off = math.max(off, math.abs(px - m.X), math.abs(py - m.Y))
+				for _, cx in { -1, 1 } do for _, cy in { -1, 1 } do
+					local x, y = seen(cx * 0.94, cy * 0.94) -- (no window draws nearer the edge)
+					out = math.max(out, math.abs(x), math.abs(y))
+				end end
+			end
+			print(string.format("tilt mouse: a button moves %.4f of the half screen from the mouse, the furthest corner %.3f", off, out))
+			say(off < 0.01, "tilt: a button slides away from the mouse")
+			say(out <= 1.005, "tilt: a corner leaves the screen " .. out)
 			input.at = view.size / 2
 			run(2)
 			say(math.abs(heightAt(1) - 1) < 0.004, "tilt: not flat with the mouse in the middle")
@@ -453,22 +470,22 @@ do
 		say(holder.Parent == modal.gui and attributes.MenuTilted == nil, "tilt: the window is not put back")
 		run(0.4)
 		say(next(steps) == nil and #cameraKids() == 0, "tilt: a loop or a plate is left after closing")
-		say(#input.InputBegan.list == 0 and #input.InputChanged.list == 0, "tilt: it still listens after closing")
+		say(#input.InputBegan.list == 0 and #input.InputChanged.list == 0 and #input.InputEnded.list == 0, "tilt: it still listens after closing")
 	end
 	-- one tilted window opens from another: the first one's end must not bring the top row back
 	local a, b = modalOf("A"), modalOf("B")
 	local ha, hb = roblox.Instance.new("Frame"), roblox.Instance.new("Frame")
 	ha.Parent, hb.Parent = a.gui, b.gui
 	local ta, tb = Tilt.Attach(a, ha, function() end), Tilt.Attach(b, hb, function() hear("b shut") end)
-	ta.start()
-	tb.start()
+	ta.start(true)
+	tb.start(true)
 	ta.stop(true)
 	say(attributes.MenuTilted == true, "tilt: the top row comes back over the second window")
 	tb.stop(true)
 	say(attributes.MenuTilted == nil, "tilt: the top row stays away")
 	-- closed and opened again at once: the shrinking old one may not close the new one
 	local old = playerGui:GetChildren()
-	tb.start()
+	tb.start(true)
 	heard = {}
 	for _, g in old do signalOf(g:FindFirstChild("Shade"), "Activated").fire() end
 	say(#heard == 0, "tilt: the closing window closes the new one")
@@ -476,6 +493,27 @@ do
 	ta.stop()
 	for _ = 1, 60 do clock += 1 / 60 for _, fn in steps do fn(1 / 60) end end
 	say(next(steps) == nil, "tilt: a loop is left after two windows")
+	-- a window Coach Dex still has to show opens flat, on that page only; seen or tips off = it tilts
+	local c = modalOf("TourGui")
+	local hc = roblox.Instance.new("Frame")
+	hc.Parent = c.gui
+	local tc = Tilt.Attach(c, hc, function() end)
+	tc.start(true, "One")
+	say(tc.active(), "tilt: flat on a page with no tour")
+	tc.start(false, "Two")
+	say(not tc.active() and hc.Parent == c.gui, "tilt: the tour's page hangs in 3D")
+	tc.start(false, "One")
+	say(not tc.active(), "tilt: it starts to tilt halfway")
+	tc.stop(true)
+	saved.guides.seen["Tour:TourA"] = true
+	tc.start(true, "Two")
+	say(tc.active(), "tilt: flat after the tour was seen")
+	tc.stop()
+	saved.tutorial = true
+	tc.start(true, "Two")
+	say(not tc.active(), "tilt: 3D in the tutorial")
+	saved.tutorial = nil
+	say(next(steps) == nil and attributes.MenuTilted == nil, "tilt: something is left after the tours")
 	req(ui.Theme).ReducedMotion = function() return true end
 	say(not Tilt.Wanted(), "tilt: Reduced Motion")
 end

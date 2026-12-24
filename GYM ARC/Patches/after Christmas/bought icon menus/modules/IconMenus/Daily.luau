@@ -21,7 +21,7 @@ end
 function Daily.Start(ctx)
 	local function gifts(stage, api)
 		local days, today, claimed = ctx.days(), ctx.state()
-		M.Text(stage, "Miss 2 days = back to day 1!", 16, 508, 20, 262, C.Warm)
+		M.Text(stage, "Miss 2 days = back to day 1!", 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
@@ -88,7 +88,7 @@ function Daily.Start(ctx)
 	end
 	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
 	local function workout(stage, api)
-		M.Text(stage, "New in " .. ctx.left(), 16, 508, 20, 262, C.Warm)
+		M.Text(stage, "New in " .. ctx.left(), 16, math.max(508, api.tabsEnd + 4), 20, 774 - math.max(508, api.tabsEnd + 4), C.Warm)
 		local re = ctx.reroll()
 		for i, task in ipairs(ctx.tasks()) do
 			local y = 66 + (i - 1) * 78

@@ -69,6 +69,11 @@ end
 function M.Floor(stage: Frame)
 	New("TextButton", { Name = "Floor", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, stage)
 end
+-- a plain plate has stair steps along its edge when a window is tilted: the ring picture in its own colour hides them
+function M.Soft(plate: ImageLabel, radius: number): ImageLabel
+	Glow.Piece(plate, "ring", radius / 16, { Name = "Soft", ImageColor3 = plate.ImageColor3 })
+	return plate
+end
 -- the coloured tile of the walking screen and of More
 function M.Tint(face: GuiObject, color: Color3, k: number?)
 	Glow.Piece(face, "panel", k or 0.8)
@@ -103,15 +108,21 @@ function M.Window(modal, spec)
 	local function top(stage: Frame, screen, k: number, left: number)
 		-- (Roblox's own buttons are top left: the title starts after them)
 		local x = if screen.phone then math.max(122, (screen.barLeft - left) / k + 8) else 24
-		M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" })
 		local first = if spec.small then 276 elseif spec.tabs then 300 else 760
-		M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" })
+		-- (the smallest phone: Roblox's buttons reach far, so the tabs step aside for the picture; no room for the word = no word, no room for the picture = no picture)
+		if spec.tabs and not spec.small then
+			local wide = -4
+			for _, tab in ipairs(spec.tabs) do wide += (if #tab.text < 7 then 92 else 116) + 4 end
+			first = math.max(first, math.min(x + 58, 776 - wide))
+		end
+		if first - x >= 52 then M.Icon(stage, spec.art, x, 2, 54, { Name = "TitleIcon" }) end
+		if first - x - 64 >= 40 then M.Text(stage, spec.title, 32, x + 58, 12, first - x - 64, nil, LEFT, { Name = "Title" }) end
 		local on, tx = spec.tabs and spec.tab(), first
 		for _, tab in ipairs(spec.tabs or {}) do
 			local w = if spec.small then 76 elseif #tab.text < 7 then 92 else 116
 			local id = tab.id
 			local _, face = M.Tap(stage, "Tab" .. id, tx, if spec.small then 3 else 8, w, if spec.small then 54 else 42, function() api.click() spec.pick(id) end)
-			if on == id then Glow.Solid(face, M.Color.White, 13, { Name = "On" }) end
+			if on == id then M.Soft(Glow.Solid(face, M.Color.White, 13, { Name = "On" }), 13) end
 			local color = if on == id then Color3.fromHex("#12151C") else nil
 			local clear = { TextStrokeTransparency = if on == id then 1 else 0.35 }
 			if spec.small then
@@ -123,6 +134,7 @@ function M.Window(modal, spec)
 			end
 			tx += w + 4
 		end
+		api.tabsEnd = tx -- (what a page writes beside its tabs starts here)
 		local close, face = M.Tap(stage, "Close", 784, 8, 44, 42, function() api.click() api.shut() end)
 		Glow.Piece(face, "red", 0.7)
 		Glow.Image(face, "x", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -1), Size = UDim2.fromOffset(18, 18) })
@@ -140,14 +152,14 @@ function M.Window(modal, spec)
 		local screen = Glow.Screen()
 		local key = table.concat({ screen.size.X, screen.size.Y, screen.barLeft, screen.left, tostring(spec.tab and spec.tab()), spec.key() }, "|")
 		if root and key == drawn then return end
+		local fresh = drawn == nil
 		drawn = key
 		-- (a controller keeps the button it stands on when the window is drawn again)
 		local GuiService = game:GetService("GuiService")
 		local on = GuiService.SelectedObject
 		on = if on and root and on:IsDescendantOf(root) then on.Name else nil
-		tilt.start()
+		tilt.start(fresh, spec.tab and spec.tab())
 		local k, x, y = M.Fit(screen)
-		tilt.fills(M.W * k / screen.size.X, M.H * k / screen.size.Y)
 		holder:ClearAllChildren()
 		root = Glow.Root(holder, screen)
 		if not tilt.active() then
