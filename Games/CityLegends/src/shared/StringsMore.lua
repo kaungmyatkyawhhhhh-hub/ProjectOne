@@ -215,6 +215,7 @@ local T: { [string]: { any } } = {
 	["act.noLine"] = { "No finish line from here", "ဒီနေရာကနေ ပန်းတိုင် မရှိပါ", true },
 	["act.toDispatch"] = { "Drive to the dispatch point", "ပါဆယ် ယူရမယ့်နေရာကို မောင်းသွားပါ", true },
 	["act.notDrop"] = { "Not at the drop point", "ပို့ရမယ့်နေရာ မရောက်သေးပါ", true },
+	["act.jobNotCounted"] = { "Delivery not counted", "ပို့ဆောင်မှု မရေတွက်ပါ", true },
 	["chal.bestMph"] = { "best %s mph", "အကောင်းဆုံး %s mph", true },
 	["chal.beFirst"] = { "no one yet: be the first", "မရှိသေးပါ: ပထမဆုံး ဖြစ်လိုက်ပါ", true },
 	["cine.getPaid"] = { "GET PAID", "ငွေရှာပါ", true },

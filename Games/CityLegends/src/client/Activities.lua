@@ -548,9 +548,16 @@ local function finishJob()
 	state = "idle"
 	busy = true
 	task.spawn(function()
-		local ok, res = pcall(function()
-			return call:InvokeServer("jobFinish")
-		end)
+		local ok, res
+		for try = 1, 5 do -- (25 Dec) on a slow connection the server's car is still on its way to the ring: ask again
+			ok, res = pcall(function()
+				return call:InvokeServer("jobFinish")
+			end)
+			if not ok or type(res) ~= "table" or res.ok or res.message ~= "Not at the drop point" or try == 5 then
+				break
+			end
+			task.wait(0.5)
+		end
 		busy = false
 		cpNow.Color = Color3.fromRGB(255, 220, 40)
 		endRun()
@@ -561,6 +568,8 @@ local function finishJob()
 				UI.popup("DELIVERED", res.cash, Theme.Money)
 				Audio.cutUp(3, "JOB")
 			end
+		else
+			UI.toast(if ok and type(res) == "table" and res.message then res.message else "Delivery not counted", Theme.Warning)
 		end
 	end)
 end
