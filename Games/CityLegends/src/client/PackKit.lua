@@ -53,6 +53,7 @@ PackKit.IDS = {
 	icons2 = "rbxassetid://75683538578937", -- ui_glyphs2.png
 	icons3 = "rbxassetid://108287473280261", -- ui_glyphs3.png
 	icons4 = "rbxassetid://86575279771391", -- ui_glyphs4.png
+	mat = "", -- ui_mat.png
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
 	dialFace = "rbxassetid://83130333265476", -- ui_dial_face.png
@@ -659,6 +660,17 @@ for _, name in { "amber", "red", "blue", "violet", "pink" } do
 	PackKit.LOOK[name] = PackKit.LOOK.grey
 end
 -- its content goes into the returned frame with ZIndex 3 or more; it may stick out over the edge (the drawn cars do)
+-- the material (owner, 24 Dec: "the studgui pack has studs as a texture ... for our windows we dont have any textures"): a
+-- relief that tiles over any colour. across = how wide one picture lies, drawing px (nil: a card's); see = how see-through
+function PackKit.material(parent: any, see: number, across: number?, props: { [string]: any }?): any
+	local w = across or (if PackKit.phone then 72 else 150)
+	local t = new("ImageLabel", { Name = "Mat", BackgroundTransparency = 1, BorderSizePixel = 0, Image = PackKit.IDS.mat, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(w, w), ImageTransparency = see, Size = UDim2.fromScale(1, 1) })
+	for key, v in props or {} do
+		t[key] = v
+	end
+	t.Parent = parent
+	return t
+end
 function PackKit.card(look: { any }, props: { [string]: any }, className: string?): any
 	local c = new(className or "Frame", { BackgroundTransparency = 1, BorderSizePixel = 0 })
 	if className == "TextButton" then
@@ -668,6 +680,7 @@ function PackKit.card(look: { any }, props: { [string]: any }, className: string
 	-- (1 px inside the outline: on a window that stands turned, the colour peeped out past the black edge)
 	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), Parent = c })
 	new("UIGradient", { Rotation = 90, Color = if look[5] then fade(look[1], look[5], look[2]) else ColorSequence.new(look[1], look[2]), Parent = bg })
+	PackKit.material(bg, 0.35)
 	PackKit.piece("sheen", nil, { Name = "Sheen", ImageTransparency = 0.45, Size = UDim2.fromScale(1, 1), Parent = bg })
 	if look[4] < 1 then
 		local line = if PackKit.phone then 2 else 4
