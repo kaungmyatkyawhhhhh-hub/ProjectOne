@@ -1267,7 +1267,8 @@ fillSettings = function(w: any, cat: string): Frame
 
 	if cat == "GENERAL" then
 		order += 1
-		text(table.concat(Config.Credits, "\n"), q(17, 11.5), 0, { Name = "Credits", TextXAlignment = LEFT, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.fromOffset(rowW, 20), LayoutOrder = order, Parent = list })
+		-- (its height is set: AutomaticSize under the window's UIScale cut the last third, the map's credit too)
+		text(table.concat(Config.Credits, "\n"), q(17, 11.5), 0, { Name = "Credits", TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(rowW, #Config.Credits * q(23, 15.5)), LayoutOrder = order, Parent = list })
 	end
 	return list
 end
