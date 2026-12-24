@@ -179,7 +179,7 @@ local function row(parent: Instance, y: number, h: number, done: boolean): Frame
 		BackgroundTransparency = if done then 0.4 else 0.1,
 		ZIndex = 73,
 		Parent = parent,
-	}, { corner(10), stroke(if done then Theme.Money else Theme.Stroke, 1, if done then 0.55 else 0.4) })
+	}, { corner(2), stroke(if done then Theme.Money else Theme.Stroke, 1, if done then 0.55 else 0.4) })
 end
 
 local bodyW = 510 -- how wide a page is (the card's own px)
@@ -223,18 +223,18 @@ local function pageDaily(body: Frame): (() -> ())?
 		local past = d < s.day
 		local f = new("Frame", {
 			Position = UDim2.fromOffset((d - 1) * (box + gap), 4),
-			Size = UDim2.fromOffset(box, 112),
+			Size = UDim2.fromOffset(box, 220),
 			BackgroundColor3 = if isNext then GOLD:Lerp(Theme.Panel, 0.78) else Theme.PanelLight,
 			BackgroundTransparency = if past then 0.5 else 0.08,
 			ZIndex = 73,
 			Parent = body,
-		}, { corner(10), stroke(if isNext then GOLD elseif past then Theme.Money else Theme.Stroke, if isNext then 2 else 1, if past then 0.5 else 0.2) })
-		text(f, "DAY " .. d, 11, if isNext then GOLD else Theme.SubText, { Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 14) })
-		local area = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 46), ZIndex = 74, Parent = f })
-		kit.icon(if reward == "car" then "car" else "gift", area, math.min(36, box - 14), if past then Theme.Money elseif reward == "car" then GOLD else Theme.Text)
-		text(f, if reward == "car" then "FREE CAR" else UI.formatCash(reward :: number), 11, if reward == "car" then GOLD else Theme.Money, { Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, TextScaled = box < 56, Position = UDim2.new(0, 2, 1, -30), Size = UDim2.new(1, -4, 0, 16) })
+		}, { corner(2), stroke(if isNext then GOLD elseif past then Theme.Money else Theme.Stroke, if isNext then 2 else 1, if past then 0.5 else 0.2) })
+		text(f, "DAY " .. d, 16, if isNext then GOLD else Theme.SubText, { Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 22) })
+		local area = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 60), Size = UDim2.new(1, 0, 0, 90), ZIndex = 74, Parent = f })
+		kit.icon(if reward == "car" then "car" else "gift", area, math.min(72, box - 24), if past then Theme.Money elseif reward == "car" then GOLD else Theme.Text)
+		text(f, if reward == "car" then "FREE CAR" else UI.formatCash(reward :: number), 16, if reward == "car" then GOLD else Theme.Money, { Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = false, Position = UDim2.new(0, 2, 1, -40), Size = UDim2.new(1, -4, 0, 24) })
 	end
-	text(body, "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", 13, Theme.SubText, { Position = UDim2.fromOffset(0, 128), Size = UDim2.new(1, 0, 0, 40) })
+	text(body, "Come back every day. Day 7 gives you a free car you don't own yet.\nMiss more than 2 days and the streak starts again at day 1.", 15, Theme.SubText, { Position = UDim2.fromOffset(0, 240), Size = UDim2.new(1, 0, 0, 60) })
 	local b = button("CLAIM", Theme.Money, { Position = UDim2.new(0, 0, 1, -54), Size = UDim2.new(1, 0, 0, 50), TextSize = 20, ZIndex = 74, Parent = body })
 	local busy = false
 	local function tick()
@@ -357,7 +357,7 @@ local function pageCodes(body: Frame): (() -> ())?
 		ClearTextOnFocus = false,
 		ZIndex = 74,
 		Parent = body,
-	}, { corner(10), stroke(GOLD, 1.5, 0.3) })
+	}, { corner(2), stroke(GOLD, 1.5, 0.3) })
 	box:GetPropertyChangedSignal("Text"):Connect(function()
 		local clean = string.upper((string.gsub(box.Text, "[^%w]", "")))
 		if #clean > 20 then
@@ -462,11 +462,11 @@ local function card(parent: Instance, y: number, o: any, name: string?)
 	local top = if isCar then Color3.fromRGB(120, 220, 255) elseif isFlex then Color3.fromRGB(220, 170, 255) elseif isSpin then Color3.fromRGB(255, 160, 210) elseif bigOne then Color3.fromRGB(255, 220, 90) else Color3.fromRGB(214, 250, 96)
 	local bottom = if isCar then Color3.fromRGB(40, 140, 230) elseif isFlex then Color3.fromRGB(140, 60, 220) elseif isSpin then Color3.fromRGB(230, 60, 140) elseif bigOne then Color3.fromRGB(240, 150, 40) else Color3.fromRGB(150, 220, 40)
 	local c = new("Frame", { Position = UDim2.new(0, 6, 0, y), Size = UDim2.new(1, -12, 0, CARD_H), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 76, Parent = parent }, {
-		corner(10),
+		corner(2),
 		new("UIGradient", { Color = ColorSequence.new(top, bottom), Rotation = 90 }),
 		stroke(Color3.new(1, 1, 1), 2, 0.3),
 	})
-	local plate = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -16, 0, 50), BackgroundColor3 = Color3.fromRGB(250, 250, 246), ZIndex = 77, Parent = c }, { corner(8) })
+	local plate = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -16, 0, 50), BackgroundColor3 = Color3.fromRGB(250, 250, 246), ZIndex = 77, Parent = c }, { corner(2) })
 	if isCar or isFlex or isSpin then
 		local area = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(4, 3), Size = UDim2.fromOffset(44, 44), ZIndex = 78, Parent = plate })
 		kit.icon(if isCar then "car" else "gift", area, 34, if isCar then Color3.fromRGB(30, 60, 110) elseif isFlex then Color3.fromRGB(110, 40, 170) else Color3.fromRGB(170, 30, 100))
@@ -499,7 +499,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local super = id == "super"
 	local n = if super then 3 else 1
 	-- the stage: a bright gradient that turns slowly (the super one hotter, with sparkles)
-	local stage = new("Frame", { Size = UDim2.new(1, 0, 1, -58), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 73, Parent = body }, { corner(12) })
+	local stage = new("Frame", { Size = UDim2.new(1, 0, 1, -58), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 73, Parent = body }, { corner(2) })
 	local grad = new("UIGradient", {
 		Color = if super then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 70, 160)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 120, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 210, 60)) }) else ColorSequence.new(Color3.fromRGB(70, 160, 255), Color3.fromRGB(30, 60, 160)),
 		Rotation = 30,
@@ -515,7 +515,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local title = label({ Text = if super then "SUPER\nSPIN" else "SPIN", TextScaled = true, Font = Enum.Font.GothamBlack, TextColor3 = Color3.new(1, 1, 1), Position = UDim2.fromOffset(10, 14), Size = UDim2.fromOffset(leftW - 16, if super then 96 else 60), ZIndex = 80, Parent = stage })
 	title.TextStrokeColor3 = Color3.fromRGB(90, 20, 60)
 	title.TextStrokeTransparency = 0
-	local counter = new("Frame", { Position = UDim2.fromOffset(16, if super then 128 else 96), Size = UDim2.fromOffset(leftW - 28, 70), BackgroundColor3 = Color3.fromRGB(250, 250, 246), ZIndex = 80, Parent = stage }, { corner(10), stroke(Color3.fromRGB(40, 40, 50), 2, 0) })
+	local counter = new("Frame", { Position = UDim2.fromOffset(16, if super then 128 else 96), Size = UDim2.fromOffset(leftW - 28, 70), BackgroundColor3 = Color3.fromRGB(250, 250, 246), ZIndex = 80, Parent = stage }, { corner(2), stroke(Color3.fromRGB(40, 40, 50), 2, 0) })
 	local count = label({ Text = "0", TextSize = 34, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(20, 20, 26), Size = UDim2.new(1, 0, 0, 44), ZIndex = 81, Parent = counter })
 	label({ Text = "SPINS LEFT", TextSize = 11, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(80, 80, 90), Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 18), ZIndex = 81, Parent = counter })
 	local freeLbl = label({ Text = "", TextSize = 11, Font = Enum.Font.GothamBold, TextColor3 = Color3.new(1, 1, 1), TextWrapped = true, Position = UDim2.fromOffset(10, if super then 204 else 172), Size = UDim2.fromOffset(leftW - 16, 34), ZIndex = 80, Parent = stage })
@@ -533,7 +533,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			ClipsDescendants = true,
 			ZIndex = 75,
 			Parent = reelsArea,
-		}, { corner(12), stroke(Color3.new(1, 1, 1), 3, 0.1) })
+		}, { corner(2), stroke(Color3.new(1, 1, 1), 3, 0.1) })
 		table.insert(columns, col)
 		local strip = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, STRIP * (CARD_H + CARD_GAP)), ZIndex = 75, Parent = col })
 		table.insert(strips, strip)
@@ -576,7 +576,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			oddsPanel = nil
 			return
 		end
-		local op = new("Frame", { Position = UDim2.fromOffset(leftW, 10), Size = UDim2.new(1, -leftW - 10, 1, -20), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, ZIndex = 90, Parent = stage }, { corner(12), stroke(GOLD, 2, 0) })
+		local op = new("Frame", { Position = UDim2.fromOffset(leftW, 10), Size = UDim2.new(1, -leftW - 10, 1, -20), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, ZIndex = 90, Parent = stage }, { corner(2), stroke(GOLD, 2, 0) })
 		oddsPanel = op
 		label({ Text = "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), TextSize = 14, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 18), ZIndex = 91, Parent = op })
 		for k, o in w.odds do
@@ -817,7 +817,7 @@ function RewardsClient.open(tab: string?)
 		sub.Text = string.format("%d READY  ·  claim at the desks in Legends Rewards (codes work anywhere)", st.ready or 0)
 	end
 	for i, t in TABS do
-		local b = button(t[2], GOLD, { Position = UDim2.fromOffset(16, 72 + (i - 1) * 46), Size = UDim2.fromOffset(140, 40), TextSize = 13, ZIndex = 72, Parent = f })
+		local b = button(t[2], GOLD, { Position = UDim2.fromOffset(16, 72 + (i - 1) * 46), Size = UDim2.fromOffset(140, 40), TextSize = if touch then 17 else 14, ZIndex = 72, Parent = f })
 		tabButtons[t[1]] = b
 		b.Activated:Connect(function()
 			show(t[1])
