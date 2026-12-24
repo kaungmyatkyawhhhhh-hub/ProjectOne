@@ -30,6 +30,7 @@ local Strings = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 
 local CustomsClient = {}
@@ -489,6 +490,7 @@ local function open()
 	local camera = workspace.CurrentCamera
 	local angle = 0.6
 	local dragging = false
+	local win: any = nil
 	local camConn = RunService.RenderStepped:Connect(function(dt)
 		if not car.Parent or not root.Parent then
 			finish()
@@ -502,7 +504,11 @@ local function open()
 		end
 		local c = root.Position + Vector3.new(0, 1.5, 0)
 		local pos = c + Vector3.new(math.sin(angle) * 17, 5.5, math.cos(angle) * 17)
-		camera.CFrame = CFrame.lookAt(pos, c)
+		-- (24 Dec) turned a little aside, so the car stands in the middle of what the window leaves free
+		local view = camera.ViewportSize
+		local free = if win then math.clamp(win.frame.AbsolutePosition.X / view.X, 0.3, 1) else 1
+		local aside = math.atan((1 - free) * math.tan(math.rad(27.5)) * view.X / view.Y)
+		camera.CFrame = CFrame.lookAt(pos, c) * CFrame.Angles(0, -aside, 0)
 		camera.FieldOfView = 55
 	end)
 	local dragConn = UserInputService.InputChanged:Connect(function(input)
@@ -523,41 +529,27 @@ local function open()
 		end
 	end)
 
-	local screen = new("ScreenGui", { Name = "LegendsCustoms", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40 }, player:WaitForChild("PlayerGui"))
+	-- the driving screen goes away while this one is open (its buttons lay under the window)
+	local hiddenGuis: { ScreenGui } = {}
+	for _, g in player.PlayerGui:GetChildren() do
+		if g:IsA("ScreenGui") and g.Enabled and g.Name ~= "Toasts" then
+			table.insert(hiddenGuis, g)
+			g.Enabled = false
+		end
+	end
+	local screen = new("ScreenGui", { Name = "LegendsCustoms", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	local panel = new("Frame", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -16, 0.5, 0),
-		Size = UDim2.new(if touch then 0.46 else 0, if touch then 0 else 360, 1, -40),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.06,
-	}, screen)
-	corner(panel, 2)
-	new("UIStroke", { Color = Theme.Stroke, Thickness = 1.5 }, panel)
-	new("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(18, 12),
-		Size = UDim2.new(1, -36, 0, 28),
-		Font = Enum.Font.GothamBlack,
-		Text = CU.Name,
-		TextSize = 22,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Theme.Text,
-	}, panel)
-	local carName = new("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(18, 38),
-		Size = UDim2.new(1, -36, 0, 18),
-		Font = Enum.Font.Gotham,
-		Text = "Drag to turn the car",
-		TextSize = 13,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Theme.SubText,
-	}, panel)
+	win = Pack.sheet(screen, string.upper(CU.Name), "Drag to turn the car", 430, if UI.isTouch then 370 else 600, 76, function()
+		finish()
+	end)
+	win.back.BackgroundTransparency = 1
+	win.back.Active = false -- (drag beside the window: the car turns)
+	win.frame.AnchorPoint = Vector2.new(1, 0.5)
+	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
+	local panel, carName = win.card, win.sub
 	local list = new("ScrollingFrame", {
-		Position = UDim2.fromOffset(12, 62),
-		Size = UDim2.new(1, -24, 1, -148),
+		Position = UDim2.fromOffset(18, 76),
+		Size = UDim2.new(1, -36, 1, -164),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
@@ -571,18 +563,18 @@ local function open()
 	local total = new("TextLabel", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 18, 1, -52),
-		Size = UDim2.new(1, -36, 0, 26),
+		Position = UDim2.new(0, 20, 1, -60),
+		Size = UDim2.new(1, -40, 0, 22),
 		Font = Enum.Font.GothamBlack,
-		TextSize = 18,
+		TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Theme.Money,
 	}, panel)
 	local function button(text: string, x: number, w: number, color: Color3, textColor: Color3): TextButton
 		local b = new("TextButton", {
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(x, if x == 0 then 14 else 4, 1, -12),
-			Size = UDim2.new(w, -18, 0, 36),
+			Position = UDim2.new(x, if x == 0 then 18 else 4, 1, -14),
+			Size = UDim2.new(w, -22, 0, 42),
 			BackgroundColor3 = color,
 			Font = Enum.Font.GothamBlack,
 			Text = text,
@@ -593,10 +585,9 @@ local function open()
 		corner(b, 2)
 		return b
 	end
-	local buyBtn = button("BUY $", 0, 0.3, Theme.Money, Theme.Background)
-	local cpBtn = button("BUY CP", 0.3, 0.26, Theme.Accent2, Theme.Background)
-	local resetBtn = button("RESET", 0.56, 0.22, Theme.PanelLight, Theme.Text)
-	local closeBtn = button("CLOSE", 0.78, 0.22, Theme.PanelLight, Theme.Text)
+	local buyBtn = button("BUY $", 0, 0.38, Theme.Money, Theme.Background)
+	local cpBtn = button("BUY CP", 0.38, 0.33, Theme.Accent2, Theme.Background)
+	local resetBtn = button("RESET", 0.71, 0.29, Theme.PanelLight, Theme.Text)
 
 	local function cost(): number
 		local sum = 0
@@ -649,7 +640,7 @@ local function open()
 	-- a wrap of choices; isOn tells which one is picked
 	local function choices(parent: Frame, items: { { label: string?, color: Color3?, pick: () -> (), isOn: () -> boolean } })
 		local grid = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1 }, parent)
-		new("UIGridLayout", { CellSize = UDim2.fromOffset(if items[1] and items[1].label then 74 else 34, 34), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
+		new("UIGridLayout", { CellSize = UDim2.fromOffset(if items[1] and items[1].label then 84 else 42, 40), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 		for k, it in items do
 			local b = new("TextButton", {
 				LayoutOrder = k,
@@ -741,7 +732,6 @@ local function open()
 		AutoButtonColor = true,
 	}, list)
 	corner(partsBtn, 2)
-	new("UIStroke", { Color = Theme.Accent2, Thickness = 1.5, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, partsBtn)
 	partsBtn.Activated:Connect(function()
 		if UI.onUpgrade then
 			UI.onUpgrade(carId)
@@ -944,7 +934,6 @@ local function open()
 		AutoButtonColor = true,
 	}, list)
 	corner(plateBtn, 2)
-	new("UIStroke", { Color = Theme.Accent2, Thickness = 1.5, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, plateBtn)
 	plateBtn.Activated:Connect(function()
 		require(script.Parent:WaitForChild("PlateClient")).open()
 	end)
@@ -968,6 +957,11 @@ local function open()
 		Driving.inputEnabled = true
 		Driving.cameraHold = false
 		UI.modalOpen = false
+		for _, g in hiddenGuis do
+			if g.Parent then
+				g.Enabled = true
+			end
+		end
 		close()
 	end
 	local function buy(pay: string)
@@ -1006,8 +1000,6 @@ local function open()
 		look = copy(saved)
 		changed()
 	end)
-	closeBtn.Activated:Connect(finish)
-	carName.Text = "Drag to turn the car  ·  prices for this car's class"
 	changed()
 end
 

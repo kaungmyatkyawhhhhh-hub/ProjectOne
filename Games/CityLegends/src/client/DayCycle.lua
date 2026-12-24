@@ -298,7 +298,7 @@ function DayCycle.phase(hour: number?): string
 end
 
 -- (24 Dec 2026) low-end phones draw no shadows, so no roof kept the sun out: every floor indoors was white at noon.
--- On foot inside a building the sun is turned down, as the roof would do: a roof overhead and something on at least
+-- Inside a building (on foot, or in a slow or parked car) the sun is turned down, as the roof would do: a roof overhead and something on at least
 -- three of four sides (a flyover, an awning or a bus shelter is open on two).
 local SIDES = { Vector3.new(150, 55, 0), Vector3.new(-150, 55, 0), Vector3.new(0, 55, 150), Vector3.new(0, 55, -150) }
 local function underRoof(cam: Camera): boolean
@@ -307,7 +307,7 @@ local function underRoof(cam: Camera): boolean
 	end
 	local char = Players.LocalPlayer.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not hum or hum.SeatPart then
+	if not hum or (hum.SeatPart and hum.SeatPart.AssemblyLinearVelocity.Magnitude > 20) then
 		return false
 	end
 	local at = cam.CFrame.Position
