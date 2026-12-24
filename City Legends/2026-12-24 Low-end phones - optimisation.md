@@ -1,0 +1,96 @@
+# 2026-12-24 Low-end phones: optimisation
+
+Owner (24 Dec): "we also need to EXTRA OPTIMIZE the game since most of the target audiences are gonna be on low end phones like iphone 9 and samsung a51".
+
+- Target: Samsung A51 (4 GB, Mali-G72 MP3) and an iPhone 8 / SE class phone (2-3 GB).
+- Such a phone fails in two ways: it runs out of memory (the app closes), or it runs slowly. Memory came first.
+- **No number here is from a real phone.** Studio can't show one. The steps for reading it on your phone are at the end.
+
+## How it was measured
+- Studio Play on this PC, on the test save. The camera and streaming spot are fixed at three places:
+
+| Spot | Point p | Direction d |
+|---|---|---|
+| P1, Kabar Aye by Myanmar Plaza | (34623.1, 40.9, 27512.6) | (0.133, 0.011, -0.991) |
+| Sule, Sule Pagoda Road | (36091.6, 33.3, 43529.4) | (0.03, 0, -1) |
+| Flyover, May Ni Gone | (29168.8, 73.6, 35511.2) | (0.272, 0.039, 0.962) |
+
+- Camera: `CFrame.lookAt(p - d*22 + (0,9,0), p + d*40 + (0,3,0))`, FOV 70, held through the camera's `CFrame` changed signal (the menu moves it otherwise).
+- On the Server, move the part in `workspace.StreamFocus` to the spot and wait 45 s.
+- Day and night: workspace attribute `PreviewHour` 12 or 22. Low-end on or off: player attribute `TestLowEnd`.
+- Old areas unload slowly, so always go in the same order: P1, Sule, flyover.
+
+**Numbers to trust:** the client's own part, light and instance counts, its script memory, draw calls and triangles.
+**Only for comparing:** frame rates and frame times (a strong PC), and Studio's memory tags (server, client and editor in one process).
+
+## Status (24 Dec, 09:55)
+- **In Studio, not saved yet:** the script memory cuts below.
+- **Waiting for Studio time:** a smaller streaming radius, the far view for PC only, and a test on Studio's simulated phone.
+
+## What costs most on a phone
+1. **The lane list in the scripts.** Fixed.
+2. **The streaming radius, 4096 studs.** A phone gets 51,000 to 71,000 parts at the three spots, and most of the terrain drawing comes from it. Not changed yet.
+3. **Terrain drawing.** 1,700 to 2,200 of the draw calls at P1 and Sule.
+4. **Road triangles.** The road meshes hold about 32 million, mostly loose kerb and pavement boxes with deep side walls. They are being rebuilt separately.
+5. **Models every player receives at the start** (`ReplicatedStorage`). House bodies are fixed. The building kit (29,439 pieces) and the car models (17,243) are left; cars are not touched.
+6. **Textures.** 160 material variants use 558 different pictures, about 40 variants per spot. Their memory could not be measured separately.
+
+## What changed so far
+
+| Change | Before | After |
+|---|---|---|
+| Script memory on the client at P1 | 451.8 MB | 192.4 MB |
+| - of that, traffic | 297.3 MB | 79.4 MB |
+| - of that, roadside objects | 34.9 MB | 19.8 MB |
+| - of that, building detail | 25.9 MB | 10.7 MB |
+| Models sent to every player at the start | 76,852 | 47,817 |
+
+- **Traffic (`RivieraTraffic.lua`, `Traffic.lua`):** 190,512 lane pieces each carried their own copy of the same facts. They now share them.
+  - Checked against the old list: same pieces, same links, 0 dead ends among the 184,432 traffic lanes.
+  - In Play, 14 of 14 cars were driving.
+- **House bodies (`Houses.lua`, `HouseBuilder.lua`, `HousingClient.lua`):** they stay on the server. A phone gets one body when the player looks at that house (0.06 to 0.22 s in Studio). The catalogue still needs a look on screen.
+- **Low-end mode (`LowEnd.lua`, `WorldFx.lua`, `YangonKitStream.client.lua`):** decided before the heavy systems start, so a phone never loads the full look first. Not yet tested on a simulated phone.
+  - A phone leaves low-end mode only if the game uses less than 1,200 MB, and returns to it above 1,600 MB.
+
+## Before numbers at the three spots
+PC view, radius 4096, new scripts, old road meshes. Each cell: draw calls / triangles / shadow triangles.
+
+| Spot | Normal, day | Normal, night | Low-end, day | Low-end, night |
+|---|---|---|---|---|
+| P1 | 2,970 / 4.66M / 0.56M | 3,071 / 4.84M / 2.22M | 2,753 / 4.10M / 0 | 2,831 / 4.05M / 0 |
+| Sule | 2,867 / 2.25M / 0.19M | 2,871 / 2.35M / 1.15M | 1,856 / 1.21M / 0 (still loading) | 2,197 / 1.68M / 0 |
+| Flyover | 1,380 / 1.94M / 0.28M | 1,411 / 1.84M / 1.83M | 1,177 / 1.39M / 0 | 1,213 / 1.45M / 0 |
+
+| Spot | Parts, normal | Parts, low-end |
+|---|---|---|
+| P1 | 55,746 | 51,109 |
+| Sule | 63,843 | 70,032 |
+| Flyover | 92,584 | 70,940 |
+
+Part counts depend on where the camera was just before (Sule low-end came straight after P1).
+
+## Long wait at "Loading the streets..."
+- It took 21 to 30 s because it waited for the whole 4,096-stud area. The menu's wait only looks at the nearest 800 studs and takes 5 to 6 s.
+- The same rule for the street wait is written for `Main.client.lua`. Not in the game yet.
+
+## Old backups inside the place (nothing removed)
+They stay on the server, so phones never receive them. They only make the place file bigger.
+
+| In ServerStorage | Pieces | Size |
+|---|---|---|
+| ToolboxHouses | 26,251 | not measured |
+| OldModelCars | 9,329 | 25.7 MB (23 Nov) |
+| OldCarModels | 7,795 | 19.8 MB (23 Nov) |
+| DalaBridge_WIP_21Nov | 4,799 | not measured |
+| TheCentral_old | 3,462 | not measured |
+| DealerBody, DealerBodyCompact | 1,247 each | not measured |
+| Dealers_old | 154 | not measured |
+| Malls_old | 79 | not measured |
+
+## How to read the memory on your phone
+1. Join the game on the phone and drive for two minutes.
+2. Open the Roblox menu, then **Settings**. Scroll down to **Developer Console** and tap **Open**. (Typing `/console` in the chat also works.)
+3. The bar at the top shows the memory in use. Note that number.
+4. Tap it to open **Memory**. Take a screenshot of the list.
+5. Do it at the spawn, near Sule, and on the May Ni Gone flyover, by day and at night.
+6. Send the screenshots with the phone's name. If the game closes by itself, note where you were.
