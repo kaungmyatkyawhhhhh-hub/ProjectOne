@@ -1046,6 +1046,13 @@ local function build(root: Frame)
 				buyBtn.set("BUY", "gold", "tag")
 			end
 		end
+		-- (a phone has room for one small line over the price: the note takes it)
+		local note = compact and priceNote.Text ~= ""
+		if note then
+			priceCap.Text = priceNote.Text
+			priceNote.Text = ""
+		end
+		priceCap.TextColor3 = if note then GOLD else GREY
 		testBtn.b.Visible = s.callbacks.testDrive ~= nil and not owned
 		fitTop()
 		-- trim selector
