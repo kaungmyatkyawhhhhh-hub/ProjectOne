@@ -103,6 +103,7 @@ local site: Site? = nil
 local ctx: any = nil
 local tickets: { [Player]: string } = {} -- car ids the valet is holding
 local carry: { [Player]: number } = {} -- seconds towards the next suite payment
+local suiteTold: { [Player]: boolean } = {} -- said once a visit
 local fxRemote: RemoteEvent? = nil
 
 
@@ -1476,6 +1477,7 @@ function Hotel.init(c: any)
 	Players.PlayerRemoving:Connect(function(player)
 		tickets[player] = nil
 		carry[player] = nil
+		suiteTold[player] = nil
 		task.defer(refreshBoard)
 	end)
 	-- every full minute in the game, each suite pays its owner
@@ -1493,7 +1495,11 @@ function Hotel.init(c: any)
 						if (carry[player] :: number) >= H.IncomeEvery then
 							carry[player] = (carry[player] :: number) - H.IncomeEvery
 							PlayerData.addCash(player, rate)
-							Towers.send(player, { kind = "cash", text = "SUITE INCOME", amount = rate })
+							-- (24 Dec) said once a visit: every minute it lay over the police messages
+							if not suiteTold[player] then
+								suiteTold[player] = true
+								Towers.send(player, { kind = "cash", text = "SUITE INCOME", amount = rate })
+							end
 						end
 					end
 				end

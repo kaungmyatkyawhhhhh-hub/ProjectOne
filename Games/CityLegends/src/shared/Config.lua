@@ -1616,9 +1616,6 @@ do
 		m.cash = cash(m.cash, A)
 	end
 	Config.Dealership.MeetBonusPerCar = cash(Config.Dealership.MeetBonusPerCar, A)
-	for k, v in Config.Police.EscapeBounty do
-		Config.Police.EscapeBounty[k] = cash(v, A)
-	end
 	Config.Police.CameraFine = cash(Config.Police.CameraFine, A)
 	Config.Police.FinePerKmh = math.max(1, math.floor(Config.Police.FinePerKmh * A + 0.5))
 	Config.Parking.VipFee = cash(Config.Parking.VipFee, A)
