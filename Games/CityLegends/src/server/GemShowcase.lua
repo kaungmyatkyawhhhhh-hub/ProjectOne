@@ -612,7 +612,7 @@ end
 ---------------------------------------------------------------------
 local function setWhole(c: Case)
 	c.state = "whole"
-	c.glass.Transparency = if c.showpiece then 0.8 else 0.82
+	c.glass.Transparency = if c.showpiece then 0.75 else 0.82
 	c.glass.CanCollide = true
 	c.contents.Parent = c.model
 	c.smash.Enabled = true

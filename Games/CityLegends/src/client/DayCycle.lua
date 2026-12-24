@@ -331,6 +331,24 @@ local function underRoof(cam: Camera): boolean
 	return n >= 3
 end
 
+-- (24 Dec 2026, the gems hall) the street's night exposure (+0.66) blew a lit hall out to white. A model in the map's
+-- Interiors folder with the attributes LitRoom (its size) and LitAt (its middle) keeps shop light inside at every hour.
+local ROOM = { exposure = -0.06, ambient = Color3.fromRGB(78, 77, 78), outdoor = Color3.fromRGB(91, 90, 90) }
+local function litRoom(at: Vector3): boolean
+	local map = Config.mapRoot()
+	local all = map and map:FindFirstChild("Interiors")
+	for _, m in (if all then all:GetChildren() else {}) do
+		local size, mid = m:GetAttribute("LitRoom"), m:GetAttribute("LitAt")
+		if typeof(size) == "Vector3" and typeof(mid) == "CFrame" then
+			local p = mid:PointToObjectSpace(at)
+			if math.abs(p.X) < size.X / 2 and math.abs(p.Y) < size.Y / 2 and math.abs(p.Z) < size.Z / 2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function DayCycle.start()
 	if not Config.DayCycle.Enabled then
 		return
@@ -347,6 +365,7 @@ function DayCycle.start()
 	local lastNight = -1
 	local w = 0
 	local indoors = 0 -- 0 outside .. 1 under a roof (no shadows only)
+	local lit = 0 -- 0 .. 1 in a lit room at night
 	-- the place's own sky (the old map) and the Riviera's three
 	local sky = Lighting:FindFirstChildOfClass("Sky")
 	local baseSky: { [string]: any } = {}
@@ -455,6 +474,14 @@ function DayCycle.start()
 			if indoors > 0.02 then
 				k.brightness *= 1 - 0.85 * indoors
 				k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), 0.35 * indoors)
+			end
+			local dark = 1 - sunUp
+			lit += ((if dark > 0 and litRoom(cam.CFrame.Position) then dark else 0) - lit) * 0.4
+			if lit > 0.02 then
+				k.exposure += (ROOM.exposure - k.exposure) * lit
+				k.ambient = k.ambient:Lerp(ROOM.ambient, lit)
+				k.outdoor = k.outdoor:Lerp(ROOM.outdoor, lit)
+				k.brightness *= 1 - 0.85 * lit
 			end
 		end
 		local diffuse = if look.Ambient == "High" then 1 else Config.Look.AmbientLow

@@ -22,7 +22,7 @@ local CollectionService = game:GetService("CollectionService")
 local InsertService = game:GetService("InsertService")
 
 -- Open Cloud ids (group 33151111), also in gems/ids.json
-local IDS = { Kit = 111161093038822, Room = 101973156573998, atlas = 118511049477048, terrazzo = 111537081171916, granite = 94158059122732, ceiling = 104552017810490 }
+local IDS = { Kit = 111161093038822, Room = 101973156573998, atlas = 118511049477048, terrazzo = 140484521497056, granite = 94158059122732, ceiling = 104552017810490 }
 
 -- Config.YangonVenues.Sites.gems, and the floor's height over it (GemShowcase FLOOR)
 local SITE = { x = 35247.03, y = 68.92, z = 18346.35, fx = 0.9772, fz = -0.2125, floor = 1.2 }
@@ -32,6 +32,8 @@ local LIGHT = { hall = { Color3.fromRGB(255, 247, 234), 1.1 }, lobby = { Color3.
 -- the lit pieces: their own colours come with the mesh, these only take the glare off (full white Neon blooms)
 local GLOW = { Tubes = Color3.fromRGB(214, 220, 222), Panels = Color3.fromRGB(196, 190, 172), HeartGem = Color3.fromRGB(236, 236, 236) }
 local GLASS, GLASS_T = Color3.fromRGB(222, 236, 238), 0.8
+-- (seen in Play, 24 Dec: on SmoothPlastic every lamp left a white blob on the ceiling and the floor)
+local MATTE = { ceiling = Enum.Material.Fabric, terrazzo = Enum.Material.Rubber }
 local HOLD = "GemsMuseumInside_old"
 
 -- DATA (written by gems/pack_place.py; do not edit by hand)
@@ -268,6 +270,7 @@ local function dress(p: MeshPart, name: string, look: string)
 		p.Material, p.Color = Enum.Material.Neon, GLOW[name]
 	elseif look ~= "plain" then
 		p.TextureID = "rbxassetid://" .. IDS[look]
+		p.Material = MATTE[look] or PLAIN
 	end
 end
 
@@ -315,6 +318,8 @@ function M.build(): string
 	local model = Instance.new("Model")
 	model.Name = "GemsMuseumInside"
 	model:SetAttribute("Source", "tools/yangon/GemsMuseumInside.luau")
+	model:SetAttribute("LitRoom", V(84.8, 17, 104)) -- (client/DayCycle: shop light at every hour)
+	model:SetAttribute("LitAt", base * CFrame.new(0, 7, 11.2))
 	local look = Instance.new("Model")
 	look.Name = "Look"
 	look:SetAttribute("Center", (base * CFrame.new(0, 5, 12)).Position)
@@ -360,12 +365,13 @@ function M.build(): string
 	local dome = Instance.new("Part")
 	clear(dome)
 	dome.Name, dome.Shape, dome.Size = "Glass", Enum.PartType.Ball, V(5.6, 5.6, 5.6)
-	dome.Material, dome.Color, dome.Transparency = PLAIN, GLASS, GLASS_T
+	dome.Material, dome.Color, dome.Transparency = Enum.Material.Glass, GLASS, 0.75
 	dome.CFrame = base * CFrame.new(DATA.show[1], 4.31, DATA.show[2])
 	dome.CanCollide = true
 	dome.Parent = heart
 	local gem = put(kit, "HeartGem", CFrame.identity, heart, "Contents")
 	gem.Size *= 0.8
+	gem.Material, gem.Color, gem.Reflectance = PLAIN, Color3.new(1, 1, 1), 0.25 -- (Neon drew it as one flat pink shape)
 	gem.CFrame = base * CFrame.new(DATA.show[1], 5.05, DATA.show[2])
 	gem:SetAttribute("Home", gem.CFrame)
 	CollectionService:AddTag(gem, "SpinGem") -- (LuxeClient turns it)
