@@ -15,7 +15,7 @@
 
 local SS = game:GetService("ServerStorage")
 local W = {}
-W.FIDELITY = Enum.RenderFidelity.Precise
+W.FIDELITY = Enum.RenderFidelity.Automatic -- 24 Dec: same picture and counts as Precise on PC, lighter on phones
 
 -- kind -> { base material, variant, colour } (the looks the old meshes had)
 W.LOOK = {

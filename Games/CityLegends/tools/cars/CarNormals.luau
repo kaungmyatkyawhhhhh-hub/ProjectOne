@@ -290,9 +290,13 @@ function CN.dropTwins(em: any): number
 	return gone
 end
 
-function CN.fix(id: string, name: string, crease: number?): (string?, any)
+-- edit(em): an extra change of the shape before the normals are made (R34Debadge)
+function CN.fix(id: string, name: string, crease: number?, edit: ((any) -> ())?): (string?, any)
 	local em = open(id)
 	CN.dropTwins(em)
+	if edit then
+		edit(em)
+	end
 	local m = read(em, crease or CN.CREASE)
 	local made: { [number]: number } = {}
 	for i, f in m.ids do
