@@ -111,7 +111,7 @@ local function refreshBar()
 	local k = if (state.span or 0) > 0 then math.clamp((state.into or 0) / state.span, 0, 1) else 1
 	tween(f, 0.3, { Size = UDim2.fromScale(k, 1) })
 	if not state.onDuty then
-		local why = if job.kind == "post" then (if state.asleep then "Off duty: keep working?" else "Go to your post") else "Off duty"
+		local why = if job.kind == "post" and not state.asleep then "Go to your post" else "Off duty" -- (the card under it asks the question)
 		r.Text = why
 		r.TextColor3 = Pack.WHITE
 	else
@@ -324,7 +324,7 @@ refreshAsk = function()
 	local f = card :: Frame
 	f.Visible = true
 	local q = f:FindFirstChild("Q") :: TextLabel
-	q.Text = if state.asleep then "OFF DUTY · STILL ON SHIFT?" else "STILL ON SHIFT?"
+	q.Text = "STILL ON SHIFT?" -- (the bar over it says "Off duty")
 end
 
 function JobsClient.init()

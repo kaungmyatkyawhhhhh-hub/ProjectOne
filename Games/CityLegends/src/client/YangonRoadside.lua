@@ -1,12 +1,12 @@
 --[[
 	YangonRoadside (client, 2026-11-25): the street dressing of real daytime Yangon (vault "2026-11-23 Real Yangon by day -
-	clip study": item 1 "every city frame has them", item 2 toddy palm avenues, item 8 pole billboards; clips 0929-0934).
+	clip study": item 1 "every city frame has them", item 2 toddy palm avenues, item 8 billboards; clips 0929-0934).
 
 	  * main roads (RivieraTraffic's lanes, the outermost lane of each road and way): a concrete pole every EVERY studs on
 	    the kerb side, black-white banded foot, thick black cable bundles sagging from pole to pole, now and then wires
 	    across the road, a junction box / coil of spare cable / transformer; a white LED lamp arm on every pole (27 Nov,
 	    was every second: real lamps stand 30-40 m apart; roads without a planted median: Pyay Road's median has its own
-	    lamps); a pole billboard now and then.
+	    lamps).
 	  * flyover decks (27 Nov, clips 0800 / 0807: single-arm cold-white lamps on the parapet line): a galvanised lamp
 	    post on the parapet at each pole spot of a deck lane, in every district (P1's kit has none on decks); no wires.
 	  * side streets (road collision boxes RoadBox "R" with no traffic lane in them): a pole on one side every SIDE_CELL
@@ -17,7 +17,11 @@
 	    (clips 0929: 4 cameras, 0930: 3).
 	  * at real compound gates (OSM barrier=gate, Shared.YangonRoadsideData): a guard booth with a red-white striped roof.
 	  * round real construction sites (OSM landuse / building = construction): blue sheet hoarding.
-	  * billboards light up at night near the camera, like the lamps.
+	  * billboards (24 Dec, owner: "they stand out because its so bad", "some billboards are on roads and overhead
+	    roads"): real steel boards with printed ads (ReplicatedStorage.RoadsideKit Billboard_L / Billboard_S, put there by
+	    tools/yangon/Billboards2.luau) on the fixed list BOARDS, every place proved off all roads, decks, lanes, trees and
+	    walls by tools/yangon/billboards/ (rule.py) and by rays in Studio; asked again here before a board is built
+	    (boardClear). Floodlit at night near the camera. No kit in the place = no boards.
 	  * medians at least PALM_MEDIAN wide (the gap between the two ways' inner lanes): a row of toddy (palmyra) palms
 	    down the middle, clip 0930.
 
@@ -122,7 +126,6 @@ local GANTRY_BACK, GANTRY_SIDE, GANTRY_H = 30, 13, 20 -- studs before the stop l
 -- poles: id -> { pos (lane-derived), right (towards the kerb), dir, road, way, chunk, prev (id along the run), cross (id across) }
 local function plan(g, skipTile: (number, number) -> boolean)
 	local poles = {}
-	local boards = {}
 	local chunks: { [string]: any } = {} -- key -> { p = pole ids, b = boards, palms, gantries, gates, hoard }
 	local laneGrid: { [string]: { Vector3 } } = {} -- every lane point, 48-stud cells (side streets are where none is)
 	local outer: { [string]: number } = {}
@@ -209,12 +212,6 @@ local function plan(g, skipTile: (number, number) -> boolean)
 									table.insert(byRoad[baseRoad(l.road)], id)
 								end
 								last = if skip then nil else id
-								-- now and then a billboard on one green column, 35 studs on, back behind the pavement
-								if not skip and id % 9 == 4 then
-									local bpos = at + dir * 35 + right * 22
-									local bkey = math.floor(bpos.X / CHUNK) .. "," .. math.floor(bpos.Z / CHUNK)
-									boards[#boards + 1] = { pos = bpos, right = right, dir = dir, chunk = bkey, n = #boards + 1 }
-								end
 							end
 						end
 						acc += len - t
@@ -246,10 +243,6 @@ local function plan(g, skipTile: (number, number) -> boolean)
 				end
 			end
 		end
-	end
-	for _, b in boards do
-		chunks[b.chunk] = chunks[b.chunk] or { p = {}, b = {} }
-		table.insert(chunks[b.chunk].b, b)
 	end
 	-- toddy palm spots: the middle of a median at least PALM_MEDIAN wide (between the two ways' inner lanes, a lane
 	-- being 12 wide), every PALM_EVERY studs, not in a junction
@@ -912,7 +905,7 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 	local sag = (b - a).Magnitude * sagK
 	local pts = wirePoints(a, b, sag)
 	for _, q in pts do
-		if blocked(sets, q, width / 2 + 0.15) or nearPalm(q, 2.2) or nearGantry(q, width / 2 + 1.5) then
+		if blocked(sets, q, width / 2 + 0.15) or nearPalm(q, 2.2) or nearGantry(q, width / 2 + 1.5) or nearStop(q, width / 2 + 1.2) then
 			return nil
 		end
 		-- (Play, 25 Nov: a top wire ran through the next road's pole) my own poles, away from this wire's two ends
@@ -1101,66 +1094,59 @@ local function buildPole(m: Instance, dir: Vector3, right: Vector3, base: Vector
 	return shaft
 end
 
--- pole billboards (clips 0929 / 0930: big boards on one green steel column by the main roads). Fictional brands only.
-local ADS = {
-	{ top = "SHWE PYAY", mid = "ဘိလပ်မြေ", low = "CEMENT  ·  09-420 118 300", a = Color3.fromRGB(196, 28, 32), b = Color3.fromRGB(120, 10, 14), t = Color3.fromRGB(255, 214, 64) },
-	{ top = "YADANAR 5G", mid = "အမြန်ဆုံး အင်တာနက်", low = "yadanar.net", a = Color3.fromRGB(20, 120, 210), b = Color3.fromRGB(8, 40, 110), t = Color3.new(1, 1, 1) },
-	{ top = "GOLDEN TEAK RESIDENCE", mid = "အိမ်ခန်း ရောင်းမည်", low = "09-450 123 456", a = Color3.fromRGB(30, 92, 60), b = Color3.fromRGB(10, 40, 26), t = Color3.fromRGB(236, 200, 110) },
-	{ top = "HILLTOP MILK TEA", mid = "လက်ဖက်ရည်", low = "3-in-1  ·  NEW TASTE", a = Color3.fromRGB(236, 150, 40), b = Color3.fromRGB(150, 70, 16), t = Color3.new(1, 1, 1) },
-	{ top = "LUCKY STAR", mid = "ခေါက်ဆွဲ", low = "INSTANT NOODLE", a = Color3.fromRGB(250, 206, 30), b = Color3.fromRGB(214, 110, 10), t = Color3.fromRGB(140, 16, 16) },
-	{ top = "ZAYAR PAINT", mid = "ဆေးသုတ်", low = "WEATHER SHIELD  ·  10 YEARS", a = Color3.fromRGB(110, 40, 150), b = Color3.fromRGB(40, 14, 70), t = Color3.new(1, 1, 1) },
-}
-local GREEN = Color3.fromRGB(46, 110, 64)
-local BOARD_W, BOARD_H, BOARD_Y = 18, 9, 18
-
--- (27 Nov) the bus shelters' lit ad ends and the free-standing ad panels beside them (portrait 1.2 x 1.8 m; research:
--- "1-2 lit advertising panels" per YBS shelter). Fictional brands, Burmese in Myanmar Unicode, no kinzi.
-local SHELTER_ADS = {
-	{ top = "NAGA X9", mid = "ဖုန်းအသစ်", low = "5G  ·  108MP", a = Color3.fromRGB(16, 22, 34), b = Color3.fromRGB(20, 120, 140), t = Color3.fromRGB(120, 240, 230) },
-	{ top = "SHWE LA", mid = "လက်ဖက်ရည်", low = "3-in-1 TEA MIX", a = Color3.fromRGB(150, 60, 20), b = Color3.fromRGB(70, 26, 8), t = Color3.fromRGB(255, 220, 150) },
-	{ top = "THAZIN NET", mid = "အင်တာနက် အမြန်", low = "SIM ·  1,500 Ks", a = Color3.fromRGB(110, 40, 170), b = Color3.fromRGB(40, 10, 80), t = Color3.fromRGB(150, 255, 120) },
-	{ top = "MINGALAR", mid = "ခေါက်ဆွဲ", low = "HOT & SPICY", a = Color3.fromRGB(230, 40, 30), b = Color3.fromRGB(140, 10, 10), t = Color3.fromRGB(255, 230, 60) },
-	{ top = "MYA PEARL", mid = "အအေး", low = "ICE COLD SODA", a = Color3.fromRGB(30, 170, 120), b = Color3.fromRGB(8, 80, 60), t = Color3.new(1, 1, 1) },
+-- printed ads (24 Dec): made-up brands, photo prints made by tools/yangon/billboards/ads/ads.py. Wide 3:1 = 8 prints on two
+-- 1024 x 1024 pictures (4 rows each), tall 2:3 = the same 8 on one (4 x 2). Owner: never code-drawn gradients with typed text.
+local AD_WIDE = { "rbxassetid://117090113536963", "rbxassetid://76511835829729" }
+local AD_TALL = "rbxassetid://133886941022056"
+local ADS = 8
+-- size, x, ground y, z, the way the printed side looks (x, z): tools/yangon/billboards/pick_spots.py, checked by prove.py
+local BOARDS = "@@BOARDS@@"
+-- the one placement rule (the same numbers as rule.py): the board's shadow and SPARE studs round it on pavement or grass
+-- only, lane middles LANE studs away from it, the ground level under the foot
+local BOARD_RULE = {
+	SPARE = 3,
+	LANE = 12,
+	L = { w = 36.8, front = 5.2, back = 5.2, foot = 2.65, y0 = 18.4, y1 = 33.7 },
+	S = { w = 24.8, front = 5.2, back = 2.6, foot = 2.2, y0 = 15.8, y1 = 26.7 },
 }
 
-local function adFace(board: BasePart, face: Enum.NormalId, ad, portrait: boolean?)
+local function adFace(board: BasePart, face: Enum.NormalId, n: number, tall: boolean?)
+	n = (n - 1) % ADS
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = face
-	sg.LightInfluence = 1
+	sg.LightInfluence = 1 -- (by day a print is lit by the sun like everything else)
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
-	sg.CanvasSize = if portrait then Vector2.new(200, 300) else Vector2.new(400, 200)
-	CollectionService:AddTag(sg, "RoadsideAd") -- (lit at night near the camera by the main loop)
-	sg.MaxDistance = 600
-	sg.Parent = board
-	local bg = Instance.new("Frame")
-	bg.Size = UDim2.fromScale(1, 1)
-	bg.BorderSizePixel = 0
-	bg.BackgroundColor3 = Color3.new(1, 1, 1)
-	bg.Parent = sg
-	local grad = Instance.new("UIGradient")
-	grad.Color = ColorSequence.new(ad.a, ad.b)
-	grad.Rotation = 90
-	grad.Parent = bg
-	local function label(text: string, y: number, h: number, font: Enum.Font)
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Position = UDim2.fromScale(0.05, y)
-		t.Size = UDim2.fromScale(0.9, h)
-		t.Font = font
-		t.TextScaled = true
-		t.TextColor3 = ad.t
-		t.Text = text
-		t.Parent = bg
-	end
-	if portrait then
-		label(ad.top, 0.1, 0.16, Enum.Font.GothamBlack)
-		label(ad.mid, 0.36, 0.22, Enum.Font.GothamBold)
-		label(ad.low, 0.78, 0.08, Enum.Font.GothamBold)
+	sg.CanvasSize = if tall then Vector2.new(256, 384) else Vector2.new(768, 256)
+	sg.MaxDistance = if tall then 300 else 700
+	local im = Instance.new("ImageLabel")
+	im.Size = UDim2.fromScale(1, 1)
+	im.BorderSizePixel = 0
+	im.BackgroundColor3 = Color3.fromRGB(196, 190, 180) -- (bare vinyl until the picture is there)
+	-- 2 pixels in from the edge, so no line of the next print shows
+	if tall then
+		im.Image = AD_TALL
+		im.ImageRectOffset = Vector2.new(n % 4 * 256 + 2, n // 4 * 512 + 2)
+		im.ImageRectSize = Vector2.new(252, 508)
 	else
-		label(ad.top, 0.06, 0.3, Enum.Font.GothamBlack)
-		label(ad.mid, 0.38, 0.34, Enum.Font.GothamBold)
-		label(ad.low, 0.76, 0.16, Enum.Font.GothamBold)
+		im.Image = AD_WIDE[n // 4 + 1]
+		im.ImageRectOffset = Vector2.new(2, n % 4 * 256 + 2)
+		im.ImageRectSize = Vector2.new(1020, 252)
+		-- the lamps' light on the sheet, night only: bright under the arms, falling off below
+		local g = Instance.new("UIGradient")
+		g.Name = "Flood"
+		g.Rotation = 90
+		g.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(228, 226, 222)),
+			ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 254, 249)),
+			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(188, 188, 190)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(124, 124, 130)),
+		})
+		g.Enabled = false
+		g.Parent = im
 	end
+	im.Parent = sg
+	CollectionService:AddTag(sg, "RoadsideAd") -- (lit at night near the camera by the main loop)
+	sg.Parent = board
 end
 
 -- a shelter's ad box (template part SAD_busd, tag ShelterAd: P1's street-layer shelters and ours): both faces dressed
@@ -1169,9 +1155,9 @@ local function dressShelterAd(q: Instance)
 	if not q:IsA("BasePart") or not q:IsDescendantOf(workspace) or q:FindFirstChildWhichIsA("SurfaceGui") then
 		return
 	end
-	local i = (math.floor(q.Position.X / 7) + math.floor(q.Position.Z / 11)) % #SHELTER_ADS + 1
-	adFace(q, Enum.NormalId.Right, SHELTER_ADS[i], true)
-	adFace(q, Enum.NormalId.Left, SHELTER_ADS[i % #SHELTER_ADS + 1], true)
+	local i = math.floor(q.Position.X / 7) + math.floor(q.Position.Z / 11)
+	adFace(q, Enum.NormalId.Right, i, true)
+	adFace(q, Enum.NormalId.Left, i + 3, true)
 end
 
 ---------------------------------------------------------------------
@@ -1245,9 +1231,9 @@ local function buildStop(m: Instance, sets, s, key: string): boolean
 					end
 					local panel = part(m, Vector3.new(4, 5.8, 0.5), pcf * CFrame.new(0, 2.4 + 2.9, 0), Color3.fromRGB(200, 202, 206), Enum.Material.Metal)
 					CollectionService:AddTag(panel, "PedBlock") -- (walkers go round it: YangonStreetLife)
-					local n = (math.floor(s.p.X) + math.floor(s.p.Z)) % #SHELTER_ADS + 1
-					adFace(panel, Enum.NormalId.Front, SHELTER_ADS[n % #SHELTER_ADS + 1], true)
-					adFace(panel, Enum.NormalId.Back, SHELTER_ADS[(n + 1) % #SHELTER_ADS + 1], true)
+					local n = math.floor(s.p.X) + math.floor(s.p.Z)
+					adFace(panel, Enum.NormalId.Front, n, true)
+					adFace(panel, Enum.NormalId.Back, n + 5, true)
 					stopReserve(base * CFrame.new(1.6, 0, 0), SHELTER_L / 2 + 6.2, SHELTER_D / 2 + 0.2, 9.5, key)
 					return true
 				end
@@ -1303,38 +1289,118 @@ local function buildManhole(m: Instance, h): boolean
 	return true
 end
 
-local function buildBoard(m: Instance, sets, b): boolean
-	local y, kind = ground(b.pos)
-	if not y or not (kind == "P" or kind == "T") then
-		return false
+-- a listed place asked again on the map as it is now: the ground point for the foot, or nil
+local function boardClear(ctx, sets, b): Vector3?
+	local k, spare = BOARD_RULE[b.size], BOARD_RULE.SPARE
+	local at, f = b.pos, b.dir
+	local r = f:Cross(Vector3.yAxis)
+	if ctx.inJunction(at) then
+		return nil
 	end
-	local base = Vector3.new(b.pos.X, y, b.pos.Z)
-	-- the board stands square to the road, facing the traffic that comes along it
-	local cf = CFrame.lookAt(base, base - b.dir)
-	if solidAt(cf * CFrame.new(0, (BOARD_Y + BOARD_H) / 2 + 0.5, 0), Vector3.new(BOARD_W + 1, BOARD_Y + BOARD_H, 3)) then
-		return false
+	-- from high above (Y = 0), so a deck over the place is hit first
+	local function level(a: number, d: number, up: number, down: number): boolean
+		local y, kind = ground(Vector3.new(at.X, 0, at.Z) + r * a + f * d)
+		return y ~= nil and (kind == "P" or kind == "T") and y < at.Y + up and y > at.Y - down
 	end
-	-- the column, then a grid over the board's face, against everything else round it
-	for yy = 1.5, BOARD_Y, 2 do
-		local p = (cf * CFrame.new(0, yy, 0)).Position
-		if blocked(sets, p, 1) or nearPalm(p, 3) or nearCross(p, 3) then
-			return false
-		end
-	end
-	for x = -BOARD_W / 2, BOARD_W / 2, 3 do
-		for yy = BOARD_Y, BOARD_Y + BOARD_H, 3 do
-			local p = (cf * CFrame.new(x, yy, 0)).Position
-			if blocked(sets, p, 0.6) or nearPalm(p, 3) or nearCross(p, 2) then
-				return false
+	for a = -1, 1 do
+		for d = -1, 1 do
+			if not level(a * k.foot, d * k.foot, 0.7, 0.7) then
+				return nil
 			end
 		end
 	end
-	part(m, Vector3.new(2.4, 1, 2.4), cf * CFrame.new(0, 0.5, 0), GREEN, Enum.Material.Metal)
-	part(m, Vector3.new(1.5, BOARD_Y - 1, 1.5), cf * CFrame.new(0, 1 + (BOARD_Y - 1) / 2, 0), GREEN, Enum.Material.Metal)
-	local board = part(m, Vector3.new(BOARD_W, BOARD_H, 0.7), cf * CFrame.new(0, BOARD_Y + BOARD_H / 2, 0), GREEN, Enum.Material.Metal)
-	local pick = (b.n - 1) % #ADS + 1
-	adFace(board, Enum.NormalId.Front, ADS[pick])
-	adFace(board, Enum.NormalId.Back, ADS[pick % #ADS + 1])
+	local hw, front, back = k.w / 2 + spare, k.front + spare, k.back + spare
+	local na, nd = math.ceil(2 * hw / 3), math.ceil((front + back) / 3)
+	for i = 0, na do
+		for j = 0, nd do
+			if not level(-hw + 2 * hw * i / na, -back + (front + back) * j / nd, 2.6, 4.1) then
+				return nil
+			end
+		end
+	end
+	-- lane middles
+	local cx, cz = math.floor(at.X / 48), math.floor(at.Z / 48)
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			for _, q in ctx.laneGrid[(cx + dx) .. "," .. (cz + dz)] or {} do
+				local o = q - at
+				local a, d = math.abs(o:Dot(r)), o:Dot(f)
+				if a < k.w / 2 + BOARD_RULE.LANE and d < k.front + BOARD_RULE.LANE and d > -k.back - BOARD_RULE.LANE then
+					return nil
+				end
+			end
+		end
+	end
+	-- buildings, landmarks, parks: the panel, the post, and a clear space round the foot (doors)
+	local cf = CFrame.lookAt(at, at + f)
+	if
+		solidAt(cf * CFrame.new(0, (k.y0 + k.y1) / 2, (k.back - k.front) / 2), Vector3.new(k.w + 1, k.y1 - k.y0, k.front + k.back))
+		or solidAt(cf * CFrame.new(0, k.y0 / 2 + 0.6, 0), Vector3.new(5, k.y0 - 1, 5))
+		or solidAt(cf * CFrame.new(0, 4.5, 0), Vector3.new(17, 7, 17))
+	then
+		return nil
+	end
+	-- everything of mine: poles and palms stand upright (one height is enough), wires need a few rows
+	for i = -3, 3 do
+		for _, d in { -k.front * 0.6, k.back * 0.6 } do
+			for row = 0, 2 do
+				local p = (cf * CFrame.new(i * k.w / 6, k.y0 + (k.y1 - k.y0) * row / 2, d)).Position
+				if nearWire(p, 3.4) or nearCross(p, 3.4) then
+					return nil
+				elseif row == 0 and (nearPole(p, 3.4) or nearPalm(p, 4) or nearGantry(p, 4) or nearStop(p, 2)) then
+					return nil
+				end
+			end
+		end
+	end
+	-- the kit (walls, trees, street pieces): the post, then the panel with its walks and lamps
+	for y = 1.5, k.y0, 1.5 do
+		local p = (cf * CFrame.new(0, y, 0)).Position
+		if blocked(sets, p, 2) or nearStop(p, 2.5) then
+			return nil
+		end
+	end
+	local hidden, seen = 0, 0
+	for a = -k.w / 2, k.w / 2, k.w / 12 do
+		for y = k.y0, k.y1, (k.y1 - k.y0) / 5 do
+			for _, d in { -k.front, 0, k.back } do
+				if blocked(sets, (cf * CFrame.new(a, y, d)).Position, 0.8) then
+					return nil
+				end
+			end
+			-- a tree crown between the drivers and the print
+			for _, d in { 12, 22, 34 } do
+				seen += 1
+				if blocked(sets, (cf * CFrame.new(a, y, -d)).Position, 0) then
+					hidden += 1
+				end
+			end
+		end
+	end
+	return if hidden > seen * 0.15 then nil else at
+end
+
+local function buildBoard(m: Instance, ctx, sets, b, key: string): boolean
+	local kit = ReplicatedStorage:FindFirstChild("RoadsideKit")
+	local src = kit and kit:FindFirstChild("Billboard_" .. b.size)
+	if not src or not src:IsA("Model") or not boardClear(ctx, sets, b) then
+		return false
+	end
+	local cf = CFrame.lookAt(b.pos, b.pos + b.dir) -- (the model's origin: the middle of the foot; its print looks along -Z)
+	local q = src:Clone()
+	q:PivotTo(cf)
+	q.Parent = m
+	local ad = q:FindFirstChild("Ad")
+	if ad and ad:IsA("BasePart") then
+		adFace(ad, Enum.NormalId.Front, b.n)
+		if b.size == "L" then
+			adFace(ad, Enum.NormalId.Back, b.n + 3) -- (the big ones are printed on both sides)
+		end
+	end
+	-- poles and wires built later keep out of it
+	local k = BOARD_RULE[b.size]
+	stopReserve(cf, 1.5, 1.5, k.y0, key)
+	stopReserve(cf * CFrame.new(0, k.y0, 0), k.w / 2, 3, k.y1 - k.y0, key)
 	return true
 end
 
@@ -1758,7 +1824,7 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 	end
 	task.wait()
 	for _, b in chunk and chunk.b or {} do
-		if buildBoard(m, sets, b) then
+		if (full or b.n % 2 == 1) and buildBoard(m, ctx, sets, b, key) then -- (low-end mode: every second one)
 			any = true
 		end
 	end
@@ -1880,6 +1946,15 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 		end
 		local poles, chunks, laneGrid, inJunction = plan(g, skipTile)
 		local ctx = { poles = poles, laneGrid = laneGrid, inJunction = inJunction, skipTile = skipTile }
+		-- the billboards' places
+		local nb = 0
+		for size, x, y, z, fx, fz in string.gmatch(BOARDS, "(%a) (%S+) (%S+) (%S+) (%S+) ([^;]+);") do
+			nb += 1
+			local pos = Vector3.new(tonumber(x) :: number, tonumber(y) :: number, tonumber(z) :: number)
+			local bk = math.floor(pos.X / CHUNK) .. "," .. math.floor(pos.Z / CHUNK)
+			chunks[bk] = chunks[bk] or { p = {}, b = {} }
+			table.insert(chunks[bk].b, { pos = pos, dir = Vector3.new(tonumber(fx) :: number, 0, tonumber(fz) :: number).Unit, size = size, n = nb })
+		end
 		-- real OSM gates (guard booths) and construction sites (hoarding), into the chunks
 		local dataMod = Shared:FindFirstChild("YangonRoadsideData")
 		local okData, data = pcall(function()
@@ -2032,13 +2107,25 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 					(l :: Light).Shadows = shade
 				end
 			end
-			-- billboards: backlit (no light influence) at night within AD_R of the camera
+			-- billboards and shelter ads: lit (no light influence) at night within AD_R of the camera, the boards by their own
+			-- flood lamps (the glass goes Neon; no Light objects)
 			for _, sg in CollectionService:GetTagged("RoadsideAd") do
 				local h = sg.Parent
 				if sg:IsA("SurfaceGui") and h and h:IsA("BasePart") then
 					local on = lampsOn and (h.Position - at).Magnitude < AD_R
-					sg.LightInfluence = if on then 0 else 1
-					sg.Brightness = if on then 1.3 else 1
+					if (sg.LightInfluence == 0) ~= on then
+						sg.LightInfluence = if on then 0 else 1
+						sg.Brightness = if on then 1.15 else 1
+						local im = sg:FindFirstChildWhichIsA("ImageLabel")
+						local flood = im and im:FindFirstChild("Flood")
+						if flood and flood:IsA("UIGradient") then
+							flood.Enabled = on
+						end
+						local lens = h.Parent and h.Parent:FindFirstChild("Lens")
+						if lens and lens:IsA("BasePart") then
+							lens.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+						end
+					end
 				end
 			end
 			-- chunks within load of the camera or of the point ahead, the nearest to the point ahead first, built for up to

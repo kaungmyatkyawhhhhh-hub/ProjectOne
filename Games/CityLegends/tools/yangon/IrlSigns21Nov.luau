@@ -99,77 +99,8 @@ local function face(p, bg, lines, pps)
 	return g
 end
 
-local function ground(x, z)
-	local hit = workspace:Raycast(Vector3.new(x, 900, z), Vector3.new(0, -1100, 0))
-	return hit
-end
-
--- clear spot for a footprint (w across, d deep) at (x, z) facing dir: every probe lands on terrain grass
-local function grassSpot(x, z, right, w, d)
-	local fwd = Vector3.new(-right.Z, 0, right.X)
-	local y = -math.huge
-	for _, a in { -0.5, 0, 0.5 } do
-		for _, b in { -0.5, 0.5 } do
-			local q = Vector3.new(x, 0, z) + right * (a * w) + fwd * (b * d)
-			local hit = ground(q.X, q.Z)
-			if not hit or not hit.Instance:IsA("Terrain") or hit.Material ~= Enum.Material.Grass then
-				return nil
-			end
-			y = math.max(y, hit.Position.Y)
-		end
-	end
-	return y
-end
-
-local ADS = {
-	{ "LEGENDS MOTORS", "NEW CARS EVERY WEEK", Color3.fromRGB(16, 18, 30), Color3.fromRGB(40, 46, 90), Color3.fromRGB(240, 196, 70) },
-	{ "GOLDEN RIVER BANK", "SAVE MORE, SMILE MORE", Color3.fromRGB(240, 196, 40), Color3.fromRGB(250, 226, 120), Color3.fromRGB(30, 24, 20) },
-	{ "SWAN MOBILE 5G", "FASTEST IN YANGON", Color3.fromRGB(120, 40, 170), Color3.fromRGB(210, 80, 190), Color3.fromRGB(255, 255, 255) },
-	{ "PEACOCK COFFEE MIX", "3 IN 1  -  ALWAYS FRESH", Color3.fromRGB(150, 26, 30), Color3.fromRGB(220, 70, 40), Color3.fromRGB(255, 236, 200) },
-	{ "MINGALAR NOODLES", "HOT  -  SPICY  -  READY", Color3.fromRGB(230, 120, 20), Color3.fromRGB(250, 190, 60), Color3.fromRGB(120, 20, 10) },
-	{ "CITY LEGENDS FM", "99.1  -  DRIVE ALL NIGHT", Color3.fromRGB(10, 70, 140), Color3.fromRGB(30, 160, 210), Color3.fromRGB(255, 255, 255) },
-	{ "LOTUS PAINT", "COLOUR YOUR HOME", Color3.fromRGB(20, 120, 80), Color3.fromRGB(110, 200, 120), Color3.fromRGB(255, 255, 255) },
-	{ "ROYAL TEA HOUSE", "SINCE 1998", Color3.fromRGB(60, 30, 20), Color3.fromRGB(140, 80, 40), Color3.fromRGB(250, 220, 160) },
-}
-
--- one billboard: pole + board + flood bar (3 parts). right = the board's +X in the world, the face looks at the road
-local function billboard(parent, x, y, z, right, ad, n)
-	local W, H, POLE = 36, 12, 20
-	local look = Vector3.new(right.Z, 0, -right.X) -- Front face direction (-Z of the CFrame)
-	local base = CFrame.lookAt(Vector3.new(x, y, z), Vector3.new(x, y, z) + look)
-	local m = Instance.new("Model")
-	m.Name = "Billboard_" .. n
-	part(m, "Pole", Vector3.new(1.6, POLE + 1, 1.6), base * CFrame.new(0, (POLE + 1) / 2 - 1, 0.8), Color3.fromRGB(70, 72, 76), Enum.Material.Metal, true)
-	local board = part(m, "Board", Vector3.new(W, H, 0.8), base * CFrame.new(0, POLE + H / 2, 0), Color3.fromRGB(28, 28, 30))
-	face(board, { ad[3], ad[4] }, { { ad[1], 0.5, ad[5] }, { ad[2], 0.24, ad[5], Enum.Font.GothamBold } }, 16)
-	local bar = part(m, "Flood", Vector3.new(W - 2, 0.5, 0.5), base * CFrame.new(0, POLE + H + 0.6, -1.2), Color3.fromRGB(255, 244, 222), Enum.Material.Neon)
-	CS:AddTag(bar, "LampGlow")
-	m.Parent = parent
-	return m
-end
-
--- billboards along a road edge: walk a polyline of candidate spots, keep those whose footprint is all grass
--- spots = { {x, z, yawDeg facing the road} }
-function M.billboards(spots)
-	local f = root()
-	local holder = f:FindFirstChild("Billboards") or Instance.new("Folder")
-	holder.Name = "Billboards"
-	holder.Parent = f
-	local made, skipped = 0, 0
-	for i, s in spots do
-		local yaw = math.rad(s[3])
-		local look = Vector3.new(math.sin(yaw), 0, math.cos(yaw)) -- facing the road
-		local right = Vector3.new(-look.Z, 0, look.X)
-		local y = grassSpot(s[1], s[2], right, 40, 6)
-		if y then
-			made += 1
-			billboard(holder, s[1], y, s[2], right, ADS[(i - 1) % #ADS + 1], i)
-		else
-			skipped += 1
-		end
-	end
-	return made, skipped
-end
+-- (24 Dec 2026) M.billboards and its gradient boards with typed text are gone: owner, "they stand out because its so bad", and
+-- all six stood on a road edge, in a tree or in wires. The new boards: tools/yangon/Billboards2.luau.
 
 -- a flat sign hung off a wall: centre point on the wall face, outward normal (flat), size
 function M.wallSign(name, at, normal, w, h, bg, lines, pps, transparent)

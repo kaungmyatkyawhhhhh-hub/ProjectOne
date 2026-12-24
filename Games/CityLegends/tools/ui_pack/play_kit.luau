@@ -25,7 +25,7 @@ function K.phone()
 			end
 			phone.Size = UDim2.fromOffset(W, H)
 			phone:FindFirstChildOfClass("UIScale").Scale = math.min(cam.X / W, cam.Y / H)
-			for _, c in g:GetChildren() do if c ~= phone and c:IsA("GuiObject") then c.Parent = phone end end
+			for _, c in g:GetChildren() do if c ~= phone and c:IsA("GuiObject") and c.Name ~= "Opening" then c.Parent = phone end end -- (the crate opening fits itself to the screen)
 		end
 	end
 end
