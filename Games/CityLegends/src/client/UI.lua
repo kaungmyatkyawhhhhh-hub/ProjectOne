@@ -201,7 +201,7 @@ local unitsToggle: TextButton
 local gearboxToggle: TextButton
 local speedKmh = false
 -- warning lights under the speedometer
-local LAMP_GREEN = Color3.fromRGB(70, 230, 110)
+local LAMP_GREEN = Color3.fromRGB(104, 200, 120)
 local blinkL: any
 local blinkR: any
 local engineLamp: TextLabel
@@ -218,7 +218,7 @@ local lampButton: any = nil
 local lampMark: TextLabel? = nil
 -- (26 Nov) declared here: the touch controls (built above its body) draw their small buttons with it
 local icon: (kind: string, parent: Instance, size: number, color: Color3?) -> Frame
-local BEAM_BLUE = Color3.fromRGB(80, 160, 255)
+local BEAM_BLUE = Color3.fromRGB(96, 156, 226)
 local settingsPanel: Frame
 local camFxPanel: Frame
 local camFx = { shake = 1, head = 1, blur = true, fov = Config.Camera.Immersive.Fov }
@@ -500,7 +500,7 @@ function UI.buildTouchControls()
 		end
 		if on ~= sprintLit then
 			sprintLit = on
-			Pack.paint(sprintBtn, if on then "blue" else "tile")
+			Pack.paint(sprintBtn, if on then "pick" else "tile")
 		end
 	end
 	local noop = function() end
@@ -544,12 +544,12 @@ function UI.buildTouchControls()
 	drawOn(sr, "right", 40)
 
 	-- right: the pedals, N2O over BRAKE, DRIFT over GAS, the paddles over the dial
-	touchButton(right, "GAS", at(222, 0), UDim2.fromOffset(78, 112), "green", function()
+	touchButton(right, "GAS", at(222, 0), UDim2.fromOffset(78, 112), "tile", function()
 		UI.touch.throttle = 1
 	end, function()
 		UI.touch.throttle = 0
 	end)
-	touchButton(right, "BRAKE", at(130, 0), UDim2.fromOffset(84, 78), "red", function()
+	touchButton(right, "BRAKE", at(130, 0), UDim2.fromOffset(84, 78), "tile", function()
 		UI.touch.brake = 1
 	end, function()
 		UI.touch.brake = 0
@@ -571,7 +571,7 @@ function UI.buildTouchControls()
 	nitroWord.Size = UDim2.new(1, 0, 1, -12)
 	-- the bottle: how much is left (Driving's nitroHud fills it)
 	local _, bottle = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -20, 0, 6), ZIndex = 2, Parent = nitroBtn }, 2)
-	bottle.UIGradient.Color = ColorSequence.new(Color3.fromRGB(150, 220, 255), Color3.fromRGB(60, 130, 255))
+	bottle.UIGradient.Color = ColorSequence.new(Color3.fromRGB(190, 214, 232), Color3.fromRGB(104, 152, 196))
 	bottle.ZIndex = 3
 	UI.nitroFill = bottle
 	nitroBtn.Visible = false
@@ -1219,22 +1219,22 @@ local function buildSideButtons()
 		end)
 		return b
 	end
-	tile("cars", "Cars", 1, "blue", function()
+	tile("cars", "Cars", 1, "tile", function()
 		if UI.onGarageButton then
 			UI.onGarageButton()
 		end
 	end)
-	tile("jobs", "Jobs", 2, "cyan", function()
+	tile("jobs", "Jobs", 2, "tile", function()
 		if UI.onJobsButton then
 			UI.onJobsButton()
 		end
 	end)
-	tile("shop", "Shop", 3, "orange", function()
+	tile("shop", "Shop", 3, "tile", function()
 		if UI.onShopButton then
 			UI.onShopButton()
 		end
 	end)
-	tile("menu", "Menu", 4, "grey", function()
+	tile("menu", "Menu", 4, "tile", function()
 		if UI.onMenuButton then
 			UI.onMenuButton()
 		else
@@ -2406,7 +2406,7 @@ function UI.setFuel(share: number?, electric: boolean?)
 	local low = share <= Config.Fuel.Low
 	local fill = fuelFill :: Frame
 	fill.Size = UDim2.fromScale(math.clamp(share, 0, 1), 1)
-	fill.BackgroundColor3 = if low then Pack.RED elseif share <= 0.35 then Pack.GOLD else LAMP_GREEN
+	fill.BackgroundColor3 = if low then Pack.RED elseif share <= 0.35 then Pack.GOLD else Pack.WHITE
 	if electric ~= fuelBattery then
 		fuelBattery = electric
 		Pack.setIcon(fuelIcon, if electric then "bolt" else "fuel")

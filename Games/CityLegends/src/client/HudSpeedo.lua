@@ -23,7 +23,7 @@ local HudSpeedo = {}
 local SPEED = Color3.fromRGB(228, 232, 242)
 local RED = Color3.fromRGB(255, 112, 120) -- the numbers in the red zone
 local RED_FILL = Color3.fromRGB(196, 38, 51)
-local GREY = Color3.fromRGB(160, 168, 186)
+local GREY = Color3.fromRGB(162, 168, 176)
 
 ---------------------------------------------------------------------
 -- State

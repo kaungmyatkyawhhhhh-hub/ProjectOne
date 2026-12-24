@@ -198,8 +198,8 @@ def icons(I=I):
 def dial():
     pt = lambda a, r: (100 + r * math.cos(math.radians(a)), 100 + r * math.sin(math.radians(a)))
     arc = lambda a, b, c, w: '<path d="M%.2f %.2fA82 82 0 %d 1 %.2f %.2f" fill=none stroke="%s" stroke-width=%s />' % (*pt(a, 82), int(b - a > 180), *pt(b, 82), c, w)
-    head = '<svg width=512 height=512 viewBox="-4 -4 208 208" style="display:block"><defs><linearGradient id=d x2=0 y2=1><stop stop-color="#3a4054"/><stop offset=.55 stop-color="#1c202c"/><stop offset=1 stop-color="#0f1118"/></linearGradient><linearGradient id=y x2=0 y2=1><stop stop-color="#ffe58c"/><stop offset=1 stop-color="#ee8f0c"/></linearGradient></defs>'
-    shoot("ui_dial_face.png", 512, 512, head + '<circle cx=100 cy=100 r=99 fill="url(#d)" stroke="%s" stroke-width=5 />' % INK + arc(138, 402, INK, 17) + arc(140, 400, "#454d63", 11) + "</svg>")
+    head = '<svg width=512 height=512 viewBox="-4 -4 208 208" style="display:block"><defs><linearGradient id=d x2=0 y2=1><stop stop-color="#33363c"/><stop offset=.55 stop-color="#1c1e22"/><stop offset=1 stop-color="#101113"/></linearGradient><linearGradient id=y x2=0 y2=1><stop stop-color="#f6f8fa"/><stop offset=1 stop-color="#a9b1b9"/></linearGradient></defs>'
+    shoot("ui_dial_face.png", 512, 512, head + '<circle cx=100 cy=100 r=99 fill="url(#d)" stroke="%s" stroke-width=5 />' % INK + arc(138, 402, INK, 17) + arc(140, 400, "#43474e", 11) + "</svg>")
     # (the coloured arcs are cut by the game: transparent everywhere else, same colour to the edge)
     for name, col, rgb in (("gold", "url(#y)", None), ("red", "#c42633", (196, 38, 51))):
         shoot("ui_dial_%s.png" % name, 512, 512, head + arc(140, 400, col, 11) + "</svg>")

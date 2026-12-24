@@ -102,7 +102,7 @@ local function showStarter()
 	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8 * q), Size = UDim2.fromOffset(150 * q, 38 * q), ZIndex = 21, Parent = c })
 	priceOf(it, price, "BUY")
 	local close: any = new("TextButton", { Name = "Close", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10 * q, 0, -10 * q), Size = UDim2.fromOffset(44 * q, 44 * q), ZIndex = 22, Parent = c })
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Rotation = 4, Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
 	local function gone(closed: boolean)
 		if card ~= c then
 			return

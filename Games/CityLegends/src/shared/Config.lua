@@ -634,11 +634,11 @@ Config.Theme = {
 	Stroke = Color3.fromRGB(70, 75, 90),
 	Text = Color3.fromRGB(242, 243, 247),
 	SubText = Color3.fromRGB(150, 155, 170),
-	Accent = Color3.fromRGB(255, 201, 63),
-	Accent2 = Color3.fromRGB(255, 186, 64),
-	Money = Color3.fromRGB(96, 228, 146),
-	Warning = Color3.fromRGB(255, 184, 0),
-	Danger = Color3.fromRGB(255, 72, 72),
+	Accent = Color3.fromRGB(236, 240, 244),
+	Accent2 = Color3.fromRGB(196, 203, 210),
+	Money = Color3.fromRGB(134, 214, 136),
+	Warning = Color3.fromRGB(232, 178, 80),
+	Danger = Color3.fromRGB(222, 84, 78),
 }
 
 ---------------------------------------------------------------------

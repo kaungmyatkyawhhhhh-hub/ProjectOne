@@ -128,8 +128,8 @@ PackKit.FONT = Font.new(FACE, Enum.FontWeight.Bold)
 PackKit.FONT_BOLD = Font.new(FACE, Enum.FontWeight.SemiBold)
 PackKit.FONT_WIDE = Font.new("rbxasset://fonts/families/BuilderExtended.json", Enum.FontWeight.Bold) -- (the dial's speed, plates)
 local TEXT = 1 -- Roblox TextSize for one px of the drawings (measured 24 Dec: Montserrat Heavy at 50 is as wide as Builder Sans at 60)
-local LINE = 0.04 -- the letters' dark line, of their size (only so they read over the street)
-local FAINT = 0.5 -- how see-through that line is
+local LINE = 0.07 -- the letters' dark line, of their size (only so they read over the street)
+local FAINT = 0.25 -- how see-through that line is
 
 -- the sheet: x, y, width, height, the part that stretches (printed by tools/ui_pack/glass_art.py)
 local SHEET_K = 8 -- the outline as drawn in the sheet
