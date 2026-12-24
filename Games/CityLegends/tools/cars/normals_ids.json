@@ -1,0 +1,4 @@
+{
+"note": "24 Dec 2026: old paint mesh id -> same mesh with clean normals (tools/cars/CarNormals.luau). Undo: CN.swap(part, old id).",
+"ids": {}
+}
