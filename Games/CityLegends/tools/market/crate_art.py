@@ -16,11 +16,13 @@ def put(name, im):
 for n in ('Basic', 'Premium', 'Skyfreight'):
     im = Image.open(f'{SRC}/{n}.png').convert('RGBA'); a = np.asarray(im)[..., 3]
     ys, xs = np.where(a > 200); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()                # the container itself ...
-    b = np.asarray(im).astype(float); fade = np.ones(a.shape)
-    m = 60; X, Y = np.arange(a.shape[1]), np.arange(a.shape[0])                                         # ... and its shadow, running out softly
-    fx = np.clip(np.minimum(X - (x0 - m), (x1 + m) - X) / m, 0, 1); fy = np.clip(((y1 + 40) - Y) / 40, 0, 1)
-    b[..., 3] *= np.where(a > 200, 1, fx[None] * fy[:, None])
-    put(n, Image.fromarray(b.astype('uint8')).crop((x0 - 34, y0 - 6, x1 + 34, y1 + 34)))
+    b = np.asarray(im).astype(float); m = 48                                                            # ... and its shadow, gone m px from it
+    Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    far = np.hypot(np.maximum(0, np.maximum(x0 - X, X - x1)), np.maximum(0, np.maximum(y0 - Y, Y - y1))) / m
+    k = np.clip(1 - far, 0, 1); b[..., 3] *= np.where(a > 200, 1, k * k * (3 - 2 * k))
+    im = Image.fromarray(b.astype('uint8')).crop((x0 - m, y0 - 4, x1 + m, y1 + m))
+    # (24 Dec, seen in the game: the shadow was cut at the picture's border) at least 6 % of the cell is empty on every side
+    x, y, w, h = AT[n]; im.thumbnail((int(w * .87), int(h * .87)), Image.LANCZOS); sheet.paste(im, (x + (w - im.width) // 2, y + (h - im.height) // 2))
 car = np.asarray(Image.open(HERE + '/../../build/shop_cars/r34_b.png').convert('RGBA')).astype(float)
 lum = car[..., :3].max(-1) / 255; k = np.clip(lum - .42, 0, 1) ** 1.6 * 1.5
 out = np.zeros_like(car); out[..., 0] = 9 + 70 * k; out[..., 1] = 10 + 74 * k; out[..., 2] = 15 + 86 * k; out[..., 3] = car[..., 3]
@@ -42,4 +44,8 @@ def cloud(u, v):
 soft('Dust', cloud)
 soft('Spark', lambda u, v: np.clip(1 - np.abs(u), 0, 1) ** .8 * np.exp(-(v / .34) ** 2))
 sheet.save(HERE + '/crates_sheet.png', optimize=True); print('crates_sheet.png', os.path.getsize(HERE + '/crates_sheet.png'))
+for n, (x, y, w, h) in AT.items():                                                                 # no soft picture may end at its border
+    e = np.asarray(sheet)[y:y + h, x:x + w, 3]; rim = max(e[:1].max(), e[-1:].max(), e[:, :1].max(), e[:, -1:].max())
+    ys, xs = np.where(e > 1); gap = min(xs.min() / w, 1 - (xs.max() + 1) / w, ys.min() / h, 1 - (ys.max() + 1) / h)
+    print(f'{n}: alpha at the border {rim}, empty round it {gap:.1%}'); assert rim <= 1 and (gap >= .06 or n not in ('Basic', 'Premium', 'Skyfreight'))
 print('CrateArt.at:', ', '.join(f'{k} = {{ {", ".join(map(str, v))} }}' for k, v in AT.items()))

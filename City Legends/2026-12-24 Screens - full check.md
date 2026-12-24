@@ -7,7 +7,7 @@ Goal: every window, card and message a player can open looks like one game, is s
 ## What changed
 - One dark window style with thick black outlines, one colour per window: rewards and goals cyan, houses and garage green, plates and chauffeur blue, fuel / charger / service grey, market orange.
 - Green = buy, yes, claim. Red = X, no, remove, sell a house. Blue outline = picked. Gold only for legendary wins, chests, medals and crates; money is green.
-- 97 + 5 new texts and 5 better Burmese texts (`build/swarm/screens_needs.md`; the last 5 new and 2 changed wait for `Strings.lua`).
+- 97 + 5 new texts and 5 better Burmese texts (`build/swarm/screens_needs.md`; all of them are in `Strings.lua`).
 - No button does anything else than before: no price, remote or server code changed.
 
 ## Before and after (phone, 812x375)
@@ -22,6 +22,7 @@ Small phone (667x375), before and after:
 | Loot card (bank) | the green arrow crossed its words; on a small phone the card lay over the MENU tile; Burmese line 8.7 px | arrow lower, card moves right on a small phone, shorter Burmese |
 | Job bar + shift card | both asked "still on shift?" | the bar says "Off duty", the card asks |
 | Guide pill | a long "Next goal" ran under the X on a small phone | the words shrink a little more |
+| GOALS, path | the money covered the count ("3 / 9") | each has its own room |
 | 2x link (offers) | the script stopped with an error on a phone (a width limit lower than its minimum) | fixed width, no error |
 | Car market | own old style (purple, plain boxes), tiny BUY | kit look, big green BUY, hold 0.7 s for a lowball as before |
 | Car market, small phone | long car names ran into the price | wider list, name has its own room |
@@ -41,7 +42,7 @@ Kit = drawn with `PackKit`. Seen = I looked at a picture of the final version. "
 |---|---|---|---|---|---|
 | REWARDS: daily, gifts, levels, friends, codes, property, achievements, spin, super spin, odds | `RewardsClient` `Pack.open` 800 | Legends Rewards building, HUD rewards card, menu | yes | yes | none |
 | Rewards ready card on the HUD | `RewardsClient` | by itself when something is ready | yes | yes | none |
-| GOALS: path, daily, streak | `GoalsClient` 286 | GOALS in the menu, HUD tracker | yes | yes | none |
+| GOALS: path, daily, streak (+ GG QUEST, event over since 23 Nov) | `GoalsClient` 286 | GOALS in the menu, HUD tracker | yes | yes | none |
 | HOUSES catalogue, CLAIM LOT, YOUR HOUSE, house menu, ROOMMATES, DOORBELL | `HousingClient` 205, 255 | Legends Realty, a FOR SALE sign, your mailbox, a visitor who rings at your mailbox | yes | yes | 303 (shade on the 3D preview) |
 | GARAGE (which car stands where) | `HouseClient` 159 | the garage panel in your house | yes | yes | 191 (outline of the kit row) |
 | NUMBER PLATES | `PlateClient` 92 | Plate Office counter, PLATES in the car menu | yes | yes | none |
@@ -85,9 +86,10 @@ A line in "draws itself" is not always a fault: the map, the dial and the 3D pre
 - **Studio and a real phone:** Studio belonged to the main session and was not free. The preview draws the same code but guesses letter widths, and real 3D views (cars, houses) are empty in it.
 - **Touch and motion:** pictures stand still; presses, the hold-to-lowball and the sounds were not tried.
 - **1280x720 in Burmese:** not drawn (1600x900 in Burmese and 1280x720 in English were, and both are clean).
+- **GG QUEST tab:** with four tabs the GOALS bar is too tight in Burmese (8.7 px, and on a 667-wide phone the first tab touches the title). Left alone: the event ended on 23 Nov, so players never see it. Fix it before the next event uses that tab.
 - **The main session's screens** above, signs in the 3D map, and the penthouse TV.
 - **Longest car name** (Velocité Noir Éclair Super Sport) is 8.7 px in the market on a 667-wide phone. The market is off for players.
 
 ## Do next
-1. Copy the 19 files into Studio, `PackKit` and `UIStyle` first, then the open lines in `build/swarm/screens_needs.md` section 0.
+1. Copy the 19 files into Studio, `PackKit` and `UIStyle` first; `Strings.lua`, `UI.lua` and `server/Houses.lua` carry the rest.
 2. Play once on a phone: rewards, houses, plates, fuel, a delivery job, the bank loot card. Look for cut words.
