@@ -45,7 +45,8 @@ local function buildCard(): Frame
 		fill.ZIndex = 22
 		pips[i] = fill
 	end
-	local bailButton, word = Pack.button("green", "", 14, { Name = "Bail", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -7), Size = UDim2.fromOffset(152, 32), ZIndex = 21, Parent = tile })
+	local bailButton, word = Pack.button("green", "", 14, { Name = "Bail", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -7), Size = UDim2.fromOffset(166, 33), ZIndex = 21, Parent = tile })
+	Pack.paint(bailButton, "green", 2.5)
 	bailText = word
 	local asking = false
 	bailButton.Activated:Connect(function()

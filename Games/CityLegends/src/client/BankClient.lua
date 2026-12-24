@@ -43,7 +43,7 @@ function BankClient.init()
 	-- (24 Dec, the Myanmar City look) the same tile as the daily streak: bag, cash, how far. Under the police bar and
 	-- scaled like it (client/Police.lua: stars, clock and catch bar take the top 92)
 	local top = Pack.scaled({ Name = "Top", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(340, 140), Parent = gui }, if UI.isTouch then 1 else 1.7)
-	local card = Pack.piece("tile", 2.5, { Name = "Loot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 97), Size = UDim2.fromOffset(204, 36), Visible = false, Parent = top })
+	local card = Pack.piece("tile", 2.5, { Name = "Loot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 104), Size = UDim2.fromOffset(236, 36), Visible = false, Parent = top })
 	Pack.icon("bag", 27, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.46, 0), ZIndex = 2, Parent = card })
 	local loot = Pack.text("", 15, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 2), Size = UDim2.new(1, -56, 0, 18), ZIndex = 2, Parent = card })
 	local hint = Pack.text("", 10.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 18), Size = UDim2.new(1, -46, 0, 14), ZIndex = 2, Parent = card })
