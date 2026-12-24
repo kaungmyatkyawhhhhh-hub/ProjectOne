@@ -223,7 +223,7 @@ local function buildStreak(body: Frame): () -> ()
 	for d = 1, 7 do
 		local reward = s.rewards[d]
 		local isNext, past, car = d == s.day, d < s.day, reward == "car"
-		local c = Pack.card(Pack.LOOK[if past then "green" elseif isNext then "gold" elseif car then "red" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
+		local c = Pack.card(Pack.LOOK[if past then "green" elseif car then "gold" elseif isNext then "cyan" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
 		Pack.text("DAY " .. d, q(28, 15), q(7, 4), { Position = UDim2.fromOffset(0, q(18, 8)), Size = UDim2.new(1, 0, 0, q(36, 19)), ZIndex = 3, Parent = c })
 		Pack.icon(if car then "cars" else "gift", q(104, 50), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), ImageTransparency = if past then 0.4 else 0, ZIndex = 3, Parent = c })
 		local pay = Pack.text(if past then "✓" elseif car then "FREE CAR" else UI.formatCash(reward :: number), q(28, 15), q(7, 4), { TextColor3 = if car and not past then Pack.WHITE else Pack.MONEY, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 8)), Size = UDim2.new(1, -q(16, 8), 0, q(36, 19)), ZIndex = 3, Parent = c })
@@ -303,8 +303,7 @@ function GoalsClient.open(tab: string?)
 	local function show(which: string)
 		screenTab = which
 		for id, b in buttons do
-			Pack.paint(b[1], if id == which then "gold" else "dark")
-			b[2].TextColor3 = if id == which then Pack.ON_GOLD else Pack.WHITE
+			Pack.paint(b[1], if id == which then "tab" else "dark", nil, "cyan")
 		end
 		win.page:ClearAllChildren()
 		ticker = nil

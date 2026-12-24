@@ -9,7 +9,8 @@ for a in sys.argv[1:]:
     log = subprocess.run(['git', 'log', '-25', '--format=%h', '--', f], capture_output=True, text=True).stdout.split()
     for c in log:
         t = subprocess.run(['git', 'show', f'{c}:./{f}'], capture_output=True).stdout.replace(b'\r', b'')
-        if len(t) == int(n):
+        # (a same-length edit already committed is not the base: look further back)
+        if len(t) == int(n) and t != open(f, 'rb').read().replace(b'\r', b''):
             args.append(f'{f}@{c}')
             break
     else:

@@ -1,19 +1,15 @@
 --[[
-	MarketKit (client, 24 Dec 2026): the pieces the NIGHT MARKET and the IMPORT CRATES screens share: the window (gold
-	slanted title, cash, X, foot line), cards, gold / dark buttons, the "?" chance tiles, one 3D car, the container.
-	Layout and sizes: the drawings the owner approved (vault "2026-12-24 Crate shop and dealer - drawings"): phone
-	800 x 366, PC 1360 x 748, scaled to the screen. Outlines, title band, corners, buttons: PackKit's, like the shop
-	(owner, 24 Dec: vault "2026-12-24 Pack tricks GUI - drawings", step 4).
-	  * labels shrink to their box (TextScaled with a top size), so Burmese never runs out of it
+	MarketKit (client, 24 Dec 2026): what the NIGHT MARKET, the IMPORT CRATES and the ODDS share. A thin layer over
+	PackKit: the window, the panels, the buttons, the letters and the motions are PackKit's, so these screens look like
+	the shop. Here: the sizes, the rarity colours, a label that shrinks to its box, a button with two lines, the "?"
+	chance tiles, one 3D car, the crate pictures (CrateArt), and what closes a window.
 	  * nothing runs while no window is open; a window is built when it opens and destroyed when it closes
-	  * phones: the window keeps off the notch (DeviceSafeInsets) and off Roblox's own buttons (TopbarInset)
 	Written without Luau-only grammar, so tools/market/preview.py can draw the screens without Studio.
 ]]
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -27,7 +23,7 @@ local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
-local new, tween = UI.kit.new, UI.kit.tween
+local new = UI.kit.new
 local MarketKit = {}
 
 ---------------------------------------------------------------------
@@ -37,24 +33,18 @@ local function hex(s)
 	return Color3.fromHex(s)
 end
 MarketKit.hex = hex
-local FAMILY = "rbxasset://fonts/families/BuilderSans.json"
-local HEAVY = Font.new(FAMILY, Enum.FontWeight.ExtraBold)
-local BOLD = Font.new(FAMILY, Enum.FontWeight.Bold)
-local MEDIUM = Font.new(FAMILY, Enum.FontWeight.Medium)
-MarketKit.HEAVY, MarketKit.BOLD, MarketKit.MEDIUM = HEAVY, BOLD, MEDIUM
+local HEAVY, BOLD = Pack.FONT, Pack.FONT_BOLD
+MarketKit.HEAVY, MarketKit.BOLD, MarketKit.MEDIUM = HEAVY, BOLD, BOLD
 
-local INK = hex("#07080c")
-local WHITE = hex("#ffffff")
-local GOLD = hex("#ffc24a")
+local INK, WHITE = Pack.INK, Pack.WHITE
+local GOLD = Pack.GOLD
 local GOLD_TEXT = hex("#ffd078")
-local DARK_TEXT = hex("#1c1404")
-local GREY = hex("#aeb5c6")
-local RED = hex("#ff6b6b")
-local GREEN = hex("#62e892")
+local GREY = hex("#c3c9d8")
+local RED = hex("#ff8a8a")
 MarketKit.INK, MarketKit.WHITE, MarketKit.GOLD, MarketKit.GOLD_TEXT = INK, WHITE, GOLD, GOLD_TEXT
-MarketKit.GREY, MarketKit.RED, MarketKit.GREEN = GREY, RED, GREEN
+MarketKit.GREY, MarketKit.RED, MarketKit.GREEN = GREY, RED, Pack.MONEY
 
--- a rarity's edge colour and its text colour
+-- a rarity's colour and its text colour
 MarketKit.RARITY = {
 	Common = { hex("#8d95a3"), hex("#d6dae0") },
 	Uncommon = { hex("#2fae5a"), hex("#7ef0a4") },
@@ -64,17 +54,17 @@ MarketKit.RARITY = {
 	Mythic = { hex("#f0355a"), hex("#ff9aac") },
 	Hypercar = { hex("#22c7e8"), hex("#a4f1ff") },
 }
--- a container's paint: dark, middle, light, stripe, frame, the light behind it
+-- a container: the paint of its walls, the paint of its frame, its card (PackKit.LOOK)
 MarketKit.CRATE = {
-	Basic = { hex("#1d2c3a"), hex("#35506a"), hex("#54789a"), hex("#e8edf3"), hex("#2b4056"), hex("#4f7ea8") },
-	Premium = { hex("#07080b"), hex("#15171e"), hex("#2b2f3b"), hex("#ffc24a"), hex("#d99a26"), hex("#d08a1c") },
-	Skyfreight = { hex("#8a2f00"), hex("#d9560a"), hex("#ff8424"), hex("#1f5fd0"), hex("#a63c04"), hex("#ff7a1c") },
+	Basic = { hex("#5f88ad"), hex("#527899"), "grey" },
+	Premium = { hex("#343947"), hex("#e0a02a"), "amber" },
+	Skyfreight = { hex("#ff8424"), hex("#e05c0c"), "cyan" },
 }
 
--- the sizes: th title, g gap, k outline, p padding, fn name, fs small, sh the "?" car, fo chance, ft its rarity, bh button,
--- fb button text, ff foot, iw picture, bw buy button, fp price
-local PHONE = { th = 42, g = 7, k = 2.5, p = 9, fn = 20, fs = 11.5, sh = 14, fo = 15, ft = 10, bh = 44, fb = 15.5, ff = 12, iw = 92, bw = 78, fp = 20, W = 800, H = 366, phone = true }
-local PC = { th = 76, g = 16, k = 4.5, p = 20, fn = 36, fs = 19, sh = 27, fo = 25, ft = 16, bh = 66, fb = 24, ff = 20, iw = 176, bw = 150, fp = 38, W = 1360, H = 748, phone = false }
+-- the sizes: g gap, p padding, fn name, fs small, sh the "?", fo chance, ft its rarity, bh button, fb button text, ff foot,
+-- iw picture, bw buy button, fp price
+local PHONE = { g = 7, p = 9, fn = 20, fs = 11.5, sh = 14, fo = 15, ft = 10, bh = 42, fb = 15.5, ff = 11.5, iw = 88, bw = 80, fp = 20, phone = true }
+local PC = { g = 16, p = 20, fn = 38, fs = 21, sh = 28, fo = 27, ft = 18, bh = 74, fb = 27, ff = 21, iw = 176, bw = 160, fp = 38, phone = false }
 
 function MarketKit.money(n)
 	return UI.formatCash(n)
@@ -103,27 +93,6 @@ end
 ---------------------------------------------------------------------
 -- Small pieces
 ---------------------------------------------------------------------
-local function corner(r)
-	return new("UICorner", { CornerRadius = UDim.new(0, r) })
-end
-MarketKit.corner = corner
-
-local function edge(color, thick)
-	return new("UIStroke", { Color = color, Thickness = thick, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-end
-MarketKit.edge = edge
-
-local function down(...)
-	-- top to bottom, evenly
-	local list = { ... }
-	local keys = {}
-	for i, c in ipairs(list) do
-		keys[i] = ColorSequenceKeypoint.new((i - 1) / (#list - 1), c)
-	end
-	return new("UIGradient", { Rotation = 90, Color = ColorSequence.new(keys) })
-end
-MarketKit.down = down
-
 -- a label in the box x, y, w, h (numbers, or UDims in props). It shrinks when the words are too long
 function MarketKit.text(parent, str, size, x, y, w, h, props)
 	local base = {
@@ -133,7 +102,6 @@ function MarketKit.text(parent, str, size, x, y, w, h, props)
 		Text = str,
 		FontFace = BOLD,
 		TextColor3 = WHITE,
-		TextScaled = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = parent,
 	}
@@ -144,94 +112,59 @@ function MarketKit.text(parent, str, size, x, y, w, h, props)
 	end
 	local l = new("TextLabel", base)
 	-- (`size` is the drawing's px: Roblox needs 1.2 of it for letters that tall)
-	Pack.fit(l, math.max(8, math.floor(size * 1.2 + 0.5)))
-	if base.FontFace == HEAVY and base.TextColor3 ~= DARK_TEXT then
-		new("UIStroke", { Color = INK, Thickness = math.max(1, size * 0.1), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
+	Pack.fit(l, math.max(8, Pack.textSize(size)))
+	if base.FontFace == HEAVY then
+		new("UIStroke", { Color = INK, Thickness = math.max(1, size * 0.115), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
 	end
 	return l
 end
 local text = MarketKit.text
 
--- a card's colours from one colour: dark, lighter at the top, soft rays
+-- a card's colours from one colour (PackKit.LOOK's four values)
 function MarketKit.look(color)
-	return { color:Lerp(hex("#10131c"), 0.62), color:Lerp(hex("#0b0d14"), 0.9), color:Lerp(WHITE, 0.45), 0.86 }
+	return { color:Lerp(INK, 0.22), color:Lerp(INK, 0.68), color:Lerp(WHITE, 0.6), 0.88 }
 end
+-- the plain dark card
+local DARK_LOOK = { hex("#2b3142"), hex("#191c27"), WHITE, 1 }
 
--- look: MarketKit.look(...), or nil = the plain dark one. best = a gold line inside the outline
+-- look: a colour's MarketKit.look(...), a name in PackKit.LOOK, or nil = the plain dark one. best = the one that counts: a gold
+-- outline with a soft glow inside it
 function MarketKit.card(parent, x, y, w, h, v, best, look)
-	local f = new("Frame", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent })
-	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = WHITE, BorderSizePixel = 0, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), Parent = f })
-	if look then
-		down(look[1], look[2]).Parent = bg
-		-- (square: the rays stay round in a wide card)
-		local d = math.max(w, h) * 1.7
-		Pack.piece("rays", nil, { ImageColor3 = look[3], ImageTransparency = look[4], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(d, d), Parent = bg })
-	else
-		down(hex("#262b3a"), hex("#161922"), hex("#0e1017")).Parent = bg
+	if type(look) == "string" then
+		look = Pack.LOOK[look]
 	end
-	Pack.piece("edge", v.k, { Name = "Edge", Size = UDim2.fromScale(1, 1), Parent = f })
+	local f = Pack.card(look or DARK_LOOK, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent })
 	if best then
-		local n = v.k
-		local line = new("Frame", { Name = "Best", BackgroundTransparency = 1, Position = UDim2.fromOffset(n * 1.6, n * 1.6), Size = UDim2.new(1, -n * 3.2, 1, -n * 3.2), Parent = f })
-		new("UIStroke", { Color = GOLD, Thickness = n * 0.8, LineJoinMode = Enum.LineJoinMode.Miter, Parent = line })
+		new("Frame", { Name = "Glow", BackgroundColor3 = GOLD, BackgroundTransparency = 0.86, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = f }, {
+			new("UIStroke", { Color = GOLD, Thickness = Pack.K * 0.9, LineJoinMode = Enum.LineJoinMode.Miter }),
+		})
 	end
 	return f
 end
 
--- rays round the point x, y (the opening's result page; a card has its own)
-function MarketKit.rays(parent, color, x, y, size)
-	return Pack.piece("rays", nil, { ImageColor3 = color, ImageTransparency = 0.72, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), Parent = parent })
-end
-
--- soft light in a card: a band of colour that fades to both ends (no picture needed)
-function MarketKit.glow(parent, color, x, y, w, h, across)
-	local rotation = 90
-	if across then
-		rotation = 0
-	end
-	return new("Frame", { BackgroundColor3 = color, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent }, {
-		new("UIGradient", {
-			Rotation = rotation,
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.72), NumberSequenceKeypoint.new(1, 1) }),
-		}),
-	})
-end
-
--- a button with a big line and a small line. kind: "gold", "dark" (gold words), "plain" (white words), "off", "red"
+-- a button with a big line and a small line. kind: "gold" (the one to press, green), "pick" (the window's colour), "dark" /
+-- "plain" (dark, white words), "off" (dark, grey words), "red"
+local STYLE = { gold = "go", pick = "pick", dark = "dark", plain = "dark", off = "dark", red = "red" }
 function MarketKit.button(parent, x, y, w, h, v, kind, big, small, onPress)
-	local b = Pack.piece("dark", v.k, {
+	local b, bigL = Pack.button("dark", "", v.fb, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(x + w / 2, y + h / 2),
 		Size = UDim2.fromOffset(w, h),
+		ZIndex = 3,
 		Parent = parent,
-	}, "ImageButton")
-	b.Name = "Button"
-	-- (its words have no outline: they stand on the button's own colour)
-	local bigL = text(b, "", v.fb, 5, 0, w - 10, h, { TextXAlignment = Enum.TextXAlignment.Center })
-	bigL.FontFace = HEAVY
-	local smallL = text(b, "", v.fb * 0.76, 5, h * 0.5, w - 10, h * 0.36, { TextXAlignment = Enum.TextXAlignment.Center })
+	})
+	Pack.fit(bigL, Pack.textSize(v.fb), 8)
+	local smallL = text(b, "", v.fb * 0.76, 5, h * 0.52, w - 10, h * 0.34, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 	local out = { b = b, big = bigL, small = smallL, kind = nil }
 	function out.set(newKind, newBig, newSmall)
 		if newKind and newKind ~= out.kind then
 			out.kind = newKind
-			local ink, ink2 = DARK_TEXT, DARK_TEXT
-			if newKind == "gold" then
-				Pack.paint(b, "gold", v.k)
-			elseif newKind == "red" then
-				Pack.paint(b, "red", v.k)
-				ink, ink2 = WHITE, WHITE
-			else
-				Pack.paint(b, "dark", v.k)
-				if newKind == "dark" then
-					ink, ink2 = GOLD_TEXT, WHITE
-				elseif newKind == "plain" then
-					ink, ink2 = WHITE, WHITE
-				else
-					ink, ink2 = hex("#a2a9ba"), hex("#a2a9ba")
-				end
+			Pack.paint(b, STYLE[newKind])
+			local ink = WHITE
+			if newKind == "off" then
+				ink = hex("#a2a9ba")
 			end
-			bigL.TextColor3 = ink
-			smallL.TextColor3 = ink2
+			bigL.TextColor3, smallL.TextColor3 = ink, ink
 		end
 		if newBig then
 			bigL.Text = newBig
@@ -241,7 +174,7 @@ function MarketKit.button(parent, x, y, w, h, v, kind, big, small, onPress)
 			smallL.Visible = newSmall ~= ""
 			if newSmall == "" then
 				bigL.Position = UDim2.fromOffset(5, h * 0.12)
-				bigL.Size = UDim2.fromOffset(w - 10, h * 0.72)
+				bigL.Size = UDim2.fromOffset(w - 10, h * 0.7)
 			else
 				bigL.Position = UDim2.fromOffset(5, h * 0.09)
 				bigL.Size = UDim2.fromOffset(w - 10, h * 0.44)
@@ -262,30 +195,25 @@ function MarketKit.button(parent, x, y, w, h, v, kind, big, small, onPress)
 	return out
 end
 
--- a piece of the crate sheet
-local function sheetPicture(parent, name, x, y, w, h, color)
+-- a piece of the crate sheet (CrateArt.at): its middle, size and colour in props
+function MarketKit.art(name, props)
 	local at = CrateArt.at[name]
-	return new("ImageLabel", {
+	local p = {
+		Name = name,
 		BackgroundTransparency = 1,
 		Image = CrateArt.sheet,
-		ImageColor3 = color or WHITE,
 		ImageRectOffset = Vector2.new(at[1], at[2]),
 		ImageRectSize = Vector2.new(at[3], at[4]),
-		ScaleType = Enum.ScaleType.Fit,
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(w, h),
-		Parent = parent,
-	})
+	}
+	for k, val in pairs(props) do
+		p[k] = val
+	end
+	return new("ImageLabel", p)
 end
 
--- the dark shape of a car: nobody knows yet which one it is
+-- a car in the dark: nobody knows yet which one it is
 function MarketKit.darkCar(parent, x, y, w, h)
-	if CrateArt.sheet ~= "" then
-		return sheetPicture(parent, "Car", x, y, w, h, INK)
-	end
-	local box = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent })
-	UI.kit.icon("car", box, math.min(w, h * 1.9), INK)
-	return box
+	return MarketKit.art("Car", { ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
 end
 
 -- one chance: a dark car with a "?", the chance, the rarity's name
@@ -295,27 +223,34 @@ function MarketKit.oddsTile(parent, x, y, w, h, v, rarity, chance, small)
 	if small then
 		k = 0.87
 	end
-	local f = new("Frame", { BackgroundColor3 = WHITE, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent }, {
-		down(c[1]:Lerp(hex("#0c0e16"), 0.2), c[1]:Lerp(hex("#0c0e16"), 0.68)),
-	})
-	Pack.piece("edge", v.k * 0.8, { Name = "Edge", Size = UDim2.fromScale(1, 1), Parent = f })
-	local carH = v.sh * 1.3
-	MarketKit.darkCar(f, w * 0.05, h * 0.05, w * 0.9, carH)
-	text(f, "?", v.sh * 0.95, 0, h * 0.04, w, carH, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
-	text(f, string.format("%g%%", chance), v.fo * k, 2, h * 0.4, w - 4, h * 0.32, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center })
-	text(f, MarketKit.rarityName(rarity), v.ft * k, 2, h * 0.69, w - 4, h * 0.27, { TextColor3 = c[2], TextXAlignment = Enum.TextXAlignment.Center })
+	local f = Pack.card(MarketKit.look(c[1]), { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+	MarketKit.darkCar(f, w * 0.06, h * 0.03, w * 0.88, h * 0.44)
+	text(f, "?", v.sh, 0, h * 0.05, w, h * 0.38, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
+	text(f, string.format("%g%%", chance), v.fo * k, 2, h * 0.44, w - 4, h * 0.29, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
+	text(f, MarketKit.rarityName(rarity), v.ft * k, 3, h * 0.71, w - 6, h * 0.24, { TextColor3 = c[2]:Lerp(WHITE, 0.4), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 	return f
 end
 
--- an outlined bar with a gold fill
+-- an outlined bar that fills to its share
 function MarketKit.bar(parent, x, y, w, h, v, share)
-	local _, fill = Pack.bar({ Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent }, v.k * 0.8)
-	fill.Size = UDim2.fromScale(share, 1)
+	local _, fill = Pack.bar({ Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent }, Pack.K * 0.8)
+	Pack.fill(fill, share)
 end
 
 -- an icon that is a white picture, tinted
 function MarketKit.picture(parent, id, x, y, w, h, color)
-	return new("ImageLabel", { BackgroundTransparency = 1, Image = id, ImageColor3 = color or WHITE, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent })
+	return new("ImageLabel", { BackgroundTransparency = 1, Image = id, ImageColor3 = color or WHITE, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+end
+
+-- a car of the game as a light model, standing on y 0 with its nose to -Z (nil when it can't be made). It takes a moment
+function MarketKit.carModel(id)
+	local ok, m = pcall(CarBuilder.build, Cars.get(id), { anchored = true, interior = false, lite = true })
+	if not ok or not m then
+		return nil
+	end
+	pcall(CarSkin.apply, m, true, true)
+	m:PivotTo(CFrame.new(0, (m:GetAttribute("Height") or 4) / 2, 0))
+	return m
 end
 
 -- the one 3D car (the caller never shows two). It is made a frame later, so the window is there at once
@@ -327,6 +262,7 @@ function MarketKit.car(parent, id, x, y, w, h)
 		Ambient = Color3.fromRGB(170, 170, 180),
 		LightColor = Color3.fromRGB(255, 250, 240),
 		LightDirection = Vector3.new(-0.5, -1, 0.4),
+		ZIndex = 3,
 		Parent = parent,
 	})
 	task.spawn(function()
@@ -334,18 +270,16 @@ function MarketKit.car(parent, id, x, y, w, h)
 		if not vp.Parent then
 			return
 		end
-		local ok, m = pcall(CarBuilder.build, Cars.get(id), { anchored = true, interior = false, lite = true })
-		if not ok or not m then
+		local m = MarketKit.carModel(id)
+		if not m then
 			return
 		end
-		pcall(CarSkin.apply, m, true, true)
 		if not vp.Parent then
 			m:Destroy()
 			return
 		end
 		local tall = m:GetAttribute("Height") or 4
 		local long = m:GetAttribute("Length") or 14
-		m:PivotTo(CFrame.new(0, tall / 2, 0))
 		m.Parent = vp
 		-- far enough for the whole car in a wide or a narrow box
 		local cam = new("Camera", { FieldOfView = 30, Parent = vp })
@@ -356,79 +290,32 @@ function MarketKit.car(parent, id, x, y, w, h)
 	return vp
 end
 
----------------------------------------------------------------------
--- The container
----------------------------------------------------------------------
--- the front of a container, from flat pieces: a frame and two doors with ribs, rods, a stripe. Returns the holder and
--- the two doors (each turns on its outer side by getting narrow: CrateOpening)
-function MarketKit.container(parent, crate, x, y, w, h)
-	local c = MarketKit.CRATE[crate]
-	local t = math.max(3, w * 0.03)
-	local f = new("Frame", { BackgroundColor3 = c[5], BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Parent = parent }, { corner(t * 0.7), edge(INK, 2) })
-	local inside = new("Frame", { Name = "Inside", BackgroundColor3 = hex("#05060a"), BorderSizePixel = 0, Position = UDim2.fromOffset(t, t), Size = UDim2.fromOffset(w - 2 * t, h - 2 * t), ClipsDescendants = true, Parent = f })
-	local doors = {}
-	local dw, dh = (w - 2 * t) / 2, h - 2 * t
-	for side = 0, 1 do
-		local d = new("Frame", {
-			Name = "Door",
-			BackgroundColor3 = WHITE,
-			BorderSizePixel = 0,
-			AnchorPoint = Vector2.new(side, 0),
-			Position = UDim2.fromScale(side, 0),
-			Size = UDim2.fromScale(0.5, 1),
-			ClipsDescendants = true,
-			ZIndex = 3,
-			Parent = inside,
-		}, { down(c[3], c[2], c[1]) })
-		for i = 1, 5 do
-			new("Frame", { BackgroundColor3 = INK, BackgroundTransparency = 0.72, BorderSizePixel = 0, Position = UDim2.fromScale(i / 6 - 0.02, 0.05), Size = UDim2.fromScale(0.04, 0.9), ZIndex = 3, Parent = d })
-		end
-		new("Frame", { BackgroundColor3 = c[4], BorderSizePixel = 0, Position = UDim2.fromScale(0, 0.62), Size = UDim2.fromScale(1, 0.15), ZIndex = 3, Parent = d })
-		for i = 0, 1 do
-			local at = 0.28 + i * 0.44
-			new("Frame", { BackgroundColor3 = hex("#c9ced8"), BorderSizePixel = 0, Position = UDim2.fromScale(at - 0.015, 0.03), Size = UDim2.new(0.03, 0, 0.94, 0), ZIndex = 4, Parent = d })
-			new("Frame", { BackgroundColor3 = hex("#e8ebf1"), BorderSizePixel = 0, Position = UDim2.fromScale(at - 0.015, 0.5), Size = UDim2.new(0.17, 0, 0.035, 0), ZIndex = 4, Parent = d })
-		end
-		new("Frame", { BackgroundColor3 = INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, AnchorPoint = Vector2.new(1 - side, 0), Position = UDim2.fromScale(1 - side, 0), Size = UDim2.new(0, 1.5, 1, 0), ZIndex = 5, Parent = d })
-		doors[side + 1] = d
-	end
-	return f, doors, inside, dw, dh
-end
-
--- a crate's picture on its card
+-- a crate's picture on its card (a render of our own container: tools/market/container)
 function MarketKit.crate(parent, crate, x, y, w, h)
-	if CrateArt.sheet ~= "" then
-		return sheetPicture(parent, crate, x, y, w, h)
-	end
-	local ch = h * 0.8
-	local cw = math.min(w * 0.8, ch * 1.5)
-	return (MarketKit.container(parent, crate, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch))
+	return MarketKit.art(crate, { ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h / 2), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
 end
 
 ---------------------------------------------------------------------
 -- The window
 ---------------------------------------------------------------------
--- the shop's slanted gold title. It sticks out a little at the top left; its words start at x
-local function titleBand(parent, str, x, v, words)
-	local th, out = v.th, v.k * 1.4
-	local w = x + th * (0.5 + words + 0.55)
-	Pack.piece("slant_band", th / 16, { Name = "Title", Position = UDim2.fromOffset(-out, -out), Size = UDim2.fromOffset(w + out, th + out), Parent = parent })
-	return text(parent, str, th * 0.56, x + th * 0.42, -out * 0.5 + th * 0.1, th * words, th * 0.8, { FontFace = HEAVY, TextColor3 = DARK_TEXT, ZIndex = 3 }), w - x
-end
-
 local openWindow = nil
 
---[[ o = { name, title, words = the title's width in title heights, foot = { lines }, under = a ScreenGui to hide meanwhile,
+--[[ o = { name, title, accent + icon (PackKit's), foot = { lines }, under = a ScreenGui to hide meanwhile,
 	still = function: is the menu of `under` still open? (it is only shown again when it is),
-	clock = true: a box for the time, side = true: room for a button, onClose }
--> win: v (sizes), W, H, root, body (y 0 = under the title; bodyH high), say(text, color), setTitle, cash(n), clockText(long,
-	time), side = { x, w }, close(), back (set it: what Escape does first; returns true when it did something) ]]
+	clock = true: the time in the title bar, side = true: room for a button there, onClose }
+-> win: v (sizes), W, bodyH (the room inside), gui, frame (PackKit's window), scale, body, newBody(), say(text, color),
+	setTitle, cash(n), clockText(time), side = { x, y, w, h } in `frame`, close(), back (set it: what Escape does first;
+	returns true when it did something) ]]
 function MarketKit.window(o)
 	if openWindow then
 		openWindow.close()
 	end
 	local win = { alive = true }
 	openWindow = win
+	local v = PC
+	if Pack.phone then
+		v = PHONE
+	end
 	local gui = new("ScreenGui", {
 		Name = o.name,
 		ResetOnSpawn = false,
@@ -438,120 +325,64 @@ function MarketKit.window(o)
 		ClipToDeviceSafeArea = false,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
-	win.gui = gui
-	local function screen()
-		if RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") then
-			return 812, 375 -- (tools/mobile/phone_preview.luau)
-		end
-		local a = gui.AbsoluteSize
-		if a.X < 10 then
-			a = workspace.CurrentCamera.ViewportSize
-		end
-		return a.X, a.Y
+	-- (the glass beside a phone's notch goes dark too)
+	for side = 0, 1 do
+		new("Frame", { Name = "Dark", BackgroundColor3 = INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, AnchorPoint = Vector2.new(1 - side, 0), Position = UDim2.fromScale(side, 0), Size = UDim2.new(0, 200, 1, 0), Parent = gui })
 	end
-	local sw, sh = screen()
-	local v = PC
-	local W, H = PC.W, PC.H
-	local function scaleFor(w, h)
-		return math.max(0.5, math.min(1.4, w / 1600, h / 900))
-	end
-	if sh < 520 or sw < 1000 then
-		v = PHONE
-		local k = math.min(1, sw / 640, sh / 348)
-		W = math.min(sw / k - 16, PHONE.W)
-		H = math.min(sh / k - 12, PHONE.H)
-		scaleFor = function(w, h)
-			return math.max(0.5, math.min(1, w / (W + 16), h / (H + 12)))
-		end
-		if sw > 860 and sh > 400 then
-			-- (a tablet: the phone layout, bigger)
-			scaleFor = function(w, h)
-				return math.max(0.5, math.min(1.6, w / (W + 40), h / (H + 40)))
-			end
-		end
-	end
-	win.v, win.W, win.H = v, W, H
-
-	-- the dark behind it covers the whole screen, the parts beside the notch too
-	new("Frame", { Name = "Dark", BackgroundColor3 = INK, BackgroundTransparency = 0.28, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), Parent = gui })
-	local root = new("Frame", { Name = "Window", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), Parent = gui })
-	win.root = root
-	local scale = new("UIScale", { Scale = scaleFor(sw, sh), Parent = root })
-	win.conns = {}
-	table.insert(win.conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		scale.Scale = scaleFor(screen())
-	end))
-
-	-- the title row: Roblox's own buttons sit in the top left corner of a phone
-	local th, g = v.th, v.g
-	local left = 0
-	if v.phone then
-		pcall(function()
-			local k = scale.Scale
-			local edgeX = (gui.AbsoluteSize.X - W * k) / 2 + gui.AbsolutePosition.X
-			left = math.max(0, math.min(170, (GuiService.TopbarInset.Min.X - edgeX) / k + 4))
-		end)
-	end
-	local title, bandW = titleBand(root, o.title, left, v, o.words)
-	function win.setTitle(str)
-		title.Text = str
-	end
-
-	-- right to left: X, cash, the clock or a button
-	local d = th * 1.1
-	local close = Pack.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(W + v.k * 1.4, -v.k * 1.4), Size = UDim2.fromOffset(d, d), ZIndex = 4, Parent = root }, "ImageButton")
-	close.Activated:Connect(function()
+	local accentBefore, lastBefore = Pack.ACCENT, Pack.last
+	local pack = Pack.open(gui, o.title, function()
 		Audio.click()
 		win.close()
-	end)
-	local cashW = th * 3.5
-	local cashText = text(root, "", th * 0.46, W - th - g - cashW, th * 0.12, cashW, th * 0.76, { FontFace = HEAVY, TextColor3 = GREEN, TextXAlignment = Enum.TextXAlignment.Right })
+	end, nil, { Accent = o.accent, Icon = o.icon })
+	local frame, page = pack.frame, pack.page
+	local footH = math.floor(v.ff * 1.75)
+	win.v, win.gui, win.frame, win.scale, win.W = v, gui, frame, pack.scale, pack.w
+	win.bodyH = pack.h - footH
+	win.conns = {}
+	function win.setTitle(str)
+		pack.title.Text = str
+	end
+
+	-- in the title bar, right to left: the X, the money, the clock or a button (its places: the shop's)
+	local barH = pack.bar.Size.Y.Offset
+	local right = frame.Size.X.Offset - math.floor(barH * 1.12) - v.g
+	local moneyW = v.fn * 7
+	local cashText = text(frame, "", v.fn * 1.08, right - moneyW, barH * 0.1, moneyW, barH * 0.74, { Name = "Cash", FontFace = HEAVY, TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 })
 	function win.cash(n)
 		cashText.Text = MarketKit.money(n)
 	end
 	win.cash(UI.getCash())
-	local free = W - th - g - cashW - g - (left + bandW) - g
-	local rightEdge = W - th - g - cashW - g
+	local rightEdge = right - moneyW - v.g
+	local free = rightEdge - pack.free
 	if o.clock then
-		local full = free >= th * 5.5
-		local cw = th * 2.7
-		if full then
-			cw = th * 5.6
-		end
-		cw = math.min(cw, free)
-		local l = text(root, "", th * 0.38, rightEdge - cw, th * 0.12, cw, th * 0.76, { FontFace = HEAVY, RichText = true, TextXAlignment = Enum.TextXAlignment.Center })
+		local cw = math.min(free, v.fs * 15)
+		local l = text(frame, "", v.fs * 1.3, rightEdge - cw, barH * 0.1, cw, barH * 0.74, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 })
 		function win.clockText(time)
-			local gold = '<font color="#ffc24a">' .. time .. "</font>"
-			if full then
-				l.Text = S.get("nm.newIn", gold)
+			if cw >= v.fs * 11 then
+				l.Text = S.get("nm.newIn", time)
 			else
-				l.Text = gold
+				l.Text = time
 			end
 		end
 	end
 	if o.side then
-		local w = math.min(free, th * 5.4)
-		win.side = { x = rightEdge - w, w = w }
+		local w = math.min(free, v.bw * 2.6)
+		win.side = { x = rightEdge - w, y = barH * 0.1, w = w, h = barH * 0.74 }
 	end
 
-	-- the foot line, and messages over it
-	local footH = math.floor(v.ff * 2.1)
-	local foot = new("Frame", { Name = "Foot", BackgroundColor3 = WHITE, BorderSizePixel = 0, Position = UDim2.fromOffset(0, H - footH), Size = UDim2.fromOffset(W, footH), Parent = root }, {
-		down(hex("#1c202c"), hex("#0e1017")),
-	})
-	Pack.piece("edge", v.k, { Name = "Edge", Size = UDim2.fromScale(1, 1), Parent = foot })
+	-- the foot line, and messages in its place
+	local foot = new("Frame", { Name = "Foot", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, v.p * 0.35), Size = UDim2.new(1, 0, 0, footH), Parent = page })
 	local footLines = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = foot })
 	local n = #o.foot
 	for i, str in ipairs(o.foot) do
 		text(footLines, str, v.ff, 0, 0, 0, 0, {
-			FontFace = MEDIUM,
-			TextColor3 = hex("#e1e5ee"),
+			TextColor3 = GREY,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.new((i - 1) / n, 6, 0.08, 0),
-			Size = UDim2.new(1 / n, -12, 0.84, 0),
+			Position = UDim2.new((i - 1) / n, 6, 0.1, 0),
+			Size = UDim2.new(1 / n, -12, 0.9, 0),
 		})
 	end
-	local sayText = text(foot, "", v.ff * 1.12, 8, 0, W - 16, footH, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, Visible = false })
+	local sayText = text(foot, "", v.ff * 1.15, 8, 0, pack.w - 16, footH, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, Visible = false })
 	local said = 0
 	function win.say(str, color)
 		if not win.alive then
@@ -566,6 +397,7 @@ function MarketKit.window(o)
 		sayText.TextColor3 = color or WHITE
 		sayText.Visible = true
 		footLines.Visible = false
+		Pack.hop(sayText)
 		task.delay(3.5, function()
 			if win.alive and said == mine then
 				sayText.Visible = false
@@ -574,13 +406,12 @@ function MarketKit.window(o)
 		end)
 	end
 
-	win.bodyY = th + g
-	win.bodyH = H - th - g - footH - g
 	function win.newBody()
 		if win.body then
 			win.body:Destroy()
+			Pack.fresh() -- (another page: its cards come in one after the other too)
 		end
-		win.body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, win.bodyY), Size = UDim2.fromOffset(W, win.bodyH), Parent = root })
+		win.body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Size = UDim2.fromOffset(win.W, win.bodyH), Parent = page })
 		return win.body
 	end
 
@@ -606,6 +437,7 @@ function MarketKit.window(o)
 			c:Disconnect()
 		end
 		gui:Destroy()
+		Pack.ACCENT, Pack.last = accentBefore, lastBefore -- (the menu under it: its picked tabs, its money)
 		-- (the menu under it may be closed by now: then it stays away and no screen is open any more)
 		local there = not (o.under and not o.under.Parent) and not (o.still and not o.still())
 		if under and there then
@@ -639,10 +471,6 @@ function MarketKit.window(o)
 		end
 	end))
 	Audio.ui("Open")
-	if not MarketKit.calm() then
-		root.Position = UDim2.new(0.5, 0, 0.5, 18)
-		tween(root, 0.25, { Position = UDim2.fromScale(0.5, 0.5) })
-	end
 	return win
 end
 

@@ -372,7 +372,8 @@ function NightMarketUI.open(under, still, bought)
 	win = K.window({
 		name = "NightMarket",
 		title = S.get("nm.title"),
-		words = 4.5,
+		accent = "purple",
+		icon = "bag",
 		clock = true,
 		under = under,
 		still = still,

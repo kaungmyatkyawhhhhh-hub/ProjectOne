@@ -88,7 +88,7 @@ local function close()
 	Driving.inputEnabled = true
 end
 
-local function sheet(w: number, h: number, titleText: string, subText: string): (Frame, TextLabel)
+local function sheet(w: number, h: number, titleText: string, subText: string, icon: string): (Frame, TextLabel)
 	close()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CareScreen"
@@ -101,7 +101,7 @@ local function sheet(w: number, h: number, titleText: string, subText: string): 
 	Driving.inputEnabled = false
 	-- (24 Dec) the menu's window round the same card
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local win = Pack.sheet(gui, titleText, subText, w, h, 70, close, { Accent = "blue" })
+	local win = Pack.sheet(gui, titleText, subText, w, h, 70, close, { Accent = "grey", Icon = icon })
 	local card, sub = win.card, win.sub
 	local keys: RBXScriptConnection
 	keys = game:GetService("UserInputService").InputBegan:Connect(function(input)
@@ -127,17 +127,11 @@ end
 -- a name, a number and the kit's bar: green, amber under 60 %, red under 30 %
 local function meter(parent: Instance, y: number, name: string, share: number, right: string?)
 	share = math.clamp(share, 0, 1)
-	local color = if share < 0.3 then Pack.RED elseif share < 0.6 then Theme.Warning else Pack.MONEY
+	local color = if share < 0.3 then "red" elseif share < 0.6 then "gold" else "green"
 	line(name, 13, { TextXAlignment = LEFT, Position = UDim2.fromOffset(0, y), Size = UDim2.new(0.45, 0, 0, 19), Parent = parent })
 	line(right or (math.floor(share * 100 + 0.5) .. "%"), 12.5, { TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.new(0.53, 0, 0, 19), Parent = parent })
-	local bar, fill = Pack.bar({ Position = UDim2.fromOffset(2, y + 21), Size = UDim2.new(1, -4, 0, 9), Parent = parent }, 2.5)
-	local fade = fill:FindFirstChildOfClass("UIGradient")
-	if fade then
-		fade:Destroy() -- (the kit's bar is gold; this one says how good the part is)
-	end
-	fill.BackgroundColor3 = color
-	fill.Size = UDim2.fromScale(share, 1)
-	local _ = bar
+	local _, fill = Pack.bar({ Accent = color, Position = UDim2.fromOffset(2, y + 21), Size = UDim2.new(1, -4, 0, 9), Parent = parent }, 2.5)
+	Pack.fill(fill, share)
 end
 
 local JOBS = { { "oil", "OIL SERVICE" }, { "engine", "ENGINE REPAIR" }, { "tyres", "NEW TYRES" }, { "brakes", "BRAKES" }, { "body", "BODY REPAIR" } }
@@ -145,7 +139,7 @@ local JOBS = { { "oil", "OIL SERVICE" }, { "engine", "ENGINE REPAIR" }, { "tyres
 local openService: () -> ()
 
 local function drawService(st: any)
-	local card, sub = sheet(660, 400, S.Name, st.name .. "  ·  " .. CarCare.milesText(st.miles))
+	local card, sub = sheet(660, 400, S.Name, st.name .. "  ·  " .. CarCare.milesText(st.miles), "engine")
 	sub.Text = st.name .. "  ·  " .. CarCare.milesText(st.miles) .. "  ·  You have " .. money(st.cash)
 	local left = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(0.5, -34, 1, -86), Parent = card })
 	meter(left, 0, "Engine", st.e / 100)
@@ -212,7 +206,7 @@ end
 local function drawFuel(st: any)
 	local unit = if st.electric then "kWh" else "L"
 	local have = math.floor(st.f * st.tank + 0.5)
-	local card = sheet(460, 300, if st.electric then "CHARGER" else "FUEL STATION", st.name)
+	local card = sheet(460, 300, if st.electric then "CHARGER" else "FUEL STATION", st.name, if st.electric then "bolt" else "fuel")
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(1, -40, 1, -86), Parent = card })
 	meter(body, 0, if st.electric then "Battery" else "Tank", st.f, string.format("%d / %d %s", have, st.tank, unit))
 	local price = if st.freeFill then "FREE" else money(st.fill)
@@ -265,7 +259,7 @@ local function drawFuel(st: any)
 end
 
 local function drawRoadside(st: any)
-	local card = sheet(460, 230, "ROADSIDE HELP", if st.electric then "The battery is empty" else "Out of fuel")
+	local card = sheet(460, 230, "ROADSIDE HELP", if st.electric then "The battery is empty" else "Out of fuel", if st.electric then "bolt" else "fuel")
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -92), Parent = card })
 	local can = button((if st.electric then "A QUICK CHARGE   " else "FUEL CAN   ") .. money(F.CanPrice), Theme.Money, { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, Parent = body })
 	local tow = button("TOW TO THE NEAREST STATION   " .. money(F.TowPrice), Theme.PanelLight, { Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 48), TextSize = 15, Parent = body })

@@ -20,10 +20,11 @@ local SkyfreightRules = require(Shared:WaitForChild("SkyfreightRules"))
 local S = require(Shared:WaitForChild("Strings"))
 local CrateOpening = require(script.Parent:WaitForChild("CrateOpening"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local OddsPage = require(script.Parent:WaitForChild("OddsPage"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
-local new = UI.kit.new
+local new, tween = UI.kit.new, UI.kit.tween
 local CrateShopUI = {}
 
 local SKY = "Skyfreight"
@@ -31,6 +32,7 @@ local player = Players.LocalPlayer
 local win = nil
 local state = nil
 local busy = false
+local pictures = {} -- crate -> its picture on the card
 
 local function ask(what, a)
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
@@ -101,6 +103,29 @@ local function showUnseen()
 	end)
 end
 
+-- the crate on the card shakes harder and harder while the server answers
+local function shake(crate)
+	local pic = pictures[crate]
+	if not pic or K.calm() then
+		return
+	end
+	task.spawn(function()
+		local i = 0
+		while busy and pic.Parent do
+			i = i + 1
+			local side = 1
+			if i % 2 == 0 then
+				side = -1
+			end
+			tween(pic, 0.06, { Rotation = side * math.min(3, 0.8 + i * 0.25) }, Enum.EasingStyle.Sine)
+			task.wait(0.07)
+		end
+		if pic.Parent then
+			tween(pic, 0.08, { Rotation = 0 }, Enum.EasingStyle.Sine)
+		end
+	end)
+end
+
 local function open(crate, count)
 	if busy then
 		return
@@ -112,6 +137,7 @@ local function open(crate, count)
 		return
 	end
 	busy = true
+	shake(crate)
 	local r = ask("open", { crate = crate, count = count })
 	busy = false
 	if r and r.state then
@@ -131,10 +157,13 @@ end
 
 -- Skyfreight: the question before Robux is spent. Its chances are on the card behind it
 local function askSky()
-	local v, W, H = win.v, win.W, win.H
-	local layer = new("Frame", { BackgroundColor3 = K.INK, BackgroundTransparency = 0.25, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-W, -H), Size = UDim2.fromOffset(W * 3, H * 3), ZIndex = 15, Parent = win.root })
+	local v = win.v
+	local layer = new("Frame", { BackgroundColor3 = K.INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Active = true, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = win.frame })
 	local cw, ch = v.bw * 5.4, v.bh * 3.6
-	local f = K.card(layer, W + (W - cw) / 2, H + (H - ch) / 2, cw, ch, v, true)
+	local f = K.card(layer, 0, 0, cw, ch, v, true)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(0.5, 0.5)
+	Pack.hop(f)
 	local center = Enum.TextXAlignment.Center
 	K.text(f, S.get("crate.skyAsk", state.sky.robux), v.fn, v.p, v.p, cw - 2 * v.p, v.fn * 1.5, { FontFace = K.HEAVY, TextXAlignment = center })
 	K.text(f, S.get("crate.skyAsk2"), v.fs, v.p, v.p + v.fn * 1.6, cw - 2 * v.p, v.fs * 2.8, { FontFace = K.MEDIUM, TextColor3 = K.GREY, TextXAlignment = center })
@@ -173,57 +202,78 @@ end)
 ---------------------------------------------------------------------
 -- The cards
 ---------------------------------------------------------------------
-local function pityLine(f, crate, y, w)
+-- what is sure about a crate, in words (and how near it is, as a bar): in the box x, y, w. Returns its height
+local function sureLine(f, crate, x, y, w, lines)
 	local v = win.v
 	local rule = ruleOf(crate)
-	local h = v.fs * 1.4
+	local h = v.fs * 1.4 * lines
+	local soft = { RichText = true, TextColor3 = K.hex("#e4e8f1"), TextWrapped = lines > 1, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 4 }
 	local limit = rule.pity and rule.pity.Legendary
 	if not limit then
-		K.text(f, S.get("crate.dupLine", string.format('<font color="#ffd078">%d%%</font>', math.floor(CrateRules.DupRefund * 100 + 0.5))), v.fs, v.p, y, w - 2 * v.p, h, { RichText = true, TextColor3 = K.hex("#d5d9e4") })
-		return
+		K.text(f, S.get("crate.dupLine", string.format('<font color="#ffd078">%d%%</font>', math.floor(CrateRules.DupRefund * 100 + 0.5))), v.fs, x, y, w, h, soft)
+		return h
 	end
 	local left = CrateLogic.left(rule, state.pity[crate] or {}, "Legendary")
 	local str = S.get("crate.pity", '<font color="#ffd078">' .. left .. "</font>")
 	if left == 1 then
 		str = '<font color="#ffd078">' .. S.get("crate.pityNow") .. "</font>"
 	end
-	local textW = (w - 2 * v.p) * 0.68
-	K.text(f, str, v.fs, v.p, y, textW, h, { RichText = true, TextColor3 = K.hex("#d5d9e4") })
-	local barH = math.max(6, v.fs * 0.6)
 	local share = math.max(0.03, (limit - left) / (limit - 1))
-	K.bar(f, v.p + textW + v.g * 0.5, y + (h - barH) / 2, (w - 2 * v.p) * 0.32 - v.g * 0.5, barH, v, share)
+	local barH = math.max(7, v.fs * 0.6)
+	if lines > 1 then
+		K.text(f, str, v.fs, x, y, w, h, soft)
+		K.bar(f, x, y + h + v.g * 0.4, w, barH, v, share)
+		return h + v.g * 0.4 + barH
+	end
+	K.text(f, str, v.fs, x, y, w * 0.68, h, soft)
+	K.bar(f, x + w * 0.68 + v.g * 0.5, y + (h - barH) / 2, w * 0.32 - v.g * 0.5, barH, v, share)
+	return h
 end
 
-local function crateCard(body, crate, x, w, h)
+local function crateCard(body, crate, x, w, h, shine)
 	local v = win.v
 	local rule = ruleOf(crate)
-	local f = K.card(body, x, 0, w, h, v, crate == SKY, K.look(K.CRATE[crate][6]))
-	K.text(f, S.get("crate.name." .. crate), v.fn, v.p, v.p * 0.7, w - 2 * v.p, v.fn * 1.25, { FontFace = K.HEAVY })
-	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, v.p * 0.7 + v.fn * 1.25, w - 2 * v.p, v.fs * 1.4, { FontFace = K.MEDIUM, TextColor3 = K.GREY })
-	-- from the bottom up: buttons, the pity line, the chances; the picture gets the rest
+	local f = K.card(body, x, 0, w, h, v, false, K.CRATE[crate][3])
+	local iw = w - 2 * v.p
+	-- from the bottom up: the buttons, the chances
 	local by = h - v.p - v.bh
-	local py = by - v.g * 0.55 - v.fs * 1.4
 	local names = {}
 	for _, name in ipairs(CrateLogic.ORDER) do
 		if (rule.odds[name] or 0) > 0 then
 			table.insert(names, name)
 		end
 	end
-	local th = math.floor(v.sh * 1.3 + v.fo * 1.25 + v.ft * 1.45)
-	local ty = py - v.g * 0.5 - th
-	local gap = v.g * 0.45
-	local tw = (w - 2 * v.p - gap * (#names - 1)) / #names
+	local th = math.floor(v.sh * 1.35 + v.fo * 1.3 + v.ft * 1.5)
+	local ty = by - v.g - th
+	local gap = v.g * 0.6
+	local tw = (iw - gap * (#names - 1)) / #names
 	for i, name in ipairs(names) do
 		K.oddsTile(f, v.p + (i - 1) * (tw + gap), ty, tw, th, v, name, rule.odds[name], #names > 4)
 	end
-	pityLine(f, crate, py, w)
-	local picY = v.p * 0.7 + v.fn * 1.25 + v.fs * 1.2
-	K.crate(f, crate, v.p, picY, w - 2 * v.p, ty - picY - 2)
+	-- the words and the container: side by side on a low wide card, else one under the other
+	local y = v.p * 0.7
+	local wide = ty < w * 0.5
+	local tx = iw
+	if wide then
+		tx = iw * 0.46
+	end
+	K.text(f, S.get("crate.name." .. crate), v.fn, v.p, y, tx, v.fn * 1.25, { FontFace = K.HEAVY, ZIndex = 4 })
+	y = y + v.fn * 1.25
+	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y, tx, v.fs * 1.4, { TextColor3 = K.hex("#e4e8f1"), ZIndex = 4 })
+	y = y + v.fs * 1.4 + v.g * 0.5
+	if wide then
+		sureLine(f, crate, v.p, y + v.g * 0.5, tx, 3)
+		pictures[crate] = K.crate(f, crate, v.p + tx, v.p * 0.4, iw - tx + v.p * 0.4, ty - v.p * 0.4 - 1)
+	else
+		local sy = ty - v.g * 0.7 - v.fs * 1.4
+		sureLine(f, crate, v.p, sy, iw, 1)
+		pictures[crate] = K.crate(f, crate, v.p, y, iw, sy - y - v.g * 0.4)
+	end
 
-	local bg = v.g * 0.55
-	local oddsW = math.max(v.bh * 1.3, 44)
-	local rest = w - 2 * v.p - oddsW - 2 * bg
-	local w1 = rest * 1.35 / 2.45
+	local bg = v.g * 0.7
+	local oddsW = math.max(v.bh * 1.25, 44)
+	local rest = iw - oddsW - 2 * bg
+	local w1 = rest * 1.3 / 2.4
 	if crate == SKY then
 		K.button(f, v.p, by, rest + bg, v.bh, v, "gold", S.get("crate.open1"), "R$ " .. state.sky.robux, askSky)
 	else
@@ -235,9 +285,12 @@ local function crateCard(body, crate, x, w, h)
 		if cash < rule.price * 5 then
 			kind5 = "off"
 		end
-		K.button(f, v.p, by, w1, v.bh, v, kind1, S.get("crate.open1"), K.short(rule.price), function()
+		local one = K.button(f, v.p, by, w1, v.bh, v, kind1, S.get("crate.open1"), K.short(rule.price), function()
 			open(crate, 1)
 		end)
+		if shine then
+			Pack.shine(one.b)
+		end
 		K.button(f, v.p + w1 + bg, by, rest - w1, v.bh, v, kind5, S.get("crate.open5"), K.short(rule.price * 5), function()
 			open(crate, 5)
 		end)
@@ -258,8 +311,16 @@ build = function()
 	local body = win.newBody()
 	local list = crates()
 	local w = (win.W - v.g * (#list - 1)) / #list
+	pictures = {}
+	-- (the light runs over one button: the best crate the player can pay)
+	local best = nil
+	for _, crate in ipairs(list) do
+		if crate ~= SKY and UI.getCash() >= ruleOf(crate).price then
+			best = crate
+		end
+	end
 	for i, crate in ipairs(list) do
-		crateCard(body, crate, (i - 1) * (w + v.g), w, win.bodyH)
+		crateCard(body, crate, (i - 1) * (w + v.g), w, win.bodyH, crate == best)
 	end
 	-- cars waiting: a button in the title row shows the place on the map
 	if win.waiting then
@@ -267,8 +328,8 @@ build = function()
 		win.waiting = nil
 	end
 	local n = #state.waiting
-	if n > 0 and win.side.w > v.th then
-		win.waiting = K.button(win.root, win.side.x, 0, win.side.w, v.th, v, "dark", S.get("crate.atAirport", n), "", function()
+	if n > 0 and win.side.w > v.bw then
+		win.waiting = K.button(win.frame, win.side.x, win.side.y, win.side.w, win.side.h, v, "dark", S.get("crate.atAirport", n), "", function()
 			showSpot()
 			win.say(S.get("crate.onMap"), K.GREEN)
 		end)
@@ -306,7 +367,8 @@ function CrateShopUI.open(under, still)
 	win = K.window({
 		name = "ImportCrates",
 		title = S.get("crate.title"),
-		words = 4.8,
+		accent = "orange",
+		icon = "crate",
 		side = true,
 		under = under,
 		still = still,

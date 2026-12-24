@@ -281,7 +281,7 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local panel = Pack.sheet(gui, "CAR ON SHOW", "", 440, if UI.isTouch then 290 else 400, 24, function()
 		gui:Destroy()
-	end, { Accent = "blue" }).card
+	end, { Accent = "green", Icon = "garage" }).card
 	local list = Instance.new("ScrollingFrame")
 	list.Position = UDim2.fromOffset(16, 8)
 	list.Size = UDim2.new(1, -32, 1, -16)
@@ -299,10 +299,9 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	for _, id in cars do
 		local spec = if type(id) == "string" then Cars.ById[id] else nil
 		if spec then
-			-- (the car on show now = gold, like a picked tab)
+			-- (the car on show now = the window's colour, like a picked tab)
 			local on = id == current
-			local b, word = Pack.button(if on then "gold" else "dark", spec.Name, 15, { Name = id, Size = UDim2.new(1, -10, 0, 46), Parent = list })
-			word.TextColor3 = if on then Pack.ON_GOLD else Pack.WHITE
+			local b, word = Pack.button(if on then "pick" else "dark", spec.Name, 15, { Name = id, Size = UDim2.new(1, -10, 0, 46), Parent = list })
 			word.Position = UDim2.fromOffset(12, 0)
 			word.Size = UDim2.new(1, -24, 1, 0)
 			Pack.fitLine(word, function()

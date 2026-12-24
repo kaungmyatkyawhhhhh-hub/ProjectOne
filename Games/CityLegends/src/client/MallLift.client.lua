@@ -49,11 +49,10 @@ list.SortOrder = Enum.SortOrder.LayoutOrder
 local current: Model? = nil
 local buttons: { [number]: any } = {}
 local words: { [number]: any } = {}
-local asked: number? = nil -- the floor tapped last, gold until the lift is there
+local asked: number? = nil -- the floor tapped last, blue until the lift is there
 
 local function look(i: number, style: string)
-	Pack.paint(buttons[i], style)
-	words[i].TextColor3 = if style == "gold" then Pack.ON_GOLD else Pack.WHITE
+	Pack.paint(buttons[i], style, nil, "blue")
 end
 
 local function build(lift: Model)
@@ -74,7 +73,7 @@ local function build(lift: Model)
 			b.Activated:Connect(function()
 				call:FireServer(lift, i)
 				asked = i
-				look(i, "gold")
+				look(i, "pick")
 			end)
 		end
 	end
@@ -100,7 +99,7 @@ local function refresh(lift: Model)
 		asked = nil
 	end
 	for i in buttons do
-		look(i, if i == at then "green" elseif i == asked then "gold" else "dark")
+		look(i, if i == at then "green" elseif i == asked then "pick" else "dark")
 	end
 end
 

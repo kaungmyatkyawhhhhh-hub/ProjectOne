@@ -156,7 +156,7 @@ local function openPanel(plotId: string)
 	gui = screen
 
 	-- (24 Dec) the menu's window round the same two lists
-	local panel = Pack.sheet(screen, "GARAGE", "Pick a bay, then the car that stands in it", 800, if UI.isTouch then 390 else 460, 72, closePanel, { Accent = "green" }).card
+	local panel = Pack.sheet(screen, "GARAGE", "Pick a bay, then the car that stands in it", 800, if UI.isTouch then 390 else 460, 72, closePanel, { Accent = "green", Icon = "garage" }).card
 
 	local function column(x: number, w: number): ScrollingFrame
 		local f = Instance.new("ScrollingFrame")
@@ -185,7 +185,7 @@ local function openPanel(plotId: string)
 	local right = column(0.45, 0.55)
 
 	local bayButtons: { any } = {}
-	-- a row of the kit; picked = a gold line and a soft glow (PackKit.skin shows both while the line is gold)
+	-- a row of the kit; picked = a line in the window's colour and a soft glow (PackKit.skin shows both while the line is a strong colour)
 	local function row(parent: Instance, order: number, head: string, text: string, color: Color3): any
 		local b = Pack.new("TextButton", { Text = "", LayoutOrder = order, Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Theme.PanelLight, Parent = parent })
 		Pack.new("UIStroke", { Name = "Line", Color = Theme.Stroke, Parent = b })
@@ -207,7 +207,7 @@ local function openPanel(plotId: string)
 			local t = b:FindFirstChild("Text") :: TextLabel
 			t.Text = if id ~= "" then carName(id) else "Empty"
 			t.TextColor3 = if id ~= "" then Pack.WHITE else Theme.SubText
-			b.Line.Color = if k == selected then Pack.GOLD else Theme.Stroke
+			b.Line.Color = if k == selected then Pack.ACCENTS.green else Theme.Stroke
 		end
 	end
 

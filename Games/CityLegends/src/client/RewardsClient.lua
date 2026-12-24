@@ -211,13 +211,8 @@ local function press(style: string, words: string, size: number, props: { [strin
 end
 -- a green button that is off: the same button, dark, grey words
 local function lit(b: any, word: any, on: boolean, style: string?)
-	local s = style or "green"
-	Pack.paint(b, if on then s else "dark")
-	word.TextColor3 = if not on then Theme.SubText elseif s == "gold" then Pack.ON_GOLD else Pack.WHITE
-	local ink = word:FindFirstChildOfClass("UIStroke")
-	if ink then
-		ink.Enabled = on
-	end
+	Pack.paint(b, if on then style or "go" else "dark")
+	word.TextColor3 = if on then Pack.WHITE else Theme.SubText
 end
 -- the big button along the bottom of a page
 local function wide(parent: Instance, words: string, on: boolean): (any, any)
@@ -263,7 +258,7 @@ local function pageDaily(body: Frame): (() -> ())?
 	for d = 1, 7 do
 		local reward = s.rewards[d]
 		local isNext, past, car = d == s.day, d < s.day, reward == "car"
-		local c = Pack.card(Pack.LOOK[if past then "green" elseif isNext then "gold" elseif car then "red" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
+		local c = Pack.card(Pack.LOOK[if past then "green" elseif car then "gold" elseif isNext then "cyan" else "grey"], { Name = "Day" .. d, Position = UDim2.new((d - 1) / 7, (d - 1) * gap / 7, 0, 0), Size = UDim2.new(1 / 7, -6 * gap / 7, 1, 0), Parent = days })
 		line(c, "DAY " .. d, q(28, 15), nil, { TextXAlignment = CENTER, Position = UDim2.fromOffset(0, q(18, 8)), Size = UDim2.new(1, 0, 0, q(36, 19)) }, q(7, 4))
 		Pack.icon(if car then "cars" else "gift", q(94, 46), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageTransparency = if past then 0.4 else 0, ZIndex = 3, Parent = c })
 		line(c, if past then "✓" elseif car then "FREE CAR" else UI.formatCash(reward :: number), q(27, 14.5), if car and not past then Pack.WHITE else Pack.MONEY, { TextXAlignment = CENTER, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(18, 8)), Size = UDim2.new(1, -q(14, 8), 0, q(36, 19)) }, q(7, 4))
@@ -367,7 +362,7 @@ local function pageFriends(body: Frame): (() -> ())?
 			claim("group")
 		end)
 	end
-	local inv = press("gold", "INVITE FRIENDS", q(36, 19), { Name = "Invite", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
+	local inv = press("go", "INVITE FRIENDS", q(36, 19), { Name = "Invite", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
 	inv.Activated:Connect(function()
 		local ok, can = pcall(function()
 			return SocialService:CanSendGameInviteAsync(player)
@@ -495,7 +490,7 @@ local function cashText(n: number): string
 end
 
 -- one prize card, a piece of the kit (a strip holds 34, so it stays light): cash dark with green letters, the rare cash
--- gold, a car red, a jewel, a part or an extra spin a tile with its icon. `name` is the won car's or jewel's name
+-- green, a car gold, a jewel, a part or an extra spin a tile with its icon. `name` is the won car's or jewel's name
 local function card(parent: Instance, y: number, o: any, name: string?): any
 	local isCar = o.car == true
 	local isPart = o.part ~= nil
@@ -503,7 +498,7 @@ local function card(parent: Instance, y: number, o: any, name: string?): any
 	local isSpin = o.spin == true
 	local plain = not (isCar or isPart or isFlex or isSpin)
 	local bigOne = plain and (o.percent or 100) <= 2
-	local c = Pack.piece(if isCar then "red" elseif bigOne then "gold" elseif plain then "dark" else "tile", nil, { Name = "Prize", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, CARD_H), ZIndex = 2, Parent = parent })
+	local c = Pack.piece(if isCar then "money" elseif bigOne then "go" elseif plain then "dark" else "tile", nil, { Name = "Prize", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, CARD_H), ZIndex = 2, Parent = parent })
 	local x = q(16, 8)
 	if not plain then
 		Pack.icon(if isCar then "cars" elseif isPart then "engine" elseif isFlex then "gem" else "star", q(62, 31), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, x, 0.5, 0), ZIndex = 3, Parent = c })
@@ -511,8 +506,8 @@ local function card(parent: Instance, y: number, o: any, name: string?): any
 	end
 	local words = if plain then cashText(o.cash or 0) else name or (if isCar then "FREE CAR" elseif isPart then string.upper(tostring(o.part)) .. " PART" elseif isFlex then "JEWEL" else "+1 SPIN")
 	local size = if plain then q(46, 24) else q(30, 16)
-	local color = if bigOne then Pack.ON_GOLD elseif plain then Pack.MONEY elseif isCar then Pack.WHITE else Pack.GOLD
-	local t = text(c, words, size, color, { TextXAlignment = if plain then CENTER else LEFT, Position = UDim2.fromOffset(x, q(10, 5)), Size = UDim2.new(1, -x - q(14, 7), 1, -q(20, 10)) })
+	local color = if bigOne or isCar then Pack.WHITE elseif plain then Pack.MONEY else Pack.GOLD
+	local t = text(c, words, size, color, { TextXAlignment = if plain then CENTER else LEFT, Position = UDim2.fromOffset(x, q(10, 5)), Size = UDim2.new(1, -x - q(14, 7), 1, -q(20, 10)) }, size * 0.25)
 	Pack.fit(t, Pack.textSize(size), q(14, 9))
 	return c
 end
@@ -611,7 +606,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	oddsBtn.Activated:Connect(toggleOdds)
 	-- the buttons under the stage
 	local gap = q(14, 7)
-	local spin, spinWord = press("gold", "SPIN", q(36, 19), { Name = "Spin", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.42, -gap / 2, 0, BTN), Parent = body })
+	local spin, spinWord = press("go", "SPIN", q(36, 19), { Name = "Spin", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.42, -gap / 2, 0, BTN), Parent = body })
 	local buyRow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.58, -gap / 2, 0, BTN), Parent = body })
 	if w.canBuy then
 		local hasRobux = w.productId ~= 0
@@ -659,7 +654,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		local can = spins > 0 and not spinning
 		if can ~= spinOn then
 			spinOn = can
-			lit(spin, spinWord, can, "gold")
+			lit(spin, spinWord, can)
 		end
 	end
 	local function doSpin()
@@ -797,7 +792,7 @@ function RewardsClient.open(tab: string?)
 	end
 	screenTab = tab or screenTab
 	-- (24 Dec) the kit's window: the pages down the left, the picked one beside them
-	local win = Pack.open(UI.screen(), "REWARDS", closeScreen, nil, { Accent = "cyan" })
+	local win = Pack.open(UI.screen(), "REWARDS", closeScreen, nil, { Accent = "cyan", Icon = "gift" })
 	local back = win.back
 	screen = back
 	local tabW, tabGap, gap = q(236, 118), q(8, 4), q(24, 10)
@@ -809,13 +804,15 @@ function RewardsClient.open(tab: string?)
 	local body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(tabW + gap, 0), Size = UDim2.fromOffset(bodyW, bodyH), Parent = win.page })
 	local tabButtons: { [string]: { any } } = {}
 	local ticker: (() -> ())? = nil
-	local function show(which: string)
+	local function show(which: string, moves: boolean?)
 		screenTab = which
 		for id, b in tabButtons do
-			Pack.paint(b[1], if id == which then "gold" else "dark")
-			b[2].TextColor3 = if id == which then Pack.ON_GOLD else Pack.WHITE
+			Pack.paint(b[1], if id == which then "pick" else "dark", nil, "cyan")
 		end
 		body:ClearAllChildren()
+		if moves then
+			Pack.fresh() -- (the new page's cards pop in; not when the server only sent new numbers)
+		end
 		ticker = nil
 		local builders: { [string]: (Frame) -> (() -> ())? } = {
 			daily = pageDaily,
@@ -844,7 +841,7 @@ function RewardsClient.open(tab: string?)
 		local b, word = press("dark", t[2], q(26, 13.5), { Name = "Tab_" .. t[1], Position = UDim2.fromOffset(0, (i - 1) * (tabH + tabGap)), Size = UDim2.fromOffset(tabW, tabH), Parent = win.page })
 		tabButtons[t[1]] = { b, word }
 		b.Activated:Connect(function()
-			show(t[1])
+			show(t[1], true)
 		end)
 	end
 	refreshScreen = function()
@@ -853,7 +850,7 @@ function RewardsClient.open(tab: string?)
 			show(screenTab)
 		end
 	end
-	show(screenTab)
+	show(screenTab, true)
 	local conn: RBXScriptConnection
 	conn = RunService.Heartbeat:Connect(function()
 		if not back.Parent then

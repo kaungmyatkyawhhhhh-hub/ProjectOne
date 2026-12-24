@@ -430,8 +430,8 @@ add("cage", "Corvin Motorsport", {
 	{ "E", "cg_roll", "Roll Cage", "cage", 70000, { grip = 0.006, weight = -0.004 }, { desc = "A stiffer car, a little heavier" } },
 })
 add("wing", "Corvin Motorsport", {
-	{ "R", "wg_duck", "Ducktail Spoiler", "wing", 30000, { grip = 0.003 }, { desc = "A little grip at speed. Unlocks Downforce in TUNE" } },
-	{ "E", "wg_gt", "GT Rear Wing", "wing", 110000, { grip = 0.006 }, { desc = "Grip at speed. Unlocks Downforce in TUNE" } },
+	{ "R", "wg_duck", "Ducktail Spoiler", "wing", 30000, { grip = 0.003 }, { desc = "A little grip at speed" } },
+	{ "E", "wg_gt", "GT Rear Wing", "wing", 110000, { grip = 0.006 }, { desc = "Grip at speed" } },
 })
 
 -- ENGINE SWAPS (owner, 2026-11-06: the 25 most popular tuning engines, the top BMW and German ones).
@@ -610,8 +610,8 @@ add("cage", "Corvin Motorsport", {
 	{ "L", "cg_fia", "Multi-Point Race Cage", "cage", 0, { grip = 0.008, weight = -0.003 }, { perk = "The stiffest shell" } },
 })
 add("wing", "Corvin Motorsport", {
-	{ "U", "wg_lip", "Boot Lip Spoiler", "wing", 0, { grip = 0.002 }, { desc = "A touch of grip at speed. Unlocks Downforce in TUNE" } },
-	{ "L", "wg_swan", "Swan-Neck Wing", "wing", 0, { grip = 0.008 }, { perk = "The most grip at speed. Unlocks Downforce in TUNE" } },
+	{ "U", "wg_lip", "Boot Lip Spoiler", "wing", 0, { grip = 0.002 }, { desc = "A touch of grip at speed" } },
+	{ "L", "wg_swan", "Swan-Neck Wing", "wing", 0, { grip = 0.008 }, { perk = "The most grip at speed" } },
 })
 
 local SWAPS = {

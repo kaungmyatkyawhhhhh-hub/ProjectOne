@@ -50,7 +50,7 @@ local function say(parent: Instance, words: string, size: number, props: { [stri
 	end
 	return t
 end
--- a row you can pick: the kit's dark piece; while its line is gold (or green) PackKit.skin shows the line and a soft glow
+-- a row you can pick: the kit's dark piece; while its line is green PackKit.skin shows the line and a soft glow
 local function pickRow(parent: Instance, order: number, h: number): TextButton
 	local row: TextButton = new("TextButton", { Text = "", LayoutOrder = order, Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = Theme.PanelLight, Parent = parent }, { stroke(Theme.Stroke, 1, 0.1) })
 	Pack.skin(row)
@@ -200,7 +200,7 @@ end
 local function panel(title: string, sub: string, w: number, h: number): (Frame, Frame)
 	close()
 	-- (24 Dec) the menu's window round the same card
-	local win = Pack.sheet(UI.screen(), title, sub, w, h, 72, close, { Accent = "green" })
+	local win = Pack.sheet(UI.screen(), title, sub, w, h, 72, close, { Accent = "green", Icon = "house" })
 	screen = win.back
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 72), Size = UDim2.new(1, -40, 1, -88), ZIndex = 72, Parent = win.card })
 	return win.frame, body
@@ -244,7 +244,7 @@ function HousingClient.openCatalog(focus: string?)
 		return if phone then ph else pc
 	end
 	local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-	local win = Pack.open(UI.screen(), "HOUSES", close, nil, { Accent = "green" })
+	local win = Pack.open(UI.screen(), "HOUSES", close, nil, { Accent = "green", Icon = "house" })
 	screen = win.back
 	local W, HT = win.w, win.h
 	local function line(words: string, size: number, outline: number, props: { [string]: any }): any
@@ -257,7 +257,7 @@ function HousingClient.openCatalog(focus: string?)
 	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local cashText = line(money(cash), q(34, 17), q(6, 3), { TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 10)), Size = UDim2.fromOffset(q(220, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	local cashText = line(money(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 10)), Size = UDim2.fromOffset(q(220, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
 
 	local listW, gap = math.floor(W * 0.42), q(18, 9)
 	local list = new("ScrollingFrame", {
@@ -408,7 +408,7 @@ function HousingClient.openCatalog(focus: string?)
 		for rid, row in rows do
 			local st = row:FindFirstChildOfClass("UIStroke")
 			if st then
-				st.Color = if rid == id then Theme.Accent else Theme.Stroke
+				st.Color = if rid == id then Pack.ACCENTS.green else Theme.Stroke
 			end
 		end
 	end
@@ -446,29 +446,36 @@ function HousingClient.openCatalog(focus: string?)
 		show(if H.ById[selected] and (tierFilter == nil or H.ById[selected].tier == tierFilter) then selected else items[1].id)
 	end
 
-	local tabButtons: { [string]: TextButton } = {}
-	local function tab(text: string, tier: number?)
-		local b = button(text, Theme.Accent, { Size = UDim2.new(0, q(116, 56), 1, 0), TextSize = q(28, 14), LayoutOrder = #tabs:GetChildren(), Parent = tabs })
-		tabButtons[text] = b
+	-- (they stand in the title bar: the picked one is the kit's lighter "tab")
+	local tabButtons: { [string]: any } = {}
+	local function small(words: string, w: number, order: number): (any, any)
+		local b, word = Pack.button("dark", words, q(28, 14.5), { Name = words, Size = UDim2.new(0, w, 1, 0), LayoutOrder = order, Parent = tabs })
+		word.Position = UDim2.fromOffset(q(8, 4), 0)
+		word.Size = UDim2.new(1, -q(16, 8), 1, 0)
+		Pack.fitLine(word, function()
+			return Pack.textSize(q(28, 14.5))
+		end, 9)
+		return b, word
+	end
+	local function lightTab(words: string)
+		for t, tb in tabButtons do
+			Pack.paint(tb, if t == words then "tab" else "dark", nil, "green")
+		end
+	end
+	for i, t in { { "ALL", nil }, { "LOW", 0 }, { "MID", 1 }, { "HIGH", 2 } } :: { any } do
+		local b = small(t[1], q(116, 56), i)
+		tabButtons[t[1]] = b
 		b.Activated:Connect(function()
-			tierFilter = tier
-			for t, tb in tabButtons do
-				tb.TextColor3 = if t == text then Theme.Accent else Theme.SubText
-			end
+			tierFilter = t[2]
+			lightTab(t[1])
 			refresh()
 		end)
 	end
-	tab("ALL", nil)
-	tab("LOW", 0)
-	tab("MID", 1)
-	tab("HIGH", 2)
-	for t, tb in tabButtons do
-		tb.TextColor3 = if t == "ALL" then Theme.Accent else Theme.SubText
-	end
-	local sortBtn = button("SORT: PRICE", Theme.SubText, { Size = UDim2.new(0, q(196, 96), 1, 0), TextSize = q(22, 11), LayoutOrder = 9, Parent = tabs })
+	lightTab("ALL")
+	local sortBtn, sortWord = small("SORT: PRICE", q(196, 100), 9)
 	sortBtn.Activated:Connect(function()
 		sortBy = if sortBy == "price" then "garage" else "price"
-		sortBtn.Text = if sortBy == "price" then "SORT: PRICE" else "SORT: GARAGE"
+		sortWord.Text = if sortBy == "price" then "SORT: PRICE" else "SORT: GARAGE"
 		refresh()
 	end)
 
@@ -574,7 +581,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 		for rid, r in rows do
 			local st = r:FindFirstChildOfClass("UIStroke")
 			if st then
-				st.Color = if rid == id then Theme.Money else Theme.Stroke
+				st.Color = if rid == id then Pack.ACCENTS.green else Theme.Stroke
 			end
 		end
 		showGhost(lot, id)

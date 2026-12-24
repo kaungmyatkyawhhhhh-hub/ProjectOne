@@ -426,7 +426,7 @@ function ChauffeurClient.open()
 	end
 	phoneOpen = true
 	local w, h = 440, if UI.isTouch then 286 else 380
-	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close, { Accent = "blue" })
+	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close, { Accent = "blue", Icon = "key" })
 	phone = win.back
 	screenH = h - 14
 	screen = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, screenH), Parent = win.card }, {
@@ -483,7 +483,7 @@ local function buildGui()
 	end
 	local camBtn = small("dark", if touch then "CAMERA" else "CAMERA [V]", 0)
 	local stopBtn = small("dark", "STOP HERE", 1)
-	skipBtn = small("gold", "SKIP RIDE", 2)
+	skipBtn = small("go", "SKIP RIDE", 2)
 	camBtn.Activated:Connect(function()
 		ChauffeurClient.nextShot(true)
 	end)

@@ -80,7 +80,7 @@ function PlateClient.open()
 	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
 	-- (24 Dec) the menu's window, on the right: your car stays in view on the left
-	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close, { Accent = "blue" })
+	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close, { Accent = "blue", Icon = "plate" })
 	Pack.side(win)
 	local panel, sub = win.card, win.sub
 	local GREY = Color3.fromRGB(190, 196, 210)
