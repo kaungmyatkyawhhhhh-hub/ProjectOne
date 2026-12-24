@@ -419,6 +419,8 @@ local function grow(modal)
 	local Layout, Kit = require(script.Parent.Parent.Layout), nil
 	panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 	local scale = New("UIScale", { Name = "Grow" }, panel)
+	-- (a window that fits itself, like the Christmas Pass: only the first UIScale of a frame counts, so ours goes)
+	panel.ChildAdded:Connect(function(item) if item:IsA("UIScale") and item ~= scale then scale:Destroy() end end)
 	local rootScale = root:FindFirstChildOfClass("UIScale")
 	local function fit()
 		if not Kit then Kit = require(script.Parent.Parent.Kit) end
