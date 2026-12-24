@@ -228,7 +228,10 @@ local function buildHud()
 	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = arrow })
 end
 
+local bigTurn = 0
 local function flashBig(text: string, color: Color3, seconds: number)
+	bigTurn += 1
+	local turn = bigTurn -- (not the words: LangUI turns them into Burmese, and "DELIVER" stayed up for good)
 	big.Text = text
 	big.TextColor3 = color
 	big.TextTransparency = 0
@@ -236,7 +239,7 @@ local function flashBig(text: string, color: Color3, seconds: number)
 	bigPop.Scale = 1.25
 	TweenService:Create(bigPop, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(seconds, function()
-		if big.Text == text then
+		if turn == bigTurn then
 			TweenService:Create(big, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
 			TweenService:Create(bigInk, TweenInfo.new(0.3), { Transparency = 1 }):Play()
 		end

@@ -134,7 +134,7 @@ local function onStarter()
 	waiting = true
 	task.spawn(function()
 		local deadline = os.clock() + 90
-		while UI.modalOpen and os.clock() < deadline do
+		while (UI.modalOpen or UI.messageShowing()) and os.clock() < deadline do -- (the pay and the level have their moment first)
 			task.wait(1)
 		end
 		waiting = false

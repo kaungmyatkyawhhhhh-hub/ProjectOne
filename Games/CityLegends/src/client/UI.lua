@@ -2802,24 +2802,6 @@ function UI.getLevel(): number
 	return progress.level
 end
 
--- Big "LEVEL UP" banner (shown over everything, even the garage)
-local levelUpFrame: any = nil
-function UI.levelUp(level: number, reward: number)
-	if levelUpFrame then
-		levelUpFrame:Destroy()
-	end
-	local pay = if reward > 0 then "+" .. formatCash(reward) else nil
-	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", pay, "grey", if UI.isTouch then 0.42 else 0.34, 2.2)
-	levelUpFrame.Size = if UI.isTouch then UDim2.fromOffset(300, 58) else UDim2.fromOffset(740, 118) -- (clear of the goal under the map)
-	for _, w in levelUpFrame:GetChildren() do
-		if w:IsA("TextLabel") and w.Text == pay then
-			w.TextColor3 = Pack.MONEY
-		end
-	end
-	UI.flash(Theme.Accent2)
-	Audio.ui("LevelUp") -- (26 Nov: the night-drive stinger; the music steps back under it)
-end
-
 -- the daily streak: the day you'd claim next, its reward ("$12,000" / "FREE CAR"), seconds until then
 function UI.setStreak(day: number, reward: string, readyIn: number)
 	streak.day = day
@@ -2868,36 +2850,75 @@ Frame.Connect(function()
 	end
 end)
 
--- (2026-11-06) several at once (a race, a level, a goal) landed on top of each other: now they wait
--- their turn
--- (25 Dec) a delivery threw four GOAL DONE, DELIVERED and a new level at the player inside a second, each gone after 0.9 s:
--- the same words that still wait are one popup with the sum, and each stays long enough to read
-local POPUP_GAP, POPUP_STAY = 1.6, 1.4 -- (the next one comes when this one has all but gone: at 1.1 they touched)
-local popupFree = 0
-local popupWaits: { [string]: number } = {} -- words -> cash, of those that wait
-local showPopup: (string, number, Color3) -> ()
-function UI.popup(text: string, amount: number, color: Color3)
-	if popupWaits[text] then
-		popupWaits[text] += amount
+-- (2026-11-06) several at once (a race, a level, a goal) landed on top of each other: now they wait their turn
+-- (25 Dec) two kinds. News (pay, a level, goals) stands in a line: the pay first, then the level, then the goals, the same
+-- words added up into one, each up long enough to read and gone before the next. A cut-up shows at once, lower down, in
+-- the last one's place: it must keep up with the driving
+local POPUP_STAY, POPUP_GAP = 1.4, 1.6
+type News = { text: string, amount: number, color: Color3, rank: number, level: number? }
+local news: { News } = {} -- those that still wait
+local newsUp = false
+local cutUp: Frame? = nil
+local showPopup: (string, number, Color3, boolean?) -> ()
+local showLevel: (number, number) -> ()
+
+local function addNews(n: News)
+	for _, o in news do
+		if (n.level and o.level) or (not n.level and not o.level and o.text == n.text) then
+			o.amount += n.amount
+			o.level = n.level
+			return
+		end
+	end
+	table.insert(news, n)
+	if newsUp then
 		return
 	end
-	local now = os.clock()
-	local wait = popupFree - now
-	popupFree = math.max(now, popupFree) + POPUP_GAP
-	if wait > 0 then
-		popupWaits[text] = amount
-		task.delay(wait, function()
-			local sum = popupWaits[text]
-			popupWaits[text] = nil
-			showPopup(text, sum, color)
-		end)
+	newsUp = true
+	task.spawn(function()
+		task.wait(0.25) -- (one delivery's pay, level and goals all come within a moment)
+		while #news > 0 do
+			local at = 1
+			for i = 2, #news do
+				if news[i].rank < news[at].rank then
+					at = i
+				end
+			end
+			local one = table.remove(news, at) :: News
+			if one.level then
+				task.spawn(showLevel, one.level, one.amount)
+				task.wait(2.5)
+			else
+				task.spawn(showPopup, one.text, one.amount, one.color)
+				task.wait(POPUP_GAP)
+			end
+		end
+		newsUp = false
+	end)
+end
+
+-- rank: 0 = a cut-up (at once), nothing = news, 3 = news that lets the rest go first (goals)
+function UI.popup(text: string, amount: number, color: Color3, rank: number?)
+	if rank == 0 then
+		showPopup(text, amount, color, true)
 	else
-		showPopup(text, amount, color)
+		addNews({ text = text, amount = amount, color = color, rank = rank or 1 })
 	end
 end
 
-showPopup = function(text: string, amount: number, color: Color3)
-	local holder = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
+function UI.levelUp(level: number, reward: number)
+	addNews({ text = "", amount = reward, color = Pack.MONEY, rank = 2, level = level })
+end
+
+showPopup = function(text: string, amount: number, color: Color3, quick: boolean?)
+	local holder: Frame = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if quick then 0.95 else 0.5), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
+	local stay = if quick then 0.9 else POPUP_STAY
+	if quick then
+		if cutUp then
+			cutUp:Destroy()
+		end
+		cutUp = holder
+	end
 	local main = label({ Text = text, TextSize = 34, Font = Enum.Font.GothamBlack, TextColor3 = color, Size = UDim2.new(1, 0, 0, 40), Parent = holder })
 	local edge = new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 3 else 4, Parent = main })
 	local money = label({ Text = if amount > 0 then "+" .. formatCash(amount) else "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 28), Parent = holder })
@@ -2913,8 +2934,8 @@ showPopup = function(text: string, amount: number, color: Color3)
 	local moneyEdge = new("UIStroke", { Color = Pack.INK, Thickness = 3, Parent = money })
 	main.TextSize = 50
 	tween(main, 0.25, { TextSize = 34 }, Enum.EasingStyle.Back)
-	tween(holder, POPUP_STAY + 0.7, { Position = UDim2.fromScale(0.5, 0.24) }, Enum.EasingStyle.Quad)
-	task.delay(POPUP_STAY, function()
+	tween(holder, stay + 0.7, { Position = UDim2.fromScale(0.5, if quick then 0.85 else 0.2) }, Enum.EasingStyle.Quad)
+	task.delay(stay, function()
 		for _, t in { main, money } do
 			tween(t, 0.3, { TextTransparency = 1 })
 		end
@@ -2922,14 +2943,32 @@ showPopup = function(text: string, amount: number, color: Color3)
 			tween(s, 0.22, { Transparency = 1 })
 		end
 	end)
-	task.delay(POPUP_STAY + 0.35, function()
+	task.delay(stay + 0.35, function()
 		holder:Destroy()
 	end)
 end
 
+-- Big "LEVEL UP" banner (shown over everything, even the garage)
+local levelUpFrame: any = nil
+showLevel = function(level: number, reward: number)
+	if levelUpFrame then
+		levelUpFrame:Destroy()
+	end
+	local pay = if reward > 0 then "+" .. formatCash(reward) else nil
+	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", pay, "grey", if UI.isTouch then 0.42 else 0.34, 2.2)
+	levelUpFrame.Size = if UI.isTouch then UDim2.fromOffset(300, 58) else UDim2.fromOffset(740, 118) -- (clear of the goal under the map)
+	for _, w in levelUpFrame:GetChildren() do
+		if w:IsA("TextLabel") and w.Text == pay then
+			w.TextColor3 = Pack.MONEY
+		end
+	end
+	UI.flash(Theme.Accent2)
+	Audio.ui("LevelUp") -- (26 Nov: the night-drive stinger; the music steps back under it)
+end
+
 -- (24 Nov) a popup or a toast is on screen: the new-player guide's hint waits (never stacked)
 function UI.messageShowing(): boolean
-	return (popupHolder ~= nil and popupHolder:FindFirstChildOfClass("Frame") ~= nil) or (toast ~= nil and toast.Visible and toast.TextTransparency < 0.5)
+	return newsUp or (popupHolder ~= nil and popupHolder:FindFirstChildOfClass("Frame") ~= nil) or (toast ~= nil and toast.Visible and toast.TextTransparency < 0.5)
 end
 
 -- the UI kit for other screens (housing): the same buttons, labels, corners and strokes as here

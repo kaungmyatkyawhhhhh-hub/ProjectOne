@@ -232,13 +232,15 @@ local function showMsg(text: string, color: Color3?)
 	if not m then
 		return
 	end
+	ui.msgTurn = (ui.msgTurn or 0) + 1
+	local turn = ui.msgTurn -- (not the words: LangUI turns them into Burmese)
 	m.Text = text
 	m.TextColor3 = color or WHITE
 	local line = m.Parent -- (kept: the screen may be shut before the message goes)
 	line.Visible = true
 	ui.msgPlate()
 	task.delay(2.5, function()
-		if m.Text == text then
+		if ui.msgTurn == turn then
 			line.Visible = false
 		end
 	end)

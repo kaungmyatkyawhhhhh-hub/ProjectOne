@@ -3248,7 +3248,7 @@ function Driving.init()
 		elseif text:find("ONCOMING") then
 			color = Config.Theme.Warning
 		end
-		UI.popup(text, amount, color)
+		UI.popup(text, amount, color, 0)
 		UI.setCombo(combo)
 		local s = state
 		if s then

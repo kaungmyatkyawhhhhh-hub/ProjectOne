@@ -498,7 +498,7 @@ function GoalsClient.init()
 				setState(msg.state)
 			elseif msg.kind == "done" then
 				local what = if msg.what == "task" then "DAILY TASK DONE" elseif msg.what == "gg" then "GG QUEST +" .. tostring(msg.pts) .. " PTS" elseif msg.what == "ggwrap" then "GGFEST LOOK UNLOCKED" else "GOAL DONE"
-				UI.popup(what, tonumber(msg.cash) or 0, Theme.Money)
+				UI.popup(what, tonumber(msg.cash) or 0, Theme.Money, 3)
 				UI.toast(tostring(msg.text), Theme.Money)
 				Audio.cutUp(8, "goal")
 			end
