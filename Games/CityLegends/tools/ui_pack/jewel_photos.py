@@ -329,7 +329,7 @@ def cut_mesh(kind):
         me = cut_mesh('round').copy()
         for v in me.vertices:
             k = squarish(math.atan2(v.co.y, v.co.x))
-            v.co = (v.co.x * k, v.co.y * k, v.co.z * (1.22 if v.co.z < 0 else 1.1))
+            v.co = (v.co.x * k, v.co.y * k, v.co.z * 1.08)
         MESHES[kind] = me
         return me
     L = cut_planes(kind)
@@ -698,7 +698,7 @@ def p_pendant_emerald():
     gem('emerald', 'emerald', r)
     c = 0.18 * r * 1.35
     plate([step_outline(w, r, c, 0.085), step_outline(w, r, c, -0.012)], 0.10, 'gold', 0.012, -0.03)
-    plate([step_outline(w, r, c, 0.05)], 0.02, 'gold_d', 0, -0.30)
+    plate([step_outline(w, r, c, 0.05)], 0.02, 'gold_d', 0, -0.50)
     q, _, _ = even([(x, y, 0) for x, y in step_outline(w, r, c, 0.098)], 44)
     copies(ball(0.030, 'gold', seg=18), [T(p.x, p.y, -0.025) for p in q])
     for sx in (1, -1):
@@ -723,7 +723,7 @@ def p_pendant_emerald():
     put(new(k), T(0, r + 0.10, -0.04) @ R('X', -90 + 10) @ S(1.12))
     put(new(b), T(0, -d - 0.03, -h - r - 0.52) @ FRONT)
     bail(-h + 0.0, -d, 'gold', 0.06, 0.12)
-    return dict(az=-8, el=7, floor=False, room=0.9, gems=1.5, cells=7)
+    return dict(az=-8, el=7, floor=False, room=0.9, gems=1.0, cells=5)
 
 
 def p_pendant_midnight():
@@ -743,7 +743,7 @@ def p_pendant_midnight():
             gem('small', 'sapphire', s * 1.15, T(q * cos(a), q * sin(a), z1 * (1 - q / Ro) + 0.008))
             put(torus(s * 1.2, 0.007, 'white', 0, 24, 8), T(q * cos(a), q * sin(a), z1 * (1 - q / Ro) + 0.006))
     r = 0.225
-    lathe([(0, -0.05), (r * 1.55, -0.05), (r * 1.55, 0.14), (r * 1.1, 0.155), (r * 0.9, 0.12), (0, 0.02)], 'white', 96)
+    lathe([(0, -0.05), (r * 1.55, -0.05), (r * 1.55, 0.14), (r * 1.1, 0.155), (r * 0.9, 0.12), (0, -0.03)], 'white', 96)
     gem('round', 'sapphire', r, T(0, 0, 0.20))
     halo(r * 1.32, 20, 0.078, 'white', z=0.175)
     put(basket(r, 4, 'white', pi / 4, 0.09, rails=()), T(0, 0, 0.20))
@@ -1086,18 +1086,19 @@ def claws(r, z, mat, w=0.042, spread=0.20, pairs=True):
 
 def p_ring_ruby():
     """a heavy gold ring with a cushion ruby in four pairs of claws, ribs down its shoulders"""
-    shank('gold', 0.80, lambda q: 0.13 + 0.17 * q ** 4, lambda q: 0.18 + 0.20 * q ** 3)
-    r, z = 0.50, 1.40
+    shank('gold', 0.80, lambda q: 0.13 + 0.09 * q ** 4, lambda q: 0.18 + 0.20 * q ** 3)
+    r, z = 0.50, 1.50
     gem('cushion', 'ruby', r, T(0, 0, z))
     for k, zz, t in ((0.075, -0.06, 0.10), (0.03, -0.20, 0.06), (-0.04, -0.31, 0.09)):
         plate([cushion(r, k), cushion(r, k - 0.10)], t, 'gold', 0.014, z + zz)
-    plate([cushion(r, -0.06)], 0.02, 'gold_d', 0, z - 0.52)
+    # (nothing may stand inside a stone: it shows through as a milky lump)
+    loft([[(x, y, z - 0.30) for x, y in cushion(r, -0.06)], [(x, y, z - 0.52) for x, y in cushion(r * 0.62)]], 'gold', cap=False)
     claws(r, z, 'gold')
     for sx in (1, -1):
         for i in range(4):
             a = sx * (31 + i * 9)
             q = (1 + cos(math.radians(a))) / 2
-            w, t = 0.18 + 0.20 * q ** 3, 0.13 + 0.17 * q ** 4
+            w, t = 0.18 + 0.20 * q ** 3, 0.13 + 0.09 * q ** 4
             put(sweep([(0, -w * 0.98, -0.03), (0, -w * 0.7, 0.012), (0, 0, 0.022), (0, w * 0.7, 0.012), (0, w * 0.98, -0.03)], 0.030, 'gold', seg=12, smooth=60), R('Y', a) @ T(0, 0, 0.80 + t))
     lean(38, 24)
     return dict(az=0, el=22, gems=1.0, room=0.7)
@@ -1135,7 +1136,7 @@ def stud(mat, ice, n=4, ring=None):
     basket(r, n, mat, pi / 4, 0.095)
     if ring:
         halo(r * 1.26, 22, 0.135, mat, ring, z=-0.04)
-        lathe([(0.08, -0.34), (r * 0.95, -0.20), (r * 1.3, -0.14)], mat, 96)
+        lathe([(0.08, -0.45), (r * 0.95, -0.20), (r * 1.3, -0.14)], mat, 96)
     cyl(0.12, 0.05, mat, z=-0.42, seg=40, ch=0.012)
     cyl(0.034, 0.92, mat, z=-1.30, seg=24, ch=0.012)
     k = have()  # butterfly: two curled wings on a plate
@@ -1288,14 +1289,14 @@ def on_wall(at, a, z, dr=0.0, lean_=8):
 
 def set_stone(kind, mat, metal_, r, m, sx=1.0, sy=1.0):
     """a stone in a rubbed-over collar"""
-    out = [gem(kind, mat, r, m @ T(0, 0, r * 0.22) @ S(1, 1, 0.62), sx, sy)]  # shallow: its point must not come through the wall
-    c = [(r * 0.94, r * 0.05), (r * 1.02, r * 0.33), (r * 1.15, r * 0.27), (r * 1.24, -r * 0.10), (r * 0.9, -r * 0.10)]
+    out = [gem(kind, mat, r, m @ T(0, 0, r * 0.48) @ S(1, 1, 0.50), sx, sy)]  # shallow and proud: the wall must not reach into the stone
+    c = [(r * 0.96, r * 0.40), (r * 1.02, r * 0.57), (r * 1.14, r * 0.50), (r * 1.24, -r * 0.10), (r * 1.0, -r * 0.10)]
     if kind == 'round':
         out.append(put(lathe(c, metal_, 64, closed=True), m @ S(sx, sy, 1)))
     else:
         w, h, k = dict(emerald=(0.78, 1.0, 0.18), square=(1, 1, 0.24))[kind]
         o = lambda e: step_outline(w * r * sx, h * r * sy, k * r * 1.35, e)
-        out.append(put(plate([o(r * 0.20), o(-r * 0.04)], r * 0.40, metal_, r * 0.07), m @ T(0, 0, r * 0.08)))
+        out.append(put(plate([o(r * 0.20), o(-r * 0.04)], r * 0.62, metal_, r * 0.07), m @ T(0, 0, r * 0.21)))
     return out
 
 
