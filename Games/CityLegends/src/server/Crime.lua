@@ -36,7 +36,10 @@ local CrimeEvent: RemoteEvent
 type Inmate = { free: number, bail: number, picks: number, holding: boolean, moving: boolean }
 local inmates: { [Player]: Inmate } = {}
 local catch: { [Player]: number } = {}
-local paidFor: { [Player]: { [number]: number } } = {} -- officer -> robber's UserId -> when the star part was last paid
+-- (24 Dec, cheats) a friend arrested again and again: the same officer and robber get the star part once in PAIR_SECONDS
+-- (CrimeData.SameRobber, 180, isn't read any more). By UserId: a rejoin doesn't start it again
+local PAIR_SECONDS = 60 * 60
+local paidFor: { [string]: number } = {} -- "officer's UserId:robber's UserId" -> when the star part was last paid
 
 local function flat(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
@@ -246,14 +249,19 @@ local function arrest(robber: Player, near: { Near })
 	if stars <= 0 then
 		return
 	end
-	local share = math.floor(((robber:GetAttribute("Loot") :: number?) or 0) * CD.BagShare)
+	-- one share of the bag for all the officers there (each had 25%: five of them got more than the bag held)
+	local share = math.floor(((robber:GetAttribute("Loot") :: number?) or 0) * CD.BagShare / #near)
 	local now = os.clock()
+	for key, at in paidFor do
+		if now - at > PAIR_SECONDS then
+			paidFor[key] = nil
+		end
+	end
 	for _, o in near do
-		local paid = paidFor[o.player] or {}
-		paidFor[o.player] = paid
-		local fresh = now - (paid[robber.UserId] or -1e9) > CD.SameRobber
+		local key = o.player.UserId .. ":" .. robber.UserId
+		local fresh = paidFor[key] == nil
 		if fresh then
-			paid[robber.UserId] = now
+			paidFor[key] = now
 		end
 		ctx.jobs.officerPay(o.player, if fresh then CD.ArrestPay[stars] else 0, share, if fresh then CD.ArrestXp * stars else 0, robber.DisplayName)
 	end
@@ -475,7 +483,7 @@ function Crime.init(c: any, police: any)
 	Police.lock = lock
 	Police.robbed = robbed
 	Players.PlayerRemoving:Connect(function(player)
-		inmates[player], catch[player], paidFor[player] = nil, nil, nil
+		inmates[player], catch[player] = nil, nil
 	end)
 	task.spawn(function()
 		while true do

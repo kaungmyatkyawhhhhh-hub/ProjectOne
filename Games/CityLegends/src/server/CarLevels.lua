@@ -312,14 +312,17 @@ local function transact(player: Player, profile: any, carId: string?, change: ()
 		bagBefore[id] = table.clone(list)
 	end
 	local res = change()
+	-- (24 Dec) what this one took: the save below waits, and cash or CP that comes in meanwhile stays
+	local cash = cashBefore - profile.Cash
+	local cp = if carId then cpBefore - (cps[carId] or 0) else 0
 	if not PlayerData.save(player) then
 		if carId then
 			allParts[carId] = partsBefore
-			cps[carId] = cpBefore
+			cps[carId] = (cps[carId] or 0) + cp
 		end
 		profile.PartBag = bagBefore
-		if profile.Cash ~= cashBefore then
-			PlayerData.addCash(player, cashBefore - profile.Cash)
+		if cash ~= 0 then
+			PlayerData.addCash(player, cash)
 		end
 		busy[player] = nil
 		return { ok = false, message = "Couldn't save: try again" }

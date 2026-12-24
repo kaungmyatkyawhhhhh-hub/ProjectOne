@@ -1060,6 +1060,10 @@ end)
 
 local E = Config.Economy
 local CUT_MINUTE = 8000
+-- (24 Dec) and this much an hour in full, then a tenth. A grinder makes about 27,000 an hour from cut-ups and 124,000 from
+-- everything. Before 2x Cash and VIP, so they never bring it closer; by UserId: a rejoin doesn't start the hour again
+local CUT_HOUR = 200000
+local cutHours: { [number]: { at: number, paid: number } } = {}
 CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	if type(info) ~= "table" then
 		return
@@ -1124,6 +1128,13 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	end
 	amount = math.min(amount, math.max(amount * 0.1, CUT_MINUTE - (s.cutPaid or 0)))
 	s.cutPaid = (s.cutPaid or 0) + amount
+	local hour = cutHours[player.UserId]
+	if not hour or now - hour.at > 3600 then
+		hour = { at = now, paid = 0 }
+		cutHours[player.UserId] = hour
+	end
+	amount = math.min(amount, math.max(amount * 0.1, CUT_HOUR - hour.paid))
+	hour.paid += amount
 	local xpBase = amount -- (XP from the cut itself: the passes multiply cash only)
 	amount = math.floor(amount * Store.earnMult(player, "cut")) -- (2x Cash, VIP, Premium)
 	PlayerData.addCash(player, amount)

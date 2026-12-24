@@ -24,7 +24,7 @@ local A = Config.Activities
 
 local Activities = {}
 
-type Run = { kind: string, id: string?, t0: number, dest: number?, deadline: number?, dist: number?, cp: number, lobby: Lobby? }
+type Run = { kind: string, id: string?, t0: number, dest: number?, deadline: number?, dist: number?, cp: number, lobby: Lobby?, seen: Vector3?, seenAt: number? }
 local runs: { [Player]: Run } = {}
 local ctx: any
 local Push: RemoteEvent? = nil
@@ -35,10 +35,14 @@ local lobbies: { [string]: Lobby } = {}
 -- (2026-11-04) lobbies out on the road: apart from `lobbies`, so a race never locks its ring
 local racing: { [Lobby]: boolean } = {}
 -- duels: two players racing to one junction
-type Duel = { a: Player, b: Player, finish: Vector3, t0: number, winner: Player? }
+type Duel = { a: Player, b: Player, finish: Vector3, t0: number, winner: Player?, share: number? }
 local duels: { [Player]: Duel } = {}
 local pending: { [Player]: { from: Player, at: number } } = {}
 local lastAsk: { [Player]: number } = {}
+
+-- (24 Dec, cheats) studs/s no car reaches: the fastest one with its best parts, setup and nitrous does 350 mph = 446
+local FASTEST = 500
+local JOB_STOPS = 3 -- s a delivery takes on top of that: pulling away and stopping again (a dream car: over 4)
 
 local function where(player: Player): Vector3?
 	local character = player.Character
@@ -61,6 +65,35 @@ local function atFinish(player: Player, pos: Vector3, finish: Vector3, radius: n
 	local root = car and car.PrimaryPart
 	local speed = if root then math.min(root.AssemblyLinearVelocity.Magnitude, 450) else 0 -- (the fastest car does ~350)
 	return flatDist(pos, finish) <= radius + speed * A.FinishLag
+end
+
+-- (24 Dec, cheats) run.cp = the checkpoints the server has seen a racing car pass, in order. It looks 4 times a second
+-- and takes the line from the last place to this one, SEEN_ROOM studs to each side and more the longer the line, so lag or a
+-- gap in what the server sees misses none. A jump over SEEN_JUMP is a teleport, unless the car was on its way and had the
+-- time to drive it (its connection was gone): in doubt it counts
+local SEEN_ROOM, SEEN_JUMP = 250, 2000
+local function watch(run: Run, race: ActivityData.Race, pos: Vector3)
+	local now = os.clock()
+	local from = run.seen or race.start
+	local gap = now - (run.seenAt or run.t0)
+	local jump = flatDist(from, pos)
+	if jump > 1 then
+		run.seen, run.seenAt = pos, now
+	end
+	if jump > SEEN_JUMP and run.cp < 2 then
+		from = race.start -- (the trip from the ring to the start line isn't driving)
+		jump = flatDist(from, pos)
+	end
+	if jump > SEEN_JUMP and (run.cp < 2 or jump > FASTEST * gap) then
+		return
+	end
+	while run.cp < #race.checkpoints do
+		local p = race.checkpoints[run.cp + 1]
+		if flatDist(from, p) + flatDist(p, pos) > jump + SEEN_ROOM * 2 then
+			return
+		end
+		run.cp += 1
+	end
 end
 
 local function data(player: Player): { [string]: any }?
@@ -136,6 +169,11 @@ handlers.raceFinish = function(player, clientTime)
 	local t = if type(clientTime) == "number" and clientTime == clientTime then math.clamp(clientTime, elapsed - 1.5, elapsed) else elapsed
 	if t < race.length / Config.mphToSps(260) then
 		return { ok = false, message = "Too fast" }
+	end
+	watch(run, race, race.checkpoints[#race.checkpoints])
+	if run.cp < #race.checkpoints then
+		warn("[CityLegends] race not counted:", player.Name, race.id, "checkpoints seen", run.cp, "of", #race.checkpoints)
+		return { ok = false }
 	end
 	local medal = if t <= race.gold then "Gold" elseif t <= race.silver then "Silver" elseif t <= race.bronze then "Bronze" else "Finish"
 	local act = data(player)
@@ -334,6 +372,24 @@ end
 ---------------------------------------------------------------------
 -- Duels
 ---------------------------------------------------------------------
+-- (24 Dec, cheats) two friends could repeat duels all day: the same two get full pay for PAIR_DUELS duels an hour, then a
+-- tenth. By UserId: leaving and coming back doesn't start the hour again
+local PAIR_DUELS = 3
+local pairDuels: { [string]: { at: number, n: number } } = {}
+local function duelShare(a: Player, b: Player): number
+	local now = os.clock()
+	for key, d in pairDuels do
+		if now - d.at > 3600 then
+			pairDuels[key] = nil
+		end
+	end
+	local key = math.min(a.UserId, b.UserId) .. ":" .. math.max(a.UserId, b.UserId)
+	local d = pairDuels[key] or { at = now, n = 0 }
+	pairDuels[key] = d
+	d.n += 1
+	return if d.n <= PAIR_DUELS then 1 else 0.1
+end
+
 local function freeDriver(p: Player): Vector3?
 	local car = if p.Parent then ctx.getCar(p) else nil
 	if not car or p.Character or runs[p] or ((p:GetAttribute("Wanted") :: number?) or 0) > 0 then
@@ -453,17 +509,21 @@ handlers.duelFinish = function(player)
 	local other = if duel.a == player then duel.b else duel.a
 	if not duel.winner then
 		duel.winner = player
-		PlayerData.addCash(player, A.DuelPot)
-		ctx.grantXp(player, 250, "duel")
+		duel.share = duelShare(duel.a, duel.b)
+		local pot = math.floor(A.DuelPot * duel.share)
+		PlayerData.addCash(player, pot)
+		ctx.grantXp(player, 250 * duel.share, "duel")
 		ctx.note(player, "pvpwins", 1)
 		if Push and other.Parent then
 			Push:FireClient(other, { kind = "duelLost", name = player.DisplayName })
 		end
-		return { ok = true, place = 1, cash = A.DuelPot, time = os.clock() - duel.t0 }
+		return { ok = true, place = 1, cash = pot, time = os.clock() - duel.t0 }
 	end
-	PlayerData.addCash(player, A.DuelSecondCash)
-	ctx.grantXp(player, 80, "duel")
-	return { ok = true, place = 2, cash = A.DuelSecondCash, time = os.clock() - duel.t0 }
+	local share = duel.share or 1
+	local second = math.floor(A.DuelSecondCash * share)
+	PlayerData.addCash(player, second)
+	ctx.grantXp(player, 80 * share, "duel")
+	return { ok = true, place = 2, cash = second, time = os.clock() - duel.t0 }
 end
 
 handlers.cancel = function(player)
@@ -523,6 +583,9 @@ handlers.jobFinish = function(player)
 	end
 	runs[player] = nil
 	local now = os.clock()
+	if now - run.t0 < ((run.dist :: number) - 80) / FASTEST + JOB_STOPS then -- (80: both rings)
+		return { ok = false, message = "Too fast" } -- (24 Dec, cheats) quicker than any car: not driven
+	end
 	if now > (run.deadline :: number) + 1 then
 		return { ok = true, late = true, cash = 0 }
 	end
@@ -612,6 +675,12 @@ function Activities.init(c: any)
 		for _, l in lobbies do
 			if now >= l.startAt then
 				startLobby(l)
+			end
+		end
+		for p, run in runs do
+			local pos = if run.kind == "race" and now >= run.t0 then where(p) else nil
+			if pos then
+				watch(run, ActivityData.raceById[run.id :: string], pos)
 			end
 		end
 		for l in racing do

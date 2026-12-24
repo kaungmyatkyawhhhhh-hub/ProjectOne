@@ -637,8 +637,8 @@ def bail(z, d, mat, w=0.075, h=0.13):
 
 def p_pendant_legend():
     """a large brilliant in gold claws, a halo of small diamonds, on a gold curb chain"""
-    h, d = 0.56, 0.42
-    curb_chain(neck(0.88, h, d, 0.62, 0.80), 58, 'gold')
+    h, d = 0.80, 0.42
+    curb_chain(neck(0.80, h, d, 0.42, 0.65, 0.34), 58, 'gold')
     b = have()
     r = 0.40
     gem('round', 'diamond', r)
@@ -690,8 +690,8 @@ def step_outline(w, h, c, k=0.0):
 
 def p_pendant_emerald():
     """a step-cut emerald in a gold frame of beads, a small gold crown on it, on a gold rope chain"""
-    h, d = 0.54, 0.42
-    rope_chain(neck(0.88, h, d, 0.62, 0.80), 'gold', k=0.50)
+    h, d = 0.78, 0.42
+    rope_chain(neck(0.80, h, d, 0.42, 0.65, 0.34), 'gold', k=0.50)
     b = have()
     r = 0.47
     w = 0.78 * r
@@ -728,8 +728,8 @@ def p_pendant_emerald():
 
 def p_pendant_midnight():
     """a white gold star with folded arms, a round sapphire in its middle in a ring of diamonds"""
-    h, d = 0.54, 0.42
-    cable_chain(neck(0.88, h, d, 0.62, 0.80), 74, 'white')
+    h, d = 0.78, 0.42
+    cable_chain(neck(0.80, h, d, 0.42, 0.65, 0.34), 74, 'white')
     b = have()
     Ro, Ri, z1, z0 = 0.66, 0.285, 0.17, 0.0
     o_ = [(Ro if i % 2 == 0 else Ri, pi / 2 + i * pi / 5) for i in range(10)]
@@ -750,7 +750,7 @@ def p_pendant_midnight():
     put(torus(0.055, 0.016, 'white'), T(0, Ro + 0.03, -0.045))
     put(new(b), T(0, -d - 0.02, -h - (Ro + 0.12) * 1.35 - 0.04) @ FRONT @ S(1.35))
     bail(-h + 0.01, -d, 'white', 0.05, 0.12)
-    return dict(az=-8, el=6, floor=False, room=1.4, exp=0.1)
+    return dict(az=-8, el=6, floor=False, room=1.0, exp=0.1)
 
 
 # ---------------------------------------------------------------- watches (12 o'clock = y, the glass toward z, case radius 1)

@@ -282,6 +282,11 @@ local function onTrap(player: Player, id: any, clientMph: any)
 	fire(player, { kind = "trap", name = trap.name, mph = mph, medal = medal, best = math.max(old, mph), newBest = newBest, cash = cash })
 end
 
+-- (24 Dec, cheats) the score comes from the player's device: an hour's drifts pay DRIFT_HOUR in full, then a tenth. Circles
+-- at 60 mph, 45 degrees sideways, for a whole hour without one mistake make about 46,000. By UserId: a rejoin doesn't reset it
+local DRIFT_HOUR = 60000
+local driftHours: { [number]: { at: number, paid: number } } = {}
+
 local function onDrift(player: Player, score: any, seconds: any)
 	local car = ctx.getCar(player)
 	local d = data(player)
@@ -305,6 +310,13 @@ local function onDrift(player: Player, score: any, seconds: any)
 		return
 	end
 	local cash = math.min(math.floor(points * K.DriftCashPerPoint), K.DriftCashMax)
+	local hour = driftHours[player.UserId]
+	if not hour or now - hour.at > 3600 then
+		hour = { at = now, paid = 0 }
+		driftHours[player.UserId] = hour
+	end
+	cash = math.min(cash, math.floor(math.max(cash * 0.1, DRIFT_HOUR - hour.paid)))
+	hour.paid += cash
 	PlayerData.addCash(player, cash)
 	ctx.grantXp(player, math.clamp(math.floor(points * K.DriftXpPerPoint), 1, K.DriftXpMax), "drift")
 	ctx.note(player, "drifts", 1)
