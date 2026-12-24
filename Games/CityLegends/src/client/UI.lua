@@ -459,9 +459,7 @@ function UI.buildTouchControls()
 		end
 		if on ~= sprintLit then
 			sprintLit = on
-			Pack.paint(sprintBtn, if on then "gold" else "tile")
-			sprintWord.TextColor3 = if on then Pack.ON_GOLD else WHITE
-			sprintWord.UIStroke.Enabled = not on
+			Pack.paint(sprintBtn, if on then "blue" else "tile")
 		end
 	end
 	local noop = function() end
@@ -991,8 +989,8 @@ local function buildWallet()
 	buildCarStrip(wallet)
 
 	-- (19 Nov) a gold "2x" beside the money for owners of the 2x Cash pass
-	local x2 = Pack.piece("gold", if touch then 1.8 else 3.2, { Name = "Cash2xBadge", LayoutOrder = 1, Rotation = -6, Size = if touch then UDim2.fromOffset(28, 19) else UDim2.fromOffset(50, 34), Visible = false, Parent = cash })
-	Pack.text("2x", if touch then 12.5 else 22, 0, { TextColor3 = Pack.ON_GOLD, Parent = x2 })
+	local x2 = Pack.piece("money", if touch then 1.8 else 3.2, { Name = "Cash2xBadge", LayoutOrder = 1, Rotation = -6, Size = if touch then UDim2.fromOffset(28, 19) else UDim2.fromOffset(50, 34), Visible = false, Parent = cash })
+	Pack.text("2x", if touch then 12.5 else 22, if touch then 3.4 else 5.5, { Parent = x2 })
 	local function paint2x()
 		x2.Visible = player:GetAttribute("Cash2x") == true
 	end
@@ -1120,9 +1118,10 @@ local function buildSideButtons()
 		Size = if touch then UDim2.fromOffset(size * 4 + gap * 3, size) else UDim2.fromOffset(size, size * 4 + gap * 3),
 		Parent = hud,
 	}, nil, Pack.topInset())
-	local function tile(kind: string, word: string, order: number, open: () -> ()): any
+	-- (each tile in the colour of the window it opens)
+	local function tile(kind: string, word: string, order: number, color: string, open: () -> ()): any
 		local at = (order - 1) * (size + gap)
-		local b = Pack.piece("tile", nil, {
+		local b = Pack.piece(color, nil, {
 			Name = word .. "Button",
 			Position = if touch then UDim2.fromOffset(at, 0) else UDim2.fromOffset(0, at),
 			Size = UDim2.fromOffset(size, size),
@@ -1131,7 +1130,7 @@ local function buildSideButtons()
 		-- (Menu's three bars sit lower and smaller than the other drawings)
 		local menu = kind == "menu"
 		Pack.icon(kind, if touch then (if menu then 30 else 36) else (if menu then 56 else 66), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then (if menu then -1 else -7) else (if menu then -2 else -14)), ZIndex = 2, Parent = b })
-		local cap = Pack.text(word, if touch then 14 else 23, if touch then 4.5 else 7, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -2 else -4), Size = UDim2.new(1, if touch then -4 else -8, 0, if touch then 19 else 30), ZIndex = 3, Parent = b })
+		Pack.text(word, if touch then 14 else 23, if touch then 4.5 else 7, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -2 else -4), Size = UDim2.new(1, if touch then -4 else -8, 0, if touch then 19 else 30), ZIndex = 3, Parent = b })
 		local _, set = Pack.badge(b, if touch then 12 else 22, { Position = if touch then UDim2.new(1, -2, 0, 3) else UDim2.new(1, -2, 0, 4) })
 		badges[word] = set
 		b.Activated:Connect(function()
@@ -1139,30 +1138,24 @@ local function buildSideButtons()
 			closePanels()
 			open()
 		end)
-		b.MouseEnter:Connect(function()
-			cap.TextColor3 = Pack.GOLD
-		end)
-		b.MouseLeave:Connect(function()
-			cap.TextColor3 = WHITE
-		end)
 		return b
 	end
-	tile("cars", "Cars", 1, function()
+	tile("cars", "Cars", 1, "blue", function()
 		if UI.onGarageButton then
 			UI.onGarageButton()
 		end
 	end)
-	tile("jobs", "Jobs", 2, function()
+	tile("jobs", "Jobs", 2, "cyan", function()
 		if UI.onJobsButton then
 			UI.onJobsButton()
 		end
 	end)
-	tile("shop", "Shop", 3, function()
+	tile("shop", "Shop", 3, "orange", function()
 		if UI.onShopButton then
 			UI.onShopButton()
 		end
 	end)
-	tile("menu", "Menu", 4, function()
+	tile("menu", "Menu", 4, "grey", function()
 		if UI.onMenuButton then
 			UI.onMenuButton()
 		else
@@ -1440,7 +1433,7 @@ function UI.init()
 	})
 	comboLabel = Pack.text("x1 COMBO", if touch then 26 else 48, if touch then 6 else 10, { TextColor3 = Pack.GOLD, Size = UDim2.new(1, 0, 0.75, 0), Parent = comboFrame })
 	local comboBack
-	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Parent = comboFrame }, if touch then 2 else 4)
+	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Accent = "orange", Parent = comboFrame }, if touch then 2 else 4)
 	comboBack.Name = "Left"
 
 	popupHolder = new("Frame", { Name = "Popups", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(500, 200), Parent = hud })

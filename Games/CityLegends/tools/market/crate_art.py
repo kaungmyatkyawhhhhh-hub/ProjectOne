@@ -1,55 +1,45 @@
-"""crate_art.py: draws the three crate containers of the crate shop (the drawing the owner approved, 24 Dec 2026) into one
-sheet: tools/market/crates_sheet.png, 1024 x 1024, cells of 512 x 416, and the car of the "?" tiles (places: client/CrateArt.lua).
-Usage: python tools/market/crate_art.py      (needs Chrome; the fonts come from the installed Roblox)"""
-import glob, os, subprocess, tempfile
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-def P(*p): return ' '.join(f'{x:.1f},{y:.1f}' for x,y in p)
-def L(a,b,t): return (a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
-def crate(uid,c,stripe,label,logo,trim,txt='#fff'):
-    dk,md,lt,tp=c
-    A,B,C=(26,108),(228,158),(356,112)      # top edge: left, front corner, right
-    A2,B2,C2=(26,226),(228,290),(356,232)   # bottom edge
-    D=(154,70)
-    o=[f'<svg viewBox="0 0 382 310" class="crate"><defs><linearGradient id="l{uid}" x1="0" x2="1"><stop offset="0" stop-color="{md}"/><stop offset="1" stop-color="{lt}"/></linearGradient><linearGradient id="r{uid}" x1="0" x2="1"><stop offset="0" stop-color="{md}"/><stop offset="1" stop-color="{dk}"/></linearGradient><linearGradient id="s{uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient><filter id="b{uid}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="11"/></filter></defs>']
-    o.append(f'<ellipse cx="205" cy="270" rx="176" ry="24" fill="#000" opacity=".75" filter="url(#b{uid})"/>')
-    o.append(f'<polygon points="{P(A,B,C,D)}" fill="{tp}"/>')
-    for i in range(1,14):
-        t=i/14;o.append(f'<polyline points="{P(L(A,B,t),L(D,C,t))}" stroke="{md}" stroke-width="2.4" fill="none" opacity=".75"/>')
-    o.append(f'<polygon points="{P(A,B,B2,A2)}" fill="url(#l{uid})"/><polygon points="{P(B,C,C2,B2)}" fill="url(#r{uid})"/>')
-    n=20
-    for i in range(n):
-        t0,t1,t2=(i+.0)/n,(i+.42)/n,(i+.56)/n
-        o.append(f'<polygon points="{P(L(L(A,B,t0),L(A2,B2,t0),.07),L(L(A,B,t1),L(A2,B2,t1),.07),L(L(A,B,t1),L(A2,B2,t1),.93),L(L(A,B,t0),L(A2,B2,t0),.93))}" fill="{dk}" opacity=".55"/>')
-        o.append(f'<polyline points="{P(L(L(A,B,t2),L(A2,B2,t2),.07),L(L(A,B,t2),L(A2,B2,t2),.93))}" stroke="#fff" stroke-width="1.3" opacity=".2" fill="none"/>')
-    def band(a,b,a2,b2,u,v,f,op=1): o.append(f'<polygon points="{P(L(a,a2,u),L(b,b2,u),L(b,b2,v),L(a,a2,v))}" fill="{f}" opacity="{op}"/>')
-    band(A,B,A2,B2,.62,.78,stripe,.94);band(B,C,B2,C2,.62,.78,stripe,.75)
-    o.append(f'<polygon points="{P(A,B,B2,A2)}" fill="url(#s{uid})"/><polygon points="{P(B,C,C2,B2)}" fill="url(#s{uid})"/>')
-    for t in(.5,): o.append(f'<polyline points="{P(L(L(B,C,t),L(B2,C2,t),.05),L(L(B,C,t),L(B2,C2,t),.95))}" stroke="#000" stroke-width="2.5" opacity=".6"/>')
-    for t in(.2,.4,.62,.82):
-        o.append(f'<polyline points="{P(L(L(B,C,t),L(B2,C2,t),.06),L(L(B,C,t),L(B2,C2,t),.94))}" stroke="#c9ced8" stroke-width="3" opacity=".85"/><polyline points="{P(L(L(B,C,t),L(B2,C2,t),.55),L(L(B,C,t+.1),L(B2,C2,t+.1),.57))}" stroke="#e8ebf1" stroke-width="4"/>')
-    for a,b in((A,B),(B,C),(A2,B2),(B2,C2)): o.append(f'<polyline points="{P(a,b)}" stroke="{trim}" stroke-width="6" stroke-linecap="round"/>')
-    for a,b in((A,A2),(B,B2),(C,C2)): o.append(f'<polyline points="{P(a,b)}" stroke="{trim}" stroke-width="7" stroke-linecap="round"/>')
-    for q in(A,B,C,A2,B2,C2): o.append(f'<rect x="{q[0]-6:.1f}" y="{q[1]-6:.1f}" width="12" height="12" rx="2" fill="{trim}" stroke="#000" stroke-opacity=".5"/>')
-    o.append(f'<polyline points="{P(A,B,C)}" stroke="#fff" stroke-width="1.4" opacity=".5" fill="none" transform="translate(0 -2.5)"/>')
-    # lettering painted on the long side
-    o.append(f'<g transform="matrix(1 .2475 0 1 44 128)"><text x="0" y="26" font-family="X" font-size="{31 if len(label)<8 else 25}" fill="{txt}" letter-spacing="1">{label}</text>{logo}</g></svg>')
-    return ''.join(o)
-PLANE='<path transform="translate(150 59) scale(.8)" d="M22 14v-2l-8-5V1.8C14 .8 13.200 0 12.300 0s-1.700.8-1.700 1.800V7l-8 5v2l8-2.500V17l-2 1.500V20l3.700-1 3.700 1v-1.500L14 17v-5.500z" fill="#fff"/>'
-STAR='<path transform="translate(150 57) scale(.86)" d="M12 1l3.200 7 7.500.8-5.600 5.100 1.600 7.500L12 17.600 5.300 21.400l1.600-7.500L1.300 8.800 8.800 8z" fill="#15171e"/>'
-
-CAR='<svg viewBox="0 0 64 26" style="left:0;top:0;width:448px;height:182px" fill="#fff"><path d="M3 19c-1-5 1-7 9-8 6-6 10-8 20-8 8 0 12 3 18 8 8 1 11 3 11 7 0 2-1 3-3 3h-3a6 6 0 0 0-12 0H23a6 6 0 0 0-12 0H6c-2 0-3-1-3-2z"/><circle cx="17" cy="21" r="4.300"/><circle cx="49" cy="21" r="4.300"/></svg>'
-CRATES = [
-    ("a", ("#1d2c3a", "#35506a", "#54789a", "#6b8fb0"), "#e8edf3", "BASIC", "", "#2b4056", "#fff"),
-    ("b", ("#07080b", "#15171e", "#2b2f3b", "#3a3f4d"), "#ffc24a", "PREMIUM", STAR, "#d99a26", "#ffd675"),
-    ("c", ("#8a2f00", "#d9560a", "#ff8424", "#ffa055"), "#1f5fd0", "SKYFREIGHT", PLANE, "#a63c04", "#fff"),
-]
-fonts = sorted(glob.glob(os.path.expanduser("~/AppData/Local/Roblox/Versions/*/content/fonts/BuilderExtended-Bold.otf")))[0].replace("\\", "/")
-tmp = tempfile.mkdtemp()
-page = "<!doctype html><meta charset=utf-8><style>@font-face{font-family:X;font-weight:400;src:url('file:///%s')}body{margin:0;background:transparent}svg{position:absolute;width:512px;height:416px}</style>" % fonts
-for i, c in enumerate(CRATES):
-    page += '<div style="position:absolute;left:%dpx;top:%dpx">%s</div>' % (i % 2 * 512, i // 2 * 416, crate(*c))
-page += '<div style="position:absolute;left:544px;top:448px">%s</div>' % CAR  # the car of the "?" tiles, white: tinted in the game
-open(tmp + "/p.html", "w", encoding="utf-8").write(page)
-subprocess.run(["C:/Program Files/Google/Chrome/Application/chrome.exe", "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--default-background-color=00000000", "--window-size=1024,1024", "--virtual-time-budget=1500", "--screenshot=" + HERE.replace("\\", "/") + "/crates_sheet.png", "file:///" + tmp.replace("\\", "/") + "/p.html"], capture_output=True)
-print("tools/market/crates_sheet.png")
+"""crate_art.py (24 Dec 2026): the one picture sheet of the crates, tools/market/crates_sheet.png, 1024 x 1024 (places: client/CrateArt.lua).
+  * the three containers: real renders of our own model (container/render_cards.py), cut to size
+  * the dark car of the "?" tiles: the render of a car of the game (build/shop_cars), only its rim light left
+  * the light of the opening, drawn here, white (tinted in the game): glow, flare (a headlight), spill (light on the ground), dust, spark
+Usage: python tools/market/crate_art.py <folder with Basic.png Premium.png Skyfreight.png>"""
+import os, sys
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = sys.argv[1]
+AT = dict(Basic=(0, 0, 512, 332), Premium=(512, 0, 512, 332), Skyfreight=(0, 336, 512, 332), Car=(516, 340, 504, 290), Glow=(0, 672, 352, 352),
+          Flare=(356, 672, 320, 320), Spill=(680, 672, 344, 180), Dust=(680, 856, 200, 168), Spark=(884, 856, 140, 24))
+sheet = Image.new('RGBA', (1024, 1024), (255, 255, 255, 0))
+def put(name, im):
+    x, y, w, h = AT[name]; im = im.convert('RGBA')
+    im.thumbnail((w - 4, h - 4), Image.LANCZOS); sheet.paste(im, (x + (w - im.width) // 2, y + (h - im.height) // 2))
+for n in ('Basic', 'Premium', 'Skyfreight'):
+    im = Image.open(f'{SRC}/{n}.png').convert('RGBA'); a = np.asarray(im)[..., 3]
+    ys, xs = np.where(a > 200); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()                # the container itself ...
+    b = np.asarray(im).astype(float); fade = np.ones(a.shape)
+    m = 60; X, Y = np.arange(a.shape[1]), np.arange(a.shape[0])                                         # ... and its shadow, running out softly
+    fx = np.clip(np.minimum(X - (x0 - m), (x1 + m) - X) / m, 0, 1); fy = np.clip(((y1 + 40) - Y) / 40, 0, 1)
+    b[..., 3] *= np.where(a > 200, 1, fx[None] * fy[:, None])
+    put(n, Image.fromarray(b.astype('uint8')).crop((x0 - 34, y0 - 6, x1 + 34, y1 + 34)))
+car = np.asarray(Image.open(HERE + '/../../build/shop_cars/r34_b.png').convert('RGBA')).astype(float)
+lum = car[..., :3].max(-1) / 255; k = np.clip(lum - .42, 0, 1) ** 1.6 * 1.5
+out = np.zeros_like(car); out[..., 0] = 9 + 70 * k; out[..., 1] = 10 + 74 * k; out[..., 2] = 15 + 86 * k; out[..., 3] = car[..., 3]
+im = Image.fromarray(np.clip(out, 0, 255).astype('uint8')); put('Car', im.crop(im.getbbox()))
+def soft(name, f):
+    x, y, w, h = AT[name]; v, u = np.mgrid[0:h, 0:w]; a = np.clip(f((u + .5) / w * 2 - 1, (v + .5) / h * 2 - 1), 0, 1)
+    edge = np.minimum(np.minimum(u, w - 1 - u), np.minimum(v, h - 1 - v)); a = a * np.clip(edge / 4, 0, 1)
+    px = np.full((h, w, 4), 255, 'uint8'); px[..., 3] = (a * 255).astype('uint8'); sheet.paste(Image.fromarray(px), (x, y))
+R = lambda u, v: np.sqrt(u * u + v * v)
+soft('Glow', lambda u, v: np.clip(1 - R(u, v), 0, 1) ** 2.2)
+soft('Flare', lambda u, v: np.clip(1 - R(u, v) / .16, 0, 1) ** .7 + .8 * np.clip(1 - R(u, v), 0, 1) ** 4 + .75 * np.clip(1 - np.abs(u), 0, 1) ** 2 * np.exp(-(v / .016) ** 2))
+soft('Spill', lambda u, v: np.clip(1 - (v + 1) / 2, 0, 1) ** 1.5 * np.clip((.5 + .5 * (v + 1) / 2 - np.abs(u)) / (.1 + .3 * (v + 1) / 2), 0, 1))
+rng = np.random.default_rng(3)
+def cloud(u, v):
+    n = 0
+    for _ in range(26):
+        t, r = rng.uniform(0, 6.283), rng.uniform(0, .46); s = rng.uniform(.18, .42); n = n + rng.uniform(.1, .3) * np.exp(-(((u - np.cos(t) * r * 1.3) ** 2 + (v - np.sin(t) * r) ** 2) / s ** 2))
+    return n / n.max() * .9 * np.clip(1.15 - R(u, v), 0, 1) ** .7
+soft('Dust', cloud)
+soft('Spark', lambda u, v: np.clip(1 - np.abs(u), 0, 1) ** .8 * np.exp(-(v / .34) ** 2))
+sheet.save(HERE + '/crates_sheet.png', optimize=True); print('crates_sheet.png', os.path.getsize(HERE + '/crates_sheet.png'))
+print('CrateArt.at:', ', '.join(f'{k} = {{ {", ".join(map(str, v))} }}' for k, v in AT.items()))

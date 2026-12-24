@@ -12,7 +12,7 @@
 	PackKit.icon(kind, size, props)         a drawn icon (size = the 24-unit drawing's size in px)
 	PackKit.text(words, size, outline, props)   outlined text. size / outline are the drawing's (CSS) px
 	PackKit.button(style, words, size, props)   "go" (the one to press: green; "gold" is its old name) | "pick" (the picked
-	                                        tab: the window's colour) | "dark" | "red" | "money" (real gold) | an accent's name
+	                                        tab: the window's colour; "tab": the picked tab in a title bar) | "dark" | "red" | "money" (real gold) | an accent's name
 	PackKit.slant(style, words, size, props)    a slanted bar: "gold" (the main one: green) | "dark" | "band"
 	PackKit.badge(parent, size, props)      the tilted red number: returns the frame and set(n)
 	PackKit.classBadge(height, props)       the car class letter + number: returns the frame and set(letter, number)
@@ -43,7 +43,7 @@ local PackKit = {}
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
 	sheet = "rbxassetid://86423791317232", -- ui_pack.png
-	icons = "rbxassetid://76586346453953", -- ui_icons.png
+	icons = "rbxassetid://91567266326988", -- ui_icons.png
 	icons2 = "rbxassetid://106015518948989", -- ui_icons2.png
 	icons3 = "rbxassetid://92827040908184", -- ui_icons3.png
 	window = "rbxassetid://83512803824407", -- ui_window.png
@@ -156,6 +156,7 @@ local NAMES: { [string]: { string } } = {
 	gold = { "green" }, -- (the main button's old name)
 	money = { "paint", "gold" },
 	pick = { "paint", "" },
+	tab = { "paint", "" }, -- (the picked tab IN a title bar: lighter than the bar)
 	slant_gold = { "slant_paint", "green" },
 	slant_go = { "slant_paint", "green" },
 	slant_pick = { "slant_paint", "" },
@@ -252,6 +253,12 @@ function PackKit.paint(img: any, name: string, k: number?, accent: string?)
 		name = as[1]
 		if as[2] then
 			tint = PackKit.ACCENTS[accent or (if as[2] ~= "" then as[2] else PackKit.ACCENT)] or tint
+			if tint == PackKit.ACCENTS.grey and (name == "paint" or name == "slant_paint") and as[2] == "" then
+				tint = PackKit.ACCENTS.blue -- (a picked tab in a grey window would look switched off)
+			end
+			if as == NAMES.tab then
+				tint = tint:Lerp(PackKit.WHITE, 0.45)
+			end
 		end
 	end
 	img.ImageColor3 = tint
@@ -564,7 +571,7 @@ function PackKit.bar(props: { [string]: any }, k: number?): (any, any)
 	new("UIStroke", { Color = PackKit.INK, Thickness = (k or PackKit.K) * 0.8, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
 	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = f })
 	-- (its colour: props.Accent, else the open window's)
-	local c = PackKit.ACCENTS[props.Accent or PackKit.ACCENT]
+	local c = PackKit.ACCENTS[props.Accent or (if PackKit.ACCENT == "grey" then "blue" else PackKit.ACCENT)]
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(c:Lerp(PackKit.WHITE, 0.22), c:Lerp(PackKit.INK, 0.12)), Parent = fill })
 	for key, v in props do
 		if key ~= "Accent" then
@@ -652,12 +659,31 @@ function PackKit.hop(o: any, from: number?, wait: number?)
 	if calm() or not o then
 		return
 	end
+	if o.Parent and o.Parent:FindFirstChildWhichIsA("UIGridStyleLayout") then
+		return -- (its neighbours would move with it)
+	end
 	local s = scaleOf(o)
-	local k0 = from or 0.86
-	s.Scale = k0
+	-- a scale works round the AnchorPoint: the middle, only while it moves
+	local anchor, home = o.AnchorPoint, o.Position
+	local dx, dy = 0.5 - anchor.X, 0.5 - anchor.Y
+	local mid = home
+	if dx ~= 0 or dy ~= 0 then
+		local z = o.Size
+		mid = home + UDim2.new(z.X.Scale * dx, z.X.Offset * dx, z.Y.Scale * dy, z.Y.Offset * dy)
+		o.AnchorPoint, o.Position = Vector2.new(0.5, 0.5), mid
+	end
+	s.Scale = if wait then 0.001 else from or 0.86
 	task.delay(wait or 0, function()
-		if s.Parent then
-			play(s, BACK, { Scale = 1 })
+		if not s.Parent then
+			return
+		end
+		s.Scale = from or 0.86
+		play(s, BACK, { Scale = 1 })
+		if mid ~= home then
+			task.wait(BACK.Time + 0.03)
+			if o.Parent and o.Position == mid then
+				o.AnchorPoint, o.Position = anchor, home
+			end
 		end
 	end)
 end
@@ -681,7 +707,7 @@ function PackKit.enter(c: any)
 		waiting = {}
 		for i, o in list do
 			if o.Parent and i <= 14 then
-				PackKit.hop(o, 0.8, 0.05 + 0.05 * i)
+				PackKit.hop(o, 0.8, 0.02 + 0.05 * math.min(i, 5) + 0.02 * math.max(0, i - 5))
 			end
 		end
 	end)

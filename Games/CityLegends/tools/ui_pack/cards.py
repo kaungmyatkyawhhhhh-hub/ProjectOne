@@ -23,15 +23,18 @@ CELL = (512, 341)              # one card's place in the sheet
 CARD_PX = 474                  # how wide the card is in it
 TILT = 15.0                    # degrees the camera looks from below: the lower edge shows, the face stays a rectangle
 CARDS = ("gold", "platinum", "black")
-GAIN = {"gold": 0.95, "platinum": 0.9, "black": 1.15}
+GAIN = {"gold": 0.62, "platinum": 0.6, "black": 0.85}
+RICH = {"gold": 1.22, "platinum": 1.1, "black": 1.12}
 DIM = 0.25                     # the render is this dark in the file, so its highlights are not cut
-ROOM = {"gold": 0.26, "platinum": 0.24, "black": 0.30}
+ROOM = {"gold": 0.17, "platinum": 0.16, "black": 0.24}
 _top, _left, _bottom, _right = ((0, 160, -44), (0, 0, 0), (260, 60)), ((-160, 42, 0), (0, 0, 0), (120, 60)), ((0, -160, 42), (0, 0, 0), (260, 40)), ((160, 42, 0), (0, 0, 0), (120, 60))
 
 
 def _studio(k, warm=(1, 0.97, 0.92)):
     face = lambda x, wide, shine, turn, colour=warm: ((x, 42, 150), (x, 0, 0), (wide, 420), shine * k, turn, colour)
-    return [face(-46, 78, 0.55, -24), face(-30, 20, 1.9, -24), face(38, 9, 1.5, -24, (0.92, 0.96, 1)),
+    glint = lambda x, y, shine: ((x, y, 150), (x * 0.6, 0, 0), (7, 7), shine, 0, (1, 1, 1))
+    return [face(-72, 70, 0.3, -26), face(-15, 15, 5.6, -26), face(8, 5, 2.4, -26), face(62, 34, 0.75, -26, (0.92, 0.96, 1)),
+            glint(-6, 95, 60), glint(52, 70, 60), glint(30, 10, 40), glint(75, 20, 40),
             _top + (3.2, 0, (1, 1, 1)), _left + (2.4, 0, warm), _bottom + (1.0, 0, warm), _right + (0.5, 0, (0.8, 0.9, 1))]
 
 
@@ -137,15 +140,16 @@ def maps(work):
         return np.clip(0.5 + 0.16 * strength * out, 0, 1)
 
     def corner_piece(ink, x, y, sx, sy, s=1.0):
-        """a kanote corner: two scroll leaves along the sides and a flame into the card"""
+        """a quarter of a lotus in the corner, beads along the sides"""
         def put(poly):
             ink.poly([(x + sx * px * s, y + sy * pz * s) for px, pz in poly])
-        put(ok.rotate(ok.flame_outline(2.9, 7.4, lobes=2), -math.pi / 4))
-        leaf = ok.scroll(7.6, x=1.6, z=0.9, ang=-98, mirror=True, n=22, fat=0.22)
-        put(leaf)
-        put([(b, a) for a, b in leaf])
-        for d in (8.2, 9.8, 11.1):
-            q = 0.55 - (d - 8.2) * 0.1
+        for turn_, wide_, long_ in ((-13, 1.15, 4.6), (-77, 1.15, 4.6), (-45, 1.4, 6.0)):  # (smooth petals: flames here looked like leaves)
+            for grow, low, tall, v in ((0.36, 1.7, long_ + 0.5, 0), (0, 1.9, long_, 255), (-0.72, 2.7, long_ * 0.62, 0)):
+                put_ = [(q, z + low) for q, z in petal(wide_ + grow, tall)]
+                ink.poly([(x + sx * px * s, y + sy * pz * s) for px, pz in ok.rotate(put_, math.radians(turn_))], v)
+        put([(0, 0)] + [(1.5 * math.sin(math.pi / 2 * i / 12), 1.5 * math.cos(math.pi / 2 * i / 12)) for i in range(13)])
+        for d in (7.9, 9.3, 10.5):
+            q = 0.5 - (d - 7.9) * 0.1
             put(ok.circle(q, 24, d, 0.75))
             put(ok.circle(q, 24, 0.75, d))
 
@@ -255,13 +259,13 @@ def maps(work):
                 ro = ro * (1 - m) + q * m
             return col, ro
         if card == "gold":
-            col, ro = paint((1.0, 0.62, 0.19), (1.0, 0.72, 0.30), (0.50, 0.25, 0.05), (0.27, 0.12, 0.4), (0.55, 0.28, 0.06))
+            col, ro = paint((1.0, 0.62, 0.19), (1.0, 0.74, 0.28), (0.46, 0.21, 0.035), (0.21, 0.2, 0.4), (0.34, 0.15, 0.025))
             plate = (0.93, 0.86, 0.72)
         elif card == "platinum":
-            col, ro = paint((0.68, 0.73, 0.80), (0.93, 0.95, 0.98), (0.12, 0.14, 0.18), (0.27, 0.10, 0.4), (0.085, 0.10, 0.14))
+            col, ro = paint((0.68, 0.73, 0.80), (0.93, 0.95, 0.98), (0.12, 0.14, 0.18), (0.21, 0.12, 0.4), (0.085, 0.10, 0.14))
             plate = (1.0, 0.72, 0.34)
         else:
-            col, ro = paint((0.030, 0.030, 0.034), (1.0, 0.68, 0.27), (0.01, 0.01, 0.01), (0.42, 0.16, 0.5))
+            col, ro = paint((0.0105, 0.0105, 0.0125), (1.0, 0.68, 0.27), (0.01, 0.01, 0.01), (0.36, 0.17, 0.5))
             plate = (1.0, 0.72, 0.34)
         m = pocket[..., None]
         col = col * (1 - m) + 0.02 * m
@@ -387,7 +391,7 @@ def render(work, only, pct, samples):
             f = []
             for i in range(facets):
                 j = (i + 1) % facets
-                f += [[i, j, facets + i], [facets + i, j, facets + j], [facets + i, facets + j, 2 * facets + j], [facets + i, 2 * facets + j, 2 * facets + i] if False else [2 * facets + i, facets + i, 2 * facets + j]]
+                f += [[i, j, facets + i], [facets + i, j, facets + j], [facets + i, facets + j, 2 * facets + j], [2 * facets + i, facets + i, 2 * facets + j]]
             f.append([2 * facets + i for i in range(facets)])
             f.append([3 * facets + i for i in range(facets)][::-1])
             for i in range(facets):
@@ -411,11 +415,11 @@ def render(work, only, pct, samples):
 
         if card == "platinum":
             silver, _ = material("Setting", Metallic=1.0, Roughness=0.1, Base_Color=(0.92, 0.94, 0.97, 1))
-            gem(3.9, sx, sy, (0.16, 0.40, 1.0, 1), (0.10, 0.30, 1.0, 1))
+            gem(3.9, sx, sy, (0.22, 0.46, 1.0, 1), (0.16, 0.36, 0.95, 1))
             torus(4.25, 0.5, sx, sy, 1.1, silver, flat=2.2)
         elif card == "black":
             gold, _ = material("Setting", Metallic=1.0, Roughness=0.12, Base_Color=(1.0, 0.68, 0.27, 1))
-            gem(4.9, sx, sy, (1.0, 0.05, 0.10, 1), (0.95, 0.02, 0.05, 1))
+            gem(4.9, sx, sy, (1.0, 0.10, 0.14, 1), (0.9, 0.05, 0.08, 1))
             torus(5.25, 0.45, sx, sy, 1.1, gold, flat=2.2)
             for i in range(16):  # the diamonds round it
                 a = 2 * math.pi * (i + 0.5) / 16
@@ -502,7 +506,7 @@ def sheet(work, out):
         v = a[..., :3] / DIM * GAIN[card]
         v = np.clip(v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14), 0, 1)  # a film's curve: soft highlights
         grey = v.mean(-1, keepdims=True)
-        a[..., :3] = np.clip(grey + (v - grey) * 1.08, 0, 1) ** (1 / 2.2)
+        a[..., :3] = np.clip(grey + (v - grey) * RICH[card], 0, 1) ** (1 / 2.2)
         a[..., :3] *= a[..., 3:]
         a = cv2.resize(a, CELL, interpolation=cv2.INTER_AREA)
         soft = a[..., :3] - ndimage.gaussian_filter(a[..., :3], (0.9, 0.9, 0))  # a little crisper after the shrinking

@@ -121,6 +121,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 	end
 
 	local lit: { [string]: any } = {} -- [car id] = the gold line round its row
+	local shown = false
 	local function show(car: any)
 		for id, l in lit do
 			l.Visible = id == car.id
@@ -137,6 +138,10 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local top = q(70, 30)
 		local vp = MarketKit.car(big, car.id, pad, top, bigW - 2 * pad, statY - top)
 		vp.ZIndex = 3
+		if shown then
+			Pack.hop(vp)
+		end
+		shown = true
 
 		shrink(line(big, Cars.upper(spec.Name), q(46, 25), pad, q(14, 7), { Name = "Name" }))
 		local by = q(76, 41)

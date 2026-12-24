@@ -10,7 +10,7 @@ local stubs = {
 	Audio = setmetatable({ stationName = function() return "City FM" end, click = function() end, ui = function() end }, getmetatable(silent)), CarSkin = silent, CarBuilder = silent, WorldFx = setmetatable({ qualityScale = function() return 1 end }, getmetatable(silent)),
 	Driving = setmetatable({ isDriving = function() return R.driving end, camFx = { shake = 1, head = 1, blur = true, fov = 80, speed = true }, keys = {} }, getmetatable(silent)),
 	Minimap = silent, Activities = silent, ActivityData = { dispatch = {}, races = {} },
-	CameraLook = silent, Police = silent, HousingClient = silent, DayCycle = silent, PhotoMode = silent, Workshop = silent, Traffic = silent, Pedestrians = silent,
+	CameraLook = silent, Police = silent, HousingClient = silent, DayCycle = silent, PhotoMode = silent, Traffic = silent, Pedestrians = silent,
 }
 R.stubs = stubs
 R.expose = {}

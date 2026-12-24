@@ -1093,7 +1093,7 @@ local function build(root: Frame)
 		if ser then
 			for i, tid in idsOf(ser) do
 				local on = tid == id
-				local chip: any = Pack.piece(if on then "gold" else "dark", L.k * 0.8, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, fs(if compact then 30 else 28)), LayoutOrder = i, Parent = chips }, "ImageButton")
+				local chip: any = Pack.piece(if on then "pick" else "dark", L.k * 0.8, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, fs(if compact then 30 else 28)), LayoutOrder = i, Parent = chips }, "ImageButton")
 				new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = chip })
 				text({ Text = string.upper(Cars.trimLabel(tid)), FontFace = HEAVY, Outline = false, TextSize = 12, TextColor3 = if on then ON_GOLD else WHITE, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Parent = chip })
 				alive(chip)
@@ -1122,7 +1122,7 @@ local function build(root: Frame)
 		tween(tiles, 0.35, { CanvasPosition = Vector2.new(math.max(0, (bi - 1) * (tileW + 8) - (view / 2 - tileW / 2)), 0) })
 		for b, t in tileByBrand do
 			local on = b == s.brand
-			Pack.paint(t.b, if on then "gold" else "dark", L.k)
+			Pack.paint(t.b, if on then "pick" else "dark", L.k)
 			t.t.TextColor3 = if on then ON_GOLD else WHITE
 		end
 		-- level box

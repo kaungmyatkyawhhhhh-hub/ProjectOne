@@ -296,7 +296,7 @@ end
 -- JOBS
 ---------------------------------------------------------------------
 local JOB_ICON = { delivery = "parcel", taxi = "cars", bus = "bus", police = "star", tea = "cup", fuel = "fuel", dealer = "key", mall = "bag" }
-local JOB_LOOK = { delivery = "amber", taxi = "gold", bus = "blue", police = "violet", tea = "green", fuel = "red", dealer = "grey", mall = "violet" }
+local JOB_LOOK = { delivery = "amber", taxi = "cyan", bus = "blue", police = "violet", tea = "green", fuel = "red", dealer = "grey", mall = "violet" }
 
 function MenuPages.jobs(M: any)
 	local win = M.window("JOBS")
@@ -678,7 +678,7 @@ function MenuPages.claim(M: any)
 		} do
 			line(b, s[1], y, q(20, 11.5))
 			line(b, s[3], y, q(20, 11.5), Pack.GOLD, { TextXAlignment = RIGHT })
-			local back, fill = Pack.bar({ Position = UDim2.fromOffset(q(24, 12), y + q(36, 18)), Size = UDim2.new(1, -q(48, 24), 0, q(14, 7)), ZIndex = 3, Parent = b }, q(4, 2))
+			local back, fill = Pack.bar({ Accent = "green", Position = UDim2.fromOffset(q(24, 12), y + q(36, 18)), Size = UDim2.new(1, -q(48, 24), 0, q(14, 7)), ZIndex = 3, Parent = b }, q(4, 2))
 			local _ = back
 			fill.ZIndex = 3
 			fill.Size = UDim2.fromScale(math.clamp(s[2] :: number, 0.04, 1), 1)
