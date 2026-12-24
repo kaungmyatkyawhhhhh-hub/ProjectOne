@@ -78,6 +78,9 @@ def bez(a, b, c, n):
 BU0, BV0, BU1, BV1 = ATL["bark"][0], 1 - ATL["bark"][3], ATL["bark"][2], 1 - ATL["bark"][1]
 
 
+FLAT = {3: 2.0, 4: 1.2, 5: 0.8, 8: 0.3}             # how much a side keeps its own flat normal
+
+
 def along(l, t):
     """the point at t (0-1) of a line of points"""
     k = min(len(l) - 2, int(t * (len(l) - 1)))
@@ -114,7 +117,8 @@ def tube(g, pts, radii, sides, seed=0, flare=0.0, r=None):
             v1 = v0 + wraps / sides
             v0, v1 = BV0 + (BV1 - BV0) * v0, BV0 + (BV1 - BV0) * v1
             a, b, c, d = rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]
-            g.face([a[0], b[0], c[0], d[0]], [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], [a[1], b[1], c[1], d[1]])
+            f = (a[1] + b[1]).normalized() * FLAT[sides]              # (round normals on 3 sides point past the viewer: white edges)
+            g.face([a[0], b[0], c[0], d[0]], [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], [(f + q[1]).normalized() for q in (a, b, c, d)])
 
 
 class Crown:
@@ -197,7 +201,7 @@ def corners(cr, c):
         uv = [(1 - rb, b), (1 - lb, b), (1 - lt, t), (1 - rt, t)]
     q = [p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h) for u, v in uv]
     # no corner stands higher than the crown itself: seen edge-on it would be a spike against the sky
-    over = min(0.75, max(0, max(k.z - cr.roof(k.x, k.y) - 0.18 for k in q)))
+    over = min(1.2, max(0, max(k.z - cr.roof(k.x, k.y) - 0.02 for k in q)))
     q = [k - Vector((0, 0, over)) for k in q]
     return q, [((1 - u) if mirror else u, v) for u, v in uv], face
 
@@ -217,7 +221,7 @@ def draw(g, cr, c):
         else:
             hgt = max(0.0, min(1.0, (k.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
             m = (want * 0.75 + Vector((0, 0, 0.08 + 0.22 * hgt))).normalized()
-            ns.append((face * 0.75 + m * 1.10 * max(0.12, face.dot(m))).normalized())
+            ns.append((face * 1.15 + m * 1.00 * max(0.12, face.dot(m))).normalized())
     c.append(ns)
     g.face([g.add_v(k) for k in q], [(x0 + (x1 - x0) * u, 1 - (y0 + (y1 - y0) * v)) for u, v in uv], ns)
 
@@ -302,7 +306,7 @@ def comb(cr, cards, r, most, passes=8):
             sc[i] = score(Q[i:i + 1], D[:, i:i + 1], cover)[0]
             np.add.at(cover, own[i], 1)
         log.append(int((sc > 0.6).sum()))
-        worst = [i for i in np.argsort(-sc) if cards[i][6] != "end"]     # (a branch end always keeps its leaves)
+        worst = [i for i in np.argsort(-sc) if cards[i][6] not in ("end", "top")]     # (a branch end always keeps its leaves)
         if it == passes:
             break
         gone = set(worst[:max(0, math.ceil((len(cards) - most) / max(1, 5 - it)))]) if it else set()
@@ -310,6 +314,8 @@ def comb(cr, cards, r, most, passes=8):
             if sc[i] < 0.12:
                 break
             c = cards[i]
+            if c[6] == "top":
+                continue
             if i in gone:
                 np.subtract.at(cover, own[i], 1)
                 continue
@@ -405,6 +411,27 @@ def ceiling(cards, r, cr, s, step):
         cards.append([r.choice(s["low_s"]), p, face, up, r.uniform(0.96, 1.08), r.random() < 0.5, "under"])
 
 
+def shade(cards, r, cr, s):
+    """larger sprays inside the crown that look up at the sky: the mesh is single-sided, so without them the sun shines through
+    and the tree throws the shadow of a bare skeleton. From the street one looks at their backs: not drawn. From a flyover they
+    close the crown"""
+    cand = []
+    for li, (c, rad) in enumerate(cr.lobes):
+        for _ in range(90):
+            a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * 0.80
+            cand.append((c + Vector((math.cos(a) * rad * q, math.sin(a) * rad * q, rad * cr.flat * (0.55 * math.sqrt(1 - q * q) - 0.12))), li))
+    r.shuffle(cand)
+    lo, hi = 0.8, 5.0
+    for _ in range(9):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if len(spread(cand, mid)) <= SHADE_CARDS else (mid, hi)
+    for p, li in spread(cand, hi):
+        a, el = math.atan2(p.y - cr.c.y, p.x - cr.c.x) + r.uniform(-0.8, 0.8), math.radians(r.uniform(58, 80))
+        face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+        b = r.uniform(0, 6.28)
+        cards.append([r.choice(s["top_s"]), p, face, Vector((math.cos(b), math.sin(b), 0)), 1.65, r.random() < 0.5, "top"])
+
+
 def limbs_of(s, r, cr):
     """main limbs to the biggest far lobes, then a branch from the nearest limb point to every other lobe"""
     base = Vector((0, 0, 0))
@@ -444,6 +471,7 @@ def limbs_of(s, r, cr):
 
 MAX_TRIS = 2090
 GROW = 1.14
+SHADE_CARDS = 64
 CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.72))     # ceiling cards stand this much closer than clumps
 
 
@@ -473,14 +501,23 @@ def build(name):
         tr.insert(1, tr[0].lerp(tr[1], 0.45))
         tr[-1] = tr[-1] + (tr[-1] - tr[-2]).normalized() * 0.35      # its top closes inside the limbs
         tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.72, 0.28)], 8, seed=s["seed"], flare=0.55)
+        drawn = []                                                  # the limbs' own straight pieces: a branch starts on one of them
         for l, (r1, r2), sides, sd, least in arms:
             t = 1.0
             if hidden:
                 at = [k / 24 for k in range(24, -1, -1) if k / 24 >= least] or [least]
                 ok = hidden([along(l, u) for u in at])
-                t = next((u for u, h in zip(at, ok) if h > 0.93), at[-1])
+                t = next((u for u, h in zip(at, ok) if h > 0.93), at[-1] if sides == 5 else 0)
+                if t == 0:                                          # a branch that shows bare all the way is left out
+                    continue
             k = [0, 2, 4, 6, 9, 12] if sides == 5 else [0, 4, 8, 12]
-            tube(g, [along(l, j / 12 * t) for j in k], [r1 + (r2 - r1) * j / 12 for j in k], sides, seed=sd)
+            line = [along(l, j / 12 * t) for j in k]
+            if sides == 5:
+                drawn += [(a, b) for a, b in zip(line, line[1:])]
+            else:
+                line[0] = min((a + (b - a) * max(0, min(1, (line[0] - a).dot(b - a) / (b - a).length_squared)) for a, b in drawn),
+                              key=lambda q: (q - line[0]).length)
+            tube(g, line, [r1 + (r2 - r1) * j / 12 for j in k], sides, seed=sd)
         return g
     wood = grow()
     seed = r.random()
@@ -489,6 +526,7 @@ def build(name):
         q, cards = random.Random(seed), []
         for p, d in ends:                                          # no limb or branch ends in the air
             clump(cards, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s, "end")
+        shade(cards, q, cr, s)
         ceiling(cards, q, cr, s, step * s.get("ceil", CEIL))
         for p, nn, li in spread(cand, step):
             clump(cards, q, cr, p - nn * 0.35, nn, s)

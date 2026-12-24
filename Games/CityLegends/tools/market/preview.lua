@@ -147,6 +147,7 @@ end
 local playerGui = Instance.new("Folder") playerGui.Name = "PlayerGui"
 local me = Instance.new("Player") playerGui.Parent = me
 me.p.UserId, me.p.Character = 1, false
+me.Parent = Instance.new("Folder")
 local lang = "en"
 local calm = false
 workspace = Instance.new("Workspace")
@@ -437,4 +438,10 @@ sky.Enabled, sky.ProductId = true, 1
 Shop.open(nil)
 run(1)
 page("phone_en_sky")
+press("%") -- (the last one: Skyfreight's)
+run(0.1)
+page("phone_en_sky_odds")
+press(S("odds.back"))
+press(S("crate.open1"))
+page("phone_en_sky_ask")
 print("all screens drawn")
