@@ -386,6 +386,9 @@ UI.showNitroButton = function(_on: boolean) end
 UI.onSprintTouch = nil :: (() -> ())? -- (2026-11-26) the on-foot SPRINT button tapped (client/Sprint)
 UI.setSprintButton = function(_show: boolean, _on: boolean) end -- (set when the touch controls are built)
 UI.closeCarMenu = function() end
+-- (the dial: away on foot, in a PC's cockpit view, and behind the car menu on a narrow phone)
+local speedoOnFoot, speedoInterior, speedoAside = false, false, false
+local speedoVisible: () -> ()
 -- (19 Nov, owner: "the driving buttons are so messy and cant see anything while driving ... some
 -- important buttons in mobile driving are missing"; his reference: Driving Empire, where 80% play on
 -- phones) the middle of the screen stays clear for the car and the road. Drawn for a 375-high phone,
@@ -587,29 +590,47 @@ function UI.buildTouchControls()
 	local moreBtn = small("dots", 141, noop)
 
 	-- the ••• car menu: a panel over the middle, in the side panels' style; ••• (now X) closes it
-	-- (24 Dec: a dark tile with the gold title band; in the middle of the screen, clear of the money at the top left)
-	local COLS, TW, TH, GAP, TOP = 5, 66, 46, 5, 24
+	-- (24 Dec: a dark tile with the title band; four columns, so it stands left of the dial and never under its warning
+	-- lights; the last row fills the whole width, whatever is shown: placeTiles)
+	local COLS, TW, TH, GAP, TOP = 4, 59, 46, 5, 24
+	local PANEL_W = COLS * TW + (COLS - 1) * GAP + 16
 	local panel = Pack.piece("tile", nil, {
 		Name = "CarMenu",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 80, 0, -50),
-		Size = UDim2.fromOffset(COLS * TW + (COLS - 1) * GAP + 16, TOP + 3 * TH + 2 * GAP + 8), -- (a 4th row only for DOORS, below)
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(0.5, PANEL_W / 2, 0, -50), -- (openMenu moves it beside the dial)
+		Size = UDim2.fromOffset(PANEL_W, TOP + 4 * TH + 3 * GAP + 8),
 		Active = true,
 		Visible = false,
 		ZIndex = 20,
 		Parent = icons,
 	})
-	Pack.slant("band", "CAR", 14, { Name = "Title", Position = UDim2.fromOffset(-6, -10), Size = UDim2.fromOffset(110, 28), ZIndex = 22, Active = false, Selectable = false, Parent = panel })
-	local slot = 0
+	Pack.slant("band", "CAR", 14, { Name = "Title", Position = UDim2.fromOffset(2, -10), Size = UDim2.fromOffset(110, 28), ZIndex = 22, Active = false, Selectable = false, Parent = panel })
+	local tiles: { any } = {}
+	local function placeTiles()
+		local shown = {}
+		for _, b in tiles do
+			if b.Visible then
+				table.insert(shown, b)
+			end
+		end
+		local rows = math.max(1, math.ceil(#shown / COLS))
+		for i, b in shown do
+			local r = (i - 1) // COLS
+			local n = if r == rows - 1 then #shown - r * COLS else COLS
+			local w = (PANEL_W - 16 - (n - 1) * GAP) / n
+			b.Position = UDim2.fromOffset(8 + ((i - 1) % COLS) * (w + GAP), TOP + TH + r * (TH + GAP))
+			b.Size = UDim2.fromOffset(w, TH)
+		end
+		panel.Size = UDim2.fromOffset(PANEL_W, TOP + rows * TH + (rows - 1) * GAP + 8)
+	end
 	local RED_WORD = Color3.fromRGB(255, 120, 120) -- (sends the car away / back)
 	local function tile(text: string, color: Color3, onDown: () -> ()): any
-		local x, y = slot % COLS, math.floor(slot / COLS)
-		slot += 1
-		local b, word = touchButton(panel, text, UDim2.fromOffset(8 + x * (TW + GAP), TOP + TH + y * (TH + GAP)), UDim2.fromOffset(TW, TH), "dark", onDown, noop)
-		word.TextSize = 13
+		local b, word = touchButton(panel, text, UDim2.fromOffset(8, TOP + TH), UDim2.fromOffset(TW, TH), "dark", onDown, noop)
+		table.insert(tiles, b)
+		word.TextSize = 12.5
 		word.TextWrapped = true
 		word.TextColor3 = color
-		word.Position, word.Size = UDim2.fromOffset(4, 0), UDim2.new(1, -8, 1, 0)
+		word.Position, word.Size = UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, 0)
 		b.ZIndex = 21
 		return b
 	end
@@ -639,19 +660,13 @@ function UI.buildTouchControls()
 	plus.Visible, minus.Visible = false, false
 	UI.showCruiseSteps = function(on: boolean)
 		plus.Visible, minus.Visible = on, on
+		placeTiles()
 	end
-	tile("ENGINE", WHITE, key(Enum.KeyCode.F))
-	tile("RESET CAR", RED_WORD, key(Enum.KeyCode.Backspace))
+	-- (24 Dec: no ENGINE tile: on a phone the engine starts by itself, and with it running F only gets you out)
 	tile("PHOTO", WHITE, function()
 		UI.closeCarMenu()
 		if UI.onPhotoButton then
 			UI.onPhotoButton()
-		end
-	end)
-	tile("PUT AWAY", RED_WORD, function()
-		UI.closeCarMenu()
-		if UI.onDespawnButton then
-			UI.onDespawnButton()
 		end
 	end)
 	-- (2026-11-19) number plates (PlateClient)
@@ -671,12 +686,38 @@ function UI.buildTouchControls()
 	UI.showDoorsButton = function(on: boolean)
 		if doorsBtn.Visible ~= on then
 			doorsBtn.Visible = on
-			-- (19 Nov: PLATES filled row 3, so DOORS sits on a 4th row the panel grows to)
-			local rows = if on then 4 else 3
-			panel.Size = UDim2.fromOffset(COLS * TW + (COLS - 1) * GAP + 16, TOP + rows * TH + (rows - 1) * GAP + 8)
+			placeTiles()
 		end
 	end
+	-- (last, in red: they send the car away)
+	tile("RESET CAR", RED_WORD, key(Enum.KeyCode.Backspace))
+	tile("PUT AWAY", RED_WORD, function()
+		UI.closeCarMenu()
+		if UI.onDespawnButton then
+			UI.onDespawnButton()
+		end
+	end)
+	placeTiles()
+	-- beside the dial; on a screen too narrow for that (16:9 phones) the dial steps aside while the menu is open
+	local function standBeside()
+		local k = icons.AbsoluteSize.X / 188
+		local gauge = hud:FindFirstChild("Speedometer") :: any
+		if k <= 0 or not gauge then
+			return
+		end
+		local middleX = icons.AbsolutePosition.X + icons.AbsoluteSize.X / 2
+		local right = math.min(gauge.AbsolutePosition.X - 6 * k, middleX + 170 * k)
+		local least = sg.AbsolutePosition.X + (180 + PANEL_W) * k -- (clear of the money and the steering)
+		speedoAside = right < least
+		panel.Position = UDim2.new(0.5, (math.max(right, least) - middleX) / k, 0, -50)
+	end
 	local function setOpen(open: boolean)
+		if open then
+			standBeside()
+		else
+			speedoAside = false
+		end
+		speedoVisible()
 		panel.Visible = open
 		moreBtn.Word.Text = if open then "X" else ""
 		moreBtn.Word.TextSize = 26
@@ -2388,12 +2429,11 @@ function UI.setBlink(left: boolean, right: boolean)
 end
 
 -- on foot: the speedometer and the pedals go away (the rest of the HUD stays)
-local speedoOnFoot, speedoInterior = false, false
-local function speedoVisible()
+function speedoVisible()
 	local speedo = hud and hud:FindFirstChild("Speedometer")
 	if speedo and speedo:IsA("GuiObject") then
 		-- (24 Dec: phones have the dial too, left of BRAKE, and keep it in the cockpit: the car's own is too small there)
-		speedo.Visible = not speedoOnFoot and (UI.isTouch or not speedoInterior)
+		speedo.Visible = not speedoOnFoot and not speedoAside and (UI.isTouch or not speedoInterior)
 	end
 end
 function UI.setOnFoot(onFoot: boolean)

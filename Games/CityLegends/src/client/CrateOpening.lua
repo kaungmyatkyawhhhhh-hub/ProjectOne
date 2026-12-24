@@ -57,6 +57,8 @@ local OPEN = 106 -- degrees: the doors, all the way
 local BEAT = 0.9 -- while the car loads: two knocks, again and again
 local LOAD = 3 -- a container that is not there after this long is left out (when the car is there)
 local LATE = 6 -- a car that is not there after this long: its dark shape stands there
+local READ = 0.6 -- OK, SHOW ON MAP and Escape do nothing for this long after they appear: a second quick press on SKIP must
+-- not close the result before it was read
 local EDGE = 20 -- px between the edge of the safe screen and any word or button (a chosen button's white ring needs 5)
 local NOTES = { 1, 1.189, 1.335, 1.498, 1.782 } -- the cards of OPEN 5: rising notes
 CrateOpening.TIER = TIER
@@ -150,16 +152,21 @@ end
 function CrateOpening.preload()
 	if wetState == "none" then
 		wetState = "loading"
-		local list = {}
+		local list, floor = {}, nil
 		pcall(function()
+			local materials = game:GetService("MaterialService")
+			floor = materials:FindFirstChild(CrateArt.floor)
 			for _, name in ipairs({ CrateArt.floor, CrateArt.steel }) do
-				table.insert(list, game:GetService("MaterialService"):FindFirstChild(name))
+				local m = materials:FindFirstChild(name)
+				if m then
+					table.insert(list, m)
+				end
 			end
 		end)
 		-- (as instances: a script can't read a variant's pictures)
 		load(list, function()
 			wetState = "none"
-			if #list == 2 then
+			if floor then
 				wetState = "ready" -- (also after a miss: Roblox asks for them again when it draws them)
 			end
 		end)
@@ -875,8 +882,10 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	-- The end: the buttons, at the right (the words are at the left)
 	-----------------------------------------------------------------
 	local skip = nil
+	local since = nil -- when the buttons of the end appeared
+	-- the one way out for taps, keys and the gamepad
 	local function done(showMap)
-		if not open then
+		if not open or not since or os.clock() - since < READ then
 			return
 		end
 		open = false
@@ -916,6 +925,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end)
 		landWords(99)
 		tell()
+		since = os.clock()
 		local anyWaits = false
 		for _, r in ipairs(list) do
 			if r.waits then
@@ -988,9 +998,22 @@ function CrateOpening.play(win, crate, list, shown, finished)
 				m:Destroy()
 			end)
 		end)
-		pcall(function()
-			ContentProvider:PreloadAsync({ m })
-		end)
+		-- (a car whose pieces failed to load is not there either: it asks again)
+		while open and not broken do
+			local good, all = 0, 0
+			pcall(function()
+				ContentProvider:PreloadAsync({ m }, function(_, status)
+					all = all + 1
+					if status == Enum.AssetFetchStatus.Success then
+						good = good + 1
+					end
+				end)
+			end)
+			if good >= all * 0.8 then
+				break
+			end
+			task.wait(1)
+		end
 		task.wait(0.1) -- (a few frames to draw it the first time)
 		if not open or broken then
 			return
@@ -1039,10 +1062,13 @@ function CrateOpening.play(win, crate, list, shown, finished)
 
 	local t, clock, size = 0, 0, glass.AbsoluteSize
 	-- the short version: black, the closed container while the car loads, black, the last picture, and then the words
-	local last = false
+	local last = nil -- seconds since the last picture stands there
 	local function short(dt)
 		if last then
-			veil(black - dt / 0.4)
+			last = last + dt
+			if last > 0.2 then -- (the car is drawn for the first time behind the black)
+				veil(black - dt / 0.4)
+			end
 			if black <= 0 then
 				Audio.ui(note)
 				finish()
@@ -1050,7 +1076,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		elseif ready then
 			veil(black + dt / 0.15)
 			if black >= 1 then
-				last = true
+				last = 0
 				draw(at.stop)
 			end
 		elseif parts and kitState == "ready" and clock > 0.3 then
@@ -1110,8 +1136,11 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		if broken then
 			return
 		end
-		if ended and glass.AbsoluteSize ~= size then
-			draw(at.stop) -- (the screen was turned or resized)
+		if ended then
+			wet() -- (its pictures may come after the end)
+			if glass.AbsoluteSize ~= size then
+				draw(at.stop) -- (the screen was turned or resized)
+			end
 		end
 		size = glass.AbsoluteSize
 		camera.CameraType = Enum.CameraType.Scriptable

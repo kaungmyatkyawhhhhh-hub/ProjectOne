@@ -153,10 +153,18 @@ return function(E: any)
 			if s.sputter <= 0.02 then
 				s.sputter = 0
 				s.engineOn = false
+				s.ranDry = true
 				s.engine:setRunning(false)
 				setCarPower(s, false)
 				cruiseOff(s, true)
 				UI.setIndicators(indicatorState(s))
+			end
+		elseif s.ranDry and not s.engineOn and s.cranking <= 0 and throttleKey > 0.3 and not (careNow and careNow.empty) then
+			-- (24 Dec) fuel in the tank again: the gas pedal starts it (a phone had no other way: GAS did nothing)
+			s.ranDry = false
+			s.cranking = if s.electric then 0.3 else 0.8
+			if not s.electric then
+				s.engine:crank()
 			end
 		elseif careNow and careNow.misfire and s.engineOn and not s.electric then
 			-- under 30%: it stumbles now and then, a pop and a puff of smoke

@@ -281,6 +281,7 @@ type State = {
 	-- car controls
 	ignition: boolean,
 	engineOn: boolean,
+	ranDry: boolean?, -- the tank ran empty and stopped the engine: the gas pedal starts it once there is fuel
 	cranking: number, -- seconds left of the starter turning the engine over
 	manual: boolean,
 	mgear: number, -- manual gear: -1 reverse, 0 neutral, 1..GEARS
