@@ -22,7 +22,7 @@ local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 local M = {}
 
-M.MODEL = 0 -- "MC billboards v1" (4 meshes: 1,916 + 12 and 1,200 + 4 triangles)
+M.MODEL = 112406746986658 -- "MC billboards v1" (4 meshes: 1,916 + 12 and 1,200 + 4 triangles)
 M.STEEL = "rbxassetid://139909905712914"
 M.WIDE = { "rbxassetid://117090113536963", "rbxassetid://76511835829729" }
 -- the Part under the prints (model/boards.json)

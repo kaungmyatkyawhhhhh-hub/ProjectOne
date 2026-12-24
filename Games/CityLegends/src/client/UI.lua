@@ -358,8 +358,9 @@ function UI.toast(text: string, color: Color3?)
 	toast.Position = UDim2.fromOffset(0, if not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
 	-- (over an open window: a dark back, so its words don't mix with the window's)
 	toast.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
-	toast.BackgroundTransparency = if UI.modalOpen then 0.1 else 1
-	toast.TextYAlignment = if UI.modalOpen then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
+	local over = UI.modalOpen or Pack.isUp()
+	toast.BackgroundTransparency = if over then 0.1 else 1
+	toast.TextYAlignment = if over then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
 	toast.Visible = true
 	toast.TextTransparency = 0
 	Pack.hop(toast, 0.9)

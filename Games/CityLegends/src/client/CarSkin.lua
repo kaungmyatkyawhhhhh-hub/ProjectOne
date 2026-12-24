@@ -3057,10 +3057,15 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		sg.LightInfluence = 1
 		sg.MaxDistance = 90
 		sg.Parent = plate
-		-- (2026-11-19) the Myanmar plate (Plates.draw); a car with no Plate (showcases) gets a random one
-		local plateText = model:GetAttribute("Plate")
+		-- (2026-11-19) the Myanmar plate (Plates.draw); a car with no Plate (showcases) gets a random one, the same one
+		-- front and back (24 Dec: it rolled one for each side)
+		local plateText = model:GetAttribute("Plate") or model:GetAttribute("ShowPlate")
+		if type(plateText) ~= "string" then
+			plateText = Plates.roll(Random.new())
+			model:SetAttribute("ShowPlate", plateText)
+		end
 		local kind = model:GetAttribute("PlateKind")
-		Plates.draw(sg, if type(plateText) == "string" then plateText else Plates.roll(Random.new()), if type(kind) == "string" then kind else nil)
+		Plates.draw(sg, plateText, if type(kind) == "string" then kind else nil)
 	end
 	if meta and meta.plate and not liteMode then
 		plateAt(groundCF * (meta.plate :: CFrame), Vector3.new(1.16, 0.36, 0.02), Vector2.new(232, 72))

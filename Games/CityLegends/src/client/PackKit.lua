@@ -659,6 +659,8 @@ local function scaleOf(o: any): any
 	return o:FindFirstChildOfClass("UIScale") or new("UIScale", { Name = "Pop", Parent = o })
 end
 
+local hopping: { [any]: any } = {} -- what stands on its middle right now -> how it stood before
+
 -- grows from `from` to its size round its middle, after `wait` s
 function PackKit.hop(o: any, from: number?, wait: number?)
 	if calm() or not o then
@@ -668,6 +670,15 @@ function PackKit.hop(o: any, from: number?, wait: number?)
 		return -- (its neighbours would move with it)
 	end
 	local s = scaleOf(o)
+	-- a second hop before the first one ended: first back to how it stood (a message after a message landed half off its place)
+	local before = hopping[o]
+	if before then
+		o.AnchorPoint = before.anchor
+		if o.Position == before.mid then
+			o.Position = before.home
+		end
+		hopping[o] = nil
+	end
 	-- a scale works round the AnchorPoint: the middle, only while it moves
 	local anchor, home = o.AnchorPoint, o.Position
 	local dx, dy = 0.5 - anchor.X, 0.5 - anchor.Y
@@ -677,17 +688,26 @@ function PackKit.hop(o: any, from: number?, wait: number?)
 		mid = home + UDim2.new(z.X.Scale * dx, z.X.Offset * dx, z.Y.Scale * dy, z.Y.Offset * dy)
 		o.AnchorPoint, o.Position = Vector2.new(0.5, 0.5), mid
 	end
+	local mine = { anchor = anchor, home = home, mid = mid }
+	if mid ~= home then
+		hopping[o] = mine
+	end
 	s.Scale = if wait then 0.001 else from or 0.86
 	task.delay(wait or 0, function()
 		if not s.Parent then
+			hopping[o] = nil
 			return
 		end
 		s.Scale = from or 0.86
 		play(s, BACK, { Scale = 1 })
 		if mid ~= home then
 			task.wait(BACK.Time + 0.03)
-			if o.Parent and o.Position == mid then
-				o.AnchorPoint, o.Position = anchor, home
+			if hopping[o] == mine then
+				hopping[o] = nil
+				o.AnchorPoint = anchor
+				if o.Position == mid then
+					o.Position = home
+				end
 			end
 		end
 	end)
@@ -1094,6 +1114,12 @@ function PackKit.side(win: any)
 	win.back.Active = false
 	win.frame.AnchorPoint = Vector2.new(1, 0.5)
 	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
+end
+
+-- is a window of the kit on the screen? (messages then get a dark back)
+function PackKit.isUp(): boolean
+	local win = PackKit.last
+	return win ~= nil and win:IsDescendantOf(game:GetService("Players").LocalPlayer)
 end
 
 -- how far down Roblox's own buttons reach at the top left (0 in a console / hidden top bar)

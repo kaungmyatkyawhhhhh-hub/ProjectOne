@@ -450,6 +450,13 @@ local function showCar(id: string)
 	if not ok or not m then
 		return
 	end
+	-- (its own number plate, when it is the car you came in)
+	local all = workspace:FindFirstChild("PlayerCars")
+	local mine = all and all:FindFirstChild(player.Name)
+	if mine and mine:GetAttribute("CarId") == id then
+		m:SetAttribute("Plate", mine:GetAttribute("Plate"))
+		m:SetAttribute("PlateKind", mine:GetAttribute("PlateKind"))
+	end
 	pcall(CarSkin.apply, m, true)
 	carH = (m:GetAttribute("Height") :: number?) or 4
 	carL = (m:GetAttribute("Length") :: number?) or 14
@@ -512,7 +519,7 @@ local function pose(name: string)
 		wantYaw, wantPitch, wantDist = -math.pi * 0.72, 0.14, homeDist()
 		wantLook = base
 	elseif name == "dyno" then
-		wantYaw, wantPitch, wantDist = 0.72, 0.16, carL * 1.25 + 7
+		wantYaw, wantPitch, wantDist = 0.72, 0.16, carL * 1.5 + 8 -- (between the top bar and the chart)
 		wantLook = base
 	else
 		wantPitch, wantDist = 0.2, homeDist()
@@ -1415,9 +1422,9 @@ local function buildGui()
 	local dp, dt = box("DynoPanel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(384, 190), Visible = false, Parent = root })
 	dt.Text = "DYNO"
 	ui.dynoPanel = dp
-	ui.dynoLive = word("", 13, { TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 6), Size = UDim2.fromOffset(180, 18), ZIndex = 2, Parent = dp })
+	ui.dynoLive = word("", 13, { TextColor3 = GOLD, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -13, 0, -8), Size = UDim2.fromOffset(210, HEAD - 2), ZIndex = 3, Parent = dp })
 	ui.dynoLive:SetAttribute("NoLang", true)
-	ui.dynoGraph = new("Frame", { Name = "Graph", BackgroundTransparency = 1, Position = UDim2.fromOffset(27, 32), Size = UDim2.fromOffset(330, 104), ZIndex = 2, Parent = dp })
+	ui.dynoGraph = new("Frame", { Name = "Graph", BackgroundTransparency = 1, Position = UDim2.fromOffset(27, 30), Size = UDim2.fromOffset(330, 98), ZIndex = 2, Parent = dp })
 	ui.dynoResult = word("", 16, { TextXAlignment = LEFT, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -12), Size = UDim2.fromOffset(250, 22), ZIndex = 2, Parent = dp })
 	ui.dynoResult:SetAttribute("NoLang", true)
 	ui.dynoClose = button("go", "DONE", 14, { Name = "DynoDone", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -9), Size = UDim2.fromOffset(90, 34), Visible = false, ZIndex = 2, Parent = dp }, function()
@@ -1433,7 +1440,7 @@ local function buildGui()
 		end
 		dp.Visible = st.dyno
 		wantShift = if st.dyno then 0 else ui.side
-		wantShiftY = if st.dyno then 0.5 elseif tu then -0.06 else (if PHONE then 0.13 else 0.08)
+		wantShiftY = if st.dyno then (if PHONE then 0.39 else 0.26) elseif tu then -0.06 else (if PHONE then 0.13 else 0.08)
 	end
 
 	-- a message line

@@ -753,6 +753,11 @@ local T: { [string]: { any } } = {
 	["mkt.score"] = { "You %s vs Vinny %s · %d:%02d", "သင် %s vs Vinny %s · %d:%02d" },
 	["mkt.beatVinny"] = { "You beat Slick Vinny! +%s", "Slick Vinny ကို နိုင်ပြီ! +%s" },
 	["mkt.vinnyWins"] = { "Vinny wins this one: %s vs your %s", "ဒီတစ်ခါ Vinny နိုင်သည်: %s vs သင့် %s" },
+	["mkt.requestsT"] = { "REQUESTS", "ဝယ်သူ တောင်းဆိုချက်များ", true },
+	["mkt.stallsT"] = { "STALLS", "ဆိုင်ခန်းများ", true },
+	["mkt.pass"] = { "PASS", "မရောင်းပါ", true },
+	["mkt.fill"] = { "FILL", "ပေးမည်", true },
+	["mkt.deliver2"] = { "Showroom units can be delivered: the car joins your garage.", "Showroom ကားကို ထုတ်ယူနိုင်သည်: ကိုယ့်ကားဂိုဒေါင်ထဲ ရောက်မည်။", true },
 
 	-- car care, fuel, wash
 	["care.oil"] = { "OIL SERVICE", "အင်ဂျင်ဝိုင် လဲမည်" },
@@ -905,8 +910,8 @@ local T: { [string]: { any } } = {
 
 	-- bank robbery, police
 	["bank.loot"] = { "LOOT  %s", "ခိုးရာပါ  %s" },
-	["bank.loseCops"] = { "Lose the cops, then %s", "ရဲကို အရင် လွတ်အောင်ပြေး၊ ပြီးရင် %s" },
-	["bank.dropoff"] = { "drop-off %d m", "ပို့ရမည့်နေရာ %d m" },
+	["bank.loseCops"] = { "Lose the cops, then %s", "အရင် ရဲလွတ်အောင်ပြေး၊ %s", true },
+	["bank.dropoff"] = { "drop-off %d m", "ပို့ရန် %d m", true },
 	["bank.grabbed"] = { "CASH GRABBED", "ငွေ ယူပြီး" },
 	["bank.bagFull"] = { "Your bag is full: get to the drop-off", "အိတ် ပြည့်ပြီ: ပို့ရမည့်နေရာ သွားပါ" },
 	["bank.loseFirst"] = { "Lose the cops first!", "ရဲကို အရင် လွတ်အောင်ပြေးပါ!" },
