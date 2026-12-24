@@ -594,6 +594,12 @@ function Minimap.setWaypoint(pos: Vector3?, noBeam: boolean?)
 		beacon = b
 	end
 end
+-- a tap on the minimap (Main.client: the menu's MAP page)
+Minimap.onOpen = nil :: (() -> ())?
+-- what is on right now: an open vault, races, the meet, wanted players (set by start)
+Minimap.liveEvents = function(): { { pos: Vector3, glyph: string, color: Color3 } }
+	return {}
+end
 function Minimap.getWaypoint(): Vector3?
 	return waypoint
 end
@@ -779,6 +785,7 @@ function Minimap.start()
 		end
 		return list
 	end
+	Minimap.liveEvents = liveEvents
 	local livePool: { Frame } = {}
 	for _ = 1, 10 do
 		local f = makeBlip(layer, "!", Color3.fromRGB(255, 160, 40), 16, 26)
@@ -911,30 +918,6 @@ function Minimap.start()
 		end
 	end)
 
-	-- a small round button (the minimap's close, the full map's close and zoom)
-	local function roundButton(parent: Instance, text: string, size: number, color: Color3, z: number): TextButton
-		local b = Instance.new("TextButton")
-		b.AnchorPoint = Vector2.new(0.5, 0.5)
-		b.Size = UDim2.fromOffset(size, size)
-		b.BackgroundColor3 = Theme.Panel
-		b.Text = text
-		b.TextSize = math.floor(size * 0.55)
-		b.Font = Enum.Font.GothamBlack
-		b.TextColor3 = color
-		b.ZIndex = z
-		b.Parent = parent
-		local k = Instance.new("UICorner")
-		k.CornerRadius = UDim.new(0.5, 0)
-		k.Parent = b
-		local st = Instance.new("UIStroke")
-		st.Color = Theme.Stroke
-		st.Thickness = 1.5
-		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		st.Parent = b
-		return b
-	end
-	local CLOSE_RED = Color3.fromRGB(255, 120, 120)
-
 	-- hidden (N, or Settings > Minimap): a small MAP tile in its place brings it back
 	-- (24 Dec: the round X on the map itself is gone, the approved drawing has a clean map)
 	local pill = Pack.button("tile", "MAP", if isTouch then 14 else 22, { Name = "MapButton", AnchorPoint = Vector2.new(1, 0), Size = if isTouch then UDim2.fromOffset(66, 40) else UDim2.fromOffset(110, 54), Visible = false, Parent = gui })
@@ -942,246 +925,7 @@ function Minimap.start()
 		shown = true
 	end)
 
-	-- the full map: its own gui over the HUD, north up, centred on you
-	local fullGui = Instance.new("ScreenGui")
-	fullGui.Name = "FullMap"
-	fullGui.ResetOnSpawn = false
-	fullGui.IgnoreGuiInset = true
-	fullGui.DisplayOrder = 30
-	fullGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	fullGui.Enabled = false
-	fullGui.Parent = pg
-	local backdrop = Instance.new("TextButton") -- a click outside the map closes it
-	backdrop.AutoButtonColor = false
-	backdrop.Text = ""
-	backdrop.Size = UDim2.fromScale(1, 1)
-	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
-	backdrop.BackgroundTransparency = 0.35
-	backdrop.Parent = fullGui
-	local win = Instance.new("Frame")
-	win.AnchorPoint = Vector2.new(0.5, 0.5)
-	win.Position = UDim2.fromScale(0.5, 0.52)
-	win.BackgroundColor3 = COL.water
-	win.ClipsDescendants = true
-	win.Active = true
-	win.ZIndex = 2
-	win.Parent = fullGui
-	local wk = Instance.new("UICorner")
-	wk.CornerRadius = UDim.new(0, 14)
-	wk.Parent = win
-	local ws = Instance.new("UIStroke")
-	ws.Color = Theme.Stroke
-	ws.Thickness = 2
-	ws.Parent = win
-	local fpivot = Instance.new("Frame")
-	fpivot.BackgroundTransparency = 1
-	fpivot.AnchorPoint = Vector2.new(0.5, 0.5)
-	fpivot.Position = UDim2.fromScale(0.5, 0.5)
-	fpivot.Size = UDim2.fromOffset(0, 0)
-	fpivot.Parent = win
-	local fzoom = Instance.new("UIScale")
-	fzoom.Parent = fpivot
-	local fmap = Instance.new("Frame")
-	fmap.BackgroundTransparency = 1
-	fmap.Size = UDim2.fromOffset(0, 0)
-	fmap.Parent = fpivot
-	local fullTiles = drawMap(fmap)
-	addFog(fmap)
-	local flayer = Instance.new("Frame")
-	flayer.BackgroundTransparency = 1
-	flayer.Size = UDim2.fromScale(1, 1)
-	flayer.ZIndex = 20
-	flayer.Parent = win
-	-- (26 Nov) how much of Yangon you've driven, bottom left of the big map (the help line has the top left)
-	do
-		local pct = Instance.new("TextLabel")
-		pct.Name = "ExploredPct"
-		pct.BackgroundTransparency = 1
-		pct.AnchorPoint = Vector2.new(0, 1)
-		pct.Position = UDim2.new(0, 14, 1, -10)
-		pct.Size = UDim2.fromOffset(260, 22)
-		pct.Font = Enum.Font.GothamBlack
-		pct.TextSize = 18
-		pct.TextXAlignment = Enum.TextXAlignment.Left
-		pct.TextColor3 = Color3.fromRGB(236, 226, 200)
-		pct.TextStrokeTransparency = 0.4
-		pct.ZIndex = 30
-		pct.Parent = win
-		local function show()
-			local v = Minimap.exploredPct()
-			pct.Text = if v then string.format("EXPLORED %.1f%%", v) else ""
-		end
-		show()
-		player:GetAttributeChangedSignal("ExploredPct"):Connect(show)
-	end
-	local fixedFull: { Blip } = {}
-	for _, b in fixed do
-		local glyph = b.frame:FindFirstChildOfClass("TextLabel")
-		table.insert(fixedFull, { frame = makeBlip(flayer, if glyph then glyph.Text else "", b.frame.BackgroundColor3, 18, 21), pos = b.pos, edge = false })
-	end
-	local fTarget = makeBlip(flayer, "", Color3.fromRGB(255, 214, 40), 15, 24)
-	local liveFull: { Frame } = {}
-	for _ = 1, 10 do
-		local f = makeBlip(flayer, "!", Color3.fromRGB(255, 160, 40), 20, 26)
-		f.Visible = false
-		table.insert(liveFull, f)
-	end
-	local fArrow: GuiObject
-	if Art then
-		local a = Instance.new("ImageLabel")
-		a.Image = Art.arrow
-		a.Size = UDim2.fromOffset(32, 32)
-		fArrow = a
-	else
-		local a = Instance.new("TextLabel")
-		a.Text = "▲"
-		a.TextScaled = true
-		a.Font = Enum.Font.GothamBlack
-		a.TextColor3 = Theme.Accent
-		a.Size = UDim2.fromOffset(24, 24)
-		local fas = Instance.new("UIStroke")
-		fas.Thickness = 2
-		fas.Parent = a
-		fArrow = a
-	end
-	fArrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	fArrow.BackgroundTransparency = 1
-	fArrow.ZIndex = 30
-	fArrow.Parent = flayer
-	local title = Instance.new("TextLabel")
-	title.BackgroundTransparency = 1
-	title.Position = UDim2.fromOffset(16, 12)
-	title.Size = UDim2.new(1, -80, 0, 22)
-	title.Text = if isTouch then "MAP  ·  drag to move, + / - to zoom" else "MAP  ·  scroll to zoom, drag to move"
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextSize = 15
-	title.Font = Enum.Font.GothamBlack
-	title.TextColor3 = Color3.new(1, 1, 1)
-	title.TextStrokeTransparency = 0.4
-	title.ZIndex = 40
-	title.Parent = win
-	local fClose = roundButton(win, "X", 36, CLOSE_RED, 41)
-	fClose.Position = UDim2.new(1, -28, 0, 28)
-	local fPlus = roundButton(win, "+", 36, Color3.new(1, 1, 1), 41)
-	fPlus.Position = UDim2.new(1, -28, 1, -72)
-	local fMinus = roundButton(win, "-", 36, Color3.new(1, 1, 1), 41)
-	fMinus.Position = UDim2.new(1, -28, 1, -28)
-
-	local winSize = 600
-	local center = Vector3.zero -- the world point in the middle of the window
-	local fscale = 0.2
-	local function fitWindow()
-		local cam = workspace.CurrentCamera
-		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		winSize = math.floor(math.min(vp.X * 0.92, vp.Y * 0.84))
-		win.Size = UDim2.fromOffset(winSize, winSize)
-	end
-	local function zoomBy(k: number)
-		-- (2026-11-19, owner: "zoom out all the way to see the entire map") out to the whole P1-P12, in to street level
-		fscale = math.clamp(fscale * k, Minimap.fitScale(winSize), winSize / 400)
-	end
-	-- the view stays on the map; fully zoomed out it shows the whole map in the middle
-	local function keepOnMap()
-		local m = YArt and YArt.map
-		if not m then
-			return
-		end
-		if fscale <= Minimap.fitScale(winSize) * 1.001 then
-			center = Vector3.new((m.x0 + m.x1) / 2, 0, (m.z0 + m.z1) / 2)
-		else
-			center = Vector3.new(math.clamp(center.X, m.x0, m.x1), 0, math.clamp(center.Z, m.z0, m.z1))
-		end
-	end
-	local function myPart(): BasePart?
-		local model = Driving.getModel()
-		if model and model.PrimaryPart then
-			return model.PrimaryPart
-		end
-		local character = player.Character
-		return if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	end
-	local function openFull()
-		fitWindow()
-		local part = myPart()
-		center = if part then part.Position else Vector3.zero
-		fscale = winSize / 2600
-		showWhole(fullTiles)
-		sharpen(fullTiles, center, winSize / fscale)
-		fullGui.Enabled = true
-	end
-	local function closeFull()
-		fullGui.Enabled = false
-		loadNear(fullTiles, center, -1, -1) -- (the sharp tiles off while it is shut)
-	end
-	fClose.Activated:Connect(closeFull)
-	-- (owner, 2026-11-21: "make the expanded map only close when i the X button": a drag that ended on the backdrop shut it)
-	-- (owner, later 2026-11-21: "when u click on the outside (not the map) u can exit the map") a TAP outside closes it:
-	-- the press must start on the backdrop and end within 12 px and 0.5 s, so a drag of the map ending outside doesn't
-	local downAt: Vector3? = nil
-	local downT = 0
-	backdrop.InputBegan:Connect(function(input)
-		local t = input.UserInputType
-		if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
-			downAt = input.Position
-			downT = os.clock()
-		end
-	end)
-	backdrop.InputEnded:Connect(function(input)
-		local t = input.UserInputType
-		if (t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch) and downAt then
-			local moved = (input.Position - downAt).Magnitude
-			downAt = nil
-			if moved < 12 and os.clock() - downT < 0.5 and fullGui.Enabled then
-				closeFull()
-			end
-		end
-	end)
-	fPlus.Activated:Connect(function()
-		zoomBy(1.4)
-	end)
-	fMinus.Activated:Connect(function()
-		zoomBy(1 / 1.4)
-	end)
-	-- two fingers pinch to zoom (phones: most players); one finger drags (below)
-	local pinchBase = fscale
-	UserInputService.TouchPinch:Connect(function(_, pinch: number, _, state: Enum.UserInputState)
-		if not fullGui.Enabled then
-			return
-		end
-		if state == Enum.UserInputState.Begin then
-			pinchBase = fscale
-		end
-		fscale = pinchBase
-		zoomBy(pinch)
-	end)
-	-- drag to move, scroll to zoom
-	local dragging: InputObject? = nil
-	local lastPos = Vector2.zero
-	win.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = input
-			lastPos = Vector2.new(input.Position.X, input.Position.Y)
-		end
-	end)
-	win.InputChanged:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseWheel then
-			zoomBy(if input.Position.Z > 0 then 1.2 else 1 / 1.2)
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input == dragging) then
-			local p = Vector2.new(input.Position.X, input.Position.Y)
-			local d = p - lastPos
-			lastPos = p
-			center -= Vector3.new(d.X, 0, d.Y) / fscale
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1) then
-			dragging = nil
-		end
-	end)
-	-- a click or tap on the minimap opens it (the close button sits above this)
+	-- a tap on the minimap opens the menu's map (24 Dec: it was a second, plainer map of its own, with its own copy of every tile)
 	local opener = Instance.new("TextButton")
 	opener.AutoButtonColor = false
 	opener.Text = ""
@@ -1189,39 +933,9 @@ function Minimap.start()
 	opener.Size = UDim2.fromScale(1, 1)
 	opener.ZIndex = 39
 	opener.Parent = holder
-	opener.Activated:Connect(openFull)
-
-	RunService.RenderStepped:Connect(function()
-		if not fullGui.Enabled then
-			return
-		end
-		keepOnMap()
-		fzoom.Scale = fscale
-		fmap.Position = UDim2.fromOffset(-center.X, -center.Z)
-		-- the sharp tiles in view (dragged or zoomed to) get their pictures; far out the overview is enough
-		sharpen(fullTiles, center, winSize / fscale)
-		local function put(f: GuiObject, p: Vector3)
-			local x, y = (p.X - center.X) * fscale, (p.Z - center.Z) * fscale
-			f.Visible = math.abs(x) < winSize / 2 and math.abs(y) < winSize / 2
-			f.Position = UDim2.new(0.5, x, 0.5, y)
-		end
-		for _, b in fixedFull do
-			put(b.frame, b.pos)
-		end
-		local target = Activities.getTarget()
-		if target then
-			put(fTarget, target)
-		else
-			fTarget.Visible = false
-		end
-		showLive(liveFull, liveEvents(), put, 20)
-		local part = myPart()
-		if part then
-			put(fArrow, part.Position)
-			local f = part.CFrame.LookVector
-			fArrow.Rotation = math.deg(math.atan2(f.X, -f.Z))
-		else
-			fArrow.Visible = false
+	opener.Activated:Connect(function()
+		if Minimap.onOpen then
+			Minimap.onOpen()
 		end
 	end)
 

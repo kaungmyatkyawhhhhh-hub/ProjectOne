@@ -33,6 +33,7 @@ local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
@@ -495,7 +496,7 @@ local function openWorldMap()
 	if p0.X > 10000 then
 		cx, cz = p0.X, p0.Z
 	end
-	local scale = q(0.18, 0.12)
+	local scale = q(0.08, 0.055) -- (24 Dec: about 3 km across: 0.18 / 0.12 opened on a map with one sign on it)
 	local maxScale = q(0.9, 0.6)
 	-- filters
 	local show = { venue = true, race = true, job = true }
@@ -517,6 +518,13 @@ local function openWorldMap()
 	local icons: { { b: ImageButton, s: TravelSpots.Spot } } = {}
 	local you = Pack.icon("up", q(38, 22), { Name = "You", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 25, Parent = layer })
 	local youTag = text("You are here", q(20, 11.5), q(6, 3.2), { Name = "YouTag", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(200, 120), q(26, 15)), ZIndex = 25, Parent = layer })
+
+	-- where you're going (a parcel, a race gate, your waypoint) and what is on now (a vault open, a race, the meet, a wanted
+	-- player): off the edge they wait on the rim, so you see which way
+	local goal = Pack.icon("pin", q(52, 32), { Name = "Goal", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 1), ZIndex = 27, Visible = false, Parent = layer })
+	local LIVE = { ["$"] = "coin", R = "flag", M = "cars", G = "star", ["★"] = "star" }
+	local live: { any } = {}
+	local pct = text("", q(22, 12.5), q(6, 3.4), { Name = "Explored", TextXAlignment = LEFT, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(16, 9), 1, -q(12, 6)), Size = UDim2.fromOffset(q(340, 190), q(30, 18)), ZIndex = 41, Parent = pane })
 
 	-- the card on the right
 	local card = Pack.card(Pack.LOOK.blue, { Name = "Card", Position = UDim2.fromOffset(paneW + gap, 0), Size = UDim2.fromOffset(cardW, paneH), Parent = page })
@@ -630,6 +638,29 @@ local function openWorldMap()
 			look = model.PrimaryPart.CFrame.LookVector
 		end
 		you.Rotation = math.deg(math.atan2(look.X, -look.Z))
+		local function rim(g: GuiObject, at: Vector3)
+			put(g, at)
+			local m = q(26, 16)
+			g.Position = UDim2.fromOffset(math.clamp(g.Position.X.Offset, m, paneW - m), math.clamp(g.Position.Y.Offset, m * 2, paneH - m))
+			g.Visible = true
+		end
+		local to = Activities.getTarget() or Minimap.getWaypoint()
+		if to then
+			rim(goal, to)
+		else
+			goal.Visible = false
+		end
+		for _, g in live do
+			g:Destroy()
+		end
+		table.clear(live)
+		for i, e in Minimap.liveEvents() do
+			if i <= 10 then
+				local g = Pack.icon(LIVE[e.glyph] or "flag", q(36, 22), { Name = "Live", ImageColor3 = e.color, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 26, Parent = layer })
+				rim(g, e.pos)
+				table.insert(live, g)
+			end
+		end
 	end
 	-- drag and zoom (the connections go with the page)
 	local conns: { RBXScriptConnection } = {}
@@ -706,6 +737,8 @@ local function openWorldMap()
 	end
 	task.defer(redraw)
 	onRefresh(function()
+		local seen = Minimap.exploredPct()
+		pct.Text = if seen then string.format("EXPLORED %.1f%%", seen) else ""
 		when.Text = timeOfDay() .. "  ·  " .. (if Weather.isRaining() then "Rain" else "Clear") .. "  ·  " .. district()
 		if not dragging then
 			redraw()

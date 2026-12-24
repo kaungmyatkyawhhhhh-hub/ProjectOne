@@ -1286,6 +1286,13 @@ UI.onJobsButton = function()
 	end
 	MainMenu.show("JOBS")
 end
+-- (24 Dec) a tap on the minimap: the menu's map
+mod("Minimap").onOpen = function()
+	if not MainMenu.isOpen() then
+		MainMenu.open(false)
+		MainMenu.show("MAP")
+	end
+end
 UI.onLeaderboard = function()
 	if not MainMenu.isOpen() then
 		MainMenu.open(false)

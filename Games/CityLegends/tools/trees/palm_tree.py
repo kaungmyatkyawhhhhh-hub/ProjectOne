@@ -25,6 +25,9 @@ IMP = os.path.join(ROOT, "imports", "trees")
 OUTR = os.path.join(ROOT, "build", "trees", "palms")
 LAY = json.load(open(os.path.join(IMP, "palm_atlas.json")))
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+for _k in ("bark_coco", "bark_toddy"):      # (24 Dec) 16 px off the strip's long edges: no clear pixels mix into the trunk from afar
+    LAY[_k][1] += 16 / 1024
+    LAY[_k][3] -= 16 / 1024
 
 from rain_tree import Geo, frame, bez, to_object, bbox_studs  # noqa: E402
 
@@ -95,7 +98,7 @@ def frond(g, base, az, elev, length, half_w, droop, sprite, crown_c, rng, segs=8
             out = (out + up * roll * s).normalized()
             row.append(pts[i] + out * w)
         u_half = 0.5 * env(min(1.0, 0.04 + t * 0.96))
-        v = 0.005 + 0.99 * t
+        v = 0.03 + 0.94 * t     # (24 Dec: the cell's top edge is the picture's edge and wraps round to the bark strip)
         cur = (pts[i], row, u_half, v)
         if prev:
             p0, r0, uh0, v0 = prev
@@ -172,6 +175,9 @@ def coconut(seed, height, lean, n_fronds, frond_len):
     return g
 
 
+FAN_LOW, FAN_TOP = 0.03, 0.715       # the part of a fan cell that holds the leaf (measured: leaf 0.0 - 0.70)
+
+
 def toddy(seed, height):
     rng = random.Random(seed)
     g = Geo()
@@ -202,11 +208,13 @@ def toddy(seed, height):
         wdt = size * (256 / 384)
         base = crown_c + d * 0.15
         fold = math.radians(18)
-        mid_b, mid_t = base, base + d * size
+        # (24 Dec) the card stops FAN_TOP up: the leaf ends there. The empty rest reached the picture's top edge, which
+        # wraps round to the bark at the bottom: from afar every palm wore a ring of dots (and phones drew the empty part)
+        mid_b, mid_t = base + d * size * FAN_LOW, base + d * size * FAN_TOP
         for s in (-1, 1):
-            o = (side * s * math.cos(fold) - nrm * math.sin(fold)) * (wdt / 2)
+            o = (side * s * math.cos(fold) - nrm * math.sin(fold)) * (wdt * 0.46)
             ids = [g.add_v(mid_b), g.add_v(mid_b + o), g.add_v(mid_t + o), g.add_v(mid_t)]
-            uvs = [rect_uv(r, 0.5, 0), rect_uv(r, 0.5 + s * 0.5, 0), rect_uv(r, 0.5 + s * 0.5, 1), rect_uv(r, 0.5, 1)]
+            uvs = [rect_uv(r, 0.5, FAN_LOW), rect_uv(r, 0.5 + s * 0.46, FAN_LOW), rect_uv(r, 0.5 + s * 0.46, FAN_TOP), rect_uv(r, 0.5, FAN_TOP)]
             if s < 0:
                 ids, uvs = ids[::-1], uvs[::-1]
             ns = [(0.6 * (g.v[q] - crown_c).normalized() + Vector((0, 0, 0.5))).normalized() for q in ids]
