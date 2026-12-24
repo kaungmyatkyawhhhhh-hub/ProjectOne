@@ -825,7 +825,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			buyRobux.Activated:Connect(function()
 				if not oddsPanel then
 					toggleOdds()
-					robuxWord.Text = "ODDS SHOWN  ·  " .. robuxText
+					robuxWord.Text = "ODDS SHOWN  ·  BUY " .. robuxText
 					return
 				end
 				task.spawn(function()

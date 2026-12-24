@@ -119,37 +119,35 @@ local function refreshCash(cashLabel: TextLabel)
 end
 
 ---------------------------------------------------------------------
--- 3D previews of the pieces
+-- The pieces' studio photos (24 Dec: tools/ui_pack/jewel_photos.py; the 3D pieces looked like boxes)
 ---------------------------------------------------------------------
+local PHOTO: { [string]: string } = {
+	rope_silver = "rbxassetid://125549887400538",
+	cuban_gold = "rbxassetid://97627726991400",
+	cuban_iced = "rbxassetid://84488437387582",
+	pendant_legend = "rbxassetid://77034383702004",
+	pendant_emerald = "rbxassetid://88590722624762",
+	pendant_midnight = "rbxassetid://105543055722353",
+	watch_diver = "rbxassetid://103877472830251",
+	watch_presidente = "rbxassetid://74173677633326",
+	watch_iced = "rbxassetid://122764419701517",
+	watch_tourbillon = "rbxassetid://83269323240197",
+	ring_signet = "rbxassetid://92024004672157",
+	ring_ruby = "rbxassetid://79889621194722",
+	ring_black = "rbxassetid://129609417209696",
+	studs_diamond = "rbxassetid://93835791658552",
+	studs_pink = "rbxassetid://118862274900792",
+	shades_gold = "rbxassetid://100623597816424",
+	shades_iced = "rbxassetid://95958799448718",
+	crown_gold = "rbxassetid://101361515336682",
+	crown_imperial = "rbxassetid://73867669707603",
+}
 local function preview(parent: Instance, it: Flex.Item, w: number, h: number)
 	-- (a soft light behind the jewel, as behind the cars and houses)
 	local gw, gh = math.floor(w * 0.96), math.floor(h * 1.02)
 	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.6, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 4 + h / 2), Size = UDim2.fromOffset(gw, gh), ZIndex = 3, Parent = parent })
 	glow.SliceScale = math.min(gw, gh) / 114
-	local vp = new("ViewportFrame", {
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, -12, 0, h),
-		Position = UDim2.fromOffset(6, 4),
-		ZIndex = 4,
-		Ambient = Color3.fromRGB(128, 124, 124),
-		LightColor = Color3.fromRGB(255, 248, 236),
-		LightDirection = Vector3.new(0.5, -0.8, 1),
-		Parent = parent,
-	})
-	local world = Instance.new("Model")
-	-- (the jewel alone in the light, like the parts' photos: the stand it lay on read as a block of stone)
-	local size = if it.slot == "Neck" then Vector3.new(2, 1.6, 1) elseif it.slot == "Wrist" then Vector3.new(0.7, 1, 0.7) elseif it.slot == "Hand" then Vector3.new(0.5, 0.6, 0.3) else Vector3.new(1.2, 1.2, 1.2)
-	local m = Flex.build(it, size)
-	m.Parent = world
-	world.Parent = vp
-	local cf, ext = m:GetBoundingBox()
-	local reach = math.max(ext.X, ext.Y, ext.Z)
-	local cam = Instance.new("Camera")
-	local eye = cf.Position + Vector3.new(reach * 0.35, reach * 0.35, -reach * 1.5)
-	cam.CFrame = CFrame.lookAt(eye, cf.Position)
-	cam.FieldOfView = 40
-	cam.Parent = vp
-	vp.CurrentCamera = cam
+	new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = PHOTO[it.id] or "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 0, h - 4), ZIndex = 4, Parent = parent })
 end
 
 ---------------------------------------------------------------------

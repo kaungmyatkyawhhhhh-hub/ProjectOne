@@ -210,6 +210,15 @@ return function(R, page, PHONE)
 	end
 	slid("CARS", "menu_shopcars") slid("CASH", "menu_shopcash") slid("EXTRAS", "menu_shopextras")
 	push("Gift_cash2x") page("menu_gift")
+	push("Close")
+	local alone = R.services.Players.GetPlayers
+	R.services.Players.GetPlayers = function()
+		local list = { me }
+		for i, n in ipairs({ "MinKhant", "su_su99", "TheRealKoAung2015", "Thiri", "zaw", "NayLinnOoGaming", "Phyo", "kyaw_kyaw", "Hnin" }) do table.insert(list, { UserId = 100 + i, DisplayName = n, Name = n }) end
+		return list
+	end
+	push("Gift_cash2x") R.run(0.6) page("menu_giftlist")
+	R.services.Players.GetPlayers = alone
 	push("Close") assert(menuGui():FindFirstChild("Tab_CASH", true), "the gift window's X goes back to the shop")
 	push("Close")
 	me:SetAttribute("Vip", true)

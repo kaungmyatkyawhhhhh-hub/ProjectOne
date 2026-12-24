@@ -538,7 +538,7 @@ def in_blender(names, draft):
                     t.image.colorspace_settings.name = 'Non-Color'
                 link(mp.outputs[0], t.inputs[0])
                 if to == 'Base Color':
-                    hs = node('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 1.7; hs.inputs['Saturation'].default_value = 1.15
+                    hs = node('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 1.45; hs.inputs['Saturation'].default_value = 0.62
                     link(t.outputs[0], hs.inputs['Color']); link(hs.outputs[0], b.inputs[to])
                     q = node('ShaderNodeBump'); q.inputs['Strength'].default_value = 0.4; q.inputs['Distance'].default_value = 0.02
                     link(t.outputs[0], q.inputs['Height']); link(q.outputs[0], b.inputs['Normal'])

@@ -133,6 +133,10 @@ grants[Config.Products.Spin] = function(player, _profile, d)
 	end
 end
 
+local function money(n: number): string -- "$130,000"
+	return "$" .. (string.gsub(string.reverse((string.gsub(string.reverse(tostring(n)), "(%d%d%d)", "%1,"))), "^,", ""))
+end
+
 -- cash for a receipt (the money chart calls it `name`)
 local function payIn(player: Player, amount: number, name: string, words: string?): (() -> (), (() -> ())?)
 	PlayerData.addCash(player, amount, "IAP", name)
@@ -159,7 +163,7 @@ end
 grants[Config.Products.StarterPack] = function(player, profile, d)
 	local cash = Config.StarterPackCash
 	if d.StarterPack then
-		return payIn(player, AGAIN, "Starter Pack", "Starter Pack already claimed: +$" .. AGAIN)
+		return payIn(player, AGAIN, "Starter Pack", "Starter Pack already claimed: +" .. money(AGAIN))
 	end
 	-- a pick waits only if one of the starter cars isn't owned yet; else more cash (the shop says so before the buy)
 	local free = starterCarLeft(profile)
@@ -174,7 +178,7 @@ grants[Config.Products.StarterPack] = function(player, profile, d)
 	end, function()
 		player:SetAttribute("StarterPack", true)
 		player:SetAttribute("StarterPick", free)
-		deps.notify(player, "STARTER PACK: +$" .. (cash + extra) .. (if free then ", now pick your car" else ""))
+		deps.notify(player, "STARTER PACK: +" .. money(cash + extra) .. (if free then ", now pick your car" else ""))
 	end
 end
 
@@ -182,7 +186,7 @@ grants[Config.Products.GarageSpace] = function(player, profile, _d)
 	local design = deps.Houses.bayRoom(player)
 	if not design then
 		-- (the house went away between the prompt and the receipt: cash instead)
-		return payIn(player, AGAIN, "Garage Space", "No house with room for a space: +$" .. AGAIN .. " instead")
+		return payIn(player, AGAIN, "Garage Space", "No house with room for a space: +" .. money(AGAIN) .. " instead")
 	end
 	profile.HouseExtraBays = profile.HouseExtraBays or {}
 	profile.HouseExtraBays[design] = (profile.HouseExtraBays[design] or 0) + 1
@@ -200,7 +204,7 @@ end
 for _, p in Shop.Cash do
 	if p.id ~= 0 then
 		grants[p.id] = function(player)
-			return payIn(player, p.cash, "Cash pack", "+$" .. p.cash)
+			return payIn(player, p.cash, "Cash pack", "+" .. money(p.cash))
 		end
 	end
 end
@@ -258,7 +262,7 @@ if Shop.Bundle.id ~= 0 then
 			all = all and player:GetAttribute(name) == true
 		end
 		if all then
-			return payIn(player, Shop.Bundle.cash, "All passes", "You had them all: +$" .. Shop.Bundle.cash)
+			return payIn(player, Shop.Bundle.cash, "All passes", "You had them all: +" .. money(Shop.Bundle.cash))
 		end
 		local new = give(d, Shop.Bundle.passes)
 		return function()
@@ -309,7 +313,7 @@ if Shop.Launch.id ~= 0 then
 	grants[Shop.Launch.id] = function(player, profile, d)
 		local L = Shop.Launch
 		if d.Launch == true then
-			return payIn(player, L.cash, "Launch Edition", "You own it already: +$" .. L.cash)
+			return payIn(player, L.cash, "Launch Edition", "You own it already: +" .. money(L.cash))
 		end
 		local owned = profile.Owned[L.car] == true
 		local oldLook = type(profile.Customs) == "table" and profile.Customs[L.car] or nil

@@ -324,16 +324,20 @@ function MenuShop.open(M: any, tab: string?)
 	end
 	-- (what is owned goes last, the rest keeps its order)
 	local ordered: { any } = {}
+	local yours = 0
 	for _, owned in { false, true } do
 		for _, item in tops do
 			if (Items.state(item) == "OWNED") == owned then
 				table.insert(ordered, item)
+				yours += if owned then 1 else 0
 			end
 		end
 	end
 
 	local x = 0
-	local starts: { { name: string, x: number } } = { { name = "TOP", x = 0 } }
+	-- (everything here is owned already: what can still be bought comes first, these stand at the end under OWNED)
+	local spent = hero == nil and #ordered > 0 and yours == #ordered
+	local starts: { { name: string, x: number } } = if spent then {} else { { name = "TOP", x = 0 } }
 	-- two rows of small cards from here on
 	local function rows(list: { any }, w: number)
 		for i, item in list do
@@ -356,11 +360,19 @@ function MenuShop.open(M: any, tab: string?)
 	if cols > 0 and not launch and #packs + #extras == 0 then
 		sw = math.max(sw, math.floor((W - x + gap) / cols) - gap) -- (nothing after them: they fill the page)
 	end
-	rows(ordered, sw)
-	if launch then
-		table.insert(starts, { name = "CARS", x = x })
-		big(launch, x, false)
-		x += BW + part
+	if not spent then
+		rows(ordered, sw)
+	end
+	local function cars()
+		if launch then
+			table.insert(starts, { name = "CARS", x = x })
+			big(launch, x, false)
+			x += BW + part
+			launch = nil
+		end
+	end
+	if not (spent and launch and Items.state(launch) == "OWNED") then
+		cars()
 	end
 	if #packs > 0 then
 		table.insert(starts, { name = "CASH", x = x })
@@ -391,6 +403,11 @@ function MenuShop.open(M: any, tab: string?)
 	if #extras > 0 then
 		table.insert(starts, { name = "EXTRAS", x = x })
 		rows(extras, q(316, 168))
+	end
+	cars()
+	if spent then
+		table.insert(starts, { name = "OWNED", x = x })
+		rows(ordered, q(378, 200))
 	end
 	local wide = x - part + 2 * edge
 	scroll.CanvasSize = UDim2.fromOffset(wide, 0)
@@ -447,7 +464,7 @@ function MenuShop.open(M: any, tab: string?)
 		end
 		light()
 	end)
-	local WIDTH = { TOP = q(104, 56), CARS = q(116, 62), CASH = q(116, 62), EXTRAS = q(146, 74), CRATES = q(152, 78) }
+	local WIDTH = { TOP = q(104, 56), CARS = q(116, 62), CASH = q(116, 62), EXTRAS = q(146, 74), OWNED = q(146, 74), CRATES = q(152, 78) }
 	local names: { string } = {}
 	if #starts > 1 then
 		for _, s in starts do

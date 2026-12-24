@@ -245,7 +245,7 @@ mt.__index = function(o, k)
 end
 mt.__newindex = function(o, k, v)
 	local d = rawget(o, "p")
-	if not PROPS[k] and not d._loose then error("unknown property " .. tostr(k) .. " on " .. d.ClassName, 2) end
+	if not PROPS[k] and not d._loose and d.ClassName ~= "Part" then error("unknown property " .. tostr(k) .. " on " .. d.ClassName, 2) end
 	if (k == "Text") then assert(type(v) == "string" or type(v) == "number", "Text = " .. tostr(v)) v = tostring(v) end
 	if (k == "Size" or k == "Position") and GUI[d.ClassName] then assert(getmetatable(v) == U2, k .. " needs a UDim2") end
 	if k == "Parent" then
