@@ -24,6 +24,7 @@ local Theme = Config.Theme
 local player = Players.LocalPlayer
 local gui: ScreenGui? = nil
 local busy = false
+local bringBack: (() -> ())? = nil -- the screens that were on before this one
 
 local function new(className: string, props: { [string]: any }, parent: Instance?): any
 	local o = Instance.new(className)
@@ -60,6 +61,10 @@ function PlateClient.close()
 	if gui then
 		gui:Destroy()
 		gui = nil
+		if bringBack then
+			bringBack()
+			bringBack = nil
+		end
 	end
 end
 
@@ -74,13 +79,12 @@ function PlateClient.open()
 		UI.toast(S.get("common.noServerShort"), Theme.Warning)
 		return
 	end
+	bringBack = Pack.alone()
 	local screen = new("ScreenGui", { Name = "NumberPlates", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 45, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
 	-- (24 Dec) the menu's window, on the right: your car stays in view on the left
 	local win = Pack.sheet(screen, S.get("plates.title"), "", 430, if UI.isTouch then 370 else 600, 76, PlateClient.close)
-	win.back.BackgroundTransparency = 1
-	win.frame.AnchorPoint = Vector2.new(1, 0.5)
-	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
+	Pack.side(win)
 	local panel, sub = win.card, win.sub
 	local list = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(18, 76),

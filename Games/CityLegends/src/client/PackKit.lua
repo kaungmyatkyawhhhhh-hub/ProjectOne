@@ -722,6 +722,32 @@ function PackKit.sheet(parent: Instance, title: string, sub: string, w: number, 
 	return win
 end
 
+-- a window on the right half with the car beside it (number plates, Optima Werkz): every other screen goes away, except
+-- the messages. Returns what brings them back
+function PackKit.alone(): () -> ()
+	local away: { ScreenGui } = {}
+	for _, g in game:GetService("Players").LocalPlayer.PlayerGui:GetChildren() do
+		if g:IsA("ScreenGui") and g.Enabled and g.Name ~= "Toasts" then
+			table.insert(away, g)
+			g.Enabled = false
+		end
+	end
+	return function()
+		for _, g in away do
+			if g.Parent then
+				g.Enabled = true
+			end
+		end
+	end
+end
+-- the same window on the right side: nothing dark or touchable beside it
+function PackKit.side(win: any)
+	win.back.BackgroundTransparency = 1
+	win.back.Active = false
+	win.frame.AnchorPoint = Vector2.new(1, 0.5)
+	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
+end
+
 -- how far down Roblox's own buttons reach at the top left (0 in a console / hidden top bar)
 function PackKit.topInset(): number
 	local ok, inset = pcall(function()

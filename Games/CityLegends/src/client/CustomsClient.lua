@@ -530,22 +530,13 @@ local function open()
 	end)
 
 	-- the driving screen goes away while this one is open (its buttons lay under the window)
-	local hiddenGuis: { ScreenGui } = {}
-	for _, g in player.PlayerGui:GetChildren() do
-		if g:IsA("ScreenGui") and g.Enabled and g.Name ~= "Toasts" then
-			table.insert(hiddenGuis, g)
-			g.Enabled = false
-		end
-	end
+	local bringBack = Pack.alone()
 	local screen = new("ScreenGui", { Name = "LegendsCustoms", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
 	win = Pack.sheet(screen, string.upper(CU.Name), "Drag to turn the car", 430, if UI.isTouch then 370 else 600, 76, function()
 		finish()
 	end)
-	win.back.BackgroundTransparency = 1
-	win.back.Active = false -- (drag beside the window: the car turns)
-	win.frame.AnchorPoint = Vector2.new(1, 0.5)
-	win.frame.Position = UDim2.new(1, -34, 0.5, 4)
+	Pack.side(win) -- (drag beside the window: the car turns)
 	local panel, carName = win.card, win.sub
 	local list = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(18, 76),
@@ -957,11 +948,7 @@ local function open()
 		Driving.inputEnabled = true
 		Driving.cameraHold = false
 		UI.modalOpen = false
-		for _, g in hiddenGuis do
-			if g.Parent then
-				g.Enabled = true
-			end
-		end
+		bringBack()
 		close()
 	end
 	local function buy(pay: string)
