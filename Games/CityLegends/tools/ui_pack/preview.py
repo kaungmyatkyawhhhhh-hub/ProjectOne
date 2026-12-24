@@ -65,6 +65,15 @@ pics["rbxassetid://101645256596285"] = url(logo + "Myanmar City logo.png")
 for k, f in {"rbxassetid://122970420444125": "shop_starter", "rbxassetid://126958290276708": "shop_cash2x", "rbxassetid://114753085106198": "shop_doublepay",
              "rbxassetid://85966217791168": "shop_garage", "rbxassetid://95516420518313": "starter_z33", "rbxassetid://104768746987587": "starter_g20"}.items():
     pics[k] = url(os.path.dirname(os.path.abspath(__file__)) + "/../../imports/ui_pack/" + f + ".png")
+# the car, part, shop and jewel photos by id (photo_ids.json), and two sheets
+kinds = {"car": "carphotos", "part": "partphotos", "shop": "shopphotos", "jewel": "jewelphotos"}
+for name, v in json.load(open(HERE + "/photo_ids.json")).items():
+    kind, f = name.split(".", 1)
+    p = os.path.join(ART, kinds.get(kind, kind), f)
+    if os.path.exists(p):
+        pics[v[1]] = url(p)
+for k, f in {"rbxassetid://70548021556826": "ui_pack/cars/starter.png", "rbxassetid://74059688495978": "market/crates_sheet.png", "rbxassetid://83825952241880": "sync/night_lights/lamp_glow.png"}.items():
+    pics[k] = url(ART + "/../" + f)
 for n, f in (("car_starter", "ae_c"), ("car_cash2x", "svj2_c"), ("car_doublepay", "taxi_c"), ("car_garage", "r34_c")):  # (the shop with cars in it: the drawing's own, only here)
     if os.path.exists(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png"):
         pics[n] = url(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png")

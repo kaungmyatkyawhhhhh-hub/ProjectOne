@@ -105,7 +105,7 @@ return function(R, page, PHONE)
 	R.stubs.Activities, R.stubs.Police, R.stubs.MainMenu = nil, nil, R.stubs.Traffic
 	R.stubs.MainMenu.isOpen = function() return false end
 	R.expose.Activities = "Activities.t = function(a, b, c) buildHud() cardTitle.Text, cardTime.Text, cardSub.Text = a, b, c showCard() flashBig('GO!', Color3.fromRGB(98, 232, 146), 1) end"
-	R.expose.Police = "Police.t = function(n) buildHud() setStars(n, false) bustBar.Visible = true bustFill.Size = UDim2.fromScale(0.4, 1) bustText.Text = 'BUSTED IN 3' chaseLabel.Text = '0:42' chaseLabel.Visible = true end"
+	R.expose.Police = "Police.t = function(n) buildHud() setStars(n, false) bustBar.Visible = true local _, f = next(bustFills) f[1].Visible = true f[2].Size = UDim2.fromScale(0.4, 1) bustText.Text = 'BUSTED IN 3' chaseLabel.Text = '0:42' chaseLabel.Visible = true end"
 	R.expose.Guide = "Guide.t = function(text, low) show(text, Vector3.new(0, 0, 100), nil, low) end"
 	R.driving = true
 	UI.setOnFoot(false)
@@ -135,6 +135,7 @@ return function(R, page, PHONE)
 	st.WorldFx = { defaultQuality = function() return "Medium" end, setQuality = function() end, qualityScale = function() return 1 end }
 	st.CarUpgrades = { isOpen = function() return false end }
 	st.CrateShopUI = { allowed = function() return true end, open = function() print("   crates") end }
+	st.CrateOpening = { preload = function() end }
 	st.HousingClient = { openMenu = function() end, openCatalog = function() end }
 	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end, exploredPct = function() return 12 end, getWaypoint = function() end, liveEvents = function() return {} end, on = true, corner = true }
 	local spots = {}
@@ -153,8 +154,8 @@ return function(R, page, PHONE)
 		for i = 1, 10 do t.speed[i] = { name = "Player_" .. i * 317, value = 260 - i * 7 } t.drift[i] = { name = "DriftKing" .. i, value = 9000 - i * 420 } end
 		return t
 	end)
+	R.expose.ShopItems = "ShopItems.t = add"
 	local Main = require("MainMenu")
-	local Shop = require("MenuShop")
 	local save = { Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Claimed = true, Cash = 50011100 }
 	Main.init({ getData = function() return save end, refresh = function() end, drive = function(id) print("   drive " .. tostring(id)) end, travel = function() return { ok = false, message = "Lose the police first" } end, claim = function() return { ok = true } end, settings = {}, saveSettings = function() end, openGoals = function() end, openPhoto = function() end, openCars = function() print("   cars") end })
 	-- (test doors: press a button of the open menu by its path)
@@ -180,11 +181,39 @@ return function(R, page, PHONE)
 	push("Close")
 	push("SHOP") R.run(1) page("menu_shop")
 	push("Close")
-	for k in pairs(Shop.ART) do Shop.ART[k] = "car_" .. k end
+	-- everything on sale (ids of our own, Robux as planned), slid along; then some of it owned; a gift
+	local Items, Goods = require("ShopItems"), require("Shop")
+	local n, plan = 0, { cash1 = 49, cash2 = 149, cash3 = 399, cash4 = 799, cash5 = 1699, boost = 25, passes3 = 699, launch = 399, gift_cash2x = 399, gift_doublepay = 199, gift_vip = 249 }
+	local real = R.price
+	local paid = { [2094087139] = 399, [2094033148] = 249, [2094591074] = 199, [3733093451] = 49, [3733093637] = 49 }
+	R.price = function(id) return paid[id] or real(id) end
+	local names = { boost = "2x Cash, 1 hour", passes3 = "ALL 3 PASSES", launch = "LAUNCH EDITION", gift_cash2x = "2x Cash", gift_doublepay = "Double Pay", gift_vip = "VIP" }
+	local cashOf = {}
+	for _, p in ipairs(Goods.Cash) do cashOf[p.key] = p.cash end
+	for key, price in pairs(plan) do
+		n = n + 1
+		paid[n] = price
+		Items.t(key, n, "Product", names[key] or "", cashOf[key], key:sub(1, 5) == "gift_" and Items.PASS[key:sub(6)] or nil)
+	end
+	Goods.Launch.id = 99
+	print("LAUNCH", Goods.launchOpen(os.time()), Items.offered("launch"), Goods.Launch.ends, os.time(), Goods.Launch.id, Items.of("launch"))
+	push("SHOP") R.run(1) page("menu_shopall")
+	local function slid(to, name)
+		local b = menuGui():FindFirstChild("Tab_" .. to, true)
+		if b then b.Activated:Fire() R.run(0.6) page(name) else print("no tab " .. to) end
+	end
+	slid("CARS", "menu_shopcars") slid("CASH", "menu_shopcash") slid("EXTRAS", "menu_shopextras")
+	push("Gift_cash2x") page("menu_gift")
+	push("Close") assert(menuGui():FindFirstChild("Tab_CASH", true), "the gift window's X goes back to the shop")
+	push("Close")
 	me:SetAttribute("Vip", true)
 	me:SetAttribute("BayRoom", true)
-	push("SHOP") R.run(1) page("menu_shopart")
+	push("SHOP") R.run(1) page("menu_shopvip")
 	push("Close")
+	me:SetAttribute("Cash2x", true) me:SetAttribute("DoublePay", true) me:SetAttribute("StarterPack", true) me:SetAttribute("Launch", true)
+	push("SHOP") R.run(1) page("menu_shopowned")
+	push("Close")
+	me:SetAttribute("Cash2x", nil) me:SetAttribute("DoublePay", nil) me:SetAttribute("StarterPack", nil) me:SetAttribute("Launch", nil)
 	push("DRIVE")
 	assert(not Main.isOpen() and hud.Enabled and #menuGui():GetChildren()[1]:GetChildren() == 0, "closed: nothing left")
 	Main.open(false) Main.show("STORE") R.run(0.6)
@@ -192,6 +221,7 @@ return function(R, page, PHONE)
 	-- the crates, the odds, what a crate gave, the dealer's Night Market
 	local realShop = st.CrateShopUI
 	st.CrateShopUI = nil
+	st.CrateOpening = nil
 	st.Audio.whoosh = function() end
 	local crateState = { ok = true, cash = 24500000, pity = { Premium = { Legendary = 3 } }, waiting = {}, spot = Vector3.new(0, 0, 0) }
 	R.remote("CrateCall", function(what)

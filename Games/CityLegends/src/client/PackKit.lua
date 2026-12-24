@@ -97,6 +97,7 @@ PackKit.ACCENT = "blue" -- of the window that opened last ("pick" pieces wear it
 -- a window's colour and icon by its title
 PackKit.HEADS = {
 	["SHOP"] = { "orange", "shop" },
+	["GIFT"] = { "orange", "gift" },
 	["IMPORT CRATES"] = { "orange", "crate" },
 	["NIGHT MARKET"] = { "purple", "bag" },
 	["MY CARS"] = { "blue", "cars" },

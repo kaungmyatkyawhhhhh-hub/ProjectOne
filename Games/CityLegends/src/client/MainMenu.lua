@@ -1360,7 +1360,7 @@ local function playNow()
 end
 
 -- a bar of the front page, by name
-local function go(name: string)
+local function go(name: string, tab: string?)
 	if name == "CARS" then
 		-- (owner, 26 Nov) CARS is the same garage as the HUD's Cars tile (closing it comes back to the menu)
 		if not claimed() then
@@ -1373,7 +1373,7 @@ local function go(name: string)
 	elseif name == "HOUSES" then
 		MenuPages.houses(M)
 	elseif name == "STORE" then
-		MenuShop.open(M)
+		MenuShop.open(M, tab)
 	end
 end
 
@@ -1682,13 +1682,13 @@ function MainMenu.toggle()
 end
 
 -- a page by name: the HUD's Shop and Jobs tiles (its X then closes the menu), screenshots, tests
-function MainMenu.show(what: string)
+function MainMenu.show(what: string, tab: string?) -- (tab: the shop's, "CASH")
 	if not isOpen then
 		return
 	end
 	direct = not startMode and os.clock() - openedAt < 0.1
 	if table.find(TABS, what) or what == "CARS" then
-		go(what)
+		go(what, tab)
 	elseif what == "MAP" then
 		openWorldMap()
 	elseif what == "SETTINGS" then

@@ -475,7 +475,7 @@ def in_blender(names, draft):
         o.append(lathe([(0, 0.125)] + [(0.95 * sin(a), 0.125 - 0.04 * (1 - cos(a))) for a in np.linspace(0.1, pi / 2, 14)], mat('crystal', glass), 120, smooth=60))
         o = put(o, R('X', 90))
         # a dashboard foot: the rim sits in it
-        foot = put(plate([[(-0.62, -1.30), (0.62, -1.30), (0.56, -1.14), (0.46, -0.99), (0.30, -0.93), (-0.30, -0.93), (-0.46, -0.99), (-0.56, -1.14)]], 0.46, dk, 0.03), T(0, 0.10, 0) @ R('X', 90))
+        foot = put(plate([[(-0.62, -1.30), (0.62, -1.30), (0.56, -1.14), (0.46, -0.99), (0.30, -0.93), (-0.30, -0.93), (-0.46, -0.99), (-0.56, -1.14)]], 0.46, plain('foot', (0.02, 0.021, 0.024), 0.5), 0.03), T(0, 0.10, 0) @ R('X', 90))
         return put(o + [foot], m @ S(k))
 
     def pallet(w, d, h):
@@ -524,14 +524,14 @@ def in_blender(names, draft):
         cam.location = at; cam.rotation_euler = (V(to) - V(at)).to_track_quat('-Z', 'Y').to_euler()
         sc.render.resolution_x, sc.render.resolution_y = size
 
-    def car_studio(cars, wide=1.0, top=520, rims=420, fill=1.0, r=0.06):
+    def car_studio(cars, wide=1.0, top=520, rims=420, fill=1.0, r=0.06, warm=1.0):
         """studio_car.py's light: a long box over every car along its own length, a strip at each side of the camera, two rims behind"""
         for x, y, turn in cars:
             lamp((x, y + 0.7, 3.4 + 0.62), (x, y, 0), 1.5, 7.5, top, spin=turn)
         k = wide
         lamp((-5.5 * k, -2.2, 2.1), (0, 0, 0.6), 0.55 * k, 5, 150 * k * fill)
         lamp((5.5 * k, -2.6, 1.8), (0, 0, 0.6), 0.45 * k, 4.5, 80 * k * fill)
-        lamp((-3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k, (1, 0.86, 0.68))
+        lamp((-3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k * warm, (1, 0.86, 0.68))
         lamp((3.4 * k, 5 * k, 3.0), (0, 0, 0.6), 1.2 * k, 4, rims * k * k, (0.72, 0.86, 1))
         lamp((0, -7, 1.1), (0, 0, 0.6), 5, 0.5, 40 * fill)
         room(r)
@@ -614,8 +614,8 @@ def in_blender(names, draft):
         cash_light(); cash_camera()
 
     def boost():
-        lay(-0.62, -0.42, 0, 12); lay(0.62, -0.98, 0, 27); lay(-0.05, -0.62, 1, 38); lay(0.95, 0.35, 0, -6)
-        clock(T(-0.32, 0.72, 1.30 * 0.95) @ R('Z', 25), 0.95)
+        lay(-1.02, -0.58, 0, 14); lay(0.52, -0.62, 0, 30); lay(-0.98, -0.52, 1, 40); lay(1.22, 0.42, 0, 16)
+        clock(T(-0.36, 0.58, 1.28 * 0.80) @ R('Z', 27), 0.80)
         cash_light(); cash_camera()
 
     ORANGE = (0.75, 0.13, 0.005)
@@ -631,7 +631,7 @@ def in_blender(names, draft):
         car('probox', 0, 0, 40, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,))
         taxi_sign(CARS['probox'][0])
         wall = CARS['probox'][0].to_3x3() @ V((1, 0, 0))
-        for y, turn, s in ((0.95, -30, 3), (0.10, -22, 8)):
+        for y, turn, s in ((0.62, -30, 3), (-0.20, -24, 8)):
             p = CARS['probox'][0] @ V((-2.0, y, 0))
             against(envelope(T(p.x, p.y, 0) @ R('Z', turn) @ R('X', -13), 0.50, s), wall)
         car_studio([(0, 0, 40)])
@@ -660,19 +660,19 @@ def in_blender(names, draft):
 
     def starter3():
         car('toyoka_ae86', 0, 0, 38, real=True, colour=(235, 236, 238))
-        car('nisun_350z', -2.7, 3.1, 38, real=True, colour=(235, 120, 30))
-        car('bnw_330i_g20', 2.7, 3.3, -38, real=True, colour=(40, 100, 200))
-        layers([('toyoka_ae86',), ('nisun_350z',), ('bnw_330i_g20',)], [(0, 0, 38), (-2.7, 3.1, 38), (2.7, 3.3, -38)])
-        camera((0, -9.5, 1.55), (0, 1.0, 0.75), 50, (2100, 1170))
+        car('nisun_350z', -2.45, 3.7, 38, real=True, colour=(235, 120, 30))
+        car('bnw_330i_g20', 2.45, 3.9, -38, real=True, colour=(40, 100, 200))
+        layers([('toyoka_ae86',), ('nisun_350z',), ('bnw_330i_g20',)], [(0, 0, 38), (-2.45, 3.7, 38), (2.45, 3.9, -38)])
+        camera((0, -9.5, 2.0), (0, 1.0, 0.75), 50, (2100, 1170))
 
     def passes3():
         car('lambrini_svj', 0.1, 0, -38, ORANGE, real=True)
-        car('probox', -2.7, 3.4, 36, real=True, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,)); taxi_sign(CARS['probox'][0])
-        car('bentz_s680', 2.9, 3.6, -36, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19))
-        for x, y, d, n, h in ((0.75, -2.3, 16, 2, 3), (1.65, -2.05, 8, 2, 4)):
+        car('probox', -2.35, 3.9, -30, real=True, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,)); taxi_sign(CARS['probox'][0])
+        car('bentz_s680', 2.45, 4.1, 32, (0.004, 0.004, 0.005), real=True, plate_png=ART + '/plate_vip.png', plate_at=(0.42, 0.42, 0.19))
+        for x, y, d, n, h in ((0.55, -2.35, 24, 2, 3), (1.50, -2.10, 20, 2, 4)):
             pile(n, h, x, y, 0.42, d)
-        layers([('lambrini_svj',), ('probox',), ('bentz_s680',)], [(0, 0, -38), (-2.7, 3.4, 36), (2.9, 3.6, -36)])
-        camera((0, -9.5, 1.7), (0, 1.0, 0.75), 50, (2100, 1235))
+        layers([('lambrini_svj',), ('probox',), ('bentz_s680',)], [(0, 0, -38), (-2.35, 3.9, -30), (2.45, 4.1, 32)])
+        camera((0, -9.5, 2.5), (0, 1.0, 0.75), 50, (2100, 1235))
 
     def launch():
         car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.315, 0.42, 0.20))
@@ -680,7 +680,7 @@ def in_blender(names, draft):
         for m in {s.material for o in CARS['nisun_r34'][1] for s in o.material_slots if s.material}:
             if any(n.type == 'OUTPUT_AOV' for n in m.node_tree.nodes):
                 flip(m)
-        car_studio([(0, 0, -40)])
+        car_studio([(0, 0, -40)], warm=0.35)  # (the bare carbon bonnet goes white under the full warm lamp)
         camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def lamps_on(*xs, up=0.62, y=-1.98):
@@ -692,7 +692,7 @@ def in_blender(names, draft):
         """metallic paint: deep purple from the front, blue-violet where it turns away"""
         t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
         lw = t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.35
-        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((46, 22, 82)), 1); mx.inputs[2].default_value = (*lin((62, 50, 170)), 1)
+        mx = t.nodes.new('ShaderNodeMixRGB'); mx.inputs[1].default_value = (*lin((56, 24, 88)), 1); mx.inputs[2].default_value = (*lin((66, 44, 150)), 1)
         t.links.new(lw.outputs['Facing'], mx.inputs[0]); t.links.new(mx.outputs[0], b.inputs['Base Color'])
         b.inputs['Metallic'].default_value = 0.75; b.inputs['Roughness'].default_value = 0.30
 
@@ -821,7 +821,7 @@ def finish(names):
         ref = cut_out('cash_180')[0] if n.startswith('cash_') else p  # the packs keep one scale
         k = min(1000 / max(ref.shape[:2]), 1)
         size = (round(p.shape[1] * k), round(p.shape[0] * k))
-        p = np.dstack([np.array(Image.fromarray(np.ascontiguousarray(p[..., c]), 'F').resize(size, Image.LANCZOS)) for c in range(4)])
+        p = np.dstack([np.array(Image.fromarray(np.ascontiguousarray(p[..., c], np.float32), 'F').resize(size, Image.LANCZOS)) for c in range(4)])
         al = np.clip(p[..., 3], 0, 1); al[al < 0.008] = 0
         rgb = np.clip(p[..., :3] / np.maximum(al, 0.008)[..., None], 0, 1)
         # no dark or white rim: the clear pixels round the edge carry the colour next to them

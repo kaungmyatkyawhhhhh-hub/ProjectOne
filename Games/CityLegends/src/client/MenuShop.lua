@@ -1,22 +1,29 @@
 --[[
-	MenuShop (client): the shop page of the main menu, as the owner approved it on 24 Dec 2026 (vault "City Legends/
-	2026-12-24 Pack tricks GUI - drawings.md", Shop.jpg / Phone - shop.jpg): the Starter Pack across the top, then 2x Cash,
-	Double Pay, VIP and Garage Space. Built when it is opened, gone when it is closed.
+	MenuShop (client): the shop page of the main menu (owner, 24 Dec 2026: "the best visuals in the shop for the player to
+	buy too"; the study, the drawing and why each thing stands where it does: vault "City Legends/2026-12-24 Money plan -
+	passes, products, prices.md"). One page that slides sideways: TOP, CARS, CASH, EXTRAS; a tab jumps to its place.
+	Built when it is opened, gone when it is closed.
 
-	  * Names and ids: Config.Menu.Store. Prices: MarketplaceService:GetProductInfo, never typed in here.
-	  * What a card says: the price, OWNED, PICK YOUR CAR (the pack's car still to pick), NEED A HOUSE (Garage Space with
-	    no room), COMING SOON (no id). The server's player attributes decide (server/Store.lua, server/Houses.lua).
-	  * server/Store.lua is the only ProcessReceipt: this page only opens Roblox's buy window.
-	  * The import crates (cash) keep their own screen, CrateShopUI: the button beside the title.
+	  * The biggest card is the one gold card and shows the best thing this player can still buy: all 3 passes, else the
+	    Launch Edition, else the dearest pass he doesn't own, else the Starter Pack. What he owns goes to the end.
+	  * What is for sale, prices, owned or not: ShopItems. A thing without an id has no card, a part without cards no tab.
+	  * Every "% less", "% more" and BEST VALUE is worked out from the prices Roblox gives this player. No clocks, no "was".
+	  * The whole card is the button. The small gift button buys the pass for somebody else (GiftUI).
+	  * The import crates (cash) keep their own screen, CrateShopUI: the last tab.
 ]]
 
-local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
-local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Shop = require(Shared:WaitForChild("Shop"))
+local Cars = require(Shared:WaitForChild("Cars"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Items = require(script.Parent:WaitForChild("ShopItems"))
+local GiftUI = require(script.Parent:WaitForChild("GiftUI"))
 local CrateShopUI = require(script.Parent:WaitForChild("CrateShopUI"))
 local CrateOpening = require(script.Parent:WaitForChild("CrateOpening"))
 
@@ -24,246 +31,495 @@ local MenuShop = {}
 local player = Players.LocalPlayer
 local PHONE = Pack.phone
 
--- the car pictures: studio photos of our own cars, maker marks painted out (tools/ui_pack/studio_car.py, finish_car.py). "" = not uploaded yet: a drawn icon stands there
+-- studio photos of our own cars and made-up notes, no background (tools/ui_pack/shop_photos.py, studio_car.py). "" = none yet
 MenuShop.ART = {
-	starter = "rbxassetid://70548021556826", -- toyoka_ae86, white, front three-quarter facing right, 1000 x 412
-	cash2x = "rbxassetid://126958290276708", -- lambrini_svj, orange, front three-quarter facing left, 950 x 320
-	doublepay = "rbxassetid://114753085106198", -- the Probox taxi, white, front three-quarter facing right, 958 x 500
-	garage = "rbxassetid://85966217791168", -- nisun_r34, blue, lamps on, front three-quarter facing right, 973 x 393
-}
-local ART_ICON = { starter = "gift", cash2x = "cars", doublepay = "jobs", garage = "garage" }
+	starter = "rbxassetid://70548021556826",
+	cash2x = "rbxassetid://126958290276708",
+	doublepay = "rbxassetid://114753085106198",
+	garage = "rbxassetid://85966217791168",
+	vip = "",
+	passes3 = "",
+	launch = "",
+	boost = "",
+	cash1 = "",
+	cash2 = "",
+	cash3 = "",
+	cash4 = "",
+	cash5 = "",
+} :: { [string]: string }
 
 local function q(pc: number, ph: number): number
 	return if PHONE then ph else pc
 end
+local GREY = Color3.fromRGB(176, 184, 198)
+local DIM = Color3.fromRGB(112, 112, 112) -- (an owned thing's photo)
 
--- the four cards, left to right
-type Card = { key: string, look: string, big: string?, line: string, w: number?, x: number?, lift: number?, shape: number? }
-local CARDS: { Card } = {
-	{ key = "cash2x", look = "amber", big = "2X", line = "Driving, cut-ups, jobs", w = 1.02, x = 0.02, lift = q(0.5, 0.57), shape = 950 / 320 },
-	{ key = "doublepay", look = "red", big = "2X", line = "From every job", w = q(0.78, 0.62), x = q(0.1, 0.16), lift = q(0.5, 0.57), shape = 958 / 500 },
-	{ key = "vip", look = "grey", line = "VIP parking, +10% cut-ups" },
-	{ key = "garage", look = "blue", big = "+1", line = "At your house", w = 1.0, x = 0.03, lift = q(0.5, 0.57), shape = 973 / 393 },
+-- what each thing says. line: under its name; big: over its name in gold; sub: on the big card, under the title
+local SAYS: { [string]: { line: string, big: string?, sub: string? } } = {
+	cash2x = { line = "All cash: driving, cut-ups, jobs", big = "2X", sub = "Yours for good" },
+	doublepay = { line = "Jobs only. Adds to 2x Cash", big = "2X", sub = "Yours for good" },
+	vip = { line = "+20% cash, VIP parking, name tag", sub = "Yours for good" },
+	starter = { line = UI.formatCash(Config.StarterPackCash) .. " + 1 of 3 cars", sub = "Only once" },
+	garage = { line = "One more car at your house", big = "+1" },
+	boost = { line = "Runs only while you play" },
 }
 
--- the passes' owned flags (player attributes set by server/Store.lua)
-local PASS_ATTR: { [string]: string } = { cash2x = "Cash2x", vip = "Vip", doublepay = "DoublePay" }
-local prices: { [number]: string } = {} -- [id] = "R$ 49", asked once
-
-local function itemOf(key: string): any
-	for _, it in Config.Menu.Store do
-		if it.key == key then
-			return it
-		end
+local function badge(parent: any, words: string, props: { [string]: any }): any
+	local b = Pack.piece("badge", q(3.4, 1.8), { Name = "Tag", Rotation = -5, AnchorPoint = Vector2.new(1, 0), ZIndex = 6 })
+	for k, v in props do
+		b[k] = v
 	end
-	return nil
+	b.Parent = parent
+	local t = Pack.text(words, q(20, 10.5), 0, { Name = "Word", Position = UDim2.fromScale(0.05, 0), Size = UDim2.fromScale(0.9, 1), ZIndex = 7, Parent = b })
+	Pack.fitLine(t, function()
+		return Pack.textSize(q(20, 10.5))
+	end, 7)
+	return b
 end
 
-local function status(item: any): string?
-	local attr = PASS_ATTR[item.key]
-	if item.id == nil then
-		return "COMING SOON"
-	elseif attr and player:GetAttribute(attr) == true then
-		return "OWNED"
-	elseif item.key == "starter" and player:GetAttribute("StarterPick") == true then
-		return "PICK YOUR CAR"
-	elseif item.key == "starter" and player:GetAttribute("StarterPack") == true then
-		return "OWNED"
-	elseif item.key == "garage" and player:GetAttribute("BayRoom") ~= true then
-		return "NEED A HOUSE"
-	end
-	return nil
-end
-
--- M = the menu (MainMenu): window, focus, openClaim, onStore ...
-function MenuShop.open(M: any)
+-- M = the menu (MainMenu): window, focus, openClaim, onStore ... ; tab = "CASH": open there
+function MenuShop.open(M: any, tab: string?)
 	local win = M.window("SHOP")
 	local page, frame = win.page, win.frame
 	local new = Pack.new
 	local conns: { RBXScriptConnection } = {}
+	local paints: { () -> () } = {} -- (run again when a price comes in or something is bought)
+	local function repaint()
+		if frame.Parent then
+			for _, f in paints do
+				f()
+			end
+		end
+	end
 	frame.Destroying:Connect(function()
 		for _, c in conns do
 			c:Disconnect()
 		end
 	end)
-
-	-- your cash, beside the X
-	local cash = Pack.text("", q(42, 21), q(9, 5), { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(26, 10)), Size = UDim2.fromOffset(q(400, 200), q(54, 27)), ZIndex = 3, Parent = frame })
-	M.onRefresh(function()
-		cash.Text = M.cashText()
-	end)
+	for _, attr in Items.WATCH do
+		table.insert(conns, player:GetAttributeChangedSignal(attr):Connect(repaint))
+	end
 
 	local function buy(item: any)
-		local st = status(item)
-		if st == "COMING SOON" then
-			UI.toast(item.name .. ": coming soon")
-		elseif st == "PICK YOUR CAR" then
+		local st = Items.state(item)
+		if st == "PICK YOUR CAR" then
 			M.openClaim()
 		elseif st == "OWNED" then
 			UI.toast(item.name .. ": you own it", Pack.MONEY)
 		elseif st == "NEED A HOUSE" then
 			UI.toast("Garage Space: place a house with room for one more space first (Legends Realty)")
 		else
-			M.stored("prompted", item.key)
-			if item.kind == "Pass" then
-				MarketplaceService:PromptGamePassPurchase(player, item.id)
-			else
-				MarketplaceService:PromptProductPurchase(player, item.id)
-			end
+			Items.buy(item, "store")
 		end
 	end
 
-	-- the price button (a picture: the whole card is what you press). Returns paint()
-	local function priceTag(item: any, parent: any, style: string, size: number, props: { [string]: any })
-		local tag = Pack.piece(style, nil, props)
-		tag.Name = "Price"
-		tag.ZIndex = 4
-		tag.Parent = parent
-		local word = Pack.text("...", size, 0, { ZIndex = 5, Parent = tag })
-		local shown = ""
+	-- the slider
+	local edge = q(6, 3) -- (room for the outlines, which a scrolling frame cuts off)
+	local W, H = win.w, win.h
+	local gap, part = q(16, 8), q(20, 12)
+	local scroll = new("ScrollingFrame", {
+		Name = "Slide",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(-edge, -edge),
+		Size = UDim2.fromOffset(W + 2 * edge, H + 2 * edge),
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		ScrollBarThickness = 0,
+		ZIndex = 2,
+		Parent = page,
+	})
+
+	-- the price at a card's foot (a picture: the whole card is what you press)
+	local function priceTag(item: any, parent: any, size: number, x: number, y: number, w: number, h: number): any
+		local gift = if Items.PASS[item.key] then Items.of("gift_" .. item.key) else nil
+		local giftW = if gift then q(76, 40) else 0
+		local tag = Pack.piece("go", nil, { Name = "Price", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w - (if gift then giftW + q(8, 4) else 0), h), ZIndex = 4, Parent = parent })
+		local word = Pack.text("...", size, 0, { Name = "Word", ZIndex = 5, Parent = tag })
+		local shown, failed = "", false
 		local function paint()
-			local st = status(item)
-			local words = st or prices[item.id or 0] or "..."
-			if words == shown then
-				return
+			local st = Items.state(item)
+			local price = Items.known(item)
+			local words = st or (if price then Items.ROBUX .. " " .. M.comma(price) elseif failed then "UNAVAILABLE" else "...")
+			if words ~= shown then
+				shown = words
+				Pack.paint(tag, if (st and st ~= "PICK YOUR CAR") or words == "UNAVAILABLE" then "off" else "go")
+				word.Text = words
+				word.TextSize = Pack.textSize(if #words > 9 then size * 0.66 else size)
 			end
-			shown = words
-			local quiet = st ~= nil and st ~= "PICK YOUR CAR"
-			local look = if quiet then "off" else style
-			Pack.paint(tag, look)
-			word.Text = words
-			word.TextColor3 = Pack.WHITE
-			word.TextSize = Pack.textSize(if #words > 9 then size * 0.66 else size)
+			local photo = parent:FindFirstChild("Photo")
+			if photo and photo:IsA("ImageLabel") then
+				photo.ImageColor3 = if st == "OWNED" then DIM else Pack.WHITE
+			end
 		end
-		for _, attr in { PASS_ATTR[item.key] or "StarterPick", "StarterPack", "BayRoom" } do
-			table.insert(conns, player:GetAttributeChangedSignal(attr):Connect(paint))
-		end
+		table.insert(paints, paint)
 		paint()
-		if item.id and not prices[item.id] then
-			task.spawn(function()
-				local ok, info = pcall(function()
-					return MarketplaceService:GetProductInfo(item.id, if item.kind == "Pass" then Enum.InfoType.GamePass else Enum.InfoType.Product)
-				end)
-				if ok and info and info.PriceInRobux then
-					prices[item.id] = "R$ " .. tostring(info.PriceInRobux)
-				end
-				if frame.Parent then
-					if prices[item.id] then
-						paint()
-					elseif not status(item) then
-						word.Text = "UNAVAILABLE"
-						word.TextSize = Pack.textSize(size * 0.66)
-					end
-				end
+		Items.price(item, function(price)
+			failed = price == nil
+			repaint()
+		end)
+		if gift then
+			local g = new("ImageButton", { Name = "Gift_" .. item.key, BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w - giftW / 2, y + h / 2), Size = UDim2.fromOffset(math.max(giftW, 48), math.max(h, 48)), ZIndex = 6, Parent = parent })
+			local face = Pack.piece("dark", nil, { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(giftW, h), ZIndex = 6, Parent = g })
+			Pack.icon("gift", h * 0.56, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), ZIndex = 7, Parent = face })
+			M.focus(g, function()
+				GiftUI.open(M, item.key)
 			end)
 		end
+		return tag
 	end
 
-	-- a car standing in a card: `foot` = how high its wheels are over the card's bottom
-	local function picture(parent: any, key: string, props: { [string]: any }, iconSize: number)
-		local id = MenuShop.ART[key]
+	-- a photo that stands in x, y, w, h of a card
+	local function photo(parent: any, key: string, x: number, y: number, w: number, h: number)
+		local id = MenuShop.ART[key] or ""
 		if id ~= "" then
-			local img = new("ImageLabel", { Name = "Car", BackgroundTransparency = 1, Image = id, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
-			for k, v in props do
-				img[k] = v
-			end
-			img.Parent = parent
-			Pack.float(img, if key == "starter" then q(10, 5) else q(6, 3))
+			local img = new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = id, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+			Pack.float(img, q(6, 3))
+		elseif key == "vip" then
+			local pw = math.min(w * 0.76, h * 2.3)
+			local plate = Pack.piece("vip", nil, { Name = "Photo", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w / 2, y + h * 0.54), Size = UDim2.fromOffset(pw, pw * 0.42), ZIndex = 3, Parent = parent })
+			Pack.text("YGN-6", pw * 0.08, 0, { Position = UDim2.fromScale(0, 0.08), Size = UDim2.fromScale(1, 0.22), ZIndex = 4, Parent = plate })
+			Pack.text("VIP", pw * 0.22, 0, { FontFace = Pack.FONT_WIDE, Position = UDim2.fromScale(0, 0.3), Size = UDim2.fromScale(1, 0.56), ZIndex = 4, Parent = plate })
 		else
-			local icon = Pack.icon(ART_ICON[key], iconSize, { Name = "Car", AnchorPoint = Vector2.new(0.5, 1), ZIndex = 3 })
-			icon.Position = props.Position - UDim2.fromOffset(0, q(34, 17)) -- (over the name)
+			local icon = Pack.icon(if key == "boost" then "clock" elseif key == "launch" then "cars" else "coin", math.min(w, h) * 0.6, { Name = "Photo", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3 })
+			icon.Position = UDim2.fromOffset(x + w / 2, y + h / 2)
 			icon.Parent = parent
 		end
 	end
 
-	local edge = q(5, 3)
-	-- the Starter Pack
-	local starter = itemOf("starter")
-	local bannerH = q(286, 132)
-	if starter then
-		local b = Pack.card(Pack.LOOK.gold, { Name = "StarterPack", Position = UDim2.fromOffset(edge, 0), Size = UDim2.new(1, -2 * edge, 0, bannerH), ZIndex = 2, Parent = page }, "TextButton")
-		local left = q(35, 16)
-		local function line(words: string, y: number, size: number, outline: number, color: Color3)
-			Pack.text(words, size, outline, { TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(left, y), Size = UDim2.new(0.6, 0, 0, math.floor(size * 1.15)), ZIndex = 4, Parent = b })
-		end
-		line(starter.name, q(28, 11), q(60, 31), q(11, 6), Pack.WHITE)
-		line(UI.formatCash(Config.StarterPackCash) .. " + a car", q(104, 49), q(42, 20), q(10, 6), Pack.MONEY)
-		line("Pick 1 of 3 starter cars", q(162, 75), q(25, 13), q(6, 3.4), Pack.WHITE)
-		local carH = bannerH * 1.06
-		picture(b, "starter", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(252, 146), 1, q(22, 10)), Size = UDim2.fromOffset(carH * 1000 / 412, carH) }, q(170, 84))
-		if MenuShop.ART.starter == "" then
-			b.Car.Position = UDim2.new(0.62, 0, 1, -q(54, 24))
-		end
-		priceTag(starter, b, "go", q(42, 22), { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(31, 14), 1, -q(31, 14)), Size = UDim2.fromOffset(q(230, 128), q(88, 46)) })
-		local once = Pack.piece("badge", q(4, 2), { Name = "Once", AnchorPoint = Vector2.new(1, 0), Rotation = -6, Position = UDim2.new(1, -q(25, 11), 0, q(28, 12)), Size = UDim2.fromOffset(q(196, 96), q(44, 23)), ZIndex = 4, Parent = b })
-		Pack.text("ONLY ONCE", q(25, 12.5), 0, { ZIndex = 5, Parent = once })
-		Pack.shine(b.Price)
-		M.focus(b, function()
-			buy(starter)
-		end)
+	-- one line of words in the middle of a card, smaller instead of cut
+	local function line(parent: any, name: string, words: string, size: number, y: number, w: number, color: Color3, outline: number?, left: number?): any
+		local t = Pack.text(words, size, outline or 0, { Name = name, TextColor3 = color, TextXAlignment = if left then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(left or q(10, 5), y), Size = UDim2.fromOffset(if left then w - left else w - q(20, 10), math.floor(size * 1.35)), ZIndex = 5, Parent = parent })
+		Pack.fitLine(t, function()
+			return Pack.textSize(size)
+		end, q(12, 8))
+		return t
 	end
 
-	-- the four cards
-	local top, gap = bannerH + q(44, 20), q(16, 8)
-	local low = q(12, 6) + q(5, 2.5)
-	for i, c in CARDS do
-		local item = itemOf(c.key)
-		if not item then
-			continue
-		end
-		local b = Pack.card(Pack.LOOK[c.look], {
-			Name = item.key,
-			Position = UDim2.new((i - 1) / 4, edge + (i - 1) * (gap - 2 * edge) / 4, 0, top),
-			Size = UDim2.new(0.25, -(3 * gap + 2 * edge) / 4, 1, -top),
-			ZIndex = 2,
-			Parent = page,
-		}, "TextButton")
-		if c.w then
-			local w, x, lift, shape = c.w :: number, c.x :: number, c.lift :: number, c.shape :: number
-			picture(b, c.key, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5 + x, 1 - lift), SizeConstraint = Enum.SizeConstraint.RelativeXX, Size = UDim2.fromScale(w, w / shape) }, q(96, 46))
-		else
-			-- the VIP number plate
-			local plate = Pack.piece("vip", nil, { Name = "Plate", Position = UDim2.new(0.14, 0, 0, -q(24, 10)), Size = UDim2.new(0.72, 0, 0, q(126, 56)), ZIndex = 3, Parent = b })
-			Pack.text("YGN-6", q(22, 11), 0, { Position = UDim2.fromOffset(0, q(12, 5)), Size = UDim2.new(1, 0, 0, q(26, 13)), ZIndex = 4, Parent = plate })
-			Pack.text("VIP", q(62, 28), 0, { FontFace = Pack.FONT_WIDE, Position = UDim2.fromOffset(0, q(38, 18)), Size = UDim2.new(1, 0, 0, q(72, 32)), ZIndex = 4, Parent = plate })
-		end
-		if c.big then
-			Pack.text(c.big, q(78, 38), q(12, 7), { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(q(18, 9), -q(24, 11)), Size = UDim2.new(1, 0, 0, q(80, 40)), ZIndex = 5, Parent = b })
-		end
-		local priceH = q(58, 40)
-		Pack.text(item.name, q(33, 17.5), q(9, 5), { Name = "Title", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -low - priceH - q(33, 18)), Size = UDim2.new(1, 0, 0, q(40, 21)), ZIndex = 5, Parent = b })
-		Pack.text(c.line, if win.w < 700 and PHONE then 11 else q(19, 11.5), q(5, 3), { Name = "Line", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -low - priceH - q(9, 4)), Size = UDim2.new(1, 0, 0, q(24, 14)), ZIndex = 5, Parent = b })
-		priceTag(item, b, "go", q(32, 19), { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.new(1, -2 * low, 0, priceH) })
+	local function card(item: any, x: number, y: number, w: number, h: number, look: any): any
+		local b = Pack.card(look, { Name = item.key, Position = UDim2.fromOffset(edge + x, edge + y), Size = UDim2.fromOffset(w, h), ZIndex = 2, Parent = scroll }, "TextButton")
 		M.focus(b, function()
 			buy(item)
 		end)
+		return b
 	end
 
-	-- the import crates (not for a player where paid random items are not allowed: server/Crates)
-	local tight = PHONE and win.w < 690
-	local crates, word = Pack.button("dark", if tight then "CRATES" else "IMPORT CRATES", q(26, 13), { Name = "Crates", Position = UDim2.fromOffset(win.free, q(16, 1)), Size = UDim2.fromOffset(if tight then 70 else q(330, 164), q(70, 42)), ZIndex = 4, Parent = frame })
-	if not tight then
-		word.Position = UDim2.fromOffset(q(70, 36), 0)
-		word.Size = UDim2.new(1, -q(84, 42), 1, 0)
-		Pack.icon("parcel", q(42, 21), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(20, 10), 0.5, 0), ZIndex = 5, Parent = crates })
+	-- a small card: photo, name, one line, price
+	local sh = (H - gap) / 2
+	local function small(item: any, x: number, y: number, w: number)
+		local b = card(item, x, y, w, sh, Pack.LOOK.grey)
+		local pad, ph = q(12, 6), q(59, 31)
+		local py = sh - ph - q(12, 5)
+		photo(b, item.key, w * 0.05, q(8, 3), w * 0.9, py - q(62, 33))
+		if item.cash then
+			line(b, "Title", UI.formatCash(item.cash), q(30, 17), py - q(44, 22), w, Pack.MONEY, q(7, 4))
+			local more = line(b, "Line", "", q(20, 11), py - q(16, 7), w, Pack.GOLD)
+			table.insert(paints, function()
+				local n = Items.more(item)
+				more.Text = if n and n > 0 then n .. "% more" else ""
+			end)
+		else
+			local says = SAYS[item.key]
+			line(b, "Title", item.name, q(28, 15), py - q(44, 22), w, Pack.WHITE, q(7, 4))
+			local l = line(b, "Line", says.line, q(20, 11), py - q(16, 7), w, Pack.WHITE)
+			if says.big then
+				Pack.text(says.big, q(48, 24), q(10, 5.5), { Name = "Big", TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(q(16, 8), q(8, 3)), Size = UDim2.fromOffset(w * 0.5, q(54, 27)), ZIndex = 5, Parent = b })
+			end
+			if item.key == "starter" then
+				badge(b, "ONLY ONCE", { Position = UDim2.new(1, -q(12, 5), 0, q(12, 6)), Size = UDim2.fromOffset(q(130, 68), q(32, 17)) })
+			elseif item.key == "boost" then
+				table.insert(paints, function()
+					local left = (player:GetAttribute("BoostLeft") :: number?) or 0
+					l.Text = if left > 0 then math.ceil(left / 60) .. " min left" else says.line
+				end)
+			end
+		end
+		priceTag(item, b, q(32, 17), pad, py, w - 2 * pad, ph)
 	end
-	M.focus(crates, function()
-		CrateShopUI.open(M.gui(), M.isOpen)
+
+	-- a big card, the page's whole height. gold: the one at the front
+	local BW = q(500, 284)
+	local function big(item: any, x: number, gold: boolean)
+		local b = card(item, x, 0, BW, H, if gold then Pack.LOOK.gold else Pack.LOOK.grey)
+		local left = q(24, 13)
+		local key = item.key
+		local sub, l1, l2, tag = "", "", "", false
+		if key == "launch" then
+			local spec = Cars.get(Shop.Launch.car)
+			sub = "Ends " .. tostring(os.date("!%A %d %B", Shop.Launch.ends - 1))
+			l1 = if spec then spec.Name else ""
+			l2 = "Its own paint and a numbered plate"
+			if M.data().Owned and M.data().Owned[Shop.Launch.car] then
+				l2 = "You own this car: +" .. UI.formatCash(Shop.Launch.cash) .. ", the paint and the plate"
+			end
+			tag = true
+		elseif key == "passes3" then
+			sub, l1, tag = "Yours for good", "2x Cash + Double Pay + VIP", true
+		else
+			sub, l1, tag = SAYS[key].sub or "", SAYS[key].line, key == "starter"
+		end
+		line(b, "Title", string.upper(item.name), q(40, 23), q(44, 24), BW - (if tag then q(160, 88) else q(16, 8)), Pack.WHITE, q(10, 5.5), left)
+		line(b, "Sub", sub, q(22, 12.5), q(86, 45), BW - q(16, 8), if key == "launch" then Pack.GOLD else Pack.MONEY, nil, left)
+		photo(b, key, BW * 0.03, q(110, 58), BW * 0.94, q(330, 138))
+		line(b, "Line", l1, q(24, 13), q(462, 208), BW, Pack.WHITE)
+		local foot = line(b, "Foot", l2, q(19, 11), q(496, 224), BW, GREY)
+		local at = { Position = UDim2.new(1, -q(14, 7), 0, q(20, 11)), Size = UDim2.fromOffset(q(148, 82), q(38, 21)) }
+		if key == "starter" or key == "launch" then
+			badge(b, "ONLY ONCE", at)
+		elseif key == "passes3" then
+			local less = badge(b, "", at)
+			table.insert(paints, function()
+				-- (one by one: what the three cost this player, and how much less the bundle is)
+				local sum, all = 0, Items.known(item)
+				for k in Items.PASS do
+					local p = Items.known(Items.of(k))
+					sum = if p and sum then sum + p else nil :: any
+					if not sum then
+						break
+					end
+				end
+				local off = if sum and all then math.floor((1 - all / sum) * 100) else 0
+				less.Visible = off >= 10
+				less.Word.Text = off .. "% LESS"
+				foot.Text = if sum and all and sum > all then "One by one: " .. M.comma(sum) else ""
+			end)
+			for k in Items.PASS do
+				local p = Items.of(k)
+				if p then
+					Items.price(p, repaint)
+				end
+			end
+		end
+		local tagH = q(83, 47)
+		local price = priceTag(item, b, q(44, 25), q(16, 9), H - tagH - q(16, 9), BW - q(32, 18), tagH)
+		if gold then
+			Pack.shine(price)
+		end
+	end
+
+	-- what stands where
+	local tops: { any } = {}
+	local hero: any = Items.offered("passes3")
+	local launch: any = Items.offered("launch")
+	if not hero and launch and not Items.state(launch) then
+		hero, launch = launch, nil
+	end
+	for _, key in { "cash2x", "vip", "doublepay", "starter" } do -- (dearest first)
+		local item = Items.offered(key)
+		if item and not hero and Items.state(item) ~= "OWNED" then
+			hero = item
+		end
+	end
+	for _, key in { "cash2x", "doublepay", "vip", "starter" } do
+		local item = Items.offered(key)
+		if item and item ~= hero then
+			table.insert(tops, item)
+		end
+	end
+	local extras: { any } = {}
+	for _, key in { "garage", "boost" } do
+		local item = Items.offered(key)
+		if item then
+			table.insert(if #tops < 4 then tops else extras, item)
+		end
+	end
+	-- (what is owned goes last, the rest keeps its order)
+	local ordered: { any } = {}
+	for _, owned in { false, true } do
+		for _, item in tops do
+			if (Items.state(item) == "OWNED") == owned then
+				table.insert(ordered, item)
+			end
+		end
+	end
+
+	local x = 0
+	local starts: { { name: string, x: number } } = { { name = "TOP", x = 0 } }
+	-- two rows of small cards from here on
+	local function rows(list: { any }, w: number)
+		for i, item in list do
+			small(item, x + math.floor((i - 1) / 2) * (w + gap), ((i - 1) % 2) * (sh + gap), w)
+		end
+		x += math.ceil(#list / 2) * (w + gap) - gap + part
+	end
+	if hero then
+		big(hero, 0, true)
+		x = BW + gap
+	end
+	local packs: { any } = {}
+	for i = #Shop.Cash, 1, -1 do
+		local item = Items.offered(Shop.Cash[i].key)
+		if item then
+			table.insert(packs, item)
+		end
+	end
+	local cols, sw = math.ceil(#ordered / 2), q(378, 200)
+	if cols > 0 and not launch and #packs + #extras == 0 then
+		sw = math.max(sw, math.floor((W - x + gap) / cols) - gap) -- (nothing after them: they fill the page)
+	end
+	rows(ordered, sw)
+	if launch then
+		table.insert(starts, { name = "CARS", x = x })
+		big(launch, x, false)
+		x += BW + part
+	end
+	if #packs > 0 then
+		table.insert(starts, { name = "CASH", x = x })
+		-- the biggest pack stands alone, as high as the page
+		local item, w = table.remove(packs, 1) :: any, q(378, 200)
+		local b = card(item, x, 0, w, H, Pack.LOOK.grey)
+		photo(b, item.key, w * 0.03, q(80, 34), w * 0.94, q(330, 138))
+		line(b, "Title", UI.formatCash(item.cash), q(42, 24), q(440, 190), w, Pack.MONEY, q(10, 5.5))
+		local more = line(b, "Line", "", q(22, 12), q(480, 210), w, Pack.GOLD)
+		line(b, "Foot", "for each Robux", q(19, 11), q(508, 224), w, GREY)
+		local best = badge(b, "BEST VALUE", { Position = UDim2.new(1, -q(14, 7), 0, q(20, 11)), Size = UDim2.fromOffset(q(148, 82), q(38, 21)) })
+		table.insert(paints, function()
+			local mine = Items.more(item)
+			local top = mine ~= nil
+			for _, p in Shop.Cash do
+				local other = Items.of(p.key)
+				local n = if other and other ~= item then Items.more(other) else nil
+				top = top and (n == nil or n < mine :: number)
+			end
+			best.Visible = top and (mine :: number) >= 10
+			more.Text = if mine and mine > 0 then mine .. "% more cash" else ""
+			b.Foot.Visible = more.Text ~= ""
+		end)
+		priceTag(item, b, q(40, 23), q(14, 7), H - q(83, 47) - q(16, 9), w - q(28, 14), q(83, 47))
+		x += w + gap
+		rows(packs, q(316, 168))
+	end
+	if #extras > 0 then
+		table.insert(starts, { name = "EXTRAS", x = x })
+		rows(extras, q(316, 168))
+	end
+	local wide = x - part + 2 * edge
+	scroll.CanvasSize = UDim2.fromOffset(wide, 0)
+	repaint()
+
+	-- the tabs, in the title bar
+	local tabs: { [string]: any } = {}
+	local pinned: string? = nil -- (the tab that was pressed, until the page is moved by hand)
+	local moving: Tween? = nil
+	local function k(): number -- (CanvasPosition counts drawn px)
+		return scroll.AbsoluteSize.X / (W + 2 * edge)
+	end
+	local function light()
+		local now = pinned
+		if not now then
+			for _, s in starts do
+				if s.x <= scroll.CanvasPosition.X / math.max(k(), 0.01) + W * 0.45 then
+					now = s.name
+				end
+			end
+		end
+		for name, b in tabs do
+			local style = if name == now then "pick" else "dark"
+			if b:GetAttribute("Look") ~= style then
+				b:SetAttribute("Look", style)
+				Pack.paint(b, style)
+			end
+		end
+	end
+	local function to(name: string, quick: boolean?)
+		for _, s in starts do
+			if s.name == name then
+				pinned = name
+				local goal = Vector2.new(math.clamp(s.x, 0, math.max(0, wide - W - 2 * edge)) * k(), 0)
+				if quick then
+					scroll.CanvasPosition = goal
+				else
+					local t = TweenService:Create(scroll, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CanvasPosition = goal })
+					moving = t
+					t.Completed:Connect(function()
+						if moving == t then
+							moving = nil
+						end
+					end)
+					t:Play()
+				end
+				light()
+			end
+		end
+	end
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		if not moving then
+			pinned = nil
+		end
+		light()
 	end)
-	crates.Visible = CrateShopUI.allowed()
-	if crates.Visible then
-		CrateOpening.preload() -- (its pictures are there by the time a crate is opened)
+	local WIDTH = { TOP = q(104, 56), CARS = q(116, 62), CASH = q(116, 62), EXTRAS = q(146, 74), CRATES = q(152, 78) }
+	local names: { string } = {}
+	if #starts > 1 then
+		for _, s in starts do
+			table.insert(names, s.name)
+		end
 	end
-	table.insert(conns, player:GetAttributeChangedSignal("CratesOff"):Connect(function()
-		crates.Visible = CrateShopUI.allowed()
-	end))
+	table.insert(names, "CRATES")
+	local tg = q(8, 4)
+	local need = -tg
+	for _, n in names do
+		need += WIDTH[n] + tg
+	end
+	local cashW = q(250, 122)
+	local xEnd = win.w + 2 * q(32, 14) - q(112, 60) -- (the X begins here)
+	local fit = math.min(1, (xEnd - cashW - win.free) / need)
+	local tx = win.free
+	for _, n in names do
+		local w = math.floor(WIDTH[n] * fit)
+		local b, word = Pack.button("dark", n, q(24, 12.5), { Name = if n == "CRATES" then "Crates" else "Tab_" .. n, Position = UDim2.fromOffset(tx, q(16, 1)), Size = UDim2.fromOffset(w, q(70, 42)), ZIndex = 4, Parent = frame })
+		word.Position, word.Size = UDim2.fromScale(0.06, 0), UDim2.fromScale(0.88, 1)
+		Pack.fitLine(word, function()
+			return Pack.textSize(q(24, 12.5))
+		end, 8)
+		if n ~= "CRATES" then
+			tabs[n] = b
+			M.focus(b, function()
+				to(n)
+			end)
+		else
+			-- (not for a player where paid random items are not allowed: server/Crates)
+			M.focus(b, function()
+				CrateShopUI.open(M.gui(), M.isOpen)
+			end)
+			b.Visible = CrateShopUI.allowed()
+			if b.Visible then
+				CrateOpening.preload() -- (its pictures are there by the time a crate is opened)
+			end
+			table.insert(conns, player:GetAttributeChangedSignal("CratesOff"):Connect(function()
+				b.Visible = CrateShopUI.allowed()
+			end))
+		end
+		tx += w + math.floor(tg * fit)
+	end
+	light()
+
+	-- your cash, beside the X
+	local cash = Pack.text("", q(42, 21), q(9, 5), { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(xEnd, q(26, 10)), Size = UDim2.fromOffset(math.max(cashW, xEnd - tx - q(16, 8)), q(54, 27)), ZIndex = 3, Parent = frame })
+	Pack.fitLine(cash, function()
+		return Pack.textSize(q(42, 21))
+	end, 9)
+	M.onRefresh(function()
+		cash.Text = M.cashText()
+	end)
+
+	if tab then
+		task.defer(function()
+			if frame.Parent then
+				to(tab, true)
+			end
+		end)
+	end
 	M.stored("tab")
 	-- (the Shop funnel's second step: the page still open after 3 s, with a price on it)
 	task.delay(3, function()
-		if frame.Parent and next(prices) then
+		if frame.Parent and #ordered > 0 and Items.known(hero or ordered[1]) then
 			ReplicatedStorage.Remotes.TrackPush:FireServer("prices")
 		end
 	end)
+end
+
+GiftUI.back = function(M: any)
+	MenuShop.open(M)
 end
 
 return MenuShop
