@@ -110,9 +110,10 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 	end)
 	-- the city stays clear; only the side with the words is darker (it runs on past the screen: no edge shows when the glass turns)
 	local shade = new("Frame", { Name = "Shade", BackgroundColor3 = Color3.fromRGB(7, 8, 10), BorderSizePixel = 0, Position = UDim2.fromScale(-1, -0.5), Size = UDim2.fromScale(1.5, 2), Parent = front })
-	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.667, 0.25), NumberSequenceKeypoint.new(1, 1) }), Parent = shade })
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.667, 0.25), NumberSequenceKeypoint.new(0.8, 0.55), NumberSequenceKeypoint.new(0.9, 0.84), NumberSequenceKeypoint.new(1, 1) }), Parent = shade })
 
 	local margin = q(80, 22)
+	local far = q(40, 2) -- (the right side stands further back, so it looks further in)
 	local left = Pack.scaled({ Name = "Left", Size = UDim2.fromOffset(q(620, 420), q(900, 390)), Parent = front })
 	-- the logo: words only on a phone. There it moves right of Roblox's own buttons, which sit in that corner
 	local logoX, logoY, logoW, logoH = q(74, 18), q(14, 6), q(420, 206), q(326, 98.5)
@@ -132,6 +133,9 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 		local home = UDim2.fromOffset(margin, y)
 		local b, word = Pack.slant(if main then "gold" else "dark", name, h * 0.5, { Name = name, Position = home, Size = UDim2.fromOffset(math.floor(w), math.floor(h)), ZIndex = 2, Parent = left })
 		y += math.floor(h) + q(9, 5)
+		if not main then
+			Pack.material(b, 0.25, nil, { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) })
+		end
 		local f = M.focus(b, function()
 			if main then
 				M.play()
@@ -190,12 +194,12 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 	end
 
 	-- money and level
-	local wallet = Pack.scaled({ Name = "Wallet", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -margin, 0, q(46, 12)), Size = UDim2.fromOffset(q(520, 260), q(100, 50)), Parent = front })
+	local wallet = Pack.scaled({ Name = "Wallet", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -far, 0, q(46, 12)), Size = UDim2.fromOffset(q(520, 260), q(100, 50)), Parent = front })
 	local cash = text("", q(46, 23), q(9, 5), { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, Size = UDim2.new(1, 0, 0, q(58, 29)), Parent = wallet })
 	local level = text("", q(27, 14), q(7, 4), { Name = "Level", TextXAlignment = RIGHT, Position = UDim2.fromOffset(0, q(60, 30)), Size = UDim2.new(1, 0, 0, q(34, 17)), Parent = wallet })
 
 	-- your car
-	local yours = Pack.scaled({ Name = "Car", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -margin, 1, -q(46, 16)), Size = UDim2.fromOffset(q(760, 380), q(100, 52)), Parent = front })
+	local yours = Pack.scaled({ Name = "Car", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -far, 1, -q(46, 16)), Size = UDim2.fromOffset(q(760, 380), q(100, 52)), Parent = front })
 	local carName = text("", q(38, 20), q(9, 5), { Name = "CarName", TextXAlignment = RIGHT, Size = UDim2.new(1, 0, 0, q(48, 25)), Parent = yours })
 	local badge, setClass = Pack.classBadge(q(38, 20), { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(4, 2), 1, -q(4, 2)), Parent = yours })
 
