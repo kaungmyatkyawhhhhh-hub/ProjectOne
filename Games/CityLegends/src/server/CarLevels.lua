@@ -501,7 +501,7 @@ end
 
 -- (24 Dec) the next stage of a group: arg = { car = id, group = category key, stage = the stage it goes to, pay = "cash" |
 -- "cp" }. `stage` must be the next one, so a second tap that comes late buys nothing. The parts that come off are taken
--- in trade (their half price is already off the price), a spare that is used leaves My Parts
+-- in trade (already off the price), a spare that is used leaves My Parts
 handlers.stage = function(player, arg)
 	local profile = PlayerData.get(player)
 	if not profile or type(arg) ~= "table" then

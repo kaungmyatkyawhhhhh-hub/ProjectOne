@@ -457,7 +457,8 @@ end
 -- slot of the group. What is a taste, not a step up (engine swaps, nitro, sound maps, wings, drift steering, final drive)
 -- is not in a kit: the screen's EXTRAS
 CarStats.Extras = { swap = true, nitrous = true, ecumap = true, wing = true, steering = true, final = true }
-local TIERS = { "Uncommon", "Rare", "Epic", "Legendary" }
+local TIERS = { "Uncommon", "Rare", "Legendary" } -- (3 stages: each one dearer than the last on every car)
+local TRADE = 0.35 -- what the old parts are worth against the new ones (sold on their own: Config.CarParts.SellShare)
 
 local function worth(def: PartData.Part): number
 	return PartData.Rarity[def.rarity].order * 1e9 + def.list
@@ -553,7 +554,7 @@ function CarStats.stage(id: string, group: string, parts: Parts?, bag: { [string
 				end
 				if now[slot] then
 					table.insert(out.off, now[slot])
-					back += Config.partCash(PartData.Parts[now[slot]].list, carK) * Config.CarParts.SellShare
+					back += Config.partCash(PartData.Parts[now[slot]].list, carK) * TRADE
 				end
 				table.insert(out.add, partId)
 				after[slot] = partId

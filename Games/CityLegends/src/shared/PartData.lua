@@ -585,7 +585,7 @@ add("strut", "Ferrolux", {
 })
 add("bushings", "Ferrolux", {
 	{ "U", "bs_mounts", "Solid Engine Mounts", "bush", 0, { grip = 0.002, accel = 0.002 } },
-	{ "R", "bs_spherical", "Spherical Bearings", "bush", 0, { grip = 0.006 } },
+	{ "R", "bs_spherical", "Spherical Bearings", "bush", 0, { grip = 0.006, accel = 0.002 } },
 })
 add("steering", "Ferrolux", {
 	{ "U", "sr_rack", "Quick-Ratio Rack", "angle", 0, { steer = 0.1 }, { desc = "Sharper steering" } },
