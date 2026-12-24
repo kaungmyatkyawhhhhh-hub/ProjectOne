@@ -33,21 +33,21 @@ ONLY = [a[5:].split(",") for a in ARGS if a.startswith("only=")]
 # flatter top); flat = how flat the lobes are; lobe = size of the leaf masses the crown is made of; rings = lobes per ring from the rim inwards
 SHAPES = {
     # the wide rain tree umbrella
-    "RainA": dict(seed=11, rx=9.0, ry=8.6, top=12.8, rim=6.2, power=2.4, lobe=(2.9, 3.6), rings=((0.70, 9), (0.33, 5), (0.0, 1)),
+    "RainA": dict(seed=11, leaf=7, rx=9.0, ry=8.6, top=12.8, rim=6.2, power=2.4, lobe=(2.9, 3.6), rings=((0.70, 9), (0.33, 5), (0.0, 1)),
                   fork=2.9, limbs=5, r0=0.60, lean=(0.1, -0.1), top_s=("rainA", "rainB"), low_s=("rainC", "rainB"),
                   edge_s=("tip", "rainA", "rainB")),
     # two-headed, leaning, one side lower
-    "RainB": dict(seed=29, rx=8.7, ry=7.2, top=13.4, rim=6.0, power=1.9, lobe=(2.6, 3.7), rings=((0.70, 8), (0.36, 4)),
+    "RainB": dict(seed=29, leaf=1, rx=8.7, ry=7.2, top=13.4, rim=6.0, power=1.9, lobe=(2.6, 3.7), rings=((0.70, 8), (0.36, 4)),
                   fork=2.3, limbs=4, r0=0.54, lean=(0.9, 0.3), top_s=("rainB", "rainA"), low_s=("rainC", "rainA"),
                   edge_s=("tip", "rainB", "rainA"), tilt=0.16),
     # the slim dark roadside tree of Kabar Aye (mango / mahogany type): taller than wide
-    "Shade": dict(seed=7, rx=5.3, ry=5.0, top=12.9, rim=5.6, power=2.2, lobe=(2.3, 2.9), rings=((0.62, 6), (0.56, 5), (0.26, 3)),
+    "Shade": dict(seed=7, leaf=5, rx=5.3, ry=5.0, top=12.9, rim=5.6, power=2.2, lobe=(2.3, 2.9), rings=((0.62, 6), (0.56, 5), (0.26, 3)),
                   fork=3.4, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",), drop=(2.9, 0.8, 0), flat=0.66),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
                    fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameA", "flameB"), ceil=0.90, low_s=("rainC", "flameB", "rainB"),
                    edge_s=("flameA", "flameA", "flameB")),
-    "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
+    "FlameB": dict(seed=43, leaf=3, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
                    fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameA"), ceil=0.90, low_s=("rainC", "flameB", "rainB"),
                    edge_s=("flameA", "flameB"), tilt=-0.14),
 }
