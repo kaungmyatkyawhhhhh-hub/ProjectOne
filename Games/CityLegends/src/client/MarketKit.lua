@@ -355,8 +355,8 @@ function MarketKit.window(o)
 	local rightEdge = right - moneyW - v.g
 	local free = rightEdge - pack.free
 	if o.clock then
-		local cw = math.min(free, v.fs * 15)
-		local l = text(frame, "", v.fs * 1.3, rightEdge - cw, barH * 0.1, cw, barH * 0.74, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 })
+		local cw = math.min(free, v.fs * 20)
+		local l = text(frame, "", v.fs * 1.2, rightEdge - cw, barH * 0.1, cw, barH * 0.74, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 })
 		function win.clockText(time)
 			if cw >= v.fs * 11 then
 				l.Text = S.get("nm.newIn", time)

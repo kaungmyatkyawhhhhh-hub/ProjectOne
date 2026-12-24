@@ -53,7 +53,7 @@ for c in cand:
     if U.why(c[2], c[3], c[4], c[5], rule.SIZES[c[1]]): continue   # once more on the rounded numbers
     got.append(c)
 json.dump(got, open(os.path.join(W, "picked.json"), "w"))
-with open(os.path.join(W, "picked.txt"), "w") as f:
+with open(os.path.join(W, "picked.txt"), "w", encoding="utf-8") as f:
     for c in got: f.write("%s %.1f %.1f %.4f %.4f %.1f %s\n" % (c[1], c[2], c[3], c[4], c[5], c[6], c[7]))
 print("candidates", len(cand), "picked", len(got), collections.Counter(c[1] for c in got), "near a junction", sum(c[9] < 420 for c in got))
 print("setback", collections.Counter(int(c[10]) // 6 * 6 for c in got))

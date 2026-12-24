@@ -319,8 +319,12 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			pos = Vector3.new(mix(8.5, 14.5, back), mix(1.7, 4.8, back), mix(5, 7, back) + long * 1.4)
 			look = Vector3.new(0, mix(tall * 0.55, tall * 0.42, back), 3 + long * 0.42)
 		end
-		-- (a narrow screen stands further back)
-		pos = look + (pos - look) * math.max(1, 1.7 / aspect)
+		-- (a narrow screen stands further back, and so does the car beside the five cards)
+		local away = math.max(1, 1.7 / aspect)
+		if many and shows then
+			away = away * 1.14
+		end
+		pos = look + (pos - look) * away
 		local cf = CFrame.lookAt(pos, look)
 		if shows then
 			-- the car over the words, and left of the cards

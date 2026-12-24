@@ -676,7 +676,7 @@ function MenuPages.claim(M: any)
 		-- the car itself; no picture yet: the colour it comes in
 		local art = MenuPages.STARTER_ART[carId]
 		if art and art ~= "" then
-			local car = new("ImageLabel", { Name = "Car", BackgroundTransparency = 1, Image = art, ImageColor3 = if have then Color3.fromRGB(120, 124, 134) else Pack.WHITE, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(142, 66)), Size = UDim2.new(1, -q(20, 10), 0, q(206, 94)), ZIndex = 3, Parent = b })
+			local car = new("ImageLabel", { Name = "Car", BackgroundTransparency = 1, Image = art, ImageColor3 = if have then Color3.fromRGB(120, 124, 134) else Pack.WHITE, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(152, 74)), Size = UDim2.new(1, -q(20, 10), 0, q(206, 92)), ZIndex = 3, Parent = b })
 			Pack.float(car, q(6, 3))
 		end
 		local paint = new("Frame", { Name = "Paint", BackgroundColor3 = spec.Color, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(20, 11), 0, q(20, 11)), Size = UDim2.fromOffset(q(34, 17), q(34, 17)), ZIndex = 3, Parent = b })
@@ -686,7 +686,7 @@ function MenuPages.claim(M: any)
 		setClass(classOf(spec.Id))
 		line(b, if have then "OWNED" else string.upper(Cars.ClassLabels[spec.Class] or spec.Class), q(68, 34), q(20, 12), SOFT, { Position = UDim2.fromOffset(q(132, 70), q(68, 34)), Size = UDim2.new(1, -q(150, 80), 0, q(30, 16)) })
 		line(b, feel, q(116, 58), q(23, 13))
-		local y = q(362, 162)
+		local y = q(366, 169)
 		for _, s in {
 			{ "TOP SPEED", spec.TopSpeed / BEST_TOP, speedText(spec.TopSpeed) },
 			{ "0-60 MPH", BEST_060 / spec.ZeroToSixty, string.format("%.1f s", spec.ZeroToSixty) },
@@ -703,14 +703,19 @@ function MenuPages.claim(M: any)
 		end
 		local pick = new("UIStroke", { Name = "Pick", Color = Pack.WHITE, Thickness = q(6, 3), LineJoinMode = Enum.LineJoinMode.Miter, Enabled = false, Parent = b })
 		pick.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		local inset = math.ceil(Pack.K * 1.6)
+		local glow = new("Frame", { Name = "Glow", BackgroundColor3 = Pack.PICKED, BackgroundTransparency = 0.5, BorderSizePixel = 0, Position = UDim2.fromOffset(inset, inset), Size = UDim2.new(1, -2 * inset, 1, -2 * inset), Visible = false, ZIndex = 2, Parent = b })
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.6, 0), Parent = glow })
 		M.focus(b, function()
 			if have then
 				UI.toast("You own the " .. spec.Name .. ": pick another")
 				return
 			end
 			picked = carId
+			Pack.hop(b)
 			for id, c in cards do
 				c.Pick.Enabled = id == picked
+				c.Glow.Visible = id == picked
 			end
 			setConfirm("CLAIM THE " .. string.upper(spec.Name), "gold")
 		end)
