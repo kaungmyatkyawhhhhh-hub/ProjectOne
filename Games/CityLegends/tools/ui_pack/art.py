@@ -1,0 +1,160 @@
+"""art.py: draws our own pictures for the Myanmar City screens (approved drawings: vault "City Legends/Pack tricks GUI 24
+Dec"). Nothing here comes from the bought packs. Shapes are our own SVG / CSS, photographed by headless Chrome.
+Usage: python tools/ui_pack/art.py      writes imports/ui_pack/*.png and src/client/PackArt.lua's piece table to the screen
+Sheets: ui_pack.png (stretchable pieces), ui_icons.png (icons), ui_dial_face / _gold / _red.png, ui_dots.png (tiled)."""
+import math
+import os
+import subprocess
+import tempfile
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "..", "imports", "ui_pack")
+CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
+INK = "#07080c"
+DARK = "#3a4054,#1c202c 55%,#0f1118"
+GOLD = "#ffe58c,#ffc12e 50%,#ee8f0c"
+
+
+def shoot(name, w, h, body, white=False):
+    d = tempfile.mkdtemp()
+    page = os.path.join(d, "p.html")
+    open(page, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;margin:0}body{width:%dpx;height:%dpx;overflow:hidden;position:relative}.a{position:absolute}</style>%s" % (w, h, body))
+    out = os.path.join(OUT, name)
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-color-profile=srgb", "--default-background-color=00000000", "--user-data-dir=" + d, "--window-size=%d,%d" % (w, h + 200), "--screenshot=" + out, "file:///" + page.replace("\\", "/")], capture_output=True, timeout=60)
+    a = np.array(Image.open(out).convert("RGBA").crop((0, 0, w, h)))
+    if white:
+        a[..., :3] = 255  # (a white shape with soft edges: no dark fringe when it is scaled)
+    else:
+        a[a[..., 3] == 0, :3] = (7, 8, 12)
+    Image.fromarray(a).save(out, optimize=True)
+    return a
+
+
+# ---------------------------------------------------------------- the stretchable pieces
+# k = the outline. In the sheet k is K px; the game sets SliceScale = wanted outline / K
+K = 8
+SHEET = []
+PIECES = {}
+
+
+def add(name, x, y, w, h, slice_, html):
+    PIECES[name] = (x, y, w, h, slice_)
+    SHEET.append('<div class=a style="left:%dpx;top:%dpx;width:%dpx;height:%dpx">%s</div>' % (x, y, w, h, html))
+
+
+def box(grad, shadow):
+    return '<div class=a style="inset:0;border:%dpx solid %s;background:linear-gradient(180deg,%s) padding-box;box-shadow:%s"></div>' % (K, INK, grad, shadow)
+
+
+ring = "inset 0 0 0 %.1fpx #ffffff2b" % (K * .55)
+lip = lambda top, low: "inset 0 %.1fpx 0 %s,inset 0 -%.1fpx 0 %s" % (K * .6, top, K * 1.1, low)
+x = 440
+for name, grad, sh in (
+    ("tile", DARK, ring),
+    ("red", "#ff6b6b,#d32833 55%,#8e1019", ring),
+    ("green", "#7df0a6,#2bb765 55%,#12703a", ring),
+    ("gold", GOLD, lip("#ffffff88", "#a85a00aa")),
+    ("dark", "#3a4054,#1c202c 50%,#0f1118", lip("#ffffff40", "#00000088")),
+):
+    add(name, x, 2, 48, 128, (20, 20, 28, 108), box(grad, sh))
+    x += 52
+
+
+def slant(name, y, grad, streak, left):
+    """a band: 128 high, right end leaning in, two light streaks at a fixed place from the right end (so they never stretch)"""
+    W, H, k = 420, 128, 7.5
+    lean, li = 52, left
+    poly = "0,0 %d,0 %d,%d %d,%d" % (W, W - lean, H, li, H)
+    # the inside, k from every edge (the leaning right edge keeps the same thickness)
+    dx = k * math.hypot(1, lean / H)
+    r0, r1 = W - dx - lean * k / H, W - dx - lean * (H - k) / H
+    l0, l1 = k * math.hypot(1, li / H) + li * k / H, k * math.hypot(1, li / H) + li * (H - k) / H
+    inner = "%.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f" % (l0, k, r0, k, r1, H - k, l1, H - k)
+    t = math.tan(math.radians(15)) * H
+    st = "".join('<polygon points="%.1f,0 %.1f,0 %.1f,%d %.1f,%d" fill="%s" clip-path="url(#c%s)"/>' % (a, b, b - t, H, a - t, H, streak, name) for a, b in ((W - 250, W - 216), (W - 199, W - 188)))
+    stops = "".join('<stop offset="%s" stop-color="%s"/>' % s for s in grad)
+    svg = '<svg width=%d height=%d style="display:block"><defs><linearGradient id="g%s" x2=0 y2=1>%s</linearGradient><clipPath id="c%s"><polygon points="%s"/></clipPath></defs><polygon points="%s" fill="%s"/><polygon points="%s" fill="url(#g%s)"/>%s</svg>' % (W, H, name, stops, name, inner, poly, INK, inner, name, st)
+    add(name, 2, y, W, H, (70, 0, 100, H), svg)
+
+
+G3 = (("0", "#ffe58c"), (".52", "#ffc12e"), ("1", "#f0930f"))
+D3 = (("0", "#3a4054"), (".55", "#1c202c"), ("1", "#0f1118"))
+slant("slant_gold", 2, G3, "#ffffff55", 0)
+slant("slant_dark", 134, D3, "#ffffff12", 0)
+slant("band_gold", 266, G3, "#ffffff55", 19)
+# the red number, the red X, a card's edge, the window
+add("badge", 440, 136, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:%dpx solid %s;background:linear-gradient(180deg,#ff6b6b,#e02a35 55%%,#b81824)"></div>' % (K, INK))
+add("x", 492, 136, 112, 112, None, '<svg width=112 height=112 viewBox="0 0 112 112"><defs><linearGradient id=xg x2=0 y2=1><stop stop-color="#ff6b6b"/><stop offset=.55 stop-color="#e02a35"/><stop offset=1 stop-color="#a81420"/></linearGradient></defs><g transform="rotate(4 56 56)"><rect x=9 y=9 width=94 height=94 fill="url(#xg)" stroke="%s" stroke-width=7 /><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=12 /></g></svg>' % INK)
+add("edge", 608, 136, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:%dpx solid %s;box-shadow:%s"></div>' % (K, INK, ring))
+W, H = 128, 128
+add("window", 440, 256, W, H, (44, 24, 84, 104), '''<svg width=128 height=128><defs><linearGradient id=wg x2=0 y2=1><stop stop-color="#262b3a"/><stop offset=.55 stop-color="#161922"/><stop offset=1 stop-color="#0e1017"/></linearGradient></defs>
+<polygon points="0,0 128,0 117,128 11,128" fill="%s"/><polygon points="8.7,8 119.3,8 109.6,120 18.4,120" fill="url(#wg)"/></svg>''' % INK)
+add("vip", 572, 256, 176, 128, None, '<div class=a style="inset:4px;background:linear-gradient(180deg,#24262c,#0c0d10);border:9px solid #f3f3ef;outline:4px solid %s;border-radius:18px"></div>' % INK)
+add("rim", 758, 2, 256, 256, None, '<div class=a style="inset:0;border-radius:50%%;border:13px solid %s;box-shadow:inset 0 0 0 7px #ffffff55"></div>' % INK)
+
+# ---------------------------------------------------------------- icons (24 x 24 drawings, 128 px cells)
+I = {
+    "cars": "M5 11l2-5.200A2.800 2.800 0 0 1 9.600 4h4.800A2.800 2.800 0 0 1 17 5.800L19 11a2.500 2.500 0 0 1 2 2.500V20h-4v-2H7v2H3v-6.500A2.500 2.500 0 0 1 5 11zm2.300 0h9.400l-1.500-4.200a.9.9 0 0 0-.8-.6H9.600a.9.9 0 0 0-.8.600zM5.500 13.500v2h3v-2zm10 0v2h3v-2z",
+    "jobs": "M8 6V4.500A1.500 1.500 0 0 1 9.500 3h5A1.500 1.500 0 0 1 16 4.500V6h4a1 1 0 0 1 1 1v5.500l-7 1.500v-1h-4v1l-7-1.500V7a1 1 0 0 1 1-1zm2 0h4V5h-4zM3 14.500l7 1.500v1h4v-1l7-1.500V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z",
+    "shop": "M2 3h3.500l.8 3H22l-2.500 9H8l-3-10H2zM9 17.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm9 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
+    "menu": "M3 5h18v3.200H3zm0 5.400h18v3.200H3zM3 15.800h18V19H3z",
+    "gift": "M3 8h3.600A3.100 3.100 0 0 1 12 4.700 3.100 3.100 0 0 1 17.400 8H21v4H3zM4 13.500h6.800V21H5.500A1.500 1.500 0 0 1 4 19.500zm9.200 0H20v6a1.500 1.500 0 0 1-1.500 1.500h-5.300zM9.400 5.400a1.200 1.200 0 0 0 0 2.400h1.500c0-1.300-.6-2.400-1.500-2.400zm5.200 0c-.9 0-1.500 1.100-1.500 2.400h1.500a1.200 1.200 0 0 0 0-2.400z",
+    "camera": "M8 5.500L9.600 3h4.800L16 5.500h4a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7.500a2 2 0 0 1 2-2zM12 8a4.700 4.700 0 1 0 0 9.400A4.700 4.700 0 0 0 12 8zm0 2.500a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400z",
+    "light": "M11.500 5C17 5 21.500 8 21.500 12s-4.500 7-10 7c-1.700 0-2.300-3-2.300-7s.6-7 2.300-7zM2 6l5.500 1v2.200L2 8.200zM2 10.900h5.500v2.200H2zM2 15.800l5.500-1V17L2 18z",
+    "radio": "M7.200 2.200L18 7h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h7.600L6.300 4.200zM8.500 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM14.500 11v2.200H19V11zm0 4v2.200H19V15z",
+    "dots": "M4.500 9.300a2.700 2.700 0 1 1 0 5.400 2.700 2.700 0 0 1 0-5.400zm7.500 0a2.700 2.700 0 1 1 0 5.400 2.700 2.700 0 0 1 0-5.400zm7.500 0a2.700 2.700 0 1 1 0 5.400 2.700 2.700 0 0 1 0-5.400z",
+    "left": "M16.500 3.500v17L5.500 12z",
+    "right": "M7.500 3.500v17l11-8.500z",
+    "up": "M3.500 16.500h17L12 5.500z",
+    "down": "M3.500 7.500h17L12 18.500z",
+    "nitro": "M12 2c.8 3.300 5.500 5.500 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.400 1-3.900 2.100-5.200.3 1.500 1 2.300 1.800 2.600C10 7.500 10.500 4.500 12 2zm.2 11c-1.700 1.400-2.400 2.300-2.400 3.500a2.300 2.300 0 0 0 4.600 0c0-1.400-1-2.200-2.200-3.500z",
+    "fuel": "M4 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7.500h.8A2.200 2.200 0 0 1 17 13.700v3.800a.9.9 0 0 0 1.800 0V9.300L16 6.500l1.500-1.500 3.500 3.500v9a3.100 3.100 0 0 1-6.200 0v-3.700H14V22H4zM6.500 4.500v4.200h5V4.500z",
+    "bolt": "M14 1.800L4.800 13.600h5.700L9 22.200l10.200-12.800h-6.100z",
+    "out": "M3 3h10v3H6.300v12H13v3H3zM14 6.500l7.500 5.500-7.500 5.500V14H9v-4h5z",
+    "key": "M8 6.500a5.500 5.500 0 1 0 5.200 7.200H15l1.500 1.500 1.700-1.700 1.700 1.700 2.600-3-1.700-2H13.200A5.500 5.500 0 0 0 8 6.500zm-1.300 4a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z",
+}
+GOLDEN = ("cars", "jobs", "shop", "menu", "gift")
+
+
+def icons():
+    s = '<svg class=a width=0 height=0><defs><linearGradient id=ig x2=0 y2=1><stop stop-color="#fff"/><stop offset=1 stop-color="#ffc12e"/></linearGradient></defs></svg>'
+    cells = {}
+    for n, (name, d) in enumerate(I.items()):
+        cx, cy = n % 8 * 128, n // 8 * 128
+        cells[name] = (cx, cy)
+        # (a 27.4-unit box round the 24-unit drawing: the outline is never cut)
+        s += '<svg class=a style="left:%dpx;top:%dpx" width=128 height=128 viewBox="-1.7 -1.7 27.4 27.4"><path d="%s" fill="%s" stroke="%s" stroke-width=2.600 stroke-linejoin=round /><path fill-rule=evenodd fill="%s" d="%s"/></svg>' % (cx, cy, d, INK, INK, "url(#ig)" if name in GOLDEN else "#fff", d)
+    return s, cells
+
+
+# ---------------------------------------------------------------- the dial (the drawing's gauge, 208 units)
+def dial():
+    pt = lambda a, r: (100 + r * math.cos(math.radians(a)), 100 + r * math.sin(math.radians(a)))
+    arc = lambda a, b, c, w: '<path d="M%.2f %.2fA82 82 0 %d 1 %.2f %.2f" fill=none stroke="%s" stroke-width=%s />' % (*pt(a, 82), int(b - a > 180), *pt(b, 82), c, w)
+    head = '<svg width=512 height=512 viewBox="-4 -4 208 208" style="display:block"><defs><linearGradient id=d x2=0 y2=1><stop stop-color="#3a4054"/><stop offset=.55 stop-color="#1c202c"/><stop offset=1 stop-color="#0f1118"/></linearGradient><linearGradient id=y x2=0 y2=1><stop stop-color="#ffe58c"/><stop offset=1 stop-color="#ee8f0c"/></linearGradient></defs>'
+    shoot("ui_dial_face.png", 512, 512, head + '<circle cx=100 cy=100 r=99 fill="url(#d)" stroke="%s" stroke-width=5 />' % INK + arc(138, 402, INK, 17) + arc(140, 400, "#454d63", 11) + "</svg>")
+    # (the coloured arcs are cut by the game: transparent everywhere else, same colour to the edge)
+    for name, col, rgb in (("gold", "url(#y)", None), ("red", "#c42633", (196, 38, 51))):
+        shoot("ui_dial_%s.png" % name, 512, 512, head + arc(140, 400, col, 11) + "</svg>")
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    # rays: 14 white rays, fading outward (the card tints them with ImageColor3 / ImageTransparency)
+    add("rays", 758, 262, 248, 248, None, '<div class=a style="inset:0;background:repeating-conic-gradient(from 0deg at 50% 46%,#fff 0 12.857deg,transparent 12.857deg 25.714deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 96%)"></div>')
+    a = shoot("ui_pack.png", 1024, 512, "".join(SHEET))
+    rx, ry, rw, rh, _ = PIECES["rays"]
+    a[ry:ry + rh, rx:rx + rw, :3] = 255
+    Image.fromarray(a).save(os.path.join(OUT, "ui_pack.png"), optimize=True)
+    s, cells = icons()
+    shoot("ui_icons.png", 1024, 384, s)
+    dial()
+    shoot("ui_dots.png", 32, 32, '<div class=a style="inset:0;background:radial-gradient(circle at 50% 50%,#fff 0 28%,transparent 31%)"></div>', white=True)
+    for n, p in PIECES.items():
+        print("\t%s = { %d, %d, %d, %d%s }," % (n, *p[:4], ", Rect.new(%d, %d, %d, %d)" % p[4] if p[4] else ""))
+    print("\t" + ", ".join('%s = { %d, %d }' % (n, *c) for n, c in cells.items()))
+    for f in sorted(os.listdir(OUT)):
+        print(f, os.path.getsize(os.path.join(OUT, f)))
