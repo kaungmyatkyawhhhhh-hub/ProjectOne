@@ -78,7 +78,9 @@ local LAMPS = {
 	Door = { "SpotLight", Vector3.new(0, 6.5, -1.5), Vector3.new(0, 0, 12), 34, 120, COLD, 2.2 },
 }
 -- how much more light while it lands and knocks: the doors must be easy to read before the dark
-local LAND = { Key = 1.7, Fill = 6 }
+local LAND = { Key = 1.45, Fill = 5 }
+-- the ground: dry and dark until its pictures are there and while that strong light is on (it went pale grey), then wet
+local DRY, WET = K.hex("#121317"), K.hex("#3e4046")
 local HEAD = { "SpotLight", Vector3.new(0, 2, 0), Vector3.new(0, 1.4, 20), 46, 44, K.hex("#eaf4ff"), 3 }
 -- the sun, the sky and the haze are off in there (the clock writes them again and again: set every frame)
 local NIGHT = { Brightness = 0, Ambient = BLACK, OutdoorAmbient = BLACK, EnvironmentDiffuseScale = 0, EnvironmentSpecularScale = 0, ExposureCompensation = 0 }
@@ -209,10 +211,10 @@ local function stage(origin, crate, tint, tier)
 	end
 	-- wet concrete, black long before its edge: no line shows where the ground ends and the wall begins
 	-- (the map's own concrete, dark, until its pictures are loaded: smooth plastic mirrored the lamps and lay there pale)
-	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#121317"), Enum.Material.Concrete)
+	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), DRY, Enum.Material.Concrete)
 	local function wet()
 		if wetState == "ready" and ground.MaterialVariant ~= CrateArt.floor then
-			ground.Material, ground.Color, ground.MaterialVariant = Enum.Material.Concrete, K.hex("#3e4046"), CrateArt.floor
+			ground.Material, ground.Color, ground.MaterialVariant = Enum.Material.Concrete, WET, CrateArt.floor
 		end
 	end
 	wet()
@@ -443,7 +445,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	-- The set
 	-----------------------------------------------------------------
 	local camera = workspace.CurrentCamera
-	local origin, folder, parts, lights, wet = nil, nil, nil, nil, nil
+	local origin, folder, parts, lights, wet, ground = nil, nil, nil, nil, nil, nil
 	local glass, shade, cover = nil, nil, nil
 	local seam, burst, flash, dust, lamps, sparks = nil, nil, nil, {}, {}, {}
 	local atmosphere = nil
@@ -497,6 +499,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 
 		folder, parts, lights, wet = stage(origin, crate, tint, tier)
+		ground = folder:FindFirstChild("Ground")
 		table.insert(undo, function()
 			folder:Destroy()
 		end)
@@ -640,6 +643,9 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			night.EnvironmentSpecularScale = 0 -- (the town's sky stays there: nothing may mirror it)
 		end
 		local lands = 1 - part(t, at.dark - 0.05, at.dark + 0.12)
+		if ground and ground.MaterialVariant == CrateArt.floor then
+			ground.Color = WET:Lerp(DRY, lands * 0.8)
+		end
 		shine("Key", dim * mix(1, LAND.Key, lands))
 		shine("Fill", dim * mix(1, LAND.Fill, lands))
 		shine("Rim", dim)

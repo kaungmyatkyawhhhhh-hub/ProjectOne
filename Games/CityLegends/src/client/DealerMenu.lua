@@ -310,6 +310,20 @@ local function button(look: string, str: string, size: number, props: { [string]
 	return { b = b, set = set }
 end
 
+-- a gamepad's selection
+local function aim(b: any)
+	if string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" then
+		GuiService.SelectedObject = b
+	end
+end
+-- (it stays inside a question while one is up)
+local function keepIn(over: any)
+	over.SelectionGroup = true
+	for _, side in { "Up", "Down", "Left", "Right" } do
+		over["SelectionBehavior" .. side] = Enum.SelectionBehavior.Stop
+	end
+end
+
 -- the picked one: filled with the window's colour, a bright line, a soft glow round it
 local function pickedMark(parent: any): any
 	local inset = math.ceil(Pack.K * 1.6)
@@ -464,15 +478,15 @@ local function build(root: Frame)
 	local pad = q(22, 10)
 	local inner = sideW - 2 * pad
 	local btnH = q(88, 48)
-	local y = q(14, 6)
-	local nameText = words(card, "", q(38, 21), pad, y, inner, q(56, 32), { Name = "Name" })
-	y += q(64, 36)
+	local y = q(16, 7)
+	local nameText = words(card, "", q(38, 21), pad, y, inner, q(54, 30), { Name = "Name" })
+	y += q(62, 35)
 	local badge, setClass = Pack.classBadge(q(36, 19), { Position = UDim2.fromOffset(pad, y), ZIndex = 4, Parent = card })
 	local noteX = pad + badge.Size.X.Offset + q(14, 8)
 	local note = words(card, "", q(22, 12), noteX, y, sideW - pad - noteX, q(36, 19), { Name = "Note" })
 	y += q(54, 27)
 	local free = roomH - y - btnH - pad - q(20, 8) -- for the bars and the paint
-	local sw, sgap = q(34, 34), q(9, 8)
+	local sw, sgap = q(32, 34), 8
 	local barStep = math.clamp((free - sw - q(14, 6)) / 3, q(44, 24), q(58, 30))
 	local bars: { { value: any, fill: any } } = {}
 	for i, name in { "TOP SPEED", "0-60 MPH", "HANDLING" } do
@@ -548,7 +562,7 @@ local function build(root: Frame)
 	end
 
 	-- the foot: TEST DRIVE or SELL, and the one to press
-	local smallW = math.floor(inner * q(0.36, 0.4))
+	local smallW = math.floor(inner * 0.4)
 	local function foot(name: string, look: string, str: string, size: number, right: boolean, w: number, press: () -> ()): Btn
 		return button(look, str, size, { Name = name, AnchorPoint = Vector2.new(if right then 1 else 0, 1), Position = UDim2.new(if right then 1 else 0, if right then -pad else pad, 1, -pad), Size = UDim2.fromOffset(w, btnH), ZIndex = 4, Parent = card }, press)
 	end
@@ -877,6 +891,9 @@ local function build(root: Frame)
 		end
 		for _, r in rowsNow do
 			r.mark.Visible = r.on()
+			if r.mark.Visible and fresh and not GuiService.SelectedObject then
+				aim(r.mark.Parent)
+			end
 			-- (a step with the keys, or a list that has just come: the picked one stays in sight)
 			if r.mark.Visible and (fresh or other) then
 				local view = roomH + 2 * edge - (if s.series then backH + rowGap else 0)
@@ -908,9 +925,11 @@ local function build(root: Frame)
 	local asking: (() -> ())? = nil -- what takes the open question (or NEW CAR) away
 	local function ask(kicker: string, name: string, h: number): (() -> (), any)
 		local over = new("Frame", { Name = "Question", BackgroundColor3 = INK, BackgroundTransparency = 0.35, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), ZIndex = 90, Parent = root })
+		keepIn(over)
 		local function away()
 			asking = nil
 			over:Destroy()
+			aim(mainBtn.b)
 		end
 		asking = away
 		local w = q(720, 380)
@@ -927,6 +946,7 @@ local function build(root: Frame)
 		local w = (c.Size.X.Offset - 2 * p - gap) / 2
 		button("dark", no, q(28, 15.5), { Name = "No", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, p, 1, -p), Size = UDim2.fromOffset(if yes then w else c.Size.X.Offset - 2 * p, h), ZIndex = 4, Parent = c }, away)
 		if not yes or not press then
+			aim(c.No)
 			return nil
 		end
 		local b: Btn
@@ -934,6 +954,7 @@ local function build(root: Frame)
 			press(b)
 		end)
 		b.set("go", yes, small)
+		aim(b.b)
 		return b
 	end
 
@@ -943,9 +964,11 @@ local function build(root: Frame)
 			f.Visible = false
 		end
 		local over = new("Frame", { Name = "NewCar", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 100, Parent = root })
+		keepIn(over)
 		local function keep()
 			asking = nil
 			over:Destroy()
+			aim(mainBtn.b)
 			for _, f in { leftBox, rightBox, tabsBox } do
 				f.Visible = true
 			end
@@ -976,6 +999,7 @@ local function build(root: Frame)
 			cb.drive(id)
 		end)
 		Pack.shine(go.b)
+		aim(go.b)
 	end
 
 	-- (2026-11-07) the trailer: a card with a picture of it; it goes in the garage list
