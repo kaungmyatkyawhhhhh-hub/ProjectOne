@@ -214,6 +214,11 @@ def mesh_name(k, m):
     return code(k.split("_")[0], k.split("_")[1], [(lo[i] + hi[i]) / 2 for i in range(3)], [hi[i] - lo[i] for i in range(3)])
 
 
+# mc1_corner.glb re-centred these meshes but kept the old box in their names: where they stand in Studio (24 Dec)
+STANDS = {"CHR_mc1s8": (34940.9414, 74.11, 27376.6406), "DRK_mc1s12": (34884.6016, 210.5, 27570.748),
+          "FAS_mc1s14": (34704.3398, 58.84, 27498.9785)}
+
+
 def write():
     S = json.load(open(os.path.join(WORK, "scene.json")))
     ao = json.load(open(os.path.join(WORK, "ao.json")))["ao"]
@@ -223,31 +228,40 @@ def write():
     for grp in sorted(set(S["removed"]) | {"CAR"}):
         rem = [cen(t) for t in S["removed"].get(grp, [])]
         add = S["added"].get(grp, [])
-        grid = {}
-        for i, c in enumerate(rem):
-            grid.setdefault((round(c[0]), round(c[2])), []).append(i)
         found = set()
         keys = [k for k in placed if k.split("_")[0] == grp and k.split("_")[1].startswith("mc1s")]
         assert keys, ("no placed mesh for", grp)
         for k in keys:
             f, name = placed[k]
             _, c0, P, N, U, C, T = read(f, k + "_")
+            if k in STANDS:
+                c0 = STANDS[k]
+                name = code(grp, k.split("_")[1], c0, [max(q[i] for q in P) - min(q[i] for q in P) for i in range(3)])
             m, gone = Mesh(), 0
-            for q in range(0, len(T), 3):
-                ids = T[q:q + 3]
-                w = [(c0[0] - P[i][0], c0[1] + P[i][1], c0[2] - P[i][2]) for i in ids]
+            tris = [[(c0[0] - P[i][0], c0[1] + P[i][1], c0[2] - P[i][2]) for i in T[q:q + 3]] for q in range(0, len(T), 3)]
+            grid = {}
+            for q, w in enumerate(tris):
                 g = cen(w)
-                hit = None
+                grid.setdefault((round(g[0]), round(g[2])), []).append((q, g))
+            pairs = []                                                    # nearest first, one to one (twin faces lie close)
+            for i, r in enumerate(rem):
+                if i in found:
+                    continue
                 for dx in (-1, 0, 1):
                     for dz in (-1, 0, 1):
-                        for i in grid.get((round(g[0]) + dx, round(g[2]) + dz), ()):
-                            if i not in found and math.dist(rem[i], g) < 0.16:
-                                hit = i
-                                break
-                if hit is not None:
-                    found.add(hit)
-                    gone += 1
+                        for q, g in grid.get((round(r[0]) + dx, round(r[2]) + dz), ()):
+                            if math.dist(r, g) < 0.3:
+                                pairs.append((math.dist(r, g), i, q))
+            out_t = set()
+            for d_, i, q in sorted(pairs):
+                if i not in found and q not in out_t:
+                    found.add(i)
+                    out_t.add(q)
+            gone = len(out_t)
+            for q, w in enumerate(tris):
+                if q in out_t:
                     continue
+                ids = T[3 * q:3 * q + 3]
                 i0 = len(m.P)
                 m.P += w
                 m.N += [(-N[i][0], N[i][1], -N[i][2]) for i in ids]
