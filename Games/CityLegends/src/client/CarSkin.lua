@@ -2614,6 +2614,7 @@ local function drawDialFace(sg: SurfaceGui, dl: DialSpec, look: { [string]: any 
 	return R
 end
 
+local IMPORT_GREY = Color3.fromRGB(163, 162, 165) -- a part whose colour was never set
 function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?): boolean
 	if model:GetAttribute("Skinned") then
 		return true
@@ -3396,6 +3397,17 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		end)
 		for i = 1, math.min(4, #parts) do
 			parts[i].CastShadow = true
+		end
+	end
+	-- the paint a car comes in. Five models came in without it (plain import grey), and a trim has its own colour
+	if generic then
+		local own = Cars.get(rawId)
+		local trim = rawId ~= id and own.Color ~= spec.Color
+		for _, d in skin:GetDescendants() do
+			local src = d:GetAttribute("SrcName")
+			if d:IsA("MeshPart") and type(src) == "string" and src:sub(1, 10) == "Body_Paint" and d.TextureID == "" and (trim or d.Color == IMPORT_GREY) then
+				d.Color = own.Color
+			end
 		end
 	end
 	if not liteMode then
