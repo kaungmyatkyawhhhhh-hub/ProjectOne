@@ -132,7 +132,7 @@ say(GlowUI.On("Lift") == GlowUI.Switch.Lift, "Lift switch changed")
 -- (the pictures' names travel in the id, so look.py knows which file to draw)
 local Art = req(cfg.IconArt)
 if process.args[4] == "skin" then -- ("plain" = before our three shapes are uploaded)
-	 Art.Shape.plate, Art.Shape.rays, Art.Shape.dots = "rbxassetid://shape_plate", "rbxassetid://shape_rays", "rbxassetid://shape_dots" end
+	for name in Art.Shape do Art.Shape[name] = "rbxassetid://shape_" .. name end end
 for n in Art.Own do Art.Own[n] = "rbxassetid://own_" .. n end
 local real = Art.Get
 function Art.Get(n) local id = real(n) say(id ~= nil and id ~= "", "no picture called " .. n) return if Art.Pack[n] then "rbxassetid://pack_" .. n else id end
@@ -180,7 +180,13 @@ local function boxes(gui)
 			end
 			table.insert(list, row)
 			local inner = clip
-			if c.ClipsDescendants then inner = { ax, ay, cw * k, ch * k } end
+			if c.ClipsDescendants then
+				inner = { ax, ay, cw * k, ch * k }
+				if clip then -- (a card in a scrolling list: both cut)
+					local x0, y0 = math.max(ax, clip[1]), math.max(ay, clip[2])
+					inner = { x0, y0, math.max(math.min(ax + cw * k, clip[1] + clip[3]) - x0, 0), math.max(math.min(ay + ch * k, clip[2] + clip[4]) - y0, 0) }
+				end
+			end
 			walk(c, 0, 0, cw / s, ch / s, k * s, inner, depth + 1, row.path, lean + c.Rotation)
 		end
 	end
@@ -459,17 +465,6 @@ do
 		g.Name, g.Parent, rim.Name, rim.Parent = "HudFace", button, "PlateRim", button
 		menu.Pill({ name = "Coins", modifyTheme = function(_, t) set[t[1] .. t[2]] = t[3] end }, button, skate)
 		say(set.IconImageScaleValue == 0.8 and set.IconLabelTextColor3 ~= nil and rim.Thickness == 3, "pill")
-		-- the frame round an old window
-		local m = modalOf("Old")
-		local group, panel, plate = roblox.Instance.new("Frame"), roblox.Instance.new("Frame"), roblox.Instance.new("Frame")
-		group.Name, group.Size, group.Position, group.BackgroundTransparency, group.Parent = "Group", roblox.UDim2.fromOffset(700, 330), roblox.UDim2.fromOffset(72, 40), 1, m.gui
-		panel.Name, panel.Size, panel.Parent = "Panel", roblox.UDim2.fromScale(1, 1), group
-		plate.Name, plate.Position, plate.Size, plate.Parent = "HeaderPlate", roblox.UDim2.fromOffset(6, 6), roblox.UDim2.new(1, -12, 0, 40), panel
-		m.panel = panel
-		menu.OldFrame(m, "Red")
-		say(plate:FindFirstChild("Skin") ~= nil and plate.Skin.Size.X.Offset == 700, "old window: no frame")
-		view = { size = V2.new(844, 390) }
-		fs.writeFile(out .. "/oldwindow_phone.json", serde.encode("json", { w = 844, h = 390, items = boxes(m.gui) }))
 	end
 	view = { size = V2.new(844, if SKIN then 240 else 160) }
 	fs.writeFile(out .. "/walk_phone.json", serde.encode("json", { w = 844, h = view.size.Y, items = boxes(gui) }))

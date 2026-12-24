@@ -1,16 +1,40 @@
--- Paint: the bright look itself (23-24 Dec): colours, plates, buttons, title band. IconMenus draws the new windows with it and
--- IconMenus.Dress dresses every older window with it. ANOTHER LOOK FOR THE WHOLE GAME = CHANGE THIS FILE ONLY.
+-- Paint: the steel look (owner's yes, 24 Dec): deep to bright colour, tread plate, a glowing rim, a black foot, a weight plate pressed in behind the
+-- picture, a black rubber window, chunky letters. Drawings and numbers: Art/UIKit/gym_steel_24dec. IconMenus draws the new windows with it and
+-- IconMenus.Dress dresses every older window with it. ANOTHER LOOK FOR THE WHOLE GAME = CHANGE THE TABLE `LOOK` (and M.Steel under it).
 -- It may require only the two configs (Loadline, Theme and Kit reach it while they load).
 local Shared = script.Parent.Parent.Parent
 local GlowUI = require(Shared:WaitForChild("Config"):WaitForChild("GlowUI"))
 local IconArt = require(Shared.Config:WaitForChild("IconArt"))
 local M = {} -- (named M: the pieces read the same as in IconMenus)
-local INK = Color3.fromHex("#0B0D12")
+local LOOK = {
+	Ink = "#06070A", -- every outline, and the block under every plate
+	-- light, main, deep
+	Colors = {
+		Orange = { "#FFAE1A", "#FF7A00", "#C23C00" }, Blue = { "#2FB4FF", "#0A6CFF", "#0534B0" }, Purple = { "#E05BFF", "#A015E6", "#560A9C" },
+		Red = { "#FF6A3D", "#F01818", "#8F0412" }, Gold = { "#FFE23A", "#FFAE00", "#C06000" }, Green = { "#5DFF5A", "#0EC238", "#046A22" },
+		Slate = { "#7C89A6", "#4A556B", "#262C3A" }, -- (cards of older windows without a colour of their own)
+	},
+	Buttons = { green = { "#4DFF62", "#08B52E", "#067A24" }, red = { "#FF5A3A", "#E31212", "#980614" }, glass = { "#5A6072", "#2F3440", "#1A1D26" }, white = { "#FFFFFF", "#E8ECF4", "#C2CAD8" },
+		off = { "#3C4250", "#262A34", "#181B22" }, gold = { "#FFE23A", "#FFAE00", "#C06000" } },
+	Window = { "#363B49", "#1A1D26" }, Steel = "#8A93A8", -- the window and the thin steel line in it
+	Well = { "#08090D", "#14171F" }, -- a dark dip: bars, lists
+	Tab = { on = { "#FFFFFF", "#DFE5F1" }, foot = "#AEB8CC", word = "#12151C", off = { "#15171F", "#0A0B10" } },
+	-- px of the 844 x 390 drawing. Down = how far the black block comes out under a plate
+	Corner = 4, Line = { card = 3.5, window = 4, button = 3, tab = 3 }, Down = { big = 5, small = 3, button = 4, window = 5 },
+	Turn = 65, -- (the light comes from the top left)
+	Tread = { tile = 44, card = 0.75, bar = 0.6, button = 0.5 }, Rubber = 190, Rim = { card = 1, dim = 0.33, button = 0.6 }, Light = 0.4, Foot = 0.85,
+	Dim = 0.62, DimInk = "#0A0C12", -- done, waiting and the growth card: mixed this much with this
+	-- letters: Line = TextSize for letters of 1 px (Montserrat: 1.219), Down = how much lower the word sits than Montserrat did (this font has its empty room under the letters)
+	Letters = { Family = "rbxasset://fonts/families/LuckiestGuy.json", Line = 1, Top = 0.268, Middle = 0.155, Edge = 0.085, Least = 12 },
+}
+M.Look = LOOK
+local INK = Color3.fromHex(LOOK.Ink)
 M.Ink = INK
+-- the names every screen uses for its colours; a plate looks them up in LOOK.Colors, words and small marks use them as they are
 M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
 	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
-	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
-M.Rays, M.Dots = true, true -- light rays in a card, dots on the window: false = without
+	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2"), Slate = Color3.fromHex("#4A556B") }
+M.Font = Font.new(LOOK.Letters.Family)
 
 -- (one counter for the layers: IconMenus hands over Glow.New, so plates and words of a card stay in the order they are made)
 local order = 0
@@ -28,78 +52,138 @@ local function New(class: string, props: { [string]: any }, parent: Instance?): 
 M.New = New
 function M.Use(fn) make = fn end
 
-local BLACK, BROWN = Color3.fromHex("#0D0F14"), Color3.fromHex("#2A0A00")
+local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
+local function three(t): { Color3 } return { Color3.fromHex(t[1]), Color3.fromHex(t[2]), Color3.fromHex(t[3]) } end
+local STEEL = {}
+for name, t in pairs(LOOK.Colors) do STEEL[M.Color[name]:ToHex()] = three(t) end
+-- light, main and deep of any colour
+local function tones(color: Color3, dim: boolean?): { Color3 }
+	local t = STEEL[color:ToHex()] or { color:Lerp(WHITE, 0.3), color, color:Lerp(BLACK, 0.5) }
+	if not dim then return t end
+	local ink = Color3.fromHex(LOOK.DimInk)
+	return { t[1]:Lerp(ink, LOOK.Dim), t[2]:Lerp(ink, LOOK.Dim), t[3]:Lerp(ink, LOOK.Dim) }
+end
+M.Tones = tones
 local function seq(...): ColorSequence -- colour, or { at, colour }
 	local list, points = { ... }, {}
 	for i, c in ipairs(list) do table.insert(points, if type(c) == "table" then ColorSequenceKeypoint.new(c[1], c[2]) else ColorSequenceKeypoint.new((i - 1) / (#list - 1), c)) end
 	return ColorSequence.new(points)
 end
 local function hex(a: string, b: string): ColorSequence return seq(Color3.fromHex(a), Color3.fromHex(b)) end
-local function bright(c: Color3): ColorSequence return seq(c:Lerp(M.Color.White, 0.16), { 0.38, c }, c:Lerp(BROWN, 0.36)) end
-local function brown(c: Color3): ColorSequence return seq(c:Lerp(Color3.fromHex("#10131C"), 0.1), { 0.45, c:Lerp(Color3.fromHex("#10131C"), 0.3) }, c:Lerp(Color3.fromHex("#0A0C12"), 0.56)) end
-local function calm(c: Color3): ColorSequence return seq(c:Lerp(Color3.fromHex("#14171E"), 0.38), c:Lerp(BLACK, 0.74)) end
-local function top1(colors: ColorSequence): Color3 return colors.Keypoints[1].Value end
--- one plain rounded plate inside `parent`: left, top, right, bottom = how far in from its edges
-local function plate(parent: Instance, name: string, radius: number, l: number, t: number, r: number, b: number, color: Color3 | ColorSequence, clear: number?): ImageLabel
-	local id = IconArt.Shape.plate
-	local own = id ~= ""
-	-- (our plate has 16 empty px round it, corner 64; without its id the game's older plate stands in: corner 32, no empty edge)
-	local k = radius / (if own then 64 else 32)
-	local m = if own then 16 * k else 0
-	local item = New("ImageLabel", { Name = name, Image = if own then id else GlowUI.Art.solid, ScaleType = Enum.ScaleType.Slice, SliceCenter = if own then Rect.new(84, 84, 172, 172) else Rect.new(36, 36, 124, 124), SliceScale = k,
-		Position = UDim2.fromOffset(l - m, t - m), Size = UDim2.new(1, 2 * m - l - r, 1, 2 * m - t - b), ImageTransparency = clear or 0 }, parent)
-	if typeof(color) == "ColorSequence" then New("UIGradient", { Rotation = 90, Color = color }, item) else item.ImageColor3 = color end
+local function fillOf(t: { Color3 }): ColorSequence return seq(t[1], { 0.42, t[2] }, t[3]) end
+-- one of our pictures with 16 empty px round it (so an edge stays smooth when the window tilts), stretched over `parent`: left, top, right, bottom = how far in from its edges
+local function stretch(parent: Instance, name: string, id: string, mid: Rect, k: number, l: number, t: number, r: number, b: number, m: number): ImageLabel
+	return New("ImageLabel", { Name = name, Image = id, ScaleType = Enum.ScaleType.Slice, SliceCenter = mid, SliceScale = k, Position = UDim2.fromOffset(l - m, t - m), Size = UDim2.new(1, 2 * m - l - r, 1, 2 * m - t - b) }, parent)
+end
+-- one plain plate: hard corners = the slab picture (corner 16), round ones = the plate picture (corner 64)
+local function plate(parent: Instance, name: string, radius: number, l: number, t: number, r: number, b: number, color: Color3 | ColorSequence, clear: number?, turn: number?): ImageLabel
+	local hard = radius <= 8
+	local k = radius / (if hard then 16 else 64)
+	local item = stretch(parent, name, if hard then IconArt.Shape.slab else IconArt.Shape.plate, if hard then Rect.new(40, 40, 216, 216) else Rect.new(84, 84, 172, 172), k, l, t, r, b, 16 * k)
+	item.ImageTransparency = clear or 0
+	if typeof(color) == "ColorSequence" then New("UIGradient", { Rotation = turn or 90, Color = color }, item) else item.ImageColor3 = color end
 	return item
 end
--- outline, colour, light line on top, lip at the bottom, shadow. spec: r, line, fill, light 0-1, down (shadow), lip { height, colour }
+-- the outline (with its block below) and the colour in it. spec: r, line, fill, down, turn
 local function box(parent: Instance, spec): ImageLabel
-	local r, e, lip = spec.r, spec.line, spec.lip and spec.lip[1] or 0
-	if spec.down then plate(parent, "Shadow", r, 0, spec.down, 0, -spec.down, INK, spec.dim or 0.5) end
-	plate(parent, "Ink", r, 0, 0, 0, 0, INK)
-	local inner = math.max(r - e, 2)
-	if spec.lip then plate(parent, "Lip", inner, e, e, e, e, spec.lip[2]) end
-	if spec.light then plate(parent, "Light", inner, e, e, e, e + lip, top1(spec.fill):Lerp(M.Color.White, spec.light)) end
-	return plate(parent, "Fill", inner, e, e + (if spec.light then 2 else 0), e, e + lip, spec.fill)
+	local r, e = spec.r, spec.line
+	plate(parent, "Ink", r, 0, 0, 0, -(spec.down or 0), INK)
+	return plate(parent, "Fill", math.max(r - e, 1.5), e, e, e, e, spec.fill, nil, spec.turn)
 end
--- light rays from behind the icon at cx, cy (the card is w x h; only the shape counts, so any unit does)
-local function rays(parent: Instance, e: number, r: number, w: number, h: number, cx: number, cy: number)
-	local id = IconArt.Shape.rays
-	if not M.Rays or id == "" then return end
-	local far = math.max(cx, w - cx, cy, h - cy)
-	local k = 512 / far -- (the picture is 1024 x 1024, its middle is the light)
-	local item = New("ImageLabel", { Name = "Rays", Image = id, ImageTransparency = 0.83, ImageRectOffset = Vector2.new(512 - cx * k, 512 - cy * k), ImageRectSize = Vector2.new(w * k, h * k),
-		Position = UDim2.fromOffset(e, e + 2), Size = UDim2.new(1, -2 * e, 1, -2 * e - 2) }, parent)
-	New("UICorner", { CornerRadius = UDim.new(0, math.max(r - e, 2)) }, item)
+local function tile(parent: Instance, name: string, id: string, size: number, clear: number): ImageLabel
+	return New("ImageLabel", { Name = name, Image = id, ImageTransparency = clear, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(size, size), Size = UDim2.fromScale(1, 1) }, parent)
 end
-local FACE = { green = { "#6BFAA9", "#17B45C", "#0A6E35", 0.56 }, red = { "#FF8A7E", "#E0303F", "#8C1322", 0.56 }, glass = { "#3A404E", "#1A1D26", "#08090C", 0.3 }, off = { "#59627A", "#3A4256", "#262C3A", 0.22 } }
+-- a plate of steel w x h. look: k (size of its lines), r, line, down, tread, dim (done or waiting), rim, at = { cx, cy } of the picture on it (nil = no weight plate behind it), foot (true = it gets dark at the bottom)
+local function steel(face: Instance, t: { Color3 }, w: number, h: number, look)
+	local k = look.k or 1
+	local e = (look.line or LOOK.Line.card) * k
+	box(face, { r = look.r or LOOK.Corner * k, line = e, fill = fillOf(t), turn = LOOK.Turn, down = (look.down or 0) * k })
+	local inside = New("Frame", { Name = "Inside", ClipsDescendants = true, Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, face)
+	tile(inside, "Tread", IconArt.Shape.tread, LOOK.Tread.tile * math.clamp(k, 0.7, 1.2), 1 - (look.tread or LOOK.Tread.card) * (if look.dim then 0.5 else 1))
+	if look.at then
+		local cx, cy, big = look.at[1], look.at[2], math.min(w, h)
+		local R = big * (if big < 200 then 0.46 else 0.43)
+		if cx < w * 0.4 then R = math.min(R, cx + 12) end
+		if h < 76 and w > 200 then R = h * 0.46 end
+		local mid = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx - e, cy - e) }
+		if not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
+		New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside)
+	end
+	if look.foot and h / k >= 76 then
+		local from = if w < h * 1.35 and math.min(w, h) < 170 then 0.56 elseif w > h then 0.62 else 0.6
+		local foot = New("Frame", { Name = "Foot", BackgroundColor3 = INK, BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1) }, inside)
+		New("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(from, 1), NumberSequenceKeypoint.new(from + 0.3, 1 - LOOK.Foot), NumberSequenceKeypoint.new(1, 1 - LOOK.Foot) }) }, foot)
+	end
+	local rk = (look.rimK or 0.25) * k
+	local rim = stretch(face, "Rim", IconArt.Shape.rim, Rect.new(80, 80, 96, 96), rk, e, e, e, e, 16 * rk)
+	rim.ImageColor3, rim.ImageTransparency = t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Rim.dim else look.rim or LOOK.Rim.card)
+end
+M.SteelPlate = steel
+-- a card in one of the colours
+function M.Card(face: Instance, color: Color3, w: number, h: number, look)
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+end
+-- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)
-	local f = FACE[art] or FACE.glass
-	box(face, { r = math.min(h * 0.3, 12.4), line = 3.5, fill = hex(f[1], f[2]), light = f[4], lip = { math.min(5, h * 0.12), Color3.fromHex(f[3]) }, down = 3, dim = 0.55 })
+	local k = math.clamp(h / 40, 0.55, 1)
+	steel(face, three(LOOK.Buttons[art] or LOOK.Buttons.glass), h * 3, h, { k = k, line = LOOK.Line.button, down = LOOK.Down.button, tread = LOOK.Tread.button, rim = if art == "off" then 0.3 else LOOK.Rim.button, rimK = 0.15 })
 end
 -- the thick white cross on the X button: two bars with a dark edge (plates, so it stays smooth when the window tilts)
 local function cross(face: Instance)
-	for _, p in ipairs({ { 34, 14, INK, 6.5 }, { 27, 7.5, M.Color.White, 3.4 } }) do
+	for _, p in ipairs({ { 33, 13, INK }, { 26, 6.5, WHITE } }) do
 		for _, turn in ipairs({ 45, -45 }) do
-			local bar = New("Frame", { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(p[1], p[2]), Rotation = turn }, face)
-			plate(bar, "Bar", p[4], 0, 0, 0, 0, p[3])
+			local bar = New("Frame", { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(p[1], p[2]), Rotation = turn }, face)
+			plate(bar, "Bar", 1.5, 0, 0, 0, 0, p[3])
 		end
 	end
 end
--- the title band with its two streaks of light
-function M.Band(parent: Instance, color: Color3, shine: boolean?)
-	box(parent, { r = 13, line = 4, fill = seq(color:Lerp(M.Color.White, 0.42), { 0.45, color }, color:Lerp(BROWN, 0.22)) })
-	if not shine then return end
-	local light = plate(parent, "Shine", 9, 4, 4, 4, 4, M.Color.White, 0.65)
-	local points = {}
-	for _, p in ipairs({ { 0, 1 }, { 0.66, 1 }, { 0.661, 0 }, { 0.77, 0 }, { 0.771, 1 }, { 0.81, 1 }, { 0.811, 0 }, { 0.855, 0 }, { 0.856, 1 }, { 1, 1 } }) do table.insert(points, NumberSequenceKeypoint.new(p[1], p[2])) end
-	New("UIGradient", { Rotation = 16, Transparency = NumberSequence.new(points) }, light)
+-- the title bar, over the whole width
+function M.Band(parent: Instance, color: Color3) steel(parent, tones(color), 728, 56, { line = LOOK.Line.window, down = LOOK.Down.window, tread = LOOK.Tread.bar }) end
+-- the black rubber window behind everything, a thin steel line in its edge
+function M.Window(parent: Instance)
+	local e = LOOK.Line.window
+	plate(parent, "Ink", LOOK.Corner, 0, 0, 0, -LOOK.Down.window, INK)
+	plate(parent, "Steel", 1.5, e, e, e, e, Color3.fromHex(LOOK.Steel))
+	plate(parent, "Fill", 1.5, e + 2, e + 2, e + 2, e + 2, hex(LOOK.Window[1], LOOK.Window[2]))
+	local rubber = tile(parent, "Rubber", IconArt.Shape.rubber, LOOK.Rubber, 0)
+	rubber.Position, rubber.Size = UDim2.fromOffset(e + 2, e + 2), UDim2.new(1, -2 * e - 4, 1, -2 * e - 4)
 end
--- the dark window behind everything
-function M.Window(parent: Instance) box(parent, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 }) end
--- a tab: the picked one white, the others slate
+-- a tab: the picked one white, the others black
 function M.Tab(face: Instance, on: boolean)
-	if on then box(face, { r = 13, line = 3.5, fill = hex("#FFFFFF", "#E3E8F2"), lip = { 4, Color3.fromHex("#B9C2D3") }, down = 3, dim = 0.55 }) else box(face, { r = 13, line = 3, fill = hex("#66738F", "#3D475C"), light = 0.35 }) end
+	local e, t = LOOK.Line.tab, LOOK.Tab
+	plate(face, "Ink", LOOK.Corner, 0, 0, 0, 0, INK)
+	plate(face, "Foot", 1.5, e, e, e, e, if on then Color3.fromHex(t.foot) else Color3.fromHex("#4B4F5B"))
+	if on then plate(face, "Fill", 1.5, e, e, e, e + 4, hex(t.on[1], t.on[2])) else plate(face, "Fill", 1.5, e + 1.2, e + 1.2, e + 1.2, e + 1.2, hex(t.off[1], t.off[2])) end
 end
-M.Seq, M.Hex, M.Bright, M.Brown, M.Calm, M.Plate1, M.Box, M.RaysAt, M.Cross = seq, hex, bright, brown, calm, plate, box, rays, cross
-M.TabWord = Color3.fromHex("#12151C") -- the word on the picked tab
+-- letters 1 px high -> TextSize. An older label (made for Montserrat, at any time any size) gets the chunky letters: as high as before, in the same place
+function M.Write(label: any)
+	label:SetAttribute("KeepFont", true) -- (Kit's own rules would put the old font back)
+	if label.FontFace ~= M.Font then label.FontFace = M.Font end
+	if label:GetAttribute("Chunky") then return end
+	label:SetAttribute("Chunky", true)
+	local L = LOOK.Letters
+	local mine = nil
+	local pad, top = nil, 0
+	if label:IsA("TextLabel") and not label:FindFirstChildWhichIsA("GuiObject") and label.TextYAlignment ~= Enum.TextYAlignment.Bottom then
+		pad = label:FindFirstChildOfClass("UIPadding")
+		if pad then top = pad.PaddingTop.Offset else pad = New("UIPadding", { Name = "Chunky" }, label) end
+	end
+	local function fit()
+		if label.TextScaled then
+			if pad and label.AutomaticSize == Enum.AutomaticSize.None then pad.PaddingTop = UDim.new(0.18, top) end
+			return
+		end
+		local size = label.TextSize
+		if mine == nil or math.abs(size - mine) > 0.01 then
+			mine = math.max(math.floor(size / 1.219 * 2 + 0.5) / 2, math.min(size, L.Least))
+			label.TextSize = mine
+		end
+		if pad then pad.PaddingTop = UDim.new(0, top + math.floor(mine * 0.27 + 0.5)) end
+	end
+	fit()
+	label:GetPropertyChangedSignal("TextSize"):Connect(fit)
+	label:GetPropertyChangedSignal("TextScaled"):Connect(fit)
+end
+M.Seq, M.Hex, M.Plate1, M.Box, M.Cross = seq, hex, plate, box, cross
+M.TabWord = Color3.fromHex(LOOK.Tab.word) -- the word on the picked tab
 return M
