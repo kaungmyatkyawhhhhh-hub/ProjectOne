@@ -78,6 +78,12 @@ def bez(a, b, c, n):
 BU0, BV0, BU1, BV1 = ATL["bark"][0], 1 - ATL["bark"][3], ATL["bark"][2], 1 - ATL["bark"][1]
 
 
+def along(l, t):
+    """the point at t (0-1) of a line of points"""
+    k = min(len(l) - 2, int(t * (len(l) - 1)))
+    return l[k].lerp(l[k + 1], t * (len(l) - 1) - k)
+
+
 def tube(g, pts, radii, sides, seed=0, flare=0.0, r=None):
     """bark tube; the bark strip runs along the branch (U, 1024 px = 9 m: long furrows) and wraps twice round a thick trunk"""
     rings, prev, dist = [], None, [0.0]
@@ -259,7 +265,8 @@ def on_card(Q, u, v):
 def comb(cr, cards, r, most, passes=8):
     """turns or lowers every card that shows from somewhere as a needle (edge-on against the sky) or as an ear (a whole spray
     that stands out of the crown on its own); passes 2 to 5 take the worst ones out, down to `most` cards.
-    Returns the count of such cards per pass"""
+    Returns the count of such cards per pass, and hidden(points): the share of the views in which a point has leaves before
+    or behind it"""
     V = Views()
     n = len(V.eye)
     full, few = grid(12, 7, 0.80), grid(6, 4, 1.0)
@@ -281,7 +288,7 @@ def comb(cr, cards, r, most, passes=8):
     def score(Q, D, cover):
         I = V.cells(on_card(Q, *few))
         bare = ((cover[np.maximum(I, 0) + row * (GX * GY)] == 0) & (I >= 0)).mean(2)
-        return (bare * ((D > 0) & (D < 0.42)) + 3.2 * np.maximum(0, bare - 0.42) * (D >= 0.42)).sum(0)
+        return (bare * ((D > 0) & (D < 0.42)) + 2.4 * np.maximum(0, bare - 0.45) * (D >= 0.42)).sum(0)
 
     for it in range(passes + 1):
         Q, D = shape(cards)
@@ -314,7 +321,7 @@ def comb(cr, cards, r, most, passes=8):
                 a, e = az + r.uniform(-1.0, 1.0), max(lim[0], min(lim[1], el + r.uniform(-0.35, 0.35)))
                 face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
                 up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
-                move = Vector((0, 0, -r.choice((0, 0, 0.2, 0.4)))) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.12)) - Vector((0, 0, r.choice((0, 0.15, 0.35, 0.7))))
+                move = Vector((0, 0, -r.choice((0, 0, 0.2)))) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.10)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.5))))
                 tries.append([c[0], c[1] + move, face, up, c[4], c[5], c[6]])
             np.subtract.at(cover, own[i], 1)
             q, d = shape(tries)
@@ -334,7 +341,15 @@ def comb(cr, cards, r, most, passes=8):
             a, b = cards[i], cards[j]
             if a[2].normalized().dot(b[2].normalized()) > 0.999 and (a[1] - b[1]).length < 3.6 and abs((a[1] - b[1]).dot(a[2].normalized())) < 0.03:
                 a[1] = a[1] - a[2].normalized() * 0.06
-    return log
+
+    def hidden(points):
+        Q, D = shape(cards)
+        I = splat(Q, D)
+        seen = np.zeros(n * GX * GY, bool)
+        seen[I[I >= 0]] = True
+        J = V.cells(np.array([tuple(p) for p in points]))
+        return (seen[np.maximum(J, 0) + row[..., 0] * (GX * GY)] | (J < 0)).mean(0)
+    return log, hidden
 
 
 def washed(cards, V):
@@ -428,7 +443,7 @@ def limbs_of(s, r, cr):
 
 
 MAX_TRIS = 2090
-GROW = 1.16
+GROW = 1.14
 CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.72))     # ceiling cards stand this much closer than clumps
 
 
@@ -440,25 +455,34 @@ def build(name):
         cr.lobes = [(Vector((cr.c.x + (c.x - cr.c.x) * GROW, cr.c.y + (c.y - cr.c.y) * GROW, c.z)), rad * 1.04) for c, rad in cr.lobes]
     base, fork, limbs, twigs = limbs_of(s, r, cr)
     cand = leaf_points(cr, r)
-    wood = Geo()
     r0 = s["r0"]
-    # wood first, then the leaves: the solid parts are drawn first and hide leaf cards behind them
-    tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5)
-    tr.insert(1, tr[0].lerp(tr[1], 0.45))
-    tr[-1] = tr[-1] + (tr[-1] - tr[-2]).normalized() * 0.35      # its top closes inside the limbs
-    tube(wood, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.72, 0.28)], 8, seed=s["seed"], flare=0.55)
-    ends = []
+    arms = []                                                       # [points, radii, sides, seed, shortest it may be cut to]
     for i, l in enumerate(limbs):
-        k = [0, 2, 4, 6, 9, 12]
-        tube(wood, [l[j] for j in k], [r0 * 0.56 * (1 - 0.90 * j / 12) for j in k], 5, seed=i + 1)
-        ends.append((l[12], l[12] - l[9]))
+        joints = [k / 12 for k in range(13) for a, _, _ in twigs if (l[k] - a).length < 1e-6]
+        arms.append([l, (r0 * 0.56, r0 * 0.056), 5, i + 1, max([0.5] + [j + 0.06 for j in joints])])
     for i, (a, p, d) in enumerate(twigs):
         h = max(0.3, p.z - a.z)
         m = Vector((a.x + (p.x - a.x) * 0.38, a.y + (p.y - a.y) * 0.38, a.z + h * 0.72)) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0))
-        q = bez(a, m, p, 3)
-        q[3] = q[2].lerp(q[3], 0.75)                              # (it stops inside its leaves)
-        tube(wood, q, [0.15, 0.11, 0.075, 0.03], 3, seed=i)
-        ends.append((q[3], q[3] - q[2]))
+        arms.append([bez(a, m, p, 12), (0.15, 0.03), 3, i, 0.2])
+    ends = [(q[0][12], q[0][12] - q[0][8]) for q in arms]
+
+    def grow(hidden=None):
+        """the wood; with hidden: every limb and branch is cut back to where it is inside the leaves from nearly every side"""
+        g = Geo()
+        tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5)
+        tr.insert(1, tr[0].lerp(tr[1], 0.45))
+        tr[-1] = tr[-1] + (tr[-1] - tr[-2]).normalized() * 0.35      # its top closes inside the limbs
+        tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.72, 0.28)], 8, seed=s["seed"], flare=0.55)
+        for l, (r1, r2), sides, sd, least in arms:
+            t = 1.0
+            if hidden:
+                at = [k / 24 for k in range(24, -1, -1) if k / 24 >= least] or [least]
+                ok = hidden([along(l, u) for u in at])
+                t = next((u for u, h in zip(at, ok) if h > 0.93), at[-1])
+            k = [0, 2, 4, 6, 9, 12] if sides == 5 else [0, 4, 8, 12]
+            tube(g, [along(l, j / 12 * t) for j in k], [r1 + (r2 - r1) * j / 12 for j in k], sides, seed=sd)
+        return g
+    wood = grow()
     seed = r.random()
 
     def leaves(step):
@@ -474,7 +498,9 @@ def build(name):
         mid = (lo + hi) / 2
         lo, hi = (lo, mid) if 2 * len(leaves(mid)) + wood.tris() <= MAX_TRIS + 330 else (mid, hi)
     cards = leaves(hi)
-    print(name, "needles and ears per pass:", comb(cr, cards, random.Random(5), (MAX_TRIS - wood.tris()) // 2))
+    log, hidden = comb(cr, cards, random.Random(5), (MAX_TRIS - wood.tris()) // 2)
+    print(name, "needles and ears per pass:", log)
+    wood = grow(hidden)                                            # drawn first in the mesh: the solid parts hide leaf cards behind them
     g = Geo()
     for c in cards:
         draw(g, cr, c)

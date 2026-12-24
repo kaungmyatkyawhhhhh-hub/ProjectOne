@@ -243,11 +243,33 @@ function MarketKit.button(parent, x, y, w, h, v, kind, big, small, onPress)
 		end
 	end
 	out.set(kind, big, small or "")
-	b.Activated:Connect(function()
+	local function pressed()
 		Audio.click()
 		onPress(out)
-	end)
+	end
+	b.Activated:Connect(pressed)
+	if h < 44 then
+		-- (a low button on a phone: its touch area is 48 high, over its edges)
+		local pad = new("TextButton", { Name = "Pad", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.max(w, 48), 48), ZIndex = 5, Parent = b })
+		pad.Activated:Connect(pressed)
+	end
 	return out
+end
+
+-- a piece of the crate sheet
+local function sheetPicture(parent, name, x, y, w, h, color)
+	local at = CrateArt.at[name]
+	return new("ImageLabel", {
+		BackgroundTransparency = 1,
+		Image = CrateArt.sheet,
+		ImageColor3 = color or WHITE,
+		ImageRectOffset = Vector2.new(at[1], at[2]),
+		ImageRectSize = Vector2.new(at[3], at[4]),
+		ScaleType = Enum.ScaleType.Fit,
+		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(w, h),
+		Parent = parent,
+	})
 end
 
 -- one chance: a dark car with a "?", the chance, the rarity's name
@@ -263,8 +285,12 @@ function MarketKit.oddsTile(parent, x, y, w, h, v, rarity, chance, small)
 		edge(c[1], 1.5),
 	})
 	local carH = v.sh * 1.3
-	local box = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(w / 2 - carH, h * 0.04), Size = UDim2.fromOffset(carH * 2, carH), Parent = f })
-	UI.kit.icon("car", box, carH * 1.9, INK)
+	if CrateArt.sheet ~= "" then
+		sheetPicture(f, "Car", w * 0.05, h * 0.05, w * 0.9, carH, INK)
+	else
+		local box = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(w / 2 - carH, h * 0.04), Size = UDim2.fromOffset(carH * 2, carH), Parent = f })
+		UI.kit.icon("car", box, carH * 1.9, INK)
+	end
 	text(f, "?", v.sh * 0.95, 0, h * 0.04, w, carH, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
 	text(f, string.format("%g%%", chance), v.fo * k, 2, h * 0.4, w - 4, h * 0.32, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center })
 	text(f, MarketKit.rarityName(rarity), v.ft * k, 2, h * 0.69, w - 4, h * 0.27, { TextColor3 = c[2], TextXAlignment = Enum.TextXAlignment.Center })
@@ -356,17 +382,7 @@ end
 -- a crate's picture on its card
 function MarketKit.crate(parent, crate, x, y, w, h)
 	if CrateArt.sheet ~= "" then
-		local at, cell = CrateArt.at[crate], CrateArt.cell
-		return new("ImageLabel", {
-			BackgroundTransparency = 1,
-			Image = CrateArt.sheet,
-			ImageRectOffset = Vector2.new(at[1] * cell[1], at[2] * cell[2]),
-			ImageRectSize = Vector2.new(cell[1], cell[2]),
-			ScaleType = Enum.ScaleType.Fit,
-			Position = UDim2.fromOffset(x, y),
-			Size = UDim2.fromOffset(w, h),
-			Parent = parent,
-		})
+		return sheetPicture(parent, crate, x, y, w, h)
 	end
 	local ch = h * 0.8
 	local cw = math.min(w * 0.8, ch * 1.5)
@@ -505,14 +521,6 @@ function MarketKit.window(o)
 		win.close()
 	end)
 	close.big.Size = UDim2.fromOffset(th - 10, th * 0.76)
-	if th < 44 then
-		-- (its touch area is 48 x 48, over the edges of the picture)
-		local pad = new("TextButton", { Name = "BigX", Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(W - th - 6, -6), Size = UDim2.fromOffset(48, 48), ZIndex = 5, Parent = root })
-		pad.Activated:Connect(function()
-			Audio.click()
-			win.close()
-		end)
-	end
 	local cashW = th * 3.1
 	local cashBox = box(root, W - th - g - cashW, cashW, v)
 	local cashText = text(cashBox, "", th * 0.42, th * 0.2, th * 0.12, cashW - th * 0.4, th * 0.76, { FontFace = HEAVY, TextColor3 = GREEN, TextXAlignment = Enum.TextXAlignment.Center })

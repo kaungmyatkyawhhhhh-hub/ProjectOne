@@ -146,7 +146,7 @@ end
 ---------------------------------------------------------------------
 local playerGui = Instance.new("Folder") playerGui.Name = "PlayerGui"
 local me = Instance.new("Player") playerGui.Parent = me
-me.p.UserId = 1
+me.p.UserId, me.p.Character = 1, false
 local lang = "en"
 local calm = false
 workspace = Instance.new("Workspace")
@@ -251,7 +251,7 @@ end
 -- the page
 ---------------------------------------------------------------------
 local ART = nil
-local function rgba(c, a) return string.format("rgba(%d,%d,%d,%.3f)", c.R * 255 + 0.5, c.G * 255 + 0.5, c.B * 255 + 0.5, a) end
+local function rgba(c, a) return string.format("rgba(%.0f,%.0f,%.0f,%.3f)", c.R * 255, c.G * 255, c.B * 255, a) end
 local function at(seq, t, mix)
 	local k = seq.Keypoints
 	for i = 2, #k do
@@ -306,13 +306,14 @@ local function draw(o, out, k)
 	for _, c in ipairs(p._kids) do if c.p.ClassName == "UIListLayout" then list = c.p end end
 	if list then style = style .. ";display:flex;align-items:center;gap:" .. list.Padding.Offset .. "px" end
 	if p.AutomaticSize then style = style:gsub("width:[^;]*", "width:auto"):gsub("height:[^;]*", "height:100%%") .. ";position:relative;left:0;top:0" end
+	local flow = p.AutomaticSize and ';position:static' or ''
 	out[#out + 1] = '<div class="b" style="' .. style .. '"' .. (p.ClassName == "TextButton" and string.format(' data-tap="%.0fx%.0f"', w * k, h * k) or "") .. ">"
-	if p.ClassName == "TextButton" and (w * k < 43.5 or h * k < 43.5) then targets[#targets + 1] = string.format("%s %.0f x %.0f", p.Name, w * k, h * k) end
+	if p.ClassName == "TextButton" and not o:FindFirstChild("Pad") and (w * k < 43.5 or h * k < 43.5) then targets[#targets + 1] = string.format("%s %.0f x %.0f", p.Name, w * k, h * k) end
 	if p.ClassName == "ViewportFrame" then out[#out + 1] = '<div class="vp">3D car</div>' end
 	if p.ClassName == "ImageLabel" then
 		if p.ImageRectSize then
 			local f = math.min(w / p.ImageRectSize.X, h / p.ImageRectSize.Y)
-			out[#out + 1] = string.format('<div class="b" style="left:50%%;top:50%%;width:%dpx;height:%dpx;transform:translate(-50%%,-50%%) scale(%.4f);background:url(sheet.png) -%dpx -%dpx"></div>', p.ImageRectSize.X, p.ImageRectSize.Y, f, p.ImageRectOffset.X, p.ImageRectOffset.Y)
+			out[#out + 1] = string.format('<div class="b" style="left:50%%;top:50%%;width:%dpx;height:%dpx;transform:translate(-50%%,-50%%) scale(%.4f);background:url(sheet.png) -%dpx -%dpx%s"></div>', p.ImageRectSize.X, p.ImageRectSize.Y, f, p.ImageRectOffset.X, p.ImageRectOffset.Y, p.ImageColor3.R < 0.5 and ";filter:brightness(0)" or "")
 		else
 			out[#out + 1] = '<div class="b" style="left:8%;top:8%;width:84%;height:84%;border-radius:50%;background:' .. rgba(p.ImageColor3, 0.6) .. '"></div>'
 		end
@@ -324,7 +325,7 @@ local function draw(o, out, k)
 		local align = ({ ["TextXAlignment.Left"] = "left", ["TextXAlignment.Right"] = "right" })[p.TextXAlignment] or "center"
 		local t = p.Text
 		if p.RichText then t = t:gsub('<font color="(#%x+)">', '<span style="color:%1">'):gsub("</font>", "</span>") else t = t:gsub("&", "&amp;"):gsub("<", "&lt;") end
-		out[#out + 1] = string.format('<div class="t%s" data-max="%s" style="color:%s;font-weight:%d;text-align:%s"><span>%s</span></div>', p.TextScaled and " fit" or "", max or p.TextSize, rgba(p.TextColor3 or Color3.new(1, 1, 1), 1), weight, align, t)
+		out[#out + 1] = string.format('<div class="t%s" data-max="%s" style="color:%s%s;font-weight:%d;text-align:%s"><span>%s</span></div>', p.TextScaled and " fit" or "", max or p.TextSize, rgba(p.TextColor3 or Color3.new(1, 1, 1), 1), flow, weight, align, t)
 	end
 	for _, c in ipairs(p._kids) do draw(c, out, k) end
 	out[#out + 1] = "</div>"

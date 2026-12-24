@@ -114,7 +114,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	end
 	local colors = K.RARITY[list[best].r]
 	local layer = new("Frame", { Name = "Opening", BackgroundColor3 = K.INK, BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-W, -H), Size = UDim2.fromOffset(W * 3, H * 3), ZIndex = 20, Parent = win.root })
-	tween(layer, 0.2, { BackgroundTransparency = 0.04 })
+	tween(layer, 0.2, { BackgroundTransparency = 0 })
 	local page = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(W, H), Size = UDim2.fromOffset(W, H), Parent = layer })
 	local open = true
 	local onResult = false
