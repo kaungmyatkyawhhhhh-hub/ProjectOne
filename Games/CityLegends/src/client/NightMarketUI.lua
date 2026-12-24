@@ -147,6 +147,7 @@ local function press(slot)
 	local short = offer.price - UI.getCash()
 	if short > 0 then
 		win.say(S.get("nm.noCashMore", K.money(short)), K.RED)
+		ReplicatedStorage.Remotes.TrackPush:FireServer("short", "NightMarket", slot, offer.price)
 		return
 	end
 	local now = os.clock()

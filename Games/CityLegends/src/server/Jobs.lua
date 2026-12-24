@@ -496,6 +496,10 @@ handlers.take = function(player, id)
 	lv.task = newTask(player, job.id, nil)
 	PlayerData.saveSoon(player)
 	pushState(player)
+	ctx.track.event(player, "JobTaken", 1, job.id, ctx.track.band(player))
+	if job.id ~= "delivery" then
+		ctx.track.once(player, "Onboarding", 6) -- (a delivery starts at the dispatch: Activities.jobStart)
+	end
 	return { ok = true, state = stateOf(player) }
 end
 

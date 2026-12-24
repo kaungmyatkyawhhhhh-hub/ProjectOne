@@ -19,6 +19,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local ChallengeData = require(Shared:WaitForChild("ChallengeData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local Track = require(script.Parent:WaitForChild("Track")) :: any
 
 local G = Config.Goals
 local GG = Config.GGFest
@@ -267,6 +268,7 @@ function Goals.note(player: Player, stat: string, amount: number?)
 	if type(n) ~= "number" or n ~= n or n <= 0 then
 		return
 	end
+	Track.did(player, stat)
 	local g = data(profile)
 	if stat == "combo" then
 		g.Stat.combo = math.max(g.Stat.combo or 0, n)

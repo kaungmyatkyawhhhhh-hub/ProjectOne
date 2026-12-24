@@ -1515,7 +1515,7 @@ handlers.buyBay = function(player)
 	if profile.Cash < price then
 		return { ok = false, message = "You need " .. money(price) }
 	end
-	PlayerData.addCash(player, -price)
+	PlayerData.addCash(player, -price, "Shop", "House/Garage space")
 	profile.HouseExtraBays = profile.HouseExtraBays or {}
 	profile.HouseExtraBays[d.id] = (profile.HouseExtraBays[d.id] or 0) + 1
 	-- the house is rebuilt on the same lot with the new space (cars come back in it)
@@ -1574,7 +1574,7 @@ handlers.buy = function(player, id)
 	if profile.Cash < d.price then
 		return { ok = false, message = "You need " .. money(d.price) }
 	end
-	PlayerData.addCash(player, -d.price)
+	PlayerData.addCash(player, -d.price, "Shop", "House/" .. d.id)
 	profile.Houses[d.id] = true
 	publish(player)
 	PlayerData.saveSoon(player)

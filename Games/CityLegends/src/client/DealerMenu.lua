@@ -1044,6 +1044,7 @@ local function build(root: Frame)
 			end
 			if (s.data.Cash or 0) < T.Price then
 				say("Not enough cash: " .. money(T.Price - (s.data.Cash or 0)) .. " more", RED)
+				ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Trailer", T.Id, T.Price)
 				return
 			end
 			s.busy = true
@@ -1170,6 +1171,7 @@ local function build(root: Frame)
 		end
 		if (s.data.Cash or 0) < priceOf(id) then
 			say("Not enough cash: " .. money(priceOf(id) - (s.data.Cash or 0)) .. " more", RED)
+			ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Car", id, priceOf(id))
 			return
 		end
 		confirmBuy(id)

@@ -860,6 +860,7 @@ local function tryAttach(model: Instance)
 		attaching = false
 		UI.setCameraLabel(Driving.cameraMode)
 		UI.fade(false, 0.5)
+		remote("TrackPush", "RemoteEvent"):FireServer("driving", os.clock() - driveAskedAt) -- (Track counts a visit's first)
 	end
 end
 playerCars.ChildAdded:Connect(tryAttach)
@@ -1390,3 +1391,4 @@ else
 end
 phase("menu")
 print("[CityLegends] startup phases: " .. table.concat(phaseLog, ", "))
+remote("TrackPush", "RemoteEvent"):FireServer("loaded", os.clock() - startT0)

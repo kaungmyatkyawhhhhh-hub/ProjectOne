@@ -17,6 +17,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local PartData = require(Shared:WaitForChild("PartData"))
 local CarCare = require(Shared:WaitForChild("CarCare"))
+local Track = require(script.Parent:WaitForChild("Track")) :: any
 
 export type Profile = {
 	Cash: number,
@@ -864,13 +865,18 @@ function PlayerData.get(player: Player): Profile?
 	return profiles[player]
 end
 
-function PlayerData.addCash(player: Player, amount: number)
+-- why, item: how Analytics files it (Track.cash); nothing given: by the calling script; why = false: not counted
+function PlayerData.addCash(player: Player, amount: number, why: any, item: string?)
 	local profile = profiles[player]
 	if not profile then
 		return
 	end
+	local old = profile.Cash
 	profile.Cash = math.max(0, math.floor(profile.Cash + amount))
 	setStat(player, "Cash", profile.Cash)
+	if why ~= false then
+		Track.cash(player, profile.Cash - old, profile.Cash, why, item or debug.info(2, "s"))
+	end
 end
 
 -- Adds XP, rolls over as many levels as it covers and pays the level-up cash.
@@ -896,6 +902,7 @@ function PlayerData.addXp(player: Player, amount: number): XpResult?
 	if levels > 0 then
 		setStat(player, "Level", profile.Level)
 		PlayerData.addCash(player, reward)
+		Track.level(player, profile.Level - levels, profile.Level)
 	end
 	return { level = profile.Level, xp = profile.XP, need = need, levels = levels, reward = reward }
 end
@@ -916,7 +923,7 @@ function PlayerData.claimDaily(player: Player): (boolean, number)
 	end
 	local amount = Config.dailyReward(profile.Level)
 	profile.LastDaily = os.time()
-	PlayerData.addCash(player, amount)
+	PlayerData.addCash(player, amount, "TimedReward", "Daily gift")
 	return true, amount
 end
 

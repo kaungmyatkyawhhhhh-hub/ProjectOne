@@ -220,10 +220,10 @@ local function deliver(player, profile, c, crate, count, cost)
 		end,
 	})
 	if cost > 0 then
-		PlayerData.addCash(player, -cost)
+		PlayerData.addCash(player, -cost, "Shop", "Crate/" .. crate)
 	end
 	if out.back > 0 then
-		PlayerData.addCash(player, out.back)
+		PlayerData.addCash(player, out.back, "Gameplay", "Crate refund")
 	end
 	for _, id in ipairs(out.cars) do
 		table.insert(c.Pending, id)
@@ -278,9 +278,17 @@ local function stateOf(player, profile, c)
 	return state
 end
 
+-- (the Crates funnel: 1 shop opened, 2 first one paid, 3 its result seen, 4 first car collected)
+local function funnel(player, step)
+	if ctx.track then
+		ctx.track.once(player, "Crates", step)
+	end
+end
+
 local handlers = {}
 
 handlers.state = function(player, profile, c)
+	funnel(player, 1)
 	return stateOf(player, profile, c)
 end
 
@@ -304,10 +312,12 @@ handlers.open = function(player, profile, c, a)
 	end
 	hold[player] = os.clock() + 20
 	deliver(player, profile, c, a.crate, a.count, cost)
+	funnel(player, 2)
 	return { ok = true, state = stateOf(player, profile, c) }
 end
 
 handlers.seen = function(player, profile, c)
+	funnel(player, 3)
 	c.Unseen = nil
 	hold[player] = os.clock() + 2.5
 	return stateOf(player, profile, c)
@@ -352,7 +362,10 @@ local function pickUp(player, profile, c)
 	end
 	c.Pending = {}
 	if back > 0 then
-		PlayerData.addCash(player, back)
+		PlayerData.addCash(player, back, "Gameplay", "Crate refund")
+	end
+	if #cars > 0 then
+		funnel(player, 4)
 	end
 	saveSoon(player)
 	push:FireClient(player, { kind = "pickup", cars = cars, back = back, spot = spot })

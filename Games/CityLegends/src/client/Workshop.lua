@@ -711,6 +711,7 @@ local function buildUpgrade()
 		if (ui.cash or UI.getCash()) < s.cash then
 			Audio.ui("Error")
 			showMsg("Not enough cash", NO)
+			ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Part", st.group, s.cash)
 			return
 		end
 		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
@@ -986,6 +987,7 @@ local function refreshExtras()
 				if (ui.cash or UI.getCash()) < cost then
 					Audio.ui("Error")
 					showMsg("Not enough cash", NO)
+					ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Part", def.id, cost)
 				elseif spare then
 					act("install", { part = def.id }, "Upgrade fitted")
 				else

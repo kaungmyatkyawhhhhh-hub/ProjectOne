@@ -258,6 +258,12 @@ function MenuShop.open(M: any)
 		crates.Visible = CrateShopUI.allowed()
 	end))
 	M.stored("tab")
+	-- (the Shop funnel's second step: the page still open after 3 s, with a price on it)
+	task.delay(3, function()
+		if frame.Parent and next(prices) then
+			ReplicatedStorage.Remotes.TrackPush:FireServer("prices")
+		end
+	end)
 end
 
 return MenuShop

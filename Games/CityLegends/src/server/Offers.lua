@@ -5,16 +5,15 @@
 	    claimed, never once bought, never again after it was closed twice; at most once a session.
 	  * The STORE's "!" (HUD SHOP button): player attribute StoreUnseen = store items this player
 	    hasn't looked at yet (a new item in Config.Menu.Store shows it again).
-	  * Measuring (monetization plan step 5, K04): Seen / Prompted / Bought per store item and per
-	    place it was offered ("store", "card", "paylink"), as AnalyticsService custom events, else a
-	    server log line.
+	  * Measuring (24 Dec, through Track): the Shop funnel (one try per opening), the Offer funnel (one per
+	    card / link shown), OfferPrompted / OfferBought per item and place: "store", "card", "paylink",
+	    "wheel" (a spin), "roblox" (bought in Roblox's own Shop or outside the game: no window of ours).
 	Saved in profile.Activities.offers = { seen = { [key] = true }, shown = n, closed = n }.
 	Remote OfferCall(what, key?, where?): "seen", "prompted", "closed" (the card), "storeSeen".
 	Remote OfferPush: { kind = "starter" }.
 	Studio hook: server player attribute TestOfferReset = true clears the saved state and the session.
 ]]
 
-local AnalyticsService = game:GetService("AnalyticsService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,11 +21,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local Track = require(script.Parent:WaitForChild("Track")) :: any
 
 local Offers = {}
 
 local MAX_CLOSED = 2 -- the card never comes back after it was closed this many times
-local WHERE = { store = true, card = true, paylink = true }
+local WHERE = { store = true, card = true, paylink = true, wheel = true }
 
 local items: { [string]: { key: string, id: number, kind: string } } = {}
 local byId: { [number]: string } = {}
@@ -36,6 +36,7 @@ for _, it in Config.Menu.Store do
 		byId[it.id] = it.key
 	end
 end
+byId[Config.Products.Spin] = "spin" -- (sold on the wheel, not in the shop: no "!" for it)
 
 local offeredThisSession: { [Player]: boolean } = {}
 local lastWhere: { [Player]: { [string]: string } } = {}
@@ -58,16 +59,26 @@ local function state(player: Player): { [string]: any }?
 	return o
 end
 
--- one event per stage (OfferSeen / OfferPrompted / OfferBought), the item and the place as fields
-local function log(player: Player, stage: string, key: string, where: string)
-	local ok = pcall(function()
-		AnalyticsService:LogCustomEvent(player, "Offer" .. stage, 1, {
-			[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = key,
-			[Enum.AnalyticsCustomFieldKeys.CustomField02.Name] = where,
-		})
-	end)
-	if not ok or RunService:IsStudio() then
-		print(string.format("[Offers] %s %s %s %s", stage, key, where, player.Name))
+-- got to step `inShop` of this opening of the shop, or step `inOffer` of this card / link
+local function reached(player: Player, key: string, where: string, inShop: number, inOffer: number)
+	if where == "store" then
+		Track.step(player, "Shop", "", inShop)
+	else
+		Track.step(player, "Offer", key, inOffer)
+	end
+end
+
+-- really sold: a pass when its window says so, a product when its receipt is saved (Store.processReceipt)
+function Offers.bought(player: Player, id: number)
+	local key = byId[id]
+	if key then
+		local from = lastWhere[player]
+		local where = from and from[key] or "roblox"
+		if from then
+			from[key] = nil
+		end
+		Track.event(player, "OfferBought", 1, key, where, Track.band(player))
+		reached(player, key, where, 4, 3)
 	end
 end
 
@@ -128,26 +139,25 @@ function Offers.init(ctx: any)
 		end
 		if what == "storeSeen" then
 			for k in items do
-				if not o.seen[k] then
-					o.seen[k] = true
-					log(player, "Seen", k, "store")
-				end
+				o.seen[k] = true
 			end
 			paintUnseen(player)
+			Track.open(player, "Shop", "", "menu", Track.band(player), Track.VERSION)
 			return true
 		end
-		if type(key) ~= "string" or not items[key] or type(where) ~= "string" or not WHERE[where] then
+		if type(key) ~= "string" or not (items[key] or key == "spin") or type(where) ~= "string" or not WHERE[where] then
 			return false
 		end
 		if what == "seen" then
 			if where == "card" then
 				o.shown += 1
 			end
-			log(player, "Seen", key, where)
+			Track.open(player, "Offer", key, key, where, Track.VERSION)
 		elseif what == "prompted" then
 			lastWhere[player] = lastWhere[player] or {}
 			lastWhere[player][key] = where
-			log(player, "Prompted", key, where)
+			Track.event(player, "OfferPrompted", 1, key, where, Track.band(player))
+			reached(player, key, where, 3, 2)
 		elseif what == "closed" and where == "card" then
 			o.closed += 1
 		else
@@ -155,22 +165,25 @@ function Offers.init(ctx: any)
 		end
 		return true
 	end
-	local function bought(player: Player, id: number)
+	-- (closed without buying: a later sale of it is not this window's)
+	local function closed(player: Player, id: number)
 		local key = byId[id]
-		if key then
-			local w = lastWhere[player] and lastWhere[player][key] or "store"
-			log(player, "Bought", key, w)
+		if key and lastWhere[player] then
+			lastWhere[player][key] = nil
 		end
 	end
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, id: number, ok: boolean)
+		-- (free trials say ok too: before switching them on, ask GetPassOwnershipAsync here and in Store)
 		if ok then
-			bought(player, id)
+			Offers.bought(player, id)
+		else
+			closed(player, id)
 		end
 	end)
 	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId: number, id: number, ok: boolean)
 		local player = Players:GetPlayerByUserId(userId)
-		if ok and player then
-			bought(player, id)
+		if player and not ok then
+			closed(player, id)
 		end
 	end)
 	local function join(player: Player)

@@ -827,6 +827,9 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 					robuxWord.Text = "ODDS SHOWN  ·  BUY " .. robuxText
 					return
 				end
+				task.spawn(function()
+					ReplicatedStorage.Remotes.OfferCall:InvokeServer("prompted", "spin", "wheel")
+				end)
 				MarketplaceService:PromptProductPurchase(player, w.productId)
 			end)
 		end

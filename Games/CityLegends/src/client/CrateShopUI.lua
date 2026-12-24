@@ -134,6 +134,7 @@ local function open(crate, count)
 	local short = cost - UI.getCash()
 	if short > 0 then
 		win.say(S.get("nm.noCashMore", K.money(short)), K.RED)
+		ReplicatedStorage.Remotes.TrackPush:FireServer("short", "Crate", crate, cost)
 		return
 	end
 	busy = true

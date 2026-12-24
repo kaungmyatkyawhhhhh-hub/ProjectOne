@@ -10,21 +10,20 @@
 	    nearest drop; Offers and OffersClient show no shop card / pass link while it runs (Playbook:
 	    no shop offers in the tutorial).
 	  * Remote GuideCall: "step"(n) moves forward only, "skip".
-	  * Onboarding funnel (AnalyticsService, server only, counts in a published game) once per step,
-	    plus a custom event GuideSkipped (field: the step).
+	  * The first-minutes funnel is Track's (24 Dec): it follows what a player does, not these steps, so
+	    somebody who skips the guide still counts. Here only: the event GuideSkipped (field: the step).
 	Studio hook: server player attribute TestGuide = true starts the guide again from step 1.
 ]]
 
-local AnalyticsService = game:GetService("AnalyticsService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local Track = require(script.Parent:WaitForChild("Track")) :: any
 
 local Guide = {}
 
 local DONE = 99
-local FUNNEL = { "Joined", "Got a car", "Delivery started", "Delivered", "Next goal seen" }
 
 local function profileOf(player: Player): any
 	local profile = PlayerData.get(player) :: any
@@ -32,17 +31,6 @@ local function profileOf(player: Player): any
 		return profile
 	end
 	return nil
-end
-
-local function funnel(player: Player, upTo: number)
-	-- (Roblox counts each step once per player, and step n completes the ones before it)
-	local n = math.min(upTo, #FUNNEL)
-	pcall(function()
-		AnalyticsService:LogOnboardingFunnelStepEvent(player, n, FUNNEL[n])
-	end)
-	if RunService:IsStudio() then
-		print(string.format("[Guide] %s step %d %s", player.Name, n, FUNNEL[n]))
-	end
 end
 
 local function set(player: Player, profile: any, step: number)
@@ -59,16 +47,13 @@ handlers.step = function(player, profile, n)
 	end
 	n = math.clamp(math.floor(n), cur + 1, DONE)
 	set(player, profile, n)
-	funnel(player, if n >= DONE then #FUNNEL else n)
 	return { step = n }
 end
 
 handlers.skip = function(player, profile)
 	local cur = tonumber(profile.Activities.guide) or DONE -- (not set yet: the join hasn't read the save)
 	if cur < DONE then
-		pcall(function()
-			AnalyticsService:LogCustomEvent(player, "GuideSkipped", cur)
-		end)
+		Track.event(player, "GuideSkipped", 1, "Step " .. cur, nil, Track.VERSION)
 		set(player, profile, DONE)
 	end
 	return { step = DONE }
@@ -84,7 +69,6 @@ function Guide.init(ctx: any)
 		local profile = if what == "jobs" then profileOf(player) else nil
 		if profile and (tonumber(profile.Activities.guide) or DONE) < 4 then
 			set(player, profile, 4)
-			funnel(player, 4)
 		end
 	end
 	call.OnServerInvoke = function(player: Player, what: any, arg: any)
@@ -113,9 +97,6 @@ function Guide.init(ctx: any)
 				g = if profile.Claimed == false then 1 else DONE
 			end
 			set(player, profile, g)
-			if g == 1 then
-				funnel(player, 1)
-			end
 		end)
 		if RunService:IsStudio() then
 			player:GetAttributeChangedSignal("TestGuide"):Connect(function()

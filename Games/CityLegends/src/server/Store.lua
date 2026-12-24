@@ -126,9 +126,9 @@ grants[Config.Products.StarterPack] = function(player, profile, d)
 	local cash = Config.StarterPackCash
 	if d.StarterPack then
 		-- (bought again past the client's block: the pack is once per player, so it pays its cash only)
-		PlayerData.addCash(player, cash)
+		PlayerData.addCash(player, cash, "IAP", "Starter Pack")
 		return function()
-			PlayerData.addCash(player, -cash)
+			PlayerData.addCash(player, -cash, "IAP", "Starter Pack")
 		end, function()
 			deps.notify(player, "Starter Pack already claimed: +$" .. cash)
 		end
@@ -144,11 +144,11 @@ grants[Config.Products.StarterPack] = function(player, profile, d)
 	local extra = if free then 0 else (deps.Cars.ById[Config.Menu.StarterChoices[1].id] or {}).Price or 0
 	d.StarterPack = true
 	d.StarterPick = free
-	PlayerData.addCash(player, cash + extra)
+	PlayerData.addCash(player, cash + extra, "IAP", "Starter Pack")
 	return function()
 		d.StarterPack = false
 		d.StarterPick = false
-		PlayerData.addCash(player, -(cash + extra))
+		PlayerData.addCash(player, -(cash + extra), "IAP", "Starter Pack")
 	end, function()
 		player:SetAttribute("StarterPack", true)
 		player:SetAttribute("StarterPick", free)
@@ -161,9 +161,9 @@ grants[Config.Products.GarageSpace] = function(player, profile, _d)
 	if not design then
 		-- (the house went away between the prompt and the receipt: the space's cash price instead)
 		local price = Config.Houses.BayPrices[1]
-		PlayerData.addCash(player, price)
+		PlayerData.addCash(player, price, "IAP", "Garage Space")
 		return function()
-			PlayerData.addCash(player, -price)
+			PlayerData.addCash(player, -price, "IAP", "Garage Space")
 		end, function()
 			deps.notify(player, "No house with room for a space: +$" .. price .. " instead")
 		end
@@ -210,6 +210,9 @@ function Store.processReceipt(info: any): Enum.ProductPurchaseDecision
 	end
 	if after then
 		task.spawn(after)
+	end
+	if deps.sold then
+		task.spawn(deps.sold, player, info.ProductId) -- (Offers.bought: counted here, saved, not when the window closes)
 	end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end

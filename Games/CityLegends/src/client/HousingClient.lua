@@ -556,6 +556,9 @@ function HousingClient.openCatalog(focus: string?)
 			return
 		end
 		if level < d.level or cash < d.price then
+			if level >= d.level then
+				ReplicatedStorage.Remotes.TrackPush:FireServer("short", "House", d.id, d.price)
+			end
 			return
 		end
 		if not confirming then
