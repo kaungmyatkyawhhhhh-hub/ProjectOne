@@ -30,10 +30,11 @@ from roadbugs_index import read_glb
 P8 = os.path.join(ROOT, 'build', 'city_1to1', 'roadbugs_25nov', 'match.json')
 GROUP = {'KR': 'K', 'KW': 'K', 'P': 'P', 'L': 'L', 'LY': 'LY', 'LZ': 'LZ'}
 #        close (slit filled), tolerance xz, tolerance y, smallest piece kept
-SET = {'K': (0.12, 0.05, 0.02, 1.4), 'P': (0.10, 0.05, 0.02, 0.6), 'L': (0.02, 0.02, 0.015, 0.05),
+SET = {'K': (0.12, 0.07, 0.03, 1.4), 'P': (0.10, 0.07, 0.03, 0.6), 'L': (0.02, 0.02, 0.015, 0.05),
        'LY': (0.02, 0.02, 0.015, 0.05), 'LZ': (0.02, 0.02, 0.015, 0.05)}
 EXT = 0.6      # pavement under the kerb (the kerb is 0.9 wide)
 DEPTH = 6.0    # walls go this far down (as the old pieces)
+SCRAP = 4.0    # kerb pieces inside a carriageway smaller than this are loose bits
 LEVEL = 0.5    # pieces touching in plan join only within this height
 
 
@@ -168,7 +169,7 @@ def outline(T, kind):
     cuts = np.flatnonzero(np.diff(lab[order])) + 1
     out = []
     for ii in np.split(order, cuts):
-        g = shapely.union_all(shapely.buffer(G[ii], close, join_style='mitre', mitre_limit=2.0, quad_segs=2))
+        g = shapely.union_all(G[ii]).buffer(close, join_style='mitre', mitre_limit=2.0)
         g = shapely.make_valid(g.buffer(-close, join_style='mitre', mitre_limit=2.0))
         for p in polys(g):
             if p.area >= amin:
@@ -182,12 +183,12 @@ def clean(cell_rows):
     src = collections.defaultdict(list)
     cache = {}
     for v in rows:
-        if v['kind'] not in GROUP and v['kind'] not in ('MG',):
+        if v['kind'] not in GROUP and v['kind'] not in ('MG', 'R', 'RC', 'RA', 'RU'):
             continue
         g = v['glb']
         if g not in cache:
             cache[g] = read_glb(os.path.join(ROOT, g) if not g.startswith('p8:') else g)
-        src[GROUP.get(v['kind'], v['kind'])].append(np.asarray(cache[g][v['name']], float))
+        src[GROUP.get(v['kind'], 'ROAD' if v['kind'][0] == 'R' else v['kind'])].append(np.asarray(cache[g][v['name']], float))
     p8 = any(v['glb'].startswith('p8:') for v in rows)
     st = collections.OrderedDict(cell=cell)
     up = {}
@@ -199,6 +200,27 @@ def clean(cell_rows):
         up[k] = T[u]
     out = {}
     lay = {k: outline(up[k], k) for k in SET if k in up and len(up[k])}
+    # kerb scraps lying inside a carriageway (stubs of a mouth cut, stuck to the real kerb): out. Medians and noses are
+    # far bigger than SCRAP, so they stay
+    if 'K' in lay and 'ROAD' in up:
+        RT, KU = up['ROAD'], up['K']
+        RG = shapely.polygons(RT[:, :, [0, 2]])
+        rtree = shapely.STRtree(RG)
+        Gk, items = lay['K']
+        new, cut = [], 0
+        for ii, p in items:
+            lo, hi = KU[ii][:, :, 1].min() - 1.5, KU[ii][:, :, 1].max() + 0.5
+            j = rtree.query(p, predicate='intersects')
+            j = j[(RT[j][:, :, 1].min(1) < hi) & (RT[j][:, :, 1].max(1) > lo)]
+            if len(j):
+                road = shapely.union_all(RG[j]).buffer(-0.25)
+                bits = [b for b in polys(shapely.make_valid(p.intersection(road))) if b.area < SCRAP]
+                if bits:
+                    cut += len(bits)
+                    p = shapely.make_valid(p.difference(shapely.union_all(bits).buffer(0.02, join_style='mitre')))
+            new += [(ii, q) for q in polys(p) if q.area >= SET['K'][3]]
+        lay['K'] = (Gk, new)
+        st['scraps'] = cut
     # pavement runs under the kerb it touches
     if 'P' in lay and 'K' in lay:
         KG = [p for _, p in lay['K'][1]]
@@ -240,9 +262,10 @@ def clean(cell_rows):
         for ii, p in items:
             T = up[k][ii]
             tree = shapely.STRtree(G[ii])
-            r = surface(T, G[ii], tree, p, txz, ty)
-            if r is None:   # simplified outline crosses itself: finer, then the plain outline
-                r = surface(T, G[ii], tree, p, txz / 5, ty / 2) or surface(T, G[ii], tree, p, 1e-4, 1e-4)
+            for f in (1, 0.6, 0.35, 0.2, 0.1, 0.03, 0.001):   # a simplified outline that crosses itself: finer
+                r = surface(T, G[ii], tree, p, txz * f, ty * f)
+                if r is not None:
+                    break
             if r is None:
                 tops.append(T)
                 kept += len(T)
@@ -305,7 +328,7 @@ def main(work, only=None, procs=8):
     S = collections.Counter()
     for s in stats:
         for k, v in s.items():
-            if k.startswith(('in_', 'out_', 'kept_')):
+            if k.startswith(('in_', 'out_', 'kept_', 'scraps')):
                 S[k] += v
     print('cells', len(stats), dict(sorted(S.items())))
     for k in SET:
