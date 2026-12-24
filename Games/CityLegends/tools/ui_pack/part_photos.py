@@ -1892,7 +1892,7 @@ def p_final():
     cyl(0.10, 0.20, 'steel_m', z=-1.46, seg=48, ch=0.012)
     pin = [o for o in sc.objects if o not in b]
     put(pin, T(0.18, -1.24, 0.335) @ R('X', -90) @ R('Z', 12))
-    return dict(az=-34, el=46)
+    return dict(az=-34, el=46, exp=-0.4)
 
 
 def p_shaft():
@@ -2089,7 +2089,7 @@ def p_straight():
     for sx in (1, -1):
         p = fillet([(sx * 0.86, -s_ - 0.10, 0.08), (sx * 0.86, -s_ - 0.22, 0.20), (sx * 0.62, -s_ - 0.22, 0.20)], 0.05)
         sweep(p, 0.026, 'steel', seg=16)
-    return dict(az=-32, el=40, roll=-10)
+    return dict(az=-32, el=40, roll=-10, exp=-0.25)
 
 
 def tip(r, L, mat='ti_heat', slant=12, inner=True):
