@@ -69,6 +69,12 @@ P = lambda n: os.path.join(IMP, n); st = mat("steel", image(P("board_steel.png")
 wide = [mat("ad%d" % k, image(P("ads_wide_%d.png" % (k + 1))), emit=1.0 if night else 0, rough=.55) for k in range(2)]
 if night:
     for m in wide: next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0, 0, 0, 1); [m.node_tree.links.remove(l) for l in list(m.node_tree.links) if l.to_socket.name == "Base Color"]
+def floodlit(m, lamps):
+    nt = m.node_tree; pb = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); l = next(l for l in nt.links if l.to_socket.name == "Emission"); src = l.from_socket; nt.links.remove(l)
+    uv = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(uv.outputs["UV"], sp.inputs[0]); fr = nt.nodes.new("ShaderNodeMath"); fr.operation = "MULTIPLY"; fr.inputs[1].default_value = 4; nt.links.new(sp.outputs["Y"], fr.inputs[0]); f2 = nt.nodes.new("ShaderNodeMath"); f2.operation = "FRACT"; nt.links.new(fr.outputs[0], f2.inputs[0])
+    r = nt.nodes.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.2, .2, .22, 1); e[1].position = 1; e[1].color = (.78, .77, .74, 1); k = r.color_ramp.elements.new(.72); k.color = (1, .99, .95, 1); k = r.color_ramp.elements.new(.35); k.color = (.5, .5, .51, 1); nt.links.new(f2.outputs[0], r.inputs[0])
+    x = nt.nodes.new("ShaderNodeMixRGB"); x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; nt.links.new(src, x.inputs[1]); nt.links.new(r.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], pb.inputs["Emission"])
+if night: [floodlit(m, 3) for m in wide]
 def board(size, x, z, ad1, ad2=0, yaw=math.pi):
     steel("BB" + size, st, (x, .3, z), yaw); steel("LN" + size, gl, (x, .3, z), yaw)
     for s, k in ((-1, ad1), (1, ad2)):
@@ -81,6 +87,7 @@ if night: world((.012, .016, .03), 1.0)
 else:
     w = world((.5, .6, .8), 1); nt = w.node_tree; sk = nt.nodes.new("ShaderNodeTexSky"); sk.sun_elevation = math.radians(48); sk.sun_rotation = math.radians(205); sk.sun_disc = False; sk.dust_density = 2.2; b = next(x for x in nt.nodes if x.type == "BACKGROUND"); nt.links.new(sk.outputs[0], b.inputs[0]); b.inputs[1].default_value = .17; sun((-.45, -1, -.62), 3.6)
 if shot == "walk": cam((13, 5.4, bz + 34), (bx - 1, 17, bz), 62)
+elif shot == "near": cam((-1, 4.6, -44), (20, 15, bz), 60)
 else: cam((-1, 4.2, 6), (12, 13, -100), 55)
 S.view_settings.view_transform = "Filmic"; vt = S.view_settings
 os.makedirs(out, exist_ok=True); s = S; s.render.engine = "CYCLES"; s.cycles.samples = 48; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = 1280, 640; s.cycles.transparent_max_bounces = 48; s.render.threads_mode = "FIXED"; s.render.threads = 6

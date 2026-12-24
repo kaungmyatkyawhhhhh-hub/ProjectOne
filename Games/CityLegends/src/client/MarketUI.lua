@@ -203,7 +203,7 @@ local function itemModal(it: { [string]: any })
 	end
 	local net = math.floor(it.value * (1 - s.fee))
 	local deliver = it.cond == "Showroom" and not it.owned
-	local body = openModal(string.upper(carName(it.car)), condName(it.cond), 176, "cars")
+	local body = openModal(Cars.upper(carName(it.car)), condName(it.cond), 176, "cars")
 	UI.classBadgeFor(it.car, nil, { Height = 24, Position = UDim2.fromOffset(2, 8), Parent = body })
 	line(money(it.value), 24, { TextColor3 = Pack.MONEY, Position = UDim2.fromOffset(84, 0), Size = UDim2.new(1, -84, 0, 32), Parent = body })
 	local profit = it.value - it.paid
@@ -336,7 +336,7 @@ local function flipModal()
 end
 
 local function helpModal()
-	local body = openModal("CAR MARKET", "How the market works", 190, "coin")
+	local body = openModal("CAR MARKET", "How the market works", 140, "coin")
 	wrapped("• Cars trade like stocks. Prices move every " .. M.TickSeconds .. " s and jump on news.\n• Tap BUY for the asking price. Hold BUY to lowball: a cheaper deal, or the seller walks.\n• Sell to the market in Stalls (minus fees), or to a buyer's offer (no fee).\n• Requests pay a premium for a car in a condition or better.\n• Good flips raise your hype: better offers, lower fees.\n• Showroom units can be delivered to your garage.", 12.5, { Position = UDim2.fromOffset(2, 0), Size = UDim2.new(1, -4, 1, 0), TextColor3 = Pack.WHITE, Parent = body })
 end
 
@@ -361,11 +361,11 @@ local function build()
 	-- the news line
 	local y, h = 0, q(38, 19)
 	refs.live = line("LIVE", q(22, 12), { TextColor3 = DOWN, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(q(64, 34), h), Parent = page })
-	refs.newsTag = Pack.text("", q(22, 12), 0, { TextXAlignment = LEFT, Position = UDim2.fromOffset(q(70, 37), y), Size = UDim2.fromOffset(10, h), Parent = page })
+	refs.newsTag = Pack.text("", q(22, 12), 0, { TextXAlignment = LEFT, Position = UDim2.fromOffset(q(70, 37), 0), Size = UDim2.fromOffset(q(420, 210), h), Parent = page })
 	refs.newsText = line("", q(22, 12), { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, Size = UDim2.fromOffset(10, h), Parent = page })
 	local function news()
 		local x = q(70, 37) + refs.newsTag.TextBounds.X / math.max(win.scale.Scale, 0.01) + q(14, 7)
-		refs.newsText.Position = UDim2.fromOffset(x, y)
+		refs.newsText.Position = UDim2.fromOffset(x, 0)
 		refs.newsText.Size = UDim2.fromOffset(math.max(20, W - x), h)
 	end
 	refs.newsTag:GetPropertyChangedSignal("TextBounds"):Connect(news)

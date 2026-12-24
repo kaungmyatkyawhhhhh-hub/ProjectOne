@@ -172,6 +172,20 @@ do -- the ends of the roll
 	check("roll 0 = the first rarity", CrateLogic.roll(rule, none, 0) == "Rare")
 	check("roll 1 = the last rarity", CrateLogic.roll(rule, none, 1) == "Hypercar")
 end
+-- the ODDS page: "The chances are for one normal crate" (no guarantee due). Every roll from 0 to 1 in 20,000 even steps:
+-- each rarity gets exactly its share
+for _, crate in ipairs({ "Basic", "Premium" }) do
+	local rule = CrateRules.Cash[crate]
+	local none, hits, steps = {}, {}, 20000
+	for tier in pairs(rule.pity or {}) do none[tier] = 0 end
+	for i = 1, steps do
+		local name = CrateLogic.roll(rule, none, (i - 0.5) / steps)
+		hits[name] = (hits[name] or 0) + 1
+	end
+	for name, shown in pairs(rule.odds) do
+		check(crate .. " " .. name .. ": a normal crate gives the chance that is shown", math.abs((hits[name] or 0) / steps * 100 - shown) < 0.011, (hits[name] or 0) / steps * 100)
+	end
+end
 local rule = CrateRules.Cash.Premium
 local got, after = CrateLogic.roll(rule, { Legendary = 7, Hypercar = 7 }, 0)
 check("the 8th is a Legendary", got == "Legendary" and after.Legendary == 0 and after.Hypercar == 8, got)
@@ -186,6 +200,7 @@ local function simulate(crate, n)
 	local pity, count, value = {}, {}, 0
 	local gap, longest = { Legendary = 0, Hypercar = 0 }, { Legendary = 0, Hypercar = 0 }
 	local perCar = {}
+	local normal, normals = {}, 0 -- the crates with no guarantee due: the ones the ODDS page speaks of
 	local o = {
 		rule = rule, pity = pity, count = 1, pools = pools, refund = CrateRules.DupRefund,
 		have = function() return false end,
@@ -193,10 +208,18 @@ local function simulate(crate, n)
 		rnd = function() return rng:NextNumber() end,
 	}
 	for _ = 1, n do
+		local due = false
+		for tier, limit in pairs(rule.pity or {}) do
+			due = due or (o.pity[tier] or 0) + 1 >= limit
+		end
 		local out = CrateLogic.open(o)
 		o.pity = out.pity
 		local r = out.results[1]
 		count[r.r] = (count[r.r] or 0) + 1
+		if not due then
+			normals = normals + 1
+			normal[r.r] = (normal[r.r] or 0) + 1
+		end
 		perCar[r.id] = (perCar[r.id] or 0) + 1
 		value = value + byId[r.id].Price
 		for tier in pairs(gap) do
@@ -215,13 +238,11 @@ local function simulate(crate, n)
 			for _, id in ipairs(pools[name]) do
 				lo, hi = math.min(lo, perCar[id] or 0), math.max(hi, perCar[id] or 0)
 			end
-			print(string.format("  %-10s %6.2f%%  (shown %4s%%)  %2d cars, each %d to %d times", name, count[name] / n * 100, tostring(rule.odds[name]), #pools[name], lo, hi))
+			local shown, share = rule.odds[name], (normal[name] or 0) / normals * 100
+			print(string.format("  %-10s %6.2f%%  (normal crate %6.2f%%, shown %4s%%)  %2d cars, each %d to %d times", name, count[name] / n * 100, share, tostring(shown), #pools[name], lo, hi))
 			check(crate .. " " .. name .. " cars are even", hi - lo < 8 * math.sqrt(count[name] / #pools[name]), hi - lo)
-			if not rule.pity then
-				check(crate .. " " .. name .. " share", math.abs(count[name] / n * 100 - rule.odds[name]) < 50 / math.sqrt(n) * 5)
-			else
-				check(crate .. " " .. name .. " share is not below what is shown", name == "Rare" or name == "Epic" or count[name] / n * 100 > rule.odds[name] - 0.1)
-			end
+			-- (four standard deviations of a fair roll, more and less)
+			check(crate .. " " .. name .. " share of the normal crates", math.abs(share - shown) < 4 * math.sqrt(shown * (100 - shown) / normals), share)
 		end
 	end
 	print(string.format("  the car is worth %s on average = %.0f%% of the price", money(value / n), value / n / rule.price * 100))

@@ -22,7 +22,7 @@ local CollectionService = game:GetService("CollectionService")
 local InsertService = game:GetService("InsertService")
 
 -- Open Cloud ids (group 33151111), also in gems/ids.json
-local IDS = { Kit = 0, Room = 0, atlas = 0, terrazzo = 0, granite = 0, ceiling = 0 }
+local IDS = { Kit = 111161093038822, Room = 101973156573998, atlas = 118511049477048, terrazzo = 111537081171916, granite = 94158059122732, ceiling = 104552017810490 }
 
 -- Config.YangonVenues.Sites.gems, and the floor's height over it (GemShowcase FLOOR)
 local SITE = { x = 35247.03, y = 68.92, z = 18346.35, fx = 0.9772, fz = -0.2125, floor = 1.2 }
@@ -596,7 +596,7 @@ function M.check(): string
 			end
 		end
 	end
-	-- 4. walk paths for a body 6 studs wide, from the street door (1-stud steps, the parts as they stand)
+	-- 4. walk paths for a body 6 studs wide, from the street door (half-stud steps: the inner doorways are 6.7 wide)
 	for _, p in model.Solid:GetChildren() do
 		local cf = base:ToObjectSpace(p.CFrame)
 		if cf.Position.Y + p.Size.Y / 2 > 0.3 and (p.Name ~= "Lintel" and p.Name ~= "TopHall" and p.Name ~= "TopLobby") then
@@ -631,7 +631,7 @@ function M.check(): string
 	while #line > 0 do
 		local c = table.remove(line)
 		table.insert(reached, c)
-		for _, s in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+		for _, s in { { 0.5, 0 }, { -0.5, 0 }, { 0, 0.5 }, { 0, -0.5 } } do
 			local x, z = c[1] + s[1], c[2] + s[2]
 			local k = x .. "," .. z
 			if not seen[k] and math.abs(x) < 42 and z > -41 and z < 62 then

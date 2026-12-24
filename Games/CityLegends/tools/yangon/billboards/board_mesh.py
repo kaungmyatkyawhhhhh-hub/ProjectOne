@@ -81,12 +81,12 @@ def rungs(b, x0, d, side, y0, y1, step, w=.95, out=.55):
 def arm(b, ln, x, y, z0, s, reach, drop=.0):
     """a white-grey lattice arm from the top edge (z0) out to s * reach, a floodlight looking back down at the print"""
     f = V(0, 0, s); a0, a1 = V(x, y + .25, z0), V(x, y + 1.15, z0 + s * reach); c0, c1 = V(x, y + 1.15, z0), V(x, y + 1.45, z0 + s * reach)
-    b.beam(a0, a1, .16, .16, patch="cable", caps=(0, 0)); b.beam(c0, c1, .16, .16, patch="cable", caps=(0, 0)); b.beam(c0 + V(0, .1, 0), a0 - V(0, .5, 0), .2, .2, (0, 0, 1), patch="cable", caps=(1, 0))
+    b.beam(a0, a1, .18, .18, patch="cable", caps=(0, 0)); b.beam(c0, c1, .18, .18, patch="cable", caps=(0, 0)); b.beam(c0 + V(0, .1, 0), a0 - V(0, .5, 0), .3, .3, (0, 0, 1), patch="cable", caps=(1, 0))
     n = 4
     for i in range(n):
         t0, t1 = i / n, (i + 1) / n; lo, hi = a0 + (a1 - a0) * t0, c0 + (c1 - c0) * t1
-        b.beam(lo, hi, .09, .09, (1, 0, 0), patch="cable", caps=(0, 0))
-        if i < n - 1: b.beam(hi, a0 + (a1 - a0) * t1, .09, .09, (1, 0, 0), patch="cable", caps=(0, 0))
+        b.beam(lo, hi, .07, .07, (1, 0, 0), patch="cable", caps=(0, 0))
+        if i < n - 1: b.beam(hi, a0 + (a1 - a0) * t1, .07, .07, (1, 0, 0), patch="cable", caps=(0, 0))
     look = unit(V(0, -.82, -s * .57)); hx = V(1, 0, 0); c = V(x, y + 1.05, z0 + s * (reach + .35)); up = np.cross(hx, look)
     b.beam(c - look * .3, c + look * .22, 1.7, 1.15, up, patch="dark", caps=(1, 1))
     q = c + look * .28; w, h = .72, .46
@@ -140,7 +140,7 @@ def make_S():
             b.beam((lo, ya, zt + .16), (hi, yb, zt + .16), .14, .14, (0, 0, 1), row="green", caps=(0, 0))
     # two pipes hang the frame on the post, knee braces hold it up
     for y in (y0 + 1.4, y0 + 4.6):
-        b.beam((-7.8, y, zt + .62), (7.8, y, zt + .62), .42, .42, row="green"); 
+        b.beam((-7.8, y, zt + .62), (7.8, y, zt + .62), .52, .52, row="green"); 
         for sx in (-1, 1): b.beam((sx * .55, y - .25, zt + .6), (sx * .55, y - .25, .3), .2, .7, row="green", caps=(0, 0))
     for sx in (-1, 1): b.beam((sx * r * .6, y0 - 5.4, -.25), (sx * 7.2, y0 + 1.15, zt + .62), .36, .36, (0, 0, 1), row="green", caps=(0, 0))
     b.beam((-W / 2 + .5, y0 - .55, zf + .1), (W / 2 - .5, y0 - .55, zf + .1), .16, 1.1, (0, 0, 1), row="grate", full="tb", faces="tbsn")
@@ -180,3 +180,4 @@ if __name__ == "__main__":
         print(size, "steel tris", m.tris, "glass", ln.tris, "box", np.round(lo, 2), np.round(hi, 2), "shade p10 %.2f p90 %.2f" % tuple(np.percentile(col, [10, 90])))
     np.savez(os.path.join(HERE, "model/boards.npz"), **npz); json.dump(info, open(os.path.join(HERE, "model/boards.json"), "w"))
     p = os.path.join(G, "imports/billboards/billboards.glb"); i = write_glb(p, out); print(check_glb(p, i), os.path.getsize(p) // 1024, "KB"); print([n for n, _ in out])
+    for k in "LS": write_glb(os.path.join(HERE, f"model/billboard_{k}.glb"), [q for q in out if q[0][3] == k])   # one a size, for model_gate.py
