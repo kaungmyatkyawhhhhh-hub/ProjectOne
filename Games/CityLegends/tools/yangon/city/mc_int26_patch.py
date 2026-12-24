@@ -118,19 +118,33 @@ def geo():
             items.append([grp, tuple(W(p, y0) for p in t), (rgb,) * 3, uv])
     items = [it for it in items if fn(it[1])[1] > 1e-5]
     # ---- the flicker rule: new faces against each other and against what stays, nudged along their normal if needed
-    box = lambda t: (min(p[0] for p in t), min(p[2] for p in t), max(p[0] for p in t), max(p[2] for p in t))
-    lo = [min(box(it[1])[k] for it in items) - 3 for k in (0, 1)]
-    hi = [max(box(it[1])[k] for it in items) + 3 for k in (2, 3)]
-    ymax = max(p[1] for it in items for p in it[1]) + 3
     G26 = I.GROUPS26
-    fixed = []
+
+    def cells(t, c=2.0):
+        """The 2-stud cells of a triangle's box, or None for a very big one."""
+        r = [(math.floor(min(p[k] for p in t) / c - 0.05), math.floor(max(p[k] for p in t) / c + 0.05)) for k in range(3)]
+        if (r[0][1] - r[0][0] + 1) * (r[1][1] - r[1][0] + 1) * (r[2][1] - r[2][0] + 1) > 4000:
+            return None
+        return [(x, y, z) for x in range(r[0][0], r[0][1] + 1) for y in range(r[1][0], r[1][1] + 1) for z in range(r[2][0], r[2][1] + 1)]
+    near = set()
+    for it in items:
+        near.update(cells(it[1]) or ())
+    for ts in added.values():
+        for t in ts:
+            near.update(cells(t) or ())
+    ext = [(min(c[k] for c in near) * 2.0 - 2, max(c[k] for c in near) * 2.0 + 4) for k in range(3)]
+    fixed, occl = [], []
     for grp, ts in TN.items():
         if grp in G26:
             continue
         for t in ts:
-            b = box(t)
-            if b[2] > lo[0] and b[0] < hi[0] and b[3] > lo[1] and b[1] < hi[1] and min(p[1] for p in t) < ymax:
+            if any(max(p[k] for p in t) < ext[k][0] or min(p[k] for p in t) > ext[k][1] for k in range(3)):
+                continue
+            occl.append((t, grp))
+            c = cells(t)
+            if c is None or any(q in near for q in c):
                 fixed.append((t, "old:" + grp))
+    print("new", len(items), "old faces near them", len(fixed), "of", len(occl), flush=True)
     aset = {t for ts in added.values() for t in ts}
     for rnd in range(6):
         cur = [(tuple(it[1]), it[0]) for it in items] + fixed
@@ -148,7 +162,7 @@ def geo():
             print("flicker pairs before the nudge:", len(bad))
             for k, v in sorted(pairs.items(), key=lambda kv: -kv[1][1])[:40]:
                 print("   ", k, v[0], round(v[1], 2), v[2])
-        print("round", rnd, "pairs", len(bad))
+        print("round", rnd, "pairs", len(bad), flush=True)
         if not bad:
             break
         done = set()
@@ -160,7 +174,6 @@ def geo():
             done.add(m_)
             n = fn(cur[m_][0])[0]
             items[m_][1] = tuple(tuple(p[k] + n[k] * 0.07 for k in range(3)) for p in items[m_][1])
-    occl = [t for t, _ in fixed]
     # ---- collision and lights
     rnd3 = lambda b: tuple(round(v, 3) for v in b)
     ko, kn = {rnd3(b) for b in old.COLL}, {rnd3(b) for b in new.COLL}
@@ -174,7 +187,7 @@ def geo():
     L = lambda ms: {(d["kind"], W(d["p"], y0)) for d in ms.LIGHTS if not d.get("ground")}
     lo_, ln_ = L(old), L(new)
     texts = [dict(t, p=W(t["p"], y0), n=[t["n"][0], -t["n"][1]]) for t in I.TEXTS]
-    data = {"items": items, "occl": occl, "fixed": [k[4:] for _, k in fixed], "removed": removed, "added": added,
+    data = {"items": items, "occl": [t for t, _ in occl], "fixed": [g for _, g in occl], "removed": removed, "added": added,
             "drop": drop, "add": addc, "lights_drop": sorted(lo_ - ln_), "lights_add": sorted(ln_ - lo_), "texts": texts, "y0": y0,
             "groups": {k: list(v) for k, v in G26.items()}}
     json.dump(data, open(os.path.join(WORK, "scene.json"), "w"))

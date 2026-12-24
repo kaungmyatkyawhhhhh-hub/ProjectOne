@@ -527,7 +527,8 @@ local function update(dt: number)
 		-- the police zone: a unit that catches up rings you in; out of it in time or busted
 		zoneCooldown = math.max(0, zoneCooldown - dt)
 		if not zone then
-			if zoneCooldown <= 0 and closest < P.ZoneTrigger and nearSees then
+			-- (24 Dec) only when you are slow or stopped: at speed you were out of it in a second, again and again
+			if zoneCooldown <= 0 and closest < P.ZoneTrigger and nearSees and tVel.Magnitude < Config.mphToSps(P.ZoneMph) then
 				zone = { center = tPos, left = P.ZoneSeconds }
 				showZone(tPos)
 				Audio.play("CameraFlash", 0.4)

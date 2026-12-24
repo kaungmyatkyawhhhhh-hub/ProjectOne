@@ -548,6 +548,7 @@ Config.Police = {
 	-- text and there will be a zone near the player. if they dont get out of the zone in 10 seconds
 	-- then they get caught"
 	ZoneTrigger = 90, -- a chasing police car this close (and in sight) throws a zone round you
+	ZoneMph = 40, -- ...when you go slower than this
 	ZoneRadius = 70, -- the zone's size (studs from where you were)
 	ZoneSeconds = 10, -- out of it in time or you're caught
 	ZoneCooldown = 5, -- after you get out, this long before the next one

@@ -2033,8 +2033,10 @@ function Traffic.update(dt: number)
 				local along = rel:Dot(npc.fwd)
 				if rel.Magnitude < 120 then
 					target = math.min(target, math.max(0, copGoal.vel:Dot(npc.fwd) + (along - 14) * 0.9))
-				elseif along < -40 and not npc.wantU then
-					npc.wantU = RACE.UTurnTry
+				elseif along < -40 and not npc.wantU and now - ((npc :: any).uTried or 0) > 15 then
+					-- (one try, then it drives on at speed: at a median it crawled at U-turn pace for good)
+					npc.wantU = RACE.UTurnTry;
+					(npc :: any).uTried = now
 				elseif along > 0 then
 					npc.wantU = nil
 				end
@@ -2435,12 +2437,22 @@ end
 -- toward `goal`, pass red lights and never touch anyone (all the racers' no-touch rules hold). Call it a few times a
 -- second; count 0 sends them away (gone once out of sight). Returns the live ones.
 local cops: { Npc } = {}
-local function copSpot(goal: Vector3, ignore: Npc?): (CityLayout.Segment?, number)
-	local seg, s = findSpot(goal, 260, 480, ignore, true, false)
-	if not seg and #highwayLanes > 0 then
-		seg, s = findSpot(goal, 260, 480, ignore, true, true)
+-- (out of your view, on a lane that runs toward you, best of all behind you and going your way)
+local function copSpot(goal: Vector3, vel: Vector3, ignore: Npc?): (CityLayout.Segment?, number)
+	local best, bestS, bestK = nil, 0, -math.huge
+	local way = if vel.Magnitude > 8 then vel.Unit else Vector3.zero
+	for i = 1, 14 do
+		local seg, s = findSpot(goal, 170, 340, ignore, true, #highwayLanes > 0 and i % 3 == 0)
+		if seg then
+			local pos, fwd = CityLayout.sample(seg, s)
+			local to = (goal - pos) * Vector3.new(1, 0, 1)
+			local k = (if to.Magnitude > 1 then fwd:Dot(to.Unit) else 0) + 0.7 * fwd:Dot(way) - math.abs(goal.Y - pos.Y) / 20
+			if k > bestK then
+				best, bestS, bestK = seg, s, k
+			end
+		end
 	end
-	return seg, s
+	return best, bestS
 end
 function Traffic.setPolice(count: number, goal: Vector3?, vel: Vector3?, topSps: number?): { Npc }
 	local cam = workspace.CurrentCamera
@@ -2462,18 +2474,21 @@ function Traffic.setPolice(count: number, goal: Vector3?, vel: Vector3?, topSps:
 		elseif i <= count and goal then
 			npc.racer = topSps
 			npc.maxSpeed = topSps or npc.maxSpeed
-			-- lost you (far off, or stuck at a dead end): it comes round another corner
-			if (away > 750 or npc.deadEnd or npc.held > 8) and not seen then
-				local seg, s = copSpot(goal, npc)
+			-- lost you (far off, going the wrong way, or stuck at a dead end): it comes round another corner, 12 s after the
+			-- last time at the earliest (a fast getaway shakes it off)
+			local wrongWay = away > 200 and npc.fwd:Dot(goal - npc.pos) < 0
+			if (away > 420 or npc.deadEnd or wrongWay) and not seen and os.clock() - ((npc :: any).placedAt or 0) > 12 then
+				local seg, s = copSpot(goal, vel or Vector3.zero, npc)
 				if seg then
 					placeNpc(npc, seg, s)
-					npc.speed = npc.maxSpeed * 0.5
+					npc.speed = math.min(npc.maxSpeed, math.max(npc.maxSpeed * 0.5, (vel or Vector3.zero).Magnitude));
+					(npc :: any).placedAt = os.clock()
 				end
 			end
 		end
 	end
 	if running and folder and goal and #cops < count then
-		local seg, s = copSpot(goal, nil)
+		local seg, s = copSpot(goal, vel or Vector3.zero, nil)
 		local model = if seg then TrafficBodies.buildPolice(rng) else nil
 		local npc = if model then addNpc(model, seg :: any, s, false) else nil
 		if npc then
@@ -2482,6 +2497,8 @@ function Traffic.setPolice(count: number, goal: Vector3?, vel: Vector3?, topSps:
 			npc.maxSpeed = topSps or npc.maxSpeed
 			npc.plan = nil
 			npc.nextSeg = raceNext(npc, npc.seg)
+			npc.speed = math.min(npc.maxSpeed, math.max(npc.maxSpeed * 0.5, (vel or Vector3.zero).Magnitude));
+			(npc :: any).placedAt = os.clock()
 			table.insert(cops, npc)
 		end
 	end
