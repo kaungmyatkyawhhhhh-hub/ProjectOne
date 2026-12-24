@@ -5,7 +5,7 @@
 	  * what the car's health does: Driving.setCare when it changes
 	  * what only this game can see goes to the server every two seconds (Driving.takeReport)
 	  * the action pill: SERVICE in the bay, FUEL at a pump, ROADSIDE HELP when the tank is dry
-	  * the screens for those three, in the game's own style (UI.kit)
+	  * the screens for those three: windows of PackKit, one card per part of the car, one green button
 ]]
 
 local Players = game:GetService("Players")
@@ -14,18 +14,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local CarCare = require(Shared:WaitForChild("CarCare"))
+local Strings = require(Shared:WaitForChild("Strings"))
 
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local DashGauges = require(script.Parent:WaitForChild("DashGauges"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
-local kit = UI.kit
-local new, button = kit.new, kit.button
+local new = Pack.new
 local GREY = Color3.fromRGB(196, 201, 207)
 local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local money = CarCare.money
@@ -88,21 +89,43 @@ local function close()
 	Driving.inputEnabled = true
 end
 
-local function sheet(w: number, h: number, titleText: string, subText: string, icon: string): (Frame, TextLabel)
+-- the sizes are the phone's px; a PC draws them 1.85 times as big
+local function q(n: number): number
+	return if Pack.phone then n else math.floor(n * 1.85 + 0.5)
+end
+
+-- one line of the kit's letters in the box x, y, w, h, smaller instead of cut
+local function line(parent: Instance, words: string, size: number, x: number, y: number, w: number, h: number, props: { [string]: any }?): any
+	local t = Pack.text(words, size, 0, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+	for k, v in props or {} do
+		t[k] = v
+	end
+	Pack.fitLine(t, function()
+		return Pack.textSize(size)
+	end, if Pack.phone then 9.5 else 14)
+	return t
+end
+
+-- a window of the kit with your money at the right of its bar; w, h (phone px): a smaller one than the shop's
+local function window(titleText: string, icon: string, cash: number, w: number?, h: number?): any
 	close()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CareScreen"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 40
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
 	sg = gui
 	UI.modalOpen = true
 	Driving.inputEnabled = false
-	-- (24 Dec) the menu's window round the same card
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local win = Pack.sheet(gui, titleText, subText, w, h, 70, close, { Accent = "grey", Icon = icon })
-	local card, sub = win.card, win.sub
+	local win = Pack.open(gui, titleText, function()
+		Audio.click()
+		close()
+	end, if w and h then { w = q(w), h = q(h) } else nil, { Accent = "grey", Icon = icon })
+	local barH = win.bar.Size.Y.Offset
+	local right = math.floor(barH * 1.24)
+	win.cash = line(win.frame, money(cash), q(18), 0, 0, math.min(win.frame.Size.X.Offset - win.free - right, q(180)), barH - q(2), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, 0) })
 	local keys: RBXScriptConnection
 	keys = game:GetService("UserInputService").InputBegan:Connect(function(input)
 		if sg ~= gui then
@@ -112,92 +135,118 @@ local function sheet(w: number, h: number, titleText: string, subText: string, i
 			close()
 		end
 	end)
-	return card, sub
+	return win
 end
 
--- one line of the kit's letters, smaller instead of cut
-local function line(words: string, size: number, props: { [string]: any }): any
-	local t = Pack.text(words, size, 0, props)
-	Pack.fitLine(t, function()
-		return Pack.textSize(size)
-	end, 9)
-	return t
+-- a button of two lines from one of the texts that end in a price ("OIL SERVICE   %s"). kind: "gold" (the green one), "dark", "off"
+local function payButton(parent: Instance, x: number, y: number, w: number, h: number, size: number, kind: string, key: string, price: string, press: (any) -> ()): any
+	local words = Strings.get(key, price)
+	local big, small = string.match(words, "^(.-)   +(.+)$")
+	return MarketKit.button(parent, x, y, w, h, { fb = size }, kind, big or words, small or "", press)
 end
 
--- a name, a number and the kit's bar: green, amber under 60 %, red under 30 %
-local function meter(parent: Instance, y: number, name: string, share: number, right: string?)
-	share = math.clamp(share, 0, 1)
-	local color = if share < 0.3 then "red" elseif share < 0.6 then "gold" else "green"
-	line(name, 13, { TextXAlignment = LEFT, Position = UDim2.fromOffset(0, y), Size = UDim2.new(0.45, 0, 0, 19), Parent = parent })
-	line(right or (math.floor(share * 100 + 0.5) .. "%"), 12.5, { TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.new(0.53, 0, 0, 19), Parent = parent })
-	local _, fill = Pack.bar({ Accent = color, Position = UDim2.fromOffset(2, y + 21), Size = UDim2.new(1, -4, 0, 9), Parent = parent }, 2.5)
+-- white, orange under 60 %, red under 30 %
+local function health(share: number): string
+	return if share < 0.3 then "red" elseif share < 0.6 then "orange" else "grey"
+end
+local function bar(parent: Instance, x: number, y: number, w: number, h: number, share: number): any
+	local _, fill = Pack.bar({ Accent = health(share), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = parent })
+	fill.ZIndex = 3
 	Pack.fill(fill, share)
+	return fill
 end
-
-local JOBS = { { "oil", "OIL SERVICE" }, { "engine", "ENGINE REPAIR" }, { "tyres", "NEW TYRES" }, { "brakes", "BRAKES" }, { "body", "BODY REPAIR" } }
 
 local openService: () -> ()
 
-local function drawService(st: any)
-	local card, sub = sheet(660, 382, S.Name, st.name .. "  ·  " .. CarCare.milesText(st.miles), "engine")
-	sub.Text = st.name .. "  ·  " .. CarCare.milesText(st.miles) .. "  ·  You have " .. money(st.cash)
-	local left = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(0.5, -34, 1, -86), Parent = card })
-	meter(left, 0, "Engine", st.e / 100)
-	meter(left, 40, "Service", st.oil, if st.due >= 0 then "due in " .. st.due .. " mi" else "overdue " .. -st.due .. " mi")
-	meter(left, 80, "Tyres", st.t / 100)
-	meter(left, 120, "Brakes", st.b / 100)
-	meter(left, 160, "Body", st.h / 100, if st.marks > 0 then st.marks .. " marks" else nil)
+-- the bay: a card for every part (its picture, how good it is, its price), the whole service under them
+local function showService(win: any, st: any)
+	local page = win.page
+	page:ClearAllChildren()
+	win.cash.Text = money(st.cash)
+	local W, H = win.w, win.h
+	local gap = q(8)
+	local fullH, footH, topH = q(46), q(18), q(20)
+	line(page, st.name .. "  ·  " .. CarCare.milesText(st.miles), q(13), 0, 0, W * 0.56, topH - q(3), { TextXAlignment = LEFT })
 	local last = st.book[1]
-	line(if last then string.format("Service book: %s at %s", string.lower(last.k), CarCare.milesText(last.m)) else "Service book: empty", 12.5, { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(0, 206), Size = UDim2.new(1, 0, 0, 18), Parent = left })
-	Pack.text(st.breakdown, 11.5, 0, { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Position = UDim2.fromOffset(0, 227), Size = UDim2.new(1, 0, 0, 40), Parent = left })
-	local right = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 70), Size = UDim2.new(0.5, -14, 1, -86), Parent = card })
+	line(page, if last then Strings.get("care.book", last.k, CarCare.milesText(last.m)) else Strings.get("care.bookEmpty"), q(11.5), W * 0.58, 0, W * 0.42, topH - q(3), { TextColor3 = GREY, TextXAlignment = RIGHT })
 	local busy = false
-	local function row(y: number, id: string, name: string, price: number, color: Color3)
-		local free = id == "oil" and st.freeService
-		local b = button(name .. "   " .. (if price <= 0 then "OK" elseif free then "FREE" else money(price)), color, { Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 42), TextSize = 15, Parent = right })
-		if price <= 0 then
-			b.TextColor3 = Theme.SubText
-			b.AutoButtonColor = false
+	local function buy(out: any, id: string, name: string, price: number, free: boolean)
+		if busy then
 			return
 		end
-		b.Activated:Connect(function()
-			if busy then
-				return
+		if not free and price > st.cash then
+			UI.toast("Not enough cash", Theme.Warning)
+			return
+		end
+		busy = true
+		out.set(nil, Strings.get("care.onLift"), "")
+		local res = ask("service", id)
+		busy = false
+		if res and res.ok then
+			Audio.click()
+			UI.toast(name .. " done" .. (if res.paid and res.paid > 0 then ": " .. money(res.paid) else ""))
+			if win.frame.Parent and sg then
+				showService(win, res)
 			end
-			if not free and price > st.cash then
-				UI.toast("Not enough cash", Theme.Warning)
-				return
+		else
+			UI.toast((res and res.message) or "Try again", Theme.Warning)
+			if sg then
+				openService()
 			end
-			busy = true
-			b.Text = "ON THE LIFT..."
-			local res = ask("service", id)
-			busy = false
-			if res and res.ok then
-				Audio.click()
-				UI.toast(name .. " done" .. (if res.paid and res.paid > 0 then ": " .. money(res.paid) else ""))
-				if sg then
-					drawService(res)
-				end
-			else
-				UI.toast((res and res.message) or "Try again", Theme.Warning)
-				if sg then
-					openService()
-				end
-			end
-		end)
+		end
 	end
-	local y = 0
-	for _, job in JOBS do
-		row(y, job[1], job[2], st.prices[job[1]], Theme.PanelLight)
-		y += 48
+	local cardW = math.floor((W - 4 * gap) / 5)
+	local cardH = H - topH - fullH - footH - gap - q(4)
+	local pic, pad = q(52), q(8)
+	for i, part in
+		{
+			{ "oil", "oil", "Oil", "OIL SERVICE", st.oil, if st.due >= 0 then Strings.get("care.dueIn", string.sub(money(st.due), 2)) else Strings.get("care.overdue", string.sub(money(-st.due), 2)) },
+			{ "engine", "block", "Engine", "ENGINE REPAIR", st.e / 100 },
+			{ "tyres", "tyre", "Tyres", "NEW TYRES", st.t / 100 },
+			{ "brakes", "brake", "Brakes", "BRAKES", st.b / 100 },
+			{ "body", "bonnet", "Body", "BODY REPAIR", st.h / 100, if st.marks > 0 then Strings.get("care.marks", st.marks) else nil },
+		} :: { any }
+	do
+		local id, art, name, job = part[1], part[2], part[3], part[4]
+		local share = math.clamp(part[5], 0, 1)
+		local card = Pack.card(Pack.LOOK.grey, { Name = id, Position = UDim2.fromOffset((i - 1) * (cardW + gap), topH), Size = UDim2.fromOffset(cardW, cardH), Parent = page })
+		local btnH = q(50)
+		local free = cardH - btnH - pad -- (over the button: the picture, the name, the state, its bar)
+		local y = math.floor((free - pic - q(52)) / 2)
+		MarketKit.partPicture(card, art, (cardW - pic) / 2, y, pic, pic, Pack.WHITE)
+		line(card, name, q(15), pad, y + pic + q(2), cardW - 2 * pad, q(19), { FontFace = Pack.FONT })
+		line(card, part[6] or (math.floor(share * 100 + 0.5) .. "%"), q(12), pad, y + pic + q(21), cardW - 2 * pad, q(16), { TextColor3 = GREY })
+		bar(card, q(12), y + pic + q(41), cardW - q(24), q(8), share)
+		local price = st.prices[id]
+		if price <= 0 then
+			-- (nothing to do: no button)
+			local ok = new("Frame", { Name = "Fine", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, free), Size = UDim2.fromOffset(cardW, btnH), ZIndex = 3, Parent = card })
+			Pack.icon("check", q(20), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Pack.MONEY, ZIndex = 3, Parent = ok })
+		else
+			local gift = id == "oil" and st.freeService
+			payButton(card, pad, free, cardW - 2 * pad, btnH, q(13.5), if gift or price <= st.cash then "dark" else "off", "care." .. id .. "P", if gift then Strings.get("common.free") else money(price), function(out)
+				buy(out, id, job, price, gift)
+			end)
+		end
 	end
-	row(y + 4, "full", "FULL SERVICE", st.prices.full, Theme.Money) -- (24 Dec: the one green button)
+	-- all of it at once: the one green button. (The first oil service is free, in here too: the server takes it off)
+	local full = if st.prices.full > 0 and st.freeService then math.max(st.prices.full - st.prices.oil, 0) else st.prices.full
+	local todo = st.prices.full > 0
+	local all = payButton(page, 0, H - footH - q(4) - fullH, W, fullH, q(17), if todo and full <= st.cash then "gold" else "off", "care.fullP", if not todo then "OK" elseif full <= 0 then Strings.get("common.free") else money(full), function(out)
+		if todo then
+			buy(out, "full", "FULL SERVICE", full, false)
+		end
+	end)
+	if todo and full <= st.cash then
+		Pack.shine(all.b)
+	end
+	line(page, st.breakdown, q(11.5), 0, H - footH, W, footH, { TextColor3 = GREY })
 end
 
 openService = function()
 	local st = ask("state")
 	if st and st.ok then
-		drawService(st)
+		showService(window(S.Name, "hammer", st.cash), st)
 	else
 		UI.toast((st and st.message) or "Try again", Theme.Warning)
 	end
@@ -205,20 +254,28 @@ end
 
 local function drawFuel(st: any)
 	local unit = if st.electric then "kWh" else "L"
-	local have = math.floor(st.f * st.tank + 0.5)
-	local card = sheet(460, 274, if st.electric then "CHARGER" else "FUEL STATION", st.name, if st.electric then "bolt" else "fuel")
-	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(1, -40, 1, -86), Parent = card })
-	meter(body, 0, if st.electric then "Battery" else "Tank", st.f, string.format("%d / %d %s", have, st.tank, unit))
-	local price = if st.freeFill then "FREE" else money(st.fill)
-	local fill = button((if st.electric then "CHARGE   " else "FILL UP   ") .. (if st.fill <= 0 then "FULL" else price), if st.fill <= 0 then Theme.PanelLight else Theme.Money, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 48), TextSize = 18, Parent = body })
+	local win = window(Strings.get(if st.electric then "care.stationEv" else "care.station"), if st.electric then "bolt" else "fuel", st.cash, 480, 282)
+	local page, W = win.page, win.w
+	local full = st.fill <= 0
+	line(page, st.name, q(15), 0, 0, W * 0.62, q(20), { FontFace = Pack.FONT, TextXAlignment = LEFT })
+	local have = line(page, "", q(15), W * 0.64, 0, W * 0.36, q(20), { TextXAlignment = RIGHT })
+	local function say(share: number)
+		have.Text = string.format("%d / %d %s", math.floor(share * st.tank + 0.5), st.tank, unit)
+	end
+	say(st.f)
+	local level = bar(page, q(1), q(26), W - q(2), q(16), math.clamp(st.f, 0, 1))
 	local busy = false
+	local fill: any = nil
 	local function pay(dollars: number?)
-		if busy or st.fill <= 0 then
+		if busy or full then
 			return
 		end
 		busy = true
 		local seconds = if st.electric then F.ChargeSeconds else F.FillSeconds
-		fill.Text = if st.electric then "CHARGING..." else "FILLING..."
+		fill.set("off", Strings.get(if st.electric then "care.charging" else "care.filling"), "")
+		-- (the tank fills while you wait: all of it, or what the money buys)
+		local to = st.f + (1 - st.f) * (if dollars then math.min(dollars / st.fill, 1) else 1)
+		Pack.fill(level, to, seconds)
 		task.wait(seconds)
 		local res = ask("fill", dollars)
 		busy = false
@@ -231,25 +288,33 @@ local function drawFuel(st: any)
 			close()
 		end
 	end
-	fill.Activated:Connect(function()
-		pay(nil)
-	end)
-	local half = UDim2.new(0.5, -5, 0, 40)
-	local add20 = button("ADD $20", Theme.PanelLight, { Position = UDim2.fromOffset(0, 100), Size = half, TextSize = 15, Parent = body })
-	local add50 = button("ADD $50", Theme.PanelLight, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 100), Size = half, TextSize = 15, Parent = body })
-	add20.Activated:Connect(function()
-		pay(20)
-	end)
-	add50.Activated:Connect(function()
-		pay(50)
-	end)
-	local wash = button("CAR WASH   " .. money(S.Wash), Theme.PanelLight, { Position = UDim2.fromOffset(0, 148), Size = UDim2.new(1, 0, 0, 40), TextSize = 15, Parent = body })
-	wash.Activated:Connect(function()
+	local gap = q(8)
+	local y, h = q(52), q(54)
+	if full then
+		fill = MarketKit.button(page, 0, y, W, h, { fb = q(18) }, "off", Strings.get("care.fullTank"), "", function() end)
+	else
+		fill = payButton(page, 0, y, W, h, q(18), if st.freeFill or st.fill <= st.cash then "gold" else "off", if st.electric then "care.charge" else "care.fillUp", if st.freeFill then Strings.get("common.free") else money(st.fill), function()
+			pay(nil)
+		end)
+		if st.freeFill or st.fill <= st.cash then
+			Pack.shine(fill.b)
+		end
+	end
+	y += h + gap
+	h = q(46)
+	local half = math.floor((W - gap) / 2)
+	for i, dollars in { 20, 50 } do
+		MarketKit.button(page, (i - 1) * (half + gap), y, half, h, { fb = q(15) }, if full or dollars > st.cash then "off" else "dark", Strings.get("care.add" .. dollars), "", function()
+			pay(dollars)
+		end)
+	end
+	y += h + gap
+	payButton(page, 0, y, W, h, q(15), if S.Wash <= st.cash then "dark" else "off", "care.wash", money(S.Wash), function(out)
 		if busy then
 			return
 		end
 		busy = true
-		wash.Text = "WASHING..."
+		out.set("off", Strings.get("care.washing"), "")
 		task.wait(2.5)
 		local res = ask("wash")
 		busy = false
@@ -259,16 +324,16 @@ local function drawFuel(st: any)
 end
 
 local function drawRoadside(st: any)
-	local card = sheet(460, 196, "ROADSIDE HELP", if st.electric then "The battery is empty" else "Out of fuel", if st.electric then "bolt" else "fuel")
-	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -92), Parent = card })
-	local can = button((if st.electric then "A QUICK CHARGE   " else "FUEL CAN   ") .. money(F.CanPrice), Theme.Money, { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, Parent = body })
-	local tow = button("TOW TO THE NEAREST STATION   " .. money(F.TowPrice), Theme.PanelLight, { Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 48), TextSize = 15, Parent = body })
-	can.Activated:Connect(function()
+	local win = window(Strings.get("care.roadside"), if st.electric then "bolt" else "fuel", st.cash, 480, 214)
+	local page, W = win.page, win.w
+	line(page, Strings.get(if st.electric then "care.batteryEmpty" else "care.outOfFuel"), q(15), 0, 0, W, q(22), { FontFace = Pack.FONT })
+	local h = q(56)
+	payButton(page, 0, q(30), W, h, q(18), if F.CanPrice <= st.cash then "gold" else "off", if st.electric then "care.quickCharge" else "care.fuelCan", money(F.CanPrice), function()
 		local res = ask("roadside", "can")
 		close()
 		UI.toast(if res and res.ok then "Enough to reach a station" else (res and res.message) or "Try again")
 	end)
-	tow.Activated:Connect(function()
+	payButton(page, 0, q(30) + h + q(8), W, h, q(15), if F.TowPrice <= st.cash then "dark" else "off", "care.towP", money(F.TowPrice), function()
 		local res = ask("roadside", "tow")
 		close()
 		UI.toast(if res and res.ok then "Towed to the station" else (res and res.message) or "Try again")

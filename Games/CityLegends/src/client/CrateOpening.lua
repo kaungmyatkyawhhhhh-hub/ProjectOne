@@ -42,15 +42,16 @@ local new, tween = UI.kit.new, UI.kit.tween
 local CrateOpening = {}
 
 -- seconds: lead (out of the dark), drop (it falls), knocks (from inside), dark (quiet), swing (the doors), hold (the car
--- alone, before the buttons). flash = how full the one flash is. lamps = its headlights come on in the dark
+-- alone, before the buttons). flash = how full the one flash is. lamps = its headlights come on in the dark. glints = light
+-- that catches the paint, one after the other. paper = strips of paper fly up beside the car
 local TIER = {
 	Common = { lead = 0.3, drop = 0, knocks = 0, dark = 0.25, swing = 0.5, hold = 1, flash = 0.22, sparks = 0 },
 	Uncommon = { lead = 0.2, drop = 0.3, knocks = 1, dark = 0.3, swing = 0.5, hold = 1.1, flash = 0.3, sparks = 0 },
 	Rare = { lead = 0.2, drop = 0.35, knocks = 1, dark = 0.4, swing = 0.55, hold = 1.3, flash = 0.42, sparks = 8 },
-	Epic = { lead = 0.2, drop = 0.4, knocks = 2, dark = 0.5, swing = 0.6, hold = 1.5, flash = 0.52, sparks = 12 },
-	Legendary = { lead = 0.25, drop = 0.45, knocks = 2, dark = 0.6, swing = 0.7, hold = 1.8, flash = 0.64, sparks = 20 },
-	Mythic = { lead = 0.3, drop = 0.5, knocks = 3, dark = 0.75, swing = 0.75, hold = 1.9, flash = 0.72, sparks = 20 },
-	Hypercar = { lead = 0.3, drop = 0.5, knocks = 3, dark = 1.3, swing = 0.9, hold = 2, flash = 0.8, sparks = 24, lamps = true },
+	Epic = { lead = 0.2, drop = 0.4, knocks = 2, dark = 0.5, swing = 0.6, hold = 1.5, flash = 0.52, sparks = 12, glints = 3 },
+	Legendary = { lead = 0.25, drop = 0.45, knocks = 2, dark = 0.6, swing = 0.7, hold = 1.8, flash = 0.64, sparks = 20, glints = 4, paper = true },
+	Mythic = { lead = 0.3, drop = 0.5, knocks = 3, dark = 0.75, swing = 0.75, hold = 1.9, flash = 0.72, sparks = 20, glints = 4, paper = true },
+	Hypercar = { lead = 0.3, drop = 0.5, knocks = 3, dark = 1.3, swing = 0.9, hold = 2, flash = 0.8, sparks = 24, lamps = true, glints = 5, paper = true },
 }
 local KNOCK = 0.2
 local OPEN = 106 -- degrees: the doors, all the way
@@ -62,6 +63,16 @@ local READ = 0.6 -- OK, SHOW ON MAP and Escape do nothing for this long after th
 local EDGE = 20 -- px between the edge of the safe screen and any word or button (a chosen button's white ring needs 5)
 local NOTES = { 1, 1.189, 1.335, 1.498, 1.782 } -- the cards of OPEN 5: rising notes
 CrateOpening.TIER = TIER
+-- a glint: where on the car (of half its width, its height, half its length), on the sides the camera sees
+local GLINTS = { Vector3.new(0.74, 0.5, 0.93), Vector3.new(0.42, 0.97, -0.1), Vector3.new(-0.6, 0.42, 0.97), Vector3.new(1, 0.68, 0.24), Vector3.new(0.96, 0.6, -0.72) }
+local GLINT = 0.5 -- seconds each; GLINT_GAP between two: never more than three in a second
+local GLINT_GAP = 0.35
+-- the paper (the numbers of colours, the size that grows and goes again and the picture: a bought VFX pack's confetti).
+-- It is thrown up at both sides of the car's tail, turns over, floats, and is gone before the buttons come
+local PAPER = "rbxassetid://120290933969332"
+local PAPERS = { { K.hex("#c8443c"), 10 }, { K.hex("#3f74c4"), 10 }, { K.hex("#e2b84a"), 10 }, { K.hex("#4d9c5b"), 5 }, { K.hex("#8a5fc0"), 3 } }
+local PAPER_SIZE = 0.62 -- studs
+local FALL, DRAG = 16, 2 -- paper: studs / s2 down, and the air (it sinks at 8 studs / s)
 
 local HIGH = 3800 -- the stage's floor (the dealer's room is at 3000, the workshop's at 3400)
 local FOV = 30
@@ -172,7 +183,7 @@ function CrateOpening.preload()
 				wetState = "ready" -- (also after a miss: Roblox asks for them again when it draws them)
 			end
 		end)
-		load({ CrateArt.sky.up, CrateArt.sky.side, CrateArt.sky.down }, function() end)
+		load({ CrateArt.sky.up, CrateArt.sky.side, CrateArt.sky.down, PAPER }, function() end)
 	end
 	local kit = kitThere()
 	if kitState == "none" and kit then
@@ -298,9 +309,9 @@ end
 -- "NEW" or the money back, for one result
 local function outcome(r)
 	if r.new then
-		return S.get("crate.new"), K.GREEN
+		return S.get("crate.new"), K.WHITE
 	end
-	return S.get("crate.back", K.money(r.back)), K.GOLD_TEXT
+	return S.get("crate.back", K.money(r.back)), K.GREEN
 end
 
 -- returns land(t): the words and the cards, `t` seconds after the reveal
@@ -318,15 +329,15 @@ local function words(page, v, W, H, edge, list, best)
 	local hold = new("Frame", { Name = "Name", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(left, foot - v.fs * 1.9 - v.fn * 1.05), Size = UDim2.fromOffset(wide, v.fn * 2.1), ZIndex = 12, Parent = page })
 	local grow = new("UIScale", { Parent = hold })
 	K.text(hold, Cars.get(car.id).Name, v.fn * 1.7, 0, 0, wide, v.fn * 2.1, { FontFace = K.HEAVY })
-	local says, color = S.get("crate.waits"), K.GREEN
+	local says = S.get("crate.waits")
 	if many then
 		says = "" -- (its card says it)
 	elseif not car.new then
-		says, color = S.get("crate.haveIt", K.money(car.back)), K.GOLD_TEXT
+		says = S.get("crate.haveIt", '<font color="#' .. K.GREEN:ToHex() .. '">' .. K.money(car.back) .. "</font>")
 	elseif not car.waits then
 		says = S.get("crate.picked", Cars.get(car.id).Name)
 	end
-	local line = K.text(page, says, v.fs * 1.3, left, foot - v.fs * 1.9, wide, v.fs * 1.9, { Name = "Line", TextColor3 = color, FontFace = K.HEAVY, ZIndex = 12 })
+	local line = K.text(page, says, v.fs * 1.3, left, foot - v.fs * 1.9, wide, v.fs * 1.9, { Name = "Line", RichText = true, FontFace = K.HEAVY, ZIndex = 12 })
 
 	local cards = {}
 	if many then
@@ -447,7 +458,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local camera = workspace.CurrentCamera
 	local origin, folder, parts, lights, wet, ground = nil, nil, nil, nil, nil, nil
 	local glass, shade, cover = nil, nil, nil
-	local seam, burst, flash, dust, lamps, sparks = nil, nil, nil, {}, {}, {}
+	local seam, burst, flash, dust, lamps, sparks, glints, papers = nil, nil, nil, {}, {}, {}, {}, {}
 	local atmosphere = nil
 	local shot = { cf = nil, look = nil } -- the camera
 	local night = table.clone(NIGHT)
@@ -548,6 +559,18 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		end
 		for i = 1, tier.sparks do
 			sparks[i] = K.art("Spark", { AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2]:Lerp(K.WHITE, 0.3), ZIndex = 5, Parent = glass })
+		end
+		for i = 1, tier.glints or 0 do
+			glints[i] = K.art("Flare", { Name = "Glint", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = colors[2]:Lerp(K.WHITE, 0.6), Visible = false, ZIndex = 5, Parent = glass })
+		end
+		if tier.paper then
+			for _, c in ipairs(PAPERS) do
+				for i = 1, c[2] do
+					if not Pack.phone or i % 3 > 0 then -- (a small screen: two thirds of it)
+						table.insert(papers, { color = c[1], o = new("ImageLabel", { Name = "Paper", BackgroundTransparency = 1, Image = PAPER, AnchorPoint = Vector2.new(0.5, 0.5), Visible = false, ZIndex = 4, Parent = glass }) })
+					end
+				end
+			end
 		end
 	end
 
@@ -839,6 +862,36 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			s.Size = UDim2.fromOffset(high * 0.11 * (1 - flies * 0.7), high * 0.013)
 			s.ImageTransparency = flies * flies
 		end
+		-- the lamps catch its paint, here and there
+		for i, g in ipairs(glints) do
+			local n = part(after, 0.5 + (i - 1) * GLINT_GAP, 0.5 + (i - 1) * GLINT_GAP + GLINT)
+			local up = math.sin(n * math.pi)
+			local where = GLINTS[i]
+			local gx, gy, gu = seen(cf, aspect, where.X * broad / 2, where.Y * tall, 3 + long / 2 + where.Z * long / 2)
+			g.Visible = up > 0.01 and not ghost
+			g.Position = UDim2.fromScale(gx, gy)
+			g.Size = UDim2.fromOffset(gu * high * mix(1.2, 2.6, up), gu * high * mix(1.2, 2.6, up))
+			g.ImageTransparency = 1 - 0.85 * up
+		end
+		-- the paper
+		local gone = 1 - smooth(part(after, tier.hold - 0.55, tier.hold - 0.1))
+		local slow = 1 - math.exp(-DRAG * math.max(after, 0))
+		for i, q in ipairs(papers) do
+			local r1, r2, r3 = (i * 0.61803) % 1, (i * 0.75488) % 1, (i * 0.56984) % 1
+			local side = i % 2 * 2 - 1
+			local vx, vy, vz = side * (2 - 11 * r1), 15 + 17 * r2, 1 + 12 * r3
+			local px = side * (broad / 2 + 1.5) + vx * slow / DRAG + 0.35 * math.sin(after * 3 + i)
+			local py = 1 + (vy + FALL / DRAG) * slow / DRAG - FALL / DRAG * math.max(after, 0)
+			local pz = 3.5 + vz * slow / DRAG
+			local qx, qy, qu = seen(cf, aspect, px, math.max(py, 0.1), pz)
+			local turn = math.cos(after * (5 + 5 * r2) + i)
+			local wide = qu * high * PAPER_SIZE * math.min(1, after / 0.12) * gone
+			q.o.Visible = shows and wide > 0.5
+			q.o.Position = UDim2.fromScale(qx, qy)
+			q.o.Size = UDim2.fromOffset(wide, wide * math.max(0.15, math.abs(turn)))
+			q.o.Rotation = i * 47 + after * side * (60 + 90 * r3)
+			q.o.ImageColor3 = BLACK:Lerp(q.color, 0.55 + 0.45 * math.abs(turn))
+		end
 	end
 
 	-- the sounds, each at its moment. Nothing sounds in the dark (but the engine of a hypercar)
@@ -927,10 +980,13 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			bare = true -- (nothing moves any more)
 			draw(at.stop)
 			veil(0)
-			for _, group in ipairs({ dust, lamps, sparks, { seam, burst, flash } }) do
+			for _, group in ipairs({ dust, lamps, sparks, glints, { seam, burst, flash } }) do
 				for _, o in pairs(group) do
 					o:Destroy()
 				end
+			end
+			for _, q in ipairs(papers) do
+				q.o:Destroy()
 			end
 		end)
 		landWords(99)

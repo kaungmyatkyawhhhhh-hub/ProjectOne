@@ -36,6 +36,7 @@ local H = Config.Houses
 local kit = UI.kit
 local new, button, stroke = kit.new, kit.button, kit.stroke
 local GREY = Color3.fromRGB(196, 201, 207)
+local NO = Color3.fromRGB(255, 138, 138) -- (the words that say no: MarketKit's)
 
 -- (24 Dec) everything here is drawn by PackKit. A line that wraps, or (one = true) gets smaller instead of being cut
 local function say(parent: Instance, words: string, size: number, props: { [string]: any }, one: boolean?): any
@@ -70,6 +71,11 @@ local ghostCam = false
 
 local function money(n: number): string
 	return UI.formatCash(n)
+end
+
+-- ("buy the The Harlow")
+local function bare(name: string): string
+	return (string.gsub(name, "^The ", ""))
 end
 
 local function short(n: number): string
@@ -268,7 +274,7 @@ function HousingClient.openCatalog(focus: string?)
 	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local cashText = line(cashWords(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.WHITE, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 10)), Size = UDim2.fromOffset(if tight < 1 then q(140, 64) else q(210, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	local cashText = line(cashWords(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 10)), Size = UDim2.fromOffset(if tight < 1 then q(140, 64) else q(210, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
 
 	local listW, gap = math.floor(W * 0.42), q(18, 9)
 	local list = new("ScrollingFrame", {
@@ -287,40 +293,61 @@ function HousingClient.openCatalog(focus: string?)
 	})
 	local dw = W - listW - gap
 	local detail = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(listW + gap, 0), Size = UDim2.fromOffset(dw, HT), Parent = win.page })
-	local picH = HT - q(232, 122)
+	-- (24 Dec) the house stands in a dark studio: a kit card with its tier's light at the foot, a soft light behind it. The
+	-- card is made again for another tier; what lies on it (`onPic`) moves over
+	local picH = HT - q(196, 105)
+	local pic: any = nil
+	local picTier = -1
+	local pad = q(20, 10)
+	local glowW, glowH = math.floor(dw * 0.94), math.floor(picH * 1.1)
+	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.5, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(glowW, glowH), ZIndex = 2 })
+	glow.SliceScale = math.min(glowW, glowH) / 114
 	local viewport = new("ViewportFrame", {
-		Size = UDim2.fromOffset(dw, picH),
-		BackgroundColor3 = Color3.fromRGB(170, 196, 220),
-		BorderSizePixel = 0,
-		Ambient = Color3.fromRGB(170, 172, 182),
-		LightColor = Color3.fromRGB(255, 250, 240),
-		LightDirection = Vector3.new(-0.5, -1, -0.4),
-		Parent = detail,
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.fromOffset(dw - 2, picH - q(6, 3)),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(120, 124, 132),
+		LightColor = Color3.fromRGB(255, 248, 236),
+		LightDirection = Vector3.new(0.55, -1, 0.75), -- (from over the street: the front is the lit side)
+		ZIndex = 3,
 	})
-	new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(205, 214, 226)), Rotation = 90, Parent = viewport })
 	local vpCam = new("Camera", { FieldOfView = 38, Parent = viewport })
 	viewport.CurrentCamera = vpCam
-	Pack.piece("edge", nil, { Position = UDim2.fromOffset(-1, -1), Size = UDim2.fromOffset(dw + 2, picH + 2), ZIndex = 2, Interactable = false, Parent = detail })
-	local pad = q(20, 10)
-	local nameText = line("", q(38, 20), q(8, 4), { TextXAlignment = LEFT, Position = UDim2.fromOffset(pad, q(12, 6)), Size = UDim2.fromOffset(dw * 0.6 - pad, q(48, 26)), ZIndex = 3, Parent = detail })
-	local priceText = line("", q(38, 20), q(8, 4), { TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(dw - pad, q(12, 6)), Size = UDim2.fromOffset(dw * 0.4 - pad, q(48, 26)), ZIndex = 3, Parent = detail })
-	line("DRAG TO TURN", q(20, 10), q(5, 3), { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromOffset(dw - pad, picH - q(8, 4)), Size = UDim2.fromOffset(q(240, 120), q(26, 14)), ZIndex = 3, Parent = detail })
+	local nameText = line("", q(38, 20), q(8, 4), { TextXAlignment = LEFT, Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.fromOffset(dw * 0.62 - pad, q(48, 26)), ZIndex = 4 })
+	local priceText = line("", q(38, 20), q(8, 4), { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(dw - pad, q(10, 5)), Size = UDim2.fromOffset(dw * 0.36 - pad, q(48, 26)), ZIndex = 4 })
+	local turnText = line("DRAG TO TURN", q(20, 10.5), 0, { TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromOffset(dw - pad, picH - q(12, 6)), Size = UDim2.fromOffset(q(240, 120), q(26, 14)), ZIndex = 4 })
+	local onPic = { glow, viewport, nameText, priceText, turnText }
+	local function picFor(tier: number)
+		if picTier == tier then
+			return
+		end
+		picTier = tier
+		local was = pic
+		pic = Pack.card(Pack.look(TIER_COLOR[tier]), { Name = "Picture", Size = UDim2.fromOffset(dw, picH), Parent = detail })
+		for _, o in onPic do
+			o.Parent = pic
+		end
+		if was then
+			was:Destroy()
+		end
+	end
+	picFor(0)
+	-- under it: the tier and the style (or what to know now), then the numbers
 	local y = picH + q(10, 5)
 	local tierChip = line("", q(26, 14), q(6, 3), { TextXAlignment = LEFT, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(q(84, 44), q(30, 16)), Parent = detail })
-	local styleText = line("", q(26, 14), 0, { TextXAlignment = LEFT, Position = UDim2.fromOffset(q(92, 48), y), Size = UDim2.fromOffset(dw - q(92, 48), q(30, 16)), Parent = detail })
-	y += q(34, 18)
+	local msgText = line("", q(24, 13), 0, { TextXAlignment = LEFT, Position = UDim2.fromOffset(q(92, 48), y), Size = UDim2.fromOffset(dw - q(94, 49), q(30, 16)), Parent = detail })
+	y += q(36, 19)
 	local facts = Pack.text("", q(24, 12.5), 0, { RichText = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(dw - 4, q(62, 32)), Parent = detail })
-	y += q(66, 34)
-	local msgText = line("", q(22, 12), 0, { TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(2, y), Size = UDim2.fromOffset(dw - 4, q(28, 15)), Parent = detail })
 	local bh, sellW = q(76, 42), q(220, 116)
 	-- (no fixed colour: green while you can buy or claim, dark while it is locked or too dear)
 	local buyBtn = button("BUY", nil :: any, { BackgroundColor3 = Theme.Money, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(1, -(sellW + gap), 0, bh), TextSize = q(32, 17), Parent = detail })
 	local sellBtn = button("SELL", Theme.Danger, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(sellW, bh), TextSize = q(28, 15), Parent = detail })
 
-	-- the 3D preview: the camera circles the house; drag to turn it yourself
+	-- the 3D preview: the camera circles the house from its street side on; drag to turn it yourself
 	local previewModel: Model? = nil
 	local radius = 80
-	local spin, dragging, lastX = 0.6, false, 0
+	local FRONT = -0.95 -- (the houses face -Z)
+	local spin, dragging, lastX = FRONT, false, 0
 	local previewAsk = 0
 	local function setPreview(d: any)
 		if previewModel then
@@ -338,7 +365,8 @@ function HousingClient.openCatalog(focus: string?)
 			local m = HouseBuilder.build(d, CFrame.new(0, 0, 0), size[1], size[2], {})
 			m.Parent = viewport
 			previewModel = m
-			radius = math.max(size[1], size[2]) * 0.95
+			radius = math.max(size[1], size[2]) * 1.35 -- (the whole house with its garden, from every side)
+			spin = FRONT
 		end)
 	end
 	if previewConn then
@@ -355,7 +383,7 @@ function HousingClient.openCatalog(focus: string?)
 		if not dragging then
 			spin += dt * 0.25
 		end
-		vpCam.CFrame = CFrame.lookAt(Vector3.new(math.cos(spin) * radius, radius * 0.5, math.sin(spin) * radius), Vector3.new(0, 8, 0))
+		vpCam.CFrame = CFrame.lookAt(Vector3.new(math.cos(spin) * radius, radius * 0.36, math.sin(spin) * radius), Vector3.new(0, 7, 0))
 	end)
 	Pack.drag(viewport, function(p: Vector2, first: boolean)
 		if not first then
@@ -377,11 +405,11 @@ function HousingClient.openCatalog(focus: string?)
 		selected = id
 		confirming = false
 		local d = H.ById[id]
+		picFor(d.tier)
 		setPreview(d)
 		nameText.Text = string.upper(d.name)
 		tierChip.Text = TIER_NAME[d.tier]
 		tierChip.TextColor3 = tierInk(d.tier)
-		styleText.Text = d.style
 		local garage = if d.maxBays > d.bays then string.format("%d (up to %d)", d.bays, d.maxBays) else tostring(d.bays)
 		-- (rich text isn't translated on its own: piece by piece here)
 		local t = S.tr
@@ -393,10 +421,10 @@ function HousingClient.openCatalog(focus: string?)
 			t(d.beds .. " bed"),
 			t(d.baths .. " bath"),
 			t(string.format("%d,%03d sq ft", d.sqft // 1000, d.sqft % 1000)),
-		}, "  ·  ") .. "<br/>" .. table.concat({ grey("GARAGE") .. t(garage), grey("DRIVEWAY") .. d.drive, grey("LOT") .. t(TIER_NAME[d.tier]) }, "  ·  ")
+		}, "  ·  ") .. "<br/>" .. table.concat({ grey("GARAGE") .. t(garage), grey("DRIVEWAY") .. d.drive }, "  ·  ")
 		sellBtn.Visible = owned[id] == true
 		buyBtn.Size = UDim2.new(1, if owned[id] then -(sellW + gap) else 0, 0, bh)
-		msgText.TextColor3 = GREY
+		msgText.TextColor3 = Pack.WHITE
 		local go = owned[id] or (level >= d.level and cash >= d.price)
 		buyBtn.BackgroundColor3 = if go then Theme.Money else Theme.PanelLight
 		buyBtn.TextColor3 = if go then Theme.Text else Theme.SubText
@@ -412,9 +440,14 @@ function HousingClient.openCatalog(focus: string?)
 			msgText.Text = "Unlocks at level " .. d.level .. " (you're level " .. level .. ")"
 		else
 			priceText.Text = money(d.price)
-			priceText.TextColor3 = if cash >= d.price then Theme.Money else Theme.Danger
+			priceText.TextColor3 = if cash >= d.price then Pack.MONEY else Theme.SubText
 			buyBtn.Text = "BUY"
-			msgText.Text = if cash >= d.price then "" else "You need " .. money(d.price - cash) .. " more"
+			if cash >= d.price then
+				msgText.Text = d.style
+			else
+				msgText.Text = "You need " .. money(d.price - cash) .. " more"
+				msgText.TextColor3 = NO
+			end
 		end
 		for rid, row in rows do
 			local st = row:FindFirstChildOfClass("UIStroke")
@@ -448,7 +481,7 @@ function HousingClient.openCatalog(focus: string?)
 			line(TIER_NAME[d.tier], q(22, 12), q(5, 3), { TextColor3 = tierInk(d.tier), TextXAlignment = LEFT, Position = UDim2.fromOffset(q(20, 11), q(54, 28)), Size = UDim2.fromOffset(q(64, 34), q(30, 16)), ZIndex = 3, Parent = row })
 			line(string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), q(22, 11.5), 0, { TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(q(90, 48), q(54, 28)), Size = UDim2.new(0.7, -q(90, 48), 0, q(30, 16)), ZIndex = 3, Parent = row })
 			local right = if owned[d.id] then "OWNED" elseif level < d.level then "LVL " .. d.level else short(d.price)
-			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then Color3.fromRGB(196, 201, 207) elseif level < d.level then Theme.SubText else Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
+			line(right, q(28, 15), q(6, 3), { TextColor3 = if owned[d.id] then GREY elseif level < d.level then Theme.SubText else Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(18, 10), 0.5, 0), Size = UDim2.new(0.3, 0, 0, q(40, 22)), ZIndex = 3, Parent = row })
 			row.Activated:Connect(function()
 				show(d.id)
 			end)
@@ -503,7 +536,7 @@ function HousingClient.openCatalog(focus: string?)
 		if not confirming then
 			confirming = true
 			buyBtn.Text = "CONFIRM " .. short(d.price)
-			msgText.Text = "Tap again to buy the " .. d.name
+			msgText.Text = "Tap again to buy the " .. bare(d.name)
 			return
 		end
 		confirming = false
@@ -512,11 +545,11 @@ function HousingClient.openCatalog(focus: string?)
 			owned[d.id] = true
 			cash = r.cash or cash
 			cashText.Text = cashWords(cash)
-			UI.toast("You bought the " .. d.name .. ": now claim a " .. TIER_NAME[d.tier] .. " lot", Theme.Money)
+			UI.toast("You bought the " .. bare(d.name) .. ": now claim a " .. TIER_NAME[d.tier] .. " lot", Theme.Money)
 			refresh()
 		else
 			msgText.Text = r.message or "Couldn't buy it"
-			msgText.TextColor3 = Theme.Danger
+			msgText.TextColor3 = NO
 		end
 	end)
 	local sellConfirm = false
@@ -542,7 +575,7 @@ function HousingClient.openCatalog(focus: string?)
 			owned[d.id] = nil
 			cash = r.cash or cash
 			cashText.Text = cashWords(cash)
-			UI.toast("Sold the " .. d.name .. " for " .. money(r.refund or 0), Theme.Money)
+			UI.toast("Sold the " .. bare(d.name) .. " for " .. money(r.refund or 0), Theme.Money)
 			refresh()
 		end
 	end)

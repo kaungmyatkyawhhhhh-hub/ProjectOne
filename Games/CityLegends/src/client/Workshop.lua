@@ -1350,6 +1350,14 @@ refreshAll = function()
 	else
 		refreshTune()
 	end
+	if not PHONE then
+		-- (a PC draws this screen 620 high, the kit's windows 900: the same weave needs smaller tiles here)
+		for _, d in ui.root:GetDescendants() do
+			if d.Name == "Mat" then
+				d.TileSize = UDim2.fromOffset(150 * BASE / 900, 150 * BASE / 900)
+			end
+		end
+	end
 end
 
 local function buildGui()

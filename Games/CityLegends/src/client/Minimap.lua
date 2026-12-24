@@ -920,6 +920,11 @@ function Minimap.start()
 	pill.Activated:Connect(function()
 		shown = true
 	end)
+	local function pillThere()
+		pill.AnchorPoint, pill.Position = holder.AnchorPoint, holder.Position
+	end
+	pillThere()
+	holder:GetPropertyChangedSignal("Position"):Connect(pillThere)
 
 	-- a tap on the minimap opens the menu's map (24 Dec: it was a second, plainer map of its own, with its own copy of every tile)
 	local opener = Instance.new("TextButton")
@@ -1038,8 +1043,6 @@ function Minimap.start()
 		local back = hud and not shown
 		if back ~= wasPill then
 			wasPill = back
-			pill.Position = holder.Position
-			pill.AnchorPoint = holder.AnchorPoint
 			pill.Visible = back
 		end
 		if not on then
@@ -1148,7 +1151,7 @@ function Minimap.start()
 			events = liveEvents()
 		end
 		local flash = math.floor(os.clock() * 4) % 2 == 0
-		local big = 16 * (1 + 0.25 * math.sin(os.clock() * 6))
+		local big = 16 * SIGN * (1 + 0.25 * math.sin(os.clock() * 6))
 		for i, f in livePool do
 			local e = events[i]
 			if e then

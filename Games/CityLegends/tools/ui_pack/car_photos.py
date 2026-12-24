@@ -118,7 +118,7 @@ def in_blender(jobs, quick, colour):
         what = [('w', (1, 1, 1)), ('b', (0, 0, 0))] if not colour else [('c' + '_'.join(map(str, colour)), [((v / 255 + 0.055) / 1.055) ** 2.4 if v > 10 else v / 3294.6 for v in colour])]
         for tag, rgb in what:
             for b in paints:
-                b.inputs['Base Color'].default_value = (*rgb, 1)
+                b.default_value = (*rgb, 1)
             r.filepath = RAW + '/%s_%s.png' % (cid, tag)
             node = sc.node_tree.nodes['MASK']
             node.mute = tag != 'w'
@@ -132,6 +132,48 @@ def in_blender(jobs, quick, colour):
             if os.path.exists(p):
                 os.replace(p, RAW + '/%s_m.png' % cid)
         print('SHOT', cid, flush=True)
+
+    def painted_pixels(t, b, pix):
+        """a body whose paint is only a colour in its picture (paint, lamps, grilles in one atlas): the pixels of that colour (any shade of
+        it) become the paint, the rest keep the picture. Gives back the paint's colour socket"""
+        import numpy as np
+        i = b.inputs
+        src = i['Base Color'].links[0].from_node
+        while src.type != 'TEX_IMAGE':
+            src = next(l.from_node for s in src.inputs for l in s.links)
+        im = src.image; w, h = im.size
+        a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a)
+        a = a.reshape(h, w, 4)[::-1, :, :3].copy()  # top row first, sRGB values 0..1
+        ref = np.array(pix['rgb'], np.float32) / 255
+        v = a.max(2); near = np.abs(a / np.maximum(v, 1e-3)[..., None] - ref / ref.max()).max(2)
+        m = np.clip((pix.get('tol', 0.2) - near) / 0.04, 0, 1) * np.clip((v / ref.max() - pix.get('dark', 0.3)) / 0.08, 0, 1)
+        for x0, y0, x1, y1 in pix.get('add', []):
+            m[y0 * h // 1024:y1 * h // 1024, x0 * w // 1024:x1 * w // 1024] = 1
+        for x0, y0, x1, y1 in pix.get('no', []):
+            m[y0 * h // 1024:y1 * h // 1024, x0 * w // 1024:x1 * w // 1024] = 0
+        lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+        shade = np.clip(v / ref.max(), 0, 1) ** 1.5
+
+        def image(rgb):
+            q = bpy.data.images.new('pix', w, h, float_buffer=True); q.colorspace_settings.name = 'Non-Color'
+            q.pixels.foreach_set(np.dstack([rgb, np.ones((h, w))]).astype(np.float32)[::-1].ravel()); q.update(); q.pack()
+            n = t.nodes.new('ShaderNodeTexImage'); n.image = q
+            for l in src.inputs['Vector'].links:
+                t.links.new(l.from_socket, n.inputs['Vector'])
+            return n
+        rest, mask = image(lin * (1 - m)[..., None]), image(np.dstack([m * shade, m, np.zeros_like(m)]))
+        sep = t.nodes.new('ShaderNodeSeparateRGB'); t.links.new(mask.outputs[0], sep.inputs[0])
+        mul = t.nodes.new('ShaderNodeMixRGB'); mul.blend_type = 'MIX'; mul.inputs[1].default_value = (0, 0, 0, 1); t.links.new(sep.outputs[0], mul.inputs[0])
+        add = t.nodes.new('ShaderNodeMixRGB'); add.blend_type = 'ADD'; add.inputs[0].default_value = 1
+        t.links.new(rest.outputs[0], add.inputs[1]); t.links.new(mul.outputs[0], add.inputs[2]); t.links.new(add.outputs[0], i['Base Color'])
+        met = t.nodes.new('ShaderNodeMath'); met.operation = 'MULTIPLY'; met.inputs[1].default_value = 0.55
+        t.links.new(sep.outputs[1], met.inputs[0]); t.links.new(met.outputs[0], i['Metallic']); t.links.new(sep.outputs[1], i['Clearcoat'])
+        for key, val in (('Roughness', 0.36), ('Clearcoat Roughness', 0.02), ('Alpha', 1.0), ('Specular', 0.5)):
+            for l in list(i[key].links):
+                t.links.remove(l)
+            i[key].default_value = val
+        o = t.nodes.new('ShaderNodeOutputAOV'); o.name = 'paint'; t.links.new(sep.outputs[1], o.inputs['Value'])
+        return mul.inputs[2]
 
     def looks(cid, k, ms):
         """the paint, the glass and the lamps' lenses the way the studio wants them; gives back the paint's shaders"""
@@ -152,12 +194,17 @@ def in_blender(jobs, quick, colour):
                         t.links.remove(l)
                     i[key].default_value = v
                 own = [v for q, v in k.get('mat', {}).items() if re.search(q, n, re.I)]
+                pix = next((v for q, v in k.get('pix', {}).items() if re.search(q, n, re.I)), None)
+                if pix:
+                    out.append(painted_pixels(t, b, pix))
+                    print('MAT', cid, n, 'PIX')
+                    continue
                 kind = ''
                 if isp.search(n) and not notp.search(n):
                     kind = 'PAINT'
                     put('Base Color', (1, 1, 1, 1)); put('Metallic', 0.55); put('Roughness', 0.36); put('Clearcoat', 1.0); put('Clearcoat Roughness', 0.02); put('Alpha', 1.0)
                     put('Emission', (0, 0, 0, 1)); put('Specular', 0.5)
-                    out.append(b)
+                    out.append(i['Base Color'])
                     if not any(q.type == 'OUTPUT_AOV' for q in t.nodes):
                         a = t.nodes.new('ShaderNodeOutputAOV'); a.name = 'paint'; a.inputs['Value'].default_value = 1
                 elif re.search(r'glass_?surr|surround|glassedge|glass_edge', n, re.I):
