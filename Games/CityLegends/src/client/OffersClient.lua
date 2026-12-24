@@ -23,8 +23,8 @@ local OffersClient = {}
 local new, tween = UI.kit.new, UI.kit.tween
 local player = Players.LocalPlayer
 local PAYLINK_GAP = 600 -- seconds between two Double Pay links
-local CARS = "rbxassetid://70548021556826" -- the Starter Pack's photo (MenuShop.ART.starter)
-local CARS_SHAPE = 412 / 1000 -- its height / width
+local CARS = "rbxassetid://98136058950820" -- the Starter Pack's photo (MenuShop.ART.starter)
+local CARS_SHAPE = 368 / 1000 -- its height / width
 
 local lastLink = -math.huge
 

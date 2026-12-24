@@ -734,5 +734,53 @@
 "part.wing.png": [
 "f15f2118521364df3c9790e71a8ee69a1e947be4",
 "rbxassetid://101964448842686"
+],
+"shop.boost.png": [
+"874f8656fc4b031f19f5cddd8517395a8a07563b",
+"rbxassetid://82305908601184"
+],
+"shop.cash2x.png": [
+"75837140556bdf4fda3011ea86a25e0c81a8188e",
+"rbxassetid://138345826864954"
+],
+"shop.cash_13.png": [
+"71f3206a9a2a40d0664dd20a00b0c77785517e0f",
+"rbxassetid://93943026796754"
+],
+"shop.cash_180.png": [
+"e26fe12c9c52b642cd2b511decad7d21eb65a6d1",
+"rbxassetid://99027041509975"
+],
+"shop.cash_38.png": [
+"e5b7ad6fb4fee3ded74700333bcc57c4ab8f5816",
+"rbxassetid://111502941727326"
+],
+"shop.cash_4.png": [
+"9243b100929d98c92115e75fcf39d1ea0871b07f",
+"rbxassetid://89931872075155"
+],
+"shop.cash_80.png": [
+"695d5b0bc22f23e70e4aad4e2ac801d9f131e89d",
+"rbxassetid://116165563663938"
+],
+"shop.doublepay.png": [
+"06f55866e6b8185e298bdbf14265a72f1fc96f1f",
+"rbxassetid://76453657424653"
+],
+"shop.launch.png": [
+"415bcf36888f1ea8234cdc6858edf08531f88cbf",
+"rbxassetid://95529594134313"
+],
+"shop.passes3.png": [
+"f66d09a396f6134faa567018fa58c4086e87345e",
+"rbxassetid://74626207047091"
+],
+"shop.starter3.png": [
+"378806c01fb9079ea04720562d83f8a5505b6ae6",
+"rbxassetid://98136058950820"
+],
+"shop.vip.png": [
+"9766c4a3ef8494a421b3bdcf8665bdfbe240a3a6",
+"rbxassetid://101879633722450"
 ]
 }
