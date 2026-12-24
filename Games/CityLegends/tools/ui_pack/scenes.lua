@@ -136,7 +136,7 @@ return function(R, page, PHONE)
 	st.CarUpgrades = { isOpen = function() return false end }
 	st.CrateShopUI = { allowed = function() return true end, open = function() print("   crates") end }
 	st.HousingClient = { openMenu = function() end, openCatalog = function() end }
-	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end }
+	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end, exploredPct = function() return 12 end }
 	local spots = {}
 	for i, s in ipairs({ { "dealership", "Rider Auto" }, { "customs", "Optima Werkz" }, { "bank", "CB Bank" }, { "hotel", "Novotel Yangon Max" }, { "race", "Kabar Aye Sprint" }, { "delivery", "Delivery dispatch" }, { "fuel", "Fuel station" }, { "gems", "Gem Museum" } }) do
 		spots[i] = { id = s[1], name = s[2], icon = s[1], info = "Buy new cars, test drive them", cf = { Position = Vector3.new(34500 + math.sin(i * 2.3) * 1500, 10, 31000 + math.cos(i * 1.7) * 900) } }

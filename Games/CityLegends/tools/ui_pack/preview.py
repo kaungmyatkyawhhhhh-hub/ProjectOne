@@ -54,6 +54,7 @@ for p in jobs:
     bad |= p.returncode
 fonts = next(iter(glob.glob(os.path.expanduser("~/AppData/Local/Roblox/Versions/*/content/fonts"))), "").replace("\\", "/")
 face = "".join("@font-face{font-family:B;font-weight:%d;src:url('file:///%s/BuilderSans-%s.otf')}" % (w, fonts, n) for w, n in ((500, "Medium"), (700, "Bold"), (800, "ExtraBold")))
+face += "".join("@font-face{font-family:M;font-weight:%d;src:url('file:///%s/Montserrat-%s.ttf')}" % (w, fonts, n) for w, n in ((500, "Medium"), (700, "Bold"), (800, "Black")))
 face += "@font-face{font-family:X;src:url('file:///%s/BuilderExtended-Bold.otf')}@font-face{font-family:My;src:url('file:///%s/NotoSansMyanmarUI-Regular.ttf')}" % (fonts, fonts)
 url = lambda p: "file:///" + os.path.abspath(p).replace("\\", "/")
 pics = {os.path.basename(p)[:-4]: url(p) for p in glob.glob(ART + "/*.png")}
@@ -87,7 +88,7 @@ def shoot(f):
     return name, dom[dom.find(">", a) + 1:dom.find("</pre>", a)].strip() if a > 0 else "PAGE FAILED"
 
 
-with ThreadPoolExecutor(6) as pool:
+with ThreadPoolExecutor(9) as pool:
     for name, c in pool.map(shoot, sorted(glob.glob(out + "/*.json"))):
         print("==", name)
         if c:

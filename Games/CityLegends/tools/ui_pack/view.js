@@ -1,5 +1,5 @@
 // view.js: lays a saved PlayerGui out the way Roblox does and draws it (preview.py puts it in a page)
-const TEXT = 1 / 1.2; // CSS px for one Roblox TextSize (Builder Sans)
+const TEXT = { B: 1 / 1.2, X: 1 / 1.2, M: 1 / 1.219 }; // CSS px for one Roblox TextSize (a font's line height)
 const imgs = {}, checks = [];
 const W = window.SW, H = window.SH;
 const GUI = new Set('Frame TextLabel TextButton TextBox ImageLabel ImageButton ScrollingFrame ViewportFrame CanvasGroup'.split(' '));
@@ -8,11 +8,11 @@ const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const meas = document.createElement('canvas').getContext('2d');
 function font(n) {
   let fam = 'B', w = 700;
-  if (n.FontFace) { fam = /Extended/.test(n.FontFace[0]) ? 'X' : 'B'; w = { ExtraBold: 800, Heavy: 800, Bold: 700, SemiBold: 700, Medium: 500, Regular: 500, Light: 500 }[n.FontFace[1]] || 700; }
+  if (n.FontFace) { fam = /Extended/.test(n.FontFace[0]) ? 'X' : /Montserrat/.test(n.FontFace[0]) ? 'M' : 'B'; w = { ExtraBold: 800, Heavy: 800, Bold: 700, SemiBold: 700, Medium: 500, Regular: 500, Light: 500 }[n.FontFace[1]] || 700; }
   else if (n.Font) w = { GothamBlack: 800, GothamBold: 700, GothamMedium: 500, Gotham: 500 }[n.Font] || 700;
   return [fam, w];
 }
-function textW(n, size, t) { const [f, w] = font(n); meas.font = `${w} ${size * TEXT}px ${f}, My`; return meas.measureText((t ?? n.Text ?? '').replace(/<[^>]*>/g, '')).width; }
+function textW(n, size, t) { const [f, w] = font(n); meas.font = `${w} ${size * TEXT[f]}px ${f}, My`; return meas.measureText((t ?? n.Text ?? '').replace(/<[^>]*>/g, '')).width; }
 function wrap(n, size, width) {
   const lines = [];
   for (const para of (n.Text || '').split('\n')) {
@@ -150,10 +150,10 @@ function draw(q, host, k, order, path) {
   if (n.c === 'ViewportFrame') el.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:grid;place-items:center;font:700 12px B;color:#fff8;border:1px dashed #fff4">3D car</div>');
   if (isText && n.Text) {
     let size = n.TextSize || 8; const box = pad(n), iw = w - box[0] - box[2], ih = h - box[1] - box[3], cap = kid(n, 'UITextSizeConstraint');
-    if (n.TextScaled) { /* (Roblox: the limits are screen px) */ size = Math.min(100, cap ? cap.MaxTextSize || 100 : 100) / k; const min = (cap ? cap.MinTextSize || 1 : 1) / k; const my = /[\u1000-\u109F]/.test(n.Text) ? 1.5 : 1; /* (Roblox fits the whole Burmese line into the size: the letters come out 1.5 times smaller) */ while (size > min) { const l = wrap(n, size / my, iw); if (l.length * size <= ih + 1 && Math.max(...l.map(x => textW(n, size / my, x.trimEnd()))) <= iw + .5) break; size -= .5; } size /= my; }
+    if (n.TextScaled) { /* (Roblox: the limits are screen px) */ size = Math.min(100, cap ? cap.MaxTextSize || 100 : 100) / k; const min = (cap ? cap.MinTextSize || 1 : 1) / k; while (size > min) { const l = wrap(n, size, iw); if (l.length * size <= ih + 1 && Math.max(...l.map(x => textW(n, size, x.trimEnd()))) <= iw + .5) break; size -= .5; } }
     // LangUI's one-line fit for Burmese
     if (n.En && !n.TextScaled && (n.AutomaticSize || 'None') === 'None' && !n.TextWrapped) { size = Math.ceil(size * (size <= 12 ? 1.15 : 1)); while (size > 9 && textW(n, size) > iw - 2) size--; if (size <= 10) checks.push(`Burmese small (${size}): ${n.Text} in ${n.Name}`); }
-    const lines = wrap(n, size, iw), [f, wt] = font(n), px = size * TEXT;
+    const lines = wrap(n, size, iw), [f, wt] = font(n), px = size * TEXT[f];
     const wide = Math.max(...lines.map(l => textW(n, size, l.trimEnd())));
     if (!n.TextTruncate && (n.AutomaticSize || 'None') === 'None' && wide > iw + 1.5 && (1 - (n.TextTransparency || 0)) > 0) checks.push(`too wide ${wide.toFixed(0)} > ${iw.toFixed(0)}: "${n.Text}" (${n.Name})`);
     if (size * k < 10.9 && !/^\s*$/.test(n.Text)) checks.push(`small text ${(size * k).toFixed(1)}: "${n.Text}" (${n.Name})`);
@@ -170,7 +170,7 @@ function draw(q, host, k, order, path) {
   layout(n, w, h).forEach((c, i) => draw(c, el, k, i, path + '/' + n.Name));
 }
 async function main() {
-  await document.fonts.load('800 20px B'); await document.fonts.load('700 20px B'); await document.fonts.load('500 20px B'); await document.fonts.load('700 20px X'); await document.fonts.load('400 20px My', 'က');
+  await document.fonts.load('800 20px B'); await document.fonts.load('700 20px B'); await document.fonts.load('500 20px B'); await document.fonts.load('700 20px X'); for (const w of [500, 700, 800]) await document.fonts.load(w + ' 20px M'); await document.fonts.load('400 20px My', 'က');
   await Promise.all(Object.entries(window.PICS).map(([id, url]) => new Promise(r => { const i = new Image(); i.onload = () => { imgs[id] = i; r(); }; i.onerror = r; i.src = url; })));
   const guis = window.TREE.kids.filter(g => g.c === 'ScreenGui' && g.Enabled !== false).sort((a, b) => (a.DisplayOrder || 0) - (b.DisplayOrder || 0));
   guis.forEach((g, i) => {

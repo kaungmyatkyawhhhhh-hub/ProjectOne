@@ -349,11 +349,11 @@ function PackKit.textSize(size: number): number
 	return math.max(1, math.floor(size * TEXT + 0.5))
 end
 
--- every word has the pack's black line; outline = 0: a thin one (small words)
+-- every word has the pack's black line; outline = 0: small words and sentences (thinner letters, a thinner line)
 function PackKit.text(words: string, size: number, outline: number, props: { [string]: any }?): any
 	local t = new("TextLabel", {
 		BackgroundTransparency = 1,
-		FontFace = PackKit.FONT,
+		FontFace = if outline > 0 or size > (if PackKit.phone then 15 else 28) then PackKit.FONT else PackKit.FONT_BOLD,
 		Text = words,
 		TextSize = PackKit.textSize(size),
 		TextColor3 = PackKit.WHITE,
@@ -1379,7 +1379,9 @@ function PackKit.window(props: { [string]: any }, title: string, onClose: (() ->
 		return PackKit.textSize(WIN.text)
 	end, 12)
 	local side = math.floor(WIN.bh * 0.76)
-	local x = PackKit.piece("x", nil, { Name = "Close", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -math.floor(WIN.bh * 0.55), 0, math.floor(WIN.bh * 0.5)), Size = UDim2.fromOffset(side, side), ZIndex = 4, Parent = win }, "ImageButton")
+	-- (the finger's area is bigger than the picture)
+	local x = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -math.floor(WIN.bh * 0.55), 0, math.floor(WIN.bh * 0.5)), Size = UDim2.fromOffset(math.max(side, 52), math.max(side, 50)), ZIndex = 4, Parent = win })
+	PackKit.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(side, side), Parent = x })
 	if onClose then
 		x.Activated:Connect(onClose)
 	end

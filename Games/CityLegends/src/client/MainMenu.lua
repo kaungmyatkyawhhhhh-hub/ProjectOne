@@ -112,7 +112,7 @@ local winBack: (() -> ())? = nil -- where its X goes, if not to the front
 local winName = "" -- JOBS, HOUSES or STORE: the pages Q / E step through
 local winTab: ((number) -> ())? = nil -- Q / E inside a window (the settings)
 local direct = false -- opened straight from the HUD's Shop or Jobs tile: the X closes the menu
-
+local isOpen = false
 local startMode = false -- the start screen: no car yet (nothing to go back to)
 local openedAt = 0
 local TAB_PITCH = { JOBS = 1.12, HOUSES = 1.26, STORE = 1.5 } -- (A minor pentatonic steps over CL_Tab's E)
