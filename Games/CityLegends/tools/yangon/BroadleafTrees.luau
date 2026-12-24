@@ -18,7 +18,7 @@ local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 
 B.MODEL = 86960032760134 -- "CL broadleaf trees": <shape> + <shape>_Far
-B.ATLAS = "rbxassetid://97542587016677" -- tree_atlas.png
+B.ATLAS = "rbxassetid://79450250728338" -- tree_atlas.png
 B.ROUGH = "rbxassetid://129339459957618" -- plain white roughness (no sky sheen on the leaves)
 -- f = how much the mesh is scaled for record scale 1; w = how often; tint = the shape's own leaf colour
 B.SHAPES = {

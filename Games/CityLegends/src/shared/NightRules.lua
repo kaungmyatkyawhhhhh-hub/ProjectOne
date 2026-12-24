@@ -16,7 +16,8 @@ NightRules.Hours = 3
 NightRules.OffPercent = 10
 NightRules.Slots = { "car", "plate", "wheels", "part" }
 NightRules.Left = { car = 1, plate = 1, wheels = 3, part = 3 }
-NightRules.SpareMax = 99 -- spares of one part a player can hold (CarLevels has the same limit)
+NightRules.SpareMax = 99 -- spares of one part a save holds (PlayerData)
+NightRules.PlateMax = 1000000 -- the great numbers (9E-9999) stay at the Plate Office
 
 local PART_RARITY = { Rare = true, Epic = true, Legendary = true } -- (the fourth card: nothing small)
 

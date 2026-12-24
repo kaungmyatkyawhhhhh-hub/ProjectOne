@@ -1,0 +1,414 @@
+--[[
+	Crates (server, 24 Dec 2026): the import crates. Prices, chances, pity and the 30%: shared/CrateRules (the only
+	place). The roll: shared/CrateLogic. Screens: client/CrateShopUI, CrateOpening, OddsPage.
+	  * open: check the cash, roll, take the cash, pay the duplicates back, put the new cars down for pick-up, move the
+	    pity counters. All in one go without a pause, then one save: a save has all of it or none of it
+	  * what came out is kept (Unseen) until the player has seen it. Until then no other crate opens: a second fast tap
+	    costs nothing, and after a lost connection the results are shown first
+	  * a new car waits at the airport (Pending) with no time limit. The map has no airport yet, so the pick-up is the
+	    last bit of the road there: the north end of Kabar Aye Pagoda Road (SPOT). Getting near it is enough
+	  * Skyfreight (Robux): shared/SkyfreightRules is switched off, so nothing here ever tells a client about it
+	  * where Roblox says paid random items are not allowed for a player, there are no crates at all (cash can come from
+	    the Starter Pack, which costs Robux): the player attribute CratesOff
+	Saved: profile.Crates = { Pity = { [crate] = { [tier] = n } }, Pending = { car ids }, Unseen = { crate, list } }.
+	Remotes: CrateCall ("state", "open" { crate, count }, "seen"), CratePush ({ kind = "pickup" / "waiting" }).
+	Studio hooks (player attributes, set on the server): TestCrateRoll = "Hypercar" (every roll), TestPity = "7,19"
+	(Legendary, Hypercar counters of Premium), TestNotOwned = true (every car counts as new), TestAirport = true (pick up now).
+	Written without Luau-only grammar, so tools/market/run.py runs this very file.
+]]
+
+local Players = game:GetService("Players")
+local PolicyService = game:GetService("PolicyService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Cars = require(Shared:WaitForChild("Cars"))
+local CrateLogic = require(Shared:WaitForChild("CrateLogic"))
+local CrateRules = require(Shared:WaitForChild("CrateRules"))
+local SkyfreightRules = require(Shared:WaitForChild("SkyfreightRules"))
+local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+
+local Crates = {}
+
+-- the northbound kerb lane, about 5,800 studs up the road from Rider Auto (map data yangon1to1, 24 Dec)
+Crates.SPOT = Vector3.new(34972.8, 51.5, 16233.5)
+Crates.REACH = 80
+local SKY = "Skyfreight"
+local MOST = 200 -- cars waiting / results kept at most (a broken save can't grow for ever)
+
+local ctx = nil
+local push = nil
+local rng = Random.new()
+local pools = CrateLogic.pools(Cars.List)
+local policy = {} -- player -> "ok" / "restricted" (nil: not known yet)
+local saving = {} -- player -> 1 a save runs, 2 one more is needed after it
+local spot = Crates.SPOT
+
+---------------------------------------------------------------------
+-- The saved part, cleaned each time it is read
+---------------------------------------------------------------------
+local function ruleOf(crate)
+	if crate == SKY then
+		return SkyfreightRules
+	end
+	return CrateRules.Cash[crate]
+end
+
+local function carId(id)
+	if type(id) ~= "string" then
+		return nil
+	end
+	id = Cars.Swapped[id] or id
+	if Cars.ById[id] then
+		return id
+	end
+	return nil
+end
+
+local function data(profile)
+	local c = profile.Crates
+	if type(c) ~= "table" then
+		c = {}
+		profile.Crates = c
+	end
+	if type(c.Pity) ~= "table" then
+		c.Pity = {}
+	end
+	local waiting, seen = {}, {}
+	if type(c.Pending) == "table" then
+		for _, raw in ipairs(c.Pending) do
+			local id = carId(raw)
+			if id and not seen[id] and #waiting < MOST then
+				seen[id] = true
+				table.insert(waiting, id)
+			end
+		end
+	end
+	c.Pending = waiting
+	local u = c.Unseen
+	if u ~= nil then
+		local list = {}
+		if type(u) == "table" and type(u.list) == "table" and ruleOf(u.crate) then
+			for _, r in ipairs(u.list) do
+				local id = type(r) == "table" and carId(r.id)
+				if id and CrateLogic.RANK[r.r] and #list < MOST then
+					table.insert(list, { id = id, r = r.r, new = r.new == true, back = tonumber(r.back) or 0 })
+				end
+			end
+		end
+		if #list > 0 then
+			c.Unseen = { crate = u.crate, list = list }
+		else
+			c.Unseen = nil
+		end
+	end
+	return c
+end
+
+-- the pity counters of a crate: whole numbers, never at the limit yet
+local function pityOf(c, crate)
+	local rule = ruleOf(crate)
+	local saved = c.Pity[crate]
+	local out = {}
+	for tier, limit in pairs(rule.pity or {}) do
+		local n = type(saved) == "table" and saved[tier] or 0
+		if type(n) ~= "number" or n ~= n then
+			n = 0
+		end
+		out[tier] = math.max(0, math.min(limit - 1, math.floor(n)))
+	end
+	return out
+end
+
+-- one save at a time; whatever changed while it ran goes into one more
+local function saveSoon(player)
+	if saving[player] then
+		saving[player] = 2
+		return
+	end
+	saving[player] = 1
+	task.spawn(function()
+		while true do
+			PlayerData.save(player)
+			task.wait(6)
+			if saving[player] ~= 2 then
+				break
+			end
+			saving[player] = 1
+		end
+		saving[player] = nil
+	end)
+end
+
+local function hook(player, name)
+	if RunService:IsStudio() then
+		return player:GetAttribute(name)
+	end
+	return nil
+end
+
+local function owns(player, profile, id)
+	return profile.Owned[id] == true and hook(player, "TestNotOwned") ~= true
+end
+
+---------------------------------------------------------------------
+-- Opening
+---------------------------------------------------------------------
+-- rolls `count` crates and gives everything. The caller has checked it may. No pauses in here
+local function deliver(player, profile, c, crate, count, cost)
+	local rule = ruleOf(crate)
+	local pending = {}
+	for _, id in ipairs(c.Pending) do
+		pending[id] = true
+	end
+	local out = CrateLogic.open({
+		rule = rule,
+		pity = pityOf(c, crate),
+		count = count,
+		pools = pools,
+		refund = CrateRules.DupRefund,
+		force = hook(player, "TestCrateRoll"),
+		have = function(id)
+			return pending[id] == true or owns(player, profile, id)
+		end,
+		value = function(id)
+			return Cars.ById[id].Price
+		end,
+		rnd = function()
+			return rng:NextNumber()
+		end,
+	})
+	if cost > 0 then
+		PlayerData.addCash(player, -cost)
+	end
+	if out.back > 0 then
+		PlayerData.addCash(player, out.back)
+	end
+	for _, id in ipairs(out.cars) do
+		table.insert(c.Pending, id)
+	end
+	c.Pity[crate] = out.pity
+	local list = {}
+	if c.Unseen then
+		list = c.Unseen.list
+	end
+	for _, r in ipairs(out.results) do
+		table.insert(list, r)
+	end
+	c.Unseen = { crate = crate, list = list }
+	saveSoon(player)
+end
+
+-- the Robux crate can be sold to this player (off: SkyfreightRules)
+local function skyOpen(player)
+	return SkyfreightRules.Enabled == true and SkyfreightRules.ProductId ~= nil and policy[player] == "ok"
+end
+
+--[[ for Store.lua's ProcessReceipt, the day the owner switches Skyfreight on: gives one paid crate. The results wait
+in Unseen, so nothing is lost when the player has left or is looking at something else. -> true when it was given ]]
+function Crates.giveSkyfreight(player)
+	local profile = PlayerData.get(player)
+	if not (profile and profile.Loaded and SkyfreightRules.Enabled) then
+		return false
+	end
+	deliver(player, profile, data(profile), SKY, 1, 0)
+	return true
+end
+
+---------------------------------------------------------------------
+-- Remote calls (CrateCall)
+---------------------------------------------------------------------
+local function stateOf(player, profile, c)
+	local state = {
+		ok = true,
+		cash = profile.Cash,
+		pity = {},
+		waiting = c.Pending,
+		unseen = c.Unseen,
+		spot = spot,
+	}
+	for crate in pairs(CrateRules.Cash) do
+		state.pity[crate] = pityOf(c, crate)
+	end
+	if skyOpen(player) then
+		state.sky = { product = SkyfreightRules.ProductId, robux = SkyfreightRules.Robux }
+		state.pity[SKY] = pityOf(c, SKY)
+	end
+	return state
+end
+
+local handlers = {}
+
+handlers.state = function(player, profile, c)
+	return stateOf(player, profile, c)
+end
+
+handlers.open = function(player, profile, c, a)
+	local rule = nil
+	if type(a) == "table" and type(a.crate) == "string" then
+		rule = CrateRules.Cash[a.crate]
+	end
+	if not rule or (a.count ~= 1 and a.count ~= 5) then
+		return { ok = false, key = "nm.tryAgain", state = stateOf(player, profile, c) }
+	end
+	if c.Unseen then
+		return { ok = false, key = "nm.moment", state = stateOf(player, profile, c) }
+	end
+	local cost = rule.price * a.count
+	if profile.Cash < cost then
+		return { ok = false, key = "nm.noCash", state = stateOf(player, profile, c) }
+	end
+	if #c.Pending + a.count > MOST or not CrateLogic.canSell(rule, pools) then
+		return { ok = false, key = "nm.tryAgain", state = stateOf(player, profile, c) }
+	end
+	deliver(player, profile, c, a.crate, a.count, cost)
+	return { ok = true, state = stateOf(player, profile, c) }
+end
+
+handlers.seen = function(player, profile, c)
+	c.Unseen = nil
+	return stateOf(player, profile, c)
+end
+
+---------------------------------------------------------------------
+-- The pick-up
+---------------------------------------------------------------------
+local function isThere(player)
+	if hook(player, "TestAirport") == true then
+		return true
+	end
+	-- (driving, a player has no character: OnFoot)
+	local at = nil
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		at = root.Position
+	else
+		local car = ctx.getCar(player)
+		if car then
+			at = car:GetPivot().Position
+		end
+	end
+	return at ~= nil and (at - spot).Magnitude <= Crates.REACH
+end
+
+local function pickUp(player, profile, c)
+	local cars, back = {}, 0
+	for _, id in ipairs(c.Pending) do
+		if owns(player, profile, id) then
+			-- (bought somewhere else while it waited: the same deal as a second one from a crate)
+			back = back + math.floor(Cars.ById[id].Price * CrateRules.DupRefund + 0.5)
+		else
+			profile.Owned[id] = true
+			ctx.care.onBought(player, id)
+			table.insert(cars, id)
+		end
+	end
+	c.Pending = {}
+	if back > 0 then
+		PlayerData.addCash(player, back)
+	end
+	saveSoon(player)
+	push:FireClient(player, { kind = "pickup", cars = cars, back = back, spot = spot })
+end
+
+local function watchPickups()
+	while true do
+		task.wait(1.5)
+		for _, player in ipairs(Players:GetPlayers()) do
+			local profile = PlayerData.get(player)
+			local c = profile and profile.Loaded and profile.Crates
+			if type(c) == "table" and type(c.Pending) == "table" and #c.Pending > 0 and isThere(player) then
+				c = data(profile)
+				if #c.Pending > 0 then
+					pickUp(player, profile, c)
+				end
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------
+-- Start
+---------------------------------------------------------------------
+local function onJoin(player)
+	local ok, info = pcall(function()
+		return PolicyService:GetPolicyInfoForPlayerAsync(player)
+	end)
+	if not player.Parent then
+		return
+	end
+	if ok and type(info) == "table" then
+		if info.ArePaidRandomItemsRestricted == false then
+			policy[player] = "ok"
+		else
+			policy[player] = "restricted"
+			player:SetAttribute("CratesOff", true)
+		end
+	end
+	-- a word about cars that wait, once a session, when the start is over
+	task.wait(45)
+	local profile = player.Parent and PlayerData.get(player)
+	if profile and profile.Loaded then
+		local n = #data(profile).Pending
+		if n > 0 then
+			push:FireClient(player, { kind = "waiting", n = n })
+		end
+	end
+end
+
+local function testPity(player)
+	local text = player:GetAttribute("TestPity")
+	local profile = PlayerData.get(player)
+	local a, b = string.match(tostring(text), "^(%d+),(%d+)$")
+	if a and profile then
+		data(profile).Pity.Premium = { Legendary = tonumber(a), Hypercar = tonumber(b) }
+	end
+end
+
+function Crates.init(c)
+	ctx = c
+	push = ctx.remote("RemoteEvent", "CratePush")
+	local call = ctx.remote("RemoteFunction", "CrateCall")
+	if not workspace:FindFirstChild("Yangon1to1") then
+		-- (another map: the dealership's kerb)
+		pcall(function()
+			for _, place in ipairs(require(Shared:WaitForChild("WestLayout")).places()) do
+				if place.id == "dealership" then
+					spot = place.cf.Position
+				end
+			end
+		end)
+	end
+	call.OnServerInvoke = function(player, what, a)
+		local profile = PlayerData.get(player)
+		local run = nil
+		if type(what) == "string" then
+			run = handlers[what]
+		end
+		if not (profile and profile.Loaded and run) or policy[player] == "restricted" then
+			return { ok = false }
+		end
+		return run(player, profile, data(profile), a)
+	end
+	local function join(player)
+		task.spawn(onJoin, player)
+		if RunService:IsStudio() then
+			player:GetAttributeChangedSignal("TestPity"):Connect(function()
+				testPity(player)
+			end)
+		end
+	end
+	Players.PlayerAdded:Connect(join)
+	for _, player in ipairs(Players:GetPlayers()) do
+		join(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		policy[player] = nil
+		saving[player] = nil
+	end)
+	task.spawn(watchPickups)
+end
+
+return Crates

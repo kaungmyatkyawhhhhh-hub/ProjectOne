@@ -44,11 +44,11 @@ SHAPES = {
                   fork=3.4, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",), drop=(2.9, 0.8, 0), flat=0.66),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
-                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("rainC", "rainB", "rainC"),
-                   edge_s=("flameA", "flameA", "tip")),
+                   fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameA", "flameB"), ceil=0.90, low_s=("rainC", "flameB", "rainB"),
+                   edge_s=("flameA", "flameA", "flameB")),
     "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
-                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameB"), low_s=("rainC", "rainB", "rainC"),
-                   edge_s=("flameB", "flameA", "tip"), tilt=-0.14),
+                   fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameA"), ceil=0.90, low_s=("rainC", "flameB", "rainB"),
+                   edge_s=("flameA", "flameB"), tilt=-0.14),
 }
 
 
@@ -134,6 +134,16 @@ class Crown:
         return s["top"] - (s["top"] - s["rim"]) * q ** s["power"] + s.get("tilt", 0) * (x - self.c.x)
 
 
+    def roof(self, x, y):
+        """height of the crown's outside over (x, y); past the lobes: the height of the nearest lobe's hem"""
+        best = None
+        for c, rad in self.lobes:
+            q = math.hypot(x - c.x, y - c.y) / rad
+            z = c.z + rad * self.flat * (math.sqrt(1 - q * q) if q < 1 else -(q - 1) * 0.8)
+            best = z if best is None else max(best, z)
+        return best
+
+
 def leaf_points(cr, r):
     """points over the outside of the joined lobes: (point, outward normal, lobe index)"""
     cand = []
@@ -175,6 +185,12 @@ def card(g, sprite, p, face, up, scale, cr, mirror, look="out"):
     face = face.normalized()
     up = (up - face * up.dot(face)).normalized()
     side = up.cross(face)
+    # no corner stands higher than the crown itself: seen edge-on it would be a spike against the sky
+    over = 0
+    for u, v in ((lb, b), (rb, b), (rt, t), (lt, t)):
+        q = p + side * ((u - 0.5) * w * (-1 if mirror else 1)) + up * ((0.5 - v) * h)
+        over = max(over, q.z - cr.roof(q.x, q.y) - 0.18)
+    p = p - Vector((0, 0, min(over, 0.75)))
     want = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
     want = want.normalized() if want.length > 0.2 else Vector((0, 0, 0))
     ids, uvs, ns = [], [], []
@@ -211,8 +227,8 @@ def clump(g, r, cr, p, n, s):
         a = az + j * math.radians(120 if roof else 58) + r.uniform(-0.17, 0.17)
         el = math.radians((26 if roof else -20 + 42 * max(0.0, n.z)) + r.uniform(-8, 8))
         face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
-        up = Vector((0, 0, -1 if n.z < 0.12 else 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.13, 0.13)   # (the hem hangs)
-        if n.z < 0.12:
+        up = Vector((0, 0, -1 if n.z < -0.08 else 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.13, 0.13)   # (the hem hangs)
+        if n.z < (-0.08 if s["top_s"][0][0] == "f" else 0.05):
             names = s["low_s"]
         else:
             names = s["top_s"] if j == 0 or r.random() < 0.65 else s["edge_s"]
@@ -228,7 +244,7 @@ def ceiling(g, r, cr, s, step):
     for li, (c, rad) in enumerate(cr.lobes):
         for _ in range(160):
             a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * 0.86
-            p = c + Vector((math.cos(a) * rad * q, math.sin(a) * rad * q, rad * cr.flat * (r.uniform(-0.30, 0.25) - 0.15 * (1 - q))))
+            p = c + Vector((math.cos(a) * rad * q, math.sin(a) * rad * q, rad * cr.flat * (r.uniform(-0.32, 0.12) - 0.10 * (1 - q))))
             cand.append((p, li))
     r.shuffle(cand)
     kept = spread(cand, step)
@@ -280,7 +296,7 @@ def limbs_of(s, r, cr):
 
 
 MAX_TRIS = 2090
-CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.67))     # ceiling cards stand this much closer than clumps
+CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.72))     # ceiling cards stand this much closer than clumps
 
 
 def build(name):
