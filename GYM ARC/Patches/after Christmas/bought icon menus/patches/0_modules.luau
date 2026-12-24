@@ -765,6 +765,8 @@ local function write(label)
 	label:SetAttribute("Written", true)
 	local function fix()
 		local nice = string.gsub(Dress.Write(label.Text), "#8E8B92", "#DFE4EE") -- (grey words on a gold card could not be read)
+		nice = string.gsub(nice, "^Not [Ll]ifted [Yy]et$", "None yet") -- (Ranks: it ran into the lift's name)
+		if label:FindFirstAncestor("MealShop") then nice = string.gsub(nice, "(%d) min", "%1\u{A0}min") end -- ("5 min" stays on one line)
 		if nice ~= label.Text then label.Text = nice end
 	end
 	fix()
@@ -1329,6 +1331,7 @@ local function tidy(item: Instance)
 			item:GetPropertyChangedSignal("Size"):Connect(function() task.delay(0.1, gap) end)
 		end
 	end
+	if item:IsA("ImageLabel") and item.Image == "rbxassetid://94964296498308" then item.Image = IconArt.Get("coins") or item.Image end -- (one coin picture in every window)
 	local offer = item:IsA("GuiObject") and item.Parent and item:FindFirstAncestor("StarterPack") ~= nil
 	if offer and (item.Name == "DealBg" or item.Name == "DealShade" or item.Name == "ArtGlow" or (item.Name == "Now" and item.Parent.Name == "Price")) then
 		-- (the pack windows: no light rays, and the price once, on the button)
@@ -1411,7 +1414,8 @@ local function tidy(item: Instance)
 			if h < 150 then
 				small = true
 				stage.Visible = false
-				name.Position, name.Size = UDim2.fromScale(0.5, 0.57), UDim2.fromScale(0.94, 0.2)
+				name.Position, name.Size = UDim2.fromScale(0.5, if h < 66 then 0.66 else 0.57), UDim2.fromScale(0.94, 0.2)
+				level.Visible, item.Visible = h >= 66, h >= 66 -- (a tiny card has room for the name only)
 				level.Position, level.Size = UDim2.fromScale(0.5, 0.79), UDim2.fromScale(0.6, 0.18)
 				item.Position, item.Size = level.Position, level.Size
 			elseif small then
@@ -1422,6 +1426,7 @@ local function tidy(item: Instance)
 		end
 		fit()
 		card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		level:GetPropertyChangedSignal("Visible"):Connect(function() if small and level.Visible and card.AbsoluteSize.Y < 66 then level.Visible = false end end)
 		stage:GetPropertyChangedSignal("Visible"):Connect(function() if small and stage.Visible then stage.Visible = false end end)
 	elseif item.Name == "Figure" and item.Parent and item.Parent:FindFirstChild("SizeRow") then
 		-- (Physique: the little body map. No pattern behind it, and a muscle that is not trained yet can still be seen)
@@ -2314,19 +2319,19 @@ function M.Write(label: any)
 			end
 		end
 		if not mine or not label:IsA("TextLabel") then return end
-		local size = math.max(base, math.min(base * 1.85, L.Least / k))
+		local size = math.max(base, math.min(base * 1.85, math.ceil(L.Least / k)))
 		if auto == Enum.AutomaticSize.X then
 			-- (the word on a button: bigger while the button has room)
 			local button = label:FindFirstAncestorWhichIsA("GuiButton")
 			if not button or size < mine + 0.4 or label.TextBounds.X < 2 or button.AbsoluteSize.X < 4 then return end
 			local other = 0
 			for _, item in ipairs(label.Parent:GetChildren()) do if item ~= label and item:IsA("GuiObject") and item.Visible and item.Name ~= "SteelFace" and item.AbsoluteSize.X < button.AbsoluteSize.X * 0.5 then other += item.AbsoluteSize.X + 4 * k end end
-			size = math.floor(math.min(size, mine * (button.AbsoluteSize.X - other - 8 * k) / label.TextBounds.X, button.AbsoluteSize.Y / k * 0.62) * 2) / 2
+			size = math.floor(math.min(size, mine * (button.AbsoluteSize.X - other - 8 * k) / label.TextBounds.X, button.AbsoluteSize.Y / k * 0.74) * 2) / 2
 			if size > mine + 0.4 then set(size) end
 		elseif auto == Enum.AutomaticSize.None then
 			if label.TextTruncate ~= Enum.TextTruncate.None then label.TextTruncate = Enum.TextTruncate.None end
 			if not label.TextWrapped then
-				size = math.max(math.min(size, math.max(base, high / 0.8)), math.min(base, 9))
+				size = math.max(math.min(size, math.max(base, high / 0.72)), math.min(base, 9))
 				local bounds = label.TextBounds.X
 				if bounds > 1 then size = math.min(size, mine * (wide + 1) / bounds) end
 				if size < 9 and base > 9 then
@@ -2337,7 +2342,7 @@ function M.Write(label: any)
 			else
 				-- (more lines: the biggest of a few sizes that fits)
 				local keep = pad and pad.PaddingTop
-				for _, try in ipairs({ size, base, base * 0.9, base * 0.8, base * 0.7 }) do
+				for _, try in ipairs({ size, math.max(size - 1, base), base, base * 0.9, base * 0.8, base * 0.7 }) do
 					set(math.max(math.floor(try * 2) / 2, math.min(base, 8.5)))
 					if label.TextFits ~= false then break end
 					-- (one line that only misses the room for its padding is drawn all the same)

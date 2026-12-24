@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-24: roblox-ui-pro: restyling a whole game (one table, list every ScreenGui, words give way to the picture). Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-24: roblox-3d-model-from-sheet: 5c2 leaf-card trees (City Legends street trees: normals, needles, bark seam, limb feet, check the neighbours after a swap). Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-24: roblox-ui-pro: logo lesson (no typed letters, no hard two-tone gold, pick by rounds of 10 with fresh judges). Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-24: roblox-ui-pro: tricks measured in the owner's GUI packs, keep the game's own style. Installed + vault copy; the plugin needs a re-upload.
