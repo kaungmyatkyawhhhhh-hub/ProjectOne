@@ -3,7 +3,8 @@ A car studio in Cycles: a long soft box over the car (the light line on roof and
 rim lights behind, a black room (so paint shows light AND dark), a low camera, a contact shadow; see-through background.
   blender -b --factory-startup --python tools/ui_pack/studio_car.py -- <car.fbx|glb[#root name]> out.png <azimuth> [key=value ...]
   keys: paint=<part of a material name|...>:r,g,b   hide=<part of an object or material name|...>   lens=50  high=0.95  look=0.62
-        size=1400x800  samples=96  back=1 (tail lamps on)  exp=0 (stops)"""
+        size=1400x800  samples=96  exp=0 (stops)  h=<side,up,ahead> lit headlamps
+        plate=<png>@<up>  a number plate on the end that faces the camera   sign=TAXI  the word on the roof sign"""
 import bpy, sys, math
 from mathutils import Vector, Matrix
 
@@ -113,6 +114,32 @@ if 'h' in K:
         nose = Vector((c.x, c.y, lo.z)) + d_nose * (2.2 - q[2]) + d_side * k * q[0] + Z * q[1]
         l = bpy.data.lights.new('h', 'POINT'); l.energy = float(K.get('hw', 25)); l.shadow_soft_size = 0.05; l.color = (0.86, 0.93, 1)
         o = bpy.data.objects.new('h', l); sc.collection.objects.link(o); o.location = nose
+dg = bpy.context.evaluated_depsgraph_get()
+
+
+def face(up, side=0.0):
+    """the first surface seen from the camera's end of the car at a height"""
+    o = Vector((c.x, c.y, lo.z)) + d_nose * 6 + d_side * side + Z * up
+    ok, hit, normal, _, ob, _ = sc.ray_cast(dg, o, -d_nose)
+    return hit if ok else None
+
+
+facing = d_nose.to_track_quat('Z', 'Y').to_euler()
+if 'plate' in K:
+    png, up = K['plate'].rsplit('@', 1)
+    at = max((face(float(up) + dz, dx) for dz in (-0.07, 0, 0.07) for dx in (-0.15, 0, 0.15)), key=lambda v: v.dot(d_nose))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=Vector((c.x, c.y, lo.z + float(up))) + d_nose * (at - c).dot(d_nose) + d_nose * 0.012, rotation=facing)
+    o = bpy.context.object; o.scale = (0.36, 0.18, 1)
+    m = bpy.data.materials.new('plate'); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(png)
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.4
+    o.data.materials.append(m)
+if 'sign' in K:
+    at = face(hi.z - lo.z - 0.06)
+    t = bpy.data.curves.new('t', 'FONT'); t.body = K['sign']; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.size = 0.105; t.extrude = 0.002
+    t.font = bpy.data.fonts.load('C:/Windows/Fonts/arialbd.ttf')
+    o = bpy.data.objects.new('t', t); sc.collection.objects.link(o); o.location = at + d_nose * 0.008; o.rotation_euler = facing
+    m = bpy.data.materials.new('ink'); m.use_nodes = True; next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (0.01, 0.01, 0.01, 1)
+    t.materials.append(m)
 r = sc.render
 r.engine = 'CYCLES'; r.film_transparent = True
 r.resolution_x, r.resolution_y = [int(v) for v in K.get('size', '1400x800').split('x')]
