@@ -250,6 +250,23 @@ function M.preview(n: number): string
 	return string.format("board %d (%s) at %s, its print looks along %s", n, s[1], tostring(s[2]), tostring(s[3]))
 end
 
+-- Myanmar Plaza's wall LED (24 Dec): one picture in place of the typed words on a pink gradient (billboards/ads/led.py)
+M.LED = "rbxassetid://75492474435303"
+function M.led(): string
+	local p = workspace.Yangon1to1.Landmarks.IrlSigns21Nov.MyanmarPlaza_LED
+	local sg = p:FindFirstChildOfClass("SurfaceGui")
+	sg:ClearAllChildren()
+	sg.Brightness = 1.4
+	local im = Instance.new("ImageLabel")
+	im.Name = "Print"
+	im.Size = UDim2.fromScale(1, 1)
+	im.BorderSizePixel = 0
+	im.BackgroundColor3 = Color3.fromRGB(10, 30, 40)
+	im.Image = M.LED
+	im.Parent = sg
+	return "wall LED set"
+end
+
 function M.undo(): string
 	M.unpreview()
 	for _, size in { "L", "S" } do
