@@ -1185,7 +1185,7 @@ function dynoRun()
 		local x = k * 1000 / maxRpm * gw
 		line(ui.dynoGraph, Vector2.new(x, 0), Vector2.new(x, gh), WHITE, 1, 0.94)
 		if k % 2 == 0 then
-			Pack.text(tostring(k) .. "k", 9, 2, { TextColor3 = GREY, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(x, gh + 3), Size = UDim2.fromOffset(24, 12), Parent = ui.dynoGraph })
+			Pack.text(tostring(k) .. "k", 11, 2, { TextColor3 = GREY, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(x, gh + 3), Size = UDim2.fromOffset(28, 13), Parent = ui.dynoGraph })
 		end
 	end
 	local function px(p: any, v: number, top: number): Vector2

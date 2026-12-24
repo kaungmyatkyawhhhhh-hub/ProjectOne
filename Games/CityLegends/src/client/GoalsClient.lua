@@ -368,7 +368,7 @@ function GoalsClient.open(tab: string?)
 	end
 	local gap = q(12, 6)
 	local free = win.frame.Size.X.Offset - win.free - q(100, 52)
-	local tw = math.min(q(190, 96), math.floor((free - q(300, 118)) / #tabs) - gap) -- (the words beside them keep their room)
+	local tw = math.min(q(190, 96), math.floor((free - q(300, if #tabs > 3 then 118 else 142)) / #tabs) - gap) -- (the words beside them keep their room)
 	local buttons: { [string]: any } = {} -- the tabs' pictures
 	local ticker: (() -> ())? = nil
 	local info = Pack.text("", q(26, 13), 0, { Name = "Info", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(126, 58), 0, q(26, 11)), Size = UDim2.fromOffset(free - #tabs * (tw + gap) - q(28, 7), q(50, 24)), ZIndex = 3, Parent = win.frame })

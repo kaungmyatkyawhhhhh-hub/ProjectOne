@@ -17,52 +17,57 @@ art.PIECES.clear()
 add = art.add
 C = lambda *s: ",".join("rgb%s %s%%" % (str(c).replace(" ", ""), p) for c, p in zip(s, (0, 50, 100)))
 BUTTONS = {
-    # (owner, 24 Dec: "the studgui pack colors are good, its just that its colorful everywhere": its strong colours, only on what you press)
-    "green": C((104, 214, 96), (54, 176, 62), (28, 130, 42)),  # the one to press, money
-    "red": C((240, 86, 74), (208, 44, 42), (150, 22, 24)),
-    "gold": C((252, 206, 96), (234, 168, 42), (180, 116, 20)),
-    "blue": C((92, 172, 250), (42, 124, 220), (24, 80, 160)),
-    "orange": C((252, 156, 74), (230, 112, 32), (172, 74, 16)),
-    "purple": C((176, 116, 248), (130, 66, 214), (86, 38, 154)),
-    "cyan": C((92, 214, 232), (36, 166, 190), (20, 112, 134)),
-    "grey": C((156, 164, 173), (126, 134, 144), (103, 110, 120)),  # the picked tab: light steel
-    "pink": C((248, 118, 190), (216, 62, 146), (152, 34, 100)),
-    "tab": C((62, 67, 74), (49, 53, 59), (40, 43, 48)),  # not picked, the second choice
-    "off": C((45, 48, 53), (37, 40, 44), (31, 33, 37)),
-    "tile": C((44, 47, 52), (37, 40, 44), (31, 33, 37)),
+    # (owner, 24 Dec: "in our gui, it looks super plain and looks nothing compared to the very great stud gui", "the 2nd pic one looks good":
+    # the CRATES GUI's glossy buttons: strong colour, white edge, a black line round it, light across it (the "gloss" piece lies over them)
+    "green": C((104, 226, 84), (58, 200, 54), (30, 146, 38)),  # the one to press, money
+    "red": C((250, 92, 82), (222, 42, 42), (154, 18, 24)),
+    "gold": C((255, 214, 92), (246, 174, 36), (196, 118, 14)),
+    "blue": C((86, 176, 255), (36, 122, 236), (18, 74, 172)),  # picked
+    "orange": C((255, 168, 82), (240, 118, 34), (184, 74, 12)),
+    "purple": C((186, 122, 255), (138, 66, 230), (88, 34, 166)),
+    "cyan": C((104, 228, 248), (34, 176, 212), (14, 116, 148)),
+    "grey": C((86, 176, 255), (36, 122, 236), (18, 74, 172)),  # the picked tab
+    "pink": C((255, 124, 196), (228, 60, 150), (160, 30, 102)),
+    "tab": C((66, 80, 104), (42, 52, 70), (24, 30, 42)),  # not picked, the second choice
+    "off": C((50, 54, 62), (40, 43, 50), (32, 35, 41)),
+    "tile": C((58, 70, 92), (34, 42, 58), (17, 21, 30)),
 }
 
 
-def box(fade, top, line, radius=7, edge=.62):
-    """a thin dark edge, a hairline of light inside it (brighter along the top), the fade"""
-    return ('<div class=a style="inset:0;border:3px solid rgba(0,0,0,%.2f);border-radius:%dpx;background:linear-gradient(180deg,%s);background-clip:border-box;'
-            'box-shadow:inset 0 0 0 2.5px rgba(255,255,255,%.2f)"></div><div class=a style="left:6px;right:6px;top:3px;height:3px;background:rgba(255,255,255,%.2f)"></div>') % (edge, radius, fade, line, top)
+def box(fade, top, line, radius=8, edge=.86):
+    """a black line round it, a light edge inside (brightest along the top), the fade, the foot in its own shade"""
+    return ('<div class=a style="inset:0;border:4px solid rgba(0,0,0,%.2f);border-radius:%dpx;background:linear-gradient(180deg,%s);background-clip:padding-box;'
+            'box-shadow:inset 0 -9px 7px -4px rgba(0,0,0,.34)"></div>'
+            '<div class=a style="inset:4px;border-radius:%dpx;border:4px solid rgba(255,255,255,%.2f);border-top-color:rgba(255,255,255,%.2f)"></div>') % (edge, radius, fade, max(1, radius - 4), line, top)
 
 
 x = 2
 for name, fade in BUTTONS.items():
-    top, line = {"off": (.06, .05), "tile": (.10, .07), "tab": (.20, .10), "grey": (.6, .22)}.get(name, (.42, .14))
+    top, line = {"off": (.16, .10), "tile": (.66, .30), "tab": (.72, .34)}.get(name, (1, .80))
     add("b_" + name, x, 2, 48, 128, (20, 20, 28, 98), box(fade, top, line))
     x += 52
 x = 2
 for name in ("orange", "blue", "cyan", "green", "purple", "grey", "pink", "red"):
-    # the title bar: a shade lighter than the window, one line of light under it
-    lit = "226,74,66" if name == "red" else "224,231,238"
+    # the title bar: deep blue steel, its own light edge, a glowing line under it (the rays and the light go over it)
+    lit = "255,70,62" if name == "red" else "64,214,255"
     add("h_" + name, x, 134, 48, 112, (20, 20, 28, 92),
-        '<div class=a style="inset:0;border:3px solid rgba(0,0,0,.62);border-bottom:0;border-radius:9px 9px 0 0;background:linear-gradient(180deg,rgb(50,54,60),rgb(36,39,44));box-shadow:inset 0 2.5px 0 0 rgba(255,255,255,.26),inset 2.5px 0 0 0 rgba(255,255,255,.10),inset -2.5px 0 0 0 rgba(255,255,255,.10)"></div>'
-        '<div class=a style="left:3px;right:3px;bottom:0;height:16px;background:linear-gradient(0deg,rgba(%s,.20),rgba(%s,0))"></div><div class=a style="left:0;right:0;bottom:0;height:4px;background:rgba(%s,.85)"></div>' % (lit, lit, lit))
+        '<div class=a style="inset:0;border:4px solid rgba(0,0,0,.9);border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(180deg,rgb(52,92,158),rgb(26,50,96) 55%%,rgb(15,28,56));background-clip:padding-box"></div>'
+        '<div class=a style="left:4px;right:4px;top:4px;bottom:0;border-radius:6px 6px 0 0;border:4px solid rgba(190,220,255,.42);border-top-color:rgba(226,240,255,.95);border-bottom:0"></div>'
+        '<div class=a style="left:4px;right:4px;bottom:0;height:18px;background:linear-gradient(0deg,rgba(%s,.42),rgba(%s,0))"></div><div class=a style="left:0;right:0;bottom:0;height:5px;background:rgb(%s)"></div>' % (lit, lit, lit))
     x += 52
-add("panel", 422, 134, 112, 112, (30, 30, 82, 82), box("rgba(33,36,40,.965),rgba(25,27,31,.965) 50%,rgba(19,20,23,.965)", .22, .12, 9))
-add("badge", 538, 134, 48, 48, (18, 18, 30, 30), box(BUTTONS["red"], .4, .14))
-add("edge", 590, 134, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:3px solid rgba(0,0,0,.62);border-radius:7px;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.13)"></div><div class=a style="left:6px;right:6px;top:3px;height:2.5px;background:rgba(255,255,255,.16)"></div>')
+add("panel", 422, 134, 112, 112, (30, 30, 82, 82), box("rgba(24,36,60,.97),rgba(13,19,33,.97) 50%,rgba(8,11,19,.97)", .80, .36, 11, .92))
+add("badge", 538, 134, 48, 48, (18, 18, 30, 30), box(BUTTONS["red"], 1, .8))
+add("edge", 590, 134, 48, 48, (18, 18, 30, 30), '<div class=a style="inset:0;border:4px solid rgba(0,0,0,.86);border-radius:7px"></div><div class=a style="inset:4px;border-radius:3px;border:3.5px solid rgba(255,255,255,.62);border-top-color:#fff"></div>')
 add("bands", 538, 190, 100, 56, None, '<svg width=100 height=56 style="display:block"><g fill="#fff"><polygon points="24,0 70,0 52,56 6,56" /><polygon points="80,0 98,0 80,56 62,56" /></g></svg>')
 add("vip", 2, 250, 176, 128, (40, 40, 136, 88), '<div class=a style="inset:4px;background:linear-gradient(180deg,#24262c,#0c0d10);border:7px solid #e9ebee;outline:4px solid rgba(0,0,0,.7);border-radius:16px"></div>')
-add("x", 182, 250, 112, 112, None, box(BUTTONS["red"], .42, .16, 9) + '<svg class=a style="inset:0" width=112 height=112 viewBox="0 0 112 112"><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=10 /></svg>')
+add("x", 182, 250, 112, 112, None, box(BUTTONS["red"], 1, .8, 10) + '<svg class=a style="inset:0" width=112 height=112 viewBox="0 0 112 112"><path d="M37 37L75 75M75 37L37 75" stroke="#000" stroke-opacity=".55" stroke-width=21 stroke-linecap=round transform="translate(0 3)"/><path d="M37 37L75 75M75 37L37 75" stroke="#fff" stroke-width=13 stroke-linecap=round /></svg>')
 SVG = '<svg width=%d height=%d viewBox="0 0 %d %d" style="display:block">%s</svg>'
 add("spark", 298, 250, 64, 64, None, SVG % (64, 64, 64, 64, '<path fill="#fff" d="M32 0C34.500 21 43 29.500 64 32C43 34.500 34.500 43 32 64C29.500 43 21 34.500 0 32C21 29.500 29.500 21 32 0z"/>'))
 add("rim", 758, 2, 256, 256, None, '<div class=a style="inset:0;border-radius:50%;border:5px solid rgba(0,0,0,.7);box-shadow:inset 0 0 0 5px rgba(228,233,238,.8)"></div>')
 # the light in the glass (stretched over a window or a card): a pane from the lower left, one from the right, a glow on top
 add("sheen", 758, 262, 248, 248, None, SVG % (248, 248, 248, 248, '<defs><linearGradient id=a x1=0 y1=1 x2=.75 y2=.35><stop stop-color="#fff" stop-opacity=".30"/><stop offset=1 stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id=b x1=1 y1=.2 x2=.35 y2=1><stop stop-color="#fff" stop-opacity=".13"/><stop offset=1 stop-color="#fff" stop-opacity=".015"/></linearGradient><radialGradient id=c><stop stop-color="#fff" stop-opacity=".16"/><stop offset=1 stop-color="#fff" stop-opacity="0"/></radialGradient></defs><polygon points="0,78 66,164 24,248 0,248" fill="url(#a)"/><polygon points="248,44 248,248 142,248" fill="url(#b)"/><ellipse cx=126 cy=0 rx=70 ry=78 fill="url(#c)"/>'))
+add("gloss", 2, 384, 248, 120, None, SVG % (248, 120, 248, 120, '<defs><linearGradient id=ga x1=0 y1=1 x2=1 y2=0><stop stop-color="#fff" stop-opacity=".62"/><stop offset=1 stop-color="#fff" stop-opacity=".10"/></linearGradient><linearGradient id=gb x1=0 y1=1 x2=1 y2=0><stop stop-color="#fff" stop-opacity=".34"/><stop offset=1 stop-color="#fff" stop-opacity=".04"/></linearGradient></defs><polygon points="0,0 118,0 26,120 0,120" fill="url(#gb)"/><polygon points="0,120 0,92 104,0 172,0 58,120" fill="url(#ga)"/><polygon points="186,0 206,0 92,120 72,120" fill="url(#gb)"/>'))
+add("line", 254, 384, 380, 40, None, SVG % (380, 40, 380, 40, '<defs><linearGradient id=la><stop stop-color="#fff" stop-opacity="0"/><stop offset=.5 stop-color="#fff"/><stop offset=1 stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id=lb><stop stop-color="#fff"/><stop offset=.22 stop-color="#fff" stop-opacity=".95"/><stop offset=.36 stop-color="#fff" stop-opacity=".34"/><stop offset=1 stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x=0 y=18.500 width=380 height=3 fill="url(#la)"/><rect x=60 y=14 width=260 height=12 fill="url(#la)" opacity=".28"/><circle cx=190 cy=20 r=19 fill="url(#lb)"/>'))
 art.PIECES["shadow"] = (640, 262, 114, 114, (50, 50, 64, 64))
 
 Q = "M8.200 9.200C8.200 6.800 9.800 5.500 12.100 5.500S16 6.800 16 8.800C16 11.400 13.300 11.600 13.300 13.700H10.700C10.700 10.700 13.200 10.400 13.200 8.900C13.200 8.200 12.800 7.800 12.100 7.800C11.300 7.800 10.900 8.300 10.900 9.200zM10.600 15.300H13.400V18H10.600z"
@@ -109,7 +114,7 @@ if __name__ == "__main__":
     s[27:h - 27, 27:w - 27] = 255
     a[y:y + h, x:x + w, :3] = 255
     a[y:y + h, x:x + w, 3] = np.asarray(Image.fromarray(s).filter(ImageFilter.GaussianBlur(11)))
-    for n in ("bands", "spark", "sheen"):  # (white shapes: no dark fringe when they are scaled)
+    for n in ("bands", "spark", "sheen", "gloss", "line"):  # (white shapes: no dark fringe when they are scaled)
         x, y, w, h, _ = art.PIECES[n]
         a[y:y + h, x:x + w, :3] = 255
     Image.fromarray(a).save(os.path.join(OUT, "ui_glass.png"), optimize=True)

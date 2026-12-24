@@ -452,6 +452,8 @@ function UI.buildTouchControls()
 	sg:GetPropertyChangedSignal("AbsoluteSize"):Connect(stepAside)
 	local middle = cluster(aside, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 176, 92)
 	touchPillParent = middle
+	-- GET OUT and the tow pill: they step aside while the car menu is open
+	local pills = new("Frame", { Name = "Pills", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 8, Parent = middle })
 	-- a held button: style = a PackKit tile ("tile", "dark", "red", "green"), nil = only what is drawn on it
 	local function touchButton(parent: Instance, text: string, pos: UDim2, size: UDim2, style: string?, onDown: () -> (), onUp: () -> ()): (any, any)
 		local b: any = Pack.piece(style or "tile", nil, { Name = text, AnchorPoint = Vector2.new(0, 1), Position = pos, Size = size, Parent = parent }, "ImageButton")
@@ -640,7 +642,7 @@ function UI.buildTouchControls()
 	local panel = Pack.piece("tile", nil, {
 		Name = "CarMenu",
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(0.5, PANEL_W / 2, 0, -50), -- (openMenu moves it beside the dial)
+		Position = UDim2.new(0.5, PANEL_W / 2, 0, -4), -- (standBeside moves it beside the dial)
 		Size = UDim2.fromOffset(PANEL_W, TOP + 4 * TH + 3 * GAP + 8),
 		Active = true,
 		Visible = false,
@@ -752,7 +754,7 @@ function UI.buildTouchControls()
 		local right = math.min(gauge.AbsolutePosition.X - 6 * k, sg.AbsolutePosition.X + sg.AbsoluteSize.X / 2 + 106 * k)
 		local least = sg.AbsolutePosition.X + (180 + PANEL_W) * k -- (clear of the money and the steering)
 		speedoAside = right < least
-		panel.Position = UDim2.new(0.5, (math.max(right, least) - middleX) / k, 0, -50)
+		panel.Position = UDim2.new(0.5, (math.max(right, least) - middleX) / k, 0, -4) -- (in GET OUT's place: over it, the panel lay on the Menu tile)
 	end
 	local function setOpen(open: boolean)
 		if open then
@@ -762,6 +764,7 @@ function UI.buildTouchControls()
 		end
 		speedoVisible()
 		panel.Visible = open
+		pills.Visible = not open
 		moreBtn.Word.Text = if open then "X" else ""
 		moreBtn.Word.TextSize = 26
 		moreBtn.Icon.Visible = not open
@@ -2537,7 +2540,7 @@ local function makePill(name: string, line: number, tap: () -> ()): Pill
 	local b: any, key: any, words: any
 	if UI.isTouch and touchPillParent then
 		-- (19 Nov) bottom middle over camera / lights / radio / ••• (buildTouchControls), the trailer's above it
-		b, words = Pack.button("tile", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 50), Size = UDim2.fromOffset(150, 46), ZIndex = 8, Parent = touchPillParent })
+		b, words = Pack.button("tile", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 50), Size = UDim2.fromOffset(150, 46), ZIndex = 8, Parent = touchPillParent:FindFirstChild("Pills") })
 	else
 		-- (owner, 2026-11-03: "move the Get out button, it's in the way") at the bottom, left of the dial (and of the
 		-- nitro bottle under it), off the middle of the road
