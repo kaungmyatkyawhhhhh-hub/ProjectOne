@@ -32,6 +32,7 @@ local ChauffeurRoute = require(Shared:WaitForChild("ChauffeurRoute"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
+local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Traffic = require(script.Parent:WaitForChild("Traffic"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -228,11 +229,11 @@ local function header(title: string, sub: string?, back: (() -> ())?)
 			AutoButtonColor = false,
 			Text = "‹",
 			Font = Enum.Font.GothamBlack,
-			TextSize = 26,
+			TextSize = 36,
 			TextColor3 = GOLD,
 			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(30, 36),
-			Position = UDim2.fromOffset(6, 0),
+			Size = UDim2.fromOffset(48, 48),
+			Position = UDim2.fromOffset(0, -7),
 			Parent = h,
 		})
 		local cb = back
@@ -240,7 +241,7 @@ local function header(title: string, sub: string?, back: (() -> ())?)
 			Audio.click()
 			cb()
 		end)
-		x = 36
+		x = 48
 	end
 	text({ Text = title, TextSize = 19, Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(x, 4), Size = UDim2.new(1, -x - 12, 0, 26), Parent = h })
 	if sub then
@@ -1433,6 +1434,21 @@ function ChauffeurClient.init()
 	end)
 
 	RunService.Heartbeat:Connect(step)
+	-- (24 Dec) his headlights only shine at night: by day they turned every white car in front of them into a white blot
+	task.spawn(function()
+		while true do
+			local home = workspace:FindFirstChild("Chauffeurs")
+			local dark = CarLamps.night() > 0.4
+			for _, car in if home then home:GetChildren() else {} do
+				for _, d in car:GetDescendants() do
+					if d:IsA("SpotLight") and d.Enabled ~= dark then
+						d.Enabled = dark
+					end
+				end
+			end
+			task.wait(1)
+		end
+	end)
 	-- the ride camera, after the car has moved this frame
 	RunService:BindToRenderStep("ChauffeurCamera", Enum.RenderPriority.Camera.Value + 1, function(dt: number)
 		local r = ride
