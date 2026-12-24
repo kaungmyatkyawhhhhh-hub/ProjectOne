@@ -327,7 +327,7 @@ local function flipModal()
 	line(("Record: %d wins · lifetime profit %s"):format(s.wins or 0, money(s.profit or 0)), 13.5, { Position = UDim2.fromOffset(2, 76), Size = UDim2.new(1, -4, 0, 20), Parent = body })
 	local label = if s.flip then "RUNNING" elseif (s.flipReadyIn or 0) > 0 then ("READY IN %ds"):format(s.flipReadyIn) else "START FLIP-OFF"
 	local can = not s.flip and (s.flipReadyIn or 0) <= 0
-	local b, word = Pack.button(if can then "go" else "dark", label, 18, { Name = "Start", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 50), Parent = body })
+	local b, word = Pack.button(if can then "go" else "off", label, 18, { Name = "Start", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 50), Parent = body })
 	if can then
 		b.Activated:Connect(function()
 			closeModal()

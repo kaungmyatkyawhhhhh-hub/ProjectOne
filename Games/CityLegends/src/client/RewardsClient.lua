@@ -210,9 +210,9 @@ local function press(style: string, words: string, size: number, props: { [strin
 	b.Activated:Connect(Audio.click)
 	return b, word
 end
--- a green button that is off: the same button, dark, grey words
+-- a green button that is off: the same button in grey
 local function lit(b: any, word: any, on: boolean, style: string?)
-	Pack.paint(b, if on then style or "go" else "dark")
+	Pack.paint(b, if on then style or "go" else "off")
 	word.TextColor3 = if on then Pack.WHITE else Theme.SubText
 end
 -- the big button along the bottom of a page
@@ -499,7 +499,7 @@ local function card(parent: Instance, y: number, o: any, name: string?): any
 	local isSpin = o.spin == true
 	local plain = not (isCar or isPart or isFlex or isSpin)
 	local bigOne = plain and (o.percent or 100) <= 2
-	local c = Pack.piece(if isCar then "money" elseif bigOne then "go" elseif plain then "dark" else "tile", nil, { Name = "Prize", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, CARD_H), ZIndex = 2, Parent = parent })
+	local c = Pack.piece(if isCar then "money" elseif bigOne then "go" elseif plain then "grey" else "blue", nil, { Name = "Prize", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, CARD_H), ZIndex = 2, Parent = parent })
 	local x = q(16, 8)
 	if not plain then
 		Pack.icon(if isCar then "cars" elseif isPart then "engine" elseif isFlex then "gem" else "star", q(62, 31), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, x, 0.5, 0), ZIndex = 3, Parent = c })
@@ -547,7 +547,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local strips: { any } = {}
 	for r = 1, n do
 		local gap = q(14, 7)
-		local col = Pack.piece("dark", nil, { Name = "Reel" .. r, Position = UDim2.new((r - 1) / n, (r - 1) * gap / n, 0, 0), Size = UDim2.new(1 / n, -(n - 1) * gap / n, 1, 0), Parent = reelsArea })
+		local col = Pack.piece("tile", nil, { Name = "Reel" .. r, Position = UDim2.new((r - 1) / n, (r - 1) * gap / n, 0, 0), Size = UDim2.new(1 / n, -(n - 1) * gap / n, 1, 0), Parent = reelsArea })
 		local hole = new("Frame", { Name = "Hole", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(edge, edge), Size = UDim2.new(1, -2 * edge, 1, -2 * edge), ZIndex = 2, Parent = col })
 		local strip = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, STRIP * (CARD_H + CARD_GAP)), Parent = hole })
 		table.insert(strips, strip)
@@ -590,7 +590,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 			return
 		end
 		-- (24 Dec) two columns, so every line stays big enough on a phone
-		local op = Pack.piece("dark", nil, { Name = "OddsPanel", Active = true, Position = UDim2.fromOffset(leftW, inset), Size = UDim2.fromOffset(bodyW - leftW - inset, colH), ZIndex = 8, Parent = stage })
+		local op = Pack.piece("tile", nil, { Name = "OddsPanel", Active = true, Position = UDim2.fromOffset(leftW, inset), Size = UDim2.fromOffset(bodyW - leftW - inset, colH), ZIndex = 8, Parent = stage })
 		oddsPanel = op
 		local pad, head = q(24, 12), q(52, 27)
 		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.WHITE, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(1, -2 * pad, 0, q(38, 20)) })

@@ -295,7 +295,7 @@ local function button(look: string, str: string, size: number, props: { [string]
 	Pack.fit(low, low.TextSize)
 	low.Position, low.Size = UDim2.new(0, 4, 0.48, 0), UDim2.new(1, -8, 0.38, 0)
 	local function set(as: string, line: string, small: string?)
-		Pack.paint(b, if as == "off" then "dark" else as, nil, ACCENT)
+		Pack.paint(b, as)
 		local ink = if as == "off" then DIM else WHITE
 		big.TextColor3, low.TextColor3 = ink, ink
 		big.Text, low.Text = line, small or ""
@@ -664,7 +664,7 @@ local function build(root: Frame)
 	end
 
 	-- messages: over the makes, under the car
-	local toast = Pack.piece("dark", nil, { Name = "Message", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -bottom + q(4, 2)), Size = UDim2.fromOffset(0, q(60, 34)), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 110, Parent = root })
+	local toast = Pack.piece("tile", nil, { Name = "Message", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -bottom + q(4, 2)), Size = UDim2.fromOffset(0, q(60, 34)), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 110, Parent = root })
 	new("UIPadding", { PaddingLeft = UDim.new(0, q(28, 14)), PaddingRight = UDim.new(0, q(28, 14)), Parent = toast })
 	local toastText = text("", q(26, 14), q(6, 3.6), { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 0.94), ZIndex = 111, Parent = toast })
 	local toastId = 0

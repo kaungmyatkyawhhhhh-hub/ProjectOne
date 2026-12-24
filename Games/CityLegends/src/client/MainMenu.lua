@@ -106,15 +106,13 @@ local api: Api? = nil
 
 local gui: ScreenGui? = nil
 local root: Frame
-local veil: Frame
 local front: Frame? = nil -- the logo and the bars
 local win: any = nil -- the open window (PackKit.window), on top of the front
 local winBack: (() -> ())? = nil -- where its X goes, if not to the front
 local winName = "" -- JOBS, HOUSES or STORE: the pages Q / E step through
 local winTab: ((number) -> ())? = nil -- Q / E inside a window (the settings)
 local direct = false -- opened straight from the HUD's Shop or Jobs tile: the X closes the menu
-local blur: BlurEffect? = nil
-local isOpen = false
+
 local startMode = false -- the start screen: no car yet (nothing to go back to)
 local openedAt = 0
 local TAB_PITCH = { JOBS = 1.12, HOUSES = 1.26, STORE = 1.5 } -- (A minor pentatonic steps over CL_Tab's E)
@@ -320,27 +318,6 @@ local closeMenu: () -> ()
 local goBack: () -> ()
 local M: any = {} -- what the pages get (filled in below)
 
-local function setBlur(size: number)
-	if size > 0 and (LowEnd.on or calm) then
-		return
-	end
-	if size > 0 and (not blur or not blur.Parent) then
-		blur = Instance.new("BlurEffect")
-		blur.Name = "MenuBlur"
-		blur.Size = 0
-		blur.Parent = Lighting
-	end
-	local b = blur
-	if b then
-		tween(b, 0.2, { Size = size }).Completed:Once(function()
-			if size == 0 and blur == b and not win then
-				blur = nil
-				b:Destroy()
-			end
-		end)
-	end
-end
-
 -- takes the open window away (nothing comes back by itself)
 local function dropWindow()
 	local w = win
@@ -351,7 +328,7 @@ local function dropWindow()
 	setFocus(nil)
 	win, winBack, winTab, winName = nil, nil, nil, ""
 	table.clear(winRefresh)
-	w.frame:Destroy()
+	w.back:Destroy()
 end
 
 local function openWindow(title: string, back: (() -> ())?, name: string?): any
@@ -368,13 +345,11 @@ local function openWindow(title: string, back: (() -> ())?, name: string?): any
 	if front then
 		front.Visible = false
 	end
-	veil.Visible = true
-	setBlur(10)
-	local w = Pack.window({ Parent = root }, title, function()
+	root.Active = false -- (the window stands on the glass behind this screen: taps go through)
+	local w = Pack.open(root, title, function()
 		goBack()
 	end)
 	win, winBack, winName = w, back, name or ""
-	Pack.pop(w)
 	-- (a gamepad starts on the page's first button)
 	task.defer(function()
 		if win == w and not focused then
@@ -386,8 +361,7 @@ end
 
 local function closeWindow()
 	dropWindow()
-	veil.Visible = false
-	setBlur(0)
+	root.Active = true
 	focusList = frontFocus
 	if front then
 		front.Visible = true
@@ -670,31 +644,25 @@ local function openWorldMap()
 		end
 	end)
 	local dragging: Vector2? = nil
-	pane.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = Vector2.new(input.Position.X, input.Position.Y)
-		end
-	end)
-	table.insert(conns, UserInputService.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-			local p = Vector2.new(input.Position.X, input.Position.Y)
+	Pack.drag(pane, function(p: Vector2, first: boolean)
+		if dragging and not first then
 			local d = (p - dragging) / (w.scale.Scale * scale)
 			cx -= d.X
 			cz -= d.Y
-			dragging = p
 			redraw()
-		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
-			local m = UserInputService:GetMouseLocation() -- (the menu ignores the top bar inset: screen pixels)
+		end
+		dragging = if first or dragging then p else nil
+	end, function()
+		dragging = nil
+	end)
+	table.insert(conns, UserInputService.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseWheel then
+			local m = Pack.at(pane, UserInputService:GetMouseLocation())
 			local a, s = pane.AbsolutePosition, pane.AbsoluteSize
 			if m.X >= a.X and m.Y >= a.Y and m.X <= a.X + s.X and m.Y <= a.Y + s.Y then
 				scale = math.clamp(scale * (if input.Position.Z > 0 then 1.2 else 1 / 1.2), Minimap.fitScale(paneW), maxScale)
 				redraw()
 			end
-		end
-	end))
-	table.insert(conns, UserInputService.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = nil
 		end
 	end))
 	-- two fingers: zoom (phones)
@@ -928,7 +896,6 @@ fillSettings = function(w: any, cat: string): Frame
 		table.insert(refreshers, function()
 			show(get())
 		end)
-		local held = false
 		local function at(px: number)
 			local v = math.clamp((px - back.AbsolutePosition.X) / back.AbsoluteSize.X, 0, 1)
 			local n = steps or 20
@@ -936,29 +903,13 @@ fillSettings = function(w: any, cat: string): Frame
 			set(v)
 			show(v)
 		end
-		back.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				held = true
-				list.ScrollingEnabled = false -- (the finger moves the knob, not the page)
-				at(input.Position.X)
-			end
-		end)
-		local c1 = UserInputService.InputChanged:Connect(function(input)
-			if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-				at(input.Position.X)
-			end
-		end)
-		local c2 = UserInputService.InputEnded:Connect(function(input)
-			if held and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-				held = false
-				list.ScrollingEnabled = true
-				selectSound()
-				a.saveSettings()
-			end
-		end)
-		list.Destroying:Connect(function()
-			c1:Disconnect()
-			c2:Disconnect()
+		Pack.drag(back, function(p: Vector2)
+			list.ScrollingEnabled = false -- (the finger moves the knob, not the page)
+			at(p.X)
+		end, function()
+			list.ScrollingEnabled = true
+			selectSound()
+			a.saveSettings()
 		end)
 	end
 
@@ -1591,7 +1542,6 @@ closeMenu = function()
 	dropWindow()
 	setFocus(nil)
 	dropFront()
-	setBlur(0)
 	if keys then
 		keys:Disconnect()
 		keys = nil
@@ -1616,7 +1566,7 @@ function MainMenu.init(a: Api)
 	local pg = player:WaitForChild("PlayerGui")
 	gui = new("ScreenGui", { Name = "MainMenu", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = pg })
 	root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Active = true, Size = UDim2.fromScale(1, 1), Parent = gui })
-	veil = new("Frame", { Name = "Veil", BackgroundColor3 = INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Parent = root })
+
 	-- (18 Nov) a Starter Pack bought in the shop: its car pick opens right away
 	player:GetAttributeChangedSignal("StarterPick"):Connect(function()
 		if player:GetAttribute("StarterPick") == true and isOpen then
@@ -1648,7 +1598,7 @@ function MainMenu.open(start: boolean?)
 	Audio.ui("Open")
 	openedAt = os.clock()
 	GuiService.SelectedObject = nil -- (the HUD's Menu tile may still hold the gamepad selection)
-	veil.Visible = false
+	root.Active = true
 	local f, first = MenuPages.front(M, root)
 	front = f
 	frontFocus = focusList

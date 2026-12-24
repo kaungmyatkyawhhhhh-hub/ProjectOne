@@ -698,28 +698,10 @@ local function open()
 		corner(track, 4)
 		local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(get(), 0.5), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = Theme.Text }, track)
 		corner(knob, 8)
-		local held = false
-		local function at(x: number)
-			local f = math.clamp((x - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
-			set(f)
+		Pack.drag(track, function(p: Vector2)
+			set(math.clamp((p.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1))
 			changed()
-		end
-		track.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				held = true
-				at(input.Position.X)
-			end
 		end)
-		table.insert(conns, UserInputService.InputChanged:Connect(function(input)
-			if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-				at(input.Position.X)
-			end
-		end))
-		table.insert(conns, UserInputService.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				held = false
-			end
-		end))
 		table.insert(refreshers, function()
 			knob.Position = UDim2.fromScale(get(), 0.5)
 		end)
@@ -797,7 +779,6 @@ local function open()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = Theme.SubText,
 		}, row)
-		local held = false
 		local function at(pos: Vector2)
 			local c = disc.AbsolutePosition + disc.AbsoluteSize / 2
 			local d = pos - c
@@ -811,22 +792,7 @@ local function open()
 			setHsvOf(key, h, sat, v)
 			changed()
 		end
-		disc.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				held = true
-				at(Vector2.new(input.Position.X, input.Position.Y))
-			end
-		end)
-		table.insert(conns, UserInputService.InputChanged:Connect(function(input)
-			if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-				at(Vector2.new(input.Position.X, input.Position.Y))
-			end
-		end))
-		table.insert(conns, UserInputService.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				held = false
-			end
-		end))
+		Pack.drag(disc, at)
 		table.insert(refreshers, function()
 			local c = rgb(look[key])
 			if c then

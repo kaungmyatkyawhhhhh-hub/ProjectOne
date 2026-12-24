@@ -250,7 +250,7 @@ local function row(parent: Instance, order: number, title: string, sub: string, 
 		onClick()
 	end)
 	b.SelectionGained:Connect(function()
-		Pack.paint(b, "dark", 2.5)
+		Pack.paint(b, "blue", 2.5)
 	end)
 	b.SelectionLost:Connect(function()
 		Pack.paint(b, "tile", 2.5)

@@ -635,7 +635,7 @@ function UI.buildTouchControls()
 	end
 	local RED_WORD = Color3.fromRGB(255, 120, 120) -- (sends the car away / back)
 	local function tile(text: string, color: Color3, onDown: () -> ()): any
-		local b, word = touchButton(panel, text, UDim2.fromOffset(8, TOP + TH), UDim2.fromOffset(TW, TH), "dark", onDown, noop)
+		local b, word = touchButton(panel, text, UDim2.fromOffset(8, TOP + TH), UDim2.fromOffset(TW, TH), "tile", onDown, noop)
 		table.insert(tiles, b)
 		word.TextSize = 12.5
 		word.TextWrapped = true
@@ -2486,7 +2486,7 @@ local function makePill(name: string, line: number, tap: () -> ()): Pill
 	local b: any, key: any, words: any
 	if UI.isTouch and touchPillParent then
 		-- (19 Nov) bottom middle over camera / lights / radio / ••• (buildTouchControls), the trailer's above it
-		b, words = Pack.button("dark", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 48), Size = UDim2.fromOffset(150, 44), ZIndex = 8, Parent = touchPillParent })
+		b, words = Pack.button("tile", "", 15, { Name = name, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 42 - line * 48), Size = UDim2.fromOffset(150, 44), ZIndex = 8, Parent = touchPillParent })
 	else
 		-- (owner, 2026-11-03: "move the Get out button, it's in the way") at the bottom, left of the dial (and of the
 		-- nitro bottle under it), off the middle of the road

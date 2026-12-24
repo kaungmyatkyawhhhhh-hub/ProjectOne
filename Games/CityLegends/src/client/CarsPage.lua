@@ -54,17 +54,19 @@ export type Callbacks = { drive: (string) -> (), close: (() -> ())?, buyCars: ((
 
 -- data = { Cash, Owned, Selected }. Returns the page; destroying it is closing it
 function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
-	local page = new("Frame", { Name = "MyCars", BackgroundColor3 = Pack.INK, BackgroundTransparency = 0.35, BorderSizePixel = 0, Active = true, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = screen })
+	local page: any = nil
 	local function leave(after: (() -> ())?)
 		UI.closeGarage()
 		if after then
 			after()
 		end
 	end
-	local win = Pack.window({ ZIndex = 61, Parent = page }, "MY CARS", function()
+	local win = Pack.open(screen, "MY CARS", function()
 		Audio.click()
 		leave(callbacks.close)
 	end)
+	page = win.back
+	page.Name = "MyCars"
 	local keys = UserInputService.InputBegan:Connect(function(input: InputObject)
 		if input.KeyCode == Enum.KeyCode.Backspace or input.KeyCode == Enum.KeyCode.ButtonB then
 			leave(callbacks.close)

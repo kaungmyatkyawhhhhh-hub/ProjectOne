@@ -452,7 +452,7 @@ local function openVip()
 			local cost = tier.price - (if current then current.price else 0)
 			local short = not have and cash() < cost
 			local words = if mine == tier.id then "YOUR CARD" elseif have then "INCLUDED" else (if current then "UPGRADE  " else "BUY ") .. UI.formatCash(cost)
-			local b, word = Pack.button(if have or short then "dark" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 47 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
+			local b, word = Pack.button(if have or short then "off" else "go", words, 15, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 7, 1, -7), Size = UDim2.new(1, -14, 0, if touch then 47 else 44), Interactable = not have, Selectable = not have, ZIndex = 5, Parent = col })
 			if have or short then
 				word.TextColor3 = if mine == tier.id then look.glow else Color3.fromRGB(176, 182, 196)
 			end

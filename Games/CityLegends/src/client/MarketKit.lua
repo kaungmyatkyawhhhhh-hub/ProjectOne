@@ -111,21 +111,20 @@ function MarketKit.text(parent, str, size, x, y, w, h, props)
 		end
 	end
 	local l = new("TextLabel", base)
-	-- (`size` is the drawing's px: Roblox needs 1.2 of it for letters that tall)
 	Pack.fit(l, math.max(8, Pack.textSize(size)))
 	if base.FontFace == HEAVY then
-		new("UIStroke", { Color = INK, Thickness = math.max(1, size * 0.115), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
+		new("UIStroke", { Color = INK, Thickness = math.max(0.8, size * 0.085), LineJoinMode = Enum.LineJoinMode.Round, Parent = l })
 	end
 	return l
 end
 local text = MarketKit.text
 
--- a card's colours from one colour (PackKit.LOOK's four values)
+-- a card's colours from one colour (as in PackKit.LOOK)
 function MarketKit.look(color)
-	return { color:Lerp(INK, 0.22), color:Lerp(INK, 0.68), color:Lerp(WHITE, 0.6), 0.88 }
+	return { color:Lerp(WHITE, 0.4), color:Lerp(INK, 0.3), color:Lerp(WHITE, 0.72), 0.45, color }
 end
 -- the plain dark card
-local DARK_LOOK = { hex("#2b3142"), hex("#191c27"), WHITE, 1 }
+local DARK_LOOK = Pack.LOOK.dark
 
 -- look: a colour's MarketKit.look(...), a name in PackKit.LOOK, or nil = the plain dark one. best = the one that counts: a gold
 -- outline with a soft glow inside it
@@ -144,7 +143,7 @@ end
 
 -- a button with a big line and a small line. kind: "gold" (the one to press, green), "pick" (the window's colour), "dark" /
 -- "plain" (dark, white words), "off" (dark, grey words), "red"
-local STYLE = { gold = "go", pick = "pick", dark = "dark", plain = "dark", off = "dark", red = "red" }
+local STYLE = { gold = "go", pick = "pick", dark = "dark", plain = "dark", off = "off", red = "red" }
 function MarketKit.button(parent, x, y, w, h, v, kind, big, small, onPress)
 	local b, bigL = Pack.button("dark", "", v.fb, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -162,7 +161,7 @@ function MarketKit.button(parent, x, y, w, h, v, kind, big, small, onPress)
 			Pack.paint(b, STYLE[newKind])
 			local ink = WHITE
 			if newKind == "off" then
-				ink = hex("#a2a9ba")
+				ink = hex("#c6cedd")
 			end
 			bigL.TextColor3, smallL.TextColor3 = ink, ink
 		end
@@ -327,10 +326,6 @@ function MarketKit.window(o)
 		ClipToDeviceSafeArea = false,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
-	-- (the glass beside a phone's notch goes dark too)
-	for side = 0, 1 do
-		new("Frame", { Name = "Dark", BackgroundColor3 = INK, BackgroundTransparency = 0.45, BorderSizePixel = 0, AnchorPoint = Vector2.new(1 - side, 0), Position = UDim2.fromScale(side, 0), Size = UDim2.new(0, 200, 1, 0), Parent = gui })
-	end
 	local accentBefore, lastBefore = Pack.ACCENT, Pack.last
 	local pack = Pack.open(gui, o.title, function()
 		Audio.click()
@@ -338,6 +333,7 @@ function MarketKit.window(o)
 	end, nil, { Accent = o.accent, Icon = o.icon })
 	local frame, page = pack.frame, pack.page
 	local footH = math.floor(v.ff * 1.75)
+	win.pack = pack
 	win.v, win.gui, win.frame, win.scale, win.W = v, gui, frame, pack.scale, pack.w
 	win.bodyH, win.fullH = pack.h - footH, pack.h
 	win.conns = {}

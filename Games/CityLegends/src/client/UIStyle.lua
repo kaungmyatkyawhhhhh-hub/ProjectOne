@@ -4,12 +4,12 @@
 	professionally made by a game development studio"). The menus are built by many scripts with
 	the old Gotham fonts; this pass runs over everything in PlayerGui, now and as it's made:
 
-	  * type: Builder Sans (Roblox's own UI family) in four weights, mapped from the Gotham weights
+	  * type: Montserrat (the 3D Ui Pack's letters) in four weights, mapped from the Gotham weights
 	    the scripts ask for, so headings, labels and numbers read as one family;
 	  * panels (24 Dec, the approved black outline look): square corners, a soft top-to-bottom sheen and a thick
 	    dark outline (accent outlines - selections, warnings - are left as they are);
 	  * old buttons (a TextButton with a UICorner) get the kit's picture (PackKit.skin); colour swatches stay plain;
-	  * buttons: they sink to 92% under a press and spring back; under a mouse they grow up to 5%.
+	  * buttons: they sink to 90% under a press and spring back; under a mouse they grow up to 5%.
 
 	World signs and the car clusters (SurfaceGuis in the world) are not touched.
 ]]
@@ -27,11 +27,11 @@ local UIStyle = {}
 UIStyle.pressed = nil :: any -- the button pressed last and when (UI.setCash: the coins fly from it)
 UIStyle.pressedAt = -99
 
-local FAMILY = "rbxasset://fonts/families/BuilderSans.json"
+local FAMILY = "rbxasset://fonts/families/Montserrat.json"
 local MONO = "rbxasset://fonts/families/RobotoMono.json"
 
 local WEIGHT: { [Enum.Font]: Enum.FontWeight } = {
-	[Enum.Font.GothamBlack] = Enum.FontWeight.ExtraBold,
+	[Enum.Font.GothamBlack] = Enum.FontWeight.Heavy,
 	[Enum.Font.GothamBold] = Enum.FontWeight.Bold,
 	[Enum.Font.GothamMedium] = Enum.FontWeight.Medium,
 	[Enum.Font.Gotham] = Enum.FontWeight.Regular,
@@ -127,7 +127,7 @@ local function styleButton(b: GuiButton)
 	local grow = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	b.MouseButton1Down:Connect(function()
 		UIStyle.pressed, UIStyle.pressedAt = b, os.clock()
-		TweenService:Create(scale, info, { Scale = 0.92 }):Play()
+		TweenService:Create(scale, info, { Scale = 0.9 }):Play()
 	end)
 	local function release()
 		TweenService:Create(scale, back, { Scale = 1 }):Play()

@@ -130,7 +130,7 @@ function MenuShop.open(M: any)
 			end
 			shown = words
 			local quiet = st ~= nil and st ~= "PICK YOUR CAR"
-			local look = if quiet then "dark" else style
+			local look = if quiet then "off" else style
 			Pack.paint(tag, look)
 			word.Text = words
 			word.TextColor3 = Pack.WHITE

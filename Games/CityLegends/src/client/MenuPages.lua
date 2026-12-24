@@ -722,12 +722,12 @@ function MenuPages.claim(M: any)
 	confirm = Pack.new("TextButton", { Name = "Confirm", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, foot - gap), ZIndex = 3, Parent = win.page })
 	local _, set = plate(confirm, { Size = UDim2.fromScale(1, 1) }, q(38, 20))
 	setConfirm = set
-	setConfirm("PICK A CAR ABOVE", "dark")
+	setConfirm("PICK A CAR ABOVE", "off")
 	M.focus(confirm, function()
 		if not picked then
 			return
 		end
-		setConfirm("ONE MOMENT...", "dark")
+		setConfirm("ONE MOMENT...", "off")
 		local result = M.claimCar(picked)
 		if result.ok then
 			UI.popup(if pack then "STARTER PACK CAR" else "YOUR FIRST CAR", 0, Pack.GOLD)
@@ -735,7 +735,7 @@ function MenuPages.claim(M: any)
 			M.close()
 			M.drive(id)
 		elseif win.frame.Parent then
-			setConfirm(result.message or "Try again", "dark")
+			setConfirm(result.message or "Try again", "off")
 		end
 	end)
 	M.enterCards(win.page)

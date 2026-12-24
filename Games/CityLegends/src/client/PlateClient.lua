@@ -239,7 +239,7 @@ function PlateClient.open()
 			local claimBtn, claimWord = button("dark", S.get("plates.check"))
 			-- CLAIM is green, CHECK is dark
 			local function claimLook(words: string, ready: boolean)
-				Pack.paint(claimBtn, if ready then "green" else "dark")
+				Pack.paint(claimBtn, if ready then "green" else "dark") -- (dark = CHECK, the second choice)
 				claimWord.TextColor3 = if ready then Pack.WHITE else Color3.fromRGB(200, 205, 218)
 				claimWord.Text = words
 			end

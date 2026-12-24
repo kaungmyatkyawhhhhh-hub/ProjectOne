@@ -205,10 +205,7 @@ local function panel(title: string, sub: string, w: number, h: number, clear: bo
 	local win = Pack.sheet(UI.screen(), title, sub, w, h, 72, close, { Accent = "green", Icon = "house" })
 	screen = win.back
 	if clear then
-		if win.dim then
-			win.dim:Cancel()
-		end
-		win.back.BackgroundTransparency = 1
+		win.dim:Destroy()
 	end
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 72), Size = UDim2.new(1, -40, 1, -88), ZIndex = 72, Parent = win.card })
 	return win.frame, body
@@ -360,22 +357,13 @@ function HousingClient.openCatalog(focus: string?)
 		end
 		vpCam.CFrame = CFrame.lookAt(Vector3.new(math.cos(spin) * radius, radius * 0.5, math.sin(spin) * radius), Vector3.new(0, 8, 0))
 	end)
-	viewport.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = true
-			lastX = input.Position.X
+	Pack.drag(viewport, function(p: Vector2, first: boolean)
+		if not first then
+			spin += (p.X - lastX) * 0.012
 		end
-	end)
-	viewport.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = false
-		end
-	end)
-	viewport.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-			spin += (input.Position.X - lastX) * 0.012
-			lastX = input.Position.X
-		end
+		dragging, lastX = true, p.X
+	end, function()
+		dragging = false
 	end)
 
 	local tierFilter: number? = nil

@@ -174,7 +174,7 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 		if isNext then
 			nextOne = r
 		end
-		Pack.piece(if isNext then "dark" else "tile", nil, { Size = UDim2.fromScale(1, 1), ImageTransparency = if g.done then 0.45 else 0, Parent = cell })
+		Pack.piece(if isNext then "blue" else "tile", nil, { Size = UDim2.fromScale(1, 1), ImageTransparency = if g.done then 0.45 else 0, Parent = cell })
 		if isNext then
 			new("Frame", { Name = "Next", BackgroundColor3 = Pack.ACCENTS.cyan, BorderSizePixel = 0, Position = UDim2.fromOffset(q(5, 2.5), q(5, 2.5)), Size = UDim2.new(0, q(10, 5), 1, -q(10, 5)), ZIndex = 2, Parent = cell })
 		end
@@ -241,11 +241,11 @@ local function buildStreak(body: Frame): () -> ()
 	local look = "green"
 	local function tick()
 		local left = (s.readyIn or 0) - (os.clock() - stateAt)
-		local now = if left > 0 or busy then "dark" else "green"
+		local now = if left > 0 or busy then "off" else "green"
 		if now ~= look then
 			look = now
 			Pack.paint(claim, now)
-			word.TextColor3 = if now == "dark" then Theme.SubText else Pack.WHITE
+			word.TextColor3 = if now == "off" then Theme.SubText else Pack.WHITE
 			if ink then
 				ink.Enabled = now == "green"
 			end

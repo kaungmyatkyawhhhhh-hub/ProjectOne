@@ -479,6 +479,10 @@ function CrateOpening.play(win, crate, list, shown, finished)
 				put(o, "Visible", false)
 			end
 		end
+		Pack.hide(win.pack.back, true)
+		table.insert(undo, function()
+			Pack.hide(win.pack.back, false)
+		end)
 		-- the light of the world outside
 		for key, value in pairs(night) do
 			put(Lighting, key, value)
