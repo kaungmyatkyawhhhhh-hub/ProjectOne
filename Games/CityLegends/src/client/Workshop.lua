@@ -71,7 +71,6 @@ local GOLD = Pack.GOLD
 local WHITE = Color3.fromRGB(244, 244, 246)
 local GREY = Color3.fromRGB(150, 153, 164)
 local GREEN = Color3.fromRGB(118, 240, 156)
-local BLUE = Color3.fromRGB(60, 130, 240)
 local BLACK = Color3.new(0, 0, 0)
 
 local open = false
