@@ -329,6 +329,10 @@ def write():
         if m is not None:
             pack.append((nm, m))
             size += w
+    hall = [(nm, m) for nm, m in out if nm.split("_")[1].startswith("i26h")]  # the lobby alone, for M.refresh
+    path = os.path.join(os.path.dirname(os.path.dirname(D)), "int26_hall.glb")
+    check_glb(path, write_glb(path, hall, generator="mc_int26_patch.py"))
+    print(path, len(hall), "meshes", os.path.getsize(path), "bytes")
     json.dump({"files": files, "swap": swap, "destroy": destroy, "looks": looks, "drop": S["drop"], "add": S["add"],
                "lights_drop": S["lights_drop"], "lights_add": S["lights_add"], "texts": S["texts"]},
               open(OUT.replace(".glb", ".json"), "w"))
