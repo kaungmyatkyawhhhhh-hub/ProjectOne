@@ -1,0 +1,37 @@
+import subprocess,numpy as np
+from PIL import Image
+src=open('money_shop.py',encoding='utf-8').read().split('def frame(on)')[0];exec(src)
+a=np.array(Image.open('nshero.png').convert('RGBA')).astype(float);r,g_,b=a[...,0],a[...,1],a[...,2];yy=np.mgrid[0:a.shape[0],0:a.shape[1]][0]
+m=(yy>438)&(r>g_*1.12)&(g_>b*1.15)&(r-b>45)&(r-b<150);x_=np.arange(a.shape[1])[None];m&=~((x_>610)&(x_<770)&(yy<545))
+for k,q in ():a[...,k][m]=np.clip(a[...,k][m]*q,0,255)
+Image.fromarray(a.astype('uint8')).save('nshero2.png')
+for n in('aura','gauntlets','pack'):Image.open(f'ns_xmas_{n}.png').crop((60,60,964,964)).resize((360,360)).save(f'nst_{n}.png')
+def win1():
+    w=rich.window(st,g.GOL)+rich.slab(st,108,0,728,56,rich.C[g.GOL],o=.6,b=4)+pic('star_purple',112,-2,58,'transform:rotate(-6deg)').replace('pack/star_purple.png',f'file:///{H}/nst_star.png')+T(176,14,250,'North Star',36,al='left')
+    w+=f'<div class=a style="left:438px;top:7px;width:324px;height:41px;border-radius:4px;background:linear-gradient(#15171fe0,#0a0b10e0);border:3px solid #06070a"></div>'+T(446,19,188,'Gone in 2d 9h',20.5,Y)+T(640,19,120,'100 left',20.5,'#fff')
+    # hero
+    b=w+slab(24,64,330,308,STE,(170,138))+f'<div class=a style="left:28px;top:68px;width:322px;height:298px;overflow:hidden"><div class=a style="inset:0;background:radial-gradient(circle at 168px 118px,#ffe08a88,#ffb52a33 38%,#0000 66%)"></div>'
+    import random;random.seed(4)
+    for k in range(26): x,y,s=random.randint(4,316),random.randint(4,250),random.choice((2,3,4,5));b+=f'<div class=a style="left:{x}px;top:{y}px;width:{s}px;height:{s}px;border-radius:50%;background:#fff;opacity:{random.choice((.5,.7,.9))}"></div>'
+    b+=f'<img class=a src="file:///{H}/nshero2.png" style="left:-14px;top:2px;width:348px;filter:drop-shadow(0 4px 5px #000a)"></div>'
+    b+=f'<div class=a style="left:34px;top:334px;width:310px;height:30px;background:linear-gradient(90deg,#0000,#06070ad0 18%,#06070ad0 82%,#0000)"></div>'+T(34,341,310,'This is you!',21,'#fff')
+    # perks
+    PK=((pic('star_blue',0,0,44),'2x EXP','every rep'),(pic('coins',0,0,44),'2x Coins','always'),(pic('dna',0,0,44),'+30%','faster spurts'),(pic('trophy',0,0,44),'+50%','show prizes'),(hc('4 Players 1st Ou',0,0,46),'+10% EXP','friends near you'))
+    for k,(i,n,l) in enumerate(PK):
+        y=64+k*62.4;b+=slab(364,y,186,55,STE,(28,27))+f'<div class=a style="left:371px;top:{y+5}px">{i}</div>'+T(420,y+9,126,n,22.5,Y,'left')+T(420,y+33,128,l,14.5,'#fff','left')
+    # offers
+    for k,(n,t,s,p,tg) in enumerate((('aura','Dragon','Aura','799',''),('gauntlets','Fists','Gloves','799',''),('pack','Both','Dragon + Fists','1,299','Save 299'))):
+        y=64+k*104.6;c=GOLD if k==2 else STE;b+=slab(560,y,260,96,c)+f'<div class=a style="left:566px;top:{y+6}px;width:82px;height:82px;border:2.500px solid #06070a;border-radius:4px;background:url(file:///{H}/nst_{n}.png) center/cover"></div>'
+        b+=T(654,y+(9 if not tg else 6),160,n and t,24)+(T(654,y+35,160,s,14,'#fff') if not tg else '')+(f'<div class=a style="left:0;top:0">{tag(692,y+34,tg,12,"#fff","#d91414")}</div>' if tg else '')+price(657,y+51,154,34,p,21)
+    return b+rich.close(st)
+i=Image.open('ns_xmas_aura.png').convert('RGB').crop((330,250,700,640)).resize((200,204));i.save('nst_x.png')
+# star icon from the render of the compass (own item art)
+c=Image.open('C:/ObsidianOne/Claude+Obsidian/GYM ARC/Art/NorthStar/vfx_v4xmas/mesh/PolarisCompass_v4_front.png').convert('RGB');print('compass',c.size,c.getpixel((5,5)))
+A=np.array(c).astype(int);bg=A[5,5];mk=(np.abs(A-bg).sum(-1)>30);ys,xs=np.where(mk);print(xs.min(),xs.max(),ys.min(),ys.max())
+q=np.dstack([A,mk*255]).astype('uint8');Image.fromarray(q).crop((xs.min(),ys.min(),xs.max(),ys.max())).save('nst_star.png')
+z=1.42;W=int(844*z)+36;hh=int(398*z)
+h=f'<div class=a style="left:18px;top:14px;font-size:27px;color:#ffe14f">New North Star page (drawing, not in the game yet)</div><div class=a style="left:18px;top:56px;width:{int(844*z)}px;height:{hh}px;overflow:hidden"><div class=a style="inset:-10px;background:url(file:///{H}/gym_bg.jpg) center/cover;filter:blur(3px) brightness(.55)"></div><div class=a style="left:0;top:4px;width:844px;height:390px;transform-origin:0 0;transform:scale({z})">{win1()}</div></div>'
+HT=hh+76
+open('ns_win.html','w',encoding='utf-8').write(g.CSS.replace('<meta charset=utf-8>',f'<meta charset=utf-8><base href="file:///{A_ if 0 else __import__("sk").A.replace(" ","%20")}/">')+f'<body style="width:{W}px;height:{HT}px;background:#14161c">{h}')
+subprocess.run(['C:/Program Files/Google/Chrome/Application/chrome.exe','--headless=new','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files',f'--window-size={W},{HT}',f'--screenshot={H}/ns_win.png',f'--user-data-dir={H}/prof_ns',f'file:///{H}/ns_win.html'],capture_output=True,timeout=45)
+Image.open('ns_win.png').convert('RGB').save('ns_win.jpg',quality=90)
