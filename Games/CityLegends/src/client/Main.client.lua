@@ -214,7 +214,7 @@ task.spawn(function()
 	local idle = 0
 	while true do
 		task.wait(1)
-		local hud = UI.screen():FindFirstChild("HUD") :: Frame?
+		local hud = UI.screen():FindFirstChild("HUD", true) :: Frame? -- (true: the phone preview moves it one frame down)
 		local action = Guard.watch({
 			startup = UI.loadingHeld(),
 			loading = UI.loadingVisible(),

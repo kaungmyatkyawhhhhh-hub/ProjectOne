@@ -1272,6 +1272,7 @@ local function step(dt: number)
 		if prompt and prompt:IsA("ProximityPrompt") then
 			prompt.Enabled = true
 		end
+		ChauffeurClient.close() -- (24 Dec: the window stood in front of the car one has to walk to)
 		UI.toast("Your chauffeur has arrived")
 	elseif r.phase == "riding" then
 		updateCard(r)

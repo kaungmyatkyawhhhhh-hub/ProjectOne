@@ -11,8 +11,11 @@
 	    and give() gives it all back: on OK, on Escape, when the window closes, on a reset, and after an error
 	  * no car before the container is there: its pieces load when the shop opens (preload). Not there in time = the last
 	    picture without a container
+	  * no name before the car is there: the container keeps knocking until the car is loaded (LATE at most). A car that
+	    is still not there, also after SKIP: its dark shape from the shop, until the car takes its place. Never empty ground
 	  * OPEN 5: the best car's scene once, then the five cards pop in one by one
-	  * low-end mode, Reduced Motion, or no container in the place: the last picture fades in, nothing moves
+	  * low-end mode, Reduced Motion, or no container in the place: the closed container while the car loads, then the last
+	    picture fades in, then the words
 	The study and the shot list: vault "City Legends/2026-12-24 Crate opening - cutscene.md"
 ]]
 
@@ -50,9 +53,10 @@ local TIER = {
 }
 local KNOCK = 0.2
 local OPEN = 106 -- degrees: the doors, all the way
-local WAIT = 1 -- the dark lasts at most this much longer when the car is still loading
-local LOAD = 2 -- the scene starts at most this late when the container is still loading
-local LATE = 4 -- a car whose pictures still load after this long is shown anyway
+local BEAT = 0.9 -- while the car loads: two knocks, again and again
+local LOAD = 3 -- a container that is not there after this long is left out (when the car is there)
+local LATE = 6 -- a car that is not there after this long: its dark shape stands there
+local EDGE = 20 -- px between the edge of the safe screen and any word or button (a chosen button's white ring needs 5)
 local NOTES = { 1, 1.189, 1.335, 1.498, 1.782 } -- the cards of OPEN 5: rising notes
 CrateOpening.TIER = TIER
 
@@ -70,6 +74,8 @@ local LAMPS = {
 	Inside = { "PointLight", Vector3.new(0, 5.5, -9), nil, 12, nil, COLD, 1.6 },
 	Door = { "SpotLight", Vector3.new(0, 6.5, -1.5), Vector3.new(0, 0, 12), 34, 120, COLD, 2.2 },
 }
+-- how much more light while it lands and knocks: the doors must be easy to read before the dark
+local LAND = { Key = 1.7, Fill = 6 }
 local HEAD = { "SpotLight", Vector3.new(0, 2, 0), Vector3.new(0, 1.4, 20), 46, 44, K.hex("#eaf4ff"), 3 }
 -- the sun, the sky and the haze are off in there (the clock writes them again and again: set every frame)
 local NIGHT = { Brightness = 0, Ambient = BLACK, OutdoorAmbient = BLACK, EnvironmentDiffuseScale = 0, EnvironmentSpecularScale = 0, ExposureCompensation = 0 }
@@ -124,37 +130,50 @@ local function kitThere()
 end
 
 local kitState = "none" -- "none", "loading" or "ready"
--- the shop calls it when it opens. After a miss the next call tries again
-function CrateOpening.preload()
-	local kit = kitThere()
-	if kitState ~= "none" or not kit then
-		return
-	end
-	kitState = "loading"
+local wetState = "none" -- the same, for the pictures of the steel and the ground
+-- calls done(true) when everything in the list is there, done(false) when something failed
+local function load(list, done)
 	task.spawn(function()
 		local bad = false
 		local ok = pcall(function()
-			ContentProvider:PreloadAsync(kit:GetChildren(), function(_, status)
+			ContentProvider:PreloadAsync(list, function(_, status)
 				if status == Enum.AssetFetchStatus.Failure or status == Enum.AssetFetchStatus.TimedOut then
 					bad = true
 				end
 			end)
 		end)
-		if ok and not bad then
-			kitState = "ready"
-		else
-			kitState = "none"
-		end
-		-- the steel, the ground, and what they mirror (nothing waits for these)
-		pcall(function()
-			local materials = game:GetService("MaterialService")
-			local list = { CrateArt.sky.up, CrateArt.sky.side, CrateArt.sky.down }
-			for _, name in ipairs({ CrateArt.steel, CrateArt.floor }) do
-				table.insert(list, materials:FindFirstChild(name))
-			end
-			ContentProvider:PreloadAsync(list)
-		end)
+		done(ok and not bad)
 	end)
+end
+-- the shop calls it when it opens. After a miss the next call tries again
+function CrateOpening.preload()
+	if wetState == "none" then
+		wetState = "loading"
+		local list = {}
+		pcall(function()
+			for _, name in ipairs({ CrateArt.floor, CrateArt.steel }) do
+				table.insert(list, game:GetService("MaterialService"):FindFirstChild(name))
+			end
+		end)
+		-- (as instances: a script can't read a variant's pictures)
+		load(list, function(ok)
+			wetState = "none"
+			if ok and #list == 2 then
+				wetState = "ready"
+			end
+		end)
+		load({ CrateArt.sky.up, CrateArt.sky.side, CrateArt.sky.down }, function() end)
+	end
+	local kit = kitThere()
+	if kitState == "none" and kit then
+		kitState = "loading"
+		load(kit:GetChildren(), function(ok)
+			kitState = "none"
+			if ok then
+				kitState = "ready"
+			end
+		end)
+	end
 end
 
 ---------------------------------------------------------------------
@@ -181,12 +200,14 @@ local function stage(origin, crate, tint, tier)
 		wall.CanQuery = true
 	end
 	-- wet concrete, black long before its edge: no line shows where the ground ends and the wall begins
-	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#5b5e66"), Enum.Material.Concrete)
-	if game:GetService("MaterialService"):FindFirstChild(CrateArt.floor) then
-		ground.MaterialVariant = CrateArt.floor
-	else
-		ground.Material, ground.Color = Enum.Material.SmoothPlastic, K.hex("#1b1c20")
+	-- (plain and dark until its pictures are loaded: without them it is a flat grey sheet)
+	local ground = block("Ground", Vector3.new(108, 1, 108), CFrame.new(0, -0.5, 8), K.hex("#1b1c20"), Enum.Material.SmoothPlastic)
+	local function wet()
+		if wetState == "ready" and ground.MaterialVariant ~= CrateArt.floor then
+			ground.Material, ground.Color, ground.MaterialVariant = Enum.Material.Concrete, K.hex("#5b5e66"), CrateArt.floor
+		end
 	end
+	wet()
 	local fade = new("SurfaceGui", { Name = "Fade", Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 4, LightInfluence = 0, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = ground })
 	local dark = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(0.75, 0.6), NumberSequenceKeypoint.new(1, 1) })
 	for i, e in ipairs({ { 0, 0, 0.38, 1 }, { 0, 0, 1, 0.38 }, { 1, 0, 0.38, 1 }, { 0, 1, 1, 0.38 } }) do
@@ -221,15 +242,16 @@ local function stage(origin, crate, tint, tier)
 
 	local kit = kitThere()
 	if not kit then
-		return folder, nil, lights
+		return folder, nil, lights, wet
 	end
 	local paint = K.CRATE[crate] or K.CRATE.Basic
 	local colors = { Walls = paint[1], DoorL = paint[1], DoorR = paint[1], Frame = paint[2] }
 	local parts = {}
 	for name, b in pairs(CrateArt.box) do
-		if name ~= "Ground" then -- (the viewport's own ground: the wet one is there now)
+		if name ~= "Ground" then -- (the drawing's own ground: the wet one is there)
 			local p = kit:FindFirstChild(name):Clone()
-			local home = CFrame.new(b[1], b[2], b[3])
+			-- (Roblox's import turns every mesh half round its own middle: this turns it back)
+			local home = CFrame.new(b[1], b[2], b[3]) * CFrame.Angles(0, math.pi, 0)
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 			p.CastShadow = name ~= "Inside" and name ~= "Trim"
 			p.Material, p.MaterialVariant = Enum.Material.Metal, CrateArt.steel
@@ -249,7 +271,7 @@ local function stage(origin, crate, tint, tier)
 		local home = CFrame.new(t[1], t[2], t[3])
 		parts[name] = { p = block(name, Vector3.new(t[4], t[5], t[6]), home, K.INK, Enum.Material.Neon), home = home }
 	end
-	return folder, parts, lights
+	return folder, parts, lights, wet
 end
 
 -- where a point of the stage is on the screen (0 to 1), and how much of the screen's height one stud is there
@@ -272,16 +294,16 @@ local function outcome(r)
 end
 
 -- returns land(t): the words and the cards, `t` seconds after the reveal
-local function words(page, v, W, H, list, best)
+local function words(page, v, W, H, edge, list, best)
 	local car = list[best]
 	local colors = K.RARITY[car.r]
 	local many = #list > 1
-	local left = v.p * 1.6
+	local left = edge
 	local wide = W * 0.56
 	if many then
 		wide = W * 0.5
 	end
-	local foot = H - v.p * 1.3
+	local foot = H - edge
 	local rarity = K.text(page, string.upper(K.rarityName(car.r)), v.fs * 1.5, left, foot - v.fs * 1.9 - v.fn * 2.1 - v.fs * 1.9, wide, v.fs * 1.9, { Name = "Rarity", TextColor3 = colors[2], FontFace = K.HEAVY, ZIndex = 12 })
 	local hold = new("Frame", { Name = "Name", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(left, foot - v.fs * 1.9 - v.fn * 1.05), Size = UDim2.fromOffset(wide, v.fn * 2.1), ZIndex = 12, Parent = page })
 	local grow = new("UIScale", { Parent = hold })
@@ -299,13 +321,13 @@ local function words(page, v, W, H, list, best)
 	local cards = {}
 	if many then
 		local cw = W * 0.36
-		local top = v.bh + v.g * 2
-		local low = H - v.bh - v.p * 1.5 - v.g -- (over the buttons)
+		local top = edge + v.bh + v.g
+		local low = H - edge - v.bh - v.g -- (over the buttons)
 		local rowH = math.min((low - top) / #list - v.g * 0.6, v.fn * 2.4)
 		top = low - #list * (rowH + v.g * 0.6)
 		for i, r in ipairs(list) do
 			local c = K.RARITY[r.r]
-			local box = new("Frame", { Name = "Card" .. i, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(W - v.p - cw / 2, top + (i - 1) * (rowH + v.g * 0.6) + rowH / 2), Size = UDim2.fromOffset(cw, rowH), Visible = false, ZIndex = 12, Parent = page })
+			local box = new("Frame", { Name = "Card" .. i, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(W - edge - cw / 2, top + (i - 1) * (rowH + v.g * 0.6) + rowH / 2), Size = UDim2.fromOffset(cw, rowH), Visible = false, ZIndex = 12, Parent = page })
 			local size = new("UIScale", { Parent = box })
 			local f = K.card(box, 0, 0, cw, rowH, v, i == best, K.look(c[1]))
 			local rightW = cw * 0.33
@@ -340,10 +362,13 @@ end
 results are on screen (the server may forget them). finished(showMap) when the player closes it ]]
 function CrateOpening.play(win, crate, list, shown, finished)
 	local v = win.v
+	-- the best car: the rarest, then the one worth most, then a new one
 	local best = 1
 	for i, r in ipairs(list) do
-		local a, b = CrateLogic.RANK[r.r], CrateLogic.RANK[list[best].r]
-		if a > b or (a == b and r.new and not list[best].new) then
+		local was = list[best]
+		local a, b = CrateLogic.RANK[r.r], CrateLogic.RANK[was.r]
+		local worth, wasWorth = Cars.get(r.id).Price or 0, Cars.get(was.id).Price or 0
+		if a > b or (a == b and (worth > wasWorth or (worth == wasWorth and r.new and not was.new))) then
 			best = i
 		end
 	end
@@ -363,10 +388,12 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local W, H = room.X / k, room.Y / k
 	local page = new("Frame", { Name = "Page", BackgroundTransparency = 1, Position = UDim2.fromOffset(200, 0), Size = UDim2.fromOffset(W, H), ZIndex = 12, Parent = layer })
 	new("UIScale", { Scale = k, Parent = page })
-	local landWords = words(page, v, W, H, list, best)
+	local edge = math.max(v.p, EDGE / k)
+	local landWords = words(page, v, W, H, edge, list, best)
 
 	local open, ended, told, broken = true, false, false, false
-	local calm = false
+	local still = false -- the short version: no landing, no doors
+	local bare = false -- no moving lights on the glass (the short version has none, the last picture neither)
 	local finish = nil
 
 	-----------------------------------------------------------------
@@ -408,7 +435,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	-- The set
 	-----------------------------------------------------------------
 	local camera = workspace.CurrentCamera
-	local origin, folder, parts, lights = nil, nil, nil, nil
+	local origin, folder, parts, lights, wet = nil, nil, nil, nil, nil
 	local glass, shade, cover = nil, nil, nil
 	local seam, burst, flash, dust, lamps, sparks = nil, nil, nil, {}, {}, {}
 	local atmosphere = nil
@@ -461,7 +488,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			end
 		end
 
-		folder, parts, lights = stage(origin, crate, tint, tier)
+		folder, parts, lights, wet = stage(origin, crate, tint, tier)
 		table.insert(undo, function()
 			folder:Destroy()
 		end)
@@ -479,14 +506,15 @@ function CrateOpening.play(win, crate, list, shown, finished)
 		table.insert(undo, function()
 			glass:Destroy()
 		end)
-		calm = K.calm() or parts == nil
+		still = K.calm() or parts == nil
+		bare = still
 		-- black at the foot, under the words
 		shade = new("Frame", { Name = "Foot", BackgroundColor3 = K.INK, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.5), ZIndex = 6, Parent = glass }, {
 			new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 0.05) }) }),
 		})
-		-- black over the whole picture until the car is there
-		cover = new("Frame", { Name = "Cover", BackgroundColor3 = BLACK, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 8, Parent = glass })
-		if calm then
+		-- black over the whole picture (veil())
+		cover = new("Frame", { Name = "Cover", BackgroundColor3 = BLACK, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 8, Parent = glass })
+		if still then
 			return
 		end
 		-- the moving lights (only the ones this scene uses)
