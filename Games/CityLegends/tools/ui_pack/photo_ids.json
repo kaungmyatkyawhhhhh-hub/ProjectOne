@@ -1,0 +1,466 @@
+{
+"car.astin_dbx_d.png": [
+"4dfd6a48f211b6346c9542371c26dae1c0d6fb8c",
+"rbxassetid://100455973424869"
+],
+"car.astin_dbx_p.png": [
+"cea498a786bbb7c443ea5941b98829a61a281d69",
+"rbxassetid://107286754642864"
+],
+"car.audy_r8_4s_d.png": [
+"55b181b6fb2b1add2fd2663c23a322f9e098fe52",
+"rbxassetid://113854489793414"
+],
+"car.audy_r8_4s_p.png": [
+"954500e0c6795ac4335105288139ef9fa0b344f8",
+"rbxassetid://123905169874208"
+],
+"car.audy_r8_d.png": [
+"08561a2bf81ddde9ecaf60e04f47442c8744ae47",
+"rbxassetid://79576316068374"
+],
+"car.audy_r8_lw_d.png": [
+"6ddb963b25a6608a0bf930aa27883d1db7e62a35",
+"rbxassetid://124831591950210"
+],
+"car.audy_r8_lw_p.png": [
+"ab754c9965290ebfa8b29c4941bb7778897d454d",
+"rbxassetid://81811925474325"
+],
+"car.audy_r8_p.png": [
+"1f85461285903a06893acfa5adc392450d7962ab",
+"rbxassetid://121533196662574"
+],
+"car.bentlee_bentayga_d.png": [
+"066d38f0bd9443a4578298e23c45ab4b99824179",
+"rbxassetid://108862972615668"
+],
+"car.bentlee_bentayga_p.png": [
+"32a249da8ec9e1a18d07c9a629809f99edcd2cbe",
+"rbxassetid://133221879629168"
+],
+"car.bentlee_contgt_d.png": [
+"8049e3ff2bf983d08089fbf5cb9cd51b4846247f",
+"rbxassetid://138419816297181"
+],
+"car.bentlee_contgt_p.png": [
+"d636af77532de3d482f518520f7488bcf3216f08",
+"rbxassetid://72047213433573"
+],
+"car.bentz_gls_d.png": [
+"f854acb94a6761d92c8cd4aec3e86fff49501088",
+"rbxassetid://70703594694000"
+],
+"car.bentz_gls_p.png": [
+"ab759f626814703f5a2499591cf14157dbdeaf25",
+"rbxassetid://75415099909389"
+],
+"car.bentz_s680_d.png": [
+"c4e89e7d5e3f263dffc08101bdf8bc20c2f0a9f3",
+"rbxassetid://107324590880934"
+],
+"car.bentz_s680_p.png": [
+"e3a58cf050c0ac7f531275c60bcde0f5b223148e",
+"rbxassetid://70967752916715"
+],
+"car.bentz_sl65bs_d.png": [
+"587c54ba9e8cd3f207bfb0852949447cb63b52d0",
+"rbxassetid://72259004666361"
+],
+"car.bentz_sl65bs_p.png": [
+"4288464ef0872e72d85fd9d0d45c481e674abe73",
+"rbxassetid://86797251756543"
+],
+"car.bentz_sls_d.png": [
+"81b34fcdf9c6a2b489cd284dbc13c8f8e3ee0353",
+"rbxassetid://72850262964090"
+],
+"car.bentz_sls_p.png": [
+"e5637c11d44f558ab64ea16d40487b945f027b23",
+"rbxassetid://87103767457280"
+],
+"car.bnw_330i_g20_d.png": [
+"6d5c32829690dd8b03e486d0f468d8ed920ebc3b",
+"rbxassetid://95825481563960"
+],
+"car.bnw_330i_g20_p.png": [
+"f05b3830eac71b83104e234e9547a4f6556ec85b",
+"rbxassetid://96406976078021"
+],
+"car.bnw_m3_e92_d.png": [
+"a5fac754bb68d7f74a93821188f3e243e4e04b1e",
+"rbxassetid://73979131621383"
+],
+"car.bnw_m3_e92_p.png": [
+"2887b26667679ca4731156dfce13a3a07ec0aec4",
+"rbxassetid://139909791855123"
+],
+"car.bnw_m4_f82_d.png": [
+"c18251b4b790bf4b68f040f83b6b2014573fd3fc",
+"rbxassetid://135186088460729"
+],
+"car.bnw_m4_f82_p.png": [
+"cc3f11c8962dd1826812ee0ac8c23b984d5b7e55",
+"rbxassetid://111771305725746"
+],
+"car.bnw_m5_e60_d.png": [
+"3e764039037c0a38af7508824568f3a8bc4cd5e1",
+"rbxassetid://126149922083458"
+],
+"car.bnw_m5_e60_p.png": [
+"14f7171911df06f9bf0523be66d270a18589ab65",
+"rbxassetid://85690273579047"
+],
+"car.bnw_m5_f90_d.png": [
+"11eb3ca2d9bd8e8d2d0373ee0cc477753395c4b3",
+"rbxassetid://86067589885493"
+],
+"car.bnw_m5_f90_p.png": [
+"dcb85300eefa768e07d26bffc4799d7f78d959c9",
+"rbxassetid://131586080095861"
+],
+"car.bugotti_chiron_d.png": [
+"b1e29bcc7b1660c2d27719dce6bb99470290970b",
+"rbxassetid://98607350594697"
+],
+"car.bugotti_chiron_p.png": [
+"9918ec82b0e63810f583971a3081c23d60a809f8",
+"rbxassetid://109901270509578"
+],
+"car.bugotti_chiron_pursport_d.png": [
+"0f1aa73a4c04837d5eb69f3656d34aa64edbab04",
+"rbxassetid://139572421898235"
+],
+"car.bugotti_chiron_pursport_p.png": [
+"beb638f2df5554c3417b1a5196fe753ab7d248d1",
+"rbxassetid://104424610975766"
+],
+"car.bugotti_chiron_supersport_d.png": [
+"445083ea2e2f172702372a01d8d3bd1b70560486",
+"rbxassetid://123264208298119"
+],
+"car.bugotti_chiron_supersport_p.png": [
+"f1478fdd690c442fa620e0c1d82dcc9120549516",
+"rbxassetid://140549145548340"
+],
+"car.bugotti_veyron_d.png": [
+"15cd96beb2877b3218e949d409a0f0882328c25a",
+"rbxassetid://81452405759920"
+],
+"car.bugotti_veyron_p.png": [
+"263dd94bc3226136e1b5fff7e24644e97ae8af4d",
+"rbxassetid://93107939630924"
+],
+"car.bugotti_veyron_sport_d.png": [
+"75541d5654ef461650f58b8f1a5be5ffd9683427",
+"rbxassetid://126605069825452"
+],
+"car.bugotti_veyron_sport_p.png": [
+"46643b759267a71de106ba598080ffadc134f499",
+"rbxassetid://109749801882962"
+],
+"car.bugotti_veyron_top_d.png": [
+"f098f20930923fe1edf827e6cee62aff871094f4",
+"rbxassetid://111038873184933"
+],
+"car.bugotti_veyron_top_p.png": [
+"be023408c627520406efdd3b5027818d7585a77f",
+"rbxassetid://101294407740783"
+],
+"car.dearb_focus_rs_d.png": [
+"9f9523d6bc2f840fe6567f29827cef0f18aeba7c",
+"rbxassetid://112170576492402"
+],
+"car.dearb_focus_rs_p.png": [
+"01fa7bb0d20a2bb5ffaa3c74564c632f74648085",
+"rbxassetid://113078332404538"
+],
+"car.ferrara_458speciale_d.png": [
+"41dd825c9f8dc78e477012c4908bbcab9480f56a",
+"rbxassetid://72506888972863"
+],
+"car.ferrara_458speciale_p.png": [
+"b626737e303172fda65c1eede21c2a334070683e",
+"rbxassetid://118745083005149"
+],
+"car.ferrara_458spider_d.png": [
+"1d278e2c4a8c9a01a9708d19f2da2114d6236ecf",
+"rbxassetid://72374486322068"
+],
+"car.ferrara_458spider_p.png": [
+"a4470047f70209e0705b5e14d72367f2deea3dcc",
+"rbxassetid://81276283572773"
+],
+"car.ferrara_599_d.png": [
+"b28a81bc150dfe4a5aa867b9d168ebbc59817001",
+"rbxassetid://71648268628805"
+],
+"car.ferrara_599_p.png": [
+"1405f62119e1885fd1a7afcdb6a83892c7a348fa",
+"rbxassetid://113420504661665"
+],
+"car.ferrara_california_d.png": [
+"c2601bd79aedd9dce1d4d49b181c142a2d4df7b3",
+"rbxassetid://84683286541003"
+],
+"car.ferrara_california_p.png": [
+"27a56f003b3291bebd1b11413fe1b8d2f703b206",
+"rbxassetid://126039933961608"
+],
+"car.lambrini_countach_d.png": [
+"a1efee8d7f72b83130013c51b49a76163cd9337f",
+"rbxassetid://74793338369565"
+],
+"car.lambrini_countach_p.png": [
+"a0cc0d904785afee12a30ffbb4c4533fa82bde92",
+"rbxassetid://133764011979027"
+],
+"car.lambrini_huracan_d.png": [
+"21033fae00bdbfe3f0d0c3c654a61e13508dd1ad",
+"rbxassetid://109811275900603"
+],
+"car.lambrini_huracan_p.png": [
+"9640437e44c918ef77a2cb7ef57f203136acb3b7",
+"rbxassetid://122096620915062"
+],
+"car.lambrini_lp560_d.png": [
+"ccd6be83b2d3b6de773e26afa037e97d4a2b9c12",
+"rbxassetid://122728159027864"
+],
+"car.lambrini_lp560_p.png": [
+"6836215c42be7f0030e543a8e013612717b65a7e",
+"rbxassetid://74372815998079"
+],
+"car.lambrini_lp570_d.png": [
+"75078b85c62d652a7c5632fe2cecc4d21c66d52a",
+"rbxassetid://115258117157014"
+],
+"car.lambrini_lp570_p.png": [
+"7d87902f1e9313d1d7f295fd90ef80a3da089d02",
+"rbxassetid://112062943446802"
+],
+"car.lambrini_lp640_d.png": [
+"5bfa0c8d9f94e4fae5241b47b7cd43849ec49e11",
+"rbxassetid://118468876645335"
+],
+"car.lambrini_lp640_p.png": [
+"4bb8ea76463f5a560cb606c3d5a2bc181b3f390f",
+"rbxassetid://104630680441364"
+],
+"car.lambrini_lp670_d.png": [
+"19c5807f3b998c5a32603e924d1da5d13a418723",
+"rbxassetid://120392690200920"
+],
+"car.lambrini_lp670_p.png": [
+"68709966575d9dd802680b965c29f6ef23a4c050",
+"rbxassetid://117590908950919"
+],
+"car.lambrini_lp700_d.png": [
+"ba127b1803a6914de118be3933371a162f72f5ad",
+"rbxassetid://90760746597677"
+],
+"car.lambrini_lp700_p.png": [
+"18e1efa7ce7bb92f46dae55f1e6e7f7fc39e39f1",
+"rbxassetid://79861634944651"
+],
+"car.lambrini_lp750_d.png": [
+"1cdfc68aa69ee7c4eedff5ab6fc7ebb681f07f70",
+"rbxassetid://75691698852196"
+],
+"car.lambrini_lp750_p.png": [
+"586573e0166491ac3fb017bc570fc81624b35453",
+"rbxassetid://127874662214471"
+],
+"car.lambrini_performante_d.png": [
+"1487c2890e0977dbb3e79b69d448fb683884e9d5",
+"rbxassetid://99627398649995"
+],
+"car.lambrini_performante_p.png": [
+"9e464c577eda7fbdf8e8cef3f9a9b84a8e06e5b2",
+"rbxassetid://94060471311852"
+],
+"car.lambrini_revuelto_d.png": [
+"fc12f352bef7417f6bd5d8ccc1069de358a611ee",
+"rbxassetid://95256606954920"
+],
+"car.lambrini_revuelto_p.png": [
+"366e9e270c53095f06f06940eaa008314500fc13",
+"rbxassetid://84614672022644"
+],
+"car.lambrini_sterrato_d.png": [
+"1ef26e83a97a5011b3aa98b18d3a32c30141520f",
+"rbxassetid://106541859068537"
+],
+"car.lambrini_sterrato_p.png": [
+"2b840cd1e0aa83fa2f6dca7fd161e6440375de41",
+"rbxassetid://88763283032277"
+],
+"car.lambrini_sto_d.png": [
+"6924ae9eecabce3cdfc5aade1d14004572a52ad8",
+"rbxassetid://85632866879005"
+],
+"car.lambrini_sto_p.png": [
+"4b35744c030b2d6c26d01f37a297760f547755cc",
+"rbxassetid://120180273455590"
+],
+"car.lambrini_svj63_d.png": [
+"13c908fbd70ae383a0cb4c68568d1d6ea4f1ddf8",
+"rbxassetid://87437066858230"
+],
+"car.lambrini_svj63_p.png": [
+"784b851be14c485e1e8407752dee3e2f22474630",
+"rbxassetid://94867253709115"
+],
+"car.lambrini_svj_d.png": [
+"941edb1c4ef90b9167800a6bfd13a7a20d6b3a20",
+"rbxassetid://79840451137293"
+],
+"car.lambrini_svj_p.png": [
+"e4a2752e0210e2f92c88e760f0b015058247bdac",
+"rbxassetid://105129934846850"
+],
+"car.lambrini_urusp_d.png": [
+"888f49774f106e70768d9e7c496f92c96b9f22f0",
+"rbxassetid://135381014589304"
+],
+"car.lambrini_urusp_p.png": [
+"6807418b0f636b9de0052e16950ee863dab67f62",
+"rbxassetid://84827617156666"
+],
+"car.lexis_lfa_circuit_d.png": [
+"25419587d99f9fd07a8f0fa7d332e84f3249a139",
+"rbxassetid://127640928630871"
+],
+"car.lexis_lfa_circuit_p.png": [
+"58f75090389498b7bacd45f80739d1d259ffdd9c",
+"rbxassetid://99355819332453"
+],
+"car.lexis_lfa_d.png": [
+"6d5e84d38c2129e05ac1e8b429ec6ff58ab6c0fe",
+"rbxassetid://98048381106453"
+],
+"car.lexis_lfa_p.png": [
+"07cb90acd14ff5f42dc552217f9aeb6c7b4b7e49",
+"rbxassetid://82077121476578"
+],
+"car.mclaran_12c_d.png": [
+"2a03b9b9a5f8bf202095129e30a9b3a6ce324adf",
+"rbxassetid://98656471282652"
+],
+"car.mclaran_12c_p.png": [
+"606f555b0c88b46495af78dad64151ffcbfa5597",
+"rbxassetid://140209966852852"
+],
+"car.nisun_350z_d.png": [
+"fb5113950e6ce892fd94b5e21b1975c72b995083",
+"rbxassetid://72986825476503"
+],
+"car.nisun_350z_p.png": [
+"7b21a9eda5c7dd8347829e308387e4bb2ab435e1",
+"rbxassetid://112217107741099"
+],
+"car.nisun_gtr_d.png": [
+"3cdc797f8e8d2d9b9024fd6e48f5f3a5db4e99f7",
+"rbxassetid://90605206003523"
+],
+"car.nisun_gtr_p.png": [
+"1ca28193322b3da67f41ecd37f10441a36dbac69",
+"rbxassetid://138985693247188"
+],
+"car.nisun_r34_d.png": [
+"cfe05c7273174ef6e78a4d3bf9e4138eb1057a6d",
+"rbxassetid://127023533473065"
+],
+"car.nisun_r34_p.png": [
+"3f3599143f79df0a6d9d5a0a56ad3c45c3cc378e",
+"rbxassetid://99104604006874"
+],
+"car.pleiad_gc8_d.png": [
+"22e4b59401c8cd5d1446e568231e3ef5b893adef",
+"rbxassetid://122454186666723"
+],
+"car.pleiad_gc8_p.png": [
+"29fbf0c66c330bfa5295adbe4ed6b99b3ed3cca2",
+"rbxassetid://121971781244546"
+],
+"car.pleiad_gdb_d.png": [
+"b2ea8b05d58a8ee185fcad512bce835ac2b0c7d4",
+"rbxassetid://139932048138589"
+],
+"car.pleiad_gdb_p.png": [
+"41689d227391526dc0fc9e681d9948e5ecc6b061",
+"rbxassetid://98269218354605"
+],
+"car.pleiad_zc6_d.png": [
+"f0e6a0acafa89ed80647668ef925dd82063e86a8",
+"rbxassetid://128183117824101"
+],
+"car.pleiad_zc6_p.png": [
+"0cb4823966c2150156c1ac0de4e982757b473c0e",
+"rbxassetid://98232005528832"
+],
+"car.porsha_gt3_d.png": [
+"05dc1feb881e24bd63bc5632849c32038f354c1a",
+"rbxassetid://94030777784224"
+],
+"car.porsha_gt3_p.png": [
+"2f1d92cbae4b3d93b7ab93c32d1ddb6d292ae881",
+"rbxassetid://122094170063473"
+],
+"car.ronin_cp9a_champ_d.png": [
+"2956c8befd810476f4a459a9ab4cf8a89a2ded2c",
+"rbxassetid://129073484015067"
+],
+"car.ronin_cp9a_champ_p.png": [
+"259cef8bc93c5a48ab8322b8efbfdac5a0855d8c",
+"rbxassetid://90621714434840"
+],
+"car.ronin_cp9a_d.png": [
+"d49599c28f48b9dc9cb5ff64594f36b29e531c75",
+"rbxassetid://86834773258292"
+],
+"car.ronin_cp9a_p.png": [
+"ba429a977157db930819a05863225f0d1985f86c",
+"rbxassetid://78431527843576"
+],
+"car.ronin_ct9a_d.png": [
+"4cf0679a128e92f257bf73bdbc133eaa16689f9b",
+"rbxassetid://112405830471244"
+],
+"car.ronin_ct9a_p.png": [
+"3559ab74b639f9fbdee0515463bb9871394f0e09",
+"rbxassetid://91877134589708"
+],
+"car.ronin_cz4a_d.png": [
+"a26c9ed8a35326ca45f22c8a38970eeacfa30667",
+"rbxassetid://137435301898728"
+],
+"car.ronin_cz4a_p.png": [
+"a6df2477894d258d33a98a9b3bf5f4d991b7a1c6",
+"rbxassetid://75287229077684"
+],
+"car.toyoka_ae86_d.png": [
+"0826c0fbb655aa4a35a60952d6d7f3e1e13e9a35",
+"rbxassetid://118096343601097"
+],
+"car.toyoka_ae86_p.png": [
+"53b6c311d9d1696fd579ae69768aca3750e89af1",
+"rbxassetid://115721764403759"
+],
+"car.toyoka_chaser_d.png": [
+"58157d48db7371cdeb382445d4556d4ac1dd7b00",
+"rbxassetid://110656850017082"
+],
+"car.toyoka_chaser_p.png": [
+"efe457215e9d69568032ac10bcaa04e0bd8710f4",
+"rbxassetid://88609867810790"
+],
+"car.toyoka_supra_mk4_d.png": [
+"39469dcaa00f2ea4915d23ecda54980f5b54bee7",
+"rbxassetid://110439639207423"
+],
+"car.toyoka_supra_mk4_p.png": [
+"6c2470cb06b72b1dd89a08698dac522088690238",
+"rbxassetid://103710439298401"
+]
+}

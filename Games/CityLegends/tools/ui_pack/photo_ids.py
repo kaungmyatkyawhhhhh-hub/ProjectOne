@@ -2,8 +2,8 @@
   python tools/ui_pack/photo_ids.py stage <empty folder>   copies every photo that is new or was changed since its upload there and
                                                            prints their addresses for Studio's upload_image (serve the folder:
                                                            python -m http.server 34999 --bind 127.0.0.1)
-  python tools/ui_pack/photo_ids.py take <answers.json>    { address: "rbxassetid://..." } from upload_image; again without a file:
-                                                           only writes the tables
+  python tools/ui_pack/photo_ids.py take <same folder> <answers.json>   { address: "rbxassetid://..." } from upload_image (the folder: what
+                                                           was really uploaded); without both: only writes the tables
 The ids live in tools/ui_pack/photo_ids.json { file: [sha1, id] }. Writes src/client/CarPhotos.lua and the Photo table of PartArt.lua."""
 import hashlib
 import json
@@ -72,10 +72,10 @@ if sys.argv[1] == "stage":
         shutil.copy(files[k], os.path.join(sys.argv[2], k))
     print(json.dumps(["http://127.0.0.1:34999/" + k for k in todo]))
 else:
-    if len(sys.argv) > 2:
-        for url, i in json.load(open(sys.argv[2])).items():
+    if len(sys.argv) > 3:
+        for url, i in json.load(open(sys.argv[3])).items():
             k = url.rsplit("/", 1)[1]
             assert re.fullmatch(r"rbxassetid://\d+", i), (url, i)
-            store[k] = [sha(files[k]), i]
+            store[k] = [sha(os.path.join(sys.argv[2], k)), i]
         json.dump(store, open(STORE, "w"), indent=0, sort_keys=True)
     tables()
