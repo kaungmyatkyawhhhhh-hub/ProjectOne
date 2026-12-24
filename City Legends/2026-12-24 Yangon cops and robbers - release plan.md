@@ -6,6 +6,8 @@
 
 **What we take from the genre, and what we don't:** police against robbers, several places to rob, a chase, a lockup you can break out of. Our own city, names, rules, art and sounds. No Jailbreak or PICKPOCKET maps, names, looks or items (Roblox hides look-alikes, and it isn't ours to use).
 
+**Also from the owner, 24 Dec:** the game's name is now **Myanmar City** ([[2026-12-24 New name - Myanmar City]]); "our goal is to make the game max realism and not lag the players in fps and memory and ping".
+
 ## What was wrong before today
 - Rob the bank, get 4 stars, and nothing happens: police cars were switched off on 2 Nov, so the stars just ran out after 15 seconds.
 - Nobody could play police (the job was hidden for release).
@@ -14,8 +16,8 @@
 
 ## The loop
 1. **Rob:** a street ATM (1 star), the Gems Museum (3-4 stars) or CB Bank (4 stars). Open places are a green $ on the map, closed ones are grey.
-2. **Run:** the bag must reach the drop-off by Myanmar Plaza. Stars must be gone first.
-3. **Chase:** real players in patrol cars. If no officer is near, one or two police cars driven by the game.
+2. **Run:** the bag must reach the drop-off by Myanmar Plaza. It is refused only while an officer is near you.
+3. **Chase:** only real players in patrol cars. **No police cars driven by the game (owner, 24 Dec: "In jailbreak, theres no AI police. AI police is annoying too").** With no officer near, the stars run down by themselves (1 to 5 stars: 60 / 80 / 100 / 120 / 150 seconds).
 4. **Caught:** the bag is lost and you go to the City Lockup for 60 seconds.
 5. **Out:** wait, pay bail, or break out and run with 2 stars.
 
@@ -40,6 +42,6 @@ A real Yangon jail or police station is a bad idea for a kids' game, and we have
 - **One risk to know about:** the bank you rob carries the real CB Bank name. A bank may not like being the robbery in a game. The managers agreed to the sign (21 Nov); it's worth telling them it can be robbed.
 
 ## Left for after release
-Robbery on the move (a cash van), more police cars by rank, a robbers' garage.
+Robbery on the move (a cash van), better patrol cars by rank, a robbers' garage.
 
 Related: [[2026-12-24 Reference study - PICKPOCKET Maybach clip]] · [[2026-12-24 Low-end phones - optimisation]] · [[Research - Driving games]]

@@ -6,7 +6,7 @@ created: 2026-12-24
 
 Owner, 28 Nov: "the myanmar plaza , melia , sedona interiors are inaccurate rn" + "also dont mess up with outdated pics". Sedona, Novotel and The Central were done on 29 Nov. This was the last paused landmark job.
 
-**State: both interiors are placed in Studio (24 Dec, 09:31). The first round is in saved version 2654; the final round (new meshes, banners, colours) was placed after it and is saved by the main session together with its car fixes. Do not publish 2654: it was saved while PlayerData still named the test store (`CityLegends_test`). Checked in Edit only: nobody has walked through it in Play yet.**
+**State: both interiors are placed in Studio and saved (version 2660, live store name). Do not publish 2654: it was saved while PlayerData still named the test store (`CityLegends_test`). Checked in Edit only: nobody has walked through it in Play yet.**
 
 ## Photos used (all dated by the upload day of the video)
 | Place | Video | Date | What it shows |
