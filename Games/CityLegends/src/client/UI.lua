@@ -2350,6 +2350,7 @@ local previewConn: RBXScriptConnection? = nil
 
 -- (also true while the dealer menu is open: driving and walking keys stay off behind it)
 UI.modalOpen = false
+UI.overlayOpen = false -- (24 Dec) a MarketKit window lies over a menu: the menu under it leaves the keys alone
 function UI.isGarageOpen(): boolean
 	return garageFrame ~= nil or UI.modalOpen == true
 end

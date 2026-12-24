@@ -791,6 +791,8 @@ ctx.care = Care
 guard("Care", function() Care.init(ctx) end)
 guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(ctx, Police, Towers) end)
 guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
+guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket")).init(ctx) end) -- (24 Dec) the dealer's Night Market: 4 things, new every 3 hours
+guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up
 task.defer(function() guard("VenueLooks", function() require(script.Parent:WaitForChild("VenueLooks")).apply() end) end) -- (2026-11-21) real places' colours on the venues beside them
 
 SpawnCar.OnServerEvent:Connect(function(player: Player, carId: any)

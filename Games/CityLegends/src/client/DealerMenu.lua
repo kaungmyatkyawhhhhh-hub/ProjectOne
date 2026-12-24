@@ -37,6 +37,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
+local NightRules = require(Shared:WaitForChild("NightRules"))
+local S = require(Shared:WaitForChild("Strings"))
 local TrailerBuilder = require(Shared:WaitForChild("TrailerBuilder"))
 local CarCare = require(Shared:WaitForChild("CarCare"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
@@ -49,6 +51,7 @@ local DealerArt = require(script.Parent:WaitForChild("DealerArt"))
 local TrailerClient = require(script.Parent:WaitForChild("TrailerClient"))
 local CareClient = require(script.Parent:WaitForChild("CareClient"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local NightMarketUI = require(script.Parent:WaitForChild("NightMarketUI"))
 
 local DealerMenu = {}
 
@@ -664,7 +667,25 @@ local function build(root: Frame)
 	-----------------------------------------------------------------
 	local panelTop = barY
 	local panelBottom = L.bottomH + m + (if compact then 8 else 12)
-	local left = glass({ Position = UDim2.fromOffset(m, panelTop), Size = UDim2.new(0, L.leftW, 1, -panelTop - panelBottom), Parent = root })
+	-- (24 Dec 2026) the NIGHT MARKET button sits over the list, with the time to its next stock
+	local nightH = if NightRules.Enabled then (if compact then 57 else 58) else 0
+	local nightBtn: Btn? = nil
+	if nightH > 0 then
+		nightBtn = button("secondary", "", "tag", { Position = UDim2.fromOffset(m, panelTop), Size = UDim2.fromOffset(L.leftW, nightH), Parent = root })
+		local nb = nightBtn :: Btn
+		nb.label.TextColor3 = GOLD
+		if nb.icon then
+			nb.icon.ImageColor3 = GOLD
+		end
+		task.spawn(function()
+			while nb.b.Parent do
+				nb.set(S.get("nm.title") .. "  " .. NightMarketUI.timeLeft())
+				task.wait(20)
+			end
+		end)
+		nightH += 8
+	end
+	local left = glass({ Position = UDim2.fromOffset(m, panelTop + nightH), Size = UDim2.new(0, L.leftW, 1, -panelTop - panelBottom - nightH), Parent = root })
 	local headH = if compact then 40 else 52
 	local headCap = caption("VEHICLES", { Position = UDim2.fromOffset(16, if compact then 5 else 9), Size = UDim2.new(1, -32, 0, fs(13)), Parent = left })
 	local headText = text({ Text = "", FontFace = HEAVY, TextSize = if compact then 16 else 19, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(16, if compact then 18 else 24), Size = UDim2.new(1, -32, 0, fs(22)), Parent = left })
@@ -1482,10 +1503,37 @@ local function build(root: Frame)
 	exitBtn.b.Activated:Connect(function()
 		DealerMenu.close()
 	end)
+	if nightBtn then
+		nightBtn.b.Activated:Connect(function()
+			if s.busy then
+				return
+			end
+			s.busy = true
+			local ok = NightMarketUI.open(gui, function(res: any)
+				-- (bought there: this screen knows it when it comes back)
+				if res.data then
+					s.data = res.data
+				end
+				if res.slot == "car" then
+					s.owned[res.id] = true
+				end
+				if open and st == s then
+					refreshAll()
+				end
+			end)
+			s.busy = false
+			if not ok then
+				showMsg(S.get("common.noServerShort"), RED, "lock")
+			end
+		end)
+	end
 
 	-- keyboard: arrows step trims (left / right) and scroll the list (up / down); Q / E step brands;
 	-- Esc leaves
 	table.insert(conns, UserInputService.InputBegan:Connect(function(input, processed)
+		if UI.overlayOpen then
+			return -- (the Night Market lies over this)
+		end
 		local k = input.KeyCode
 		-- (Esc reaches us marked as used by Roblox's own menu: leave either way. Not Backspace: the
 		-- driving keys would see it too once the screen is shut, and put the car back on the road)

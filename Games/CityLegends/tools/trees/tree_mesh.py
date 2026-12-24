@@ -256,9 +256,9 @@ def on_card(Q, u, v):
     return lo + (hi - lo) * v[None, :, None]
 
 
-def comb(cr, cards, r, most, passes=6):
+def comb(cr, cards, r, most, passes=8):
     """turns or lowers every card that shows from somewhere as a needle (edge-on against the sky) or as an ear (a whole spray
-    that stands out of the crown on its own); the last passes take the worst ones out, down to `most` cards.
+    that stands out of the crown on its own); passes 2 to 5 take the worst ones out, down to `most` cards.
     Returns the count of such cards per pass"""
     V = Views()
     n = len(V.eye)
@@ -297,12 +297,8 @@ def comb(cr, cards, r, most, passes=6):
         log.append(int((sc > 0.6).sum()))
         worst = [i for i in np.argsort(-sc) if cards[i][6] != "end"]     # (a branch end always keeps its leaves)
         if it == passes:
-            for i in sorted(worst[:max(0, len(cards) - most)], reverse=True):
-                del cards[i]
             break
-        gone = set()
-        if it >= passes - 3 and len(cards) > most:                  # a part of the surplus each time, the worst first
-            gone = set(worst[:max(1, (len(cards) - most) // (passes - it))])
+        gone = set(worst[:max(0, math.ceil((len(cards) - most) / max(1, 5 - it)))]) if it else set()
         for i in np.argsort(-sc):
             if sc[i] < 0.12:
                 break
@@ -315,10 +311,10 @@ def comb(cr, cards, r, most, passes=6):
             lim = (-1.05, -0.45) if c[6] == "under" else (-0.55, 0.16)
             tries = [c]
             for _ in range(20):
-                a, e = az + r.uniform(-1.0, 1.0) * (0.4 if end else 1), max(lim[0], min(lim[1], el + r.uniform(-0.35, 0.35)))
+                a, e = az + r.uniform(-1.0, 1.0), max(lim[0], min(lim[1], el + r.uniform(-0.35, 0.35)))
                 face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
                 up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
-                move = Vector((0, 0, 0)) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0.06, 0.12)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.45))))
+                move = Vector((0, 0, -r.choice((0, 0, 0.2, 0.4)))) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.10)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.45))))
                 tries.append([c[0], c[1] + move, face, up, c[4], c[5], c[6]])
             np.subtract.at(cover, own[i], 1)
             q, d = shape(tries)
@@ -336,7 +332,7 @@ def comb(cr, cards, r, most, passes=6):
     for i in range(len(cards)):
         for j in range(i):
             a, b = cards[i], cards[j]
-            if a[2].normalized().dot(b[2].normalized()) > 0.9995 and (a[1] - b[1]).length < 3.2 and abs((a[1] - b[1]).dot(a[2].normalized())) < 0.03:
+            if a[2].normalized().dot(b[2].normalized()) > 0.999 and (a[1] - b[1]).length < 3.6 and abs((a[1] - b[1]).dot(a[2].normalized())) < 0.03:
                 a[1] = a[1] - a[2].normalized() * 0.06
     return log
 
@@ -432,6 +428,7 @@ def limbs_of(s, r, cr):
 
 
 MAX_TRIS = 2090
+GROW = 1.13
 CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.72))     # ceiling cards stand this much closer than clumps
 
 
@@ -439,6 +436,8 @@ def build(name):
     s = SHAPES[name]
     r = random.Random(s["seed"])
     cr = Crown(s, r)
+    if name != "Shade":                                            # comb() draws the loose sprays in: start wider, end as wide as the far tree
+        cr.lobes = [(Vector((cr.c.x + (c.x - cr.c.x) * GROW, cr.c.y + (c.y - cr.c.y) * GROW, c.z)), rad * 1.04) for c, rad in cr.lobes]
     base, fork, limbs, twigs = limbs_of(s, r, cr)
     cand = leaf_points(cr, r)
     wood = Geo()
@@ -475,11 +474,11 @@ def build(name):
         mid = (lo + hi) / 2
         lo, hi = (lo, mid) if 2 * len(leaves(mid)) + wood.tris() <= MAX_TRIS + 330 else (mid, hi)
     cards = leaves(hi)
-    print(name, "cards seen edge-on against the sky, per pass:", comb(cr, cards, random.Random(5), (MAX_TRIS - wood.tris()) // 2))
+    print(name, "needles and ears per pass:", comb(cr, cards, random.Random(5), (MAX_TRIS - wood.tris()) // 2))
     g = Geo()
     for c in cards:
         draw(g, cr, c)
-    print(name, "washed-out card views per pass: %.3f" % washed(cards, Views()))
+    print(name, "washed-out share of card views (per pass): %.3f" % washed(cards, Views()))
     o = len(wood.v)
     wood.v += g.v
     wood.c += g.c

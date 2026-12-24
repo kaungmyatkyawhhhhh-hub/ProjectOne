@@ -50,6 +50,7 @@ local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 local MenuArt = require(script.Parent:WaitForChild("MenuArt"))
 local DealerArt = require(script.Parent:WaitForChild("DealerArt"))
 local CarUpgrades = require(script.Parent:WaitForChild("CarUpgrades"))
+local CrateShopUI = require(script.Parent:WaitForChild("CrateShopUI"))
 
 local MainMenu = {}
 -- (19 Nov) the STORE's measuring and its "!" (OffersClient): ("tab") the tab shown, ("prompted", key) a buy window
@@ -2000,6 +2001,29 @@ local function buildStore(page: Frame)
 			end
 		end, if live then GREEN else GREY)
 	end
+	-- (24 Dec 2026) the import crates (cash), in the cell after the last item: their own screen opens over the menu
+	local k = #items
+	local b = tile(page, (k % cols) * (cw + gap), (k // cols) * (ch + gap), cw, ch, {
+		title = "Import Crates",
+		sub = "A car in every crate. See every chance first",
+		icon = "key",
+		iconSize = 78,
+		titleSize = 28,
+	})
+	local subLabel = b:FindFirstChild("Sub") :: TextLabel
+	subLabel.Size = UDim2.new(0.62, 0, 0, 66)
+	subLabel.TextSize = 15
+	subLabel.Position = UDim2.new(0, 20, 1, -58)
+	local plate = new("Frame", { BackgroundColor3 = GOLD, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14), Size = UDim2.fromOffset(130, 34), ZIndex = 4, Parent = b }, { corner(8) })
+	text({ Text = "OPEN", FontFace = HEAVY, TextSize = 14, TextColor3 = NAVY0, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = plate })
+	focusable(b, function()
+		CrateShopUI.open(gui)
+	end, GOLD)
+	-- (no crates for a player where paid random items are not allowed: server/Crates)
+	b.Visible = CrateShopUI.allowed()
+	player:GetAttributeChangedSignal("CratesOff"):Connect(function()
+		b.Visible = CrateShopUI.allowed()
+	end)
 end
 
 ---------------------------------------------------------------------
@@ -2402,7 +2426,7 @@ local function build()
 	-- keys inside the menu
 	UserInputService.InputBegan:Connect(function(input, processed)
 		-- (2026-11-04) not behind the parts screen: Backspace shut both at once
-		if not isOpen or UserInputService:GetFocusedTextBox() or CarUpgrades.isOpen() then
+		if not isOpen or UserInputService:GetFocusedTextBox() or CarUpgrades.isOpen() or UI.overlayOpen then
 			return
 		end
 		local k = input.KeyCode
