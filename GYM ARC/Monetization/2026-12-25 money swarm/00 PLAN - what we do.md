@@ -19,6 +19,8 @@ Why: the unpublished shop stops selling things that made 24% of the last 28 days
 4. **First-buy gift becomes fixed** (supplements + title), no random trainer rolls. Roblox's page counts paid purchases that end in a free random item as a paid random item.
 5. **Christmas Pass daily task = 150 reps.** It also asks for "today's present", and there are only 24 presents, so from today nobody could do it. Double points until 7 Jan. Level skips stay off sale.
 6. **Shake Bundle off sale:** 49 R$ for 3 shakes worth 750 coins.
+7. **Gifts are switched off for this publish** (found 25 Dec): one payment can give the item to both players, and a receipt more than 2 minutes late gives the friend's gift to the buyer. They come back when the new gift code is reviewed and played.
+8. **VIP in countries with paid-random limits:** a fixed supplement a day, not a random trainer roll.
 
 ## Step 2: first money update (about a week after the publish)
 1. **New shop pages** (`NEW SHOP three pages.jpg`; owner, 25 Dec: **"Yes, build it"**, for the first update after the publish): every card shows the result (+10 > +20), "yours forever", all VIP perks; small buys on one page; packs show what is inside and the real sum.
