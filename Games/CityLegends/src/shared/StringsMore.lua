@@ -750,6 +750,8 @@ local T: { [string]: { any } } = {
 	["realty.lockedBare"] = { "LOCKED", "မရသေးပါ", true },
 	["act.raceShort"] = { "RACE", "ပြိုင်မည်", true },
 	["act.raceShortKey"] = { "U   RACE", "U   ပြိုင်မည်", true },
+	["act.racingNow1"] = { "RACING NOW · %d racer", "ပြိုင်နေသည် · ပြိုင်သူ %d ယောက်", true },
+	["realty.claimHint"] = { "Shows the nearest free lot on your map", "အနီးဆုံး မြေကွက်လွတ်ကို မြေပုံပေါ် ပြမည်", true },
 	-- (end of the 24 Dec words)
 }
 

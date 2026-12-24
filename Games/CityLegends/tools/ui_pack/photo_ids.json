@@ -462,5 +462,277 @@
 "car.toyoka_supra_mk4_p.png": [
 "6c2470cb06b72b1dd89a08698dac522088690238",
 "rbxassetid://103710439298401"
+],
+"part.air.png": [
+"567819ebc1b6898dbb734e8e86d63cac60f0f9fa",
+"rbxassetid://137866644378613"
+],
+"part.angle.png": [
+"c2bb1365137ab42f7180a051fb2bfba4a55b8e32",
+"rbxassetid://120754607733749"
+],
+"part.antilag.png": [
+"8c5a9d95428cb9517b6959ba0be72c5efa72fe33",
+"rbxassetid://81022860543449"
+],
+"part.arb.png": [
+"3cb4534e2c1594aacafd2bbae6f3fc7b47bbc0ff",
+"rbxassetid://106853990862940"
+],
+"part.battery.png": [
+"f7bc33cbf77ad592742cb811fe1c8d009d23de6f",
+"rbxassetid://76082996090170"
+],
+"part.bigTurbo.png": [
+"fa667e8b437369fa76b2847fb63011d1b519133b",
+"rbxassetid://89301754777415"
+],
+"part.block.png": [
+"ab7befd412463d34e4098ad9f6fb344695fc4d07",
+"rbxassetid://136017226787909"
+],
+"part.bonnet.png": [
+"845b3efc0223e7665ad29bd25806641f6ad2b044",
+"rbxassetid://103226856280301"
+],
+"part.boost.png": [
+"678c65b2e65db49cec6118cd710d9a52cc260c6e",
+"rbxassetid://102890665376493"
+],
+"part.bov.png": [
+"f459ec45ded4d7fbeb066cf01df7eae515246303",
+"rbxassetid://122071300838340"
+],
+"part.brake.png": [
+"b16a236d34e678604bbc3eab8426c10022d9af9b",
+"rbxassetid://130770263727853"
+],
+"part.bush.png": [
+"ceef5796c714ec2415613894e7e70e35ce8914d3",
+"rbxassetid://133135815233806"
+],
+"part.cage.png": [
+"4cd520984c66c0b4c797cc6e4a96109345985ae8",
+"rbxassetid://105910431920007"
+],
+"part.cam.png": [
+"f80cc4eab4a8795dd4939f11386ea43b06e810e2",
+"rbxassetid://131923036810293"
+],
+"part.camber.png": [
+"bc738cfe848f5e13d1da595e9f9030f0d911b364",
+"rbxassetid://75729085458674"
+],
+"part.centri.png": [
+"403d160d310c9dcfc0121b79c95929d49a8218ea",
+"rbxassetid://123814843658871"
+],
+"part.clutch.png": [
+"0ce98a021f5d6d6dfb2f359a6d85865bed3b80df",
+"rbxassetid://78336438918864"
+],
+"part.coil.png": [
+"20815743d8365446d2b0974e3d38d2a2d59ec986",
+"rbxassetid://110245649347938"
+],
+"part.coils.png": [
+"84a73a22290b36706401cfc00c1bdc8f58505997",
+"rbxassetid://117811108794556"
+],
+"part.dct.png": [
+"711edc862d8a49e199a6d055f077c41fc3a72fe3",
+"rbxassetid://131700430732769"
+],
+"part.decat.png": [
+"24dc34f7fdb7b9c703715ffa20754b7ee9b07e5e",
+"rbxassetid://118913631895238"
+],
+"part.down.png": [
+"facdaff0d84f6b3d68b14827357b5b335316bde0",
+"rbxassetid://87479448190649"
+],
+"part.ecu.png": [
+"6487fb475a8ee58f0cbc1c08ec8449bbc1447bb7",
+"rbxassetid://129710925780991"
+],
+"part.ecuBurble.png": [
+"ceb0252c7c49a38ca90cd9cdc6500807d445dd7c",
+"rbxassetid://93781944036274"
+],
+"part.ecuCrackle.png": [
+"2dce2e569c97e8f397fea173ee57c31aa5cb0dd1",
+"rbxassetid://140285304226953"
+],
+"part.ecuPop.png": [
+"9fe2bab85edbdf6efbd46d66619a5f728ff9ac23",
+"rbxassetid://94388528824519"
+],
+"part.engine_flat.png": [
+"ef0b79f16143d1cefbf3329613d075e2fd8026ff",
+"rbxassetid://76906500210667"
+],
+"part.engine_inline.png": [
+"ac4b862faa797e6abb5ea395720f5734dd60fc5a",
+"rbxassetid://87504255947583"
+],
+"part.engine_rotary.png": [
+"1c431cf36556dd16816395c81f7bfa16bd766d46",
+"rbxassetid://106737210357464"
+],
+"part.engine_v.png": [
+"ce8161c2c1a00344eb300f3d4e326168d69568f1",
+"rbxassetid://73952962521548"
+],
+"part.filter.png": [
+"72746ca065f5200c5581386e2daea8cfea518a75",
+"rbxassetid://126937381915231"
+],
+"part.final.png": [
+"c6ab604af8a7d99e39bcd6df7804d0f7b8e80dcd",
+"rbxassetid://117941077028213"
+],
+"part.fly.png": [
+"b569736298b0f16a94165e574b0b6629e103aa74",
+"rbxassetid://70983074174136"
+],
+"part.forged.png": [
+"0a1d55bbc03d97eff45e376eb0c521de073c5b19",
+"rbxassetid://134942776921317"
+],
+"part.gear.png": [
+"1a6d4f48a1108fa1ab71ab42ea2588b586acd505",
+"rbxassetid://84609190233178"
+],
+"part.head.png": [
+"75dc16247d078a041d72df1332257fc3a25c338f",
+"rbxassetid://79038478202429"
+],
+"part.ic.png": [
+"bc500938aeb3b48a5de5471131a80ac8e92babbe",
+"rbxassetid://75632649153902"
+],
+"part.inj.png": [
+"9a3bcd50a2556d0e99cfe4c6c9b5a7b0c6b2e5c4",
+"rbxassetid://85579184496751"
+],
+"part.intake.png": [
+"7d48ef87dc861a08781c6ab39b09cb0333c6f254",
+"rbxassetid://133890974438925"
+],
+"part.limiter.png": [
+"2de97d5d9eb85400cb5ad62b1ed39196ac0d364c",
+"rbxassetid://85601119952056"
+],
+"part.lsd.png": [
+"6feafdd7aaf7d563c7ae44a63ac8f4a95b2a1442",
+"rbxassetid://108229396826419"
+],
+"part.mdelete.png": [
+"607717eb1e52c1b002b5ddae5bc98bf69a935ac7",
+"rbxassetid://128879100705053"
+],
+"part.nos.png": [
+"a06cd7a2342e8017c1a9a0f8f64a0feed5ccf1bb",
+"rbxassetid://111251701782260"
+],
+"part.oil.png": [
+"113734cecfc0852008ed412a247ee096b92c2e9a",
+"rbxassetid://85321727006855"
+],
+"part.piston.png": [
+"cf269a70db0b56e183d58993e183f720dd92f3ac",
+"rbxassetid://88384266712142"
+],
+"part.plug.png": [
+"97ca5d1dbd0a7cda406fc0bd2429336802e30648",
+"rbxassetid://74924495709347"
+],
+"part.pulley.png": [
+"60ef632d395fe396922cc75a7a70b8805be1d0ea",
+"rbxassetid://90083030236810"
+],
+"part.pump.png": [
+"19e852552c6793d1cb8a78cafbeba624061009b7",
+"rbxassetid://74039088317560"
+],
+"part.radiator.png": [
+"99ddac57ec80900fe40b4a4f2c8dfbbb846a864d",
+"rbxassetid://97542726172666"
+],
+"part.sc.png": [
+"de672ee7b3737839c48c19fb079801ca0dc7a7c7",
+"rbxassetid://136522993330076"
+],
+"part.seat.png": [
+"01bf9a1b4e8717060f45129d7f19d45ffb6b6c66",
+"rbxassetid://88677920703001"
+],
+"part.seq.png": [
+"87c48cb930e8dfbb0e6d1f3913d2b645600f5159",
+"rbxassetid://71477712317259"
+],
+"part.shaft.png": [
+"fbeaa13a3f1befd44b51d0bcaedbd474cb752bca",
+"rbxassetid://73872480243008"
+],
+"part.shifter.png": [
+"1d063adf403a92e54c4cd73f384431a77a5721f5",
+"rbxassetid://88065664088405"
+],
+"part.springs.png": [
+"cae43f29327a75f0e4ba80026b1e63b17198a382",
+"rbxassetid://73109375841731"
+],
+"part.straight.png": [
+"226daca283fb659d4f379deddb2ea7043dd4ce47",
+"rbxassetid://82211231768546"
+],
+"part.strut.png": [
+"6ac34796f892fd66d98dbf4cda90f85d865f672d",
+"rbxassetid://72716972991205"
+],
+"part.tips.png": [
+"f3800add61693f4d2678457c389cba65c4f6fba3",
+"rbxassetid://78729225920743"
+],
+"part.turbo.png": [
+"664ebe8804a0e6ae3d909c04c3eddd8a2ef43f6c",
+"rbxassetid://127939198662982"
+],
+"part.twinTurbo.png": [
+"e6619f69c936729577d27d5d3dd5f3b4859baa6f",
+"rbxassetid://72221490702842"
+],
+"part.tyre.png": [
+"6de1092adb7ab07487e25f3af38362aecf41369b",
+"rbxassetid://106414930893340"
+],
+"part.tyreDrag.png": [
+"3f4012d89e388e65cd20bac4d1d7dada86c0f81c",
+"rbxassetid://115766712309003"
+],
+"part.tyreDrift.png": [
+"16631622c9def8f34ead1fff48722af534ceb30e",
+"rbxassetid://109975253874247"
+],
+"part.tyreRally.png": [
+"7b3e5c2aa2b8f56feb24c9fc84a32d6392e1dd96",
+"rbxassetid://105073250823146"
+],
+"part.tyreStreet.png": [
+"9c5379cef6978169d57a5ad1521e354b3b098a4e",
+"rbxassetid://82242326585880"
+],
+"part.wastegate.png": [
+"d8c9c2afa797ec77051fe1bd6411c753cdd1b05d",
+"rbxassetid://82447616741982"
+],
+"part.weight.png": [
+"ef7f00350aab7c6c137cb3fe93c490a96e19ca16",
+"rbxassetid://115470709469020"
+],
+"part.wing.png": [
+"f15f2118521364df3c9790e71a8ee69a1e947be4",
+"rbxassetid://101964448842686"
 ]
 }
