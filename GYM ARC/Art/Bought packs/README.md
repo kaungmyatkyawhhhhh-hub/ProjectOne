@@ -2,7 +2,9 @@
 tags: [gymarc, ui, icons]
 created: 2026-12-24
 ---
-# Packs the owner bought (24 Dec, about 40 dollars)
+# Packs the owner got (24 Dec): 4 bought first (about 40 dollars), then 18 more, some paid and some free
+
+**The 18 new ones:** [[New packs 24 Dec]]
 
 The four pack files are in `files/`, **on the owner's PC only**: this vault is public online, and the files are other makers' paid work. `.gitignore` keeps them out; never force them in. The pictures show how each pack is supposed to look.
 
