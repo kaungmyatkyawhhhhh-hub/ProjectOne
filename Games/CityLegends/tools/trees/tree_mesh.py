@@ -2,11 +2,12 @@
 
 "C:/Program Files/Blender Foundation/Blender 3.6/blender.exe" -b --factory-startup --python tools/trees/tree_mesh.py -- [render [views]] [only=RainA]
 
-Real tree plan: trunk with a root flare -> limbs that arch out of a low fork -> branches -> leaf clumps that sit on an
-umbrella (or round) crown with air between them. Each clump = leaf sprays (tools/trees/tree_atlas.py) on two-winged cards:
-the wings are folded forwards, so a card is never seen edge-on as a streak and only ragged leaf tips make the outline;
-its shape is cut to the leaves (little see-through area = little overdraw). Under the leaf masses lies a layer of sprays that look down (the shaded ceiling
-seen from the pavement). The mesh is single-sided; leaf normals = the way the leaf looks + outwards from the crown.
+Real tree plan: trunk with a root flare -> limbs that rise out of a low fork and arch outwards -> branches -> leaf clumps on an
+umbrella (or round) crown. A clump = three crossed flat cards (leaf sprays of tools/trees/tree_atlas.py) turned about 58
+degrees from each other: whatever side it is seen from, one of them looks at you, so no streaks, no lonely shards. Every
+card has the same leaf size and no stretch. Under the crown lies a ceiling of cards tilted 30-55 degrees out of the flat
+layer (seen from the pavement: hardly any sky in the middle), and every limb and branch ends inside a clump. Cards are
+single-sided and look outwards; normals = the way the card looks + outwards from the crown.
 Writes imports/trees/broadleaf.glb (metres, origin = trunk foot): <shape> (near) and <shape>_Far for every shape in SHAPES, and
 imports/trees/broadleaf.json (size / centre in studs, Roblox axes X, Y up, Z = -Blender Y; triangles).
 """
@@ -33,22 +34,21 @@ SHAPES = {
     # the wide rain tree umbrella
     "RainA": dict(seed=11, rx=9.0, ry=8.6, top=12.8, rim=6.2, power=2.4, lobe=(2.9, 3.6), rings=((0.70, 9), (0.33, 5), (0.0, 1)),
                   fork=2.9, limbs=5, r0=0.60, lean=(0.1, -0.1), top_s=("rainA", "rainB"), low_s=("rainC", "rainB"),
-                  edge_s=("tip", "rainA", "rainB"), size=(2.7, 3.7), step=1.08),
+                  edge_s=("tip", "rainA", "rainB")),
     # two-headed, leaning, one side lower
     "RainB": dict(seed=29, rx=8.7, ry=7.2, top=13.4, rim=6.0, power=1.9, lobe=(2.6, 3.7), rings=((0.70, 8), (0.36, 4)),
                   fork=2.3, limbs=4, r0=0.54, lean=(0.9, 0.3), top_s=("rainB", "rainA"), low_s=("rainC", "rainA"),
-                  edge_s=("tip", "rainB", "rainA"), size=(2.7, 3.7), step=1.08, tilt=0.16),
+                  edge_s=("tip", "rainB", "rainA"), tilt=0.16),
     # the slim dark roadside tree of Kabar Aye (mango / mahogany type): taller than wide
     "Shade": dict(seed=7, rx=5.3, ry=5.0, top=12.9, rim=5.6, power=2.2, lobe=(2.3, 2.9), rings=((0.62, 6), (0.56, 5), (0.26, 3)),
-                  fork=3.4, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",),
-                  size=(2.2, 3.0), step=0.98, drop=(2.9, 0.8, 0), flat=0.66),
+                  fork=3.4, limbs=4, r0=0.33, lean=(0.35, 0.1), top_s=("broad", "broad", "broadB"), low_s=("broad", "broadB"), edge_s=("broadB",), drop=(2.9, 0.8, 0), flat=0.66),
     # flame trees: low fork, long flat arms, flowers on the top of the crown
     "FlameA": dict(seed=19, rx=7.8, ry=7.4, top=9.8, rim=5.3, power=2.2, lobe=(2.5, 3.2), rings=((0.70, 8), (0.34, 4)),
                    fork=2.1, limbs=5, r0=0.46, lean=(-0.2, 0.2), top_s=("flameA", "flameA", "flameB"), low_s=("flameB", "rainC", "flameA"),
-                   edge_s=("flameA", "flameA", "tip"), size=(2.3, 3.1), step=0.93),
+                   edge_s=("flameA", "flameA", "tip")),
     "FlameB": dict(seed=43, rx=7.2, ry=6.2, top=10.4, rim=5.4, power=1.8, lobe=(2.3, 3.2), rings=((0.70, 7), (0.32, 3)),
                    fork=2.5, limbs=4, r0=0.42, lean=(0.7, -0.2), top_s=("flameB", "flameA", "flameB"), low_s=("flameB", "rainC", "rainB"),
-                   edge_s=("flameB", "flameA", "tip"), size=(2.3, 3.1), step=0.92, tilt=-0.14),
+                   edge_s=("flameB", "flameA", "tip"), tilt=-0.14),
 }
 
 
@@ -78,7 +78,7 @@ BU0, BV0, BU1, BV1 = ATL["bark"][0], 1 - ATL["bark"][3], ATL["bark"][2], 1 - ATL
 
 
 def tube(g, pts, radii, sides, seed=0, flare=0.0, r=None):
-    """bark tube; the bark strip runs along the branch (U, 1024 px = 5.5 m) and wraps twice round a thick trunk"""
+    """bark tube; the bark strip runs along the branch (U, 1024 px = 9 m: long furrows) and wraps twice round a thick trunk"""
     rings, prev, dist = [], None, [0.0]
     for i in range(1, len(pts)):
         dist.append(dist[-1] + (pts[i] - pts[i - 1]).length)
@@ -100,7 +100,7 @@ def tube(g, pts, radii, sides, seed=0, flare=0.0, r=None):
     wraps = 2 if radii[0] > 0.25 and sides % 2 == 0 else 1
     u_off = (seed * 0.37) % 1
     for i in range(len(pts) - 1):
-        u0, u1 = u_off + dist[i] / 5.5, u_off + dist[i + 1] / 5.5
+        u0, u1 = u_off + dist[i] / 9.0, u_off + dist[i + 1] / 9.0
         for k in range(sides):
             k2 = (k + 1) % sides
             v0 = (k / sides * wraps) % 1                          # (the strip tiles top-bottom)
@@ -134,12 +134,12 @@ class Crown:
         return s["top"] - (s["top"] - s["rim"]) * q ** s["power"] + s.get("tilt", 0) * (x - self.c.x)
 
 
-def leaf_points(cr, r, step):
-    """points spread evenly over the outside of the joined lobes: (point, outward normal, lobe index)"""
+def leaf_points(cr, r):
+    """points over the outside of the joined lobes: (point, outward normal, lobe index)"""
     cand = []
     for li, (c, rad) in enumerate(cr.lobes):
         for _ in range(420):
-            zz = r.uniform(-0.42, 1.0)
+            zz = r.uniform(-0.30, 1.0)
             az = r.uniform(0, 6.283)
             rr = math.sqrt(1 - zz * zz)
             u = Vector((rr * math.cos(az), rr * math.sin(az), zz))
@@ -149,59 +149,95 @@ def leaf_points(cr, r, step):
             n = Vector((u.x / rad, u.y / rad, u.z / (rad * cr.flat))).normalized()
             cand.append((p, n, li))
     r.shuffle(cand)
+    return cand
+
+
+def spread(cand, step):
+    """the points kept so that no two are closer than step (nearer allowed in height)"""
     keep = []
-    for p, n, li in cand:
-        if all(((p.x - q.x) ** 2 + (p.y - q.y) ** 2 + ((p.z - q.z) * 1.45) ** 2) > step * step for q, _, _ in keep):
-            keep.append((p, n, li))
+    for t in cand:
+        p = t[0]
+        if all(((p.x - q[0].x) ** 2 + (p.y - q[0].y) ** 2 + ((p.z - q[0].z) * 1.45) ** 2) > step * step for q in keep):
+            keep.append(t)
     return keep
 
 
-def wing_card(g, sprite, p, face, up, width, fold, ncen, cr, mirror, droop=0.0, look="out", back=False):
-    """one spray on a two-winged card. p = the middle of the card; face = the way it looks; up = the way the spray grows
-    (its stalk end is the other one: keep that inside the crown); fold = how far each wing is swept FORWARD, towards face:
-    then the straight middle edge lies inside the crown and only ragged leaf tips make the outline"""
+LEAF = 0.86                                        # size of a leaf spray on the tree / its real size, the same for EVERY card
+
+
+def card(g, sprite, p, face, up, scale, cr, mirror, look="out"):
+    """one leaf spray on a flat four-sided card (2 triangles) that looks along `face`; up = the way the spray grows"""
     sp = ATL["sprites"][sprite]
     x0, y0, x1, y1 = sp["rect"]
-    height = width / sp["aspect"]
-    o = sp["outline"]
-    up = up.normalized()
-    face = (face - up * face.dot(up)).normalized()
+    w = sp["metres"] * LEAF * scale
+    h = w / sp["aspect"]
+    t, b, lt, lb, rt, rb = sp["card"]
+    face = face.normalized()
+    up = (up - face * up.dot(face)).normalized()
     side = up.cross(face)
-
-    def vert(hx, vy):                                             # hx -1..1 across, vy = cell row (down)
-        sweep = abs(hx) * width / 2 * math.sin(fold)
-        q = p + side * (hx * width / 2 * math.cos(fold)) + face * (sweep - width * 0.10) + up * ((0.5 - vy) * height)
-        q.z -= droop * abs(hx) ** 2 * width / 2
-        cu = hx if not mirror else -hx
-        return q, (x0 + (x1 - x0) * (cu * 0.5 + 0.5), 1 - (y0 + (y1 - y0) * vy))
-
-    # The mesh is single-sided (DoubleSided off): a leaf whose normal points away from the view, or square to it, washes
-    # out white in Roblox (stage test, 24 Dec), and DoubleSided turns bent normals the wrong way on a card's back. So
-    # every visible side has its own faces, and its normal = the way that side looks + outwards from the crown + a bit up
-    def nrm(q, wing):
-        a = Vector((q.x - cr.c.x, q.y - cr.c.y, 0))
-        a = a.normalized() if a.length > 0.2 else Vector((0, 0, 0))
+    want = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
+    want = want.normalized() if want.length > 0.2 else Vector((0, 0, 0))
+    ids, uvs, ns = [], [], []
+    for u, v in ((lb, b), (rb, b), (rt, t), (lt, t)):
+        q = p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h)
+        ids.append(g.add_v(q))
+        uvs.append((x0 + (x1 - x0) * ((1 - u) if mirror else u), 1 - (y0 + (y1 - y0) * v)))
+        # The mesh is single-sided (DoubleSided off): a leaf whose normal points away from the view, or square to it, washes
+        # out white in Roblox (stage test, 24 Dec), so a normal bends towards the crown's own shape only a little
         if look == "under":
-            return (a * 0.45 + wing * 0.80).normalized()
-        c = q - ncen
-        c = Vector((c.x, c.y, 0))
-        c = c.normalized() if c.length > 0.2 else Vector((0, 0, 0))
-        h = max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
-        want = (c * 0.30 + a * 0.50 + Vector((0, 0, 0.20 + 0.40 * h))).normalized()
-        return (wing * 0.75 + want * 1.25 * max(0.12, wing.dot(want))).normalized()     # (bends only as far as it is seen)
+            ns.append((want * 0.45 + face * 0.80).normalized())
+        else:
+            hgt = max(0.0, min(1.0, (q.z - cr.s["rim"]) / (cr.s["top"] - cr.s["rim"])))
+            m = (want * 0.75 + Vector((0, 0, 0.20 + 0.40 * hgt))).normalized()
+            ns.append((face * 0.75 + m * 1.25 * max(0.12, face.dot(m))).normalized())
+    if mirror:                                      # the outline is mirrored with the picture
+        ids2 = []
+        for (u, v) in ((1 - rb, b), (1 - lb, b), (1 - lt, t), (1 - rt, t)):
+            ids2.append((u, v))
+        for i, (u, v) in enumerate(ids2):
+            g.v[ids[i]] = p + side * ((u - 0.5) * w) + up * ((0.5 - v) * h)
+            uvs[i] = (x0 + (x1 - x0) * (1 - u), 1 - (y0 + (y1 - y0) * v))
+    g.face(ids, uvs, ns)
 
-    le, ri = (o["l"], o["r"]) if not mirror else (o["r"], o["l"])
-    mt, mb = vert(0, o["mid"][0]), vert(0, o["mid"][1])
-    lt, lb = vert(-1, le[0]), vert(-1, le[1])
-    rt, rb = vert(1, ri[0]), vert(1, ri[1])
-    ids = {k: g.add_v(q[0]) for k, q in (("mt", mt), ("mb", mb), ("lt", lt), ("lb", lb), ("rt", rt), ("rb", rb))}
-    at = dict(mt=mt, mb=mb, lt=lt, lb=lb, rt=rt, rb=rb)
-    for ring in (("lb", "mb", "mt", "lt"), ("mb", "rb", "rt", "mt")):
-        w = (at[ring[1]][0] - at[ring[0]][0]).cross(at[ring[3]][0] - at[ring[0]][0]).normalized()
-        g.face([ids[k] for k in ring], [at[k][1] for k in ring], [nrm(at[k][0], w) for k in ring])
-        if back:
-            b = ring[::-1]
-            g.face([g.add_v(at[k][0]) for k in b], [at[k][1] for k in b], [nrm(at[k][0], -w) for k in b])
+
+def clump(g, r, cr, p, n, s):
+    """three crossed cards round p, the outside of the crown being towards n: two upright ones turned 40 degrees left and right
+    (so that none is edge-on where the crown stands against the sky: a thin upright spike) and one lying card between them"""
+    az = math.atan2(n.y, n.x) + r.uniform(-0.25, 0.25) if n.z < 0.92 else r.uniform(0, 6.28)
+    lift = math.degrees(math.asin(max(-1, min(1, n.z))))
+    k = r.uniform(0.94, 1.06)
+    for j, turn, el in ((0, 0, 48 if n.z > 0.35 else -48), (1, 40, 0), (2, -40, 0)):
+        a = az + math.radians(turn * (1 + max(0, n.z)) + r.uniform(-8, 8))        # (on the roof they spread further apart)
+        el = math.radians((el if j == 0 else -14 + lift * 0.62) + r.uniform(-9, 9))
+        face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+        up = Vector((0, 0, 1)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.40, 0.40)
+        if n.z < -0.05:
+            names = s["low_s"]
+        else:
+            names = s["top_s"] if j == 0 or r.random() < 0.65 else s["edge_s"]
+        q = p + face * r.uniform(0.08, 0.30) + Vector((0, 0, r.uniform(-0.20, 0.12) - (0.25 if j == 0 and n.z <= 0.35 else 0)))
+        card(g, r.choice(names), q, face, up, k, cr, r.random() < 0.5)
+    return 3
+
+
+def ceiling(g, r, cr, s, step):
+    """the shaded underside: cards tilted 30-55 degrees out of the flat layer, every way round, so that few of them are
+    edge-on from eye height and the middle of the crown closes"""
+    cand = []
+    for li, (c, rad) in enumerate(cr.lobes):
+        for _ in range(160):
+            a, q = r.uniform(0, 6.28), math.sqrt(r.random()) * 0.86
+            p = c + Vector((math.cos(a) * rad * q, math.sin(a) * rad * q, rad * cr.flat * (r.uniform(-0.30, 0.25) - 0.15 * (1 - q))))
+            cand.append((p, li))
+    r.shuffle(cand)
+    kept = spread(cand, step)
+    for p, li in kept:
+        a = r.uniform(0, 6.28)
+        el = math.radians(-90 + r.uniform(30, 55))
+        face = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+        up = Vector((math.cos(a), math.sin(a), 0.5)) + Vector((-math.sin(a), math.cos(a), 0)) * r.uniform(-0.5, 0.5)
+        card(g, r.choice(s["low_s"]), p, face, up, r.uniform(0.96, 1.08), cr, r.random() < 0.5, look="under")
+    return len(kept)
 
 
 def limbs_of(s, r, cr):
@@ -219,8 +255,10 @@ def limbs_of(s, r, cr):
         used.add(best)
         end = cr.lobes[best][0] - Vector((0, 0, cr.lobes[best][1] * cr.flat * 0.25))
         az = math.atan2(end.y - fork.y, end.x - fork.x)
-        start = fork + Vector((math.cos(az), math.sin(az), 0)) * s["r0"] * 0.25 + Vector((0, 0, r.uniform(-0.35, 0.05)))
-        mid = start.lerp(end, r.uniform(0.40, 0.52)) + Vector((0, 0, r.uniform(0.1, 1.0)))
+        start = fork + Vector((math.cos(az), math.sin(az), 0)) * s["r0"] * 0.22 + Vector((0, 0, -0.28 * i + 0.05))
+        h = end.z - start.z
+        mid = Vector((start.x + (end.x - start.x) * r.uniform(0.24, 0.40), start.y + (end.y - start.y) * r.uniform(0.24, 0.40),
+                      start.z + h * r.uniform(0.62, 0.86)))
         l = bez(start, mid, end, 12)
         wob = Vector((-math.sin(az), math.cos(az), 0)) * r.uniform(-0.5, 0.5)
         limbs.append([q + wob * math.sin(k / 12 * 2 * math.pi) + Vector((0, 0, r.uniform(-0.12, 0.12) if 0 < k < 12 else 0))
@@ -239,9 +277,7 @@ def limbs_of(s, r, cr):
     return base, fork, limbs, twigs
 
 
-# radians each wing is swept forward. Small: with a sharp fold the far wing turns its (undrawn) back to the view and the
-# fold line shows as a straight cut, and seen from the road the two wings make a "^" (stage pictures at 40 studs, 24 Dec)
-FOLD = (0.10, 0.30)
+MAX_TRIS = 2090
 
 
 def build(name):
@@ -249,62 +285,49 @@ def build(name):
     r = random.Random(s["seed"])
     cr = Crown(s, r)
     base, fork, limbs, twigs = limbs_of(s, r, cr)
-    pts = leaf_points(cr, r, s["step"])
-    g = Geo()
+    cand = leaf_points(cr, r)
+    wood = Geo()
     r0 = s["r0"]
     # wood first, then the leaves: the solid parts are drawn first and hide leaf cards behind them
     tr = bez(base, Vector((fork.x * 0.2, fork.y * 0.2, fork.z * 0.55)), fork, 5)
     tr.insert(1, tr[0].lerp(tr[1], 0.45))
-    tube(g, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.74, 0.70)], 8, seed=s["seed"], flare=0.55)
+    tr[-1] = tr[-1] + (tr[-1] - tr[-2]).normalized() * 0.35      # its top closes inside the limbs
+    tube(wood, tr, [r0 * k for k in (1.12, 0.93, 0.82, 0.76, 0.74, 0.72, 0.28)], 8, seed=s["seed"], flare=0.55)
+    ends = []
     for i, l in enumerate(limbs):
-        k = [0, 3, 6, 9, 12]
-        tube(g, [l[j] for j in k], [r0 * 0.54 * (1 - 0.88 * j / 12) for j in k], 5, seed=i + 1)
+        k = [0, 2, 4, 6, 9, 12]
+        tube(wood, [l[j] for j in k], [r0 * 0.56 * (1 - 0.90 * j / 12) for j in k], 5, seed=i + 1)
+        ends.append((l[12], l[12] - l[9]))
     for i, (a, p, d) in enumerate(twigs):
-        m = a.lerp(p, 0.5) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.3))
-        tube(g, bez(a, m, p, 2), [0.13, 0.085, 0.04], 4, seed=i)
-        # two forks off every branch end
-        for sgn in (-1, 1):
-            e = p + Vector((r.uniform(0.8, 1.5) * sgn, r.uniform(-1.3, 1.3), r.uniform(0.2, 0.7)))
-            tube(g, [m.lerp(p, 0.5), e], [0.06, 0.025], 3, seed=i)
-    cards = 0
-    Z = Vector((0, 0, 1))
-    for li, (c, rad) in enumerate(cr.lobes):                      # the shaded leaf layer inside every lobe, seen from below
-        a0 = r.uniform(0, 6.28)
-        for k in range(3):
-            a = a0 + k * 2.1 + r.uniform(-0.3, 0.3)
-            out = Vector((math.cos(a), math.sin(a), 0))
-            w = rad * r.uniform(0.95, 1.15)
-            wing_card(g, r.choice(s["low_s"]), c + out * (rad * 0.30) + Z * (rad * cr.flat * r.uniform(-0.15, 0.30)),
-                      -Z + out * r.uniform(0.35, 0.8), out + Z * r.uniform(-0.1, 0.3), w, r.uniform(0.04, 0.16), None, cr, r.random() < 0.5, look="under")
-            cards += 1
-    for p, n, li in pts:
-        c, rad = cr.lobes[li]
-        ncen = c - Vector((0, 0, rad * 0.35))
-        flat = Vector((n.x, n.y, 0))
-        flat = flat.normalized() if flat.length > 0.25 else Vector((math.cos(li * 2.4 + cards), math.sin(li * 2.4 + cards), 0))
-        tang = Vector((-flat.y, flat.x, 0)) * r.choice((-1, 1))
-        away = Vector((p.x - cr.c.x, p.y - cr.c.y, 0))
-        away = away.normalized() if away.length > 0.1 else flat
-        k = r.uniform(*s["size"])
-        turn = r.uniform(-0.6, 0.6)
-        look = "out"
-        out = (flat * math.cos(turn) + tang * math.sin(turn)).normalized()
-        if n.z < -0.10:                                           # the ceiling: lies outwards, seen from below
-            sp = r.choice(s["low_s"])
-            up, face = out + Z * r.uniform(-0.10, 0.25), -Z + out * r.uniform(0.5, 1.0)
-            look = "under"
-        elif n.z < 0.45 and r.random() < 0.40:                    # side on: the outline stays leafy from every side
-            sp = r.choice(s["edge_s"])
-            up, face = Z * 0.75 + away * r.uniform(0.35, 0.8), tang
-            look = "side"
-        else:
-            sp = r.choice(s["top_s"] if n.z > 0.05 else s["low_s"])
-            back = r.uniform(0.9, 2.2) if n.z > 0.55 and r.random() < 0.55 else 0.75      # part of the roof lies back: it
-            up, face = Z + out * (r.uniform(0.15, 0.55) - back * max(0, n.z)), out + Z * 0.3   # is seen from above too
-        wing_card(g, sp, p - n * r.uniform(0.0, 0.35), face, up, k, r.uniform(*FOLD), ncen, cr, r.random() < 0.5,
-                  droop=r.uniform(0.0, 0.10), look=look, back=look == "side")
-        cards += 1
-    return g, cards, len(cr.lobes)
+        h = max(0.3, p.z - a.z)
+        m = Vector((a.x + (p.x - a.x) * 0.38, a.y + (p.y - a.y) * 0.38, a.z + h * 0.72)) + Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0))
+        q = bez(a, m, p, 3)
+        tube(wood, q, [0.15, 0.11, 0.075, 0.03], 3, seed=i)
+        ends.append((p, p - q[2]))
+    seed = r.random()
+
+    def leaves(step):
+        g, q = Geo(), random.Random(seed)
+        n = 0
+        for p, d in ends:                                          # no limb or branch ends in the air
+            n += clump(g, q, cr, p + d.normalized() * 0.25, Vector((d.x, d.y, 0)).normalized(), s)
+        n += ceiling(g, q, cr, s, step * s.get("ceil", 1.05))
+        for p, nn, li in spread(cand, step):
+            n += clump(g, q, cr, p - nn * 0.35, nn, s)
+        return g, n
+    lo, hi = 0.7, 3.0                                             # as many leaves as the budget allows
+    for _ in range(9):
+        mid = (lo + hi) / 2
+        g, n = leaves(mid)
+        lo, hi = (lo, mid) if g.tris() + wood.tris() <= MAX_TRIS else (mid, hi)
+    g, n = leaves(hi)
+    o = len(wood.v)
+    wood.v += g.v
+    wood.c += g.c
+    wood.f += [[i + o for i in f] for f in g.f]
+    wood.uv += g.uv
+    wood.n += g.n
+    return wood, n, len(cr.lobes)
 
 
 FAR_TOP, FAR_LOW = 0.84, 0.50                      # shade of a far tier, top and hem (matched to the near trees at 500 studs)

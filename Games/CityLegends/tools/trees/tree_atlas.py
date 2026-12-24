@@ -1,8 +1,8 @@
 """Packs the rendered leaf sprays (tools/trees/spray_render.py) into the ONE atlas every broadleaf tree shares.
 
 python tools/trees/tree_atlas.py      (from Games/CityLegends; needs scipy)
-Writes imports/trees/tree_atlas.png (1024 x 1024 RGBA) and tree_atlas.json: per sprite its rect and the tight outline of
-the two-winged card that carries it (tree_mesh.py), so little see-through area is drawn (overdraw is what costs a phone).
+Writes imports/trees/tree_atlas.png (1024 x 1024 RGBA) and tree_atlas.json: per sprite its rect and the tight four-sided
+card that carries it (tree_mesh.py), so little see-through area is drawn (overdraw is what costs a phone).
 Rows: rain sprays, hanging + broad, flame, sparse broad + tip, bark (runs along U, wraps left-right, tiles top-bottom).
 """
 import json
@@ -22,21 +22,17 @@ CELLS = {"rainA": (0, 0, 512, 222), "rainB": (512, 0, 512, 222), "rainC": (0, 22
          "broad": (512, 222, 512, 222), "flameA": (0, 444, 512, 240), "flameB": (512, 444, 512, 240),
          "broadB": (0, 684, 512, 172), "tip": (512, 684, 512, 172)}
 BARK = (0, 856, 1024, 168)
-# grade per sprite (multiply, saturation): set against the game's light, see the vault note
-GRADE = {"rainA": (1.0, 1.0), "rainB": (1.0, 1.0), "rainC": (0.92, 1.0), "broad": (1.0, 1.0), "flameA": (1.0, 1.0),
-         "flameB": (1.0, 1.0), "tip": (1.0, 1.0), "broadB": (1.0, 1.0)}
-
-
-def grade(rgb, mul, sat):
-    g = rgb @ np.array([0.30, 0.59, 0.11])
-    return np.clip((g[..., None] + (rgb - g[..., None]) * sat) * mul, 0, 1)
+# grade per sprite (multiply R, G, B): the game's noon light and haze are blue, so leaves came out blue-green next to the
+# photos (sunlit 90,132,93 against 110,119,67): more red, less blue
+WARM, BROAD = (1.17, 1.0, 0.72), (1.18, 1.0, 0.70)
+GRADE = {"rainA": WARM, "rainB": WARM, "rainC": tuple(0.92 * k for k in WARM), "broad": BROAD, "flameA": (1.10, 1.0, 0.76),
+         "flameB": (1.13, 1.0, 0.74), "tip": WARM, "broadB": BROAD}
 
 
 def load(name):
     im = np.asarray(Image.open(os.path.join(SRC, "spray_%s.png" % name)).convert("RGBA"), np.float32) / 255
     rgb, a = im[..., :3].copy(), im[..., 3].copy()
-    m, s = GRADE[name]
-    return grade(rgb, m, s), a
+    return np.clip(rgb * np.array(GRADE[name], np.float32), 0, 1), a
 
 
 def resize_premul(rgb, a, w, h):
@@ -55,33 +51,35 @@ def drop_crumbs(a, least=60):
 
 
 def outline(al):
-    """the card's shape in cell units (v down, 0..1): two wings from a tall middle edge to a short outer edge, as tight as
-    the leaves allow. Returns {mid: [top, bottom], end: [top, bottom]} for the left and the right wing"""
+    """the card's shape in cell units (v down, 0..1): the smallest four-sided card (level top and bottom, sloped sides) that
+    cuts no leaf. [top, bottom, left at top, left at bottom, right at top, right at bottom]"""
     h, w = al.shape
-    solid = al > 0.35
-    out = {}
-    for side in ("l", "r"):
-        cols = np.arange(0, w // 2) if side == "l" else np.arange(w - 1, w // 2 - 1, -1)
-        d = np.arange(len(cols)) / (len(cols) - 1)                 # 0 at the outer end, 1 in the middle
-        tops, bots = np.full(len(cols), np.nan), np.full(len(cols), np.nan)
-        for i, c in enumerate(cols):
-            y = np.nonzero(solid[:, c])[0]
-            if len(y):
-                tops[i], bots[i] = y[0] / h, (y[-1] + 1) / h
-        ok = ~np.isnan(tops)
-        out[side] = (d[ok], tops[ok], bots[ok])
-    mid_t = min(np.nanmin(out["l"][1]), np.nanmin(out["r"][1]))
-    mid_b = max(np.nanmax(out["l"][2]), np.nanmax(out["r"][2]))
-    res = {"mid": [float(mid_t), float(mid_b)]}
-    for side in ("l", "r"):
-        d, t, b = out[side]
-        k = d < 0.97
-        # line from (0, e) to (1, mid) must stay above every column's top: e <= (t - mid*d) / (1-d); 2% may be cut
-        e_t = np.quantile((t[k] - mid_t * d[k]) / (1 - d[k]), 0.02)
-        e_b = np.quantile((b[k] - mid_b * d[k]) / (1 - d[k]), 0.98)
-        e_t, e_b = float(np.clip(e_t, 0, 1)), float(np.clip(e_b, 0, 1))
-        res[side] = [e_t, e_b]
-    return res
+    solid = al > 0.10
+    ys = np.nonzero(solid.any(1))[0]
+    t, b = ys[0], ys[-1] + 1
+    first = np.array([np.nonzero(solid[y])[0][0] if solid[y].any() else w for y in range(t, b)], float)
+    last = np.array([np.nonzero(solid[y])[0][-1] + 1 if solid[y].any() else 0 for y in range(t, b)], float)
+    q = (np.arange(t, b) - t + 0.5) / (b - t)                      # 0 at the top, 1 at the bottom
+
+    def side(x):                                                   # x >= a + k*q everywhere, with the largest mean a + k/2
+        k = np.linspace(-w * 0.45, 0, 91)
+        a = np.array([(x - kk * q).min() for kk in k])
+        i = int(np.argmax(a + k / 2))
+        return a[i], a[i] + k[i]
+    l0, l1 = side(first)
+    r0, r1 = side(w - last)
+    return [float(v) for v in (t / h, b / h, max(0, l0 / w), max(0, l1 / w), min(1, 1 - r0 / w), min(1, 1 - r1 / w))]
+
+
+def feather(al, name):
+    """leaf by leaf the last pixels before the cell's edge fade out along a ragged line, so no straight end can show"""
+    h, w = al.shape
+    r = np.random.default_rng(sum(map(ord, name)))
+    n = ndimage.gaussian_filter(r.random((h, w)), 5)
+    n = (n - n.min()) / (n.max() - n.min())
+    y, x = np.mgrid[0:h, 0:w]
+    d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) - PAD
+    return al * np.clip((d - 14 * n) / 4 + 0.5, 0, 1)
 
 
 def bleed(rgb, a):
@@ -111,10 +109,11 @@ def main():
         ca = np.zeros((ch, cw), np.float32)
         cell[PAD:PAD + ih, PAD:PAD + iw], ca[PAD:PAD + ih, PAD:PAD + iw] = rgb, a
         cell = bleed(cell, ca)
+        ca = drop_crumbs(feather(ca, name), 25)
         rgbA[cy:cy + ch, cx:cx + cw], alp[cy:cy + ch, cx:cx + cw] = cell, ca
         o = outline(ca)
-        area = sum(((o["mid"][1] - o["mid"][0]) + (o[s][1] - o[s][0])) / 4 for s in "lr")
-        info["sprites"][name] = {"rect": [cx / W, cy / W, (cx + cw) / W, (cy + ch) / W], "outline": o,
+        area = (o[1] - o[0]) * ((o[4] - o[2]) + (o[5] - o[3])) / 2
+        info["sprites"][name] = {"rect": [cx / W, cy / W, (cx + cw) / W, (cy + ch) / W], "card": o,
                                  "aspect": float((x1 - x0) / (y1 - y0) * (ih / iw) * (cw / ch)) ,
                                  "metres": float((x1 - x0) / 1024 * 3.5 * cw / iw)}
         print("%-7s leaf share of its card %.2f, card area of its cell %.2f, %.2f m wide" % (
@@ -128,9 +127,9 @@ def main():
     tile = b[:h].copy()
     tile[:40] = b[h:h + 40] * (1 - ramp) + b[:40] * ramp
     g = tile @ np.array([0.30, 0.59, 0.11])
-    g = (g - g.mean()) * 1.7 + 0.30
-    tint = np.array([1.06, 0.98, 0.88])
-    rgbA[y:y + h, x:x + w] = np.clip(g[..., None] * tint + (tile - tile.mean((0, 1))) * 0.35, 0.03, 1)
+    g = (g - g.mean()) * 1.05 + 0.31                                 # (1.7 read as salt and pepper at 40 studs)
+    tint = np.array([1.12, 0.98, 0.80])
+    rgbA[y:y + h, x:x + w] = np.clip(g[..., None] * tint + (tile - tile.mean((0, 1))) * 0.35, 0.05, 1)
     alp[y:y + h, x:x + w] = 1
     info["bark"] = [0, (y + 1) / W, 1, 1 - 1 / W]
     img = Image.fromarray((np.dstack([rgbA, alp]).clip(0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
