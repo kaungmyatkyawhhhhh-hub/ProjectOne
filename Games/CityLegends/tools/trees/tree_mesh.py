@@ -281,7 +281,7 @@ def comb(cr, cards, r, most, passes=8):
     def score(Q, D, cover):
         I = V.cells(on_card(Q, *few))
         bare = ((cover[np.maximum(I, 0) + row * (GX * GY)] == 0) & (I >= 0)).mean(2)
-        return (bare * ((D > 0) & (D < 0.42)) + 1.6 * np.maximum(0, bare - 0.5) * (D >= 0.42)).sum(0)
+        return (bare * ((D > 0) & (D < 0.42)) + 3.2 * np.maximum(0, bare - 0.42) * (D >= 0.42)).sum(0)
 
     for it in range(passes + 1):
         Q, D = shape(cards)
@@ -310,11 +310,11 @@ def comb(cr, cards, r, most, passes=8):
             end = c[6] == "end"
             lim = (-1.05, -0.45) if c[6] == "under" else (-0.55, 0.16)
             tries = [c]
-            for _ in range(20):
+            for _ in range(26):
                 a, e = az + r.uniform(-1.0, 1.0), max(lim[0], min(lim[1], el + r.uniform(-0.35, 0.35)))
                 face = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
                 up = Vector((0, 0, 1 if c[3].z > 0 else -1)) if c[6] != "under" else -Vector((math.cos(a), math.sin(a), 0.5))
-                move = Vector((0, 0, -r.choice((0, 0, 0.2, 0.4)))) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.10)) - Vector((0, 0, r.choice((0, 0.15, 0.3, 0.45))))
+                move = Vector((0, 0, -r.choice((0, 0, 0.2, 0.4)))) if end else Vector((cr.c.x - c[1].x, cr.c.y - c[1].y, 0)) * r.choice((0, 0, 0, 0.05, 0.12)) - Vector((0, 0, r.choice((0, 0.15, 0.35, 0.7))))
                 tries.append([c[0], c[1] + move, face, up, c[4], c[5], c[6]])
             np.subtract.at(cover, own[i], 1)
             q, d = shape(tries)
@@ -428,7 +428,7 @@ def limbs_of(s, r, cr):
 
 
 MAX_TRIS = 2090
-GROW = 1.13
+GROW = 1.16
 CEIL = float(next((a[5:] for a in ARGS if a.startswith("ceil=")), 0.72))     # ceiling cards stand this much closer than clumps
 
 
