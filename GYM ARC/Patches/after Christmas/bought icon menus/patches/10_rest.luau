@@ -9,7 +9,7 @@ local PATCH = {
 	{ S.Config.GlowUI, { { "	IconLive = ", "	IconRest = false, -- (bright look) every other window too: Pass, Trainers, Genes, Crew, Poses, Settings, Physique, Home ... and the walking screen's labels\n	IconLive = " } } },
 	{ S.Config.IconArt, { { "StarterPack = \"chest_open\"", "StarterPack = \"gifts\"" } } },
 	{ S.UI.Loadline, { hook("\n\nreturn Loadline", "Loadline", "Loadline") } },
-	{ S.UI.Theme, { hook("\n\nreturn Theme", "Theme", "Theme") } },
+	{ S.UI.Theme, { { "local CASCADE_STEP, CASCADE_MAX = 0.03, 0.42", "local CASCADE_STEP, CASCADE_MAX = 0.05, 0.4" }, hook("\n\nreturn Theme", "Theme", "Theme") } },
 	{ S.UI.Kit, { hook("\n\nreturn Kit", "Kit", "Kit, Theme") } },
 	-- the Shop's packs: two sizes of words on a card, what is inside, nothing shouted
 	{ S.UI.GlowStore, {

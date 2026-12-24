@@ -32,6 +32,7 @@ function M.Skin(): boolean return M.On("Skin") end
 ------------------------------------------------------------------ the steel look's plates (no strokes: a picture's edge stays smooth when the window tilts)
 local Paint = require(script.Paint)
 Paint.Use(Glow.New)
+local Motion = require(script.Motion)
 local INK, LETTERS = Paint.Ink, Paint.Look.Letters
 local seq, hex, plate, box = Paint.Seq, Paint.Hex, Paint.Plate1, Paint.Box
 -- the whole card: look { calm = done or waiting, brown = the darker orange of the growth card, picked, at = { cx, cy } of its picture (false = none), w, h, k = size of its lines, r = its corner }
@@ -69,10 +70,11 @@ function M.Bar(parent: Instance, color: Color3, x: number, y: number, w: number,
 	local part = New("Frame", { Name = "Share", Size = UDim2.fromScale(0, 1) }, room)
 	plate(part, "Fill", 1.5, 0, 0, 0, 0, if color == M.Color.Green then hex("#8DFFBD", "#16A957") elseif color == M.Color.Orange then hex("#FFD98A", "#FF7A1A") else seq(color:Lerp(M.Color.White, 0.45), color:Lerp(INK, 0.12)))
 	local least = 2 * 1.5 / math.max(w - 2 * e, 1)
+	local key = (if parent.Parent then parent.Parent.Name else "") .. "|" .. x .. "|" .. y
 	return track, function(share: number)
 		share = math.clamp(share, 0, 1)
 		part.Visible = share > 0.004
-		part.Size = UDim2.fromScale(math.max(share, least), 1)
+		Motion.Fill(part, key, share, least)
 	end
 end
 -- a line beside the tabs (Daily): two rows where the bright look has less room
@@ -93,7 +95,7 @@ local function press(button: GuiButton, face: GuiObject, w: number)
 		end
 		if dark then dark.Visible = down end
 		if light then light.Visible = over and not down end
-		local want = if down then math.max(1 - 10 / w, 0.86) elseif over then math.min(1 + 8 / w, 1.05) else 1
+		local want = if down then Motion.Press elseif over then math.min(1 + 8 / w, 1.05) else 1
 		TweenService:Create(scale, TweenInfo.new(if down then 0.06 else 0.22, if down then Enum.EasingStyle.Quad else Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = want }):Play()
 	end
 	button.InputBegan:Connect(function(input)
@@ -112,14 +114,14 @@ local function press(button: GuiButton, face: GuiObject, w: number)
 	end)
 end
 M.Press = press
--- the cards of a window jump up one after the other, left to right (0.3 s in all, taps work at once)
+-- the cards of a window jump up one after the other, left to right (0.05 s apart, taps work at once)
 function M.PopIn(root: Instance)
 	local n = 0
 	for _, face in ipairs(root:GetDescendants()) do
 		if face:IsA("GuiObject") and face:GetAttribute("Pop") and n < 40 then
 			local scale = face:FindFirstChildOfClass("UIScale") or New("UIScale", { Name = "Pop" }, face)
-			scale.Scale = 0.72
-			TweenService:Create(scale, TweenInfo.new(0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, math.min(n * 0.018, 0.22)), { Scale = 1 }):Play()
+			scale.Scale = 0.8
+			TweenService:Create(scale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, math.min(n * 0.05, 0.4)), { Scale = 1 }):Play()
 			n += 1
 		end
 	end
@@ -143,7 +145,9 @@ function M.Icon(parent: Instance, art: string?, x: number, y: number, s: number,
 	local p: { [string]: any } = { Name = "Icon", Image = "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(s, s) }
 	if art and art ~= "" then p.Image = if string.find(art, "rbx", 1, true) then art else IconArt.Get(art) or "" end
 	for key, value in pairs(props or {}) do p[key] = value end
-	return New("ImageLabel", p, parent)
+	local icon = New("ImageLabel", p, parent)
+	if s >= 40 and p.Name ~= "TitleIcon" and M.Skin() then Motion.Float(icon, math.min(s / 20, 5)) end -- (stands a little in front of its card)
+	return icon
 end
 -- (on bright cards: numbers yellow, light blue and light green words white)
 local SKINWORD = { ffd84a = Color3.fromHex("#FFE14F"), ffb35c = Color3.fromHex("#FFD35C"), ["8fd0ff"] = Color3.new(1, 1, 1), ["7dffb0"] = Color3.new(1, 1, 1), c3c8d2 = Color3.fromHex("#DFE4EE") }
@@ -400,6 +404,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 	if spec.have then
 		M.Icon(stage, "coins", tx + 1, 12, 32)
 		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, M.Color.Coin, LEFT, { Name = "Amount" })
+		Motion.Money(api.have)
 	end
 	local close, face = M.Tap(stage, "Close", 782, 0, 54, 54, function() api.click() api.shut() end)
 	M.Plate(face, "red", 54)
@@ -473,6 +478,7 @@ function M.Window(modal, spec)
 	function api.open()
 		if opened then return end
 		opened, drawn, busy = true, nil, {}
+		Motion.Fresh()
 		turn += 1
 		local mine = turn
 		build()

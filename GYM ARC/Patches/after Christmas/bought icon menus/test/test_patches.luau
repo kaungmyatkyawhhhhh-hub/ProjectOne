@@ -41,7 +41,7 @@ local files = { "1_more.luau", "2_daily.luau", "3_items.luau", "4_shop.luau", "5
 for _, order in { files, { files[7], files[6], files[5], files[4], files[3], files[2], files[1] } } do
 	local game, new = tree()
 	local out = run(game, new, "0_modules.luau")
-	check(out:find("^wrote 11"), out)
+	check(out:find("^wrote 12"), out)
 	check(run(game, new, "0_modules.luau") == out, "modules: a second run gives the same")
 	for _, f in order do
 		local r = run(game, new, f)

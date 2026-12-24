@@ -92,6 +92,7 @@ function Daily.Start(ctx)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
 	end
 	local COLORS = { C.Blue, C.Green, C.Purple, C.Gold }
+	local asked = false -- (you tapped Get: the big band comes when the server says yes)
 	local function workout(stage, api)
 		M.Hint(stage, "New in " .. ctx.left(), api.tabsEnd)
 		local re = ctx.reroll()
@@ -120,7 +121,11 @@ function Daily.Start(ctx)
 			if task.item then M.Icon(card, task.item, 498, 9, 54, clear) end
 		end
 		local bonus = ctx.bonus()
-		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", ctx.claimBonus) end else nil, { calm = bonus.taken })
+		if asked and bonus.taken then
+			asked = false
+			if M.Skin() then require(script.Parent.Motion).Band("All done!", C.Gold) end
+		end
+		local card = M.Card(stage, if bonus.ready then "Main" else "Bonus", 598, 66, 230, 194, if bonus.ready and M.Skin() then C.Green else C.Gold, bonus.ready or not bonus.taken, if bonus.ready then function() api.once("bonus", function() asked = true ctx.claimBonus() end) end else nil, { calm = bonus.taken })
 		M.Text(card, "Do all " .. bonus.of .. "!", 25, 8, 10, 214)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then

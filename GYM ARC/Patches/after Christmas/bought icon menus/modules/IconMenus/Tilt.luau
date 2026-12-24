@@ -10,6 +10,7 @@ local GlowUI = require(Shared.Config.GlowUI)
 local Glow = require(script.Parent.Parent.Glow)
 local Kit = require(script.Parent.Parent.Kit)
 local Layout = require(script.Parent.Parent.Layout)
+local Motion = require(script.Parent.Motion)
 
 local Tilt = {}
 Tilt.Max = { Mouse = Vector2.new(10, 7), Finger = Vector2.new(4, 3) } -- degrees: sideways, up and down
@@ -138,6 +139,10 @@ local function plate(size: Vector2, away: () -> ())
 		dim.Size = Vector3.new(8 * ax * Tilt.Away, 8 * ay * Tilt.Away, 0.05)
 		dim.CFrame = camera.CFrame * CFrame.new(0, 0, -Tilt.Away * 1.8)
 		dim.Transparency = 1 - 0.5 * math.clamp(t * 3, 0, 1) * (1 - out)
+		-- the pictures stand in front of their cards: they move against the turn (a finger has no mouse: a small slow sway)
+		if t > 1 and not ended and not held and Motion.Rich() then
+			if finger then Motion.Drift(gui, 0.5 * math.sin(t * 0.9), 0.4 * math.sin(t * 0.7 + 1)) else Motion.Drift(gui, now.X, now.Y) end
+		end
 		-- the title's picture floats a little
 		if not (icon and icon.Parent) then icon = gui:FindFirstChild("TitleIcon", true) end
 		if icon and t > 1 then icon.Rotation = (icon:GetAttribute("Lean") or 0) + math.sin((t - 1) * 1.1) * 5 end
@@ -156,16 +161,49 @@ local function plate(size: Vector2, away: () -> ())
 	return p
 end
 
+local function backdropOf(modal, on: boolean)
+	local back = modal.gui:FindFirstChild("Backdrop")
+	if back then back.Visible = on end
+	-- (flat screens always draw over a tilted window: UI/TopBar takes its row away while this is set)
+	open += if on then -1 else 1
+	Players.LocalPlayer:SetAttribute("MenuTilted", if open > 0 then true else nil)
+	calm(open > 0)
+end
+-- an older window hangs on the same plate: its whole root moves over when it opens and back when it is closed
+-- FLAT: your live body stands beside these two (the plate's dark sheet would lie over it); the admin's panel stays plain
+local FLAT = { MusclesScreen = true, GeneticsScreen = true, AdminPanel = true }
+function Tilt.Old(modal)
+	local gui, root = modal.gui, modal.root
+	if FLAT[gui.Name] then return end
+	local p = nil
+	local function back()
+		local was = p
+		if not was then return end
+		p = nil
+		root.Parent = gui
+		backdropOf(modal, true)
+		was.destroy()
+	end
+	local function look()
+		if not gui.Enabled then return back() end
+		if p or not modal.isOpen() or not root.Visible or not Tilt.Wanted() or Tilt.Pointing(gui.Name) then return end
+		for _, item in ipairs(gui:GetChildren()) do if item:IsA("Frame") and string.sub(item.Name, 1, 4) == "Icon" then return end end -- (a new window has its own plate)
+		local size = Layout.Screen()
+		p = plate(size, function() modal.close() end)
+		root.ZIndex, root.Parent = 5, p.gui
+		backdropOf(modal, false)
+	end
+	gui:GetPropertyChangedSignal("Enabled"):Connect(look)
+	Layout.OnViewport(function()
+		if not p then return end
+		p.size = Layout.Screen()
+		p.gui.CanvasSize = p.size
+	end)
+end
+
 function Tilt.Attach(modal, holder: Frame, shut: () -> ())
 	local api, p, flat = {}, nil, false
-	local function backdrop(on: boolean)
-		local back = modal.gui:FindFirstChild("Backdrop")
-		if back then back.Visible = on end
-		-- (flat screens always draw over a tilted window: UI/TopBar takes its row away while this is set)
-		open += if on then -1 else 1
-		Players.LocalPlayer:SetAttribute("MenuTilted", if open > 0 then true else nil)
-		calm(open > 0)
-	end
+	local function backdrop(on: boolean) backdropOf(modal, on) end
 	function api.active(): boolean return p ~= nil end
 	-- fresh = the window opens now (else it is drawn again: a flat one stays flat until it closes)
 	function api.start(fresh: boolean, tab: string?)
