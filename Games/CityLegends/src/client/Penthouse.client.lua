@@ -125,34 +125,11 @@ local function makeOverlay(title: string, hint: string, scope: boolean): ScreenG
 			hair.Parent = gui
 		end
 	end
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Position = UDim2.new(0.5, 0, 1, -14)
-	label.Size = UDim2.new(1, 0, 0, 44)
-	label.Font = Enum.Font.GothamMedium
-	label.RichText = true
-	label.Text = string.format('<font size="20"><b>%s</b></font>\n<font size="14" color="#AAB0C0">%s</font>', title, hint)
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextSize = 18
-	label.ZIndex = 3
-	label.Parent = gui
-	local exit = Instance.new("TextButton")
-	exit.AnchorPoint = Vector2.new(1, 0)
-	exit.Position = UDim2.new(1, -16, 0, 16)
-	exit.Size = UDim2.fromOffset(96, 36)
-	exit.BackgroundColor3 = Theme.Panel
-	exit.BackgroundTransparency = 0.1
-	exit.Font = Enum.Font.GothamBold
-	exit.Text = "EXIT"
-	exit.TextSize = 15
-	exit.TextColor3 = Theme.Text
-	exit.ZIndex = 4
-	exit.Name = "Exit"
-	exit.Parent = gui
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 8)
-	c.Parent = exit
+	-- (24 Dec) the kit's words and red button
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	Pack.text(title, 17, 4, { Name = "Title", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.new(1, -40, 0, 24), ZIndex = 3, Parent = gui })
+	Pack.text(hint, 12, 3, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.new(1, -40, 0, 18), ZIndex = 3, Parent = gui })
+	Pack.button("red", "EXIT", 15, { Name = "Exit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Size = UDim2.fromOffset(100, 40), ZIndex = 4, Parent = gui })
 	gui.Parent = player:WaitForChild("PlayerGui")
 	return gui
 end
@@ -189,7 +166,7 @@ local function startView(title: string, hint: string, scope: boolean): ScreenGui
 	camera.CameraType = Enum.CameraType.Scriptable
 	local gui = makeOverlay(title, hint, scope)
 	overlay = gui;
-	(gui:FindFirstChild("Exit") :: TextButton).Activated:Connect(endView)
+	(gui:FindFirstChild("Exit") :: ImageButton).Activated:Connect(endView)
 	return gui
 end
 
@@ -304,13 +281,14 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local panel = Pack.sheet(gui, "CAR ON SHOW", "", 440, if UI.isTouch then 290 else 400, 24, function()
 		gui:Destroy()
-	end).card
+	end, { Accent = "blue" }).card
 	local list = Instance.new("ScrollingFrame")
 	list.Position = UDim2.fromOffset(16, 8)
 	list.Size = UDim2.new(1, -32, 1, -16)
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 4
+	list.ScrollBarThickness = 5
+	list.ScrollBarImageColor3 = Pack.GOLD
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.CanvasSize = UDim2.new()
 	list.Parent = panel
@@ -321,17 +299,15 @@ local function pickShowcase(towerId: string, cars: { any }, current: any)
 	for _, id in cars do
 		local spec = if type(id) == "string" then Cars.ById[id] else nil
 		if spec then
-			local b = Instance.new("TextButton")
-			b.Size = UDim2.new(1, -10, 0, 44)
-			b.BackgroundColor3 = if id == current then Theme.Accent else Theme.PanelLight
-			b.Font = Enum.Font.GothamBold
-			b.Text = spec.Name
-			b.TextSize = 15
-			b.TextColor3 = if id == current then Theme.Background else Theme.Text
-			b.Parent = list
-			local bc = Instance.new("UICorner")
-			bc.CornerRadius = UDim.new(0, 8)
-			bc.Parent = b
+			-- (the car on show now = gold, like a picked tab)
+			local on = id == current
+			local b, word = Pack.button(if on then "gold" else "dark", spec.Name, 15, { Name = id, Size = UDim2.new(1, -10, 0, 46), Parent = list })
+			word.TextColor3 = if on then Pack.ON_GOLD else Pack.WHITE
+			word.Position = UDim2.fromOffset(12, 0)
+			word.Size = UDim2.new(1, -24, 1, 0)
+			Pack.fitLine(word, function()
+				return Pack.textSize(15)
+			end, 9)
 			b.Activated:Connect(function()
 				pickRemote:FireServer(towerId, id)
 				UI.toast(spec.Name .. " is on show", Theme.Accent)

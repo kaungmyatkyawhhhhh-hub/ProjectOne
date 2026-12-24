@@ -60,6 +60,7 @@ local gui: ScreenGui
 local driftFrame: Frame
 local driftScore: TextLabel
 local driftMult: TextLabel
+local driftInk: UIStroke -- (the score's outline: it fades with the score)
 local driftTitle: TextLabel
 local popup: any
 local popTitle: TextLabel
@@ -67,15 +68,26 @@ local popSub: TextLabel
 
 local function buildHud()
 	gui = new("ScreenGui", { Name = "Challenges", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 11, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
-	-- drift counter (top middle, under the police stars)
-	driftFrame = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 150), Size = UDim2.fromOffset(260, 86), BackgroundTransparency = 1, Visible = false }, gui)
-	driftTitle = new("TextLabel", { Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "DRIFT", TextSize = 18, TextColor3 = GOLD, TextStrokeTransparency = 0.5 }, driftFrame)
-	driftScore = new("TextLabel", { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "0", TextSize = 44, TextColor3 = Color3.fromRGB(255, 255, 255), TextStrokeTransparency = 0.35 }, driftFrame)
-	driftMult = new("TextLabel", { Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "x1.0", TextSize = 20, TextColor3 = Theme.Accent, TextStrokeTransparency = 0.5 }, driftFrame)
-	-- result pop-up (speed traps, jumps, banked drifts)
-	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.26, 0), Size = UDim2.fromOffset(420, 78), Visible = false, Parent = gui })
-	popTitle = new("TextLabel", { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, Text = "", TextSize = 30, TextColor3 = GOLD }, popup)
-	popSub = new("TextLabel", { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = "", TextSize = 16, TextColor3 = Theme.Text }, popup)
+	-- drift counter (top middle, under the police stars): the kit's outlined words
+	local touch = UI.isTouch
+	local function word(parent: Instance, y: number, h: number, size: number, outline: number, color: Color3): any
+		local t = Pack.text("", size, outline, { TextColor3 = color, Position = UDim2.fromOffset(8, y), Size = UDim2.new(1, -16, 0, h), ZIndex = 2, Parent = parent })
+		Pack.fitLine(t, function()
+			return Pack.textSize(size)
+		end, 9)
+		return t
+	end
+	driftFrame = Pack.scaled({ Name = "Drift", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 108 else 190), Size = if touch then UDim2.fromOffset(240, 78) else UDim2.fromOffset(420, 140), Visible = false, Parent = gui })
+	driftTitle = word(driftFrame, 0, if touch then 18 else 32, if touch then 14 else 25, if touch then 4 else 7, Pack.GOLD)
+	driftTitle.Text = "DRIFT"
+	driftScore = word(driftFrame, if touch then 16 else 30, if touch then 40 else 74, if touch then 34 else 64, if touch then 6.5 else 12, Pack.WHITE)
+	driftInk = driftScore:FindFirstChildOfClass("UIStroke") :: UIStroke
+	driftMult = word(driftFrame, if touch then 57 else 104, if touch then 20 else 34, if touch then 15 else 27, if touch then 4 else 7, Pack.GOLD)
+	-- result pop-up (speed traps, jumps, banked drifts): a tile of the kit in a holder that grows with the screen
+	local holder = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.26), Size = if touch then UDim2.fromOffset(330, 60) else UDim2.fromOffset(620, 112), Parent = gui })
+	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), Visible = false, Parent = holder })
+	popTitle = word(popup, if touch then 6 else 12, if touch then 28 else 52, if touch then 23 else 42, if touch then 5 else 9, Pack.GOLD)
+	popSub = word(popup, if touch then 34 else 64, if touch then 18 else 34, if touch then 13 else 24, 0, Pack.WHITE)
 end
 
 local popToken = 0
@@ -86,8 +98,8 @@ local function showPopup(title: string, sub: string, color: Color3?)
 	popTitle.TextColor3 = color or GOLD
 	popSub.Text = sub
 	popup.Visible = true
-	popup.Position = UDim2.new(0.5, 0, 0.24, 0)
-	TweenService:Create(popup, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 0.26, 0) }):Play()
+	popup.Position = UDim2.fromScale(0.5, -0.2)
+	TweenService:Create(popup, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0) }):Play()
 	task.delay(3.2, function()
 		if popToken == my then
 			popup.Visible = false
@@ -194,15 +206,19 @@ local function step(dt: number)
 			mult = math.min(mult + K.DriftMultStep, K.DriftMultMax)
 		end
 		points += dt * mph * (math.min(angle, 60) / 30) * mult
-		driftFrame.Visible = true
+		driftFrame.Visible = not popup.Visible -- (never on top of a result)
+		driftScore.TextTransparency = 0
+		driftInk.Transparency = 0
 		driftScore.Text = tostring(math.floor(points))
 		driftMult.Text = string.format("x%.1f", mult)
 		driftTitle.Text = if angle > 40 then "BIG DRIFT" else "DRIFT"
 	elseif runOn then
 		calm += dt
 		driftScore.TextTransparency = math.clamp(calm / K.DriftLinkSeconds, 0, 0.6)
+		driftInk.Transparency = driftScore.TextTransparency
 		if calm >= K.DriftLinkSeconds then
 			driftScore.TextTransparency = 0
+			driftInk.Transparency = 0
 			endRun(false)
 		end
 	end

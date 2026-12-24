@@ -45,8 +45,7 @@ local camera = workspace.CurrentCamera
 local ChauffeurClient = {}
 
 local GOLD = Color3.fromRGB(214, 178, 98)
-local GOLD_DARK = Color3.fromRGB(120, 96, 50)
-local INK = Color3.fromRGB(8, 8, 11)
+local GREY = Color3.fromRGB(190, 196, 210)
 
 local remotes: Folder
 local callRemote: RemoteFunction
@@ -144,7 +143,7 @@ local rideCard: Frame
 local rideTitle: TextLabel
 local rideSub: TextLabel
 local rideBar: Frame
-local skipBtn: TextButton
+local skipBtn: any
 local phoneOpen = false
 local view = "fleet" -- "fleet" | "contract" | "places" | "status"
 local pickedCar: string? = nil
@@ -170,45 +169,25 @@ local function new(className: string, props: { [string]: any }?, children: { Ins
 	return inst
 end
 
-local function corner(r: number): UICorner
-	return new("UICorner", { CornerRadius = UDim.new(0, math.min(r, 2)) })
-end
-
-local function stroke(color: Color3, thickness: number, transparency: number?): UIStroke
-	return new("UIStroke", { Color = color, Thickness = thickness, Transparency = transparency or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-end
-
-local function text(props: { [string]: any }): TextLabel
-	local base = {
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = Theme.Text,
-		TextSize = 14,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	}
+-- (24 Dec) everything here is drawn by PackKit. One line that gets smaller instead of being cut
+local LEFT = Enum.TextXAlignment.Left
+local function line(words: string, size: number, props: { [string]: any }, outline: number?): any
+	local t = Pack.text(words, size, outline or 0, { TextXAlignment = LEFT })
 	for k, v in props do
-		base[k] = v
+		t[k] = v
 	end
-	return new("TextLabel", base)
+	Pack.fitLine(t, function()
+		return Pack.textSize(size)
+	end, 9)
+	return t
 end
 
-local function pill(caption: string, color: Color3, props: { [string]: any }): TextButton
-	local base = {
-		AutoButtonColor = false,
-		Text = caption,
-		Font = Enum.Font.GothamBlack,
-		TextSize = 14,
-		TextColor3 = INK,
-		BackgroundColor3 = color,
-		Size = UDim2.new(1, -32, 0, 44),
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	local b: TextButton = new("TextButton", base, { corner(22) })
+-- a wide button under a page: "green" (sign), "red" (cancel)
+local function wide(style: string, caption: string, props: { [string]: any }): (any, any)
+	props.Size = UDim2.new(1, -24, 0, 46)
+	local b, word = Pack.button(style, caption, 17, props)
 	b.Activated:Connect(Audio.click)
-	return b
+	return b, word
 end
 
 local refresh: () -> ()
@@ -225,27 +204,18 @@ local function header(title: string, sub: string?, back: (() -> ())?)
 	local h = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, if sub then 58 else 40), LayoutOrder = 0, Parent = screen })
 	local x = 16
 	if back then
-		local b: TextButton = new("TextButton", {
-			AutoButtonColor = false,
-			Text = "‹",
-			Font = Enum.Font.GothamBlack,
-			TextSize = 36,
-			TextColor3 = GOLD,
-			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(48, 48),
-			Position = UDim2.fromOffset(0, -7),
-			Parent = h,
-		})
+		local b = Pack.button("dark", "", 12, { Name = "Back", Size = UDim2.fromOffset(46, 40), Position = UDim2.fromOffset(12, 0), Parent = h })
+		Pack.icon("left", 22, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = b })
 		local cb = back
 		b.Activated:Connect(function()
 			Audio.click()
 			cb()
 		end)
-		x = 48
+		x = 70
 	end
-	text({ Text = title, TextSize = 19, Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(x, 4), Size = UDim2.new(1, -x - 12, 0, 26), Parent = h })
+	line(title, if back then 18 else 15, { Position = UDim2.fromOffset(x, 2), Size = UDim2.new(1, -x - 12, 0, 26), Parent = h })
 	if sub then
-		text({ Text = sub, TextSize = 12, Font = Enum.Font.Gotham, TextColor3 = Theme.SubText, Position = UDim2.fromOffset(x, 32), Size = UDim2.new(1, -x - 12, 0, 18), Parent = h })
+		line(sub, 12.5, { TextColor3 = GREY, Position = UDim2.fromOffset(x, 28), Size = UDim2.new(1, -x - 12, 0, 18), Parent = h })
 	end
 end
 
@@ -257,8 +227,8 @@ local function scroller(order: number, head: number): ScrollingFrame
 		Size = UDim2.new(1, 0, 0, screenH - head - 10),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = GOLD_DARK,
+		ScrollBarThickness = 5,
+		ScrollBarImageColor3 = Pack.GOLD,
 		LayoutOrder = order,
 		Selectable = false,
 		Parent = screen,
@@ -270,27 +240,20 @@ local function scroller(order: number, head: number): ScrollingFrame
 end
 
 -- a list row: title, sub line, a tag on the right
-local function row(parent: Instance, order: number, title: string, sub: string, tag: string, tagColor: Color3, onClick: () -> ()): TextButton
-	local b: TextButton = new("TextButton", {
-		AutoButtonColor = false,
-		Text = "",
-		BackgroundColor3 = Color3.fromRGB(22, 22, 28),
-		Size = UDim2.new(1, -24, 0, 58),
-		LayoutOrder = order,
-		Parent = parent,
-	}, { corner(14), stroke(Color3.fromRGB(48, 46, 52), 1, 0.2) })
-	text({ Text = title, TextSize = 14, Position = UDim2.fromOffset(14, 9), Size = UDim2.new(1, -120, 0, 20), Parent = b })
-	text({ Text = sub, TextSize = 11, Font = Enum.Font.Gotham, TextColor3 = Theme.SubText, Position = UDim2.fromOffset(14, 31), Size = UDim2.new(1, -120, 0, 16), Parent = b })
-	text({ Text = tag, TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = tagColor, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(100, 20), Parent = b })
+local function row(parent: Instance, order: number, title: string, sub: string, tag: string, tagColor: Color3, onClick: () -> ()): any
+	local b = Pack.piece("tile", 2.5, { Name = "Row", Size = UDim2.new(1, -24, 0, 58), LayoutOrder = order, Parent = parent }, "ImageButton")
+	line(title, 14.5, { Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -140, 0, 22), Parent = b })
+	line(sub, 11.5, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -140, 0, 17), Parent = b })
+	line(tag, 14.5, { TextColor3 = tagColor, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(112, 22), Parent = b })
 	b.Activated:Connect(function()
 		Audio.click()
 		onClick()
 	end)
 	b.SelectionGained:Connect(function()
-		b.BackgroundColor3 = Color3.fromRGB(36, 34, 40)
+		Pack.paint(b, "dark", 2.5)
 	end)
 	b.SelectionLost:Connect(function()
-		b.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+		Pack.paint(b, "tile", 2.5)
 	end)
 	return b
 end
@@ -310,7 +273,7 @@ local function selectFirst()
 		return
 	end
 	for _, d in screen:GetDescendants() do
-		if d:IsA("TextButton") and d.Visible then
+		if d:IsA("GuiButton") and d.Visible then
 			GuiService.SelectedObject = d
 			return
 		end
@@ -327,7 +290,7 @@ local function showFleet()
 		local price = CH.Fleet[id]
 		if spec and price then
 			local on = contracts[id] == true
-			row(list, k, spec.Name, if on then "On contract · rides are free" else "Chauffeur contract", if on then "CALL ›" else UI.formatCash(price), if on then GOLD else Theme.Money, function()
+			row(list, k, spec.Name, if on then "On contract · rides are free" else "Chauffeur contract", if on then "CALL ›" else UI.formatCash(price), if on then Pack.GOLD else Pack.MONEY, function()
 				pickedCar = id
 				if on then
 					view = "places"
@@ -349,24 +312,13 @@ local function showContract()
 		view = "fleet"
 		refresh()
 	end)
-	local cardH = screenH - 58 - 44 - 26
-	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 19, 24), Size = UDim2.new(1, -24, 0, cardH), LayoutOrder = 1, Parent = screen }, { corner(2), stroke(Theme.Stroke, 1, 0.3) })
-	text({
-		Text = "A driver in a black suit and this car, whenever you call. Pay once, ride free for good.",
-		TextSize = 13,
-		Font = Enum.Font.Gotham,
-		TextColor3 = Theme.SubText,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextTruncate = Enum.TextTruncate.None,
-		Position = UDim2.fromOffset(16, 12),
-		Size = UDim2.new(1, -32, 0, 50),
-		Parent = card,
-	})
-	text({ Text = UI.formatCash(price), TextSize = 30, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -14), Size = UDim2.new(1, 0, 0, 40), Parent = card })
-	local sign = pill("SIGN CONTRACT", GOLD, { LayoutOrder = 2, Parent = screen })
+	local cardH = screenH - 58 - 46 - 26
+	local card = Pack.piece("tile", 2.5, { Name = "Contract", Size = UDim2.new(1, -24, 0, cardH), LayoutOrder = 1, Parent = screen })
+	Pack.text("A driver in a black suit and this car, whenever you call. Pay once, ride free for good.", 14, 0, { FontFace = Pack.FONT_BOLD, TextWrapped = true, Position = UDim2.fromOffset(16, 8), Size = UDim2.new(1, -32, 1, -64), Parent = card })
+	line(UI.formatCash(price), 30, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), Size = UDim2.new(1, -24, 0, 42), Parent = card }, 7)
+	local sign, signWord = wide("green", "SIGN CONTRACT", { LayoutOrder = 2, Parent = screen })
 	sign.Activated:Connect(function()
-		sign.Text = "..."
+		signWord.Text = "..."
 		local result = invoke("buy", id)
 		if result.ok then
 			contracts[id] = true
@@ -402,7 +354,7 @@ local function showPlaces()
 	end
 	for k, place in sorted do
 		local dist = if here then fmtDist((place.cf.Position - here).Magnitude) else ""
-		row(list, k, place.name, dist, "GO ›", GOLD, function()
+		row(list, k, place.name, dist, "GO ›", Pack.GOLD, function()
 			callCar(id, place.id)
 		end)
 	end
@@ -411,19 +363,9 @@ end
 local function showStatus()
 	clearScreen()
 	header("YOUR CHAUFFEUR", if ride then Cars.get(ride.carId).Name else nil)
-	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 19, 24), Size = UDim2.new(1, -24, 0, screenH - 58 - 44 - 26), LayoutOrder = 1, Parent = screen }, { corner(2), stroke(Theme.Stroke, 1, 0.3) })
-	text({
-		Name = "Status",
-		Text = statusText,
-		TextSize = 15,
-		TextWrapped = true,
-		TextTruncate = Enum.TextTruncate.None,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Position = UDim2.fromOffset(16, 0),
-		Size = UDim2.new(1, -32, 1, 0),
-		Parent = card,
-	})
-	local cancel = pill("CANCEL", Color3.fromRGB(60, 58, 66), { TextColor3 = Theme.Text, LayoutOrder = 2, Parent = screen })
+	local card = Pack.piece("tile", 2.5, { Name = "Where", Size = UDim2.new(1, -24, 0, screenH - 58 - 46 - 26), LayoutOrder = 1, Parent = screen })
+	Pack.text(statusText, 16, 0, { Name = "Status", TextWrapped = true, Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -32, 1, 0), Parent = card })
+	local cancel = wide("red", "CANCEL", { LayoutOrder = 2, Parent = screen })
 	cancel.Activated:Connect(function()
 		invoke("cancel")
 		ChauffeurClient.stop()
@@ -484,7 +426,7 @@ function ChauffeurClient.open()
 	end
 	phoneOpen = true
 	local w, h = 440, if UI.isTouch then 286 else 380
-	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close)
+	local win = Pack.sheet(gui, "LEGENDS CHAUFFEUR", "", w, h, 24, ChauffeurClient.close, { Accent = "blue" })
 	phone = win.back
 	screenH = h - 14
 	screen = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, screenH), Parent = win.card }, {
@@ -519,43 +461,29 @@ end
 local function buildGui()
 	gui = new("ScreenGui", { Name = "ChauffeurUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 12, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
 	local touch = UI.isTouch
-	-- the ride card (top centre while riding)
-	rideCard = new("Frame", {
-		Name = "RideCard",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, if touch then 12 else 22),
-		Size = UDim2.fromOffset(if touch then 340 else 440, if touch then 126 else 118),
-		BackgroundColor3 = INK,
-		BackgroundTransparency = 0.12,
-		Visible = false,
-		Parent = gui,
-	}, { corner(18), stroke(GOLD_DARK, 1.5, 0.15) })
-	text({ Text = "★  LEGENDS CHAUFFEUR", TextSize = 11, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Position = UDim2.fromOffset(18, 10), Size = UDim2.new(1, -36, 0, 14), Parent = rideCard })
-	rideTitle = text({ Text = "", TextSize = 19, Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(18, 26), Size = UDim2.new(1, -36, 0, 24), Parent = rideCard })
-	rideSub = text({ Text = "", TextSize = 12, Font = Enum.Font.Gotham, TextColor3 = Theme.SubText, Position = UDim2.fromOffset(18, 50), Size = UDim2.new(1, -36, 0, 16), Parent = rideCard })
-	local track = new("Frame", { BackgroundColor3 = Color3.fromRGB(40, 38, 44), Position = UDim2.fromOffset(18, 70), Size = UDim2.new(1, -36, 0, 3), Parent = rideCard }, { corner(2) })
-	rideBar = new("Frame", { BackgroundColor3 = GOLD, Size = UDim2.fromScale(0, 1), Parent = track }, { corner(2) })
-	local buttons = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(18, 80), Size = UDim2.new(1, -36, 0, if touch then 36 else 30), Parent = rideCard }, {
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right }),
-	})
-	local function small(caption: string, color: Color3, fg: Color3, order: number): TextButton
-		local b: TextButton = new("TextButton", {
-			AutoButtonColor = false,
-			Text = caption,
-			Font = Enum.Font.GothamBlack,
-			TextSize = 11,
-			TextColor3 = fg,
-			BackgroundColor3 = color,
-			Size = UDim2.fromOffset(if touch then 96 else 110, if touch then 36 else 30),
-			LayoutOrder = order,
-			Parent = buttons,
-		}, { corner(12) })
+	-- the ride card (top centre while riding): the kit's tile, grows with the screen
+	local mid, w = Pack.mid(if touch then 344 else 640)
+	local h, pad, btn = if touch then 108 else 190, if touch then 12 else 22, if touch then 36 else 62
+	rideCard = Pack.scaled({ Name = "RideCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 10 else 22), Size = UDim2.fromOffset(w, h), Visible = false, Parent = gui })
+	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Active = true, ZIndex = 0, Parent = rideCard })
+	rideTitle = line("", if touch then 17 else 31, { TextColor3 = Pack.GOLD, Position = UDim2.fromOffset(pad, if touch then 5 else 10), Size = UDim2.new(1, -2 * pad, 0, if touch then 24 else 42), Parent = rideCard })
+	rideSub = line("", if touch then 12 else 21, { TextColor3 = GREY, Position = UDim2.fromOffset(pad, if touch then 28 else 52), Size = UDim2.new(1, -2 * pad, 0, if touch then 17 else 30), Parent = rideCard })
+	local _, fill = Pack.bar({ Position = UDim2.fromOffset(pad + 1, if touch then 49 else 90), Size = UDim2.new(1, -2 * pad - 2, 0, if touch then 7 else 13), Parent = rideCard }, if touch then 2 else 4)
+	rideBar = fill
+	local gap = if touch then 6 else 12
+	local function small(style: string, caption: string, k: number): any
+		local b, word = Pack.button(style, caption, if touch then 13 else 23, { Name = caption, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(k / 3, pad - k * (2 * pad - gap) / 3, 1, -pad + 2), Size = UDim2.new(1 / 3, -(2 * pad + 2 * gap) / 3, 0, btn), Parent = rideCard })
+		word.Position = UDim2.fromOffset(5, 0)
+		word.Size = UDim2.new(1, -10, 1, 0)
+		Pack.fitLine(word, function()
+			return Pack.textSize(if touch then 13 else 23)
+		end, 9)
 		b.Activated:Connect(Audio.click)
 		return b
 	end
-	local camBtn = small(if touch then "CAMERA" else "CAMERA [V]", Color3.fromRGB(40, 38, 44), Theme.Text, 1)
-	local stopBtn = small("STOP HERE", Color3.fromRGB(40, 38, 44), Theme.Text, 2)
-	skipBtn = small("SKIP RIDE", GOLD, INK, 3)
+	local camBtn = small("dark", if touch then "CAMERA" else "CAMERA [V]", 0)
+	local stopBtn = small("dark", "STOP HERE", 1)
+	skipBtn = small("gold", "SKIP RIDE", 2)
 	camBtn.Activated:Connect(function()
 		ChauffeurClient.nextShot(true)
 	end)
@@ -1207,8 +1135,7 @@ local function marker(r: Ride, car: Model)
 	b.StudsOffsetWorldSpace = Vector3.new(0, ((car:GetAttribute("Height") :: number?) or 5) / 2 + 3.5, 0)
 	b.LightInfluence = 0
 	b.Adornee = car.PrimaryPart
-	local f = new("Frame", { BackgroundColor3 = INK, BackgroundTransparency = 0.15, Size = UDim2.fromScale(1, 1), Parent = b }, { corner(12), stroke(GOLD, 1.5, 0) })
-	text({ Text = "★ YOUR CHAUFFEUR", TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = f })
+	Pack.text("★ YOUR CHAUFFEUR", 13.5, 4, { TextColor3 = Pack.GOLD, Parent = b }) -- (24 Dec: plain outlined words, no plate)
 	b.Parent = gui
 	r.marker = b
 end

@@ -195,14 +195,7 @@ local function refreshTarget()
 		bb.MaxDistance = 600
 		bb.LightInfluence = 0
 		bb.Parent = p
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Size = UDim2.fromScale(1, 1)
-		t.Font = Enum.Font.GothamBlack
-		t.TextSize = 20
-		t.TextColor3 = GOLD
-		t.TextStrokeTransparency = 0.3
-		t.Parent = bb
+		local t = Pack.text("", 17, 4, { TextColor3 = Pack.GOLD, Parent = bb })
 		ring, ringLabel = p, t
 	end
 	local job = JobRules.byId(J, state.job)

@@ -57,17 +57,7 @@ function BankClient.init()
 	end)
 
 	-- an arrow at the screen edge pointing to the drop-off
-	local arrow = Instance.new("TextLabel")
-	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.Size = UDim2.fromOffset(44, 44)
-	arrow.BackgroundTransparency = 1
-	arrow.Font = Enum.Font.GothamBlack
-	arrow.Text = "▲"
-	arrow.TextSize = 40
-	arrow.TextColor3 = Theme.Money
-	arrow.TextStrokeTransparency = 0.3
-	arrow.Visible = false
-	arrow.Parent = gui
+	local arrow = Pack.icon("up", if UI.isTouch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.MONEY, Visible = false, Parent = gui })
 
 	-- (owner, 2026-11-21) the drop-off's ring, beam and DROP-OFF text show only while you carry loot
 	local marker: Model? = nil

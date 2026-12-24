@@ -6,7 +6,7 @@
 	  * the Double Pay link: under a job paycheck for players without Double Pay, at most once
 	    every 10 minutes, gone after 6 s; a tap opens the pass's buy window. Never blocks driving.
 	  * the STORE tab's measuring: the tab seen (clears the HUD SHOP "!"), each buy window opened.
-	Same look as the job's "Still on shift?" card (PackKit: outlined tile, gold button, red X).
+	Same look as the job's "Still on shift?" card (PackKit: outlined tile, green button, red X).
 ]]
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -78,7 +78,7 @@ local function showStarter()
 	if link then
 		link:Destroy()
 	end
-	-- (24 Dec) the outlined tile, a gold price button and the red X, like the shop
+	-- (24 Dec) the outlined tile, a green price button (buy = green everywhere) and the red X, like the shop
 	local touch = UI.isTouch
 	local q = if touch then 1 else 1.75
 	local mid, w = Pack.mid(330 * q)
@@ -99,7 +99,7 @@ local function showStarter()
 	local tx = art + 20 * q
 	Pack.text("STARTER PACK", 17 * q, 0, { TextColor3 = Pack.GOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(tx, 8 * q), Size = UDim2.new(1, -tx - 36 * q, 0, 20 * q), ZIndex = 21, Parent = c })
 	Pack.text("$50,000 + a starter car you pick. Once per player", 11.5 * q, 0, { TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(tx, 28 * q), Size = UDim2.new(1, -tx - 12 * q, 0, 28 * q), ZIndex = 21, Parent = c })
-	local buy, price = Pack.button("gold", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8 * q), Size = UDim2.fromOffset(150 * q, 38 * q), ZIndex = 21, Parent = c })
+	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -8 * q), Size = UDim2.fromOffset(150 * q, 38 * q), ZIndex = 21, Parent = c })
 	priceOf(it, price, "BUY")
 	local close: any = new("TextButton", { Name = "Close", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 10 * q, 0, -10 * q), Size = UDim2.fromOffset(44 * q, 44 * q), ZIndex = 22, Parent = c })
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Rotation = 4, Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
@@ -166,7 +166,7 @@ local function showPayLink()
 		ZIndex = 20,
 		Parent = hud,
 	})
-	local b, word = Pack.button("gold", "2x with Double Pay  ›", if touch then 16 else 28, { Name = "Open", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
+	local b, word = Pack.button("green", "2x with Double Pay  ›", if touch then 16 else 28, { Name = "Open", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
 	b.Activated:Connect(function()
 		report("prompted", "doublepay", "paylink")
 		MarketplaceService:PromptGamePassPurchase(player, it.id)
@@ -177,6 +177,10 @@ local function showPayLink()
 		if f.Parent then
 			tween(b, 0.3, { ImageTransparency = 1, BackgroundTransparency = 1 })
 			tween(word, 0.3, { TextTransparency = 1 })
+			local ink = word:FindFirstChildOfClass("UIStroke")
+			if ink then
+				tween(ink, 0.3, { Transparency = 1 })
+			end
 			task.delay(0.3, function()
 				f:Destroy()
 			end)

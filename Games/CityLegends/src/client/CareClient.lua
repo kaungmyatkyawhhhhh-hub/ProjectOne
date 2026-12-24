@@ -25,7 +25,9 @@ local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
 local kit = UI.kit
-local new, label, button, corner, stroke = kit.new, kit.label, kit.button, kit.corner, kit.stroke
+local new, button = kit.new, kit.button
+local GREY = Color3.fromRGB(190, 196, 210)
+local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local money = CarCare.money
 local F = Config.Fuel
 local S = Config.Service
@@ -99,7 +101,7 @@ local function sheet(w: number, h: number, titleText: string, subText: string): 
 	Driving.inputEnabled = false
 	-- (24 Dec) the menu's window round the same card
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local win = Pack.sheet(gui, titleText, subText, w, h, 70, close)
+	local win = Pack.sheet(gui, titleText, subText, w, h, 70, close, { Accent = "blue" })
 	local card, sub = win.card, win.sub
 	local keys: RBXScriptConnection
 	keys = game:GetService("UserInputService").InputBegan:Connect(function(input)
@@ -113,13 +115,29 @@ local function sheet(w: number, h: number, titleText: string, subText: string): 
 	return card, sub
 end
 
+-- one line of the kit's letters, smaller instead of cut
+local function line(words: string, size: number, props: { [string]: any }): any
+	local t = Pack.text(words, size, 0, props)
+	Pack.fitLine(t, function()
+		return Pack.textSize(size)
+	end, 9)
+	return t
+end
+
+-- a name, a number and the kit's bar: green, amber under 60 %, red under 30 %
 local function meter(parent: Instance, y: number, name: string, share: number, right: string?)
 	share = math.clamp(share, 0, 1)
-	local color = if share < 0.3 then Theme.Danger elseif share < 0.6 then Theme.Warning else Color3.fromRGB(70, 230, 110)
-	label({ Text = name, Font = Enum.Font.GothamBold, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(0, y), Size = UDim2.new(0.5, 0, 0, 18), Parent = parent })
-	label({ Text = right or (math.floor(share * 100 + 0.5) .. "%"), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.new(0.6, 0, 0, 18), Parent = parent })
-	local back = new("Frame", { Position = UDim2.fromOffset(0, y + 20), Size = UDim2.new(1, 0, 0, 7), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0, Parent = parent }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	new("Frame", { Size = UDim2.fromScale(share, 1), BackgroundColor3 = color, BorderSizePixel = 0, Parent = back }, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	local color = if share < 0.3 then Pack.RED elseif share < 0.6 then Theme.Warning else Pack.MONEY
+	line(name, 13, { TextXAlignment = LEFT, Position = UDim2.fromOffset(0, y), Size = UDim2.new(0.45, 0, 0, 19), Parent = parent })
+	line(right or (math.floor(share * 100 + 0.5) .. "%"), 12.5, { TextColor3 = GREY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.new(0.53, 0, 0, 19), Parent = parent })
+	local bar, fill = Pack.bar({ Position = UDim2.fromOffset(2, y + 21), Size = UDim2.new(1, -4, 0, 9), Parent = parent }, 2.5)
+	local fade = fill:FindFirstChildOfClass("UIGradient")
+	if fade then
+		fade:Destroy() -- (the kit's bar is gold; this one says how good the part is)
+	end
+	fill.BackgroundColor3 = color
+	fill.Size = UDim2.fromScale(share, 1)
+	local _ = bar
 end
 
 local JOBS = { { "oil", "OIL SERVICE" }, { "engine", "ENGINE REPAIR" }, { "tyres", "NEW TYRES" }, { "brakes", "BRAKES" }, { "body", "BODY REPAIR" } }
@@ -136,8 +154,8 @@ local function drawService(st: any)
 	meter(left, 120, "Brakes", st.b / 100)
 	meter(left, 160, "Body", st.h / 100, if st.marks > 0 then st.marks .. " marks" else nil)
 	local last = st.book[1]
-	label({ Text = if last then string.format("Service book: %s at %s", string.lower(last.k), CarCare.milesText(last.m)) else "Service book: empty", Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(0, 206), Size = UDim2.new(1, 0, 0, 18), Parent = left })
-	label({ Text = st.breakdown, Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Position = UDim2.fromOffset(0, 228), Size = UDim2.new(1, 0, 0, 36), Parent = left })
+	line(if last then string.format("Service book: %s at %s", string.lower(last.k), CarCare.milesText(last.m)) else "Service book: empty", 12.5, { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = LEFT, Position = UDim2.fromOffset(0, 206), Size = UDim2.new(1, 0, 0, 18), Parent = left })
+	Pack.text(st.breakdown, 11.5, 0, { FontFace = Pack.FONT_BOLD, TextColor3 = GREY, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Position = UDim2.fromOffset(0, 227), Size = UDim2.new(1, 0, 0, 40), Parent = left })
 	local right = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 70), Size = UDim2.new(0.5, -14, 1, -86), Parent = card })
 	local busy = false
 	local function row(y: number, id: string, name: string, price: number, color: Color3)
@@ -176,10 +194,10 @@ local function drawService(st: any)
 	end
 	local y = 0
 	for _, job in JOBS do
-		row(y, job[1], job[2], st.prices[job[1]], Theme.Accent)
+		row(y, job[1], job[2], st.prices[job[1]], Theme.PanelLight)
 		y += 48
 	end
-	row(y + 4, "full", "FULL SERVICE", st.prices.full, Theme.Accent2)
+	row(y + 4, "full", "FULL SERVICE", st.prices.full, Theme.Money) -- (24 Dec: the one green button)
 end
 
 openService = function()
@@ -198,7 +216,7 @@ local function drawFuel(st: any)
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(1, -40, 1, -86), Parent = card })
 	meter(body, 0, if st.electric then "Battery" else "Tank", st.f, string.format("%d / %d %s", have, st.tank, unit))
 	local price = if st.freeFill then "FREE" else money(st.fill)
-	local fill = button((if st.electric then "CHARGE   " else "FILL UP   ") .. (if st.fill <= 0 then "FULL" else price), Theme.Accent2, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 48), TextSize = 18, Parent = body })
+	local fill = button((if st.electric then "CHARGE   " else "FILL UP   ") .. (if st.fill <= 0 then "FULL" else price), if st.fill <= 0 then Theme.PanelLight else Theme.Money, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 48), TextSize = 18, Parent = body })
 	local busy = false
 	local function pay(dollars: number?)
 		if busy or st.fill <= 0 then
@@ -223,15 +241,15 @@ local function drawFuel(st: any)
 		pay(nil)
 	end)
 	local half = UDim2.new(0.5, -5, 0, 40)
-	local add20 = button("ADD $20", Theme.Accent, { Position = UDim2.fromOffset(0, 100), Size = half, TextSize = 15, Parent = body })
-	local add50 = button("ADD $50", Theme.Accent, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 100), Size = half, TextSize = 15, Parent = body })
+	local add20 = button("ADD $20", Theme.PanelLight, { Position = UDim2.fromOffset(0, 100), Size = half, TextSize = 15, Parent = body })
+	local add50 = button("ADD $50", Theme.PanelLight, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 100), Size = half, TextSize = 15, Parent = body })
 	add20.Activated:Connect(function()
 		pay(20)
 	end)
 	add50.Activated:Connect(function()
 		pay(50)
 	end)
-	local wash = button("CAR WASH   " .. money(S.Wash), Theme.Accent, { Position = UDim2.fromOffset(0, 148), Size = UDim2.new(1, 0, 0, 40), TextSize = 15, Parent = body })
+	local wash = button("CAR WASH   " .. money(S.Wash), Theme.PanelLight, { Position = UDim2.fromOffset(0, 148), Size = UDim2.new(1, 0, 0, 40), TextSize = 15, Parent = body })
 	wash.Activated:Connect(function()
 		if busy then
 			return
@@ -249,8 +267,8 @@ end
 local function drawRoadside(st: any)
 	local card = sheet(460, 230, "ROADSIDE HELP", if st.electric then "The battery is empty" else "Out of fuel")
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -92), Parent = card })
-	local can = button((if st.electric then "A QUICK CHARGE   " else "FUEL CAN   ") .. money(F.CanPrice), Theme.Accent2, { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, Parent = body })
-	local tow = button("TOW TO THE NEAREST STATION   " .. money(F.TowPrice), Theme.Accent, { Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 48), TextSize = 15, Parent = body })
+	local can = button((if st.electric then "A QUICK CHARGE   " else "FUEL CAN   ") .. money(F.CanPrice), Theme.Money, { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, Parent = body })
+	local tow = button("TOW TO THE NEAREST STATION   " .. money(F.TowPrice), Theme.PanelLight, { Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 48), TextSize = 15, Parent = body })
 	can.Activated:Connect(function()
 		local res = ask("roadside", "can")
 		close()

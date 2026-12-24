@@ -17,6 +17,7 @@ local StarterGui = game:GetService("StarterGui")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 
@@ -125,23 +126,21 @@ function PhotoMode.open()
 	g.Parent = player.PlayerGui
 	gui = g
 	local compact = camera.ViewportSize.X < 760
-	local b: Frame = kit.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -14),
-		Size = UDim2.fromOffset(if compact then 600 else 720, 64),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.1,
-		Parent = g,
-	}, { kit.corner(2), kit.stroke(Theme.Stroke, 1.5, 0.1), kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
+	-- (24 Dec) the kit's tile, with the buttons in a row on it
+	local b: any = Pack.piece("tile", 2.5, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(if compact then 600 else 720, 64), Active = true, Parent = g })
+	kit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = b })
 	local sc = kit.new("UIScale", { Parent = b })
 	sc.Scale = math.min(1, (camera.ViewportSize.X - 20) / (if compact then 600 else 720))
 	local timeLabel: TextLabel
 	local fovLabel: TextLabel
 	local function group(name: string, minus: () -> (), plus: () -> ()): TextLabel
 		local f = kit.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(150, 48), Parent = b })
-		local l = kit.label({ Text = name, TextSize = 13, Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(44, 0), Size = UDim2.new(1, -88, 1, 0), Parent = f })
-		local m = kit.button("-", Theme.Accent, { Size = UDim2.fromOffset(40, 44), Position = UDim2.fromOffset(0, 2), TextSize = 20, Parent = f })
-		local p = kit.button("+", Theme.Accent, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(40, 44), TextSize = 20, Parent = f })
+		local l = Pack.text(name, 12.5, 0, { Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -84, 1, 0), Parent = f })
+		Pack.fitLine(l, function()
+			return Pack.textSize(12.5)
+		end, 9)
+		local m = kit.button("-", Theme.PanelLight, { Size = UDim2.fromOffset(40, 44), Position = UDim2.fromOffset(0, 2), TextSize = 20, Parent = f })
+		local p = kit.button("+", Theme.PanelLight, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(40, 44), TextSize = 20, Parent = f })
 		m.Activated:Connect(minus)
 		p.Activated:Connect(plus)
 		return l
@@ -170,7 +169,7 @@ function PhotoMode.open()
 		fovLabel.Text = "FOV " .. fov
 	end)
 	fovLabel.Text = "FOV " .. fov
-	local blurBtn = kit.button("BLUR ON", Theme.Accent, { Size = UDim2.fromOffset(110, 44), TextSize = 14, Parent = b })
+	local blurBtn = kit.button("BLUR ON", Theme.PanelLight, { Size = UDim2.fromOffset(110, 44), TextSize = 14, Parent = b })
 	blurBtn.Activated:Connect(function()
 		blur = not blur
 		blurBtn.Text = if blur then "BLUR ON" else "BLUR OFF"
@@ -178,18 +177,22 @@ function PhotoMode.open()
 			dof.Enabled = blur
 		end
 	end)
-	local hideBtn = kit.button("HIDE", Theme.Accent2, { Size = UDim2.fromOffset(84, 44), TextSize = 14, TextColor3 = Theme.Accent2, Parent = b })
+	local hideBtn = kit.button("HIDE", Theme.PanelLight, { Size = UDim2.fromOffset(84, 44), TextSize = 14, Parent = b })
 	hideBtn.Activated:Connect(function()
 		b.Visible = false
-		UI.toast("Tap or click anywhere to bring the bar back", Theme.SubText)
+		-- (24 Dec: it was a toast, but photo mode puts the toasts' screen away too, so nobody saw it)
+		local hint: any = Pack.text("Tap or click anywhere to bring the bar back", 15, 4, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.new(1, -40, 0, 26), Parent = g })
+		task.delay(2.5, function()
+			hint:Destroy()
+		end)
 	end)
 	local exitBtn = kit.button("EXIT", Theme.Danger, { Size = UDim2.fromOffset(84, 44), TextSize = 14, TextColor3 = Theme.Danger, Parent = b })
 	exitBtn.Activated:Connect(PhotoMode.close)
 	if UI.isTouch then
 		-- (on a phone: two buttons to come closer and go back)
 		local zoom = kit.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.45, 0), Size = UDim2.fromOffset(48, 104), BackgroundTransparency = 1, Parent = g })
-		local zin = kit.button("+", Theme.Accent, { Size = UDim2.fromOffset(48, 48), TextSize = 22, Parent = zoom })
-		local zout = kit.button("-", Theme.Accent, { Position = UDim2.fromOffset(0, 56), Size = UDim2.fromOffset(48, 48), TextSize = 22, Parent = zoom })
+		local zin = kit.button("+", Theme.PanelLight, { Size = UDim2.fromOffset(48, 48), TextSize = 22, Parent = zoom })
+		local zout = kit.button("-", Theme.PanelLight, { Position = UDim2.fromOffset(0, 56), Size = UDim2.fromOffset(48, 48), TextSize = 22, Parent = zoom })
 		zin.Activated:Connect(function()
 			dist = math.clamp(dist * 0.8, 6, 90)
 		end)

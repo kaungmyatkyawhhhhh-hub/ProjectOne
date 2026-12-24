@@ -84,22 +84,10 @@ local function build()
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Parent = f })
 	local s = math.floor(h * 0.68)
 	badge = Pack.piece("gold", nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, h * 0.16, 0.47, 0), Size = UDim2.fromOffset(s, s), ZIndex = 2, Parent = f })
-	-- the arrow: a chevron in the kit icons' way (rounded bars), turned toward the target
-	arrow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = badge })
-	for _, side in { -1, 1 } do
-		new("Frame", {
-			ZIndex = 3,
-			BackgroundColor3 = Pack.INK,
-			BorderSizePixel = 0,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, side * s * 0.167, 0.5, s * 0.07), -- (the two tops meet at the point)
-			Size = UDim2.fromOffset(s * 0.17, s * 0.52),
-			Rotation = -side * 40, -- (a ^: each bar's top leans in)
-			Parent = arrow,
-		}, { new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	end
+	-- the arrow: the kit's own, dark on the gold square, turned toward the target
+	arrow = Pack.icon("up", s * 0.72, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Pack.INK, ZIndex = 3, Parent = badge })
 	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3, Parent = badge })
-	kit.icon("flag", goalMark, s - 10, Pack.INK)
+	Pack.icon("flag", s * 0.72, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Pack.INK, ZIndex = 3, Parent = goalMark })
 	pillText = Pack.text("", if touch then 14 else 26, 0, {
 		TextWrapped = false, -- (one line: wrapped it went to two small lines)
 		TextXAlignment = Enum.TextXAlignment.Left,

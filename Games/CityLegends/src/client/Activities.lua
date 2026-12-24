@@ -65,8 +65,11 @@ local cardTime: TextLabel
 local cardSub: TextLabel
 local racersRow: Frame
 local racersKey = ""
+local bigAt: Frame -- (grows with the screen; the words pop inside it)
 local big: TextLabel
-local arrow: TextLabel
+local bigInk: UIStroke
+local bigPop: UIScale
+local arrow: ImageLabel
 local cpNow: BasePart
 local cpNext: BasePart
 
@@ -111,25 +114,8 @@ local function billboard(adornee: BasePart, title: string, sub: string, color: C
 	bb.MaxDistance = 450
 	bb.LightInfluence = 0
 	bb.Parent = adornee
-	local t = Instance.new("TextLabel")
-	t.BackgroundTransparency = 1
-	t.Size = UDim2.new(1, 0, 0, 30)
-	t.Font = Enum.Font.GothamBlack
-	t.TextSize = 22
-	t.TextColor3 = color
-	t.TextStrokeTransparency = 0.3
-	t.Text = title
-	t.Parent = bb
-	local s = Instance.new("TextLabel")
-	s.BackgroundTransparency = 1
-	s.Position = UDim2.fromOffset(0, 30)
-	s.Size = UDim2.new(1, 0, 0, 30)
-	s.Font = Enum.Font.GothamBold
-	s.TextSize = 14
-	s.TextColor3 = Color3.new(1, 1, 1)
-	s.TextStrokeTransparency = 0.4
-	s.Text = sub
-	s.Parent = bb
+	Pack.text(title, 19, 4, { TextColor3 = color, Size = UDim2.new(1, 0, 0, 30), Parent = bb })
+	local s = Pack.text(sub, 12.5, 3, { Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 30), Parent = bb })
 	return s
 end
 
@@ -228,39 +214,27 @@ local function buildHud()
 		Audio.click()
 		card.Visible = false
 	end)
-	big = Instance.new("TextLabel")
-	big.AnchorPoint = Vector2.new(0.5, 0.5)
-	big.Position = UDim2.fromScale(0.5, 0.35)
-	big.Size = UDim2.fromOffset(600, 140)
-	big.BackgroundTransparency = 1
-	big.Font = Enum.Font.GothamBlack
-	big.TextSize = 96
-	big.TextColor3 = Color3.new(1, 1, 1)
-	big.TextStrokeTransparency = 0.3
-	big.Text = ""
-	big.Parent = gui
-	arrow = Instance.new("TextLabel")
-	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.Size = UDim2.fromOffset(44, 44)
-	arrow.BackgroundTransparency = 1
-	arrow.Font = Enum.Font.GothamBlack
-	arrow.Text = "▲"
-	arrow.TextSize = 40
-	arrow.TextColor3 = Color3.fromRGB(255, 200, 40)
-	arrow.TextStrokeTransparency = 0.3
-	arrow.Visible = false
-	arrow.Parent = gui
+	-- 3, 2, 1, GO, 1ST OF 4 ...: the kit's outlined words
+	bigAt = Pack.scaled({ Name = "Big", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.35), Size = if touch then UDim2.fromOffset(420, 90) else UDim2.fromOffset(900, 190), Parent = gui })
+	big = Pack.text("", if touch then 56 else 118, if touch then 10 else 20, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = bigAt })
+	bigInk = big:FindFirstChildOfClass("UIStroke") :: UIStroke
+	bigPop = Instance.new("UIScale")
+	bigPop.Parent = big
+	-- the way to the next point: the kit's arrow
+	arrow = Pack.icon("up", if touch then 34 else 56, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.GOLD, Visible = false, Parent = gui })
 end
 
 local function flashBig(text: string, color: Color3, seconds: number)
 	big.Text = text
 	big.TextColor3 = color
 	big.TextTransparency = 0
-	big.Size = UDim2.fromOffset(700, 170)
-	TweenService:Create(big, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(600, 140) }):Play()
+	bigInk.Transparency = 0
+	bigPop.Scale = 1.25
+	TweenService:Create(bigPop, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(seconds, function()
 		if big.Text == text then
 			TweenService:Create(big, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			TweenService:Create(bigInk, TweenInfo.new(0.3), { Transparency = 1 }):Play()
 		end
 	end)
 end
@@ -632,21 +606,26 @@ local function showAsk(from: string, seconds: number)
 	if askFrame then
 		askFrame:Destroy()
 	end
-	local kit = UI.kit
-	local f: Frame = kit.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 120),
-		Size = UDim2.fromOffset(360, 132),
-		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.04,
-		ZIndex = 30,
-		Parent = gui,
-	}, { kit.corner(2), kit.stroke(Color3.fromRGB(255, 160, 40), 1.5, 0.1) })
+	-- (24 Dec) the kit's tile and buttons; the driver's own name, never cut
+	local touch = UI.isTouch
+	local mid, w = Pack.mid(if touch then 340 else 620)
+	local h, btn = if touch then 104 else 186, if touch then 40 else 72
+	local f: any = Pack.scaled({ Name = "DuelCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 104 else 190), Size = UDim2.fromOffset(w, h), ZIndex = 30, Parent = gui })
 	askFrame = f
-	kit.label({ Text = "RACE CHALLENGE", TextSize = 13, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 170, 60), Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 16), ZIndex = 31, Parent = f })
-	kit.label({ Text = string.upper(from) .. " WANTS TO RACE YOU", TextSize = 18, Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(10, 28), Size = UDim2.new(1, -20, 0, 24), TextScaled = true, ZIndex = 31, Parent = f })
-	local yes = kit.button("ACCEPT", Theme.Money, { Position = UDim2.new(0, 14, 1, -58), Size = UDim2.new(0.5, -20, 0, 46), TextSize = 17, ZIndex = 31, Parent = f })
-	local no = kit.button("NO", Theme.Danger, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 1, -58), Size = UDim2.new(0.5, -20, 0, 46), TextSize = 17, ZIndex = 31, Parent = f })
+	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 30, Active = true, Parent = f })
+	local function words(t: string, y: number, high: number, size: number, outline: number, color: Color3)
+		local l = Pack.text(t, size, outline, { TextColor3 = color, Position = UDim2.fromOffset(12, y), Size = UDim2.new(1, -24, 0, high), ZIndex = 31, Parent = f })
+		Pack.fitLine(l, function()
+			return Pack.textSize(size)
+		end, 9)
+	end
+	words("RACE CHALLENGE", if touch then 7 else 14, if touch then 18 else 32, if touch then 13 else 24, 0, Pack.GOLD)
+	words(string.upper(from) .. " WANTS TO RACE YOU", if touch then 25 else 48, if touch then 24 else 44, if touch then 17 else 32, if touch then 4 else 7, Pack.WHITE)
+	local pad = if touch then 10 else 18
+	local yes = Pack.button("green", "ACCEPT", if touch then 17 else 32, { Name = "Accept", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, pad, 1, -pad), Size = UDim2.new(0.5, -pad * 1.5, 0, btn), ZIndex = 31, Parent = f })
+	local no = Pack.button("red", "NO", if touch then 17 else 32, { Name = "No", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -pad, 1, -pad), Size = UDim2.new(0.5, -pad * 1.5, 0, btn), ZIndex = 31, Parent = f })
+	yes.Activated:Connect(Audio.click)
+	no.Activated:Connect(Audio.click)
 	local function answer(v: boolean)
 		if askFrame ~= f then
 			return
