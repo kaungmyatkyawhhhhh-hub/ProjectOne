@@ -107,6 +107,7 @@ local PlayerData = { storeName = "X" }
 function PlayerData.get(p) return profiles[p] end
 function PlayerData.addCash(p, n) profiles[p].Cash = math.max(0, math.floor(profiles[p].Cash + n)) end
 function PlayerData.save() saves = saves + 1 return true end
+PlayerData.saveSoon = PlayerData.save
 function PlayerData.snapshot() return {} end
 local byId = {}
 for _, c in ipairs(cars) do byId[c.Id] = c end

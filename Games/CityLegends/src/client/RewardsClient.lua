@@ -608,16 +608,18 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local gap = q(14, 7)
 	local spin, spinWord = press("go", "SPIN", q(36, 19), { Name = "Spin", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.42, -gap / 2, 0, BTN), Parent = body })
 	local buyRow = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.58, -gap / 2, 0, BTN), Parent = body })
-	if w.canBuy then
-		local hasRobux = w.productId ~= 0
-		local buyCash = press("green", "BUY 1  ·  " .. cashText(w.cashPrice), q(27, 14.5), { Name = "BuyCash", Size = UDim2.new(if hasRobux then 0.5 else 1, if hasRobux then -gap / 2 else 0, 1, 0), Parent = buyRow })
-		buyCash.Activated:Connect(function()
-			if not spinning then
-				claim("buy", id)
-			end
-		end)
+	local hasRobux, hasCash = w.productId ~= 0, w.cashPrice ~= nil -- (server Rewards CASH_SPINS)
+	if w.canBuy and (hasRobux or hasCash) then
+		local buyCash = if not hasCash then nil else press("green", "BUY 1  ·  " .. cashText(w.cashPrice), q(27, 14.5), { Name = "BuyCash", Size = UDim2.new(if hasRobux then 0.5 else 1, if hasRobux then -gap / 2 else 0, 1, 0), Parent = buyRow })
+		if buyCash then
+			buyCash.Activated:Connect(function()
+				if not spinning then
+					claim("buy", id)
+				end
+			end)
+		end
 		if hasRobux then
-			local buyRobux, robuxWord = press("green", "BUY 1  ·  ROBUX", q(27, 14.5), { Name = "BuyRobux", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.5, -gap / 2, 1, 0), Parent = buyRow })
+			local buyRobux, robuxWord = press("green", "BUY 1  ·  ROBUX", q(27, 14.5), { Name = "BuyRobux", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(if hasCash then 0.5 else 1, if hasCash then -gap / 2 else 0, 1, 0), Parent = buyRow })
 			-- the price from Roblox (never typed in: Playbook)
 			local robuxText = "ROBUX"
 			task.spawn(function()

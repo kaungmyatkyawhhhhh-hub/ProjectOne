@@ -248,7 +248,7 @@ handlers.buy = function(player)
 	end
 	PlayerData.addCash(player, -TR.Price)
 	profile.Trailers[TR.Id] = true
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return reply(player, true, TR.Name .. " bought")
 end
 

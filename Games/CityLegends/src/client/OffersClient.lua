@@ -157,7 +157,7 @@ local function showPayLink()
 	end
 	lastLink = os.clock()
 	local touch = UI.isTouch
-	local mid, w = Pack.mid(if touch then 214 else 380)
+	local mid, w = Pack.mid(if touch then 280 else 380) -- (never under Pack.mid's own smallest: math.clamp stops the script there)
 	local f: Frame = Pack.scaled({
 		Name = "DoublePayLink",
 		AnchorPoint = Vector2.new(0.5, 0),

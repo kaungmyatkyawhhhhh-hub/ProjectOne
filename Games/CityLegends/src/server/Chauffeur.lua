@@ -267,7 +267,7 @@ handlers.buy = function(player, carId)
 	end
 	PlayerData.addCash(player, -price)
 	c[carId] = true
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, message = Cars.get(carId).Name .. " chauffeur on contract", cash = profile.Cash }
 end
 

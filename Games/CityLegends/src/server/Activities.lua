@@ -59,7 +59,7 @@ end
 local function atFinish(player: Player, pos: Vector3, finish: Vector3, radius: number): boolean
 	local car = ctx.getCar(player)
 	local root = car and car.PrimaryPart
-	local speed = if root then root.AssemblyLinearVelocity.Magnitude else 0
+	local speed = if root then math.min(root.AssemblyLinearVelocity.Magnitude, 450) else 0 -- (the fastest car does ~350)
 	return flatDist(pos, finish) <= radius + speed * A.FinishLag
 end
 
@@ -133,7 +133,7 @@ handlers.raceFinish = function(player, clientTime)
 	local elapsed = os.clock() - run.t0
 	-- the client's own clock is fairer (no network delay) but never faster than the server's by
 	-- more than a moment, and nobody does the route at 260 mph
-	local t = if type(clientTime) == "number" then math.clamp(clientTime, elapsed - 1.5, elapsed) else elapsed
+	local t = if type(clientTime) == "number" and clientTime == clientTime then math.clamp(clientTime, elapsed - 1.5, elapsed) else elapsed
 	if t < race.length / Config.mphToSps(260) then
 		return { ok = false, message = "Too fast" }
 	end
@@ -174,7 +174,7 @@ handlers.raceFinish = function(player, clientTime)
 	end
 	cash += pot
 	PlayerData.addCash(player, cash)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, time = t, medal = medal, cash = cash, best = if act then act.races[race.id] else t, newBest = newBest, place = place, racers = racers, pot = pot, friend = l ~= nil and l.friends[player] == true }
 end
 
@@ -562,7 +562,7 @@ handlers.chip = function(player, index)
 	local cash = A.ChipCash + (if count >= #ActivityData.chips then A.ChipAllBonus else 0)
 	PlayerData.addCash(player, cash)
 	ctx.note(player, "chips", 1)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, cash = cash, count = count, total = #ActivityData.chips }
 end
 

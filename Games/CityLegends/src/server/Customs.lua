@@ -242,7 +242,7 @@ handlers.buy = function(player, raw, pay)
 			car:SetAttribute("Plate", plate)
 		end
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, cost = cost, cpCost = cpCost, cash = profile.Cash, look = new }
 end
 

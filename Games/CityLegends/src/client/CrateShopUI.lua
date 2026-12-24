@@ -221,9 +221,9 @@ local function sureLine(f, crate, x, y, w, lines)
 	local share = math.max(0.03, (limit - left) / (limit - 1))
 	local barH = math.max(7, v.fs * 0.6)
 	if lines > 1 then
-		K.text(f, str, v.fs, x, y, w, h, soft)
-		K.bar(f, x, y + h + v.g * 0.4, w, barH, v, share)
-		return h + v.g * 0.4 + barH
+		K.bar(f, x, y + v.g * 0.3, w, barH, v, share)
+		K.text(f, str, v.fs, x, y + barH + v.g * 0.9, w, h, soft)
+		return h + barH + v.g * 0.9
 	end
 	K.text(f, str, v.fs, x, y, w * 0.68, h, soft)
 	K.bar(f, x + w * 0.68 + v.g * 0.5, y + (h - barH) / 2, w * 0.32 - v.g * 0.5, barH, v, share)

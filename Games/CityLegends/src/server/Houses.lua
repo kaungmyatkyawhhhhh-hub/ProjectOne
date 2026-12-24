@@ -82,6 +82,7 @@ local recs: { [string]: Rec } = {}
 local order: { Rec } = {}
 local placed: { [Player]: string } = {} -- player -> lot id
 local lastClaim: { [Player]: number } = {}
+local lastPlace: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any -- (24 Dec audit)
 local lastHome: { [Player]: number } = {}
 local houseFolder: Folder
 local signFolder: Folder
@@ -1061,6 +1062,10 @@ local function place(player: Player, lotId: string, id: string): (boolean, strin
 	if mine ~= lotId and lastClaim[player] and os.clock() - lastClaim[player] < H.ClaimCooldown then
 		return false, "Wait " .. math.ceil(H.ClaimCooldown - (os.clock() - lastClaim[player])) .. " s before claiming another lot"
 	end
+	if lastPlace[player] and os.clock() - lastPlace[player] < 3 then -- (your own lot too: every call builds a whole house)
+		return false, "One moment..."
+	end
+	lastPlace[player] = os.clock()
 	if mine then
 		takeDown(recs[mine])
 	end
@@ -1076,7 +1081,7 @@ local function place(player: Player, lotId: string, id: string): (boolean, strin
 	profile.HomeLot = lotId
 	profile.HomeDesign = id
 	publish(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return true, nil
 end
 
@@ -1302,7 +1307,7 @@ handlers.setBay = function(player, arg)
 	end
 	list[bay] = arg.car
 	refreshCars(rec)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, bays = table.clone(list) }
 end
 
@@ -1384,7 +1389,7 @@ handlers.access = function(player, value)
 		return { ok = false }
 	end
 	profile.HouseAccess = value
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, access = value }
 end
 
@@ -1413,7 +1418,7 @@ handlers.roommate = function(player, arg)
 	if rec and rec.model then
 		rec.model:SetAttribute("Roommates", table.concat(list, ","))
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true }
 end
 
@@ -1518,7 +1523,7 @@ handlers.buyBay = function(player)
 	build(rec, player, d.id)
 	placed[player] = lotId :: string
 	publish(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true }
 end
 
@@ -1572,7 +1577,7 @@ handlers.buy = function(player, id)
 	PlayerData.addCash(player, -d.price)
 	profile.Houses[d.id] = true
 	publish(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, cash = profile.Cash }
 end
 
@@ -1593,7 +1598,7 @@ handlers.sell = function(player, id)
 	local back = math.floor(d.price * H.SellBack)
 	PlayerData.addCash(player, back)
 	publish(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, cash = profile.Cash, refund = back }
 end
 

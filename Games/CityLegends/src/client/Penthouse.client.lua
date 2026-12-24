@@ -89,19 +89,22 @@ local function makeOverlay(title: string, hint: string, scope: boolean): ScreenG
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 20
+	-- (24 Dec: at least 56 high, so the words stand on the black, not half over its edge)
+	local barH = math.max(56, math.floor(workspace.CurrentCamera.ViewportSize.Y * (if scope then 0.08 else 0.11)))
 	for _, top in { true, false } do
 		local bar = Instance.new("Frame")
 		bar.BackgroundColor3 = Color3.new(0, 0, 0)
 		bar.BorderSizePixel = 0
-		bar.Size = UDim2.fromScale(1, if scope then 0.08 else 0.11)
-		bar.Position = if top then UDim2.fromScale(0, 0) else UDim2.fromScale(0, if scope then 0.92 else 0.89)
+		bar.AnchorPoint = Vector2.new(0, if top then 0 else 1)
+		bar.Size = UDim2.new(1, 0, 0, barH)
+		bar.Position = UDim2.fromScale(0, if top then 0 else 1)
 		bar.Parent = gui
 	end
 	if scope then
 		local ring = Instance.new("Frame")
 		ring.AnchorPoint = Vector2.new(0.5, 0.5)
 		ring.Position = UDim2.fromScale(0.5, 0.5)
-		ring.Size = UDim2.fromScale(0.8, 0.8)
+		ring.Size = UDim2.new(0.8, 0, 1, -2 * barH - 12)
 		ring.BackgroundTransparency = 1
 		ring.Parent = gui
 		local aspect = Instance.new("UIAspectRatioConstraint")
@@ -127,9 +130,9 @@ local function makeOverlay(title: string, hint: string, scope: boolean): ScreenG
 	end
 	-- (24 Dec) the kit's words and red button
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	Pack.text(title, 17, 4, { Name = "Title", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.new(1, -40, 0, 24), ZIndex = 3, Parent = gui })
-	Pack.text(hint, 12, 3, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.new(1, -40, 0, 18), ZIndex = 3, Parent = gui })
-	Pack.button("red", "EXIT", 15, { Name = "Exit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Size = UDim2.fromOffset(100, 40), ZIndex = 4, Parent = gui })
+	Pack.text(title, 17, 4, { Name = "Title", TextColor3 = Pack.GOLD, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -28), Size = UDim2.new(1, -40, 0, 24), ZIndex = 3, Parent = gui })
+	Pack.text(hint, 12, 3, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -40, 0, 18), ZIndex = 3, Parent = gui })
+	Pack.button("red", "EXIT", 15, { Name = "Exit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 8), Size = UDim2.fromOffset(100, 40), ZIndex = 4, Parent = gui })
 	gui.Parent = player:WaitForChild("PlayerGui")
 	return gui
 end

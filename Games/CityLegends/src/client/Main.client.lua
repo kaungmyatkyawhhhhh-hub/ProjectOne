@@ -39,8 +39,19 @@ local ChauffeurClient = require(script.Parent:WaitForChild("ChauffeurClient"))
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
-require(script.Parent:WaitForChild("UIStyle")).init() -- one studio finish for every screen
-require(script.Parent:WaitForChild("LangUI")).init() -- (19 Nov) every screen in the player's language (Strings)
+-- (24 Dec audit) a part of the start that the game can live without: an error in it is reported and the rest goes on
+-- (it used to leave the loading screen up for ever)
+local function try(name: string, fn: () -> ())
+	local fine, why = pcall(fn)
+	if not fine then
+		warn("[CityLegends] startup: " .. name .. " failed:", why)
+	end
+end
+local function mod(name: string): any
+	return require(script.Parent:WaitForChild(name)) :: any
+end
+try("UIStyle", function() mod("UIStyle").init() end) -- one studio finish for every screen
+try("LangUI", function() mod("LangUI").init() end) -- (19 Nov) every screen in the player's language (Strings)
 UI.init()
 
 -- the loading screen films the Monaco city (the Riviera) in slow cinematic shots, like the main menu
@@ -52,8 +63,8 @@ UI.init()
 -- shots; the menu camera takes over when loading is done. Without the Riviera: the old city.
 UI.setLoadingCinematic(true)
 UI.setLoadingHold(true) -- (owner, 2026-11-21: "i am stuck in black screen after skipping loading": SKIP can't bare the view before the menu exists)
-require(script.Parent:WaitForChild("DayCycle")).start() -- (early: the loading shots get the game's light)
-require(script.Parent:WaitForChild("LookFx")).start()
+try("DayCycle", function() mod("DayCycle").start() end) -- (early: the loading shots get the game's light)
+try("LookFx", function() mod("LookFx").start() end)
 local loadingShotsConn: RBXScriptConnection? = nil
 local function stopLoadingShots()
 	if loadingShotsConn then
@@ -396,15 +407,15 @@ if city then
 	end
 	-- our own far stand-ins for streamed-out buildings (Roblox's showed as black shapes)
 	phase("skin")
-	require(script.Parent:WaitForChild("Standins")).init(city)
+	try("Standins", function() mod("Standins").init(city) end)
 	phase("standins")
 end
 -- knockable street lights, trees and traffic poles (scanned before the LOD system hides far ones)
-require(script.Parent:WaitForChild("Knockables")).init()
+try("Knockables", function() mod("Knockables").init() end)
 phase("knock")
-WorldFx.start()
+try("WorldFx", WorldFx.start)
 phase("worldfx")
-Weather.init() -- rain cycle (rare showers, starts clear), wet roads, mist, rain sound
+try("Weather", Weather.init) -- rain cycle (rare showers, starts clear), wet roads, mist, rain sound
 -- (the day / night cycle runs since the loading screen: morning, day, sunset, night)
 phase("world")
 -- (21 Nov) the map round the menu settles while the profile is still on its way (it used to wait after the steps)
@@ -421,7 +432,8 @@ end
 local data = dataAsked
 phase("data")
 if not data then
-	data = { Cash = Config.Economy.StartingCash, Owned = { "aurelia_s4" }, Selected = "aurelia_s4" }
+	local first = (require(Shared:WaitForChild("Cars")) :: any).StarterId
+	data = { Cash = Config.Economy.StartingCash, Owned = { first }, Selected = first }
 end
 UI.setCash(data.Cash, true)
 UI.setProgress(tonumber(data.Level) or 1, tonumber(data.XP) or 0, tonumber(data.XPNeed) or Config.xpForLevel(tonumber(data.Level) or 1))
@@ -432,8 +444,8 @@ end
 -- settings kept with the profile: speed units (HUD + clusters) and the gearbox
 local settings = if type(data.Settings) == "table" then data.Settings else {}
 -- (2026-11-19) low-end mode, decided before traffic / pedestrians start so their counts follow it
-require(script.Parent:WaitForChild("LowEnd")).init(settings)
-require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Strings")).setLang(settings.Lang or "auto") -- (19 Nov) Settings > Language
+try("LowEnd", function() mod("LowEnd").init(settings) end)
+try("Strings", function() (require(Shared:WaitForChild("Strings")) :: any).setLang(settings.Lang or "auto") end) -- (19 Nov) Settings > Language
 local SaveSettings = remote("SaveSettings", "RemoteEvent") :: RemoteEvent
 Driving.setUnits(if settings.Units == "kmh" then "kmh" else "mph")
 Driving.setGearbox(if settings.Gearbox == "Manual" then "Manual" else "Auto")
@@ -892,8 +904,11 @@ local function requestDrive(id: string, stealFrom: Model?)
 end
 
 -- the towers' garages: parked cars get their real bodies, and a finished "Steal" hold drives one off
-local parkedFolder = workspace:WaitForChild("ParkedCars", 30)
-if parkedFolder then
+task.spawn(function() -- (not waited for: without the folder every player stood 30 s before the menu)
+	local parkedFolder = workspace:WaitForChild("ParkedCars", 60)
+	if not parkedFolder then
+		return
+	end
 	local function skinParked(model: Instance)
 		if model:IsA("Model") then
 			task.delay(1, function()
@@ -934,7 +949,7 @@ if parkedFolder then
 			end
 		end
 	end)
-end
+end)
 game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt: ProximityPrompt)
 	if prompt.Name ~= "StealCar" or not OnFoot.active then
 		return

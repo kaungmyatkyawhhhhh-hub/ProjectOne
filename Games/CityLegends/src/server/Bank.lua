@@ -993,7 +993,7 @@ function Bank.init(ctx: any, Police: any)
 									ctx.note(player, "bank", 1)
 									ctx.dropPart(player, "heist")
 								end
-								task.spawn(PlayerData.save, player)
+								PlayerData.saveSoon(player)
 								BankEvent:FireClient(player, { kind = "paid", amount = loot })
 							end
 						else

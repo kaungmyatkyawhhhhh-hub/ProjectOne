@@ -268,7 +268,7 @@ local function onTrap(player: Player, id: any, clientMph: any)
 		end
 		ctx.grantXp(player, K.TrapXp, "speed trap")
 		push(player, "CL_TopSpeed", bestSpeed(d))
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 	end
 	-- the gantry's record
 	local rec = records[trap.id]
@@ -312,7 +312,7 @@ local function onDrift(player: Player, score: any, seconds: any)
 	if newBest then
 		d.drift = points
 		push(player, "CL_DriftBest", points)
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 	end
 	fire(player, { kind = "drift", score = points, cash = cash, best = d.drift, newBest = newBest })
 end
@@ -353,7 +353,7 @@ local function onStunt(player: Player, air: any, dist: any)
 	local newBest = a > d.air
 	if newBest then
 		d.air = math.floor(a * 100) / 100
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 	end
 	fire(player, { kind = "stunt", air = a, dist = studs, cash = cash, newBest = newBest })
 end

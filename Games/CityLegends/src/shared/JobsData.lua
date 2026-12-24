@@ -45,7 +45,7 @@ return {
 	ShiftAnswer = 5 * 60,
 	-- auto-rejoin before Roblox's 20-minute idle kick, only for a player on duty at a post. NOT officially
 	-- approved by Roblox: watch moderation
-	RejoinIdle = 18 * 60, -- Players.LocalPlayer.Idled's seconds (it fires every ~2 min: 18 is the last before 20)
+	RejoinIdle = math.huge, -- (24 Dec: OFF for the first public weeks, Roblox never said yes or no to it; 18 * 60 brings it back) Players.LocalPlayer.Idled's seconds (it fires every ~2 min: 18 is the last before 20)
 	RejoinTries = 3,
 	RejoinMaxAge = 300, -- teleport data older than this is ignored
 }

@@ -164,9 +164,9 @@ function PlateClient.open()
 		order = 0
 		sub.Text = if state.office then S.get("plates.atOffice") else S.get("common.youHave", money(state.cash or 0))
 		local car = state.cars[pick]
-		-- THIS CAR
-		heading(S.get("plates.thisCar"))
+		-- THIS CAR (no car yet: no empty heading)
 		if car then
+			heading(S.get("plates.thisCar"))
 			local row = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 0, 40), LayoutOrder = nextOrder() }, list)
 			local prev = button("dark", "", row, UDim2.fromOffset(48, 40))
 			local nxt = button("dark", "", row, UDim2.fromOffset(48, 40))
@@ -193,10 +193,13 @@ function PlateClient.open()
 					line(S.get("plates.worth", money(value), table.concat(why, ", ")), Pack.GOLD)
 				end
 			end
-			button("green", S.get("plates.roll", money(Plates.ROLL_COST))).Activated:Connect(function()
-				local r = ask("roll", car.id)
-				apply(r, r and r.ok and (if r.lucky then S.get("plates.lucky", r.plate, r.lucky) else S.get("plates.rolled", r.plate)) or nil)
-			end)
+			if player:GetAttribute("CratesOff") ~= true then -- (where paid random items aren't allowed: no roll)
+				line(S.get("plates.odds"), GREY)
+				button("green", S.get("plates.roll", money(Plates.ROLL_COST))).Activated:Connect(function()
+					local r = ask("roll", car.id)
+					apply(r, r and r.ok and (if r.lucky then S.get("plates.lucky", r.plate, r.lucky) else S.get("plates.rolled", r.plate)) or nil)
+				end)
+			end
 		end
 
 		-- PLATE OFFICE

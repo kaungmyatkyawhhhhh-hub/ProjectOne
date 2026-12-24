@@ -120,7 +120,7 @@ def make_L():
     for s in (-1, 1):
         zc = s * (D / 2 + .95); b.beam((-W / 2 + .4, 19.5, zc), (W / 2 - .4, 19.5, zc), 1.5, .16, row="grate", full="tb")
         for x in np.linspace(-W / 2 + 1.5, W / 2 - 1.5, 7): b.plate([V(x, 19.42, s * .8), V(x, 19.42, zc + s * .7), V(x, 18.5, s * .8)][::-s], .14)
-        for x in (-12, 0, 12): arm(b, ln, x, y0 + H, s * (D / 2 - .15), s, 3.6)
+        for x in (-12, 0, 12): arm(b, ln, x, y0 + H, s * (D / 2 - .15), s, 3.15)
     return b.m, ln.m, dict(face=[W - .5, H - .5, D + .12], at=[0, y0 + H / 2, 0])
 def make_S():
     b, ln = B(), B(); W, H, y0, r = 24.0, 8.0, 17.0, .9; zf = -1.75
@@ -145,9 +145,9 @@ def make_S():
     for sx in (-1, 1): b.beam((sx * r * .6, y0 - 5.4, -.25), (sx * 7.2, y0 + 1.15, zt + .62), .36, .36, (0, 0, 1), row="green", caps=(0, 0))
     b.beam((-W / 2 + .5, y0 - .55, zf + .1), (W / 2 - .5, y0 - .55, zf + .1), .16, 1.1, (0, 0, 1), row="grate", full="tb", faces="tbsn")
     for x in np.linspace(-W / 2 + 1.4, W / 2 - 1.4, 5): b.beam((x, y0 - .7, zf + .5), (x, y0 + .3, zf + .5), .16, .2, (0, 0, 1), row="green", caps=(1, 0))
-    for x in (-6, 6): arm(b, ln, x, y0 + H, zb + .1, -1, 3.3)
+    for x in (-6, 6): arm(b, ln, x, y0 + H, zb + .1, -1, 2.7)
     return b.m, ln.m, dict(face=[W - .5, H - .5, .42], at=[0, y0 + H / 2, zf])
-def bake(m, face, n=128, reach=7.0, dark=.62):
+def bake(m, face, n=128, reach=7.0, dark=.5):
     """soft contact shadows as corner colours: rays over the open half ball of each corner, against the model, print and ground"""
     P = np.array(m.P); N = np.array(m.N); T = np.array(m.T).reshape(-1, 3); tri = P[T]
     sx, sy, sz = [q / 2 for q in face["face"]]; cx, cy, cz = face["at"]; bx = []
@@ -166,7 +166,7 @@ def bake(m, face, n=128, reach=7.0, dark=.62):
         s = o - A; u = f * np.einsum("tk,rtk->rt", s, h); q = np.cross(s, E1); vv = f * (d @ q.T); t = f * np.einsum("tk,tk->t", E2, q)[None]
         hit = ok & (u >= 0) & (vv >= 0) & (u + vv <= 1) & (t > .02) & (t < reach); tt = np.where(hit, t, reach).min(1)
         col[v] = key[k] = 1 - dark * float((w * (1 - (tt / reach)) ** .8).sum() / w.sum())
-    m.C = [tuple(int(round(255 * max(.25, c) ** g)) for g in (1.0, .97, 1.02)) for c in col]
+    m.C = [tuple(int(round(255 * max(.45, c) ** g)) for g in (1.0, .97, 1.02)) for c in col]
     return col
 if __name__ == "__main__":
     out, npz, info = [], {}, {}

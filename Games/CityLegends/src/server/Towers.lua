@@ -1172,7 +1172,7 @@ function Towers.buy(player: Player, id: string)
 	end
 	publish(player)
 	refreshResidents()
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	send(player, { kind = "bought", text = "Welcome home: " .. t.name, amount = -t.price })
 end
 
@@ -1193,7 +1193,7 @@ function Towers.collectRent(player: Player, id: string)
 	end
 	profile.Rent[id] = os.time()
 	PlayerData.addCash(player, rec.spec.rent)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	send(player, { kind = "cash", text = "RENT COLLECTED", amount = rec.spec.rent })
 end
 
@@ -1229,7 +1229,7 @@ function Towers.setHome(player: Player, id: string)
 	end
 	profile.Home = id
 	publish(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	send(player, { kind = "toast", text = built[id].spec.name .. " is now your home: HOUSE button, TELEPORT HOME", color = "accent" })
 end
 
@@ -1371,7 +1371,7 @@ local function onShowcasePick(player: Player, id: any, carId: any)
 	if shown then
 		Customs.setOn(shown, Customs.lookOf(profile, carId))
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 end
 
 ---------------------------------------------------------------------

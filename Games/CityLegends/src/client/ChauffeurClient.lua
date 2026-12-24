@@ -290,7 +290,7 @@ local function showFleet()
 		local price = CH.Fleet[id]
 		if spec and price then
 			local on = contracts[id] == true
-			row(list, k, spec.Name, if on then "On contract · rides are free" else "Chauffeur contract", if on then "CALL ›" else UI.formatCash(price), if on then Pack.GOLD else Pack.MONEY, function()
+			row(list, k, spec.Name, if on then "On contract · rides are free" else "Chauffeur contract", if on then "CALL ›" else UI.formatCash(price), if on then Pack.WHITE else Pack.MONEY, function()
 				pickedCar = id
 				if on then
 					view = "places"
@@ -354,7 +354,7 @@ local function showPlaces()
 	end
 	for k, place in sorted do
 		local dist = if here then fmtDist((place.cf.Position - here).Magnitude) else ""
-		row(list, k, place.name, dist, "GO ›", Pack.GOLD, function()
+		row(list, k, place.name, dist, "GO ›", Pack.WHITE, function()
 			callCar(id, place.id)
 		end)
 	end

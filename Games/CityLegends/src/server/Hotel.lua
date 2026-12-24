@@ -1460,7 +1460,7 @@ function Hotel.upgrade(player: Player, k: number)
 	end
 	Towers.refresh(player)
 	refreshBoard()
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	Towers.send(player, { kind = "bought", text = (if cur == 0 then "Welcome to the " else "Upgraded to the ") .. titleCase(s.name), amount = -cost })
 end
 

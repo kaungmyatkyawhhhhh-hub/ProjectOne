@@ -84,17 +84,24 @@ local function vipTag(player: Player)
 end
 
 local function checkPasses(player: Player)
+	player:SetAttribute("Premium", player.MembershipType == Enum.MembershipType.Premium)
 	for name, id in Config.Passes do
-		if player:GetAttribute(name) ~= true then
+		for try = 1, 5 do -- (24 Dec audit) Roblox didn't answer: asked again, or somebody who paid goes without all visit
+			if player:GetAttribute(name) == true or not player.Parent then
+				break
+			end
 			local ok, owns = pcall(function()
 				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
 			end)
-			if ok and owns == true then
-				player:SetAttribute(name, true)
+			if ok then
+				if owns == true then
+					player:SetAttribute(name, true)
+				end
+				break
 			end
+			task.wait(try * 2)
 		end
 	end
-	player:SetAttribute("Premium", player.MembershipType == Enum.MembershipType.Premium)
 	vipTag(player)
 end
 

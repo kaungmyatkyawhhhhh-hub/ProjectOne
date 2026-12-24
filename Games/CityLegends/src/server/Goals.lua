@@ -230,7 +230,7 @@ local function check(player: Player)
 		end
 	end
 	if paid then
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 	end
 	dirty[player] = true
 end
@@ -358,7 +358,7 @@ function Goals.claimStreak(player: Player): { [string]: any }
 	if ctx and ctx.dropPart then
 		ctx.dropPart(player, "daily")
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	local nextDay, nextIn = Goals.streak(player)
 	result.next = nextDay
 	result.readyIn = nextIn

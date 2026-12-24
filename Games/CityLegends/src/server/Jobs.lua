@@ -178,7 +178,7 @@ local function addXp(player: Player, s: any, job: any, n: number)
 	if after > before then
 		push(player, { kind = "promoted", job = job.name, title = job.ranks[after], rank = after, paycheck = JobRules.paycheck(J, job, after, double(player)) })
 		ctx.note(player, "promotions", after - before)
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 		pushState(player)
 	end
 end
@@ -494,7 +494,7 @@ handlers.take = function(player, id)
 	local lv = L(player)
 	lv.duty, lv.lastTask, lv.shift, lv.askAt, lv.asleep = 0, os.clock(), 0, nil, false
 	lv.task = newTask(player, job.id, nil)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	pushState(player)
 	return { ok = true, state = stateOf(player) }
 end

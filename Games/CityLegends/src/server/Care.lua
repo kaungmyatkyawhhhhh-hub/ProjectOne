@@ -234,7 +234,7 @@ local function step(player: Player, dt: number)
 			end
 			publish(car, c)
 			car:SetAttribute("Dmg", damageJson(c))
-			task.spawn(PlayerData.save, player)
+			PlayerData.saveSoon(player)
 		end
 	end
 	local v = car.PrimaryPart.AssemblyLinearVelocity
@@ -530,7 +530,7 @@ handlers.service = function(player, job)
 	end
 	publish(car, c)
 	car:SetAttribute("Dmg", damageJson(c))
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	local st = stateFor(player, id) or {}
 	st.ok = true
 	st.paid = price
@@ -577,7 +577,7 @@ handlers.fill = function(player, dollars)
 	c.f = math.min(c.f + share, 1)
 	publish(car, c)
 	sessionOf(player).warned.low = nil
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	local st = stateFor(player, id) or {}
 	st.ok = true
 	st.paid = pay
@@ -674,7 +674,7 @@ handlers.sell = function(player, id)
 		profile.Selected = next(profile.Owned)
 	end
 	PlayerData.addCash(player, pay)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, paid = pay, data = PlayerData.snapshot(player) }
 end
 

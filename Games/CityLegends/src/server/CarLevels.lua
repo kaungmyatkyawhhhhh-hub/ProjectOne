@@ -191,7 +191,7 @@ function CarLevels.add(player: Player, carId: string, xp: number): number
 		if level >= L.Max then
 			CarLevels.publish(player) -- a brand discount may have grown
 		end
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 	else
 		push(player, carId, { gained = xp })
 	end
@@ -324,7 +324,9 @@ local function transact(player: Player, profile: any, carId: string?, change: ()
 		busy[player] = nil
 		return { ok = false, message = "Couldn't save: try again" }
 	end
-	busy[player] = nil
+	task.delay(0.5, function() -- (a second tap inside half a second waits: every one of these is a save)
+		busy[player] = nil
+	end)
 	res.ok = true
 	res.cash = profile.Cash
 	res.bag = bagOf(profile)
@@ -576,7 +578,7 @@ handlers.setup = function(player, arg)
 		CarLevels.applyTo(player, car, carId)
 	end
 	push(player, carId)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, setupText = CarStats.encodeSetup(clean) }
 end
 
@@ -694,7 +696,7 @@ function CarLevels.givePart(player: Player, rarity: string?): string?
 	if progress then
 		(progress :: RemoteEvent):FireClient(player, { drop = id, bag = bagOf(profile) })
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return id
 end
 

@@ -608,6 +608,9 @@ type Data = {
 
 local deps: any = {} -- Goals, Towers, Hotel (from Main: no require loops)
 local push: RemoteEvent? = nil
+-- (24 Dec audit) spins bought with cash that pay out cash read as simulated gambling, which Roblox does not allow: off for
+-- the release (the free spins and the Robux spin, odds shown first, stay). true brings the button back
+local CASH_SPINS = false
 local session: { [Player]: { friend: boolean, inviter: { number }, invitee: boolean, group: boolean?, paidOk: boolean, busy: boolean, last: number } } = {}
 local cleaned: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -802,7 +805,7 @@ local function state(player: Player): { [string]: any }?
 			name = w.name,
 			freeIn = freeIn,
 			spins = d.Spins[id] or 0,
-			cashPrice = w.cashPrice,
+			cashPrice = if CASH_SPINS then w.cashPrice else nil,
 			productId = if s and s.paidOk then w.productId else 0,
 			canBuy = s ~= nil and s.paidOk,
 			odds = wheelOdds(w),
@@ -1177,7 +1180,7 @@ handlers.buy = function(player, arg, d, profile)
 	if not (w and s) then
 		return { ok = false }
 	end
-	if not s.paidOk then
+	if not (CASH_SPINS and s.paidOk) then
 		return { ok = false, message = "Buying spins isn't available for you" }
 	end
 	if profile.Cash < w.cashPrice then

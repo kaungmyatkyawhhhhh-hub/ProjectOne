@@ -197,11 +197,18 @@ local function close()
 end
 
 -- a centred panel (phone first: never wider than the screen, buttons 44 px or more)
-local function panel(title: string, sub: string, w: number, h: number): (Frame, Frame)
+-- (h = 88 + what stands in the body; clear = the world stays bright beside it)
+local function panel(title: string, sub: string, w: number, h: number, clear: boolean?): (Frame, Frame)
 	close()
 	-- (24 Dec) the menu's window round the same card
 	local win = Pack.sheet(UI.screen(), title, sub, w, h, 72, close, { Accent = "green", Icon = "house" })
 	screen = win.back
+	if clear then
+		if win.dim then
+			win.dim:Cancel()
+		end
+		win.back.BackgroundTransparency = 1
+	end
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 72), Size = UDim2.new(1, -40, 1, -88), ZIndex = 72, Parent = win.card })
 	return win.frame, body
 end
@@ -257,7 +264,7 @@ function HousingClient.openCatalog(focus: string?)
 	local tabs = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(win.free, q(16, 3)), Size = UDim2.fromOffset(q(700, 344), q(70, 38)), ZIndex = 3, Parent = win.frame }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, q(10, 5)), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	local cashText = line(money(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Theme.Money, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 10)), Size = UDim2.fromOffset(q(220, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
+	local cashText = line(money(cash), q(34, 17), q(6, 3), { Name = "Cash", TextColor3 = Pack.WHITE, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(108, 56), 0, q(26, 10)), Size = UDim2.fromOffset(q(220, 110), q(50, 24)), ZIndex = 3, Parent = win.frame })
 
 	local listW, gap = math.floor(W * 0.42), q(18, 9)
 	local list = new("ScrollingFrame", {
@@ -564,14 +571,14 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 		end
 		return H.ById[a].price > H.ById[b].price
 	end)
-	local f, body = panel("CLAIM LOT " .. lot.number, TIER_NAME[tier] .. " TIER · PICK A HOUSE TO PUT HERE", 420, 420)
+	local f, body = panel("CLAIM LOT " .. lot.number, TIER_NAME[tier] .. " TIER · PICK A HOUSE TO PUT HERE", 420, 420, true)
+	-- (the house stands beside it; on a phone it starts right of Roblox's own two buttons)
 	f.AnchorPoint = Vector2.new(0, 0.5)
-	f.Position = UDim2.new(0, 34, 0.5, 4)
-	if screen then
-		screen.BackgroundTransparency = 1 -- (the house stands beside it)
-	end
+	f.Position = UDim2.new(0, if UI.isTouch then 116 else 34, 0.5, 4)
 	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 1, -62), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = Pack.GOLD, ZIndex = 73, Parent = body }, {
 		new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+		-- (room for the picked row's line, or the list cuts it)
+		new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 9) }),
 	})
 	local pick = options[1]
 	local rows: { [string]: TextButton } = {}
@@ -590,7 +597,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 		local d = H.ById[id]
 		local row = pickRow(list, i, 58)
 		say(row, (if id == last then "★ " else "") .. d.name, 15.5, { Position = UDim2.fromOffset(14, 7), Size = UDim2.new(1, -28, 0, 22) }, true)
-		say(row, string.format("%d floors · %d bed · garage %d · %s", d.floors, d.beds, d.bays, short(d.price)), 12, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -28, 0, 18) }, true)
+		say(row, string.format("%d fl · %d bed · %d car", d.floors, d.beds, d.bays), 13, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -28, 0, 18) }, true)
 		row.Activated:Connect(function()
 			choose(id)
 		end)
@@ -619,12 +626,12 @@ function HousingClient.openMenu(lotId: string?)
 		-- (2026-11-04) a penthouse or suite you set as home ("Set as home"): TELEPORT HOME goes there
 		local home = player:GetAttribute("Home")
 		local hasHome = type(home) == "string" and home ~= ""
-		local f, body = panel("YOUR HOUSE", "NOTHING STANDING IN THIS SERVER YET", 440, if hasHome then 350 else 290)
 		local owned = ownedSet()
 		local n = 0
 		for _ in owned do
 			n += 1
 		end
+		local f, body = panel("YOUR HOUSE", "NOTHING STANDING IN THIS SERVER YET", 440, 222 + (if n > 0 then 60 else 0) + (if hasHome then 60 else 0))
 		say(body, if n == 0 then "Buy a house at Legends Realty (fast travel: Legends Realty), then claim a FOR SALE lot of its tier." else "Put your last house back on its lot, or walk up to any FOR SALE sign of its tier to claim a new lot.", 14.5, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 74) })
 		local place = button("PLACE MY LAST HOUSE", Theme.Money, { Position = UDim2.fromOffset(0, 80), Size = UDim2.new(1, 0, 0, 50), TextSize = 16, ZIndex = 73, Parent = body })
 		place.Visible = n > 0
@@ -664,10 +671,10 @@ function HousingClient.openMenu(lotId: string?)
 		return
 	end
 	local d = H.ById[data.design]
-	local f, body = panel(string.upper(d.name), "LOT " .. data.lot .. " · " .. TIER_NAME[d.tier] .. " TIER" .. (if data.owner then "" else " · ROOMMATE"), 460, if data.owner then 470 else 200)
+	local f, body = panel(string.upper(d.name), "LOT " .. data.lot .. " · " .. TIER_NAME[d.tier] .. " TIER" .. (if data.owner then "" else " · ROOMMATE"), 460, if data.owner then 88 + 56 * (4 + (if #data.fits > 1 then 1 else 0) + (if data.bayPrice then 1 else 0)) - 6 else 140)
 	local y = 0
 	local function row(text: string, color: Color3): TextButton
-		local b = button(text, color, { Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 48), TextSize = 15, ZIndex = 73, Parent = body })
+		local b = button(text, color, { Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, ZIndex = 73, Parent = body })
 		y += 56
 		return b
 	end
@@ -747,7 +754,7 @@ function HousingClient.openRoommates(lotId: string, current: { { id: number, nam
 			local function look(add: boolean): Color3
 				return if add then Theme.Money else Theme.Danger
 			end
-			local b = button(if mates[p.UserId] then "REMOVE" else "ADD", nil :: any, { BackgroundColor3 = look(not mates[p.UserId]), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(110, 42), TextSize = 14, ZIndex = 75, Parent = r })
+			local b = button(if mates[p.UserId] then "REMOVE" else "ADD", nil :: any, { BackgroundColor3 = look(not mates[p.UserId]), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(110, 42), TextSize = 16, ZIndex = 75, Parent = r })
 			b.Activated:Connect(function()
 				local add = not mates[p.UserId]
 				local res = invoke("roommate", { id = p.UserId, add = add })
@@ -787,7 +794,7 @@ end
 
 -- someone rang your bell: let them in (two minutes) or ignore them
 function HousingClient.openBell(fromId: number, name: string)
-	local f, body = panel("DOORBELL", string.upper(name) .. " IS AT YOUR GATE", 420, 200)
+	local f, body = panel("DOORBELL", string.upper(name) .. " IS AT YOUR GATE", 420, 164)
 	f.AnchorPoint = Vector2.new(1, 0)
 	f.Position = UDim2.new(1, -20, 0, 90)
 	local yes = button("LET IN", Theme.Money, { Position = UDim2.fromOffset(0, 20), Size = UDim2.new(0.5, -6, 0, 52), TextSize = 18, ZIndex = 73, Parent = body })

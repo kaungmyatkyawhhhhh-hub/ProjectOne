@@ -801,7 +801,12 @@ end
 
 -- saves the profile; true when it was written (or there is no store to write to). `final`: the last
 -- save of a visit, which clears the lock
+local SAVE_EVERY = 6 -- seconds between two saves of one player that nobody waits for
+local lastSave: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+local saveDue: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
 function PlayerData.save(player: Player, final: boolean?): boolean
+	lastSave[player] = os.clock()
 	local profile = profiles[player]
 	if not profile or not profile.Loaded then
 		return false
@@ -813,7 +818,7 @@ function PlayerData.save(player: Player, final: boolean?): boolean
 	if id == false or (releasing[player] and not final) then
 		return false
 	end
-	local taken = false
+	local taken, skipped = false, false
 	inFlight += 1
 	local ok, err = pcall(function()
 		(store :: DataStore):UpdateAsync(saveKey(player), function(old: any): any
@@ -821,6 +826,7 @@ function PlayerData.save(player: Player, final: boolean?): boolean
 			local session = if type(old) == "table" then old.Session else nil
 			taken = type(session) == "table" and session.id ~= id
 			if taken or (releasing[player] and not final) then
+				skipped = true -- (nothing written: a Robux receipt must not count as saved)
 				return nil
 			end
 			-- (made here, not before the call, so cash and what it paid for go in together)
@@ -836,7 +842,22 @@ function PlayerData.save(player: Player, final: boolean?): boolean
 	if not ok then
 		warn("[CityLegends] save failed for", player.Name, err)
 	end
-	return ok
+	return ok and not skipped
+end
+
+-- a save nobody waits for: at once, then at most one every SAVE_EVERY seconds (the last change is always in it).
+-- (24 Dec audit) a cheater looping a free call used up the whole server's DataStore budget: everybody else's saves failed
+function PlayerData.saveSoon(player: Player)
+	if saveDue[player] then
+		return
+	end
+	saveDue[player] = true
+	task.delay(math.max(0, (lastSave[player] or -SAVE_EVERY) + SAVE_EVERY - os.clock()), function()
+		saveDue[player] = nil
+		if player.Parent then
+			PlayerData.save(player)
+		end
+	end)
 end
 
 function PlayerData.get(player: Player): Profile?

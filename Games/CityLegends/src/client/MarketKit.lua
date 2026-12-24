@@ -63,7 +63,7 @@ MarketKit.CRATE = {
 
 -- the sizes: g gap, p padding, fn name, fs small, sh the "?", fo chance, ft its rarity, bh button, fb button text, ff foot,
 -- iw picture, bw buy button, fp price
-local PHONE = { g = 7, p = 9, fn = 20, fs = 11.5, sh = 14, fo = 15, ft = 10, bh = 42, fb = 15.5, ff = 11.5, iw = 88, bw = 80, fp = 20, phone = true }
+local PHONE = { g = 7, p = 9, fn = 20, fs = 11.5, sh = 14, fo = 15, ft = 12, bh = 42, fb = 15.5, ff = 11.5, iw = 88, bw = 80, fp = 20, phone = true }
 local PC = { g = 16, p = 20, fn = 38, fs = 21, sh = 28, fo = 27, ft = 18, bh = 74, fb = 27, ff = 21, iw = 176, bw = 160, fp = 38, phone = false }
 
 function MarketKit.money(n)
@@ -227,7 +227,7 @@ function MarketKit.oddsTile(parent, x, y, w, h, v, rarity, chance, small)
 	MarketKit.darkCar(f, w * 0.06, h * 0.03, w * 0.88, h * 0.44)
 	text(f, "?", v.sh, 0, h * 0.05, w, h * 0.38, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 	text(f, string.format("%g%%", chance), v.fo * k, 2, h * 0.44, w - 4, h * 0.29, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
-	text(f, MarketKit.rarityName(rarity), v.ft * k, 3, h * 0.71, w - 6, h * 0.24, { TextColor3 = c[2]:Lerp(WHITE, 0.4), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
+	text(f, MarketKit.rarityName(rarity), v.ft, 3, h * 0.71, w - 6, h * 0.24, { TextColor3 = c[2]:Lerp(WHITE, 0.4), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 	return f
 end
 

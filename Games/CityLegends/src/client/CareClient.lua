@@ -139,7 +139,7 @@ local JOBS = { { "oil", "OIL SERVICE" }, { "engine", "ENGINE REPAIR" }, { "tyres
 local openService: () -> ()
 
 local function drawService(st: any)
-	local card, sub = sheet(660, 400, S.Name, st.name .. "  ·  " .. CarCare.milesText(st.miles), "engine")
+	local card, sub = sheet(660, 382, S.Name, st.name .. "  ·  " .. CarCare.milesText(st.miles), "engine")
 	sub.Text = st.name .. "  ·  " .. CarCare.milesText(st.miles) .. "  ·  You have " .. money(st.cash)
 	local left = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(0.5, -34, 1, -86), Parent = card })
 	meter(left, 0, "Engine", st.e / 100)
@@ -206,7 +206,7 @@ end
 local function drawFuel(st: any)
 	local unit = if st.electric then "kWh" else "L"
 	local have = math.floor(st.f * st.tank + 0.5)
-	local card = sheet(460, 300, if st.electric then "CHARGER" else "FUEL STATION", st.name, if st.electric then "bolt" else "fuel")
+	local card = sheet(460, 274, if st.electric then "CHARGER" else "FUEL STATION", st.name, if st.electric then "bolt" else "fuel")
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 70), Size = UDim2.new(1, -40, 1, -86), Parent = card })
 	meter(body, 0, if st.electric then "Battery" else "Tank", st.f, string.format("%d / %d %s", have, st.tank, unit))
 	local price = if st.freeFill then "FREE" else money(st.fill)
@@ -259,7 +259,7 @@ local function drawFuel(st: any)
 end
 
 local function drawRoadside(st: any)
-	local card = sheet(460, 230, "ROADSIDE HELP", if st.electric then "The battery is empty" else "Out of fuel", if st.electric then "bolt" else "fuel")
+	local card = sheet(460, 196, "ROADSIDE HELP", if st.electric then "The battery is empty" else "Out of fuel", if st.electric then "bolt" else "fuel")
 	local body = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 76), Size = UDim2.new(1, -40, 1, -92), Parent = card })
 	local can = button((if st.electric then "A QUICK CHARGE   " else "FUEL CAN   ") .. money(F.CanPrice), Theme.Money, { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 48), TextSize = 17, Parent = body })
 	local tow = button("TOW TO THE NEAREST STATION   " .. money(F.TowPrice), Theme.PanelLight, { Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 48), TextSize = 15, Parent = body })

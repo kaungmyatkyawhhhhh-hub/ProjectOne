@@ -784,7 +784,7 @@ function Market.start(remotes: Instance)
 		end
 		local r = res :: Result
 		if r.ok and action ~= "pass" then
-			task.spawn(PlayerData.save, player)
+			PlayerData.saveSoon(player)
 		end
 		return { ok = r.ok, msg = r.msg, state = state(player) }
 	end

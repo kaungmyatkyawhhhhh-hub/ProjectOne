@@ -273,6 +273,7 @@ local function stateOf(player: Player, profile: any): { [string]: any }
 end
 
 local handlers: { [string]: (Player, any, any) -> any } = {}
+local busy: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 handlers.state = function(player)
 	local profile = PlayerData.get(player) :: any
@@ -290,6 +291,9 @@ handlers.state = function(player)
 end
 
 handlers.roll = function(player, carId)
+	if player:GetAttribute("CratesOff") == true then -- (paid random items aren't allowed for this player: Crates.lua)
+		return { ok = false, message = "Random plates aren't available for you" }
+	end
 	local profile = PlayerData.get(player) :: any
 	if not (profile and type(carId) == "string" and profile.Owned[carId]) then
 		return { ok = false }
@@ -298,9 +302,16 @@ handlers.roll = function(player, carId)
 		return { ok = false, message = "Not enough cash" }
 	end
 	local d = data(profile)
+	if countBag(d) >= Plates.BAG_MAX then
+		return { ok = false, message = "You own too many plates: sell one first" }
+	end
 	local plate = freshPlate(player.UserId)
 	if not plate then
 		return { ok = false, message = "The plate office is busy: try again" }
+	end
+	if profile.Cash < Plates.ROLL_COST then -- (cash can change while the store answered)
+		release(plate, player.UserId)
+		return { ok = false, message = "Not enough cash" }
 	end
 	PlayerData.addCash(player, -Plates.ROLL_COST)
 	local old = d.Car[carId]
@@ -308,7 +319,7 @@ handlers.roll = function(player, carId)
 	d.Car[carId] = plate
 	dropOld(d, old, player.UserId)
 	showOn(player, carId, plate)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	local value, why = Plates.price(plate)
 	return { ok = true, plate = plate, lucky = if (value or 0) > Plates.BASE then why[1] else nil, state = stateOf(player, profile) }
 end
@@ -355,7 +366,7 @@ handlers.claim = function(player, raw, carId)
 	d.Car[carId] = plate
 	dropOld(d, old, player.UserId)
 	showOn(player, carId, plate)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, plate = plate, cost = price, state = stateOf(player, profile) }
 end
 
@@ -386,7 +397,7 @@ handlers.move = function(player, plate, carId)
 			showOn(player, from, p)
 		end
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, state = stateOf(player, profile) }
 end
 
@@ -418,7 +429,7 @@ handlers.sell = function(player, plate)
 			showOn(player, from, p)
 		end
 	end
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, refund = refund, state = stateOf(player, profile) }
 end
 
@@ -535,7 +546,17 @@ function PlateShop.init(c: any)
 		if not h then
 			return { ok = false }
 		end
-		return h(player, a, b)
+		if busy[player] then -- (one at a time: 20 rolls sent together all passed the cash check)
+			return { ok = false, message = "One moment..." }
+		end
+		busy[player] = true
+		local ok, r = pcall(h, player, a, b)
+		busy[player] = nil
+		if not ok then
+			warn("[CityLegends] Plates " .. what .. ":", r)
+			return { ok = false, message = "Try again" }
+		end
+		return r
 	end
 	ctx.remote("RemoteEvent", "PlateOpen")
 	buildOffice()

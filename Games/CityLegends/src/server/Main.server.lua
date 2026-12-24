@@ -109,6 +109,8 @@ type Session = {
 	incomeCarry: number,
 	xpCarry: number,
 	milesCarry: number,
+	cutMinute: number?,
+	cutPaid: number?,
 }
 local sessions: { [Player]: Session } = {}
 
@@ -148,7 +150,7 @@ local function grantXp(player: Player, amount: number, source: string)
 		reward = result.reward,
 	})
 	if result.levels > 0 then
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 	end
 end
 
@@ -602,8 +604,8 @@ end
 ---------------------------------------------------------------------
 print(string.format("[CityLegends] server: GetData answers from %.2fs", os.clock() - serverT0))
 GetData.OnServerInvoke = function(player: Player)
-	local timeout = os.clock() + 10
-	while not PlayerData.get(player) and os.clock() < timeout do
+	local timeout = os.clock() + 60 -- (a load waits for the last server's lock and tries again; a failed one kicks)
+	while not PlayerData.get(player) and player.Parent and os.clock() < timeout do
 		task.wait(0.1)
 	end
 	if game:GetService("RunService"):IsStudio() and player:GetAttribute("TestNewPlayer") then
@@ -686,7 +688,7 @@ BuyCar.OnServerInvoke = function(player: Player, carId: any, colour: any)
 		all[carId] = look
 	end
 	buying[player] = nil
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, message = "Purchased " .. spec.Name, price = price, data = PlayerData.snapshot(player) }
 end
 
@@ -798,10 +800,29 @@ guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket"
 guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up
 task.defer(function() guard("VenueLooks", function() require(script.Parent:WaitForChild("VenueLooks")).apply() end) end) -- (2026-11-21) real places' colours on the venues beside them
 
+-- (24 Dec audit) one car a second at most: each one is built whole and sent to everybody. A quick second pick still
+-- comes (the last one wins)
+local lastSpawn: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+local spawnDue: { [Player]: string } = setmetatable({}, { __mode = "k" }) :: any
 SpawnCar.OnServerEvent:Connect(function(player: Player, carId: any)
 	if type(carId) ~= "string" then
 		return
 	end
+	if spawnDue[player] then
+		spawnDue[player] = carId
+		return
+	end
+	local left = 1 - (os.clock() - (lastSpawn[player] or -1))
+	if left > 0 then
+		spawnDue[player] = carId
+		task.wait(left)
+		carId = spawnDue[player]
+		spawnDue[player] = nil
+		if not player.Parent then
+			return
+		end
+	end
+	lastSpawn[player] = os.clock()
 	spawnFor(player, carId)
 end)
 
@@ -944,7 +965,7 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 		rd.StarterPick = false
 		player:SetAttribute("StarterPick", false)
 		claiming[player] = nil
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 		return { ok = true, data = PlayerData.snapshot(player) }
 	end
 	-- (a new profile holds only the default starter: swap it for the one picked)
@@ -963,7 +984,7 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	profile.Selected = carId
 	profile.Claimed = true
 	claiming[player] = nil
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, data = PlayerData.snapshot(player) }
 end
 
@@ -1038,6 +1059,7 @@ Crash.OnServerEvent:Connect(function(player: Player)
 end)
 
 local E = Config.Economy
+local CUT_MINUTE = 8000
 CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	if type(info) ~= "table" then
 		return
@@ -1095,6 +1117,13 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	if car:GetAttribute("TestEnds") then
 		amount *= Config.Dealership.TestPay -- (a test drive pays less)
 	end
+	-- (24 Dec audit) the traffic is on each player's own device, so the server can't check a pass. A minute's cut-ups pay
+	-- CUT_MINUTE in full (a very good minute is about 6,000), after that a tenth: a cheater gains next to nothing
+	if not s.cutMinute or now - s.cutMinute > 60 then
+		s.cutMinute, s.cutPaid = now, 0
+	end
+	amount = math.min(amount, math.max(amount * 0.1, CUT_MINUTE - (s.cutPaid or 0)))
+	s.cutPaid = (s.cutPaid or 0) + amount
 	local xpBase = amount -- (XP from the cut itself: the passes multiply cash only)
 	amount = math.floor(amount * Store.earnMult(player, "cut")) -- (2x Cash, VIP, Premium)
 	PlayerData.addCash(player, amount)
@@ -1197,7 +1226,7 @@ local function watchConsoleCash(player: Player)
 				return
 			end
 			PlayerData.addCash(player, if attr == "SetCash" then v - profile.Cash else v)
-			task.spawn(PlayerData.save, player)
+			PlayerData.saveSoon(player)
 			print(("[CityLegends] %s now has $%d"):format(player.Name, profile.Cash))
 		end)
 	end
@@ -1221,7 +1250,7 @@ local function watchConsoleUnlock(player: Player)
 				n += 1
 			end
 		end
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 		print(("[CityLegends] %s now owns every car (%d new)"):format(player.Name, n))
 	end)
 end
@@ -1292,7 +1321,7 @@ local function watchConsoleEverything(player: Player)
 		Towers.refresh(player)
 		Houses.refresh(player)
 		Luxe.unlockAll(player)
-		task.spawn(PlayerData.save, player)
+		PlayerData.saveSoon(player)
 		print(("[CityLegends] %s has everything unlocked"):format(player.Name))
 	end)
 end

@@ -264,7 +264,7 @@ end
 
 local function done(player, profile, slot, id, price)
 	bought[player] = (bought[player] or 0) + 1
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, slot = slot, id = id, price = price, state = stateOf(player, profile), data = PlayerData.snapshot(player) }
 end
 

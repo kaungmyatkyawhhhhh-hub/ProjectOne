@@ -214,7 +214,7 @@ local function openPanel(plotId: string)
 	for k = 1, #bays do
 		-- (the garage's bays first, then the driveway spots: D1, D2...)
 		local tag = if type(state.garage) == "number" and k > state.garage then "D" .. (k - state.garage) else string.format("%02d", k)
-		local b = row(left, k, tag, "", Pack.GOLD)
+		local b = row(left, k, tag, "", Pack.WHITE)
 		bayButtons[k] = b
 		b.Activated:Connect(function()
 			selected = k

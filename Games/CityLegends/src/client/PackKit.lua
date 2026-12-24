@@ -102,6 +102,7 @@ PackKit.HEADS = {
 	["CAR ON SHOW"] = { "green", "garage" },
 	["SETTINGS"] = { "grey", "gear" },
 	["MORE"] = { "grey", "menu" },
+	["LEGENDS VIP"] = { "purple", "crown" },
 	["LEGENDS SERVICE"] = { "grey", "engine" },
 	["FUEL STATION"] = { "grey", "fuel" },
 	["GEMS"] = { "purple", "gem" },

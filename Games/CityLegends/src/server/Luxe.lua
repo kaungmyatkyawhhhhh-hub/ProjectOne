@@ -275,7 +275,7 @@ handlers.buy = function(player, id)
 	d.items[it.id] = true
 	d.worn[it.slot] = it.id
 	dress(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	return { ok = true, cost = cost, state = state(player) }
 end
 
@@ -318,7 +318,7 @@ handlers.vip = function(player, tierId)
 	PlayerData.addCash(player, -cost)
 	d.vip = tier.id
 	dress(player)
-	task.spawn(PlayerData.save, player)
+	PlayerData.saveSoon(player)
 	Luxe.fireAll({ kind = "vip", by = player.DisplayName, card = tier.name })
 	return { ok = true, cost = cost, state = state(player) }
 end

@@ -15,4 +15,21 @@ return {
 		Dust = { 680, 856, 200, 168 },
 		Spark = { 884, 856, 140, 24 },
 	},
+	-- the 3D container of the opening (tools/market/container/container.glb): ReplicatedStorage[kit] holds its 9 MeshParts.
+	-- box = each one's middle and size, x, y, z: the doors at z 0 look to +Z, the ground is y 0. hinge = the doors turn round
+	-- the upright line at x +-hinge[1], z -hinge[2]. room = { floor y, back wall z } inside it
+	kit = "CrateKit",
+	box = {
+		Frame = { 0, 4.4, -10.3, 8.38, 8.8, 20.68 },
+		Trim = { 0, 4.4, 0.075, 8.094, 8.568, 0.05 },
+		Walls = { 0, 4.6, -10.5, 8.18, 8.2, 20 },
+		Inside = { 0, 4.51, -10.16, 7.62, 7.78, 20.08 },
+		DoorL = { -1.785, 4.38, -0.2, 3.49, 7.52, 0.2 },
+		SteelL = { -2.035, 4.42, 0.13, 3.99, 8.12, 0.34 },
+		DoorR = { 1.785, 4.38, -0.2, 3.49, 7.52, 0.2 },
+		SteelR = { 2.035, 4.42, 0.13, 3.99, 8.12, 0.34 },
+		Ground = { 0, 0, -1, 56, 0.05, 56 },
+	},
+	hinge = { 3.53, 0.2 },
+	room = { 0.62, -20 },
 }
