@@ -31,10 +31,10 @@ def floors():
         for r in L:
             if r[0] < x < r[1] and r[2] < z < r[3]: c = r[4]
         return c
-    m.sheet((X, 0, ZH0), (-1, 0, 0), (0, 0, 1), cuts(0, 2 * X, 5.2, [X - v for v in ex]), cuts(0, ZH1 - ZH0, 5.2, [v - ZH0 for v in ez]), lambda x, y: col(X - x, y + ZH0))
-    n = M('FloorLobby', 'granite'); n.sheet((X, 0, LZ0), (-1, 0, 0), (0, 0, 1), cuts(0, X - LX0, 2.4), cuts(0, LZ1 - LZ0, 2.4), (112, 100, 99))
-    n.sheet((DOOR[1], 0, -41.2), (-1, 0, 0), (0, 0, 1), [0, 5, 10], [0, 1.6], (112, 100, 99))                 # the threshold in the street door
-    for a, b in DOORS: n.sheet((b, 0, LZ1), (-1, 0, 0), (0, 0, 1), [0, (b - a) / 2, b - a], [0, 1.0], (112, 100, 99))
+    m.sheet((X, 0, ZH0), (-1, 0, 0), (0, 0, 1), cuts(0, 2 * X, 5.2, [X - v for v in ex]), cuts(0, ZH1 - ZH0, 5.2, [v - ZH0 for v in ez]), lambda x, y: col(X - x, y + ZH0), uvs=(3., 3.))
+    n = M('FloorLobby', 'granite'); n.sheet((X, 0, LZ0), (-1, 0, 0), (0, 0, 1), cuts(0, X - LX0, 2.4), cuts(0, LZ1 - LZ0, 2.4), (112, 100, 99), uvs=(6., 6.))
+    n.sheet((DOOR[1], 0, -41.2), (-1, 0, 0), (0, 0, 1), [0, 5, 10], [0, 1.6], (112, 100, 99), uvs=(6., 6.))                 # the threshold in the street door
+    for a, b in DOORS: n.sheet((b, 0, LZ1), (-1, 0, 0), (0, 0, 1), [0, (b - a) / 2, b - a], [0, 1.0], (112, 100, 99), uvs=(6., 6.))
     return m, n
 
 

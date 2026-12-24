@@ -1,5 +1,5 @@
 """atlas.py (24 Dec 2026): the pictures of the Gems Museum inside, drawn by code from colours measured in the photos.
-  python atlas.py  -> imports/gems/gems_atlas.png (1024), gems_terrazzo.png (512), gems_granite.png (512), gems_ceiling.png (512), gems_rough.png (256)
+  python atlas.py  -> imports/gems/gems_atlas.png (1024), gems_terrazzo.png (512), gems_granite.png (512), gems_ceiling.png (512)
                       atlas.json: the places (pixels) of the pieces in the atlas
 mural_src.png (own painting, same subject as the lobby mural) is put in when it is there. Shop names are made up."""
 import json, math, os, random
@@ -255,4 +255,3 @@ for i in range(n):
     e = min(i, 511 - i)
     if e < 5: a[:, i] *= (.62, .74, .9, 1.02, 1.03)[e]
 Image.fromarray(np.clip(a, 0, 255).astype('uint8')).convert('RGB').save(os.path.join(OUT, 'gems_ceiling.png'), optimize=True)
-r = 62 + (noise(256, 256, 40, 96, 3) - .5) * 46; Image.fromarray(np.clip(r, 0, 255).astype('uint8')).save(os.path.join(OUT, 'gems_rough.png'), optimize=True)

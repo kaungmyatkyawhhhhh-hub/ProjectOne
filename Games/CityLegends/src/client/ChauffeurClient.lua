@@ -242,7 +242,7 @@ end
 -- a list row: title, sub line, a tag on the right
 local function row(parent: Instance, order: number, title: string, sub: string, tag: string, tagColor: Color3, onClick: () -> ()): any
 	local b = Pack.piece("tile", 2.5, { Name = "Row", Size = UDim2.new(1, -24, 0, 58), LayoutOrder = order, Parent = parent }, "ImageButton")
-	line(title, 14.5, { Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -140, 0, 22), Parent = b })
+	line(title, 14.5, { Position = UDim2.fromOffset(14, if sub == "" then 18 else 8), Size = UDim2.new(1, -140, 0, 22), Parent = b })
 	line(sub, 11.5, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -140, 0, 17), Parent = b })
 	line(tag, 14.5, { TextColor3 = tagColor, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(112, 22), Parent = b })
 	b.Activated:Connect(function()

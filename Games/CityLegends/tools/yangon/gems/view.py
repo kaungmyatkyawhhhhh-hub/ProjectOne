@@ -22,7 +22,7 @@ def mat(tex):
 ME = {}
 for n, tex, T in meshes:
     me = bpy.data.meshes.new(n); v = [B(p) for t in T for p in t[0]]; me.from_pydata(v, [], [(i, i + 1, i + 2) for i in range(0, len(v), 3)]); uv = me.uv_layers.new(name='UV'); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); i = 0; N = []; w = (928 / 1024, 678 / 1024)
-    k = dict(terrazzo=3., granite=6.).get(tex); uv = me.uv_layers['UV']; c = me.color_attributes['Col']
+    k = None; uv = me.uv_layers['UV']; c = me.color_attributes['Col']
     for t in T:
         for j in range(3):
             u = (t[0][j][0] / k, t[0][j][2] / k) if k else (t[3][j] if t[3] else w); uv.data[i].uv = (u[0], 1 - u[1]); c.data[i].color = (*lin(t[2][j]), 1); N.append(B(t[1][j])); i += 1

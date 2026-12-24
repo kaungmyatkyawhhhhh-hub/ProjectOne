@@ -633,8 +633,8 @@ end
 
 -- (24 Dec 2026) the free cars' pictures: renders of our own debadged cars (tools/ui_pack/render_shop_car.py)
 MenuPages.STARTER_ART = {
-	nisun_350z = "",
-	bnw_330i_g20 = "",
+	nisun_350z = "@z33",
+	bnw_330i_g20 = "@g20",
 	toyoka_ae86 = "rbxassetid://87894453944545",
 }
 
@@ -667,7 +667,7 @@ function MenuPages.claim(M: any)
 		local have = owned[carId] == true
 		local place = cell(k, #Config.Menu.StarterChoices, 1, gap)
 		place.Size += UDim2.fromOffset(0, -foot)
-		local b = Pack.card(Pack.LOOK[if have then "grey" else "blue"], place, "TextButton")
+		local b = Pack.card(Pack.LOOK.grey, place, "TextButton") -- (grey: every paint colour stands out on it)
 		b.Name = carId
 		b.Parent = win.page
 		cards[carId] = b

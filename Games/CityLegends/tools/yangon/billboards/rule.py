@@ -5,13 +5,15 @@ A board of size k at (x, z), facing `f` (unit, flat; the printed face looks alon
      roundabout, driveway, flyover deck or ramp (under, over or on: heights don't matter, a hit is a hit);
   2. no lane's middle line is nearer than HALF_LANE + LANE_GAP studs to that shadow;
   3. it is outside every signalled junction (radius + 18) so it never stands before a signal;
-  4. no building shell within WALL studs of the shadow or DOOR studs of the post."""
-import glob, math, os
+  4. no building shell within WALL studs of the shadow or DOOR studs of the post;
+  5. no tree crown over the shadow, or over more than a tenth of the VIEW studs in front of the printed face;
+  6. (P1, whose street layer has its own poles and wires) none of those pieces within 3 studs, no wire across it."""
+import glob, json, math, os
 import numpy as np
 from shapely.geometry import Polygon, LineString, Point
 from shapely.strtree import STRtree
 
-SPARE, HALF_LANE, LANE_GAP, WALL, DOOR = 3.0, 6.0, 6.0, 2.0, 9.0
+SPARE, HALF_LANE, LANE_GAP, WALL, DOOR, VIEW = 3.0, 6.0, 6.0, 2.0, 9.0, 60.0
 SIZES = {"L": (36.8, 5.2, 5.2), "S": (24.8, 5.2, 2.6)}  # panel width, reach in front of the post, reach behind it
 OLD = (18.0, 1.2, 1.2)
 
@@ -48,6 +50,13 @@ class Rule:
                     c, s = math.cos(yaw), math.sin(yaw)
                     polys.append(Polygon([(x + a * sx / 2 * c + b * sz / 2 * s, z - a * sx / 2 * s + b * sz / 2 * c) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
         self.b, self.btree = polys, STRtree(polys)
+        B = os.path.join(G, "build/city_1to1")
+        self.t = [Point(t[2], t[3]).buffer(t[4] / 2, 6) for f in glob.glob(os.path.join(B, "green_P*/trees.json")) for t in json.load(open(f))]
+        self.ttree = STRtree(self.t)
+        d = json.load(open(os.path.join(B, "street_P1/items.json")))
+        self.k = [Point(i["x"], i["z"]).buffer(3 + (7 if i["pid"] in ("busd", "lamp1", "lamp2") else 0), 4) for i in d["items"] if i["pid"] != "litter"]
+        self.k += [LineString([(w["a"][0], w["a"][2]), (w["b"][0], w["b"][2])]).buffer(3) for k in ("wires", "drops") for w in d[k]]
+        self.ktree = STRtree(self.k)
 
     def lane_dist(self, poly, r=40.0):
         d = r
@@ -71,4 +80,12 @@ class Rule:
         if buildings:
             if any(self.b[i].distance(shadow) < WALL for i in self.btree.query(shadow.buffer(WALL))) or any(self.b[i].distance(Point(x, z)) < DOOR for i in self.btree.query(Point(x, z).buffer(DOOR))):
                 out.append("building")
+            if len(self.ttree.query(shadow, predicate="intersects")):
+                out.append("tree")
+            else:
+                front = rect(x, z, fx, fz, (size[0], VIEW, -size[1]))
+                if sum(self.t[i].intersection(front).area for i in self.ttree.query(front, predicate="intersects")) > 0.1 * front.area:
+                    out.append("tree-in-front")
+            if len(self.ktree.query(shadow, predicate="intersects")):
+                out.append("street-piece")
         return out

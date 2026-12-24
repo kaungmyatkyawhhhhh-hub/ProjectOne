@@ -10,7 +10,7 @@ kind = lambda w: w.split(" ")[0].split(":")[0]
 def run(name, rows, show):
     c, bad, roadbad = collections.Counter(), 0, 0
     for i, (x, z, fx, fz, size, tag) in enumerate(rows):
-        w = U.why(x, z, fx, fz, size); ks = {kind(q) for q in w}; c.update(ks); bad += bool(w); roadbad += bool(ks - {"building"})
+        w = U.why(x, z, fx, fz, size); ks = {kind(q) for q in w}; c.update(ks); bad += bool(w); roadbad += bool(ks & {"road", "deck", "lane", "junction"})
         if show: say("  %-4s x %8.1f z %8.1f  lane %5.1f  %s" % (tag, x, z, U.lane_dist(rule.rect(x, z, fx, fz, size)), ", ".join(w) or "ok"))
     say("%s: %d boards, %d fail, %d of them on a road / deck / lane / junction  %s" % (name, len(rows), bad, roadbad, dict(c)))
 b = [l.split() for l in open(os.path.join(W, "boards_before.txt"))]

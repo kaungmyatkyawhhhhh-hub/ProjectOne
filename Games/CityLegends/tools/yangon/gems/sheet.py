@@ -40,7 +40,7 @@ for k in L['info'].values():
     for n, i in k.items():
         if not n.startswith('KitRef'): rows.append((n, use.get(n, 1), i['tris'], ' x '.join('%.1f' % v for v in i['size'])))
 for j, (n, u, tr, sz) in enumerate(rows): x = 60 + (j // 13) * 490; yy = y + (j % 13) * 40; t(x, yy, n, 21, 1); t(x + 170, yy, 'x%d' % u, 21); t(x + 290, yy, '%d tris' % tr, 21, 0, K, 'ra'); t(x + 305, yy, sz, 19, 0, G)
-y = 2090; t(60, y, 'BUDGET: %d triangles in the whole inside (limit 60,000); %d mesh parts, 5 pictures (one 1024, three 512, one 256); 8 small lights without shadows, the lit panels and tubes glow by themselves.' % (L['total'], sum(use.values()) + 1 + len(L['info']['Room']) - 2), 24, 1)
+y = 2090; t(60, y, 'BUDGET: %d triangles in the whole inside (limit 60,000); %d mesh parts, 4 pictures (one 1024, three 512); 8 small lights without shadows, the lit panels and tubes glow by themselves.' % (L['total'], sum(use.values()) + 1 + len(L['info']['Room']) - 2), 24, 1)
 t(60, y + 40, 'Changed for the game: hall ceiling 12 studs (real about 10.5: the camera needs room), stall signs and shop names, the Legends Heart on its stand, the two desks (only seen on the lobby monitor), the closed front corner.', 24, 0, R_)
 t(60, y + 76, 'Not built: the museum hall on the top floor (photos are not allowed there, none exists) and the big jade boulder (it stands outdoors between the two buildings, not inside).', 24, 0, R_)
 os.makedirs(os.path.join(D, 'sheet'), exist_ok=True); o = os.path.join(D, 'sheet', 'gems_sheet.png'); im.save(o, optimize=True)

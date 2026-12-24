@@ -150,7 +150,7 @@ def stones(kind):
 
 def column(h=12.):
     """square cream column, 1 m, with red-brown wood trims (photo Oct 2019; the same trims show through the door in the photo of Jul 2024)"""
-    m = M('Column'); a = 1.5; w = .34; T = (142, 82, 56)
+    m = M('Column'); a = 1.5; w = .34; T = (120, 70, 49)
     for k in range(4):
         old = m.M; m.M = Matrix.Rotation(math.pi / 2 * k, 4, 'Y'); f = -a
         m.tiled((a - .06, 0.42, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .12, 1.1, 'plaster', 2.8, 3., (246, 240, 218)); m.tiled((a - w, 1.86, f + .1), (-1, 0, 0), (0, 1, 0), 2 * (a - w), 8.5, 'plaster', 2.32, 2.83, (248, 242, 222)); m.tiled((a - .06, 10.7, f + .06), (-1, 0, 0), (0, 1, 0), 2 * a - .12, .85, 'plaster', 2.8, 3., (246, 240, 218))
@@ -180,7 +180,7 @@ POST = [(.31, .07), (.17, .22), (.1, .3), (.14, .62), (.085, .8), (.085, 1.36), 
 def post(m, x, z): m.lathe((x, 0, z), [(.31, 0)] + POST, 6, [mul(REDW, .75)] * 2 + [REDW, mul(REDW, 1.15)] * 5 + [REDW])
 def chain(m, a, b, y=2.42, sag=.75, n=8):
     a, b = V((a[0], y, a[1])), V((b[0], y, b[1])); d = (b - a).normalized() * .1; a, b = a + d, b - d; P = [a.lerp(b, i / n) - V((0, sag * 4 * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]
-    for i, (p, q) in enumerate(zip(P, P[1:])): m.bar(p, q, .085 if i % 2 else .03, .03 if i % 2 else .085, (178, 152, 86))
+    for i, (p, q) in enumerate(zip(P, P[1:])): m.bar(p, q, .085 if i % 2 else .03, .03 if i % 2 else .085, (188, 186, 176))
 def ropes(P, closed=False):
     m = M('Ropes')
     for p in P: post(m, *p)
