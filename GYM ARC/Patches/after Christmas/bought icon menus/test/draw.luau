@@ -628,6 +628,69 @@ do
 	req(ui.Theme).ReducedMotion = function() return true end
 	say(not Tilt.Wanted(), "tilt: Reduced Motion")
 end
+-------------------------------------------------------------- the page of a limited set (switch IconLimited)
+if SKIN then
+	GlowUI.On = function(n) return GlowUI.Switch[n] == true end -- (the tilt test above left its own)
+	clockStep = 2
+	node("Auras", cfg, { Perks = { NorthStar = { exp = 1, showPrize = 0.5, progress = 0.3 } }, NorthStar = { coins = 2, starlight = { exp = 0.1 } } })
+	local List = { { key = "NorthStar", aura = "NorthStar", name = "North Star", kind = "Aura", page = { name = "Dragon", title = { 330, 250, 380 }, snow = true } },
+		{ key = "Fists", name = "North Star Gauntlets", kind = "Gauntlets", page = { name = "Fists", snow = true } }, { key = "Pack", name = "North Star Pack", kind = "Pack", includes = { "NorthStar", "Fists" } } }
+	local Limiteds = { List = List, ByKey = {}, NewSalesCosmetic = {}, Perks = { Fists = { maxStamina = 0.5, autoRep = 0.35, boostTime = 0.5 } } }
+	for _, i in List do Limiteds.ByKey[i.key] = i end
+	function Limiteds.PartsOf(i) if not i.includes then return { i } end local o = {} for _, k in i.includes do table.insert(o, Limiteds.ByKey[k]) end return o end
+	node("Limiteds", cfg, Limiteds)
+	node("Limited", menus, nil, MODULES .. "/IconMenus/Limited.luau")
+	local shows, liveNow = {}, 0
+	node("LimitedLive", ui, { Show = function(frame, parts)
+		liveNow += 1
+		local names = {} for _, p in parts do table.insert(names, p.key) end table.insert(shows, table.concat(names, "+"))
+		local body = roblox.Instance.new("Frame") body.Name, body.Size, body.BackgroundColor3, body.ZIndex, body.Parent = "Body", roblox.UDim2.fromScale(1, 1), roblox.Color3.fromHex("#6B5648"), 3, frame
+		body.BackgroundTransparency = 0.6
+		return { Destroy = function() liveNow -= 1 end } end })
+	ui.FindFirstChild = function(self, k) return rawget(self, k) end
+	local st
+	local function fresh() st = { state = { NorthStar = "on", Fists = "on", Pack = "on" }, left = { NorthStar = 100, Fists = 87, Pack = 87 }, sec = 2 * 86400 + 9 * 3600 + 50, own = {}, price = { NorthStar = 799, Fists = 799, Pack = 1299 } } end
+	fresh()
+	local art = { NorthStar = "aura", Fists = "gauntlets", Pack = "pack" }
+	local page = req(menus.Limited).Start({ items = function() return List end, state = function(i) return st.state[i.key], st.left[i.key] end, left = function() return st.sec end, serial = function(i) return st.own[i.key] end,
+		live = function(i) return st.price[i.key] end, saving = function() local p = st.price if not (p.Pack and p.NorthStar and p.Fists) then return nil end local s = p.NorthStar + p.Fists - p.Pack return if s > 0 then s else nil end,
+		art = function(i) return "rbxassetid://own_ns_xmas_" .. art[i.key] end, buy = function(i) hear("buy " .. i.key) end })
+	local modal = page.modal
+	local function find(name) return modal.gui:FindFirstChild(name, true) end
+	local function says(name) local all = {} local c = find(name) if c then if c:IsA("TextLabel") then table.insert(all, c.Text) end for _, d in c:GetDescendants() do if d:IsA("TextLabel") and d.Name ~= "Deep" then table.insert(all, d.Text) end end end return table.concat(all, "|") end
+	local function sorted(t) local l = t:split("|") table.sort(l) return table.concat(l, "|") end -- (Lune lists them in its own order)
+	local function is(name, want) say(sorted(says(name)) == sorted(want), "limited: " .. name .. " says '" .. says(name) .. "', not '" .. want .. "'") end
+	local function open(key) modal.close() page.open(key) end
+	local function tap(b) heard = {} signalOf(b, "Activated").fire() return table.concat(heard, ",") end
+	open("NorthStar")
+	is("Time", "Gone in 2d 9h") is("Left", "100 left") is("Title", "North Star")
+	is("Perk1", "+100% EXP|every rep") is("Perk2", "2x Coins|always") is("Perk3", "+30%|faster spurts") is("Perk4", "+50%|show prizes") is("Perk5", "+10% EXP|friends nearby")
+	is("NorthStar", "Dragon|Aura|799") is("Fists", "Fists|Gloves|799") is("Pack", "Both|Save 299|1,299")
+	say(shows[#shows] == "NorthStar" and liveNow == 1, "limited: wrong body " .. tostring(shows[#shows]))
+	shoot("limited_dragon", modal)
+	open("NorthStar") tap(find("Fists")) is("Perk1", "+50%|more stamina") is("Left", "87 left") say(shows[#shows] == "Fists" and liveNow == 1, "limited: the fists are not on the body") say(find("Perk5") == nil, "limited: too many perks")
+	local n = #shows st.price.Fists = 649 page.paint() is("Fists", "Fists|Gloves|649") is("Pack", "Both|Save 149|1,299") say(#shows == n, "limited: a new price puts the body on again")
+	st.price.Fists = nil page.paint() is("Fists", "Fists|Gloves|See price") is("Pack", "Both|Dragon + Fists|1,299") say(tap(find("Fists"):FindFirstChild("Buy", true)) == "buy Fists", "limited: cannot buy without a known price")
+	fresh() st.price = {} open("Fists") shoot("limited_noprice", modal)
+	fresh() open("Pack") say(shows[#shows] == "NorthStar+Fists", "limited: both are not on the body") is("Perk8", "+50% Boost time") say(find("Perk9") == nil, "limited: more than eight perks")
+	shoot("limited_both", modal)
+	for key in art do open(key) say(tap(find(key):FindFirstChild("Buy", true)) == "buy " .. key, "limited: buying " .. key .. " gave " .. table.concat(heard, ",")) end
+	-- sold out, over, not told yet, owned
+	fresh() st.state.Fists, st.left.Fists, st.state.Pack, st.left.Pack = "soldout", 0, "soldout", 0 open("NorthStar") is("Fists", "Fists|Gloves|Sold out") is("Pack", "Both|Dragon + Fists|Sold out") say(#signalOf(find("Fists"):FindFirstChild("Buy", true), "Activated").list == 0, "limited: sells what is sold out")
+	shoot("limited_soldout", modal)
+	fresh() st.state = {} open("NorthStar") is("NorthStar", "Dragon|Aura|Loading")
+	fresh() st.sec = -5 open("NorthStar") is("NorthStar", "Dragon|Aura|Over") is("Time", "Over") is("Left", "")
+	fresh() st.sec = 3700 open("NorthStar") is("Time", "Gone in 1h 1m") st.sec = 30 page.paint() is("Time", "Gone in 1 min")
+	fresh() open("Pack") st.own.NorthStar = 12 page.paint() is("NorthStar", "Dragon|Your number: 12|Yours!") say(find("Pack") == nil, "limited: sells the pack to someone who has half of it") is("Perk1", "+50%|more stamina")
+	shoot("limited_half", modal)
+	st.own.Fists = 3 page.paint() is("Fists", "Fists|Your number: 3|Yours!") shoot("limited_owned", modal)
+	Limiteds.NewSalesCosmetic.NorthStar = true open("NorthStar") is("Perk1", "Glow|on every rep") say(find("Perk2") == nil, "limited: promises perks the item does not have") Limiteds.NewSalesCosmetic = {}
+	-- no character: the item's picture stands in, and the window stays whole
+	local keep = ui.LimitedLive ui.LimitedLive = nil fresh() open("NorthStar") say(find("Hero"):FindFirstChild("Picture") ~= nil and says("Hero") == "", "limited: an empty frame without a character") ui.LimitedLive = keep
+	fresh() open("NorthStar") tapAll("limited", modal, { Close = "closed" }, function() fresh() end)
+	modal.close() say(liveNow == 0, "limited: the body stays after closing")
+	print("limited page: checked")
+end
 -------------------------------------------------------------- the new Shop pages (switch IconShopPages): lune run draw.luau <..> <..> <..> skin "" <folder from apply_pages.luau + the real configs>
 if process.args[6] then
 	local new = process.args[6]
