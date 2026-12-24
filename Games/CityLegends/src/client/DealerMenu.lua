@@ -524,6 +524,7 @@ local function build(root: Frame)
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		ScrollingEnabled = not all,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 		ZIndex = 4,
 		Parent = card,
 	})
@@ -610,6 +611,7 @@ local function build(root: Frame)
 		CanvasSize = UDim2.new(),
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 		Parent = tabsBox,
 	})
 	local tabAt: { [string]: { b: any, x: number, w: number } } = {}
@@ -842,8 +844,8 @@ local function build(root: Frame)
 		end
 		for i, b in
 			{
-				{ UI.speedText(spec.TopSpeed), spec.TopSpeed / 290 },
-				{ UI.sprintText(spec.ZeroToSixty), (9 - spec.ZeroToSixty) / 7 },
+				{ UI.speedText(spec.TopSpeed), UI.speedShare(spec.TopSpeed) },
+				{ UI.sprintText(spec.ZeroToSixty), UI.sprintShare(spec.ZeroToSixty) },
 				{ tostring(math.floor(spec.Handling * 100 + 0.5)), spec.Handling },
 			} :: { { any } }
 		do

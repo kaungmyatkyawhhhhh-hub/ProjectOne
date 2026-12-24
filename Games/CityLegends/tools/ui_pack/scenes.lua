@@ -6,6 +6,17 @@ return function(R, page, PHONE)
 		goals = { done = 12, total = 33, next = { text = "Get a medal at a speed trap", have = 0, need = 1, cash = 1200 }, path = {}, tasks = {}, streak = { day = 3, readyIn = 0, rewards = { 4000, 8000, 12000, 16000, 20000, 25000, "car" } } },
 		rewards = { ready = 2, gifts = { nextPlayIn = 200 }, daily = { day = 3, rewards = { "$1,000", "$2,000", "$3,000", "$4,000", "$5,000", "$6,000", "FREE CAR" }, readyIn = 0 } },
 	}
+	answers.goals.tasksIn = 30000
+	answers.goals.tasks = {
+		{ id = "miles", text = "Drive 10 miles", have = 4, need = 10, cash = 5000, xp = 150 },
+		{ id = "traps", text = "Get 3 speed trap medals", have = 1, need = 3, cash = 6000, xp = 150 },
+		{ id = "races", text = "Finish 2 races", have = 2, need = 2, cash = 6000, xp = 150, done = true },
+	}
+	-- (photos that have no Roblox id yet: our own files)
+	local menuArt = require("ShopItems").ART
+	for k, f in pairs({ garage = "garage_space", blueprints = "blueprints", house_keys = "house_keys", for_sale = "for_sale", trophy = "trophy", speed_camera = "speed_camera", odometer = "odometer" }) do
+		if not menuArt[k] or k == "garage" and menuArt[k] == "rbxassetid://85966217791168" then menuArt[k] = "shop:" .. f end
+	end
 	R.remote("GoalsCall", function() return answers.goals end)
 	R.remote("RewardsCall", function() return answers.rewards end)
 	R.remote("RewardCall", function() return answers.rewards end)
@@ -169,6 +180,10 @@ return function(R, page, PHONE)
 	-- (test doors: press a button of the open menu by its path)
 	local function menuGui() return R.gui:FindFirstChild("MainMenu") end
 	local function push(name) local b = assert(menuGui():FindFirstChild(name, true), "no button " .. name) b.Activated:Fire() R.run(0.6) return b end
+	if ok then
+		Goals.open("daily") R.run(1.2) page("goals_daily")
+		Goals.open() R.run(0.6) -- (again = shut)
+	end
 	UI.setBadge("Shop", 3)
 	Main.open(false)
 	R.run(1)
@@ -191,6 +206,11 @@ return function(R, page, PHONE)
 	push("Close")
 	-- everything on sale (ids of our own, Robux as planned), slid along; then some of it owned; a gift
 	local Items, Goods = require("ShopItems"), require("Shop")
+	local goodsOf -- (the shop's own list, read out of ShopItems.of)
+	for i = 1, 10 do
+		local name, v = debug.getupvalue(Items.of, i)
+		if name == "items" then goodsOf = v end
+	end
 	local n, plan = 0, { cash1 = 49, cash2 = 149, cash3 = 399, cash4 = 799, cash5 = 1699, boost = 25, passes3 = 699, launch = 399, gift_cash2x = 399, gift_doublepay = 199, gift_vip = 249 }
 	local real = R.price
 	local paid = { [2094087139] = 399, [2094033148] = 249, [2094591074] = 199, [3733093451] = 49, [3733093637] = 49 }
@@ -201,7 +221,7 @@ return function(R, page, PHONE)
 	for key, price in pairs(plan) do
 		n = n + 1
 		paid[n] = price
-		Items.t(key, n, "Product", names[key] or "", cashOf[key], key:sub(1, 5) == "gift_" and Items.PASS[key:sub(6)] or nil)
+		goodsOf[key] = { key = key, id = n, kind = "Product", name = names[key] or "", cash = cashOf[key], pass = key:sub(1, 5) == "gift_" and Items.PASS[key:sub(6)] or nil }
 	end
 	Goods.Launch.id = 99
 	for _, p in ipairs(Goods.Cash) do p.id = 200 end
@@ -309,7 +329,7 @@ return function(R, page, PHONE)
 	if os.getenv("GAMELANG") == "my" then
 		-- (whole sentences the pages join from pieces: each must come out in Burmese)
 		local tr = require("Strings").tr
-		for _, s in ipairs({ "$100 a paycheck + per task", "$200 a paycheck at the post", "$200 a paycheck (Double Pay)", "You quit: Taxi", "Tea Shop: follow the gold waypoint to Shwe Lahpet Tea Shop, Inya Lake. You're paid while you stand at your post", "Taxi: you're on the job. Tap GET TAXI for your vehicle", "Delivery: you're on the job. Follow the gold ring", "TAXI: only you can drive it. It goes when you quit", "2 owned: Villa, Loft", "None yet  ·  open the catalogue", "Low tier  ·  Inya Lake\nLot 4", "You own the Horizon Z33: pick another", "2x Cash: you own it", "Waypoint: CB Bank (on your map)", "Drive your car out first", "Can't travel right now", "Try again", "Catch wanted players: red stars on the map", "Couldn't get you home", "2.3 km away", "Lose the police first" }) do
+		for _, s in ipairs({ "$100 a minute + pay per task", "$200 a minute at the post", "$200 a minute (Double Pay)", "You quit: Taxi", "Tea Shop: follow the gold waypoint to Shwe Lahpet Tea Shop, Inya Lake. You're paid while you stand at your post", "Taxi: you're on the job. Tap GET TAXI for your vehicle", "Delivery: you're on the job. Follow the gold ring", "TAXI: only you can drive it. It goes when you quit", "2 owned: Villa, Loft", "None yet  ·  open the catalogue", "Low tier  ·  Inya Lake\nLot 4", "You own the Horizon Z33: pick another", "2x Cash: you own it", "Waypoint: CB Bank (on your map)", "Drive your car out first", "Can't travel right now", "Try again", "Catch wanted players: red stars on the map", "Couldn't get you home", "2.3 km away", "Lose the police first" }) do
 			if tr(s) == s then print("   no Burmese: " .. s) end
 		end
 	end

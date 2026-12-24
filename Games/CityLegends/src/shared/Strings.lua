@@ -531,7 +531,7 @@ local T: { [string]: { any } } = {
 	["rew.wonJewel"] = { "You won the %s! Wear it from the Gems Museum", "%s ကို နိုင်ပြီ! Gems Museum မှာ ဝတ်ပါ" },
 	["rew.wonPart"] = { "You won the %s! It's in My Parts at the workshop", "%s ကို နိုင်ပြီ! အလုပ်ရုံရဲ့ My Parts ထဲမှာ ရှိသည်" },
 	["rew.loading"] = { "Rewards are still loading: try again", "ဆုများ ဖွင့်နေဆဲ: ထပ်ကြိုးစားပါ" },
-	["rew.playtimeReady"] = { "Playtime gift ready (%d minutes): open REWARDS in the menu", "ကစားချိန် လက်ဆောင် ရပြီ (%d မိနစ်)။ MENU ထဲက ဆုများ မှာ ယူပါ", true },
+	["rew.playtimeReady"] = { "Playtime gift ready (%d minutes): open REWARDS in the menu", "ကစားချိန် လက်ဆောင် ယူလို့ရပြီ (%d မိနစ်)။ MENU ထဲက ဆုများ မှာ ယူပါ", true },
 
 	-- dealership (Rider Auto) and the garage car card
 	["deal.myCars"] = { "MY CARS", "ကိုယ့်ကားများ" },
@@ -1071,9 +1071,9 @@ local T: { [string]: { any } } = {
 	["cam.side"] = { "side", "ဘေးက" },
 	["cam.rearSeat"] = { "rear seat", "နောက်ခုံ" },
 	["cam.aerial"] = { "aerial", "အပေါ်စီး" },
-	["jobs.payDouble"] = { "%s a paycheck (Double Pay)", "လစာ %s (Double Pay)" },
-	["jobs.payPost"] = { "%s a paycheck at the post", "ကိုယ့်နေရာမှာ လစာ %s" },
-	["jobs.payTask"] = { "%s a paycheck + per task", "လစာ %s + တာဝန်တစ်ခုစီ" },
+	["jobs.payDouble"] = { "%s a minute (Double Pay)", "တစ်မိနစ် %s (Double Pay)" },
+	["jobs.payPost"] = { "%s a minute at the post", "ကိုယ့်နေရာမှာ တစ်မိနစ် %s" },
+	["jobs.payTask"] = { "%s a minute + pay per task", "တစ်မိနစ် %s + တာဝန်တိုင်း ငွေရ" },
 	["jobs.rankShort"] = { "R%d/%d  %s", "R%d/%d  %s" },
 	["deal.importCrates"] = { "IMPORT ONLY · CRATES", "IMPORT သာ · CRATE များမှ", true },
 	["deal.importOnly"] = { "IMPORT ONLY", "IMPORT သာ", true },

@@ -71,6 +71,7 @@ local big: TextLabel
 local bigInk: UIStroke
 local bigPop: UIScale
 local arrow: ImageLabel
+local arrowFar: TextLabel
 local cpNow: BasePart
 local cpNext: BasePart
 
@@ -209,10 +210,10 @@ local function buildHud()
 	close.BackgroundTransparency = 1
 	close.Text = ""
 	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, if touch then -91 else -190, 0, if touch then 6 else 22)
-	close.Size = if touch then UDim2.fromOffset(46, 46) else UDim2.fromOffset(56, 56)
+	close.Position = UDim2.new(1, if touch then -94 else -190, 0, if touch then 4 else 22)
+	close.Size = if touch then UDim2.fromOffset(50, 50) else UDim2.fromOffset(56, 56)
 	close.Parent = card
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if touch then UDim2.fromOffset(22, 22) else UDim2.fromOffset(38, 38), Parent = close })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if touch then UDim2.fromOffset(32, 32) else UDim2.fromOffset(44, 44), Parent = close })
 	close.Activated:Connect(function()
 		Audio.click()
 		card.Visible = false
@@ -227,6 +228,11 @@ local function buildHud()
 	local size = if touch then 32 else 54
 	arrow = Pack.icon("up", size * 1.34, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.INK, ImageTransparency = 0.25, Visible = false, Parent = gui })
 	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = arrow })
+	-- how far it is, under the arrow (25 Dec: a white triangle alone said nothing)
+	arrowFar = Pack.text("", if touch then 14 else 24, if touch then 4 else 7, { Name = "Far", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(if touch then 120 else 200, if touch then 18 else 30), Visible = false, Parent = gui })
+	arrow:GetPropertyChangedSignal("Visible"):Connect(function()
+		arrowFar.Visible = arrow.Visible
+	end)
 end
 
 local bigTurn = 0
@@ -260,11 +266,17 @@ local function pointArrow(at: Vector3?)
 		arrow.Visible = false
 		return
 	end
+	local metres = to.Magnitude / 3
+	local far = if metres >= 1000 then string.format("%.1f km", metres / 1000) else math.floor(metres / 10 + 0.5) * 10 .. " m"
+	if arrowFar.Text ~= far then
+		arrowFar.Text = far
+	end
 	flatLook, to = flatLook.Unit, to.Unit
 	local ang = math.atan2(flatLook:Cross(to).Y, flatLook:Dot(to))
 	arrow.Visible = big.Text == "" or big.TextTransparency > 0.5 -- (it goes round the place of the big words: they go first)
 	arrow.Rotation = -math.deg(ang)
 	arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, 0.42 - math.cos(ang) * 0.18, 0)
+	arrowFar.Position = arrow.Position + UDim2.fromOffset(0, if UI.isTouch then 32 else 54)
 end
 
 local function refreshLabels()

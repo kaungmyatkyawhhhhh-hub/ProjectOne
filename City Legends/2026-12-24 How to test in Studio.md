@@ -23,6 +23,11 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 - "No asset content representation found" in the log is mostly noise for new pictures. Wait, then look again.
 - While a glass window is open, screens with a DisplayOrder under 70 are off. That is meant.
 
+- **Upload pictures only in Edit.** During a Play the upload hangs for about 15 minutes and then fails.
+- `K.phone()` moves the HUD into a frame of its own, so code that looks for the HUD by its place finds nothing (the Starter Pack card seemed to be missing). Put it back for that moment.
+- The upgrade tests need their clock to run between two buys: the server refuses a second one within 0.5 s.
+- **When the internet drops, Studio leaves Team Create and closes the place** (25 Dec). It keeps an AutoRecovery file, but the last save is what counts: save before long work. Claude never opens a place; the owner opens it again.
+
 ## Testing purchases without Robux
 - `ServerStorage.StoreTestReceipt:Invoke({ PlayerId, PurchaseId, ProductId })` runs the real grant. Send the same PurchaseId twice: it must give once.
 - Products without an id are hidden. For a test the session set false ids in Edit and took them off again before the save.

@@ -78,8 +78,8 @@ local function showStarter()
 			return Pack.textSize(size * q)
 		end, 9)
 	end
-	line("STARTER PACK", 7, 17, 4, Pack.WHITE, 26)
-	line(UI.formatCash(Config.StarterPackCash) .. " + a car", 28, 14.5, 3.6, Pack.MONEY, 10)
+	line("STARTER PACK", 7, 17, 4, Pack.WHITE, 42)
+	line(UI.formatCash(Config.StarterPackCash) .. " + a car", 28, 14.5, 3.6, Pack.MONEY, 42)
 	line("Pick 1 of 3 cars", 46, 11.5, 0, Pack.WHITE, 10)
 	local buy, price = Pack.button("green", "BUY", 16 * q, { Name = "Buy", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, tx, 1, -7 * q), Size = UDim2.new(1, -tx - 9 * q, 0, 46 * q), ZIndex = 21, Parent = face })
 	Items.price(it, function(robux)
@@ -87,8 +87,8 @@ local function showStarter()
 			price.Text = Items.ROBUX .. " " .. robux
 		end
 	end)
-	local close: any = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 12 * q, 0, -12 * q), Size = UDim2.fromOffset(46 * q, 46 * q), ZIndex = 22, Parent = c })
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2 * q, 0, 2 * q), Size = UDim2.fromOffset(28 * q, 28 * q), ZIndex = 23, Parent = close })
+	local close: any = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 6 * q, 0, -6 * q), Size = UDim2.fromOffset(52 * q, 52 * q), ZIndex = 22, Parent = c })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(32 * q, 32 * q), ZIndex = 23, Parent = close }) -- (inside the card: outside it lay on the job's pay bar)
 	local function gone(closed: boolean)
 		if card ~= c then
 			return

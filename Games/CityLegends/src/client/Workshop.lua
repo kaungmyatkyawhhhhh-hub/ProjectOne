@@ -334,20 +334,6 @@ local function tyreRack(f: Instance, c: CFrame)
 	end
 end
 
-local function engineStand(f: Instance, c: CFrame)
-	part(f, Vector3.new(4.6, 0.3, 3), c * CFrame.new(0, 0.3, 0), Color3.fromRGB(180, 50, 44), Enum.Material.Metal)
-	part(f, Vector3.new(0.5, 3.2, 0.5), c * CFrame.new(-1.6, 2, 0), Color3.fromRGB(180, 50, 44), Enum.Material.Metal)
-	part(f, Vector3.new(1.2, 0.4, 0.4), c * CFrame.new(-1, 3.4, 0), Color3.fromRGB(180, 50, 44), Enum.Material.Metal)
-	local block = Color3.fromRGB(70, 72, 78)
-	part(f, Vector3.new(3.4, 2.2, 2.2), c * CFrame.new(0.8, 3.4, 0), block, Enum.Material.Metal)
-	part(f, Vector3.new(3.2, 0.9, 1.5), c * CFrame.new(0.8, 4.9, 0), Color3.fromRGB(150, 36, 36), Enum.Material.Metal)
-	part(f, Vector3.new(3.4, 0.5, 1.8), c * CFrame.new(0.8, 2, 0), Color3.fromRGB(30, 30, 34), Enum.Material.Metal)
-	for k = 0, 3 do
-		part(f, Vector3.new(0.3, 0.5, 0.3), c * CFrame.new(-0.2 + k * 0.68, 5.5, 0), Color3.fromRGB(196, 198, 204), Enum.Material.Metal)
-	end
-	part(f, Vector3.new(0.35, 1.6, 1.6), c * CFrame.new(2.7, 3.4, 0), Color3.fromRGB(180, 182, 188), Enum.Material.Metal, { Shape = Enum.PartType.Cylinder })
-end
-
 local function buildRoom(): Folder
 	local f = Instance.new("Folder")
 	f.Name = "WorkshopRoom"
@@ -430,12 +416,10 @@ local function buildRoom(): Folder
 	end
 	tyreRack(f, c * CFrame.new(-RW + 2, 0, -18) * CFrame.Angles(0, math.pi / 2, 0))
 	tyreRack(f, c * CFrame.new(-RW + 2, 0, 18) * CFrame.Angles(0, math.pi / 2, 0))
-	engineStand(f, c * CFrame.new(RW - 12, 0, 0) * CFrame.Angles(0, math.rad(200), 0))
-	engineStand(f, c * CFrame.new(-16, 0, RD - 10) * CFrame.Angles(0, math.rad(30), 0))
-	-- a bench along the near wall
-	part(f, Vector3.new(30, 0.5, 4), c * CFrame.new(8, 4, RD - 2.6), Color3.fromRGB(70, 56, 44), Enum.Material.WoodPlanks)
-	for _, x in { -6, 8, 22 } do
-		part(f, Vector3.new(0.5, 4, 3.6), c * CFrame.new(x, 2, RD - 2.6), Color3.fromRGB(40, 42, 48), Enum.Material.Metal)
+	-- (25 Dec: the block engines on stands and the plank bench are gone: seen close behind the car they looked unfinished)
+	tyreRack(f, c * CFrame.new(RW - 2, 0, 0) * CFrame.Angles(0, -math.pi / 2, 0))
+	for k = -2, 2 do
+		toolChest(f, c * CFrame.new(k * 8.2, 0, RD - 2) * CFrame.Angles(0, math.pi, 0), if k % 2 == 0 then Color3.fromRGB(40, 42, 50) else Color3.fromRGB(176, 40, 44))
 	end
 	f.Parent = workspace
 	return f
@@ -682,8 +666,8 @@ end
 
 local STATS = {
 	{ key = "hp", name = "POWER", fmt = "%d hp", k = function(v) return v / 1200 end },
-	{ key = "t100", name = "0-60", fmt = "%.1f s", k = function(v) return (10.5 - v) / 8.5 end },
-	{ key = "speed", name = "TOP SPEED", fmt = "%d MPH", k = function(v) return v / (if Driving.units == "kmh" then 480 else 298) end },
+	{ key = "t100", name = "0-60", fmt = "%.1f s", k = function(v) return UI.sprintShare(if Driving.units == "kmh" then v / 1.06 else v) end },
+	{ key = "speed", name = "TOP SPEED", fmt = "%d MPH", k = function(v) return UI.speedShare(if Driving.units == "kmh" then v / 1.609 else v) end },
 	{ key = "grip", name = "GRIP", fmt = "%.2f g", k = function(v) return (v - 0.8) / 0.45 end },
 }
 
@@ -858,7 +842,7 @@ local function row(order: number, def: any, about: string, on: boolean, acts: { 
 		mark(r, 1, { BackgroundTransparency = 0.9, ZIndex = 2 })
 	end
 	-- (the studio photo, or the white icon while a part has none)
-	new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Image = PartArt.Photo[def.icon] or PartArt[def.icon] or PartArt.block, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(6, 5), Size = UDim2.fromOffset(44, 44), ZIndex = 3, Parent = r })
+	new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Image = PartArt.Engine[def.id] or PartArt.Photo[def.icon] or PartArt[def.icon] or PartArt.block, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(6, 5), Size = UDim2.fromOffset(44, 44), ZIndex = 3, Parent = r })
 	word(def.name, 12, { TextXAlignment = LEFT, Position = UDim2.fromOffset(56, 5), Size = UDim2.new(1, -62, 0, 16), ZIndex = 3, Parent = r })
 	local what = Pack.text(about, 10, 0, { TextColor3 = if on then WHITE else GREY, TextWrapped = true, TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(56, 21), Size = UDim2.new(1, -62, 0, 29), ZIndex = 3, Parent = r })
 	Pack.fit(what, Pack.textSize(10), 9)
@@ -893,8 +877,18 @@ local function extraParts(slot: string): { any }
 end
 
 local function aboutPart(def: any): string
+	-- (25 Dec: it said only what the engine reaches with every upgrade, "450 hp" for one that comes with 180)
 	if def.engine then
-		return string.format("%d hp", def.engine.tuned)
+		local set = table.clone(parts())
+		local words = string.format("%d hp. Fully upgraded: %d hp", def.engine.hp, def.engine.tuned)
+		if set.swap ~= def.id then
+			local now = numbers(set).pi
+			set.swap = def.id
+			if numbers(set).pi < now then
+				words ..= "\nSlower than your engine now"
+			end
+		end
+		return words
 	end
 	return def.perk or def.desc or PartData.Slots[def.slot].name
 end
@@ -995,7 +989,7 @@ local function refreshExtras()
 		else
 			acts = { { if spare then (if fee > 0 then "FIT  " .. short(fee) else "FIT") else money(cost), if cash >= cost then "go" else "off", function()
 				if UI.getCash() < cost then
-					if not ShortCash.ask({ kind = "Part", item = def.id, name = def.name, price = cost, icon = def.icon, leave = Workshop.close }) then
+					if not ShortCash.ask({ kind = "Part", item = def.id, name = def.name, price = cost, icon = if def.engine then def.id else def.icon, leave = Workshop.close }) then
 						Audio.ui("Error")
 						showMsg("Not enough cash", NO)
 					end

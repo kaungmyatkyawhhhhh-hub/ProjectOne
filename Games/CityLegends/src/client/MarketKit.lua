@@ -323,7 +323,7 @@ end
 
 -- a part's studio photo (tools/ui_pack/part_photos.py), or its white icon in `color` while it has none
 function MarketKit.partPicture(parent, icon, x, y, w, h, color)
-	local photo = PartArt.Photo[icon]
+	local photo = PartArt.Engine[icon] or PartArt.Photo[icon] -- (an engine: its part id)
 	local size = math.floor(math.min(w, h * (if photo then 1 else 0.86)))
 	return MarketKit.picture(parent, photo or PartArt[icon] or "", x + (w - size) / 2, y + (h - size) / 2, size, size, if photo then WHITE else color)
 end

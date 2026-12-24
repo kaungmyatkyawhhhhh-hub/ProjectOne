@@ -116,7 +116,7 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 
 	local margin = q(80, 22)
 	local far = q(46, 9) -- (the right side stands further back, so it looks further in)
-	local left = Pack.scaled({ Name = "Left", Size = UDim2.fromOffset(q(620, 420), q(900, 390)), Parent = front })
+	local left = Pack.scaled({ Name = "Left", Size = UDim2.fromOffset(q(760, 420), q(900, 390)), Parent = front })
 	-- the logo: words only on a phone. There it moves right of Roblox's own buttons, which sit in that corner
 	local logoX, logoY, logoW, logoH = q(74, 18), q(14, 6), q(420, 206), q(326, 98.5)
 	if PHONE then
@@ -124,7 +124,9 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 	end
 	new("ImageLabel", { Name = "Logo", BackgroundTransparency = 1, Image = if PHONE then UI.LOGO_WORDS else UI.LOGO, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(logoX, logoY), Size = UDim2.fromOffset(logoW, logoH), Parent = left })
 
-	-- the slanted bars
+	-- the slanted bars, and a smaller one beside each of the lower four
+	-- (25 Dec: these were bare words 18 points high under the bars: too small for a thumb)
+	local SIDE = { CARS = "Map", JOBS = "Goals", HOUSES = "Settings", SHOP = "More" }
 	local y = q(348, 109)
 	local first: any = nil
 	local badges: { [string]: (any) -> () } = {}
@@ -142,8 +144,34 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 				M.go(if name == "SHOP" then "STORE" else name)
 			end
 		end, function(on: boolean)
-			M.tween(b, 0.14, { Position = if on then home + UDim2.fromOffset(q(18, 9), 0) else home })
+			M.tween(b, 0.14, { Position = if on then home + UDim2.fromOffset(q(12, 6), 0) else home })
 		end)
+		local other = SIDE[name]
+		if other then
+			local at = home + UDim2.fromOffset(math.floor(w) + q(20, 9), 0)
+			local s, say = Pack.slant("dark", other, q(27, 14.5), { Name = other, Position = at, Size = UDim2.fromOffset(q(176, 100), math.floor(h)), ZIndex = 2, Parent = left })
+			Pack.fitLine(say, function()
+				return Pack.textSize(q(27, 14.5))
+			end, 9)
+			M.focus(s, function()
+				if other == "Map" then
+					M.openMap()
+				elseif other == "Goals" then
+					M.out(M.openGoals)
+				elseif other == "Settings" then
+					M.openSettings()
+				else
+					MenuPages.more(M)
+				end
+			end, function(on: boolean)
+				M.tween(s, 0.14, { Position = if on then at + UDim2.fromOffset(q(12, 6), 0) else at })
+			end)
+			if other == "Goals" or other == "More" then
+				local _, set = Pack.badge(s, q(24, 13), { Position = UDim2.new(1, -q(46, 24), 0, q(6, 3)), ZIndex = 5 })
+				badges[other] = set
+			end
+			M.enter(s, i + 1, at)
+		end
 		if main then
 			first, driveWord = f, word
 		else
@@ -155,45 +183,6 @@ function MenuPages.front(M: any, root: Instance): (any, any)
 		local pic = BAR_PHOTO[name]
 		if pic then
 			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART[pic], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(62, 34), 0.5, -q(3, 1.5)), Size = UDim2.fromOffset(w * 0.4, h * 1.12), ZIndex = 3, Parent = b })
-		end
-	end
-
-	-- the small words under them
-	local foot = new("Frame", { Name = "Foot", BackgroundTransparency = 1, Position = UDim2.fromOffset(margin - q(14, 9), y + q(6, 0)), Size = UDim2.fromOffset(q(600, 400), q(52, 34)), ZIndex = 2, Parent = left })
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, q(8, 2)), Parent = foot })
-	for i, name in { "Map", "Goals", "Settings", "More" } do
-		local b = new("TextButton", {
-			Name = name,
-			AutoButtonColor = false,
-			BackgroundTransparency = 1,
-			FontFace = Pack.FONT,
-			Text = name,
-			TextSize = Pack.textSize(q(28, 15)),
-			TextColor3 = Pack.WHITE,
-			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromScale(0, 1),
-			LayoutOrder = i,
-			ZIndex = 2,
-			Parent = foot,
-		})
-		new("UIStroke", { Color = Pack.INK, Thickness = q(3.5, 2), LineJoinMode = Enum.LineJoinMode.Round, Parent = b })
-		new("UIPadding", { PaddingLeft = UDim.new(0, q(14, 9)), PaddingRight = UDim.new(0, q(14, 9)), Parent = b })
-		M.focus(b, function()
-			if name == "Map" then
-				M.openMap()
-			elseif name == "Goals" then
-				M.out(M.openGoals)
-			elseif name == "Settings" then
-				M.openSettings()
-			else
-				MenuPages.more(M)
-			end
-		end, function(on: boolean)
-			b.TextColor3 = if on then Pack.GOLD else Pack.WHITE
-		end)
-		if name == "Goals" or name == "More" then
-			local _, set = Pack.badge(b, q(18, 11), { Position = UDim2.new(1, q(10, 6), 0, q(8, 5)) })
-			badges[name] = set
 		end
 	end
 
@@ -404,7 +393,7 @@ function MenuPages.jobs(M: any)
 			local rank = string.format("R%d/%d  %s", r, #job.ranks, job.ranks[r])
 			rankLine.Text = if mine and tall then "WORKING" else rank
 			rankLine.TextColor3 = if mine and tall then Pack.MONEY else SOFT
-			local pay, per = UI.formatCash(JobRules.paycheck(J, job, r, st.double)), "a paycheck" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + per task")
+			local pay, per = UI.formatCash(JobRules.paycheck(J, job, r, st.double)), "a minute" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + pay per task") -- (Config.Jobs.PaycheckSeconds: 60)
 			payLine.Text = if tall then pay else pay .. " " .. per
 			if tall then
 				payWord.Text = per
@@ -491,6 +480,8 @@ end
 function MenuPages.houses(M: any)
 	local win = M.window("HOUSES")
 	local gap = q(16, 8)
+	-- (25 Dec: only one of the four cards had a photo, the others were one white icon on an empty card)
+	local PHOTO = { Blueprints = Items.ART.blueprints, ["House Settings"] = Items.ART.house_keys, ["Legends Realty"] = Items.ART.for_sale } :: { [string]: string? }
 	local function card(name: string, look: string, icon: string, iconSize: number, pos: UDim2, size: UDim2, go: () -> ()): (any, any)
 		local b = Pack.card(Pack.LOOK[look], { Name = name, Position = pos, Size = size, Parent = win.page }, "TextButton")
 		Pack.icon(icon, iconSize, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(18, 8), 0, q(18, 8)), ZIndex = 3, Parent = b })
@@ -498,7 +489,23 @@ function MenuPages.houses(M: any)
 			b.Icon.Visible = false
 			new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART.menu_house, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(62, 26)), Size = UDim2.new(1, -q(30, 12), 1, -q(330, 150)), ZIndex = 3, Parent = b })
 		end
-		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -iconSize - q(50, 24), 0, q(84, 46)) })
+		local pic = PHOTO[name]
+		if pic then
+			local wide = name == "Legends Realty"
+			b.Icon.Visible = false
+			new("ImageLabel", {
+				Name = "Photo",
+				BackgroundTransparency = 1,
+				Image = pic,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = if wide then Vector2.new(1, 0.5) else Vector2.new(0.5, 1),
+				Position = if wide then UDim2.new(1, -q(20, 9), 0.5, 0) else UDim2.new(0.5, 0, 1, -q(16, 8)),
+				Size = if wide then UDim2.new(0.38, 0, 1, -q(36, 16)) else UDim2.new(1, -q(40, 20), 1, -q(142, 68)),
+				ZIndex = 3,
+				Parent = b,
+			})
+		end
+		local title = line(b, name, q(18, 8), q(32, 17.5), nil, { Name = "Title", TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -(if pic then 0 else iconSize) - q(50, 24), 0, q(84, 46)) })
 		M.focus(b, go)
 		return b, title
 	end
@@ -544,7 +551,8 @@ function MenuPages.houses(M: any)
 			end
 		end)
 	end)
-	local blueWords = words(blue, q(130, 62), q(140, 66))
+	local wy, wh = if PHOTO.Blueprints then q(66, 32) else q(130, 62), if PHOTO.Blueprints then q(60, 34) else q(140, 66)
+	local blueWords = words(blue, wy, wh)
 	local set = card("House Settings", "grey", "gear", q(96, 46), UDim2.new(0.7, gap, 0, 0), half, function()
 		local lot = player:GetAttribute("HouseLot")
 		M.out(function()
@@ -554,7 +562,7 @@ function MenuPages.houses(M: any)
 			end
 		end)
 	end)
-	words(set, q(130, 62), q(140, 66)).Text = "Who can come in, roommates, garage"
+	words(set, wy, wh).Text = "Who can come in, roommates, garage"
 
 	-- LEGENDS REALTY (bottom right, wide): fast travel to the agency
 	local realty = card("Legends Realty", "amber", "pin", q(110, 54), UDim2.new(0.4, gap, 0.5, gap / 2), UDim2.new(0.6, -gap, 0.5, -gap / 2), function()
@@ -565,7 +573,7 @@ function MenuPages.houses(M: any)
 			UI.toast((r and r.message) or "Can't travel right now", Pack.RED)
 		end
 	end)
-	line(realty, "Buy a house, then claim a FOR SALE lot  ·  fast travel there", q(72, 34), q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(180, 84), 0, q(76, 36)) })
+	line(realty, "Buy a house, then claim a FOR SALE lot  ·  fast travel there", q(72, 34), q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = if PHOTO["Legends Realty"] then UDim2.new(0.6, -q(20, 10), 0, q(76, 50)) else UDim2.new(1, -q(180, 84), 0, q(76, 36)) })
 	local _, setGo = plate(realty, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.fromOffset(q(360, 190), q(72, 40)) }, q(28, 15))
 	setGo("FAST TRAVEL", "dark")
 
@@ -673,12 +681,6 @@ end
 ---------------------------------------------------------------------
 -- The pick of 3: a new player's first car, or (18 Nov) the Robux Starter Pack's car, for a car not owned yet
 ---------------------------------------------------------------------
-local BEST_TOP, BEST_060 = 1, 99
-for _, c in Cars.List do
-	BEST_TOP = math.max(BEST_TOP, c.TopSpeed)
-	BEST_060 = math.min(BEST_060, c.ZeroToSixty)
-end
-
 -- (24 Dec 2026) the free cars' pictures: renders of our own debadged cars (tools/ui_pack/render_shop_car.py)
 MenuPages.STARTER_ART = {
 	nisun_350z = "rbxassetid://95516420518313",
@@ -745,8 +747,8 @@ function MenuPages.claim(M: any)
 		line(b, feel, q(116, 58), q(23, 13))
 		local y = q(366, 169)
 		for _, s in {
-			{ "TOP SPEED", spec.TopSpeed / BEST_TOP, UI.speedText(spec.TopSpeed) },
-			{ UI.sprintName(), BEST_060 / spec.ZeroToSixty, UI.sprintText(spec.ZeroToSixty) },
+			{ "TOP SPEED", UI.speedShare(spec.TopSpeed), UI.speedText(spec.TopSpeed) },
+			{ UI.sprintName(), UI.sprintShare(spec.ZeroToSixty), UI.sprintText(spec.ZeroToSixty) },
 			{ "HANDLING", spec.Handling, string.format("%d / 100", math.floor(spec.Handling * 100 + 0.5)) },
 		} do
 			line(b, s[1], y, q(20, 11.5))

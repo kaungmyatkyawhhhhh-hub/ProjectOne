@@ -110,6 +110,7 @@ function MenuShop.open(M: any, tab: string?)
 		Size = UDim2.fromOffset(W + 2 * edge, H + 2 * edge),
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1, -- (at 0 thickness a turned window still draws it, as a broken white line)
 		ZIndex = 2,
 		Parent = page,
 	})
@@ -124,8 +125,8 @@ function MenuShop.open(M: any, tab: string?)
 	-- the price at a card's foot (a picture: the whole card is what you press)
 	local function priceTag(item: any, parent: any, size: number, x: number, y: number, w: number, h: number): any
 		local gift = if Items.PASS[item.key] then Items.of("gift_" .. item.key) else nil
-		local giftW = if gift then q(76, 40) else 0
-		local tag = Pack.piece("go", nil, { Name = "Price", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w - (if gift then giftW + q(8, 4) else 0), h), ZIndex = 4, Parent = parent })
+		local giftW = if gift then q(76, 46) else 0
+		local tag = Pack.piece("go", nil, { Name = "Price", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w - (if gift then giftW + q(10, 7) else 0), h), ZIndex = 4, Parent = parent })
 		local word = Pack.text("...", size, 0, { Name = "Word", ZIndex = 5, Parent = tag })
 		local shown, failed = "", false
 		local function paint()
@@ -150,7 +151,7 @@ function MenuShop.open(M: any, tab: string?)
 			repaint()
 		end)
 		if gift then
-			local g = new("ImageButton", { Name = "Gift_" .. item.key, BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w - giftW / 2, y + h / 2), Size = UDim2.fromOffset(math.max(giftW, 48), math.max(h, 48)), ZIndex = 6, Parent = parent })
+			local g = new("ImageButton", { Name = "Gift_" .. item.key, BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w - giftW / 2, y + h / 2), Size = UDim2.fromOffset(math.max(giftW, 50), math.max(h, 50)), ZIndex = 6, Parent = parent })
 			local face = Pack.piece("dark", nil, { Name = "Face", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(giftW, h), ZIndex = 6, Parent = g })
 			Pack.icon("gift", h * 0.56, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), ZIndex = 7, Parent = face })
 			M.focus(g, function()
@@ -199,7 +200,7 @@ function MenuShop.open(M: any, tab: string?)
 	local sh = (H - gap) / 2
 	local function small(item: any, x: number, y: number, w: number)
 		local b = card(item, x, y, w, sh, Pack.LOOK.grey)
-		local pad, ph = q(12, 6), q(59, 31)
+		local pad, ph = q(12, 6), q(62, 40)
 		local py = sh - ph - q(12, 5)
 		-- (clear of the "2X" in the corner)
 		local big = SAYS[item.key] and SAYS[item.key].big
@@ -273,8 +274,8 @@ function MenuShop.open(M: any, tab: string?)
 				end
 				local off = if sum and all then math.floor((1 - all / sum) * 100) else 0
 				less.Visible = off >= 10 and Items.state(item) ~= "OWNED"
-				less.Word.Text = off .. "% LESS"
-				foot.Text = if sum and all and sum > all then "One by one: " .. M.comma(sum) else ""
+				less.Word.Text = "SAVE " .. off .. "%"
+				foot.Text = if sum and all and sum > all then "Separately: " .. M.comma(sum) else ""
 			end)
 			for k in Items.PASS do
 				local p = Items.of(k)

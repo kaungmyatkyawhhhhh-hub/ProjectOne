@@ -19,6 +19,7 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Items = require(script.Parent:WaitForChild("ShopItems"))
+local PartArt = require(script.Parent:WaitForChild("PartArt")) :: any
 
 local GoalsClient = {}
 
@@ -271,16 +272,17 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 	end
 end
 
--- today's three tasks: three tall cards, a drawing of what to do on each (found by its words), a done one quiet
-local TASK_ICON = { { "cut up", "cars" }, { "combo", "flame" }, { "mile", "gauge" }, { "drift", "steer" }, { "speed trap", "camera" }, { "jump", "rocket" }, { "players", "trophy" }, { "race", "flag" }, { "delivery", "parcel" }, { "police", "shield" }, { "paycheck", "cash" } }
-local function taskIcon(t: any): string
+-- today's three tasks: three tall cards, a studio photo of what to do on each (found by its words), a done one quiet
+local ART, PART = Items.ART, PartArt.Photo
+local TASK_PHOTO = { { "cut up", ART.menu_garage }, { "combo", PART.antilag }, { "mile", ART.odometer }, { "drift", PART.tyreDrift }, { "speed trap", ART.speed_camera }, { "jump", PART.springs }, { "players", ART.starter }, { "race", ART.trophy }, { "delivery", ART.job_delivery }, { "police", ART.job_police }, { "paycheck", ART.cash2 } }
+local function taskPhoto(t: any): string
 	local words = string.lower(t.text)
-	for _, k in TASK_ICON do
-		if string.find(words, k[1], 1, true) then
+	for _, k in TASK_PHOTO do
+		if string.find(words, k[1], 1, true) and k[2] then
 			return k[2]
 		end
 	end
-	return "flag"
+	return ART.trophy or ART.menu_garage
 end
 local function buildDaily(body: Frame)
 	local gap = q(18, 9)
@@ -289,8 +291,11 @@ local function buildDaily(body: Frame)
 	for i, t in tasks do
 		local dim = if t.done then 0.45 else 0
 		local c = Pack.card(Pack.LOOK[if t.done then "dark" else "grey"], { Name = "Task" .. i, Position = UDim2.new((i - 1) / n, (i - 1) * gap / n, 0, 0), Size = UDim2.new(1 / n, -(n - 1) * gap / n, 1, 0), Parent = body })
-		Pack.icon(if t.done then "check" else taskIcon(t), q(150, 64), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(44, 14)), ImageTransparency = dim, ZIndex = 3, Parent = c })
-		Pack.text(t.text, q(32, 16.5), q(8, 4.4), { TextTransparency = dim, TextWrapped = true, Position = UDim2.fromOffset(q(20, 9), q(224, 88)), Size = UDim2.new(1, -q(40, 18), 0, q(130, 58)), ZIndex = 3, Parent = c })
+		new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = taskPhoto(t), ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(24, 10)), Size = UDim2.new(1, -q(44, 22), 0, q(262, 122)), ImageTransparency = if t.done then 0.7 else 0, ZIndex = 3, Parent = c })
+		if t.done then
+			Pack.icon("check", q(140, 62), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(84, 40)), ZIndex = 4, Parent = c })
+		end
+		Pack.text(t.text, q(32, 16.5), q(8, 4.4), { TextTransparency = dim, TextWrapped = true, Position = UDim2.fromOffset(q(20, 9), q(296, 138)), Size = UDim2.new(1, -q(40, 18), 0, q(110, 48)), ZIndex = 3, Parent = c })
 		Pack.text(if t.done then "DONE" else count(t.have, t.need), q(26, 14), q(7, 3.8), { TextTransparency = dim, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(156, 76)), Size = UDim2.new(1, 0, 0, q(34, 18)), ZIndex = 3, Parent = c })
 		if not t.done then
 			bar(c, if t.need > 0 then t.have / t.need else 0, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(28, 14), 1, -q(128, 62)), Size = UDim2.new(1, -q(56, 28), 0, q(22, 11)), ZIndex = 3 })

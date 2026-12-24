@@ -912,8 +912,8 @@ fillSettings = function(w: any, cat: string): Frame
 			go(word)
 		end, 0.05)
 	end
-	-- a slider 0..1 (`say`: its value in words, `steps`: how many stops, 20 unless given)
-	local function slider(r: Frame?, get: () -> number, set: (number) -> (), say: ((number) -> string)?, steps: number?)
+	-- a slider 0..1 (`say`: its value in words, `steps`: how many stops, 20 unless given, `idle`: true = not in use now: grey, no knob)
+	local function slider(r: Frame?, get: () -> number, set: (number) -> (), say: ((number) -> string)?, steps: number?, idle: (() -> boolean)?)
 		if not r then
 			return
 		end
@@ -924,7 +924,10 @@ fillSettings = function(w: any, cat: string): Frame
 		local knob = Pack.piece("pick", q(4, 2), { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(q(26, 17), q(46, 32)), ZIndex = 2, Parent = back })
 		local value = text("", q(24, 13), q(7, 3.6), { Name = "Value", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, wordW, 1, 0), Parent = h })
 		local function show(v: number)
-			fill.Size = UDim2.fromScale(v, 1)
+			local off = idle ~= nil and idle()
+			fill.Size = UDim2.fromScale(if off then 0 else v, 1)
+			knob.Visible = not off
+			value.TextTransparency = if off then 0.45 else 0
 			knob.Position = UDim2.fromScale(v, 0.5)
 			value.Text = if say then say(v) else tostring(math.floor(v * 100 + 0.5)) .. "%"
 		end
@@ -1114,7 +1117,9 @@ fillSettings = function(w: any, cat: string): Frame
 	end, function(v)
 		local minutes = math.floor(v * 24 * 60 + 0.5)
 		return string.format("%02d:%02d", (minutes // 60) % 24, minutes % 60)
-	end, 96)
+	end, 96, function()
+		return LookFx.state.Time == nil -- (SERVER: the city's own clock runs)
+	end)
 	pickOne("Weather", "Weather")
 	pickOne("Sky", "Sky")
 	onOff("Sun and clouds", "SunClouds")

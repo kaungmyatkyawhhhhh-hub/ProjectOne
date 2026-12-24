@@ -15,7 +15,7 @@ What Myanmar City sells for Robux, at which price, and why. The studies behind i
 | **2x Cash** (pass): twice the cash from driving, cut-ups and jobs | **399** | 499 | Robux are sold in packs of 400, so one pack now buys it. The middle "2x pay" of similar games is 249 |
 | **Double Pay** (pass): jobs only, adds to 2x Cash (both = x4 on jobs) | **199** | 499 | The middle pass of 46 similar games is 200. At 499 it sat next to 2x Cash and looked worse |
 | **VIP** (pass): +20% cash on driving, cut-ups and jobs, VIP tag, free VIP parking | **249** | 399 | It gave only +10% on cut-ups. More inside, lower price |
-| **All 3 passes** (product) | **699** | new | 847 one by one, so the card says 17% LESS. The number is worked out from the live prices, and the tag goes away under 10%. Only for a player who owns none of the three |
+| **All 3 passes** (product) | **699** | new | 847 separately, so the card says SAVE 17%. The number is worked out from the live prices, and the tag goes away under 10%. Only for a player who owns none of the three |
 | **Cash packs:** $40,000 / $130,000 / $375,000 / $800,000 / $1,800,000 | **49 / 149 / 399 / 799 / 1,699** | taken out on 18 Nov | 35 of 46 similar games sell cash. Bigger packs give 6%, 15%, 22% and 29% more for each Robux |
 | **2x Cash, 1 hour** | **25** | new | A small buy that can come back on another day. The clock runs only while playing. Hidden for owners of the 2x Cash pass |
 | **5 wheel spins** | **25** | 1 spin | One spin was worth about 4 Robux of cash |
@@ -39,7 +39,7 @@ The green "+" beside the cash opens the cash page. It is hidden while driving fa
 
 ## 3. Rules that don't change
 - Every price is read from Roblox. None is typed in the game.
-- Tags that are allowed: ONLY ONCE, N% LESS, N% more, BEST VALUE, NEW (14 days), "Ends <date>" in words, and MOST BOUGHT only after 300 real sales. All true.
+- Tags that are allowed: ONLY ONCE, SAVE N%, N% more, BEST VALUE, NEW (14 days), "Ends <date>" in words, and MOST BOUGHT only after 300 real sales. All true.
 - No countdowns, no "was" price, no "last chance", no "get it now", no "few left" that isn't true.
 - Nothing for Robux makes a car faster. No bail, escape, wait skip or paid test drive for Robux.
 - No Robux offer on anything with a random result, except the wheel's own spins, with the odds shown.

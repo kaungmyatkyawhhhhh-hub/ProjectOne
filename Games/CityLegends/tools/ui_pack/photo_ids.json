@@ -463,6 +463,78 @@
 "6c2470cb06b72b1dd89a08698dac522088690238",
 "rbxassetid://103710439298401"
 ],
+"cover.flat_blue.png": [
+"ddd8bd89974bf608ecf6ca362e745c36b983a577",
+"rbxassetid://91845532917280"
+],
+"cover.inline_black.png": [
+"55da2a0ab2ef7cef9b24e5fa9cdf96bfbcf359a0",
+"rbxassetid://114412365134581"
+],
+"cover.inline_blue.png": [
+"ead793f7f86f5ca4350ce9ea81db23b0339f7ffb",
+"rbxassetid://71590493756292"
+],
+"cover.inline_gold.png": [
+"b8445701ef63e01cbc22a459294408cf0f01bb39",
+"rbxassetid://96945568512180"
+],
+"cover.inline_green.png": [
+"ed558aedd8dc7e1a1d8a81e09830b1c55cb1e67f",
+"rbxassetid://73782145327486"
+],
+"cover.inline_orange.png": [
+"4bc3ab2611a62b5186da6469e9fff2de6e3ffe2f",
+"rbxassetid://114245799558178"
+],
+"cover.inline_silver.png": [
+"0f301a1cb48a10eaa2c82bf438b574dc4fc08298",
+"rbxassetid://94829445526592"
+],
+"cover.v_black.png": [
+"710483d31ad719eaa27b9423a5cd0765b3ccddd8",
+"rbxassetid://118288264581668"
+],
+"cover.v_blue.png": [
+"96ac3d45728e0ea5f855f9eb8833e5b6962ed850",
+"rbxassetid://98675316080291"
+],
+"cover.v_gold.png": [
+"ce0503e08cdc1722e8c08c73986510d377cab4fa",
+"rbxassetid://138427422386032"
+],
+"cover.v_orange.png": [
+"10cdf9c92ad30d4e5e0fa1268860e54c1aeddf3a",
+"rbxassetid://124275026323837"
+],
+"job.job_delivery.png": [
+"0e0b127737085590f5d7a6f472d8353fc5bbae6d",
+"rbxassetid://80785002745802"
+],
+"job.job_police.png": [
+"af6102b4f143caafd943acb64393e88f6ba5855f",
+"rbxassetid://98011042938036"
+],
+"job.job_taxi.png": [
+"e4560d616291b8c6c6f1b13f013737123132b442",
+"rbxassetid://77769673624323"
+],
+"job.job_tea.png": [
+"59840a294fde1b8df7c2506d4063f74e27feaca1",
+"rbxassetid://76624245243600"
+],
+"job.menu_garage.png": [
+"16fc40dce410a70966806b4de80d4aadf0fdf885",
+"rbxassetid://94568067290806"
+],
+"job.menu_house.png": [
+"93ffa91b692498555d66ff8bed3ffc6e46f7aabf",
+"rbxassetid://97732416986202"
+],
+"job.wheel_crate.png": [
+"7cbf480dffe07f69cb39710e4b14c1c87da57d9e",
+"rbxassetid://83447494811234"
+],
 "part.air.png": [
 "567819ebc1b6898dbb734e8e86d63cac60f0f9fa",
 "rbxassetid://137866644378613"
@@ -740,8 +812,8 @@
 "rbxassetid://82167642787350"
 ],
 "shop.cash2x.png": [
-"a9e241226adaaa2874d2f29a80e1736de3cfc7a4",
-"rbxassetid://80628354421422"
+"1a71bed9633fc9c551b0cedfca85c3eecf2e7454",
+"rbxassetid://119333285043160"
 ],
 "shop.cash_13.png": [
 "ff607a72843cefce7374927e306ff69047b32671",
@@ -764,51 +836,23 @@
 "rbxassetid://104580980287920"
 ],
 "shop.doublepay.png": [
-"ce4bfd12da76d76d21e58bf703dd5ad375c62acc",
-"rbxassetid://72735410420262"
+"d7cb106d2c2593f3bd739754426f300df45f6715",
+"rbxassetid://133849557216418"
 ],
 "shop.launch.png": [
 "95c3b780e1afcd4c324fe43ef37277bc11ee489f",
 "rbxassetid://108732740922449"
 ],
 "shop.passes3.png": [
-"d2aca0d0f4561990bdbc5f4df6df49062a1a3874",
-"rbxassetid://96506090690324"
+"4c2cc3b9e56fd78f3f15a937e3ce6170e069ee21",
+"rbxassetid://125136035158512"
 ],
 "shop.starter3.png": [
 "34fec7bdffa58302651b05904f1c9e028cdfa5e2",
 "rbxassetid://97879083865362"
 ],
 "shop.vip.png": [
-"1d0b165a630fc030b56ab90d666f29ab17bc4d32",
-"rbxassetid://75915960208577"
-],
-"job.job_tea.png": [
-"59840a294fde1b8df7c2506d4063f74e27feaca1",
-"rbxassetid://76624245243600"
-],
-"job.job_delivery.png": [
-"0e0b127737085590f5d7a6f472d8353fc5bbae6d",
-"rbxassetid://80785002745802"
-],
-"job.menu_house.png": [
-"93ffa91b692498555d66ff8bed3ffc6e46f7aabf",
-"rbxassetid://97732416986202"
-],
-"job.job_police.png": [
-"af6102b4f143caafd943acb64393e88f6ba5855f",
-"rbxassetid://98011042938036"
-],
-"job.wheel_crate.png": [
-"7cbf480dffe07f69cb39710e4b14c1c87da57d9e",
-"rbxassetid://83447494811234"
-],
-"job.menu_garage.png": [
-"16fc40dce410a70966806b4de80d4aadf0fdf885",
-"rbxassetid://94568067290806"
-],
-"job.job_taxi.png": [
-"e4560d616291b8c6c6f1b13f013737123132b442",
-"rbxassetid://77769673624323"
+"dd4df5bf9d9c898698acf8969e5451f071ba2437",
+"rbxassetid://92286692199570"
 ]
 }

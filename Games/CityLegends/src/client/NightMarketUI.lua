@@ -317,7 +317,7 @@ local function itemCard(body, slot, x, w, h)
 		o.name = def.name
 		o.why, o.warn = partWhy(offer.id)
 		o.picture = function(f, px, py, pw, ph)
-			K.partPicture(f, def.icon, px, py, pw, ph, rarity[2])
+			K.partPicture(f, if def.engine then def.id else def.icon, px, py, pw, ph, rarity[2])
 		end
 	end
 	card(body, slot, x, w, h, o)

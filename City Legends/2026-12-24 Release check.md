@@ -9,7 +9,9 @@
 - **Ways to get money for nothing** closed and tested: [[2026-12-24 Money plan - passes, products, prices]], part 7.
 - **Shop, passes, small purchases, funnels:** built and tested in Studio with test ids.
 - **All main screens** seen in Play, phone and PC size, English and most in Burmese.
-- Newest good save: **place version 2761.**
+- **The store:** an independent review found three faults; fixed and tested. Every kind of purchase sent twice was given once.
+- Newest good save: **place version 2775** (25 Dec). Don't publish 2654, 2725 or 2731.
+- **Not in the place yet (25 Dec, 02:05: the internet dropped and Studio closed the place):** the second judge's fixes, 16 scripts, and the upload of 7 photos. They are in the repo. [[2026-12-25 Polish before release - second judge, rewards, delivery]]
 
 ## Before the publish (Claude)
 - Compare every script once more, by checksum.

@@ -377,3 +377,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 48-49 (every growth step visible without holding muscle back, flat young chest, freeze-free mesh swaps, invisible caged parts).
 - 2026-12-22: roblox-3d-model-from-sheet: round 50 (hip and thigh line, closed crotch, width tables, one GPU render at a time).
 - 2026-12-22: roblox-3d-model-from-sheet: part 6, thickness first (owner: ours looked skinny next to Silver's; measure limbs against the reference, bumps not balls).
+- 2026-12-25: roblox-3d-model-from-sheet: lesson (a .glb uploaded as a Model comes in with every mesh turned 180 degrees round its own middle). Vault copy only: re-upload the plugin skill.

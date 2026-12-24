@@ -166,8 +166,8 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local col = (bigW - 2 * pad - 2 * gap) / 3
 		for i, s in
 			{
-				{ "TOP SPEED", UI.speedText(tuned.TopSpeed), tuned.TopSpeed / 290 },
-				{ UI.sprintName(), UI.sprintText(tuned.ZeroToSixty), (9 - tuned.ZeroToSixty) / 7 },
+				{ "TOP SPEED", UI.speedText(tuned.TopSpeed), UI.speedShare(tuned.TopSpeed) },
+				{ UI.sprintName(), UI.sprintText(tuned.ZeroToSixty), UI.sprintShare(tuned.ZeroToSixty) },
 				{ "HANDLING", tostring(math.floor(tuned.Handling * 100 + 0.5)), tuned.Handling },
 			} :: { { any } }
 		do
@@ -249,10 +249,19 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 			end
 		end
 	end
+	-- your car's card in view. The window still grows while it pops in, and CanvasPosition counts drawn pixels: again at every size
+	-- in the first second (25 Dec: the last row's name was cut in half)
+	local opened = os.clock()
+	local function place()
+		if os.clock() - opened < 1 then
+			scroll.CanvasPosition = Vector2.new(0, top * math.max(0.05, scroll.AbsoluteSize.X / listW))
+		end
+		load()
+	end
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(load)
-	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(load)
-	scroll.CanvasPosition = Vector2.new(0, top * math.max(0.05, scroll.AbsoluteSize.X / listW))
-	load()
+	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(place)
+	place()
 	show(first)
 	return page
 end

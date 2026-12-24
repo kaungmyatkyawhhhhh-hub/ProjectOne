@@ -65,10 +65,10 @@ pics["rbxassetid://101645256596285"] = url(logo + "Myanmar City logo.png")
 for k, f in {"rbxassetid://122970420444125": "shop_starter", "rbxassetid://126958290276708": "shop_cash2x", "rbxassetid://114753085106198": "shop_doublepay",
              "rbxassetid://85966217791168": "shop_garage", "rbxassetid://95516420518313": "starter_z33", "rbxassetid://104768746987587": "starter_g20"}.items():
     pics[k] = url(os.path.dirname(os.path.abspath(__file__)) + "/../../imports/ui_pack/" + f + ".png")
-for f in glob.glob(ART + "/shopphotos/*.png") + glob.glob(ART + "/jobphotos/*.png"):
+for f in glob.glob(ART + "/shopphotos/*.png") + glob.glob(ART + "/jobphotos/*.png") + glob.glob(ART + "/menuphotos/*.png"):
     pics["shop:" + os.path.basename(f)[:-4]] = url(f)
 # the car, part, shop and jewel photos by id (photo_ids.json), and two sheets
-kinds = {"car": "carphotos", "part": "partphotos", "shop": "shopphotos", "jewel": "jewelphotos", "job": "jobphotos"}
+kinds = {"car": "carphotos", "part": "partphotos", "shop": "shopphotos", "jewel": "jewelphotos", "job": "jobphotos", "cover": "partphotos/covers", "menu": "menuphotos"}
 for name, v in json.load(open(HERE + "/photo_ids.json")).items():
     kind, f = name.split(".", 1)
     p = os.path.join(ART, kinds.get(kind, kind), f)

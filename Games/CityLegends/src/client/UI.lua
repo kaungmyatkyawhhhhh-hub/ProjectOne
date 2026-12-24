@@ -986,7 +986,7 @@ local function buildSpeedometer()
 	local touch = UI.isTouch
 	local gauge = HudSpeedo.build(hud, touch)
 	local fuelH = if touch then 14 else 28
-	local lampH = if touch then 16 else 26
+	local lampH = if touch then 18 else 32
 	local lamps = new("Frame", {
 		Name = "Lamps",
 		AnchorPoint = Vector2.new(1, 1),
@@ -1003,8 +1003,8 @@ local function buildSpeedometer()
 			Padding = UDim.new(0, if touch then 8 else 14),
 		}),
 	})
-	local function lamp(text: string, color: Color3, order: number): any
-		return Pack.text(text, if touch then 11.5 else 19, if touch then 3.4 else 5.5, {
+	local function lamp(text: string, color: Color3, order: number, big: boolean?): any
+		return Pack.text(text, if big then (if touch then 14 else 26) elseif touch then 11.5 else 19, if big then (if touch then 4 else 7) elseif touch then 3.4 else 5.5, {
 			TextColor3 = color,
 			AutomaticSize = Enum.AutomaticSize.X,
 			Size = UDim2.fromScale(0, 1),
@@ -1017,7 +1017,7 @@ local function buildSpeedometer()
 		return Pack.icon(kind, if touch then 15 else 26, { ImageColor3 = LAMP_GREEN, LayoutOrder = order, Visible = false, Parent = lamps })
 	end
 	blinkL = blinker("left", 1)
-	engineLamp = lamp("ENGINE OFF", Theme.Danger, 2)
+	engineLamp = lamp("ENGINE OFF", Color3.fromRGB(255, 96, 88), 2, true) -- (the first thing a new driver must see)
 	parkLamp = lamp("(P)", Theme.Danger, 3)
 	tcLamp = lamp("TC OFF", Theme.Warning, 4)
 	lightsLamp = lamp("LIGHTS", LAMP_GREEN, 5)
@@ -1128,8 +1128,7 @@ local function buildWallet()
 	if touch then
 		return
 	end
-	local ctab: any = new("TextButton", { Name = "KeysButton", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, -52), Size = UDim2.fromOffset(190, 40), Parent = wallet })
-	local ctext = Pack.text("CONTROLS", 21, 6, { TextXAlignment = Enum.TextXAlignment.Left, Parent = ctab })
+	local ctab, ctext = Pack.button("tile", "CONTROLS", 19, { Name = "KeysButton", Position = UDim2.fromOffset(0, -58), Size = UDim2.fromOffset(150, 44), Parent = wallet })
 
 	local rows = {
 		{ "W / S", "Throttle  ·  brake / reverse" },
@@ -2420,6 +2419,13 @@ function UI.sprintText(zeroToSixty: number): string
 end
 function UI.sprintName(): string
 	return if speedKmh then "0-100 KM/H" else "0-60 MPH"
+end
+-- how full a car's bars are: the same on every car screen (25 Dec: one car had three different 0-60 bars)
+function UI.speedShare(mph: number): number
+	return math.clamp(mph / 298, 0.04, 1)
+end
+function UI.sprintShare(zeroToSixty: number): number
+	return math.clamp((10.5 - zeroToSixty) / 8.5, 0.04, 1)
 end
 
 function UI.setGearboxLabel(mode: string)
