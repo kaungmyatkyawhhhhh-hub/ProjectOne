@@ -128,14 +128,16 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 
 	local lit: { [string]: any } = {} -- [car id] = the gold line round its row
 	local shown = false
+	local picked: string? = nil
 	local function show(car: any)
+		picked = car.id
 		for id, l in lit do
 			l.Visible = id == car.id
 		end
 		holder:ClearAllChildren()
 		local spec, info = car.spec, car.info
 		local rare = MarketKit.RARITY[spec.Rarity or "Common"] or MarketKit.RARITY.Common
-		local big = Pack.card(MarketKit.look(rare[1]), { Name = "Big", Size = UDim2.fromScale(1, 1), Parent = holder })
+		local big = Pack.card(Pack.LOOK.grey, { Name = "Big", Size = UDim2.fromScale(1, 1), Parent = holder })
 		local pad = q(24, 12)
 		local btnH = q(88, 46)
 		local statY = bigH - pad - btnH - q(74, 42)
@@ -145,7 +147,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local look = data.Customs and data.Customs[car.id]
 		local paint = look and look.paint
 		local mid = UDim2.fromOffset(bigW / 2, top + (statY - top) * 0.52)
-		new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = rare[1]:Lerp(Pack.WHITE, 0.35), ImageTransparency = 0.25, AnchorPoint = Vector2.new(0.5, 0.5), Position = mid, Size = UDim2.fromOffset(bigW * 1.05, (statY - top) * 1.5), ZIndex = 2, Parent = big })
+		new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = rare[1]:Lerp(Pack.WHITE, 0.3), ImageTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = mid, Size = UDim2.fromOffset(bigW * 1.05, (statY - top) * 1.5), ZIndex = 2, Parent = big })
 		local vp = MarketKit.carPicture(big, car.id, pad, top, bigW - 2 * pad, statY - top, paint and Color3.fromRGB(paint[1], paint[2], paint[3]))
 		if shown then
 			Pack.hop(vp)
@@ -200,16 +202,17 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		end)
 	end
 
-	-- a card per car: its photo in its paint, class and number, name (the photos load as their row comes into view)
+	-- a card per car: its photo in its paint, class and number, name. A row is built when it comes into view (59 cars at once
+	-- are a lot for a weak phone)
 	local first = list[1]
-	local late: { { any } } = {}
-	for i, car in list do
+	local top = 0
+	local function draw(i: number, y: number)
+		local car = list[i]
 		local rare = MarketKit.RARITY[car.spec.Rarity or "Common"] or MarketKit.RARITY.Common
-		local x = edge + (i - 1) % 2 * (cardW + rowGap)
-		local y = edge + math.floor((i - 1) / 2) * (rowH + rowGap)
-		local card = Pack.card(MarketKit.look(rare[1]), { Name = car.id, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(cardW, rowH), ZIndex = 2, Parent = scroll }, "TextButton")
-		local mark = new("ImageLabel", { Name = "Picked", Visible = false, BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = Pack.PICKED, ImageTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.05, 1.2), ZIndex = 2, Parent = card })
-		new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 1.1, LineJoinMode = Enum.LineJoinMode.Miter, Parent = new("Frame", { Name = "Line", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1 / 1.05, -2 * Pack.K, 1 / 1.2, -2 * Pack.K), ZIndex = 5, Parent = mark }) })
+		local card = Pack.card(MarketKit.look(rare[1]), { Name = car.id, Position = UDim2.fromOffset(edge + (i - 1) % 2 * (cardW + rowGap), y), Size = UDim2.fromOffset(cardW, rowH), ZIndex = 2, Parent = scroll }, "TextButton")
+		local mark = new("ImageLabel", { Name = "Picked", Visible = car.id == picked, BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = Pack.PICKED, ImageTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.05, 1.2), ZIndex = 2, Parent = card })
+		local frame = new("Frame", { Name = "Line", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1 / 1.05, -2 * Pack.K, 1 / 1.2, -2 * Pack.K), ZIndex = 5, Parent = mark })
+		new("UIStroke", { Color = Pack.PICKED, Thickness = Pack.K * 1.1, LineJoinMode = Enum.LineJoinMode.Miter, Parent = frame })
 		lit[car.id] = mark
 		local nameH = q(34, 17)
 		local _, setBadge = Pack.classBadge(q(26, 13), { Position = UDim2.fromOffset(q(12, 6), q(12, 6)), ZIndex = 4, Parent = card })
@@ -220,33 +223,35 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local name = line(card, car.spec.Name, q(23, 11.5), q(10, 5), rowH - nameH - q(8, 4), { TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, -q(20, 10), 0, nameH) })
 		name.FontFace = Pack.FONT
 		shrink(name)
-		table.insert(late, { y, function()
-			local look = data.Customs and data.Customs[car.id]
-			local paint = look and look.paint
-			MarketKit.carPicture(card, car.id, q(8, 4), q(26, 13), cardW - q(16, 8), rowH - nameH - q(28, 14), paint and Color3.fromRGB(paint[1], paint[2], paint[3]))
-		end })
+		local look = data.Customs and data.Customs[car.id]
+		local paint = look and look.paint
+		MarketKit.carPicture(card, car.id, q(8, 4), q(26, 13), cardW - q(16, 8), rowH - nameH - q(28, 14), paint and Color3.fromRGB(paint[1], paint[2], paint[3]))
 		card.Activated:Connect(function()
 			Audio.click()
 			show(car)
 		end)
+	end
+	local late: { [number]: number } = {}
+	for i, car in list do
+		late[i] = edge + math.floor((i - 1) / 2) * (rowH + rowGap)
 		if car.id == data.Selected then
-			first = car
-			scroll.CanvasPosition = Vector2.new(0, math.max(0, (y + rowH / 2) * win.scale.Scale - win.h * win.scale.Scale / 2))
+			first, top = car, math.max(0, late[i] + rowH / 2 - win.h / 2)
 		end
 	end
 	local function load()
-		local k = math.max(0.1, win.scale.Scale)
-		local from = scroll.CanvasPosition.Y / k - rowH * 1.5
-		local to = from + win.h + rowH * 3
-		for i = #late, 1, -1 do
-			if late[i][1] > from and late[i][1] < to then
-				local draw = late[i][2]
-				table.remove(late, i)
-				draw()
+		local k = math.max(0.05, scroll.AbsoluteSize.X / listW) -- (CanvasPosition counts drawn pixels, the cards the drawing's)
+		local from = scroll.CanvasPosition.Y / k - rowH * 1.6
+		local to = from + win.h + rowH * 3.2
+		for i, y in late do
+			if y > from and y < to then
+				late[i] = nil
+				draw(i, y)
 			end
 		end
 	end
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(load)
+	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(load)
+	scroll.CanvasPosition = Vector2.new(0, top * math.max(0.05, scroll.AbsoluteSize.X / listW))
 	load()
 	show(first)
 	return page

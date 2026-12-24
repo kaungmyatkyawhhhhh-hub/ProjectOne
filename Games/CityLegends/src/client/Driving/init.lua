@@ -514,7 +514,7 @@ local function nitroHud(): (ScreenGui, Frame)
 		local at = Pack.scaled({ Name = "Bottle", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -352, 1, -44), Size = UDim2.fromOffset(180, 48), Parent = gui })
 		Pack.text("N2O", 20, 6, { TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, 0, 0, 26), Parent = at })
 		local _, bar = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 14), Parent = at })
-		bar.UIGradient.Color = ColorSequence.new(Color3.fromRGB(150, 220, 255), Color3.fromRGB(60, 130, 255))
+		bar.UIGradient.Color = ColorSequence.new(Color3.fromRGB(190, 214, 232), Color3.fromRGB(104, 152, 196))
 		fill = bar
 	end
 	-- (19 Nov) the phone's N2O button is in the touch layout now (UI.buildTouchControls), over GAS

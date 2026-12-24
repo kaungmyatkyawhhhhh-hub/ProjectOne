@@ -185,7 +185,7 @@ local function buildHud()
 	local function lbl(y: number, h: number, size: number, outline: number, color: Color3): TextLabel
 		return Pack.text("", size, outline, { TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), Parent = card })
 	end
-	cardTitle = lbl(0, if touch then 16 else 28, if touch then 12.5 else 22, if touch then 3.6 else 6, Color3.fromRGB(200, 205, 218))
+	cardTitle = lbl(0, if touch then 16 else 28, if touch then 12.5 else 22, if touch then 3.6 else 6, Pack.WHITE)
 	cardTime = lbl(if touch then 15 else 27, if touch then 28 else 54, if touch then 25 else 48, if touch then 5 else 9, Pack.WHITE)
 	cardSub = lbl(if touch then 44 else 82, if touch then 16 else 28, if touch then 12 else 21, if touch then 3.6 else 6, Pack.WHITE)
 	-- (2026-11-03) in a race lobby: each racer's car class badge, under the card's text

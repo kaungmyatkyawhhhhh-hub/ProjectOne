@@ -436,6 +436,9 @@ function PackKit.raise(t: any, size: number)
 		sh.BlurRadius = UDim.new(0, 0)
 		sh.Offset = UDim2.fromOffset(0, math.max(1, size * 0.09))
 		sh.Parent = t
+		t:GetPropertyChangedSignal("TextTransparency"):Connect(function() -- (words that fade take their shadow with them)
+			sh.Transparency = 1 - 0.9 * (1 - t.TextTransparency)
+		end)
 	end)
 end
 

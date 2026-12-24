@@ -249,7 +249,9 @@ local function openShop()
 			local low = cardH - TAB - 7 -- (where its button starts)
 			preview(card, it, cw - 12, low - 48)
 			local function line(words: string, y: number, h: number, size: number, props: { [string]: any })
-				local t = Pack.text(words, size, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, y), Size = UDim2.new(1, -20, 0, h), ZIndex = 5, Parent = card })
+				local t = Pack.text(words, size, 0, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, y), Size = UDim2.new(1, -20, 0, h), ZIndex = 5 })
+				t:SetAttribute("NoLang", props.Name == "Title" or nil) -- (a name is a name: the medals' "Gold %s" turned half of it Burmese)
+				t.Parent = card
 				for k, v in props do
 					t[k] = v
 				end
@@ -258,7 +260,6 @@ local function openShop()
 				end, 9)
 			end
 			line(it.name, low - 43, 20, 15.5, { Name = "Title" })
-			card.Title:SetAttribute("NoLang", true) -- (a name is a name: the medals' "Gold %s" turned half of it Burmese)
 			local price = priceOf(it)
 			local short = not owned and cash() < price
 			line(if owned then "IN YOUR COLLECTION" else UI.formatCash(price), low - 23, 18, 15, { Name = "Price", TextColor3 = if owned then GREY elseif short then Theme.SubText else Pack.MONEY })

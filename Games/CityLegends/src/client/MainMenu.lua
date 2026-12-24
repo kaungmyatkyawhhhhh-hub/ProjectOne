@@ -488,7 +488,7 @@ local function openWorldMap()
 			end
 		end
 	end
-	local icons: { { b: ImageButton, s: TravelSpots.Spot } } = {}
+	local icons: { { b: ImageButton, s: TravelSpots.Spot, f: Focus } } = {}
 	local you = Pack.icon("up", q(38, 22), { Name = "You", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 25, Parent = layer })
 	local youTag = text("You are here", q(20, 11.5), q(6, 3.2), { Name = "YouTag", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(200, 120), q(26, 15)), ZIndex = 25, Parent = layer })
 
@@ -574,14 +574,14 @@ local function openWorldMap()
 		b.ZIndex = 21
 		b.Sign.ZIndex = 22
 		-- (keyboard and gamepad move between the signs too)
-		focusable(b, function()
+		local f = focusable(b, function()
 			fillCard(s)
 		end, function(on: boolean)
 			b.ZIndex = if on then 23 else 21
 			b.Sign.ZIndex = b.ZIndex + 1
 			tween(b, 0.1, { Size = UDim2.fromOffset(iconSize * (if on then 1.3 else 1), iconSize * (if on then 1.3 else 1)) })
 		end)
-		table.insert(icons, { b = b, s = s })
+		table.insert(icons, { b = b, s = s, f = f })
 	end
 
 	local function redraw()
@@ -603,8 +603,21 @@ local function openWorldMap()
 		local p = here()
 		local onYou = put(you, p)
 		you.Visible = onYou
-		youTag.Visible = onYou
-		youTag.Position = you.Position + UDim2.fromOffset(0, q(18, 11))
+		-- (24 Dec) under your arrow, or over it when a sign lies there, or not at all: never on a sign
+		local yx, yy, tall = you.Position.X.Offset, you.Position.Y.Offset, q(26, 15)
+		local function free(y: number): boolean
+			for _, it in icons do
+				local at = it.b.Position
+				if it.b.Visible and math.abs(at.X.Offset - yx) < q(66, 38) + iconSize / 2 and math.abs(at.Y.Offset - y) < (tall + iconSize) / 2 then
+					return false
+				end
+			end
+			return true
+		end
+		local under, over = yy + q(18, 11) + tall / 2, yy - q(18, 11) - tall / 2
+		local tagY = if free(under) then under elseif free(over) then over else nil
+		youTag.Visible = onYou and tagY ~= nil
+		youTag.Position = UDim2.fromOffset(yx, (tagY or under) - tall / 2)
 		local look = workspace.CurrentCamera.CFrame.LookVector
 		local model = Driving.getModel()
 		if model and model.PrimaryPart then
@@ -643,7 +656,13 @@ local function openWorldMap()
 		end
 	end)
 	local dragging: Vector2? = nil
+	local from: Vector2?, far = nil, 0
 	Pack.drag(pane, function(p: Vector2, first: boolean)
+		if first then
+			from, far = p, 0
+		elseif from then
+			far = math.max(far, (p - from).Magnitude)
+		end
 		if dragging and not first then
 			local d = (p - dragging) / (w.scale.Scale * scale)
 			cx -= d.X
@@ -653,6 +672,24 @@ local function openWorldMap()
 		dragging = if first or dragging then p else nil
 	end, function()
 		dragging = nil
+		-- (24 Dec) phones: the signs are 29 px, a finger needs 44: a tap beside one takes the nearest sign within 23 px
+		if PHONE and from and far < 8 then
+			local k = w.scale.Scale
+			local at = (from - pane.AbsolutePosition) / k
+			local best: any, bestD = nil, 23 / k
+			for _, it in icons do
+				local d = (Vector2.new(it.b.Position.X.Offset, it.b.Position.Y.Offset) - at).Magnitude
+				if it.b.Visible and d < bestD then
+					best, bestD = it, d
+				end
+			end
+			if best then
+				setFocus(best.f, true)
+				selectSound()
+				best.f.activate()
+			end
+		end
+		from = nil
 	end)
 	table.insert(conns, UserInputService.InputChanged:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseWheel then
@@ -674,7 +711,7 @@ local function openWorldMap()
 		scale = math.clamp(pinch * by, Minimap.fitScale(paneW), maxScale)
 		redraw()
 	end)
-	local side = q(64, 42)
+	local side = q(64, 46)
 	for k, name in { "+", "-", "me" } do
 		local b = Pack.button("dark", if k == 3 then "" else name, q(44, 25), { Name = "Zoom" .. k, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 8), 0, q(16, 8) + (k - 1) * (side + q(10, 6))), Size = UDim2.fromOffset(side, side), ZIndex = 41, Parent = pane })
 		if k == 3 then
@@ -694,7 +731,7 @@ local function openWorldMap()
 	local fw = q(150, 74)
 	for k, f in { { "venue", "Places" }, { "race", "Races" }, { "job", "Jobs" } } do
 		local key = f[1]
-		local b, word = Pack.button("pick", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 42)), ZIndex = 41, Parent = pane })
+		local b, word = Pack.button("pick", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 46)), ZIndex = 41, Parent = pane })
 		press(b, function()
 			show[key] = not show[key]
 			Pack.paint(b, if show[key] then "pick" else "dark")

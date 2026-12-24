@@ -59,7 +59,7 @@ return {
         s = open(p, encoding="utf-8", newline="").read()
         nl = "\r\n" if "\r\n" in s else "\n"
         rows = ['\t["%s"] = "%s",' % (icon, store["part.%s.png" % key][1]) for icon, key in sorted(json.load(open(m)).items()) if "part.%s.png" % key in store]
-        s, n = re.subn(r"PartArt\.Photo\b[^\n]*?= \{.*?\}", lambda _: "PartArt.Photo = {" + nl + nl.join(rows) + nl + "}", s, 1, re.S)
+        s, n = re.subn(r"\tPhoto = \{.*?\}", lambda _: "\tPhoto = {" + nl + nl.join("\t" + r for r in rows) + nl + "\t}", s, count=1, flags=re.S)
         assert n == 1, "no PartArt.Photo table"
         open(p, "w", encoding="utf-8", newline="").write(s)
         print(len(rows), "part photos")
