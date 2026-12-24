@@ -41,7 +41,7 @@ local files = { "1_more.luau", "2_daily.luau", "3_items.luau", "4_shop.luau", "5
 for _, order in { files, { files[7], files[6], files[5], files[4], files[3], files[2], files[1] } } do
 	local game, new = tree()
 	local out = run(game, new, "0_modules.luau")
-	check(out:find("^wrote 9"), out)
+	check(out:find("^wrote 11"), out)
 	check(run(game, new, "0_modules.luau") == out, "modules: a second run gives the same")
 	for _, f in order do
 		local r = run(game, new, f)
@@ -55,6 +55,10 @@ for _, order in { files, { files[7], files[6], files[5], files[4], files[3], fil
 		r = run(game, new, "9_music.luau")
 		check(r:find("^patched"), "9_music.luau: " .. r)
 		check(run(game, new, "9_music.luau"):find("^NOTHING WRITTEN"), "9_music.luau: a second run stops")
+		r = run(game, new, "10_rest.luau")
+		check(r:find("^patched"), "10_rest.luau: " .. r)
+		check(run(game, new, "10_rest.luau"):find("^NOTHING WRITTEN"), "10_rest.luau: a second run stops")
+		if process.args[2] then for _, n in { "AdventClient", "ActiveBoostsClient", "LeaderboardClient", "JoystickClient", "EmoteClient" } do fs.writeFile(process.args[2] .. "/" .. n .. ".luau", game.StarterPlayer.StarterPlayerScripts[n].Source) end end
 	end
 	if process.args[2] then
 		for n, path in { GlowUI = "Config", GlowStore = "UI", Glow = "UI", SideMenu = "UI", TopBar = "UI", RightColumn = "UI" } do fs.writeFile(process.args[2] .. "/" .. n .. ".luau", game.ReplicatedStorage.Shared[path][n].Source) end

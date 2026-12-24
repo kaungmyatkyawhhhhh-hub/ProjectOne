@@ -3,7 +3,7 @@
 -- One layout, 844x390 (phone px); a PC shows the same one 1.4x in the middle. Drawings: Art/UIKit/icons_24dec. Pictures: Config/IconArt.
 -- Switches: Config/GlowUI IconMore, IconDaily, IconItems, IconShop, IconXmas, IconWalk, and Tilt3D. In Studio: workspace attribute TestIconMore = true ...
 -- IconSkin = the bright look (coloured cards in one dark window; drawings and numbers: Art/UIKit/pack_tricks_24dec). Off = the look of v4841, to the pixel.
--- EVERY card, button, tab, title, window, pill and the growth card is drawn here, for all screens: change the look in this file only.
+-- EVERY card, button, tab, title, window, pill and the growth card is drawn here, for all screens: the look itself (colours, plates) is in IconMenus.Paint: change it there, nowhere else.
 local TweenService = game:GetService("TweenService")
 local Shared = script.Parent.Parent
 local GlowUI = require(Shared.Config.GlowUI)
@@ -19,10 +19,7 @@ local M = {}
 M.W, M.H = 844, 390
 M.Big = 1.4 -- a PC
 M.Touch = 59 -- the smallest tap area: 44 real px on the smallest phone (667 x 375)
-M.Color = { Red = Color3.fromHex("#FF5A4A"), Blue = Color3.fromHex("#4AA3FF"), Purple = Color3.fromHex("#A878FF"), Gold = Color3.fromHex("#FFC23D"),
-	Orange = Color3.fromHex("#FF8A3A"), Green = Color3.fromHex("#3DDC97"), Coin = Color3.fromHex("#FFD84A"), Warm = Color3.fromHex("#FFB35C"), Sky = Color3.fromHex("#8FD0FF"),
-	White = Color3.new(1, 1, 1), Quiet = Color3.fromHex("#C3C8D2") }
-M.Rays, M.Dots = true, true -- (bright look) light rays in a card, dots on the window: false = without
+M.Color = require(script.Paint).Color
 function M.On(screen: string): boolean return GlowUI.On(if screen == "Tilt" then "Tilt3D" else "Icon" .. screen) end
 
 -- where the 844x390 stage goes on this screen (all in Glow.Root's units). A notch makes it a little smaller, so nothing sits under it
@@ -34,49 +31,10 @@ end
 function M.Skin(): boolean return M.On("Skin") end
 
 ------------------------------------------------------------------ the bright look's plates (no strokes: a picture's edge stays smooth when the window tilts)
+local Paint = require(script.Paint)
+Paint.Use(Glow.New)
 local BLACK, BROWN = Color3.fromHex("#0D0F14"), Color3.fromHex("#2A0A00")
-local function seq(...): ColorSequence -- colour, or { at, colour }
-	local list, points = { ... }, {}
-	for i, c in ipairs(list) do table.insert(points, if type(c) == "table" then ColorSequenceKeypoint.new(c[1], c[2]) else ColorSequenceKeypoint.new((i - 1) / (#list - 1), c)) end
-	return ColorSequence.new(points)
-end
-local function hex(a: string, b: string): ColorSequence return seq(Color3.fromHex(a), Color3.fromHex(b)) end
-local function bright(c: Color3): ColorSequence return seq(c:Lerp(M.Color.White, 0.16), { 0.38, c }, c:Lerp(BROWN, 0.36)) end
-local function brown(c: Color3): ColorSequence return seq(c:Lerp(Color3.fromHex("#10131C"), 0.1), { 0.45, c:Lerp(Color3.fromHex("#10131C"), 0.3) }, c:Lerp(Color3.fromHex("#0A0C12"), 0.56)) end
-local function calm(c: Color3): ColorSequence return seq(c:Lerp(Color3.fromHex("#14171E"), 0.38), c:Lerp(BLACK, 0.74)) end
-local function top1(colors: ColorSequence): Color3 return colors.Keypoints[1].Value end
--- one plain rounded plate inside `parent`: left, top, right, bottom = how far in from its edges
-local function plate(parent: Instance, name: string, radius: number, l: number, t: number, r: number, b: number, color: Color3 | ColorSequence, clear: number?): ImageLabel
-	local id = IconArt.Shape.plate
-	local own = id ~= ""
-	-- (our plate has 16 empty px round it, corner 64; without its id the game's older plate stands in: corner 32, no empty edge)
-	local k = radius / (if own then 64 else 32)
-	local m = if own then 16 * k else 0
-	local item = New("ImageLabel", { Name = name, Image = if own then id else Glow.Art.solid, ScaleType = Enum.ScaleType.Slice, SliceCenter = if own then Rect.new(84, 84, 172, 172) else Rect.new(36, 36, 124, 124), SliceScale = k,
-		Position = UDim2.fromOffset(l - m, t - m), Size = UDim2.new(1, 2 * m - l - r, 1, 2 * m - t - b), ImageTransparency = clear or 0 }, parent)
-	if typeof(color) == "ColorSequence" then New("UIGradient", { Rotation = 90, Color = color }, item) else item.ImageColor3 = color end
-	return item
-end
--- outline, colour, light line on top, lip at the bottom, shadow. spec: r, line, fill, light 0-1, down (shadow), lip { height, colour }
-local function box(parent: Instance, spec): ImageLabel
-	local r, e, lip = spec.r, spec.line, spec.lip and spec.lip[1] or 0
-	if spec.down then plate(parent, "Shadow", r, 0, spec.down, 0, -spec.down, INK, spec.dim or 0.5) end
-	plate(parent, "Ink", r, 0, 0, 0, 0, INK)
-	local inner = math.max(r - e, 2)
-	if spec.lip then plate(parent, "Lip", inner, e, e, e, e, spec.lip[2]) end
-	if spec.light then plate(parent, "Light", inner, e, e, e, e + lip, top1(spec.fill):Lerp(M.Color.White, spec.light)) end
-	return plate(parent, "Fill", inner, e, e + (if spec.light then 2 else 0), e, e + lip, spec.fill)
-end
--- light rays from behind the icon at cx, cy (the card is w x h; only the shape counts, so any unit does)
-local function rays(parent: Instance, e: number, r: number, w: number, h: number, cx: number, cy: number)
-	local id = IconArt.Shape.rays
-	if not M.Rays or id == "" then return end
-	local far = math.max(cx, w - cx, cy, h - cy)
-	local k = 512 / far -- (the picture is 1024 x 1024, its middle is the light)
-	local item = New("ImageLabel", { Name = "Rays", Image = id, ImageTransparency = 0.83, ImageRectOffset = Vector2.new(512 - cx * k, 512 - cy * k), ImageRectSize = Vector2.new(w * k, h * k),
-		Position = UDim2.fromOffset(e, e + 2), Size = UDim2.new(1, -2 * e, 1, -2 * e - 2) }, parent)
-	New("UICorner", { CornerRadius = UDim.new(0, math.max(r - e, 2)) }, item)
-end
+local seq, hex, bright, brown, calm, plate, box, rays, cross = Paint.Seq, Paint.Hex, Paint.Bright, Paint.Brown, Paint.Calm, Paint.Plate1, Paint.Box, Paint.RaysAt, Paint.Cross
 -- the whole card: look { calm = done or waiting, brown = the quieter orange of the growth card, picked, at = { cx, cy }, w, h, k = size of its outline }
 local function paint(face: Instance, color: Color3, w: number, h: number, look)
 	local k = look.k or 1
@@ -243,7 +201,7 @@ function M.OldFrame(modal, name: string)
 	group:GetPropertyChangedSignal("Size"):Connect(fit)
 	panel:GetPropertyChangedSignal("Size"):Connect(fit)
 	fit()
-	box(frame, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 })
+	Paint.Window(frame)
 	local color = M.Color[name]
 	local head = New("Frame", { Name = "Band", Size = UDim2.fromScale(1, 1) }, band)
 	box(head, { r = 13, line = 3.5, fill = seq(color:Lerp(M.Color.White, 0.42), { 0.45, color }, color:Lerp(BROWN, 0.22)) })
@@ -315,11 +273,7 @@ function M.Tint(face: GuiObject, color: Color3, k: number?, w: number, h: number
 	return Glow.Piece(face, "ring", k or 0.8, { ImageColor3 = color, ImageTransparency = 0.05 })
 end
 -- a button's face in the bright look
-local FACE = { green = { "#6BFAA9", "#17B45C", "#0A6E35", 0.56 }, red = { "#FF8A7E", "#E0303F", "#8C1322", 0.56 }, glass = { "#3A404E", "#1A1D26", "#08090C", 0.3 }, off = { "#59627A", "#3A4256", "#262C3A", 0.22 } }
-function M.Plate(face: Instance, art: string, h: number)
-	local f = FACE[art] or FACE.glass
-	box(face, { r = math.min(h * 0.3, 12.4), line = 3.5, fill = hex(f[1], f[2]), light = f[4], lip = { math.min(5, h * 0.12), Color3.fromHex(f[3]) }, down = 3, dim = 0.55 })
-end
+M.Plate = Paint.Plate
 -- art: green (do it now), red, glass (quiet), off (does nothing)
 function M.Button(parent: Instance, name: string, art: string, text: string, size: number, x: number, y: number, w: number, h: number, fn: (() -> ())?): (GuiObject, TextLabel)
 	local b, face = M.Tap(parent, name, x, y, w, h, if art == "off" then nil else fn)
@@ -382,22 +336,13 @@ local WORD = { Best = 2.42, Auras = 3.17, Boosts = 3.7, Packs = 3.3, Bag = 2.12,
 local function wordOf(text: string): number return WORD[text] or #text * 0.62 end
 -- a tab is as wide as its word: 4 px stay free on both sides
 local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 46 + wordOf(text) * 15 end
--- the thick white cross on the X button: two bars with a dark edge (plates, so it stays smooth when the window tilts)
-local function cross(face: Instance)
-	for _, p in ipairs({ { 34, 14, INK, 6.5 }, { 27, 7.5, M.Color.White, 3.4 } }) do
-		for _, turn in ipairs({ 45, -45 }) do
-			local bar = New("Frame", { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), Size = UDim2.fromOffset(p[1], p[2]), Rotation = turn }, face)
-			plate(bar, "Bar", p[4], 0, 0, 0, 0, p[3])
-		end
-	end
-end
 -- the bright look: the dark window behind everything, the title on its coloured band, the tabs, what you have (coins), X
 -- spec as in M.Window, and: color = the band's name in M.Color, have() -> "251K" (yours, beside the tabs)
 local function brightTop(stage: Frame, screen, k: number, left: number, spec, api)
 	local color = M.Color[spec.color or "Orange"]
 	local window = New("Frame", { Name = "Window", Position = UDim2.fromOffset(10, 34), Size = UDim2.fromOffset(826, 350) }, stage)
-	box(window, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 })
-	if M.Dots and IconArt.Shape.dots ~= "" then
+	Paint.Window(window)
+	if Paint.Dots and IconArt.Shape.dots ~= "" then
 		New("ImageLabel", { Name = "Dots", Image = IconArt.Shape.dots, ImageTransparency = 0.92, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(15, 15), Position = UDim2.fromOffset(8, 10), Size = UDim2.fromOffset(810, 330) }, window)
 	end
 	-- (Roblox's own buttons are top left: on a phone the band starts after them, and gives room to the tabs: no room for the word = the picture alone)
@@ -415,13 +360,7 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 	local word = w - 68 >= 62
 	if not word then x, w = first - 70, 62 end
 	local band = New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w, 56) }, stage)
-	box(band, { r = 13, line = 4, fill = seq(color:Lerp(M.Color.White, 0.42), { 0.45, color }, color:Lerp(BROWN, 0.22)) })
-	if word then -- two streaks of light
-		local shine = plate(band, "Shine", 9, 4, 4, 4, 4, M.Color.White, 0.65)
-		local points = {}
-		for _, p in ipairs({ { 0, 1 }, { 0.66, 1 }, { 0.661, 0 }, { 0.77, 0 }, { 0.771, 1 }, { 0.81, 1 }, { 0.811, 0 }, { 0.855, 0 }, { 0.856, 1 }, { 1, 1 } }) do table.insert(points, NumberSequenceKeypoint.new(p[1], p[2])) end
-		New("UIGradient", { Rotation = 16, Transparency = NumberSequence.new(points) }, shine)
-	end
+	Paint.Band(band, color, word)
 	M.Icon(stage, spec.art, x + (if word then 2 else 4), 1, 54, { Name = "TitleIcon" })
 	if word then M.Text(stage, spec.title, 32, x + 60, 11, w - 68, nil, LEFT, { Name = "Title" }) end
 	local on, tx = spec.tabs and spec.tab(), first
@@ -430,7 +369,7 @@ local function brightTop(stage: Frame, screen, k: number, left: number, spec, ap
 		local tw = tabWidth(tab.text, spec.small) * thin
 		local y, th = if spec.small then 3 elseif on == id then 7 else 10, if spec.small then 52 elseif on == id then 44 else 40
 		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() api.click() spec.pick(id) end)
-		if on == id then box(face, { r = 13, line = 3.5, fill = hex("#FFFFFF", "#E3E8F2"), lip = { 4, Color3.fromHex("#B9C2D3") }, down = 3, dim = 0.55 }) else box(face, { r = 13, line = 3, fill = hex("#66738F", "#3D475C"), light = 0.35 }) end
+		Paint.Tab(face, on == id)
 		local color1, clear = if on == id then Color3.fromHex("#12151C") else nil, { TextStrokeTransparency = if on == id then 1 else 0.35 }
 		if spec.small then
 			M.Icon(face, tab.art, tw / 2 - 16.5, -1, 33)

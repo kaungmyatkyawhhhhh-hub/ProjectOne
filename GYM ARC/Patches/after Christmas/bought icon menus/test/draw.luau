@@ -94,7 +94,7 @@ local UI = { Icon3D = setmetatable({}, { __index = function(_, k) return "old:" 
 
 -------------------------------------------------------------- the scripts' tree
 local function node(name, parent, value, file)
-	local n = { Name = name, Parent = parent, value = value, file = file }
+	local n = { Name = name, Parent = parent, value = value, file = file, WaitForChild = function(self, k) return self[k] end }
 	if parent then parent[name] = n end
 	return n
 end
@@ -108,7 +108,7 @@ for n, v in { Layout = Layout, Kit = Kit, Pieces = Pieces, UIBus = UIBus, TopBar
 node("Glow", ui, nil, at .. "/Glow.luau")
 node("GlowStore", ui, nil, at .. "/GlowStore.luau")
 local menus = node("IconMenus", ui, nil, MODULES .. "/IconMenus.luau")
-for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
+for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop", "Paint" } do node(n, menus, nil, MODULES .. "/IconMenus/" .. n .. ".luau") end
 node("ClientData", Shared, { Get = function() return saved end })
 node("Guides", cfg, { Tours = { { id = "TourA", gui = "TourGui", tab = "Two" } } })
 services.ReplicatedStorage.Shared = Shared
@@ -332,16 +332,26 @@ end
 do
 	local modal, tab, n = modalOf("Advent"), "Calendar", 3
 	local function state(d) return if d <= 24 - n then "claimed" else "ready" end
+	local got = nil
 	req(menus.Xmas).Start({ modal = modal, days = 24, prize = "Frost Titan!", inviteCanes = 25, canes = function() return 12450 end, tab = function() return tab end, openTab = function(id) tab = id hear("tab " .. id) end, state = function(d) return state(d) end,
-		left = function() return "In 23h 45m" end, open = function(d) hear("open" .. d) end, openAll = function() hear("all") end, how = function() hear("how") end, invite = function() hear("invite") end })
+		left = function() return "In 23h 45m" end, now = function() return "" end, format = Kit.Format, seen = function() end, use = function(id) hear("use " .. id) end,
+		prizes = function() return { { id = "FrostTitan", name = "Frost Titan", image = "rbxassetid://art", perk = "+9% EXP", price = 750, color = "#7FD4FF", state = "worn" }, { id = "Fairy", name = "Fairy Lights Aura", image = "rbxassetid://art", perk = "+15% EXP & Coins", price = 800, color = "#FFB03C", state = "save" } } end,
+		climb = function() return { { id = "Board", step = 1, name = "Blizzard Board", image = "rbxassetid://art", perk = "+10% Coins", price = 400, color = "#9FE3FF", state = "mine" }, { id = "Aura", step = 2, name = "Blizzard Aura", image = "rbxassetid://art", perk = "+25% EXP & Coins", price = 1500, color = "#7FD4FF", state = "ready" }, { id = "Crown", step = 3, name = "Blizzard Crown", image = "rbxassetid://art", perk = "+15% Everything", price = 50000, color = "#F2B51F", state = "save" } } end,
+		packs = function() return { { key = "A", canes = 150, price = 49, buy = function() hear("buy A") end }, { key = "B", canes = 500, price = 149, more = 10, buy = function() hear("buy B") end }, { key = "C", canes = 1600, price = 399, more = 30, buy = function() hear("buy C") end } } end,
+		pass = function() return { mine = false, price = 399, buy = function() hear("buy pass") end } end, gift = function() hear("gift") end,
+		present = { price = 100, got = function() return got end, seen = function() end, open = function() hear("openpresent") end, list = { { rarity = "Common", art = "coins", text = "3,000 coins", chance = "40%" }, { rarity = "Common", art = "shaker", text = "3x Protein Shake", chance = "25%" }, { rarity = "Rare", art = "beast", text = "Beast Formula", chance = "18%" },
+			{ rarity = "Rare", art = "dna", text = "1 DNA", chance = "10%" }, { rarity = "Epic", art = "serum", text = "Titan Serum", chance = "5%" }, { rarity = "Legendary", art = "tub", text = "Pump Supplement + 10K coins", chance = "2%" } } },
+		open = function(d) hear("open" .. d) end, openAll = function() hear("all") end, how = function() hear("how") end, invite = function() hear("invite") end })
 	shoot("xmas", modal)
 	tapAll("xmas", modal, { Day22 = "open22", OpenAll = "all", Main = "open24", How = "how", Invite = "invite", TabRewards = "tab Rewards", Close = "closed" }, function() tab = "Calendar" end)
-	tab = "Rewards"
-	modal.close() modal.open()
-	say(modal.root.Visible == true and modal.gui:FindFirstChild("Stage", true) == nil, "Prizes does not show the old window")
+	for t, want in { Rewards = { UseX = nil, TakeOffFrostTitan = "use FrostTitan", GetFairy = "use Fairy", BuyA = "buy A", BuyC = "buy C", BuyPass = "buy pass", Gift = "gift" }, Climb = { WearBoard = "use Board", GetAura = "use Aura", GetCrown = "use Crown" }, Present = { Main = "openpresent" } } do
+		tab = t
+		shoot("xmas_" .. t:lower(), modal)
+		tapAll("xmas_" .. t, modal, want, function() tab = t end)
+	end
+	tab, got = "Present", { rarity = "Legendary", art = "tub", text = "Pump Supplement + 10K coins" }
+	shoot("xmas_won", modal)
 	tab = "Calendar"
-	modal.close() modal.open()
-	say(modal.root.Visible == false and modal.gui:FindFirstChild("Stage", true) ~= nil, "Days does not come back")
 	local was = state
 	function state(d) return if d < 10 then "claimed" elseif d < 11 then "ready" else "locked" end
 	shoot("xmas_early", modal)
