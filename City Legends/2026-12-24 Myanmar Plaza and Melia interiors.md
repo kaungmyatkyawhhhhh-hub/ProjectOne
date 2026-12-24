@@ -6,7 +6,7 @@ created: 2026-12-24
 
 Owner, 28 Nov: "the myanmar plaza , melia , sedona interiors are inaccurate rn" + "also dont mess up with outdated pics". Sedona, Novotel and The Central were done on 29 Nov. This was the last paused landmark job.
 
-**State: STATE_LINE**
+**State: both interiors are placed in Studio (24 Dec, 09:31). The first round is in saved version 2654; the final round (new meshes, banners, colours) was placed after it and is saved by the main session together with its car fixes. Do not publish 2654: it was saved while PlayerData still named the test store (`CityLegends_test`). Checked in Edit only: nobody has walked through it in Play yet.**
 
 ## Photos used (all dated by the upload day of the video)
 | Place | Video | Date | What it shows |
@@ -66,11 +66,25 @@ The frames stay on this PC only (`Games/CityLegends/build/landmarks/interiors_20
 - The Market restaurant, pool and gym are upstairs: not part of this job.
 
 ## Pictures
-PICTURES
+Mall, from the 3rd floor, before and after:
+![[2026-12-24 Myanmar Plaza - from 3F before (Studio).jpg]]
+![[2026-12-24 Myanmar Plaza - from 3F after (Studio).jpg]]
+Mall, from the 1st floor, before and after:
+![[2026-12-24 Myanmar Plaza - from 1F before (Studio).jpg]]
+![[2026-12-24 Myanmar Plaza - from 1F after (Studio).jpg]]
+Mall, the fair on the ground floor:
+![[2026-12-24 Myanmar Plaza - ground floor after (Studio).jpg]]
+Melia, from the door, before and after:
+![[2026-12-24 Melia lobby - from the door before (Studio).jpg]]
+![[2026-12-24 Melia lobby - from the door after (Studio).jpg]]
+Melia, lifts and door wall / parasol wall / bar:
+![[2026-12-24 Melia lobby - lifts and door wall after (Studio).jpg]]
+![[2026-12-24 Melia lobby - parasol wall after (Studio).jpg]]
+![[2026-12-24 Melia lobby - bar after (Studio).jpg]]
 
 ## How it was made (for the next session)
 - `tools/yangon/city/mc_int2026.py` = the new geometry and look table; `mc3d.py` calls it when `MC_INT26` is on (default). `mc_int26_patch.py geo` builds the mall twice (old / new) and keeps only the difference, removes flicker, `mc_int26_bake.py` (Blender 3.6) bakes soft shadows into the corner colours and renders previews, `mc_int26_patch.py write` makes `mc1_int26_<n>.glb` + `.json`. Always `YANGON_SCALE=1to1`. Never a full re-export (it runs out of memory and would bring the old corner sign back).
-- Studio: `tools/yangon/MCInteriors2026.luau` (`variants`, `check`, `meshes`, `collide`, `lights`, `texts`, `look`, `refresh` (the lobby alone), `undo`, `clean`). Models: 109307629698756, 104813444166963, 95969316776296, 80579437253780, 136693269990731; the final new meshes (all 30, for `refresh`): HALL_ID.
+- Studio: `tools/yangon/MCInteriors2026.luau` (`variants`, `check`, `meshes`, `collide`, `lights`, `texts`, `look`, `refresh` (all 30 new meshes), `banners`, `undo`, `clean`). Models: 109307629698756, 104813444166963, 95969316776296, 80579437253780, 136693269990731; the final new meshes (all 30, for `refresh`): 77049807111599, 98889673776593, 121594278747005.
 - Our own surface pictures: `tools/yangon/materials/interior_textures.py` (granite, marble, oak) and `interior_signs.py` (shop bands, ribbons).
 - 82,000 triangles in 30 new meshes; 35 old meshes removed.
 - **Trap:** `mc1_corner.glb` names carry the OLD box, but the meshes are re-centred: read where they stand from Studio (`STANDS` in the patch script).
@@ -79,4 +93,7 @@ PICTURES
 - **Trap: sun through the roof.** The hall's roof is a glass dome, so sunlight came through the new ceiling onto the fair. A thin disc above the ceiling (`SunStop`) stops it.
 - **Trap: a picture check misses slits.** 18 preview angles showed no hole, a close-up in Studio did. Ray test now: 540,000 rays from 9 points in the lobby, 47 escaped through the east wall before the fix, 0 after.
 - Roblox's Fabric material draws dark ribs over any colour: cloth here is SmoothPlastic.
-- **A second pair of eyes paid off.** A fresh reviewer, given only the photos and our shots, found what I had stopped seeing: vases twice too fat, the glass lamp too thin with its pole showing, blank blue screens, a thin garden, exit signs over the shop names, wood too dark, missing banners. All fixed. Do this before the first save next time.
+- **A second pair of eyes paid off.** A fresh reviewer, given only the photos and our shots, found what I had stopped seeing: vases twice too fat, the glass lamp too thin with its pole showing, blank blue screens, a thin garden, exit signs over the shop names, wood too dark, missing banners. All changed; the reviewer has not seen the new round. Do this before the first save next time.
+- **Trap: paving over the floor in a screenshot.** With Studio's own camera far away (another job had it at x 40000), terrain is drawn coarse and covers the floors. Measure before moving anything: highest terrain 41.00 (mall) and 38.19 (lobby), floor 43.36. A second shot from the same place was clean.
+- **Trap: the shared pack asset 133014134133489.** Another job's upload replaced mine within seconds. The final round did not need it: every new mesh copied its look from the mesh it replaced.
+- **Trap: test store name.** Read `PlayerData.storeName` in its own step before a save, never in the same step as the save.

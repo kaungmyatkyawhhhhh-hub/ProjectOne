@@ -50,8 +50,8 @@ local TINT = {
 		FAB = Color3.fromRGB(182, 166, 146),
 		OAK = Color3.fromRGB(238, 206, 166),
 		GRA = Color3.fromRGB(196, 186, 172),
-		MBL = Color3.fromRGB(180, 164, 138),
-		AMR = Color3.fromRGB(134, 86, 34),
+		MBL = Color3.fromRGB(174, 157, 130),
+		AMR = Color3.fromRGB(134, 121, 90), -- pale gold glass rods; Neon turns anything stronger lemon or orange
 		LWM = Color3.fromRGB(178, 140, 84),
 		TVL = Color3.fromRGB(34, 62, 74),
 	},
@@ -251,6 +251,9 @@ local function tint(d: BasePart)
 	local set = if d.Position.Z > MELIA_Z then TINT.hall else TINT.mall
 	if set[d.Name] then
 		d.Color = set[d.Name]
+		if d.Name == "AMR" then
+			d.Transparency = 0.3
+		end
 	elseif PICTURES[d.Name] then
 		d.Color = PICTURE_TINT
 	end
