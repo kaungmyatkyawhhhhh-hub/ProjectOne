@@ -13,6 +13,7 @@
 	PackKit.badge(parent, size, props)      the tilted red number: returns the frame and set(n)
 	PackKit.classBadge(height, props)       the car class letter + number: returns the frame and set(letter, number)
 	PackKit.bar(props, k)                   an outlined bar with a gold fill: returns the frame and the fill
+	PackKit.card(look, props, class?)       a coloured card with rays (PackKit.LOOK); class "TextButton" makes it pressable
 	PackKit.scaled(props, own?, px?)        a frame that grows with the screen: size, content AND the offsets of its Position are
 	                                        drawing px (844 x 390 / 1600 x 900); own = an extra scale, px = real px added to Y
 	PackKit.window(props, title, onClose)   the shop's window: dots, title band, red X; returns { frame, page, x, title, w, h }
@@ -75,7 +76,7 @@ local PIECE: { [string]: { any } } = {
 	badge = { 440, 136, 48, 48, Rect.new(18, 18, 30, 30) },
 	x = { 492, 136, 112, 112 },
 	edge = { 608, 136, 48, 48, Rect.new(18, 18, 30, 30) },
-	vip = { 572, 256, 176, 128 },
+	vip = { 572, 256, 176, 128, Rect.new(40, 40, 136, 88) },
 	rim = { 758, 2, 256, 256 },
 	rays = { 758, 262, 248, 248 },
 }
@@ -329,6 +330,33 @@ function PackKit.classBadge(h: number, props: { [string]: any }?): (any, (string
 				chip.BackgroundColor3 = color
 			end
 		end
+end
+
+-- the shop's cards: the colour at the top, at the bottom, the rays and how see-through they are
+PackKit.LOOK = {
+	gold = { rgb(255, 215, 94), rgb(222, 128, 16), rgb(255, 255, 255), 0.8 },
+	amber = { rgb(75, 58, 29), rgb(23, 19, 13), rgb(255, 201, 63), 0.82 },
+	red = { rgb(90, 31, 38), rgb(24, 12, 16), rgb(255, 138, 138), 0.83 },
+	grey = { rgb(61, 66, 82), rgb(18, 20, 27), rgb(255, 255, 255), 0.86 },
+	blue = { rgb(29, 60, 114), rgb(12, 19, 34), rgb(134, 184, 255), 0.82 },
+	green = { rgb(28, 78, 56), rgb(10, 23, 18), rgb(134, 240, 180), 0.85 },
+	violet = { rgb(66, 40, 96), rgb(20, 13, 30), rgb(204, 160, 255), 0.84 },
+} :: { [string]: { any } }
+-- its content goes into the returned frame with ZIndex 3 or more; it may stick out over the edge (the drawn cars do)
+function PackKit.card(look: { any }, props: { [string]: any }, className: string?): any
+	local c = new(className or "Frame", { BackgroundTransparency = 1, BorderSizePixel = 0 })
+	if className == "TextButton" then
+		c.Text = ""
+		c.AutoButtonColor = false
+	end
+	local bg = new("Frame", { Name = "Bg", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), Parent = c })
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(look[1], look[2]), Parent = bg })
+	PackKit.piece("rays", nil, { ImageColor3 = look[3], ImageTransparency = look[4], Position = UDim2.fromScale(-0.4, -0.4), Size = UDim2.fromScale(1.8, 1.8), Parent = bg })
+	PackKit.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = c })
+	for key, v in props do
+		c[key] = v
+	end
+	return c
 end
 
 ---------------------------------------------------------------------
