@@ -1,8 +1,9 @@
 # Our menus with the bought icons (24 Dec 2026, drawing only)
 
-Nothing is built or uploaded. Waits for the owner's yes to `OUR MENUS with the bought icons.jpg`, and no Studio before the owner has published.
+The owner said "Yes, build it" (24 Dec) to `OUR MENUS with the bought icons.jpg`. The code is ready in `GYM ARC/Patches/after Christmas/bought icon menus/`, not in Studio; nothing is uploaded.
 
 - **Now** pictures: shots of 22 Dec (v4658). A screen with only one shot says so on the sheet.
+- **Moving 3D Shop:** `tilt/SHOP 3D TILT.mp4`. The page `tilt/SHOP 3D TILT.html` and `pack/` stay on the PC (pack pictures are not published).
 - **Example numbers:** the new drawings use made-up counts and saves.
 - **Run again:** `get_icons.py` (pack pictures by asset id, kept local in `pack/`), `draw_icons.py` (ours, `own/`), `gen.py`, `sheet.py`.
 
@@ -22,9 +23,9 @@ Nothing is built or uploaded. Waits for the owner's yes to `OUR MENUS with the b
 | Streak record, EASY/MEDIUM/HARD words, MOST BOUGHT ribbon | left out on purpose; say if one must stay |
 
 ## Icons
-Pack (by asset id, no upload): bag, dumbbell, coins, blue star (EXP), bolt, treadmill (legs day), snowy calendar house, gift pile, open chest, clock, trophy, winged star, book, screen, scroll, speaker, gear, green sack, pink flaming star (auras).
+Pack (by asset id, no upload): bag, dumbbell, coins, blue star (EXP), bolt, treadmill (legs day), snowy calendar house, gift pile, open chest, clock, trophy, winged star, book, screen, scroll, speaker, gear, pink flaming star (auras), blue diamond.
 
-**Would need an upload: 24 of ours** (`own/`). "Seen" = what fresh eyes said at 84 px with no label (an AI viewer, not a child).
+**Would need an upload: 25 of ours** (`own/`). "Seen" = what fresh eyes said at 84 px with no label (an AI viewer, not a child).
 
 | Icon | Seen | OK to upload |
 |---|---|---|
@@ -32,7 +33,8 @@ Pack (by asset id, no upload): bag, dumbbell, coins, blue star (EXP), bolt, trea
 | shaker | shaker bottle | yes |
 | meal | bowl of food with a drumstick | yes |
 | serum (Titan) | gold jug with a T | yes |
-| beast | red bottle with a burst; "could be read as alcohol" | **no, redraw first** |
+| beast (redrawn as a tub) | red bucket with a lightning bolt, a scoop, sand or popcorn; nobody saw alcohol | yes, but weak: 45 % sure |
+| trash (new) | trash can, 90 % sure | yes |
 | mix (Monster) | jar of green slime | yes |
 | pump, gains, tub (Recover) | tub with bolt / up arrow / heart | yes |
 | barbell | dumbbell | yes |
@@ -46,7 +48,7 @@ Pack (by asset id, no upload): bag, dumbbell, coins, blue star (EXP), bolt, trea
 
 `lock.png` is drawn but not used. Not drawn: single auras, skins, growth spurts (they keep our own pictures).
 
-Weak spots: the green sack for "Clean 10 trash" is really a money bag; Codes as a scroll and Stats as a book are guesses a kid may miss.
+Weak spots: Beast is read as a bucket, its name has to help; Codes as a scroll and Stats as a book are guesses a kid may miss.
 
 ## Before building
 Seller's licence not checked; each pack icon must load in a Play of GYM ARC. New short words are the owner's to approve.

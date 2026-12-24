@@ -2,6 +2,9 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 24 Dec | gui-modern | tapped every new button and called it "nothing lost"; a second reader found 9 old functions missing (what to train, next rank, Christmas without room). Start from a list of what the OLD screen does, not from the new buttons | tested what is there, not what is gone
+- 24 Dec | gui-modern | the Shop test had no aura for sale, so the fourth tab never showed and its row covered the title on a phone. Test data must fill every tab and row | test data too small
+- 24 Dec | gui-modern | wrote the tilt with the sign the wrong way round (the near side came up instead of sinking); only a test that projects the plate through the camera showed it | 3D direction by feel
 - 24 Dec | gui-modern | my whistle read as a medal and my flasks as potions to someone who had no label; show new icons small and unlabelled to fresh eyes before they go on a sheet | author sees what he meant
 - 24 Dec | gui-modern | drew HUD buttons as dark glass that looked fine big and nearly black at phone size next to Power Lifters; judge buttons small and beside a rival before showing them | judged at the wrong size
 - 24 Dec | gui-modern | called the notch fix done after one notch phone (A06); two iPhones still cut a plate. Test the widest notch too (iPhone 16 Pro) | one sample taken for all sizes

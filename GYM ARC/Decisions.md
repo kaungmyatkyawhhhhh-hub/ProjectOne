@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 24 Dec 2026 (offline, not in the game): bought icon menus and the 3D tilt (gui-modern)
+- **Decision:** the new screens only draw; the old scripts keep every rule, price and server call. One switch per screen plus `Tilt3D`. While a window turns, it also steps back a little.
+- **Reason:** each screen can go on or back alone, and nothing about money changes. Stepping back keeps the near side on the screen, so tilted and flat share one layout and no button gets smaller at rest. A phone leans 4 degrees at most, only after a tap, because a finger has no mouse to follow.
+- **Where:** `GYM ARC/Patches/after Christmas/bought icon menus/` (new: `Shared/UI/IconMenus`, `Config/IconArt`).
+- **Checked:** offline tests in its `test/` folder, and a second reader. Not checked: anything in Studio.
+- **Don't:** put a full-screen flat gui over a tilted window (flat guis always draw on top and take its taps); don't load an own icon before its id is in `IconArt.Own`.
+
 ## 24 Dec 2026 (v4812, saved, not published): lifting screen ON, plates shrink to fit (gui-modern)
 - **Decision:** Switch.Lift = true, on the coordinator's word. On a narrow shelf the plates sit closer and shrink (to 80% at most) so all you own plus the next goal fit; if they still don't, the row stops at a whole plate.
 - **Reason:** on iPhones with a wide notch the row scrolled a little to show the next goal and cut off the 5 lb plate and its name.

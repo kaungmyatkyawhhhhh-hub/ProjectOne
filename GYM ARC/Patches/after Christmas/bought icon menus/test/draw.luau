@@ -1,0 +1,483 @@
+-- lune run draw.luau <folder with the patched Glow, GlowUI, GlowStore> <out folder>: runs the real menu modules with pretend game data at four screen sizes,
+-- taps every button and writes each screen's boxes as JSON (look.py draws them and measures words and buttons)
+local fs, luau, process, roblox, serde, task = require("@lune/fs"), require("@lune/luau"), require("@lune/process"), require("@lune/roblox"), require("@lune/serde"), require("@lune/task")
+local at, out = process.args[1], process.args[2]
+local V2 = roblox.Vector2
+local fails = 0
+local function say(ok, what) if not ok then fails += 1 print("FAIL", what) end end
+
+-------------------------------------------------------------- pretend Roblox
+local signals = setmetatable({}, { __mode = "k" })
+local function signal()
+	local s = { list = {} }
+	function s:Connect(fn) table.insert(s.list, fn) return { Disconnect = function() local i = table.find(s.list, fn) if i then table.remove(s.list, i) end end } end
+	function s:Once(fn) return s:Connect(fn) end
+	function s.fire(...) for _, fn in table.clone(s.list) do fn(...) end end
+	return s
+end
+local function signalOf(item, name)
+	-- (Lune gives a new handle each time: an item is known by an attribute)
+	local id = item:GetAttribute("Id")
+	if not id then
+		id = tostring(math.random()) .. os.clock()
+		item:SetAttribute("Id", id)
+	end
+	signals[id .. name] = signals[id .. name] or signal()
+	return signals[id .. name]
+end
+for _, name in { "Activated", "MouseEnter", "MouseLeave", "InputBegan", "InputEnded" } do roblox.implementProperty("GuiObject", name, function(self) return signalOf(self, name) end) end
+roblox.implementMethod("Instance", "GetPropertyChangedSignal", function(self, name) return signalOf(self, "Changed" .. name) end)
+roblox.implementMethod("Instance", "GetAttributeChangedSignal", function(self, name) return signalOf(self, "Attr" .. name) end)
+roblox.implementProperty("GuiObject", "AbsoluteSize", function() return V2.new(0, 0) end)
+roblox.implementProperty("ScrollingFrame", "CanvasPosition", function() return V2.new(0, 0) end, function() end)
+
+local view = { size = V2.new(844, 390), left = 47, right = 47, bar = 118, barBottom = 36 }
+local Layout = { Screen = function() return view.size end, OnViewport = function() end, Dirty = function(fn) fn() end }
+local heard = {}
+local function hear(what) table.insert(heard, what) end
+local clock = 100
+local fakeTask = { defer = function(fn, ...) fn(...) end, spawn = function() end, delay = function() end, wait = function() end }
+local steps, attributes, clockStep = {}, {}, 2
+local input = { InputBegan = signal(), InputChanged = signal(), at = V2.new(0, 0), GetFocusedTextBox = function() return nil end }
+function input.GetMouseLocation() return input.at end
+local camera = roblox.Instance.new("Camera")
+local function cameraKids() return camera:GetChildren() end
+local playerGui = roblox.Instance.new("Folder")
+camera.CFrame, camera.FieldOfView = roblox.CFrame.new(10, 5, -3) * roblox.CFrame.Angles(0.2, 0.7, 0), 70
+local services = {
+	TweenService = { Create = function() return { Play = function() end } end },
+	RunService = { BindToRenderStep = function(_, name, _, fn) steps[name] = fn end, UnbindFromRenderStep = function(_, name) steps[name] = nil end, IsStudio = function() return false end, RenderStepped = signal(), Heartbeat = signal() },
+	GuiService = setmetatable({}, { __index = function(_, k)
+		if k == "TopbarInset" then return { Min = V2.new(view.bar, 0), Max = V2.new(view.size.X, view.barBottom) } end
+		if k == "GetInsetArea" then return function() return { Min = V2.new(view.left, 0), Max = V2.new(view.size.X - view.right, view.size.Y) } end end
+		if k == "ReducedMotionEnabled" then return true end
+		return nil end }),
+	TextService = { GetTextSize = function(_, text, size) return V2.new(#text * size * 0.52, size) end },
+	Players = { LocalPlayer = { UserId = 1, WaitForChild = function() return playerGui end, SetAttribute = function(_, k, v) attributes[k] = v end, CharacterAppearanceLoaded = signal(), GetAttributeChangedSignal = function() return signal() end, GetAttribute = function() return nil end } },
+	ReplicatedStorage = { Remotes = { PlayerAction = { FireServer = function(_, a, b) hear(a .. (if b and b.music then b.music else "")) end } } },
+	UserInputService = input,
+}
+local fakeGame = { GetService = function(_, n) return services[n] or {} end }
+local Audio = { PlayUI = function() end, volume = 1, VolumesChanged = { Event = signal() } }
+function Audio.GetVolumes() return Audio.volume, Audio.volume end
+function Audio.SetVolumes(v) Audio.volume = v end
+local function modalOf(name)
+	local gui = roblox.Instance.new("ScreenGui")
+	gui.Name = name
+	local root = roblox.Instance.new("Frame")
+	root.Name, root.Parent = "Root", gui
+	local m = { gui = gui, root = root, on = false }
+	function m.isOpen() return m.on end
+	function m.open() m.on = true signalOf(gui, "ChangedEnabled").fire() end
+	function m.close() m.on = false hear("closed") signalOf(gui, "ChangedEnabled").fire() end
+	return m
+end
+local lastModal
+local Kit = { UsingGamepad = function() return false end, Modal = function(cfg) lastModal = modalOf(cfg.name) return lastModal end }
+function Kit.Format(n) local s = tostring(math.floor(n)) while true do local k; s, k = s:gsub("^(%-?%d+)(%d%d%d)", "%1,%2") if k == 0 then return s end end end
+function Kit.Short(n) return if n >= 1e6 then (math.floor(n / 1e5) / 10) .. "M" elseif n >= 1e3 then (math.floor(n / 100) / 10) .. "K" else tostring(n) end
+local Pieces = { Icon = function(_, _, props)
+	local i = roblox.Instance.new("ImageLabel")
+	i.Image = "rbxassetid://robux"
+	i.BackgroundTransparency = 1
+	for k, v in props do i[k] = v end
+	return i
+end }
+local UIBus = { CoverGuis = {}, RegisterPanel = function() end, PanelOpened = function() end, InviteFriends = { Fire = function() hear("invite") end }, InQuietStart = function() return false end, HudHidden = {} }
+local TopBar = { Taps = {}, Entries = {} }
+local UI = { Icon3D = setmetatable({}, { __index = function(_, k) return "old:" .. k end }), Glyphs = {} }
+
+-------------------------------------------------------------- the scripts' tree
+local function node(name, parent, value, file)
+	local n = { Name = name, Parent = parent, value = value, file = file }
+	if parent then parent[name] = n end
+	return n
+end
+local Shared = node("Shared")
+local cfg, ui = node("Config", Shared), node("UI", Shared)
+node("Audio", Shared, Audio)
+node("UI", cfg, UI)
+node("IconArt", cfg, nil, "../modules/IconArt.luau")
+node("GlowUI", cfg, nil, at .. "/GlowUI.luau")
+for n, v in { Layout = Layout, Kit = Kit, Pieces = Pieces, UIBus = UIBus, TopBar = TopBar, Theme = { Tween = function() end, ReducedMotion = function() return true end } } do node(n, ui, v) end
+node("Glow", ui, nil, at .. "/Glow.luau")
+node("GlowStore", ui, nil, at .. "/GlowStore.luau")
+local menus = node("IconMenus", ui, nil, "../modules/IconMenus.luau")
+for _, n in { "More", "Daily", "Items", "Xmas", "Walk", "Tilt", "Shop" } do node(n, menus, nil, "../modules/IconMenus/" .. n .. ".luau") end
+services.ReplicatedStorage.Shared = Shared
+local function req(n)
+	if n.value == nil then
+		local env = { warn = function(t) say(false, t) end, script = n, require = req, game = fakeGame, task = fakeTask, workspace = { CurrentCamera = camera, GetAttribute = function() return nil end }, os = { clock = function() clock += clockStep return clock end, time = os.time } }
+		for k in { NumberRange = 1, Instance = 1, UDim2 = 1, UDim = 1, Vector2 = 1, Vector3 = 1, Color3 = 1, CFrame = 1, Enum = 1, Rect = 1, Font = 1, NumberSequence = 1, NumberSequenceKeypoint = 1, ColorSequence = 1, ColorSequenceKeypoint = 1 } do env[k] = roblox[k] end
+		env.Enum = setmetatable({ Font = {} }, { __index = roblox.Enum })
+		env.TweenInfo = { new = function() return {} end }
+		n.value = luau.load(fs.readFile(n.file), { environment = env, injectGlobals = true, debugName = n.Name })()
+	end
+	return n.value
+end
+local GlowUI = req(cfg.GlowUI)
+for _, s in { "IconMore", "IconDaily", "IconItems", "IconShop", "IconXmas", "IconWalk", "Tilt3D" } do say(GlowUI.Switch[s] == false and GlowUI.On(s) == false, s .. " is not off") end
+say(GlowUI.On("Lift") == GlowUI.Switch.Lift, "Lift switch changed")
+-- (the pictures' names travel in the id, so look.py knows which file to draw)
+local Art = req(cfg.IconArt)
+for n in Art.Own do Art.Own[n] = "rbxassetid://own_" .. n end
+local real = Art.Get
+function Art.Get(n) local id = real(n) say(id ~= nil and id ~= "", "no picture called " .. n) return if Art.Pack[n] then "rbxassetid://pack_" .. n else id end
+
+-------------------------------------------------------------- boxes
+local function boxes(gui)
+	local list = {}
+	local function walk(item, x, y, w, h, k, clip, depth, path)
+		for _, c in item:GetChildren() do
+			if not c:IsA("GuiObject") or not c.Visible then continue end
+			local s = 1
+			for _, u in c:GetChildren() do if u:IsA("UIScale") then s *= u.Scale end end
+			local p, z, a = c.Position, c.Size, c.AnchorPoint
+			local cw, ch = (w * z.X.Scale + z.X.Offset) * s, (h * z.Y.Scale + z.Y.Offset) * s
+			local cx, cy = x + w * p.X.Scale + p.X.Offset - cw * a.X, y + h * p.Y.Scale + p.Y.Offset - ch * a.Y
+			-- (a parent's scale also scales the child's place)
+			local sx, sy = (cx - x) * k + 0, (cy - y) * k + 0
+			local ax, ay = item:GetAttribute("AX") + sx, item:GetAttribute("AY") + sy
+			c:SetAttribute("AX", ax)
+			c:SetAttribute("AY", ay)
+			local row = { path = path .. "/" .. c.Name, class = c.ClassName, x = ax, y = ay, w = cw * k, h = ch * k, depth = depth, clip = clip }
+			if c:IsA("GuiButton") then row.tap = true end
+			if c:IsA("TextLabel") then
+				local lim = c:FindFirstChildOfClass("UITextSizeConstraint")
+				row.text, row.size, row.wrap = c.Text, (if lim then lim.MaxTextSize else c.TextSize) * k * s, c.TextWrapped
+				row.align, row.color, row.clear = c.TextXAlignment.Name, c.TextColor3:ToHex(), c.TextTransparency
+			elseif c:IsA("ImageLabel") and c.Image ~= "" then
+				row.image, row.color, row.clear, row.slice, row.turn = c.Image, c.ImageColor3:ToHex(), c.ImageTransparency, if c.ScaleType.Name == "Slice" then c.SliceScale * k * s else nil, c.Rotation
+			end
+			if c.BackgroundTransparency < 1 then row.back, row.backClear = c.BackgroundColor3:ToHex(), c.BackgroundTransparency end
+			table.insert(list, row)
+			local inner = clip
+			if c.ClipsDescendants then inner = { ax, ay, cw * k, ch * k } end
+			walk(c, 0, 0, cw / s, ch / s, k * s, inner, depth + 1, row.path)
+		end
+	end
+	gui:SetAttribute("AX", 0)
+	gui:SetAttribute("AY", 0)
+	walk(gui, 0, 0, view.size.X, view.size.Y, 1, nil, 0, "")
+	return list
+end
+local SIZES = { small = { 667, 375, 0, 0, 104, 36 }, phone = { 844, 390, 47, 47, 165, 36 }, wide = { 932, 430, 59, 59, 177, 36 }, tablet = { 1024, 768, 0, 0, 104, 58 }, pc = { 1366, 768, 0, 0, 104, 58 }, big = { 1920, 1080, 0, 0, 104, 58 } }
+local function shoot(name, modal, after)
+	for size, v in SIZES do
+		view = { size = V2.new(v[1], v[2]), left = v[3], right = v[4], bar = v[5], barBottom = v[6] }
+		modal.close()
+		modal.open()
+		fs.writeFile(out .. "/" .. name .. "_" .. size .. ".json", serde.encode("json", { w = v[1], h = v[2], old = modal.root.Visible, items = boxes(modal.gui) }))
+		if after and size == "small" then after() end
+	end
+end
+-- taps every button once; `want` = { button name = what must be heard }
+local function tapAll(name, modal, want, reset)
+	local names = {}
+	for _, d in modal.gui:GetDescendants() do if d:IsA("GuiButton") and d.Name ~= "Shade" and d.Name ~= "Floor" then table.insert(names, d:GetFullName()) end end
+	local seen = {}
+	for _, full in names do
+		if reset then reset() modal.close() end
+		if not modal.isOpen() then modal.open() end
+		local b
+		for _, d in modal.gui:GetDescendants() do if d:IsA("GuiButton") and d:GetFullName() == full and not seen[full] then b = d end end
+		if not b then continue end
+		heard = {}
+		local bn = b.Name -- (a tap may draw the window anew and throw this one away)
+		say(#signalOf(b, "Activated").list > 0, name .. ": " .. bn .. " does nothing")
+		signalOf(b, "Activated").fire()
+		local got = table.concat(heard, ",")
+		if want[bn] then say(got:find(want[bn], 1, true) ~= nil, name .. ": " .. bn .. " gave '" .. got .. "', not " .. want[bn]) want[bn] = nil end
+	end
+	for n in want do say(false, name .. ": no button " .. n) end
+	if reset then reset() modal.close() end
+	if not modal.isOpen() then modal.open() end
+	heard = {}
+	signalOf(modal.gui:FindFirstChild("Shade", true), "Activated").fire()
+	say(table.concat(heard, ","):find("closed") ~= nil, name .. ": a tap beside the window does not close it")
+	say(modal.gui:FindFirstChild("Floor", true) == nil or #signalOf(modal.gui:FindFirstChild("Floor", true), "Activated").list == 0, name .. ": a tap between cards does something")
+	print(name, #names .. " buttons tapped")
+end
+
+-------------------------------------------------------------- More
+do
+	local ids = { "Store", "Inventory", "Muscles", "Trainers", "Genetics", "Crew", "Stats", "Emotes" }
+	local entries, footers = {}, {}
+	for _, id in ids do table.insert(entries, { id = id, count = 0, dot = id == "Trainers", isNew = false, locked = false, hidden = false, tap = function() hear("tile " .. id) end }) end
+	table.insert(entries, { id = "Quests", placeholder = true, count = 0 })
+	for _, id in { "Home", "Players", "XPass", "Daily", "Settings", "Advent" } do
+		TopBar.Taps[id] = function() hear("pill " .. id) end
+		TopBar.Entries[id] = { count = 0, dot = id == "Daily", button = { Visible = true, GetAttribute = function() return nil end } }
+	end
+	for _, n in { "InviteFriends", "LikeReward", "Admin", "RollReady" } do
+		local f = roblox.Instance.new("Frame")
+		f.Name, f.Visible = n, n == "InviteFriends" or n == "LikeReward"
+		table.insert(footers, { frame = f })
+	end
+	local taps = { LikeReward = function() hear("free") end, Admin = function() hear("admin") end }
+	local pins = { Store = true, Inventory = true, Muscles = true }
+	local more = req(menus.More).Start({ entries = entries, footers = footers, taps = taps, look = {}, invitePercent = function() return 10 end, pinned = function(e) return pins[e.id] == true end })
+	more.open()
+	shoot("more", more.modal)
+	local want = { CardDaily = "pill Daily", CardPass = "pill XPass", CardTop = "pill Players", CardTrainers = "tile Trainers", CardGenes = "tile Genetics", CardCrew = "tile Crew", CardStats = "tile Stats",
+		CardPoses = "tile Emotes", CardCodes = "pill Home", CardSettings = "pill Settings", ["CardFree 1K"] = "free", CardSound = "SetSettings0", Main = "invite", Close = "closed" }
+	tapAll("more", more.modal, want)
+	-- the owner's Admin row and a tile nobody told the list about: both get a card
+	footers[3].frame.Visible = true
+	table.insert(entries, { id = "NewThing", count = 0, tap = function() hear("tile NewThing") end })
+	shoot("more_owner", more.modal)
+	tapAll("more_owner", more.modal, { CardAdmin = "admin", CardNewThing = "tile NewThing" })
+	-- Christmas has no room on the walking screen: it is in More; a roll is ready: Trainers opens it at once
+	TopBar.Entries.Advent.button.GetAttribute = function() return true end
+	footers[4].frame.Visible, taps.RollReady = true, function() hear("roll now") end
+	more.modal.open()
+	tapAll("more_aside", more.modal, { CardXmas = "pill Advent", CardTrainers = "roll now" })
+	-- a locked tile stays away, like in the old drawer
+	entries[5].locked = true
+	more.modal.close() more.modal.open()
+	say(more.modal.gui:FindFirstChild("CardGenes", true) == nil, "a locked tile shows")
+end
+-------------------------------------------------------------- Daily
+do
+	local modal, tab, picking = modalOf("DailyQuests"), "Rewards", false
+	local day, claimed, state = 4, false, "go"
+	local ctx = { modal = modal, close = modal.close, short = Kit.Short, left = function() return "23h 45m" end, tab = function() return tab end, pickTab = function(id) tab = id hear("tab " .. id) end,
+		days = function() local l = {} for i = 1, 7 do l[i] = { coins = ({ 100, 1000, 300, 12500, 500, 700, 125000 })[i], dna = if i == 4 or i == 7 then 1 else 0, item = ({ [2] = "beast", [4] = "mix", [5] = "tub", [7] = "serum" })[i] } end return l end,
+		state = function() return day, claimed end, streak = function() return 128 end, trainer = function() return "The Golden Apollo", "rbxassetid://trainer" end, claimLogin = function() hear("ClaimLogin") end,
+		tasks = function() local T = { { "Do 60 reps on shoulders machines", "groupReps" }, { "Clean up 10 trash or puddles", "chores" }, { "Lift 1,250,000 LB total", "liftLb" }, { "Train 4 different muscle groups", "groups" } }
+			local l = {} for i, t in T do l[i] = { text = t[1], art = Art.Task[t[2]], state = if state == "mix" then ({ "claim", "done", "go", "go" })[i] else state, share = i / 6, progress = ({ "12 / 60", "3 / 10", "850.5K / 1.2M LB", "1 / 4" })[i], coins = 1250 * i } end return l end,
+		claim = function(i) hear("Claim" .. i) end, go = function(i) hear("go" .. i) end, bonus = function() return { of = 4, done = if state == "done" then 4 else 1, taken = false, ready = state == "done", coins = 1500, dna = 1 } end,
+		claimBonus = function() hear("ClaimBonus") end, week = function() return { done = false, share = 0.4, text = "Week: 1.2M / 1.3M LB" } end, reroll = function() return { show = state ~= "done", picking = picking, free = true } end,
+		pickReroll = function() picking = not picking hear("reroll") end, key = function() return day .. tostring(claimed) .. state .. tostring(picking) end }
+	req(menus.Daily).Start(ctx)
+	shoot("daily", modal)
+	tapAll("daily", modal, { Main = "ClaimLogin", TabDaily = "tab Daily", Close = "closed" })
+	tab, claimed, day = "Rewards", true, 7
+	shoot("daily_taken", modal)
+	claimed, day = false, 7
+	shoot("daily_seven", modal)
+	tab = "Daily"
+	shoot("work", modal)
+	tapAll("work", modal, { Task1 = "go1", Task4 = "go4", NewTasks = "reroll" }, function() tab = "Daily" end)
+	picking, state, tab = false, "mix", "Daily"
+	shoot("work_ready", modal)
+	tapAll("work_ready", modal, { Main = "Claim1", Task3 = "go3" }, function() tab = "Daily" end)
+	state, tab = "done", "Daily"
+	shoot("work_done", modal)
+	tapAll("work_done", modal, { Main = "ClaimBonus" })
+	-- the real texts, shortened
+	local Short = req(menus.Daily).Short
+	for from, to in { ["Do 150 reps"] = "150 reps", ["Do 60 reps on chest machines"] = "60 chest reps", ["Do 60 leg reps"] = "60 leg reps", ["Clean up 10 trash or puddles"] = "Clean 10 trash", ["Lift 5,000 LB total"] = "Lift 5,000 LB",
+		["Train 4 different muscle groups"] = "Train 4 muscles", ["Set a new PR"] = "Lift a new best", ["Win 3 arm wrestles"] = "Win 3 arm wrestles", ["Run 1 km on the treadmill"] = "Run 1 km" } do say(Short(from) == to, from .. " -> " .. Short(from)) end
+end
+-------------------------------------------------------------- Items
+do
+	local modal, tab = modalOf("Inventory"), "Items"
+	local BOOST = { Shake = { shake = true, short = "+50% EXP", duration = "30 s" }, GymMeal = { seconds = 600, duration = "10 min", effects = { gains = 1.5 } }, TitanSerum = { seconds = 900, effects = { gains = 2.5, coins = 2, endless = 1 } },
+		StaminaSupp = { refill = 1, duration = "30 min", effects = { staminaCost = 0.65 } }, MonsterMix = { seconds = 1800, effects = { repAdd = 4, gains = 1.8 } }, BeastFormula = { seconds = 1800, effects = { repSpeed = 1.5, gains = 1.6 } } }
+	local function boost(id, n, bar) return { key = "boost:" .. id, name = "Old name " .. id, icon = "zap", count = n, main = { text = "Use", style = "Go", fn = function() hear("use " .. id) end }, chip = { text = if bar then "Unequip" else "Equip", fn = function() hear("carry " .. id) end } } end
+	local lists = { Items = { boost("Shake", 125, true), boost("GymMeal", 5), boost("TitanSerum", 1), boost("MonsterMix", 1), boost("BeastFormula", 1), boost("StaminaSupp", 2),
+		{ key = "gear:belt:3", name = "Powerlifting Belt", image = "rbxassetid://gear", equipped = true, main = { text = "Unequip", style = "Quiet", fn = function() hear("off") end }, chip = { text = "Hide", fn = function() hear("hide") end }, tip = { rows = { { label = "Leg strength", value = "+15%" } }, lines = {} } } },
+		Auras = { { key = "aura:Fire", name = "Inferno Galaxy", image = "rbxassetid://aura", glow = roblox.Color3.fromHex("#FF6A2B"), main = { text = "Equip", style = "Go", fn = function() hear("wear") end }, tip = { rows = {}, lines = { "Every rep gives 5% more EXP and coins while you own it." } } },
+			{ key = "roll", name = "Aura Roll", image = "rbxassetid://aura", main = { text = "Free roll x2", style = "Gold", fn = function() hear("roll") end }, tip = { rows = {}, lines = { "Roll for a new aura." } } } },
+		Bars = { { key = "bar:0", name = "Gym Bar", image = "rbxassetid://bar", equipped = true, main = { text = "In use", style = "Gold" }, tip = { rows = { { label = "Rep speed", value = "+5%" }, { label = "Holds up to", value = "1,250 LB" } }, lines = { "HOLDS UP TO 1,250 LB", "12,500 coins at Coach Dex, PLATES tab" } } } },
+		Ranks = { { key = "rank:1", name = "Beginner", rank = { color = "#4AA3FF" }, sub = "0 LB", equipped = true, tip = { rows = { { label = "EXP", value = "+5%" }, { label = "Coins", value = "+5%" } }, lines = {} } }, { key = "rank:secret9", name = "SECRET", sub = "??? LB", dim = true, tip = { rows = {}, lines = { "A hidden rank above the top." } } } } }
+	local empty = false
+	req(menus.Items).Start({ modal = modal, close = modal.close, tabs = { { id = "Items", text = "Items" }, { id = "Auras", text = "Auras" }, { id = "Bars", text = "Bars" }, { id = "Ranks", text = "Ranks" } }, tab = function() return tab end,
+		pickTab = function(id) tab = id hear("tab " .. id) end, locked = function(id) return false end, entries = function(id) return if empty then {} else lists[id] end, coach = function() hear("coach") end, rank = function() return "850 LB", 0.6, "Next: Intermediate at 1,000 LB" end, boost = function(id) return BOOST[id] end, icon = function() return nil end })
+	shoot("items", modal)
+	signalOf(modal.gui:FindFirstChild("boost:Shake", true), "Activated").fire()
+	tapAll("items", modal, { Main = "use", Chip = "carry", TabAuras = "tab Auras", TabBars = "tab Bars", TabRanks = "tab Ranks", Close = "closed" })
+	tab = "Items"
+	modal.close() modal.open()
+	signalOf(modal.gui:FindFirstChild("boost:Shake", true), "Activated").fire()
+	heard = {}
+	signalOf(modal.gui:FindFirstChild("Main", true), "Activated").fire()
+	say(table.concat(heard, ",") == "use Shake", "items: Use! gave " .. table.concat(heard, ","))
+	shoot("items_shake", modal)
+	for _, t in { "Auras", "Bars", "Ranks" } do tab = t shoot("items_" .. t:lower(), modal) end
+	tab, empty = "Items", true
+	shoot("items_none", modal)
+	tapAll("items_none", modal, { Main = "coach" })
+end
+-------------------------------------------------------------- Christmas
+do
+	local modal, tab, n = modalOf("Advent"), "Calendar", 3
+	local function state(d) return if d <= 24 - n then "claimed" else "ready" end
+	req(menus.Xmas).Start({ modal = modal, days = 24, prize = "Frost Titan!", inviteCanes = 25, canes = function() return 12450 end, tab = function() return tab end, openTab = function(id) tab = id hear("tab " .. id) end, state = function(d) return state(d) end,
+		left = function() return "In 23h 45m" end, open = function(d) hear("open" .. d) end, openAll = function() hear("all") end, how = function() hear("how") end, invite = function() hear("invite") end })
+	shoot("xmas", modal)
+	tapAll("xmas", modal, { Day22 = "open22", OpenAll = "all", Main = "open24", How = "how", Invite = "invite", TabRewards = "tab Rewards", Close = "closed" }, function() tab = "Calendar" end)
+	tab = "Rewards"
+	modal.close() modal.open()
+	say(modal.root.Visible == true and modal.gui:FindFirstChild("Stage", true) == nil, "Prizes does not show the old window")
+	tab = "Calendar"
+	modal.close() modal.open()
+	say(modal.root.Visible == false and modal.gui:FindFirstChild("Stage", true) ~= nil, "Days does not come back")
+	local was = state
+	function state(d) return if d < 10 then "claimed" elseif d < 11 then "ready" else "locked" end
+	shoot("xmas_early", modal)
+	tapAll("xmas_early", modal, { Day10 = "open10", Day15 = "open15" }, function() tab = "Calendar" end)
+	state = was
+end
+-------------------------------------------------------------- Shop
+do
+	local modal, tab, picked = modalOf("Store"), "Passes", nil
+	local function item(key, name, price, tabId, more) local e = { item = { key = key, name = name, text = "A line about it" }, price = price, tab = tabId, isPass = tabId == "Passes" } for k, v in more or {} do e[k] = v end return e end
+	local items = { item("VIP", "VIP", 299, "Passes"), item("Pumped", "Pumped", 39, "Passes"), item("DoubleGains", "2x EXP", 249, "Passes"), item("DoubleCoins", "2x Coins", 149, "Passes"), item("AutoLift", "Auto Lift", 249, "Passes"),
+		item("ExtraTrainer", "Extra Trainer", 199, "Passes"), item("AutoGainsPack", "Auto Gains Bundle", 399, "Passes"), item("CoinsLarge", "Big coins", 399, "Boosts"), item("CoinsSmall", "Small coins", 49, "Boosts"), item("ServerBoost", "Server Boost", 99, "Boosts"),
+		item("DnaTokenPack", "5 DNA Tokens", 199, "Boosts"), item("StarterPack", "Starter Pack", 99, "Bundles"), item("AuraFlame", "Flame Aura", 149, "Auras"), item("AuraGalaxy", "Inferno Galaxy", 299, "Auras") }
+	items[8].item.coins, items[9].item.coins = 60000, 5000
+	local SELL = { VIP = { card = "+25% coins, VIP gym" }, Pumped = { card = "+15% EXP forever" }, DoubleGains = { card = "2x EXP on every rep" }, DoubleCoins = { card = "2x coins forever" }, AutoLift = { card = "Reps for you" }, ExtraTrainer = { card = "+1 trainer slot" }, AutoGainsPack = { card = "Worth 498" } }
+	local ownedKey = "DoubleCoins"
+	local store
+	store = req(ui.GlowStore).Attach({ icons = req(menus.Shop), modal = modal, items = items, tabs = { { id = "Passes", text = "Passes" }, { id = "Auras", text = "Auras" }, { id = "Boosts", text = "Boosts" }, { id = "Bundles", text = "Bundles" } },
+		hasTab = { Passes = true, Auras = true, Boosts = true, Bundles = true }, feature = { Passes = { "VIP" } }, sell = SELL, bestSeller = "DoubleGains", tab = function() return tab end, pickTab = function(id) tab = id hear("tab " .. id) store.refresh() end,
+		picked = function() return picked end, pick = function(e) picked = e hear("page " .. (if e then e.item.key else "none")) store.refresh() end, click = function() end, buy = function(e) hear("buy " .. e.item.key) end,
+		order = function(e) return table.find(items, e) end, soldOut = function() return false end, owned = function(e) return e.item.key == ownedKey end, price = function(e) return e.price end, text = function() return "A line about it\nAnother line" end,
+		color = function() return roblox.Color3.fromHex("#FFC23D") end, art = function(i) i.Image = "rbxassetid://art" end, limited = function() return nil end, auraBonus = function() return "+5% EXP" end, coinsOf = function(i) return i.coins end, packCoins = function() return 60000 end,
+		bestCoins = function() return items[8] end, serverBoost = function() return "2x gains for the server, 15 min" end, full = function() return false end, passesKnown = function() return true end, coins = function() return "1,251,300" end, coinPrice = function() return nil end,
+		owners = function() return nil end, firstBuy = function() return nil end, gift = function() return "Gift 299" end, giftOpen = function(e) hear("gift " .. e.item.key) end, tryOn = function() end, coinBuy = function() end, skinPerk = function() return nil end, limitedLine = function() return "" end, timeLeft = function() return nil end })
+	shoot("shop", modal)
+	local bought = {}
+	for _, d in modal.gui:GetDescendants() do if d.Name == "Buy" then heard = {} signalOf(d, "Activated").fire() bought[heard[1] or ""] = true end end
+	for _, k in { "VIP", "Pumped", "DoubleGains", "AutoLift", "ExtraTrainer", "AutoGainsPack" } do say(bought["buy " .. k], "shop: no Buy for " .. k) end
+	say(not bought["buy DoubleCoins"], "shop: sells what you own")
+	tapAll("shop", modal, { Pumped = "page Pumped", Boosts = "tab Boosts", Close = "closed" }, function() tab, picked = "Passes", nil end)
+	picked, tab = nil, "Boosts"
+	shoot("shop_boosts", modal)
+	tab = "Auras"
+	shoot("shop_auras", modal)
+	tab = "Bundles"
+	shoot("shop_packs", modal)
+	picked, tab = items[1], "Passes"
+	shoot("shop_page", modal)
+	tapAll("shop_page", modal, { Back = "page none" })
+end
+-------------------------------------------------------------- the walking screen's tiles
+do
+	local Walk = req(menus.Walk)
+	local gui = roblox.Instance.new("ScreenGui")
+	for i, id in { "Store", "Muscles", "Inventory", "Menu", "TopAdvent" } do
+		local e = Walk.Tile(id, { order = i }, gui, if id == "TopAdvent" then 48 else 60)
+		for _, k in { "id", "order", "button", "label", "count", "dot", "active", "hover", "face", "isNew", "locked", "inDrawer", "paint", "paintLock", "paintBadge" } do say(e[k] ~= nil, "tile " .. id .. " has no " .. k) end
+		e.button.Position = roblox.UDim2.fromOffset(20 + (i - 1) * 90, 40)
+		e.dot = id == "Menu"
+		e.paintBadge()
+	end
+	local strip = roblox.Instance.new("TextButton")
+	strip.Name, strip.Size, strip.Position, strip.Text, strip.Parent, strip.BackgroundTransparency = "Strip", roblox.UDim2.fromOffset(268, 78), roblox.UDim2.fromOffset(500, 30), "", gui, 1
+	local title, pct, needs = roblox.Instance.new("TextLabel"), roblox.Instance.new("TextLabel"), roblox.Instance.new("TextLabel")
+	needs.Text, needs.Parent = "SHOULDERS FULL · TRAIN CHEST", strip
+	title.Text, pct.Text, title.Parent, pct.Parent = "HALL OF FAME", "100%", strip, strip
+	Walk.Strip(strip, title, pct, needs)
+	view = { size = V2.new(844, 160) }
+	fs.writeFile(out .. "/walk_phone.json", serde.encode("json", { w = 844, h = 160, items = boxes(gui) }))
+end
+-------------------------------------------------------------- the tilt
+do
+	local Tilt = req(menus.Tilt)
+	local tan = math.tan(math.rad(35))
+	-- 1. whatever the turn, nothing leaves the screen and the near side is never bigger than flat
+	local worst, small = 0, 1
+	for _, v in { { 844, 390, "Finger" }, { 667, 375, "Finger" }, { 1024, 768, "Finger" }, { 1366, 768, "Mouse" }, { 1920, 1080, "Mouse" }, { 2560, 1080, "Mouse" } } do
+		local ax, ay, most = tan * v[1] / v[2], tan, Tilt.Max[v[3]]
+		for i = -10, 10 do for j = -10, 10 do
+			local yaw, pitch = math.rad(most.X * i / 10), math.rad(most.Y * j / 10)
+			local push = Tilt.Push(yaw, pitch, ax, ay, V2.new(Tilt.Edge, Tilt.Edge))
+			for _, x in { -Tilt.Edge, 0, Tilt.Edge } do for _, y in { -Tilt.Edge, 0, Tilt.Edge } do
+				local px, py = Tilt.Point(x, y, yaw, pitch, ax, ay, push)
+				worst = math.max(worst, math.abs(px), math.abs(py))
+				if v[3] == "Finger" then small = math.min(small, 1 / (1 + push + x * ax * math.sin(yaw) + y * ay * math.sin(pitch))) end
+			end end
+		end end
+	end
+	say(worst <= Tilt.Edge + 0.002, "tilt: something leaves the screen " .. worst)
+	print(string.format("tilt: furthest point %.3f of the half screen, the far side of a phone at most %.0f%% smaller", worst, (1 - small) * 100))
+	say(math.abs(Tilt.Pop(1) - 1) < 1e-9 and math.abs(Tilt.Pop(0) - Tilt.From) < 1e-9 and Tilt.Pop(0.6) > 1, "tilt: the pop")
+	-- 2. the real loop with a pretend camera: open, turn, close
+	GlowUI.On = function(n) return n == "Tilt3D" end
+	req(ui.Theme).ReducedMotion = function() return false end
+	for _, finger in { false, true } do
+		view = { size = if finger then V2.new(844, 390) else V2.new(1366, 768), left = 0, right = 0, bar = 100, barBottom = 36 }
+		camera.ViewportSize = view.size
+		input.TouchEnabled, input.MouseEnabled, input.at = finger, not finger, V2.new(view.size.X, view.size.Y / 2)
+		local modal = modalOf("T")
+		local holder = roblox.Instance.new("Frame")
+		holder.Parent = modal.gui
+		local t = Tilt.Attach(modal, holder, function() end)
+		say(next(steps) == nil, "tilt: a loop runs with no window open")
+		clockStep = 0
+		t.start()
+		local n = 0
+		for _ in steps do n += 1 end
+		say(n == 1, "tilt: " .. n .. " loops for one window")
+		say(attributes.MenuTilted == true, "tilt: the top row is not told")
+		local function run(seconds) for _ = 1, math.floor(seconds * 60) do clock += 1 / 60 for _, fn in steps do fn(1 / 60) end end end
+		local function heightAt(side) -- the plate's height on the screen at its left (-1) or right (1) edge, 1 = the whole screen
+			local face
+			for _, c in cameraKids() do if c.Name == "MenuPlate" then face = c end end
+			local out = {}
+			for _, up in { 1, -1 } do
+				-- (the front face, seen from the camera: its own right is our left)
+				local p = camera.CFrame:PointToObjectSpace(face.CFrame:PointToWorldSpace(roblox.Vector3.new(-side * face.Size.X / 2, up * face.Size.Y / 2, -face.Size.Z / 2)))
+				table.insert(out, p.Y / -p.Z / tan)
+				say(p.Z < 0, "tilt: the plate is behind the camera")
+			end
+			return (out[1] - out[2]) / 2
+		end
+		run(0.2)
+		local mid = heightAt(1)
+		run(2)
+		if finger then
+			say(math.abs(heightAt(1) - 1) < 0.004 and math.abs(heightAt(-1) - 1) < 0.004, "tilt: a phone at rest is not flat and full size")
+			local press = { UserInputType = roblox.Enum.UserInputType.Touch, Position = roblox.Vector3.new(840, 195, 0) }
+			input.InputBegan.fire(press)
+			run(0.3)
+			print(string.format("tilt phone: opening at 0.2 s %.2f, touch on the right: left side %.3f, right side %.3f", mid, heightAt(-1), heightAt(1)))
+			say(heightAt(1) < heightAt(-1), "tilt: the touched side does not sink")
+			run(1.5)
+			say(math.abs(heightAt(1) - heightAt(-1)) < 0.004, "tilt: it stays leaning after a touch")
+			input.InputBegan.fire(press)
+			input.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.Touch, Position = roblox.Vector3.new(840, 150, 0) })
+			run(0.3)
+			say(math.abs(heightAt(1) - heightAt(-1)) < 0.004, "tilt: it leans while scrolling")
+		else
+			print(string.format("tilt mouse: opening at 0.2 s %.2f, mouse on the right: left side %.3f, right side %.3f", mid, heightAt(-1), heightAt(1)))
+			say(heightAt(1) < heightAt(-1) and heightAt(-1) <= 1.021, "tilt: the side under the mouse does not sink")
+			input.at = view.size / 2
+			run(2)
+			say(math.abs(heightAt(1) - 1) < 0.004, "tilt: not flat with the mouse in the middle")
+		end
+		t.stop(true)
+		say(holder.Parent == modal.gui and attributes.MenuTilted == nil, "tilt: the window is not put back")
+		run(0.4)
+		say(next(steps) == nil and #cameraKids() == 0, "tilt: a loop or a plate is left after closing")
+		say(#input.InputBegan.list == 0 and #input.InputChanged.list == 0, "tilt: it still listens after closing")
+	end
+	-- one tilted window opens from another: the first one's end must not bring the top row back
+	local a, b = modalOf("A"), modalOf("B")
+	local ha, hb = roblox.Instance.new("Frame"), roblox.Instance.new("Frame")
+	ha.Parent, hb.Parent = a.gui, b.gui
+	local ta, tb = Tilt.Attach(a, ha, function() end), Tilt.Attach(b, hb, function() hear("b shut") end)
+	ta.start()
+	tb.start()
+	ta.stop(true)
+	say(attributes.MenuTilted == true, "tilt: the top row comes back over the second window")
+	tb.stop(true)
+	say(attributes.MenuTilted == nil, "tilt: the top row stays away")
+	-- closed and opened again at once: the shrinking old one may not close the new one
+	local old = playerGui:GetChildren()
+	tb.start()
+	heard = {}
+	for _, g in old do signalOf(g:FindFirstChild("Shade"), "Activated").fire() end
+	say(#heard == 0, "tilt: the closing window closes the new one")
+	tb.stop()
+	ta.stop()
+	for _ = 1, 60 do clock += 1 / 60 for _, fn in steps do fn(1 / 60) end end
+	say(next(steps) == nil, "tilt: a loop is left after two windows")
+	req(ui.Theme).ReducedMotion = function() return true end
+	say(not Tilt.Wanted(), "tilt: Reduced Motion")
+end
+do local g = {} for n, id in GlowUI.Art do g[id] = n end fs.writeFile(out .. "/glow.json", serde.encode("json", g)) end
+print(if fails == 0 then "PASS" else fails .. " FAILED")
