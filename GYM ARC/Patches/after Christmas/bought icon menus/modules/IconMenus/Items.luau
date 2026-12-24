@@ -57,6 +57,7 @@ function Items.Start(ctx)
 		local props = { ImageTransparency = if entry.dim then 0.5 else 0 }
 		if art then return M.Icon(parent, art, x, y, s, props) end
 		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
+		if M.Skin() and ctx.tab() == "Bars" then return M.Icon(parent, "barbell", x, y, s, props) end -- (the old bar pictures have specks round them that show on a bright card)
 		if entry.image and entry.image ~= "" then return M.Icon(parent, entry.image, x, y, s, props) end
 		if entry.rank or string.sub(entry.key, 1, 5) == "rank:" then return M.Icon(parent, "trophy", x, y, s, props) end
 		return ctx.icon(entry, parent, { Name = "Icon", Position = UDim2.fromOffset(x + s * 0.1, y + s * 0.1), Size = UDim2.fromOffset(s * 0.8, s * 0.8) })
@@ -131,7 +132,7 @@ function Items.Start(ctx)
 			local now = chosen(entries)
 			local cols, rows = 3, math.ceil(#entries / 3)
 			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, if M.Skin() then 323 else 332), ScrollBarThickness = if rows > 2 then 5 else 0,
-				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + 12) }, stage)
+				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + (if M.Skin() then 9 else 12)) }, stage)
 			for i, entry in ipairs(entries) do
 				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
 					api.click()

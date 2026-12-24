@@ -231,9 +231,17 @@ function M.OldFrame(modal, name: string)
 	local group = panel and panel.Parent
 	if not band or not group then return end
 	band.BackgroundTransparency = 1
+	for _, name1 in ipairs({ "HudPlateFace", "HudPlateTrim" }) do -- (the old frame: its corners stick out behind the new one)
+		local old = panel:FindFirstChild(name1)
+		if old then old.Visible = false end
+	end
 	local frame = New("Frame", { Name = "Skin", Position = UDim2.fromOffset(-6, -6) }, band)
-	local function fit() frame.Size = UDim2.fromOffset(group.Size.X.Offset, group.Size.Y.Offset) end
+	local function fit() -- (the panel is a share of its group: on a phone wider than the group)
+		local g, p = group.Size, panel.Size
+		frame.Size = UDim2.fromOffset(g.X.Offset * p.X.Scale + p.X.Offset, g.Y.Offset * p.Y.Scale + p.Y.Offset)
+	end
 	group:GetPropertyChangedSignal("Size"):Connect(fit)
+	panel:GetPropertyChangedSignal("Size"):Connect(fit)
 	fit()
 	box(frame, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 })
 	local color = M.Color[name]

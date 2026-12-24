@@ -13,7 +13,7 @@ IconArt.Own = {
 	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
 -- SHAPE: three plain white shapes of ours for the bright look (Art/UIKit/icons_24dec/own/shape_*.png). "" = not uploaded yet: the game's older plate stands in, no rays, no dots.
-IconArt.Shape = { plate = "", rays = "", dots = "" }
+IconArt.Shape = { plate = "rbxassetid://71849075510664", rays = "rbxassetid://114309490114961", dots = "rbxassetid://127825922623714" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
 IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
 	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",

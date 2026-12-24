@@ -18,7 +18,7 @@ IconArt.Own = {
 	gift_red = "rbxassetid://115503819756030", gift_blue = "rbxassetid://127790606265344", gift_green = "rbxassetid://107760269443097", gift_purple = "rbxassetid://140107938364528", check = "rbxassetid://83789206087774", cane = "rbxassetid://80170013914774", auto = "rbxassetid://135485636846721", skate = "rbxassetid://137445780553201", barbell = "rbxassetid://121403343115264", dna = "rbxassetid://137008641118642", flag = "rbxassetid://121084070089569", trash = "rbxassetid://138511590147155",
 }
 -- SHAPE: three plain white shapes of ours for the bright look (Art/UIKit/icons_24dec/own/shape_*.png). "" = not uploaded yet: the game's older plate stands in, no rays, no dots.
-IconArt.Shape = { plate = "", rays = "", dots = "" }
+IconArt.Shape = { plate = "rbxassetid://71849075510664", rays = "rbxassetid://114309490114961", dots = "rbxassetid://127825922623714" }
 -- the older pictures (Config/UI Icon3D, Glyphs) that stand in for an own icon without an id
 IconArt.Old = { flame = "flame", crown = "medal", whistle = "clipboard-list", gymbag = "backpack", more = "sparkles", shaker = "cup-soda", meal = "cup-soda", serum = "zap", beast = "flame",
 	mix = "zap", tub = "heart-pulse", pump = "zap", gains = "zap", gift_red = "gift", gift_blue = "gift", gift_green = "gift", gift_purple = "gift", check = "check", cane = "gift",
@@ -277,9 +277,17 @@ function M.OldFrame(modal, name: string)
 	local group = panel and panel.Parent
 	if not band or not group then return end
 	band.BackgroundTransparency = 1
+	for _, name1 in ipairs({ "HudPlateFace", "HudPlateTrim" }) do -- (the old frame: its corners stick out behind the new one)
+		local old = panel:FindFirstChild(name1)
+		if old then old.Visible = false end
+	end
 	local frame = New("Frame", { Name = "Skin", Position = UDim2.fromOffset(-6, -6) }, band)
-	local function fit() frame.Size = UDim2.fromOffset(group.Size.X.Offset, group.Size.Y.Offset) end
+	local function fit() -- (the panel is a share of its group: on a phone wider than the group)
+		local g, p = group.Size, panel.Size
+		frame.Size = UDim2.fromOffset(g.X.Offset * p.X.Scale + p.X.Offset, g.Y.Offset * p.Y.Scale + p.Y.Offset)
+	end
 	group:GetPropertyChangedSignal("Size"):Connect(fit)
+	panel:GetPropertyChangedSignal("Size"):Connect(fit)
 	fit()
 	box(frame, { r = 17, line = 4.5, fill = hex("#333A49", "#171A22"), light = 0.25, down = 7, dim = 0.4 })
 	local color = M.Color[name]
@@ -818,6 +826,7 @@ function Items.Start(ctx)
 		local props = { ImageTransparency = if entry.dim then 0.5 else 0 }
 		if art then return M.Icon(parent, art, x, y, s, props) end
 		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
+		if M.Skin() and ctx.tab() == "Bars" then return M.Icon(parent, "barbell", x, y, s, props) end -- (the old bar pictures have specks round them that show on a bright card)
 		if entry.image and entry.image ~= "" then return M.Icon(parent, entry.image, x, y, s, props) end
 		if entry.rank or string.sub(entry.key, 1, 5) == "rank:" then return M.Icon(parent, "trophy", x, y, s, props) end
 		return ctx.icon(entry, parent, { Name = "Icon", Position = UDim2.fromOffset(x + s * 0.1, y + s * 0.1), Size = UDim2.fromOffset(s * 0.8, s * 0.8) })
@@ -892,7 +901,7 @@ function Items.Start(ctx)
 			local now = chosen(entries)
 			local cols, rows = 3, math.ceil(#entries / 3)
 			local grid = require(script.Parent.Parent.Glow).New("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(14, 56), Size = UDim2.fromOffset(534, if M.Skin() then 323 else 332), ScrollBarThickness = if rows > 2 then 5 else 0,
-				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + 12) }, stage)
+				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + (if M.Skin() then 9 else 12)) }, stage)
 			for i, entry in ipairs(entries) do
 				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
 					api.click()
@@ -1182,8 +1191,8 @@ function Shop.Card(card: GuiObject, entry, name: string, line: string, w: number
 		else
 			local first = if words then words[1] else name
 			local two = string.find(first, " ", 1, true) ~= nil and #first > 9
-			M.Text(face, first, if two then 21 else 24, 107, (if two then 8 else 22) + mid, 122, nil, nil, if two then { TextWrapped = true, Size = UDim2.fromOffset(122, 52) } else nil)
-			if words then M.Text(face, words[2], 17, 107, 55 + mid, 122)
+			M.Text(face, first, if two then 21 else 23, 108, (if two then 8 else 22) + mid, 116, nil, nil, if two then { TextWrapped = true, Size = UDim2.fromOffset(116, 52) } else nil)
+			if words then M.Text(face, words[2], 16, 108, 55 + mid, 116)
 			else M.Text(face, line, 14.5, 108, (if two then 60 else 52) + mid, 120, C.White, nil, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(120, 38) }) end
 		end
 	elseif words and words[3] then
@@ -1447,6 +1456,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	end
 	button.MouseEnter:Connect(function() entry.hover = true entry.paint() end)
 	button.MouseLeave:Connect(function() entry.hover = false entry.paint() end)
+	button.Activated:Connect(function() entry.hover = false entry.paint() end) -- (the tiles hide under the mouse: MouseLeave never comes, the ring stayed on)
 	entry.paint()
 	return entry
 end

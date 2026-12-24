@@ -50,6 +50,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	end
 	button.MouseEnter:Connect(function() entry.hover = true entry.paint() end)
 	button.MouseLeave:Connect(function() entry.hover = false entry.paint() end)
+	button.Activated:Connect(function() entry.hover = false entry.paint() end) -- (the tiles hide under the mouse: MouseLeave never comes, the ring stayed on)
 	entry.paint()
 	return entry
 end

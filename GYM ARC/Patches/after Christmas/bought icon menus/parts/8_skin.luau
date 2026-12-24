@@ -68,9 +68,9 @@ local PATCH = {
 		{ "			local sw = if ph then 268 else 474\n			local rest", "			local sw = if skin then 306 elseif ph then 268 else 474\n			local rest" },
 		{ "				local m = 8\n", "				local m = if skin then 12 else 8\n				local g, gy = if skin then 8 else g, if skin then 6 else g\n" },
 		{ "				local h = if rows <= 2 then (height - g) / 2 elseif ph then 142 else 266\n", "				local h = if rows <= 2 then (height - gy) / 2 elseif ph then 142 else 266\n" },
-		{ "UDim2.fromOffset(inner - left + 2 * m, height + 2 * m), Scroll", "UDim2.fromOffset(inner - left + 2 * m, height + (if skin then 19 else 2 * m)), Scroll" }, -- (never over the window's own edge)
+		{ "UDim2.fromOffset(inner - left + 2 * m, height + 2 * m), Scroll", "UDim2.fromOffset(inner - left + (if skin then 16 else 2 * m), height + (if skin then 19 else 2 * m)), Scroll" }, -- (never over the window's own edge)
 		{ "m + n // cols * (h + g), w, h, false", "m + n // cols * (h + gy), w, h, false" },
-		{ "UDim2.fromOffset(0, rows * (h + g) - g + 2 * m)", "UDim2.fromOffset(0, rows * (h + gy) - gy + 2 * m)" },
+		{ "UDim2.fromOffset(0, rows * (h + g) - g + 2 * m)", "UDim2.fromOffset(0, rows * (h + gy) - gy + (if skin then 19 else 2 * m))" },
 		{ "		task.defer(Glow.FadeIn, mine.root, 0.2)\n", "		task.defer(if M then M.Fade else Glow.FadeIn, mine.root, 0.2)\n" },
 	} },
 	{ S.UI.TopBar, {
