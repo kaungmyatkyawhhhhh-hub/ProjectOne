@@ -2,7 +2,7 @@
 
 What a player sees after OPEN 1 or OPEN 5: our own container lands, the car knocks from inside, it goes dark and quiet, the doors swing open, one flash in the rarity's colour, and the car stands there with its name. The better the car, the longer. SKIP always works.
 
-**State:** the code, the pictures and the container are in Studio. **The pictures below are drawings made from the real code on the PC, not Roblox screenshots.** The red car is a stand-in: in the game it is the car the player got. The light, the glow and the speed on a real phone are not checked here.
+**State (24 Dec, round 2):** the scene now plays in the real 3D world instead of a flat picture box. The new code is written and tested on the PC. It still has to go into Studio and be played. **The pictures below are drawings made from the real code, not Roblox screenshots.** The red car is a stand-in: in the game it is the car the player got. Real brightness, shadows, reflections and speed on a phone are not checked yet.
 
 Shop, prices and odds: [[2026-12-24 Night Market and crates - built]]. They did not change: the server picks and saves the car before the scene starts.
 
@@ -36,11 +36,26 @@ In Burmese:
 ![[2026-12-24 Crate opening - open 5 Burmese.jpg]]
 
 On a PC:
-![[2026-12-24 Crate opening - PC Legendary.jpg]]
 ![[2026-12-24 Crate opening - PC open 5 Hypercar.jpg]]
 
 **Low-end phones and Reduced Motion:** no scene. The last picture fades in from black in half a second.
 ![[2026-12-24 Crate opening - low-end.jpg]]
+
+## Round 2: what the first Play showed, and the fix
+
+| Fault in the game | Fix |
+|---|---|
+| The first time, the car was on the screen before the container's walls had loaded | The container starts loading when the shop window opens. The car comes only after every container piece is there. Still missing after 2 s: black, then the last picture without the container |
+| It looked flat: no real light, shadows or reflections | A closed dark room of its own at y 3800, seen only by this player: real steel, wet concrete with puddles, real lamps |
+| The maker's "SV" letters showed on the car's side | The full player car with its covers, not the light copy |
+| A thin light line on the horizon | The ground fades to black well before its edge, in front of black walls |
+| A straight shadow edge in the shop's container pictures | New picture sheet: the shadow ends before the border |
+
+**The lights:** key (warm, the only one with shadows), fill, rim, one inside the container, one out of the doors, and two headlights for a Hypercar. At most 7. All numbers are in the table `LAMPS` at the top of `CrateOpening.lua`.
+
+**What it borrows and gives back:** camera, driving controls, Lighting, sky, haze, blur and the other screens. They come back after OK, when the window closes, when the player resets, and after an error.
+
+**Changed on purpose:** on a reset the whole shop window closes, and a result the player did not see yet shows the next time the shop opens. The soft glow picture behind the container is gone.
 
 ## Shot list (seconds from the start)
 
@@ -100,23 +115,30 @@ Our own Blender model from a sheet of real container doors: 9 pieces, 2,609 tria
 - **Known faults:** the back is a plain panel with no bottom rail, and there is a thin gap along the rear edge. The scene never shows the back. Fix both before using this container anywhere else in the game.
 
 ## What it costs
-- While it runs: 18 parts and 2,717 triangles in one 3D view, plus the one car, and at most about 32 small pictures.
-- One 1024 x 1024 picture sheet (578 KB file).
-- After it: nothing keeps running.
+- While it runs: the container (2,609 triangles), the room and the ground, the one full car, at most 7 lights (one with shadows, none on low-end phones) and at most about 32 small pictures.
+- Pictures: one 1024 x 1024 sheet, three ground pictures and three for the reflections.
+- After it: nothing keeps running and nothing stays in the world.
 - Memory and frame rate on a phone: not measured.
 
 ## Checks (on the PC, without Roblox)
-- **Opening:** 2,013 checks each on phone and PC size, 0 wrong. SKIP every 0.23 s of every version, pressed twice in one frame, ends in the same picture as waiting. Closing the window at any step leaves nothing behind. A car that never loads and a missing container are covered too.
-- The checks can fail: three copies broken on purpose were all caught.
+- **Opening:** 3,036 checks each on phone and PC size, 0 wrong. SKIP every 0.23 s of every version, pressed twice in one frame, ends in the same picture as waiting. After OK, SKIP, a closed window, a reset and three forced errors the world is exactly as before. A container or car that loads late, or never, is covered too.
+- The checks can fail: eight copies broken on purpose were all caught.
+- Run them: `python tools/market/opening/runtest.py` (about a minute) and `mutate.py` (about 90 s).
 - **ODDS page:** 129 checks each on phone and PC size, 0 wrong. It always ends at full size, also after fast double taps.
 - **Chances:** `python tools/market/run.py 20000` and `200000`: 122 checks, 0 failed. It compares the shown chances with normal crates (no sure car due). A copy with a slightly crooked roll fails.
 
 ## Files
 - `src/client/`: `CrateOpening`, `CrateArt`, `CrateShopUI`, `OddsPage`, `MarketKit`, `NightMarketUI`
 - `tools/market/container/`: the Blender maker, the sheet, `CrateKit.luau` (puts the container in the place)
-- Roblox: picture sheet 100724520191596, container model 114957758118351
+- `tools/market/container/WetFloor.luau`: makes the wet ground's material, run once in Edit; `wet_floor.py` draws its pictures (our own, no photo)
+- `tools/market/opening/`: the tests of the opening
+- Roblox: picture sheet 74059688495978 (the old one was 100724520191596), container model 114957758118351, ground 113907954952266 / 129959886059421 / 134437826803837, reflections 105331256429489 / 127006218364368 / 78315596455636
 
 ## Lessons
 - Look at which way a stand-in faces. Mine stood backwards for a while, and the headlights shone from its tail.
 - Take a picture of a page after its cards have come in, not 0.2 s after the press.
 - The gate looks for the four views beside the exact file it is given.
+- A 3D picture box in a screen (ViewportFrame) has no real shadows or reflections. A big moment needs a real stage in the world, only for that player.
+- Load everything the first picture needs before the scene starts, and test the very first opening after joining, not the second.
+- Metal and wet ground mirror the sky even in a closed room. The scene needs its own dark sky with a few lamps in it.
+- Check that a broken copy fails for the right reason. One of mine was "caught" by noise in the test, while the real fault went unseen. The test is fixed.
