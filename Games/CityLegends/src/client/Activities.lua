@@ -503,6 +503,9 @@ local function finishRace()
 				-- a race against players: the place first
 				local suffix = ({ "ST", "ND", "RD" })[res.place] or "TH"
 				flashBig(res.place .. suffix .. " OF " .. res.racers, if res.place == 1 then Pack.MONEY else Color3.new(1, 1, 1), 3)
+				if (tonumber(res.classRacers) or 2) >= 2 and res.classRacers ~= res.racers then -- (the pot is shared inside each class)
+					UI.toast("Class " .. tostring(res.class) .. ": place " .. tostring(res.classPlace) .. " of " .. tostring(res.classRacers))
+				end
 				UI.popup(string.upper(res.medal) .. " · " .. fmtTime(res.time) .. (if res.friend then "  · FRIEND BONUS" else ""), res.cash, Theme.Money)
 			else
 				flashBig(string.upper(res.medal), color, 3)

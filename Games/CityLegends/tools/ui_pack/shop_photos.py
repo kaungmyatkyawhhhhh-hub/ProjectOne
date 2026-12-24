@@ -475,7 +475,7 @@ def in_blender(names, draft):
     def cash_camera():
         az, el, d = math.radians(33), math.radians(24), 21.0
         to = V((0, 0, 1.15))
-        camera(to + V((sin(az) * cos(el), -cos(az) * cos(el), sin(el))) * d, to, 85, (1500, 1200))
+        camera(to + V((sin(az) * cos(el), -cos(az) * cos(el), sin(el))) * d, to, 85, (2200, 1760))
 
     # ------------------------------------------------------------ the pictures
     def cash_4():
@@ -537,7 +537,7 @@ def in_blender(names, draft):
         for x, y in ((0.35, -2.35), (1.30, -2.15)):
             pile(2, 4, x, y, 0.40, 14)
         car_studio([(0, 0, -40)])
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1600, 900))
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def doublepay():
         car('probox', 0, 0, 40, plate_png=ART + '/plate_taxi.png', plate_at=(0.42,))
@@ -545,7 +545,7 @@ def in_blender(names, draft):
         for x, y, z in ((-1.55, -1.75, 9), (-0.95, -2.0, -8)):
             envelope(T(x, y, 0) @ R('Z', z) @ R('X', -13), 0.42, int(x * 10))
         car_studio([(0, 0, 40)])
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1600, 900))
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def taxi_sign(M):
         """TAXI on both long faces of the roof sign"""
@@ -566,14 +566,14 @@ def in_blender(names, draft):
         post(-2.55, -1.1); post(-2.75, 1.5)
         rope((-2.55, -1.1, 0.86), (-2.75, 1.5, 0.86))
         car_studio([(0, 0, -36)], rims=560)
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1700, 900))
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2100, 1110))
 
     def starter3():
         car('toyoka_ae86', 0, 0, 38, real=True, colour=(235, 236, 238))
         car('nisun_350z', -2.7, 3.1, 38, real=True, colour=(235, 120, 30))
         car('bnw_330i_g20', 2.7, 3.3, -38, real=True, colour=(40, 100, 200))
         car_studio([(0, 0, 38), (-2.7, 3.1, 38), (2.7, 3.3, -38)], 1.35)
-        camera((0, -9.5, 1.55), (0, 1.0, 0.75), 50, (1700, 950))
+        camera((0, -9.5, 1.55), (0, 1.0, 0.75), 50, (2100, 1170))
 
     def passes3():
         car('lambrini_svj', 0.1, 0, -38, ORANGE, real=True)
@@ -582,7 +582,7 @@ def in_blender(names, draft):
         for x, y, d, n, h in ((0.75, -2.3, 16, 2, 3), (1.65, -2.05, 8, 2, 4)):
             pile(n, h, x, y, 0.42, d)
         car_studio([(0, 0, -38), (-2.7, 3.4, 36), (2.9, 3.6, -36)], 1.35)
-        camera((0, -9.5, 1.7), (0, 1.0, 0.75), 50, (1700, 1000))
+        camera((0, -9.5, 1.7), (0, 1.0, 0.75), 50, (2100, 1235))
 
     def launch():
         car('nisun_r34', 0, 0, -40, (58, 30, 92), plate_png=ART + '/plate_launch.png', plate_at=(0.30, 0.40, 0.19))
@@ -590,7 +590,7 @@ def in_blender(names, draft):
             if any(n.type == 'OUTPUT_AOV' for n in m.node_tree.nodes):
                 flip(m)
         car_studio([(0, 0, -40)])
-        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (1600, 900))
+        camera((0, -7.6, 0.95), (0, 0, 0.62), 50, (2000, 1125))
 
     def flip(m):
         """metallic paint: deep purple from the front, blue-violet where it turns away"""
@@ -621,7 +621,7 @@ def in_blender(names, draft):
         P.setup(64, 40 if draft else 320)
         r.resolution_x, r.resolution_y = size
         if draft:
-            r.resolution_percentage = 60
+            r.resolution_percentage = 50
         sc.cycles.transparent_max_bounces = 24
         sc.view_layers[0].use_pass_object_index = True
         sc.use_nodes = True
@@ -657,6 +657,94 @@ def render(names, draft):
         print(n, 'ok' if q.returncode == 0 and 'SHOT ' + n in q.stdout else 'FAILED\n' + (q.stdout + q.stderr)[-1800:], *[l for l in q.stdout.splitlines() if l.startswith(('BUNDLES', 'NOTE'))], flush=True)
 
 
+MARKS = {}  # maker marks left in a photo: boxes of the raw picture (x0, y0, x1, y1 and maybe dx, dy = copy from there), painted out
+CARD = dict(cash_4=110, cash_13=110, cash_38=110, cash_80=110, cash_180=180, cash2x=190, doublepay=150, vip=190, starter3=190, passes3=266, boost=110, launch=266)
+
+
+def cut_out(n):
+    """the raw photo cut to its subject: marks painted out, the shadow fading away before the edge; premultiplied floats"""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    a = np.array(Image.open(RAW + '/%s.png' % n).convert('RGBA')).astype(np.float32) / 255
+    m = np.array(Image.open(RAW + '/%s_i1.png' % n).convert('L')) > 100
+    rgb, al = a[..., :3].copy(), a[..., 3].copy()
+    for b in MARKS.get(n, []):
+        C.fill(rgb, b)
+    ys, xs = np.nonzero(m & (al > 0.3))
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    big = max(x1 - x0, y1 - y0)
+    pad, low = round(big * 0.006) + 1, round(big * 0.020)
+    near = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    far = cv2.distanceTransform((~near).astype(np.uint8), cv2.DIST_L2, 5) / (0.055 * big)
+    H, W = al.shape
+    X = np.minimum(np.arange(W) - (x0 - pad), (x1 + pad) - 1 - np.arange(W))[None, :] / (0.030 * big)
+    Y = ((y1 + low) - 1 - np.arange(H))[:, None] / (0.018 * big)
+    f = np.clip(1 - far, 0, 1) ** 1.3 * np.clip(X, 0, 1) * np.clip(Y, 0, 1)
+    al = np.where(near, al, al * f)
+    pre = np.dstack([rgb * al[..., None], al])
+    return pre[max(0, y0 - pad):y1 + low, max(0, x0 - pad):x1 + pad], near, (x0, y0, x1, y1)
+
+
+def finish(names):
+    import cv2
+    import numpy as np
+    from PIL import Image, ImageEnhance, ImageFilter
+    os.makedirs(DEST, exist_ok=True)
+    for n in names:
+        p, _, box = cut_out(n)
+        ref = cut_out('cash_180')[0] if n.startswith('cash_') else p  # the packs keep one scale
+        k = min(1000 / max(ref.shape[:2]), 1)
+        size = (round(p.shape[1] * k), round(p.shape[0] * k))
+        p = np.dstack([np.array(Image.fromarray(np.ascontiguousarray(p[..., c]), 'F').resize(size, Image.LANCZOS)) for c in range(4)])
+        al = np.clip(p[..., 3], 0, 1); al[al < 0.008] = 0
+        rgb = np.clip(p[..., :3] / np.maximum(al, 0.008)[..., None], 0, 1)
+        # no dark or white rim: the clear pixels round the edge carry the colour next to them
+        solid = (al > 0.5).astype(np.uint8)
+        _, lab = cv2.distanceTransformWithLabels(1 - solid, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        ys, xs = np.nonzero(solid); q = np.zeros(lab.max() + 1, int); q[lab[ys, xs]] = np.arange(len(ys))
+        near = rgb[ys, xs][q[lab]]
+        rgb = np.where((al == 0)[..., None], near, rgb)
+        contrast, colour = LOOK.get(n.split('_')[0], (1.05, 1.10))
+        rgb = np.clip(0.42 + (rgb - 0.42) * contrast, 0, 1)
+        c = ImageEnhance.Color(Image.fromarray((rgb * 255).round().astype(np.uint8))).enhance(colour).filter(ImageFilter.UnsharpMask(1.0, 60, 2))
+        im = Image.merge('RGBA', (*c.split(), Image.fromarray((al * 255).round().astype(np.uint8))))
+        im.save(DEST + '/%s.png' % n, optimize=True)
+        print(n, im.size, 'raw box', box)
+
+
+LOOK = {'cash': (1.10, 1.25), 'boost': (1.08, 1.20)}  # (contrast, colour)
+
+
+def sheet():
+    """all of them on the dark card: at the size on a phone (drawn 2 x, as a phone shows it), and whole"""
+    from PIL import Image, ImageDraw
+    navy, back = (27, 34, 52), (14, 17, 24)
+    ims = {n: Image.open(DEST + '/%s.png' % n) for n in ALL if os.path.exists(DEST + '/%s.png' % n)}
+    S = Image.new('RGB', (2100, 4600), back); d = ImageDraw.Draw(S)
+    x, y, h = 16, 16, 0
+
+    def show(n, w, tall):
+        nonlocal x, y, h
+        im = ims[n]
+        s = min(w / im.width, tall / im.height)
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        cw, ch = im.width + 24, im.height + 38
+        if x + cw > 2084:
+            x, y, h = 16, y + h + 14, 0
+        d.rounded_rectangle((x, y, x + cw, y + ch), 8, fill=navy, outline=(52, 62, 86))
+        S.paste(im, (x + 12, y + 10), im)
+        d.text((x + 10, y + ch - 20), '%s  %d px' % (n, im.width), fill=(170, 178, 195))
+        x += cw + 14; h = max(h, ch)
+    for f in (1, 2):
+        for n in ims:
+            show(n, CARD[n] * f, 9999)
+        x, y, h = 16, y + h + 26, 0
+    for n in ims:
+        show(n, 9999, 9999) if ims[n].width <= 1000 else None
+    S.crop((0, 0, 2100, y + h + 16)).save(HERE + '/build/swarm/money/shop_photos_sheet.jpg', quality=92)
+
+
 if __name__ == '__main__':
     try:
         import bpy  # noqa: F401
@@ -665,5 +753,9 @@ if __name__ == '__main__':
         names = [n for n in a if n in ALL] or (ALL if 'all' in a else [])
         if sys.argv[1] == 'render':
             render(names, 'draft' in a)
+        elif sys.argv[1] == 'finish':
+            finish(names)
+        elif sys.argv[1] == 'sheet':
+            sheet()
     else:
         in_blender(*json.loads(sys.argv[sys.argv.index('--') + 1]))

@@ -141,4 +141,29 @@ for _, race in ipairs(AD.races) do
 	if call("raceFinish", 16.2).ok then paid = paid + 1 end
 end
 info("left: three hops along the route in 16 s: " .. paid .. " of 5 paid, " .. money((PD.get(p).Cash - cash) / (R.now - from) * 3600) .. " an hour through raceStart (no lobby)")
+-- the pot (24 Dec): shared inside each car class
+local function against(ids)
+	local race = AD.races[1]
+	local all = {}
+	for i, id in ipairs(ids) do
+		local q = i == 1 and p or newPlayer(900 + #players, "R" .. i)
+		cars[q] = newCar(id)
+		at(cars[q], race.ring)
+		all[i] = q
+		assert(remotes.ActivityCall.OnServerInvoke(q, "raceJoin", race.id).ok)
+	end
+	R.run(A.LobbySeconds + 0.3)
+	R.run(A.Hub.GridSeconds)
+	local place = road(race)
+	local _, len = road(race)
+	for d = 0, len, 60 do for _, q in ipairs(all) do at(cars[q], place(d), 200) end R.run(0.3) end
+	local pots = {}
+	for i, q in ipairs(all) do at(cars[q], race.checkpoints[#race.checkpoints], 50) R.run(0.3) local r = remotes.ActivityCall.OnServerInvoke(q, "raceFinish", 60) pots[i] = r.ok and r.pot or -1 end
+	return pots
+end
+local per = A.PotPerRacer
+local pots = against({ "toyoka_ae86", "toyoka_ae86" })
+check("honest", "two of one class: the whole pot and half of it", pots[1] == 2 * per and pots[2] == per, pots[1] .. " " .. pots[2])
+pots = against({ "nisun_gtr_nismo", "toyoka_ae86", "toyoka_ae86" })
+check("cheat", "a faster class takes nothing from the slower ones", pots[1] == per and pots[2] == 2 * per and pots[3] == per, table.concat(pots, " "))
 finish()

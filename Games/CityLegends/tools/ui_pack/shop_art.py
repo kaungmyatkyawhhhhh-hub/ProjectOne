@@ -9,7 +9,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-INK, MID, PALE, WARM = (30, 66, 50), (84, 124, 98), (150, 180, 152), (176, 150, 96)
+INK, MID, PALE, WARM = (22, 58, 40), (64, 110, 80), (120, 160, 126), (176, 150, 96)
 
 
 def rosette(d, x, y, R, col, w=2, n=11, k=0.32, turns=1, r0=0.0, petals=5):
@@ -38,13 +38,13 @@ def pagoda(d, x, y, h, col):
 def note(out, k=2):
     W, H = 1500 * k, 720 * k
     rng = np.random.default_rng(4)
-    im = Image.new('RGB', (W, H), (206, 216, 196))
+    im = Image.new('RGB', (W, H), (196, 208, 182))
     d = ImageDraw.Draw(im)
     m = 46 * k
     # the soft colour under the print: green to a little warm and back
     x = np.linspace(0, 1, W)[None, :, None]; y = np.linspace(0, 1, H)[:, None, None]
-    g = np.array((168, 194, 166)) * (1 - np.exp(-((x - 0.72) / 0.20) ** 2)) + np.array((198, 190, 146)) * np.exp(-((x - 0.72) / 0.20) ** 2)
-    g = g + (np.array((150, 184, 158)) - g) * np.exp(-((x - 0.2) / 0.22) ** 2) * (0.6 + 0.4 * np.sin(y * 9))
+    g = np.array((138, 176, 140)) * (1 - np.exp(-((x - 0.72) / 0.20) ** 2)) + np.array((184, 180, 128)) * np.exp(-((x - 0.72) / 0.20) ** 2)
+    g = g + (np.array((112, 162, 128)) - g) * np.exp(-((x - 0.2) / 0.22) ** 2) * (0.6 + 0.4 * np.sin(y * 9))
     tint = Image.fromarray(np.clip(np.broadcast_to(g, (H, W, 3)), 0, 255).astype(np.uint8))
     mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).rectangle((m, m, W - m, H - m), fill=235)
     im.paste(tint, (0, 0), mask)
@@ -52,7 +52,7 @@ def note(out, k=2):
     for j in range(-6, 96):
         p = [(X, m + (j + 0.5) * (H - 2 * m) / 90 + 9 * k * math.sin(X / (62 * k) + j * 0.22) + 5 * k * math.sin(X / (23 * k) - j * 0.13)) for X in range(m, W - m + 1, 6 * k)]
         p = [(a, min(max(b, m), H - m)) for a, b in p]
-        d.line(p, fill=PALE if j % 3 else (158, 176, 138), width=k)
+        d.line(p, fill=PALE if j % 3 else (134, 160, 118), width=k)
     # the frame: a woven band
     fw = 58 * k
     for ph in range(6):
