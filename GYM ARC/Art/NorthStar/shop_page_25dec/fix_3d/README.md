@@ -11,7 +11,7 @@ In the game since v4927 (saved, not published), with menus' window. Menus looked
 - Red bits at the hands (found by menus in Play): the `NSB_Vortex` swirls of the worn aura, `Workspace.AuraLocal.NorthStarBig`. The new page does not build them.
 
 **Where else**
-- Players who wear it: no fault found in the code: own face, dragon on the shoulders, it circles only while they lift (as designed).
+- Players who wear it: no fault found in the code: own face, dragon at rest on the shoulders. On v4928 it stays there during reps too: nothing calls `NorthStarBig.FireRep` since the calmer lift of 15 Dec, on purpose (seen by menus on the flat bench; `TestDragon = "rep:1"` still makes it rise and circle).
 - Stand in the gym: also no face, always. It wakes its dragon every 8 to 10 s. Hands are inside gloves. Not fixed here: it needs a head from the game that can show a face, tried in Studio.
 
 **Files**
@@ -26,5 +26,4 @@ In the game since v4927 (saved, not published), with menus' window. Menus looked
 **Check** (bodies 0, 1, 6, 12, 25 x no, tall, wide hat; 60 moments each; boxes, not pixels)
 - Old page: face covered in 31 of 60 moments, up to 79 of 81 points; dragon's head cut off in 28.
 - New picture: dragon alone and dragon + fists: 12 of 12 clean on bodies 1 to 25; body 0 has 1 of 81 points at the cheek's rim touched now and then (a bulb's box corner), allowed. Fists on the hands, all in view above the name strip: 9 of 9 on bodies 1, 12, 25; fists alone too.
-- Not seen yet: the worn dragon circling during a lift on v4927.
 - Small difference from the drawing: the camera is turned 12 degrees, so the star shows a little to the right of the head instead of right behind it.
