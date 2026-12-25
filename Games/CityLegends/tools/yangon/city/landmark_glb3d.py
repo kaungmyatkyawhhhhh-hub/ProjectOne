@@ -67,7 +67,7 @@ GROUPS = {
     "WAT": ("Glass", (64, 170, 210), 0.25, 0.1, False, False),      # pool water
     "EAV": ("SmoothPlastic", (70, 64, 48), 0.0, 0.0, False, True),  # Sedona dark eaves / fascias (57,59,64)
     "TER": ("SmoothPlastic", (138, 96, 67), 0.0, 0.0, False, True),  # Sedona roofs: mauve-brown from the street, terracotta from above
-    "SED": ("SmoothPlastic", (249, 250, 250), 0.0, 0.0, False, True),  # Sedona white walls: matte, cool white
+    "SED": ("SmoothPlastic", (209, 210, 210), 0.0, 0.0, False, True),  # Sedona white walls: matte, cool white (x0.84, 26 Dec: 249 burnt out in the low sun of the start hour)
     "SEW": ("Glass", (95, 111, 97), 0.0, 0.12, False, True),  # Sedona glass: green-teal, not blue (68,85,90 overcast)
     "CRT": ("SmoothPlastic", (56, 120, 92), 0.0, 0.0, False, False),  # tennis court
     "CRM": ("SmoothPlastic", (255, 238, 200), 0.0, 0.0, False, True),  # Inya Wing warm cream cladding (230,219,197 in sun)
