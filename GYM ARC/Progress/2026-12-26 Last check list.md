@@ -1,6 +1,20 @@
 # Last check list, step 7 (onboarding)
 
-## RESULT, 26 Dec: v5024 is READY
+## RESULT, 26 Dec: v5026 is READY
+v5026 = v5024 + two small window fixes from menus (`Patches/2026-12-26 agency on a flat phone/patch_2_smallest_phone.luau`, `Patches/2026-12-26 shop words on a big PC/patch.luau`; both have UNDO inside). Never publish v5022, v5023 or v5025: Studio saved them with the test switch ON.
+
+| Checked in Play | Before | v5026 |
+|---|---|---|
+| **Trainer Agency on 568x320** (true size) | chances hidden | all four pools show every chance, 12 px; names whole |
+| Agency on 640x360, 667x375, A06, iPhone 14, 1024x768, 1366x768, 1920x1080 | fine | all 8 Rookie chances still there |
+| **Shop on 1920x1080** | small words and prices in big cards | big and whole: four pages to the end, the DNA chances page, one item page |
+| Shop on 1366x768 | same fault, smaller | four pages fine; also right after changing the size with the Shop open |
+| Shop on the small PC and the A06 | fine | four pages, same look |
+| Short Doctor, new player, A06 | - | 115 of 119 machines answer, 4 busy, 0 dead; 0 script errors; 4 FAIL lines are the measurement (3 words that are whole on screen, the trainer key read before it was set) |
+
+After Christmas: Trainer Agency on 1920x1080, the chance sits half above its small grey pill, and the words under X3 and AUTO are small. On the small PC window, the title touches the coins when a player has 6 digits.
+
+### Before that: v5024
 v5024 = v5021, no game script changed, only checked further (owner's side: "Yes, check first"). v5022 and v5023 were saved by Studio during that check with the test switch ON: never publish those.
 
 | Checked in addition | Result |
