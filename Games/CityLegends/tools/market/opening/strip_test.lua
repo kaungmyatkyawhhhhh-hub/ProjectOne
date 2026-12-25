@@ -252,7 +252,7 @@ return function(R, T)
 		local tag = low and "low-end" or "calm"
 		for _, wait in ipairs({ 0, 1.5, 5 }) do
 			T0.car = wait
-			win = T.start("Mythic", low, true)
+			win = T.start("Mythic", low and 3 or 1, true)
 			check(T.button("SKIP") ~= nil and T.button("OK") == nil, tag .. ": the end at once")
 			local boxAt = till(function() return stage():FindFirstChild("Walls") ~= nil and not glass():FindFirstChild("Cover").Visible end, 3)
 			local upAt = till(wordsUp, 9)
