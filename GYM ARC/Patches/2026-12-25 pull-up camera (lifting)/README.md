@@ -1,6 +1,6 @@
 # Pull-up bar: "0" instead of "BW", and the camera inside the body (25 Dec 2026)
 
-Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, not published). `OwnBodyCameraClient` is not. 26 Dec: the camera cause is found, fix ready offline, see section 3.**
+Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, not published). `OwnBodyCameraClient` is not. 26 Dec: the camera cause is found, fixed in v5020, see section 3.**
 
 ## 1. "0" at the top: fixed in v4997
 - Played on temporary data: new player first and second visit "BW", size 13 "BW", a 5 plate "5 LB", Undo back to "BW", bench "45 LB".
@@ -18,7 +18,10 @@ Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, n
 - `trace.luau` records the two rules during the repeat.
 - `OwnBodyCameraClient` hides the fault whatever the cause. Install it only if the fault comes back without a helper. (Onboarding repeated it with a real growth and no helper: good, so 0 of 10 since the first Play.)
 
-## 3. Camera pulled in to 4 studs: cause found (onboarding, 26 Dec, v5018), fix ready, not in the game
+## 3. Camera pulled in to 4 studs: cause found (onboarding, 26 Dec, v5018), fixed in v5020
+- **Played by onboarding:** 12 of 12 tries pass (zoom 8.0 or more, bar 5.5 studs or more away), camera pointed before E, sizes 0, 13 and 25, main and Members bar, phone and PC. Six directions: 0, 15, 90, 180, 270, 345. All 12 pull-up machines have a `Bar`.
+- **Not played yet (after the publish, FreshPlayer is off until then):** the other directions, the Pro and VIP bars, and whether the turn shows as a short jump at the start.
+- `Art/LiftCamera/LiftView.luau` in the vault is still the text from before this patch; `turn_test.luau` needs it that way.
 - **Cause:** when you look along the bar, the bar's own `Post` stands 3.9 studs behind you. Roblox's camera zooms in to stay in front of it (5.9 to 4.0) and the bar fills the screen. 10 of 12 directions are fine.
 - **Fix, one script: `ReplicatedStorage.Shared.LiftView`.** Get on while looking within 25 degrees of the bar: the camera turns once to 45 degrees off it (near side first; the other side or end when a wall is there), same tilt, same zoom. After that it is the player's own. Applies to every machine with the pull-up pose, axis read from its `Bar` part.
 - **What stays:** a player who turns the camera along the bar while hanging still gets the close view (owner, 10 Dec: no camera system).
