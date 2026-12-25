@@ -17,6 +17,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
+local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Store = require(script.Parent:WaitForChild("Store")) -- (2x Cash / Premium on jobs; never on races or duels)
 
