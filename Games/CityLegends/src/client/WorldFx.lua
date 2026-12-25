@@ -278,11 +278,15 @@ function WorldFx.setFacadeNight(p: Instance)
 	if not p:IsA("BasePart") then
 		return
 	end
-	p.Transparency = if lampsLit then 0 else 1
+	-- (26 Dec) the shop signs carry the tag too: seen all day (attribute Glow), the lit boxes shine at night
+	local sign = p:GetAttribute("Glow")
+	if not sign then
+		p.Transparency = if lampsLit then 0 else 1
+	end
 	for _, sa in p:GetChildren() do
 		if sa:IsA("SurfaceAppearance") then
 			pcall(function()
-				(sa :: any).EmissiveStrength = if lampsLit then FACADE_GLOW else 0
+				(sa :: any).EmissiveStrength = if lampsLit then sign or FACADE_GLOW else 0
 			end)
 		end
 	end

@@ -51,6 +51,7 @@ local function build()
 	at = p
 	emitter("Sparks", {
 		Texture = STREAK, Orientation = Enum.ParticleOrientation.VelocityParallel, EmissionDirection = Enum.NormalId.Front,
+		Rotation = NumberRange.new(90), -- (the streak picture stands upright: a quarter turn lays it along the flight)
 		Lifetime = NumberRange.new(0.18, 0.55), Speed = NumberRange.new(16, 46), SpreadAngle = Vector2.new(50, 50),
 		Acceleration = Vector3.new(0, -75, 0), Drag = 1.6, Size = seq(0, 0.3, 0.6, 0.22, 1, 0), Transparency = seq(0, 0, 0.7, 0.1, 1, 1),
 		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 214)), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 190, 90)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 96, 24)) }),

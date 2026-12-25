@@ -11,11 +11,16 @@
 		S.undo()                     takes every sign out again
 ]]
 local TEXTURES = { -- atlas number -> image
-	"rbxassetid://0", -- shop_signs_1.png
-	"rbxassetid://0", -- shop_signs_2.png
+	"rbxassetid://102476395444963", -- shop_signs_1.png
+	"rbxassetid://124979144120311", -- shop_signs_2.png
 }
+local GLOWS = { -- which of them are lit boxes at night (shop_signs_glow.py)
+	"rbxassetid://0", -- shop_signs_glow_1.png
+	"rbxassetid://0", -- shop_signs_glow_2.png
+}
+local GLOW = 0.9 -- how bright at night (WorldFx.setFacadeNight reads the attribute)
 local MESHES = 284
-local FIDELITY = Enum.RenderFidelity.Automatic -- if far signs lose their corners: Precise
+local FIDELITY = Enum.RenderFidelity.Precise -- (Automatic dropped the thin quads of the road lines: 26 Dec)
 
 local S = {}
 
@@ -80,6 +85,13 @@ function S.place(model: Instance): string
 				if not ok then
 					refused += 1
 				end
+				local sa = Instance.new("SurfaceAppearance") :: any
+				sa.ColorMap = TEXTURES[atlas]
+				sa.EmissiveMaskContent = Content.fromUri(GLOWS[atlas])
+				sa.EmissiveStrength = 0
+				sa.Parent = q
+				q:SetAttribute("Glow", GLOW)
+				q:AddTag("FacadeNight")
 				local old = folder:FindFirstChild(q.Name)
 				if old then
 					old:Destroy()
