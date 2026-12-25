@@ -286,3 +286,256 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 26 Dec | gui-modern | on small cards I hid the roll chance "because there is no room", so phones showed no odds since v4874 (found by onboarding) | a small screen may drop pictures and room, never a price or a chance; if it does not fit, change the layout
 - 26 Dec, lifting: my first tests of the new first minute only played the good path, so five planted faults in the clean-up (keys still bound, Ned left behind) passed as ALL OK. For everything a script starts, also test: get off, switch off in the middle, someone else takes it.
 - 26 Dec | gui-modern | two sessions built the same thing at once: lifting and I both took Space and E and both kept a tap, one tap would have been two reps (found by reading their README before joining) | parts that meet in one tap: write down who owns the input before building
+
+## Lines that were only on this PC
+
+- 2026-12-23 (vfx-lead) My skin test said "every part is dressed" but only checked names; a checker found it, and running the real code then showed a wrong return value. | A test must run the code it vouches for; say in its last line what it does not cover.
+- 23 Dec | body-limbs | the baker for fine skin relief worked on mirrored body axes, so bumps were lit upside down on all five parts; every picture still looked "fine". A judge found it by numbers | a baked map is only done after a test that reads the exported file and proves a bump is a bump along both directions (sw_audit/t_gate.py)
+- 23 Dec | body-limbs | the forearm was fitted to my own rough copy of the stock hand; with the real hand the wrist edge came back | fit and judge against the real part. Stock meshes can be read offline from Studio's file cache (r54/stock_Hand.npz, stock_Foot.npz)
+- 23 Dec | body-limbs | the first picture next to Silver was unfair to us: cropped arms, one wide camera stretching the outer bodies, light harsher than the game | one body per shot, centred, light measured from a real Play shot, then judge
+- 23 Dec | body-limbs | my upload list searched only my transcripts and missed 160 sheets that were in the vault's id files, and quoted an outdated live version | a complete list needs every place ids are written; have someone else count with a different tool before sending numbers
+- 23 Dec | body-limbs | the stock hand and foot looked torn in our pictures: a Roblox mesh file also carries its far-away versions in the same triangle list, and I drew all of them on top of each other | when reading a Roblox mesh offline keep only the first closed block of triangles (LOD 0), then check it is closed before judging anything against it
+- 23 Dec | body-limbs | a merge script said nothing and left most of the fixes out (a drive colon broke the folder names once, a step that expected an older file stopped it once) and the build went on with the half-merged body | after every merge look for one known final value in the result, and let the build refuse to start without it
+- 23 Dec | legends td | new board looked perfect on PC, on a phone its roof was shredded (automatic cut-down mesh) | every new hall or hero piece gets one phone picture; many small loose pieces in one mesh = RenderFidelity Precise
+- 23 Dec | legends td | a small roughness picture made the whole ground dark and flat | add one map of a material at a time and look after each
+- 23 Dec | legends td | changed the light of a map, the boss scene on it went nearly black | after a light change look at every scene that borrows that light
+- 23 Dec | legends td | a new map had thin bamboo and beams on automatic mesh detail, far away they lose their stems | a check lists the thin things and wants full detail
+- 23 Dec | legends td | water splashed in snowflakes, I had only looked at the numbers | look at every borrowed effect once in the new scene
+- 23 Dec | legends td | a new legend had no aim function, his shots stopped the fight | one check runs every legend through every function a unit needs
+- 23 Dec | legends td | his hands missed the bowl because a raised arm turns inward | calculate a pose with numbers and check the distance hand to object
+- 23 Dec | legends td | card texts touched their box | every text on a card has a length check
+- 23 Dec | legends td | clicks missed: the screenshot is bigger than the game view | click by the name of the button
+- 23 Dec | legends td | the replay script repeated a call that never reached Studio | copy only what was answered, compare sizes after every sync
+- 23 Dec | legends td | an uploaded model would not load | upload the same file again under a new name before searching for a fault
+- 23 Dec | legends td | leaving in the middle of a wave left the old enemies standing on the next map for good: every test started from a clean lobby | test the way a player leaves too: go away in the middle, then play another map
+- 23 Dec | legends td | a statue said you do not own him while he stood in slot 5 | look at every text with an account that already has the thing
+- 23 Dec | legends td | loose log ends that were never joined escaped the shadow bake and came out white | delete every mesh that is not a named piece before painting
+- 23 Dec | legends td | a seam found on one map was on the other two as well | a fault found on one map is searched on all maps the same hour
+- 23 Dec | legends td | the click tool counts from under the top bar, so PLAY AGAIN looked broken when only my aim was off | prove a dead button with its instance path before fixing it
+- 23 Dec | legends td | a new folder without a parent made the tests wait 300 seconds | parent a new folder in the same line, give every test call a timeout
+- 23 Dec | legends td | renamed pieces slipped past a test that looked for the old names | when pieces get new names, search the tests for the old ones
+- 23 Dec | legends td | moss and bamboo made of round lumps looked like broccoli, worst from below | look at every plant from the play camera and from below before importing
+- 23 Dec | legends td | thin flowers vanished a few steps away | thin meshes get RenderFidelity Precise, with a check
+- 23 Dec | legends td | effects made of light vanished on snow | judge every effect on the brightest map
+- 23 Dec | legends td | enemies were designed from the front, players see them from above and behind | check every enemy from the play camera
+- 23 Dec | legends td | I judged fights by single stills | film a real fight at play distance and step through the frames
+- 23 Dec | legends td | a smaller hat let the old one show underneath | when shrinking a cover, check what it covers
+- 23 Dec | legends td | enemies walked through the boss's entrance | a scene takes everything off its stage that isn't in it
+- 23 Dec | legends td | a bigger outfit was cut off by the old camera | after changing a model's size, look at every shot it is in
+- 23 Dec | legends td | hidden enemies parked under the map cost a million shadow triangles | measure shadows per group, park hidden things 20000 studs away
+- 23 Dec | legends td | a small roughness picture failed, so I banned roughness | write down why something failed, not only that it did
+- 23 Dec | legends td | 0/4 PLAYERS on every gate made the hall look empty | hide a counter that is empty
+- 23 Dec | legends td | compared our full-size pictures with tiny TDS frames | fetch the rival's pictures at the same size before asking raters
+- 23 Dec | legends td | a raised open hand reads as hello | attack pose = elbows out, claws forward, face free
+- 23 Dec | legends td | outlined particles scaled up near the camera look like blobs | cap their size
+- 23 Dec | legends td | players started far from the first road, the fight was off screen | stand the player beside the first part of the road
+- 23 Dec | legends td | the floor in front of the hall camera was bare | the nearest third of the picture needs a leading line
+- 23 Dec | legends td | a check used a copy that was already destroyed | each check makes its own copy
+- 23 Dec | legends td | six even white flaps round a yellow hole read as a daisy | look at the shape from afar and ask what else it could be
+- 23 Dec | legends td | the bag opened on the side away from the player | an event on a moving body turns to the camera first
+- 23 Dec | legends td | a gate passed on the old file because the build had failed | delete the old output before building
+- 23 Dec | legends td | a bag bigger than its owner read as a second body | a prop stays smaller than the body and has its own colour
+- 23 Dec | legends td | two rows of bars hid the boss's head | the HUD over the road is one row
+- 23 Dec | legends td | a brim hid the face from the game's camera | judge every character from 40 degrees above
+- 23 Dec | legends td | asked raters about six moments before looking at the boss frame as a stranger | fix the worst frame first
+- 23 Dec | legends td | every tail and beam picture lay sideways for days | test a picture once on a real Beam and Trail
+- 23 Dec | legends td | a hit cloud made of spheres read as default bubbles | effects are torn shapes with a bright core, never balls
+- 23 Dec | legends td | the action button lay on the character that asks for the action | buttons sit at the side of what they talk about
+- 23 Dec | legends td | boss mood with strong contrast turned the meadow brown | change tint first, contrast last
+- 23 Dec | legends td | enemies spawned closer together than they are wide and read as one lump | gap times speed must be wider than the body, and a check says so
+- 23 Dec | legends td | fewer, sturdier enemies made splash units weaker (10 of 12 wins fell to 6) | after any wave change play 30 bot matches before and after
+- 23 Dec | legends td | the boss showed his back for half the road | a hero on a road turns his head to the camera
+- 23 Dec | legends td | a distance check forgot the map's scale | compare lengths in the same units
+- 23 Dec | legends td | a sign in the hall was small white words on a black box | a sign is a solid plate whose colour already gives the answer
+- 23 Dec | legends td | a gamemode carried a name from the game we measure against | learn from others, but every name, look and word is our own
+- 23 Dec | legends td | Studio showed a new ground picture while its upload for players had failed | read the log after every new material, set the picture again when it failed
+- 23 Dec | legends td | a crack drawn with dots far apart looked like beads | steps along a line are smaller than the line is wide
+- 23 Dec | legends td | wrote done for three uploads before reading the log, one had failed | write the note after the proof, not before
+- 23 Dec | legends td | a check passed but the film showed no change, the head height was a guess 3 studs too low | measure the real parts, and a check of the numbers is not proof until the film agrees
+- 23 Dec | legends td | the test tool itself froze the camera and I nearly fixed a bug that was not there | read the log before blaming the game, start long client work in the background
+- 23 Dec | legends td | the boss swam away while the button asked you to answer him | two powers never run over each other, the question waits for its answer
+- 23 Dec | legends td | the wave number lay under Roblox's own buttons on a phone | place top bars from TopbarInset, not from the middle
+- 23 Dec | body-limbs | my first fix for the vanished body passed 31 offline cases and did nothing in Play: the test's own rules were my guess | measure the engine first, write the test from the measurement, and the old wrong fix must FAIL in it
+- 23 Dec | body-limbs | three "clean" rows were worthless because those bodies had been worn before in that Play | a first-time-only fault needs a fresh subject per try, and a plain control in every row
+- 23 Dec | body-limbs | the merge tool printed CLASH and I cut its output with head, so the build broke later | always read a tool's last line
+- 23 Dec | body-limbs | the internet dropped and my line in the lock said WORKING for five hours | a line without a heartbeat for 30 min is free; write the end time you expect into the line
+- 23 Dec | body-limbs | a check of a half-second fault that itself needs ten seconds can only say "can't tell" | match the check to how long the fault lasts: a picture at the moment, not a look afterwards
+- 23 Dec | legends td | hits had no number and a splash showed on one enemy only | every hit says what it did, in the colour of who did it
+- 23 Dec | legends td | twelve notes on one spot were a white block | look at the frame of the peak, not only the code
+- 23 Dec | legends td | the blank roof was the biggest thing the camera saw | model the side the game camera sees
+- 23 Dec | legends td | the scenery was as bright as the boss | in a big moment turn the background down, not the hero up
+- 23 Dec | legends td | my new check passed on the old model | measure the old one first, then set the limit between the two
+- 23 Dec | lifting | the crowd never cheered in my test: a client-only test flag left the server half off | turn on the real switch, on the server, before judging a feature that has both halves
+- 23 Dec | lifting | a passing regular's line silently turned the big record into the small one | when a moment can be downgraded, log why, and test it with something else already on screen
+- 23 Dec | lifting | I called five takes a pass and only saw the missing thighs in a close-up | crop the body out of every take, not only the effect
+- 23 Dec | legends td | new enemies made casual players lose twice as often | measure win rates with bots before and after every new enemy
+- 23 Dec | legends td | red lanterns and red darumas melted into one mass | every kind in a family gets its own main colour, look at the whole crowd, not one model
+- 23 Dec | legends td | the base bar stayed red in the next match after a loss | film the SECOND match too, state left over from the first only shows there
+- 23 Dec | legends td | a mixed crowd was still one mass of stripes | give each enemy kind one dark outline, and only the enemies, before touching sizes or colours
+- 23 Dec | legends td | the unit's colour on the stand was hidden from the high camera | look from the game camera before the second pass; what must be read leans towards it
+- 23 Dec | legends td | a failing check was counted as passed because its error text held the word PASS | a test runner reads the first word of a line, and a new check must be SEEN failing first
+- 23 Dec | legends td | yellow leaves looked like flying coins | scenery never shares colour and size with a reward or a shot
+- 23 Dec | body-limbs | I promised "nothing gets saved" while the patch stood in Edit, and Team Create saved it by itself (v4766 to v4769) | in a Team Create place Edit IS saved: have the undo script ready and tried before the first paste
+- 23 Dec | body-limbs | the new check passed offline but said PASS on the old fault in the real game, because the change came while it was still measuring | a check counts only after it FAILED on the old fault in the real game; anything it can't judge is SKIP, never PASS
+- 23 Dec | body-limbs | changed the heartbeat on another session's lock line: I edited "line 5" from memory and the lines had moved | edit shared files by finding your own text, never by line number
+- 23 Dec | lifting | the Christmas serpent script was built on an old vault copy of DragonAura; pasting it would have undone about 90 newer live lines | before pasting a whole script, compare the live source with the copy it was built on, and merge if they differ
+- 23 Dec | lifting | fresh eyes were given glove pictures made 2 minutes before the glove file's last change | review pictures are rendered from the exact file that goes up, after its last change
+- 23 Dec, lifting: Open Cloud glb imports came in with every part turned 180 degrees and two parts named `geometry_*`. Straighten the model and rename from the parent before any install check.
+- 23 Dec, lifting: a Studio call that hangs can mean Studio is dead. Look at the window title and the Studio log at once (`Device removed` = graphics reset, only a restart helps).
+- 23 Dec | body-limbs | told my checker "25 now wins on width"; new viewers still picked Silver at 85 % | never claim a win over a rival before the side-by-side "who would win" test with new viewers, both orders
+- 23 Dec | body-limbs | started a picture job inside slot.sh although the job takes a slot itself: both waited for ever | jobs that take a slot themselves are never wrapped in a second one
+- 23 Dec | body-limbs | the growth-step check had an old folder name typed in it (sw_g2), so for several builds it praised old bodies; I saw it only because two different builds gave the same numbers | a copied check must name the folder it lives in; the same numbers after a change = the check looks at the wrong thing
+- 24 Dec | body-limbs | every measured check passed on v15 while its arms got visibly worse than v14 | when a new version replaces parts, also check them against the best earlier version, not only against fixed limits
+- 24 Dec | body-limbs | a check read mesh corners only and saw a hole in a flat plate (39 % false alarm); another read an old folder by default | sample the surface, and pass the folder name every time
+- 24 Dec, lifting: a module that the test tool requires is its own copy: a window opened that way ignores its X. Open windows with the real button. Mouse y in the tool does not count the 58 px top bar, and x/y are viewport pixels, not screenshot pixels.
+- 24 Dec, lifting: hiding the HUD by switching every ScreenGui off cannot be undone by switching all on (every closed window opens). Remember which were on.
+- 24 Dec | legends td | lobby was a closed room, judged on looks only | a place people stand in gets a room check: sky, free view, walking space
+- 24 Dec | legends td | every sound and song was made by code and sounded like AI | real recordings first, code only cuts and levels them
+- 24 Dec | legends td | our own study said Toilet TD has 4 spots per map, we built 1 | before building, list what the study says and tick it off
+- 24 Dec | legends td | a script used a module it never loaded: black screen, all 346 checks green | every script loads what it uses is a check, and a broken scene ends itself
+- 24 Dec | legends td | map gates looked like portals, carpet and round step like buttons | nothing may look usable that isn't; ask a new kid where they would walk
+- 24 Dec | legends td | owner named a reference, I copied the idea and not the structure | list the reference's parts from frames, then build those parts
+- 24 Dec | legends td | flat pads were invisible from the start, I looked from above | judge a place from the player's eye at the spawn
+- 24 Dec | body-limbs | pants colour picked from numbers turned the legs into one black blob in the gym's light | pick cloth colours on the real body in the game, several shades side by side, in a dark spot too
+- 24 Dec | body-limbs | marked my Studio turn from the local lock file, the sender had said to check the pushed one | fetch and read the pushed lock before writing WORKING
+- 24 Dec | body-limbs | a script stopped with an error, but the picture and the checks after it still ran on the OLD files and looked fine | chain build && picture && checks, so a failed build can never show old results
+- 24 Dec | body-limbs | a check printed FAIL and still ended with exit code 0 | search the text for FAIL, never trust the exit code alone
+- 24 Dec (lifting): settings().Rendering.QualityLevel set in a test Play stays in Studio after Stop. Set it back to Level21 and read it back (Automatic can read as Level01).
+- 24 Dec (lifting): a big lift only shows on a new record. For a second one in the same Play use a machine not trained yet.
+- 24 Dec (vfx-lead): a re-shaded aura model came out paler than the live one (grey rock, yellow lava), because the file's own colours were flattened when the shadows were baked in, and only grey previews were checked. Check: before uploading a new version of a live model, put old and new side by side in full colour from the same spot; hue and darkness must match unless the change was meant.
+- 24 Dec | body-limbs | my check said "picture arrived" and passed while the film showed a bare chest (0.36 s, then 2 s in the version before) | a status is not what is drawn: film it and look at every frame
+- 24 Dec | body-limbs | a SurfaceAppearance downloads its pictures again on the body, loading them ahead through an ImageLabel does not help | load it on a small hidden part that wears the same SurfaceAppearance (Shared.SkinReady)
+- 24 Dec | body-limbs | script.Source = stops at 200,000 characters (StoreClient), three scripts were already written when it failed | longest script first, with ScriptEditorService:UpdateSourceAsync
+- 24 Dec | body-limbs | an edit whose new text is empty cannot be undone by the remove script | keep a comment line in every replacement, test install + remove on a copy
+- 24 Dec | body-limbs | the title screen swallows the first click on Play, two films showed an empty floor | check that LoadingScreen is gone before filming
+- 24 Dec | body-limbs | two scripts each hid the same body and saved its transparency: the second saved "invisible" as the normal state, the body never came back (found by the reviewer, my respawn tests all passed) | one owner per property; test joining second with nothing loaded, not only your own respawn
+- 24 Dec | body-limbs | the outfit check could not see that a body is invisible | a check on a body first asks: can it be seen at all? -> check OUTFIT "the body is INVISIBLE"
+- 24 Dec | body-limbs | my offline world never sent ChildRemoved, so a working fix looked broken | when a test fails, check that the stand-in sends the signal
+- 24 Dec | body-limbs | a wait that ends because the body is gone left the body changed; with streaming the same body comes back (found by onboarding) | every way out of a wait puts back what it changed, also the way out for "gone"
+- 24 Dec | body-limbs | a time limit (15 s) quietly broke the promise "never bare"; my test only had a 2 s delay, so it passed | for every limit in the code: a test case that goes past it
+- 24 Dec (vfx-lead; found by onboarding): an effect built on CharacterAdded checked for the root part once, too early, so Frost Titan's ice stayed gone after a respawn. Check: every worn effect gets a respawn test (5 respawns, effect back each time), and code waits for the root part instead of giving up.
+- 24 Dec | legends td | bought pack pictures came late and the shop was black boxes | every plate has its own colour under the picture; test the window with no pictures
+- 24 Dec | legends td | one monster on the card for a sixth place read as buying that monster | draw what is sold, not a mascot
+- 24 Dec | legends td | nearly called the phone X broken, the test tool clicked 47 px beside it | log where the touch lands before blaming the button
+- 24 Dec | body-limbs | v18 passed all 8 shape checks and was called "built", but the first picture showed horns beside the head, flat ab tiles, a wedge under the chest and a bare upper back in two round halves | a body is not built before all four views have been looked at; checks measure, they do not see
+- 24 Dec | body-limbs | the bare skin between the straps read as something it must not, only from behind | look at every bare area from every side before anyone else gets the picture; no deep middle line on bare skin
+- 24 Dec | body-limbs | the head had the right size in numbers at every stage, and the owner still saw a small one: 30 % of the face was hidden | measure what a player SEES, not only the size in the file
+- 24 Dec | body-limbs | my head check looked at a flat plate and said "100 % seen"; the real round head had 15 % hidden. The chest check read the smooth sculpt, never the finished body | a check uses the real part and the finished file, and someone else measures it once with their own code
+- 24 Dec | body-limbs | flattened the chest into one slab because the order said so; the owner found it weird from the angle and picked the older torso | before a big change of shape: the old one and the new one side by side for the owner, first
+- 24 Dec | body-limbs | the head was "free" and "the right size" in my checks and still stood 1.4 studs behind the chest; the owner saw it at once | when one part grows, measure where its neighbours stand against it (front, side, angle), not only each part alone
+- 24 Dec | body-limbs | smoothed the back of the thigh because a checker called it "square pockets": the seat read rounder at once | a small beauty remark never beats the safety look: see all four pictures before keeping it
+- 24 Dec | body-limbs | bigger thigh muscles for "stronger legs" put two upright shapes beside the middle line of the trousers; I looked at strength only, a safety reader saw it | after every change to the legs: one brightened full picture, front and 3/4, read as a silly player; the front middle stays plain cloth
+- 24 Dec | body-limbs | "closed" said PASS with 54 inside-out triangles under each hem | closed is not enough: neighbours must also face the same way round (`lightcheck.py`)
+- 24 Dec | body-limbs | ten checks said PASS and the back of the belt had a black patch: points without a light direction (0 / 0), only a warning in the log | read the warnings; `lightcheck.py` is now in go17.sh
+- 24 Dec | body-limbs | "short legs" was not the leg: viewers read the tall dark shoe as the lower leg | before reshaping, ask which part the viewer took for which; look at where the colour changes
+- 24 Dec | body-limbs | the empty side under the arm never showed in four pictures, because the arm stood in front of it | one picture without the arms belongs to every torso round
+- 24 Dec | legends td | toned the bought studs pack down because judges said less; owner: it supposed to look like this | the seller's preview is the target, put ours beside it before any judge
+- 24 Dec | legends td | screen_capture showed no window at all | it does not draw AlwaysOnTop SurfaceGuis: photograph the real Studio window
+- 24 Dec | legends td | a turned window lost its left and lower edge | step the plane back by its near corner, sideways and up/down
+- 24 Dec | legends td | a child with negative ZIndex covers its parent's own background: black cards while pictures load | colour goes on the child under the picture; look at every window right after joining
+- 24 Dec | legends td | Roblox's buttons lay over titles and GOALS on the phone, gold lay on the stick | check TopbarInset and the stick on every new corner element
+- 24 Dec | legends td | the bought pack's pictures hung on the seller's account: one deletion there and our buttons go plain | upload own copies to the group before a pack goes into the game; git ignores the files (public vault)
+- 24 Dec | legends td | sculpted a human unit when the target is TDS ("too realistic") | look at current pictures of the named game first; human units = R6 boxes, printed face, aiming pose, detail on gear only; art/r6_check.py
+- 24 Dec | legends td | a big box had shade points only at its hidden corners: grey belly | add rows of points where a baked box is visible
+- 24 Dec | body-limbs | the elbow was checked on the unposed arm only; in the hanging pose the forearm stood .22 out as a shelf, four outside viewers saw it | check in the pose the player sees -> outline.py
+- 24 Dec | body-limbs | took the shade off the back of the trousers and so uncovered an edge that looked like underwear; my own look missed it, a strict reader did not | after every change to clothes a fresh safety reader, normal and brightened
+- 24 Dec | body-limbs | corners lit from behind after a part was bent, eleven checks said PASS | -> lightcheck.py counts them
+- 24 Dec | body-limbs | cured "head too far behind" by pushing the head forward: from the side he slouched, the owner saw it, 13 checks and four viewers had not | one complaint from one angle: check the cure from all angles, the straight side too -> posture.py
+- 24 Dec | body-limbs | the side picture was called "not for showing" and so nobody judged the arm from the side: a slab with a cut line | a view that is not for uploading still has to be looked at
+- 24 Dec | body-limbs | kept bending two old arm meshes to meet at the elbow, three passes | build the arm new as one shape, cut it once -> arm20.py
+- 24 Dec | legends td | measured TDS towers against a YouTuber with a mini avatar, so ours came out as big as the player | before measuring against a person, check that the person has normal size; test: every tower at every level <= 0.85 of 5.35 studs (legends below him)
+- 24 Dec | legends td | put every tower on a stand nobody asked for ("why is it on that little pod") | an extra object under or around a unit needs a reason seen in the game we follow; level shows in the gear
+- 24 Dec | legends td | lobby buttons hung under Roblox's bar ("too high") | side buttons = middle of the left edge, on a phone above the stick; rule in Studs.side with a test on six screens
+- 24 Dec | legends td | made the towers smaller, their flash stayed and hid the head | when a body changes size, look at everything tied to it: flash, trail, pick radius, camera
+- 24 Dec | legends td | told the owner's log "taps are 47 px off on phones" from one test click; the test tool was off | before calling it a bug, press a real button at the same spot
+- 24 Dec | body-limbs | my new posture check read the neck joint and shares, not the head mesh: four bodies spoiled on purpose still passed; one rule measured an empty band and always said PASS | feed every new check a few bodies spoiled on purpose; each rule must fail at least once
+- 24 Dec | coordinator | judged new menus only next to each other and next to other games: the owner put them in the dark gym and they clashed ("they look bad compared to our gym") | a screen is judged on a real picture of our own game world, first round, before anyone builds it
+- 24 Dec | coordinator | redrew bought packs in our own style three times; the tower defense game used one untouched and the owner liked that more | try the bought thing as it is first, then ask what really has to change
+- 24 Dec | coordinator | picked menu looks by my own eye only and ended reports without the receipt line, while asking every other session for it | the receipt counts for the planning session too; nobody else checked = say "checked by nobody else"
+- 24 Dec | onboarding | arm wrestling crashed at every GO since 16 Dec (a function used a variable set further down) and nobody saw it: the match still "worked", only clock, GO! and tension were missing | "it can be won" is not "it works": after every feature Play read the client log for red lines, not only the server's
+- 24 Dec | onboarding | a boss hidden on your own screen kept lifting: body gone, bar and name still there | hiding someone means everything that belongs to him: name, prompt, the thing he moves, his sound
+- 24 Dec | onboarding | switched a menu's always-on-top off for a photo and then nearly reported "taps do not work"; also pressed keys under the title screen and blocked a boss | a test that changes the thing it measures proves nothing: repeat it untouched before calling it a fault
+- 24 Dec | legends td | near-black purple in the render was toy-spaceman purple in the match, white trousers looked like bare legs in the pink dusk | judge colours in the game's own light before calling a model done; a tint per part fixes it without a new upload
+- 24 Dec | legends td | a whistle at the mouth read as a long nose, with a black end as a gun, with two round ends as something unfit for kids | look at a held object from the front as a black shape first and ask what else it could be
+- 24 Dec | legends td | the raised arms that make a good tower pose hid his face on the big card | a card is about the face: pick pose and camera for the card, not the tower pose
+- 24 Dec | body-limbs | 14 checks passed on the biggest body, but the 24 smaller ones made from it had an open knee, corners lit from behind, a hem inside the trousers | a set is checked on every member, not on its best one
+- 24 Dec | body-limbs | a comment put in the middle of a line switched off the code behind it, and the legs could cross; nothing complained | after an edit look at what the line still does: one spoiled body per rule
+- 24 Dec | body-limbs | two spoiled bodies (arm moved away, arm thinner) still passed because I had spoiled them less than the limit | spoil by clearly more than the limit, and read every line of the spoil test
+- 24 Dec | body-limbs | one standing pose for every size: the small bodies looked as if they spread their arms | pose and clothes ease are tuned per size, look at the smallest too
+- 24 Dec | body-limbs | 25 bodies passed 18 rules standing still; bent, the elbow and knee let hidden ends stick out | anything that moves in the game is also checked in its moved pose
+- 24 Dec | body-limbs | the repair passed its new rule, but the rule looked only at the farthest point: the elbow was still full of folds, a second checker with its own script saw it | after a repair look at a big picture of the spot, and let someone measure it in another way
+- 24 Dec | body-limbs | hidden ends copied from the biggest body to all sizes carried its tangle along | a part nobody sees is rebuilt clean for every size, not copied and squeezed
+- 25 Dec | coordinator | icon had the same colour as its own button (blue bag on blue, purple dumbbell on purple); the owner saw it in the game, my eye had passed it in the drawing | an icon never has the colour of its button; look at 44 px, on the game picture
+- 25 Dec | coordinator | drew two icons myself and put them beside pack icons; the owner rejected exactly those two | pack pictures first, on the main screen never a self-drawn icon next to pack ones
+- 25 Dec | legends td | three upgrade levels looked the same because the raised arms hid everything new on the chest | measure how much of the picture changes per level (level_check.py, 10 percent and two zones), put news on hat, shoulders, legs
+- 25 Dec | legends td | all-iron level 3 after a bright red level 2 felt like a step down | carry the last level's colour on: a level adds, it never takes away
+- 25 Dec | legends td | one red band with crossed ropes over both legs read as gift wrap | wrap each leg by itself, at two heights
+- 25 Dec | coordinator | pushed my copy of a shared page online two minutes after another session had changed it, and undid their lines (restored) | compare the page with the online one right before every push; if the diff shows deletions that are not mine, stop and merge
+- 25 Dec | legends td | skipping waves paid gold even in a lost match, so losing fast on purpose was the best way to earn | a skipped wave pays only when the match is won
+- 25 Dec | legends td | new giants had no hint text and the screen script failed when one burst | give every kind of enemy to the check, not only the old ones
+- 25 Dec | legends td | the win page was invisible in my test: the test tool gives the camera back when a command ends | film an ending with no command running before calling it a bug
+- 25 Dec | legends td | a picture from a bought pack was a film strip of 16 and was shown whole | open the picture itself before using its number
+- 25 Dec | legends td | wanted to rebuild every unit as an R6 figure | only people get the R6 body; creatures keep theirs, fix only the steps a check calls weak
+- 25 Dec | legends td | the before pictures for the judges were old renders of an older body, so the new set looked better than it was | render before and after on the same day from the same files
+- 25 Dec | legends td | square shoulder plates got the same complaint in three versions | after two failed fixes change the shape, not the angle: a cap that follows the shoulder
+- 25 Dec | legends td | dropped paid pieces at level 4 to calm the picture | recolour them (iron to gold), never take them away
+- 25 Dec | legends td | cards popped in after their window was closed: script error | every delayed call looks first if its thing is still there
+- 25 Dec | coordinator | put the flat crown icon on a 3D head in the VIP drawing, it went into the game and the owner saw it at once | a flat icon goes on words or corners; only real 3D things are worn
+- 25 Dec | legends td | a funnel call without a session id fails, and pcall hid it: the chart would have stayed empty | read the method's signature on the official page, and print the events in Studio
+- 25 Dec | legends td | moved the only cheap offer off the shelf, both judges missed it at once | the first buy stays the cheapest thing on the first page
+- 25 Dec | legends td | the forecast said higher for every price | a sim whose answer never changes is not measuring: use the market
+- 25 Dec | gym arc | the tidy new shop dropped items that made 24% of last month's Robux; the live tutorial was stuck for 11 days and nobody looked | read the funnel and the sales per item before every shop change and the day after every publish
+- 25 Dec | legends td | wanted Managed Pricing on at birth, Roblox refused: its terms must be accepted first | list what only the owner can accept before asking for the go
+- 25 Dec | legends td | Roblox's new free trials fire the same purchase signal as a real buy | units given for good need Owned from GetPassOwnershipAsync, or trials stay off
+- 25 Dec | body-limbs | 25 bodies passed standing still and with bent elbows and knees, but in a step the thigh came through the seat of the trousers | bend every joint the game bends, the hip too, before calling a body done
+- 25 Dec | body-limbs | a repair of the straight arm made the bent arm worse, and all my rules still said PASS | after a repair measure the same place in every pose, against the build before, by someone else
+- 25 Dec | legends td | the new costumes looked right alone and burned out white in the sun of the fight, with sparkles on their faces | judge a costume in the fight, in full sun, at every level, not only on its own sheet
+- 25 Dec | legends td | I moved a shoulder to level 2 and gave it a name the glove already had: the glove came out white | names are keys, let a check count them
+- 25 Dec | legends td | a trial run of an edit, never written to the game, was still copied to the files on disk | after every sync compare length and hash of each file with the game; no sync mark on a trial run
+- 25 Dec | legends td | a heap of loose pieces in the match came from my own test command, which loaded the world a second time | before fixing a strange thing, ask if the test made it
+- 25 Dec | legends td | Studio's connection can save but not publish, and two Studio windows were open side by side | publish by the menu of the window whose title is the right place, read the menu row first, and check private and test settings before it
+- 25 Dec | money-system | mouse tool clicks missed, the shop looked empty | click by instance_path only; Reduce Motion On (SetSettings) = flat windows that screen_capture can draw
+- 25 Dec | legends td | I called Roblox's automatic light shapes fine after looking on the PC only; at the roughest version firs were lumps, and four older checks had warned | look at the worst version a phone can get, and when an old check fails read why it exists before changing it
+- 25 Dec | body-limbs | my wrist rule asked for "narrower than the hand", so the hand's toothed top edge could stick out and every rule passed (seen by a separate checker and two viewers) | a rule with one side open lets the opposite fault through: give it both limits
+- 25 Dec | body-limbs | repairing the wrist for the big arm made a bell above the wrist on stages 1 to 5; my picture sheet showed only stages 0, 5, 10 and up (found by the separate checker, all 25 measured) | after a change to a shared recipe look at the stages between the ones on the sheet, the first four above all
+- 25 Dec | body-limbs | smoothing folds out of slim forearms cost stages 1 to 7 a third of the muscles the owner had approved; every rule passed (measured by the separate checker) | when a repair smooths something, measure what must stay as well (rule 'muscle': 84 % of the approved relief)
+- 25 Dec | legends td | I took the place for private because it was private yesterday; its page said public, set by another account | read the access setting on the page right before every publish, and ask again when it is not what the yes was given for
+- 25 Dec | body-limbs | the blind look before the first body upload was done on a coloured picture; Roblox dropped the colours, shows plain grey, and in grey a new viewer read a bare chest | show the fresh eyes what Roblox will show, not what my own program shows; upload a plain test object first if you don't know what it keeps
+- 25 Dec | body-limbs | my "stuck skin" repair trusted a picture label, but the skin downloads by itself: up to 24 s of bare chest on a slow line, worse than before (found by the separate checker, my scenes only had the lie, never the truth) | a check for a wrong status also needs the case where the status is right
+- 25 Dec | body-limbs | the colour scene used my own stand-in for the training tint, so it missed that the real one never puts the colour back | test with the real script that touches the same part, not a copy of what I think it does
+- 25 Dec | legends td | a paid item could stay undelivered: Roblox asks for it the moment a player joins, my code said "not yet" because the save was still loading, and Roblox does not ask again in that visit (found by a fresh reviewer) | when Roblox asks before the data is there, wait for the data, do not answer no
+- 25 Dec | body-limbs | every upload file had its own shirt picture; Roblox took the preview of stage 10 before that picture was loaded and shows a bare grey chest for good | one shared picture for a whole set of files, and look at Roblox's own preview after EVERY file, not only the first
+- 25 Dec | legends td | a failed render left the old picture, and I judged that as the new one | move the old output away before every render, so a failure shows as a missing file
+- 25 Dec | body-limbs | my test of the new bodies compared the game with bodies my own builder had made, so seven deliberate mistakes in the builder went unseen; the Doctor even passed a body mixed from the old and the new set | compare with the approved files themselves, and break the patch on purpose to see whether the check notices (test/more, made by a second agent)
+- 25 Dec | body-limbs | a check in Studio read every triangle of 25 uploaded models and ran into the 300 s limit | size and place of each part say the same in 16 s; measure one model first
+- 25 Dec | gui-modern | the refusal card passed every offline test but its words ran under the X and its picture was empty (a name the picture list does not know gives "" with no error) | a card that reuses another card must be looked at on PC and phone; read a picture back (Image ~= "") in the check
+- 25 Dec | body-limbs | the uploaded shapes read a hair past their own piece of the clothing picture (black dashes on the arm, a skin line down the shirt, half a trouser leg on 13 trainers, bands on 3 gym members); my drawing of all 25 never showed it, it paints without Roblox's shared clothing picture | before uploading a body shape: every clothing coordinate inside 0..1 of its own piece, and one big size in Studio from behind, arm raised, in a tank AND in a sleeved shirt with long trousers
+- 25 Dec | body-limbs | repaired the arms and forgot the hands: they went black, because they share the arm's piece, and my new check passed | a repair on a limb covers everything that shares its picture; look at the whole body after it, not at the spot
+- 25 Dec | body-limbs | moved the elbow up and forward to hide a light ring behind it, judged at 10 to 20 degrees of bend; at 85 the forearm came out through the biceps (seen on Magnus, hands on his hips) | judge a joint at 10, 45, 85 and 105 degrees, from the front too
+- 25 Dec | body-limbs | the hand sat up to .46 studs off the handle: the arm's reach was forearm + hand as a straight line, but the new hand is turned at the wrist | take the hand's real centre from the joints
+- 25 Dec | body-limbs | fixed what I saw on the player and nearly missed the trainers and gym members: they wear other clothes | after every body or clothing change look at one of each outfit in the game: player, trainer, gym member, statue, shop figure
+- 25 Dec | body-limbs | the offline stand-in had no `Destroying` signal: the scene broke half-way and only printed a half-built body | a sudden wall of FAILs: read the first script error before changing the numbers
+- 25 Dec | body-limbs | moving the elbow .06 to hide a patch when bent opened a light line across the upper arm at rest | after any joint change look at the plain standing pose again, from the front and from behind
+- 25 Dec | body-limbs | a new player's first reps mixed new hips with stock thighs; the tests of uneven bodies only measured where the parts are | look at size 0 after a few real reps; two sets cut at different places are never mixed
+- 25 Dec | body-limbs | a run of the grips check that never reached the machine still printed PASS | print the state (on the machine: true) next to every PASS
+- 25 Dec | body-limbs | a second dressing pass painted the coloured trouser legs bare again (the separate checker found it) | whoever paints a part marks it, and every other painter asks for the mark
+- 25 Dec | body-limbs | cuffs, belts and sleeves were fitted to the old body boxes | with a new body look at every kind of worn gear on sizes 1, 10 and 25
+- 25 Dec | body-limbs | the Doctor's joint checks only knew Motor6D; in a Play players have AnimationConstraints, so SPIKE never ran | a check that never fails on a planted fault is not a check
+- 25 Dec | body-limbs | called a visible line on the arms a hairline that is "in the shapes"; the real cause was the pose: they were made for a 10 degree elbow, the game stands at 12 to 23 | before inventing repairs, measure in which pose two pieces meet point for point, and rest the joint there
+- 25 Dec | body-limbs | looked at the new bodies only standing and lifting; on the run the forearm's flat end showed on every step | look at a new body running, from the player's own camera, before calling the look done
+- 25 Dec | body-limbs | the treadmill rule and later the emotes were overwritten or overwrote: which script writes a joint last depends on the loading order | never count on the order; whoever poses a joint leaves a mark, whoever corrects it asks for the mark
+- 25 Dec | body-limbs | the first straightening also changed poses other scripts make on purpose (clipboard, arm wrestling) | limit a pose repair to the resting pose, then list every script that writes that joint
+- 25 Dec | body-limbs | an offline "ALL PASS" was hollow twice: the script had crashed and my filter hid the error | the filter always shows script errors, and a scene without its last line is a FAIL
+- 25 Dec | body-limbs | remove.luau had never been run; it stopped with an error | test the way back too: in, out, letter for letter
+- 25 Dec | body-limbs | a player stayed bald for a whole visit because Roblox handed over an empty avatar | what comes from Roblox can be empty and still say "ok": look at the content
+- 25 Dec | body-limbs | a busy mark was set before a call that can fail | everything between "busy on" and "busy off" goes in a pcall
+- 25 Dec | body-limbs | offline "ALL PASS" although a script threw errors (onboarding found it); then the Doctor itself had stopped half-way in seven scenes, because the stand-in had no speed on parts and no pose on the newer joints | a test counts script errors and a check that stops as FAIL; after adding a line to a check, look that every scene still reaches its end
+- 25 Dec | body-limbs | a test helper read a setting 90 lines before it was defined and silently got nothing, so its bodies wore the wrong clothes | settings of a test go to the top of the file
+- 25 Dec | vfx-lead | the print layout from an exported character file was not the one the game uses; pictures painted to it would have landed wrong on hands and feet | before painting for a shape we did not make, put a numbered chart on it from memory in Studio and measure
+- 25 Dec | legends td | I liked the team-against-the-giant thumbnail and called it strong; both blind judges put it near the bottom | my own eye is not a result: say "looks promising" until fresh judges have ranked it next to rivals
+- 25 Dec | legends td | I asked the owner to publish Match while the Studio window had the lobby open, so the lobby went out again | before handing over a step, open the right window myself and name its title
+- 25 Dec | legends td | a press of 0.4 s on a phone did nothing, because Roblox's TouchTapInWorld forgets slow taps; kids press slowly | count TouchStarted to TouchEnded yourself (under 0.9 s, under 14 px) and test one slow press
+- 26 Dec | vfx-lead | the offline stand-in (lune) has a CFrame.lookAt that ignores the direction, so every "nothing in front of the face" check passed with a camera looking away | a check that only says "0 hits" needs a control that must be noticed, and a line that says the thing was on the picture at all
+- 26 Dec | money | a funnel step by time ("1 min played") sat in one funnel with "first rep"; Roblox marks earlier steps done when a later one arrives, so standing still counted as a first rep | a funnel holds only steps that must happen in that order; time and any-order moments go into an event. And after changing what the server pays, search the client for every sentence that says the old sum
+- 26 Dec | body-limbs | my drawing hung size 0's arms 5 degrees further in than the game does, so the approved row shows size 1 wider than size 0; in the game it is narrower (auras measured it) | before a row is shown, compare the drawn widths with a real game picture at three sizes
+- 26 Dec | body-limbs | I checked that every size differs from the next, never WHEN it comes on: size 1 came at 60 % of the bar and the growth itself changed nothing | check the moment the player sees, not only the list of shapes
