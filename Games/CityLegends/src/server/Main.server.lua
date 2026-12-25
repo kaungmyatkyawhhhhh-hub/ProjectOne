@@ -240,7 +240,17 @@ end
 
 -- a first car: on the street along the start block's edge, in a lane clear of other players' cars
 -- (in Monaco when it is in the place)
-local function startSpawnCFrame(): CFrame?
+local function startSpawnCFrame(player: Player): CFrame?
+	-- (25 Dec) a new player's first drive starts on its own stretch of road (shared/FirstDrive)
+	if Config.activeMap() == "Yangon" and FirstDrive.running(player) then
+		local spots = FirstDrive.starts()
+		for _, cf in spots do
+			if not carNear(cf.Position, 30) then
+				return cf
+			end
+		end
+		return spots[1]
+	end
 	-- (owner, 2026-11-04: "Make it so that player actually spawn at the garden of the casino") a first
 	-- car waits on the drive in front of the casino's steps
 	for _, p in (if Config.activeMap() == "Yangon" then {} else CollectionService:GetTagged("CasinoCarStart")) do
@@ -578,7 +588,7 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	-- you; otherwise the street by the start block)
 	local h = model:GetAttribute("Height") :: number
 	local earlier = spawning[player]
-	local spawnCF = spawnAt[player] or (if earlier then earlier.cf else nil) or swapCF or (if onFoot then frontSpawnCFrame(player, Vector3.new(model:GetExtentsSize().X, h, model:GetExtentsSize().Z)) else nil) or startSpawnCFrame() or findSpawnCFrame()
+	local spawnCF = spawnAt[player] or (if earlier then earlier.cf else nil) or swapCF or (if onFoot then frontSpawnCFrame(player, Vector3.new(model:GetExtentsSize().X, h, model:GetExtentsSize().Z)) else nil) or startSpawnCFrame(player) or findSpawnCFrame()
 	spawnAt[player] = nil
 	local mine = { cf = spawnCF }
 	spawning[player] = mine
@@ -1092,7 +1102,8 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 		return
 	end
 	local now = os.clock()
-	if now - s.lastCut < E.CutCooldown then
+	-- (25 Dec: the second car of a THREAD THE NEEDLE goes by at the same moment as the first, and was always thrown away here)
+	if now - s.lastCut < E.CutCooldown and info.thread ~= true then
 		return
 	end
 	-- no more than 30 cuts in 10 seconds
@@ -1111,8 +1122,10 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 
 	local spec = CarStats.tunedSpec(car:GetAttribute("CarId") :: string, CarStats.decodeParts(car:GetAttribute("Parts")))
 	local mph = math.min(Config.spsToMph(horizontalSpeed(car.PrimaryPart)), spec.TopSpeed * 1.2) -- (nitro boosts past the top speed)
+	-- (25 Dec) the first drive: they count from the first seconds, and pay more
+	local first = FirstDrive.running(player)
 	-- a little slack for replication lag
-	if mph < E.CutMinMph * 0.8 then
+	if mph < (if first then FirstDrive.CUT_MPH * 0.6 else E.CutMinMph * 0.8) then
 		return
 	end
 
@@ -1135,6 +1148,9 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	end
 	if thread then
 		amount *= E.ThreadBonus
+	end
+	if first then
+		amount *= FirstDrive.CUT_PAY
 	end
 	if car:GetAttribute("TestEnds") then
 		amount *= Config.Dealership.TestPay -- (a test drive pays less)

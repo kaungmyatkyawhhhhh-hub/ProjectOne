@@ -388,7 +388,7 @@ return function(E: any)
 			end
 		end
 		s.engine:setCabin(Driving.cameraMode == "Interior")
-		s.engine:update(s.rpm, s.throttle, fx, s.slip, nil, s.screech)
+		s.engine:update(s.rpm, s.throttle, fx, s.slip, if Driving.timeK < 1 then 0.45 + 0.55 * Driving.timeK else nil, s.screech)
 		if s.roar then
 			local k = if s.grounded then math.clamp(mphNow / 180, 0, 1) ^ 1.3 else 0
 			s.roar.Volume += (DF.RoadRoar * k - s.roar.Volume) * math.min(1, dt * 4)

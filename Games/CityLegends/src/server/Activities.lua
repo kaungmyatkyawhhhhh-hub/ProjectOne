@@ -557,7 +557,24 @@ end
 
 local NEW_LEVEL, NEW_GRACE = 5, 40 -- (24 Nov) new players' extra delivery time (not in Config: its size limit)
 
+-- (25 Dec) a new player's first parcel is already in the car: no dispatch to find first (it lay behind them)
+local function firstJob(player: Player, car: any): any
+	local dest, drop = FirstDrive.drop(ActivityData.dropPoints)
+	local pos = car and car.PrimaryPart and car.PrimaryPart.Position
+	if not (dest and drop and pos) or player.Character or not FirstDrive.running(player) or flatDist(pos, drop) > 2500 then
+		return { ok = false }
+	end
+	local dist = math.min(flatDist(pos, drop), FirstDrive.DIST)
+	local limit = dist / Config.mphToSps(A.JobMph) + A.JobGrace + NEW_GRACE
+	runs[player] = { kind = "job", t0 = os.clock(), dest = dest, deadline = os.clock() + limit, dist = dist, cp = 0, extra = NEW_GRACE }
+	ctx.track.once(player, "Onboarding", 6)
+	return { ok = true, dest = dest, limit = limit }
+end
+
 handlers.jobStart = function(player, which)
+	if which == "first" then
+		return firstJob(player, ctx.getCar(player))
+	end
 	local d = if type(which) == "number" then ActivityData.dispatch[which] else nil
 	local car = ctx.getCar(player)
 	if not d or not car or player.Character then

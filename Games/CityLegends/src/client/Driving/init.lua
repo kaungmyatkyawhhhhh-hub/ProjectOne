@@ -99,6 +99,10 @@ Driving.help = 1
 Driving.loadHold = false -- the map round the car is still loading (Main.client's waitForMap): held too
 Driving.cameraHold = false -- another screen (Optima Werkz) moves the camera for now
 Driving.workshopOpen = false -- the workshop has the camera (over Optima Werkz too)
+Driving.timeK = 1 -- (25 Dec) slow motion of your own car: 1 = normal (client/Guide, a new player's big moment)
+Driving.cutMph = nil :: number? -- (and close passes count from this speed)
+-- (25 Dec) the first drive's helping hand (client/Guide): sees the car and what you press, answers what the car gets
+Driving.guide = nil :: ((any, number, number, number, number, boolean) -> (number, number, number, boolean))?
 Driving.gearbox = "Auto" -- "Auto" | "Manual" (Settings or M; Q / E shift only in manual)
 Driving.units = "mph" -- "mph" | "kmh" (Settings): the HUD and every cluster
 Driving.onGearboxChanged = nil :: ((string) -> ())? -- Q / E or M changed the gearbox
@@ -3082,6 +3086,7 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 	local right = fwd:Cross(Vector3.yAxis)
 	local myPos = Vector3.new(s.root.Position.X, 0, s.root.Position.Z)
 	local E = Config.Economy
+	local least = Driving.cutMph or E.CutMinMph -- (the first drive: from the first seconds)
 	local seen = {}
 	-- (asked at the car's real height: from y 0 nothing up a hill was ever near, 2026-11-04)
 	for _, npc in Traffic.near(s.root.Position, 45) do
@@ -3094,7 +3099,7 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 			local lat = rel:Dot(right)
 			local gap = math.abs(lat) - (s.width + npc.width) / 2
 			local recentlyCrashed = os.clock() - s.lastCrash < 1.2
-			if gap < E.NearMissGap and gap > -1.5 and speedMph >= E.CutMinMph and not recentlyCrashed then
+			if gap < E.NearMissGap and gap > -1.5 and speedMph >= least and not recentlyCrashed then
 				local closeness = math.clamp(1 - gap / E.NearMissGap, 0, 1)
 				local oncoming = npc.fwd:Dot(fwd) < -0.5
 				local side = if lat >= 0 then 1 else -1
@@ -3108,6 +3113,7 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 				s.nitro = math.min(1, s.nitro + Config.DrivingFeel.NitroFillPass * (0.5 + closeness))
 				s.fovPunch += Config.DrivingFeel.NearMissFov * (0.5 + closeness)
 				s.shake = math.max(s.shake, 0.12 + 0.2 * closeness)
+				buzz(0.35 + 0.5 * closeness, 0.07) -- (25 Dec) a close pass is felt in the hands too
 			end
 		end
 	end
@@ -3153,6 +3159,8 @@ function Driving.setGearbox(mode: string)
 	end
 	UI.showShiftPaddles(UI.isTouch and Driving.gearbox == "Manual" and s ~= nil and not s.electric)
 end
+
+Driving.buzz = buzz -- (25 Dec) phones: strength 0..1, seconds
 
 ---------------------------------------------------------------------
 -- One-time setup

@@ -99,6 +99,10 @@ Traffic.cars = {} :: { Npc }
 -- (27 Nov, owner: people cross on the lights) street people on the road, filled every frame by YangonStreetLife:
 -- cars stop for them like for a stopped car (never the gridlock breaker, racers don't weave round them)
 Traffic.peds = {} :: { Obstacle }
+-- (25 Dec, a new player's first drive: client/Guide) cars it moves itself, a stretch of road every other car stays off,
+-- and slow motion (1 = normal)
+Traffic.timeK = 1
+Traffic.keepOff = nil :: ((Vector3) -> boolean)?
 
 local rng = Random.new()
 local graph = CityLayout.buildGraph()
@@ -252,6 +256,9 @@ local function placeNpc(npc: Npc, seg: CityLayout.Segment, s: number)
 end
 
 local function isFree(pos: Vector3, radius: number, ignore: Npc?): boolean
+	if Traffic.keepOff and Traffic.keepOff(pos) then
+		return false
+	end
 	for _, other in Traffic.cars do
 		if other ~= ignore and (other.pos - pos).Magnitude < radius then
 			return false
@@ -1859,7 +1866,7 @@ function Traffic.update(dt: number)
 		TrafficSounds.step(0, {}, false)
 		return
 	end
-	dt = math.min(dt, 0.1)
+	dt = math.min(dt, 0.1) * Traffic.timeK
 	racerSounds(dt)
 	-- (27 Nov) pass-by roar on the nearest cars and honks (TrafficSounds)
 	TrafficSounds.step(dt, Traffic.cars, true, (Traffic :: any).peds)
@@ -1923,6 +1930,20 @@ function Traffic.update(dt: number)
 	for _idx, npc in Traffic.cars do
 		-- (2026-11-06, FPS: a car far from the camera thinks every 3rd frame, with the time saved up)
 		local dt = dt0
+		local staged = (npc :: any).staged
+		if staged then
+			-- (25 Dec) the first drive's cars: Guide sets where it is and how fast; the wheels, the lean and the physics
+			-- speed are the same as everybody's
+			local v0 = npc.speed
+			staged(dt)
+			npc.spin = (npc.spin - npc.speed * dt / npc.wheelR) % (math.pi * 2)
+			bodyMotion(npc, npc.fwd, (npc.speed - v0) / math.max(dt, 1 / 240), dt)
+			npc.root.AssemblyLinearVelocity = npc.fwd * npc.speed * Traffic.timeK
+			local up = Vector3.new(0, npc.height / 2, 0)
+			table.insert(movedParts, npc.root)
+			table.insert(movedCFrames, CFrame.lookAt(npc.pos + up, npc.pos + up + npc.fwd))
+			continue
+		end
 		if not npc.racer and ((npc :: any).camDist or 0) > 380 then
 			(npc :: any).bank = ((npc :: any).bank or 0) + dt0
 			if (frameCount + _idx) % 3 ~= 0 then
@@ -2355,6 +2376,9 @@ function Traffic.update(dt: number)
 				if moved >= 3 then
 					break
 				end
+				if (npc :: any).staged then
+					continue
+				end
 				-- (flat: with the car's height in it, a mountain road 215 up counted as 215 further
 				-- away, and cars turning off a route there were whisked away right in front of you;
 				-- owner, 2026-11-04: "the cars are bugging here")
@@ -2405,6 +2429,49 @@ end
 local function nearXZ(npc: Npc, pos: Vector3, radius: number): boolean
 	local dx, dz = npc.pos.X - pos.X, npc.pos.Z - pos.Z
 	return dx * dx + dz * dz < radius * radius and math.abs(npc.pos.Y - pos.Y) < 15
+end
+
+-- (25 Dec) the first drive: `n` everyday cars of ordinary size for Guide to move (fewer when the street has fewer), the
+-- ones nearest a small car in size first. Each gets `staged(dt)`, called every frame in place of its own driving, which
+-- sets npc.pos / fwd / speed. Every other car in the way (keepOff) is taken somewhere else
+function Traffic.stage(n: number): { Npc }
+	local list = {}
+	for _, npc in Traffic.cars do
+		if not npc.racer and not (npc :: any).staged and npc.width < 7.5 then
+			table.insert(list, npc)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.height < b.height
+	end)
+	while #list > n do
+		table.remove(list)
+	end
+	return list
+end
+
+-- a staged car drives by itself again, from somewhere out of sight
+function Traffic.unstage(npc: Npc)
+	(npc :: any).staged = nil
+	npc.root.AssemblyLinearVelocity = Vector3.zero
+	local seg, s = findSpot(Vector3.new(npc.pos.X, 0, npc.pos.Z), T.RespawnMin, T.RespawnMax, npc, true, npc.highway)
+	if seg then
+		placeNpc(npc, seg, s)
+		npc.speed = npc.maxSpeed * 0.8
+	else
+		npc.deadEnd = true -- (the next recycle moves it)
+	end
+end
+
+function Traffic.clearRoad()
+	for _, npc in Traffic.cars do
+		if Traffic.keepOff and not (npc :: any).staged and Traffic.keepOff(npc.pos) then
+			local seg, s = findSpot(Vector3.new(npc.pos.X, 0, npc.pos.Z), T.RespawnMin, T.RespawnMax, npc, false, npc.highway)
+			if seg then
+				placeNpc(npc, seg, s)
+			end
+		end
+	end
 end
 
 function Traffic.clearAround(pos: Vector3, radius: number)

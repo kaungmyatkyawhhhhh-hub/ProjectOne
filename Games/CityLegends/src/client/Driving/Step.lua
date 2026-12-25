@@ -90,9 +90,13 @@ return function(E: any)
 			dropFloor()
 			return
 		end
-		dt = math.min(dt, 1 / 20)
+		local timeK = Driving.timeK -- (25 Dec: slow motion: the car's own time runs slower, the speeds it asks for with it)
+		dt = math.min(dt, 1 / 20) * timeK
 		local root = s.root
 		local throttleKey, brake, steerIn, handbrake, clutch = readInput()
+		if Driving.guide then
+			throttleKey, brake, steerIn, handbrake = Driving.guide(s, dt, throttleKey, brake, steerIn, handbrake)
+		end
 		-- Studio test hooks (Claude's driving tests): TestGearbox sets the gearbox
 		if RunService:IsStudio() then
 			local tester = Players.LocalPlayer
@@ -651,6 +655,9 @@ return function(E: any)
 			end
 			-- nitro: extra pull, and past the car's own top speed up to NitroTop of it
 			s.boosting = nitroHeld() and s.nitro > 0 and engaged and gearNow > 0 and throttle > 0.3 and fwdSpeed > 5 and not s.towTop
+			-- (25 Dec) the first drive's launch: the same push and flames, no bottle needed
+			local gift = s.guideBoost == true and s.engineOn and throttle > 0.3
+			s.boosting = s.boosting or gift
 			if s.capTop and fwdSpeed > s.capTop then
 				a -= math.min(50, 6 + (fwdSpeed - s.capTop) * 2) -- (downhill, or just hitched at speed)
 			end
@@ -660,7 +667,9 @@ return function(E: any)
 				else
 					a += drag + DF.NitroAccel * math.clamp((DF.NitroTop - speedFrac) / (DF.NitroTop - 1), 0, 1)
 				end
-				s.nitro = math.max(0, s.nitro - s.nitroDrain * dt)
+				if not gift then
+					s.nitro = math.max(0, s.nitro - s.nitroDrain * dt)
+				end
 			elseif s.nitroOn then
 				s.nitro = math.min(1, s.nitro + DF.NitroFillIdle * dt) -- (a fitted bottle refills slowly)
 			end
@@ -1168,11 +1177,11 @@ return function(E: any)
 			local climb = if nrm.Y > 0.5 then -(nrm.X * s.vel.X + nrm.Z * s.vel.Z) / nrm.Y else 0
 			s.lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
 			s.lv.ForceLimitMode = Enum.ForceLimitMode.PerAxis
-			s.lv.VectorVelocity = Vector3.new(s.vel.X, climb + s.vyTarget, s.vel.Z)
+			s.lv.VectorVelocity = Vector3.new(s.vel.X, climb + s.vyTarget, s.vel.Z) * timeK
 		else
 			s.lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
 			s.lv.ForceLimitMode = Enum.ForceLimitMode.Magnitude
-			s.lv.PlaneVelocity = Vector2.new(s.vel.X, s.vel.Z)
+			s.lv.PlaneVelocity = Vector2.new(s.vel.X, s.vel.Z) * timeK
 		end
 		do
 			local look = CFrame.Angles(0, s.yaw, 0).LookVector
@@ -1180,7 +1189,7 @@ return function(E: any)
 			local along = (look - n * look:Dot(n)).Unit
 			s.ao.CFrame = CFrame.fromMatrix(Vector3.zero, along:Cross(n).Unit, n, -along) * CFrame.Angles(s.pitch, 0, s.roll)
 		end
-		s.lastCommand = s.vel
+		s.lastCommand = s.vel * timeK
 
 		-- gears / rpm (cosmetic)
 		local fs = s.vel:Dot(forwardFromYaw(s.yaw))
