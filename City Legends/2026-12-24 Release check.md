@@ -25,6 +25,7 @@
 - Newest good save: **place version 2808** (25 Dec). Good older ones: 2804, 2800, 2794, 2791, 2775. **Don't publish 2654, 2725, 2731, 2786 or 2788.**
 
 ## Before the publish (Claude)
+- **First the one-button check, FULL: all PASS** ([[2026-12-26 One-button check]]). It covers the next two lines, crates, robbery, low-end mode and Burmese.
 - Compare every script once more, by checksum.
 - Store name `CityLegends_v1`, every test switch and false shop id off, `_PlayKit` out ([[2026-12-24 How to test in Studio]]).
 - `ServerStorage.Billboards_old21Nov` stays: 60 small pieces on the server only, players never load them.

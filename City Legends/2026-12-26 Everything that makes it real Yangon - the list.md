@@ -19,6 +19,10 @@ Where it comes from: the owner's own clips and dated photos, compared with the g
 - Lamps that stood twice on one spot now light once, so the pavement is no longer paper-white at night
 - Walls lighter and cleaner, without black mould patches
 - Rain: the road turns dark and wet, and at night every lamp mirrors in it as a long streak
+- Grey ground no longer pokes through the grass next to roads
+- Downtown divider: concrete with a railing instead of one smooth block
+- At night: road lines and pavement no longer glow, lamps are softer, shop signs brighter
+- Finer, denser rain with splashes; the plain yellow coin is now a real gold coin
 
 **NEXT**
 1. Narrow medians: concrete strip with white kerb blocks instead of a bright lawn
@@ -131,6 +135,19 @@ Where it comes from: the owner's own clips and dated photos, compared with the g
 - **City Hall**: white and gold, right colours at night
 - **Kaba Aye**: real gold and a pale stone plaza; it stood on dry grass
 - Big towers across the lake show again
+- City Hall has windows; the Strand shows lit rooms at night; Shwedagon and Karaweik are shaded at night instead of one flat gold
+
+**Still seen by the second judge (stills, 26 Dec), worst first:** gaps and a kinked rail in the median wall, dark patches at kerb corners near Bogalay, a wavy yellow kerb line at the Strand, a black round sign seen from behind at the Strand entrance, shops that look dead at night, near road pale and far side almost black at night, gold still flat at night.
+
+**Named by the owner on 26 Dec, one session each, in the order players drive past them**
+| Place | Where it stands |
+|---|---|
+| Sedona | position and sign right. Wrong: stepped roofs with gabled ends, three-tier spire, warm off-white walls with a ledge per floor, green ribbon windows, 8-9 floors (ours about 12), gate. [[2026-11-28 Sedona - current sign, and what else differs]] |
+| Novotel | position right, 60-bay car park built. Wrong: ramp on the wrong side, left block taller and darker, second totem. [[2026-11-28 Novotel Yangon Max - real layout]] |
+| Lotte | good; its LED crown at night is missing |
+| Diamond Inya Palace | missing, 34 floors, the lot is empty |
+| Dala Bridge | the new one is built but only in `ServerStorage.DalaBridge_WIP_21Nov` (4,799 pieces); the old flat deck stands. Left: take that deck out, gaps in the bends, lanes, the Dala end |
+| Condos and hotels | Golden City (7 towers), Inno City, Kandawgyi Palace site; more in the raw findings under "Houses, condos, new buildings" |
 
 **NEXT, near the start point**
 1. Chinese temple: probably in the wrong place, belongs near the flyover by Myanmar Plaza

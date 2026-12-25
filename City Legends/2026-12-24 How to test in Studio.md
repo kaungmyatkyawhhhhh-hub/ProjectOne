@@ -2,6 +2,9 @@
 
 What was learned in one long day of testing. The short version for Claude is in the game's `CLAUDE.md`.
 
+## First: the one-button check (26 Dec)
+After every job and before every publish: [[2026-12-26 One-button check]]. Two calls, one table. What follows here is for looking at something closely.
+
 ## Looking at screens
 The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 1. In Edit: put it into `ReplicatedStorage` as a ModuleScript `_PlayKit`. For a phone also set the workspace attribute `PreviewPhone` to true (every screen then sits in a box of 812 x 375).

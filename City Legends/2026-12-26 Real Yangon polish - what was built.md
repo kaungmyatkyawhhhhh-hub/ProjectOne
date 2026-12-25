@@ -39,6 +39,17 @@ At night in rain each of the nearest 14 lamps ahead (6 in low-end) gets one flat
 
 Not measured: frames per second and memory on a real phone.
 
+## Last round of the day (good save: 2867, not published yet)
+| What | How | Tool |
+|---|---|---|
+| Grey ground through the grass | terrain cells beside the roads lowered | `tools/yangon/GroundEdge.luau` |
+| Downtown divider | concrete with railing on 6 cells | `tools/road_surface/BarrierLook.luau` |
+| Lit rooms at the Strand, City Hall windows | room layer per window | `tools/yangon/NightRooms.luau` |
+| Rain, coin | finer drops with splashes, a drawn gold coin | `src/client/Weather.lua`, `fx_pictures.py` |
+| Night | softer lamp pools, no glowing road lines, shop signs Glow 1.5 | `DayCycle`, `LampPools` |
+
+**Second independent judge, stills, before -> after:** streets 6 -> 7, cars 6 -> 6.5, effects and rain 4.5 -> 6.5, night light 4 -> 5.5, famous places 6 -> 6.5, driving screen 7.5 -> 7.5, all together on a phone 6 -> 6.5. What is left is in [[2026-12-26 Everything that makes it real Yangon - the list]].
+
 ## Undo
 - Good save before all of this: 2837. Attributes `Before26Dec`, `Night26Dec`, `Streams26Dec` hold old values where a tool changed them.
 - Gate block record: `!H0640Bw40531f2odX3Q0YwWWVRXgVLaK0s0`.
@@ -55,6 +66,9 @@ Not measured: frames per second and memory on a real phone.
 - `imports/sync` is huge: never list the whole folder. Tools into Studio: `tools/pack_tools.py`.
 - **Judge a tree from a player's height.** From crown height the hidden shade sprays inside a crown show as bright streaks; from the road they don't.
 - In Edit far places show a coarse grey ground: judge places in Play.
+- Merging meshes loses each part's own material: a wall and its railing need two meshes.
+- One Neon layer over a whole building at night looks like an orange sheet: light single windows.
+- `PreviewRain` is true / false, not a number. Terrain work: at most 1.2 s per step, or Studio cuts the call.
 
 ## Not checked
 - A real phone, two real players, a controller.
