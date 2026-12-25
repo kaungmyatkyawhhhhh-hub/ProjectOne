@@ -14,6 +14,7 @@ FirstDrive.LANE = 10.2 -- studs from the middle lane's middle to its neighbours'
 FirstDrive.DROP = "Golden Valley Villa"
 FirstDrive.CUT_MPH = 15 -- a close pass counts from here in the first drive (the game's own limit is 55)
 FirstDrive.CUT_PAY = 3 -- and pays this many times as much
+FirstDrive.CUTS = 12 -- only this many passes get the lower limit and the extra pay
 FirstDrive.DIST = 908 -- the parcel pays for this many studs at most
 
 -- the middle lane's own points (the game's traffic lanes; ground height), about 24 studs apart
@@ -80,12 +81,16 @@ function FirstDrive.project(pos: Vector3): (number, number, Vector3)
 	return bestD, Vector3.new(pos.X - at.X, 0, pos.Z - at.Z):Dot(right), dir
 end
 
--- where the car comes out, best first (a second new player stands further on, never behind the first)
+-- where the car comes out, best first: the middle lane, then beside it, then the row behind
 function FirstDrive.starts(): { CFrame }
 	local out = {}
-	for _, d in { 67, 115, 163, 19 } do
+	for _, d in { 67, 27 } do
 		local pos, dir = FirstDrive.at(d)
-		table.insert(out, CFrame.lookAt(pos, pos + Vector3.new(dir.X, 0, dir.Z)))
+		local along = Vector3.new(dir.X, 0, dir.Z).Unit
+		for _, lane in { 0, FirstDrive.LANE, -FirstDrive.LANE } do
+			local p = pos + along:Cross(Vector3.yAxis) * lane
+			table.insert(out, CFrame.lookAt(p, p + along))
+		end
 	end
 	return out
 end

@@ -947,7 +947,7 @@ function Minimap.start()
 			local main = pg:FindFirstChild("CityLegendsUI")
 			hudFrame = if main then main:FindFirstChild("HUD") :: GuiObject? else nil
 		end
-		return hudFrame ~= nil and (hudFrame :: GuiObject).Visible
+		return hudFrame ~= nil and (hudFrame :: GuiObject).Visible and not (hudFrame :: GuiObject):GetAttribute("FirstDrive")
 	end
 
 	local scale = MM.ZoomNear

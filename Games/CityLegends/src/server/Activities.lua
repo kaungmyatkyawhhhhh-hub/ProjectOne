@@ -25,7 +25,7 @@ local A = Config.Activities
 
 local Activities = {}
 
-type Run = { kind: string, id: string?, t0: number, dest: number?, deadline: number?, dist: number?, cp: number, lobby: Lobby?, seen: Vector3?, seenAt: number? }
+type Run = { kind: string, first: boolean?, id: string?, t0: number, dest: number?, deadline: number?, dist: number?, cp: number, lobby: Lobby?, seen: Vector3?, seenAt: number? }
 local runs: { [Player]: Run } = {}
 local ctx: any
 local Push: RemoteEvent? = nil
@@ -567,7 +567,7 @@ local function firstJob(player: Player, car: any): any
 	end
 	local dist = math.min(flatDist(pos, drop), FirstDrive.DIST)
 	local limit = dist / Config.mphToSps(A.JobMph) + A.JobGrace + NEW_GRACE
-	runs[player] = { kind = "job", t0 = os.clock(), dest = dest, deadline = os.clock() + limit, dist = dist, cp = 0, extra = NEW_GRACE }
+	runs[player] = { kind = "job", first = true, t0 = os.clock(), dest = dest, deadline = os.clock() + limit, dist = dist, cp = 0, extra = NEW_GRACE }
 	ctx.track.once(player, "Onboarding", 6)
 	return { ok = true, dest = dest, limit = limit }
 end
@@ -627,7 +627,7 @@ handlers.jobFinish = function(player)
 	if now - run.t0 < ((run.dist :: number) - 80) / FASTEST + JOB_STOPS then -- (80: both rings)
 		return { ok = false, message = "Too fast" } -- (24 Dec, cheats) quicker than any car: not driven
 	end
-	if now > (run.deadline :: number) + 1 then
+	if now > (run.deadline :: number) + 1 and not run.first then -- (25 Dec: nobody fails their first delivery)
 		return { ok = true, late = true, cash = 0 }
 	end
 	local left = (run.deadline :: number) - now

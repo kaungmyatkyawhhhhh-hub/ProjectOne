@@ -101,6 +101,7 @@ Driving.cameraHold = false -- another screen (Optima Werkz) moves the camera for
 Driving.workshopOpen = false -- the workshop has the camera (over Optima Werkz too)
 Driving.timeK = 1 -- (25 Dec) slow motion of your own car: 1 = normal (client/Guide, a new player's big moment)
 Driving.cutMph = nil :: number? -- (and close passes count from this speed)
+Driving.onPaid = nil :: ((any) -> boolean)? -- (a paid close pass: true = shown already)
 -- (25 Dec) the first drive's helping hand (client/Guide): sees the car and what you press, answers what the car gets
 Driving.guide = nil :: ((any, number, number, number, number, boolean) -> (number, number, number, boolean))?
 Driving.gearbox = "Auto" -- "Auto" | "Manual" (Settings or M; Q / E shift only in manual)
@@ -3249,7 +3250,9 @@ function Driving.init()
 		elseif text:find("ONCOMING") then
 			color = Config.Theme.Warning
 		end
-		UI.popup(text, amount, color, 0)
+		if not (Driving.onPaid and Driving.onPaid(info)) then -- (25 Dec: client/Guide shows the big one its own way)
+			UI.popup(text, amount, color, 0)
+		end
 		UI.setCombo(combo)
 		local s = state
 		if s then

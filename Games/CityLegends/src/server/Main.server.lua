@@ -109,6 +109,7 @@ type Session = {
 	combo: number,
 	lastCut: number,
 	cutTimes: { number },
+	firstCuts: number?, -- (25 Dec) passes counted on a new player's first drive
 	incomeCarry: number,
 	xpCarry: number,
 	milesCarry: number,
@@ -246,7 +247,7 @@ local function startSpawnCFrame(player: Player): CFrame?
 	if Config.activeMap() == "Yangon" and FirstDrive.running(player) then
 		local spots = FirstDrive.starts()
 		for _, cf in spots do
-			if not carNear(cf.Position, 30) then
+			if not carNear(cf.Position, 7) then -- (side by side, a lane each)
 				return cf
 			end
 		end
@@ -1124,7 +1125,8 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	local spec = CarStats.tunedSpec(car:GetAttribute("CarId") :: string, CarStats.decodeParts(car:GetAttribute("Parts")))
 	local mph = math.min(Config.spsToMph(horizontalSpeed(car.PrimaryPart)), spec.TopSpeed * 1.2) -- (nitro boosts past the top speed)
 	-- (25 Dec) the first drive: they count from the first seconds, and pay more
-	local first = FirstDrive.running(player)
+	s.firstCuts = (s.firstCuts or 0) + 1
+	local first = FirstDrive.running(player) and s.firstCuts <= FirstDrive.CUTS
 	-- a little slack for replication lag
 	if mph < (if first then FirstDrive.CUT_MPH * 0.6 else E.CutMinMph * 0.8) then
 		return

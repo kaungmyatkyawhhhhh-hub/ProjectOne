@@ -302,6 +302,9 @@ local function plateSize()
 	end
 end
 function UI.toast(text: string, color: Color3?)
+	if UI.firstDrive then
+		return -- (25 Dec: no news over a new player's first drive)
+	end
 	toastToken += 1
 	local my = toastToken
 	toast.Text = text
@@ -2222,7 +2225,13 @@ function UI.setFirstDrive(on: boolean)
 	refreshHidden()
 	touchVisible()
 	if not on then
-		Pack.hop(hud:FindFirstChild("SideButtons", true))
+		-- (the four tiles come in one after the other: the first time they are seen)
+		local tiles = hud:FindFirstChild("SideButtons", true)
+		for i, b in (if tiles then tiles:GetChildren() else {}) do
+			if b:IsA("ImageButton") then
+				Pack.hop(b, 0.4, i * 0.07)
+			end
+		end
 	end
 end
 task.spawn(function()
@@ -2724,8 +2733,18 @@ function UI.getProgress(): (number, number, number)
 	return progress.level, progress.xp, progress.need
 end
 
+function UI.isRookie(): boolean
+	return rookie
+end
 function UI.setProgress(level: number, xp: number, need: number, gained: number?)
 	local levelChanged = level ~= progress.level
+	if rookie ~= (level < ROOKIE_LEVEL) then
+		rookie = not rookie
+		refreshHidden()
+		for tile, n in table.clone(UI.badgeNow) do
+			UI.setBadge(tile, n)
+		end
+	end
 	progress.level = level
 	progress.xp = xp
 	progress.need = math.max(1, need)

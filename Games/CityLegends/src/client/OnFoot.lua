@@ -90,7 +90,7 @@ function OnFoot.arrive()
 end
 
 function OnFoot.getOut()
-	if busy or not Driving.isDriving() then
+	if busy or not Driving.isDriving() or UI.firstDrive then -- (25 Dec: not in the middle of a new player's first drive; SKIP ends it)
 		return
 	end
 	if Driving.getSpeed() > EXIT_SPEED then
@@ -208,6 +208,9 @@ function OnFoot.init()
 		end
 	end)
 	Driving.onExitKey = function()
+		if UI.firstDrive then
+			return
+		end
 		if Driving.getSpeed() <= EXIT_SPEED then
 			OnFoot.toggle()
 		else
@@ -222,6 +225,10 @@ function OnFoot.init()
 			-- (after an empty tank F starts the engine, so the pill shows Y; while it runs F gets you out)
 			local key = if Driving.isEngineOn() then "F" else "Y"
 			local label: string?, fn: (() -> ())? = nil, nil
+			if UI.firstDrive then
+				UI.setAction(nil)
+				return
+			end
 			if OnFoot.driveAction and Driving.getSpeed() <= EXIT_SPEED and not UI.isGarageOpen() then
 				label, fn = OnFoot.driveAction()
 			end

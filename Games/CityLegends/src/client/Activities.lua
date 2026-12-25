@@ -41,7 +41,7 @@ local still = 0
 local race: ActivityData.Race? = nil
 local cp = 1
 local t0 = 0
-local job: { dest: number, deadline: number }? = nil
+local job: { dest: number, deadline: number, first: boolean? }? = nil
 local bests: { [string]: number } = {}
 local collected: { [number]: boolean } = {}
 local chipParts: { [number]: BasePart } = {}
@@ -73,6 +73,7 @@ local bigPop: UIScale
 local arrow: ImageLabel
 local arrowFar: TextLabel
 Activities.guideTo = nil :: Vector3? -- (25 Dec) the new-player guide's target: the same big arrow and distance as on a run
+Activities.FIRST_RANGE = 36 -- studs to the drop on a new player's first delivery (the server: 40)
 local cpNow: BasePart
 local cpNext: BasePart
 
@@ -358,13 +359,16 @@ local function cancel(reason: string)
 	if state == "idle" then
 		return
 	end
+	local quiet = job ~= nil and job.first -- (25 Dec: the first delivery starts again by itself, client/Guide)
 	endRun()
 	task.spawn(function()
 		pcall(function()
 			call:InvokeServer("cancel")
 		end)
 	end)
-	UI.toast(reason, Theme.Warning)
+	if not quiet then
+		UI.toast(reason, Theme.Warning)
+	end
 end
 
 -- the race / delivery words sit under the minimap (top right), where the goal was
@@ -545,7 +549,9 @@ local function finishRace()
 	end)
 end
 
-local function startJob(which: number)
+-- which: the dispatch point's number, or "first" = a new player's parcel, already in the car (no card, no clock)
+local function startJob(which: any)
+	local first = which == "first"
 	state = "countdown"
 	busy = true
 	task.spawn(function()
@@ -555,20 +561,33 @@ local function startJob(which: number)
 		busy = false
 		if not (ok and type(res) == "table" and res.ok) then
 			state = "idle"
-			UI.toast(if ok and type(res) == "table" and res.message then res.message else "No job right now", Theme.Warning)
+			if not first then
+				UI.toast(if ok and type(res) == "table" and res.message then res.message else "No job right now", Theme.Warning)
+			end
 			return
 		end
-		job = { dest = res.dest, deadline = os.clock() + res.limit }
+		job = { dest = res.dest, deadline = os.clock() + res.limit, first = first }
 		state = "job"
 		local drop = ActivityData.dropPoints[res.dest]
-		showCard()
+		if not first then
+			showCard()
+		end
 		cardTitle.Text = "DELIVERY"
 		cardSub.Text = "Drop at " .. drop.name
 		cpNow.CFrame = CFrame.new(drop.pos + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		cpNow.Color = Color3.fromRGB(60, 160, 255)
 		cpNow.Transparency = 0.72
-		flashBig("DELIVER", Pack.WHITE, 1.2)
+		if not first then
+			flashBig("DELIVER", Pack.WHITE, 1.2)
+		end
 	end)
+end
+-- (25 Dec) client/Guide: true once the parcel is on its way
+function Activities.startFirst(): boolean
+	if state == "idle" and not busy and call then
+		startJob("first")
+	end
+	return state == "job"
 end
 
 local function finishJob()
@@ -953,10 +972,10 @@ local function update(dt: number)
 		local left = job.deadline - os.clock()
 		cardTime.Text = fmtTime(math.max(0, left))
 		cardTime.TextColor3 = if left < 15 then Theme.Danger else Color3.new(1, 1, 1)
-		pointArrow(drop.pos)
-		if Vector3.new(pos.X - drop.pos.X, 0, pos.Z - drop.pos.Z).Magnitude < 24 and speed < 10 then
+		pointArrow(if job.first then nil else drop.pos)
+		if Vector3.new(pos.X - drop.pos.X, 0, pos.Z - drop.pos.Z).Magnitude < (if job.first then Activities.FIRST_RANGE else 24) and speed < 10 then
 			finishJob()
-		elseif left < -10 then
+		elseif left < -10 and not job.first then
 			cancel("Delivery failed: out of time")
 		end
 	end

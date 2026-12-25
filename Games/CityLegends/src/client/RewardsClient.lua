@@ -1173,8 +1173,15 @@ function RewardsClient.init()
 					setState(msg.state)
 				end
 			elseif msg.kind == "gift" then
-				UI.toast(string.format("Playtime gift ready (%d minutes): open REWARDS in the menu", tonumber(msg.minutes) or 0))
-				Audio.cutUp(4, "GIFT")
+				task.spawn(function()
+					-- (25 Dec: it lay over a new player's first minute; it tells them after that)
+					local me = game:GetService("Players").LocalPlayer
+					while me:GetAttribute("Guide") or UI.modalOpen do
+						task.wait(1)
+					end
+					UI.toast(string.format("Playtime gift ready (%d minutes): open REWARDS in the menu", tonumber(msg.minutes) or 0))
+					Audio.cutUp(4, "GIFT")
+				end)
 			elseif msg.kind == "bought" then
 				UI.popup(tostring(msg.what or "SPIN"), 0, WIN)
 				Audio.cutUp(6, "BOUGHT")

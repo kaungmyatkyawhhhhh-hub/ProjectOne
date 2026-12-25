@@ -1,54 +1,60 @@
 --[[
-	Guide (client; owner approved 24 Nov 2026: "the first 5 minutes for new players"; vault
-	"City Legends/2026-11-24 First 5 minutes for new players.md"; server/Guide.lua keeps the step)
-	Runs only while the player attribute "Guide" is set (a new save). One hint pill at a time, in the
-	StartPrompt's style (PackKit: outlined tile, pulsing gold square, red X) at the top middle under the
-	job bar (the road and the car stay clear), never over a menu, a screen, the start-up
-	prompt, a popup or a toast:
-	  1  the menu's own "Pick your first car" does the talking (no pill)
-	  2  car out -> the Delivery job is taken for you (JobsClient then shows the dispatch label, the
-	     beam and the minimap blip); pill: "Drive to the green beam ..."; the big arrow on the road is Activities'
-	     toward the dispatch, "Stop next to the DELIVERY sign ..." when close
-	  3  a run started (Activities) -> "Deliver the parcel to <drop> ...", the beam on the drop
-	  4  paid -> after the pay popups: "Next goal: <the next Legends Path goal> · +$X" (tap: GOALS)
-	The X on the pill skips the whole guide (saved). Kid-sim numbers: tools/kidsim_first5.py.
+	Guide (client; owner, 25 Dec 2026: "Redesign the tutorial to be interactive and fun instead of relying on boring
+	instructions. Teach players through actual gameplay ... Make the player's first interaction with the main gameplay
+	mechanic incredibly satisfying"; vault "City Legends/2026-12-25 First minute - playable tutorial.md")
+	A new player's first drive, about 20 seconds, on the stretch of road in shared/FirstDrive. Nothing to read: the button
+	to press lights up, and pressing it does something good at once. Only the money, the dial and the buttons it teaches
+	are on the screen (UI.setFirstDrive).
+	  GAS      a boosted launch, the parcel is already in the car
+	  passes   one car on the right, one on the left: each comes close by itself, so every pass pays
+	  thread   two cars with you between them, in slow motion: the big moment
+	  ◀ ▶      a slow car in your own lane: steer round it (it gets out of the way if you don't)
+	  BRAKE    at the drop (it brakes by itself if you don't): DELIVERED
+	Holding GAS alone is enough to finish. Afterwards: the full screen, and one line with the next goal.
+	The cars are the street's own traffic, moved by moveCar (Traffic's `staged`). server/Guide keeps the step (player
+	attribute "Guide": 1 pick a car, 2 car out, 3 driving, 4 delivered, none = done); SKIP ends it for good.
 ]]
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
+local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
-local Driving = require(script.Parent:WaitForChild("Driving"))
-local Activities = require(script.Parent:WaitForChild("Activities"))
-local Minimap = require(script.Parent:WaitForChild("Minimap"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
+local Driving = require(script.Parent:WaitForChild("Driving")) :: any
+local Traffic = require(script.Parent:WaitForChild("Traffic")) :: any
+local Activities = require(script.Parent:WaitForChild("Activities")) :: any
 local MainMenu = require(script.Parent:WaitForChild("MainMenu")) :: any
 local GoalsClient = require(script.Parent:WaitForChild("GoalsClient")) :: any
+local RewardFx = require(script.Parent:WaitForChild("RewardFx")) :: any
 
 local player = Players.LocalPlayer
-local kit = UI.kit
-
 local Guide = {}
 
 local DONE = 99
-local NEAR = 90 -- studs: "stop here" instead of "drive to"
-local GOAL_SECONDS = 12 -- the next-goal pill stays this long (or until tapped / closed)
+local LANE = FirstDrive.LANE
+local EDGE = 12.2 -- a car's middle never goes further out than this (the outer lane's own middle is LANE)
+local CRUISE = Config.mphToSps(62) -- studs/s: the guided top speed; LAST after the slow car
+local LAST = Config.mphToSps(74)
+local GOAL_SECONDS = 7
+
+-- the show, from where the car starts: studs ahead, side (-1 left, 1 right, 0 your own lane), how close it comes
+local SHOW = {
+	{ kind = "one", at = 135, side = 1, close = 1.8 },
+	{ kind = "one", at = 275, side = -1, close = 1.5 },
+	{ kind = "pair", at = 415, side = -1, close = 1.1 },
+	{ kind = "pair", at = 415, side = 1, close = 1.1 },
+	{ kind = "slow", at = 560, side = 0, close = 1.6 },
+}
 
 local call: RemoteFunction? = nil
-local pill: Frame? = nil
-local pillText: TextLabel
-local parcel: ImageLabel
-local goalMark: Frame
-local badge: any
-local tapArea: TextButton
-local onTap: (() -> ())? = nil
-local topSlot = UDim2.new()
-
 local function ask(what: string, arg: any?): any
 	if not call then
 		return nil
@@ -60,264 +66,586 @@ local function ask(what: string, arg: any?): any
 end
 
 local function step(): number
-	return tonumber(player:GetAttribute("Guide")) or DONE
+	return if player:GetAttribute("GuideSkipped") then DONE else tonumber(player:GetAttribute("Guide")) or DONE
 end
 
--- the pill (built once)
-local function build()
-	local new = kit.new
-	local touch = UI.isTouch
-	local h = if touch then 46 else 74
-	local k = Pack.scaleNow()
-	local mid, w = Pack.mid(if touch then 400 else 720)
-	topSlot = UDim2.new(0.5, mid * k, 0, (if touch then 48 else 84) * k)
-	local f = Pack.scaled({
-		Name = "GuideHint",
-		AnchorPoint = Vector2.new(0.5, 0),
-		-- (first test: in the StartPrompt's slot it hid the road, the dispatch sign and met the toasts)
-		Position = UDim2.new(0.5, mid, 0, if touch then 48 else 84),
-		Size = UDim2.fromOffset(w, h),
-		Visible = false,
-		Parent = UI.screen(),
-	})
-	-- (24 Dec) the outlined tile, a picture on a dark square, the red X
-	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Parent = f })
-	local s = math.floor(h * 0.68)
-	badge = Pack.piece("dark", nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, h * 0.16, 0.47, 0), Size = UDim2.fromOffset(s, s), ZIndex = 2, Parent = f })
-	-- (25 Dec: a small arrow turned in here and read like a dropdown button; the way is shown on the road now)
-	parcel = Pack.icon("parcel", s * 0.72, { Name = "Parcel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = badge })
-	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3, Parent = badge })
-	Pack.icon("flag", s * 0.72, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = goalMark })
-	pillText = Pack.text("", if touch then 14 else 26, 0, {
-		TextWrapped = false, -- (one line: wrapped it went to two small lines)
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(h + 2, 0),
-		Size = UDim2.new(1, -(h + 2) - h * 0.6, 0.94, 0),
-		ZIndex = 2,
-		Parent = f,
-	})
-	Pack.fitLine(pillText, function() -- (a long drop name: smaller, never cut, never two lines)
-		return if touch then 17 else 31
-	end, 9.5)
-	tapArea = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, -38, 1, 0), ZIndex = 4, Parent = f })
-	tapArea.Activated:Connect(function()
-		if onTap then
-			onTap()
-		end
-	end)
-	-- X (red = close): skips the whole guide
-	local x = new("TextButton", {
-		Name = "Skip",
-		Text = "",
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 10, 0, -10),
-		Size = UDim2.fromOffset(h, h),
-		ZIndex = 5,
-		Parent = f,
-	})
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(h * 0.62, h * 0.62), ZIndex = 6, Parent = x })
-	x.Activated:Connect(function()
-		f.Visible = false
-		Activities.guideTo = nil
-		player:SetAttribute("GuideSkipped", true) -- (hides it at once; the server's answer clears "Guide")
-		task.spawn(function()
-			for _ = 1, 5 do
-				if ask("skip") ~= nil then
-					break
-				end
-				task.wait(0.5)
-			end
-		end)
-	end)
-	pill = f
-end
-
--- (24 Dec) a phone has one place at the top: a race question or a speed trap's result goes first
-local function placeTaken(): boolean
-	local all = player:FindFirstChild("PlayerGui")
-	local races, results = all and all:FindFirstChild("ActivitiesHUD"), all and all:FindFirstChild("Challenges")
-	local result: any = results and results:FindFirstChild("Result", true)
-	return UI.isTouch and ((races ~= nil and races:FindFirstChild("DuelCard") ~= nil) or (result ~= nil and result.Visible))
-end
-
--- nothing over a menu, a screen, the start-up prompt or while walking
-local function blocked(): boolean
-	local screen = UI.screen()
-	local hud = screen and screen:FindFirstChild("HUD")
-	return not Driving.isDriving()
-		or (MainMenu.isOpen and MainMenu.isOpen())
-		or UI.isGarageOpen()
-		or (hud ~= nil and hud:FindFirstChild("StartPrompt") ~= nil)
-		or UI.messageShowing()
-		or placeTaken()
-		or UI.chaseOn -- (24 Dec) wanted, or in the lockup
-		or (tonumber(player:GetAttribute("Loot")) or 0) > 0 -- (the loot card says where to go)
-end
-
-local function show(text: string, target: Vector3?, tap: (() -> ())?)
-	if not pill then
-		build()
-	end
-	-- (24 Dec) always at the top: the lower slot covered the car and the fuel bar while driving up to the dispatch
-	local pp = pill :: Frame
-	pp.Position = topSlot
-	-- (26 Nov, modern-HUD study: keep the middle third of a phone clear) while you drive on a phone the level and job
-	-- bars hide (UI.setSpeed), so the pill takes their place at the top edge instead of sitting over the road
-	-- (24 Dec: on every device, and whenever no job bar is up)
-	if UI.topBarsHidden() then
-		pp.Position = UDim2.new(0.5, topSlot.X.Offset, 0, if UI.isTouch then 12 else 24)
-	end
-	pillText.Text = text
-	onTap = tap
-	parcel.Visible = target ~= nil
-	goalMark.Visible = target == nil
-	local p = pill :: Frame
-	p.Visible = player:GetAttribute("GuideSkipped") ~= true and not blocked()
-	Activities.guideTo = if p.Visible then target else nil
-end
-
-local function hide()
-	Activities.guideTo = nil
-	if pill then
-		pill.Visible = false
-	end
-end
-
-local function flat(a: Vector3, b: Vector3): number
-	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
-end
-
-local function nearestDispatch(from: Vector3): Vector3?
-	local best, bestD = nil, math.huge
-	for _, d in ActivityData.dispatch do
-		local dd = flat(d.pos, from)
-		if dd < bestD then
-			best, bestD = d.pos, dd
-		end
-	end
-	return best
-end
-
--- the drop of the delivery run on now (Activities' target is a race checkpoint in a race)
-local function dropName(pos: Vector3?): string?
-	if pos then
-		for _, p in ActivityData.dropPoints do
-			if flat(p.pos, pos) < 1 then
-				return p.name
-			end
-		end
-	end
-	return nil
-end
-
-local tookJob = false
-local goalShown = false
--- (second test: setting the waypoint again after the minimap cleared it on arrival brought "You've
--- arrived" back every check, and the hint waited behind it for good) once per target
-local wpFor: Vector3? = nil
-local function waypoint(pos: Vector3, here: Vector3?)
-	-- (again only when something else cleared it while you are still far: the minimap's arrival is 40)
-	if wpFor ~= pos or (Minimap.getWaypoint() == nil and here ~= nil and flat(here, pos) > NEAR) then
-		wpFor = pos
-		Minimap.setWaypoint(pos)
-	end
-end
-local lastRun = -10 -- when a delivery run was last on
 local asked: { [number]: boolean } = {}
 local function report(n: number)
 	if not asked[n] then
 		asked[n] = true
 		task.spawn(function()
-			if ask("step", n) == nil then
-				asked[n] = nil -- (no answer: the server's 0.2 s limit or not loaded yet; try again next check)
+			for _ = 1, 8 do
+				if ask("step", n) ~= nil then
+					return
+				end
+				task.wait(0.4) -- (the server's 0.2 s limit, or the save isn't loaded yet)
+			end
+			asked[n] = nil
+		end)
+	end
+end
+
+---------------------------------------------------------------------
+-- The drive
+---------------------------------------------------------------------
+type Car = { npc: any, kind: string, side: number, close: number, d: number, lat: number, lane: number, v: number, latV: number, honked: boolean?, sided: boolean? }
+local run: any = nil -- the drive that is on now
+local dropD = 0 -- the drop, along the path
+local dropAt: Vector3? = nil
+
+-- another player's car in that lane, close ahead or beside (their cars are solid)
+local function laneTaken(lat: number): boolean
+	for _, o in run.others do
+		if math.abs(o.lat - lat) < 6 and o.d > run.d - 22 and o.d < run.d + 110 then
+			return true
+		end
+	end
+	return false
+end
+
+local function release(c: Car)
+	local i = table.find(run.cars, c)
+	if i then
+		table.remove(run.cars, i)
+	end
+	Traffic.unstage(c.npc)
+end
+
+-- one car of the show, every frame in place of its own driving (dt is already slow in slow motion)
+local function moveCar(c: Car, dt: number)
+	local r = run
+	local gap = c.d - r.d
+	local clear = r.half + c.npc.width / 2
+	-- along: it waits, pulls away as you come, and never gets away from you
+	local want = if r.on and gap < 175 then (if c.kind == "slow" then 15 else 21) else 0
+	c.v += math.clamp(want - c.v, -14 * dt, 9 * dt)
+	c.d += c.v * dt
+	-- across: near you it keeps to its side of your car, a hand's width away
+	local target, rate = c.lane, 8
+	if r.on and gap < 135 and gap > -14 then
+		local off = c.lat - r.lat
+		if c.kind == "slow" then
+			if gap > 85 and not r.steered then
+				-- (it stands in YOUR lane, whichever that is)
+				c.lane = math.clamp(math.round(r.lat / LANE), -1, 1) * LANE
+				target, rate = c.lane, 12
+			elseif math.abs(off) > clear * 0.75 then
+				c.side = math.sign(off)
+				target = r.lat + c.side * (clear + c.close)
+				target = c.lane + math.clamp(target - c.lane, -4, 4)
+			elseif gap < 46 then
+				-- nobody steered: it gets out of the way itself
+				if not c.honked then
+					c.honked = true
+					c.side = if r.lat > 2 then -1 else 1
+					Audio.play("HornCar", 0.5, 1.05, c.npc.root)
+				end
+				target, rate = r.lat + c.side * (clear + c.close), 20
+			end
+		else
+			if not c.sided then
+				c.sided = true
+				-- you are in an outer lane: no room on its far side, so it takes the other one
+				if math.abs(r.lat) > 5 and math.sign(r.lat) == c.side then
+					c.side = -c.side
+					if c.kind == "pair" then
+						c.close = 60 -- (the second of the pair is there already: this one only drives along)
+					end
+				end
+			end
+			target = r.lat + c.side * (clear + c.close)
+		end
+		if math.abs(c.lat - r.lat) < clear + 0.5 and gap < 40 then
+			rate = 24 -- (never into you)
+		end
+	end
+	target = math.clamp(target, -EDGE, EDGE)
+	local side = math.clamp((target - c.lat) * 3, -rate, rate)
+	c.latV += math.clamp(side - c.latV, -70 * dt, 70 * dt)
+	c.lat += c.latV * dt
+	local at, dir = FirstDrive.at(c.d)
+	local right = Vector3.new(dir.X, 0, dir.Z).Unit:Cross(Vector3.yAxis)
+	local npc = c.npc
+	npc.pos = at + right * c.lat
+	npc.fwd = if c.v > 4 then (dir * c.v + right * math.clamp(c.latV, -c.v * 0.2, c.v * 0.2)).Unit else dir
+	npc.speed = c.v
+	if gap < -48 or c.d > FirstDrive.LENGTH - 30 then
+		task.defer(function()
+			if run == r and table.find(r.cars, c) then
+				release(c)
 			end
 		end)
 	end
 end
 
-local function tick()
-	local s = step()
-	if s >= DONE or s <= 1 then
-		if s == 1 and Driving.isDriving() then
-			report(2) -- the first car is out
+-- what the car gets: your own input, helped where a first-timer needs it
+local function hands(s: any, _dt: number, throttle: number, brake: number, steer: number, hand: boolean): (number, number, number, boolean)
+	local r = run
+	if not r then
+		return throttle, brake, steer, hand
+	end
+	local d, lat, dir = FirstDrive.project(s.root.Position)
+	local fwd = s.root.CFrame.LookVector
+	fwd = Vector3.new(fwd.X, 0, fwd.Z).Unit
+	local right = Vector3.new(dir.X, 0, dir.Z).Unit:Cross(Vector3.yAxis)
+	local v = s.vel:Dot(fwd)
+	r.latV = s.vel:Dot(right)
+	r.d, r.lat, r.v, r.half, r.state = d, lat, v, s.width / 2, s
+	r.along = fwd:Dot(dir)
+	if Driving.menuHold or Driving.loadHold or UI.isGarageOpen() then
+		s.guideBoost = false
+		return throttle, brake, steer, hand
+	end
+	r.gas, r.brake, r.turn = throttle, brake, steer
+	if throttle > 0.3 and not r.on and r.shown then
+		r.on, r.t0 = true, os.clock()
+	end
+	if math.abs(steer) > 0.3 then
+		r.lastTurn = os.clock()
+		if r.slow and r.slow.d - d < 230 then
+			r.steered = true
 		end
-		hide()
+	end
+	s.guideBoost = r.on and throttle > 0.3 and v < r.top - 4 and not r.stopping
+	-- the drop: it stops by itself when you don't
+	local left = dropD - d
+	if r.on and left < v * v / 84 + 14 and left > -60 then
+		r.stopping = true
+	elseif r.stopping and math.abs(left) > 24 and v < 3 then
+		r.stopping = false -- (stopped short of it: on you go)
+	end
+	if r.stopping then
+		s.guideBoost = false
+		throttle = 0
+		if v > 4 then
+			brake = 1
+		else
+			brake, hand = 0, true
+		end
+	elseif r.on then
+		throttle = math.min(throttle, math.clamp((r.top - v) / 5, 0.12, 1))
+	end
+	-- the lane: with your thumb off the arrows the car keeps to the nearest lane (to the middle one before the pair, to the
+	-- kerb side at the drop)
+	if math.abs(steer) < 0.15 and v > 3 and os.clock() - (r.lastTurn or 0) > 0.12 then
+		local lane = math.clamp(math.round((lat + r.latV * 0.45) / LANE), -1, 1)
+		if r.pair and r.pair.d - d < 260 and r.pair.d > d then
+			lane = 0
+		elseif left < 230 and not r.slow then
+			lane = 1
+		end
+		if laneTaken(lane * LANE) then
+			for _, other in { 0, 1, -1 } do
+				if not laneTaken(other * LANE) then
+					lane = other
+					break
+				end
+			end
+		end
+		local ahead = math.max(16, v * 0.65)
+		local p, pdir = FirstDrive.at(d + ahead)
+		local to = p + Vector3.new(pdir.X, 0, pdir.Z).Unit:Cross(Vector3.yAxis) * (lane * LANE) - s.root.Position
+		to = Vector3.new(to.X, 0, to.Z)
+		local side = to:Dot(fwd:Cross(Vector3.yAxis))
+		local wheel = math.atan(2 * s.wheelbase * side / math.max(to:Dot(to), 1))
+		local most = math.rad(36) * s.steerK / (1 + (math.abs(v) / 96) ^ 1.3)
+		steer = math.clamp(wheel / most, -0.6, 0.6)
+	end
+	return throttle, brake, steer, hand
+end
+
+---------------------------------------------------------------------
+-- What lights up
+---------------------------------------------------------------------
+local KEYS = { gas = { "W", "R2" }, steer = { "A  D", "L" }, brake = { "S", "L2" } }
+local WORDS = { gas = "HOLD GAS", steer = "STEER", brake = "BRAKE" }
+local TOUCH = { gas = { "GAS" }, steer = { "SteerLeft", "SteerRight" }, brake = { "BRAKE" } }
+local taught: string? = nil
+local lit: { any } = {}
+
+local function touchDrive(): any
+	local g = player.PlayerGui:FindFirstChild("TouchDrive")
+	return g and g:FindFirstChild("Drive")
+end
+
+local function teach(what: string?)
+	if what == taught then
 		return
 	end
-	if not tookJob then
-		tookJob = true
-		local jobCall = ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("JobCall")
-		if jobCall then
+	taught = what
+	for _, o in lit do
+		o:Destroy()
+	end
+	table.clear(lit)
+	if not what then
+		return
+	end
+	local calm = GuiService.ReducedMotionEnabled
+	local drive = UI.isTouch and touchDrive()
+	if drive then
+		local first: any = nil
+		for _, name in TOUCH[what] do
+			local b = drive:FindFirstChild(name, true) :: any
+			if b then
+				first = first or b
+				local glow = Pack.new("Frame", { Name = "Teach", BackgroundColor3 = Pack.GOLD, BackgroundTransparency = 0.35, BorderSizePixel = 0, Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), ZIndex = 1, Parent = b })
+				table.insert(lit, glow)
+			end
+		end
+		if first then
+			-- the word stands over the button, a bouncing arrow between them
+			local x = if what == "steer" then 86 else first.Position.X.Offset + first.Size.X.Offset / 2
+			local top = first.Position.Y.Offset - first.Size.Y.Offset
+			local from = if what == "steer" then 0.5 elseif what == "gas" then 0.74 else 0.5
+			local word = Pack.text(WORDS[what], 24, 6, { Name = "TeachWord", TextWrapped = false, AnchorPoint = Vector2.new(from, 1), Position = UDim2.new(0, x, 1, top - 34), Size = UDim2.fromOffset(170, 32), ZIndex = 5, Parent = first.Parent })
+			local arrow = Pack.icon("down", 26, { Name = "TeachArrow", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0, x, 1, top - 8), ZIndex = 5, Parent = first.Parent })
+			table.insert(lit, word)
+			table.insert(lit, arrow)
+			Pack.hop(word, 1.3)
+			if not calm then
+				Pack.float(arrow, 5)
+			end
+		end
+	else
+		local pad = UserInputService:GetLastInputType().Name:find("Gamepad") ~= nil
+		local row = Pack.scaled({ Name = "Teach", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.fromOffset(620, 74), ZIndex = 20, Parent = UI.screen() })
+		Pack.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 16), Parent = row })
+		Pack.text(WORDS[what], 46, 9, { Name = "TeachWord", TextWrapped = false, LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), ZIndex = 21, Parent = row })
+		for i, k in string.split(KEYS[what][if pad then 2 else 1], "  ") do
+			local key = Pack.piece("gold", 4, { Name = "Key", LayoutOrder = 1 + i, Size = UDim2.fromOffset(66, 66), ZIndex = 21, Parent = row })
+			Pack.text(k, 36, 0, { TextColor3 = Pack.ON_GOLD, ZIndex = 22, Parent = key }):SetAttribute("NoLang", true)
+		end
+		table.insert(lit, row)
+	end
+	Audio.ui("Tab", 1.2)
+end
+
+-- a slow breath on what is lit (off with Reduced Motion)
+local function breathe()
+	if #lit == 0 or GuiService.ReducedMotionEnabled then
+		return
+	end
+	local k = 0.5 + 0.5 * math.sin(os.clock() * 7)
+	for _, o in lit do
+		if o.Name == "Teach" and o:IsA("Frame") and o.BackgroundTransparency < 1 then
+			o.BackgroundTransparency = 0.25 + 0.5 * k
+		end
+	end
+end
+
+-- the parcel and how far it still is (top middle), SKIP (top left, where the four tiles come later)
+local top: any, far: any, skip: any = nil, nil, nil
+local function showTop(on: boolean)
+	if not on then
+		if top then
+			top:Destroy()
+			skip:Destroy()
+			top, far, skip = nil, nil, nil
+		end
+		return
+	end
+	if top then
+		return
+	end
+	local touch = UI.isTouch
+	local h = if touch then 34 else 60
+	top = Pack.scaled({ Name = "FirstParcel", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 10 else 26), Size = UDim2.fromOffset(h * 5, h), Parent = UI.screen() })
+	Pack.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, h * 0.2), Parent = top })
+	Pack.icon("parcel", h * 0.9, { LayoutOrder = 1, Parent = top })
+	far = Pack.text("", h * 0.72, h * 0.16, { Name = "Far", TextWrapped = false, LayoutOrder = 2, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Parent = top })
+	skip = Pack.scaled({ Name = "FirstSkip", Position = if touch then UDim2.fromOffset(14, 6) else UDim2.fromOffset(36, 32), Size = if touch then UDim2.fromOffset(84, 44) else UDim2.fromOffset(132, 60), Parent = UI.screen() }, nil, Pack.topInset())
+	local b = Pack.button("dark", "SKIP", if touch then 15 else 26, { Name = "Skip", Size = UDim2.fromScale(1, 1), Parent = skip })
+	b.Activated:Connect(function()
+		Audio.click()
+		player:SetAttribute("GuideSkipped", true) -- (ends it at once; the server's answer clears "Guide")
+		task.spawn(function()
+			for _ = 1, 8 do
+				if ask("skip") ~= nil then
+					break
+				end
+				task.wait(0.4)
+			end
+		end)
+	end)
+end
+
+---------------------------------------------------------------------
+-- Begin, every frame, end
+---------------------------------------------------------------------
+local function finish()
+	local r = run
+	if not r then
+		return
+	end
+	Traffic.keepOff = nil
+	while #r.cars > 0 do
+		release(r.cars[1])
+	end
+	run = nil
+	Driving.guide, Driving.cutMph, Driving.onPaid = nil, nil, nil
+	Driving.timeK, Traffic.timeK = 1, 1
+	if r.state then
+		r.state.guideBoost = false
+	end
+	teach(nil)
+	showTop(false)
+	local drive = touchDrive()
+	for _, name in { "SteerLeft", "SteerRight", "BRAKE" } do
+		local b = drive and drive:FindFirstChild(name, true)
+		if b then
+			b.Visible = true
+		end
+	end
+	UI.setFirstDrive(false)
+end
+
+local function begin(root: BasePart)
+	local d, lat = FirstDrive.project(root.Position)
+	if math.abs(lat) > 16 or d > dropD - 420 then
+		return -- (the car came out somewhere else)
+	end
+	run = { cars = {}, others = {}, d = d, lat = lat, v = 0, half = 3, latV = 0, along = 1, top = CRUISE, k = 1, on = false, off = 0, seen = 0 }
+	Traffic.keepOff = function(pos: Vector3): boolean
+		if pos.X < 34640 or pos.X > 34870 or pos.Z < 25650 or pos.Z > 27050 then
+			return false
+		end
+		local _, side = FirstDrive.project(pos)
+		return math.abs(side) < 17
+	end
+	Traffic.clearRoad()
+	local list = Traffic.stage(#SHOW)
+	for i, b in SHOW do
+		local npc = list[i]
+		if npc then
+			local lane = if b.side == 0 then math.clamp(math.round(lat / LANE), -1, 1) * LANE else b.side * LANE
+			local c: Car = { npc = npc, kind = b.kind, side = b.side, close = b.close, d = d + b.at, lat = lane, lane = lane, v = 0, latV = 0 }
+			table.insert(run.cars, c)
+			if b.kind == "slow" then
+				run.slow = c
+			elseif b.kind == "pair" then
+				run.pair, run.pairs = c, (run.pairs or 0) + 1
+			end
+			npc.staged = function(dt: number)
+				moveCar(c, dt)
+			end
+			moveCar(c, 0)
+		end
+	end
+	Driving.guide, Driving.cutMph = hands, FirstDrive.CUT_MPH
+	-- the big one: its own card, everything at once
+	Driving.onPaid = function(info: any): boolean
+		if not run or not string.find(tostring(info.label), "THREAD") then
+			return false
+		end
+		local amount = tonumber(info.amount) or 0
+		Pack.band(UI.screen(), "THREAD THE NEEDLE", "+" .. UI.formatCash(amount), "gold", if UI.isTouch then 0.3 else 0.26, 1.7)
+		RewardFx.cash(amount)
+		UI.whiteFlash(0.45, 0.35)
+		Audio.boom(0.7)
+		Driving.buzz(1, 0.35)
+		local s = run.state
+		if s then
+			s.fovPunch += 9
+			s.shake = math.max(s.shake, 0.55)
+		end
+		return true
+	end
+	UI.setFirstDrive(true)
+	local drive = touchDrive()
+	for _, name in { "SteerLeft", "SteerRight", "BRAKE" } do
+		local b = drive and drive:FindFirstChild(name, true)
+		if b then
+			b.Visible = false -- (they come with the first metres: one button at a time)
+		end
+	end
+end
+
+-- the moment GAS goes down
+local function launch()
+	local r = run
+	r.launched = true
+	report(3)
+	teach(nil)
+	local s = r.state
+	s.fovPunch += 10
+	s.shake = math.max(s.shake, 0.5)
+	s.camLag += 2.5
+	Audio.whoosh(0.7, 1.4)
+	Driving.buzz(1, 0.3)
+	local drive = touchDrive()
+	for _, name in { "SteerLeft", "SteerRight", "BRAKE" } do
+		local b = drive and drive:FindFirstChild(name, true)
+		if b then
+			b.Visible = true
+			Pack.hop(b, 0.6)
+		end
+	end
+end
+
+local function drive(dt: number)
+	local r = run
+	local s = r.state
+	if not s then
+		return
+	end
+	-- the other players' cars on this road (four times a second)
+	r.seen -= dt
+	if r.seen <= 0 then
+		r.seen = 0.25
+		table.clear(r.others)
+		local cars = workspace:FindFirstChild("PlayerCars")
+		for _, car in (if cars then cars:GetChildren() else {}) do
+			if car:IsA("Model") and car:GetAttribute("Owner") ~= player.UserId then
+				local d, lat = FirstDrive.project(car:GetPivot().Position)
+				table.insert(r.others, { d = d, lat = lat })
+			end
+		end
+	end
+	local screen = UI.screen()
+	local hud = screen:FindFirstChild("HUD") :: any
+	local open = hud ~= nil and hud.Visible and not Driving.loadHold and not UI.loadingWaiting() and not UI.isGarageOpen() and not MainMenu.isOpen()
+	r.shown = open
+	showTop(open)
+	local left = dropD - r.d
+	if far then
+		local t = math.max(0, math.floor(left / 3 / 10 + 0.5) * 10) .. " m"
+		if far.Text ~= t then
+			far.Text = t
+		end
+	end
+	if r.on and not r.launched then
+		launch()
+	end
+	if r.on and not r.sent and os.clock() - (r.sentAt or 0) > 1.5 then
+		r.sentAt = os.clock()
+		r.sent = Activities.startFirst()
+	elseif r.sent and Activities.getTarget() == nil and r.d < dropD - 60 then
+		r.sent = false -- (the run was lost: again)
+	end
+	-- slow motion: between the pair; and before the slow car while you haven't steered
+	local slow = 1
+	if not GuiService.ReducedMotionEnabled and r.v > 45 then
+		local p = r.pair
+		if p and r.pairs == 2 and math.abs(r.lat) < 4 and p.d - r.d < 21 and p.d - r.d > -7 then
+			slow = 0.34
+		elseif r.slow and not r.steered and not r.slow.honked and r.slow.d - r.d < 84 and r.slow.d > r.d then
+			slow = 0.45
+		end
+	end
+	if slow < r.k then
+		r.k = math.max(slow, r.k - dt * 3.2)
+	elseif slow > r.k then
+		r.k = math.min(slow, r.k + dt * 2.6)
+	end
+	Driving.timeK, Traffic.timeK = r.k, r.k
+	if r.slow and r.slow.d < r.d - 6 then
+		r.slow = nil
+		r.top = LAST -- (the last stretch: one more push)
+		s.fovPunch += 6
+		Audio.whoosh(0.5, 1.6)
+	end
+	if r.pair and r.pair.d < r.d - 40 then
+		r.pair = nil
+	end
+	-- what lights up now
+	local what: string? = nil
+	if open then
+		if not r.on then
+			what = "gas"
+		elseif left < 210 and left > 0 and r.v > 8 then
+			what = "brake"
+		elseif r.slow and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
+			what = "steer"
+		elseif r.gas < 0.2 and r.v < 35 and not r.stopping and os.clock() - r.t0 > 1 then
+			what = "gas"
+		end
+	end
+	teach(what)
+	breathe()
+	-- stuck, off the road or the wrong way for 3.5 s: back in the lane
+	if open and r.on and not r.stopping and ((r.gas > 0.3 and math.abs(r.v) < 4) or math.abs(r.lat) > 19 or r.along < -0.2) then
+		r.off += dt
+		if r.off > 3.5 then
+			r.off = 0
+			local d = math.min(r.d + 20, dropD - 80)
+			local at, dir = FirstDrive.at(d)
 			task.spawn(function()
-				pcall(function()
-					(jobCall :: RemoteFunction):InvokeServer("take", "delivery")
-				end)
+				UI.fade(true, 0.2)
+				Driving.teleport(CFrame.lookAt(at, at + dir))
+				UI.fade(false, 0.3)
 			end)
 		end
+	else
+		r.off = 0
+	end
+end
+
+-- delivered: when the pay has been read, one line with what comes next (the goal under the map takes over from there)
+local told = false
+local function nextGoal()
+	if told then
+		return
+	end
+	told = true
+	task.spawn(function()
+		task.wait(1)
+		local t0 = os.clock()
+		while UI.messageShowing() and os.clock() - t0 < 12 do
+			task.wait(0.1)
+		end
+		local _, _, goal = GoalsClient.getState()
+		if step() == 4 and Driving.isDriving() and type(goal) == "table" and type(goal.text) == "string" then
+			local touch = UI.isTouch
+			local mid, w = Pack.mid(if touch then 400 else 900)
+			local line = Pack.scaled({ Name = "NextGoal", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 62 else 120), Size = UDim2.fromOffset(w, if touch then 32 else 56), Parent = UI.screen() })
+			local words = Pack.text(string.format("Next goal: %s · +%s", goal.text, UI.formatCash(tonumber(goal.cash) or 0)), if touch then 20 else 36, if touch then 5 else 8, { TextWrapped = false, TextColor3 = Pack.GOLD, Parent = line })
+			Pack.fitLine(words, function()
+				return Pack.textSize(if touch then 20 else 36)
+			end, 10)
+			Pack.hop(words, 1.25)
+			Audio.ui("Confirm")
+			t0 = os.clock()
+			while step() == 4 and os.clock() - t0 < GOAL_SECONDS and not UI.messageShowing() do
+				task.wait(0.1)
+			end
+			line:Destroy()
+		end
+		report(DONE)
+	end)
+end
+
+local away = 0 -- seconds a new player has driven somewhere else
+local function tick(dt: number)
+	local n = step()
+	if run and (n >= 4 or not Driving.isDriving()) then
+		finish()
+	end
+	if n >= DONE then
+		return
+	elseif n == 4 then
+		nextGoal()
+		return
+	end
+	if not Driving.isDriving() or not dropAt then
+		return
+	end
+	if n == 1 then
+		report(2)
+	end
+	if run then
+		drive(dt)
+		return
 	end
 	local root = Driving.getRoot()
-	local here = if root then root.Position else nil
-	if s == 4 then
-		if not goalShown then
-			goalShown = true
-			hide()
-			task.spawn(function()
-				task.wait(2.5) -- (after the DELIVERED / LEVEL popups)
-				-- (first test: "the cheapest dealer car" was $110,000, hours away: the Legends Path's next
-				-- goal is minutes away, pays, and the GOALS screen shows the ones after it)
-				local _, _, goal = GoalsClient.getState()
-				if type(goal) ~= "table" or type(goal.text) ~= "string" then
-					report(DONE)
-					return
-				end
-				local text = string.format("Next goal: %s · +%s", goal.text, UI.formatCash(tonumber(goal.cash) or 0))
-				local t0 = os.clock()
-				local tapped = false
-				while step() == 4 and os.clock() - t0 < GOAL_SECONDS and not tapped do
-					show(text, nil, function()
-						tapped = true
-						GoalsClient.open()
-					end)
-					task.wait()
-				end
-				hide()
-				report(DONE)
-			end)
+	if root then
+		begin(root)
+		if not run then
+			away += dt
+			if away > 20 then
+				report(DONE) -- (they found their own way: no guide needed)
+			end
 		end
-		return
 	end
-	-- (24 Dec) another job was picked: no delivery hints until it is quit
-	local tag = Players.LocalPlayer:GetAttribute("JobTag")
-	if type(tag) == "string" and not string.find(tag, "Delivery", 1, true) then
-		hide()
-		return
-	end
-	-- (step 4 "paid" is the server's: a delivery that pays notes "jobs"; a late one doesn't)
-	local drop = Activities.getTarget()
-	local name = dropName(drop)
-	if drop and name then
-		-- a delivery run is on
-		lastRun = os.clock()
-		if s < 3 then
-			report(3)
-		end
-		waypoint(drop, here) -- (the beam on the drop; JobsClient clears its own when a run starts)
-		local close = here ~= nil and flat(here, drop) < NEAR
-		show(if close then "Stop at the beam to deliver" else string.format("Deliver to %s: follow the arrow", name), drop)
-		return
-	end
-	-- (25 Dec: the server's "paid" takes a moment, and the first hint came back for 3 s after the delivery)
-	local target = if here and os.clock() - lastRun > 5 then nearestDispatch(here) else nil
-	if not target then
-		hide()
-		return
-	end
-	if Minimap.getWaypoint() == nil then
-		waypoint(target, here) -- (JobsClient puts it there once the Delivery job is on; this covers a slow answer)
-	end
-	local close = flat(here :: Vector3, target) < NEAR
-	show(if close then "Stop next to the DELIVERY sign to load the parcel" else "Follow the arrow to your first delivery job", target)
 end
 
 function Guide.init()
@@ -327,23 +655,26 @@ function Guide.init()
 		warn("[CityLegends] Guide: no GuideCall remote")
 		return
 	end
-	local acc = 0
+	if Config.activeMap() == "Yangon" then
+		local _, at = FirstDrive.drop(ActivityData.dropPoints)
+		dropAt = at
+		dropD = if at then (FirstDrive.project(at)) else 0
+	end
+	local broken = false
 	RunService.RenderStepped:Connect(function(dt)
-		if step() >= DONE then
-			if pill and pill.Visible then
-				hide()
-			end
+		if broken or (step() >= DONE and not run) then
 			return
 		end
-		-- (checked 5 times a second)
-		acc += dt
-		if acc < 0.2 then
-			return
-		end
-		acc = 0
-		local ok, err = pcall(tick)
+		local ok, err = pcall(tick, dt)
 		if not ok then
+			-- (never leave a new player in slow motion with half a screen)
+			broken = true
 			warn("[CityLegends] Guide:", err)
+			pcall(finish)
+			Driving.guide, Driving.cutMph, Driving.onPaid = nil, nil, nil
+			Driving.timeK, Traffic.timeK, Traffic.keepOff = 1, 1, nil
+			UI.setFirstDrive(false)
+			report(DONE)
 		end
 	end)
 end
