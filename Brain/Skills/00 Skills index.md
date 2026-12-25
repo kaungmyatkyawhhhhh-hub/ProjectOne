@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-25 (night): roblox-ui-pro: a calmer walking screen, test every state, never read a state from a label's words. Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-25 (night): roblox-icon-thumbnail: icon, game page and home page set by API, the steps that worked, check on the public page. Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-25 (night): roblox-icon-thumbnail: a street, a drift and smoke took the icon from 0 of 6 to 8 of 12; big soft light for bonnets, show the rim, smoke with volume, readable signs (owner: "Fix the icon first"). Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-25 (evening): roblox-icon-thumbnail: blind "which real car is it" test before any scene, measure again after a car change, no warm smoke beside a landmark, an icon can be too clean. Vault copy only; the plugin copy needs a re-upload.

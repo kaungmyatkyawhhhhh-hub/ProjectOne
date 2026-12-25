@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026 (v5011, saved, not published): the calm phone screen
+- **Decision:** while you walk around, only four small tiles, one slim grow bar and one BOOSTS button stay. Owner: "Yes, build it".
+- **Reason:** the boxes covered about 44% of a phone screen; the drawing covers about 15%. PICK UP also took the E key away from TRAIN.
+- **Where:** `Shared/UI/IconMenus/Calm` and the scripts listed in `Progress/2026-12-25 Calm phone screen v5011.md`. Switch `IconCalm` in `Config.GlowUI`.
+- **Checked:** Plays on temporary data, phone and PC, new and returning player, switch on and off.
+- **Don't:** give trash its key back, or show a second key beside TRAIN. The first tutorial minutes keep their green button on purpose.
+
 ## 25 Dec 2026 (v4998): skin cards show the real skin (gui-modern)
 - **Decision:** the Shop cards and pages of Inferno, Frostbite and Black Marble show the player's own character wearing the skin, clothes on. Until it has loaded, the skin's round badge (flame, snowflake, gem) stands there.
 - **Reason:** the old pictures showed bare legs and a look nobody gets any more; a risk for the account and not honest.
