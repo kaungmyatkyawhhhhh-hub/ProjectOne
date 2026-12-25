@@ -656,6 +656,25 @@ local function nextUp(): string?
 	local name = string.match(say, "train (%a+)$") or string.match(say, "^needs (%a+)")
 	return name and "Train " .. name
 end
+-- before the first growth: "Tap to train legs" is a step, not a hint. The bar pulses, and the line under it stays until the bar is tapped
+local asked, askedAt, tapped, saying, pulse = nil, 0, nil, false, nil
+local function step(ready: boolean)
+	local data = require(Shared.ClientData).Get()
+	local name = not ready and Calm.Walking() and data and (data.growthSpurts or 0) == 0 and string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or nil
+	if name ~= asked then asked, askedAt, tapped = name, os.clock(), nil end
+	local wants = name ~= nil and tapped ~= name
+	if wants ~= (pulse ~= nil) then
+		local scale = holder:FindFirstChildOfClass("UIScale") or Glow.New("UIScale", {}, holder)
+		if pulse then pulse:Cancel() pulse, scale.Scale = nil, 1 else
+			pulse = game:GetService("TweenService"):Create(scale, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.03 })
+			if not require(script.Parent.Parent.Theme).ReducedMotion() then pulse:Play() end
+		end
+	end
+	if live then live.word.TextColor3 = if wants then Color3.fromHex("#7DFFB0") else M.Color.White end
+	-- (5 s later: the tutorial's own line stands there first)
+	if wants and not saying and os.clock() - askedAt > 5 then saying = true Calm.Line("Tap the bar to train " .. string.upper(name) .. "!", math.huge)
+	elseif saying and not wants then saying = false Calm.Line("", 0) end
+end
 local function write()
 	if not (strip and words and live) then return end
 	local text, ready = said(), isReady()
@@ -664,12 +683,14 @@ local function write()
 	live.word.Text = if todo then todo elseif ready then (if live.thin then "Grow!" else "Tap to grow!") elseif live.thin then "" elseif text == "HALL OF FAME" then "Fame" else "Grow"
 	live.pct.Text = if ready or long then "" else words.pct.Text
 	live.feet.Text = height()
+	step(ready)
 	live.set(if ready then 1 else (tonumber((string.gsub(words.pct.Text, "%D", ""))) or 0) / 100)
 end
 -- Walk.Strip hands over the growth card's button (its tap, its rules and its words stay ProgressClient's)
 function Calm.Strip(button: GuiObject, card: GuiObject, title: TextLabel, pct: TextLabel, needs: TextLabel)
 	strip, home, words = button, button.Parent, { title = title, pct = pct, card = card, needs = needs }
 	for _, label in ipairs({ title, pct, needs }) do label:GetPropertyChangedSignal("Text"):Connect(function() draw(holder.Size.X.Offset, isReady()) write() end) end
+	;(button :: any).Activated:Connect(function() tapped = asked end)
 	draw(BAR_W, isReady())
 	write()
 	changed:Fire()
@@ -732,6 +753,7 @@ function Calm.Line(text: string, seconds: number?)
 	lineToken += 1
 	local mine = lineToken
 	if line then line:Destroy() end
+	if text == "" then line = nil return end
 	local wide = math.ceil(game:GetService("TextService"):GetTextSize(text, 15, Enum.Font.GothamBold, Vector2.new(9999, 99)).X * 1.12) + 56
 	line = Glow.New("Frame", { Name = "Line", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, rowBottom + 10), Size = UDim2.fromOffset(wide, 34) }, lineGui)
 	M.Tile(M.Under(line), M.Of("Boost"), wide, 34, { k = 0.62, bare = true })
