@@ -1399,9 +1399,11 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
 ## 25 Dec 2026, Myanmar City: icon and thumbnails, second set
 - **What felt bad (owner, on the 24 Dec set):** cars look exactly like a real Lamborghini and Toyota; the logo covers almost half the icon; mud at 60 pixels; the pagoda looks like yellow plastic; stretched faces, hair through the face, empty boxes for clothes; streets like any city.
 - **Cause:** 34 AI judges said which picture they would tap, and that was taken as "good". None of them was asked what is copied, cheap or in the way.
-- **Fix:** own car fronts, the real Shwedagon model, real Roblox characters, one dark colour and one glow, the logo off the car.
+- **Fix:** an own car (front AND proportions), the real Shwedagon model, real Roblox characters, one dark colour and one glow, the logo off the car.
+- **My mistake on the way:** I called the car fault fixed after giving it new lights and a new bumper. A fresh checker still said "Lamborghini, 80%". I only asked at the very end, after all pictures were rendered, so everything had to be rendered again.
 - **Rules:**
   - Before any judge: look at car, logo, landmark, people and place one by one, at full size and at 60 pixels.
+  - "Is it a copy?" is a test, not an opinion: fresh judges name the car from a picture of the car alone, before any scene is rendered. The body shape names the maker, not only the lights.
   - Old and new go on the same test page, places swapped, from round 1 on. On separate pages the crate looked like the winner; side by side it lost 0 to 6.
   - Something must happen in the picture. A car that stands still loses, however clean it is.
   - A new picture that is prettier is not proof. The clean new icon only came out level with the old one (2 to 4).

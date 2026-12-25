@@ -40,7 +40,8 @@ Owner, on three new thumbnails set in our real in-game Christmas gym and town (G
 
 ## Car and city games (owner's six faults, 25 Dec 2026, Myanmar City)
 The 24 Dec set passed the judges, but the owner found six faults the judges never named. Check these BEFORE the judge test:
-- **Real car shapes.** Removing badges is not enough: "looks exactly like a real Lamborghini". Give the car its own front, lights, bumper, wheels and vents. Fail test: if a judge can name the maker, redo it. Look in the logo picture too.
+- **Real car shapes.** Removing badges is not enough: "looks exactly like a real Lamborghini". Give the car its own front, lights, bumper, wheels and vents. **Own lights and bumper are still not enough: the body gives it away** (a flat wedge with the cabin pushed forward, gills in the side, a thin light band with three lamps, a big black wing). Change the proportions too: longer bonnet, cabin further back, own nose height, round arches.
+  - **The test, on the car alone and BEFORE any scene is rendered:** show 4 to 6 fresh judges a 3/4 and a front picture and ask "Which real car is it, or is it made up? Give chances." Pass = "made up" at 60% or more from every judge and no real car above 20%. On 25 Dec the first try went out as "fixed" and was still called a Lamborghini at 80%; a new light band then became, by accident, the face of another Lamborghini (57%). It took five versions of the car; the last one got 65 to 75% made up. Look in the logo picture too.
 - **The logo never covers the car.** Car 70 to 90% of the width, low camera, coming at us. Logo about 55% of the width, at the top, off the lights and the front.
 - **60 pixels turns to mud** when sky, houses and smoke all have their own colour. One dark colour, one glow, clean light on the car, few things.
 - **A landmark is shown with its real detail** (tiers, gold, night lights), sharp against the dark, with the glow low behind the car. A glow behind the tower melts it.
