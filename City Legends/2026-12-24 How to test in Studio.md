@@ -13,7 +13,10 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 ## Traps that cost time
 - **A missing message after pressing Escape in a test was Roblox's own menu taking the next key, not a bug.** Escape closes our card and also opens Roblox's menu; the next key goes there. Log the presses before blaming the screen.
 - **`K.real()` is a still copy.** After any change: `K.un()`, then `K.real()` again. Twice an old picture was judged as the new one.
-- Never press the key after a "not found": it presses whatever was picked before.
+- Never press the key after a "not found": it presses whatever was picked before. Safe way: before each pick set `GuiService.SelectedObject = nil`, and when nothing was found bind Return to an action that does nothing (`ContextActionService:BindActionAtPriority`) until the next pick. On 25 Dec a blind Return opened Roblox's purchase box (a test id; nothing was bought).
+- `workspace:SetAttribute` gives nothing back: never put it inside `tostring()`.
+- Before judging a picture from a teleport, face the car along the road (`CFrame.lookAt`): a car standing askew made good headlights look broken.
+- Test in low-end mode at three places, at night too, and count what should be there (lamps, poles). Two faults hid there for weeks.
 - Mouse clicks through the MCP work, also on turned windows. The click's y is the picture's y minus 58.
 - A test can't make a real finger. Touch buttons have the attribute `TestPress` (true = down, false = up).
 - A copy of a client module loaded through the MCP is a second copy. Fire the real remote from the server instead.

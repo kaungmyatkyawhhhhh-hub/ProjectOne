@@ -1,28 +1,27 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Done
-- Every script in Studio equals the repo: 238 of 239 (24 Dec, `tools/repo_vs_studio.py` + `.luau`). The one difference, `LamboClusterArt`, is on purpose.
+- Every script in Studio equals the repo: 247 of 248 (25 Dec, `tools/repo_vs_studio.py` + `.luau`; the four changed after that were compared one by one). The one difference, `LamboClusterArt`, is on purpose.
 - Second copy of `SVJClusterArt` removed.
-- Save store name is the live one, no test settings left on the place (checked at version 2704).
+- Save store name is the live one, no test settings left on the place (checked at version 2800).
 
 - **Audit of the server code:** the points that had to be fixed before release are fixed. [[2026-12-24 Audit before release - results]]
 - **Ways to get money for nothing** closed and tested: [[2026-12-24 Money plan - passes, products, prices]], part 7.
 - **Shop, passes, small purchases, funnels:** built and tested in Studio with test ids.
 - **All main screens** seen in Play, phone and PC size, English and most in Burmese.
 - **The store:** an independent review found three faults; fixed and tested. Every kind of purchase sent twice was given once.
-- Newest good save: **place version 2775** (25 Dec). Don't publish 2654, 2725 or 2731.
-- **Not in the place yet (25 Dec, 02:05: the internet dropped and Studio closed the place):** the second judge's fixes, 16 scripts, and the upload of 7 photos. They are in the repo. [[2026-12-25 Polish before release - second judge, rewards, delivery]]
+- **Three independent judges** of the screens: phone 7.5, PC 7.4 out of 10 in the last round. [[2026-12-25 Polish before release - second judge, rewards, delivery]]
+- **Low-end phones:** half the parts and draw calls, the same picture; street lamps and poles now really appear on phones. [[2026-12-24 Low-end phones - optimisation]]
+- Newest good save: **place version 2800** (25 Dec). Good older ones: 2794, 2791, 2775. **Don't publish 2654, 2725, 2731, 2786 or 2788.**
 
 ## Before the publish (Claude)
 - Compare every script once more, by checksum.
 - Store name `CityLegends_v1`, every test switch and false shop id off, `_PlayKit` out ([[2026-12-24 How to test in Studio]]).
-- Delete `ServerStorage.Billboards_old21Nov`.
-- Does every picture in the world load? Check in Play.
+- `ServerStorage.Billboards_old21Nov` stays: 60 small pieces on the server only, players never load them.
 - Put the ids of the new products into `Shop.lua`, then change the three pass prices right before the publish.
 
 ## Still to test in Studio
-- Menu: every page opens and closes, map drag and fast travel, settings kept after a rejoin, take a job and QUIT, CLAIM CAR on a new save.
-- Low-end mode with the new screens. A gamepad in the menu. Reduced Motion.
+- A gamepad in the menu. Reduced Motion. Leaving during a crate opening and coming back.
 - Not opened yet in the new look: the other settings tabs, the odds page of the Premium crate, the workshop's LOOKS page, some customs tabs, the chauffeur window.
 
 ## Only the owner can test

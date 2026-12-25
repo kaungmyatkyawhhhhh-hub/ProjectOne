@@ -2,7 +2,7 @@
 
 Follows [[2026-12-24 Screens - full check]] and [[2026-12-24 Money plan - passes, products, prices]].
 
-**State:** parts 1 to 4 are in Studio and saved (last good save: version 2775). Part 5 (the second judge's list) is written and checked outside Studio, but **not in the place yet**: the internet dropped on 25 Dec at 02:05 and Studio closed the place by itself. Nothing was lost.
+**State:** everything here is in the place, saved (version 2800) and seen in Play with no script errors. The code is in the repo.
 
 ## 1. The store, after an independent review
 A helper that built nothing read the whole store and tried to break it. Three faults were found and fixed, each with a test (`tools/market/money_holes/t8_store.lua`, `t9_receipts.lua`):
@@ -49,7 +49,7 @@ Phone **7.4**, PC **7.0** out of 10. "One game? Yes."
 | "17% LESS", "One by one" | "SAVE 17%", "Separately" |
 | The clock slider looked live while the server's clock runs | Grey, no knob |
 | Block engines and a plank bench behind the car | Gone: tool chests and tyre racks |
-| A broken white line under the shop's cards | Most likely the scroll bar: at 0 thickness a turned window seems to still draw it. Made invisible; **to be confirmed in Play** |
+| A broken white line under the shop's cards | Most likely the scroll bar: at 0 thickness a turned window seems to still draw it. Made invisible: gone, seen in Play |
 | The picked car's name cut in half (PC) | The list is put in place again while the window grows |
 
 ![[Menu, houses, jobs (drawn outside Studio).jpg]]
@@ -62,5 +62,19 @@ Tools: `tools/ui_pack/menu_photos.py` (the seven photos), `tools/ui_pack/engine_
 
 **Rule: a car on a pass's photo reads as a car you get. Show only what the pass gives.**
 
-## 6. For the owner to know: engine swaps are a very good deal
+## 6. The third judge (27 new pictures; it built nothing)
+Phone **7.5**, PC **7.4** out of 10 (second judge: 7.4 and 7.0). "One game? Yes." Its five must-fix points are built and were seen in Play. Smaller things after it:
+- The unused "Set the hour" bar is gone while the server's clock runs. It comes back when you pick a time.
+- The fuel window has no empty space when filling up is free.
+- A new player's way arrow stands clear of the guide's text.
+- "Bank a drift" is "Land a drift" now.
+- Closing the delivery card says "The delivery goes on: follow the arrow".
+
+![[In game - main menu, jobs, houses, shop.jpg]]
+![[In game - phone screens after the fixes.jpg]]
+![[In game - Burmese and PC.jpg]]
+
+**Its wishes, not done:** better engines first in the list, photo icons in the Workshop, clearer words for "R1/5" and "Claim a FOR SALE lot of its tier", say that a SUPER SPIN pays all three prizes.
+
+## 7. For the owner to know: engine swaps are a very good deal
 An Apex AE86 ($110,000) with a $35,000 engine reaches class A 741. The $940,000 GT-R has 696. Every upgrade stage on the AE86's own engine costs $702,700 and gives 710. The prices follow the owner's rule of 7 Nov (real prices of real parts), so nothing was changed. On most dearer cars the cheap engines make the car slower, and the card says so now.
