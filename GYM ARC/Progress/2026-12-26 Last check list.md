@@ -1,6 +1,6 @@
 # Last check list, step 7 (onboarding)
 
-Starts when auras hands over (coordinator, later on 25 Dec: lifting, then money and menus in one shared slot, bodies, auras with the skins, then this). If the bodies don't pass Roblox's check, Play 4 drops out, except that the old bodies must still be right. Order and rules: [[2026-12-25 Everything before the publish]]. The full check of v4931 to v4935 is the base: [[2026-12-25 Last check v4931]].
+Starts when **menus** hands over; no Studio before that. Order (coordinator, 25 Dec, after bodies saved v4988 with the new bodies ON): auras with the skins, menus one short turn, then this. Order and rules: [[2026-12-25 Everything before the publish]]. The full check of v4931 to v4935 is the base: [[2026-12-25 Last check v4931]].
 Every line gets PASS or FAIL and a zoomed picture. A FAIL goes to its session; if it can't be fixed in time, its switch goes off and is tested off.
 
 ## Before the first Play
@@ -39,10 +39,11 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 - [ ] **Clothes:** dark outfit, a player's own shirt with a picture, light grey trousers (known: a fine hem line there).
 - [ ] **North Star set, 15 auras, all skins** on stages 1, 10 and 25. Inferno, Frostbite and Black Marble: front, back, close, and each switch off once.
 - [ ] **Respawn five times** at stages 1 and 25, and once in a skin: dressed, right stage, right skin.
+- [ ] **A real growth spurt** by reps (0 to 1) with its cutscene, then the old save loaded with the new bodies on.
 - [ ] Trainers, bosses, visitors, statues, the North Star stand and the shop pictures still have a whole body.
 - [ ] **Speed:** 12 bodies close together, smallest phone, graphics 1. 60 seconds each: switch old, new, old again. Frames per second, slowest 1 %, memory. New may be at most 5 % slower than old.
 - [ ] v4935 itself was never measured this way. "Old" here is its bodies inside the new version; the report says so.
-- [ ] **Way back:** switch to old during a Play and at a new join. Bodies, clothes, grips and skins as in v4935, 0 errors. Then back to new.
+- [ ] **Way back** (take `NewBodies` off `ReplicatedStorage.BodyStagesR15`): during a Play and at a new join. Bodies, clothes, grips and skins as in v4935, 0 errors. Then back to new.
 
 **If it isn't clean:** READY goes out with the body switch on old and the three skins' switches off, tested in that state. A skin made for the new bodies must not show on the old ones.
 **Known small faults the owner has seen** (no FAIL): block hands, softer forearm front on 1 to 6, ruffled inner elbow on 6 to 9, jump from stage 0 to 1.
@@ -50,7 +51,34 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 ## Two players
 **Not run (25 Dec, owner: "Skip that test").** No extra Studio windows. The publish sheet says "never tested with two players" and has step 4b, 3 minutes with a friend right after the phone test. Gifts stay off in this version for the same reason.
 
+## First of all: the starter machines by hand (can stop the publish)
+Bodies could not get onto these with the test helper. New players use them first, so this comes before everything else.
+**How:** walk up and press E (phone: tap the button), never `TestMachine` (it raises the Growth Spurt of the save). Normal game camera. Sizes 1, 13 and 25 with the Doctor's `SetSpurts(n)`; Growth Spurt 0 too, that is what a new player has. On each: wait for the bar in the hands, one slow full rep, pictures at the bottom and the top, zoomed on hands, elbows and head; then get off.
+Measure: Doctor client `Run({only={"grips"}})` during the rep (fists within 0.3 stud), then look. The picture decides, not the number.
+
+| Machine | 0 | 1 | 13 | 25 | Look for |
+|---|---|---|---|---|---|
+| Deadlift | | | | | bar not through the shins or thighs |
+| Incline Bench | | | | | bar not through the chest or chin, back on the pad |
+| Squat Rack | | | | | bar on the shoulders, not in the neck, not floating (`bars.shoulder` is new) |
+| Pull-up Bar | | | | | both hands on the bar, head not through it |
+| Barbell Row | | | | | bar not through the belly or thighs |
+| Dumbbell curl, starter | | | | | handle in the fist, no gap at a strongly bent elbow |
+| Dumbbell curl, Pro | | | | | the same |
+| Flat Bench, Overhead Press | | | | | again, they are the first two of the tutorial |
+
+FAIL = a hand off the bar, a bar through the head or chest, a gap at elbow or wrist seen from the normal camera. Known and no FAIL: a ragged seam at the wrist or a light ring behind the elbow, only from very close.
+
+## The coach in front of the player
+In bodies' picture (overhead press) the coach's arm covers the player's arm and shoulder: with the new body at size 0, with the **old** body at sizes 1 to 20. So the new bodies didn't cause it.
+- [ ] Very first set of a new player, normal camera, phone and PC: run `GYM ARC/Patches/2026-12-26 last check/lift_probe.client.luau` in the Client during a rep. It names everybody who is drawn between the camera and the player's head, trunk, arms or hands. It reads only.
+- [ ] Then once more with `NpcClearView` off: the probe must then find him, or it proves nothing.
+- Why it may slip through (read in the patch): the fade skips anyone who stands less than 1 stud in front of the player, seen from the camera; it needs `OnMachine` and the normal camera; and it only knows people in the NPC folder.
+- FAIL: a picture to the coordinator; lifting repairs it.
+
 ## Off switches, by session
+**Bodies (v4988):** attribute `NewBodies` on `ReplicatedStorage.BodyStagesR15`; taken off = old bodies. Smaller ones there: `StraightArmsOff`, `StraightSwingOff`. The three new skins only show while `NewBodies` is on; with it off, today's skins.
+**Lifting (v4954):** `PRHeaviest` and `NpcClearView` on ReplicatedStorage, `SteelBoards` on `Workspace.Gym.NorthStarStandV6`. Not seen in Play by lifting: the "Sold out" and "Over" boards.
 **Money (v4940)**, Creator Hub > Configs. In a Studio Play: attribute `Live_<name>` on ReplicatedStorage, set from the Server.
 - `Offers_Off` (text, commas between): item keys ("VIP, CoinsLarge"), aura packs ("AuraRolls3, AuraRolls10, AuraRolls50"), "Quiet", "Funnels", "all". Test each kind once.
 - `Gifts_Enabled`: stays off. Gifts are OFF in v4940: no gift button or gift text anywhere. A gift already paid must still arrive.
