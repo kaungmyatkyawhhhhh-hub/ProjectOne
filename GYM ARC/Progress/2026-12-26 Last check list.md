@@ -1,6 +1,6 @@
 # Last check list, step 7 (onboarding)
 
-Starts when bodies hands over. Order and rules: [[2026-12-25 Everything before the publish]]. The full check of v4931 to v4935 is the base: [[2026-12-25 Last check v4931]].
+Starts when auras hands over (order at the end: bodies 6, auras with the skins 6b, then this). Order and rules: [[2026-12-25 Everything before the publish]]. The full check of v4931 to v4935 is the base: [[2026-12-25 Last check v4931]].
 Every line gets PASS or FAIL and a zoomed picture. A FAIL goes to its session; if it can't be fixed in time, its switch goes off and is tested off.
 
 ## Before the first Play
@@ -28,6 +28,25 @@ Every line gets PASS or FAIL and a zoomed picture. A FAIL goes to its session; i
 - [ ] Paid-random off (TestPaidRandomRestricted) and TestPolicyFails: no roll for Robux offered.
 - [ ] Analytics: events of a new visit come once each, no error in the log.
 - [ ] Off switches: at least `Offers_Off = all`, and every other new one, tested off once.
+
+## Play 4: new bodies and three skins (owner, 25 Dec: "Yes, upload them")
+Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new in the same Play, same camera, so both are measured alike.
+- [ ] **New player:** body at stage 0 (stock) and after the first growth. Pictures at 0.3 s, 2 s and 4 s after PLAY.
+- [ ] **Old save:** `old_save.server.luau` starts at stage 17 (middle). Then stage 25. 12 of 12 PASS both times.
+- [ ] **All 25 stages measured on the drawn body:** head 1.160 x 1.181 studs on every one; tall 5.50 (1), 5.74 (5), 6.02 (10), 6.29 (15), 6.55 (20), 6.81 (25), the rest from the README table. Limit 0.03 stud. If stage 25 reads 7.13, the size correction (`rig30.fit`) is missing.
+- [ ] No stage smaller than the one before. Mixed training: big arms on a small trunk, big trunk on small legs.
+- [ ] **Every machine:** start, one full rep, get off, at stages 1, 10 and 25. Fists on the bar, no arm through the body, no gap at the shoulder, elbow or knee. Walk and sit too: nothing comes out of the trousers.
+- [ ] **Clothes:** dark outfit, a player's own shirt with a picture, light grey trousers (known: a fine hem line there).
+- [ ] **North Star set, 15 auras, all skins** on stages 1, 10 and 25. Inferno, Frostbite and Black Marble: front, back, close, and each switch off once.
+- [ ] **Respawn five times** at stages 1 and 25, and once in a skin: dressed, right stage, right skin.
+- [ ] Trainers, bosses, visitors, statues, the North Star stand and the shop pictures still have a whole body.
+- [ ] **Speed:** 12 bodies close together, smallest phone, graphics 1. 60 seconds each: switch old, new, old again. Frames per second, slowest 1 %, memory. New may be at most 5 % slower than old.
+- [ ] v4935 itself was never measured this way. "Old" here is its bodies inside the new version; the report says so.
+- [ ] **Way back:** switch to old during a Play and at a new join. Bodies, clothes, grips and skins as in v4935, 0 errors. Then back to new.
+- [ ] Two players see each other's body, skin and respawn: only if the two-player test may run (below).
+
+**If it isn't clean:** READY goes out with the body switch on old and the three skins' switches off, tested in that state. A skin made for the new bodies must not show on the old ones.
+**Known small faults the owner has seen** (no FAIL): block hands, softer forearm front on 1 to 6, ruffled inner elbow on 6 to 9, jump from stage 0 to 1.
 
 ## Two players
 Possible: Roblox's `StudioTestService:ExecuteMultiplayerTestAsync(2)`; Studio shows the call to our tool (checked 25 Dec by reading only, never started). It opens three extra Studio windows (one server, two players).
