@@ -54,3 +54,9 @@ Onboarding's check failed v5016: with four buttons MORE lay on Roblox's thumbsti
 
 ## v5018: two words out of the tutorial line
 TutorialClient growthGoalLine no longer says "(top right)" (asked by onboarding): the calm bar stands at the top in the middle. The live scripts had the words in these two lines only. Neither line came up in the short Play; the code was read back.
+
+## v5020 / v5021: gear tab and Trainer Agency on phones
+Put in by onboarding from my offline patches (`Patches/2026-12-26 gear tab scrolls`, `Patches/2026-12-26 agency on a flat phone`). v5021 = the READY version, FreshPlayer OFF: no Play until the owner has published.
+- Seen in Play by onboarding: all five gear levels reachable (a06 and PC); the agency with whole names and chances on a06 (Rookie, Hall of Fame), PC as before.
+- **Not checked:** agency on 844x390; Iron and Elite pools; bin on and off; "x2"; names after a roll; real size of the small words in both windows; the rest of the gear tour (BUY, wraps, BUY, and without coins).
+- **Known, open:** 568x320 hides the chances in the agency.

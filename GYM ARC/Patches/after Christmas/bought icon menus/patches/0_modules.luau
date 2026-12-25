@@ -1768,7 +1768,7 @@ local function tidy(item: Instance)
 		local name, stage, level = card:FindFirstChild("Name"), card.Stage, card.Level
 		if not name then return end
 		local was = { name.Position, name.Size, level.Position, level.Size, item.Position, item.Size }
-		local small = false
+		local small, tall = false, false
 		local function fit()
 			local h = card.AbsoluteSize.Y
 			if h < 40 then return end
@@ -1778,6 +1778,12 @@ local function tidy(item: Instance)
 				name.Position, name.Size = UDim2.fromScale(0.5, if h < 66 then 0.66 else 0.57), UDim2.fromScale(0.94, 0.2)
 				level.Visible, item.Visible = h >= 66, h >= 66 -- (a tiny card has room for the name only)
 				level.Position, level.Size = UDim2.fromScale(0.5, 0.79), UDim2.fromScale(0.6, 0.18)
+				tall = card:FindFirstChild("QuickSell") ~= nil and card.AbsoluteSize.X < h * 0.85
+				if tall then -- (26 Dec, the Trainer Agency on a flat phone: one row of tall cards, the name may take two lines)
+					name.Position, name.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.98, 0.27)
+					level.Size = UDim2.fromScale(0.86, 0.18)
+					require(script.Parent.Parent.Kit).Fit(name, 15, 11, 2)
+				end
 				item.Position, item.Size = level.Position, level.Size
 			elseif small then
 				small = false
@@ -1787,6 +1793,7 @@ local function tidy(item: Instance)
 		end
 		fit()
 		card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		name:GetPropertyChangedSignal("Position"):Connect(function() if tall and name.Position ~= UDim2.fromScale(0.5, 0.5) then fit() end end) -- (the card puts it back at the top on every change)
 		level:GetPropertyChangedSignal("Visible"):Connect(function() if small and level.Visible and card.AbsoluteSize.Y < 66 then level.Visible = false end end)
 		stage:GetPropertyChangedSignal("Visible"):Connect(function() if small and stage.Visible then stage.Visible = false end end)
 	elseif item.Name == "Figure" and item.Parent and item.Parent:FindFirstChild("SizeRow") then
