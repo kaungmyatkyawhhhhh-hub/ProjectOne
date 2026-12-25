@@ -20,7 +20,7 @@
 - Compare every script once more, by checksum.
 - Store name `CityLegends_v1`, every test switch and false shop id off, `_PlayKit` out ([[2026-12-24 How to test in Studio]]).
 - `ServerStorage.Billboards_old21Nov` stays: 60 small pieces on the server only, players never load them.
-- Change the three pass prices, the VIP text and "5 Spins" on Roblox right before the publish (they also change the version that is live now).
+- ~~Change the three pass prices, the VIP text and "5 Spins" on Roblox~~ done 25 Dec, read back right. **Publish soon after:** the old live game still gives 1 spin for "5 Spins".
 
 ## Still to test in Studio
 - A gamepad in the menu. Reduced Motion.

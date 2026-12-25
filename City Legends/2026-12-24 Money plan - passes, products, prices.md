@@ -4,7 +4,7 @@ What Myanmar City sells for Robux, at which price, and why. The studies behind i
 
 > Owner, 24 Dec 2026: "study about the prices and what can make us generate the most robux. our goal is 1M robux a month. have u done funnels? [...] do microtransactions actually work? if it does, try to implement it in our game since we have like almost 0 microtransactions rn and idk about monetization so you can decide on these after studying about them"
 
-**State (25 Dec):** built, tested in Studio, and **all 14 new products exist on Roblox** (the owner allowed it in Studio: "Yes, allowed"). Players see them after the next publish. The table of ids is in part 11. The three passes and the spins still have their old price and text on Roblox: Claude changes those right before the publish, because they also change the version that is live now.
+**State (25 Dec):** built, tested in Studio, and **all 14 new products exist on Roblox** (the owner allowed it in Studio: "Yes, allowed"). Players see them after the next publish. The table of ids is in part 11. **Pass prices changed on Roblox on 25 Dec** (owner: "Yes, change prices", just before publishing): 2x Cash 399, Double Pay 199, VIP 249 with its new text, "Spin" is now "5 Spins" (25). Passes, Starter Pack and Garage Space have their own pictures. Until version 2808 or newer is published, the old game still gives 1 spin and the old VIP bonus.
 
 ![[Game - shop, first page (phone).jpg]]
 
@@ -115,9 +115,9 @@ What is still open is listed on the owner's PC (`Games/CityLegends/build/swarm/m
 **Not tested:** a real purchase, a real phone, two players (gifts, the race pot, the last Night Market car), a gamepad, Reduced Motion. Only the builder has judged the look.
 
 ## 9. The owner's own clicks
-1. ~~Let Claude make the products~~ **done 25 Dec.** Still to do: tell Claude just before you publish, so the three pass prices and "5 Spins" change at the same time.
+1. ~~Let Claude make the products~~ **done 25 Dec**, the three pass prices and "5 Spins" too.
 2. **Who can play:** on the first day only age-checked players of 16 and over, and Trusted Friends. For the younger ones: the group owner's ID, 2-step verification, the full questionnaire, 1,000 Robux (they come back), then 100 plays by active 16+ players in 60 days. Answer the questionnaire truthfully: robbery, police, digital purchases, **paid random items: yes** (crates and spins; it must be sent again if it says no).
-3. **Accept Managed Pricing once** (Creator Hub asks for it), then Claude can switch it on for every product. Cheaper countries then see a lower price: 43 to 52% more passes sold there in Roblox's own test.
+3. **Accept Managed Pricing once** (Creator Hub asks for it), then Claude can switch it on for every product. Tried on 25 Dec: Roblox answers "must be accepted before it can be enabled". Cheaper countries then see a lower price: 43 to 52% more passes sold there in Roblox's own test.
 4. **Shop outside the game** (Creator Hub > Monetization > Shop): Garage Space = Listed. Starter Pack, Spins and the crates = Not Listed.
 5. **Private server price:** 99 or 149, once. A later change ends everybody's subscription.
 6. **Share Link** for every post.
