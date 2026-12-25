@@ -7,7 +7,8 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 1. In Edit: put it into `ReplicatedStorage` as a ModuleScript `_PlayKit`. For a phone also set the workspace attribute `PreviewPhone` to true (every screen then sits in a box of 812 x 375).
 2. Press Play. On the client: `_G.K = require(game.ReplicatedStorage:WaitForChild("_PlayKit"))`, then `K.start("en")` or `K.start("my")`; a second `true` starts low-end mode.
 3. `K.pick("SHOP")` and Return presses a button. `K.seq` does several, `K.shut()` closes the window on top, `K.bad(gui)` lists cut or tiny words and buttons off the screen, `K.see()` says what is open and which errors came.
-4. `K.real()` shows what the player really sees. A plain screenshot leaves the turned glass windows out.
+4. Roblox's own screens (chat, top bar) are never in our screenshots. Read them: `game:GetService("CoreGui").ExperienceChat`, `TextChatService.ChatWindowConfiguration.AbsolutePosition`. Open the chat with `StarterGui:SetCore("ChatActive", true)` and click our buttons under it. Mouse clicks sent by the tool land 58 px lower than the number given.
+5. `K.real()` shows what the player really sees. A plain screenshot leaves the turned glass windows out.
 5. **Before a save:** take `_PlayKit` out, `PreviewPhone`, `FlatUi`, `GlassShot`, `TestRareChance` off, false shop ids off, store name `CityLegends_v1`.
 
 ## Traps that cost time

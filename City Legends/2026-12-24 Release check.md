@@ -1,11 +1,11 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
-## Live now (25 Dec 2026)
-- **To publish next: 2833 (saved 26 Dec, not live yet).** New in it: the language page, the first drive as tutorial ([[2026-12-25 First minute - playable tutorial]]), blocked assets out ([[2026-12-25 Blocked assets removed]]), a passed car pays only once. All 249 scripts equal the repo except the unfinished GDB dashboard (`LamboClusterArt`, not switched on). Tested in Studio Play, not on a real phone.
-- **The owner published version 2808.** Checked inside the live version itself (Open Cloud Luau run on version 2808): 247 of 248 scripts equal the repo (`LamboClusterArt` differs on purpose), save store `CityLegends_v1`, no test leftovers, 5 spins, VIP +20%, shop ids right. All 3 passes and 17 products are for sale at the right prices.
-- **Not seen yet:** nobody has joined since the publish (0 players, 199 visits), so the live game has not been played.
+## Live now (26 Dec 2026)
+- **To publish next: 2837 (saved 26 Dec, not live yet).** Only the chat fix is new ([[2026-12-24 Small fixes - words, units, colours, map pieces]], part "Chat window").
+- **The owner published version 2833** (26 Dec). Checked inside the live version itself (Open Cloud Luau run on 2833): 248 of 249 scripts equal the repo (`LamboClusterArt` differs on purpose), store `CityLegends_v1`, no test leftovers, new chat system on, 0 of the 34 blocked numbers (the material maps were read in Studio, the cloud can't). New since 2808: the language page, the first drive as tutorial ([[2026-12-25 First minute - playable tutorial]]), blocked assets out ([[2026-12-25 Blocked assets removed]]), a passed car pays only once. Genre is Simulation > Vehicle Sim. 0 players, 201 visits: the live game has still not been watched with real players.
+- Before that, version 2808. Checked inside the live version itself (Open Cloud Luau run on version 2808): 247 of 248 scripts equal the repo (`LamboClusterArt` differs on purpose), save store `CityLegends_v1`, no test leftovers, 5 spins, VIP +20%, shop ids right. All 3 passes and 17 products are for sale at the right prices.
 - **Still wrong on the live page:** ~~the icon and thumbnail are Roblox's grey defaults~~ (done 25 Dec: icon + 3 thumbnails live, see [[2026-12-25 Icon and thumbnails - second set]]), ~~the description is empty~~ (done 25 Dec, 6 lines, live), private servers are off, rating "Minimal, 16+".
-- **Still wrong in the live game:** ChatVersion is LegacyChatService (covers the left buttons on phones). Needs the owner's click, then a second publish.
+- **Still wrong in the live game (2833):** the open chat covers the left buttons and takes their taps. Fixed in 2837, needs a publish.
 - Icon, thumbnails and description can be set by API: image upload, then PATCH `/assets/v1/assets/<place id>?updateMask=icon` / `previews` (guide: Roblox docs "Manage experience icons and thumbnails"). Public, so only after the owner's yes.
 
 ## Done
@@ -42,7 +42,7 @@
 ## Owner's own clicks
 - create.roblox.com -> Creations -> City Legends -> Configure -> name "Myanmar City" -> Save. (The name can't be changed from here.)
 - **Shop:** the 8 clicks in [[2026-12-24 Money plan - passes, products, prices]], part 9 (first: accept Managed Pricing once, send the questionnaire again with paid random items = yes).
-- **Chat:** Studio > Explorer > TextChatService > Properties > ChatVersion > TextChatService, then save. The old chat lies over the left buttons.
+- ~~**Chat:** ChatVersion > TextChatService~~ done, live in 2833.
 - ~~Publish.~~ done 25 Dec (version 2808). Once more after the chat click.
 
 ## For the owner to know or decide
