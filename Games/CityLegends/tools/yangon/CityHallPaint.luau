@@ -25,8 +25,8 @@ M.PAINT = {
 	Wall = { rgb(232, 232, 228), now = "238,230,212 cream" },
 	Block = { rgb(232, 232, 228), now = "238,230,212 cream" },
 	Drum = { rgb(232, 232, 228), now = "238,230,212 cream" },
-	Trim = { rgb(218, 218, 213), now = "218,206,182 tan" }, -- carved bands: white with grey in the holes, averaged
-	BlockBand = { rgb(218, 218, 213), now = "218,206,182 tan" },
+	Trim = { rgb(214, 215, 210), now = "218,206,182 tan" }, -- carved bands: white with grey in the holes, averaged
+	BlockBand = { rgb(214, 215, 210), now = "218,206,182 tan" },
 	Eave = { rgb(226, 226, 222), now = "70,120,84 green" }, -- the white board under each row of crests
 	Roof = { rgb(198, 206, 207), now = "132,104,156 lilac" }, -- the tiers, covered by rows of light grey crests
 	RoofCore = { rgb(198, 206, 207), now = "132,104,156 lilac" },
