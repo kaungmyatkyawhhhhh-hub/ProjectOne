@@ -1407,3 +1407,15 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Old and new go on the same test page, places swapped, from round 1 on. On separate pages the crate looked like the winner; side by side it lost 0 to 6.
   - Something must happen in the picture. A car that stands still loses, however clean it is.
   - A new picture that is prettier is not proof. The clean new icon only came out level with the old one (2 to 4).
+
+## 25-26 Dec 2026, Myanmar City: the first minute
+- **What felt bad (owner):** "boring instructions", things that are "confusing, overwhelming or unnecessarily complicated" for new players.
+- **Cause:** we explained the game in words. 25 things were on the screen, the arrow pointed backwards, and the close pass (the main mechanic) was never shown.
+- **Fix:** a staged first drive. One lit button at a time (GAS, STEER, BRAKE), the first pass after 3 s, the big moment after 7 s in slow motion, paid after 16 s, the next job by itself.
+- **Rules:**
+  1. Teach by doing. The word on the button is the whole instruction.
+  2. A staged big moment must work for every player: hands off, wild steering, a slow phone, a player who obeys at once. Test each of the four.
+  3. Count what is PAID against what HAPPENED. One pair of cars paid three times, and only a log of both showed it.
+  4. A guided start needs a follow-up: run the 5-minute sim next to the old live version.
+  5. Let somebody who didn't write it read the exits (SKIP, disconnect, overshoot, two players at once): eight real faults came from that.
+- **Blocked assets (same days):** look every id up in the place before calling it "just a number", and check free models' pictures, not only their scripts ([[2026-12-25 Blocked assets removed]]).

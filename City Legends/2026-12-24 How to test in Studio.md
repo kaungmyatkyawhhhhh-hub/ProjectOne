@@ -34,6 +34,13 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 - The upgrade tests need their clock to run between two buys: the server refuses a second one within 0.5 s.
 - **When the internet drops, Studio leaves Team Create and closes the place** (25 Dec). It keeps an AutoRecovery file, but the last save is what counts: save before long work. Claude never opens a place; the owner opens it again.
 
+- **After Stop wait 3 to 5 s before a call to Edit** (25 Dec): "Target is not reachable" only means Studio is still leaving Play. Send it again.
+- `FlatUi` and `PreviewPhone` are set on the workspace in Edit, before Play. Set later they do nothing.
+- A store name longer than 50 letters saves nothing: every test looks like a new player.
+- **New player's first drive:** `_G.freshOn()`, Play, `tools/first_drive_test.luau` (gas / play / wild / stop). It presses the phone's buttons; the PC layout needs real keys, a controller's B is the key `ButtonB`.
+- **Slow phone:** a busy loop of 0.058 s in RenderStepped gives about 12 frames a second. Braking and spawning faults only showed there.
+- A name that is used but never loaded gives no error until it is pressed: `python tools/undeclared.py <files>` before a sync.
+
 ## Testing purchases without Robux
 - `ServerStorage.StoreTestReceipt:Invoke({ PlayerId, PurchaseId, ProductId })` runs the real grant. Send the same PurchaseId twice: it must give once.
 - Products without an id are hidden. For a test the session set false ids in Edit and took them off again before the save.

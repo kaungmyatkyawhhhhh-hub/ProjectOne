@@ -33,6 +33,8 @@ RACES = [  # id, name, road, way, start offset along the lane
 DROPS = ["Inya Lake Tea Shop", "Hledan Market Stall", "Kamayut Flats", "University Bookshop", "Pyay Road Bakery",
          "Golden Valley Villa", "Parami Noodle House", "Yankin Office", "Mayangone Pharmacy", "Lakeside Apartments",
          "Bahan Garage", "Thingangyun Flats"]
+# (26 Dec 2026) YangonWorld.lua also has a 13th drop put in by hand, "Kabar Aye Tea Shop" (35029.5, 42.38, 24600): the
+# new player's second parcel (shared/FirstDrive NEXT). Put it back at the end of dropPoints after a re-run.
 
 
 # (24 Nov 2026, owner decision) lots a road ran through, moved with tools/yangon/LotFinder.luau to the nearest free lot

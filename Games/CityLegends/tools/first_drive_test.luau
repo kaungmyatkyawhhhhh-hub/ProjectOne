@@ -5,6 +5,9 @@
 --   MODE "play"   does what lights up (gas, steers right for 0.35 s, brakes)
 --   MODE "wild"   gas, and steers left and right all the time
 --   MODE "stop"   gas for 4 s, 5 s nothing, then gas again
+-- It presses the phone's buttons (workspace PreviewPhone = true, set in Edit): on the PC layout use real keys.
+-- 14 s after the first delivery the next parcel starts by itself (Guide goes from 4 to nil). Slow phone: a busy loop of
+-- 0.058 s in RenderStepped while Guide == 3 gives about 12 fps.
 local MODE, WAIT = "gas", 1
 local p = game.Players.LocalPlayer
 local FD = require(game.ReplicatedStorage.Shared.FirstDrive)
@@ -62,6 +65,19 @@ R.conn = game:GetService("RunService").Heartbeat:Connect(function()
 				if says == "BRAKE" then gas, brake = false, true end
 			end
 			press("GAS", gas) press("BRAKE", brake) press("SteerLeft", left) press("SteerRight", right)
+		end
+	end
+	-- (26 Dec) every car passed, paid or not: a PASS with no EARNED, or two EARNED for one PASS, is a fault
+	if root and R.pressed and not R.done then
+		R.prev = R.prev or {}
+		for _, m in workspace.Traffic:GetChildren() do
+			local pr = m:IsA("Model") and m.PrimaryPart
+			if pr then
+				local rel = root.CFrame:PointToObjectSpace(pr.Position)
+				local was = R.prev[m]
+				R.prev[m] = -rel.Z
+				if was and was > 0 and rel.Z >= 0 and math.abs(rel.X) < 16 then ev(string.format("PASS %s lat %.1f", m.Name, rel.X)) end
+			end
 		end
 	end
 	if root and now() - last > 0.25 and R.pressed and #R.rows < 200 then
