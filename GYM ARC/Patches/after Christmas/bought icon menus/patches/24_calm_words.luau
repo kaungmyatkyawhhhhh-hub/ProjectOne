@@ -1,7 +1,6 @@
 -- ONE screen of the icon menus. Run in Studio (Edit) through MCP execute_luau after 0_modules.luau. Every piece must be found exactly once, else nothing is written.
 local S = game:GetService("ReplicatedStorage").Shared
 local C = game:GetService("StarterPlayer").StarterPlayerScripts
--- NOT IN THE GAME YET (26 Dec): waits for the turn after the final checks.
 -- (25 Dec, after v5011) a guide whose button is only hidden for a moment waits for it (it was finished and paid without its arrow). With 0_modules: the bar says "Train legs".
 local PATCH = {
 	{ C.GuideClient, {

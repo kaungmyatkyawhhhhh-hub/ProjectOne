@@ -44,4 +44,10 @@ Onboarding's check failed v5011: after the first bench a new player stood at 50%
 - Before the first growth the bar pulses, and "Tap the bar to train LEGS!" comes after 5 s and stays until the tap.
 - Played with their steps (PLAY, TRAIN, reps, CHANGE, +10, LIFT, reps, STOP): the words are there 1.6 s after STOP; a tap sits you at the squat rack. Also seen: smallest phone, PC, returning player (hint gone after 4.0 s).
 - Changed: only IconMenus.Calm and IconMenus.Walk.
-- Not in the game: `patches/24_calm_words.luau` (a guide waits when its button is hidden for a moment, instead of ending). Onboarding asked for nothing else before the final checks.
+
+## v5017: MORE off the thumbstick
+Onboarding's check failed v5016: with four buttons MORE lay on Roblox's thumbstick (27 x 22 px on a 705x338 phone).
+- SideMenu: when the column would end on the thumbstick, the buttons stand two by two (SHOP BODY / ITEMS MORE), 45 px each.
+- Measured with the real device simulator on 705x338, 667x375 and 568x320, three and four buttons: none touches the thumbstick. The arrow points at MORE.
+- GuideClient (patch 24) is in: with its button hidden for 5 s the hint waits instead of ending. Its own time limit still ends it.
+- Clicks land in the wrong place while the device simulator is on: stop it, click, turn it on again.
