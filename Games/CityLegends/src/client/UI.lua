@@ -2385,6 +2385,14 @@ end
 function UI.sprintText(zeroToSixty: number): string
 	return string.format("%.1f s", if speedKmh then zeroToSixty * 1.06 else zeroToSixty) -- (0-100 km/h = 62 mph)
 end
+-- a distance on the ground, in the units of Settings (26 Dec: metres here, feet there). 1 stud = 0.35 m, as the speedometer
+function UI.distText(studs: number): string
+	local m = math.max(0, studs) * 0.35
+	if speedKmh then
+		return if m >= 995 then string.format("%.1f km", m / 1000) else string.format("%d m", math.floor(m / 10 + 0.5) * 10)
+	end
+	return if m >= 160 then string.format("%.1f mi", m / 1609) else string.format("%d ft", math.floor(m * 3.28 / 10 + 0.5) * 10)
+end
 function UI.sprintName(): string
 	return if speedKmh then "0-100 KM/H" else "0-60 MPH"
 end

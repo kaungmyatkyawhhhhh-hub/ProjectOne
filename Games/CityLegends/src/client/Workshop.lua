@@ -711,7 +711,7 @@ local function buildUpgrade()
 		end
 		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
 	end)
-	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 38), ZIndex = 2, Parent = f }, function()
+	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 264), Size = UDim2.fromOffset(W - 28, 45), ZIndex = 2, Parent = f }, function()
 		local s = stageOf(st.group)
 		if s.parts and s.cp then
 			act("stage", { group = st.group, stage = s.stage + 1, pay = "cp" }, "Upgrade fitted")
@@ -818,7 +818,7 @@ local function buildExtras()
 	})
 	new("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder, Parent = ui.list })
 	new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 9), PaddingBottom = UDim.new(0, 6), Parent = ui.list })
-	ui.sellAll, ui.sellAllWord = button("dark", "", 12, { Name = "SellAll", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -11), Size = UDim2.new(1, -28, 0, 40), ZIndex = 2, Visible = false, Parent = f }, function()
+	ui.sellAll, ui.sellAllWord = button("dark", "", 12, { Name = "SellAll", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -11), Size = UDim2.new(1, -28, 0, 46), ZIndex = 2, Visible = false, Parent = f }, function()
 		-- (two presses: it sells every spare part)
 		if ui.sure and os.clock() - ui.sure < 4 then
 			ui.sure = nil
@@ -968,7 +968,7 @@ local function refreshExtras()
 		local worth = CarStats.bagWorth(CarUpgrades.bag())
 		ui.sellAll.Visible = #ids > 1
 		if #ids > 1 then
-			ui.list.Size = UDim2.new(1, -20, 1, -88)
+			ui.list.Size = UDim2.new(1, -20, 1, -94)
 		end
 		if not ui.sure then
 			restyle(ui.sellAll, ui.sellAllWord, "dark")

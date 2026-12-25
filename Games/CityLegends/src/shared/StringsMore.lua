@@ -826,6 +826,15 @@ local T: { [string]: { any } } = {
 	["first.gas"] = { "HOLD GAS", "လီဗာ ဖိထားပါ", true },
 	["first.steer"] = { "STEER", "ကွေ့ပါ", true },
 	["first.thread"] = { "THREAD THE NEEDLE", "ကားနှစ်စီးကြား ဖြတ်ပြီး", true },
+	-- (26 Dec: distances follow the speed unit of Settings: UI.distText)
+	["map.miAway"] = { "%.1f mi away", "%.1f mi ကွာ" },
+	["map.ftAway"] = { "%d ft away", "%d ft ကွာ" },
+	["bank.dropoffKm"] = { "drop-off %.1f km", "ပို့ရန် %.1f km", true },
+	["bank.dropoffMi"] = { "drop-off %.1f mi", "ပို့ရန် %.1f mi", true },
+	["bank.dropoffFt"] = { "drop-off %d ft", "ပို့ရန် %d ft", true },
+	["care.lowFuelKm"] = { "Low fuel: nearest station %.1f km", "ဆီနည်းနေ: အနီးဆုံး ဆီဆိုင် %.1f km" },
+	["care.lowFuelM"] = { "Low fuel: nearest station %d m", "ဆီနည်းနေ: အနီးဆုံး ဆီဆိုင် %d m" },
+	["care.lowFuelFt"] = { "Low fuel: nearest station %d ft", "ဆီနည်းနေ: အနီးဆုံး ဆီဆိုင် %d ft" },
 	-- (end of the 24 Dec words)
 }
 

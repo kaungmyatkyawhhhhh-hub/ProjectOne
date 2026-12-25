@@ -19,11 +19,11 @@ local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 
 local DriverBody = {}
 
-local SCALE = 0.85 -- of an R6 avatar (a full one is 1.4 m wide with its arms: wider than a seat)
+local SCALE = 0.8 -- of an R6 avatar (a full one is 1.4 m wide with its arms: wider than a seat)
 local RECLINE = math.rad(14)
 local LEGS = math.rad(82) -- 90 = straight ahead
 local HEAD = Vector3.new(0, -0.14, 0.42) -- the head's middle, from the eyes
-local ROOF = 0.72 -- studs over the head's middle: anything worn that reaches higher would come through the roof
+local HAIR = 1.06 * SCALE + 0.08 -- from the head's middle to the top of the hair, and the roof's thickness
 DriverBody.ARM = 0.44 -- arm thickness seen from outside (the cockpit view keeps its thin ones)
 local NEAR, NEAR_LOW = 150, 90 -- studs to another player's car
 local MOST, MOST_LOW = 5, 2
@@ -47,7 +47,14 @@ local descriptions: { [number]: HumanoidDescription } = {}
 function DriverBody.rig(userId: number): Model?
 	for attempt = 1, 3 do
 		local ok, rig = pcall(function()
-			descriptions[userId] = descriptions[userId] or Players:GetHumanoidDescriptionFromUserId(userId)
+			local look = descriptions[userId]
+			if not look then
+				look = Players:GetHumanoidDescriptionFromUserId(userId)
+				-- hair and face stay; a hat would come through the roof, a cape or a sword through the seat
+				look.HatAccessory, look.BackAccessory, look.ShouldersAccessory = "", "", ""
+				look.FrontAccessory, look.WaistAccessory, look.NeckAccessory = "", "", ""
+				descriptions[userId] = look
+			end
 			return Players:CreateHumanoidModelFromDescription(descriptions[userId], Enum.HumanoidRigType.R6)
 		end)
 		if ok then
@@ -62,12 +69,9 @@ function DriverBody.rig(userId: number): Model?
 	return if ok then rig else nil
 end
 
-local function reachUp(cf: CFrame, size: Vector3): number
-	return cf.Position.Y + (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z) / 2
-end
-
 -- Seats the rig: strips it to what can be seen in a car and works out where each piece sits. The arms are left to the caller.
-function DriverBody.seat(rig: Model, eye: Vector3): Body?
+function DriverBody.seat(rig: Model, model: Model): Body?
+	local eye = (model:GetAttribute("Eye") :: Vector3?) or Vector3.new(-1.3, 1, 0)
 	local head, torso = rig:FindFirstChild("Head") :: BasePart?, rig:FindFirstChild("Torso") :: BasePart?
 	if not head or not torso then
 		return nil
@@ -78,7 +82,10 @@ function DriverBody.seat(rig: Model, eye: Vector3): Body?
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		hum.PlatformStand = true
 	end
-	local headCF = CFrame.new(eye + HEAD)
+	-- (a low roof pushes the driver down in the seat; the root is at half the car's height)
+	local at = eye + HEAD
+	local roof = ((model:GetAttribute("Height") :: number?) or 99) / 2
+	local headCF = CFrame.new(at.X, math.min(at.Y, roof - HAIR), at.Z)
 	local neck = headCF.Position - Vector3.new(0, 0.5 * SCALE, 0)
 	local torsoCF = CFrame.new(neck) * CFrame.Angles(RECLINE, 0, 0) * CFrame.new(0, -SCALE, 0)
 	local hip = (torsoCF * CFrame.new(0, -SCALE, 0)).Position + Vector3.new(0, 0.42 * SCALE, 0)
@@ -106,7 +113,7 @@ function DriverBody.seat(rig: Model, eye: Vector3): Body?
 			local handle = acc:FindFirstChild("Handle") :: BasePart?
 			local weld = if handle then handle:FindFirstChildWhichIsA("Weld") else nil
 			local off = if weld and weld.Part1 == head then weld.C1 * weld.C0:Inverse() else nil
-			if handle and off and reachUp(off, handle.Size) <= ROOF and handle.Size.Magnitude < 4 then
+			if handle and off then
 				add(handle, headCF * off)
 			else
 				acc:Destroy()
@@ -199,8 +206,7 @@ local function make(model: Model)
 	task.spawn(function()
 		local owner = driverOf(model)
 		local rig = if owner then DriverBody.rig(owner.UserId) else nil
-		local eye = model:GetAttribute("Eye") :: Vector3?
-		if not rig or not eye or others[model] ~= o then
+		if not rig or others[model] ~= o then
 			if rig then
 				rig:Destroy()
 			end
@@ -209,7 +215,7 @@ local function make(model: Model)
 			end
 			return
 		end
-		local body = DriverBody.seat(rig, eye)
+		local body = DriverBody.seat(rig, model)
 		if not body then
 			rig:Destroy()
 			others[model] = nil

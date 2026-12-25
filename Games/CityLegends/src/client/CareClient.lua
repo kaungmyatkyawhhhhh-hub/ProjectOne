@@ -61,11 +61,6 @@ function CareClient.info(id: string, cb: (any) -> ())
 	end)
 end
 
--- a nearest-station miles figure on the same scale as the odometer
-local function milesTo(pos: Vector3, at: Vector3): number
-	return (pos - at).Magnitude * 0.35 / 1609 * Config.Wear.OdoScale
-end
-
 local function nearestStation(at: Vector3): any
 	local best, bestD = nil, math.huge
 	for _, st in F.Stations do
@@ -470,7 +465,7 @@ function CareClient.init()
 				local root = Driving.getRoot()
 				local st = root and nearestStation(root.Position)
 				if root and st then
-					UI.toast(string.format("Low fuel: nearest station %.1f mi", milesTo(root.Position, st.pumps[1])), Theme.Warning)
+					UI.toast("Low fuel: nearest station " .. UI.distText((root.Position - st.pumps[1]).Magnitude), Theme.Warning)
 					Minimap.setWaypoint(st.pumps[1])
 				else
 					UI.toast("Low fuel", Theme.Warning)

@@ -574,7 +574,7 @@ local function drive(dt: number)
 	showTop(open)
 	local left = dropD - r.d
 	if far then
-		local t = math.max(0, math.floor(left / 3 / 10 + 0.5) * 10) .. " m"
+		local t = UI.distText(left)
 		if far.Text ~= t then
 			far.Text = t
 		end

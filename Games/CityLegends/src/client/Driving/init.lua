@@ -2376,7 +2376,7 @@ function Driving.attach(model: Model)
 					end
 					return
 				end
-				local body = DriverBody.seat(rig, (model:GetAttribute("Eye") :: Vector3?) or Vector3.new(-1.3, 1, 0))
+				local body = DriverBody.seat(rig, model)
 				-- kept out of the car model (and out of physics and raycasts): only this client sees it
 				rig.Parent = workspace.CurrentCamera
 				local cur = state

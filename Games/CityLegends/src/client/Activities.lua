@@ -273,8 +273,7 @@ local function pointArrow(at: Vector3?)
 		arrow.Visible = false
 		return
 	end
-	local metres = to.Magnitude / 3
-	local far = if metres >= 1000 then string.format("%.1f km", metres / 1000) else math.floor(metres / 10 + 0.5) * 10 .. " m"
+	local far = UI.distText(to.Magnitude)
 	if arrowFar.Text ~= far then
 		arrowFar.Text = far
 	end

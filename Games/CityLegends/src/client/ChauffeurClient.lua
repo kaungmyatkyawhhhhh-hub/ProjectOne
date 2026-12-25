@@ -123,15 +123,6 @@ local function fmtTime(t: number): string
 	return string.format("%d:%02d", t // 60, t % 60)
 end
 
-local function fmtDist(studs: number): string
-	-- 1 stud ~= 0.35 m (the same scale as the speedometer)
-	local miles = studs * 0.35 / 1609
-	if miles < 0.1 then
-		return string.format("%d ft", math.floor(studs * 0.35 * 3.28 / 10 + 0.5) * 10)
-	end
-	return string.format("%.1f mi", miles)
-end
-
 ---------------------------------------------------------------------
 -- The phone
 ---------------------------------------------------------------------
@@ -239,11 +230,17 @@ local function scroller(order: number, head: number): ScrollingFrame
 	return sf
 end
 
--- a list row: title, sub line, a tag on the right
-local function row(parent: Instance, order: number, title: string, sub: string, tag: string, tagColor: Color3, onClick: () -> ()): any
-	local b = Pack.piece("tile", 2.5, { Name = "Row", Size = UDim2.new(1, -24, 0, 58), LayoutOrder = order, Parent = parent }, "ImageButton")
-	line(title, 14.5, { Position = UDim2.fromOffset(14, if sub == "" then 18 else 8), Size = UDim2.new(1, -140, 0, 22), Parent = b })
-	line(sub, 11.5, { TextColor3 = GREY, Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -140, 0, 17), Parent = b })
+-- a list row: title, sub line, a tag on the right; a car's row shows the car (its studio photo)
+local function row(parent: Instance, order: number, title: string, sub: string, tag: string, tagColor: Color3, onClick: () -> (), carId: string?): any
+	local b = Pack.piece("tile", 2.5, { Name = "Row", Size = UDim2.new(1, -24, 0, if carId then 74 else 58), LayoutOrder = order, Parent = parent }, "ImageButton")
+	local x, y = 14, if sub == "" then 18 else 8
+	if carId then
+		local MarketKit = require(script.Parent:WaitForChild("MarketKit")) :: any
+		MarketKit.carPicture(b, carId, 6, 4, 118, 66)
+		x, y = 130, 16
+	end
+	line(title, 14.5, { Position = UDim2.fromOffset(x, y), Size = UDim2.new(1, -x - 126, 0, 22), Parent = b })
+	line(sub, 11.5, { TextColor3 = GREY, Position = UDim2.fromOffset(x, y + 22), Size = UDim2.new(1, -x - 126, 0, 17), Parent = b })
 	line(tag, 14.5, { TextColor3 = tagColor, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(112, 22), Parent = b })
 	b.Activated:Connect(function()
 		Audio.click()
@@ -298,7 +295,7 @@ local function showFleet()
 					view = "contract"
 				end
 				refresh()
-			end)
+			end, id)
 		end
 	end
 end
@@ -353,7 +350,7 @@ local function showPlaces()
 		end)
 	end
 	for k, place in sorted do
-		local dist = if here then fmtDist((place.cf.Position - here).Magnitude) else ""
+		local dist = if here then UI.distText((place.cf.Position - here).Magnitude) else ""
 		row(list, k, place.name, dist, "GO ›", Pack.WHITE, function()
 			callCar(id, place.id)
 		end)
@@ -1027,7 +1024,7 @@ local function updateCard(r: Ride)
 	rideTitle.Text = "To " .. (if place then place.name else "your stop")
 	local left = math.max(0, route.length - r.d)
 	local eta = left / math.max(Config.mphToSps(CH.CityMph), route.length / math.max(route.time, 1))
-	rideSub.Text = Cars.get(r.carId).Name .. "  ·  " .. fmtDist(left) .. "  ·  " .. fmtTime(eta)
+	rideSub.Text = Cars.get(r.carId).Name .. "  ·  " .. UI.distText(left) .. "  ·  " .. fmtTime(eta)
 	rideBar.Size = UDim2.fromScale(math.clamp(r.d / math.max(route.length, 1), 0, 1), 1)
 end
 
