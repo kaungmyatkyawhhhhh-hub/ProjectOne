@@ -56,5 +56,8 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - **Push only with `sh tools/safe_push.sh`.** Never a plain merge, pull or stash: other sessions' work sits in this folder.
 - Publish only with the owner's yes.
 
+## Way of working
+One job, one fresh session; all fixes in, then one Play; the one-button check before handing over; the step where real players leave comes before the next building. Details: `City Legends/2026-12-26 Work faster.md`.
+
 ## Where things stand
 Newest dated notes in `City Legends/` and `2026-12-24 Release check.md`. Paused, ask first: better quality for all sounds.
