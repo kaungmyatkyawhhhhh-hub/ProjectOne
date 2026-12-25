@@ -1,7 +1,7 @@
 --[[
 	Karaweik (Studio, Edit mode; 2026-12-26): puts the imported Karaweik Palace on Kandawgyi lake, 1:1 (3 studs = 1 m).
 
-	Model: imports/sync/karaweik/karaweik.glb, made by tools/yangon/karaweik.py (6 MeshParts, 33,918 triangles).
+	Model: imports/sync/karaweik/karaweik.glb, made by tools/yangon/karaweik.py (6 MeshParts, 33,982 triangles).
 	Vault note: "City Legends/2026-12-26 Karaweik - study and model.md".
 
 	1. Import karaweik.glb (no scaling: 1 unit = 1 stud) and upload the four pictures from the same folder.
@@ -22,7 +22,7 @@ local M = {}
 -- geo.py's numbers; water = the lake level in terrain_P8_state (12.0 m x 3). Birds look west, 9.92 degrees north of it.
 M.ORIGIN = Vector3.new(38934.83, 36, 38213.19)
 M.LOOK = Vector3.new(-0.98505, 0, -0.17227)
-M.GLOW = 0.5 -- strength of the night glow (Shwedagon near the camera: 0.16 on plain gold; this mask is darker, mean 0.35)
+M.GLOW = 0.5 -- strength of the night glow (Shwedagon near the camera: 0.16 on plain gold; this mask is darker, mean 0.37)
 M.TINT = Color3.fromRGB(255, 214, 150)
 
 -- box centre and size of every mesh in the model's frame, studs (karaweik_place.json); thin = many thin parts

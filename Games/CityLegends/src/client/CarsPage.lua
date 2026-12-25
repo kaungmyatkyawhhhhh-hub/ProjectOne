@@ -159,7 +159,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 		local badge, setBadge = Pack.classBadge(q(38, 20), { Position = UDim2.fromOffset(pad, by), ZIndex = 4, Parent = big })
 		setBadge(car.letter, car.pi, Config.CarClasses.Colors[car.letter])
 		local x = pad + badge.Size.X.Offset + q(16, 8)
-		line(big, if info then "CAR LV " .. info.level else (spec.Rarity or ""), q(24, 13), x, by + q(3, 1), { TextColor3 = rare[2] })
+		line(big, if info then "CAR LV " .. info.level else (spec.Rarity or ""), q(24, 13), x, by + q(3, 1), { TextColor3 = if info then Pack.WHITE else rare[2] }) -- (26 Dec: purple over the photo could not be read)
 
 		-- three numbers over the buttons (with the car's parts on)
 		local tuned = CarStats.tunedSpec(car.id, info and info.parts)

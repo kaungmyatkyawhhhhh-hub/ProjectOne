@@ -11,7 +11,7 @@
 	Placing again replaces the old RMeshW of a cell.
 ]]
 
-local COLOR_MAP = "rbxassetid://0" -- lane_wear.png
+local COLOR_MAP = "rbxassetid://89090450345943" -- lane_wear.png (uploaded 26 Dec)
 local LIFT = 0 -- studs up or down for all strips; the meshes already lie 0.17 over the road and 0.09 over its paint
 
 local L = {}

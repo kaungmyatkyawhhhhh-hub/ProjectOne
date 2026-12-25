@@ -374,7 +374,7 @@ local function fogRow(fog: Fog, r: number, bits: { boolean })
 			local f = Instance.new("Frame")
 			f.BorderSizePixel = 0
 			f.BackgroundColor3 = FOG
-			f.BackgroundTransparency = 0.5
+			f.BackgroundTransparency = 0.68 -- (26 Dec: at 0.5 the squares looked like a drawing fault)
 			f.Position = UDim2.fromOffset(G.X0 + run * G.CELL, G.Z0 + r * G.CELL)
 			f.Size = UDim2.fromOffset((c - run) * G.CELL, G.CELL)
 			f.ZIndex = 4 -- (over the tiles 2-3, under the names 8)

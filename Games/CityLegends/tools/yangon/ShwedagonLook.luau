@@ -18,7 +18,7 @@ end
 
 M.PAINT = { -- the group at the end of a mesh's name -> material, variant, colour
 	WHITE = { Enum.Material.Plaster, "YgnRenderPainted", rgb(224, 222, 215) },
-	ROOF = { Enum.Material.Metal, "YgnSteelPainted", rgb(118, 56, 40) },
+	ROOF = { Enum.Material.Metal, "YgnSteelPainted", rgb(96, 42, 30) },
 	MARBLE = { Enum.Material.Marble, "YgnMarbleWhite", rgb(188, 187, 184) },
 }
 
