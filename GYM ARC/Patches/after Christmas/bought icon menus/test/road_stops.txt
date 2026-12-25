@@ -1,0 +1,26 @@
+Start | 0 | start | 5'0" | ArmWrestling=Arm wrestling; StarterGym=Starter Gym
+Spurt1 | 1 | spurt | 5'0.7" | LockPoses=Poses; LockArm wrestling=Arm wrestling; LockSupplements=Supplements; ShowLocal=Local Show; BeatBenny=Beat Sam Sulky (x1.10 strength)
+Spurt2 | 2 | spurt | 5'1.4" | LockTrainer Agency=Trainer Agency; LockItems=Items; LockGear=Gear; ShowRegional=Regional Show
+Spurt3 | 3 | spurt | 5'2.2" | LockEvents=Events; LockGenetics=Genetics; LockAuras=Auras
+Spurt4 | 4 | spurt | 5'2.9" | LockDaily workout=Daily workout; TrainerSlot=2nd trainer slot; ShowNational=National Show
+Spurt5 | 5 | spurt | 5'3.6" | LockCrew=Crew; ShowProQualifier=Pro Card Qualifier; BeatCoral=Beat Zazz (x1.50 strength)
+Spurt6 | 6 | spurt | 5'4.3" | ShowUniverse=Universe Championship
+Spurt7 | 7 | spurt | 5'5" | Skin1=PUMPED skin; DivisionAlter1=Human division
+Spurt8 | 8 | spurt | 5'5.8" | Skin2=SHREDDED skin; Skin3=TANNED skin
+Spurt9 | 9 | spurt | 5'6.5" | Skin4=VASCULAR skin; LockArm wrestle players=Arm wrestle players; LockAdvanced gear=Advanced gear; LockPvP=PvP
+Spurt10 | 10 | spurt | 5'7.2" | Skin5=PEAK skin; BeatDante=Beat Chris Bumsteed (x1.90 strength)
+Spurt11 | 11 | spurt | 5'7.9" | Skin6=CLAY skin; Skin7=SANDSTONE skin; DivisionAlter2=Stone division
+Spurt12 | 12 | spurt | 5'8.6" | Skin8=GRANITE skin
+Spurt13 | 13 | spurt | 5'9.4" | Skin9=MARBLE skin
+Spurt14 | 14 | spurt | 5'10.1" | Skin10=OBSIDIAN skin; Skin11=BRONZE skin; DivisionAlter3=Metal division
+Spurt15 | 15 | spurt | 5'10.8" | Skin12=IRON skin; BeatHank=Beat Arnie Strongegger (x2.30 strength)
+Spurt16 | 16 | spurt | 5'11.5" | Skin13=STEEL skin
+Spurt17 | 17 | spurt | 6'0.2" | Skin14=CHROME skin; Skin15=GOLD skin
+Spurt18 | 18 | spurt | 6'1" | Skin16=JADE skin; DivisionAlter4=Gem division
+Spurt19 | 19 | spurt | 6'1.7" | Skin17=RUBY skin
+Spurt20 | 20 | spurt | 6'2.4" | Skin18=SAPPHIRE skin; Skin19=AMETHYST skin; BeatMagnus=Beat Jay Cutter (x2.70 strength)
+Spurt21 | 21 | spurt | 6'3.1" | Skin20=DIAMOND skin
+Spurt22 | 22 | spurt | 6'3.8" | Skin21=FROST skin; DivisionAlter5=Elements division
+Spurt23 | 23 | spurt | 6'4.6" | Skin22=STORM skin; Skin23=LAVA skin
+Spurt24 | 24 | spurt | 6'5.3" | Skin24=TOXIC skin
+Spurt25 | 25 | spurt | 6'6" (MAX) | Skin25=PLASMA skin; GymBeach=Beach Gym; GymPowerlifting=Powerlifting Gym; BeatOnyx=Beat Ronnie Coldman (x3.00 strength)
