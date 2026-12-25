@@ -398,10 +398,10 @@ def make_atlas():
         S += np.roll(np.roll(car, k * (h // 5), 0), k * 23, 1)
     rim = np.clip(gaussian_filter(o, 3) * 2, 0, 1) - o
     g_ = gold(S * (1 - o) + 7 * np.clip(rim, 0, 1), k=1, base=.55, ao=.7) * (1 - .30 * np.clip(1 - S / 2.2, 0, 1))[..., None]
-    inn = np.asarray(im, np.float32) + warm[..., None] * np.array([62, 38, 14], np.float32)
+    inn = np.asarray(im, np.float32) + warm[..., None] * np.array([150, 92, 38], np.float32) + np.array([22, 11, 3], np.float32)
     inn *= (1 - .45 * np.exp(-(yy - h * .13) / (h * .13)))[..., None]
     a = o[..., None]
-    put("arcade", g_ * (1 - a) + inn * a, m=.45 * (1 - o), r=.45, g=.75 * (1 - o) + o * (.25 + .75 * warm))
+    put("arcade", g_ * (1 - a) + inn * a, m=.45 * (1 - o), r=.45, g=.75 * (1 - o) + o * (1.1 + 1.1 * warm))
 
     # --- single pictures
     H = V0["X"][1] * SS
@@ -488,7 +488,7 @@ def make_atlas():
     gl = np.array([44, 58, 76], np.float32) * (1.25 - .5 * yy / H + .10 * np.sin((xx + yy * .6) / 38))[..., None]
     gl[:, :8] = gl[:, -8:] = (196, 148, 64)
     gl[:8] = gl[-8:] = (196, 148, 64)
-    putp("glass", gl, m=.1, r=.18, g=.35)
+    putp("glass", gl, m=.1, r=.18, g=.9)
     w = PIC["white"][1] * SS
     putp("white", np.array([236, 230, 212], np.float32) * (1 + .02 * noise(H, w, 26) + .008 * noise(H, w, 4))[..., None], r=.7, g=.6)
     w = PIC["deck"][1] * SS
@@ -503,7 +503,7 @@ def make_atlas():
     os.makedirs(OUT, exist_ok=True)
     im = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((TS, TS), Image.LANCZOS)
     im.save(os.path.join(OUT, "karaweik_atlas.png"), optimize=True)
-    for nme, M in (("metal", met), ("rough", rou), ("glow", glo)):
+    for nme, M in (("metal", met), ("rough", rou), ("glow", glo * .45)):      # night: windows full, gold and walls soft
         Image.fromarray((np.clip(M, 0, 1) * 255).astype(np.uint8)).resize((TS // 2, TS // 2), Image.BOX).save(
             os.path.join(OUT, "karaweik_%s.png" % nme), optimize=True)
     print("atlas", im.size, os.path.getsize(os.path.join(OUT, "karaweik_atlas.png")) // 1024, "KB")
@@ -918,7 +918,7 @@ def bird():
             ca, sa = math.cos(a), math.sin(a)
             yy = w * math.copysign(abs(sa) ** (2 / p), sa)
             zq = math.copysign(abs(ca) ** (2 / p), ca)
-            yy *= 1 - .10 * max(0, -zq) - .26 * max(0, zq)
+            yy *= 1 - .10 * max(0, -zq) - .38 * max(0, zq)
             g.append(o + np.array([x, yy, (zb + zt) / 2 + (zt - zb) / 2 * zq]))
         return g
 
@@ -971,8 +971,14 @@ def bird():
         zb, zt, w = (float(np.interp(x, [h[0] for h in Hs], [h[j] for h in Hs])) for j in (1, 2, 3))
         ca, sa = math.cos(a), math.sin(a)
         zq = abs(ca) ** .87 * (1 if ca > 0 else -1)
-        yy = w * abs(sa) ** .87 * (1 if sa > 0 else -1) * (1 - .10 * max(0, -zq) - .26 * max(0, zq))
+        yy = w * abs(sa) ** .87 * (1 if sa > 0 else -1) * (1 - .10 * max(0, -zq) - .38 * max(0, zq))
         return np.array([x, yy * (1 + lift / w), (zb + zt) / 2 + ((zt - zb) / 2 + lift) * zq])
+    AA = np.linspace(0, 1.75, 40)
+
+    def on_skull(p_, lift):
+        """height of the skull (plus lift) at the same x and sideways offset."""
+        S_ = np.array([skull(max(-36.4, min(p_[0], -30.6)), a, lift) for a in AA])
+        return float(np.interp(abs(p_[1]), S_[:, 1], S_[:, 2]))
     for i, (x0, tip, ear_, fa) in enumerate([(-36.1, (-35.35, 15.82), (-35.55, 1.50, 14.72), 1.02), (-35.45, (-34.25, 16.36), (-34.55, 1.86, 14.55), 1.18),
                                              (-34.35, (-32.75, 16.98), (-33.35, 2.02, 14.10), 1.38), (-32.95, (-30.70, 17.20), (-32.0, 2.02, 13.35), 1.62)]):
         m = 12
@@ -982,12 +988,11 @@ def bird():
             q, sg_ = abs(q0), (1 if q0 >= 0 else -1)
             f = skull(x0 + .5 * q ** 2 * (ear_[0] - x0), sg_ * q * fa, .03)
             r = np.array([tip[0] + (ear_[0] - tip[0]) * q ** .7, sg_ * ear_[1] * q ** .8, ear_[2] + (tip[1] - ear_[2]) * (1 - q) ** 1.12])
-            md = f * .5 + r * .5
-            s_ = skull(md[0], sg_ * q * fa, .12)
-            md = md + np.array([0, sg_ * .07 * q, .05 + (0 if q > .2 else -.02)])
-            md[2] = max(md[2], s_[2]) if q < .55 else md[2]
-            md[1] = sg_ * max(abs(md[1]), abs(s_[1])) if q > .3 else md[1]
-            un = skull(min(r[0] - .08, -30.55), sg_ * q * fa, -.08)
+            r[2] = max(r[2], on_skull(r, .16))
+            md = f * .5 + r * .5 + np.array([0, sg_ * .06 * q, 0])
+            md[2] = max(md[2] + .04, on_skull(md, .12))
+            un = np.array([r[0] - .10, r[1] * .97, 0])
+            un[2] = min(on_skull(un, -.10), r[2] - .12)
             for j, (p, v) in enumerate(((f, .05), (md, .5), (r, .90), (un, .3))):
                 rows[j].append(o + p)
                 uv[j].append((k / m * .30, sv("petal" if j < 3 else "gold", v)))
@@ -1029,7 +1034,7 @@ def bird():
             H = sorted(HEAD, key=lambda h: h[0])
             zb, zt, w = (np.interp(x, [h[0] for h in H], [h[j] for h in H]) for j in (1, 2, 3))
             q = np.clip((z - (zb + zt) / 2) / ((zt - zb) / 2), -.98, .98)
-            y = w * (1 - abs(q) ** 2.3) ** (1 / 2.3) * (1 - .10 * max(0, -q) - .26 * max(0, q))
+            y = w * (1 - abs(q) ** 2.3) ** (1 / 2.3) * (1 - .10 * max(0, -q) - .38 * max(0, q))
             return o + np.array([x, sg * (y + lift), z])
         ec = (-35.02, 13.98)
         # eyeball: a low dome, painted
@@ -1863,7 +1868,7 @@ def b_scene(day=True):
         nt.links.new(mx.outputs[0], em.inputs[1])
         nt.links.new(g.outputs[0], em.inputs[2])
         nt.links.new(em.outputs[0], bs.inputs["Emission"])
-        bs.inputs["Emission Strength"].default_value = 1.6
+        bs.inputs["Emission Strength"].default_value = 1.1
     # back faces shown in hot pink, so an inside-out face cannot hide in a preview
     geo, mixs, pink = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeEmission")
     pink.inputs[0].default_value = (1, 0, .6, 1)
@@ -1926,7 +1931,7 @@ def b_scene(day=True):
         bg.inputs[1].default_value = 1
         for x, y in ((-60, 0), (-20, 55), (30, 55), (-20, -55), (30, -55), (75, 0)):
             l = bpy.data.lights.new("f", "POINT")
-            l.energy, l.color, l.shadow_soft_size = 26000, (1, .74, .45), 3
+            l.energy, l.color, l.shadow_soft_size = 17000, (1, .77, .47), 3
             o = bpy.data.objects.new("f", l)
             o.location = (x, y, 3)
             bpy.context.scene.collection.objects.link(o)
