@@ -61,8 +61,8 @@ def side_night():
     lights = np.zeros((N, N, 3))
     a = (np.arange(N) + 0.5) / N * 2 - 1
     for _ in range(620):
-        hd = rng.uniform(-43.5, 43.5); e = abs(rng.normal(0, 1.5)) + .15
-        if e > 6: continue
+        hd = rng.uniform(-43.5, 43.5); e = abs(rng.normal(0, .9)) + .15
+        if e > 2.8: continue # (higher ones hung in the air over the trees)
         x = np.tan(np.radians(hd)); y = np.tan(np.radians(e)) * np.sqrt(x * x + 1)
         px, py = int((x + 1) / 2 * N), int((1 - y) / 2 * N)
         col = np.array([(255, 246, 232), (255, 226, 178), (232, 240, 255), (255, 196, 128)][rng.choice(4, p=[.45, .25, .2, .1])], float)
@@ -70,7 +70,9 @@ def side_night():
         lights[py:py + s, px:px + s] = col * rng.uniform(.55, 1)
     L = Image.fromarray(np.clip(lights, 0, 255).astype('uint8'))
     glow = np.asarray(L.filter(ImageFilter.GaussianBlur(5)), float) * 5 + np.asarray(L.filter(ImageFilter.GaussianBlur(18)), float) * 7
-    return im + np.asarray(L.filter(ImageFilter.GaussianBlur(.7)), float) * 1.15 + glow
+    # the night Atmosphere and the grading take green out near the horizon: white lights came out purple with pink dots
+    # (measured 26 Dec: green at 0.69 of red). A greener picture shows as warm white
+    return im + (np.asarray(L.filter(ImageFilter.GaussianBlur(.7)), float) * 1.15 + glow) * np.array([.8, 1, .7])
 
 def save(name, im, dither=True):
     if dither:

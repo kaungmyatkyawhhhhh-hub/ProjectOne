@@ -15,8 +15,8 @@ local TEXTURES = { -- atlas number -> image
 	"rbxassetid://124979144120311", -- shop_signs_2.png
 }
 local GLOWS = { -- which of them are lit boxes at night (shop_signs_glow.py)
-	"rbxassetid://0", -- shop_signs_glow_1.png
-	"rbxassetid://0", -- shop_signs_glow_2.png
+	"rbxassetid://93154744150037", -- shop_signs_glow_1.png
+	"rbxassetid://73336757272560", -- shop_signs_glow_2.png
 }
 local GLOW = 0.9 -- how bright at night (WorldFx.setFacadeNight reads the attribute)
 local MESHES = 284
