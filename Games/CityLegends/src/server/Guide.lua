@@ -1,13 +1,14 @@
 --[[
 	Guide (server; owner approved 24 Nov 2026: "the first 5 minutes for new players"; vault
 	"City Legends/2026-11-24 First 5 minutes for new players.md")
-	A new player's short guided start: 1 pick a car (the menu's claim) -> 2 drive to the Myanmar Plaza
-	dispatch -> 3 deliver one parcel -> 4 see the next goal -> DONE. The hints and the arrow are the
-	client's (client/Guide.lua); this only keeps the step, saves it and counts it.
+	A new player's playable first drive (25 Dec; vault "City Legends/2026-12-25 First minute - playable tutorial.md"):
+	1 pick a language and a car (the menu) -> 2 in the car -> 3 GAS: the first parcel is on its way -> 4 delivered: the
+	next goal -> DONE. The drive itself is the client's (client/Guide.lua, shared/FirstDrive.lua); this only keeps the
+	step, saves it and counts it.
 	  * Saved as profile.Activities.guide = step (DONE when finished or skipped). Only a save that is
 	    still unclaimed when it loads starts it: old saves never see it.
-	  * Player attribute "Guide" = the step while it runs: Activities sends the first parcel to the
-	    nearest drop; Offers and OffersClient show no shop card / pass link while it runs (Playbook:
+	  * Player attribute "Guide" = the step while it runs: Activities gives the first parcel
+	    (FirstDrive's drop); Offers and OffersClient show no shop card / pass link while it runs (Playbook:
 	    no shop offers in the tutorial).
 	  * Remote GuideCall: "step"(n) moves forward only, "skip".
 	  * The first-minutes funnel is Track's (24 Dec): it follows what a player does, not these steps, so
