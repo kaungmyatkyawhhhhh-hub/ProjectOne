@@ -19,7 +19,7 @@ toolong(){ local l w; l=$(limit "$1"); w=$(wc -w < "$2"); [ "$l" -gt 0 ] && [ "$
 mirror(){ # same content on this PC, only if nobody has unsaved changes in it here
   local f D=(); for f in "$@"; do git diff --quiet HEAD -- "$f" 2>/dev/null || { echo "this PC keeps its own unsaved copy of: $f"; continue; }
   mkdir -p "$(dirname "$f")"; git show "$NEW:$f" > "$f"; D+=("$f"); done; [ ${#D[@]} -eq 0 ] || pc "${D[@]}"; }
-pc(){ local i; for i in 1 2 3; do git add -- "$@" 2>/dev/null && git commit -q -m "$MSG" -- "$@" 2>/dev/null; git diff --quiet HEAD -- "$@" 2>/dev/null && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $*"; }
+pc(){ local i; for i in 1 2 3; do git add -- "$@" 2>/dev/null; git diff --quiet HEAD -- "$@" 2>/dev/null && return; git commit -q -m "$MSG" -- "$@" >/dev/null 2>&1 && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $*"; }
 send(){ # path=blob ... on top of the newest online version
   IDX=$(mktemp -u); export GIT_INDEX_FILE="$IDX"; git read-tree "$P" || return 1
   local x; for x in "$@"; do printf '100644 %s\t%s\n' "${x##*=}" "${x%=*}"; done | git update-index --add --index-info || return 1

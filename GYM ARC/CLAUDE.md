@@ -2,6 +2,12 @@
 
 **Read before you start, nothing more:** the vault's `CLAUDE.md`, this file, the top lines of `Current State.md`, and the note your task names. **Search** the rest when you need it (`grep` in `Decisions.md`, `Doctor checks.md`, `Progress/`); never read those from top to bottom.
 
+## One job, one fresh session (owner, 26 Dec: "Yes, do both")
+Every step re-reads the whole conversation, so long sessions cost the most. A session does **one job** from a short brief, saves its work, reports and is finished. A new job gets a new session, not an old one that happens to be free; a small fix to its own work goes back to the old one.
+- **Hand over in files, not in chat:** the job's `README.md` (what it does, how to put it in, how to check it, what is open). The next session must be able to work from that alone.
+- **At most three at once:** one in Studio, one preparing offline, one checking. Simple work (reading logs, sorting pictures) goes to a cheaper model.
+- What is open now, and for whom: `Open now.md`. The coordinator keeps it to one page.
+
 ## Who we make it for (owner, 23 Dec)
 Mainly **8 to 10** year olds, who come to grind. 10 to 13 is a mix. 13 to 18 want quality more than grinding. Easy and loud on the surface, quality underneath: an 8 year old knows what to do in 2 seconds without reading a sentence. Never corporate. Details: `Progress/2026-12-23 Too corporate - make it fun.md`.
 
