@@ -2874,7 +2874,6 @@ local function addNews(n: News)
 				end
 				task.wait(0.1)
 			end
-			end
 			local at = 1
 			for i = 2, #news do
 				if news[i].rank < news[at].rank then
