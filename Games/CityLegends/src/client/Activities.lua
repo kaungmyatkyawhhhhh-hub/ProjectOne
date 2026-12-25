@@ -561,7 +561,9 @@ local function startJob(which: any)
 		end)
 		busy = false
 		if not (ok and type(res) == "table" and res.ok) then
-			state = "idle"
+			if not duel then -- (a duel can start while the server answers)
+				state = "idle"
+			end
 			if type(which) == "number" then
 				UI.toast(if ok and type(res) == "table" and res.message then res.message else "No job right now", Theme.Warning)
 			end
@@ -595,14 +597,16 @@ function Activities.startFirst(): boolean
 	return state == "job"
 end
 
--- (26 Dec) client/Guide, after the first delivery: the next parcel; waits for the server's answer
-function Activities.startNext()
-	if state == "idle" and not busy and call then
-		startJob("next")
-		while busy do
-			task.wait()
-		end
+-- (26 Dec) client/Guide, after the first delivery: the next parcel; waits for the server's answer (true = it is on)
+function Activities.startNext(): boolean
+	if state ~= "idle" or busy or not call then
+		return false
 	end
+	startJob("next")
+	while busy do
+		task.wait()
+	end
+	return state == "job"
 end
 
 -- SKIP, or out of the car: the parcel goes back (it ran on unseen, and kept races, duels and fast travel shut)

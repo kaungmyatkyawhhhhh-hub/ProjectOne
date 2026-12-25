@@ -648,7 +648,8 @@ local function drive(dt: number)
 	end
 end
 
--- delivered: when the pay has been read, one line with what comes next (the goal under the map takes over from there)
+-- delivered: when the pay has been read, something to do: the next parcel, straight on down this road, and the Delivery job
+-- stays on after it. No parcel possible (a job picked, too far on): one line with the next goal instead.
 local told = false
 local function nextGoal()
 	if told then
@@ -658,11 +659,23 @@ local function nextGoal()
 	task.spawn(function()
 		task.wait(1)
 		local t0 = os.clock()
-		while UI.messageShowing() and os.clock() - t0 < 12 do
+		local function menu(): boolean
+			return UI.isGarageOpen() or Pack.isUp()
+		end
+		-- (never under an open menu: a delivery nobody saw would keep fast travel and test drives shut)
+		while step() == 4 and os.clock() - t0 < 60 and (menu() or (UI.messageShowing() and os.clock() - t0 < 12)) do
 			task.wait(0.1)
 		end
 		local _, _, goal = GoalsClient.getState()
-		if step() == 4 and Driving.isDriving() and type(goal) == "table" and type(goal.text) == "string" then
+		local me = Players.LocalPlayer
+		if step() == 4 and Driving.isDriving() and not menu() and me:GetAttribute("JobTag") == nil and Activities.startNext() then
+			local jobCall = ReplicatedStorage.Remotes:FindFirstChild("JobCall")
+			if jobCall and me:GetAttribute("JobTag") == nil then
+				pcall(function()
+					(jobCall :: RemoteFunction):InvokeServer("take", "delivery")
+				end)
+			end
+		elseif step() == 4 and Driving.isDriving() and type(goal) == "table" and type(goal.text) == "string" then
 			local touch = UI.isTouch
 			local mid, w = Pack.mid(if touch then 400 else 900)
 			local line = Pack.scaled({ Name = "NextGoal", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 62 else 120), Size = UDim2.fromOffset(w, if touch then 36 else 56), Parent = UI.screen() })
@@ -677,20 +690,6 @@ local function nextGoal()
 				task.wait(0.1)
 			end
 			line:Destroy()
-		end
-		-- (26 Dec) and something to do: the next parcel, straight on down this road; the Delivery job stays on after it
-		t0 = os.clock()
-		while UI.messageShowing() and os.clock() - t0 < 6 do
-			task.wait(0.1)
-		end
-		if step() == 4 and Driving.isDriving() then
-			Activities.startNext()
-			local jobCall = ReplicatedStorage.Remotes:FindFirstChild("JobCall")
-			if jobCall then
-				pcall(function()
-					(jobCall :: RemoteFunction):InvokeServer("take", "delivery")
-				end)
-			end
 		end
 		report(DONE)
 	end)
