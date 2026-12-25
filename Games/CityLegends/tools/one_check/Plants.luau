@@ -15,17 +15,17 @@ P.faults = {
 	-- Roblox sends every receipt more than once: paid out twice
 	paidtwice = { row = "buy", says = "the same receipt again gave $40000 more", script = "server/Store", old = "if table.find(d.Receipts, pid) then", new = "if false then" },
 	-- the level is not written into the save
-	lostlevel = { row = "save", says = "level was", script = "server/PlayerData", old = "Level = profile.Level,\n		XP = profile.XP,\n		LastDaily", new = "XP = profile.XP,\n		LastDaily" },
+	lostlevel = { row = "save", says = "Level was", script = "server/PlayerData", old = "Level = profile.Level,\n		XP = profile.XP,\n		LastDaily", new = "XP = profile.XP,\n		LastDaily" },
 
-	-- FULL: a crate that takes the money twice, a bail that lets nobody out, the low-end mode that never starts, a page without Burmese
+	-- FULL: a crate that takes the money twice, nobody gets a car after the lockup, the low-end mode that never starts
 	cratetwice = { row = "crates", says = "crate took", script = "server/Crates", old = 'PlayerData.addCash(player, -cost, "Shop"', new = 'PlayerData.addCash(player, -cost * 2, "Shop"' },
-	deadbail = { row = "robbery", says = "BAIL does not let him out", script = "server/Crime", old = '	player:SetAttribute("Lockup", nil)\n	player:SetAttribute("Bail", nil)', new = '	player:SetAttribute("Bail", nil)' },
+	nocar = { row = "robbery", says = "no car of his own on the street after the lockup", script = "server/Crime", old = "ctx.startSpawn(player)", new = "ctx.startSpawn()" }, -- (a real fault: live from 25 to 26 December)
 	neverlow = { row = "weak phone", says = "the low-end mode did not switch on", script = "client/LowEnd", old = "	LowEnd.on = on\n", new = "	LowEnd.on = false\n" },
 	-- (the first drive's delivery pays nothing: also every other delivery)
 	nopay = { row = "first drive", says = "paid nothing", script = "server/Activities", old = "PlayerData.addCash(player, cash)", new = "" },
 }
 P.lists = {
 	six = { "leftover", "offscreen", "deadbutton", "scripterror", "paidtwice", "lostlevel" },
-	full = { "nopay", "cratetwice", "deadbail", "neverlow", "lostlevel" },
+	full = { "nopay", "cratetwice", "nocar", "neverlow", "lostlevel" },
 }
 return P

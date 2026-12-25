@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "3"
+Check.VERSION = "5"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -403,7 +403,9 @@ function Check.Server()
 		for _, c in Cars.List do if not d.Owned[c.Id] then id = c.Id break end end
 		d.Owned[id], d.CarLevels[id], d.CarXP[id], d.CarCP[id] = true, 3, 20, 2
 		d.Penthouses[Config.Towers.List[1].id] = true
-		for _, k in { "Customs", "Crates", "Plates", "Market", "Luxe" } do d[k].CityCheck = { n = 7 } end
+		local gold = Config.Luxe.Items[1]
+		d.Luxe = { vip = 0, items = { [gold.id] = true }, worn = { [gold.slot] = gold.id } }
+		for _, k in { "Customs", "Crates", "Plates", "Market" } do d[k].CityCheck = { n = 7 } end
 	end
 	-- "text\n" lines the client found wrong
 	local function take(b, faults: any) for _, f in faults or {} do b.fail(f) end end
@@ -423,12 +425,17 @@ function Check.Server()
 	end)
 	if not player or not data() then return finish() end
 
-	local function compare(b, was)
+	-- away: after a real leave and join the game may already have given something (a goal, play time): more is fine, less is a loss
+	local function compare(b, was, away: boolean?)
 		local got, n = snapshot(), 0
 		-- (points with a fraction are saved rounded down: less than 1 is not a loss)
-		local function same(x, y) return x == y or (tonumber(x) and tonumber(y) and math.abs(tonumber(x) :: number - tonumber(y) :: number) < 1) end
+		local function same(x, y)
+			local g, v = tonumber(x), tonumber(y)
+			return x == y or (g and v and (math.abs(g - v) < 1 or (away and g > v)))
+		end
 		for k, v in was do n += 1 b.want(same(got[k], v), string.format("%s was %s, after the rejoin %s", k, v, tostring(got[k]))) end
-		for k, v in got do b.want(was[k] ~= nil, string.format("%s was not there, after the rejoin %s", k, v)) end
+		if away then b.want((tonumber(got.Cash) or 0) - (tonumber(was.Cash) or 0) <= 5000, string.format("cash was %s, after the rejoin %s: too much more", was.Cash, got.Cash)) end
+		for k, v in got do b.want(away or was[k] ~= nil, string.format("%s was not there, after the rejoin %s", k, v)) end
 		b.want(n > 30, "only " .. n .. " values in the save: nothing to compare")
 		local d = data()
 		b.note(string.format("%d values, $%d, level %d", n, d.Cash, d.Level))
@@ -496,7 +503,7 @@ function Check.Server()
 		end) end
 		if args.mode == "FULL" then fill() end
 	elseif args.want then
-		block("save " .. args.run, 10, function(b) compare(b, args.want) end)
+		block("save " .. args.run, 10, function(b) compare(b, args.want, true) end)
 	end
 	if args.run >= 2 then
 		block(if args.run == 2 then "drive" elseif args.run == 3 then "weak phone" else "pc", 45, function(b)
@@ -570,6 +577,11 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.want(cash - data().Cash == bail, string.format("bail says $%d and took $%d", bail, cash - data().Cash))
 		b.note("arrested, bail $" .. bail)
 		b.at = "back on the road"
+		b.want(wait(20, function()
+			if player.Character then return false end -- (no body = at the wheel)
+			for _, car in workspace.PlayerCars:GetChildren() do if car:GetAttribute("Owner") == player.UserId then return true end end
+			return false
+		end), "no car of his own on the street after the lockup")
 		for _, f in ask(20, "settle") do b.fail(f) end
 	end)
 end

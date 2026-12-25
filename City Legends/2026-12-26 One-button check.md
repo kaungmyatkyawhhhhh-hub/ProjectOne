@@ -30,7 +30,7 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | words, names, upgrades | the offline tests (`strings_check.py`, `undeclared.py`, `stages/run.py`) |
 | FULL: save 2, drive | the same with a real second join |
 | FULL: crates | price, car waiting at the airport, SKIP and OK |
-| FULL: robbery | ATM, star, officer stand-in, jail, bail price, out again |
+| FULL: robbery | ATM, star, officer stand-in, jail, bail price, back on the street in your own car |
 | FULL: chauffeur | it does not open or close on foot |
 | FULL: save 3, weak phone, screens my | the save after crate and robbery, low-end mode is on, every screen again in Burmese |
 | FULL: pc, screens pc | the PC layout with the turning glass windows: every screen again |
@@ -41,7 +41,9 @@ It plays in a save store and leaderboards of its own, never in `CityLegends_v1`;
 ## Results on 26 Dec
 @@RESULTS@@
 
-**It found a real fault on its first day:** Menu > More > **Dealer opened nothing** while the player sat in the car. The dealer asked "is a window open?" before the menu had finished closing. Fixed in `MainMenu.lua` (`outOfMenu`), in Studio, not published yet.
+**It found two real faults on its first day,** both in the live game, both fixed in Studio, not published yet:
+1. **After jail no car.** Since 25 December everyone who left the lockup (bail, time served, breakout) stayed standing there: the server asked for a start point without naming the player and broke off. After a breakout the stars were missing too. Fixed in `server/Crime.lua` (`release`). Lesson: when a function gets a new argument, search every caller, also the ones that go through `ctx`.
+2. **Menu > More > Dealer opened nothing** while the player sat in the car (since 24 December). The dealer asked "is a window open?" before the menu had finished closing. Fixed in `client/MainMenu.lua` (`outOfMenu`).
 
 ## The proof: planted faults
 `Go(f.Parent, "SHORT", { plant = "six" })`; the last line then counts the caught ones. List: `tools/one_check/Plants.luau`.
@@ -55,7 +57,7 @@ It plays in a save store and leaderboards of its own, never in `CityLegends_v1`;
 | Level not written into the save | save |
 | FULL: first delivery pays nothing | first drive |
 | FULL: crate takes the money twice | crates |
-| FULL: bail lets nobody out | robbery |
+| FULL: no car after the lockup (this one was real) | robbery |
 | FULL: low-end mode never starts | weak phone |
 
 ## When you change it
