@@ -782,6 +782,7 @@ local T: { [string]: { any } } = {
 	["shop.giftReady"] = { "Your gift is ready: pick a player", "လက်ဆောင် အဆင်သင့်ပါ: ပေးမယ့်သူ ရွေးပါ", true },
 	["shop.giftGot"] = { "%s gave you %s", "%s က သင့်ကို %s ပေးခဲ့သည်", true },
 	["shop.giftNo"] = { "That player has it already or left", "အဲဒီသူမှာ ရှိပြီးသား၊ သို့မဟုတ် ထွက်သွားပြီ", true },
+	["shop.giftFair"] = { "Prices differ by country: that player can't get this gift", "နိုင်ငံအလိုက် ဈေးမတူလို့ အဲဒီသူ့ကို ဒီလက်ဆောင် ပေးလို့မရပါ", true },
 	["shop.moment"] = { "One moment...", "ခဏစောင့်ပါ...", true },
 	["short.toGo"] = { "%s TO GO", "%s လိုသေးသည်", true },
 	["short.earn"] = { "EARN IT", "အလုပ်လုပ်ပြီး ရှာပါ", true },

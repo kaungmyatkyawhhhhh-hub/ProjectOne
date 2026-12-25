@@ -422,6 +422,19 @@ local function canGet(player: Player, toId: any, pass: string): Player?
 	return if to and to ~= player and to:GetAttribute(pass) ~= true then to else nil
 end
 
+-- Roblox makes prices lower in some countries (Managed Pricing): a gift never goes from a cheap country to a dearer one, or a
+-- pass could be bought there for a third of its price and sold on. Yields. No answer from Roblox: the gift may go
+local function fairGift(from: Player, to: Player): boolean
+	local ok, list = pcall(function()
+		return MarketplaceService:GetUsersPriceLevelsAsync({ from.UserId, to.UserId })
+	end)
+	local level: { [number]: number } = {}
+	for _, p in if ok and type(list) == "table" then list else {} do
+		level[p.UserId] = p.PriceLevel
+	end
+	return (level[from.UserId] or 1000) + 50 >= (level[to.UserId] or 0) -- (of 1000)
+end
+
 for pass, id in Shop.Gifts do
 	if id ~= 0 then
 		grants[id] = function(player, _profile, d, pid)
@@ -466,6 +479,9 @@ local function giftCall(player: Player, what: any, pass: any, toId: any): any
 	local to = canGet(player, toId, pass)
 	if not to then
 		return { ok = false, message = "That player has it already or left" }
+	end
+	if not fairGift(player, to) then
+		return { ok = false, message = "Prices differ by country: that player can't get this gift" }
 	end
 	local d = deps.Rewards.data(profile)
 	if what == "choose" then

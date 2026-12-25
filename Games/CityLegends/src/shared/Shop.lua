@@ -14,11 +14,11 @@ export type Pack = { key: string, id: number, cash: number }
 
 -- cash packs, small to big. More cash for each Robux the bigger it is: 6%, 15%, 22%, 29% (the shop works it out from the live prices)
 Shop.Cash = {
-	{ key = "cash1", id = 0, cash = 40000 }, -- 49
-	{ key = "cash2", id = 0, cash = 130000 }, -- 149
-	{ key = "cash3", id = 0, cash = 375000 }, -- 399
-	{ key = "cash4", id = 0, cash = 800000 }, -- 799
-	{ key = "cash5", id = 0, cash = 1800000 }, -- 1,699
+	{ key = "cash1", id = 3751844335, cash = 40000 }, -- 49
+	{ key = "cash2", id = 3751844371, cash = 130000 }, -- 149
+	{ key = "cash3", id = 3751844390, cash = 375000 }, -- 399
+	{ key = "cash4", id = 3751844412, cash = 800000 }, -- 799
+	{ key = "cash5", id = 3751844427, cash = 1800000 }, -- 1,699
 } :: { Pack }
 
 -- how many spins the Spin product gives (25; it was 1, worth about 4 Robux of cash)
@@ -26,16 +26,16 @@ Shop.Spins = 5
 
 -- double cash for an hour of play (25). The clock only runs in the game. Adds one more time the pay, like 2x Cash: with Double Pay
 -- a job pays x3, never x4. Never in races, duels or robberies (Store.earnMult is not asked there)
-Shop.Boost = { key = "boost", id = 0, seconds = 3600, max = 24 * 3600 }
+Shop.Boost = { key = "boost", id = 3751844443, seconds = 3600, max = 24 * 3600 }
 
 -- the three passes in one (699 against 847 one by one). For a player who owns none of them. `cash`: he owned them all already
-Shop.Bundle = { key = "passes3", id = 0, passes = { "Cash2x", "DoublePay", "Vip" }, cash = 690000 }
+Shop.Bundle = { key = "passes3", id = 3751844458, passes = { "Cash2x", "DoublePay", "Vip" }, cash = 690000 }
 
 -- the Launch Edition (399): one car in its own paint with a numbered plate, never sold again after `ends`.
 -- `cash`: the player owns the car already, he gets the look, the number and this
 Shop.Launch = {
 	key = "launch",
-	id = 0,
+	id = 3751844475,
 	car = "nisun_r34",
 	paint = { 78, 34, 150 }, -- (measured in the game's sun against the shop's photo; 58, 30, 92 came out nearly black)
 	finish = "metallic",
@@ -44,7 +44,7 @@ Shop.Launch = {
 }
 
 -- a pass for somebody else: the same price as the pass, as a product
-Shop.Gifts = { Cash2x = 0, DoublePay = 0, Vip = 0 } :: { [string]: number }
+Shop.Gifts = { Cash2x = 3751844493, DoublePay = 3751844513, Vip = 3751844530 } :: { [string]: number }
 
 function Shop.launchOpen(now: number): boolean
 	return Shop.Launch.id ~= 0 and now < Shop.Launch.ends
