@@ -1,7 +1,7 @@
 -- IconMenus.First (26 Dec 2026, owner: "Yes, build it"; plan: Progress/2026-12-25 New first minute (design).md). Goes to ReplicatedStorage.Shared.UI.IconMenus.First.
 -- What a new child sees in the first minute: one big LIFT that never moves, the number, the bar, GROW in the same place, the fight bar against Ned, the POWER BAR
 -- card, and the other buttons one by one. It only draws and passes taps on. Reps, keys, the kept tap and the green moment are lifting's (Shared.FirstLift). Without the LocalPlayer attribute FirstMinute = true every call does nothing.
--- The buttons a player has met stand in the attribute FirstButtons ("Store,Muscles"), so any script can ask First.Allowed(id).
+-- The buttons a player has met: the attribute FirstButtons ("Store,Muscles"), written by the server only, and what was met since (First.Met fires, onboarding saves it).
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -20,13 +20,15 @@ local HAND = "rbxassetid://134483091426088" -- (Config.UI "hand": the finger the
 local TILES = { Store = { "Shop" }, Muscles = { "Body" }, Inventory = { "Items" }, Menu = { "More" } }
 
 function First.On(): boolean return player:GetAttribute("FirstMinute") == true end
+local met = {} -- (met on this screen; the server's FirstButtons follows)
+First.Met = Instance.new("BindableEvent") -- (id)
 function First.Allowed(id: string): boolean
-	return not First.On() or string.find("," .. (player:GetAttribute("FirstButtons") or "") .. ",", "," .. id .. ",", 1, true) ~= nil
+	return not First.On() or met[id] == true or string.find("," .. (player:GetAttribute("FirstButtons") or "") .. ",", "," .. id .. ",", 1, true) ~= nil
 end
 local function allow(id: string)
 	if First.Allowed(id) then return end
-	local have = player:GetAttribute("FirstButtons") or ""
-	player:SetAttribute("FirstButtons", if have == "" then id else have .. "," .. id)
+	met[id] = true
+	First.Met:Fire(id)
 end
 local function still(): boolean return require(script.Parent.Parent.Theme).ReducedMotion() == true end
 local function sound(name: string) pcall(function() require(Shared.Audio).PlayUI(name) end) end
@@ -53,7 +55,7 @@ local function place(s)
 	return { x = wide - right - w, y = high - LIFT.up - h, w = w, h = h, k = big, wide = wide, high = high }
 end
 local parts = {} -- { button, count, bar }: what is drawn now; `state` is what it should show, so a turned or resized screen can draw it anew
-local state = { mode = nil, fn = nil, deaf = 0, count = nil, gold = false, share = nil, touched = false, race = nil, card = nil }
+local state = { mode = nil, fn = nil, deaf = 0, good = false, count = nil, gold = false, share = nil, touched = false, race = nil, card = nil }
 local draw
 local function lifting(fn) -- (their module; without it LIFT is still drawn and calls what it was given)
 	local module = Shared:FindFirstChild("FirstLift")
@@ -113,19 +115,19 @@ local beat = nil -- (the button breathes)
 local function button()
 	if beat then beat:Cancel() beat = nil end
 	if parts.button then parts.button:Destroy() end
-	parts.button, parts.hand = nil, nil
+	parts.button, parts.hand, parts.halo = nil, nil, nil
 	if state.mode == nil then return end
 	local grow = state.mode == "grow"
 	local holder = Glow.New("Frame", { Name = "Lift", Position = UDim2.fromOffset(box.x + box.w / 2, box.y + box.h / 2), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(box.w, box.h) }, root)
 	parts.button = holder
-	Glow.Image(holder, "soft", { Name = "Halo", ImageColor3 = if grow then GOLD else M.Color.Green, ImageTransparency = 0.15, Visible = grow,
+	-- the soft light behind it: always on GROW, on LIFT in the green moment
+	parts.halo = Glow.Image(holder, "soft", { Name = "Halo", ImageColor3 = if grow then GOLD else M.Color.Green, ImageTransparency = if grow or state.good then 0.1 else 1,
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.6, 2.1) })
 	local b, face = M.Tap(holder, if grow then "Grow" else "LiftButton", 0, 0, box.w, box.h, function() end)
 	-- (it answers when the finger comes down, not when it goes up; the pad has no finger)
 	;(b :: any).InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then tap() end
 	end)
-	if not grow then lifting(function(L) L.BindButton(face) end) end -- (the green moment)
 	M.Plate(face, if grow then "gold" else "green", box.h)
 	M.Text(face, if grow then "GROW!" else "LIFT!", 46 * box.k, 0, 0, 10, nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -16, 0, math.ceil(46 * box.k) + 1) })
 	b.Selectable = true
@@ -277,6 +279,13 @@ function First.LiftAway()
 	if root then button() end
 	keys()
 end
+-- the green moment (lifting's attribute FirstMinuteGlow; onboarding connects it)
+function First.Good(on: boolean)
+	state.good = on
+	if parts.halo and state.mode == "lift" then go(parts.halo, 0.08, { ImageTransparency = if on then 0.1 else 1 }) end
+end
+-- a new scene: taps on LIFT, GROW and BUY are lost for this long, so nobody skips it by accident. (Lifting's keys: FirstMinutePause)
+function First.Hold(seconds: number) state.deaf = math.max(state.deaf, os.clock() + seconds) end
 function First.Count(n: number?, big: boolean?)
 	if not stage() then return end
 	draw()
@@ -387,6 +396,7 @@ function First.Pop(id: string, done: ((boolean) -> ())?)
 end
 -- walked off for good, or the first minute is over
 function First.Clear()
+	state.good = false
 	state.count, state.share, state.touched, state.deaf, state.race, state.card = nil, nil, false, 0, nil, nil
 	First.LiftAway()
 	if root then root:Destroy() end

@@ -8,13 +8,15 @@
 | `hooks.luau` | 8 small edits (SideMenu 5, Calm 3): a button stays away until the child has met it |
 | `test.sh`, `test_tail.luau`, `sheet.py` | the checks on 8 screen sizes, and the pictures |
 
+If this page and onboarding's (`Patches/2026-12-26 first minute (onboarding)/README.md`) disagree, theirs counts.
+
 Switch: LocalPlayer attribute `FirstMinute` = true, the same as lifting's and the effects'. Without it every call does nothing. Needs the calm screen (`IconCalm`).
 
 ## The one call I need from each
 | Session | Call |
 |---|---|
-| **lifting** | `FirstRace.Progress.Event:Connect(First.Race)`: it already sends (yours, his, goal), so this one line is the fight bar. LIFT uses your `FirstLift.Lift` and `BindButton` by itself |
-| **onboarding** | the player attribute **`FirstButtons`** ("Store,Muscles"): set it at the join from the save, before `FirstMinute`, and save it when it changes. `First.Pop` adds to it |
+| **lifting** | `FirstRace.Progress.Event:Connect(First.Race)`: it already sends (yours, his, goal), so this one line is the fight bar. LIFT calls your `FirstLift.Lift` by itself; `BindButton` is not used |
+| **onboarding** | **`First.Met.Event:Connect(function(id) ... end)`**: a button was met, please save it. Your server writes `FirstButtons` ("Store,Muscles"), set at the join before `FirstMinute`; I only read it |
 | **money** | a function **`buy(): boolean`** for `First.Card`: true only when the server really gave the bar. Today: remote `Buy, "Coach", "Bars", id`, then wait for `data.bar` = 1 (a few seconds at most) |
 
 ## All calls
@@ -24,6 +26,8 @@ First.Lift()                     -- LIFT is there until First.LiftAway(); its ta
 First.Count(1, true)             -- "1!" big and yellow; First.Count(4) white; First.Count(nil) away
 First.Fill(0.4)                  -- the first bar, 0 to 1; nil = away
 First.Grow(function() ... end)   -- gold GROW! in LIFT's place; runs once; the first 0.5 s of taps are lost
+First.Good(true / false)         -- the green moment (onboarding: from FirstMinuteGlow)
+First.Hold(1)                    -- a new scene: taps on LIFT, GROW and BUY are lost for 1 s
 First.Race(yours, his, goal)     -- the fight bar; First.Race(nil) = away
 First.Shout("YOU WIN!", 1.8)
 First.Card({ name = "Power Bar", art = "barbell", price = Bars.List[1].price, buy = function() return bought end })  -- nil = away
@@ -35,7 +39,7 @@ First.Clear()                    -- walked off for good, or the minute is over
 
 ## What is fixed
 - LIFT has one place per screen, left of Roblox's jump button, at least 148 x 65 px (568x320). GROW has the same place and size. It answers when the finger comes down.
-- Lifting's, not mine: the keys, the kept tap, the green moment. `FirstMinutePause` = true also stops LIFT, not GROW. GROW has its own keys (E, Space, A).
+- Lifting's, not mine: the keys, the kept tap, when the green moment is. The green light itself is mine. `FirstMinutePause` = true also stops LIFT, not GROW. GROW has its own keys (E, Space, A).
 - The fight bar: your gold against Ned's green, two faces, no names. It moves on every rep of both, and is full only when you have won. It stands between Roblox's own buttons and STOP.
 - The card: picture, name, BUY and the price in coins. A buy that fails leaves the card there; it never says "bought" by itself.
 - With a window open all of it is hidden. Reduce Motion: no breathing, popping or flying.

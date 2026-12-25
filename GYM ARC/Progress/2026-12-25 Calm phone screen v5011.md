@@ -60,3 +60,10 @@ Put in by onboarding from my offline patches (`Patches/2026-12-26 gear tab scrol
 - Seen in Play by onboarding: all five gear levels reachable (a06 and PC); the agency with whole names and chances on a06 (Rookie, Hall of Fame), PC as before.
 - **Not checked:** agency on 844x390; Iron and Elite pools; bin on and off; "x2"; names after a roll; real size of the small words in both windows; the rest of the gear tour (BUY, wraps, BUY, and without coins).
 - **Known, open:** 568x320 hides the chances in the agency.
+
+## v5026: chances on the smallest phone, Shop words on a big PC
+Put in and played by onboarding: agency chances on 568x320 (all pools, 12 px); Shop on 1920x1080 and 1366x768 (four pages, DNA chances, item page). Small PC and Galaxy A06 look as before. So the 568x320 line above is closed.
+**After Christmas, small:**
+- Trainer Agency on 1920x1080: the chance sits half above its grey pill.
+- Trainer Agency on 1920x1080: the words under X3 and AUTO are small (likely the same fixed largest size as the Shop's words).
+- Trainer Agency on the small PC window: the title touches the coins when they have 6 digits.
