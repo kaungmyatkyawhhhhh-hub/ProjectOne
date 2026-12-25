@@ -14,6 +14,7 @@ Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, n
 - Read in our copies of the scripts from 23 Dec, and searched again in copies from 24 Dec: growth cutscene, LiftView, LiftFraming, HeavyLift, the other cutscenes. None takes your character out of the world or replaces it; all hand the camera back to your own Humanoid. Later script changes were not read.
 - The picture helper (13:54) only sets see-through values and puts them back. That does not touch either rule.
 - **So nothing read explains it.** Standing up does not clear it: in that Play walking was normal (13.7 studs) and the next pull-up failed again.
+- **Most likely cause (onboarding, not proven):** in that first Play another session had left a test loop running that set the camera back to Custom whenever it was Scriptable. No other Play had it. Then it was never a fault of the game.
 - `trace.luau` records the two rules during the repeat.
 - `OwnBodyCameraClient` hides the fault whatever the cause. Install it only if the fault comes back without a helper. (Onboarding repeated it with a real growth and no helper: good, so 0 of 10 since the first Play.)
 
