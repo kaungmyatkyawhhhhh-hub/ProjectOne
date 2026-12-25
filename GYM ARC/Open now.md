@@ -17,9 +17,10 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 02:40 PC clo
    - effects: `Art/VFX/first minute/README.md`
    - first growth = size 6 at once, 5'4" (owner's pick 1): `Patches/after Christmas/first growth/README.md` (ready offline; also takes out the old extra on arms and legs from growth 14 on). The 20-minute rule is gone: the save itself marks who starts small. Before it: run `count_high_saves.luau` there (read only) to see how many players lose the extra
 2. Compare the first numbers a day after the publish: funnel steps 04, 06, 12 and 15 only.
-3. Ads: $150 test, $50 a day, not before point 2.
-4. [[After Christmas list]]. Small: growths 20 to 25 change only the height at the growth itself; Hall of Fame players who reset before 9 Dec may come back at growth 6 to 8 instead of 17 (one test).
+3. New icon and thumbnails on the page (owner's yes and own upload), before the ads.
+4. Ads: $150 test, $50 a day, not before point 2.
+5. [[After Christmas list]]. Small: growths 20 to 25 change only the height at the growth itself; Hall of Fame players who reset before 9 Dec may come back at growth 6 to 8 instead of 17 (one test).
 
 ## Sessions
-- Working: first minute (Studio is theirs since 22:05 UTC).
+- Working: first minute (Studio is theirs since 22:05 UTC); icon and thumbnails (gym-arc-icon, offline, one sheet for the owner's yes, no uploads).
 - Finished, their work is in the files above: one-button check ([[2026-12-26 One-button check]]), onboarding, bodies, money, lifting, menus, auras, lighting. No new jobs for them; new jobs get fresh sessions.
