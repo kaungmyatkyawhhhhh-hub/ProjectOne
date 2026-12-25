@@ -129,7 +129,7 @@ local function moveCar(c: Car, dt: number)
 				-- (it stands in YOUR lane, whichever that is)
 				c.lane = math.clamp(math.round(r.lat / LANE), -1, 1) * LANE
 				target, rate = c.lane, 12
-			elseif math.abs(off) > clear * 0.75 then
+			elseif math.abs(off) > clear * 0.75 and not c.honked then
 				c.side = math.sign(off)
 				target = r.lat + c.side * (clear + c.close)
 				target = c.lane + math.clamp(target - c.lane, -4, 4)
@@ -139,6 +139,11 @@ local function moveCar(c: Car, dt: number)
 					c.honked = true
 					c.side = if r.lat > 2 then -1 else 1
 					Audio.play("HornCar", 0.5, 1.05, c.npc.root)
+				end
+				-- (you steer after all: it goes the other way)
+				local lead = r.lat + r.latV * 0.4 - c.lane
+				if gap > 30 and math.abs(lead) > 3 then
+					c.side = -math.sign(lead)
 				end
 				target, rate = r.lat + c.side * (clear + c.close), 22
 			end
@@ -446,9 +451,11 @@ local function begin(root: BasePart)
 	Driving.guide, Driving.cutMph = hands, FirstDrive.CUT_MPH
 	-- the big one: its own card, everything at once
 	Driving.onPaid = function(info: any): boolean
-		if not run or not string.find(tostring(info.label), "THREAD") then
+		local pair = run and run.pair
+		if not pair or run.threaded or math.abs(pair.d - run.d) > 45 or not string.find(tostring(info.label), "THREAD") then
 			return false
 		end
+		run.threaded = true
 		local amount = tonumber(info.amount) or 0
 		Pack.band(UI.screen(), "THREAD THE NEEDLE", "+" .. UI.formatCash(amount), "gold", if UI.isTouch then 0.3 else 0.26, 1.7)
 		RewardFx.cash(amount)
@@ -511,6 +518,9 @@ local function drive(dt: number)
 				local d, lat = FirstDrive.project(car:GetPivot().Position)
 				table.insert(r.others, { d = d, lat = lat })
 			end
+		end
+		if not r.on then
+			Traffic.clearRoad() -- (the road stays free until you go: only the show's cars on it)
 		end
 	end
 	local screen = UI.screen()
@@ -609,10 +619,10 @@ local function nextGoal()
 		if step() == 4 and Driving.isDriving() and type(goal) == "table" and type(goal.text) == "string" then
 			local touch = UI.isTouch
 			local mid, w = Pack.mid(if touch then 400 else 900)
-			local line = Pack.scaled({ Name = "NextGoal", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 62 else 120), Size = UDim2.fromOffset(w, if touch then 32 else 56), Parent = UI.screen() })
-			local words = Pack.text(string.format("Next goal: %s · +%s", goal.text, UI.formatCash(tonumber(goal.cash) or 0)), if touch then 20 else 36, if touch then 5 else 8, { TextWrapped = false, TextColor3 = Pack.GOLD, Parent = line })
+			local line = Pack.scaled({ Name = "NextGoal", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, if touch then 62 else 120), Size = UDim2.fromOffset(w, if touch then 36 else 56), Parent = UI.screen() })
+			local words = Pack.text(string.format("Next goal: %s · +%s", goal.text, UI.formatCash(tonumber(goal.cash) or 0)), if touch then 24 else 36, if touch then 6 else 8, { TextWrapped = false, TextColor3 = Pack.GOLD, Parent = line })
 			Pack.fitLine(words, function()
-				return Pack.textSize(if touch then 20 else 36)
+				return Pack.textSize(if touch then 24 else 36)
 			end, 10)
 			Pack.hop(words, 1.25)
 			Audio.ui("Confirm")

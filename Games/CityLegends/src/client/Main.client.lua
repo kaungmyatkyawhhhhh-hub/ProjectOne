@@ -275,13 +275,27 @@ task.spawn(function()
 	dataIn = true
 	-- (24 Dec) your own car's body loads while the menu is up
 	local models = ReplicatedStorage:FindFirstChild("CarModels", true)
-	local id = ok and type(got) == "table" and got.Selected
-	if not (models and type(id) == "string") then
+	if not (models and ok and type(got) == "table") then
 		return
 	end
-	local name = require(Shared:WaitForChild("Cars")).modelOf(id)
-	local mine = ((Config :: any).Doors and (Config :: any).Doors[name] == true and models:FindFirstChild(name .. "@doors", true)) or models:FindFirstChild(name, true)
-	loadFirst("own car", { mine })
+	-- (25 Dec: a new player tapped a car and then looked at the loading screen for 15 s, and the car came out half white)
+	-- no car yet: the three they choose from
+	local ids: { any } = { got.Selected }
+	if got.Claimed == false then
+		table.clear(ids)
+		for _, choice in Config.Menu.StarterChoices do
+			table.insert(ids, choice.id)
+		end
+	end
+	local bodies = {}
+	for _, id in ids do
+		local name = type(id) == "string" and require(Shared:WaitForChild("Cars")).modelOf(id)
+		local body = name and (((Config :: any).Doors and (Config :: any).Doors[name] == true and models:FindFirstChild(name .. "@doors", true)) or models:FindFirstChild(name, true))
+		if body then
+			table.insert(bodies, body)
+		end
+	end
+	loadFirst(if #ids > 1 then "the cars to choose from" else "own car", bodies)
 end)
 Driving.init()
 OnFoot.init()

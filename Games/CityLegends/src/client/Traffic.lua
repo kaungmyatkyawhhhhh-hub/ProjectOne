@@ -2466,9 +2466,13 @@ end
 function Traffic.clearRoad()
 	for _, npc in Traffic.cars do
 		if Traffic.keepOff and not (npc :: any).staged and Traffic.keepOff(npc.pos) then
-			local seg, s = findSpot(Vector3.new(npc.pos.X, 0, npc.pos.Z), T.RespawnMin, T.RespawnMax, npc, false, npc.highway)
-			if seg then
-				placeNpc(npc, seg, s)
+			-- (most lanes round here are the ones to keep off: further and further away until there is room)
+			for _, far in { T.RespawnMax, 1200, 3000 } do
+				local seg, s = findSpot(Vector3.new(npc.pos.X, 0, npc.pos.Z), T.RespawnMin, far, npc, false, npc.highway)
+				if seg then
+					placeNpc(npc, seg, s)
+					break
+				end
 			end
 		end
 	end
