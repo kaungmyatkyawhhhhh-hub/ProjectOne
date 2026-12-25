@@ -711,7 +711,7 @@ local function buildUpgrade()
 		end
 		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
 	end)
-	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 264), Size = UDim2.fromOffset(W - 28, 45), ZIndex = 2, Parent = f }, function()
+	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 43), ZIndex = 2, Parent = f }, function()
 		local s = stageOf(st.group)
 		if s.parts and s.cp then
 			act("stage", { group = st.group, stage = s.stage + 1, pay = "cp" }, "Upgrade fitted")

@@ -162,8 +162,16 @@ local YANGON_DAY = table.freeze({
 	shiftTop = Color3.fromRGB(255, 246, 230),
 })
 local YANGON_SKY_FILL = 0.3
--- (27 Nov) daytime sun vs sky fill, measured in Play: noon keys x1.35 sun, outdoor fill -36 %, ambient -30 %, sky light -40 %
-local SUN_PUNCH = table.freeze({ brightness = 0.35, outdoor = 0.36, ambient = 0.3, exposure = -0.12, skyFill = 0.4 })
+-- (27 Nov) daytime sun vs sky fill, measured in Play: noon keys x1.35 sun, outdoor fill -36 %, sky light -40 %
+-- (26 Dec: ambient was -30 %. It only lights what no sky reaches: under a hotel's canopy or a car park the car was nearly
+-- black at noon. It is lifted to SHADE_FILL now; open streets and their shadows look the same, measured side by side)
+local SUN_PUNCH = table.freeze({ brightness = 0.35, outdoor = 0.36, exposure = -0.12, skyFill = 0.4 })
+local SHADE_FILL = Color3.fromRGB(128, 126, 128)
+-- (26 Dec, owner's rule: "the map must never be foggy") thinner air by day: noon was density 0.35, haze 2.3, and towers
+-- 300 studs away were grey-blue. Now 0.28 / 1.75: the other side of Inya Lake shows, the far end still fades out.
+-- The menu's camera (DayCycle.menuAir, set by Main) gets clear air: 0.2 / 0.7
+local CLEAR = table.freeze({ density = 0.2, haze = 0.24 })
+DayCycle.menuAir = -10
 local YANGON_LOOK = false -- owner, 2026-11-16: Riviera (Monaco) light in Yangon too; true brings the warm hazy look back
 -- (2026-11-16, the street survey: Yangon's midday sky is pale and hazy, zenith about 150, 185, 220 with a near-white band
 -- at the horizon, not deep blue) more haze over the day, less glare
@@ -466,8 +474,10 @@ function DayCycle.start()
 		if sunUp > 0 then
 			k.brightness *= 1 + SUN_PUNCH.brightness * sunUp
 			k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), SUN_PUNCH.outdoor * sunUp)
-			k.ambient = k.ambient:Lerp(Color3.new(0, 0, 0), SUN_PUNCH.ambient * sunUp)
+			k.ambient = k.ambient:Lerp(SHADE_FILL, sunUp)
 			k.exposure += SUN_PUNCH.exposure * sunUp
+			k.density *= 1 - CLEAR.density * sunUp
+			k.haze *= 1 - CLEAR.haze * sunUp
 		end
 		if cam then
 			indoors += ((if sunUp > 0 and underRoof(cam) then 1 else 0) - indoors) * 0.4
@@ -490,6 +500,10 @@ function DayCycle.start()
 		local high = if cam then math.clamp((cam.CFrame.Position.Y - 220) / 200, 0, 1) else 0
 		k.haze *= 1 - 0.52 * high
 		k.density *= 1 - 0.26 * high
+		if os.clock() - DayCycle.menuAir < 3 then
+			k.haze *= 0.4
+			k.density *= 0.72
+		end
 		if not look.Haze then
 			k.haze, k.density, k.offset = 0, k.density * 0.5, 0
 		end

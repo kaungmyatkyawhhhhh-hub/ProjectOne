@@ -35,7 +35,10 @@ MenuShots.SHOTS = {
 MenuShots.FALLBACK = { name = "high over Myanmar Plaza", subject = "MyanmarCentre", from = Vector3.new(34300, 620, 28400), at = Vector3.new(34845, 120, 27534), drift = Vector3.new(4, 0, -3), fov = 60 }
 
 -- the menu's slow circle (Main.client's startOrbit): centre, radius, height over the centre, seconds a turn
-MenuShots.ORBIT = { subject = "MyanmarCentre", centre = Vector3.new(34845, 150, 27534), radius = 650, height = 420, period = 150 }
+-- (26 Dec) no longer a whole circle from 420 up (grey roofs, empty ground): it swings to and fro over Inya Lake, `arc` =
+-- degrees from / to, low enough for the skyline. `side`: it looks this far left of the plaza, so the towers stand
+-- beside the menu's buttons and not behind them
+MenuShots.ORBIT = { subject = "MyanmarCentre", centre = Vector3.new(34845, 130, 27534), radius = 590, height = 10, period = 170, arc = { 172, 222 }, side = 150 }
 MenuShots.ORBIT_FALLBACK = { subject = "MyanmarCentre", centre = Vector3.new(34845, 150, 27534), radius = 800, height = 600, period = 150 }
 
 local function solid(p: BasePart): boolean
@@ -196,13 +199,19 @@ function MenuShots.shotBlocked(shot): string?
 end
 
 -- the orbit's camera and target at angle a
-function MenuShots.orbitAt(o, a: number): (Vector3, Vector3)
-	return o.centre + Vector3.new(math.cos(a), 0, math.sin(a)) * o.radius + Vector3.new(0, o.height, 0), o.centre
+-- a = 0 .. 2 pi, once a period. Returns where the camera is, what it looks at and the subject itself
+function MenuShots.orbitAt(o, a: number): (Vector3, Vector3, Vector3)
+	if o.arc then
+		a = math.rad((o.arc[1] + o.arc[2]) / 2 + (o.arc[2] - o.arc[1]) / 2 * math.sin(a))
+	end
+	local out = Vector3.new(math.cos(a), 0, math.sin(a))
+	local pos = o.centre + out * o.radius + Vector3.new(0, o.height, 0)
+	return pos, o.centre + out:Cross(Vector3.yAxis) * (o.side or 0), o.centre
 end
 
 function MenuShots.orbitBlocked(o): string?
 	for i = 0, 23 do
-		local pos, at = MenuShots.orbitAt(o, i / 24 * math.pi * 2)
+		local pos, _, at = MenuShots.orbitAt(o, i / 24 * math.pi * 2)
 		local why = MenuShots.blocked(pos, at, o.subject)
 		if why then
 			return ("at %d deg: %s"):format(i * 15, why)

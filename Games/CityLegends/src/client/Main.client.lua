@@ -603,7 +603,8 @@ local function startOrbit()
 			local o = MS.orbit()
 			local pos, centre = MS.orbitAt(o, travel * (math.pi * 2 / o.period))
 			camera.CFrame = CFrame.lookAt(pos + Vector3.new(0, math.sin(travel / 9) * 6, 0), centre)
-			camera.FieldOfView = 60
+			camera.FieldOfView = 55
+			mod("DayCycle").menuAir = os.clock() -- (clear air for the skyline)
 			return
 		end
 		if workspace:FindFirstChild("Riviera") then

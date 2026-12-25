@@ -66,6 +66,13 @@ local function showStarter()
 		Parent = hud,
 	})
 	card = c
+	-- (26 Dec, a narrow phone like the iPhone 8: this card reaches over the gift rows under the map, so they wait)
+	local rows = UI.rightStack()
+	task.defer(function()
+		if rows and card == c and c.AbsolutePosition.X + c.AbsoluteSize.X > rows.AbsolutePosition.X - 4 then
+			rows.Visible = false
+		end
+	end)
 	local face = Pack.card(Pack.LOOK.gold, { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
 	local art = w * 0.47
 	new("ImageLabel", { Name = "Car", Image = CARS, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4 * q, 0.5, 4 * q), Size = UDim2.fromOffset(art, art * CARS_SHAPE), ZIndex = 21, Parent = face })
@@ -94,6 +101,9 @@ local function showStarter()
 			return
 		end
 		card = nil
+		if rows then
+			rows.Visible = true
+		end
 		if closed then
 			Items.report("closed", "starter", "card")
 		end
