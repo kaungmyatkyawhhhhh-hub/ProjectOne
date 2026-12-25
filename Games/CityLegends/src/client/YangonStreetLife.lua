@@ -523,6 +523,8 @@ local function quiet(p: BasePart)
 	p.CastShadow = false
 end
 
+local brollyKit: BasePart? = nil -- (the umbrella template; see giveBrolly)
+
 -- the clothes' image ids and the hair kit, once
 local function loadTemplates()
 	local ok, ids = pcall(require, Shared:WaitForChild("PedClothes", 5) :: ModuleScript)
@@ -815,7 +817,6 @@ local BROLLY_COLS = {
 	Color3.fromRGB(176, 44, 48), Color3.fromRGB(214, 112, 146), Color3.fromRGB(52, 92, 160), Color3.fromRGB(214, 196, 160),
 	Color3.fromRGB(232, 232, 228), Color3.fromRGB(44, 122, 104), Color3.fromRGB(44, 46, 54), Color3.fromRGB(124, 74, 142),
 }
-local brollyKit: BasePart? = nil
 local sunUp, rainOn = false, false
 local drivingMod: any = nil -- (required in start: Driving is loaded by then, and nothing goes round in a circle)
 

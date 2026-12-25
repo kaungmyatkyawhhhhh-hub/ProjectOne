@@ -1,7 +1,7 @@
 --!strict
 --[[
 	ShopSigns (Studio, Edit; 2026-12-26): the Burmese + English shop signs on the ordinary buildings, made by shop_signs.py
-	and shop_sign_atlas.py. One MeshPart per 1,792-stud map cell and picture: 286 meshes, 122,624 triangles, no collision.
+	and shop_sign_atlas.py. One MeshPart per 1,792-stud map cell and picture: 284 meshes, 117,786 triangles, no collision.
 
 	1. Upload imports/sync/signs/shop_signs_1.png and _2.png as Images, put their ids in TEXTURES.
 	2. Upload shop_signs_pack_1..4.glb as Models, load each one (InsertService:LoadAsset) and place it:
@@ -14,7 +14,7 @@ local TEXTURES = { -- atlas number -> image
 	"rbxassetid://0", -- shop_signs_1.png
 	"rbxassetid://0", -- shop_signs_2.png
 }
-local MESHES = 286
+local MESHES = 284
 local FIDELITY = Enum.RenderFidelity.Automatic -- if far signs lose their corners: Precise
 
 local S = {}

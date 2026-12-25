@@ -48,6 +48,12 @@ for f in [a for a in sys.argv[1:] if a != "--all"] or sorted(glob.glob("src/**/*
         if not n[0].isupper() and n[0] != "_" and "--all" not in sys.argv: continue # (modules and services start with a capital: small names here are table fields)
         if n in have or (m.end() < len(s) and re.match(r"\s*:\s*[\w{(\[?]", s[m.end():]) and not re.match(r"\s*:\w+\(", s[m.end():])): continue
         seen.setdefault(n, s.count("\n", 0, m.start()) + 1)
+    # (26 Dec 2026) used above its own top-level `local`: Luau quietly makes a second, global one (the umbrella template)
+    for m in re.finditer(r"^local\s+(?!function)([^=\n]+)", s, flags=re.M):
+        for n in re.findall(r"(?:^|,)\s*(\w+)", re.sub(r":[^,]+", "", m[1])):
+            if len(re.findall(r"\blocal\b[^=\n]*\b" + n + r"\b", s)) > 1 or re.search(r"\bfunction\b[^(\n]*\([^)]*\b" + n + r"\b", s) or re.search(r"\bfor\b[^\n]*\b" + n + r"\b[^\n]*\b(?:in|=)", s): continue
+            u = re.search(r"(?<![\w.:\"])" + n + r"\b(?!\s*[:=](?!=)\s*[\w{(\[?\"-][^\n]*,\s*$)", s[:m.start()], flags=re.M)
+            if u: seen.setdefault(n + " (used above its local)", s.count("\n", 0, u.start()) + 1)
     for n, line in seen.items():
         print(f"{f}: {n} (about line {line})"); bad += 1
 print("undeclared names:", bad)

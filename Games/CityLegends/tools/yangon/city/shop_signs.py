@@ -14,7 +14,7 @@ tells how far its blank board, slab edge and awning stand out behind a sign: the
 
 A bay can get a sign when: its panel and shell are in the place, outside every KeepOut box and later landmark site; the
 first road straight out of the wall is a main or middle road (ROADS) with its carriageway edge within REACH, nothing
-between; the sign touches no building outline; its foot is 9.0-10.2 studs over the ground; not in a school / religious /
+between; the sign touches no building outline, no far-view box (shell) and no other panel (CLEAR studs free in front); its foot is 9.0-10.2 studs over the ground; not in a school / religious /
 hospital / military compound (OSM). SHARE of those bays get one. Same sign never within APART studs.
 Cells, axes, centres: as buildings_1to1.py (1,792-stud cells, world studs, centre and size in the mesh's name, glb.py).
 """
@@ -41,6 +41,7 @@ OUT = os.path.join(ROOT, "imports", "sync", "signs")
 CELL = 1792.0
 GAP = 0.12            # studs between the kit's outermost face behind the sign and the sign's back
 THICK = 0.3
+CLEAR = 3.3           # nothing of the kit this close in front of a sign
 REACH = 60.0
 APART = 60.0
 SHARE = 0.64          # of the bays that can have a sign
@@ -295,6 +296,53 @@ class Panels:
         return self.c[key]
 
 
+class Walls:
+    """every kit panel of the map: does a piece of ANOTHER panel (awning, cage, a crossing wall) stand in a sign's room?"""
+
+    def __init__(self, panels):
+        self.P, self.r, self.g, self.t = panels, [], defaultdict(list), {}
+
+    def add(self, key, r):
+        i = len(self.r)
+        L = self.P.ARCH.get(key[0], self.P.ARCH["walkup"])["bay"] * self.P.S * max(key[3], 0.5) * r[6]
+        self.r.append((key, r, L))
+        n = max(1, int(L // 48) + 1)
+        for q in {(int((r[2] + math.cos(r[5]) * L * k / n) // 48), int((r[4] - math.sin(r[5]) * L * k / n) // 48)) for k in range(n + 1)}:
+            self.g[q].append(i)
+        return i
+
+    def tris(self, key):
+        import numpy as np
+        if key not in self.t:
+            d = self.P.kit.data[self.P.kit.panel(*key[:5], shop=key[5], stripe=key[6])]
+            a = [np.array(m.P)[np.array(m.T)] for m in (d["W"], d["M"], d["G"]) if m.T]
+            a = np.concatenate(a).reshape(-1, 3, 3)
+            self.t[key] = a[a[:, :, 1].min(1) < 24]
+        return self.t[key]
+
+    def block(self, own, o, a, n, x0, x1, y0, y1, v1):
+        """the sign's room x0..x1, y0..y1 along the wall, from the wall plane to v1 in front of it"""
+        import numpy as np
+        cx, cz = o[0] + a[0] * (x0 + x1) / 2, o[2] + a[1] * (x0 + x1) / 2
+        gx, gz = int(cx // 48), int(cz // 48)
+        for i in {i for dx in (-1, 0, 1) for dz in (-1, 0, 1) for i in self.g.get((gx + dx, gz + dz), ())} - {own}:
+            key, r, L = self.r[i]
+            c, s = math.cos(r[5]), math.sin(r[5])
+            # the other panel's strip (its wall and 4 studs in front) in this sign's frame
+            q = [(r[2] + c * u + s * v - o[0], r[4] - s * u + c * v - o[2]) for u in (0, L) for v in (-0.6, 4.0)]
+            xs, vs = [d[0] * a[0] + d[1] * a[1] for d in q], [d[0] * n[0] + d[1] * n[1] for d in q]
+            if max(xs) < x0 or min(xs) > x1 or max(vs) < 0.02 or min(vs) > v1 or abs(r[3] - o[1]) > 40:
+                continue
+            t = self.tris(key)
+            X = r[2] + c * r[6] * t[:, :, 0] + s * t[:, :, 2] - o[0]
+            Z = r[4] - s * r[6] * t[:, :, 0] + c * t[:, :, 2] - o[2]
+            Y = t[:, :, 1] + r[3] - o[1]
+            u, v = X * a[0] + Z * a[1], X * n[0] + Z * n[1]
+            if ((u.max(1) > x0) & (u.min(1) < x1) & (Y.max(1) > y0) & (Y.min(1) < y1) & (v.max(1) > 0.02) & (v.min(1) < v1)).any():
+                return True
+        return False
+
+
 # --------------------------------------------------------------------------------------------------------- the map
 def candidates(state, extra_keepout=None):
     import numpy as np
@@ -340,7 +388,7 @@ def candidates(state, extra_keepout=None):
         i, j = (min(max(int((v - o[k]) / 4), 0), H.shape[k] - 1) for k, v in ((0, x), (1, z)))
         return float(H[i, j])
     P = Panels()
-    out, wall = [], []
+    out, walls = [], Walls(P)
     for tag, tiles in state["tiles"].items():
         meta = dict(q.split("=", 1) for q in tiles["Meta"].splitlines() if "=" in q)
         pids, codes = meta["PIDS"].split(), meta["CODES"].split()
@@ -350,6 +398,7 @@ def candidates(state, extra_keepout=None):
             i, j = map(int, tn.split("_"))
             for r in KL.expand(s if s[:1] == "!" else "!" + s, i, j, KL.stable_panel, KL.stable_prop, pids, codes):
                 key = keys.get(r[1]) if r[0] == "P" else None
+                me = walls.add(key, r) if key and len(key) == 7 else None
                 if not key or key[0] not in FASCIA or key[1] != "front" or not key[5] or key[3] < 1:
                     continue
                 _, _, ox, py, oz, yaw, sx, col = r
@@ -427,11 +476,29 @@ def candidates(state, extra_keepout=None):
                         drop["another placed part there"] += n
                         continue
                     out.append(dict(tag=tag, tile=tn, arch=key[0], n=n, bay=b, o=(ox, py, oz), a=(ax, az), nrm=(nx, nz), x0=xm - w2 / 2,
-                                    x1=xm + w2 / 2, y0=y0, y1=y0 + h, back=back, deep=deep, wall=col, key=key, sx=sx,
+                                    x1=xm + w2 / 2, y0=y0, y1=y0 + h, back=back, deep=deep, wall=col, key=key, sx=sx, me=me,
                                     road=att[road[1]][2], hw=att[road[1]][0], edge=round(e, 1), clear=round(clear, 2), rect=rect,
                                     c=(cx + nx * front, py + y0 + h / 2, cz + nz * front),
                                     blade=[(q[0] * sx, q[1], q[2]) for q in blades if q[2] <= 1.2 and abs(q[0] * sx - x1) < bay * 0.2]))
-    return out, drop, (foot, ftree)
+    # what other panels and the far-view boxes (shells) do to the place, now that every panel is known
+    good = []
+    for q in out:
+        (ox, py, oz), (ax, az), (nx, nz), front = q["o"], q["a"], q["nrm"], q["back"] + THICK
+
+        def at(u, y, v):
+            return ox + ax * u + nx * v, py + y, oz + az * u + nz * v
+        if any(shells.hit(*at(u, y, front), grow=0.1) is not None for u in (q["x0"], (q["x0"] + q["x1"]) / 2, q["x1"])
+               for y in (q["y0"], q["y1"])):
+            drop["inside a far-view box"] += q["n"]
+        elif walls.block(q["me"], q["o"], q["a"], q["nrm"], q["x0"], q["x1"], q["y0"], q["y1"], front + CLEAR):
+            drop["a piece of another panel in the way"] += q["n"]
+        else:
+            q["blade"] = [b for b in q["blade"] if not any(shells.hit(*at(b[0], b[1] + h, b[2] + GAP + v), grow=0.1) is not None
+                                                           for h in (0, BLADE_H) for v in (0.2, BLADE_OUT))
+                          and not walls.block(q["me"], q["o"], q["a"], q["nrm"], b[0] - 0.3, b[0] + 0.3, b[1], b[1] + BLADE_H,
+                                              b[2] + GAP + BLADE_OUT + 0.5)]
+            good.append(q)
+    return good, drop, (foot, ftree)
 
 
 # ------------------------------------------------------------------------------------------------------- choosing
