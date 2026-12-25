@@ -29,7 +29,6 @@ local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 local GuiService = game:GetService("GuiService")
 local player = Players.LocalPlayer
-local avatarDesc: HumanoidDescription? = nil -- for the driver's arms
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -53,6 +52,7 @@ local R34Mfd = require(script.Parent:WaitForChild("R34Mfd"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local CameraLook = require(script.Parent:WaitForChild("CameraLook"))
+local DriverBody = require(script.Parent:WaitForChild("DriverBody"))
 local lookRay = RaycastParams.new() -- (the outside camera swung round must not go through a wall)
 lookRay.FilterType = Enum.RaycastFilterType.Exclude
 lookRay.RespectCanCollide = true
@@ -149,6 +149,7 @@ type LocalArm = {
 	foreLen: number,
 	handLen: number,
 	rot: CFrame, -- part space -> bone space (avatar limbs run along Y, our bones along Z)
+	out: Vector3?, -- the shoulder seen from outside: at the body's side (DriverBody)
 }
 type ArmRig = { upper: Motor6D, fore: Motor6D, shoulder: Vector3, grip: Vector3, pole: Vector3 }
 
@@ -249,6 +250,7 @@ type State = {
 	-- imported cars: their steering wheel and our arms, posed every frame on this client
 	localSteer: { { part: BasePart, offset: CFrame } },
 	localArms: { LocalArm },
+	body: any?, -- the driver sitting in the car (DriverBody)
 	-- the model's own gauges: needle parts and on-screen needles (0..1 sweeps 240 degrees)
 	-- (scale: our converted cars' own needles, CarSkin.OWN_NEEDLES: reading -> degrees, from the
 	-- needle's modelled angle `rest`)
@@ -1027,6 +1029,7 @@ function Driving.detach()
 		end
 	end
 	table.clear(s.localArms)
+	s.body = nil
 	pcall(function()
 		local root = s.root
 		local function reweld(part: BasePart, cf: CFrame)
@@ -2361,66 +2364,19 @@ function Driving.attach(model: Model)
 					pole = Vector3.new(if side == "L" then -0.8 else 0.8, -1, 0.2),
 				})
 			end
-			-- the player's own avatar as R6 (clothes and skin): only its two arms are used, each one
-			-- straight from shoulder to hand, 30% of R6 thickness, posed every frame
+			-- the player's own avatar as R6 (clothes and skin): the arms go straight from shoulder to hand, posed every frame
 			task.spawn(function()
-				-- the avatar look is fetched once per session; a slow or failed fetch is retried
-				local ok, rig = false, nil :: any
-				for attempt = 1, 3 do
-					ok, rig = pcall(function()
-						if not avatarDesc then
-							avatarDesc = Players:GetHumanoidDescriptionFromUserId(player.UserId)
-						end
-						return Players:CreateHumanoidModelFromDescription(avatarDesc :: HumanoidDescription, Enum.HumanoidRigType.R6)
-					end)
-					if ok then
-						break
-					end
-					task.wait(attempt)
-				end
-				-- no avatar (a Studio test player, or the avatar service down): plain default arms
-				if not ok then
-					ok, rig = pcall(function()
-						return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R6)
-					end)
-				end
-				if not ok or not rig or not rig:FindFirstChild("Left Arm") or not (state and state.model == model) then
-					if not ok then
-						warn("[CityLegends] driver arms unavailable:", rig)
-					end
-					if ok and rig then
+				-- (26 Dec) the whole avatar sits in the car (DriverBody); seen from the driver's eyes only the arms show
+				local rig = DriverBody.rig(player.UserId) :: any
+				if not rig or not rig:FindFirstChild("Left Arm") or not (state and state.model == model) then
+					if rig then
 						rig:Destroy()
+					else
+						warn("[CityLegends] driver unavailable")
 					end
 					return
 				end
-				for _, d in rig:GetDescendants() do
-					if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Accessory") then
-						d:Destroy()
-					end
-				end
-				local hum = rig:FindFirstChildOfClass("Humanoid")
-				if hum then
-					hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-					hum.PlatformStand = true
-				end
-				local keep = { ["Left Arm"] = true, ["Right Arm"] = true }
-				for _, d in rig:GetDescendants() do
-					if d:IsA("BasePart") then
-						d.Anchored = true
-						d.CanCollide = false
-						d.CanQuery = false
-						d.CanTouch = false
-						d.CastShadow = false
-						if not keep[d.Name] then
-							-- the rest of the body: invisible and far away. The Humanoid forces torso and
-							-- head to be solid, and an invisible wall near the car throws it about
-							d.Transparency = 1
-							d.CFrame = CFrame.new(0, 20000, 0)
-						end
-					elseif d:IsA("Decal") then
-						d.Transparency = 1
-					end
-				end
+				local body = DriverBody.seat(rig, (model:GetAttribute("Eye") :: Vector3?) or Vector3.new(-1.3, 1, 0))
 				-- kept out of the car model (and out of physics and raycasts): only this client sees it
 				rig.Parent = workspace.CurrentCamera
 				local cur = state
@@ -2448,8 +2404,10 @@ function Driving.attach(model: Model)
 						foreLen = 0,
 						handLen = 0,
 						rot = CFrame.Angles(math.pi / 2, 0, 0),
+						out = if body then (if sd.side == "L" then body.shoulderL else body.shoulderR) else nil,
 					})
 				end
+				cur.body = body
 			end)
 		end
 	end)
@@ -3139,7 +3097,7 @@ require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, C
 -- Render: rig animation + camera
 ---------------------------------------------------------------------
 -- (2026-11-26) this function lives in the child module Render (the 200,000-character limit)
-require(script:WaitForChild("Render"))({ Audio = Audio, CameraLook = CameraLook, CarBuilder = CarBuilder, CarLamps = CarLamps, CarStats = CarStats, Config = Config, DUST = DUST, Driving = Driving, GuiService = GuiService, LowEnd = LowEnd, NITRO_FLAME = NITRO_FLAME, SMOKE = SMOKE, SoundService = SoundService, UI = UI, UserInputService = UserInputService, buzz = buzz, camera = camera, exhaustPop = exhaustPop, fadeSkids = fadeSkids, forwardFromYaw = forwardFromYaw, fxQuality = fxQuality, indicatorState = indicatorState, isInTunnel = isInTunnel, lookRay = lookRay, player = player, remote = remote, setLights = setLights, setVignette = setVignette, get_state = function() return state end, get_blur = function() return blur end, get_windDof = function() return windDof end, get_nitroFill = function() return nitroFill end })
+require(script:WaitForChild("Render"))({ Audio = Audio, CameraLook = CameraLook, CarBuilder = CarBuilder, CarLamps = CarLamps, CarStats = CarStats, Config = Config, DUST = DUST, DriverBody = DriverBody, Driving = Driving, GuiService = GuiService, LowEnd = LowEnd, NITRO_FLAME = NITRO_FLAME, SMOKE = SMOKE, SoundService = SoundService, UI = UI, UserInputService = UserInputService, buzz = buzz, camera = camera, exhaustPop = exhaustPop, fadeSkids = fadeSkids, forwardFromYaw = forwardFromYaw, fxQuality = fxQuality, indicatorState = indicatorState, isInTunnel = isInTunnel, lookRay = lookRay, player = player, remote = remote, setLights = setLights, setVignette = setVignette, get_state = function() return state end, get_blur = function() return blur end, get_windDof = function() return windDof end, get_nitroFill = function() return nitroFill end })
 
 -- Settings: speed units for the HUD and the cluster ("mph" | "kmh")
 function Driving.setUnits(units: string)
@@ -3200,6 +3158,7 @@ function Driving.init()
 	windDof = dof
 
 	RunService.Heartbeat:Connect(updateOthers)
+	DriverBody.start()
 
 	-- a driving key, from the keyboard or the phone's buttons (UI.onCarKey: the touch layout's car menu)
 	local function driveKey(key: Enum.KeyCode)

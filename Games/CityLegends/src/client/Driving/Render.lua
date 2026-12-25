@@ -13,6 +13,7 @@ return function(E: any)
 	local CarStats = E.CarStats
 	local Config = E.Config
 	local DUST = E.DUST
+	local DriverBody = E.DriverBody
 	local Driving = E.Driving
 	local GuiService = E.GuiService
 	local LowEnd = E.LowEnd
@@ -184,16 +185,15 @@ return function(E: any)
 						-- one straight arm, shoulder to hand. In first person only the forearm and hand
 						-- show (owner, 2026-10-17: the whole arm came past the camera as a big slab;
 						-- 2026-10-22: the hands on the wheel disappeared when it was hidden)
-						local from = arm.shoulder
-						if Driving.cameraMode == "Interior" then
-							from = handPos + (arm.shoulder - handPos) * DF.CockpitArm
-						end
+						local inside = Driving.cameraMode == "Interior"
+						local from = if inside then handPos + (arm.shoulder - handPos) * DF.CockpitArm else arm.out or arm.shoulder
+						local thick = if inside or not arm.out then 0.3 else DriverBody.ARM
 						-- the hand runs on past the grip, over and round the rim, so its flat end doesn't
 						-- show beside the wheel when the hands come up in a turn (owner, 2026-10-29)
 						local tip = handPos + (handPos - from).Unit * DF.HandPastGrip
 						local len = (tip - from).Magnitude
-						if math.abs(arm.upper.Size.Y - len) > 0.02 then
-							arm.upper.Size = Vector3.new(arm.upper.Size.X, len, arm.upper.Size.Z)
+						if math.abs(arm.upper.Size.Y - len) > 0.02 or math.abs(arm.upper.Size.X - thick) > 0.01 then
+							arm.upper.Size = Vector3.new(thick, len, thick)
 						end
 						arm.upper.CFrame = root.CFrame * CFrame.lookAt((from + tip) / 2, tip) * arm.rot
 					end
@@ -207,6 +207,9 @@ return function(E: any)
 						(arm.glove :: BasePart).LocalTransparencyModifier = 0
 					end
 				end
+			end
+			if s.body then
+				DriverBody.place(s.body, root.CFrame, Driving.cameraMode == "Interior")
 			end
 		end)
 		if s.steerMount then
