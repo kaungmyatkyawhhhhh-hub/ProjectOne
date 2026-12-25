@@ -47,7 +47,7 @@ local lobbies: { [string]: Lobby } = {}
 -- (2026-11-04) lobbies out on the road: apart from `lobbies`, so a race never locks its ring
 local racing: { [Lobby]: boolean } = {}
 -- duels: two players racing to one junction
-type Duel = { a: Player, b: Player, finish: Vector3, t0: number, winner: Player?, share: number? }
+type Duel = { a: Player, b: Player, finish: Vector3, t0: number, winner: Player?, share: number }
 local duels: { [Player]: Duel } = {}
 local pending: { [Player]: { from: Player, at: number } } = {}
 local lastAsk: { [Player]: number } = {}
@@ -396,10 +396,11 @@ end
 -- Duels
 ---------------------------------------------------------------------
 -- (24 Dec, cheats) two friends could repeat duels all day: the same two get full pay for PAIR_DUELS duels an hour, then a
--- tenth. By UserId: leaving and coming back doesn't start the hour again
+-- tenth. By UserId: leaving and coming back doesn't start the hour again.
+-- (26 Dec) set when the duel starts and sent with it: the card said $1,500 where a tenth was paid
 local PAIR_DUELS = 3
 local pairDuels: { [string]: { at: number, n: number } } = {}
-local function duelShare(a: Player, b: Player): number
+local function pairOf(a: Player, b: Player): { at: number, n: number }
 	local now = os.clock()
 	for key, d in pairDuels do
 		if now - d.at > 3600 then
@@ -409,8 +410,7 @@ local function duelShare(a: Player, b: Player): number
 	local key = math.min(a.UserId, b.UserId) .. ":" .. math.max(a.UserId, b.UserId)
 	local d = pairDuels[key] or { at = now, n = 0 }
 	pairDuels[key] = d
-	d.n += 1
-	return if d.n <= PAIR_DUELS then 1 else 0.1
+	return d
 end
 
 local function freeDriver(p: Player): Vector3?
@@ -505,12 +505,13 @@ handlers.duelAnswer = function(player, yes)
 	if not finish then
 		return { ok = false, message = "No finish line from here" }
 	end
-	local duel: Duel = { a = from, b = player, finish = finish, t0 = os.clock() + 3 }
+	local share = if pairOf(from, player).n < PAIR_DUELS then 1 else 0.1
+	local duel: Duel = { a = from, b = player, finish = finish, t0 = os.clock() + 3, share = share }
 	for _, q in { from, player } do
 		duels[q] = duel
 		runs[q] = { kind = "duel", t0 = duel.t0, cp = 0 }
 		if Push then
-			Push:FireClient(q, { kind = "duelGo", finish = finish, vs = (if q == from then player else from).DisplayName, t0in = 3 })
+			Push:FireClient(q, { kind = "duelGo", finish = finish, vs = (if q == from then player else from).DisplayName, t0in = 3, pot = math.floor(A.DuelPot * share) })
 		end
 	end
 	return { ok = true }
@@ -532,7 +533,7 @@ handlers.duelFinish = function(player)
 	local other = if duel.a == player then duel.b else duel.a
 	if not duel.winner then
 		duel.winner = player
-		duel.share = duelShare(duel.a, duel.b)
+		pairOf(duel.a, duel.b).n += 1
 		local pot = math.floor(A.DuelPot * duel.share)
 		PlayerData.addCash(player, pot)
 		ctx.grantXp(player, 250 * duel.share, "duel")
@@ -542,7 +543,7 @@ handlers.duelFinish = function(player)
 		end
 		return { ok = true, place = 1, cash = pot, time = os.clock() - duel.t0 }
 	end
-	local share = duel.share or 1
+	local share = duel.share
 	local second = math.floor(A.DuelSecondCash * share)
 	PlayerData.addCash(player, second)
 	ctx.grantXp(player, 80 * share, "duel")

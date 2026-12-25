@@ -649,7 +649,7 @@ end
 ---------------------------------------------------------------------
 -- Duels
 ---------------------------------------------------------------------
-local function startDuel(finish: Vector3, vs: string, t0in: number)
+local function startDuel(finish: Vector3, vs: string, t0in: number, pot: number)
 	if askFrame then
 		askFrame:Destroy()
 		askFrame = nil
@@ -659,7 +659,7 @@ local function startDuel(finish: Vector3, vs: string, t0in: number)
 	showCard()
 	cardTitle.Text = "DUEL · VS " .. string.upper(vs)
 	cardTime.Text = fmtTime(0)
-	cardSub.Text = "First to the yellow column wins " .. UI.formatCash(A.DuelPot)
+	cardSub.Text = "First to the yellow column wins " .. UI.formatCash(pot)
 	cpNow.CFrame = CFrame.new(finish + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	cpNow.Transparency = 0.6
 	countdown(t0in, function()
@@ -1068,7 +1068,7 @@ function Activities.init()
 			elseif msg.kind == "duelNo" then
 				UI.toast(tostring(msg.name) .. " said no", Theme.SubText)
 			elseif msg.kind == "duelGo" and typeof(msg.finish) == "Vector3" then
-				startDuel(msg.finish, tostring(msg.vs), tonumber(msg.t0in) or 3)
+				startDuel(msg.finish, tostring(msg.vs), tonumber(msg.t0in) or 3, tonumber(msg.pot) or A.DuelPot)
 			elseif msg.kind == "duelLost" then
 				UI.toast(tostring(msg.name) .. " won the duel: finish for second place", Theme.Warning)
 			elseif msg.kind == "duelEnd" then
