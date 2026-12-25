@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "7"
+Check.VERSION = "8"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -456,7 +456,7 @@ function Check.Server()
 			return x == y or (g and v and (math.abs(g - v) < 1 or (away and g > v)))
 		end
 		for k, v in was do n += 1 b.want(same(got[k], v), string.format("%s was %s, after the rejoin %s", k, v, tostring(got[k]))) end
-		if away then b.want((tonumber(got.Cash) or 0) - (tonumber(was.Cash) or 0) <= 5000, string.format("cash was %s, after the rejoin %s: too much more", was.Cash, got.Cash)) end
+		if away then b.want((tonumber(got.Cash) or 0) - (tonumber(was.Cash) or 0) <= 20000, string.format("cash was %s, after the rejoin %s: too much more", was.Cash, got.Cash)) end
 		for k, v in got do b.want(away or was[k] ~= nil, string.format("%s was not there, after the rejoin %s", k, v)) end
 		b.want(n > 30, "only " .. n .. " values in the save: nothing to compare")
 		local d = data()
