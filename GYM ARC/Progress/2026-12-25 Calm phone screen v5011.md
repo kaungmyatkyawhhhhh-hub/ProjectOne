@@ -51,3 +51,6 @@ Onboarding's check failed v5016: with four buttons MORE lay on Roblox's thumbsti
 - Measured with the real device simulator on 705x338, 667x375 and 568x320, three and four buttons: none touches the thumbstick. The arrow points at MORE.
 - GuideClient (patch 24) is in: with its button hidden for 5 s the hint waits instead of ending. Its own time limit still ends it.
 - Clicks land in the wrong place while the device simulator is on: stop it, click, turn it on again.
+
+## v5018: two words out of the tutorial line
+TutorialClient growthGoalLine no longer says "(top right)" (asked by onboarding): the calm bar stands at the top in the middle. The live scripts had the words in these two lines only. Neither line came up in the short Play; the code was read back.
