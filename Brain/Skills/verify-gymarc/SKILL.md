@@ -15,7 +15,8 @@ Take the lock first (`GYM ARC/CLAUDE.md`, "Studio lock"). `FreshPlayer` must be 
 
 - **Not in the place yet** ("GymArcCheck is not a valid member"): the next session that saves the place anyway adds `Roblox Playbook/Tools/GymArcCheck.luau` as a ModuleScript in `ReplicatedStorage.Tools` with `multi_edit`, and refreshes the Doctor modules there. Before that: make the module in the Play's Server datamodel, in two pastes.
 - One block again, same Play: `Go("SHORT", { only = { "hud" } })`. Changed the module in that Play? `require(module:Clone())`.
-- SHORT: start, firstmin, machines, people, prompts, hud, windows, place, errors. FULL adds christmas, shop, growth, reps, bosses, armwrestle, lighting, oldsave.
+- **The new first minute:** block `newstart`. In Edit `workspace.TestStart = "new"`, then a new Play and `Go("SHORT", { only = { "newstart" } })`: bench, 10 reps, growth, Ned, coins, POWER BAR; looks for Robux, a second thing to tap, people in the picture, a far camera. Without it the block checks that nothing of it is there. `TestFirst = "10,0,0,0"` (reps, growths, Ned, bar; `,old` = an old save) comes back mid-way. All Test* back to nil before a save.
+- SHORT: start, newstart, firstmin, machines, people, prompts, hud, windows, place, errors. FULL adds christmas, shop, growth, reps, bosses, armwrestle, lighting, oldsave.
 - `firstmin` needs a new Play. After `oldsave`, `bosses` does too. They say SKIP, and the total says NOT COMPLETE.
 - Under the total: LOOK (pictures, at most 8) and CLICK (real clicks only). Take only the ones your change touches.
 - Before a publish also, in Edit with FreshPlayer off: `GymArcDoctor.TestFlags()` must PASS.
@@ -30,6 +31,10 @@ Take the lock first (`GYM ARC/CLAUDE.md`, "Studio lock"). `FreshPlayer` must be 
 Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bodies far from you (counted in the `people` line), late pictures, a real phone, two players, a real purchase, whether a press on an X works (it only checks the X is there and takes presses), the bar shop and Ned inside the tutorial (the server gives both), and what lies on the lift screen in the phone layout (look at picture 7). 844x390 and 568x320 are layouts inside your Studio window, not those screens. A sheet full of PASS is no owner's yes.
 
 ## Lessons
+- **Play runs the EDITOR's text of a script that is open in Studio.** After a `.Source =` write also `ScriptEditorService:UpdateSourceAsync` for open documents, and compare `GetEditorSource` with `Source`. A whole "switched off" run was worthless because two scripts still ran their old text.
+- All PASS, and the first look still found 9 weak moments (far camera, Ned outside the picture, bald faces). After a new scene: look first, then write each thing you saw as a check that FAILs, then repair.
+- The Studio window can be much wider than a phone. Judge the picture by the middle 16:9.
+- The runner must not "reset" (get the player off a machine) while a scripted start runs.
 - An empty screen passes every overlap check: first prove that the thing you measure is there. A silent SKIP is not a PASS. A sheet says what it measured, not what sounds good ("pay" was only EXP). The author caught 9 of 9 of his own planted faults; a second checker's first 5 all got through. So let somebody else plant the faults.
 - Never hide a game screen by force: blur and hidden HUD stay behind. Keep it from coming, or close it the game's own way.
 - A line counts only when three looks, 2.5 s apart, all show it (a key, a hand, a swinging arm pass by). "2nd look needed" twice on the same thing = a real fault to report.
