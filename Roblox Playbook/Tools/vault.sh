@@ -6,7 +6,8 @@
 #   vault.sh show "note.md" [lines]         print the newest online version (first 15 lines)
 # Old lines and versions stay in git: git log -p refs/vault/online -- "GYM ARC/Founder lock.md"
 set -u
-git(){ command git -c core.safecrlf=false "$@"; }
+# the status settings make a commit here take 0.2 s instead of 12 (no search through loose files and pictures)
+git(){ command git -c core.safecrlf=false -c status.showUntrackedFiles=no -c status.renames=false "$@"; }
 cd "${VAULT:-C:/ObsidianOne/Claude+Obsidian}" || exit 1
 R=refs/vault/online.$$; trap 'git update-ref -d $R 2>/dev/null; rm -f "${IDX:-}" "${TMPF:-}"' EXIT
 TRAIL="Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
@@ -16,9 +17,9 @@ keep(){ case "$1" in *"Founder lock.md") echo 8;; *"Current State.md") echo 8;; 
 limit(){ case "$1" in CLAUDE.md|*/CLAUDE.md) echo 1500;; Active-Projects.md) echo 400;; *"Founder lock.md"|*"Current State.md") echo 1500;; *"Patterns buffer.md") echo 3000;; *) echo 0;; esac; }
 toolong(){ local l w; l=$(limit "$1"); w=$(wc -w < "$2"); [ "$l" -gt 0 ] && [ "$w" -gt "$l" ] && echo "STOP: $1 has $w words, limit $l. Shorten it; details go in a dated note."; }
 mirror(){ # same content on this PC, only if nobody has unsaved changes in it here
-  local f; for f in "$@"; do git diff --quiet HEAD -- "$f" 2>/dev/null || { echo "this PC keeps its own unsaved copy of: $f"; continue; }
-  mkdir -p "$(dirname "$f")"; git show "$NEW:$f" > "$f"; pc "$f"; done; }
-pc(){ local i; for i in 1 2 3; do git add -- "$1" 2>/dev/null && git commit -q -m "$MSG" -- "$1" 2>/dev/null; git diff --quiet HEAD -- "$1" 2>/dev/null && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $1"; }
+  local f D=(); for f in "$@"; do git diff --quiet HEAD -- "$f" 2>/dev/null || { echo "this PC keeps its own unsaved copy of: $f"; continue; }
+  mkdir -p "$(dirname "$f")"; git show "$NEW:$f" > "$f"; D+=("$f"); done; [ ${#D[@]} -eq 0 ] || pc "${D[@]}"; }
+pc(){ local i; for i in 1 2 3; do git add -- "$@" 2>/dev/null && git commit -q -m "$MSG" -- "$@" 2>/dev/null; git diff --quiet HEAD -- "$@" 2>/dev/null && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $*"; }
 send(){ # path=blob ... on top of the newest online version
   IDX=$(mktemp -u); export GIT_INDEX_FILE="$IDX"; git read-tree "$P" || return 1
   local x; for x in "$@"; do git update-index --add --cacheinfo "100644,${x##*=},${x%=*}" || return 1; done
@@ -35,7 +36,7 @@ put) MSG=$1; shift
     for f in "$@"; do h=$(git hash-object -w "$f"); on=$(blob "$P" "$f"); here=$(blob HEAD "$f")
       [ -n "$on" ] && [ "$on" != "$h" ] && [ "$on" != "$here" ] && [ -z "${FORCE:-}" ] && { echo "STOP: $f is newer online. Look with: vault.sh show \"$f\" 9999, put your change into it, then FORCE=1."; exit 1; }
       L+=("$f=$h"); done
-    send "${L[@]}" && { for f in "$@"; do pc "$f"; done; echo "saved online: ${NEW:0:9}"; exit 0; }; done; echo "STOP: could not push after 4 tries"; exit 1;;
+    send "${L[@]}" && { pc "$@"; echo "saved online: ${NEW:0:9}"; exit 0; }; done; echo "STOP: could not push after 4 tries"; exit 1;;
 line) f=$1; t=$2; k=$(keep "$f"); [ "$k" -gt 0 ] || { echo "STOP: 'line' is only for the lock, state and buffer notes"; exit 1; }
   [ "$(wc -w <<<"$t")" -gt 120 ] && { echo "STOP: the line has over 120 words. Put details in a dated note."; exit 1; }
   MSG="$(basename "$f" .md): ${t:0:70}"; TMPF=$(mktemp)
