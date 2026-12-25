@@ -39,7 +39,14 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 It plays in a save store and leaderboards of its own, never in `CityLegends_v1`; it checks that before every Play, and even a wrong publish in the middle would still use the real saves. It never touches a button that costs Robux. Only one check at a time: a second start is refused. If Studio was closed in the middle: start it with `{ force = true }`, that puts everything back first. A script that somebody else changed during the check keeps their text; only the test's own words are taken out, and the row "put back" names it.
 
 ## Results on 26 Dec
-@@RESULTS@@
+| Run | Time | Result |
+|---|---|---|
+| FULL, nothing planted | @@FT@@ (limit 12 min) | @@FR@@ |
+| FULL, five planted faults | 8 min 33 s | **5 of 5 caught**, each in its own row with the right words |
+| SHORT, nothing planted | @@ST@@ (limit 3 min) | @@SR@@ |
+| SHORT, six planted faults | @@PT@@ | @@PR@@ |
+
+A fresh helper who did not build it read the code twice and found 13 weak spots, for example: level-up money hid a delivery that paid nothing, and a second start in the middle could have played on the real saves. All repaired, then every run above was made again.
 
 **It found two real faults on its first day,** both in the live game, both fixed in Studio, not published yet:
 1. **After jail no car.** Since 25 December everyone who left the lockup (bail, time served, breakout) stayed standing there: the server asked for a start point without naming the player and broke off. After a breakout the stars were missing too. Fixed in `server/Crime.lua` (`release`). Lesson: when a function gets a new argument, search every caller, also the ones that go through `ctx`.
