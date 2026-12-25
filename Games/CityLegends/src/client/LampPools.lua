@@ -18,6 +18,7 @@
 	    light only reaches ~50 studs, the rest of the road between two lamps still needs the pool).
 	  * junctions with signals have no lamps on them, so their middle was a black hole: one round pool lies on each (25 Dec).
 	  * low-end mode: one more Beam in front of your own car, past the 60 studs a real headlight reaches.
+	  * rain (26 Dec): a wet road mirrors each lamp as a long soft streak between its foot and you (streaks()).
 
 	LampPools.start(); LampPools.usePlan(poles, chunks, chunkSize, built) from YangonRoadside.
 	Studio only: workspace attribute LampPoolsOff = true hides them (to measure their cost).
@@ -51,6 +52,10 @@ local PLANNED_FROM, PLANNED_FROM_LOW = 250, 150 -- a lamp that is only planned s
 local KEEP_SHAPE = 300 -- a pool nearer than this keeps its shape (a change would be seen)
 local CELL = 256
 local HEAD_NEAR, HEAD_FAR, HEAD_WIDTH, HEAD_STRENGTH = 26, 150, 46, 0.2 -- the headlight pool (low-end), studs from the car
+local STREAK = "rbxassetid://137272848426104" -- imports/sync/fx/streak.png (tools/fx_pictures.py)
+local STREAKS, STREAKS_LOW = 14, 6 -- lamps mirrored at once
+local STREAK_FROM, STREAK_TO = 45, 330 -- studs from the camera: faded out at both
+local STREAK_WIDE, STREAK_STRENGTH = 0.05, 0.42 -- width / distance (the same width on the screen everywhere); strength when soaked
 
 type Shape = { a0: CFrame, a1: CFrame, c0: number, c1: number, width: number }
 type Lamp = {
@@ -466,6 +471,62 @@ local function headlight(folder: Instance)
 	end)
 end
 
+-- rain: the lamps ahead, mirrored in the wet road. Placed every frame from the distance alone, so nothing jumps when the
+-- order of the lamps changes; costs nothing by day or on a dry road.
+local nearest: { Lamp } = {}
+local function streaks(folder: Instance)
+	local Driving = require(script.Parent:WaitForChild("Driving")) :: any
+	local slots: { Slot } = {}
+	for i = 1, STREAKS do
+		local slot = newSlot(folder)
+		slot.beam.Name = "LampStreak"
+		slot.beam.Texture = STREAK
+		slot.beam.Segments = 1
+		slots[i] = slot
+	end
+	RunService.RenderStepped:Connect(function()
+		local wet = math.clamp(Driving.wet or 0, 0, 1) * nightNow()
+		local used = 0
+		local cam = workspace.CurrentCamera
+		if wet > 0 and cam then
+			local at, look = cam.CFrame.Position, flat(cam.CFrame.LookVector)
+			look = if look.Magnitude > 0.05 then look.Unit else Vector3.zero
+			local most = if LowEnd.on then STREAKS_LOW else STREAKS
+			for _, lamp in nearest do
+				local base = lamp.base
+				if used >= most then
+					break
+				elseif not base or lamp.cross then
+					continue
+				end
+				local v = flat(lamp.at - at)
+				local d = v.Magnitude
+				if d <= STREAK_FROM or d >= STREAK_TO or v:Dot(look) < d * 0.3 or at.Y < base.y or at.Y > base.y + 60 then
+					continue
+				end
+				used += 1
+				local slot = slots[used]
+				local dir = v / d
+				local n = dir:Cross(Vector3.yAxis)
+				-- (from the lamp's foot to a point close in front of you; the road between the two is taken as flat)
+				local foot = Vector3.new(lamp.at.X, base.y + LIFT + 0.06, lamp.at.Z)
+				slot.a0.CFrame = CFrame.fromMatrix(foot, -dir, n, (-dir):Cross(n))
+				slot.a1.CFrame = CFrame.fromMatrix(foot - dir * (d * 0.86), -dir, n, (-dir):Cross(n))
+				slot.beam.Width0, slot.beam.Width1 = d * STREAK_WIDE, d * STREAK_WIDE * 0.14
+				local color = if lamp.side then YELLOW else WHITE
+				if slot.beam.Color ~= color then
+					slot.beam.Color = color
+				end
+				local k = math.min(1, (d - STREAK_FROM) / 40, (STREAK_TO - d) / 90)
+				show(slot, STREAK_STRENGTH * wet * k)
+			end
+		end
+		for i = used + 1, STREAKS do
+			show(slots[i], 0)
+		end
+	end)
+end
+
 ---------------------------------------------------------------------
 -- the loop
 ---------------------------------------------------------------------
@@ -509,9 +570,10 @@ function LampPools.start()
 		slots[i] = newSlot(folder)
 	end
 	task.spawn(headlight, folder)
+	task.spawn(streaks, folder)
 
 	task.spawn(function()
-		local list: { Lamp } = {}
+		local list = nearest -- (streaks() reads it: filled and sorted without a pause in between)
 		local wanted: { [Lamp]: boolean } = {}
 		local last = os.clock()
 		local dark = false
