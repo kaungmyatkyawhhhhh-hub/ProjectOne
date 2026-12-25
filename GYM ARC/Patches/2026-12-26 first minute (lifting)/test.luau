@@ -35,7 +35,7 @@ local function object(props)
 end
 
 local function world(opts)
-	local w = { binds = {}, now = 100, sounds = {}, sent = {}, left = 0, big = 0 }
+	local w = { voices = {}, binds = {}, now = 100, sounds = {}, sent = {}, left = 0, big = 0 }
 	local player = object({ UserId = 1, Character = object({ Head = object({ Parent = true }) }) })
 	w.player = player
 	local UIS = { InputBegan = signal(), InputEnded = signal(), JumpRequest = signal() }
@@ -70,7 +70,7 @@ local function world(opts)
 		Config = { Poses = "Poses", Machines = "Machines" }, VFX = { LiftIron = "LiftIron", LiftFX = "LiftFX" },
 		PlateLook = "PlateLook", UI = { Theme = "Theme", PowerRing = "PowerRing", ActiveRep = "ActiveRep", RepFeel = "RepFeel", PRAttempt = "PRAttempt" } })
 	local RS = object({ Shared = Shared, Remotes = Remotes })
-	services = { Players = { LocalPlayer = player }, RunService = { Heartbeat = Hb, RenderStepped = Rs, IsStudio = function() return false end }, TweenService = TS,
+	services = { SoundService = object({}), Debris = { AddItem = function() end }, Players = { LocalPlayer = player }, RunService = { Heartbeat = Hb, RenderStepped = Rs, IsStudio = function() return false end }, TweenService = TS,
 		ContextActionService = CAS, ReplicatedStorage = RS, UserInputService = UIS }
 	mod("Audio", Audio)
 	mod("PlateLook", { Best = function() return { { lb = 45 }, { lb = 5 } } end })
@@ -87,7 +87,7 @@ local function world(opts)
 		tonumber = tonumber, assert = assert, error = error, pcall = pcall, setmetatable = setmetatable, select = select, next = next, rawget = rawget,
 		os = { clock = function() return w.now end },
 		task = { delay = function(t, f) table.insert(w.later, { w.now + t, f }) end, spawn = function(f) f() end },
-		Instance = { new = function(c) local o = object({ ClassName = c }) o.Event = signal() o.Fire = function(_, ...) o.Event:Fire(...) end o.Destroy = function() end return o end },
+		Instance = { new = function(c) local o = object({ ClassName = c }) o.Event = signal() o.Fire = function(_, ...) o.Event:Fire(...) end o.Destroy = function() end o.Play = function() table.insert(w.voices, o) end return o end }, NumberRange = roblox.NumberRange,
 	} do env[k] = v end
 	w.later = {}
 	env.require = function(m)
@@ -335,6 +335,40 @@ if which == "new" then
 	w = world({ switch = true }) w.wait(2) w.click()
 	local m = w.sent[1]
 	check("10d the server gets the rep number and its lockout time", m[1] == "Lift" and m[2] == 1 and m[4] == false and math.abs((m[5] or 0) - 0.984) < 0.01, tostring(m[2]) .. ", " .. tostring(m[5]))
+	w = world({ switch = true }) w.wait(2) rep(w) rep(w)
+	local crowd = 0
+	for _, x in w.sounds do if x.n == "CrowdOoh" then crowd += 1 end end
+	check("1h the first rep: the crowd and one 'One!', never again", crowd == 1 and #w.voices == 1 and w.voices[1].SoundId == "rbxassetid://100872413525355" and w.voices[1].PlaybackRegion.Min > 0.39, crowd .. ", " .. #w.voices)
+	for _, both in { "click", "touch" } do
+		w = world({ switch = true }) w.wait(2)
+		w.first.Lift() w[both]() w.wait(3) -- (the button and the finger-anywhere, from one press)
+		local one = w.reps()
+		w.first.Lift() w.wait(0.2) w.first.Lift() w.wait(3)
+		check("4 one press on LIFT that also arrives as a " .. both .. " = one rep; two presses = two", one == 1 and w.reps() == 3, one .. ", then " .. w.reps() - one)
+	end
+	-- the server puts a player on a bench
+	do
+		local sessions, occupants, log, saved = {}, {}, {}, true
+		local function model(id) return { Parent = {}, GetAttribute = function() return id end } end
+		local a, b, c = model("FlatBench"), model("FlatBench"), model("Dumbbell")
+		local human = { Health = 100, Sit = false }
+		local p = { Character = { FindFirstChildOfClass = function() return human end, FindFirstChild = function() return {} end } }
+		local locked = false
+		local service = luau.load(luau.compile("local MachineService = {}\n" .. cut(MS, "function MachineService.Seat(", "\nend\n") .. "return MachineService"), { injectGlobals = true, environment = {
+			sessions = sessions, occupants = occupants, Machines = { ById = { FlatBench = {}, Dumbbell = { dumbbell = true } } }, PlayerData = { Get = function() return saved or nil end }, task = { wait = function() end },
+			isNpc = function(o) return o ~= nil and o.npc == true end,
+			leave = function(who) if sessions[who] then occupants[sessions[who].model] = nil sessions[who] = nil table.insert(log, "off") end end,
+			enter = function(who, m) if locked then return end occupants[m] = who sessions[who] = { model = m } table.insert(log, "on") end } })()
+		local got = {}
+		local function seat(m) local ok, why = service.Seat(p, m) table.insert(got, if ok then "on" else why) end
+		saved = false seat(a) saved = true
+		human.Sit = true seat(a) seat(a) -- twice the same: nothing happens
+		occupants[b] = {} seat(b) local kept = sessions[p].model == a
+		occupants[b] = { npc = true } seat(b)
+		seat(c) human.Health = 0 seat(a) human.Health = 100 locked = true seat(a)
+		local all = table.concat(got, ", ")
+		check("12 server seat: every answer, and a taken bench never costs you yours", all == "not ready, on, on, taken, on, no machine, not ready, refused" and kept and table.concat(log, " ") == "on off on off" and not human.Sit, all)
+	end
 	-- the flying plates
 	w = world({ switch = true }) w.wait(2)
 	local bar = inst("Part", "Bar", { CFrame = CF.new(), Size = V3.new(7, 0.2, 0.2) })
@@ -383,6 +417,8 @@ if which == "new" then
 		return r
 	end
 	local r = raceWorld(1)
+	local seen = {}
+	r.race.Watch(function(yours, his, goal) table.insert(seen, if yours then yours .. ":" .. his .. "/" .. goal else "none") end)
 	local started = r.race.Start(r.mine)
 	local ned = r.ws:FindFirstChild("FirstRaceNed")
 	check("5b he lies on the next bench, only his root is fixed, the real one is hidden", started and r.benches[1]:FindFirstChild("Occupant") ~= nil and r.benches[1].Occupant.Value == ned and ned.HumanoidRootPart.Anchored and not ned.Head.Anchored
@@ -394,10 +430,26 @@ if which == "new" then
 	check("5d 8 reps win, once, and he gets off", r.won == 1 and r.benches[1]:FindFirstChild("Occupant") == nil and r.benches[1]:GetAttribute("RepFailed") == nil, tostring(r.won))
 	r.wait(13)
 	check("5e then he is gone and the real one is back", r.clean(), "")
+	check("5i the fight bar gets it all from one call", seen[1] == "none" and seen[2] == "0:0/8" and seen[3] == "0:1/8" and seen[#seen - 1] == "8:6/8" and seen[#seen] == "none", table.concat(seen, ", "))
 	for name, act in { ["get off"] = function(x) x.mine:SetAttribute("UserId", nil) end, ["switch off"] = function(x) x.on = false end, stop = function(x) x.race.Stop() end } do
 		r = raceWorld(1) r.race.Start(r.mine) r.lift() r.wait(1) act(r) r.wait(1)
 		check("5f nothing left behind: " .. name, r.clean() and not r.won, "")
 	end
+	local function win(benches)
+		local x = raceWorld(benches) x.race.Start(x.mine)
+		for _ = 1, 8 do x.lift() x.wait(0.5) end
+		return x
+	end
+	r = win(1) r.benches[1]:SetAttribute("UserId", 9) r.wait(0.1)
+	check("5j bench taken right after the win: that player gets nothing of Ned's", r.won == 1 and r.benches[1]:GetAttribute("RepFailed") == nil and r.benches[1]:FindFirstChild("Occupant") == nil, "")
+	r.wait(13) check("5j and he leaves as always", r.clean(), "")
+	r = win(1) r.mine:SetAttribute("UserId", nil) r.wait(3)
+	local stays = r.ws:FindFirstChild("FirstRaceNed") ~= nil
+	r.wait(10) local left = r.clean()
+	r = win(1) r.on = false r.wait(0.1)
+	check("5k after the win: he stays while you get up, goes in 12 s, or at once with the switch", stays and left and r.clean(), "")
+	r = raceWorld(1) r.real.NameTag.Enabled = false r.race.Start(r.mine) r.real.NameTag.Enabled = true r.race.Stop()
+	check("5l what the game switched on meanwhile stays on", r.real.NameTag.Enabled, "")
 	for name, act in { player = function(b) b:SetAttribute("UserId", 9) end, ["gym's own"] = function(b) inst("ObjectValue", "Occupant").Parent = b end } do
 		r = raceWorld(1) r.race.Start(r.mine) r.wait(1) act(r.benches[1]) r.wait(0.2)
 		local reps = r.benches[1]:GetAttribute("Reps")
@@ -405,6 +457,42 @@ if which == "new" then
 		check("5g bench taken (" .. name .. "), none free: that lifter is left alone and you still win", r.won == 1 and r.benches[1]:GetAttribute("Reps") == reps and r.benches[1]:GetAttribute("RepFailed") == nil, tostring(r.won))
 		r = raceWorld(2) r.race.Start(r.mine) r.wait(1) act(r.benches[1]) r.wait(1) r.lift() r.wait(2)
 		check("5h another bench is free: he moves there", r.benches[2]:FindFirstChild("Occupant") ~= nil and r.benches[2]:GetAttribute("Reps") ~= nil, tostring(r.benches[2]:GetAttribute("Reps")))
+	end
+end
+-- what stands on the bench screen: the real refresh() and beat() of LiftSoul
+do
+	local SOUL = fs.readFile(process.args[7]):gsub("\r\n", "\n")
+	local function screen(switch)
+		local me = object({ PlayerGui = object({}) })
+		me:SetAttribute("FirstMinute", switch)
+		local function box(t) t = t or {} t.Visible = true t.Text = "" return object(t) end
+		local n = { LeftSide = box() }
+		local ui = { root = box({ LeftSide = n.LeftSide }), me = { place = function() end, set = function() end }, faces = {}, H = 800, k = 1, shelf = { frame = box() }, paintSmall = function() end, paintBeat = function() end, liftWord = box(), autoRim = {} }
+		for _, k in { "pick", "go", "top", "weight", "unit", "hard", "max", "undo", "steps", "auto", "autoWord", "autoLock", "reps", "repsWord", "repsBox", "change", "changeWord", "small", "shout", "stop", "cash", "cashWord", "beat", "beatBar", "tick", "caption", "sweet" } do ui[k] = box() end
+		ui.zone = box({ Parent = box() })
+		local First = luau.load(luau.compile(fs.readFile(HERE .. "/FirstLift.luau")), { injectGlobals = true, environment = {
+			game = { GetService = function(_, k) return if k == "Players" then { LocalPlayer = me } else { WaitForChild = function() return {} end } end }, math = math, ipairs = ipairs,
+			Instance = { new = function() return {} end }, Color3 = roblox.Color3, RBXScriptConnection = nil } })()
+		local rack = { IsOpen = function() return false end }
+		local parent = { PlateRack = rack, ActiveRep = { Owns = function() return true end }, Kit = {}, PRAttempt = { Active = function() return nil end } }
+		local text = "local shown, pump, pumped, autoMode, builtFor, rhythm = true, 0.5, false, 'off', '', nil\n" .. "local function build() end\n" .. "local function rack() return RACK end\n" .. cut(SOUL, "local function attemptLine", "\nlocal function refresh()") .. cut(SOUL, "local function refresh()", "\nend\n"):gsub("^local function refresh%(%)", "") .. cut(SOUL, "local function beat()", "if not bar then return end\n") .. "end\nreturn refresh, beat"
+		local soul = { state = function() return { per = 1, machine = { trains = "MidChest" } } end, plates = function() return {} end, order = function() return {} end }
+		local refresh, beat = luau.load(luau.compile(text), { injectGlobals = true, environment = { RACK = rack, S = soul, ui = ui, gui = {}, player = me, workspace = {}, RED = 1, WHITE = 1, GREEN = 1, INK = 1, HARD = {}, pcall = pcall, ipairs = ipairs, pairs = pairs, math = math, string = string, table = table, os = os, type = type,
+			script = { Parent = parent }, Shared = { ClientData = { Get = function() return { stamina = 5, coins = 3 } end }, FirstLift = First }, require = function(m) return m end, pop = function() end, hex = function() end,
+			LiftSoul = { SafeSides = function() return 0, 0, 0 end, Press = function() return "Tap" end, Shout = function() end }, Glow = { Screen = function() return { size = { X = 844, Y = 390 }, scale = 1 } end },
+			hud = { gui = { Enabled = true }, weightNumber = box(), weightUnit = box(), repsLabel = box(), rackOpen = { Visible = true }, changeButton = { Visible = false } } } })()
+		return { ui = ui, me = me, left = n.LeftSide, draw = function() refresh() beat() end }
+	end
+	local s = screen(true)
+	s.draw()
+	local seen = {}
+	for name, part in { weight = s.ui.top, ["stamina, Auto, fire %"] = s.left, change = s.ui.change, plates = s.ui.small, timing = s.ui.beat, shout = s.ui.shout, ["old rep number"] = s.ui.repsBox } do if part.Visible then table.insert(seen, name) end end
+	table.sort(seen)
+	check("11a new player's bench: no weight, stamina, Auto, fire %, CHANGE, timing bar or second rep number", #seen == 0, table.concat(seen, ", "))
+	check("11b Stop stays, on PC and phone", s.ui.stop.Visible and s.ui.root.Visible and not SOUL:find("stop.Visible", 1, true) and SOUL:find("tap(ui.stop, function() if hud.doStop then hud.doStop() end end)", 1, true) ~= nil, "")
+	if which == "new" then
+		s.me:SetAttribute("FirstMinute", nil) s.draw()
+		check("11c switch off: everything is back", s.ui.top.Visible and s.left.Visible and s.ui.change.Visible and s.ui.small.Visible and s.ui.beat.Visible and s.ui.repsBox.Visible, "")
 	end
 end
 -- everybody else
@@ -436,7 +524,7 @@ if which == "new" then
 	w.click() local top, last = 0, 0 for _ = 1, 72 do last = w.tick() top = math.max(top, last) end
 	check("7 a curl goes up and comes back", top > 0.97 and last < 0.05, string.format("top %.2f end %.2f", top, last))
 	check("8 server: no failed rep, no random BIG, own choice of plates counted right (text only)", MS:find('player:GetAttribute("FirstMinute") ~= true and math.random() < Zones.FailChance', 1, true)
-		and MS:find('session.nextBig = player:GetAttribute("FirstMinute") ~= true and', 1, true) and MS:find('if load ~= nil and load == session.firstText then load = session.firstBase end', 1, true), "")
+		and MS:find('local big = session.nextBig and player:GetAttribute("FirstMinute") ~= true', 1, true) and MS:find('session.nextBig = player:GetAttribute("FirstMinute") ~= true and', 1, true) and MS:find('if load ~= nil and load == session.firstText then load = session.firstOwn end', 1, true), "")
 	check("8 server: first reps cost nothing and are never too heavy (text only)", MS:find('noZones = inTutorial(data) or player:GetAttribute("FirstMinute") == true', 1, true) and MS:find('if player:GetAttribute("FirstMinute") == true then baseCost = 0 end', 1, true), "")
 	local jump = 0
 	w = world({ switch = true }) w.wait(2)

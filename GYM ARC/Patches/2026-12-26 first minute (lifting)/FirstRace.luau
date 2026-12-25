@@ -1,8 +1,10 @@
 -- FirstRace (ReplicatedStorage.Shared.FirstRace), 26 Dec 2026, lifting: Noodle Ned lifts on the bench beside a new player and
 -- loses. Only this player sees him there (a local copy), so ten new players can race at once and no bench is really taken.
 --   FirstRace.Start(yourBench) -> true when he is on a bench (false: you aren't on yours, or none free near you)
---   FirstRace.Stop(): away, no winner. He also goes by himself: you get off, die, the switch goes off, or 12 s after you won
---   FirstRace.Finished fires when you win. FirstRace.Progress (yours, his, Goal) after every rep: the fight bar.
+--   FirstRace.Stop(): away, no winner. He also goes by himself: you get off or die before you won, the switch goes off, or 12 s
+--   after you won (until then he stands there for the coins, also when you got up)
+--   FirstRace.Finished fires when you win.
+--   FirstRace.Watch(First.Race): all the fight bar needs. fn(yours, his, goal) now and after every rep, fn(nil) = no race, hide it
 -- The server gives the prize: it counts the same Goal reps itself, never this event.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -16,7 +18,7 @@ FirstRace.Goal = 8
 FirstRace.Reach = 30 -- studs to his bench
 FirstRace.NedAt = { 0.4, 1.8, 3.4, 5.4, 8, 11 } -- seconds of his reps: quick at first, then he dies
 FirstRace.Finished = Instance.new("BindableEvent")
-FirstRace.Progress = Instance.new("BindableEvent")
+local changed = Instance.new("BindableEvent")
 
 -- his reps: at most one ahead of you, and never the last two, so whoever keeps lifting wins, however slowly
 function FirstRace.NedReps(t: number, yours: number): number
@@ -26,6 +28,13 @@ function FirstRace.NedReps(t: number, yours: number): number
 end
 
 local race = nil
+function FirstRace.Watch(fn): RBXScriptConnection
+	local function tell()
+		if race then fn(race.yours, race.his, FirstRace.Goal) else fn(nil) end
+	end
+	tell()
+	return changed.Event:Connect(tell)
+end
 local function free(model): boolean return model:GetAttribute("UserId") == nil and model:FindFirstChild("Occupant") == nil end
 function FirstRace.Bench(mine: Model): Model?
 	local best, near = nil, FirstRace.Reach
@@ -51,7 +60,7 @@ local function hideReal(on: boolean)
 			if on then
 				hidden[d] = d.Enabled
 				d.Enabled = false
-			elseif hidden[d] ~= nil then
+			elseif hidden[d] ~= nil and not d.Enabled then -- (the game switched it on meanwhile: stays on)
 				d.Enabled = hidden[d]
 			end
 		end
@@ -82,12 +91,12 @@ local function onRep()
 	local r = race
 	if not r or r.over then return end
 	r.yours += 1
-	FirstRace.Progress:Fire(r.yours, r.his, FirstRace.Goal)
-	if r.yours < FirstRace.Goal then return end
-	r.over = true
+	r.over = r.yours >= FirstRace.Goal
+	changed:Fire()
+	if not r.over then return end
 	require(Shared.Audio).Play2D("RivalWin")
 	-- his last rep fails, then he stands beside the bench, head down
-	if r.marker then
+	if r.marker and not taken(r) then
 		r.bench:SetAttribute("RepFailed", true)
 		rep(r.bench)
 	end
@@ -128,6 +137,16 @@ function FirstRace.Start(mine: Model): boolean
 		FirstLift.Landed.Event:Connect(onRep),
 		RunService.Stepped:Connect(function()
 			local now = os.clock()
+			-- (once you have won he stays for the coins, also when you get up)
+			local off = not mine.Parent or mine:GetAttribute("UserId") ~= Players.LocalPlayer.UserId
+			if not FirstLift.On() or (off and not r.over) then FirstRace.Stop() return end
+			-- his bench got taken: he takes the next one, the score stays; none free = he stands beside it and waits for one
+			if r.marker and taken(r) then
+				if r.over then r.bench:SetAttribute("RepFailed", nil) end
+				r.marker:Destroy()
+				r.marker = nil
+				if r.bench.Parent then stand(ned, r.bench) end
+			end
 			if r.slump then
 				local k = math.min((now - r.slump) / 0.5, 1)
 				for _, j in ipairs(SLUMP) do
@@ -138,13 +157,6 @@ function FirstRace.Start(mine: Model): boolean
 				return
 			end
 			if r.over then return end
-			if not FirstLift.On() or not mine.Parent or mine:GetAttribute("UserId") ~= Players.LocalPlayer.UserId then FirstRace.Stop() return end
-			-- his bench got taken: he takes the next one, the score stays; none free = he stands beside it and waits for one
-			if r.marker and taken(r) then
-				r.marker:Destroy()
-				r.marker = nil
-				if r.bench.Parent then stand(ned, r.bench) end
-			end
 			if not r.marker then
 				if now < (r.look or 0) then return end
 				r.look = now + 0.5
@@ -156,11 +168,11 @@ function FirstRace.Start(mine: Model): boolean
 			if his > r.his then
 				r.his = his
 				rep(r.bench)
-				FirstRace.Progress:Fire(r.yours, r.his, FirstRace.Goal)
+				changed:Fire()
 			end
 		end),
 	}
-	FirstRace.Progress:Fire(0, 0, FirstRace.Goal)
+	changed:Fire()
 	return true
 end
 function FirstRace.Stop()
@@ -174,5 +186,6 @@ function FirstRace.Stop()
 	end
 	r.ned:Destroy()
 	hideReal(false)
+	changed:Fire()
 end
 return FirstRace

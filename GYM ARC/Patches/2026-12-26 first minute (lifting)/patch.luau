@@ -46,7 +46,6 @@ local function onLockout(model, character, state)
 		current.reps += 1
 		refreshReps()
 		pump(character, machine)
-		gainPopup(character, tostring(state.first.n), if state.first.n == 1 or state.first.big then 1.6 else 1.2, model, if state.first.big then Colors.Gold else Color3.new(1, 1, 1))
 		FEEL.First.Land(state, model, character, barOf(model), bars.metal(machine, state.tier))
 		UIBus.TutorialRep:Fire(machine, current.reps)
 		return
@@ -100,7 +99,9 @@ EDITS.MachineService = {
 	session.model:SetAttribute("Reps", (session.model:GetAttribute("Reps") or 0) + 1)
 	if player:GetAttribute("FirstMinute") == true and machine.plateKind == "Bar" and not machine.dumbbell then -- (26 Dec) the others see the plates of rep 4 and 7 (a look only)
 		local first = require(game:GetService("ReplicatedStorage").Shared.FirstLift)
-		if not session.firstText or session.model:GetAttribute("PlateLoad") ~= session.firstText then session.firstBase = first.BarText(session.model, machine) end
+		if not session.firstText or session.model:GetAttribute("PlateLoad") ~= session.firstText then
+			session.firstOwn, session.firstBase = session.model:GetAttribute("PlateLoad"), first.BarText(session.model, machine)
+		end
 		session.firstText = first.AddPlates(session.firstBase, tonumber(player:GetAttribute("FirstReps")) or (session.reps or 0) + 1)
 		session.model:SetAttribute("PlateLoad", session.firstText)
 	end
@@ -109,15 +110,65 @@ EDITS.MachineService = {
 		local load = session.model:GetAttribute("PlateLoad")
 		if type(load)]=], [=[
 		local load = session.model:GetAttribute("PlateLoad")
-		if load ~= nil and load == session.firstText then load = session.firstBase end -- (26 Dec) plates that came by themselves aren't the player's own choice
+		if load ~= nil and load == session.firstText then load = session.firstOwn end -- (26 Dec) plates that came by themselves aren't the player's own choice
 		if type(load)]=] },
 { [=[
 	local failed = loadedCost == nil and zone == "Red" and]=], [=[
 	local failed = loadedCost == nil and zone == "Red" and player:GetAttribute("FirstMinute") ~= true and]=] },
 { [=[
+	local big = session.nextBig
+]=], [=[
+	local big = session.nextBig and player:GetAttribute("FirstMinute") ~= true
+]=] },
+{ [=[
 	session.nextBig = math.random() < Gains.BigRep.Chance
 ]=], [=[
 	session.nextBig = player:GetAttribute("FirstMinute") ~= true and math.random() < Gains.BigRep.Chance
+]=] },
+{ [=[
+	enter(player, model)
+	return sessions[player] ~= nil
+end
+]=], [=[
+	enter(player, model)
+	return sessions[player] ~= nil
+end
+-- (26 Dec, the first minute) puts a player on this machine, off their old one first. -> true, or false and why: "taken" (a player is on
+-- it; a gym-goer steps off by itself), "not ready" (no living body or no save yet: ask again), "no machine", "refused" (locked).
+-- They keep their old machine unless this one is free. Off again: MachineService.LeavePlayer(player)
+function MachineService.Seat(player, model): (boolean, string?)
+	if sessions[player] and sessions[player].model == model then return true end
+	local machine = model and model.Parent and Machines.ById[model:GetAttribute("MachineId")]
+	if not machine or machine.dumbbell then return false, "no machine" end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 or not character:FindFirstChild("HumanoidRootPart") or not PlayerData.Get(player) then return false, "not ready" end
+	if humanoid.Sit then -- (on a stool or the skateboard)
+		humanoid.Sit = false
+		task.wait(0.1)
+	end
+	local occupant = occupants[model]
+	if occupant and not isNpc(occupant) then return false, "taken" end
+	leave(player)
+	enter(player, model)
+	if sessions[player] then return true end
+	return false, "refused"
+end
+]=] },
+}
+EDITS.LiftSoul = {
+{ [=[
+	ui.cash.Visible = not picking and os.clock() - last.cash < 0.9
+end
+]=], [=[
+	ui.cash.Visible = not picking and os.clock() - last.cash < 0.9
+	require(Shared.FirstLift).Calm(ui) -- (26 Dec) a new player's first minute: only Stop stays
+end
+]=] },
+{ [=[
+	ui.beat.Visible = bar or attempt ~= nil
+]=], [=[
+	ui.beat.Visible = (bar or attempt ~= nil) and player:GetAttribute("FirstMinute") ~= true
 ]=] },
 }
 local MODULES = {}
@@ -129,6 +180,7 @@ MODULES.FirstLift = [=[
 --   FirstMinutePause  (client, onboarding) true = a scene is changing: taps do nothing
 --   FirstMinuteGlow   (client, set here) true = the green moment
 -- FirstLift.Landed (n, big, barPart) fires at every lockout: auras (coins, burst), menus (button pop), FirstRace.
+-- FirstLift.Say("Laugh"): Ned laughs (onboarding's scene).
 -- FirstLift.BindButton(button): the green glow on menus' LIFT button. FirstLift.Lift(): what the button's press calls.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -146,12 +198,34 @@ FirstLift.GlowFrom = 3     -- the first rep that can be a bigger hit
 FirstLift.GlowOpens = 0.7  -- share of the rep before it
 FirstLift.GlowAfter = 0.35 -- seconds after that rep
 FirstLift.Landed = Instance.new("BindableEvent")
+-- our own computer voices from the trainer rolls, already uploaded (Marcus "Number one!", heard from "one" on; Gus "Ha ha!")
+FirstLift.Voices = { One = { id = "rbxassetid://100872413525355", from = 0.4 }, Laugh = { id = "rbxassetid://117900411257967", pitch = 1.25 } }
 
 local GREEN = Color3.fromRGB(92, 230, 110)
 local session, lift, stroke, watch = nil, nil, nil, nil
 
 local function pick(list, n) return list[math.clamp(n, 1, #list)] end
 function FirstLift.On(): boolean return player ~= nil and player:GetAttribute("FirstMinute") == true end
+-- a voice is extra: nothing waits for it, and if it doesn't load you just don't hear it
+function FirstLift.Say(name: string)
+	local voice, SoundService = FirstLift.Voices[name], game:GetService("SoundService")
+	local sound = Instance.new("Sound")
+	sound.Name, sound.SoundId, sound.Volume, sound.PlaybackSpeed = "First" .. name, voice.id, 1.2, voice.pitch or 1
+	sound.SoundGroup = SoundService:FindFirstChild("Gameplay")
+	if voice.from then sound.PlaybackRegionsEnabled, sound.PlaybackRegion = true, NumberRange.new(voice.from, 60) end
+	sound.Parent = SoundService
+	sound:Play()
+	game:GetService("Debris"):AddItem(sound, 4)
+end
+-- LiftSoul calls this after it drew: a new player sees no weight, stamina, fire %, Auto, plates or CHANGE. Only Stop stays (the rep number is menus' First.Count)
+function FirstLift.Calm(ui)
+	local on = FirstLift.On()
+	ui.root.LeftSide.Visible = not on -- (stamina, fire %, Auto, coins of the rep)
+	ui.repsBox.Visible = not on
+	if on then
+		for _, part in ipairs({ ui.top, ui.shout, ui.small, ui.change }) do part.Visible = false end
+	end
+end
 function FirstLift.Active(current): boolean
 	return FirstLift.On() and current ~= nil and current.machine.trains ~= "Stamina"
 		and require(Shared.LiftMotion).Family(current.machine.pose) ~= "None"
@@ -242,6 +316,8 @@ end
 function FirstLift.Tap(current, begin)
 	if FirstLift.Paused() or current.racking then return end
 	local now = os.clock()
+	if now - (current.firstTap or -1) < 0.05 then return end -- (one press that arrives twice: LIFT and finger-anywhere)
+	current.firstTap = now
 	if FirstLift.Glowing(current, now) then current.firstBig = true end -- (a bonus; a tap at any other time is a plain rep)
 	if current.repEnd and now < current.repEnd then current.queued = true return end
 	begin()
@@ -385,6 +461,10 @@ function FirstLift.Land(state, model, character, bar, metal: boolean)
 	Audio.Play2D("GoodLift", { pitch = FirstLift.Pitch(n), volume = volume, spread = 0 })
 	if n == 1 or big then
 		Audio.Play2D("BigRep", { spread = 0 })
+		if n == 1 then
+			Audio.Play2D("CrowdOoh", { spread = 0 })
+			FirstLift.Say("One")
+		end
 		cameraPush(if n == 1 then 5 else 3)
 		if metal then require(Shared.VFX.LiftIron).Slam(model, character, true) end
 	end
@@ -467,8 +547,10 @@ MODULES.FirstRace = [=[
 -- FirstRace (ReplicatedStorage.Shared.FirstRace), 26 Dec 2026, lifting: Noodle Ned lifts on the bench beside a new player and
 -- loses. Only this player sees him there (a local copy), so ten new players can race at once and no bench is really taken.
 --   FirstRace.Start(yourBench) -> true when he is on a bench (false: you aren't on yours, or none free near you)
---   FirstRace.Stop(): away, no winner. He also goes by himself: you get off, die, the switch goes off, or 12 s after you won
---   FirstRace.Finished fires when you win. FirstRace.Progress (yours, his, Goal) after every rep: the fight bar.
+--   FirstRace.Stop(): away, no winner. He also goes by himself: you get off or die before you won, the switch goes off, or 12 s
+--   after you won (until then he stands there for the coins, also when you got up)
+--   FirstRace.Finished fires when you win.
+--   FirstRace.Watch(First.Race): all the fight bar needs. fn(yours, his, goal) now and after every rep, fn(nil) = no race, hide it
 -- The server gives the prize: it counts the same Goal reps itself, never this event.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -482,7 +564,7 @@ FirstRace.Goal = 8
 FirstRace.Reach = 30 -- studs to his bench
 FirstRace.NedAt = { 0.4, 1.8, 3.4, 5.4, 8, 11 } -- seconds of his reps: quick at first, then he dies
 FirstRace.Finished = Instance.new("BindableEvent")
-FirstRace.Progress = Instance.new("BindableEvent")
+local changed = Instance.new("BindableEvent")
 
 -- his reps: at most one ahead of you, and never the last two, so whoever keeps lifting wins, however slowly
 function FirstRace.NedReps(t: number, yours: number): number
@@ -492,6 +574,13 @@ function FirstRace.NedReps(t: number, yours: number): number
 end
 
 local race = nil
+function FirstRace.Watch(fn): RBXScriptConnection
+	local function tell()
+		if race then fn(race.yours, race.his, FirstRace.Goal) else fn(nil) end
+	end
+	tell()
+	return changed.Event:Connect(tell)
+end
 local function free(model): boolean return model:GetAttribute("UserId") == nil and model:FindFirstChild("Occupant") == nil end
 function FirstRace.Bench(mine: Model): Model?
 	local best, near = nil, FirstRace.Reach
@@ -517,7 +606,7 @@ local function hideReal(on: boolean)
 			if on then
 				hidden[d] = d.Enabled
 				d.Enabled = false
-			elseif hidden[d] ~= nil then
+			elseif hidden[d] ~= nil and not d.Enabled then -- (the game switched it on meanwhile: stays on)
 				d.Enabled = hidden[d]
 			end
 		end
@@ -548,12 +637,12 @@ local function onRep()
 	local r = race
 	if not r or r.over then return end
 	r.yours += 1
-	FirstRace.Progress:Fire(r.yours, r.his, FirstRace.Goal)
-	if r.yours < FirstRace.Goal then return end
-	r.over = true
+	r.over = r.yours >= FirstRace.Goal
+	changed:Fire()
+	if not r.over then return end
 	require(Shared.Audio).Play2D("RivalWin")
 	-- his last rep fails, then he stands beside the bench, head down
-	if r.marker then
+	if r.marker and not taken(r) then
 		r.bench:SetAttribute("RepFailed", true)
 		rep(r.bench)
 	end
@@ -594,6 +683,16 @@ function FirstRace.Start(mine: Model): boolean
 		FirstLift.Landed.Event:Connect(onRep),
 		RunService.Stepped:Connect(function()
 			local now = os.clock()
+			-- (once you have won he stays for the coins, also when you get up)
+			local off = not mine.Parent or mine:GetAttribute("UserId") ~= Players.LocalPlayer.UserId
+			if not FirstLift.On() or (off and not r.over) then FirstRace.Stop() return end
+			-- his bench got taken: he takes the next one, the score stays; none free = he stands beside it and waits for one
+			if r.marker and taken(r) then
+				if r.over then r.bench:SetAttribute("RepFailed", nil) end
+				r.marker:Destroy()
+				r.marker = nil
+				if r.bench.Parent then stand(ned, r.bench) end
+			end
 			if r.slump then
 				local k = math.min((now - r.slump) / 0.5, 1)
 				for _, j in ipairs(SLUMP) do
@@ -604,13 +703,6 @@ function FirstRace.Start(mine: Model): boolean
 				return
 			end
 			if r.over then return end
-			if not FirstLift.On() or not mine.Parent or mine:GetAttribute("UserId") ~= Players.LocalPlayer.UserId then FirstRace.Stop() return end
-			-- his bench got taken: he takes the next one, the score stays; none free = he stands beside it and waits for one
-			if r.marker and taken(r) then
-				r.marker:Destroy()
-				r.marker = nil
-				if r.bench.Parent then stand(ned, r.bench) end
-			end
 			if not r.marker then
 				if now < (r.look or 0) then return end
 				r.look = now + 0.5
@@ -622,11 +714,11 @@ function FirstRace.Start(mine: Model): boolean
 			if his > r.his then
 				r.his = his
 				rep(r.bench)
-				FirstRace.Progress:Fire(r.yours, r.his, FirstRace.Goal)
+				changed:Fire()
 			end
 		end),
 	}
-	FirstRace.Progress:Fire(0, 0, FirstRace.Goal)
+	changed:Fire()
 	return true
 end
 function FirstRace.Stop()
@@ -640,6 +732,7 @@ function FirstRace.Stop()
 	end
 	r.ned:Destroy()
 	hideReal(false)
+	changed:Fire()
 end
 return FirstRace
 ]=]
@@ -647,7 +740,7 @@ local SES = game:GetService("ScriptEditorService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local function find(name)
 	local hit
-	for _, root in { game:GetService("StarterPlayer"), game:GetService("ServerScriptService") } do
+	for _, root in { game:GetService("StarterPlayer"), game:GetService("ServerScriptService"), Shared } do
 		for _, d in root:GetDescendants() do
 			if d.Name == name and d:IsA("LuaSourceContainer") then assert(not hit, name .. " found twice") hit = d end
 		end
