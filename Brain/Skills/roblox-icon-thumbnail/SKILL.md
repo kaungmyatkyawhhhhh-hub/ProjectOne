@@ -38,6 +38,23 @@ Owner, on three new thumbnails set in our real in-game Christmas gym and town (G
 - Before uploading, show the owner (or run the Owner eye) the new ones next to the current winner at phone size and ask "would a kid click this over the winner?"
 - **Two separate sets in Creator Hub:** the Home Page set (personalization test; this is what drives clicks) and the Experience Detail Page set (max 10). Uploading to one does NOT change the other. Always upload to BOTH, tick Active on the Home page, Save Changes, Start, keep the best-qPTR one on as the control. Home upload = POST `thumbnail-personalization-api/v1/universe/{id}/thumbnails/uploads` (field "files"), then GET `.../uploads/status?operationIds=...` (the poll adds them to the pool). Detail-page delete via the develop API returns 200 but does nothing: use the row ⋮ > Delete.
 
+## Car and city games (owner's six faults, 25 Dec 2026, Myanmar City)
+The 24 Dec set passed the judges, but the owner found six faults the judges never named. Check these BEFORE the judge test:
+- **Real car shapes.** Removing badges is not enough: "looks exactly like a real Lamborghini". Give the car its own front, lights, bumper, wheels and vents. Fail test: if a judge can name the maker, redo it. Look in the logo picture too.
+- **The logo never covers the car.** Car 70 to 90% of the width, low camera, coming at us. Logo about 55% of the width, at the top, off the lights and the front.
+- **60 pixels turns to mud** when sky, houses and smoke all have their own colour. One dark colour, one glow, clean light on the car, few things.
+- **A landmark is shown with its real detail** (tiers, gold, night lights), sharp against the dark, with the glow low behind the car. A glow behind the tower melts it.
+- **Characters:** normal Roblox head, hair that doesn't cut into the face, real clothes, bent arms, one big clear expression.
+- **The place must be recognisable** (real signs, bus, taxi, shop), soft in the background. A native reader checks every word, also for political meaning.
+
+What the test taught:
+- Kids tap what HAPPENS: chase, sparks, flying money, a clear prize, a face. **A car that stands still loses**: a clean crate opening lost 0 to 6 against an older, uglier close pass with speed and sparks.
+- Dark empty sides lose. A grey "sad" half looks dull: tint it cold blue.
+- Orange light screened over blue turns pink: mix the colours. A key in a hand read as a knife. Loose sparks and notes look like litter unless they are lit like the scene.
+- **Test old against new on the SAME page**, places swapped on a second page, 6 judges, and count who comes first. "Top 3" on separate pages called the crate better than the old picture; side by side it lost every time. Look at the place too: with two equal pictures the one higher on the page wins.
+- Do this side-by-side test in round 1, not after the last round.
+- Tool: `pair.py` next to this file (needs `home_shelf.py` and a folder with this week's rivals).
+
 ## Workflow
 1. Research: what the owner clicks + 10-20 live thumbnails/icons of the top games in the genre (thumbnails.roblox.com API in the browser). Save refs in the game's `Assets\...\refs\`.
 2. Render the real avatar in Blender (Cycles, white key on the face, strong coloured rim lights, dark background, DOF).

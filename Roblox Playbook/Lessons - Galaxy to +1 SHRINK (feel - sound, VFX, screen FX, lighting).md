@@ -1395,3 +1395,13 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   - Before taking a helper's files compare checksums. Compare scripts by checksum, not by length.
   - Pictures made from a pack are ignored by git BEFORE they are written.
   - A public vault never says how an open cheat is done.
+
+## 25 Dec 2026, Myanmar City: icon and thumbnails, second set
+- **What felt bad (owner, on the 24 Dec set):** cars look exactly like a real Lamborghini and Toyota; the logo covers almost half the icon; mud at 60 pixels; the pagoda looks like yellow plastic; stretched faces, hair through the face, empty boxes for clothes; streets like any city.
+- **Cause:** 34 AI judges said which picture they would tap, and that was taken as "good". None of them was asked what is copied, cheap or in the way.
+- **Fix:** own car fronts, the real Shwedagon model, real Roblox characters, one dark colour and one glow, the logo off the car.
+- **Rules:**
+  - Before any judge: look at car, logo, landmark, people and place one by one, at full size and at 60 pixels.
+  - Old and new go on the same test page, places swapped, from round 1 on. On separate pages the crate looked like the winner; side by side it lost 0 to 6.
+  - Something must happen in the picture. A car that stands still loses, however clean it is.
+  - A new picture that is prettier is not proof. The clean new icon only came out level with the old one (2 to 4).

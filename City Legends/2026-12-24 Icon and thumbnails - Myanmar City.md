@@ -1,5 +1,7 @@
 # Icon and thumbnails for Myanmar City (24 Dec 2026)
 
+> **Newer set: [[2026-12-25 Icon and thumbnails - second set]].** The owner found six faults in this one.
+
 Everything is in the folder `City Legends/Icon and thumbnails 24 Dec/`. Nothing is on Roblox yet: you set them yourself.
 
 ## Use these
