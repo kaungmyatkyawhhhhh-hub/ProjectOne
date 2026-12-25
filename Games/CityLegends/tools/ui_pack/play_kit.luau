@@ -203,7 +203,7 @@ function K.bad(guiName)
 	if not g then return "no screen named " .. guiName .. "; open: " .. K.open() end
 	local ph = g and (g:FindFirstChild("PhonePreview") or (g:FindFirstChild("Preview") and g))
 	local k = if ph then ph:FindFirstChildOfClass("UIScale").Scale else 1
-	local box = if ph then { ph.AbsolutePosition, ph.AbsoluteSize } else { Vector2.zero, workspace.CurrentCamera.ViewportSize }
+	local box = if ph then { ph.AbsolutePosition, ph.AbsoluteSize } else { g.AbsolutePosition, g.AbsoluteSize } -- (without the phone frame: its own edges, they start above the top bar)
 	for _, d in g:GetDescendants() do
 		if d:IsA("GuiObject") and K.shown(d) and d.AbsoluteSize.X > 1 then
 			local a, s = d.AbsolutePosition, d.AbsoluteSize

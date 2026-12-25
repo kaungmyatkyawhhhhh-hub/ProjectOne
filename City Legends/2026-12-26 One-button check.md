@@ -20,21 +20,23 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 |---|---|
 | place | store name is not the live one, test settings, helpers or materials left, `HttpEnabled` on, wrong clock or radius, a script near 200,000 letters |
 | load | menu later than 25 s, a new player not asked for the language, a returning one asked again |
-| first drive | holding GAS alone does not end in a paid delivery, the first car takes over 20 s |
+| first drive | holding GAS alone does not end in a delivery that itself pays, the first car takes over 20 s |
 | buy | a test receipt pays wrong, or pays again when it is sent twice |
 | hud | one of the four buttons is missing, covered or off the screen, a word is cut |
 | screens | one of 17 screens does not open by its real buttons, is half empty, has cut words, or does not close |
-| save | cash, level, XP, cars, houses, receipts, first drive are not the same after leaving and joining |
+| save | any value in the save (about 90: cash, cars, levels, crates, plates, paint, goals, receipts ...) is not the same after leaving and joining |
 | errors | any script error, or a part of the game that says it failed, on the player's or the server's side |
 | put back | a script is not letter by letter what it was |
 | words, names, upgrades | the offline tests (`strings_check.py`, `undeclared.py`, `stages/run.py`) |
 | FULL: save 2, drive | the same with a real second join |
 | FULL: crates | price, car waiting at the airport, SKIP and OK |
 | FULL: robbery | ATM, star, officer stand-in, jail, bail price, out again |
-| FULL: weak phone, screens my | low-end mode is on; every screen again in Burmese |
+| FULL: chauffeur | it does not open or close on foot |
+| FULL: save 3, weak phone, screens my | the save after crate and robbery, low-end mode is on, every screen again in Burmese |
+| FULL: pc, screens pc | the PC layout with the turning glass windows: every screen again |
 | FULL: crate phone, crate pc, scripts | the crate opening's own tests; every script in Studio = the repo |
 
-It plays in a save store of its own, never in `CityLegends_v1`. It never touches a button that costs Robux.
+It plays in a save store and leaderboards of its own, never in `CityLegends_v1`; it checks that before every Play, and even a wrong publish in the middle would still use the real saves. It never touches a button that costs Robux. Only one check at a time: a second start is refused. If Studio was closed in the middle: start it with `{ force = true }`, that puts everything back first. A script that somebody else changed during the check is left alone and named in the row "put back".
 
 ## Results on 26 Dec
 @@RESULTS@@
