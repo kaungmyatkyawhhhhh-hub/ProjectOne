@@ -125,7 +125,7 @@ local function moveCar(c: Car, dt: number)
 	if r.on and gap < 135 and gap > -14 then
 		local off = c.lat - r.lat
 		if c.kind == "slow" then
-			if gap > 85 and not r.steered then
+			if gap > 100 and not r.steered then
 				-- (it stands in YOUR lane, whichever that is)
 				c.lane = math.clamp(math.round(r.lat / LANE), -1, 1) * LANE
 				target, rate = c.lane, 12
@@ -133,14 +133,14 @@ local function moveCar(c: Car, dt: number)
 				c.side = math.sign(off)
 				target = r.lat + c.side * (clear + c.close)
 				target = c.lane + math.clamp(target - c.lane, -4, 4)
-			elseif gap < 46 then
-				-- nobody steered: it gets out of the way itself
+			elseif gap < 80 then
+				-- nobody steered: it gets out of the way itself (at 60 mph this is one second before it)
 				if not c.honked then
 					c.honked = true
 					c.side = if r.lat > 2 then -1 else 1
 					Audio.play("HornCar", 0.5, 1.05, c.npc.root)
 				end
-				target, rate = r.lat + c.side * (clear + c.close), 20
+				target, rate = r.lat + c.side * (clear + c.close), 22
 			end
 		else
 			if not c.sided then
@@ -160,8 +160,8 @@ local function moveCar(c: Car, dt: number)
 		end
 	end
 	target = math.clamp(target, -EDGE, EDGE)
-	local side = math.clamp((target - c.lat) * 3, -rate, rate)
-	c.latV += math.clamp(side - c.latV, -70 * dt, 70 * dt)
+	local side = math.clamp((target - c.lat) * (if rate > 15 then 7 else 3), -rate, rate)
+	c.latV += math.clamp(side - c.latV, -90 * dt, 90 * dt)
 	c.lat += c.latV * dt
 	local at, dir = FirstDrive.at(c.d)
 	local right = Vector3.new(dir.X, 0, dir.Z).Unit:Cross(Vector3.yAxis)
@@ -209,7 +209,7 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 	s.guideBoost = r.on and throttle > 0.3 and v < r.top - 4 and not r.stopping
 	-- the drop: it stops by itself when you don't
 	local left = dropD - d
-	if r.on and left < v * v / 84 + 14 and left > -60 then
+	if r.on and left < v * v / 62 + 6 and left > -60 then -- (measured: 68 mph takes 137 studs)
 		r.stopping = true
 	elseif r.stopping and math.abs(left) > 24 and v < 3 then
 		r.stopping = false -- (stopped short of it: on you go)
@@ -265,7 +265,7 @@ local lit: { any } = {}
 
 local function touchDrive(): any
 	local g = player.PlayerGui:FindFirstChild("TouchDrive")
-	return g and g:FindFirstChild("Drive")
+	return g and g:FindFirstChild("Drive", true)
 end
 
 local function teach(what: string?)
@@ -372,7 +372,7 @@ end
 ---------------------------------------------------------------------
 -- Begin, every frame, end
 ---------------------------------------------------------------------
-local function finish()
+local function finish(delivered: boolean?)
 	local r = run
 	if not r then
 		return
@@ -383,6 +383,18 @@ local function finish()
 	end
 	run = nil
 	Driving.guide, Driving.cutMph, Driving.onPaid = nil, nil, nil
+	if delivered then
+		-- (the pay lands on a car that stands still, also with a thumb still on GAS)
+		local function hold(_s: any, _dt: number, _t: number, _b: number, steer: number): (number, number, number, boolean)
+			return 0, 0, steer, true
+		end
+		Driving.guide = hold
+		task.delay(1.4, function()
+			if Driving.guide == hold then
+				Driving.guide = nil
+			end
+		end)
+	end
 	Driving.timeK, Traffic.timeK = 1, 1
 	if r.state then
 		r.state.guideBoost = false
@@ -528,7 +540,7 @@ local function drive(dt: number)
 		local p = r.pair
 		if p and r.pairs == 2 and math.abs(r.lat) < 4 and p.d - r.d < 21 and p.d - r.d > -7 then
 			slow = 0.34
-		elseif r.slow and not r.steered and not r.slow.honked and r.slow.d - r.d < 84 and r.slow.d > r.d then
+		elseif r.slow and not r.steered and not r.slow.honked and r.slow.d - r.d < 135 and r.slow.d > r.d then
 			slow = 0.45
 		end
 	end
@@ -552,7 +564,7 @@ local function drive(dt: number)
 	if open then
 		if not r.on then
 			what = "gas"
-		elseif left < 210 and left > 0 and r.v > 8 then
+		elseif left < 290 and left > 0 and r.v > 8 and not r.slow then
 			what = "brake"
 		elseif r.slow and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
 			what = "steer"
@@ -618,7 +630,7 @@ local away = 0 -- seconds a new player has driven somewhere else
 local function tick(dt: number)
 	local n = step()
 	if run and (n >= 4 or not Driving.isDriving()) then
-		finish()
+		finish(n == 4)
 	end
 	if n >= DONE then
 		return

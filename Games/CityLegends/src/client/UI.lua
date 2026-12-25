@@ -2168,11 +2168,11 @@ local pillFade = function(_moving: boolean) end -- (set with the pills, below)
 -- as they were when you stop (or leave the car). Other code may show / hide them meanwhile: that wish is kept for later.
 -- (24 Dec, the approved drawing: the four tiles, the money, the level, the goal's words, the map and the dial stay)
 -- (25 Dec) three lists now, one rule: CALM while the car moves; FIRST on a new player's first drive (client/Guide: only the
--- money, the dial and the buttons it teaches); ROOKIE below level 3 (what a beginner has no use for yet)
+-- money, the dial and the buttons it teaches); ROOKIE below level 6 (what a beginner has no use for yet)
 local CALM = { RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true } -- (found anywhere in the HUD)
-local FIRST = { SideButtons = true, TopBars = true, FuelGauge = true, Keys = true, RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
-local ROOKIE = { RewardsPill = true, DailyCard = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
-local ROOKIE_LEVEL = 3
+local FIRST = { SideButtons = true, TopBars = true, Level = true, FuelGauge = true, Keys = true, RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
+local ROOKIE = { RewardsPill = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
+local ROOKIE_LEVEL = 6 -- (the first drive alone gives two or three levels)
 local calmOn, rookie = false, false
 UI.firstDrive = false
 local held: { [GuiObject]: boolean } = {} -- hidden by these lists: what the rest of the game wants it to be

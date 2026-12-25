@@ -706,12 +706,12 @@ function MenuPages.language(M: any, after: () -> ())
 		local b = Pack.card(Pack.LOOK.blue or Pack.LOOK.grey, place, "TextButton")
 		b.Name = choice[1]
 		b.Parent = win.page
-		local small = text(choice[3], q(30, 15), q(7, 3.6), { Name = "Ask", TextColor3 = SOFT, TextWrapped = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.24), Size = UDim2.new(1, -q(40, 20), 0, q(48, 26)), ZIndex = 4 })
+		local small = text(choice[3], q(32, 16), q(7, 3.6), { Name = "Ask", TextWrapped = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.2), Size = UDim2.new(1, -q(40, 20), 0, q(48, 26)), ZIndex = 4 })
 		small:SetAttribute("NoLang", true)
 		small.Parent = b
-		local big = text(choice[2], q(104, 50), q(20, 10), { Name = "Title", TextWrapped = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.56), Size = UDim2.new(1, -q(40, 20), 0.5, 0), ZIndex = 4 })
-		big:SetAttribute("NoLang", true)
-		big.Parent = b
+		-- (the language itself is the button: the same green as DRIVE on the next page)
+		local _, set = plate(b, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.new(1, -q(72, 36), 0.5, 0) }, q(76, 38))
+		set(choice[2], "go")
 		M.focus(b, function()
 			if done then
 				return

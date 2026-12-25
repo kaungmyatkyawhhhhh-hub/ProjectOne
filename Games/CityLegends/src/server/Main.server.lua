@@ -1172,7 +1172,7 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	end
 	amount = math.min(amount, math.max(amount * 0.1, CUT_HOUR - hour.paid))
 	hour.paid += amount
-	local xpBase = amount -- (XP from the cut itself: the passes multiply cash only)
+	local xpBase = if first then amount / FirstDrive.CUT_PAY else amount -- (XP from the cut itself: the passes multiply cash only)
 	amount = math.floor(amount * Store.earnMult(player, "cut")) -- (2x Cash, VIP, Premium)
 	PlayerData.addCash(player, amount, "Gameplay", "Cut-up")
 

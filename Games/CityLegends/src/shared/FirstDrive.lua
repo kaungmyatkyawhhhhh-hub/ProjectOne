@@ -13,7 +13,7 @@ local FirstDrive = {}
 FirstDrive.LANE = 10.2 -- studs from the middle lane's middle to its neighbours'
 FirstDrive.DROP = "Golden Valley Villa"
 FirstDrive.CUT_MPH = 15 -- a close pass counts from here in the first drive (the game's own limit is 55)
-FirstDrive.CUT_PAY = 3 -- and pays this many times as much
+FirstDrive.CUT_PAY = 5 -- and pays this many times as much
 FirstDrive.CUTS = 12 -- only this many passes get the lower limit and the extra pay
 FirstDrive.DIST = 908 -- the parcel pays for this many studs at most
 
