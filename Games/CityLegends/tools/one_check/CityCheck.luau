@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "9"
+Check.VERSION = "10"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -556,10 +556,12 @@ function Check.Full(block, ask, data, player: Player, wait)
 		local r = ask(60, "crate", "$" .. string.gsub(tostring(price), "(%d)(%d%d%d)$", "%1,%2")) -- (never "1x": one of those costs Robux)
 		for _, f in r.faults do b.fail(f) end
 		local spent = cash - data().Cash
-		b.want(spent == price or (spent > 0 and spent < price), string.format("a $%d crate took $%d", price, spent))
-		b.want(#data().Crates.Pending == had + 1, "no car waits at the airport after the crate")
+		-- (a new car waits at the airport; a car he already has pays 30% back instead)
+		local waits = #data().Crates.Pending == had + 1
+		b.want(if waits then spent == price else spent <= price, string.format("a $%d crate took $%d", price, spent))
+		b.want(waits or spent < price, "no car waits at the airport after the crate, and no money came back for a double")
 		b.want(data().Crates.Unseen == nil, "the crate still counts as not seen: it would open again")
-		b.note("1 Basic crate, " .. tostring(r.car))
+		b.note(if waits then "1 Basic crate, a new car waits" else "1 Basic crate, a double: $" .. (price - spent) .. " back")
 	end)
 	block("chauffeur", 30, function(b)
 		ask(12, "onFoot")
