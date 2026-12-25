@@ -1450,6 +1450,14 @@ M.out = outOfMenu
 M.openMap = openWorldMap
 M.openSettings = openSettings
 M.openClaim = openClaim
+-- (25 Dec) the language page: kept with the settings, like the row in Settings > Language
+M.setLanguage = function(code: string)
+	if api then
+		api.settings.Lang = code
+		api.saveSettings()
+	end
+	Strings.setLang(code)
+end
 M.openGoals = function()
 	if api then
 		api.openGoals()
@@ -1683,8 +1691,18 @@ function MainMenu.open(start: boolean?)
 			task.wait(1)
 		end
 	end)
-	-- a new player: straight to the pick
-	if not claimed() and startMode then
+	-- the language first, once (a player who never chose one), then a new player's car
+	if startMode and api and api.settings.Lang == nil then
+		task.defer(function()
+			MenuPages.language(M, function()
+				if not claimed() then
+					openClaim()
+				else
+					closeWindow()
+				end
+			end)
+		end)
+	elseif not claimed() and startMode then
 		task.defer(openClaim)
 	end
 end

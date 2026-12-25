@@ -820,6 +820,12 @@ local T: { [string]: { any } } = {
 	["nm.inMinutes"] = { "%d min", "%d မိနစ်", true },
 	["care.worthNow"] = { "Worth %s now", "ယခု တန်ဖိုး %s", true },
 	["act.stillOn"] = { "The delivery goes on: follow the arrow", "ပို့ဆောင်ရေး ဆက်ရှိသည်: မြှားအတိုင်း မောင်းပါ", true },
+	-- (25 Dec) the first minute: client/Guide and the two pages before it
+	["first.language"] = { "LANGUAGE", "ဘာသာစကား" },
+	["first.pick"] = { "PICK YOUR FIRST CAR", "ပထမဆုံးကား ရွေးပါ" },
+	["first.gas"] = { "HOLD GAS", "လီဗာ ဖိထားပါ", true },
+	["first.steer"] = { "STEER", "ကွေ့ပါ", true },
+	["first.thread"] = { "THREAD THE NEEDLE", "ကားနှစ်စီးကြား ဖြတ်ပြီး", true },
 	-- (end of the 24 Dec words)
 }
 

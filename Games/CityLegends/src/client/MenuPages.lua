@@ -10,7 +10,8 @@
 	               its vehicle. The server decides (server/Jobs.lua); JobsClient gives the state and the calls
 	  houses       your house, the blueprints, the house settings, Legends Realty
 	  leaderboard  the J key's board
-	  claim        the pick of 3: a new player's first car, or the Starter Pack's car
+	  claim        the pick of 3: the Starter Pack's car, and firstCar: a new player's first car (one tap, no numbers)
+	  language     မြန်မာ / English: the first thing after the loading screen, once (25 Dec)
 ]]
 
 local Players = game:GetService("Players")
@@ -688,9 +689,108 @@ MenuPages.STARTER_ART = {
 	toyoka_ae86 = "rbxassetid://87894453944545",
 }
 
+-- (owner, 25 Dec: "when they first join game ... option for like language, Myanmar or English ... right after the loading
+-- screen ... tell them that they can change language back in the settings later") Two big cards, one tap, no way round it.
+-- Both languages stand on it, so nothing here is translated (NoLang). after(): what comes next
+function MenuPages.language(M: any, after: () -> ())
+	local win = M.window("LANGUAGE", function() end) -- (Backspace / B does nothing: it wants an answer)
+	if win.x then
+		win.x.Visible = false
+	end
+	local gap, foot = q(28, 14), q(120, 62)
+	local done = false
+	for i, choice in { { "my", "မြန်မာ", "ဘာသာစကား ရွေးပါ" }, { "en", "English", "Choose your language" } } do
+		local place = cell(i, 2, 1, gap)
+		place.Size += UDim2.fromOffset(0, -foot)
+		local b = Pack.card(Pack.LOOK.blue or Pack.LOOK.grey, place, "TextButton")
+		b.Name = choice[1]
+		b.Parent = win.page
+		local small = text(choice[3], q(30, 15), q(7, 3.6), { Name = "Ask", TextColor3 = SOFT, TextWrapped = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.24), Size = UDim2.new(1, -q(40, 20), 0, q(48, 26)), ZIndex = 4 })
+		small:SetAttribute("NoLang", true)
+		small.Parent = b
+		local big = text(choice[2], q(104, 50), q(20, 10), { Name = "Title", TextWrapped = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.56), Size = UDim2.new(1, -q(40, 20), 0.5, 0), ZIndex = 4 })
+		big:SetAttribute("NoLang", true)
+		big.Parent = b
+		M.focus(b, function()
+			if done then
+				return
+			end
+			done = true
+			Pack.hop(b)
+			Audio.ui("Confirm")
+			M.setLanguage(choice[1])
+			task.delay(0.22, after)
+		end)
+	end
+	for i, words in { "ဆက်တင်ထဲမှာ အချိန်မရွေး ပြန်ပြောင်းနိုင်ပါတယ်", "You can change this later in Settings" } do
+		local t = text(words, q(27, 14), q(6, 3.4), { Name = "Later", TextWrapped = false, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new((i - 1) / 2, (i - 1) * gap / 2, 1, -q(26, 14)), Size = UDim2.new(0.5, -gap / 2, 0, q(44, 24)), ZIndex = 4 })
+		t:SetAttribute("NoLang", true)
+		t.Parent = win.page
+	end
+	M.enterCards(win.page)
+end
+
+-- (25 Dec, owner: "remove anything confusing, overwhelming or unnecessarily complicated for new players") a new player's
+-- first car: three pictures, a name, a few words. One tap = it is yours and you sit in it
+function MenuPages.firstCar(M: any)
+	local win = M.window("PICK YOUR FIRST CAR", function() end)
+	if win.x then
+		win.x.Visible = false
+	end
+	local gap = q(20, 10)
+	local busy = false
+	for k, choice in Config.Menu.StarterChoices do
+		local useFallback = choice.fallback ~= nil and not Cars.forSale(choice.id)
+		local carId = if useFallback then choice.fallback :: string else choice.id
+		local spec = Cars.ById[carId]
+		if not spec then
+			continue
+		end
+		local b = Pack.card(Pack.LOOK.grey, cell(k, #Config.Menu.StarterChoices, 1, gap), "TextButton")
+		b.Name = carId
+		b.Parent = win.page
+		local name = line(b, spec.Name, q(26, 12), q(38, 19), nil, { Name = "Title", TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.None, Size = UDim2.new(1, -q(40, 20), 0, q(48, 25)) })
+		Pack.fit(name, name.TextSize, 9)
+		local kit = module("MarketKit")
+		local box = { Name = "Car", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.new(1, -q(12, 6), 0, q(300, 128)), Parent = b }
+		local photo = kit and kit.photo(carId, nil, box)
+		if photo then
+			Pack.float(photo, q(8, 4))
+		elseif MenuPages.STARTER_ART[carId] then
+			box.BackgroundTransparency, box.Image, box.ScaleType = 1, MenuPages.STARTER_ART[carId], Enum.ScaleType.Fit
+			new("ImageLabel", box)
+		end
+		local feel = line(b, if useFallback then choice.fallbackFeel or choice.feel else choice.feel, 0, q(26, 14), SOFT, { Name = "Feel", TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(20, 10), 1, -q(112, 58)), Size = UDim2.new(1, -q(40, 20), 0, q(36, 20)) })
+		Pack.fit(feel, feel.TextSize, 9)
+		local _, set = plate(b, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(22, 11)), Size = UDim2.new(1, -q(44, 22), 0, q(80, 42)) }, q(38, 20))
+		set("DRIVE", "green")
+		M.focus(b, function()
+			if busy then
+				return
+			end
+			busy = true
+			Pack.hop(b)
+			set("ONE MOMENT...", "off")
+			local result = M.claimCar(carId)
+			if result.ok then
+				M.close()
+				M.drive(carId)
+			elseif win.frame.Parent then
+				busy = false
+				set("DRIVE", "green")
+				UI.toast(result.message or "Try again")
+			end
+		end)
+	end
+	M.enterCards(win.page)
+end
+
 function MenuPages.claim(M: any)
 	local pack = player:GetAttribute("StarterPick") == true
 	if M.claimed() and not pack then
+		return
+	elseif not pack then
+		MenuPages.firstCar(M)
 		return
 	end
 	local owned: { [string]: boolean } = {}
