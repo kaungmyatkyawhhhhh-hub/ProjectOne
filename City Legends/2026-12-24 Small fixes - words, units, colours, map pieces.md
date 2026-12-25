@@ -29,7 +29,7 @@ Speeds and 0-60 / 0-100 times follow the player's unit everywhere (`UI.speedText
 
 ## Chat window over the left buttons
 The owner switched the place to Roblox's new chat (live in 2833). **That alone did not help:** the new window opens in the same corner, over CARS, JOBS, SHOP and the cash, and takes their taps. Measured 26 Dec in Play: a click on JOBS with the chat open did nothing. On PC the chat even starts open.
-Fixed in `client/Main` (saved in 2837):
+Fixed in `client/Main` (live in 2837):
 - **Phone:** the window opens in the empty space under the buttons (`VerticalAlignment = Center`), between the cash and the steering. JOBS opens with the chat open.
 - **PC:** the chat starts closed; its icon or `/` opens it. Open, it still lies over CARS, JOBS and most of SHOP; MENU stays free. A full fix = the four buttons in a row like on the phone, which changes the approved drawing: the owner's choice.
 - **Both:** the chat is away while a menu or window is open.
