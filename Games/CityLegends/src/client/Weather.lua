@@ -23,9 +23,12 @@
 ]]
 
 local Lighting = game:GetService("Lighting")
+local MaterialService = game:GetService("MaterialService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
@@ -236,12 +239,72 @@ local function collectSurfaces()
 	end
 end
 
+-- (26 Dec 2026) the 1:1 Yangon map: its roads are big meshes that stream in, so each one is dressed when it arrives.
+-- Asphalt takes the wet twin of its own material (MaterialService.YgnRoadAsphaltWet, tools/road_surface/wet_asphalt.py)
+-- once the rain has settled and darkens with it; concrete streets, pavements and kerbs only darken.
+local WET_FROM = 0.35
+local DAMP = { YgnRoadAsphalt = 0.42, YgnPavementFine = 0.24, YgnKerb = 0.2, YgnRoadConcreteSA = 0.3 } -- how much darker when soaked
+local dressed: { [BasePart]: { color: Color3, sa: SurfaceAppearance?, saColor: Color3?, k: number, variant: string } } = {}
+local watching = false
+
+local function dress(p: BasePart, q: number)
+	local d = dressed[p]
+	if not d then
+		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+		local k = DAMP[p.MaterialVariant] or (if sa then DAMP.YgnRoadConcreteSA else nil)
+		if not k then
+			return
+		end
+		d = { color = p.Color, sa = sa, saColor = if sa then sa.Color else nil, k = k, variant = p.MaterialVariant }
+		dressed[p] = d
+	end
+	local dark = 1 - d.k * q
+	local sa, c = d.sa, d.saColor
+	if sa and c then
+		sa.Color = Color3.new(c.R * dark, c.G * dark, c.B * dark)
+	else
+		p.Color = Color3.new(d.color.R * dark, d.color.G * dark, d.color.B * dark)
+	end
+	if d.variant == "YgnRoadAsphalt" then
+		p.MaterialVariant = if q >= WET_FROM and MaterialService:FindFirstChild("YgnRoadAsphaltWet") then "YgnRoadAsphaltWet" else d.variant
+	end
+end
+
+local function applyYangon(q: number)
+	local map = Config.mapRoot()
+	local roads = map and map:FindFirstChild("Roads")
+	local meshes = roads and roads:FindFirstChild("Meshes")
+	if not meshes then
+		return
+	end
+	if not watching then
+		watching = true
+		meshes.DescendantAdded:Connect(function(p)
+			if appliedWet > 0 and p:IsA("BasePart") then
+				task.defer(dress, p, appliedWet) -- (deferred: its SurfaceAppearance comes just after it)
+			end
+		end)
+		meshes.DescendantRemoving:Connect(function(p)
+			dressed[p :: any] = nil
+		end)
+	end
+	for _, p in meshes:GetDescendants() do
+		if p:IsA("BasePart") then
+			dress(p, q)
+		end
+	end
+end
+
 local function applyRoads(level: number)
 	local q = math.floor(level * 10 + 0.5) / 10
 	if q == appliedWet then
 		return
 	end
+	local first = appliedWet < 0
 	appliedWet = q
+	if q > 0 or not first then
+		applyYangon(q)
+	end
 	if not collected then
 		collectSurfaces()
 	end
