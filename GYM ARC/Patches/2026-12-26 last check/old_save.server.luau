@@ -1,6 +1,6 @@
 -- An old player's save, for the last check. Temporary data only: it refuses a real save.
 -- BEFORE Play, in Edit: FreshPlayer, TestHallOfFame, TestQuiet = true; TestStars = 2; TestDataVersion = 0.
---   (the game then loads it through its own path: stars, best alter 15 -> Growth Spurt 17, save version 0 -> 3)
+--   (the game then loads it through its own path: stars, alters -> Legend, Growth Spurt 25 (rules of 25 Dec), save version 0 -> 3)
 --   Clear the four Test ones in Edit right after Play starts.
 -- THEN plant this as a Script in the Server's ServerScriptService (it shares the game's modules; gone after Stop).
 -- It adds what the load path can't make: skins, a saved gift, the limited copies. It writes no DataStore.
@@ -31,9 +31,9 @@ local function check()
 	local d = PlayerData.Get(player)
 	local want = {
 		{ "save version 3", d.dataVersion == 3 },
-		{ "2 stars", type(d.fame) == "table" and d.fame.stars == 2 },
-		{ "Growth Spurt 17", d.growthSpurts == 17 },
-		{ "2 legacy picks waiting", type(d.runCards.legacyPicks) == "table" and #d.runCards.legacyPicks == 2 },
+		{ "2 earned stars kept (4 shown)", type(d.fame) == "table" and d.fame.baseStars == 2 },
+		{ "Growth Spurt 25 (a Legend)", d.growthSpurts == 25 },
+		{ "waiting picks paid in coins", type(d.runCards) == "table" and d.runCards.sunset == true },
 		{ "skin Zombie", Alters.OwnsVariant(d, "Zombie") },
 		{ "skin Inferno", Alters.OwnsVariant(d, "Inferno") },
 		{ "skin Frost Titan", Alters.OwnsVariant(d, "FrostTitan") },
@@ -41,7 +41,7 @@ local function check()
 		{ "North Star copy 7", type(d.limiteds) == "table" and type(d.limiteds.NorthStar) == "table" and d.limiteds.NorthStar.serial == 7 },
 		{ "Gauntlets copy 7", type(d.limiteds) == "table" and type(d.limiteds.NorthStarGauntlets) == "table" and d.limiteds.NorthStarGauntlets.serial == 7 },
 		{ "North Star aura owned", type(d.auras.owned) == "table" and d.auras.owned.NorthStar ~= nil },
-		{ "50,000 coins or more", (d.coins or 0) >= 50000 },
+		{ "475,000 coins or more", (d.coins or 0) >= 475000 },
 	}
 	for _, w in want do print("[OLD SAVE]", if w[2] then "PASS" else "FAIL", w[1]) end
 end
