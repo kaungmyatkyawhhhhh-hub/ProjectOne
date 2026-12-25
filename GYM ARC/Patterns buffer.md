@@ -266,3 +266,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | onboarding | called buttons dead and shapes broken when my tool was wrong (Roblox's own window lay in front, it is not in screenshots; shapes asked for by number always fail) | before a FAIL, run the same question on something known good and something known bad
 - 25 Dec | onboarding | measured speed twice with nobody in the picture | look at the picture first, then measure, in short mixed turns
 - 25 Dec | lifting | said "the camera goes inside from size 13" after one Play; two more Plays gave 0 of 9 | a fault seen in one Play gets a second Play before its cause is written down
+- 25 Dec | gui-modern | took the Studio lock 7 seconds before another session, re-read it and missed that its line was on top; clicked in its Play | after the re-read, the FIRST Holder line must be mine, else stop
+- 25 Dec | gui-modern | a shared window helper set the middle once; one window put itself back on its corner later and grew off the screen | a helper that depends on a value checks it each time it runs
+- 25 Dec | gui-modern | the test for a big PC screen showed a window off the edge that a real PC would not have: half of the code read the emulated size, half the real one | before calling a size fault, check that window and screen use the same size

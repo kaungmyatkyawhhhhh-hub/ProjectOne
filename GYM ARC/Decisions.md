@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026 (v4998): skin cards show the real skin (gui-modern)
+- **Decision:** the Shop cards and pages of Inferno, Frostbite and Black Marble show the player's own character wearing the skin, clothes on. Until it has loaded, the skin's round badge (flame, snowflake, gem) stands there.
+- **Reason:** the old pictures showed bare legs and a look nobody gets any more; a risk for the account and not honest.
+- **Where:** `IconMenus.Shop.Skin`, called by `GlowStore.picture`; the three old ids are out of `StoreClient.SKIN_CARD`. Off switch: `IconLive`.
+- **Checked:** Play on temporary data, PC and phone; an independent checker looked at the pictures.
+- **Don't:** put the old ids back, or upload a picture of a body for a skin card.
+
 ## 25 Dec 2026 (v4945): new shop pages, one road, small menu faults (gui-modern)
 - **Decision:** the Shop's BEST, BOOSTS and PACKS pages and one YOUR ROAD (Star Track inside it) go in before the publish. No star or Hall goal before spurt 25, unless the player already has stars.
 - **Reason:** owner, 25 Dec: "Bruhh, do all those before publish", and "Yes, build it" to one road.
