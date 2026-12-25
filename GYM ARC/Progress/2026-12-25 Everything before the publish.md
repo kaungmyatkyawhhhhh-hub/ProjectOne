@@ -15,7 +15,8 @@ tags: [gym-arc, plan]
 | 3 | menus | Three shop pages, one road (Star Track into it), StoreClient buys through `OfferLog.Buy`. Then the small menu faults (list below). |
 | 4 | auras | Frost Titan keeps his ice after a respawn. |
 | 5 | lifting | North Star stand boards in steel and gold; an NPC between camera and lifter; PR ATTEMPT never lighter than Heavy. |
-| 6 | bodies | Hall of Fame statues in the dark outfit; skins load ahead; respawn faults (list "Bodies, clothes and skins"). The new bodies: only after the owner's own yes to the upload. |
+| 6 | bodies | Hall of Fame statues in the dark outfit; skins load ahead; respawn faults (list "Bodies, clothes and skins"). Then body v19: upload in small steps, test, swap behind one switch. |
+| 6b | auras | Skins Inferno, Frostbite, Black Marble on the new bodies, one switch each. |
 | 7 | onboarding | Full last check, FreshPlayer off as the very last save, READY with the number. |
 
 Waiting for the lock is no reason to wait with work: prepare and test offline first, so each Studio turn is short.
@@ -24,7 +25,7 @@ Waiting for the lock is no reason to wait with work: prepare and test offline fi
 Tiny words (Christmas Pass, boss card, Trainers, Your Road: 12 px or more on the smallest phone); names of locked plates run together; talking bubble over the growth card; music menu over the top right buttons; FLAT BENCH card over the bar and hands; top tiles look tappable while a window is open; calendar's Frost Titan card shows a trophy; GYM MEAL text under the x1 button; empty box above "50%" in Physique; the orange "You can afford" bar hidden behind the Gym Buddy card; WRESTLE looks switched off; VIP daily gift gives no message; no stars, Star Track or Hall goal before spurt 25 (old players with stars keep them); the HALL OF FAME stop after spurt 25; calendar ends 7 Jan.
 
 ## Still only with the owner's own yes
-- Uploading the new body meshes and the new skins (Inferno, Frostbite, Black Marble), from any account. Without the upload they can't be in the game.
+- ~~Uploading the new bodies and the three new skins~~ **Owner, 25 Dec: "Yes, upload them"** (for this version). Only these files. Shapes first, one stage, wait for the approval, then small batches; skins after that. No renders of bodies. A rejection or a warning stops all uploads.
 - Absolute Zero: a picture first. It goes on sale around 9 Jan, after North Star is gone.
 - Prices and sales on the website, and the publish itself.
 
