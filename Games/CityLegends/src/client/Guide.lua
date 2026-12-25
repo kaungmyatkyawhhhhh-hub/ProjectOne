@@ -217,7 +217,7 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 	s.guideBoost = r.on and throttle > 0.3 and v < r.top - 4 and not r.stopping
 	-- the drop: it stops by itself when you don't
 	local left = dropD - d
-	if r.on and left < v * v / 62 + 6 and left > -60 then -- (measured: 68 mph takes 137 studs)
+	if r.on and v > 3 and left < v * v / 62 + 6 and left > -60 then -- (measured: 68 mph takes 137 studs)
 		r.stopping = true
 	elseif r.stopping and math.abs(left) > 24 and v < 3 then
 		r.stopping = false -- (stopped short of it: on you go)
@@ -230,6 +230,11 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 		else
 			brake, hand = 0, true
 		end
+	elseif r.on and brake > 0.3 and not r.slow and left > 0 and left < 320 then
+		-- (26 Dec) your own BRAKE at the drop: just as hard as it takes to stop on it, however early you press
+		s.guideBoost = false
+		throttle = if v < 14 then 0.35 else 0
+		brake = if v < 14 then 0 else math.clamp(v * v / 62 / math.max(left - 8, 4), 0.25, 1)
 	elseif r.on then
 		throttle = math.min(throttle, math.clamp((r.top - v) / 5, 0.12, 1))
 	end
@@ -600,7 +605,7 @@ local function drive(dt: number)
 	if open then
 		if not r.on then
 			what = "gas"
-		elseif left < 290 and left > 0 and r.v > 8 and not r.slow then
+		elseif left < 290 and left > 0 and not r.slow and (r.v > 20 or (r.braking and r.v > 3)) then
 			what = "brake"
 		elseif r.slow and not before and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
 			what = "steer"
@@ -608,10 +613,11 @@ local function drive(dt: number)
 			what = "gas"
 		end
 	end
+	r.braking = what == "brake"
 	teach(what)
 	breathe()
 	-- stuck, off the road or the wrong way for 3.5 s: back in the lane
-	if open and r.on and not r.stopping and ((r.gas > 0.3 and math.abs(r.v) < 4) or math.abs(r.lat) > 19 or r.along < -0.2) then
+	if open and r.on and (left < -36 or not r.stopping and ((r.gas > 0.3 and math.abs(r.v) < 4) or math.abs(r.lat) > 19 or r.along < -0.2)) then
 		r.off += dt
 		if r.off > 3.5 then
 			r.off = 0
