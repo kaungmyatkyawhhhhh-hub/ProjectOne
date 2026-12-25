@@ -13,10 +13,10 @@ If this page and a part's own README disagree, this page counts.
 | `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
 | `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
 | `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
-| `order_edits.luau` | 26 small edits, the last 8 from the first Plays (below): the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
+| `order_edits.luau` | 27 small edits, the last 9 from the first Plays and the fresh review (below): the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
 | `all_in_one.luau`, `gen_all.py` | **The way it goes in (26 Dec): all six parts in one go.** `python gen_all.py <folder>` makes the pieces to paste; `shared.FMrun("dry" / "apply" / "undo")`, all or nothing. Also changes the child `Round2` where a script has one |
 | `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. Not used: `all_in_one.luau` did it |
-| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 30 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
+| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 52 and 31 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
 ## The steps
 | Step | The child | Starts it | Goes on when |
@@ -28,7 +28,7 @@ If this page and a part's own README disagree, this page counts.
 | Race | 8 reps | `FirstNed.Start` (server), then `FirstRace.Start(bench)` | money's server counted 8 reps |
 | Walk (only when no bench beside is free) | arrow to the real Ned, F = he loses | as today, with the old win card | the win |
 | Coins | coins fly in | `FX.NedLoses` into the real counter (`UIBus.CoinPill`), with the coins money really paid | counted (7 s at most) |
-| Shop | one card: the POWER BAR | `First.Card` | bought, two reps, or 30 s |
+| Shop | one card: the POWER BAR | `First.Card` | bought, two reps (taps count after 6 s), or 30 s. Then the child stands up |
 
 Walks off: the step stays. Leaves the game: comes back at the same step. **Never the shop before Ned's coins:** a new player owns 0 coins (the 1,000 we saw is the group gift), so without Ned's 1,000 the POWER BAR can't be paid.
 **An old save never gets the new start**, also one that never grew but has lifted (26 Dec, the coordinator's rule: for old saves only the body size changes). Before, it would have gotten the 10-rep bar.
@@ -62,6 +62,19 @@ Walks off: the step stays. Leaves the game: comes back at the same step. **Never
 | A second green button (TAP TO GROW) under GROW!, the old rep card, the NEW banner over the POWER BAR | away in the first minute; the banner waits 8 s more after it |
 | Gym-goers in front of the camera, one inside the growth, your trainer in it too | they fade for this child only (`NpcLookClient`, `TrainerCameraFade`) |
 | A gym-goer could take the bench beside the child | he doesn't while a child within 12 studs is in the first minute (`GymGoerService`) |
+
+## What the fresh review changed (26 Dec)
+| Seen | Now |
+|---|---|
+| After BUY the LIFT button was gone and the whole old lift screen came up at once | the server ends it with the child standing (`Core`, Done) |
+| Then nothing said what to do next: the tutorial counts as done at that point | the old hint "Tap the bar to train BACK!" also runs at growth 1, only for the new start (`IconMenus/Calm`). Bar, GO, next machine: played by hand |
+| No free bench beside: back on a bench there was only STOP | LIFT is there in the Walk step too |
+| The card could be tapped away after 3 s | 6 s |
+| GROW! could be pressed by a leftover tap | it ignores taps for 1 s |
+| The North Star stand's Robux price stood behind the growth | its screens are off during the growth |
+| Ned's defeat came after the card | he stands beaten 0.8 s after the win, the card waits for it |
+
+**Left for later (small):** "10 LB" of hidden dumbbells floats in the growth picture (every growth, old); TRAIN key flashes 0.2 s before the growth; the first view shows the child's face upside down.
 
 **Decided:** next to a bench in the shop step both E TRAIN and the card are there: the card closes by itself after two reps, so neither is a trap. Joining again after GROW! was missed: GROW! waits at the start spot.
 

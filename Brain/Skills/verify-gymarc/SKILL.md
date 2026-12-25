@@ -33,6 +33,8 @@ Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bod
 ## Lessons
 - **Play runs the EDITOR's text of a script that is open in Studio.** After a `.Source =` write also `ScriptEditorService:UpdateSourceAsync` for open documents, and compare `GetEditorSource` with `Source`. A whole "switched off" run was worthless because two scripts still ran their old text.
 - All PASS, and the first look still found 9 weak moments (far camera, Ned outside the picture, bald faces). After a new scene: look first, then write each thing you saw as a check that FAILs, then repair.
+- **`screen_capture` leaves out everything drawn AlwaysOnTop** (tilted windows = PlayerGui.MenuPlate, NPC keys, EXP). A blurred empty picture is no dead screen: read the gui and click it. Raw x/y clicks count y from under Roblox's top bar (picture y, unscaled, minus 58).
+- A scene that ends is not the end: look at the 15 seconds after it too. "What does the child do now?"
 - The Studio window can be much wider than a phone. Judge the picture by the middle 16:9.
 - The runner must not "reset" (get the player off a machine) while a scripted start runs.
 - An empty screen passes every overlap check: first prove that the thing you measure is there. A silent SKIP is not a PASS. A sheet says what it measured, not what sounds good ("pay" was only EXP). The author caught 9 of 9 of his own planted faults; a second checker's first 5 all got through. So let somebody else plant the faults.
