@@ -12,8 +12,8 @@ return {
 	Enabled = true,
 	Packs = {
 		{ key = "skyfreight", count = 1, id = 3751847933 },
-		{ key = "skyfreight3", count = 3, id = 0 },
-		{ key = "skyfreight10", count = 10, id = 0 },
+		{ key = "skyfreight3", count = 3, id = 3751855264 },
+		{ key = "skyfreight10", count = 10, id = 3751855280 },
 	},
 	NoDoubles = true,
 	odds = { Epic = 58, Legendary = 32, Mythic = 7, Hypercar = 3 },

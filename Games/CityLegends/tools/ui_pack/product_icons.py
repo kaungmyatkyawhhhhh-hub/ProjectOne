@@ -19,6 +19,7 @@ ITEMS = { # key: (photo, light behind it, how much of the circle it fills, a wor
     'garage': (G + 'garage_space.png', BLUE, 1.0, None),
     'cash2x': (S + 'cash2x.png', GREEN, 1.04, None), 'doublepay': (S + 'doublepay.png', BLUE, .98, None), 'vip': (S + 'vip.png', GOLD, 1.06, None),
     'sky': ('tools/market/crates_sheet.png', ORANGE, 1.04, None),
+    'sky3': ('tools/market/crates_sheet.png', ORANGE, .94, '3x'), 'sky10': ('tools/market/crates_sheet.png', ORANGE, .94, '10x'),
     'gift_cash2x': (S + 'cash2x.png', GREEN, .94, 'GIFT'), 'gift_doublepay': (S + 'doublepay.png', BLUE, .74, 'GIFT'), 'gift_vip': (S + 'vip.png', GOLD, .94, 'GIFT'),
 }
 
@@ -35,7 +36,7 @@ def ground(c):
 os.makedirs(OUT, exist_ok=True)
 for key, (src, c, fill, word) in ITEMS.items():
     im = Image.open(src).convert('RGBA')
-    if key == 'sky':
+    if key.startswith('sky'):
         im = im.crop((0, 336, 512, 668)) # (its place on the sheet: crate_art.AT)
     im = im.crop(im.getbbox())
     k = (N - 26) * fill / math.hypot(*im.size)
@@ -47,13 +48,13 @@ for key, (src, c, fill, word) in ITEMS.items():
     bg.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
     bg.alpha_composite(im, at)
     if word:
-        f = ImageFont.truetype('C:/Windows/Fonts/bahnschrift.ttf', 82)
+        f = ImageFont.truetype('C:/Windows/Fonts/bahnschrift.ttf', 118 if key.startswith('sky') else 82)
         f.set_variation_by_axes([700, 100])
         ImageDraw.Draw(bg).text((N / 2, N * .8), word, font=f, fill='white', anchor='mm', stroke_width=7, stroke_fill=(12, 15, 22))
     bg.convert('RGB').save(OUT + key + '.png')
 # a sheet, cut to the circle as Roblox shows them, big and small
 keys, W = list(ITEMS), 230
-sheet = Image.new('RGB', (W * 9, 2 * (W + 80)), (236, 238, 240))
+sheet = Image.new('RGB', (W * 9, 3 * (W + 80)), (236, 238, 240))
 m = Image.new('L', (N, N))
 ImageDraw.Draw(m).ellipse((0, 0, N - 1, N - 1), fill=255)
 for i, k in enumerate(keys):

@@ -270,9 +270,17 @@ return function(R, page, PHONE)
 	st.CrateShopUI = nil
 	st.CrateOpening = nil
 	st.Audio.whoosh = function() end
-	local crateState = { ok = true, cash = 24500000, pity = { Premium = { Legendary = 3 } }, waiting = {}, spot = Vector3.new(0, 0, 0) }
-	R.remote("CrateCall", function(what)
-		if what == "open" then crateState.unseen = { crate = "Premium", list = { { id = "nisun_gtr", r = "Epic", new = true }, { id = "toyoka_ae86", r = "Common", new = false, back = 33000 } } } return { ok = true, state = crateState } end
+	local crateState = { ok = true, cash = 24500000, pity = { Premium = { Legendary = 3 } }, waiting = {}, spot = Vector3.new(0, 0, 0), sky = { left = {}, full = { Epic = true } } }
+	crateState.pity.Skyfreight = { Legendary = 4, Hypercar = 31 }
+	for id, c in pairs(require("Cars").ById) do local r = c.Rarity if require("SkyfreightRules").odds[r] and c.Source == "Import" then crateState.sky.left[r] = crateState.sky.left[r] or {} table.insert(crateState.sky.left[r], id) end end
+	local ten = {}
+	for r, list in pairs(crateState.sky.left) do table.sort(list) for i = 1, math.min(3, #list) do ten[#ten + 1] = { id = list[i], r = r, new = i ~= 2, back = i == 2 and 1225000 or nil } end end
+	table.sort(ten, function(a, b) return a.id < b.id end)
+	while #ten > 10 do table.remove(ten) end
+	R.remote("CrateCall", function(what, a)
+		if what == "seen" then crateState.unseen = nil
+		elseif what == "open" and a.count == 10 then crateState.unseen = { crate = "Premium", list = ten } return { ok = true, state = crateState }
+		elseif what == "open" then crateState.unseen = { crate = "Premium", list = { { id = "nisun_gtr", r = "Epic", new = true }, { id = "toyoka_ae86", r = "Common", new = false, back = 33000 } } } return { ok = true, state = crateState } end
 		return crateState
 	end)
 	R.remote("CratePush") R.remote("NightPush")
@@ -289,6 +297,8 @@ return function(R, page, PHONE)
 	local K = require("MarketKit")
 	K.calm = function() return true end
 	word("ImportCrates", "$750,000").Activated:Fire() R.run(1) page("market_result")
+	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
+	word("ImportCrates", "$7,500,000").Activated:Fire() R.run(1) page("market_ten")
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
 	assert(not Crates.isOpen(), "the crates did not close")

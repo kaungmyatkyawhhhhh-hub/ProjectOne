@@ -434,7 +434,7 @@ for _, sz in ipairs(sizes) do
 		calm = true
 		press("3x")
 		run(1)
-		page(tag .. "five")
+		page(tag .. "three")
 		inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
 		run(1)
 		page(tag .. "crates_after")
