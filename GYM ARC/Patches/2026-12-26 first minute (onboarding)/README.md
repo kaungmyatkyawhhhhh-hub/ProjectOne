@@ -13,7 +13,7 @@ If this page and a part's own README disagree, this page counts.
 | `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
 | `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
 | `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
-| `order_edits.luau` | 12 small edits: Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; the first growth can't be tapped away in its first 4 s; no "You grew! Muscle tier" while the body stays the same |
+| `order_edits.luau` | 12 small edits: Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
 | `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. The first 10 edits fit v5027's live text (dry run, 26 Dec); the last two only fit copies (`test_fit.luau`) |
 | `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 29 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 

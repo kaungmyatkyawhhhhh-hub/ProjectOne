@@ -28,7 +28,15 @@ eq("old half, after the growth: shows", shows(nil, { growthSpurts = 1, meta = { 
 eq("older player: shows", shows(nil, { growthSpurts = 0, meta = { firstJoin = 50 } }, 100), true)
 eq("bodies' switch off: as today", shows(nil, { growthSpurts = 0, meta = { firstJoin = 200 } }, nil), true)
 -- the skip line
+local code = src[G]:match("\n(\t\tlocal skipAfter[^\n]*\n)") or ""
 local line = src[G]:match("if os%.clock%(%) %- startedAt[^\n]- skipped = true end")
-local function skips(first, t) local env = { os = { clock = function() return t end }, startedAt = 0, SKIP_AFTER = 1, hooks = { first = first } } return luau.load("local skipped = false " .. line .. " return skipped", { environment = env })() end
-eq("first growth, tap at 1.5 s", skips(true, 1.5), false) eq("tap at 3.2 s", skips(true, 3.2), false) eq("tap at 4.1 s", skips(true, 4.1), true) eq("later growths as today", skips(nil, 1.5), true)
-print(bad == 0 and "ALL OK, 9 checks" or bad .. " FAILED")
+-- the save is at `spurts` when the scene starts and one higher when the tap comes
+local function skips(first, t, spurts, since)
+	local save = { growthSpurts = spurts }
+	local env = { os = { clock = function() return t end }, startedAt = 0, SKIP_AFTER = 1, hooks = { first = first }, ClientData = { Get = function() return save end }, GrowthSpurts = { FirstGrowthSince = function() return since end },
+		grown = function() save.growthSpurts += 1 end }
+	return luau.load(code .. "grown() local skipped = false " .. line .. " return skipped", { environment = env })()
+end
+eq("first minute, tap at 1.5 s", skips(true, 1.5, 0, 100), false) eq("tap at 3.2 s", skips(true, 3.2, 0, 100), false) eq("tap at 4.1 s", skips(true, 4.1, 0, 100), true)
+eq("old half or old player, growth 1", skips(nil, 1.5, 0, 100), false) eq("growth 2 as today", skips(nil, 1.5, 1, 100), true) eq("bodies' switch off: as today", skips(nil, 1.5, 0, nil), true)
+print(bad == 0 and "ALL OK, 11 checks" or bad .. " FAILED")
