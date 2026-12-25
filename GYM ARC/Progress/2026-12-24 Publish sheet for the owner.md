@@ -67,6 +67,11 @@ Not in this table on purpose (changed 25 Dec): North Star stays 799 / 799 / 1,29
 | Elite Pre-Workout X5 | Pump Supplement x5 |
 | Stamina Supplement | Recovery Supplement |
 | Stamina Supplement x5 | Recovery Supplement x5 |
+| 3 Aura Rolls | 12 Aura Rolls |
+| 10 Aura Rolls | 40 Aura Rolls |
+| 50 Aura Rolls | 175 Aura Rolls |
+
+The prices of the aura packs stay 75 / 199 / 799. Change the three names and texts on the day you publish: the game gives the new number of rolls from the moment you publish. *(Only if the READY line says the money update is in.)*
 
 **C. Descriptions** (the text there now is not true for the new version)
 | Item | Paste this |
@@ -80,6 +85,10 @@ Not in this table on purpose (changed 25 Dec): North Star stays 799 / 799 / 1,29
 | Pump Supplement x5 | 5 Pump Supplements. Each: +30% rep speed for 30 minutes, Auto Rep too. |
 | Recovery Supplement | Full stamina now, then every rep costs 35% less stamina for 30 minutes. |
 | Recovery Supplement x5 | 5 Recovery Supplements. Each: full stamina now, then every rep costs 35% less stamina for 30 minutes. |
+| 12 Aura Rolls | 12 rolls in the AURA ROLL. The odds are shown in the game. |
+| 40 Aura Rolls | 40 rolls in the AURA ROLL. The odds are shown in the game. |
+| 175 Aura Rolls | 175 rolls in the AURA ROLL. The odds are shown in the game. |
+| VIP (a pass) | +25% coins, +10% EXP, a free trainer roll every day (where random items aren't allowed: 1 Gains Supplement every day), a gold VIP chat tag, the VIP tag and the Royal aura. |
 | North Star (Limited) | +100% EXP and 2X Coins while you wear it, plus STARLIGHT: every player near you gets +10% EXP. A Christmas aura. At most 100 will ever exist, each one numbered, never sold again after 27 Dec. |
 | North Star Gauntlets | Limited Christmas gauntlets: +50% Max Stamina, +35% Auto Rep Speed, Boosts +50% longer. At most 100 will ever exist, never sold again after 27 Dec. |
 | North Star Pack | North Star aura + North Star Gauntlets together (1,598 R$ apart). Takes one copy of each limited. |
@@ -131,6 +140,8 @@ I left two things out on purpose: the bosses' names, because one is a real bodyb
 | A boss blocks or breaks the game | Configs: `Story_Enabled` (boolean) = **false**, Publish now |
 | Hall of Fame | Configs: `HallOfFame_Enabled` (boolean) = **false**, Publish now |
 | A pass | Take that pass off sale |
+| One item in the Shop | Configs > Create config: `Offers_Off`, type string, value = the item's key, for example `VIP, CoinsLarge` (a session gives you the key). `all` stops every sale. `Quiet` stops only the small offers. Anything already paid for is still given. Publish now |
+| Gifts to other players | Configs: `Gifts_Enabled` (boolean) = **false**, Publish now |
 | A product takes Robux and gives nothing | Tell a session at once. Don't wait for the ads or more reports |
 | A player says a gift they paid for is stuck, or went to the wrong person | Tell a session: the player's name and what they bought. New gifts are switched off in this version, so this is only about older ones |
 | Coloured plates, big lift, Christmas look of North Star | A session turns it off in Studio, you publish again |
