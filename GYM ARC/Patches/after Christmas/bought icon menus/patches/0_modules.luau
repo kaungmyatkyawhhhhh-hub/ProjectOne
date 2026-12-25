@@ -423,7 +423,7 @@ end
 local WORD = { Best = 2.25, Auras = 3, Boosts = 3.48, Packs = 2.87, Bag = 1.85, Bars = 2.36, Ranks = 3.02, Gifts = 2.48, Workout = 4.55, Days = 2.35, Prizes = 3.1, Climb = 2.75, Present = 4.08 }
 local function wordOf(text: string): number return WORD[text] or #text * 0.6 end
 -- a tab is as wide as its word: 4 px stay free on both sides
-local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 48 + wordOf(text) * 15.5 end
+local function tabWidth(text: string, small: boolean?): number return if small then math.max(68, wordOf(text) * 14 + 19) else 53 + wordOf(text) * 15.5 end
 -- the steel look: the rubber window behind everything, one title bar in the window's colour over the whole width; the title, the tabs, what you have (coins) and X lie in it
 -- spec as in M.Window, and: color = what its bar means (Paint.Of), title unless said, have() -> "251K" (yours, beside the tabs)
 local function steelTop(stage: Frame, screen, k: number, left: number, spec, api)
@@ -458,7 +458,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 		else
 			local s = if thin < 0.97 then 21 else 28 -- (the smallest phone: the word needs the room)
 			M.Icon(face, tab.art, 5, 13 - y + (29 - s) / 2, s)
-			M.Text(face, tab.text, math.min(15.5, (tw - s - 19) / wordOf(tab.text)), s + 8, 21 - y, tw - s - 8, color1, LEFT, clear)
+			M.Text(face, tab.text, math.min(15.5, (tw - s - 19) / wordOf(tab.text)), s + 8, 21 - y, tw - s - 13, color1, LEFT, clear)
 		end
 		tx += tw + 3
 	end
