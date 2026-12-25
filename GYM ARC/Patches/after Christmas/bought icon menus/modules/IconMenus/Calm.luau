@@ -74,7 +74,8 @@ end
 local asked, askedAt, tapped, saying, pulse = nil, 0, nil, false, nil
 local function step(ready: boolean)
 	local data = require(Shared.ClientData).Get()
-	local name = not ready and Calm.Walking() and data and (data.growthSpurts or 0) == 0 and string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or nil
+	local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true)) -- (26 Dec: after the new first minute nothing said where to go)
+	local name = not ready and Calm.Walking() and early and (string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or (data.growthSpurts == 1 and string.match(string.lower(words.needs.Text), "^needs (%a+)"))) or nil
 	if name ~= asked then asked, askedAt, tapped = name, os.clock(), nil end
 	local wants = name ~= nil and tapped ~= name
 	if wants ~= (pulse ~= nil) then
