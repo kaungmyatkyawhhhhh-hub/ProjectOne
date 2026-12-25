@@ -6,7 +6,7 @@ local PATCH = {
 	{ S.UI.SideMenu, {
 		{ "local function screenScale(): number\n", "local calm = if iconWalk then require(script.Parent.IconMenus.Calm) else nil -- (25 Dec, switch IconCalm)\nif calm and not calm.On() then calm = nil end\nlocal function screenScale(): number\n" },
 		{ "	local s = navScale()\n	if navScaler then", "	local s = navScale()\n	local small = calm ~= nil and compact and calm.Walking() -- (on a machine: the menu as it was)\n	if small then s, gap = calm.Tile / (size * Kit.Scale()), calm.Gap end\n	if navScaler then" },
-		{ "	local cols = if iconWalk and compact then 2 else 1\n", "	local cols = if iconWalk and compact and not small then 2 else 1\n	if calm then for _, entry in ipairs(tiles) do if entry.small then entry.small(small) end end end\n" },
+		{ "	local cols = if iconWalk and compact then 2 else 1\n", "	local cols = if iconWalk and compact and not small then 2 else 1\n	-- (26 Dec, small phones) one column of four ended on Roblox's thumbstick, whose picture starts 93 px over the bottom edge: then two by two\n	if small and (SideMenu.Top + 6 + (#tiles * (size + gap) - gap) * s) * Kit.Scale() > viewport.Y - 99 then cols = 2 end\n	if calm then for _, entry in ipairs(tiles) do if entry.small then entry.small(small) end end end\n" },
 		{ "	if available > 0 then s = math.min(s, available / barH) end\n", "	if available > 0 and not small then s = math.min(s, available / barH) end -- (calm: never under 44 px for a thumb)\n" },
 		{ "	if iconWalk and compact then topY += size * 0.2 * s end", "	if iconWalk and compact and not small then topY += size * 0.2 * s end" },
 		{ "	Layout.OnViewport(relayout)\n", "	Layout.OnViewport(relayout)\n	if calm then calm.Changed:Connect(function() Layout.Dirty(relayout) end) end\n" },
