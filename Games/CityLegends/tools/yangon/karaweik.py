@@ -28,6 +28,7 @@ BLENDER = r"C:\Program Files\Blender Foundation\Blender 3.6\blender.exe"
 SPM = 3.0            # studs a metre
 C = 13.6             # hull middle from the barge's middle line
 TS = 1024            # atlas size
+PINK = "--pink" in sys.argv or "pink" in sys.argv
 
 # ------------------------------------------------------------------------------------------------ the atlas (trim sheet)
 # full-width strips repeat in U; "X" is a row of single pictures. name -> height in px
@@ -848,9 +849,22 @@ def bird():
     leaf([(0, 8.31), (.45, 8.58), (.75, 8.86), (1.12, 8.95), (1.52, 9.38), (1.3, 9.78), (.9, 9.9), (.5, 10.15), (0, 10.15)], (0, 9.55),
          [(1.03, -.10), (.98, .36), (.76, .30), (.70, .46), (.42, .38), (.36, .54)])
     leaf([(0, 9.82), (.45, 10.02), (.95, 10.0), (1.05, 10.32), (.55, 10.55), (0, 10.95)], (0, 10.4), [(1.05, -.10), (.97, .36), (.6, .46)])
-    for sg in (1, -1):                              # the mantle that falls from the neck over the shoulder
-        leaf([(sg * a, z) for a, z in ((1.25, 5.95), (1.04, 6.45), (.92, 7.4), (.86, 8.6), (.74, 10.1), (1.1, 10.5), (1.62, 9.9), (1.72, 8.5), (1.64, 7.2), (1.45, 6.3))], (sg * 1.28, 8.2),
-             [(1.02, -.12), (.985, .11), (.84, .08), (.81, .18), (.50, .13), (.46, .24)], ang=True, both_sides=False)
+    for sg in (1, -1):                              # the mantle that falls from the neck over the shoulder: two rows of long feathers
+        for z0, z1, a0, a1, lf in ((8.9, 5.95, .98, 1.80, .13), (10.6, 8.15, .70, 1.78, .20)):
+            nc = 7
+            G, V = [[], [], [], [], []], [[], [], [], [], []]
+            for k in range(nc + 1):
+                q = k / nc
+                a = a0 + (a1 - a0) * q
+                zb = z1 + (z0 - z1) * (.55 * abs(2 * q - .75) ** 2.2) + (.10 if k % 2 else 0)
+                zt = z0 - .35 * (2 * q - 1) ** 2
+                for r, (f, l) in enumerate(((0, -.08), (.35, lf * .6), (.94, lf), (1.0, lf * .75), (.985, -.12))):
+                    z = zt + (zb - zt) * f
+                    if k in (0, nc):
+                        l = -.08
+                    G[r].append(o + body_pt(z, pi + sg * a) + body_n(z, pi + sg * a) * l)
+                    V[r].append((q * .23 * (1.3 if z0 > 10 else 1), sv("petal", (0, .4, .93, 1, .5)[r])))
+            K.grid("Birds", G, V, 40, out=body_n(8, pi + sg * 1.3), both=both)
 
     # five layered neck collars, open to the front, their points standing off at the back (north photo)
     nn = 18
@@ -1452,7 +1466,7 @@ def roofs():
         box(R, *sorted((xe - sx * .02, xe + sx * .62)), C - 3.6, C + 3.6, 9.02, 9.46, "fascia", 9.0, faces=("x" if sx < 0 else "X") + "yYzZ", both=both)
         teeth(R, (xe + sx * .5, C - 3.4, 9.42), (xe + sx * .5, C + 3.4, 9.42), .45, .85, .14, both)
         for sg in (1, -1):                           # little side slopes of the end bay
-            K.quad(R, (x + sx * .02, C + sg * 3.2, 11.0), (xe + sx * .03, C + sg * 3.2, 11.0), (xe + sx * .03, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
+            K.quad(R, (x - sx * 3.0, C + sg * 3.2, 11.0), (xe + sx * .03, C + sg * 3.2, 11.0), (xe + sx * .03, C + sg * 5.2, 9.5), (x - sx * 3.0, C + sg * 5.2, 9.5),
                    [(0, sv("roof", 0)), (.25, sv("roof", 0)), (.25, sv("roof", 1)), (0, sv("roof", 1))], (0, sg * .5, 1), both)
             K.quad(R, (x + sx * .02, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.05), (x + sx * .02, C + sg * 5.2, 9.05), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
             K.add(R, [(xe + sx * .03, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.5), (xe + sx * .03, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.5), (xe + sx * .03, C + sg * 3.2, 11.0)],
@@ -1591,20 +1605,7 @@ def rail(p, q, n, both=False, z=Z0, z2=None, post=True, i0=0, h=1.35):
         c = p + (q - p) * i / n
         zz = z + (z2 - z) * i / n
         if post is True or (post == "in" and 0 < i < n):
-            r = .13
-            G = [[(c[0] + r * f * a, c[1] + r * f * b, zz + dz) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1), (1, 1))] for f, dz in ((1, -.05), (1, h + .16), (1.35, h + .30))]
-            V = [[(k * .03, sv("gold", v)) for k in range(5)] for v in (.9, .5, .3)]
-            P, U = grid_tris(G, V)
-            t = (c[0], c[1], zz + h + .72)
-            for k in range(4):
-                P += [G[2][k], G[2][k + 1], t]
-                U += [V[2][k], V[2][k + 1], (.05, sv("gold", .1))]
-            P = np.array(P).reshape(-1, 3, 3)
-            U = np.array(U).reshape(-1, 3, 2)
-            nr = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
-            f = np.einsum("ij,ij->i", nr[:, :2], P.mean(1)[:, :2] - c) < 0
-            P[f], U[f] = P[f][:, ::-1], U[f][:, ::-1]
-            K.add(D, P, U, HARD, both=both)
+            _post(c[0], c[1], both, zz, h)
         if i == n:
             break
         d = p + (q - p) * (i + 1) / n
@@ -1625,10 +1626,8 @@ def details():
     both = True
     P = [32.15, 28.36, 24.60, 20.83, 17.11, 15.97, 12.21, 8.48, 4.71, .96, -2.81, -6.59, -10.37, -11.47, -15.2, -19.05, -22.83, -25.7]
     for i, (a, b) in enumerate(zip(P, P[1:])):
-        rail((a, C + 8.2), (b, C + 8.2), 1, both, post=True if i == 0 else "x", i0=i)
-        c = np.array([b, C + 8.2])
-        rail(c, c + [1e-3, 0], 1, both, post="in") if False else None
-    for x in P[1:]:
+        rail((a, C + 8.2), (b, C + 8.2), 1, both, post=False, i0=i)
+    for x in P:
         _post(x, C + 8.2, both)
     # lake front of the middle deck, the inner edges at the bow and at the stern
     rail((-14.2, -4.9), (-14.2, 4.9), 3, False, z=4.36, post=True)
@@ -1869,7 +1868,12 @@ def b_scene(day=True):
     nt.links.new(geo.outputs["Backfacing"], mixs.inputs[0])
     nt.links.new(bs.outputs[0], mixs.inputs[1])
     nt.links.new(pink.outputs[0], mixs.inputs[2])
-    nt.links.new(mixs.outputs[0], outn.inputs[0])
+    if PINK:
+        nt.links.new(mixs.outputs[0], outn.inputs[0])
+    else:                                            # like the game: a back face is not drawn
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        nt.links.new(tr.outputs[0], mixs.inputs[2])
+        nt.links.new(mixs.outputs[0], outn.inputs[0])
     for p in PIECES:
         P, U, N = D[p]
         n = len(P)
@@ -2009,7 +2013,7 @@ if __name__ == "__main__" and "--" in sys.argv and "blender" in os.path.basename
     elif a[0] == "open":
         b_open()
     else:
-        b_shots(a[3].split(","), a[1], float(a[2]), json.load(open(a[4])) if len(a) > 4 else None)
+        b_shots(a[3].split(","), a[1], float(a[2]), json.load(open(a[4])) if len(a) > 4 and a[4] != "pink" else None)
 elif __name__ == "__main__" and "--atlas" in sys.argv:
     make_atlas()
 elif __name__ == "__main__" and "--geo" in sys.argv:
@@ -2020,4 +2024,4 @@ elif __name__ == "__main__" and "--open" in sys.argv:
     print(blender("open"))
 elif __name__ == "__main__" and "--look" in sys.argv:      # --look folder scale name,name [cams.json]
     i = sys.argv.index("--look")
-    blender("shots", *sys.argv[i + 1:])
+    blender("shots", *[a for a in sys.argv[i + 1:] if a != "--pink"], *(["pink"] if PINK else []))
