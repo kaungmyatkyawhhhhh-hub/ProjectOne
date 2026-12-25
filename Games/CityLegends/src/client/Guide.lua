@@ -236,7 +236,7 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 		local lane = math.clamp(math.round((lat + r.latV * 0.45) / LANE), -1, 1)
 		if r.pair and r.pair.d - d < 260 and r.pair.d > d then
 			lane = 0
-		elseif left < 230 and not r.slow then
+		elseif left < 290 and not r.slow then
 			lane = 1
 		end
 		if laneTaken(lane * LANE) then
@@ -247,7 +247,7 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 				end
 			end
 		end
-		local ahead = math.max(16, v * 0.65)
+		local ahead = math.max(16, v * (if left < 290 then 0.95 else 0.65)) -- (a long easy line over to the kerb: a short one swung past it)
 		local p, pdir = FirstDrive.at(d + ahead)
 		local to = p + Vector3.new(pdir.X, 0, pdir.Z).Unit:Cross(Vector3.yAxis) * (lane * LANE) - s.root.Position
 		to = Vector3.new(to.X, 0, to.Z)
