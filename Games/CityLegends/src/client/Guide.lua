@@ -231,11 +231,15 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 			brake, hand = 0, true
 		end
 	elseif r.on and brake > 0.3 and not r.slow and left > 0 and left < 320 then
-		-- (26 Dec) your own BRAKE at the drop: just as hard as it takes to stop on it, however early you press
+		-- (26 Dec) your own BRAKE at the drop: one even stop that ends on it, however early you press
+		local room = math.max(left - 8, 1)
+		r.curve = r.curve or math.max(v * v / room, 20)
+		local over = v - math.sqrt(r.curve * room) -- (faster than that stop has it here)
 		s.guideBoost = false
-		throttle = if v < 14 then 0.35 else 0
-		brake = if v < 14 then 0 else math.clamp(v * v / 62 / math.max(left - 8, 4), 0.25, 1)
+		throttle = math.clamp(-over / 8, 0, 0.6)
+		brake = if throttle > 0 then 0 else math.clamp(r.curve / 62 + over / 8, 0, 1)
 	elseif r.on then
+		r.curve = nil
 		throttle = math.min(throttle, math.clamp((r.top - v) / 5, 0.12, 1))
 	end
 	-- the arrows move the car across the road for as long as they are held, never over the kerb or the median (and near the
@@ -605,7 +609,7 @@ local function drive(dt: number)
 	if open then
 		if not r.on then
 			what = "gas"
-		elseif left < 290 and left > 0 and not r.slow and (r.v > 20 or (r.braking and r.v > 3)) then
+		elseif left < r.v * r.v / 62 + r.v + 20 and left > 0 and not r.slow and (r.v > 20 or (r.braking and r.v > 3)) then
 			what = "brake"
 		elseif r.slow and not before and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
 			what = "steer"
