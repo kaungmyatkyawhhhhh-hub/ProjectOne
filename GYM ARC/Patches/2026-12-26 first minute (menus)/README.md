@@ -1,6 +1,6 @@
 # First minute, the menus part (26 Dec)
 
-**Offline. Nothing in the game, never seen in Play.** For the first update after the publish (owner: "Yes, build it"; plan: `Progress/2026-12-25 New first minute (design).md`). Drawn from the real code: `drawn_offline.jpg` (rows: Galaxy A06, 568x320, small PC, 1920x1080; the grey balls stand for the finger picture and your own face).
+**Offline. Nothing in the game, never seen in Play.** For the first update after the publish (owner: "Yes, build it"; plan: `Progress/2026-12-25 New first minute (design).md`). Drawn from the real code: `drawn_offline.jpg` (rows: Galaxy A06, 568x320, small PC, 1920x1080; the grey shapes stand for the finger picture and your own face, the flag for Ned's live head).
 
 | File | What |
 |---|---|
@@ -42,11 +42,13 @@ First.Clear()                    -- walked off for good, or the minute is over
 - Lifting's, not mine: the keys, the kept tap, when the green moment is. The green light itself is mine. `FirstMinutePause` = true also stops LIFT, not GROW. GROW has its own keys (E, Space, A).
 - The fight bar: your gold against Ned's green, two faces, no names. It moves on every rep of both, and is full only when you have won. It stands between Roblox's own buttons and STOP.
 - The card: picture, name, BUY and the price in coins. A buy that fails leaves the card there; it never says "bought" by itself.
+- The two faces are still copies of the real characters: head, hair, shoulders with the shirt. No upload. Each is made once when `First.Race` starts, kept when the screen turns, and gone with `First.Race(nil)` or `Clear`. Nothing in them moves and every joint and script is taken out; in the test that is 6 and 7 parts, and a copy with more than 24 is not made. They stand upright and look at each other, also when you lie on the bench.
+- A phone that already struggles (`LowEnd.IsLowEnd`) gets no copies. There, or when a copy can't be made (no Ned near, no shirt after 5 s, too many parts), the plain pictures stay: your Roblox head picture, and a flag for Ned.
 - With a window open all of it is hidden. Reduce Motion: no breathing, popping or flying.
 
 ## Open
 - **Lifting, please check:** STOP is only shown on touch screens today (MachineHud `stopWanted`), and with your part Space no longer gets a player off the bench. So a child on a PC has no way off that they can see. STOP should show on PC too while `FirstMinute` is on. My bar keeps 104 px free on the right for it; if STOP moves or grows, tell me.
-- **Ned's face:** the game has no picture of him, so a flag stands there. It needs one upload (his head only, in his green shirt). Our rule is objects only, so that waits for a yes.
+- **Live heads:** the owner's rule is no ViewportFrames, with a few allowed ones (My Body, the VIP card, the skin cards, the trainer's head). These two are the coordinator's decision of 26 Dec: show them to the owner in the first Play pictures.
 
 ## Look at in Play
-The finger on LIFT and GROW; LIFT against the jump button on a tablet; the fight bar against STOP; the flight of a button; the card in Dex's shop; words on 1920x1080; the hooks on the live SideMenu (fitted on a copy of 24 Dec plus my own later patches).
+The finger on LIFT and GROW; LIFT against the jump button on a tablet; the fight bar against STOP; both heads (hair, shirt, muscles in place, still there after turning the phone); **their cost: frame time with and without them on a Galaxy A06, graphics 1** (offline I can only count parts, not measure it); the flight of a button; the card in Dex's shop; words on 1920x1080; the hooks on the live SideMenu (fitted on a copy of 24 Dec plus my own later patches).
