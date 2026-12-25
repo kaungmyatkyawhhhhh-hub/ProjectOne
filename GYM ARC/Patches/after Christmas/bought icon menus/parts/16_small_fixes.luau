@@ -41,4 +41,10 @@ UIBus.GeneticsVisible.Event:Connect(function(visible)
 	{ C.AdventClient, {
 		{ "	if r.unlock then return \"trophy\" end\n", "	if r.unlock then\n		local own = Advent.ShopById[r.unlock]\n		return if own and own.image and require(Shared.Config.GlowUI).On(\"SmallFixes\") then own.image else \"trophy\"\n	end\n" },
 	} },
+	-- words under 12 px on the smallest phone: the tiles at the top right, and the stamina numbers
+	{ S.UI.TopBar, { { "Label = 0.22, LabelBottom = 0.05 }", "Label = 0.26, LabelBottom = 0.04 }" } } },
+	{ S.UI.HudBottom, {
+		{ "Text = \"0\", Font = \"Number\", TextSize = 12,", "Text = \"0\", Font = \"Number\", TextSize = 14," },
+		{ "Text = \"/ 100\", Font = \"Number\", TextSize = 12,", "Text = \"/ 100\", Font = \"Number\", TextSize = 14," },
+	} },
 }

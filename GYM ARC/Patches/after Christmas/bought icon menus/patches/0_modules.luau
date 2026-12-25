@@ -1425,6 +1425,7 @@ end
 local function tidy(item: Instance)
 	if mine(item) then return end
 	if item.Name == "Free" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Side" then item.TextYAlignment = Enum.TextYAlignment.Top end -- (Aura Roll on the smallest phone: clear of the buttons under it)
+	if item.Name == "Total" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item:FindFirstAncestor("Trainers") then item.Size += UDim2.fromOffset(0, 10) end -- (Trainers: two lines of 12 px on a phone)
 	if item:IsA("GuiButton") then
 		feel(item)
 		if item.Name == "VsPlayer" and item.Parent then
@@ -3096,6 +3097,7 @@ function M.Write(label: any)
 			if mine and math.abs(size - mine) < 0.6 then return end
 			base = math.max(math.floor(size / 1.219 + 0.5), math.min(size, L.Least))
 			set(base)
+			seen = nil -- (25 Dec: a script that wrote its size again left the word at that size, 10 px on a phone: Trainers, Pump Shop, Daily)
 		end
 		ask(label, settle)
 	end

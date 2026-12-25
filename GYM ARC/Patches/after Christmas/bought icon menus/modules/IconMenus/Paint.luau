@@ -365,6 +365,7 @@ function M.Write(label: any)
 			if mine and math.abs(size - mine) < 0.6 then return end
 			base = math.max(math.floor(size / 1.219 + 0.5), math.min(size, L.Least))
 			set(base)
+			seen = nil -- (25 Dec: a script that wrote its size again left the word at that size, 10 px on a phone: Trainers, Pump Shop, Daily)
 		end
 		ask(label, settle)
 	end
