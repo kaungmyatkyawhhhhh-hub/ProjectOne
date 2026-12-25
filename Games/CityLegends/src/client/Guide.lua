@@ -206,7 +206,6 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 		r.on, r.t0 = true, os.clock()
 	end
 	if math.abs(steer) > 0.3 then
-		r.lastTurn = os.clock()
 		if r.slow and r.slow.d - d < 230 and not (r.pair and r.pair.d > d - 8) then
 			r.steered = true
 		end
@@ -230,36 +229,39 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 	elseif r.on then
 		throttle = math.min(throttle, math.clamp((r.top - v) / 5, 0.12, 1))
 	end
-	-- soft edges: steer all you like, but not over the kerb or the median (and near the pair not out of the middle: the big
-	-- moment must happen to everybody)
-	local pairNear = r.pair ~= nil and r.pair.d - d < 230 and r.pair.d > d - 4
-	local soon = lat + r.latV * 0.45
-	local edge = r.on and v > 3 and math.abs(soon) > (if pairNear then 3.5 else EDGE - 2.5) and steer * soon > 0
-	-- the lane: with your thumb off the arrows the car keeps to the nearest lane (to the middle one before the pair, to the
-	-- kerb side at the drop)
-	if edge or (math.abs(steer) < 0.15 and v > 3 and os.clock() - (r.lastTurn or 0) > 0.12) then
-		local lane = math.clamp(math.round(soon / LANE), -1, 1)
-		if r.pair and r.pair.d - d < 260 and r.pair.d > d then
-			lane = 0
-		elseif left < 290 and not r.slow then
-			lane = 1
-		end
-		if laneTaken(lane * LANE) then
-			for _, other in { 0, 1, -1 } do
-				if not laneTaken(other * LANE) then
-					lane = other
-					break
+	-- the arrows move the car across the road for as long as they are held, never over the kerb or the median (and near the
+	-- pair never out of the middle: the big moment must happen to everybody). Thumb off: it keeps to the nearest lane (to
+	-- the middle one before the pair, to the kerb side at the drop)
+	if v > 3 then
+		local want, ahead, most01
+		if math.abs(steer) > 0.15 then
+			local wide = if r.pair and r.pair.d - d < 240 and r.pair.d > d - 4 then 2.5 else LANE
+			want, ahead, most01 = math.clamp(lat + steer * 13, -wide, wide), math.max(14, v * 0.5), 1
+		else
+			local lane = math.clamp(math.round((lat + r.latV * 0.45) / LANE), -1, 1)
+			if r.pair and r.pair.d - d < 260 and r.pair.d > d then
+				lane = 0
+			elseif left < 290 and not r.slow then
+				lane = 1
+			end
+			if laneTaken(lane * LANE) then
+				for _, other in { 0, 1, -1 } do
+					if not laneTaken(other * LANE) then
+						lane = other
+						break
+					end
 				end
 			end
+			-- (a long easy line over to the kerb: a short one swung past it)
+			want, ahead, most01 = lane * LANE, math.max(16, v * (if left < 290 then 0.95 else 0.65)), 0.6
 		end
-		local ahead = math.max(16, v * (if left < 290 then 0.95 else 0.65)) -- (a long easy line over to the kerb: a short one swung past it)
 		local p, pdir = FirstDrive.at(d + ahead)
-		local to = p + Vector3.new(pdir.X, 0, pdir.Z).Unit:Cross(Vector3.yAxis) * (lane * LANE) - s.root.Position
+		local to = p + Vector3.new(pdir.X, 0, pdir.Z).Unit:Cross(Vector3.yAxis) * want - s.root.Position
 		to = Vector3.new(to.X, 0, to.Z)
 		local side = to:Dot(fwd:Cross(Vector3.yAxis))
 		local wheel = math.atan(2 * s.wheelbase * side / math.max(to:Dot(to), 1))
 		local most = math.rad(36) * s.steerK / (1 + (math.abs(v) / 96) ^ 1.3)
-		steer = math.clamp(wheel / most, -0.6, 0.6)
+		steer = math.clamp(wheel / most, -most01, most01)
 	end
 	return throttle, brake, steer, hand
 end
