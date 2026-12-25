@@ -546,7 +546,7 @@ do
 			local left = ep.Crates.Unseen.list
 			check("the right one was undone", #left == 1 and left[1].new == false, left[1] and left[1].new)
 			check("saved: told, with its cash", not Crates.saving(e) and crates(e, "state").cash == 1000 + second.back)
-			if second.id ~= first.id then break end
+			if second.id == first.id then break end
 		end
 		studio = false
 		-- the same car got somewhere else while it waited: still not for sale
