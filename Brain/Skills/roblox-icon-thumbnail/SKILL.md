@@ -108,5 +108,29 @@ What the test taught:
   - It is only a filter. Roblox's own test against the live winner decides. Use this week's rivals. Study: `Roblox Playbook/Research notes/2026-12-23 Watch study - nebula.blx Opus 5.6 thumbnails (home page test).md`.
 - Judging two options: score both on these tests and say which wins and why, with the numbers.
 
+## Lessons (25 Dec 2026, Creature Tower Defense, blind tests next to live rivals)
+- Render our own models in Blender, then let Gemini finish light, materials and background only (recipe: roblox-chatgpt-art-pipeline skill). It beat the plain render every time.
+- One big face or one huge idea (LVL 1 -> MAX) beats a scene with several small things. Props must be recognised at 240 px: a flying slipper was read as a pizza.
+- Put the old and the new version on the same shuffled page of rivals. Never compare scores from different judges.
+
+## Lessons (26 Dec 2026, Creature Tower Defense, home page test)
+- **A hit that lands beats a pose.** The slipper smacking an enemy, with a burst, averaged 5.5 of 12; the posing boss face in the same slot got 10.
+- **LVL 1 -> MAX was the only picture of ours in the top 3 (1st).** A "better" version with grey rain and gold got 6th: bright flat colours won. Don't touch a winner.
+- **Icon: whole hat outline + burning eyes on dark blue (6.5)** beat a tighter crop (9), an orange background and a pale blue one (both 11).
+- **A thin black outline did not lift our rank** (icon 11, hit 7, wave 7). It makes shapes clear at 100 px, but without glow and rich light the picture reads as cheap beside the rivals.
+- **Two fresh judges per picture at least.** The same picture got 3rd and 8th, or 4th and 10th. One judge proves nothing; differences under 3 places are a tie, and on a tie the live one stays.
+- **Save the test pictures, check that they exist, THEN start the judges,** in a later message.
+- Judges tap known names first (Goku, Skibidi). We can't use those, so aim to be the first ORIGINAL game on the page.
+
+## Lessons (26 Dec 2026, Creature Tower Defense, ten ideas -> "BOSS 1 HP!")
+- **Words that state the situation were the biggest lever.** The same picture went from 10.9 to 6.9 with words; the slipper hit plus "BOSS 1 HP!" reached 1.8 (small judge). Three words at most, big, top left. Say WHOSE HP it is: "1 HP!" alone made kids think they had one life.
+- **Ask every judge "what do you do in this game?"** It caught a false winner: the boss held a bone flute and kids saw a cannon. Without the "cannon" the same picture fell from about 7 to 11. A picture that wins by being misread is out.
+- **Check the winner with a second, stronger judge model.** Haiku put the new thumbnails far above LVL 1 -> MAX (1.8 vs 6.0), Sonnet put them level (7.6 and 6.9 vs 6.8). Haiku mostly rewards words. Report both numbers; only claim what both agree on.
+- **Always put the live picture in the same run.** The same live thumbnail averaged 7.3 in one run and 3.9 in another. Never compare across runs; 12 judges per picture for a final.
+- **Ten rough ideas first (45% size, no finish), then ten small changes of the best.** Funny stories without words were called "babyish"; more lightning and purple didn't help, half the page is purple already.
+- **Show a prop from its best-known side.** The slipper seen edge-on was "a sword"; with its top to the camera it reads.
+- Tool: `Games/LegendsTD/art/store/judge.py` pastes our picture into one captured home page and asks N small judges in parallel (about 15 seconds per 8 judges), far cheaper than agents.
+
 ## Upload
+**Uploading from Chrome (25 Dec 2026):** the page's one hidden file input only listens after its Upload button is pressed. Set `input.click = () => {}` in the page (so no Windows file window opens), press the button, then use `file_upload`. The Detail page takes one picture at a time and puts new ones on top (drag the best to first, Save Changes); Home takes up to 5 at once, then tick Active, Save Changes, Start. The icon's input works without the button.
 Creator Dashboard > Places > Thumbnails. Home page: 2-5 active (thumbnail personalization ranks by Qualified Play-Through Rate); keep an old one 2-3 days as a baseline; don't touch until the next update. Detail page: the same thumbnails + 3-5 real gameplay screenshots (+ gameplay video). Check the experience's maturity label too: a higher age label hides the game from younger players.
