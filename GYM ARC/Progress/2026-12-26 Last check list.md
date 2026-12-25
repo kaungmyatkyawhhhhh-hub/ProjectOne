@@ -56,6 +56,13 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 - `Gifts_Enabled`: stays off. Gifts are OFF in v4940: no gift button or gift text anywhere. A gift already paid must still arrive.
 - The Analytics fix: the word "Analytics" in `Offers_Off` puts back the old way ("all" does not). It works only once money's gift fix is in (shared slot after lifting); v4940 to that version have no switch. It is read when a player joins.
 
+**Money, v4960**
+- [ ] A refused buy says why: in the Shop (switch `RefusedBuy` in Config/GlowUI, ON), in Aura Roll, and on a small card with no window open. Use "already owned" and "offers off"; phone and PC; 12 px or more, nothing covered. Switch off once.
+- [ ] No gift button or text anywhere. The old save's VIP gift credit is still there at the end (a gift of something already owned becomes a credit too).
+- [ ] PlayerData changed, so the 12 old-save checks run on this version or a later one, never on an older one.
+- Known gap, no FAIL: the Christmas Pass and Starter Pack windows say nothing when a buy is refused.
+- Changed: PlayerData, PassSocialService, XmasPassService, ActionService, AuraRollClient, OfferClient, GlowUI, GlowStore.
+
 **Gift test, not in this version, gifts are off** (Server, FreshPlayer ON, `TestNoPrompt = true` first so no Robux window opens): `TestGiftPick = "<friend id>:product:CoinsLarge"`, then `TestReceipt = "<product id>:<new id>"`. It arrives in about 1 s; the same receipt again pays nothing. The first player to join is the buyer.
 - Use CoinsLarge only. (Read in the code 25 Dec: in Studio the gift inbox and the owner count use their own test stores, "GiftInbox_v1_Studio" and "PassOwners_v1_Studio", so a VIP gift and ":away" never touch the real ones.)
 - Money tested with one player. Clear every Test flag before a save.
