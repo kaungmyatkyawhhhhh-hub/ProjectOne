@@ -49,7 +49,7 @@ function S.place(model: Instance): string
 		folder.Name = "ShopSigns"
 		folder.Parent = root
 	end
-	local n = 0
+	local n, refused = 0, 0
 	for _, d in model:GetDescendants() do
 		if d:IsA("MeshPart") then
 			local cell, atlas, centre, size = parse(d.Name)
@@ -73,8 +73,13 @@ function S.place(model: Instance): string
 				q.Reflectance = 0
 				q.DoubleSided = false
 				q.TextureID = TEXTURES[atlas]
-				q.RenderFidelity = FIDELITY
-				q.CollisionFidelity = Enum.CollisionFidelity.Box
+				local ok = pcall(function() -- (needs plugin rights: the command bar and the MCP have them)
+					q.RenderFidelity = FIDELITY
+					q.CollisionFidelity = Enum.CollisionFidelity.Box
+				end)
+				if not ok then
+					refused += 1
+				end
 				local old = folder:FindFirstChild(q.Name)
 				if old then
 					old:Destroy()
@@ -87,7 +92,7 @@ function S.place(model: Instance): string
 			end
 		end
 	end
-	return string.format("%d sign meshes placed, %d of %d in the folder", n, #folder:GetChildren(), MESHES)
+	return string.format("%d sign meshes placed, %d of %d in the folder, fidelity refused on %d", n, #folder:GetChildren(), MESHES, refused)
 end
 
 function S.check(): string

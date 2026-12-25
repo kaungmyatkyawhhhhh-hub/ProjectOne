@@ -3,7 +3,7 @@
 Owner: the streets "clean, but used". One thin see-through strip per PAINTED lane, one mesh per road cell (kind W: becomes
 RMeshW), one texture (lane_wear.png) for all of them. Nothing else: no litter, cracks, patches or plates.
 
-    python lane_wear.py mesh <work dir>          -> <work dir>/runs.pkl, imports/sync/wear/wear_<n>.glb, stats
+    python lane_wear.py mesh <work dir>          -> imports/sync/wear/wear_<n>.glb, <work dir>/km.json, why.npz
     python lane_wear.py picture                  -> imports/sync/wear/lane_wear.png
     python lane_wear.py check <work dir>         -> overlaps, heights, triangles, from the .glb files only
     python lane_wear.py look <work dir> <out dir> [x,z ...]   -> top-down pictures (road, paint, wear)
@@ -14,14 +14,15 @@ Where the strips go
     traffic lanes (src/shared/YangonLanes1to1_*.lua) say WHICH lanes are driven: a painted lane needs one inside it, the
     same way, at the same height. They are not the middle themselves: where a road narrows, traffic keeps its full lane count
     squeezed, 30 % of it runs more than 2 studs beside the painted lane's middle (a wheel track on a white line).
-  * lanes under MIN_W are left out. Roundabouts: the ring lanes. Turns through a junction: none.
+  * flyovers: the same, from the deck's own lines. Lanes under MIN_W are left out. Roundabouts: the ring lanes. Turns through a junction: none.
   * where two strips would lie on each other (merges, crossings) the smaller road's strip fades out before it.
 Heights: HEIGHT over the built road (rsurf meshes, the ones in the place). The paint lies 0.08 over it (0.055-0.107), and
-  zebras, arrows and stop lines lie under the strips, so the strips run 0.05 or more over the paint, not between.
+  zebras, arrows and stop lines lie under the strips, so 0.06 would flicker with them: the strips run over the paint,
+  0.09 above it (and dull it a little, as tyres do).
 Pictures: 5 columns in U (COLS), V = along the lane, 24 studs a repeat. Fades and changes are columns too (a
   SurfaceAppearance ignores vertex alpha): each is used only between V0 and V1, where its two ends are flat, so they join.
 """
-import collections, glob, json, math, os, pickle, re, sys, time
+import collections, glob, itertools, json, math, os, re, sys, time
 from multiprocessing import Pool
 import numpy as np
 import shapely
@@ -681,12 +682,10 @@ def mesh(work):
     with Pool(PROCS) as pool:
         for q, t in pool.imap(_strip, jobs, chunksize=16):
             tight += t
-            seen = collections.defaultdict(list)
-            for c, P, U, dia in q:
-                seen[c].append((P, U, dia))
-            for c, L in seen.items():
-                sh = math.floor(np.mean([u[1] for _, U, _ in L for u in U]))    # small V numbers in every mesh
-                for P, U, dia in L:
+            for (c, _), L in itertools.groupby(q, key=lambda r: (r[0], r[2][0][0])):
+                L = list(L)
+                sh = math.floor(np.mean([u[1] for _, _, U, _ in L for u in U]))    # small V numbers in every mesh
+                for _, P, U, dia in L:
                     U = [(u, v - sh) for u, v in U]
                     for t3 in (((0, 1, 2), (0, 2, 3)) if dia == 0 else ((0, 1, 3), (1, 2, 3))):
                         cells[c].append(([P[k] for k in t3], [U[k] for k in t3]))
