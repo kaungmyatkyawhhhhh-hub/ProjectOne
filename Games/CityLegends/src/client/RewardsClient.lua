@@ -825,8 +825,8 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 				return
 			end
 			rows.Visible, moreWord.Text = false, "BACK"
-			local full = bodyW - leftW - inset
-			details = new("ScrollingFrame", { Name = "All", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, head), Size = UDim2.fromOffset(full, colH - head - q(8, 4)), CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = q(8, 4), ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 9, Parent = op })
+			local full, from = bodyW - leftW - inset, q(58, 36) -- (under the button)
+			details = new("ScrollingFrame", { Name = "All", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, from), Size = UDim2.fromOffset(full, colH - from - q(8, 4)), CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = q(8, 4), ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 9, Parent = op })
 			local y, cols, hh, lh = 0, 3, q(40, 22), q(32, 18)
 			local cw = (full - 2 * pad) / cols
 			for k, o in w.odds do
@@ -841,7 +841,7 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 				end
 			end
 			line(details, "Chances are rounded, so they may not add up to exactly 100%", q(20, 11.5), GREY, { Position = UDim2.fromOffset(pad, y), Size = UDim2.fromOffset(full - 2 * pad, lh), ZIndex = 9 })
-			details.CanvasSize = UDim2.fromOffset(0, (y + lh + q(10, 5)) * screenK)
+			details.CanvasSize = UDim2.fromOffset(0, y + lh + q(10, 5))
 		end)
 		local per = math.ceil(#w.odds / 2)
 		local lineH = math.min(q(52, 28), (colH - head - q(12, 6)) / per)

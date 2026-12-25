@@ -268,19 +268,19 @@ end
 
 -- the Robux crate can be sold to this player
 local function skyOpen(player)
-	return SkyfreightRules.Enabled == true and SkyfreightRules.ProductId ~= 0 and paidOk[player] == true and CrateLogic.canSell(SkyfreightRules, pools)
+	return SkyfreightRules.Enabled == true and SkyfreightRules.Packs[1].id ~= 0 and paidOk[player] == true and CrateLogic.canSell(SkyfreightRules, pools)
 end
 
---[[ one paid crate, for server/Store's receipt (it saves): -> undo (the save failed: Roblox asks again later), after (saved),
+--[[ `count` paid crates, for server/Store's receipt (it saves): -> undo (the save failed: Roblox asks again later), after (saved),
 or nil when it can't be given now. The results wait in Unseen, so nothing is lost when the player looks at something else ]]
-function Crates.giveSkyfreight(player)
+function Crates.giveSkyfreight(player, count)
 	local profile = PlayerData.get(player)
 	if not (profile and profile.Loaded) then
 		return nil
 	end
 	local c = data(profile)
 	local pity = c.Pity[SKY]
-	local out = deliver(player, profile, c, SKY, 1, 0)
+	local out = deliver(player, profile, c, SKY, count, 0)
 	giving[player] = (giving[player] or 0) + 1
 	local function over()
 		giving[player] = math.max(0, (giving[player] or 0) - 1)
@@ -362,7 +362,7 @@ handlers.open = function(player, profile, c, a)
 	if type(a) == "table" and type(a.crate) == "string" then
 		rule = CrateRules.Cash[a.crate]
 	end
-	if not rule or (a.count ~= 1 and a.count ~= 5) then
+	if not rule or not table.find(CrateRules.Counts, a.count) then
 		return { ok = false, key = "nm.tryAgain", state = stateOf(player, profile, c) }
 	end
 	if c.Unseen then

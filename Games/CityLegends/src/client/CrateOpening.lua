@@ -13,7 +13,7 @@
 	    picture without a container
 	  * no name before the car is there: the container keeps knocking until the car is loaded (LATE at most). A car that
 	    is still not there, also after SKIP: its dark shape from the shop, until the car takes its place. Never empty ground
-	  * OPEN 5: the best car's scene once, then the five cards pop in one by one
+	  * 3x and 10x: the best car's scene once, then a card for every crate pops in, one by one
 	  * low-end mode, Reduced Motion, or no container in the place: the closed container while the car loads, then the last
 	    picture fades in, then the words
 	The study and the shot list: vault "City Legends/2026-12-24 Crate opening - cutscene.md"
@@ -61,7 +61,11 @@ local LATE = 6 -- a car that is not there after this long: its dark shape stands
 local READ = 0.6 -- OK, SHOW ON MAP and Escape do nothing for this long after they appear: a second quick press on SKIP must
 -- not close the result before it was read
 local EDGE = 20 -- px between the edge of the safe screen and any word or button (a chosen button's white ring needs 5)
-local NOTES = { 1, 1.189, 1.335, 1.498, 1.782 } -- the cards of OPEN 5: rising notes
+local NOTES = { 1, 1.189, 1.335, 1.498, 1.782 } -- the cards of 3x and 10x: rising notes
+-- when card i of n comes, seconds after the reveal (many crates come faster)
+local function cardAt(i, n)
+	return 0.5 + (i - 1) * math.min(0.13, 1.2 / n)
+end
 CrateOpening.TIER = TIER
 -- a glint: where on the car (of half its width, its height, half its length), on the sides the camera sees
 local GLINT_PIC = "rbxassetid://15580440964" -- (a thin star with four points)
@@ -115,7 +119,7 @@ local function mix(a, b, k)
 end
 
 -- the moments of a scene
-function CrateOpening.times(rarity, many)
+function CrateOpening.times(rarity, count)
 	local tier = TIER[rarity]
 	local at = { land = tier.lead + tier.drop }
 	at.dark = at.land + tier.knocks * KNOCK
@@ -125,8 +129,8 @@ function CrateOpening.times(rarity, many)
 	at.swing = at.dark + tier.dark
 	at.reveal = at.swing + tier.swing
 	at.stop = at.reveal + tier.hold
-	if many then
-		at.stop = math.max(at.stop, at.reveal + 1.5)
+	if count and count > 1 then
+		at.stop = math.max(at.stop, at.reveal + cardAt(count, count) + 0.48)
 	end
 	return at
 end
@@ -337,9 +341,12 @@ end
 -- The words over it
 ---------------------------------------------------------------------
 -- "NEW" or the money back, for one result
-local function outcome(r)
+local function outcome(r, short)
 	if r.new then
 		return S.get("crate.new"), K.WHITE
+	end
+	if short then
+		return "+" .. K.short(r.back), K.GREEN
 	end
 	return S.get("crate.back", K.money(r.back)), K.GREEN
 end
@@ -349,10 +356,11 @@ local function words(page, v, W, H, edge, list, best)
 	local car = list[best]
 	local colors = K.RARITY[car.r]
 	local many = #list > 1
+	local cols = math.min(2, math.ceil(#list / 5)) -- of cards
 	local left = edge
 	local wide = W * 0.56
 	if many then
-		wide = W * 0.5
+		wide = if cols == 1 then W * 0.5 else W * 0.44
 	end
 	local foot = H - edge
 	local rarity = K.text(page, string.upper(K.rarityName(car.r)), v.fs * 1.5, left, foot - v.fs * 1.9 - v.fn * 2.1 - v.fs * 1.9, wide, v.fs * 1.9, { Name = "Rarity", TextColor3 = colors[2], FontFace = K.HEAVY, ZIndex = 12 })
@@ -371,22 +379,25 @@ local function words(page, v, W, H, edge, list, best)
 
 	local cards = {}
 	if many then
-		local cw = W * 0.36
+		local gap = v.g * 0.6
+		local cw = if cols == 1 then W * 0.36 else W * 0.245
+		local rows = math.ceil(#list / cols)
 		local top = edge + v.bh + v.g
 		local low = H - edge - v.bh - v.g -- (over the buttons)
-		local rowH = math.min((low - top) / #list - v.g * 0.6, v.fn * 2.4)
-		top = low - #list * (rowH + v.g * 0.6)
+		local rowH = math.min((low - top) / rows - gap, v.fn * 2.4)
+		top = low - rows * (rowH + gap)
 		for i, r in ipairs(list) do
 			local c = K.RARITY[r.r]
-			local box = new("Frame", { Name = "Card" .. i, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(W - edge - cw / 2, top + (i - 1) * (rowH + v.g * 0.6) + rowH / 2), Size = UDim2.fromOffset(cw, rowH), Visible = false, ZIndex = 12, Parent = page })
+			local box = new("Frame", { Name = "Card" .. i, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(W - edge - cw / 2 - (cols - 1 - (i - 1) // rows) * (cw + gap), top + (i - 1) % rows * (rowH + gap) + rowH / 2), Size = UDim2.fromOffset(cw, rowH), Visible = false, ZIndex = 12, Parent = page })
 			local size = new("UIScale", { Parent = box })
 			local f = K.card(box, 0, 0, cw, rowH, v, i == best, K.look(c[1]))
-			local rightW = cw * 0.33
+			local rightW = cw * (if cols == 1 then 0.33 else 0.45)
 			local tw = cw - rightW - v.p * 2
-			K.text(f, Cars.get(r.id).Name, v.fn * 0.78, v.p * 0.8, rowH * 0.08, tw, rowH * 0.5, { FontFace = K.HEAVY, ZIndex = 4 })
+			-- (two columns: the name has the whole line, "NEW" or the cash stands under it)
+			K.text(f, Cars.get(r.id).Name, v.fn * 0.78, v.p * 0.8, rowH * 0.08, if cols == 1 then tw else cw - v.p * 1.6, rowH * 0.5, { FontFace = K.HEAVY, ZIndex = 4 })
 			K.text(f, K.rarityName(r.r), v.fs, v.p * 0.8, rowH * 0.56, tw, rowH * 0.36, { TextColor3 = c[2]:Lerp(K.WHITE, 0.35), ZIndex = 4 })
-			local s, col = outcome(r)
-			K.text(f, s, v.fs * 1.3, cw - rightW - v.p * 0.8, rowH * 0.15, rightW, rowH * 0.7, { TextColor3 = col, FontFace = K.HEAVY, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4 })
+			local s, col = outcome(r, cols > 1)
+			K.text(f, s, if cols == 1 then v.fs * 1.3 else v.fs, cw - rightW - v.p * 0.8, rowH * (if cols == 1 then 0.15 else 0.56), rightW, rowH * (if cols == 1 then 0.7 else 0.36), { TextColor3 = col, FontFace = K.HEAVY, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4 })
 			cards[i] = { box = box, size = size }
 		end
 	end
@@ -398,7 +409,7 @@ local function words(page, v, W, H, edge, list, best)
 		grow.Scale = mix(1.7, 1, out(part(t, 0.22, 0.44)))
 		line.Visible = t >= 0.55
 		for i, c in ipairs(cards) do
-			local from = 0.5 + (i - 1) * 0.13
+			local from = cardAt(i, #cards)
 			c.box.Visible = t >= from
 			local k = part(t, from, from + 0.12)
 			c.size.Scale = mix(0.7, 1.06, k) - 0.06 * part(t, from + 0.12, from + 0.2)
@@ -426,7 +437,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local many = #list > 1
 	local car = list[best]
 	local colors = K.RARITY[car.r]
-	local tier, at = TIER[car.r], CrateOpening.times(car.r, many)
+	local tier, at = TIER[car.r], CrateOpening.times(car.r, #list)
 	local tint = colors[1]
 	local rim = tint:Lerp(K.WHITE, 0.45)
 	CrateOpening.preload() -- (again after a miss)
@@ -730,10 +741,10 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			pos = Vector3.new(mix(8.5, 14.5, back), mix(1.7, 4.8, back), mix(5, 7, back) + long * 1.4)
 			look = Vector3.new(0, mix(tall * 0.55, tall * 0.42, back), 3 + long * 0.42)
 		end
-		-- (a narrow screen stands further back, and so does the car beside the five cards)
+		-- (a narrow screen stands further back, and so does the car beside the cards: more of them, further)
 		local away = math.clamp(1.7 / aspect, 1, 3)
 		if many and shows then
-			away = away * 1.14
+			away = away * (if #list > 5 then 1.4 else 1.14)
 		end
 		pos = look + (pos - look) * away
 		local cf = CFrame.lookAt(pos, look)
@@ -742,7 +753,7 @@ function CrateOpening.play(win, crate, list, shown, finished)
 			local far = (pos - look).Magnitude * TAN * 2
 			local side = 0
 			if many then
-				side = far * aspect * 0.075
+				side = far * aspect * (if #list > 5 then 0.17 else 0.075)
 			end
 			cf = cf * CFrame.new(side, -far * 0.1, 0)
 		end
@@ -971,8 +982,8 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	end)
 	if many then
 		for i = 1, #list do
-			cue(at.reveal + 0.5 + (i - 1) * 0.13, function()
-				Audio.ui("Tab", NOTES[i] or NOTES[#NOTES])
+			cue(at.reveal + cardAt(i, #list), function()
+				Audio.ui("Tab", NOTES[math.ceil(i * #NOTES / #list)])
 			end)
 		end
 	end

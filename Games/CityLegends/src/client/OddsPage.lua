@@ -33,10 +33,7 @@ local function theCars(f, v, w, h, rows, odds, pools, full)
 	for _, name in ipairs(rows) do
 		local c = K.RARITY[name]
 		local chance = odds[name] or 0
-		local each = S.get("odds.each", percent(chance / #pools[name]))
-		if full[name] then
-			each = S.get("odds.haveAll", percent(chance))
-		end
+		local each = S.get(if full[name] then "odds.haveAll" else "odds.each", percent(chance / #pools[name]))
 		K.text(scroll, K.rarityName(name), v.fn * 0.85, x, y, cw * 0.7, hh, { FontFace = K.HEAVY, TextColor3 = c[2]:Lerp(K.WHITE, 0.25), ZIndex = 3 })
 		K.text(scroll, each, v.fs * 1.15, x + cw * 0.7, y, 2 * cw + v.g - cw * 0.7, hh, { TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 })
 		y = y + hh

@@ -276,15 +276,15 @@ Crates.init(ctx)
 local crateCall = remotes.CrateCall
 local function crates(p, what, a) return crateCall.OnServerInvoke(p, what, a) end
 
-local p, prof = join(750000 * 5 + 10)
-local r = crates(p, "open", { crate = "Premium", count = 5 })
-check("open 5 works", r.ok and #r.state.unseen.list == 5)
+local p, prof = join(750000 * 10 + 10)
+local r = crates(p, "open", { crate = "Premium", count = 10 })
+check("10x works", r.ok and #r.state.unseen.list == 10)
 local back, new = 0, 0
 for _, x in ipairs(r.state.unseen.list) do
 	back = back + x.back
 	new = new + (x.new and 1 or 0)
 end
-check("open 5 costs five", prof.Cash == 10 + back, prof.Cash)
+check("10x costs ten", prof.Cash == 10 + back, prof.Cash)
 check("the new cars wait", #r.state.waiting == new)
 check("nothing is owned yet", next(prof.Owned) == "toyoka_ae86" and next(prof.Owned, "toyoka_ae86") == nil)
 prof.Cash = 10000000
@@ -297,14 +297,16 @@ local b = r2.state.unseen.list[1]
 check("and then it opens", r2.ok and prof.Cash == 10000000 - 90000 + b.back)
 crates(p, "seen")
 local SkyRules = require("SkyfreightRules")
-local skyId = SkyRules.ProductId
-SkyRules.ProductId = 0
-for _, bad in ipairs({ { crate = "Skyfreight", count = 1 }, { crate = "Premium", count = 2 }, { crate = "Premium", count = -5 }, { crate = "Premium", count = 0 / 0 }, { crate = {}, count = 1 }, 7 }) do
+local skyId = SkyRules.Packs[1].id
+check("a pack for every count", #SkyRules.Packs == #CrateRules.Counts)
+for i, pack in ipairs(SkyRules.Packs) do check("the packs are the counts", pack.count == CrateRules.Counts[i]) end
+SkyRules.Packs[1].id = 0
+for _, bad in ipairs({ { crate = "Skyfreight", count = 1 }, { crate = "Premium", count = 2 }, { crate = "Premium", count = 5 }, { crate = "Premium", count = 0 }, { crate = "Premium", count = 1.5 }, { crate = "Premium", count = "3" }, { crate = "Premium" }, { crate = "Premium", count = {} }, { crate = "Premium", count = -3 }, { crate = "Premium", count = 0 / 0 }, { crate = {}, count = 1 }, 7 }) do
 	local cash = prof.Cash
 	check("a wrong ask is refused", not crates(p, "open", bad).ok and prof.Cash == cash)
 end
 check("Skyfreight is not in the state without its product", crates(p, "state").sky == nil)
-SkyRules.ProductId = 77
+SkyRules.Packs[1].id = 77
 SkyRules.Enabled = false
 check("Skyfreight is not in the state while switched off", crates(p, "state").sky == nil)
 SkyRules.Enabled = true
@@ -318,20 +320,20 @@ local q, qprof = join(90000)
 q.attr.TestCrateRoll = "Common"
 r = crates(q, "open", { crate = "Basic", count = 1 })
 check("a duplicate pays 30%", r.ok and not r.state.unseen.list[1].new and qprof.Cash == 33000 and #r.state.waiting == 0, qprof.Cash)
--- waiting counts as had; twice in one OPEN 5 too
-local q2, q2prof = join(450000)
+-- waiting counts as had; twice in one 3x too
+local q2, q2prof = join(270000)
 q2prof.Owned = {}
 q2.attr.TestCrateRoll = "Common"
-r = crates(q2, "open", { crate = "Basic", count = 5 })
-check("five the same: one new, four paid back", #r.state.waiting == 1 and q2prof.Cash == 4 * 33000, q2prof.Cash)
+r = crates(q2, "open", { crate = "Basic", count = 3 })
+check("three the same: one new, two paid back", #r.state.waiting == 1 and q2prof.Cash == 2 * 33000, q2prof.Cash)
 -- pity through the server, over many opens and a save in between
 studio = false
 local w, wprof = join(0)
 local since8, since20, worst8, worst20 = 0, 0, 0, 0
 for i = 1, 3000 do
-	wprof.Cash = 3750000
+	wprof.Cash = 7500000
 	wprof.Crates = wprof.Crates and { Pity = wprof.Crates.Pity, Pending = {}, Unseen = nil } -- (as if loaded again)
-	r = crates(w, "open", { crate = "Premium", count = (i % 3 == 0) and 5 or 1 })
+	r = crates(w, "open", { crate = "Premium", count = CrateRules.Counts[i % 3 + 1] })
 	for _, x in ipairs(r.state.unseen.list) do
 		since8 = CrateLogic.RANK[x.r] >= 5 and 0 or since8 + 1
 		since20 = CrateLogic.RANK[x.r] >= 7 and 0 or since20 + 1
@@ -390,8 +392,8 @@ do
 		end
 		check("the chances shown add up to 100", math.abs(total - 100) < 1e-9, total)
 	end
-	local function buy(p)
-		local undo, after = Crates.giveSkyfreight(p)
+	local function buy(p, n)
+		local undo, after = Crates.giveSkyfreight(p, n or 1)
 		assert(undo and after)
 		return undo, after
 	end
@@ -421,6 +423,36 @@ do
 		for _, id in ipairs(pools[name]) do check("every car can come out: " .. id, had[id]) end
 	end
 	check("a full rarity is told", crates(s, "state").sky.full.Epic == true and #crates(s, "state").sky.left.Epic == #pools.Epic)
+	-- 3x and 10x: that many results, no double inside one opening before the rarity is complete, a Legendary in every 10x,
+	-- and undone as if nothing was
+	for round = 1, 300 do
+		local m, mp = join(1000)
+		local n = CrateRules.Counts[round % 2 + 2]
+		if round % 5 == 0 then for _, id in ipairs(pools.Epic) do mp.Owned[id] = true end end
+		crates(m, "state")
+		mp.Crates.Pity.Skyfreight = { Legendary = round % 10, Hypercar = round % 100 }
+		local undo = buy(m, n)
+		undo()
+		local now = crates(m, "state")
+		check("many undone", #now.waiting == 0 and now.unseen == nil and now.pity.Skyfreight.Legendary == round % 10 and now.pity.Skyfreight.Hypercar == round % 100 and next(mp.Crates.Sky) == nil and mp.Cash == 1000, mp.Cash)
+		local _, after = buy(m, n)
+		after()
+		now = crates(m, "state")
+		local here, best, back, fresh = {}, 0, 0, 0
+		for _, x in ipairs(now.unseen.list) do
+			best, back = math.max(best, CrateLogic.RANK[x.r]), back + x.back
+			if x.new then
+				fresh = fresh + 1
+				check("no car twice in one opening", not here[x.id])
+			else
+				for _, id in ipairs(pools[x.r]) do check("a double only when all are there", here[id] or mp.Owned[id]) end
+			end
+			here[x.id] = true
+		end
+		check("that many results", #now.unseen.list == n and fresh == #now.waiting and mp.Cash == 1000 + back)
+		check("a Legendary or better in every 10x", n < 10 or best >= CrateLogic.RANK.Legendary)
+		for _, id in ipairs(now.waiting) do check("none of them can be sold", Crates.noSell(mp, id)) end
+	end
 	-- a new player: the list leaves out what they have (owned and waiting)
 	local t, tp = join(500)
 	tp.Owned[pools.Mythic[1]] = true
@@ -468,10 +500,10 @@ do
 	t.attr.TestCrateRoll = nil
 	studio = false
 	-- not loaded yet: nothing, Roblox asks again
-	check("not given before the save is loaded", Crates.giveSkyfreight({}) == nil)
+	check("not given before the save is loaded", Crates.giveSkyfreight({}, 1) == nil)
 	-- (paid while it is off, or where the policy changed: still given)
 	SkyRules.Enabled = false
-	check("paid is given even when it was switched off meanwhile", Crates.giveSkyfreight(s) ~= nil)
+	check("paid is given even when it was switched off meanwhile", Crates.giveSkyfreight(s, 10) ~= nil)
 	SkyRules.Enabled = true
 	restricted[t] = true
 end
@@ -483,7 +515,7 @@ profiles[z] = { Loaded = true, Cash = 1e7, Owned = {}, Level = 1 }
 Players.PlayerAdded:Fire(z)
 check("no crates where they are not allowed", z.attr.CratesOff == true and not crates(z, "open", { crate = "Basic", count = 1 }).ok)
 check("nor the Robux one", crates(z, "state").sky == nil)
-SkyRules.ProductId = skyId
+SkyRules.Packs[1].id = skyId
 -- Roblox doesn't answer: closed, asked again, then open
 policyDown = true
 local y, yprof = join(1e7)
@@ -502,7 +534,7 @@ check("nor in the moment after it", #yprof.Crates.Pending == 1)
 cpu = cpu + 3
 wake()
 check("then it is picked up", #yprof.Crates.Pending == 0)
-crates(y, "open", { crate = "Premium", count = 5 })
+check("3x works", crates(y, "open", { crate = "Premium", count = 3 }).ok)
 cpu = cpu + 21
 wake()
 check("a lost scene doesn't block the pick-up", #yprof.Crates.Pending == 0)

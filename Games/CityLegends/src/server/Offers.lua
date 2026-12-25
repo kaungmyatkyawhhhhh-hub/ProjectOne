@@ -50,7 +50,9 @@ for _, p in Shop.Cash do
 end
 sold(Shop.Boost.key, Shop.Boost.id)
 sold("spin", Config.Products.Spin)
-sold("skyfreight", require(ReplicatedStorage.Shared:WaitForChild("SkyfreightRules")).ProductId)
+for _, p in require(ReplicatedStorage.Shared:WaitForChild("SkyfreightRules")).Packs do
+	sold(p.key, p.id)
+end
 for pass, id in Shop.Gifts do
 	sold("gift_" .. string.lower(pass), id)
 end

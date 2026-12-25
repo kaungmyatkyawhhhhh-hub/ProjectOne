@@ -275,9 +275,11 @@ if Shop.Bundle.id ~= 0 then
 	end
 end
 
-if Skyfreight.ProductId ~= 0 then -- (given also while it is switched off: it is paid)
-	grants[Skyfreight.ProductId] = function(player)
-		return (require(script.Parent:WaitForChild("Crates")) :: any).giveSkyfreight(player)
+for _, pack in Skyfreight.Packs do -- (given also while it is switched off: it is paid)
+	if pack.id ~= 0 then
+		grants[pack.id] = function(player)
+			return (require(script.Parent:WaitForChild("Crates")) :: any).giveSkyfreight(player, pack.count)
+		end
 	end
 end
 

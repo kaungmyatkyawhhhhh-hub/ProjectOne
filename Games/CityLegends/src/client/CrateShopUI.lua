@@ -1,7 +1,7 @@
 --[[
 	CrateShopUI (client, 24 Dec 2026): the IMPORT CRATES screen (server: Crates, numbers: shared/CrateRules). Opened by the
 	"Import Crates" tile in the STORE (the HUD's SHOP button opens the STORE).
-	  * a card per crate: its chances with "?" cars, the pity line, OPEN 1, OPEN 5, ODDS (OddsPage)
+	  * a card per crate: its chances with "?" cars, the pity line, 1x / 3x / 10x with their prices, ODDS (OddsPage)
 	  * the server rolls and saves first; CrateOpening only shows it. What was opened but never seen (a lost connection)
 	    is shown first the next time this opens
 	  * the Skyfreight card (Robux) is made only when the server says so (state.sky: also what can still come out for this
@@ -30,7 +30,13 @@ local new, tween = UI.kit.new, UI.kit.tween
 local CrateShopUI = {}
 
 local SKY = "Skyfreight"
-local SKY_ITEM = ShopItems.of("skyfreight") -- (nil: not on sale)
+local SKY_PACKS = {} -- { count, item }: the ones on sale
+for _, p in ipairs(SkyfreightRules.Packs) do
+	local item = ShopItems.of(p.key)
+	if item then
+		table.insert(SKY_PACKS, { count = p.count, item = item })
+	end
+end
 local player = Players.LocalPlayer
 local win = nil
 local state = nil
@@ -58,7 +64,7 @@ end
 
 local function crates()
 	local list = { "Basic", "Premium" }
-	if state.sky and SKY_ITEM then
+	if state.sky and #SKY_PACKS > 0 then
 		table.insert(list, SKY)
 	end
 	return list
@@ -160,14 +166,14 @@ local function open(crate, count)
 end
 
 -- Skyfreight: the question before Robux is spent. Its chances are on the card behind it
-local function askSky()
-	local price = ShopItems.known(SKY_ITEM)
+local function askSky(pack)
+	local price = ShopItems.known(pack.item)
 	if not price then
 		return
 	end
 	local words = "crate.skyAsk2"
-	for _, full in pairs(state.sky.full) do
-		if full then
+	for name, full in pairs(state.sky.full) do
+		if full or #state.sky.left[name] < pack.count then -- (this many crates can complete it on the way)
 			words = "crate.skyAskFull"
 		end
 	end
@@ -179,7 +185,11 @@ local function askSky()
 	f.Position = UDim2.fromScale(0.5, 0.5)
 	Pack.hop(f)
 	local center = Enum.TextXAlignment.Center
-	K.text(f, S.get("crate.skyAsk", K.comma(price)), v.fn, v.p, v.p, cw - 2 * v.p, v.fn * 1.5, { FontFace = K.HEAVY, TextXAlignment = center })
+	local title = S.get("crate.skyAsk", K.comma(price))
+	if pack.count > 1 then
+		title = S.get("crate.skyAskN", pack.count, K.comma(price))
+	end
+	K.text(f, title, v.fn, v.p, v.p, cw - 2 * v.p, v.fn * 1.5, { FontFace = K.HEAVY, TextXAlignment = center })
 	K.text(f, S.get(words), v.fs, v.p, v.p + v.fn * 1.6, cw - 2 * v.p, v.fs * 2.8, { FontFace = K.MEDIUM, TextColor3 = K.GREY, TextXAlignment = center })
 	local function away()
 		win.back = nil
@@ -193,12 +203,16 @@ local function askSky()
 	K.button(f, v.p, ch - v.p - v.bh, bw, v.bh, v, "plain", S.get("common.cancel"), "", away)
 	K.button(f, v.p + bw + v.g, ch - v.p - v.bh, bw, v.bh, v, "gold", S.get("common.buy"), ShopItems.ROBUX .. " " .. K.comma(price), function()
 		away()
-		ShopItems.buy(SKY_ITEM, "crates")
+		ShopItems.buy(pack.item, "crates")
 	end)
 end
 
 MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, product, bought)
-	if not (bought and win and win.alive and SKY_ITEM and SKY_ITEM.id == product) then
+	local ours = false
+	for _, pack in ipairs(SKY_PACKS) do
+		ours = ours or pack.item.id == product
+	end
+	if not (bought and ours and win and win.alive) then
 		return
 	end
 	-- (the receipt gives the crate a moment later, once it is saved)
@@ -215,7 +229,7 @@ end)
 
 ---------------------------------------------------------------------
 -- The cards (the CRATES GUI pack's layout: the name, the crate big in the middle, a strip across it with what can come
--- out, at the foot the two buttons with their prices)
+-- out, at the foot the buttons with their prices)
 ---------------------------------------------------------------------
 -- what is sure about a crate, in one line (and how near it is, as a bar)
 local function sureLine(f, crate, x, y, w)
@@ -308,33 +322,39 @@ local function crateCard(body, crate, x, w, h, shine)
 	end
 	sureLine(f, crate, v.p, sy, iw)
 
+	-- 1x, 3x, 10x: the first is the green one
+	local function button(i, of, count, small, onPress)
+		local bw = (iw - v.g * 0.6 * (of - 1)) / of
+		return K.button(f, v.p + (i - 1) * (bw + v.g * 0.6), by, bw, v.bh, v, "off", count .. "x", small, onPress)
+	end
+	local function kind(i)
+		return if i == 1 then "gold" else "dark"
+	end
 	if crate == SKY then
-		local buy = K.button(f, v.p, by, iw, v.bh, v, "off", S.get("crate.open1"), "...", askSky)
-		ShopItems.price(SKY_ITEM, function(price)
-			if buy.b.Parent then
-				buy.set(if price then "gold" else "off", nil, if price then ShopItems.ROBUX .. " " .. K.comma(price) else "...")
-			end
-		end)
+		for i, pack in ipairs(SKY_PACKS) do
+			local buy = button(i, #SKY_PACKS, pack.count, "...", function()
+				askSky(pack)
+			end)
+			ShopItems.price(pack.item, function(price)
+				if price and buy.b.Parent then
+					buy.set(kind(i), nil, ShopItems.ROBUX .. " " .. K.comma(price))
+				end
+			end)
+		end
 		return
 	end
 	local cash = UI.getCash()
-	local kind1, kind5 = "gold", "dark"
-	if cash < rule.price then
-		kind1 = "off"
+	for i, count in ipairs(CrateRules.Counts) do
+		local buy = button(i, #CrateRules.Counts, count, K.short(rule.price * count), function()
+			open(crate, count)
+		end)
+		if cash >= rule.price * count then
+			buy.set(kind(i))
+		end
+		if shine and i == 1 then
+			Pack.shine(buy.b)
+		end
 	end
-	if cash < rule.price * 5 then
-		kind5 = "off"
-	end
-	local w1 = (iw - v.g * 0.7) * 0.54
-	local one = K.button(f, v.p, by, w1, v.bh, v, kind1, S.get("crate.open1"), K.short(rule.price), function()
-		open(crate, 1)
-	end)
-	if shine then
-		Pack.shine(one.b)
-	end
-	K.button(f, v.p + w1 + v.g * 0.7, by, iw - w1 - v.g * 0.7, v.bh, v, kind5, S.get("crate.open5"), K.short(rule.price * 5), function()
-		open(crate, 5)
-	end)
 end
 
 build = function()

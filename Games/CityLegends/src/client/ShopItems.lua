@@ -72,7 +72,9 @@ end
 add("boost", Shop.Boost.id, "Product", "2x Cash, 1 hour")
 add("passes3", Shop.Bundle.id, "Product", "ALL 3 PASSES")
 add("launch", Shop.Launch.id, "Product", "LAUNCH EDITION")
-add("skyfreight", require(Shared:WaitForChild("SkyfreightRules")).ProductId, "Product", "Skyfreight Crate") -- (sold on the crates' screen)
+for _, p in require(Shared:WaitForChild("SkyfreightRules")).Packs do
+	add(p.key, p.id, "Product", "Skyfreight Crate " .. p.count .. "x") -- (sold on the crates' screen)
+end
 for key, pass in ShopItems.PASS do
 	add("gift_" .. key, Shop.Gifts[pass], "Product", if items[key] then items[key].name else pass, nil, pass)
 end

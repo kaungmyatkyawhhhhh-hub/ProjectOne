@@ -11,6 +11,7 @@
 ]]
 
 return {
+	Counts = { 1, 3, 10 }, -- how many a player can open at once (owner, 25 Dec 2026: "open crates 1x , 3x , 10x")
 	DupRefund = 0.3, -- cash crates only
 	AirportCashBuy = false, -- (owner: no airport cash buy, hypercars included)
 	Cash = {
