@@ -4,6 +4,7 @@ local Shared = script.Parent.Parent.Parent
 local M = require(script.Parent)
 local IconArt = require(Shared.Config.IconArt)
 local Glow = require(script.Parent.Parent.Glow)
+local Calm = require(script.Parent.Calm) -- (25 Dec) the calm walking screen, its own switch: IconCalm
 local C = M.Color
 local Walk = {}
 Walk.Gap = 16 -- (SideMenu units, under a tile of 60)
@@ -40,6 +41,10 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 		if skin then return Theme.Tween(ring, { ImageTransparency = if (entry.active or entry.hover) and not entry.locked then 0 else 1 }, 0.15) end
 		Theme.Tween(ring, { ImageColor3 = if entry.active and not entry.locked then C.White else look[3], ImageTransparency = if entry.hover or entry.active then 0 else 0.15 }, 0.15)
 	end
+	-- (calm screen, phone) smaller and in one column: the picture stays inside its tile, so the next word is never covered
+	function entry.small(tiny: boolean)
+		art.Position, art.Size = UDim2.fromOffset(s * (if tiny then 0.13 else 0.04), s * (if tiny then -0.06 else -0.24)), UDim2.fromOffset(s * (if tiny then 0.74 else 0.92), s * (if tiny then 0.74 else 0.92))
+	end
 	function entry.paintLock()
 		art.ImageTransparency = if entry.locked then 0.6 else 0
 		label.TextTransparency = if entry.locked then 0.5 else 0
@@ -62,6 +67,7 @@ function Walk.Row(row: Instance, entries)
 	local xmas = entries.Advent and (entries.Advent.button.Visible or entries.Advent.button:GetAttribute("SteppedAside"))
 	for id, entry in pairs(entries) do
 		local keep = id == "Show" or id == "Advent" or (id == "Daily" and not xmas)
+		if Calm.Walking() and keep and id ~= "Show" then keep = (entry.dot or (entry.count or 0) > 0) and entry.button:GetAttribute("Present") ~= false end -- (only while a present is ready; else it waits in More)
 		local want = if keep then row else away
 		if entry.button.Parent ~= want then entry.button.Parent = want end
 	end
@@ -78,7 +84,7 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	local card = M.Grow(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150")
 	local word, big, todo, set = card.word, card.big, card.todo, card.set
 	local function words()
-		local text = title.Text
+		local text = string.upper(title.Text) -- (the kit writes TAP TO GROW as Tap To Grow: "Grow now!" never came)
 		local ready = text == "TAP TO GROW" or text == "ALTER NOW"
 		word.Text = if text == "TAP TO GROW" then "Grow now!" elseif text == "ALTER NOW" then "Change now!" elseif text == "HALL OF FAME" then "Hall of Fame"
 			elseif string.sub(text, 1, 6) == "NEXT: " then string.sub(text, 7, 7) .. string.lower(string.sub(text, 8)) else "Grow!"
@@ -93,6 +99,7 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
+	if Calm.On() then Calm.Strip(strip, face, title, pct) end
 end
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
