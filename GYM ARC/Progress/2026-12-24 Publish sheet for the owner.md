@@ -12,8 +12,8 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 1. [ ] In your browser, sign in with the alt and open Creator Hub > GYM ARC. Can you see **Monetization** and **Configurations**, and does a product's price box let you type? Change nothing yet. If not, give the alt rights in the group first.
 2. [ ] In Studio, signed in as the alt, open GYM ARC > Version History. Write down the version that is live now: ______ (we think v3560).
 
-**HOLD (25 Dec, coordinator; owner: "do all those before publish"): wait for a new READY line with a new number.** The list: [[2026-12-25 Everything before the publish]].
-   *(Way back, passed the full check: v4935.)* Checked 25 Dec, 06:50 PC clock. It is the version open in Studio now. If Version History shows a newer one than v4935, ask a session first.
+**READY (26 Dec, 01:29 PC clock): v5021.** Full check passed. **The money update is in**, so the new names and texts of the aura packs (tables B and C) are right for this version. It is the version open in Studio now. If Version History shows a newer one than v5021, ask a session first.
+   *(Way back: v4935, it passed an earlier full check. It still has the older faults, for example machines that sometimes do nothing.)*
    **Nobody presses Play in Studio before you have published.**
    **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
 3. [ ] Studio: **File > Publish**. Write down the new version: ______

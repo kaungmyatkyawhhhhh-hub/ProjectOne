@@ -1,5 +1,40 @@
 # Last check list, step 7 (onboarding)
 
+## RESULT, 26 Dec: v5021 is READY
+v5021 = v5018 + three fixes (v5020) + the test switch FreshPlayer off. All Plays on temporary data; nothing published, nothing bought with Robux.
+
+| What | Result |
+|---|---|
+| **Pull-up camera** (lifting's fix in `LiftView`) | Before: looking along the bar, the bar filled the screen (0.2 studs from the lens), and at size 14 a gauntlet did. Now 12 of 12 good: sizes 0, 13, 25, main and Members bar, phone and PC. The camera was never inside the body: 0 of 36 before the fix, 0 of 12 after |
+| **Coach Dex, GEAR** (menus' fix) | Before: Champion and Diamond could not be reached. Now a swipe (phone) and the wheel (PC) reach all five levels in both rows; the tour still points right; one belt bought with coins |
+| **Trainer Agency on a small phone** (menus' fix) | Before: title under the coins, names covered, no chances. Now one row, whole names, chances readable, Rookie and Hall of Fame, one free roll. PC unchanged |
+| **Dead machines, forced** (v5011) | 76 dead without the fix, 0 with it |
+| **Joins** | v5018: phone 20, PC 3, old save 3, respawn 1. With the fixes in: old save 2, phone new 2, PC new 1. Every counted start: 0 dead, rescued 0. 99 to 118 of 103 to 119 answer, the rest were in use |
+| **Old save** | 12 of 12 PASS, three times |
+| **Dumbbell curls** | fists on the handle at sizes 0, 1, 25 |
+| **New player's start**, phone and PC | PASS on v5020 |
+| **Windows** | Shop, Physique, Items, More, Trainers, My Trainers, Coach Dex on phone and PC; Shop and Agency on a 1080 screen |
+| **Doctor** | flags PASS, 0 script errors. Fails explained: old backup folders; Benny's spare copy; a glow that touches the Xmas tile; a crunch bench that a gym visitor was using (on again seconds later) |
+| **Money update** | in: 12 / 40 / 175 rolls, 45,000 and 150,000 coins, gifts off |
+
+Open points from before, now closed: the 200 extra coins were the 2-minute playtime gift; MORE is off the thumbstick; "(top right)" is gone.
+**Not tested:** two players (owner: "Skip that test"; step 4b on the sheet), a real phone, a real purchase, waking a dead machine only by stepping on it.
+
+**For the After Christmas list**
+- **Pictures:** the North Star item pictures (Star Gauntlets too) are uncut dark squares that stick out over the card; all six bars share one picture.
+- **Small words, phone:** "Next: Alter 26 (soon)" is 9 px, dumbbell names on the LIFTS page 9 to 11 px. On a 1080 screen the shop's words stay small in big cards.
+- **Tour:** says EQUIP but points at UNEQUIP when the trainer is already on.
+- **Two TRAIN buttons:** the E key picture and the green bar show at the same time.
+- **Words over words:** "Keep training" stays about 4 s after STOP; a gym person's talking line lies over a hint card on the bench (PC); in a new player's first seconds the "Mid Chest" sign lies over their own name (PC).
+- **Offers_Off = all:** the Shop opens on an empty BEST page.
+- **Size 25, flat bench:** the rack's two posts stick through the upper arms.
+- **Grey name tag "Mike O'Hurn · Daily Workout"** = Roblox's own tag of NPCs.Riley (Humanoid.DisplayName).
+- **Pull-up:** turning the camera along the bar while already hanging still brings the bar close to the lens (left like that on purpose, the player turns it).
+- **Old backup folders** in ServerStorage (16, Doctor BACKUP).
+
+---
+(older, as it was written then)
+
 ## TO DO ON THE FINAL VERSION (after lifting's machine fix v5001 and menus' calm phone screen)
 Start only when menus has handed over. Any dead machine that isn't healed = stop, no READY.
 
