@@ -51,7 +51,7 @@ local RING_UP = 34
 local NEAR_DENSITY = 0.1 -- particles per stud^2 per second at full quality
 local RING_DENSITY = 0.026
 local SPLASH_HALF = 28
-local SPLASH_RATE = 150
+local SPLASH_RATE = 380 -- (26 Dec: was 150: hardly a drop was seen to land)
 local COVER_CHECK = 0.3
 local RAIN_VOLUME = 0.32
 
@@ -128,10 +128,10 @@ local function rainEmitter(part: BasePart, size: number): ParticleEmitter
 	e.SpreadAngle = Vector2.new(2, 2)
 	e.Acceleration = Vector3.new(6, 0, 3) -- light cross wind slants the streaks
 	e.Lifetime = NumberRange.new(0.5)
-	e.Size = NumberSequence.new(size * 9)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 9, size * 3), NumberSequenceKeypoint.new(1, size * 9, size * 3) })
 	e.Squash = NumberSequence.new(0)
 	e.Rotation = NumberRange.new(0)
-	e.Transparency = NumberSequence.new({ kp(0, 1), kp(0.15, 0.4), kp(0.85, 0.45), kp(1, 1) })
+	e.Transparency = NumberSequence.new({ kp(0, 1), kp(0.15, 0.56), kp(0.85, 0.6), kp(1, 1) })
 	e.Color = ColorSequence.new(Color3.fromRGB(196, 208, 232))
 	e.LightEmission = 0.35
 	e.LightInfluence = 0.15
@@ -152,7 +152,7 @@ local function splashEmitter(part: BasePart): ParticleEmitter
 	e.Speed = NumberRange.new(2, 5)
 	e.SpreadAngle = Vector2.new(35, 35)
 	e.Acceleration = Vector3.new(0, -45, 0)
-	e.Lifetime = NumberRange.new(0.16, 0.3)
+	e.Lifetime = NumberRange.new(0.2, 0.38)
 	e.Size = NumberSequence.new({ kp(0, 0.15), kp(1, 0.75) })
 	e.Squash = NumberSequence.new(-1.5) -- wide + flat
 	e.Transparency = NumberSequence.new({ kp(0, 0.15), kp(1, 1) })
