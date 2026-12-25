@@ -2,6 +2,20 @@
 -- px: UIScale doesn't touch it. So at 1920 x 1080 the cards were twice as big and the words were not. Now it grows with the window.
 -- Only the Shop, only above scale 1, never on a phone. One script: Shared.UI.GlowStore. Run in Edit (with the Founder lock); it writes
 -- nothing if the old text is missing or there twice. Way back: UNDO = true.
+--
+-- 1. TOUCHES: Shared.UI.GlowStore, one place (after the page is drawn). No other window, no price, no buy path.
+--    SCREENS: phones (shorter side under 500 px) unchanged. PC: window scale = min(width / 1220, height / 745) x 1.4, changed only above 1:
+--    739x596 = 0.85, unchanged; 1024x768 = 1.18; 1366x768 = 1.44; 1920x1080 = 2.03 (words at most that many times bigger, never bigger than their box).
+-- 2. CHECK, at 1920x1080 and 1366x768, each page (BEST, AURAS, BOOSTS, PACKS):
+--    [ ] title, four tabs, coin number: whole, not touching each other, the tab icons or the X
+--    [ ] every card: name, yellow line, small line whole, not on the picture, not over the card's edge
+--    [ ] buttons: price beside the Robux icon, not on it; long ones too ("View auras", "Full: 60 min", "Yours!" / "Owned")
+--    [ ] BEST: VIP and its three perks. AURAS: skins, a limited one. BOOSTS: scroll to the end. PACKS: the packs with several pictures and "+"
+--    [ ] an item's own page (tap a card) and the DNA chances page: long texts not cut
+--    [ ] the outline of the words: not much thicker than at 739x596
+--    Then 739x596 and one phone (a06): the same as before the patch. Buy buttons: look, don't tap.
+-- 3. NOT CHECKED by the author: never seen in Play. Offline only: old text fits my copy of 25 Dec (not v5024), compiles, undo gives the same file.
+--    Not sure of: long button words (their box has its own largest width), the outline, screens above 1920x1080, resizing the window with the Shop open.
 local UNDO = false
 local OLD = "\t\tui = new\n\t\tif on then GuiService.SelectedObject = stage:FindFirstChild(on, true)"
 local NEW = [[
