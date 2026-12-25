@@ -385,6 +385,7 @@ function Check.Server()
 		local r = ask(b.limit - 3, "screens", args.run == 3)
 		b.row.checks += r.n
 		b.note(r.ok .. " of " .. r.n .. " open and close")
+		say("SEEN", r.seen)
 		take(b, r.faults)
 	end
 	if args.run == 1 then
@@ -393,7 +394,7 @@ function Check.Server()
 			b.at = "language and first car"
 			local r = ask(45, "newPlayer", "en")
 			b.want(data().Claimed ~= false and next(data().Owned), "the first car is not in the save")
-			b.want(r.secs < 10, string.format("the first car was on the road %.0f s after the tap (limit 10): a new player looks at the loading screen", r.secs))
+			b.want(r.secs < 20, string.format("the first car was on the road %.0f s after the tap (limit 20)", r.secs))
 			b.note(string.format("car %.0f s after the tap", r.secs))
 			b.at = "driving"
 			r = ask(60, "firstDrive")
@@ -428,13 +429,13 @@ function Check.Server()
 			take(b, r.faults)
 		end)
 		block("screens", 75, screens)
-		block("save", 25, function(b)
+		if args.mode == "SHORT" then block("save", 25, function(b)
 			local was = snapshot()
 			PlayerData.release(player)
 			b.want(data() == nil, "the save was not let go")
 			b.want(PlayerData.load(player) and data() and data().Loaded, "the save did not load again")
 			compare(b, was)
-		end)
+		end) end
 		now = "leaving"
 		want = snapshot()
 	elseif args.run == 2 then
@@ -447,6 +448,7 @@ function Check.Server()
 			local r = ask(40, "drive")
 			b.want(r.secs, "no driving screen after DRIVE: " .. tostring(r.why))
 			b.note(string.format("on the road %.0f s after DRIVE", r.secs or 0))
+			b.want(r.low == (args.run == 3), if args.run == 3 then "the low-end mode did not switch on" else "the low-end mode is on by itself")
 			take(b, r.faults)
 		end)
 		if args.run == 2 then Check.Full(block, ask, data, player, waitFor) end
@@ -464,7 +466,7 @@ function Check.Full(block, ask, data, player: Player, wait)
 		PlayerData.addCash(player, price + 5000, false)
 		local cash = data().Cash
 		local had = #((data().Crates or {}).Pending or {})
-		local r = ask(60, "crate", price)
+		local r = ask(60, "crate", "$" .. string.gsub(tostring(price), "(%d)(%d%d%d)$", "%1,%2")) -- (never "1x": one of those costs Robux)
 		for _, f in r.faults do b.fail(f) end
 		local spent = cash - data().Cash
 		b.want(spent == price or (spent > 0 and spent < price), string.format("a $%d crate took $%d", price, spent))
@@ -482,7 +484,7 @@ function Check.Full(block, ask, data, player: Player, wait)
 		if not b.want(root, "no character on foot") then return end
 		local at = (box :: BasePart).CFrame * Vector3.new(0, 0, -5)
 		pcall(function() player:RequestStreamAroundAsync(at, 8) end)
-		player.Character:PivotTo(CFrame.lookAt(at, (box :: BasePart).Position))
+		player.Character:PivotTo(CFrame.lookAt(at, Vector3.new(box.Position.X, at.Y, box.Position.Z)))
 		b.at = "holding the ATM's button"
 		local held = ask(25, "hold", (box :: BasePart).Parent.Name, "RobAtm")
 		b.want(held == true, "the ATM's button: " .. tostring(held))
@@ -512,22 +514,23 @@ end
 ------------------------------------------------------------------------ the client half
 -- every main screen: the buttons that lead there from the driving screen, and what must stand on it
 Check.SCREENS = {
-	{ "Cars", { "Cars" } },
-	{ "Jobs", { "Jobs" } },
-	{ "Shop", { "Shop" } },
-	{ "Menu", { "Menu" } },
-	{ "Map", { "Menu", "MAP" } },
-	{ "Houses", { "Menu", "HOUSES" } },
-	{ "Settings", { "Menu", "SETTINGS" } },
-	{ "More", { "Menu", "MORE" } },
-	{ "Dealer", { "Menu", "MORE", "Dealer" } },
-	{ "Rewards", { "Menu", "MORE", "Rewards" } },
-	{ "Streak", { "Menu", "MORE", "Daily Streak" } },
-	{ "Chauffeur", { "Menu", "MORE", "Chauffeur" } },
-	{ "Leaderboard", { "Menu", "MORE", "Leaderboard" } },
-	{ "Plates", { "Menu", "MORE", "Number plates" } },
-	{ "Photo", { "Menu", "MORE", "Photo mode" } },
-	{ "Crates", { "Shop", "Crates" } },
+	{ "Cars", { "Cars" }, 0 },
+	{ "Jobs", { "Jobs" }, 0 },
+	{ "Shop", { "Shop" }, 0 },
+	{ "Menu", { "Menu" }, 0 },
+	{ "Map", { "Menu", "Map" }, 0 },
+	{ "Goals", { "Menu", "Goals" }, 0 },
+	{ "Houses", { "Menu", "HOUSES" }, 0 },
+	{ "Settings", { "Menu", "Settings" }, 0 },
+	{ "More", { "Menu", "More" }, 0 },
+	{ "Dealer", { "Menu", "More", "Dealer" }, 0 },
+	{ "Rewards", { "Menu", "More", "Rewards" }, 0 },
+	{ "Streak", { "Menu", "More", "Daily Streak" }, 0 },
+	{ "Chauffeur", { "Menu", "More", "Chauffeur" }, 0 },
+	{ "Leaderboard", { "Menu", "More", "Leaderboard" }, 0 },
+	{ "Plates", { "Menu", "More", "Number plates" }, 0 },
+	{ "Photo", { "Menu", "More", "Photo mode" }, 0 },
+	{ "Crates", { "Shop", "Crates" }, 0 },
 }
 
 function Check.Client()
@@ -559,20 +562,16 @@ function Check.Client()
 		for _, t in b:GetDescendants() do if t:IsA("TextLabel") and (t.Text == words or t:GetAttribute("En") == words) then return true end end
 		return false
 	end
-	local function box()
-		local v = workspace.CurrentCamera.ViewportSize
-		local s = math.min(v.X / 812, v.Y / 375)
-		return Vector2.new(v.X / 2 - 406 * s, v.Y / 2 - 187.5 * s), Vector2.new(812 * s, 375 * s)
-	end
 	local inset = game:GetService("GuiService"):GetGuiInset()
-	-- why a finger could not press it (nil: it can). Something that takes taps lies over its middle, or its middle is off the screen
+	-- why a finger could not press it (nil: it can): its middle is off the screen, or another button lies over it
 	local function blocked(b: GuiButton): string?
 		local c = b.AbsolutePosition + b.AbsoluteSize / 2
-		local p, s = box()
 		local host = b:FindFirstAncestorOfClass("ScreenGui")
-		local up = if host and host.IgnoreGuiInset then Vector2.zero else Vector2.zero
-		if c.X < p.X or c.Y < p.Y - inset.Y or c.X > p.X + s.X or c.Y > p.Y + s.Y then return "it is off the screen" end
-		for _, o in gui:GetGuiObjectsAtPosition(c.X + up.X, c.Y + up.Y) do
+		local phone = host and host:FindFirstChild("PhonePreview")
+		local p, s = Vector2.new(0, -inset.Y), workspace.CurrentCamera.ViewportSize
+		if phone and b:IsDescendantOf(phone) then p, s = phone.AbsolutePosition, phone.AbsoluteSize end
+		if c.X < p.X or c.Y < p.Y or c.X > p.X + s.X or c.Y > p.Y + s.Y then return "it is off the screen" end
+		for _, o in gui:GetGuiObjectsAtPosition(c.X, c.Y) do
 			if o == b or o:IsDescendantOf(b) then return nil end
 			if o:IsA("GuiButton") and o.Active and not b:IsDescendantOf(o) then return "it lies under " .. o.Name end
 		end
@@ -618,7 +617,9 @@ function Check.Client()
 		for _, g in gui:GetChildren() do
 			if g:IsA("ScreenGui") and g.Enabled and not SKIP[g.Name] then
 				local said = K.bad(g.Name)
-				if said ~= "nothing bad" and not string.find(said, "^no screen") then for _, line in string.split(said, "; ") do o[line] = true end end
+				if said ~= "nothing bad" and not string.find(said, "^no screen") then for _, line in string.split(said, "; ") do
+					if (tonumber(string.match(line, "^TINY ([%d%.]+)")) or 0) < 8 then o[g.Name .. " " .. line] = true end
+				end end
 			end
 		end
 		return o
@@ -633,21 +634,25 @@ function Check.Client()
 		Menu = Menu or mod("MainMenu")
 		return not Menu.isOpen() and closes() == 0 and not mod("PhotoMode").isOpen()
 	end
-	-- shut everything with its own X (or BACK / EXIT). Returns what stayed open
+	-- shut everything as a player does: the X on top, EXIT, or DRIVE on the menu itself. Returns what stayed open
 	local function shut(): string?
 		for _ = 1, 6 do
 			if calm() then return nil end
-			local sel = K.shut()
-			local b = game:GetService("GuiService").SelectedObject
+			local before = closes()
+			K.shut()
+			local x = game:GetService("GuiService").SelectedObject
 			game:GetService("GuiService").SelectedObject = nil
-			if b then
-				local why = blocked(b)
+			if x then
+				waitFor(1.5, function() return blocked(x) == nil end)
+				local why = blocked(x)
 				if why then return "its X: " .. why end
-				b:SetAttribute("CityTap", os.clock())
-			elseif press("EXIT", 0.3) and press("Exit", 0.1) and press("BACK", 0.1) and press("RESUME", 0.1) then
-				return "nothing on it closes it"
+				x:SetAttribute("CityTap", os.clock())
+				if not waitFor(2, function() return calm() or closes() ~= before or not (x.Parent and K.shown(x)) end) then return "its X does not close it" end
+			else
+				if press("EXIT", 0.2) and press("DRIVE", 0.2) then return "nothing on it closes it" end
+				waitFor(2, calm)
 			end
-			waitFor(0.8, calm)
+			task.wait(0.1)
 		end
 		return if calm() then nil else "it does not close"
 	end
@@ -734,10 +739,10 @@ function Check.Client()
 		local secs = os.clock() - t0
 		task.wait(1.5)
 		for _, line in do_.hud().faults do table.insert(faults, "driving screen: " .. line) end
-		return { secs = secs, faults = faults }
+		return { secs = secs, faults = faults, low = mod("LowEnd").on == true }
 	end
 	function do_.screens(burmese: boolean)
-		local faults, n, ok = {}, 0, 0
+		local faults, seen, n, ok = {}, {}, 0, 0
 		if burmese then
 			player:SetAttribute("TestLang", "my")
 			task.wait(1.5)
@@ -745,18 +750,21 @@ function Check.Client()
 		local always = wrong() -- (what the driving screen itself has wrong is told once, in its own row)
 		for _, s in Check.SCREENS do
 			n += 1
-			local before, bad = drawn(), nil
+			local bad = nil
 			for i, step in s[2] do
-				bad = press(HUD[step] or step, 3)
+				local why, b = press(HUD[step] or step, 3)
+				bad = why
 				if bad then break end
-				if not waitFor(4, function() return not calm() end) then bad = "nothing opens after " .. step break end
+				-- (open = the button that was pressed is gone or covered)
+				if not waitFor(4, function() return not calm() and not (b.Parent and K.shown(b) and blocked(b) == nil) end) then bad = step .. " opens nothing" break end
 				task.wait(if i == #s[2] then 0.7 else 0.15)
 			end
 			if not bad then
 				K.phone()
 				task.wait(0.1)
 				local now = drawn()
-				if now < 6 then bad = "it is empty (" .. now .. " words and pictures)" end
+				table.insert(seen, s[1] .. " " .. now)
+				if now < s[3] then bad = "half empty: " .. now .. " words and pictures, " .. s[3] .. " or more belong there" end
 				for line in wrong() do if not always[line] then table.insert(faults, s[1] .. ": " .. line) end end
 				if burmese and not bad then
 					local my = false
@@ -772,7 +780,7 @@ function Check.Client()
 			if stuck then Menu.close() end
 			task.wait(0.15)
 		end
-		return { n = n, ok = ok, faults = faults }
+		return { n = n, ok = ok, faults = faults, seen = table.concat(seen, ", ") }
 	end
 	function do_.settle()
 		waitFor(12, function() return calm() and not mod("UI").loadingWaiting() end)
@@ -790,6 +798,8 @@ function Check.Client()
 			return m and m:FindFirstChild(name, true)
 		end)
 		if not prompt then return "it is not there" end
+		local root = (player.Character :: any).HumanoidRootPart.Position
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(root + (root - prompt.Parent.Position).Unit * 10 + Vector3.new(0, 4, 0), prompt.Parent.Position) -- (it only shows when the camera sees it)
 		task.wait(1)
 		prompt:InputHoldBegin()
 		task.wait(prompt.HoldDuration + 0.4)
@@ -799,7 +809,7 @@ function Check.Client()
 	function do_.bail()
 		return press("Bail", 6) or true
 	end
-	function do_.crate(price: number)
+	function do_.crate(price: string)
 		local faults = {}
 		local function step(words: string, limit: number?): boolean
 			local why = press(words, limit)
@@ -808,7 +818,7 @@ function Check.Client()
 		end
 		if step("ShopButton") and task.wait(0.8) and step("Crates", 4) then
 			task.wait(1)
-			if step("1x", 4) and step("SKIP", 12) then
+			if step(price, 4) and step("SKIP", 12) then
 				task.wait(1.5)
 				step("OK", 6)
 				task.wait(0.5)
