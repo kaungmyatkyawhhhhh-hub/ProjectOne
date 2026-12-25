@@ -843,7 +843,7 @@ def bird():
             P += [G[-1][k], G[-1][k + 1], c]
             U += [((g[1] - C) / 9 + .3, sv("gold", .5 + .12 * (g[2] - cz))) for g in (G[-1][k], G[-1][k + 1], c)]
         K.add("Birds", P, U, 24, out=body_n(cz, pi + ca), both=both, whole=True)
-    leaf([(0, 4.69), (.5, 4.84), (.88, 5.35), (1.18, 6.2), (1.42, 6.95), (2.0, 7.5), (1.36, 7.6), (1.0, 7.95), (.95, 8.6), (.6, 9.2), (0, 9.2)], (0, 8.0),
+    leaf([(0, 4.69), (.5, 4.84), (.88, 5.35), (1.18, 6.2), (1.42, 6.95), (2.0, 7.5), (1.36, 7.6), (1.0, 7.95), (.95, 8.6), (.6, 9.2), (0, 9.2)], (0, 7.4),
          [(1.03, -.12), (.985, .15), (.88, .10), (.85, .24), (.64, .17), (.60, .32), (.34, .24), (.30, .38)])
     leaf([(0, 8.31), (.45, 8.58), (.75, 8.86), (1.12, 8.95), (1.52, 9.38), (1.3, 9.78), (.9, 9.9), (.5, 10.15), (0, 10.15)], (0, 9.55),
          [(1.03, -.10), (.98, .36), (.76, .30), (.70, .46), (.42, .38), (.36, .54)])
@@ -1330,7 +1330,7 @@ def halls():
             box(H, *sorted((xf, xf + sx * .22)), y0, y1, 11.0, 13.5, "gold", faces=("x" if sx < 0 else "X") + "yY")
         for z0, zz in ((11.0, 11.14), (13.36, 13.5)):
             box(H, *sorted((xf, xf + sx * .22)), -1.88, 1.88, z0, zz, "gold", faces=("x" if sx < 0 else "X") + "zZ")
-            # the wall between the middle house and the hull's hall
+        for y in (-5.2, 5.2):                        # the wall between the middle house and the hull's hall; a gold corner leaf
             K.quad(H, (xf - sx * .4, y, 4.36), (xf - sx * .4, np.sign(y) * 7.4, 4.36), (xf - sx * .4, np.sign(y) * 7.4, 10.9), (xf - sx * .4, y, 10.9),
                    [(.17, sv("arcade", 1)), (.5 / 6 + .17, sv("arcade", 1)), (.5 / 6 + .17, sv("arcade", 0)), (.17, sv("arcade", 0))], (sx, 0, 0))
             prism(H, [(-.75, 0), (.75, 0), (.1, 1.5)] if y < 0 else [(-.75, 0), (.75, 0), (-.1, 1.5)], [(0, sv("carve", 1)), (.14, sv("carve", 1)), (.07, sv("carve", 0))],
@@ -1379,6 +1379,15 @@ def gable_roof(piece, x0, x1, yc, half, zb, zr, yw, both, um=10.0, sides=(1, -1)
         V = [[((x0 + (x1 - x0) * i / n) / um, sv("roof", .01 + .98 * v)) for i in range(n + 1)] for y, z, v in prof]
         K.grid(piece, G, V, HARD, out=(0, sg * .5, 1), both=both)
         eave(piece, x0, x1, yc + sg * half, sg, zb, h, yc + sg * yw, both, d=d)
+    ol = [(half, zb), (half, zb + h), (half - .12, ze), (half * .52, zm), (0, zr)]
+    ol = ol + [(-a, z) for a, z in ol[-2::-1]]
+    for x, sx in ((x0 + .02, -1), (x1 - .02, 1)):
+        if half < 3.6:
+            P, U = [], []
+            for a, b in zip(ol, ol[1:]):
+                P += [(x, yc, zb), (x, yc + a[0], a[1]), (x, yc + b[0], b[1])]
+                U += [pic("dark", .5, 1), pic("dark", .5 + a[0] / 8, .5), pic("dark", .5 + b[0] / 8, .5)]
+            K.add(piece, P, U, HARD, (sx, 0, 0), both=both)
     for x, w in ((x0, 1.75), (x1, -1.75)):           # the ceiling under the overhang
         if half < 3.6:
             K.quad(piece, (x, yc - yw, zb), (x + w, yc - yw, zb), (x + w, yc + yw, zb), (x, yc + yw, zb), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
@@ -1443,12 +1452,12 @@ def roofs():
         box(R, *sorted((xe - sx * .02, xe + sx * .62)), C - 3.6, C + 3.6, 9.02, 9.46, "fascia", 9.0, faces=("x" if sx < 0 else "X") + "yYzZ", both=both)
         teeth(R, (xe + sx * .5, C - 3.4, 9.42), (xe + sx * .5, C + 3.4, 9.42), .45, .85, .14, both)
         for sg in (1, -1):                           # little side slopes of the end bay
-            K.quad(R, (x + sx * .02, C + sg * 3.2, 11.0), (xe + sx * .25, C + sg * 3.2, 11.0), (xe + sx * .25, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
+            K.quad(R, (x + sx * .02, C + sg * 3.2, 11.0), (xe + sx * .03, C + sg * 3.2, 11.0), (xe + sx * .03, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
                    [(0, sv("roof", 0)), (.25, sv("roof", 0)), (.25, sv("roof", 1)), (0, sv("roof", 1))], (0, sg * .5, 1), both)
-            K.quad(R, (x + sx * .02, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (x + sx * .02, C + sg * 5.2, 9.05), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
-            K.add(R, [(xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (xe + sx * .25, C + sg * 3.2, 11.0)],
+            K.quad(R, (x + sx * .02, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.05), (x + sx * .02, C + sg * 5.2, 9.05), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
+            K.add(R, [(xe + sx * .03, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.5), (xe + sx * .03, C + sg * 3.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.5), (xe + sx * .03, C + sg * 3.2, 11.0)],
                   [pic("dark", .5, .5)] * 6, HARD, (sx, 0, 0), both=both)
-            K.quad(R, (x + sx * .02, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
+            K.quad(R, (x + sx * .02, C + sg * 5.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.05), (xe + sx * .03, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
                    [(0, sv("fascia", 1)), (.25, sv("fascia", 1)), (.25, sv("fascia", 0)), (0, sv("fascia", 0))], (0, sg, 0), both)
     for x in (14.07, 2.94, -8.33):
         dormer(R, x, C + 8.28, 1, C + 2.8, 2.72, 13.0, 9.05, 14.3, 9.62)
@@ -1464,7 +1473,6 @@ def roofs():
         for sx in ends:
             x = x0 if sx < 0 else x1
             barge(R, (x + sx * .12, C), (0, 1), (sx, 0), hw, zc, zf, fin, both=both)
-            K.quad(R, (x - sx * .06, C - half + .1, zb_ + .02), (x - sx * .06, C + half - .1, zb_ + .02), (x - sx * .06, C + .3, zr - .25), (x - sx * .06, C - .3, zr - .25), [pic("dark", 0, 1), pic("dark", 1, 1), pic("dark", .6, 0), pic("dark", .4, 0)], (sx, 0, 0), both)
     dormer(R, 2.8, C + 3.52, 1, C, 2.98, 18.35, 14.95, 19.65, 15.45)
 
     # the middle house: upper saddle roof and low side slopes, front and back alike
@@ -1511,8 +1519,8 @@ def tier(he, zb, h, hb, zt, hw_body, zfoot, tooth, cr, gab, body=None):
             white(T, r(hw_body, -hw_body, zfoot), r(hw_body, hw_body, zfoot), r(hw_body, hw_body, zb + .02), r(hw_body, -hw_body, zb + .02), (ca, sa, 0), name=body)
         w = hw_body or 5.9
         K.quad(T, r(he, -he, zb), r(he, he, zb), r(w - .05, w - .05, zb), r(w - .05, -w + .05, zb), [pic("dark", .1, .1), pic("dark", .9, .1), pic("dark", .9, .9), pic("dark", .1, .9)], (0, 0, -1))
-        e = he - .14 * min(1, he / 3)
-        ze = zb + h - .04
+        e = he - .01
+        ze = zb + h - .005
         m, zm = (e + hb) / 2, (ze + zt) / 2 - .12 * (he - hb)* .5
         if he > 2.5:
             G = [[r(d, d * t, z) for t in (-1, 0, 1)] for d, z in ((hb, zt), (m, zm), (e, ze))]
