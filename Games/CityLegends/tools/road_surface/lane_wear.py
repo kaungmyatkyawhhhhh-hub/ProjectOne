@@ -241,7 +241,7 @@ def around(d, cell, key, lo, hi):
 
 
 def _probe(job):
-    """road height under points (n, 2) near heights ref -> y (nan = no road, or a kerb / pavement on it), kind"""
+    """road height under points (n, 2) near heights ref -> y (nan = no road, inf = something else lies on it), kind"""
     d, cell, X, ref = job
     lo, hi = X.min(0) - 1, X.max(0) + 1
     T, K = around(d, cell, 'road', lo, hi)
@@ -259,12 +259,12 @@ def _probe(job):
     last = np.flatnonzero(np.diff(np.append(i[o], -1)))
     y[i[o][last]], kind[i[o][last]] = h[o][last], K[t[o][last]]
     under = h > y[i] + 0.12                                # another road's face lies over it: nobody sees this one
-    y[i[under]] = np.nan
+    y[i[under]] = np.inf
     H, _ = around(d, cell, 'high', lo, hi)
     if len(H):
         i, t = shapely.STRtree(shapely.polygons(H[:, :, [0, 2]])).query(pts, predicate='intersects')
         over = lift(H[t], X[i]) - y[i]
-        y[i[(over > 0.15) & (over < 4)]] = np.nan
+        y[i[(over > 0.15) & (over < 4)]] = np.inf
     return y, kind
 
 
@@ -348,7 +348,23 @@ def plan(n, heavy):
     return [p for p in out if p[1] > p[0]]
 
 
-def fits(C, Y, E, i, j):
+def envelope(Y):
+    """the road a strip follows: the road itself where it is even; where it is built of slabs with steps of 0.05-0.3 (Strand
+    Road) a smooth surface over the slabs, never under one -> heights at OFFS, how much higher a strip may float there"""
+    w = 3
+    pad = lambda a, **k: np.pad(a, [(w, w)] + [(0, 0)] * (a.ndim - 1), **k)
+    win = lambda a: np.lib.stride_tricks.sliding_window_view(a, 2 * w + 1, axis=0)
+    x = np.stack([Y.mean(1), (Y * OFFS).sum(1) / (OFFS * OFFS).sum()], 1)
+    x = win(pad(x, mode='reflect', reflect_type='odd')).mean(-1)
+    Z = x[:, :1] + x[:, 1:] * OFFS
+    R = Y - Z
+    up = win(pad(np.maximum(R.max(1), 0), mode='edge')).max(-1)
+    Z = Z + win(pad(up, mode='edge')).mean(-1)[:, None]
+    rough = win(pad(np.abs(R).max(1), mode='edge')).max(-1) > 0.05
+    return np.where(rough[:, None], Z, Y), np.where(rough, 0.08, 0.0)
+
+
+def fits(C, Y, E, up, i, j):
     """one quad from station i to j: None, or its diagonal (0 / 1). Y = road at OFFS, E = strip edges (left, right) without HEIGHT"""
     c = C[i:j + 1]
     d = c[-1] - c[0]
@@ -364,7 +380,8 @@ def fits(C, Y, E, i, j):
     best = None
     for k, y in enumerate((np.where(u >= t, a + u * (b - a) + t * (f - b), a + t * (e - a) + u * (f - e)),
                            np.where(u + t <= 1, a + u * (b - a) + t * (e - a), f + (1 - u) * (e - f) + (1 - t) * (b - f)))):
-        r = np.abs(y - Y[i:j + 1]).max()
+        r = y - Y[i:j + 1]
+        r = max(-r.min(), (r.max(1) - up[i:j + 1]).max())
         if r <= TOL and (best is None or r < best[0]):
             best = (r, k)
     return None if best is None else best[1]
@@ -373,6 +390,7 @@ def fits(C, Y, E, i, j):
 def _strip(job):
     """one unbroken strip -> quads: cell, corners (left i, right i, right j, left j), uvs, diagonal"""
     C, D, Y, pieces, flip = job
+    Y, up = envelope(Y)
     m, s = cross(Y)
     E = np.stack([m - s * HALF, m + s * HALF], 1)
     N = np.stack([-D[:, 1], D[:, 0]], 1)          # right of the way driven
@@ -384,21 +402,21 @@ def _strip(job):
         cuts = [k for k in range(a + 1, b) if (cell[k] != cell[k - 1]).any()] + [b]
         for stop in cuts:
             while i < stop:
-                lo, step, dia = i + 1, 2, fits(C, Y, E, i, i + 1)
+                lo, step, dia = i + 1, 2, fits(C, Y, E, up, i, i + 1)
                 if dia is None:
                     dia, tight = 0, tight + 1
                 else:
                     hi = None
                     while lo < stop:                     # double the length while it fits, then halve the gap
                         j = min(stop, i + step)
-                        k = fits(C, Y, E, i, j)
+                        k = fits(C, Y, E, up, i, j)
                         if k is None:
                             hi = j
                             break
                         lo, dia, step = j, k, step * 2
                     while hi is not None and hi - lo > 1:
                         j = (lo + hi) // 2
-                        k = fits(C, Y, E, i, j)
+                        k = fits(C, Y, E, up, i, j)
                         if k is None:
                             hi = j
                         else:
@@ -466,10 +484,19 @@ def mesh(work):
     with Pool(PROCS) as pool:
         y[m], kind[m] = heights(pool, d, X[m], np.repeat(ref, len(OFFS))[m])
     Y, kind = y.reshape(-1, len(OFFS)), kind.reshape(-1, len(OFFS))
+    same = lane[1:] == lane[:-1]
+    # holes up to 2 stations long in the road mesh: the strip runs on over them
+    hole = np.isnan(Y) & driven[:, None]
+    idx = np.arange(len(Y))
+    for c in range(len(OFFS)):
+        for i, j in runs_of(hole[:, c]):
+            if j - i < 2 and i > 0 and j + 1 < len(Y) and lane[i - 1] == lane[j + 1] and np.isfinite(Y[[i - 1, j + 1], c]).all():
+                Y[i:j + 1, c] = np.interp(idx[i:j + 1], [i - 1, j + 1], Y[[i - 1, j + 1], c])
+                km['holes bridged (places)'] += 1
+    Y[np.isinf(Y)] = np.nan
     ok = driven & ~np.isnan(Y).any(1)
     fit = cross(Y)
     ok &= np.abs(np.where(ok[:, None], Y - fit[0][:, None] - fit[1][:, None] * OFFS, 0)).max(1) < STEP   # a step across the strip
-    same = lane[1:] == lane[:-1]
     jump = same & ok[1:] & ok[:-1] & (np.abs(np.diff(Y, axis=0)) > 0.25 * DS).any(1)
     turn = same & ((D[1:] * D[:-1]).sum(1) < math.cos(DS / (HALF + 1.5)))    # tighter than a strip can bend
     for j in (jump, turn):
@@ -663,10 +690,146 @@ def check(work):
     h, X = np.concatenate([s[5] for s in S]), np.concatenate([s[6] for s in S])
     b = np.isfinite(h)
     print('over the road: %d places, %d without road' % (len(h), (~b).sum()), 'min / 0.1 / 1 / 50 / 99 / 99.9 / max', np.percentile(h[b], [0, 0.1, 1, 50, 99, 99.9, 100]).round(3))
+    print('   under 0.05: %.4f %%, 0.05-0.13: %.3f %%, over 0.21: %.2f %%, over 0.45: %.4f %%' % tuple(100 * x.mean() for x in (h[b] < 0.05, (h[b] >= 0.05) & (h[b] < 0.13), h[b] > 0.21, h[b] > 0.45)))
     for q in np.argsort(np.where(b, h, 1))[:3].tolist() + np.argsort(np.where(b, -h, 1))[:3].tolist():
         print('   %.3f at' % h[q], X[q].round(1).tolist())
     p = np.concatenate([s[7] for s in S])
     print('over the paint under it: %d places' % len(p), 'min / 0.1 / 1 / 50 / max', np.percentile(p, [0, 0.1, 1, 50, 100]).round(3), 'under 0.05: %.2f %%' % (100 * (p < 0.05).mean()))
+
+
+# ------------------------------------------------------------------------------------------------ the picture
+def noise(shape, period, rng, octaves=3):
+    """smooth noise -1..1 that tiles in V (rows); period = (rows, columns) of one bump"""
+    out = np.zeros(shape)
+    for o in range(octaves):
+        ny, nx = max(1, round(shape[0] / period[0] * 2 ** o)), max(2, round(shape[1] / period[1] * 2 ** o) + 2)
+        g = rng.uniform(-1, 1, (ny, nx))
+        y, x = np.arange(shape[0]) * ny / shape[0], np.arange(shape[1]) * (nx - 1) / shape[1]
+        i, j = y.astype(int), x.astype(int)
+        f, h = y - i, x - j
+        f, h = (f * f * (3 - 2 * f))[:, None], (h * h * (3 - 2 * h))[None]
+        a, b = g[i % ny], g[(i + 1) % ny]
+        j1 = np.minimum(j + 1, nx - 1)
+        out += ((a[:, j] * (1 - h) + a[:, j1] * h) * (1 - f) + (b[:, j] * (1 - h) + b[:, j1] * h) * f) * 0.5 ** o
+    return out / sum(0.5 ** o for o in range(octaves))
+
+
+def picture():
+    from PIL import Image
+    S = 1024
+    rng = np.random.default_rng(2612)
+    w = S // 5                                            # one column = 204 px = 7.8 studs across, 24 studs along
+    x = (np.arange(w) + 0.5) / w
+    x = ((x - 0.02) / 0.96 - 0.5) * 2 * HALF              # studs from the lane's middle, as the strips' UVs
+    PX, PY = w * 0.96 / (2 * HALF), S / 24                # pixels a stud
+    n = lambda along, across, o=3: noise((S, w), (along * PY, across * PX), rng, o)
+    bell = lambda d, s: np.exp(-0.5 * (d / s) ** 2)
+    # two wheel tracks: soft, their middle and width wander a little, a finer grain inside
+    a = np.zeros((S, w))
+    for c in (-2.3, 2.3):
+        mid = c + 0.16 * noise((S, 1), (12 * PY, 1), rng, 2)
+        wide = 0.62 * (1 + 0.14 * noise((S, 1), (8 * PY, 1), rng, 2))
+        a = np.maximum(a, 0.178 * bell(x - mid, wide) * (1 + 0.16 * n(7, 1.2) + 0.14 * n(0.5, 0.25, 2)))
+    # the lane between and beside them is a touch darker than the bare road too
+    a = np.maximum(a, 0.035 * np.clip(1.6 - np.abs(x) / 2.2, 0, 1) * (1 + 0.5 * n(3, 1.5)))
+    # oil: a narrow broken stripe (drip after drip while cars roll slowly), with drops beside it
+    mid = 0.22 * noise((S, 1), (9 * PY, 1), rng, 3)
+    film = 0.115 * bell(x - mid, 0.42) * np.clip(0.75 + 0.55 * n(4, 3) + 0.25 * n(0.8, 0.4, 2), 0, None)
+    drops = np.zeros((S, w))
+    yy = np.arange(S)[:, None]
+    for _ in range(210):
+        cy, cx = rng.uniform(0, S), rng.normal(0, 0.3)
+        r = rng.uniform(0.05, 0.13) if rng.random() < 0.8 else rng.uniform(0.13, 0.26)
+        dy = (yy - cy + S / 2) % S - S / 2
+        d = np.hypot(dy / PY / rng.uniform(1.0, 1.9), x - cx - mid[int(cy)]) / r
+        drops = 1 - (1 - drops) * (1 - rng.uniform(0.25, 0.75) * np.clip(1.35 - d, 0, 1) ** 1.2 * (d < 1.35))
+    gaps = np.clip(0.62 + 0.9 * noise((S, 1), (5 * PY, 1), rng, 2), 0.12, 1)
+    oil = film * (0.55 + 0.45 * gaps) + 0.17 * drops * gaps
+    a = 1 - (1 - a) * (1 - np.minimum(oil, 0.28))
+    edge = np.clip((3.5 - np.abs(x)) / 0.55, 0, 1)
+    N = np.clip(a * edge * edge * (3 - 2 * edge), 0, 0.29)
+    H = np.clip(1.4 * N, 0, 0.40)
+    v = (np.arange(S) + 0.5) / S                           # row 0 = V 0
+    f = np.clip((v - 0.17) / (0.83 - 0.17), 0, 1)
+    f = (f * f * (3 - 2 * f))[:, None]
+    A = np.zeros((S, S))
+    for name, c in dict(N=N, H=H, NH=N * (1 - f) + H * f, N0=N * (1 - f), H0=H * (1 - f)).items():
+        A[:, COLS[name] * S // 5:COLS[name] * S // 5 + w] = c
+    t = noise((S, S), (90, 60), rng, 2)[:, :, None]
+    rgb = np.array([24, 22, 20]) + t * 3                   # near black, a little warm; the same under alpha 0 (no light rims)
+    # (alpha in whole steps of 1/255: a fine random step hides the bands in the soft parts)
+    A8 = np.floor(np.clip(A * 255 + rng.random((S, S)) * (A > 0.002), 0, 255))
+    os.makedirs(OUT, exist_ok=True)
+    Image.fromarray(np.dstack([rgb, A8]).round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'lane_wear.png'))
+    k = np.abs(np.abs(x) - 2.3) < 0.2
+    o = np.abs(x) < 0.5
+    print('wheel tracks: mean alpha in their middle %.3f, 99 %% %.3f | oil: mean %.3f, 99 %% %.3f | heavy x%.2f | seam (row 0 against the last) %.4f, usual row to row %.4f'
+          % (N[:, k].mean(), np.percentile(N[:, k], 99), N[:, o].mean(), np.percentile(N[:, o], 99), H.sum() / N.sum(), np.abs(N[0] - N[-1]).mean(), np.abs(np.diff(N, axis=0)).mean()))
+
+
+# ------------------------------------------------------------------------------------------------ pictures to look at
+def look(work, out, places, r=60.0, px=1400):
+    """top-down: road, paint and the strips with their picture through the files' own UVs"""
+    from PIL import Image
+    os.makedirs(out, exist_ok=True)
+    d, W = surfaces(work), wear()
+    tex = np.asarray(Image.open(os.path.join(OUT, 'lane_wear.png')).convert('RGBA')).astype(float) / 255
+    if not places:
+        rng = np.random.default_rng(5)
+        for c in rng.choice(sorted(c for c in W if len(W[c][0]) > 300), 5, replace=False):
+            places.append(tuple(W[c][0][rng.integers(len(W[c][0]))].mean(0)[[0, 2]]))
+    for n, (cx, cz) in enumerate(places):
+        lo, hi = np.array([cx - r, cz - r]), np.array([cx + r, cz + r])
+        img = np.empty((px, px, 3))
+        img[:] = (0.23, 0.32, 0.18)
+        top = np.full((px, px), -1e9)
+        cell = [int(cx // CELL), int(cz // CELL)]
+        R, _ = around(d, cell, 'road', lo, hi)
+        K, _ = around(d, cell, 'high', lo, hi)
+        layers = [(R, (0.33, 0.33, 0.34)), (K, (0.52, 0.51, 0.48))]
+        ij = [(cell[0] + a, cell[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+        for a, b in ij:
+            f = os.path.join(CLEAN, '%dx%d.npz' % (a, b))
+            if os.path.exists(f):
+                z = np.load(f)
+                layers += [(ups(z[k]), c) for k, c in (('L', (0.85, 0.85, 0.82)), ('LY', (0.80, 0.64, 0.2)), ('LZ', (0.78, 0.65, 0.4))) if k in z and len(z[k])]
+        grit = np.random.default_rng(1).normal(0, 0.012, (px, px, 1))
+        for T, c in layers:
+            for i, (yy, xx, B, h) in _raster(T, lo, r, px, top):
+                img[yy, xx] = c
+        img += grit
+        for a, b in ij:
+            if '%dx%d' % (a, b) in W:
+                T, U = W['%dx%d' % (a, b)]
+                m = (np.abs(T[:, :, 0].mean(1) - cx) < 3000)
+                for i, (yy, xx, B, h) in _raster(T[m], lo, r, px, top):
+                    q = tex[(np.floor((B @ U[m][i])[:, 1] * 1024).astype(int)) % 1024, np.clip(((B @ U[m][i])[:, 0] * 1024).astype(int), 0, 1023)]
+                    img[yy, xx] = img[yy, xx] * (1 - q[:, 3:]) + q[:, :3] * q[:, 3:]
+        p = os.path.join(out, 'spot_%d_%d_%d.png' % (n + 1, cx, cz))
+        Image.fromarray((img.clip(0, 1) * 255).astype(np.uint8)).save(p)
+        print(p)
+
+
+def _raster(T, lo, r, px, top):
+    """triangle by triangle: pixels, corner weights, heights where it is the highest thing so far"""
+    s = px / (2 * r)
+    Q = (T[:, :, [0, 2]] - lo) * s
+    for i in np.flatnonzero((Q.max(1) >= 0).all(1) & (Q.min(1) <= px).all(1)):
+        (x0, y0), (x1, y1), (x2, y2) = Q[i]
+        a, b = np.maximum(np.floor(Q[i].min(0)).astype(int), 0), np.minimum(np.ceil(Q[i].max(0)).astype(int) + 1, px)
+        den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+        if abs(den) < 1e-9 or (b <= a).any():
+            continue
+        yy, xx = np.mgrid[a[1]:b[1], a[0]:b[0]]
+        l0 = ((y1 - y2) * (xx + 0.5 - x2) + (x2 - x1) * (yy + 0.5 - y2)) / den
+        l1 = ((y2 - y0) * (xx + 0.5 - x2) + (x0 - x2) * (yy + 0.5 - y2)) / den
+        l2 = 1 - l0 - l1
+        h = l0 * T[i, 0, 1] + l1 * T[i, 1, 1] + l2 * T[i, 2, 1]
+        m = (l0 >= 0) & (l1 >= 0) & (l2 >= 0)
+        m &= h > top[yy, xx]
+        yy, xx = yy[m], xx[m]
+        top[yy, xx] = h[m]
+        yield i, (yy, xx, np.stack([l0[m], l1[m], l2[m]], 1), h[m])
 
 
 if __name__ == '__main__':
@@ -675,3 +838,7 @@ if __name__ == '__main__':
         mesh(sys.argv[2])
     elif what == 'check':
         check(sys.argv[2])
+    elif what == 'picture':
+        picture()
+    elif what == 'look':
+        look(sys.argv[2], sys.argv[3], [tuple(map(float, a.split(','))) for a in sys.argv[4:]])

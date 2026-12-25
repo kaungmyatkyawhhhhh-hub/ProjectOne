@@ -39,6 +39,7 @@ type Rec = {
 	dirt: number,
 	skin: Instance?,
 	body: { Piece },
+	paint: { Piece }, -- (26 Dec) where scratches and dents go: the painted panels (no cabin, no grille)
 	glass: { Piece },
 	lamps: { Piece },
 	mirrors: { Piece },
@@ -122,6 +123,8 @@ end
 
 local function collect(car: Model, rec: Rec, rootCF: CFrame)
 	rec.body, rec.glass, rec.lamps, rec.mirrors, rec.rims = {}, {}, {}, {}, {}
+	rec.paint = {}
+	local plain: { Piece } = {} -- an old model without marked paint: everything but its inside
 	local skin = rec.skin
 	if not skin then
 		return
@@ -151,14 +154,24 @@ local function collect(car: Model, rec: Rec, rootCF: CFrame)
 					end
 				elseif math.max(d.Size.X, d.Size.Z) >= 1.4 then
 					table.insert(rec.body, piece)
+					if d:GetAttribute("PbrPaint") then
+						table.insert(rec.paint, piece)
+					elseif not (string.find(src, "cabin", 1, true) or string.find(src, "interior", 1, true) or string.find(src, "jamb", 1, true) or string.find(src, "seat", 1, true) or string.find(src, "dash", 1, true)) then
+						table.insert(plain, piece)
+					end
 					lo, hi = lo:Min(a), hi:Max(b)
 				end
 			end
 		end
 	end
-	table.sort(rec.body, function(a, b)
-		return a.size > b.size
-	end)
+	if #rec.paint == 0 then
+		rec.paint = plain
+	end
+	for _, list in { rec.body, rec.paint } do
+		table.sort(list, function(a, b)
+			return a.size > b.size
+		end)
+	end
 	rec.lo, rec.hi = lo, hi
 	-- the wheels' middle and the wheelbase: a windscreen's place is measured from them
 	if corners[1] and corners[2] and corners[3] and corners[4] then
@@ -341,7 +354,7 @@ local function draw(car: Model, rec: Rec, json: string, rootCF: CFrame)
 			local spot = spotOn(rec, mark.f, mark.u, mark.v)
 			local scale = math.clamp((tonumber(mark.n) or 1) ^ 0.5, 0.85, 1.4)
 			local tileU = (if math.abs(side.X) > 0.5 then TILE_SIDE else TILE_END) * scale
-			for _, piece in under(rec, rec.body, spot, side, tileU * 0.14, 1) do
+			for _, piece in under(rec, rec.paint, spot, side, tileU * 0.14, 1) do
 				stamp(rec, piece.p, rootCF:VectorToWorldSpace(side), rootCF:PointToWorldSpace(spot), image, tileU, TILE_V * scale)
 			end
 		end
