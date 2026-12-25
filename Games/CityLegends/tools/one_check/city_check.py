@@ -138,7 +138,7 @@ def table(head, rows, secs, limit):
 
 
 def main():
-    t0, rows, sums, head, pool, jobs = time.time(), [], {}, "?", ThreadPoolExecutor(4), []
+    t0, rows, plants, sums, head, pool, jobs = time.time(), [], [], {}, "?", ThreadPoolExecutor(4), []
     for what, text in follow():
         if what == "BEGIN":
             t0 = float(text.split()[0])
@@ -151,6 +151,8 @@ def main():
             for p in text.split(";"):
                 k, n, h = p.rsplit(" ", 2)
                 sums[k] = (int(n), int(h))
+        elif what == "PLANT":
+            plants.append(json.loads(text))
         elif what == "ROW":
             rows.append(json.loads(text))
         elif what == "LATE":
@@ -164,6 +166,9 @@ def main():
         rows.append({"name": "time", "status": "FAIL", "fails": ["%d s, the limit is %d" % (secs, limit)]})
     text, bad = table(head, rows, secs, limit)
     print(text)
+    if plants:
+        hit = [p["name"] for p in plants if any(r["name"].startswith(p["row"]) and p["says"] in f for r in rows for f in r["fails"])]
+        print("PLANTED: caught %d of %d (%s)%s" % (len(hit), len(plants), ", ".join(hit), "".join("; NOT caught: %s" % p["name"] for p in plants if p["name"] not in hit)))
     sys.exit(1 if bad else 0)
 
 

@@ -194,7 +194,11 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 	local plants = {}
 	if opts.plant then
 		local P = loadstring((kit:FindFirstChild("Plants") :: ModuleScript).Source)()
-		for _, name in P.lists[opts.plant] or { opts.plant } do table.insert(plants, assert(P.faults[name], "no fault named " .. name)) end
+		for _, name in P.lists[opts.plant] or { opts.plant } do
+			local f = assert(P.faults[name], "no fault named " .. name)
+			table.insert(plants, f)
+			say("PLANT", HttpService:JSONEncode({ name = name, row = f.row, says = f.says }))
+		end
 	end
 	for _, p in plants do if p.place then p.place() end end
 	sayRow(Check.block("place", 30, function(b)
@@ -515,23 +519,23 @@ end
 -- every main screen: the buttons that lead there from the driving screen, the least number of words and pictures on it (about 60%
 -- of what stood there on 26 Dec), and a message that is a right answer too
 Check.SCREENS = {
-	{ "Cars", { "Cars" }, 0 },
-	{ "Jobs", { "Jobs" }, 0 },
-	{ "Shop", { "Shop" }, 0 },
-	{ "Menu", { "Menu" }, 0 },
-	{ "Map", { "Menu", "Map" }, 0 },
-	{ "Goals", { "Menu", "Goals" }, 0 },
-	{ "Houses", { "Menu", "HOUSES" }, 0 },
-	{ "Settings", { "Menu", "Settings" }, 0 },
-	{ "More", { "Menu", "More" }, 0 },
-	{ "Dealer", { "Menu", "More", "Dealer" }, 0 },
-	{ "Rewards", { "Menu", "More", "Rewards" }, 0 },
-	{ "Streak", { "Menu", "More", "Daily Streak" }, 0 },
+	{ "Cars", { "Cars" }, 25 },
+	{ "Jobs", { "Jobs" }, 40 },
+	{ "Shop", { "Shop" }, 100 },
+	{ "Menu", { "Menu" }, 25 },
+	{ "Map", { "Menu", "Map" }, 90 },
+	{ "Goals", { "Menu", "Goals" }, 140 },
+	{ "Houses", { "Menu", "HOUSES" }, 25 },
+	{ "Settings", { "Menu", "Settings" }, 50 },
+	{ "More", { "Menu", "More" }, 38 },
+	{ "Dealer", { "Menu", "More", "Dealer" }, 65 },
+	{ "Rewards", { "Menu", "More", "Rewards" }, 50 },
+	{ "Streak", { "Menu", "More", "Daily Streak" }, 35 },
 	{ "Chauffeur", { "Menu", "More", "Chauffeur" }, 0, "Get out of your car to call a chauffeur" }, -- (in the car: only this message)
-	{ "Leaderboard", { "Menu", "More", "Leaderboard" }, 0 },
-	{ "Plates", { "Menu", "More", "Number plates" }, 0 },
-	{ "Photo", { "Menu", "More", "Photo mode" }, 0 },
-	{ "Crates", { "Shop", "Crates" }, 0 },
+	{ "Leaderboard", { "Menu", "More", "Leaderboard" }, 25 },
+	{ "Plates", { "Menu", "More", "Number plates" }, 17 },
+	{ "Photo", { "Menu", "More", "Photo mode" }, 19 },
+	{ "Crates", { "Shop", "Crates" }, 100 },
 }
 
 function Check.Client()
