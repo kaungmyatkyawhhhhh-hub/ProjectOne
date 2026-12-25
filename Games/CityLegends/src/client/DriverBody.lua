@@ -9,8 +9,9 @@ physics, nothing over the network.
   * your car: Driving builds the rig and poses the arms (Render); the body is hidden in the cockpit view
   * other players' cars: the nearest few (DriverBody.start), arms on the wheel and turning with it
 
-Things worn on the back or too tall for the roof are left off. The Humanoid makes the torso solid once, when it starts: a
-solid torso inside a car throws it about, so CanCollide is watched. ]]
+Things worn on the back or too tall for the roof are left off.
+The Humanoid makes torso and head solid when it starts, without telling (no Changed signal). A solid body inside the car
+throws it into the sky, so the body waits far away until that is over (SETTLE frames) and is checked on every frame after. ]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -26,6 +27,7 @@ local ROOF = 0.72 -- studs over the head's middle: anything worn that reaches hi
 DriverBody.ARM = 0.44 -- arm thickness seen from outside (the cockpit view keeps its thin ones)
 local NEAR, NEAR_LOW = 150, 90 -- studs to another player's car
 local MOST, MOST_LOW = 5, 2
+local SETTLE = 45
 
 export type Body = {
 	rig: Model,
@@ -36,6 +38,7 @@ export type Body = {
 	shoulderL: Vector3,
 	shoulderR: Vector3,
 	hidden: boolean?,
+	settle: number, -- frames left far away from the car
 }
 
 local descriptions: { [number]: HumanoidDescription } = {}
@@ -80,7 +83,7 @@ function DriverBody.seat(rig: Model, eye: Vector3): Body?
 	local torsoCF = CFrame.new(neck) * CFrame.Angles(RECLINE, 0, 0) * CFrame.new(0, -SCALE, 0)
 	local hip = (torsoCF * CFrame.new(0, -SCALE, 0)).Position + Vector3.new(0, 0.42 * SCALE, 0)
 	local body: Body = {
-		rig = rig, parts = {}, offs = {}, cfs = {}, faces = {},
+		rig = rig, parts = {}, offs = {}, cfs = {}, faces = {}, settle = SETTLE,
 		shoulderL = (torsoCF * CFrame.new(-SCALE - DriverBody.ARM * 0.45, SCALE * 0.72, 0)).Position,
 		shoulderR = (torsoCF * CFrame.new(SCALE + DriverBody.ARM * 0.45, SCALE * 0.72, 0)).Position,
 	}
@@ -118,11 +121,6 @@ function DriverBody.seat(rig: Model, eye: Vector3): Body?
 			d.CanTouch = false
 			d.CastShadow = false
 			d.CFrame = CFrame.new(0, 20000, 0)
-			d:GetPropertyChangedSignal("CanCollide"):Connect(function()
-				if d.CanCollide then
-					d.CanCollide = false
-				end
-			end)
 		elseif d:IsA("Decal") then
 			table.insert(body.faces, d)
 		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") or d:IsA("ParticleEmitter") then
@@ -148,7 +146,15 @@ function DriverBody.place(body: Body, root: CFrame, hidden: boolean)
 			f.LocalTransparencyModifier = t
 		end
 	end
-	if hidden then
+	for i = 1, 2 do -- head and torso (see the top)
+		if body.parts[i].CanCollide then
+			body.parts[i].CanCollide = false
+			body.settle = math.max(body.settle, 10)
+			body.parts[i].CFrame = CFrame.new(0, 20000, 0)
+		end
+	end
+	body.settle -= 1
+	if hidden or body.settle > 0 then
 		return
 	end
 	local cfs = body.cfs
