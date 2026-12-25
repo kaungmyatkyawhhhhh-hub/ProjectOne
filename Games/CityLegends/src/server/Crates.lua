@@ -209,6 +209,11 @@ function Crates.isWaiting(profile, id)
 	return table.find(data(profile).Pending, id) ~= nil
 end
 
+-- a paid crate is being saved: nothing may tell the player yet what is in it (server/Main BuyCar, ClaimStarter)
+function Crates.saving(player)
+	return (giving[player] or 0) > 0
+end
+
 function Crates.sold(profile, id)
 	data(profile).From[id] = nil
 end
@@ -249,7 +254,11 @@ local function deliver(player, profile, c, crate, count, cost)
 		PlayerData.addCash(player, -cost, "Shop", "Crate/" .. crate)
 	end
 	if out.back > 0 then
-		PlayerData.addCash(player, out.back, "Gameplay", "Crate refund")
+		if crate == SKY then
+			profile.Cash = profile.Cash + out.back -- (quiet: the player sees it once it is saved, giveSkyfreight)
+		else
+			PlayerData.addCash(player, out.back, "Gameplay", "Crate refund")
+		end
 	end
 	for _, id in ipairs(out.cars) do
 		table.insert(c.Pending, id)
@@ -276,10 +285,8 @@ end
 
 -- what the client may know
 local function stateOf(player, profile, c)
-	local was = frozen[player]
-	if was then
-		was.cash = profile.Cash
-		return was
+	if frozen[player] then
+		return frozen[player]
 	end
 	local state = {
 		ok = true,
@@ -340,18 +347,21 @@ function Crates.giveSkyfreight(player, count)
 			end
 			local list = d.Unseen and d.Unseen.list or {}
 			for i = #list, 1, -1 do
-				if list[i].id == r.id then
+				if list[i].id == r.id and list[i].new == r.new then -- (another crate's result can be the same car, as a double)
 					table.remove(list, i)
 					break
 				end
 			end
 		end
-		if out.back > 0 then
-			PlayerData.addCash(player, -out.back, "Gameplay", "Crate refund")
-		end
+		profile.Cash = math.max(0, profile.Cash - out.back)
 	end, function()
 		hold[player] = os.clock() + 20
 		over()
+		if out.back > 0 then
+			-- (now it may be seen and counted)
+			profile.Cash = math.max(0, profile.Cash - out.back)
+			PlayerData.addCash(player, out.back, "Gameplay", "Crate refund")
+		end
 	end
 end
 

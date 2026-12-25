@@ -89,16 +89,21 @@ function showUnseen()
 		return
 	end
 	playing = win
+	-- (as many as one screen can hold, the oldest first; the rest plays after it)
+	local list = table.move(u.list, 1, math.min(#u.list, CrateOpening.MOST), 1, {})
 	-- (results kept from before may have been picked up since)
-	for _, r in ipairs(u.list) do
+	for _, r in ipairs(list) do
 		r.waits = r.new and table.find(state.waiting, r.id) ~= nil
 	end
-	CrateOpening.play(win, u.crate, u.list, function()
+	CrateOpening.play(win, u.crate, list, function()
 		state.unseen = nil
 		task.spawn(function()
-			local r = ask("seen", { n = #u.list })
+			local r = ask("seen", { n = #list })
 			if r and r.ok then
 				state = r
+				if win.alive then
+					showUnseen() -- (the answer came after OK was pressed: the rest)
+				end
 			end
 		end)
 	end, function(showMap)
@@ -220,9 +225,12 @@ MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, product, bo
 		return
 	end
 	-- (the receipt gives the crate a moment later, once it is saved)
-	for _ = 1, 25 do
+	-- (a try counts only while no scene plays: a player may look at one for minutes)
+	local tries = 0
+	while tries < 25 and win.alive do
 		task.wait(1)
 		if win.alive and playing ~= win then
+			tries += 1
 			local r = ask("state")
 			if r and r.ok and r.unseen and win.alive and playing ~= win then
 				state = r

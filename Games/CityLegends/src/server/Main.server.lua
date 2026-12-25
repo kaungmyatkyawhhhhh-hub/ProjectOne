@@ -651,7 +651,7 @@ BuyCar.OnServerInvoke = function(player: Player, carId: any, colour: any)
 	if type(carId) ~= "string" or not Cars.ById[carId] then
 		return { ok = false, message = "Unknown car" }
 	end
-	if buying[player] then
+	if buying[player] or require(script.Parent:WaitForChild("Crates")).saving(player) then
 		return { ok = false, message = "One moment..." }
 	end
 	local profile = PlayerData.get(player)
@@ -964,6 +964,9 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	-- (18 Nov) the Robux Starter Pack's car: one more pick of the three, one you don't own yet
 	local rd = if profile.Claimed and profile.Loaded then Rewards.data(profile) else nil
 	local packPick = rd ~= nil and rd.StarterPick == true
+	if packPick and require(script.Parent:WaitForChild("Crates")).saving(player) then
+		return { ok = false, message = "One moment..." }
+	end
 	if packPick and (profile.Owned[carId] or require(script.Parent:WaitForChild("Crates")).isWaiting(profile, carId)) then
 		return { ok = false, message = "You own that one: pick another" }
 	end

@@ -420,6 +420,8 @@ end
 ---------------------------------------------------------------------
 -- The scene
 ---------------------------------------------------------------------
+CrateOpening.MOST = 20 -- results in one scene: two columns of ten still fit a small phone
+
 --[[ win: MarketKit's window. crate: which one. list: { { id, r, new, back, waits } } (waits: at the airport). shown(): the
 results are on screen (the server may forget them). finished(showMap) when the player closes it ]]
 function CrateOpening.play(win, crate, list, shown, finished)

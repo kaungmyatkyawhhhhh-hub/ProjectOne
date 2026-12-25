@@ -64,7 +64,7 @@ return function(R, page, PHONE)
 			local used = { [out[1].id] = true }
 			local more = { "Rare", "Epic", "Rare", "Rare", "Epic", "Rare", "Rare", "Rare", "Epic" }
 			for i = 1, many - 1 do
-				local r = more[i]
+				local r = more[(i - 1) % #more + 1]
 				for _, id in ipairs(ids) do
 					local c = Cars.get(id)
 					if (c.Rarity or "Common") == r and not used[id] and #c.Name > 10 and #c.Name < 24 then
@@ -75,6 +75,7 @@ return function(R, page, PHONE)
 					end
 				end
 			end
+			assert(#out == many, "only " .. #out .. " of " .. many .. " results made")
 			out[1], out[3] = out[3], out[1]
 		end
 		return out

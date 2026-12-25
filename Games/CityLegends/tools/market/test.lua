@@ -529,6 +529,26 @@ do
 		check("still hidden while the second is saved", crates(b, "state").unseen == nil)
 		a2()
 		check("the second one stands", #crates(b, "state").unseen.list == 1)
+		-- (25 Dec, the checker) A gives the last car a rarity lacks, B the same car as a double, A's save fails: B's line stays
+		studio = true
+		for _ = 1, 40 do
+			local e, ep = join(1000)
+			for i, one in ipairs(pools.Mythic) do if i > 1 then ep.Owned[one] = true end end
+			e.attr.TestCrateRoll = "Mythic"
+			local uA = buy(e, 1)
+			local _, aB = buy(e, 1)
+			local first, second = ep.Crates.Unseen.list[1], ep.Crates.Unseen.list[2]
+			check("first new, then a double", first.new and not second.new)
+			check("no cash is told before the save", crates(e, "state").cash == 1000, crates(e, "state").cash)
+			check("and nothing else may tell it", Crates.saving(e) == true)
+			uA()
+			aB()
+			local left = ep.Crates.Unseen.list
+			check("the right one was undone", #left == 1 and left[1].new == false, left[1] and left[1].new)
+			check("saved: told, with its cash", not Crates.saving(e) and crates(e, "state").cash == 1000 + second.back)
+			if second.id ~= first.id then break end
+		end
+		studio = false
 		-- the same car got somewhere else while it waited: still not for sale
 		local id = crates(b, "state").unseen.list[1].id
 		seen(b)

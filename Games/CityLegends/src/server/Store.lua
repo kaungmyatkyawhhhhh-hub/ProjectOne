@@ -154,7 +154,8 @@ local AGAIN = Shop.Cash[1].cash
 local function starterCarLeft(profile: any): boolean
 	for _, c in Config.Menu.StarterChoices do
 		local id = if deps.Cars.forSale(c.id) or not c.fallback then c.id else c.fallback
-		if not profile.Owned[id] then
+		-- (one that waits at the airport counts as his: ClaimStarter refuses it)
+		if not profile.Owned[id] and not (require(script.Parent:WaitForChild("Crates")) :: any).isWaiting(profile, id) then
 			return true
 		end
 	end
