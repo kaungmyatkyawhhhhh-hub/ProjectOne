@@ -1,6 +1,7 @@
 # GymArcDoctor checks (one row per owner correction; started 19 Dec 2026)
 
 Code: `Roblox Playbook/Tools/GymArcDoctor.luau` (server) + `GymArcDoctorClient.luau` (client). Run in a screenshot-only Play on temporary data after every save. A FAIL blocks "done".
+**All of it with one call:** `Roblox Playbook/Tools/GymArcCheck.luau`, SHORT or FULL (skill `verify-gymarc`). It runs the groups below plus windows, prices, reps, bosses, old save.
 Rule: a new owner bug report gets a row here and a check that FAILS on it **before** the fix.
 
 | Check | Catches (owner report) | Side | Status |
@@ -66,3 +67,6 @@ Rule: a new owner bug report gets a row here and a check that FAILS on it **befo
 | NPCROOM (same Run) | names and bubbles must not crowd the NPC next to you | client | **23 Dec (gui-modern, saved v4731)**: PASS near Ned, at spawn, on phone size; no failing run seen |
 | GOALSTAYS (not in the Doctor yet, steps by hand) | new-player test, 25 Dec: folding the goal card at 0 Growth Spurts left no goal. At 0 Growth Spurts the column's Tab is hidden and the card is on screen even with settings.rightCollapsed = true; at 100% `PlayerGui.GoTrain` shows "Tap to grow!" | client | **25 Dec (gui-modern)**: FAIL on v4916 at 27, 50 and 100%, PASS after |
 | TINYWORDS (not in the Doctor yet: `Patches/after Christmas/bought icon menus/test/tiny_words.luau`, run in the Client) | small menu faults, 25 Dec: no word under 12 px on the smallest phone | client | **25 Dec (gui-modern, v4945)**: FAIL on v4940; Christmas Pass, boss card, Physique, Road PASS now; Pump Shop, Trainers, Daily still have 11 px lines |
+| Bodies.RestArm (body-limbs, RESTARM in `only = {"bodies"}`) | arms of the new bodies look like a pile of round balls (coordinator, 25 Dec) and the forearm's flat end shows on the run: elbows at 10 degrees | client | **25 Dec: FAIL before (59 and 75 degrees on the run), PASS v4988** standing, running, on the treadmill |
+| Bodies.Set / Hand / BareLimb / HalfStock (body-limbs, `bodies`) | mixed old and new bodies, tiny or unturned hands, shirt lines on bare arms, new hips on stock thighs (25 Dec) | client | **25 Dec: each FAILED on its fault first, PASS v4988** |
+| Avatar (body-limbs, `Tools.GymArcDoctorBodies` `Avatar(out)`) | player bald for a whole visit (25 Dec) | server | **25 Dec: FAIL with `AvatarAgainOff`, PASS v4988** (hook: workspace `TestEmptyAvatar`, then respawn) |
