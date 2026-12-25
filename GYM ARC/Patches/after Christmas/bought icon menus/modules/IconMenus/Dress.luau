@@ -672,6 +672,9 @@ local function tidy(item: Instance)
 	if mine(item) then return end
 	if item.Name == "Free" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Side" then item.TextYAlignment = Enum.TextYAlignment.Top end -- (Aura Roll on the smallest phone: clear of the buttons under it)
 	if item.Name == "Total" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item:FindFirstAncestor("Trainers") then item.Size += UDim2.fromOffset(0, 10) end -- (Trainers: two lines of 12 px on a phone)
+	if item.Name == "Body" and item.Parent and item.Parent.Name == "Muscles" and item:FindFirstAncestor("MusclesScreen") and not item:FindFirstChild("BigIcon") then -- (Physique: the empty box over the %)
+		New("ImageLabel", { Name = "BigIcon", BackgroundTransparency = 1, Image = IconArt.Get("barbell") or "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromScale(0.07, 0.06), Size = UDim2.fromScale(0.52, 0.44), ZIndex = 5 }, item)
+	end
 	if item:IsA("GuiButton") then
 		feel(item)
 		if item.Name == "VsPlayer" and item.Parent then

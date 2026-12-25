@@ -1426,6 +1426,9 @@ local function tidy(item: Instance)
 	if mine(item) then return end
 	if item.Name == "Free" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Side" then item.TextYAlignment = Enum.TextYAlignment.Top end -- (Aura Roll on the smallest phone: clear of the buttons under it)
 	if item.Name == "Total" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item:FindFirstAncestor("Trainers") then item.Size += UDim2.fromOffset(0, 10) end -- (Trainers: two lines of 12 px on a phone)
+	if item.Name == "Body" and item.Parent and item.Parent.Name == "Muscles" and item:FindFirstAncestor("MusclesScreen") and not item:FindFirstChild("BigIcon") then -- (Physique: the empty box over the %)
+		New("ImageLabel", { Name = "BigIcon", BackgroundTransparency = 1, Image = IconArt.Get("barbell") or "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromScale(0.07, 0.06), Size = UDim2.fromScale(0.52, 0.44), ZIndex = 5 }, item)
+	end
 	if item:IsA("GuiButton") then
 		feel(item)
 		if item.Name == "VsPlayer" and item.Parent then
@@ -3012,7 +3015,7 @@ function M.Write(label: any)
 	local L = LOOK.Letters
 	local base, mine = nil, nil -- the size asked for (in these letters), the size it has now
 	local pad, top = nil, 0
-	local seen = nil
+	local seen, asked = nil, nil -- (asked: the size a script wrote last)
 	if label:IsA("TextLabel") and not label:FindFirstChildWhichIsA("GuiObject") and label.TextYAlignment ~= Enum.TextYAlignment.Bottom then
 		pad = label:FindFirstChildOfClass("UIPadding")
 		if pad then top = pad.PaddingTop.Offset else pad = New("UIPadding", { Name = "Chunky" }, label) end
@@ -3091,13 +3094,15 @@ function M.Write(label: any)
 	local function fit()
 		if label.TextScaled then
 			if pad and label.AutomaticSize == Enum.AutomaticSize.None then pad.PaddingTop = UDim.new(0.18, top) end
-			seen = nil
+			seen, asked = nil, nil
 		else
 			local size = label.TextSize
 			if mine and math.abs(size - mine) < 0.6 then return end
+			if mine and size == asked then return set(mine) end -- (25 Dec: the same size again, some scripts write it every 0.2 s: the word keeps the size that fits)
+			asked = size
 			base = math.max(math.floor(size / 1.219 + 0.5), math.min(size, L.Least))
 			set(base)
-			seen = nil -- (25 Dec: a script that wrote its size again left the word at that size, 10 px on a phone: Trainers, Pump Shop, Daily)
+			seen = nil
 		end
 		ask(label, settle)
 	end
@@ -4272,7 +4277,7 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
 	local ring = M.Tint(face, look[3], s / 92, s, s)
 	local art = M.Icon(face, look[1], s * 0.04, -s * 0.24, s * 0.92) -- (it ends above the word)
-	local label = M.Text(face, look[2], s * (if M.Skin() then 0.23 else 0.25), -10, s * 0.71, s + 20, nil, nil, { Name = "Label" })
+	local label = M.Text(face, look[2], s * (if M.Skin() then 0.27 else 0.25), -10, s * (if M.Skin() then 0.68 else 0.71), s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
 	-- (an old script writes some words in capitals: XMAS)
 	label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end)

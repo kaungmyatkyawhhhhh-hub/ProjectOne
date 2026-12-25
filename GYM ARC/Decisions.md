@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 25 Dec 2026 (v4945): new shop pages, one road, small menu faults (gui-modern)
+- **Decision:** the Shop's BEST, BOOSTS and PACKS pages and one YOUR ROAD (Star Track inside it) go in before the publish. No star or Hall goal before spurt 25, unless the player already has stars.
+- **Reason:** owner, 25 Dec: "Bruhh, do all those before publish", and "Yes, build it" to one road.
+- **Where:** `Config/GlowUI` switches IconShopPages, IconRoad, SmallFixes; `UI/IconMenus/ShopPages`, `Road`.
+- **Checked:** Play on temporary data, phone and PC, spurt 7, 20, 25 and an old player with 2 stars; a separate checker looked at 13 pictures.
+- **Don't:** paste older copies of these files; bring back a second star window; let two scripts write the same label's TextSize.
+
 ## 25 Dec 2026, v4927 (saved, not published): the North Star page (gui-modern + lifting)
 - **Decision:** you wearing it on the left, what it gives in the middle, three things to buy on the right. No Gift button. "Both" shows only while you own neither part.
 - **Reason:** owner: the old page is "so ugly", then "Yes, build it" on the drawing.

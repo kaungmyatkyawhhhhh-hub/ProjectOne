@@ -14,6 +14,7 @@ local PATCH = {
 		{ "			local credit = if kind == \"pass\" then (tonumber(player:GetAttribute(\"GiftCredit_\" .. key)) or 0) else 0\n", "			local credit = tonumber(player:GetAttribute(\"GiftCredit_\" .. (if kind == \"pass\" then key else \"P_\" .. key))) or 0 -- (the money update: a paid coin or pack gift can wait too)\n" },
 	} },
 	{ S.UI.GlowStore, {
+		{ "(if look then pic + (if ph then 8 else 22)", "(if look then pic + (if ph then 12 else 32)" },
 		{ "	local tilt = nil -- (switch Tilt3D)\n", "	local tilt = nil -- (switch Tilt3D)\n	local pages = if skin and ctx.entry and M.On(\"ShopPages\") then require(script.Parent.IconMenus.ShopPages) else nil -- (switch IconShopPages: the new BEST, BOOSTS and PACKS)\n	local chances, redraw = nil, nil -- (the DNA item whose chances are open)\n	local function pick(entry)\n		if pages and entry then icons.Tapped(ctx, entry, \"card\") end\n		ctx.pick(entry)\n	end\n	local function shown1(entry) if pages then icons.Tapped(ctx, entry, \"shown\") end end\n" },
 		{ "math.min(if ph then 14 else 20, step / 1.3)", "math.min(if pages then 15.3 elseif ph then 14 else 20, step / 1.3)" },
 		{ "		local price = ctx.price(entry)\n		return if price then Kit.Format(price)", "		local price = if pages and not entry.isAura and not entry.isSkin then ctx.live(entry) else ctx.price(entry) -- (new pages: Roblox's own price or just \"Buy\", never one we typed)\n		return if price then Kit.Format(price)" },

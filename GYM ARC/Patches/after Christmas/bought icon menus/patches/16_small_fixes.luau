@@ -45,11 +45,25 @@ UIBus.GeneticsVisible.Event:Connect(function(visible)
 		{ "	if r.unlock then return \"trophy\" end\n", "	if r.unlock then\n		local own = Advent.ShopById[r.unlock]\n		return if own and own.image and require(Shared.Config.GlowUI).On(\"SmallFixes\") then own.image else \"trophy\"\n	end\n" },
 	} },
 	-- words under 12 px on the smallest phone: the tiles at the top right, and the stamina numbers
-	{ S.UI.TopBar, { { "Label = 0.22, LabelBottom = 0.05 }", "Label = 0.26, LabelBottom = 0.04 }" } } },
-	{ S.UI.HudBottom, {
-		{ "Text = \"0\", Font = \"Number\", TextSize = 12,", "Text = \"0\", Font = \"Number\", TextSize = 14," },
-		{ "Text = \"/ 100\", Font = \"Number\", TextSize = 12,", "Text = \"/ 100\", Font = \"Number\", TextSize = 14," },
+	{ S.UI.TopBar, { { "Label = 0.22, LabelBottom = 0.05 }", "Label = 0.3, LabelBottom = 0.02 }" },
+		{ "tileGui.Enabled = on and not lift and me:GetAttribute(\"MusicOpen\") ~= true end", "tileGui.Enabled = on and not lift and me:GetAttribute(\"MusicOpen\") ~= true and not (me:GetAttribute(\"WindowOpen\") == true and require(script.Parent.Parent.Config.GlowUI).On(\"SmallFixes\")) end -- (25 Dec: the tiles go while any window is open: they looked tappable)" },
+		{ "game:GetService(\"Players\").LocalPlayer:GetAttributeChangedSignal(\"MenuTilted\"):Connect(function() refreshVisible() end)\n", "game:GetService(\"Players\").LocalPlayer:GetAttributeChangedSignal(\"MenuTilted\"):Connect(function() refreshVisible() end)\ngame:GetService(\"Players\").LocalPlayer:GetAttributeChangedSignal(\"WindowOpen\"):Connect(function() refreshVisible() end)\n" },
 	} },
+	{ S.UI.HudBottom, {
+		{ "Text = \"0\", Font = \"Number\", TextSize = 12,", "Text = \"0\", Font = \"Number\", TextSize = 17," },
+		{ "Text = \"/ 100\", Font = \"Number\", TextSize = 12,", "Text = \"/ 100\", Font = \"Number\", TextSize = 17," },
+	} },
+	-- found in the Play (25 Dec): words under 12 px on the phone
+	{ C.StoryClient, { { "local buttons = New(\"Frame\", { Name = \"Buttons\", LayoutOrder = 6,", "chapterLabel.TextColor3 = Color3.fromHex(\"#2A1E05\") chapterLabel:SetAttribute(\"KeepColor\", true) -- (25 Dec: grey on gold could not be read)\nfor _, line in ipairs({ quote, stake, status }) do line.TextSize = 18 end -- (25 Dec: 10 px on the smallest phone, now 12)\nlocal buttons = New(\"Frame\", { Name = \"Buttons\", LayoutOrder = 6," } } },
+	{ C.XmasPassClient, {
+		{ "		return item and item.image or \"\", item and item.name or r.unlock\n", "		return item and item.image or \"\", (string.gsub(item and item.name or r.unlock, \"Gingerbread\", \"Ginger Bread\")) -- (two lines: one long word was 8 px on a phone)\n" },
+		{ "if twoLines then 30 else 23)", "if twoLines then 38 else 23)" },
+		{ "MaxTextSize = if twoLines then 14 else 20", "MaxTextSize = if twoLines then 16 else 20" },
+	} },
+	{ S.Config.XmasPass, { { "text = \"Train 2 muscle groups\"", "text = \"Train 2 muscles\"" }, { "text = \"Train 4 muscle groups\"", "text = \"Train 4 muscles\"" } } },
+	{ C.GeneticsClient, { { "rollsLabel.TextSize = 13\n", "rollsLabel.TextSize = 15 -- (25 Dec: 12 px or more on the smallest phone)\n" } } },
+	{ C.PumpShopClient, { { "Name = \"Text\", Text = words, Font = \"Chunky\", TextSize = 11, Position = UDim2.fromOffset(6, 0)", "Name = \"Text\", Text = words, Font = \"Chunky\", TextSize = 13, Position = UDim2.fromOffset(6, 0)" } } },
+	{ C.ActiveBoostsClient, { { "MEASURE_LIMIT).X * 1.14) + 8", "MEASURE_LIMIT).X * 1.24) + 10" } } }, -- (PC: "1.12x Stamina" ran past its strip)
 }
 local bad, ready = {}, {}
 for _, item in ipairs(PATCH) do

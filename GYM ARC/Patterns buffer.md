@@ -255,3 +255,6 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | tutorial-audit | I nearly blamed our meshes for a one-off Roblox error, because a preload by id says Failure for every mesh, good ones too | before trusting a check that fails, run it on something that surely works
 - 25 Dec | tutorial-audit | I passed the North Star stand from one small picture; swirls beside it, grey gaps at the knees and the hovering were visible in it | a figure on show is only passed after zoomed-in pictures from the spots where players walk
 - 25 Dec | lifting | handed over the stand with swirls in the air, knee gaps and a hovering figure | I only looked at the face and the dragon: zoom in on the WHOLE figure, feet and loose pieces too, before handing over
+- 25 Dec | gui-modern | tilted windows looked empty in tool pictures, an hour lost though this file already said why | search this file for the symptom before testing; use the real Studio window picture
+- 25 Dec | gui-modern | the VIP message "never came": the test tool had left the camera Scriptable, which hides messages | when a message is missing, first rule out what the test tool changed
+- 25 Dec | gui-modern | boost words flickered between two sizes: my fitting code and the owner script both wrote the size | a fitter remembers the size it was asked for, and is watched for 240 frames

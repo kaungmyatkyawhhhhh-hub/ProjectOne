@@ -280,7 +280,7 @@ function M.Write(label: any)
 	local L = LOOK.Letters
 	local base, mine = nil, nil -- the size asked for (in these letters), the size it has now
 	local pad, top = nil, 0
-	local seen = nil
+	local seen, asked = nil, nil -- (asked: the size a script wrote last)
 	if label:IsA("TextLabel") and not label:FindFirstChildWhichIsA("GuiObject") and label.TextYAlignment ~= Enum.TextYAlignment.Bottom then
 		pad = label:FindFirstChildOfClass("UIPadding")
 		if pad then top = pad.PaddingTop.Offset else pad = New("UIPadding", { Name = "Chunky" }, label) end
@@ -359,13 +359,15 @@ function M.Write(label: any)
 	local function fit()
 		if label.TextScaled then
 			if pad and label.AutomaticSize == Enum.AutomaticSize.None then pad.PaddingTop = UDim.new(0.18, top) end
-			seen = nil
+			seen, asked = nil, nil
 		else
 			local size = label.TextSize
 			if mine and math.abs(size - mine) < 0.6 then return end
+			if mine and size == asked then return set(mine) end -- (25 Dec: the same size again, some scripts write it every 0.2 s: the word keeps the size that fits)
+			asked = size
 			base = math.max(math.floor(size / 1.219 + 0.5), math.min(size, L.Least))
 			set(base)
-			seen = nil -- (25 Dec: a script that wrote its size again left the word at that size, 10 px on a phone: Trainers, Pump Shop, Daily)
+			seen = nil
 		end
 		ask(label, settle)
 	end
