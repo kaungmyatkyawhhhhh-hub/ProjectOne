@@ -1,0 +1,24 @@
+src/client/CarFinish.lua: MeshPart
+src/client/CarSkin.lua: Decal
+src/client/CustomsClient.lua: Light
+src/client/CustomsClient.lua: MeshPart
+src/client/Driving/init.lua: Texture
+src/client/LampPools.lua: Attachment
+src/client/LampPools.lua: Beam
+src/client/LookFx.lua: Attachment
+src/client/LookFx.lua: Beam
+src/client/Penthouse.client.lua: ImageButton
+src/client/Penthouse.client.lua: SurfaceGui
+src/client/Standins.lua: ObjectValue
+src/client/TrafficSounds.lua: Attachment
+src/client/UI.lua: daily (used above its local)
+src/client/WorldFx.lua: SurfaceGui
+src/client/YangonRoadside.lua: Attachment
+src/client/YangonStreetLife.lua: ModuleScript
+src/server/Chauffeur.lua: ProximityPrompt
+src/server/Gate.lua: Animator
+src/server/GemShowcase.lua: ParticleEmitter
+src/server/Hotel.lua: Animator
+src/server/Jobs.lua: BillboardGui
+src/server/Parking.lua: pool (used above its local)
+src/shared/YangonKitData.lua: StringValue

@@ -1,0 +1,792 @@
+--[[ CityCheck (Myanmar City, 26 Dec 2026): the one-button check. Two tool calls, sent together; nobody has to press Play:
+  1. execute_luau, Edit:
+       local f = game:GetService("InsertService"):LoadAsset(ASSET):FindFirstChild("CityCheck", true)      (ASSET: city_check.py prints this line)
+       return loadstring(f.Source)().Go(f.Parent, "SHORT")          (or "FULL")
+  2. python tools/one_check/city_check.py          waits, runs the offline tests beside it, prints one table of PASS / FAIL
+SHORT (3 min at most) = after every job. FULL (12 min at most) = before a publish.
+What happens: the place is looked at as it is (store name, leftovers), then switched to a save store of its own, a new player joins and
+plays his first drive, buys with a test receipt and leaves; he joins AGAIN (a real rejoin: the save has to come back) and every screen is
+opened and closed with its own buttons. FULL joins a third time as a weak phone in Burmese, and does crates, robbery, arrest and jail.
+At the end every changed script is put back and compared letter by letter.
+A press is real as far as the button's own code: for the run every `.Activated:Connect(` listens to the attribute CityTap instead (a
+script can't make a real click). A button that is hidden, off the screen or under something else is NOT pressed: that is a fault.
+A FAIL you did not expect: read the measured value first, then correct the game, or, if a player would see no fault, KNOWN / the limit here.
+If a run was cut off (Studio closed, Play stopped by hand): the next Go() puts everything back first; or call Off().
+Proof that it catches faults: Plants.luau, Go(f.Parent, "SHORT", { plant = "six" }). ]]
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local SS = game:GetService("ServerStorage")
+local SSS = game:GetService("ServerScriptService")
+local SP = game:GetService("StarterPlayer")
+local LogService = game:GetService("LogService")
+local HttpService = game:GetService("HttpService")
+
+local Check = {}
+Check.VERSION = 1
+Check.LIMIT = { SHORT = 180, FULL = 720 }
+local LIVE = "CityLegends_v1"
+local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
+local OLD_TAP, NEW_TAP = ".Activated:Connect(", ':GetAttributeChangedSignal("CityTap"):Connect('
+local KEEP, WIRE = "_CityKeep", "_CityWire"
+
+-- looked at and no fault for a player. { row, words that must all be in the line (| between them), why }
+Check.KNOWN = {}
+
+local function known(row: string, line: string): boolean
+	for _, k in Check.KNOWN do
+		if k[1] == row then
+			local all = true
+			for _, w in string.split(k[2], "|") do all = all and string.find(line, w, 1, true) ~= nil end
+			if all then return true end
+		end
+	end
+	return false
+end
+
+-- one row of the table. fn(b): b.want(ok, words) / b.fail(words) / b.note(words). A hang or an error is a FAIL and the rest goes on
+function Check.block(name: string, limit: number, fn)
+	local row = { name = name, status = "PASS", note = "", fails = {}, secs = 0, checks = 0 }
+	local b = { row = row }
+	function b.fail(text: string) if not known(name, text) and #row.fails < 40 then table.insert(row.fails, string.sub(text, 1, 260)) end end
+	function b.want(ok: any, text: string) row.checks += 1 if not ok then b.fail(text) end return ok end
+	function b.note(text: string) row.note = if row.note == "" then text else row.note .. ", " .. text end
+	local done, t0 = false, os.clock()
+	local thread = task.spawn(function()
+		local ok, err = pcall(fn, b)
+		if not ok then b.fail("stopped: " .. tostring(err)) end
+		done = true
+	end)
+	while not done and os.clock() - t0 < limit do task.wait(0.05) end
+	if not done then
+		pcall(task.cancel, thread)
+		b.fail("hung: not done after " .. limit .. " s" .. (if b.at then " (at " .. b.at .. ")" else ""))
+	end
+	row.secs = math.floor(os.clock() - t0 + 0.5)
+	if #row.fails > 0 then row.status = "FAIL" end
+	return row
+end
+
+------------------------------------------------------------------------ Edit
+local function sides() return { client = SP.StarterPlayerScripts.Client, server = SSS.Server, shared = RS.Shared } end
+local function scripts()
+	local o = {}
+	for side, r in sides() do
+		for _, d in r:GetDescendants() do
+			if d:IsA("LuaSourceContainer") then
+				local p, x = d.Name, d.Parent
+				while x ~= r do p, x = x.Name .. "/" .. p, x.Parent end
+				table.insert(o, { name = side .. "/" .. p, s = d })
+			end
+		end
+	end
+	table.sort(o, function(a, b) return a.name < b.name end)
+	return o
+end
+Check.scripts = scripts
+local function find(name: string)
+	for _, e in scripts() do if e.name == name then return e.s end end
+	error("no script " .. name)
+end
+local function say(what: string, text: string) print("[CityCheck] " .. what .. " " .. text) end
+local function sayRow(row) say("ROW", HttpService:JSONEncode(row)) end
+
+-- what must be true of the place before a save or a publish
+local MAY_STAND = { CustomsBay = true, MeetSpot = true }
+local MAY_NAME = { _ServerTmp = true }
+function Check.place(b)
+	local pd = SSS.Server.PlayerData.Source
+	b.want(string.find(pd, STORE_LINE, 1, true), "the save store is not " .. LIVE .. ": " .. tostring(string.match(pd, "PlayerData%.storeName = [^\n]*")))
+	b.want(string.find(RS.Shared.Config.Source, "StudioUnlockAll = true", 1, true), "Config: StudioUnlockAll is not true (left from a test)")
+	b.want(HttpService.HttpEnabled == false, "HttpEnabled is on")
+	for k, v in workspace:GetAttributes() do b.want(MAY_STAND[k], "workspace attribute left: " .. k .. " = " .. tostring(v)) end
+	for _, r in { workspace, RS, SS, SSS, game:GetService("ReplicatedFirst"), SP.StarterPlayerScripts, game:GetService("StarterGui"), game:GetService("Lighting") } do
+		for _, d in r:GetChildren() do b.want(string.sub(d.Name, 1, 1) ~= "_" or MAY_NAME[d.Name], "left from a test: " .. d:GetFullName()) end
+	end
+	for _, d in game:GetService("MaterialService"):GetDescendants() do
+		if d:IsA("MaterialVariant") then b.want(not string.find(d.Name, "^Tw?_"), "test material left: " .. d.Name) end
+	end
+	local L = game:GetService("Lighting")
+	b.want(math.abs(L.ClockTime - 14) < 0.02, "Lighting.ClockTime is " .. L.ClockTime .. ", not 14")
+	b.want(L.GlobalShadows, "GlobalShadows is off")
+	b.want(workspace.StreamingEnabled and workspace.StreamingTargetRadius == 2048, "streaming radius is " .. workspace.StreamingTargetRadius .. ", not 2048")
+	for _, e in scripts() do
+		local n = #e.s.Source
+		b.want(n < 199000, e.name .. " has " .. n .. " letters: Studio refuses 200,000")
+		if string.find(e.s.Source, "CityLegends_test", 1, true) or string.find(e.s.Source, "CityLegends_check", 1, true) or string.find(e.s.Source, '"CityTap"', 1, true) then b.fail("test code left in " .. e.name) end
+	end
+end
+
+local function sums()
+	local line = {}
+	for i, e in scripts() do
+		local s, h = string.gsub(e.s.Source, "\r\n", "\n"), 0
+		for k = 1, #s, 64 do
+			for _, c in { string.byte(s, k, k + 63) } do h = (h * 31 + c) % 2147483647 end
+		end
+		table.insert(line, e.name .. " " .. #s .. " " .. h)
+		if #line == 12 then say("SUMS", table.concat(line, ";")) line = {} end
+		if i % 20 == 0 then task.wait() end
+	end
+	if #line > 0 then say("SUMS", table.concat(line, ";")) end
+end
+
+-- a script's first text is kept in the place (not only in memory: a crash must not lose it)
+local function keep(e)
+	local f = SS:FindFirstChild(KEEP) or Instance.new("Folder")
+	f.Name = KEEP
+	f.Parent = SS
+	for _, c in f:GetChildren() do if c:GetAttribute("Path") == e.name then return end end
+	local c = Instance.new("ModuleScript")
+	c.Name = string.gsub(e.name, "/", ".")
+	c:SetAttribute("Path", e.name)
+	c.Source = e.s.Source
+	c.Parent = f
+end
+local function swap(e, old: string, new: string): number
+	local parts = string.split(e.s.Source, old)
+	if #parts < 2 then return 0 end
+	keep(e)
+	e.s.Source = table.concat(parts, new)
+	return #parts - 1
+end
+
+-- everything as it was. Returns how many scripts were put back
+function Check.Off(): number
+	local f, back = SS:FindFirstChild(KEEP), 0
+	for _, c in f and f:GetChildren() or {} do
+		local s = find(c:GetAttribute("Path"))
+		if s.Source ~= c.Source then s.Source = c.Source back += 1 end
+		assert(s.Source == c.Source, "could not put back " .. c.Name)
+	end
+	for _, o in { f or false, RS:FindFirstChild(WIRE) or false, RS:FindFirstChild("_CityCheck") or false, RS:FindFirstChild("_PlayKit") or false,
+		SSS:FindFirstChild("_CityCheckServer") or false, SP.StarterPlayerScripts:FindFirstChild("_CityCheckClient") or false } do
+		if o then o:Destroy() end
+	end
+	for _, k in { "FlatUi", "PreviewPhone", "TestLowEnd", "PreviewRain", "TestCop", "CityPlant" } do workspace:SetAttribute(k, nil) end
+	return back
+end
+
+-- kit: the folder this module came in (CityCheck, PlayKit, Plants). opts.plant = a list of Plants.luau, or one plant's name
+function Check.Go(kit: Folder, mode: string, opts: any): string
+	opts = opts or {}
+	assert(Check.LIMIT[mode], "SHORT or FULL")
+	assert(game:GetService("RunService"):IsEdit(), "stop the Play first")
+	local id = os.time()
+	task.spawn(function()
+		say("BEGIN", id .. " " .. mode .. " v" .. Check.VERSION .. (if opts.plant then " planted=" .. tostring(opts.plant) else ""))
+		local ok, err = pcall(function() Check.run(kit, mode, opts, id) end)
+		if not ok then
+			sayRow({ name = "check", status = "FAIL", note = "", secs = 0, checks = 1, fails = { "the check itself stopped: " .. tostring(err) } })
+			local fine, why = pcall(Check.Off)
+			if not fine then sayRow({ name = "put back", status = "FAIL", note = "", secs = 0, checks = 1, fails = { tostring(why) } }) end
+		end
+		say("END", tostring(id))
+	end)
+	return "started " .. id
+end
+
+function Check.run(kit: Folder, mode: string, opts: any, id: number)
+	local STS = game:GetService("StudioTestService")
+	local cut = SS:FindFirstChild(KEEP) ~= nil
+	if cut then Check.Off() end
+	-- the faults on purpose. A place fault goes in before the look at the place
+	local plants = {}
+	if opts.plant then
+		local P = loadstring((kit:FindFirstChild("Plants") :: ModuleScript).Source)()
+		for _, name in P.lists[opts.plant] or { opts.plant } do table.insert(plants, assert(P.faults[name], "no fault named " .. name)) end
+	end
+	for _, p in plants do if p.place then p.place() end end
+	sayRow(Check.block("place", 30, function(b)
+		if cut then b.note("a run that was cut off is put back") end
+		Check.place(b)
+	end))
+	for _, p in plants do if p.undo then p.undo() end end
+	local before = {}
+	for _, e in scripts() do before[e.name] = e.s.Source end
+	sums()
+
+	-- test mode
+	local all = scripts()
+	for _, e in all do
+		if e.name == "server/PlayerData" then assert(swap(e, STORE_LINE, 'PlayerData.storeName = "CityLegends_check_' .. id .. '"') == 1, "no store line in PlayerData") end
+		if e.name == "shared/Config" then assert(swap(e, "StudioUnlockAll = true", "StudioUnlockAll = false") == 1, "no StudioUnlockAll in Config") end
+	end
+	for _, p in plants do
+		if p.script then
+			local e = nil
+			for _, x in all do if x.name == p.script then e = x end end
+			assert(e and swap(e, p.old, p.new) > 0, "the planted fault finds no place in " .. p.script)
+		end
+	end
+	for _, e in all do if string.sub(e.name, 1, 7) == "client/" then swap(e, OLD_TAP, NEW_TAP) end end
+	workspace:SetAttribute("FlatUi", true)
+	workspace:SetAttribute("PreviewPhone", true)
+	workspace:SetAttribute("PreviewRain", false)
+	local wire = Instance.new("Folder")
+	wire.Name = WIRE
+	for _, n in { "Ask", "Answer", "Errors" } do
+		local r = Instance.new("RemoteEvent")
+		r.Name, r.Parent = n, wire
+	end
+	wire.Parent = RS
+	for name, from in { _CityCheck = "CityCheck", _PlayKit = "PlayKit" } do
+		local m = Instance.new("ModuleScript")
+		m.Name, m.Source, m.Parent = name, (kit:FindFirstChild(from) :: ModuleScript).Source, RS
+	end
+	local sv = Instance.new("Script")
+	sv.Name, sv.Source, sv.Parent = "_CityCheckServer", 'require(game:GetService("ReplicatedStorage"):WaitForChild("_CityCheck")).Server()', SSS
+	local cl = Instance.new("LocalScript")
+	cl.Name, cl.Source, cl.Parent = "_CityCheckClient", 'require(game:GetService("ReplicatedStorage"):WaitForChild("_CityCheck")).Client()', SP.StarterPlayerScripts
+
+	local started = os.clock()
+	local function play(n: number, args: any): any
+		args.city, args.run, args.mode, args.only = true, n, mode, opts.only
+		args.limit = math.max(20, Check.LIMIT[mode] - (os.clock() - started) - 15)
+		local got, ok, err = nil, false, nil
+		for _ = 1, 10 do
+			ok, err = pcall(function() got = STS:ExecutePlayModeAsync(args) end)
+			if ok then break end
+			task.wait(1)
+		end
+		if type(got) ~= "table" then
+			sayRow({ name = "visit " .. n, status = "FAIL", note = "", secs = 0, checks = 1, fails = { "the Play gave no answer: " .. tostring(if ok then "it was stopped by hand" else err) } })
+			return nil
+		end
+		for _, row in got.rows do sayRow(row) end
+		task.wait(0.5)
+		return got
+	end
+	local first = play(1, {})
+	if first then play(2, { want = first.want }) end
+	if first and mode == "FULL" then
+		workspace:SetAttribute("TestLowEnd", true)
+		play(3, { want = first.want })
+	end
+
+	sayRow(Check.block("put back", 40, function(b)
+		b.note(Check.Off() .. " scripts")
+		local n = 0
+		for _, e in scripts() do
+			n += 1
+			b.want(before[e.name] == e.s.Source, e.name .. " is not as it was before the check")
+		end
+		for name in before do n -= 1 end
+		b.want(n == 0, "scripts appeared or went away")
+		Check.place(b)
+	end))
+end
+
+------------------------------------------------------------------------ both sides, in the Play
+local function waitFor(limit: number, fn): any
+	local t0 = os.clock()
+	while os.clock() - t0 < limit do
+		local got = fn()
+		if got then return got end
+		task.wait(0.05)
+	end
+	return fn()
+end
+-- a line in the Output that means something broke: a script error, or a part of the game that says it failed
+local function broke(text: string, kind: Enum.MessageType): boolean
+	if string.find(text, "_CityCheck", 1, true) and not string.find(text, "Client.", 1, true) then return kind == Enum.MessageType.MessageError end
+	if kind == Enum.MessageType.MessageError then return string.find(text, ":%d+:") ~= nil end
+	return kind == Enum.MessageType.MessageWarning and string.find(text, "^%[?C%a+") ~= nil and (string.find(text, "failed", 1, true) ~= nil or string.find(text, ":%d+:") ~= nil)
+end
+
+------------------------------------------------------------------------ the server half
+function Check.Server()
+	local STS = game:GetService("StudioTestService")
+	local args = STS:GetTestArgs()
+	if type(args) ~= "table" or not args.city then return end -- (a Play started by hand)
+	local wire = RS:WaitForChild(WIRE)
+	local started, rows, now = os.clock(), {}, "start"
+	local errors, order = {}, {}
+	local function note(side: string, text: string)
+		local key = side .. string.gsub(text, "%d+%.%d+", "#")
+		if errors[key] then errors[key].n += 1 return end
+		errors[key] = { side = side, text = string.gsub(text, "%s+", " "), n = 1, at = now }
+		table.insert(order, errors[key])
+	end
+	for _, e in LogService:GetLogHistory() do
+		if e.timestamp >= os.time() - workspace.DistributedGameTime - 4 and broke(e.message, e.messageType) then note("server", e.message) end
+	end
+	LogService.MessageOut:Connect(function(text, kind) if broke(text, kind) then note("server", text) end end)
+	wire.Errors.OnServerEvent:Connect(function(_, text) note("client", tostring(text)) end)
+	local want, over = nil, false
+	local function finish()
+		if over then return end
+		over = true
+		table.insert(rows, Check.block("errors " .. args.run, 5, function(b)
+			b.row.checks = 1
+			for _, e in order do b.fail(string.format("%s, at %s, %dx: %s", e.side, e.at, e.n, e.text)) end
+		end))
+		STS:EndTest({ rows = rows, want = want })
+	end
+	task.delay(args.limit, function()
+		if over then return end
+		table.insert(rows, { name = "time " .. args.run, status = "FAIL", note = "", secs = math.floor(os.clock() - started), checks = 1, fails = { "out of time at: " .. now } })
+		finish()
+	end)
+
+	local answers, nextId = {}, 0
+	wire.Answer.OnServerEvent:Connect(function(_, id, ok, value) answers[id] = { ok, value } end)
+	local player: Player = nil :: any
+	-- the client half does something and answers; no answer in time or an error there = an error here
+	local function ask(limit: number, what: string, ...): any
+		nextId += 1
+		local id, t0 = nextId, os.clock()
+		wire.Ask:FireClient(player, id, what, ...)
+		while not answers[id] and os.clock() - t0 < limit do task.wait() end
+		local got = answers[id]
+		if not got then error("no answer to \"" .. what .. "\" in " .. limit .. " s", 0) end
+		if not got[1] then error(tostring(got[2]), 0) end
+		return got[2]
+	end
+	local function block(name: string, limit: number, fn)
+		if over or (args.only and not table.find(args.only, name)) then return end
+		now = name
+		local row = Check.block(name, limit, fn)
+		if not over then table.insert(rows, row) end
+		return row
+	end
+	local PlayerData = require(SSS.Server.PlayerData) :: any
+	local function data() return PlayerData.get(player) end
+	local function list(set) local o = {} for k, v in set do if v then table.insert(o, tostring(k)) end end table.sort(o) return table.concat(o, ",") end
+	local function snapshot()
+		local d = data()
+		return { cash = d.Cash, level = d.Level, xp = d.XP, owned = list(d.Owned), selected = d.Selected, claimed = d.Claimed == true, lang = tostring(d.Settings.Lang), receipts = #(d.Rewards.Receipts or {}), guide = tostring(d.Activities.guide), jobs = tostring(d.Activities.jobs) }
+	end
+	-- "text\n" lines the client found wrong
+	local function take(b, faults: any) for _, f in faults or {} do b.fail(f) end end
+
+	block("load " .. args.run, 75, function(b)
+		b.at = "waiting for the player"
+		player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+		b.at = "waiting for the save"
+		b.want(waitFor(20, function() local d = data() return d and d.Loaded end), "the save never loaded")
+		b.at = "waiting for the main menu"
+		local r = ask(50, "load")
+		b.want(r.secs, "the main menu never came")
+		b.note(string.format("menu after %.0f s", r.secs or 0))
+		b.want((r.secs or 0) < 30, "loading took " .. tostring(r.secs) .. " s (limit 30)")
+		b.want((r.first == true) == (args.run == 1), if args.run == 1 then "a new player is not asked for the language" else "a player who comes back is asked for the language again")
+	end)
+	if not player or not data() then return finish() end
+
+	if args.run == 1 then
+		block("first drive", 80, function(b)
+			local before = data().Cash
+			b.at = "language and first car"
+			local r = ask(30, "newPlayer", "en")
+			b.want(data().Claimed ~= false and next(data().Owned), "the first car is not in the save")
+			b.at = "driving"
+			r = ask(50, "firstDrive")
+			b.want(r.guide, string.format("no first delivery after %d s of GAS (stopped at step %s, %d mph)", r.secs, tostring(r.step), r.mph or 0))
+			local paid = data().Cash - before
+			b.want(paid > 0, "the first delivery paid nothing")
+			b.want((tonumber(data().Activities.guide) or 0) >= 4, "the save says the first drive is not over (step " .. tostring(data().Activities.guide) .. ")")
+			b.note(string.format("delivered in %d s, paid $%d", r.secs, paid))
+		end)
+		block("buy", 25, function(b)
+			local pack = require(RS.Shared.Shop).Cash[1]
+			local hook = SS:WaitForChild("StoreTestReceipt", 5) :: BindableFunction
+			local function buy(id) return hook:Invoke({ PlayerId = player.UserId, PurchaseId = id, ProductId = pack.id }) end
+			local c0 = data().Cash
+			local a = buy("citycheck1")
+			local c1 = data().Cash
+			b.want(a == "PurchaseGranted" and c1 - c0 == pack.cash, string.format("a $%d pack gave $%d (%s)", pack.cash, c1 - c0, tostring(a)))
+			local again = buy("citycheck1")
+			b.want(data().Cash == c1 and again == "PurchaseGranted", string.format("the same receipt again gave $%d more (%s)", data().Cash - c1, tostring(again)))
+			b.want(hook:Invoke({ PlayerId = player.UserId, PurchaseId = "citycheck2", ProductId = 1 }) == "NotProcessedYet", "an unknown product counts as paid out")
+			b.note("$" .. pack.cash .. " once")
+		end)
+		now = "leaving"
+		want = snapshot()
+	elseif args.run == 2 then
+		block("save", 10, function(b)
+			local got = snapshot()
+			for k, v in args.want or { nothing = "?" } do
+				b.want(got[k] == v, string.format("%s was %s, after the rejoin %s", k, tostring(v), tostring(got[k])))
+			end
+			b.note(string.format("$%d, level %d, %s", got.cash, got.level, got.owned))
+		end)
+	end
+	if args.run >= 2 then
+		block("drive " .. args.run, 45, function(b)
+			local r = ask(40, "drive", args.run == 3)
+			b.want(r.secs, "no driving screen after DRIVE: " .. tostring(r.why))
+			b.note(string.format("on the road %.0f s after DRIVE", r.secs or 0))
+			take(b, r.faults)
+		end)
+		if args.mode == "FULL" and args.run == 2 then Check.Full(block, ask, data, player, waitFor) end
+		block(if args.run == 3 then "screens my" else "screens", if args.run == 3 then 110 else 100, function(b)
+			local r = ask(98, "screens", args.run == 3, args.mode == "FULL")
+			b.row.checks += r.n
+			b.note(r.ok .. " of " .. r.n .. " open and close")
+			take(b, r.faults)
+		end)
+	end
+	finish()
+end
+
+-- FULL only: crates, robbery and police with a stand-in officer
+function Check.Full(block, ask, data, player: Player, wait)
+	block("crates", 70, function(b)
+		local Rules = require(RS.Shared.CrateRules)
+		local price = Rules.Cash.Basic.price
+		local PlayerData = require(SSS.Server.PlayerData) :: any
+		PlayerData.addCash(player, price + 5000, false)
+		local cash = data().Cash
+		local had = #((data().Crates or {}).Pending or {})
+		local r = ask(60, "crate", price)
+		for _, f in r.faults do b.fail(f) end
+		local spent = cash - data().Cash
+		b.want(spent == price or (spent > 0 and spent < price), string.format("a $%d crate took $%d", price, spent))
+		b.want(#data().Crates.Pending == had + 1, "no car waits at the airport after the crate")
+		b.want(data().Crates.Unseen == nil, "the crate still counts as not seen: it would open again")
+		b.note("1 Basic crate, " .. tostring(r.car))
+	end)
+	block("robbery", 75, function(b)
+		local atms = workspace:WaitForChild("StreetAtms", 5)
+		local box = atms and atms:FindFirstChild("Box", true) :: BasePart?
+		if not b.want(box, "no ATM on the street") then return end
+		b.at = "getting out of the car"
+		ask(12, "onFoot")
+		local root = wait(6, function() return player.Character and player.Character:FindFirstChild("HumanoidRootPart") end)
+		if not b.want(root, "no character on foot") then return end
+		local at = (box :: BasePart).CFrame * Vector3.new(0, 0, -5)
+		pcall(function() player:RequestStreamAroundAsync(at, 8) end)
+		player.Character:PivotTo(CFrame.lookAt(at, (box :: BasePart).Position))
+		b.at = "holding the ATM's button"
+		local held = ask(25, "hold", (box :: BasePart).Parent.Name, "RobAtm")
+		b.want(held == true, "the ATM's button: " .. tostring(held))
+		b.want(wait(3, function() return (tonumber(player:GetAttribute("Loot")) or 0) > 0 end), "the ATM gave no loot")
+		b.want((tonumber(player:GetAttribute("Wanted")) or 0) > 0, "no star after a robbery")
+		b.note("loot $" .. tostring(player:GetAttribute("Loot")))
+		b.at = "the officer"
+		workspace:SetAttribute("TestCop", root.Position)
+		local jailed = wait(12, function() return player:GetAttribute("Lockup") ~= nil end)
+		workspace:SetAttribute("TestCop", nil)
+		if not b.want(jailed, "an officer beside a wanted player on foot never arrested him") then return end
+		b.want((tonumber(player:GetAttribute("Wanted")) or 0) == 0, "still wanted after the arrest")
+		b.want((tonumber(player:GetAttribute("Loot")) or 0) == 0, "still has the loot after the arrest")
+		b.at = "bail"
+		local bail, cash = tonumber(player:GetAttribute("Bail")) or 0, data().Cash
+		task.wait(3)
+		local said = ask(12, "bail")
+		b.want(said == true, "BAIL: " .. tostring(said))
+		b.want(wait(5, function() return player:GetAttribute("Lockup") == nil end), "BAIL does not let him out")
+		b.want(cash - data().Cash == bail, string.format("bail says $%d and took $%d", bail, cash - data().Cash))
+		b.note("arrested, bail $" .. bail)
+		b.at = "back on the road"
+		for _, f in ask(20, "settle") do b.fail(f) end
+	end)
+end
+
+------------------------------------------------------------------------ the client half
+-- every main screen: the buttons that lead there from the driving screen, and what must stand on it
+Check.SCREENS = {
+	{ "Cars", { "Cars" } },
+	{ "Jobs", { "Jobs" } },
+	{ "Shop", { "Shop" } },
+	{ "Menu", { "Menu" } },
+	{ "Map", { "Menu", "MAP" } },
+	{ "Houses", { "Menu", "HOUSES" } },
+	{ "Settings", { "Menu", "SETTINGS" } },
+	{ "More", { "Menu", "MORE" } },
+	{ "Dealer", { "Menu", "MORE", "Dealer" } },
+	{ "Rewards", { "Menu", "MORE", "Rewards" } },
+	{ "Streak", { "Menu", "MORE", "Daily Streak" } },
+	{ "Chauffeur", { "Menu", "MORE", "Chauffeur" } },
+	{ "Leaderboard", { "Menu", "MORE", "Leaderboard" } },
+	{ "Plates", { "Menu", "MORE", "Number plates" } },
+	{ "Photo", { "Menu", "MORE", "Photo mode" } },
+	{ "Crates", { "Shop", "Crates" } },
+}
+
+function Check.Client()
+	local player = Players.LocalPlayer
+	local gui = player:WaitForChild("PlayerGui")
+	local wire = RS:WaitForChild(WIRE)
+	for _, e in LogService:GetLogHistory() do
+		if e.timestamp >= os.time() - workspace.DistributedGameTime - 4 and broke(e.message, e.messageType) then wire.Errors:FireServer(e.message) end
+	end
+	LogService.MessageOut:Connect(function(text, kind) if broke(text, kind) then wire.Errors:FireServer(string.sub(text, 1, 400)) end end)
+	local started = os.clock()
+	local K = require(RS:WaitForChild("_PlayKit")) :: any
+	local game_ = player:WaitForChild("PlayerScripts"):WaitForChild("Client")
+	local function mod(name: string): any return require(game_:WaitForChild(name)) end
+	local do_ = {}
+	local SKIP = { HudWarm = true, Freecam = true, CapShow = true, Chat = true, BubbleChat = true }
+
+	-- the buttons on the screen now: { button, words }
+	local function buttons()
+		local o = {}
+		for _, d in gui:GetDescendants() do
+			if d:IsA("GuiButton") and d.AbsoluteSize.X > 1 and K.shown(d) then table.insert(o, d) end
+		end
+		return o
+	end
+	local function says(b: Instance, words: string): boolean
+		if b.Name == words then return true end
+		if b:IsA("TextButton") and (b.Text == words or b:GetAttribute("En") == words) then return true end
+		for _, t in b:GetDescendants() do if t:IsA("TextLabel") and (t.Text == words or t:GetAttribute("En") == words) then return true end end
+		return false
+	end
+	local function box()
+		local v = workspace.CurrentCamera.ViewportSize
+		local s = math.min(v.X / 812, v.Y / 375)
+		return Vector2.new(v.X / 2 - 406 * s, v.Y / 2 - 187.5 * s), Vector2.new(812 * s, 375 * s)
+	end
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	-- why a finger could not press it (nil: it can). Something that takes taps lies over its middle, or its middle is off the screen
+	local function blocked(b: GuiButton): string?
+		local c = b.AbsolutePosition + b.AbsoluteSize / 2
+		local p, s = box()
+		local host = b:FindFirstAncestorOfClass("ScreenGui")
+		local up = if host and host.IgnoreGuiInset then Vector2.zero else Vector2.zero
+		if c.X < p.X or c.Y < p.Y - inset.Y or c.X > p.X + s.X or c.Y > p.Y + s.Y then return "it is off the screen" end
+		for _, o in gui:GetGuiObjectsAtPosition(c.X + up.X, c.Y + up.Y) do
+			if o == b or o:IsDescendantOf(b) then return nil end
+			if o:IsA("GuiButton") and o.Active and not b:IsDescendantOf(o) then return "it lies under " .. o.Name end
+		end
+		return nil
+	end
+	local function press(words: string, limit: number?): (string?, Instance?)
+		local best = nil
+		waitFor(limit or 3, function()
+			K.phone()
+			best = nil
+			for _, b in buttons() do
+				if says(b, words) and (not best or b.Name == words or b.AbsoluteSize.X * b.AbsoluteSize.Y < best.AbsoluteSize.X * best.AbsoluteSize.Y) then best = b end
+			end
+			return best ~= nil and blocked(best) == nil
+		end)
+		if not best then return "no button " .. words, nil end
+		local why = blocked(best)
+		if why then return words .. ": " .. why, best end
+		best:SetAttribute("CityTap", os.clock())
+		return nil, best
+	end
+	do_.press = function(words) return press(words) or "ok" end
+	do_.names = function()
+		local o = {}
+		for _, b in buttons() do table.insert(o, b.Name .. (if blocked(b) then " (" .. blocked(b) .. ")" else "")) end
+		return table.concat(o, " | ") .. "\nopen: " .. K.open()
+	end
+
+	-- words and pictures drawn on the screen now, per ScreenGui
+	local function drawn(): number
+		local n = 0
+		for _, g in gui:GetChildren() do
+			if g:IsA("LayerCollector") and g.Enabled and not SKIP[g.Name] then
+				for _, d in g:GetDescendants() do
+					if ((d:IsA("TextLabel") and d.Text ~= "" and d.TextTransparency < 0.9) or (d:IsA("ImageLabel") and d.ImageTransparency < 0.9)) and d.AbsoluteSize.X > 2 and K.shown(d) then n += 1 end
+				end
+			end
+		end
+		return n
+	end
+	local function wrong(): { [string]: boolean }
+		local o = {}
+		for _, g in gui:GetChildren() do
+			if g:IsA("ScreenGui") and g.Enabled and not SKIP[g.Name] then
+				local said = K.bad(g.Name)
+				if said ~= "nothing bad" and not string.find(said, "^no screen") then for _, line in string.split(said, "; ") do o[line] = true end end
+			end
+		end
+		return o
+	end
+	local Menu = nil
+	local function closes()
+		local n = 0
+		for _, b in buttons() do if b.Name == "Close" and (K.guiOf(b) or b).Name ~= "ActivitiesHUD" then n += 1 end end
+		return n
+	end
+	local function calm(): boolean
+		Menu = Menu or mod("MainMenu")
+		return not Menu.isOpen() and closes() == 0 and not mod("PhotoMode").isOpen()
+	end
+	-- shut everything with its own X (or BACK / EXIT). Returns what stayed open
+	local function shut(): string?
+		for _ = 1, 6 do
+			if calm() then return nil end
+			local sel = K.shut()
+			local b = game:GetService("GuiService").SelectedObject
+			game:GetService("GuiService").SelectedObject = nil
+			if b then
+				local why = blocked(b)
+				if why then return "its X: " .. why end
+				b:SetAttribute("CityTap", os.clock())
+			elseif press("EXIT", 0.3) and press("Exit", 0.1) and press("BACK", 0.1) and press("RESUME", 0.1) then
+				return "nothing on it closes it"
+			end
+			waitFor(0.8, calm)
+		end
+		return if calm() then nil else "it does not close"
+	end
+
+	function do_.load()
+		local m = gui:WaitForChild("MainMenu", 45)
+		if not m or not waitFor(45, function() return m.Enabled end) then return {} end
+		local secs = workspace.DistributedGameTime
+		task.wait(1)
+		K.phone()
+		task.wait(0.3)
+		return { secs = secs, first = K.shown(m) and waitFor(1.5, function() for _, b in buttons() do if b.Name == "my" then return true end end end) == true }
+	end
+	function do_.newPlayer(lang: string)
+		local why = press(lang, 5)
+		if why then error("language: " .. why, 0) end
+		local ids = {}
+		for _, c in require(RS.Shared.Config).Menu.StarterChoices do table.insert(ids, c.id) if c.fallback then table.insert(ids, c.fallback) end end
+		local card = waitFor(6, function() for _, b in buttons() do if table.find(ids, b.Name) then return b end end end)
+		if not card then error("no first cars to pick from", 0) end
+		task.wait(0.5)
+		why = press(card.Name, 2)
+		if why then error("first car: " .. why, 0) end
+		if not waitFor(20, function() return (tonumber(player:GetAttribute("Guide")) or 0) >= 2 end) then error("the first car never came out", 0) end
+		return true
+	end
+	local function car()
+		local f = workspace:FindFirstChild("PlayerCars")
+		for _, c in f and f:GetChildren() or {} do if c:GetAttribute("Owner") == player.UserId then return c end end
+		return nil
+	end
+	-- GAS and nothing else has to end in a delivery (the tutorial promises it)
+	function do_.firstDrive()
+		local pad = waitFor(20, function()
+			local td = gui:FindFirstChild("TouchDrive")
+			local b = td and td:FindFirstChild("GAS", true)
+			return b and K.shown(b) and b
+		end)
+		if not pad then error("no GAS button", 0) end
+		task.wait(1)
+		local t0, top = os.clock(), 0
+		pad:SetAttribute("TestPress", true)
+		local ok = waitFor(48, function()
+			local c = car()
+			local root = c and (c.PrimaryPart or c:FindFirstChildWhichIsA("BasePart"))
+			if root then top = math.max(top, root.AssemblyLinearVelocity.Magnitude) end
+			return (tonumber(player:GetAttribute("Guide")) or 99) >= 4
+		end)
+		pad:SetAttribute("TestPress", false)
+		local brake = (gui :: any).TouchDrive:FindFirstChild("BRAKE", true)
+		if brake then
+			brake:SetAttribute("TestPress", true)
+			task.wait(1.5)
+			brake:SetAttribute("TestPress", false)
+		end
+		return { guide = ok == true, step = player:GetAttribute("Guide"), secs = math.floor(os.clock() - t0), mph = math.floor(top / 1.6) }
+	end
+	-- the menu's DRIVE, then the driving screen
+	function do_.drive()
+		local faults = {}
+		for line in wrong() do table.insert(faults, "main menu: " .. line) end
+		local why = press("DRIVE", 6)
+		if why then return { why = why, faults = faults } end
+		local t0 = os.clock()
+		if not waitFor(25, function() return not mod("MainMenu").isOpen() and mod("Driving").isDriving() ~= nil and (mod("Driving").isDriving() or player.Character) and not mod("UI").loadingWaiting() end) then return { why = "still loading after 25 s", faults = faults } end
+		local secs = os.clock() - t0
+		task.wait(2.5)
+		K.phone()
+		task.wait(0.3)
+		for _, n in { "Cars", "Jobs", "Shop", "Menu" } do
+			local found = nil
+			for _, b in buttons() do if says(b, n) then found = b end end
+			if not found then table.insert(faults, "no " .. n .. " button on the driving screen")
+			elseif blocked(found) then table.insert(faults, n .. ": " .. blocked(found)) end
+		end
+		for line in wrong() do table.insert(faults, "driving screen: " .. line) end
+		return { secs = secs, faults = faults }
+	end
+	function do_.screens(burmese: boolean, full: boolean)
+		local faults, n, ok = {}, 0, 0
+		if burmese then
+			player:SetAttribute("TestLang", "my")
+			task.wait(1.5)
+		end
+		local always = wrong() -- (what the driving screen itself has wrong is told once, in its own row)
+		for _, s in Check.SCREENS do
+			n += 1
+			local before, bad = drawn(), nil
+			for i, step in s[2] do
+				bad = press(step, 3)
+				if bad then break end
+				if not waitFor(4, function() return not calm() end) then bad = "nothing opens after " .. step break end
+				task.wait(if i == #s[2] then 0.9 else 0.35)
+			end
+			if not bad then
+				K.phone()
+				task.wait(0.1)
+				local now = drawn()
+				if now < 6 then bad = "it is empty (" .. now .. " words and pictures)" end
+				for line in wrong() do if not always[line] then table.insert(faults, s[1] .. ": " .. line) end end
+				if burmese and not bad then
+					local my = false
+					for _, d in gui:GetDescendants() do
+						if d:IsA("TextLabel") and string.find(d.Text, "\225[\128-\130]") and K.shown(d) then my = true break end
+					end
+					if not my then bad = "no Burmese on it" end
+				end
+			end
+			local stuck = shut()
+			bad = bad or stuck
+			if bad then table.insert(faults, s[1] .. ": " .. bad) else ok += 1 end
+			if stuck then Menu.close() end
+			task.wait(0.15)
+		end
+		return { n = n, ok = ok, faults = faults }
+	end
+	function do_.settle()
+		waitFor(12, function() return calm() and not mod("UI").loadingWaiting() end)
+		task.wait(1)
+		local stuck = shut()
+		return if stuck then { "after it: " .. stuck } else {}
+	end
+	function do_.onFoot()
+		if mod("Driving").isDriving() then mod("OnFoot").getOut() end
+		return waitFor(8, function() return not mod("Driving").isDriving() end) == true
+	end
+	function do_.hold(model: string, name: string)
+		local prompt = waitFor(10, function()
+			local m = workspace:FindFirstChild("StreetAtms") and workspace.StreetAtms:FindFirstChild(model)
+			return m and m:FindFirstChild(name, true)
+		end)
+		if not prompt then return "it is not there" end
+		task.wait(1)
+		prompt:InputHoldBegin()
+		task.wait(prompt.HoldDuration + 0.4)
+		prompt:InputHoldEnd()
+		return true
+	end
+	function do_.bail()
+		return press("Bail", 6) or true
+	end
+	function do_.crate(price: number)
+		local faults = {}
+		local function step(words: string, limit: number?): boolean
+			local why = press(words, limit)
+			if why then table.insert(faults, why) end
+			return why == nil
+		end
+		if step("Shop") and task.wait(0.8) and step("Crates", 4) then
+			task.wait(1)
+			if step("1x", 4) and step("SKIP", 12) then
+				task.wait(1.5)
+				step("OK", 6)
+				task.wait(0.5)
+			end
+		end
+		local stuck = shut()
+		if stuck then table.insert(faults, "after the crate: " .. stuck) end
+		return { faults = faults, car = "opened" }
+	end
+
+	wire.Ask.OnClientEvent:Connect(function(id: number, what: string, ...)
+		local ok, value = pcall(do_[what] or function() error("the client half has no " .. what) end, ...)
+		wire.Answer:FireServer(id, ok, value)
+	end)
+end
+
+return Check
