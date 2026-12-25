@@ -12,11 +12,11 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 1. [ ] In your browser, sign in with the alt and open Creator Hub > GYM ARC. Can you see **Monetization** and **Configurations**, and does a product's price box let you type? Change nothing yet. If not, give the alt rights in the group first.
 2. [ ] In Studio, signed in as the alt, open GYM ARC > Version History. Write down the version that is live now: ______ (we think v3560).
 
-**READY (26 Dec, 02:12 PC clock): v5026.** Full check passed. **The money update is in**, so the new names and texts of the aura packs (tables B and C) are right for this version. It is the version open in Studio now. If Version History shows a newer one than v5026, ask a session first. *(Never publish v5022, v5023 or v5025: the test switch is on in those.)*
+**PUBLISHED (26 Dec): v5026** is the live version (Roblox's version list says so). Next: Restart Servers in step 3, then the phone check (4) and the friend check (4b). *Don't publish v5027: it is the same game with the test switch on again. If something needs a fix, a session writes a new READY line here.*
+   *(Before: full check passed.)* **The money update is in**, so the new names and texts of the aura packs (tables B and C) are right for this version.  *(Never publish v5022, v5023, v5025 or v5027: the test switch is on in those.)*
    *(Way back: v4935, it passed an earlier full check. It still has the older faults, for example machines that sometimes do nothing.)*
-   **Nobody presses Play in Studio before you have published.**
    **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
-3. [ ] Studio: **File > Publish**. Write down the new version: ______
+3. [ ] Studio: **File > Publish**. Write down the new version: v5026
    **Straight after publishing, before anything else:** Creator Hub > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" **on**. Old servers keep running the old game, and the old game can damage a save that has already been in the new one.
 4. [ ] **Phone, 5 minutes, right away:** join on a real phone. (No dark grey top and long black pants on your player? Then you're still on an old server: leave, wait a minute, join again.) Walk with the stick, jump, do one set, open the Shop, open Christmas, leave and join again. Use the same account: nothing may be lower or missing compared with what you wrote down. **Higher is fine:** the new version has 25 Growth Spurts instead of 6 and turns old boosts and cards into new ones and coins, so an old save can show a higher spurt and more coins. Put on a skin: do the clothes stay on until it shows? *(A phone can only play a published version, so this can't come before step 3.)*
 4b. [ ] **With a friend, 3 minutes, in the same server.** This was never tested with two players, so you are the first.
@@ -36,8 +36,11 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 12. [ ] **Configurations > Server management > Restart Servers.** Turn **off** "Restart only servers with outdated versions", so every server restarts. Now everyone has the new version and the new prices.
 13. [ ] Join once more: the Shop must show Starter Pack **79**. North Star and the coin packs keep their old prices.
 14. [ ] Game page: paste the text from part 4.
-15. [ ] Tell a session "published". It turns the test switch back on. **Until then nobody presses Play in Studio.**
-15b. [ ] A day later, Creator Hub > Analytics > Funnels > Onboarding: compare step 13 with 14 and 15. Live before: about 4% reach 14.
+15. [x] Tell a session "published". It turns the test switch back on. *(Done 26 Dec, 02:20 PC clock, saved as v5027.)*
+15b. [ ] A day later, Creator Hub > Analytics > Funnels > Onboarding: look only at **04 (first rep), 06, 12 and 15 (Growth Spurt 1)**, and compare each with 01. Live before: about 4% reached Growth Spurt 1.
+   - **Don't read 07 to 11:** the game never sends them, Roblox fills them in when 12 arrives, so they always look like 12.
+   - **Don't read 14 as "bar full":** it is often sent together with 15.
+   - **In the FirstSession funnel, 04 and 05 read too high:** "1 min played" marks them as done, also for a player with 0 reps.
 
 **Ads (last)**
 16. [ ] Not before you have looked at the new version's numbers: no new top error, and at least 45% of new players stay 5 minutes. Then the $150 test, $50 a day.

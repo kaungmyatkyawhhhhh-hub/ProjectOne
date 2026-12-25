@@ -1,0 +1,22 @@
+-- Ned before the shop, only for a brand-new player of the new start (Config.FirstMinute.Fresh). Goes in AFTER money's patch.
+-- { script, old text, new text }: every old text must be found exactly once in the live source (read from v5026).
+-- A saved step number only moves forward, so the shop can't simply swap places with Ned: a second ShopBar step is added at the end.
+--   today:      GrowthSpurt1 > ShopBar > BeatNed > Done          new start:  GrowthSpurt1 > BeatNed > ShopBar (2nd) > Done
+return {
+	{ "ReplicatedStorage.Shared.Config.Onboarding", [[		target = "Ned", name = "NOODLE NED", label = "GO TO NED", done = { type = "beatNed" } },
+}]], [[		target = "Ned", name = "NOODLE NED", label = "GO TO NED", done = { type = "beatNed" } },
+	{ id = "ShopBar", waitGrow = true, text = "Buy the POWER BAR at Coach Dex's shop!", onMachineText = "{LEAVE}, then go to Coach Dex's shop.",
+		target = "Coach", name = "SHOP", label = "GO TO SHOP", goForge = true, done = { type = "barOwned" }, guides = { "PumpShop" } }, -- (first minute: the shop after Ned)
+}
+Onboarding.NedFirst = true -- (first minute: money's share counts as 0 without this)]] },
+	{ "ReplicatedStorage.Shared.Config.Onboarding", [[	if step.id == "ShopBar" then Onboarding.ShopStep = index end]], [[	if step.id == "ShopBar" and not Onboarding.ShopStep then Onboarding.ShopStep = index end
+	if step.id == "BeatNed" then Onboarding.NedStep = index end]] },
+	{ "ReplicatedStorage.Shared.Config.Onboarding", [[function Onboarding.NextStep(current: number, spurts: number): number
+]], [[function Onboarding.NextStep(current: number, spurts: number, fresh: boolean?): number
+	if fresh and current == Onboarding.FirstGrowthStep and spurts >= 1 then return Onboarding.NedStep end
+	if not fresh and current == Onboarding.NedStep then return Onboarding.Done end
+]] },
+	{ "ServerScriptService.Server.PlayerData", [[step == Onboarding.NextStep(current, data.growthSpurts or 0)]], [[step == Onboarding.NextStep(current, data.growthSpurts or 0, require(Config.FirstMinute).Fresh(data))]] },
+	{ "StarterPlayer.StarterPlayerScripts.TutorialClient", [[Onboarding.NextStep(stepIndex, ClientData.Get().growthSpurts or 0)]], [[Onboarding.NextStep(stepIndex, ClientData.Get().growthSpurts or 0, require(Shared.Config.FirstMinute).Fresh(ClientData.Get()))]] },
+	{ "StarterPlayer.StarterPlayerScripts.TutorialClient.Round2", [[Onboarding.NextStep(stepIndex, ClientData.Get().growthSpurts or 0)]], [[Onboarding.NextStep(stepIndex, ClientData.Get().growthSpurts or 0, require(Shared.Config.FirstMinute).Fresh(ClientData.Get()))]] },
+}
