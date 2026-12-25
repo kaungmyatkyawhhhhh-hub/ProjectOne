@@ -1,5 +1,5 @@
 -- In Play (Client): how many machines are really set up. Moves each free machine's bar 2 studs for a moment through PlateLift
--- (onboarding's probe, 25 Dec). FAULT = true makes the fault on purpose, on this screen only: a copy of a pull-up bar comes
+-- (onboarding's probe, 25 Dec). FAULT = true makes the fault on purpose, on this screen only: a copy of a crunch bench comes
 -- in with its MachineId 1 s late. The old script never sets that one up (DEAD 1, every time), the new one does (DEAD 0).
 local FAULT = FAULT or false
 local CS = game:GetService("CollectionService")
@@ -9,22 +9,22 @@ local function busy(m) return m:GetAttribute("UserId") or (m:FindFirstChild("Occ
 local made = false
 if FAULT then
 	for _, m in CS:GetTagged("Machine") do
-		if m:GetAttribute("MachineId") == "PullUpBar" and load(m) and not busy(m) then
+		if m:GetAttribute("MachineId") == "CrunchBench" and load(m) and not busy(m) then
 			local copy = m:Clone()
 			CS:RemoveTag(copy, "Machine")
 			copy:SetAttribute("MachineId", nil)
 			assert(copy:FindFirstChild("Load") and not copy:FindFirstChild("Bar"), "this copy cannot show the fault")
-			copy.Name = "FAULT_PullUpBar"
+			copy.Name = "FAULT_CrunchBench"
 			copy.Parent = m.Parent
 			CS:AddTag(copy, "Machine")
 			task.wait(1)
-			copy:SetAttribute("MachineId", "PullUpBar")
+			copy:SetAttribute("MachineId", "CrunchBench")
 			task.wait(1)
 			made = true
 			break
 		end
 	end
-	assert(made, "no free pull-up bar here: stand near one and run it again")
+	assert(made, "no free crunch bench here: stand near one and run it again")
 end
 local ok, dead, skip = 0, {}, 0
 for _, m in CS:GetTagged("Machine") do

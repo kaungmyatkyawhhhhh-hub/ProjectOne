@@ -55,3 +55,21 @@ None of these can hold a player fast in place. The first two can make something 
 | AreaSignsClient, NameplateClient, PoseClient, TextDepthClient | looks only |
 
 PlateClient reads the tag list again and again, so it has no hole.
+
+## In the place: v5001 (25 Dec, saved, not published)
+
+| Play | Result |
+|---|---|
+| v4998, untouched | the real fault came up by itself: 42 alive, **55 dead**; planted fault +1 dead; "Exponential deferred event growth" (MachineHud 515) twice at the start |
+| fix in, repeat check off | 114 alive, planted machine **dead** |
+| repeat check on, 1.2 s later | 118 alive, **0 dead** |
+| PC, past the tutorial | bench, leg press, deadlift, stack machine (Lateral Raise) lift; leg press and deadlift: 2 clicks = 2 reps; 116 machines taken out and put back 3 times: 0 dead, 0 moved, none lifted twice, no errors |
+| phone (Galaxy A06 size) | 115 alive, 0 bad; pull-up lifts |
+
+Frame time with the check off / on: PC 22.9 / 23.2 ms, phone size 26.4 / 26.1 ms (this PC, not a real phone).
+
+- Forced storm (`storm.luau`): 1 warning, 76 of 76 signals heard. The storm is still a guess: seen in both bad starts, never shown to lose a signal.
+- A pull-up machine cannot show the planted fault (it also has a part called "Bar"); the check uses a crunch bench.
+- Not tried: a Members gym machine, stone and keg (their world is not open), a real phone, a bad start healing by itself.
+- Lifts of others far away or off screen stand still on purpose (old rule, saves phones): do not count them as dead.
+- If `start_stop_play` hangs on "Start play hasn't finished yet": `StudioTestService:ExecutePlayModeAsync({})` in a `task.spawn` from Edit starts Play.
