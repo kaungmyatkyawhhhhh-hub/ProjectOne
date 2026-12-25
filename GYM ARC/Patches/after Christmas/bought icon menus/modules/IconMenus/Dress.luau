@@ -497,6 +497,10 @@ local function grow(modal)
 	local rootScale = root:FindFirstChildOfClass("UIScale")
 	local function fit()
 		if not Kit then Kit = require(script.Parent.Parent.Kit) end
+		if panel.AnchorPoint.Y < 0.5 then
+			if panel.Size ~= UDim2.fromScale(1, 1) then scale.Scale = 1 return end -- (the Agency: buttons hang under its panel)
+			panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+		end
 		local k, screen = if rootScale then rootScale.Scale else 1, Layout.Screen()
 		local size = Vector2.new(group.Size.X.Offset, group.Size.Y.Offset) * k * Kit.PanelScale
 		if size.X < 10 or size.Y < 10 then return end
@@ -508,6 +512,7 @@ local function grow(modal)
 		scale.Scale = math.clamp(math.min(wide * 2 / size.X, high * 2 / size.Y), 1, 1.6)
 	end
 	for _, name in ipairs({ "Size", "Position" }) do group:GetPropertyChangedSignal(name):Connect(fit) end
+	panel:GetPropertyChangedSignal("AnchorPoint"):Connect(fit)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	modal.gui:GetPropertyChangedSignal("Enabled"):Connect(fit)
 	task.defer(fit)

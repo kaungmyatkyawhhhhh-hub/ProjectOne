@@ -2,6 +2,7 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 25 Dec | gui-modern | TRAIN and a trash PICK UP both showed the key E; by the code Roblox listens to one per key, so TRAIN's E is dead beside trash (not pressed in a Play yet) | a key we draw ourselves asks which prompt Roblox is showing first
 - 25 Dec | gui-modern | a window opened while the title screen was up stayed empty for the rest of the session: its screen had been switched on again from outside, so our "just opened" signal never came | "open" must also draw when the window says it is already open
 - 25 Dec | gui-modern | the offline drawing passed, the first Play showed an empty window | an offline pass covers the layout only; opening and closing needs a Play
 - 25 Dec | gui-modern | the "Chances" button stood above the price; their invisible finger areas overlapped, so a tap on Chances could buy | the drawing test measures finger areas, not pictures; a second button goes beside Buy, never above it
