@@ -3,7 +3,7 @@
 ## Done
 - Every script in Studio equals the repo: 247 of 248 (25 Dec, `tools/repo_vs_studio.py` + `.luau`; the four changed after that were compared one by one). The one difference, `LamboClusterArt`, is on purpose.
 - Second copy of `SVJClusterArt` removed.
-- Save store name is the live one, no test settings left on the place (checked at version NEWEST).
+- Save store name is the live one, no test settings left on the place (checked at version 2808).
 
 - **Audit of the server code:** the points that had to be fixed before release are fixed. [[2026-12-24 Audit before release - results]]
 - **Ways to get money for nothing** closed and tested: [[2026-12-24 Money plan - passes, products, prices]], part 7.
@@ -14,7 +14,7 @@
 - **Low-end phones:** half the parts and draw calls, the same picture; street lamps and poles now really appear on phones. [[2026-12-24 Low-end phones - optimisation]]
 - **Shop products:** all 14 exist on Roblox, ids in the game (25 Dec). Crates 1x / 3x / 10x and the Robux crate tested in Play.
 - **The engine starts by itself** when the player sits down, phone and PC (owner, 25 Dec). It stops only when the tank is empty; with fuel again the gas pedal starts it.
-- Newest good save: **place version NEWEST** (25 Dec). Good older ones: 2804, 2800, 2794, 2791, 2775. **Don't publish 2654, 2725, 2731, 2786 or 2788.**
+- Newest good save: **place version 2808** (25 Dec). Good older ones: 2804, 2800, 2794, 2791, 2775. **Don't publish 2654, 2725, 2731, 2786 or 2788.**
 
 ## Before the publish (Claude)
 - Compare every script once more, by checksum.
