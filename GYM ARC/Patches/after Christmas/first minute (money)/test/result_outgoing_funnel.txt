@@ -1,0 +1,16 @@
+-- stands still for 70 s, 0 reps
+   FirstSession 06. 1 min played
+   (tutorial step FirstLift starts)
+   (tutorial step FillBar starts)
+   (tutorial step StopBench starts)
+   (tutorial step GrowthSpurt1 starts)
+-- bench tutorial, then the first bar
+   onboarding   03. Tutorial: walked to the Flat Bench
+   onboarding   04. Tutorial: first rep
+   onboarding   05. Tutorial: 8 bench reps
+   onboarding   06. Tutorial: off the bench (pick)
+   onboarding   12. Tutorial: Growth Spurt 1 step
+   onboarding   13. Tutorial finished or skipped
+-- grows within 5 s of the bar being full
+   onboarding   14. Growth Spurt goal reached
+   onboarding   15. First Growth Spurt done

@@ -1,0 +1,14 @@
+PASS found once: ReplicatedStorage.Shared.Config.Onboarding
+PASS found once: ReplicatedStorage.Shared.Config.Onboarding
+PASS found once: ReplicatedStorage.Shared.Config.Onboarding
+PASS found once: ServerScriptService.Server.PlayerData
+PASS found once: StarterPlayer.StarterPlayerScripts.TutorialClient
+NOTE no copy of StarterPlayer.StarterPlayerScripts.TutorialClient.Round2
+NOTE no copy of StarterPlayer.StarterPlayerScripts.TutorialClient.Round2
+PASS found once: StarterPlayer.StarterPlayerScripts.TutorialTapsClient
+PASS found once: StarterPlayer.StarterPlayerScripts.LiftVibeClient
+PASS found once: ReplicatedStorage.Shared.UI.UIBus
+PASS 100%: the switch works with onboarding's NedFirst
+PASS 100%: BeatNed > ShopBar > Done +500
+PASS 0%: the switch works with onboarding's NedFirst
+PASS 0%: ShopBar > BeatNed > Done +750
