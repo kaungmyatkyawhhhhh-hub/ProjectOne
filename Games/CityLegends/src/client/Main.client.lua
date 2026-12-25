@@ -725,13 +725,24 @@ startStep("Luxe", function()
 		return props
 	end
 	-- (26 Dec) the open chat lay over CARS, JOBS, SHOP and MENU and took their taps. Phones: it opens in the empty space
-	-- under them, between the cash and the steering. PC: Roblox's own place (the column leaves no room; MENU stays free).
+	-- under them, between the cash and the steering. PC: Roblox's own place (the column leaves no room), closed at
+	-- the start (its icon or "/" opens it; MENU stays free then).
 	-- Only on the driving screen, never over a menu
 	local window = TextChatService:WaitForChild("ChatWindowConfiguration", 5) :: ChatWindowConfiguration?
 	local bar = TextChatService:WaitForChild("ChatInputBarConfiguration", 5) :: ChatInputBarConfiguration?
 	if window and bar then
 		if UI.isTouch then
 			window.VerticalAlignment = Enum.VerticalAlignment.Center
+		else
+			local StarterGui = game:GetService("StarterGui")
+			task.spawn(function()
+				for _ = 1, 40 do -- (Roblox's chat may not be there yet)
+					if pcall(StarterGui.SetCore, StarterGui, "ChatActive", false) then
+						break
+					end
+					task.wait(0.25)
+				end
+			end)
 		end
 		local hud = UI.screen()
 		local Pack = require(script.Parent:WaitForChild("PackKit"))
