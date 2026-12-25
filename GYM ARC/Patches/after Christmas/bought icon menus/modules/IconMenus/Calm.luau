@@ -60,22 +60,30 @@ local function draw(w: number, ready: boolean)
 	local word = M.Text(over, "", 14, 8, 14, bw - 16, nil, if ready then Enum.TextXAlignment.Center else LEFT, { Name = "Word" })
 	local pct = M.Text(over, "", 15, 8, 14, bw - 15, M.Color.Coin, RIGHT, { Name = "Pct" })
 	local feet = M.Text(face, "", 16, w - tall - 6, 14, tall, Color3.fromHex("#9FD8FF"), RIGHT, { Name = "Height" })
-	live = { thin = bw < 90, word = word, pct = pct, feet = feet, set = set }
+	live = { wide = bw, thin = bw < 90, word = word, pct = pct, feet = feet, set = set }
 end
 local function said(): string return string.upper(words.title.Text) end -- (the kit writes TAP TO GROW as Tap To Grow)
 local function isReady(): boolean return words ~= nil and (said() == "TAP TO GROW" or said() == "ALTER NOW") end
+-- what to train next ("Tap to train legs", "Needs LEGS, CHEST"): the words that send a child from the full muscle to the next machine
+local function nextUp(): string?
+	local say = string.lower(words.needs.Text)
+	local name = string.match(say, "train (%a+)$") or string.match(say, "^needs (%a+)")
+	return name and "Train " .. name
+end
 local function write()
 	if not (strip and words and live) then return end
 	local text, ready = said(), isReady()
-	live.word.Text = if ready then (if live.thin then "Grow!" else "Tap to grow!") elseif live.thin then "" elseif text == "HALL OF FAME" then "Fame" else "Grow"
-	live.pct.Text = if ready then "" else words.pct.Text
+	local todo = if ready or text == "HALL OF FAME" or live.thin then nil else nextUp()
+	local long = todo ~= nil and #todo * 8 + 50 > live.wide -- (no room for both: the bar itself shows how far)
+	live.word.Text = if todo then todo elseif ready then (if live.thin then "Grow!" else "Tap to grow!") elseif live.thin then "" elseif text == "HALL OF FAME" then "Fame" else "Grow"
+	live.pct.Text = if ready or long then "" else words.pct.Text
 	live.feet.Text = height()
 	live.set(if ready then 1 else (tonumber((string.gsub(words.pct.Text, "%D", ""))) or 0) / 100)
 end
 -- Walk.Strip hands over the growth card's button (its tap, its rules and its words stay ProgressClient's)
-function Calm.Strip(button: GuiObject, card: GuiObject, title: TextLabel, pct: TextLabel)
-	strip, home, words = button, button.Parent, { title = title, pct = pct, card = card }
-	for _, label in ipairs({ title, pct }) do label:GetPropertyChangedSignal("Text"):Connect(function() draw(holder.Size.X.Offset, isReady()) write() end) end
+function Calm.Strip(button: GuiObject, card: GuiObject, title: TextLabel, pct: TextLabel, needs: TextLabel)
+	strip, home, words = button, button.Parent, { title = title, pct = pct, card = card, needs = needs }
+	for _, label in ipairs({ title, pct, needs }) do label:GetPropertyChangedSignal("Text"):Connect(function() draw(holder.Size.X.Offset, isReady()) write() end) end
 	draw(BAR_W, isReady())
 	write()
 	changed:Fire()
@@ -144,7 +152,12 @@ function Calm.Line(text: string, seconds: number?)
 	M.Icon(line, "whistle", 6, 0, 33)
 	M.Text(line, text, 15, 44, 9, wide - 50, nil, LEFT)
 	local this = line
-	task.delay(seconds or 4, function() if mine == lineToken and this.Parent then this:Destroy() end end)
+	local _, count = string.gsub(text, "%S+", "")
+	task.spawn(function()
+		local left = seconds or math.max(4, count * 0.7) -- (time to read it; a window over it stops the clock)
+		while left > 0 and mine == lineToken do left -= task.wait(0.1) * (if lineGui.Enabled then 1 else 0) end
+		if mine == lineToken and this.Parent then this:Destroy() end
+	end)
 end
 
 ------------------------------------------------------------------------ where they stand: right of the coins, left of the calendar
@@ -182,7 +195,9 @@ local function place()
 	end
 	if list.Visible and os.clock() > closeAt then list.Visible = false end
 	local room = to - from - GAP
-	local under = room < LEAST -- (a very narrow screen: the bar goes under the row)
+	local data = require(Shared.ClientData).Get()
+	local under = room < (if data and (data.growthSpurts or 0) == 0 then 200 else LEAST) -- (before the first growth the bar must have room for "Train legs")
+	-- (a very narrow screen: the bar goes under the row)
 	local w = if under then 200 else math.min(BAR_W, room // 4 * 4)
 	rowBottom = top + tall + (if under then BAR_H + 6 else 0)
 	holder.Position = UDim2.fromOffset(if under then from - w else from + GAP, if under then top + tall + 6 else top + (tall - BAR_H) / 2)
