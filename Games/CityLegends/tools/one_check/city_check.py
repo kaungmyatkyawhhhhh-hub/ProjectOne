@@ -123,6 +123,14 @@ def follow():
 
 def table(head, rows, secs, limit):
     bad = [r for r in rows if r["status"] == "FAIL"]
+    count = len(rows)
+    for kind in ("load", "errors"):  # the good ones of several visits on one line: more room for what fails
+        good = [r for r in rows if r["name"].startswith(kind + " ") and r["status"] == "PASS"]
+        if len(good) > 1:
+            good[0]["name"] = kind + " " + ",".join(r["name"].split()[1] for r in good)
+            good[0]["note"] = " | ".join(r["note"] for r in good if r.get("note"))
+            good[0]["secs"] = sum(r.get("secs", 0) for r in good)
+            rows = [r for r in rows if r not in good[1:]]
     out = ["MYANMAR CITY CHECK | %s | %d s (limit %d)" % (head, secs, limit)]
     room = MOST - 2 - len(rows)
     each = max(1, room // len(bad)) if bad else 0
@@ -137,7 +145,7 @@ def table(head, rows, secs, limit):
         if len(f) > n and room > 0:
             out.append("       - and %d more" % (len(f) - n))
             room -= 1
-    out.append("TOTAL %s: %d of %d rows pass%s" % ("FAIL" if bad else "PASS", len(rows) - len(bad), len(rows), "; look at: " + ", ".join(r["name"] for r in bad) if bad else ""))
+    out.append("TOTAL %s: %d of %d rows pass%s" % ("FAIL" if bad else "PASS", count - len(bad), count, "; look at: " + ", ".join(r["name"] for r in bad) if bad else ""))
     return "\n".join(out), bool(bad)
 
 
