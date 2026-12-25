@@ -118,11 +118,23 @@ def straighten(road, X, q, sg, k):
 
 
 def painted():
-    """painted lanes of every main road: dicts road, rank, P (x, z, width) in the driving direction; km too narrow"""
+    """painted lanes of every main road and flyover: dicts road (names), rank, P (x, z, width, height) in the driving
+    direction; km too narrow"""
     import roads05_paint as rp
     d = json.load(open(os.path.join(NET, 'roads.json'), encoding='utf-8'))
     cut = {k: set(v) for k, v in d['cut'].items()}
     out, km = [], collections.Counter()
+
+    def add(r, q, lo, hi, sg, k, fold):
+        w, m = np.abs(hi - lo), (hi + lo) / 2
+        ok = ~np.isnan(w)
+        km['painted'] += ok.sum() * 8 / 3000
+        km['too narrow'] += (ok & (w < MIN_W)).sum() * 8 / 3000
+        ok &= (w >= MIN_W) & (w <= MAX_W) & ~fold
+        X = straighten(r['name'], np.stack([q[:, 0] - q[:, 4] * m, q[:, 2] + q[:, 3] * m, w, q[:, 1]], 1), q, sg, k)
+        for i, j in rp.runs(list(ok)):
+            if j - i >= 2:
+                out.append(dict(road={r['name']}, rank=r['rank'], P=X[i:j + 1] if sg > 0 else X[i:j + 1][::-1], closed=False))
     for r in d['roads']:
         if r['kind'] not in ('route', 'side'):
             continue
@@ -139,17 +151,55 @@ def painted():
                 for k in range(len(B)):
                     lo = B[k]
                     hi = np.where(np.isnan(B[k + 1]), outer, B[k + 1]) if k + 1 < len(B) else outer
-                    w, m = np.abs(hi - lo), (hi + lo) / 2
-                    ok = ~np.isnan(w)
-                    km['painted'] += ok.sum() * 8 / 3000
-                    km['too narrow'] += (ok & (w < MIN_W)).sum() * 8 / 3000
-                    ok &= (w >= MIN_W) & (w <= MAX_W) & ~fold
-                    X = straighten(r['name'], np.stack([q[:, 0] - q[:, 4] * m, q[:, 2] + q[:, 3] * m, w], 1), q, sg, k)
-                    for i, j in rp.runs(list(ok)):
-                        if j - i >= 5:
-                            P = X[i:j + 1] if sg > 0 else X[i:j + 1][::-1]
-                            out.append(dict(road=r['name'], rank=r['rank'], P=chaikin(P), closed=False))
-    return out, km
+                    add(r, q, lo, hi, sg, k, fold)
+    # flyovers: the paint lays a centre line and one lane line a side, a lane's width out; the lanes past it are as wide
+    R = {r['name']: r for r in d['roads']}
+    for k in d['decks']:
+        r = R[k['of']]
+        if r['kind'] in ('route', 'side'):
+            q = np.array([p[:12] for p in k['s']], float)
+            fold = np.array([i in set(rp.folds(k['s'])) for i in range(len(q))])
+            for sg, half in ((1, q[:, 7]), (-1, q[:, 6])):
+                for n in range(int((half / q[:, 10]).max() + 0.05)):
+                    hi = np.where((n + 1) * q[:, 10] <= half + 0.5, (n + 1) * q[:, 10], np.nan)
+                    add(r, q, sg * n * q[:, 10], sg * hi, sg, n, fold)
+    # a lane that runs on (onto its flyover, into the next road) is one lane
+    S = np.array([l['P'][0] for l in out])
+    tree = cKDTree(S[:, [0, 1, 3]] * (1, 1, 6))
+    way = lambda P, a, b: (P[b, :2] - P[a, :2]) / max(np.hypot(*(P[b, :2] - P[a, :2])), 1e-9)
+    SD = np.array([way(l['P'], 0, 2) for l in out])
+    want = {}
+    for i, l in enumerate(out):
+        e, f = l['P'][-1], way(l['P'], -3, -1)
+        best = None
+        for j in tree.query_ball_point(e[[0, 1, 3]] * (1, 1, 6), 20):
+            v = S[j, :2] - e[:2]
+            if j != i and SD[j] @ f > 0.95 and abs(v[0] * f[1] - v[1] * f[0]) < 3 and v @ f > -9:
+                c = abs(v[0] * f[1] - v[1] * f[0]) * 3 + np.hypot(*v)
+                if best is None or c < best[0]:
+                    best = (c, j)
+        if best and best < want.get(best[1], (1e9,)):
+            want[best[1]] = (best[0], i)
+    after = {i: j for j, (_, i) in want.items()}
+    joined, done = [], set()
+    for i in [i for i in range(len(out)) if i not in want] + list(range(len(out))):      # (whole loops last)
+        if i in done:
+            continue
+        l, P = out[i], out[i]['P']
+        done.add(i)
+        while i in after and after[i] not in done:
+            i = after[i]
+            done.add(i)
+            f = way(P, -3, -1)
+            while len(P) > 3 and (out[i]['P'][0, :2] - P[-1, :2]) @ f < 3:
+                P = P[:-1]
+            P = np.concatenate([P, out[i]['P']])
+            l['road'] |= out[i]['road']
+            l['rank'] = min(l['rank'], out[i]['rank'])
+        if len(P) >= 6:
+            joined.append(dict(l, P=chaikin(P)))
+    km['lanes joined to the next'] = len(out) - len(joined)
+    return joined, km
 
 
 def traffic():
@@ -462,7 +512,7 @@ def mesh(work):
     for road, closed, p in T:
         if closed:
             q = np.concatenate([p, p[:1]])[:, [0, 2]]
-            lanes.append(dict(road=road, rank=-1, P=np.concatenate([chaikin(q), np.full((len(chaikin(q)), 1), 12.0)], 1), closed=True))
+            lanes.append(dict(road={road}, rank=-1, P=np.concatenate([chaikin(q), np.full((len(chaikin(q)), 1), 12.0), np.full((len(chaikin(q)), 1), p[:, 1].mean())], 1), closed=True))
             lanes[-1]['P'][-1] = lanes[-1]['P'][0]
     for l in lanes:
         l['P'] = resample(l['P'], l['closed'])
@@ -577,7 +627,7 @@ def mesh(work):
                 kept[a + i:a + j + 1] = True
                 strips.append((k, i, j, False))
     say(ok & ~kept, 5)
-    np.savez(os.path.join(work, 'why.npz'), C=C, lane=lane, why=why, ref=ref, D=D, W=W, road=np.array([str(l['road']) for l in lanes]), pairs=pr[kept[pr[:, 0]]])
+    np.savez(os.path.join(work, 'why.npz'), C=C, lane=lane, why=why, ref=ref, D=D, W=W, road=np.array([' + '.join(sorted(l['road'])) for l in lanes]), pairs=pr[kept[pr[:, 0]]])
     for k, t in enumerate(('no game lane inside', 'kerb or another road on it', 'no road mesh', 'a step in the road, or too tight a bend', 'another strip there, or too short'), 1):
         km['left out: ' + t] = (why == k).sum() * DS / 3000
     km['covered'] = sum(j - i for _, i, j, _ in strips) * DS / 3000
@@ -587,8 +637,7 @@ def mesh(work):
     G2 = shapely.buffer(shapely.polygons([np.array(i['p']) for i in items]) if len({len(i['p']) for i in items}) == 1 else
                         np.array([shapely.Polygon(i['p']) for i in items], object), 1.0)
     si, st = shapely.STRtree(G2).query(shapely.points(C), predicate='intersects')
-    roads = np.array([l['road'] for l in lanes], object)
-    sel = np.array([items[t].get('r') == roads[lane[s]] for s, t in zip(si, st)], bool)
+    sel = np.array([items[t].get('r') in lanes[lane[s]]['road'] for s, t in zip(si, st)], bool)
     stop = np.zeros(len(C), bool)
     stop[si[sel]] = True
     ends = stop_points(T, K)
