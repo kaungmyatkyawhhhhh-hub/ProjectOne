@@ -13,9 +13,9 @@ fakeTask.spawn = function(fn, ...) fn(...) end
 local now = 1000
 local spot = nil
 node("Spotlight", ui, { Point = function(o) spot = o end, Pointed = function() return spot end })
-local calls, green = 0, nil
+local calls = 0
 function Shared.FindFirstChild(self, k) return rawget(self, k) end
-node("FirstLift", Shared, { Lift = function() calls += 1 end, BindButton = function(b) green = b end })
+node("FirstLift", Shared, { Lift = function() calls += 1 end })
 local pointer = node("First", menus, nil, process.args[5])
 local realReq = req
 local First
@@ -25,6 +25,11 @@ do
 		os = { clock = function() return now end }, ZERO = V2.new(0, 0) }
 	env.pcall = pcall
 	for _, k in { "Instance", "UDim2", "UDim", "Vector2", "Color3", "Rect", "ColorSequence", "NumberSequence", "NumberSequenceKeypoint" } do env[k] = roblox[k] end
+	env.Instance = { new = function(c, parent) -- (Lune's BindableEvent cannot fire)
+		if c ~= "BindableEvent" then return roblox.Instance.new(c, parent) end
+		local e = signal()
+		return { Event = e, Fire = function(_, ...) e.fire(...) end }
+	end }
 	env.TweenInfo = { new = function() return {} end }
 	env.Enum = roblox.Enum
 	services.TweenService.Create = function(_, item, _, goal) local done = signal() return { Play = function() for k, v in goal do pcall(function() item[k] = v end) end done.fire() end, Cancel = function() end, Completed = done } end
@@ -66,10 +71,12 @@ for _, v in SCREENS do
 	First.Clear()
 	attr.FirstButtons = nil
 	taps = 0
-	calls, green = 0, nil
+	calls = 0
 	First.Lift()
 	shot("lift")
-	say(green ~= nil and green.Parent ~= nil, name .. ": no green moment on LIFT")
+	local function halo() return playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Halo", true).ImageTransparency end
+	say(halo() == 1, name .. ": LIFT glows all the time") First.Good(true) say(halo() < 0.2, name .. ": no green moment on LIFT") First.Good(false) say(halo() == 1, name .. ": the green moment stays")
+	First.Hold(1) First.Tap() say(calls == 0, name .. ": a tap in Hold lifts") now += 1.1
 	First.Tap() say(calls == 1, name .. ": a tap does not lift")
 	attr.FirstMinutePause = true First.Tap() say(calls == 1, name .. ": a tap in a pause lifts") attr.FirstMinutePause = nil
 	attr.WindowOpen = true me:SetAttribute("WindowOpen", true) First.Tap() say(calls == 1, name .. ": LIFT under a window works") me:SetAttribute("WindowOpen", nil)
@@ -116,13 +123,18 @@ do
 	local hud = roblox.Instance.new("ScreenGui") hud.Name, hud.Parent = "MainHud", playerGui
 	local tile = roblox.Instance.new("TextButton") tile.Name, tile.Visible, tile.Parent = "Store", false, hud
 	local got = {}
+	local met = {}
+	First.Met.Event:Connect(function(id) table.insert(met, id) end)
 	First.Pop("Store", function(t) table.insert(got, t) end) -- (its place never comes: after 2 s it gives up and lets the game go on)
 	say(#got == 1 and got[1] == false, "a missing tile: done " .. #got .. " times")
 	say(First.Allowed("Store") and not First.Allowed("Menu"), "FirstButtons is wrong: " .. tostring(attr.FirstButtons))
+	say(attr.FirstButtons == nil, "FirstButtons is the server's, menus wrote it")
+	attr.FirstButtons = "Muscles" say(First.Allowed("Muscles"), "what the server saved is not let in")
 	First.Pop("Store", function(t) table.insert(got, t) end)
 	say(#got == 2, "a button met before pops again")
 	First.Pop("Bar", function(t) table.insert(got, t) end)
 	say(#got == 3 and First.Allowed("Bar"), "Bar is not let in")
+	say(table.concat(met, ",") == "Store,Bar", "First.Met said " .. table.concat(met, ","))
 end
 me:SetAttribute("FirstMinute", false)
 say(playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Stage") == nil, "switched off, and LIFT is still there")
