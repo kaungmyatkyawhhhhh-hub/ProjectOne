@@ -76,19 +76,22 @@ local function number(v: any, range: number): number?
 	return if n and n == n then math.clamp(n, -range, range) else nil
 end
 
--- a saved set (only what the player changed from the graphics level)
-function LookFx.load(saved: any)
+-- what costs frames: low-end mode keeps its own values for these, whatever is saved
+local COSTLY = { Shadows = true, Glow = true, Rays = true, Dof = true, Reflections = true, Ambient = true, Fog = true }
+
+-- a saved set (only what the player changed from the graphics level; `light` = low-end mode)
+function LookFx.load(saved: any, light: boolean?)
 	if type(saved) ~= "table" then
 		return
 	end
 	local s = LookFx.state
 	for _, k in { "Shadows", "Glow", "Rays", "Dof", "SunClouds", "Haze" } do
-		if type(saved[k]) == "boolean" then
+		if type(saved[k]) == "boolean" and not (light and COSTLY[k]) then
 			s[k] = saved[k]
 		end
 	end
 	for k, allowed in L.Choices do
-		if type(saved[k]) == "string" and table.find(allowed, saved[k]) then
+		if type(saved[k]) == "string" and table.find(allowed, saved[k]) and not (light and COSTLY[k]) then
 			s[k] = saved[k]
 		end
 	end
@@ -100,9 +103,11 @@ function LookFx.load(saved: any)
 	LookFx.apply()
 end
 
--- what goes in the save
-function LookFx.save(): { [string]: any }
-	local out = table.clone(LookFx.state)
+-- what goes in the save: the old choices and this new one, never the whole picture (25 Dec: a player who once set the
+-- time of day had every High value saved with it, and low-end mode came back with shadows on)
+function LookFx.save(old: any, key: string, value: any): { [string]: any }
+	local out = if type(old) == "table" then table.clone(old) else {}
+	out[key] = value
 	return out
 end
 

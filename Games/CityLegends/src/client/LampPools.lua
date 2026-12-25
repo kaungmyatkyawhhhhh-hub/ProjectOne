@@ -16,6 +16,7 @@
 	    OVERLAP x the distance to the next lamp of the row, so there is no dark bar between two lamps.
 	  * strength: fades to 0 at RANGE and with the daylight; where the lamp's real light is on, REAL of it stays (the real
 	    light only reaches ~50 studs, the rest of the road between two lamps still needs the pool).
+	  * junctions with signals have no lamps on them, so their middle was a black hole: one round pool lies on each (25 Dec).
 	  * low-end mode: one more Beam in front of your own car, past the 60 studs a real headlight reaches.
 
 	LampPools.start(); LampPools.usePlan(poles, chunks, chunkSize, built) from YangonRoadside.
@@ -46,7 +47,7 @@ local FADE_TIME = 0.8 -- s from nothing to MAIN
 local OVERLAP = 1.35 -- pool length / distance to the next lamp (lamp_pool.py: the darkest spot is then ~63 %)
 local LEN_MIN, LEN_MAX, LEN_DEFAULT = 110, 215, 142
 local LIFT = 0.16 -- over the road (its paint is at 0.08); over the pavement 0.1
-local PLANNED_FROM = 250 -- a lamp that is only planned shows from this far
+local PLANNED_FROM, PLANNED_FROM_LOW = 250, 150 -- a lamp that is only planned shows from this far (low-end builds them later)
 local KEEP_SHAPE = 300 -- a pool nearer than this keeps its shape (a change would be seen)
 local CELL = 256
 local HEAD_NEAR, HEAD_FAR, HEAD_WIDTH, HEAD_STRENGTH = 26, 150, 46, 0.2 -- the headlight pool (low-end), studs from the car
@@ -68,12 +69,14 @@ type Lamp = {
 	slot: any,
 	checkAt: number, -- (planned lamps) when to look again for a real lamp beside it
 	taken: boolean,
+	cross: number?, -- (a junction's pool) its radius
 }
 
 local cells: { [number]: { Lamp } } = {}
 local byPlace: { [string]: Lamp } = {}
 local lampOf: { [Instance]: Lamp } = setmetatable({}, { __mode = "k" }) :: any
 local planned: { [number]: Lamp } = {}
+local crosses: { Lamp } = {} -- the junctions with signals
 local plan: { poles: any, chunks: any, size: number, built: any }? = nil
 
 local function flat(v: Vector3): Vector3
@@ -331,7 +334,15 @@ local function measure(lamp: Lamp, now: number): boolean
 		end
 		lamp.tries += 1
 		lamp.nextTry = now + 1.5 * lamp.tries -- (the road may still be streaming in)
-		local base = across(lamp)
+		local base = nil
+		if lamp.cross then
+			local y, kind = ground(lamp.at, lamp.at.Y, 0, 24)
+			if y and (kind == "R" or kind == "D") then
+				base = { mid = lamp.at, line = lamp.at, y = y, deck = kind == "D", width = lamp.cross * 2 + 24, lift = LIFT }
+			end
+		else
+			base = across(lamp)
+		end
 		if not base then
 			if lamp.tries >= 8 then
 				lamp.shape = false -- (no road under it, or the road never came)
@@ -343,7 +354,7 @@ local function measure(lamp: Lamp, now: number): boolean
 		return false
 	end
 	lamp.stale = false
-	local length = wantedLength(lamp)
+	local length = if lamp.cross then lamp.cross * 2 + 24 else wantedLength(lamp)
 	if lamp.shape and math.abs(length - lamp.length) < 8 then
 		return true
 	end
@@ -459,8 +470,14 @@ end
 -- the loop
 ---------------------------------------------------------------------
 -- YangonRoadside's plan: main-road lamp spots not built yet show far ahead (its tables, read as they change)
-function LampPools.usePlan(poles: any, chunks: any, size: number, built: any)
+-- junctions = { { c = middle, r = radius, u = along one of its roads } }
+function LampPools.usePlan(poles: any, chunks: any, size: number, built: any, junctions: any)
 	plan = { poles = poles, chunks = chunks, size = size, built = built }
+	for _, j in junctions do
+		local lamp = newLamp(j.c + Vector3.new(0, 12, 0), flat(j.u).Unit, false)
+		lamp.cross, lamp.share = math.min(j.r, 88), 0.8
+		table.insert(crosses, lamp)
+	end
 end
 
 local started = false
@@ -548,6 +565,9 @@ function LampPools.start()
 			eachNear(at, RANGE, function(lamp)
 				consider(lamp, 0)
 			end)
+			for _, lamp in crosses do
+				consider(lamp, 0)
+			end
 			local p = plan
 			if p then
 				for cx = math.floor((at.X - RANGE) / p.size), math.floor((at.X + RANGE) / p.size) do
@@ -574,7 +594,7 @@ function LampPools.start()
 									end)
 								end
 								if not lamp.taken then
-									consider(lamp, PLANNED_FROM)
+									consider(lamp, if LowEnd.on then PLANNED_FROM_LOW else PLANNED_FROM)
 								end
 							end
 						end

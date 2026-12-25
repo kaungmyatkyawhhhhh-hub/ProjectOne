@@ -39,6 +39,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
@@ -142,7 +143,7 @@ local function plan(g, skipTile: (number, number) -> boolean)
 	for _, s in g.signals or {} do
 		if not seen[s.i] then
 			seen[s.i] = true
-			table.insert(junctions, { c = s.center, r = s.radius + 18 })
+			table.insert(junctions, { c = s.center, r = s.radius + 18, u = s.dir })
 		end
 	end
 	local function inJunction(p: Vector3): boolean
@@ -399,14 +400,16 @@ local function plan(g, skipTile: (number, number) -> boolean)
 			end
 		end
 	end
-	return poles, chunks, laneGrid, inJunction
+	return poles, chunks, laneGrid, inJunction, junctions
 end
 
 ---------------------------------------------------------------------
 -- what else is there: the parts nothing may touch
 ---------------------------------------------------------------------
 local kitFolder: Instance? = nil
-local kitTiles: { [string]: boolean } = {} -- tile names ("i_j" and "Si_j") that have kit data
+local kitTiles: { [string]: number } = {} -- tile names ("i_j" and "Si_j") that have kit data -> YangonKitStream's build radius
+-- (25 Dec) where the camera is and will be, and the Render distance: which tiles YangonKitStream builds at all (the loop sets them)
+local viewAt, viewAhead, viewMult = Vector3.zero, Vector3.zero, 1
 local tileIndex = setmetatable({}, { __mode = "k" }) -- kit tile folder -> { [cellKey]: { BasePart } }
 local staticIndex: { [string]: { BasePart } } = {}
 local staticSeen = setmetatable({}, { __mode = "k" })
@@ -477,18 +480,30 @@ local function watchStatic(f: Instance)
 	f.DescendantAdded:Connect(add)
 end
 
--- every kit tile under the box has been built (or has no data)
+-- every kit tile under the box has been built (or has no data). (25 Dec) On Low and Medium render distance tiles further
+-- off are never built, so waiting for them left most phones without poles, lamps and bus stops: there a tile out of reach
+-- is not waited for, except the block's own
 local function kitReady(x0: number, z0: number, x1: number, z1: number): boolean
 	local near = kitFolder or workspace:FindFirstChild("YgnKitNear")
 	kitFolder = near
+	local oi, oj = math.floor((x0 + x1) / 2 / TILE), math.floor((z0 + z1) / 2 / TILE)
 	for i = math.floor(x0 / TILE), math.floor(x1 / TILE) do
 		for j = math.floor(z0 / TILE), math.floor(z1 / TILE) do
 			for _, pre in { "", "S" } do
 				local name = pre .. i .. "_" .. j
-				if kitTiles[name] then
+				local load = kitTiles[name]
+				if load then
 					local f = near and near:FindFirstChild(name)
 					if not f or not f:GetAttribute("Built") then
-						return false
+						local mx, mz = (i + 0.5) * TILE, (j + 0.5) * TILE
+						local d = math.min(
+							Vector3.new(mx - viewAt.X, 0, mz - viewAt.Z).Magnitude,
+							Vector3.new(mx - viewAhead.X, 0, mz - viewAhead.Z).Magnitude
+						)
+						-- (30 inside its edge: YangonKitStream looks again only after 24 studs)
+						if viewMult >= 1 or d < load * viewMult - 30 or (i == oi and j == oj) then
+							return false
+						end
 					end
 				end
 			end
@@ -506,7 +521,7 @@ local function blockersFor(x0: number, z0: number, x1: number, z1: number)
 			for j = math.floor(z0 / TILE), math.floor(z1 / TILE) do
 				for _, pre in { "", "S" } do
 					local f = near:FindFirstChild(pre .. i .. "_" .. j)
-					if f then
+					if f and f:GetAttribute("Built") then -- (its index is kept, so never of a half-built tile)
 						table.insert(sets, indexOf(f))
 					end
 				end
@@ -1931,10 +1946,11 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 		for _, f in (kit and kit:GetChildren()) or {} do
 			if f:IsA("Folder") and string.sub(f.Name, 1, 5) == "Data_" then
 				local meta = f:FindFirstChild("Meta")
-				local pre = if meta and string.find(meta.Value, "LOAD=", 1, true) then "S" else ""
+				local own = meta and tonumber(string.match(meta.Value, "LOAD=([%d%.]+)") or "")
+				local pre = if own then "S" else ""
 				for _, v in f:GetChildren() do
 					if v:IsA("StringValue") and v.Name ~= "Meta" then
-						kitTiles[pre .. v.Name] = true
+						kitTiles[pre .. v.Name] = math.min(own or 1000, kitTiles[pre .. v.Name] or 1000) -- (1000: YangonKitStream's LOAD)
 						if string.match(f.Name, "^Data_P%d+S$") then
 							streetTiles[v.Name] = true
 						end
@@ -1945,7 +1961,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 		local function skipTile(i: number, j: number): boolean
 			return streetTiles[i .. "_" .. j] == true
 		end
-		local poles, chunks, laneGrid, inJunction = plan(g, skipTile)
+		local poles, chunks, laneGrid, inJunction, junctions = plan(g, skipTile)
 		local ctx = { poles = poles, laneGrid = laneGrid, inJunction = inJunction, skipTile = skipTile }
 		-- the billboards' places
 		local nb = 0
@@ -2052,7 +2068,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 		folder.Name = "YangonRoadside"
 		folder.Parent = workspace
 		local built: { [string]: Model | false } = {}
-		LampPools.usePlan(poles, chunks, CHUNK, built)
+		LampPools.usePlan(poles, chunks, CHUNK, built, junctions)
 		local prevAt, prevT, vel = nil, os.clock(), Vector3.zero
 		while true do
 			local q = if qualityScale then qualityScale() else 1
@@ -2073,6 +2089,8 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 			prevAt, prevT = at, now
 			local ahead = at + vel * LOOK_AHEAD
 			local fast = vel.Magnitude > 60
+			local rd = Players.LocalPlayer:GetAttribute("RenderDist")
+			viewAt, viewAhead, viewMult = at, ahead, if type(rd) == "number" then rd elseif full then 1 else 0.5
 			-- the lamps' lights: at night, normal quality, within LIGHT_R of the camera or of the point ahead (phones: few
 			-- lights); only the SHADOW_N nearest the point ahead cast shadows (FPS)
 			local lampsOn = isNight()

@@ -1046,7 +1046,7 @@ fillSettings = function(w: any, cat: string): Frame
 	-- (2026-11-06) one setting of the picture, kept in the save with the rest of the look
 	local function look(key: string, value: any)
 		LookFx.set(key, value)
-		st.Look = LookFx.save()
+		st.Look = LookFx.save(st.Look, key, value)
 	end
 	local function onOff(label: string, key: string)
 		choices(row(label), { "ON", "OFF" }, function()
@@ -1802,7 +1802,7 @@ function MainMenu.applySettings(st: { [string]: any })
 		Minimap.setCorner(st.Minimap.corner or "TopRight")
 	end
 	WorldFx.setQuality(if type(st.Graphics) == "string" then st.Graphics else WorldFx.defaultQuality())
-	LookFx.load(st.Look)
+	LookFx.load(st.Look, LowEnd.on)
 	LowEnd.applyWorld() -- (after the saved look: low-end keeps glow / rays / depth of field off)
 	UI.setSpeedoStyle(if st.Speedo == "Digital" then "Digital" else "Analogue")
 	UI.setHudPart("level", st.HudLevel ~= false)
