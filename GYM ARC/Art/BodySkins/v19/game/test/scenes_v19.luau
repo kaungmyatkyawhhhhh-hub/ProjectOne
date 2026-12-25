@@ -1,6 +1,6 @@
 
 code(src, "StageBodyClient", new("LocalScript", nil, "StageBodyClient"))()
-wait(4)
+RS.BodyStagesR15:SetAttribute("NewBodies", true) wait(4)
 local LIMB = { "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm" } local ENDS = { "LeftHand", "RightHand", "LeftFoot", "RightFoot" }
 local REST = { "UpperTorso", "LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg" }
 local function sheetOf(p) for _, c in me.Character[p]:GetChildren() do if c:IsA("SurfaceAppearance") then return c.Name .. (if c.Name == "BodySkin" then ":" .. tostring(c:GetAttribute("Skin")) else ""), c end end return "none" end
@@ -42,6 +42,8 @@ wear("Alter_Ruby") wait(12) say(string.find(sheetOf("LeftHand"), "BodySkin", 1, 
 wear("Alter_Inferno") wait(10) kitSkins.Alter_Inferno:SetAttribute("On", false) wait(14)
 say(string.find(sheetOf("LeftHand"), "BodySkin", 1, true) == nil and sheetOf("LeftHand") ~= "none", "switch off while worn: back to the old Inferno", sheetOf("LeftHand"))
 kitSkins.Alter_Inferno:SetAttribute("On", true) wait(14) say(state("Alter_Inferno") == nil, "switch on again", state("Alter_Inferno"))
+RS.BodyStagesR15:SetAttribute("NewBodies", nil) wait(14) say(string.find(sheetOf("LeftHand"), "BodySkin", 1, true) == nil and sheetOf("LeftHand") ~= "none", "old bodies: the old Inferno", sheetOf("LeftHand"))
+RS.BodyStagesR15:SetAttribute("NewBodies", true) wait(14) say(state("Alter_Inferno") == nil, "new bodies again", state("Alter_Inferno"))
 for i = 1, 5 do
 	local c = body(nil, "me", { head = MY_HEAD, hair = HAIR }) me.Character:Destroy() c.Parent = W.Workspace me.Character = c server() wait(6)
 	say(state("Alter_Inferno") == nil, "respawn " .. i, state("Alter_Inferno"))

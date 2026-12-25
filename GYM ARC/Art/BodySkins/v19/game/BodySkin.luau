@@ -28,6 +28,8 @@ function BodySkin.For(alter: any): Instance?
 	local kit = type(alter) == "string" and RS:FindFirstChild("BodySkinKit")
 	local skins = kit and (kit :: Instance):FindFirstChild("Skins")
 	local skin = skins and skins:FindFirstChild(alter)
+	local stages = RS:FindFirstChild("BodyStagesR15") -- (painted for body v19: on the old bodies the arms would smear, so there today's skin stays)
+	if not (stages and stages:GetAttribute("NewBodies") == true) then return nil end
 	return if skin and skin:GetAttribute("On") == true and skin:FindFirstChild("Stock") and (kit :: Instance):FindFirstChild("StockBare") then skin else nil
 end
 

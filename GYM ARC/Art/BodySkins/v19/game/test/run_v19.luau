@@ -73,7 +73,7 @@ local function body(parent, name, opts)
 	new("MeshPart", c, "Head", { MeshId = "rbxassetid://" .. opts.head })
 	for i, p in ipairs(PARTS) do new("MeshPart", c, p, { MeshId = "rbxassetid://" .. (900000 + i) }) end -- (the server's stock parts)
 	joints(c)
-	new("Shirt", c, "Shirt", { ShirtTemplate = Body.SafeClothes.Shirt }) new("Pants", c, "Pants", { PantsTemplate = Body.SafeClothes.Pants })
+	new("Shirt", c, if BODIES then Body.SafeClothes.ShirtName else "Shirt", { ShirtTemplate = Body.SafeClothes.Shirt }) new("Pants", c, if BODIES then Body.SafeClothes.PantsName else "Pants", { PantsTemplate = Body.SafeClothes.Pants })
 	if opts.hair then new("MeshPart", new("Accessory", c, "Pal Hair"), "Handle", { MeshId = "https://assetdelivery.roblox.com/v1/asset/?id=" .. opts.hair }) end
 	c:SetAttribute("BlockyBody", true) c:SetAttribute("BodyVersion", 2)
 	if opts.look then c:SetAttribute("MuscleG", opts.look) end
@@ -137,9 +137,9 @@ local function look4skins()
 		if quiet[n] then drawn[n] = PIC[n] and t >= 1.5 + (OWN[n] or PIC[n]) or nil continue end
 		-- (Black Marble in the Shop, filmed: colour in, the other pictures later, and only then, 0.6 s on, was it on the body)
 		local side = tostring(tonumber(n) + 1000) local slow = SLOW[n] or 0
-		if PIC[n] then status[side] = if t >= 1.5 + PIC[n] + slow then S.Success else S.Loading end
-		if PIC[n] and t >= 1.5 + PIC[n] + slow + 0.6 then drawn[n] = true end
-		if PIC[n] and t >= 1.5 + PIC[n] then status[n] = S.Success else status[n] = if PIC[n] or t < 4 then S.Loading else S.Failure end
+		if PIC[n] then status[side] = if t >= 1.5 + (OWN[n] or PIC[n]) + slow then S.Success else S.Loading end
+		if PIC[n] and t >= 1.5 + (OWN[n] or PIC[n]) + slow + 0.6 then drawn[n] = true end
+		if PIC[n] and t >= 1.5 + (OWN[n] or PIC[n]) then status[n] = S.Success else status[n] = if PIC[n] or t < 4 then S.Loading else S.Failure end
 	end
 end
 local skins, count = new("Folder", RS, "SkinStages"), 0
@@ -167,11 +167,14 @@ local function read(f) return (fs.readFile(f):gsub("\r\n", "\n")) end
 local NEW = WHICH ~= "old"
 local SPAWN = if process.args[2] == "spawn" then process.args[3] or "fix" else nil -- (../../2026-12-24 dressed at spawn: today | client | fix)
 local BODIES = if process.args[2] == "bodies" then process.args[3] or "fix" else process.env.BODIES -- (BODIES=fix in front of an older test: that test with the bodies patch in) (../../2026-12-26 bodies before the publish: today | fix; v4935 is "today")
+local V19 = process.env.V19 -- (V19=on or off in front of any test: the new bodies are in, their switch on or off; bare = switch on, body script not changed)
+local newSet = if V19 then require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/test/set_up")(new, RS, V19 ~= "off", code(read("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/build_rigs.luau"), "build_rigs", new("ModuleScript", nil, "build_rigs"))()) else nil
 EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../edits")
 local function use(path, src)
 	if NEW then src = patched(path, src) end
 	if SPAWN and SPAWN ~= "today" or BODIES then EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-24 dressed at spawn/edits") src = patched(path, src) EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../edits") end
 	if BODIES == "fix" then EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 bodies before the publish/edits") src = patched(path, src) EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../edits") end
+	if V19 and V19 ~= "bare" then EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/edits") src = patched(path, src) EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../edits") end
 	if process.args[4] ~= "plain" then EDITS = require("../edits") src = patched(path, src) EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../edits") end
 	return src
 end
@@ -227,7 +230,7 @@ end
 grow(12) RS:SetAttribute("DarkOutfit", true) server() W.started = true
 
 code(src, "StageBodyClient", new("LocalScript", nil, "StageBodyClient"))()
-wait(4)
+RS.BodyStagesR15:SetAttribute("NewBodies", true) wait(4)
 local LIMB = { "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm" } local ENDS = { "LeftHand", "RightHand", "LeftFoot", "RightFoot" }
 local REST = { "UpperTorso", "LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg" }
 local function sheetOf(p) for _, c in me.Character[p]:GetChildren() do if c:IsA("SurfaceAppearance") then return c.Name .. (if c.Name == "BodySkin" then ":" .. tostring(c:GetAttribute("Skin")) else ""), c end end return "none" end
@@ -269,6 +272,8 @@ wear("Alter_Ruby") wait(12) say(string.find(sheetOf("LeftHand"), "BodySkin", 1, 
 wear("Alter_Inferno") wait(10) kitSkins.Alter_Inferno:SetAttribute("On", false) wait(14)
 say(string.find(sheetOf("LeftHand"), "BodySkin", 1, true) == nil and sheetOf("LeftHand") ~= "none", "switch off while worn: back to the old Inferno", sheetOf("LeftHand"))
 kitSkins.Alter_Inferno:SetAttribute("On", true) wait(14) say(state("Alter_Inferno") == nil, "switch on again", state("Alter_Inferno"))
+RS.BodyStagesR15:SetAttribute("NewBodies", nil) wait(14) say(string.find(sheetOf("LeftHand"), "BodySkin", 1, true) == nil and sheetOf("LeftHand") ~= "none", "old bodies: the old Inferno", sheetOf("LeftHand"))
+RS.BodyStagesR15:SetAttribute("NewBodies", true) wait(14) say(state("Alter_Inferno") == nil, "new bodies again", state("Alter_Inferno"))
 for i = 1, 5 do
 	local c = body(nil, "me", { head = MY_HEAD, hair = HAIR }) me.Character:Destroy() c.Parent = W.Workspace me.Character = c server() wait(6)
 	say(state("Alter_Inferno") == nil, "respawn " .. i, state("Alter_Inferno"))
