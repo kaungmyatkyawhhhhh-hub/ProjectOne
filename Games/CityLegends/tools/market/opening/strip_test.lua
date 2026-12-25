@@ -84,9 +84,9 @@ return function(R, T)
 	local base = steps()
 	before = world()
 	for _, rarity in ipairs(T.order) do
-		for _, many in ipairs({ false, true }) do
+		for _, many in ipairs({ 1, 3, 10 }) do
 			local at = T.Open.times(rarity, many)
-			local tag = rarity .. (many and " x5" or "")
+			local tag = rarity .. " x" .. many
 			local win = T.start(rarity, many)
 			R.run(at.stop + 2)
 			local want = picture()
@@ -150,8 +150,8 @@ return function(R, T)
 	for _, rarity in ipairs(T.order) do
 		for _, how in ipairs({ "all", "calm", "low" }) do
 			Low.on = how == "low"
-			local at, tag = T.Open.times(rarity, false), rarity .. " " .. how
-			local win = T.start(rarity, false, how ~= "all")
+			local at, tag = T.Open.times(rarity, 1), rarity .. " " .. how
+			local win = T.start(rarity, 1, how ~= "all")
 			local lit, was, most, flashes, bright, last = {}, {}, 0, 0, false, false
 			for _ = 1, math.floor((at.stop - 0.04) / R.step) do
 				R.run(R.step)
@@ -185,7 +185,7 @@ return function(R, T)
 	end
 	Low.on = false
 	-- Escape: the first goes to the end, the second closes the result, the window stays
-	local win = T.start("Epic", true)
+	local win = T.start("Epic", 3)
 	R.run(0.5) esc()
 	check(T.button("OK") ~= nil, "Escape: not at the end")
 	esc() R.run(0.2) esc()
@@ -200,7 +200,7 @@ return function(R, T)
 		for _, way in ipairs({ "OK", "SHOW ON MAP", "Escape" }) do
 			local function press() if way == "Escape" then esc() else T.button(way).Activated:Fire() end end
 			local tag = way .. (calm and " (calm)" or "")
-			win = T.start("Rare", true, calm) R.run(0.7) T.button("SKIP").Activated:Fire()
+			win = T.start("Rare", 3, calm) R.run(0.7) T.button("SKIP").Activated:Fire()
 			for _ = 1, 5 do press() R.run(0.1) end
 			local _, c = T.state()
 			check(c == nil and T.layer() ~= nil, tag .. ": a fast press closes the result")
@@ -245,7 +245,7 @@ return function(R, T)
 			end
 		end
 	end
-	for _, many in ipairs({ false, true }) do win = T.start("Epic", many) R.run(0.3) inside("SKIP") R.run(6) inside("the end") close(win) end
+	for _, many in ipairs({ 1, 3, 10 }) do win = T.start("Epic", many) R.run(0.3) inside("SKIP") R.run(6) inside("the end") close(win) end
 	-- the short version (low-end mode, Reduced Motion): the closed container, the car, then the words
 	for _, low in ipairs({ false, true }) do
 		Low.on = low
@@ -280,14 +280,14 @@ return function(R, T)
 	end
 	local make = Instance.new
 	Instance.new = function(c, p) if c == "PointLight" then error("test: no light") end return make(c, p) end
-	win = T.start("Epic", true) R.run(0.1)
+	win = T.start("Epic", 3) R.run(0.1)
 	check(T.button("OK") ~= nil and stage() == nil, "no stage: no result") R.run(0.7) T.button("OK").Activated:Fire() same("an error in the set") close(win)
 	Instance.new = make
 	-- a car that takes 5 s: the container knocks on, nothing is black, then the whole scene, then the words
-	local at = T.Open.times("Legendary", false)
+	local at = T.Open.times("Legendary", 1)
 	for _, rarity in ipairs(T.order) do
 		T0.car = 5
-		local a = T.Open.times(rarity, false)
+		local a = T.Open.times(rarity, 1)
 		win = T.start(rarity) R.run(a.dark + 0.3)
 		local dark = till(function() return glass():FindFirstChild("Cover").Visible or wordsUp() end, 4.2 - a.dark)
 		check(dark == nil and T.button("SKIP") ~= nil and stage():FindFirstChild("Walls") ~= nil, rarity .. ", car 5 s: black or words while it loads")
@@ -304,7 +304,7 @@ return function(R, T)
 		for _, calm in ipairs({ false, true }) do
 			local tag = "the car " .. how .. (calm and " (low-end)" or "")
 			Low.on = calm T0.car, T0.carFails = how == "never" and 60 or 0.5, how == "fails"
-			win = T.start("Legendary", false, calm)
+			win = T.start("Legendary", 1, calm)
 			local up = till(wordsUp, 12)
 			check(up ~= nil and up > 5.9 and up < 9, tag .. ": words after " .. tostring(up))
 			check(shown() == "ghost" and stage():FindFirstChild("Walls") ~= nil, tag .. ": words over " .. tostring(shown()))
@@ -317,14 +317,14 @@ return function(R, T)
 			-- SKIP in the waiting
 			T0.carFails = how == "fails"
 			for _, t in ipairs({ 0, 0.4, 3 }) do
-				win = T.start("Legendary", true, calm) R.run(t) T.button("SKIP").Activated:Fire()
+				win = T.start("Legendary", 3, calm) R.run(t) T.button("SKIP").Activated:Fire()
 				check(T.button("OK") ~= nil and shown() == "ghost", tag .. ", SKIP at " .. t .. ": " .. tostring(shown())) R.run(0.5) close(win) same(tag .. ", SKIP")
 			end
 		end
 	end
 	Low.on = false T0.car, T0.carFails = 0, false
 	-- it comes after its shape: 7.5 s
-	T0.car = 7.5 win = T.start("Epic", true) R.run(7.3) check(shown() == "ghost" and wordsUp(), "car 7.5 s: no shape at 7.3 s: " .. tostring(shown())) R.run(1) check(shown() == "car" and glass():FindFirstChild("Ghost") == nil and glass():FindFirstChild("GhostLight") == nil, "car 7.5 s: the shape stays") close(win) same("car 7.5 s") T0.car = 0
+	T0.car = 7.5 win = T.start("Epic", 3) R.run(7.3) check(shown() == "ghost" and wordsUp(), "car 7.5 s: no shape at 7.3 s: " .. tostring(shown())) R.run(1) check(shown() == "car" and glass():FindFirstChild("Ghost") == nil and glass():FindFirstChild("GhostLight") == nil, "car 7.5 s: the shape stays") close(win) same("car 7.5 s") T0.car = 0
 	local function plainFloor() local g = stage():FindFirstChild("Ground") return g.MaterialVariant ~= "CrateWetConcrete" and g.Color.R < 0.1 end
 	-- the floor's pictures load with the container's; until they are there the ground is plain and dark, and it never changes in the light
 	T0.asked = {} T0.wet, T0.kit = 1.6, 1.6
@@ -360,7 +360,7 @@ return function(R, T)
 		end
 		close(win) same("container " .. late .. " s")
 		-- SKIP while it loads
-		T.fresh() kitIn = false win = T.start("Mythic", true) R.run(0.5) T.button("SKIP").Activated:Fire() check(T.button("OK") ~= nil, "SKIP while the container loads") R.run(0.3) kitIn = true close(win) same("SKIP while the container loads")
+		T.fresh() kitIn = false win = T.start("Mythic", 3) R.run(0.5) T.button("SKIP").Activated:Fire() check(T.button("OK") ~= nil, "SKIP while the container loads") R.run(0.3) kitIn = true close(win) same("SKIP while the container loads")
 	end
 	T.fresh() T0.kit = 0 T0.kitFails = true win = T.start("Rare") R.run(5) check(T.button("OK") ~= nil and stage():FindFirstChild("Walls") == nil and shown() == "car", "a container that fails to load") close(win) same("a container that fails")
 	T0.kitFails = false T.Open.preload() R.run(0.1)

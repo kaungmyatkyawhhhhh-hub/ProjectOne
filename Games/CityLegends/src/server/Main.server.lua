@@ -964,7 +964,7 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	-- (18 Nov) the Robux Starter Pack's car: one more pick of the three, one you don't own yet
 	local rd = if profile.Claimed and profile.Loaded then Rewards.data(profile) else nil
 	local packPick = rd ~= nil and rd.StarterPick == true
-	if packPick and profile.Owned[carId] then
+	if packPick and (profile.Owned[carId] or require(script.Parent:WaitForChild("Crates")).isWaiting(profile, carId)) then
 		return { ok = false, message = "You own that one: pick another" }
 	end
 	if (profile.Claimed and not packPick) or claiming[player] then

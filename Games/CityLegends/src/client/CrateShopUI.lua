@@ -41,6 +41,7 @@ local player = Players.LocalPlayer
 local win = nil
 local state = nil
 local busy = false
+local playing = nil -- the window an opening plays in
 local pictures = {} -- crate -> its picture on the card
 
 local function ask(what, a)
@@ -81,25 +82,27 @@ local build = nil
 -- Opening
 ---------------------------------------------------------------------
 -- the results the player hasn't seen yet
-local function showUnseen()
+local showUnseen
+function showUnseen()
 	local u = state.unseen
-	if not u then
+	if not u or playing == win then
 		return
 	end
+	playing = win
 	-- (results kept from before may have been picked up since)
 	for _, r in ipairs(u.list) do
 		r.waits = r.new and table.find(state.waiting, r.id) ~= nil
 	end
 	CrateOpening.play(win, u.crate, u.list, function()
+		state.unseen = nil
 		task.spawn(function()
-			local r = ask("seen")
+			local r = ask("seen", { n = #u.list })
 			if r and r.ok then
 				state = r
-			else
-				state.unseen = nil
 			end
 		end)
 	end, function(showMap)
+		playing = nil
 		if not win.alive then
 			return
 		end
@@ -109,6 +112,7 @@ local function showUnseen()
 			showSpot()
 			win.say(S.get("crate.onMap"), K.GREEN)
 		end
+		showUnseen() -- (a paid crate that came in meanwhile)
 	end)
 end
 
@@ -218,11 +222,13 @@ MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, product, bo
 	-- (the receipt gives the crate a moment later, once it is saved)
 	for _ = 1, 25 do
 		task.wait(1)
-		local r = ask("state")
-		if r and r.ok and r.unseen and win.alive then
-			state = r
-			showUnseen()
-			return
+		if win.alive and playing ~= win then
+			local r = ask("state")
+			if r and r.ok and r.unseen and win.alive and playing ~= win then
+				state = r
+				showUnseen()
+				return
+			end
 		end
 	end
 end)

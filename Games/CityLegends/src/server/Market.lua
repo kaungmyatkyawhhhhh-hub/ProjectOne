@@ -619,6 +619,9 @@ local function redeem(player: Player, d: Data, args: any): Result
 	if profile.Owned[it.c] then
 		return { ok = false, msg = "You already own this car" }
 	end
+	if (require(script.Parent:WaitForChild("Crates")) :: any).isWaiting(profile, it.c) then
+		return { ok = false, msg = "This car already waits for you at the airport" }
+	end
 	if Cars.isImport(it.c) then -- (owner, 19 Nov 2026) Import-only cars come from crates, never for cash
 		return { ok = false, msg = "Import only: from crates (sell the unit instead)" }
 	end

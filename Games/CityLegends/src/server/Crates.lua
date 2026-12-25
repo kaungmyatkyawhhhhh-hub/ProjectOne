@@ -50,6 +50,8 @@ local pools = CrateLogic.pools(Cars.List)
 local paidOk = {} -- player -> true: paid random items are allowed for this player
 local hold = {} -- player -> no pick-up before this time: the opening scene is on the screen
 local giving = {} -- player -> how many paid crates are being saved right now: nothing of them is shown or picked up yet
+local frozen = {} -- player -> the state from before those crates: the only one the client gets meanwhile (one who saw a bad car
+-- could leave before the save, and Roblox would ask for the crate again)
 local saving = {} -- player -> 1 a save runs, 2 one more is needed after it
 local spot = Crates.SPOT
 
@@ -201,7 +203,8 @@ function Crates.noSell(profile, id)
 	return data(profile).Sky[id] == true
 end
 
--- a car already won and waiting at the airport (the dealer must not sell it a second time: server/Main BuyCar)
+-- a car already won and waiting at the airport: nothing else may sell or give it a second time (server/Main BuyCar, Market,
+-- Rewards, Goals, Store)
 function Crates.isWaiting(profile, id)
 	return table.find(data(profile).Pending, id) ~= nil
 end
@@ -271,6 +274,38 @@ local function skyOpen(player)
 	return SkyfreightRules.Enabled == true and SkyfreightRules.Packs[1].id ~= 0 and paidOk[player] == true and CrateLogic.canSell(SkyfreightRules, pools)
 end
 
+-- what the client may know
+local function stateOf(player, profile, c)
+	local was = frozen[player]
+	if was then
+		was.cash = profile.Cash
+		return was
+	end
+	local state = {
+		ok = true,
+		cash = profile.Cash,
+		pity = {},
+		waiting = table.clone(c.Pending),
+		unseen = c.Unseen,
+		spot = spot,
+	}
+	for crate in pairs(CrateRules.Cash) do
+		state.pity[crate] = pityOf(c, crate)
+	end
+	if skyOpen(player) then
+		-- (what can still come out for this player: the ODDS page lists it)
+		local sky, have = { left = {}, full = {} }, haver(player, profile, c)
+		for name in pairs(SkyfreightRules.odds) do
+			local left, full = CrateLogic.fresh(pools[name], have)
+			sky.left[name] = left
+			sky.full[name] = full
+		end
+		state.sky = sky
+		state.pity[SKY] = pityOf(c, SKY)
+	end
+	return state
+end
+
 --[[ `count` paid crates, for server/Store's receipt (it saves): -> undo (the save failed: Roblox asks again later), after (saved),
 or nil when it can't be given now. The results wait in Unseen, so nothing is lost when the player looks at something else ]]
 function Crates.giveSkyfreight(player, count)
@@ -280,10 +315,18 @@ function Crates.giveSkyfreight(player, count)
 	end
 	local c = data(profile)
 	local pity = c.Pity[SKY]
+	if (giving[player] or 0) == 0 then
+		local before = stateOf(player, profile, c)
+		before.unseen = nil
+		frozen[player] = before
+	end
 	local out = deliver(player, profile, c, SKY, count, 0)
 	giving[player] = (giving[player] or 0) + 1
 	local function over()
 		giving[player] = math.max(0, (giving[player] or 0) - 1)
+		if giving[player] == 0 then
+			frozen[player] = nil
+		end
 	end
 	return function()
 		over()
@@ -315,34 +358,6 @@ end
 ---------------------------------------------------------------------
 -- Remote calls (CrateCall)
 ---------------------------------------------------------------------
-local function stateOf(player, profile, c)
-	local state = {
-		ok = true,
-		cash = profile.Cash,
-		pity = {},
-		waiting = c.Pending,
-		spot = spot,
-	}
-	for crate in pairs(CrateRules.Cash) do
-		state.pity[crate] = pityOf(c, crate)
-	end
-	if (giving[player] or 0) == 0 then
-		state.unseen = c.Unseen
-	end
-	if skyOpen(player) then
-		-- (what can still come out for this player: the ODDS page lists it)
-		local sky, have = { left = {}, full = {} }, haver(player, profile, c)
-		for name in pairs(SkyfreightRules.odds) do
-			local left, full = CrateLogic.fresh(pools[name], have)
-			sky.left[name] = left
-			sky.full[name] = full
-		end
-		state.sky = sky
-		state.pity[SKY] = pityOf(c, SKY)
-	end
-	return state
-end
-
 -- (the Crates funnel: 1 shop opened, 2 first one paid, 3 its result seen, 4 first car collected)
 local function funnel(player, step)
 	if ctx.track then
@@ -382,13 +397,24 @@ handlers.open = function(player, profile, c, a)
 	return { ok = true, state = stateOf(player, profile, c) }
 end
 
-handlers.seen = function(player, profile, c)
-	if (giving[player] or 0) > 0 then
-		return stateOf(player, profile, c) -- (a paid crate came in meanwhile and nobody has seen that one)
+-- a.n: how many results were shown, the oldest first. (A paid crate that came in meanwhile stays: nobody has seen that one)
+handlers.seen = function(player, profile, c, a)
+	local n = type(a) == "table" and type(a.n) == "number" and a.n or 0
+	if c.Unseen and n >= 1 then
+		local rest, wait = {}, 2.5
+		for i, r in ipairs(c.Unseen.list) do
+			if i > n then
+				table.insert(rest, r)
+				wait = 20
+			end
+		end
+		c.Unseen = { crate = c.Unseen.crate, list = rest }
+		if #rest == 0 then
+			c.Unseen = nil
+		end
+		funnel(player, 3)
+		hold[player] = os.clock() + wait
 	end
-	funnel(player, 3)
-	c.Unseen = nil
-	hold[player] = os.clock() + 2.5
 	return stateOf(player, profile, c)
 end
 
@@ -420,7 +446,6 @@ local function pickUp(player, profile, c)
 		if owns(player, profile, id) then
 			-- (bought somewhere else while it waited: the same deal as a second one from a crate)
 			back = back + math.floor(Cars.ById[id].Price * CrateRules.DupRefund + 0.5)
-			c.Sky[id] = nil
 		else
 			if not profile.Owned[id] then
 				profile.Owned[id] = true
@@ -544,6 +569,7 @@ function Crates.init(c)
 		paidOk[player] = nil
 		hold[player] = nil
 		giving[player] = nil
+		frozen[player] = nil
 		saving[player] = nil
 	end)
 	task.spawn(watchPickups)

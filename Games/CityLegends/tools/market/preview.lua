@@ -422,7 +422,7 @@ for _, sz in ipairs(sizes) do
 		press(S("odds.back"))
 		me:SetAttribute("TestCrateRoll", "Hypercar")
 		local before = profile.Cash
-		press(S("crate.open1"))
+		press("1x")
 		run(1.45)
 		page(tag .. "opening")
 		press(S("crate.skip"))
@@ -432,7 +432,7 @@ for _, sz in ipairs(sizes) do
 		press(S("crate.ok"))
 		me:SetAttribute("TestCrateRoll", nil)
 		calm = true
-		press(S("crate.open5"))
+		press("3x")
 		run(1)
 		page(tag .. "five")
 		inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
@@ -446,7 +446,7 @@ end
 -- the switched-off Skyfreight: the card, the chances and the question, when the owner turns it on
 SCREEN, lang, calm = { 724, 354, 44, 0 }, "en", false
 local sky = require("SkyfreightRules")
-sky.Enabled, sky.ProductId = true, 1
+sky.Enabled = true
 Shop.open(nil)
 run(1)
 page("phone_en_sky")
@@ -454,7 +454,7 @@ press("%") -- (the last one: Skyfreight's)
 run(0.1)
 page("phone_en_sky_odds")
 press(S("odds.back"))
-press(S("crate.open1"))
+press("1x")
 page("phone_en_sky_ask")
 inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }) -- (the question)
 inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })

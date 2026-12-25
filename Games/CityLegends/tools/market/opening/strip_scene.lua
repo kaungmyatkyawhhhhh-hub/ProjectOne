@@ -60,14 +60,16 @@ return function(R, page, PHONE)
 	for _, id in ipairs(ids) do local c = Cars.get(id) local r = c.Rarity or "Common" if #c.Name > #((by[r] and Cars.get(by[r]).Name) or "") and #c.Name < 26 then by[r] = id end end
 	local function listOf(rarity, many)
 		local out = { { id = assert(by[rarity], "no car " .. rarity), r = rarity, new = true, waits = true } }
-		if many then
+		if (many or 1) > 1 then
 			local used = { [out[1].id] = true }
-			for i, r in ipairs({ "Rare", "Rare", "Epic", "Rare" }) do
+			local more = { "Rare", "Epic", "Rare", "Rare", "Epic", "Rare", "Rare", "Rare", "Epic" }
+			for i = 1, many - 1 do
+				local r = more[i]
 				for _, id in ipairs(ids) do
 					local c = Cars.get(id)
 					if (c.Rarity or "Common") == r and not used[id] and #c.Name > 10 and #c.Name < 24 then
 						used[id] = true
-						local mine = i == 1 or i == 4
+						local mine = i % 3 == 1
 						out[#out + 1] = { id = id, r = r, new = not mine, waits = not mine, back = mine and math.floor(c.Price * 0.3 + 0.5) or 0 }
 						break
 					end
@@ -95,9 +97,9 @@ return function(R, page, PHONE)
 	local function layer() local g = R.gui:FindFirstChild("Shot") return g and g:FindFirstChild("Opening") end
 	local function button(word) for _, d in ipairs(layer():GetDescendants()) do if d.ClassName == "TextLabel" and d.Text == word then return d.Parent end end end
 	local function fresh() st.CrateOpening = nil Open = require("CrateOpening") return Open end
-	if os.getenv("TEST") == "1" then return dofile((arg[0]:gsub("preview%.lua$", os.getenv("TESTFILE") or "strip_test.lua")))(R, { start = function(r, m, c) WHAT = r .. (m and ' x5' or '') .. (c and ' calm' or '') return start(r, m, c) end, fresh = fresh, st = st, layer = layer, button = button, Open = Open, K = K, order = Logic.ORDER, state = function() return seen, closed, builds, log end, Cars = Cars, Logic = Logic, ids = ids }) end
+	if os.getenv("TEST") == "1" then return dofile((arg[0]:gsub("preview%.lua$", os.getenv("TESTFILE") or "strip_test.lua")))(R, { start = function(r, m, c) WHAT = r .. (type(m) == 'number' and ' x' .. m or m and ' list' or '') .. (c and ' calm' or '') return start(r, m, c) end, fresh = fresh, st = st, layer = layer, button = button, Open = Open, K = K, order = Logic.ORDER, state = function() return seen, closed, builds, log end, Cars = Cars, Logic = Logic, ids = ids }) end
 	require("LowEnd").on = os.getenv("CALM") == "1"
-	local rarity, many, calm = os.getenv("TIER"), os.getenv("MANY") == "1", os.getenv("CALM") == "1"
+	local rarity, many, calm = os.getenv("TIER"), tonumber(os.getenv("MANY") or "1"), os.getenv("CALM") == "1"
 	local at = Open.times(rarity, many)
 	local marks = {}
 	if os.getenv("TIMES") then for s in os.getenv("TIMES"):gmatch("[%d%.]+") do marks[#marks + 1] = tonumber(s) end
@@ -105,7 +107,7 @@ return function(R, page, PHONE)
 		local tier = Open.TIER[rarity]
 		local function add(t) if t >= 0 and (#marks == 0 or t > marks[#marks] + 0.04) then marks[#marks + 1] = t end end
 		add(0.12) if tier.drop > 0 then add(tier.lead + tier.drop * 0.8) end add(at.land + 0.12) add(at.dark + 0.15) if tier.lamps then add(at.swing - 0.12) end
-		add(at.swing + tier.swing * 0.25) add(at.reveal - 0.06) add(at.reveal + 0.06) add(at.reveal + 0.3) if many then add(at.reveal + 0.75) end add(at.stop - 0.1) add(at.stop + 0.6)
+		add(at.swing + tier.swing * 0.25) add(at.reveal - 0.06) add(at.reveal + 0.06) add(at.reveal + 0.3) if many > 1 then add(at.reveal + 0.75) end add(at.stop - 0.1) add(at.stop + 0.6)
 	end
 	print(("TIMES %s land %.2f dark %.2f swing %.2f reveal %.2f stop %.2f"):format(rarity, at.land, at.dark, at.swing, at.reveal, at.stop))
 	local win = start(rarity, many, calm)

@@ -734,7 +734,7 @@ end
 local function carPool(profile: any, maxPrice: number, tiers: { string }?): { string }
 	local pick = {}
 	for _, spec in Cars.List do
-		if spec.Source == "Local" and table.find(tiers or { "Mid" }, spec.Tier) and spec.Price <= maxPrice and not profile.Owned[spec.Id] then
+		if spec.Source == "Local" and table.find(tiers or { "Mid" }, spec.Tier) and spec.Price <= maxPrice and not profile.Owned[spec.Id] and not (require(script.Parent:WaitForChild("Crates")) :: any).isWaiting(profile, spec.Id) then
 			table.insert(pick, spec.Id)
 		end
 	end
