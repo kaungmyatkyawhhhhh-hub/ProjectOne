@@ -6,7 +6,7 @@
 |---|---|
 | `First.luau` | new module, goes to `Shared.UI.IconMenus.First` |
 | `hooks.luau` | 8 small edits (SideMenu 5, Calm 3): a button stays away until the child has met it |
-| `test.sh`, `test_tail.luau`, `sheet.py` | the checks on 8 screen sizes, and the pictures |
+| `test.sh`, `test_tail.luau`, `sheet.py` | the checks on 10 screen sizes, and the pictures |
 
 If this page and onboarding's (`Patches/2026-12-26 first minute (onboarding)/README.md`) disagree, theirs counts.
 
@@ -15,7 +15,7 @@ Switch: LocalPlayer attribute `FirstMinute` = true, the same as lifting's and th
 ## The one call I need from each
 | Session | Call |
 |---|---|
-| **lifting** | `FirstRace.Progress.Event:Connect(First.Race)`: it already sends (yours, his, goal), so this one line is the fight bar. LIFT calls your `FirstLift.Lift` by itself; `BindButton` is not used |
+| **lifting** | `FirstRace.Watch(First.Race)` (in onboarding's script): lifting calls it at once and after every rep with (yours, his, goal), and with nil when there is no race. This one line is the fight bar. LIFT calls your `FirstLift.Lift` by itself; `BindButton` is not used |
 | **onboarding** | **`First.Met.Event:Connect(function(id) ... end)`**: a button was met, please save it. Your server writes `FirstButtons` ("Store,Muscles"), set at the join before `FirstMinute`; I only read it |
 | **money** | a function **`buy(): boolean`** for `First.Card`: true only when the server really gave the bar. Today: remote `Buy, "Coach", "Bars", id`, then wait for `data.bar` = 1 (a few seconds at most) |
 
@@ -47,7 +47,7 @@ First.Clear()                    -- walked off for good, or the minute is over
 - With a window open all of it is hidden. Reduce Motion: no breathing, popping or flying.
 
 ## Open
-- **Lifting, please check:** STOP is only shown on touch screens today (MachineHud `stopWanted`), and with your part Space no longer gets a player off the bench. So a child on a PC has no way off that they can see. STOP should show on PC too while `FirstMinute` is on. My bar keeps 104 px free on the right for it; if STOP moves or grows, tell me.
+- **STOP on a PC:** by lifting's code it is there (LiftSoul draws its own, without the touch-only rule). Look at it on a PC in the first Play. My fight bar ends at least 19 px before it on all ten sizes in the test, counted from LiftSoul's own numbers.
 - **Live heads (menus' pick, 26 Dec):** Ned's live head stays, nothing is uploaded. The first Play decides: if it looks wrong, or costs frame time on a Galaxy A06 at graphics 1, one uploaded picture takes its place. The coordinator says the owner allows that one: Ned's head in his green shirt, cut at the collar, no body; a fresh viewer looks first ("would a Roblox moderator see anything wrong here?"), any doubt = no upload; one try; a warning or a rejection = stop all uploads and tell the coordinator. Your own face stays live, the flag stays as the fallback.
 - The owner's rule is no ViewportFrames, with a few allowed ones. Show them both heads in the first Play pictures.
 

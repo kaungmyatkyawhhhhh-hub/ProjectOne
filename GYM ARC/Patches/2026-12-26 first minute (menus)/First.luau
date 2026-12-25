@@ -310,7 +310,8 @@ local function race()
 	end
 	if not state.race then noHeads() return end
 	local s = Glow.Screen()
-	local from, to = math.max(s.barLeft - s.left, 0) + 10, box.wide - 104 / math.min(s.scale, 1) -- (STOP: 81 px from the right edge at the most, and some air)
+	-- (lifting's STOP begins 107 px of the drawing before the right edge on a phone, 123 on a PC, and some air)
+	local from, to = math.max(s.barLeft - s.left, 0) + 10, box.wide - math.max((if s.phone then 107 else 123) + 12, 104 / s.scale)
 	local w, h = math.min(to - from, 440 * box.k), 50 * math.min(box.k, 1.5)
 	local holder = Glow.New("Frame", { Name = "Race", Position = UDim2.fromOffset((from + to - w) / 2, 8), Size = UDim2.fromOffset(w, h) }, root)
 	parts.race = holder

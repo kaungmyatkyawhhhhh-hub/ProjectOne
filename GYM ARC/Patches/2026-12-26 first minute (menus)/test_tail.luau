@@ -94,12 +94,17 @@ say(playerGui:FindFirstChild("FirstMinute") == nil, "off, and it still made a sc
 say(First.Allowed("Store"), "off, and SHOP is not allowed")
 
 attr.FirstMinute, attr.OnMachine = true, true
-local SCREENS = { { "a06", 757, 360, 52, 0, true }, { "small", 568, 320, 0, 0, true }, { "iphone7", 667, 375, 0, 0, true }, { "iphone14", 844, 390, 47, 47, true }, { "wide", 932, 430, 59, 59, true }, { "tablet", 1024, 768, 0, 0, true }, { "pcsmall", 739, 596, 0, 0, false }, { "pc", 1920, 1080, 0, 0, false } }
+local SCREENS = { { "a06", 757, 360, 52, 0, true }, { "small", 568, 320, 0, 0, true }, { "iphone7", 667, 375, 0, 0, true }, { "iphone14", 844, 390, 47, 47, true }, { "wide", 932, 430, 59, 59, true }, { "flat", 932, 430, 0, 0, true }, { "plain", 844, 390, 0, 0, true }, { "tablet", 1024, 768, 0, 0, true }, { "pcsmall", 739, 596, 0, 0, false }, { "pc", 1920, 1080, 0, 0, false } }
 for _, v in SCREENS do
 	local name = v[1]
 	view = { size = V2.new(v[2], v[3]), left = v[4], right = v[5], bar = 208, barBottom = 58 }
 	touch(v[6])
 	local wide, high = v[2] - v[4] - v[5], v[3]
+	-- lifting's STOP (LiftSoul: 132 x 66 round W - 88 - R, 48 in its own units), its left edge counted from the safe area
+	local short0 = math.min(v[2], v[3])
+	local scale0 = if short0 < 500 then math.min(v[2] / 844, v[3] / 390) else math.min(v[2] / 1220, v[3] / 745)
+	local own = scale0 * (if short0 < 500 then 1 / 1.441 else 0.8)
+	local stopAt = (v[2] - (88 + 66 + math.max(0, v[5] / own - 20)) * own) - v[4]
 	local where = {}
 	local function shot(what)
 		local gui = playerGui:FindFirstChild("FirstMinute")
@@ -111,7 +116,7 @@ for _, v in SCREENS do
 				say(b.x >= -1 and b.x + b.w <= wide + 1 and b.y >= -1 and b.y + b.h <= high + 1, name .. " " .. what .. ": '" .. b.text .. "' leaves the screen")
 			end
 			if leaf == "Number" or leaf == "Words" then say(b.y + b.h < high * 0.5, name .. " " .. what .. ": the number comes down to the face") end
-			if leaf == "Race" then say(b.x > (if v[6] then 208 else 104) - v[4] and b.x + b.w < wide - 85 and b.w >= 200, name .. ": the fight bar " .. math.floor(b.x) .. ".." .. math.floor(b.x + b.w)) end
+			if leaf == "Race" then say(b.x > (if v[6] then 208 else 104) - v[4] and b.x + b.w <= stopAt - 6 and b.w >= 200, name .. ": the fight bar " .. math.floor(b.x) .. ".." .. math.floor(b.x + b.w) .. ", STOP from " .. math.floor(stopAt)) if what == "race" then print(name, "fight bar ends " .. math.floor(stopAt - b.x - b.w) .. " px before STOP") end end
 			if leaf == "Card" then say(b.y > 56 and b.y + b.h < where.lift.y, name .. ": the card lies on LIFT or the top row") end
 			if leaf == "Buy" then say(b.w >= 44 and b.h >= 43.5, name .. ": BUY is small " .. math.floor(b.h)) end
 			if leaf == "Bar" and where[what] then say(b.x + b.w < where[what].x and b.x > 112, name .. ": the bar is under LIFT or the thumbstick " .. math.floor(b.x) .. ".." .. math.floor(b.x + b.w)) end
