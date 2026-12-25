@@ -4,7 +4,7 @@
 import sys,os,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H+'/..')
 import paint
-from PIL import Image
+from PIL import Image,ImageDraw
 from scipy.ndimage import distance_transform_edt,label,binary_dilation
 OUT=H+'/kit'
 def layout():
@@ -53,5 +53,21 @@ if __name__=='__main__':
     import shutil
     k=sys.argv[1];N=int(sys.argv[2]) if len(sys.argv)>2 else 1024;L=layout()
     for n,xc in(('UpperArm',2.15),('LowerArm',2.03)):bake(k,n,*L[n],N,xc,.85,L['LowerArm' if n=='UpperArm' else 'UpperArm'][0])
-    for f in os.listdir(H+'/../kit/'+k):
-        if f.startswith('Stock'):shutil.copy(H+'/../kit/'+k+'/'+f,OUT+'/'+k+'/'+f)   # hands, feet and stage 0: unchanged
+    # hands, feet, small-size arms: the game's OWN stock parts (BodyStagesR15.GS0). stock_real_uv.npz = their print layout, measured in Studio (25 Dec): every limb has a whole sheet, left and right differ.
+    # P_ = right, N_ = left. No thin cracks here, only the glow / frost / stone.
+    own=np.load(H+'/stock_real_uv.npz');paint.H=H;ln=paint.lines;paint.lines=lambda k_,sd,lb,Q,r:np.full(len(Q),9.) if r==.5501 else ln(k_,sd,lb,Q,r)
+    yy,xx=np.mgrid[:N,:N]/110.;wall=np.clip(paint.look(k,np.stack([20+xx,-20-.3*yy,20+yy],-1).reshape(-1,3),'Leg',0,0,1)[0].reshape(N,N,3),0,1);wall=(np.where(wall<=.0031308,wall*12.92,1.055*np.maximum(wall,1e-9)**(1/2.4)-.055)*255+.5).astype('u1')
+    for a,side in(('P_','Right'),('N_','Left')):
+        for sheet,parts,l in(('Arm',('UpperArm','LowerArm','Hand'),'Arm'),('Foot',('Foot',),'Leg')):
+            nm='Stock'+side+sheet;paint.bake(k,nm,[(own[a+n+'_P']*1.36,own[a+n+'_UV'],l,(1.94 if l=='Arm' else .59),.03,.5501) for n in parts],N*2,None)
+            u=Image.new('1',(N,N));dr=ImageDraw.Draw(u)
+            for n in parts:
+                for m in own[a+n+'_UV']*N:dr.polygon([(float(x),float(N-y)) for x,y in m],fill=1)
+            free=~binary_dilation(np.asarray(u),iterations=3)   # nobody sees these places in the game, previews do: plain material, empty maps (left-over smears looked like blades and figures to a viewer)
+            for t in('color','normal','rough','metal','glow'):
+                f=f'{OUT}/{k}/{nm}_{t}.png'
+                if not os.path.exists(f):continue
+                im=Image.open(f);A=np.asarray(Image.merge(im.mode,[c.resize((N,N),Image.BOX) for c in im.split()])).copy()
+                if t=='color':z=free|(A[...,3]<128)&(distance_transform_edt(A[...,3]<128)>5);A[...,:3][z]=wall[z]
+                else:A[free]=(128,128,255) if t=='normal' else 0 if t!='rough' else np.median(A[~free],axis=0).astype('u1')
+                Image.fromarray(A).save(f)

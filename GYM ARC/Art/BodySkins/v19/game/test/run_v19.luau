@@ -3,6 +3,7 @@
 local fs, luau, roblox, process = require("@lune/fs"), require("@lune/luau"), require("@lune/roblox"), require("@lune/process")
 local W = require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-23 vanished body/test/world")
 local WHICH = process.args[1] or "new"
+local BODIES = if process.args[2] == "bodies" then process.args[3] or "fix" else process.env.BODIES -- (BODIES=fix in front of an older test: that test with the bodies patch in) (../../2026-12-26 bodies before the publish: today | fix; v4935 is "today") (up here since 25 Dec: body() reads it, and got nothing before)
 local CONFIG = "../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-23 vanished body/test/config/" -- (the game's own config modules, place copy 23 Dec 08:26)
 local V3, CF = roblox.Vector3, roblox.CFrame
 local new, now, wait = W.new, W.now, W.task.wait
@@ -15,7 +16,7 @@ local RS, SPS = new("Folder", nil, "ReplicatedStorage"), nil
 local Players = new("Players", nil, "Players")
 local shared = new("Folder", RS, "Shared") local config = new("Folder", shared, "Config")
 local warns = {}
-local services = { Players = Players, ReplicatedStorage = RS, Workspace = W.Workspace, RunService = W.RunService, ContentProvider = W.ContentProvider, Stats = W.Stats, CollectionService = {} }
+local services = { Players = Players, ReplicatedStorage = RS, Workspace = W.Workspace, RunService = W.RunService, ContentProvider = W.ContentProvider, Stats = W.Stats, CollectionService = { GetTagged = function() return {} end } }
 local gameT = setmetatable({ GetService = function(_, n) return services[n] end }, { __index = function(_, k) return services[k] end })
 local instanceT = { new = function(class, parent) return new(class, parent) end }
 local function env(scriptNode)
@@ -26,6 +27,7 @@ local function env(scriptNode)
 	e.warn = function(...) table.insert(warns, table.concat({ ... }, " ")) end
 	e.__fuzzy = function(a, b) return (a:ToObjectSpace(b).LookVector - V3.new(0, 0, -1)).Magnitude < 2e-3 end
 	e.__slow = function() return W.slowSwaps == true end
+	e.__wfc = function(i, n, t) local t0 = W.now() while not i:FindFirstChild(n) and W.now() - t0 < t do W.task.wait() end return i:FindFirstChild(n) end -- (REALWAIT=1: WaitForChild waits like Roblox's)
 	e.RaycastParams = { new = function() return {} end }
 	if scriptNode and scriptNode.Name == "StageBodyClient" then -- (one forced error inside load)
 		e.string = setmetatable({ match = function(s, p) if W.throw and p == "(%d%d%d%d+)%D*$" then W.throw = nil error("forced error") end return string.match(s, p) end }, { __index = string })
@@ -166,8 +168,8 @@ end
 local function read(f) return (fs.readFile(f):gsub("\r\n", "\n")) end
 local NEW = WHICH ~= "old"
 local SPAWN = if process.args[2] == "spawn" then process.args[3] or "fix" else nil -- (../../2026-12-24 dressed at spawn: today | client | fix)
-local BODIES = if process.args[2] == "bodies" then process.args[3] or "fix" else process.env.BODIES -- (BODIES=fix in front of an older test: that test with the bodies patch in) (../../2026-12-26 bodies before the publish: today | fix; v4935 is "today")
 local V19 = process.env.V19 -- (V19=on or off in front of any test: the new bodies are in, their switch on or off; bare = switch on, body script not changed)
+if process.env.OLDREAL then require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/test/more/oldrigs")(new, RS, roblox, code(read("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/build_rigs.luau"), "build_rigs0", new("ModuleScript", nil, "x"))()) end
 local newSet = if V19 then require("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/test/set_up")(new, RS, V19 ~= "off", code(read("../../../../../Patches/2026-12-24 skin clothes/test/../../2026-12-26 body v19/build_rigs.luau"), "build_rigs", new("ModuleScript", nil, "build_rigs"))()) else nil
 EDITS = require("../../../../../Patches/2026-12-24 skin clothes/test/../edits")
 local function use(path, src)
@@ -180,11 +182,10 @@ local function use(path, src)
 end
 local vfx = new("Folder", shared, "VFX")
 local BodySkin = req(module(vfx, "BodySkin", (fs.readFile("../BodySkin.luau"):gsub("\r\n", "\n"))))
-local kit = new("Folder", RS, "BodySkinKit") local kitSkins, stock = new("Folder", kit, "Skins"), new("Folder", kit, "StockBare")
-for i, p in { "UpperArm", "LowerArm", "Hand", "LowerLeg", "Foot" } do for _, side in { "Left", "Right" } do new("MeshPart", stock, side .. p, { MeshId = "rbxassetid://" .. (770000 + i), Size = V3.new(1, 1, 1) }) end end
+local kit = new("Folder", RS, "BodySkinKit") local kitSkins = new("Folder", kit, "Skins")
 for i, n in { "Inferno", "Frostbite" } do
 	local f = new("Folder", kitSkins, "Alter_" .. n) f:SetAttribute("On", true) skin("Alter_" .. n, 1)
-	for j, sheet in { "UpperArm", "LowerArm", "Stock" } do
+	for j, sheet in { "UpperArm", "LowerArm", "StockRightArm", "StockLeftArm", "StockRightFoot", "StockLeftFoot" } do
 		local id = tostring(8888500 + i * 10 + j) PIC[id] = 2 PIC[tostring(tonumber(id) + 1000)] = 2
 		new("SurfaceAppearance", f, sheet, { ColorMap = "rbxassetid://" .. id, Color = roblox.Color3.new(1, 1, 1) }):SetAttribute("Pictures", id .. "," .. tonumber(id) + 1000 .. ",,,")
 	end
@@ -209,6 +210,8 @@ src = src:gsub("a%.Rotation:FuzzyEq%(b%.Rotation, 1e%-3%)", "__fuzzy(a, b)")
 
 local fails = 0
 local function say(ok, name, text) if not ok then fails += 1 end print((if ok then "PASS  " else "FAIL  ") .. name .. "  " .. (text or "")) end
+local errors = {} -- (25 Dec) a script error is a FAIL, printed once each; the forced one is part of a test
+function W.onError(text) if errors[text] or string.find(text, "forced error", 1, true) then return end errors[text] = true say(false, "SCRIPT ERROR", text) end
 local function server() local c = me.Character Outfit.Put(me, c, c:FindFirstChildOfClass("Shirt")) end -- what BodyService does after every change
 local function wear(alter) me:SetAttribute("Alter", alter) server() end
 local function row(f, ...) local r f(function(s, code, who, text) if not r or r[1] == "PASS" then r = { s, code .. " " .. who .. ": " .. text } end end, ...) return r[1] == "PASS", r[2] end
@@ -222,12 +225,17 @@ end)
 -- every frame of a stretch: never a skin on the chest whose picture is not here, never bare legs
 local function watch(name, seconds, want, act)
 	local t0, wrong, text = now(), 0, nil
+	local unseen = 0 -- (BODIES: a new body waits out of sight for its real shape, NotSeen; half a second is the most)
 	bare = 0
 	if act then act() end
-	while now() - t0 < seconds do wait() local ok, t = row(Doctor.Check) if not ok then wrong += 1 text = text or string.format("%.2f s: %s", now() - t0, t) end end
+	while now() - t0 < seconds do wait() local ok, t = row(Doctor.Check) if not ok and BODIES and unseen < 30 and me.Character:GetAttribute("NotSeen") then unseen += 1 elseif not ok then wrong += 1 text = text or string.format("%.2f s: %s", now() - t0, t) end end
 	say(wrong == 0 and bare == 0 and chest() == want, name, bare .. " bare, " .. wrong .. " wrong frames, ends in " .. chest() .. (if text then " | " .. text else ""))
 end
 grow(12) RS:SetAttribute("DarkOutfit", true) server() W.started = true
+-- sizes 1 and up get hands and feet of their own here (the live set has them), so wearing a skin must swap them to stock, and taking it off must swap back
+for _, g in RS.BodyStagesR15:GetChildren() do if g.Name ~= "GS0" then for _, d in g:GetDescendants() do
+	if d:IsA("MeshPart") and (string.find(d.Name, "Hand", 1, true) or string.find(d.Name, "Foot", 1, true)) then d.MeshId = "rbxassetid://" .. (771000 + #d.Name + (if string.find(d.Name, "Left", 1, true) then 50 else 0)) end end end end
+local stageNow = 1
 
 code(src, "StageBodyClient", new("LocalScript", nil, "StageBodyClient"))()
 RS.BodyStagesR15:SetAttribute("NewBodies", true) wait(4)
@@ -243,7 +251,11 @@ local function state(skinName) -- nil = right; else what is wrong
 		if count(p) > 1 then return p .. " two surfaces" end
 	end end
 	for _, p in REST do if string.find(sheetOf(p), "BodySkin", 1, true) or string.find(sheetOf(p), "SkinStage", 1, true) then return p .. " wears " .. sheetOf(p) end end
-	for _, p in ENDS do local m = tonumber(W.key(me.Character[p].MeshId)) if (m == 770003 or m == 770005) ~= (skinName ~= nil) then return p .. " mesh " .. m end end
+	for _, p in ENDS do local m, stockId = W.key(me.Character[p].MeshId), W.key(RS.BodyStagesR15.GS0[p].MeshId)
+		if skinName and m ~= stockId then return p .. " not the stock shape: " .. m end
+		local set = RS:FindFirstChild("BodyStagesV19") or RS.BodyStagesR15 -- (bodies' new set, where it is in)
+		local ownId = W.key(set["GS" .. stageNow][p].MeshId)
+		if not skinName and m ~= ownId then return p .. " not its own shape: " .. m .. " instead of " .. ownId end end
 	if not Outfit.Shown(me.Character) then return "the clothes are off" end
 	return nil
 end
@@ -254,7 +266,7 @@ local function steady(skinName, seconds) local made, bad, first = {}, 0, nil loc
 	local n = 0 while now() - t0 < seconds do wait() local w = state(skinName) if w then bad += 1 first = first or w end local _, c = sheetOf("LeftFoot") if c and not made[c] then made[c] = true n += 1 end end
 	return bad == 0 and n <= 1, bad .. " wrong frames, " .. n .. " surfaces on the foot" .. (if first then " | " .. first else "") end
 for _, stage in { 0, 1, 12, 25 } do
-	wear(nil) grow(stage) wait(8)
+	wear(nil) stageNow = stage grow(stage) wait(8)
 	local before = sizes()
 	wear("Alter_Inferno") local t0 = now() local torn = nil
 	while state("Alter_Inferno") and now() - t0 < 25 do wait() local h, a = sheetOf("LeftHand"), sheetOf("LeftUpperArm") if (string.find(h, "BodySkin", 1, true) == nil) ~= (string.find(a, "BodySkin", 1, true) == nil) then torn = h .. " / " .. a end end
@@ -263,7 +275,7 @@ for _, stage in { 0, 1, 12, 25 } do
 	local ok, text = steady("Alter_Inferno", 6) say(ok, "size " .. stage .. ": stays on", text)
 	local d = sameSizes(before, sizes()) say(d == nil, "size " .. stage .. ": body keeps its size", d)
 end
-grow(20) wait(8) say(state("Alter_Inferno") == nil, "a growth spurt while worn", state("Alter_Inferno"))
+stageNow = 20 grow(20) wait(8) say(state("Alter_Inferno") == nil, "a growth spurt while worn", state("Alter_Inferno"))
 wear("Alter_Frostbite") wait(8) say(state("Alter_Frostbite") == nil, "Inferno -> Frostbite", state("Alter_Frostbite"))
 wear(nil) wait(8) say(state(nil) == nil, "taken off", state(nil))
 wear("Alter_Ruby") wait(12) say(sheetOf("UpperTorso") ~= "none" and not Outfit.Shown(me.Character), "an old skin still works", sheetOf("UpperTorso"))

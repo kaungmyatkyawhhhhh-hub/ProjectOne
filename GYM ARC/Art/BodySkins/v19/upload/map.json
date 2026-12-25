@@ -1,197 +1,242 @@
 {
-"warm_rock_b_color.png": [
-"Inferno",
-"LowerArm",
-"color"
-],
-"warm_rock_b_glow.png": [
-"Inferno",
-"LowerArm",
-"glow"
-],
-"warm_rock_b_normal.png": [
-"Inferno",
-"LowerArm",
-"normal"
-],
-"warm_rock_b_rough.png": [
-"Inferno",
-"LowerArm",
-"rough"
-],
-"warm_rock_c_color.png": [
-"Inferno",
-"Stock",
-"color"
-],
-"warm_rock_c_glow.png": [
-"Inferno",
-"Stock",
-"glow"
-],
-"warm_rock_c_normal.png": [
-"Inferno",
-"Stock",
-"normal"
-],
-"warm_rock_c_rough.png": [
-"Inferno",
-"Stock",
-"rough"
-],
-"warm_rock_a_color.png": [
-"Inferno",
-"UpperArm",
-"color"
-],
-"warm_rock_a_glow.png": [
-"Inferno",
-"UpperArm",
-"glow"
-],
-"warm_rock_a_normal.png": [
-"Inferno",
-"UpperArm",
-"normal"
-],
-"warm_rock_a_rough.png": [
-"Inferno",
-"UpperArm",
-"rough"
-],
-"blue_ice_b_color.png": [
-"Frostbite",
-"LowerArm",
-"color"
-],
-"blue_ice_b_glow.png": [
-"Frostbite",
-"LowerArm",
-"glow"
-],
-"blue_ice_b_normal.png": [
-"Frostbite",
-"LowerArm",
-"normal"
-],
-"blue_ice_b_rough.png": [
-"Frostbite",
-"LowerArm",
-"rough"
-],
-"blue_ice_c_color.png": [
-"Frostbite",
-"Stock",
-"color"
-],
-"blue_ice_c_glow.png": [
-"Frostbite",
-"Stock",
-"glow"
-],
-"blue_ice_c_normal.png": [
-"Frostbite",
-"Stock",
-"normal"
-],
-"blue_ice_c_rough.png": [
-"Frostbite",
-"Stock",
-"rough"
-],
-"blue_ice_a_color.png": [
-"Frostbite",
-"UpperArm",
-"color"
-],
-"blue_ice_a_glow.png": [
-"Frostbite",
-"UpperArm",
-"glow"
-],
-"blue_ice_a_normal.png": [
-"Frostbite",
-"UpperArm",
-"normal"
-],
-"blue_ice_a_rough.png": [
-"Frostbite",
-"UpperArm",
-"rough"
-],
-"dark_stone_b_color.png": [
-"BlackMarble",
-"LowerArm",
-"color"
-],
-"dark_stone_b_glow.png": [
-"BlackMarble",
-"LowerArm",
-"glow"
-],
-"dark_stone_b_metal.png": [
-"BlackMarble",
-"LowerArm",
-"metal"
-],
-"dark_stone_b_normal.png": [
-"BlackMarble",
-"LowerArm",
-"normal"
-],
-"dark_stone_b_rough.png": [
-"BlackMarble",
-"LowerArm",
-"rough"
-],
-"dark_stone_c_color.png": [
-"BlackMarble",
-"Stock",
-"color"
-],
-"dark_stone_c_glow.png": [
-"BlackMarble",
-"Stock",
-"glow"
-],
-"dark_stone_c_metal.png": [
-"BlackMarble",
-"Stock",
-"metal"
-],
-"dark_stone_c_normal.png": [
-"BlackMarble",
-"Stock",
-"normal"
-],
-"dark_stone_c_rough.png": [
-"BlackMarble",
-"Stock",
-"rough"
-],
-"dark_stone_a_color.png": [
-"BlackMarble",
-"UpperArm",
-"color"
-],
-"dark_stone_a_glow.png": [
-"BlackMarble",
-"UpperArm",
-"glow"
-],
-"dark_stone_a_metal.png": [
-"BlackMarble",
-"UpperArm",
-"metal"
-],
-"dark_stone_a_normal.png": [
-"BlackMarble",
-"UpperArm",
-"normal"
-],
-"dark_stone_a_rough.png": [
-"BlackMarble",
-"UpperArm",
-"rough"
-]
+ "warm_rock_b_color.png": [
+  "Inferno",
+  "LowerArm",
+  "color"
+ ],
+ "warm_rock_b_glow.png": [
+  "Inferno",
+  "LowerArm",
+  "glow"
+ ],
+ "warm_rock_b_normal.png": [
+  "Inferno",
+  "LowerArm",
+  "normal"
+ ],
+ "warm_rock_b_rough.png": [
+  "Inferno",
+  "LowerArm",
+  "rough"
+ ],
+ "warm_rock_a_color.png": [
+  "Inferno",
+  "UpperArm",
+  "color"
+ ],
+ "warm_rock_a_glow.png": [
+  "Inferno",
+  "UpperArm",
+  "glow"
+ ],
+ "warm_rock_a_normal.png": [
+  "Inferno",
+  "UpperArm",
+  "normal"
+ ],
+ "warm_rock_a_rough.png": [
+  "Inferno",
+  "UpperArm",
+  "rough"
+ ],
+ "blue_ice_b_color.png": [
+  "Frostbite",
+  "LowerArm",
+  "color"
+ ],
+ "blue_ice_b_glow.png": [
+  "Frostbite",
+  "LowerArm",
+  "glow"
+ ],
+ "blue_ice_b_normal.png": [
+  "Frostbite",
+  "LowerArm",
+  "normal"
+ ],
+ "blue_ice_b_rough.png": [
+  "Frostbite",
+  "LowerArm",
+  "rough"
+ ],
+ "blue_ice_a_color.png": [
+  "Frostbite",
+  "UpperArm",
+  "color"
+ ],
+ "blue_ice_a_glow.png": [
+  "Frostbite",
+  "UpperArm",
+  "glow"
+ ],
+ "blue_ice_a_normal.png": [
+  "Frostbite",
+  "UpperArm",
+  "normal"
+ ],
+ "blue_ice_a_rough.png": [
+  "Frostbite",
+  "UpperArm",
+  "rough"
+ ],
+ "dark_stone_b_color.png": [
+  "BlackMarble",
+  "LowerArm",
+  "color"
+ ],
+ "dark_stone_b_glow.png": [
+  "BlackMarble",
+  "LowerArm",
+  "glow"
+ ],
+ "dark_stone_b_metal.png": [
+  "BlackMarble",
+  "LowerArm",
+  "metal"
+ ],
+ "dark_stone_b_normal.png": [
+  "BlackMarble",
+  "LowerArm",
+  "normal"
+ ],
+ "dark_stone_b_rough.png": [
+  "BlackMarble",
+  "LowerArm",
+  "rough"
+ ],
+ "dark_stone_a_color.png": [
+  "BlackMarble",
+  "UpperArm",
+  "color"
+ ],
+ "dark_stone_a_glow.png": [
+  "BlackMarble",
+  "UpperArm",
+  "glow"
+ ],
+ "dark_stone_a_metal.png": [
+  "BlackMarble",
+  "UpperArm",
+  "metal"
+ ],
+ "dark_stone_a_normal.png": [
+  "BlackMarble",
+  "UpperArm",
+  "normal"
+ ],
+ "dark_stone_a_rough.png": [
+  "BlackMarble",
+  "UpperArm",
+  "rough"
+ ],
+ "blue_ice_c_color.png": [
+  "Frostbite",
+  "StockRightArm",
+  "color"
+ ],
+ "blue_ice_c_rough.png": [
+  "Frostbite",
+  "StockRightArm",
+  "rough"
+ ],
+ "blue_ice_d_color.png": [
+  "Frostbite",
+  "StockLeftArm",
+  "color"
+ ],
+ "blue_ice_d_rough.png": [
+  "Frostbite",
+  "StockLeftArm",
+  "rough"
+ ],
+ "blue_ice_e_color.png": [
+  "Frostbite",
+  "StockRightFoot",
+  "color"
+ ],
+ "blue_ice_f_color.png": [
+  "Frostbite",
+  "StockLeftFoot",
+  "color"
+ ],
+ "dark_stone_c_color.png": [
+  "BlackMarble",
+  "StockRightArm",
+  "color"
+ ],
+ "dark_stone_c_rough.png": [
+  "BlackMarble",
+  "StockRightArm",
+  "rough"
+ ],
+ "dark_stone_d_color.png": [
+  "BlackMarble",
+  "StockLeftArm",
+  "color"
+ ],
+ "dark_stone_d_rough.png": [
+  "BlackMarble",
+  "StockLeftArm",
+  "rough"
+ ],
+ "dark_stone_e_color.png": [
+  "BlackMarble",
+  "StockRightFoot",
+  "color"
+ ],
+ "dark_stone_f_color.png": [
+  "BlackMarble",
+  "StockLeftFoot",
+  "color"
+ ],
+ "warm_rock_c_color.png": [
+  "Inferno",
+  "StockRightArm",
+  "color"
+ ],
+ "warm_rock_c_rough.png": [
+  "Inferno",
+  "StockRightArm",
+  "rough"
+ ],
+ "warm_rock_c_glow.png": [
+  "Inferno",
+  "StockRightArm",
+  "glow"
+ ],
+ "warm_rock_d_color.png": [
+  "Inferno",
+  "StockLeftArm",
+  "color"
+ ],
+ "warm_rock_d_rough.png": [
+  "Inferno",
+  "StockLeftArm",
+  "rough"
+ ],
+ "warm_rock_d_glow.png": [
+  "Inferno",
+  "StockLeftArm",
+  "glow"
+ ],
+ "warm_rock_e_color.png": [
+  "Inferno",
+  "StockRightFoot",
+  "color"
+ ],
+ "warm_rock_e_glow.png": [
+  "Inferno",
+  "StockRightFoot",
+  "glow"
+ ],
+ "warm_rock_f_color.png": [
+  "Inferno",
+  "StockLeftFoot",
+  "color"
+ ],
+ "warm_rock_f_glow.png": [
+  "Inferno",
+  "StockLeftFoot",
+  "glow"
+ ]
 }

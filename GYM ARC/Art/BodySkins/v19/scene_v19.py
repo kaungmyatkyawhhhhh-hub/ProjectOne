@@ -3,7 +3,7 @@ import bpy,sys,os,math,json,numpy as np
 from mathutils import Vector,Matrix
 H=os.path.dirname(os.path.abspath(__file__));A=sys.argv[sys.argv.index('--')+1:];LAD=H+'/../../BodyAI/r54_sculpt3/v19/ladder/'
 src=open(H+'/../scene.py',encoding='utf-8').read();pre,post=src.split("K=('Inferno'",1);exec(pre.replace("H=os.path.dirname(os.path.abspath(__file__))","pass").replace("{H}/kit/","{H}/kit/"))
-q=np.load(H+'/../kit/stock.npz')
+q=np.load(H+'/stock_real_uv.npz')
 def ladder(st):
     n=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=LAD+'Body_s%02d.glb'%st);J=json.load(open(LAD+'tab_s%02d.json'%st));o={o.name.split('_',1)[1].split('.')[0]:o for o in set(bpy.data.objects)-n if o.type=='MESH'}
     e,j=J['ext'],J['joints'];sh=lambda p,a:np.array([-j[p][a][0]*e[p][0],j[p][a][2]*e[p][2],j[p][a][1]*e[p][1]]);t=st/25;C={}
@@ -39,12 +39,12 @@ def person(k,X,hc,seed,st):
         ob.data.materials.append(tk if n=='UpperTorso' else worn(k,s) if 'Arm' in n else pants)
     for s,g in(('Left',1),('Right',-1)):
         for n,kk in(('Hand',J['hand']),('Foot',J['foot'])):
-            P,U=q[n+'_P'].copy(),q[n+'_UV'];c=(P.reshape(-1,3).max(0)+P.reshape(-1,3).min(0))/2;E=np.ptp(P.reshape(-1,3),axis=0);P=P-c
+            w=('P_' if g>0 else 'N_')+n;P,U=q[w+'_P'].copy()*[g,1,1],q[w+'_UV'];P,U=(P,U) if g>0 else (P[:,::-1],U[:,::-1]);c=(P.reshape(-1,3).max(0)+P.reshape(-1,3).min(0))/2;E=np.ptp(P.reshape(-1,3),axis=0);P=P-c
             sz=np.array(dict(Hand=(.7508,.7687,.9878),Foot=(.7983,1.1959,.4665))[n])*1.36*kk;P=P/E*sz
             if n=='Hand':a=math.radians(J['wrist_turn']);R=np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]);P=P@R.T+C['LeftW']+[.055*1.36*kk,0,-.129*1.36*kk]
             else:P=P+[C['LeftA'][0],-.096*1.36*kk,sz[2]/2]
-            if g<0:P=P[:,::-1]*[-1,1,1];U=U[:,::-1]
-            v,inv=np.unique(np.round(P.reshape(-1,3),4),axis=0,return_inverse=True);me=bpy.data.meshes.new(s+n);me.from_pydata(v.tolist(),[],inv.reshape(-1,3).tolist());me.uv_layers.new().data.foreach_set('uv',U.ravel());ob=bpy.data.objects.new(s+n,me);sc.collection.objects.link(ob);ob.location.x=X;ob.data.materials.append(worn(k,'Stock'));[setattr(p,'use_smooth',True) for p in me.polygons];bpy.context.view_layer.objects.active=ob;ob.select_set(True);bpy.ops.object.shade_auto_smooth(angle=math.radians(50));ob.select_set(False)
+            if g<0:P,U=P[:,::-1]*[-1,1,1],U[:,::-1]
+            v,inv=np.unique(np.round(P.reshape(-1,3),4),axis=0,return_inverse=True);me=bpy.data.meshes.new(s+n);me.from_pydata(v.tolist(),[],inv.reshape(-1,3).tolist());me.uv_layers.new().data.foreach_set('uv',U.ravel());ob=bpy.data.objects.new(s+n,me);sc.collection.objects.link(ob);ob.location.x=X;ob.data.materials.append(worn(k,'Stock'+('Right' if g>0 else 'Left')+('Arm' if n=='Hand' else n)));[setattr(p,'use_smooth',True) for p in me.polygons];bpy.context.view_layer.objects.active=ob;ob.select_set(True);bpy.ops.object.shade_auto_smooth(angle=math.radians(50));ob.select_set(False)
     before=set(bpy.data.objects);hair(X,hc,seed);head(X)
     for ob in set(bpy.data.objects)-before:ob.location=(X+(ob.location.x-X)*.92,(ob.location.y)*.92-.10,5.3+(ob.location.z-5.48)*.92);ob.scale=[v*.92 for v in ob.scale]
 post="K=('Inferno'"+post

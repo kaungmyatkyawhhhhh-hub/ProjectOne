@@ -23,4 +23,8 @@ return {
 	{ "ReplicatedStorage.Shared.SkinReady", {
 		{ "local function skins(name: string): { Instance }\n", "local function skins(name: string): { Instance }\n	local new = (require(script.Parent:WaitForChild(\"VFX\"):WaitForChild(\"BodySkin\")) :: any).For(name)\n	if new then return new:GetChildren() end -- (arms, forearms, hands + feet: each with its own Pictures)\n" },
 	} },
+	{ "ReplicatedStorage.Shared.Config.AlterLooks", { -- (read live in v4946) the old skins' chest ball, crown, cuffs and chest light are not in the picture the owner approved
+		{ "function AlterLooks.For(skin: any)\n", "local plain = {} -- [skin id] = its look without pieces and light: embers, mist, gold dust and steps stay\nfunction AlterLooks.For(skin: any)\n" },
+		{ "then return nil end\n	return look, id\nend\n", "then return nil end\n	if look and (require(script.Parent.Parent:WaitForChild(\"VFX\"):WaitForChild(\"BodySkin\")) :: any).For(skin) then\n		if not plain[id] then\n			plain[id] = table.clone(look) plain[id].pieces, plain[id].light = {}, nil\n			if look.idle then plain[id].idle = table.clone(look.idle) plain[id].idle.speed, plain[id].idle.up = math.min(look.idle.speed, 0.6), nil end -- (they start at the chest: gone before the face)\n		end\n		look = plain[id]\n	end\n	return look, id\nend\n" },
+	} },
 }
