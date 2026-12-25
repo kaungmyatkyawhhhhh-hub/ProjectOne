@@ -27,7 +27,7 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | save | any value in the save (about 90: cash, cars, levels, crates, plates, paint, goals, receipts ...) is not the same after leaving and joining |
 | errors | any script error, or a part of the game that says it failed, on the player's or the server's side |
 | put back | a script is not letter by letter what it was |
-| words, names, upgrades | the offline tests (`strings_check.py`, `undeclared.py`, `stages/run.py`) |
+| words, names, upgrades | the offline tests: `strings_check.py`, `undeclared.py` and `few_values.py` (a call that gives a function too few values, made after the jail fault), `stages/run.py` |
 | FULL: save 2, drive | the same with a real second join |
 | FULL: crates | price, car waiting at the airport, SKIP and OK |
 | FULL: robbery | ATM, star, officer stand-in, jail, bail price, back on the street in your own car |

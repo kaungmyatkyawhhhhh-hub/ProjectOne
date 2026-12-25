@@ -47,18 +47,22 @@ def offline(name, cmd, good, faults=None):
 
 
 def names():
-    """undeclared names in the scripts, minus the ones that were looked at (known_names.txt)"""
+    """undeclared names in the scripts, minus the ones that were looked at (known_names.txt), and calls that give too few values"""
     t0 = time.time()
     files = sorted(glob.glob("src/**/*.lua", recursive=True))
     with ThreadPoolExecutor(6) as pool:
+        few = pool.submit(run, ["tools/few_values.py"])
         outs = list(pool.map(lambda k: run(["tools/undeclared.py"] + files[k::6])[1], range(6)))
+        few = few.result()[1]
     seen = {re.sub(r"\\", "/", re.sub(r" \(about line.*", "", l)) for o in outs for l in o.splitlines() if l.startswith("src")}
     f = os.path.join(HERE, "known_names.txt")
     if "names" in sys.argv:
         open(f, "w", encoding="utf-8", newline="\n").write("\n".join(sorted(seen)) + "\n")
     known = set(open(f, encoding="utf-8").read().splitlines()) if os.path.exists(f) else set()
     new = sorted(seen - known) + ["undeclared.py stopped: " + (o.strip().splitlines() or ["?"])[-1] for o in outs if "undeclared names:" not in o]
-    return {"name": "names", "status": "FAIL" if new else "PASS", "note": "" if new else "%d scripts, no undeclared name" % len(files), "fails": new, "secs": round(time.time() - t0)}
+    if "calls with too few values: 0" not in few:
+        new += [l for l in few.splitlines() if l.startswith("src")] or ["few_values.py stopped"]
+    return {"name": "names", "status": "FAIL" if new else "PASS", "note": "" if new else "%d scripts, no undeclared name, no call with too few values" % len(files), "fails": new, "secs": round(time.time() - t0)}
 
 
 def ck(b):

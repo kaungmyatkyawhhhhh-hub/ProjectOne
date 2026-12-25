@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "5"
+Check.VERSION = "6"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -689,7 +689,7 @@ function Check.Client()
 		end
 		return n
 	end
-	local function wrong(): { [string]: boolean }
+	local function look(): { [string]: boolean }
 		local o = {}
 		for _, g in gui:GetChildren() do
 			if g:IsA("ScreenGui") and g.Enabled and not SKIP[g.Name] then
@@ -699,6 +699,15 @@ function Check.Client()
 				end end
 			end
 		end
+		return o
+	end
+	-- looked at twice: a word that is just growing or sliding in is not a fault
+	local function wrong(): { [string]: boolean }
+		local o = look()
+		if next(o) == nil then return o end
+		task.wait(0.8)
+		local again = look()
+		for line in o do if not again[line] then o[line] = nil end end
 		return o
 	end
 	local Menu = nil
