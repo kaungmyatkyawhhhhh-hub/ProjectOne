@@ -2,7 +2,7 @@
 **Not in the game.** For the first update after the publish. Owner on the drawing: "Yes, build it". Picture: `Monetization/2026-12-25 money swarm/NEW SHOP built, beside the drawing.jpg`.
 
 ## Install (only after the coordinator writes that the game is published)
-1. The five icons uploaded, ids into `modules/IconArt.luau` (Own: lightning, potion, trainer_add, party, house), `python build.py`. Without ids, icons already in the game stand in (`IconArt.Until`).
+1. Nothing to upload: the five icons are icons the game already has (bolt, pump, whistle, sound, barbell). `python build.py`.
 2. The money update first (`Patches/2026-12-26 money update (after the publish)`), then `patches/0_modules.luau`, then `patches/13_shop_pages.luau`. Every place it changes was found exactly once in v4914 (read only).
 3. Switch `IconShopPages` on, Play on temporary data, phone and PC. Way back: switch off.
 
