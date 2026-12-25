@@ -1,6 +1,6 @@
 # Icon and thumbnails for Myanmar City, second set (25 Dec 2026)
 
-Everything is in `City Legends/Icon and thumbnails 25 Dec/`. **Nothing is on Roblox yet: it waits for the owner's yes.** Nothing in the game was changed.
+Everything is in `City Legends/Icon and thumbnails 25 Dec/`. **LIVE on Roblox since 25 Dec** (owner: "Yes, upload all"). Icon, game page thumbnails and home page thumbnails are set and approved. Nothing in the game was changed (still version 2808).
 
 ![[0 - OLD beside NEW.jpg]]
 
@@ -17,6 +17,20 @@ Everything is in `City Legends/Icon and thumbnails 25 Dec/`. **Nothing is on Rob
 - **The old ones can't go up all the same:** all four show the exact shape of a real Lamborghini, which is the owner's fault number 1. So the advice is the whole new set, with the chase (B) as the weak one.
 - **The icon was fixed after the owner's "Fix the icon first" (25 Dec).** The first new icon (car + tower on plain dark blue) lost 0 to 6: "cool car", but nothing happens. The old one won with smoke, city lights and speed. So the new one got a street, a drift and tyre smoke. Judges now say: "cars and city at once". The dropped one is `1b - ICON clean dark, dropped.jpg`.
 - Dropped for C: the crate opening (0 of 6 against the old close pass; nothing moves in it).
+
+## Live on Roblox (25 Dec)
+
+| Picture | Icon / game page image id | Home page image id | Home page thumbnail id |
+|---|---|---|---|
+| Icon | 135353771755362 | | |
+| A. Cheap car, dream car (first) | 110360629909474 | 110770251812475 | eaae2c50-3c38-431d-bd6b-d7382076dd35 |
+| B. Police chase | 130332601758195 | 85069698030520 | a5d967f2-64ff-43f8-8816-e007aab202c8 |
+| C. Close pass | 128606984758036 | 140244712657432 | c4c9f53e-64bb-401b-b544-b178749746f3 |
+
+- Home page set 71650f3a-728b-4f50-acc0-d728bef0cbbd: all three are on, Roblox picks one per player. Take out the weakest only after real clicks (qPTR in the Creator Dashboard), not after AI votes.
+- Checked: the public page opens with A, the four public pictures are the same as our files, all approved by Roblox.
+- Before this the page had no pictures of its own, so nothing was replaced.
+- Still empty on the page: the description. Rating shows "Minimal, 16+".
 
 ## What the owner said about the 24 Dec set, and what was done
 

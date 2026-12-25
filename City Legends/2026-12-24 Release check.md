@@ -3,7 +3,7 @@
 ## Live now (25 Dec 2026)
 - **The owner published version 2808.** Checked inside the live version itself (Open Cloud Luau run on version 2808): 247 of 248 scripts equal the repo (`LamboClusterArt` differs on purpose), save store `CityLegends_v1`, no test leftovers, 5 spins, VIP +20%, shop ids right. All 3 passes and 17 products are for sale at the right prices.
 - **Not seen yet:** nobody has joined since the publish (0 players, 199 visits), so the live game has not been played.
-- **Still wrong on the live page:** the icon and thumbnail are Roblox's grey defaults, the description is empty, private servers are off, rating "Minimal, 16+".
+- **Still wrong on the live page:** ~~the icon and thumbnail are Roblox's grey defaults~~ (done 25 Dec: icon + 3 thumbnails live, see [[2026-12-25 Icon and thumbnails - second set]]), the description is empty, private servers are off, rating "Minimal, 16+".
 - **Still wrong in the live game:** ChatVersion is LegacyChatService (covers the left buttons on phones). Needs the owner's click, then a second publish.
 - Icon, thumbnails and description can be set by API: image upload, then PATCH `/assets/v1/assets/<place id>?updateMask=icon` / `previews` (guide: Roblox docs "Manage experience icons and thumbnails"). Public, so only after the owner's yes.
 
