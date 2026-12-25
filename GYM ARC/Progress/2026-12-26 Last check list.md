@@ -14,6 +14,9 @@ Start only when menus has handed over. Any dead machine that isn't healed = stop
 - [ ] `MachineSweepOff` cleared in Edit before the last save.
 
 **C. Calm phone screen**
+- **v5016 (26 Dec):** TRAIN LEGS is back: on the bar about 2 s after STOP, after 5 s "Tap the bar to train LEGS!" until the tap (phone and PC). New player to Growth Spurt 1, shop, Ned on the phone: PASS. Trash: each piece paid once (90 = 40 x 2.25 boost), small steps beside it 0. OPEN: after a far jump onto a piece the coins rose by 200 while the piece stayed; most likely the 2-minute playtime gift (Config/Playtime: 200 coins), the time fits. To prove in the next Play: far jump again well after minute 2, coins must not move. POSES line 4 s, then the arrow on MORE, +25 once. Switch off = the old screen, PASS.
+- **FAIL v5016:** with four buttons (Growth Spurt 2 on) MORE covers 27x22 px of the thumbstick on 705x338. Menus moves it, and a guide then also waits for its button.
+- The grey line "Mike O'Hurn · Daily Workout" = Roblox's own name tag of NPCs.Riley (Humanoid.DisplayName). After Christmas.
 - FAIL v5011, phone: after the bench the bar says "GROW 50%" and nothing says LEGS for 30 s (the tap on the bar does go to the squat rack). Menus puts the words back. Fine in the same Play: TRAIN, bench arrows, TAP TO GROW, GO TO SHOP, POWER BAR, GO TO NED, his win.
 - Trap in my own test: never run an execute_luau across a camera change (PLAY, STOP). Studio's tool sets the camera back to Scriptable, then the game hides TRAIN and every hint.
 - [ ] The whole first ten minutes again, phone and PC, with it on: every step, at least as clear and as fast as before.
