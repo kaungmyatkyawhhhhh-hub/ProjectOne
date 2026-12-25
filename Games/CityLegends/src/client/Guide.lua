@@ -51,7 +51,7 @@ local SHOW = {
 	{ kind = "one", at = 275, side = -1, close = 1.5 },
 	{ kind = "pair", at = 415, side = -1, close = 1.1 },
 	{ kind = "pair", at = 415, side = 1, close = 1.1 },
-	{ kind = "slow", at = 560, side = 0, close = 1.6 },
+	{ kind = "slow", at = 610, side = 0, close = 1.6 },
 }
 
 local call: RemoteFunction? = nil
@@ -207,7 +207,7 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 	end
 	if math.abs(steer) > 0.3 then
 		r.lastTurn = os.clock()
-		if r.slow and r.slow.d - d < 230 then
+		if r.slow and r.slow.d - d < 230 and not (r.pair and r.pair.d > d - 8) then
 			r.steered = true
 		end
 	end
@@ -457,7 +457,14 @@ local function begin(root: BasePart)
 		end
 		run.threaded = true
 		local amount = tonumber(info.amount) or 0
-		Pack.band(UI.screen(), "THREAD THE NEEDLE", "+" .. UI.formatCash(amount), "gold", if UI.isTouch then 0.3 else 0.26, 1.7)
+		local pay = "+" .. UI.formatCash(amount)
+		local card = Pack.band(UI.screen(), "THREAD THE NEEDLE", pay, "orange", if UI.isTouch then 0.365 else 0.285, 1.7) -- (under the COMBO line)
+		for _, w in card:GetChildren() do
+			if w:IsA("TextLabel") and w.Text == pay then
+				w.TextColor3 = Pack.MONEY
+				w.TextSize *= 1.35
+			end
+		end
 		RewardFx.cash(amount)
 		UI.whiteFlash(0.45, 0.35)
 		Audio.boom(0.7)
@@ -546,11 +553,12 @@ local function drive(dt: number)
 	end
 	-- slow motion: between the pair; and before the slow car while you haven't steered
 	local slow = 1
+	local before = r.pair ~= nil and r.pair.d > r.d - 8 -- (the pair first: nothing else lights up over the big moment)
 	if not GuiService.ReducedMotionEnabled and r.v > 45 then
 		local p = r.pair
 		if p and r.pairs == 2 and math.abs(r.lat) < 4 and p.d - r.d < 21 and p.d - r.d > -7 then
 			slow = 0.34
-		elseif r.slow and not r.steered and not r.slow.honked and r.slow.d - r.d < 135 and r.slow.d > r.d then
+		elseif r.slow and not before and not r.steered and not r.slow.honked and r.slow.d - r.d < 135 and r.slow.d > r.d then
 			slow = 0.45
 		end
 	end
@@ -576,7 +584,7 @@ local function drive(dt: number)
 			what = "gas"
 		elseif left < 290 and left > 0 and r.v > 8 and not r.slow then
 			what = "brake"
-		elseif r.slow and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
+		elseif r.slow and not before and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
 			what = "steer"
 		elseif r.gas < 0.2 and r.v < 35 and not r.stopping and os.clock() - r.t0 > 1 then
 			what = "gas"

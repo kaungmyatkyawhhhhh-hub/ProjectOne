@@ -61,6 +61,7 @@ return function(E: any)
 	-- up); nearer ground (a hop in a park, a kerb) is a real surface and the car just lands on it
 	local FLOOR_DROP = 14
 	local floorPart: BasePart? = nil
+	local kNow, kAt = 1, -1e9 -- (25 Dec) the last slow motion and when it changed (the crash check below)
 	local floorT, floorCheck, lastGroundY, lastGroundT = 0, 0, 0, -1e9
 	local lastGroundPart: Instance? = nil
 	-- (the car's own spot: streaming arrives part by part, so the next carriageway or the pavement can be in while the
@@ -513,7 +514,11 @@ return function(E: any)
 		end
 
 		-- Crash detection: physics couldn't give us the velocity we asked for
-		if s.grounded and s.lastCommand.Magnitude > 25 then
+		-- (25 Dec: slow motion coming or going changes the speed asked for faster than the body follows: that is no crash)
+		if timeK ~= kNow then
+			kNow, kAt = timeK, os.clock()
+		end
+		if s.grounded and s.lastCommand.Magnitude > 25 and os.clock() - kAt > 0.25 then
 			local loss = (s.lastCommand - actualFlat).Magnitude
 			if loss > math.max(22, s.lastCommand.Magnitude * 0.35) then
 				-- (2026-11-07) where it hit: from the way the speed went, on the side that took it

@@ -1353,7 +1353,7 @@ function PackKit.band(parent: Instance, words: string, small: string?, accent: s
 	local bar = PackKit.piece("bar", nil, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = f })
 	PackKit.paint(bar, "bar", nil, accent or "orange")
 	local two = small ~= nil and small ~= ""
-	local big = PackKit.text(words, h * (if two then 0.46 else 0.56), h * 0.11, { Size = UDim2.fromScale(1, if two then 0.62 else 1), Position = UDim2.fromScale(0, if two then 0.03 else 0), ZIndex = 72, Parent = f })
+	local big = PackKit.text(words, h * (if two then 0.46 else 0.56), h * 0.11, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(1, if two then 0.62 else 1), Position = UDim2.fromScale(0.5, if two then 0.34 else 0.5), ZIndex = 72, Parent = f })
 	local low = if two then PackKit.text(small :: string, h * 0.24, h * 0.07, { Size = UDim2.fromScale(1, 0.34), Position = UDim2.fromScale(0, 0.58), ZIndex = 72, Parent = f }) else nil
 	if not calm() then
 		bar.Size = UDim2.fromScale(0.2, 1)

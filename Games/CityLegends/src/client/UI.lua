@@ -2838,7 +2838,7 @@ end)
 -- words added up into one, each up long enough to read and gone before the next. A cut-up shows at once, lower down, in
 -- the last one's place: it must keep up with the driving
 local POPUP_STAY, POPUP_GAP = 1.4, 1.6
-type News = { text: string, amount: number, color: Color3, rank: number, level: number? }
+type News = { text: string, amount: number, color: Color3, rank: number, level: number?, note: string? } -- (note: what it was for, the line on top while it shows)
 local news: { News } = {} -- those that still wait
 local newsUp = false
 local cutUp: Frame? = nil
@@ -2850,6 +2850,7 @@ local function addNews(n: News)
 		if (n.level and o.level) or (not n.level and not o.level and o.text == n.text) then
 			o.amount += n.amount
 			o.level = n.level
+			o.note = n.note or o.note
 			return
 		end
 	end
@@ -2875,6 +2876,9 @@ local function addNews(n: News)
 				task.spawn(showLevel, one.level, one.amount)
 				task.wait(2.5)
 			else
+				if one.note then
+					task.spawn(UI.toast, one.note, one.color) -- (25 Dec: it came at once, on top of the LEVEL card)
+				end
 				task.spawn(showPopup, one.text, one.amount, one.color)
 				task.wait(POPUP_GAP)
 			end
@@ -2884,11 +2888,11 @@ local function addNews(n: News)
 end
 
 -- rank: 0 = a cut-up (at once), nothing = news, 3 = news that lets the rest go first (goals)
-function UI.popup(text: string, amount: number, color: Color3, rank: number?)
+function UI.popup(text: string, amount: number, color: Color3, rank: number?, note: string?)
 	if rank == 0 then
 		showPopup(text, amount, color, true)
 	else
-		addNews({ text = text, amount = amount, color = color, rank = rank or 1 })
+		addNews({ text = text, amount = amount, color = color, rank = rank or 1, note = note })
 	end
 end
 
