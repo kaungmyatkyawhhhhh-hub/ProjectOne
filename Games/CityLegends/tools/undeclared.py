@@ -34,7 +34,7 @@ def strip(s):
         out.append(c); i += 1
     return "".join(out)
 bad = 0
-for f in sys.argv[1:] or sorted(glob.glob("src/**/*.lua", recursive=True)):
+for f in [a for a in sys.argv[1:] if a != "--all"] or sorted(glob.glob("src/**/*.lua", recursive=True)):
     s = strip(open(f, encoding="utf-8").read())
     have = set(OK)
     for m in re.finditer(r"\blocal\s+function\s+(\w+)|\bfunction\s+(\w+)\s*\(|\b(?:export\s+)?type\s+(\w+)", s):
@@ -45,6 +45,7 @@ for f in sys.argv[1:] or sorted(glob.glob("src/**/*.lua", recursive=True)):
     seen = {}
     for m in re.finditer(r"(?<![\w.:])([A-Za-z_]\w*)\s*(?=[.(:,)\[]|\bthen\b|\band\b|\bor\b)", s):
         n = m[1]
+        if not n[0].isupper() and n[0] != "_" and "--all" not in sys.argv: continue # (modules and services start with a capital: small names here are table fields)
         if n in have or (m.end() < len(s) and re.match(r"\s*:\s*[\w{(\[?]", s[m.end():]) and not re.match(r"\s*:\w+\(", s[m.end():])): continue
         seen.setdefault(n, s.count("\n", 0, m.start()) + 1)
     for n, line in seen.items():

@@ -9,6 +9,10 @@ time limit = dist / 53.6 sps + 25 s, drops >= 900 studs (12 drops, avg ~1,500 fr
 mile (~4,600 studs, $600), cut-ups need 55+ mph and traffic. Dispatch rings are invisible (21 Nov), jobs live in the
 JOBS tab. A heuristic model, not real players: the real check is the onboarding funnel after publishing.
 
+26 Dec 2026, version H = the playable first drive (client/Guide.lua): a language page, one tap on a car, GAS, then the
+show's times as measured in Studio Play (first pass 3.3 s after GAS, THREAD 7.2 s, delivered 16 s). Loading and car
+picking keep the old numbers on purpose, so only the drive itself is compared with G (what was live until v2808).
+
   python tools/kidsim_first5.py            -> the version table at patience 7 / 11 / 16
   python tools/kidsim_first5.py timeline E -> one median kid's first 5 minutes in version E
 """
@@ -17,7 +21,7 @@ import math, random, statistics, sys
 DROPS_MP = [955, 947, 1228, 1361, 1355, 1619, 1540, 1260, 1990, 2070, 1780, 2430]  # flat studs, MP dispatch -> each drop >= 900
 NEAREST = min(DROPS_MP)
 
-BASE = dict(guide=False, nearest=False, extra_time=0, hint_near=False, next_goal=False, new_time=0)
+BASE = dict(guide=False, nearest=False, extra_time=0, hint_near=False, next_goal=False, new_time=0, show=False)
 VERSIONS = {
     'A': dict(),                                               # live
     'B': dict(guide=True),                                     # auto-take Delivery + one-line hint + turning arrow + beam
@@ -26,7 +30,11 @@ VERSIONS = {
     'E': dict(guide=True, nearest=True, extra_time=40, hint_near=True),                  # + "stop on the spot" when close
     'F': dict(guide=True, nearest=True, extra_time=40, hint_near=True, next_goal=True),  # + NEXT GOAL line after the pay
     'G': dict(guide=True, nearest=True, extra_time=40, hint_near=True, next_goal=True, new_time=40),  # + 40 s on every run below level 5
+    'H': dict(show=True, new_time=40),  # 26 Dec: the playable first drive
 }
+# seconds after GAS, how good it feels, what (measured in Play, 350Z / AE86, 12 to 60 fps)
+SHOW = [(3.3, 3, 'CLOSE CUT +$60'), (5.0, 3, 'CLOSE CUT +$80'), (7.2, 8, 'THREAD THE NEEDLE +$290'), (10.2, 3, 'CLOSE CUT +$120'),
+        (16.0, 12, 'DELIVERED +$375'), (18.0, 5, 'LEVEL'), (20.5, 6, 'GOAL DONE'), (23.0, 5, 'NEXT GOAL')]
 
 
 def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
@@ -49,15 +57,24 @@ def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
     phases = [('loading', load, 0.3), ('pick car', pick, 0.3)]
     plan = []  # (at, reward, what, new)
     t_drive = load + pick + rng.uniform(0.8, 1.5)   # claim -> car out (engine on: phone); Play test 24 Nov: 6.7 s, then 1.0 s after the isJump fix
-    phases.append(('car spawn', t_drive - load - pick, 0.6))
+    if P['show']:
+        t_drive += rng.uniform(1.5, 4.0)            # the language page
+        pick = t_drive - load - 1.0
+        phases[1] = ('language, car', pick, 0.3)
+        gas = t_drive + react()                     # HOLD GAS lights up
+        plan += [(gas + at, a, what, True) for at, a, what in SHOW]
+        phases.append(('car spawn', 1.0, 0.6))
+        phases.append(('first drive', gas + 17 - t_drive, 0.15))
+    else:
+        phases.append(('car spawn', t_drive - load - pick, 0.6))
     plan.append((load + pick, 8, 'YOUR FIRST CAR', True))
 
     stage = 'free'
     guided = P['guide']
     t_stage = t_drive
     found_jobs_at = None
-    goal_known = False
-    has_goal = False
+    goal_known = P['show']                          # (the show ends with the next goal on screen)
+    has_goal = P['show']
     xp, lvl = 0.0, 1
     run = None
     mile_left = 4600.0
