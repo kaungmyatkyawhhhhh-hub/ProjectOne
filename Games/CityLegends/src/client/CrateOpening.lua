@@ -171,13 +171,13 @@ end
 -- the pictures of the ground and the steel only really load once a part that wears them is drawn: two crumbs of them stand
 -- behind the shop's window for a while (without them the first crate landed on a flat grey floor)
 local warmed = false
+local crumbs = {}
 local function warm()
 	if warmed then
 		return
 	end
 	warmed = true
 	local camera = workspace.CurrentCamera
-	local crumbs = {}
 	for i, e in ipairs({ { CrateArt.floor, Enum.Material.Concrete }, { CrateArt.steel, Enum.Material.Metal } }) do
 		local p = new("Part", { Name = "Warm", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.25, 0.25, 0.25), Material = e[2], MaterialVariant = e[1], Color = BLACK, Parent = camera })
 		crumbs[i] = p
@@ -192,6 +192,7 @@ local function warm()
 		for _, p in ipairs(crumbs) do
 			p:Destroy()
 		end
+		table.clear(crumbs)
 	end)
 end
 -- the shop calls it when it opens. After a miss the next call tries again
@@ -443,6 +444,9 @@ function CrateOpening.play(win, crate, list, shown, finished)
 	local tint = colors[1]
 	local rim = tint:Lerp(K.WHITE, 0.45)
 	CrateOpening.preload() -- (again after a miss)
+	for _, p in ipairs(crumbs) do
+		p.Transparency = 0.99 -- (the shop's window is gone: they hung in the air as two dark squares, still drawn so they still load)
+	end
 
 	-- the words and the buttons, in the window's own screen; the 3D world shows through
 	local layer = new("Frame", { Name = "Opening", BackgroundColor3 = K.INK, BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), ZIndex = 200, Parent = win.gui })
