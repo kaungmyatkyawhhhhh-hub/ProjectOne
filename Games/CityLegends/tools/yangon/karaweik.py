@@ -1227,7 +1227,7 @@ def hull():
     for x0, x1 in ((-14.2, -11.4), (17.2, 21.4)):
         for y0, y1 in ((-yb, 0), (0, yb)):
             K.quad("Hull", (x0, y0, 4.36), (x1, y0, 4.36), (x1, y1, 4.36), (x0, y1, 4.36), [pic("deck", 0, 0), pic("deck", 0, 1), pic("deck", 1, 1), pic("deck", 1, 0)], (0, 0, 1))
-    box("Hull", -14.50, -14.2, -yb, yb, 3.45, 4.45, "band", 9.0, faces="xXzZ")
+    box("Hull", -14.50, -14.2, -yb, yb, 3.45, 4.41, "band", 9.0, faces="xXzZ")
     ar = [(-yb, 3.40), (-yb, 1.2), (-4.35, 1.9), (-3.9, 2.5), (-3.2, 2.55), (-2.8, 3.0), (-1.9, 2.9), (-1.3, 3.2), (0, 3.12), (1.3, 3.2), (1.9, 2.9), (2.8, 3.0), (3.2, 2.55), (3.9, 2.5), (4.35, 1.9), (yb, 1.2), (yb, 3.40)]
     prism("Hull", ar, [(a / 14 + .5, sv("carve", min(1, max(0, (3.45 - b) / 2.3)))) for a, b in ar], (-14.33, 0, 0), (0, 1, 0), (0, 0, 1), (-1, 0, 0), .2)
     for x, sx in ((-12.6, -1), (19.8, 1)):            # shade under the deck, with a few piles in front
@@ -1429,7 +1429,7 @@ def crown(piece, x, y, sx, sy, zb, h, L, r, both=False, small=False):
         else:
             poly = [(0, 0), (0, H), (L * .16, H * .80), (L * .27, H * 1.02), (L * .36, H * .60), (L * .62, H * .30), (L, 0)]
             uv = [(a / 11, sv("carve", 1 - min(1, b / H) * .96)) for a, b in poly]
-        prism(piece, poly, uv, np.array([x, y, zb + .40 * min(1, h / 3)]) - np.array(n) * r * .35 + np.array(e) * r * .2, e, (0, 0, 1), n, r * .8, both=both)
+        prism(piece, poly, uv, np.array([x, y, zb + .40 * min(1, h / 3)]) - np.array(n) * (r * .4 - .045) + np.array(e) * (r * .2 + .03), e, (0, 0, 1), n, r * .8, both=both)
 
 
 def dormer(piece, x, yf, sg, ym, hw, zc, zf, zfin, zeave, both=True):
@@ -1559,7 +1559,7 @@ def tier(he, zb, h, hb, zt, hw_body, zfoot, tooth, cr, gab, body=None):
         crown(T, x, y, sx, sy, zb - .05 * hc, hc, L, rr, small=he < 5)
         if gab:
             hw, H, fin = gab
-            barge(T, r(he + .10, 0, 0)[:2], (-sa, ca), (ca, sa), hw, zb + H, zb - .05 * H, zb + fin, th=.30 if he > 3 else .2, small=he < 5)
+            barge(T, r(he + .12, 0, 0)[:2], (-sa, ca), (ca, sa), hw, zb + H, zb - .05 * H, zb + fin, th=.30 if he > 3 else .2, small=he < 5)
 
 
 def tower():
@@ -2048,7 +2048,7 @@ def flicker():
         if k not in ex or a > ex[k][0]:
             q = np.mean(items[i][0], 0) / SPM
             ex[k] = (a, g, [round(float(v), 1) for v in (q[2], q[0], q[1])])
-    for k, v in c.most_common(30):
+    for k, v in c.most_common(12):
         print("  ", v, k, "largest %.2f sq studs, gap %.3f at x,y,z m %s" % ex[k])
     return len(bad)
 
