@@ -839,8 +839,9 @@ local function hug(button: GuiObject)
 		if w <= 0 then return end
 		local pad = button:FindFirstChildOfClass("UIPadding")
 		if pad then w += pad.PaddingLeft.Offset + pad.PaddingRight.Offset end
-		w = math.ceil(w)
-		if math.abs(button.Size.X.Offset - w) > 0.5 then button.Size = UDim2.new(0, w, button.Size.Y.Scale, button.Size.Y.Offset) end
+		w = math.ceil(w - 0.05)
+		local more = button.Size.X.Offset - w
+		if more < -0.5 or more > 6 then button.Size = UDim2.new(0, w, button.Size.Y.Scale, button.Size.Y.Offset) end -- (25 Dec: a few px too wide is fine; shrinking by 1 to 5 px made the word and the button chase each other for ever)
 	end
 	local LayoutStep = require(script.Parent.Parent.Layout)
 	local function later() LayoutStep.Dirty(fit) end -- (25 Dec: never write a size inside a size event)
