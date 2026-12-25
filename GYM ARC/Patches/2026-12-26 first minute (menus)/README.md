@@ -1,6 +1,6 @@
 # First minute, the menus part (26 Dec)
 
-**Offline. Nothing in the game, never seen in Play.** For the first update after the publish (owner: "Yes, build it"; plan: `Progress/2026-12-25 New first minute (design).md`). Drawn from the real code: `drawn_offline.jpg` (rows: Galaxy A06, 568x320, small PC, 1920x1080; the grey shapes stand for the finger picture and your own face, the flag for Ned's live head).
+**Offline. Nothing in the game, never seen in Play.** For the first update after the publish (owner: "Yes, build it"; plan: `Progress/2026-12-25 New first minute (design).md`). Drawn from the real code: `drawn_offline.jpg` (rows: Galaxy A06, 568x320, small PC, 1920x1080; the grey balls stand for the finger picture; the two plates of the fight bar are empty, their live heads can't be drawn offline).
 
 | File | What |
 |---|---|
