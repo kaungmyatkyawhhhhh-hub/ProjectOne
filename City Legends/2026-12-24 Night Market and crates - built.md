@@ -45,7 +45,15 @@ Owner, 25 Dec: "Yes i allow crate for robux".
 - **A car that waits at the airport road must not be given a second time by anything else.** Code that gives a car asks `Crates.isWaiting(profile, id)` first (Market, Rewards, Goals, the first-car pick do).
 
 **Tested in Play on 25 Dec** (test save): 3x and 10x with test receipts, each sent twice, gave 13 crates, 13 different cars, all 13 shown on the next opening. An independent check found six faults in the first version; all fixed: a Skyfreight car could be turned into cash, a result was visible before the save, two openings could play at once, a paid result could disappear unseen, the end of the wheel's list was cut off, one Burmese line said the wrong thing.
-**Not tested:** a real purchase, leaving in the middle of an opening.
+**Second check, 25 Dec (not the author): no serious fault, five small ones, all fixed and tested.** A paid crate that arrived while another one was opening stayed hidden; undoing a failed save could take away the wrong line of the results; two small hints before the save; the Starter Pack could offer a car that already waits at the airport; more than 20 results ran over each other. Now the server says when a paid crate is ready and the screen shows it, at most 20 results at a time.
+
+![[Game - 20 crate results (phone).jpg]]
+
+**Also fixed:** two dark squares hung in the air when a crate was opened within 12 seconds of entering the shop (our own helper pieces that load the floor picture).
+
+**Leaving in the middle of an opening:** tested, the results play when the player comes back.
+
+**Not tested:** a real purchase.
 
 ## In Studio since 24 Dec
 All 18 files are in (they compile), the crate picture is uploaded (now 74059688495978; the first one was 105114144892309). `BuyCar` now refuses a car that already waits at the airport road. Burmese texts are new and marked for checking in `Strings.lua` (keys `nm.`, `crate.`, `odds.`).
