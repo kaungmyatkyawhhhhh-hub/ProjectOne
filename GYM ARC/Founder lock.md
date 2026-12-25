@@ -2,7 +2,7 @@
 tags: [gymarc, founder]
 ---
 # Founder lock
-Holder: gui-modern GUI redo (trainer fix, risky pictures out, left buttons; short hold) | Since: 2026-12-23 | Heartbeat: 2026-12-25 06:48 UTC | Status: WORKING | menus step 3: installing shop pages, one road, small fixes | next: auras
+Holder: gui-modern GUI redo (trainer fix, risky pictures out, left buttons; short hold) | Since: 2026-12-23 | Heartbeat: 2026-12-25 07:07 UTC | Status: WORKING | Doing: menus step 3, small faults and last pictures (temp data)
 Holder: money-system (money update, step 2) | Since: 2026-12-25 06:19 UTC | Heartbeat: 2026-12-25 06:38 UTC | Status: FREE | money update saved as v4940 (gifts off, FreshPlayer ON, no test flags) | next: menus
 Holder: onboarding publish checker (tutorial-audit; first ten minutes, new + returning player, PC + phone, graphics 1; Doctor + screenshot-only Play on temp data, no edits) | Since: 2026-12-22 20:04 UTC | Heartbeat: 2026-12-25 06:17 UTC | Status: DONE (lock free, go) | saved v4937 = v4935 + FreshPlayer ON, no Test flags, not published | next: money | Goal: nobody writes real saves while testing | Check: FreshPlayer was off, now on | Verified by: Roblox version list | Buffer: none | 3D gate: no 3D
 Holder: lifting (North Star gym stand) | Status: DONE (lock free, go) | saved v4934, 00:10 UTC 25 Dec, FreshPlayer ON, not published | Goal: he stands on the stand, legs straight, nothing floating | Check: feet 0.74-1.13 above the stand, knees bent 71 deg, swirls past the hands before; 0.00, 0 deg, none now | Verified by: not yet, pictures sent to Replan | Buffer: zoom in on the whole figure | 3D gate: no new 3D
