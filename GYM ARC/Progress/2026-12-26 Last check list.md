@@ -2,7 +2,7 @@
 
 ## REPEAT on v4998 (25 Dec): STOPPED, one real publish stopper
 **Dead machines.** In 1 of 7 starts, 76 of 119 machines did nothing on the player's screen: hands off the bar, no movement, counter stays 0 (the server counts the reps). Overhead Press, Deadlift and Barbell Row in the main gym and nearly the whole Members gym.
-- Cause, proven: the client never set those machines up; setting one up again cures it at once. The hole is in v4994 and v4935 too, so v4935 is not a safer way back for this.
+- Cause, proven: the client never set those machines up; setting one up again cures it at once. The same code is in v4994, and by lifting's reading of the 23 and 24 Dec copies very likely in v4935 too, so v4935 is probably no safer for this.
 - Why the signal got lost, not proven: the bad start had the log warning "Exponential deferred event growth" 3 times, the 4 good starts where I counted had 0.
 - Lifting has a fix ready (`Patches/2026-12-25 dead machines (lifting)`). **To check after it:** the planted fault fails before and passes after, then at least 8 starts with 0 dead machines.
 
