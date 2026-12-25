@@ -88,11 +88,13 @@ local function hug(button: GuiObject)
 		w = math.ceil(w)
 		if math.abs(button.Size.X.Offset - w) > 0.5 then button.Size = UDim2.new(0, w, button.Size.Y.Scale, button.Size.Y.Offset) end
 	end
-	if list then list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit) end
-	local function watch(item) if item:IsA("TextLabel") then item:GetPropertyChangedSignal("TextBounds"):Connect(fit) end end
+	local LayoutStep = require(script.Parent.Parent.Layout)
+	local function later() LayoutStep.Dirty(fit) end -- (25 Dec: never write a size inside a size event)
+	if list then list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(later) end
+	local function watch(item) if item:IsA("TextLabel") then item:GetPropertyChangedSignal("TextBounds"):Connect(later) end end
 	for _, item in ipairs(button:GetChildren()) do watch(item) end
 	button.ChildAdded:Connect(function(item) watch(item) task.defer(fit) end)
-	button:GetPropertyChangedSignal("Size"):Connect(fit)
+	button:GetPropertyChangedSignal("Size"):Connect(later)
 	button:GetPropertyChangedSignal("AutomaticSize"):Connect(function() if button.AutomaticSize ~= Enum.AutomaticSize.None then button.AutomaticSize = Enum.AutomaticSize.None end end)
 	task.defer(fit)
 end
@@ -324,7 +326,9 @@ function Dress.Loadline(L)
 				press(false)
 				over(false)
 			end)
-			button:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() local st = state[button] if st then st.refit(0) end end)
+			local LayoutStep = require(script.Parent.Parent.Layout)
+			local function resized() local st = state[button] if st and st.face.Parent then st.refit(0) end end
+			button:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() LayoutStep.Dirty(resized) end) -- (25 Dec: as above)
 			button:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
 				if button.BackgroundTransparency < 1 then button.BackgroundTransparency = 1 end
 			end)
