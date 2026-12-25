@@ -232,7 +232,7 @@ function MarketKit.oddsTile(parent, x, y, w, h, v, rarity, chance, small)
 	MarketKit.darkCar(f, w * 0.06, h * 0.03, w * 0.88, h * 0.44)
 	text(f, "?", v.sh, 0, h * 0.05, w, h * 0.38, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 	text(f, string.format("%g%%", chance), v.fo * k, 2, h * 0.44, w - 4, h * 0.29, { FontFace = HEAVY, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
-	text(f, MarketKit.rarityName(rarity), v.ft, 3, h * 0.71, w - 6, h * 0.24, { TextColor3 = c[2]:Lerp(WHITE, 0.4), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
+	text(f, MarketKit.rarityName(rarity), v.ft, 2, h * 0.71, w - 4, h * 0.24, { TextColor3 = c[2]:Lerp(WHITE, 0.4), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
 	return f
 end
 

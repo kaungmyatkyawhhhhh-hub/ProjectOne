@@ -298,7 +298,7 @@ return function(R, page, PHONE)
 	K.calm = function() return true end
 	word("ImportCrates", "$750,000").Activated:Fire() R.run(1) page("market_result")
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
-	word("ImportCrates", "$7,500,000").Activated:Fire() R.run(1) page("market_ten")
+	word("ImportCrates", "$7.5M").Activated:Fire() R.run(1) page("market_ten")
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.Escape }, false) R.run(0.3)
 	assert(not Crates.isOpen(), "the crates did not close")

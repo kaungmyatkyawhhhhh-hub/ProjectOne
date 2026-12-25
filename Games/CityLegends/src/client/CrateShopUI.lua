@@ -321,10 +321,20 @@ local function crateCard(body, crate, x, w, h, shine)
 	end
 	K.text(f, S.get("crate.sub." .. crate), v.fs, v.p, y + v.fn * 1.25, sw, sh, { TextColor3 = K.hex("#e4e8f1"), TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, ZIndex = 5 })
 	pictures[crate] = hero(f, crate, w, top, tall)
-	local gap = v.g * 0.6
-	local tw = (iw - gap * (#names - 1)) / #names
-	for i, name in ipairs(names) do
-		K.oddsTile(f, v.p + (i - 1) * (tw + gap), ty, tw, th, v, name, odds[name] or 0, #names > 4)
+	-- (five tiles: each as wide as its words need, "Legendary" more than "Epic")
+	local gap, all, need = v.g * 0.6, 0, {}
+	for _, name in ipairs(names) do
+		need[name] = 1
+		if #names > 4 then
+			need[name] = math.max(#name * v.ft, #string.format("%g%%", odds[name] or 0) * v.fo * 0.9)
+		end
+		all = all + need[name]
+	end
+	local left = v.p
+	for _, name in ipairs(names) do
+		local tw = (iw - gap * (#names - 1)) * need[name] / all
+		K.oddsTile(f, left, ty, tw, th, v, name, odds[name] or 0, #names > 4)
+		left = left + tw + gap
 	end
 	sureLine(f, crate, v.p, sy, iw)
 
