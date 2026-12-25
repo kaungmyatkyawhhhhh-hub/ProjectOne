@@ -43,7 +43,7 @@ end
 P.WALL = {
 	KW0 = rgb(226, 224, 216), KW1 = rgb(255, 215, 153), KW2 = rgb(178, 242, 255), KW3 = rgb(199, 168, 130),
 	KW4 = rgb(200, 208, 204), KW5 = rgb(255, 197, 187), KW6 = rgb(222, 212, 194), KW7 = rgb(208, 255, 165),
-	KWG = rgb(162, 160, 150), KWB = rgb(173, 209, 250), KWC = rgb(144, 145, 136), KWD2 = rgb(181, 172, 162),
+	KWG = rgb(190, 186, 174), KWB = rgb(173, 209, 250), KWC = rgb(170, 168, 156), KWD2 = rgb(196, 186, 172),
 }
 -- YangonMaterials RULES.kit, plus the cell groups
 P.VARIANT = {

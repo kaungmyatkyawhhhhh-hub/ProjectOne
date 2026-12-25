@@ -136,6 +136,10 @@ local function at(x: number, y: number, h: number): Vector3
 	return Vector3.new(M.X0 + M.S * x, M.FLOOR + h, M.Z0 - M.S * y)
 end
 
+local function text(c: Color3): string
+	return string.format("%d,%d,%d", math.round(c.R * 255), math.round(c.G * 255), math.round(c.B * 255))
+end
+
 local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, variant: string?): Part
 	local p = Instance.new("Part")
 	p.Name = name
@@ -371,7 +375,7 @@ function M.build(): string
 	floor.MaterialVariant = "YgnMarbleWhite"
 	floor.Reflectance = 0
 	floor.Color = M.TILE
-	table.insert(out, string.format("floor %s: colour %s -> %s", M.FLOOR_PART, tostring(was), tostring(M.TILE)))
+	table.insert(out, string.format("floor %s: colour %s -> %s", M.FLOOR_PART, text(was), text(M.TILE)))
 	-- 2. the yard
 	local yard = Instance.new("Model")
 	yard.Name = M.NAME
@@ -430,7 +434,7 @@ function M.report(): string
 			n += 1
 		end
 	end
-	return string.format("BotataungYard: floor %s %s %s colour %s; yard %s", floor.Name, floor.Material.Name, floor.MaterialVariant, tostring(floor.Color), if yard then n .. " parts" else "not built")
+	return string.format("BotataungYard: floor %s %s %s colour %s; yard %s", floor.Name, floor.Material.Name, floor.MaterialVariant, text(floor.Color), if yard then n .. " parts" else "not built")
 end
 
 local RUN = "build" -- "build" | "undo" | "report"

@@ -67,6 +67,7 @@ local CELL = 16 -- the blocker grid
 local CONCRETE = Color3.fromRGB(150, 148, 142)
 local BLACK, WHITE = Color3.fromRGB(24, 24, 26), Color3.fromRGB(228, 228, 224)
 local CABLE = Color3.fromRGB(20, 20, 22)
+local BUNDLE = "rbxassetid://137913827482688" -- tools/yangon/city/kit_tone.py
 local BOXGREY = Color3.fromRGB(120, 124, 126)
 local GALV = Color3.fromRGB(170, 174, 178)
 local NL = Config.NightLamps
@@ -965,6 +966,14 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 	beam.CurveSize0, beam.CurveSize1 = (p1 - a).Magnitude, (b - p2).Magnitude
 	beam.Width0, beam.Width1 = width, width
 	beam.Color = ColorSequence.new(color or CABLE)
+	beam.Transparency = NumberSequence.new(0) -- (a Beam starts half see-through)
+	if width > 0.15 and not color then
+		-- (26 Dec: the thick bundles were flat strips) twisted strands with air between them
+		beam.Texture = BUNDLE
+		beam.TextureMode = Enum.TextureMode.Static
+		beam.TextureLength = width * 6
+		beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	end
 	beam.LightInfluence = 1
 	beam.Segments = 8
 	beam.FaceCamera = true
