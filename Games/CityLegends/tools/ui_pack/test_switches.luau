@@ -95,7 +95,9 @@ return function(kit: ModuleScript?)
 		return "SHOP TEST ON " .. n - 9000 .. " " .. k
 	end
 	_G.freshOn = function()
-		return "FRESH " .. swap(RS.Shared.Config, "StudioUnlockAll = true", "StudioUnlockAll = false") .. " " .. swap(find("server", "PlayerData"), "CityLegends_test", "CityLegends_test_n" .. os.time())
+		-- (the whole name is replaced: it used to grow by a stamp each time, and a store name over 50 letters saves nothing)
+		local pd = find("server", "PlayerData")
+		return "FRESH " .. swap(RS.Shared.Config, "StudioUnlockAll = true", "StudioUnlockAll = false") .. " " .. swap(pd, string.match(pd.Source, "CityLegends_test[%w_]*") or "CityLegends_test", "CityLegends_test_n" .. os.time())
 	end
 	_G.testOff = function()
 		local f = SS:FindFirstChild("_TestKeep")

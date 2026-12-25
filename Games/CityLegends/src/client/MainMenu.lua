@@ -1661,6 +1661,7 @@ function MainMenu.open(start: boolean?)
 	startMode = start == true
 	direct = false
 	isOpen = true
+	UI.startMenu = startMode
 	UI.modalOpen = true
 	if Driving.isDriving() then
 		Driving.menuHold = true

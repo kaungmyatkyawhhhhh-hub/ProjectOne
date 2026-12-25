@@ -2175,6 +2175,7 @@ local ROOKIE = { RewardsPill = true, Cash2xBadge = true, CashPlus = true, CarStr
 local ROOKIE_LEVEL = 6 -- (the first drive alone gives two or three levels)
 local calmOn, rookie = false, false
 UI.firstDrive = false
+UI.startMenu = false -- (MainMenu: the start screen is up)
 local held: { [GuiObject]: boolean } = {} -- hidden by these lists: what the rest of the game wants it to be
 local watched: { [GuiObject]: boolean } = {}
 local lastSpeedAt = 0
@@ -2862,8 +2863,8 @@ local function addNews(n: News)
 	task.spawn(function()
 		task.wait(0.25) -- (one delivery's pay, level and goals all come within a moment)
 		while #news > 0 do
-			while UI.firstDrive do
-				task.wait(0.1) -- (25 Dec: a new player's first drive has the screen to itself)
+			while UI.firstDrive or UI.startMenu do
+				task.wait(0.1) -- (25 Dec: a new player's first drive has the screen to itself; 26 Dec: so has the start screen)
 			end
 			local at = 1
 			for i = 2, #news do
