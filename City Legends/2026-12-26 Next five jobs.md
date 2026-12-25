@@ -20,6 +20,8 @@ So players are not lost inside the game yet. **They are lost before it: people s
 
 How to read it (no key needed): `open_cloud_invoke` POST `/analytics-query-api/v1/universes/10769952933/metrics`, scope `universe.analytics:read`. The funnel's name there is `FUNNEL_TYPE_ONBOARDING`, not "Onboarding"; metric `FunnelUserTotalCount`, granularity `None`, breakdown `FunnelStep`. Others: `UniqueUsersWithImpressions`, `UniqueUsersWithClicks`, `UniqueUsersWithPlaySessions`.
 
+**First of all, the owner publishes the new save:** in the live version nobody gets a car after jail ([[2026-12-26 One-button check]]).
+
 ## 1. Get the first players in
 - **Why first:** this is where everybody is lost today.
 - **Look at:** who may play at all (Roblox: at first only age-checked players of 16 and over and Trusted Friends; the game's age rating still reads "unspecified"), [[2026-12-24 Money plan - passes, products, prices]] part 9, the page (icon, 3 thumbnails, name, first line, search words), the numbers above since 25 Dec.
@@ -32,7 +34,7 @@ How to read it (no key needed): `open_cloud_invoke` POST `/analytics-query-api/v
 - **Done when:** every line of the test has yes or no from a real person, and the faults are fixed.
 
 ## 3. The street at night around the start
-- **Why:** the lowest mark of the second judge (night light 5.5 of 10), and every player sees it in the first minute.
+- **Why:** the lowest mark of the second judge (night light 5.5 of 10). A new server starts at 17:00 and a game hour lasts 35 seconds: night comes after about a minute and stays for about six, so it is what a new player sees most.
 - **Do:** shops at night have lit rooms and lit signs instead of dark holes; the near road less pale, the far side not black. No haze, lamps on main roads bright white, side streets dim yellow. Nothing new per lamp or per frame: phones first.
 - **Look at:** [[2026-12-26 Real Yangon polish - what was built]], the list "Still seen by the second judge" in [[2026-12-26 Everything that makes it real Yangon - the list]].
 - **Done when:** same six places before and after, a judge who did not build it gives 7 or more, triangles and draw calls not higher.
