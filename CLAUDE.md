@@ -3,7 +3,7 @@
 This is my Obsidian vault. It is **public** on GitHub (branch `master`): no keys, private details or bought pack files in a commit.
 
 ## Start
-- Read `Preferences.md` and your game's part of `Active-Projects.md`, then the CLAUDE.md of the game you work on. Open other notes only when you need them.
+- Read `Preferences.md` and `Active-Projects.md` (one page), then the CLAUDE.md of the game you work on. Open other notes only when you need them.
 - Check the vault before asking me something. Never ask who I am or what I do. Don't say that you read the vault.
 - Follow the communication rules in `Preferences.md` exactly.
 
@@ -19,6 +19,7 @@ This is my Obsidian vault. It is **public** on GitHub (branch `master`): no keys
 - `Roblox Playbook/Roblox Playbook - Rules for every game.md` before a feature, launch, store item, icon or new game. Search the three Playbook guides, never read them whole.
 - **Videos I sent for every game** (`Roblox Playbook/Research notes/`), read the one that fits: 3D model = `2026-12-22 Watch study - lihfolk Opus 5.6 3D modeling guide.md`; icon or thumbnail = `2026-12-23 Watch study - nebula.blx Opus 5.6 thumbnails (home page test).md`; cutscene or big effect = `2026-12-22 Watch study - How people use Opus 5.6 for Roblox (4 TikToks).md`.
 - `GYM ARC/Art/Bought packs/README.md` (for every game): use a bought pack before making your own.
+- Cheapest test first: before a day of work, ask what quick test answers the question.
 - How we work (every game): the section with that name in `GYM ARC/CLAUDE.md`.
 
 ## Studio

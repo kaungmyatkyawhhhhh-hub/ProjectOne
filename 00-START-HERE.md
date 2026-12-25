@@ -3,17 +3,20 @@
 This vault is my personal context for Claude: who I am, what I'm working on and how I like to communicate.
 
 ## Read every session
-- [[Identity]]: who I am
-- [[Work]]: what I do
 - [[Preferences]]: how to talk to me (follow exactly)
-- [[Active-Projects]]: what's in progress right now
-- [[Brain/00 BRAIN]]: HOW to think for every game (methods, lessons, gates). Read before planning or judging any game work.
+- [[Active-Projects]]: what's in progress right now (one page)
+- the CLAUDE.md of the game you work on
+
+## Only when you need it
+- [[Brain/00 BRAIN]]: HOW to think for every game. Before planning or judging game work.
+- [[Identity]], [[Work]]: who I am and what I do
 
 ## Games (each has its own folder, its own home note and its own rules)
 | Game | Status | Home |
 |---|---|---|
 | GYM ARC | live, main game | [[GYM ARC/00 GYM ARC Home]] |
-| City Legends | active | [[City Legends/City Legends]] |
+| Myanmar City (old name City Legends) | active | `Games/CityLegends/CLAUDE.md` |
+| Creature Tower Defense | active | `Games/LegendsTD/README.md` |
 | MOW ARC | on hold, idea only (incremental) | [[MOW ARC/00 MOW ARC Home]] |
 | MM Shop Bot (Telegram shop, Myanmar) | active, new 5 Nov | [[MM Shop Bot/00 MM Shop Bot Home]] |
 | Galaxy Incremental, Break A Bed, SPEED ARC | SCRAPPED 23 Dec, deleted from the vault (git `89dc4ae8a`) | see [[Active-Projects]] |
@@ -24,7 +27,7 @@ This vault is my personal context for Claude: who I am, what I'm working on and 
 - [[Tools/Token-Saving-Plugins]]: token-saving plugins (what is installed, what was skipped)
 
 ## Rules for Claude
-- Read the four notes above before replying to anything. Read any other note that's relevant.
+- All rules are in the vault's `CLAUDE.md`. Read other notes only when they fit the task.
 - Never ask who I am, what I do or what my projects are. Check here first.
 - When I tell you something new and lasting (a decision, a status change, a new project, a new preference), add it to the right note. Small updates don't need permission. Ask before restructuring or deleting.
 - Don't say that you read the vault.
