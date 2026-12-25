@@ -549,7 +549,8 @@ local function finishRace()
 	end)
 end
 
--- which: the dispatch point's number, or "first" = a new player's parcel, already in the car (no card, no clock)
+-- which: the dispatch point's number, or "first" = a new player's parcel, already in the car (no card, no clock), or
+-- "next" = the one after it, with the card and the clock
 local function startJob(which: any)
 	local first = which == "first"
 	state = "countdown"
@@ -561,7 +562,7 @@ local function startJob(which: any)
 		busy = false
 		if not (ok and type(res) == "table" and res.ok) then
 			state = "idle"
-			if not first then
+			if type(which) == "number" then
 				UI.toast(if ok and type(res) == "table" and res.message then res.message else "No job right now", Theme.Warning)
 			end
 			return
@@ -592,6 +593,16 @@ function Activities.startFirst(): boolean
 		startJob("first")
 	end
 	return state == "job"
+end
+
+-- (26 Dec) client/Guide, after the first delivery: the next parcel; waits for the server's answer
+function Activities.startNext()
+	if state == "idle" and not busy and call then
+		startJob("next")
+		while busy do
+			task.wait()
+		end
+	end
 end
 
 -- SKIP, or out of the car: the parcel goes back (it ran on unseen, and kept races, duels and fast travel shut)

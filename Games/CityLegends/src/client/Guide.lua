@@ -678,6 +678,20 @@ local function nextGoal()
 			end
 			line:Destroy()
 		end
+		-- (26 Dec) and something to do: the next parcel, straight on down this road; the Delivery job stays on after it
+		t0 = os.clock()
+		while UI.messageShowing() and os.clock() - t0 < 6 do
+			task.wait(0.1)
+		end
+		if step() == 4 and Driving.isDriving() then
+			Activities.startNext()
+			local jobCall = ReplicatedStorage.Remotes:FindFirstChild("JobCall")
+			if jobCall then
+				pcall(function()
+					(jobCall :: RemoteFunction):InvokeServer("take", "delivery")
+				end)
+			end
+		end
 		report(DONE)
 	end)
 end

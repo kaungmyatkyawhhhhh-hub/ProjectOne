@@ -572,9 +572,26 @@ local function firstJob(player: Player, car: any): any
 	return { ok = true, dest = dest, limit = limit }
 end
 
+-- (26 Dec, kid sim: with nothing on after the first parcel kids left) the next one is in the car at once too, straight on
+-- down the same road: a normal delivery, only while the new player's guide shows the next goal (step 4)
+local function nextJob(player: Player, car: any): any
+	local dest, drop = FirstDrive.drop(ActivityData.dropPoints, FirstDrive.NEXT)
+	local pos = car and car.PrimaryPart and car.PrimaryPart.Position
+	local dist = if drop and pos then flatDist(pos, drop) else 0
+	if not dest or player.Character or player:GetAttribute("Guide") ~= 4 or Activities.isBusy(player) or dist < 400 or dist > 2500 then
+		return { ok = false }
+	end
+	dist = math.min(dist, FirstDrive.NEXT_DIST)
+	local limit = dist / Config.mphToSps(A.JobMph) + A.JobGrace + NEW_GRACE
+	runs[player] = { kind = "job", t0 = os.clock(), dest = dest, deadline = os.clock() + limit, dist = dist, cp = 0, extra = NEW_GRACE }
+	return { ok = true, dest = dest, limit = limit }
+end
+
 handlers.jobStart = function(player, which)
 	if which == "first" then
 		return firstJob(player, ctx.getCar(player))
+	elseif which == "next" then
+		return nextJob(player, ctx.getCar(player))
 	end
 	local d = if type(which) == "number" then ActivityData.dispatch[which] else nil
 	local car = ctx.getCar(player)

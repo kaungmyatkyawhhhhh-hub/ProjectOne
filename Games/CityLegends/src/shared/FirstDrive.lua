@@ -16,6 +16,8 @@ FirstDrive.CUT_MPH = 15 -- a close pass counts from here in the first drive (the
 FirstDrive.CUT_PAY = 5 -- and pays this many times as much
 FirstDrive.CUTS = 12 -- only this many passes get the lower limit and the extra pay
 FirstDrive.DIST = 908 -- the parcel pays for this many studs at most
+FirstDrive.NEXT = "Kabar Aye Tea Shop" -- (26 Dec) the parcel after it: 1,400 studs straight on, a normal delivery
+FirstDrive.NEXT_DIST = 1450
 
 -- the middle lane's own points (the game's traffic lanes; ground height), about 24 studs apart
 local PATH = {
@@ -95,10 +97,10 @@ function FirstDrive.starts(): { CFrame }
 	return out
 end
 
--- the drop in ActivityData.dropPoints: its number and place (nil on a map without it)
-function FirstDrive.drop(points: { any }): (number?, Vector3?)
+-- a drop in ActivityData.dropPoints (the first parcel's, or the one named): its number and place (nil on a map without it)
+function FirstDrive.drop(points: { any }, name: string?): (number?, Vector3?)
 	for k, p in points do
-		if p.name == FirstDrive.DROP then
+		if p.name == (name or FirstDrive.DROP) then
 			return k, p.pos
 		end
 	end
