@@ -5,7 +5,7 @@
    (names as in the list without the side: UI, Driving/Step). It picks the scripts that differ from src/, finds the commit
    each Studio script came from by its checksum (a same-length text can't fool it), then runs studio_pack_sync.py.
 A script Studio changed by hand has no commit: it is named and left out. A NEW script in src/ is sent as a new one."""
-import glob, os, re, subprocess, sys
+import concurrent.futures, glob, os, re, subprocess, sys
 
 def ck(b):
     h = 0
@@ -30,7 +30,7 @@ else:
             if len(rows) > 100:
                 best = {a: (int(b), int(c)) for a, b, c in rows}
 assert best, 'no list found'
-send, lost = [], []
+send, lost, find = [], [], []
 for f in sorted(glob.glob('src/**/*.lua', recursive=True)):
     f = f.replace(os.sep, '/')
     k = f[4:].replace('.server.lua', '').replace('.client.lua', '').replace('.lua', '').replace('/init', '')
@@ -45,13 +45,26 @@ for f in sorted(glob.glob('src/**/*.lua', recursive=True)):
             continue # (a list was given and this one isn't in it: server/Guide is not client/Guide)
         send.append(f + '@4b825dc642cb6eb9a060e54bf8d69288fbee4904') # (the empty tree: a new script)
         continue
-    for c in subprocess.run(['git', 'log', '-60', '--format=%h', '--', f], capture_output=True, text=True).stdout.split():
-        t = subprocess.run(['git', 'show', f'{c}:./{f}'], capture_output=True).stdout.replace(b'\r\n', b'\n')
-        if (len(t), ck(t)) == best[k]:
-            send.append(f'{f}@{c}')
-            break
-    else:
-        lost.append(f'{k} (Studio {best[k][0]}, repo {len(b)})')
+    find.append((k, f, len(b)))
+def base(job): # the commit a Studio script came from: newest first, all wanted versions asked in one git call (26 Dec)
+    k, f, n = job
+    hs = subprocess.run(['git', 'log', '-60', '--format=%h', '--', f], capture_output=True, text=True).stdout.split()
+    pr = subprocess.Popen(['git', 'cat-file', '--batch'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        for c in hs:
+            pr.stdin.write(f'{c}:./{f}\n'.encode()); pr.stdin.flush()
+            head = pr.stdout.readline().split()
+            if len(head) < 3:
+                continue
+            t = pr.stdout.read(int(head[2])).replace(b'\r\n', b'\n'); pr.stdout.read(1)
+            if len(t) == best[k][0] and ck(t) == best[k][1]:
+                return f'{f}@{c}', None
+    finally:
+        pr.stdin.close(); pr.stdout.close(); pr.wait()
+    return None, f'{k} (Studio {best[k][0]}, repo {n})'
+with concurrent.futures.ThreadPoolExecutor(4) as ex:
+    for ok, bad in ex.map(base, find):
+        send.append(ok) if ok else lost.append(bad)
 print('SEND', len(send), ' '.join(send))
 if lost:
     print('LEFT OUT, changed in Studio by hand:', '; '.join(lost))

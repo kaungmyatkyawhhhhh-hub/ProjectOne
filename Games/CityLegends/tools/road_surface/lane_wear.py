@@ -78,23 +78,32 @@ def resample(P, closed=False):
     return np.stack([np.interp(t, L, P[:, k]) for k in range(P.shape[1])], 1)
 
 
-def straighten(P):
-    """the stretch in front of Myanmar Plaza where the paint was laid straight (paint_straight.STRAIGHT)"""
+def straighten(road, X, q, sg, k):
+    """the stretch in front of Myanmar Plaza where the paint was laid straight (paint_straight.STRAIGHT): lane k from the
+    centre line (0 first) runs in the middle between those straight lines, and eases back over 5 samples past them"""
     from paint_straight import STRAIGHT, _frame
     for s in STRAIGHT:
+        if s['road'] != road:
+            continue
         a, u, n = _frame(s)
-        v = P[:, :2] - a
+        v = X[:, :2] - a
         lat, lon = v @ n, v @ u
-        m = (P[:, 1] > s['z'][0]) & (P[:, 1] < s['z'][1]) & (np.abs(lat) < s['maxlat']) & (np.abs(lon) < 900)
-        if m.any():
-            c0, c1 = sorted(s['centre'])
-            lo, hi = [x for x in sorted(s['lane']) if x < c0], [x for x in sorted(s['lane']) if x > c1]
-            left, right = lo + [c0], [c1] + hi
-            mid = [(p + q) / 2 for q in (left, right) for p, q in zip(q, q[1:])] + [s['arrows'][-1], left[0] - (left[1] - left[0]) / 2]
-            t = np.array(mid)[np.argmin(np.abs(lat[m][:, None] - np.array(mid)), 1)]
-            ok = np.abs(t - lat[m]) < 4.5
-            P[np.flatnonzero(m)[ok], :2] = a + lon[m][ok][:, None] * u + t[ok][:, None] * n
-    return P
+        m = (X[:, 1] > s['z'][0]) & (X[:, 1] < s['z'][1]) & (np.abs(lat) < s['maxlat']) & (np.abs(lon) < 900)
+        if not m.any():
+            continue
+        c0, c1 = sorted(s['centre'])
+        if (q[m, 3:5] @ u * sg).mean() > 0:
+            L = [c1] + sorted(x for x in s['lane'] if x > c1)
+        else:
+            L = [c0] + sorted((x for x in s['lane'] if x < c0), reverse=True)
+        mid = [(p + r) / 2 for p, r in zip(L, L[1:])] + [L[-1] + (6.5 if L[0] == c1 else -5.0)]
+        if k >= len(mid):
+            continue
+        ins = np.flatnonzero(m)
+        near = ins[np.argmin(np.abs(np.arange(len(X))[:, None] - ins[None]), 1)]
+        d = (mid[k] - lat)[near] * np.clip(1 - np.abs(np.arange(len(X)) - near) / 5, 0, 1)
+        X[:, :2] += np.nan_to_num(d)[:, None] * n
+    return X
 
 
 def painted():
@@ -124,7 +133,7 @@ def painted():
                     km['painted'] += ok.sum() * 8 / 3000
                     km['too narrow'] += (ok & (w < MIN_W)).sum() * 8 / 3000
                     ok &= (w >= MIN_W) & (w <= MAX_W) & ~fold
-                    X = straighten(np.stack([q[:, 0] - q[:, 4] * m, q[:, 2] + q[:, 3] * m, w], 1))
+                    X = straighten(r['name'], np.stack([q[:, 0] - q[:, 4] * m, q[:, 2] + q[:, 3] * m, w], 1), q, sg, k)
                     for i, j in rp.runs(list(ok)):
                         if j - i >= 5:
                             P = X[i:j + 1] if sg > 0 else X[i:j + 1][::-1]
@@ -493,14 +502,28 @@ def mesh(work):
             if j - i < 2 and i > 0 and j + 1 < len(Y) and lane[i - 1] == lane[j + 1] and np.isfinite(Y[[i - 1, j + 1], c]).all():
                 Y[i:j + 1, c] = np.interp(idx[i:j + 1], [i - 1, j + 1], Y[[i - 1, j + 1], c])
                 km['holes bridged (places)'] += 1
+    why = np.zeros(len(C), np.uint8)                       # why a station has no strip (the first reason counts)
+    say = lambda m, k: why.__setitem__(m & (why == 0), k)
+    say(~driven, 1)
+    say(np.isinf(Y).any(1), 2)
     Y[np.isinf(Y)] = np.nan
-    ok = driven & ~np.isnan(Y).any(1)
+    say(np.isnan(Y).any(1), 3)
+    ok = why == 0
     fit = cross(Y)
     ok &= np.abs(np.where(ok[:, None], Y - fit[0][:, None] - fit[1][:, None] * OFFS, 0)).max(1) < STEP   # a step across the strip
     jump = same & ok[1:] & ok[:-1] & (np.abs(np.diff(Y, axis=0)) > 0.25 * DS).any(1)
     turn = same & ((D[1:] * D[:-1]).sum(1) < math.cos(DS / (HALF + 1.5)))    # tighter than a strip can bend
     for j in (jump, turn):
         ok[1:][j] = ok[:-1][j] = False
+    # a slab's edge under 1 to 3 stations is a step of a few hundredths, not the end of the lane
+    even = why == 0
+    for i, j in runs_of(even & ~ok):
+        if j - i < 3 and i > 0 and j + 1 < len(Y) and lane[i - 1] == lane[j + 1] and ok[i - 1] and ok[j + 1] and not turn[i - 1:j + 1].any():
+            t = np.linspace(0, 1, j - i + 3)[1:-1, None]
+            z = Y[i - 1] * (1 - t) + Y[j + 1] * t
+            if np.abs(Y[i:j + 1] - z).max() < 0.35:
+                ok[i:j + 1] = True
+    say(~ok, 4)
     km['on the road'] = ok.sum() * DS / 3000
     print('driven %.0f km, on the road %.0f km' % (km['driven'], km['on the road']), round(time.time() - t0), 's', flush=True)
 
@@ -530,6 +553,10 @@ def mesh(work):
             if j - i >= MIN_RUN:
                 kept[a + i:a + j + 1] = True
                 strips.append((k, i, j, False))
+    say(ok & ~kept, 5)
+    np.savez(os.path.join(work, 'why.npz'), C=C, lane=lane, why=why, ref=ref)
+    for k, t in enumerate(('no game lane inside', 'kerb or another road on it', 'no road mesh', 'a step in the road, or too tight a bend', 'another strip there, or too short'), 1):
+        km['left out: ' + t] = (why == k).sum() * DS / 3000
     km['covered'] = sum(j - i for _, i, j, _ in strips) * DS / 3000
 
     # 4. where cars wait: stop lines (paint.json) and the ends of lanes at a junction
