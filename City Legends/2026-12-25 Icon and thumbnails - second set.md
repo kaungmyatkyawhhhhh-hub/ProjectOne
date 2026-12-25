@@ -30,7 +30,8 @@ Everything is in `City Legends/Icon and thumbnails 25 Dec/`. **LIVE on Roblox si
 - Home page set 71650f3a-728b-4f50-acc0-d728bef0cbbd: all three are on, Roblox picks one per player. Take out the weakest only after real clicks (qPTR in the Creator Dashboard), not after AI votes.
 - Checked: the public page opens with A, the four public pictures are the same as our files, all approved by Roblox.
 - Before this the page had no pictures of its own, so nothing was replaced.
-- Still empty on the page: the description. Rating shows "Minimal, 16+".
+- **Description live too (25 Dec, owner: "Yes, add it"):** 6 lines (Yangon at real size, cheap car to hypercar, jobs, bank and City Police, races, phone and PC + မြန်မာ). Rating shows "Minimal, 16+".
+- **Trap, happened here:** the first change to the start place's text also copied the place's OLD inner name "City Legends" onto the public page (for about half a minute). Fixed by naming the place "Myanmar City" too (`PATCH /cloud/v2/universes/<universe>/places/<place>?updateMask=displayName`). Rule: after any change to the page, read the public name again (`games.roblox.com/v1/games?universeIds=`), not only the field that was changed.
 
 ## What the owner said about the 24 Dec set, and what was done
 
