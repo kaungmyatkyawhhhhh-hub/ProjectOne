@@ -237,7 +237,7 @@ UI.badgeNow = {} :: { [string]: any } -- (what each tile shows now: the main men
 function UI.setBadge(tile: string, n: any)
 	UI.badgeNow[tile] = n
 	if badges[tile] then
-		badges[tile](n)
+		badges[tile](if UI.isRookie and UI.isRookie() then 0 else n) -- (25 Dec: no "7 new things" for a beginner)
 	end
 end
 function UI.setReady(kind: string, n: number)
@@ -743,7 +743,15 @@ local function touchVisible()
 		touchHolder.Visible = hud.Visible and not touchOnFoot
 		local icons = touchPillParent and touchPillParent:FindFirstChild("Icons")
 		if icons then
-			(icons :: Frame).Visible = touchHolder.Visible
+			(icons :: Frame).Visible = touchHolder.Visible and not UI.firstDrive
+		end
+		-- (25 Dec) a new player's first drive: GAS, the arrows and BRAKE, nothing else
+		local pills, drift = touchPillParent and touchPillParent:FindFirstChild("Pills"), touchHolder:FindFirstChild("DRIFT", true)
+		if pills then
+			(pills :: Frame).Visible = not UI.firstDrive
+		end
+		if drift then
+			(drift :: any).Visible = not UI.firstDrive
 		end
 		if not touchHolder.Visible then
 			UI.closeCarMenu()
@@ -2156,63 +2164,74 @@ local pillFade = function(_moving: boolean) end -- (set with the pills, below)
 -- only the speedometer, cash, minimap and messages you must act on stay; these HUD parts hide and come back exactly
 -- as they were when you stop (or leave the car). Other code may show / hide them meanwhile: that wish is kept for later.
 -- (24 Dec, the approved drawing: the four tiles, the money, the level, the goal's words, the map and the dial stay)
-local CALM = { "RewardsPill", "DailyCard", "KeysButton", "Cash2xBadge", "CashPlus", "CarStrip" } -- (found anywhere in the HUD)
-local calmWant: { [GuiObject]: boolean } = {}
-local calmOwn = false
-local calmOn = false
+-- (25 Dec) three lists now, one rule: CALM while the car moves; FIRST on a new player's first drive (client/Guide: only the
+-- money, the dial and the buttons it teaches); ROOKIE below level 3 (what a beginner has no use for yet)
+local CALM = { RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true } -- (found anywhere in the HUD)
+local FIRST = { SideButtons = true, TopBars = true, FuelGauge = true, Keys = true, RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
+local ROOKIE = { RewardsPill = true, DailyCard = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
+local ROOKIE_LEVEL = 3
+local calmOn, rookie = false, false
+UI.firstDrive = false
+local held: { [GuiObject]: boolean } = {} -- hidden by these lists: what the rest of the game wants it to be
+local watched: { [GuiObject]: boolean } = {}
 local lastSpeedAt = 0
-local function calmParts(): { GuiObject }
-	local out = {}
+local function refreshHidden()
 	if not hud then
-		return out
-	end
-	for _, n in CALM do
-		local g = hud:FindFirstChild(n, true)
-		if g and g:IsA("GuiObject") then
-			table.insert(out, g)
-		end
-	end
-	return out
-end
-local function setCalm(on: boolean)
-	if on == calmOn then
 		return
 	end
-	calmOn = on
-	calmOwn = true
-	if on then
-		for _, g in calmParts() do
-			if calmWant[g] == nil then
-				calmWant[g] = g.Visible
-				g:GetPropertyChangedSignal("Visible"):Connect(function()
-					if calmOwn then
-						return
-					end
-					calmWant[g] = g.Visible
-					if calmOn and g.Visible then
-						calmOwn = true
-						g.Visible = false
-						calmOwn = false
-					end
-				end)
-			else
-				calmWant[g] = g.Visible
-			end
-			g.Visible = false
-		end
-	else
-		for g, want in calmWant do
-			if g.Parent then
+	for n in FIRST do -- (it holds every name of the other two)
+		local g = hud:FindFirstChild(n, true) :: any
+		if g and g:IsA("GuiObject") then
+			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n])
+			if hide and held[g] == nil then
+				held[g] = g.Visible
+				if not watched[g] then
+					watched[g] = true
+					g:GetPropertyChangedSignal("Visible"):Connect(function()
+						if held[g] ~= nil and g.Visible then
+							held[g] = true
+							g.Visible = false
+						end
+					end)
+				end
+				g.Visible = false
+			elseif not hide and held[g] ~= nil then
+				local want = held[g]
+				held[g] = nil
+				if n == "TopBars" then
+					want = not touchMoving and not UI.chaseOn
+				end
 				g.Visible = want
 			end
 		end
 	end
-	calmOwn = false
+end
+local function setCalm(on: boolean)
+	if on ~= calmOn then
+		calmOn = on
+		refreshHidden()
+	end
+end
+-- a new player's first drive: everything it doesn't teach is away, and news waits until it is over
+function UI.setFirstDrive(on: boolean)
+	if on == UI.firstDrive then
+		return
+	end
+	UI.firstDrive = on
+	hud:SetAttribute("FirstDrive", on or nil) -- (Minimap)
+	refreshHidden()
+	touchVisible()
+	if not on then
+		Pack.hop(hud:FindFirstChild("SideButtons", true))
+	end
 end
 task.spawn(function()
 	-- out of the car (no speed coming in): the full HUD again
 	while true do
 		task.wait(0.5)
+		if UI.firstDrive or rookie then
+			refreshHidden() -- (a part built meanwhile)
+		end
 		if calmOn and os.clock() - lastSpeedAt > 0.6 then
 			touchMoving = false
 			setCalm(false)
@@ -2823,6 +2842,9 @@ local function addNews(n: News)
 	task.spawn(function()
 		task.wait(0.25) -- (one delivery's pay, level and goals all come within a moment)
 		while #news > 0 do
+			while UI.firstDrive do
+				task.wait(0.1) -- (25 Dec: a new player's first drive has the screen to itself)
+			end
 			local at = 1
 			for i = 2, #news do
 				if news[i].rank < news[at].rank then
