@@ -36,6 +36,7 @@ def main():
     R['empty notes'] = [p for p in md if len(T[p].strip()) < 5]
     R['CLAUDE.md over %d words' % RULES_WORDS] = ['%s: %d' % (p, len(T[p].split())) for p in md
         if p.rsplit('/', 1)[-1] == 'CLAUDE.md' and not p.startswith(COPIES_OK) and len(T[p].split()) > RULES_WORDS]
+    R['shared log notes too long (use vault.sh line)'] = [p for p, m in (('GYM ARC/Founder lock.md', 1500), ('GYM ARC/Current State.md', 1500), ('GYM ARC/Patterns buffer.md', 3000)) if len(T.get(p, '').split()) > m]
     ap = len(T.get('Active-Projects.md', '').split())
     R['Active-Projects over 400 words (one page, no diary)'] = [ap] if ap > 400 else []
     own = [p for p in md if not p.startswith(COPIES_OK) and not ALIKE_OK.search(p)]
