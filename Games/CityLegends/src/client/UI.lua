@@ -2507,7 +2507,7 @@ end
 
 -- (2026-11-08) traction / stability control working: the TC lamp flashes "TC" (it stays "TC OFF" when it's off)
 function UI.setTcWorking(on: boolean)
-	if tcLamp and not lampNow.off then
+	if tcLamp and not lampNow.off and not UI.firstDrive then
 		showLamp(tcLamp, on and (os.clock() % 0.24) < 0.12, if on then "TC" else nil)
 	end
 end
