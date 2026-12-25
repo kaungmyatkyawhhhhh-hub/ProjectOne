@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | onboarding | checks asked 'is the step right?' and passed while the child had dead taps and no arrow; now they ask 'what can the child do next?' | test checks the state, not the player
 - 26 Dec | onboarding | called v5021 ready before I had read the authors' own "please check" lists; half of the new windows was unseen | read the author's check list before the Play, and name what is unseen in the first report
 - 26 Dec | onboarding | Studio answered "nothing to save" right after the test switch went off, and the newest version still had it on | the READY number is a version made AFTER the switch-off: compare the times, never the word "saved"
 - 26 Dec | onboarding | called the pull-up camera fine after 8 good tries that all looked the same way; along the bar it failed every time | a camera test varies the look direction, not only the size and the machine
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | set a ScrollingFrame's CanvasPosition in units under a UIScale; it is in screen pixels, so the row stopped in the wrong place | scaled units vs pixels (also the reps gap, same day: 2nd time)
 - 24 Dec | gui-modern | moved the BLIZZARD chip down by a fixed 24 px: right on one phone, over the lifter's hands on a smaller one; now measured from the weight's real end | fixed offset instead of measuring the neighbour
 - 24 Dec | gui-modern | a long execute_luau wait during the opening flyover left the camera Scriptable (the tool puts the old type back): wait from the Server, never from the Client | test tool misread
-- 24 Dec | gui-modern | waited 60 s once for the old Light/Heavy boxes to exist, they came later and covered the faces; now looked for on every refresh | one-time wait for a late thing
