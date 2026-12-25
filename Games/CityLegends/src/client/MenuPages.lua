@@ -23,6 +23,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Items = require(script.Parent:WaitForChild("ShopItems"))
 

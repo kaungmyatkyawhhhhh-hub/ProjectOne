@@ -502,7 +502,7 @@ local function drive(dt: number)
 		end
 	end
 	local screen = UI.screen()
-	local hud = screen:FindFirstChild("HUD") :: any
+	local hud = screen:FindFirstChild("HUD", true) :: any
 	local open = hud ~= nil and hud.Visible and not Driving.loadHold and not UI.loadingWaiting() and not UI.isGarageOpen() and not MainMenu.isOpen()
 	r.shown = open
 	showTop(open)
