@@ -1,6 +1,6 @@
 # Last check list, step 7 (onboarding)
 
-Starts when auras hands over (order at the end: bodies 6, auras with the skins 6b, then this). Order and rules: [[2026-12-25 Everything before the publish]]. The full check of v4931 to v4935 is the base: [[2026-12-25 Last check v4931]].
+Starts when auras hands over (coordinator, later on 25 Dec: lifting, then money and menus in one shared slot, bodies, auras with the skins, then this). If the bodies don't pass Roblox's check, Play 4 drops out, except that the old bodies must still be right. Order and rules: [[2026-12-25 Everything before the publish]]. The full check of v4931 to v4935 is the base: [[2026-12-25 Last check v4931]].
 Every line gets PASS or FAIL and a zoomed picture. A FAIL goes to its session; if it can't be fixed in time, its switch goes off and is tested off.
 
 ## Before the first Play
@@ -51,6 +51,7 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 ## Two players
 Possible: Roblox's `StudioTestService:ExecuteMultiplayerTestAsync(2)`; Studio shows the call to our tool (checked 25 Dec by reading only, never started). It opens three extra Studio windows (one server, two players).
 - Not started, two reasons: opening Studio windows is the owner's rule to lift, and this PC had 1.1 GB of 15.2 GB memory free. GYM ARC alone uses about 1.5 GB, so three more could stop Studio for everyone.
+- The coordinator wants it in (25 Dec): Studio's local server only, two test players, temporary data, no live join, no second real account, no real payment. The owner's own yes to opening the windows is asked, not given yet.
 - Needed: the owner's yes, other programs closed, no session working in Studio, everything saved.
 - Then: a gift sent and received, skin and respawn seen by the other player, one leaves and the other stays.
 - Without it: money's offline tests cover the gift code; the rest stays "never tested with two players" on the publish sheet.
