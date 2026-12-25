@@ -624,14 +624,13 @@ function Check.Client()
 		for _, t in b:GetDescendants() do if t:IsA("TextLabel") and (t.Text == words or t:GetAttribute("En") == words) then return true end end
 		return false
 	end
-	local inset = game:GetService("GuiService"):GetGuiInset()
 	-- why a finger could not press it (nil: it can): its middle is off the screen, or another button lies over it
 	local function blocked(b: GuiButton): string?
 		local c = b.AbsolutePosition + b.AbsoluteSize / 2
 		local host = b:FindFirstAncestorOfClass("ScreenGui")
 		if not host then return nil end -- (on the turning glass: Roblox can't say what lies there)
 		local phone = host and host:FindFirstChild("PhonePreview")
-		local p, s = Vector2.new(0, -inset.Y), workspace.CurrentCamera.ViewportSize
+		local p, s = host.AbsolutePosition, host.AbsoluteSize -- (never the top bar's height read once: it is 0 while the game starts)
 		if phone and b:IsDescendantOf(phone) then p, s = phone.AbsolutePosition, phone.AbsoluteSize end
 		if c.X < p.X or c.Y < p.Y or c.X > p.X + s.X or c.Y > p.Y + s.Y then return "it is off the screen" end
 		for _, o in gui:GetGuiObjectsAtPosition(c.X, c.Y) do
