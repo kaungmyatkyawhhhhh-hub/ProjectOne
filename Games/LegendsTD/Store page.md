@@ -79,6 +79,10 @@ Test: the same 11 live rivals, ours always tile 7 of 12, ONE of ours per page, a
 
 Proposal: change the icon to `icon_storm.png` and thumbnail 2 to `smack.jpg`; keep the other two. None of the new ones reached the top 3 on average (the vault's pass mark), and the same picture got places 5 apart from two judges, so this is a weak hint. Three rounds are done: next time change the idea, not the finish. Roblox's own Home test decides.
 
+## Before ads: where it stands (Creator Hub read 26 Dec 2026)
+- **Live match:** the owner says a full match worked (26 Dec). Roblox shows no trace of it yet: 0 visits, no sessions, no errors, no Roblox player run on this PC since 23 Dec. So either a phone and the counters are late, or it was in Studio. Not confirmed until a visit shows up.
+- **Opening the game to under 16** (Publish settings > Manage audience). Done: identity check, 2-Step Verification, game details. Open: (1) content rating questionnaire (the owner answers it), (2) 100 highly engaged players (0 now), (3) the Kids and Select fee, 1,000 Robux, refundable (the owner pays).
+
 ## Ads: what Roblox says (docs read 25 Dec 2026, pages updated 18 Dec 2026)
 - The game reaches **16+ and trusted friends only**. Under 16 needs: ID-checked group owner, 2-Step Verification, the whole content questionnaire, a refundable fee or 2 months of Plus/Premium, and **100 plays by highly engaged 16+ players within 60 days** (then a safety review). Progress: Creator Hub > game > Publish Settings > Manage Audience.
 - Ads Manager has a goal for exactly that: **Qualify for > Roblox Kids and Select**. It stops by itself when the game qualifies. Dearer per play, takes several days.
