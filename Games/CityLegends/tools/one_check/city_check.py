@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-ASSET = 0
+ASSET = 75536435379607
 MARK = "[CityCheck] "
 MOST = 40  # lines
 ON_PURPOSE = {"client/LamboClusterArt"}  # Studio's copy is shorter, known since 24 Dec
