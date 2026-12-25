@@ -13,6 +13,9 @@ fakeTask.spawn = function(fn, ...) fn(...) end
 local now = 1000
 local spot = nil
 node("Spotlight", ui, { Point = function(o) spot = o end, Pointed = function() return spot end })
+local calls, green = 0, nil
+function Shared.FindFirstChild(self, k) return rawget(self, k) end
+node("FirstLift", Shared, { Lift = function() calls += 1 end, BindButton = function(b) green = b end })
 local pointer = node("First", menus, nil, process.args[5])
 local realReq = req
 local First
@@ -20,7 +23,8 @@ do
 	local src = fs.readFile(process.args[5]):gsub("real%.AbsoluteSize", "ZERO") -- (Lune has no layout)
 	local env = { script = pointer, require = realReq, game = fakeGame, task = setmetatable({ spawn = function(fn, ...) return coroutine.wrap(fn)(...) end, wait = function(t) now += t or 0.03 return t end, delay = function() end, defer = function(fn) fn() end }, {}),
 		os = { clock = function() return now end }, ZERO = V2.new(0, 0) }
-	for _, k in { "Instance", "UDim2", "UDim", "Vector2", "Color3", "Rect", "ColorSequence", "NumberSequence" } do env[k] = roblox[k] end
+	env.pcall = pcall
+	for _, k in { "Instance", "UDim2", "UDim", "Vector2", "Color3", "Rect", "ColorSequence", "NumberSequence", "NumberSequenceKeypoint" } do env[k] = roblox[k] end
 	env.TweenInfo = { new = function() return {} end }
 	env.Enum = roblox.Enum
 	services.TweenService.Create = function(_, item, _, goal) local done = signal() return { Play = function() for k, v in goal do pcall(function() item[k] = v end) end done.fire() end, Cancel = function() end, Completed = done } end
@@ -52,6 +56,9 @@ for _, v in SCREENS do
 				say(b.x >= -1 and b.x + b.w <= wide + 1 and b.y >= -1 and b.y + b.h <= high + 1, name .. " " .. what .. ": '" .. b.text .. "' leaves the screen")
 			end
 			if leaf == "Number" or leaf == "Words" then say(b.y + b.h < high * 0.5, name .. " " .. what .. ": the number comes down to the face") end
+			if leaf == "Race" then say(b.x > (if v[6] then 208 else 104) - v[4] and b.x + b.w < wide - 85 and b.w >= 200, name .. ": the fight bar " .. math.floor(b.x) .. ".." .. math.floor(b.x + b.w)) end
+			if leaf == "Card" then say(b.y > 56 and b.y + b.h < where.lift.y, name .. ": the card lies on LIFT or the top row") end
+			if leaf == "Buy" then say(b.w >= 44 and b.h >= 43.5, name .. ": BUY is small " .. math.floor(b.h)) end
 			if leaf == "Bar" and where[what] then say(b.x + b.w < where[what].x and b.x > 112, name .. ": the bar is under LIFT or the thumbstick " .. math.floor(b.x) .. ".." .. math.floor(b.x + b.w)) end
 		end
 		fs.writeFile(out .. "/" .. what .. "_" .. name .. ".json", serde.encode("json", { w = wide, h = high, old = false, items = list }))
@@ -59,24 +66,31 @@ for _, v in SCREENS do
 	First.Clear()
 	attr.FirstButtons = nil
 	taps = 0
-	First.Lift(function() taps += 1 end)
+	calls, green = 0, nil
+	First.Lift()
 	shot("lift")
-	First.Tap() say(taps == 1, name .. ": a tap does nothing")
-	First.Busy(true) First.Tap() First.Tap() First.Tap() say(taps == 1, name .. ": a tap goes through while the bar moves")
-	First.Busy(false) say(taps == 2, name .. ": not exactly one kept tap: " .. taps)
-	First.Hold(1) First.Tap() say(taps == 2, name .. ": a tap in Hold counts") now += 1.1
+	say(green ~= nil and green.Parent ~= nil, name .. ": no green moment on LIFT")
+	First.Tap() say(calls == 1, name .. ": a tap does not lift")
+	attr.FirstMinutePause = true First.Tap() say(calls == 1, name .. ": a tap in a pause lifts") attr.FirstMinutePause = nil
+	attr.WindowOpen = true me:SetAttribute("WindowOpen", true) First.Tap() say(calls == 1, name .. ": LIFT under a window works") me:SetAttribute("WindowOpen", nil)
+	say(bound == nil, name .. ": LIFT takes keys, they are lifting's")
+	First.Lift(function() taps += 1 end)
 	First.Count(1, true) First.Fill(0.1) shot("one")
-	First.Count(9, true) First.Good(true) First.Fill(0.9) shot("nine")
-	say(bound ~= nil, "no keys on the machine")
-	say(bound(nil, roblox.Enum.UserInputState.Begin) == roblox.Enum.ContextActionResult.Sink and taps == 3, name .. ": Space does not lift")
-	me:SetAttribute("OnMachine", false) say(bound == nil, "Space is taken while walking") me:SetAttribute("OnMachine", true)
+	First.Count(9, true) First.Fill(0.9) shot("nine")
 	local grown = 0
 	First.Fill(1)
 	First.Grow(function() grown += 1 end)
 	shot("grow")
 	First.Tap() say(grown == 0, name .. ": the last LIFT tap already grows") now += 0.6
-	First.Tap() First.Tap() say(grown == 1 and taps == 3, name .. ": GROW runs " .. grown .. " times")
-	First.Lift(function() taps += 1 end) First.Count(nil) First.Fill(nil) First.Shout("YOU WIN!") shot("win")
+	bound(nil, roblox.Enum.UserInputState.Begin) First.Tap() say(grown == 1 and taps == 0 and bound == nil, name .. ": GROW runs " .. grown .. " times")
+	First.Lift(function() taps += 1 end) First.Count(nil) First.Fill(nil) First.Race(0, 0, 8) shot("race") First.Race(5, 5, 8) shot("race2") First.Race(nil) First.Shout("YOU WIN!") shot("win")
+	local bought = 0
+	First.LiftAway()
+	First.Card({ name = "Power Bar", art = "barbell", price = 600, buy = function() bought += 1 return bought == 2 end }) shot("card")
+	local function buy() local b = playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Buy", true) if b then signalOf(b, "Activated").fire() end return b end
+	buy() say(bought == 0, name .. ": BUY works before the card is seen") now += 0.6
+	buy() say(bought == 1 and playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Card", true) ~= nil, name .. ": a failed buy takes the card away")
+	buy() say(bought == 2 and playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Card", true) == nil, name .. ": bought, and the card stays")
 	local a = where.lift
 	for what, b in where do say(math.abs(a.x - b.x) + math.abs(a.y - b.y) + math.abs(a.w - b.w) + math.abs(a.h - b.h) < 0.6, name .. ": the button moves (" .. what .. ")") end
 	say(a.h >= 65.5 and a.w >= 145, name .. ": LIFT is small: " .. math.floor(a.w) .. " x " .. math.floor(a.h))
@@ -90,6 +104,13 @@ for _, v in SCREENS do
 	print(("%-9s LIFT %3d x %3d px at %4d, %3d of %4d x %4d"):format(name, a.w, a.h, a.x, a.y, wide, high))
 end
 
+-- the fight bar tells the truth: full only when you have won, your rep always moves it to you, his always to him
+for yours = 0, 7 do for his = 0, math.min(yours + 1, 6) do
+	say(First.Share(yours, his, 8) < 0.95, "the bar is full at " .. yours .. " : " .. his)
+	say(First.Share(yours + 1, his, 8) > First.Share(yours, his, 8), "your rep does not move the bar at " .. yours .. " : " .. his)
+	say(First.Share(yours, his + 1, 8) < First.Share(yours, his, 8), "his rep does not move the bar at " .. yours .. " : " .. his)
+end end
+say(First.Share(8, 6, 8) == 1, "won, and the bar is not full")
 -- a button pops up
 do
 	local hud = roblox.Instance.new("ScreenGui") hud.Name, hud.Parent = "MainHud", playerGui

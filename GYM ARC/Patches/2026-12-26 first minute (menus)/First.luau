@@ -1,6 +1,6 @@
 -- IconMenus.First (26 Dec 2026, owner: "Yes, build it"; plan: Progress/2026-12-25 New first minute (design).md). Goes to ReplicatedStorage.Shared.UI.IconMenus.First.
--- What a new child sees in the first minute: one big LIFT that never moves, the number, the bar, GROW in the same place, and the other buttons one by one.
--- It only draws and passes taps on. Reps, saves, order and money are the callers'. Without the LocalPlayer attribute FirstMinute = true every call does nothing.
+-- What a new child sees in the first minute: one big LIFT that never moves, the number, the bar, GROW in the same place, the fight bar against Ned, the POWER BAR
+-- card, and the other buttons one by one. It only draws and passes taps on. Reps, keys, the kept tap and the green moment are lifting's (Shared.FirstLift). Without the LocalPlayer attribute FirstMinute = true every call does nothing.
 -- The buttons a player has met stand in the attribute FirstButtons ("Store,Muscles"), so any script can ask First.Allowed(id).
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -53,8 +53,12 @@ local function place(s)
 	return { x = wide - right - w, y = high - LIFT.up - h, w = w, h = h, k = big, wide = wide, high = high }
 end
 local parts = {} -- { button, count, bar }: what is drawn now; `state` is what it should show, so a turned or resized screen can draw it anew
-local state = { mode = nil, fn = nil, busy = false, kept = false, deaf = 0, good = false, count = nil, gold = false, share = nil, touched = false }
+local state = { mode = nil, fn = nil, deaf = 0, count = nil, gold = false, share = nil, touched = false, race = nil, card = nil }
 local draw
+local function lifting(fn) -- (their module; without it LIFT is still drawn and calls what it was given)
+	local module = Shared:FindFirstChild("FirstLift")
+	if module then fn(require(module)) end
+end
 local function stage(): boolean
 	if not First.On() then return false end
 	if not gui then
@@ -71,29 +75,29 @@ local function stage(): boolean
 end
 
 ------------------------------------------------------------------------ taps
--- a tap while the bar still moves is kept, one at most: the next rep starts by itself. A tap in First.Hold is lost on purpose (a new scene)
+local function paused(): boolean return player:GetAttribute("FirstMinutePause") == true end -- (onboarding: a scene is changing)
 local function tap()
-	if state.mode == nil or not gui or not gui.Enabled or os.clock() < state.deaf then return end
-	state.touched = true
-	if parts.hand then parts.hand.Visible = false end
-	if state.busy then state.kept = true return end
+	if state.mode == nil or not gui or not gui.Enabled or os.clock() < state.deaf or (state.mode == "lift" and paused()) then return end
+	if not state.touched then
+		state.touched = true
+		if parts.hand then parts.hand.Visible = false end
+	end
 	local fn = state.fn
 	if state.mode == "grow" then First.LiftAway() end -- (once)
 	if fn then task.spawn(fn) end
 end
 First.Tap = tap -- (for the tests)
--- PC: E, Space and the pad's A lift. They are ours only on the machine: walking, Space jumps and E is the prompt's
-local KEYS = "FirstLift"
+-- LIFT's keys are lifting's. GROW needs its own: E, Space and the pad's A, above theirs, only while GROW is there
+local KEYS = "FirstGrow"
 local function keys()
 	ContextActionService:UnbindAction(KEYS)
-	if state.mode == nil or not First.On() or player:GetAttribute("OnMachine") ~= true then return end
+	if state.mode ~= "grow" or not First.On() then return end
 	ContextActionService:BindActionAtPriority(KEYS, function(_, input)
 		if player:GetAttribute("WindowOpen") == true then return Enum.ContextActionResult.Pass end
 		if input == Enum.UserInputState.Begin then tap() end
-		return Enum.ContextActionResult.Sink -- (else Space gets off the bench)
-	end, false, 3000, Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonA)
+		return Enum.ContextActionResult.Sink
+	end, false, 9000, Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonA)
 end
-player:GetAttributeChangedSignal("OnMachine"):Connect(keys)
 player:GetAttributeChangedSignal("FirstMinute"):Connect(function() if not First.On() then First.Clear() end end)
 
 ------------------------------------------------------------------------ drawing
@@ -109,15 +113,19 @@ local beat = nil -- (the button breathes)
 local function button()
 	if beat then beat:Cancel() beat = nil end
 	if parts.button then parts.button:Destroy() end
-	parts.button, parts.hand, parts.halo = nil, nil, nil
+	parts.button, parts.hand = nil, nil
 	if state.mode == nil then return end
 	local grow = state.mode == "grow"
 	local holder = Glow.New("Frame", { Name = "Lift", Position = UDim2.fromOffset(box.x + box.w / 2, box.y + box.h / 2), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(box.w, box.h) }, root)
 	parts.button = holder
-	-- the soft light behind it: always on GROW, on LIFT at the best moment
-	parts.halo = Glow.Image(holder, "soft", { Name = "Halo", ImageColor3 = if grow then GOLD else M.Color.Green, ImageTransparency = if grow then 0.15 elseif state.good then 0.1 else 1,
+	Glow.Image(holder, "soft", { Name = "Halo", ImageColor3 = if grow then GOLD else M.Color.Green, ImageTransparency = 0.15, Visible = grow,
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.6, 2.1) })
-	local b, face = M.Tap(holder, if grow then "Grow" else "LiftButton", 0, 0, box.w, box.h, tap)
+	local b, face = M.Tap(holder, if grow then "Grow" else "LiftButton", 0, 0, box.w, box.h, function() end)
+	-- (it answers when the finger comes down, not when it goes up; the pad has no finger)
+	;(b :: any).InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then tap() end
+	end)
+	if not grow then lifting(function(L) L.BindButton(face) end) end -- (the green moment)
 	M.Plate(face, if grow then "gold" else "green", box.h)
 	M.Text(face, if grow then "GROW!" else "LIFT!", 46 * box.k, 0, 0, 10, nil, nil, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -16, 0, math.ceil(46 * box.k) + 1) })
 	b.Selectable = true
@@ -157,6 +165,76 @@ local function bar()
 	parts.bar, setBar = track, set
 	set(state.share)
 end
+-- the fight bar: two faces, your gold against Ned's green, no names. Right of Roblox's own buttons, left of STOP
+local setRace = nil
+local NED = "" -- (his picture; none is uploaded: only his head in his green shirt, needs a yes. Until then a green flag stands for him)
+local GREEN = Color3.fromHex("#2FA84F") -- (his shirt)
+local function side(yours: number, his: number, goal: number): number -- how much of the bar is yours; full only when you have won
+	if yours >= goal then return 1 end
+	return math.clamp(0.5 + 0.12 * yours / goal + 0.36 * (yours - his) / goal, 0.1, 0.94)
+end
+First.Share = side -- (for the tests)
+local function race()
+	if parts.race then parts.race:Destroy() parts.race = nil end
+	if not state.race then return end
+	local s = Glow.Screen()
+	local from, to = math.max(s.barLeft - s.left, 0) + 10, box.wide - 104 / math.min(s.scale, 1) -- (STOP: 81 px from the right edge at the most, and some air)
+	local w, h = math.min(to - from, 440 * box.k), 50 * math.min(box.k, 1.5)
+	local holder = Glow.New("Frame", { Name = "Race", Position = UDim2.fromOffset((from + to - w) / 2, 8), Size = UDim2.fromOffset(w, h) }, root)
+	parts.race = holder
+	local tall = h * 0.46
+	local track = Glow.New("Frame", { Name = "Track", Position = UDim2.fromOffset(h * 0.7, (h - tall) / 2), Size = UDim2.fromOffset(w - h * 1.4, tall), BackgroundTransparency = 0, BackgroundColor3 = GREEN, ClipsDescendants = true }, holder)
+	Glow.New("UIStroke", { Name = "Edge", Color = Color3.fromHex("#0A0C12"), Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, track)
+	local shade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(1, 0.65) })
+	local mine = Glow.New("Frame", { Name = "Mine", Size = UDim2.fromScale(side(state.race[1], state.race[2], state.race[3]), 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromHex("#FFB21E") }, track)
+	local dark = Glow.New("Frame", { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.new() }, track)
+	Glow.New("UIGradient", { Rotation = 90, Transparency = shade }, dark)
+	Glow.New("Frame", { Name = "Front", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 6, 1, 0), BackgroundTransparency = 0, BackgroundColor3 = WHITE }, mine)
+	local function head(name: string, at: number, color: Color3, picture: string, own: string?)
+		local round = Glow.New("ImageLabel", { Name = name, Image = Glow.Art.pill, ImageColor3 = color, Position = UDim2.fromOffset(at, 0), Size = UDim2.fromOffset(h, h) }, holder)
+		local face = Glow.New("ImageLabel", { Name = "Face", Image = picture, BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10) }, round)
+		Glow.New("UICorner", { CornerRadius = UDim.new(1, 0) }, face)
+		if own then M.Icon(face, own, h * 0.12, h * 0.1, h * 0.56) end
+		return round
+	end
+	head("You", 0, Color3.fromHex("#FFB21E"), "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150")
+	head("Ned", w - h, GREEN, NED, if NED == "" then "flag" else nil)
+	setRace = function(share: number) go(mine, 0.18, { Size = UDim2.fromScale(share, 1) }, Enum.EasingStyle.Back) end
+end
+-- one thing to buy: its picture, its price in coins, one BUY button. buy() says if it worked: true = the card goes, false = BUY can be tapped again
+local function card()
+	if parts.card then parts.card:Destroy() parts.card = nil end
+	local c = state.card
+	if not c then return end
+	local on = Glow.Screen().scale
+	local k = math.max(math.min(box.k, 1.5), 44.5 / 46 / on) -- (BUY is never under 44 px)
+	local w, h = 208 * k, 176 * k
+	local holder = Glow.New("Frame", { Name = "Card", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(box.wide - 26 - w / 2, math.max(66, 60 / on)), Size = UDim2.fromOffset(w, h) }, root)
+	parts.card = holder
+	M.Tile(holder, M.Of("Bars"), w, h, { k = k, ready = true })
+	M.Icon(holder, c.art, w / 2 - 44 * k, 2 * k, 88 * k, { Name = "Picture" })
+	M.Text(holder, c.name, 23 * k, 6, 88 * k, w - 12, nil, nil, { Name = "Name" })
+	local b, face = M.Tap(holder, "Buy", 12 * k, 118 * k, w - 24 * k, 46 * k, function()
+		if c.busy or os.clock() < state.deaf then return end
+		c.busy = true
+		sound("Click")
+		task.spawn(function()
+			local ok, bought = pcall(c.buy)
+			c.busy = false
+			if ok and bought == true and state.card == c then
+				state.card = nil
+				card()
+				sound("QuestClaim")
+			end
+		end)
+	end)
+	M.Plate(face, "green", 46 * k)
+	M.Text(face, "Buy", 24 * k, 12 * k, 12 * k, 56 * k, nil, nil, { Name = "Word" })
+	M.Icon(face, "coins", 78 * k, 7 * k, 30 * k, { Name = "Coin" })
+	M.Text(face, c.price, 24 * k, 110 * k, 12 * k, w - 24 * k - 118 * k, GOLD, Enum.TextXAlignment.Left, { Name = "Price" })
+	grown(holder)
+	return b
+end
 draw = function()
 	local s = Glow.Screen()
 	local key = `{s.size.X}|{s.size.Y}|{s.scale}|{s.left}|{s.right}`
@@ -165,15 +243,15 @@ draw = function()
 	screenKey, box, parts = key, place(s), {}
 	root = Glow.Root(gui, s, "Stage")
 	root.Size = UDim2.fromOffset(box.wide, box.high)
-	button() number() bar()
+	button() number() bar() race() card()
 end
 
 ------------------------------------------------------------------------ for the other scripts
--- LIFT, until LiftAway. fn runs on every tap. Calling it again only changes fn: nothing is drawn anew, nothing jumps
-function First.Lift(fn: () -> ())
+-- LIFT, until LiftAway. Its tap is FirstLift.Lift (or fn). Calling it again draws nothing anew: nothing jumps
+function First.Lift(fn: (() -> ())?)
 	if not stage() then return end
 	draw()
-	state.fn = fn
+	state.fn = fn or function() lifting(function(L) L.Lift() end) end
 	if state.mode ~= "lift" then state.mode = "lift" button() end
 	keys()
 end
@@ -181,8 +259,7 @@ end
 function First.Grow(fn: () -> ())
 	if not stage() then return end
 	draw()
-	state.fn, state.mode, state.busy, state.touched = fn, "grow", false, false
-	First.Hold(0.5)
+	state.fn, state.mode, state.touched, state.deaf = fn, "grow", false, os.clock() + 0.5
 	button() keys()
 	if not still() then
 		local scale = parts.button:FindFirstChild("Breath")
@@ -196,24 +273,9 @@ function First.Grow(fn: () -> ())
 	sound("QuestClaim")
 end
 function First.LiftAway()
-	state.mode, state.fn, state.busy, state.kept = nil, nil, false, false
+	state.mode, state.fn = nil, nil
 	if root then button() end
 	keys()
-end
--- the bar is moving (true) / the next rep may start (false: a kept tap comes now)
-function First.Busy(on: boolean)
-	state.busy = on
-	if not on and state.kept then
-		state.kept = false
-		tap()
-	end
-end
--- a new scene: taps are lost for this long, so nobody skips it by accident
-function First.Hold(seconds: number) state.deaf, state.kept = math.max(state.deaf, os.clock() + seconds), false end
--- the best moment to tap: LIFT glows
-function First.Good(on: boolean)
-	state.good = on
-	if parts.halo and state.mode == "lift" then go(parts.halo, 0.1, { ImageTransparency = if on then 0.1 else 1 }) end
 end
 function First.Count(n: number?, big: boolean?)
 	if not stage() then return end
@@ -230,13 +292,36 @@ function First.Fill(share: number?)
 	state.share = share
 	if new then bar() elseif setBar then setBar(share) end
 end
+-- the fight against Ned: reps so far (lifting's FirstRace.Progress gives exactly these three). nil = away
+function First.Race(yours: number?, his: number?, goal: number?)
+	if not stage() then return end
+	draw()
+	local was = state.race
+	state.race = if yours then { yours, his or 0, math.max(goal or 1, 1) } else nil
+	if not yours or not was then race() elseif setRace then setRace(side(yours, his or 0, math.max(goal or 1, 1))) end
+end
+-- the one thing to buy. price = a number from the config; buy() may wait for the server and returns true when it is really bought. nil = away
+function First.Card(what: { name: string, art: string, price: number, buy: () -> boolean }?)
+	if not stage() then return end
+	draw()
+	if what and parts.shout then parts.shout:Destroy() parts.shout = nil end -- (YOU WIN! never lies on it)
+	state.card = if what then { name = what.name, art = what.art, price = require(script.Parent.Parent.Kit).Format(what.price), buy = what.buy, busy = false } else nil
+	state.deaf = math.max(state.deaf, os.clock() + (if what then 0.4 else 0))
+	card()
+	if what and parts.card and not still() then
+		local scale = Glow.New("UIScale", { Name = "Pop", Scale = 0.5 }, parts.card)
+		go(scale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+	end
+end
 -- YOU WIN! and the like, big, for a moment
 function First.Shout(text: string, seconds: number?)
 	if not stage() then return end
 	draw()
+	if parts.shout then parts.shout:Destroy() end
 	local size = 70 * box.k
 	local w = math.min(520 * box.k, box.wide - 40)
 	local holder = Glow.New("Frame", { Name = "Shout", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(box.wide / 2, 14), Size = UDim2.fromOffset(w, size + 6), ZIndex = 20000 }, root)
+	parts.shout = holder
 	M.Text(holder, text, size, 0, 0, w, GOLD, nil, { Name = "Words" })
 	grown(holder)
 	local scale = Glow.New("UIScale", { Name = "Pop", Scale = if still() then 1 else 0.4 }, holder)
@@ -255,7 +340,7 @@ function First.Pop(id: string, done: ((boolean) -> ())?)
 	if not stage() or not tile then allow(id) finish(false) return end
 	if First.Allowed(id) then finish(false) return end -- (met before)
 	draw()
-	First.Hold(1.4)
+	state.deaf = os.clock() + 1.4 -- (nobody taps LIFT or GROW by accident while it flies)
 	sound("Whoosh")
 	local size = 124 * box.k
 	local art = require(Shared.Config.IconArt).Button[tile[1]]
@@ -302,7 +387,7 @@ function First.Pop(id: string, done: ((boolean) -> ())?)
 end
 -- walked off for good, or the first minute is over
 function First.Clear()
-	state.count, state.share, state.good, state.touched, state.deaf = nil, nil, false, false, 0
+	state.count, state.share, state.touched, state.deaf, state.race, state.card = nil, nil, false, 0, nil, nil
 	First.LiftAway()
 	if root then root:Destroy() end
 	root, parts, screenKey = nil, {}, ""
