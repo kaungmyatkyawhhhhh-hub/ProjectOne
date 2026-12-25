@@ -27,6 +27,7 @@ Checks (each one is a bug the owner hit; add one per new owner bug report, with 
                                           when Story.NeedMet says no (inside the BOSSES group; run at GS0 and GS1)
   GYMLIGHTS (16 Dec "the entire gym lighting never load") inside the one building (Starter, Pro, Members, VIP) every part
                                           of it keeps at least half its lamps on (GymLightsClient used to switch Pro's 89 off)
+  MACHINES  (25 Dec, 76 of 119 dead on one start) every free machine answers to MachineClient (only = {"machines"}, after PLAY)
   GRIPS     (22 Dec leg press hands in the air) on a machine with handles both fists stay within 0.3 studs of a handle for the
                                           whole rep (only = {"grips"} while on the machine)
   FILL      (17 Dec "it only lights up the one near me") inside the hall the fill (Lighting.Ambient, max channel) is at
@@ -687,6 +688,38 @@ function D.Stamina(opts)
 	out(if bad == 0 then "PASS" else "FAIL", "STAMINA", "data.stamina",
 		#drops .. " rep drops, " .. #rises .. " rises, " .. bad .. " rise(s) in the middle of a set")
 end
+-- MACHINES (25 Dec, verifier: on 1 of 7 starts 76 of 119 machines were dead on the player's screen: hands off the bar, no
+-- rep shown, while the server counted): every free machine must answer to MachineClient. Its bar is lifted 2 studs through
+-- PlateLift for 3 frames, on this screen only, then put back. Only a machine MachineClient has set up moves its bar.
+function D.Machines()
+	local cfg = require(ReplicatedStorage.Shared.Config.Machines)
+	local asked, skipped, dead = {}, 0, {}
+	local all = game:GetService("CollectionService"):GetTagged("Machine")
+	for _, m in ipairs(all) do
+		local id = m:GetAttribute("MachineId")
+		local def = cfg.ById[id]
+		local bar = m:FindFirstChild(def and def.load or "Bar")
+		local occupant = m:FindFirstChild("Occupant")
+		-- (the stone and the keg are fitted by hand: the lift would put them at the wrong height)
+		if not bar or not bar:IsA("BasePart") or m:GetAttribute("UserId") or (occupant and occupant.Value) or id == "AtlasStone" or id == "KegToss" then skipped += 1 continue end
+		table.insert(asked, { m = m, bar = bar, was = m:GetAttribute("PlateLift"), at = bar.Position })
+	end
+	for _, a in ipairs(asked) do a.m:SetAttribute("PlateLift", (a.was or 0) + 2) end
+	for _ = 1, 3 do task.wait() end
+	for _, a in ipairs(asked) do
+		-- (somebody got on in these 3 frames: the bar is in their hands now, no answer)
+		local occupant = a.m:FindFirstChild("Occupant")
+		if a.m:GetAttribute("UserId") or (occupant and occupant.Value) then skipped += 1
+		elseif (a.bar.Position - a.at).Magnitude < 1 then table.insert(dead, a.m.Name .. "@" .. math.floor(a.at.X) .. "," .. math.floor(a.at.Z)) end
+		a.m:SetAttribute("PlateLift", a.was)
+	end
+	for _ = 1, 3 do task.wait() end
+	local rescued = Players.LocalPlayer:GetAttribute("MachinesRescued")
+	local text = string.format("%d of %d answer, %d dead, %d busy or not askable%s", #all - skipped - #dead, #all, #dead, skipped,
+		if rescued then ", rescued " .. tostring(rescued) else "")
+	if #all < 100 then out("SKIP", "MACHINES", "Machine tag", "only " .. #all .. " here yet (press PLAY and wait 5 s): " .. text) if #dead == 0 then return end end
+	out(if #dead == 0 then "PASS" else "FAIL", "MACHINES", "MachineClient", text .. (if #dead > 0 then ": " .. table.concat(dead, " ") else ""))
+end
 -- GRIPS (22 Dec, verifier: "leg press fists 1.43 studs from the handles at stage 6, 2.07 at stage 25"): on a machine with
 -- handles both fists stay within 0.3 studs of a handle's middle line for the whole rep. Get on a machine first;
 -- opts.seconds of sampling (default 2, the worst sample counts), opts.machine = the model (default: the nearest one).
@@ -1152,9 +1185,9 @@ function D.Run(opts)
 	lines, counts = {}, { PASS = 0, FAIL = 0, WARN = 0, SKIP = 0 }
 	local groups = { bodies = D.Bodies, clothes = D.Clothes, prompts = D.Prompts, ui = D.UI, guide = D.Guide,
 		headless = D.Headless, trainer = D.Trainer, chest = D.Chest, stamina = D.Stamina, preplay = D.PrePlay, firstview = D.FirstView, bosses = function(o) D.Bosses(o) local m = script.Parent:FindFirstChild("GymArcDoctorBosses") if m then require(m).Check(out, o) end end, lighting = D.Lighting,
-		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage, grips = D.Grips, record = D.Record, oneprompt = D.OnePrompt, phonetext = D.PhoneText }
+		offline = D.Offline, reveal = D.Reveal, preview = D.Preview, npcstage = D.NpcStage, grips = D.Grips, machines = D.Machines, record = D.Record, oneprompt = D.OnePrompt, phonetext = D.PhoneText }
 	-- (chest needs a snapshot first, stamina needs lifting, preplay needs the menu, reveal needs a roll, grips needs you on a machine: run those with only = {...})
-	local order = opts.only or { "bodies", "npcstage", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline" }
+	local order = opts.only or { "bodies", "npcstage", "headless", "clothes", "bosses", "trainer", "prompts", "ui", "guide", "lighting", "offline", "machines" }
 	for _, g in ipairs(order) do
 		local ok, err = pcall(groups[g], opts)
 		if not ok then out("FAIL", string.upper(g), "(doctor)", "the check itself errored: " .. tostring(err)) end
