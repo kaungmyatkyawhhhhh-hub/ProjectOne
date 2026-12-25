@@ -18,7 +18,12 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
    **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
 3. [ ] Studio: **File > Publish**. Write down the new version: ______
    **Straight after publishing, before anything else:** Creator Hub > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" **on**. Old servers keep running the old game, and the old game can damage a save that has already been in the new one.
-4. [ ] **Phone, 5 minutes, right away:** join on a real phone. (No dark grey top and long black pants on your player? Then you're still on an old server: leave, wait a minute, join again.) Walk with the stick, jump, do one set, open the Shop, open Christmas, leave and join again. Use the same account: nothing may be lower or missing compared with what you wrote down. **Higher is fine:** the new version has 25 Growth Spurts instead of 6 and turns old boosts and cards into new ones and coins, so an old save can show a higher spurt and more coins. With a friend or a second account: do you both see each other, with clothes on? Put on a skin: do the clothes stay on until it shows? *(A phone can only play a published version, so this can't come before step 3.)*
+4. [ ] **Phone, 5 minutes, right away:** join on a real phone. (No dark grey top and long black pants on your player? Then you're still on an old server: leave, wait a minute, join again.) Walk with the stick, jump, do one set, open the Shop, open Christmas, leave and join again. Use the same account: nothing may be lower or missing compared with what you wrote down. **Higher is fine:** the new version has 25 Growth Spurts instead of 6 and turns old boosts and cards into new ones and coins, so an old save can show a higher spurt and more coins. Put on a skin: do the clothes stay on until it shows? *(A phone can only play a published version, so this can't come before step 3.)*
+4b. [ ] **With a friend, 3 minutes, in the same server.** This was never tested with two players, so you are the first.
+   - Look at each other: body, clothes, aura and skin. Do both of you see the same as the player sees on their own screen?
+   - Your friend leaves and joins again. Look once more, both of you.
+   - **Nobody may be naked, headless or without parts.** If somebody is: take a picture and go to part 5.
+   - Don't look for gifts: sending gifts is switched off in this version.
 5. [ ] Something badly broken? Stop here and go to part 5.
 
 **Creator Hub (right after the phone check, in one go)**
@@ -134,6 +139,6 @@ I left two things out on purpose: the bosses' names, because one is a real bodyb
 **Never go back to v3560 once players have joined.** The old version cuts every save above Growth Spurt 6 and stores that. It can't be undone.
 
 ---
-**How this was checked:** prices, names, descriptions and pass sales on Roblox's public pages, 24 Dec 03:56 PC clock: nothing changed since 23 Dec. Game facts from the game's code of 23 Dec (08:26 and 11:01 PC clock); coloured plates, big lift and the North Star look from onboarding's check of v4793. Button names for Restart Servers and Configs from Roblox's guide. **Not checked:** the price and off-sale buttons on Creator Hub (Roblox's guide doesn't describe them), and the North Star middle row, which is read from code.
+**How this was checked:** prices, names, descriptions and pass sales on Roblox's public pages, 24 Dec 03:56 PC clock: nothing changed since 23 Dec. Game facts from the game's code of 23 Dec (08:26 and 11:01 PC clock); coloured plates, big lift and the North Star look from onboarding's check of v4793. Button names for Restart Servers and Configs from Roblox's guide. **Not checked:** never tested with two players (step 4b is the first time; sending gifts stays off for the same reason); the price and off-sale buttons on Creator Hub (Roblox's guide doesn't describe them), and the North Star middle row, which is read from code.
 
 Goal: one page to publish from | Check: every price row compared with Roblox today | Verified by: not yet, another session should read it against the final version | Buffer: none | 3D gate: no 3D

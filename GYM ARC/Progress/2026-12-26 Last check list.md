@@ -43,18 +43,12 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 - [ ] **Speed:** 12 bodies close together, smallest phone, graphics 1. 60 seconds each: switch old, new, old again. Frames per second, slowest 1 %, memory. New may be at most 5 % slower than old.
 - [ ] v4935 itself was never measured this way. "Old" here is its bodies inside the new version; the report says so.
 - [ ] **Way back:** switch to old during a Play and at a new join. Bodies, clothes, grips and skins as in v4935, 0 errors. Then back to new.
-- [ ] Two players see each other's body, skin and respawn: only if the two-player test may run (below).
 
 **If it isn't clean:** READY goes out with the body switch on old and the three skins' switches off, tested in that state. A skin made for the new bodies must not show on the old ones.
 **Known small faults the owner has seen** (no FAIL): block hands, softer forearm front on 1 to 6, ruffled inner elbow on 6 to 9, jump from stage 0 to 1.
 
 ## Two players
-Possible: Roblox's `StudioTestService:ExecuteMultiplayerTestAsync(2)`; Studio shows the call to our tool (checked 25 Dec by reading only, never started). It opens three extra Studio windows (one server, two players).
-- Not started, two reasons: opening Studio windows is the owner's rule to lift, and this PC had 1.1 GB of 15.2 GB memory free. GYM ARC alone uses about 1.5 GB, so three more could stop Studio for everyone.
-- The coordinator wants it in (25 Dec): Studio's local server only, two test players, temporary data, no live join, no second real account, no real payment. The owner's own yes to opening the windows is asked, not given yet.
-- Needed: the owner's yes, other programs closed, no session working in Studio, everything saved.
-- Then: a gift sent and received, skin and respawn seen by the other player, one leaves and the other stays.
-- Without it: money's offline tests cover the gift code; the rest stays "never tested with two players" on the publish sheet.
+**Not run (25 Dec, owner: "Skip that test").** No extra Studio windows. The publish sheet says "never tested with two players" and has step 4b, 3 minutes with a friend right after the phone test. Gifts stay off in this version for the same reason.
 
 ## Off switches, by session
 **Money (v4940)**, Creator Hub > Configs. In a Studio Play: attribute `Live_<name>` on ReplicatedStorage, set from the Server.
@@ -62,7 +56,7 @@ Possible: Roblox's `StudioTestService:ExecuteMultiplayerTestAsync(2)`; Studio sh
 - `Gifts_Enabled`: stays off. Gifts are OFF in v4940: no gift button or gift text anywhere. A gift already paid must still arrive.
 - The Analytics copy fix has no switch: if it fails, money repairs it or the way back is v4935.
 
-**Gift test** (Server, FreshPlayer ON, `TestNoPrompt = true` first so no Robux window opens): `TestGiftPick = "<friend id>:product:CoinsLarge"`, then `TestReceipt = "<product id>:<new id>"`. It arrives in about 1 s; the same receipt again pays nothing. The first player to join is the buyer.
+**Gift test, not in this version, gifts are off** (Server, FreshPlayer ON, `TestNoPrompt = true` first so no Robux window opens): `TestGiftPick = "<friend id>:product:CoinsLarge"`, then `TestReceipt = "<product id>:<new id>"`. It arrives in about 1 s; the same receipt again pays nothing. The first player to join is the buyer.
 - Use CoinsLarge only. A VIP pass gift can write to the real owner count: read the code first. Same for ":away", which writes to the real inbox.
 - Money tested with one player. Clear every Test flag before a save.
 
