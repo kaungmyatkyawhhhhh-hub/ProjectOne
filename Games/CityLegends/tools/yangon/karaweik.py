@@ -4,7 +4,7 @@ Run from Games/CityLegends (about a minute in all):
     python tools/yangon/karaweik.py            atlas + geometry + corner shadows + GLB + checks
     python tools/yangon/karaweik.py --shots    preview pictures (Blender 3.6 in the background, never the live one)
 Writes imports/sync/karaweik/: karaweik.glb (6 meshes), karaweik_atlas.png (1024), karaweik_metal / _rough / _glow.png (512),
-karaweik_place.json (box centre and size of every mesh), prev_*.jpg.
+karaweik_place.json (box centre and size of every mesh); --shots adds prev_*.jpg and karaweik_sheet.jpg (photo points over the model).
 
 Sizes: vault "City Legends/2026-12-26 Karaweik - study and model.md". They come from four dated photos solved together
 (camera fit, most points within 4 px) with the hull spacing of the satellite pictures as the scale.

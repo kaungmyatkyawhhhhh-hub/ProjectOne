@@ -10,7 +10,7 @@
 	       color = "rbxassetid://132786830892424", -- karaweik_atlas.png
 	       metal = "rbxassetid://90292037810190", -- karaweik_metal.png
 	       rough = "rbxassetid://73455523362888", -- karaweik_rough.png
-	       glow = "rbxassetid://129806198783487",  -- karaweik_glow.png (night: lit windows, floodlit gold); leave out = no glow
+	       glow = "rbxassetid://129806198783487",  -- karaweik_glow.png (night: floodlit gold and white walls); leave out = no glow
 	   }))
 	3. print(K.clearGate()) once: the false block of flats on the shore goes.
 	Undo: destroy Landmarks.Karaweik. Running it again replaces the old one.
@@ -23,7 +23,7 @@ local M = {}
 -- geo.py's numbers; water = the lake level in terrain_P8_state (12.0 m x 3). Birds look west, 9.92 degrees north of it.
 M.ORIGIN = Vector3.new(38934.83, 36, 38213.19)
 M.LOOK = Vector3.new(-0.98505, 0, -0.17227)
-M.GLOW = 0.5 -- strength of the night glow (Shwedagon near the camera: 0.16 on plain gold; this mask is darker, mean 0.37)
+M.GLOW = 0.5 -- strength of the night glow (Shwedagon near the camera: 0.16 on plain gold; this mask is darker, mean 0.35)
 M.TINT = Color3.fromRGB(255, 214, 150)
 
 -- box centre and size of every mesh in the model's frame, studs (karaweik_place.json); thin = many thin parts
