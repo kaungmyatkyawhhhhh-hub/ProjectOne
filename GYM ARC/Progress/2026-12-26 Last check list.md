@@ -55,6 +55,16 @@ Possible: Roblox's `StudioTestService:ExecuteMultiplayerTestAsync(2)`; Studio sh
 - Then: a gift sent and received, skin and respawn seen by the other player, one leaves and the other stays.
 - Without it: money's offline tests cover the gift code; the rest stays "never tested with two players" on the publish sheet.
 
+## Off switches, by session
+**Money (v4940)**, Creator Hub > Configs. In a Studio Play: attribute `Live_<name>` on ReplicatedStorage, set from the Server.
+- `Offers_Off` (text, commas between): item keys ("VIP, CoinsLarge"), aura packs ("AuraRolls3, AuraRolls10, AuraRolls50"), "Quiet", "Funnels", "all". Test each kind once.
+- `Gifts_Enabled`: stays off. Gifts are OFF in v4940: no gift button or gift text anywhere. A gift already paid must still arrive.
+- The Analytics copy fix has no switch: if it fails, money repairs it or the way back is v4935.
+
+**Gift test** (Server, FreshPlayer ON, `TestNoPrompt = true` first so no Robux window opens): `TestGiftPick = "<friend id>:product:CoinsLarge"`, then `TestReceipt = "<product id>:<new id>"`. It arrives in about 1 s; the same receipt again pays nothing. The first player to join is the buyer.
+- Use CoinsLarge only. A VIP pass gift can write to the real owner count: read the code first. Same for ":away", which writes to the real inbox.
+- Money tested with one player. Clear every Test flag before a save.
+
 ## Not used, on purpose
 - `TestGiftInbox` writes to the real gift inbox, and temporary data never empties it: the test account would get a real free gift later.
 - Buy buttons, prices, Auto Rep, the skins tab of Coach Dex: never tapped.
