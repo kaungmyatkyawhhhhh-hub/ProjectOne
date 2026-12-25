@@ -403,6 +403,13 @@ end
 local call: RemoteFunction? = nil
 local gui: ScreenGui? = nil
 
+-- (the paint shop's lamps, seen from the camera: +X right, +Z towards it)
+local PAINT_LAMPS = {
+	{ at = Vector3.new(-9, 12, 15), bright = 2.2, color = Color3.fromRGB(255, 250, 242) },
+	{ at = Vector3.new(14, 8, 9), bright = 1.1, color = Color3.fromRGB(236, 243, 255) },
+	{ at = Vector3.new(2, 13, -15), bright = 1.6, color = Color3.fromRGB(236, 243, 255) },
+}
+
 local function bayCF(): CFrame?
 	local b = workspace:GetAttribute("CustomsBay")
 	return if typeof(b) == "CFrame" then b else nil
@@ -524,6 +531,20 @@ local function open()
 	camRay.FilterDescendantsInstances = skip
 	local dragging = false
 	local win: any = nil
+	-- (26 Dec: under the shop's roof a white car looked grey-brown) three white lamps go round with the camera, on this screen only
+	local rig = Instance.new("Part")
+	rig.Name = "PaintLamps"
+	rig.Anchored, rig.CanCollide, rig.CanQuery, rig.CanTouch, rig.CastShadow = true, false, false, false, false
+	rig.Transparency, rig.Size = 1, Vector3.one
+	for _, l in PAINT_LAMPS do
+		local at = Instance.new("Attachment")
+		at.CFrame = CFrame.lookAt(l.at, Vector3.new(0, 1, 0))
+		local s = Instance.new("SpotLight")
+		s.Color, s.Brightness, s.Range, s.Angle, s.Face, s.Shadows = l.color, l.bright, 44, 70, Enum.NormalId.Front, false
+		s.Parent = at
+		at.Parent = rig
+	end
+	rig.Parent = workspace
 	local camConn = RunService.RenderStepped:Connect(function(dt)
 		if not car.Parent or not root.Parent then
 			finish()
@@ -532,6 +553,7 @@ local function open()
 		if Driving.workshopOpen then
 			return -- (PERFORMANCE PARTS: the workshop has the camera)
 		end
+		rig.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, angle, 0)
 		if not dragging then
 			angle += dt * 0.22
 		end
@@ -989,6 +1011,7 @@ local function open()
 		for _, p in hidden do
 			p.LocalTransparencyModifier = 0
 		end
+		rig:Destroy()
 		preview[car] = nil
 		refresh(car)
 		Driving.inputEnabled = true
