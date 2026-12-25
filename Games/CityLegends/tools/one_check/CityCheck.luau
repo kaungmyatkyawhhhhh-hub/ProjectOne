@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "6"
+Check.VERSION = "7"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -115,7 +115,7 @@ function Check.place(b)
 	for _, e in scripts() do
 		local n = #e.s.Source
 		b.want(n < 199000, e.name .. " has " .. n .. " letters: Studio refuses 200,000")
-		if string.find(e.s.Source, "CityLegends_test", 1, true) or string.find(e.s.Source, "CityLegends_check", 1, true) or string.find(e.s.Source, '"CityTap"', 1, true) then b.fail("test code left in " .. e.name) end
+		if string.find(e.s.Source, "CityLegends_test", 1, true) or string.find(e.s.Source, "CityLegends_check", 1, true) or string.find(e.s.Source, '"CityTap"', 1, true) or string.find(e.s.Source, '"CLtest_', 1, true) then b.fail("test code left in " .. e.name) end
 	end
 end
 
@@ -170,7 +170,14 @@ function Check.Off(): (number, { string })
 				s.Source = c.Source
 				assert(s.Source == c.Source, "could not put back " .. c.Name)
 				back += 1
-			else table.insert(left, c:GetAttribute("Path") .. " was changed by someone during the check: left as it is") end
+			else -- (their work stays, the test's own words go out)
+				local t = table.concat(string.split(s.Source, NEW_TAP), OLD_TAP)
+				t = table.concat(string.split(t, '"CLtest_'), '"CL_')
+				t = string.gsub(t, 'PlayerData%.storeName = if [^\n]-else "' .. LIVE .. '"', function() return STORE_LINE end)
+				if c:GetAttribute("Path") == "shared/Config" then t = string.gsub(t, "StudioUnlockAll = false", "StudioUnlockAll = true") end
+				s.Source = t
+				table.insert(left, c:GetAttribute("Path") .. " was changed by someone during the check: their text stays, only the test's words are out. Compare it with src/")
+			end
 		end
 	end
 	for _, o in { f or false, RS:FindFirstChild(WIRE) or false, RS:FindFirstChild("_CityCheck") or false, RS:FindFirstChild("_PlayKit") or false,
@@ -190,10 +197,15 @@ function Check.Go(kit: Folder, mode: string, opts: any): string
 	if going and os.time() < (going:GetAttribute("Until") or 0) and not opts.force then
 		return "NOT started: a check is still going (or was cut off: then { force = true })"
 	end
-	local id = os.time()
+	local id, cut = os.time(), going ~= nil
+	local left = if cut then select(2, Check.Off()) else {}
+	local lock = Instance.new("Folder")
+	lock.Name = KEEP
+	lock:SetAttribute("Until", id + Check.LIMIT[mode] + 150)
+	lock.Parent = SS
 	task.spawn(function()
 		say("BEGIN", id .. " " .. mode .. " v" .. Check.VERSION .. (if opts.plant then " planted=" .. tostring(opts.plant) else ""))
-		local ok, err = pcall(function() Check.run(kit, mode, opts, id) end)
+		local ok, err = pcall(function() Check.run(kit, mode, opts, id, cut, left) end)
 		if not ok then
 			sayRow({ name = "check", status = "FAIL", note = "", secs = 0, checks = 1, fails = { "the check itself stopped: " .. tostring(err) } })
 			local fine, why = pcall(Check.Off)
@@ -204,10 +216,8 @@ function Check.Go(kit: Folder, mode: string, opts: any): string
 	return "started " .. id
 end
 
-function Check.run(kit: Folder, mode: string, opts: any, id: number)
+function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolean, left: { string })
 	local STS = game:GetService("StudioTestService")
-	local cut = SS:FindFirstChild(KEEP) ~= nil
-	if cut then Check.Off() end
 	-- the faults on purpose. A place fault goes in before the look at the place
 	local plants = {}
 	if opts.plant then
@@ -221,7 +231,10 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 	for _, p in plants do if p.place then p.place() end end
 	sayRow(Check.block("place", 30, function(b)
 		if cut then b.note("a run that was cut off is put back") end
+		for _, l in left do b.fail(l) end
+		MAY_NAME[KEEP] = true -- (this run's own lock)
 		Check.place(b)
+		MAY_NAME[KEEP] = nil
 	end))
 	for _, p in plants do if p.undo then p.undo() end end
 	local before = {}
@@ -244,7 +257,6 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 		end
 	end
 	for _, e in all do if string.sub(e.name, 1, 7) == "client/" then swap(e, OLD_TAP, NEW_TAP) end end
-	SS[KEEP]:SetAttribute("Until", os.time() + Check.LIMIT[mode] + 150)
 	workspace:SetAttribute("FlatUi", true)
 	workspace:SetAttribute("PreviewPhone", true)
 	workspace:SetAttribute("PreviewRain", false)
@@ -288,8 +300,9 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 	if first and mode == "FULL" then
 		local second = play(2, { want = first.want })
 		workspace:SetAttribute("TestLowEnd", true)
+		workspace:SetAttribute("FlatUi", nil) -- (the turning glass, as players have it)
 		play(3, { want = second and second.want })
-		for _, k in { "TestLowEnd", "FlatUi", "PreviewPhone" } do workspace:SetAttribute(k, nil) end
+		for _, k in { "TestLowEnd", "PreviewPhone" } do workspace:SetAttribute(k, nil) end
 		play(4, {})
 	end
 
@@ -403,6 +416,15 @@ function Check.Server()
 		for _, c in Cars.List do if not d.Owned[c.Id] then id = c.Id break end end
 		d.Owned[id], d.CarLevels[id], d.CarXP[id], d.CarCP[id] = true, 3, 20, 2
 		d.Penthouses[Config.Towers.List[1].id] = true
+		local Parts, Stats = require(RS.Shared.PartData).Parts, require(RS.Shared.CarStats) :: any
+		local names = {}
+		for pid in Parts do if Stats.partAllowed(id, pid) then table.insert(names, pid) end end
+		table.sort(names)
+		d.CarParts[id], d.PartBag[names[2]] = { [Parts[names[1]].slot] = names[1] }, { 2 }
+		local house = next(Config.Houses.ById)
+		d.Houses[house], d.HouseExtraBays[house] = true, 1
+		d.Trailers[Config.Towing.Trailer.Id] = true
+		d.Chauffeur[next(Config.Chauffeur.Fleet)] = true
 		local gold = Config.Luxe.Items[1]
 		d.Luxe = { vip = 0, items = { [gold.id] = true }, worn = { [gold.slot] = gold.id } }
 		for _, k in { "Customs", "Crates", "Plates", "Market" } do d[k].CityCheck = { n = 7 } end
@@ -501,7 +523,7 @@ function Check.Server()
 			b.want(PlayerData.load(player) and data() and data().Loaded, "the save did not load again")
 			compare(b, was)
 		end) end
-		if args.mode == "FULL" then fill() end
+		if args.mode == "FULL" then block("fill", 10, function(b) fill() b.note("one of everything for the rejoin") end) end
 	elseif args.want then
 		block("save " .. args.run, 10, function(b) compare(b, args.want, true) end)
 	end
@@ -707,7 +729,9 @@ function Check.Client()
 		if next(o) == nil then return o end
 		task.wait(0.8)
 		local again = look()
-		for line in o do if not again[line] then o[line] = nil end end
+		local same = {}
+		for line in again do same[string.gsub(line, "%d", "#")] = true end -- (a clock that runs is still the same word)
+		for line in o do if not same[string.gsub(line, "%d", "#")] then o[line] = nil end end
 		return o
 	end
 	local Menu = nil

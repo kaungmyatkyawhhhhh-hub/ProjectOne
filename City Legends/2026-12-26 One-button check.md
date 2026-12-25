@@ -32,11 +32,11 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | FULL: crates | price, car waiting at the airport, SKIP and OK |
 | FULL: robbery | ATM, star, officer stand-in, jail, bail price, back on the street in your own car |
 | FULL: chauffeur | it does not open or close on foot |
-| FULL: save 3, weak phone, screens my | the save after crate and robbery, low-end mode is on, every screen again in Burmese |
+| FULL: save 3, weak phone, screens my | the save after crate and robbery, low-end mode is on, every screen again in Burmese on the turning glass |
 | FULL: pc, screens pc | the PC layout with the turning glass windows: every screen again |
 | FULL: crate phone, crate pc, scripts | the crate opening's own tests; every script in Studio = the repo |
 
-It plays in a save store and leaderboards of its own, never in `CityLegends_v1`; it checks that before every Play, and even a wrong publish in the middle would still use the real saves. It never touches a button that costs Robux. Only one check at a time: a second start is refused. If Studio was closed in the middle: start it with `{ force = true }`, that puts everything back first. A script that somebody else changed during the check is left alone and named in the row "put back".
+It plays in a save store and leaderboards of its own, never in `CityLegends_v1`; it checks that before every Play, and even a wrong publish in the middle would still use the real saves. It never touches a button that costs Robux. Only one check at a time: a second start is refused. If Studio was closed in the middle: start it with `{ force = true }`, that puts everything back first. A script that somebody else changed during the check keeps their text; only the test's own words are taken out, and the row "put back" names it.
 
 ## Results on 26 Dec
 @@RESULTS@@
