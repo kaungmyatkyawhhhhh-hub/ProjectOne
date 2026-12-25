@@ -2005,6 +2005,117 @@ def shade(a):
     return .56 + .44 * np.clip((a - .12) / .70, 0, 1) ** .85
 
 
+def look_of(uv):
+    """which atlas picture a triangle shows."""
+    y, x = float(np.mean(uv[:, 1])) * TS, float(np.mean(uv[:, 0])) * TS
+    n = next((k for k, (a, h) in V0.items() if a - 2 <= y <= a + h + 2), "?")
+    return n if n != "X" else next((k for k, (a, w) in PIC.items() if a - 2 <= x <= a + w + 2), "?")
+
+
+def studs(P):
+    """build frame, metres -> model frame, studs (X = 3y north, Y = 3z up, Z = 3x stern)."""
+    return P[..., [1, 2, 0]] * SPM
+
+
+def flicker():
+    sys.path.insert(0, os.path.join(HERE, "city"))
+    from flicker_check import check
+    D, items, where = b_load(), [], []
+    for p in PIECES:
+        P, U, _ = D[p]
+        for t, u in zip(studs(P), U):
+            if t[:, 0].max() < -.5 and p != "Tower":     # the south half mirrors the north half
+                continue
+            items.append((tuple(map(tuple, t.tolist())), (p, look_of(u))))
+    found = {}
+    for ang in (0, .013, .031, .5):                  # turned a little, so that no pair hides on a bucket edge of the checker
+        ca, sa = math.cos(ang), math.sin(ang)
+        M = np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])
+        it = [(tuple(map(tuple, (np.array(t) @ M.T).tolist())), (k, i)) for i, (t, k) in enumerate(items)]
+        bad, tr = check([(t, k) for t, k in it])
+        for i, j, g, a in bad:
+            (k1, i1), (k2, i2) = tr[i][1], tr[j][1]
+            if k1 != k2:
+                found[(min(i1, i2), max(i1, i2))] = (g, a)
+    bad = [(i, j, g, a) for (i, j), (g, a) in found.items()]
+    print("FLICKER: %d pairs of %d triangles" % (len(bad), len(items)))
+    from collections import Counter
+    c = Counter()
+    ex = {}
+    for i, j, g, a in bad:
+        k = tuple(sorted((items[i][1], items[j][1])))
+        c[k] += 1
+        if k not in ex or a > ex[k][0]:
+            q = np.mean(items[i][0], 0) / SPM
+            ex[k] = (a, g, [round(float(v), 1) for v in (q[2], q[0], q[1])])
+    for k, v in c.most_common(30):
+        print("  ", v, k, "largest %.2f sq studs, gap %.3f at x,y,z m %s" % ex[k])
+    return len(bad)
+
+
+def export():
+    """one GLB with six meshes (glb.py rules: positions from the box centre, x and z negated) + the place table."""
+    sys.path.insert(0, os.path.join(HERE, "city"))
+    from glb import Mesh, write_glb
+    import struct
+    D = b_load()
+    ao = np.load(os.path.join(WORK, "ao.npz"))
+    named, table = [], {}
+    for p in PIECES:
+        P, U, N = D[p]
+        assert ao[p].shape == P.shape[:2], "run --geo --ao first"
+        S = studs(P).reshape(-1, 3)
+        # whole turns in U taken out per triangle, so that the numbers stay small
+        U = U - np.floor(U.min(1, keepdims=True) * [1, 0])
+        Nn = N[..., [1, 2, 0]].reshape(-1, 3)
+        col = np.repeat(np.round(shade(ao[p]).reshape(-1, 1) * 255), 3, 1).astype(int)
+        key = np.concatenate([np.round(S * 500), np.round(Nn * 100), np.round(U.reshape(-1, 2) * 4096), col[:, :1]], 1).astype(np.int64)
+        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        m = Mesh()
+        m.P = [tuple(v) for v in S[first].tolist()]
+        m.N = [tuple(v) for v in Nn[first].tolist()]
+        m.U = [tuple(v) for v in U.reshape(-1, 2)[first].tolist()]
+        m.C = [tuple(v) for v in col[first].tolist()]
+        m.T = [int(v) for v in inv.ravel()]
+        named.append(("Karaweik_" + p, m))
+    path = os.path.join(OUT, "karaweik.glb")
+    info = write_glb(path, named, generator="karaweik.py")
+    # node positions (turned like the points), so that the file stands right in any viewer and the import can be checked
+    raw = open(path, "rb").read()
+    n = struct.unpack("<I", raw[12:16])[0]
+    js = json.loads(raw[20:20 + n])
+    for nd in js["nodes"]:
+        if "mesh" in nd:
+            c = info[nd["name"]]["centre"]
+            nd["translation"] = [-c[0], c[1], -c[2]]
+        else:
+            nd["name"] = "Karaweik"
+    js["materials"][0]["name"] = "karaweik"
+    b = json.dumps(js, separators=(",", ":")).encode()
+    b += b" " * (-len(b) % 4)
+    rest = raw[20 + n:]
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 20 + len(b) + len(rest)) + struct.pack("<I4s", len(b), b"JSON") + b + rest)
+    tot = 0
+    for k, v in info.items():
+        table[k] = dict(centre=[round(q, 4) for q in v["centre"]], size=[round(q, 4) for q in v["size"]], tris=v["tris"], verts=v["verts"])
+        tot += v["tris"]
+        print("%-18s %6d triangles %6d corners  centre %s size %s" % (k, v["tris"], v["verts"], table[k]["centre"], table[k]["size"]))
+    print("total %d triangles, %.2f MB" % (tot, os.path.getsize(path) / 1e6))
+    json.dump(dict(frame="model studs: X north, Y up from the water, Z to the stern (birds look along -Z)", studs_per_metre=SPM, meshes=table, position=place()),
+              open(os.path.join(OUT, "karaweik_place.json"), "w"), indent=1)
+
+
+def place():
+    """the model's origin in the game (geo.py numbers) and its heading."""
+    lon, lat, A = 96.16795, 16.795223, math.radians(9.92)
+    kx, ky = 111320 * math.cos(math.radians(16.82)), 110540
+    X, Z = 30000 + (lon - 96.14) * kx * SPM, 30000 - (lat - 16.82) * ky * SPM
+    s, t = -.2, -1.1                             # from the middle of the mapped outline to the model's zero, metres
+    X, Z = X + SPM * (s * math.cos(A) - t * math.sin(A)), Z + SPM * (s * math.sin(A) + t * math.cos(A))
+    return dict(origin=[round(X, 2), 36.0, round(Z, 2)], look=[round(-math.cos(A), 5), 0, round(-math.sin(A), 5)], axis_degrees_south_of_east=9.92, water_y=36.0)
+
+
 def blender(*args):
     import subprocess
     r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "3", "--python", os.path.abspath(__file__), "--", *args], capture_output=True, text=True, errors="replace")
@@ -2028,6 +2139,10 @@ elif __name__ == "__main__" and "--geo" in sys.argv:
     build()
     if "--ao" in sys.argv:
         blender("ao")
+elif __name__ == "__main__" and "--flicker" in sys.argv:
+    flicker()
+elif __name__ == "__main__" and "--export" in sys.argv:
+    export()
 elif __name__ == "__main__" and "--open" in sys.argv:
     print(blender("open"))
 elif __name__ == "__main__" and "--look" in sys.argv:      # --look folder scale name,name [cams.json]
