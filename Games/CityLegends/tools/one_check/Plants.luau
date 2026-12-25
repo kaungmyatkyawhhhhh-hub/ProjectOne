@@ -19,7 +19,7 @@ P.faults = {
 
 	-- FULL: a crate that takes the money twice, nobody gets a car after the lockup, the low-end mode that never starts
 	cratetwice = { row = "crates", says = "crate took", script = "server/Crates", old = 'PlayerData.addCash(player, -cost, "Shop"', new = 'PlayerData.addCash(player, -cost * 2, "Shop"' },
-	nocar = { row = "robbery", says = "no car of his own on the street after the lockup", script = "server/Crime", old = "ctx.startSpawn(player)", new = "ctx.startSpawn()" }, -- (a real fault: live from 25 to 26 December)
+	nocar = { row = "robbery", says = "no car of his own on the street after the lockup", script = "server/Crime", old = "ctx.startSpawn(player)", new = "ctx.startSpawn()" }, -- (a real fault: live in versions 2833 and 2837)
 	neverlow = { row = "weak phone", says = "the low-end mode did not switch on", script = "client/LowEnd", old = "	LowEnd.on = on\n", new = "	LowEnd.on = false\n" },
 	-- (the first drive's delivery pays nothing: also every other delivery)
 	nopay = { row = "first drive", says = "paid nothing", script = "server/Activities", old = "PlayerData.addCash(player, cash)", new = "" },

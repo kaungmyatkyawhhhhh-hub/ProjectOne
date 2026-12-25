@@ -44,12 +44,12 @@ It plays in a save store and leaderboards of its own, never in `CityLegends_v1`;
 | FULL, nothing planted | @@FT@@ (limit 12 min) | @@FR@@ |
 | FULL, five planted faults | 8 min 33 s | **5 of 5 caught**, each in its own row with the right words |
 | SHORT, nothing planted | @@ST@@ (limit 3 min) | @@SR@@ |
-| SHORT, six planted faults | @@PT@@ | @@PR@@ |
+| SHORT, six planted faults | 2 min 21 s | **6 of 6 caught**, each in its own row with the right words |
 
-A fresh helper who did not build it read the code twice and found 13 weak spots, for example: level-up money hid a delivery that paid nothing, and a second start in the middle could have played on the real saves. All repaired, then every run above was made again.
+A fresh helper who did not build it read the code twice and found 13 weak spots, for example: level-up money hid a delivery that paid nothing, and a second start in the middle could have played on the real saves. All repaired. The clean runs and the six faults were run again with the final version (7); the five FULL faults ran with version 5, before the last small repairs.
 
 **It found two real faults on its first day,** both in the live game, both fixed in Studio, not published yet:
-1. **After jail no car.** Since 25 December everyone who left the lockup (bail, time served, breakout) stayed standing there: the server asked for a start point without naming the player and broke off. After a breakout the stars were missing too. Fixed in `server/Crime.lua` (`release`). Lesson: when a function gets a new argument, search every caller, also the ones that go through `ctx`.
+1. **After jail no car.** Live since version 2833 (26 December): everyone who left the lockup (bail, time served, breakout) stayed there without a car: the server asked for a start point without naming the player and broke off. After a breakout the stars were missing too. Fixed in `server/Crime.lua` (`release`). Lesson: when a function gets a new argument, search every caller, also the ones that go through `ctx`.
 2. **Menu > More > Dealer opened nothing** while the player sat in the car (since 24 December). The dealer asked "is a window open?" before the menu had finished closing. Fixed in `client/MainMenu.lua` (`outOfMenu`).
 
 ## The proof: planted faults
