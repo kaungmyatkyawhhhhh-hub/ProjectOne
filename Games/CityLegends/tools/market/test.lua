@@ -542,7 +542,9 @@ do
 			check("no cash is told before the save", crates(e, "state").cash == 1000, crates(e, "state").cash)
 			check("and nothing else may tell it", Crates.saving(e) == true)
 			uA()
+			check("the screen isn't called before the save", e.attr.PaidCrates == nil)
 			aB()
+			check("and it is called once after it", e.attr.PaidCrates == 1)
 			local left = ep.Crates.Unseen.list
 			check("the right one was undone", #left == 1 and left[1].new == false, left[1] and left[1].new)
 			check("saved: told, with its cash", not Crates.saving(e) and crates(e, "state").cash == 1000 + second.back)

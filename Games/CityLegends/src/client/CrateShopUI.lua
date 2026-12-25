@@ -9,7 +9,6 @@
 	Also here, from the start of the game: the word when a car is picked up, and when cars wait at the airport.
 ]]
 
-local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -82,13 +81,14 @@ local build = nil
 -- Opening
 ---------------------------------------------------------------------
 -- the results the player hasn't seen yet
-local showUnseen
+local showUnseen, paid
 function showUnseen()
 	local u = state.unseen
 	if not u or playing == win then
 		return
 	end
 	playing = win
+	local count = player:GetAttribute("PaidCrates")
 	-- (as many as one screen can hold, the oldest first; the rest plays after it)
 	local list = table.move(u.list, 1, math.min(#u.list, CrateOpening.MOST), 1, {})
 	-- (results kept from before may have been picked up since)
@@ -117,7 +117,10 @@ function showUnseen()
 			showSpot()
 			win.say(S.get("crate.onMap"), K.GREEN)
 		end
-		showUnseen() -- (a paid crate that came in meanwhile)
+		showUnseen() -- (what is left, and a paid crate that came in meanwhile)
+		if player:GetAttribute("PaidCrates") ~= count then
+			paid()
+		end
 	end)
 end
 
@@ -216,30 +219,19 @@ local function askSky(pack)
 	end)
 end
 
-MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, product, bought)
-	local ours = false
-	for _, pack in ipairs(SKY_PACKS) do
-		ours = ours or pack.item.id == product
-	end
-	if not (bought and ours and win and win.alive) then
+-- a paid crate is saved: server/Crates counts "PaidCrates" up. (Its receipt can come long after the purchase, also while a
+-- scene plays: then it is asked for when the scene closes)
+function paid()
+	if not (win and win.alive) or playing == win then
 		return
 	end
-	-- (the receipt gives the crate a moment later, once it is saved)
-	-- (a try counts only while no scene plays: a player may look at one for minutes)
-	local tries = 0
-	while tries < 25 and win.alive do
-		task.wait(1)
-		if win.alive and playing ~= win then
-			tries += 1
-			local r = ask("state")
-			if r and r.ok and r.unseen and win.alive and playing ~= win then
-				state = r
-				showUnseen()
-				return
-			end
-		end
+	local r = ask("state")
+	if r and r.ok and r.unseen and win.alive and playing ~= win then
+		state = r
+		showUnseen()
 	end
-end)
+end
+player:GetAttributeChangedSignal("PaidCrates"):Connect(paid)
 
 ---------------------------------------------------------------------
 -- The cards (the CRATES GUI pack's layout: the name, the crate big in the middle, a strip across it with what can come

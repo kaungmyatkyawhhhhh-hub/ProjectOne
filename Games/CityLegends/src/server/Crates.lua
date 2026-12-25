@@ -362,6 +362,7 @@ function Crates.giveSkyfreight(player, count)
 			profile.Cash = math.max(0, profile.Cash - out.back)
 			PlayerData.addCash(player, out.back, "Gameplay", "Crate refund")
 		end
+		player:SetAttribute("PaidCrates", (player:GetAttribute("PaidCrates") or 0) + 1) -- (the crate screen shows it)
 	end
 end
 
