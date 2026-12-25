@@ -420,6 +420,7 @@ function MenuShop.open(M: any, tab: string?)
 	local tabs: { [string]: any } = {}
 	local pinned: string? = nil -- (the tab that was pressed, until the page is moved by hand)
 	local moving: Tween? = nil
+	local put: Vector2? = nil -- (where a tab put the page)
 	local function k(): number -- (CanvasPosition counts drawn px)
 		return scroll.AbsoluteSize.X / (W + 2 * edge)
 	end
@@ -445,6 +446,7 @@ function MenuShop.open(M: any, tab: string?)
 			if s.name == name then
 				pinned = name
 				local goal = Vector2.new(math.clamp(s.x, 0, math.max(0, wide - W - 2 * edge)) * k(), 0)
+				put = goal
 				if quick then
 					scroll.CanvasPosition = goal
 				else
@@ -462,10 +464,16 @@ function MenuShop.open(M: any, tab: string?)
 		end
 	end
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-		if not moving then
-			pinned = nil
+		if not moving and not (put and (scroll.CanvasPosition - put).Magnitude < 2) then
+			pinned, put = nil, nil
 		end
 		light()
+	end)
+	-- (opened on a tab, the window is still growing: its place again at every size, or the last packs stay cut off)
+	scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(function()
+		if pinned and put and not moving then
+			to(pinned, true)
+		end
 	end)
 	local WIDTH = { TOP = q(104, 56), CARS = q(116, 62), CASH = q(116, 62), EXTRAS = q(146, 74), OWNED = q(146, 74), CRATES = q(152, 78) }
 	local names: { string } = {}
