@@ -167,9 +167,135 @@ local function bar()
 	parts.bar, setBar = track, set
 	set(state.share)
 end
+-- A STILL PORTRAIT from the game's own character: head, hair and the top of the shirt in a ViewportFrame (coordinator, 26 Dec: no upload). One copy, nothing
+-- in it moves, so Roblox draws it once and keeps the picture. It stands upright, also when the character lies on the bench. false = the picture under it stays
+local LIMBS = { Head = "Neck", UpperTorso = "", LeftUpperArm = "LeftShoulder", RightUpperArm = "RightShoulder" }
+local MOST = 24 -- (parts: hair, muscles; a copy with more is not made)
+local SEEN = { "BasePart", "DataModelMesh", "SurfaceAppearance", "Decal", "Texture", "Clothing", "BodyColors", "Humanoid", "Accessory" }
+local function still3D(view: ViewportFrame, from: Model, turn: number): boolean
+	local was = from.Archivable
+	from.Archivable = true
+	local copy = from:Clone()
+	from.Archivable = was
+	if not copy then return false end
+	local function fail(): boolean copy:Destroy() return false end
+	local torso, head = copy:FindFirstChild("UpperTorso"), copy:FindFirstChild("Head")
+	if not (torso and head) then return fail() end
+	-- where each kept part stands when he stands: from the joints' own rest places
+	local to = { [torso] = CFrame.identity }
+	for name, joint in pairs(LIMBS) do
+		local part = copy:FindFirstChild(name)
+		local motor = part and joint ~= "" and part:FindFirstChild(joint)
+		if motor and motor:IsA("Motor6D") then to[part] = motor.C0 * motor.C1:Inverse() end
+	end
+	if not to[head] then return fail() end
+	-- what is fixed to them (hair, muscle shapes) keeps its place on them
+	local main = {}
+	for part in pairs(to) do main[part] = true end
+	local list = copy:GetDescendants()
+	for _ = 1, 2 do -- (twice: a piece can hang on a piece)
+		for _, d in ipairs(list) do
+			if (d:IsA("JointInstance") and not d:IsA("Motor6D")) or d:IsA("WeldConstraint") then
+				local a, b = d.Part0, d.Part1
+				if a and b and (to[a] == nil) ~= (to[b] == nil) then
+					local host, piece = if to[a] then a else b, if to[a] then b else a
+					if piece.Parent ~= copy or not piece:FindFirstChildOfClass("Motor6D") then to[piece] = to[host] * host.CFrame:ToObjectSpace(piece.CFrame) end
+				end
+			end
+		end
+	end
+	local count = 0
+	for _, d in ipairs(list) do
+		if d.Parent == nil then continue end
+		local keep = false
+		for _, class in ipairs(SEEN) do keep = keep or d:IsA(class) end
+		if d:IsA("BasePart") then
+			keep = to[d] ~= nil and d.Transparency < 1
+			if keep then count += 1 end
+		end
+		if d:IsA("Decal") then d.LocalTransparencyModifier = 0 end -- (lifting hides the real Ned while his copy lifts, his face too)
+		if not keep and not (d:IsA("Model") or d:IsA("Folder")) then d.Parent = nil end
+	end
+	if count > MOST or not head:IsDescendantOf(copy) then return fail() end
+	for part, place in pairs(to) do
+		if part:IsDescendantOf(copy) then
+			part.Anchored, part.LocalTransparencyModifier = true, 0
+			part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
+			part.CFrame = place
+		end
+	end
+	local human = copy:FindFirstChildOfClass("Humanoid")
+	if human then
+		human.RequiresNeck, human.BreakJointsOnDeath, human.EvaluateStateMachine = false, false, false
+		human.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	-- from the hair to the chest; a tall hair makes him smaller, never cut
+	local at, h = to[head].Position, head.Size.Y
+	local top = at.Y + h * 0.6
+	for part, place in pairs(to) do
+		if not main[part] and part:IsDescendantOf(copy) and place.Position.Y > at.Y - h * 0.5 and part.Size.Y < h * 3 then
+			local e = part.Size / 2
+			top = math.max(top, place.Position.Y + math.abs(place.RightVector.Y) * e.X + math.abs(place.UpVector.Y) * e.Y + math.abs(place.LookVector.Y) * e.Z)
+		end
+	end
+	local tall = (top - (at.Y - h * 1.15)) * 1.06
+	local middle = Vector3.new(at.X, top + tall * 0.03 - tall / 2, at.Z)
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 18
+	camera.CFrame = CFrame.lookAt(middle + CFrame.Angles(0, math.rad(turn), 0) * Vector3.new(0, 0, -tall / 2 / math.tan(math.rad(9))), middle)
+	camera.Parent = view
+	view.CurrentCamera = camera
+	view.Ambient, view.LightColor = Color3.fromRGB(150, 150, 164), Color3.fromRGB(255, 240, 222)
+	view.LightDirection = (camera.CFrame.RightVector * 0.7 - Vector3.yAxis + camera.CFrame.LookVector * 0.9).Unit
+	local world = Instance.new("WorldModel")
+	copy.Parent = world
+	world.Parent = view
+	return true
+end
+-- the two portraits of this race: made once, kept when the screen turns, gone with the race
+local heads = {} -- [name] = { view = ViewportFrame?, tried = true }
+local function noHeads()
+	for _, one in pairs(heads) do if one.view then one.view:Destroy() end end
+	table.clear(heads)
+end
+local function weak(): boolean
+	local ok, low = pcall(function() return require(Shared.LowEnd).IsLowEnd() end)
+	return ok and low == true
+end
+local function portrait(name: string, face: GuiObject, turn: number)
+	local one = heads[name]
+	if one then
+		if one.view then one.view.Parent = face end
+		return
+	end
+	one = {}
+	heads[name] = one
+	if weak() then return end -- (a phone that already struggles keeps the plain pictures)
+	task.spawn(function()
+		for _ = 1, 20 do -- (his clothes, or he himself, may come a moment later; 5 s, then the plain picture stays)
+			if heads[name] ~= one then return end
+			local npcs = workspace:FindFirstChild("NPCs")
+			local from = if name == "You" then player.Character else npcs and npcs:FindFirstChild("NoodleNed")
+			if from and from:FindFirstChild("Head") and from:FindFirstChildOfClass("Shirt") and (name ~= "You" or player:HasAppearanceLoaded()) then
+				local view = Glow.New("ViewportFrame", { Name = "Head", Size = UDim2.fromScale(1, 1) }, nil)
+				local ok, made = pcall(still3D, view, from, turn)
+				local now = parts.race and parts.race:FindFirstChild(name)
+				if ok and made and now then
+					one.view = view
+					view.Parent = now:FindFirstChild("Face")
+					local plain = view.Parent and view.Parent:FindFirstChild("Plain")
+					if plain then plain.Visible = false end
+				else
+					view:Destroy()
+				end
+				return
+			end
+			task.wait(0.25)
+		end
+	end)
+end
 -- the fight bar: two faces, your gold against Ned's green, no names. Right of Roblox's own buttons, left of STOP
 local setRace = nil
-local NED = "" -- (his picture; none is uploaded: only his head in his green shirt, needs a yes. Until then a green flag stands for him)
 local GREEN = Color3.fromHex("#2FA84F") -- (his shirt)
 local function side(yours: number, his: number, goal: number): number -- how much of the bar is yours; full only when you have won
 	if yours >= goal then return 1 end
@@ -177,8 +303,12 @@ local function side(yours: number, his: number, goal: number): number -- how muc
 end
 First.Share = side -- (for the tests)
 local function race()
-	if parts.race then parts.race:Destroy() parts.race = nil end
-	if not state.race then return end
+	if parts.race then
+		for _, one in pairs(heads) do if one.view then one.view.Parent = nil end end -- (kept for the new drawing)
+		parts.race:Destroy()
+		parts.race = nil
+	end
+	if not state.race then noHeads() return end
 	local s = Glow.Screen()
 	local from, to = math.max(s.barLeft - s.left, 0) + 10, box.wide - 104 / math.min(s.scale, 1) -- (STOP: 81 px from the right edge at the most, and some air)
 	local w, h = math.min(to - from, 440 * box.k), 50 * math.min(box.k, 1.5)
@@ -192,15 +322,18 @@ local function race()
 	local dark = Glow.New("Frame", { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.new() }, track)
 	Glow.New("UIGradient", { Rotation = 90, Transparency = shade }, dark)
 	Glow.New("Frame", { Name = "Front", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 6, 1, 0), BackgroundTransparency = 0, BackgroundColor3 = WHITE }, mine)
-	local function head(name: string, at: number, color: Color3, picture: string, own: string?)
-		local round = Glow.New("ImageLabel", { Name = name, Image = Glow.Art.pill, ImageColor3 = color, Position = UDim2.fromOffset(at, 0), Size = UDim2.fromOffset(h, h) }, holder)
-		local face = Glow.New("ImageLabel", { Name = "Face", Image = picture, BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(5, 5), Size = UDim2.new(1, -10, 1, -10) }, round)
-		Glow.New("UICorner", { CornerRadius = UDim.new(1, 0) }, face)
-		if own then M.Icon(face, own, h * 0.12, h * 0.1, h * 0.56) end
-		return round
+	local function plate2(name: string, at: number, color: Color3, turn: number, picture: string?)
+		local plate = Glow.New("Frame", { Name = name, Position = UDim2.fromOffset(at, 0), Size = UDim2.fromOffset(h, h), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromHex("#0A0C12") }, holder)
+		Glow.New("Frame", { Name = "Rim", Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), BackgroundTransparency = 0, BackgroundColor3 = color }, plate)
+		local face = Glow.New("Frame", { Name = "Face", Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), BackgroundTransparency = 0, BackgroundColor3 = color:Lerp(Color3.fromHex("#0A0C12"), 0.6), ClipsDescendants = true }, plate)
+		if picture then Glow.New("ImageLabel", { Name = "Plain", Image = picture, Size = UDim2.fromScale(1, 1) }, face)
+		else M.Icon(face, "flag", h * 0.12, h * 0.1, h * 0.54, { Name = "Plain" }) end
+		portrait(name, face, turn)
+		local one = heads[name]
+		if one and one.view then face.Plain.Visible = false end
 	end
-	head("You", 0, Color3.fromHex("#FFB21E"), "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150")
-	head("Ned", w - h, GREEN, NED, if NED == "" then "flag" else nil)
+	plate2("You", 0, Color3.fromHex("#FFB21E"), -16, "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150")
+	plate2("Ned", w - h, GREEN, 16) -- (they look at each other)
 	setRace = function(share: number) go(mine, 0.18, { Size = UDim2.fromScale(share, 1) }, Enum.EasingStyle.Back) end
 end
 -- one thing to buy: its picture, its price in coins, one BUY button. buy() says if it worked: true = the card goes, false = BUY can be tapped again
@@ -241,6 +374,7 @@ draw = function()
 	local s = Glow.Screen()
 	local key = `{s.size.X}|{s.size.Y}|{s.scale}|{s.left}|{s.right}`
 	if root and key == screenKey then return end
+	for _, one in pairs(heads) do if one.view then one.view.Parent = nil end end
 	if root then root:Destroy() end
 	screenKey, box, parts = key, place(s), {}
 	root = Glow.Root(gui, s, "Stage")
@@ -399,6 +533,7 @@ function First.Clear()
 	state.good = false
 	state.count, state.share, state.touched, state.deaf, state.race, state.card = nil, nil, false, 0, nil, nil
 	First.LiftAway()
+	noHeads()
 	if root then root:Destroy() end
 	root, parts, screenKey = nil, {}, ""
 end

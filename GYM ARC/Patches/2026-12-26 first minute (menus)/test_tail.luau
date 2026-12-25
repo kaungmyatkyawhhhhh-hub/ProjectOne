@@ -11,25 +11,75 @@ services.ContextActionService = { UnbindAction = function() bound = nil end, Bin
 local function touch(on) services.UserInputService.TouchEnabled = on end
 fakeTask.spawn = function(fn, ...) fn(...) end
 local now = 1000
+local errors = {} -- (what the module swallowed)
 local spot = nil
 node("Spotlight", ui, { Point = function(o) spot = o end, Pointed = function() return spot end })
 local calls = 0
 function Shared.FindFirstChild(self, k) return rawget(self, k) end
 node("FirstLift", Shared, { Lift = function() calls += 1 end })
+-- a character that lies on a bench: body, hair on the head, a muscle shape on the chest, shirt
+local npcs, world = roblox.Instance.new("Folder"), roblox.Instance.new("Folder")
+npcs.Name, npcs.Parent = "NPCs", world
+local LYING = roblox.CFrame.new(40, 3, -20) * roblox.CFrame.Angles(math.rad(-90), 0.6, 0)
+local function person(name, hairs, parent)
+	local m = roblox.Instance.new("Model") m.Name = name
+	local function part(n, size, at, on)
+		local q = roblox.Instance.new("Part") q.Name, q.Size, q.CFrame, q.Parent = n, size, LYING * at, on or m return q
+	end
+	local torso = part("UpperTorso", roblox.Vector3.new(2, 1.6, 1), roblox.CFrame.new())
+	local function limb(n, joint, size, c0, c1)
+		local q = part(n, size, c0 * roblox.CFrame.Angles(0.9, 0, 0) * c1:Inverse()) -- (bent: he is lifting)
+		local j = roblox.Instance.new("Motor6D") j.Name, j.C0, j.C1, j.Part0, j.Part1, j.Parent = joint, c0, c1, torso, q, q return q
+	end
+	local head = limb("Head", "Neck", roblox.Vector3.new(1.2, 1.2, 1.2), roblox.CFrame.new(0, 0.8, 0), roblox.CFrame.new(0, -0.6, 0))
+	limb("LeftUpperArm", "LeftShoulder", roblox.Vector3.new(1, 1.2, 1), roblox.CFrame.new(-1, 0.5, 0), roblox.CFrame.new(0.5, 0.4, 0))
+	limb("RightUpperArm", "RightShoulder", roblox.Vector3.new(1, 1.2, 1), roblox.CFrame.new(1, 0.5, 0), roblox.CFrame.new(-0.5, 0.4, 0))
+	limb("LowerTorso", "Waist", roblox.Vector3.new(2, 0.5, 1), roblox.CFrame.new(0, -0.8, 0), roblox.CFrame.new(0, 0.2, 0))
+	local function fix(q, host) local j = roblox.Instance.new("Weld") j.Part0, j.Part1, j.Parent = q, host, q end
+	for _ = 1, hairs do
+		local a = roblox.Instance.new("Accessory") a.Parent = m
+		local h = part("Handle", roblox.Vector3.new(1.3, 0.8, 1.3), roblox.CFrame.new(), a)
+		h.CFrame = head.CFrame * roblox.CFrame.new(0, 0.5, 0) fix(h, head)
+	end
+	fix(part("Chest", roblox.Vector3.new(1.8, 0.7, 0.4), roblox.CFrame.new(0, 0.3, -0.5)), torso)
+	part("Barbell", roblox.Vector3.new(7, 0.2, 0.2), roblox.CFrame.new(0, 1, -2))
+	roblox.Instance.new("Shirt").Parent = m
+	roblox.Instance.new("Humanoid").Parent = m
+	roblox.Instance.new("Script").Parent = m
+	m.Parent = parent
+	return m
+end
+local ned = person("NoodleNed", 1, npcs)
+me.Character = person("Me", 2, world)
+function me.HasAppearanceLoaded() return true end
+local lowEnd = false
+node("LowEnd", Shared, { IsLowEnd = function() return lowEnd end })
 local pointer = node("First", menus, nil, process.args[5])
 local realReq = req
 local First
 do
 	local src = fs.readFile(process.args[5]):gsub("real%.AbsoluteSize", "ZERO") -- (Lune has no layout)
+	-- (Lune gives a new handle for a part each time, so a table [part] = x never finds it again: these two tables go by an attribute)
+	local n1, n2 src, n1 = src:gsub("local to = { %[torso%] = CFrame.identity }", "local to = KEYED() to[torso] = CFrame.identity") src, n2 = src:gsub("local main = {}", "local main = KEYED()")
+	say(n1 == 1 and n2 == 1, "the portrait's tables have changed, look at this test")
+	local ids = 0
+	local function id(part) local k = part:GetAttribute("K") if not k then ids += 1 k = ids part:SetAttribute("K", k) end return k end
+	local function KEYED() local items, values = {}, {} return setmetatable({}, { __index = function(_, k) return values[id(k)] end, __newindex = function(_, k, v) items[id(k)], values[id(k)] = k, v end, __iter = function() local at = nil return function() local k at, k = next(items, at) if at then return k, values[at] end return nil end end }) end
 	local env = { script = pointer, require = realReq, game = fakeGame, task = setmetatable({ spawn = function(fn, ...) return coroutine.wrap(fn)(...) end, wait = function(t) now += t or 0.03 return t end, delay = function() end, defer = function(fn) fn() end }, {}),
-		os = { clock = function() return now end }, ZERO = V2.new(0, 0) }
-	env.pcall = pcall
-	for _, k in { "Instance", "UDim2", "UDim", "Vector2", "Color3", "Rect", "ColorSequence", "NumberSequence", "NumberSequenceKeypoint" } do env[k] = roblox[k] end
+		os = { clock = function() return now end }, ZERO = V2.new(0, 0), workspace = world, KEYED = KEYED, pairs = function(t) local m = getmetatable(t) if m and m.__iter then return m.__iter(t) end return pairs(t) end }
+	env.pcall = function(fn, ...) local got = table.pack(pcall(fn, ...)) if not got[1] then table.insert(errors, tostring(got[2])) end return table.unpack(got, 1, got.n) end
+	for _, k in { "Instance", "UDim2", "UDim", "Vector2", "Color3", "Rect", "ColorSequence", "NumberSequence", "NumberSequenceKeypoint", "CFrame", "Vector3" } do env[k] = roblox[k] end
 	env.Instance = { new = function(c, parent) -- (Lune's BindableEvent cannot fire)
 		if c ~= "BindableEvent" then return roblox.Instance.new(c, parent) end
 		local e = signal()
 		return { Event = e, Fire = function(_, ...) e.fire(...) end }
 	end }
+	-- (Lune's CFrame.lookAt looks the other way)
+	env.CFrame = setmetatable({ lookAt = function(from, to)
+		local look = (to - from).Unit
+		local right = look:Cross(roblox.Vector3.new(0, 1, 0)).Unit
+		return roblox.CFrame.fromMatrix(from, right, right:Cross(look), -look)
+	end }, { __index = roblox.CFrame })
 	env.TweenInfo = { new = function() return {} end }
 	env.Enum = roblox.Enum
 	services.TweenService.Create = function(_, item, _, goal) local done = signal() return { Play = function() for k, v in goal do pcall(function() item[k] = v end) end done.fire() end, Cancel = function() end, Completed = done } end
@@ -118,6 +168,56 @@ for yours = 0, 7 do for his = 0, math.min(yours + 1, 6) do
 	say(First.Share(yours, his + 1, 8) < First.Share(yours, his, 8), "his rep does not move the bar at " .. yours .. " : " .. his)
 end end
 say(First.Share(8, 6, 8) == 1, "won, and the bar is not full")
+-- the two portraits
+do
+	local function find(name) local stage = playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Stage") local r = stage and stage:FindFirstChild("Race") return r and r:FindFirstChild(name) and r[name]:FindFirstChild("Face") end
+	local function state3(name) local f = find(name) return f:FindFirstChild("Head"), f:FindFirstChild("Plain").Visible end
+	First.Clear() First.Race(0, 0, 8)
+	for _, e in errors do print(e:sub(1, 300)) end
+	for _, who in { "You", "Ned" } do
+		local view, plain = state3(who)
+		say(view ~= nil and not plain, who .. ": no live head")
+		if view then
+			local copy = view:FindFirstChildOfClass("WorldModel"):FindFirstChildOfClass("Model")
+			local n, names, up, moving = 0, {}, nil, false
+			for _, q in copy:GetDescendants() do
+				if q:IsA("BasePart") then n += 1 names[q.Name] = q if not q.Anchored then moving = true end end
+				say(not q:IsA("Script") and not q:IsA("JointInstance"), who .. ": a " .. q.ClassName .. " is in the portrait")
+			end
+			local head, torso, hair = names.Head, names.UpperTorso, names.Handle
+			say(names.Barbell == nil and names.LowerTorso == nil, who .. ": more than head and shoulders")
+			say(hair and names.Chest, who .. ": hair or muscles are missing")
+			say(not moving, who .. ": something can move")
+			say(math.abs(head.CFrame.Position.Y - torso.CFrame.Position.Y - 1.4) < 0.01 and head.CFrame.UpVector.Y > 0.999, who .. ": he is not upright")
+			say(hair and (hair.CFrame.Position - head.CFrame.Position - roblox.Vector3.new(0, 0.5, 0)).Magnitude < 0.01, who .. ": the hair is off his head")
+			local cam = view:FindFirstChildOfClass("Camera")
+			local see = cam.CFrame:PointToObjectSpace(head.CFrame.Position + roblox.Vector3.new(0, 0.9, 0))
+			say(see.Z < 0 and math.abs(see.Y / see.Z) < math.tan(math.rad(9)), who .. ": the hair is cut")
+			local nose = cam.CFrame:VectorToObjectSpace(roblox.Vector3.new(0, 0, -1)).X
+			say(if who == "You" then nose > 0.1 else nose < -0.1, who .. " looks away from the other")
+			print(who, n .. " parts, still")
+		end
+	end
+	say(#ned:GetChildren() == 11 and math.abs(ned.Head.CFrame.UpVector.Y) < 0.95, "the real Ned was changed " .. #ned:GetChildren())
+	local first = state3("Ned")
+	First.Race(3, 2, 8) First.Race(4, 3, 8)
+	say(state3("Ned") == first, "a rep makes the portrait again")
+	view = { size = V2.new(900, 420), left = 0, right = 0, bar = 208, barBottom = 58 }
+	First.Race(5, 3, 8)
+	local again, plain = state3("Ned")
+	say(again == first and not plain, "a turned screen loses the portrait")
+	First.Race(nil)
+	say(find("Ned") == nil and first.Parent == nil, "the race is over, the portrait is still there")
+	-- when it can't be made the plain picture stays
+	for what, fn in { weak = function() lowEnd = true end, ["no Ned"] = function() ned.Parent = nil end, ["no shirt"] = function() ned:FindFirstChildOfClass("Shirt").Parent = nil end, ["too many parts"] = function() ned:Destroy() ned = person("NoodleNed", 30, npcs) end } do
+		fn() First.Race(0, 0, 8)
+		local v, p = state3("Ned")
+		say(v == nil and p, what .. ": no flag")
+		First.Race(nil)
+		lowEnd = false
+		if ned.Parent == nil and what ~= "too many parts" then ned.Parent = npcs end
+	end
+end
 -- a button pops up
 do
 	local hud = roblox.Instance.new("ScreenGui") hud.Name, hud.Parent = "MainHud", playerGui
@@ -138,4 +238,5 @@ do
 end
 me:SetAttribute("FirstMinute", false)
 say(playerGui:FindFirstChild("FirstMinute"):FindFirstChild("Stage") == nil, "switched off, and LIFT is still there")
+for _, e in errors do say(false, "swallowed: " .. e:sub(1, 160)) end
 print(if fails == 0 then "ALL OK" else fails .. " FAILS")

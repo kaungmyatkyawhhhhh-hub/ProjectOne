@@ -13,7 +13,6 @@ E = {
  "\tif state.first and current and model == current.model then\n"
  "\t\tcurrent.lockedSeq, current.lockedBig, current.lastLockout = state.seq, true, os.clock()\n"
  "\t\tcurrent.reps += 1\n\t\trefreshReps()\n\t\tpump(character, machine)\n"
- "\t\tgainPopup(character, tostring(state.first.n), if state.first.n == 1 or state.first.big then 1.6 else 1.2, model, if state.first.big then Colors.Gold else Color3.new(1, 1, 1))\n"
  "\t\tFEEL.First.Land(state, model, character, barOf(model), bars.metal(machine, state.tier))\n"
  "\t\tUIBus.TutorialRep:Fire(machine, current.reps)\n\t\treturn\n\tend\n"),
 ("\telseif input.UserInputType == Enum.UserInputType.Touch then\n\t\tPOPUP.tapStarts[input]", "\telseif input.UserInputType == Enum.UserInputType.Touch and FEEL.First.Active(current) then\n\t\ttryLift()\n\telseif input.UserInputType == Enum.UserInputType.Touch then\n\t\tPOPUP.tapStarts[input]"),
@@ -29,19 +28,44 @@ E = {
  "\tsession.model:SetAttribute(\"Reps\", (session.model:GetAttribute(\"Reps\") or 0) + 1)\n"
  "\tif player:GetAttribute(\"FirstMinute\") == true and machine.plateKind == \"Bar\" and not machine.dumbbell then -- (26 Dec) the others see the plates of rep 4 and 7 (a look only)\n"
  "\t\tlocal first = require(game:GetService(\"ReplicatedStorage\").Shared.FirstLift)\n"
- "\t\tif not session.firstText or session.model:GetAttribute(\"PlateLoad\") ~= session.firstText then session.firstBase = first.BarText(session.model, machine) end\n"
+ "\t\tif not session.firstText or session.model:GetAttribute(\"PlateLoad\") ~= session.firstText then\n"
+ "\t\t\tsession.firstOwn, session.firstBase = session.model:GetAttribute(\"PlateLoad\"), first.BarText(session.model, machine)\n\t\tend\n"
  "\t\tsession.firstText = first.AddPlates(session.firstBase, tonumber(player:GetAttribute(\"FirstReps\")) or (session.reps or 0) + 1)\n"
  "\t\tsession.model:SetAttribute(\"PlateLoad\", session.firstText)\n"
  "\tend\n"),
-("\t\tlocal load = session.model:GetAttribute(\"PlateLoad\")\n\t\tif type(load)", "\t\tlocal load = session.model:GetAttribute(\"PlateLoad\")\n\t\tif load ~= nil and load == session.firstText then load = session.firstBase end -- (26 Dec) plates that came by themselves aren't the player's own choice\n\t\tif type(load)"),
+("\t\tlocal load = session.model:GetAttribute(\"PlateLoad\")\n\t\tif type(load)", "\t\tlocal load = session.model:GetAttribute(\"PlateLoad\")\n\t\tif load ~= nil and load == session.firstText then load = session.firstOwn end -- (26 Dec) plates that came by themselves aren't the player's own choice\n\t\tif type(load)"),
 ("\tlocal failed = loadedCost == nil and zone == \"Red\" and", "\tlocal failed = loadedCost == nil and zone == \"Red\" and player:GetAttribute(\"FirstMinute\") ~= true and"),
+("\tlocal big = session.nextBig\n", "\tlocal big = session.nextBig and player:GetAttribute(\"FirstMinute\") ~= true\n"),
 ("\tsession.nextBig = math.random() < Gains.BigRep.Chance\n", "\tsession.nextBig = player:GetAttribute(\"FirstMinute\") ~= true and math.random() < Gains.BigRep.Chance\n"),
+("\tenter(player, model)\n\treturn sessions[player] ~= nil\nend\n", "\tenter(player, model)\n\treturn sessions[player] ~= nil\nend\n"
+ "-- (26 Dec, the first minute) puts a player on this machine, off their old one first. -> true, or false and why: \"taken\" (a player is on\n"
+ "-- it; a gym-goer steps off by itself), \"not ready\" (no living body or no save yet: ask again), \"no machine\", \"refused\" (locked).\n"
+ "-- They keep their old machine unless this one is free. Off again: MachineService.LeavePlayer(player)\n"
+ "function MachineService.Seat(player, model): (boolean, string?)\n"
+ "\tif sessions[player] and sessions[player].model == model then return true end\n"
+ "\tlocal machine = model and model.Parent and Machines.ById[model:GetAttribute(\"MachineId\")]\n"
+ "\tif not machine or machine.dumbbell then return false, \"no machine\" end\n"
+ "\tlocal character = player.Character\n"
+ "\tlocal humanoid = character and character:FindFirstChildOfClass(\"Humanoid\")\n"
+ "\tif not humanoid or humanoid.Health <= 0 or not character:FindFirstChild(\"HumanoidRootPart\") or not PlayerData.Get(player) then return false, \"not ready\" end\n"
+ "\tif humanoid.Sit then -- (on a stool or the skateboard)\n\t\thumanoid.Sit = false\n\t\ttask.wait(0.1)\n\tend\n"
+ "\tlocal occupant = occupants[model]\n"
+ "\tif occupant and not isNpc(occupant) then return false, \"taken\" end\n"
+ "\tleave(player)\n"
+ "\tenter(player, model)\n"
+ "\tif sessions[player] then return true end\n"
+ "\treturn false, \"refused\"\n"
+ "end\n"),
+],
+"LiftSoul": [
+("\tui.cash.Visible = not picking and os.clock() - last.cash < 0.9\nend\n", "\tui.cash.Visible = not picking and os.clock() - last.cash < 0.9\n\trequire(Shared.FirstLift).Calm(ui) -- (26 Dec) a new player's first minute: only Stop stays\nend\n"),
+("\tui.beat.Visible = bar or attempt ~= nil\n", "\tui.beat.Visible = (bar or attempt ~= nil) and player:GetAttribute(\"FirstMinute\") ~= true\n"),
 ]}
 def q(s):
     n = 1
     while ("]" + "=" * n + "]") in s: n += 1
     return "[" + "=" * n + "[\n" + s + "]" + "=" * n + "]"
-src = {k: open(p, encoding="utf-8", newline="").read().replace("\r\n", "\n") for k, p in {"MachineClient": sys.argv[1], "MachineService": sys.argv[2]}.items()}
+src = {k: open(p, encoding="utf-8", newline="").read().replace("\r\n", "\n") for k, p in {"MachineClient": sys.argv[1], "MachineService": sys.argv[2], "LiftSoul": sys.argv[4]}.items()}
 os.makedirs(sys.argv[3], exist_ok=True)
 for k, edits in E.items():
     s = src[k]
@@ -62,7 +86,7 @@ out.append('''local SES = game:GetService("ScriptEditorService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local function find(name)
 	local hit
-	for _, root in { game:GetService("StarterPlayer"), game:GetService("ServerScriptService") } do
+	for _, root in { game:GetService("StarterPlayer"), game:GetService("ServerScriptService"), Shared } do
 		for _, d in root:GetDescendants() do
 			if d.Name == name and d:IsA("LuaSourceContainer") then assert(not hit, name .. " found twice") hit = d end
 		end

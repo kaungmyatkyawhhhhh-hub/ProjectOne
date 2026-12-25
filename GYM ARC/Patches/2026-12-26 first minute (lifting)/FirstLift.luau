@@ -5,6 +5,7 @@
 --   FirstMinutePause  (client, onboarding) true = a scene is changing: taps do nothing
 --   FirstMinuteGlow   (client, set here) true = the green moment
 -- FirstLift.Landed (n, big, barPart) fires at every lockout: auras (coins, burst), menus (button pop), FirstRace.
+-- FirstLift.Say("Laugh"): Ned laughs (onboarding's scene).
 -- FirstLift.BindButton(button): the green glow on menus' LIFT button. FirstLift.Lift(): what the button's press calls.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,12 +23,34 @@ FirstLift.GlowFrom = 3     -- the first rep that can be a bigger hit
 FirstLift.GlowOpens = 0.7  -- share of the rep before it
 FirstLift.GlowAfter = 0.35 -- seconds after that rep
 FirstLift.Landed = Instance.new("BindableEvent")
+-- our own computer voices from the trainer rolls, already uploaded (Marcus "Number one!", heard from "one" on; Gus "Ha ha!")
+FirstLift.Voices = { One = { id = "rbxassetid://100872413525355", from = 0.4 }, Laugh = { id = "rbxassetid://117900411257967", pitch = 1.25 } }
 
 local GREEN = Color3.fromRGB(92, 230, 110)
 local session, lift, stroke, watch = nil, nil, nil, nil
 
 local function pick(list, n) return list[math.clamp(n, 1, #list)] end
 function FirstLift.On(): boolean return player ~= nil and player:GetAttribute("FirstMinute") == true end
+-- a voice is extra: nothing waits for it, and if it doesn't load you just don't hear it
+function FirstLift.Say(name: string)
+	local voice, SoundService = FirstLift.Voices[name], game:GetService("SoundService")
+	local sound = Instance.new("Sound")
+	sound.Name, sound.SoundId, sound.Volume, sound.PlaybackSpeed = "First" .. name, voice.id, 1.2, voice.pitch or 1
+	sound.SoundGroup = SoundService:FindFirstChild("Gameplay")
+	if voice.from then sound.PlaybackRegionsEnabled, sound.PlaybackRegion = true, NumberRange.new(voice.from, 60) end
+	sound.Parent = SoundService
+	sound:Play()
+	game:GetService("Debris"):AddItem(sound, 4)
+end
+-- LiftSoul calls this after it drew: a new player sees no weight, stamina, fire %, Auto, plates or CHANGE. Only Stop stays (the rep number is menus' First.Count)
+function FirstLift.Calm(ui)
+	local on = FirstLift.On()
+	ui.root.LeftSide.Visible = not on -- (stamina, fire %, Auto, coins of the rep)
+	ui.repsBox.Visible = not on
+	if on then
+		for _, part in ipairs({ ui.top, ui.shout, ui.small, ui.change }) do part.Visible = false end
+	end
+end
 function FirstLift.Active(current): boolean
 	return FirstLift.On() and current ~= nil and current.machine.trains ~= "Stamina"
 		and require(Shared.LiftMotion).Family(current.machine.pose) ~= "None"
@@ -118,6 +141,8 @@ end
 function FirstLift.Tap(current, begin)
 	if FirstLift.Paused() or current.racking then return end
 	local now = os.clock()
+	if now - (current.firstTap or -1) < 0.05 then return end -- (one press that arrives twice: LIFT and finger-anywhere)
+	current.firstTap = now
 	if FirstLift.Glowing(current, now) then current.firstBig = true end -- (a bonus; a tap at any other time is a plain rep)
 	if current.repEnd and now < current.repEnd then current.queued = true return end
 	begin()
@@ -261,6 +286,10 @@ function FirstLift.Land(state, model, character, bar, metal: boolean)
 	Audio.Play2D("GoodLift", { pitch = FirstLift.Pitch(n), volume = volume, spread = 0 })
 	if n == 1 or big then
 		Audio.Play2D("BigRep", { spread = 0 })
+		if n == 1 then
+			Audio.Play2D("CrowdOoh", { spread = 0 })
+			FirstLift.Say("One")
+		end
 		cameraPush(if n == 1 then 5 else 3)
 		if metal then require(Shared.VFX.LiftIron).Slam(model, character, true) end
 	end
