@@ -8,7 +8,7 @@ Start only when menus has handed over. Any dead machine that isn't healed = stop
 - [ ] Phone, PC, and once with an old save. Real reps on three rescued machines, one of them in the Members gym: hands on the bar, counter goes up, paid once.
 - [ ] Step-on net alone: switch off, step on a dead machine, it wakes at once.
 
-**B. Joins.** Each start with `MachineSweepOff` on: count the dead (was it a bad start?), switch off, count again after 2 s. Some starts after a pause in Edit. Write down registered, rescued, dead.
+**B. Joins.** Since v5002 the player attribute `MachinesRescued` (Client) tells whether a start was bad: read it about 5 s after PLAY, then the Doctor's `MACHINES`. Good start: rescued 0 to 2, dead 0. Bad start, healed: rescued about 76, dead 0. No `MachineSweepOff` needed here, only in A. Some starts after a pause in Edit. Write down registered, rescued, dead.
 - [ ] 20 on phone size, new player. 3 on PC. 3 with an old save. One respawn.
 - [ ] `MachineSweepOff` cleared in Edit before the last save.
 
