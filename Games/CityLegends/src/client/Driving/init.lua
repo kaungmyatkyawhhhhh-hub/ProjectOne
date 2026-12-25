@@ -50,6 +50,7 @@ local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local DashGauges = require(script.Parent:WaitForChild("DashGauges"))
 local R34Mfd = require(script.Parent:WaitForChild("R34Mfd"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
+local RoadFx = require(script.Parent:WaitForChild("RoadFx"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local CameraLook = require(script.Parent:WaitForChild("CameraLook"))
 local DriverBody = require(script.Parent:WaitForChild("DriverBody"))
@@ -364,7 +365,7 @@ type State = {
 	engineLayout: string?, -- a swapped engine's layout
 	lonGReal: number, -- pull-away (+) / braking (-) in real g, last frame
 	surface: string?, -- "hard" | "loose" under the car
-	smokeDust: boolean?,
+	smokeMode: string?, -- what the tyres throw up: smoke, spray or dust (RoadFx.mode)
 	smokeSent: number?,
 	smokeSendT: number?,
 	tunnelCheck: number?, -- seconds to the next tunnel check
@@ -533,43 +534,13 @@ local function nitroHud(): (ScreenGui, Frame)
 	return gui, fill
 end
 
--- sparks where the car scrapes a wall (one emitter, moved to the contact)
-local sparkPart: BasePart? = nil
-local sparkEmitter: ParticleEmitter? = nil
+-- sparks where the car scrapes a wall (client/RoadFx)
 local function sparks(at: Vector3, normal: Vector3, count: number)
-	if not sparkPart then
-		local p = Instance.new("Part")
-		p.Name = "ScrapeSparks"
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.Transparency = 1
-		p.Size = Vector3.new(0.2, 0.2, 0.2)
-		local e = Instance.new("ParticleEmitter")
-		e.Rate = 0
-		e.EmissionDirection = Enum.NormalId.Front
-		e.Lifetime = NumberRange.new(0.15, 0.45)
-		e.Speed = NumberRange.new(18, 40)
-		e.SpreadAngle = Vector2.new(55, 55)
-		e.Acceleration = Vector3.new(0, -70, 0)
-		e.Drag = 2
-		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.14), NumberSequenceKeypoint.new(1, 0) })
-		e.Color = ColorSequence.new(Color3.fromRGB(255, 230, 150), Color3.fromRGB(255, 120, 30))
-		e.LightEmission = 1
-		e.LightInfluence = 0
-		e.Brightness = 3
-		e.Parent = p
-		p.Parent = workspace
-		sparkPart, sparkEmitter = p, e
-	end
-	local p = sparkPart :: BasePart
-	p.CFrame = CFrame.lookAt(at, at + normal + Vector3.new(0, 0.4, 0))
-	;(sparkEmitter :: ParticleEmitter):Emit(math.max(1, math.floor(count * fxQuality())))
+	RoadFx.sparks(at, normal, count * fxQuality())
 end
 
 -- skid marks: a pool of thin dark strips under the rear tyres that fade out
-type Skid = { part: BasePart, born: number, base: number, life: number }
+type Skid = { part: BasePart, pic: Texture, born: number, base: number, life: number }
 local skids: { Skid } = {}
 local skidNext = 1
 local skidFolder: Folder? = nil
@@ -606,18 +577,24 @@ local function skidMark(a: Vector3, b: Vector3, width: number?, dark: number?, n
 		p.CanQuery = false
 		p.CanTouch = false
 		p.CastShadow = false
-		p.Material = Enum.Material.SmoothPlastic
-		p.Color = Color3.fromRGB(18, 18, 20)
+		p.Transparency = 1
+		-- (26 Dec) a soft-edged rubber picture lies on top (tools/fx_pictures.py): plain dark strips had hard edges and joints
+		local pic = Instance.new("Texture")
+		pic.Face = Enum.NormalId.Top
+		pic.Texture = "rbxassetid://131715365888241"
+		pic.StudsPerTileV = 5
+		pic.Parent = p
 		p.Parent = skidFolder
-		entry = { part = p, born = 0, base = 0.35, life = 10 }
+		entry = { part = p, pic = pic, born = 0, base = 0.35, life = 10 }
 		skids[skidNext] = entry
 	end
-	local base = 0.72 - 0.37 * math.clamp(dark or 0.5, 0, 1) -- soft and see-through (0.35-0.72), darker with a harder slide
+	local base = 0.66 - 0.46 * math.clamp(dark or 0.5, 0, 1) -- soft and see-through (0.2-0.66), darker with a harder slide
 	local up = normal or Vector3.yAxis
 	local mid = (a + b) / 2 + up * SKID_LIFT
-	entry.part.Size = Vector3.new(width or 0.85, 0.02, len + 0.02)
+	entry.part.Size = Vector3.new((width or 0.85) * 1.15, 0.02, len)
 	entry.part.CFrame = CFrame.lookAt(mid, mid + (b - a), up)
-	entry.part.Transparency = base
+	entry.pic.StudsPerTileU = (width or 0.85) * 1.15
+	entry.pic.Transparency = base
 	entry.base = base
 	entry.life = life
 	entry.born = os.clock()
@@ -645,18 +622,16 @@ local function fadeSkids(dt: number)
 			local age = (now - e.born) / e.life
 			if age >= 1 then
 				e.born = 0
-				e.part.Transparency = 1
+				e.pic.Transparency = 1
 			else
 				-- (2026-11-26) full strength for the first half of its life, then a smooth fade out
 				local t = math.clamp(age * 2 - 1, 0, 1)
-				e.part.Transparency = e.base + (1 - e.base) * t * t * (3 - 2 * t)
+				e.pic.Transparency = e.base + (1 - e.base) * t * t * (3 - 2 * t)
 			end
 		end
 	end
 end
 
-local SMOKE = ColorSequence.new(Color3.fromRGB(206, 206, 208), Color3.fromRGB(160, 160, 164))
-local DUST = ColorSequence.new(Color3.fromRGB(170, 150, 118), Color3.fromRGB(140, 124, 98))
 
 -- the flames' blue nitro colour
 local NITRO_FLAME = ColorSequence.new({
@@ -1915,8 +1890,8 @@ local function otherCar(model: Model): OtherCar?
 		e.Drag = 1.5
 		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(0.4, 3.5), NumberSequenceKeypoint.new(1, 7) })
 		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.3, 0.6), NumberSequenceKeypoint.new(1, 1) })
-		e.Color = SMOKE
-		e.LightInfluence = 0.25
+		e.Color = ColorSequence.new(Color3.fromRGB(214, 214, 216), Color3.fromRGB(168, 168, 172))
+		e.LightInfluence = 0.7
 		e.Rotation = NumberRange.new(0, 360)
 		e.RotSpeed = NumberRange.new(-40, 40)
 		e.Parent = att
@@ -2528,7 +2503,7 @@ function Driving.attach(model: Model)
 			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(0.4, 3.5), NumberSequenceKeypoint.new(1, 7) })
 			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.3, 0.6), NumberSequenceKeypoint.new(1, 1) })
 			e.Color = ColorSequence.new(Color3.fromRGB(196, 196, 198), Color3.fromRGB(150, 150, 154))
-			e.LightInfluence = 0.25 -- neutral grey, not tinted purple by the neon
+			e.LightInfluence = 0.7 -- (26 Dec: was 0.25, smoke glowed at night)
 			e.Rotation = NumberRange.new(0, 360)
 			e.RotSpeed = NumberRange.new(-40, 40)
 			e.Parent = att
@@ -3029,7 +3004,7 @@ local rayParams = RaycastParams.new()
 local waterState = WaterRescue.new() -- (2026-11-21) the water timer and its cooldown: client/Driving's "in the sea" check
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local function reportCrash(s: State, severity: number)
+local function reportCrash(s: State, severity: number, push: Vector3?)
 	local now = os.clock()
 	if now - s.lastCrash < 0.8 then
 		return
@@ -3037,7 +3012,12 @@ local function reportCrash(s: State, severity: number)
 	s.lastCrash = now
 	s.shake = math.max(s.shake, math.clamp(severity / 80, 0.3, 1.5))
 	buzz(math.clamp(severity / 60, 0.4, 1), 0.18)
-	UI.flash(Config.Theme.Danger)
+	-- (26 Dec) sparks, glass and trim from the corner that hit, not a red screen
+	if push and push.Magnitude > 1 then
+		local way = s.root.CFrame:VectorToObjectSpace(push.Unit)
+		local reach = math.min((s.width / 2) / math.max(math.abs(way.X), 0.01), (s.wheelbase * 0.5 + 2.6) / math.max(math.abs(way.Z), 0.01))
+		RoadFx.burst(s.root.Position + push.Unit * reach, push, severity, fxQuality())
+	end
 	UI.setCombo(0)
 	remote("Crash"):FireServer()
 	Audio.crash(severity)
@@ -3097,7 +3077,7 @@ require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, C
 -- Render: rig animation + camera
 ---------------------------------------------------------------------
 -- (2026-11-26) this function lives in the child module Render (the 200,000-character limit)
-require(script:WaitForChild("Render"))({ Audio = Audio, CameraLook = CameraLook, CarBuilder = CarBuilder, CarLamps = CarLamps, CarStats = CarStats, Config = Config, DUST = DUST, DriverBody = DriverBody, Driving = Driving, GuiService = GuiService, LowEnd = LowEnd, NITRO_FLAME = NITRO_FLAME, SMOKE = SMOKE, SoundService = SoundService, UI = UI, UserInputService = UserInputService, buzz = buzz, camera = camera, exhaustPop = exhaustPop, fadeSkids = fadeSkids, forwardFromYaw = forwardFromYaw, fxQuality = fxQuality, indicatorState = indicatorState, isInTunnel = isInTunnel, lookRay = lookRay, player = player, remote = remote, setLights = setLights, setVignette = setVignette, get_state = function() return state end, get_blur = function() return blur end, get_windDof = function() return windDof end, get_nitroFill = function() return nitroFill end })
+require(script:WaitForChild("Render"))({ Audio = Audio, CameraLook = CameraLook, CarBuilder = CarBuilder, CarLamps = CarLamps, CarStats = CarStats, Config = Config, DriverBody = DriverBody, Driving = Driving, RoadFx = RoadFx, GuiService = GuiService, LowEnd = LowEnd, NITRO_FLAME = NITRO_FLAME, SoundService = SoundService, UI = UI, UserInputService = UserInputService, buzz = buzz, camera = camera, exhaustPop = exhaustPop, fadeSkids = fadeSkids, forwardFromYaw = forwardFromYaw, fxQuality = fxQuality, indicatorState = indicatorState, isInTunnel = isInTunnel, lookRay = lookRay, player = player, remote = remote, setLights = setLights, setVignette = setVignette, get_state = function() return state end, get_blur = function() return blur end, get_windDof = function() return windDof end, get_nitroFill = function() return nitroFill end })
 
 -- Settings: speed units for the HUD and the cluster ("mph" | "kmh")
 function Driving.setUnits(units: string)

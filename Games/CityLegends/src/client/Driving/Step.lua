@@ -535,7 +535,7 @@ return function(E: any)
 				end
 				cruiseOff(s, true)
 				s.vel = actualFlat
-				reportCrash(s, loss)
+				reportCrash(s, loss, push)
 				-- the jolt: the body and the driver's head are thrown
 				local k = math.clamp(loss / 40, 0, 2) * DF.CrashJolt * s.weightK ^ -DF.WeightBump
 				s.pitchVel -= k * 2

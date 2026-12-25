@@ -12,13 +12,12 @@ return function(E: any)
 	local CarLamps = E.CarLamps
 	local CarStats = E.CarStats
 	local Config = E.Config
-	local DUST = E.DUST
 	local DriverBody = E.DriverBody
 	local Driving = E.Driving
 	local GuiService = E.GuiService
+	local RoadFx = E.RoadFx
 	local LowEnd = E.LowEnd
 	local NITRO_FLAME = E.NITRO_FLAME
-	local SMOKE = E.SMOKE
 	local SoundService = E.SoundService
 	local UI = E.UI
 	local UserInputService = E.UserInputService
@@ -401,14 +400,21 @@ return function(E: any)
 		local squeal = math.clamp((s.slip - 8) / 40, 0, 1)
 		-- (2026-11-03) the Tyre smoke setting, none in the rain (wet tyres don't smoke), dust and less
 		-- of it on grass or sand; the driven wheels smoke most
-		local q = fxQuality() * Driving.smoke * (if Driving.wet > 0.3 then 0 else 1) * (if s.surface == "loose" then 0.4 else 1)
+		-- (26 Dec) the same four emitters: tyre smoke on dry road, spray off a wet one, dust off a dirt verge at any speed
 		local loose = s.surface == "loose"
-		if loose ~= s.smokeDust then
-			s.smokeDust = loose
+		local q = fxQuality() * Driving.smoke * (if Driving.wet > 0.3 then 0 else 1) * (if loose then 0.4 else 1)
+		local throwing = if loose then "dust" elseif Driving.wet > 0.3 then "spray" else "smoke"
+		if throwing ~= s.smokeMode then
+			s.smokeMode = throwing
 			for _, sm in s.smoke do
-				sm.emitter.Color = if loose then DUST else SMOKE
+				RoadFx.mode(sm.emitter, throwing)
 			end
 		end
+		local thrown = if not s.grounded then 0
+			elseif throwing == "spray" then 42 * math.clamp((mphNow - 14) / 60, 0, 1)
+			elseif loose then 26 * math.clamp((mphNow - 8) / 50, 0, 1)
+			else 0
+		thrown *= fxQuality() * (if LowEnd.on then 0.5 else 1)
 		local total = 0
 		for _, sm in s.smoke do
 			local driven = if s.drive == "FWD" then not sm.rear elseif s.drive == "AWD" then true else sm.rear
@@ -424,8 +430,9 @@ return function(E: any)
 			if s.drifting and sm.rear then
 				rate = math.max(rate, 55 * math.clamp(math.abs(s.driftAngle) / 0.4, 0.4, 1))
 			end
-			sm.emitter.Rate = math.min(rate * q, 100) -- (Playbook: about 100 a second per emitter at most)
-			total += sm.emitter.Rate
+			rate *= q
+			total += math.min(rate, 100) -- (what other players are told: smoke, not spray)
+			sm.emitter.Rate = math.min(rate + thrown * (if sm.rear then 1 else 0.6), 100) -- (Playbook: about 100 a second per emitter at most)
 		end
 		-- other players see it too: a smoke level on the car (0 / 1 / 2), sent only when it changes
 		local level = if total > 120 then 2 elseif total > 25 then 1 else 0
@@ -684,7 +691,7 @@ return function(E: any)
 		camera.Focus = CFrame.new(root.Position) -- (Playbook: every frame, or shadows and detail break)
 		s.fov += (targetFov - s.fov) * math.min(1, dt * 4)
 		-- (the cockpit keeps one FOV: the owner wants that view steady and readable)
-		camera.FieldOfView = s.fov + (if interior then 0 else s.fovPunch + s.gFov)
+		camera.FieldOfView = s.fov + (if interior or GuiService.ReducedMotionEnabled then 0 else s.fovPunch + s.gFov)
 		-- speed: a realistic wind blur, not cartoon lines (owner, 2026-11-03): the hard white streaks are
 		-- gone; from WindFromMph to the car's top speed the near roadside blurs as it rushes past (depth
 		-- of field: what's close, at the screen's edges, smears; the road ahead, where you look, stays
