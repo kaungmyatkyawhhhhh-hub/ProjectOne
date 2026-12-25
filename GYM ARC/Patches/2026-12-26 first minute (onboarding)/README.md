@@ -10,8 +10,12 @@ If this page and a part's own README disagree, this page counts.
 | File | What |
 |---|---|
 | `FirstMinuteFlow.luau` | The order of the steps and where a player comes back. No screen, no saving |
-| `order_edits.luau` | Ned before the shop in the saved tutorial steps, and `Onboarding.NedFirst = true`. Goes in after money's patch |
-| `test.luau` | `lune run test.luau`: 68 checks, with the real `NextStep` text of v5026; planted faults (straight to the shop, old start changed) were caught |
+| `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
+| `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
+| `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
+| `order_edits.luau` | 10 small edits: Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute |
+| `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. The edits fit v5027's live text (dry run, 26 Dec) |
+| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 29 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
 ## The steps
 | Step | The child | Starts it | Goes on when |
@@ -20,10 +24,10 @@ If this page and a part's own README disagree, this page counts.
 | Ready | GROW! | `First.Grow` | tap |
 | Grow | stands up, grows | off the machine, then `GrowthFX.Play({ first = true })` | server says size 1 |
 | Ned | points and laughs | on the bench again, `First.Hold(1)` | scene over (6 s at most) |
-| Race | 8 reps | `FirstRace.Start(bench)` | server counts 8 reps |
-| Walk (only when no bench beside is free) | arrow to the real Ned, F = he loses | money's `liftOff` as today | the win |
-| Coins | coins fly in | `FX.NedLoses`, server pays | counted (5 s at most) |
-| Shop | SHOP pops up, one thing | `First.Pop("Store")` | bought, closed, or back on a machine |
+| Race | 8 reps | `FirstNed.Start` (server), then `FirstRace.Start(bench)` | money's server counted 8 reps |
+| Walk (only when no bench beside is free) | arrow to the real Ned, F = he loses | as today, with the old win card | the win |
+| Coins | coins fly in | `FX.NedLoses` into the real counter (`UIBus.CoinPill`), with the coins money really paid | counted (7 s at most) |
+| Shop | one card: the POWER BAR | `First.Card` | bought, two reps, or 30 s |
 
 Walks off: the step stays. Leaves the game: comes back at the same step. **Never the shop before Ned's coins:** a new player owns 0 coins (the 1,000 we saw is the group gift), so without Ned's 1,000 the POWER BAR can't be paid.
 An old save that never grew gets only the 10-rep bar and the growth, then today's order.
@@ -33,21 +37,28 @@ An old save that never grew gets only the 10-rep bar and the growth, then today'
 2. **One owner for taps: lifting.** It has the keys (Space, E, A), the finger, the click and the one kept tap. Menus' LIFT only calls `FirstLift.Lift()`. `First.Busy` is not used, or two taps would be kept. Menus' own keys stay only for GROW.
 3. **One green glow: menus.** `First.Good` follows lifting's attribute `FirstMinuteGlow`. `FirstLift.BindButton` is not used.
 4. **On the machine only STOP stays** (small, top right as today): a child must always be able to get off. Weight, stamina, Auto, fire % and CHANGE are hidden by lifting, their screen.
-4b. **The STOP** is one small button on every device, PC too (coordinator, 26 Dec).
-5. **Coins:** drawn only with what the server really paid, first at Ned. Rep 1 sends no coins until money pays some.
-6. **Voice:** "ONE!" and Ned's laugh need new sounds, so the owner's yes. Built to work without them.
-7. **The growth part stays off** until the owner has picked idea 1 or 2 of bodies (`Patches/after Christmas/first growth/README.md`). BEFORE is always taken from size 0, the new body comes on when the server says size 1, and no text names a height. Idea 2 needs a second growth moment after the win against Ned: not in the steps yet.
+4b. **The STOP** is one small button on every device, PC too (coordinator, 26 Dec; lifting has built it).
+5. **Coins and the race are money's** (`Server.FirstNed`, `FirstReps`, `UIBus.CoinPill`): drawn only with what the server really paid, first at Ned. Rep 1 shows no coins.
+6. **Voice:** "ONE!" and Ned's laugh are computer voices of ours that are already uploaded (lifting found them). Nobody has listened to them yet.
+7. **First growth = idea 1** (owner, 26 Dec): size 6 at once, 5'4", for good, one moment. The new body comes on at the growth, BEFORE is size 0, no height in any text. Bodies builds it, for all players, so the 50/50 test compares only the new minute. **The first minute waits for it.**
 8. **Who gets it: money's `Config.FirstMinute`** (`Fresh`, `Is`) and one number on Creator Hub, `FirstMinute_Share`. My own split is taken out, two splits would have disagreed.
+9. **Ned's face in the fight bar** is allowed as one picture, head and collar only (owner, 26 Dec). Menus decides after the first Play.
+10. **Shop = one card, not the Store window.** The Store sells for Robux, and the first minute shows no Robux offer. The card buys the POWER BAR for coins on the spot. Nobody must buy: it goes after 30 s or after two reps, and the tutorial's arrow to Coach Dex stays.
+11. **Got off = free.** The server puts a child on the bench at the start, after the growth and after a respawn, never after they got off themselves.
+12. **The first minute ends by itself** when it isn't one any more: grown twice, the bar bought elsewhere, 60 reps or 10 minutes in one visit, or a phone whose script never came. In it reps cost no stamina, so it must not last.
+13. **A scene waits for the bar:** the server counts a rep when it begins, so GROW and YOU WIN! come when the bar is up (0.8 s at most).
 
-## Still nobody's: now given out
-| Part | Who |
+## Checked
+A fresh reader found 10 faults in the first version, the worst: off the bench while Ned is coming, taps dead and no arrow. All fixed, most with a check; the fixes were not read again by anyone else. Nothing has been played.
+
+## Look at in Play
+Seat after PLAY (0.6 s, the old start spot must not pull the child off again); Ned standing, pointing and laughing in the lift camera; the card while lying on the bench; steps with a slow connection; a rejoin in every step.
+
+## Still open
+| What | Who |
 |---|---|
-| Server puts a player on a given bench and takes them off (at the start, after the growth, after a rejoin) | lifting |
-| Hiding the machine screen (point 4) | lifting |
-| Fight bar with the two faces, POWER BAR card with picture and price | menus |
-| Coin counter away until Ned's win (`HideCoins`), 10 reps on any machine fill the first bar, Ned's 1,000 coins, funnel | money: built |
-| `FirstReps` from `stats.totalReps`; counting the 8 reps against Ned on the server, then money's `liftOff` | onboarding |
-| Ned points and laughs; old lines, arrows, "+EXP" and "x5!" off; the script that runs the steps; saving; daily gift and Favorite window after the shop | onboarding |
+| The new first growth (idea 1) | bodies |
+| SHOP, BODY, ITEMS, MORE one by one: now they all come when the minute is over (menus' `First.Pop` is ready) | onboarding, after the first Play |
 
 ## Order after the publish
 One session at a time in Studio, each with its own switch off: 1. money (10-rep bar), 2. bodies (size 1), 3. lifting, 4. auras, 5. menus, 6. onboarding ties it together at a share of 0 and plays it on a phone and a PC. Before the first patch: run every patch's `dry` on the live text, the fits were made on copies of 24 Dec.
