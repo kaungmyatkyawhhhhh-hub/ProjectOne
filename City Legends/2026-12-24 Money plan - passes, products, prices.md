@@ -4,7 +4,7 @@ What Myanmar City sells for Robux, at which price, and why. The studies behind i
 
 > Owner, 24 Dec 2026: "study about the prices and what can make us generate the most robux. our goal is 1M robux a month. have u done funnels? [...] do microtransactions actually work? if it does, try to implement it in our game since we have like almost 0 microtransactions rn and idk about monetization so you can decide on these after studying about them"
 
-**State (25 Dec):** built, tested in Studio, and **all 14 new products exist on Roblox** (the owner allowed it in Studio: "Yes, allowed"). Players see them after the next publish. The table of ids is in part 11. **Pass prices changed on Roblox on 25 Dec** (owner: "Yes, change prices", just before publishing): 2x Cash 399, Double Pay 199, VIP 249 with its new text, "Spin" is now "5 Spins" (25). Passes, Starter Pack and Garage Space have their own pictures. Until version 2808 or newer is published, the old game still gives 1 spin and the old VIP bonus.
+**State (25 Dec):** built, tested in Studio, and **all 14 new products exist on Roblox** (the owner allowed it in Studio: "Yes, allowed"). Players see them after the next publish. The table of ids is in part 11. **Pass prices changed on Roblox on 25 Dec** (owner: "Yes, change prices", just before publishing): 2x Cash 399, Double Pay 199, VIP 249 with its new text, "Spin" is now "5 Spins" (25). Passes, Starter Pack and Garage Space have their own pictures. Version 2808, which gives the 5 spins and the +20%, was published by the owner the same day.
 
 ![[Game - shop, first page (phone).jpg]]
 

@@ -1,5 +1,12 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
+## Live now (25 Dec 2026)
+- **The owner published version 2808.** Checked inside the live version itself (Open Cloud Luau run on version 2808): 247 of 248 scripts equal the repo (`LamboClusterArt` differs on purpose), save store `CityLegends_v1`, no test leftovers, 5 spins, VIP +20%, shop ids right. All 3 passes and 17 products are for sale at the right prices.
+- **Not seen yet:** nobody has joined since the publish (0 players, 199 visits), so the live game has not been played.
+- **Still wrong on the live page:** the icon and thumbnail are Roblox's grey defaults, the description is empty, private servers are off, rating "Minimal, 16+".
+- **Still wrong in the live game:** ChatVersion is LegacyChatService (covers the left buttons on phones). Needs the owner's click, then a second publish.
+- Icon, thumbnails and description can be set by API: image upload, then PATCH `/assets/v1/assets/<place id>?updateMask=icon` / `previews` (guide: Roblox docs "Manage experience icons and thumbnails"). Public, so only after the owner's yes.
+
 ## Done
 - Every script in Studio equals the repo: 247 of 248 (25 Dec, `tools/repo_vs_studio.py` + `.luau`; the four changed after that were compared one by one). The one difference, `LamboClusterArt`, is on purpose.
 - Second copy of `SVJClusterArt` removed.
@@ -20,7 +27,7 @@
 - Compare every script once more, by checksum.
 - Store name `CityLegends_v1`, every test switch and false shop id off, `_PlayKit` out ([[2026-12-24 How to test in Studio]]).
 - `ServerStorage.Billboards_old21Nov` stays: 60 small pieces on the server only, players never load them.
-- ~~Change the three pass prices, the VIP text and "5 Spins" on Roblox~~ done 25 Dec, read back right. **Publish soon after:** the old live game still gives 1 spin for "5 Spins".
+- ~~Change the three pass prices, the VIP text and "5 Spins" on Roblox~~ done 25 Dec, read back right. The game that gives 5 spins (2808) is live too.
 
 ## Still to test in Studio
 - A gamepad in the menu. Reduced Motion.
@@ -35,7 +42,7 @@
 - create.roblox.com -> Creations -> City Legends -> Configure -> name "Myanmar City" -> Save. (The name can't be changed from here.)
 - **Shop:** the 8 clicks in [[2026-12-24 Money plan - passes, products, prices]], part 9 (first: accept Managed Pricing once, send the questionnaire again with paid random items = yes).
 - **Chat:** Studio > Explorer > TextChatService > Properties > ChatVersion > TextChatService, then save. The old chat lies over the left buttons.
-- Publish.
+- ~~Publish.~~ done 25 Dec (version 2808). Once more after the chat click.
 
 ## For the owner to know or decide
 - Cars from crates sell for 30%, and 70% of Basic crates give the same car (only one Common car).
