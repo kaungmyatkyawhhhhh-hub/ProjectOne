@@ -6,13 +6,15 @@
 SHORT (3 min at most) = after every job. FULL (12 min at most) = before a publish.
 What happens: the place is looked at as it is (store name, leftovers), then switched to a save store of its own. A new player joins, picks
 a car, plays the first drive to the delivery, buys with a test receipt, opens and closes every screen with its own buttons, and the save is
-written, let go and loaded again as for a leave and a join. FULL goes on with two more visits: a real second join (the save, crates, robbery,
-arrest, jail) and one as a weak phone in Burmese (every screen again). At the end every changed script is put back and compared.
+written, let go and loaded again as for a leave and a join. FULL goes on with three more visits: a real second join (the save, crates, the
+chauffeur, robbery, arrest, jail), one as a weak phone in Burmese, one on a PC with the turning glass windows (every screen again in both).
+At the end every changed script is put back and compared.
 One start and stop of a Play costs 58 s on this PC (the map is big): that is why SHORT has one visit.
 A press is real as far as the button's own code: for the run every `.Activated:Connect(` listens to the attribute CityTap instead (a
 script can't make a real click). A button that is hidden, off the screen or under something else is NOT pressed: that is a fault.
 A FAIL you did not expect: read the measured value first, then correct the game, or, if a player would see no fault, KNOWN / the limit here.
-If a run was cut off (Studio closed, Play stopped by hand): the next Go() puts everything back first; or call Off().
+If a run was cut off (Studio closed): Go(f.Parent, "SHORT", { force = true }) puts everything back first; or call Off(). A second Go() while
+one is running is refused: it would put the live store back under the running one.
 Proof that it catches faults: Plants.luau, Go(f.Parent, "SHORT", { plant = "six" }). ]]
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -86,7 +88,7 @@ end
 Check.scripts = scripts
 local function find(name: string)
 	for _, e in scripts() do if e.name == name then return e.s end end
-	error("no script " .. name)
+	return nil
 end
 local function say(what: string, text: string) print("[CityCheck] " .. what .. " " .. text) end
 local function sayRow(row) say("ROW", HttpService:JSONEncode(row)) end
@@ -117,14 +119,18 @@ function Check.place(b)
 	end
 end
 
+local function ck(text: string): (number, number)
+	local s, h = string.gsub(text, "\r\n", "\n"), 0
+	for k = 1, #s, 64 do
+		for _, c in { string.byte(s, k, k + 63) } do h = (h * 31 + c) % 2147483647 end
+	end
+	return #s, h
+end
 local function sums()
 	local line = {}
 	for i, e in scripts() do
-		local s, h = string.gsub(e.s.Source, "\r\n", "\n"), 0
-		for k = 1, #s, 64 do
-			for _, c in { string.byte(s, k, k + 63) } do h = (h * 31 + c) % 2147483647 end
-		end
-		table.insert(line, e.name .. " " .. #s .. " " .. h)
+		local n, h = ck(e.s.Source)
+		table.insert(line, e.name .. " " .. n .. " " .. h)
 		if #line == 12 then say("SUMS", table.concat(line, ";")) line = {} end
 		if i % 20 == 0 then task.wait() end
 	end
@@ -132,39 +138,47 @@ local function sums()
 end
 
 -- a script's first text is kept in the place (not only in memory: a crash must not lose it)
-local function keep(e)
+local function keep(e): Instance
 	local f = SS:FindFirstChild(KEEP) or Instance.new("Folder")
 	f.Name = KEEP
 	f.Parent = SS
-	for _, c in f:GetChildren() do if c:GetAttribute("Path") == e.name then return end end
+	for _, c in f:GetChildren() do if c:GetAttribute("Path") == e.name then return c end end
 	local c = Instance.new("ModuleScript")
 	c.Name = string.gsub(e.name, "/", ".")
 	c:SetAttribute("Path", e.name)
 	c.Source = e.s.Source
 	c.Parent = f
+	return c
 end
 local function swap(e, old: string, new: string): number
 	local parts = string.split(e.s.Source, old)
 	if #parts < 2 then return 0 end
-	keep(e)
+	local c = keep(e)
 	e.s.Source = table.concat(parts, new)
+	c:SetAttribute("Test", select(2, ck(e.s.Source)))
 	return #parts - 1
 end
 
--- everything as it was. Returns how many scripts were put back
-function Check.Off(): number
-	local f, back = SS:FindFirstChild(KEEP), 0
+-- everything as it was: how many scripts were put back, and which were left alone because someone else changed them meanwhile
+function Check.Off(): (number, { string })
+	local f, back, left = SS:FindFirstChild(KEEP), 0, {}
 	for _, c in f and f:GetChildren() or {} do
 		local s = find(c:GetAttribute("Path"))
-		if s.Source ~= c.Source then s.Source = c.Source back += 1 end
-		assert(s.Source == c.Source, "could not put back " .. c.Name)
+		if not s then table.insert(left, c:GetAttribute("Path") .. " is gone")
+		elseif s.Source ~= c.Source then
+			if select(2, ck(s.Source)) == c:GetAttribute("Test") then
+				s.Source = c.Source
+				assert(s.Source == c.Source, "could not put back " .. c.Name)
+				back += 1
+			else table.insert(left, c:GetAttribute("Path") .. " was changed by someone during the check: left as it is") end
+		end
 	end
 	for _, o in { f or false, RS:FindFirstChild(WIRE) or false, RS:FindFirstChild("_CityCheck") or false, RS:FindFirstChild("_PlayKit") or false,
 		SSS:FindFirstChild("_CityCheckServer") or false, SP.StarterPlayerScripts:FindFirstChild("_CityCheckClient") or false } do
 		if o then o:Destroy() end
 	end
 	for _, k in { "FlatUi", "PreviewPhone", "TestLowEnd", "PreviewRain", "TestCop", "CityGo" } do workspace:SetAttribute(k, nil) end
-	return back
+	return back, left
 end
 
 -- kit: the folder this module came in (CityCheck, PlayKit, Plants). opts.plant = a list of Plants.luau, or one plant's name
@@ -172,6 +186,10 @@ function Check.Go(kit: Folder, mode: string, opts: any): string
 	opts = opts or {}
 	assert(Check.LIMIT[mode], "SHORT or FULL")
 	assert(game:GetService("RunService"):IsEdit(), "stop the Play first")
+	local going = SS:FindFirstChild(KEEP)
+	if going and os.time() < (going:GetAttribute("Until") or 0) and not opts.force then
+		return "NOT started: a check is still going (or was cut off: then { force = true })"
+	end
 	local id = os.time()
 	task.spawn(function()
 		say("BEGIN", id .. " " .. mode .. " v" .. Check.VERSION .. (if opts.plant then " planted=" .. tostring(opts.plant) else ""))
@@ -211,9 +229,11 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 	sums()
 
 	-- test mode
-	local all = scripts()
+	local all, store = scripts(), "CityLegends_check_" .. id
 	for _, e in all do
-		if e.name == "server/PlayerData" then assert(swap(e, STORE_LINE, 'PlayerData.storeName = "CityLegends_check_' .. id .. '"') == 1, "no store line in PlayerData") end
+		-- (only in Studio: published by accident, the game would still use the real saves)
+		if e.name == "server/PlayerData" then assert(swap(e, STORE_LINE, 'PlayerData.storeName = if game:GetService("RunService"):IsStudio() then "' .. store .. '" else "' .. LIVE .. '"') == 1, "no store line in PlayerData") end
+		if e.name == "server/Challenges" then assert(swap(e, '"CL_', '"CLtest_') > 0, "no leaderboard names in Challenges") end
 		if e.name == "shared/Config" then assert(swap(e, "StudioUnlockAll = true", "StudioUnlockAll = false") == 1, "no StudioUnlockAll in Config") end
 	end
 	for _, p in plants do
@@ -224,6 +244,7 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 		end
 	end
 	for _, e in all do if string.sub(e.name, 1, 7) == "client/" then swap(e, OLD_TAP, NEW_TAP) end end
+	SS[KEEP]:SetAttribute("Until", os.time() + Check.LIMIT[mode] + 150)
 	workspace:SetAttribute("FlatUi", true)
 	workspace:SetAttribute("PreviewPhone", true)
 	workspace:SetAttribute("PreviewRain", false)
@@ -248,6 +269,7 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 	local function play(n: number, args: any): any
 		args.city, args.run, args.mode, args.only, args.hold = true, n, mode, opts.only, opts.hold
 		args.limit = if opts.hold then opts.hold else math.max(20, (if mode == "SHORT" then 160 else Check.LIMIT.FULL - 20) - (os.clock() - started))
+		assert(string.find(SSS.Server.PlayerData.Source, store, 1, true), "the test store is gone from PlayerData: no Play on the real saves")
 		local got, ok, err = nil, false, nil
 		for _ = 1, 10 do
 			ok, err = pcall(function() got = STS:ExecutePlayModeAsync(args) end)
@@ -264,13 +286,17 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number)
 	end
 	local first = play(1, {})
 	if first and mode == "FULL" then
-		play(2, { want = first.want })
+		local second = play(2, { want = first.want })
 		workspace:SetAttribute("TestLowEnd", true)
-		play(3, { want = first.want })
+		play(3, { want = second and second.want })
+		for _, k in { "TestLowEnd", "FlatUi", "PreviewPhone" } do workspace:SetAttribute(k, nil) end
+		play(4, {})
 	end
 
 	sayRow(Check.block("put back", 40, function(b)
-		b.note(Check.Off() .. " scripts")
+		local back, left = Check.Off()
+		b.note(back .. " scripts")
+		for _, l in left do b.fail(l) end
 		local n = 0
 		for _, e in scripts() do
 			n += 1
@@ -358,9 +384,26 @@ function Check.Server()
 	local PlayerData = require(SSS.Server.PlayerData) :: any
 	local function data() return PlayerData.get(player) end
 	local function list(set) local o = {} for k, v in set do if v then table.insert(o, tostring(k)) end end table.sort(o) return table.concat(o, ",") end
-	local function snapshot()
-		local d = data()
-		return { cash = d.Cash, level = d.Level, xp = d.XP, owned = list(d.Owned), selected = d.Selected, claimed = d.Claimed == true, lang = tostring(d.Settings.Lang), receipts = #(d.Rewards.Receipts or {}), guide = tostring(d.Activities.guide), houses = list(d.Houses), carxp = HttpService:JSONEncode(d.CarXP or {}) }
+	-- everything in the save, flat: { ["Settings.Lang"] = "en", ... }
+	local MOVES = { LastSeen = true, Away = true, IsNew = true, Loaded = true, DriveSeconds = true, FreeFill = true, FreeService = true }
+	local function snapshot(): { [string]: string }
+		local o = {}
+		local function walk(path: string, v: any)
+			if type(v) == "table" then for k, x in v do walk(path .. "." .. tostring(k), x) end
+			elseif type(v) == "number" then o[path] = string.format("%.6g", v)
+			elseif type(v) == "string" or type(v) == "boolean" then o[path] = tostring(v) end
+		end
+		for k, v in data() do if not MOVES[k] then walk(k, v) end end
+		return o
+	end
+	-- one of everything a player can own, so that a lost field shows (this store is thrown away)
+	local function fill()
+		local d, Cars, Config = data(), require(RS.Shared.Cars) :: any, require(RS.Shared.Config) :: any
+		local id = nil
+		for _, c in Cars.List do if not d.Owned[c.Id] then id = c.Id break end end
+		d.Owned[id], d.CarLevels[id], d.CarXP[id], d.CarCP[id] = true, 3, 20, 2
+		d.Penthouses[Config.Towers.List[1].id] = true
+		for _, k in { "Customs", "Crates", "Plates", "Market", "Luxe" } do d[k].CityCheck = { n = 7 } end
 	end
 	-- "text\n" lines the client found wrong
 	local function take(b, faults: any) for _, f in faults or {} do b.fail(f) end end
@@ -381,9 +424,12 @@ function Check.Server()
 	if not player or not data() then return finish() end
 
 	local function compare(b, was)
-		local got = snapshot()
-		for k, v in was do b.want(got[k] == v, string.format("%s was %s, after the rejoin %s", k, tostring(v), tostring(got[k]))) end
-		b.note(string.format("$%d, level %d, %s came back", got.cash, got.level, got.owned))
+		local got, n = snapshot(), 0
+		for k, v in was do n += 1 b.want(got[k] == v, string.format("%s was %s, after the rejoin %s", k, v, tostring(got[k]))) end
+		for k, v in got do b.want(was[k] ~= nil, string.format("%s was not there, after the rejoin %s", k, v)) end
+		b.want(n > 30, "only " .. n .. " values in the save: nothing to compare")
+		local d = data()
+		b.note(string.format("%d values, $%d, level %d", n, d.Cash, d.Level))
 	end
 	local function screens(b)
 		local r = ask(b.limit - 3, "screens", args.run == 3)
@@ -394,7 +440,12 @@ function Check.Server()
 	end
 	if args.run == 1 then
 		block("first drive", 100, function(b)
-			local before = data().Cash
+			-- (what the delivery itself pays: level-ups and goals pay too, at the same moment)
+			local paid, addCash = 0, PlayerData.addCash
+			PlayerData.addCash = function(p, n, ...)
+				if n > 0 and string.find(debug.info(2, "s"), "Activities", 1, true) then paid += n end
+				return addCash(p, n, ...)
+			end
 			b.at = "language and first car"
 			local r = ask(45, "newPlayer", "en")
 			b.want(data().Claimed ~= false and next(data().Owned), "the first car is not in the save")
@@ -403,7 +454,7 @@ function Check.Server()
 			b.at = "driving"
 			r = ask(60, "firstDrive")
 			b.want(r.guide, string.format("no first delivery after %d s of GAS (stopped at step %s, %d mph)", r.secs, tostring(r.step), r.mph or 0))
-			local paid = data().Cash - before
+			PlayerData.addCash = addCash
 			b.want(paid > 0, "the first delivery paid nothing")
 			b.want((tonumber(data().Activities.guide) or 0) >= 4, "the save says the first drive is not over (step " .. tostring(data().Activities.guide) .. ")")
 			b.note(string.format("delivered in %d s, paid $%d", r.secs, paid))
@@ -434,21 +485,19 @@ function Check.Server()
 		end)
 		block("screens", 75, screens)
 		if args.mode == "SHORT" then block("save", 25, function(b)
+			fill()
 			local was = snapshot()
 			PlayerData.release(player)
 			b.want(data() == nil, "the save was not let go")
 			b.want(PlayerData.load(player) and data() and data().Loaded, "the save did not load again")
 			compare(b, was)
 		end) end
-		now = "leaving"
-		want = snapshot()
-	elseif args.run == 2 then
-		block("save 2", 10, function(b)
-			compare(b, args.want or { nothing = "?" })
-		end)
+		if args.mode == "FULL" then fill() end
+	elseif args.want then
+		block("save " .. args.run, 10, function(b) compare(b, args.want) end)
 	end
 	if args.run >= 2 then
-		block(if args.run == 3 then "weak phone" else "drive", 45, function(b)
+		block(if args.run == 2 then "drive" elseif args.run == 3 then "weak phone" else "pc", 45, function(b)
 			local r = ask(40, "drive")
 			b.want(r.secs, "no driving screen after DRIVE: " .. tostring(r.why))
 			b.note(string.format("on the road %.0f s after DRIVE", r.secs or 0))
@@ -456,8 +505,10 @@ function Check.Server()
 			take(b, r.faults)
 		end)
 		if args.run == 2 then Check.Full(block, ask, data, player, waitFor) end
-		if args.run == 3 then block("screens my", 110, screens) end
+		if args.run >= 3 then block(if args.run == 3 then "screens my" else "screens pc", 110, screens) end
 	end
+	now = "leaving"
+	if data() then want = snapshot() end
 	finish()
 end
 
@@ -477,6 +528,12 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.want(#data().Crates.Pending == had + 1, "no car waits at the airport after the crate")
 		b.want(data().Crates.Unseen == nil, "the crate still counts as not seen: it would open again")
 		b.note("1 Basic crate, " .. tostring(r.car))
+	end)
+	block("chauffeur", 30, function(b)
+		ask(12, "onFoot")
+		for _, f in ask(16, "chauffeur") do b.fail(f) end
+		b.row.checks = 1
+		b.note("opens and closes on foot")
 	end)
 	block("robbery", 75, function(b)
 		local atms = workspace:WaitForChild("StreetAtms", 5)
@@ -572,27 +629,29 @@ function Check.Client()
 	local function blocked(b: GuiButton): string?
 		local c = b.AbsolutePosition + b.AbsoluteSize / 2
 		local host = b:FindFirstAncestorOfClass("ScreenGui")
+		if not host then return nil end -- (on the turning glass: Roblox can't say what lies there)
 		local phone = host and host:FindFirstChild("PhonePreview")
 		local p, s = Vector2.new(0, -inset.Y), workspace.CurrentCamera.ViewportSize
 		if phone and b:IsDescendantOf(phone) then p, s = phone.AbsolutePosition, phone.AbsoluteSize end
 		if c.X < p.X or c.Y < p.Y or c.X > p.X + s.X or c.Y > p.Y + s.Y then return "it is off the screen" end
 		for _, o in gui:GetGuiObjectsAtPosition(c.X, c.Y) do
 			if o == b or o:IsDescendantOf(b) then return nil end
-			if o:IsA("GuiButton") and o.Active and not b:IsDescendantOf(o) then return "it lies under " .. o.Name end
+			if o.Active and not b:IsDescendantOf(o) then return "it lies under " .. o.Name end
 		end
-		return nil
+		return "a finger can't reach it (cut off by its frame)"
 	end
 	local function press(words: string, limit: number?): (string?, Instance?)
-		local best = nil
+		local best, last = nil, nil
 		waitFor(limit or 3, function()
 			K.phone()
 			best = nil
 			for _, b in buttons() do
 				if says(b, words) and (not best or b.Name == words or b.AbsoluteSize.X * b.AbsoluteSize.Y < best.AbsoluteSize.X * best.AbsoluteSize.Y) then best = b end
 			end
-			return best ~= nil and blocked(best) == nil
+			if best then last = blocked(best) end
+			return best ~= nil and last == nil
 		end)
-		if not best then return "no button " .. words, nil end
+		if not best then return "no button " .. words .. (if last then " (it was there: " .. last .. ")" else ""), nil end
 		local why = blocked(best)
 		if why then return words .. ": " .. why, best end
 		best:SetAttribute("CityTap", os.clock())
@@ -631,7 +690,7 @@ function Check.Client()
 	end
 	local Menu = nil
 	local function reads(words: string): boolean
-		for _, d in gui:GetDescendants() do if d:IsA("TextLabel") and d.Text == words and K.shown(d) then return true end end
+		for _, d in gui:GetDescendants() do if d:IsA("TextLabel") and string.find(d.Text .. "|" .. tostring(d:GetAttribute("En")), words, 1, true) and K.shown(d) then return true end end
 		return false
 	end
 	local function closes()
@@ -756,7 +815,8 @@ function Check.Client()
 			player:SetAttribute("TestLang", "my")
 			task.wait(1.5)
 		end
-		local always = wrong() -- (what the driving screen itself has wrong is told once, in its own row)
+		local always = wrong() -- (what the driving screen itself has wrong is told once: in its own row, in Burmese here)
+		if burmese then for line in always do table.insert(faults, "driving screen: " .. line) end end
 		for _, s in Check.SCREENS do
 			n += 1
 			local bad, told = nil, false
@@ -802,6 +862,18 @@ function Check.Client()
 		task.wait(1)
 		local stuck = shut()
 		return if stuck then { "after it: " .. stuck } else {}
+	end
+	function do_.chauffeur()
+		local o = {}
+		for _, w in { "MenuButton", "More", "Chauffeur" } do
+			local why = press(w, 4)
+			if why then return { why } end
+			task.wait(0.3)
+		end
+		if not waitFor(3, function() return closes() > 0 end) then table.insert(o, "nothing opens after Chauffeur") end
+		local stuck = shut()
+		if stuck then table.insert(o, stuck) end
+		return o
 	end
 	function do_.onFoot()
 		if mod("Driving").isDriving() then mod("OnFoot").getOut() end

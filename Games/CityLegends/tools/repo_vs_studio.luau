@@ -1,4 +1,5 @@
 -- (Edit, execute_luau) every game script with its size and checksum, for tools/repo_vs_studio.py
+assert(not game.ServerStorage:FindFirstChild("_CityKeep"), "a one-button check is going or was cut off: its test texts are in the scripts (tools/one_check)")
 local function ck(s) local h = 0 for i = 1, #s do h = (h * 31 + string.byte(s, i)) % 2147483647 end return h end
 local o = {}
 for side, r in { client = game.StarterPlayer.StarterPlayerScripts.Client, server = game.ServerScriptService.Server, shared = game.ReplicatedStorage.Shared } do

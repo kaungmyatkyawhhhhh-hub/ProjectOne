@@ -57,7 +57,7 @@ def names():
     if "names" in sys.argv:
         open(f, "w", encoding="utf-8", newline="\n").write("\n".join(sorted(seen)) + "\n")
     known = set(open(f, encoding="utf-8").read().splitlines()) if os.path.exists(f) else set()
-    new = sorted(seen - known)
+    new = sorted(seen - known) + ["undeclared.py stopped: " + (o.strip().splitlines() or ["?"])[-1] for o in outs if "undeclared names:" not in o]
     return {"name": "names", "status": "FAIL" if new else "PASS", "note": "" if new else "%d scripts, no undeclared name" % len(files), "fails": new, "secs": round(time.time() - t0)}
 
 
@@ -114,7 +114,7 @@ def follow():
                     if what == "END" and text.strip() == run_id:
                         return
         time.sleep(0.4)
-    yield "LATE", "no BEGIN in Studio's log: was the execute_luau call sent?" if not run_id else "Studio gave no END in time. Stop the Play, then run CityCheck.Off() in Edit"
+    yield "LATE", "no BEGIN in Studio's log: was the execute_luau call sent?" if not run_id else "Studio gave no END in time. Stop the Play, then start it with { force = true }"
 
 
 def table(head, rows, secs, limit):
