@@ -186,7 +186,7 @@ function M.report(): string
 	return "KabaAyeGold: now\n" .. table.concat(out, "\n")
 end
 
-local RUN = "kaba" -- "kaba" | "all" | "undo" | "report"
+local RUN = "all" -- "kaba" | "all" | "undo" | "report"
 local said = M[RUN]()
 print(said)
 return said

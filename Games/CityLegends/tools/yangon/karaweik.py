@@ -834,23 +834,23 @@ def bird():
                 th = pi + (a + turn if ang else math.asin(max(-.98, min(.98, a / float(interp(BODY, z)[2])))))
                 g.append(o + body_pt(z, th) + body_n(z, th) * lift)
             G.append(g)
-            V.append([(L[k] / 9, sv("gold", (.95, .15, .75, .2, .8, .15, .6)[r])) for k in range(n + 1)])
+            V.append([(L[k] / 9, sv("gold", (.95, .15, .75, .2, .8, .15, .7, .2)[r])) for k in range(n + 1)])
         P, U = grid_tris(G, V)
         c = np.mean(G[-1][:-1], 0) + 0
         cz, ca = mid[1], (mid[0] + turn if ang else 0.0)
         c = o + body_pt(cz, pi + ca) + body_n(cz, pi + ca) * rings[-1][1]
         for k in range(n):
             P += [G[-1][k], G[-1][k + 1], c]
-            U += [V[-1][k], V[-1][k + 1], (V[-1][k][0], sv("gold", .3))]
+            U += [((g[1] - C) / 9 + .3, sv("gold", .5 + .12 * (g[2] - cz))) for g in (G[-1][k], G[-1][k + 1], c)]
         K.add("Birds", P, U, 24, out=body_n(cz, pi + ca), both=both, whole=True)
     leaf([(0, 4.69), (.5, 4.84), (.88, 5.35), (1.18, 6.2), (1.42, 6.95), (2.0, 7.5), (1.36, 7.6), (1.0, 7.95), (.95, 8.6), (.6, 9.2), (0, 9.2)], (0, 8.0),
-         [(1.035, -.12), (.985, .24), (.89, .20), (.85, .40), (.68, .34), (.62, .52)])
+         [(1.03, -.12), (.985, .15), (.88, .10), (.85, .24), (.64, .17), (.60, .32), (.34, .24), (.30, .38)])
     leaf([(0, 8.31), (.45, 8.58), (.75, 8.86), (1.12, 8.95), (1.52, 9.38), (1.3, 9.78), (.9, 9.9), (.5, 10.15), (0, 10.15)], (0, 9.55),
-         [(1.04, -.10), (.98, .44), (.76, .38), (.70, .60)])
-    leaf([(0, 9.82), (.45, 10.02), (.95, 10.0), (1.05, 10.32), (.55, 10.55), (0, 10.95)], (0, 10.4), [(1.05, -.10), (.97, .46), (.6, .56)])
+         [(1.03, -.10), (.98, .36), (.76, .30), (.70, .46), (.42, .38), (.36, .54)])
+    leaf([(0, 9.82), (.45, 10.02), (.95, 10.0), (1.05, 10.32), (.55, 10.55), (0, 10.95)], (0, 10.4), [(1.05, -.10), (.97, .36), (.6, .46)])
     for sg in (1, -1):                              # the mantle that falls from the neck over the shoulder
         leaf([(sg * a, z) for a, z in ((1.25, 5.95), (1.04, 6.45), (.92, 7.4), (.86, 8.6), (.74, 10.1), (1.1, 10.5), (1.62, 9.9), (1.72, 8.5), (1.64, 7.2), (1.45, 6.3))], (sg * 1.28, 8.2),
-             [(1.03, -.12), (.985, .20), (.80, .16), (.76, .30)], ang=True, both_sides=False)
+             [(1.02, -.12), (.985, .11), (.84, .08), (.81, .18), (.50, .13), (.46, .24)], ang=True, both_sides=False)
 
     # five layered neck collars, open to the front, their points standing off at the back (north photo)
     nn = 18
@@ -872,9 +872,11 @@ def bird():
             fl = max(tx - reach, .2) * w ** 1.6 + .26 * w + .05
             mid = (base * .45 + body_pt(zr, th) * .55) + dirv * fl * .42
             rim = body_pt(zr, th) + dirv * fl
+            if k in (0, nn):                         # the two front ends sink into the neck
+                mid = rim = low = base
             G[0].append(o + base - dirv * .10)
-            G[1].append(o + mid)
-            G[2].append(o + rim)
+            G[1].append(o + mid - dirv * (.12 if k in (0, nn) else 0))
+            G[2].append(o + rim - dirv * (.12 if k in (0, nn) else 0))
             G[3].append(o + low - dirv * .12)
             u = k / nn * .82
             for j, f in enumerate((.04, .5, .97, .3)):
@@ -919,14 +921,15 @@ def bird():
     K.grid("Birds", G, V, SOFT, vol=True, both=both, extra=ex)
 
     # the beak: a broad flat duck bill, upper and lower half with a dark mouth line between; a lifted tip
-    def bill(tab, nb, zs, name):
+    def bill(tab, nb, droop, name):
         G, V = [], []
         for i, (x, zb, zt, w, pw) in enumerate(tab):
             g = []
             for k in range(nb + 1):
                 a = 2 * pi * k / nb
                 ca, sa = math.cos(a), math.sin(a)
-                g.append(o + np.array([x, w * math.copysign(abs(sa) ** pw, sa), (zb + zt) / 2 + (zt - zb) / 2 * math.copysign(abs(ca) ** .9, ca)]))
+                g.append(o + np.array([x, w * math.copysign(abs(sa) ** pw, sa), (zb + zt) / 2 + (zt - zb) / 2 * math.copysign(abs(ca) ** .9, ca)
+                                       - droop * (1 - .8 * i / (len(tab) - 1)) * abs(sa) ** 4]))
             G.append(g)
             V.append([(i * .035, sv(name, .15 + .7 * abs(2 * k / nb - 1))) for k in range(nb + 1)])
         ex = ([], [])
@@ -936,10 +939,10 @@ def bird():
                 ex[1].extend([vv[k + 1], vv[k], vv[k]])
         K.grid("Birds", G, V, SOFT, vol=True, both=both, extra=ex)
     bill([(-35.9, 13.18, 14.30, 1.22, .8), (-36.6, 13.10, 14.10, 1.20, .8), (-37.2, 13.10, 13.83, 1.06, .75), (-37.8, 13.16, 13.68, .90, .7), (-38.3, 13.24, 13.62, .72, .65),
-          (-38.62, 13.33, 13.60, .46, .6)], 12, 0, "gold")
-    bill([(-35.7, 12.52, 13.02, 1.14, .8), (-36.5, 12.66, 12.99, 1.04, .8), (-37.2, 12.82, 13.02, .88, .75), (-37.9, 12.98, 13.10, .68, .7), (-38.25, 13.08, 13.16, .48, .65)], 10, 0, "gold")
+          (-38.62, 13.33, 13.60, .46, .6)], 12, .20, "gold")
+    bill([(-35.6, 12.45, 13.12, 1.20, .8), (-36.5, 12.66, 13.05, 1.10, .8), (-37.2, 12.84, 13.05, .95, .75), (-37.9, 13.00, 13.11, .75, .7), (-38.3, 13.12, 13.19, .54, .65)], 10, .20, "gold")
     # mouth: a dark core between the two halves, and a dark line running back into the cheek
-    bill([(-35.8, 12.86, 13.30, 1.02, .8), (-37.0, 12.95, 13.20, .90, .8), (-38.0, 13.05, 13.26, .60, .7)], 8, 0, "column")
+    bill([(-35.8, 13.0, 13.26, 1.12, .8), (-37.0, 13.0, 13.16, .94, .8), (-38.1, 13.1, 13.24, .60, .7)], 8, .20, "column")
     PB, UB, sm = K.t["Birds"][-1]
     for q in (-1, -2):
         P_, U_, s_ = K.t["Birds"][q]
@@ -969,7 +972,7 @@ def bird():
             md = md + np.array([0, sg_ * .07 * q, .05 + (0 if q > .2 else -.02)])
             md[2] = max(md[2], s_[2]) if q < .55 else md[2]
             md[1] = sg_ * max(abs(md[1]), abs(s_[1])) if q > .3 else md[1]
-            un = np.array([r[0] - .42 + .2 * q, r[1] * .84, r[2] - .42 + .15 * q])
+            un = skull(min(r[0] - .08, -30.55), sg_ * q * fa, -.08)
             for j, (p, v) in enumerate(((f, .05), (md, .5), (r, .90), (un, .3))):
                 rows[j].append(o + p)
                 uv[j].append((k / m * .30, sv("petal" if j < 3 else "gold", v)))
@@ -1265,8 +1268,8 @@ def halls():
         else:
             bays(H, (a, C + wo), (b, C + wo), Z0, z1, 1, (0, 1), k, both)
             k += 2 if k % 6 != 4 else 3
-    bays(H, (X0, C + wi), (-11.0, C + wi), Z0, z1, 2, (0, -1), 1, both)
-    bays(H, (17.0, C + wi), (X1, C + wi), Z0, z1, 2, (0, -1), 3, both)
+    bays(H, (X0, C + wi), (-10.5, C + wi), Z0, z1, 2, (0, -1), 1, both)
+    bays(H, (16.2, C + wi), (X1, C + wi), Z0, z1, 2, (0, -1), 3, both)
     for x, sx, xe in ((X0, -1, -22.4), (X1, 1, 28.6)):
         for a, b in ((wi, -3.25), (3.25, wo)):
             bays(H, (x, C + a), (x, C + b), Z0, z1, 1, (sx, 0), 2, both)
@@ -1376,6 +1379,9 @@ def gable_roof(piece, x0, x1, yc, half, zb, zr, yw, both, um=10.0, sides=(1, -1)
         V = [[((x0 + (x1 - x0) * i / n) / um, sv("roof", .01 + .98 * v)) for i in range(n + 1)] for y, z, v in prof]
         K.grid(piece, G, V, HARD, out=(0, sg * .5, 1), both=both)
         eave(piece, x0, x1, yc + sg * half, sg, zb, h, yc + sg * yw, both, d=d)
+    for x, w in ((x0, 1.75), (x1, -1.75)):           # the ceiling under the overhang
+        if half < 3.6:
+            K.quad(piece, (x, yc - yw, zb), (x + w, yc - yw, zb), (x + w, yc + yw, zb), (x, yc + yw, zb), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
     # ridge: a low gold board with points
     box(piece, x0, x1, yc - .11, yc + .11, zr - .12, zr + .20, "gold", faces="yYZ", both=both)
     teeth(piece, (x0, yc, zr + .16), (x1, yc, zr + .16), .42, d, .14, both)
@@ -1440,6 +1446,8 @@ def roofs():
             K.quad(R, (x + sx * .02, C + sg * 3.2, 11.0), (xe + sx * .25, C + sg * 3.2, 11.0), (xe + sx * .25, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
                    [(0, sv("roof", 0)), (.25, sv("roof", 0)), (.25, sv("roof", 1)), (0, sv("roof", 1))], (0, sg * .5, 1), both)
             K.quad(R, (x + sx * .02, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (x + sx * .02, C + sg * 5.2, 9.05), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
+            K.add(R, [(xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (xe + sx * .25, C + sg * 3.2, 11.0)],
+                  [pic("dark", .5, .5)] * 6, HARD, (sx, 0, 0), both=both)
             K.quad(R, (x + sx * .02, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
                    [(0, sv("fascia", 1)), (.25, sv("fascia", 1)), (.25, sv("fascia", 0)), (0, sv("fascia", 0))], (0, sg, 0), both)
     for x in (14.07, 2.94, -8.33):
@@ -1775,6 +1783,42 @@ def b_ao(rays=48, far=7.0):
     np.savez(os.path.join(WORK, "ao.npz"), **out)
 
 
+def b_open(n=260, rays=1500):
+    """looks from many places outside (lake, shore, deck, air) and lists where the back of a face is the first thing seen."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    D = b_load()
+    A = np.concatenate([D[p][0] for p in PIECES])
+    own = np.concatenate([np.full(len(D[p][0]), i) for i, p in enumerate(PIECES)])
+    fn = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
+    ar = np.linalg.norm(fn, axis=1)
+    bvh = BVHTree.FromPolygons([tuple(v) for v in A.reshape(-1, 3)], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(A))])
+    rng = np.random.default_rng(3)
+    eyes = []
+    for i in range(n):
+        a = 2 * math.pi * i / n * 7.1
+        d = (62, 80, 120, 170)[i % 4]
+        eyes.append((3 + d * math.cos(a), d * .8 * math.sin(a), (1.5, 5, 9, 16, 40, 80)[i % 6]))
+    eyes += [(x, s * (C + 7.6), 6.2) for x in (-18, -8, 4, 16, 28) for s in (1, -1)] + [(-13.2, y, 6.1) for y in (-4, 0, 4)] + [(x, 0, 6.2) for x in (19.5, 24, 34, 48)]
+    from collections import Counter
+    hit, bad, seen = 0, Counter(), {}
+    T = A[rng.integers(0, len(A), (len(eyes), rays))].mean(2)
+    for e, tt in zip(eyes, T):
+        o = Vector(e)
+        for t in tt:
+            h = bvh.ray_cast(o, Vector(t) - o)
+            if h[0] is None or h[0][2] < 0:
+                continue
+            hit += 1
+            if (Vector(t) - o).dot(Vector(fn[h[2]])) > 0:
+                c = A[h[2]].mean(0)
+                bad[(PIECES[own[h[2]]], *np.round(c, 1).tolist())] += 1
+                seen.setdefault((PIECES[own[h[2]]], *np.round(c, 1).tolist()), []).append((np.round(e, 2).tolist(), np.round(h[0], 3).tolist()))
+    print("OPEN: %d of %d looks meet a back face (%.3f %%)" % (sum(bad.values()), hit, 100 * sum(bad.values()) / hit))
+    for k, v in bad.most_common(45):
+        print("OPEN", v, k, "from", seen[k][0])
+
+
 def b_scene(day=True):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1947,12 +1991,15 @@ def blender(*args):
     if r.returncode:
         print(r.stdout[-1500:], r.stderr[-3000:])
         raise SystemExit("Blender failed")
+    return "\n".join(l for l in r.stdout.splitlines() if l.startswith("OPEN"))
 
 
 if __name__ == "__main__" and "--" in sys.argv and "blender" in os.path.basename(sys.argv[0]).lower():
     a = sys.argv[sys.argv.index("--") + 1:]
     if a[0] == "ao":
         b_ao()
+    elif a[0] == "open":
+        b_open()
     else:
         b_shots(a[3].split(","), a[1], float(a[2]), json.load(open(a[4])) if len(a) > 4 else None)
 elif __name__ == "__main__" and "--atlas" in sys.argv:
@@ -1961,6 +2008,8 @@ elif __name__ == "__main__" and "--geo" in sys.argv:
     build()
     if "--ao" in sys.argv:
         blender("ao")
+elif __name__ == "__main__" and "--open" in sys.argv:
+    print(blender("open"))
 elif __name__ == "__main__" and "--look" in sys.argv:      # --look folder scale name,name [cams.json]
     i = sys.argv.index("--look")
     blender("shots", *sys.argv[i + 1:])
