@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | body-limbs | code that turns the arms a little on top of the pose knew its own turn only by an exact comparison; a rounding error would wind them 60 degrees into the body (second agent found it) | anything added on top of a pose needs a limit
 - 26 Dec | legends td | a store picture 'won' because kids took a bone flute for a cannon, and a small judge put another far above the live one while a stronger judge called it a tie | ask every judge what the game is, and check a winner with a second judge model before claiming it
 - 26 Dec | onboarding | checks asked 'is the step right?' and passed while the child had dead taps and no arrow; now they ask 'what can the child do next?' | test checks the state, not the player
 - 26 Dec | onboarding | called v5021 ready before I had read the authors' own "please check" lists; half of the new windows was unseen | read the author's check list before the Play, and name what is unseen in the first report
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | drew HUD buttons as dark glass that looked fine big and nearly black at phone size next to Power Lifters; judge buttons small and beside a rival before showing them | judged at the wrong size
 - 24 Dec | gui-modern | called the notch fix done after one notch phone (A06); two iPhones still cut a plate. Test the widest notch too (iPhone 16 Pro) | one sample taken for all sizes
 - 24 Dec | gui-modern | set a ScrollingFrame's CanvasPosition in units under a UIScale; it is in screen pixels, so the row stopped in the wrong place | scaled units vs pixels (also the reps gap, same day: 2nd time)
-- 24 Dec | gui-modern | moved the BLIZZARD chip down by a fixed 24 px: right on one phone, over the lifter's hands on a smaller one; now measured from the weight's real end | fixed offset instead of measuring the neighbour
