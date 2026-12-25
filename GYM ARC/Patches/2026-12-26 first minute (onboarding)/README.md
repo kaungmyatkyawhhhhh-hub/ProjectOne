@@ -1,10 +1,10 @@
 ---
 tags: [gymarc, onboarding]
-status: offline, nothing in the game, never seen in Play
+status: in the place since 26 Dec, share 0
 ---
 # First minute: how the parts fit together (onboarding leads)
 
-Owner, 26 Dec: "Yes, build it". Plan: `Progress/2026-12-25 New first minute (design).md`. **v5026 is published. The place stays equal to it, nothing of this goes in, until the owner has done the phone check and the friend check and the coordinator says go.**
+Owner, 26 Dec: "Yes, build it". Plan: `Progress/2026-12-25 New first minute (design).md`. **It is in the place, switched off (`FirstMinute_Share` 0). Owner's steps: `Progress/2026-12-26 Publish sheet, first minute.md`.** A later change = a direct edit in the place and the same edit in these files.
 If this page and a part's own README disagree, this page counts.
 
 | File | What |
@@ -13,10 +13,10 @@ If this page and a part's own README disagree, this page counts.
 | `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
 | `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
 | `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
-| `order_edits.luau` | 18 small edits: the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
+| `order_edits.luau` | 26 small edits, the last 8 from the first Plays (below): the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
 | `all_in_one.luau`, `gen_all.py` | **The way it goes in (26 Dec): all six parts in one go.** `python gen_all.py <folder>` makes the pieces to paste; `shared.FMrun("dry" / "apply" / "undo")`, all or nothing. Also changes the child `Round2` where a script has one |
-| `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. The first 10 edits fit v5027's live text (dry run, 26 Dec); the last two only fit copies (`test_fit.luau`) |
-| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 29 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
+| `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. Not used: `all_in_one.luau` did it |
+| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 30 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
 ## The steps
 | Step | The child | Starts it | Goes on when |
@@ -51,17 +51,23 @@ Walks off: the step stays. Leaves the game: comes back at the same step. **Never
 15. **Accepted:** at share 0 a never-grown player who joins in a server's first 5 s may wait up to 5 s for Configs. Going back to v5026: a child who stopped between Ned and the shop has a step number v5026 doesn't know; the calm tutorial screen stays for them. Share 0 is the better way back.
 13. **A scene waits for the bar:** the server counts a rep when it begins, so GROW and YOU WIN! come when the bar is up (0.8 s at most).
 
-## Checked
-A fresh reader found 10 faults in the first version, the worst: off the bench while Ned is coming, taps dead and no arrow. All fixed, most with a check; the fixes were not read again by anyone else. Nothing has been played.
+## What the first Plays changed (26 Dec)
+| Seen | Now |
+|---|---|
+| The first reps from 12 studs away: the menu's camera was still busy when the child lay down | `near()` in the client: the lift camera comes the moment it can (`LiftView.On`) |
+| Ned's laugh and the race outside a phone's picture | `LiftView.Beside`: the camera stands between the two, back to you at the shop |
+| After STOP the camera kept looking straight down | `LiftView.Before(13, 18)`: a normal walking camera |
+| No face of Ned on the race bar, then bald ones | `First` reads `AnimationConstraint` and `RigidConstraint` (hair). **Live 3D heads, nothing uploaded** |
+| Coins flew to a counter nobody saw (the top bar is away on a machine) | `First.Purse`: our own counter under YOU WIN!, then beside the card |
+| A second green button (TAP TO GROW) under GROW!, the old rep card, the NEW banner over the POWER BAR | away in the first minute; the banner waits 8 s more after it |
+| Gym-goers in front of the camera, one inside the growth, your trainer in it too | they fade for this child only (`NpcLookClient`, `TrainerCameraFade`) |
+| A gym-goer could take the bench beside the child | he doesn't while a child within 12 studs is in the first minute (`GymGoerService`) |
 
-## Look at in Play
-Seat after PLAY (0.6 s, the old start spot must not pull the child off again); Ned standing, pointing and laughing in the lift camera; the card while lying on the bench; steps with a slow connection; a rejoin in every step; tap wildly after GROW!: the new body must be there when the gold goes.
+**Decided:** next to a bench in the shop step both E TRAIN and the card are there: the card closes by itself after two reps, so neither is a trap. Joining again after GROW! was missed: GROW! waits at the start spot.
+
+## Checked in Play (temporary data)
+Whole minute on 568x320, 844x390 and PC, by taps, Space and mouse; joined again at 3 reps, 10 reps, grown, Ned beaten; got off in every step while tapping 14 times a second; 0.35 s delay added to the connection; an old save that never grew (sees today's start), one with 14 growths; sizes at 14, 17 and 21 as in the bodies' table. The check for it: block `newstart` in `GymArcCheck`.
+**Not tested:** a real phone or tablet, a controller, several new children at once, how the voices sound, the split at 50 on real servers.
 
 ## Still open
-| What | Who |
-|---|---|
-| The new first growth is written (`Patches/after Christmas/first growth`), a checker is on it. Switch `FirstGrowth` = for everybody. The gold glow must stay at least 1.9 s before the figure goes | bodies |
-| SHOP, BODY, ITEMS, MORE one by one: now they all come when the minute is over (menus' `First.Pop` is ready) | onboarding, after the first Play |
-
-## Order after the publish
-One session at a time in Studio, each with its own switch off: 1. money (10-rep bar), 2. bodies (size 1), 3. lifting, 4. auras, 5. menus, 6. onboarding ties it together at a share of 0 and plays it on a phone and a PC. Before the first patch: run every patch's `dry` on the live text, the fits were made on copies of 24 Dec.
+SHOP, BODY, ITEMS, MORE one by one: now they all come when the minute is over (menus' `First.Pop` is ready). After the test.
