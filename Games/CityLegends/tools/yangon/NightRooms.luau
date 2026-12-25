@@ -113,7 +113,7 @@ for _, g in panes do
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			p.Material = Enum.Material.Neon
 			p.Transparency = 1
-			p.Color = if hash < 0.21 then Color3.fromRGB(146, 118, 76) else Color3.fromRGB(128, 128, 120)
+			p.Color = if hash < 0.21 then Color3.fromRGB(138, 118, 88) else Color3.fromRGB(128, 128, 120)
 			p.Size = Vector3.new(a1 - a0, b1 - b0, 0.05)
 			p.CFrame = CFrame.lookAlong(mid, g.n)
 			p:AddTag("FacadeNight")

@@ -154,9 +154,24 @@ local function buildWorld()
 			Shape = Enum.PartType.Cylinder,
 			Size = Vector3.new(0.5, 3.2, 3.2),
 			CFrame = CFrame.new(pos),
-			Color = Color3.fromRGB(255, 196, 40),
-			Material = Enum.Material.Neon,
+			Color = Color3.fromRGB(196, 146, 46),
+			Material = Enum.Material.Metal, -- (26 Dec: was a plain glowing disc, from afar "a yellow ball over the road")
 		})
+		-- the raised middle of the coin, a lighter gold; it turns with the coin
+		local face = part({
+			Name = "Face",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.62, 2.5, 2.5),
+			CFrame = CFrame.new(pos),
+			Color = Color3.fromRGB(246, 202, 96),
+			Material = Enum.Material.Metal,
+			Anchored = false,
+			Massless = true,
+		})
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = chip, face
+		w.Parent = face
+		face.Parent = chip
 		local l = Instance.new("PointLight")
 		l.Color = Color3.fromRGB(255, 200, 80)
 		l.Range = 10
@@ -307,6 +322,10 @@ local function refreshLabels()
 	end
 	for k, chip in chipParts do
 		chip.Transparency = if collected[k] then 1 else 0
+		local face = chip:FindFirstChild("Face")
+		if face and face:IsA("BasePart") then
+			face.Transparency = chip.Transparency
+		end
 		local l = chip:FindFirstChildOfClass("PointLight")
 		if l then
 			l.Enabled = not collected[k]
