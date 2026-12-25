@@ -1,0 +1,115 @@
+-- 1. Growth Spurt 1 = 10 reps
+PASS Lats: 9 reps = 90%, not ready
+PASS Lats: the server refuses to grow at 9 reps
+PASS Lats: 10 reps = full, grows
+PASS MidChest: 9 reps = 90%, not ready
+PASS MidChest: the server refuses to grow at 9 reps
+PASS MidChest: 10 reps = full, grows
+PASS Abs: 9 reps = 90%, not ready
+PASS Abs: the server refuses to grow at 9 reps
+PASS Abs: 10 reps = full, grows
+PASS huge EXP (weights, boosts, genes) in 3 reps: still 30%
+PASS have / need on the bar are 3 / 10
+PASS reps without EXP (treadmill) count too
+PASS every muscle at 0 after growing
+PASS Growth Spurt 2 asks its normal goal, all groups
+PASS 30 more reps alone don't fill Growth Spurt 2
+PASS back at spurt 0 after a reset: the old rule, not 10 reps
+-- 1b. goals 1 (old start) to 25 unchanged
+PASS the 25 goals
+PASS old start: chest and legs
+-- 1c. speed of a clicker
+     info: spamming every 10 ms, the server takes 10 reps in 3.3 s
+PASS a spammer still needs 10 accepted reps, over 3 s
+-- 1d. leave, return, old saves
+PASS comes back at rep 6
+PASS comes back at a full bar: ready, not grown behind their back
+PASS the tap grows
+PASS old save that never grew, 25 reps: ready at once
+PASS a save from before this update is not in the comparison
+PASS old save keeps its coins and is not 'fresh'
+PASS a save that grew before: no group, same goal
+-- 2. coins
+PASS 0 coins at the start, counter away
+PASS on the way only the real extras (first 10 reps, a set), no 25/50/75/90% coins or rolls
+PASS no coin words while the counter is away
+PASS still away after growing
+PASS Ned's win pays 1,000 on top and shows the counter
+PASS only once
+PASS the coins reach the phone before the win does
+PASS the POWER BAR costs 600 coins
+PASS back after Ned: counter there
+PASS Ned with nothing done before: 1,000, enough for the bar
+PASS switch to 0 after Ned: the bar rewards aren't paid a second time
+PASS same total as the old start
+PASS same free rolls
+PASS old start: Ned pays 250 as today
+-- 2b. the real ActionService: step gift and finish bonus
+PASS 100%: no 100 on the way
+PASS 100%: finish bonus 500 and 3 rolls
+PASS 0%: the step gift of 100 as today
+PASS 0%: finish bonus 750 as today
+-- 3. the funnel
+PASS joined
+PASS the first rep counts at once
+PASS 10 reps and bar full, before growing
+PASS all 7 in order, once
+PASS the group is on every step
+PASS nothing twice after a rejoin
+PASS old start: 5 reps, half a bar, no 'bar full'
+PASS old start: bar full is its own step
+PASS shop first: 06, not 07
+PASS then Ned: 07, group off (share 0)
+-- 3b. standing still, leaving fast, 5 minutes
+PASS 5 minutes standing still: the event says so ...
+PASS ... and no funnel counts a rep or growth
+PASS no FirstSession funnel (its time steps marked the first rep as done)
+PASS leaves right after the first rep: counted, no 'left before the first rep'
+PASS leaves without a rep: said
+-- 4. the split
+PASS 50%: half of 100,000 players
+PASS fixed per player
+PASS 0% = off (old start), 100% = new
+PASS 50 -> 0: old at the next join, counted as mixed
+PASS 50 -> 100: new at the next join, counted as mixed
+PASS began before the split: mixed
+PASS switch not there yet: nothing decided, not in the comparison
+PASS first player of a fresh server waits for the switch
+     info: waited 5.000000000001137 s
+PASS Configs never come: 5 s at most, then the old start
+PASS 0%: the old bar and its rewards
+-- 5. found by the separate review
+PASS share 100 without onboarding's step order: the old start
+PASS Offers_Off = Analytics (a frozen copy): no half funnel
+-- 6. Ned's race on the server, FirstReps, the counter on the phone (onboarding, lifting, menus)
+PASS FirstReps is 0 at the join
+PASS FirstReps follows every counted rep
+PASS FirstReps is there after coming back
+PASS no race before the growth
+PASS no race off the bench
+PASS reps without a race win nothing
+PASS the race starts
+PASS 7 reps: not won
+PASS 8 reps: won, 1,000 paid, told once
+PASS the phone hears the real number, no old line or card
+PASS no second race, no second pay
+PASS F on Ned afterwards pays nothing
+PASS another machine in the middle: the race is over, not won
+PASS off and on again without a new Start: not won
+PASS beaten with F in the middle: paid once, Won fires, no race left
+PASS old start: no race, no FirstReps
+PASS a step is one event with its group
+-- 6b. the counter: the real TopBarClient
+PASS away in the first minute
+PASS the coins alone don't bring it
+PASS Ned beaten: there, at 0, no coins of my own
+PASS a quarter of the coins landed: 340
+PASS the same number again doesn't restart it
+PASS all landed: the real number
+PASS back at the shop step: there at once with the number
+PASS no coins came: the real number after 4 s
+PASS Ned not beaten: away
+PASS the first minute ended without Ned (firstOver): there
+PASS old start: there at once with the number
+
+99 PASS, 0 FAIL

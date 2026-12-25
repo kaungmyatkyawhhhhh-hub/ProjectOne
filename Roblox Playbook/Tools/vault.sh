@@ -19,10 +19,10 @@ toolong(){ local l w; l=$(limit "$1"); w=$(wc -w < "$2"); [ "$l" -gt 0 ] && [ "$
 mirror(){ # same content on this PC, only if nobody has unsaved changes in it here
   local f D=(); for f in "$@"; do git diff --quiet HEAD -- "$f" 2>/dev/null || { echo "this PC keeps its own unsaved copy of: $f"; continue; }
   mkdir -p "$(dirname "$f")"; git show "$NEW:$f" > "$f"; D+=("$f"); done; [ ${#D[@]} -eq 0 ] || pc "${D[@]}"; }
-pc(){ local i; for i in 1 2 3; do git add -- "$@" 2>/dev/null && git commit -q -m "$MSG" -- "$@" 2>/dev/null; git diff --quiet HEAD -- "$@" 2>/dev/null && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $*"; }
+pc(){ local i; for i in 1 2 3; do git add -- "$@" 2>/dev/null; git diff --quiet HEAD -- "$@" 2>/dev/null && return; git commit -q -m "$MSG" -- "$@" >/dev/null 2>&1 && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $*"; }
 send(){ # path=blob ... on top of the newest online version
   IDX=$(mktemp -u); export GIT_INDEX_FILE="$IDX"; git read-tree "$P" || return 1
-  local x; for x in "$@"; do git update-index --add --cacheinfo "100644,${x##*=},${x%=*}" || return 1; done
+  local x; for x in "$@"; do printf '100644 %s\t%s\n' "${x##*=}" "${x%=*}"; done | git update-index --add --index-info || return 1
   local t; t=$(git write-tree); unset GIT_INDEX_FILE
   [ "$t" = "$(git rev-parse "$P^{tree}")" ] && { NEW=$P; return 0; }
   NEW=$(git commit-tree "$t" -p "$P" -m "$MSG" -m "$TRAIL"); git push -q origin "$NEW:refs/heads/master" 2>/dev/null; }
@@ -32,10 +32,13 @@ show) fetch && git show "$R:$1" | head -n "${2:-15}";;
 get) fetch || exit 1; NEW=$R; MSG="Newest online version"; for f in "$@"; do blob $R "$f" >/dev/null && mirror "$f" || echo "not online: $f"; done;;
 put) MSG=$1; shift
   for f in "$@"; do [ -f "$f" ] || { echo "STOP: no file $f"; exit 1; }; m=$(toolong "$f" "$f"); [ -n "$m" ] && { echo "$m"; exit 1; }; done
-  for i in 1 2 3 4; do fetch || exit 1; P=$(git rev-parse $R); L=()
-    for f in "$@"; do h=$(git hash-object -w "$f"); on=$(blob "$P" "$f"); here=$(blob HEAD "$f")
-      [ -n "$on" ] && [ "$on" != "$h" ] && [ "$on" != "$here" ] && [ -z "${FORCE:-}" ] && { echo "STOP: $f is newer online. Look with: vault.sh show \"$f\" 9999, put your change into it, then FORCE=1."; exit 1; }
-      L+=("$f=$h"); done
+  # one git call for all files, not several per file
+  mapfile -t H < <(printf '%s\n' "$@" | git hash-object -w --stdin-paths); [ ${#H[@]} -eq $# ] || { echo "STOP: could not read all files"; exit 1; }
+  L=(); n=0; for f in "$@"; do L+=("$f=${H[$n]}"); n=$((n+1)); done
+  for i in 1 2 3 4; do fetch || exit 1; P=$(git rev-parse $R); declare -A ON=() HERE=()
+    while IFS=$'\t' read -r -d '' a f; do ON[$f]=${a##* }; done < <(git ls-tree -r -z "$P" -- "$@")
+    while IFS=$'\t' read -r -d '' a f; do HERE[$f]=${a##* }; done < <(git ls-tree -r -z HEAD -- "$@")
+    n=0; for f in "$@"; do on=${ON[$f]:-}; [ -n "$on" ] && [ "$on" != "${H[$n]}" ] && [ "$on" != "${HERE[$f]:-}" ] && [ -z "${FORCE:-}" ] && { echo "STOP: $f is newer online. Look with: vault.sh show \"$f\" 9999, put your change into it, then FORCE=1."; exit 1; }; n=$((n+1)); done
     send "${L[@]}" && { pc "$@"; echo "saved online: ${NEW:0:9}"; exit 0; }; done; echo "STOP: could not push after 4 tries"; exit 1;;
 line) f=$1; t=$2; k=$(keep "$f"); [ "$k" -gt 0 ] || { echo "STOP: 'line' is only for the lock, state and buffer notes"; exit 1; }
   [ "$(wc -w <<<"$t")" -gt 120 ] && { echo "STOP: the line has over 120 words. Put details in a dated note."; exit 1; }

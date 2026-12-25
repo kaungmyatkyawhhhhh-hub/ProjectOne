@@ -12,6 +12,7 @@ This is my Obsidian vault. It is **public** on GitHub (branch `master`): no keys
 - Anything new and lasting (decision, status, preference) goes into the right note the same day. Small updates need no permission. Ask before restructuring or deleting.
 - Each game's notes stay in its own folder. `Archive/` is read-only. Leave `.obsidian/` alone.
 - **Save notes with one command, once, when the task is done:** `bash "Roblox Playbook/Tools/vault.sh" put "message" file…` (online and on this PC). `get`, `show` and `line` are explained at the top of that file. Only your own files. Never reset, stash or switch branches: other sessions work in this folder.
+- **One job, one fresh session** with a short brief; hand over in files (a `README.md` next to the work), not in long chats.
 - Read only what the task needs. Search long notes, don't read them whole. Test pictures stay in your scratch folder.
 - Skills: the rules are in my global CLAUDE.md. In short: change a skill = copy it to `Brain/Skills/` and log it; my corrections go into the skill.
 
