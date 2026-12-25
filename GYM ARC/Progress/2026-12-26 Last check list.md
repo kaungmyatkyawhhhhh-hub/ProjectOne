@@ -1,5 +1,34 @@
 # Last check list, step 7 (onboarding)
 
+## TO DO ON THE FINAL VERSION (after lifting's machine fix v5001 and menus' calm phone screen)
+Start only when menus has handed over. Any dead machine that isn't healed = stop, no READY.
+
+**A. Machines, forced.** On the player's screen only: take about 76 machines out, put them back without MachineId, then give the id back.
+- [ ] Doctor `MACHINES`, with `ReplicatedStorage.MachineSweepOff` = true: about 76 dead (proves that the check can fail). Switch gone: 0 dead within 2 s.
+- [ ] Phone, PC, and once with an old save. Real reps on three rescued machines, one of them in the Members gym: hands on the bar, counter goes up, paid once.
+- [ ] Step-on net alone: switch off, step on a dead machine, it wakes at once.
+
+**B. Joins.** Each start with `MachineSweepOff` on: count the dead (was it a bad start?), switch off, count again after 2 s. Some starts after a pause in Edit. Write down registered, rescued, dead.
+- [ ] 20 on phone size, new player. 3 on PC. 3 with an old save. One respawn.
+- [ ] `MachineSweepOff` cleared in Edit before the last save.
+
+**C. Calm phone screen**
+- [ ] The whole first ten minutes again, phone and PC, with it on: every step, at least as clear and as fast as before.
+- [ ] Every arrow points at the button's new place: grow bar, SHOP, BODY, ITEMS, MORE, the "poses are open" line, Genetics, the first new item.
+- [ ] The "grow" guide really points (trap: if its button isn't found, it counts as done and pays at once).
+- [ ] A coach line leaves by itself, later guides still come, +25 is paid once.
+- [ ] Trash: walking over it pays 40 once; standing still, walking to and fro and joining again pays no more than the limit; far away pays nothing.
+- [ ] TRAIN shows = E trains, also with trash or a puddle right beside it. One prompt at a time.
+- [ ] Boost list opens and closes, sound button in Settings works, calendar shows when a present is ready and is in MORE otherwise.
+- [ ] Nothing under 12 px, nothing overlaps, body free. While lifting too.
+- [ ] Switch off = the old screen, in a Play and at a new join. **If the first ten minutes are worse with it on, it goes off and that version is checked.**
+
+**D. The rest of the repeat**
+- [ ] Pull-up camera several times at 0, 13 and 25, nobody else in Studio. Inside the body once = stop.
+- [ ] Both starter dumbbell curls at 0, 1, 25. A machine sample at 0, 1, 25.
+- [ ] Shop, skin cards, Items, Trainers, Trainer Agency on phone, PC and a big PC screen.
+- [ ] Doctor server and client. Then FreshPlayer off, version number, READY (says that the money update is in), pictures for the coordinator: shop, skin cards, Trainers, phone start, calm screen on and off.
+
 ## REPEAT on v4998 (25 Dec): STOPPED, one real publish stopper
 **Dead machines.** In 1 of 7 starts, 76 of 119 machines did nothing on the player's screen: hands off the bar, no movement, counter stays 0 (the server counts the reps). Overhead Press, Deadlift and Barbell Row in the main gym and nearly the whole Members gym.
 - Cause, proven: the client never set those machines up; setting one up again cures it at once. The same code is in v4994, and by lifting's reading of the 23 and 24 Dec copies very likely in v4935 too, so v4935 is probably no safer for this.
