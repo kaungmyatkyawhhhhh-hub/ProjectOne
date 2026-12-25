@@ -2,7 +2,7 @@
 	DowntownNight (26 Dec 2026): the eight downtown landmarks at night. Their layer "NIT" lit EVERY window as one flat
 	strong-yellow Neon sheet. Offices, courts, churches and the closed market are dark at night: the layer goes (tag
 	FacadeNight off, invisible, attribute Night26Dec = "off"), the dark glass behind it stays. The Strand (a hotel) keeps it,
-	in a warm lamp tone. City Hall's wash lights go from 2.2 to 0.9: its walls are white now, not cream.
+	in a warm lamp tone (later that day NightRooms.luau gave it single lit rooms instead). City Hall's wash lights go from 2.2 to 0.9: its walls are white now, not cream.
 	Run in Edit. Undo: RUN = "undo".
 ]]
 local L = workspace.Yangon1to1.Landmarks

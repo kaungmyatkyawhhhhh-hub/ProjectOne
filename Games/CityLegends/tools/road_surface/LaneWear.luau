@@ -8,7 +8,7 @@
 	L.place(folder)                      -> every RMeshW into its Workspace.Yangon1to1.Roads.Meshes.Cell_<cell>
 	L.place(folder, { ["22x17"] = true }) -> only these cells (try one first)
 	L.remove()                           -> all of them out again (nothing else is touched)
-	Placing again replaces the old RMeshW of a cell.
+	Placing again replaces the old RMeshW of a cell. Every RMeshW wears the tag LowHide: hidden in low-end mode (client/LowEnd).
 ]]
 
 local COLOR_MAP = "rbxassetid://89090450345943" -- lane_wear.png (uploaded 26 Dec)
