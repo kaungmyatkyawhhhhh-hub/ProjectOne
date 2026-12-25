@@ -401,7 +401,7 @@ def make_atlas():
     inn = np.asarray(im, np.float32) + warm[..., None] * np.array([150, 92, 38], np.float32) + np.array([22, 11, 3], np.float32)
     inn *= (1 - .45 * np.exp(-(yy - h * .13) / (h * .13)))[..., None]
     a = o[..., None]
-    put("arcade", g_ * (1 - a) + inn * a, m=.45 * (1 - o), r=.45, g=.75 * (1 - o) + o * (1.1 + 1.1 * warm))
+    put("arcade", g_ * (1 - a) + inn * a, m=.45 * (1 - o), r=.45, g=1.25 * (1 - o) + o * (.25 + .75 * warm))
 
     # --- single pictures
     H = V0["X"][1] * SS
@@ -490,7 +490,7 @@ def make_atlas():
     gl[:8] = gl[-8:] = (196, 148, 64)
     putp("glass", gl, m=.1, r=.18, g=.9)
     w = PIC["white"][1] * SS
-    putp("white", np.array([236, 230, 212], np.float32) * (1 + .02 * noise(H, w, 26) + .008 * noise(H, w, 4))[..., None], r=.7, g=.6)
+    putp("white", np.array([236, 230, 212], np.float32) * (1 + .02 * noise(H, w, 26) + .008 * noise(H, w, 4))[..., None], r=.7, g=1.5)
     w = PIC["deck"][1] * SS
     yy, xx = np.mgrid[0:H, 0:w].astype(np.float32)
     jo = (((yy / (H / 8)) % 1) < .05) | (((xx / (w / 4)) % 1) < .05)
@@ -503,7 +503,7 @@ def make_atlas():
     os.makedirs(OUT, exist_ok=True)
     im = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((TS, TS), Image.LANCZOS)
     im.save(os.path.join(OUT, "karaweik_atlas.png"), optimize=True)
-    for nme, M in (("metal", met), ("rough", rou), ("glow", glo * .45)):      # night: windows full, gold and walls soft
+    for nme, M in (("metal", met), ("rough", rou), ("glow", glo * .45)):      # night (photo of 4 Jul 2009): white walls and arcade gold brightest, windows dim
         Image.fromarray((np.clip(M, 0, 1) * 255).astype(np.uint8)).resize((TS // 2, TS // 2), Image.BOX).save(
             os.path.join(OUT, "karaweik_%s.png" % nme), optimize=True)
     print("atlas", im.size, os.path.getsize(os.path.join(OUT, "karaweik_atlas.png")) // 1024, "KB")

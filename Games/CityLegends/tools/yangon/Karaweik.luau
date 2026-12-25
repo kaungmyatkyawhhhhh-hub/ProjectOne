@@ -4,14 +4,15 @@
 	Model: imports/sync/karaweik/karaweik.glb, made by tools/yangon/karaweik.py (6 MeshParts, 33,982 triangles).
 	Vault note: "City Legends/2026-12-26 Karaweik - study and model.md".
 
-	1. Import karaweik.glb (no scaling: 1 unit = 1 stud) and upload the four pictures from the same folder.
+	1. The mesh is online: Model 86361911924926 (InsertService:LoadAsset). Or import karaweik.glb (no scaling: 1 unit = 1 stud) and upload the four pictures from the same folder.
 	2. local K = require(<this as a ModuleScript>:Clone())
 	   print(K.place(importedModel, workspace.Yangon1to1.Landmarks, {
-	       color = "rbxassetid://...", -- karaweik_atlas.png
-	       metal = "rbxassetid://...", -- karaweik_metal.png
-	       rough = "rbxassetid://...", -- karaweik_rough.png
-	       glow = "rbxassetid://...",  -- karaweik_glow.png (night: lit windows, floodlit gold); leave out = no glow
+	       color = "rbxassetid://132786830892424", -- karaweik_atlas.png
+	       metal = "rbxassetid://90292037810190", -- karaweik_metal.png
+	       rough = "rbxassetid://73455523362888", -- karaweik_rough.png
+	       glow = "rbxassetid://129806198783487",  -- karaweik_glow.png (night: lit windows, floodlit gold); leave out = no glow
 	   }))
+	3. print(K.clearGate()) once: the false block of flats on the shore goes.
 	Undo: destroy Landmarks.Karaweik. Running it again replaces the old one.
 
 	Frame of the model: X = north side, Y = up from the water, Z = to the stern; the birds look along -Z (west, over the lake).
@@ -189,7 +190,9 @@ function M.place(imported: Instance, parent: Instance, ids: Pictures): string
 		if ids.glow then
 			sa.EmissiveMaskContent = Content.fromUri(ids.glow)
 			sa.EmissiveTint = M.TINT
-			sa.EmissiveStrength = M.GLOW
+			sa.EmissiveStrength = 0 -- (WorldFx turns it on with the street lamps: tag FacadeNight, attribute Glow)
+			p:SetAttribute("Glow", M.GLOW)
+			p:AddTag("FacadeNight")
 		end
 		sa.Parent = p
 		p.Parent = model
@@ -211,6 +214,23 @@ function M.place(imported: Instance, parent: Instance, ids: Pictures): string
 	model.Parent = parent
 	table.insert(notes, string.format("6 meshes and %d unseen boxes at (%.1f, %.1f, %.1f)", n, frame.X, frame.Y, frame.Z))
 	return "Karaweik placed: " .. table.concat(notes, "; ")
+end
+
+-- The generator had made a 22 m block of flats of the small gate on the shore (OpenStreetMap way 1557971603), right where
+-- the bridge lands. Its one shell and its one kit record go (26 Dec). The gate itself is not built: no photo found.
+function M.clearGate(): string
+	local root = workspace.Yangon1to1.Buildings.Shell.Cell_21_21
+	for _, c in root:GetChildren() do
+		if c.Name == "KW4" and c:GetAttribute("T") == "152_149" then
+			c:Destroy()
+			local d = game:GetService("ReplicatedStorage").YgnKit.Data_P8:FindFirstChild("152_149")
+			if d then
+				d:Destroy()
+			end
+			return "block at the gate removed"
+		end
+	end
+	return "already gone"
 end
 
 return M
