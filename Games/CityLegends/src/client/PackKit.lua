@@ -80,7 +80,7 @@ PackKit.MONEY = rgb(134, 214, 136)
 PackKit.RED = rgb(214, 70, 64)
 PackKit.ON_GOLD = PackKit.WHITE -- (the words on every coloured button are white with a black outline)
 PackKit.DARK = rgb(38, 41, 46)
-PackKit.BAR = rgb(12, 13, 15)
+PackKit.BAR = rgb(46, 54, 72) -- (25 Dec: was 12, 13, 15; an empty bar read as a black strip)
 -- (dull on purpose; a bar's fill is white unless it asks for a colour)
 PackKit.ACCENTS = {
 	orange = rgb(208, 134, 72),

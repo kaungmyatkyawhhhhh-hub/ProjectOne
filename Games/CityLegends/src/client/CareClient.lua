@@ -255,7 +255,7 @@ end
 
 local function drawFuel(st: any)
 	local unit = if st.electric then "kWh" else "L"
-	local win = window(Strings.get(if st.electric then "care.stationEv" else "care.station"), if st.electric then "bolt" else "fuel", st.cash, 480, 282)
+	local win = window(Strings.get(if st.electric then "care.stationEv" else "care.station"), if st.electric then "bolt" else "fuel", st.cash, 480, if st.freeFill then 230 else 282)
 	local page, W = win.page, win.w
 	local full = st.fill <= 0
 	line(page, st.name, q(15), 0, 0, W * 0.62, q(20), { FontFace = Pack.FONT, TextXAlignment = LEFT })
@@ -304,12 +304,12 @@ local function drawFuel(st: any)
 	y += h + gap
 	h = q(46)
 	local half = math.floor((W - gap) / 2)
-	for i, dollars in { 20, 50 } do
+	for i, dollars in if st.freeFill then {} else { 20, 50 } do -- (a free tank: nothing to pay in parts)
 		MarketKit.button(page, (i - 1) * (half + gap), y, half, h, { fb = q(15) }, if full or dollars > st.cash then "off" else "dark", Strings.get("care.add" .. dollars), "", function()
 			pay(dollars)
 		end)
 	end
-	y += h + gap
+	y += if st.freeFill then 0 else h + gap
 	payButton(page, 0, y, W, h, q(15), if S.Wash <= st.cash then "dark" else "off", "care.wash", money(S.Wash), function(out)
 		if busy then
 			return

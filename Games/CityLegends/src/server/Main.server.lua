@@ -1438,6 +1438,11 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
+-- (25 Dec) a PC on Render distance High or more keeps the long view; phones load half as far (StreamAhead)
+remote("RemoteEvent", "FarView").OnServerEvent:Connect(function(player: Player, on: any)
+	require(script.Parent:WaitForChild("StreamAhead")).wide(player, on == true)
+end)
+
 -- back in the menu: stream the menu's part of the map again
 remote("RemoteEvent", "MenuFocus").OnServerEvent:Connect(function(player: Player)
 	local f = focusFolder:FindFirstChild(player.Name)

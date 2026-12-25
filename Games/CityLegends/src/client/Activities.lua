@@ -72,6 +72,7 @@ local bigInk: UIStroke
 local bigPop: UIScale
 local arrow: ImageLabel
 local arrowFar: TextLabel
+Activities.guideTo = nil :: Vector3? -- (25 Dec) the new-player guide's target: the same big arrow and distance as on a run
 local cpNow: BasePart
 local cpNext: BasePart
 
@@ -213,10 +214,15 @@ local function buildHud()
 	close.Position = UDim2.new(1, if touch then -94 else -190, 0, if touch then 4 else 22)
 	close.Size = if touch then UDim2.fromOffset(50, 50) else UDim2.fromOffset(56, 56)
 	close.Parent = card
-	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if touch then UDim2.fromOffset(32, 32) else UDim2.fromOffset(44, 44), Parent = close })
+	-- (25 Dec: a dark "put away" button; the red X read as "cancel the job")
+	local face = Pack.piece("tile", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if touch then UDim2.fromOffset(32, 32) else UDim2.fromOffset(44, 44), Parent = close })
+	Pack.icon("up", if touch then 17 else 24, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = face })
 	close.Activated:Connect(function()
 		Audio.click()
 		card.Visible = false
+		if state == "job" then
+			UI.toast("The delivery goes on: follow the arrow") -- (the third judge took the X for "cancel the job")
+		end
 	end)
 	-- 3, 2, 1, GO, 1ST OF 4 ...: the kit's outlined words
 	bigAt = Pack.scaled({ Name = "Big", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.35), Size = if touch then UDim2.fromOffset(420, 90) else UDim2.fromOffset(900, 190), Parent = gui })
@@ -275,7 +281,12 @@ local function pointArrow(at: Vector3?)
 	local ang = math.atan2(flatLook:Cross(to).Y, flatLook:Dot(to))
 	arrow.Visible = big.Text == "" or big.TextTransparency > 0.5 -- (it goes round the place of the big words: they go first)
 	arrow.Rotation = -math.deg(ang)
-	arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, 0.42 - math.cos(ang) * 0.18, 0)
+	-- (lower while the guide's pill is up: a parked car's pill reaches down to 0.3)
+	local mid, ring = 0.42, 0.18
+	if Activities.guideTo then
+		mid, ring = 0.48, 0.11
+	end
+	arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, mid - math.cos(ang) * ring, 0)
 	arrowFar.Position = arrow.Position + UDim2.fromOffset(0, if UI.isTouch then 32 else 54)
 end
 
@@ -868,6 +879,7 @@ local function update(dt: number)
 		return
 	end
 	if state == "idle" then
+		pointArrow(if pos and driving then Activities.guideTo else nil)
 		if not (pos and driving and wanted == 0 and speed < 5 and not busy) then
 			still = 0
 			return

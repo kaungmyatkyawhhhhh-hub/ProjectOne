@@ -927,6 +927,7 @@ fillSettings = function(w: any, cat: string): Frame
 			local off = idle ~= nil and idle()
 			fill.Size = UDim2.fromScale(if off then 0 else v, 1)
 			knob.Visible = not off
+			back.Visible = not off -- (an empty rail with no knob looked broken)
 			value.TextTransparency = if off then 0.45 else 0
 			knob.Position = UDim2.fromScale(v, 0.5)
 			value.Text = if say then say(v) else tostring(math.floor(v * 100 + 0.5)) .. "%"
@@ -1773,8 +1774,21 @@ function MainMenu.renderDistanceOf(st: { [string]: any }): string
 	end
 	return if UI.isTouch or st.Graphics == "Low" then "Medium" else "High"
 end
+local farView = false
 function MainMenu.applyRenderDistance(st: { [string]: any })
-	player:SetAttribute("RenderDist", RENDER_MULT[MainMenu.renderDistanceOf(st)])
+	local mult = RENDER_MULT[MainMenu.renderDistanceOf(st)]
+	player:SetAttribute("RenderDist", mult)
+	-- (25 Dec) how far the server sends the map: 2048 studs, 4096 on a PC with High or more. A phone never asks for it
+	local far = mult >= 1 and not UI.isTouch and not LowEnd.on
+	if far ~= farView then
+		farView = far
+		task.spawn(function()
+			local r = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FarView", 20)
+			if r and farView == far then
+				(r :: RemoteEvent):FireServer(far)
+			end
+		end)
+	end
 end
 
 -- the saved settings at start (minimap, graphics, sound)

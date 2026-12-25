@@ -274,7 +274,7 @@ end
 
 -- today's three tasks: three tall cards, a studio photo of what to do on each (found by its words), a done one quiet
 local ART, PART = Items.ART, PartArt.Photo
-local TASK_PHOTO = { { "cut up", ART.menu_garage }, { "combo", PART.antilag }, { "mile", ART.odometer }, { "drift", PART.tyreDrift }, { "speed trap", ART.speed_camera }, { "jump", PART.springs }, { "players", ART.starter }, { "race", ART.trophy }, { "delivery", ART.job_delivery }, { "police", ART.job_police }, { "paycheck", ART.cash2 } }
+local TASK_PHOTO = { { "cut up", ART.menu_garage }, { "combo", ART.job_taxi }, { "mile", ART.odometer }, { "drift", PART.tyreDrift }, { "speed trap", ART.speed_camera }, { "jump", PART.springs }, { "players", ART.starter }, { "race", ART.trophy }, { "delivery", ART.job_delivery }, { "police", ART.job_police }, { "paycheck", ART.cash2 } }
 local function taskPhoto(t: any): string
 	local words = string.lower(t.text)
 	for _, k in TASK_PHOTO do
@@ -528,6 +528,7 @@ function GoalsClient.init()
 			if t then
 				-- (24 Dec) in the car on a phone too: it is only words now, right under the map
 				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff and not offer
+					and (player:GetAttribute("Guide") == nil or player:GetAttribute("GuideSkipped") == true) -- (25 Dec) the guide says what to do: not two orders at once
 			end
 		end
 	end)

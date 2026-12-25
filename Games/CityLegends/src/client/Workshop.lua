@@ -675,6 +675,7 @@ local function buildUpgrade()
 	local f, title = box("Upgrade", { AnchorPoint = ui.sideAnchor, Position = ui.sidePos, Size = UDim2.fromOffset(ui.sideW, PANEL_H), Parent = ui.root })
 	ui.upgrade, ui.upTitle = f, title
 	local W = ui.sideW
+	ui.priceText = word("", 14, { TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Pack.MONEY, Position = UDim2.fromOffset(16, 29), Size = UDim2.fromOffset(W - 32, 20), ZIndex = 2, Parent = f })
 	ui.stageText = word("", 14, { TextXAlignment = LEFT, Position = UDim2.fromOffset(16, 29), Size = UDim2.fromOffset(W - 32, 20), ZIndex = 2, Parent = f })
 	local a, setA = Pack.classBadge(26, { Position = UDim2.fromOffset(16, 55), ZIndex = 2, Parent = f })
 	local arrow = Pack.icon("right", 18, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(102, 68), ZIndex = 2, Parent = f })
@@ -779,6 +780,7 @@ local function refreshUpgrade()
 	end
 	local cash = UI.getCash()
 	local cp = CarUpgrades.get(st.carId).cp
+	ui.priceText.Text = if s.parts and cash < s.cash then money(s.cash) else "" -- (the button only says how much is missing)
 	if not s.parts then
 		restyle(ui.buy, ui.buyWord, "off", PALE)
 		ui.buyWord.Text = "TOP STAGE"

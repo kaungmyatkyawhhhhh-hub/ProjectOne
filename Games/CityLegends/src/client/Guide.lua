@@ -7,7 +7,7 @@
 	prompt, a popup or a toast:
 	  1  the menu's own "Pick your first car" does the talking (no pill)
 	  2  car out -> the Delivery job is taken for you (JobsClient then shows the dispatch label, the
-	     beam and the minimap blip); pill: "Drive to the green beam ..." with an arrow that turns
+	     beam and the minimap blip); pill: "Drive to the green beam ..."; the big arrow on the road is Activities'
 	     toward the dispatch, "Stop next to the DELIVERY sign ..." when close
 	  3  a run started (Activities) -> "Deliver the parcel to <drop> ...", the beam on the drop
 	  4  paid -> after the pay popups: "Next goal: <the next Legends Path goal> · +$X" (tap: GOALS)
@@ -42,7 +42,7 @@ local GOAL_SECONDS = 12 -- the next-goal pill stays this long (or until tapped /
 local call: RemoteFunction? = nil
 local pill: Frame? = nil
 local pillText: TextLabel
-local arrow: ImageLabel
+local parcel: ImageLabel
 local goalMark: Frame
 local badge: any
 local tapArea: TextButton
@@ -80,12 +80,12 @@ local function build()
 		Visible = false,
 		Parent = UI.screen(),
 	})
-	-- (24 Dec) the outlined tile, the white arrow on a dark square, the red X
+	-- (24 Dec) the outlined tile, a picture on a dark square, the red X
 	Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), Parent = f })
 	local s = math.floor(h * 0.68)
 	badge = Pack.piece("dark", nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, h * 0.16, 0.47, 0), Size = UDim2.fromOffset(s, s), ZIndex = 2, Parent = f })
-	-- the arrow: the kit's own, on the square in the goals' colour, turned toward the target
-	arrow = Pack.icon("up", s * 0.72, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = badge })
+	-- (25 Dec: a small arrow turned in here and read like a dropdown button; the way is shown on the road now)
+	parcel = Pack.icon("parcel", s * 0.72, { Name = "Parcel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = badge })
 	goalMark = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3, Parent = badge })
 	Pack.icon("flag", s * 0.72, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = goalMark })
 	pillText = Pack.text("", if touch then 14 else 26, 0, {
@@ -119,6 +119,7 @@ local function build()
 	Pack.piece("x", nil, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(h * 0.62, h * 0.62), ZIndex = 6, Parent = x })
 	x.Activated:Connect(function()
 		f.Visible = false
+		Activities.guideTo = nil
 		player:SetAttribute("GuideSkipped", true) -- (hides it at once; the server's answer clears "Guide")
 		task.spawn(function()
 			for _ = 1, 5 do
@@ -169,20 +170,15 @@ local function show(text: string, target: Vector3?, tap: (() -> ())?)
 	end
 	pillText.Text = text
 	onTap = tap
-	arrow.Visible = target ~= nil
+	parcel.Visible = target ~= nil
 	goalMark.Visible = target == nil
-	local cam = Workspace.CurrentCamera
-	if target and cam then
-		-- (0 = straight ahead, turning as the target goes round the camera)
-		local v = cam.CFrame:VectorToObjectSpace(target - cam.CFrame.Position)
-		arrow.Rotation = math.deg(math.atan2(v.X, -v.Z))
-	end
-	arrow.ImageTransparency = 0.15 - 0.15 * math.cos(os.clock() * 4) -- (the StartPrompt's pulse)
 	local p = pill :: Frame
 	p.Visible = player:GetAttribute("GuideSkipped") ~= true and not blocked()
+	Activities.guideTo = if p.Visible then target else nil
 end
 
 local function hide()
+	Activities.guideTo = nil
 	if pill then
 		pill.Visible = false
 	end
@@ -335,24 +331,13 @@ function Guide.init()
 	RunService.RenderStepped:Connect(function(dt)
 		if step() >= DONE then
 			if pill and pill.Visible then
-				pill.Visible = false
+				hide()
 			end
 			return
 		end
-		-- the arrow turns every frame; the rest is checked 5 times a second
+		-- (checked 5 times a second)
 		acc += dt
 		if acc < 0.2 then
-			if pill and pill.Visible and arrow.Visible then
-				local cam = Workspace.CurrentCamera
-				local drop = Activities.getTarget()
-				local root = Driving.getRoot()
-				local target = if dropName(drop) then drop else (root and nearestDispatch(root.Position))
-				if cam and target then
-					local v = cam.CFrame:VectorToObjectSpace(target - cam.CFrame.Position)
-					arrow.Rotation = math.deg(math.atan2(v.X, -v.Z))
-				end
-				arrow.ImageTransparency = 0.15 - 0.15 * math.cos(os.clock() * 4)
-			end
 			return
 		end
 		acc = 0

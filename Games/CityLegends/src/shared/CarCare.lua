@@ -219,13 +219,12 @@ local function money(n: number): string
 end
 CarCare.money = money
 
--- "Price $120,000 · Mileage −18% · Condition −2% → $96,000"
+-- "Worth $96,000 now · Mileage −18% · Condition −2%"; what takes nothing off is left out ("Condition 0%" read like a wreck)
 function CarCare.breakdown(id: string, c: Care): string
-	local value, price, mileage, condition = CarCare.value(id, c)
+	local value, _, mileage, condition = CarCare.value(id, c)
 	local m = math.floor((1 - mileage) * 100 + 0.5)
 	local k = math.floor((condition - 1) * 100 + 0.5)
-	local cond = if k > 0 then "+" .. k .. "%" elseif k < 0 then "−" .. -k .. "%" else "0%"
-	return string.format("Price %s · Mileage −%d%% · Condition %s → %s", money(price), m, cond, money(value))
+	return "Worth " .. money(value) .. " now" .. (if m > 0 then " · Mileage −" .. m .. "%" else "") .. (if k ~= 0 then " · Condition " .. (if k > 0 then "+" else "−") .. math.abs(k) .. "%" else "")
 end
 
 function CarCare.milesText(miles: number): string

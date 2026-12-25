@@ -271,12 +271,18 @@ end
 
 -- a row: its icon, a title, a line under it, the amount, and at its end what is the matter: CLAIM, a clock (`wait` = the
 -- seconds left at the state) or a tick (taken: the whole row is quiet). `refill` = seconds, told in the line. Returns what keeps its clock right
-type RowOf = { icon: string, title: string?, sub: string?, refill: number?, amount: string?, wait: number?, done: boolean?, off: boolean?, claim: (() -> ())? }
+type RowOf = { icon: string, photo: string?, title: string?, sub: string?, refill: number?, amount: string?, wait: number?, done: boolean?, off: boolean?, claim: (() -> ())? }
 local function infoRow(parent: Instance, y: number, h: number, o: RowOf): (() -> ())?
-	local r = row(parent, y, h, o.done)
+	-- (25 Dec: a card, not the buttons' tile, which looked like something to press; a photo when there is one)
+	local bar = if parent:IsA("ScrollingFrame") then q(20, 10) else 0
+	local r = Pack.card(Pack.LOOK[if o.done then "dark" elseif o.claim then "green" else "grey"], { Name = "Row", Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, -bar, 0, h), ZIndex = 2, Parent = parent })
 	local dim = if o.done then QUIET else 0
-	local pad, ic = q(20, 10), q(50, 27)
-	Pack.icon(o.icon, ic, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, pad + ic * 0.55, 0.5, 0), ImageTransparency = dim, ZIndex = 3, Parent = r })
+	local pad, ic = q(20, 10), if o.photo then math.min(h - q(8, 4), q(96, 56)) else q(50, 27)
+	if o.photo then
+		new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART[o.photo], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, pad + ic * 0.55, 0.5, 0), Size = UDim2.fromOffset(ic, ic), ImageTransparency = dim, ZIndex = 3, Parent = r })
+	else
+		Pack.icon(o.icon, ic, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, pad + ic * 0.55, 0.5, 0), ImageTransparency = dim, ZIndex = 3, Parent = r })
+	end
 	local x = pad + ic * 1.1 + pad
 	-- the end of the row, the amount left of it
 	local bw = if o.claim or o.wait or o.done then q(180, 92) else 0
@@ -368,12 +374,12 @@ local function pageGifts(body: Frame): (() -> ())?
 	-- what is ready first, then what still takes time, the taken ones last
 	local ready: { RowOf }, later: { RowOf }, done: { RowOf } = {}, {}, {}
 	if g.returnReady then
-		table.insert(ready, { icon = "gift", title = "WELCOME BACK", sub = "For coming back after a week away", amount = "+" .. UI.formatCash(g.returnCash), claim = function()
+		table.insert(ready, { icon = "gift", photo = "cash3", title = "WELCOME BACK", sub = "For coming back after a week away", amount = "+" .. UI.formatCash(g.returnCash), claim = function()
 			claim("welcome")
 		end })
 	end
 	for i, p in g.play do
-		local o: RowOf = { icon = "steer", title = p.minutes .. " MINUTES PLAYED", amount = "+" .. UI.formatCash(p.cash) }
+		local o: RowOf = { icon = "steer", photo = if i <= 2 then "cash1" elseif i <= 4 then "cash2" else "cash3", title = p.minutes .. " MINUTES PLAYED", amount = "+" .. UI.formatCash(p.cash) }
 		if p.got then
 			o.done, o.sub = true, "Taken today"
 			table.insert(done, o)
@@ -387,7 +393,7 @@ local function pageGifts(body: Frame): (() -> ())?
 			table.insert(later, o)
 		end
 	end
-	local weekly: RowOf = { icon = "day", title = "WEEKLY GIFT", amount = "+" .. UI.formatCash(g.weekly) }
+	local weekly: RowOf = { icon = "day", photo = "cash4", title = "WEEKLY GIFT", amount = "+" .. UI.formatCash(g.weekly) }
 	if left(g.weeklyIn) <= 0 then
 		weekly.sub = "Ready: once every 7 days"
 		weekly.claim = function()
@@ -463,23 +469,40 @@ end
 local function pageFriends(body: Frame): (() -> ())?
 	local f = (state :: any).friends
 	local rows: { RowOf } = {
-		{ icon = "player", title = "FRIEND BONUS", done = f.friendTaken, sub = if f.friendTaken then "Taken today" elseif f.friendReady then "A friend is in your server" else "Play in the same server as a friend (once a day)", amount = "+" .. UI.formatCash(f.friendCash), claim = if f.friendReady and not f.friendTaken then function()
+		{ icon = "player", photo = "cash1", title = "FRIEND BONUS", done = f.friendTaken, sub = if f.friendTaken then "Taken today" elseif f.friendReady then "A friend is in your server" else "Play in the same server as a friend (once a day)", amount = "+" .. UI.formatCash(f.friendCash), claim = if f.friendReady and not f.friendTaken then function()
 			claim("friend")
 		end else nil },
-		{ icon = "chat", title = "INVITE GIFT", sub = if f.invites > 0 then "Your friend joined from your invite" else "Invite a friend: when they join for the first time, you both get this", amount = "+" .. UI.formatCash(f.inviteCash), claim = if f.invites > 0 then function()
+		{ icon = "chat", photo = "cash2", title = "INVITE GIFT", sub = if f.invites > 0 then "Your friend joined from your invite" else "Invite a friend: when they join for the first time, you both get this", amount = "+" .. UI.formatCash(f.inviteCash), claim = if f.invites > 0 then function()
 			claim("invite")
 		end else nil },
 	}
 	if f.group then
-		table.insert(rows, { icon = "star", title = "GROUP GIFT", done = f.groupGot, sub = if f.groupReady or f.groupGot then "Thanks for joining the group" else "Join the game's group on Roblox (one time)", amount = "+" .. UI.formatCash(f.groupCash), claim = if f.groupReady and not f.groupGot then function()
+		table.insert(rows, { icon = "star", photo = "cash3", title = "GROUP GIFT", done = f.groupGot, sub = if f.groupReady or f.groupGot then "Thanks for joining the group" else "Join the game's group on Roblox (one time)", amount = "+" .. UI.formatCash(f.groupCash), claim = if f.groupReady and not f.groupGot then function()
 			claim("group")
 		end else nil })
 	end
-	local h = math.min(q(130, 72), math.floor((bodyH - BTN - q(16, 8) - (#rows - 1) * ROW_GAP) / #rows))
+	-- (25 Dec) tall cards side by side: a photo, what it is, how to get it, what it pays
+	local gap = q(16, 8)
+	local w, h = math.floor((bodyW - (#rows - 1) * gap) / #rows), bodyH - BTN - gap
 	local any = false
 	for i, o in rows do
-		infoRow(body, (i - 1) * (h + ROW_GAP), h, o)
-		any = any or o.claim ~= nil
+		local c = Pack.card(Pack.LOOK[if o.done then "dark" elseif o.claim then "green" else "cyan"], { Name = "Gift" .. i, Position = UDim2.fromOffset((i - 1) * (w + gap), 0), Size = UDim2.fromOffset(w, h), Parent = body })
+		local dim, side = if o.done then QUIET else 0, q(22, 10)
+		local low = if o.claim then q(84, 48) + q(12, 6) else 0 -- (the CLAIM button's room)
+		local photoH = h - q(228, 118) - low
+		new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART[o.photo :: string], ScaleType = Enum.ScaleType.Fit, ImageTransparency = dim, Position = UDim2.fromOffset(side, q(14, 7)), Size = UDim2.new(1, -2 * side, 0, photoH), ZIndex = 3, Parent = c })
+		local y = q(14, 7) + photoH + q(6, 3)
+		line(c, o.title :: string, q(30, 15.5), nil, { TextXAlignment = CENTER, TextTransparency = dim, Position = UDim2.fromOffset(side, y), Size = UDim2.new(1, -2 * side, 0, q(38, 20)) }, q(7, 4))
+		local s = text(c, o.sub :: string, q(21, 12), nil, { FontFace = Pack.FONT_BOLD, TextXAlignment = CENTER, TextTransparency = dim, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(side, y + q(42, 22)), Size = UDim2.new(1, -2 * side, 0, q(82, 44)) })
+		Pack.fit(s, Pack.textSize(q(21, 12)), q(14, 9))
+		line(c, o.amount :: string, q(34, 18), if o.done then nil else Pack.MONEY, { TextXAlignment = CENTER, TextTransparency = dim, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, side, 1, -q(12, 5) - low), Size = UDim2.new(1, -2 * side, 0, q(42, 21)) }, q(7, 4))
+		if o.done then
+			Pack.icon("check", q(64, 34), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, q(14, 7) + photoH / 2), ZIndex = 4, Parent = c })
+		elseif o.claim then
+			local b = press("go", "CLAIM", q(30, 16), { Name = "Claim", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(12, 5)), Size = UDim2.new(1, -2 * side, 0, q(84, 48)), ZIndex = 3, Parent = c })
+			b.Activated:Connect(o.claim)
+			any = true
+		end
 	end
 	-- (one green thing to press: the claim, when there is one)
 	local inv = press(if any then "dark" else "go", "INVITE FRIENDS", q(36, 19), { Name = "Invite", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
@@ -499,8 +522,13 @@ local function pageFriends(body: Frame): (() -> ())?
 end
 
 local function pageCodes(body: Frame): (() -> ())?
-	text(body, "Got a code? Type it here (it works once). New codes come with updates.", q(23, 12.5), GREY, { Size = UDim2.new(1, 0, 0, q(64, 34)) })
-	local field = Pack.piece("tile", nil, { Name = "Field", Position = UDim2.fromOffset(0, q(76, 40)), Size = UDim2.new(1, 0, 0, q(104, 54)), Parent = body })
+	-- (25 Dec) the field first (a phone's keyboard covers the lower half), then the button, then what codes are, with a photo
+	local fieldH, gap = q(104, 54), q(14, 7)
+	local field = Pack.card(Pack.LOOK.dark, { Name = "Field", Size = UDim2.new(1, 0, 0, fieldH), Parent = body }) -- (dark, sunk: not a button)
+	local cardY = fieldH + BTN + 2 * gap
+	local about = Pack.card(Pack.LOOK.cyan, { Name = "About", Position = UDim2.fromOffset(0, cardY), Size = UDim2.new(1, 0, 1, -cardY), Parent = body })
+	new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = Items.ART.cash3, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(24, 12), 0.5, 0), Size = UDim2.new(0.36, 0, 1, -q(24, 12)), ZIndex = 3, Parent = about })
+	text(about, "Got a code? Type it here (it works once). New codes come with updates.", q(28, 15), nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.36, q(56, 28), 0.5, 0), Size = UDim2.new(0.64, -q(80, 40), 1, -q(24, 12)) })
 	Pack.icon("ticket", q(60, 31), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(24, 12), 0.5, 0), ImageColor3 = GREY, ZIndex = 3, Parent = field })
 	local box: TextBox = new("TextBox", {
 		Size = UDim2.fromScale(1, 1),
@@ -524,7 +552,7 @@ local function pageCodes(body: Frame): (() -> ())?
 			box.Text = clean
 		end
 	end)
-	local b, word = press("off", "REDEEM", q(36, 19), { Name = "Redeem", Position = UDim2.fromOffset(0, q(194, 101)), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
+	local b, word = press("off", "REDEEM", q(36, 19), { Name = "Redeem", Position = UDim2.fromOffset(0, fieldH + gap), Size = UDim2.new(1, 0, 0, BTN), Parent = body })
 	local function typed()
 		lit(b, word, #box.Text >= 4)
 	end
@@ -550,15 +578,15 @@ local function pageProperty(body: Frame): (() -> ())?
 	local rows: { RowOf } = {}
 	local anyReady = false
 	if #p.rent == 0 then
-		table.insert(rows, { icon = "house", sub = "No penthouse yet. A penthouse's wall safe pays rent every day: collect it here or at the safe." })
+		table.insert(rows, { icon = "house", photo = "house_keys", sub = "No penthouse yet. A penthouse's wall safe pays rent every day: collect it here or at the safe." })
 	end
 	for _, r in p.rent do
 		local isReady = left(r.readyIn) <= 0
 		anyReady = anyReady or isReady
-		table.insert(rows, { icon = "house", title = r.name, sub = if isReady then "The safe is full" else nil, refill = if isReady then nil else r.readyIn, amount = "+" .. UI.formatCash(r.rent), off = not isReady })
+		table.insert(rows, { icon = "house", photo = "house_keys", title = r.name, sub = if isReady then "The safe is full" else nil, refill = if isReady then nil else r.readyIn, amount = "+" .. UI.formatCash(r.rent), off = not isReady })
 	end
 	local suite = p.suite
-	table.insert(rows, { icon = "key", title = "HOTEL SUITE", sub = if suite then suite.name .. " pays " .. UI.formatCash(suite.perMinute) .. " every minute you play, straight into your cash" else "Buy a suite at the Novotel Yangon Max: it pays every minute you play" })
+	table.insert(rows, { icon = "key", photo = "house_keys", title = "HOTEL SUITE", sub = if suite then suite.name .. " pays " .. UI.formatCash(suite.perMinute) .. " every minute you play, straight into your cash" else "Buy a suite at the Novotel Yangon Max: it pays every minute you play" })
 	local h = q(110, 62)
 	local list = scroller(body, 0, BTN + q(14, 7), #rows * (h + ROW_GAP) - ROW_GAP)
 	local ticks = {}

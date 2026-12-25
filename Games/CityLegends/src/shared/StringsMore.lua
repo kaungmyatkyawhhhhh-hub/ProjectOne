@@ -815,6 +815,10 @@ local T: { [string]: { any } } = {
 	["act.deliverySign"] = { "DELIVERY JOBS", "ပစ္စည်းပို့ အလုပ်", true },
 	["shop.enginePower"] = { "%d hp. Fully upgraded: %d hp", "%d hp။ အပြည့်မြှင့်ရင် %d hp", true },
 	["shop.engineSlower"] = { "Slower than your engine now", "အခု အင်ဂျင်ထက် နှေး", true },
+	["nm.inHours"] = { "%dh %02dm", "%d နာရီ %02d မိနစ်", true },
+	["nm.inMinutes"] = { "%d min", "%d မိနစ်", true },
+	["care.worthNow"] = { "Worth %s now", "ယခု တန်ဖိုး %s", true },
+	["act.stillOn"] = { "The delivery goes on: follow the arrow", "ပို့ဆောင်ရေး ဆက်ရှိသည်: မြှားအတိုင်း မောင်းပါ", true },
 	-- (end of the 24 Dec words)
 }
 

@@ -374,10 +374,11 @@ function NightMarketUI.isOpen()
 	return win ~= nil and win.alive
 end
 
--- how long to the next stock, "2:14" (the dealer menu's button)
+-- how long to the next stock, "2h 14m" or "39 min" (the dealer menu's button; "0:39" read like 39 seconds)
 function NightMarketUI.timeLeft()
 	local now = math.floor(workspace:GetServerTimeNow())
-	return string.sub(clock(NightRules.endsAt(NightRules.block(now)) - now), 1, -4)
+	local minutes = math.max(0, math.floor((NightRules.endsAt(NightRules.block(now)) - now) / 60))
+	return if minutes >= 60 then S.get("nm.inHours", minutes // 60, minutes % 60) else S.get("nm.inMinutes", minutes)
 end
 
 -- under: the ScreenGui it covers, still(): is that menu still open. bought(result): after each buy (result.data = the player's new data).

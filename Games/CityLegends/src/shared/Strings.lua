@@ -1146,8 +1146,8 @@ local T: { [string]: { any } } = {
 	["jobWhere.dealer"] = { "Rider Auto, Kabar Aye", "Rider Auto, Kabar Aye" },
 	["jobWhere.mall"] = { "Golden Thread Boutique, Myanmar Plaza", "Golden Thread Boutique, Myanmar Plaza" },
 	-- goals (server Config.Goals texts; numbers come through the %d templates)
-	["goal.bankDrifts"] = { "Bank %d drifts", "Drift %d ကြိမ် သိမ်းပါ" },
-	["goal.bankDrift"] = { "Bank a drift", "Drift တစ်ခု သိမ်းပါ" },
+	["goal.bankDrifts"] = { "Land %d drifts", "Drift %d ကြိမ် သိမ်းပါ" },
+	["goal.bankDrift"] = { "Land a drift", "Drift တစ်ခု သိမ်းပါ" },
 	["goal.buyHouse"] = { "Buy a house", "အိမ် ဝယ်ပါ" },
 	["goal.secondCar"] = { "Buy your second car", "ဒုတိယ ကား ဝယ်ပါ" },
 	["goal.chips"] = { "Collect %d chips", "Chip %d ခု စုပါ" },

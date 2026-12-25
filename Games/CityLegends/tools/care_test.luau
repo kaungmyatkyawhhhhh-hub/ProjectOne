@@ -125,7 +125,7 @@ bad.e, bad.t, bad.b, bad.h = 10, 10, 10, 10
 bad.m = bad.last + W.ServiceEvery + 10
 local _, _, _, cond2 = CarCare.value(newId, bad)
 check(cond2 >= 1 - V.ConditionMax - 1e-9 and cond2 < 0.95, "condition takes at most 10%")
-check(string.find(CarCare.breakdown(newId, bad), "→", 1, true) ~= nil, "breakdown: " .. CarCare.breakdown(newId, bad))
+check(string.find(CarCare.breakdown(newId, bad), "^Worth %$[%d,]+ now") ~= nil, "breakdown: " .. CarCare.breakdown(newId, bad))
 
 -- wear effects
 local w = CarCare.fresh(newId)
