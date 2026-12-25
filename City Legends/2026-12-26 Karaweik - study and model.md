@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Karaweik Palace: study and 1:1 model
 
-The golden double barge on the east shore of Kandawgyi lake. Built offline from dated photos (26 Dec). Asset IDs and the steps for Studio are at the top of `Karaweik.luau`. The night mask was changed at 04:00 on 26 Dec and the mesh (beak closed) at 03:54: an upload from before that is an older version.
+The golden double barge on the east shore of Kandawgyi lake. Built offline from dated photos (26 Dec) and **in the map since 26 Dec** (looked at by day, at night, from the lake and from the road; not published yet). In Studio: night glow 0.3, tag `FacadeNight`, 40 unseen boxes to stand on, a ramp with kerbs from the road (`Shore`; the ground is cut 2.4 studs under the paving, because smoothed ground stands about 1 stud over the cut), and the lake water was made dark green. A false block of flats on the shore (the map's gate read as a building) is out. The real shore gate is not built: no photo. Asset IDs and the steps for Studio are at the top of `Karaweik.luau`. The night mask was changed at 04:00 on 26 Dec and the mesh (beak closed) at 03:54: an upload from before that is an older version.
 
 ## Files
 - Build script: `Games/CityLegends/tools/yangon/karaweik.py`. `python tools/yangon/karaweik.py` makes everything and runs the checks (50 s); `--shots` makes the preview pictures (Blender 3.6 in the background).

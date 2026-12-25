@@ -1,6 +1,6 @@
 # Botataung, City Hall, Kaba Aye: photo study (26 Dec 2026)
 
-Three scripts came out of this, in `Games/CityLegends/tools/yangon/`: `BotataungYard.luau`, `CityHallPaint.luau`, `KabaAyeGold.luau`. Each has an undo. **Not run in Studio yet**: only tested offline with a stand-in map. Photos are linked, not copied (they belong to other people).
+Three scripts came out of this, in `Games/CityLegends/tools/yangon/`: `BotataungYard.luau`, `CityHallPaint.luau`, `KabaAyeGold.luau`. Each has an undo. **All three were run in Studio on 26 Dec** and looked at in Play (not published yet); Kaba Aye also got its stone plaza (`KabaAyePlaza.luau`). Photos are linked, not copied (they belong to other people).
 
 Scale: **1 m = 3 studs** (`geo.py`, `YANGON_SCALE=1to1`), not 3.571.
 

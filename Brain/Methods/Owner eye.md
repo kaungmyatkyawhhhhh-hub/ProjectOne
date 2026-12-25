@@ -139,3 +139,4 @@ Then log the decision (game's Decisions note), and if the owner still corrects s
 - 24 Dec 2026 (Myanmar City, dark windows): "for our windows, we dont have any textures", and after the fix, on the menu buttons: "On these too, theres no textures". Check: list every kind of piece and tick the effect off on each; flat dark = unfinished.
 - 24 Dec 2026 (Myanmar City, shop cars): "these cars pictures could look way better like the one in the studgui pack". Check: studio light, seen on the real card next to the best pack picture, then at full size for makers' marks.
 - 24 Dec 2026 (Myanmar City, main menu): "the main menu should have 3d effect too". Check: go through the screens in a new player's order; the effect is on the first one.
+- 26 Dec 2026 (Myanmar City, streets): "The road lines are missing". Check: sit in the car and look down the road, by day, at night and in rain; lines, railings and wires are there up to the horizon.
