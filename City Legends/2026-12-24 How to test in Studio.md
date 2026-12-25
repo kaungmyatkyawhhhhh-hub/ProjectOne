@@ -12,6 +12,9 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 
 ## Traps that cost time
 - **A missing message after pressing Escape in a test was Roblox's own menu taking the next key, not a bug.** Escape closes our card and also opens Roblox's menu; the next key goes there. Log the presses before blaming the screen.
+- **`K.real()` sometimes answers "no picture".** Then set `workspace:SetAttribute("FlatUi", true)` on the client, open the window again and take a plain screenshot. FlatUi goes away with the Play.
+- **To drive with real keys after `K.start()`:** clear the player attribute `TestDrive` on the client. While it is there the car ignores the keyboard (25 Dec: it looked like a broken engine).
+- **The crate opening test runs in 22 parts, six at a time** (`python tools/market/opening/runtest.py phone` and `pc`, about 32 s each).
 - **`K.real()` is a still copy.** After any change: `K.un()`, then `K.real()` again. Twice an old picture was judged as the new one.
 - Never press the key after a "not found": it presses whatever was picked before. Safe way: before each pick set `GuiService.SelectedObject = nil`, and when nothing was found bind Return to an action that does nothing (`ContextActionService:BindActionAtPriority`) until the next pick. On 25 Dec a blind Return opened Roblox's purchase box (a test id; nothing was bought).
 - `workspace:SetAttribute` gives nothing back: never put it inside `tostring()`.

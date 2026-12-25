@@ -4,7 +4,7 @@ What Myanmar City sells for Robux, at which price, and why. The studies behind i
 
 > Owner, 24 Dec 2026: "study about the prices and what can make us generate the most robux. our goal is 1M robux a month. have u done funnels? [...] do microtransactions actually work? if it does, try to implement it in our game since we have like almost 0 microtransactions rn and idk about monetization so you can decide on these after studying about them"
 
-**State (24 Dec, about midnight):** built, and tested in Studio with test ids. **Not on sale yet.** The new products don't exist on Roblox: their ids are 0 in `src/shared/Shop.lua`, and a thing with id 0 is hidden everywhere. Making them needs two permissions from the owner (see "The owner's own clicks").
+**State (25 Dec):** built, tested in Studio, and **all 14 new products exist on Roblox** (the owner allowed it in Studio: "Yes, allowed"). Players see them after the next publish. The table of ids is in part 11. The three passes and the spins still have their old price and text on Roblox: Claude changes those right before the publish, because they also change the version that is live now.
 
 ![[Game - shop, first page (phone).jpg]]
 
@@ -23,6 +23,7 @@ What Myanmar City sells for Robux, at which price, and why. The studies behind i
 | **Garage Space** | 49 | 49 | |
 | **Launch Edition:** Horizon BNR34 in its own purple, plate "LAUNCH 1, 2, 3 ..." | **399** | new | One car, on sale until 31 January 2027, then never again. Already own the car: you get the look, the number and $375,000 |
 | **Gifts** of the three passes | same as the pass | new | 32 of 46 similar games have gifts, almost all at the same price |
+| **Skyfreight crate** 1x / 3x / 10x (owner, 25 Dec: "Yes i allow crate for robux") | **399 / 1,099 / 3,499** | new | Epic or better every time, never a car you have until that rarity is complete. 3x is 8% less, 10x 12% less |
 
 Roblox Plus members also get 10% more cash.
 
@@ -44,7 +45,8 @@ The green "+" beside the cash opens the cash page. It is hidden while driving fa
 - Nothing for Robux makes a car faster. No bail, escape, wait skip or paid test drive for Robux.
 - No Robux offer on anything with a random result, except the wheel's own spins, with the odds shown.
 - Crates and random plates are hidden where Roblox doesn't allow paid random items. Because cash can be bought, our cash crates count as that.
-- The Robux crate (Skyfreight) stays off until the owner says yes.
+- The Robux crate (Skyfreight) is on since 25 Dec (owner: "Yes i allow crate for robux"). A Hypercar costs about 12,600 Robux on average, so **never advertise it as "the way to a Hypercar"**.
+- Roblox's rule for paid random things: every possible car and its real chance can be read before buying, and the chances change when a player already has cars. The ODDS page does that by itself.
 - One offer at a time, never over driving, a robbery or the guide.
 
 ## 4. The shop page
@@ -113,13 +115,13 @@ What is still open is listed on the owner's PC (`Games/CityLegends/build/swarm/m
 **Not tested:** a real purchase, a real phone, two players (gifts, the race pot, the last Night Market car), a gamepad, Reduced Motion. Only the builder has judged the look.
 
 ## 9. The owner's own clicks
-1. **Let Claude make the products:** in Studio, Assistant, MCP Permissions: allow `developer-product:write` and `game-pass:write`. Or make them by hand on create.roblox.com: 5 cash packs, the 1 hour of 2x cash (25), all 3 passes (699), Launch Edition (399), three gifts (399, 199, 249). The three new pass prices also change the version that is live now, so do it right before publishing.
-2. **Who can play:** on the first day only age-checked players of 16 and over, and Trusted Friends. For the younger ones: the group owner's ID, 2-step verification, the full questionnaire, 1,000 Robux (they come back), then 100 plays by active 16+ players in 60 days. Answer the questionnaire truthfully: robbery, police, digital purchases, paid random items.
-3. **Leave Managed Pricing on.** Cheaper countries then see a lower price: 43 to 52% more passes sold there in Roblox's own test.
-4. **Shop outside the game** (Creator Hub > Monetization > Shop): Garage Space = Listed. Starter Pack and Spins = Not Listed.
+1. ~~Let Claude make the products~~ **done 25 Dec.** Still to do: tell Claude just before you publish, so the three pass prices and "5 Spins" change at the same time.
+2. **Who can play:** on the first day only age-checked players of 16 and over, and Trusted Friends. For the younger ones: the group owner's ID, 2-step verification, the full questionnaire, 1,000 Robux (they come back), then 100 plays by active 16+ players in 60 days. Answer the questionnaire truthfully: robbery, police, digital purchases, **paid random items: yes** (crates and spins; it must be sent again if it says no).
+3. **Accept Managed Pricing once** (Creator Hub asks for it), then Claude can switch it on for every product. Cheaper countries then see a lower price: 43 to 52% more passes sold there in Roblox's own test.
+4. **Shop outside the game** (Creator Hub > Monetization > Shop): Garage Space = Listed. Starter Pack, Spins and the crates = Not Listed.
 5. **Private server price:** 99 or 149, once. A later change ends everybody's subscription.
 6. **Share Link** for every post.
-7. **Skyfreight** (crate for Robux): yes or no.
+7. ~~Skyfreight: yes or no~~ **yes, 25 Dec.**
 8. Publish.
 
 ## 10. Left out, and why
@@ -135,3 +137,23 @@ What is still open is listed on the owner's PC (`Games/CityLegends/build/swarm/m
 
 ## 11. In the code
 `shared/Shop.lua` (what is sold, ids) · `client/ShopItems.lua` (prices, owned or not, buying) · `client/MenuShop.lua` (the page) · `client/ShortCash.lua` (the "to go" card) · `client/GiftUI.lua` · `client/OffersClient.lua` (Starter card) · `server/Store.lua` (the only place that hands things out) · `server/Offers.lua` and `server/Track.lua` (counting). Older note: [[2026-11-18 Store live - passes and products]].
+
+## 11. The products on Roblox (made 25 Dec 2026)
+| Product | Robux | Product id |
+|---|---|---|
+| $40,000 Cash | 49 | 3751844335 |
+| $130,000 Cash | 149 | 3751844371 |
+| $375,000 Cash | 399 | 3751844390 |
+| $800,000 Cash | 799 | 3751844412 |
+| $1,800,000 Cash | 1,699 | 3751844427 |
+| 2x Cash for 1 Hour | 25 | 3751844443 |
+| All 3 Passes | 699 | 3751844458 |
+| Launch Edition Car | 399 | 3751844475 |
+| Gift: 2x Cash | 399 | 3751844493 |
+| Gift: Double Pay | 199 | 3751844513 |
+| Gift: VIP | 249 | 3751844530 |
+| Skyfreight Crate | 399 | 3751847933 |
+| 3 Skyfreight Crates | 1,099 | 3751855264 |
+| 10 Skyfreight Crates | 3,499 | 3751855280 |
+
+Each has its own picture (`tools/ui_pack/product_icons.py`). Tested on 25 Dec with test receipts, each sent twice: given once. **Not tested: a real purchase.**

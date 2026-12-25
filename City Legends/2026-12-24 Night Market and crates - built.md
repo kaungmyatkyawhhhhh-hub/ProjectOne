@@ -25,17 +25,27 @@ The first drawing, before the new look:
 - Too little cash: "You need $179,000 more", and from the third time a card with the smallest cash pack that covers it ([[2026-12-24 Money plan - passes, products, prices]], part 2). **Never on crates:** there it stays one red line.
 
 ## Crates (STORE, tile "Import Crates")
-- Basic $90,000, Premium $750,000, OPEN 1 or OPEN 5. All numbers come from `CrateRules.lua`.
+- Basic $90,000, Premium $750,000. **Open 1x, 3x or 10x** (owner, 25 Dec 2026: "i think u should make it so that players can open crates 1x , 3x , 10x"; before it was 1 or 5). No discount on cash crates. All numbers come from `CrateRules.lua`.
+- 10 results stand in two columns beside the best car.
+
+![[Game - import crates 1x 3x 10x (phone).jpg]]
+![[Game - 10 crates opened (phone).jpg]]
+
 - The server takes the money, picks the cars and saves before the opening starts. After a lost connection the results are shown the next time the shop opens.
 - A new car waits at the airport road. A car you have pays back 30%.
 - The opening takes 2.1 seconds (Common) to 5.7 seconds (Hypercar) and has SKIP. Low-end phones and Reduced Motion get a short version: the closed container, then the car. See [[2026-12-24 Crate opening - cutscene]].
 
-## Skyfreight (Robux): built, switched off, not shown
-To switch it on, with the owner's own yes:
-1. Make the product on Roblox and choose the price.
-2. In `SkyfreightRules.lua` set `ProductId`, `Robux` and `Enabled = true`.
-3. In `Store.lua` add a grant that calls `Crates.giveSkyfreight(player)`.
-4. Decide what a duplicate pays back: the code pays 30%, the 17 Nov design says about 50%.
+## Skyfreight (Robux): on since 25 Dec
+Owner, 25 Dec: "Yes i allow crate for robux".
+- 1x 399, 3x 1,099, 10x 3,499 Robux. Epic 58%, Legendary 32%, Mythic 7%, Hypercar 3%. A Legendary at least every 10, a Hypercar at least every 100.
+- Never a car you have, until you have every car of that rarity. Then it pays cash back.
+- Its cars can't be sold or traded. Hidden by itself where Roblox doesn't allow paid random items.
+- The game saves the cars before it shows them. After a lost connection, or a purchase from outside the crate screen, the results wait and play the next time the crates open.
+- `SkyfreightRules.Enabled = false` takes it off the screen; crates already paid are still given.
+- **A car that waits at the airport road must not be given a second time by anything else.** Code that gives a car asks `Crates.isWaiting(profile, id)` first (Market, Rewards, Goals, the first-car pick do).
+
+**Tested in Play on 25 Dec** (test save): 3x and 10x with test receipts, each sent twice, gave 13 crates, 13 different cars, all 13 shown on the next opening. An independent check found six faults in the first version; all fixed: a Skyfreight car could be turned into cash, a result was visible before the save, two openings could play at once, a paid result could disappear unseen, the end of the wheel's list was cut off, one Burmese line said the wrong thing.
+**Not tested:** a real purchase, leaving in the middle of an opening.
 
 ## In Studio since 24 Dec
 All 18 files are in (they compile), the crate picture is uploaded (now 74059688495978; the first one was 105114144892309). `BuyCar` now refuses a car that already waits at the airport road. Burmese texts are new and marked for checking in `Strings.lua` (keys `nm.`, `crate.`, `odds.`).

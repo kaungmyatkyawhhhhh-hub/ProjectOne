@@ -3,7 +3,7 @@
 ## Done
 - Every script in Studio equals the repo: 247 of 248 (25 Dec, `tools/repo_vs_studio.py` + `.luau`; the four changed after that were compared one by one). The one difference, `LamboClusterArt`, is on purpose.
 - Second copy of `SVJClusterArt` removed.
-- Save store name is the live one, no test settings left on the place (checked at version 2800).
+- Save store name is the live one, no test settings left on the place (checked at version 2804).
 
 - **Audit of the server code:** the points that had to be fixed before release are fixed. [[2026-12-24 Audit before release - results]]
 - **Ways to get money for nothing** closed and tested: [[2026-12-24 Money plan - passes, products, prices]], part 7.
@@ -12,13 +12,15 @@
 - **The store:** an independent review found three faults; fixed and tested. Every kind of purchase sent twice was given once.
 - **Three independent judges** of the screens: phone 7.5, PC 7.4 out of 10 in the last round. [[2026-12-25 Polish before release - second judge, rewards, delivery]]
 - **Low-end phones:** half the parts and draw calls, the same picture; street lamps and poles now really appear on phones. [[2026-12-24 Low-end phones - optimisation]]
-- Newest good save: **place version 2800** (25 Dec). Good older ones: 2794, 2791, 2775. **Don't publish 2654, 2725, 2731, 2786 or 2788.**
+- **Shop products:** all 14 exist on Roblox, ids in the game (25 Dec). Crates 1x / 3x / 10x and the Robux crate tested in Play.
+- **The engine starts by itself** when the player sits down, phone and PC (owner, 25 Dec). It stops only when the tank is empty; with fuel again the gas pedal starts it.
+- Newest good save: **place version 2804** (25 Dec). Good older ones: 2800, 2794, 2791, 2775. **Don't publish 2654, 2725, 2731, 2786 or 2788.**
 
 ## Before the publish (Claude)
 - Compare every script once more, by checksum.
 - Store name `CityLegends_v1`, every test switch and false shop id off, `_PlayKit` out ([[2026-12-24 How to test in Studio]]).
 - `ServerStorage.Billboards_old21Nov` stays: 60 small pieces on the server only, players never load them.
-- Put the ids of the new products into `Shop.lua`, then change the three pass prices right before the publish.
+- Change the three pass prices, the VIP text and "5 Spins" on Roblox right before the publish (they also change the version that is live now).
 
 ## Still to test in Studio
 - A gamepad in the menu. Reduced Motion. Leaving during a crate opening and coming back.
@@ -31,7 +33,7 @@
 
 ## Owner's own clicks
 - create.roblox.com -> Creations -> City Legends -> Configure -> name "Myanmar City" -> Save. (The name can't be changed from here.)
-- **Shop:** the 8 clicks in [[2026-12-24 Money plan - passes, products, prices]], part 9 (first: allow Claude to make the products).
+- **Shop:** the 8 clicks in [[2026-12-24 Money plan - passes, products, prices]], part 9 (first: accept Managed Pricing once, send the questionnaire again with paid random items = yes).
 - **Chat:** Studio > Explorer > TextChatService > Properties > ChatVersion > TextChatService, then save. The old chat lies over the left buttons.
 - Publish.
 
