@@ -11,10 +11,10 @@ local PATCH = {
 			if kind ~= "OfferRefused" or type(info) ~= "table" or not opened or not ui then return end
 			if plate then plate:Destroy() end
 			local w = math.min(520, ui.stage.Size.X.Offset - 40)
-			local mine = New("Frame", { Name = "Refused", BackgroundColor3 = Color3.fromHex("#1B1D24"), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(w, 48), ZIndex = 40 }, ui.stage)
+			local mine = New("Frame", { Name = "Refused", BackgroundColor3 = Color3.fromHex("#1B1D24"), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(w, 48), ZIndex = 20000 }, ui.stage)
 			plate = mine
 			M.Slot(mine, M.Of("Slot"))
-			say(mine, WHY[info.reason] or "Try again later.", 17, 12, 12, w - 24, { Name = "Why", TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 45 })
+			say(mine, WHY[info.reason] or "Try again later.", 17, 12, 12, w - 24, { Name = "Why", TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 20000 })
 			task.delay(3, function() if mine.Parent then mine:Destroy() end end)
 		end)
 	end
