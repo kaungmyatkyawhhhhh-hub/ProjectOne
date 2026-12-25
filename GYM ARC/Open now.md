@@ -2,17 +2,15 @@
 
 One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 02:40 PC clock)
 
-**Live: v5026.** In Studio: v5027 = the same plus the test switch. Never publish v5027.
+**Live: v5026**, phone and friend check good (owner, 26 Dec: "All good"). In Studio: v5027 = the same plus the test switch. Never publish v5027.
 
 ## Only the owner can do this
-1. Restart Servers (outdated only), if not done yet.
-2. Phone check, 5 minutes. Friend check, 3 minutes. ([[2026-12-24 Publish sheet for the owner]], steps 4 and 4b)
-3. Prices, names and texts, steps 6 to 14. North Star ends 27 Dec, 14:30 PC clock.
-4. Creature Tower Defense: yes or no to new pictures when the sheet with the new ideas is there.
+1. Prices, names and texts on the live version, if not done yet: [[2026-12-24 Publish sheet for the owner]], steps 6 to 14. North Star ends 27 Dec, 14:30 PC clock.
+2. Creature Tower Defense: yes or no to new pictures when the sheet with the new ideas is there.
 
 ## Then, in this order
-1. **New first minute** goes in. Starts when the owner's two checks are good. One fresh session, one Studio hold, from these parts:
-   - order of steps, scenes and saving: onboarding (being checked, then saved online)
+1. **New first minute** goes in. Being done now by a fresh session (gym-arc-first-minute); lead page `Patches/2026-12-26 first minute (onboarding)/README.md`. Parts:
+   - order of steps, scenes and saving: the lead page
    - 10 reps, Ned's coins, numbers, 50/50 split: `Patches/after Christmas/first minute (money)/README.md`
    - lifting feel: `Patches/2026-12-26 first minute (lifting)/README.md`
    - buttons, fight bar, POWER BAR card: `Patches/2026-12-26 first minute (menus)/README.md`
@@ -23,5 +21,5 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 02:40 PC clo
 4. [[After Christmas list]]. Small: growths 20 to 25 change only the height at the growth itself; Hall of Fame players who reset before 9 Dec may come back at growth 6 to 8 instead of 17 (one test).
 
 ## Sessions
-- Working: one-button check (new), onboarding (last review of the first minute).
-- Finished, their work is in the files above: bodies, money, lifting, menus, auras, lighting. No new jobs for them; new jobs get fresh sessions.
+- Working: first minute (new), one-button check (last test).
+- Finished, their work is in the files above: onboarding, bodies, money, lifting, menus, auras, lighting. No new jobs for them; new jobs get fresh sessions.
