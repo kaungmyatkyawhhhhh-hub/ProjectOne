@@ -9,7 +9,7 @@
 
 return {
 	Enabled = true,
-	ProductId = 0, -- 0: not made on Roblox yet, hidden
+	ProductId = 3751847933, -- (0: hidden)
 	NoDoubles = true,
 	odds = { Epic = 58, Legendary = 32, Mythic = 7, Hypercar = 3 },
 	pity = { Legendary = 10, Hypercar = 100 },

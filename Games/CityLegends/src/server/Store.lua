@@ -487,7 +487,7 @@ local function giftCall(player: Player, what: any, pass: any, toId: any): any
 	if not to then
 		return { ok = false, message = "That player has it already or left" }
 	end
-	if not fairGift(player, to) then
+	if what == "choose" and not fairGift(player, to) then -- (a gift that is paid already always goes)
 		return { ok = false, message = "Prices differ by country: that player can't get this gift" }
 	end
 	local d = deps.Rewards.data(profile)

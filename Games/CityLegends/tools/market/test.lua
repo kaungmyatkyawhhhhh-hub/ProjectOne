@@ -35,6 +35,12 @@ Random = { new = function(seed)
 	return r
 end }
 
+function table.find(t, v)
+	for i, x in ipairs(t) do
+		if x == v then return i end
+	end
+	return nil
+end
 local clock = 1766570400
 os.time = function() return clock end
 local cpu = 0
@@ -290,12 +296,19 @@ r2 = crates(p, "open", { crate = "Basic", count = 1 })
 local b = r2.state.unseen.list[1]
 check("and then it opens", r2.ok and prof.Cash == 10000000 - 90000 + b.back)
 crates(p, "seen")
+local SkyRules = require("SkyfreightRules")
+local skyId = SkyRules.ProductId
+SkyRules.ProductId = 0
 for _, bad in ipairs({ { crate = "Skyfreight", count = 1 }, { crate = "Premium", count = 2 }, { crate = "Premium", count = -5 }, { crate = "Premium", count = 0 / 0 }, { crate = {}, count = 1 }, 7 }) do
 	local cash = prof.Cash
 	check("a wrong ask is refused", not crates(p, "open", bad).ok and prof.Cash == cash)
 end
-check("Skyfreight is not in the state", crates(p, "state").sky == nil)
-check("Skyfreight can't be given while off", Crates.giveSkyfreight(p) == false)
+check("Skyfreight is not in the state without its product", crates(p, "state").sky == nil)
+SkyRules.ProductId = 77
+SkyRules.Enabled = false
+check("Skyfreight is not in the state while switched off", crates(p, "state").sky == nil)
+SkyRules.Enabled = true
+check("Skyfreight can't be opened for cash", not crates(p, "open", { crate = "Skyfreight", count = 1 }).ok)
 prof.Cash = 749999
 check("not enough cash", crates(p, "open", { crate = "Premium", count = 1 }).key == "nm.noCash" and prof.Cash == 749999)
 
@@ -356,12 +369,121 @@ wprof.Shelved = { nisun_gtr = true }
 wprof.Crates.From = { nisun_gtr = true }
 check("a car put away keeps its mark", Crates.isFrom(wprof, "nisun_gtr"))
 check("only once", wprof.Cash == math.floor(byId.nisun_350z.Price * 0.3 + 0.5))
+---------------------------------------------------------------------
+-- 2b. the Robux crate (Skyfreight), as server/Store calls it: giveSkyfreight -> undo, after
+---------------------------------------------------------------------
+do
+	local sum = 0
+	for _, v in pairs(SkyRules.odds) do sum = sum + v end
+	check("Skyfreight chances add up to 100", math.abs(sum - 100) < 1e-9, sum)
+	-- what the card and the ODDS page show (CrateLogic.now) = what the roll gives, a sure crate too
+	for _, case in ipairs({ { SkyRules, { Legendary = 0, Hypercar = 0 } }, { SkyRules, { Legendary = 9, Hypercar = 9 } }, { SkyRules, { Legendary = 3, Hypercar = 99 } }, { CrateRules.Cash.Premium, { Legendary = 7, Hypercar = 7 } }, { CrateRules.Cash.Basic, {} } }) do
+		local shown, hits, steps = CrateLogic.now(case[1], case[2]), {}, 20000
+		for i = 1, steps do
+			local name = CrateLogic.roll(case[1], case[2], (i - 0.5) / steps)
+			hits[name] = (hits[name] or 0) + 1
+		end
+		local total = 0
+		for _, name in ipairs(CrateLogic.ORDER) do
+			total = total + (shown[name] or 0)
+			check("the chance shown is the chance rolled: " .. name, math.abs((hits[name] or 0) / steps * 100 - (shown[name] or 0)) < 0.011, (hits[name] or 0) / steps * 100 .. " / " .. tostring(shown[name]))
+		end
+		check("the chances shown add up to 100", math.abs(total - 100) < 1e-9, total)
+	end
+	local function buy(p)
+		local undo, after = Crates.giveSkyfreight(p)
+		assert(undo and after)
+		return undo, after
+	end
+	-- never a car the player has, until a rarity is complete; every car can come out
+	local s, sp = join(0)
+	local had, crateN, doubles, early = {}, 0, 0, 0
+	for _ = 1, 900 do
+		local _, after = buy(s)
+		after()
+		crateN = crateN + 1
+		local u = crates(s, "state").unseen
+		check("one paid crate = one result", #u.list == 1 and u.crate == "Skyfreight")
+		local x = u.list[1]
+		if had[x.id] then
+			doubles = doubles + 1
+			for _, id in ipairs(pools[x.r]) do
+				if not had[id] then early = early + 1 end
+			end
+		end
+		check("a double pays 30%, a new car nothing", x.back == (x.new and 0 or math.floor(byId[x.id].Price * 0.3 + 0.5)))
+		had[x.id] = true
+		crates(s, "seen")
+	end
+	check("no double before the rarity is complete", early == 0, early)
+	check("and doubles pay back after it", doubles > 0)
+	for name in pairs(SkyRules.odds) do
+		for _, id in ipairs(pools[name]) do check("every car can come out: " .. id, had[id]) end
+	end
+	check("a full rarity is told", crates(s, "state").sky.full.Epic == true and #crates(s, "state").sky.left.Epic == #pools.Epic)
+	-- a new player: the list leaves out what they have (owned and waiting)
+	local t, tp = join(500)
+	tp.Owned[pools.Mythic[1]] = true
+	local before = crates(t, "state")
+	check("the list leaves out an owned car", #before.sky.left.Mythic == #pools.Mythic - 1 and not before.sky.full.Mythic)
+	-- the save fails: everything is as before, and nobody saw anything
+	studio = true
+	for _, tier in ipairs({ "Epic", "Mythic", "Hypercar" }) do
+		t.attr.TestCrateRoll = tier
+		tp.Crates.Pity.Skyfreight = { Legendary = 4, Hypercar = 44 }
+		local undo = buy(t)
+		local mid = crates(t, "state")
+		check("nothing is shown while it is saved", mid.unseen == nil)
+		crates(t, "seen")
+		check("and nothing is lost by a 'seen' meanwhile", tp.Crates.Unseen ~= nil)
+		t.Character = { FindFirstChild = function() return { Position = at } end }
+		cpu = cpu + 60
+		wake()
+		check("nor picked up", #tp.Crates.Pending == 1)
+		undo()
+		local now = crates(t, "state")
+		check("undone: " .. tier, #now.waiting == 0 and now.unseen == nil and now.pity.Skyfreight.Legendary == 4 and now.pity.Skyfreight.Hypercar == 44 and next(tp.Crates.Sky) == nil and tp.Cash == 500, tp.Cash)
+	end
+	-- (a double undone gives its cash back too)
+	for _, id in ipairs(pools.Mythic) do tp.Owned[id] = true end
+	t.attr.TestCrateRoll = "Mythic"
+	local undo = buy(t)
+	check("a double pays", tp.Cash > 500)
+	undo()
+	check("a double undone", tp.Cash == 500 and crates(t, "state").unseen == nil, tp.Cash)
+	-- saved: shown, picked up, can't be sold, for good
+	t.attr.TestCrateRoll = "Hypercar"
+	local _, after = buy(t)
+	after()
+	local won = crates(t, "state").unseen.list[1].id
+	check("saved: shown and waiting", won and Crates.isWaiting(tp, won) and Crates.noSell(tp, won))
+	crates(t, "seen")
+	cpu = cpu + 60
+	wake()
+	check("picked up", tp.Owned[won] and not Crates.isWaiting(tp, won))
+	check("can't be sold", Crates.noSell(tp, won))
+	tp.Crates = { Sky = { [won] = true, junk = true, nisun_350z = true }, From = { [won] = true } } -- (loaded again)
+	check("still can't after a save", Crates.noSell(tp, won) and not tp.Crates.Sky.junk and not tp.Crates.Sky.nisun_350z)
+	check("a cash crate's car can be sold", not Crates.noSell(wprof, "nisun_gtr"))
+	t.attr.TestCrateRoll = nil
+	studio = false
+	-- not loaded yet: nothing, Roblox asks again
+	check("not given before the save is loaded", Crates.giveSkyfreight({}) == nil)
+	-- (paid while it is off, or where the policy changed: still given)
+	SkyRules.Enabled = false
+	check("paid is given even when it was switched off meanwhile", Crates.giveSkyfreight(s) ~= nil)
+	SkyRules.Enabled = true
+	restricted[t] = true
+end
+
 -- where paid random items are not allowed
 local z = attributes({ UserId = 999, Parent = Players })
 restricted[z] = true
 profiles[z] = { Loaded = true, Cash = 1e7, Owned = {}, Level = 1 }
 Players.PlayerAdded:Fire(z)
 check("no crates where they are not allowed", z.attr.CratesOff == true and not crates(z, "open", { crate = "Basic", count = 1 }).ok)
+check("nor the Robux one", crates(z, "state").sky == nil)
+SkyRules.ProductId = skyId
 -- Roblox doesn't answer: closed, asked again, then open
 policyDown = true
 local y, yprof = join(1e7)

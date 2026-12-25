@@ -2714,6 +2714,7 @@ function Driving.attach(model: Model)
 		popTimer = 0,
 		ignition = true, -- no ignition key (owner): the dash is always on in the car
 		engineOn = true, -- (owner, 25 Dec) the engine starts as you sit down, on every device. Off only when the tank is empty
+		warmT = os.clock(),
 		cranking = 0,
 		manual = Driving.gearbox == "Manual" and spec.Electric ~= true,
 		mgear = 0,
