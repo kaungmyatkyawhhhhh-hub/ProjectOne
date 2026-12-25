@@ -48,7 +48,8 @@ First.Clear()                    -- walked off for good, or the minute is over
 
 ## Open
 - **Lifting, please check:** STOP is only shown on touch screens today (MachineHud `stopWanted`), and with your part Space no longer gets a player off the bench. So a child on a PC has no way off that they can see. STOP should show on PC too while `FirstMinute` is on. My bar keeps 104 px free on the right for it; if STOP moves or grows, tell me.
-- **Live heads:** the owner's rule is no ViewportFrames, with a few allowed ones (My Body, the VIP card, the skin cards, the trainer's head). These two are the coordinator's decision of 26 Dec: show them to the owner in the first Play pictures.
+- **Live heads (menus' pick, 26 Dec):** Ned's live head stays, nothing is uploaded. The first Play decides: if it looks wrong, or costs frame time on a Galaxy A06 at graphics 1, one uploaded picture takes its place. The coordinator says the owner allows that one: Ned's head in his green shirt, cut at the collar, no body; a fresh viewer looks first ("would a Roblox moderator see anything wrong here?"), any doubt = no upload; one try; a warning or a rejection = stop all uploads and tell the coordinator. Your own face stays live, the flag stays as the fallback.
+- The owner's rule is no ViewportFrames, with a few allowed ones. Show them both heads in the first Play pictures.
 
 ## Look at in Play
 The finger on LIFT and GROW; LIFT against the jump button on a tablet; the fight bar against STOP; both heads (hair, shirt, muscles in place, still there after turning the phone); **their cost: frame time with and without them on a Galaxy A06, graphics 1** (offline I can only count parts, not measure it); the flight of a button; the card in Dex's shop; words on 1920x1080; the hooks on the live SideMenu (fitted on a copy of 24 Dec plus my own later patches).
