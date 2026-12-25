@@ -132,7 +132,11 @@ local function moveCar(c: Car, dt: number)
 			elseif math.abs(off) > clear * 0.75 and not c.honked then
 				c.side = math.sign(off)
 				target = r.lat + c.side * (clear + c.close)
-				target = c.lane + math.clamp(target - c.lane, -4, 4)
+				if gap > 60 then
+					target = c.lane + math.clamp(target - c.lane, -4, 4)
+				else
+					rate = 22 -- (you swerve back at it: it makes room)
+				end
 			elseif gap < 80 then
 				-- nobody steered: it gets out of the way itself (at 60 mph this is one second before it)
 				if not c.honked then
@@ -254,6 +258,13 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 			end
 			-- (a long easy line over to the kerb: a short one swung past it)
 			want, ahead, most01 = lane * LANE, math.max(16, v * (if left < 290 then 0.95 else 0.65)), 0.6
+		end
+		-- (room for the car beside you: you can't push it over the kerb)
+		for _, c in r.cars do
+			if c.side ~= 0 and c.close < 10 and c.d - d < 70 and c.d - d > -12 then
+				local room = EDGE - (s.width + c.npc.width) / 2 - 0.8
+				want = if c.side > 0 then math.min(want, room) else math.max(want, -room)
+			end
 		end
 		local p, pdir = FirstDrive.at(d + ahead)
 		local to = p + Vector3.new(pdir.X, 0, pdir.Z).Unit:Cross(Vector3.yAxis) * want - s.root.Position
@@ -467,9 +478,9 @@ local function begin(root: BasePart)
 		local pay = "+" .. UI.formatCash(amount)
 		local card = Pack.band(UI.screen(), "THREAD THE NEEDLE", pay, "orange", if UI.isTouch then 0.365 else 0.285, 1.7) -- (under the COMBO line)
 		for _, w in card:GetChildren() do
-			if w:IsA("TextLabel") and w.Text == pay then
-				w.TextColor3 = Pack.MONEY
-				w.TextSize *= 1.35
+			if w:IsA("TextLabel") then
+				w.TextColor3 = if w.Text == pay then Pack.MONEY else Pack.GOLD
+				w.TextSize *= if w.Text == pay then 1.35 else 1
 			end
 		end
 		RewardFx.cash(amount)
