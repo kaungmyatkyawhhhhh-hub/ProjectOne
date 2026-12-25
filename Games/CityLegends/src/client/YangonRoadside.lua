@@ -1035,9 +1035,31 @@ local AD_R = 320
 -- should make the streetlight dimmed yellow") a side-street lamp is dim warm yellow (NL.SideStreet), every main-road one
 -- cold white; and a small glow sprite on the head (tag LampHalo: WorldFx shows it at night). The SpotLight sits on an
 -- Attachment named LampLight, turned so it faces straight down whatever way the head is turned.
+-- (26 Dec) on a narrow street two pole lamps face each other 13 studs apart: both lit the same spot and the pavement burnt out
+-- to paper white. One light a pair (the other head still glows), which is also one light less for a phone to draw
+local TWIN = 24
+local lampLights: { [string]: { Light } } = {}
+local function twinLit(p: Vector3): boolean
+	local cx, cz = math.floor(p.X / 32), math.floor(p.Z / 32)
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			for _, l in lampLights[(cx + dx) .. "," .. (cz + dz)] or {} do
+				local a = l.Parent
+				if a and a:IsA("Attachment") and a.Parent then -- (a lamp taken down has no parent; one being built has)
+					local d = a.WorldPosition - p
+					if Vector3.new(d.X, 0, d.Z).Magnitude < TWIN then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
 local function lampLight(head: BasePart, side: boolean?)
 	local p = head.Position
 	local tint = if side then NL.SideStreet else NL.Color
+	local twin = twinLit(p)
 	local a = Instance.new("Attachment")
 	a.Name = "LampLight"
 	a.CFrame = head.CFrame:ToObjectSpace(CFrame.new(p) * CFrame.Angles(-math.pi / 2, 0, 0)) -- (its front, the light's Face, points down)
@@ -1046,9 +1068,23 @@ local function lampLight(head: BasePart, side: boolean?)
 	l.Color, l.Brightness, l.Range, l.Angle = tint, if side then NL.SideBrightness else NL.Brightness, NL.Range, NL.Angle
 	l.Shadows = false -- (the main loop gives shadows to the SHADOW_N nearest lamps ahead)
 	l.Enabled = false -- (the main loop turns on the near ones at night)
-	CollectionService:AddTag(l, "RoadsideLamp")
-	l.Parent = a
-	a.Parent = head
+	if twin then
+		a:Destroy()
+		l:Destroy()
+	else
+		CollectionService:AddTag(l, "RoadsideLamp")
+		l.Parent = a
+		a.Parent = head
+		local key = math.floor(p.X / 32) .. "," .. math.floor(p.Z / 32)
+		local list = {}
+		for _, q in lampLights[key] or {} do
+			if q.Parent then
+				table.insert(list, q)
+			end
+		end
+		table.insert(list, l)
+		lampLights[key] = list
+	end
 	head.Color = if side then NL.SideStreet else NL.Head
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "LampHalo"

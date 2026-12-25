@@ -35,7 +35,7 @@ M.S = 3
 M.NAME = "Yard26Dec"
 M.FLOOR_PART = "MAR_botas13"
 M.FLOOR_AT = Vector3.new(40188.7, 20.06, 47208.0)
-M.TILE = rgb(212, 215, 221) -- times the marble's own 232,230,224 = the grey-white of the tiles (photo June 2026)
+M.TILE = rgb(178, 187, 203) -- on the mall pavers (26 Dec, seen in Play: marble burnt out to paper in the noon sun and showed no joints)
 
 -- ground that is not white tile: x0, y0, x1, y1 (metres), height of its top over the tiles (studs), look
 -- (satellite 8 Feb 2026: roofs and tree crowns cover these places, so the ground under them is a GUESS: bare concrete
@@ -162,9 +162,8 @@ local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, c
 end
 
 local LOOK = {
-	-- (these two pictures carry their own colour: the part's colour stays white)
-	concrete = { Enum.Material.Concrete, "YgnConcreteBare", rgb(255, 255, 255) },
-	earth = { Enum.Material.Ground, "YgnDirtPacked", rgb(255, 255, 255) },
+	concrete = { Enum.Material.Concrete, "YgnConcreteBare", rgb(150, 148, 143) },
+	earth = { Enum.Material.Ground, "YgnDirtPacked", rgb(200, 195, 188) },
 }
 
 local THICK = 0.3 -- of a ground piece: most of it hides under the tiles
@@ -191,7 +190,7 @@ end
 
 local function lines(parent: Instance): number
 	for i, l in M.LINES do
-		part(parent, "Inlay" .. i, Vector3.new((l[3] - l[1]) * M.S, 0.2, (l[4] - l[2]) * M.S), CFrame.new(at((l[1] + l[3]) / 2, (l[2] + l[4]) / 2, 0.07 - 0.1)), rgb(88, 90, 92), Enum.Material.SmoothPlastic)
+		part(parent, "Inlay" .. i, Vector3.new((l[3] - l[1]) * M.S, 0.2, (l[4] - l[2]) * M.S), CFrame.new(at((l[1] + l[3]) / 2, (l[2] + l[4]) / 2, 0.07 - 0.1)), rgb(70, 71, 73), Enum.Material.SmoothPlastic)
 	end
 	return #M.LINES
 end
@@ -371,8 +370,8 @@ function M.build(): string
 		floor:SetAttribute("Before26DecVariant", floor.MaterialVariant)
 		floor:SetAttribute("Before26DecReflectance", floor.Reflectance)
 	end
-	floor.Material = Enum.Material.Marble
-	floor.MaterialVariant = "YgnMarbleWhite"
+	floor.Material = Enum.Material.Pavement
+	floor.MaterialVariant = "YgnPaversMall"
 	floor.Reflectance = 0
 	floor.Color = M.TILE
 	table.insert(out, string.format("floor %s: colour %s -> %s", M.FLOOR_PART, text(was), text(M.TILE)))

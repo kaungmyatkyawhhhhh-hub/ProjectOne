@@ -4,8 +4,8 @@
 
 	Run in Studio Edit: paste the whole file into execute_luau. Change RUN on the last lines:
 	  "kaba"    only Kaba Aye
-	  "all"     Kaba Aye + Shwedagon's main stupa + Botataung (in the satellite pictures of 8 and 11 Feb 2026 all three
-	            have the same gold, so this is the setting where they belong together)
+	  "all"     Kaba Aye + Botataung. (Shwedagon's main stupa was in it too and was put back the same day: the paler tint
+	            made it duller than the small stupas round it, and the owner wants it shiny. ShwedagonLook.luau "gold")
 	  "undo"    puts every old colour back, on all three
 	  "report"  only prints the gold that is there now
 	Old values stay on each part: Before26DecColor (and Before26DecDayColor where WorldFx keeps a DayColor).
@@ -106,20 +106,8 @@ local function kaba(out: { string })
 end
 
 local function others(out: { string })
-	-- Shwedagon: only the main stupa's own meshes (SHW_Stupa_...): only its gold was measured
-	local n = 0
-	for _, d in landmark("Shwedagon"):GetDescendants() do
-		if d:IsA("MeshPart") and string.find(d.Name, "^SHW_Stupa_") and (d.MaterialVariant == "YgnGoldLeaf" or d.MaterialVariant == "YgnGoldPlate") then
-			table.insert(out, string.format("Shwedagon  %s  %s -> %s", d.Name, text(d.Color), text(M.LEAF)))
-			tint(d, M.LEAF)
-			n += 1
-		end
-	end
-	if n == 0 then
-		table.insert(out, "Shwedagon  MISSING: no gold mesh SHW_Stupa_... found")
-	end
 	-- Botataung: every plain gold part (groups GLD, GWF, GWR); its foil trim and carved panels stay
-	n = 0
+	local n = 0
 	for _, d in landmark("Botataung"):GetDescendants() do
 		if d:IsA("BasePart") and d.Material == Enum.Material.Metal and d.MaterialVariant == "" and (near(d.Color, 255, 187, 84) or near(d.Color, 255, 190, 104)) then
 			tint(d, M.PLAIN)

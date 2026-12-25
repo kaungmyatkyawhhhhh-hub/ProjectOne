@@ -18,7 +18,7 @@ def ramp(el, stops):
 # degrees over the horizon -> colour. The ground fades in from -3.5 (from a tower the map's far edge sits above that)
 DAY = [(-90, (44, 45, 47)), (-40, (52, 54, 55)), (-11, (70, 74, 74)), (-3.5, (176, 190, 196)), (0, (212, 224, 231)), (4, (196, 216, 232)),
        (10, (164, 198, 230)), (20, (122, 169, 221)), (35, (84, 137, 205)), (55, (58, 107, 181)), (90, (46, 88, 158))]
-NIGHT = [(-90, (5, 5, 7)), (-6, (9, 9, 11)), (0, (34, 30, 30)), (3, (27, 25, 28)), (12, (13, 14, 20)), (40, (6, 7, 12)), (90, (5, 6, 10))]
+NIGHT = [(-90, (5, 5, 7)), (-6, (9, 9, 11)), (0, (29, 33, 31)), (3, (23, 27, 27)), (12, (12, 14, 19)), (40, (6, 7, 12)), (90, (5, 6, 10))]
 
 def grid(kind):
     a = (np.arange(N) + 0.5) / N * 2 - 1
@@ -61,18 +61,23 @@ def side_night():
     lights = np.zeros((N, N, 3))
     a = (np.arange(N) + 0.5) / N * 2 - 1
     for _ in range(620):
-        hd = rng.uniform(-43.5, 43.5); e = abs(rng.normal(0, .9)) + .15
+        hd = rng.uniform(-45, 45); e = abs(rng.normal(0, .9)) + .15
         if e > 2.8: continue # (higher ones hung in the air over the trees)
         x = np.tan(np.radians(hd)); y = np.tan(np.radians(e)) * np.sqrt(x * x + 1)
         px, py = int((x + 1) / 2 * N), int((1 - y) / 2 * N)
         col = np.array([(255, 246, 232), (255, 226, 178), (232, 240, 255), (255, 196, 128)][rng.choice(4, p=[.45, .25, .2, .1])], float)
         s = rng.choice([1, 1, 2, 2, 3])
-        lights[py:py + s, px:px + s] = col * rng.uniform(.55, 1)
+        lights[py:py + s, min(px, N - 1):px + s] = col * rng.uniform(.55, 1)
     L = Image.fromarray(np.clip(lights, 0, 255).astype('uint8'))
-    glow = np.asarray(L.filter(ImageFilter.GaussianBlur(5)), float) * 5 + np.asarray(L.filter(ImageFilter.GaussianBlur(18)), float) * 7
-    # the night Atmosphere and the grading take green out near the horizon: white lights came out purple with pink dots
-    # (measured 26 Dec: green at 0.69 of red). A greener picture shows as warm white
-    return im + (np.asarray(L.filter(ImageFilter.GaussianBlur(.7)), float) * 1.15 + glow) * np.array([.8, 1, .7])
+    # (26 Dec) only soft patches of light, no points: from the hill and the flyovers the points hung over the real city as a
+    # band of pink dots. Paint still has a light horizon to mirror. The night Atmosphere and the grading take green out near
+    # the horizon (green at 0.69 of red), so the picture is greener than it should look
+    f = np.asarray(L, float) / 255
+    def soft(r):  # a blur that joins left to right (the four sides are one picture)
+        k = np.exp(-2 * (np.pi * r) ** 2 * (np.fft.fftfreq(N)[:, None] ** 2 + np.fft.rfftfreq(N)[None] ** 2))
+        return np.stack([np.fft.irfft2(np.fft.rfft2(f[..., c]) * k, (N, N)) for c in range(3)], -1)
+    glow = soft(34) * 255 * 3.4 + soft(90) * 255 * 5
+    return im + glow * np.array([.78, 1, .74])
 
 def save(name, im, dither=True):
     if dither:
