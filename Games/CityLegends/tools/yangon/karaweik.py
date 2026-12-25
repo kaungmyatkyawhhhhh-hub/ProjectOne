@@ -320,17 +320,17 @@ def make_atlas():
     dg = ImageDraw.Draw(gm)
     for i in range(nb):
         x0 = i * bw
-        d.rectangle((x0, 0, x0 + bw * .12, h), fill=(244, 239, 224))
-        d.rectangle((x0 + bw * .88, 0, x0 + bw, h), fill=(244, 239, 224))
-        for q in (.12, .88):
+        d.rectangle((x0, 0, x0 + bw * .08, h), fill=(244, 239, 224))
+        d.rectangle((x0 + bw * .92, 0, x0 + bw, h), fill=(244, 239, 224))
+        for q in (.08, .92):
             d.line((x0 + bw * q, 0, x0 + bw * q, h), fill=(182, 172, 150), width=4)
-        dg.rectangle((x0 + bw * .155, h * .05, x0 + bw * .845, h * .95), fill=255)
+        dg.rectangle((x0 + bw * .10, h * .04, x0 + bw * .90, h * .96), fill=255)
         cx, cy = x0 + bw * .5, h * .5
         O = []
         for k in range(48):
             a = 2 * math.pi * k / 48
             q = 1 + .06 * math.cos(8 * a)
-            O.append((cx + bw * .325 * q * math.copysign(abs(math.cos(a)) ** .7, math.cos(a)), cy + h * .435 * q * math.copysign(abs(math.sin(a)) ** .7, math.sin(a))))
+            O.append((cx + bw * .305 * q * math.copysign(abs(math.cos(a)) ** .7, math.cos(a)), cy + h * .425 * q * math.copysign(abs(math.sin(a)) ** .7, math.sin(a))))
         dg.polygon(O, fill=0)
     car = draw_mask(h, w, scroll_strip(h // 3, w, 64, 4, 0), blur=1.0)
     car = np.maximum(car, np.roll(np.roll(car, h // 3, 0), 11, 1) + np.roll(np.roll(car, 2 * h // 3, 0), 5, 1))
@@ -729,8 +729,8 @@ def box(piece, x0, x1, y0, y1, z0, z1, strip, um=6.0, v=(0, 1), faces="xXyYzZ", 
 # ------------------------------------------------------------------------------------------------------- gable boards
 # half of a carved gable board: a = distance / half-width to the horn, b = height / (crossing - foot); from the front photo
 BARGE = [(0, 1.0, 0), (.18, .80, 0), (.36, .62, 0), (.55, .48, 0), (.73, .42, 0), (.85, .52, .1), (.93, .72, .2), (1.0, .97, .4),
-         (1.03, .72, .7), (.98, .45, .9), (.89, .18, 1), (.78, 0, 1), (.66, .10, 1), (0, .72, 1)]
-BARGE_S = [(0, 1.0, 0), (.42, .55, 0), (.76, .42, 0), (1.0, .97, .3), (.98, .42, .8), (.78, 0, 1), (0, .70, 1)]
+         (1.04, .70, .7), (1.0, .40, .9), (.91, .08, 1), (.77, -.07, 1), (.62, .04, 1), (0, .60, 1)]
+BARGE_S = [(0, 1.0, 0), (.42, .55, 0), (.76, .42, 0), (1.0, .97, .3), (1.0, .38, .8), (.78, -.05, 1), (0, .60, 1)]
 
 
 def barge(piece, at, side, n, hw, zc, zf, zfin, th=.34, small=False, off=0.0, both=False, dents=4, tym=None):
@@ -847,8 +847,8 @@ def bird():
     leaf([(0, 4.69), (.5, 4.84), (.88, 5.35), (1.18, 6.2), (1.42, 6.95), (2.0, 7.5), (1.36, 7.6), (1.0, 7.95), (.95, 8.6), (.6, 9.2), (0, 9.2)], (0, 7.4),
          [(1.03, -.12), (.985, .15), (.88, .10), (.85, .24), (.64, .17), (.60, .32), (.34, .24), (.30, .38)])
     leaf([(0, 8.31), (.45, 8.58), (.75, 8.86), (1.12, 8.95), (1.52, 9.38), (1.3, 9.78), (.9, 9.9), (.5, 10.15), (0, 10.15)], (0, 9.55),
-         [(1.03, -.10), (.98, .36), (.76, .30), (.70, .46), (.42, .38), (.36, .54)])
-    leaf([(0, 9.82), (.45, 10.02), (.95, 10.0), (1.05, 10.32), (.55, 10.55), (0, 10.95)], (0, 10.4), [(1.05, -.10), (.97, .36), (.6, .46)])
+         [(1.03, -.10), (.98, .28), (.76, .22), (.70, .36), (.42, .29), (.36, .43)])
+    leaf([(0, 9.82), (.45, 10.02), (.95, 10.0), (1.05, 10.32), (.55, 10.55), (0, 10.95)], (0, 10.4), [(1.05, -.10), (.97, .30), (.6, .40)])
     for sg in (1, -1):                              # the mantle that falls from the neck over the shoulder: two rows of long feathers
         for z0, z1, a0, a1, lf in ((8.9, 5.95, .98, 1.80, .13), (10.6, 8.15, .70, 1.78, .20)):
             nc = 7
@@ -870,7 +870,7 @@ def bird():
     nn = 18
     for i, (tx, tz) in enumerate([(-30.35, 6.75), (-30.05, 8.0), (-29.72, 9.95), (-29.62, 12.05), (-29.95, 13.75)]):
         A = 2.35 - i * .10                           # how far round the collar goes on each side
-        G, V = [[], [], [], []], [[], [], [], []]
+        G, V = [[], [], [], [], []], [[], [], [], [], []]
         for k in range(nn + 1):
             th = -A + 2 * A * k / nn
             w = math.cos(th / A * math.pi / 2) ** .8 if abs(th) < A else 0
@@ -893,7 +893,8 @@ def bird():
             G[2].append(o + rim - dirv * (.12 if k in (0, nn) else 0))
             G[3].append(o + low - dirv * .12)
             u = k / nn * .82
-            for j, f in enumerate((.04, .5, .97, .3)):
+            G[4].append(o + base - dirv * .10)
+            for j, f in enumerate((.04, .5, .97, .3, .1)):
                 V[j].append((u, sv("petal", f)))
         P, U = grid_tris(G, V)
         PP = np.array(P).reshape(-1, 3, 3)
@@ -975,7 +976,7 @@ def bird():
     for i, (x0, tip, ear_, fa) in enumerate([(-36.1, (-35.35, 15.82), (-35.55, 1.50, 14.72), 1.02), (-35.45, (-34.25, 16.36), (-34.55, 1.86, 14.55), 1.18),
                                              (-34.35, (-32.75, 16.98), (-33.35, 2.02, 14.10), 1.38), (-32.95, (-30.70, 17.20), (-32.0, 2.02, 13.35), 1.62)]):
         m = 12
-        rows, uv = [[], [], [], []], [[], [], [], []]
+        rows, uv = [[], [], [], [], []], [[], [], [], [], []]
         for k in range(m + 1):
             q0 = 2 * k / m - 1
             q, sg_ = abs(q0), (1 if q0 >= 0 else -1)
@@ -990,6 +991,8 @@ def bird():
             for j, (p, v) in enumerate(((f, .05), (md, .5), (r, .90), (un, .3))):
                 rows[j].append(o + p)
                 uv[j].append((k / m * .30, sv("petal" if j < 3 else "gold", v)))
+            rows[4].append(o + f)
+            uv[4].append((k / m * .30, sv("gold", .6)))
         ex = ([], [])
         for k, d in ((0, 1), (m, -1)):               # close the two lower ends
             q4 = [rows[j][k] for j in range(4)]
@@ -1362,7 +1365,7 @@ def halls():
 
 
 # ------------------------------------------------------------------------------------------------------- roofs
-def eave(piece, x0, x1, y, sg, zb, h, yw, both, tooth=.52, d=.85, um=9.0, ends=False):
+def eave(piece, x0, x1, y, sg, zb, h, yw, both, tooth=.60, d=.85, um=9.0, ends=False):
     """a straight eave board along x at offset y (looking to sg), with its soffit back to yw and a row of points."""
     f = lambda q: sv("fascia", q)
     K.quad(piece, (x0, y, zb), (x1, y, zb), (x1, y, zb + h), (x0, y, zb + h), [(x0 / um, f(1)), (x1 / um, f(1)), (x1 / um, f(0)), (x0 / um, f(0))], (0, sg, 0), both)
@@ -1372,7 +1375,7 @@ def eave(piece, x0, x1, y, sg, zb, h, yw, both, tooth=.52, d=.85, um=9.0, ends=F
         teeth(piece, (x0, y - sg * .10, zb + h - .05), (x1, y - sg * .10, zb + h - .05), tooth, d, .14, both)
 
 
-def eave_y(piece, y0, y1, x, sx, zb, h, xw, both, tooth=.52, d=.85, um=9.0):
+def eave_y(piece, y0, y1, x, sx, zb, h, xw, both, tooth=.60, d=.85, um=9.0):
     f = lambda q: sv("fascia", q)
     K.quad(piece, (x, y0, zb), (x, y1, zb), (x, y1, zb + h), (x, y0, zb + h), [(y0 / um, f(1)), (y1 / um, f(1)), (y1 / um, f(0)), (y0 / um, f(0))], (sx, 0, 0), both)
     K.quad(piece, (x, y0, zb), (x, y1, zb), (xw, y1, zb), (xw, y0, zb), [pic("dark", .1, .1), pic("dark", .9, .1), pic("dark", .9, .9), pic("dark", .1, .9)], (0, 0, -1), both)
