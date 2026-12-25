@@ -54,10 +54,10 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 **Money (v4940)**, Creator Hub > Configs. In a Studio Play: attribute `Live_<name>` on ReplicatedStorage, set from the Server.
 - `Offers_Off` (text, commas between): item keys ("VIP, CoinsLarge"), aura packs ("AuraRolls3, AuraRolls10, AuraRolls50"), "Quiet", "Funnels", "all". Test each kind once.
 - `Gifts_Enabled`: stays off. Gifts are OFF in v4940: no gift button or gift text anywhere. A gift already paid must still arrive.
-- The Analytics copy fix has no switch: if it fails, money repairs it or the way back is v4935.
+- The Analytics fix: the word "Analytics" in `Offers_Off` puts back the old way ("all" does not). It works only once money's gift fix is in (shared slot after lifting); v4940 to that version have no switch. It is read when a player joins.
 
 **Gift test, not in this version, gifts are off** (Server, FreshPlayer ON, `TestNoPrompt = true` first so no Robux window opens): `TestGiftPick = "<friend id>:product:CoinsLarge"`, then `TestReceipt = "<product id>:<new id>"`. It arrives in about 1 s; the same receipt again pays nothing. The first player to join is the buyer.
-- Use CoinsLarge only. A VIP pass gift can write to the real owner count: read the code first. Same for ":away", which writes to the real inbox.
+- Use CoinsLarge only. (Read in the code 25 Dec: in Studio the gift inbox and the owner count use their own test stores, "GiftInbox_v1_Studio" and "PassOwners_v1_Studio", so a VIP gift and ":away" never touch the real ones.)
 - Money tested with one player. Clear every Test flag before a save.
 
 ## Not used, on purpose
