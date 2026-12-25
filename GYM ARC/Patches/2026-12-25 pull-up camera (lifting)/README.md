@@ -1,6 +1,6 @@
 # Pull-up bar: "0" instead of "BW", and the camera inside the body (25 Dec 2026)
 
-Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, not published). The camera script is not.**
+Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, not published). `OwnBodyCameraClient` is not. 26 Dec: the camera cause is found, fix ready offline, see section 3.**
 
 ## 1. "0" at the top: fixed in v4997
 - Played on temporary data: new player first and second visit "BW", size 13 "BW", a 5 plate "5 LB", Undo back to "BW", bench "45 LB".
@@ -18,7 +18,17 @@ Found in v4994 by onboarding. **The BW line is in the game since v4997 (saved, n
 - `trace.luau` records the two rules during the repeat.
 - `OwnBodyCameraClient` hides the fault whatever the cause. Install it only if the fault comes back without a helper. (Onboarding repeated it with a real growth and no helper: good, so 0 of 10 since the first Play.)
 
+## 3. Camera pulled in to 4 studs: cause found (onboarding, 26 Dec, v5018), fix ready, not in the game
+- **Cause:** when you look along the bar, the bar's own `Post` stands 3.9 studs behind you. Roblox's camera zooms in to stay in front of it (5.9 to 4.0) and the bar fills the screen. 10 of 12 directions are fine.
+- **Fix, one script: `ReplicatedStorage.Shared.LiftView`.** Get on while looking within 25 degrees of the bar: the camera turns once to 45 degrees off it (near side first; the other side or end when a wall is there), same tilt, same zoom. After that it is the player's own. Applies to every machine with the pull-up pose, axis read from its `Bar` part.
+- **What stays:** a player who turns the camera along the bar while hanging still gets the close view (owner, 10 Dec: no camera system).
+- **Install:** `turn_patch.luau`, MODE "dry" (also lists every pull-up machine and its bar), then "apply". "undo" takes it out. Attribute `LiftView = false` switches all lift views off.
+- **Offline:** `lune run turn_test`: the old script fails at 0 and 180 degrees like in the game, the new one passes 12 of 12. A second agent tried to break it: main behaviour held; it found a wrong axis for a bar whose long side is local Y, a wrong length in the report and gaps in the test, all fixed afterwards (the fixes were not re-checked by someone else).
+- **Check in Play:** point the camera BEFORE pressing E, for each direction, then `turn_check.luau`. Turning the camera while already on the bar must still fail, that is by design.
+- **v4935:** very likely the same view. Our 24 Dec copy of `LiftView` leaves pull-ups alone too. No exact v4935 file here.
+
 ## Files
 - `patch.luau`: MODE "dry", "apply", "undo". Apply = the BW line only. `CAMERA = true` adds the camera script.
 - `trace.luau`: Play, client, once, before the growth. `check.luau`: 3 s after E on the bar.
 - `test.luau`: `lune run test`.
+- `turn_patch.luau`, `turn_test.luau`, `turn_check.luau`: section 3.
