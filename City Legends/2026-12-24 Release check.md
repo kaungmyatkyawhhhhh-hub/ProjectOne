@@ -1,7 +1,7 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Live now (26 Dec 2026)
-- **Ready to publish: version @@SAVE@@** (saved 26 Dec, one-button check FULL all PASS). New since the live 2837: the polish of 26 Dec ([[2026-12-26 Real Yangon polish - what was built]]) and two real faults that are in the live game, found by the check: **no car after jail** (since version 2833) and **Menu > More > Dealer opens nothing while driving** (since 24 Dec).
+- **Ready to publish: version 2891** (saved 26 Dec, one-button check FULL all PASS). New since the live 2837: the polish of 26 Dec ([[2026-12-26 Real Yangon polish - what was built]]) and two real faults that are in the live game, found by the check: **no car after jail** (since version 2833) and **Menu > More > Dealer opens nothing while driving** (since 24 Dec).
 - **Live: version 2837** (published by the owner, 26 Dec). Checked inside the live version itself: 248 of 249 scripts equal the repo (`LamboClusterArt` differs on purpose), store `CityLegends_v1`, no test leftovers, new chat on. New since 2833: only the chat fix ([[2026-12-24 Small fixes - words, units, colours, map pieces]], part "Chat window").
 - Before that, version 2833 (26 Dec). Checked inside the live version itself (Open Cloud Luau run on 2833): 248 of 249 scripts equal the repo (`LamboClusterArt` differs on purpose), store `CityLegends_v1`, no test leftovers, new chat system on, 0 of the 34 blocked numbers (the material maps were read in Studio, the cloud can't). New since 2808: the language page, the first drive as tutorial ([[2026-12-25 First minute - playable tutorial]]), blocked assets out ([[2026-12-25 Blocked assets removed]]), a passed car pays only once. Genre is Simulation > Vehicle Sim. 0 players, 201 visits: the live game has still not been watched with real players.
 - Before that, version 2808. Checked inside the live version itself (Open Cloud Luau run on version 2808): 247 of 248 scripts equal the repo (`LamboClusterArt` differs on purpose), save store `CityLegends_v1`, no test leftovers, 5 spins, VIP +20%, shop ids right. All 3 passes and 17 products are for sale at the right prices.
@@ -23,7 +23,7 @@
 - **Low-end phones:** half the parts and draw calls, the same picture; street lamps and poles now really appear on phones. [[2026-12-24 Low-end phones - optimisation]]
 - **Shop products:** all 14 exist on Roblox, ids in the game (25 Dec). Crates 1x / 3x / 10x and the Robux crate tested in Play.
 - **The engine starts by itself** when the player sits down, phone and PC (owner, 25 Dec). It stops only when the tank is empty; with fuel again the gas pedal starts it.
-- Newest good save: **place version @@SAVE@@** (26 Dec). Good older ones: 2867, 2863, 2837 (live), 2833, 2830, 2828, 2810, 2808. **Don't publish 2654, 2725, 2731, 2786, 2788, 2829, 2831, 2832, 2834 to 2836, 2838 to 2862, 2864 to 2866**, or any version saved by itself while a test ran.
+- Newest good save: **place version 2891** (26 Dec). Good older ones: 2867, 2863, 2837 (live), 2833, 2830, 2828, 2810, 2808. **Don't publish 2654, 2725, 2731, 2786, 2788, 2829, 2831, 2832, 2834 to 2836, 2838 to 2862, 2864 to 2866, 2868 to 2890**, or any version saved by itself while a test ran.
 
 ## Before the publish (Claude)
 - **First the one-button check, FULL: all PASS** ([[2026-12-26 One-button check]]). It covers the next two lines, crates, robbery, low-end mode and Burmese.
