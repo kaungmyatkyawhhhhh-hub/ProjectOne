@@ -16,6 +16,24 @@ def mods():
             if os.path.getsize(f)>260000 or "." in n: continue
             open(d+"/"+n+".lua","w",encoding="utf-8").write(luau.convert(open(f,encoding="utf-8").read(),n)[0])
     return d
+ORDER=("Common","Uncommon","Rare","Epic","Legendary","Mythic","Hypercar")
+def test(d,size):
+    """every part of strip_test.lua, six at a time: -> the lines, all the numbers added up"""
+    import contextlib,io,re
+    from concurrent.futures import ThreadPoolExecutor
+    w,h,i,p=SZ[size]
+    def one(part):
+        e=dict(os.environ,W=str(w),H=str(h),INSET=str(i),PHONE=str(p),TAG=size,GAMELANG='en',TEST='1',TIER='Common',PART=part)
+        r=subprocess.run(["lua",HERE+"/preview.lua",d,HERE],env=e,capture_output=True)
+        return part,(r.stdout+r.stderr).decode("utf-8","replace")
+    with ThreadPoolExecutor(6) as pool: L=list(pool.map(one,["rest"]+[f"{r} {n}" for n in (10,3,1) for r in ORDER[::-1]]))
+    n=bad=0; out=[]
+    for part,t in L:
+        m=re.search(r"(\d+) checks, (\d+) wrong",t)
+        if m: n+=int(m[1]); bad+=int(m[2])
+        else: out.append(f"{part}: stopped with an error")
+        out+=[f"{l}" for l in t.splitlines() if l.startswith("FAIL") or (not m and l.strip())]
+    return out+[f"{n} checks, {bad} wrong, {len(L)} parts"]
 def lua(d,size,**env):
     w,h,i,p=SZ[size]
     e=dict(os.environ,W=str(w),H=str(h),INSET=str(i),PHONE=str(p),TAG=size,**{'GAMELANG':'en',**env})

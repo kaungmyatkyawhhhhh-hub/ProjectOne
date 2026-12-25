@@ -83,8 +83,11 @@ return function(R, T)
 	local w = T.start("Common") close(w)
 	local base = steps()
 	before = world()
+	-- (in parts, side by side: PART "Epic 10" = SKIP, X and a reset at every moment of that one, "rest" = everything after it)
+	local part = os.getenv("PART") or ""
 	for _, rarity in ipairs(T.order) do
 		for _, many in ipairs({ 1, 3, 10 }) do
+			if part ~= "" and part ~= rarity .. " " .. many then goto next end
 			local at = T.Open.times(rarity, many)
 			local tag = rarity .. " x" .. many
 			local win = T.start(rarity, many)
@@ -142,8 +145,10 @@ return function(R, T)
 				R.run(1.5)
 				t = t + 0.23
 			end
+			::next::
 		end
 	end
+	if part ~= "" and part ~= "rest" then print(("%d checks, %d wrong"):format(n, bad)) return end
 	-- the glints (Epic up) and the paper (Legendary up): seen in the scene, one glint after the other (under three a second), one full flash, all
 	-- gone before the buttons, none with Reduced Motion or on a weak phone, and never over the words
 	local fx = { Epic = { 3, 0 }, Legendary = { 3, 1 }, Mythic = { 3, 1 }, Hypercar = { 3, 1 } }
