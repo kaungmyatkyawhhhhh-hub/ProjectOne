@@ -1952,6 +1952,7 @@ SHOTS = {  # name: (eye, target, field of view, w, h)
     "bird_head": ((-55, 27, 9.5), (-34.2, 13.6, 11.5), 33, 1100, 1100), "bird_front": ((-62, 13.6, 7), (-34, 13.6, 9.6), 36, 1000, 1100),
     "back34": ((110, 85, 16), (8, 0, 14), 38, 1400, 900), "top": ((3, 0, 190), (3, .01, 0), 30, 1400, 900), "roofs": ((-45, 60, 34), (2, 2, 17), 38, 1400, 900),
     "deck": ((-24, 27, 6.3), (10, 15.5, 7.6), 65, 1200, 900), "bridge": ((78, 16, 12), (30, 0, 8), 45, 1300, 850), "tower": ((-38, 22, 30), (2.85, 0, 28), 38, 900, 1200),
+    "o_side": ((5, 300, 20), (5, 0, 20), 96, 1920, 960), "o_front": ((-300, 0, 20), (0, 0, 20), 56, 1120, 960),
     "night": ((-105, 78, 6), (-2, 0, 15), 38, 1400, 900)}
 
 
@@ -1990,10 +1991,15 @@ def b_shots(names, folder, scale=1.0, cams=None):
             sc.render.resolution_x, sc.render.resolution_y = int(w), int(h)
         else:
             e, t, fov, w, h = SHOTS[n]
+            if n.startswith("o_"):
+                cam.type, cam.ortho_scale = "ORTHO", fov
+            else:
+                cam.type = "PERSP"
             co.location = e
             co.rotation_euler = (Vector(t) - Vector(e)).to_track_quat("-Z", "Y").to_euler()
             cam.sensor_fit = "HORIZONTAL"
-            cam.angle = math.radians(fov)
+            if cam.type == "PERSP":
+                cam.angle = math.radians(fov)
             sc.render.resolution_x, sc.render.resolution_y = w, h
         sc.render.resolution_percentage = int(100 * scale)
         sc.render.filepath = os.path.join(folder, "prev_%s.jpg" % n)
@@ -2003,6 +2009,68 @@ def b_shots(names, folder, scale=1.0, cams=None):
 def shade(a):
     """corner colour from the open-sky share: never darker than .5, no hard lines."""
     return .56 + .44 * np.clip((a - .12) / .70, 0, 1) ** .85
+
+
+# points read off the photos (metres): name, along / sideways, height; "side" = along the hull, "front" = across
+SEEN = dict(side=[("beak tip", -38.7, 13.4), ("ball", -38.2, 11.2), ("crest", -30.8, 17.0), ("breast", -38.96, 4.2), ("wing lip", -34.2, 2.2), ("wing top", -31.8, 6.6),
+                  ("lowest quill tip", -1.55, .4), ("top quill tip", -18.65, 3.8), ("deck", 0, 4.4), ("rail post", 32.1, 6.35), ("eave", 26.35, 9.75), ("lake gable", 2.94, 14.25),
+                  ("middle ridge", 13.6, 18.3), ("tower eave", 10.4, 20.4), ("2nd roof", 6.7, 25.95), ("spire foot", 2.85, 34.7), ("needle tip", 2.85, 41.5),
+                  ("stern tip", 46.1, 19.4), ("silver finial", 45.35, 21.9), ("stern bend", 38.2, 5.1)],
+            front=[("hull side", 22.2, 3.4), ("wing", 23.0, .4), ("low eave", 21.7, 9.05), ("ball", 13.6, 11.2), ("crest", 13.6, 17.0), ("front gable", 0, 21.5), ("gable horn", 4.45, 18.9),
+                   ("lower horn", 7.75, 15.6), ("window", 2.0, 13.3), ("gold band", 5.8, 9.74), ("tower eave", 7.56, 20.4), ("needle tip", 0, 41.5), ("arch", 0, 3.1)])
+
+
+def sheet(folder):
+    """karaweik_sheet.jpg: the photo measurements (rings) laid over straight-on pictures of the model."""
+    from PIL import Image, ImageDraw, ImageFont
+    f = lambda n: ImageFont.truetype("arial.ttf", n)
+    W, H = 3120, 1120
+    im = Image.new("RGB", (W, H), (244, 242, 236))
+    d = ImageDraw.Draw(im)
+    for name, x0, cen, wide in (("side", 30, 5, 96), ("front", 1980, 0, 56)):
+        a = Image.open(os.path.join(folder, "prev_o_%s.jpg" % name)).convert("RGB")
+        k = a.width / wide
+        im.paste(a, (x0, 90))
+        px = (lambda u, z: (x0 + a.width / 2 - (u - cen) * k, 90 + a.height / 2 - (z - 20) * k))
+        for n, u, z in SEEN[name]:
+            x, y = px(u if name == "side" else -u, z)
+            d.ellipse((x - 6, y - 6, x + 6, y + 6), outline=(220, 0, 60), width=3)
+            d.text((x + 9, y - 20), "%s %.1f" % (n, z), fill=(20, 20, 30), font=f(17), stroke_width=2, stroke_fill=(255, 255, 255))
+        g = px(cen + wide / 2 - 3, -3)
+        d.line((g[0], g[1], g[0] + 10 * k, g[1]), fill=(0, 0, 0), width=5)
+        d.text((g[0], g[1] + 6), "10 m = 30 studs", fill=(0, 0, 0), font=f(22))
+    d.text((30, 20), "Karaweik, measured sheet: rings = points read off dated photos (heights in m above the water), picture = the model, straight on", fill=(20, 20, 20), font=f(34))
+    im.save(os.path.join(OUT, "karaweik_sheet.jpg"), quality=88)
+
+
+def verify():
+    """reads the finished GLB back and compares it with the build."""
+    import struct
+    raw = open(os.path.join(OUT, "karaweik.glb"), "rb").read()
+    n = struct.unpack("<I", raw[12:16])[0]
+    js, buf = json.loads(raw[20:20 + n]), raw[28 + n:]
+    D, worst = b_load(), 0
+    def acc(i):
+        a = js["accessors"][i]
+        v = js["bufferViews"][a["bufferView"]]
+        ty, c = {5126: ("<f4", 4), 5121: ("u1", 1), 5123: ("<u2", 2), 5125: ("<u4", 4)}[a["componentType"]]
+        m = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        return np.frombuffer(buf, ty, a["count"] * m, v["byteOffset"]).reshape(-1, m)
+    for nd in js["nodes"]:
+        if "mesh" not in nd:
+            continue
+        pr = js["meshes"][nd["mesh"]]["primitives"][0]
+        P = (acc(pr["attributes"]["POSITION"]) + np.array(nd["translation"])) * [-1, 1, -1]
+        idx = acc(pr["indices"]).ravel()
+        want = studs(D[nd["name"].split("_")[1]][0]).reshape(-1, 3)
+        worst = max(worst, np.abs(P[idx] - want).max())
+        nn = np.linalg.norm(acc(pr["attributes"]["NORMAL"]), axis=1)
+        assert abs(nn - 1).max() < 1e-3 and (acc(pr["attributes"]["COLOR_0"])[:, 3] == 255).all() and np.isfinite(P).all()
+        T = want.reshape(-1, 3, 3)
+        g = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        N = (acc(pr["attributes"]["NORMAL"]) * [-1, 1, -1])[idx].reshape(-1, 3, 3).mean(1)
+        assert ((g * N).sum(1) > 0).all(), nd["name"]
+    print("VERIFY: file equals the build within %.4f studs, normals follow the faces, corner alpha 255" % worst)
 
 
 def look_of(uv):
@@ -2139,12 +2207,28 @@ elif __name__ == "__main__" and "--geo" in sys.argv:
     build()
     if "--ao" in sys.argv:
         blender("ao")
+elif __name__ == "__main__" and "--shots" in sys.argv:
+    j = sys.argv.index("--shots")
+    for names in sys.argv[j + 1:] or ["front,back,side,34", "bird_head,bird_front,back34", "roofs,night"]:      # under a minute each
+        blender("shots", OUT, "1", names)
+    blender("shots", WORK, "1", "o_side,o_front")
+    sheet(WORK)
 elif __name__ == "__main__" and "--flicker" in sys.argv:
     flicker()
 elif __name__ == "__main__" and "--export" in sys.argv:
     export()
 elif __name__ == "__main__" and "--open" in sys.argv:
     print(blender("open"))
+elif __name__ == "__main__" and "--verify" in sys.argv:
+    verify()
+elif __name__ == "__main__" and len(sys.argv) == 1:
+    make_atlas()
+    build()
+    blender("ao")
+    export()
+    verify()
+    flicker()
+    print(blender("open").splitlines()[0])
 elif __name__ == "__main__" and "--look" in sys.argv:      # --look folder scale name,name [cams.json]
     i = sys.argv.index("--look")
     blender("shots", *[a for a in sys.argv[i + 1:] if a != "--pink"], *(["pink"] if PINK else []))
