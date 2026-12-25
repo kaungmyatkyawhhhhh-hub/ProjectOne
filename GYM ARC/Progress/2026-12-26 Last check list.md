@@ -9,12 +9,12 @@ v5021 = v5018 + three fixes (v5020) + the test switch FreshPlayer off. All Plays
 | **Coach Dex, GEAR** (menus' fix) | Before: Champion and Diamond could not be reached. Now a swipe (phone) and the wheel (PC) reach all five levels in both rows; the tour still points right; one belt bought with coins |
 | **Trainer Agency on a small phone** (menus' fix) | Before: title under the coins, names covered, no chances. Now one row, whole names, chances readable, Rookie and Hall of Fame, one free roll. PC unchanged |
 | **Dead machines, forced** (v5011) | 76 dead without the fix, 0 with it |
-| **Joins** | v5018: phone 20, PC 3, old save 3, respawn 1. With the fixes in: old save 2, phone new 2, PC new 1. Every counted start: 0 dead, rescued 0. 99 to 118 of 103 to 119 answer, the rest were in use |
+| **Joins** | v5018: phone 20, PC 3, old save 3, respawn 1. With the fixes in (v5020): phone new 2, PC new 1; the two old-save Plays there ran without a machine count. Every counted start: 0 dead, rescued 0. 99 to 118 of 103 to 119 answer, the rest were in use |
 | **Old save** | 12 of 12 PASS, three times |
 | **Dumbbell curls** | fists on the handle at sizes 0, 1, 25 |
-| **New player's start**, phone and PC | PASS on v5020 |
+| **New player's start** | The whole start on phone and PC: PASS on v5018 or earlier. On v5020 again: phone up to the first set, PC up to the TRAIN button, PASS |
 | **Windows** | Shop, Physique, Items, More, Trainers, My Trainers, Coach Dex on phone and PC; Shop and Agency on a 1080 screen |
-| **Doctor** | flags PASS, 0 script errors. Fails explained: old backup folders; Benny's spare copy; a glow that touches the Xmas tile; a crunch bench that a gym visitor was using (on again seconds later) |
+| **Doctor** | server on v5018, player side on v5020, flags PASS, 0 script errors. Fails explained: old backup folders; Benny's spare copy; a glow that touches the Xmas tile; a crunch bench that a gym visitor was using (on again seconds later) |
 | **Money update** | in: 12 / 40 / 175 rolls, 45,000 and 150,000 coins, gifts off |
 
 Open points from before, now closed: the 200 extra coins were the 2-minute playtime gift; MORE is off the thumbstick; "(top right)" is gone.
