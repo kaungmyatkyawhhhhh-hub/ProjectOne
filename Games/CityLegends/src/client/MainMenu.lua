@@ -1337,7 +1337,7 @@ local function outOfMenu(after: (() -> ())?)
 			task.delay(2.5, after)
 		end
 	elseif after then
-		after()
+		task.delay(0.15, after) -- (26 Dec: UI.modalOpen goes off 0.1 s after the menu; at once, the DEALER card opened nothing)
 	end
 end
 

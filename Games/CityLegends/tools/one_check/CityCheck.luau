@@ -512,7 +512,8 @@ function Check.Full(block, ask, data, player: Player, wait)
 end
 
 ------------------------------------------------------------------------ the client half
--- every main screen: the buttons that lead there from the driving screen, and what must stand on it
+-- every main screen: the buttons that lead there from the driving screen, the least number of words and pictures on it (about 60%
+-- of what stood there on 26 Dec), and a message that is a right answer too
 Check.SCREENS = {
 	{ "Cars", { "Cars" }, 0 },
 	{ "Jobs", { "Jobs" }, 0 },
@@ -526,7 +527,7 @@ Check.SCREENS = {
 	{ "Dealer", { "Menu", "More", "Dealer" }, 0 },
 	{ "Rewards", { "Menu", "More", "Rewards" }, 0 },
 	{ "Streak", { "Menu", "More", "Daily Streak" }, 0 },
-	{ "Chauffeur", { "Menu", "More", "Chauffeur" }, 0 },
+	{ "Chauffeur", { "Menu", "More", "Chauffeur" }, 0, "Get out of your car to call a chauffeur" }, -- (in the car: only this message)
 	{ "Leaderboard", { "Menu", "More", "Leaderboard" }, 0 },
 	{ "Plates", { "Menu", "More", "Number plates" }, 0 },
 	{ "Photo", { "Menu", "More", "Photo mode" }, 0 },
@@ -625,6 +626,10 @@ function Check.Client()
 		return o
 	end
 	local Menu = nil
+	local function reads(words: string): boolean
+		for _, d in gui:GetDescendants() do if d:IsA("TextLabel") and d.Text == words and K.shown(d) then return true end end
+		return false
+	end
 	local function closes()
 		local n = 0
 		for _, b in buttons() do if b.Name == "Close" and (K.guiOf(b) or b).Name ~= "ActivitiesHUD" then n += 1 end end
@@ -750,19 +755,25 @@ function Check.Client()
 		local always = wrong() -- (what the driving screen itself has wrong is told once, in its own row)
 		for _, s in Check.SCREENS do
 			n += 1
-			local bad = nil
+			local bad, told = nil, false
+			local hud = drawn()
 			for i, step in s[2] do
+				local had = closes()
 				local why, b = press(HUD[step] or step, 3)
 				bad = why
 				if bad then break end
-				-- (open = the button that was pressed is gone or covered)
-				if not waitFor(4, function() return not calm() and not (b.Parent and K.shown(b) and blocked(b) == nil) end) then bad = step .. " opens nothing" break end
+				-- (open = a window more, or the button that was pressed is gone or covered)
+				if not waitFor(4, function()
+					told = s[4] ~= nil and reads(s[4])
+					return told or (not calm() and (closes() > had or not (b.Parent and K.shown(b) and blocked(b) == nil)))
+				end) then bad = step .. " opens nothing" break end
 				task.wait(if i == #s[2] then 0.7 else 0.15)
 			end
-			if not bad then
+			if not bad and not told then
 				K.phone()
 				task.wait(0.1)
 				local now = drawn()
+				for _, b in buttons() do if b.Name == "MenuButton" then now = math.max(0, now - hud) break end end -- (the driving screen is still behind it)
 				table.insert(seen, s[1] .. " " .. now)
 				if now < s[3] then bad = "half empty: " .. now .. " words and pictures, " .. s[3] .. " or more belong there" end
 				for line in wrong() do if not always[line] then table.insert(faults, s[1] .. ": " .. line) end end
