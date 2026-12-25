@@ -21,7 +21,7 @@ import math, random, statistics, sys
 DROPS_MP = [955, 947, 1228, 1361, 1355, 1619, 1540, 1260, 1990, 2070, 1780, 2430]  # flat studs, MP dispatch -> each drop >= 900
 NEAREST = min(DROPS_MP)
 
-BASE = dict(guide=False, nearest=False, extra_time=0, hint_near=False, next_goal=False, new_time=0, show=False)
+BASE = dict(guide=False, nearest=False, extra_time=0, hint_near=False, next_goal=False, new_time=0, show=False, then=None)
 VERSIONS = {
     'A': dict(),                                               # live
     'B': dict(guide=True),                                     # auto-take Delivery + one-line hint + turning arrow + beam
@@ -30,7 +30,10 @@ VERSIONS = {
     'E': dict(guide=True, nearest=True, extra_time=40, hint_near=True),                  # + "stop on the spot" when close
     'F': dict(guide=True, nearest=True, extra_time=40, hint_near=True, next_goal=True),  # + NEXT GOAL line after the pay
     'G': dict(guide=True, nearest=True, extra_time=40, hint_near=True, next_goal=True, new_time=40),  # + 40 s on every run below level 5
-    'H': dict(show=True, new_time=40),  # 26 Dec: the playable first drive
+    'H': dict(show=True, new_time=40),  # 26 Dec: the playable first drive, then free driving with the next goal's line
+    'I': dict(show=True, new_time=40, then='dispatch'),  # + the Delivery job stays on: the arrow to the dispatch ahead (1.1 km)
+    'J': dict(show=True, new_time=40, then='parcel'),    # + the next parcel is in the car at once: the nearest old drop, round a corner
+    'K': dict(show=True, new_time=40, then='ahead'),     # + the next parcel at once, its drop 1,450 studs on down the SAME road, then the job stays on
 }
 # seconds after GAS, how good it feels, what (measured in Play, 350Z / AE86, 12 to 60 fps)
 SHOW = [(3.3, 3, 'CLOSE CUT +$60'), (5.0, 3, 'CLOSE CUT +$80'), (7.2, 8, 'THREAD THE NEEDLE +$290'), (10.2, 3, 'CLOSE CUT +$120'),
@@ -78,6 +81,8 @@ def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
     xp, lvl = 0.0, 1
     run = None
     mile_left = 4600.0
+    shown = False
+    cuts = 0                                        # (goal "Cut up 10 cars"; the first drive already gives 5)
     cut_rate = rng.uniform(1 / 30, 1 / 12)
     while t < T:
         # what is happening now
@@ -92,6 +97,15 @@ def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
             reward(p[1], p[2], p[3]); plan.remove(p)
         if not in_phase and t >= t_drive:
             # driving
+            if P['show'] and t > gas + 24 and not shown:
+                shown, cuts = True, 5
+            if shown and P['then'] and stage == 'free':
+                if P['then'] != 'dispatch':
+                    d, bend = (1180, rng.uniform(1.2, 1.5)) if P['then'] == 'parcel' else (1450, rng.uniform(1.0, 1.05))
+                    stage, run = 'deliver', dict(d=d, left=d * bend, t0=t, limit=d / 53.6 + 65)
+                    reward(3, 'NEXT PARCEL', True)
+                else:
+                    stage, run = 'to dispatch', dict(dist=3350 * rng.uniform(1.0, 1.1), find=rng.uniform(0, 6))
             if stage == 'free':
                 rate = 0.35 if not goal_known else 0.22                # driving is fun, but where to?
                 if t - last_new > 25: rate *= 1.3
@@ -140,7 +154,7 @@ def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
                             plan.append((t + 3, 5, 'NEXT GOAL: 2nd car', True)); has_goal = True
                         # the Delivery job stays on: JobsClient's label + beam point back to the nearest dispatch
                         guided = False
-                        stage, run = 'to dispatch', dict(dist=run['d'] * rng.uniform(0.6, 1.2), find=rng.uniform(0, 6))
+                        stage, run = 'to dispatch', dict(dist=1900 if P['then'] == 'ahead' and n_rew < 16 else run['d'] * rng.uniform(0.6, 1.2), find=rng.uniform(0, 6))
             # XP: driving (mph / 90 per s), +80 a delivery; level n -> n+1 needs 32 * n^1.3 (Config.Progression)
             xp += sps * 0.783 / 90 * dt
             if xp >= 32 * lvl ** 1.3:
@@ -148,6 +162,8 @@ def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
             # cut-ups and the first-mile goal
             if rng.random() < cut_rate * dt and sps > 40:
                 reward(2, 'cut-up +$')
+                cuts += 1
+                if cuts == 10: reward(6, 'GOAL: 10 cars +$2,000', True)
             if mile_left <= 0:
                 mile_left = 1e12; reward(6, 'GOAL: first mile +$600', True)
         B += rate * dt
@@ -155,6 +171,11 @@ def kid(P, rng, patience_median, T=300.0, dt=0.25, log=None):
             return t, log
         t += dt
     return T, log
+
+
+def job(a):
+    v, pm = a
+    return v, pm, run(dict(BASE, **VERSIONS[v]), pm)
 
 
 def run(P, pm, n=2500, seed=1):
@@ -171,8 +192,12 @@ if __name__ == '__main__':
         for e in log: print(e)
         print('quit at' if t < 300 else 'stayed', round(t, 1))
         sys.exit()
+    from multiprocessing import Pool
+    want = sys.argv[1] if len(sys.argv) > 1 else ''.join(VERSIONS)    # e.g. AGHIJ
+    with Pool(6) as p:                                                # (each version and patience on its own core)
+        done = {(v, pm): r for v, pm, r in p.map(job, [(v, pm) for pm in (7, 11, 16) for v in want], 1)}
     for pm in (7, 11, 16):
         print(f'patience median {pm} s: stay % at 15/30/60/120/180/300 s')
-        for v, d in VERSIONS.items():
-            r = run(dict(BASE, **d), pm)
+        for v in want:
+            r = done[v, pm]
             print(f'  {v}: ' + '  '.join(f'{int(r[s] * 100):3d}' for s in r))
