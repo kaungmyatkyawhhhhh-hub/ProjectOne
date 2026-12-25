@@ -265,3 +265,4 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | onboarding | another session clicked in my Play for 3 minutes and I chased two ghosts for an hour (a shop that opened itself, a camera inside the body) | log every click and window from the first second; a click I did not make = the Play is void
 - 25 Dec | onboarding | called buttons dead and shapes broken when my tool was wrong (Roblox's own window lay in front, it is not in screenshots; shapes asked for by number always fail) | before a FAIL, run the same question on something known good and something known bad
 - 25 Dec | onboarding | measured speed twice with nobody in the picture | look at the picture first, then measure, in short mixed turns
+- 25 Dec | lifting | said "the camera goes inside from size 13" after one Play; two more Plays gave 0 of 9 | a fault seen in one Play gets a second Play before its cause is written down
