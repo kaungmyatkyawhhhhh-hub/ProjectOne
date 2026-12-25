@@ -217,12 +217,15 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 	s.guideBoost = r.on and throttle > 0.3 and v < r.top - 4 and not r.stopping
 	-- the drop: it stops by itself when you don't
 	local left = dropD - d
-	if r.on and v > 3 and left < v * v / 62 + 6 and left > -60 then -- (measured: 68 mph takes 137 studs)
+	-- (each car's own brakes; under 20 frames a second the car's time runs behind the road, so it needs more room)
+	local full = math.clamp(if s.axle then s.brakeAxle * s.brakeK * 0.9 else 31, 16, 60) / r.lag
+	r.stopIn = v * v / (1.7 * full) + v * 0.12 + 8
+	if r.on and v > 3 and left < r.stopIn and left > -24 then
 		r.stopping = true
 	elseif r.stopping and math.abs(left) > 24 and v < 3 then
 		r.stopping = false -- (stopped short of it: on you go)
 	end
-	if r.stopping then
+	if r.stopping and (left < 10 or v < 4) then
 		s.guideBoost = false
 		throttle = 0
 		if v > 4 then
@@ -230,14 +233,14 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 		else
 			brake, hand = 0, true
 		end
-	elseif r.on and brake > 0.3 and not r.slow and left > 0 and left < 320 then
-		-- (26 Dec) your own BRAKE at the drop: one even stop that ends on it, however early you press
+	elseif r.stopping or (r.on and brake > 0.3 and not r.slow and left > 0 and left < 320) then
+		-- (26 Dec) your own BRAKE too: one even stop that ends on the drop, however early you press
 		local room = math.max(left - 8, 1)
 		r.curve = r.curve or math.max(v * v / room, 20)
 		local over = v - math.sqrt(r.curve * room) -- (faster than that stop has it here)
 		s.guideBoost = false
 		throttle = math.clamp(-over / 8, 0, 0.6)
-		brake = if throttle > 0 then 0 else math.clamp(r.curve / 62 + over / 8, 0, 1)
+		brake = if throttle > 0 then 0 else math.clamp(r.curve / 2 / full + over / 8, 0, 1)
 	elseif r.on then
 		r.curve = nil
 		throttle = math.min(throttle, math.clamp((r.top - v) / 5, 0.12, 1))
@@ -367,6 +370,18 @@ end
 
 -- the parcel and how far it still is (top middle), SKIP (top left, where the four tiles come later)
 local top: any, far: any, skip: any = nil, nil, nil
+local function skipIt()
+	Audio.click()
+	player:SetAttribute("GuideSkipped", true) -- (ends it at once; the server's answer clears "Guide")
+	task.spawn(function()
+		for _ = 1, 8 do
+			if ask("skip") ~= nil then
+				break
+			end
+			task.wait(0.4)
+		end
+	end)
+end
 local function showTop(on: boolean)
 	if not on then
 		if top then
@@ -387,18 +402,10 @@ local function showTop(on: boolean)
 	far = Pack.text("", h * 0.72, h * 0.16, { Name = "Far", TextWrapped = false, LayoutOrder = 2, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Parent = top })
 	skip = Pack.scaled({ Name = "FirstSkip", Position = if touch then UDim2.fromOffset(14, 6) else UDim2.fromOffset(36, 32), Size = if touch then UDim2.fromOffset(84, 44) else UDim2.fromOffset(132, 60), Parent = UI.screen() }, nil, Pack.topInset())
 	local b = Pack.button("dark", "SKIP", if touch then 15 else 26, { Name = "Skip", Size = UDim2.fromScale(1, 1), Parent = skip })
-	b.Activated:Connect(function()
-		Audio.click()
-		player:SetAttribute("GuideSkipped", true) -- (ends it at once; the server's answer clears "Guide")
-		task.spawn(function()
-			for _ = 1, 8 do
-				if ask("skip") ~= nil then
-					break
-				end
-				task.wait(0.4)
-			end
-		end)
-	end)
+	b.Activated:Connect(skipIt)
+	if not touch and UserInputService.GamepadEnabled then
+		Pack.text("B", 20, 0, { Name = "Pad", Position = UDim2.new(1, 8, 0, 0), Size = UDim2.new(0, 24, 1, 0), Parent = skip }):SetAttribute("NoLang", true)
+	end
 end
 
 ---------------------------------------------------------------------
@@ -415,7 +422,9 @@ local function finish(delivered: boolean?)
 	end
 	run = nil
 	Driving.guide, Driving.cutMph, Driving.onPaid = nil, nil, nil
-	if delivered then
+	if not delivered then
+		Activities.cancelFirst()
+	else
 		-- (the pay lands on a car that stands still, also with a thumb still on GAS)
 		local function hold(_s: any, _dt: number, _t: number, _b: number, steer: number): (number, number, number, boolean)
 			return 0, 0, steer, true
@@ -448,7 +457,7 @@ local function begin(root: BasePart)
 	if math.abs(lat) > 16 or d > dropD - 420 then
 		return -- (the car came out somewhere else)
 	end
-	run = { cars = {}, others = {}, d = d, lat = lat, v = 0, half = 3, latV = 0, along = 1, top = CRUISE, k = 1, on = false, off = 0, seen = 0 }
+	run = { cars = {}, others = {}, d = d, lat = lat, v = 0, half = 3, latV = 0, along = 1, top = CRUISE, k = 1, lag = 1, on = false, off = 0, seen = 0 }
 	Traffic.keepOff = function(pos: Vector3): boolean
 		if pos.X < 34640 or pos.X > 34870 or pos.Z < 25650 or pos.Z > 27050 then
 			return false
@@ -541,6 +550,7 @@ local function drive(dt: number)
 	if not s then
 		return
 	end
+	r.lag += (math.clamp(dt * 20, 1, 3) - r.lag) * math.min(1, dt * 3)
 	-- the other players' cars on this road (four times a second)
 	r.seen -= dt
 	if r.seen <= 0 then
@@ -575,7 +585,7 @@ local function drive(dt: number)
 	if r.on and not r.sent and os.clock() - (r.sentAt or 0) > 1.5 then
 		r.sentAt = os.clock()
 		r.sent = Activities.startFirst()
-	elseif r.sent and Activities.getTarget() == nil and r.d < dropD - 60 then
+	elseif r.sent and Activities.getTarget() == nil then
 		r.sent = false -- (the run was lost: again)
 	end
 	-- slow motion: between the pair; and before the slow car while you haven't steered
@@ -609,7 +619,7 @@ local function drive(dt: number)
 	if open then
 		if not r.on then
 			what = "gas"
-		elseif left < r.v * r.v / 62 + r.v + 20 and left > 0 and not r.slow and (r.v > 20 or (r.braking and r.v > 3)) then
+		elseif left < (r.stopIn or 0) + r.v * 0.9 + 10 and left > 0 and not r.slow and (r.v > 20 or (r.braking and r.v > 3)) then
 			what = "brake"
 		elseif r.slow and not before and r.slow.d - r.d < 215 and not r.steered and not r.slow.honked then
 			what = "steer"
@@ -621,7 +631,7 @@ local function drive(dt: number)
 	teach(what)
 	breathe()
 	-- stuck, off the road or the wrong way for 3.5 s: back in the lane
-	if open and r.on and (left < -36 or not r.stopping and ((r.gas > 0.3 and math.abs(r.v) < 4) or math.abs(r.lat) > 19 or r.along < -0.2)) then
+	if open and r.on and (left < -36 or (left < -20 and r.v < 3) or not r.stopping and ((r.gas > 0.3 and math.abs(r.v) < 4) or math.abs(r.lat) > 19 or r.along < -0.2)) then
 		r.off += dt
 		if r.off > 3.5 then
 			r.off = 0
@@ -718,6 +728,11 @@ function Guide.init()
 		dropAt = at
 		dropD = if at then (FirstDrive.project(at)) else 0
 	end
+	UserInputService.InputBegan:Connect(function(input)
+		if skip and input.KeyCode == Enum.KeyCode.ButtonB then
+			skipIt()
+		end
+	end)
 	local broken = false
 	RunService.RenderStepped:Connect(function(dt)
 		if broken or (step() >= DONE and not run) then

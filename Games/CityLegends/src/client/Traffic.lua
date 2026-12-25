@@ -698,10 +698,13 @@ function Traffic.trim(count: number)
 	while #Traffic.cars > keep do
 		local far, fd = 1, -1
 		for i, npc in Traffic.cars do
-			local d = (npc :: any).camDist or 0
+			local d = if (npc :: any).staged then -1 else (npc :: any).camDist or 0 -- (never the first drive's cars)
 			if d > fd then
 				far, fd = i, d
 			end
+		end
+		if fd < 0 then
+			break
 		end
 		local npc = Traffic.cars[far]
 		Traffic.cars[far] = Traffic.cars[#Traffic.cars]

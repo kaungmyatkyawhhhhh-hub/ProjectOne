@@ -415,7 +415,7 @@ end
 
 local function freeDriver(p: Player): Vector3?
 	local car = if p.Parent then ctx.getCar(p) else nil
-	if not car or p.Character or runs[p] or ((p:GetAttribute("Wanted") :: number?) or 0) > 0 then
+	if not car or p.Character or runs[p] or FirstDrive.running(p) or ((p:GetAttribute("Wanted") :: number?) or 0) > 0 then
 		return nil
 	end
 	return car.PrimaryPart and car.PrimaryPart.Position
@@ -624,7 +624,7 @@ handlers.jobFinish = function(player)
 	end
 	runs[player] = nil
 	local now = os.clock()
-	if now - run.t0 < ((run.dist :: number) - 80) / FASTEST + JOB_STOPS then -- (80: both rings)
+	if not run.first and now - run.t0 < ((run.dist :: number) - 80) / FASTEST + JOB_STOPS then -- (80: both rings; the first parcel pays once a save)
 		return { ok = false, message = "Too fast" } -- (24 Dec, cheats) quicker than any car: not driven
 	end
 	if now > (run.deadline :: number) + 1 and not run.first then -- (25 Dec: nobody fails their first delivery)

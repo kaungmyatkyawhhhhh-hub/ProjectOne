@@ -568,6 +568,10 @@ local function startJob(which: any)
 		end
 		job = { dest = res.dest, deadline = os.clock() + res.limit, first = first }
 		state = "job"
+		if first and not UI.firstDrive then
+			cancel("") -- (26 Dec: SKIP came while the server was answering)
+			return
+		end
 		local drop = ActivityData.dropPoints[res.dest]
 		if not first then
 			showCard()
@@ -588,6 +592,13 @@ function Activities.startFirst(): boolean
 		startJob("first")
 	end
 	return state == "job"
+end
+
+-- SKIP, or out of the car: the parcel goes back (it ran on unseen, and kept races, duels and fast travel shut)
+function Activities.cancelFirst()
+	if state == "job" and job and job.first then
+		cancel("")
+	end
 end
 
 local function finishJob()
@@ -855,7 +866,7 @@ local function update(dt: number)
 	local driving = Driving.isDriving()
 	-- the duel pill: another driver close by, you free to race
 	if duelPill then
-		local who = if state == "idle" and driving and wanted == 0 and pos and not busy then nearestDriver(pos) else nil
+		local who = if state == "idle" and driving and wanted == 0 and pos and not busy and not UI.firstDrive then nearestDriver(pos) else nil
 		duelTarget = who
 		duelPill.Visible = who ~= nil
 		if who then

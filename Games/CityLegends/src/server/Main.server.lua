@@ -240,18 +240,26 @@ local function rivieraStartSpots(): { CFrame }
 	return list
 end
 
+-- (2026-11-04) the spawn waiting on streaming for each player: a request in that time (a double tap)
+-- takes over from it at the same spot, so a player never ends up with two cars and only one tracked
+local spawning: { [Player]: { cf: CFrame } } = {}
+
 -- a first car: on the street along the start block's edge, in a lane clear of other players' cars
 -- (in Monaco when it is in the place)
 local function startSpawnCFrame(player: Player): CFrame?
 	-- (25 Dec) a new player's first drive starts on its own stretch of road (shared/FirstDrive)
 	if Config.activeMap() == "Yangon" and FirstDrive.running(player) then
-		local spots = FirstDrive.starts()
-		for _, cf in spots do
-			if not carNear(cf.Position, 7) then -- (side by side, a lane each)
+		for _, cf in FirstDrive.starts() do
+			local free = not carNear(cf.Position, 7) -- (side by side, a lane each)
+			for other, wait in spawning do -- (26 Dec: and nobody whose car is still on its way to it)
+				if other ~= player and (wait.cf.Position - cf.Position).Magnitude < 7 then
+					free = false
+				end
+			end
+			if free then
 				return cf
 			end
 		end
-		return spots[1]
 	end
 	-- (owner, 2026-11-04: "Make it so that player actually spawn at the garden of the casino") a first
 	-- car waits on the drive in front of the casino's steps
@@ -489,9 +497,6 @@ local function despawn(player: Player)
 	s.combo = 0
 end
 
--- (2026-11-04) the spawn waiting on streaming for each player: a request in that time (a double tap)
--- takes over from it at the same spot, so a player never ends up with two cars and only one tracked
-local spawning: { [Player]: { cf: CFrame } } = {}
 Players.PlayerRemoving:Connect(function(player)
 	spawning[player] = nil
 end)
@@ -981,6 +986,9 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	end
 	if packPick and (profile.Owned[carId] or require(script.Parent:WaitForChild("Crates")).isWaiting(profile, carId)) then
 		return { ok = false, message = "You own that one: pick another" }
+	end
+	if profile.Claimed and not packPick and profile.Owned[carId] then
+		return { ok = true, data = PlayerData.snapshot(player) } -- (26 Dec: the answer to the first tap got lost: on you go)
 	end
 	if (profile.Claimed and not packPick) or claiming[player] then
 		return { ok = false, message = "Your first car is already claimed" }
