@@ -247,8 +247,9 @@ function M.shoreRamp(): string
 	local long = (b - a).Magnitude
 	local at = frame * CFrame.lookAt((a + b) / 2, b)
 	local T = workspace.Terrain
-	T:FillBlock(at * CFrame.new(0, -4.6, 0), Vector3.new(16, 8, long), Enum.Material.Grass)
-	T:FillBlock(at * CFrame.new(0, 4.2, 0), Vector3.new(16, 9.6, long), Enum.Material.Air)
+	-- (the smoothed ground stands about 1 stud over what is cut: 2.4 under the paving)
+	T:FillBlock(at * CFrame.new(0, -6.4, 0), Vector3.new(16, 8, long), Enum.Material.Grass)
+	T:FillBlock(at * CFrame.new(0, 3, 0), Vector3.new(16, 10.8, long), Enum.Material.Air)
 	local function slab(name: string, x: number, up: number, size: Vector3, tone: Color3, variant: string)
 		local p = Instance.new("Part")
 		p.Name = name
@@ -261,9 +262,9 @@ function M.shoreRamp(): string
 		p.CFrame = at * CFrame.new(x, up, 0)
 		p.Parent = shore
 	end
-	slab("Ramp", 0, -1, Vector3.new(12, 2, long), Color3.fromRGB(178, 187, 203), "YgnPaversMall")
+	slab("Ramp", 0, -1.5, Vector3.new(12, 3, long), Color3.fromRGB(178, 187, 203), "YgnPaversMall")
 	for _, x in { -6.45, 6.45 } do
-		slab("Kerb", x, -0.75, Vector3.new(0.9, 2.6, long), Color3.fromRGB(150, 150, 146), "")
+		slab("Kerb", x, -1.25, Vector3.new(0.9, 3.6, long), Color3.fromRGB(150, 150, 146), "")
 	end
 	shore.Parent = k
 	return "ramp placed"
