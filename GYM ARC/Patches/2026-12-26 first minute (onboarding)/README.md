@@ -13,8 +13,8 @@ If this page and a part's own README disagree, this page counts.
 | `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
 | `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
 | `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
-| `order_edits.luau` | 10 small edits: Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute |
-| `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. The edits fit v5027's live text (dry run, 26 Dec) |
+| `order_edits.luau` | 12 small edits: Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; the first growth can't be tapped away in its first 4 s; no "You grew! Muscle tier" while the body stays the same |
+| `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. The first 10 edits fit v5027's live text (dry run, 26 Dec); the last two only fit copies (`test_fit.luau`) |
 | `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 29 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
 ## The steps
@@ -52,12 +52,12 @@ An old save that never grew gets only the 10-rep bar and the growth, then today'
 A fresh reader found 10 faults in the first version, the worst: off the bench while Ned is coming, taps dead and no arrow. All fixed, most with a check; the fixes were not read again by anyone else. Nothing has been played.
 
 ## Look at in Play
-Seat after PLAY (0.6 s, the old start spot must not pull the child off again); Ned standing, pointing and laughing in the lift camera; the card while lying on the bench; steps with a slow connection; a rejoin in every step.
+Seat after PLAY (0.6 s, the old start spot must not pull the child off again); Ned standing, pointing and laughing in the lift camera; the card while lying on the bench; steps with a slow connection; a rejoin in every step; tap wildly after GROW!: the new body must be there when the gold goes.
 
 ## Still open
 | What | Who |
 |---|---|
-| The new first growth (idea 1) | bodies |
+| The new first growth is written (`Patches/after Christmas/first growth`), a checker is on it. Switch `FirstGrowth` = for everybody. The gold glow must stay at least 1.9 s before the figure goes | bodies |
 | SHOP, BODY, ITEMS, MORE one by one: now they all come when the minute is over (menus' `First.Pop` is ready) | onboarding, after the first Play |
 
 ## Order after the publish
