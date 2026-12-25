@@ -1,6 +1,6 @@
--- lune run test : OwnBodyCameraClient in a fake world, then the three files compile
+-- lune run test : OwnBodyCameraClient in a fake world, then the four files compile
 local fs, luau = require("@lune/fs"), require("@lune/luau")
-for _, f in { "OwnBodyCameraClient.luau", "patch.luau", "check.luau" } do luau.compile(fs.readFile(f)) end
+for _, f in { "OwnBodyCameraClient.luau", "patch.luau", "check.luau", "trace.luau" } do luau.compile(fs.readFile(f)) end
 local step
 local function attrs(t) t.a = {} function t:GetAttribute(k) return self.a[k] end return t end
 local function part(on) local p = { Parent = true, CanCollide = on, Anchored = false } function p:IsA() return true end return p end
@@ -32,4 +32,4 @@ me.a.OnMachine = true c.HumanoidRootPart.Anchored = true step() is(c, false, "se
 me.Character = nil step() is(c, true, "no character")
 local b = body() me.Character = b me.a.OnMachine = nil step() is(b, true, "respawned")
 assert(b.LeftHand.CanCollide == false, "FAIL a hand was turned on")
-print(n .. " of 10 pass, 3 files compile")
+print(n .. " of 10 pass, 4 files compile")

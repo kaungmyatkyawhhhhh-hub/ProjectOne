@@ -1,19 +1,22 @@
-# Pull-up bar: camera inside the body, "0" instead of "BW" (25 Dec 2026)
+# Pull-up bar: "0" instead of "BW", and the camera inside the body (25 Dec 2026)
 
 Found in v4994 by onboarding. **Prepared offline, not in the game, not played.**
 
-## 1. Camera inside your own body from about size 13
-- The pull-up is the lift where the whole body rises on its root, but the point the camera turns round stays with the root. A big chest then covers that point.
-- Roblox's camera (`Popper.lua`) takes the chest for a wall. Once inside it stays: a part that lay between the camera's last place and its goal is a hard stop. That is why turning collisions off for 0.7 s cured it for good.
-- **Not known:** Roblox skips your own character and everything joined to its root, so both must miss here. `check.luau` prints what is needed. Suspect: its list lost the character after a respawn.
-- **Fix:** `OwnBodyCameraClient` (new, StarterPlayerScripts). While a machine holds you, your own chest, hips and head don't collide, on your screen only. Works whatever made the two rules miss. Camera, zoom and server untouched.
-- Off switch: ReplicatedStorage `OwnBodyClear` = false.
-
-## 2. "0" at the top
-- "BW" is the tier's label. After a visit the plate rack leaves a total of 0 on the machine, and the hidden card writes that number over the label. `LiftSoul` copies the card.
+## 1. "0" at the top: fix ready
+- Seen in all three Plays, for a new player on the first visit too.
+- "BW" is the tier's label. The plate rack writes the total on the bar over it every time it loads (`PlateRack`, line 305 in our copy), and an empty pull-up totals 0. `LiftSoul` copies that.
 - **Fix:** one line in `LiftSoul`: a 0 with no unit (or lb) shows "BW". Bars never weigh 0.
 
+## 2. Camera inside your own body: cause NOT known, fix on hold
+- 5 of 5 times in the first Play (sizes 13 and 25), 0 of 9 in the next two. So it is not size alone; an earlier version of this note said so and was wrong.
+- Roblox's camera (`Popper.lua`) skips your body by two rules: its own list of characters, and "joined to the root of what the camera follows". Both must fail in the same Play.
+- Read in our copies of the scripts from 23 Dec, and searched again in copies from 24 Dec: growth cutscene, LiftView, LiftFraming, HeavyLift, the other cutscenes. None takes your character out of the world or replaces it; all hand the camera back to your own Humanoid. Later script changes were not read.
+- The picture helper (13:54) only sets see-through values and puts them back. That does not touch either rule.
+- **So nothing read explains it.** Standing up does not clear it: in that Play walking was normal (13.7 studs) and the next pull-up failed again.
+- `trace.luau` records the two rules during the repeat.
+- `OwnBodyCameraClient` hides the fault whatever the cause. Install it only if the fault comes back without a helper.
+
 ## Files
-- `patch.luau`: MODE "dry", "apply", "undo". Apply needs the new script's text in `_G.OWNBODY`.
-- `check.luau`: Play, client, 3 s after E. Sizes 0, 1, 13, 25; both racks; again on the second visit. Run it before the patch too: it must FAIL at 13.
-- `test.luau`: `lune run test`, 10 of 10.
+- `patch.luau`: MODE "dry", "apply", "undo". Apply = the BW line only. `CAMERA = true` adds the camera script.
+- `trace.luau`: Play, client, once, before the growth. `check.luau`: 3 s after E on the bar.
+- `test.luau`: `lune run test`.
