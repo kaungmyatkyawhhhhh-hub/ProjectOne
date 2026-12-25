@@ -42,10 +42,11 @@ OUT = os.path.join(ROOT, 'imports', 'sync', 'wear')
 CELL = 1536.0
 
 HALF = 3.75          # half a strip
-HEIGHT = 0.15        # over the road
-TOL = 0.025          # a strip may be this far off HEIGHT
-TOL_XZ = 0.12        # and its middle this far off the lane's
+HEIGHT = 0.17        # over the road
+TOL = 0.03           # a strip may be this far off HEIGHT
+TOL_XZ = 0.2         # and its middle this far off the lane's
 MIN_W, MAX_W = 7.5, 20.0
+STEP = 0.1           # a road less even than this across a strip is no lane (two roads' faces beside each other)
 DS = 3.0             # one station every 3 studs; 24 studs = one repeat of the picture
 OFFS = np.array([-3.5, -1.75, 0.0, 1.75, 3.5])   # where the road is measured across a strip (the picture is empty past 3.5)
 FADE = 6             # stations in a fade or a change
@@ -257,6 +258,8 @@ def _probe(job):
     o = np.lexsort((score, i))
     last = np.flatnonzero(np.diff(np.append(i[o], -1)))
     y[i[o][last]], kind[i[o][last]] = h[o][last], K[t[o][last]]
+    under = h > y[i] + 0.12                                # another road's face lies over it: nobody sees this one
+    y[i[under]] = np.nan
     H, _ = around(d, cell, 'high', lo, hi)
     if len(H):
         i, t = shapely.STRtree(shapely.polygons(H[:, :, [0, 2]])).query(pts, predicate='intersects')
@@ -297,7 +300,14 @@ def rects_meet(ca, da, cb, db, hl, hw):
     return ok
 
 
-def runs_of(ok, closed=False):
+def cross(Y):
+    """the straight cross line that fits the road best (a crown is shared out over and under): middle, slope"""
+    s = (Y * OFFS).sum(1) / (OFFS * OFFS).sum()
+    r = Y - s[:, None] * OFFS
+    return (r.max(1) + r.min(1)) / 2, s
+
+
+def runs_of(ok):
     """[first, last] station of every unbroken stretch"""
     e = np.flatnonzero(np.diff(np.concatenate([[0], ok.astype(int), [0]])))
     return [(a, b - 1) for a, b in zip(e[::2], e[1::2])]
@@ -363,11 +373,7 @@ def fits(C, Y, E, i, j):
 def _strip(job):
     """one unbroken strip -> quads: cell, corners (left i, right i, right j, left j), uvs, diagonal"""
     C, D, Y, pieces, flip = job
-    # the straight cross line that fits the road best (a crown is shared out over and under)
-    x = OFFS - OFFS.mean()
-    s = (Y * x).sum(1) / (x * x).sum()
-    r = Y - s[:, None] * x
-    m = (r.max(1) + r.min(1)) / 2
+    m, s = cross(Y)
     E = np.stack([m - s * HALF, m + s * HALF], 1)
     N = np.stack([-D[:, 1], D[:, 0]], 1)          # right of the way driven
     V = np.stack([np.stack([C[:, 0] + g * HALF * N[:, 0], E[:, k] + HEIGHT, C[:, 1] + g * HALF * N[:, 1]], 1) for k, g in enumerate((-1, 1))], 1)
@@ -460,7 +466,9 @@ def mesh(work):
     with Pool(PROCS) as pool:
         y[m], kind[m] = heights(pool, d, X[m], np.repeat(ref, len(OFFS))[m])
     Y, kind = y.reshape(-1, len(OFFS)), kind.reshape(-1, len(OFFS))
-    ok = driven & ~np.isnan(Y).any(1) & (np.nanmax(np.where(np.isnan(Y), -1e9, Y), 1) - np.nanmin(np.where(np.isnan(Y), 1e9, Y), 1) < 1.2)
+    ok = driven & ~np.isnan(Y).any(1)
+    fit = cross(Y)
+    ok &= np.abs(np.where(ok[:, None], Y - fit[0][:, None] - fit[1][:, None] * OFFS, 0)).max(1) < STEP   # a step across the strip
     same = lane[1:] == lane[:-1]
     jump = same & ok[1:] & ok[:-1] & (np.abs(np.diff(Y, axis=0)) > 0.25 * DS).any(1)
     turn = same & ((D[1:] * D[:-1]).sum(1) < math.cos(DS / (HALF + 1.5)))    # tighter than a strip can bend

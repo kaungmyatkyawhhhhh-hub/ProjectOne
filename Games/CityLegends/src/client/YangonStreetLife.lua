@@ -392,7 +392,7 @@ end
 -- character texture a person in Studio, 58 MB for 40; the atlases are 2 pictures for everyone).
 local SKIN = {
 	Color3.fromRGB(234, 184, 146), Color3.fromRGB(204, 142, 105), Color3.fromRGB(255, 204, 153),
-	Color3.fromRGB(175, 122, 89), Color3.fromRGB(124, 92, 70), Color3.fromRGB(245, 205, 48),
+	Color3.fromRGB(175, 122, 89), Color3.fromRGB(124, 92, 70), Color3.fromRGB(219, 163, 122),
 }
 local HAIR_COLS = {
 	Color3.fromRGB(28, 24, 22), Color3.fromRGB(28, 24, 22), Color3.fromRGB(46, 34, 26), Color3.fromRGB(70, 48, 32),

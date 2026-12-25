@@ -284,6 +284,28 @@ local function prepare(template: Model): Model
 	soft.Texture = Config.Look.ShadowImage
 	soft.Parent = patch
 	weld(root, patch)
+	-- (26 Dec) every Probox is a Yangon taxi: yellow band and black door plate (tools/taxi_band.py). One see-through
+	-- piece as wide as the car, a picture on each side
+	if entry and entry.id == "probox" then
+		local band = Instance.new("Part")
+		band.Name = "TaxiBand"
+		band.Size = Vector3.new(5.24, 0.82, 7.7)
+		band.CFrame = cf * CFrame.new(0, -0.7, 1.05)
+		band.Transparency = 1
+		band.CanCollide = false
+		band.CanQuery = false
+		band.CanTouch = false
+		band.CastShadow = false
+		band.Massless = true
+		band.Parent = m
+		for face, id in { Left = "rbxassetid://137326033485262", Right = "rbxassetid://121283615961397" } do
+			local d = Instance.new("Decal")
+			d.Face = (Enum.NormalId :: any)[face]
+			d.Texture = id
+			d.Parent = band
+		end
+		weld(body, band)
+	end
 	-- (no brake-light strips: traffic cars have no lights, owner 2026-11-02)
 	m:SetAttribute("Length", box.Z)
 	m:SetAttribute("Width", box.X)
