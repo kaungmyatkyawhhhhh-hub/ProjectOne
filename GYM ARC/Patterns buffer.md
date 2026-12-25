@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | gym-arc-first-minute | 3D heads came out faceless, then bald: the copier only knew Motor6D and Weld, bodies now hang on AnimationConstraint and hair on RigidConstraint | code that copies a character follows every joint kind
 - 26 Dec | gym-arc-first-minute | my scene set its camera once, before the server had laid the child down, so it ended at once | a scene that needs the other side's state starts on that state, not on its own clock
 - 26 Dec | gym-arc-first-minute | all checks passed and the first look found 9 weak moments (camera 12 studs off, Ned outside a phone's picture, bald faces) | look first, write each thing seen as a check that FAILs, then repair -> check newstart in GymArcCheck
 - 26 Dec | gym-arc-first-minute | a whole 'switched off' run was worthless: Play runs the EDITOR's text of open scripts, two still had their old text | after a Source write also UpdateSourceAsync, then compare GetEditorSource
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | compared "flat" and "tilted" colours with the window tilted both times; prove the two pictures differ first | comparison without a control
 - 24 Dec | gui-modern | the Studio capture tools leave out AlwaysOnTop guis; take the real window's picture | test tool misread (2nd time)
 - 24 Dec | gui-modern | tapped every new button and called it "nothing lost"; a second reader found 9 old functions missing (what to train, next rank, Christmas without room). Start from a list of what the OLD screen does, not from the new buttons | tested what is there, not what is gone
-- 24 Dec | gui-modern | the Shop test had no aura for sale, so the fourth tab never showed and its row covered the title on a phone. Test data must fill every tab and row | test data too small
