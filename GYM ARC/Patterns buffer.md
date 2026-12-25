@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | GymArcCheck runner | the author's own 9 planted faults were all caught, a second checker's first 5 all got through (silent SKIPs, no screen edge, no X, no face, 'pay' was only EXP); let somebody else choose the faults | author tests what he built, not what players meet
 - 26 Dec | body-limbs | all growth tests and pictures stood at rank counter 0; a real save's counter rises with the growths, so the wrong arms and legs from growth 14 on were never seen | test with a save made the way the game makes it
 - 26 Dec | body-limbs | code that turns the arms a little on top of the pose knew its own turn only by an exact comparison; a rounding error would wind them 60 degrees into the body (second agent found it) | anything added on top of a pose needs a limit
 - 26 Dec | legends td | a store picture 'won' because kids took a bone flute for a cannon, and a small judge put another far above the live one while a stronger judge called it a tie | ask every judge what the game is, and check a winner with a second judge model before claiming it
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | wrote the tilt with the sign the wrong way round (the near side came up instead of sinking); only a test that projects the plate through the camera showed it | 3D direction by feel
 - 24 Dec | gui-modern | my whistle read as a medal and my flasks as potions to someone who had no label; show new icons small and unlabelled to fresh eyes before they go on a sheet | author sees what he meant
 - 24 Dec | gui-modern | drew HUD buttons as dark glass that looked fine big and nearly black at phone size next to Power Lifters; judge buttons small and beside a rival before showing them | judged at the wrong size
-- 24 Dec | gui-modern | called the notch fix done after one notch phone (A06); two iPhones still cut a plate. Test the widest notch too (iPhone 16 Pro) | one sample taken for all sizes
