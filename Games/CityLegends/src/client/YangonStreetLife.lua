@@ -21,6 +21,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -490,7 +491,7 @@ local hairShift = Vector3.zero -- the kit head's HairAttachment against the clas
 type Figure = {
 	model: Model, parts: { BasePart }, cfs: { CFrame }, face: Decal?, scale: number, hairOff: CFrame, bald: boolean,
 	geo: Geo, hairKind: string, tex: { any }, hairSize: Vector3, extraOf: { [number]: { k: number, i: number } },
-	shadow: boolean?, rig: any?, rigGeo: any?,
+	shadow: boolean?, rig: any?, rigGeo: any?, brolly: BasePart?,
 }
 type Walker = {
 	fig: Figure, mode: string, path: { Vector3 }?, k: number, dir: number, pos: Vector3, yaw: number, speed: number,
@@ -505,6 +506,8 @@ type Walker = {
 	peekT: number?, peekOn: boolean?, obs: any?, forceSig: any?, sigStr: string?,
 	-- (27 Nov) players' cars: running off, fear, the check timer
 	flee: any?, fearT: number?, carT: number?, bump: any?,
+	-- (26 Dec) an umbrella in the bag: for "sun" (and rain) or "rain" only; holds = it is up now
+	brolly: string?, brollyCol: Color3?, holds: boolean?,
 }
 
 local pedWant = 0 -- people wanted out now (pedTick)
@@ -558,6 +561,11 @@ local function loadTemplates()
 			R6.cen[2] = R6.neck + Vector3.new(0, head.Size.Y / 2, 0)
 			hairShift = ((head:GetAttribute("HairAt") :: Vector3?) or Vector3.new(0, 0.6, 0)) - Vector3.new(0, 0.6, 0)
 		end
+	end
+	local um = kit and kit:FindFirstChild("Umbrella")
+	if um and um:IsA("BasePart") then
+		quiet(um)
+		brollyKit = um
 	end
 	local hairs = kit and kit:FindFirstChild("Hair")
 	if hairs then
@@ -801,12 +809,56 @@ end
 
 -- (27 Nov) the pose comes from PedMotion: a procedural walk / run with knees, elbows, ankles, pelvis and chest, the
 -- standing idle and the keyed knock-over actions (see its header and the vault research note)
+-- (26 Dec) umbrellas, as in every Yangon clip by day: some up in the sun, most people in rain. One 110-triangle mesh
+-- (tools/umbrella.py, ReplicatedStorage.PedKit.Umbrella) in the right hand
+local BROLLY_COLS = {
+	Color3.fromRGB(176, 44, 48), Color3.fromRGB(214, 112, 146), Color3.fromRGB(52, 92, 160), Color3.fromRGB(214, 196, 160),
+	Color3.fromRGB(232, 232, 228), Color3.fromRGB(44, 122, 104), Color3.fromRGB(44, 46, 54), Color3.fromRGB(124, 74, 142),
+}
+local brollyKit: BasePart? = nil
+local sunUp, rainOn = false, false
+local drivingMod: any = nil -- (required in start: Driving is loaded by then, and nothing goes round in a circle)
+
+local function giveBrolly(w: Walker, who: string)
+	local r = rng:NextNumber()
+	local sun = if who == "woman" then 0.3 elseif who == "man" then 0.07 else 0
+	w.brolly = if who == "monk" or r > 0.75 then nil elseif r < sun then "sun" else "rain"
+	w.brollyCol = pick(BROLLY_COLS)
+end
+
+local function brollyStep(w: Walker, on: boolean)
+	local f = w.fig
+	local b = f.brolly
+	if not on then
+		if b then
+			b.Transparency = 1
+		end
+		return
+	end
+	local s = f.scale
+	if not b then
+		b = (brollyKit :: BasePart):Clone()
+		b.Parent = f.model
+		f.brolly = b
+	end
+	local arm = PedMotion.rigOf(f).armR
+	local hand = f.cfs[arm[#arm].idx].Position
+	b.Transparency = 0
+	b.Color = w.brollyCol or BROLLY_COLS[1]
+	b.Size = (brollyKit :: BasePart).Size * s
+	-- upright whatever the arm does, leaning a little back over the head
+	b.CFrame = CFrame.new(hand) * CFrame.Angles(0, w.yaw, 0) * CFrame.Angles(0.1, 0, 0.16) * CFrame.new(0, b.Size.Y / 2 - 0.3 * s, 0)
+end
+
 local function pose(w: Walker, moving: boolean)
 	local f = w.fig
 	local s = f.scale
+	local up = brollyKit ~= nil and w.brolly ~= nil and not w.act and (rainOn or (sunUp and w.brolly == "sun"))
+	w.holds = up
 	local P = PedMotion.angles(w, moving)
 	local ho = f.hairOff
 	PedMotion.build(f, P, CFrame.new(w.pos) * CFrame.Angles(0, w.yaw, 0), s, ho - ho.Position + (ho.Position + hairShift) * s)
+	brollyStep(w, up)
 end
 
 local function flat(a: Vector3, b: Vector3): number
@@ -2167,6 +2219,7 @@ local function spawnWalker(cam: Vector3, gap: number, radius: number): boolean
 	local phase = rng:NextNumber(0, 6)
 	local w1 = walker(takeFigure(who), lat, speed, phase)
 	w1.phone = phone
+	giveBrolly(w1, who)
 	if hurry then
 		w1.hurry = true
 		setGait(w1, "run")
@@ -2181,6 +2234,9 @@ local function spawnWalker(cam: Vector3, gap: number, radius: number): boolean
 		local w2 = walker(takeFigure(who2), lat + side, speed, phase + 0.45)
 		w1.latLo, w1.latHi, w2.latLo, w2.latHi = nil, nil, nil, nil
 		w1.phone, w1.knocker, w2.knocker = nil, false, false
+		if not w1.brolly then -- (one umbrella for two is enough: two would push into each other)
+			giveBrolly(w2, who2)
+		end
 	end
 	return true
 end
@@ -2248,6 +2304,8 @@ local function pedTick(cam: Vector3, cap: number)
 		end
 	end
 	pedWant = want
+	sunUp = Lighting.ClockTime > 8.5 and Lighting.ClockTime < 16.7
+	rainOn = drivingMod ~= nil and drivingMod.wet > 0.3
 	local k = 1
 	while k <= #active do
 		local w = active[k]
@@ -2544,6 +2602,7 @@ end
 -- Start
 ---------------------------------------------------------------------
 function YangonStreetLife.start(qualityScale: (() -> number)?)
+	drivingMod = require(script.Parent:WaitForChild("Driving"))
 	local cfg = Config.YangonStreetLife
 	if started or not cfg or cfg.Enabled == false or Config.activeMap() ~= "Yangon" then
 		return

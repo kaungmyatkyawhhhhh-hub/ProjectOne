@@ -50,9 +50,10 @@ STEP = 0.1           # a road less even than this across a strip is no lane (two
 DS = 3.0             # one station every 3 studs; 24 studs = one repeat of the picture
 OFFS = np.array([-3.5, -1.75, 0.0, 1.75, 3.5])   # where the road is measured across a strip (the picture is empty past 3.5)
 FADE = 6             # stations in a fade or a change
-MIN_RUN = 18         # stations: a shorter strip is left out
+MIN_RUN = 24         # stations: a shorter strip is left out
 QUEUE = 25           # stations of heavy wear before a stop line or a junction (75 studs = 25 m)
 V0, V1 = 0.125, 0.875
+PLAZA_STRAIGHT = True    # lanes in front of Myanmar Plaza straight (owner, 27 Nov); False = beside the bent lines of road_clean.py's cell 22x17
 COLS = dict(N=0, H=1, NH=2, N0=3, H0=4)   # normal, heavy, normal -> heavy, normal -> nothing, heavy -> nothing
 PROCS = 8
 
@@ -65,6 +66,16 @@ def chaikin(P, it=2):
             break
         a, b = P[:-1], P[1:]
         P = np.concatenate([P[:1], np.stack([0.75 * a + 0.25 * b, 0.25 * a + 0.75 * b], 1).reshape(-1, P.shape[1]), P[-1:]])
+    return P
+
+
+def driven_line(P):
+    """stations of a lane without its sudden sideways steps (a lane middle jumps where a road's width changes, most of
+    all inside junctions, where nothing is painted): cars drift over about 40 studs. Moves a lane 0.4 in a bend of
+    radius 100, nothing where it is straight"""
+    for _ in range(2):
+        q = np.pad(P[:, :2], [(3, 3), (0, 0)], mode='reflect', reflect_type='odd')
+        P[:, :2] = np.lib.stride_tricks.sliding_window_view(q, 7, axis=0).mean(-1)
     return P
 
 
@@ -82,7 +93,7 @@ def straighten(road, X, q, sg, k):
     """the stretch in front of Myanmar Plaza where the paint was laid straight (paint_straight.STRAIGHT): lane k from the
     centre line (0 first) runs in the middle between those straight lines, and eases back over 5 samples past them"""
     from paint_straight import STRAIGHT, _frame
-    for s in STRAIGHT:
+    for s in STRAIGHT if PLAZA_STRAIGHT else ():
         if s['road'] != road:
             continue
         a, u, n = _frame(s)
@@ -455,7 +466,11 @@ def mesh(work):
             lanes[-1]['P'][-1] = lanes[-1]['P'][0]
     for l in lanes:
         l['P'] = resample(l['P'], l['closed'])
-    lanes = sorted((l for l in lanes if len(l['P']) > MIN_RUN), key=lambda l: (l['rank'], -len(l['P'])))
+    lanes = [l for l in lanes if len(l['P']) > MIN_RUN]
+    for l in lanes:
+        if not l['closed']:
+            l['P'] = driven_line(l['P'])
+    lanes = sorted(lanes, key=lambda l: (l['rank'], -len(l['P'])))
     n = np.array([len(l['P']) for l in lanes])
     first = np.concatenate([[0], np.cumsum(n)])
     lane = np.repeat(np.arange(len(lanes)), n)
@@ -642,7 +657,7 @@ def mesh(work):
     files, cur, size = [], [], 0
     for x in named:
         b = len(x[2][0]) * 36 + x[2][4].size * 2
-        if cur and size + b > 15e6:
+        if cur and (size + b > 15e6 or len(cur) >= road_pack.FILE_MESHES):
             files.append(cur)
             cur, size = [], 0
         cur.append(x)
@@ -780,6 +795,11 @@ def picture():
         drops = 1 - (1 - drops) * (1 - rng.uniform(0.25, 0.75) * np.clip(1.35 - d, 0, 1) ** 1.2 * (d < 1.35))
     gaps = np.clip(0.62 + 0.9 * noise((S, 1), (5 * PY, 1), rng, 2), 0.12, 1)
     oil = film * (0.55 + 0.45 * gaps) + 0.17 * drops * gaps
+    # no spot much darker than the rest: it would come back every 24 studs and be seen
+    k = int(2.5 * PY)
+    row = oil.sum(1)
+    near = np.convolve(np.concatenate([row[-k:], row, row[:k]]), np.ones(2 * k + 1) / (2 * k + 1), 'same')[k:-k]
+    oil *= ((row.mean() / near) ** 0.7)[:, None]
     a = 1 - (1 - a) * (1 - np.minimum(oil, 0.28))
     edge = np.clip((3.5 - np.abs(x)) / 0.55, 0, 1)
     N = np.clip(a * edge * edge * (3 - 2 * edge), 0, 0.29)

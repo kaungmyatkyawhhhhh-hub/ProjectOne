@@ -403,7 +403,9 @@ function PedMotion.angles(w, moving: boolean): { [string]: number }
 		idleP(P, t, look, clamp(sin(t * 0.45 + seed) * 2.5, -1, 1))
 	end
 	-- a phone: at the ear (right hand up, elbow folded) or in the hand (looking down at it)
-	if w.phone == "ear" and not w.act then
+	if w.holds then -- (26 Dec) an umbrella: the fist in front of the chest, the stick upright
+		P.shR, P.elR, P.sabR = 0.62, 1.5, -0.2
+	elseif w.phone == "ear" and not w.act then
 		P.shR, P.elR, P.sabR = 0.55, 2.55, -0.32
 		P.nkRoll += 0.08
 	elseif w.phone == "hand" and not w.act then
@@ -418,7 +420,7 @@ function PedMotion.angles(w, moving: boolean): { [string]: number }
 	-- this far); the phone-at-ear elbow keeps its fold
 	P.kneeL, P.kneeR = clamp(P.kneeL, 0, KNEE_MAX), clamp(P.kneeR, 0, KNEE_MAX)
 	P.elL = clamp(P.elL, 0, ELBOW_MAX)
-	if w.phone ~= "ear" or w.act then
+	if w.phone ~= "ear" or w.act or w.holds then
 		P.elR = clamp(P.elR, 0, ELBOW_MAX)
 	end
 	return P

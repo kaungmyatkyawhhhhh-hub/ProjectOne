@@ -215,9 +215,10 @@ class Boxes:
 
 def later_sites():
     """landmarks built after the saved place (28 Nov - 24 Dec): their outlines, read from the Studio tools that built them"""
-    from shapely.geometry import MultiPoint, Point
+    from shapely.geometry import MultiPoint, Point, box
     T = os.path.join(ROOT, "tools", "yangon")
-    out = [Point(27350, 30130).buffer(190), Point(35227, 18354).buffer(110)]      # Novotel, Gems Museum
+    out = [Point(27350, 30130).buffer(190), Point(35227, 18354).buffer(110),      # Novotel, Gems Museum
+           box(33600, 26850, 34635, 27730)]      # the lawn by Inya Lake at the spawn (its one building went on 24 Dec)
     for f in ("Malls.luau", "RealTowers.luau", "TheCentralData.luau", "TheCentral.luau"):
         for ln in open(os.path.join(T, f), encoding="utf-8"):
             pts = [(float(a), float(b)) for a, b in re.findall(r"\{\s*(\d{5}(?:\.\d+)?),\s*(\d{5}(?:\.\d+)?)\s*\}", ln)]
