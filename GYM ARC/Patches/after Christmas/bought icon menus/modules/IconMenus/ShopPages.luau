@@ -45,10 +45,10 @@ local WORDS: { [string]: (entry: any, ctx: any) -> any } = {
 	AutoLift = function() return { { icon("dumbbell", 100), icon("auto", 48, 56, 48) }, "Auto Rep", "Lifts for you", FOREVER } end,
 	DoubleCoins = function() return { { icon("coins") }, "2x Coins", "100 > " .. 100 * FX.DoubleCoins, FOREVER } end,
 	Pumped = function() return { { icon("flame") }, "Pumped", pct(FX.PumpedGains) .. " EXP", FOREVER } end,
-	EndlessStamina = function() return { { icon("lightning", 98, 2, 2) }, "Stamina", "Never runs out", FX.EndlessStaminaMinutes .. " min" } end,
+	EndlessStamina = function() return { { icon("bolt", 98, 2, 2) }, "Stamina", "Never runs out", FX.EndlessStaminaMinutes .. " min" } end,
 	LiftBoost2x = function() local b = Boosts.ById.LiftBoost return { { icon("star_blue") }, times(b.effects.gains) .. " EXP", "+10 > +" .. 10 * b.effects.gains, minutes("LiftBoost") } end,
-	Supp_ElitePreWorkout_1 = function() return { { icon("potion", 100, 2, 2) }, "Pump", pct(Boosts.ById.ElitePreWorkout.effects.repSpeed) .. " speed", minutes("ElitePreWorkout") } end,
-	ServerBoost = function() return { { icon("party", 100, 0, 2) }, "Party", times(FX.ServerBoostGains) .. " for all", FX.ServerBoostMinutes .. " min" } end,
+	Supp_ElitePreWorkout_1 = function() return { { icon("pump", 100, 2, 2) }, "Pump", pct(Boosts.ById.ElitePreWorkout.effects.repSpeed) .. " speed", minutes("ElitePreWorkout") } end,
+	ServerBoost = function() return { { icon("sound", 100, 0, 2) }, "Party", times(FX.ServerBoostGains) .. " for all", FX.ServerBoostMinutes .. " min" } end,
 	DnaToken = function() return { { icon("dna", 98, 2, 0) }, "DNA", "1 gene roll", "Chances" } end,
 	DnaTokenPack = function(entry) return { { icon("dna", 98, 2, 0) }, "DNA x" .. entry.item.dnaTokens, entry.item.dnaTokens .. " gene rolls", "Chances" } end,
 	AuraRollsLink = function() return { { icon("star_fire") }, "Aura Rolls", "10 auras" } end,
@@ -105,7 +105,7 @@ local function vip(parent: Instance, api, entry, owned: boolean)
 	if M.On("Live") and head then Shop.Live(room, head, -76, 0, 374, 278) end
 	M.Text(face, "VIP", 50, 12, 24, 110, nil, LEFT, { Rotation = -6 })
 	M.Icon(face, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 })
-	for i, perk in ipairs({ { "coins", pct(FX.VIPCoins) }, { "star_blue", pct(FX.VIPGains) }, { "house", "VIP Gym" } }) do
+	for i, perk in ipairs({ { "coins", pct(FX.VIPCoins) }, { "star_blue", pct(FX.VIPGains) }, { "barbell", "VIP Gym" } }) do
 		local y = 8 + (i - 1) * 66
 		M.Icon(face, perk[1], 220, y, 54, { Name = "Perk" .. i })
 		M.Text(face, perk[2], if i == 3 then 19 else 24, 196, y + 38, 102, LINE, nil, { Name = "PerkWord" .. i })
@@ -143,7 +143,7 @@ local MORE = { "DnaTokenPack", "AuraRollsLink", "DnaTokenPack10", "SuppLink" }
 -- the trainer card: the next slot you can buy, or "Owned" with every slot open
 local function trainer(ctx)
 	local spurts, slots = ctx.spurts(), ctx.slots()
-	local picture = { icon("trainer_add", 98, 2, 2) }
+	local picture = { icon("whistle", 98, 2, 2) }
 	if slots >= Trainers.MaxSlots then return nil, { picture, "Trainer", "All " .. Trainers.MaxSlots .. " slots" }, true end
 	for _, key in ipairs(Trainers.SlotPasses) do
 		local entry = ctx.entry(key)

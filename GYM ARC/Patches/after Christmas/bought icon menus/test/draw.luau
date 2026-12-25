@@ -120,7 +120,7 @@ local function req(n)
 		for k in { NumberRange = 1, Instance = 1, UDim2 = 1, UDim = 1, Vector2 = 1, Vector3 = 1, Color3 = 1, CFrame = 1, Enum = 1, Rect = 1, Font = 1, NumberSequence = 1, NumberSequenceKeypoint = 1, ColorSequence = 1, ColorSequenceKeypoint = 1 } do env[k] = roblox[k] end
 		env.Enum = setmetatable({ Font = {} }, { __index = roblox.Enum })
 		env.TweenInfo = { new = function() return {} end }
-		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()"):gsub("(%w+):IsDescendantOf%(game%)", "%1.Parent"):gsub("if item:IsDescendantOf%(gui%) then", "if select(2, pcall(function() return item:IsDescendantOf(gui) end)) == true then")), { environment = env, injectGlobals = true, debugName = n.Name })()
+		n.value = luau.load((fs.readFile(n.file):gsub("head%.IsLoaded", "head:Loaded()"):gsub("grid%.AbsoluteSize%.X", "0"):gsub("(%w+):IsDescendantOf%(game%)", "%1.Parent"):gsub("if item:IsDescendantOf%(gui%) then", "if select(2, pcall(function() return item:IsDescendantOf(gui) end)) == true then")), { environment = env, injectGlobals = true, debugName = n.Name })()
 	end
 	return n.value
 end
@@ -152,7 +152,7 @@ local function boxes(gui)
 			local cx, cy = x + w * p.X.Scale + p.X.Offset - cw * a.X, y + h * p.Y.Scale + p.Y.Offset - ch * a.Y
 			-- (a parent's scale also scales the child's place)
 			local sx, sy = (cx - x) * k + 0, (cy - y) * k + 0
-			local ax, ay = item:GetAttribute("AX") + sx, item:GetAttribute("AY") + sy
+			local ax, ay = item:GetAttribute("AX") + sx - (if item.ClassName == "ScrollingFrame" and item.Name == "Road" then item.CanvasPosition.X else 0), item:GetAttribute("AY") + sy
 			c:SetAttribute("AX", ax)
 			c:SetAttribute("AY", ay)
 			local row = { path = path .. "/" .. c.Name, class = c.ClassName, x = ax, y = ay, w = cw * k, h = ch * k, depth = depth, clip = clip }
@@ -690,6 +690,56 @@ if SKIN then
 	fresh() open("NorthStar") tapAll("limited", modal, { Close = "closed" }, function() fresh() end)
 	modal.close() say(liveNow == 0, "limited: the body stays after closing")
 	print("limited page: checked")
+end
+-------------------------------------------------------------- the one road (switch IconRoad): the live stops of v4937 (test/road_stops.txt: id | n | kind | height | items) and pretend stars
+if SKIN then
+	GlowUI.On = function(n) return GlowUI.Switch[n] == true end
+	clockStep = 2
+	local Stops = {}
+	for line in fs.readFile("road_stops.txt"):gmatch("[^\r\n]+") do
+		local p = line:split(" | ")
+		local stop = { id = p[1], n = tonumber(p[2]), kind = p[3], height = p[4], items = {} }
+		for _, it in (p[5] or ""):split("; ") do local k, t = it:match("^(.-)=(.+)$") if k then table.insert(stop.items, { id = k, text = t }) end end
+		table.insert(Stops, stop)
+	end
+	node("Progression", cfg, { Stops = function() return Stops end, HeightText = function(s) return s.height end })
+	local R = { [2] = { "Silver star tag", "Silver Star aura", "Growth Spurts claim themselves" }, [3] = { "Hall of Fame trainer agency" }, [5] = { "Gold star tag", "Gold Star aura", "LEGEND over your head" } }
+	local H = { TrackLength = 30 }
+	function H.StarsOf(d) return d.fame and d.fame.stars or 0 end
+	function H.Qualified(d) return d.growthSpurts >= 25 end
+	function H.CanEnter(d) return H.Qualified(d) and H.StarsOf(d) == 0 end
+	function H.Perks(n) return { exp = if n == 0 then 0 else 1 + 0.1 * (n - 1), coins = if n >= 5 then 0.2 elseif n >= 3 then 0.1 else 0 } end
+	function H.TrackRow(n) local l = {} for _, t in R[n] or {} do table.insert(l, { text = t }) end return { rewards = l } end
+	function H.TrainProgress() return 0.42, {} end
+	node("HallOfFame", cfg, H)
+	node("Road", menus, nil, MODULES .. "/IconMenus/Road.luau")
+	local data, share
+	local page = req(menus.Road).Start({ data = function() return data end, share = function() return share end, train = function() hear("train") end, hall = function() hear("hall") end })
+	local modal = page.modal
+	local function find(name) return modal.gui:FindFirstChild(name, true) end
+	local function words(root) local all = {} for _, d in root:GetDescendants() do if d:IsA("TextLabel") and d.Name ~= "Deep" then table.insert(all, d.Text) end end table.sort(all) return table.concat(all, "|") end
+	local function state(name) local c = find(name) local s = c and c:FindFirstChild("State", true) return if s then s.Text elseif c and c:FindFirstChild("Lock", true) then "lock" else "none" end
+	local function is(name, want) say(state(name) == want, "road: " .. name .. " says " .. state(name) .. ", not " .. want) end
+	local function show(name, d, s, stars) data, share = d, s
+		for size, v in SIZES do view = { size = V2.new(v[1], v[2]), left = v[3], right = v[4], bar = v[5], barBottom = v[6] } modal.close() page.open(stars)
+			fs.writeFile(out .. "/road_" .. name .. "_" .. size .. ".json", serde.encode("json", { w = v[1], h = v[2], old = false, items = boxes(modal.gui) })) end end
+	local function tap(b) heard = {} signalOf(b, "Activated").fire() return table.concat(heard, ",") end
+	show("start", { growthSpurts = 0 }, 0.12) is("Start", "You!") is("Spurt1", "12%")
+	show("ten", { growthSpurts = 10 }, 0.67) is("Spurt9", "Reached") is("Spurt10", "You!") is("Spurt11", "67%") is("Spurt12", "lock")
+	say(tap(find("Main")):find("closed,train") ~= nil, "road: TRAIN gives " .. table.concat(heard, ","))
+	page.open(false) say(tap(find("Spurt12")) == "", "road: a tap on a stop does something else") say(find("What").Text == "Spurt 12" and find("Main") == nil, "road: a tap does not show Spurt 12") say(find("Gives").Text:find("Granite") ~= nil, "road: Spurt 12 gives " .. find("Gives").Text)
+	show("ready", { growthSpurts = 10 }, 1) is("Spurt11", "Ready!")
+	-- nobody without a star sees the Hall, a star or the Star Track before the last spurt
+	for n = 0, 24 do data, share = { growthSpurts = n }, 0.5
+		local list = req(menus.Road).List(data) say(#list == 26, "road: " .. #list .. " stops at spurt " .. n)
+		for _, one in list do say(not one.star and not (one.name .. one.line .. one.says):find("[Ss]tar ") and not (one.name .. one.says):find("Hall"), "road: at spurt " .. n .. ": " .. one.name .. " / " .. one.says) end end
+	local list, at = req(menus.Road).List({ growthSpurts = 25 }) say(list[27].hall and list[26].spurt == 25 and at == 26, "road: the Hall is not right after Spurt 25")
+	show("hall", { growthSpurts = 25 }, 0) is("Spurt25", "You!") is("HallOfFame", "Ready!") is("Star2", "lock") say(tap(find("Main")):find("closed,hall") ~= nil, "road: GO gives " .. table.concat(heard, ","))
+	show("star4", { growthSpurts = 25, fame = { stars = 4, legend = true } }, 0) is("Star3", "Reached") is("Star4", "You!") is("Star5", "42%")
+	show("oldstars", { growthSpurts = 8, fame = { stars = 1 } }, 0.3, true) is("HallOfFame", "You!") is("Star2", "Next")
+	show("many", { growthSpurts = 25, fame = { stars = 41, legend = true } }, 0) is("Star41", "You!") is("Star42", "42%")
+	local n = 0 for _, d in modal.gui:GetDescendants() do n += 1 end say(n < 700, "road: " .. n .. " pieces at once")
+	modal.close() print("road: checked")
 end
 -------------------------------------------------------------- the new Shop pages (switch IconShopPages): lune run draw.luau <..> <..> <..> skin "" <folder from apply_pages.luau + the real configs>
 if process.args[6] then
