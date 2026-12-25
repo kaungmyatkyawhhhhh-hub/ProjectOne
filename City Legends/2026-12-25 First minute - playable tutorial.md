@@ -19,8 +19,8 @@ Owner, same evening: "when they first join game, i think there should be option 
 3. **HOLD GAS** lights up, nothing else on the screen. The first parcel is already in the car.
 4. After 3 s the first close pass, after 7 s **two cars side by side with a gap in the middle: THREAD THE NEEDLE**, in slow motion, with the biggest pay so far. Traffic is staged so that the pass always works, also with hands off the steering.
 5. **STEER** lights up, then one more pass, then **BRAKE** at the drop. The car stops by itself if nobody brakes.
-6. **DELIVERED**, 16 s after GAS. Then the full driving screen, one line with the next goal.
-7. **The next parcel starts by itself**, 1,400 studs straight on down the same road, with the normal arrow and clock. After it the Delivery job stays on and its next pickup point also lies straight ahead.
+6. **DELIVERED**, 16 s after GAS. Then the full driving screen.
+7. **The next parcel starts by itself** about 7 s later, 1,400 studs straight on down the same road, with the normal arrow and clock. (Not under an open menu, and not when another job was picked: then one line shows the next goal.) After it the Delivery job stays on and its next pickup point also lies straight ahead.
 
 SKIP is always there (B on a controller). It takes the parcel back and gives the normal game.
 
@@ -30,7 +30,7 @@ SKIP is always there (B on a controller). It takes the parcel back and gives the
 | Car | Z33 and AE86, phone layout, English and Burmese, about 60 and about 12 frames a second |
 | Passes | 5, each paid once ($60, 78, 99, THREAD 287, 120) |
 | BRAKE | lights once, 4.6 s to a stop, within 10 studs of the drop |
-| Delivered to next parcel | 14 s |
+| Delivered to next parcel | 7 s, also when the player floors it at once (1,184 studs still to go) |
 | Errors | 0 |
 
 **Not tested:** a real phone, two real players starting at the same second, Reduced Motion (only read in the code).
@@ -52,6 +52,7 @@ The first build ended in free driving, and the sim showed kids leaving in the se
 - Braking flipped between BRAKE and HOLD GAS for 16 s when a player obeyed at once: one even braking curve now.
 - THREAD paid three times for one pair of cars. The same could happen in normal driving: a passed car now counts once until it is ahead again.
 - An independent reviewer read the code and found eight more: locked car after overshooting the drop, SKIP leaving an unseen delivery running, two new players spawning inside each other, a failed delivery call never asked again, duels breaking into the first drive, a lost answer trapping the player on the car page, the low-end mode deleting the staged cars, no controller button for SKIP.
+- A second review of the follow-up parcel found four: it came too late for a player who drove on, it could start under an open menu, it could replace a job just picked, and a duel accepted in the same moment lost its state.
 
 ## Where it lives
 `client/Guide.lua` (the drive), `shared/FirstDrive.lua` (road points, drops, numbers), `server/Guide.lua` (step, saved), `server/Activities.lua` (`firstJob`, `nextJob`), `client/MenuPages.lua` + `MainMenu.lua` (language, car). Test: `tools/first_drive_test.luau`.

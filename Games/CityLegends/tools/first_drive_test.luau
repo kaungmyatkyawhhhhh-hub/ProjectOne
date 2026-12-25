@@ -6,7 +6,7 @@
 --   MODE "wild"   gas, and steers left and right all the time
 --   MODE "stop"   gas for 4 s, 5 s nothing, then gas again
 -- It presses the phone's buttons (workspace PreviewPhone = true, set in Edit): on the PC layout use real keys.
--- 14 s after the first delivery the next parcel starts by itself (Guide goes from 4 to nil). Slow phone: a busy loop of
+-- 7 s after the first delivery the next parcel starts by itself (Guide goes from 4 to nil). Slow phone: a busy loop of
 -- 0.058 s in RenderStepped while Guide == 3 gives about 12 fps.
 local MODE, WAIT = "gas", 1
 local p = game.Players.LocalPlayer
