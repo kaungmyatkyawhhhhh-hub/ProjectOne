@@ -85,36 +85,37 @@ end
 -- neutral warm grey streets, not navy: was ambient 74,86,124 / outdoor 88,104,154 / atmo 34,50,96 / tint 255,242,226
 -- (owner, 2026-12-24: "at night its hard to see", "it becomes dark on some spots which we dont want") the fill light was
 -- 80,78,74 / 96,94,90, and REAL.shade took it to 66 / 86: past the lamps everything went black. The sky stays black.
-local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(124, 122, 118), outdoor = rgb(146, 144, 140), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), water = rgb(10, 18, 24), sat = 0.04, con = 0.12, fog = 0.1 }
+-- (26 Dec) water: Yangon's lakes are dark green, never swimming-pool blue (the bed is bright sand: Terrain.WaterTransparency is 0.12)
+local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(124, 122, 118), outdoor = rgb(146, 144, 140), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), water = rgb(10, 18, 20), sat = 0.04, con = 0.12, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),
 	-- dawn
-	{ hour = 6, brightness = 2.2, ambient = rgb(122, 120, 132), outdoor = rgb(158, 154, 166), shiftTop = rgb(255, 214, 190), exposure = 0.3, density = 0.3, haze = 1.8, glare = 0.3, atmo = rgb(226, 214, 216), decay = rgb(170, 160, 176), bloom = 0.3, rays = 0.04, tint = rgb(252, 244, 244), water = rgb(58, 88, 112), sat = 0.04, con = -0.05, soft = 0.4, cover = 0.62, fog = 0.6 },
+	{ hour = 6, brightness = 2.2, ambient = rgb(122, 120, 132), outdoor = rgb(158, 154, 166), shiftTop = rgb(255, 214, 190), exposure = 0.3, density = 0.3, haze = 1.8, glare = 0.3, atmo = rgb(226, 214, 216), decay = rgb(170, 160, 176), bloom = 0.3, rays = 0.04, tint = rgb(252, 244, 244), water = rgb(32, 44, 46), sat = 0.04, con = -0.05, soft = 0.4, cover = 0.62, fog = 0.6 },
 	-- the cold misty morning (overnight step 4, owner 2026-11-05): cool blue-grey light, a pale soft sun, a low mist,
 	-- soft shadows and a lower contrast; the mist thins by midday (density, haze), it never gets thick enough to hide the road
-	{ hour = 7.2, brightness = 2.5, ambient = rgb(150, 158, 174), outdoor = rgb(174, 186, 206), shiftTop = rgb(232, 236, 248), exposure = 0.2, density = 0.33, haze = 2.3, glare = 0.1, atmo = rgb(220, 224, 230), decay = rgb(186, 192, 204), bloom = 0.2, rays = 0.02, tint = rgb(244, 247, 255), water = rgb(66, 102, 124), sat = 0.01, con = -0.09, soft = 0.5, cover = 0.74, fog = 0.85 },
+	{ hour = 7.2, brightness = 2.5, ambient = rgb(150, 158, 174), outdoor = rgb(174, 186, 206), shiftTop = rgb(232, 236, 248), exposure = 0.2, density = 0.33, haze = 2.3, glare = 0.1, atmo = rgb(220, 224, 230), decay = rgb(186, 192, 204), bloom = 0.2, rays = 0.02, tint = rgb(244, 247, 255), water = rgb(30, 46, 46), sat = 0.01, con = -0.09, soft = 0.5, cover = 0.74, fog = 0.85 },
 	-- morning: still cold, the mist lifting
-	{ hour = 8.5, brightness = 2.83, ambient = rgb(156, 163, 178), outdoor = rgb(179, 191, 209), shiftTop = rgb(238, 240, 248), exposure = 0.12, density = 0.3, haze = 2, glare = 0.1, atmo = rgb(222, 224, 226), decay = rgb(196, 198, 204), bloom = 0.2, rays = 0.02, tint = rgb(246, 248, 255), water = rgb(70, 108, 128), sat = 0.02, con = -0.09, soft = 0.45, cover = 0.72, fog = 0.55 },
+	{ hour = 8.5, brightness = 2.83, ambient = rgb(156, 163, 178), outdoor = rgb(179, 191, 209), shiftTop = rgb(238, 240, 248), exposure = 0.12, density = 0.3, haze = 2, glare = 0.1, atmo = rgb(222, 224, 226), decay = rgb(196, 198, 204), bloom = 0.2, rays = 0.02, tint = rgb(246, 248, 255), water = rgb(28, 46, 43), sat = 0.02, con = -0.09, soft = 0.45, cover = 0.72, fog = 0.55 },
 	-- day: a light haze left over the far towers
 	-- (27 Nov, owner: "the game still dont look like the tiktok video car game", TorqX midday: muted, warm-neutral,
 	-- a pale hazy sky, crisp shadows against darker shade; was ambient 154,161,176, outdoor 177,188,206, atmo 222,228,236,
 	-- decay 170,186,208, haze 1.5 (2.3 tuned live: 2.8 read as fog), sat 0.06, soft 0.35, cover 0.6: a bright blue, shadowless, cartoon-clear noon)
-	{ hour = 13, brightness = 3.3, ambient = rgb(136, 134, 136), outdoor = rgb(160, 158, 158), shiftTop = rgb(255, 246, 230), exposure = 0.06, density = 0.27, haze = 2.3, glare = 0.3, atmo = rgb(226, 222, 214), decay = rgb(178, 176, 174), bloom = 0.25, rays = 0.04, tint = rgb(255, 251, 244), water = rgb(54, 110, 140), sat = -0.02, con = 0.02, soft = 0.22, cover = 0.45, fog = 0.2 },
+	{ hour = 13, brightness = 3.3, ambient = rgb(136, 134, 136), outdoor = rgb(160, 158, 158), shiftTop = rgb(255, 246, 230), exposure = 0.06, density = 0.27, haze = 2.3, glare = 0.3, atmo = rgb(226, 222, 214), decay = rgb(178, 176, 174), bloom = 0.25, rays = 0.04, tint = rgb(255, 251, 244), water = rgb(24, 44, 40), sat = -0.02, con = 0.02, soft = 0.22, cover = 0.45, fog = 0.2 },
 	-- afternoon, warming
 	-- (27 Nov, owner: "get close to that game reference", TorqX: a strong low sun against darker shade, glow toward the
 	-- sun) the sun is stronger and the shade fill lower from here on, so lit and shaded sides read apart
-	{ hour = 16.5, brightness = 3.2, ambient = rgb(138, 132, 136), outdoor = rgb(162, 152, 150), shiftTop = rgb(255, 230, 196), exposure = 0.03, density = 0.22, haze = 1.1, glare = 0.6, atmo = rgb(236, 214, 192), decay = rgb(160, 146, 160), bloom = 0.3, rays = 0.14, tint = rgb(255, 246, 232), water = rgb(34, 98, 132), sat = 0.08, con = 0.02, soft = 0.22, cover = 0.52, fog = 0.35, offset = 0.15 },
+	{ hour = 16.5, brightness = 3.2, ambient = rgb(138, 132, 136), outdoor = rgb(162, 152, 150), shiftTop = rgb(255, 230, 196), exposure = 0.03, density = 0.22, haze = 1.1, glare = 0.6, atmo = rgb(236, 214, 192), decay = rgb(160, 146, 160), bloom = 0.3, rays = 0.14, tint = rgb(255, 246, 232), water = rgb(26, 44, 41), sat = 0.08, con = 0.02, soft = 0.22, cover = 0.52, fog = 0.35, offset = 0.15 },
 	-- the sunset look (owner, 2026-11-06, the Ghost Driver videos): a warm pink haze the far city fades
 	-- into, the road ahead clear, a soft filmic grade (with REAL: contrast +0.16, saturation -0.07), dark
 	-- contact shadows, few clouds so the sky's own show
 	-- (27 Nov, TorqX reference, tuned live facing the sun on Thitsar Road: was brightness 2.55, ambient 207,195,207,
 	-- outdoor 252,238,240, glare 0.25: the shade fill was near white, so walls blew out and everything looked flat)
-	{ hour = 17.3, brightness = 3.26, ambient = rgb(183, 161, 166), outdoor = rgb(224, 197, 193), shiftTop = rgb(255, 200, 165), exposure = 0.22, density = 0.09, haze = 1.5, glare = 1.3, atmo = rgb(248, 204, 170), decay = rgb(186, 140, 140), bloom = 0.56, rays = 0.26, tint = rgb(255, 246, 238), water = rgb(64, 84, 118), sat = 0.09, con = 0.08, soft = 0.12, cover = 0.3, offset = 0.18, fog = 1, cloud = rgb(255, 200, 175) },
+	{ hour = 17.3, brightness = 3.26, ambient = rgb(183, 161, 166), outdoor = rgb(224, 197, 193), shiftTop = rgb(255, 200, 165), exposure = 0.22, density = 0.09, haze = 1.5, glare = 1.3, atmo = rgb(248, 204, 170), decay = rgb(186, 140, 140), bloom = 0.56, rays = 0.26, tint = rgb(255, 246, 238), water = rgb(40, 47, 50), sat = 0.09, con = 0.08, soft = 0.12, cover = 0.3, offset = 0.18, fog = 1, cloud = rgb(255, 200, 175) },
 	-- golden hour / sunset: warm, long shadows (the sun just above the sea: see sunClock)
-	{ hour = 18.3, brightness = 3.0, ambient = rgb(186, 150, 152), outdoor = rgb(232, 192, 176), shiftTop = rgb(255, 170, 120), exposure = 0.45, density = 0.1, haze = 1.5, glare = 1.2, atmo = rgb(250, 190, 156), decay = rgb(170, 110, 120), bloom = 0.5, rays = 0.24, tint = rgb(255, 238, 220), water = rgb(44, 74, 104), sat = 0.11, con = 0.08, soft = 0.12, cover = 0.3, offset = 0.2, fog = 0.9, cloud = rgb(255, 176, 150) },
+	{ hour = 18.3, brightness = 3.0, ambient = rgb(186, 150, 152), outdoor = rgb(232, 192, 176), shiftTop = rgb(255, 170, 120), exposure = 0.45, density = 0.1, haze = 1.5, glare = 1.2, atmo = rgb(250, 190, 156), decay = rgb(170, 110, 120), bloom = 0.5, rays = 0.24, tint = rgb(255, 238, 220), water = rgb(36, 45, 54), sat = 0.11, con = 0.08, soft = 0.12, cover = 0.3, offset = 0.2, fog = 0.9, cloud = rgb(255, 176, 150) },
 	-- blue hour: a navy sky, buildings still readable, the lamps and windows coming on
-	{ hour = 19.6, brightness = 1.7, ambient = rgb(96, 108, 148), outdoor = rgb(116, 132, 182), shiftTop = rgb(120, 140, 210), exposure = 0.72, density = 0.22, haze = 0.5, glare = 0.2, atmo = rgb(62, 86, 152), decay = rgb(36, 52, 112), bloom = 0.35, rays = 0, tint = rgb(246, 244, 255), water = rgb(14, 36, 72), sat = 0.08, con = 0.05, fog = 0.3 },
+	{ hour = 19.6, brightness = 1.7, ambient = rgb(96, 108, 148), outdoor = rgb(116, 132, 182), shiftTop = rgb(120, 140, 210), exposure = 0.72, density = 0.22, haze = 0.5, glare = 0.2, atmo = rgb(62, 86, 152), decay = rgb(36, 52, 112), bloom = 0.35, rays = 0, tint = rgb(246, 244, 255), water = rgb(14, 28, 44), sat = 0.08, con = 0.05, fog = 0.3 },
 	table.freeze(with(R_NIGHT, 21)),
 }
 -- the realistic grade laid over RIVIERA_KEYS (see DayCycle.start)

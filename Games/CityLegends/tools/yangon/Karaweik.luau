@@ -10,9 +10,9 @@
 	       color = "rbxassetid://132786830892424", -- karaweik_atlas.png
 	       metal = "rbxassetid://90292037810190", -- karaweik_metal.png
 	       rough = "rbxassetid://73455523362888", -- karaweik_rough.png
-	       glow = "rbxassetid://129806198783487",  -- karaweik_glow.png (night: floodlit gold and white walls); leave out = no glow
+	       glow = "rbxassetid://80619724629929",  -- karaweik_glow.png (night: floodlit gold and white walls); leave out = no glow
 	   }))
-	3. print(K.clearGate()) once: the false block of flats on the shore goes.
+	3. print(K.clearGate(), K.shoreRamp()): the false block of flats on the shore goes, a paved ramp comes.
 	Undo: destroy Landmarks.Karaweik. Running it again replaces the old one.
 
 	Frame of the model: X = north side, Y = up from the water, Z = to the stern; the birds look along -Z (west, over the lake).
@@ -23,8 +23,8 @@ local M = {}
 -- geo.py's numbers; water = the lake level in terrain_P8_state (12.0 m x 3). Birds look west, 9.92 degrees north of it.
 M.ORIGIN = Vector3.new(38934.83, 36, 38213.19)
 M.LOOK = Vector3.new(-0.98505, 0, -0.17227)
-M.GLOW = 0.5 -- strength of the night glow (Shwedagon near the camera: 0.16 on plain gold; this mask is darker, mean 0.35)
-M.TINT = Color3.fromRGB(255, 214, 150)
+M.GLOW = 0.3 -- strength of the night glow (Shwedagon near the camera: 0.16 on plain gold; this mask is darker, mean 0.35)
+M.TINT = Color3.fromRGB(255, 226, 176)
 
 -- box centre and size of every mesh in the model's frame, studs (karaweik_place.json); thin = many thin parts
 local MESHES = {
@@ -231,6 +231,42 @@ function M.clearGate(): string
 		end
 	end
 	return "already gone"
+end
+
+-- The access road lies 6 studs lower than the lawn: a paved ramp from its kerb up to the bridge (26 Dec), cut into the bank.
+function M.shoreRamp(): string
+	local k = workspace.Yangon1to1.Landmarks.Karaweik
+	local old = k:FindFirstChild("Shore")
+	if old then
+		old:Destroy()
+	end
+	local shore = Instance.new("Folder")
+	shore.Name = "Shore"
+	local frame = M.frame()
+	local a, b = Vector3.new(0, 8.3, 192.5), Vector3.new(0, 1.45, 221) -- top of the ramp: at the bridge, at the kerb
+	local long = (b - a).Magnitude
+	local at = frame * CFrame.lookAt((a + b) / 2, b)
+	local T = workspace.Terrain
+	T:FillBlock(at * CFrame.new(0, -4.6, 0), Vector3.new(16, 8, long), Enum.Material.Grass)
+	T:FillBlock(at * CFrame.new(0, 4.2, 0), Vector3.new(16, 9.6, long), Enum.Material.Air)
+	local function slab(name: string, x: number, up: number, size: Vector3, tone: Color3, variant: string)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Size = size
+		p.Material = Enum.Material.Pavement
+		p.MaterialVariant = variant
+		p.Color = tone
+		p.CFrame = at * CFrame.new(x, up, 0)
+		p.Parent = shore
+	end
+	slab("Ramp", 0, -1, Vector3.new(12, 2, long), Color3.fromRGB(178, 187, 203), "YgnPaversMall")
+	for _, x in { -6.45, 6.45 } do
+		slab("Kerb", x, -0.75, Vector3.new(0.9, 2.6, long), Color3.fromRGB(150, 150, 146), "")
+	end
+	shore.Parent = k
+	return "ramp placed"
 end
 
 return M
