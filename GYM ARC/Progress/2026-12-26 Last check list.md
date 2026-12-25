@@ -39,7 +39,9 @@ Machines (fists on the bar, picture looked at): "-" = not done.
 4. `Offers_Off = all`: the Shop opens on an empty BEST page. Only seen when everything is switched off. For money.
 5. Size 25 on the flat bench: the two posts of the rack stick through the upper arms, seen from above. For lifting / bodies.
 
-**Seen once and not again:** in the first Play the pull-up camera went inside the player's own body, 5 of 5 times. In the two Plays after it 0 of 10 (phone, PC, old and new save, near and far, after a respawn, a real growth and the body switch). Cause unknown; my picture helper is the only thing that Play had extra. If players report it: lifting's `OwnBodyCameraClient` is ready.
+**Seen once and not again:** in the first Play the pull-up camera went inside the player's own body, 5 of 5 times. In the two Plays after it 0 of 10 (phone, PC, old and new save, near and far, after a respawn, a real growth and the body switch). Most likely cause (not proven): menus was in the first Play by mistake, clicked, opened the Shop and left a loop running that kept setting the camera to Custom. No other Play had it. Lifting's `OwnBodyCameraClient` stays on hold.
+
+**To repeat after the last two saves (menus, then lifting), because of those clicks:** the new player's start on the phone, a sample of machines at sizes 0, 1 and 25 that were only seen in that Play, then shop, Items, Trainers, pull-up "BW" and the Doctor.
 
 **Not tested:** two players (owner: "Skip that test"), a real phone, a real purchase, the Items tabs on PC by click (Roblox's own "Favorite" window lay over them; they work on the phone), sizes marked "-".
 
