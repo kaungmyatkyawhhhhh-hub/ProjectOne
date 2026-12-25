@@ -12,7 +12,8 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 1. [ ] In your browser, sign in with the alt and open Creator Hub > GYM ARC. Can you see **Monetization** and **Configurations**, and does a product's price box let you type? Change nothing yet. If not, give the alt rights in the group first.
 2. [ ] In Studio, signed in as the alt, open GYM ARC > Version History. Write down the version that is live now: ______ (we think v3560).
 
-**READY: publish v4931.** Checked 25 Dec, 06:30 PC clock. It is the version open in Studio now. If Version History shows a newer one than v4931, ask a session first.
+**HOLD, NOT YET (25 Dec, coordinator): do not publish now.** The North Star figure in the gym gets one short fix. Wait for a new READY line with a new number.
+   *(v4931 passed the check:)* Checked 25 Dec, 06:30 PC clock. It is the version open in Studio now. If Version History shows a newer one than v4931, ask a session first.
    **Nobody presses Play in Studio before you have published.**
    **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
 3. [ ] Studio: **File > Publish**. Write down the new version: ______
@@ -107,7 +108,7 @@ Not in this table on purpose (changed 25 Dec): North Star stays 799 / 799 / 1,29
 **Lines on the page today that are no longer true. Please change them:**
 | On the page | Problem | Use |
 |---|---|---|
-| "tiny to a 7-foot giant", "from 4 feet to 7 feet" | the top is 6'6" now | "from 4 feet to 6'6"" |
+| "tiny to a 7-foot giant", "from 4 feet to 7 feet" | the top is 6'6" now | "from 5 feet to 6'6"" |
 | "unlock new gyms" | the other gyms are stored away | "Grow taller with 25 Growth Spurts" |
 | "Transform with 15 Body Alters" | alters are off | take it out |
 | "Reach 7'0" and enter the HALL OF FAME" | wrong height; it opens at the last Growth Spurt | "Finish all 25 Growth Spurts to enter the HALL OF FAME" |
