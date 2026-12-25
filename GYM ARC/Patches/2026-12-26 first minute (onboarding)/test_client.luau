@@ -67,11 +67,11 @@ function tests.nedOff() local w = run() w.off() w.step("Ned") task.wait(0.5) eq(
 	w.on("SquatRack") task.wait(0.4) eq("on a squat rack: LIFT works", w.lift and not w.dead(), true)
 	w.on("FlatBench") task.wait(0.4) eq("back on the bench: his scene", w.dead(), true) task.wait(0.6) eq("scene over", w.said[#w.said], "shown") end
 function tests.race() local w = run() w.step("Race") task.wait(0.1) eq("race on, taps alive", w.raceOn and w.lift and not w.dead(), true) end
-function tests.raceNoBench() local w = run({ noBench = true }) w.step("Race") task.wait(0.1) eq("says noBench", w.said[#w.said], "noBench") w.off() w.step("Walk") task.wait(0.1) eq("walk: the arrow shows", w.arrow(), true) end
+function tests.raceNoBench() local w = run({ noBench = true }) w.step("Race") task.wait(0.1) eq("says noBench", w.said[#w.said], "noBench") w.off() w.step("Walk") task.wait(0.1) eq("walk: the arrow shows", w.arrow(), true) w.on("FlatBench") task.wait(0.1) eq("walk, back on a bench: LIFT works", w.lift and not w.dead(), true) end
 function tests.coins() local w = run() w.step("Race") task.wait(0.1) w.banner.fire("NedRace", { coins = 1000, total = 1050 }) w.step("Coins") task.wait(0.2) eq("YOU WIN waits for the bar", w.shout, nil)
-	w.landed.fire(8) task.wait(0.5) eq("then it comes", w.shout, "YOU WIN!") eq("only coins really paid", w.ned and w.ned.coins, 1000) eq("into the counter", w.ned and w.ned.counter, "purse") eq("counted up to the total", w.purse, 1050) eq("counted", w.said[#w.said], "counted") end
+	w.landed.fire(8) task.wait(1.6) eq("then it comes", w.shout, "YOU WIN!") eq("only coins really paid", w.ned and w.ned.coins, 1000) eq("into the counter", w.ned and w.ned.counter, "purse") eq("counted up to the total", w.purse, 1050) eq("counted", w.said[#w.said], "counted") end
 function tests.coinsF() local w = run() w.off() w.step("Coins") task.wait(2.4) eq("beaten with F: no second win", w.shout, nil) eq("and on it goes", w.said[#w.said], "counted") end
-function tests.shop() local w = run() w.step("Shop") task.wait(0.2) eq("card", w.card ~= nil, true) eq("a tap too many is no rep", w.dead(), true) task.wait(3.1) eq("then taps live again", w.dead(), false)
+function tests.shop() local w = run() w.step("Shop") task.wait(0.2) eq("card", w.card ~= nil, true) task.wait(5) eq("a tap too many is no rep", w.dead(), true) task.wait(1.1) eq("then taps live again", w.dead(), false)
 	w.step(nil) w.p:SetAttribute("FirstMinute", nil) task.wait(0.1) eq("over: card gone, taps alive", w.card == nil and not w.dead(), true) end
 -- the fault of the first version, planted again: the pause stays on while the child is off the bench
 function tests.planted() local w = run({ plant = function(s) local t, c = s:gsub("\t\tpause%(false%) %-%- %(free meanwhile.-\n", "") assert(c == 1) return t end })

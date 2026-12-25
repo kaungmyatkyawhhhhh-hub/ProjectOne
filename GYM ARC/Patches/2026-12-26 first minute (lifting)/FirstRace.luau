@@ -102,7 +102,7 @@ local function onRep()
 	end
 	FirstRace.Finished:Fire()
 	task.delay(12, function() if race == r then FirstRace.Stop() end end)
-	task.delay(1.6, function()
+	task.delay(0.8, function() -- (26 Dec, was 1.6: the card came before you saw him lose)
 		if race ~= r then return end
 		if r.marker then
 			r.bench:SetAttribute("RepFailed", nil)

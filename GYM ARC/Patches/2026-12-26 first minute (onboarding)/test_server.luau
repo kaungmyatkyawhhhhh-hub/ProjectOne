@@ -30,7 +30,7 @@ w.run(3) eq("no seat before PLAY", w.seats, 0)
 toNed(w) eq("at Ned", w.s.step, "Ned") eq("seated again", w.on, "FlatBench")
 w.say("shown") w.lift(8) w.run(0.4) eq("Ned beaten", w.s.step, "Coins") eq("one win", w.wins, 1)
 w.say("counted") w.say("buy") w.run(0.4)
-eq("whole way", table.concat(w.shows, " "), "Bench Ready Grow Ned Race Coins Shop Done") eq("over is saved", w.over, true) eq("400 left", w.coins, 400)
+eq("whole way", table.concat(w.shows, " "), "Bench Ready Grow Ned Race Coins Shop Done") eq("stands up at the end", w.on, nil) eq("over is saved", w.over, true) eq("400 left", w.coins, 400)
 
 w = world() w.say("ready") w.run(1) for _, e in { "grow", "grown", "shown", "counted", "buy", "won", "bought", "full", 7, {} } do w.say(e) end w.run(1)
 eq("a cheater's messages do nothing", w.s.step, "Bench")

@@ -475,9 +475,11 @@ function Check.ServerMain(holder)
 		ask(3, "firstSay", "buy")
 		b.want(waitFor(5, function() return (tonumber(data().bar) or 0) >= 1 end), "the POWER BAR is not in the save 5 s after the buy")
 		on(nil, 5)
+		b.want(waitFor(1.5, function() return player:GetAttribute("OnMachine") ~= true end), "it is over, but the child still lies there: no LIFT and the whole old lift screen at once")
 		local seen = ask(4, "firstWatch", true) or { bad = { "the watcher did not answer" } }
 		for _, x in ipairs(seen.bad) do b.fail(x) end
 		b.want(player:GetAttribute("FirstMinute") == nil, "it is over, but the player still has FirstMinute")
+		b.want(waitFor(10, function() return string.find(string.lower(ask(3, "firstNext") or ""), "tap the bar", 1, true) ~= nil end), "10 s after it nothing says what to do next (Tap the bar to train ...)")
 		b.want(endTutorial(), "the tutorial does not end after it (step " .. tostring(data().onboarding.tutorialStep) .. ")")
 		b.note(string.format("bench, 10 reps, growth, Ned, coins, POWER BAR, end in %d s; %d looks for Robux and two things to tap", os.clock() - t0, seen.n or 0))
 	end })
@@ -934,18 +936,23 @@ function Check.ClientMain(holder)
 		if new and new.Enabled then bad(step .. ": the NEW banner lies over it") end
 		if step == "Shop" and not (gui.FirstMinute:FindFirstChild("Purse", true)) then bad("Shop: no coins to be seen") end
 	end
-	local watch = nil
+	local looker = nil
+	function do_.firstNext(): string
+		local screen = player.PlayerGui:FindFirstChild("CalmLine")
+		for _, x in ipairs(screen and screen:GetDescendants() or {}) do if x:IsA("TextLabel") and #x.Text > 3 then return x.Text end end
+		return ""
+	end
 	function do_.firstWatch(stop: boolean?)
 		if stop then
-			local w = watch
-			watch = nil
+			local w = looker
+			looker = nil
 			return w and { n = w.n, bad = w.bad }
 		end
 		local w = { n = 0, bad = {}, said = {} }
-		watch = w
+		looker = w
 		local function bad(text: string) if not w.said[text] then w.said[text] = true table.insert(w.bad, text) end end
 		task.spawn(function()
-			while watch == w do
+			while looker == w do
 				local f = firstNow()
 				if f.on then
 					w.n += 1

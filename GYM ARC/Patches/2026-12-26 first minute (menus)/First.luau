@@ -418,11 +418,11 @@ function First.Lift(fn: (() -> ())?)
 	if state.mode ~= "lift" then state.mode = "lift" button() end
 	keys()
 end
--- GROW, in LIFT's place; fn runs once. The child is still tapping LIFT: those taps are lost for half a second
+-- GROW, in LIFT's place; fn runs once. The child is still tapping LIFT: those taps are lost for a second
 function First.Grow(fn: () -> ())
 	if not stage() then return end
 	draw()
-	state.fn, state.mode, state.touched, state.deaf = fn, "grow", false, os.clock() + 0.5
+	state.fn, state.mode, state.touched, state.deaf = fn, "grow", false, os.clock() + 1
 	button() keys()
 	if not still() then
 		local scale = parts.button:FindFirstChild("Breath")

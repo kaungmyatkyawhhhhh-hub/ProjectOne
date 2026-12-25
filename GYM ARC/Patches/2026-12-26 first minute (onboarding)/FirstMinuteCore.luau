@@ -14,7 +14,8 @@ local function enter(p, s, step: string, now: number, d)
 	s.step, s.since, s.seen = step, now, false
 	local save = d.save(p)
 	s.from = if save then save.reps else 0
-	if step == "Grow" or step == "Walk" then d.leave(p) end
+	-- (Done, 26 Dec, fresh review: LIFT was gone and the whole old lift screen came up at once on the bench; now the child stands up and the arrow leads on)
+	if step == "Grow" or step == "Walk" or (step == "Done" and s.ready) then d.leave(p) end
 	if step == "Race" then d.race(p, true) elseif step == "Walk" then d.race(p, false) end -- (before the client sees the step)
 	if step == "Done" then
 		if save and save.spurts >= 1 then d.over(p) end

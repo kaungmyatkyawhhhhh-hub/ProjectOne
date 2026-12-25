@@ -123,4 +123,6 @@ end
 	{ "StarterPlayer.StarterPlayerScripts.TrainerCameraFade", [[local seatedNow = machineHud ~= nil and machineHud:IsA("LayerCollector") and machineHud.Enabled
 ]], [[local seatedNow = (machineHud ~= nil and machineHud:IsA("LayerCollector") and machineHud.Enabled) or player:GetAttribute("FirstStep") == "Grow" -- (26 Dec: he stood in the first growth)
 ]] },
+	{ "ReplicatedStorage.Shared.UI.IconMenus.Calm", [==[local name = not ready and Calm.Walking() and data and (data.growthSpurts or 0) == 0 and string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or nil]==], [==[local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true)) -- (26 Dec: after the new first minute nothing said where to go)
+	local name = not ready and Calm.Walking() and early and (string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or (data.growthSpurts == 1 and string.match(string.lower(words.needs.Text), "^needs (%a+)"))) or nil]==] },
 }

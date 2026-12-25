@@ -124,7 +124,14 @@ end
 
 local function liftButton() -- LIFT is there while a child can lift
 	local s = step()
-	if (s == "Bench" or s == "Race" or (s == "Ned" and not myBench())) and canLift() then First.Lift() elseif s ~= "Ready" then First.LiftAway() end
+	if (s == "Bench" or s == "Race" or s == "Walk" or (s == "Ned" and not myBench())) and canLift() then First.Lift() elseif s ~= "Ready" then First.LiftAway() end
+end
+
+-- the North Star stand asks for Robux and stands behind the growth: its screens are off while that is seen
+local function stand(on: boolean)
+	local gym = workspace:FindFirstChild("Gym")
+	local star = gym and gym:FindFirstChild("NorthStarStandV6")
+	for _, gui in ipairs(star and star:GetDescendants() or {}) do if gui:IsA("SurfaceGui") then gui.Enabled = on end end
 end
 
 local play = {}
@@ -149,8 +156,10 @@ function play.Grow(mine)
 	local t0 = os.clock()
 	while onMachine() and os.clock() - t0 < 2 do task.wait() end
 	if not sleep(0.25, mine) then return end
+	stand(false)
 	GrowthFX.Play({ first = true, onGrow = function() ReplicatedStorage.Remotes.PlayerAction:FireServer("GrowthSpurt") end })
 	GrowthFX.WaitDone()
+	stand(true)
 	if turn == mine then say("grown") end
 end
 function play.Ned(mine)
@@ -208,7 +217,7 @@ function play.Coins(mine)
 	local ned = workspace:FindFirstChild("FirstRaceNed") or (npcs and npcs:FindFirstChild("NoodleNed"))
 	task.wait(0.2) -- (the counter comes up at 0 first; the win's message is here by now too)
 	if turn ~= mine then return end
-	local shown = win ~= nil and FX.NedLoses(player.Character, ned, { coins = win.coins, counter = purse or UIBus.CoinPill, onCoin = landing, done = function() if turn == mine then landing(1, 1) say("counted") end end })
+	local shown = win ~= nil and FX.NedLoses(player.Character, ned, { coins = win.coins, counter = purse or UIBus.CoinPill, onCoin = landing, done = function() if turn == mine then landing(1, 1) if sleep(0.9, mine) then say("counted") end end end }) -- (a moment to see him lose)
 	if not shown then landing(1, 1) end
 	if not shown and sleep(1.8, mine) then say("counted") end
 end
@@ -226,12 +235,13 @@ function play.Shop(mine)
 		end
 		return false
 	end })
-	if sleep(3, mine) then pause(false) end
+	if sleep(6, mine) then pause(false) end
 end
 function play.Done(mine)
 	pause(false)
 	player:SetAttribute("FirstMinuteAfter", true) -- (the NEW banner waits: the old lift screen comes up now, with its own tip)
 	task.delay(8, function() if turn == mine then player:SetAttribute("FirstMinuteAfter", nil) end end)
+	LiftView.Beside(nil)
 	FirstRace.Stop()
 	First.Card(nil)
 	First.Clear()
