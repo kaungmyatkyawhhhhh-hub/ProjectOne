@@ -52,7 +52,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - The master is the place saved on Roblox. **Never `rojo build` over it**: it would drop the map. Change the map only when asked.
 - How to test: `City Legends/2026-12-24 How to test in Studio.md`. Use the test store for the run. **Before every save, and after any crash: the store is `CityLegends_v1` again, `HttpEnabled` is off, test helpers and test attributes are out.** Check that Studio really says it saved.
 - Before a publish, Studio's scripts must equal `src/`: `tools/repo_vs_studio.luau`, then `python tools/sync_auto.py`. Compare by checksum. Then the vault's `Release check` note.
-- `luau-lsp analyze` stays free of errors; quick check of everything: `python tools/stages/run.py`.
+- **One-button check** after every job (SHORT, 3 minutes) and before every publish (FULL): the two calls are in `City Legends/2026-12-26 One-button check.md`. All PASS, or say what fails.
 - **Push only with `sh tools/safe_push.sh`.** Never a plain merge, pull or stash: other sessions' work sits in this folder.
 - Publish only with the owner's yes.
 

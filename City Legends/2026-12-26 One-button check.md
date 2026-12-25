@@ -1,0 +1,72 @@
+---
+tags: [city-legends, testing, tool]
+created: 2026-12-26
+---
+# The one-button check (26 Dec 2026)
+
+Ordered in [[2026-12-26 Work faster]]. One start in Studio, one script that waits and prints one table. Nobody presses Play. SHORT after every job, FULL before every publish.
+
+## How to use it
+Send both calls in the same message. Studio must be in Edit, nothing else running.
+1. `execute_luau`, Edit (`python tools/one_check/city_check.py call` prints this line):
+   `local f = game:GetService("InsertService"):LoadAsset(75536435379607):FindFirstChild("CityCheck", true) return loadstring(f.Source)().Go(f.Parent, "SHORT")`
+   For the big one: `"FULL"`.
+2. `python tools/one_check/city_check.py` from `Games/CityLegends` (FULL: in the background).
+
+The Play starts, ends and puts everything back by itself. Then read the table: `TOTAL PASS` = fine. A FAIL line says what is wrong and where.
+
+## What it looks at
+| Row | Fails when |
+|---|---|
+| place | store name is not the live one, test settings, helpers or materials left, `HttpEnabled` on, wrong clock or radius, a script near 200,000 letters |
+| load | menu later than 25 s, a new player not asked for the language, a returning one asked again |
+| first drive | holding GAS alone does not end in a paid delivery, the first car takes over 20 s |
+| buy | a test receipt pays wrong, or pays again when it is sent twice |
+| hud | one of the four buttons is missing, covered or off the screen, a word is cut |
+| screens | one of 17 screens does not open by its real buttons, is half empty, has cut words, or does not close |
+| save | cash, level, XP, cars, houses, receipts, first drive are not the same after leaving and joining |
+| errors | any script error, or a part of the game that says it failed, on the player's or the server's side |
+| put back | a script is not letter by letter what it was |
+| words, names, upgrades | the offline tests (`strings_check.py`, `undeclared.py`, `stages/run.py`) |
+| FULL: save 2, drive | the same with a real second join |
+| FULL: crates | price, car waiting at the airport, SKIP and OK |
+| FULL: robbery | ATM, star, officer stand-in, jail, bail price, out again |
+| FULL: weak phone, screens my | low-end mode is on; every screen again in Burmese |
+| FULL: crate phone, crate pc, scripts | the crate opening's own tests; every script in Studio = the repo |
+
+It plays in a save store of its own, never in `CityLegends_v1`. It never touches a button that costs Robux.
+
+## Results on 26 Dec
+@@RESULTS@@
+
+**It found a real fault on its first day:** Menu > More > **Dealer opened nothing** while the player sat in the car. The dealer asked "is a window open?" before the menu had finished closing. Fixed in `MainMenu.lua` (`outOfMenu`), in Studio, not published yet.
+
+## The proof: planted faults
+`Go(f.Parent, "SHORT", { plant = "six" })`; the last line then counts the caught ones. List: `tools/one_check/Plants.luau`.
+| Planted | Caught by |
+|---|---|
+| `PreviewHour` left in the place | place |
+| Shop button outside the driving screen | hud |
+| Leaderboard card does nothing | screens |
+| Script error behind the Houses page | errors |
+| Receipt paid twice | buy |
+| Level not written into the save | save |
+| FULL: first delivery pays nothing | first drive |
+| FULL: crate takes the money twice | crates |
+| FULL: bail lets nobody out | robbery |
+| FULL: low-end mode never starts | weak phone |
+
+## When you change it
+- Files: `tools/one_check/CityCheck.luau` (its head is the manual), `Plants.luau`, `city_check.py`, `known_names.txt`. After a change: `python tools/one_check/city_check.py pack`, then PATCH `imports/sync/city_check.rbxmx` onto asset 75536435379607.
+- A new screen: one line in `Check.SCREENS`. A new row: one new planted fault that proves it.
+- A FAIL you did not expect: first read the measured value. Correct the game, or, if no player would see a fault, add it to `Check.KNOWN` with the reason.
+
+## What it can't see
+A real finger (it calls the button's own code after checking that a finger could reach it), a real phone, two real players, a real purchase, how good something looks, sound.
+
+## How it works, for the next tool
+- `StudioTestService:ExecutePlayModeAsync(args)` starts a Play from Edit and waits; `EndTest(value)` on the server ends it and hands the value back. The tool call is cut when the Play starts, so start it in `task.spawn` and return first.
+- Studio writes every print live into `%LOCALAPPDATA%/Roblox/logs/*_Studio_*_last.log`: that is how the script outside gets the rows.
+- One start and stop of a Play costs about 58 s here, because the map is big. SHORT therefore has one visit and loads the save again inside it; FULL does the real second join.
+- `ProximityPrompt:InputHoldBegin()` works only while the button is on the screen: turn the camera to it.
+- Never press a button by the word "1x": three crates have one, and one costs Robux. By the price.

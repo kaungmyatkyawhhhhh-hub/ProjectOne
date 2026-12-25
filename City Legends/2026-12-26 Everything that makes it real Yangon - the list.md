@@ -139,7 +139,7 @@ Where it comes from: the owner's own clips and dated photos, compared with the g
 
 **Still seen by the second judge (stills, 26 Dec), worst first:** gaps and a kinked rail in the median wall, dark patches at kerb corners near Bogalay, a wavy yellow kerb line at the Strand, a black round sign seen from behind at the Strand entrance, shops that look dead at night, near road pale and far side almost black at night, gold still flat at night.
 
-**Named by the owner on 26 Dec, one session each, in the order players drive past them**
+**Named by the owner on 26 Dec, one session each, the ones near the start point first**
 | Place | Where it stands |
 |---|---|
 | Sedona | position and sign right. Wrong: stepped roofs with gabled ends, three-tier spire, warm off-white walls with a ledge per floor, green ribbon windows, 8-9 floors (ours about 12), gate. [[2026-11-28 Sedona - current sign, and what else differs]] |

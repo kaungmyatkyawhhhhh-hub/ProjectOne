@@ -42,7 +42,7 @@ Not measured: frames per second and memory on a real phone.
 ## Last round of the day (good save: 2867, not published yet)
 | What | How | Tool |
 |---|---|---|
-| Grey ground through the grass | terrain cells beside the roads lowered | `tools/yangon/GroundEdge.luau` |
+| Grey ground through the grass | concrete ground cells that touch grass turned to grass, two cells wide, heights kept | `tools/yangon/GroundEdge.luau` |
 | Downtown divider | concrete with railing on 6 cells | `tools/road_surface/BarrierLook.luau` |
 | Lit rooms at the Strand, City Hall windows | room layer per window | `tools/yangon/NightRooms.luau` |
 | Rain, coin | finer drops with splashes, a drawn gold coin | `src/client/Weather.lua`, `fx_pictures.py` |

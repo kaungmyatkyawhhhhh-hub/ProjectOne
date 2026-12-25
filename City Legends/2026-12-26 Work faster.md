@@ -8,12 +8,12 @@ Owner, 26 Dec: "I don't think it's efficient yet." Written from the GitHub histo
 1. **One job, one fresh session.** A job = one line from [[2026-12-24 Release check]] or the realism list. Brief under a page. At the end: dated note, `safe_push.sh`, report, finished. The next session works from the note, not from the old chat.
 2. **At most three at once:** one in Studio, one preparing offline (Blender, scripts, texts), one checking.
 3. **Collect, then test.** Put all fixes of a job in, then one Play. Never one Play per fix.
-4. **One-button check** (first job, below).
+4. **One-button check** ([[2026-12-26 One-button check]]): SHORT after every job, FULL before a publish.
 5. **Cheapest test first:** `luau-lsp analyze`, `tools/undeclared.py`, `strings_check.py`, the tests in `tools/`, and only then Studio.
 6. **Landmarks: one at a time, with a limit.** Photos, build, one comparison picture to the owner, at most two rounds of repair, next. Order by where players drive, not by how famous the place is.
 7. **Players before polish.** The game is live, so look at the real funnel once a day. The step where most players leave comes before the next building.
 
-## First job: the one-button check
+## First job: the one-button check (done 26 Dec: [[2026-12-26 One-button check]])
 Join the tests that exist (`play_kit.luau`, `first_drive_test.luau`, `tools/market/opening/runtest.py`, `repo_vs_studio.luau`) into one script.
 - SHORT, at most 3 minutes: errors in the log, all main screens open and close, nothing cut or off the screen (`K.bad`), first drive to the first delivery, one buy with a test id, a save that comes back after a rejoin, store name and test leftovers.
 - FULL, at most 12 minutes, before a publish: also low-end mode, Burmese, robbery and police with a stand-in, crates, every script equal to the repo.
