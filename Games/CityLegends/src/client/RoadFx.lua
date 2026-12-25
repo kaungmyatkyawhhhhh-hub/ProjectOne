@@ -52,7 +52,7 @@ local function build()
 	emitter("Sparks", {
 		Texture = STREAK, Orientation = Enum.ParticleOrientation.VelocityParallel, EmissionDirection = Enum.NormalId.Front,
 		Lifetime = NumberRange.new(0.18, 0.55), Speed = NumberRange.new(16, 46), SpreadAngle = Vector2.new(50, 50),
-		Acceleration = Vector3.new(0, -75, 0), Drag = 1.6, Size = seq(0, 0.55, 0.6, 0.4, 1, 0), Transparency = seq(0, 0, 0.7, 0.1, 1, 1),
+		Acceleration = Vector3.new(0, -75, 0), Drag = 1.6, Size = seq(0, 0.3, 0.6, 0.22, 1, 0), Transparency = seq(0, 0, 0.7, 0.1, 1, 1),
 		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 214)), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 190, 90)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 96, 24)) }),
 		LightEmission = 1, LightInfluence = 0, Brightness = 4,
 	})
@@ -62,11 +62,11 @@ local function build()
 		RotSpeed = NumberRange.new(-620, 620), Transparency = seq(0, 0, 0.85, 0, 1, 1), LightInfluence = 1,
 	}
 	local glass = table.clone(bits)
-	glass.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.16, 0.09), NumberSequenceKeypoint.new(1, 0.14, 0.08) })
+	glass.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.085, 0.045), NumberSequenceKeypoint.new(1, 0.08, 0.04) })
 	glass.Color = ColorSequence.new(Color3.fromRGB(226, 238, 240))
 	emitter("Glass", glass)
 	local trim = table.clone(bits)
-	trim.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3, 0.16), NumberSequenceKeypoint.new(1, 0.28, 0.15) })
+	trim.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15, 0.09), NumberSequenceKeypoint.new(1, 0.14, 0.08) })
 	trim.Color = ColorSequence.new(Color3.fromRGB(26, 26, 28))
 	trim.Speed = NumberRange.new(6, 20)
 	emitter("Trim", trim)
@@ -92,11 +92,11 @@ function RoadFx.burst(where: Vector3, push: Vector3, hard: number, q: number)
 	local back = if push.Magnitude > 0.1 then -push.Unit else Vector3.yAxis
 	p.CFrame = CFrame.lookAt(where, where + back + Vector3.new(0, 0.55, 0))
 	local k = math.clamp(hard / 45, 0.5, 1.6) * q
-	E.Sparks:Emit(math.floor(20 * k))
-	E.Trim:Emit(math.floor(7 * k))
+	E.Sparks:Emit(math.floor(34 * k))
+	E.Trim:Emit(math.floor(9 * k))
 	E.Dust:Emit(math.floor(5 * k))
 	if hard > 30 then
-		E.Glass:Emit(math.floor(24 * k))
+		E.Glass:Emit(math.floor(38 * k))
 	end
 end
 
@@ -106,8 +106,8 @@ local MODES = {
 		Transparency = seq(0, 0.7, 0.3, 0.6, 1, 1), Color = ColorSequence.new(Color3.fromRGB(214, 214, 216), Color3.fromRGB(168, 168, 172)) },
 	dust = { Lifetime = NumberRange.new(0.9, 1.7), Speed = NumberRange.new(1, 4), Acceleration = Vector3.new(0, 1, 0), Drag = 2, Size = seq(0, 0.9, 0.4, 3, 1, 6),
 		Transparency = seq(0, 0.74, 0.3, 0.7, 1, 1), Color = ColorSequence.new(Color3.fromRGB(170, 150, 118), Color3.fromRGB(140, 124, 98)) },
-	spray = { Lifetime = NumberRange.new(0.3, 0.55), Speed = NumberRange.new(5, 11), Acceleration = Vector3.new(0, -14, 0), Drag = 2.5, Size = seq(0, 0.5, 0.5, 1.7, 1, 3),
-		Transparency = seq(0, 0.78, 0.4, 0.8, 1, 1), Color = ColorSequence.new(Color3.fromRGB(206, 212, 220)) },
+	spray = { Lifetime = NumberRange.new(0.3, 0.55), Speed = NumberRange.new(5, 11), Acceleration = Vector3.new(0, -14, 0), Drag = 2.5, Size = seq(0, 0.6, 0.5, 2.4, 1, 4.4),
+		Transparency = seq(0, 0.62, 0.4, 0.7, 1, 1), Color = ColorSequence.new(Color3.fromRGB(206, 212, 220)) },
 } :: { [string]: { [string]: any } }
 
 function RoadFx.mode(e: ParticleEmitter, mode: string)

@@ -411,7 +411,7 @@ return function(E: any)
 			end
 		end
 		local thrown = if not s.grounded then 0
-			elseif throwing == "spray" then 42 * math.clamp((mphNow - 14) / 60, 0, 1)
+			elseif throwing == "spray" then 60 * math.clamp((mphNow - 14) / 60, 0, 1)
 			elseif loose then 26 * math.clamp((mphNow - 8) / 50, 0, 1)
 			else 0
 		thrown *= fxQuality() * (if LowEnd.on then 0.5 else 1)

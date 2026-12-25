@@ -19,8 +19,8 @@ f = noise(1, 60, 1.35)
 film = np.clip((f + 0.25) / 1.1 + .5, 0, 1); film = film * film * (3 - 2 * film)
 fine = noise(40, 300, .4)
 r = .36 * (1 - film) + .1 * film + .03 * fine * (1 - film) + .02 * (rough - rough.mean()) * (1 - film)
-w = (1 - .82 * film)[..., None]
-m = np.concatenate([n[..., :2] * w * .75, n[..., 2:]], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+w = (.5 - .44 * film)[..., None]
+m = np.concatenate([n[..., :2] * w, n[..., 2:]], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
 os.makedirs(O, exist_ok=True)
 Image.fromarray(np.uint8(np.clip(r, .05, 1) * 255)).save(os.path.join(O, 'asphalt_wet_rough.png'))
 Image.fromarray(np.uint8((m + 1) * 127.5)).save(os.path.join(O, 'asphalt_wet_normal.png'))
