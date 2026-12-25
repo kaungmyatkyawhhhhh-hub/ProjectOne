@@ -36,6 +36,34 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play (temp data, Founder lock): GymArcDoctor + feature map to drive each feature by MCP, one PASS/FAIL table per version, FAILs handed to their owners. |
 
 ## Log
+- 2026-12-26: roblox-icon-thumbnail: lessons from ten ideas -> "BOSS 1 HP!" (words that state the situation, ask what the game is, second judge model, live picture in the same run) (installed plugin copy: re-upload).
+- 2026-12-26: roblox-icon-thumbnail + roblox-3d-model-from-sheet: lessons from the home page test (a hit beats a pose, never touch a winner, two judges at least, the black outline did not help) (installed plugin copies: re-upload).
+- 2026-12-25: roblox-icon-thumbnail: how to upload the icon and both thumbnail sets from Chrome (installed plugin copy: re-upload).
+- 2026-12-25: roblox-chatgpt-art-pipeline + roblox-icon-thumbnail: lesson (Creature TD): Gemini finishes our own Blender renders, ChatGPT as art director, props must be known at 240 px (installed plugin copies: re-upload).
+- 2026-12-25: roblox-3d-model-from-sheet: two lines added to the GYM ARC body lesson: note the joint angles the shapes were made for and rest the joint there; look at cut ends on a running character from behind. Vault copy only (installed plugin copy: re-upload).
+- 2026-12-25: roblox-3d-model-from-sheet: lesson (GYM ARC body v19 in Studio): clothing picture on own body shapes, neighbouring pieces overlap with their visible skin, never mix stock and new pieces, look at every outfit and worn gear. Vault copy only, the plugin needs a re-upload.
+- 2026-12-25: roblox-3d-model-from-sheet: lesson (Legends TD): triangle limits, own light shapes instead of Roblox's Automatic, trim leaves carefully, shadows cost four times (installed plugin copy: re-upload).
+- 2026-12-25: robux-revenue-sim: lesson (GYM ARC): before taking anything off sale, add up its real sales of the last 28 days; check the onboarding funnel before prices.
+- 2026-12-25: robux-revenue-sim: lesson (Legends TD): the price sweep always says higher, take prices from the genre's live games; the sim is for the order of offers and the players a goal needs.
+- 2026-12-25: roblox-ui-pro: menu colours and surface come from the map itself, one colour style (steel + gold), no stud or tread pattern; no flat icon on a 3D character (GYM ARC calm menus). Installed + vault copy; the plugin needs a re-upload.
+- 2026-12-25: roblox-3d-model-from-sheet: only people get the R6 body, creatures and houses keep their own; new level pieces go on shoulders and legs; a piece somebody paid for never disappears; make a true before picture before judging (Legends TD). Vault copy only, the plugin needs a re-upload.
+- 2026-12-25: roblox-3d-model-from-sheet: levels must differ in hat, shoulders and legs, and be measured with level_check.py; keep what the player bought on the next level (Legends TD El Silbon). Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: all growth stages from one finished body (same points moved), what goes wrong on small stages, one checker for every stage. Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: held objects as a black shape, colours judged in the game's light, joints checked by tests that fail on the old body (Legends TD El Silbon). Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: size next to a NORMAL player, no stand under a tower, effects shrink with the body (Legends TD Abuela). Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: bodies must stand upright from the side (head over shoulders, hips, feet), always look at the straight side view, one arm sculpted whole and cut once at the elbow, how to avoid ball muscles. Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-ui-pro: logo lesson (no typed letters, no hard two-tone gold, pick by rounds of 10 with fresh judges). Installed + vault copy; the plugin needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: human units for a TDS-like game are R6 boxes with a printed face and an aiming pose, look at the named game's pictures first (Legends TD Llanero). Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-ui-pro: tricks measured in the owner's GUI packs, keep the game's own style. Installed + vault copy; the plugin needs a re-upload.
+- 2026-12-24: roblox-ui-pro: no new rule text; LegendsTD now uses its own copies of the bought pack's pictures (see its README).
+- 2026-12-24: roblox-ui-pro: bought UI pack lesson rewritten: the pack's own preview is the target at full strength (no veil, its font), whole UI not one window, 3D windows on a plane, phone corner. Installed + vault copy.
+- 2026-12-24: roblox-3d-model-from-sheet: owner: the head stays the same at every growth stage; check how much of it is SEEN, not only its size. Vault copy only, the plugin needs a re-upload.
+- 2026-12-24: roblox-ui-pro: bought UI pack lesson (studs shop): pictures only, a colour veil over loud studs, a colour under every picture, draw what is sold. Installed + vault copy.
+- 2026-12-24: roblox-ui-pro: lobby map selection lesson (owner: gates looked like portals): copy the reference's structure, nothing looks usable that isn't, picture sign + four squares. Installed + vault copy.
+- 2026-12-24: roblox-game-sounds: owner: sounds made by code sound AI-generated; use real recordings (Pro Sound Effects, APM), code only cuts them. Plugin copy needs a re-upload.
+- 2026-12-24: roblox-game-lighting: owner: lobby light and closed room rejected; open the room first, then the sun; numbers that worked.
+- 2026-12-23: roblox-3d-model-from-sheet: bodies: "who would win" and "what is this" tests with new viewers, end shape kept apart from the sculpt table, joint checks on every stage. Plugin copy needs a re-upload.
+- 2026-12-23: roblox-3d-model-from-sheet: ask what the owner likes in a picked picture (mechanics or design) before copying it. Plugin copy needs a re-upload.
 - 2026-12-25 (night): roblox-ui-pro: a calmer walking screen, test every state, never read a state from a label's words. Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-25 (night): roblox-icon-thumbnail: icon, game page and home page set by API, the steps that worked, check on the public page. Vault copy only; the plugin copy needs a re-upload.
 - 2026-12-25 (night): roblox-icon-thumbnail: a street, a drift and smoke took the icon from 0 of 6 to 8 of 12; big soft light for bonnets, show the rim, smoke with volume, readable signs (owner: "Fix the icon first"). Vault copy only; the plugin copy needs a re-upload.
@@ -50,8 +78,13 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-24: roblox-ui-pro: logo lesson (no typed letters, no hard two-tone gold, pick by rounds of 10 with fresh judges). Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-24: roblox-ui-pro: tricks measured in the owner's GUI packs, keep the game's own style. Installed + vault copy; the plugin needs a re-upload.
 - 2026-12-23: roblox-3d-model-from-sheet: armour and gear also start from the sheet panel through image-to-3D, not from boxes in code. Plugin copy needs a re-upload.
+- 2026-12-23: roblox-3d-model-from-sheet: products to sell must not look shop-bought; picture approved before any 3D (owner rejected the Gulp shark). Plugin copy needs a re-upload.
 - 2026-12-23: roblox-3d-model-from-sheet: worn creatures from one picture (head by image-to-3D, body by code, test on smallest and widest body, big theme shapes). Plugin copy needs a re-upload.
+- 2026-12-23: roblox-vfx-reveal: worn body skins are a person first (owner rejected the crack-tile skins).
 - 2026-12-23: roblox-vfx-reveal 4h - tower defense fight effects: the punch on the enemy, three parts of a hit, light limits, judge every fix round.
+- 2026-12-23: roblox-3d-model-from-sheet, bodies part 12: shade from an exaggerated copy, tilt for real steps, lines counted from both sides, clean seam to stock parts, check every stage. Plugin copy needs a re-upload.
+- 2026-12-23: impatient-kid-sim, kid-focus-group, play-roblox: file paths updated after the scrapped games were deleted (kid sim scripts are now in `Roblox Playbook/Tools/kid_sims/`).
+- 2026-12-23: roblox-vfx-reveal 4g - measured sheets, check the exported file, glow as folded sheets and strands rendered in Blender. Plugin copy needs a re-upload.
 - 2026-12-23: roblox-3d-model-from-sheet, bodies part 11: judge in game light first, stronger soft shade, shin covers the stock foot's top, test rigs dressed like the live game.
 - 2026-12-23: roblox-icon-thumbnail - home page test with home_shelf.py, ten ideas first, one blind judge per page (nebula.blx study). Plugin copy needs a re-upload.
 - 2026-12-23: roblox-3d-model-from-sheet - gate script model_gate.py on the exported file. Plugin copy needs a re-upload.
@@ -382,4 +415,10 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-22: roblox-3d-model-from-sheet: rounds 48-49 (every growth step visible without holding muscle back, flat young chest, freeze-free mesh swaps, invisible caged parts).
 - 2026-12-22: roblox-3d-model-from-sheet: round 50 (hip and thigh line, closed crotch, width tables, one GPU render at a time).
 - 2026-12-22: roblox-3d-model-from-sheet: part 6, thickness first (owner: ours looked skinny next to Silver's; measure limbs against the reference, bumps not balls).
+- 2026-12-23: roblox-3d-model-from-sheet: Bodies, part 13 (many sculptors on one body, a merge must prove it merged, fit to the real stock hand and foot, Roblox mesh files carry their far-away versions). Vault copy only: the owner's plugin copy needs a re-upload.
+- 2026-12-23: roblox-3d-model-from-sheet: Bodies, part 14 (a swapped body can be invisible for half a second: characters load meshes apart from loose parts; only a fresh second character helps). Vault copy only: the plugin copy needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: the head paragraph before 5d got four lessons from body v19 (real head mesh in the check, checks on the finished body, legs in trousers, wide ab blocks). Vault copy only: the plugin copy needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: new paragraph after it (owner picked the older torso over the flat slab; head too far behind): two flat plates, real neck, neck joint moves forward with the chest, ribs on a solid wall, one shirt layout. Vault copy only: the plugin copy needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: same paragraph, six more lessons from v19 (trousers fall over the tall shoe, plain cloth in the front middle of the trousers, look once without the arms, closed is not enough, forearm in one taper, smooth leftover facets only in their place). Vault copy only: the plugin copy needs a re-upload.
+- 2026-12-24: roblox-3d-model-from-sheet: same paragraph, seven lessons from the second pass of v19 (joints in the hanging pose, one outline at a joint, trap line, back groove, corners lit from behind, one light direction for one garment, no straight side picture). Vault copy only: the plugin copy needs a re-upload by the owner.
 - 2026-12-25: roblox-3d-model-from-sheet: lesson (a .glb uploaded as a Model comes in with every mesh turned 180 degrees round its own middle). Vault copy only: re-upload the plugin skill.

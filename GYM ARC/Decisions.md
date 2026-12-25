@@ -6,6 +6,14 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 26 Dec 2026 (offline patch, not in the game): the first growth jumps to size 6, and the ranks' old extra goes (body-limbs)
+- **Decision:** Growth Spurt 1 puts body size 6 on every part and 5'4.3", for good. Owner: "For first growth i think 1 is better". Growths 2 to 19 are spread out up to size 20; 20 to 25 wear the size of their growth. New players keep the stock body, arms hanging, until that growth. For everybody in a server, not only the test half.
+- **With it (coordinator, the owner can still object):** the old extra on arms, legs, shoulders and back by rank counter goes. Since the replan the counter rises with the growths, so players from growth 14 on did not wear the approved bodies and parts shrank at 17 and 21. Growths 14 to 24 lose up to 8 sizes on those parts once. Everybody else: nothing gets smaller.
+- **Reason:** size 1 looked narrower than size 0 and came on in the middle of a set.
+- **Where:** `Patches/after Christmas/first growth/README.md`. One switch: attribute `FirstGrowth` on `Config.GrowthSpurts`.
+- **How it was checked:** offline only: number checks and client scenes that fail on today's scripts, the 57 older body scenes, a second agent in two rounds. Not seen in Play yet.
+- **Don't:** test bodies with the rank counter at 0; it hid this fault. Don't switch it on without onboarding's patch and the restart of the old servers.
+
 ## 25 Dec 2026 (v5011, saved, not published): the calm phone screen
 - **Decision:** while you walk around, only four small tiles, one slim grow bar and one BOOSTS button stay. Owner: "Yes, build it".
 - **Reason:** the boxes covered about 44% of a phone screen; the drawing covers about 15%. PICK UP also took the E key away from TRAIN.
