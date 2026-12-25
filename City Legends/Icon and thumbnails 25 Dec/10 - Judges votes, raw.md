@@ -94,3 +94,43 @@ Orders and first reasons:
 | front corner | 70%, 80% | Aston Martin 12% |
 | other corner | 60%, 60% | Zenvo 22%, Lamborghini Diablo 19% |
 | straight from the front | 53%, 80% | DC Avanti 17% |
+
+# "Fix the icon first" (25 Dec, evening): a new icon on a Yangon street
+
+One fresh judge per page, 12 games, old and new icon on the same page. new / old = place in the tap order.
+
+
+## First street icons: xa = car head-on (new first 3 of 6), xb = car sideways (new first 4 of 6)
+- xa1: new 2, old 1. Order 5 10 8 9 3 6 7 2 1 4 12 11. First: 5: big shiny yellow supercar with smoke and huge CITY letters, looks fast and fun.
+- xa2: new 1, old 2. Order 5 10 8 9 3 6 4 2 7 1 12 11. First: 5 has a shiny yellow race car in a lit-up night city and big CITY letters, so it looks fast and fun right away.
+- xa3: new 2, old 4. Order 7 3 6 8 10 11 4 5 2 9 1 12. First: 7: the big red car is jumping with smoke, it looks super fast and fun.
+- xa4: new 2, old 1. Order 6 4 10 1 11 2 12 9 7 5 3 8. First: 6: a shiny yellow supercar with smoke, a gold tower and big CITY letters, it looks fast and cool.
+- xa5: new 1, old 3. Order 6 10 4 12 11 2 1 5 7 9 3 8. First: 6: shiny yellow car sliding with smoke, a gold tower and a lit city, and CITY in big letters. It has both things I like.
+- xa6: new 4, old 3. Order 7 6 3 8 11 10 5 4 9 2 1 12. First: 7: the red car is jumping with smoke and it looks really fast.
+- xb1: new 3, old 4. Order 11 1 5 10 3 4 9 12 7 2 8 6. First: 11: a yellow supercar on fire in the snow with "Crash Down a Hill", I want to smash it right now.
+- xb2: new 2, old 1. Order 6 4 7 1 10 9 5 11 8 3 2 12. First: 6: a big shiny yellow supercar in a glowing purple city with a gold tower, and the big CITY words. It looks like driving around a cool city at night.
+- xb3: new 3, old 4. Order 9 10 3 8 2 12 4 1 11 6 7 5. First: 9: the red car is jumping with smoke and the big letters look fast, so I tap it right away.
+- xb4: new 5, old 3. Order 11 1 5 4 10 3 12 9 7 2 8 6. First: 11: a yellow supercar on fire in the snow with Christmas lights and "crash down a hill" - looks like the craziest, funnest thing.
+- xb5: new 2, old 3. Order 9 8 3 12 10 11 4 6 2 1 7 5. First: 9: the red car is jumping with smoke, looks fast and cool.
+- xb6: new 1, old 3. Order 6 7 4 1 5 9 10 8 12 2 11 3. First: 6: a shiny yellow car drifting with smoke, a city lit up at night and a gold tower, so it looks like cars and city together.
+
+## Final street icon: ya + yb (new first 8 of 12, average place 2.5 against 3.5)
+- ya1: new 3, old 4. Order 4 8 5 10 3 2 12 9 6 11 7 1. First: 4: the yellow car is on fire and crashing in the snow, I want to do that right now.
+- ya2: new 3, old 2. Order 3 6 4 9 8 7 2 11 1 12 10 5. First: 3: a yellow supercar on fire crashing down a snowy hill looks the most exciting.
+- ya3: new 2, old 3. Order 3 6 4 9 8 7 2 12 11 1 5 10. First: 3: a yellow car on fire crashing in snow with Christmas lights looks the most fun and exciting.
+- ya4: new 3, old 4. Order 5 4 8 3 1 10 6 11 12 2 7 9. First: 5: a yellow supercar on fire, crashing down a snowy hill with Christmas lights. It looks the most exciting.
+- ya5: new 3, old 4. Order 5 4 3 8 1 10 6 11 12 2 7 9. First: 5: a yellow supercar on fire and smashed in the snow. It looks like I can crash cars right now.
+- ya6: new 2, old 3. Order 4 10 5 8 2 3 6 12 11 9 7 1. First: 4: a yellow supercar on fire crashing down a snowy hill, I want to smash it right now.
+- yb1: new 4, old 3. Order 4 7 3 8 1 11 5 12 6 9 10 2. First: 4 has a yellow supercar on fire with crash and snow, it looks the most exciting.
+- yb2: new 1, old 2. Order 6 4 5 2 7 11 3 12 9 1 10 8. First: 6 has a shiny yellow supercar in a glowing night city with a golden tower and big CITY letters, so it is cars and city at once.
+- yb3: new 4, old 3. Order 2 9 5 10 6 1 4 11 7 8 12 3. First: 2: Jailbreak guy with money flying and a cool white car, looks like cops and robbers in a city.
+- yb4: new 2, old 1. Order 6 4 5 2 7 11 3 1 9 12 10 8. First: 6: shiny yellow supercar with smoke, a glowing gold tower and big CITY letters, so it is cars and a city at once.
+- yb5: new 1, old 8. Order 5 9 2 6 11 7 1 10 4 8 12 3. First: 5 has a shiny yellow car drifting in a lit-up night city with a gold tower, so it's cars and city together.
+- yb6: new 2, old 5. Order 4 3 7 11 8 1 5 12 9 6 10 2. First: 4: a yellow supercar on fire in the snow, it looks like big crashes right away.
+
+## Which real car is it? (the car cut out of the final icon, 3 fresh judges)
+- made up 66%, Aston Martin Vantage (2018 on) 13%, Aston Martin DBS Superleggera / DB11 10%
+- made up 73%, Aston Martin DBS Superleggera / Vantage 7%, Lamborghini (Huracan / Gallardo / Murcielago) 4%
+- made up 66%, Aston Martin DBS Superleggera / Vanquish 12%, Aston Martin Vantage 7%
+
+After this test the tyre smoke got more light and shadow and the shop sign got a little calmer. The car, logo, pagoda and layout stayed the same. That last version was not voted on again.
