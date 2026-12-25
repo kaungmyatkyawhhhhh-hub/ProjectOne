@@ -583,6 +583,210 @@ function M.Window(modal, spec)
 end
 return M
 ]=] },
+	{ function() return S.UI.IconMenus end, "Calm", [=[
+-- IconMenus.Calm (25 Dec 2026, owner's yes on the drawing walking_screen/1_before_after): the calm WALKING screen. Off switch: Config.GlowUI.Switch.IconCalm.
+-- One slim bar on the top row (your face, how far to the next growth, your height), one BOOSTS button with a number (a tap opens the list), Coach Dex as one line that
+-- goes away by itself. The old scripts keep every rule and every number; on a machine (Calm.Walking() = false) they get their own cards back, so lifting looks as before.
+local Players = game:GetService("Players")
+local Shared = script.Parent.Parent.Parent
+local GlowUI = require(Shared.Config.GlowUI)
+local player = Players.LocalPlayer
+local Calm = {}
+local on = GlowUI.On("IconCalm") and GlowUI.On("IconWalk") and GlowUI.On("IconSkin")
+local changed = Instance.new("BindableEvent")
+Calm.Changed = changed.Event -- (you sat down / got up)
+Calm.Tile, Calm.Gap = 45, 7 -- a left button on a phone: px on the glass, and the room under it in the menu's own units
+function Calm.On(): boolean return on end
+function Calm.Walking(): boolean return on and player:GetAttribute("OnMachine") ~= true and player:GetAttribute("LiftHud") ~= true end
+if not on then
+	function Calm.Away() return false end
+	function Calm.Boosts() end
+	return Calm
+end
+
+local M = require(script.Parent)
+local Glow = require(script.Parent.Parent.Glow)
+local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+local BAR_H, BAR_W, LEAST, EDGE, GAP = 44, 236, 156, 10, 8
+local playerGui = player:WaitForChild("PlayerGui")
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder, gui.Enabled = "CalmBar", false, true, 5, false
+gui.ScreenInsets, gui.ZIndexBehavior = Enum.ScreenInsets.DeviceSafeInsets, Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+-- which card of the right column waits while you walk: the growth card (it is the bar now) and everything that is also in MORE. A result toast still comes
+function Calm.Away(card: GuiObject): boolean
+	return Calm.Walking() and card.Name ~= "PosingToast"
+end
+
+------------------------------------------------------------------------ the slim bar
+local strip, home, words = nil, nil, nil
+local holder = Glow.New("Frame", { Name = "Bar", Size = UDim2.fromOffset(BAR_W, BAR_H) }, gui)
+local face, faceKey, live = nil, "", nil
+local function height(): string
+	local data = require(Shared.ClientData).Get()
+	if not data then return "" end
+	local G = require(Shared.Config.GrowthSpurts)
+	return G.FormatHeight(G.LiveHeight(data), true)
+end
+local function draw(w: number, ready: boolean)
+	local key = w .. tostring(ready)
+	if key == faceKey then return end
+	faceKey = key
+	if face then face:Destroy() end
+	face = Glow.New("Frame", { Name = "CalmFace", Size = UDim2.fromOffset(w, BAR_H), Visible = Calm.Walking() }, strip) -- (ready while lifting: the old card stays)
+	M.Tile(face, M.Of("Grow"), w, BAR_H, { k = 0.62, bare = true })
+	local round = Glow.New("ImageLabel", { Name = "You", Image = Glow.Art.pill, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0), Size = UDim2.fromOffset(34, 34) }, face)
+	local you = Glow.New("ImageLabel", { Name = "Face", Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150", BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) }, round)
+	Glow.New("UICorner", { CornerRadius = UDim.new(1, 0) }, you)
+	local tall = 50 -- (room for the height at the right)
+	local bw = w - 44 - tall - 8
+	local _, set = M.Bar(face, ready, 43, 12, bw, 20)
+	local over = Glow.New("Frame", { Name = "Words", Position = UDim2.fromOffset(43, 0), Size = UDim2.fromOffset(bw, BAR_H) }, face)
+	local word = M.Text(over, "", 14, 8, 14, bw - 16, nil, if ready then Enum.TextXAlignment.Center else LEFT, { Name = "Word" })
+	local pct = M.Text(over, "", 15, 8, 14, bw - 15, M.Color.Coin, RIGHT, { Name = "Pct" })
+	local feet = M.Text(face, "", 16, w - tall - 6, 14, tall, Color3.fromHex("#9FD8FF"), RIGHT, { Name = "Height" })
+	live = { thin = bw < 90, word = word, pct = pct, feet = feet, set = set }
+end
+local function said(): string return string.upper(words.title.Text) end -- (the kit writes TAP TO GROW as Tap To Grow)
+local function isReady(): boolean return words ~= nil and (said() == "TAP TO GROW" or said() == "ALTER NOW") end
+local function write()
+	if not (strip and words and live) then return end
+	local text, ready = said(), isReady()
+	live.word.Text = if ready then (if live.thin then "Grow!" else "Tap to grow!") elseif live.thin then "" elseif text == "HALL OF FAME" then "Fame" else "Grow"
+	live.pct.Text = if ready then "" else words.pct.Text
+	live.feet.Text = height()
+	live.set(if ready then 1 else (tonumber((string.gsub(words.pct.Text, "%D", ""))) or 0) / 100)
+end
+-- Walk.Strip hands over the growth card's button (its tap, its rules and its words stay ProgressClient's)
+function Calm.Strip(button: GuiObject, card: GuiObject, title: TextLabel, pct: TextLabel)
+	strip, home, words = button, button.Parent, { title = title, pct = pct, card = card }
+	for _, label in ipairs({ title, pct }) do label:GetPropertyChangedSignal("Text"):Connect(function() draw(holder.Size.X.Offset, isReady()) write() end) end
+	draw(BAR_W, isReady())
+	write()
+	changed:Fire()
+end
+local function seat()
+	if not strip then return end
+	local walk = Calm.Walking()
+	words.card.Visible = not walk
+	if face then face.Visible = walk end
+	strip:SetAttribute("CalmAway", walk or nil)
+	if walk then
+		strip.AnchorPoint, strip.Position, strip.Size, strip.Parent = Vector2.zero, UDim2.new(), UDim2.fromScale(1, 1), holder
+	else
+		strip.AnchorPoint, strip.Position, strip.Size, strip.Parent = Vector2.new(1, 0), UDim2.fromScale(1, 0), UDim2.fromOffset(268, 78), home
+	end
+end
+
+------------------------------------------------------------------------ BOOSTS: one button, the list under it
+local BW, BH, ROW_W, ROW_H = 54, 44, 176, 32
+local boost = Glow.New("TextButton", { Name = "Boosts", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(BW, BH), Visible = false }, gui)
+M.Tile(Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1) }, boost), M.Of("Boost"), BW, BH, { k = 0.62, bare = true })
+M.Icon(boost, "bolt", 3, 1, 27)
+local count = M.Text(boost, "", 19, 28, 5, 21, M.Color.Coin, nil, { Name = "Count" })
+M.Text(boost, "Boosts", 12, 0, 28, BW, nil, nil, { Name = "Word" })
+Glow.Press(boost)
+local list = Glow.New("Frame", { Name = "List", Size = UDim2.fromOffset(ROW_W, 0), Visible = false }, gui)
+local rowsKey, rowCount, closeAt = "", 0, 0
+function Calm.Boosts(rows)
+	rows = rows or {}
+	rowCount = #rows
+	local key = ""
+	for _, r in ipairs(rows) do key ..= r.art .. r.word .. r.value .. (r.time or "") .. "|" end
+	if key == rowsKey then return end
+	rowsKey = key
+	count.Text = tostring(#rows)
+	list:ClearAllChildren()
+	for i, r in ipairs(rows) do
+		local row = Glow.New("Frame", { Name = "Row", Position = UDim2.fromOffset(0, (i - 1) * (ROW_H + 5)), Size = UDim2.fromOffset(ROW_W, ROW_H) }, list)
+		M.Tile(M.Under(row), M.Of("Boost"), ROW_W, ROW_H, { k = 0.62, bare = true })
+		M.Icon(row, r.art, 4, 1, 30)
+		M.Text(row, r.word .. (if r.time then "  " .. r.time else ""), 14, 40, 8, 86, nil, LEFT)
+		M.Text(row, r.value, 15, ROW_W - 62, 8, 54, M.Color.Coin, RIGHT)
+	end
+end
+boost.Activated:Connect(function()
+	pcall(function() require(Shared.Audio).PlayUI("Click") end)
+	list.Visible = not list.Visible
+	closeAt = os.clock() + 6
+end)
+
+------------------------------------------------------------------------ Coach Dex in one line
+Calm.Words = { Emotes = "Poses are open! Tap More.", Crew = "Crews are open! Tap More.", Genetics = "Genes are open! Tap More.", Trainers = "Trainers are open! Tap More.", Inventory = "Items are open! Tap Items.",
+	SpurtReady = "You can grow! Tap the bar.", SpurtReadyAgain = "You can grow! Tap the bar.", Auras = "Your first aura! Tap Items." }
+local lineGui = Instance.new("ScreenGui")
+lineGui.Name, lineGui.ResetOnSpawn, lineGui.IgnoreGuiInset, lineGui.DisplayOrder = "CalmLine", false, true, 24
+lineGui.ScreenInsets, lineGui.ZIndexBehavior = Enum.ScreenInsets.DeviceSafeInsets, Enum.ZIndexBehavior.Sibling
+lineGui.Parent = playerGui
+local line, lineToken, rowBottom = nil, 0, 58
+function Calm.Line(text: string, seconds: number?)
+	lineToken += 1
+	local mine = lineToken
+	if line then line:Destroy() end
+	local wide = math.ceil(game:GetService("TextService"):GetTextSize(text, 15, Enum.Font.GothamBold, Vector2.new(9999, 99)).X * 1.12) + 56
+	line = Glow.New("Frame", { Name = "Line", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, rowBottom + 10), Size = UDim2.fromOffset(wide, 34) }, lineGui)
+	M.Tile(M.Under(line), M.Of("Boost"), wide, 34, { k = 0.62, bare = true })
+	M.Icon(line, "whistle", 6, 0, 33)
+	M.Text(line, text, 15, 44, 9, wide - 50, nil, LEFT)
+	local this = line
+	task.delay(seconds or 4, function() if mine == lineToken and this.Parent then this:Destroy() end end)
+end
+
+------------------------------------------------------------------------ where they stand: right of the coins, left of the calendar
+local function place()
+	local rc, board = playerGui:FindFirstChild("RightColumn"), playerGui:FindFirstChild("Leaderboard")
+	local show = Calm.Walking() and rc ~= nil and rc.Enabled and player:GetAttribute("WindowOpen") ~= true and player:GetAttribute("MenuTilted") ~= true and not (board and board.Enabled)
+	if gui.Enabled ~= show then gui.Enabled = show end
+	lineGui.Enabled = show
+	if not show then list.Visible = false return end
+	local origin, screen = gui.AbsolutePosition, gui.AbsoluteSize
+	local pills = playerGui:FindFirstChild("TopbarStandard")
+	pills = pills and pills:FindFirstChild("Holders")
+	pills = pills and pills:FindFirstChild("Left")
+	local from, top, tall = EDGE, 6, 44
+	for _, c in ipairs(if pills then pills:GetChildren() else {}) do
+		if c:IsA("GuiObject") and c.Visible and c.AbsoluteSize.X > 0 and c.AbsoluteSize.X < 260 and c:FindFirstChild("IconButton", true) then
+			local x1 = c.AbsolutePosition.X + c.AbsoluteSize.X - origin.X
+			if x1 < screen.X and x1 > from then from, top, tall = x1, c.AbsolutePosition.Y - origin.Y, c.AbsoluteSize.Y end
+		end
+	end
+	local test = game:GetService("RunService"):IsStudio() and workspace:GetAttribute("TestPhoneSize")
+	local to = (if typeof(test) == "Vector2" then math.min(test.X, screen.X) else screen.X) - EDGE
+	local tiles = playerGui:FindFirstChild("TopTiles")
+	local row = tiles and tiles.Enabled and tiles:FindFirstChild("Row")
+	for _, t in ipairs(if row and row.Visible then row:GetChildren() else {}) do
+		if t:IsA("GuiObject") and t.Visible and t.AbsoluteSize.X > 10 then to = math.min(to, t.AbsolutePosition.X - origin.X - GAP) end
+	end
+	boost.Visible = rowCount > 0
+	if rowCount > 0 then
+		boost.Position = UDim2.fromOffset(to - BW, top + (tall - BH) / 2)
+		list.Position = UDim2.fromOffset(to - ROW_W, top + tall + 8)
+		to -= BW + GAP
+	elseif list.Visible then
+		list.Visible = false
+	end
+	if list.Visible and os.clock() > closeAt then list.Visible = false end
+	local room = to - from - GAP
+	local under = room < LEAST -- (a very narrow screen: the bar goes under the row)
+	local w = if under then 200 else math.min(BAR_W, room // 4 * 4)
+	rowBottom = top + tall + (if under then BAR_H + 6 else 0)
+	holder.Position = UDim2.fromOffset(if under then from - w else from + GAP, if under then top + tall + 6 else top + (tall - BAR_H) / 2)
+	holder.Size = UDim2.fromOffset(w, BAR_H)
+	if strip then draw(w, isReady()) write() end
+end
+local was = nil
+task.spawn(function()
+	while gui.Parent do
+		if Calm.Walking() ~= was then was = Calm.Walking() seat() changed:Fire() end
+		local ok, err = pcall(place)
+		if not ok and not Calm.Told then Calm.Told = true warn("[Calm] " .. tostring(err)) end
+		task.wait(0.15)
+	end
+end)
+changed.Event:Connect(seat)
+return Calm
+]=] },
 	{ function() return S.UI.IconMenus end, "Daily", [=[
 -- IconMenus.Daily: the login gifts and today's tasks. DailyClient keeps every rule; a button here sends what the old button sent.
 local M = require(script.Parent)
@@ -1251,6 +1455,10 @@ local function grow(modal)
 	local rootScale = root:FindFirstChildOfClass("UIScale")
 	local function fit()
 		if not Kit then Kit = require(script.Parent.Parent.Kit) end
+		if panel.AnchorPoint.Y < 0.5 then
+			if panel.Size ~= UDim2.fromScale(1, 1) then scale.Scale = 1 return end -- (the Agency: buttons hang under its panel)
+			panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+		end
 		local k, screen = if rootScale then rootScale.Scale else 1, Layout.Screen()
 		local size = Vector2.new(group.Size.X.Offset, group.Size.Y.Offset) * k * Kit.PanelScale
 		if size.X < 10 or size.Y < 10 then return end
@@ -1262,6 +1470,7 @@ local function grow(modal)
 		scale.Scale = math.clamp(math.min(wide * 2 / size.X, high * 2 / size.Y), 1, 1.6)
 	end
 	for _, name in ipairs({ "Size", "Position" }) do group:GetPropertyChangedSignal(name):Connect(fit) end
+	panel:GetPropertyChangedSignal("AnchorPoint"):Connect(fit)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	modal.gui:GetPropertyChangedSignal("Enabled"):Connect(fit)
 	task.defer(fit)
@@ -3580,6 +3789,64 @@ local function live(parent: Instance, instead: GuiObject, x: number, y: number, 
 	end)
 end
 Shop.Live = live -- (IconMenus.ShopPages: the same character on the new BEST page)
+-- a skin's picture: your own character wearing it on arms, hands and feet, clothes on, exactly as the game dresses it. badge = what stands there until the skin's pictures have come
+local ARMS = { "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot" }
+local function wear(copy: Model, skin: Instance)
+	local BodySkin, Body = require(Shared.VFX.BodySkin) :: any, require(Shared.Config.Body) :: any
+	local shirt = copy:FindFirstChildOfClass("Shirt")
+	local bare = shirt and Body.BareParts and Body.BareParts[Body.TemplateId(shirt.ShirtTemplate)]
+	for _, name in ipairs(ARMS) do
+		local part = copy:FindFirstChild(name)
+		if part and part:IsA("MeshPart") then
+			local covered = shirt ~= nil and string.find(name, "Arm") ~= nil and not (bare and bare[name])
+			local stage = if part:GetAttribute("NewBody") then 1 else 0 -- (one sheet fits stages 1 to 25)
+			local shape, size = BodySkin.Mesh(name, stage, covered), part.Size
+			if shape then
+				part:ApplyMesh(shape)
+				part.Size = size
+			end
+			if BodySkin.Dress(skin, part, stage, covered) then part.TextureID = "" end
+		end
+	end
+end
+function Shop.Skin(parent: Instance, entry, badge: GuiObject, cx: number, cy: number, box: number)
+	local variant = entry.item.variant
+	local name = M.On("Live") and variant and require(Shared.Config.Alters).VariantSkinName(variant.id)
+	local BodySkin, SkinReady = require(Shared.VFX.BodySkin) :: any, require(Shared.SkinReady) :: any
+	if not name or not BodySkin.For(name) then return end
+	local Glow = require(script.Parent.Parent.Glow)
+	local player = game:GetService("Players").LocalPlayer
+	task.spawn(function()
+		local since = nil
+		pcall(function() game:GetService("ContentProvider"):PreloadAsync(BodySkin.Meshes()) end) -- (a cold shape freezes the game for a moment)
+		while badge:IsDescendantOf(game) do
+			local character = player.Character
+			local ready = SkinReady.Is(name)
+			local dressed = character and player:HasAppearanceLoaded() and character:FindFirstChild("Head") and character:FindFirstChildOfClass("Shirt") and character:FindFirstChildOfClass("Pants") and not character:GetAttribute("SkinDrawn")
+			since = if dressed then since or os.clock() else nil
+			local skin = BodySkin.For(name)
+			if ready and skin and since and os.clock() - since > 1 then
+				local h = box * 1.06 -- (the last bit runs on behind the button or the rim: no cut edge)
+				local view = Glow.New("ViewportFrame", { Name = "Live", Position = UDim2.fromOffset(cx - box * 0.54, cy - box / 2), Size = UDim2.fromOffset(box * 1.08, h), ZIndex = badge.ZIndex }, parent)
+				local ok, why = pcall(function()
+					Glow.Avatar(view, character, 1, "bust")
+					local copy = (view:FindFirstChildOfClass("WorldModel") :: any):FindFirstChildOfClass("Model")
+					wear(copy, skin)
+					-- from the hair to the hands: that is where the skin is
+					local head, hand = copy.Head, copy.LeftHand
+					local top, low = head.Position.Y + head.Size.Y * 0.95, hand.Position.Y - hand.Size.Y * 0.75
+					local tall = (top - low) * 1.06
+					local middle = Vector3.new(head.Position.X, top - tall / 2, head.Position.Z)
+					local camera = view.CurrentCamera
+					camera.CFrame = CFrame.lookAt(middle + CFrame.Angles(0, math.rad(12), 0) * Vector3.new(0, 0, -tall / 2 / math.tan(math.rad(camera.FieldOfView / 2))), middle)
+				end)
+				if ok then badge.Visible = false else view:Destroy() warn("[Shop] skin card " .. name .. ": " .. tostring(why)) end
+				return
+			end
+			task.wait(0.25)
+		end
+	end)
+end
 -- THE ONE CALL for every offer card (the money session's Purchase funnel, Shared.UI.OfferLog, hangs on it): what = "shown", "card" (opens the item's page) or "buy" (the server opens Roblox's window next).
 -- place = ShopBest, ShopAuras, ShopBoosts, ShopPacks or ShopPage (an item's own page). Nothing you own is ever reported
 Shop.Place = { Passes = "ShopBest", Auras = "ShopAuras", Boosts = "ShopBoosts", Bundles = "ShopPacks" }
@@ -4260,6 +4527,7 @@ local Shared = script.Parent.Parent.Parent
 local M = require(script.Parent)
 local IconArt = require(Shared.Config.IconArt)
 local Glow = require(script.Parent.Parent.Glow)
+local Calm = require(script.Parent.Calm) -- (25 Dec) the calm walking screen, its own switch: IconCalm
 local C = M.Color
 local Walk = {}
 Walk.Gap = 16 -- (SideMenu units, under a tile of 60)
@@ -4296,6 +4564,10 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 		if skin then return Theme.Tween(ring, { ImageTransparency = if (entry.active or entry.hover) and not entry.locked then 0 else 1 }, 0.15) end
 		Theme.Tween(ring, { ImageColor3 = if entry.active and not entry.locked then C.White else look[3], ImageTransparency = if entry.hover or entry.active then 0 else 0.15 }, 0.15)
 	end
+	-- (calm screen, phone) smaller and in one column: the picture stays inside its tile, so the next word is never covered
+	function entry.small(tiny: boolean)
+		art.Position, art.Size = UDim2.fromOffset(s * (if tiny then 0.13 else 0.04), s * (if tiny then -0.06 else -0.24)), UDim2.fromOffset(s * (if tiny then 0.74 else 0.92), s * (if tiny then 0.74 else 0.92))
+	end
 	function entry.paintLock()
 		art.ImageTransparency = if entry.locked then 0.6 else 0
 		label.TextTransparency = if entry.locked then 0.5 else 0
@@ -4318,6 +4590,7 @@ function Walk.Row(row: Instance, entries)
 	local xmas = entries.Advent and (entries.Advent.button.Visible or entries.Advent.button:GetAttribute("SteppedAside"))
 	for id, entry in pairs(entries) do
 		local keep = id == "Show" or id == "Advent" or (id == "Daily" and not xmas)
+		if Calm.Walking() and keep and id ~= "Show" then keep = (entry.dot or (entry.count or 0) > 0) and entry.button:GetAttribute("Present") ~= false end -- (only while a present is ready; else it waits in More)
 		local want = if keep then row else away
 		if entry.button.Parent ~= want then entry.button.Parent = want end
 	end
@@ -4334,7 +4607,7 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	local card = M.Grow(face, "rbxthumb://type=AvatarHeadShot&id=" .. Players.LocalPlayer.UserId .. "&w=150&h=150")
 	local word, big, todo, set = card.word, card.big, card.todo, card.set
 	local function words()
-		local text = title.Text
+		local text = string.upper(title.Text) -- (the kit writes TAP TO GROW as Tap To Grow: "Grow now!" never came)
 		local ready = text == "TAP TO GROW" or text == "ALTER NOW"
 		word.Text = if text == "TAP TO GROW" then "Grow now!" elseif text == "ALTER NOW" then "Change now!" elseif text == "HALL OF FAME" then "Hall of Fame"
 			elseif string.sub(text, 1, 6) == "NEXT: " then string.sub(text, 7, 7) .. string.lower(string.sub(text, 8)) else "Grow!"
@@ -4349,6 +4622,7 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
+	if Calm.On() then Calm.Strip(strip, face, title, pct) end
 end
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)

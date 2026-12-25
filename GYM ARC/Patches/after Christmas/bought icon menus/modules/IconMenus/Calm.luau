@@ -48,26 +48,26 @@ local function draw(w: number, ready: boolean)
 	if key == faceKey then return end
 	faceKey = key
 	if face then face:Destroy() end
-	face = Glow.New("Frame", { Name = "CalmFace", Size = UDim2.fromOffset(w, BAR_H) }, strip)
+	face = Glow.New("Frame", { Name = "CalmFace", Size = UDim2.fromOffset(w, BAR_H), Visible = Calm.Walking() }, strip) -- (ready while lifting: the old card stays)
 	M.Tile(face, M.Of("Grow"), w, BAR_H, { k = 0.62, bare = true })
 	local round = Glow.New("ImageLabel", { Name = "You", Image = Glow.Art.pill, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0), Size = UDim2.fromOffset(34, 34) }, face)
 	local you = Glow.New("ImageLabel", { Name = "Face", Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150", BackgroundColor3 = Color3.fromHex("#20242E"), BackgroundTransparency = 0, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) }, round)
 	Glow.New("UICorner", { CornerRadius = UDim.new(1, 0) }, you)
 	local tall = 50 -- (room for the height at the right)
 	local bw = w - 44 - tall - 8
-	local _, set = M.Bar(face, ready, 43, 10, bw, 20)
+	local _, set = M.Bar(face, ready, 43, 12, bw, 20)
 	local over = Glow.New("Frame", { Name = "Words", Position = UDim2.fromOffset(43, 0), Size = UDim2.fromOffset(bw, BAR_H) }, face)
-	local word = M.Text(over, "", 14, 8, 12, bw - 16, nil, if ready then Enum.TextXAlignment.Center else LEFT, { Name = "Word" })
-	local pct = M.Text(over, "", 15, 8, 12, bw - 15, M.Color.Coin, RIGHT, { Name = "Pct" })
-	local feet = M.Text(face, "", 16, w - tall - 6, 12, tall, Color3.fromHex("#9FD8FF"), RIGHT, { Name = "Height" })
-	live = { word = word, pct = pct, feet = feet, set = set }
+	local word = M.Text(over, "", 14, 8, 14, bw - 16, nil, if ready then Enum.TextXAlignment.Center else LEFT, { Name = "Word" })
+	local pct = M.Text(over, "", 15, 8, 14, bw - 15, M.Color.Coin, RIGHT, { Name = "Pct" })
+	local feet = M.Text(face, "", 16, w - tall - 6, 14, tall, Color3.fromHex("#9FD8FF"), RIGHT, { Name = "Height" })
+	live = { thin = bw < 90, word = word, pct = pct, feet = feet, set = set }
 end
 local function said(): string return string.upper(words.title.Text) end -- (the kit writes TAP TO GROW as Tap To Grow)
 local function isReady(): boolean return words ~= nil and (said() == "TAP TO GROW" or said() == "ALTER NOW") end
 local function write()
 	if not (strip and words and live) then return end
 	local text, ready = said(), isReady()
-	live.word.Text = if ready then "Tap to grow!" elseif text == "HALL OF FAME" then "Fame" else "Grow"
+	live.word.Text = if ready then (if live.thin then "Grow!" else "Tap to grow!") elseif live.thin then "" elseif text == "HALL OF FAME" then "Fame" else "Grow"
 	live.pct.Text = if ready then "" else words.pct.Text
 	live.feet.Text = height()
 	live.set(if ready then 1 else (tonumber((string.gsub(words.pct.Text, "%D", ""))) or 0) / 100)
