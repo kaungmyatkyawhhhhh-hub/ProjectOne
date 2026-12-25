@@ -121,7 +121,7 @@ local function release(player: Player, how: string)
 	local profile = PlayerData.get(player)
 	local id = profile and (if profile.Owned[profile.Selected] then profile.Selected else next(profile.Owned))
 	if id then
-		local spot = ctx.startSpawn()
+		local spot = ctx.startSpawn(player) -- (26 Dec: without the player it broke off here: no car after the lockup)
 		if spot then
 			ctx.setSpawnAt(player, spot)
 		end
