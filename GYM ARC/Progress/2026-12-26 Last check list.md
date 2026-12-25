@@ -1,6 +1,22 @@
 # Last check list, step 7 (onboarding)
 
-## RESULT, 26 Dec: v5021 is READY
+## RESULT, 26 Dec: v5024 is READY
+v5024 = v5021, no game script changed, only checked further (owner's side: "Yes, check first"). v5022 and v5023 were saved by Studio during that check with the test switch ON: never publish those.
+
+| Checked in addition | Result |
+|---|---|
+| **Trainer Agency** | 844x390 (iPhone 14): all four pools seen on phones, names whole, title, coins, X and tabs apart, words 12.4 px or more. Quick sell on and off, "x2" and "x3", names stay after a roll, phone to PC and back. All 8 chances show on six phone sizes: A06, S25 Ultra, iPhone 7, 14, 16 Pro Max, 667x375 |
+| **GEAR tour** | with coins (belt, BUY, wraps, BUY, end) on iPhone 14; without coins (both labels, "come back for it") on the A06. The light is on the right card each time |
+| **Pull-up camera** | all 12 directions PASS. Pro bar along the bar PASS. One quick 45 degree turn 0.15 s after getting on, no wobble. VIP bar not played (the room lets only VIPs in); measured in Edit: from both ends there is a free view |
+| **Machines, old save, with the fixes** | 119 of 119 answer, 0 dead, rescued 0 |
+| **Script errors** | 0 |
+
+New small faults, after Christmas:
+- **Trainer pictures load late:** the first time, the roll card and the Elite cards show only a coloured blur for some seconds; the second time they are there. Load them earlier.
+- **Small words:** on 667-wide phones (iPhone 7 size) some words in the Trainer Agency are 10 to 11 px (Duke Ironside, The Shadow, MY TRAINERS, the prices under X3 and AUTO). On the Galaxy A06 the gear prices and X3 / AUTO are 11.3 px.
+- **Trainer Agency on 568x320 phones:** the roll chances are still hidden (menus, by the code).
+
+### Before that: v5021
 v5021 = v5018 + three fixes (v5020) + the test switch FreshPlayer off. All Plays on temporary data; nothing published, nothing bought with Robux.
 
 | What | Result |

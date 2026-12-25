@@ -2,6 +2,8 @@
 
 One line per mistake caught: `date | session | what went wrong | class`. The coordinator reads it every few days. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line.
 
+- 26 Dec | onboarding | called v5021 ready before I had read the authors' own "please check" lists; half of the new windows was unseen | read the author's check list before the Play, and name what is unseen in the first report
+- 26 Dec | onboarding | Studio answered "nothing to save" right after the test switch went off, and the newest version still had it on | the READY number is a version made AFTER the switch-off: compare the times, never the word "saved"
 - 26 Dec | onboarding | called the pull-up camera fine after 8 good tries that all looked the same way; along the bar it failed every time | a camera test varies the look direction, not only the size and the machine
 - 26 Dec | onboarding | wrote "far jump pays 0" and "the new coach round is live" before proving either; the coins came from the 2-minute gift, and the coach round was not live | name the other possible cause and rule it out before writing PASS
 - 25 Dec | gui-modern | TRAIN and a trash PICK UP both showed the key E; by the code Roblox listens to one per key, so TRAIN's E is dead beside trash (not pressed in a Play yet) | a key we draw ourselves asks which prompt Roblox is showing first
