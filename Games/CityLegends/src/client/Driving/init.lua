@@ -3096,7 +3096,11 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 		local f = rel:Dot(fwd)
 		local prev = s.passTrack[npc]
 		s.passTrack[npc] = f
-		if prev and prev > 0 and f <= 0 then
+		if f > 12 then
+			s.passDone[npc] = nil
+		end
+		if prev and prev > 0 and f <= 0 and not s.passDone[npc] then
+			s.passDone[npc] = true -- (26 Dec: side by side it slid over the line and back, and paid each time. Once, until it's well ahead again)
 			local lat = rel:Dot(right)
 			local gap = math.abs(lat) - (s.width + npc.width) / 2
 			local recentlyCrashed = os.clock() - s.lastCrash < 1.2
@@ -3121,6 +3125,7 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 	for npc in s.passTrack do
 		if not seen[npc] then
 			s.passTrack[npc] = nil
+			s.passDone[npc] = nil
 		end
 	end
 end

@@ -1105,7 +1105,7 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	end
 	local now = os.clock()
 	-- (25 Dec: the second car of a THREAD THE NEEDLE goes by at the same moment as the first, and was always thrown away here)
-	if now - s.lastCut < E.CutCooldown and info.thread ~= true then
+	if now - s.lastCut < E.CutCooldown and (info.thread ~= true or now - (s.lastThread or 0) < 0.5) then
 		return
 	end
 	-- no more than 30 cuts in 10 seconds
@@ -1142,6 +1142,9 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 		s.combo = 1
 	end
 	s.lastCut = now
+	if thread then
+		s.lastThread = now
+	end
 
 	local speedFactor = math.clamp(mph / 100, 0.6, 2.6)
 	local comboFactor = 1 + E.ComboStep * (s.combo - 1)
