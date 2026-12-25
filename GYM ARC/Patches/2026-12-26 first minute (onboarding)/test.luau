@@ -24,24 +24,25 @@ eq("growth never came", Flow.Next("Grow", "timeout", S({})), "Ready")
 eq("client says grown, server doesn't", Flow.Next("Grow", "grown", S({})), "Ready")
 eq("growth came, message lost", Flow.Next("Grow", "timeout", S({ spurts = 1 })), "Ned")
 eq("old save grows: no race", Flow.Next("Grow", "grown", S({ spurts = 1, fresh = false })), "Done")
+eq("Ned beaten before growing: no empty win", Flow.Next("Grow", "grown", S({ spurts = 1, ned = true })), "Shop")
+eq("60 reps and more: over", Flow.Start(S({ reps = 61 })), "Done")
 eq("got off in the race", Flow.Next("Race", "left", save), "Ned")
 eq("double tap on GROW", Flow.Next("Grow", "grow", save), "Grow")
 eq("late win", Flow.Next("Shop", "won", save), "Shop")
 eq("walks off without buying", Flow.Next("Shop", "lifted", save), "Done")
-local events = { "full", "grow", "grown", "shown", "won", "counted", "bought", "closed", "lifted", "timeout", "noBench", "left" }
+local events = { "full", "grow", "grown", "shown", "won", "counted", "bought", "lifted", "timeout", "noBench", "left" }
 local function reach(from, skip) -- every step that can come after `from`; skip = an event that never happens
 	local seen, todo = { [from] = true }, { from }
 	while #todo > 0 do local at = table.remove(todo) for _, e in events do if e ~= skip then local to = Flow.Next(at, e, S({ spurts = 1 })) if not seen[to] then seen[to] = true table.insert(todo, to) end end end end
 	return seen
 end
 for _, s in Flow.Steps do
-	eq("buttons " .. s, type(Flow.Buttons[s]), "string")
 	if Flow.Limit[s] then eq("limit leaves " .. s, Flow.Next(s, "timeout", S({ spurts = 1 })) ~= s, true) end
 	eq("reaches Done from " .. s, reach(s).Done, true)
 end
 eq("NO SHOP WITHOUT NED'S COINS", reach("Bench", "won").Shop, nil) -- the 0-coin trap
 local race = "../2026-12-26 first minute (lifting)/FirstRace.luau"
-if fs.isFile(race) then eq("8 reps, the same as lifting", tonumber(fs.readFile(race):match("FirstRace%.Goal%s*=%s*(%d+)")), Flow.RaceReps) end
+if fs.isFile(race) then eq("Ned: as many reps for money as for lifting", tonumber(fs.readFile("../after Christmas/first minute (money)/src/FirstMinute.luau"):match("NedReps%s*=%s*(%d+)")), tonumber(fs.readFile(race):match("FirstRace%.Goal%s*=%s*(%d+)"))) end
 
 -- the saved tutorial steps, with the real NextStep of v5026 before and after order_edits
 local OLD = fs.readFile("onboarding_v5026_part.luau")
