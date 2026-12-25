@@ -23,10 +23,10 @@ end
 local bad = 0
 local function eq(n, a, b) if a ~= b then bad += 1 print("FAIL", n) end end
 eq("first minute: quiet", shows(true, { growthSpurts = 1, meta = {} }, nil), false)
-eq("old half, first bar: quiet", shows(nil, { growthSpurts = 0, meta = { firstJoin = 200 } }, 100), false)
-eq("old half, after the growth: shows", shows(nil, { growthSpurts = 1, meta = { firstJoin = 200 } }, 100), true)
-eq("older player: shows", shows(nil, { growthSpurts = 0, meta = { firstJoin = 50 } }, 100), true)
-eq("bodies' switch off: as today", shows(nil, { growthSpurts = 0, meta = { firstJoin = 200 } }, nil), true)
+eq("old half, first bar: quiet", shows(nil, { growthSpurts = 0, onboarding = { size0 = true } }, 100), false)
+eq("old half, after the growth: shows", shows(nil, { growthSpurts = 1, onboarding = { size0 = true } }, 100), true)
+eq("older player: shows", shows(nil, { growthSpurts = 0, onboarding = {} }, 100), true)
+eq("bodies' switch off: as today", shows(nil, { growthSpurts = 0, onboarding = { size0 = true } }, nil), true)
 -- the skip line
 local code = src[G]:match("\n(\t\tlocal skipAfter[^\n]*\n)") or ""
 local line = src[G]:match("if os%.clock%(%) %- startedAt[^\n]- skipped = true end")

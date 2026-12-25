@@ -6,7 +6,7 @@ local Flow = {}
 Flow.Steps = { "Bench", "Ready", "Grow", "Ned", "Race", "Walk", "Coins", "Shop", "Done" }
 -- a scene goes on by itself after this many seconds (Ned: only counted on the bench). Lifting has no limit. The shop card goes
 -- after 30 s: nobody has to buy, the tutorial's own arrow to the shop stays
-Flow.Limit = { Grow = 14, Ned = 6, Coins = 7, Shop = 30 } :: { [string]: number }
+Flow.Limit = { Grow = 22, Ned = 6, Coins = 7, Shop = 30 } :: { [string]: number }
 
 -- a first minute that isn't one any more ends (reps cost no stamina in it, gifts wait): this many reps or seconds in one visit
 Flow.MaxReps, Flow.MaxSeconds = 60, 600

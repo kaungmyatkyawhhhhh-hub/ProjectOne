@@ -9,7 +9,7 @@ local CONFIG = "../../../2026-12-23 vanished body/test/config/"
 local TODAY = process.args[1] == "today"
 local read = function(f) return (fs.readFile(f):gsub("\r\n", "\n")) end
 local EDITS = if TODAY then {} else require("../edits")
-local SINCE = 1766800000 -- the switch: new players are those who first came at or after this second
+local SINCE = 1766800000 -- (26 Dec: no clock any more; "joined at or after it" = the save carries the mark onboarding.size0)
 local fails, passes = 0, 0
 local function say(ok, name, text) if ok then passes += 1 else fails += 1 end print((if ok then "PASS  " else "FAIL  ") .. name .. "  " .. (text or "")) end
 
@@ -88,7 +88,7 @@ local function alterOf(n) local best = 0 for a = 1, 25 do if 6 + math.floor(a * 
 local cums = {} local function cum(l) local v = cums[l] if not v then v = M.CumXp(l) cums[l] = v end return v end
 -- a save at growth n; x(muscle) = how far it is trained, in shares of the goal's EXP
 local function save(n: number, x, joined: number?, alter: number?)
-	local d = { growthSpurts = n, meta = { firstJoin = joined or SINCE - 1000 }, muscles = {}, settings = {}, alter = { highest = alter or 0 } }
+	local d = { growthSpurts = n, onboarding = { size0 = if joined and joined >= SINCE then true else nil }, muscles = {}, settings = {}, alter = { highest = alter or 0 } }
 	local goal = M.LookGoal(d) local need = cum(math.max(goal, 1))
 	for _, m in M.List do local want, level, hi = need * (if type(x) == "function" then x(m) else x), 0, 4096
 		while hi - level > 1 do local mid = (level + hi) // 2 if cum(mid) <= want + 1e-6 then level = mid else hi = mid end end

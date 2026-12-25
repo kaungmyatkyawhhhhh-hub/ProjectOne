@@ -30,9 +30,11 @@ local function benches(near: Vector3)
 		if m:IsDescendantOf(workspace) and m:GetAttribute("MachineId") == "FlatBench" then table.insert(all, m) end
 	end
 	for _, m in ipairs(all) do
-		local at, beside = m:GetPivot().Position, false
-		for _, o in ipairs(all) do if o ~= m and (o:GetPivot().Position - at).Magnitude < 30 then beside = true end end -- (Ned's: FirstRace.Reach)
-		table.insert(out, { m = m, d = (at - near).Magnitude + (if beside then 0 else 1000) })
+		local at, far = m:GetPivot().Position, 1000
+		for _, o in ipairs(all) do -- (Ned's: FirstRace.Reach; a gym-goer or another child may lie on it)
+			if o ~= m and (o:GetPivot().Position - at).Magnitude < 30 then far = math.min(far, if o:GetAttribute("UserId") == nil and o:FindFirstChild("Occupant") == nil then 0 else 500) end
+		end
+		table.insert(out, { m = m, d = (at - near).Magnitude + far })
 	end
 	table.sort(out, function(a, b) return a.d < b.d end)
 	return out

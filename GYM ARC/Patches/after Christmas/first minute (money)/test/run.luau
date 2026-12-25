@@ -101,7 +101,19 @@ section("1d. leave, return, old saves", function()
 	local key for k in V.store do key = k end
 	local q, e = V.enter(31)
 	if e.stats.totalReps ~= 25 then for _, k in { "31", "Player_31", "P_31", "u31" } do V.store[k] = nil end error("the old save was not read, find the key") end
-	check("old save that never grew, 25 reps: ready at once", V.progress(e).ready == true)
+	check("old save that never grew, 25 reps: old start, even at 100%", e.onboarding.start == "old" and V.progress(e).ready ~= true and V.progress(e).reps == nil, e.onboarding.start)
+	-- the rule itself (26 Dec): who lifted before getting the new start never gets it
+	local FM = V.req(V.Shared.Config.FirstMinute)
+	local function who(o, reps, share) local s = { onboarding = o, stats = { totalReps = reps }, growthSpurts = 0 } FM.Assign(s, 5, share) return s.onboarding.start end
+	check("joined at share 0, lifted, share goes to 100: stays old", who({ start = "old", tutorialStep = 3 }, 7, 100) == "old")
+	check("joined at share 0, no rep yet, share goes to 100: new", who({ start = "old", tutorialStep = 1 }, 0, 100) == "new")
+	check("began new, 6 reps, comes back: still new", who({ start = "new", tutorialStep = 1 }, 6, 100) == "new")
+	check("began new, share goes to 0: old", who({ start = "new", tutorialStep = 1 }, 6, 0) == "old")
+	local GS = V.req(V.Shared.Config.GrowthSpurts)
+	local real = GS.FirstGrowthSince
+	local function mark(reps, spurts, on) GS.FirstGrowthSince = function() return on end local s = { onboarding = {}, stats = { totalReps = reps }, growthSpurts = spurts } FM.MarkBody(s) return s.onboarding.size0 == true end
+	check("body mark: only a save with no rep and no growth, only while the switch is on", mark(0, 0, 1) and not mark(3, 0, 1) and not mark(0, 2, 1) and not mark(0, 0, nil))
+	GS.FirstGrowthSince = real
 	check("a save from before this update is not in the comparison", q.attr.StartGroup == "mixed", q.attr.StartGroup)
 	check("old save keeps its coins and is not 'fresh'", e.coins == 777 and not e.onboarding.startFresh)
 	-- a save that grew before

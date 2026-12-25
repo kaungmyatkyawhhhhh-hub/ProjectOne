@@ -2,7 +2,7 @@
 --  * WHO: FirstMinute_Share (LiveConfig, Creator Hub > Configs) = 0, 50 or 100: the share of NEW players with the new start.
 --    PlayerData calls Assign at join, before anything else sees the save. While it is 50 a player keeps their group for
 --    good (saved: onboarding.start = "new" / "old"). 0 = everybody who hasn't grown gets the old start at their next join,
---    100 = the new one. A save that ever grew never changes.
+--    100 = the new one. A save that ever grew, or lifted before it got the new start, never changes.
 --  * GROWTH SPURT 1 = Reps reps on any machine: stats.totalReps, which only the server raises (one per accepted rep), so
 --    the weight, boosts and genes don't matter and nothing can be skipped. Growth Spurts 2 to 25 don't come through here.
 --  * COINS: a brand-new player's coins come in one piece at Ned's win (NedCoins). It is the same money as before, moved:
@@ -31,6 +31,13 @@ function FirstMinute.NeverGrew(data): boolean
 		and not (type(alter) == "table" and (tonumber(alter.highest) or 0) > 0)
 end
 
+-- (first growth, 26 Dec) at join: a save without one rep, while the first growth's switch is on, keeps the stock body until Growth Spurt 1
+-- (Muscles.GrowthLook). It wears that body already, so the mark never makes anybody smaller, whenever and on whatever server they began.
+function FirstMinute.MarkBody(data)
+	if require(script.Parent.GrowthSpurts).FirstGrowthSince and require(script.Parent.GrowthSpurts).FirstGrowthSince()
+		and FirstMinute.NeverGrew(data) and reps(data) == 0 then data.onboarding.size0 = true end
+end
+
 -- 0..99, fixed for a player
 function FirstMinute.Bucket(userId: number): number
 	return (math.floor(userId) * 7919 + 37) % 100
@@ -49,7 +56,8 @@ function FirstMinute.Assign(data, userId: number, share: number?): string?
 	local brandNew = reps(data) == 0 and (tonumber(o.tutorialStep) or 100) <= 1
 	if not o.start and not brandNew then o.startMixed = true end -- (a save from before this update)
 	local want
-	if share <= 0 then want = "old"
+	if not brandNew and o.start ~= "new" then want = "old" -- (26 Dec: a save that already lifted never gets the new start, whatever the share)
+	elseif share <= 0 then want = "old"
 	elseif share >= 100 then want = "new"
 	elseif o.startKept then want = o.start
 	else

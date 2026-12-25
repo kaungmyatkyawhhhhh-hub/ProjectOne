@@ -22,6 +22,31 @@ Onboarding.NedFirst = true -- (first minute: money's share counts as 0 without t
 	-- while the first minute shows its own scene (on a machine, or a scene is changing) the old tutorial draws nothing. Walked off: its arrow is back
 	{ "StarterPlayer.StarterPlayerScripts.TutorialClient.Round2", [[	if step.waitGrow and growthRunning() then]], [[	local me = game:GetService("Players").LocalPlayer
 	if (step.waitGrow and growthRunning()) or (me:GetAttribute("FirstMinute") == true and (onMachine or me:GetAttribute("FirstMinutePause") == true)) then]] },
+	-- the old goal pill and the old GROW buttons (a second thing to tap, and the OLD growth scene): away on a machine and in the steps that have their own button
+	{ "ReplicatedStorage.Shared.UI.GlowWalk", [[	local o, action, inTutorial = current()
+	if STUDIO then]], [[	local first = player:GetAttribute("FirstStep")
+	if player:GetAttribute("FirstMinute") == true and (lifting or player:GetAttribute("OnMachine") == true or player:GetAttribute("FirstMinutePause") == true or first == "Ready" or first == "Grow" or first == "Coins" or first == "Shop") then
+		gui.Enabled, order, jokeUntil = false, nil, 0
+		lead(nil, true)
+		return
+	end
+	local o, action, inTutorial = current()
+	if STUDIO then]] },
+	{ "StarterPlayer.StarterPlayerScripts.ProgressClient.Round2", [[local function growNow()
+	needsModal.close()]], [[local function growNow()
+	if player:GetAttribute("FirstMinute") == true then return end -- (its own GROW! does it)
+	needsModal.close()]] },
+	{ "StarterPlayer.StarterPlayerScripts.ProgressClient.Round2", [[	strip.Visible = started and (not progress.maxed]], [[	strip.Visible = started and player:GetAttribute("FirstMinute") ~= true and (not progress.maxed]] },
+	{ "StarterPlayer.StarterPlayerScripts.ProgressClient.Round2", [[UIBus.TutorialChanged.Event:Connect(function() refresh() end)
+]], [[UIBus.TutorialChanged.Event:Connect(function() refresh() end)
+player:GetAttributeChangedSignal("FirstMinute"):Connect(function() refresh() end)
+]] },
+	{ "StarterPlayer.StarterPlayerScripts.ProgressClient.Round2", [[tile.Activated:Connect(function()
+]], [[tile.Activated:Connect(function()
+	if player:GetAttribute("FirstMinute") == true then return end
+]] },
+	-- the start spot must not pull a child off the bench (a phone whose old tutorial starts late)
+	{ "ServerScriptService.Server.ActionService", [[data.onboarding.tutorialStep ~= 1 or not Onboarding.StartSpot then return end]], [[data.onboarding.tutorialStep ~= 1 or not Onboarding.StartSpot or player:GetAttribute("OnMachine") == true then return end]] },
 	-- no "+EXP", "x5!" or hype words in it
 	{ "StarterPlayer.StarterPlayerScripts.TutorialTapsClient", [[	if not UIBus.TutorialRunning() or not machine or machine.trains == "Stamina" then return end]], [[	if not UIBus.TutorialRunning() or not machine or machine.trains == "Stamina" or game:GetService("Players").LocalPlayer:GetAttribute("FirstMinute") == true then return end]] },
 	{ "StarterPlayer.StarterPlayerScripts.LiftVibeClient", [[	if type(machine) ~= "table" or type(reps) ~= "number" then return end]], [[	if type(machine) ~= "table" or type(reps) ~= "number" or player:GetAttribute("FirstMinute") == true then return end]] },
@@ -41,7 +66,6 @@ Onboarding.NedFirst = true -- (first minute: money's share counts as 0 without t
 	Audio.Play2D("Grew")]], [[	if not character then return end
 	if player:GetAttribute("FirstMinute") == true then return end
 	local data = ClientData.Get()
-	local since = GrowthSpurts.FirstGrowthSince and GrowthSpurts.FirstGrowthSince()
-	if since and (data.growthSpurts or 0) == 0 and type(data.meta) == "table" and (tonumber(data.meta.firstJoin) or 0) >= since then return end
+	if GrowthSpurts.FirstGrowthSince and GrowthSpurts.FirstGrowthSince() and (data.growthSpurts or 0) == 0 and type(data.onboarding) == "table" and data.onboarding.size0 == true then return end
 	Audio.Play2D("Grew")]] },
 }

@@ -29,8 +29,8 @@ return {
 		{ [==[function GrowthSpurts.GetHeight(spurts)
 	local height = spurts == 0]==], [==[-- (26 Dec, body-limbs; owner: "For first growth i think 1 is better") THE FIRST GROWTH YOU CAN SEE: Growth Spurt 1 puts body size 6 on at once, at 5'4".
 -- Growths 2 to 19 spread the way up to size 20: arms, trunk and legs take turns. From growth 20 on nothing is different. The EXP goals are the same.
--- One switch, for everybody in the server: attribute FirstGrowth on this module = the second (os.time) it went live; players who first joined
--- at or after it keep the stock body until their first growth. Attribute taken off = the old sizes and heights.
+-- One switch, for everybody in the server: attribute FirstGrowth = 1 on this module. Players who came with an empty save (no rep yet) while it was on
+-- carry the mark onboarding.size0 (FirstMinute.MarkBody, no clock) and keep the stock body until their first growth. Attribute taken off = the old sizes and heights.
 -- Sizes: Muscles.GrowthLook (each part wears the bigger of this table and the old rule). Vault: Patches/after Christmas/first growth.
 GrowthSpurts.FirstGrowth = {
 	arms = { 6, 7, 8, 9, 9, 10, 11, 11, 12, 13, 14, 14, 15, 16, 17, 17, 18, 19, 20 },
@@ -59,16 +59,14 @@ function GrowthSpurts.OldHeight(spurts)
 		local creep]==], [==[		local a, b = GS.OldHeight(n), GS.OldHeight(n + 1) -- (26 Dec: not the first-growth heights, or the size curve would move)
 		local creep]==] },
 		{ [==[function Muscles.TotalExp(muscleData)]==], [==[-- (26 Dec, body-limbs) the first growth you can see (GrowthSpurts.FirstGrowth): the look one muscle of a PLAYER is drawn with. Never less than
--- `look` (the old rule), except in the first bar of a player who joined after the switch: the stock body stays on until the growth.
+-- `look` (the old rule), except in the first bar of a player who began with the switch on (onboarding.size0): the stock body stays on until the growth.
 Muscles.GrowthRow = { Biceps = "arms", Triceps = "arms", Forearms = "arms", Quads = "legs", Hamstrings = "legs", Glutes = "legs", Calves = "legs" } -- (the others: trunk)
 function Muscles.GrowthLook(id: string, look: number, data): number
 	local GS = require(script.Parent.GrowthSpurts)
-	local since = GS.FirstGrowthSince()
-	if not since then return look end
+	if not GS.FirstGrowthSince() then return look end
 	local n = Muscles.StagesDone(data)
 	if n == 0 then
-		local joined = type(data.meta) == "table" and tonumber(data.meta.firstJoin) or 0
-		return if joined >= since then Muscles.CurveShare(0) else look
+		return if type(data.onboarding) == "table" and data.onboarding.size0 == true then Muscles.CurveShare(0) else look
 	end
 	local size = GS.FirstGrowth[Muscles.GrowthRow[id] or "trunk"][n]
 	return if size then math.max(look, Muscles.CurveShare(size)) else look

@@ -53,9 +53,9 @@ Plan: `first_minute.md` (onboarding). Switch: `FirstMinute_Share` (Creator Hub >
 - **No free bench beside:** `FirstNed.Stop(player)`; the arrow leads to the real Ned, F wins as today (the old line and card with the coins; `FirstNed.Won` fires, the phone gets no `NedRace`).
 
 ## Putting it in
-1. `python test/build.py`, run `build/patch.luau` in Edit: a dry run. All 43 places must be found once.
+1. `python test/build.py`, run `build/patch.luau` in Edit: a dry run. All 44 places must be found once. **26 Dec: the whole first minute goes in with `2026-12-26 first minute (onboarding)/all_in_one.luau`, not part by part**: TutorialClient and ProgressClient hand over to a child `Round2`, and this patch alone only changes the parent.
 2. `shared.First("apply")`; `shared.First("undo")` takes it out again, but only straight after: it puts whole scripts back, also over later work by others. The real off switch is share 0.
-3. Studio Play: Workspace attribute `TestStart` = "new" or "old" with FreshPlayer.
+3. Studio Play: Workspace attribute `TestStart` = "new" or "old" with FreshPlayer. `TestFirst` = "reps,growths,ned,bar" (such as "10,1,1,0") starts in the middle, for coming back in each step; ",old" at the end = a save from before. Studio only; take both off before saving.
 4. Creator Hub > Configs: make the number `FirstMinute_Share`. It is read when a player joins; players already in stay as they are. With 0 the game plays as before; two things differ: the funnel is the new one, and a player who never grew can wait up to 5 s at join when the server has just started and Configs are slow.
 
 ## Checked

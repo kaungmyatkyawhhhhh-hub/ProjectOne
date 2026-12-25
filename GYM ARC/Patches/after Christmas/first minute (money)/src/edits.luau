@@ -45,12 +45,27 @@ local function onPlayerAdded(player)
 
 	if not player.Parent then
 ]] },
+	{ [[		-- (28 Oct) "TestHallOfFame" (true): the end of Tier 3,]], [[		-- (26 Dec, first minute) optional "TestFirst" (text "reps,growths,ned,bar", e.g. "10,1,0,0"; with TestStart = "new"): comes back in the
+		-- middle of the first minute. A fifth word "old" = a save from before this update that has these reps
+		local testFirst = workspace:GetAttribute("TestFirst")
+		if type(testFirst) == "string" then
+			local v = string.split(testFirst, ",")
+			local spurts, ned, bar = tonumber(v[2]) or 0, tonumber(v[3]) or 0, tonumber(v[4]) or 0
+			data.stats.totalReps, data.stats.beatNed, data.growthSpurts, data.bar = tonumber(v[1]) or 0, ned, spurts, bar
+			local o = data.onboarding
+			o.geneticsRevealed, o.tutorialVersion = true, Onboarding.Version
+			o.tutorialStep = if spurts == 0 then 2 elseif ned == 0 then Onboarding.NedStep else #Onboarding.Steps
+			if v[5] ~= "old" then o.start, o.startKept, o.startFresh, o.size0, o.grown = "new", true, true, true, if spurts > 0 then true else nil end
+			if ned > 0 then data.coins += 1000 end
+		end
+		-- (28 Oct) "TestHallOfFame" (true): the end of Tier 3,]] },
 	{ [[	local granted = 0
 	pcall(function()
 		local Machines = require(Config.Machines)
 		for _ = 1, 10 do
 			if GrowthSpurts.IsMaxed(data.growthSpurts or 0) then break end
 ]], [[	local FirstMinute = require(Config.FirstMinute)
+	FirstMinute.MarkBody(data)
 	player:SetAttribute("StartGroup", FirstMinute.Assign(data, player.UserId, share))
 	FirstMinute.ShowReps(player, data)
 	local granted = 0

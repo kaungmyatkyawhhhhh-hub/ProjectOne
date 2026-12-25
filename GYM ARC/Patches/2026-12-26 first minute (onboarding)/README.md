@@ -13,7 +13,8 @@ If this page and a part's own README disagree, this page counts.
 | `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
 | `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
 | `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
-| `order_edits.luau` | 12 small edits: Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
+| `order_edits.luau` | 18 small edits: the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
+| `all_in_one.luau`, `gen_all.py` | **The way it goes in (26 Dec): all six parts in one go.** `python gen_all.py <folder>` makes the pieces to paste; `shared.FMrun("dry" / "apply" / "undo")`, all or nothing. Also changes the child `Round2` where a script has one |
 | `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. The first 10 edits fit v5027's live text (dry run, 26 Dec); the last two only fit copies (`test_fit.luau`) |
 | `test.luau`, `test_server.luau`, `test_client.luau` | 62, 51 and 29 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
@@ -30,7 +31,7 @@ If this page and a part's own README disagree, this page counts.
 | Shop | one card: the POWER BAR | `First.Card` | bought, two reps, or 30 s |
 
 Walks off: the step stays. Leaves the game: comes back at the same step. **Never the shop before Ned's coins:** a new player owns 0 coins (the 1,000 we saw is the group gift), so without Ned's 1,000 the POWER BAR can't be paid.
-An old save that never grew gets only the 10-rep bar and the growth, then today's order.
+**An old save never gets the new start**, also one that never grew but has lifted (26 Dec, the coordinator's rule: for old saves only the body size changes). Before, it would have gotten the 10-rep bar.
 
 ## Decided
 1. **Switch names.** Server sets `FirstMinute` (true / nil) and saves `FirstButtons`; client sets `FirstMinutePause`. Nobody else writes them.
@@ -46,6 +47,8 @@ An old save that never grew gets only the 10-rep bar and the growth, then today'
 10. **Shop = one card, not the Store window.** The Store sells for Robux, and the first minute shows no Robux offer. The card buys the POWER BAR for coins on the spot. Nobody must buy: it goes after 30 s or after two reps, and the tutorial's arrow to Coach Dex stays.
 11. **Got off = free.** The server puts a child on the bench at the start, after the growth and after a respawn, never after they got off themselves.
 12. **The first minute ends by itself** when it isn't one any more: grown twice, the bar bought elsewhere, 60 reps or 10 minutes in one visit, or a phone whose script never came. In it reps cost no stamina, so it must not last.
+14. **Joining (26 Dec, fresh review):** the child is put on a bench whose neighbour is free, or Ned has no place; the growth may take 22 s (was 14, close to the scene's length on a slow phone); the start spot doesn't pull anybody off a bench.
+15. **Accepted:** at share 0 a never-grown player who joins in a server's first 5 s may wait up to 5 s for Configs. Going back to v5026: a child who stopped between Ned and the shop has a step number v5026 doesn't know; the calm tutorial screen stays for them. Share 0 is the better way back.
 13. **A scene waits for the bar:** the server counts a rep when it begins, so GROW and YOU WIN! come when the bar is up (0.8 s at most).
 
 ## Checked

@@ -25,12 +25,10 @@ PASS a spammer still needs 10 accepted reps, over 3 s
 FAIL comes back at rep 6
 FAIL comes back at a full bar: ready, not grown behind their back   (saw 0)
 FAIL the tap grows
-FAIL old save that never grew, 25 reps: ready at once
-FAIL a save from before this update is not in the comparison
-PASS old save keeps its coins and is not 'fresh'
-PASS a save that grew before: no group, same goal
+FAIL old save that never grew, 25 reps: old start, even at 100%
+FAIL 1d. leave, return, old saves stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:106: require of nil
 -- 2. coins
-FAIL 2. coins stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:117: require of nil
+FAIL 2. coins stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:129: require of nil
 -- 2b. the real ActionService: step gift and finish bonus
 FAIL 100%: no 100 on the way   (saw 100)
 FAIL 100%: finish bonus 500 and 3 rolls   (saw 750 / 0)
@@ -54,16 +52,16 @@ FAIL no FirstSession funnel (its time steps marked the first rep as done)   (saw
 FAIL leaves right after the first rep: counted, no 'left before the first rep'
 PASS leaves without a rep: said
 -- 4. the split
-FAIL 4. the split stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:217: require of nil
+FAIL 4. the split stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:229: require of nil
 -- 5. found by the separate review
 FAIL share 100 without onboarding's step order: the old start
 FAIL Offers_Off = Analytics (a frozen copy): no half funnel   (saw 01. Joined (new player))
 -- 6. Ned's race on the server, FirstReps, the counter on the phone (onboarding, lifting, menus)
-FAIL 6. Ned's race on the server, FirstReps, the counter on the phone (onboarding, lifting, menus) stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:260: require of nil
+FAIL 6. Ned's race on the server, FirstReps, the counter on the phone (onboarding, lifting, menus) stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:272: require of nil
 -- 6b. the counter: the real TopBarClient
 FAIL away in the first minute
 FAIL the coins alone don't bring it
 FAIL Ned beaten: there, at 0, no coins of my own   (saw 360)
-FAIL 6b. the counter: the real TopBarClient stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:337: attempt to call a nil value
+FAIL 6b. the counter: the real TopBarClient stopped: C:\ObsidianOne\Claude+Obsidian\GYM ARC\Patches\after Christmas\first minute (money)\test/run:349: attempt to call a nil value
 
-15 PASS, 39 FAIL
+13 PASS, 39 FAIL

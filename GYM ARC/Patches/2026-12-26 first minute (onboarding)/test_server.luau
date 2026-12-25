@@ -35,8 +35,8 @@ eq("whole way", table.concat(w.shows, " "), "Bench Ready Grow Ned Race Coins Sho
 w = world() w.say("ready") w.run(1) for _, e in { "grow", "grown", "shown", "counted", "buy", "won", "bought", "full", 7, {} } do w.say(e) end w.run(1)
 eq("a cheater's messages do nothing", w.s.step, "Bench")
 
-w = world() w.say("ready") w.run(1) w.lift(10) w.say("grow") w.say("grown") w.run(3) eq("no growth without the server", w.s.step, "Grow") w.run(13) eq("GROW is back", w.s.step, "Ready")
-w = world() w.say("ready") w.run(1) w.lift(10) w.say("grow") w.data.spurts = 1 w.run(15) eq("message lost", w.s.step, "Ned")
+w = world() w.say("ready") w.run(1) w.lift(10) w.say("grow") w.say("grown") w.run(3) eq("no growth without the server", w.s.step, "Grow") w.run(21) eq("GROW is back", w.s.step, "Ready")
+w = world() w.say("ready") w.run(1) w.lift(10) w.say("grow") w.data.spurts = 1 w.run(23) eq("message lost", w.s.step, "Ned")
 
 w = world() toNed(w) w.say("shown") w.lift(3) w.on = nil w.run(1) local before = #w.shows w.run(20) eq("got off: Ned waits", w.s.step, "Ned") eq("no scene starts while off the bench", #w.shows, before) eq("not dragged back", w.on, nil)
 w.on = "FlatBench" w.run(7) eq("lies down again", w.s.step, "Race") w.lift(7) eq("reps start again", w.s.step, "Race") w.lift(1) w.run(0.4) eq("then wins", w.s.step, "Coins")

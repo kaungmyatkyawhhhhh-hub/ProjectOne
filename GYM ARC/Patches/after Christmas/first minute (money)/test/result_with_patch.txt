@@ -25,7 +25,12 @@ PASS a spammer still needs 10 accepted reps, over 3 s
 PASS comes back at rep 6
 PASS comes back at a full bar: ready, not grown behind their back
 PASS the tap grows
-PASS old save that never grew, 25 reps: ready at once
+PASS old save that never grew, 25 reps: old start, even at 100%
+PASS joined at share 0, lifted, share goes to 100: stays old
+PASS joined at share 0, no rep yet, share goes to 100: new
+PASS began new, 6 reps, comes back: still new
+PASS began new, share goes to 0: old
+PASS body mark: only a save with no rep and no growth, only while the switch is on
 PASS a save from before this update is not in the comparison
 PASS old save keeps its coins and is not 'fresh'
 PASS a save that grew before: no group, same goal
@@ -112,4 +117,4 @@ PASS Ned not beaten: away
 PASS the first minute ended without Ned (firstOver): there
 PASS old start: there at once with the number
 
-99 PASS, 0 FAIL
+104 PASS, 0 FAIL
