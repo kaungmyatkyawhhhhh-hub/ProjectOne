@@ -39,6 +39,9 @@ Numbers from `Art/BodyAI/r54_sculpt3/v19/ladder/README.md`. Switch old and new i
 - [ ] **Clothes:** dark outfit, a player's own shirt with a picture, light grey trousers (known: a fine hem line there).
 - [ ] **North Star set, 15 auras, all skins** on stages 1, 10 and 25. Inferno, Frostbite and Black Marble: front, back, close, and each switch off once.
 - [ ] **Respawn five times** at stages 1 and 25, and once in a skin: dressed, right stage, right skin.
+- [ ] **Dribble on the run**, size 25 and 12, from behind with the normal camera: the ball meets the hand, the arm really pushes, no jump when the dribble starts or ends. Known: its low part is up to 17 degrees straighter. Then a wave on the run.
+- [ ] **Arms after a broken value:** in the Client set one shoulder's and one elbow's Transform to a value that is no number for some frames, on the run (Play only, gone after Stop). After it: 0 script errors, arms swing straight again within a second, other people's arms unchanged. Same for a respawn right after it.
+- [ ] Doctor client `{"bodies","clothes","headless"}` 0 FAIL at sizes 0 and 25; `GymArcDoctorBodies.Avatar(out)` for hair and hats.
 - [ ] **A real growth spurt** by reps (0 to 1) with its cutscene, then the old save loaded with the new bodies on.
 - [ ] Trainers, bosses, visitors, statues, the North Star stand and the shop pictures still have a whole body.
 - [ ] **Speed:** 12 bodies close together, smallest phone, graphics 1. 60 seconds each: switch old, new, old again. Frames per second, slowest 1 %, memory. New may be at most 5 % slower than old.
@@ -104,4 +107,12 @@ In bodies' picture (overhead press) the coach's arm covers the player's arm and 
 - [ ] FreshPlayer OFF, wait for the new version number, `TestFlags` PASS, READY with that number.
 
 ## Done ahead (25 Dec)
+**The two last body fixes, run by onboarding (not their author), offline:** `rest5` and `rest6`, six scenes, each fix also taken out in a copy.
+| Fix | With it | Taken out |
+|---|---|---|
+| Dribble and wave keep their own arm on the run (`Body.Posed`) | 11 of 11, ball arm at most 17 degrees off | 3 FAIL, up to 52 degrees off |
+| Arm after a shoulder or elbow that is no number (`k ~= k`) | 12 of 12, 0 script errors | script errors in `StageBodyClient`; the scene still says ALL PASS, because it doesn't count them |
+| Body after a place that is no number (`rest.v`) | 15 of 15 and 25 of 25 | 3 FAIL, the arm stays wrong |
+`rest5 run` prints one FAIL ("standing with 80 on purpose"): the scene's own timing, it measures before the arm has got there. With half a second of waiting 16 of 16. Offline only, the Play is still to come.
+
 The save upgrade ran on a made-up version 0 save (stars, 3 skins, saved gift, limited copies, an unknown field): nothing lost, version 3, 2 legacy picks. Outside Play; the full load comes in Play 2.
