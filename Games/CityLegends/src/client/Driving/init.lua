@@ -1004,7 +1004,6 @@ function Driving.detach()
 	end
 	UI.showNitroButton(false)
 	nitroTouch = false
-	UI.startPrompt(false)
 	UI.setSpeedLines(0)
 	if s.cabinLight then
 		s.cabinLight:Destroy()
@@ -1735,8 +1734,8 @@ local function setCarPower(s: State, on: boolean)
 	remote("CarSignals"):FireServer({ blinker = s.blinker, lights = s.lightsOn })
 end
 
--- F / Q / E / M / P / T / L / Z / X / C (owner, 2026-10-31: the keys of Driving Empire; F starts
--- the car, and once it's running F gets you out, like Y)
+-- F / Q / E / M / P / T / L / Z / X / C (owner, 2026-10-31: the keys of Driving Empire; F gets you
+-- out, like Y; after an empty tank it starts the car again)
 local function carKey(s: State, key: Enum.KeyCode)
 	if key == Enum.KeyCode.F and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
 		-- (2026-11-08) Shift + F: the scissor doors up / down, on the cars that have them (no free letter was left)
@@ -2573,8 +2572,6 @@ function Driving.attach(model: Model)
 		end
 	end
 
-	-- keyboard players start the engine themselves (F); touch and gamepad start running
-	local autoStart = UI.isTouch or not UserInputService.KeyboardEnabled
 	-- blinker lights at the four corners (seen by this player only)
 	local blinkLights = { L = {} :: { PointLight }, R = {} :: { PointLight } }
 	do
@@ -2716,7 +2713,7 @@ function Driving.attach(model: Model)
 		pops = 0,
 		popTimer = 0,
 		ignition = true, -- no ignition key (owner): the dash is always on in the car
-		engineOn = autoStart,
+		engineOn = true, -- (owner, 25 Dec) the engine starts as you sit down, on every device. Off only when the tank is empty
 		cranking = 0,
 		manual = Driving.gearbox == "Manual" and spec.Electric ~= true,
 		mgear = 0,
@@ -3030,13 +3027,8 @@ function Driving.attach(model: Model)
 	table.insert(s.connections, model:GetAttributeChangedSignal("Setup"):Connect(applyTune))
 	DashGauges.tcOff = not s.tc
 	s.engine:setRunning(s.engineOn and not s.electric)
-	if s.engineOn and not s.electric then
+	if not s.electric then
 		s.engine:crank()
-	else
-		setClusterPower(s, false) -- dark dash and lights until the engine starts
-		setLights(s, false)
-		remote("CarSignals"):FireServer({ blinker = "", lights = false })
-		UI.startPrompt(true)
 	end
 	UI.setIndicators(indicatorState(s))
 	camera.CameraType = Enum.CameraType.Scriptable

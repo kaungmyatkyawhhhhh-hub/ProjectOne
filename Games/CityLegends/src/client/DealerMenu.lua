@@ -1086,7 +1086,8 @@ local function build(root: Frame)
 			if r and r.ok and sum.Parent then
 				sum.Text = r.breakdown
 				pays = r.sell
-				offer.Text = if r.fromCrate then S.get("crate.sellBack", money(pays)) else "Rider Auto pays " .. money(pays)
+				offer.TextColor3 = if r.noSell then RED else GREEN
+				offer.Text = if r.noSell then S.get("crate.noSell") elseif r.fromCrate then S.get("crate.sellBack", money(pays)) else "Rider Auto pays " .. money(pays)
 			end
 		end)
 		answers(away, c, "CANCEL", "SELL", nil, function(yes: Btn)

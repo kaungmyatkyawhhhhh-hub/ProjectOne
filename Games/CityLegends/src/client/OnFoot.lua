@@ -203,7 +203,7 @@ function OnFoot.init()
 				Driving.onDoorKey()
 			end
 		elseif input.KeyCode == Enum.KeyCode.F and not Driving.isDriving() then
-			-- F gets you in too (in a car, Driving's F starts it, then gets you out: onExitKey)
+			-- F gets you in too (in a car, Driving's F gets you out: onExitKey)
 			OnFoot.toggle()
 		end
 	end)
@@ -219,7 +219,7 @@ function OnFoot.init()
 	RunService.Heartbeat:Connect(function()
 		driveActionFn = nil
 		if Driving.isDriving() then
-			-- (with the engine off F starts it, so the pill shows Y; once it runs F gets you out)
+			-- (after an empty tank F starts the engine, so the pill shows Y; while it runs F gets you out)
 			local key = if Driving.isEngineOn() then "F" else "Y"
 			local label: string?, fn: (() -> ())? = nil, nil
 			if OnFoot.driveAction and Driving.getSpeed() <= EXIT_SPEED and not UI.isGarageOpen() then

@@ -405,7 +405,8 @@ local function stateFor(player: Player, id: string): { [string]: any }?
 		check = CarCare.checkEngine(c),
 		value = value,
 		breakdown = CarCare.breakdown(id, c),
-		sell = sellPrice(profile, id, value),
+		sell = if Crates.noSell(profile, id) then 0 else sellPrice(profile, id, value),
+		noSell = Crates.noSell(profile, id),
 		fromCrate = Crates.isFrom(profile, id),
 		prices = CarCare.prices(id, c),
 		fill = CarCare.fillPrice(id, c),
@@ -650,6 +651,9 @@ handlers.sell = function(player, id)
 	end
 	if id == Cars.StarterId and not profile.Claimed then -- (2026-11-19) the free car comes back on every join until the first-car pick
 		return { ok = false, message = "You can't sell your last car" }
+	end
+	if Crates.noSell(profile, id) then
+		return { ok = false, message = "Cars from the Skyfreight Crate can't be sold" }
 	end
 	if not Dealership.near(player, ctx.getCar) then
 		return { ok = false, message = "Sell it at " .. Config.Dealership.Name }

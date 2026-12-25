@@ -1068,7 +1068,7 @@ Config.Rewards = {
 			cashPrice = 50000,
 			productId = 3733093797, -- the Robux developer product for 1 spin (Config.Products.Spin; 0: hidden)
 			prizes = {
-				{ cash = 5000, weight = 22 },
+				{ cash = 5000, weight = 20.5 }, -- (the weights add up to 100: each is its chance in %)
 				{ cash = 8000, weight = 18 },
 				{ cash = 12000, weight = 15 },
 				{ cash = 18000, weight = 12 },
@@ -1090,7 +1090,7 @@ Config.Rewards = {
 			cashPrice = 1000000,
 			productId = 0, -- (0: hidden)
 			prizes = {
-				{ cash = 25000, weight = 22 },
+				{ cash = 25000, weight = 19.6 }, -- (100 in all)
 				{ cash = 40000, weight = 16 },
 				{ cash = 60000, weight = 14 },
 				{ cash = 90000, weight = 11 },

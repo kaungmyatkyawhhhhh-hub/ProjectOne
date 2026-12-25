@@ -93,13 +93,9 @@ return function(E: any)
 		dt = math.min(dt, 1 / 20)
 		local root = s.root
 		local throttleKey, brake, steerIn, handbrake, clutch = readInput()
-		-- Studio test hooks (Claude's driving tests): TestEngine starts the engine, TestGearbox sets it
+		-- Studio test hooks (Claude's driving tests): TestGearbox sets the gearbox
 		if RunService:IsStudio() then
 			local tester = Players.LocalPlayer
-			if tester:GetAttribute("TestEngine") and not s.engineOn and s.cranking <= 0 then
-				s.cranking = 0.3
-				s.ignition = true
-			end
 			local tp = tester:GetAttribute("TestTeleport")
 			if typeof(tp) == "CFrame" then
 				tester:SetAttribute("TestTeleport", nil)
@@ -133,7 +129,6 @@ return function(E: any)
 		if s.cranking > 0 then
 			s.cranking -= dt
 			if s.cranking <= 0 and s.ignition then
-				UI.startPrompt(false)
 				s.engineOn = true
 				s.warmT = os.clock()
 				s.engine:setRunning(not s.electric)

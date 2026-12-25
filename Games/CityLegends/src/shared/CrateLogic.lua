@@ -82,6 +82,37 @@ function CrateLogic.roll(rule, pity, u)
 	return got, CrateLogic.count(rule, pity, got)
 end
 
+-- the chances of the next crate: a tier that is sure takes the chance of all below it (as `roll` does)
+function CrateLogic.now(rule, pity)
+	local sure = 0
+	for tier, limit in pairs(rule.pity or {}) do
+		if (pity[tier] or 0) + 1 >= limit then
+			sure = math.max(sure, RANK[tier])
+		end
+	end
+	local odds = {}
+	for i, name in ipairs(ORDER) do
+		local at = ORDER[math.max(i, sure)]
+		odds[at] = (odds[at] or 0) + (rule.odds[name] or 0)
+	end
+	return odds
+end
+
+-- a crate with no doubles (rule.NoDoubles): the cars of a rarity the player doesn't have. All of them there already: the whole
+-- pool, and full = true (then it pays back as a double)
+function CrateLogic.fresh(pool, have)
+	local left = {}
+	for _, id in ipairs(pool) do
+		if not have(id) then
+			table.insert(left, id)
+		end
+	end
+	if #left == 0 then
+		return pool, true
+	end
+	return left, false
+end
+
 -- how many crates until this tier (or better) is sure, the last one counted: 1 = the next one
 function CrateLogic.left(rule, pity, tier)
 	return math.max(1, rule.pity[tier] - (pity[tier] or 0))
@@ -107,6 +138,11 @@ function CrateLogic.open(o)
 		end
 		out.pity = after
 		local pool = o.pools[rarity]
+		if o.rule.NoDoubles then
+			pool = CrateLogic.fresh(pool, function(id)
+				return got[id] == true or o.have(id) == true
+			end)
+		end
 		local id = pool[math.min(#pool, math.floor(o.rnd() * #pool) + 1)]
 		local again = got[id] == true or o.have(id) == true
 		local back = 0

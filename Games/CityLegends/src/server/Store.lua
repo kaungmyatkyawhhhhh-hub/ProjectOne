@@ -23,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Shop = require(Shared:WaitForChild("Shop"))
+local Skyfreight = require(Shared:WaitForChild("SkyfreightRules"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 
 local Store = {}
@@ -271,6 +272,12 @@ if Shop.Bundle.id ~= 0 then
 			paintGifted(player, d)
 			deps.notify(player, "ALL 3 PASSES are yours")
 		end
+	end
+end
+
+if Skyfreight.ProductId ~= 0 then -- (given also while it is switched off: it is paid)
+	grants[Skyfreight.ProductId] = function(player)
+		return (require(script.Parent:WaitForChild("Crates")) :: any).giveSkyfreight(player)
 	end
 end
 

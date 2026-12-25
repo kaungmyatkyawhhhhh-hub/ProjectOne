@@ -162,17 +162,23 @@ local function dress(player: Player)
 end
 
 -- Legends Rewards' spins: a piece the player doesn't own, at or under maxPrice (nil: none left)
-function Luxe.pickItem(player: Player, maxPrice: number): string?
+-- the items up to this price the player doesn't have
+function Luxe.pool(player: Player, maxPrice: number): { string }
 	local d = data(player)
-	if not d then
-		return nil
-	end
 	local pick = {}
+	if not d then
+		return pick
+	end
 	for id, it in Flex.ById do
 		if it.price <= maxPrice and not d.items[id] then
 			table.insert(pick, id)
 		end
 	end
+	return pick
+end
+
+function Luxe.pickItem(player: Player, maxPrice: number): string?
+	local pick = Luxe.pool(player, maxPrice)
 	return if #pick > 0 then pick[math.random(1, #pick)] else nil
 end
 

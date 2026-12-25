@@ -730,6 +730,42 @@ local function pendingLevels(profile: any, d: Data): ({ { [string]: number } }, 
 	return list, total
 end
 
+-- the gift cars this player can still get: dealer (Local) cars only (19 Nov, owner), imports come from crates
+local function carPool(profile: any, maxPrice: number, tiers: { string }?): { string }
+	local pick = {}
+	for _, spec in Cars.List do
+		if spec.Source == "Local" and table.find(tiers or { "Mid" }, spec.Tier) and spec.Price <= maxPrice and not profile.Owned[spec.Id] then
+			table.insert(pick, spec.Id)
+		end
+	end
+	return pick
+end
+
+-- what a car, a jewel or a part of the wheel can be for this player: { [prize] = names }, each with the same chance (Roblox's
+-- rule for paid random items: every outcome, before the buy). Asked for by the odds page, never in the state
+local function wheelNames(w: any, player: Player, profile: any): { { string } }
+	local out = {}
+	for i, p in w.prizes do
+		local names: { string } = {}
+		if p.car then
+			for _, id in carPool(profile, p.carMax or 120000, p.carTiers) do
+				table.insert(names, Cars.ById[id].Name)
+			end
+		elseif p.flex and deps.Luxe then
+			for _, id in deps.Luxe.pool(player, p.flexMax or 100000) do
+				table.insert(names, deps.Luxe.itemName(id))
+			end
+		elseif p.part and deps.CarLevels then
+			for _, id in deps.CarLevels.partPool(p.part) do
+				table.insert(names, deps.PartData.Parts[id].name)
+			end
+		end
+		table.sort(names)
+		out[i] = names
+	end
+	return out
+end
+
 local function wheelOdds(w: any): { { [string]: any } }
 	local total = 0
 	for _, p in w.prizes do
@@ -737,7 +773,7 @@ local function wheelOdds(w: any): { { [string]: any } }
 	end
 	local out = {}
 	for _, p in w.prizes do
-		table.insert(out, { cash = p.cash, car = p.car == true, spin = p.spin == true, flex = p.flex == true, part = p.part, carCash = p.carCash, flexCash = p.flexCash, percent = math.floor(p.weight / total * 1000 + 0.5) / 10 })
+		table.insert(out, { cash = p.cash, car = p.car == true, spin = p.spin == true, flex = p.flex == true, part = p.part, carCash = p.carCash, flexCash = p.flexCash, percent = p.weight / total * 100 })
 	end
 	return out
 end
@@ -867,17 +903,20 @@ end
 -- The claims
 ---------------------------------------------------------------------
 local function pickCar(profile: any, maxPrice: number, tiers: { string }?): string?
-	local pick = {}
-	for _, spec in Cars.List do
-		-- (19 Nov, owner) gift cars are dealer (Local) cars only: imports come from crates
-		if spec.Source == "Local" and table.find(tiers or { "Mid" }, spec.Tier) and spec.Price <= maxPrice and not profile.Owned[spec.Id] then
-			table.insert(pick, spec.Id)
-		end
-	end
+	local pick = carPool(profile, maxPrice, tiers)
 	return if #pick > 0 then pick[math.random(1, #pick)] else nil
 end
 
 local handlers: { [string]: (Player, any, Data, any) -> { [string]: any } } = {}
+
+handlers.names = function(player, id)
+	local w = if type(id) == "string" then R.Wheels[id] else nil
+	local profile = PlayerData.get(player) :: any
+	if not w or not profile then
+		return { ok = false }
+	end
+	return { ok = true, quiet = true, names = wheelNames(w, player, profile) }
+end
 
 handlers.daily = function(player)
 	local result = deps.Goals.claimStreak(player)

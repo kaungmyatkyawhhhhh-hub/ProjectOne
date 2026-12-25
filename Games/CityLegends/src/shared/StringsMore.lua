@@ -152,7 +152,6 @@ local T: { [string]: { any } } = {
 
 	-- phone wording, and the lines that were still English in Burmese (24 Dec, swarm "words")
 	-- what a phone reads instead of a keyboard key (24 Dec): "x.touch" stands beside "x"; Strings.get and Strings.tr pick it on a touch screen
-	["hud.pressStart.touch"] = { "Tap to start up", "စက်နှိုးရန် နှိပ်ပါ", true },
 	["drive.automatic.touch"] = { "Automatic. For manual: tap ••• then GEARBOX", "Auto ဂီယာ။ Manual ပြောင်းရန် ••• ကို နှိပ်ပြီး ဂီယာ ရွေးပါ", true },
 	["drive.sequential.touch"] = { "Manual: shift with the arrows", "Manual: မြှားတွေနဲ့ ဂီယာ ပြောင်းပါ", true },
 	["cars.putAway.touch"] = { "Car put away. Get it back in CARS", "ကား သိမ်းပြီး။ ကားများ ထဲက ပြန်ယူပါ", true },
@@ -782,6 +781,8 @@ local T: { [string]: { any } } = {
 	["shop.giftReady"] = { "Your gift is ready: pick a player", "လက်ဆောင် အဆင်သင့်ပါ: ပေးမယ့်သူ ရွေးပါ", true },
 	["shop.giftGot"] = { "%s gave you %s", "%s က သင့်ကို %s ပေးခဲ့သည်", true },
 	["shop.giftNo"] = { "That player has it already or left", "အဲဒီသူမှာ ရှိပြီးသား၊ သို့မဟုတ် ထွက်သွားပြီ", true },
+	["rew.details"] = { "DETAILS", "အသေးစိတ်", true },
+	["rew.each"] = { "%s each", "တစ်ခုစီ %s", true },
 	["shop.giftFair"] = { "Prices differ by country: that player can't get this gift", "နိုင်ငံအလိုက် ဈေးမတူလို့ အဲဒီသူ့ကို ဒီလက်ဆောင် ပေးလို့မရပါ", true },
 	["shop.moment"] = { "One moment...", "ခဏစောင့်ပါ...", true },
 	["short.toGo"] = { "%s TO GO", "%s လိုသေးသည်", true },

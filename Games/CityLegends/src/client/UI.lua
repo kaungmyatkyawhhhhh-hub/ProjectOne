@@ -289,67 +289,6 @@ function UI.flash(color: Color3)
 	tween(f, 0.5, { BackgroundTransparency = 1 })
 end
 
--- "Press F to start up": shown when you get in a car with the engine off, until it starts
--- (owner, 2026-10-17)
-local startPrompt: Frame? = nil
-local startPulse: RBXScriptConnection? = nil
-function UI.startPrompt(show: boolean)
-	if not show then
-		if startPulse then
-			startPulse:Disconnect()
-			startPulse = nil
-		end
-		if startPrompt then
-			local f = startPrompt
-			startPrompt = nil
-			tween(f, 0.25, { BackgroundTransparency = 1 })
-			for _, d in f:GetDescendants() do
-				if d:IsA("TextLabel") then
-					tween(d, 0.25, { TextTransparency = 1, BackgroundTransparency = 1 })
-				elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
-					tween(d, 0.25, { ImageTransparency = 1, BackgroundTransparency = 1 })
-				elseif d:IsA("UIStroke") then
-					tween(d, 0.25, { Transparency = 1 })
-				end
-			end
-			task.delay(0.3, function()
-				f:Destroy()
-			end)
-		end
-		return
-	end
-	if startPrompt or not hud then
-		return
-	end
-	-- (24 Dec) a gold key and outlined words, no plate; on a phone the whole gold button starts the car
-	local touch = UI.isTouch
-	local f = Pack.scaled({
-		Name = "StartPrompt",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0.62, 0), -- (clear of the GET OUT button)
-		Size = if touch then UDim2.fromOffset(190, 50) else UDim2.fromOffset(460, 74),
-		Parent = hud,
-	})
-	local key: any
-	if touch then
-		key = Pack.button("gold", "Tap to start up", 17, { Name = "Start", Size = UDim2.fromScale(1, 1), Parent = f })
-		key.Activated:Connect(function()
-			if UI.onCarKey then
-				UI.onCarKey(Enum.KeyCode.F)
-			end
-		end)
-	else
-		key = Pack.button("gold", "F", 34, { Name = "Start", Size = UDim2.fromOffset(70, 70), Parent = f })
-		Pack.text("Press F to start up", 34, 8, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(92, 0), Size = UDim2.new(1, -92, 0, 70), Parent = f })
-	end
-	startPrompt = f
-	-- a slow pulse on the key so it catches the eye
-	local t0 = os.clock()
-	startPulse = RunService.RenderStepped:Connect(function()
-		key.ImageTransparency = 0.12 - 0.12 * math.cos((os.clock() - t0) * 4)
-	end)
-end
-
 local toastToken = 0
 local toastAt: any = nil -- the frame round it
 local toastPlate: any = nil
@@ -1133,7 +1072,7 @@ local function buildWallet()
 	local rows = {
 		{ "W / S", "Throttle  ·  brake / reverse" },
 		{ "A / D", "Steer" },
-		{ "F", "Start the car · get out / get in" },
+		{ "F", "Get out / get in" },
 		{ "SHIFT + F", "Scissor doors up / down (when parked)" },
 		{ "Q / E", "Shift down / up (manual)" },
 		{ "L SHIFT", "Clutch" },

@@ -62,12 +62,6 @@ return function(R, page, PHONE)
 	R.driving = true
 	speed(0, "N", 0.1, 2)
 	page("parked")
-	-- the engine is off
-	UI.startPrompt(true)
-	speed(0, "N", 0, 1)
-	page("start")
-	UI.startPrompt(false)
-	speed(0, "N", 0.1, 1)
 	-- driving
 	speed(72, "4", 0.52 * 9 / 7.6, 2)
 	page("driving")

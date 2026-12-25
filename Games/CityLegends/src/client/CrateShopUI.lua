@@ -4,7 +4,8 @@
 	  * a card per crate: its chances with "?" cars, the pity line, OPEN 1, OPEN 5, ODDS (OddsPage)
 	  * the server rolls and saves first; CrateOpening only shows it. What was opened but never seen (a lost connection)
 	    is shown first the next time this opens
-	  * the Skyfreight card is made only when the server says so (state.sky). It is switched off: SkyfreightRules
+	  * the Skyfreight card (Robux) is made only when the server says so (state.sky: also what can still come out for this
+	    player). Its price is Roblox's own (ShopItems), and it asks once more before Roblox's buy window
 	Also here, from the start of the game: the word when a car is picked up, and when cars wait at the airport.
 ]]
 
@@ -22,12 +23,14 @@ local CrateOpening = require(script.Parent:WaitForChild("CrateOpening"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local OddsPage = require(script.Parent:WaitForChild("OddsPage"))
+local ShopItems = require(script.Parent:WaitForChild("ShopItems"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local new, tween = UI.kit.new, UI.kit.tween
 local CrateShopUI = {}
 
 local SKY = "Skyfreight"
+local SKY_ITEM = ShopItems.of("skyfreight") -- (nil: not on sale)
 local player = Players.LocalPlayer
 local win = nil
 local state = nil
@@ -55,7 +58,7 @@ end
 
 local function crates()
 	local list = { "Basic", "Premium" }
-	if state.sky then
+	if state.sky and SKY_ITEM then
 		table.insert(list, SKY)
 	end
 	return list
@@ -158,6 +161,16 @@ end
 
 -- Skyfreight: the question before Robux is spent. Its chances are on the card behind it
 local function askSky()
+	local price = ShopItems.known(SKY_ITEM)
+	if not price then
+		return
+	end
+	local words = "crate.skyAsk2"
+	for _, full in pairs(state.sky.full) do
+		if full then
+			words = "crate.skyAskFull"
+		end
+	end
 	local v = win.v
 	local layer = new("Frame", { BackgroundColor3 = K.INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Active = true, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = win.frame })
 	local cw, ch = v.bw * 5.4, v.bh * 3.6
@@ -166,8 +179,8 @@ local function askSky()
 	f.Position = UDim2.fromScale(0.5, 0.5)
 	Pack.hop(f)
 	local center = Enum.TextXAlignment.Center
-	K.text(f, S.get("crate.skyAsk", state.sky.robux), v.fn, v.p, v.p, cw - 2 * v.p, v.fn * 1.5, { FontFace = K.HEAVY, TextXAlignment = center })
-	K.text(f, S.get("crate.skyAsk2"), v.fs, v.p, v.p + v.fn * 1.6, cw - 2 * v.p, v.fs * 2.8, { FontFace = K.MEDIUM, TextColor3 = K.GREY, TextXAlignment = center })
+	K.text(f, S.get("crate.skyAsk", K.comma(price)), v.fn, v.p, v.p, cw - 2 * v.p, v.fn * 1.5, { FontFace = K.HEAVY, TextXAlignment = center })
+	K.text(f, S.get(words), v.fs, v.p, v.p + v.fn * 1.6, cw - 2 * v.p, v.fs * 2.8, { FontFace = K.MEDIUM, TextColor3 = K.GREY, TextXAlignment = center })
 	local function away()
 		win.back = nil
 		layer:Destroy()
@@ -178,18 +191,18 @@ local function askSky()
 	end
 	local bw = (cw - 2 * v.p - v.g) / 2
 	K.button(f, v.p, ch - v.p - v.bh, bw, v.bh, v, "plain", S.get("common.cancel"), "", away)
-	K.button(f, v.p + bw + v.g, ch - v.p - v.bh, bw, v.bh, v, "gold", S.get("common.buy"), "R$ " .. state.sky.robux, function()
+	K.button(f, v.p + bw + v.g, ch - v.p - v.bh, bw, v.bh, v, "gold", S.get("common.buy"), ShopItems.ROBUX .. " " .. K.comma(price), function()
 		away()
-		MarketplaceService:PromptProductPurchase(player, state.sky.product)
+		ShopItems.buy(SKY_ITEM, "crates")
 	end)
 end
 
 MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, product, bought)
-	if not (bought and win and win.alive and state.sky and state.sky.product == product) then
+	if not (bought and win and win.alive and SKY_ITEM and SKY_ITEM.id == product) then
 		return
 	end
-	-- (the receipt gives the crate a moment later)
-	for _ = 1, 10 do
+	-- (the receipt gives the crate a moment later, once it is saved)
+	for _ = 1, 25 do
 		task.wait(1)
 		local r = ask("state")
 		if r and r.ok and r.unseen and win.alive then
@@ -242,6 +255,7 @@ end
 local function crateCard(body, crate, x, w, h, shine)
 	local v = win.v
 	local rule = ruleOf(crate)
+	local odds = CrateLogic.now(rule, state.pity[crate] or {})
 	local f = K.card(body, x, 0, w, h, v, false, if crate == "Basic" then "grey" else "gold")
 	local iw = w - 2 * v.p
 	local names = {}
@@ -265,7 +279,7 @@ local function crateCard(body, crate, x, w, h, shine)
 			build()
 			return true
 		end
-		OddsPage.show(win, crate, crates(), state.pity, build)
+		OddsPage.show(win, crate, crates(), state, build)
 	end)
 	-- the container: as big as the room allows, its foot behind the strip, clear of the button in the corner. A phone has the
 	-- line about the crate at its left, in two lines when it must; a big screen and a narrow card have it over the container
@@ -290,12 +304,17 @@ local function crateCard(body, crate, x, w, h, shine)
 	local gap = v.g * 0.6
 	local tw = (iw - gap * (#names - 1)) / #names
 	for i, name in ipairs(names) do
-		K.oddsTile(f, v.p + (i - 1) * (tw + gap), ty, tw, th, v, name, rule.odds[name], #names > 4)
+		K.oddsTile(f, v.p + (i - 1) * (tw + gap), ty, tw, th, v, name, odds[name] or 0, #names > 4)
 	end
 	sureLine(f, crate, v.p, sy, iw)
 
 	if crate == SKY then
-		K.button(f, v.p, by, iw, v.bh, v, "gold", S.get("crate.open1"), "R$ " .. state.sky.robux, askSky)
+		local buy = K.button(f, v.p, by, iw, v.bh, v, "off", S.get("crate.open1"), "...", askSky)
+		ShopItems.price(SKY_ITEM, function(price)
+			if buy.b.Parent then
+				buy.set(if price then "gold" else "off", nil, if price then ShopItems.ROBUX .. " " .. K.comma(price) else "...")
+			end
+		end)
 		return
 	end
 	local cash = UI.getCash()

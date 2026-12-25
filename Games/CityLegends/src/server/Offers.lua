@@ -28,7 +28,7 @@ local Track = require(script.Parent:WaitForChild("Track")) :: any
 local Offers = {}
 
 local MAX_CLOSED = 2 -- the card never comes back after it was closed this many times
-local WHERE = { store = true, card = true, paylink = true, wheel = true, gift = true, short = true }
+local WHERE = { store = true, card = true, paylink = true, wheel = true, gift = true, short = true, crates = true }
 
 local items: { [string]: boolean } = {} -- the ones that count for the "!"
 local known: { [string]: boolean } = {} -- everything we sell
@@ -50,6 +50,7 @@ for _, p in Shop.Cash do
 end
 sold(Shop.Boost.key, Shop.Boost.id)
 sold("spin", Config.Products.Spin)
+sold("skyfreight", require(ReplicatedStorage.Shared:WaitForChild("SkyfreightRules")).ProductId)
 for pass, id in Shop.Gifts do
 	sold("gift_" .. string.lower(pass), id)
 end

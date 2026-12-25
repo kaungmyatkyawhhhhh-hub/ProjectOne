@@ -1,17 +1,16 @@
 --[[
-	SkyfreightRules (24 Dec 2026): the Robux crate, prepared and SWITCHED OFF. Numbers: vault "2026-11-17 Car economy and
-	Skyfreight crate design" (owner, 17 Nov).
-	Nothing here can be bought: there is no product. While Enabled is false (or ProductId is missing) the server never
-	tells a client about it, so its card is not there at all.
-	To switch it on (only with the owner's own yes): make the product, put its id here, give the crate in
-	server/Store.lua's ProcessReceipt (the only one), then Enabled = true. Where paid random items are not allowed it
-	stays hidden by itself (server/Crates.lua asks PolicyService).
+	SkyfreightRules (24 Dec 2026): the Robux crate. Numbers: vault "2026-11-17 Car economy and Skyfreight crate design" (owner,
+	17 Nov). On sale since 25 Dec (owner: "Yes i allow crate for robux"). The price is the product's own, on Roblox.
+	  * NoDoubles: inside a rarity only cars the player doesn't have (shared/CrateLogic.fresh). Its cars can't be sold
+	    (server/Crates.noSell)
+	  * where paid random items are not allowed it stays hidden by itself (server/Crates asks PolicyService)
+	  * Enabled = false takes it off the screen; a crate that is paid already is still given
 ]]
 
 return {
-	Enabled = false,
-	ProductId = nil,
-	Robux = 399, -- the plan's price; the shop shows the product's real one
+	Enabled = true,
+	ProductId = 0, -- 0: not made on Roblox yet, hidden
+	NoDoubles = true,
 	odds = { Epic = 58, Legendary = 32, Mythic = 7, Hypercar = 3 },
 	pity = { Legendary = 10, Hypercar = 100 },
 }

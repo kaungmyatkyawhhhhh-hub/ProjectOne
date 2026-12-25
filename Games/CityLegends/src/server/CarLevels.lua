@@ -663,6 +663,18 @@ end
 
 -- a free part (a rare reward). Comes fully paid, so it fits any car with no fee. `rarity`: that
 -- rarity, or picked by Config.CarParts.Drops.Rarity. Returns its id
+-- the parts of a rarity a prize can give
+function CarLevels.partPool(rarity: string?): { string }
+	local pool = {}
+	for id, def in PartData.Parts do
+		if def.rarity == rarity and not def.engine then
+			table.insert(pool, id)
+		end
+	end
+	table.sort(pool)
+	return pool
+end
+
 function CarLevels.givePart(player: Player, rarity: string?): string?
 	local profile = PlayerData.get(player)
 	if not profile then
@@ -684,16 +696,10 @@ function CarLevels.givePart(player: Player, rarity: string?): string?
 			end
 		end
 	end
-	local pool = {}
-	for id, def in PartData.Parts do
-		if def.rarity == pick and not def.engine then
-			table.insert(pool, id)
-		end
-	end
+	local pool = CarLevels.partPool(pick)
 	if #pool == 0 then
 		return nil
 	end
-	table.sort(pool)
 	local id = pool[math.random(#pool)]
 	putSpare(bagOf(profile), id, Config.CarParts.CashMax)
 	if progress then

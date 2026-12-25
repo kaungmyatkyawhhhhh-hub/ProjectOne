@@ -805,18 +805,55 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		reelsArea.Visible = false
 		Pack.paint(oddsBtn, "pick")
 		local pad, head = q(24, 10), q(52, 27)
-		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.WHITE, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(1, -2 * pad, 0, q(38, 20)) })
+		line(op, "THE ODDS  ·  " .. (if n > 1 then "each of the 3 reels" else "the reel"), q(26, 14), Pack.WHITE, { Position = UDim2.fromOffset(pad, q(10, 5)), Size = UDim2.new(0.6, -2 * pad, 0, q(38, 20)) })
+		local function words(o: any): string
+			return if o.car then "A free car (or " .. UI.formatCash(o.carCash or 0) .. ")" elseif o.flex then "A Gems Museum jewel (or " .. UI.formatCash(o.flexCash or 0) .. ")" elseif o.part then "A free " .. tostring(o.part) .. " part" elseif o.spin then "One more spin" else UI.formatCash(o.cash)
+		end
+		local rows = new("Frame", { Name = "Rows", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 9, Parent = op })
+		-- DETAILS: every car, jewel and part it can be, with the chance of each (Roblox's rule for paid random items)
+		local details: any = nil
+		local more, moreWord = press("dark", "DETAILS", q(24, 13), { Name = "Details", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(10, 5), 0, q(6, 3)), Size = UDim2.fromOffset(q(190, 104), q(46, 30)), ZIndex = 10, Parent = op })
+		more.Activated:Connect(function()
+			if details then
+				details:Destroy()
+				details = nil
+				rows.Visible, moreWord.Text = true, "DETAILS"
+				return
+			end
+			local got = invoke("names", id)
+			if details or not op.Parent or type(got) ~= "table" or not got.names then
+				return
+			end
+			rows.Visible, moreWord.Text = false, "BACK"
+			local full = bodyW - leftW - inset
+			details = new("ScrollingFrame", { Name = "All", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, head), Size = UDim2.fromOffset(full, colH - head - q(8, 4)), CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = q(8, 4), ScrollBarImageColor3 = Pack.SCROLL, ZIndex = 9, Parent = op })
+			local y, cols, hh, lh = 0, 3, q(40, 22), q(32, 18)
+			local cw = (full - 2 * pad) / cols
+			for k, o in w.odds do
+				local names = got.names[k] or {}
+				if #names > 0 then
+					line(details, words(o), q(24, 13), Pack.GOLD, { Position = UDim2.fromOffset(pad, y), Size = UDim2.fromOffset(cw * 2, hh), ZIndex = 9 })
+					line(details, string.format("%.5g%% each", o.percent / #names), q(24, 13), Pack.WHITE, { TextXAlignment = RIGHT, Position = UDim2.fromOffset(pad + cw * 2, y), Size = UDim2.fromOffset(cw - q(12, 6), hh), ZIndex = 9 })
+					for i, name in names do
+						line(details, name, q(20, 11.5), GREY, { Position = UDim2.fromOffset(pad + ((i - 1) % cols) * cw, y + hh + ((i - 1) // cols) * lh), Size = UDim2.fromOffset(cw - q(12, 6), lh), ZIndex = 9 })
+					end
+					y += hh + math.ceil(#names / cols) * lh + q(14, 7)
+				end
+			end
+			line(details, "Chances are rounded, so they may not add up to exactly 100%", q(20, 11.5), GREY, { Position = UDim2.fromOffset(pad, y), Size = UDim2.fromOffset(full - 2 * pad, lh), ZIndex = 9 })
+			details.CanvasSize = UDim2.fromOffset(0, (y + lh + q(10, 5)) * screenK)
+		end)
 		local per = math.ceil(#w.odds / 2)
 		local lineH = math.min(q(52, 28), (colH - head - q(12, 6)) / per)
 		for k, o in w.odds do
-			local prize = if o.car then "A free car (or " .. UI.formatCash(o.carCash or 0) .. ")" elseif o.flex then "A Gems Museum jewel (or " .. UI.formatCash(o.flexCash or 0) .. ")" elseif o.part then "A free " .. tostring(o.part) .. " part" elseif o.spin then "One more spin" else UI.formatCash(o.cash)
+			local prize = words(o)
 			local col, at = (k - 1) // per, (k - 1) % per
 			local pw = q(90, 38)
 			-- (the second column holds the long names: jewel, part, car)
 			local from, share = if col == 0 then 0 else 0.38, if col == 0 then 0.38 else 0.62
 			local rarity = if o.part then MarketKit.RARITY[o.part] else nil
-			line(op, prize, q(23, 12.5), if o == best then Pack.GOLD elseif rarity then rarity[2] else GREY, { Position = UDim2.new(from, pad, 0, head + at * lineH), Size = UDim2.new(share, -2 * pad - pw, 0, lineH) })
-			line(op, tostring(o.percent) .. "%", q(23, 12.5), Pack.WHITE, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(from + share, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
+			line(rows, prize, q(23, 12.5), if o == best then Pack.GOLD elseif rarity then rarity[2] else GREY, { Position = UDim2.new(from, pad, 0, head + at * lineH), Size = UDim2.new(share, -2 * pad - pw, 0, lineH) })
+			line(rows, string.format("%.5g%%", o.percent), q(23, 12.5), Pack.WHITE, { TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(from + share, -pad, 0, head + at * lineH), Size = UDim2.fromOffset(pw, lineH) })
 		end
 	end
 	oddsBtn.Activated:Connect(toggleOdds)

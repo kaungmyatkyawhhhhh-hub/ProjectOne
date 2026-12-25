@@ -72,6 +72,11 @@ function MarketKit.money(n)
 	return UI.formatCash(n)
 end
 
+-- a price in Robux: "1,699"
+function MarketKit.comma(n)
+	return string.sub(UI.formatCash(n), 2)
+end
+
 -- "$3.75M" where the long number doesn't fit
 function MarketKit.short(n)
 	if n < 1000000 then
