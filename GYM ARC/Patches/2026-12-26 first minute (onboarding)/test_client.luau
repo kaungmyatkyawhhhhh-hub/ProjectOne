@@ -28,11 +28,12 @@ local function run(opts)
 	local function mod(name, t) return { __mod = t, __name = name } end
 	local First = { Met = { Event = met }, Lift = function() w.lift = true w.grow = nil end, LiftAway = function() w.lift = false w.grow = nil end,
 		Grow = function(f) if opts.growFails and opts.growFails > 0 then opts.growFails -= 1 error("planted") end w.lift = false w.grow = f end,
-		Count = function(k) w.count = k end, Fill = function() end, Good = function() end, Hold = function() end, Race = function() end, Shout = function(t) w.shout = t end,
+		Count = function(k) w.count = k end, Fill = function() end, Good = function() end, Hold = function() end, Race = function() end, Purse = function(k) w.purse = k return if k then "purse" else nil end, Shout = function(t) w.shout = t end,
 		Card = function(c) w.card = c end, Clear = function() w.lift, w.grow, w.card = false, nil, nil end }
 	local Remotes = { PlayerAction = { FireServer = function() end }, BossBanner = { OnClientEvent = banner }, FirstMinute = { FireServer = function(_, e) table.insert(w.said, e) end } }
 	function Remotes:WaitForChild(k) return Remotes[k] end
 	local Shared = { FirstLift = mod("FirstLift", { Landed = { Event = landed }, Say = function() end }),
+		LiftView = mod("LiftView", { On = function() return true end, Enter = function() end, Before = function() end, Beside = function() end }),
 		FirstRace = mod("FirstRace", { Watch = function() end, Stop = function() w.raceOn = false end, Bench = function() return nil end, Start = function() w.raceOn = not opts.noBench return w.raceOn end }),
 		VFX = { FirstMinuteFX = mod("FX", { Warm = function() end, Clear = function() end, Rep = function() end, NedLoses = function(_, _, o) w.ned = o task.delay(0.1, o.done) return true end }),
 			GrowthFX = mod("G", { Play = function(h) h.onGrow() end, WaitDone = function() task.wait(0.1) end }) },
@@ -68,7 +69,7 @@ function tests.nedOff() local w = run() w.off() w.step("Ned") task.wait(0.5) eq(
 function tests.race() local w = run() w.step("Race") task.wait(0.1) eq("race on, taps alive", w.raceOn and w.lift and not w.dead(), true) end
 function tests.raceNoBench() local w = run({ noBench = true }) w.step("Race") task.wait(0.1) eq("says noBench", w.said[#w.said], "noBench") w.off() w.step("Walk") task.wait(0.1) eq("walk: the arrow shows", w.arrow(), true) end
 function tests.coins() local w = run() w.step("Race") task.wait(0.1) w.banner.fire("NedRace", { coins = 1000, total = 1050 }) w.step("Coins") task.wait(0.2) eq("YOU WIN waits for the bar", w.shout, nil)
-	w.landed.fire(8) task.wait(0.5) eq("then it comes", w.shout, "YOU WIN!") eq("only coins really paid", w.ned and w.ned.coins, 1000) eq("into the counter", w.ned and w.ned.counter, "pill") eq("counted", w.said[#w.said], "counted") end
+	w.landed.fire(8) task.wait(0.5) eq("then it comes", w.shout, "YOU WIN!") eq("only coins really paid", w.ned and w.ned.coins, 1000) eq("into the counter", w.ned and w.ned.counter, "purse") eq("counted up to the total", w.purse, 1050) eq("counted", w.said[#w.said], "counted") end
 function tests.coinsF() local w = run() w.off() w.step("Coins") task.wait(2.4) eq("beaten with F: no second win", w.shout, nil) eq("and on it goes", w.said[#w.said], "counted") end
 function tests.shop() local w = run() w.step("Shop") task.wait(0.2) eq("card", w.card ~= nil, true) eq("a tap too many is no rep", w.dead(), true) task.wait(3.1) eq("then taps live again", w.dead(), false)
 	w.step(nil) w.p:SetAttribute("FirstMinute", nil) task.wait(0.1) eq("over: card gone, taps alive", w.card == nil and not w.dead(), true) end

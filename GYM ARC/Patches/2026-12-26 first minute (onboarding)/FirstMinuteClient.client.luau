@@ -18,6 +18,7 @@ local Bars = require(Shared.Config.Bars)
 local Config = require(Shared.Config.FirstMinute)
 local Machines = require(Shared.Config.Machines)
 local UIBus = require(Shared.UI.UIBus)
+local LiftView = require(Shared.LiftView)
 
 local win = nil -- what money's server says at the win in the race: { coins = really paid, total }. Nil when Ned was beaten with F: the old card shows then
 local turn = 0 -- goes up with every step: a scene that is still waiting sees that it is over
@@ -52,6 +53,31 @@ local function landed()
 end
 local function sleep(seconds: number, mine: number): boolean task.wait(seconds) return turn == mine end
 
+-- the bench picture (26 Dec, seen in Play): the menu's camera is still busy when the child lies down, so MachineClient's turn to the bench never came
+-- and the first reps were seen from far away
+local function near(mine: number)
+	local t0, free = os.clock(), nil
+	while turn == mine and onMachine() and not LiftView.On() and os.clock() - t0 < 6 do
+		local bench = myBench()
+		if bench and workspace.CurrentCamera.CameraType == Enum.CameraType.Custom then
+			free = free or os.clock()
+			if os.clock() - free > 0.3 then
+				LiftView.Enter(bench, "BenchPress", player.Character)
+				LiftView.Before(13, 18)
+			end
+		end
+		task.wait()
+	end
+end
+-- between the two of you: on a phone Ned's bench is outside the picture. `at` = where he is
+local function both(at: Vector3)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local size = workspace.CurrentCamera.ViewportSize
+	local far = ((at - root.Position) * Vector3.new(1, 0, 1)).Magnitude
+	LiftView.Beside(at, 0.45, math.min(2 + (0.55 * far + 1) / (0.66 * size.X / math.max(size.Y, 1)), 12))
+end
+
 -- Ned beside his bench: points at you and laughs. A copy only you see (the race makes its own afterwards)
 local function nedLaughs(bench: Model, mine: number)
 	local npcs = workspace:FindFirstChild("NPCs")
@@ -73,6 +99,7 @@ local function nedLaughs(bench: Model, mine: number)
 	local exit = (at:GetPivot() * CFrame.new(require(Shared.Config.Poses).BenchPress.exit)).Position + Vector3.new(0, hip.HipHeight + root.Size.Y / 2, 0)
 	ned:PivotTo(CFrame.lookAt(exit, Vector3.new(head.Position.X, exit.Y, head.Position.Z)))
 	ned.Name, ned.Parent = "FirstMinuteNedLaughs", workspace
+	both(exit)
 	local t0 = os.clock()
 	local function turnJoint(part: string, joint: string, cf: CFrame)
 		local p = ned:FindFirstChild(part)
@@ -105,6 +132,7 @@ function play.Bench()
 	pause(false)
 	First.Fill(math.min(reps() / Config.Reps, 1))
 	liftButton()
+	near(turn)
 end
 function play.Ready(mine)
 	pause(true)
@@ -140,6 +168,8 @@ function play.Ned(mine)
 	pause(true)
 	First.LiftAway()
 	if turn ~= mine or not sleep(0.4, mine) then return end
+	near(mine)
+	if turn ~= mine then return end
 	nedLaughs(bench :: Model, mine)
 	if turn == mine then say("shown") end
 end
@@ -150,6 +180,8 @@ function play.Race()
 		if bench then say("noBench") end -- (not on a bench: the server sees that by itself)
 		return
 	end
+	local ned = workspace:FindFirstChild("FirstRaceNed")
+	if ned then both(ned:GetPivot().Position) end
 	First.Hold(0.4)
 	pause(false)
 	liftButton()
@@ -164,16 +196,26 @@ function play.Coins(mine)
 	First.LiftAway()
 	landed()
 	if turn ~= mine then return end
+	First.Race(nil)
 	if player:GetAttribute("OnMachine") == true then First.Shout("YOU WIN!", 1.8) end -- (with F the old win card says it)
+	local total = win ~= nil and tonumber(win.total or win.coins) or 0
+	local purse = if win ~= nil and onMachine() then First.Purse(0) else nil -- (standing, the game's own counter is there)
+	local function landing(i: number, of: number)
+		if purse and onMachine() then First.Purse(math.floor(total * math.clamp(i / math.max(of, 1), 0, 1) + 0.5)) end
+		if UIBus.CoinCount then UIBus.CoinCount(i, of) end
+	end
 	local npcs = workspace:FindFirstChild("NPCs")
 	local ned = workspace:FindFirstChild("FirstRaceNed") or (npcs and npcs:FindFirstChild("NoodleNed"))
 	task.wait(0.2) -- (the counter comes up at 0 first; the win's message is here by now too)
 	if turn ~= mine then return end
-	local shown = win ~= nil and FX.NedLoses(player.Character, ned, { coins = win.coins, counter = UIBus.CoinPill, onCoin = UIBus.CoinCount, done = function() if turn == mine then say("counted") end end })
+	local shown = win ~= nil and FX.NedLoses(player.Character, ned, { coins = win.coins, counter = purse or UIBus.CoinPill, onCoin = landing, done = function() if turn == mine then landing(1, 1) say("counted") end end })
+	if not shown then landing(1, 1) end
 	if not shown and sleep(1.8, mine) then say("counted") end
 end
 function play.Shop(mine)
 	local bar = Bars.List[1]
+	LiftView.Beside(nil) -- (back to you: the card stands on the right)
+	if onMachine() then First.Purse(tonumber(ClientData.Get().coins) or 0) end
 	pause(onMachine()) -- still tapping from the race: for a moment a tap beside the card is no rep. After it, two reps close the card
 	First.Card({ name = "Power Bar", art = "barbell", price = bar.price, buy = function(): boolean
 		say("buy")
@@ -186,8 +228,10 @@ function play.Shop(mine)
 	end })
 	if sleep(3, mine) then pause(false) end
 end
-function play.Done()
+function play.Done(mine)
 	pause(false)
+	player:SetAttribute("FirstMinuteAfter", true) -- (the NEW banner waits: the old lift screen comes up now, with its own tip)
+	task.delay(8, function() if turn == mine then player:SetAttribute("FirstMinuteAfter", nil) end end)
 	FirstRace.Stop()
 	First.Card(nil)
 	First.Clear()
@@ -215,6 +259,14 @@ ReplicatedStorage.Remotes:WaitForChild("BossBanner").OnClientEvent:Connect(funct
 First.Met.Event:Connect(function(id) say("met", id) end)
 player:GetAttributeChangedSignal("FirstMinuteGlow"):Connect(function() First.Good(player:GetAttribute("FirstMinuteGlow") == true) end)
 player:GetAttributeChangedSignal("OnMachine"):Connect(liftButton)
+player:GetAttributeChangedSignal("OnMachine"):Connect(function()
+	if not onMachine() then -- (standing: the game's own counter is back, and its texts are at the top)
+		First.Purse(nil)
+		First.Count(nil)
+		return
+	end
+	if player:GetAttribute("FirstMinute") == true then near(turn) end -- (the server lays the child down after the Bench scene began)
+end)
 player:GetAttributeChangedSignal("FirstReps"):Connect(function()
 	if step() == "Bench" then First.Fill(math.min(reps() / Config.Reps, 1)) end
 end)

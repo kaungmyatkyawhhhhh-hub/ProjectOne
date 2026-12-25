@@ -186,7 +186,8 @@ local function still3D(view: ViewportFrame, from: Model, turn: number): boolean
 	for name, joint in pairs(LIMBS) do
 		local part = copy:FindFirstChild(name)
 		local motor = part and joint ~= "" and part:FindFirstChild(joint)
-		if motor and motor:IsA("Motor6D") then to[part] = motor.C0 * motor.C1:Inverse() end
+		if motor and motor:IsA("Motor6D") then to[part] = motor.C0 * motor.C1:Inverse()
+		elseif motor and motor:IsA("AnimationConstraint") and motor.Attachment0 and motor.Attachment1 then to[part] = motor.Attachment0.CFrame * motor.Attachment1.CFrame:Inverse() end -- (26 Dec: Roblox's new joints, all of ours)
 	end
 	if not to[head] then return fail() end
 	-- what is fixed to them (hair, muscle shapes) keeps its place on them
@@ -195,11 +196,13 @@ local function still3D(view: ViewportFrame, from: Model, turn: number): boolean
 	local list = copy:GetDescendants()
 	for _ = 1, 2 do -- (twice: a piece can hang on a piece)
 		for _, d in ipairs(list) do
-			if (d:IsA("JointInstance") and not d:IsA("Motor6D")) or d:IsA("WeldConstraint") then
-				local a, b = d.Part0, d.Part1
+			local rigid = d:IsA("RigidConstraint") -- (hair and hats hang on these now)
+			if rigid or (d:IsA("JointInstance") and not d:IsA("Motor6D")) or d:IsA("WeldConstraint") then
+				local a, b
+				if rigid then a, b = d.Attachment0 and d.Attachment0.Parent, d.Attachment1 and d.Attachment1.Parent else a, b = d.Part0, d.Part1 end
 				if a and b and (to[a] == nil) ~= (to[b] == nil) then
 					local host, piece = if to[a] then a else b, if to[a] then b else a
-					if piece.Parent ~= copy or not piece:FindFirstChildOfClass("Motor6D") then to[piece] = to[host] * host.CFrame:ToObjectSpace(piece.CFrame) end
+					if piece.Parent ~= copy or not (piece:FindFirstChildOfClass("Motor6D") or piece:FindFirstChildOfClass("AnimationConstraint")) then to[piece] = to[host] * host.CFrame:ToObjectSpace(piece.CFrame) end
 				end
 			end
 		end
@@ -337,6 +340,29 @@ local function race()
 	plate2("Ned", w - h, GREEN, 16) -- (they look at each other)
 	setRace = function(share: number) go(mine, 0.18, { Size = UDim2.fromScale(share, 1) }, Enum.EasingStyle.Back) end
 end
+-- your coins (26 Dec): the game's own counter is away while you lie on a machine, so the flying coins land on this one. Under YOU WIN!, at the top beside the card
+local setPurse = nil
+local function purse()
+	if parts.purse then parts.purse:Destroy() parts.purse = nil end
+	setPurse = nil
+	if not state.purse then return end
+	local k, format = box.k, require(script.Parent.Parent.Kit).Format
+	local w, h = 168 * k, 46 * k
+	local holder = Glow.New("Frame", { Name = "Purse", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(box.wide / 2, if state.card then 8 else 94 * k), Size = UDim2.fromOffset(w, h), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromHex("#0A0C12") }, root)
+	parts.purse = holder
+	Glow.New("Frame", { Name = "Rim", Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromHex("#FFB21E") }, holder)
+	Glow.New("Frame", { Name = "Room", Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromHex("#1B1E27") }, holder)
+	M.Icon(holder, "coins", 10 * k, 6 * k, 34 * k, { Name = "Coin" })
+	local amount = M.Text(holder, format(state.purse), 28 * k, 48 * k, 10 * k, w - 58 * k, GOLD, nil, { Name = "Amount" })
+	grown(holder)
+	local scale = Glow.New("UIScale", { Name = "Pop" }, holder)
+	setPurse = function(n: number)
+		amount.Text = format(n)
+		if still() then return end
+		scale.Scale = 1.14
+		go(scale, 0.12, { Scale = 1 })
+	end
+end
 -- one thing to buy: its picture, its price in coins, one BUY button. buy() says if it worked: true = the card goes, false = BUY can be tapped again
 local function card()
 	if parts.card then parts.card:Destroy() parts.card = nil end
@@ -380,7 +406,7 @@ draw = function()
 	screenKey, box, parts = key, place(s), {}
 	root = Glow.Root(gui, s, "Stage")
 	root.Size = UDim2.fromOffset(box.wide, box.high)
-	button() number() bar() race() card()
+	button() number() bar() race() card() purse()
 end
 
 ------------------------------------------------------------------------ for the other scripts
@@ -452,10 +478,20 @@ function First.Card(what: { name: string, art: string, price: number, buy: () ->
 	state.card = if what then { name = what.name, art = what.art, price = require(script.Parent.Parent.Kit).Format(what.price), buy = what.buy, busy = false } else nil
 	state.deaf = math.max(state.deaf, os.clock() + (if what then 0.4 else 0))
 	card()
+	purse()
 	if what and parts.card and not still() then
 		local scale = Glow.New("UIScale", { Name = "Pop", Scale = 0.5 }, parts.card)
 		go(scale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
 	end
+end
+-- the coins you have: a number shows it or counts on, nil = away. Gives the plate the coins fly to
+function First.Purse(n: number?): GuiObject?
+	if not stage() then return nil end
+	draw()
+	local was = state.purse
+	state.purse = n
+	if n == nil or was == nil or not setPurse then purse() else setPurse(n) end
+	return parts.purse
 end
 -- YOU WIN! and the like, big, for a moment
 function First.Shout(text: string, seconds: number?)
@@ -532,7 +568,7 @@ end
 -- walked off for good, or the first minute is over
 function First.Clear()
 	state.good = false
-	state.count, state.share, state.touched, state.deaf, state.race, state.card = nil, nil, false, 0, nil, nil
+	state.count, state.share, state.touched, state.deaf, state.race, state.card, state.purse = nil, nil, false, 0, nil, nil, nil
 	First.LiftAway()
 	noHeads()
 	if root then root:Destroy() end

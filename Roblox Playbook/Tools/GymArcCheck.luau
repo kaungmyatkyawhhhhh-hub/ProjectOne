@@ -35,6 +35,7 @@ Check.Known = {
 	{ "BACKUP", "", "old backup folders in ServerStorage" },
 	{ "OVERLAP", "LiftSoul.Screen.TopShade", "a dark shade behind the weight, meant to lie under things" },
 	{ "SPILL", "LiftSoul.Screen.TopShade", "the same shade" },
+	{ "CENTRE", "LiftSoul.Screen.TopShade", "the same shade: its soft lower edge" },
 	{ "OVERLAP", "LiftSoul.Screen  overlaps", "the empty frame round the whole lift screen" },
 	{ "OVERLAP", "overlaps LiftSoul.Screen by", "the same frame" },
 	{ "SPILL", "over LiftSoul.Screen (", "the same frame" },
@@ -42,9 +43,7 @@ Check.Known = {
 	{ "CENTRE", "LiftSoul.Screen  covers", "the empty frame round the whole lift screen" },
 	{ "CENTRE", "LiftSoul.Screen.LeftSide", "9 px of a text box, no letters there" },
 	{ "OVERLAP", "CalmBar.Boosts|TopTiles.Row by 6%", "a glow without a picture (explained on 26 Dec)" },
-	{ "OVERLAP", "MachineKey.Holder|GoToEdge.Arrow", "live v5026: the GO arrow can lie on the E key of a machine beside you (same follow-up)" },
 	{ "PROMPT", "TrainerPrompt|key E (want F", "live v5026: before the desk opens, its locked prompt can show E instead of F (follow-up of 26 Dec)" },
-	{ "CENTRE", "GoToEdge.Arrow", "live v5026: the small GO arrow stays on while you lift (follow-up of 26 Dec)" },
 }
 
 ------------------------------------------------------------------------ the sheet (pure, tested offline)
@@ -311,6 +310,7 @@ function Check.ServerMain(holder)
 
 	-- between blocks: windows shut, off the machine, own camera, every attribute this runner uses cleared
 	local function reset(last: boolean?)
+		if player:GetAttribute("FirstMinute") and not last then return end -- (the new start: it lies on the bench already, a reset would take it off)
 		for _, name in ipairs({ "TestUIBus", "TestOpenPanel", "TestPhoneSize", "TestStoryBeat" }) do set(name, nil) end
 		if player:GetAttribute("OnMachine") then
 			set("TestEnterNear", nil)
@@ -428,7 +428,61 @@ function Check.ServerMain(holder)
 		b.want(player.Character ~= nil and root() ~= nil, "no character after PLAY")
 		b.note("in the gym " .. math.floor(workspace.DistributedGameTime) .. " s after Play started")
 	end })
+	-- the new first minute (26 Dec). Workspace.TestStart = "new" before Play: played to its end with the real LIFT / GROW! code. Else: nothing of it may show
+	table.insert(B, { "newstart", 110, true, function(b)
+		if not ReplicatedStorage.Shared:FindFirstChild("FirstMinuteFlow") then return b.skip("not in this version") end
+		local o = data().onboarding
+		local f = must(ask(4, "first"))
+		if o.start ~= "new" then
+			b.want(not f.on and not f.step and not f.button and not f.card, string.format("the old start, but the new first minute runs: step %s, button %s, card %s", tostring(f.step), tostring(f.button), tostring(f.card)))
+			return b.note("old start: nothing of the new first minute is there")
+		end
+		if reps() > 0 or data().growthSpurts > 0 then return b.skip("not a new player any more: needs a new Play") end
+		must(ask(4, "firstWatch"))
+		local t0 = os.clock()
+		local function on(step: string?, limit: number): boolean
+			b.at = step or "the end"
+			return b.want(waitFor(limit, function() return player:GetAttribute("FirstStep") == step end), string.format("%s: not there after %d s, it is at %s", step or "the end", limit, tostring(player:GetAttribute("FirstStep")))) == true
+		end
+		local function button(name: string, limit: number)
+			local got
+			b.want(waitFor(limit, function() got = ask(3, "first") return got and got.button == name end), string.format("%s: the button is %s after %d s | want %s", b.at, tostring(got and got.button), limit, name))
+		end
+		local function tapOn(step: string, limit: number)
+			waitFor(limit, function() ask(3, "firstTap") task.wait(0.3) return player:GetAttribute("FirstStep") ~= step end)
+		end
+		if not on("Bench", 6) then return end
+		b.want(waitFor(6, function() return player:GetAttribute("OnMachine") == true end), "not on the bench 6 s after PLAY")
+		button("LiftButton", 3)
+		tapOn("Bench", 35)
+		if not on("Ready", 1) then return end
+		b.want(reps() >= 10 and reps() <= 12, "GROW! after " .. reps() .. " reps | want 10")
+		button("Grow", 3)
+		task.wait(0.6)
+		must(ask(3, "firstTap"))
+		b.want(waitFor(20, function() ask(3, "firstTap") return data().growthSpurts == 1 end), "not grown 20 s after GROW!")
+		if not on("Ned", 20) then return end
+		if (tonumber(ReplicatedStorage.Shared.Config.GrowthSpurts:GetAttribute("FirstGrowth")) or 0) > 0 then
+			b.want(waitFor(4, function() return ((ask(3, "first") or {}).size or 0) >= 6 end), "the body after the first growth: size " .. tostring((ask(3, "first") or {}).size) .. " | want 6") -- (only the client knows the size)
+		end
+		if not on("Race", 14) then return end
+		button("LiftButton", 3)
+		tapOn("Race", 35)
+		if not on("Coins", 1) then return end
+		b.want((tonumber(data().stats.beatNed) or 0) >= 1 and (data().coins or 0) >= 1000, "Ned beaten, but coins " .. tostring(data().coins) .. " | want 1000 or more")
+		if not on("Shop", 12) then return end
+		b.want(waitFor(3, function() return (ask(3, "first") or {}).card == true end), "no POWER BAR card")
+		ask(3, "firstSay", "buy")
+		b.want(waitFor(5, function() return (tonumber(data().bar) or 0) >= 1 end), "the POWER BAR is not in the save 5 s after the buy")
+		on(nil, 5)
+		local seen = ask(4, "firstWatch", true) or { bad = { "the watcher did not answer" } }
+		for _, x in ipairs(seen.bad) do b.fail(x) end
+		b.want(player:GetAttribute("FirstMinute") == nil, "it is over, but the player still has FirstMinute")
+		b.want(endTutorial(), "the tutorial does not end after it (step " .. tostring(data().onboarding.tutorialStep) .. ")")
+		b.note(string.format("bench, 10 reps, growth, Ned, coins, POWER BAR, end in %d s; %d looks for Robux and two things to tap", os.clock() - t0, seen.n or 0))
+	end })
 	table.insert(B, { "firstmin", 100, true, function(b)
+		if data().onboarding.start == "new" then return b.skip("the new start: see newstart") end
 		if data().growthSpurts > 0 or reps() > 0 then return b.skip("not a new player any more: needs a new Play") end
 		local t0, step0, last = os.clock(), data().onboarding.tutorialStep or 0, 99
 		for i, s in ipairs(require(ReplicatedStorage.Shared.Config.Onboarding).Steps) do if s.id == "GrowthSpurt1" then last = i end end
@@ -647,7 +701,7 @@ function Check.ServerMain(holder)
 		local name, blockLimit, short, fn = x[1], extra[x[1]] or x[2], x[3], x[4]
 		local wanted = if only then table.find(only, name) ~= nil else (short or mode == "FULL")
 		-- (one block in a new Play: the tutorial has to be over for it)
-		if only and (name == "start" or name == "firstmin") and not wanted then
+		if only and (name == "start" or name == (if data() and data().onboarding.start == "new" then "newstart" else "firstmin")) and not wanted then
 			wanted = player:GetAttribute("DataLoaded") ~= true or data() == nil or (inTutorial() and reps() == 0)
 		end
 		if not wanted then continue end
@@ -827,6 +881,101 @@ function Check.ClientMain(holder)
 	function do_.auto(on: boolean)
 		player:SetAttribute("Pass_AutoLift", true)
 		player:SetAttribute("AutoLiftOn", on)
+		return true
+	end
+	-- the new first minute: what asks for a tap now
+	local function firstNow()
+		local g = gui:FindFirstChild("FirstMinute")
+		local open = g ~= nil and g.Enabled
+		local lift = open and g:FindFirstChild("LiftButton", true) or nil
+		local pill = gui:FindFirstChild("GoalPill")
+		return { on = player:GetAttribute("FirstMinute") == true, size = player:GetAttribute("BodySizeOn"), step = player:GetAttribute("FirstStep"), card = open and g:FindFirstChild("Card", true) ~= nil,
+			button = if lift then "LiftButton" elseif open and g:FindFirstChild("Grow", true) then "Grow" else nil, pill = pill ~= nil and pill.Enabled and #drawn(pill) > 0 }
+	end
+	function do_.first() return firstNow() end
+	function do_.firstTap() require(Shared.UI.IconMenus.First).Tap() return true end
+	function do_.firstSay(what: string) Remotes.FirstMinute:FireServer(what) return true end
+	local function shownAll(x: Instance): boolean
+		while x and x ~= gui do
+			if x:IsA("GuiObject") and not x.Visible or x:IsA("CanvasGroup") and x.GroupTransparency > 0.9 or x:IsA("LayerCollector") and not x.Enabled then return false end
+			x = x.Parent
+		end
+		return x == gui
+	end
+	-- what a child sees on a 16:9 phone, also when this window is wider: 1 = the edge
+	local function across(at: Vector3): number
+		local p = camera.CFrame:PointToObjectSpace(at)
+		return if p.Z > -0.5 then 9 else math.max(math.abs(p.X / (-p.Z * math.tan(math.rad(camera.FieldOfView / 2)) * 16 / 9)), math.abs(p.Y / (-p.Z * math.tan(math.rad(camera.FieldOfView / 2)))))
+	end
+	local function look(step: string, seated: boolean, bad, w)
+		w.on = if seated and camera.CameraType ~= Enum.CameraType.Scriptable then (w.on or os.clock()) else nil
+		if not w.on or os.clock() - w.on < 1.6 then return end -- (the camera's turn after sitting down)
+		local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if not me then return end
+		if step == "Bench" and (camera.CFrame.Position - me.Position).Magnitude > 10 then bad(string.format("Bench: the camera is %d studs away | want at most 10", (camera.CFrame.Position - me.Position).Magnitude)) end
+		for _, m in ipairs(workspace.NPCs:GetChildren()) do
+			local r, h = m:FindFirstChild("HumanoidRootPart"), m:FindFirstChild("Head")
+			if r and h and r.CFrame.UpVector.Y > 0.7 and (r.Position - me.Position).Magnitude < 14 and h.LocalTransparencyModifier < 0.6 and across(h.Position) < 1 then
+				w.near = w.near or {}
+				w.near[m.Name] = (w.near[m.Name] or 0) + 1
+				if w.near[m.Name] == 4 then bad(tostring(step) .. ": " .. m.Name .. " stands in the picture") end
+			end
+		end
+		local ned = workspace:FindFirstChild("FirstMinuteNedLaughs") or workspace:FindFirstChild("FirstRaceNed")
+		if ned and ned:FindFirstChild("Head") and step ~= "Shop" and across(ned.Head.Position) > 0.95 then w.off = (w.off or 0) + 1 if w.off == 6 then bad(step .. ": Ned's face is off a phone's screen") end end
+		if step == "Race" then
+			local face = gui:FindFirstChild("FirstMinute") and gui.FirstMinute:FindFirstChild("Race", true)
+			w.race = (w.race or 0) + 1
+			if w.race == 14 and not (face and face:FindFirstChild("Ned") and face.Ned.Face:FindFirstChild("Head")) then bad("Race: no face of Ned on the bar") end
+		end
+		local card = gui:FindFirstChild("Tutorial") and gui.Tutorial:FindFirstChild("RepCard", true)
+		if card and shownAll(card) then bad(step .. ": the old rep card") end
+		local new = gui:FindFirstChild("UnlockBanner")
+		if new and new.Enabled then bad(step .. ": the NEW banner lies over it") end
+		if step == "Shop" and not (gui.FirstMinute:FindFirstChild("Purse", true)) then bad("Shop: no coins to be seen") end
+	end
+	local watch = nil
+	function do_.firstWatch(stop: boolean?)
+		if stop then
+			local w = watch
+			watch = nil
+			return w and { n = w.n, bad = w.bad }
+		end
+		local w = { n = 0, bad = {}, said = {} }
+		watch = w
+		local function bad(text: string) if not w.said[text] then w.said[text] = true table.insert(w.bad, text) end end
+		task.spawn(function()
+			while watch == w do
+				local f = firstNow()
+				if f.on then
+					w.n += 1
+					local asks = {}
+					if f.button then table.insert(asks, f.button) end
+					if f.card then table.insert(asks, "Card") end
+					if f.pill then table.insert(asks, "the old goal pill") end
+					local seated = player:GetAttribute("OnMachine") == true
+					if w.n % 3 == 0 and (seated or table.find({ "Ready", "Grow", "Coins", "Shop" }, f.step)) then
+						for _, s in ipairs(gui:GetChildren()) do -- (anything else that takes a tap; STOP may stay)
+							if not s:IsA("ScreenGui") or not s.Enabled or s.Name == "FirstMinute" or s.Name == "TouchGui" then continue end
+							for _, x in ipairs(s:GetDescendants()) do
+								if x:IsA("GuiButton") and x.Active and x.AbsoluteSize.X >= 40 and x.AbsoluteSize.Y >= 28 and x.AbsoluteSize.X < camera.ViewportSize.X * 0.6 and x.Name ~= "Stop" and shownAll(x) and inside(x) then table.insert(asks, short(x)) end
+							end
+						end
+					end
+					if #asks > 1 then bad(tostring(f.step) .. ": two things to tap: " .. table.concat(asks, " + ")) end
+					look(f.step, seated, bad, w)
+					if w.n % 3 == 0 then
+						for _, s in ipairs(gui:GetChildren()) do
+							for _, x in ipairs(if s:IsA("ScreenGui") and s.Enabled then drawn(s) else {}) do
+								local text = if x:IsA("TextLabel") or x:IsA("TextButton") then x.Text else ""
+								if (string.find(text, "R$", 1, true) or string.find(text, "\u{E002}", 1, true) or string.find(string.lower(text), "robux", 1, true)) and inside(x) then bad(tostring(f.step) .. ": a Robux offer: " .. short(x)) end
+							end
+						end
+					end
+				end
+				task.wait(0.15)
+			end
+		end)
 		return true
 	end
 	function do_.reps()

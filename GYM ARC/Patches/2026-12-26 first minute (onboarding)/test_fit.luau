@@ -1,4 +1,4 @@
--- lune run test_fit.luau <this folder> <folder with GrowthFX, ProgressClient.Round2 (full path as name) and auras.luau>: the two edits for the first growth
+-- lune run test_fit.luau <this folder> <folder with GrowthFX, ProgressClient (full path as name) and auras.luau>: the two edits for the first growth
 local fs, luau, process = require("@lune/fs"), require("@lune/luau"), require("@lune/process")
 local here, copies = process.args[1], process.args[2]
 local read = function(p) return (fs.readFile(p):gsub("\r\n", "\n")) end
@@ -8,7 +8,7 @@ local function put(name, old, new, who)
 	local a, b = s:find(old, 1, true) assert(a, who .. ": not found in " .. name) assert(not s:find(old, b + 1, true), who .. ": twice")
 	src[name] = s:sub(1, a - 1) .. new .. s:sub(b + 1)
 end
-local G, R = "ReplicatedStorage.Shared.VFX.GrowthFX", "StarterPlayer.StarterPlayerScripts.ProgressClient.Round2"
+local G, R = "ReplicatedStorage.Shared.VFX.GrowthFX", "StarterPlayer.StarterPlayerScripts.ProgressClient"
 for i, e in luau.load(read(copies .. "/auras.luau"))() do put(G, e[1], e[2], "auras " .. i) end
 for i, e in luau.load(read(here .. "/order_edits.luau"))() do if e[1] == G or e[1] == R then put(e[1], e[2], e[3], "mine " .. i) end end
 for n, s in src do luau.compile(s) print("fits and compiles", n) end
