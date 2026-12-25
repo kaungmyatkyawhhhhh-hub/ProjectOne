@@ -516,6 +516,7 @@ function DayCycle.start()
 		Lighting.ColorShift_Top = k.shiftTop
 		if bloom and bloom.Parent then
 			bloom.Intensity = k.bloom
+			bloom.Threshold = 1.6 + 0.9 * DayCycle.night() -- (26 Dec) lamp light on road paint glowed like neon tubes
 		end
 		if rays and rays.Parent then
 			rays.Intensity = k.rays

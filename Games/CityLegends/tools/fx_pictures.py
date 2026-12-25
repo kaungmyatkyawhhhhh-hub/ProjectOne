@@ -1,5 +1,5 @@
 """fx_pictures.py: our own small effect pictures (26 Dec 2026): a hot spark streak, a broken-glass shard and a rubber mark.
-  python tools/fx_pictures.py -> imports/sync/fx/{spark,shard,rubber,streak}.png"""
+  python tools/fx_pictures.py -> imports/sync/fx/{spark,shard,rubber,streak,rain}.png"""
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -27,7 +27,13 @@ f = np.fft.fft2(rng.standard_normal((H, W))); ky = np.abs(np.fft.fftfreq(H) * H)
 n = np.real(np.fft.ifft2(f * np.exp(-(ky / 60) ** 2 - (kx / 3) ** 2))); n = (n - n.mean()) / n.std()
 a = np.exp(-(u[None] / (.34 + .10 * n)) ** 2) * np.sin(np.pi * v)[:, None] ** .8 * np.clip(.72 + .26 * n, 0, 1) * np.clip((1 - np.abs(u)) / .15, 0, 1)[None]
 Image.fromarray(np.dstack([np.full((H, W, 3), 255, 'uint8'), np.uint8(np.clip(a, 0, 1) * 255)])).save(os.path.join(O, 'streak.png'))
-s = Image.new('RGB', (640, 530), (40, 40, 42))
-for k, f_ in enumerate(('spark', 'shard', 'rubber', 'streak')):
+# rain: seven hair-thin drops of uneven length in ONE picture: dense rain from few particles
+N = 256; y, x = np.mgrid[0:N, 0:N] + .5; a = np.zeros((N, N))
+for k in range(7):
+    cx, cy, half, w, s_ = 26 + 34 * k + rng.uniform(-9, 9), rng.uniform(80, 176), rng.uniform(38, 74), rng.uniform(1.1, 1.9), rng.uniform(.45, 1)
+    t = np.clip(1 - np.abs(y - cy) / half, 0, 1); a = np.maximum(a, s_ * np.exp(-((x - cx) / w) ** 2) * t ** .7)
+Image.fromarray(np.dstack([np.full((N, N, 3), 255, 'uint8'), np.uint8(np.clip(a, 0, 1) * 255)])).save(os.path.join(O, 'rain.png'))
+s = Image.new('RGB', (840, 530), (40, 40, 42))
+for k, f_ in enumerate(('spark', 'shard', 'rubber', 'streak', 'rain')):
     i = Image.open(os.path.join(O, f_ + '.png')); s.paste(i, (10 + 180 * k, 7), i)
 s.save(os.path.join(O, '_sheet.jpg'))

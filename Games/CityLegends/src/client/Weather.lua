@@ -113,9 +113,10 @@ local function rainEmitter(part: BasePart, size: number): ParticleEmitter
 	-- (owner, 2026-11-02: "the rain looks bad, it looks like the video is glitching"): the built-in
 	-- sparkle squashed and turned along its velocity flickered as the camera moved. Now a real rain
 	-- streak picture (a Creator Store image, from the free "Realistic Rain" model), always upright
-	-- to the camera, thin and see-through
+	-- to the camera, thin and see-through. (26 Dec: "a few thick grey sticks") our own picture with seven hair-thin drops
+	-- in it: dense rain from the same number of particles
 	local e = Instance.new("ParticleEmitter")
-	e.Texture = "rbxassetid://3806148993"
+	e.Texture = "rbxassetid://73692047884569" -- imports/sync/fx/rain.png (tools/fx_pictures.py)
 	e.Name = "Rain"
 	e.Enabled = false
 	e.Rate = 0
@@ -151,10 +152,10 @@ local function splashEmitter(part: BasePart): ParticleEmitter
 	e.Speed = NumberRange.new(2, 5)
 	e.SpreadAngle = Vector2.new(35, 35)
 	e.Acceleration = Vector3.new(0, -45, 0)
-	e.Lifetime = NumberRange.new(0.12, 0.22)
-	e.Size = NumberSequence.new({ kp(0, 0.12), kp(1, 0.5) })
+	e.Lifetime = NumberRange.new(0.16, 0.3)
+	e.Size = NumberSequence.new({ kp(0, 0.15), kp(1, 0.75) })
 	e.Squash = NumberSequence.new(-1.5) -- wide + flat
-	e.Transparency = NumberSequence.new({ kp(0, 0.3), kp(1, 1) })
+	e.Transparency = NumberSequence.new({ kp(0, 0.15), kp(1, 1) })
 	e.Color = ColorSequence.new(Color3.fromRGB(205, 214, 235))
 	e.LightEmission = 0.2
 	e.LightInfluence = 0.5
@@ -476,13 +477,13 @@ function Weather.init()
 	local nears: { Emitter } = {}
 	for i, l in frame(CLEAR_HALF, NEAR_HALF) do
 		local part = emitterPart(folder, "RainNear" .. i, l[1])
-		table.insert(nears, { part = part, emitter = rainEmitter(part, 0.2), offset = l[2], rate = NEAR_DENSITY * l[1].X * l[1].Z * quality, on = false })
+		table.insert(nears, { part = part, emitter = rainEmitter(part, 0.32), offset = l[2], rate = NEAR_DENSITY * l[1].X * l[1].Z * quality, on = false })
 	end
 	local ring: { Emitter } = {}
 	if quality >= 0.6 then
 		for i, l in frame(NEAR_HALF, RING_HALF) do
 			local part = emitterPart(folder, "RainRing" .. i, l[1])
-			table.insert(ring, { part = part, emitter = rainEmitter(part, 0.3), offset = l[2], rate = RING_DENSITY * l[1].X * l[1].Z * quality, on = false })
+			table.insert(ring, { part = part, emitter = rainEmitter(part, 0.5), offset = l[2], rate = RING_DENSITY * l[1].X * l[1].Z * quality, on = false })
 		end
 	end
 	local splash: Emitter

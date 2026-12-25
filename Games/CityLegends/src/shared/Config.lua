@@ -2030,7 +2030,7 @@ end)()
 Config.NightLamps = {
 	Color = Color3.fromRGB(250, 246, 238), -- the light on the ground
 	Head = Color3.fromRGB(236, 244, 255), -- the LED head itself
-	Brightness = 5,
+	Brightness = 4.1, -- (26 Dec: was 5; pavement and faces under a lamp were burnt out to paper)
 	Range = 60,
 	Angle = 170,
 	Shadows = true,
