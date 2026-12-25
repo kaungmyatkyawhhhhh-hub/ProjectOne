@@ -2863,8 +2863,17 @@ local function addNews(n: News)
 	task.spawn(function()
 		task.wait(0.25) -- (one delivery's pay, level and goals all come within a moment)
 		while #news > 0 do
-			while UI.firstDrive or UI.startMenu do
-				task.wait(0.1) -- (25 Dec: a new player's first drive has the screen to itself; 26 Dec: so has the start screen)
+			-- (25 Dec: a new player's first drive has the screen to itself; 26 Dec: so have the start screen, loading and a fade)
+			local covered = -1
+			while true do
+				if UI.startMenu or loadingFrame or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
+					covered = os.clock()
+				end
+				if not UI.firstDrive and os.clock() - covered >= 0.6 then
+					break
+				end
+				task.wait(0.1)
+			end
 			end
 			local at = 1
 			for i = 2, #news do

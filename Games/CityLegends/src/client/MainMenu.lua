@@ -1587,6 +1587,7 @@ closeMenu = function()
 		return
 	end
 	isOpen = false
+	UI.startMenu = false
 	direct = false
 	Audio.ui("Close")
 	GuiService.SelectedObject = nil
