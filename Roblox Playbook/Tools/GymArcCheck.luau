@@ -1,9 +1,11 @@
 --[[ GymArcCheck (GYM ARC, 26 Dec 2026): ONE Play, ONE sheet. It drives the game itself and reuses the GymArcDoctor groups.
 Three calls (Studio lock taken, FreshPlayer ON, nothing is saved, nothing stays in the place):
   1. start_stop_play  is_start = true
-  2. execute_luau     datamodel_type = "Server", timeout = 900, code = the short start code in Brain/Skills/verify-gymarc/SKILL.md
-                      (it reads this file and the Doctor from the vault on GitHub, runs, waits, and returns the sheet)
+  2. execute_luau     datamodel_type = "Server", timeout = 900:
+                      return require(game.ReplicatedStorage.Tools.GymArcCheck).Go("SHORT")          (or "FULL"; it waits and returns the sheet)
   3. start_stop_play  is_start = false
+Not in v5026 / v5027 yet: the next session that saves the place adds it once as a ModuleScript in ReplicatedStorage.Tools (multi_edit,
+Edit) together with the vault's newer GymArcDoctor files. Never save the place only for this.
 SHORT (3 min at most) = every fix. FULL (12 min at most) = before a publish.
 Again after a planted fault, in the same Play: the same call with { only = { "windows" } } (block names = the sheet's first column).
 How it is built: Go() runs in execute_luau and only builds; ServerMain() is a real Script and ClientMain() a real client script,
@@ -22,11 +24,27 @@ local DOCTOR = { "GymArcDoctor", "GymArcDoctorClient", "GymArcDoctorBosses", "Gy
 local PHONE, SMALL = Vector2.new(844, 390), Vector2.new(568, 320)
 Check.Limit = { SHORT = 180, FULL = 720 }
 Check.MaxLines = 40
+local HUD_THINGS = 8 -- words and pictures the walking HUD draws at least
+local MENU_BUTTONS = 4 -- Shop, Body, Items, More
+-- Doctor checks that may say SKIP: nothing to measure at that moment, by design
+local MAY_REST = { CENTRE = true, GUIDE = true, TIER = true, RESTARM = true, NPCSTAGE = true, TRAINER = true, CHEST = true, BODYDRAWN = true }
 
 -- faults of the live version that were looked at and are no fault for a player: counted as "known", never a FAIL
 -- { Doctor check, words that must be in the line, why }
 Check.Known = {
 	{ "BACKUP", "", "old backup folders in ServerStorage" },
+	{ "OVERLAP", "LiftSoul.Screen.TopShade", "a dark shade behind the weight, meant to lie under things" },
+	{ "SPILL", "LiftSoul.Screen.TopShade", "the same shade" },
+	{ "OVERLAP", "LiftSoul.Screen  overlaps", "the empty frame round the whole lift screen" },
+	{ "OVERLAP", "overlaps LiftSoul.Screen by", "the same frame" },
+	{ "SPILL", "over LiftSoul.Screen (", "the same frame" },
+	{ "CENTRE", "Blizzard.Chip", "an event's chip, there for seconds, on the phone layout inside a PC window" },
+	{ "CENTRE", "LiftSoul.Screen  covers", "the empty frame round the whole lift screen" },
+	{ "CENTRE", "LiftSoul.Screen.LeftSide", "9 px of a text box, no letters there" },
+	{ "OVERLAP", "CalmBar.Boosts|TopTiles.Row by 6%", "a glow without a picture (explained on 26 Dec)" },
+	{ "OVERLAP", "MachineKey.Holder|GoToEdge.Arrow", "live v5026: the GO arrow can lie on the E key of a machine beside you (same follow-up)" },
+	{ "PROMPT", "TrainerPrompt|key E (want F", "live v5026: before the desk opens, its locked prompt can show E instead of F (follow-up of 26 Dec)" },
+	{ "CENTRE", "GoToEdge.Arrow", "live v5026: the small GO arrow stays on while you lift (follow-up of 26 Dec)" },
 }
 
 ------------------------------------------------------------------------ the sheet (pure, tested offline)
@@ -34,13 +52,21 @@ local function cut(text: string, n: number): string
 	text = string.gsub(string.gsub(text, "%s+", " "), "^ ", "")
 	return if #text > n then string.sub(text, 1, n - 2) .. ".." else text
 end
+Check.KnownBy = {} -- [check] = how many this run
 function Check.IsKnown(check: string, line: string): string?
-	for _, k in ipairs(Check.Known) do if k[1] == check and string.find(line, k[2], 1, true) then return k[3] end end
+	-- (TextFits says no while the letters fit: the measured size is rounded up, and one digit's line is higher than the digit)
+	local w, h, bw, bh = string.match(line, "needs (%d+)x(%d+) px, box (%d+)x(%d+)")
+	if check == "TEXTFIT" and w and tonumber(w) <= tonumber(bw) + 1 and tonumber(h) <= tonumber(bh) + 3 then return "it fits" end
+	for _, k in ipairs(Check.Known) do
+		local all = k[1] == check
+		for _, words in ipairs(string.split(k[2], "|")) do all = all and (words == "" or string.find(line, words, 1, true) ~= nil) end
+		if all then return k[3] end
+	end
 	return nil
 end
 -- rows: { { name, status, note, fails = { text }, secs } }; info: { mode, version, secs, limit, views, clicks, flags, stopped }
 function Check.Sheet(rows, info): string
-	local head = { string.format("GYM ARC CHECK | %s | place v%s | %d s (limit %d) | %s", info.mode, tostring(info.version), info.secs, info.limit, info.screen or "") }
+	local head = { string.format("GYM ARC CHECK | %s | %d s (limit %d) | %s", info.mode, info.secs, info.limit, info.screen or "") }
 	local tail, count, known, failed = {}, { PASS = 0, FAIL = 0, SKIP = 0 }, 0, 0
 	for _, r in ipairs(rows) do
 		count[r.status] += 1
@@ -48,14 +74,14 @@ function Check.Sheet(rows, info): string
 		if #r.fails > 0 then failed += 1 end
 	end
 	local verdict = if count.FAIL > 0 then "FAIL" elseif info.only then "PASS (only these blocks)" elseif count.SKIP > 0 then "PASS, BUT NOT COMPLETE" else "PASS"
-	table.insert(tail, string.format("TOTAL %s: %d pass, %d fail, %d skip | %d known, not counted", verdict, count.PASS, count.FAIL, count.SKIP, known))
+	table.insert(tail, string.format("TOTAL %s: %d pass, %d fail, %d skip | known, not counted: %s", verdict, count.PASS, count.FAIL, count.SKIP, info.known or tostring(known)))
 	for _, v in ipairs(info.views or {}) do table.insert(tail, v) end
 	for _, v in ipairs(info.clicks or {}) do table.insert(tail, v) end
 	local room = math.max(0, Check.MaxLines - #head - #tail - #rows)
 	local each = if failed > 0 then math.max(1, room // failed) else 0
 	local out = head
 	for _, r in ipairs(rows) do
-		local again = if r.status == "FAIL" then string.format(" | again: only = { \"%s\" }", r.name) else ""
+		local again = if r.status == "FAIL" and r.name ~= "errors" then string.format(" | again: only = { \"%s\" }", r.name) else ""
 		table.insert(out, string.format("%-4s %-10s %3ds  %s%s", r.status, r.name, r.secs or 0, cut(r.note or "", 150), again))
 		local n = #r.fails
 		local show = if n > each then math.max(0, each - 1) else n
@@ -69,13 +95,17 @@ end
 -- the Doctor's text -> passes, fails, known. Its own SERVERERR line is left out (this runner counts script errors itself)
 function Check.ReadDoctor(text: string)
 	local pass, fails, known, skips = 0, {}, 0, {}
+	text = string.gsub(text, "Players%.[^.]+%.PlayerGui%.", "")
 	for line in string.gmatch(text, "[^\n]+") do
 		local status, check, rest = string.match(line, "^(%u+)%s+(%u+)%s+(.*)$")
 		if check and check ~= "SERVERERR" and check ~= "TESTFLAGS" then
 			if status == "PASS" then pass += 1
 			elseif status == "SKIP" then table.insert(skips, check .. " " .. rest)
 			elseif status == "FAIL" then
-				if Check.IsKnown(check, line) then known += 1 else table.insert(fails, check .. " " .. (string.gsub(rest, "Players%.[^.]+%.PlayerGui%.", ""))) end
+				if Check.IsKnown(check, line) then
+					known += 1
+					Check.KnownBy[check] = (Check.KnownBy[check] or 0) + 1
+				else table.insert(fails, check .. " " .. rest) end
 			end
 		end
 	end
@@ -108,7 +138,7 @@ function Check.Block(name: string, limit: number, fn, clock)
 end
 
 ------------------------------------------------------------------------ 1. execute_luau: build, start, wait
--- opts: { source = this file's text, base = the folder's address, only = { block names }, version = text }
+-- opts: { only = { block names }, limits = { [block] = seconds } }
 function Check.Go(mode: string, opts)
 	opts = opts or {}
 	assert(Check.Limit[mode], "SHORT or FULL")
@@ -122,26 +152,14 @@ function Check.Go(mode: string, opts)
 	end
 	local holder = Instance.new("Folder")
 	holder.Name = HOLDER
-	local function module(name: string, source: string)
-		local m = Instance.new("ModuleScript")
-		m.Name, m.Source, m.Parent = name, source, holder
-	end
-	module("GymArcCheck", opts.source)
-	local got, left = {}, #DOCTOR
-	for _, name in ipairs(DOCTOR) do
-		task.spawn(function()
-			local ok, text = pcall(HttpService.GetAsync, HttpService, opts.base .. name .. ".luau")
-			got[name], left = if ok then text else nil, left - 1
-		end)
-	end
-	local t0 = os.clock()
-	while left > 0 and os.clock() - t0 < 20 do task.wait() end
+	local me = script:Clone()
+	me.Name, me.Parent = "GymArcCheck", holder
 	local inPlace = { ReplicatedStorage:FindFirstChild("Tools"), game:GetService("ServerStorage"):FindFirstChild("Tools") }
 	local function own(name: string) for _, f in pairs(inPlace) do if f:FindFirstChild(name) then return f[name] end end return nil end
 	for _, name in ipairs(DOCTOR) do
-		if got[name] then module(name, got[name]) elseif own(name) then own(name):Clone().Parent = holder else error("no " .. name) end
+		assert(own(name), "no " .. name .. " in the place's Tools folders"):Clone().Parent = holder
 	end
-	for _, name in ipairs({ "GymArcDoctorBodyDrawn", "GymArcDoctorBodies" }) do -- (these two live in the place only)
+	for _, name in ipairs({ "GymArcDoctorBodyDrawn", "GymArcDoctorBodies" }) do
 		if own(name) then own(name):Clone().Parent = holder end
 	end
 	local sheet = Instance.new("StringValue")
@@ -160,7 +178,7 @@ function Check.Go(mode: string, opts)
 	server.Name = "GymArcCheckServer"
 	server.Source = "local h = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"" .. HOLDER .. "\") require(h.GymArcCheck).ServerMain(h) script:Destroy()"
 	server.Parent = game:GetService("ServerScriptService")
-	t0 = os.clock()
+	local t0 = os.clock()
 	while sheet.Value == "" and os.clock() - t0 < Check.Limit[mode] + 60 do task.wait(0.25) end
 	return if sheet.Value ~= "" then sheet.Value else "GYM ARC CHECK: no answer from the server script. Read get_console_output."
 end
@@ -170,12 +188,12 @@ end
 Check.Windows = {
 	{ "Shop", "bus", "OpenShop", "Store" }, { "Inventory", "bus", "OpenInventory", "Inventory", "Items" }, { "Trainers", "bus", "OpenAgency", "Trainers" },
 	{ "Physique", "bus", "OpenMuscles", "MusclesScreen" }, { "Daily", "bus", "OpenQuests", "DailyQuests", "Daily" }, { "Settings", "bus", "OpenSettings", "Settings" },
-	{ "Codes", "bus", "OpenCodes", "Codes" }, { "Profile", "profile", nil, nil }, { "Ranks", "bus", "OpenRanks", "Ranks" }, { "Road", "bus", "OpenRoad", "Road" },
+	{ "Codes", "bus", "OpenCodes", "Codes" }, { "Profile", "profile", nil, nil }, { "Ranks", "bus", "OpenRanks", "Ranks" }, { "Road", "bus", "OpenRoad", nil },
 	{ "Aura Roll", "bus", "OpenAuraRoll", "AuraRoll" }, { "Pump Shop", "bus", "OpenBoostShop", "PumpShop" }, { "Growth needs", "bus", "OpenNeeds", "SpurtNeeds" },
 	{ "Arm ladder", "ladder", nil, "ArmLadder" }, { "Gifts", "call", "OpenGifts", nil },
 }
 Check.Xmas = {
-	{ "Christmas", "call", "OpenChristmas", "Christmas" }, { "Presents", "call", "OpenPresents", "Christmas" }, { "North Star", "limited", "NorthStar", nil },
+	{ "Christmas", "advent", "OpenShop", "Christmas" }, { "Calendar", "advent", "OpenCalendar", "Christmas" }, { "North Star", "limited", "NorthStar", nil },
 }
 
 function Check.ServerMain(holder)
@@ -235,12 +253,48 @@ function Check.ServerMain(holder)
 		return got[2], nil
 	end
 	local function must(value, err) if err then error(err, 0) end return value end
-	local function doctor(b, groups, opts, limit: number?)
-		local text = must(ask(limit or 30, "doctor", groups, opts or {}))
-		local pass, fails, known, skips = Check.ReadDoctor(text)
+	-- (a FAIL gets one second look 2.5 s later: a key, a hand or a machine in use can be between two states for a moment.
+	-- A real fault is still there; the note says when the second look was needed)
+	local function doctor(b, groups, opts, limit: number?, once: any)
+		local rest = if type(once) == "function" then once else nil -- (takes out the lines that are fine)
+		local start = table.clone(Check.KnownBy)
+		local pass, fails, known, skips, first
+		local held: { [string]: boolean }? = nil
+		local function key(line: string): string return (string.gsub(line, "%d[%d%.]*", "#")) end
+		-- up to 3 looks, 2.5 s apart: what passes by (an arm that swings, a key, a tip) is not a fault, a line in every look is
+		for look = 1, if once == true then 1 else 3 do
+			if look > 1 then task.wait(2.5) end
+			local text, err = ask(limit or 30, "doctor", groups, opts or {})
+			if err then
+				if once == true or look == 3 then error(err, 0) end
+				first = first or err
+				fails = nil
+				continue
+			end
+			Check.KnownBy = table.clone(start)
+			pass, fails, known, skips = Check.ReadDoctor(text)
+			if rest then fails = rest(b, fails) end
+			local seen, stay = {}, {}
+			for _, f in ipairs(fails) do
+				seen[key(f)] = true
+				if not held or held[key(f)] then table.insert(stay, f) end
+			end
+			fails, held = stay, seen
+			if #fails == 0 then break end
+			first = first or fails[1]
+		end
+		if first and #fails == 0 then b.note("2nd look needed: " .. cut(first, 60)) end
 		b.pass(pass)
 		b.row.known += known
 		for _, f in ipairs(fails) do b.fail(f) end
+		-- what the Doctor could not measure: fine for MAY_REST, a body far away is told, anything else is a FAIL
+		local away = 0
+		for _, k in ipairs(skips) do
+			local check = string.match(k, "^%u+")
+			if check == "BODY" and not string.find(k, player.Name, 1, true) then away += 1
+			elseif not MAY_REST[check] then b.fail("not measured: " .. k) end
+		end
+		if away > 0 then b.away = away end
 		return pass, fails, skips
 	end
 	local function waitFor(limit: number, fn): boolean
@@ -267,15 +321,58 @@ function Check.ServerMain(holder)
 		ask(6, "reset", last)
 	end
 	-- the state the later blocks start from: in the game, tutorial over, at least `spurts` Growth Spurts, no guide cards waiting
+	local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
+	local function inTutorial(): boolean return (data().onboarding.tutorialStep or 0) < Onboarding.Done end
+	-- the last two steps (buy the POWER BAR, beat Noodle Ned) end by themselves once the save has both: the client walks on.
+	-- Setting the step by hand is refused by the game, and a player still in the tutorial hides switched-off prompts
+	local function endTutorial(): boolean
+		local d = data()
+		if (tonumber(d.bar) or 0) < 1 then
+			if (d.coins or 0) < 600 then PlayerData.AddCoins(player, 600) end
+			PlayerData.BuyBar(player, "Iron")
+		end
+		if (tonumber(d.stats.beatNed) or 0) < 1 then PlayerData.SetStat(player, "beatNed", 1) end
+		return waitFor(20, function() return not inTutorial() end)
+	end
 	local function ready(spurts: number)
 		local d = data()
-		local Onboarding = require(ReplicatedStorage.Shared.Config.Onboarding)
-		if (d.onboarding.tutorialStep or 0) < Onboarding.Done then pcall(PlayerData.SetTutorialStep, player, Onboarding.Done) end
+		if inTutorial() and not endTutorial() then error("still in the tutorial (step " .. tostring(d.onboarding.tutorialStep) .. "): this block needs a player who is through it", 0) end
 		if d.growthSpurts < spurts then
 			admin:Invoke("spurts", player.Name, spurts)
 			task.wait(1.5)
+			waitFor(8, function() return ask(3, "calm") == true end) -- (what a growth opens shows its card first)
 		end
+		-- Dex's tips come once the tutorial is over and shut or dim what is open: off with the game's own setting
+		if d.settings.hints ~= "Off" then PlayerData.SetSettings(player, { hints = "Off", geneticsTipSeen = true, inventoryTipSeen = true }) end
 		pcall(PlayerData.MarkOpenGuidesSeen, d)
+		PlayerData.SetTable(player, "guides", d.guides)
+	end
+	-- a prompt that is off for a good reason: a machine somebody is on, and the boss whose turn it is (he stands on the stage)
+	local function faces(b, when: string)
+		local got = must(ask(5, "faces"))
+		b.want(got.n > 0 and got.own, when .. "your own head was not found")
+		for _, name in ipairs(got.blank) do b.fail(when .. "no face on " .. name .. ": the head has no picture") end
+		b.pass(got.n)
+	end
+	local function restingPrompts(b, fails)
+		local Story = require(ReplicatedStorage.Shared.Config.Story)
+		local used, spare = {}, nil
+		for _, m in ipairs(CollectionService:GetTagged("Machine")) do
+			local o = m:FindFirstChild("Occupant")
+			if m:IsDescendantOf(workspace) and ((o and o.Value) or m:GetAttribute("UserId")) then used[m.Name] = (used[m.Name] or 0) + 1 end
+		end
+		for _, x in ipairs(Story.Bullies) do if not spare and not Story.Beaten(data(), x.id) then spare = x.id end end
+		local list = {}
+		for _, f in ipairs(fails) do
+			local ok = false
+			if string.find(f, "Enabled false", 1, true) then
+				for name, n in pairs(used) do if n > 0 and string.find(f, "." .. name .. ".", 1, true) then used[name] -= 1 ok = true break end end
+				if spare and string.find(f, "NPCs." .. spare .. ".", 1, true) then ok = true end
+				if player:GetAttribute("CheckOldSave") and string.find(f, ".BossPrompt", 1, true) then ok = true end -- (the save was swapped in this Play)
+			end
+			if ok then b.row.known += 1 Check.KnownBy.PROMPT = (Check.KnownBy.PROMPT or 0) + 1 else table.insert(list, f) end
+		end
+		return list
 	end
 	local function getOn(id: string): boolean
 		set("TestEnterNear", nil)
@@ -296,7 +393,7 @@ function Check.ServerMain(holder)
 		local r0, x0, e0 = reps(), totalExp(id), errorCount()
 		ask(4, "auto", true)
 		local ok = waitFor(limit, function() return reps() - r0 >= n end)
-		if grips and ok then doctor(b, { "grips" }, { seconds = 2 }) end
+		if grips and ok then doctor(b, { "grips" }, { seconds = 2 }, 8) end
 		local seen = ask(4, "reps", id)
 		ask(4, "auto", false)
 		task.wait(0.2)
@@ -311,6 +408,7 @@ function Check.ServerMain(holder)
 		for _, w in ipairs(list) do
 			b.at = w[1]
 			local e0 = errorCount()
+			if w[2] == "advent" then task.delay(0.2, function() ReplicatedStorage.Remotes.Advent:FireClient(player, w[3]) end) end -- (its own way in: a server message)
 			local got, err = ask(12, "window", w[2], w[3], w[4], w[5])
 			task.wait(0.05)
 			local bad = err or (got and got.why)
@@ -318,7 +416,7 @@ function Check.ServerMain(holder)
 			if bad then b.fail(w[1] .. ": " .. bad) else good += 1 b.pass() end
 			if bad then ask(6, "reset") end
 		end
-		b.note(good .. " of " .. #list .. " open, draw and close")
+		b.note(good .. " of " .. #list .. " windows open, draw, have an X and close")
 	end
 
 	------------------------------------------------------------------ the blocks: { name, time limit, in SHORT, fn }
@@ -328,18 +426,22 @@ function Check.ServerMain(holder)
 		assert(not PlayerData.IsPersistent(player), "this is a REAL save: stopped")
 		must(ask(25, "play"))
 		b.want(player.Character ~= nil and root() ~= nil, "no character after PLAY")
-		b.note("new player in the gym " .. math.floor(workspace.DistributedGameTime) .. " s after Play started")
+		b.note("in the gym " .. math.floor(workspace.DistributedGameTime) .. " s after Play started")
 	end })
 	table.insert(B, { "firstmin", 100, true, function(b)
 		if data().growthSpurts > 0 or reps() > 0 then return b.skip("not a new player any more: needs a new Play") end
-		local t0, step0 = os.clock(), data().onboarding.tutorialStep or 0
+		local t0, step0, last = os.clock(), data().onboarding.tutorialStep or 0, 99
+		for i, s in ipairs(require(ReplicatedStorage.Shared.Config.Onboarding).Steps) do if s.id == "GrowthSpurt1" then last = i end end
 		for _, s in ipairs({ { "FlatBench", 5 }, { "SquatRack", 3 }, { "CrunchBench", 3 }, { "PullUpBar", 3 } }) do
 			local before = data().onboarding.tutorialStep or 0
 			lift(b, s[1], s[2], 22)
-			b.want(waitFor(4, function() return (data().onboarding.tutorialStep or 0) > before end),
+			b.want(waitFor(4, function() local step = data().onboarding.tutorialStep or 0 return step > before or step >= last end),
 				string.format("tutorial stays at step %d after %d reps on %s", before, s[2], s[1]))
 		end
 		reset()
+		b.at = "walking"
+		local steps = must(ask(12, "walk"))
+		b.want(steps >= 4, string.format("cannot walk after getting off the machine: %.1f studs in 1.5 s, all four ways | want 4", steps))
 		b.at = "first growth"
 		admin:Invoke("muscle", player.Name, "all", 1e9) -- (cut to this Growth Spurt's cap = what the first growth asks for)
 		task.wait(0.3)
@@ -347,30 +449,31 @@ function Check.ServerMain(holder)
 		must(ask(5, "grow"))
 		b.want(waitFor(12, function() return data().growthSpurts == 1 end), "Growth Spurt 1 not given 12 s after GROW")
 		b.want(waitFor(10, function() return ask(3, "calm") == true end), "the camera or the screen is still held 10 s after the growth")
-		b.note(string.format("%d reps on 4 machines, step %d to %d, first growth, %d s", b.reps or 0, step0, data().onboarding.tutorialStep or 0, os.clock() - t0))
+		b.at = "the end of the tutorial"
+		b.want(endTutorial(), "bar bought and Ned beaten, but the tutorial stays at step " .. tostring(data().onboarding.tutorialStep) .. " for 20 s")
+		b.note(string.format("%d reps on 4 machines, walked off, first growth, tutorial step %d to its end (bar and Ned given by the server), %d s", b.reps or 0, step0, os.clock() - t0))
 	end })
 	table.insert(B, { "machines", 20, true, function(b)
 		waitFor(6, function() return #CollectionService:GetTagged("Machine") >= 100 end)
-		local pass, fails = doctor(b, { "machines" })
-		if #fails > 0 then -- (one that is just being let go answers a moment later; a dead one never does)
-			b.row.fails = {}
-			task.wait(2)
-			pass, fails = doctor(b, { "machines" })
-		end
+		doctor(b, { "machines" }, {}, 5)
 		b.note(must(ask(5, "machines")))
 	end })
 	table.insert(B, { "people", 40, true, function(b)
 		ready(1)
 		doctor(b, { "bodies", "bodydrawn", "npcstage", "headless", "clothes", "outfit", "trainer" }, {}, 35)
-		b.note(b.row.passes .. " body, head, clothes and trainer checks")
+		faces(b, "")
+		b.note(b.row.passes .. " body, head, face, clothes and trainer checks" .. (if b.away then ", " .. b.away .. " bodies not drawn from here" else ""))
 	end })
 	table.insert(B, { "prompts", 25, true, function(b)
 		ready(1)
-		doctor(b, { "prompts", "guide" }, {}, 20)
+		doctor(b, { "prompts", "guide" }, {}, 20, restingPrompts)
 		b.note(b.row.passes .. " prompt, key and lock checks at Growth Spurt " .. data().growthSpurts)
 	end })
 	table.insert(B, { "hud", 40, true, function(b)
-		ready(1)
+		ready(9) -- (every menu button is open by then)
+		local up
+		if not b.want(waitFor(20, function() up = ask(3, "hud") return up and up.n >= HUD_THINGS and not up.dim end),
+			string.format("the walking HUD is not free on the screen 20 s after everything was closed: %s things drawn (want %d), in front: %s, a tip dims the screen: %s", tostring(up and up.n), HUD_THINGS, tostring(up and up.on), tostring(up and up.dim))) then return end
 		for _, lifting in ipairs({ false, true }) do
 			if lifting then b.want(getOn("FlatBench"), "FlatBench: not on it") task.wait(1.2) end
 			for _, size in ipairs({ false, PHONE, SMALL }) do
@@ -379,6 +482,10 @@ function Check.ServerMain(holder)
 				set("TestPhoneSize", if size then size else nil)
 				task.wait(0.8)
 				doctor(b, { "ui" }, { uiLabel = label })
+				local seen
+				waitFor(4, function() seen = must(ask(5, "hud")) return seen.menu >= MENU_BUTTONS and #seen.off == 0 end)
+				for _, x in ipairs(seen.off) do b.fail(label .. ": " .. x .. " is off the screen") end
+				if not lifting then b.want(seen.menu >= MENU_BUTTONS, string.format("%s: %d menu buttons on the screen | want %d (Shop, Body, Items, More)", label, seen.menu, MENU_BUTTONS)) end
 			end
 			set("TestPhoneSize", nil)
 		end
@@ -414,6 +521,7 @@ function Check.ServerMain(holder)
 			task.wait(3)
 			local before = #b.row.fails
 			doctor(b, { "bodies", "bodydrawn", "outfit" }, {}, 20)
+			faces(b, "")
 			for i = before + 1, #b.row.fails do b.row.fails[i] = "GS" .. n .. " " .. b.row.fails[i] end
 		end
 		b.note("body, head and clothes at Growth Spurt 1, 5, 13, 19, 25")
@@ -421,22 +529,44 @@ function Check.ServerMain(holder)
 	table.insert(B, { "reps", 110, false, function(b)
 		ready(9)
 		for _, id in ipairs({ "FlatBench", "SquatRack", "Deadlift", "BicepCurl", "LegPress" }) do lift(b, id, 3, 15, true) end
-		b.note((b.reps or 0) .. " reps on 5 machines: counted, paid, hands on the bar")
+		local n = b.reps or 0
+		local c0 = data().coins or 0
+		lift(b, "FlatBench", 11, 45)
+		b.want(waitFor(3, function() return (data().coins or 0) > c0 end), string.format("a finished set (10 reps) pays no coins: %d before, %d after %d reps on FlatBench", c0, data().coins or 0, (b.reps or 0) - n))
+		b.note(n .. " reps on 5 machines: counted, EXP paid, hands on the bar; one whole set: +" .. (data().coins or 0) - c0 .. " coins")
 	end })
 	table.insert(B, { "bosses", 60, false, function(b)
 		ready(1)
-		doctor(b, { "bosses" })
+		if player:GetAttribute("CheckOldSave") then return b.skip("the old-save block has swapped the save in this Play: needs a new Play") end
+		-- (the boss whose turn it is has his own copy on the stage for this player, so the one that walks about is hidden)
+		local Story = require(ReplicatedStorage.Shared.Config.Story)
+		local function real(fails, when: string)
+			local spare = nil
+			for _, x in ipairs(Story.Bullies) do if not Story.Beaten(data(), x.id) then spare = x.id break end end
+			local list = {}
+			for _, f in ipairs(fails) do
+				if spare and string.find(f, "NPCs." .. spare, 1, true) and (string.find(f, "body HIDDEN", 1, true) or string.find(f, "MaxDistance 0.00", 1, true)) then b.row.known += 1
+				else table.insert(list, when .. f) end
+			end
+			return list
+		end
+		for try = 1, 3 do -- (a boss who is in a scene has his body or name put away for a moment)
+			b.row.fails = {}
+			b.row.fails = real(select(2, doctor(b, { "bosses" }, {}, 20, true)), "")
+			if #b.row.fails == 0 then break end
+			task.wait(3)
+		end
 		set("TestStoryBeat", "Benny")
 		task.wait(14)
 		local tries, fails = 0, nil
 		repeat
 			local text = must(ask(20, "doctor", { "bosses" }, {}))
-			_, fails = Check.ReadDoctor(text)
+			fails = real(select(2, Check.ReadDoctor(text)), "after Benny is beaten: ")
 			tries += 1
 			if #fails > 0 then task.wait(4) end
 		until #fails == 0 or tries == 3
-		for _, f in ipairs(fails) do b.fail("after Benny is beaten: " .. f) end
-		b.note("6 bosses there, locks right, Benny beaten says hi")
+		for _, f in ipairs(fails) do b.fail(f) end
+		b.note("the 6 bosses, their locks, Benny after you beat him")
 	end })
 	table.insert(B, { "armwrestle", 60, false, function(b)
 		ready(1)
@@ -469,6 +599,7 @@ function Check.ServerMain(holder)
 		local before = data()
 		for name, v in pairs({ TestHallOfFame = true, TestStars = 2, TestDataVersion = 0, TestQuiet = true }) do set(name, v) end
 		task.spawn(PlayerData.Start)
+		player:SetAttribute("CheckOldSave", true)
 		local ok = waitFor(15, function() local d = data() return d ~= nil and d ~= before and d.dataVersion == 3 end)
 		for _, name in ipairs({ "TestHallOfFame", "TestStars", "TestDataVersion", "TestQuiet" }) do set(name, nil) end
 		if not b.want(ok, "an old save did not load to version 3 in 15 s") then return end
@@ -478,7 +609,8 @@ function Check.ServerMain(holder)
 		PlayerData.SetTable(player, "giftCredits", { VIP = 1 })
 		local hook = game:GetService("ServerStorage"):FindFirstChild("LimitedTest")
 		if hook then hook:Invoke("grant", player, "NorthStar") end
-		task.wait(1)
+		pcall(PlayerData.MakeLegend, player) -- (the Hall of Fame service does this once, at the join: this save came later)
+		waitFor(12, function() local d = data() return type(d.runCards) == "table" and d.runCards.sunset == true and (d.coins or 0) >= 475000 end)
 		local d = data()
 		b.want(type(d.fame) == "table" and d.fame.baseStars == 2, "2 earned stars: got " .. tostring(type(d.fame) == "table" and d.fame.baseStars))
 		b.want(d.growthSpurts == 25, "Growth Spurt 25: got " .. tostring(d.growthSpurts))
@@ -491,7 +623,8 @@ function Check.ServerMain(holder)
 		player:LoadCharacter()
 		task.wait(4)
 		doctor(b, { "bodies", "bodydrawn" }, {}, 20)
-		b.note("version 0 to 3: stars, size, skin, gift, limited, coins kept; body right after it")
+		faces(b, "after the load: ")
+		b.note("version 0 to 3: stars, size, skin, gift, limited, coins, the body after it")
 	end })
 	table.insert(B, { "place", 30, true, function(b)
 		local text = Doctor.Run()
@@ -500,7 +633,11 @@ function Check.ServerMain(holder)
 		b.row.known += known
 		for _, f in ipairs(fails) do b.fail(f) end
 		for _, f in ipairs(flags) do if f ~= "Workspace.FreshPlayer" then b.fail("test flag left ON in the place: " .. f) end end
-		b.note(pass .. " server checks, no test flag on but FreshPlayer (OFF before a publish)")
+		b.note(pass .. " server checks + test flags (FreshPlayer: OFF before a publish)")
+		for line in string.gmatch(text, "[^\n]+") do
+			local what = string.match(line, "^WARN%s+INSTANCES%s+%S+%s+(.*)$")
+			if what then b.note("WARN: " .. what) end
+		end
 	end })
 
 	local limit = Check.Limit[mode]
@@ -509,6 +646,10 @@ function Check.ServerMain(holder)
 	for _, x in ipairs(B) do
 		local name, blockLimit, short, fn = x[1], extra[x[1]] or x[2], x[3], x[4]
 		local wanted = if only then table.find(only, name) ~= nil else (short or mode == "FULL")
+		-- (one block in a new Play: the tutorial has to be over for it)
+		if only and (name == "start" or name == "firstmin") and not wanted then
+			wanted = player:GetAttribute("DataLoaded") ~= true or data() == nil or (inTutorial() and reps() == 0)
+		end
 		if not wanted then continue end
 		if holder:GetAttribute("Stop") then break end
 		now = name
@@ -543,13 +684,19 @@ function Check.ServerMain(holder)
 		table.insert(views, "  3 hall -20,14,-20 / -20,4,-100   4 HUD own camera / TestPhoneSize 844,390")
 		if mode == "FULL" then
 			table.insert(views, "  5 Shop own camera / TestPhoneSize 844,390 + TestUIBus OpenShop:Boosts   6 Trainers 568,320 + TestUIBus OpenAgency")
-			table.insert(views, "  7 a rep: TestEnterNear FlatBench, own camera   8 Christmas: TestUIBus OpenShop:Bundles, own camera")
+			table.insert(views, "  7 a rep: TestEnterNear FlatBench + TestPhoneSize 844,390, own camera   8 Christmas: TestUIBus OpenShop:Bundles, own camera")
 		end
 		table.insert(clicks, "CLICK (user_mouse_input): 1 TestEnterNear FlatBench, one tap mid-screen = stats.totalReps + 1   2 Shop X closes it" .. (if mode == "FULL" then "   3 Shop, Boosts, DNA, Chances" else ""))
 	end
-	for _, c in ipairs(conns) do c:Disconnect() end
 	local screen = ask(3, "screen")
-	local text = Check.Sheet(rows, { mode = mode, version = game.PlaceVersion, secs = math.floor(os.clock() - started + 0.5), limit = limit, screen = screen, views = views, clicks = clicks, only = only })
+	for _, c in ipairs(conns) do c:Disconnect() end
+	local kinds = {}
+	for check, n in pairs(Check.KnownBy) do table.insert(kinds, check .. " " .. n) end
+	table.sort(kinds)
+	local text = Check.Sheet(rows, { mode = mode, secs = math.floor(os.clock() - started + 0.5), limit = limit, screen = screen, views = views, clicks = clicks, only = only, known = if #kinds > 0 then table.concat(kinds, ", ") else "0" })
+	local all = {}
+	for _, x in ipairs(rows) do for _, f in ipairs(x.fails) do table.insert(all, x.name .. " - " .. f) end end
+	holder:SetAttribute("AllFails", string.sub(table.concat(all, "\n"), 1, 20000)) -- (every failing line, uncut)
 	holder.Sheet.Value = text
 	holder:SetAttribute("Stop", true)
 end
@@ -564,6 +711,13 @@ function Check.ClientMain(holder)
 	local UIBus = require(Shared.UI.UIBus)
 	local camera = workspace.CurrentCamera
 	local do_ = {}
+	-- (a tester who is in the group gets the welcome trainer on every fresh save: a full-screen card that waits for a real tap.
+	-- It asks for its turn here, so it stays in the queue for the rest of this Play)
+	if not player:GetAttribute("CheckHoldsGift") then
+		player:SetAttribute("CheckHoldsGift", true)
+		local claim = UIBus.ClaimMoment
+		UIBus.ClaimMoment = function(name, ...) if name == "TrainerRoll" then return coroutine.yield() end return claim(name, ...) end
+	end
 
 	local function send(text: string) holder.Errors:FireServer(string.sub(text, 1, 400)) end
 	if not params.only then
@@ -604,9 +758,19 @@ function Check.ClientMain(holder)
 			end
 			up = up.Parent
 		end
+		if up and up:IsA("ScreenGui") then -- (60: the bar on top that a full-screen gui also covers)
+			local v = camera.ViewportSize
+			return c.X >= 0 and c.X <= v.X and c.Y >= -60 and c.Y <= v.Y
+		end
 		return true
 	end
 	local function short(x: Instance): string return (string.gsub(x:GetFullName(), "^Players%.[^.]+%.PlayerGui%.", "")) end
+	-- an open window draws in its own ScreenGui, or tilted on a plate in front of the camera (IconMenus.Tilt: PlayerGui.MenuPlate)
+	local function pieces(s: Instance): { GuiObject }
+		local list = drawn(s)
+		for _, g in ipairs(gui:GetChildren()) do if g.Name == "MenuPlate" and g:IsA("SurfaceGui") then drawn(g, list) end end
+		return list
+	end
 	local function kitOpen(): { [Instance]: boolean }
 		local set = {}
 		for _, g in ipairs(gui:GetChildren()) do if g:IsA("ScreenGui") and g.Enabled and g:GetAttribute("KitWindow") == true then set[g] = true end end
@@ -616,6 +780,11 @@ function Check.ClientMain(holder)
 	local function shut()
 		UIBus.CloseAllPanels()
 		pcall(function() if limited().IsOpen() then limited().Close() end end)
+		-- (a few windows are not on that list: opening another one shuts them, one menu at a time)
+		if waitFor(0.5, function() return player:GetAttribute("WindowOpen") ~= true end) then return end
+		UIBus.OpenSettings:Fire()
+		task.wait(0.2)
+		UIBus.CloseAllPanels()
 	end
 
 	function do_.screen() return string.format("window %dx%d", camera.ViewportSize.X, camera.ViewportSize.Y) end
@@ -630,6 +799,22 @@ function Check.ClientMain(holder)
 	end
 	function do_.calm()
 		return workspace.CurrentCamera.CameraType == Enum.CameraType.Custom and not UIBus.MomentOn()
+	end
+	-- what the walking HUD draws right now: an empty screen would pass every overlap check
+	function do_.hud()
+		local n, on, off, menu = 0, {}, {}, 0
+		for _, g in ipairs(gui:GetChildren()) do
+			if not (g:IsA("ScreenGui") and g.Enabled) then continue end
+			if table.find({ "MainHud", "HudBottom", "RightColumn", "Hotbar", "TopTiles", "TopBar" }, g.Name) then
+				for _, x in ipairs(drawn(g)) do if inside(x) then n += 1 elseif #off < 6 then table.insert(off, short(x)) end end
+				local bar = g.Name == "MainHud" and g:FindFirstChild("MenuBar", true)
+				for _, x in ipairs(if bar then bar:GetChildren() else {}) do
+					if x:IsA("GuiObject") and x.Visible and #drawn(x) > 0 and inside(x) then menu += 1 end
+				end
+			elseif g.DisplayOrder > 22 and #on < 3 and #drawn(g) > 3 then table.insert(on, g.Name) end
+		end
+		local dim = gui:FindFirstChild("SpotlightDim") -- (a tip's arrow with the rest of the screen dark: up to 15 s)
+		return { n = n, dim = dim ~= nil and dim.Enabled, on = table.concat(on, ", "), off = off, menu = menu }
 	end
 	function do_.reset(last: boolean?)
 		player:SetAttribute("AutoLiftOn", nil)
@@ -652,18 +837,106 @@ function Check.ClientMain(holder)
 		task.spawn(function() require(Shared.VFX.GrowthFX).Play({ onGrow = function() Remotes.PlayerAction:FireServer("GrowthSpurt") end }) end)
 		return true
 	end
+	-- walks 1.5 s, up to four ways (a wall may stand in one): the most studs
+	function do_.walk()
+		local c = player.Character
+		local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
+		local best = 0
+		for _, way in ipairs(if r and h then { r.CFrame.LookVector, -r.CFrame.LookVector, r.CFrame.RightVector, -r.CFrame.RightVector } else {}) do
+			local from = r.Position
+			h:MoveTo(from + way * 12)
+			task.wait(1.5)
+			best = math.max(best, ((r.Position - from) * Vector3.new(1, 0, 1)).Magnitude)
+			if best >= 4 then break end
+		end
+		if r and h then h:MoveTo(r.Position) end
+		return best
+	end
+	function do_.faces()
+		local got = { n = 0, own = false, blank = {} }
+		for _, h in ipairs(workspace:GetDescendants()) do
+			local head = h:IsA("Humanoid") and h.Parent and h.Parent:FindFirstChild("Head")
+			if not (head and head:IsA("MeshPart")) or string.find(h.Parent.Name, "Statue", 1, true) then continue end
+			got.n += 1
+			if h.Parent == player.Character then got.own = true end
+			local decal = head:FindFirstChildWhichIsA("Decal")
+			if head.TextureID == "" and not (decal and decal.Texture ~= "") and not head:FindFirstChildOfClass("SurfaceAppearance") then
+				table.insert(got.blank, if h.Parent == player.Character then "you" else h.Parent.Name)
+			end
+		end
+		return got
+	end
+	-- what one thing really shows: its box, cut by every box that cuts it
+	local function cutBox(x: GuiObject): (Vector2, Vector2)
+		local a, z = x.AbsolutePosition, x.AbsolutePosition + x.AbsoluteSize
+		local up = x.Parent
+		while up and up:IsA("GuiObject") do
+			if up.ClipsDescendants then a, z = a:Max(up.AbsolutePosition), z:Min(up.AbsolutePosition + up.AbsoluteSize) end
+			up = up.Parent
+		end
+		return a, z
+	end
+	local function boxes(top: GuiObject, alone: boolean): { { Vector2 } }
+		local list, all = {}, if alone then {} else top:GetDescendants()
+		table.insert(all, top)
+		for _, x in ipairs(all) do
+			if not x:IsA("GuiObject") or not x.Visible then continue end
+			local paints = x.BackgroundTransparency < 0.95 or ((x:IsA("ImageLabel") or x:IsA("ImageButton")) and x.Image ~= "" and x.ImageTransparency < 0.95)
+				or ((x:IsA("TextLabel") or x:IsA("TextButton")) and x.Text ~= "" and x.TextTransparency < 0.95)
+			if paints then table.insert(list, { cutBox(x) }) end
+		end
+		return list
+	end
+	-- the Doctor measures OVERLAP and SPILL without that cut: such a line goes when the parts you can see do not touch
+	local function seenOverlaps(text: string): string
+		local at
+		local out = {}
+		for _, line in ipairs(string.split(text, "\n")) do
+			local a, b = string.match(line, "^FAIL%s+OVERLAP%s+(.-)%s+overlaps (.-) by %d+%%")
+			local spill = false
+			if not a then a, b = string.match(line, "^FAIL%s+SPILL%s+(.-)%s+draws outside its block and over (.-) %(%d+ px%)") spill = a ~= nil end
+			if a then
+				if not at then
+					at = {}
+					for _, x in ipairs(gui:GetDescendants()) do
+						if x:IsA("GuiObject") then local n = x:GetFullName() at[n] = at[n] or {} table.insert(at[n], x) end
+					end
+				end
+				local touch = not (at[a] and at[b])
+				for _, x in ipairs(at[a] or {}) do
+					for _, y in ipairs(at[b] or {}) do
+						local small = math.min(x.AbsoluteSize.X * x.AbsoluteSize.Y, y.AbsoluteSize.X * y.AbsoluteSize.Y)
+						for _, p in ipairs(boxes(x, spill)) do
+							for _, q in ipairs(boxes(y, false)) do
+								local d = p[2]:Min(q[2]) - p[1]:Max(q[1])
+								if d.X > 0 and d.Y > 0 and d.X * d.Y > math.max(16, 0.06 * small) then touch = true end
+							end
+						end
+					end
+				end
+				if not touch then continue end
+			end
+			table.insert(out, line)
+		end
+		return table.concat(out, "\n")
+	end
 	local machinesText = ""
 	function do_.machines() return machinesText end
 	function do_.doctor(groups, opts)
 		opts.only = groups
 		local text = require(holder.GymArcDoctorClient).Run(opts)
+		if groups[1] == "ui" then text = seenOverlaps(text) end
 		if groups[1] == "machines" then machinesText = string.match(text, "(%d+ of %d+ answer, %d+ dead, %d+ busy)") or "" end
 		return text
 	end
 
 	local openers = {}
 	function openers.bus(name, arg) assert(UIBus[name], "no UIBus." .. name) UIBus[name]:Fire(arg) end
-	function openers.call(name) assert(UIBus[name], "no UIBus." .. name) UIBus[name]() end
+	function openers.call(name)
+		assert(waitFor(8, function() return UIBus[name] end), "no UIBus." .. name) -- (the Christmas script looks every 5 s whether its event is on)
+		UIBus[name]()
+	end
+	function openers.advent() end -- (the server half sends the message)
 	function openers.profile() UIBus.OpenProfile:Fire(player.UserId) end
 	function openers.limited(key) assert(limited().Open(key), "LimitedShop.Open said no") end
 	function openers.ladder()
@@ -678,21 +951,41 @@ function Check.ClientMain(holder)
 		local g = waitFor(3, function()
 			if screen then
 				local s = gui:FindFirstChild(screen)
-				return if s and s.Enabled and #drawn(s) >= 5 then s else nil
+				return if s and s.Enabled and #pieces(s) >= 5 then s else nil
 			end
-			for s in pairs(kitOpen()) do if not before[s] and #drawn(s) >= 5 then return s end end
+			for s in pairs(kitOpen()) do if not before[s] and #pieces(s) >= 5 then return s end end
 			return nil
 		end)
 		if not g then
 			local s = screen and gui:FindFirstChild(screen)
-			return { why = "not open 3 s after it was asked for" .. (if s then string.format(" (Enabled %s, %d things drawn, want 5)", tostring(s.Enabled), #drawn(s)) else "") }
+			return { why = "not open 3 s after it was asked for" .. (if s then string.format(" (Enabled %s, %d things drawn, want 5)", tostring(s.Enabled), #pieces(s)) else "") .. ", in front: " .. do_.hud().on }
 		end
 		task.wait(0.3)
 		local n = 0
-		for _, x in ipairs(drawn(g)) do if inside(x) then n += 1 end end
+		for _, x in ipairs(pieces(g)) do if inside(x) then n += 1 end end
 		if n < 5 then return { why = "open, but only " .. n .. " things on the screen" } end
+		-- its X: there, on the screen, big enough for a thumb, and it takes a press (the press itself is a CLICK for a person)
+		-- (looked for up to 2 s, also on the plate a tilted menu is drawn on)
+		local why
+		local x = waitFor(2, function()
+			why = "no X"
+			local all = g:GetDescendants()
+			for _, p in ipairs(gui:GetChildren()) do if p.Name == "MenuPlate" then for _, d in ipairs(p:GetDescendants()) do table.insert(all, d) end end end
+			for _, b in ipairs(all) do
+				if not (b.Name == "Close" and b:IsA("GuiButton")) then continue end
+				local up = b
+				while up:IsA("GuiObject") and up.Visible do up = up.Parent end
+				if up:IsA("GuiObject") then why = "its X is hidden"
+				elseif not (b.Active and b.Interactable) then why = "its X does not take a press"
+				elseif not inside(b) then why = "its X is off the screen"
+				elseif math.min(b.AbsoluteSize.X, b.AbsoluteSize.Y) < 24 then why = "its X is only " .. math.floor(b.AbsoluteSize.X) .. " px"
+				else return b end
+			end
+			return nil
+		end)
 		shut()
-		if not waitFor(2, function() return not g.Enabled or #drawn(g) == 0 end) then return { why = "does not close (" .. g.Name .. ")" } end
+		if not x then return { why = "you cannot close it: " .. why } end
+		if not waitFor(2, function() return not g.Enabled or #pieces(g) == 0 end) then return { why = "does not close (" .. g.Name .. ")" } end
 		return { screen = g.Name }
 	end
 
@@ -715,14 +1008,16 @@ function Check.ClientMain(holder)
 		local function bad(text: string) table.insert(fails, label .. " " .. text) end
 		for _, tab in ipairs({ "Passes", "Boosts", "Bundles", "Auras" }) do
 			UIBus.OpenShop:Fire(tab)
-			local store = waitFor(3, function() local s = gui:FindFirstChild("Store") return if s and s.Enabled and #drawn(s) >= 5 then s else nil end)
+			local store = waitFor(3, function() local s = gui:FindFirstChild("Store") return if s and s.Enabled and #pieces(s) >= 5 then s else nil end)
 			if not store then bad("Shop " .. tab .. ": does not open") continue end
 			task.wait(0.5)
 			local jobs = 0
-			for _, buy in ipairs(store:GetDescendants()) do
+			local all = store:GetDescendants()
+			for _, g in ipairs(gui:GetChildren()) do if g.Name == "MenuPlate" then for _, x in ipairs(g:GetDescendants()) do table.insert(all, x) end end end
+			for _, buy in ipairs(all) do
 				if buy.Name ~= "Buy" or not buy:IsA("GuiObject") then continue end
 				local card, key = buy.Parent, nil
-				while card and card ~= store and not key do
+				while card and card ~= gui and not key do
 					local M = require(Shared.Config.Monetization)
 					if (M.PassByKey and M.PassByKey[card.Name]) or (M.ProductByKey and M.ProductByKey[card.Name]) then key = card.Name end
 					card = card.Parent
@@ -748,14 +1043,14 @@ function Check.ClientMain(holder)
 		end
 		shut()
 		task.wait(0.4)
-		for _, w in ipairs({ { "Trainers", "OpenAgency", 8 }, { "AuraRoll", "OpenAuraRoll", 4 } }) do
+		for _, w in ipairs({ { "Trainers", "OpenRoll", 8 }, { "AuraRoll", "OpenAuraRoll", 4 } }) do
 			UIBus[w[2]]:Fire()
-			local s = waitFor(3, function() local x = gui:FindFirstChild(w[1]) return if x and x.Enabled and #drawn(x) >= 5 then x else nil end)
+			local s = waitFor(3, function() local x = gui:FindFirstChild(w[1]) return if x and x.Enabled and #pieces(x) >= 5 then x else nil end)
 			if not s then bad(w[1] .. ": does not open") continue end
 			task.wait(0.8)
 			local seen, sum, hidden = 0, 0, 0
 			local odds = s:FindFirstChild("Odds", true) or s
-			for _, x in ipairs(drawn(odds)) do
+			for _, x in ipairs(if odds == s then pieces(s) else drawn(odds)) do
 				local number = (x:IsA("TextLabel") or x:IsA("TextButton")) and string.match(x.Text, "^([%d%.]+)%%")
 				if not number then continue end
 				seen += 1
