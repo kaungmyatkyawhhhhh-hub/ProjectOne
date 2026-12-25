@@ -37,3 +37,11 @@ Open, small: at the hourly limit TRAIN waits while you stand within 3 studs of a
 Shared: Config.GlowUI, UI.SideMenu, UI.RightColumn, UI.IconMenus.Calm (new), UI.IconMenus.Walk. Client: ProgressClient, TopBarClient, MusicPlayerClient, ActiveBoostsClient, MachineKeyClient, GuideClient, StoryClient, AdventClient. Server: ChoreService. TutorialClient was not touched.
 Source copies: `Patches/after Christmas/bought icon menus` (parts 22 and 23, modules/IconMenus). The live HUD scripts are the parents (SideMenu, RightColumn ...), not their `Round2` children.
 v5003 = Trainer Agency only (TrainerClient): since 14 Dec the header was made taller but the body kept its old height, so the chances hung out of the window.
+
+## v5016: the bar says what to train next
+Onboarding's check failed v5011: after the first bench a new player stood at 50% and nothing said LEGS (the old card did: "Tap to train legs"). Now:
+- The bar says "Train legs" instead of "Grow" whenever the game knows the next muscle. If the words are long, the percent makes room.
+- Before the first growth the bar pulses, and "Tap the bar to train LEGS!" comes after 5 s and stays until the tap.
+- Played with their steps (PLAY, TRAIN, reps, CHANGE, +10, LIFT, reps, STOP): the words are there 1.6 s after STOP; a tap sits you at the squat rack. Also seen: smallest phone, PC, returning player (hint gone after 4.0 s).
+- Changed: only IconMenus.Calm and IconMenus.Walk.
+- Not in the game: `patches/24_calm_words.luau` (a guide waits when its button is hidden for a moment, instead of ending). Onboarding asked for nothing else before the final checks.

@@ -84,7 +84,6 @@ local function step(ready: boolean)
 			if not require(script.Parent.Parent.Theme).ReducedMotion() then pulse:Play() end
 		end
 	end
-	if live then live.word.TextColor3 = if wants then Color3.fromHex("#7DFFB0") else M.Color.White end
 	-- (5 s later: the tutorial's own line stands there first)
 	if wants and not saying and os.clock() - askedAt > 5 then saying = true Calm.Line("Tap the bar to train " .. string.upper(name) .. "!", math.huge)
 	elseif saying and not wants then saying = false Calm.Line("", 0) end
@@ -222,6 +221,7 @@ local function place()
 	-- (a very narrow screen: the bar goes under the row)
 	local w = if under then 200 else math.min(BAR_W, room // 4 * 4)
 	rowBottom = top + tall + (if under then BAR_H + 6 else 0)
+	if line then line.Position = UDim2.new(0.5, 0, 0, rowBottom + 10) end
 	holder.Position = UDim2.fromOffset(if under then from - w else from + GAP, if under then top + tall + 6 else top + (tall - BAR_H) / 2)
 	holder.Size = UDim2.fromOffset(w, BAR_H)
 	if strip then draw(w, isReady()) write() end
