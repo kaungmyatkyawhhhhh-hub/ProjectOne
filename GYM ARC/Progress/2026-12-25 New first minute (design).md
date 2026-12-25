@@ -1,6 +1,6 @@
 ---
 tags: [gymarc, onboarding, design]
-status: waiting for the owner's yes, nothing built
+status: owner said yes on 26 Dec ("Yes, build it"); parts are built offline, nothing in the game. How they fit: Patches/2026-12-26 first minute (onboarding)/README.md
 ---
 # Your first minute: play first, read nothing
 
