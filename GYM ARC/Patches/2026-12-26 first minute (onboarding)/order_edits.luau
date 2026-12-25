@@ -31,4 +31,15 @@ Onboarding.NedFirst = true -- (first minute: money's share counts as 0 without t
 	local okS, LiveSwitches]], [[	if UIBus.InTutorial() or game:GetService("Players").LocalPlayer:GetAttribute("FirstMinute") == true then return true end
 	local Shared = script.Parent.Parent
 	local okS, LiveSwitches]] },
+	-- the first growth can't be tapped away before the new body is ready (bodies: about 1.9 s from the gold glow, the figure goes at about 3.2 s).
+	-- A child who just hammered GROW! goes on tapping. After 4 s a tap shortens the look as always
+	{ "ReplicatedStorage.Shared.VFX.GrowthFX", [[if os.clock() - startedAt >= SKIP_AFTER then skipped = true end]], [[if os.clock() - startedAt >= (if hooks.first then 4 else SKIP_AFTER) then skipped = true end]] },
+	-- "You grew! Muscle tier 1" at a quarter of the bar: not while the body really stays the same until the first growth (bodies), in both halves of the test
+	{ "StarterPlayer.StarterPlayerScripts.ProgressClient.Round2", [[	if not character then return end
+	Audio.Play2D("Grew")]], [[	if not character then return end
+	if player:GetAttribute("FirstMinute") == true then return end
+	local data = ClientData.Get()
+	local since = GrowthSpurts.FirstGrowthSince and GrowthSpurts.FirstGrowthSince()
+	if since and (data.growthSpurts or 0) == 0 and type(data.meta) == "table" and (tonumber(data.meta.firstJoin) or 0) >= since then return end
+	Audio.Play2D("Grew")]] },
 }
