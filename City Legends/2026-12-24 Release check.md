@@ -1,6 +1,7 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Live now (25 Dec 2026)
+- **To publish next: 2833 (saved 26 Dec, not live yet).** New in it: the language page, the first drive as tutorial ([[2026-12-25 First minute - playable tutorial]]), blocked assets out ([[2026-12-25 Blocked assets removed]]), a passed car pays only once. All 249 scripts equal the repo except the unfinished GDB dashboard (`LamboClusterArt`, not switched on). Tested in Studio Play, not on a real phone.
 - **The owner published version 2808.** Checked inside the live version itself (Open Cloud Luau run on version 2808): 247 of 248 scripts equal the repo (`LamboClusterArt` differs on purpose), save store `CityLegends_v1`, no test leftovers, 5 spins, VIP +20%, shop ids right. All 3 passes and 17 products are for sale at the right prices.
 - **Not seen yet:** nobody has joined since the publish (0 players, 199 visits), so the live game has not been played.
 - **Still wrong on the live page:** ~~the icon and thumbnail are Roblox's grey defaults~~ (done 25 Dec: icon + 3 thumbnails live, see [[2026-12-25 Icon and thumbnails - second set]]), ~~the description is empty~~ (done 25 Dec, 6 lines, live), private servers are off, rating "Minimal, 16+".
