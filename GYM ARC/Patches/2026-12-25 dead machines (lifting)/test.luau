@@ -41,7 +41,7 @@ local function chunk(src)
 		cut(src, "local STONE_R =", "function YARD.hand("),
 		cut(src, "local function forgetMachine(", "-- (owner, 27 Oct: \"why im still lagging in fps\""),
 		cut(src, if string.find(src, "bars.reg = {}", 1, true) then "bars.reg = {}" else "local function setupMachine(", "------------------------------------------------------------------------\n-- Input + session"),
-		"return { offsets = plateOffsets, rest = barRest, posed = posed, forget = forgetMachine, bars = bars, step = function(m) if bars.register then bars.register(m, true) end end }",
+		"return { offsets = plateOffsets, rest = barRest, posed = posed, forget = forgetMachine, bars = bars, step = function(m) if bars.register then bars.register(m, true, true) end end }",
 	}, "\n")
 end
 
@@ -74,14 +74,14 @@ local function part(name, y, parent) local p = inst(name, "BasePart") p.CFrame, 
 
 local function world(src)
 	lost = false
-	local W = { reps = {}, added = {}, warns = 0, clock = 0 }
+	local W = { reps = {}, added = {}, warns = 0, clock = 0 } W.player = inst("Player") rawset(W.player, "UserId", 1)
 	local gym, tagged, came, loops = inst("Workspace"), {}, signal(), {}
 	gym.BulkMoveTo = function(_, list, cfs) for i, p in list do p.CFrame = cfs[i] end end
 	local CS = { GetTagged = function() local t = {} for m in tagged do table.insert(t, m) end return t end, GetInstanceAddedSignal = function() return came end }
 	local tiers = {} for i = 1, 5 do tiers[i] = {} end
 	local byId = { FlatBench = { load = "Bar", tiers = tiers }, PullUpBar = { load = "Load", tiers = tiers }, AtlasStone = { load = "Bar", tiers = tiers }, KegToss = { load = "Bar", tiers = tiers } }
 	local G = setmetatable({ W = W, workspace = gym, CollectionService = CS, Machines = { ById = byId }, CFrame = CF, Vector3 = V3,
-		Enum = { BulkMoveMode = { FireCFrameChanged = 1 } }, player = { UserId = 1 }, MuscleRig = { SetTraining = function() end }, warn = function() W.warns += 1 end,
+		Enum = { BulkMoveMode = { FireCFrameChanged = 1 } }, player = W.player, MuscleRig = { SetTraining = function() end }, warn = function() W.warns += 1 end,
 		os = { clock = function() return W.clock end }, require = function() return { Other = function() end } end, Shared = { VFX = {} }, stackRest = {}, ReplicatedStorage = { GetAttribute = function() return W.off end },
 		debug = debug, task = { spawn = function(f, ...) local co = coroutine.create(f) local ok, e = coroutine.resume(co, ...) if not ok then W.warns += 1 W.err = e end if coroutine.status(co) == "suspended" then table.insert(loops, co) end end,
 			wait = function() coroutine.yield() end, delay = function() end } }, { __index = getfenv and getfenv() or _G })
@@ -120,7 +120,7 @@ case("THE FAULT: 119 machines, 43 there, 76 arrive while signals are lost", fals
 	for i = 44, 119 do local m = W.machine(if i % 2 == 0 then "PullUpBar" else "FlatBench") W.tag(m) all[i] = m end
 	lost = false W.run(1)
 	local n = 0 for _, m in all do if W.alive(m) then n += 1 end end
-	W.note = ("alive %d of 119"):format(n) return n == 119
+	W.note = ("alive %d of 119, rescued %s"):format(n, tostring(W.player:GetAttribute("MachinesRescued"))) return n == 119 and W.player:GetAttribute("MachinesRescued") == 76
 end)
 case("bar and plates arrive late, those signals are lost", false, function(W) W.start() local m = W.machine("FlatBench", false) W.tag(m) lost = true W.fill(m) lost = false W.run(1) return W.alive(m) end)
 case("the MachineId comes after the machine", false, function(W) W.start() local m = W.machine("PullUpBar") m:SetAttribute("MachineId", nil) W.tag(m) m:SetAttribute("MachineId", "PullUpBar") W.run(1) return W.alive(m) end)
@@ -174,6 +174,13 @@ end)
 case("switch off: late bar and plates still work by their own signal", true, function(W) W.off = true W.start() local m = W.machine("FlatBench", false) W.tag(m) W.fill(m) return W.alive(m) end)
 case("switch off: a missed machine still works once you step on it", false, function(W) W.off = true W.start() lost = true local m = W.machine("FlatBench") W.tag(m) lost = false W.run(5) local asleep = W.M.rest[m] == nil W.M.step(m) return asleep and W.alive(m) end)
 case("a machine kept outside the map is left alone", true, function(W) local m = W.machine("FlatBench") W.start() put(m, nil) W.tag(m) W.run(2) return W.warns == 0 end)
+
+case("a good start counts no rescue, stepping on a missed one counts 1", false, function(W)
+	for _ = 1, 20 do W.tag(W.machine("FlatBench")) end W.start() for _ = 1, 20 do W.tag(W.machine("FlatBench")) end W.run(3)
+	local zero = W.player:GetAttribute("MachinesRescued") == 0
+	lost = true local m = W.machine("PullUpBar") W.tag(m) W.M.step(m) lost = false W.M.step(m) W.run(3)
+	return zero and W.player:GetAttribute("MachinesRescued") == 1
+end)
 
 local bad = 0
 for _, c in cases do

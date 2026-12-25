@@ -73,3 +73,7 @@ Frame time with the check off / on: PC 22.9 / 23.2 ms, phone size 26.4 / 26.1 ms
 - Not tried: a Members gym machine, stone and keg (their world is not open), a real phone, a bad start healing by itself.
 - Lifts of others far away or off screen stand still on purpose (old rule, saves phones): do not count them as dead.
 - If `start_stop_play` hangs on "Start play hasn't finished yet": `StudioTestService:ExecutePlayModeAsync({})` in a `task.spawn` from Edit starts Play.
+
+## v5002: the counter (onboarding's wish)
+
+`MachinesRescued` on the player (this screen only) counts every machine that the repeat check or a step-on set up because its signal had not. 0 = a good start; "rescued 76, dead 0" = a bad start that healed. In Play: good start 0, three planted machines 3, 0 dead. Offline: the 76 lost ones count 76.

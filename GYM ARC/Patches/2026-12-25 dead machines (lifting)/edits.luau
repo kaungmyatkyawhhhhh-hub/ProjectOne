@@ -137,8 +137,9 @@ CollectionService:GetInstanceAddedSignal("Machine"):Connect(setupMachine)
 end
 
 -- Sets the machine up if it is complete and isn't yet; true = it is set up. Never throws, never waits. now = true: try again
--- even right after an error (the player is stepping on it).
-function bars.register(model, now)
+-- even right after an error (the player is stepping on it). rescue = true: not the signal but the check / the step-on asked;
+-- each machine set up that way counts in the player's MachinesRescued (this screen only; 0 = no signal was missed).
+function bars.register(model, now, rescue)
 	local reg = bars.reg[model]
 	if reg and reg.bar.Parent == model and reg.plates.Parent == model then
 		for _, add in ipairs(bars.alsoAdd or {}) do add(model) end -- (the rings and the treadmill belts hang on the same signal)
@@ -154,6 +155,7 @@ function bars.register(model, now)
 	local ok, err = xpcall(bars.setup, debug.traceback, model, bar, plates)
 	if ok then
 		bars.regFail[model] = nil
+		if rescue then player:SetAttribute("MachinesRescued", (player:GetAttribute("MachinesRescued") or 0) + 1) end
 		for _, add in ipairs(bars.alsoAdd or {}) do add(model) end
 		return true
 	end
@@ -167,11 +169,12 @@ function bars.register(model, now)
 end
 function bars.sweep()
 	for _, model in ipairs(CollectionService:GetTagged("Machine")) do
-		local ok, err = pcall(bars.register, model)
+		local ok, err = pcall(bars.register, model, nil, true)
 		if not ok and not bars.sweepWarned then bars.sweepWarned = true warn("[MachineClient] check of " .. model.Name .. ": " .. tostring(err)) end
 	end
 end
 bars.watched = setmetatable({}, { __mode = "k" })
+player:SetAttribute("MachinesRescued", 0)
 function bars.arrive(model)
 	if not bars.watched[model] then
 		bars.watched[model] = true
@@ -208,7 +211,7 @@ end)
 	-- repEnd = now: the first automatic rep]==], [==[
 	local machine = Machines.ById[model:GetAttribute("MachineId")]
 	if not machine then return end
-	bars.register(model, true) -- (25 Dec) the safety net: a machine that was missed is set up as you step on
+	bars.register(model, true, true) -- (25 Dec) the safety net: a machine that was missed is set up as you step on
 	-- repEnd = now: the first automatic rep]==] },
 	{ "HUD: place the weight's text once per frame, not inside its size event", [==[
 		lbLine:GetPropertyChangedSignal("TextBounds"):Connect(function() if hud.placeReadout then hud.placeReadout() end end)
