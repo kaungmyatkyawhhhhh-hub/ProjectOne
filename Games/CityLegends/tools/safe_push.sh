@@ -13,6 +13,11 @@ for i in 1 2 3; do
 		c=$(git commit-tree "$tree" -p HEAD -p origin/master -m "Merge origin/master")
 		timeout 50 git -c merge.autostash=false merge --ff-only -q "$c" || { echo "a changed file is in the way: nothing was touched"; exit 1; }
 	fi
+	# Rules files stay short (owner, 26 Dec 2026): one grew to 38,000 words, read in every session.
+	for f in CLAUDE.md "GYM ARC/CLAUDE.md" Games/CityLegends/CLAUDE.md Games/LegendsTD/CLAUDE.md; do
+		n=$(git show "HEAD:$f" 2>/dev/null | wc -w)
+		[ "$n" -gt 1500 ] && { echo "NOT PUSHED: $f has $n words, the limit is 1500. Move details to a dated note, replace old lines instead of adding."; exit 1; }
+	done
 	timeout 50 git push -q origin HEAD:master && { echo "pushed $(git rev-parse --short HEAD)"; exit 0; }
 done
 echo "not pushed"; exit 1

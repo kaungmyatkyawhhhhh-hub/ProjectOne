@@ -12,6 +12,7 @@ ALIKE_OK = re.compile(r'(^|/)(CLAUDE|WATCH)\.md$|/Research graph/topics/|/before
 LEFTOVER = re.compile(r'\.(blend\d+|orig|tmp|bak)$', re.I)
 RAW = re.compile(r'\.(obj|npy)$', re.I)
 RAW_LIMIT_MB, RAW_AGE_DAYS = 500, 5
+RULES_WORDS = 1500   # a CLAUDE.md is read in every session: past this, move text to a dated note (owner, 26 Dec 2026)
 SHARED = .6     # a note fails when this share of its long lines is also in ONE other note
 
 def scan(root):
@@ -33,6 +34,8 @@ def main():
     with ThreadPoolExecutor(16) as ex: T = dict(zip(md, ex.map(read, md)))
     R = {}
     R['empty notes'] = [p for p in md if len(T[p].strip()) < 5]
+    R['CLAUDE.md over %d words' % RULES_WORDS] = ['%s: %d' % (p, len(T[p].split())) for p in md
+        if p.rsplit('/', 1)[-1] == 'CLAUDE.md' and not p.startswith(COPIES_OK) and len(T[p].split()) > RULES_WORDS]
     own = [p for p in md if not p.startswith(COPIES_OK) and not ALIKE_OK.search(p)]
     H = c.defaultdict(list)
     for p in own:
