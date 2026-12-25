@@ -200,10 +200,10 @@ def acc(j, b, i, n):
     return np.frombuffer(b, ty, a['count'] * n, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
 
 
-def ups(T):
+def ups(T, steep=0.5):
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     L = np.linalg.norm(n, axis=1)
-    return T[(n[:, 1] > 0.5 * L) & (L > 1e-6)]
+    return T[(n[:, 1] > steep * L) & (L > 1e-6)]
 
 
 def lift(tri, xz):
@@ -220,7 +220,7 @@ def surfaces(work):
     with Pool(PROCS) as pool:
         for ms in pool.imap_unordered(_read, sorted(glob.glob(os.path.join(SURF, '*.glb')))):
             for kind, cell, P, I, _ in ms:
-                T = ups(P[I])
+                T = ups(P[I], 0.95)      # (without the steep slivers at the slabs' edges)
                 by[cell].append((T, np.full(len(T), {'R': 0, 'RA': 1, 'RC': 2, 'RU': 3}[kind], np.uint8)))
     os.makedirs(d + '_')
     for cell, L in by.items():
@@ -494,6 +494,14 @@ def mesh(work):
         y[m], kind[m] = heights(pool, d, X[m], np.repeat(ref, len(OFFS))[m])
     Y, kind = y.reshape(-1, len(OFFS)), kind.reshape(-1, len(OFFS))
     same = lane[1:] == lane[:-1]
+    # one place far off its neighbours along the lane (a sliver at a slab's edge, a face of the old road below): a hole
+    m = np.flatnonzero((lane[4:] == lane[:-4]) & driven[2:-2]) + 2
+    y5 = np.stack([Y[m + g] for g in range(-2, 3)])
+    y5 = np.where(np.isfinite(y5), y5, np.nan)
+    with np.errstate(all='ignore'):
+        import warnings
+        warnings.simplefilter('ignore', RuntimeWarning)       # (five holes in a row have no middle value)
+        Y[m] = np.where(np.isfinite(Y[m]) & (np.abs(Y[m] - np.nanmedian(y5, 0)) > 0.3), np.nan, Y[m])
     # holes up to 2 stations long in the road mesh: the strip runs on over them
     hole = np.isnan(Y) & driven[:, None]
     idx = np.arange(len(Y))
@@ -554,7 +562,7 @@ def mesh(work):
                 kept[a + i:a + j + 1] = True
                 strips.append((k, i, j, False))
     say(ok & ~kept, 5)
-    np.savez(os.path.join(work, 'why.npz'), C=C, lane=lane, why=why, ref=ref)
+    np.savez(os.path.join(work, 'why.npz'), C=C, lane=lane, why=why, ref=ref, D=D, W=W, road=np.array([str(l['road']) for l in lanes]), pairs=pr[kept[pr[:, 0]]])
     for k, t in enumerate(('no game lane inside', 'kerb or another road on it', 'no road mesh', 'a step in the road, or too tight a bend', 'another strip there, or too short'), 1):
         km['left out: ' + t] = (why == k).sum() * DS / 3000
     km['covered'] = sum(j - i for _, i, j, _ in strips) * DS / 3000

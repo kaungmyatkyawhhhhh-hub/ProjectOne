@@ -999,7 +999,7 @@ local function buildCarStrip(wallet: any)
 		Parent = if touch then wallet else hud:FindFirstChild("Speedometer"),
 	})
 	local _, setBadge = Pack.classBadge(h, { Parent = strip })
-	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, if touch then -3 else -5), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
+	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, if touch then -5 else -7), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
 	local _, fill = Pack.bar({ Position = UDim2.new(0, gap, 1, if touch then -5 else -9), Size = UDim2.new(1, -gap, 0, if touch then 5 else 9), Parent = strip }, if touch then 1.6 else 3)
 	carStripSet = function(info: { [string]: any }?)
 		strip.Visible = info ~= nil

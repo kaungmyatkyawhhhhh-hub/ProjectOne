@@ -14,7 +14,7 @@ tells how far its blank board, slab edge and awning stand out behind a sign: the
 
 A bay can get a sign when: its panel and shell are in the place, outside every KeepOut box and later landmark site; the
 first road straight out of the wall is a main or middle road (ROADS) with its carriageway edge within REACH, nothing
-between; the sign touches no building outline; its foot is 9.0-10.6 studs over the ground; not in a school / religious /
+between; the sign touches no building outline; its foot is 9.0-10.2 studs over the ground; not in a school / religious /
 hospital / military compound (OSM). SHARE of those bays get one. Same sign never within APART studs.
 Cells, axes, centres: as buildings_1to1.py (1,792-stud cells, world studs, centre and size in the mesh's name, glb.py).
 """
@@ -44,12 +44,16 @@ THICK = 0.3
 REACH = 60.0
 APART = 60.0
 SHARE = 0.64          # of the bays that can have a sign
+SHARE_MIN = 0.55      # in the few cells that would go over BUDGET triangles (those also leave out the undersides)
+BUDGET = 1500
+FOOT = (9.0, 10.2)    # studs from the pavement to the sign's lower edge (3.0-3.4 m)
+RAISE = 0.65          # where the ground is higher than the building's base: up to this much higher (and so less tall)
 BLADES = 0.05         # of all signs
 TWO_ATLASES = 150     # a cell with more signs than this uses both pictures (one more draw call)
 ROADS = {"trunk", "primary", "secondary", "tertiary", "trunk_link", "primary_link", "secondary_link", "tertiary_link",
          "unclassified"}
 # fascia per archetype, metres in the panel's frame: bays a sign spans, side margin, foot, highest top
-FASCIA = {"walkup": (1, 0.10, 3.22, 3.87), "township": (1, 0.05, 3.08, 4.20), "colonial": (2, 0.35, 3.40, 4.28)}
+FASCIA = {"walkup": (1, 0.10, 3.22, 3.87), "township": (1, 0.05, 3.08, 4.20), "colonial": (2, 0.35, 3.36, 4.28)}
 ASPECT = (4.6, 5.05)  # the picture's own, and the most a sign may be stretched to
 BLADE_FOOT = {"walkup": 3.94, "township": 4.36, "colonial": 4.64}   # over the ground-floor slab, over the fascias
 BLADE_OUT, BLADE_H, BLADE_T = 2.0, 2.0 * 227 / 62, 0.16
@@ -373,9 +377,6 @@ def candidates(state, extra_keepout=None):
                     return best, a
                 for b, n, x0, x1, y0, y1, deep in places:
                     x0, x1 = x0 * sx, x1 * sx
-                    w = x1 - x0
-                    h = min(w / ASPECT[0], y1 - y0)
-                    w2 = min(w, h * ASPECT[1])
                     xm = (x0 + x1) / 2
                     road, a = look(xm)
                     if not road or att[road[1]][0] not in ROADS or road[0] > REACH:
@@ -397,8 +398,21 @@ def candidates(state, extra_keepout=None):
                     if not any(shells.hit(cx - nx * q, py + y0 + 1, cz - nz * q) is not None for q in (2, 4, 7)):
                         drop["no shell behind (building not in the place)"] += n
                         continue
-                    # the line of sight and the sign's own plan against every building
+                    # ground in front of the shop (terrain skin; on the road's own pavement: its height)
+                    gy = max(ground(tag, ox + ax * u + nx * 2.5, oz + az * u + nz * 2.5) for u in (x0, xm, x1))
                     e = road[0]
+                    if e < att[road[1]][4] + 1.5:
+                        gy = max(gy, att[road[1]][3] + 0.5)
+                    clear = py + y0 - gy
+                    up = min(max(0.0, FOOT[0] + 0.005 - clear), RAISE)
+                    y0, clear = y0 + up, clear + up
+                    if not FOOT[0] <= clear <= FOOT[1]:
+                        drop["foot not 9.0-10.2 studs over the pavement"] += n
+                        continue
+                    w = x1 - x0
+                    h = min(w / ASPECT[0], y1 - y0)
+                    w2 = min(w, h * ASPECT[1])
+                    # the line of sight and the sign's own plan against every building
                     if e > 1 and len(ftree.query(LineString([a, (a[0] + nx * (e - 0.5), a[1] + nz * (e - 0.5))]), predicate="intersects")):
                         drop["another building between"] += n
                         continue
@@ -407,14 +421,6 @@ def candidates(state, extra_keepout=None):
                                     ((xm - w2 / 2, back), (xm + w2 / 2, back), (xm + w2 / 2, front), (xm - w2 / 2, front))])
                     if any(foot[q].intersection(rect).area > 1e-4 for q in ftree.query(rect, predicate="intersects")):
                         drop["would touch another building"] += n
-                        continue
-                    # ground in front of the shop (terrain skin; on the road's own pavement: its height)
-                    gy = max(ground(tag, ox + ax * u + nx * 2.5, oz + az * u + nz * 2.5) for u in (x0, xm, x1))
-                    if e < att[road[1]][4] + 1.5:
-                        gy = max(gy, att[road[1]][3] + 0.5)
-                    clear = py + y0 - gy
-                    if not 9.0 <= clear <= 10.6:
-                        drop["foot not 9.0-10.6 studs over the pavement"] += n
                         continue
                     if others.hit(cx + nx * front, py + y0 + h / 2, cz + nz * front) is not None:
                         drop["another placed part there"] += n
@@ -440,7 +446,12 @@ def choose(cand, foot):
     pics = {n: [s for s, _ in A.cells(n)] for n in (1, 2)}
     cand.sort(key=lambda q: (q["tag"], q["tile"], round(q["o"][0], 1), round(q["o"][2], 1), q["bay"]))
     # SHARE of the shops, in runs (neighbours open together), no sign into another (inner corners)
-    signs = [q for q in cand if rnd("s", round(q["c"][0]), round(q["c"][2])) < SHARE]
+    def cell(q):
+        return int(q["c"][0] // CELL), int(q["c"][2] // CELL)
+    room = Counter(cell(q) for q in cand)
+    dense = {c for c, n in room.items() if n * SHARE * 7.2 > BUDGET}     # (about 7.2 triangles a sign, 5.4 with no underside)
+    share = {c: max(SHARE_MIN, min(SHARE, 0.97 * BUDGET / 5.4 / n)) if c in dense else SHARE for c, n in room.items()}
+    signs = [q for q in cand if rnd("s", round(q["c"][0]), round(q["c"][2])) < share[cell(q)]]
     tree = STRtree([q["rect"].buffer(0.05) for q in signs])
     gone = set()
     for i, q in enumerate(signs):
@@ -468,7 +479,7 @@ def choose(cand, foot):
         blades.append(dict(q, is_blade=True, x=x, y0=y, y1=y + BLADE_H, back=v0, deep=deep, rect=rect, c=c, n=0, clear=q["clear"] - q["y0"] + y))
     signs += blades
     for q in signs:
-        q["cell"] = (int(q["c"][0] // CELL), int(q["c"][2] // CELL))
+        q["cell"], q["under"] = cell(q), cell(q) not in dense
     per = Counter(q["cell"] for q in signs)
     # a picture for every place: never the same one within APART, the least used first
     used, grid = Counter(), defaultdict(list)
@@ -520,11 +531,13 @@ def mesh_of(q, m, px, dark, sides):
         quad(m, [W(r, lo, out), W(r, lo, back), W(r, hi, back), W(r, hi, out)], pic, (ax, 0.0, az))
         quad(m, [W(l, lo, back), W(l, lo, out), W(l, hi, out), W(l, hi, back)], pic, (-ax, 0.0, -az))
         quad(m, [W(l, lo, out), W(r, lo, out), W(r, hi, out), W(l, hi, out)], plain, (nx, 0.0, nz))
-        quad(m, [W(l, lo, back), W(r, lo, back), W(r, lo, out), W(l, lo, out)], plain, (0.0, -1.0, 0.0))
+        if q["under"]:
+            quad(m, [W(l, lo, back), W(r, lo, back), W(r, lo, out), W(l, lo, out)], plain, (0.0, -1.0, 0.0))
         return
     l, r, out = q["x0"], q["x1"], back + THICK
     quad(m, [W(l, lo, out), W(r, lo, out), W(r, hi, out), W(l, hi, out)], pic, (nx, 0.0, nz))
-    quad(m, [W(l, lo, back), W(r, lo, back), W(r, lo, out), W(l, lo, out)], plain, (0.0, -1.0, 0.0))
+    if q["under"]:
+        quad(m, [W(l, lo, back), W(r, lo, back), W(r, lo, out), W(l, lo, out)], plain, (0.0, -1.0, 0.0))
     if sides[0]:
         quad(m, [W(l, lo, back), W(l, lo, out), W(l, hi, out), W(l, hi, back)], plain, (-ax, 0.0, -az))
     if sides[1]:
@@ -595,7 +608,7 @@ def main():
               bays_that_can=sum(q["n"] for q in cand), bays_with_sign=sum(q["n"] for q in fas),
               share=round(sum(q["n"] for q in fas) / max(1, sum(q["n"] for q in cand)), 3), left_out_inner_corner=cut,
               triangles=sum(tri.values()), meshes=meshes, cells=len(tri), tris_per_cell_max=max(tri.values()),
-              cells_over_1500={"c%dx%d" % c: [v, per[c]] for c, v in tri.most_common() if v > 1500},
+              cells_over_1500={"c%dx%d" % c: [v, per[c]] for c, v in tri.most_common() if v > BUDGET},
               files=files, by_arch=Counter(q["arch"] for q in signs), by_road=Counter(q["hw"] for q in signs),
               gap_to_kit_face=[round(f(q["back"] - q["deep"] for q in signs), 3) for f in (min, max)],
               gap_to_wall_plane=[round(f(q["back"] for q in signs), 3) for f in (min, max)],

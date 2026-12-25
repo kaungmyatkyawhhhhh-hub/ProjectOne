@@ -832,7 +832,7 @@ end
 local chipCooldown = 0
 local function update(dt: number)
 	-- the dispatches' signs: only for the Delivery job, and not while you carry a parcel (they lay under the way arrow)
-	local signs = dispatchShown and state ~= "job"
+	local signs = dispatchShown and state ~= "job" and not Driving.menuHold -- (26 Dec) not behind the main menu: it lay under your car's name
 	for _, bb in dispatchSigns do
 		if bb.Enabled ~= signs then
 			bb.Enabled = signs
