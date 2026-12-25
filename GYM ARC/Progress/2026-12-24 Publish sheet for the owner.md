@@ -12,7 +12,7 @@ Do the steps from top to bottom. Only you do these; no session touches the websi
 1. [ ] In your browser, sign in with the alt and open Creator Hub > GYM ARC. Can you see **Monetization** and **Configurations**, and does a product's price box let you type? Change nothing yet. If not, give the alt rights in the group first.
 2. [ ] In Studio, signed in as the alt, open GYM ARC > Version History. Write down the version that is live now: ______ (we think v3560).
 
-**PUBLISHED (26 Dec): v5026** is the live version (Roblox's version list says so). Next: Restart Servers in step 3, then the phone check (4) and the friend check (4b). *Don't publish v5027: it is the same game with the test switch on again. If something needs a fix, a session writes a new READY line here.*
+**PUBLISHED 26 Dec, 02:14 PC clock: v5026** is the live version. **Don't publish again without asking a session first:** the place open in Studio now has the test switch ON. Next: Restart Servers in step 3, then the phone check (4) and the friend check (4b). *Don't publish v5027: it is the same game with the test switch on again. If something needs a fix, a session writes a new READY line here.*
    *(Before: full check passed.)* **The money update is in**, so the new names and texts of the aura packs (tables B and C) are right for this version.  *(Never publish v5022, v5023, v5025 or v5027: the test switch is on in those.)*
    *(Way back: v4935, it passed an earlier full check. It still has the older faults, for example machines that sometimes do nothing.)*
    **Before you publish:** join the live game with an account that has played before (your alt is fine). Write down its Growth Spurt, coins and skins: ______
