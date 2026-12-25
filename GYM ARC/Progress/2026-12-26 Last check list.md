@@ -110,9 +110,9 @@ In bodies' picture (overhead press) the coach's arm covers the player's arm and 
 **The two last body fixes, run by onboarding (not their author), offline:** `rest5` and `rest6`, six scenes, each fix also taken out in a copy.
 | Fix | With it | Taken out |
 |---|---|---|
-| Dribble and wave keep their own arm on the run (`Body.Posed`) | 11 of 11, ball arm at most 17 degrees off | 3 FAIL, up to 52 degrees off |
-| Arm after a shoulder or elbow that is no number (`k ~= k`) | 12 of 12, 0 script errors | script errors in `StageBodyClient`; the scene still says ALL PASS, because it doesn't count them |
-| Body after a place that is no number (`rest.v`) | 15 of 15 and 25 of 25 | 3 FAIL, the arm stays wrong |
+| Dribble and wave keep their own arm on the run (`Body.Posed`) | 10 of 10, ball arm at most 17 degrees off | 3 FAIL, up to 52 degrees off |
+| Arm after a shoulder or elbow that is no number (`k ~= k`) | 11 of 11, 0 script errors | script errors in `StageBodyClient`; the scene still says ALL PASS, because it doesn't count them |
+| Body after a place that is no number (`rest.v`) | 14 of 14 and 24 of 24 | 3 FAIL, the arm stays wrong |
 Both faults of the tests (script errors not counted; `rest5 run` measured too early) are repaired by bodies and checked again by onboarding. All scenes: `run_all.sh` in `Patches/2026-12-26 body v19/test`, by bodies' own count 57 scenes, 0 with a FAIL. Offline only, the Play is still to come.
 
 The save upgrade ran on a made-up version 0 save (stars, 3 skins, saved gift, limited copies, an unknown field): nothing lost, version 3, 2 legacy picks. Outside Play; the full load comes in Play 2.
