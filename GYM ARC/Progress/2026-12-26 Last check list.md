@@ -4,15 +4,18 @@
 Start only when menus has handed over. Any dead machine that isn't healed = stop, no READY.
 
 **A. Machines, forced.** On the player's screen only: take about 76 machines out, put them back without MachineId, then give the id back.
-- [ ] Doctor `MACHINES`, with `ReplicatedStorage.MachineSweepOff` = true: about 76 dead (proves that the check can fail). Switch gone: 0 dead within 2 s.
-- [ ] Phone, PC, and once with an old save. Real reps on three rescued machines, one of them in the Members gym: hands on the bar, counter goes up, paid once.
+- [x] (v5011, 25 Dec) Phone, new player: fix off 75 dead of 119, still 75 after 5 s; fix on 0 dead after 1.2 s, rescued 76. PC, old save: 76 dead, then 0, rescued 76. Original line: Doctor `MACHINES`, with `ReplicatedStorage.MachineSweepOff` = true: about 76 dead (proves that the check can fail). Switch gone: 0 dead within 2 s.
+- [x] (v5011) Rescued Members deadlift, squat rack, incline bench on the phone, biceps curl on PC at size 25: 3 taps = 3 reps each, EXP and coins up, fists on the bar. Original line: Phone, PC, and once with an old save. Real reps on three rescued machines, one of them in the Members gym: hands on the bar, counter goes up, paid once.
 - [ ] Step-on net alone: switch off, step on a dead machine, it wakes at once.
 
 **B. Joins.** Since v5002 the player attribute `MachinesRescued` (Client) tells whether a start was bad: read it about 5 s after PLAY, then the Doctor's `MACHINES`. Good start: rescued 0 to 2, dead 0. Bad start, healed: rescued about 76, dead 0. No `MachineSweepOff` needed here, only in A. Some starts after a pause in Edit. Write down registered, rescued, dead.
+- Before the final version (v5011, don't count for the 26): 2 phone starts and 1 PC start with an old save, all rescued 0, dead 0; respawn: 0 dead. Old save 12 of 12 PASS, also after the respawn.
 - [ ] 20 on phone size, new player. 3 on PC. 3 with an old save. One respawn.
 - [ ] `MachineSweepOff` cleared in Edit before the last save.
 
 **C. Calm phone screen**
+- FAIL v5011, phone: after the bench the bar says "GROW 50%" and nothing says LEGS for 30 s (the tap on the bar does go to the squat rack). Menus puts the words back. Fine in the same Play: TRAIN, bench arrows, TAP TO GROW, GO TO SHOP, POWER BAR, GO TO NED, his win.
+- Trap in my own test: never run an execute_luau across a camera change (PLAY, STOP). Studio's tool sets the camera back to Scriptable, then the game hides TRAIN and every hint.
 - [ ] The whole first ten minutes again, phone and PC, with it on: every step, at least as clear and as fast as before.
 - [ ] Every arrow points at the button's new place: grow bar, SHOP, BODY, ITEMS, MORE, the "poses are open" line, Genetics, the first new item.
 - [ ] The "grow" guide really points (trap: if its button isn't found, it counts as done and pays at once).
