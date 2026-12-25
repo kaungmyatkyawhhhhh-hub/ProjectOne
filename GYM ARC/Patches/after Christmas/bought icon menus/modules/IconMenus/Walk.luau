@@ -99,7 +99,7 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 	pct:GetPropertyChangedSignal("Text"):Connect(words)
 	needs:GetPropertyChangedSignal("Text"):Connect(words)
 	words()
-	if Calm.On() then Calm.Strip(strip, face, title, pct) end
+	if Calm.On() then Calm.Strip(strip, face, title, pct, needs) end
 end
 -- a slot of the item bar: its picture and a big xN
 function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
