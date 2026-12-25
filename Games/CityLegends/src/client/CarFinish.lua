@@ -7,6 +7,7 @@
 	covers, so the lamps inside show. The variants are in MaterialService, saved in the place.
 ]]
 
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))
@@ -131,6 +132,41 @@ local function cabinLight(skin: Instance)
 	light.Parent = at
 end
 
+-- (26 Dec 2026) paint can only mirror the sky and real lamps, and the night sky gives it nothing: a dark car was a black
+-- hole between two street lamps. Two small lamps over your own car, at night only, put lamp shine on the paint.
+local function nightShine(skin: Instance)
+	local model = skin.Parent
+	local root = if model and model:IsA("Model") then model.PrimaryPart else nil
+	if not (model and root) or model.Name ~= Players.LocalPlayer.Name or root:FindFirstChild("NightShine") then
+		return
+	end
+	local half = (select(2, (model :: Model):GetBoundingBox()) :: Vector3).Z / 2
+	local lamps = {}
+	for _, s in { -1, 1 } do
+		local at = Instance.new("Attachment")
+		at.Name = "NightShine"
+		at.Position = Vector3.new(2.6 * s, 4.6, (half - 0.4) * s)
+		at.Parent = root
+		local l = Instance.new("PointLight")
+		l.Color = Color3.fromRGB(255, 246, 232)
+		l.Brightness = 1.1
+		l.Range = 8
+		l.Shadows = false
+		l.Enabled = false
+		l.Parent = at
+		table.insert(lamps, l)
+	end
+	task.spawn(function()
+		while root.Parent do
+			local h = Lighting.ClockTime
+			for _, l in lamps do
+				l.Enabled = h > 18.4 or h < 5.8
+			end
+			task.wait(3)
+		end
+	end)
+end
+
 -- a soft dark shadow right under the car, on top of the real one, so it never looks like it floats
 local function contactShadow(skin: Instance)
 	local model = skin.Parent
@@ -172,10 +208,11 @@ local function gloss(d: BasePart)
 end
 
 function CarFinish.apply(id: string, skin: Instance)
+	contactShadow(skin) -- (every car since 26 Dec: phones draw no real shadows, so the others floated)
+	nightShine(skin)
 	if not CarFinish.NEW[id] then
 		return
 	end
-	contactShadow(skin)
 	local full = CarFinish.CARS[id]
 	if full then
 		cabinLight(skin)

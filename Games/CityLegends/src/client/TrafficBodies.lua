@@ -267,6 +267,23 @@ local function prepare(template: Model): Model
 			solids[i].CastShadow = true
 		end
 	end
+	-- (26 Dec) the soft dark patch under the car, the same as under your own: phones draw no real shadows
+	local patch = Instance.new("Part")
+	patch.Name = "ContactShadow"
+	patch.Size = Vector3.new(box.X * 1.3, 0.05, box.Z * 1.16)
+	patch.CFrame = cf * CFrame.new(0, 0.12 - box.Y / 2, 0)
+	patch.Transparency = 1
+	patch.CanCollide = false
+	patch.CanQuery = false
+	patch.CanTouch = false
+	patch.CastShadow = false
+	patch.Massless = true
+	patch.Parent = m
+	local soft = Instance.new("Decal")
+	soft.Face = Enum.NormalId.Top
+	soft.Texture = Config.Look.ShadowImage
+	soft.Parent = patch
+	weld(root, patch)
 	-- (no brake-light strips: traffic cars have no lights, owner 2026-11-02)
 	m:SetAttribute("Length", box.Z)
 	m:SetAttribute("Width", box.X)

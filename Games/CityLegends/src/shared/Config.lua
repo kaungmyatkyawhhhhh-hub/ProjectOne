@@ -1148,7 +1148,7 @@ Config.Look = {
 	},
 	Sliders = { Brightness = 0.5, Contrast = 0.2, Saturation = 0.3 }, -- how far each goes each way from the look
 	AmbientLow = 0.45, -- EnvironmentDiffuseScale at Ambient Low
-	ReflectionsLow = 0.35, -- EnvironmentSpecularScale at Reflections Low
+	ReflectionsLow = 0.8, -- EnvironmentSpecularScale at Reflections Low (26 Dec: was 0.35, paint looked like clay; it costs no frame time)
 	Dof = { Far = 0.12, Focus = 70, Radius = 220 }, -- a soft distance blur when a player turns it on
 	Fog = {
 		Image = "rbxassetid://123351176849967", -- tools/look_art.py
