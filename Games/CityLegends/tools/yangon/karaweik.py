@@ -1068,5 +1068,850 @@ def bird():
                     K.quad("Birds", Q(x_, y1 - .10, z1), Q(e, y1 - .10, z1), Q(e, y0, z1), Q(x_, y0, z1), [(0, g(.2)), (.8, g(.2)), (.8, g(.8)), (0, g(.8))], (0, 0, 1), both=both)
 
 
-if __name__ == "__main__" and "--atlas" in sys.argv:
+
+# ------------------------------------------------------------------------------------------------------- hull and stern
+# station: keel (x, z, half-width), band foot (x, z), band top (x, z), rim (x, z), half-width at the rim
+HULL = [((-30.0, -1.5, 5.4), (-30.0, 3.40), (-30.0, 4.26), (-30.0, 4.45), 6.0),
+        ((-26.0, -1.5, 7.4), (-26.0, 3.40), (-26.0, 4.26), (-26.0, 4.45), 8.1),
+        ((-21.0, -1.5, 7.9), (-21.0, 3.40), (-21.0, 4.26), (-21.0, 4.45), 8.55),
+        ((-3.0, -1.5, 8.0), (-3.0, 3.40), (-3.0, 4.26), (-3.0, 4.45), 8.6),
+        ((14.0, -1.5, 8.0), (14.0, 3.40), (14.0, 4.26), (14.0, 4.45), 8.6),
+        ((26.0, -1.5, 8.0), (26.0, 3.40), (26.0, 4.26), (26.0, 4.45), 8.6),
+        ((32.2, -1.5, 7.5), (32.3, 3.46), (32.25, 4.32), (32.2, 4.55), 8.45),
+        ((35.6, -1.5, 6.1), (35.56, 4.14), (35.2, 4.95), (34.9, 5.35), 7.75),
+        ((38.4, -1.4, 4.2), (37.95, 5.12), (37.4, 5.92), (37.0, 6.35), 6.95),
+        ((40.4, 1.6, 2.7), (40.7, 7.06), (40.0, 7.78), (39.5, 8.25), 6.0),
+        ((42.6, 7.2, 2.5), (42.5, 9.0), (41.75, 9.6), (41.2, 10.05), 5.15),
+        ((44.3, 10.4, 2.6), (44.05, 11.6), (43.2, 12.05), (42.55, 12.35), 4.4),
+        ((45.55, 13.6, 2.8), (45.2, 14.4), (44.3, 14.75), (43.65, 14.95), 3.85),
+        ((46.05, 16.6, 3.0), (45.8, 17.0), (44.95, 17.15), (44.3, 17.25), 3.5),
+        ((46.3, 19.30, 3.2), (46.12, 19.38), (45.3, 19.42), (44.65, 19.42), 3.35)]
+
+
+def hull():
+    both = True
+    o = np.array([0, C, 0.0])
+    n = len(HULL)
+    Lb = [0]
+    for a, b in zip(HULL, HULL[1:]):
+        Lb.append(Lb[-1] + math.dist(a[1], b[1]))
+    for sg in (1, -1):
+        def sec(h):
+            (kx, kz, kw), (fx, fz), (tx, tz), (rx, rz), w = h
+            q = lambda x, y, z: o + np.array([x, sg * y, z])
+            return dict(k=q(kx, kw, kz), f=q(fx, w - .16, fz), f2=q(fx, w + .06, fz), t=q(tx, w + .06, tz), t2=q(tx, w + .16, tz), r=q(rx, w + .16, rz),
+                        i=q(rx, w - .42, rz), d=q(rx + (.10 if rz > 5 else 0), w - .42, rz - (.22 if rz > 5 else .05)))
+        S = [sec(h) for h in HULL]
+        for i in range(n - 1):
+            a, b = S[i], S[i + 1]
+            u0, u1 = Lb[i] / 18, Lb[i + 1] / 18
+            m = (a["t"] + b["t"]) / 2 - (np.array([(HULL[i][3][0] + HULL[i + 1][3][0]) / 2 - .8, C, (HULL[i][1][1] + HULL[i + 1][1][1]) / 2]))
+            out = np.array([0, sg, 0.0])
+            K.quad("Hull", a["k"], b["k"], b["f"], a["f"], [(u0 * 1.2, sv("red", .98)), (u1 * 1.2, sv("red", .98)), (u1 * 1.2, sv("red", .02)), (u0 * 1.2, sv("red", .02))], out, both, SOFT)
+            K.quad("Hull", a["f"], b["f"], b["f2"], a["f2"], [(u0, sv("gold", .2)), (u1, sv("gold", .2)), (u1, sv("gold", .4)), (u0, sv("gold", .4))], a["f"] - a["t"] + [0, 0, -.001], both)
+            K.quad("Hull", a["f2"], b["f2"], b["t"], a["t"], [(u0, sv("band", 1)), (u1, sv("band", 1)), (u1, sv("band", 0)), (u0, sv("band", 0))], out, both, SOFT)
+            K.quad("Hull", a["t"], b["t"], b["t2"], a["t2"], [(u0, sv("gold", .2)), (u1, sv("gold", .2)), (u1, sv("gold", .4)), (u0, sv("gold", .4))], a["f"] - a["t"], both)
+            K.quad("Hull", a["t2"], b["t2"], b["r"], a["r"], [(u0, sv("gold", .8)), (u1, sv("gold", .8)), (u1, sv("gold", .3)), (u0, sv("gold", .3))], out, both, SOFT)
+            up = np.cross(b["r"] - a["r"], [0, 1, 0])
+            up = up if up[2] > 0 or (abs(up[2]) < 1e-6) else -up
+            if i >= n - 3:
+                up = np.array([-1, 0, .2])
+            K.quad("Hull", a["r"], b["r"], b["i"], a["i"], [(u0, sv("gold", .1)), (u1, sv("gold", .1)), (u1, sv("gold", .6)), (u0, sv("gold", .6))], up, both, SOFT)
+            K.quad("Hull", a["i"], b["i"], b["d"], a["d"], [(u0, sv("gold", .6)), (u1, sv("gold", .6)), (u1, sv("gold", .9)), (u0, sv("gold", .9))], (0, -sg, 0), both)
+    # floors: stone deck, then the red panels that climb the stern
+    Lr = [0]
+    for a, b in zip(HULL[6:], HULL[7:]):
+        Lr.append(Lr[-1] + math.dist(a[3], b[3]))
+    q = lambda x, y, z: o + np.array([x, y, z])
+    for i in range(n - 1):
+        A, B = HULL[i], HULL[i + 1]
+        dz = lambda h: h[3][1] - (.22 if h[3][1] > 5 else .05)
+        dx = lambda h: h[3][0] + (.10 if h[3][1] > 5 else 0)
+        wa, wb = A[4] - .42, B[4] - .42
+        up = (0, 0, 1) if i < n - 4 else (-1, 0, .3)
+        if i < 6:
+            k = max(1, int(round((B[3][0] - A[3][0]) / 6)))
+            for j in range(k):
+                f0, f1 = j / k, (j + 1) / k
+                xa, xb = A[3][0] + (B[3][0] - A[3][0]) * f0, A[3][0] + (B[3][0] - A[3][0]) * f1
+                ya, yb = wa + (wb - wa) * f0, wa + (wb - wa) * f1
+                za, zb = dz(A) + (dz(B) - dz(A)) * f0, dz(A) + (dz(B) - dz(A)) * f1
+                for y0, y1 in ((-1, 0), (0, 1)):
+                    K.quad("Hull", q(xa, y0 * ya, za), q(xb, y0 * yb, zb), q(xb, y1 * yb, zb), q(xa, y1 * ya, za), [pic("deck", 0, 0), pic("deck", 0, 1), pic("deck", 1, 1), pic("deck", 1, 0)], (0, 0, 1), both)
+        else:
+            a, b = Lr[i - 6] / Lr[-1], Lr[i - 5] / Lr[-1]
+            K.quad("Hull", q(dx(A), -wa, dz(A)), q(dx(B), -wb, dz(B)), q(dx(B), wb, dz(B)), q(dx(A), wa, dz(A)),
+                   [(a * .999, sv("tail", 0)), (b * .999, sv("tail", 0)), (b * .999, sv("tail", 1)), (a * .999, sv("tail", 1))], up, both, SOFT)
+        # the underside, seen from behind where the stern rises
+        ka, kb = A[0], B[0]
+        K.quad("Hull", q(ka[0], -ka[2], ka[1]), q(kb[0], -kb[2], kb[1]), q(kb[0], kb[2], kb[1]), q(ka[0], ka[2], ka[1]),
+               [(0, sv("red", .1)), (.2, sv("red", .1)), (.2, sv("red", .9)), (0, sv("red", .9))], (.6, 0, -.4) if i > 7 else (0, 0, -1), both, SOFT)
+    # the flat top of the stern
+    h = HULL[-1]
+    w = h[4]
+    zt = h[3][1]
+    K.quad("Hull", q(h[0][0], -h[0][2], h[0][1] + .1), q(h[0][0], h[0][2], h[0][1] + .1), q(h[3][0] + .1, w - .42, zt - .02), q(h[3][0] + .1, -w + .42, zt - .02),
+           [(0, sv("gold", .1)), (.5, sv("gold", .1)), (.5, sv("gold", .9)), (0, sv("gold", .9))], (0, 0, 1), both)
+    for sg in (1, -1):
+        for a, b, c, d in (((h[0][0], h[0][2], zt - .12), (h[1][0], w + .06, zt - .04), (h[3][0], w + .16, zt), (h[3][0] + .1, w - .42, zt - .02)),):
+            K.quad("Hull", *[q(x, sg * y, z) for x, y, z in (a, b, c, d)], [(0, sv("gold", .2)), (.1, sv("gold", .2)), (.1, sv("gold", .6)), (0, sv("gold", .6))], (0, 0, 1), both)
+        # the low carved crest where the railing ends and the stern begins to climb
+        prism("Hull", [(32.55, 4.4), (32.55, 5.75), (34.2, 5.62), (35.6, 6.05), (37.3, 7.0), (37.2, 6.2), (34.9, 5.15)],
+              [(0, sv("carve", 1)), (0, sv("carve", 0)), (.14, sv("carve", 0)), (.26, sv("carve", 0)), (.42, sv("carve", .1)), (.42, sv("carve", 1)), (.2, sv("carve", 1))],
+              q(0, 0, 0) + [0, sg * 7.62, 0], (1, -sg * .15, 0), (0, 0, 1), (sg * .15, 1, 0), .16, both=both)
+
+    # deck between the hulls, its carved front with the arch, and the shaded piles behind
+    yb = C - 8.6 + .30
+    for x0, x1 in ((-14.2, -11.4), (17.2, 21.4)):
+        for y0, y1 in ((-yb, 0), (0, yb)):
+            K.quad("Hull", (x0, y0, 4.36), (x1, y0, 4.36), (x1, y1, 4.36), (x0, y1, 4.36), [pic("deck", 0, 0), pic("deck", 0, 1), pic("deck", 1, 1), pic("deck", 1, 0)], (0, 0, 1))
+    box("Hull", -14.50, -14.2, -yb, yb, 3.45, 4.45, "band", 9.0, faces="xXzZ")
+    ar = [(-yb, 3.40), (-yb, 1.2), (-4.35, 1.9), (-3.9, 2.5), (-3.2, 2.55), (-2.8, 3.0), (-1.9, 2.9), (-1.3, 3.2), (0, 3.12), (1.3, 3.2), (1.9, 2.9), (2.8, 3.0), (3.2, 2.55), (3.9, 2.5), (4.35, 1.9), (yb, 1.2), (yb, 3.40)]
+    prism("Hull", ar, [(a / 14 + .5, sv("carve", min(1, max(0, (3.45 - b) / 2.3)))) for a, b in ar], (-14.33, 0, 0), (0, 1, 0), (0, 0, 1), (-1, 0, 0), .2)
+    box("Hull", -13.0, 19.8, -yb - .2, yb + .2, -1.5, 4.30, "red", 18.0, faces="xXz")
+    box("Hull", 21.1, 21.45, -yb, yb, 3.45, 4.42, "band", 9.0, faces="xXzZ")
+
+
+# ------------------------------------------------------------------------------------------------------- halls
+COLS = [24.64, 20.94, 17.20, 16.00, 12.32, 8.59, 4.92, 1.18, -2.55, -6.30, -10.07, -11.36, -14.93, -18.68]
+Z0 = 4.40                                          # deck
+CX = 2.85                                          # the tower's middle along the hulls
+
+
+def bays(piece, p, q, z0, z1, n, out, i0=0, both=False, m=1):
+    """n arcade bays between two points (plan), one picture bay each."""
+    p, q = np.asarray(p, float), np.asarray(q, float)
+    for i in range(n):
+        a, b = p + (q - p) * i / n, p + (q - p) * (i + 1) / n
+        k = (i0 + i * m) % 6
+        K.quad(piece, (*a, z0), (*b, z0), (*b, z1), (*a, z1), [(k / 6, sv("arcade", 1)), ((k + 1) / 6, sv("arcade", 1)), ((k + 1) / 6, sv("arcade", 0)), (k / 6, sv("arcade", 0))], (*out, 0), both)
+
+
+def white(piece, a, b, c, d, out, both=False, name="white"):
+    K.quad(piece, a, b, c, d, [pic(name, 0, 1), pic(name, 1, 1), pic(name, 1, 0), pic(name, 0, 0)], out, both)
+
+
+def column(piece, x, y, z0, z1, r=.29, n=6, both=False, strip="column", pc=None):
+    R = lambda z: [(x + r * math.cos(2 * math.pi * (k + .5) / n), y + r * math.sin(2 * math.pi * (k + .5) / n), z) for k in range(n + 1)]
+    a, b = R(z0), R(z1)
+    P, U = [], []
+    for k in range(n):
+        P += [a[k], a[k + 1], b[k + 1], a[k], b[k + 1], b[k]]
+        if pc:
+            U += [pic(pc, .2, 1), pic(pc, .6, 1), pic(pc, .6, 0), pic(pc, .2, 1), pic(pc, .6, 0), pic(pc, .2, 0)]
+        else:
+            U += [(k / 16, sv(strip, 1)), ((k + 1) / 16, sv(strip, 1)), ((k + 1) / 16, sv(strip, 0)), (k / 16, sv(strip, 1)), ((k + 1) / 16, sv(strip, 0)), (k / 16, sv(strip, 0))]
+    P = np.array(P).reshape(-1, 3, 3)
+    nr = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    f = np.einsum("ij,ij->i", nr[:, :2], P.mean(1)[:, :2] - np.array([x, y])) < 0
+    U = np.array(U).reshape(-1, 3, 2)
+    P[f], U[f] = P[f][:, ::-1], U[f][:, ::-1]
+    K.add(piece, P, U, SOFT, both=both)
+
+
+def halls():
+    both = True
+    H = "Hall"
+    # lower storey: arcade walls, columns in front
+    z1 = 9.15
+    c = sorted(COLS)
+    wo, wi = 6.35, -6.35
+    X0, X1 = -19.35, 25.35
+    xs = [X0] + c[1:-1] + [X1]
+    k = 0
+    for a, b in zip(xs, xs[1:]):
+        if b - a < 2:                                # the narrow white pier with its gold bracket
+            white(H, (a, C + wo, Z0), (b, C + wo, Z0), (b, C + wo, z1), (a, C + wo, z1), (0, 1, 0), both)
+        else:
+            bays(H, (a, C + wo), (b, C + wo), Z0, z1, 1, (0, 1), k, both)
+            k += 2 if k % 6 != 4 else 3
+    bays(H, (X0, C + wi), (-11.0, C + wi), Z0, z1, 2, (0, -1), 1, both)
+    bays(H, (17.0, C + wi), (X1, C + wi), Z0, z1, 2, (0, -1), 3, both)
+    for x, sx, xe in ((X0, -1, -22.4), (X1, 1, 28.6)):
+        for a, b in ((wi, -3.25), (3.25, wo)):
+            bays(H, (x, C + a), (x, C + b), Z0, z1, 1, (sx, 0), 2, both)
+        # the narrower end bay under the end gable: arcade below, white gable wall above
+        for y in (-3.25, 3.25):
+            bays(H, (x, C + y), (xe, C + y), Z0, z1, 1, (0, np.sign(y)), 4, both)
+            white(H, (x, C + y, z1), (xe, C + y, z1), (xe, C + y, 12.7), (x, C + y, 12.7), (0, np.sign(y), 0), both)
+        bays(H, (xe, C - 3.25), (xe, C + 3.25), Z0, z1, 2, (sx, 0), 0, both)
+        white(H, (xe, C - 3.25, z1), (xe, C + 3.25, z1), (xe, C + 3.25, 12.7), (xe, C - 3.25, 12.7), (sx, 0, 0), both)
+        K.add(H, [(xe, C - 3.25, 12.7), (xe, C + 3.25, 12.7), (xe, C, 14.75)], [pic("white", 0, 1), pic("white", 1, 1), pic("white", .5, .3)], HARD, (sx, 0, 0), both=both)
+        for y in (-3.05, 3.05):
+            column(H, xe + sx * .42, C + y, Z0, 9.3, both=both)
+        for y in (-6.7, 6.7):
+            column(H, x + sx * .36, C + y, Z0, 9.0, both=both)
+    for x in COLS:
+        column(H, x, C + 6.72, Z0, 9.0, both=both)
+    for x in (-17.0, -12.6, 21.2, 24.2):
+        column(H, x, C - 6.72, Z0, 9.0, both=both)
+
+    # upper storeys: medallion walls (five bays in the middle, two flat ones each side), plain at the ends
+    def med(x0, x1, z0, z1, n, u, both=True):
+        for sg in (1, -1):
+            y = C + sg * 2.75
+            for i in range(n):
+                a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+                f = (u + i) / 8
+                K.quad(H, (a, y, z0), (b, y, z0), (b, y, z1), (a, y, z1), [(f, sv("medal", 1)), (f + .125, sv("medal", 1)), (f + .125, sv("medal", 0)), (f, sv("medal", 0))], (0, sg, 0), both)
+    med(-7.35, 12.95, 12.20, 14.98, 5, 0)
+    med(-16.3, -7.35, 11.9, 13.60, 2, 5)
+    med(12.95, 21.85, 11.9, 13.60, 2, 2)
+    for x0, x1, xw, sx, z0, z1, zr in ((-7.35, 0, -7.35, -1, 13.0, 14.98, 18.0), (0, 0, 12.95, 1, 13.0, 14.98, 18.0), (0, 0, -16.3, -1, 12.0, 13.6, 16.8), (0, 0, 21.85, 1, 12.0, 13.6, 16.8)):
+        white(H, (xw, C - 2.75, z0), (xw, C + 2.75, z0), (xw, C + 2.75, z1), (xw, C - 2.75, z1), (sx, 0, 0), both)
+        K.add(H, [(xw, C - 2.75, z1), (xw, C + 2.75, z1), (xw, C, zr)], [pic("white", 0, 1), pic("white", 1, 1), pic("white", .5, .1)], HARD, (sx, 0, 0), both=both)
+
+    # the middle house between the hulls: a white gable front with two windows over a gold band and three arches,
+    # the same again at the stern (the bow side is on photos; the stern side copies it)
+    for sx, xf in ((-1, -11.4), (1, 17.1)):
+        w = [(-5.8, 10.55), (5.8, 10.55), (5.8, 11.6), (3.4, 13.7), (3.4, 15.7), (0, 18.75), (-3.4, 15.7), (-3.4, 13.7), (-5.8, 11.6)]
+        P, U = [], []
+        for t in ear(w):
+            for i in t:
+                P.append((xf, w[i][0], w[i][1]))
+                U.append(pic("white", (w[i][0] + 6) / 12, (19 - w[i][1]) / 9))
+        K.add(H, P, U, HARD, (sx, 0, 0))
+        box(H, *sorted((xf, xf + sx * .16)), -5.9, 5.9, 9.74, 10.58, "carve", 12.0, faces=("x" if sx < 0 else "X") + "yYzZ")
+        for a, b, i in ((-5.2, -1.9, 1), (-1.9, 1.9, 2), (1.9, 5.2, 5)):
+            bays(H, (xf, a), (xf, b), 4.36, 9.76, 1, (sx, 0), i)
+        for y in (-5.2, -1.9, 1.9, 5.2):
+            column(H, xf + sx * .36, y, 4.36, 9.74, .27)
+        for y in (-5.2, 5.2):
+            K.quad(H, (xf, y, 4.36), (xf - sx * 8.2, y, 4.36), (xf - sx * 8.2, y, 10.6), (xf, y, 10.6), [(0, sv("arcade", 1)), (2 / 6, sv("arcade", 1)), (2 / 6, sv("arcade", 0)), (0, sv("arcade", 0))], (0, np.sign(y), 0))
+        # windows stand a little proud, in gold frames
+        x_ = xf + sx * .10
+        K.quad(H, (x_, -1.95, 11.15), (x_, 1.95, 11.15), (x_, 1.95, 13.35), (x_, -1.95, 13.35), [pic("glass", 0, 1), pic("glass", 1, 1), pic("glass", 1, 0), pic("glass", 0, 0)], (sx, 0, 0))
+        K.add(H, [(x_, -1.55, 15.85), (x_, 1.55, 15.85), (x_, 0, 17.95)], [pic("glass", .15, .9), pic("glass", .85, .9), pic("glass", .5, .15)], HARD, (sx, 0, 0))
+        for y0, y1 in ((-2.0, -1.88), (1.88, 2.0)):
+            box(H, *sorted((xf, xf + sx * .22)), y0, y1, 11.0, 13.5, "gold", faces=("x" if sx < 0 else "X") + "yY")
+        for z0, zz in ((11.0, 11.14), (13.36, 13.5)):
+            box(H, *sorted((xf, xf + sx * .22)), -1.88, 1.88, z0, zz, "gold", faces=("x" if sx < 0 else "X") + "zZ")
+        for sg in (1, -1):                           # white side walls under the upper roof
+            white(H, (xf, sg * 3.4, 13.3), (CX + sx * 5.9, sg * 3.4, 13.3), (CX + sx * 5.9, sg * 3.4, 15.75), (xf, sg * 3.4, 15.75), (0, sg, 0))
+    # tower shaft: white, a round pier on every corner, lattice windows under the first roof
+    T = "Tower"
+    for i in range(4):
+        ca, sa = [(1, 0), (0, 1), (-1, 0), (0, -1)][i]
+        r = lambda d, t, z: (CX + ca * d - sa * t, sa * d + ca * t, z)
+        white(T, r(5.95, -5.6, 10.2), r(5.95, 5.6, 10.2), r(5.95, 5.6, 18.9), r(5.95, -5.6, 18.9), (ca, sa, 0))
+        K.quad(T, r(5.95, -5.6, 18.9), r(5.95, 5.6, 18.9), r(5.95, 5.6, 20.42), r(5.95, -5.6, 20.42), [(0, sv("grid", 1)), (4 / 12, sv("grid", 1)), (4 / 12, sv("grid", 0)), (0, sv("grid", 0))], (ca, sa, 0))
+        column(T, *r(5.72, 5.72, 0)[:2], 10.2, 20.4, .52, 8, pc="white")
+
+
+# ------------------------------------------------------------------------------------------------------- roofs
+def eave(piece, x0, x1, y, sg, zb, h, yw, both, tooth=.42, d=.85, um=9.0, ends=False):
+    """a straight eave board along x at offset y (looking to sg), with its soffit back to yw and a row of points."""
+    f = lambda q: sv("fascia", q)
+    K.quad(piece, (x0, y, zb), (x1, y, zb), (x1, y, zb + h), (x0, y, zb + h), [(x0 / um, f(1)), (x1 / um, f(1)), (x1 / um, f(0)), (x0 / um, f(0))], (0, sg, 0), both)
+    K.quad(piece, (x0, y, zb), (x1, y, zb), (x1, yw, zb), (x0, yw, zb), [pic("dark", .1, .1), pic("dark", .9, .1), pic("dark", .9, .9), pic("dark", .1, .9)], (0, 0, -1), both)
+    K.quad(piece, (x0, y, zb + h), (x1, y, zb + h), (x1, y - sg * .22, zb + h), (x0, y - sg * .22, zb + h), [(0, sv("gold", .2)), (1, sv("gold", .2)), (1, sv("gold", .5)), (0, sv("gold", .5))], (0, 0, 1), both)
+    if tooth:
+        teeth(piece, (x0, y - sg * .10, zb + h - .05), (x1, y - sg * .10, zb + h - .05), tooth, d, .14, both)
+
+
+def eave_y(piece, y0, y1, x, sx, zb, h, xw, both, tooth=.42, d=.85, um=9.0):
+    f = lambda q: sv("fascia", q)
+    K.quad(piece, (x, y0, zb), (x, y1, zb), (x, y1, zb + h), (x, y0, zb + h), [(y0 / um, f(1)), (y1 / um, f(1)), (y1 / um, f(0)), (y0 / um, f(0))], (sx, 0, 0), both)
+    K.quad(piece, (x, y0, zb), (x, y1, zb), (xw, y1, zb), (xw, y0, zb), [pic("dark", .1, .1), pic("dark", .9, .1), pic("dark", .9, .9), pic("dark", .1, .9)], (0, 0, -1), both)
+    K.quad(piece, (x, y0, zb + h), (x, y1, zb + h), (x - sx * .22, y1, zb + h), (x - sx * .22, y0, zb + h), [(0, sv("gold", .2)), (1, sv("gold", .2)), (1, sv("gold", .5)), (0, sv("gold", .5))], (0, 0, 1), both)
+    if tooth:
+        teeth(piece, (x - sx * .10, y0, zb + h - .05), (x - sx * .10, y1, zb + h - .05), tooth, d, .14, both)
+
+
+def gable_roof(piece, x0, x1, yc, half, zb, zr, yw, both, um=10.0, sides=(1, -1), d=.85):
+    """a saddle roof along x: two slightly hollow slopes, eave boards, ridge crest."""
+    h = .46
+    ze = zb + h - .06
+    zm = (ze + zr) / 2 - .16
+    n = max(1, int(round((x1 - x0) / 7)))
+    for sg in sides:
+        prof = [(0, zr, 0), (half * .52, zm, .52), (half - .12, ze, 1)]
+        G = [[(x0 + (x1 - x0) * i / n, yc + sg * y, z) for i in range(n + 1)] for y, z, v in prof]
+        V = [[((x0 + (x1 - x0) * i / n) / um, sv("roof", .01 + .98 * v)) for i in range(n + 1)] for y, z, v in prof]
+        K.grid(piece, G, V, HARD, out=(0, sg * .5, 1), both=both)
+        eave(piece, x0, x1, yc + sg * half, sg, zb, h, yc + sg * yw, both, d=d)
+    # ridge: a low gold board with points
+    box(piece, x0, x1, yc - .11, yc + .11, zr - .12, zr + .20, "gold", faces="yYZ", both=both)
+    teeth(piece, (x0, yc, zr + .16), (x1, yc, zr + .16), .42, d, .14, both)
+
+
+def crown(piece, x, y, sx, sy, zb, h, L, r, both=False, small=False):
+    """the corner of an eave: a flame finial and a carved wing rising to it along both eaves."""
+    spike(piece, (x, y, zb), r, h, (sx * .15 * r * 4, sy * .15 * r * 4), both)
+    H = h * .56
+    for e, n in (((-sx, 0, 0), (0, sy, 0)), ((0, -sy, 0), (sx, 0, 0))):
+        if small:
+            poly = [(0, 0), (0, H), (L * .45, H * .34), (L, 0)]
+            uv = [(.0, sv("carve", 1)), (.0, sv("carve", 0)), (L * .05, sv("carve", .5)), (L * .1, sv("carve", 1))]
+        else:
+            poly = [(0, 0), (0, H), (L * .16, H * .80), (L * .27, H * 1.02), (L * .36, H * .60), (L * .62, H * .30), (L, 0)]
+            uv = [(a / 11, sv("carve", 1 - min(1, b / H) * .96)) for a, b in poly]
+        prism(piece, poly, uv, np.array([x, y, zb + .40 * min(1, h / 3)]) - np.array(n) * r * .35 + np.array(e) * r * .2, e, (0, 0, 1), n, r * .8, both=both)
+
+
+def dormer(piece, x, yf, sg, ym, hw, zc, zf, zfin, zeave, both=True):
+    """a small gable on the long eave: board pair, dark gable field with a gold leaf, two little slopes behind."""
+    barge(piece, (x, yf), (1, 0), (0, sg), hw, zc, zf, zfin, both=both)
+    y1 = yf - sg * .22
+    a = hw * .62
+    H = zc - zf
+    K.add(piece, [(x - a, y1, zf + .3), (x + a, y1, zf + .3), (x, y1, zf + H * .80)], [pic("dark", 0, 1), pic("dark", 1, 1), pic("dark", .5, 0)], HARD, (0, sg, 0), both=both)
+    tri = [(-.62, 0), (.62, 0), (0, 1.15)]
+    prism(piece, tri, [(0, sv("carve", 1)), (.13, sv("carve", 1)), (.065, sv("carve", 0))], (x, yf - sg * .02, zf + .42), (1, 0, 0), (0, 0, 1), (0, sg, 0), .24, both=both)
+    zr = zc - .22
+    for s in (1, -1):
+        K.quad(piece, (x, y1, zr), (x, ym, zr), (x + s * a * 1.12, ym, zeave), (x + s * a * 1.12, y1, zeave), [(0, sv("roof", 0)), (.4, sv("roof", 0)), (.4, sv("roof", 1)), (0, sv("roof", 1))], (s, 0, .8), both)
+
+
+def roofs():
+    both = True
+    R = "Roofs"
+    # the wide lower roof, hipped, hollow; eave 8.1 m out
+    zb, h = 8.95, .60
+    LV = [((-20.3 + .12, 26.35 - .12), 8.1 - .12, zb + h - .06, 1.0), ((-17.9, 23.95), 5.55, 10.68, .5), ((-15.6, 21.6), 2.72, 12.45, 0.0)]
+    n = 6
+    for sg in (1, -1):
+        G = [[(a + (b - a) * i / n, C + sg * y, z) for i in range(n + 1)] for (a, b), y, z, v in LV]
+        V = [[((a + (b - a) * i / n) / 10, sv("roof", .01 + .98 * v)) for i in range(n + 1)] for (a, b), y, z, v in LV]
+        K.grid(R, G, V, HARD, out=(0, sg * .5, 1), both=both)
+        eave(R, -20.3, 26.35, C + sg * 8.1, sg, zb, h, C + sg * 6.3, both, d=.9)
+    for e, sx in ((0, -1), (1, 1)):
+        G = [[(x[e], C - y + 2 * y * i / 4, z) for i in range(5)] for x, y, z, v in LV]
+        V = [[((-y + 2 * y * i / 4) / 10, sv("roof", .01 + .98 * v)) for i in range(5)] for x, y, z, v in LV]
+        K.grid(R, G, V, HARD, out=(sx * .5, 0, 1), both=both)
+        x = (-20.3, 26.35)[e]
+        for a, b in ((-8.1, -3.9), (3.9, 8.1)):
+            eave_y(R, C + a, C + b, x, sx, zb, h, x - sx * 1.0, both, d=.9)
+        for sg in (1, -1):
+            crown(R, x, C + sg * 8.1, sx, sg, zb - .1, 3.4, 3.0, .30, both)
+        # end bay: broken gable boards beside the white wall, lower eave in front
+        xe = (-22.4, 28.6)[e]
+        barge(R, (xe + sx * .45, C), (0, 1), (sx, 0), 6.1, 12.6, 9.15, 0, off=2.55, both=both)
+        box(R, *sorted((xe - sx * .02, xe + sx * .62)), C - 3.6, C + 3.6, 9.02, 9.46, "fascia", 9.0, faces=("x" if sx < 0 else "X") + "yYzZ", both=both)
+        teeth(R, (xe + sx * .5, C - 3.4, 9.42), (xe + sx * .5, C + 3.4, 9.42), .45, .85, .14, both)
+        for sg in (1, -1):                           # little side slopes of the end bay
+            K.quad(R, (x + sx * .02, C + sg * 3.2, 11.0), (xe + sx * .25, C + sg * 3.2, 11.0), (xe + sx * .25, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
+                   [(0, sv("roof", 0)), (.25, sv("roof", 0)), (.25, sv("roof", 1)), (0, sv("roof", 1))], (0, sg * .5, 1), both)
+            K.quad(R, (x + sx * .02, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 3.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (x + sx * .02, C + sg * 5.2, 9.05), [pic("dark", .5, .5)] * 4, (0, 0, -1), both)
+            K.quad(R, (x + sx * .02, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.05), (xe + sx * .25, C + sg * 5.2, 9.5), (x + sx * .02, C + sg * 5.2, 9.5),
+                   [(0, sv("fascia", 1)), (.25, sv("fascia", 1)), (.25, sv("fascia", 0)), (0, sv("fascia", 0))], (0, sg, 0), both)
+    for x in (14.07, 2.94, -8.33):
+        dormer(R, x, C + 8.28, 1, C + 2.8, 2.72, 13.0, 9.05, 14.3, 9.62)
+    dormer(R, 23.2, C - 8.28, -1, C - 2.8, 2.5, 12.8, 9.05, 14.1, 9.62)
+    for x in (20.8, 8.5, -2.7, -14.5):               # leaf-shaped points half way between the gables
+        prism(R, [(-.95, 0), (.95, 0), (.34, .75), (0, 1.5), (-.34, .75)], [(a / 9, sv("carve", 1 - b)) for a, b in ((-.95, 0), (.95, 0), (.34, .5), (0, 1), (-.34, .5))],
+              (x, C + 8.12, zb + h - .1), (1, 0, 0), (0, 0, 1), (0, 1, 0), .22, both=both)
+    # three steps of saddle roofs over the hull's middle
+    for x0, x1, zb_, zr, zc, zf, fin, ends, hw, half, dd in ((-8.0, 13.6, 14.92, 18.25, 18.75, 14.78, 20.55, (-1, 1), 3.95, 3.35, .85), (-16.9, -7.45, 13.50, 17.0, 17.5, 13.36, 19.2, (-1,), 3.95, 3.35, .85),
+                                                      (13.05, 22.4, 13.50, 17.0, 17.5, 13.36, 19.2, (1,), 3.95, 3.35, .85), (-24.0, -16.4, 12.50, 14.75, 15.2, 12.3, 16.6, (-1,), 3.75, 3.35, .85),
+                                                      (21.95, 29.4, 12.50, 14.75, 15.2, 12.3, 16.6, (1,), 3.75, 3.35, .85)):
+        gable_roof(R, x0, x1, C, half, zb_, zr, 2.7, both, d=dd)
+        for sx in ends:
+            x = x0 if sx < 0 else x1
+            barge(R, (x + sx * .12, C), (0, 1), (sx, 0), hw, zc, zf, fin, both=both)
+            K.quad(R, (x - sx * .06, C - half + .1, zb_ + .02), (x - sx * .06, C + half - .1, zb_ + .02), (x - sx * .06, C + .3, zr - .25), (x - sx * .06, C - .3, zr - .25), [pic("dark", 0, 1), pic("dark", 1, 1), pic("dark", .6, 0), pic("dark", .4, 0)], (sx, 0, 0), both)
+    dormer(R, 2.8, C + 3.52, 1, C, 2.98, 18.35, 14.95, 19.65, 15.45)
+
+    # the middle house: upper saddle roof and low side slopes, front and back alike
+    for sx, xf in ((-1, -11.4), (1, 17.1)):
+        xa, xb = xf + sx * .55, CX + sx * 5.9
+        a, b = min(xa, xb), max(xa, xb)
+        gable_roof(R, a, b, 0, 3.95, 15.30, 18.85, 3.3, False)
+        barge(R, (xa + sx * .10, 0), (0, 1), (sx, 0), 4.45, 19.2, 15.35, 21.5)
+        barge(R, (xa + sx * .06, 0), (0, 1), (sx, 0), 7.75, 15.6, 11.35, 0, off=2.35)
+        K.quad(R, (xa - sx * .06, -3.8, 15.34), (xa - sx * .06, 3.8, 15.34), (xa - sx * .06, .25, 18.6), (xa - sx * .06, -.25, 18.6), [pic("dark", 0, 1), pic("dark", 1, 1), pic("dark", .6, 0), pic("dark", .4, 0)], (-sx, 0, 0))
+    xa, xb = -11.95, 17.65
+    for sg in (1, -1):
+        G = [[(xa + (xb - xa) * i / 4, sg * y, z) for i in range(5)] for y, z in ((3.36, 14.0), (5.4, 12.1), (7.35, 11.0))]
+        V = [[((xa + (xb - xa) * i / 4) / 10, sv("roof", v)) for i in range(5)] for v in (.02, .5, .98)]
+        K.grid(R, G, V, HARD, out=(0, sg * .5, 1))
+        for sx, xe in ((-1, xa), (1, xb)):           # closed ends and underside
+            K.add(R, [(xe, sg * 3.36, 14.0), (xe, sg * 5.4, 12.1), (xe, sg * 5.4, 11.5), (xe, sg * 3.36, 14.0), (xe, sg * 5.4, 11.5), (xe, sg * 3.36, 13.4),
+                      (xe, sg * 5.4, 12.1), (xe, sg * 7.35, 11.0), (xe, sg * 7.35, 10.6), (xe, sg * 5.4, 12.1), (xe, sg * 7.35, 10.6), (xe, sg * 5.4, 11.5)],
+                  [(0, sv("fascia", 0)), (.2, sv("fascia", 0)), (.2, sv("fascia", 1)), (0, sv("fascia", 0)), (.2, sv("fascia", 1)), (0, sv("fascia", 1))] * 2, HARD, (sx, 0, 0))
+        K.quad(R, (xa, sg * 7.35, 10.6), (xb, sg * 7.35, 10.6), (xb, sg * 7.35, 11.0), (xa, sg * 7.35, 11.0), [(0, sv("fascia", 1)), (3, sv("fascia", 1)), (3, sv("fascia", 0)), (0, sv("fascia", 0))], (0, sg, 0))
+        for (y0, z0), (y1, z1) in (((3.36, 13.4), (5.4, 11.5)), ((5.4, 11.5), (7.35, 10.6))):
+            K.quad(R, (xa, sg * y0, z0), (xb, sg * y0, z0), (xb, sg * y1, z1), (xa, sg * y1, z1), [pic("dark", .5, .5)] * 4, (0, -sg * .5, -1))
+
+
+# ------------------------------------------------------------------------------------------------------- the tower
+def ring_box(piece, he, z0, z1, strip, um):
+    for i in range(4):
+        ca, sa = [(1, 0), (0, 1), (-1, 0), (0, -1)][i]
+        r = lambda d, t, z: (CX + ca * d - sa * t, sa * d + ca * t, z)
+        L = 2 * he / um
+        K.quad(piece, r(he, -he, z0), r(he, he, z0), r(he, he, z1), r(he, -he, z1), [(0, sv(strip, 1)), (L, sv(strip, 1)), (L, sv(strip, 0)), (0, sv(strip, 0))], (ca, sa, 0))
+
+
+def tier(he, zb, h, hb, zt, hw_body, zfoot, tooth, cr, gab, body="white"):
+    """one roof of the tower: body from zfoot, eave board at half-width he, hip up to hb at zt."""
+    T = "Tower"
+    ring_box(T, he, zb, zb + h, "fascia", 9.0)
+    for i in range(4):
+        ca, sa = [(1, 0), (0, 1), (-1, 0), (0, -1)][i]
+        r = lambda d, t, z: (CX + ca * d - sa * t, sa * d + ca * t, z)
+        if hw_body:
+            white(T, r(hw_body, -hw_body, zfoot), r(hw_body, hw_body, zfoot), r(hw_body, hw_body, zb + .02), r(hw_body, -hw_body, zb + .02), (ca, sa, 0), name=body)
+        w = hw_body or 5.9
+        K.quad(T, r(he, -he, zb), r(he, he, zb), r(w - .05, w - .05, zb), r(w - .05, -w + .05, zb), [pic("dark", .1, .1), pic("dark", .9, .1), pic("dark", .9, .9), pic("dark", .1, .9)], (0, 0, -1))
+        e = he - .14 * min(1, he / 3)
+        ze = zb + h - .04
+        m, zm = (e + hb) / 2, (ze + zt) / 2 - .12 * (he - hb)* .5
+        if he > 2.5:
+            G = [[r(d, d * t, z) for t in (-1, 0, 1)] for d, z in ((hb, zt), (m, zm), (e, ze))]
+            V = [[(d * t / 10 + .5, sv("roof", v)) for t in (-1, 0, 1)] for d, v in ((hb, .02), (m, .4), (e, .8))]
+            K.grid(T, G, V, HARD, out=(ca * .5, sa * .5, 1))
+        else:
+            K.quad(T, r(hb, -hb, zt), r(hb, hb, zt), r(e, e, ze), r(e, -e, ze), [(.45, sv("roof", .1)), (.55, sv("roof", .1)), (.6, sv("roof", .6)), (.4, sv("roof", .6))], (ca * .5, sa * .5, 1))
+        if tooth:
+            p, q = r(he - .10, -he, zb + h - .04), r(he - .10, he, zb + h - .04)
+            teeth(T, p, q, tooth, max(.5, tooth * 1.9), .12)
+        hc, L, rr = cr
+        x, y, _ = r(he, he, 0)
+        sx, sy = (1 if x > CX else -1), (1 if y > 0 else -1)
+        crown(T, x, y, sx, sy, zb - .05 * hc, hc, L, rr, small=he < 5)
+        if gab:
+            hw, H, fin = gab
+            barge(T, r(he + .10, 0, 0)[:2], (-sa, ca), (ca, sa), hw, zb + H, zb - .05 * H, zb + fin, th=.30 if he > 3 else .2, small=he < 5)
+
+
+def tower():
+    T = "Tower"
+    tier(7.56, 20.42, .62, 3.0, 23.15, 0, 0, .5, (3.0, 2.9, .28), None)
+    # cross-shaped little roofs on the first roof: two steps on every side
+    for i in range(4):
+        ca, sa = [(1, 0), (0, 1), (-1, 0), (0, -1)][i]
+        r = lambda d, t, z: (CX + ca * d - sa * t, sa * d + ca * t, z)
+        for d0, d1, w, zb, zr, zc, zf, fin, hw in ((4.6, 7.25, 1.95, 22.05, 24.0, 24.35, 20.95, 25.7, 3.65), (2.6, 5.05, 1.75, 23.55, 25.5, 25.85, 23.05, 27.3, 2.7)):
+            for s in (1, -1):
+                K.quad(T, r(d0 - 2.2, 0, zr), r(d1, 0, zr), r(d1, s * w, zb + .3), r(d0 - 2.2, s * w, zb + .3), [(0, sv("roof", 0)), (.4, sv("roof", 0)), (.4, sv("roof", .8)), (0, sv("roof", .8))], (-sa * s * .7, ca * s * .7, 1))
+                K.quad(T, r(d0 - 2.2, s * w, zb), r(d1, s * w, zb), r(d1, s * w, zb + .32), r(d0 - 2.2, s * w, zb + .32), [(0, sv("fascia", 1)), (.4, sv("fascia", 1)), (.4, sv("fascia", 0)), (0, sv("fascia", 0))], (-sa * s, ca * s, 0))
+                white(T, r(d0 - 2.2, s * (w - .35), zb - 1.6), r(d1 - .35, s * (w - .35), zb - 1.6), r(d1 - .35, s * (w - .35), zb + .05), r(d0 - 2.2, s * (w - .35), zb + .05), (-sa * s, ca * s, 0))
+                K.quad(T, r(d0 - 2.2, s * w, zb), r(d1, s * w, zb), r(d1, s * (w - .4), zb), r(d0 - 2.2, s * (w - .4), zb), [pic("dark", .5, .5)] * 4, (0, 0, -1))
+                teeth(T, r(d0 - .6, s * (w - .08), zb + .28), r(d1 - .2, s * (w - .08), zb + .28), .3, .62, .12)
+            teeth(T, r(d0 - .4, 0, zr - .05), r(d1 - .3, 0, zr - .05), .42, .62, .14)
+            x_ = d1 - .35
+            K.add(T, [r(x_, -(w - .35), zb - 1.6), r(x_, w - .35, zb - 1.6), r(x_, w - .35, zb + .3), r(x_, -(w - .35), zb - 1.6), r(x_, w - .35, zb + .3), r(x_, -(w - .35), zb + .3), r(x_, -(w - .35), zb + .3), r(x_, w - .35, zb + .3), r(x_, 0, zr - .15)],
+                  [pic("white", 0, 1), pic("white", 1, 1), pic("white", 1, .5), pic("white", 0, 1), pic("white", 1, .5), pic("white", 0, .5), pic("white", 0, .5), pic("white", 1, .5), pic("white", .5, .1)], HARD, (ca, sa, 0))
+            barge(T, r(d1 + .05, 0, 0)[:2], (-sa, ca), (ca, sa), hw, zc, zf, fin, th=.3, dents=4 if hw > 3 else 0, small=hw < 3)
+    # seven more roofs, each smaller (front photo)
+    TI = [(3.88, 25.92, .42, 1.95, 27.05, 2.62, 22.6, .32, (1.85, 1.5, .17), (1.75, 1.5, 2.2)),
+          (2.66, 27.84, .34, 1.45, 28.62, 1.88, 26.7, .26, (1.45, 1.0, .13), (1.25, 1.15, 1.7)),
+          (1.95, 29.28, .30, 1.10, 29.95, 1.36, 28.4, .22, (1.2, .8, .11), (.92, .95, 1.4)),
+          (1.42, 30.58, .26, .85, 31.10, .98, 29.7, .0, (1.0, .6, .09), (.7, .8, 1.15)),
+          (1.13, 31.75, .24, .68, 32.18, .76, 30.9, .0, (.85, .5, .08), (.56, .7, 1.0)),
+          (.86, 32.75, .22, .50, 33.12, .56, 32.0, .0, (.75, .4, .07), (.44, .6, .85)),
+          (.63, 33.72, .20, .36, 34.05, .40, 33.0, .0, (.65, .3, .06), None)]
+    for t in TI:
+        tier(*t)
+    # crown: stepped gold foot, spindle, the hti umbrella, the needle
+    def lathe(prof, n, strip, sm=SOFT, picn=None):
+        G = [[(CX + r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z) for k in range(n + 1)] for r, z in prof]
+        V = [[(pic(picn, k / n, i / (len(prof) - 1)) if picn else (k / n * .3, sv(strip, .1 + .8 * i / (len(prof) - 1)))) for k in range(n + 1)] for i in range(len(prof))]
+        K.grid(T, G, V, sm, vol=True)
+    lathe([(0, 33.9), (.36, 33.9), (.34, 34.5), (.62, 34.62), (.50, 34.95), (.34, 35.02), (.50, 35.15), (.34, 35.5), (.30, 36.2), (.17, 37.35), (0, 37.36)], 8, "gold")
+    lathe([(0, 37.18), (.50, 37.30), (.50, 37.52), (.42, 37.62), (.44, 37.95), (.30, 38.35), (.17, 38.85), (.05, 39.5), (0, 39.5)], 8, "gold")
+    lathe([(0, 39.4), (.05, 39.42), (.045, 41.0), (0, 41.55)], 4, "gold", HARD, "silver")
+
+
+# ------------------------------------------------------------------------------------------------------- rails, stern finials, bridge
+def rail(p, q, n, both=False, z=Z0, z2=None, post=True, i0=0, h=1.35):
+    """n panels between two points, a post with a bud at each joint."""
+    D = "Details"
+    p, q = np.asarray(p, float), np.asarray(q, float)
+    z2 = z if z2 is None else z2
+    e = (q - p) / np.linalg.norm(q - p)
+    nn = np.array([-e[1], e[0]])
+    for i in range(n + 1):
+        c = p + (q - p) * i / n
+        zz = z + (z2 - z) * i / n
+        if post is True or (post == "in" and 0 < i < n):
+            r = .13
+            G = [[(c[0] + r * f * a, c[1] + r * f * b, zz + dz) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1), (1, 1))] for f, dz in ((1, -.05), (1, h + .16), (1.35, h + .30))]
+            V = [[(k * .03, sv("gold", v)) for k in range(5)] for v in (.9, .5, .3)]
+            P, U = grid_tris(G, V)
+            t = (c[0], c[1], zz + h + .72)
+            for k in range(4):
+                P += [G[2][k], G[2][k + 1], t]
+                U += [V[2][k], V[2][k + 1], (.05, sv("gold", .1))]
+            P = np.array(P).reshape(-1, 3, 3)
+            U = np.array(U).reshape(-1, 3, 2)
+            nr = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+            f = np.einsum("ij,ij->i", nr[:, :2], P.mean(1)[:, :2] - c) < 0
+            P[f], U[f] = P[f][:, ::-1], U[f][:, ::-1]
+            K.add(D, P, U, HARD, both=both)
+        if i == n:
+            break
+        d = p + (q - p) * (i + 1) / n
+        zd = z + (z2 - z) * (i + 1) / n
+        a, b = c + e * .12, d - e * .12
+        w = nn * .075
+        k = (i + i0) % 4 / 4
+        for s in (1, -1):
+            K.quad(D, (*(a + w * s), zz + .10), (*(b + w * s), zd + .10), (*(b + w * s), zd + h), (*(a + w * s), zz + h), [(k, sv("rail", 1)), (k + .25, sv("rail", 1)), (k + .25, sv("rail", 0)), (k, sv("rail", 0))], (*(nn * s), 0), both)
+        K.quad(D, (*(a + w), zz + h), (*(b + w), zd + h), (*(b - w), zd + h), (*(a - w), zz + h), [(0, sv("gold", .2)), (.3, sv("gold", .2)), (.3, sv("gold", .4)), (0, sv("gold", .4))], (0, 0, 1), both)
+
+
+BR0, BR1, BR2, BRW, BRZ = 21.5, 56.0, 64.6, 1.95, 2.75     # bridge: start, end of the level part, foot of the ramp, half-width, foot height
+
+
+def details():
+    D = "Details"
+    both = True
+    P = [32.15, 28.36, 24.60, 20.83, 17.11, 15.97, 12.21, 8.48, 4.71, .96, -2.81, -6.59, -10.37, -11.47, -15.2, -19.05, -22.83, -25.7]
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        rail((a, C + 8.2), (b, C + 8.2), 1, both, post=True if i == 0 else "x", i0=i)
+        c = np.array([b, C + 8.2])
+        rail(c, c + [1e-3, 0], 1, both, post="in") if False else None
+    for x in P[1:]:
+        _post(x, C + 8.2, both)
+    # lake front of the middle deck, the inner edges at the bow and at the stern
+    rail((-14.2, -4.9), (-14.2, 4.9), 3, False, z=4.36, post=True)
+    rail((-15.0, C - 8.2), (-24.6, C - 8.2), 3, both, post=True, i0=1)
+    rail((21.9, C - 8.2), (32.15, C - 8.2), 3, both, post=True, i0=2)
+    rail((21.25, 2.3), (21.25, 4.9), 1, both, z=4.36, post=True)
+    # three silver htis on each stern
+    for y in (-2.1, 0, 2.1):
+        for r0, h0, h1 in ((.34, 19.30, 20.35), (.20, 20.25, 21.0), (.075, 20.9, 21.95 if y == 0 else 21.75)):
+            G = [[(45.35 + r0 * f * math.cos(2 * math.pi * k / 6), C + y + r0 * f * math.sin(2 * math.pi * k / 6), h0 + (h1 - h0) * q) for k in range(7)] for f, q in ((1, 0), (.62, .35), (.05, 1))]
+            K.grid(D, G, [[pic("silver", k / 6, q) for k in range(7)] for q in (.9, .5, .1)], SOFT, vol=False, out=None, both=False)
+            P_, U_, s_ = K.t[D].pop()
+            nr = np.cross(P_[:, 1] - P_[:, 0], P_[:, 2] - P_[:, 0])
+            f = np.einsum("ij,ij->i", nr[:, :2], P_.mean(1)[:, :2] - np.array([45.35, C + y])) < 0
+            P_[f], U_[f] = P_[f][:, ::-1], U_[f][:, ::-1]
+            K.add(D, P_, U_, SOFT, both=both)
+    # the open bridge to the shore: deck, red side beams, rails, piles, small roofed lamp stands
+    w = BRW
+    n = 6
+    S = [(BR0 + (BR1 - BR0) * i / n, Z0 - .02) for i in range(n + 1)] + [(BR2, BRZ)]
+    for (xa, za), (xb, zb) in zip(S, S[1:]):
+        K.quad(D, (xa, -w, za), (xb, -w, zb), (xb, w, zb), (xa, w, za), [pic("deck", 0, 0), pic("deck", 0, 1), pic("deck", 1, 1), pic("deck", 1, 0)], (0, 0, 1))
+        K.quad(D, (xa, -w, za - .75), (xb, -w, zb - .75), (xb, w, zb - .75), (xa, w, za - .75), [pic("dark", .5, .5)] * 4, (0, 0, -1))
+        for sg in (1, -1):
+            K.quad(D, (xa, sg * w, za - .75), (xb, sg * w, zb - .75), (xb, sg * w, zb), (xa, sg * w, za), [(xa / 18, sv("red", 1)), (xb / 18, sv("red", 1)), (xb / 18, sv("red", 0)), (xa / 18, sv("red", 0))], (0, sg, 0))
+    K.quad(D, (BR2, -w, BRZ - .75), (BR2, w, BRZ - .75), (BR2, w, BRZ), (BR2, -w, BRZ), [(0, sv("red", 1)), (.2, sv("red", 1)), (.2, sv("red", 0)), (0, sv("red", 0))], (1, 0, 0))
+    for sg in (1, -1):
+        rail((BR0 + .3, sg * (w - .16)), (BR1, sg * (w - .16)), 8, False, z=Z0 - .02, h=1.05)
+        rail((BR1, sg * (w - .16)), (BR2 - .3, sg * (w - .16)), 2, False, z=Z0 - .02, z2=BRZ + .06, h=1.05, post="in", i0=1)
+        _post(BR2 - .3, sg * (w - .16), False, BRZ + .06, 1.05)
+        for x in (26.5, 34.0, 41.5, 49.0):
+            column(D, x, sg * 1.45, -3.0, Z0 - .72, .24, 6, pc="white")
+        for x in (30.4, 39.0, 47.6):
+            y = sg * (w + .55)
+            for a in (-.42, .42):
+                for b in (-.42, .42):
+                    box(D, x + a - .05, x + a + .05, y + b - .05, y + b + .05, Z0 - .6, Z0 + 1.95, "gold", faces="xXyY")
+            box(D, x - .55, x + .55, y - .55, y + .55, Z0 - .75, Z0 - .55, "red", faces="xXyYzZ")
+            e, t = .78, (x, y, Z0 + 3.0)
+            q = [(x + a * e, y + b * e, Z0 + 1.95) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+            K.add(D, [p for k in range(4) for p in (q[k], q[(k + 1) % 4], t)] + [q[2], q[1], q[0], q[3], q[2], q[0]], [(.1, sv("roof", 1)), (.25, sv("roof", 1)), (.17, sv("roof", 0))] * 4 + [pic("dark", .5, .5)] * 6, HARD, vol=True)
+
+
+def _post(x, y, both, z=Z0, h=1.35):
+    r = .13
+    G = [[(x + r * f * a, y + r * f * b, z + dz) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1), (1, 1))] for f, dz in ((1, -.05), (1, h + .16), (1.35, h + .30))]
+    V = [[(k * .03, sv("gold", v)) for k in range(5)] for v in (.9, .5, .3)]
+    P, U = grid_tris(G, V)
+    for k in range(4):
+        P += [G[2][k], G[2][k + 1], (x, y, z + h + .72)]
+        U += [V[2][k], V[2][k + 1], (.05, sv("gold", .1))]
+    P = np.array(P).reshape(-1, 3, 3)
+    U = np.array(U).reshape(-1, 3, 2)
+    nr = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    f = np.einsum("ij,ij->i", nr[:, :2], P.mean(1)[:, :2] - np.array([x, y])) < 0
+    P[f], U[f] = P[f][:, ::-1], U[f][:, ::-1]
+    K.add("Details", P, U, HARD, both=both)
+
+
+# ------------------------------------------------------------------------------------------------------- build, shadows, files
+def corner_normals(P, sm):
+    """per corner: the mean of the faces that meet there and turn less than the smoothing angle."""
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    a = np.linalg.norm(n, axis=1, keepdims=True)
+    fn = n / a
+    N = np.repeat(fn[:, None], 3, 1)
+    if sm.max() <= HARD:
+        return N
+    key = np.round(P.reshape(-1, 3) * 2000).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    order = np.argsort(inv, kind="stable")
+    st = np.searchsorted(inv[order], np.arange(inv.max() + 2))
+    for g in range(inv.max() + 1):
+        c = order[st[g]:st[g + 1]]
+        f = c // 3
+        if len(c) < 2 or sm[f].max() <= HARD:
+            continue
+        F = fn[f]
+        D = F @ F.T
+        W = (D > np.cos(np.radians(np.minimum(sm[f][:, None], sm[f][None]))))
+        M = (W * a[f].T) @ F
+        M /= np.linalg.norm(M, axis=1, keepdims=True) + 1e-12
+        N[f, c % 3] = M
+    return N
+
+
+def build():
+    bird()
+    hull()
+    halls()
+    roofs()
+    tower()
+    details()
+    out = {}
+    for p in PIECES:
+        P = np.concatenate([t[0] for t in K.t[p]])
+        U = np.concatenate([t[1] for t in K.t[p]])
+        sm = np.concatenate([np.full(len(t[0]), t[2]) for t in K.t[p]])
+        ar = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1)
+        ok = ar > 2e-6
+        P, U, sm = P[ok], U[ok], sm[ok]
+        out[p] = (P, U, corner_normals(P, sm))
+    os.makedirs(WORK, exist_ok=True)
+    np.savez(os.path.join(WORK, "raw.npz"), **{p + k: v for p, t in out.items() for k, v in zip(("_P", "_U", "_N"), t)})
+    tot = 0
+    for p, t in out.items():
+        print("%-8s %6d triangles" % (p, len(t[0])))
+        tot += len(t[0])
+    print("total    %6d" % tot)
+    return out
+
+
+
+# ------------------------------------------------------------------------------------------------------- inside Blender (background)
+def b_load():
+    d = np.load(os.path.join(WORK, "raw.npz"))
+    return {p: (d[p + "_P"], d[p + "_U"], d[p + "_N"]) for p in PIECES}
+
+
+def b_ao(rays=48, far=7.0):
+    """soft shadow of every corner: rays over the half sphere, near hits count more. Water sends light back up."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    D = b_load()
+    A = np.concatenate([D[p][0] for p in PIECES])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in A.reshape(-1, 3)], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(A))])
+    k = np.arange(rays) + .5
+    ph = math.pi * (1 + 5 ** .5) * k
+    ct = np.sqrt(1 - k / rays)                      # cosine weighted
+    st = np.sqrt(k / rays)
+    L = np.stack([st * np.cos(ph), st * np.sin(ph), ct], 1)
+    out, memo = {}, {}
+    for p in PIECES:
+        P, _, N = D[p]
+        c = P.mean(1, keepdims=True)
+        Q = P + (c - P) * np.minimum(.18, .22 / (np.linalg.norm(P - c, axis=2, keepdims=True) + 1e-9))
+        fn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        fn /= np.linalg.norm(fn, axis=1, keepdims=True)
+        S = np.zeros(P.shape[:2])
+        for i in range(len(P)):
+            for j in range(3):
+                n = N[i, j]
+                key = (*np.round(Q[i, j], 2), *np.round(n, 1))
+                if key in memo:
+                    S[i, j] = memo[key]
+                    continue
+                t = np.array([0, 0, 1.0]) if abs(n[2]) < .9 else np.array([1.0, 0, 0])
+                a = np.cross(n, t)
+                a /= np.linalg.norm(a)
+                b = np.cross(n, a)
+                o = Vector(Q[i, j] + fn[i] * .02)
+                s = 0.0
+                for d in (L[:, :1] * a + L[:, 1:2] * b + L[:, 2:] * n):
+                    h = bvh.ray_cast(o, Vector(d), far)
+                    w = 1.0 if d[2] > -.05 else .72
+                    s += w if h[0] is None else w * min(1, h[3] / far) ** .8 * .85
+                S[i, j] = memo[key] = s / rays
+        out[p] = S
+    np.savez(os.path.join(WORK, "ao.npz"), **out)
+
+
+def b_scene(day=True):
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    D = b_load()
+    ao = np.load(os.path.join(WORK, "ao.npz")) if os.path.exists(os.path.join(WORK, "ao.npz")) else None
+    mat = bpy.data.materials.new("k")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    def img(f, data):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(OUT, f))
+        if data:
+            t.image.colorspace_settings.name = "Non-Color"
+        return t
+    c, m, r, g = img("karaweik_atlas.png", 0), img("karaweik_metal.png", 1), img("karaweik_rough.png", 1), img("karaweik_glow.png", 1)
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "ao"
+    mx = nt.nodes.new("ShaderNodeMixRGB")
+    mx.blend_type = "MULTIPLY"
+    mx.inputs[0].default_value = 1
+    nt.links.new(c.outputs[0], mx.inputs[1])
+    nt.links.new(vc.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], bs.inputs["Base Color"])
+    nt.links.new(m.outputs[0], bs.inputs["Metallic"])
+    nt.links.new(r.outputs[0], bs.inputs["Roughness"])
+    mat.use_backface_culling = True
+    if not day:
+        em = nt.nodes.new("ShaderNodeMixRGB")
+        em.blend_type = "MULTIPLY"
+        em.inputs[0].default_value = 1
+        nt.links.new(mx.outputs[0], em.inputs[1])
+        nt.links.new(g.outputs[0], em.inputs[2])
+        nt.links.new(em.outputs[0], bs.inputs["Emission"])
+        bs.inputs["Emission Strength"].default_value = 1.6
+    # back faces shown in hot pink, so an inside-out face cannot hide in a preview
+    geo, mixs, pink = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeEmission")
+    pink.inputs[0].default_value = (1, 0, .6, 1)
+    outn = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    nt.links.new(geo.outputs["Backfacing"], mixs.inputs[0])
+    nt.links.new(bs.outputs[0], mixs.inputs[1])
+    nt.links.new(pink.outputs[0], mixs.inputs[2])
+    nt.links.new(mixs.outputs[0], outn.inputs[0])
+    for p in PIECES:
+        P, U, N = D[p]
+        n = len(P)
+        me = bpy.data.meshes.new(p)
+        me.from_pydata(P.reshape(-1, 3).tolist(), [], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(n)])
+        uv = me.uv_layers.new(name="uv")
+        UU = U.reshape(-1, 2).copy()
+        UU[:, 1] = 1 - UU[:, 1]
+        uv.data.foreach_set("uv", UU.ravel())
+        ca = me.color_attributes.new("ao", "FLOAT_COLOR", "CORNER")
+        s = shade(ao[p]) if ao is not None else np.ones((n, 3))
+        ca.data.foreach_set("color", np.repeat(np.append(s.reshape(-1, 1), np.ones((3 * n, 0)), 1), 4, 1).ravel() ** 2.2)
+        me.use_auto_smooth = True
+        me.normals_split_custom_set(N.reshape(-1, 3).tolist())
+        me.materials.append(mat)
+        ob = bpy.data.objects.new(p, me)
+        bpy.context.scene.collection.objects.link(ob)
+    # water
+    me = bpy.data.meshes.new("water")
+    me.from_pydata([(-900, -900, 0), (900, -900, 0), (900, 900, 0), (-900, 900, 0)], [], [(0, 1, 2, 3)])
+    wm = bpy.data.materials.new("w")
+    wm.use_nodes = True
+    b2 = next(n for n in wm.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b2.inputs["Base Color"].default_value = (.05, .08, .07, 1)
+    b2.inputs["Roughness"].default_value = .22
+    me.materials.append(wm)
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("water", me))
+    w = bpy.data.worlds.new("w")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
+    if day:
+        tc, sep, ramp = w.node_tree.nodes.new("ShaderNodeTexCoord"), w.node_tree.nodes.new("ShaderNodeSeparateXYZ"), w.node_tree.nodes.new("ShaderNodeValToRGB")
+        w.node_tree.links.new(tc.outputs["Generated"], sep.inputs[0])
+        w.node_tree.links.new(sep.outputs[2], ramp.inputs[0])
+        w.node_tree.links.new(ramp.outputs[0], bg.inputs[0])
+        ramp.color_ramp.elements[0].color = (.72, .80, .88, 1)
+        ramp.color_ramp.elements[1].color = (.16, .34, .66, 1)
+        bg.inputs[1].default_value = .8
+        su = bpy.data.lights.new("sun", "SUN")
+        su.energy, su.angle, su.color = 3.6, .02, (1, .95, .86)
+        so = bpy.data.objects.new("sun", su)
+        so.rotation_euler = (math.radians(50), 0, math.radians(-125))
+        bpy.context.scene.collection.objects.link(so)
+    else:
+        bg.inputs[0].default_value = (.010, .014, .030, 1)
+        bg.inputs[1].default_value = 1
+        for x, y in ((-60, 0), (-20, 55), (30, 55), (-20, -55), (30, -55), (75, 0)):
+            l = bpy.data.lights.new("f", "POINT")
+            l.energy, l.color, l.shadow_soft_size = 26000, (1, .74, .45), 3
+            o = bpy.data.objects.new("f", l)
+            o.location = (x, y, 3)
+            bpy.context.scene.collection.objects.link(o)
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = 40
+    sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 4
+    sc.view_settings.view_transform = "Standard"
+    sc.render.image_settings.file_format = "JPEG"
+    sc.render.image_settings.quality = 90
+    return bpy
+
+
+SHOTS = {  # name: (eye, target, field of view, w, h)
+    "front": ((-150, 0, 6), (0, 0, 17.5), 26, 1100, 1000), "back": ((165, 12, 9), (0, 0, 17.5), 24, 1100, 1000),
+    "side": ((3, 175, 7), (3, 0, 17.5), 30, 1500, 800), "34": ((-105, 78, 9), (-2, 0, 15), 38, 1400, 900),
+    "bird_head": ((-55, 27, 9.5), (-34.2, 13.6, 11.5), 33, 1100, 1100), "bird_front": ((-62, 13.6, 7), (-34, 13.6, 9.6), 36, 1000, 1100),
+    "back34": ((110, 85, 16), (8, 0, 14), 38, 1400, 900), "top": ((3, 0, 190), (3, .01, 0), 30, 1400, 900), "roofs": ((-45, 60, 34), (2, 2, 17), 38, 1400, 900),
+    "deck": ((-24, 27, 6.3), (10, 15.5, 7.6), 65, 1200, 900), "bridge": ((78, 16, 12), (30, 0, 8), 45, 1300, 850), "tower": ((-38, 22, 30), (2.85, 0, 28), 38, 900, 1200),
+    "night": ((-105, 78, 6), (-2, 0, 15), 38, 1400, 900)}
+
+
+def b_shots(names, folder, scale=1.0, cams=None):
+    bpy = b_scene(True)
+    from mathutils import Vector, Matrix
+    sc = bpy.context.scene
+    cam = bpy.data.cameras.new("c")
+    co = bpy.data.objects.new("c", cam)
+    sc.collection.objects.link(co)
+    sc.camera = co
+    cam.clip_end = 2000
+    night = False
+    for n in names:
+        if n == "night" and not night:
+            bpy = b_scene(False)
+            sc = bpy.context.scene
+            cam = bpy.data.cameras.new("c")
+            co = bpy.data.objects.new("c", cam)
+            sc.collection.objects.link(co)
+            sc.camera = co
+            cam.clip_end = 2000
+            night = True
+        if cams and n in cams:                      # the solved camera of a photo: s, t (south +), z, yaw, pitch, log f, roll; w, h
+            s, t, z, yaw, pit, lf, roll, w, h = cams[n]
+            f = np.array([math.cos(pit) * math.cos(yaw), math.cos(pit) * math.sin(yaw), math.sin(pit)])
+            f = np.array([f[0], -f[1], f[2]])
+            r = np.cross(f, [0, 0, 1.0])
+            r /= np.linalg.norm(r)
+            u = np.cross(r, f)
+            r2, u2 = r * math.cos(roll) + u * math.sin(roll), u * math.cos(roll) - r * math.sin(roll)
+            M = Matrix(((r2[0], u2[0], -f[0], s), (r2[1], u2[1], -f[1], -t), (r2[2], u2[2], -f[2], z), (0, 0, 0, 1)))
+            co.matrix_world = M
+            cam.sensor_fit = "HORIZONTAL"
+            cam.angle = 2 * math.atan(w / 2 / math.exp(lf))
+            sc.render.resolution_x, sc.render.resolution_y = int(w), int(h)
+        else:
+            e, t, fov, w, h = SHOTS[n]
+            co.location = e
+            co.rotation_euler = (Vector(t) - Vector(e)).to_track_quat("-Z", "Y").to_euler()
+            cam.sensor_fit = "HORIZONTAL"
+            cam.angle = math.radians(fov)
+            sc.render.resolution_x, sc.render.resolution_y = w, h
+        sc.render.resolution_percentage = int(100 * scale)
+        sc.render.filepath = os.path.join(folder, "prev_%s.jpg" % n)
+        bpy.ops.render.render(write_still=True)
+
+
+def shade(a):
+    """corner colour from the open-sky share: never darker than .5, no hard lines."""
+    return .50 + .50 * np.clip((a - .12) / .70, 0, 1) ** .85
+
+
+def blender(*args):
+    import subprocess
+    r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "3", "--python", os.path.abspath(__file__), "--", *args], capture_output=True, text=True, errors="replace")
+    if r.returncode:
+        print(r.stdout[-1500:], r.stderr[-3000:])
+        raise SystemExit("Blender failed")
+
+
+if __name__ == "__main__" and "--" in sys.argv and "blender" in os.path.basename(sys.argv[0]).lower():
+    a = sys.argv[sys.argv.index("--") + 1:]
+    if a[0] == "ao":
+        b_ao()
+    else:
+        b_shots(a[3].split(","), a[1], float(a[2]), json.load(open(a[4])) if len(a) > 4 else None)
+elif __name__ == "__main__" and "--atlas" in sys.argv:
     make_atlas()
+elif __name__ == "__main__" and "--geo" in sys.argv:
+    build()
+    if "--ao" in sys.argv:
+        blender("ao")
+elif __name__ == "__main__" and "--look" in sys.argv:      # --look folder scale name,name [cams.json]
+    i = sys.argv.index("--look")
+    blender("shots", *sys.argv[i + 1:])

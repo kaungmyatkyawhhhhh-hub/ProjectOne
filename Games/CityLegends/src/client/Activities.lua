@@ -115,7 +115,7 @@ local function billboard(adornee: BasePart, title: string, sub: string, color: C
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.fromOffset(240, 64)
 	bb.StudsOffset = Vector3.new(0, 9, 0)
-	bb.MaxDistance = 450
+	bb.MaxDistance = 160 -- (26 Dec) was 450: the words hung over the street and under the money panel from far off (the map and the arrow lead there)
 	bb.LightInfluence = 0
 	bb.Parent = adornee
 	Pack.text(title, 19, 4, { TextColor3 = color, Size = UDim2.new(1, 0, 0, 30), Parent = bb }):AddTag("LangText")

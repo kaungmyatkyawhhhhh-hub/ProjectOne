@@ -248,6 +248,10 @@ local dressed: { [BasePart]: { color: Color3, sa: SurfaceAppearance?, saColor: C
 local watching = false
 
 local function dress(p: BasePart, q: number)
+	if p.Name == "RMeshW" then -- the tyre tracks (tools/road_surface/lane_wear.py): water covers them
+		p.Transparency = 0.75 * q
+		return
+	end
 	local d = dressed[p]
 	if not d then
 		local sa = p:FindFirstChildOfClass("SurfaceAppearance")

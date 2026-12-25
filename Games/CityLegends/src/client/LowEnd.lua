@@ -72,6 +72,15 @@ local function setRoofs(hide: boolean)
 	end
 end
 
+-- (26 Dec) extras a weak phone does without (tag "LowHide": the tyre tracks, a see-through layer over every main road)
+local CollectionService = game:GetService("CollectionService")
+local function hideExtra(p: Instance)
+	if p:IsA("BasePart") then
+		p.LocalTransparencyModifier = if LowEnd.on then 1 else 0
+	end
+end
+CollectionService:GetInstanceAddedSignal("LowHide"):Connect(hideExtra)
+
 local function set(on: boolean)
 	if LowEnd.on == on then
 		return
@@ -79,6 +88,9 @@ local function set(on: boolean)
 	LowEnd.on = on
 	if player then
 		player:SetAttribute("LowEnd", on)
+	end
+	for _, p in CollectionService:GetTagged("LowHide") do
+		hideExtra(p)
 	end
 	for _, f in listeners do
 		task.spawn(f, on)
