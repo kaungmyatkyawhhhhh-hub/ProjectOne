@@ -1127,8 +1127,8 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	-- (25 Dec) the first drive: they count from the first seconds, and pay more
 	s.firstCuts = (s.firstCuts or 0) + 1
 	local first = FirstDrive.running(player) and s.firstCuts <= FirstDrive.CUTS
-	-- a little slack for replication lag
-	if mph < (if first then FirstDrive.CUT_MPH * 0.6 else E.CutMinMph * 0.8) then
+	-- a little slack for replication lag (the first drive's THREAD comes in slow motion: a third of the speed)
+	if mph < (if first then FirstDrive.CUT_MPH * 0.25 else E.CutMinMph * 0.8) then
 		return
 	end
 

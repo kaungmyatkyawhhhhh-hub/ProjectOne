@@ -230,10 +230,15 @@ local function hands(s: any, _dt: number, throttle: number, brake: number, steer
 	elseif r.on then
 		throttle = math.min(throttle, math.clamp((r.top - v) / 5, 0.12, 1))
 	end
+	-- soft edges: steer all you like, but not over the kerb or the median (and near the pair not out of the middle: the big
+	-- moment must happen to everybody)
+	local pairNear = r.pair ~= nil and r.pair.d - d < 230 and r.pair.d > d - 4
+	local soon = lat + r.latV * 0.45
+	local edge = r.on and v > 3 and math.abs(soon) > (if pairNear then 3.5 else EDGE - 2.5) and steer * soon > 0
 	-- the lane: with your thumb off the arrows the car keeps to the nearest lane (to the middle one before the pair, to the
 	-- kerb side at the drop)
-	if math.abs(steer) < 0.15 and v > 3 and os.clock() - (r.lastTurn or 0) > 0.12 then
-		local lane = math.clamp(math.round((lat + r.latV * 0.45) / LANE), -1, 1)
+	if edge or (math.abs(steer) < 0.15 and v > 3 and os.clock() - (r.lastTurn or 0) > 0.12) then
+		local lane = math.clamp(math.round(soon / LANE), -1, 1)
 		if r.pair and r.pair.d - d < 260 and r.pair.d > d then
 			lane = 0
 		elseif left < 290 and not r.slow then
