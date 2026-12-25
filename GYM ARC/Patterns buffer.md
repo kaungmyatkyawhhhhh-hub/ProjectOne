@@ -258,3 +258,5 @@ One line per mistake caught: `date | session | what went wrong | class`. The coo
 - 25 Dec | gui-modern | tilted windows looked empty in tool pictures, an hour lost though this file already said why | search this file for the symptom before testing; use the real Studio window picture
 - 25 Dec | gui-modern | the VIP message "never came": the test tool had left the camera Scriptable, which hides messages | when a message is missing, first rule out what the test tool changed
 - 25 Dec | gui-modern | boost words flickered between two sizes: my fitting code and the owner script both wrote the size | a fitter remembers the size it was asked for, and is watched for 240 frames
+- 25 Dec | lifting | added a second NPC fader next to one that already existed; the old one overwrote mine every frame, so mine did nothing | before adding a system, search who already writes that property and build into it
+- 25 Dec | lifting | proved "new best is the heaviest" on paper with the best bar only; on a full smaller bar it was still lighter (found by the separate checker) | run a paper check over every gear level a player can own
