@@ -13,7 +13,7 @@ Job 1 of [[2026-12-26 Next five jobs]]. You click, post and publish. Claude read
 **Search is not enough:** a stranger who isn't logged in and types "myanmar city" does not find us in the first 40 games. Every post needs the link.
 
 ## Your clicks, in this order
-1. **Say yes to one small job for Claude, then publish.** The hotel bars with bottles have to go first (Novotel, Meliá, maybe Sedona). With bottles in the game the honest answer on alcohol is Yes, and Roblox then keeps everybody under 18 out. Publishing can ask you this too. After it: wait for "ready to publish" and a version number. Not today, another job is testing in the open Studio.
+1. **Publish,** when a session says "ready to publish" with a version number. Studio is still being worked in. The window may ask about age-restricted content: see "The bars decide it" below.
 2. **New page words.** create.roblox.com > Creations > Myanmar City > Publish settings > Game details. Paste the name and text from below > Save Changes. This comes before 3: "meet up with friends" in today's text can make Roblox call the game a "social hangout", and those stay 16+.
 3. **New rating.** Publish settings > Content ratings > Get a new rating. Fill in **all** pages: only the first question gives a plain "16+" and nothing more. Answers below. Stop at the last page (Preview) and send Claude a picture before you press Send.
 4. **Who sees it.** Publish settings > Manage Audience > Manage access > Public, with "Friends" off. Write down the number of "highly engaged players". Then Audience > Advanced Settings: "Exclude from recommendations" must be **off**.
@@ -27,7 +27,7 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 
 | Question about | Answer | Because |
 |---|---|---|
-| Age-restricted content | **No**, after click 1 | then no alcohol, realistic blood, strong language, romance or gambling |
+| Age-restricted content | **see "The bars decide it"** | the rest is clean: no realistic blood, strong language, romance or gambling |
 | Type of app | **Game** | |
 | Violence | **Yes** | a car can knock people over, and you can kick Cortion |
 | ... against | **Humans + Non-humans** | also ATMs and glass cases get broken |
@@ -38,7 +38,7 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 | ... how you know | **Direct violence** | you see the hit |
 | Blood, gore, fear, sexual content, bad language, crude humour | **No** | |
 | Gambling | **No** | nobody can bet. Crates and spins come below, not here |
-| Alcohol | **No**, only after click 1 | |
+| Alcohol | **see "The bars decide it"** | |
 | Tobacco, drugs | **No** | |
 | Buying digital things | **Yes** | passes, cash, cars |
 | **Paid random items** | **Yes** | crates and wheel spins |
@@ -51,6 +51,12 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 | Free drawing by players | **No** | number plates take only a fixed pattern |
 | Sensitive issue as the main theme | **No** | Roblox: a religious building in a city doesn't count |
 | Content from other games, AI chat, sharing media, endless feed | **No** | |
+
+**The bars decide it.** Look at which bars are in the version you published:
+- **Juice and coffee bars** (no bottles): both answers are **No**. 16+ stays, and under 16 can open later.
+- **Bars with bottles:** both answers are **Yes**. Roblox then lets in only people of 18+ who proved it with an ID. The part about under 16 below falls away, and the posts must say 18+.
+
+The owner said "Yes, swap them" in one session and "Keep the bars" in another (both 26 Dec). Until that is clear: don't send the rating.
 
 **Careful, the crime question:** *"realistic descriptions of crimes (e.g., robbery, kidnapping) or techniques that can be used in criminal offenses"*. It doesn't ask "is there a robbery?". It asks whether we show how a real one is done. **Answer: No.** Bank, ATMs, glass cases, the jail lock, parked cars: you always just hold a button. No weapons, no real method shown. The same for the next one, *"detailed descriptions of techniques"*: **No**. (With Yes, Roblox doesn't let you send the form.) Read the example next to it first. If it describes our game, stop and send a picture. Never press No just to get through.
 
