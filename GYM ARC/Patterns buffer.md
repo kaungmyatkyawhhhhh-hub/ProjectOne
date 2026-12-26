@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | gym-arc-october-body | uploaded 25 bodies before looking at arms straight up; the armpit corner showed only in the game | pose missing from the check list
 - 26 Dec | October body | owner had already called the upper traps weird, I restored October's big ones and never asked myself if they were the same fault | old complaint not checked against the new version
 - 26 Dec | October body | rebuilt the look from a simplified copy instead of the owner's own files; light forearm full of broken points passed a triangle count | wrong source, soft check
 - 26 Dec | legends td | a phone player who tapped a card got neither PLACE nor CANCEL, and I had only ever tested placing with a mouse; play one whole turn by touch before every publish, and set a button from the state, not once in an event | order of touch events
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | two scripts each put a UIScale on one panel, only one counted and the window ran off the small phone; before adding a scale, look for one | two owners of one value
 - 24 Dec | gui-modern | a colour gradient on a CanvasGroup darkened every word in it; colour goes on its own layer under the words | effect on the parent hits the children
 - 24 Dec | gui-modern | two photo rounds wasted: my own check said a roll card was still open and I went on; a check that says no stops the round | ignored my own check
-- 24 Dec | gui-modern | two modules asked for each other at load and the whole screen went dead; a script now looks for circles before every install -> check check_circles.py | module circle
