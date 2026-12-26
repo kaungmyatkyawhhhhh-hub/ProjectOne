@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | speed | a test said "0 missing" while phone mode was not even on (the edit before it had hung) | a test prints the mode it ran in, and off = no result
 - 27 Dec | speed | phones lost people's shadows, your own too: the hiding script filed them by their first spot and they walk along with people | whatever hides things by place must skip everything that moves; test it 100 studs from where you started
 - 27 Dec | legends td | called an icon a winner after 3 judges, four times; each fell back to a tie | 3 judges filter, 10 decide, and the old one gets the same number the same day
 - 27 Dec | legends td | new lettering lost the story words (LVL 1, 1 HP!) and the pictures scored worse | list every word and arrow of the old picture first, change only how they look
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 25 Dec | gui-modern | TRAIN and a trash PICK UP both showed the key E; by the code Roblox listens to one per key, so TRAIN's E is dead beside trash (not pressed in a Play yet) | a key we draw ourselves asks which prompt Roblox is showing first
 - 25 Dec | gui-modern | a window opened while the title screen was up stayed empty for the rest of the session: its screen had been switched on again from outside, so our "just opened" signal never came | "open" must also draw when the window says it is already open
 - 25 Dec | gui-modern | the offline drawing passed, the first Play showed an empty window | an offline pass covers the layout only; opening and closing needs a Play
-- 25 Dec | gui-modern | the "Chances" button stood above the price; their invisible finger areas overlapped, so a tap on Chances could buy | the drawing test measures finger areas, not pictures; a second button goes beside Buy, never above it
