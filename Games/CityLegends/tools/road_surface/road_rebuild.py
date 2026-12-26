@@ -173,13 +173,19 @@ class Boxes:
             v = np.cross(S.T[:, 1] - S.T[:, 0], S.T[:, 2] - S.T[:, 0])[S.tree.nearest(shapely.points(g[off]))]
             good[off[(step < 0.2) | (np.hypot(v[:, 0], v[:, 2]) > 0.07 * np.abs(v[:, 1]))]] = False
 
-        def fix(q, h):
+        bad = np.flatnonzero(good & (np.abs(e - m) > 0.12))
+        if not len(bad):
+            return 0
+        near_bad, dev = cKDTree(g[bad]), (e - m)[bad]
+
+        def fix(q, h):       # only close to a strip found tilted, and only the way it is tilted
             b = self.at(q, h)
-            dd, n = tr.query(q)
-            ok = np.isfinite(b) & (dd < 6.0) & good[n]
-            want = np.where(ok, b + m[n], h)
-            w = np.clip((np.abs(h - want) - 0.15) / 0.2, 0, 1)
-            return h * (1 - w) + want * w
+            dd, n = near_bad.query(q)
+            want = b + m[bad][n]
+            off = h - want
+            ok = np.isfinite(b) & (dd < 4.5) & (off * dev[n] > 0) & (np.abs(off) < np.abs(dev[n]) + 0.5)
+            w = np.where(ok, np.clip((np.abs(off) - 0.1) / 0.2, 0, 1), 0.0)
+            return np.where(ok, h * (1 - w) + np.where(ok, want, 0) * w, h)
         S.fix = fix
         return int((good & (np.abs(e - m) > 0.35)).sum())
 
