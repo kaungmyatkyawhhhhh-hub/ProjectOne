@@ -20,7 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 
 def pack():
-    parts = {"CityCheck": "tools/one_check/CityCheck.luau", "Plants": "tools/one_check/Plants.luau", "PlayKit": "tools/ui_pack/play_kit.luau"}
+    parts = {"CityCheck": "tools/one_check/CityCheck.luau", "Plants": "tools/one_check/Plants.luau", "PlayKit": "tools/ui_pack/play_kit.luau", "WhatIf": "tools/perf/what_if.luau"}
     items = "".join('<Item class="ModuleScript" referent="R%s"><Properties><string name="Name">%s</string><ProtectedString name="Source">%s</ProtectedString></Properties></Item>'
                     % (n, n, escape(open(f, encoding="utf-8").read())) for n, f in parts.items())
     out = "imports/sync/city_check.rbxmx"

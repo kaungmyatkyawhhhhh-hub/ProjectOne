@@ -49,6 +49,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Ordinary buildings come from the reused kit, never a unique mesh each. The place is at Roblox's size limit: no backups or data left in it, car model parts get `CollisionFidelity` Box.
 
 ## Working in Studio
+- **Take your turn first:** there is one Studio. Run `sh tools/studio_turn.sh take <name> <minutes> "<what for>"` as a BACKGROUND command (it waits in line and wakes you), and `free <name>` when done. Needed for start_stop_play, screen_capture, tests in a Play and save_place; never for files or reading in Edit.
 - The master is the place saved on Roblox. **Never `rojo build` over it**: it would drop the map. Change the map only when asked.
 - How to test: `City Legends/2026-12-24 How to test in Studio.md`. Use the test store for the run. **Before every save, and after any crash: the store is `CityLegends_v1` again, `HttpEnabled` is off, test helpers and test attributes are out.** Check that Studio really says it saved.
 - Before a publish, Studio's scripts must equal `src/`: `tools/repo_vs_studio.luau`, then `python tools/sync_auto.py`. Compare by checksum. Then the vault's `Release check` note.
@@ -57,7 +58,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Publish only with the owner's yes.
 
 ## Way of working
-One job, one fresh session; all fixes in, then one Play; the one-button check before handing over; the step where real players leave comes before the next building. Details: `City Legends/2026-12-26 Work faster.md`.
+One job, one fresh session; only one session at a time works in Studio, others prepare files; script changes go in with `python tools/patch_studio.py`; all fixes in, then one Play; the one-button check before handing over; the step where real players leave comes before the next building. Details: `City Legends/2026-12-26 Work faster.md`.
 
 ## Where things stand
 Newest dated notes in `City Legends/` and `2026-12-24 Release check.md`. Paused, ask first: better quality for all sounds.

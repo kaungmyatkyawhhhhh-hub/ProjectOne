@@ -21,5 +21,16 @@ Join the tests that exist (`play_kit.luau`, `first_drive_test.luau`, `tools/mark
 - Proof: plant six faults on purpose; every one must be caught, and a clean run must be all PASS.
 - A good example is being finished for GYM ARC: `Roblox Playbook/Tools/GymArcCheck.luau`.
 
+## What was still slow, and what is fixed (26 Dec, evening)
+Owner: "Try to make our workflow Quick & useful & efficient too", "Rework all the bad things".
+
+| What cost time | Now |
+|---|---|
+| Two sessions in one Studio: two lag tests were cut off in the middle within 20 minutes, and I looked again and again if the other session was finished | `sh tools/studio_turn.sh take <name> <minutes> "<what for>"` waits in line and wakes the session when it's its turn. A forgotten turn ends by itself. Tested with six at once: never two inside |
+| The lag test was a long script pasted by hand, one place at a time | It is in the check kit: two short calls, four places, phone mode too. How: top of `tools/perf/what_if.luau` |
+| Moving scripts into Studio went by uploads and waiting | `python tools/patch_studio.py out.luau src/...` makes one text to run; it refuses if Studio has other text than git |
+| Very long chats: every step reads all of it again | One job, one new session. The next job is a card with its whole brief on it |
+| Building first, asking "is it fun?" last | A small street version first, five minutes of play by the owner, then finish it or throw it away ([[2026-12-26 Why it feels boring - and the first fix]]) |
+
 ## Only the owner
 Two real players (police catches a robber), one cheap real purchase, one real cheap phone. These are open since 24 Dec, and no session can do them.

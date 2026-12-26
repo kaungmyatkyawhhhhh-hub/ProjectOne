@@ -1419,3 +1419,12 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   4. A guided start needs a follow-up: run the 5-minute sim next to the old live version.
   5. Let somebody who didn't write it read the exits (SKIP, disconnect, overshoot, two players at once): eight real faults came from that.
 - **Blocked assets (same days):** look every id up in the place before calling it "just a number", and check free models' pictures, not only their scripts ([[2026-12-25 Blocked assets removed]]).
+
+## 26 Dec 2026, Myanmar City: words that jump at you, windows that swing
+- **What felt bad (owner):** "the text pop ups like CUT UP and CLOSE! are annoying and ruins the player experience"; "the 3d effect is too intense ... when i move my mouse abit, it tilts alot".
+- **Cause:** both effects were judged alone, once. In a real drive a pass comes every few seconds, so the same words came back dozens of times over the road. The tilt was tuned to be seen in a test, with 8 degrees, not to be lived with for an hour.
+- **Fix:** no words for a pass. It keeps its sound, a small shake and a small gold "x3" in the cash row. The windows tilt 2.5 degrees instead of 8 and follow more slowly.
+- **Rules:**
+  1. An effect that repeats is judged after 20 repeats, not after one.
+  2. Praise while driving goes to the ear and to a fixed place on the screen, never over the road.
+  3. Depth is felt, not watched: if you notice the window moving, it is too much.
