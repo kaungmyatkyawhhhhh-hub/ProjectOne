@@ -6,6 +6,7 @@ building, and writes what to swap in Studio.
 Input: build/city_1to1/buildings_P*/ (plots.json = the outlines, Shell_*.txt = the boxes as placed)."""
 import json, math, os, sys, time
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
@@ -14,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', '..', 'build', 'city_1to1')
 OUT = os.path.join(ROOT, 'shellfix_26dec')
 TAGS = ['P%d' % k for k in range(1, 13)]
+BOX = 260.0    # what one more box may cost, in sq studs of overshoot (fewer boxes = fewer draw calls)
 DEEP = 25.0   # sq studs of somebody else's outline under a box that count
 
 
@@ -103,7 +105,7 @@ def cut(g, main, bad, depth):
     into = r.intersection(bad).area
     over = max(0.0, r.area - g.area)
     cost0 = 4 * into + over
-    if depth == 0 or g.area < 60 or (into < 4 and over < 0.12 * r.area):
+    if depth == 0 or g.area < 60 or (into < 4 and over < max(BOX, 0.12 * r.area)):
         return [b], cost0
     (cx, cz), e, hl, hw = b
     best = None
@@ -121,7 +123,7 @@ def cut(g, main, bad, depth):
             ks = ks[::len(ks) // 24 + 1]
         o = (-ax[1], ax[0]); big = hl + hw + 50
         for s in ks:
-            parts, c = [], 60.0
+            parts, c = [], BOX
             for lo, hi in ((-half - 5, s + 0.9), (s - 0.9, half + 5)):   # (0.9 into each other: no slit between them)
                 q = g.intersection(Polygon([(cx + ax[0] * i + o[0] * j, cz + ax[1] * i + o[1] * j) for i, j in ((lo, -big), (hi, -big), (hi, big), (lo, big))]))
                 for w in (q.geoms if hasattr(q, 'geoms') else [q]):
@@ -198,6 +200,30 @@ def redo(p, old, nbr):
     return keep
 
 
+def one(job):
+    p, old, nbr = job
+    c2 = Counter()
+    new = redo(p, old, nbr)
+    top = max(b['y'] + b['sy'] / 2 for b in old); low = min(b['y'] - b['sy'] / 2 for b in old)
+    first = max(old, key=lambda b: b['y'] + b['sy'] / 2)
+    rows = []
+    for k, ((cx, cz), e, hl, hw) in enumerate(new):
+        ins = 0.25 + 0.08 * k
+        t = top - 0.08 * k; lo = low - 0.02 * k
+        rows.append([round(cx, 3), round((t + lo) / 2, 3), round(cz, 3), round(max(1.0, 2 * (hl - ins)), 3), round(t - lo, 3), round(max(1.0, 2 * (hw - ins)), 3), round(math.atan2(-e[1], e[0]), 5)])
+    u = unary_union([rect(r[0], r[2], r[3], r[5], r[6]) for r in rows]) if rows else Polygon()
+    was = unary_union([b['g'] for b in old])
+    s1, s0 = u.intersection(p['g']).area / p['g'].area, was.intersection(p['g']).area / p['g'].area
+    left = max([u.intersection(q).area for q in nbr] or [0])
+    c2['left in a neighbour > 25'] += left > DEEP
+    c2['left > 5'] += left > 5
+    c2['covers under 80% of itself'] += s1 < 0.8
+    c2['nothing left'] += not rows
+    c2['old boxes'] += len(old); c2['new boxes'] += len(rows)
+    return dict(id=p['id'], t=p['t'], arch=p['arch'], s0=round(s0, 2), s1=round(s1, 2), left=round(left, 1), wall=p['wall'],
+                old=[[b['x'], b['y'], b['z'], b['sx'], b['sy'], b['sz'], b['yw'], b['tile']] for b in old], new=rows), c2, s1
+
+
 if __name__ == '__main__':
     t0 = time.time()
     plots, boxes = load()
@@ -226,35 +252,35 @@ if __name__ == '__main__':
                     c['>60%' if f > .6 else '>30%' if f > .3 else '>10%' if f > .1 else 'less'] += 1
                     bad.add(k)
     print('boxes in a neighbour: %d; share of the neighbour covered: %s; buildings to redo %d' % (len(bad), dict(c), len({boxes[k]['own'] for k in bad})))
+    roofs, rc = 0, Counter()
+    for t in TAGS:
+        d = os.path.join(ROOT, 'buildings_' + t)
+        for f in sorted(os.listdir(d)):
+            if f.startswith('Shell_'):
+                for l in open(os.path.join(d, f)):
+                    a = l.split()
+                    if a and a[0] == 'R':
+                        sx, x, y, z, yw = map(float, a[2:7]); sz = float(a[9]); roofs += 1
+                        g = rect(x, z, max(2, sx * 30 - 3.6), max(2, sz * 18 - 3.6), yw)   # (without its eaves)
+                        hit = sorted(((g.intersection(plots[j]['g']).area, j) for j in tree.query(g, predicate='intersects')), reverse=True)
+                        for ar, j in hit[1:]:
+                            if ar > DEEP:
+                                f_ = ar / plots[j]['g'].area
+                                rc['>60%' if f_ > .6 else '>30%' if f_ > .3 else '>10%' if f_ > .1 else 'less'] += 1
+    print('%d pitched roofs, over a neighbour: %s' % (roofs, dict(rc)))
     print('%.0f s' % (time.time() - t0))
     by = defaultdict(list)
     for b in boxes:
         by[b['own']].append(b)
-    fix, c2, share, more = [], Counter(), [], 0
+    jobs = []
     for i in sorted({boxes[k]['own'] for k in bad if boxes[k]['own'] is not None}):
         p, old = plots[i], by[i]
         reach = unary_union([b['g'] for b in old] + [p['g']])
-        js = [j for j in tree.query(reach.buffer(2), predicate='intersects') if j != i]
-        nbr = [plots[j]['g'] for j in js]
-        new = redo(p, old, nbr)
-        top = max(b['y'] + b['sy'] / 2 for b in old); low = min(b['y'] - b['sy'] / 2 for b in old)
-        first = max(old, key=lambda b: b['y'] + b['sy'] / 2)
-        rows = []
-        for k, ((cx, cz), e, hl, hw) in enumerate(new):
-            ins = 0.25 + 0.08 * k
-            t = top - 0.08 * k; lo = low - 0.02 * k
-            rows.append([round(cx, 3), round((t + lo) / 2, 3), round(cz, 3), round(max(1.0, 2 * (hl - ins)), 3), round(t - lo, 3), round(max(1.0, 2 * (hw - ins)), 3), round(math.atan2(-e[1], e[0]), 5)])
-        u = unary_union([rect(r[0], r[2], r[3], r[5], r[6]) for r in rows]) if rows else Polygon()
-        was = unary_union([b['g'] for b in old])
-        s1, s0 = u.intersection(p['g']).area / p['g'].area, was.intersection(p['g']).area / p['g'].area
-        left = max([u.intersection(q).area for q in nbr] or [0])
-        c2['left in a neighbour > 25'] += left > DEEP
-        c2['left > 5'] += left > 5
-        c2['covers under 80% of itself'] += s1 < 0.8
-        c2['nothing left'] += not rows
-        c2['old boxes'] += len(old); c2['new boxes'] += len(rows)
-        share.append(s1)
-        fix.append(dict(id=p['id'], t=p['t'], arch=p['arch'], s0=round(s0, 2), s1=round(s1, 2), left=round(left, 1), wall=p['wall'], old=[[b['x'], b['y'], b['z'], b['sx'], b['sy'], b['sz'], b['yw'], b['tile']] for b in old], new=rows))
+        jobs.append((p, old, [plots[j]['g'] for j in tree.query(reach.buffer(2), predicate='intersects') if j != i]))
+    fix, c2, share = [], Counter(), []
+    with ProcessPoolExecutor(5) as ex:
+        for f, c, s1 in ex.map(one, jobs, chunksize=40):
+            fix.append(f); c2.update(c); share.append(s1)
     share.sort()
     print(dict(c2)); print('own ground covered: worst %.2f, 1 in 100 under %.2f, 1 in 20 under %.2f, half under %.2f' % (share[0], share[len(share) // 100], share[len(share) // 20], share[len(share) // 2]))
     json.dump(fix, open(os.path.join(OUT, 'fix.json'), 'w'))
