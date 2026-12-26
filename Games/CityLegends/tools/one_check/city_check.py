@@ -77,7 +77,10 @@ def names():
     seen = {re.sub(r"\\", "/", re.sub(r" \(about line.*", "", l)) for o in outs for l in o.splitlines() if l.startswith("src")}
     f = os.path.join(HERE, "known_names.txt")
     if "names" in sys.argv:
-        open(f, "w", encoding="utf-8", newline="\n").write("\n".join(sorted(seen)) + "\n")
+        # (the lines of scripts that are left out today stay: nobody looked at them now)
+        old = open(f, encoding="utf-8").read().splitlines() if os.path.exists(f) else []
+        kept = {l for l in old if l.split(":")[0] in {x.replace("\\", "/") for x in skip}}
+        open(f, "w", encoding="utf-8", newline="\n").write("\n".join(sorted(seen | kept)) + "\n")
     known = set(open(f, encoding="utf-8").read().splitlines()) if os.path.exists(f) else set()
     new = sorted(seen - known) + ["undeclared.py stopped: " + (o.strip().splitlines() or ["?"])[-1] for o in outs if "undeclared names:" not in o]
     if "calls with too few values: 0" not in few:
