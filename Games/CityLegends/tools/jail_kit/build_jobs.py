@@ -70,7 +70,7 @@ def taxi():
     mark('Taxi', (-190, 13.9, 2.62), (0, 0, -1)); mark('TaxiLight', (-190, 11.6, 16))
     # the office
     a, b, c, d, H = -163.6, -149.6, 12., 27., 11.6
-    w = window(0, c, -1, -154.2, 4.4, 6.2, 4.2, slats=5); door = (-162.4, .2, -158.6, 8.2); w2 = window(2, a, -1, 21., 4.6, 6., 4., slats=5); w3 = window(2, b, 1, 19.5, 4.6, 6., 4., slats=5)
+    w = window(0, c, -1, -154.2, 4.4, 6.2, 4.2, slats=5, lit=True); door = (-162.4, .2, -158.6, 8.2); w2 = window(2, a, -1, 21., 4.6, 6., 4., slats=5); w3 = window(2, b, 1, 19.5, 4.6, 6., 4., slats=5)
     face('Render', 'ext', 0, c, -1, a, b, 0, H, [w, (door[0], 0, door[2], door[3])], TB); face('Render', 'ext', 2, a, -1, c, d, 0, H, [w2], TB); face('Render', 'ext', 2, b, 1, c, d, 0, H, [w3], TB); face('Render', 'ext', 0, d, 1, a, b, 0, H, (), TB)
     D = ME('Steel', 'door'); D.box((door[0], 0, c + .35), (door[2], 8.2, c + .6), FRAME, '-x+x-y+y+z')
     for y0, y1 in ((.7, 3.4), (4., 7.6)): D.box((door[0] + .5, y0, c + .28), (door[2] - .5, y1, c + .35), SLAT if y0 < 1 else GLASS, '+z')

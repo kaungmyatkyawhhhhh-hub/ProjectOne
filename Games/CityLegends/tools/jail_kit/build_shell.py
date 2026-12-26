@@ -5,22 +5,26 @@ BAYS = (-87.4, -72., -56.6); BH = 6.6                              # garage bays
 CELLZ = (106.35, 119.05, 131.75, 144.45)                             # middle of each cell
 YB = 4.2                                                             # top of the blue band
 BANDS = ((YB, BLUE), (999, CREAM))
+LIT = ((96, 70, 36), (150, 112, 60), (136, 100, 52))                    # glass, slats of a window with a lamp behind it (Neon in the game)
 
 
-def window(ax, at, side, c, y0, w, h, inner=None, slats=7):
-    """Blue steel louvre window in a wall face (parts sheet 1). at = the outside face."""
+def window(ax, at, side, c, y0, w, h, inner=None, slats=7, lit=False):
+    """Blue steel louvre window (parts sheet 1), its frame standing on the wall. at = the outside face. 27 Dec: it sat inside the
+    wall, behind the solid box of `wallbox` (.13 behind the face), and in the game only that box showed. lit: a lamp is on behind
+    it: a dull warm glow, brown glass by day."""
     turn = {(0, -1): 0, (0, 1): 180, (2, -1): 90, (2, 1): -90}[(ax, side)]
     p = (c, y0, at) if ax == 0 else (at, y0, c)
-    S, G, C = ME('Steel', 'win'), ME('Glass', 'glass'), ME('Concrete', 'win')
-    for m in (S, G, C): put_at(m, p, turn)
-    x = w / 2; f = .34
-    G.face([(x, 0, .5), (-x, 0, .5), (-x, h, .5), (x, h, .5)], GLASS)
+    S, G, C = ME('Steel', 'win'), ME('GlassLit' if lit else 'Glass', 'glass'), ME('Concrete', 'win'); L = G if lit else S
+    q = list(p); q[2 if ax == 0 else 0] += side * .45
+    for m in (S, G): put_at(m, q, turn)
+    put_at(C, p, turn); x = w / 2; f = .34
+    G.face([(x, 0, .5), (-x, 0, .5), (-x, h, .5), (x, h, .5)], LIT[0] if lit else GLASS)
     for a, b in ((-x, -x + f), (x - f, x)): S.box((a, 0, .04), (b, h, .5), FRAME, '-y+y+z')
     for a, b in ((0, f), (h - f, h)): S.box((-x + f, a, .04), (x - f, b, .5), FRAME, '-x+x+z')
     S.box((-x + f, h * .74, .16), (x - f, h * .74 + .24, .5), FRAME, '-x+x+z')
     for q in (-w / 6, w / 6): S.box((q - .13, f, .1), (q + .13, h - f, .5), FRAME, '-y+y+z')
     n = slats; y1 = h * .74; d = (y1 - f) / n
-    for i in range(n): S.face([(x - f, f + d * i, .26), (-x + f, f + d * i, .26), (-x + f, f + d * (i + .8), .46), (x - f, f + d * (i + .8), .46)], SLAT)
+    for i in range(n): L.face([(x - f, f + d * i, .26), (-x + f, f + d * i, .26), (-x + f, f + d * (i + .8), .44), (x - f, f + d * (i + .8), .44)], LIT[1 + i % 2] if lit else SLAT)
     C.box((-x - .5, -.42, -.42), (x + .5, 0, 0), CONCL, '+z')
     q = [(h + .3, 0), (h + .1, -2.3), (h + .42, -2.45), (h + .95, 0)]
     C.prism(q, 0, -x - .8, x + .8, CONCL, cuts=[0])
@@ -45,10 +49,10 @@ def coping(x0, z0, x1, z1, y, t=1.2, h=.42, over=.22, col=CONCL, skip=''):
 def main_block():
     x0, x1, z0, z1, H = -48., 24., 56., 100., 27.4
     door = (-17., .4, -7., 10.)
-    F = [door] + [window(0, z0, -1, c, 5.2, 11, 5.8, inner=True) for c in (-36., 12.)] + [window(0, z0, -1, c, 15.8, 11, 5.8) for c in (-36., -12., 12.)]
+    F = [door] + [window(0, z0, -1, c, 5.2, 11, 5.8, inner=True, lit=c > 0) for c in (-36., 12.)] + [window(0, z0, -1, c, 15.8, 11, 5.8, lit=c < 0) for c in (-36., -12., 12.)]
     face('Render', 'ext', 0, z0, -1, x0, x1, 0, H, F, BANDS, posts=[(x, x + 1.4) for x in (x0, -24.7, -.7, x1 - 1.4)])
     reveal('Render', 0, z0, z0 + 1.2, door, mul(CREAM, .93), sill=False)
-    E = [window(2, x1, 1, c, 15.8, 9, 5.8) for c in (68., 88.)]
+    E = [window(2, x1, 1, c, 15.8, 9, 5.8, lit=c < 80) for c in (68., 88.)]
     face('Render', 'ext', 2, x1, 1, z0, z1, 0, H, E, BANDS)
     W = [window(2, x0, -1, c, 16.4, 9, 5.4) for c in (66., 90.)]
     face('Render', 'ext', 2, x0, -1, z0, z1, 0, H, W + [(60., -1, 96., 13.)], BANDS)
@@ -195,6 +199,9 @@ def yard():
     for x, k in ((GATE[0] - 1, 0), (GATE[1] + 1, 1)):
         C.box((x - 1.1, 0, 61.5), (x + 1.1, 15.8, 63.7), CONCL, '-y', [1.2, 14], 1); solid('GatePost', (x - 1, 0, 61.6), (x + 1, 34, 63.6))
     solid('GateTop', (GATE[0], 14., 62.4), (GATE[1], 34, 62.8), clear=True)
+    # the jail's board: on the posts of the wall, beside the gate, read from the road (27 Dec: nothing out there said "jail")
+    B = ME('Steel', 'sign'); B.box((27.2, 8.2, 61.24), (57.8, 13., 61.62), STEELD, '+z', [36, 48], 0); B.box((27.6, 8.6, 61.16), (57.4, 12.6, 61.24), (24, 58, 92), '+z', [30, 42, 54], 0)
+    mark('JailSign', (42.5, 10.6, 61.1), (0, 0, -1))
     S = ME('Steel', 'rail'); S.box((37., 0, 63.95), (86., .12, 64.25), STEELD, '-y', [50, 62, 74], 0)
     L = ME('Steel', 'lamp'); L.cyl((GATE[0] - 1, 15.8, 62.6), (GATE[0] - 1, 16.1, 62.6), .5, 8, DARK, '+'); mark('GateLamp', (GATE[0] - 1, 16.6, 62.6))
     # the yard side of the station's own walls is in main_block / cellblock

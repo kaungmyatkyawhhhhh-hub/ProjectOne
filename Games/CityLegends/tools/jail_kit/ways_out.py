@@ -2,6 +2,8 @@
 (numbers read from there by eye: change both). For 60 starting moments: a player who just runs, one who waits at the right
 moments (best possible), and a normal one (sees danger, reacts 0.4 s late, waits a little too long)."""
 import math, random
+import sys
+LX, LA, LZ, LB = map(float, sys.argv[1:5]) if len(sys.argv) > 4 else (38, 42, 119, 21)   # the lamp's lying eight
 S = 16.; DT = .1; rad = math.radians
 ease = lambda k: (lambda k: k * k * (3 - 2 * k))(min(max(k, 0), 1)); gateAt = lambda t, a, b, c, d: ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)))
 gate = lambda i, t: gateAt((t - (0, 4)[i]) % 8, 0, .5, 4.2, 4.8)
@@ -20,7 +22,7 @@ def cam(c, t, p, less):
 def lamp(t, p, less):
     x, y, z = p
     if y + 3 > 11 or not ((-19 < x < 99.6 and 98.4 < z < 153.6) or (23 < x < 99.6 and 61.6 < z < 101)) or (-18.2 < x < -7.2 and 113 < z < 127): return False
-    a = t / 13 * 2 * math.pi; return math.hypot(x - 38 - 42 * math.cos(a), z - 119 - 21 * math.sin(2 * a)) < 9 - less
+    a = t / 13 * 2 * math.pi; return math.hypot(x - LX - LA * math.cos(a), z - LZ - LB * math.sin(2 * a)) < 9 - less
 seen = lambda t, p, less=0.: lamp(t, p, less) or any(cam(c, t, p, less) for c in CAMS)
 def path(pts, step=S * DT):
     out = [pts[0]]

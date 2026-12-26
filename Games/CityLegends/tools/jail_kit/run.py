@@ -12,7 +12,7 @@ json.dump(dict(solid=cj, mark=mj), open(os.path.join(D, 'plan_jobs.json'), 'w'),
 I = {('In' + n if n in S else n): m for n, m in I.items()}
 for n, m in I.items(): m.name = n
 json.dump(dict(solid=cs + ci, mark={**ms, **mi}), open(os.path.join(D, 'plan.json'), 'w'), indent=0)
-GLOW = ('Tubes', 'LampGlass', 'CamEye'); FLATS = ('Ground', 'Lawn', 'Lines', 'InLines')
+GLOW = ('Tubes', 'LampGlass', 'CamEye', 'GlassLit'); FLATS = ('Ground', 'Lawn', 'Lines', 'InLines')
 OUT = ('Render', 'Concrete', 'Paving', 'YardGround', 'Ground', 'Lawn')
 def grime(part, tag, p, n, q, d):
     """Rain and dust: darker at the foot of outside walls, streaks under the ledges, worn patches on the ground. By place, so it has no edges."""
