@@ -256,3 +256,11 @@ One seamless glowing crack tile over the whole body, head included, got "These s
 - Place 2-4 details per limb by hand (shoulder, forearm, calf). Leave the rest calm so the muscles read. Never one net at one size and brightness.
 - Read as a real material: roughness, small relief, uneven tone. Glow only where it makes sense (knuckles, a split).
 - Show ONE picture to the owner before writing any game code. Scripts: vault `GYM ARC/Art/BodySkins` (unwrap.py, paint.py, scene.py).
+
+**Worn auras are light only, no props (26 Dec 2026, GYM ARC, owner: "the auras shouldnt be with those like extra props and stuff and should just be auras because it gets annoying when theres a prop").**
+- An aura is glow, flames, sparks, smoke, light ribbons, lightning. No solid thing floats round the player or sits on their back: no dragon, wreath, star, back plate, candy, bulb or ice piece. Particle pictures of things (coins, cubes) count as props too.
+- Rarer = taller, wider, more colours, its own shape of light and movement. Never more objects.
+- Every aura needs its OWN shape of light, or taking the prop away makes it worse. Round one (the same spiral in two colours) got 5 of 10 from a fresh viewer, the props 7. Round two: northern lights with a star of light, one fire wing and one ice wing made of flame, a red-white swirl of light.
+- Draw the light BEHIND the body in both views. Face, back and clothes stay clear, and flames start at the shoulders: a flame on top of the head reads as hair on fire.
+- Sparks are few: 13 looked calm where 20 looked busy.
+- Before removing a prop that people paid for, plan where it goes (its own show/hide item).

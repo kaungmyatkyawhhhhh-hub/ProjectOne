@@ -427,3 +427,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-24: roblox-3d-model-from-sheet: same paragraph, seven lessons from the second pass of v19 (joints in the hanging pose, one outline at a joint, trap line, back groove, corners lit from behind, one light direction for one garment, no straight side picture). Vault copy only: the plugin copy needs a re-upload by the owner.
 - 2026-12-25: roblox-3d-model-from-sheet: lesson (a .glb uploaded as a Model comes in with every mesh turned 180 degrees round its own middle). Vault copy only: re-upload the plugin skill.
 - 2026-12-26: verify-gymarc: pictures leave out AlwaysOnTop screens, look at the 15 s after a scene, tap at a child's pace, FreshPlayer off needs a real edit to be saved.
+- 2026-12-26: roblox-vfx-reveal: worn auras are light only, no props (owner's rule): what counts as a prop, how rarer still looks better, light behind the body.
