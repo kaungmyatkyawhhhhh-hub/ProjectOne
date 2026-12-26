@@ -48,6 +48,28 @@ Make again: `art/store/run.sh "icon_boss t_gpt_silbon" full`, then Gemini (recip
 
 **LIVE 25 to 26 Dec 2026 (the icon and two thumbnails were replaced on 26 Dec, see the next section).** Icon, the 3 thumbnails on the Detail page (LVL 1 -> MAX first) and the same 3 active on Home (personalization on) all passed Roblox's review within minutes. The description was already live. Wait 7 days before changing the Home set; under 1,000 daily players its numbers mean little. The public page says "Maturity: Content May Vary, Ages 16+". Match (130359859365412) was published later that evening (version 6). Genre is not chosen yet (can only be changed every 3 months).
 
+## Three new ideas drawn by ChatGPT, 27 Dec 2026: NOT uploaded, the owner picks
+Files in `art/store/final/gpt/`: `legendary5.jpg`, `team.jpg` (BOSS to MINE), `wave.jpg` (FINAL WAVE), one page for the owner: `sheet.jpg`. Prompts: `art/store/gpt/prompts 27 Dec.md`.
+Same page and judges as below, average place of 12, 1 is best, 12 judges each. Only compare inside one round.
+
+| Picture | Round 1, small / strong | Round 2 | Round 3, fresh rerun |
+|---|---|---|---|
+| **LEGENDARY 5%!** | | 2.1 / **4.6** | 3.5 / **4.6** |
+| same picture, "ONLY 5%!" | 3.9 / 6.2 | 6.3 / 6.0 | |
+| same picture, "5% CHANCE!" | | 4.3 / 4.8 | |
+| BOSS to MINE! | 3.2 / 6.8 | 3.1 / 7.1 | |
+| same picture, "MY TEAM!" | | 5.6 / 6.5 | |
+| FINAL WAVE! | 5.2 / 7.1 | | |
+| live: El Silbon 1 HP | 1.8 / 7.8 | | 1.3 / 7.0 |
+| live: Kappa 1 HP | 1.8 / 6.6 | 2.2 / 6.8 | 2.0 / 6.3 |
+| live: LVL 1 to MAX | 5.0 / 6.9 | | 6.9 / 7.0 |
+
+- LEGENDARY 5%! is the best with the strong judge in both its rounds. The small judge still puts both BOSS 1 HP! pictures first. The strong judges also describe our game right: open a chest, get a rare creature, fight with it.
+- True in the game: Chupacabra is Legendary and 5% of a chest. A chest costs gold, never Robux. Change the picture if the odds change.
+- Watch out: some small judges thought they would spend money on it or called it a gacha advert. Keep "chests cost gold, never Robux" visible in the game.
+- FINAL WAVE! is the weakest new one, and judges call the crowd "Mexican-hat guys". A mob of angry sombreros against two heroes can look unkind. Proposal: don't use it.
+- Proposal: on 2 Jan add LEGENDARY 5%! to the Home test as the fourth picture and let Roblox's own numbers decide. AI judges are not kids.
+
 ## New idea, 26 Dec 2026: BOSS 1 HP! LIVE since 26 Dec 2026 (owner: "Yes, upload them")
 **Live now:** icon = `icon_boss_kappa.png`. Home page test (new, started 26 Dec, the old one had 0 views): LVL 1 to MAX, boss_silbon, boss_kappa; the old two are switched off, not deleted. Game page, in order: LVL 1 to MAX, boss_silbon, boss_kappa. The old Kappa wave and El Silbon were deleted there on 26 Dec (owner: "Yes, delete them"); the files are in `final/`. Checked on Roblox's public picture service: icon and all three game page pictures match our files.
 Don't change the Home set before 2 Jan 2027; under 1,000 daily players its numbers mean little. Going back: tick the old ones on Home, upload `final/icon.png`.
