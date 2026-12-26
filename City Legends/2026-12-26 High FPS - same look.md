@@ -35,7 +35,14 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 | Big insides come back 120 pieces a frame | `client/WorldFx.lua` (`show`, `bringIn`) |
 | Window frames only on buildings within 450 studs (further away nobody can see them) | `client/YangonKitStream.client.lua`, `shared/YangonKitData.lua` |
 
+## Evening of 26 Dec
+- The palms at the start: trunk now one mesh (was 48, then 18 pieces). Lakeside 1,647 to 324 parts.
+- After the new roads and bridges ([[2026-12-26 Roads and bridges rebuilt]], table there): draws about the same, fewer triangles.
+- Drive again, phone mode, PC nearly out of memory: average 17.8 ms, half under 16.8, 1 in 20 over 28.3, 1 in 100 over 43.4, worst 113, 16 slow frames. Same average as before, freezes not better.
+- What arrives in the slow frames: near houses of the kit (`YgnKitNear`), `Yangon1to1`, and the rewards hall (about 400 pieces at once, 17 s up the start street). **Next lag job: these three.**
+
 ## Tried and dropped (measured, not worth it)
+- Joining the invisible boxes of Myanmar Plaza: 3,357 to 3,060 at best.
 - Hiding small far parts: 2 to 3% fewer draws. Too little for a new script.
 - Sun standing still, 4 times a second or every frame: no difference on this PC.
 - The ground under the roads: the biggest single item (783 of about 1,600 draws in phone mode), but cutting it or changing what lies under the roads gave nothing in November. Only the streaming distance changes it, and a shorter one shows the end of the city.

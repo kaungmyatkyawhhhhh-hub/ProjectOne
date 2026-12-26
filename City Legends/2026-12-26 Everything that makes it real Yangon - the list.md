@@ -25,7 +25,7 @@ Where it comes from: the owner's own clips and dated photos, compared with the g
 - Finer, denser rain with splashes; the plain yellow coin is now a real gold coin
 
 **NEXT**
-1. Narrow medians: concrete strip with white kerb blocks instead of a bright lawn
+1. ~~Narrow medians: concrete strip with white kerb blocks instead of a bright lawn~~ (done 26 Dec, [[2026-12-26 Roads and bridges rebuilt]])
 2. Second traffic light head with a red left arrow and its own countdown
 3. Small signs: blue keep-left discs on island tips, red STOP, yellow diamonds
 4. Green street-name signs in Burmese and English in every district (now only around the spawn)
@@ -36,7 +36,7 @@ Where it comes from: the owner's own clips and dated photos, compared with the g
 9. Pavement slab joints, tree pits, ochre planters at Sule
 10. Bollards, yellow kerb at bus bays, pedestrian lights
 11. Empty police booth with striped roof on a few junctions
-12. Flyovers: metal top rail, yellow and black guards on the pillars
+12. ~~Flyovers: metal top rail, yellow and black guards on the pillars~~ (done 26 Dec, [[2026-12-26 Roads and bridges rebuilt]])
 13. Meter boxes at pole feet, orange generator boxes by shops
 14. Blue direction boards over the road near Sule
 15. A few leaves under trees; the old litter in the data goes out

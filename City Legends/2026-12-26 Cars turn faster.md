@@ -12,6 +12,8 @@ The circle is about a quarter tighter. Sliding stays about the same, and a quick
 
 Numbers, all in `shared/ConfigFeel.lua`: `SteerRate = 9` (the wheel turns in faster, was 6), `Axle.CornerK = 1.35` (more grip in a corner, not while drifting), `Axle.YawQuick = 0.8` (the body swings round more easily). Used in `CarPhysics.lua` and `Driving/Step.lua`.
 
+Driven once by script (26 Dec, starter car, about 50 studs a second): left and right swing at about 50 degrees a second, straight again in 0.3 s, no wobble. **Nobody has felt it by hand yet.**
+
 Too twitchy? Lower `CornerK` to 1.2 first. Drifting is untouched.
 
 Same day: the "CAR LEVEL n" pop-up after a race and its "+n CP" line are gone (owner: "remove the car level up pop up"). The player's own LEVEL band stays.

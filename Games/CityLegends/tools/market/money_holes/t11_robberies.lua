@@ -300,13 +300,13 @@ p.p.Character = false
 
 ---------------- the truck
 local Path = require("TruckPath")
-local function waitTruck() while not workspace:GetAttribute("TruckStart") do R.run(1) end end
+local function waitTruck() while workspace:GetAttribute("TruckStart") do R.run(1) end while not workspace:GetAttribute("TruckStart") do R.run(1) end end -- (a fresh one)
 waitTruck()
 local function chase(list, seconds, firing, beside) -- drives behind it in the lane of its lock (beside: never), shoots, runs over the bags
 	local stop = R.now + seconds
 	while R.now < stop do
 		local pos, dir = Path.now(1e9 + R.now)
-		if not pos then return end
+		if not pos then R.run(0.1) return end
 		for _, q in ipairs(list) do
 			local at0 = Path.lane(1e9 + R.now, 45)
 			if beside or not firing then at0 = pos - dir * 45 + dir:Cross(Vector3.yAxis) * (if_(beside, -Path.spot(1e9 + R.now) * D.Truck.SpotOff + if_(Path.spot(1e9 + R.now) == 0, D.Truck.SpotOff, 0), 0)) end
@@ -340,7 +340,6 @@ check("cheat", "somebody who didn't hit it gets nothing", w:GetAttribute("Loot")
 check("honest", "stars for both", wanted[x] == D.Truck.Stars and wanted[y] == D.Truck.Stars and wanted[w] == nil)
 for _, q in ipairs({ x, y, w }) do cars[q] = nil q:SetAttribute("Loot", nil) end
 local function alone(id, beside)
-	while workspace:GetAttribute("TruckStart") do R.run(1) end
 	waitTruck()
 	local q = person(id) PD.get(q).Guns = { kite = true }
 	R.run(math.max(0, workspace:GetAttribute("TruckStart") - (1e9 + R.now)) + 1)

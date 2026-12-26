@@ -40,6 +40,26 @@ The drawn road reached 1 to 6 studs further than its invisible driving boxes. Wh
 ## Trees and pavements through overhead roads
 Owner: "in some overhead roads, there is trees or pavements poking out". Every one of the 330,809 trees tested against every road: 1,069 went through a road, 16 stood on one, 121 more only as far-away trees. All taken out, near and far. Pavement or kerb inside a raised road: 17 sample points on the whole map after the rebuild. 14 paths of People's Park ran through park roads: out.
 
+## Third round: islands, lake palms, ground (evening)
+- **Junction islands:** 9,202 bigger islands looked at, 355 redrawn round (`kerb_tidy.py`, up to 6,000 sq studs when road is on at least 75% of the edge). 300 pieces swapped (`RoadSwap26.luau`, upload `road26f`). Slivers of grass between two roads became pavement.
+- **Lake palms at the start:** the trunk is one mesh now (`tools/trees/fan_trunk.py`, `tools/yangon/FanPalms26.luau`), the flowers under them too: the lakeside went from 1,647 to 324 parts and looks better.
+- **Ground through the changed pavement and the roundabout:** 729 points down to 279 of about 10 million.
+
+## Driven and measured in a Play (26 Dec, 21:10 to 21:35)
+- 26 drives over driving boxes that were made longer or added, 40 to 60 studs a second, some along the road and some straight across it. Nothing fell through, no bump that throws the car. Every sudden stop was a real thing: guard rail (it holds, the car does not fall off the bridge), a house, a car in traffic.
+- Turning at 53 studs a second: about 50 degrees a second, straight again without a wobble.
+- Looked at by day on a flyover and under one, by night at the lake: clean.
+- **Lag, phone mode, before and after all of this** (draws / triangles / ms):
+
+| Place | level 3 before | level 3 after | level 8 before | level 8 after |
+|---|---|---|---|---|
+| Start | 525 / 0.60M / 9.9 | 463 / 0.53M / 9.9 | 705 / 1.07M / 8.5 | 669 / 0.76M / 8.5 |
+| Plaza | 556 / 1.05M / 8.7 | 604 / 0.92M / 8.1 | 701 / 1.24M / 9.1 | 709 / 1.23M / 8.9 |
+| Sule | 445 / 0.81M / 8.0 | 482 / 0.69M / 7.8 | 465 / 0.71M / 7.9 | 520 / 0.72M / 8.2 |
+| Flyover | 492 / 0.47M / 7.8 | 533 / 0.42M / 7.9 | 509 / 0.50M / 7.9 | 550 / 0.40M / 10.5 |
+
+So the good roads cost about the same as the broken ones. Short freezes while driving very fast are still there: [[2026-12-26 High FPS - same look]].
+
 New concrete picture for bridges, kerbs and pavements: `tools/yangon/city/bridge_concrete.py` (the old one had dark blotches that read as camouflage on a big wall).
 
 Checks, each written apart from the builder: `road_gap_check.py` (open edges inside a road), `road_level_check.py` (does the road you see lie where cars drive), `visfix_check.py` (are the old plates covered), `road_cover_check.py` (is every bit of old road still there, and no road where none was), `road_files_check.py` (reads the finished files: lines and wear on the road, faces up, Roblox limits).
@@ -64,4 +84,5 @@ Roblox darkens a sky picture at night and dyes it purple between 18:40 and 21:30
 - **Raising the ground in narrow strips doesn't work** (squares of 4 studs jump with their neighbours). Make the driving box reach further.
 - **Dry-run a rule on the whole map before it changes anything:** the first `one_surface` rule would have turned 1,268 real concrete side streets into asphalt.
 - **Ground materials:** Concrete, Asphalt and Pavement are drawn as jagged blocks; Mud, Grass, Ground and Sand are smooth. The shop ground is Mud wearing our own concrete picture (`YgnForecourt`), and grip, dust and footsteps were set to concrete.
+- **A test car dropped on a road by script keeps its own heading.** Pick roads that run the way it faces, or it drives across them.
 - **Take pictures late:** big meshes and ground load for 6 to 10 seconds; earlier pictures show faults that aren't there.

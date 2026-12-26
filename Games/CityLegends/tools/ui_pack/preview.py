@@ -74,7 +74,7 @@ for name, v in json.load(open(HERE + "/photo_ids.json")).items():
     p = os.path.join(ART, kinds.get(kind, kind), f)
     if os.path.exists(p):
         pics[v[1]] = url(p)
-for k, f in {"rbxassetid://70548021556826": "ui_pack/cars/starter.png", "rbxassetid://74059688495978": "market/crates_sheet.png", "rbxassetid://83825952241880": "sync/night_lights/lamp_glow.png"}.items():
+for k, f in {"rbxassetid://70548021556826": "ui_pack/cars/starter.png", "rbxassetid://74059688495978": "market/crates_sheet.png", "rbxassetid://83825952241880": "sync/night_lights/lamp_glow.png", "rbxassetid://126634726856594": "gun_kit/hands_sheet.png"}.items():
     pics[k] = url(ART + "/../" + f)
 for n, f in (("car_starter", "ae_c"), ("car_cash2x", "svj2_c"), ("car_doublepay", "taxi_c"), ("car_garage", "r34_c")):  # (the shop with cars in it: the drawing's own, only here)
     if os.path.exists(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png"):

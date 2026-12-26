@@ -120,8 +120,42 @@ return function(R, page, PHONE)
 			UI.setAction("GET IN", "F")
 			try("gun_foot", function() Guns.t.show("kite") end)
 			pcall(Guns.t.hide)
-			try("gun_lock", function() Cards.lock({ k = 2, n = 3, t0 = workspace:GetServerTimeNow(), zone = 0.6, half = 0.09, sweep = 1.2 }, function() end) end)
-			pcall(Cards.unlock)
+			-- (26 Dec, night) the hand games, each in the middle of it
+			do
+				local H, clock = require("HandData"), 0
+				local before = workspace.p.GetServerTimeNow
+				workspace.p.GetServerTimeNow = function() return clock end
+				R.expose.HandGames = "HandGames.t = function(dt) frame(dt) return g end HandGames.off = close"
+				local okH, Hand = pcall(require, "HandGames")
+				local call = { InvokeServer = function() return "good" end }
+				local ch = { FindFirstChildOfClass = function() return { Health = 100, MoveDirection = Vector3.new(0, 0, 0) } end, FindFirstChild = function() return { Position = Vector3.new(0, 3, 8) } end, GetDescendants = function() return {} end }
+				local was = R.player.p.Character
+				R.player.p.Character = ch
+				local function hand(what, k, narrow, at, fn)
+					local row = H.Kinds[what]
+					local p = H.new(what, Random.new(), k, narrow, 3)
+					clock = 0
+					Hand.start({ what = what, game = row.game, k = k, n = row.steps, t0 = 0, p = p, at = Vector3.new(0, 3, 0) }, call)
+					local g
+					for i = 1, math.floor(at * 30) do clock = i / 30 g = Hand.t(1 / 30) if fn then fn(g, clock, i) end end
+					g = Hand.t(0) or g
+				end
+				if not okH then print("hands: " .. tostring(Hand)) else
+					try("hand_catch", function() hand("atm", 1, 1, 4.2, function(g, t) if t < 2.6 then for i, n in ipairs(g.p.notes) do if not n.red and not g.gone[i] and g.notes[i] and t > n.t + 0.5 then g.game.take(g, i) end end end end) end)
+					pcall(Hand.off)
+					try("hand_dial", function() hand("vault", 2, 1, 1.5, function(g, t, i) g.game.down(g, Vector2.new(math.sin(-math.rad(i * g.p.turn / 44)) * 90, -math.cos(math.rad(i * g.p.turn / 44)) * 90) + g.off) end) end)
+					pcall(Hand.off)
+					try("hand_grab", function() hand("cart", 1, 1, 0.9, function(g, t, i) if i % 4 == 0 then g.game.down(g) end if t > 0.8 then g.p.looks = { { 0.3, 9 } } end end) end)
+					pcall(Hand.off)
+					try("hand_scoop", function() hand("scoop", 1, 1, 0.5, function(g, t, i) if i % 5 == 0 then g.game.down(g) end end) end)
+					pcall(Hand.off)
+					try("hand_cut", function() hand("case", 1, 0.7, 1, function(g, t, i) local a = i * 7 local s = math.rad(g.p.from + g.p.dir * a) g.game.down(g, g.off + Vector2.new(math.sin(s), -math.cos(s)) * (H.radius(g.p, a) * g.R)) end) end)
+					pcall(Hand.off)
+					try("hand_dome", function() hand("dome", 1, 1, 0.4) end)
+					pcall(Hand.off)
+				end
+				workspace.p.GetServerTimeNow, R.player.p.Character = before, was
+			end
 			UI.setOnFoot(false)
 			UI.setAction("GET OUT", "F")
 			R.driving = true try("gun_car", function() Guns.t.show("monsoon", true) end) R.driving = false
