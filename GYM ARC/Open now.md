@@ -1,6 +1,6 @@
 # GYM ARC: open now
 
-One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clock)
+One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 16:20 PC clock)
 
 **Live: the content of v5059**, published by the owner 26 Dec, 08:31 UTC (Studio showed v5060). First minute in it, share 0 = off. **Big problem: about 15 frames a second on the owner's cheap phone** (owner, 26 Dec, very probably tested on v5026).
 
@@ -12,6 +12,8 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clo
 
 ## Then, in this order
 0. **Speed on cheap phones** (gym-arc-speed, has Studio): steady 30, a SPEED TEST button for the owner's phone. Before ads, the first minute at 50, and more looks.
+0b. **Three fixes in the same next version** (gym-arc-three-fixes, waits for Studio): take skins off in Items, no skating indoors (Config.Town still used the map from before 15 Dec), the North Star stand's body on the new V19 meshes.
+0c. **"everything in game looks so childish now"** (owner, 26 Dec): gym-arc-older-look draws one sheet, now + A, B, C. Built only after speed and only after the owner's pick.
 1. First look at the live game (errors, funnel).
 2. Better first view in the first minute: the child is small and upside down, so the smile looks like a frown, and the plates are the biggest thing. Then Ned's laugh and his defeat (plates and the card hide him). One picture for the owner first. Before the $1000 ads.
 3. Ads: $150 test, $50 a day, with new pictures on the page if the owner has said yes to some by then. Without ads too few new players come for a quick 50/50 answer.
@@ -22,4 +24,4 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clo
 - Old extra on arms and legs from growth 14 on goes with v5059. Counted 26 Dec: 3,940 players have a rank, 489 of them 10 or more; 62 are at 25 and lose nothing, so **427** lose up to 8 of 25 sizes once.
 
 ## Sessions
-- Working: gym-arc-speed. All other jobs of this round are finished; their notes are in the folders. New jobs get fresh sessions.
+- Working: gym-arc-speed, gym-arc-three-fixes, gym-arc-older-look. All other jobs of this round are finished; their notes are in the folders. New jobs get fresh sessions.

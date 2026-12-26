@@ -96,4 +96,4 @@ One change at a time, one Studio order in the Founder lock, onboarding checks ea
 - **Doctor check STOCKENDS** is outdated; warnings about EventService and Danny Dumbell are old.
 
 ## Owner, 26 Dec (live version)
-- **"how do i take off this ugly skin"** (Gingerbread): two things. (1) What you wear is hard to find: in Items, worn things first, with a clear WEARING mark and Take off on the card. (2) The Gingerbread skin has painted white squiggles all over: redo it in the way of the three approved skins (person first, calm areas), one picture for the owner's yes.
+- **"how do i take off this ugly skin"** (Gingerbread): two things. Today only at Coach Dex > Skins. (1, now in the next version) What you wear is hard to find: in Items, worn things first, with a clear WEARING mark and Take off on the card. (2) The Gingerbread skin has painted white squiggles all over: redo it in the way of the three approved skins (person first, calm areas), one picture for the owner's yes.
