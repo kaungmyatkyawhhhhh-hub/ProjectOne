@@ -33,6 +33,7 @@ EXT = 0.3
 TOL = 0.03        # height (the paint and the lane wear are laid on the new surface again: road_drape.py)
 TXZ, TY = 0.10, 0.02
 GAP = 1.5         # closest two extra points
+CLIFF = 2.0       # with more than this between them they are two roads
 STEP = 0.9        # two pieces that touch with less than this between them are one road (old strips lie up to 0.7 apart)
 FILL = 260.0      # a hole up to this big without anything in it is a mistake
 SCRAP = 12.0
@@ -136,7 +137,7 @@ def layers_of(T, G):
     whole = net(same)
     v = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     road = (np.hypot(v[:, 0], v[:, 2]) < 0.5 * np.abs(v[:, 1])) & (np.abs(v[:, 1]) > 0.3)      # not the slivers and little cliffs between strips
-    con = ~same & (whole[i] == whole[j]) & road[i] & road[j]
+    con = (np.abs(d) > CLIFF) & (whole[i] == whole[j]) & road[i] & road[j]
     up, dn = np.where(d[con] > 0, i[con], j[con]), np.where(d[con] > 0, j[con], i[con])
     lev = np.zeros(n, int)
     for _ in range(12):
@@ -452,7 +453,7 @@ def rebuild(cell):
         n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
         flip = n[:, 1] < 0
         t[flip] = t[flip][:, [0, 2, 1]]
-        steep = (np.abs(n[:, 1]) < 0.75 * np.linalg.norm(n, axis=1)) & (np.ptp(t[:, :, 1], axis=1) > 0.9)   # a cliff between two roads side by side: open, as before
+        steep = (np.abs(n[:, 1]) < 0.75 * np.linalg.norm(n, axis=1)) & (np.ptp(t[:, :, 1], axis=1) > CLIFF)   # a cliff between two roads side by side: open, as before
         st['steep'] += int(steep.sum())
         t = t[~steep]
         if not len(t):
