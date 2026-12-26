@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | gym-arc-october-body | pictures of six sizes looked clean, my own number check still failed at the middle sizes, and it was right (two small points left) | look at every size the check fails, before doubting the check
 - 26 Dec | gym-arc-october-body | uploaded 25 bodies before looking at arms straight up; the armpit corner showed only in the game | pose missing from the check list
 - 26 Dec | October body | owner had already called the upper traps weird, I restored October's big ones and never asked myself if they were the same fault | old complaint not checked against the new version
 - 26 Dec | October body | rebuilt the look from a simplified copy instead of the owner's own files; light forearm full of broken points passed a triangle count | wrong source, soft check
