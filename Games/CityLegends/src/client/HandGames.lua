@@ -376,6 +376,9 @@ end
 -- the ATM
 ---------------------------------------------------------------------
 local NOTE = 1 / 2.28 -- (the kit's note is 2.28 wide)
+local function near(age: number): number -- how much of the way to him a note has flown
+	return math.min(0.36, age * 0.42)
+end
 GAMES.catch = {
 	build = function(me)
 		putBag()
@@ -411,7 +414,7 @@ GAMES.catch = {
 				-- out of the slot and towards him, fluttering
 				local turn = if n.red then CFrame.Angles(math.rad(58) + math.sin(age * 3) * 0.3, 0, math.sin(age * 2.4 + i) * 0.5)
 					else CFrame.Angles(math.sin(age * 5.2 + i) * 0.65 - 0.2, math.sin(age * 3.7 + i * 2) * 0.6, math.sin(age * 4 + i) * 0.4 - n.vx * 1.6 * age)
-				o.p:PivotTo(CFrame.new(at((x - 0.5) * me.w, (0.5 - y) * me.h, math.min(0.36, age * 0.42))) * me.plane.Rotation * turn)
+				o.p:PivotTo(CFrame.new(at((x - 0.5) * me.w, (0.5 - y) * me.h, near(age))) * me.plane.Rotation * turn)
 			end
 		end
 	end,
@@ -451,7 +454,7 @@ GAMES.catch = {
 		for i, n in me.p.notes do
 			if me.notes[i] and not me.gone[i] then
 				local x, y = H.noteAt(n, now() - me.t0 - n.t)
-				local d = (Vector2.new((x - 0.5) * me.w, (0.5 - y) * me.h) - where).Magnitude / (if n.red then q(80, 44) else q(130, 76))
+				local d = (Vector2.new((x - 0.5) * me.w, (0.5 - y) * me.h) - where).Magnitude / (if n.red then q(80, 44) else q(130, 76) / (1 - near(now() - me.t0 - n.t)))
 				if d < bestD then
 					best, bestD = i, d
 				end
@@ -794,6 +797,9 @@ GAMES.grab = {
 		if top and #me.pile > math.ceil(me.full * (1 - me.taps / me.p.taps)) then
 			me.pile[#me.pile] = nil
 			fly(top, math.random(-120, 120), side)
+			while #me.pile > math.ceil(me.full * (1 - me.taps / me.p.taps)) do -- (a small rest: more than one goes at once)
+				table.remove(me.pile).p:Destroy()
+			end
 		elseif top then
 			local o: Piece = { p = top.p:Clone(), size = top.size, pivot = top.pivot, k = top.k }
 			o.p.Parent = me.things
@@ -906,7 +912,7 @@ GAMES.cut = {
 				if math.abs(off) > p.half then
 					slip(me)
 				elseif delta > 0 then
-					local go = math.min(delta, 380 * dt, 20)
+					local go = math.min(delta, 360 * dt, 20)
 					me.a += go
 					fast = go / dt
 					if me.a - me.saved >= 4 or me.a >= 354 then
@@ -1018,7 +1024,7 @@ local PLACE = {
 	dome = { tall = 3.4, over = 26 },
 }
 local FOV = 50
-local ATM_SLOT = Vector3.new(0, 0.05, 1.45) -- (from the box's middle: right, up, out of its face)
+local ATM_SLOT = Vector3.new(0, -0.4, 1.35) -- (from the box's middle: right, up, out of its face)
 
 local function stand(me: any, l: any)
 	local part: BasePart? = l.part
@@ -1196,6 +1202,9 @@ function HandGames.stop(done: boolean?)
 		return
 	end
 	me.over = true
+	if me.sound then
+		me.sound:Stop()
+	end
 	task.delay(0.65, function()
 		if g == me then
 			close()
@@ -1270,7 +1279,8 @@ local function begin(l: any, call: RemoteFunction)
 	-- (nothing lies over the picture: this only catches the finger)
 	local dim = new("TextButton", { Name = "Dim", Text = "", AutoButtonColor = false, Modal = true, BackgroundTransparency = 1, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), Parent = root })
 	local field = Pack.scaled({ Name = "Field", AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = root })
-	local title = Pack.text("", q(46, 21), q(8, 4.5), { Name = "Title", Size = UDim2.new(1, 0, 0, q(60, 32)), ZIndex = 20, Parent = field })
+	local head = Pack.scaled({ Name = "Head", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.022), Size = UDim2.fromOffset(w, q(60, 32)), ZIndex = 3, Parent = root }) -- (at the screen's edge: tablets draw it smaller than the world behind it)
+	local title = Pack.text("", q(46, 21), q(8, 4.5), { Name = "Title", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = head })
 	local corner = Pack.scaled({ Name = "Corner", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(40, 10), 0, q(90, 40)), Size = UDim2.fromOffset(q(72, 46), q(72, 46)), ZIndex = 3, Parent = root })
 	local x = new("ImageButton", { Name = "Leave", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 21, Parent = corner })
 	Pack.piece("x", nil, { AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(q(46, 30), q(46, 30)), ZIndex = 22, Parent = x })
@@ -1281,8 +1291,10 @@ local function begin(l: any, call: RemoteFunction)
 		call = call, game = GAMES[l.game], n = l.n, k = l.k, p = l.p, t0 = l.t0, part = l.part,
 		root = root, dim = dim, field = field, title = title, w = w, h = h, things = things,
 		shake = 0, age = 0, quiet = 0, walk = 0, conns = {}, shifted = {}, undo = {}, air = {}, loose = {},
-		from = cam.CFrame, cam = cam.CFrame, fov = cam.FieldOfView, flare = 0, flareColor = Pack.WHITE,
+		from = cam.CFrame, cam = cam.CFrame, fov = math.min(cam.FieldOfView, 70), flare = 0, flareColor = Pack.WHITE,
 	}
+	local me = g
+	x.Activated:Connect(leave)
 	stand(g, l)
 	local lamp = Instance.new("Part")
 	lamp.Name = "Lamp"
@@ -1301,8 +1313,6 @@ local function begin(l: any, call: RemoteFunction)
 	if cam.CameraType == Enum.CameraType.Custom then
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
-	x.Activated:Connect(leave)
-	local me = g
 	local function there(p: Vector2): Vector2 -- a finger on the screen -> where it touches the sheet, px from the middle of the field
 		local s = Pack.seen(dim, p)
 		local ray = workspace.CurrentCamera:ViewportPointToRay(s.X, s.Y)
@@ -1367,10 +1377,16 @@ function HandGames.start(l: any, call: RemoteFunction)
 		g.k, g.p, g.t0, g.over = l.k, l.p, l.t0, false
 		g.game.step(g)
 		return
+	elseif l.k > 1 then -- (he left just now, the server didn't know it yet)
+		return
 	end
 	close()
 	if GAMES[l.game] then
-		begin(l, call)
+		local ok, why = pcall(begin, l, call)
+		if not ok then -- (never leave him behind a dead screen)
+			warn("[CityLegends] HandGames: " .. tostring(why))
+			leave()
+		end
 	end
 end
 

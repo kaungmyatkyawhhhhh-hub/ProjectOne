@@ -41,7 +41,8 @@ local dirty: { [Player]: boolean } = {}
 -- skipped on the HUD and never dealt as a daily task
 local features: { [string]: boolean } = {}
 -- (2026-11-04: "ramps": a jump only counts off a ramp, and Monaco has none yet; Goals.init)
-local NEEDS = { pvp = "pvp", pvpwins = "pvp", jumps = "ramps", guns = "guns" }
+-- (26 Dec: "traps" too: Yangon has none, and after level 3 "Get a medal at a speed trap" stood on the driving screen for good)
+local NEEDS = { pvp = "pvp", pvpwins = "pvp", jumps = "ramps", traps = "traps", trapgold = "traps", guns = "guns" }
 -- (26 Dec, owner: "we have to make the game playable even with 1 player") goals that need somebody else: they stay in the
 -- list and pay when they happen, but are never the next goal and never a daily task. Alone, "Race against another player"
 -- stood on the driving screen for good after level 5
@@ -444,6 +445,9 @@ function Goals.init(c: any)
 	ctx = c
 	if #ChallengeData.ramps > 0 then
 		Goals.feature("ramps")
+	end
+	if #ChallengeData.traps > 0 then
+		Goals.feature("traps")
 	end
 	Push = c.remote("RemoteEvent", "GoalsPush")
 	local call: RemoteFunction = c.remote("RemoteFunction", "GoalsCall")
