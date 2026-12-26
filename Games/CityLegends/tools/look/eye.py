@@ -17,7 +17,7 @@ of the picture counts a little more. 1, 2, 3 = the strongest spots, each one swi
 GOAL: PASS = the goal is place 1 or 2.
   bright10 / sat10 = how much of the goal lies in the brightest / the most colourful tenth of the picture (chance = 10 %).
   step = its light against the ring round it, as a contrast ratio (1.0 = none; under 1.5 it melts into the street).
-Good goals so far (26 Dec): a goal light of 61,255,143, as wide as 0.04 x its distance, is place 1 in nine of nine pictures.
+26 Dec: a goal light of 61,255,143, as wide as 0.04 x its distance, painted into 15 of our pictures, was place 1 in 14.
 
 It can't: know faces, words, movement or sound (all four pull harder than colour). It was not tested against a real eye
 tracker. Use it to compare two pictures of the same place, not as the truth about one. Needs Pillow and numpy.

@@ -20,7 +20,7 @@ CM = 0.03                      # studs per cm
 PITCH = 30                     # body angle when it sits (nose up)
 HEAD_UP = 18                   # the head is lifted this much against the photo, so one body does for sitting and flying
 SHOULDER = (2.0, -0.3, 2.7)    # forward, up, right in cm, in the traced frame
-FOLD = dict(sx=.72, sz=.60, pos=(3.0, 1.3, 2.9), back=(-.115, -.045, 1.0), roll=60)  # wing when it sits: size factors, joint, axis, tilt
+FOLD = dict(sx=.68, sz=.44, pos=(1.0, -1.6, 3.9), back=(-.11, .13, 1.0), roll=68)  # wing when it sits: size factors, joint, axis, tilt
 WING_ANGLES = (55, 20, -12, -38)
 
 # ---------------------------------------------------------------- the crow, traced (photo pixels -> cm in the body's own frame)
@@ -33,8 +33,8 @@ def turn(p, deg, c):
 NAPE = px(594, 366)
 def head(x, y, k=1.0): return turn(px(x, y), HEAD_UP * k, NAPE)
 
-FACE, HEADC, NECK, SLATE = (30, 32, 40), (38, 43, 56), (92, 100, 118), (66, 74, 92)
-BACK, BELLY, TAIL, BILL, LEG = (52, 60, 86), (50, 54, 68), (44, 47, 62), (27, 28, 33), (46, 45, 48)
+FACE, HEADC, NECK, SLATE = (28, 29, 35), (34, 37, 46), (96, 101, 113), (68, 73, 85)
+BACK, BELLY, TAIL, BILL, LEG = (44, 48, 63), (48, 51, 61), (38, 40, 50), (26, 27, 31), (44, 43, 46)
 def mix(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 class Geo:
@@ -53,18 +53,22 @@ class Geo:
         if cap1: [self.f(rings[-1][0], rings[-1][i], rings[-1][i + 1]) for i in range(1, n - 1)]
 
 def plate(outline, inner, G, colour, up=0.0):
-    """A closed flat lens: outline at height 0, inner points at +t above and -t below; the same above and below."""
+    """A closed flat lens: outline (forward, side, half thickness or nothing), inner points (.., half thickness); the same above and below."""
     import mathutils
     from mathutils.geometry import delaunay_2d_cdt
-    n = len(outline); pts = [mathutils.Vector(p) for p in outline] + [mathutils.Vector(p[:2]) for p in inner]
+    n = len(outline); pts = [mathutils.Vector(p[:2]) for p in outline + inner]
     vs, _, fs, ov, _, _ = delaunay_2d_cdt(pts, [], [list(range(n))], 1, 1e-6)
     assert len(vs) == len(pts), "the outline crosses itself"
-    back = [o[0] for o in ov]
-    top = [G.v((p[0], up, p[1]), colour(p)) for p in outline] + [G.v((p[0], up + p[2], p[1]), colour(p)) for p in inner]
-    bot = top[:n] + [G.v((p[0], up - p[2], p[1]), colour(p)) for p in inner]
+    back = [o[0] for o in ov]; th = [p[2] if len(p) > 2 else 0 for p in outline + inner]
+    top = [G.v((p[0], up + t, p[1]), colour(p)) for p, t in zip(outline + inner, th)]
+    bot = [G.v((p[0], up - t, p[1]), colour(p)) if t else top[i] for i, (p, t) in enumerate(zip(outline + inner, th))]
     for a, b, c in fs:
         a, b, c = back[a], back[b], back[c]
         G.f(top[a], top[b], top[c]); G.f(bot[a], bot[c], bot[b])
+    for i in range(n):   # the small wall where an outline point has thickness
+        j = (i + 1) % n
+        if th[i]: G.f(top[i], bot[i], top[j])
+        if th[j]: G.f(bot[i], bot[j], top[j])
 
 def crow_body():
     G = Geo()
@@ -72,12 +76,12 @@ def crow_body():
     R = [(head(558, 323), head(560, 365), 1.40, FACE, FACE, FACE),
          (head(578, 317), head(567, 376), 2.10, HEADC, HEADC, FACE),
          (head(610, 332, .55), head(574, 397, .55), 2.45, mix(HEADC, NECK, .75), NECK, mix(HEADC, SLATE, .6)),
-         (px(640, 374), px(586, 428), 3.10, NECK, NECK, SLATE),
-         (px(672, 401), px(606, 466), 3.90, mix(BACK, NECK, .25), BACK, SLATE),
-         (px(706, 425), px(638, 503), 4.20, BACK, BACK, SLATE),
-         (px(750, 454), px(690, 526), 3.80, BACK, BELLY, BELLY),
-         (px(792, 486), px(752, 542), 2.80, BACK, TAIL, BELLY),
-         (px(824, 511), px(800, 550), 1.90, TAIL, TAIL, BELLY)]
+         (px(640, 374), px(586, 428), 2.95, NECK, NECK, SLATE),
+         (px(672, 401), px(606, 466), 3.55, mix(BACK, NECK, .25), BACK, SLATE),
+         (px(706, 425), px(638, 503), 3.75, BACK, BACK, SLATE),
+         (px(750, 454), px(690, 526), 3.45, BACK, BELLY, BELLY),
+         (px(792, 486), px(752, 542), 2.65, BACK, TAIL, BELLY),
+         ((-15.0, 1.35), (-15.6, -.55), 1.60, TAIL, TAIL, BELLY)]
     rings = []
     for T, B, w, ct, cs, cb in R:
         c = ((T[0] + B[0]) / 2, (T[1] + B[1]) / 2); h = ((T[0] - B[0]) / 2, (T[1] - B[1]) / 2); ring = []
@@ -91,12 +95,12 @@ def crow_body():
     def bring(x, top, bot, w):
         m = (top + bot) / 2
         return [G.v((*head(x, top), 0), BILL), G.v((*head(x, m), w), BILL), G.v((*head(x, bot), 0), BILL), G.v((*head(x, m), -w), BILL)]
-    a, b = bring(566, 328, 362, 1.05), bring(533, 333, 357, .70); G.loft([a, b][::-1], cap0=False)
-    t = G.v((*head(509, 353), 0), mix(BILL, (70, 72, 80), .3)); [G.f(t, b[(i + 1) % 4], b[i]) for i in range(4)]
+    a, b = bring(566, 328, 362, 1.05), bring(531, 332.5, 357, .72); G.loft([a, b][::-1], cap0=False)
+    t = G.v((*head(506, 354), 0), mix(BILL, (70, 72, 80), .3)); [G.f(t, b[(i + 1) % 4], b[i]) for i in range(4)]
     # eyes: a small dark bead with a light corner on top
     for s in (1, -1):
-        e = [G.v((*head(x, y), s * w), c) for x, y, w, c in ((579, 333, 1.86, (150, 152, 160)), (586, 341, 1.94, (16, 16, 20)), (579, 349, 1.94, (16, 16, 20)), (572, 341, 1.80, (16, 16, 20)))]
-        o = G.v((*head(579, 341), s * 2.45), (24, 22, 24)); i = G.v((*head(579, 341), s * 1.2), FACE)
+        e = [G.v((*head(x, y), s * w), c) for x, y, w, c in ((579, 333, 1.86, (112, 114, 122)), (586, 341, 1.94, (16, 16, 20)), (579, 349, 1.94, (16, 16, 20)), (572, 341, 1.80, (16, 16, 20)))]
+        o = G.v((*head(579, 341), s * 2.2), (24, 22, 24)); i = G.v((*head(579, 341), s * 1.2), FACE)
         for k in range(4):
             q = (k + 1) % 4
             G.f(*((o, e[k], e[q]) if s > 0 else (o, e[q], e[k])))
@@ -111,18 +115,18 @@ def crow_body():
     for s in (1, -1):
         def ring3(at, r, side, c): return [G.v((at[0] + r * math.cos(k * 2.0944), at[1] + r * .3 * math.cos(k * 2.0944), s * side + r * math.sin(k * 2.0944)), c) for k in range(3)]
         def pt(f, u): d = world(f, u); return (hip[0] + d[0], hip[1] + d[1])
-        G.loft([ring3(pt(0, 0), 1.5, 1.8, BELLY), ring3(pt(-.7, -4.2), .55, 1.9, LEG), ring3(pt(.6, -7.6), .32, 1.9, LEG)])
-        toe = [G.v((*pt(f, -8.0), s * 1.9 + r), LEG) for f, r in ((3.9, 0), (.9, .9), (-1.6, 0), (.9, -.9))]; ank = G.v((*pt(.6, -6.9), s * 1.9), LEG)
+        G.loft([ring3(pt(0, 0), 1.5, 1.8, BELLY), ring3(pt(-.7, -3.4), .55, 1.9, LEG), ring3(pt(.4, -6.2), .32, 1.9, LEG)])
+        toe = [G.v((*pt(f, -6.6), s * 1.9 + r), LEG) for f, r in ((3.2, 0), (.7, .8), (-1.3, 0), (.7, -.8))]; ank = G.v((*pt(.4, -5.6), s * 1.9), LEG)
         for k in range(4): G.f(ank, toe[(k + 1) % 4], toe[k])
         G.f(toe[0], toe[1], toe[2]); G.f(toe[0], toe[2], toe[3])
-    G.foot = world(.9, -8.0); G.foot = (hip[0] + G.foot[0], hip[1] + G.foot[1])
+    G.foot = world(.7, -6.6); G.foot = (hip[0] + G.foot[0], hip[1] + G.foot[1])
     return G
 
 def crow_wing():
-    G = Geo(); cov, fea, tip = (62, 72, 102), (42, 45, 58), (35, 36, 46)
+    G = Geo(); cov, fea, tip = (50, 55, 73), (38, 40, 50), (32, 33, 41)
     # (forward, along the wing): root, bend of the wing, four finger feathers, the straight rear edge
-    out = [(1.9, -1.6), (4.3, 13.5), (3.3, 25.5), (4.2, 31.0), (1.6, 28.6), (1.6, 34.6), (-.7, 29.0), (-1.7, 36.0), (-3.2, 28.4), (-5.6, 34.0), (-8.3, 26.5), (-10.9, 12.5), (-10.2, -1.6)]
-    inner = [(.6, .5, 1.05), (1.7, 13.5, .75), (-.4, 25.0, .35)]
+    out = [(1.9, -1.6), (4.6, 12.5), (3.9, 21.5), (5.6, 30.0), (2.3, 24.6, .16), (3.0, 34.6), (0, 25.6, .2), (-.8, 36.0), (-2.7, 25.0, .16), (-4.9, 33.6), (-7.9, 23.5), (-10.6, 12.0), (-9.6, -1.6)]
+    inner = [(.6, .5, 1.05), (1.6, 13.0, .75)]
     def colour(p):
         c = mix(cov, fea, min(1, max(0, (2.0 - p[0]) / 7)))
         return mix(c, tip, min(1, max(0, (p[1] - 18) / 14)))
