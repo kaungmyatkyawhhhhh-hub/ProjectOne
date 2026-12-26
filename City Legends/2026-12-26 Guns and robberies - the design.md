@@ -1,0 +1,65 @@
+# Guns and robberies: the design (26 Dec 2026)
+
+Owner, 26 Dec: *"we need to add guns into this game because rn is super boring and we need more robberies like jailbreak and it need to be as addictive as jailbreak or even more addictive"*. His friends found the game boring. This replaces the older "no guns" lines.
+
+**The rule:** one player alone has the danger (a clock, a shutter, a crash that costs money), the choice (quiet or loud, one more case or out) and the goal (the bag at the drop-off, the next one straight after). Friends and police players add to it, nothing needs them.
+
+## The round, 3 to 4 minutes
+1. **Get the gun** at the drop-off by Myanmar Plaza (free, once). It is also where you cash in, so you are always at the start of the next round.
+2. **Rob**: quiet with taps at the right moment (the bar of the car jobs), or loud with the gun.
+3. **Get away**: every crash costs money from the bag. After a loud one the bag also starts to lose value when you are slow. Never below 40%.
+4. **Cash in**: pay card, streak (x1.1 up to x1.5), the next open robbery with one GO button.
+
+## Guns (made up, no real makes)
+| | Price | Shots | Between shots | Reload | Range | Power |
+|---|---|---|---|---|---|---|
+| **Kite**, small pistol | free | 8 | 0.3 s | 1.4 s | 170 studs | 1 |
+| **Monsoon**, short pump gun | $30,000 game cash | 4 | 0.9 s | 2.2 s | 60 studs | 4 |
+
+- Ammo never runs out, only the magazine. Paid gun = comfort, not power over people. **No guns for Robux.**
+- What they are for: ATMs, glass cases, cameras in the bank, the doors of the cash truck.
+- **Who can be hit:** only police players and wanted players, and only by each other. Everybody else never, the server decides it. People on the street duck and run.
+- **Nobody falls, limps or bleeds** (this keeps the age label Mild, see below). A police hit fills the catch bar by a tenth and shakes 3% of the cash out of the bag. A robber's 5 hits on an officer = that officer can't catch for 6 s.
+- Put away by itself: in the car (except behind the truck), in the lockup, at work, in a race, in the first drive, and near all 575 pagodas, monasteries, churches, mosques and temples of the map (`shared/HolyPlaces.lua`).
+- Phone: a GUN button on foot; then a big FIRE button. Hold it = it keeps firing, slide the thumb on it = the camera turns. The gun looks for the nearest target in the middle of the screen by itself. PC: Q, then the mouse. Pad: d-pad left, R2.
+
+## Robberies
+| | Quiet | Loud | Danger alone |
+|---|---|---|---|
+| **ATM** (10, closed 4 min) | 3 taps: $1,000 to 2,000, no star | a miss or 8 shots: a quarter less, 1 star | the bag loses value on the way |
+| **Bank** (bag $15,000, 5 min) | 4 taps: 75 s inside | a miss: 50 s | the shutter comes down: still inside = the bag is gone. Each camera you shoot = 5 s more |
+| **Gems** (20 cases, 7 min) | 2 taps a case, narrower every case | a miss or 2 shots at the glass: 45 s | same shutter |
+| **Cash truck** (new, about every 8 min, 2 min on the road) | none | 20 shots at its back doors from behind, then 8 bags fall on the road: drive over them | traffic, and it reaches its depot |
+
+- Bank and gems: at the cash carts each good tap is a handful, so greed is a choice with the clock running.
+- The truck is one path worked out from the server's clock: no network traffic, each player gets his own bags.
+- Cash truck pay: 8 bags of $800 to 1,300.
+- After a full hour of robbing (over $180,000) robberies pay a tenth.
+
+## Off switches (`Config.lua`)
+`Config.Guns.On`, `Config.Robberies.Locks` (off = hold the button as before), `.Shutter`, `.Risk`, `.Streak`, `.Truck`.
+
+## Where the numbers come from
+Study of 26 Dec (what the best cops-and-robbers games do; rhythm only, no names, maps or art): robberies of 2 to 5 minutes with 5 to 6 minutes until they open again; always one open; a free pistol in the first minute; guns open things first; the bag fills where you see it; slow delivery costs but never everything; aim help on phones is on by default. Traps to avoid: a robbery that needs two people, 10 minute survival waits, shooting people who aren't in a crime, tyres that stay broken.
+Our own yardstick: a delivery pays about $1,370 a minute, the old bank $1,800 to 2,750. Robberies must stay in that range.
+No guards on the truck: they would be computer police.
+
+## Roblox's age form (read 26 Dec on Roblox's own pages)
+The form is now the **Content Ratings Questionnaire**. Expected label with guns: **Mild**, the same players as today (5 to 8, 9 to 15, 16+). Moderate would lose the 5 to 8 year olds without a parent's OK.
+
+| Question | Answer |
+|---|---|
+| Age-restricted content (first question) | No, then the full questions |
+| Violence | Yes: against humans; world realistic; style animated; reactions **unrealistic**; often far away, rarely close up; direct |
+| Blood, gore, fear, language, alcohol, drugs, crude humour | No |
+| Gambling | No |
+| Digital purchases / paid random items | Yes / Yes |
+| Chat, block, report, moderation | Yes |
+| Realistic descriptions of crimes (robbery, kidnapping) | No: ours are arcade robberies |
+| Crime techniques, terrorism, hate symbols | No |
+| Social hangout, sensitive issues, free creation, AI, other games' content, feeds | No |
+
+- **What would break it:** people limping, falling or in pain, wounds, blood, shooting at people on the street, real guns or real robbery methods, a gun pointed at somebody on the icon or thumbnail. "Realistic" reactions gave other developers 18+.
+- Send it again **together with** the gun update, and look at the Preview page before pressing Send. Not sure until then: the live form itself.
+- Separate from the label: until the under-16 check of the game is passed, only age-checked 16+ and Trusted Friends can play.
+- Sources: create.roblox.com/docs: content-ratings, kids-and-select, publish-games-and-places, paid-random-items, thumbnails; devforum t/4985897.
