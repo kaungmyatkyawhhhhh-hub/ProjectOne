@@ -58,3 +58,13 @@ Repair: the general sounds at the start, a car's own set when that car appears, 
 6. The owner listens on a phone.
 
 Done = ten gaps with their own real sound, car sounds untouched, about 62 files at a first join.
+
+## 27 Dec: what was still code-made, and what is real now
+- **Bus horn:** four recordings of a real bus ("Greyhound Bus Horn Honks", Pro Sound Effects). Before: code-made, and the first new one was a car horn played lower.
+- **ATM alarm:** a real alarm bell. **All alarm bells** (bank, gem hall, money truck) ring without a gap now: the file ends in 8 seconds of silence.
+- **Roar of passing cars:** a steady piece of real highway traffic (was code-made noise).
+- **Short sounds were cut off before they were heard:** the fade at the end ran by the clock, a Sound begins a few hundredths later. The dial's tick (0.08 s) came out 17 dB too quiet. It now follows the recording's own place. `tools/sound/heard.luau` shows in a Play what is really heard.
+- **Still code-made, real things:** footsteps (the library has no dry ones: a phone recording of 20 steps in slippers would do), the glass cutter, a person tumbling, small robbery clicks (`HandGames`). Menu sounds are no real things and may stay.
+- Search the library with its own naming: `Bus Horn (SFX)`, `Alarm Bell 1 (SFX)`. Plain words ("city bus horn honk") find other people's uploads only.
+
+Not in Studio yet, nobody has listened yet.
