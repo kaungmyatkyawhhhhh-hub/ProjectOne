@@ -99,7 +99,7 @@ if __name__ == '__main__':
     only = sys.argv[3].split(',') if len(sys.argv) > 3 else None
     cells = [c for c in cells if not only or c in only]
     R = {}
-    with Pool(9, init, (w, m)) as p:
+    with Pool(int(os.environ.get("PROCS", 8)), init, (w, m)) as p:
         for c, n, l in p.imap_unordered(one, cells):
             R[c] = l
     json.dump(R, open(os.path.join(w, 'gaps_%s.json' % m), 'w'))

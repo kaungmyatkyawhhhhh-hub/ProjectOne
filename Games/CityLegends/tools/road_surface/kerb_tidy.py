@@ -194,7 +194,7 @@ if __name__ == '__main__':
     only = set(sys.argv[2].split(',')) if len(sys.argv) > 2 else None
     cells = sorted((f[:-4] for f in os.listdir(SRC) if not only or f[:-4] in only), key=lambda c: -os.path.getsize(os.path.join(SRC, c + '.npz')))
     t0, S, slow = time.time(), collections.Counter(), []
-    with Pool(min(10, len(cells)), init, (w,)) as p:
+    with Pool(min(int(os.environ.get("PROCS", 8)), len(cells)), init, (w,)) as p:
         for c, s in p.imap_unordered(one, cells):
             slow.append((s['ms'], c))
             S.update(s)

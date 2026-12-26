@@ -49,7 +49,7 @@ if __name__ == '__main__':
     cells = sorted(f[:-4] for f in os.listdir(os.path.join(w, 'npz')) if f.endswith('.npz'))
     if len(sys.argv) > 3:
         cells = sys.argv[3].split(',')
-    with Pool(8, rg.init, (w, m)) as p:
+    with Pool(int(os.environ.get("PROCS", 8)), rg.init, (w, m)) as p:
         R = list(p.imap_unordered(one, cells))
     n = sum(r[1] for r in R)
     s = np.sum([r[2] for r in R], 0)

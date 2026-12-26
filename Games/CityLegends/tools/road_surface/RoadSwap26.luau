@@ -10,6 +10,8 @@
 	S.retire()           takes out the old meshes of every kind that has new ones (undo: tools/road_surface/meshes_before_26dec.txt
 	                     lists each old mesh's cell, kind, place, size and mesh id)
 	S.remove()           takes the new ones out again (only before retire)
+	S.plates(go, keep)   the old patch plates (Roads.VisibleFix_*), now part of the road: go = true takes them out; keep = a list of
+	                     centres (Vector3) visfix_check.py says are not covered
 	Collisions (Roads.Collide) are not touched.
 ]]
 local S = {}
@@ -129,6 +131,23 @@ function S.remove()
 		if p:IsA("MeshPart") and p:GetAttribute("Road26") then p:Destroy() n += 1 end
 	end
 	return n .. " new meshes out"
+end
+
+function S.plates(go, keep)
+	local n, kept = 0, 0
+	for _, f in workspace.Yangon1to1.Roads:GetChildren() do
+		if f.Name:match("^VisibleFix") then
+			for _, p in f:GetDescendants() do
+				if p:IsA("BasePart") then
+					local stay = false
+					for _, k in keep or {} do if (p.Position - k).Magnitude < 2 then stay = true end end
+					if stay then kept += 1 else n += 1 if go then p:Destroy() end end
+				end
+			end
+			if go and #f:GetChildren() == 0 then f:Destroy() end
+		end
+	end
+	return n .. (go and " plates out, " or " plates would go, ") .. kept .. " kept"
 end
 
 return S

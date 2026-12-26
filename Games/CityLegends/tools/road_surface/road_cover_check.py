@@ -66,7 +66,7 @@ def patches(P, gap=3.1):
 if __name__ == '__main__':
     t0, w = time.time(), sys.argv[1]
     cells = sys.argv[2].split(',') if len(sys.argv) > 2 else sorted(f[:-4] for f in os.listdir(os.path.join(w, 'npz')) if f.endswith('.npz'))
-    with Pool(8, init, (w,)) as p:
+    with Pool(int(os.environ.get("PROCS", 8)), init, (w,)) as p:
         R = list(p.imap_unordered(one, cells))
     n = sum(r[1] for r in R) * 4
     for k, name in ((2, 'old road gone'), (3, 'new road where none was')):
