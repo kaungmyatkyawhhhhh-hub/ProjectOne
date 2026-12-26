@@ -6,7 +6,7 @@
 --   _G.FILM.all(wait)     1 to 14 on one clock. Where the place or the hour changes the clock stands still behind black
 --   _G.FILM.stop()        everything back as it was      _G.FILM.done()  the same, and the stage cars go too
 --   _G.FILM.log()         what it said since the last call       _G.FILM.speed = 0.25  slow filming
-local DATA = {cars={hero={id="lambrini_lp750"},taxi={id="toyoka_chaser",look={paint={236,186,34},accent={24,24,26},finish="gloss",plate="TAXI"},job="taxi"},patrol={id="toyoka_chaser",look={paint={244,246,250},accent={28,56,138},finish="gloss",plate="POLICE"},job="police"}},rest={by=0,bx=0,bz=0,pelPitch=0,pelYaw=0,pelRoll=0,chPitch=0,chYaw=0,chRoll=0,nkPitch=0,nkYaw=0,nkRoll=0,hipL=0,hipR=0,abL=3,abR=3,kneeL=0,kneeR=0,ankleL=0,ankleR=0,shL=0,shR=0,shYawL=0,shYawR=0,sabL=6,sabR=6,elL=8,elR=8,wrL=0,wrR=0},anims={lean_crossed_arms={length=1.875,keys={{t=0,pelPitch=9,chPitch=3,nkPitch=-10,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=10,shR=8,sabL=14,sabR=14,elL=30,elR=30},{t=0.47,pelPitch=9,chPitch=3,nkPitch=-4,nkYaw=-14,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=62,shR=33,shYawL=-35,shYawR=78,sabL=4,sabR=-17,elL=40,elR=69},{t=0.8,pelPitch=9,chPitch=3,nkPitch=-4,nkYaw=-14,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=58,shR=33,shYawL=-78,shYawR=78,sabL=-17,sabR=-17,elL=57,elR=69},{t=1.25,pelPitch=9,chPitch=4,nkPitch=-6,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=58,shR=33,shYawL=-78,shYawR=78,sabL=-17,sabR=-17,elL=57,elR=69},{t=1.875,pelPitch=9,chPitch=2,nkPitch=2,nkYaw=6,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=58,shR=33,shYawL=-78,shYawR=78,sabL=-17,sabR=-17,elL=57,elR=69}}},run_bag_look_back={length=0.94,keys={{t=0,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.117,by=-0.12,pelPitch=-6,chPitch=-10,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.234,by=0.05,pelPitch=-6,chPitch=-10,chYaw=12,nkYaw=30,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.352,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=22,nkYaw=62,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.469,by=0.05,pelPitch=-6,chPitch=-10,chYaw=24,nkYaw=68,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.586,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=20,nkYaw=60,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.703,by=0.05,pelPitch=-6,chPitch=-10,chYaw=6,nkYaw=16,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.82,by=-0.12,pelPitch=-6,chPitch=-10,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.94,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70}}},slide_into_seat={length=0.7,keys={{t=0,pelPitch=-6,chPitch=-10,hipL=10,hipR=-14,kneeL=14,kneeR=20,shL=30,shR=45,sabR=22,elL=30,elR=20},{t=0.18,by=-0.5,pelPitch=-8,chPitch=-24,nkPitch=12,hipL=36,hipR=80,abR=20,kneeL=52,kneeR=62,ankleL=8,shL=60,shR=62,sabL=18,sabR=24,elL=20,elR=25},{t=0.38,by=-1.1,pelPitch=4,chPitch=-16,nkPitch=8,hipL=60,hipR=86,abR=8,kneeL=80,kneeR=50,ankleL=4,shL=70,shR=70,sabL=10,elL=25,elR=20},{t=0.55,by=-1.4,pelPitch=12,chPitch=-2,hipL=78,hipR=82,kneeL=46,kneeR=40,shL=66,shR=66,elL=18,elR=18},{t=0.7,by=-1.4,pelPitch=14,hipL=82,hipR=82,kneeL=32,kneeR=32,shL=60,shR=60,elL=16,elR=16}},root={{0,-6.2,0,3.2,-15},{0.18,-5.2,0,1.2,-60},{0.38,-3.6,-0.3,0.4,-45},{0.55,-2.4,-0.9,0.1,-12}}},wave_down_taxi={length=1.875,keys={{t=0,shR=20,elR=20},{t=0.24,chPitch=-4,chYaw=-8,nkYaw=-18,hipL=-6,hipR=16,kneeR=8,shL=12,shR=110,sabR=24,elL=20,elR=40},{t=0.47,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=22,elL=20,elR=14},{t=0.7,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=0.94,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.17,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=1.41,by=0.05,chPitch=2,chYaw=-10,nkYaw=-20,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.875,chPitch=-3,chYaw=-4,nkYaw=-12,hipL=-2,hipR=6,kneeR=4,shL=4,shR=60,sabR=10,elL=14,elR=30}}},hand_on_wheel={length=1.875,steer={{0,0},{0.3,0.06},{0.47,-0.12},{0.94,-0.85},{1.25,-1},{1.55,-0.75},{1.875,-0.35}}}},places={avenue={34690,60,26900},park={32700,200,37700},downtown={36050,60,44000}},shots={{n=1,from=0,to=1.875,hour=21,place="avenue",traffic="far",shake=0.03,roll={{0,0},{1.40625,-3},{1.875,0}},cars={{who="hero",path={{0,34716.4,49.4,26690},{0.23438,34720.8,49.7,26655.1},{0.46875,34725.1,50,26620.2},{0.70312,34729.5,50.3,26585.3},{0.9375,34733.7,50.5,26550.4},{1.17188,34737.8,50.7,26515.5},{1.40625,34742,50.9,26480.6},{1.64062,34746.1,51,26445.7},{1.875,34750.3,51.1,26410.8}},beam="low",driver=true,eng={{0,0.9,1,4},{1.875,1,1,4}}}},props={{who="Traffic_D_ybs",path={{0,34718.7,50.2,26590.7},{0.23438,34720.5,50.3,26576.7},{0.46875,34722.2,50.4,26562.8},{0.70312,34723.8,50.5,26548.8},{0.9375,34725.5,50.6,26534.8},{1.17188,34727.1,50.7,26520.9},{1.40625,34728.8,50.7,26506.9},{1.64062,34730.4,50.8,26492.9},{1.875,34732.1,50.9,26479}}},{who="Traffic_E_toyoka_belta",white=true,path={{0,34735.8,50,26615.1},{0.23438,34737.6,50.2,26601.1},{0.46875,34739.3,50.3,26587.1},{0.70312,34741,50.4,26573.2},{0.9375,34742.7,50.5,26559.2},{1.17188,34744.4,50.5,26545.3},{1.40625,34746,50.6,26531.3},{1.64062,34747.7,50.7,26517.3},{1.875,34749.3,50.8,26503.4}}}},people={},cam={{0,34724.1,51.6,26668.6,34716.6,51.4,26688,45},{0.23438,34728.4,51.9,26633.9,34721,51.7,26653.1,45},{0.46875,34732.7,52.2,26599.9,34725.4,52,26618.2,45},{0.70312,34736.8,52.4,26566.7,34729.7,52.3,26583.4,45},{0.9375,34740.6,52.6,26534.6,34733.9,52.5,26548.5,47},{1.17188,34744.3,52.8,26503.7,34738.1,52.7,26513.5,52},{1.40625,34747.8,52.9,26474.1,34743.8,53.3,26461.2,57},{1.64062,34750.6,53,26450.3,34749.4,53.5,26409.9,60},{1.875,34753.5,53.1,26426.6,34753.4,53.5,26374.9,60}}},{n=2,from=1.875,to=3.75,hour=21,place="avenue",traffic="far",shake=0.012,cars={{who="hero",path={{1.875,34753.9,51.1,26380},{2.34375,34758.9,51.2,26335.8},{2.8125,34763.9,51.2,26291.5},{3.28125,34771.7,51.1,26247.7},{3.75,34779,51,26203.8}},beam="low",driver=true,side={{2.34375,0},{3.28125,-10}},steer="hand_on_wheel",eng={{1.875,0.62,0.5,4},{3.75,0.72,0.6,4}}}},props={},people={},rig={eye={{1.875,1.9,0.15,0.25},{3.75,1.6,0.05,0.05}},fov={{1.875,52},{3.75,46}}}},{n=3,from=3.75,to=5.625,hour=17.4,place="avenue",traffic="far",sine=true,cars={{who="taxi",path={{3.75,34611.4,40.1,27601.4},{4.21875,34616.2,40.4,27564.8},{4.6875,34619.2,40.6,27541.8},{5.15625,34620.5,40.7,27532.3},{5.625,34620.5,40.7,27532}},beam="drl",driver=true,stop=5.25,eng={{3.75,0.5,0.1,3},{5.25,0.14,0,1}}}},props={},people={{who="friend",act="wave_down_taxi",at=3.75,face={-0.12,0.99},path={{3.75,34628.8,41.2,27532.1}}}},cam={{3.75,34624.6,43.5,27551.7,34627.2,44.1,27531.9,50},{4.21875,34624.7,43.5,27550.9,34626.6,44.1,27531.8,49.2},{4.6875,34624.8,43.5,27550,34626.1,44.1,27531.7,48.5},{5.15625,34624.9,43.5,27549.2,34625.5,44.1,27531.7,47.8},{5.625,34625,43.5,27548.4,34625,44.1,27531.6,47}}},{n=4,from=5.625,to=8.90625,kind="crate",cars={},props={},people={},start=5.02,reveal=7.5,crate="Premium",rarity="Legendary",car="lambrini_lp750"},{n=5,from=8.90625,to=11.25,hour=17.8,place="avenue",traffic="far",cars={{who="hero",path={{8.90625,34735,46.8,26983.5},{9.375,34684.4,46.8,26979.8},{9.84375,34650.7,46.6,27009.2},{10.3125,34636.2,46.4,27050.7},{10.7812,34629.6,46,27093.1},{11.25,34626,45.6,27135}},beam="low",driver=true,drift={{8.90625,4},{9.35,11},{9.9,11},{10.5,2},{10.9,0}},smoke={{8.90625,1},{10.1,0}},eng={{8.90625,0.8,0.7,2},{9.8,1,1,2},{9.81,0.7,1,3},{10.7,1,1,3},{10.71,0.74,1,4},{11.25,0.86,1,4}}}},props={},people={},cam={{8.90625,34676,50.5,26925,34690,48,26975,54},{9.375,34675.4,55.1,26920.8,34691,51.5,27019.2,54.8},{9.84375,34673.9,66,26910.9,34693.5,60,27124.6,56.8},{10.3125,34672.1,79,26899.1,34696.5,70,27250.4,59.2},{10.7812,34670.6,89.9,26889.2,34699,78.5,27355.8,61.2},{11.25,34670,94.5,26885,34700,82,27400,62}}},{n=6,from=11.25,to=12.6562,hour=20.4,kind="atm",place="avenue",traffic="far",sine=true,cars={},props={},people={},cam={{11.25,34609.2,44.6,27658,34614.1,43.8,27660.7,52},{12.6562,34610.1,44.4,27658.7,34614.1,43.7,27660.7,48}},atm="atm1",lead=1,catch={11.25,11.719,12.188}},{n=7,from=12.6562,to=15,hour=20.4,place="avenue",traffic="far",sine=true,cars={{who="hero",path={{12.6562,34606.6,40,27638},{15,34606.6,40,27638}},beam="drl",face={0.132,-0.991},driver={14.15,99},doors={L={{0,1},{14.3,0}}},eng={{12.6562,0,0,0},{14.9,0.3,0.3,1}},off=14.9}},props={},people={{who="player",act="getaway",bag=true,swap=14.15,path={{12.6562,34604.9,39.9,27654.9},{13.106,34599.7,39.9,27647.2},{13.596,34600,40,27640.4}}}},cam={{12.6562,34598.9,42.6,27623.9,34600.8,42.7,27646.3,50},{13.125,34599.1,42.6,27624.5,34601.5,42.7,27644.7,49.1},{13.5938,34599.3,42.6,27625.1,34602.1,42.6,27643.1,48.1},{14.0625,34599.5,42.6,27625.7,34602.8,42.5,27641.5,47.2},{14.5312,34599.7,42.6,27626.2,34603.2,42.4,27640.5,46.2},{15,34599.9,42.6,27626.8,34603.2,42.3,27640.5,45.3}}},{n=8,from=15,to=16.875,hour=21,place="avenue",traffic="far",shake=0.03,cars={{who="hero",path={{15,34606.7,40.4,27560},{15.4688,34615.7,41.1,27492.6},{15.9375,34624.6,41.9,27425.3},{16.4062,34633.5,42.9,27357.9},{16.875,34642.2,43.9,27290.5}},beam="low",driver=true,eng={{15,0.82,1,4},{16.875,0.95,1,4}}},{who="patrol",path={{15,34606.7,40.1,27606.4},{15.4688,34614.5,40.6,27535.8},{15.9375,34622.4,41.4,27465.3},{16.4062,34630.2,42.4,27394.8},{16.875,34637.8,43.4,27324.2}},beam="high",driver=true,siren=true,eng={{15,0.85,1,3},{16.875,0.95,1,3}}}},props={},people={},cam={{15,34605.4,43.2,27542.7,34606.7,43.3,27568.1,44},{15.4688,34614.3,43.9,27476.2,34615.7,43.9,27500.7,44},{15.9375,34623,44.7,27409.8,34624.6,44.7,27433.3,44},{16.4062,34631.7,45.7,27343.3,34633.4,45.7,27365.9,44},{16.875,34640.2,46.7,27276.9,34642.1,46.7,27298.5,44}}},{n=9,from=16.875,to=18.75,hour=21,place="avenue",traffic="far",cars={{who="hero",path={{16.875,34642.2,43.9,27290.5},{17.3438,34650.6,44.7,27223},{17.8125,34658.9,45.4,27155.6},{18.2812,34667.2,46,27088.1},{18.75,34675.2,46.6,27020.6}},beam="low",driver=true,eng={{16.875,0.95,1,4},{18.75,1,1,4}}},{who="patrol",path={{16.875,34637.8,43.4,27324.2},{17.3438,34646.4,44.3,27256.8},{17.8125,34654.7,45.1,27189.3},{18.2812,34661.6,45.6,27134.1},{18.75,34665.4,45.9,27103.8}},beam="high",driver=true,siren=true,eng={{16.875,0.95,1,3},{17.8,0.9,0,3},{18.75,0.45,0,3}}}},props={{who="Traffic_D_ybs",path={{16.875,34647.2,45.3,27168.3},{17.3438,34649.7,45.5,27148.8},{17.8125,34652.1,45.7,27129.2},{18.2812,34659,45.8,27110.3},{18.75,34661.4,46,27090.7}}},{who="Traffic_H_carry",path={{16.875,34665.4,45.1,27183.8},{17.3438,34667.9,45.4,27164.2},{17.8125,34670.3,45.6,27144.7},{18.2812,34672.8,45.7,27125.2},{18.75,34675.2,45.9,27105.6}}}},people={},cam={{16.875,34638.9,107.5,27316.3,34644.2,44.1,27274.6,50},{17.3438,34646.2,108.3,27258.3,34651.4,44.8,27216.6,50},{17.8125,34653.4,108.9,27200.3,34658.5,45.4,27158.6,50},{18.2812,34660.6,109.6,27142.3,34665.7,45.9,27100.6,50},{18.75,34667.6,110.1,27084.2,34672.6,46.4,27042.5,50}}},{n=10,from=18.75,to=20.625,hour=19.4,place="park",traffic="off",cars={},props={},people={},cam={{18.75,32300,260,38250,33107,330,37198,55},{20.625,32309.4,260,38253.8,33107,330,37198,55}}},{n=11,from=20.625,to=22.5,hour=19.6,place="avenue",traffic="far",sine=true,cars={{who="hero",path={{20.625,34593.5,43.8,27289.7},{22.5,34593.5,43.8,27289.7}},beam="drl",face={-0.128,0.992},doors={L={{0,0},{21.094,1}},R={{0,0},{21.094,1}}},off=99}},props={},people={{who="player",act="lean_crossed_arms",at=20.625,face={0.96,0.28},path={{20.625,34596.8,43.7,27294.6}}}},cam={{20.625,34607.3,46.3,27300.1,34595.8,46.9,27292.5,42},{21.0938,34606.5,46.3,27299.6,34595.8,46.9,27292.5,42},{21.5625,34605.8,46.3,27299,34595.8,46.9,27292.5,42},{22.0312,34605.1,46.3,27298.4,34595.8,46.9,27292.5,42},{22.5,34604.3,46.3,27297.9,34595.8,46.9,27292.5,42}}},{n=12,from=22.5,to=25.3125,hour=21,place="downtown",traffic="on",cars={{who="hero",path={{22.5,36044.6,27.1,44110.2},{22.9688,36045.8,27.8,44082.1},{23.4375,36046.9,28.4,44054.1},{23.9062,36048,29.1,44026},{24.375,36049.2,29.6,43997.9},{24.8438,36051.2,30.1,43969.8},{25.3125,36053.6,30.6,43941.8}},beam="low",driver=true,eng={{22.5,0.35,0.3,4},{25.3125,0.38,0.3,4}}}},props={},people={},cam={{22.5,36041.6,56.7,44300.2,36041.8,32.3,44220.1,62},{22.9688,36045,48.6,44199.4,36044.1,36.5,44119.4,62},{23.4375,36047.7,44.2,44098.8,36048.3,40.5,44018.8,62},{23.9062,36051.2,44.7,43998.1,36055.2,43.9,43918.3,62},{24.375,36057.3,50.3,43897.5,36058.2,46.7,43817.5,62},{24.8438,36059.6,60.2,43796.8,36061.7,49,43716.8,62},{25.3125,36064.5,68.8,43696.2,36084.9,51.2,43619,62}}},{n=13,from=25.3125,to=28.125,hour=21,place="avenue",traffic="far",shake=0.03,cars={{who="hero",path={{25.3125,34732.6,50.4,26560},{25.7812,34740.8,50.8,26490.2},{26.25,34749.2,51.1,26420.4},{26.7188,34757.2,51.2,26350.5},{27.1875,34765.3,51.2,26280.7},{27.6562,34777.9,51.1,26211.5},{28.125,34788,50.8,26141.9}},beam="high",driver=true,eng={{25.3125,0.75,1,4},{28.125,1.1,1,4}}}},props={},people={},cam={{25.3125,34739.1,53.8,26504.8,34732.6,52.3,26560,40},{25.7812,34747.3,53.8,26436.3,34740.8,52.7,26490.2,40},{26.25,34755,53.8,26370.4,34749.2,53,26420.4,40},{26.7188,34762,53.6,26307.2,34757.2,53.1,26350.5,40},{27.1875,34771.8,53.3,26247,34765.3,53.1,26280.7,40},{27.6562,34781.1,53,26189.5,34777.9,53,26211.5,40},{28.125,34789.1,52.6,26134.4,34788,52.7,26141.9,40}}},{n=14,from=28.125,to=30,kind="logo",cars={},props={},people={},wide=0.56,scale={{28.125,1.06},{28.4,1},{30,1.02}},image="rbxassetid://99124446834448"}}}
+local DATA = {cars={hero={id="lambrini_lp750"},taxi={id="toyoka_chaser",look={paint={236,186,34},accent={24,24,26},finish="gloss",plate="TAXI"},job="taxi"},patrol={id="toyoka_chaser",look={paint={244,246,250},accent={28,56,138},finish="gloss",plate="POLICE"},job="police"}},rest={by=0,bx=0,bz=0,pelPitch=0,pelYaw=0,pelRoll=0,chPitch=0,chYaw=0,chRoll=0,nkPitch=0,nkYaw=0,nkRoll=0,hipL=0,hipR=0,abL=3,abR=3,kneeL=0,kneeR=0,ankleL=0,ankleR=0,shL=0,shR=0,shYawL=0,shYawR=0,sabL=6,sabR=6,elL=8,elR=8,wrL=0,wrR=0},anims={lean_crossed_arms={length=1.875,keys={{t=0,pelPitch=9,chPitch=3,nkPitch=-10,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=10,shR=8,sabL=14,sabR=14,elL=30,elR=30},{t=0.47,pelPitch=9,chPitch=3,nkPitch=-4,nkYaw=-14,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=62,shR=33,shYawL=-35,shYawR=78,sabL=4,sabR=-17,elL=40,elR=69},{t=0.8,pelPitch=9,chPitch=3,nkPitch=-4,nkYaw=-14,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=58,shR=33,shYawL=-78,shYawR=78,sabL=-17,sabR=-17,elL=57,elR=69},{t=1.25,pelPitch=9,chPitch=4,nkPitch=-6,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=58,shR=33,shYawL=-78,shYawR=78,sabL=-17,sabR=-17,elL=57,elR=69},{t=1.875,pelPitch=9,chPitch=2,nkPitch=2,nkYaw=6,hipL=6,hipR=24,abL=5,abR=2,kneeL=4,kneeR=34,ankleL=-10,shL=58,shR=33,shYawL=-78,shYawR=78,sabL=-17,sabR=-17,elL=57,elR=69}}},run_bag_look_back={length=0.94,keys={{t=0,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.117,by=-0.12,pelPitch=-6,chPitch=-10,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.234,by=0.05,pelPitch=-6,chPitch=-10,chYaw=12,nkYaw=30,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.352,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=22,nkYaw=62,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.469,by=0.05,pelPitch=-6,chPitch=-10,chYaw=24,nkYaw=68,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.586,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=20,nkYaw=60,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.703,by=0.05,pelPitch=-6,chPitch=-10,chYaw=6,nkYaw=16,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.82,by=-0.12,pelPitch=-6,chPitch=-10,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.94,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70}}},slide_into_seat={length=0.7,keys={{t=0,pelPitch=-6,chPitch=-10,hipL=10,hipR=-14,kneeL=14,kneeR=20,shL=30,shR=45,sabR=22,elL=30,elR=20},{t=0.18,by=-0.5,pelPitch=-8,chPitch=-24,nkPitch=12,hipL=36,hipR=80,abR=20,kneeL=52,kneeR=62,ankleL=8,shL=60,shR=62,sabL=18,sabR=24,elL=20,elR=25},{t=0.38,by=-1.1,pelPitch=4,chPitch=-16,nkPitch=8,hipL=60,hipR=86,abR=8,kneeL=80,kneeR=50,ankleL=4,shL=70,shR=70,sabL=10,elL=25,elR=20},{t=0.55,by=-1.4,pelPitch=12,chPitch=-2,hipL=78,hipR=82,kneeL=46,kneeR=40,shL=66,shR=66,elL=18,elR=18},{t=0.7,by=-1.4,pelPitch=14,hipL=82,hipR=82,kneeL=32,kneeR=32,shL=60,shR=60,elL=16,elR=16}},root={{0,-6.2,0,3.2,-15},{0.18,-5.2,0,1.2,-60},{0.38,-3.6,-0.3,0.4,-45},{0.55,-2.4,-0.9,0.1,-12}}},wave_down_taxi={length=1.875,keys={{t=0,shR=20,elR=20},{t=0.24,chPitch=-4,chYaw=-8,nkYaw=-18,hipL=-6,hipR=16,kneeR=8,shL=12,shR=110,sabR=24,elL=20,elR=40},{t=0.47,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=22,elL=20,elR=14},{t=0.7,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=0.94,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.17,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=1.41,by=0.05,chPitch=2,chYaw=-10,nkYaw=-20,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.875,chPitch=-3,chYaw=-4,nkYaw=-12,hipL=-2,hipR=6,kneeR=4,shL=4,shR=60,sabR=10,elL=14,elR=30}}},hand_on_wheel={length=1.875,steer={{0,0},{0.3,0.06},{0.47,-0.12},{0.94,-0.85},{1.25,-1},{1.55,-0.75},{1.875,-0.35}}}},places={avenue={34690,60,26900},park={32700,200,37700},downtown={36050,60,44000}},shots={{n=1,from=0,to=1.875,hour=21,place="avenue",traffic="far",shake=0.03,roll={{0,0},{1.40625,-3},{1.875,0}},cars={{who="hero",path={{0,34716.4,49.4,26690},{0.23438,34720.8,49.7,26655.1},{0.46875,34725.1,50,26620.2},{0.70312,34729.5,50.3,26585.3},{0.9375,34733.7,50.5,26550.4},{1.17188,34737.8,50.7,26515.5},{1.40625,34742,50.9,26480.6},{1.64062,34746.1,51,26445.7},{1.875,34750.3,51.1,26410.8}},beam="low",driver=true,eng={{0,0.9,1,4},{1.875,1,1,4}}}},props={{who="Traffic_D_ybs",path={{0,34718.7,50.2,26590.7},{0.23438,34720.5,50.3,26576.7},{0.46875,34722.2,50.4,26562.8},{0.70312,34723.8,50.5,26548.8},{0.9375,34725.5,50.6,26534.8},{1.17188,34727.1,50.7,26520.9},{1.40625,34728.8,50.7,26506.9},{1.64062,34730.4,50.8,26492.9},{1.875,34732.1,50.9,26479}}},{who="Traffic_E_toyoka_belta",white=true,path={{0,34735.8,50,26615.1},{0.23438,34737.6,50.2,26601.1},{0.46875,34739.3,50.3,26587.1},{0.70312,34741,50.4,26573.2},{0.9375,34742.7,50.5,26559.2},{1.17188,34744.4,50.5,26545.3},{1.40625,34746,50.6,26531.3},{1.64062,34747.7,50.7,26517.3},{1.875,34749.3,50.8,26503.4}}}},people={},cam={{0,34724.1,51.6,26668.6,34716.6,51.4,26688,45},{0.23438,34728.4,51.9,26633.9,34721,51.7,26653.1,45},{0.46875,34732.7,52.2,26599.9,34725.4,52,26618.2,45},{0.70312,34736.8,52.4,26566.7,34729.7,52.3,26583.4,45},{0.9375,34740.6,52.6,26534.6,34733.9,52.5,26548.5,47},{1.17188,34744.3,52.8,26503.7,34738.1,52.7,26513.5,52},{1.40625,34747.8,52.9,26474.1,34743.8,53.3,26461.2,57},{1.64062,34750.6,53,26450.3,34749.4,53.5,26409.9,60},{1.875,34753.5,53.1,26426.6,34753.4,53.5,26374.9,60}}},{n=2,from=1.875,to=3.75,hour=21,place="avenue",traffic="far",shake=0.012,cars={{who="hero",path={{1.875,34753.9,51.1,26380},{2.34375,34758.9,51.2,26335.8},{2.8125,34763.9,51.2,26291.5},{3.28125,34771.7,51.1,26247.7},{3.75,34779,51,26203.8}},beam="low",driver=true,side={{2.34375,0},{3.28125,-10}},steer="hand_on_wheel",eng={{1.875,0.62,0.5,4},{3.75,0.72,0.6,4}}}},props={},people={},rig={eye={{1.875,1.9,0.15,0.25},{3.75,1.6,0.05,0.05}},fov={{1.875,52},{3.75,46}}}},{n=3,from=3.75,to=5.625,hour=17.4,place="avenue",traffic="far",sine=true,cars={{who="taxi",path={{3.75,34611.4,40.1,27601.4},{4.21875,34616.2,40.4,27564.8},{4.6875,34619.2,40.6,27541.8},{5.15625,34620.5,40.7,27532.3},{5.625,34620.5,40.7,27532}},beam="drl",driver=true,stop=5.25,eng={{3.75,0.5,0.1,3},{5.25,0.14,0,1}}}},props={},people={{who="friend",act="wave_down_taxi",at=3.75,face={-0.12,0.99},path={{3.75,34628.8,41.2,27532.1}}}},cam={{3.75,34624.6,43.5,27551.7,34627.2,44.1,27531.9,50},{4.21875,34624.7,43.5,27550.9,34626.6,44.1,27531.8,49.2},{4.6875,34624.8,43.5,27550,34626.1,44.1,27531.7,48.5},{5.15625,34624.9,43.5,27549.2,34625.5,44.1,27531.7,47.8},{5.625,34625,43.5,27548.4,34625,44.1,27531.6,47}}},{n=4,from=5.625,to=8.90625,kind="crate",cars={},props={},people={},start=5.02,reveal=7.5,crate="Premium",rarity="Legendary",car="lambrini_lp750"},{n=5,from=8.90625,to=11.25,hour=17.8,place="avenue",traffic="far",cars={{who="hero",path={{8.90625,34735,46.8,26983.5},{9.375,34684.4,46.8,26979.8},{9.84375,34650.7,46.6,27009.2},{10.3125,34636.2,46.4,27050.7},{10.7812,34629.6,46,27093.1},{11.25,34626,45.6,27135}},beam="low",driver=true,drift={{8.90625,4},{9.35,11},{9.9,11},{10.5,2},{10.9,0}},smoke={{8.90625,1},{10.1,0}},eng={{8.90625,0.8,0.7,2},{9.8,1,1,2},{9.81,0.7,1,3},{10.7,1,1,3},{10.71,0.74,1,4},{11.25,0.86,1,4}}}},props={},people={},cam={{8.90625,34676,50.5,26925,34690,48,26975,54},{9.375,34675.4,55.1,26920.8,34691,51.5,27019.2,54.8},{9.84375,34673.9,66,26910.9,34693.5,60,27124.6,56.8},{10.3125,34672.1,79,26899.1,34696.5,70,27250.4,59.2},{10.7812,34670.6,89.9,26889.2,34699,78.5,27355.8,61.2},{11.25,34670,94.5,26885,34700,82,27400,62}}},{n=6,from=11.25,to=12.6562,hour=20.4,kind="atm",place="avenue",traffic="far",sine=true,cars={},props={},people={},cam={{11.25,34609.2,44.6,27658,34614.1,43.8,27660.7,52},{12.6562,34610.1,44.4,27658.7,34614.1,43.7,27660.7,48}},atm="atm1",lead=1,catch={11.25,11.719,12.188}},{n=7,from=12.6562,to=15,hour=20.4,place="avenue",traffic="far",sine=true,cars={{who="hero",path={{12.6562,34606.6,40,27638},{15,34606.6,40,27638}},beam="drl",face={0.132,-0.991},driver={14.29,99},doors={L={{0,1},{14.3,0}}},eng={{12.6562,0,0,0},{14.9,0.3,0.3,1}},off=14.9}},props={},people={{who="player",act="getaway",bag=true,swap=14.29,path={{12.6562,34604.9,39.9,27654.9},{13.106,34599.7,39.9,27647.2},{13.596,34600,40,27640.4}}}},cam={{12.6562,34598.9,42.6,27623.9,34600.8,42.7,27646.3,50},{13.125,34599.1,42.6,27624.5,34601.5,42.7,27644.7,49.1},{13.5938,34599.3,42.6,27625.1,34602.1,42.6,27643.1,48.1},{14.0625,34599.5,42.6,27625.7,34602.8,42.5,27641.5,47.2},{14.5312,34599.7,42.6,27626.2,34603.2,42.4,27640.5,46.2},{15,34599.9,42.6,27626.8,34603.2,42.3,27640.5,45.3}}},{n=8,from=15,to=16.875,hour=21,place="avenue",traffic="far",shake=0.03,cars={{who="hero",path={{15,34606.7,40.4,27560},{15.4688,34615.7,41.1,27492.6},{15.9375,34624.6,41.9,27425.3},{16.4062,34633.5,42.9,27357.9},{16.875,34642.2,43.9,27290.5}},beam="low",driver=true,eng={{15,0.82,1,4},{16.875,0.95,1,4}}},{who="patrol",path={{15,34606.7,40.1,27606.4},{15.4688,34614.5,40.6,27535.8},{15.9375,34622.4,41.4,27465.3},{16.4062,34630.2,42.4,27394.8},{16.875,34637.8,43.4,27324.2}},beam="high",driver=true,siren=true,eng={{15,0.85,1,3},{16.875,0.95,1,3}}}},props={},people={},cam={{15,34605.4,43.2,27542.7,34606.7,43.3,27568.1,44},{15.4688,34614.3,43.9,27476.2,34615.7,43.9,27500.7,44},{15.9375,34623,44.7,27409.8,34624.6,44.7,27433.3,44},{16.4062,34631.7,45.7,27343.3,34633.4,45.7,27365.9,44},{16.875,34640.2,46.7,27276.9,34642.1,46.7,27298.5,44}}},{n=9,from=16.875,to=18.75,hour=21,place="avenue",traffic="far",cars={{who="hero",path={{16.875,34642.2,43.9,27290.5},{17.3438,34650.6,44.7,27223},{17.8125,34658.9,45.4,27155.6},{18.2812,34667.2,46,27088.1},{18.75,34675.2,46.6,27020.6}},beam="low",driver=true,eng={{16.875,0.95,1,4},{18.75,1,1,4}}},{who="patrol",path={{16.875,34637.8,43.4,27324.2},{17.3438,34646.4,44.3,27256.8},{17.8125,34654.5,45.1,27191},{18.2812,34660.4,45.5,27143},{18.75,34663.6,45.8,27117}},beam="high",driver=true,siren=true,eng={{16.875,0.95,1,3},{17.8,0.9,0,3},{18.75,0.45,0,3}}}},props={{who="Traffic_D_ybs",path={{16.875,34647.2,45.3,27168.3},{17.8125,34652.1,45.7,27129.2},{18.75,34656.9,46,27090.1}},side={{18.32,0},{18.95,4.6}}},{who="Traffic_H_carry",path={{16.875,34665.4,45.1,27183.8},{17.3438,34667.9,45.4,27164.2},{17.8125,34670.3,45.6,27144.7},{18.2812,34672.8,45.7,27125.2},{18.75,34675.2,45.9,27105.6}}}},people={},cam={{16.875,34638.9,107.5,27316.3,34644.2,44.1,27274.6,50},{17.3438,34646.2,108.3,27258.3,34651.4,44.8,27216.6,50},{17.8125,34653.4,108.9,27200.3,34658.5,45.4,27158.6,50},{18.2812,34660.6,109.6,27142.3,34665.7,45.9,27100.6,50},{18.75,34667.6,110.1,27084.2,34672.6,46.4,27042.5,50}}},{n=10,from=18.75,to=20.625,hour=19.4,place="park",traffic="off",cars={},props={},people={},cam={{18.75,32300,260,38250,33107,330,37198,55},{20.625,32309.4,260,38253.8,33107,330,37198,55}}},{n=11,from=20.625,to=22.5,hour=19.6,place="avenue",traffic="far",sine=true,cars={{who="hero",path={{20.625,34593.5,43.8,27289.7},{22.5,34593.5,43.8,27289.7}},beam="drl",face={-0.128,0.992},doors={L={{0,0},{21.094,1}},R={{0,0},{21.094,1}}},off=99}},props={},people={{who="player",act="lean_crossed_arms",at=20.625,face={0.96,0.28},path={{20.625,34596.8,43.7,27294.6}}}},cam={{20.625,34607.3,46.3,27300.1,34595.8,46.9,27292.5,42},{21.0938,34606.5,46.3,27299.6,34595.8,46.9,27292.5,42},{21.5625,34605.8,46.3,27299,34595.8,46.9,27292.5,42},{22.0312,34605.1,46.3,27298.4,34595.8,46.9,27292.5,42},{22.5,34604.3,46.3,27297.9,34595.8,46.9,27292.5,42}}},{n=12,from=22.5,to=25.3125,hour=21,place="downtown",traffic="on",cars={{who="hero",path={{22.5,36044.6,27.1,44110.2},{22.9688,36045.8,27.8,44082.1},{23.4375,36046.9,28.4,44054.1},{23.9062,36048,29.1,44026},{24.375,36049.2,29.6,43997.9},{24.8438,36051.2,30.1,43969.8},{25.3125,36053.6,30.6,43941.8}},beam="low",driver=true,eng={{22.5,0.35,0.3,4},{25.3125,0.38,0.3,4}}}},props={},people={},cam={{22.5,36041.6,56.7,44300.2,36041.8,32.3,44220.1,62},{22.9688,36045,48.6,44199.4,36044.1,36.5,44119.4,62},{23.4375,36047.7,44.2,44098.8,36048.3,40.5,44018.8,62},{23.9062,36051.2,44.7,43998.1,36055.2,43.9,43918.3,62},{24.375,36057.3,50.3,43897.5,36058.2,46.7,43817.5,62},{24.8438,36059.6,60.2,43796.8,36061.7,49,43716.8,62},{25.3125,36064.5,68.8,43696.2,36084.9,51.2,43619,62}}},{n=13,from=25.3125,to=28.125,hour=21,place="avenue",traffic="far",shake=0.03,cars={{who="hero",path={{25.3125,34732.6,50.4,26560},{25.7812,34740.8,50.8,26490.2},{26.25,34749.2,51.1,26420.4},{26.7188,34757.2,51.2,26350.5},{27.1875,34765.3,51.2,26280.7},{27.6562,34777.9,51.1,26211.5},{28.125,34788,50.8,26141.9}},beam="high",driver=true,eng={{25.3125,0.75,1,4},{28.125,1.1,1,4}}}},props={},people={},cam={{25.3125,34739.1,53.8,26504.8,34732.6,52.3,26560,40},{25.7812,34747.3,53.8,26436.3,34740.8,52.7,26490.2,40},{26.25,34755,53.8,26370.4,34749.2,53,26420.4,40},{26.7188,34762,53.6,26307.2,34757.2,53.1,26350.5,40},{27.1875,34771.8,53.3,26247,34765.3,53.1,26280.7,40},{27.6562,34781.1,53,26189.5,34777.9,53,26211.5,40},{28.125,34789.1,52.6,26134.4,34788,52.7,26141.9,40}}},{n=14,from=28.125,to=30,kind="logo",cars={},props={},people={},wide=0.56,scale={{28.125,1.06},{28.4,1},{30,1.02}},image="rbxassetid://99124446834448"}}}
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -252,52 +252,17 @@ local JOINTS = {
 "Root", "Waist", "Neck", "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist",
 "LeftHip", "LeftKnee", "LeftAnkle", "RightHip", "RightKnee", "RightAnkle",
 }
-local STEP_FOOT = 0.092
-for name, a in DATA.anims do
-if a.keys then
-a.T, a.line = {}, {}
-for i, k in a.keys do
-a.T[i] = k.t
+for _, a in DATA.anims do
+for _, k in a.keys or {} do
 for ch, rest in DATA.rest do
 if k[ch] == nil then
 k[ch] = rest
 end
 end
 end
-if name == "run_bag_look_back" then
-a.run = true
-for i = 1, #a.T, 2 do
-a.T[i] = (if i > 1 then a.T[i - 1] else a.T[2] - (a.T[4] - a.T[2])) + STEP_FOOT
-end
-for ch in DATA.rest do
-local v = {}
-for i, k in a.keys do
-v[i] = k[ch]
-end
-a.line[ch] = curve(a.T, v)
-end
-end
-end
-if a.root then
-a.at = {}
-for c = 2, 5 do
-local T, v = {}, {}
-for i, k in a.root do
-T[i], v[i] = k[1], k[c]
-end
-a.at[c] = curve(T, v)
-end
-end
 end
 local function poseOf(a, t)
-local P = {}
-if a.run then
-for ch in DATA.rest do
-P[ch] = a.line[ch](t)
-end
-return P
-end
-local keys, i = a.keys, 1
+local P, keys, i = {}, a.keys, 1
 while i < #keys - 1 and keys[i + 1].t < t do
 i += 1
 end
@@ -352,29 +317,93 @@ return low
 end
 local function posed(p, P)
 local X = jointsOf(P)
-local up = -p.stand - lowest(p, piecesOf(p, X)) + math.max(P.by, 0)
+local all = piecesOf(p, X)
+local up = math.max(-p.stand - lowest(p, all) + math.max(P.by, 0), P.fly or -9)
+if P.sit then
+up += (P.sit - p.stand - all.Head.Y - up) * P.sitK
+end
 X.Root = CF(0, up, 0) * X.Root
 return X
 end
-local function getaway(p, t, car)
-local way, run, slide = p.way, DATA.anims.run_bag_look_back, DATA.anims.slide_into_seat
+local function toeOf(o, P, side)
+local half = o.parts[side .. "Foot"].Size / 2
+return (piecesOf(o, jointsOf(P))[side .. "Foot"] * V3(0, -half.Y, -half.Z)).Z
+end
+local function gaitOf(o, long)
+local a = DATA.anims.run_bag_look_back
+local keys, g = a.keys, { T = {}, line = {}, per = a.length / long, long = a.length }
+local half = keys[4].t - keys[2].t
+local stay = clamp((toeOf(o, keys[3], "Left") - toeOf(o, keys[2], "Left")) * g.per, 0.05, half * 0.6)
+for i = 1, #keys + 1 do
+g.T[i] = keys[2].t + half * (i // 2 - 1) + (if i % 2 == 1 then stay else 0)
+end
+for ch in DATA.rest do
+local v = {}
+for i = 1, #keys + 1 do
+v[i] = (keys[i] or keys[2])[ch]
+end
+g.line[ch] = curve(g.T, v)
+end
+g.land, g.off = -o.stand - lowest(o, piecesOf(o, jointsOf(keys[2]))), -o.stand - lowest(o, piecesOf(o, jointsOf(keys[3])))
+return g
+end
+local function runPose(o, g, t)
+local P, T, i = {}, g.T, 1
+for ch in DATA.rest do
+P[ch] = g.line[ch](t)
+end
+P.by = 0
+while i < #T - 1 and T[i + 1] <= t do
+i += 1
+end
+if i % 2 == 0 then
+local side = if i % 4 == 2 then "Left" else "Right"
+local hip = "hip" .. string.sub(side, 1, 1)
+local want = toeOf(o, DATA.anims.run_bag_look_back.keys[i], side) + (t - T[i]) / g.per
+for _ = 1, 3 do
+local z = toeOf(o, P, side)
+P[hip] += 1
+P[hip] += (want - z) / (toeOf(o, P, side) - z) - 1
+end
+else
+local u = (t - T[i]) / (T[i + 1] - T[i])
+P.fly = g.off + (g.land - g.off) * u + 0.3 * u * (1 - u)
+end
+return P
+end
+local function getaway(p, o, t, car)
+local way, slide = p.way, DATA.anims.slide_into_seat
+local eye = car.model:GetAttribute("Eye") or V3(-1.3, 1, 0)
+if not o.gait then
+o.gait, o.slide = gaitOf(o, way.long), {}
+local T, last = { slide.length }, { [2] = eye.X, [3] = -1.1, [4] = eye.Z - 0.5, [5] = 0 }
+for c = 2, 5 do
+local v = {}
+for i, k in slide.root do
+T[i], v[i] = k[1], k[c]
+end
+T[#slide.root + 1], v[#slide.root + 1] = slide.length, last[c]
+o.slide[c] = curve(T, v)
+end
+end
 local begins = p.path[#p.path][1]
 local s = clamp(way.run(t), 0, way.long)
-local P = poseOf(run, run.length * s / way.long)
+local P = runPose(o, o.gait, o.gait.long * s / way.long)
 local from = way.at(s)
 local f = way.at(s + 1) - way.at(s - 1)
 local heading = CFrame.lookAt(from, from + V3(f.X, 0, f.Z))
 if t <= begins then
 return heading, P
 end
-local u = t - begins
-local Q, k = poseOf(slide, u), smooth(u / 0.14)
+local u = math.min(t - begins, slide.length)
+local Q, k = poseOf(slide, u), smooth(u / 0.16)
 for ch, v in Q do
 P[ch] += (v - P[ch]) * k
 end
-local g = groundOf(car, t)
-local x, z, yaw = slide.at[2](u), slide.at[4](u), slide.at[5](u)
-local want = g * CF(x, 0, z) * ANG(0, rad(yaw), 0)
+P.by = 0
+P.fly = (P.fly or 0) * (1 - k) + o.slide[3](u) * k
+P.sit, P.sitK = eye.Y + car.h / 2, smooth((u - 0.4) / 0.28)
+local want = groundOf(p.car, t) * CF(o.slide[2](u), 0, o.slide[4](u)) * ANG(0, rad(o.slide[5](u)), 0)
 return heading.Rotation:Lerp(want.Rotation, smooth(u / 0.2)) + want.Position, P
 end
 local undo = {}
@@ -561,7 +590,7 @@ if not rig then
 return nil
 end
 rig.Name = "Film_" .. who
-local p = { rig = rig, root = rig:FindFirstChild("HumanoidRootPart"), m = {}, parts = {} }
+local p = { rig = rig, root = rig:FindFirstChild("HumanoidRootPart"), m = {}, parts = {}, size = 1 }
 for _, d in rig:GetDescendants() do
 if d:IsA("AnimationConstraint") and d.Attachment0 and d.Attachment1 then
 local m = Instance.new("Motor6D")
@@ -850,10 +879,20 @@ if t >= p.swap then
 o.root.CFrame = AWAY
 return
 end
-ground, P = getaway(p, t, S.shot.cars[1])
+if not cars.hero then
+return
+end
+p.car = S.shot.cars[1]
+ground, P = getaway(p, o, t, cars.hero)
 else
 local here = p.way.at(0)
 ground, P = CFrame.lookAt(here, here + V3(p.face[1], 0, p.face[2])), poseOf(DATA.anims[p.act], t - p.at)
+P.ankleL, P.ankleR = P.kneeL - P.hipL - P.pelPitch, P.kneeR - P.hipR - P.pelPitch
+end
+local size = 1 - 0.2 * (P.sitK or 0)
+if abs(o.size - size) > 0.001 then
+o.size = size
+o.rig:ScaleTo(size)
 end
 local X = posed(o, P)
 o.root.CFrame = ground * CF(0, o.stand, 0)

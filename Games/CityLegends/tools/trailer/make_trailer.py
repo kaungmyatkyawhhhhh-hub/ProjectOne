@@ -62,7 +62,7 @@ def data():
                 o["cars"].append({"who": "patrol", "path": path(p["path"]), **x["patrol"]})
             else:
                 what = next(k for k in film["props"] if p["what"].startswith(k))
-                o["props"].append({"who": film["props"][what], "white": what.startswith("white") or None, "path": path(p["path"])})
+                o["props"].append({"who": film["props"][what], "white": what.startswith("white") or None, "path": path(p["path"]), **x.get(what, {})})
         for i, p in enumerate(x.get("people") or []):
             j = s["people"][i]
             keys = [k for k in j["path"] if k["pos"] != "driver seat (Eye)"] if "path" in j else [{"t": s["from"], "pos": j["pos"]}]

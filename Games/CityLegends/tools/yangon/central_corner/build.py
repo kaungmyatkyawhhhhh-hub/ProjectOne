@@ -57,6 +57,7 @@ def wall(m, n, s0, s1, z0, z1, o=0., sh=1., t0=None, t1=None):       # painted w
         A, B = P(a, o), P(b, o); w0, w1 = t0 if t0 is not None else z0, t1 if t1 is not None else z1
         m.poly([(*B, z0), (*A, z0), (*A, z1), (*B, z1)], [T(n, -b, w0), T(n, -a, w0), T(n, -a, w1), T(n, -b, w1)], sh)
 def bar(m, n, s0, s1, o0, o1, z0, z1, faces='ftb', ends='', sh=(1., .9, .7), nt=None):   # box swept along the path; f front, t top, b bottom
+    s0, s1 = s0 + .06 * ('r' in ends), s1 - .06 * ('l' in ends)      # an end never touches the wall beside it
     w, h = size(n); nt = nt or n; wt, ht = size(nt); q = steps(s0, s1); r = []
     for a, b in zip(q, q[1:]): k = max(1, math.ceil((b - a) / min(w, wt) - 1e-6)); r += [(a + (b - a) * i / k, a + (b - a) * (i + 1) / k) for i in range(k)]
     x = 0.
@@ -117,7 +118,7 @@ S.poly([(*A, 35.), (*B, 35.), (*C_, 35.), (*D, 35.)], [T('stone', 0, 0), T('ston
 CE = 55.6                                                            # canopy over the bank, round the corner
 bar(S, 'fascia', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'ft', 'lr', (1., .8, 1.), 'metal'); bar(S, 'soffit', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'b', '', (1., 1., 1.))
 co = lambda s: .75 + 2.6 * min(1, max(0, (37.8 - s) / 12.6))         # the warm light line: at the canopy's edge along the street, at the wall on the north side
-bar(S, 'cove', SR, 53.5, lambda s: co(s) - .7, co, 12.1, 12.36, 'fbi', 'lr', (1., 1., 1.)); bar(S, 'cove', SR, 53.5, lambda s: co(s) - .7, lambda s: co(s) - .3, 11.82, 11.98, 'fbi', 'lr', (1., 1., 1.))
+bar(S, 'cove', SR, 53.5, lambda s: co(s) - .64, co, 12.1, 12.36, 'fbi', 'lr', (1., 1., 1.)); bar(S, 'cove', SR, 53.5, lambda s: co(s) - .64, lambda s: co(s) - .3, 11.82, 11.98, 'fbi', 'lr', (1., 1., 1.))
 s = 3.
 while s < 55: x, y = P(s, (co(s) + 4.1) / 2 + .1); disc(Wt, x, y, 12.39, .24); s += 6.1
 # the dark block: overhanging upper wall, terracotta side, piers, underside with light
@@ -205,12 +206,12 @@ if REAL:    # ======================================================== a: rooms,
         if i in (1, 4): S.poly([(a, 0, DZ0 + .06), (b, 0, DZ0 + .06), (b, 1.1, DZ0 + .06), (a, 1.1, DZ0 + .06)], [T('metal', 0, 0), T('metal', 5, 0), T('metal', 5, 1), T('metal', 0, 1)], .8); t = 24.3 if i == 1 else 25.; pic(S, 'dark', a, b, 0, t, top); pic(S, 'dark', a, b, 1.1, DZ0, t); S.poly([(a, 1.1, t), (b, 1.1, t), (b, 0, t), (a, 0, t)], [T('metal', 0, 0), T('metal', 5, 0), T('metal', 5, 1), T('metal', 0, 1)], .5); S.poly([(a, 0, DZ0), (a, 1.1, DZ0), (a, 1.1, t), (a, 0, t)], [T('dark', a - 1, DZ0), T('dark', a - 2, DZ0), T('dark', a - 2, t), T('dark', a - 1, t)], .6); S.poly([(b, 0, DZ0), (b, 1.1, DZ0), (b, 1.1, t), (b, 0, t)][::-1], [T('dark', b + 1, DZ0), T('dark', b + 2, DZ0), T('dark', b + 2, t), T('dark', b + 1, t)][::-1], .8)
         else: pic(S, 'dark', a, b, 0, DZ0, top)
     for a, b in WIN:
-        for z in SLAT: box(S, 'slat', a + .02, b - .02, -.22, .42, z - .13, z + .13, 'nswtb', (1., 1., 1., 1., .8, .55), names=dict(t='slat'))
+        for z in SLAT: box(S, 'slat', a + .06, b - .06, -.22, .42, z - .13, z + .13, 'nswtb', (1., 1., 1., 1., .8, .55), names=dict(t='slat'))
         c = (a + b) / 2; box(S, 'metal', c - .1, c + .1, .5, .9, DZ0, 24.2, 'nws', (1.1,) * 6)
     # shop fronts: name board in front, glass set back
     for (a, b), (c, d) in zip(PIL, PIL[1:]):
         pic(S, 'shops', b, c, 3.3, 7.8, 12.45); pic(S, 'shops', b, c, 4.9, 0, 7.8, 1.08); S.poly([(b, 4.9, 7.8), (c, 4.9, 7.8), (c, 3.3, 7.8), (b, 3.3, 7.8)], [T('metal', 0, 0), T('metal', 5, 0), T('metal', 5, 1.6), T('metal', 0, 1.6)], .8)
-        for i in range(8): x = b + .1 + (c - b - .2) * i / 7; box(S, 'metal', x - .09, x + .09, 4.05, 4.3, 0, 7.75, 'nws', (1.4,) * 6)
+        for i in range(8): x = b + .16 + (c - b - .32) * i / 7; box(S, 'metal', x - .09, x + .09, 4.05, 4.3, 0, 7.75, 'nws', (1.4,) * 6)
         box(S, 'metal', b, c, 4.0, 4.35, .02, .45, 'wt', (1.1,) * 6)
     # letters
     zm = (Z['band0'] + Z['band1']) / 2 + .1; hl = 5. * 775 / 1795

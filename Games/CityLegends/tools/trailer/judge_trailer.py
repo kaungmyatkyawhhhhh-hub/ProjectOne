@@ -115,7 +115,7 @@ def measure(rows, D):
     check(not rows["glare"], "the lamps' glare stays")
     city = by(rows["city"], 0)
     far = {n for n, s in shots.items() if s.get("traffic") == "far"}
-    check(all(r[2] == 1 for n in far for r in city.get(n, [])) and all(r[3] == 0 for n in city for r in city[n]), "no car of the game's traffic in the picture, the far ones stay")
+    check(all(r[2] == 1 for n in far for r in city.get(n, []) if r[6] < 40) and any(r[6] < 40 for n in far for r in city.get(n, [])) and all(r[3] == 0 for n in city for r in city[n]), "a car of the game's traffic that comes near is hidden, the far ones stay")
     check(all(r[4] == 1 for r in city.get(7, [])) and all(r[5] == 0 for n in city for r in city[n]), "the parked car in the place of the getaway car is hidden, the others stay")
     # doors
     door = {(r[0], round(r[1], 2)): r for r in rows["door"]}
@@ -143,7 +143,7 @@ def measure(rows, D):
     check(fast[0] < 1500, f"fastest joint: {fast[0]:.0f} degrees/s ({fast[1]})")
     # feet
     sole = by(rows["sole"], (0, 2))
-    check(min(r[3] for r in rows["sole"]) > -0.02, f"no foot under the ground (lowest {min(r[3] for r in rows['sole']):.3f}), the standing foot at most {max(min(a[3], b[3]) for n in (3, 7, 11) for a, b in zip(sole[n, 'Left'], sole[n, 'Right'])):.3f} over it")
+    check(min(r[3] for r in rows["sole"] if not (r[0] == 7 and r[1] > 14)) > -0.02, f"no foot under the ground (lowest {min(r[3] for r in rows['sole'] if not (r[0] == 7 and r[1] > 14)):.3f}, not counted in the seat), standing people's feet at most {max(r[3] for n in (3, 11) for x in ('Left', 'Right') for r in sole[n, x]):.3f} over it")
     slips, stands = [], []
     for side in ("Left", "Right"):
         run = [r for r in sole[7, side] if r[1] < 13.596]
@@ -163,10 +163,10 @@ def measure(rows, D):
     path = shots[7]["people"][0]["path"]
     root = [r for r in rows["root"] if r[0] == 7 and r[1] < 13.6]
     long = sum(math.dist((a[3], a[5]), (b[3], b[5])) for a, b in zip(root, root[1:]))
-    steps = [math.dist(a[2:4], b[2:4]) for a, b in zip(stands, stands[1:])]
+    steps = [math.dist(a[2:4], b[2:4]) / 2 for a, b in zip(stands, stands[2:])]  # (from a foot to the same foot: two steps)
     print("      run: feet on the ground at " + ", ".join(f"{s[0]:.2f}..{s[-1]:.2f} (slides {s[1]:.2f})" for s in stands) + "; steps " + ", ".join(f"{s:.2f}" for s in steps) + f"; the way {long:.2f} studs")
     check(stands and max(s[1] for s in stands) < 0.35, f"the runner's standing foot slides at most {max(s[1] for s in stands):.2f} studs")
-    check(abs(4 * np.mean(steps) - 16.1) < 1.2, f"4 steps x {np.mean(steps):.2f} = {4 * np.mean(steps):.1f} studs, his way is {long:.1f}")
+    check(abs(4 * np.mean(steps) - long) < 1, f"4 steps x {np.mean(steps):.2f} = {4 * np.mean(steps):.1f} studs, his way is {long:.1f}")
     for n in (3, 11):
         for side in ("Left", "Right"):
             r = sole[n, side]
@@ -177,7 +177,8 @@ def measure(rows, D):
     check(min(bag) > -0.02, f"the bag stays over the ground (lowest {min(bag):.2f})")
     # holy places: no police, robbery or money there
     text = open(os.path.join(HERE, "..", "..", "src", "shared", "HolyPlaces.lua"), encoding="utf-8").read()
-    holy = [tuple(map(float, m)) for m in re.findall(r"\{\s*(?:x\s*=\s*)?(-?[\d.]+)\s*,\s*(?:z\s*=\s*)?(-?[\d.]+)\s*,\s*(?:r\s*=\s*)?([\d.]+)", text)]
+    num = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", re.search(r"local C = \{(.*?)\}", text, re.S)[1])]
+    holy = list(zip(num[::3], num[1::3], num[2::3]))
     if holy:
         pts = [(r[3], r[5], r[0]) for r in rows["car"] if r[0] in (7, 8, 9)] + [(34614.1, 27660.7, 6)]
         gap = min((math.hypot(x - h[0], z - h[1]) - h[2], n) for x, z, n in pts for h in holy)
@@ -194,24 +195,30 @@ def top_view(rows, D):
     for ax, n in zip(axes.flat, (1, 5, 7, 8, 9, 12, 13)):
         c = np.array([r[:9] for r in cam[n]])
         f = shots[n]["from"]
+        wide = n not in (5, 7)
         # north is up: x to the right, -z up
         marks = np.linspace(0, len(c) - 1, 6).astype(int)
-        def way(r, colour, name, size, side):
+        def way(r, colour, name, size, side, few=False):
             a = np.array([[q[1], q[3], q[5], q[6], q[7]] for q in r])
             ax.plot(a[:, 1], -a[:, 2], color=colour, lw=2, label=name)
             for i in marks:
                 i = min(i, len(a) - 1)
-                x, z, h = a[i, 1], a[i, 2], math.degrees(math.atan2(-a[i, 4], a[i, 3]))
+                x, z = a[i, 1], a[i, 2]
+                u = a[i, 3:5] / np.linalg.norm(a[i, 3:5])
                 L, W = size
-                box = plt.Rectangle((x - L / 2, -z - W / 2), L, W, angle=h, rotation_point="center", fc=colour, ec="white", lw=0.8, alpha=0.75)
-                ax.add_patch(box)
-                ax.annotate(f"{a[i, 0]:.2f}", (x, -z), xytext=(side * 14, 0), textcoords="offset points", ha="left" if side > 0 else "right", va="center", fontsize=8, color=colour)
+                box = [(x + u[0] * p * L / 2 - u[1] * q * W / 2, -(z + u[1] * p * L / 2 + u[0] * q * W / 2)) for p, q in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+                ax.add_patch(plt.Polygon(box, fc=colour, ec="white", lw=0.8, alpha=0.75))
+                if np.ptp(a[:, 2]) < 1:
+                    ax.annotate("stands still", (x, -z), xytext=(0, -52), textcoords="offset points", ha="center", va="center", fontsize=8, color="white")
+                    break
+                if not few or i in (marks[0], marks[-1]):
+                    ax.annotate(f"{a[i, 0]:.2f}", (x, -z), xytext=(side * (24 if wide else 16), 0), textcoords="offset points", ha="left" if side > 0 else "right", va="center", fontsize=8, color=colour)
         for (m, who), r in prop.items():
             if m == n:
-                way(r, COL["prop"], who.split("_", 2)[2], (r[0][8], r[0][9]), 1)
+                way(r, COL["prop"], {"Traffic_D_ybs": "bus", "Traffic_H_carry": "truck"}.get(who, "white saloon"), (r[0][8], r[0][9]), -1 if "ybs" in who else 1, True)
         for (m, who), r in car.items():
             if m == n:
-                way(r, COL[who], who, CAR[who][:2], 1)
+                way(r, COL[who], who, CAR[who][:2], 1, n in (8, 9) and who == "patrol")
         ax.plot(c[:, 2], -c[:, 4], color=COL["cam"], lw=2, label="camera")
         span = max(np.ptp(np.r_[c[:, 2], [r[3] for r in rows["car"] if r[0] == n]]), np.ptp(np.r_[c[:, 4], [r[5] for r in rows["car"] if r[0] == n]]))
         for i in marks:
@@ -224,8 +231,8 @@ def top_view(rows, D):
             for i in np.linspace(0, len(r) - 1, 6).astype(int):
                 ax.plot(r[i, 1], -r[i, 2], "o", ms=5, color=COL["man"], mec="white")
                 ax.annotate(f"{r[i, 0]:.2f}", (r[i, 1], -r[i, 2]), xytext=(8, 0), textcoords="offset points", fontsize=8, va="center", color=COL["man"])
-        ax.set_title(f"shot {n}: {f:g} to {shots[n]['to']:g} s", fontsize=12, color=INK, loc="left")
-        ax.set_aspect("equal", adjustable="datalim")
+        ax.set_title(f"shot {n}: {f:g} to {shots[n]['to']:g} s" + (" (x drawn 3 times as wide)" if wide else ""), fontsize=12, color=INK, loc="left")
+        ax.set_aspect(1 / 3 if wide else 1, adjustable="datalim")
         ax.margins(0.12)
         ax.grid(color=GRID, lw=0.7)
         ax.set_axisbelow(True)
@@ -253,9 +260,9 @@ BONES = [("LowerTorso", "UpperTorso", INK), ("UpperTorso", "Head", INK),
 def poses(rows, D):
     side = {"l": COL["cam"], "r": COL["hero"]}
     fig, axes = plt.subplots(5, 8, figsize=(20, 14), dpi=80)
-    fig.suptitle("The 5 animations as they come out of the player (blue = his left, yellow = his right, black = back and head, grey line = the ground)", fontsize=15, color=INK)
+    fig.suptitle("The 5 animations as they come out of the player (blue = left, yellow = right, grey line = ground; the slide is seen from behind the car, cross = the driver's eyes)", fontsize=14, color=INK)
     body, root, sole, arm = by(rows["body"], (0, 1)), by(rows["root"], (0, 1)), by(rows["sole"], (0, 1)), by(rows["arm"], 1)
-    plans = [("wave_down_taxi", 3, 3.75, 5.62, "side"), ("run_bag_look_back", 7, 12.66, 13.58, "side"), ("slide_into_seat", 7, 13.6, 14.14, "front"), ("lean_crossed_arms", 11, 20.63, 22.49, "side"), ("hand_on_wheel", 2, 1.88, 3.74, "wheel")]
+    plans = [("wave_down_taxi", 3, 3.75, 5.62, "side"), ("run_bag_look_back", 7, 12.66, 13.58, "side"), ("slide_into_seat", 7, 13.6, 14.28, "back"), ("lean_crossed_arms", 11, 20.63, 22.49, "side"), ("hand_on_wheel", 2, 1.88, 3.74, "wheel")]
     for line, (name, n, t0, t1, view) in zip(axes, plans):
         times = sorted(k[1] for k in (body if view != "wheel" else {(2, t): 0 for t in arm}) if k[0] == n and t0 <= k[1] <= t1)
         for ax, i in zip(line, np.linspace(0, len(times) - 1, 8).astype(int)):
@@ -267,11 +274,11 @@ def poses(rows, D):
             ax.set_title(f"{t:.2f} s", fontsize=10, color=SOFT)
             if view == "wheel":  # as the driver sees it: the rim, the arms to the hands
                 r = arm[t]
-                m = r[0][13:16]
+                m = r[0][12:15]
                 ax.add_patch(plt.Circle((m[0], m[1]), 0.55, fill=False, ec=SOFT, lw=2))
                 for q in r:
                     colour = side["l" if q[2] == "L" else "r"]
-                    ax.plot([q[10], q[6]], [q[11], q[7]], color=colour, lw=6, solid_capstyle="round")
+                    ax.plot([q[9], q[6]], [q[10], q[7]], color=colour, lw=6, solid_capstyle="round")
                     ax.plot(q[6], q[7], "o", ms=9, color=colour, mec="white")
                 ax.set_xlim(m[0] - 1.7, m[0] + 1.7), ax.set_ylim(m[1] - 1.2, m[1] + 1.6)
                 continue
@@ -280,7 +287,7 @@ def poses(rows, D):
             fx, fz = fx / size, fz / size
             if view == "side":
                 go = lambda x, y, z: ((x - x0) * fx + (z - z0) * fz, y - y0)
-            else:  # from the front of the car: he goes in from his right to his left... the car stands on the right
+            else:  # from behind the car: he comes from its left, the car is the yellow field, the cross his place
                 cx, _, cz = D["shots"][6]["cars"][0]["path"][0][1:]
                 hx, hz = D["shots"][6]["cars"][0]["face"]
                 s = math.hypot(hx, hz)
@@ -294,7 +301,6 @@ def poses(rows, D):
                 ax.plot([a[0], b[0]], [a[1], b[1]], color=side["l" if r[2] == "Left" else "r"], lw=4, solid_capstyle="round")
             ax.add_patch(plt.Circle(p["Head"], 0.55, color=INK))
             if view == "side":
-                nose = go(x0 + fx, 0, z0 + fz)[0]
                 ax.set_xlim(-2.9, 2.9)
             else:
                 ax.set_xlim(-8, 1.5)

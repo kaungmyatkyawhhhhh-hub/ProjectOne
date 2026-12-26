@@ -283,54 +283,17 @@ local JOINTS = { -- in this order: a joint after the one it hangs on
 	"Root", "Waist", "Neck", "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist",
 	"LeftHip", "LeftKnee", "LeftAnkle", "RightHip", "RightKnee", "RightAnkle",
 }
-local STEP_FOOT = 0.092 -- seconds of the run cycle a foot stays on the ground (so it does not slide: 1.6 studs of a step of 4)
-for name, a in DATA.anims do
-	if a.keys then
-		a.T, a.line = {}, {}
-		for i, k in a.keys do
-			a.T[i] = k.t
-			for ch, rest in DATA.rest do
-				if k[ch] == nil then
-					k[ch] = rest
-				end
+for _, a in DATA.anims do
+	for _, k in a.keys or {} do
+		for ch, rest in DATA.rest do
+			if k[ch] == nil then
+				k[ch] = rest
 			end
-		end
-		if name == "run_bag_look_back" then
-			-- the keys are: foot leaves the ground, foot lands, leaves, lands ... In even steps the foot would push back
-			-- slower than the ground runs under it, so it leaves a little earlier
-			a.run = true
-			for i = 1, #a.T, 2 do
-				a.T[i] = (if i > 1 then a.T[i - 1] else a.T[2] - (a.T[4] - a.T[2])) + STEP_FOOT
-			end
-			for ch in DATA.rest do
-				local v = {}
-				for i, k in a.keys do
-					v[i] = k[ch]
-				end
-				a.line[ch] = curve(a.T, v)
-			end
-		end
-	end
-	if a.root then
-		a.at = {}
-		for c = 2, 5 do
-			local T, v = {}, {}
-			for i, k in a.root do
-				T[i], v[i] = k[1], k[c]
-			end
-			a.at[c] = curve(T, v)
 		end
 	end
 end
 local function poseOf(a, t)
-	local P = {}
-	if a.run then
-		for ch in DATA.rest do
-			P[ch] = a.line[ch](t)
-		end
-		return P
-	end
-	local keys, i = a.keys, 1
+	local P, keys, i = {}, a.keys, 1
 	while i < #keys - 1 and keys[i + 1].t < t do
 		i += 1
 	end
@@ -385,34 +348,102 @@ local function lowest(p, pieces)
 	end
 	return low
 end
--- the hips come down until the lower foot stands on the ground (never through it); `by` over 0 lifts the figure off it
+-- the hips come down until the lower foot stands on the ground (never through it). fly = he is in the air: at least this high;
+-- sit = the head comes to this height over the ground
 local function posed(p, P)
 	local X = jointsOf(P)
-	local up = -p.stand - lowest(p, piecesOf(p, X)) + math.max(P.by, 0)
+	local all = piecesOf(p, X)
+	local up = math.max(-p.stand - lowest(p, all) + math.max(P.by, 0), P.fly or -9)
+	if P.sit then
+		up += (P.sit - p.stand - all.Head.Y - up) * P.sitK
+	end
 	X.Root = CF(0, up, 0) * X.Root
 	return X
 end
 
--- the run to the car: how far the runner is decides the step, so four steps are always the whole way
-local function getaway(p, t, car)
-	local way, run, slide = p.way, DATA.anims.run_bag_look_back, DATA.anims.slide_into_seat
+-- the run fitted to this figure and this way: four steps are always the whole way and the foot on the ground does not slide.
+-- The keys are: a foot leaves the ground (odd), the other one lands (even), left first
+local function toeOf(o, P, side)
+	local half = o.parts[side .. "Foot"].Size / 2
+	return (piecesOf(o, jointsOf(P))[side .. "Foot"] * V3(0, -half.Y, -half.Z)).Z
+end
+local function gaitOf(o, long)
+	local a = DATA.anims.run_bag_look_back
+	local keys, g = a.keys, { T = {}, line = {}, per = a.length / long, long = a.length }
+	local half = keys[4].t - keys[2].t
+	-- a foot stays down as long as the ground needs to pass under its swing
+	local stay = clamp((toeOf(o, keys[3], "Left") - toeOf(o, keys[2], "Left")) * g.per, 0.05, half * 0.6)
+	for i = 1, #keys + 1 do
+		g.T[i] = keys[2].t + half * (i // 2 - 1) + (if i % 2 == 1 then stay else 0)
+	end
+	for ch in DATA.rest do
+		local v = {}
+		for i = 1, #keys + 1 do
+			v[i] = (keys[i] or keys[2])[ch]
+		end
+		g.line[ch] = curve(g.T, v)
+	end
+	g.land, g.off = -o.stand - lowest(o, piecesOf(o, jointsOf(keys[2]))), -o.stand - lowest(o, piecesOf(o, jointsOf(keys[3])))
+	return g
+end
+local function runPose(o, g, t)
+	local P, T, i = {}, g.T, 1
+	for ch in DATA.rest do
+		P[ch] = g.line[ch](t)
+	end
+	P.by = 0
+	while i < #T - 1 and T[i + 1] <= t do
+		i += 1
+	end
+	if i % 2 == 0 then -- a foot is down: its hip turns so that the toes stay on their spot
+		local side = if i % 4 == 2 then "Left" else "Right"
+		local hip = "hip" .. string.sub(side, 1, 1)
+		local want = toeOf(o, DATA.anims.run_bag_look_back.keys[i], side) + (t - T[i]) / g.per
+		for _ = 1, 3 do
+			local z = toeOf(o, P, side)
+			P[hip] += 1
+			P[hip] += (want - z) / (toeOf(o, P, side) - z) - 1
+		end
+	else
+		local u = (t - T[i]) / (T[i + 1] - T[i])
+		P.fly = g.off + (g.land - g.off) * u + 0.3 * u * (1 - u)
+	end
+	return P
+end
+-- the run to the car and the jump into the seat
+local function getaway(p, o, t, car)
+	local way, slide = p.way, DATA.anims.slide_into_seat
+	local eye = car.model:GetAttribute("Eye") or V3(-1.3, 1, 0)
+	if not o.gait then
+		o.gait, o.slide = gaitOf(o, way.long), {}
+		local T, last = { slide.length }, { [2] = eye.X, [3] = -1.1, [4] = eye.Z - 0.5, [5] = 0 }
+		for c = 2, 5 do
+			local v = {}
+			for i, k in slide.root do
+				T[i], v[i] = k[1], k[c]
+			end
+			T[#slide.root + 1], v[#slide.root + 1] = slide.length, last[c]
+			o.slide[c] = curve(T, v)
+		end
+	end
 	local begins = p.path[#p.path][1]
 	local s = clamp(way.run(t), 0, way.long)
-	local P = poseOf(run, run.length * s / way.long)
+	local P = runPose(o, o.gait, o.gait.long * s / way.long)
 	local from = way.at(s)
 	local f = way.at(s + 1) - way.at(s - 1)
 	local heading = CFrame.lookAt(from, from + V3(f.X, 0, f.Z))
 	if t <= begins then
 		return heading, P
 	end
-	local u = t - begins
-	local Q, k = poseOf(slide, u), smooth(u / 0.14)
+	local u = math.min(t - begins, slide.length)
+	local Q, k = poseOf(slide, u), smooth(u / 0.16)
 	for ch, v in Q do
 		P[ch] += (v - P[ch]) * k
 	end
-	local g = groundOf(car, t)
-	local x, z, yaw = slide.at[2](u), slide.at[4](u), slide.at[5](u)
-	local want = g * CF(x, 0, z) * ANG(0, rad(yaw), 0)
+	P.by = 0
+	P.fly = (P.fly or 0) * (1 - k) + o.slide[3](u) * k
+	P.sit, P.sitK = eye.Y + car.h / 2, smooth((u - 0.4) / 0.28)
+	local want = groundOf(p.car, t) * CF(o.slide[2](u), 0, o.slide[4](u)) * ANG(0, rad(o.slide[5](u)), 0)
 	return heading.Rotation:Lerp(want.Rotation, smooth(u / 0.2)) + want.Position, P
 end
 
@@ -618,7 +649,7 @@ local function newPerson(who)
 		return nil
 	end
 	rig.Name = "Film_" .. who
-	local p = { rig = rig, root = rig:FindFirstChild("HumanoidRootPart"), m = {}, parts = {} }
+	local p = { rig = rig, root = rig:FindFirstChild("HumanoidRootPart"), m = {}, parts = {}, size = 1 }
 	for _, d in rig:GetDescendants() do
 		if d:IsA("AnimationConstraint") and d.Attachment0 and d.Attachment1 then
 			-- (new avatars: swapped for the classic joint, as server/Cortion does)
@@ -918,10 +949,20 @@ local function drawPerson(p, t)
 			o.root.CFrame = AWAY
 			return
 		end
-		ground, P = getaway(p, t, S.shot.cars[1])
+		if not cars.hero then
+			return
+		end
+		p.car = S.shot.cars[1]
+		ground, P = getaway(p, o, t, cars.hero)
 	else
 		local here = p.way.at(0)
 		ground, P = CFrame.lookAt(here, here + V3(p.face[1], 0, p.face[2])), poseOf(DATA.anims[p.act], t - p.at)
+		P.ankleL, P.ankleR = P.kneeL - P.hipL - P.pelPitch, P.kneeR - P.hipR - P.pelPitch -- (standing: the soles flat on the ground)
+	end
+	local size = 1 - 0.2 * (P.sitK or 0) -- (the seated driver of the game is an avatar at 0.8, a full one does not fit in)
+	if abs(o.size - size) > 0.001 then
+		o.size = size
+		o.rig:ScaleTo(size)
 	end
 	local X = posed(o, P)
 	o.root.CFrame = ground * CF(0, o.stand, 0)

@@ -92,7 +92,14 @@ function M:IsA(c) return self.p.ClassName == c or ISA[self.p.ClassName] == c or 
 function M:FindFirstChildWhichIsA(c, deep) for _, k in ipairs(deep and self:GetDescendants() or self:GetChildren()) do if k:IsA(c) then return k end end end
 function M:PivotTo(cf) local r = self.PrimaryPart r.CFrame = cf end
 function M:GetPivot() local r = self.p.ClassName == "Model" and self.PrimaryPart or self return r.CFrame end
-function M:ScaleTo(k) for _, d in ipairs(self:GetDescendants()) do if d:IsA("BasePart") then d.Size = d.Size * k elseif d:IsA("Weld") then d.C0 = d.C0.Rotation + d.C0.Position * k d.C1 = d.C1.Rotation + d.C1.Position * k end end end
+function M:ScaleTo(to)
+	local k = to / (self.p._scale or 1)
+	self.p._scale = to
+	for _, d in ipairs(self:GetDescendants()) do
+		if d:IsA("BasePart") then d.Size = d.Size * k
+		elseif d:IsA("Weld") or d:IsA("Motor6D") then d.C0 = d.C0.Rotation + d.C0.Position * k d.C1 = d.C1.Rotation + d.C1.Position * k end
+	end
+end
 function M:InvokeServer(...) local r = table.pack(self.OnServerInvoke(R.player, ...)) task.wait(0.1) return table.unpack(r, 1, r.n) end
 function M:GetAppliedDescription() return Instance.new("HumanoidDescription") end
 mt.__index = function(o, k)
@@ -385,7 +392,7 @@ local rude = 0
 run.Heartbeat:Connect(function(dt)
 	rude = rude + 1
 	if rude % 400 == 0 and _G.FILM and _G.FILM.inside.S.mode ~= "off" then HUD.Enabled = true end -- (a message comes up in the middle of the film)
-	if not me:GetAttribute("TrafficOff") then for _, m in ipairs(traffic:GetChildren()) do m.PrimaryPart.CFrame = m.PrimaryPart.CFrame + V(0, 0, -40 * dt) end end
+	if not me:GetAttribute("TrafficOff") then local c = npcNear.PrimaryPart c.CFrame = CFrame.new(34700, 48, c.CFrame.Z < 26300 and 27700 or c.CFrame.Z - 40 * dt) end
 end)
 
 ---------------------------------------------------------------------
@@ -560,7 +567,7 @@ seen = function()
 		local d = I.cars.hero.doors
 		put("door", n, t, math.deg(math.asin(d.L.Transform.YVector.Z)), math.deg(math.asin(d.R.Transform.YVector.Z)))
 	end
-	put("city", n, t, npcNear.Chassis.LocalTransparencyModifier, npcFar.Chassis.LocalTransparencyModifier, parkedHere.Chassis.LocalTransparencyModifier, parkedFar.Chassis.LocalTransparencyModifier)
+	put("city", n, t, npcNear.Chassis.LocalTransparencyModifier, npcFar.Chassis.LocalTransparencyModifier, parkedHere.Chassis.LocalTransparencyModifier, parkedFar.Chassis.LocalTransparencyModifier, (npcNear.Chassis.CFrame.Position - cf.Position).Magnitude)
 end
 local clock0 = R.now
 print("ok    " .. FILM.all(0.5))
