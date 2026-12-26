@@ -594,7 +594,7 @@ local function refresh()
 	h.Visible = has and OnFoot.active and clear and root ~= nil and (id ~= nil or not HolyPlaces.at(root.Position))
 	fireHolder.Visible = clear and ((inCar and target ~= nil) or (touch and not inCar and id ~= nil))
 	if touch then
-		UI.rightStack().Visible = not (fireHolder.Visible and not inCar) -- (the gift rows end under FIRE)
+		UI.fireOnFoot = fireHolder.Visible and not inCar -- (the gift rows end under it: Activities)
 		UI.fireInCar = fireHolder.Visible and inCar -- (the chat opens there: Main.client)
 	end
 	if fireHolder.Visible then

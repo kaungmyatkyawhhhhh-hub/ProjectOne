@@ -1131,8 +1131,9 @@ function Activities.init()
 		update(dt)
 		-- (24 Dec) this card stands where the HUD's stack under the map is: the goal, the daily streak and the rewards wait
 		local under = UI.rightStack()
-		if under and under.Visible == card.Visible then
-			under.Visible = not card.Visible
+		local wait = card.Visible or UI.fireOnFoot -- (26 Dec: the gift rows end under the FIRE button)
+		if under and under.Visible == wait then
+			under.Visible = not wait
 		end
 		-- (24 Dec) this screen lies over the windows: all of it steps aside while one is open (another player's race
 		-- question too: it runs out by itself)
