@@ -64,4 +64,11 @@ Why this one first: no new building, no new map, parked cars and cars exist, it 
 3. City Police alone: a stolen car runs through the traffic, stay close to catch it (same catch meter as with a real robber).
 4. A cash truck every 10 minutes that everybody sees on the map. It must be fun for one player too.
 
+## New from the owner (26 Dec, evening): guns and more robberies
+The owner played with friends. In the owner's words: "we need to add guns into this game because rn is super boring and we need more robberies like jailbreak and it need to be as addictive as jailbreak or even more addictive than jailbreak because i played with my friends and they said the game is pretty boring".
+- **This replaces every older "no guns" line** ([[2026-12-24 Yangon cops and robbers - release plan]], [[Research - Driving games]]). Still standing: no blood, no computer police, no real Myanmar police or army, fun with ONE player.
+- What the friends played was the live version 2837. **Car jobs are not in it.** Nobody has said fun or not fun about them yet.
+- The rating form must be answered again before guns go live: [[2026-12-26 Get the first players in]] says "No weapons".
+- Also said the same evening: the car level-up pop-up goes (done in `client/CarUpgrades.lua`), and "cars should turn faster".
+
 Related: [[2026-12-24 Yangon cops and robbers - release plan]] · [[2026-12-24 Reference study - PICKPOCKET Maybach clip]] · [[2026-12-25 First minute - playable tutorial]]
