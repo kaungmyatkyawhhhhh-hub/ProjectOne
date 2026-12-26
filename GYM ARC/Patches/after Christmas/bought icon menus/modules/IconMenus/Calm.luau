@@ -75,7 +75,7 @@ local asked, askedAt, tapped, saying, pulse = nil, 0, nil, false, nil
 local function step(ready: boolean)
 	local data = require(Shared.ClientData).Get()
 	local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true and not require(script.Parent.Parent.UIBus).TutorialRunning())) -- (26 Dec: after the new first minute nothing said where to go)
-	local name = not ready and Calm.Walking() and early and (string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or (data.growthSpurts == 1 and string.match(string.lower(words.needs.Text), "^needs (%a+)"))) or nil
+	local name = not ready and Calm.Walking() and early and (string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or (data.growthSpurts == 1 and (string.match(string.lower(words.needs.Text), "^needs (%a+)") or "now"))) or nil
 	if name ~= asked then asked, askedAt, tapped = name, os.clock(), nil end
 	local wants = name ~= nil and tapped ~= name
 	if wants ~= (pulse ~= nil) then
@@ -88,7 +88,7 @@ local function step(ready: boolean)
 	-- (5 s later: the tutorial's own line stands there first)
 	if wants and not saying and os.clock() - askedAt > 5 then saying = true 
 		local after = data.growthSpurts == 1 -- (they have just bought a POWER BAR and stand among barbells: "the bar" says nothing. The line itself is the button)
-		Calm.Line((if after then "Tap here to train " else "Tap the bar to train ") .. string.upper(name) .. "!", math.huge, if after then function() tapped = asked require(script.Parent.Parent.UIBus).OpenNeeds:Fire() end else nil)
+		Calm.Line((if name == "now" then "Tap here to train" else (if after then "Tap here to train " else "Tap the bar to train ") .. string.upper(name)) .. "!", math.huge, if after then function() tapped = asked require(script.Parent.Parent.UIBus).OpenNeeds:Fire() end else nil)
 	elseif saying and not wants then saying = false Calm.Line("", 0) end
 end
 local function write()

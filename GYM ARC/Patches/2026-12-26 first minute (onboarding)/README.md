@@ -16,7 +16,7 @@ If this page and a part's own README disagree, this page counts.
 | `order_edits.luau` | 31 small edits, the last 13 from the first Plays and the fresh review (below): the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
 | `all_in_one.luau`, `gen_all.py` | **The way it goes in (26 Dec): all six parts in one go.** `python gen_all.py <folder>` makes the pieces to paste; `shared.FMrun("dry" / "apply" / "undo")`, all or nothing. Also changes the child `Round2` where a script has one |
 | `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. Not used: `all_in_one.luau` did it |
-| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 53 and 33 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
+| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 53 and 35 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
 ## The steps
 | Step | The child | Starts it | Goes on when |
@@ -73,7 +73,7 @@ Walks off: the step stays. Leaves the game: comes back at the same step. **Never
 | GROW! could be pressed by a leftover tap | it ignores taps for 1 s |
 | The North Star stand's Robux price stood behind the growth | its screens are off during the growth |
 | LIFT! was dead for 3.6 s after the 4th rep of the race: the 95 lb record's own big lift held the bar, unseen | no record scene during the first minute (`MachineClient.showPersonalRecord`). Runner: a rep at least every 2.2 s |
-| Ned beaten with F: old win card and POWER BAR card together | the POWER BAR waits for the old card |
+| Ned beaten with F: old win card and POWER BAR card together | the POWER BAR waits for the old card (it is `ArmResult`, not `ResultCard`: my first repair asked the wrong one, and so did my test) |
 | Who trained elsewhere when a limit hit was thrown off | only from the card the child stands up |
 | Ned's defeat came after the card | he stands beaten 0.8 s after the win, the card waits for it |
 

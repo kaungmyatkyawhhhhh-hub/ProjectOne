@@ -139,6 +139,11 @@ local function stand(on: boolean)
 	end
 end
 
+local function winCard(): boolean -- (Ned's old one is ArmFX's ArmResult; the same question as StoryClient's cardUp)
+	local arm = player:WaitForChild("PlayerGui"):FindFirstChild("ArmResult")
+	return arm ~= nil and arm:FindFirstChild("Card", true) ~= nil or ResultCard.IsShowing()
+end
+
 local play = {}
 function play.Bench()
 	pause(false)
@@ -229,7 +234,7 @@ end
 function play.Shop(mine)
 	local bar = Bars.List[1]
 	local t0 = os.clock()
-	while turn == mine and ResultCard.IsShowing() and os.clock() - t0 < 8 do task.wait(0.1) end -- (Ned beaten with F: the old win card goes first)
+	while turn == mine and winCard() and os.clock() - t0 < 8 do task.wait(0.1) end -- (Ned beaten with F: the old win card goes first)
 	if turn ~= mine then return end
 	LiftView.Beside(nil) -- (back to you: the card stands on the right)
 	if onMachine() then First.Purse(tonumber(ClientData.Get().coins) or 0) end
