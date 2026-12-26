@@ -1,6 +1,7 @@
 # Legends tower defense (first legend: El Silbón), started 22 Dec 2026
 Replaces Nightkeepers, which the owner scrapped on 22 Dec ("just scrap the current game"): it looked like Halloween, and finding hidden monsters was "like a chore".
 Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat the legend, then own the legend.**
+- **From 27 Dec 2026, how we work here:** one small finished piece first (look, movement, sound, phone size), the owner's yes, then the rest. Sound is part of done. [[2026-12-27 Best workflow, sound included]]. Three new thumbnails are drawn, not uploaded: `Store page.md`.
 - `src/`: Config, Sim, LTDServer = same as in Studio place "TDS Test". `ltd_sync.py` rebuilds src from what was sent to Studio.
 - `art/silbon.py`: the El Silbón model, run with Blender in the background. `art/silbon_v2.jpg` = how he looks. 8,458 triangles, 8 separate parts.
 - Rules: characters and props are Blender meshes, never Roblox blocks. No Halloween look. Old legends only, no internet monsters with a creator. Crates are free, odds shown. His boss powers are ours, not the legend.

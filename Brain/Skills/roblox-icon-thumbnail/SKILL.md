@@ -131,6 +131,13 @@ What the test taught:
 - **Show a prop from its best-known side.** The slipper seen edge-on was "a sword"; with its top to the camera it reads.
 - Tool: `Games/LegendsTD/art/store/judge.py` pastes our picture into one captured home page and asks N small judges in parallel (about 15 seconds per 8 judges), far cheaper than agents.
 
+## Lessons (27 Dec 2026, Creature Tower Defense, "LEGENDARY 5%!")
+- **A number needs its meaning beside it.** Same picture: "ONLY 5%!" was read as a sale or a trick (6.3 small judge), "LEGENDARY 5%!" as a rare catch (2.1), in the same run.
+- **Use the game's own rarity word.** "SUPER RARE" would have been wrong: he is Legendary, and Rare is a lower step in our game. Check the config before writing a word.
+- **Words can have a second meaning:** "MINE!" was read as mining by some.
+- **Check who the crowd is.** A mob of angry monsters in the clothes of one country reads as that country's people.
+- **Look at every corner at full size:** the browser capture had the mouse pointer in it.
+
 ## Lessons (26 Dec 2026, GYM ARC, icon + 3 thumbnails)
 - **OWNER REJECTED THIS SET: "It looks bad"** (26 Dec). The live icon and thumbnails stay until the next try. The reason wasn't given, so don't invent one. What it proves: about 40 versions, 28 AI judges and "wins with both models" didn't predict the owner's eye. So:
   1. **Show the owner early:** three rough pictures in clearly different looks, before any finals. Finish only the look they pick.
