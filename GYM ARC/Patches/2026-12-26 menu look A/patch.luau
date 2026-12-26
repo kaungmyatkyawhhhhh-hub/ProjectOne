@@ -132,6 +132,10 @@ M.A, M.Caps, M.OnBar = Paint.A, Paint.Caps, Paint.OnBar -- (look A: LookA.luau)
 	{ function() return S.UI.IconMenus end, [=[
 	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.White, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 ]=], [=[
+	if M.A then -- (big enough for a phone: one line, or two short ones)
+		local one = #text < 16
+		return M.Text(stage, text, if one then 20 else 16, x, if one then 18 else 5, 780 - x, M.OnBar, nil, if one then nil else { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 48) })
+	end
 	return M.Text(stage, text, 14, x, 10, 780 - x, M.OnBar, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
@@ -202,11 +206,13 @@ local function tabWidth(text: string, small: boolean?): number return if Paint.A
 		first = if Paint.A then math.max(x + 14, last - wide) else math.max(x + 70, math.min(first, last - wide)) -- (look A: the tabs stand at the right, words only)
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
+	end
 	local room = first - x - 74
 	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), Paint.Of(spec.color or "title"))
 	M.Icon(stage, spec.art, x + 4, -2, 58, { Name = "TitleIcon", Rotation = -6 }):SetAttribute("Lean", -6)
 	if room >= 56 then M.Text(stage, spec.title, 36, x + 65, 9, room, nil, LEFT, { Name = "Title" }) end
 ]=], [=[
+	elseif Paint.A then first = last end -- (no tabs: the word has the whole bar)
 	local room = if Paint.A then first - x - 28 else first - x - 74
 	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), Paint.Of(if Paint.A then "title" else spec.color or "title"))
 	if Paint.A then
@@ -258,15 +264,47 @@ local M = require(script.Parent)
 local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconArt)
 ]=] },
 	{ function() return S.UI.IconMenus.Daily end, [=[
+		{ " different muscle groups", " muscles" }, { " on the treadmill", "" }, { " total$", "" }, { "^Set a new PR$", "Lift a new best" } }) do text = string.gsub(text, p[1], p[2]) end
+]=], [=[
+		{ " different muscle groups", " muscles" }, { " on the treadmill", "" }, { " total$", "" }, { "^Set a new PR$", "Lift a new best" } }) do text = string.gsub(text, p[1], p[2]) end
+	if M.A then for _, p in ipairs({ { "shoulders reps", "shoulder reps" }, { "legs reps", "leg reps" }, { "arms reps", "arm reps" } }) do text = string.gsub(text, p[1], p[2]) end end -- (60 shoulder reps)
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
+		M.Hint(stage, "Miss 2 days: back to day 1!", api.tabsEnd)
+]=], [=[
+		M.Hint(stage, if M.A then "Miss 2 days:\nback to day 1!" else "Miss 2 days: back to day 1!", api.tabsEnd)
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
+		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
+]=], [=[
+		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, if M.A then nil else C.Coin, LEFT)
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
+			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, Color3.fromHex("#FF9AC0"))
+]=], [=[
+			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, if M.A then nil else Color3.fromHex("#FF9AC0"))
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
+		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, C.Coin)
+]=], [=[
+		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, if M.A then nil else C.Coin) -- (look A: never gold words on a gold card)
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
 			M.Icon(face, "trophy", 6, 2, 40)
 ]=], [=[
 			M.Icon(face, IconArt.Small("trophy"), 6, 2, 40)
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
+local PLAIN = Paint.Tones(Paint.Of("plain")) -- (cards of older windows)
+]=], [=[
+local PLAIN = Paint.Tones(Paint.Of("plain")) -- (cards of older windows)
+local A = Paint.A -- (look A, switch IconLookA: LookA.luau)
+]=] },
+	{ function() return S.UI.IconMenus.Dress end, [=[
 local CARD, WELL, WINDOW = ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
 ]=], [=[
-local A = Paint.A -- (look A, switch IconLookA: LookA.luau)
-local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
+local CARD, WELL, WINDOW = ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
+local RIM = if A then 1 - (LOOK :: any).Calm.rim else 0.35 -- (look A: the gold line of a plain card is dim, as in IconMenus)
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 		nice = string.gsub(nice, "^Not [Ll]ifted [Yy]et$", "None yet") -- (Ranks: it ran into the lift's name)
@@ -289,39 +327,28 @@ local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else 
 		EmberLight = "#FFB35C", EmberDeep = "#B4551A", EmberText = "#14161A" }) do LC[key] = Color3.fromHex(h) end
 ]=], [=[
 		EmberLight = "#FFB35C", EmberDeep = "#B4551A", EmberText = "#14161A" }) do LC[key] = Color3.fromHex(h) end
-	if A then for key, h in pairs({ Carbon = "#171A20", Graphite = "#2A2F39", Raised = "#566073", Seam = "#0D0F13", Hover = "#667187", Selected = "#8B96AB", Deep = "#171A20", Steel = "#566073", Ember = "#FFD257", EmberLight = "#FFD257", EmberDeep = "#8A6A22", Brass = "#FFD257" }) do LC[key] = Color3.fromHex(h) end end
-]=] },
-	{ function() return S.UI.IconMenus.Dress end, [=[
-		New("UIStroke", { Name = "LoadlineSeam", Color = INK, Thickness = if well then 2 else 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
-]=], [=[
-		New("UIStroke", { Name = "LoadlineSeam", Color = INK, Thickness = if well then 2 elseif A then 2.4 else 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+	if A then for key, h in pairs({ Ember = "#FFD257", EmberLight = "#FFD257", EmberDeep = "#8A6A22", Brass = "#FFD257" }) do LC[key] = Color3.fromHex(h) end end
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 		if seam then seam.Color, seam.Transparency, seam.Thickness = if on then WHITE else INK, 0, if on then 4 else 3 end
 ]=], [=[
-		if seam then seam.Color, seam.Transparency, seam.Thickness = if on then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if on then 4 elseif A then 2.4 else 3 end
+		if seam then seam.Color, seam.Transparency, seam.Thickness = if on then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if on then 4 else 3 end
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
-		local well = L.Panel(props, "well")
+		New("ImageLabel", { Name = "PlateRing", Image = require(Shared.Config.GlowUI).Art.soft, ImageColor3 = color or LC.Ash, ImageTransparency = if color then 0.45 else 0.85,
 ]=], [=[
-		local well = L.Panel(props, "well")
-		if A then return well end
+		if A then color = nil end -- (look A: a soft white light, so a dark thing stands out on dark steel; never a coloured glow)
+		New("ImageLabel", { Name = "PlateRing", Image = require(Shared.Config.GlowUI).Art.soft, ImageColor3 = color or LC.Ash, ImageTransparency = if color then 0.45 elseif A then 1 - (LOOK :: any).Calm.pool else 0.85,
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
-	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
-	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 1 - LOOK.Brushed.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1) }, face)
+	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = PLAIN.rim or PLAIN[1], ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
 ]=], [=[
-	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
-	if A then -- (flat: the darker lip along the bottom is all)
-		New("Frame", { Name = "Rim", BackgroundColor3 = PLAIN[3], BackgroundTransparency = 0, Position = UDim2.new(0, 2, 1, -3), Size = UDim2.new(1, -4, 0, 3) }, face)
-		return
-	end
-	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 1 - LOOK.Brushed.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1) }, face)
+	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = PLAIN.rim or PLAIN[1], ImageTransparency = RIM, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 	if rim then rim.ImageTransparency = if locked then 0.8 else 0.35 end
 ]=], [=[
-	if rim and rim:IsA("ImageLabel") then rim.ImageTransparency = if locked then 0.8 else 0.35 end
+	if rim then rim.ImageTransparency = if locked then 0.8 else RIM end
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 	if look[1] then
@@ -350,17 +377,12 @@ local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else 
 	{ function() return S.UI.IconMenus.Dress end, [=[
 				child.Color, child.Transparency, child.Thickness = if picked then WHITE else INK, 0, if picked then 3.5 elseif name == "well" then 2 else 3
 ]=], [=[
-				child.Color, child.Transparency, child.Thickness = if picked then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if picked then 3.5 elseif name == "well" then 2 elseif A then 2.4 else 3
+				child.Color, child.Transparency, child.Thickness = if picked then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if picked then 3.5 elseif name == "well" then 2 else 3
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 	if item:IsA("ImageLabel") and item.Image == "rbxassetid://94964296498308" then item.Image = IconArt.Get("coins") or item.Image end -- (one coin picture in every window)
 ]=], [=[
 	if item:IsA("ImageLabel") and item.Image == "rbxassetid://94964296498308" then item.Image = IconArt.Get(if A then "coin" else "coins") or item.Image end -- (one coin picture in every window)
-]=] },
-	{ function() return S.UI.IconMenus.Dress end, [=[
-			was = ColorSequence.new(t[2], t[3])
-]=], [=[
-			was = if A then ColorSequence.new(t[1], t[2]) else ColorSequence.new(t[2], t[3])
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 		item.Text, item.TextSize, item.TextColor3, item.TextWrapped = "Squat + Bench + Deadlift", 19, WHITE, false
@@ -384,11 +406,6 @@ local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else 
 ]=], [=[
 				if string.find(string.lower(item.Text), "^reach growth spurt %d+$") then item.Text = "Locked" return end
 				Dress.Lock(tile, not (OPEN[item.Text] or OPEN[string.sub(item.Text, 1, 1) .. string.lower(string.sub(item.Text, 2))] or string.find(item.Text, "%%$")))
-]=] },
-	{ function() return S.UI.IconMenus.Dress end, [=[
-		stroke.Color, stroke.Thickness, stroke.Transparency = INK, 3, 0
-]=], [=[
-		stroke.Color, stroke.Thickness, stroke.Transparency = INK, if A then 2.4 else 3, 0
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 		if mine(item) then return end
@@ -415,11 +432,6 @@ local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else 
 				rolls.Position = UDim2.new(1, -12, 0, 7)
 				if A then for _, d in ipairs({ rolls, table.unpack(rolls:GetDescendants()) }) do if d:IsA("TextLabel") then d.TextColor3 = Paint.OnBar edge(d, d.TextSize) end end end
 			end
-]=] },
-	{ function() return S.UI.IconMenus.Dress end, [=[
-		elseif item.Name == "Card" and item:IsA("Frame") then
-]=], [=[
-		elseif item.Name == "Card" and item:IsA("Frame") and not A then
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 		local fix = if SCREENS[item.Name] then screen else words
@@ -472,6 +484,16 @@ local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "
 			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", e.chip2 and e.chip2.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
 ]=] },
 	{ function() return S.UI.IconMenus.Items end, [=[
+				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow then M.Tell(entry.glow) else nil)
+]=], [=[
+				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow and not M.A then M.Tell(entry.glow) else nil)
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+			M.Text(face, Items.Name(now), 30, 16, 110, 244, if now.glow then M.Tell(now.glow) else nil)
+]=], [=[
+			M.Text(face, Items.Name(now), 30, 16, 110, 244, if now.glow and not M.A then M.Tell(now.glow) else nil) -- (look A: the rim tells how rare, the name stays white)
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
 				M.Icon(face, fact[1], x0 + (i - 1) * 84 + 21, 146, 42)
 ]=], [=[
 				M.Icon(face, IconArt.Small(fact[1]), x0 + (i - 1) * 84 + 21, 146, 42)
@@ -482,17 +504,20 @@ local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "
 			elseif line ~= "" and not now.chip2 then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
 ]=] },
 	{ function() return S.UI.IconMenus.Items end, [=[
-			end
-			if chip then
+				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
 ]=], [=[
+				M.Text(face, nextWords, if M.A then 16 else 14, 16, if M.A then 281 else 282, 244, C.Quiet)
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+					main.fn()
+]=], [=[
+					main.fn()
+				end)
 			end
 			if now.chip2 then -- (North Star: the dragon and the star, shown or hidden)
 				M.Button(face, "Chip2", "glass", now.chip2.text, 18, 14, 210, 248, 33, function()
 					api.click()
 					now.chip2.fn()
-				end)
-			end
-			if chip then
 ]=] },
 	{ function() return S.UI.IconMenus.Limited end, [=[
 local M = require(script.Parent)
@@ -516,6 +541,23 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 			M.Icon(face, IconArt.Small(perk[1]), if #list > 5 then 9 else 7, (h - s) / 2, s)
 ]=] },
 	{ function() return S.UI.IconMenus.Limited end, [=[
+			M.Text(face, nameOf(item), 24, x, 7 + extra, w, nil, nil, { Name = "Name" })
+]=], [=[
+			M.Text(face, nameOf(item), if M.A and h < 120 then 22 else 24, x, (if M.A and h < 120 then 3 else 7) + extra, w, nil, nil, { Name = "Name" })
+]=] },
+	{ function() return S.UI.IconMenus.Limited end, [=[
+				local tag = Glow.New("Frame", { Name = "Save", Position = UDim2.fromOffset(x + w / 2 - 48, 31 + extra), Size = UDim2.fromOffset(96, 19) }, face)
+]=], [=[
+				local tag = Glow.New("Frame", { Name = "Save", Position = UDim2.fromOffset(x + w / 2 - 48, (if M.A and h < 120 then 28 else 31) + extra), Size = UDim2.fromOffset(96, 19) }, face)
+]=] },
+	{ function() return S.UI.IconMenus.Limited end, [=[
+		page.time.Text = if sec > 0 then "Gone in " .. Limited.Clock(sec) else "Over"
+		page.count.Text = if left and sec > 0 then Kit.Format(left) .. " left" else ""
+]=], [=[
+		page.time.Text = M.Caps(if sec > 0 then "Gone in " .. Limited.Clock(sec) else "Over")
+		page.count.Text = if left and sec > 0 then M.Caps(Kit.Format(left) .. " left") else ""
+]=] },
+	{ function() return S.UI.IconMenus.Limited end, [=[
 		M.Text(stage, first.dropName or first.name, if small then 28 else 36, x + 68, if small then 13 else 9, from - x - 78, nil, LEFT, { Name = "Title" })
 ]=], [=[
 		M.Text(stage, first.dropName or first.name, if M.A then (if small then 34 else 42) elseif small then 28 else 36, if M.A then x + 16 else x + 68, if M.A then (if small then 10 else 6) elseif small then 13 else 9, from - x - (if M.A then 26 else 78), if M.A then M.OnBar else nil, LEFT, { Name = "Title" })
@@ -530,11 +572,6 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 	{ word = "Stats", art = "star_blue", color = M.Of("Stats"), tile = "Stats" },
 ]=], [=[
 	{ word = "Stats", art = IconArt.For("more:Stats", "star_blue"), color = M.Of("Stats"), tile = "Stats" },
-]=] },
-	{ function() return S.UI.IconMenus.Motion end, [=[
-	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(Paint.Look.Brushed.tile * s, Paint.Look.Brushed.tile * s), Size = UDim2.fromScale(1, 1) }, band)
-]=], [=[
-	if not Paint.A then New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(Paint.Look.Brushed.tile * s, Paint.Look.Brushed.tile * s), Size = UDim2.fromScale(1, 1) }, band) end
 ]=] },
 	{ function() return S.UI.IconMenus.Motion end, [=[
 	local word = New("TextLabel", { Name = "Word", Text = text, FontFace = Paint.Font, TextSize = 48 * s, TextColor3 = WHITE, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.44, 5 * s), Size = UDim2.new(1, 0, 0, 60 * s), ZIndex = 3 }, gui)
@@ -562,6 +599,17 @@ M.Font = Font.new(LOOK.Letters.Family)
 ]=], [=[
 M.Font = if A then Font.new(LOOK.Letters.Family, (LOOK.Letters :: any).Weight) else Font.new(LOOK.Letters.Family)
 M.Caps = if A then A.Caps else function(text: string): string return text end
+]=] },
+	{ function() return S.UI.IconMenus.Paint end, [=[
+	local t = PLATE[color:ToHex()] or { STEEL[1], STEEL[2], STEEL[3], rim = M.Tell(color), wide = 1.7 }
+]=], [=[
+	local t = PLATE[color:ToHex()] or { STEEL[1], STEEL[2], STEEL[3], rim = M.Tell(color), wide = if A then 1.1 else 1.7 }
+]=] },
+	{ function() return S.UI.IconMenus.Paint end, [=[
+	local t = tones(M.Of(if go then "go" else "bar"))
+]=], [=[
+	local t = tones(M.Of(if go then "go" else "bar"))
+	if A and not go then return ColorSequence.new(t[1], t[2]:Lerp(t[3], 0.55)) end -- (look A: deep gold, so a white number on the bar reads)
 ]=] },
 	{ function() return S.UI.IconMenus.Paint end, [=[
 		if not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
@@ -747,10 +795,32 @@ function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() 
 	if not M.A then label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end) end
 ]=] },
 	{ function() return S.UI.IconMenus.Walk end, [=[
+			elseif string.sub(text, 1, 6) == "NEXT: " then string.sub(text, 7, 7) .. string.lower(string.sub(text, 8)) else "Grow!"
+]=], [=[
+			elseif string.sub(text, 1, 6) == "NEXT: " then string.sub(text, 7, 7) .. string.lower(string.sub(text, 8)) else "Grow!"
+		word.Text = M.Caps(word.Text)
+]=] },
+	{ function() return S.UI.IconMenus.Walk end, [=[
+		todo.Text = string.upper(string.sub(say, 1, 1)) .. (if string.upper(say) == say then string.lower(string.sub(say, 2)) else string.sub(say, 2))
+]=], [=[
+		todo.Text = string.upper(string.sub(say, 1, 1)) .. (if string.upper(say) == say then string.lower(string.sub(say, 2)) else string.sub(say, 2))
+		todo.Text = M.Caps(todo.Text)
+]=] },
+	{ function() return S.UI.IconMenus.Walk end, [=[
 	if M.Skin() then count.TextSize, count.Position = 15, UDim2.new(1, -2, 1, 2) end
 ]=], [=[
 	if M.Skin() then count.TextSize, count.Position = if M.A then 20 else 15, UDim2.new(1, -2, 1, if M.A then -1 else 2) end
 	if M.A then count.Size = UDim2.fromOffset(40, 21) end
+]=] },
+	{ function() return S.UI.IconMenus.Xmas end, [=[
+		M.Icon(f, r.art, 8, 11, 66)
+]=], [=[
+		M.Icon(f, if M.A and r.art == "tub" and string.find(r.text, "^Pump") then "pump" else r.art, 8, 11, 66)
+]=] },
+	{ function() return S.UI.IconMenus.Xmas end, [=[
+			M.Text(stage, tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
+]=], [=[
+			M.Text(stage, if M.A then ctx.format(ctx.canes()) else tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
 ]=] },
 	{ function() return S.Config.GlowUI end, [=[
 	MyBody = false,

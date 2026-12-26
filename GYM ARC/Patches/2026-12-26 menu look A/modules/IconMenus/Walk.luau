@@ -88,10 +88,12 @@ function Walk.Strip(strip: GuiObject, title: TextLabel, pct: TextLabel, needs: T
 		local ready = text == "TAP TO GROW" or text == "ALTER NOW"
 		word.Text = if text == "TAP TO GROW" then "Grow now!" elseif text == "ALTER NOW" then "Change now!" elseif text == "HALL OF FAME" then "Hall of Fame"
 			elseif string.sub(text, 1, 6) == "NEXT: " then string.sub(text, 7, 7) .. string.lower(string.sub(text, 8)) else "Grow!"
+		word.Text = M.Caps(word.Text)
 		big.Text = pct.Text
 		-- ("SHOULDERS FULL · TRAIN CHEST": only what to do now fits)
 		local say = string.match(needs.Text, "· (.+)$") or needs.Text
 		todo.Text = string.upper(string.sub(say, 1, 1)) .. (if string.upper(say) == say then string.lower(string.sub(say, 2)) else string.sub(say, 2))
+		todo.Text = M.Caps(todo.Text)
 		set((tonumber((string.gsub(pct.Text, "%D", ""))) or 0) / 100)
 		word.TextColor3 = if ready then Color3.fromHex("#7DFFB0") else C.White
 	end

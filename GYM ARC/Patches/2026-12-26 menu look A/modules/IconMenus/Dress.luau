@@ -10,7 +10,8 @@ local WHITE, INK, C = Color3.new(1, 1, 1), Paint.Ink, Paint.Color
 local LOOK, LETTERS = Paint.Look, Paint.Font
 local PLAIN = Paint.Tones(Paint.Of("plain")) -- (cards of older windows)
 local A = Paint.A -- (look A, switch IconLookA: LookA.luau)
-local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
+local CARD, WELL, WINDOW = ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
+local RIM = if A then 1 - (LOOK :: any).Calm.rim else 0.35 -- (look A: the gold line of a plain card is dim, as in IconMenus)
 local Dress = {}
 
 -- a window's picture: the same as its card in More (Config/IconArt names), and what its bar means when it is not just a title (Paint.Of)
@@ -188,7 +189,7 @@ function Dress.Loadline(L)
 	for key, h in pairs({ Carbon = "#12151D", Graphite = "#262C39", Raised = "#343C4D", Seam = "#0B0D12", Chalk = "#FFFFFF", Ash = "#DFE4EE", Ember = "#FF8A3A", Brass = "#FFE14F",
 		Green = "#3DDC97", Hover = "#465067", Selected = "#465067", Deep = "#0B0D12", Steel = "#465067", Steel2 = "#A9B3C6", Blue = "#4AA3FF", Violet = "#A878FF", Boss = "#FF5A4A",
 		EmberLight = "#FFB35C", EmberDeep = "#B4551A", EmberText = "#14161A" }) do LC[key] = Color3.fromHex(h) end
-	if A then for key, h in pairs({ Carbon = "#171A20", Graphite = "#2A2F39", Raised = "#566073", Seam = "#0D0F13", Hover = "#667187", Selected = "#8B96AB", Deep = "#171A20", Steel = "#566073", Ember = "#FFD257", EmberLight = "#FFD257", EmberDeep = "#8A6A22", Brass = "#FFD257" }) do LC[key] = Color3.fromHex(h) end end
+	if A then for key, h in pairs({ Ember = "#FFD257", EmberLight = "#FFD257", EmberDeep = "#8A6A22", Brass = "#FFD257" }) do LC[key] = Color3.fromHex(h) end end
 	LC.Text, LC.Muted, LC.Dim, LC.Gold, LC.Red, LC.Track, LC.Edge = LC.Chalk, LC.Ash, Color3.fromHex("#A9B3C6"), LC.Brass, C.Red, LC.Carbon, LC.Seam
 	L.Fonts.Title, L.Fonts.Heading, L.Fonts.Value, L.Fonts.Label, L.Fonts.Body = LETTERS, LETTERS, LETTERS, LETTERS, LETTERS
 
@@ -217,7 +218,7 @@ function Dress.Loadline(L)
 			New("UICorner", { CornerRadius = UDim.new(0, LOOK.Corner) }, face)
 		end
 		New("UIGradient", { Name = "LoadlineFace", Rotation = if major or well then 90 else LOOK.Turn, Color = if well then WELL elseif major then WINDOW else CARD }, face)
-		New("UIStroke", { Name = "LoadlineSeam", Color = INK, Thickness = if well then 2 elseif A then 2.4 else 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+		New("UIStroke", { Name = "LoadlineSeam", Color = INK, Thickness = if well then 2 else 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
 		New("UICorner", { Name = "LoadlineCorner", CornerRadius = UDim.new(0, LOOK.Corner) }, frame)
 		frame:SetAttribute("Loadline", tone)
 		if not well and not major then Dress.Steel(frame) end
@@ -398,7 +399,7 @@ function Dress.Loadline(L)
 	-- picked: a white ring, like the picked card in Items
 	function L.Select(frame, on: boolean)
 		local seam = frame:FindFirstChild("LoadlineSeam")
-		if seam then seam.Color, seam.Transparency, seam.Thickness = if on then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if on then 4 elseif A then 2.4 else 3 end
+		if seam then seam.Color, seam.Transparency, seam.Thickness = if on then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if on then 4 else 3 end
 		local strip = frame:FindFirstChild("SelectStrip")
 		if strip then strip:Destroy() end
 	end
@@ -406,8 +407,8 @@ function Dress.Loadline(L)
 		props = props or {}
 		props.ClipsDescendants = true
 		local well = L.Panel(props, "well")
-		if A then return well end
-		New("ImageLabel", { Name = "PlateRing", Image = require(Shared.Config.GlowUI).Art.soft, ImageColor3 = color or LC.Ash, ImageTransparency = if color then 0.45 else 0.85,
+		if A then color = nil end -- (look A: a soft white light, so a dark thing stands out on dark steel; never a coloured glow)
+		New("ImageLabel", { Name = "PlateRing", Image = require(Shared.Config.GlowUI).Art.soft, ImageColor3 = color or LC.Ash, ImageTransparency = if color then 0.45 elseif A then 1 - (LOOK :: any).Calm.pool else 0.85,
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.25, 1.25), ZIndex = well.ZIndex }, well)
 		return well
 	end
@@ -440,12 +441,8 @@ function Dress.Steel(frame: GuiObject)
 	local face = room(home, frame, "SteelFace", 5)
 	local pad = frame:FindFirstChildOfClass("UIPadding")
 	if pad then unpad(face, pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset) end
-	if A then -- (flat: the darker lip along the bottom is all)
-		New("Frame", { Name = "Rim", BackgroundColor3 = PLAIN[3], BackgroundTransparency = 0, Position = UDim2.new(0, 2, 1, -3), Size = UDim2.new(1, -4, 0, 3) }, face)
-		return
-	end
 	New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 1 - LOOK.Brushed.card * 0.6, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1) }, face)
-	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = PLAIN.rim or PLAIN[1], ImageTransparency = 0.35, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
+	New("ImageLabel", { Name = "Rim", Image = IconArt.Shape.rim, ImageColor3 = PLAIN.rim or PLAIN[1], ImageTransparency = RIM, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(80, 80, 96, 96), SliceScale = 0.18, Position = UDim2.fromOffset(-3, -3), Size = UDim2.new(1, 6, 1, 6) }, face)
 end
 -- a bar: a black track with a black edge, hard corners
 function Dress.Track(track: GuiObject)
@@ -476,7 +473,7 @@ local OPEN = { You = true, Reached = true, Earned = true, Open = true, Next = tr
 function Dress.Lock(tile: GuiObject, locked: boolean)
 	tile.Theme:SetAttribute("Locked", locked or nil)
 	local rim, lock = tile.Theme:FindFirstChild("Rim", true), tile:FindFirstChild("Lock")
-	if rim and rim:IsA("ImageLabel") then rim.ImageTransparency = if locked then 0.8 else 0.35 end
+	if rim then rim.ImageTransparency = if locked then 0.8 else RIM end
 	if locked and not lock then
 		lock = New("ImageLabel", { Name = "Lock", Image = IconArt.Get("lock") or "", ImageColor3 = Color3.fromHex("#C3C8D2"), Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(20, 20), ZIndex = 7 }, tile)
 		lock:SetAttribute("KeepLook", true)
@@ -575,7 +572,7 @@ function Dress.Theme(Theme)
 		for _, child in ipairs(gui:GetChildren()) do
 			if child:IsA("UICorner") and child.CornerRadius.Scale == 0 then child.CornerRadius = UDim.new(0, LOOK.Corner)
 			elseif child:IsA("UIStroke") and child.Name == "Border" then
-				child.Color, child.Transparency, child.Thickness = if picked then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if picked then 3.5 elseif name == "well" then 2 elseif A then 2.4 else 3
+				child.Color, child.Transparency, child.Thickness = if picked then (if A then Color3.fromHex(LOOK.Colors.Gold[1]) else WHITE) else INK, 0, if picked then 3.5 elseif name == "well" then 2 else 3
 				if BARE[name] then child.Enabled = false end
 			elseif child:IsA("UIGradient") and child.Name == "Sheen" and SURFACE[name] then
 				gui.BackgroundColor3 = WHITE
@@ -746,7 +743,7 @@ local function tidy(item: Instance)
 			local now = light.Color
 			if now == was or now.Keypoints[1].Value == WHITE then return end
 			local t = if item:GetAttribute("Locked") then Paint.Tones(Paint.Of("plain"), true) else PLAIN
-			was = if A then ColorSequence.new(t[1], t[2]) else ColorSequence.new(t[2], t[3])
+			was = ColorSequence.new(t[2], t[3])
 			light.Color = was
 			was = light.Color
 		end
@@ -971,7 +968,7 @@ function Dress.Kit(Kit, Theme)
 		if not (p and p:IsA("Frame")) or stroke.Thickness > 2 or p.BackgroundTransparency > 0.5 or p:FindFirstChildOfClass("UIGradient") then return end
 		local c = p.BackgroundColor3
 		if math.max(c.R, c.G, c.B) > 0.3 or not p:FindFirstChildWhichIsA("TextLabel", true) then return end
-		stroke.Color, stroke.Thickness, stroke.Transparency = INK, if A then 2.4 else 3, 0
+		stroke.Color, stroke.Thickness, stroke.Transparency = INK, 3, 0
 		p.BackgroundColor3, p.BackgroundTransparency = WHITE, 0
 		New("UIGradient", { Name = "Slate", Rotation = LOOK.Turn, Color = CARD }, p)
 		Dress.Steel(p)
@@ -1098,7 +1095,7 @@ function Dress.Kit(Kit, Theme)
 			face.ImageTransparency = 1
 			face:GetPropertyChangedSignal("ImageTransparency"):Connect(function() if face.ImageTransparency < 1 then face.ImageTransparency = 1 end end)
 			Paint.Flat(function() Paint.Window(room(face, face, "SteelFace", 5)) end)
-		elseif item.Name == "Card" and item:IsA("Frame") and not A then
+		elseif item.Name == "Card" and item:IsA("Frame") then
 			local brushed = New("ImageLabel", { Name = "Brushed", Image = IconArt.Shape.brushed, ImageTransparency = 0.45, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(LOOK.Brushed.tile, LOOK.Brushed.tile), Size = UDim2.fromScale(1, 1), ZIndex = item.ZIndex }, item)
 			brushed:SetAttribute("KeepLook", true)
 		end

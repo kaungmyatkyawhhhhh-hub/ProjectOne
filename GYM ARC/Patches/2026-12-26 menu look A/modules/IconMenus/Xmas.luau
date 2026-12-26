@@ -106,7 +106,7 @@ local function present(stage: Instance, api, ctx)
 	for i, r in ipairs(P.list) do
 		local x, y = 328 + (i - 1) % 2 * 252, 66 + (i - 1) // 2 * 95
 		local f = M.Card(stage, "In" .. i, x, y, 248, 89, M.Rare(r.rarity), false, nil, { at = { 44, 44 } })
-		M.Icon(f, r.art, 8, 11, 66)
+		M.Icon(f, if M.A and r.art == "tub" and string.find(r.text, "^Pump") then "pump" else r.art, 8, 11, 66)
 		M.Text(f, r.text, 16, 77, 9, 108, nil, LEFT, { TextWrapped = true, Size = UDim2.fromOffset(108, 64), TextYAlignment = Enum.TextYAlignment.Center })
 		M.Text(f, r.chance, 23, 184, 32, 58, M.Rare(r.rarity))
 	end
@@ -134,7 +134,7 @@ function Xmas.Start(ctx)
 		end,
 		draw = function(stage)
 			M.Icon(stage, "cane", 684, 10, 38)
-			M.Text(stage, tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
+			M.Text(stage, if M.A then ctx.format(ctx.canes()) else tostring(ctx.canes()), 22, 722, 19, 54, nil, LEFT)
 			local tab = ctx.tab()
 			if tab == "Rewards" then return rewards(stage, api, ctx) elseif tab == "Climb" then return prizes(stage, api, ctx, ctx.climb(), 804) elseif tab == "Present" then return present(stage, api, ctx) end
 			local n, newest = ready(), 0

@@ -1,17 +1,19 @@
 # Menu look A (owner 26 Dec: "Use A"), session gym-arc-older-look
 
-**State 27 Dec: offline only. NOT in the game, no picture uploaded.** The owner said yes to the pictures ("YES, those are so good") and NO to the flat colours: "These colourings are bad. The 2nd pic's colouring and gradients & textures are better" (2nd = the live game). So this is now **the live metal + real pictures + strong letters**. First only Items > Bag and Shop > Best are shown to him (`items_shop_live_flat_mix.png`, coordinator's notes folder). **Everything below waits for his yes to that picture.**
+**State 27 Dec: offline only. NOT in the game, no picture uploaded.** The owner said yes to the pictures ("YES, those are so good") and NO to the flat colours: "These colourings are bad. The 2nd pic's colouring and gradients & textures are better" (2nd = the live game). So this is now **the live metal + real pictures + strong letters**. **27 Dec, on the picture of Items and Shop: "Yes, use row 3".** The look is now in every window. The upload of the 109 pictures still needs his yes, the rest a turn in Studio.
 
 One switch: `Config.GlowUI.Switch.IconLookA` (Studio: Workspace attribute `TestIconLookA`). Off = exactly the look before. Everything central: `Shared/UI/IconMenus/LookA` (letters, how calm), `Paint` (the metal, unchanged), `Config/IconArt` (`Real` = the pictures, `As` / `Thing` = which thing has which).
 
 Stays from the live game: brushed gold bar, dark brushed steel with its gradient, gold rim, green metal buttons, red X, rubber window (a bit clearer). New: real pictures, Oswald Bold in capitals, title bar with the word alone, a soft light instead of the weight plate, bright rim only on the picked card and the best thing, VIP perks on their own steel strip. Phones: no tilt.
 
-**Next, after his yes:** the older windows. `Dress.luau` still has flat blue-grey values in its look A lines (`if A then`): give those the steel back too, or the game has two looks. Then redraw every window.
+**Done after his yes:** the older windows (`Dress.luau`) have the brushed steel, gold rim and gradients back; the big band too. One pass over 24 windows on PC and phone, one fresh viewer (7 one style, 7 colour, 6 easy to read, 6 calm, 6 finish), then fixed in one go: title size of Your Road, bigger notes in the title bar, no gold words on gold cards, calmer rare cards with white names, deeper gold bars, room for SAVE, 12,450 with a comma, "60 shoulder reps", the Pump picture in the Christmas present, capitals on the goal card and the sale clock.
+
+**Look at in the first Play:** the older windows (empty D rows below: only the game can open them), the own character on the VIP card (no cut arm, nothing under the button), the Auto Rep page (two small lines in a big panel, painted by another script), lock picture. Not changed, on purpose: Road stars all look alike, the sale page has square pictures (that sale ends 27 Dec).
 
 **Name AUTO MIX** (shown text only, id `MonsterMix` stays), all with the switch on: Boosts.name (bag, tool, messages), Monetization name, PumpShopClient short name, Items short name, the bottle label. By hand, only the owner: the product's own name in the Robux window (Creator Dashboard, "Monster Mix").
 
 ## Put it in
-1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (115 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried). The place moved on since (v5089): check first.
+1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (128 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried). The place moved on since (v5089): check first.
 2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (109, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
 3. Ids into `ids.json`, `python put_ids.py ids.json`, run `ids.luau`.
 4. `TestIconLookA` = true, Play, run `look_check.luau` on the client. It must FAIL without the look and PASS with it.

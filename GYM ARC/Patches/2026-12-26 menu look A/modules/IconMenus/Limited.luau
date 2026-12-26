@@ -179,10 +179,10 @@ function Limited.Start(ctx)
 			local bh = if h > 120 then 42 else 36
 			local by = h - bh - 11
 			local extra = math.max(by - 51, 0) / 2 -- (a high card: name and line in the middle of their room)
-			M.Text(face, nameOf(item), 24, x, 7 + extra, w, nil, nil, { Name = "Name" })
+			M.Text(face, nameOf(item), if M.A and h < 120 then 22 else 24, x, (if M.A and h < 120 then 3 else 7) + extra, w, nil, nil, { Name = "Name" })
 			local save = item.includes and not gone and ctx.saving(item)
 			if save then
-				local tag = Glow.New("Frame", { Name = "Save", Position = UDim2.fromOffset(x + w / 2 - 48, 31 + extra), Size = UDim2.fromOffset(96, 19) }, face)
+				local tag = Glow.New("Frame", { Name = "Save", Position = UDim2.fromOffset(x + w / 2 - 48, (if M.A and h < 120 then 28 else 31) + extra), Size = UDim2.fromOffset(96, 19) }, face)
 				M.Plate(tag, "red", 19)
 				M.Text(tag, "Save " .. Kit.Format(save), 15, 0, 3, 96)
 			else
@@ -195,8 +195,8 @@ function Limited.Start(ctx)
 	end
 	local function head()
 		local sec, left = ctx.left(picked), select(2, ctx.state(picked))
-		page.time.Text = if sec > 0 then "Gone in " .. Limited.Clock(sec) else "Over"
-		page.count.Text = if left and sec > 0 then Kit.Format(left) .. " left" else ""
+		page.time.Text = M.Caps(if sec > 0 then "Gone in " .. Limited.Clock(sec) else "Over")
+		page.count.Text = if left and sec > 0 then M.Caps(Kit.Format(left) .. " left") else ""
 	end
 	-- draws only what changed (your character stays while a price or the number left changes)
 	paint = function()
