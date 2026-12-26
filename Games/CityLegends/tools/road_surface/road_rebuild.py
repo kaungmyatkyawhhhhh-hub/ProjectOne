@@ -129,14 +129,17 @@ def levels(T, G):
     return lev
 
 
-def join(T, G, lev=None):
+def join(T, G, lev):
+    """touching pieces at one height -> (one number per connected piece, the same without crossing levels)"""
     lo, hi = T[:, :, 1].min(1), T[:, :, 1].max(1)
     i, j = shapely.STRtree(G).query(G, predicate='dwithin', distance=2 * CLOSE)
     m = (i < j) & (np.maximum(lo[i], lo[j]) - np.minimum(hi[i], hi[j]) < 0.5)
-    if lev is not None:
-        m &= lev[i] == lev[j]
     i, j = i[m], j[m]
-    return connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(len(T), len(T))), directed=False)[1]
+    out = []
+    for q in (slice(None), lev[i] == lev[j]):
+        a, b = i[q], j[q]
+        out.append(connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(len(T), len(T))), directed=False)[1])
+    return out
 
 
 def tidy(U, sight):
@@ -185,10 +188,9 @@ def rebuild(cell):
     OY = OT[up][:, :, 1].mean(1)
     ot = shapely.STRtree(OG)
     lev = levels(T, G)
-    whole = join(T, G)
+    whole, lab = join(T, G, lev)
     area = shapely.area(G)
     wa = np.bincount(whole, area)
-    lab = join(T, G, lev)
     inner = shapely.box(*box)
     frame = shapely.box(box[0] - 8, box[1] - 8, box[2] + 8, box[3] + 8)
     whole_in = shapely.box(big[0] + 6, big[1] + 6, big[2] - 6, big[3] - 6)   # a hole is judged only when all of it is in sight
@@ -203,11 +205,12 @@ def rebuild(cell):
             continue
         S = Sheet(T[ii], G[ii], K[ii])
         U = {}
-        for k in np.unique(S.K):
-            U[k] = close(shapely.union_all(S.G[S.K == k]))
+        raw = {k: shapely.union_all(S.G[S.K == k]) for k in np.unique(S.K)}
+        for k in raw:
+            U[k] = close(raw[k])
         if len(U) > 1:
             U = tidy(U, whole_in)
-        raw = shapely.union_all(S.G)
+        raw = shapely.union_all(list(raw.values()))
         P = close(shapely.union_all(list(U.values())))
         d = shapely.difference(P, raw)
         for g in polys(d):
@@ -225,7 +228,7 @@ def rebuild(cell):
         P1 = shapely.union_all([P] + [grow(g, 0.05) for g in more]) if more else P
         wedge = [g for g in polys(shapely.make_valid(shapely.difference(close(P1, 3.0), P1))) if 0.3 < g.area < 150 and touch(g)]   # an open V between two roads
         more += [g for g in wedge if empty(g, ym(g))]
-        j = np.unique(ot.query(P, predicate='dwithin', distance=0.5)[0:]) if not P.is_empty else []
+        j = np.unique(ot.query(P.buffer(0.5), predicate='intersects')) if not P.is_empty else []
         if len(j):
             y = S.height(shapely.get_coordinates(shapely.centroid(OG[j])))
             j = j[np.abs(OY[j] - y) < 1.6]
@@ -419,6 +422,7 @@ def rebuild(cell):
     st.update(tri_out=int(sum(map(len, out.values()))), rounds=rnd, err99=round(float(np.percentile(e, 99)), 4), err_over=int((e > 0.04).sum()), samples=len(e),
               sheets=len(sheets), slit_area=round(st['slit_area'], 1), s=round(time.time() - t0, 1))
     os.makedirs(os.path.join(W, 'npz'), exist_ok=True)
+    json.dump(st, open(os.path.join(W, 'npz', cell + '.json'), 'w'))
     np.savez(os.path.join(W, 'npz', cell + '.npz'), **out)
     return st
 
@@ -456,6 +460,9 @@ def main(work, only=None, procs=9):
     if only:
         cells = [c for c in cells if c in only]
     t0, S = time.time(), []
+    if not only:     # a stopped run goes on where it was
+        cells = [c for c in cells if not os.path.exists(os.path.join(work, 'npz', c + '.json'))]
+        S = [json.load(open(os.path.join(work, 'npz', f))) for f in (os.listdir(os.path.join(work, 'npz')) if os.path.isdir(os.path.join(work, 'npz')) else []) if f.endswith('.json')]
     with Pool(min(procs, len(cells)), load, (work,)) as pool:
         for s in pool.imap_unordered(rebuild, cells):
             S.append(s)
