@@ -48,7 +48,7 @@ local BOXES = {
 }
 local LOOK = { JobYard = {
 	Render = { M.Plaster, "YgnRenderPainted" }, Concrete = { M.Concrete, "YgnConcreteBare" }, Ground = { M.Asphalt, "YgnAsphaltWorn" }, Lines = { M.SmoothPlastic, "CL_RoadPaintWorn" },
-	Steel = { M.Metal, "YgnSteelPainted" }, Wood = { M.WoodPlanks, "YgnWoodPainted" }, Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, GlassLit = { M.Neon, "" }, Things = { M.SmoothPlastic, "" },
+	Steel = { M.Metal, "YgnSteelPainted" }, Wood = { M.WoodPlanks, "YgnWoodPainted" }, Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, GlassLit = { M.SmoothPlastic, "", rgb(214, 222, 255) }, Things = { M.SmoothPlastic, "" },
 } }
 local function find(hold, name)
 	for _, d in hold:GetDescendants() do

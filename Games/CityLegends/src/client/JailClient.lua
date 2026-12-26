@@ -159,7 +159,7 @@ local function build()
 	top.CFrame = CFrame.new(JD.Lamp.Head)
 	-- soft at its sides and as wide as its circle; it is gone where it meets the ground, so there is no cut edge
 	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(0.8, 0.88), NumberSequenceKeypoint.new(1, 1) }))
-	r.lampRay.Texture, r.lampRay.TextureMode = "rbxassetid://100260158629046", Enum.TextureMode.Stretch -- (tools/jail_kit/ray_art.py)
+	r.lampRay.Texture, r.lampRay.TextureMode = "rbxassetid://127605629658602", Enum.TextureMode.Stretch -- (tools/jail_kit/ray_art.py)
 	r.lampRay.Width0, r.lampRay.Width1 = 2.4, JD.Lamp.Radius * 2.3
 	folder.Parent = workspace
 	rig = r

@@ -145,7 +145,7 @@ local LOOK = {
 		Render = PLASTER, Concrete = WEATHER, InWalls = PLASTER,
 		Paving = { M.Pavement, "YgnConcreteLaneSlab" }, Ground = { M.Asphalt, "YgnAsphaltWorn" }, YardGround = { M.Ground, "YgnDirtPacked" }, Lawn = { M.Grass, "", rgb(164, 169, 124) },
 		Lines = { M.SmoothPlastic, "CL_RoadPaintWorn" }, Roof = { M.Metal, "YgnSteelPainted" }, Steel = { M.Metal, "YgnSteelPainted" },
-		Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, GlassLit = { M.Neon, "" }, InGlassDark = { M.SmoothPlastic, "", WHITE, 0.1 }, Wire = { M.SmoothPlastic, "" }, Tanks = { M.SmoothPlastic, "", WHITE, 0.03 }, Things = { M.SmoothPlastic, "" },
+		Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, GlassLit = { M.SmoothPlastic, "", rgb(214, 222, 255) }, InGlassDark = { M.SmoothPlastic, "", WHITE, 0.1 }, Wire = { M.SmoothPlastic, "" }, Tanks = { M.SmoothPlastic, "", WHITE, 0.03 }, Things = { M.SmoothPlastic, "" },
 	},
 	StationInside = {
 		InInWalls = PLASTER, Ceiling = PLASTER, InConcrete = WEATHER, Lobby = { M.Granite, "YgnTerrazzoGrey" }, InFloor = { M.Concrete, "YgnConcreteBare" },
