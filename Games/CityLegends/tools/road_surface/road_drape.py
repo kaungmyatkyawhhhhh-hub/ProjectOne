@@ -186,12 +186,13 @@ def pack(work, cells, done):
                 T = z[k]
                 T = T[np.argsort(T[:, :, 0].mean(1) // 768 * 10 + T[:, :, 2].mean(1) // 768)] if len(T) > road_pack.MAX_TRIS else T
                 tris(k, cell, T, None, concrete_uv(T, cell) if k == 'RC' else None)
-        f = os.path.join(work, 'kp', cell + '.npz')     # kerbs and pavements (kerb_tidy.py)
-        if os.path.exists(f):
-            z = np.load(f)
-            for k in z.files:
-                T = z[k]
-                tris(k, cell, T[np.lexsort((T[:, :, 2].mean(1) // 256, T[:, :, 0].mean(1) // 768))])
+        for part in ('kp', 'mg'):                        # kerbs and pavements (kerb_tidy.py), medians (median_split.py)
+            f = os.path.join(work, part, cell + '.npz')
+            if os.path.exists(f):
+                z = np.load(f)
+                for k in z.files:
+                    T = z[k]
+                    tris(k, cell, T[np.lexsort((T[:, :, 2].mean(1) // 256, T[:, :, 0].mean(1) // 768))])
         for k, v in done.get(cell, {}).items():
             if k == 'W':
                 add('W', cell, v)
