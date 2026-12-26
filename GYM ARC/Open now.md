@@ -1,6 +1,6 @@
 # GYM ARC: open now
 
-One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clock)
+One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 16:20 PC clock)
 
 **Live: the content of v5059**, published by the owner 26 Dec, 08:31 UTC (Studio showed v5060). First minute in it, share 0 = off. **Big problem: about 15 frames a second on the owner's cheap phone** (owner, 26 Dec, very probably tested on v5026).
 
@@ -12,6 +12,12 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clo
 
 ## Then, in this order
 0. **Speed on cheap phones** (gym-arc-speed, has Studio): steady 30, a SPEED TEST button for the owner's phone. Before ads, the first minute at 50, and more looks.
+0b. **Three fixes in the same next version** (gym-arc-three-fixes, waits for Studio): take skins off in Items, no skating indoors (Config.Town still used the map from before 15 Dec), the North Star stand's body on the new V19 meshes.
+0c. **Menu look A** (owner, 26 Dec: "Use A", after "everything in game looks so childish now"): flat calm blue-grey cards, one gold title bar, condensed letters, real pictures, own character. gym-arc-older-look builds it for every window and the HUD behind one switch; own version, after the one with fixes and speed.
+0d. **"im getting overstimulated by these and getting annoyed"** (owner, 26 Dec, 14 live pictures): CALM is rule one for the new look (one main thing per window, one accent colour, no repeated icons). Bugs to gym-arc-three-fixes: broken NPC legs, NPCs inside each other, own body missing in Physique, empty pictures in Bag, rank numbers that contradict, red outline on the player. No new features until this is done.
+0e. **Auras without props** (owner, 26 Dec: "should just be auras"): only light and effects. gym-arc-older-look lists the 26 auras and draws one picture, now | without props; built after the owner's yes. North Star buyers keep dragon and star as their own show/hide.
+0f. Old Body Alter skins can't be taken off (the owner is gold under Gingerbread): first on gym-arc-three-fixes' list.
+0g. **Muscles** (owner, 26 Dec, live: "so ugly now, i think the muscles from october, november were better"): body v19 is open again. gym-arc-three-fixes makes one sheet from the game: October-November, early December, now. No body goes on more characters before the owner's pick.
 1. First look at the live game (errors, funnel).
 2. Better first view in the first minute: the child is small and upside down, so the smile looks like a frown, and the plates are the biggest thing. Then Ned's laugh and his defeat (plates and the card hide him). One picture for the owner first. Before the $1000 ads.
 3. Ads: $150 test, $50 a day, with new pictures on the page if the owner has said yes to some by then. Without ads too few new players come for a quick 50/50 answer.
@@ -22,4 +28,4 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clo
 - Old extra on arms and legs from growth 14 on goes with v5059. Counted 26 Dec: 3,940 players have a rank, 489 of them 10 or more; 62 are at 25 and lose nothing, so **427** lose up to 8 of 25 sizes once.
 
 ## Sessions
-- Working: gym-arc-speed. All other jobs of this round are finished; their notes are in the folders. New jobs get fresh sessions.
+- Working: gym-arc-speed, gym-arc-three-fixes, gym-arc-older-look. All other jobs of this round are finished; their notes are in the folders. New jobs get fresh sessions.
