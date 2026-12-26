@@ -28,7 +28,7 @@ R.services.ServerStorage = { FindFirstChild = function(_, n) return n == "GunKit
 ctx.playerCars = Instance.new("Folder")
 ctx.goals = { feature = function() end }
 local got, wanted, told = {}, {}, 0
-local function remote(name) remotes[name] = { FireClient = function(_, p, m) got[p] = got[p] or {} if type(m) == "table" then got[p][m.kind] = m got[p].n = (got[p].n or 0) + 1 end end, FireAllClients = function() end, OnServerEvent = R.signal() } end
+local function remote(name) remotes[name] = { FireClient = function(_, p, m) got[p] = got[p] or {} if type(m) == "table" and rawget(m, "kind") then got[p][m.kind] = m got[p].n = (got[p].n or 0) + 1 end end, FireAllClients = function() end, OnServerEvent = R.signal() } end
 for _, n in ipairs({ "RobPush", "GunPush", "GunFx", "TruckPush", "GunShot" }) do remote(n) end
 local Police = { onBusted = {}, getWanted = function(p) return wanted[p] or 0 end, setWanted = function(p, n) wanted[p] = n p:SetAttribute("Wanted", n) end,
 	mayRob = function(p) return p:GetAttribute("Officer") == nil and p:GetAttribute("Lockup") == nil end, robbed = function() told = told + 1 end }
@@ -50,8 +50,8 @@ local function walk(p, pos)
 	local root = { Position = pos }
 	local ch = p.Character
 	if ch then ch.root.Position = pos return ch end
-	ch = { root = root }
-	ch.hum = { Health = 100, EquipTool = function(_, t) t.Parent = nil t.p.Parent = ch end }
+	ch = { root = root, p = { _kids = {} } }
+	ch.hum = { Health = 100, EquipTool = function(_, t) t.Parent = ch end }
 	ch.FindFirstChildOfClass = function() return ch.hum end
 	ch.FindFirstChild = function() return root end
 	ch.PivotTo = function(_, cf) root.Position = cf.Position end
@@ -192,6 +192,7 @@ p.p.Character = false
 
 ---------------- the truck
 local Path = require("TruckPath")
+getmetatable(Vector3.new(0, 0, 0)).Lerp = function(p, q, k) return p + (q - p) * k end
 local function waitTruck() while not workspace:GetAttribute("TruckStart") do R.run(1) end end
 waitTruck()
 local function chase(list, seconds, firing) -- drives behind it, shoots, runs over the bags
