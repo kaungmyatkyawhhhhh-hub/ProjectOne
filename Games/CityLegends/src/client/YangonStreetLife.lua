@@ -101,8 +101,11 @@ local function loadChunks(): ({ string }, number, number)
 	end
 	-- extra chunks made by other tools, in the same format and origin (optional): the Myanmar Plaza mall's shoppers
 	-- (tools/yangon/city/mall_life.py, 2026-11-16)
-	for _, name in { "YangonStreetLifeMall", "YangonStreetLifeMeet" } do -- (2026-11-28) + the People's Square car meet's crowd and show cars
+	for _, name in { "YangonStreetLifeMall", "YangonStreetLifeMeet", "YangonStreetLifeCars" } do -- (2026-11-28) + the People's Square car meet's crowd and show cars
 		local m = Shared:FindFirstChild(name)
+		if name == "YangonStreetLifeCars" and not (Config.CarJobs and Config.CarJobs.On) then
+			m = nil -- (26 Dec 2026) the parked cars of the car jobs' street go with their switch
+		end
 		if m then
 			local ok3, s = pcall(require, m)
 			if ok3 and type(s) == "string" then
@@ -325,7 +328,9 @@ local candI: { number } = {}
 local candD: { [number]: number } = {}
 local wanted: { [number]: boolean } = {}
 
-local function carTick(cam: Vector3, cap: number)
+-- (26 Dec 2026, FPS) a street's cars all came and went in one frame, up to 270 pieces: a hitch of 45-75 ms in Studio while
+-- driving. Now a few a frame; true = there is more to do, go on in the next frame
+local function carTick(cam: Vector3, cap: number): boolean
 	local cfg = Config.YangonStreetLife
 	local keep2, fill2 = cfg.CarKeep * cfg.CarKeep, cfg.CarRadius * cfg.CarRadius
 	table.clear(candI)
@@ -361,24 +366,30 @@ local function carTick(cam: Vector3, cap: number)
 			wanted[i] = true
 		end
 	end
+	local gone, more = 0, false
 	for i in live do
 		if not wanted[i] then
+			if gone >= 2 then
+				more = true
+				break
+			end
 			releaseCar(i)
+			gone += 1
 		end
 	end
-	local builds = 0
+	local put, fresh = 0, built
 	for k = 1, math.min(cap, #candI) do
 		local i = candI[k]
 		if wanted[i] and not live[i] then
-			local fresh = built
-			if fillCar(i, cap) and built > fresh then
-				builds += 1
-				if builds >= cfg.CarBuildsPerTick then
-					break
-				end
+			if put >= 1 or built > fresh then -- (one a frame: a car is up to 88 pieces)
+				return true
+			end
+			if fillCar(i, cap) then
+				put += 1
 			end
 		end
 	end
+	return more
 end
 
 ---------------------------------------------------------------------
@@ -511,6 +522,7 @@ type Walker = {
 }
 
 local pedWant = 0 -- people wanted out now (pedTick)
+local pedTries, pedShare = 0, 0 -- tries left to put somebody new out, the share of them standing (pedFill)
 local figPool: { Figure } = {}
 local active: { Walker } = {}
 local spotBusy: { [number]: boolean } = {}
@@ -2288,6 +2300,27 @@ local function shadowWant(f: Figure, on: boolean)
 	end
 end
 
+-- (26 Dec 2026, FPS) one new person a frame; pedTick put up to 8 out at once
+local function pedFill(cam: Vector3)
+	local cfg = Config.YangonStreetLife
+	local n = #active
+	while pedTries > 0 and #active == n do
+		if n >= pedWant then
+			pedTries = 0
+			return
+		end
+		pedTries -= 1
+		if rng:NextNumber() < pedShare then
+			spawnStander(cam, cfg.PedMinGap, cfg.PedRadius)
+		else
+			spawnWalker(cam, cfg.PedMinGap, cfg.PedRadius)
+		end
+	end
+	for k = n + 1, #active do
+		shadowWant(active[k].fig, pedShadowOk and flat(active[k].pos, cam) < SHADOW_R)
+	end
+end
+
 local function pedTick(cam: Vector3, cap: number)
 	local cfg = Config.YangonStreetLife
 	local want = cap
@@ -2317,15 +2350,7 @@ local function pedTick(cam: Vector3, cap: number)
 			k += 1
 		end
 	end
-	local tries = 0
-	while #active < want and tries < 8 do
-		tries += 1
-		if rng:NextNumber() < share then
-			spawnStander(cam, cfg.PedMinGap, cfg.PedRadius)
-		else
-			spawnWalker(cam, cfg.PedMinGap, cfg.PedRadius)
-		end
-	end
+	pedTries, pedShare = 8, share
 	for _, w in active do
 		shadowWant(w.fig, pedShadowOk and flat(w.pos, cam) < SHADOW_R)
 	end
@@ -2555,9 +2580,11 @@ local function pedFrame(dt: number, cam: Vector3, look: Vector3)
 			local d = flat(w.pos, cam)
 			-- (27 Nov, owner: "the npcs from far away are laggy": 4 moves a second past 140 studs read as stutter; with
 			-- PedMax 20 a pose every frame near and 30 a second far is cheap)
-			local every = if d < 90 then 0 else 1 / 30
-			-- (2026-11-26, FPS) behind the camera and not right beside it: out of view, posed at the far rate
-			if d > 20 and (w.pos - cam):Dot(look) < 0 then
+			-- (26 Dec, FPS: on a phone a person 45 studs off is 30 pixels tall, past 90 it is 15)
+			local every = if pedShadowOk then (if d < 90 then 0 else 1 / 30) elseif d < 45 then 0 elseif d < 90 then 1 / 30 else 1 / 20
+			-- (2026-11-26, FPS) out of view and not right beside the camera: posed at the far rate (0.35: 70 degrees off the
+			-- middle, wider than any phone's picture)
+			if d > 20 and (w.pos - cam):Dot(look) < 0.35 * d then
 				every = 0.25
 			end
 			if w.acc >= every then
@@ -2662,14 +2689,14 @@ function YangonStreetLife.start(qualityScale: (() -> number)?)
 			end
 			carAcc += dt
 			if carAcc >= cfg.CarCheck then
-				carAcc = 0
-				carTick(cam, carCap)
+				carAcc = if carTick(cam, carCap) then cfg.CarCheck else 0
 			end
 			pedAcc += dt
 			if pedAcc >= cfg.PedCheck then
 				pedAcc = 0
 				pedTick(cam, pedCap)
 			end
+			pedFill(cam)
 			pedFrame(dt, cam, camCF.LookVector)
 		end)
 	end)
@@ -2680,6 +2707,21 @@ function YangonStreetLife.walkers(): { any }
 	return active
 end
 YangonStreetLife.pose = pose
+
+-- (26 Dec 2026, car jobs) an alarm at `from`: the people within `r` studs freeze, look at it, then run away from it along
+-- `along` (the street's direction); no clear way there = to the side, as from a car
+function YangonStreetLife.scare(from: Vector3, r: number, along: Vector3)
+	for _, w in active do
+		if w.path and flat(from, w.pos) < r and not (w.flee or w.act or w.bump or w.gone) then -- (no path: somebody who stands at his place)
+			local away = along * (if (w.pos - from):Dot(along) >= 0 then 1 else -1)
+			startFlee(w, { pos = from, width = 6 }, away, 0, 0)
+			local p = w.pos + away * rng:NextNumber(20, 34)
+			if w.flee and lineClear(w.pos, p) then
+				w.flee.p = p
+			end
+		end
+	end
+end
 
 -- (for a look in Studio: how many are out)
 function YangonStreetLife.stats(): { cars: number, built: number, people: number }

@@ -115,6 +115,9 @@ Config.Parking = {
 	MarinaTiers = { "High" },
 }
 
+-- (26 Dec 2026) car jobs: find, open and drive off the car from the message (server/CarJobs.lua; the numbers are in CarJobData)
+Config.CarJobs = { On = true }
+
 -- where players start (owner, 2026-10-23: "make block_3_2 near streetscape the players spawn"): a
 -- first car comes out on the street along this side of the block, and a player on foot with no car
 -- stands up on its sidewalk, by the streetscape

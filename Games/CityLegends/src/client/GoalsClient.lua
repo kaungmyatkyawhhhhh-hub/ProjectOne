@@ -236,7 +236,7 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 	for i, g in entries do
 		local col, r = (i - 1) % 2, (i - 1) // 2
 		local cell = new("Frame", { Name = "Goal" .. i, BackgroundTransparency = 1, Position = UDim2.new(col / 2, if col == 1 then -q(4, 2) else 0, 0, r * (h + gap)), Size = UDim2.new(0.5, -gap / 2 - q(8, 4), 0, h), Parent = list })
-		local isNext = not g.done and not nextOne
+		local isNext = not nextOne and (if items then not g.done else g.next == true) -- (path: the server knows which one)
 		if isNext then
 			nextOne = r
 		end

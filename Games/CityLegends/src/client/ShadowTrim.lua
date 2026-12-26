@@ -9,7 +9,10 @@ and player cars live in other folders and are never touched. Watches the map fol
 parts obey it too.
 (24 Dec) Roofs, ceilings and flyover decks are flat too, and without their shadow the noon sun shone through every
 roof (white floors in the bank and the gem hall): a flat part at least 12 studs both ways with 5 studs of open space
-under it keeps casting. Asked a few seconds after it streams in, when the floor under it is there. ]]
+under it keeps casting. Asked a few seconds after it streams in, when the floor under it is there.
+(26 Dec) In low-end mode there are no shadows at all, so nothing is asked there: it cost up to 90 rays and ~950 calls in
+one frame while driving. In normal mode 8 parts a frame are asked, not 30. ]]
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local ShadowTrim = {}
 
 local FOLDERS = { "Yangon1to1", "YgnKitNear", "YangonRoadside", "YangonMedians", "City" }
@@ -77,6 +80,9 @@ local function flat(p: BasePart): boolean
 end
 
 local function one(d: Instance)
+	if LowEnd.on then
+		return
+	end
 	if d:IsA("BasePart") and d.CastShadow and ShadowTrim.trims(d) then
 		if d.Transparency < 0.5 and flat(d) then
 			table.insert(asked, { part = d, at = os.clock() + ASK_AFTER })
@@ -86,9 +92,12 @@ local function one(d: Instance)
 	end
 end
 
--- the flat ones, 30 a frame
+-- the flat ones, 8 a frame
 local function answer()
-	for _ = 1, 30 do
+	if LowEnd.on or not asked[first] then
+		return
+	end
+	for _ = 1, 8 do
 		local q = asked[first]
 		if not q or os.clock() < q.at then
 			break
@@ -105,12 +114,7 @@ local function answer()
 end
 
 local watched: { [Instance]: boolean } = {}
-local function watch(f: Instance)
-	if watched[f] then
-		return
-	end
-	watched[f] = true
-	f.DescendantAdded:Connect(one)
+local function all(f: Instance)
 	task.spawn(function()
 		for i, d in f:GetDescendants() do
 			one(d)
@@ -120,9 +124,29 @@ local function watch(f: Instance)
 		end
 	end)
 end
+local function watch(f: Instance)
+	if watched[f] then
+		return
+	end
+	watched[f] = true
+	f.DescendantAdded:Connect(one)
+	if not LowEnd.on then
+		all(f)
+	end
+end
 
 function ShadowTrim.start()
 	game:GetService("RunService").Heartbeat:Connect(answer)
+	LowEnd.changed(function(on)
+		if on then
+			table.clear(asked)
+			first = 1
+		else
+			for f in watched do
+				all(f)
+			end
+		end
+	end)
 	for _, name in FOLDERS do
 		local f = workspace:FindFirstChild(name)
 		if f then

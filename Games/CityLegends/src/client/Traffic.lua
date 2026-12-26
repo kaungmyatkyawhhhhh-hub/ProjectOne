@@ -1650,6 +1650,15 @@ local npcObstacle: { [Npc]: Obstacle } = setmetatable({}, { __mode = "k" }) :: a
 local frameCount = 0
 local movedParts: { BasePart } = {}
 local movedCFrames: { CFrame } = {}
+-- (26 Dec 2026, FPS) the engine's move is the dearest part of the traffic, also for a car that stands at a red light: only a
+-- car whose place changed is moved
+local function moveCar(npc: any, cf: CFrame)
+	if npc.movedTo ~= cf then
+		npc.movedTo = cf
+		table.insert(movedParts, npc.root)
+		table.insert(movedCFrames, cf)
+	end
+end
 
 -- (owner, 2026-11-21: "the rare car sounds too") the nearest racers play their own car's engine set from the
 -- car (Audio.engine, 3D), revs from their speed through made-up gears; at most RACER_VOICES (1 on a low-end
@@ -1943,8 +1952,7 @@ function Traffic.update(dt: number)
 			bodyMotion(npc, npc.fwd, (npc.speed - v0) / math.max(dt, 1 / 240), dt)
 			npc.root.AssemblyLinearVelocity = npc.fwd * npc.speed * Traffic.timeK
 			local up = Vector3.new(0, npc.height / 2, 0)
-			table.insert(movedParts, npc.root)
-			table.insert(movedCFrames, CFrame.lookAt(npc.pos + up, npc.pos + up + npc.fwd))
+			moveCar(npc, CFrame.lookAt(npc.pos + up, npc.pos + up + npc.fwd))
 			continue
 		end
 		if not npc.racer and ((npc :: any).camDist or 0) > 380 then
@@ -1955,8 +1963,7 @@ function Traffic.update(dt: number)
 				local p = npc.pos + npc.fwd * (npc.speed * (npc :: any).bank)
 				if (p - camPos):Dot(camLook) > 0 then
 					local up = Vector3.new(0, npc.height / 2, 0)
-					table.insert(movedParts, npc.root)
-					table.insert(movedCFrames, CFrame.lookAt(p + up, p + up + npc.fwd))
+					moveCar(npc, CFrame.lookAt(p + up, p + up + npc.fwd))
 				end
 				continue
 			end
@@ -1993,8 +2000,7 @@ function Traffic.update(dt: number)
 				npc.nextSeg = raceNext(npc, u.seg)
 			end
 			local up = Vector3.new(0, npc.height / 2, 0)
-			table.insert(movedParts, npc.root)
-			table.insert(movedCFrames, CFrame.lookAt(npc.pos + up, npc.pos + up + npc.fwd))
+			moveCar(npc, CFrame.lookAt(npc.pos + up, npc.pos + up + npc.fwd))
 			continue
 		end
 		local seg = npc.seg
@@ -2354,11 +2360,11 @@ function Traffic.update(dt: number)
 		end
 		-- (2026-11-26, FPS: BulkMoveTo was over half of this function) a car behind the camera and not right
 		-- beside it is out of view: its transform goes every 3rd frame too, like a far one
-		local unseen = dist > 40 and (pos - camPos):Dot(camLook) < 0
+		-- (26 Dec: 0.25 = more than 75 degrees off the middle, wider than any phone's picture)
+		local unseen = dist > 40 and (pos - camPos):Dot(camLook) < 0.25 * dist
 		if not unseen or (frameCount + _idx) % 3 == 0 then
 			local up = Vector3.new(0, npc.height / 2, 0)
-			table.insert(movedParts, npc.root)
-			table.insert(movedCFrames, CFrame.lookAt(pos + up, pos + up + look))
+			moveCar(npc, CFrame.lookAt(pos + up, pos + up + look))
 		end
 	end
 

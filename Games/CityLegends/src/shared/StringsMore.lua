@@ -835,6 +835,21 @@ local T: { [string]: { any } } = {
 	["care.lowFuelKm"] = { "Low fuel: nearest station %.1f km", "ဆီနည်းနေ: အနီးဆုံး ဆီဆိုင် %.1f km" },
 	["care.lowFuelM"] = { "Low fuel: nearest station %d m", "ဆီနည်းနေ: အနီးဆုံး ဆီဆိုင် %d m" },
 	["care.lowFuelFt"] = { "Low fuel: nearest station %d ft", "ဆီနည်းနေ: အနီးဆုံး ဆီဆိုင် %d ft" },
+	-- (26 Dec) car jobs: client/CarJobsClient
+	["cj.pick"] = { "PICK A CAR JOB", "ကားအလုပ် ရွေးပါ", true },
+	["cj.find"] = { "Find it: %s", "ရှာပါ: %s", true },
+	["cj.drive"] = { "Drive it to the garage", "ကားဂိုဒေါင်ဆီ မောင်းပါ", true },
+	["cj.open"] = { "Open", "ဖွင့်ပါ", true },
+	["cj.now"] = { "NOW!", "အခု!", true },
+	["cj.wrong"] = { "Wrong plate: -%s s", "နံပါတ် မှားသည်: -%s စက္ကန့်", true },
+	["cj.paid"] = { "CAR DELIVERED", "ကား ပို့ပြီးပါပြီ", true },
+	["cj.car"] = { "The car", "ကားအတွက်", true },
+	["cj.quiet"] = { "No alarm", "အချက်ပေးသံ မမြည်", true },
+	["cj.passes"] = { "Close passes", "ကပ်ဖြတ်မှု", true },
+	["cj.hits"] = { "Hits", "တိုက်မိမှု", true },
+	["cj.bonus"] = { "Your bonuses", "သင့် အပိုငွေ", true },
+	["cj.late"] = { "Too late: the garage is closed", "နောက်ကျပြီ: ကားဂိုဒေါင် ပိတ်သွားပြီ", true },
+	["cj.off"] = { "The car job is off", "ကားအလုပ် ပျက်သွားပြီ", true },
 	-- (end of the 24 Dec words)
 }
 

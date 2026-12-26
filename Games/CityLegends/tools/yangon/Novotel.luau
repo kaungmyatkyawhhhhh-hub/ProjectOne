@@ -757,7 +757,7 @@ local function lobby(root: Instance)
 		box(l, "Pastry", a, a + 1.6, YL + 3.82, YL + 4.3, -117.6, -116.2, Color3.fromRGB(214, 160, 90), Enum.Material.SmoothPlastic, deco())
 	end
 	local menu = box(l, "DeliBoard", 262, 290, YL + 8, YL + 12, -113.25, -113.1, CHAR, Enum.Material.SmoothPlastic, deco())
-	text(menu, Enum.NormalId.Front, "GOURMET BAR", WHITE, 24, Enum.Font.GothamMedium, 0.3)
+	text(menu, Enum.NormalId.Front, "COFFEE & PASTRIES", WHITE, 24, Enum.Font.GothamMedium, 0.3)
 	for _, a in { 232, 296 } do
 		if not kitPiece(l, "SuitePlant", a, YL + 0.12, -116.5, 0, 1.4) then
 			cyl(l, "Planter", a, -116.5, YL + 0.12, YL + 3, 2.4, DARK, Enum.Material.SmoothPlastic)
@@ -1149,17 +1149,13 @@ local function poolDeck(root: Instance)
 	for _, la in { 337.2, 338.8 } do
 		cyl(d, "Ladder", la, -51.4, y1 - 2, y1 + 2.6, 0.22, Color3.fromRGB(214, 216, 220), Enum.Material.Metal, deco({ Reflectance = 0.2 }))
 	end
-	-- stools at the bar, bottles on the back shelf
+	-- stools at the bar, two shelves behind it
 	for b = -67, -47, 5 do
 		prop(d, "Stool", 242.4, y1, b, -1, 0, 1.15, { collide = false })
 	end
 	box(d, "BarShelf", 233.2, 234.4, y1 + 4.6, y1 + 4.8, -66, -48, TIMBER_D, Enum.Material.Wood, deco())
 	box(d, "BarShelf", 233.2, 234.4, y1 + 6.4, y1 + 6.6, -66, -48, TIMBER_D, Enum.Material.Wood, deco())
-	for k = 0, 17 do
-		local hue = ({ Color3.fromRGB(40, 110, 60), Color3.fromRGB(150, 90, 30), Color3.fromRGB(210, 210, 220), Color3.fromRGB(120, 30, 40), Color3.fromRGB(40, 70, 130) })[k % 5 + 1]
-		local yy = y1 + (if k % 2 == 0 then 4.8 else 6.6)
-		cyl(d, "Bottle", 233.8, -65.4 + k * 1, yy, yy + 1 + (k % 3) * 0.15, 0.36, hue, Enum.Material.Glass, deco({ Transparency = 0.15 }))
-	end
+	-- what stands on them, on the counter, and no bottles (owner, 26 Dec 2026): tools/yangon/HotelJuice.luau
 	box(d, "BarCounterTop", 238.6, 241.6, y1 + 3.6, y1 + 3.8, -70.4, -43.6, TIMBER, Enum.Material.Wood, deco({ MaterialVariant = OAK }))
 	-- the pool bar pavilion at the west end (white, gold lattice screen)
 	box(d, "BarBack", 232, 233, y1, y1 + 9, -74, -40, WHITE, Enum.Material.SmoothPlastic)
@@ -1172,7 +1168,7 @@ local function poolDeck(root: Instance)
 	-- the walk from the lift over the front block's roof to the deck
 	box(d, "RoofWalk", 226, 240, Y6, Y6 + 0.15, -126, -112, DECK, Enum.Material.WoodPlanks, deco({ CanCollide = true, CanQuery = true }))
 	local sg = box(d, "PoolSign", 232.2, 232.4, y1 + 10, y1 + 12.4, -68, -46, WHITE, Enum.Material.SmoothPlastic, deco())
-	text(sg, Enum.NormalId.Right, "POOL BAR", BLUE, 24, Enum.Font.GothamMedium, 0.3)
+	text(sg, Enum.NormalId.Right, "JUICE & COFFEE", BLUE, 24, Enum.Font.GothamMedium, 0.3)
 end
 
 ---------------------------------------------------------------- the court (tennis + basketball lines, as on the photo)

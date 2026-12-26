@@ -6,7 +6,11 @@ In a Play (a test save store; take the Studio turn first), two short calls with 
 	opts: places (default all four), phone (true = low-end mode, false = normal), tests ({} = only the plain numbers, a list of
 	numbers = those tests, "all"), tag (a word for the first line), hour (22). About 8 s a place + 4.5 s a test: split long lists.
 Pictures: .stay("Start", { 16, 17 }) holds the camera there with those costs switched off; .stay("Start") = with everything;
-.leave() puts it all back. One thing at a time is off for about 2 s, measured against the frames before and after it.
+.leave() puts it all back.
+Driving: .drive({ phone = true }) flies the camera down the street at 100 mph for 18 s and lists every slow frame with what came
+into the world in it; .hiccup({ phone = true }) does the same, stops at the first slow frame and says what the engine did in it.
+Both: from (studs down the street, 0), sec, ms (what counts as slow, 40). New bodies are only made once: compare fresh Plays.
+One thing at a time is off for about 2 s, measured against the frames before and after it.
 A PC hides what a phone feels: on a phone draw calls and triangles count, not this PC's milliseconds. ]]
 local WhatIf = {}
 
@@ -160,6 +164,117 @@ function WhatIf.stay(place, off, o)
 	free()
 	undo = run(place, nil, nil, off or {})
 	return "holding " .. place
+end
+
+-- the camera down the start street at 100 mph; each frame's length goes to `each`, which returns true to stop
+local DIR = Vector3.new(0.121, 0, -0.993)
+local function fly(o, each)
+	local RS, cam = game:GetService("RunService"), workspace.CurrentCamera
+	local from = SPOT_AT.Start + DIR * (o.from or 0)
+	WhatIf.leave()
+	goTo("Start", o)
+	local move = game.ReplicatedStorage._WhatIfMove
+	move:InvokeServer(from)
+	local t0, flying = os.clock(), false
+	local pos = from
+	local c = RS.PreRender:Connect(function()
+		if flying then pos = from + DIR * 128 * (os.clock() - t0) end
+		cam.CFrame = CFrame.lookAt(pos, pos + DIR) cam.FieldOfView = 70
+	end)
+	task.wait(o.wait or 8) -- (the place loads)
+	local who, going = {}, true
+	local c2 = workspace.DescendantAdded:Connect(function(d)
+		local x = d
+		while x.Parent and x.Parent ~= workspace do x = x.Parent end
+		who[x.Name] = (who[x.Name] or 0) + 1
+	end)
+	task.spawn(function() while going do move:InvokeServer(pos) task.wait(0.2) end end)
+	t0, flying = os.clock(), true
+	local last = t0
+	while os.clock() - t0 < (o.sec or 18) do
+		RS.Heartbeat:Wait()
+		local now = os.clock()
+		if each((now - last) * 1000, now - t0, who) then break end
+		last = os.clock()
+		table.clear(who)
+	end
+	going = false
+	c:Disconnect() c2:Disconnect()
+end
+local function list(who)
+	local l = {}
+	for k, v in who do if v > 5 then table.insert(l, k .. " " .. v) end end
+	return if #l > 0 then table.concat(l, ", ") else "nothing new"
+end
+
+function WhatIf.drive(o)
+	local times, slow, sum = {}, {}, 0
+	fly(o, function(ms, t, who)
+		table.insert(times, ms)
+		sum += ms
+		if ms > (o.ms or 40) then table.insert(slow, string.format("%.1f s: %d ms (%s)", t, ms, list(who))) end
+		return false
+	end)
+	table.sort(times)
+	local n = #times
+	return string.format("%s, %s, 100 mph: %d frames, average %.1f ms, half under %.1f, 1 in 20 over %.1f, 1 in 100 over %.1f, worst %d; slow frames %d\n%s",
+		o.tag or "now", if o.phone then "phone" else "normal", n, sum / n, times[n // 2], times[math.floor(n * 0.95)], times[math.floor(n * 0.99)], times[n], #slow, table.concat(slow, "\n"))
+end
+
+function WhatIf.hiccup(o)
+	local LibMP = require("@rbx/LibMP")
+	LibMP.Control:SetFrameLimit(60)
+	LibMP.Control:EnableProfiler(true)
+	LibMP.Control:EnableCapture(true)
+	local buf, head = nil, "no slow frame"
+	fly(o, function(ms, t, who)
+		if t > 2 and ms > (o.ms or 40) then
+			head = string.format("%.1f s: %d ms (%s)", t, ms, list(who))
+			buf = LibMP.Control:CaptureToBufferSync()
+			return true
+		end
+		return false
+	end)
+	LibMP.Control:EnableCapture(false)
+	if not buf then return head end
+	local session = LibMP.Session.OpenFromBuffer(buf)
+	local cpu = session:FetchGlobalDesc().TickToMsCpu
+	local best, bf = 0, nil
+	for f = session:GetFrameIdMin(), session:GetFrameIdMax() do
+		local d = session:FetchFrameDesc(f)
+		local ms = if d then (d.TickEndCpu - d.TickStartCpu) * cpu else 0
+		if ms > best then best, bf = ms, f end
+	end
+	if not bf then return head .. ": no frames in the recording" end
+	local iter = session:CreateLogIterator()
+	iter:Configure({ SkipEvents = true, EmitThreadFrameEnd = true })
+	local st = iter:GetState()
+	iter:RewindTo(bf, bf)
+	local sums, count, n = {}, {}, 0
+	while iter:Step() do
+		n += 1
+		if n > 120000 then break end
+		if not st:IsThreadFrameEnd() and st:IsExit() and not st:IsGpuThread() and not st:ThreadStackIsUnderflowed() and not st:ThreadStackWasOverflowed() then
+			local el = iter:GetCurrentThreadStackElement(st:ThreadStackDepth())
+			if el then
+				local k = st:ThreadId() * 100000 + st:TimerId()
+				sums[k] = (sums[k] or 0) + (st:Timestamp() - el:EnterTimestamp()) * cpu
+				count[k] = (count[k] or 0) + 1
+			end
+		end
+	end
+	local l = {}
+	for k, v in sums do
+		local name = session:FetchTimerDesc(k % 100000).TimerName
+		if v > 2 and name ~= "Sleep" and not name:find("^Thread %(") and not name:find("^TS::") then
+			table.insert(l, { v, string.format("[%s] %s %.0f ms (%d)", session:FetchThreadDesc(k // 100000).ThreadName, name, v, count[k]) })
+		end
+	end
+	table.sort(l, function(x, y) return x[1] > y[1] end)
+	local out = {}
+	for i = 1, math.min(30, #l) do out[i] = l[i][2] end
+	iter:Dispose() session:Dispose()
+	return string.format("%s; in the recording %.0f ms:\n%s", head, best, table.concat(out, ", "))
 end
 
 function WhatIf.leave()

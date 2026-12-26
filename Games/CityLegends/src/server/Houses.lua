@@ -1207,7 +1207,7 @@ local function homeBlocked(player: Player): string?
 	if player:GetAttribute("Loot") then
 		return "Not while you carry the loot"
 	end
-	if Activities.isBusy(player) then
+	if Activities.isBusy(player) or (ctx and ctx.onCarJob and ctx.onCarJob(player)) then
 		return "Finish your race or job first"
 	end
 	local left = Config.Menu.FastTravelCooldown - (os.clock() - (lastHome[player] or -1e9))

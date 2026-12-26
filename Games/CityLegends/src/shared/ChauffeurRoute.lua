@@ -61,10 +61,6 @@ type Graph = {
 }
 local cached: Graph? = nil
 
-local function midpoint(seg: Segment): Vector3
-	return CityLayout.sample(seg, seg.length / 2)
-end
-
 local building = false
 local function graph(): Graph
 	if cached then
@@ -99,11 +95,15 @@ local function graph(): Graph
 		end
 	end
 	-- parallel lanes: same road and direction, a lane apart, side by side, about the same length
-	local buckets: { [string]: { Segment } } = {}
+	local buckets: { [number]: { Segment } } = {}
 	local CELL = 60
 	local function key(p: Vector3): (number, number)
 		return math.floor(p.X / CELL), math.floor(p.Z / CELL)
 	end
+	-- (26 Dec, FPS) each lane's middle is worked out once (it was up to nine times), and a player's screen gives this 5 ms
+	-- a frame: 30 ms a frame held a phone under 30 FPS for its first seconds in the game
+	local mids: { [Segment]: Vector3 }, dirs: { [Segment]: Vector3 } = {}, {}
+	local SLICE = if game:GetService("RunService"):IsServer() then 0.03 else 0.005
 	-- (2026-11-18: with the P1-P3 1:1 lanes this ran past the script timeout inside Chauffeur.init's task.spawn,
 	-- which killed the server's Main before players spawned: yield now and then)
 	local n = 0
@@ -111,13 +111,15 @@ local function graph(): Graph
 	local t0 = os.clock()
 	for _, seg in all do
 		n += 1
-		if os.clock() - t0 > 0.03 then
+		if os.clock() - t0 > SLICE then
 			task.wait()
 			t0 = os.clock()
 		end
 		if seg.kind ~= "turn" then
-			local bx, bz = key(midpoint(seg))
-			local k = bx .. "," .. bz
+			local m, dir = CityLayout.sample(seg, seg.length / 2)
+			mids[seg], dirs[seg] = m, dir
+			local bx, bz = key(m)
+			local k = bx * 65536 + bz
 			local list = buckets[k]
 			if not list then
 				list = {}
@@ -129,25 +131,26 @@ local function graph(): Graph
 	local beside: { [Segment]: { Segment } } = {}
 	for _, seg in all do
 		n += 1
-		if os.clock() - t0 > 0.03 then
+		if os.clock() - t0 > SLICE then
 			task.wait()
 			t0 = os.clock()
 		end
 		if seg.kind == "turn" then
 			continue
 		end
-		local m, dir = CityLayout.sample(seg, seg.length / 2)
+		local m, dir = mids[seg], dirs[seg]
+		local apart = Config.laneWidth(m) * 1.6
 		local bx, bz = key(m)
 		local found = {}
 		for dx = -1, 1 do
 			for dz = -1, 1 do
-				local list = buckets[(bx + dx) .. "," .. (bz + dz)]
+				local list = buckets[(bx + dx) * 65536 + bz + dz]
 				if list then
 					for _, other in list do
 						if other ~= seg and other.dir == seg.dir and math.abs(other.lane - seg.lane) == 1 then
-							local om, odir = CityLayout.sample(other, other.length / 2)
+							local om, odir = mids[other], dirs[other]
 							local ratio = other.length / seg.length
-							if (om - m).Magnitude < Config.laneWidth(m) * 1.6 and odir:Dot(dir) > 0.97 and ratio > 0.8 and ratio < 1.25 then
+							if (om - m).Magnitude < apart and odir:Dot(dir) > 0.97 and ratio > 0.8 and ratio < 1.25 then
 								table.insert(found, other)
 							end
 						end

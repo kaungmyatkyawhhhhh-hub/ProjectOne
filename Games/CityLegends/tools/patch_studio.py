@@ -24,6 +24,7 @@ out = ['''local SES = game:GetService("ScriptEditorService")
 assert(not game.ServerStorage:FindFirstChild("_CityKeep"), "a one-button check is going")
 local function ck(s) local h = 0 for i = 1, #s do h = (h * 31 + string.byte(s, i)) % 2147483647 end return h end
 local res = {}
+local DRY = false -- (true = only look whether it fits and compiles)
 local function go(s, wasLen, wasCk, nowLen, nowCk, list)
 	local t = string.gsub(s.Source, "\\r\\n", "\\n")
 	if #t == nowLen and ck(t) == nowCk then table.insert(res, s.Name .. " already new") return end
@@ -32,6 +33,9 @@ local function go(s, wasLen, wasCk, nowLen, nowCk, list)
 		t = string.sub(t, 1, e[1] - 1) .. e[3] .. string.sub(t, e[1] + e[2])
 	end
 	assert(#t == nowLen and ck(t) == nowCk, s.Name .. " wrong result")
+	local fn, err = loadstring(t)
+	if not fn then table.insert(res, s.Name .. " DOES NOT COMPILE, left alone: " .. tostring(err)) return end
+	if DRY then table.insert(res, s.Name .. " would be ok") return end
 	SES:UpdateSourceAsync(s, function() return t end)
 	local n = string.gsub(s.Source, "\\r\\n", "\\n")
 	table.insert(res, s.Name .. (if ck(n) == nowCk then " ok " else " BAD ") .. #n)

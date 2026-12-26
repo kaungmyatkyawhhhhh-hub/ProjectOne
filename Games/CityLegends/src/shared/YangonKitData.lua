@@ -843,9 +843,12 @@ end
 local Job = {}
 Job.__index = Job
 
-function KD.job(s: string, i: number, j: number, meta, T, parent: Instance)
+-- (26 Dec 2026, FPS) `half`: "main" = everything but the window frames and bars (kind KGR), "fine" = only those, nil = all.
+-- A frame is a mesh and a draw call of its own per wall panel, and past ~450 studs its bars are under a tenth of a pixel
+KD.FINE_KIND = "KGR"
+function KD.job(s: string, i: number, j: number, meta, T, parent: Instance, half: string?)
 	return setmetatable({ s = s, pos = 1, x0 = i * meta.tile, z0 = j * meta.tile, meta = meta, T = T, parent = parent,
-		parts = 0, missing = 0, batch = {} }, Job)
+		parts = 0, missing = 0, batch = {}, half = half }, Job)
 end
 
 -- builds up to `budget` parts; true when the tile is done. `untilClock` (os.clock(), optional): a compact tile's layout
@@ -893,7 +896,9 @@ function Job:step(budget: number, untilClock: number?): boolean
 			self.pos = n + 1
 			break
 		end
-		if t == 76 or t == 75 then -- "L" / "K": cables
+		if self.half == "fine" and (t == 76 or t == 75 or t == 84 or t == 66) then
+			-- (cables, plates and boxes are in the main half)
+		elseif t == 76 or t == 75 then -- "L" / "K": cables
 			if not self.anchor then
 				local a = Instance.new("Part")
 				a.Name = "Wires"
@@ -1024,6 +1029,9 @@ function Job:step(budget: number, untilClock: number?): boolean
 				end
 				local cf = CFrame.new(x, y, z) * CFrame.Angles(0, yaw, 0)
 				for _, tp in ipairs(pieces) do -- (ipairs: a piece with several shapes also carries "alts")
+					if self.half and (tp.kind == KD.FINE_KIND) ~= (self.half == "fine") then
+						continue
+					end
 					local q = tp.part:Clone()
 					q.Size = Vector3.new(tp.size.X * sx, tp.size.Y * sy, tp.size.Z * sz)
 					q.CFrame = cf * CFrame.new(tp.c.X * sx, tp.c.Y * sy, tp.c.Z * sz) * (tp.r or CFrame.identity)

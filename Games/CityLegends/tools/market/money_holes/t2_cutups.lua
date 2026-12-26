@@ -4,6 +4,7 @@ PlayerData = plainData()
 Config, CarStats = C, require("CarStats")
 Store = { earnMult = function(p) return (p:GetAttribute("Cash2x") and 2 or 1) * (p:GetAttribute("Premium") and C.PremiumBonus or 1) * (p:GetAttribute("Vip") and C.VipCutBonus or 1) end }
 Goals, Brands = { note = function() end }, { add = function() end }
+FirstDrive, CarJobs = { running = function() return false end }, { pass = function() end } -- (neither is on here)
 grantXp = ctx.grantXp
 CutUp, Earned = { OnServerEvent = R.signal() }, { FireClient = function() end }
 local sessions = {}

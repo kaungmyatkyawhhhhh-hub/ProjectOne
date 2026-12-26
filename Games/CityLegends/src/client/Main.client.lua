@@ -691,6 +691,9 @@ startStep("Police", Police.init)
 startStep("Crime", function()
 	require(script.Parent:WaitForChild("CrimeClient")).init() -- (24 Dec) the lockup, ATMs, robbery calls
 end)
+startStep("CarJobs", function()
+	require(script.Parent:WaitForChild("CarJobsClient")).init() -- (26 Dec) the car jobs' message, parked cars, lock and pay card
+end)
 startStep("Bank", BankClient.init)
 startStep("Activities", Activities.init)
 startStep("Pedestrians", function()

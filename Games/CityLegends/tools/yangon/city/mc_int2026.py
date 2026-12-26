@@ -1298,9 +1298,7 @@ def lobby(base, fs):
     coll(bc, by, 0.0, bl + 0.8, 2.8, 3.5)
     box("WNG", bc, by + 5.6, 0.06, bl - 4, 1.8, 2.9, faces=SIDES)          # the back counter
     coll(bc, by + 5.6, 0.0, bl - 4, 1.8, 3.0)
-    for k in range(14):
-        x = bx0 + 3.2 + k * 1.25
-        M._cyl(("GLC", "PR5", "LZB", "GRL", "GLF")[k % 5], x, by + 5.5, 2.96, 3.9 + 0.2 * (k % 3), 0.17, 6)
+    # no bottles (owner, 26 Dec 2026: juice and coffee): tools/yangon/HotelJuice.luau sets a coffee machine and juice here
     for x, w in ((-52.5, 1.6), (-57.5, 2.2), (-68.0, 1.4)):
         box("SPS", x, by + 0.3, 3.52, w, 1.0, 1.2, faces=SIDES)
     for k in range(6):

@@ -42,6 +42,10 @@ local dirty: { [Player]: boolean } = {}
 local features: { [string]: boolean } = {}
 -- (2026-11-04: "ramps": a jump only counts off a ramp, and Monaco has none yet; Goals.init)
 local NEEDS = { pvp = "pvp", pvpwins = "pvp", jumps = "ramps" }
+-- (26 Dec, owner: "we have to make the game playable even with 1 player") goals that need somebody else: they stay in the
+-- list and pay when they happen, but are never the next goal and never a daily task. Alone, "Race against another player"
+-- stood on the driving screen for good after level 5
+local OTHERS = { pvp = true, pvpwins = true, escapes = true }
 
 local TASK_BY_ID: { [string]: any } = {}
 for _, t in G.Tasks do
@@ -145,7 +149,7 @@ local function tasks(player: Player, g: Data): { TaskState }
 	if g.Tasks.Date ~= date then
 		local pool = {}
 		for _, t in G.Tasks do
-			if available(t.stat) then
+			if available(t.stat) and not OTHERS[t.stat] then
 				table.insert(pool, t.id)
 			end
 		end
@@ -386,10 +390,11 @@ function Goals.state(player: Player): { [string]: any }?
 				doneCount += 1
 			end
 			local need = needOf(goal)
-			local entry = { text = goal.text, need = need, have = math.min(need, value(profile, g, goal.stat)), cash = goal.cash, done = done }
+			local entry: any = { text = goal.text, need = need, have = math.min(need, value(profile, g, goal.stat)), cash = goal.cash, done = done }
 			table.insert(path, entry)
-			if not done and not nextGoal then
+			if not done and not nextGoal and not OTHERS[goal.stat] then
 				nextGoal = entry
+				entry.next = true
 			end
 		end
 	end

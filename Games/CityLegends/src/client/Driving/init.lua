@@ -3184,27 +3184,17 @@ function Driving.init()
 			UI.setCombo(0)
 			return
 		end
-		local amount = tonumber(info.amount) or 0
+		-- (26 Dec, owner) no words on the screen for a pass: the money counts up, the sound says the rest
 		local combo = tonumber(info.combo) or 1
-		local text = tostring(info.label or "CUT UP")
-		if combo > 1 then
-			text ..= "  x" .. combo
-		end
-		local color = Config.Theme.Accent
-		if text:find("THREAD") then
-			color = Config.Theme.Accent2
-		elseif text:find("ONCOMING") then
-			color = Config.Theme.Warning
-		end
-		if not (Driving.onPaid and Driving.onPaid(info)) then -- (25 Dec: client/Guide shows the big one its own way)
-			UI.popup(text, amount, color, 0)
+		if Driving.onPaid then
+			Driving.onPaid(info) -- (25 Dec: client/Guide shows the first drive's big one its own way)
 		end
 		UI.setCombo(combo)
 		local s = state
 		if s then
 			s.shake = math.max(s.shake, 0.15)
 		end
-		Audio.cutUp(combo, text)
+		Audio.cutUp(combo, tostring(info.label))
 	end)
 end
 

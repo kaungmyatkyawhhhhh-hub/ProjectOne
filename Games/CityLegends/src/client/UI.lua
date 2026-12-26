@@ -189,9 +189,7 @@ local gui: ScreenGui
 local hud: Frame
 local overlay: Frame
 local cashLabel: TextLabel
-local comboFrame: Frame
 local comboLabel: TextLabel
-local comboBar: Frame
 local popupHolder: Frame
 local toast: TextLabel
 local levelLabel: TextLabel
@@ -1043,6 +1041,11 @@ local function buildWallet()
 	cashLabel = Pack.text("$0", if touch then 24 else 50, if touch then 5.5 else 10, auto)
 	cashLabel.TextColor3 = Pack.MONEY
 	cashLabel.Parent = cash
+	-- (26 Dec, owner: "the text pop ups like CUT UP and CLOSE are annoying and ruins the player experience") passing cars
+	-- closely shows no words any more: the money counts up, and from the second pass on a small number stands beside it
+	comboLabel = Pack.text("", if touch then 16 else 30, if touch then 4.5 else 7, { Name = "Combo", LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), Visible = false })
+	comboLabel.TextColor3 = Pack.GOLD
+	comboLabel.Parent = cash
 	local lvl = row("Level", if touch then 36 else 72, if touch then 18 else 32, if touch then 6 else 12)
 	levelLabel = Pack.text("Level 1", if touch then 14 else 26, if touch then 4.5 else 7, auto)
 	levelLabel.Parent = lvl
@@ -1497,21 +1500,7 @@ function UI.init()
 	buildSideButtons()
 	buildDailyCard()
 
-	-- combo (top middle, under the guide's line): white words and the time left as a bar
 	local touch = UI.isTouch
-	comboFrame = Pack.scaled({
-		Name = "Combo",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, if touch then 56 else 96),
-		Size = if touch then UDim2.fromOffset(220, 48) else UDim2.fromOffset(420, 90),
-		Visible = false,
-		Parent = hud,
-	})
-	comboLabel = Pack.text("x1 COMBO", if touch then 26 else 48, if touch then 6 else 10, { Size = UDim2.new(1, 0, 0.75, 0), Parent = comboFrame })
-	local comboBack
-	comboBack, comboBar = Pack.bar({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(0.6, 0, 0, if touch then 6 else 11), Parent = comboFrame })
-	comboBack.Name = "Left"
-
 	popupHolder = new("Frame", { Name = "Popups", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(500, 200), Parent = hud })
 	if not touch then
 		new("UIScale", { Scale = 1.35, Parent = popupHolder })
@@ -2813,45 +2802,29 @@ function UI.setDaily(readyIn: number)
 	refreshDaily(true)
 end
 
-local comboExpire = 0
+local comboRun = 0
 function UI.setCombo(combo: number)
-	if combo <= 0 then
-		comboFrame.Visible = false
-		comboExpire = 0
-		return
+	comboRun += 1
+	local run = comboRun
+	comboLabel.Visible = combo > 1
+	if combo > 1 then
+		comboLabel.Text = "x" .. combo
+		task.delay(Config.Economy.ComboWindow, function()
+			if comboRun == run then
+				comboLabel.Visible = false
+			end
+		end)
 	end
-	comboFrame.Visible = true
-	comboLabel.Text = "x" .. combo .. " COMBO"
-	comboExpire = os.clock() + Config.Economy.ComboWindow
-	local size = Pack.textSize(if UI.isTouch then 26 else 48)
-	comboLabel.TextSize = math.floor(size * 1.25)
-	tween(comboLabel, 0.25, { TextSize = size }, Enum.EasingStyle.Back)
 end
 
-Frame.Connect(function()
-	if comboFrame and comboFrame.Visible then
-		local left = comboExpire - os.clock()
-		if left <= 0 then
-			comboFrame.Visible = false
-		else
-			local share = math.ceil(left / Config.Economy.ComboWindow * 150) / 150 -- (steps of a pixel)
-			if comboBar.Size.X.Scale ~= share then
-				comboBar.Size = UDim2.fromScale(share, 1)
-			end
-		end
-	end
-end)
-
 -- (2026-11-06) several at once (a race, a level, a goal) landed on top of each other: now they wait their turn
--- (25 Dec) two kinds. News (pay, a level, goals) stands in a line: the pay first, then the level, then the goals, the same
--- words added up into one, each up long enough to read and gone before the next. A cut-up shows at once, lower down, in
--- the last one's place: it must keep up with the driving
+-- (25 Dec) news (pay, a level, goals) stands in a line: the pay first, then the level, then the goals, the same
+-- words added up into one, each up long enough to read and gone before the next
 local POPUP_STAY, POPUP_GAP = 1.4, 1.6
 type News = { text: string, amount: number, color: Color3, rank: number, level: number?, note: string? } -- (note: what it was for, the line on top while it shows)
 local news: { News } = {} -- those that still wait
 local newsUp = false
-local cutUp: Frame? = nil
-local showPopup: (string, number, Color3, boolean?) -> ()
+local showPopup: (string, number, Color3) -> ()
 local showLevel: (number, number) -> ()
 
 local function addNews(n: News)
@@ -2904,28 +2877,18 @@ local function addNews(n: News)
 	end)
 end
 
--- rank: 0 = a cut-up (at once), nothing = news, 3 = news that lets the rest go first (goals)
+-- rank: nothing = news, 3 = news that lets the rest go first (goals)
 function UI.popup(text: string, amount: number, color: Color3, rank: number?, note: string?)
-	if rank == 0 then
-		showPopup(text, amount, color, true)
-	else
-		addNews({ text = text, amount = amount, color = color, rank = rank or 1, note = note })
-	end
+	addNews({ text = text, amount = amount, color = color, rank = rank or 1, note = note })
 end
 
 function UI.levelUp(level: number, reward: number)
 	addNews({ text = "", amount = reward, color = Pack.MONEY, rank = 2, level = level })
 end
 
-showPopup = function(text: string, amount: number, color: Color3, quick: boolean?)
-	local holder: Frame = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if quick then 0.95 else 0.62), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
-	local stay = if quick then 0.9 else POPUP_STAY
-	if quick then
-		if cutUp then
-			cutUp:Destroy()
-		end
-		cutUp = holder
-	end
+showPopup = function(text: string, amount: number, color: Color3)
+	local holder: Frame = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
+	local stay = POPUP_STAY
 	local main = label({ Text = text, TextSize = 34, Font = Enum.Font.GothamBlack, TextColor3 = color, Size = UDim2.new(1, 0, 0, 40), Parent = holder })
 	local edge = new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 3 else 4, Parent = main })
 	local money = label({ Text = if amount > 0 then "+" .. formatCash(amount) else "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 28), Parent = holder })
@@ -2941,7 +2904,7 @@ showPopup = function(text: string, amount: number, color: Color3, quick: boolean
 	local moneyEdge = new("UIStroke", { Color = Pack.INK, Thickness = 3, Parent = money })
 	main.TextSize = 50
 	tween(main, 0.25, { TextSize = 34 }, Enum.EasingStyle.Back)
-	tween(holder, stay + 0.7, { Position = UDim2.fromScale(0.5, if quick then 0.87 else 0.52) }, Enum.EasingStyle.Quad) -- (it stops under the COMBO line)
+	tween(holder, stay + 0.7, { Position = UDim2.fromScale(0.5, 0.52) }, Enum.EasingStyle.Quad)
 	task.delay(stay, function()
 		for _, t in { main, money } do
 			tween(t, 0.3, { TextTransparency = 1 })

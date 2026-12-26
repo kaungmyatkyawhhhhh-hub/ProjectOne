@@ -777,7 +777,7 @@ TestDrive.OnServerInvoke = function(player: Player, carId: any)
 	-- elsewhere beside you (where your car is, in front of you on foot, else the nearest road);
 	-- at the end your own car comes back there (testHome)
 	local atDealer = Dealership.near(player, ctx.getCar)
-	if not atDealer and ctx.isBusy and ctx.isBusy(player) then
+	if not atDealer and ctx.isBusy and ctx.isBusy(player) or ctx.onCarJob and ctx.onCarJob(player) then
 		return { ok = false, message = "Finish your race or job first" }
 	end
 	local done = tested[player] or {}
@@ -813,7 +813,10 @@ ctx.despawn = despawn
 ctx.isRacing = Activities.isRacing
 local Trailers = require(script.Parent:WaitForChild("Trailers"))
 ctx.isTowing = Trailers.isTowing
-ctx.isBusy = Activities.isBusy
+-- (26 Dec 2026) car jobs: find, open and drive off the car from the message (Config.CarJobs)
+local CarJobs = require(script.Parent:WaitForChild("CarJobs"))
+ctx.isBusy = Activities.isBusy -- (Jobs pays deliverers by it: a car job is no delivery)
+ctx.onCarJob = CarJobs.busy -- (no fast travel, trip home or test drive meanwhile)
 guard("Trailers", function() Trailers.init(ctx) end)
 -- (2026-11-18) jobs with ranks and paychecks (the Job Center); Activities' delivery reports to it
 local Jobs = require(script.Parent:WaitForChild("Jobs"))
@@ -825,6 +828,7 @@ ctx.care = Care
 guard("Care", function() Care.init(ctx) end)
 guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(ctx, Police, Towers) end)
 guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
+guard("CarJobs", function() CarJobs.init(ctx, Police) end)
 guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket")).init(ctx) end) -- (24 Dec) the dealer's Night Market: 4 things, new every 3 hours
 guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up
 task.defer(function() guard("VenueLooks", function() require(script.Parent:WaitForChild("VenueLooks")).apply() end) end) -- (2026-11-21) real places' colours on the venues beside them
@@ -1041,7 +1045,7 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	if player:GetAttribute("Loot") then
 		return { ok = false, message = "Not while you carry the loot" }
 	end
-	if Activities.isBusy(player) then
+	if Activities.isBusy(player) or CarJobs.busy(player) then
 		return { ok = false, message = "Finish your race or job first" }
 	end
 	if spotId ~= "home" and not TravelSpots.get(spotId) then
@@ -1094,6 +1098,7 @@ Crash.OnServerEvent:Connect(function(player: Player)
 		s.combo = 0
 		Earned:FireClient(player, { amount = 0, combo = 0, kind = "crash" })
 	end
+	CarJobs.hit(player)
 end)
 
 local E = Config.Economy
@@ -1190,6 +1195,7 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	local label = if thread then "THREAD THE NEEDLE" elseif oncoming then "ONCOMING CUT" elseif closeness > 0.75 then "INSANE CUT" elseif closeness > 0.4 then "CLOSE CUT" else "CUT UP"
 	Earned:FireClient(player, { amount = amount, combo = s.combo, kind = "cut", label = label })
 	Goals.note(player, "cuts", 1)
+	CarJobs.pass(player)
 	Goals.note(player, "combo", s.combo)
 	Brands.add(player, car:GetAttribute("CarId") :: string, Config.Brands.XpPerCut)
 

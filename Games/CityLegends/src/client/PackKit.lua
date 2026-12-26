@@ -829,9 +829,10 @@ end
 PackKit.flat = false -- true: the windows go straight on the screen (tools/ui_pack/preview.lua)
 local Lighting = game:GetService("Lighting")
 local DIST = 6 -- studs to the glass
-local YAW, PITCH = math.rad(8), math.rad(5) -- with the cursor at the edge of the screen
-local SWAY_YAW, SWAY_PITCH = math.rad(3.4), math.rad(2) -- phones and gamepads
-local LEAN = math.rad(6) -- the menu's front page has no window round it: it stands a little turned all the time (its left side nearer)
+-- (26 Dec, owner: "the 3d effect is too intense, when i move my mouse a bit, it tilts a lot"; it was 8 / 5, 3.4 / 2, 6)
+local YAW, PITCH = math.rad(2.5), math.rad(1.6) -- with the cursor at the edge of the screen
+local SWAY_YAW, SWAY_PITCH = math.rad(1.8), math.rad(1.1) -- phones and gamepads
+local LEAN = math.rad(4) -- the menu's front page has no window round it: it stands a little turned all the time (its left side nearer)
 local POP = 0.6 -- s
 local studio = RunService:IsStudio()
 local glass: any = nil -- { part, sg, dof, conns, born, pop, idle, yaw, pitch }
@@ -1042,7 +1043,7 @@ local function stepGlass(dt: number)
 			end
 		end
 	end
-	local k = 1 - math.exp(-dt * 7)
+	local k = 1 - math.exp(-dt * 4)
 	if dark or calm() then
 		lean = 0
 	end
@@ -1299,9 +1300,9 @@ local function floatStep(dt: number)
 		tx, ty = 0.45 * math.sin(t * 0.9), 0.35 * math.sin(t * 0.7 + 1)
 	else
 		local m = UserInputService:GetMouseLocation()
-		tx, ty = math.clamp((m.X / v.X - 0.5) * 2.4, -1, 1), math.clamp((m.Y / v.Y - 0.5) * 2.4, -1, 1)
+		tx, ty = math.clamp(m.X / v.X - 0.5, -0.5, 0.5), math.clamp(m.Y / v.Y - 0.5, -0.5, 0.5)
 	end
-	local k = 1 - math.exp(-dt * 8)
+	local k = 1 - math.exp(-dt * 4)
 	rx, ry = rx + (tx - rx) * k, ry + (ty - ry) * k
 	for o, q in floats do
 		if o.Parent == nil then

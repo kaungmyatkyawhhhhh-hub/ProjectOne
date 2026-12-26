@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 
 local LOAD = 1000
 local UNLOAD = 1150
+local FINE = 450 -- (26 Dec 2026, FPS) window frames and bars only on tiles this near (keys "F<i>_<j>", see KD.job's `half`)
 local FRAME_MS = 3.0 -- building time a frame
 local STEP_PARTS = 60
 
@@ -49,7 +50,7 @@ local tiles = {}
 local centre = {}
 local loadOf = {} -- key -> its build radius
 local tileSize = 256
-local prefixes = { [""] = LOAD }
+local prefixes = { [""] = LOAD, F = FINE }
 local function addData(folder: Instance)
 	local meta = KD.meta(folder)
 	if not meta then
@@ -66,9 +67,16 @@ local function addData(folder: Instance)
 			if i then
 				local key = pre .. v.Name
 				tiles[key] = tiles[key] or {}
-				table.insert(tiles[key], { v = v, meta = meta, i = tonumber(i), j = tonumber(j) })
+				local d = { v = v, meta = meta, i = tonumber(i), j = tonumber(j) }
+				table.insert(tiles[key], d)
 				centre[key] = Vector2.new((tonumber(i) + 0.5) * meta.tile, (tonumber(j) + 0.5) * meta.tile)
 				loadOf[key] = meta.load or LOAD
+				if not meta.load then
+					local fine = "F" .. v.Name
+					tiles[fine] = tiles[fine] or {}
+					table.insert(tiles[fine], d)
+					centre[fine], loadOf[fine] = centre[key], FINE
+				end
 			end
 		end
 	end
@@ -193,6 +201,9 @@ local function unload(key: string)
 		folders[key] = nil
 	end
 	jobs[key] = nil
+	for _, d in tiles[key] do
+		d.text = nil
+	end
 	if built[key] then
 		built[key] = nil
 		setShells(key, false)
@@ -309,7 +320,13 @@ RunService.Heartbeat:Connect(function(dt)
 			folders[nk] = f
 			local list = {}
 			for _, d in tiles[nk] do
-				table.insert(list, KD.job(d.v.Value, d.i, d.j, d.meta, T, f))
+				-- (the half built first leaves the laid-out text for the other: laying a dense tile out takes up to 160 ms)
+				local half = if d.meta.load then nil elseif string.sub(nk, 1, 1) == "F" then "fine" else "main"
+				local job = KD.job(d.text or d.v.Value, d.i, d.j, d.meta, T, f, half)
+				table.insert(list, job)
+				if half then
+					job.home = d
+				end
 			end
 			jobs[nk] = list
 			key = nk
@@ -319,6 +336,9 @@ RunService.Heartbeat:Connect(function(dt)
 		if job == nil or job:step(STEP_PARTS, t0 + budget / 1000) then
 			if job then
 				table.remove(list, 1)
+				if job.home then
+					job.home.text = if job.home.text then nil else job.s
+				end
 			end
 			if #list == 0 then
 				jobs[key] = nil
