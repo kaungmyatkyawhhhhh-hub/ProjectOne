@@ -223,6 +223,7 @@ for which, home in { Station = shell, StationInside = inside } do
 		q.part.CFrame = F * q.at
 		q.part.Parent = if string.find(name, "^Yard") and which == "StationInside" then yard else home
 		table.insert(later, q.part)
+		if name == "GlassLit" then q.part:AddTag("LampGlow") end -- (client/WorldFx: Neon at night, plain by day)
 	end
 end
 

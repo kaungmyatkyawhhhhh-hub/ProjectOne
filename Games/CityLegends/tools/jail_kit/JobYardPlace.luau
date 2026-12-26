@@ -109,6 +109,7 @@ for name, q in pieces("JobYard") do
 	q.part.Parent = if name == "Things" or name == "Lines" or name == "Wood" then near else shell
 	q.part.CastShadow = name == "Steel" -- (the two open roofs: shade under them)
 	table.insert(later, q.part)
+	if name == "GlassLit" then q.part:AddTag("LampGlow") end -- (client/WorldFx: Neon at night, plain by day)
 end
 local function words(name, size, at, col, big, small)
 	local p = Instance.new("Part")
