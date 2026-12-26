@@ -539,6 +539,7 @@ function LuxeClient.init()
 			Audio.cutUp(2, "CASH")
 		elseif kind == "full" then
 			UI.toast("Your bag is full: get to the drop-off", Theme.Warning)
+			Audio.play("RobFull", 0.8)
 		elseif kind == "vip" then
 			if info.by ~= player.DisplayName then
 				UI.toast(`{info.by} is now a {info.card} member`, Color3.fromRGB(200, 150, 255))

@@ -84,7 +84,7 @@ end
 
 function PhotoMode.open()
 	local t = target()
-	if open or not t then
+	if open or not t or UI.screen():FindFirstChild("HandGame") then -- (his hands are full: client/HandGames)
 		return
 	end
 	open = true

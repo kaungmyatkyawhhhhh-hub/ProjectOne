@@ -11,10 +11,10 @@ This is my Obsidian vault. It is **public** on GitHub (branch `master`): no keys
 - Rules files (every CLAUDE.md) stay under 1,500 words: replace a line instead of adding one, details go in a dated note. `vault_doctor.py` checks it.
 - Anything new and lasting (decision, status, preference) goes into the right note the same day. Small updates need no permission. Ask before restructuring or deleting.
 - Each game's notes stay in its own folder. `Archive/` is read-only. Leave `.obsidian/` alone.
-- **Save notes with one command, once, when the task is done:** `bash "Roblox Playbook/Tools/vault.sh" put "message" file…` (online and on this PC). `get`, `show` and `line` are explained at the top of that file. Only your own files. Never reset, stash or switch branches: other sessions work in this folder.
+- **Save notes with one command, once, when the task is done:** `bash "Roblox Playbook/Tools/vault.sh" put "message" file…` (online and on this PC). `get`, `show` and `line` are explained at the top of that file. Only your own files. (Myanmar City: `Games/CityLegends/tools/safe_push.sh` instead.) Never reset, stash or switch branches: other sessions work in this folder.
 - **One job, one fresh session** with a short brief; hand over in files (a `README.md` next to the work), not in long chats.
 - Read only what the task needs. Search long notes, don't read them whole. Test pictures stay in your scratch folder.
-- Skills: the rules are in my global CLAUDE.md. In short: change a skill = copy it to `Brain/Skills/` and log it; my corrections go into the skill.
+- Skills: change a skill = copy it to `Brain/Skills/` and log it; my corrections go into the skill.
 
 ## Before game work
 - `Brain/00 BRAIN.md`: pick the method that fits. My corrections become a Lessons entry.
@@ -33,7 +33,7 @@ This is my Obsidian vault. It is **public** on GitHub (branch `master`): no keys
 Any 3D shape, effects too: read `Brain/Skills/roblox-3d-model-from-sheet/SKILL.md` (this copy, not the installed one), then run `python "Roblox Playbook/Tools/model_gate.py" <file.glb>`. A FAIL is fixed or explained before the model goes in a game.
 
 ## Screens
-- Use the game's own kit and look; copy the closest finished screen. One look in the whole game.
+- Use the game's own kit and look, but give each screen its own layout: a screen I liked is not a template. One look in the whole game.
 - Never a placeholder: no plain coded rectangle, pill, badge or thin-ring circle. Use art pieces or outlined text.
 - The same value never twice on one card. Selected = outline and glow.
 - Take a phone-size picture next to a finished screen before you report.

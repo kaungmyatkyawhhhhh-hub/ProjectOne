@@ -54,6 +54,12 @@ return function(Config)
 		HandCrack = "rbxassetid://133207606771535",
 		HandPop = "rbxassetid://80356405597160",
 		HandBeep = "rbxassetid://115420114148280",
+		-- ...and its big moments: the bag opens, an ATM's alarm, the bag closes full, out with it, the cuffs (rob_sounds.py)
+		RobStart = "rbxassetid://135771630138075",
+		RobAlarm = "rbxassetid://119122571041830",
+		RobFull = "rbxassetid://95995876561607",
+		RobAway = "rbxassetid://91647225836817",
+		RobCaught = "rbxassetid://114795028112011",
 		-- (2026-11-26) the UI sound family "night drive" (code-made: tools/ui_sounds/cl_ui.py; vault
 		-- City Legends/2026-11-26 UI pass - sounds, HUD buttons, guide pill.md). Before: one built-in tick for everything
 		UIClick = { "rbxassetid://86747139108751", "rbxassetid://125513135454735", "rbxassetid://126667847847217" },

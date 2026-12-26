@@ -191,6 +191,7 @@ function BankClient.init()
 			Audio.cutUp(2, "CASH")
 		elseif info.kind == "full" then
 			UI.toast("Your bag is full: get to the drop-off", Theme.Warning)
+			Audio.play("RobFull", 0.8)
 		elseif info.kind == "losecops" then
 			UI.toast("Lose the cops first!", Theme.Warning)
 		elseif info.kind == "paid" then

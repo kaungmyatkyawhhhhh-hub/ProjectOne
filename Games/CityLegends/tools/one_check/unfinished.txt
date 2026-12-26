@@ -27,3 +27,7 @@
 2026-12-26 job-bases client/Minimap
 2026-12-26 job-bases client/MainMenu
 2026-12-26 job-bases shared/TravelSpots
+2026-12-26 guns-robberies client/BankClient
+2026-12-26 guns-robberies client/LuxeClient
+2026-12-26 guns-robberies client/Police
+2026-12-26 guns-robberies client/PhotoMode

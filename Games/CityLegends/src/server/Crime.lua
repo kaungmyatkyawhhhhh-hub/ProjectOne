@@ -424,7 +424,7 @@ local function buildAtms()
 		prompt.KeyboardKeyCode = Enum.KeyCode.E
 		prompt.Parent = box
 		local alarm = Instance.new("Sound")
-		alarm.SoundId = Config.Sounds.Alarm
+		alarm.SoundId = Config.Sounds.RobAlarm -- (another one than the bank's bell)
 		alarm.Looped = true
 		alarm.Volume = 0.4
 		alarm.RollOffMaxDistance = 250

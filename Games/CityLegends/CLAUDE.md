@@ -2,7 +2,7 @@
 
 A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, deliver, race, rob or be police, buy cars. Follow the vault's root `CLAUDE.md` too.
 
-**At most 1,500 words: `safe_push.sh` refuses to push more.** Replace an old line instead of adding one. Only rules that every session needs. How something was built goes in a dated note in the vault folder `City Legends/`, never here. Before touching a system, search that folder for its note (`City Legends.md` is huge: search it, never read it whole). The long version of this file (38,000 words: tool recipes, car imports, road building, old Monaco map) is in git: `git show f83c3ae03:Games/CityLegends/CLAUDE.md`. Search it with grep when a tool or an old decision is unclear.
+**At most 1,500 words: `safe_push.sh` refuses to push more.** Replace an old line instead of adding one. Only rules that every session needs. How something was built goes in a dated note in the vault folder `City Legends/`, never here. **Start every job with `python tools/start.py <what it is about>`: what is live, who has Studio, the scripts, notes and the owner's own words that belong to it** (`City Legends.md` is huge: search it, never read it whole). The long version of this file (38,000 words: tool recipes, car imports, road building, old Monaco map) is in git: `git show f83c3ae03:Games/CityLegends/CLAUDE.md`. Search it with grep when a tool or an old decision is unclear.
 
 ## The owner
 - Not a programmer, often on a phone: short, plain steps.
@@ -20,7 +20,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Our own Yangon game: never another game's names, characters, art or map.
 - Simple beats clever. One map screen, no two pages that sell the same thing.
 - Only real roads (OpenStreetMap). Venues 1:1 from recent photos of that exact place; no photo = say so, never a generic filler. Insides only where real photos exist.
-- No flat-colour walls, no box props, no flickering or overlapping parts (gaps of at least 0.05 studs).
+- No flat-colour walls: a wall gets one of our 155 real materials (colour, bumps, shine), no plain plastic. No box props, no flickering or overlapping parts (gaps of at least 0.05 studs).
 - People are Roblox characters, never realistic humans. No computer police, ever: only players are police.
 - **Guns (26 Dec):** made up, never for Robux. Only a police player and a wanted player can hit each other; nobody falls, limps or bleeds (it keeps the age label Mild). None near holy places. Rules and numbers: `City Legends/2026-12-26 Guns and robberies - the design.md`, `RobData`, `GunData`; off switches `Config.Guns`, `Config.Robberies`.
 - The engine starts by itself when you sit down. Street lamps on main roads are bright white, side streets dim yellow. The map must never be foggy or too dark to see.
@@ -32,6 +32,9 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Driving screen: 4 buttons only (Cars, Jobs, Shop, Menu). New things go on Menu > More.
 - Words in `shared/Strings.lua` and `StringsMore.lua`: English and Myanmar Unicode, never Zawgyi; common English words (Taxi, VIP, GPS) stay English. Phone version of a text = key `.touch` (TAP, never PRESS). Check with `python tools/strings_check.py`.
 - Speeds only through `UI.speedText` / `UI.sprintText`. Never compare `label.Text`, it gets translated.
+
+## Sound
+As important as the look (owner, 26 Dec: "sound is a crucial part of games too"). Every moment a player can win, lose or be in danger has its own sound, built with the first version and made through `Audio`. Three levels: Key (big moments, short, pushes the rest down), Feedback (presses, hits; varies a little), Bed (engine, city, music; stays under both). Nothing important by sound only. Plan: `City Legends/2026-12-26 Sound - the plan.md`; test: `python tools/sound/sound_list.py`.
 
 ## Money
 - Read `City Legends/2026-12-24 Money plan - passes, products, prices.md` before any price or offer.
@@ -54,13 +57,13 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - **Take your turn first:** there is one Studio. Run `sh tools/studio_turn.sh take <name> <minutes> "<what for>"` as a BACKGROUND command (it waits in line and wakes you), and `free <name>` when done. Needed for start_stop_play, screen_capture, tests in a Play and save_place; never for files or reading in Edit.
 - The master is the place saved on Roblox. **Never `rojo build` over it**: it would drop the map. Change the map only when asked.
 - How to test: `City Legends/2026-12-24 How to test in Studio.md`. Use the test store for the run. **Before every save, and after any crash: run `tools/leave_studio.luau` (Edit). It puts the live store back, takes test parts out and must say CLEAN.** Then check that Studio really says it saved. Roads and bridges: `tools/perf/drive_test.luau`. Scripts you have not finished: list them in `tools/one_check/unfinished.txt`.
-- Before a publish, Studio's scripts must equal `src/`: `tools/repo_vs_studio.luau`, then `python tools/sync_auto.py`. Compare by checksum. Then the vault's `Release check` note.
+- Before a publish, Studio's scripts must equal `src/`: `tools/repo_vs_studio.luau`, then `python tools/sync_auto.py`. Compare by checksum. Then `python tools/cloud_check.py <version>` looks inside the saved version: only a version in `tools/releases.txt` may go live. The three top lines of the `Release check` note say LIVE, READY, HOW.
 - **One-button check** after every job (SHORT, 3 minutes) and before every publish (FULL): the two calls are in `City Legends/2026-12-26 One-button check.md`. All PASS, or say what fails.
 - **Push only with `sh tools/safe_push.sh`.** Never a plain merge, pull or stash: other sessions' work sits in this folder.
 - Publish only with the owner's yes.
 
 ## Way of working
-One job, one fresh session; only one session at a time works in Studio, others prepare files; script changes go in with `python tools/patch_studio.py`; all fixes in, then one Play; the one-button check before handing over; the step where real players leave comes before the next building. Details: `City Legends/2026-12-26 Work faster.md`.
+One job, one fresh session; one session in Studio, others prepare files; one example first, then the rest; script changes go in with `python tools/patch_studio.py`; all fixes in, then one Play; somebody who did not build it judges it; what the owner finds himself becomes a line in a check. The step where real players leave comes before the next building. Details: `City Legends/2026-12-26 Work faster.md`.
 
 ## Where things stand
-Newest dated notes in `City Legends/` and `2026-12-24 Release check.md`. Paused, ask first: better quality for all sounds.
+Top of `City Legends/2026-12-24 Release check.md` and the newest dated notes.

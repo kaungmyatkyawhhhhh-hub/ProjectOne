@@ -42,7 +42,7 @@ function A.apply(ids: { number }): string
 					q.CastShadow = old.CastShadow
 					q.Material, q.MaterialVariant, q.Color = old.Material, old.MaterialVariant, old.Color
 					pcall(function()
-						(q :: any).RenderFidelity = Enum.RenderFidelity.Automatic
+						(q :: any).RenderFidelity = Enum.RenderFidelity.Precise -- (26 Dec: Automatic makes thin window bars vanish from afar)
 						;(q :: any).DoubleSided = false
 					end)
 					q:SetAttribute("C", c)
@@ -70,7 +70,7 @@ function A.apply(ids: { number }): string
 					q.Material, q.MaterialVariant = P.GLASS.material, ""
 					q.Color, q.Reflectance = P.GLASS.color, P.GLASS.reflectance
 					pcall(function()
-						(q :: any).RenderFidelity = Enum.RenderFidelity.Automatic
+						(q :: any).RenderFidelity = Enum.RenderFidelity.Precise
 						;(q :: any).DoubleSided = false
 					end)
 					q:SetAttribute("C", c)

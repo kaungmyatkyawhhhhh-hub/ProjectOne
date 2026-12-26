@@ -8,10 +8,10 @@ Train muscles, grow taller, beat bosses. Studio placeId 80031260599632.
 - **Next:** the new first minute (playable tutorial), then the $1,000 ads, then the After Christmas list. Goal: like ratio from 68% to over 90%, 1M Robux a month.
 - **Notes:** [[GYM ARC/00 GYM ARC Home]], [[GYM ARC/After Christmas list]], publish sheet `GYM ARC/Progress/2026-12-24 Publish sheet for the owner.md`
 
-## Myanmar City (old name City Legends): active, release about 31 Dec
-A Yangon driving game with cops and robbers. Worked on from the other PC. Studio placeId 121430381830562.
-- **Next:** see the release check. Icon and thumbnails need the owner's yes.
-- **Notes:** `Games/CityLegends/CLAUDE.md`, `City Legends/2026-12-24 Release check.md`
+## Myanmar City (old name City Legends): live since December, big release about 31 Dec
+A Yangon driving game with cops and robbers. Studio placeId 121430381830562.
+- **Now:** the first three lines of the release check say what is live, what is ready and how to publish. **Next:** robberies in 3D, a police station with a jail, sound, then Sedona and Novotel.
+- **Notes:** `python Games/CityLegends/tools/start.py <what the job is about>` shows them all; rules in `Games/CityLegends/CLAUDE.md`
 
 ## Creature Tower Defense: active, public for ages 16+
 Beat the legend, then own the legend. Studio placeId 91604380342391.

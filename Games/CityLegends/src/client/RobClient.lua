@@ -133,6 +133,13 @@ function RobClient.init()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	call = remotes:WaitForChild("RobCall", 30) :: RemoteFunction
 	local push = remotes:WaitForChild("RobPush", 30) :: RemoteEvent
+	-- out of the building before the shutter, with something in the bag
+	player:GetAttributeChangedSignal("Trapped"):Connect(function()
+		task.wait(0.15)
+		if not player:GetAttribute("Trapped") and ((player:GetAttribute("Loot") :: number?) or 0) > 0 then
+			Audio.play("RobAway", 0.8)
+		end
+	end)
 	if call and push then
 		push.OnClientEvent:Connect(onPush)
 	end

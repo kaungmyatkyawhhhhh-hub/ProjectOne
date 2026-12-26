@@ -401,7 +401,7 @@ local function onEvent(info: any)
 		wanted = 0
 		local fine = tonumber(info.fine) or 0
 		showBanner("BUSTED", if fine > 0 then `Fine {formatCash(fine)}` elseif info.by then "Caught by " .. tostring(info.by) else "Off to the lockup", STAR_ON, 3)
-		Audio.crash(0.4)
+		Audio.play("RobCaught", 0.9)
 	elseif info.kind == "escaped" then
 		wanted = 0
 		local reward = tonumber(info.reward) or 0

@@ -1309,6 +1309,7 @@ local function begin(l: any, call: RemoteFunction)
 	RobCards.hands = true
 	ProximityPromptService.Enabled = false -- (E is his hand now, not the next cart)
 	clearScreen(g)
+	hit("RobStart", 0.7)
 	bodyOff(true)
 	if cam.CameraType == Enum.CameraType.Custom then
 		cam.CameraType = Enum.CameraType.Scriptable

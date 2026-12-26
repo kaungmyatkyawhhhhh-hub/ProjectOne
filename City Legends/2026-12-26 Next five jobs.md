@@ -20,7 +20,7 @@ So players are not lost inside the game yet. **They are lost before it: people s
 
 How to read it (no key needed): `open_cloud_invoke` POST `/analytics-query-api/v1/universes/10769952933/metrics`, scope `universe.analytics:read`. The funnel's name there is `FUNNEL_TYPE_ONBOARDING`, not "Onboarding"; metric `FunnelUserTotalCount`, granularity `None`, breakdown `FunnelStep`. Others: `UniqueUsersWithImpressions`, `UniqueUsersWithClicks`, `UniqueUsersWithPlaySessions`.
 
-**First of all, the owner publishes the new save:** in the live version nobody gets a car after jail ([[2026-12-26 One-button check]]).
+**What is live and what is ready to publish:** first three lines of [[2026-12-24 Release check]].
 
 ## 1. Get the first players in
 - **Why first:** this is where everybody is lost today.
