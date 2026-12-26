@@ -531,9 +531,13 @@ function LuxeClient.init()
 		elseif kind == "openVip" then
 			openVip()
 		elseif kind == "gemsRobbery" then
-			UI.toast(`{info.by} is smashing up the Myanmar Gems Museum!`, Theme.Danger)
+			if info.by ~= player.DisplayName then -- (not over his own hands)
+				UI.toast(`{info.by} is smashing up the Myanmar Gems Museum!`, Theme.Danger)
+			end
 		elseif kind == "heartRobbery" then
-			UI.toast(`{info.by} is going for the Legends Heart!`, Theme.Danger)
+			if info.by ~= player.DisplayName then -- (not over his own hands)
+				UI.toast(`{info.by} is going for the Legends Heart!`, Theme.Danger)
+			end
 		elseif kind == "grab" then
 			UI.gotLoot(tonumber(info.amount) or 0)
 			Audio.cutUp(2, "CASH")

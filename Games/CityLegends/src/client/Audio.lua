@@ -375,7 +375,7 @@ local function playNow(key: string, volume: number, speed: number?, parent: Inst
 end
 
 -- hits, steps and pickups: another pitch every time, 0.92 to 1.08 round the caller's own (owner, 26 Dec)
-local VARIES = { Crash = true, thud = true, ThudSoft = true, ThudHeavy = true, HandThud = true, HandClunk = true, CutUp = true, UICash = true }
+local VARIES = { Crash = true, thud = true, ThudSoft = true, ThudHeavy = true, HandThud = true, HandClunk = true, RobTruckHit = true, CutUp = true, UICash = true }
 local unheard = Instance.new("Sound") -- what a caller gets when the bank kept quiet (too far, too many)
 
 function Audio.play(key: string, volume: number, speed: number?, parent: Instance?): Sound
@@ -479,7 +479,7 @@ end
 
 function Audio.crash(severity: number)
 	local k = math.clamp(severity / 120, 0.15, 1)
-	if SoundPlay.play("Crash", 0.35 + 0.65 * k) then
+	if SoundPlay.play(if severity < 35 then "CrashLight" elseif severity < 80 then "CrashMedium" else "CrashHeavy", 0.35 + 0.65 * k) then
 		return
 	end
 	local pitch = SoundPlay.pitch("Crash") -- (one for both layers)

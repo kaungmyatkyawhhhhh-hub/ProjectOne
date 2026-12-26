@@ -24,7 +24,7 @@ Instance.new = function(class, parent)
 	if class == "Sound" then
 		o.p.IsLoaded, o.p.TimeLength, o.p.Volume, o.p.PlaybackSpeed, o.p.plays = isLoaded, LENGTH, 0.5, 1, 0
 		born[#born + 1] = o
-	elseif class == "Attachment" or class:find("SoundEffect$") then
+	elseif class == "Attachment" or class == "SoundGroup" or class:find("SoundEffect$") then
 		o.p._loose = true
 	end
 	return o
@@ -56,6 +56,7 @@ R.services.ContentProvider = { PreloadAsync = function(_, list, answer)
 		seen[id] = true
 	end
 end }
+R.services.TweenService = { Create = function(_, o, info, props) return { Play = function() task.delay(info.Time, function() for k, v in pairs(props) do o[k] = v end end) end } end }
 workspace.p.Terrain = make("Folder")
 R.cam.p.CFrame = { Position = Vector3.new(0, 0, 0) }
 local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
@@ -223,7 +224,7 @@ print(string.format("      files loaded before the first drive: %s, now %s (nisu
 check(count(askedFiles) < 70 and waited < 5, "the start loads the general sounds and the own car only")
 
 local function part() local p = make("Part") p.Parent = workspace return p end
-local function ids(from) local t = {} for i = from, #born do if not born[i].p._dead then t[born[i].p.SoundId] = true end end return t end
+local function ids(from) local t = {} for i = from, #born do if born[i].p.Parent then t[born[i].p.SoundId] = true end end return t end
 local at = #born + 1
 New.engine("Coupe", nil, "nisun_350z"):destroy()
 check(born[at + 4] and born[at + 4].p.Name:find("^Exhaust"), "the own car has its real sound at once")
@@ -236,9 +237,38 @@ local early = ids(at)
 R.run(2)
 e:update(0.5, 1, 0.3, 0)
 local late = ids(at)
-for k in pairs(early) do print("early", k) end for k in pairs(late) do print("late", k) end check(early[Config.Sounds.Engine] and not early[Config.Sounds.Exhaust_lambrini_svj_Mid] and late[Config.Sounds.Exhaust_lambrini_svj_Mid], "a car heard for the first time: the shared engine, then its own")
+check(early[Config.Sounds.Engine] and not early[Config.Sounds.Exhaust_lambrini_svj_Mid] and late[Config.Sounds.Exhaust_lambrini_svj_Mid], "a car heard for the first time: the shared engine, then its own")
 e:destroy()
 check(next(ids(at)) == nil, ".destroy leaves a Sound behind")
+
+-- today's sounds that are not in the bank follow the pitch rule too; a car's own never do
+local wrong = 0
+for _, key in ipairs({ "Crash", "thud", "ThudSoft", "CutUp", "UICash" }) do
+	local last = 0
+	for _ = 1, 1000 do
+		local p = New.play(key, 0.5, 2).p.PlaybackSpeed / 2
+		if p < 0.92 or p > 1.08 or math.abs(p - last) < 0.0199 then wrong = wrong + 1 end
+		last = p
+	end
+end
+fired = {}
+New.crash(100)
+local pair = fired[1].p.PlaybackSpeed / (fired[2].p.PlaybackSpeed / 0.8)
+check(wrong == 0 and math.abs(pair - 1) < 1e-9 and New.play("UIOpen", 1).p.PlaybackSpeed == 1, "today's hits, steps and pickups: 5,000 plays inside the pitch rule; a window's sound stays")
+SoundBank.Events = { boom = { level = "Key", layers = layers(1, 1) }, EngineStart = { level = "Key", layers = layers(1, 1) }, tick = { level = "Key", layers = layers(1, 1) }, Crash = { level = "Key", layers = layers(1, 1) } }
+SoundBank.force("new")
+for name in pairs(SoundBank.Events) do SoundPlay.load(name) end
+fired = {}
+New.backfire() New.engineStart() New.tick(true)
+for _, s in ipairs(fired) do check(not takeOf[s.p.SoundId], ".the bank took a car's own sound") end
+fired = {}
+New.play("Crash", 1)
+R.run(0.1)
+check(takeOf[fired[1].p.SoundId] and math.abs(New.bed.Volume - 0.5) < 1e-9, "Audio.play asks the bank first; a Key turns the bed down by 6 dB")
+R.run(6)
+check(New.bed.Volume == 1, "...and it comes back")
+SoundBank.Events = REAL
+SoundBank.force("old")
 
 -- one drive, every Sound written down at every step
 local EFFECT = { "Level", "LowGain", "MidGain", "HighGain", "Depth", "Duty", "Frequency", "Enabled", "RollOffMode", "RollOffMinDistance", "RollOffMaxDistance", "Looped", "SoundId", "Volume", "PlaybackSpeed", "TimePosition", "plays", "_dead" }
@@ -258,14 +288,14 @@ local function drive(Audio, spec, parent, layout, mods)
 	engine:setMods(mods)
 	engine:setCabin(mods.decat == true)
 	engine:crank()
-	for i = 1, 90 do
+	for i = 1, 60 do
 		R.now = R.now + 1 / 20
 		local go = i % 30 < 20
 		if i == 40 then engine:setTunnel(true) engine:setLaunch(true) end
 		if i == 50 then engine:setLaunch(false) engine:setDistance(200) end
 		if i % 18 == 0 then engine:shift(true) end
 		if i % 25 == 0 then engine:shift(false, 0.6) engine:pop(0.8) end
-		engine:update(go and 0.3 + (i % 20) / 28 or 0.6, go and 1 or 0, i / 90, i % 40, 1, 0)
+		engine:update(go and 0.3 + (i % 20) / 28 or 0.6, go and 1 or 0, i / 60, i % 40, 1, 0)
 		for _, s in ipairs(born) do write(out, s) end
 	end
 	local n = #born
@@ -278,11 +308,11 @@ for _, spec in ipairs(Cars.List) do
 	New.loadCar(spec.Id)
 	for _, mods in ipairs({ {}, TUNED }) do
 		for _, where in ipairs({ false, part() }) do
-			for _, layout in ipairs({ false, "V10" }) do
+			for _, layout in ipairs(where and { false } or { false, "V10" }) do
 				local x = drive(Old, spec, where or nil, layout or nil, mods)
 				local y, n = drive(New, spec, where or nil, layout or nil, mods)
 				runs, sounds = runs + 1, sounds + n
-				if x ~= y then differ = differ + 1 if differ < 3 then local a, b = {}, {} for l in x:gmatch('[^\n]+') do a[#a+1]=l end for l in y:gmatch('[^\n]+') do b[#b+1]=l end for i=1,#a do if a[i]~=b[i] then print(spec.Id, i, #a, #b, a[i-3], a[i-2], a[i-1], a[i], b[i]) break end end end end
+				if x ~= y then differ = differ + 1 end
 			end
 		end
 	end

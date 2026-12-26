@@ -87,6 +87,7 @@ function T.hand(bad, most)
 			if k0 ~= g.k then k0, angle = g.k, 0 end
 			if wrong and g.back then wrong, back = false, os.clock() + 1.5 end
 			if g.back or os.clock() < back then angle = 0 continue end
+			if not wrong and g.turned > g.p.turn + g.p.half * 0.8 then g.game.up(g) continue end -- (a slow picture: gone past it. Let go, it runs back)
 			local want = if wrong then 900 else math.clamp((g.p.turn - angle) * 5, 25, 240)
 			angle += want * dt * g.p.dir * (if g.p.dir < 0 then -1 else 1)
 			local r = math.rad(angle * g.p.dir)

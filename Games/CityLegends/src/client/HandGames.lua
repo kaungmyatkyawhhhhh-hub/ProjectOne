@@ -1192,7 +1192,7 @@ local function close()
 	putBack(me)
 	-- (somebody else has the camera by now, the cell's film for one: leave it)
 	local cam = workspace.CurrentCamera
-	if cam.CameraType == Enum.CameraType.Scriptable and me.cam and (cam.CFrame.Position - me.cam.Position).Magnitude < 0.6 then
+	if cam.CameraType == Enum.CameraType.Scriptable and (not (player:GetAttribute("Lockup") or RobCards.covered()) or (cam.CFrame.Position - me.cam.Position).Magnitude < 0.6) then
 		cam.CFrame = me.from
 		cam.FieldOfView = me.fov
 		cam.CameraType = Enum.CameraType.Custom

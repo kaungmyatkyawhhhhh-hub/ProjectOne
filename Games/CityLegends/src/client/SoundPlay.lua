@@ -110,7 +110,7 @@ local function pick(layer: { any }): Voice?
 	return if #quiet > 0 then quiet[math.random(1, #quiet)] else busy or same
 end
 
--- (a recording cut off in the middle clicks: its last 40 ms fade)
+-- (a recording cut off in the middle clicks: it fades over its last 40 ms)
 local function fade(v: Voice, play: number)
 	for _ = 1, 3 do
 		if v.play ~= play then
@@ -118,6 +118,9 @@ local function fade(v: Voice, play: number)
 		end
 		v.s.Volume *= 0.5
 		task.wait()
+	end
+	if v.play == play then
+		silence(v)
 	end
 end
 
@@ -187,7 +190,7 @@ function SoundPlay.play(key: string, volume: number?, speed: number?, where: any
 	end
 	for i = #playing, 1, -1 do
 		if mine >= (event.max or 3) and playing[i].play == oldest then
-			silence(playing[i])
+			task.spawn(fade, playing[i], oldest)
 		end
 	end
 	local limit = if LowEnd.on then VOICES_LOW else VOICES
@@ -210,7 +213,7 @@ function SoundPlay.play(key: string, volume: number?, speed: number?, where: any
 
 	plays += 1
 	local pitch = (speed or 1) * (if event.tune then 1 else SoundPlay.pitch(key)) -- (one for all layers: they stay together)
-	local loud = (volume or 1) * 10 ^ ((math.random() * 2 - 1) / 20) -- (1 dB up or down)
+	local loud = (volume or 1) * (event.gain or 1) * 10 ^ ((math.random() * 2 - 1) / 20) -- (1 dB up or down)
 	local longest = 0
 	for _, v in picked do
 		local s, take = v.s, v.take

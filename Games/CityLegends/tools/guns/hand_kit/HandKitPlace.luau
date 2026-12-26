@@ -36,8 +36,12 @@ for name, look in {
 	pcall(function()
 		p.CollisionFidelity = Enum.CollisionFidelity.Box
 	end)
+	p.RenderFidelity = Enum.RenderFidelity.Precise -- (small and seen from close: Roblox's rougher copies made them eight-sided)
 	p.PivotOffset = p.CFrame:ToObjectSpace(origin)
 	p:PivotTo(CFrame.identity)
+	if name == "Lamp" or name == "CctvEye" or name == "Gem" then -- (they change their colour: a mesh with a picture on it never does)
+		p.TextureID, p.Reflectance = "", if name == "Gem" then 0.22 else 0
+	end
 	p.Parent = kit
 	table.insert(o, string.format("%s %.2f %.2f %.2f", name, p.Size.X, p.Size.Y, p.Size.Z))
 end

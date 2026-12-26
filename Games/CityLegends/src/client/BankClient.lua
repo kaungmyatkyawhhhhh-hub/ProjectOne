@@ -186,7 +186,9 @@ function BankClient.init()
 			return
 		end
 		if info.kind == "robbery" then
-			UI.toast(`{info.by} is robbing the CB Bank!`, Theme.Danger)
+			if info.by ~= player.DisplayName then -- (not over his own hands)
+				UI.toast(`{info.by} is robbing the CB Bank!`, Theme.Danger)
+			end
 		elseif info.kind == "grab" then
 			UI.gotLoot(tonumber(info.amount) or 0)
 			Audio.cutUp(2, "CASH")

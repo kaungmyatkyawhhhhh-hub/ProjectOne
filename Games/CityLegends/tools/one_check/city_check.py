@@ -89,12 +89,13 @@ TESTS = {
     "words": lambda: offline("words", ["tools/strings_check.py"], r"bad 0\b"),
     "names": names,
     "upgrades": lambda: offline("upgrades", ["tools/stages/run.py"], r"\b0 FAILED", r"FAIL"),
+    "sounds": lambda: offline("sounds", ["tools/sound/sound_list.py"], r"\d+ events, \d+ silent, \d+ shared, \d+ missing ids", r"^NEW "),
     # (from here on: `offline` and FULL, not SHORT)
     "money": lambda: offline("money", ["tools/market/money_holes/run.py"], r"ALL PASS", r"FAIL|lua:"),
     "crate phone": lambda: offline("crate phone", ["tools/market/opening/runtest.py", "phone"], r"checks, 0 wrong", r"FAIL|error"),
     "crate pc": lambda: offline("crate pc", ["tools/market/opening/runtest.py", "pc"], r"checks, 0 wrong", r"FAIL|error"),
 }
-SHORT = ("words", "names", "upgrades")
+SHORT = ("words", "names", "upgrades", "sounds")
 
 
 def checksum():

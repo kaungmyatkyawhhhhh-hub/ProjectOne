@@ -155,7 +155,7 @@ function PedSounds.hit(w: any, part: BasePart, speed: number, knocked: boolean)
 	local heavy = knocked and k > 0.3
 	local thud = if heavy then "ThudHeavy" else "ThudSoft"
 	local thudId = Audio.pickCustom(thud)
-	if SoundPlay.play(thud, if knocked then 0.5 + 0.4 * k else 0.35, 1, part) then
+	if SoundPlay.play("Bump", if knocked then 0.5 + 0.4 * k else 0.35, 1, part) then
 		-- (the bank's recordings)
 	elseif thudId then
 		oneShot(thudId, part, if knocked then 0.5 + 0.4 * k else 0.35, SoundPlay.pitch(thud), 90)
