@@ -45,9 +45,9 @@ L -= 0.075 * pore
 H -= 2.2 * pore
 C = np.stack([L + 0.878 - L.mean()] * 3, 2) if KERB else np.stack([L * 1.0, L * 0.988, L * 0.962], 2)
 gx, gy = np.roll(H, -1, 1) - np.roll(H, 1, 1), np.roll(H, -1, 0) - np.roll(H, 1, 0)
-n = np.stack([-gx * 0.22, gy * 0.22, np.ones_like(H)], 2)
+n = np.stack([-gx * 0.08, gy * 0.08, np.ones_like(H)], 2)      # 0.22 sparkled at night where a lamp grazes the wall
 n /= np.linalg.norm(n, axis=2, keepdims=True)
-R = np.clip(0.86 + 0.02 * cloud(4, 80, 0.8) + 0.05 * pore, 0, 1)
+R = np.clip(0.93 + 0.02 * cloud(4, 80, 0.8) + 0.05 * pore, 0, 1)
 d = sys.argv[1]
 os.makedirs(d, exist_ok=True)
 Image.fromarray(np.clip(C * 255 + r.uniform(-.5, .5, C.shape), 0, 255).round().astype(np.uint8)).save(os.path.join(d, NAME + '_C.png'))
