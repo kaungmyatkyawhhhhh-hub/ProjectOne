@@ -25,19 +25,17 @@ Open any `https://create.roblox.com/store/asset/<id>` in the built-in browser. I
 **A library name says nothing about loudness.** On 26 Dec a cricket file was 23 dB quieter than the city file, a gust 25 dB: at the planned volume nobody would have heard them. A long file is often silence with one short event in it: give `cut`. A loop with silence at its end needs `PlaybackRegionsEnabled` and `LoopRegion`: the alarm bell had 8 silent seconds in every round.
 **Stop a sound by its own place, not by the clock.** `Sound:Play()` begins a few hundredths of a second late: a fade timed by the clock ate the dial's tick (0.08 s) and 17 dB with it.
 
-## Moments that need one line of code (the bank has the sound, nobody asks for it yet)
+## Moments with a sound of their own that they never had
+The calls are in the game since 27 Dec (`SoundPlay.play(name, 1)`: silent while the event is off). Nothing to test them against, so the owner's ear decides; then `"on": true`.
+
 | Name | Where |
 |---|---|
-| `Wanted` | the first star appears |
-| `Escaped` | the stars are gone (today: the close-pass chime) |
-| `Delivered` | the parcel is handed over |
-| `ParcelUp` | the parcel is taken |
-| `Lost` | a race or duel is lost |
-| `Spotted` | a police player gets a report |
-| `Shutter` | the bank's shutter comes down |
-| `Keys` | a bought car is handed over |
+| `Wanted`, `Escaped` | the first star, the stars are gone (`client/Police`; Escaped replaces the chime) |
+| `ParcelUp`, `Delivered` | the parcel is taken, handed over (`client/Activities`) |
+| `Lost` | second in a duel |
+| `Spotted` | a police player gets a report (`client/CrimeClient`) |
+| `Shutter` | a robbed building's shutter comes down, at the door (`client/RobClient`) |
+| `Keys` | a car is bought, and the very first car (`client/Main`) |
 | `GunHitLight`, `GunHitHeavy` | a shot hits something |
 
 **Is the judge listening at all? (27 Dec)** Ask part_1 and swap_1 first, each in a new chat. The same two sounds change places, so his letters must change too. ChatGPT in "Instant" kept the letter in 4 of 5 pairs and told the same story about A and B both times: he guessed. He only hears in Thinking (Plus has a limit on it, the button beside the text box says when it is back). Such answers go in the bin, whole.
-
-The line: `Audio.play("Wanted", 1)`; at a place in the world: `Audio.play("Shutter", 1, 1, part)`. Without a sound in the bank it falls back to the key of `Config.Sounds`, so only add the line together with the switched-on event.
