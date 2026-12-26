@@ -13,7 +13,7 @@ local function put(n, k)
 	return s
 end
 local GO = { -- where it stands (x, z in the station's frame), where it goes (nothing = away)
-	{ 8.9, -18.4, v(12, -0.6, -30.5) }, { -86.4, -21.4, v(-94.8, -0.6, -20) }, { 83, -29.7, v(94.8, -0.8, -27) }, { 86.2, -4.2, v(94.8, -0.6, -5) }, { -32.5, 74.1, v(-91, -0.6, 144) },
+	{ 8.9, -18.4 }, { 12, -30.5 }, --[[ (27 Dec: on the lawn it hid the jail's gate from the road) ]] { -86.4, -21.4, v(-94.8, -0.6, -20) }, { 83, -29.7, v(94.8, -0.8, -27) }, { 86.2, -4.2, v(94.8, -0.6, -5) }, { -32.5, 74.1, v(-91, -0.6, 144) },
 	{ -39, 26.9 }, { 36.9, 60.6 }, { -61.3, 20.3 }, { 29.8, 25.9 }, { -2.4, 13.6 }, { 28.8, 146.1 }, { 69.1, 94.3 }, { 79.5, 32.6 },
 	{ -283.2, 54.3 }, { -250.8, 2.8 }, { -174.3, 0.7 }, { -217.8, 27.1 },
 }
@@ -51,4 +51,4 @@ for i = 135, 140 do
 		end
 	end
 end
-return "trees moved " .. moved .. ", away " .. gone .. " (17 in all the first time)"
+return "trees moved " .. moved .. ", away " .. gone .. " (17 in all the first time, 1 on 27 Dec)"

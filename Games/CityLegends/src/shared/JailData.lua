@@ -114,7 +114,7 @@ end
 J.Lamp = { Head = v(81.7, 27.9, 136.6), Radius = 9, Every = 13 } -- (tools/jail_kit/ways_out.py: somebody who just runs is seen about once on each way)
 function J.lampAt(t: number): Vector3
 	local a = t / J.Lamp.Every * 2 * math.pi
-	return v(38 + 42 * math.cos(a), 0, 119 + 21 * math.sin(2 * a)) -- (a lying eight between the cell door and the truck)
+	return v(43.5 + 40.5 * math.cos(a), 0, 125 + 15 * math.sin(2 * a)) -- (a lying eight from the shade roof to the truck; it stays off the roof and out of the walls)
 end
 
 -- cameras: mid = the middle of the turn (0 = +X, 90 = into the plot), swing to each side, wide = the light's half width per

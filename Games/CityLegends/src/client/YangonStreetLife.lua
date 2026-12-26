@@ -101,7 +101,7 @@ local function loadChunks(): ({ string }, number, number)
 	end
 	-- extra chunks made by other tools, in the same format and origin (optional): the Myanmar Plaza mall's shoppers
 	-- (tools/yangon/city/mall_life.py, 2026-11-16)
-	for _, name in { "YangonStreetLifeMall", "YangonStreetLifeMeet", "YangonStreetLifeCars" } do -- (2026-11-28) + the People's Square car meet's crowd and show cars
+	for _, name in { "YangonStreetLifeMall", "YangonStreetLifeMeet", "YangonStreetLifeCars", "YangonStreetLifeRank" } do -- (2026-11-28) + the People's Square car meet's crowd and show cars
 		local m = Shared:FindFirstChild(name)
 		if name == "YangonStreetLifeCars" and not (Config.CarJobs and Config.CarJobs.On) then
 			m = nil -- (26 Dec 2026) the parked cars of the car jobs' street go with their switch

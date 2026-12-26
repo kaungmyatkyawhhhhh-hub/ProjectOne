@@ -3,7 +3,7 @@
 moments (best possible), and a normal one (sees danger, reacts 0.4 s late, waits a little too long)."""
 import math, random
 import sys
-LX, LA, LZ, LB = map(float, sys.argv[1:5]) if len(sys.argv) > 4 else (38, 42, 119, 21)   # the lamp's lying eight
+LX, LA, LZ, LB = map(float, sys.argv[1:5]) if len(sys.argv) > 4 else (43.5, 40.5, 125, 15)   # the lamp's lying eight
 S = 16.; DT = .1; rad = math.radians
 ease = lambda k: (lambda k: k * k * (3 - 2 * k))(min(max(k, 0), 1)); gateAt = lambda t, a, b, c, d: ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)))
 gate = lambda i, t: gateAt((t - (0, 4)[i]) % 8, 0, .5, 4.2, 4.8)

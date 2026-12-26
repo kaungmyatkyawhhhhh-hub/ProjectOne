@@ -145,7 +145,7 @@ local LOOK = {
 		Render = PLASTER, Concrete = WEATHER, InWalls = PLASTER,
 		Paving = { M.Pavement, "YgnConcreteLaneSlab" }, Ground = { M.Asphalt, "YgnAsphaltWorn" }, YardGround = { M.Ground, "YgnDirtPacked" }, Lawn = { M.Grass, "", rgb(164, 169, 124) },
 		Lines = { M.SmoothPlastic, "CL_RoadPaintWorn" }, Roof = { M.Metal, "YgnSteelPainted" }, Steel = { M.Metal, "YgnSteelPainted" },
-		Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, InGlassDark = { M.SmoothPlastic, "", WHITE, 0.1 }, Wire = { M.SmoothPlastic, "" }, Tanks = { M.SmoothPlastic, "", WHITE, 0.03 }, Things = { M.SmoothPlastic, "" },
+		Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, GlassLit = { M.Neon, "" }, InGlassDark = { M.SmoothPlastic, "", WHITE, 0.1 }, Wire = { M.SmoothPlastic, "" }, Tanks = { M.SmoothPlastic, "", WHITE, 0.03 }, Things = { M.SmoothPlastic, "" },
 	},
 	StationInside = {
 		InInWalls = PLASTER, Ceiling = PLASTER, InConcrete = WEATHER, Lobby = { M.Granite, "YgnTerrazzoGrey" }, InFloor = { M.Concrete, "YgnConcreteBare" },
@@ -227,13 +227,13 @@ for which, home in { Station = shell, StationInside = inside } do
 end
 
 -- the words on the board and on the name stone
-local function words(name, size, at, big, small)
+local function words(name, size, at, big, small, en, my)
 	local p = Instance.new("Part")
 	p.Name, p.Size, p.CFrame = name, size, F * CFrame.new(at) -- (front = -Z, toward the road)
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Transparency = true, false, false, false, false, 1
 	local g = Instance.new("SurfaceGui")
 	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.Brightness, g.MaxDistance = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 24, 0.35, 1.2, 900
-	for _, w in { { "Big", "CITY POLICE", big }, { "Small", "မြို့တော်ရဲ", small } } do
+	for _, w in { { "Big", en or "CITY POLICE", big }, { "Small", my or "မြို့တော်ရဲ", small } } do
 		local t = Instance.new("TextLabel")
 		t.Name, t.Text, t.BackgroundTransparency, t.TextScaled = w[1], w[2], 1, true
 		t.Font, t.TextColor3 = Enum.Font.GothamBold, rgb(246, 248, 250)
@@ -246,6 +246,7 @@ local function words(name, size, at, big, small)
 end
 words("SignWords", v(29, 3.4, 0.05), v(-12, 24.8, 54.84), { 0.03, 0.12, 0.52, 0.76 }, { 0.58, 0.06, 0.39, 0.88 })
 words("StoneWords", v(15.6, 3.7, 0.05), v(-41, 3.65, -29.86), { 0.04, 0.05, 0.92, 0.5 }, { 0.14, 0.53, 0.72, 0.42 })
+words("JailWords", v(28.6, 3.5, 0.05), v(42.5, 10.6, 61.08), { 0.03, 0.12, 0.44, 0.76 }, { 0.52, 0.06, 0.45, 0.88 }, "CITY JAIL", "အချုပ်ခန်း")
 
 -- lights: a few, no shadows; inside only near, outside only at night
 local function light(name, at, home, kind, props, night)
@@ -267,6 +268,7 @@ end
 light("Porch", v(-12, 10.4, 50), shell, "PointLight", { Color = WARM, Range = 26, Brightness = 1.3 }, true)
 light("SignLight", v(-12, 27.5, 47), shell, "PointLight", { Color = COLD, Range = 22, Brightness = 1.1 }, true)
 light("GateLight", v(61, 16.2, 60), shell, "PointLight", { Color = COLD, Range = 40, Brightness = 1.6 }, true)
+light("JailLight", v(42.5, 14, 56), shell, "PointLight", { Color = COLD, Range = 24, Brightness = 1.2 }, true)
 light("GarageLight", v(-72, 10, 57), shell, "PointLight", { Color = COLD, Range = 34, Brightness = 1.2 }, true)
 light("YardLight", v(20, 15, 104), shell, "PointLight", { Color = COLD, Range = 46, Brightness = 1.1 }, true)
 light("DriveLight", v(-72, 13, -4), shell, "PointLight", { Color = COLD, Range = 40, Brightness = 1 }, true)

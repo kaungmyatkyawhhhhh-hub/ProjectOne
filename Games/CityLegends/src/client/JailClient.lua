@@ -146,9 +146,9 @@ local function build()
 	-- the lamp's circle on the ground: a real light over it and a soft bright round
 	r.disc.CanCollide = false
 	local g = Pack.new("SurfaceGui", { Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 16, LightInfluence = 0, Brightness = 1.4, MaxDistance = 500, Parent = r.disc })
-	local round = Pack.new("Frame", { BackgroundColor3 = WARM, BackgroundTransparency = 0.72, Size = UDim2.fromScale(1, 1), Parent = g })
+	local round = Pack.new("Frame", { BackgroundColor3 = WARM, BackgroundTransparency = 0.82, Size = UDim2.fromScale(1, 1), Parent = g })
 	Pack.new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = round })
-	Pack.new("ImageLabel", { BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = WARM, ImageTransparency = 0.35, Size = UDim2.fromScale(1, 1), Parent = round })
+	Pack.new("ImageLabel", { BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = WARM, ImageTransparency = 0.15, Size = UDim2.fromScale(1, 1), Parent = round })
 	local over = Instance.new("Attachment")
 	over.Position = v(0, 17, 0)
 	over.Parent = r.disc
@@ -157,8 +157,10 @@ local function build()
 	light.Parent = over
 	local top = point()
 	top.CFrame = CFrame.new(JD.Lamp.Head)
-	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new(0.86, 0.95))
-	r.lampRay.Width0, r.lampRay.Width1 = 1.8, JD.Lamp.Radius * 1.8
+	-- soft at its sides and as wide as its circle; it is gone where it meets the ground, so there is no cut edge
+	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(0.8, 0.88), NumberSequenceKeypoint.new(1, 1) }))
+	r.lampRay.Texture, r.lampRay.TextureMode = Config.CarLamps.HazeTexture, Enum.TextureMode.Stretch
+	r.lampRay.Width0, r.lampRay.Width1 = 2.4, JD.Lamp.Radius * 2.3
 	folder.Parent = workspace
 	rig = r
 end

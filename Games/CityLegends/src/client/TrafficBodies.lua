@@ -395,6 +395,9 @@ function TrafficBodies.buildType(kind: string, rng: Random): Model?
 	local all = {}
 	for _, m in templates() do
 		local e = TrafficMix.byName[m.Name]
+		if kind == "T" and e and e.id == "probox" then -- (a taxi that waits at the rank)
+			return buildFrom({ m }, rng)
+		end
 		if not (e and (e.rare or e.main)) then -- (no parked supercars or buses)
 			table.insert(all, m)
 		end

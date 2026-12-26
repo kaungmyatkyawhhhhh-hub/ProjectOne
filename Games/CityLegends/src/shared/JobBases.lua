@@ -18,7 +18,7 @@ end
 
 return {
 	police = if JailData.On then JailData.Patrol else nil,
-	taxi = { spot(-196, 0.12, 16, 0, -1), spot(-184, 0.12, 16, 0, -1), spot(-208, 0.12, 16, 0, -1), spot(-172, 0.12, 16, 0, -1) },
+	taxi = { spot(-196, 0.12, 16, 0, -1), spot(-184, 0.12, 16, 0, -1), spot(-208, 0.12, 16, 0, -1), spot(-208, 0.12, -1, -1, 0) }, -- (the bay at -172 has a waiting taxi: tools/jail_kit/rank_life.py)
 	delivery = { spot(-256, 0.12, 6, 0, -1), spot(-236, 0.12, 6, 0, -1), spot(-276, 0.12, 6, 0, -1) },
 	tea = { kerb(0), kerb(22), kerb(-22) },
 } :: { [string]: { CFrame } }
