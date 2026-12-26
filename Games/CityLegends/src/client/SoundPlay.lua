@@ -19,6 +19,7 @@ local VOICES, VOICES_LOW = 24, 12
 local TAKES_LOW = 2 -- takes per layer a weak phone loads (memory); two are enough to never repeat one
 local LOW, HIGH, APART = 0.92, 1.08, 0.02 -- the owner's pitch rule
 local BURST, BURST_TIME = 3, 0.1
+local LATE = 0.15 -- s a Sound may need to begin
 local EAR, FAR = 200, 0.4 -- studs an event is heard; past this part of it only its first two layers
 
 SoundPlay.bed = nil :: SoundGroup? -- Audio's group for what lies under everything
@@ -118,8 +119,13 @@ local function pick(layer: { any }): Voice?
 	return if #quiet > 0 then quiet[math.random(1, #quiet)] else busy or same
 end
 
--- (a recording cut off in the middle clicks: it fades over its last 40 ms)
-local function fade(v: Voice, play: number)
+-- (a recording cut off in the middle clicks: it fades over its last 40 ms. By its own place, not by the clock: a Sound begins a
+-- few hundredths after Play, and a tick of 0.08 s was gone before it was heard, 27 Dec)
+local function fade(v: Voice, play: number, to: number?)
+	local s = v.s
+	while to and v.play == play and s.IsPlaying and s.TimePosition < to - 0.04 * s.PlaybackSpeed do
+		task.wait()
+	end
 	for _ = 1, 3 do
 		if v.play ~= play then
 			return
@@ -244,14 +250,14 @@ function SoundPlay.play(key: string, volume: number?, speed: number?, where: any
 		end
 		local length = ((take.to or s.TimeLength) - (take.from or 0)) / s.PlaybackSpeed
 		longest = math.max(longest, length)
-		v.play, v.ends = plays, now + length
+		v.play, v.ends = plays, now + length + LATE
 		lastTake[v.layer] = take
 		table.insert(playing, v)
 	end
 	for _, v in picked do -- (nothing between them, so they start together)
 		v.s:Play()
 		if v.take.to then
-			task.delay(v.ends - now - 0.04, fade, v, plays)
+			task.delay(v.ends - now - LATE - 0.04, fade, v, plays, v.take.to)
 		end
 	end
 	if event.level == "Key" and SoundPlay.onKey then
