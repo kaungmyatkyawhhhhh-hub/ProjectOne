@@ -30,9 +30,9 @@ KINDS = ['R', 'RA', 'RC', 'RU']
 CELL, MARGIN = 1536.0, 24.0
 CLOSE = 0.07
 EXT = 0.3
-TOL = 0.02        # height (paint lies 0.055 or more over the road)
-TXZ, TY = 0.08, 0.012
-GAP = 1.0         # closest two extra points
+TOL = 0.03        # height (the paint and the lane wear are laid on the new surface again: road_drape.py)
+TXZ, TY = 0.10, 0.02
+GAP = 1.5         # closest two extra points
 FILL = 260.0      # a hole up to this big without anything in it is a mistake
 SCRAP = 12.0
 
@@ -347,7 +347,7 @@ def rebuild(cell):
         n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
         flip = n[:, 1] < 0
         t[flip] = t[flip][:, [0, 2, 1]]
-        steep = np.abs(n[:, 1]) < 0.75 * np.linalg.norm(n, axis=1)   # a cliff between two roads side by side: open, as before
+        steep = (np.abs(n[:, 1]) < 0.75 * np.linalg.norm(n, axis=1)) & (np.ptp(t[:, :, 1], axis=1) > 0.9)   # a cliff between two roads side by side: open, as before
         st['steep'] += int(steep.sum())
         t = t[~steep]
         if not len(t):
