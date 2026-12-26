@@ -7,15 +7,13 @@
 	    climbs with every close pass). No words over the road
 	  * six parked cars on the street, drawn on this player's game only: two car models in all, so a phone loads little.
 	    The one you are beside shows its plate big above it
-	  * the lock: a marker runs along a bar, tap while it is on the green. One big button, E or X
-	  * the pay card at the garage
+	  * the lock and the pay card are client/RobCards.lua (every robbery uses them too)
 	Nothing runs while there is no job.
 ]]
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -35,13 +33,13 @@ local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local CustomsClient = require(script.Parent:WaitForChild("CustomsClient"))
 local StreetLife = require(script.Parent:WaitForChild("YangonStreetLife"))
+local RobCards = require(script.Parent:WaitForChild("RobCards"))
 
 local CarJobsClient = {}
 
 local player = Players.LocalPlayer
 local new, tween = Pack.new, UI.kit.tween
 local touch = UI.isTouch
-local MINUS = Color3.fromRGB(255, 142, 132) -- (Pack.RED is too dark for small words)
 local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local call: RemoteFunction
 local job: any = nil -- the server's last word on the job (kind "job")
@@ -59,9 +57,7 @@ local function ask(what: string, arg: any?): any
 	return if ok then res else nil
 end
 
-local function covered(): boolean
-	return UI.modalOpen or Pack.isUp() or UI.firstDrive == true or player.PlayerGui:FindFirstChild("PhotoMode") ~= nil
-end
+local covered = RobCards.covered
 
 local function paintOf(i: number): Color3
 	local c = D.Paints[i].rgb
@@ -446,122 +442,21 @@ end
 ---------------------------------------------------------------------
 -- the lock
 ---------------------------------------------------------------------
-local lockCard: any = nil
-local lockStop: { RBXScriptConnection } = {}
-local green: any, marker: any, tries = nil, nil, {} :: { any }
-local pillsOff: any = nil -- (the GET IN button of your own car: it waits while the lock is open)
-local stillAt: number? = nil -- (tapped: the marker stands where it was until the server's answer)
-
 local function closeLock()
-	for _, c in lockStop do
-		c:Disconnect()
-	end
-	table.clear(lockStop)
-	if lockCard then
-		lockCard:Destroy()
-		lockCard = nil
-	end
-	if pillsOff then
-		pillsOff.Visible = true
-		pillsOff = nil
-	end
-	stillAt = nil
+	RobCards.unlock()
 	for _, s in stands do
 		s.prompt.Enabled = job ~= nil and job.phase == "find" and not s.model:GetAttribute("Tried")
 	end
 end
 
-local function place(at: number)
-	marker.Position = UDim2.fromScale(at, 0.5)
-end
-
-local function tap()
-	local j = job
-	local l = j and j.lock
-	local t = workspace:GetServerTimeNow()
-	if not lockCard or not l or stillAt or t < l.t0 then
-		return
-	end
-	local at = D.mark(t, l.t0, l.sweep)
-	stillAt = at
-	place(at)
-	local good = math.abs(at - l.zone) <= l.half + D.Slack
-	if good then
-		Audio.ui("Confirm", 0.9 + l.k * 0.12)
-		tries[l.k].Size = UDim2.fromScale(1, 1)
-	else
-		Audio.ui("Error")
-		Pack.hop(lockCard:FindFirstChild("Face")) -- (not the card itself: its scale is the screen's)
-	end
-	marker.ImageColor3 = if good then Pack.MONEY else Pack.RED
-	task.spawn(function()
-		local res = ask("tap", t)
-		if not res and lockCard then
-			stillAt = nil -- (it didn't count: the marker runs on)
-			marker.ImageColor3 = Pack.WHITE
-		end
-	end)
-end
-
 local function showLock()
+	for _, s in stands do
+		s.prompt.Enabled = false
+	end
 	local l = job.lock
-	if not lockCard then
-		for _, s in stands do
-			s.prompt.Enabled = false
-		end
-		local pills = player.PlayerGui:FindFirstChild("Pills", true)
-		if pills and pills.Visible then
-			pills.Visible = false
-			pillsOff = pills
-		end
-		local w, h = q(620, 344), q(188, 112)
-		lockCard = Pack.scaled({ Name = "CarJobLock", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(60, 14)), Size = UDim2.fromOffset(w, h), Parent = UI.screen() })
-		local face = Pack.piece("tile", nil, { Name = "Face", Size = UDim2.fromScale(1, 1), Parent = lockCard }, "ImageButton")
-		local side = q(22, 12)
-		table.clear(tries)
-		for i = 1, 3 do
-			local gap = q(10, 6)
-			local each = (w - 2 * side - 2 * gap) / 3
-			local _, fill = Pack.bar({ Accent = "green", Position = UDim2.fromOffset(side + (i - 1) * (each + gap), q(18, 10)), Size = UDim2.fromOffset(each, q(10, 6)), ZIndex = 2, Parent = face })
-			fill.ZIndex = 3
-			tries[i] = fill
-		end
-		local bar, fill = Pack.bar({ Accent = "green", Position = UDim2.fromOffset(side, q(48, 27)), Size = UDim2.new(1, -2 * side, 0, q(38, 24)), ZIndex = 2, Parent = face })
-		fill.ZIndex = 3
-		green = fill
-		marker = Pack.icon("down", q(58, 34), { Name = "Marker", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 5, Parent = bar })
-		local b = Pack.button("green", "NOW!", q(34, 20), { Name = "Tap", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(16, 8)), Size = UDim2.new(1, -2 * side, 0, q(72, 44)), ZIndex = 3, Parent = face })
-		if not touch then
-			local key = Pack.piece("gold", 4, { Name = "Key", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(48, 48), ZIndex = 5, Parent = b })
-			Pack.text(if UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled then "X" else "E", 26, 0, { TextColor3 = Pack.ON_GOLD, ZIndex = 6, Parent = key })
-		end
-		-- (the press itself, not the let-go: the moment counts. The whole card is the target)
-		for _, o in { face, b } do
-			table.insert(lockStop, o.InputBegan:Connect(function(input: InputObject)
-				if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-					tap()
-				end
-			end))
-		end
-		table.insert(lockStop, UserInputService.InputBegan:Connect(function(input, processed)
-			if (input.KeyCode == Enum.KeyCode.E and not processed) or input.KeyCode == Enum.KeyCode.ButtonX then
-				tap()
-			end
-		end))
-		table.insert(lockStop, RunService.RenderStepped:Connect(function()
-			local now = job and job.lock
-			if now and not stillAt then
-				place(D.mark(workspace:GetServerTimeNow(), now.t0, now.sweep))
-			end
-		end))
-	end
-	for i, fill in tries do
-		fill.Size = UDim2.fromScale(if i < l.k then 1 else 0, 1)
-	end
-	green.Position = UDim2.fromScale(l.zone - l.half, 0)
-	green.Size = UDim2.fromScale(l.half * 2, 1)
-	marker.ImageColor3 = Pack.WHITE
-	stillAt = nil
+	RobCards.lock({ k = l.k, n = 3, t0 = l.t0, zone = l.zone, half = l.half, sweep = l.sweep }, function(t: number): any
+		return ask("tap", t)
+	end)
 end
 
 tryOpen = function(i: number)
@@ -582,11 +477,6 @@ end
 ---------------------------------------------------------------------
 -- the pay card
 ---------------------------------------------------------------------
--- (under the police stars while they count)
-local function payTop(): number
-	return if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then q(170, 66) else q(120, 10)
-end
-
 local function payCard(m: any)
 	-- (loud: the whole pay first, then what the alarm took; so the same number is never there twice)
 	local rows = if m.quiet > 0 then { { "The car", m.base }, { "No alarm", m.quiet } } else { { "The car", m.base + D.Quiet }, { "Alarm", -D.Quiet } }
@@ -599,52 +489,7 @@ local function payCard(m: any)
 	if m.cash ~= m.pay then
 		table.insert(rows, { "Your bonuses", m.cash - m.pay })
 	end
-	local mid, w = Pack.mid(q(520, 300))
-	local line, head = q(38, 19), q(70, 36)
-	local c = Pack.scaled({ Name = "CarJobPay", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, payTop()), Size = UDim2.fromOffset(w, head + #rows * line + q(14, 8)), Parent = UI.screen() })
-	local face = Pack.card(Pack.LOOK.green, { Name = "Face", Size = UDim2.fromScale(1, 1), Parent = c }, "TextButton")
-	local side = q(24, 14)
-	local function word(words: string, y: number, h: number, size: number, out: number, color: Color3, align: any): any
-		return Pack.text(words, size, out, { TextColor3 = color, TextXAlignment = align, Position = UDim2.fromOffset(side, y), Size = UDim2.new(1, -2 * side, 0, h), ZIndex = 3, Parent = face })
-	end
-	word("CAR DELIVERED", q(8, 4), head - q(12, 6), q(26, 14.5), q(6, 3.6), Pack.WHITE, LEFT)
-	local total = word("", q(8, 4), head - q(12, 6), q(40, 21), q(8, 4.5), Pack.MONEY, RIGHT)
-	for i, r in rows do
-		local y = head + (i - 1) * line
-		word(r[1], y, line, q(22, 12), 0, Pack.WHITE, LEFT)
-		word((if r[2] < 0 then "-" else "+") .. UI.formatCash(math.abs(r[2])), y, line, q(22, 12), 0, if r[2] < 0 then MINUS else Pack.WHITE, RIGHT)
-	end
-	-- (counted up once)
-	task.spawn(function()
-		local t0 = os.clock()
-		while c.Parent do
-			local k = math.min(1, (os.clock() - t0) / 0.8)
-			total.Text = UI.formatCash(math.floor(m.cash * k))
-			if k >= 1 then
-				break
-			end
-			task.wait()
-		end
-	end)
-	Audio.ui("Cash")
-	local function gone()
-		if c.Parent then
-			c:Destroy()
-		end
-	end
-	face.Activated:Connect(gone)
-	task.spawn(function()
-		local stop = os.clock() + 7
-		while c.Parent and os.clock() < stop do
-			c.Visible = not covered()
-			c.Position = UDim2.new(0.5, mid, 0, payTop())
-			if Driving.isDriving() and Driving.getSpeed() > 40 then
-				break -- (you are off again: nothing over the road)
-			end
-			task.wait(0.25)
-		end
-		gone()
-	end)
+	RobCards.pay("CAR DELIVERED", rows, m.cash)
 end
 
 ---------------------------------------------------------------------
