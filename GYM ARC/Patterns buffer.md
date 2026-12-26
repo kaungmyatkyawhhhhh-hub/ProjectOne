@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | legends td | every thumbnail and the icon got stamped words in the same default font, and AI judges praised it; no rival has a slogan at all | look at what the real pages do before copying our own habit; judges that reward words can't decide about words
 - 27 Dec | legends td | the mouse pointer was baked into three finished pictures, and "ONLY 5%!" read as a sale | look at every corner at full size; a number needs its meaning beside it
 - 27 Dec | coordinator | vault.sh get wiped a sound lesson that another session had saved only on this PC; now get stops when the PC has something the web never saw | a fetch may never overwrite the only copy
 - 27 Dec | gym-arc-older-look | asked for calmer menus, I also threw away the brushed gold and steel the owner liked (childish = icons, font and crowding, not the metal) | change only the layer that was named (2nd time, see legends td 26 Dec); old one beside the new one in the FIRST picture
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 25 Dec | gui-modern | a bar at 38% stood under "600 / 600 coins": the bar counted the day's goals, the words counted coins | one bar, one number: the one in the words above it
 - 25 Dec | gui-modern | Studio's execute_luau puts the camera back when it ends, so a window that turns the camera looked broken: open it with task.delay, after the call | rule out the test tool before you fix the game
 - 25 Dec | gui-modern | a pop-up card was placed while its screen was still hidden, so it used made-up sizes and lay 47 px off on a notch phone: turn the screen on first, place it again 0.1 s later | measure only what is drawn
-- 25 Dec | gui-modern | the right-hand cards grew to the bottom: automatic HEIGHT counted our plate, the same mistake as the button WIDTH fixed before; I fixed one side only. Second time, so now a check: `test/right_cards.luau` | fix the class, not the case

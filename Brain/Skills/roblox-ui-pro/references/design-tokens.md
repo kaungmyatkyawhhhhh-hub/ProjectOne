@@ -43,7 +43,7 @@ A bigger gap means "different group". If two gaps are almost equal (10 vs 12), m
 | Panel title | 26–32 | One per panel |
 | Hero (reward, "LEVEL UP!", price on a big offer) | 40–56 | One per screen, briefly |
 
-One display font + at most one body font. Kid games: `FredokaOne` or `LuckiestGuy` for display, `FredokaOne` or `BuilderSans` Bold for the rest. Clean games: `BuilderSans` throughout, weight for hierarchy.
+One display font + at most one body font. Kid games: `FredokaOne` or `LuckiestGuy` for display, `FredokaOne` or `BuilderSans` Bold for the rest. Clean games: `BuilderSans` throughout, weight for hierarchy. **Never LuckiestGuy on thumbnails, icons or logos** (owner, 27 Dec 2026: "the exact one that every claude uses"); in a new game's UI, show the owner other fonts first.
 
 ## Touch and sizes
 

@@ -162,3 +162,10 @@ No brands, logos, copyrighted characters or baked text. Never buy, type password
 - **Name the plain shape.** "Blocky hand" gave a hand with fingers; "one plain square block, WITHOUT any fingers, like his other arm" was right.
 - **Compare small features with the sheet** (moustache, hands, belly): those are what gets lost.
 - **One chat per picture, three tabs at once.** Saving: a black layer over the page, the picture at full width, two captures, then `gpt/take3.py`. Rest the mouse outside the picture.
+
+## Lessons (27 Dec 2026, Creature Tower Defense: words inside the picture)
+- ChatGPT adds lettering well as an EDIT of a finished clean picture: "keep the creature, light, colours, places EXACTLY, add only ...". Say what the letters are MADE of, which light falls on which side, what passes in front of and behind them, and the exact spelling. Both tries were right the first time, one minute each.
+- Always end with: no cartoon bubble font, no outline, no sticker edge, no yellow-orange gradient, no other words. LuckiestGuy sticker words are rejected by the owner (see roblox-icon-thumbnail, 27 Dec); the LuckiestGuy tip further up is not for thumbnails or icons.
+- Always keep the clean picture without words: it is the base for every later version.
+- It turned flying beads into balloons (little knots) and a tongue into a ball: look at every small round thing up close, then one "change only these two things" follow-up.
+- The Chrome link can drop during an upload or a click: read the page (images attached, address changed) before repeating.
