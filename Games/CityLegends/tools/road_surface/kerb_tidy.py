@@ -2,7 +2,7 @@
 wedges between two pavements closed, fewer triangles.
     python kerb_tidy.py <work dir> [cells]    reads ../road_clean/npz, OT.npy and npz/ (road_rebuild.py) -> <work dir>/kp/<cell>.npz (K, P)
 A kerb or pavement piece with less than SCRAP of anything within 1 stud is a scrap. An island inside the road up to ISLE big gets
-one round outline: 0.9 of kerb round one pavement."""
+one round outline: 0.9 of kerb round one pavement (bigger ones, up to BIG, when they are paved all over)."""
 import collections, json, os, sys, time
 from multiprocessing import Pool
 import numpy as np
@@ -18,6 +18,7 @@ import road_drape
 
 SRC = os.path.abspath(os.path.join(HERE, '..', '..', 'build', 'road_clean', 'npz'))
 SCRAP, ISLE, KERB = 20.0, 450.0, 0.9
+BIG = 6000.0       # bigger islands too, when they are paved all over (a ring round a block of houses is not an island)
 TOLS = {'K': (0.10, 0.04), 'P': (0.12, 0.04)}
 
 
@@ -95,7 +96,7 @@ def one(cell):
         if wa[wide[j[0]]] < SCRAP:
             st['scraps'] += 1
             continue
-        if 20 <= ta[c] < ISLE and kk[c, 2] == 0 and kk[c, 0] > 0.12 * ta[c] and kk[c, 1] > 0:
+        if 20 <= ta[c] < BIG and kk[c, 2] == 0 and kk[c, 0] > (0.12 if ta[c] < ISLE else 0.03) * ta[c] and kk[c, 1] > 0:
             isles[c].append(it)
         else:
             keep.append(it)
@@ -105,14 +106,17 @@ def one(cell):
         done = False
         if ks and ps:
             o = union([x[2] for x in its])
-            o = o.buffer(0.8).buffer(-0.8)
+            big = ta[c] >= ISLE
+            o = o.buffer(2.2 if big else 0.8).buffer(-2.2 if big else -0.8)
             o = o.buffer(-1.3).buffer(1.3, quad_segs=6)
             o = max(polys(o), key=lambda g: g.area) if polys(o) else None
+            if big and o is not None and (shapely.Polygon(o.exterior).area > 1.06 * o.area or o.area < 0.9 * union([x[2] for x in its]).area):
+                o = None
+            st['big islands'] += int(big and o is not None)
             if o is not None and o.area > 12:
                 o = shapely.Polygon(o.exterior).simplify(0.08)
                 ring = o.buffer(1.2).difference(o)
-                if roadnear(ring, its[0][3]).intersection(ring).area > 0.85 * ring.area:
-                    big = max(ks, key=lambda x: x[2].area)[1]
+                if roadnear(ring, its[0][3]).intersection(ring).area > (0.75 if big else 0.85) * ring.area:
                     Sk = Sheet(np.concatenate([x[1].T for x in ks]), np.concatenate([x[1].G for x in ks]), None)
                     Sp = Sheet(np.concatenate([x[1].T for x in ps]), np.concatenate([x[1].G for x in ps]), None)
                     keep.append(['K', Sk, o.difference(o.buffer(-KERB)), its[0][3]])
