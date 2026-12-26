@@ -442,6 +442,8 @@ guard("CarLevels", function() CarLevels.init(ctx) end)
 guard("OnFoot", function() OnFoot.init(ctx) end)
 guard("Doors", function() require(script.Parent:WaitForChild("Doors")).init(ctx) end) -- (2026-11-08) scissor doors (Config.Doors)
 guard("Police", function() Police.init(ctx) end)
+local Rob = require(script.Parent:WaitForChild("Rob"))
+guard("Rob", function() Rob.init(ctx, Police) end) -- (26 Dec 2026) what every robbery shares: taps, bag, shutter, streak (before them all)
 guard("Bank", function() Bank.init(ctx, Police) end)
 guard("Activities", function() Activities.init(ctx) end)
 guard("Houses", function() Houses.init(ctx) end)
@@ -829,6 +831,8 @@ guard("Care", function() Care.init(ctx) end)
 guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(ctx, Police, Towers) end)
 guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
 guard("CarJobs", function() CarJobs.init(ctx, Police) end)
+guard("Guns", function() require(script.Parent:WaitForChild("Guns")).init(ctx, Police) end) -- (26 Dec 2026) the two guns, Config.Guns
+guard("CashTruck", function() require(script.Parent:WaitForChild("CashTruck")).init(ctx, Police) end) -- (26 Dec 2026) Config.Robberies.Truck
 guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket")).init(ctx) end) -- (24 Dec) the dealer's Night Market: 4 things, new every 3 hours
 guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up
 task.defer(function() guard("VenueLooks", function() require(script.Parent:WaitForChild("VenueLooks")).apply() end) end) -- (2026-11-21) real places' colours on the venues beside them
@@ -1099,6 +1103,7 @@ Crash.OnServerEvent:Connect(function(player: Player)
 		Earned:FireClient(player, { amount = 0, combo = 0, kind = "crash" })
 	end
 	CarJobs.hit(player)
+	Rob.hit(player)
 end)
 
 local E = Config.Economy
