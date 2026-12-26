@@ -218,6 +218,10 @@ R.run(80)
 p = person(24) walk(p, Vector3.new(700, 0, 0)) zero()
 lock(p, "vault", count()) R.run(D.LockTime + 3)
 check("cheat", "stands at a lock for ever: it lets go", off == 1)
+zero() lock(p, "vault", count()) for _ = 1, 8 do R.run(15) send(p, { turned = 1 }) end
+check("cheat", "looks busy at a lock for ever: it lets go too", off == 1, off)
+zero() lock(p, "vault", count()) for _ = 1, 3 do R.run(15) send(p, { turned = 1 }) end
+check("honest", "a slow beginner at the wheel stays in after 45 s", off == 0, off) Rob.letgo(p) R.run(1)
 lock(p, "atm", count()) p:SetAttribute("Officer", true)
 at_(p, 0.3) check("cheat", "becomes police with it open: no robbery", send(p, { i = 1 }) == false and done == 0)
 R.run(1) check("honest", "...and the lock is free", off == 2)

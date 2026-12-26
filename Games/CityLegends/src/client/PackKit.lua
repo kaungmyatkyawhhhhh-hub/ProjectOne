@@ -890,26 +890,29 @@ end
 -- a finger or the cursor held down on `o`: move(where, true) at the start, move(where, false) while it moves, stop() at the
 -- end. `where` is in the px of o.AbsolutePosition
 function PackKit.drag(o: any, move: (Vector2, boolean) -> (), stop: (() -> ())?)
-	local held = false
+	local held: any = nil -- (that finger only: a second one on the screen moves nothing and lets go of nothing)
+	local function his(input: any, mouse: any): boolean
+		return held ~= nil and (input == held or (input.UserInputType == mouse and held.UserInputType == Enum.UserInputType.MouseButton1))
+	end
 	o.InputBegan:Connect(function(input: any)
 		local t = input.UserInputType
 		if not held and (t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch) then
-			held = true
+			held = input
 			task.defer(function()
-				if held then
+				if held == input then
 					move(PackKit.at(o, if t == Enum.UserInputType.Touch then finger else UserInputService:GetMouseLocation()), true)
 				end
 			end)
 		end
 	end)
 	local c1 = UserInputService.InputChanged:Connect(function(input: any)
-		if held and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		if his(input, Enum.UserInputType.MouseMovement) then
 			move(PackKit.at(o, inPx(input)), false)
 		end
 	end)
 	local c2 = UserInputService.InputEnded:Connect(function(input: any)
-		if held and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-			held = false
+		if his(input, Enum.UserInputType.MouseButton1) then
+			held = nil
 			if stop then
 				stop()
 			end

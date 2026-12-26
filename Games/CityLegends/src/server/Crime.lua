@@ -550,6 +550,9 @@ local function buildAtms()
 				done = stops,
 				letgo = stops,
 			})
+			if prompt.Enabled then -- (it didn't open)
+				user = nil
+			end
 		end)
 		Guns.target(box, {
 			at = function()

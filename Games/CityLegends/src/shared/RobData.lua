@@ -20,6 +20,7 @@ local D = {
 		bank = { quiet = 75, loud = 50, miss = 3 },
 		gems = { loud = 45, miss = 3 },
 	},
+	LockMost = 90, -- s for one step, however busy he looks
 	LockTime = 20, -- s without a movement: the hand game is let go (it stays shut for everybody else meanwhile)
 	Quiet = 25, -- s after the last noise a place that nobody opened is quiet again
 	Shut = 60, -- s the vault stays shut when somebody made a noise there and gave up

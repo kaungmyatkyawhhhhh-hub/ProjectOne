@@ -499,7 +499,7 @@ local function step(player: Player)
 	local l = locks[player]
 	if l then
 		local root = footRoot(player)
-		local gone = player:GetAttribute("Lockup") or player:GetAttribute("Officer") or now() > l.alive + D.LockTime
+		local gone = player:GetAttribute("Lockup") or player:GetAttribute("Officer") or now() > l.alive + D.LockTime or now() > l.t0 + D.LockMost
 		if not root or (root.Position - l.at).Magnitude > H.Kinds[l.kind].leash or gone then
 			closeLock(player, l, true)
 		elseif l.p.ends and now() > l.t0 + l.p.ends + 0.3 then

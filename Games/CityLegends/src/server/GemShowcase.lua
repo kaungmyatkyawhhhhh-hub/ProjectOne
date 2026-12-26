@@ -67,6 +67,7 @@ type Case = {
 	state: string, -- "whole" | "smashed" | "empty"
 	smashedAt: number,
 	showpiece: boolean,
+	cutter: Player?, -- his hands are on it
 }
 local cases: { Case } = {}
 local shopPrompt: ProximityPrompt? = nil
@@ -693,6 +694,9 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 		c.smash.Enabled = false
 		c.shards:Emit(if c.showpiece then 60 else 40)
 		c.grab.Enabled = true
+		if c.cutter then
+			Rob.letgo(c.cutter) -- (somebody shot it open under his hands)
+		end
 	end
 	-- the stones into the bag (false: it is full)
 	local function take(c: Case, who: Player): boolean
@@ -772,8 +776,10 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 					return
 				end
 				local function back()
+					c.cutter = nil
 					c.smash.Enabled = whole()
 				end
+				c.cutter = who
 				c.smash.Enabled = not Rob.openLock(who, {
 					kind = if c.showpiece then "dome" else "case",
 					at = c.glass.Position,
@@ -790,6 +796,9 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 					end,
 					letgo = back,
 				})
+				if c.smash.Enabled then -- (it didn't open)
+					c.cutter = nil
+				end
 				return
 			end
 			if not workspace:GetAttribute("Rob_gems") then

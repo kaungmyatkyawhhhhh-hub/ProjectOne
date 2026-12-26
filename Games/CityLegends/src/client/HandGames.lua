@@ -341,10 +341,11 @@ local function letGo(me: any)
 		me.back = true -- (it runs back until he holds it again)
 		hit("HandThud", 0.6, 0.8)
 		say("LET GO WHEN IT IS GREEN", AMBER)
+		ask({ turned = me.turned }) -- (the server hears that he is still at it)
 	end
 end
 local function hold(me: any, angle: number)
-	if me.held then
+	if me.held and now() >= me.t0 then -- (the server's clock starts then)
 		turn(me, wrap(angle - me.held))
 	end
 	me.held, me.back = angle, false
@@ -429,6 +430,10 @@ GAMES.dial = {
 		end
 	end,
 	down = function(me, at)
+		if (at - me.off).Magnitude < q(60, 30) then -- (across the hub: the angle means nothing there)
+			me.held = nil
+			return
+		end
 		hold(me, around(at - me.off))
 	end,
 	up = letGo,
@@ -440,6 +445,9 @@ GAMES.dial = {
 		end
 	end,
 	wheel = function(me, z)
+		if now() < me.t0 then
+			return
+		end
 		me.rolled, me.back = os.clock(), false
 		turn(me, z * 8)
 	end,
@@ -452,7 +460,7 @@ local ROWS = { 6, 5, 4, 3 }
 GAMES.grab = {
 	build = function(me)
 		me.calm = #me.p.looks == 0
-		me.pile, me.taps, me.batch, me.sent, me.seen = {}, 0, {}, 0, {}
+		me.pile, me.taps, me.batch, me.fresh, me.sent, me.seen = {}, 0, {}, 0, 0, {}
 		putBag()
 		local w = if me.calm then q(130, 66) else q(210, 92)
 		local list = {}
@@ -478,8 +486,14 @@ GAMES.grab = {
 	frame = function(me, _dt, t)
 		if #me.batch > 0 and t - me.sent > 0.2 then
 			me.sent = t
-			ask({ taps = me.batch })
-			me.batch = {}
+			local n = me.fresh
+			ask({ taps = me.batch }, function(said)
+				if not said then -- (lost on the way: they don't count)
+					me.taps -= n
+					me.fill.Size = UDim2.fromScale(me.taps / me.p.taps, 1)
+				end
+			end)
+			me.batch, me.fresh = {}, 0
 		end
 		if me.calm then
 			return
@@ -521,6 +535,7 @@ GAMES.grab = {
 			return
 		end
 		me.taps += 1
+		me.fresh += 1
 		me.fill.Size = UDim2.fromScale(me.taps / me.p.taps, 1)
 		-- (the pile is a drawing: it gets lower only for the last eighteen)
 		local top = me.pile[#me.pile]
@@ -717,6 +732,9 @@ GAMES.cut = {
 	end,
 	up = function(me)
 		me.point, me.cutting = nil, false
+		if not me.asked then
+			ask({ path = {} }) -- (still at it)
+		end
 	end,
 	stick = function(me, angle)
 		if angle then
@@ -778,10 +796,6 @@ local function putBack(me: any)
 	for _, m in me.moved do
 		m.s.Scale, m.o.Position, m.o.AnchorPoint = m.scale, m.pos, m.anchor
 	end
-	local pad = player.PlayerGui:FindFirstChild("TouchGui")
-	if pad then
-		pad.Enabled = GuiService.TouchControlsEnabled
-	end
 	-- (a menu that opened over it wants them hidden still)
 	task.spawn(function()
 		while RobCards.covered() do
@@ -790,6 +804,10 @@ local function putBack(me: any)
 		if g then -- (the next one is open already: it gives them back)
 			g.hud, g.pills = g.hud or me.hud, g.pills or me.pills
 			return
+		end
+		local pad = player.PlayerGui:FindFirstChild("TouchGui")
+		if pad then
+			pad.Enabled = GuiService.TouchControlsEnabled
 		end
 		if me.hud then
 			UI.showHud(true)
@@ -866,6 +884,9 @@ local function leave()
 		close()
 		task.spawn(function()
 			pcall(function()
+				if me.batch and #me.batch > 0 then -- (the last taps count too)
+					me.call:InvokeServer("hand", { taps = me.batch, t = now() })
+				end
 				me.call:InvokeServer("letgo")
 			end)
 		end)
@@ -939,7 +960,7 @@ local function begin(l: any, call: RemoteFunction)
 		call = call, game = GAMES[l.game], n = l.n, k = l.k, p = l.p, t0 = l.t0,
 		root = root, dim = dim, wash = wash, field = field, stage = stage, title = title, w = w, h = h,
 		shake = 0, age = 0, quiet = 0, walk = 0, conns = {}, moved = {},
-		from = cam.CFrame, eye = CFrame.lookAt(eye, look + Vector3.new(0, e[3], 0)),
+		from = cam.CFrame, cam = cam.CFrame, eye = CFrame.lookAt(eye, look + Vector3.new(0, e[3], 0)),
 	}
 	RobCards.hands = true
 	ProximityPromptService.Enabled = false -- (E is his hand now, not the next cart)
@@ -969,7 +990,7 @@ local function begin(l: any, call: RemoteFunction)
 		dim.InputBegan:Connect(function(input: InputObject)
 			local t = input.UserInputType
 			if (t == Enum.UserInputType.Touch or t == Enum.UserInputType.MouseButton1) and g == me and not me.over then
-				(me.game.down :: any)(me, there(Vector2.new(input.Position.X, input.Position.Y)))
+				(me.game.down :: any)(me, there(Pack.at(dim, Vector2.new(input.Position.X, input.Position.Y) + GuiService:GetGuiInset())))
 			end
 		end)
 	end
