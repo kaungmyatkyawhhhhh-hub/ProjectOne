@@ -6,7 +6,7 @@ Three calls (Studio lock taken, FreshPlayer ON, nothing is saved, nothing stays 
   3. start_stop_play  is_start = false
 Not in v5026 / v5027 yet: the next session that saves the place adds it once as a ModuleScript in ReplicatedStorage.Tools (multi_edit,
 Edit) together with the vault's newer GymArcDoctor files. Never save the place only for this.
-SHORT (3 min at most) = every fix. FULL (12 min at most) = before a publish.
+SHORT (5 min at most) = every fix. FULL (15 min at most) = before a publish.
 Again after a planted fault, in the same Play: the same call with { only = { "windows" } } (block names = the sheet's first column).
 How it is built: Go() runs in execute_luau and only builds; ServerMain() is a real Script and ClientMain() a real client script,
 so both share the game's own modules. Every block has a time limit; a block that hangs or errors is a FAIL and the rest goes on.
@@ -22,7 +22,7 @@ local Check = {}
 local HOLDER = "GymArcCheckRun"
 local DOCTOR = { "GymArcDoctor", "GymArcDoctorClient", "GymArcDoctorBosses", "GymArcDoctorOutfit" }
 local PHONE, SMALL = Vector2.new(844, 390), Vector2.new(568, 320)
-Check.Limit = { SHORT = 180, FULL = 720 }
+Check.Limit = { SHORT = 300, FULL = 900 }
 Check.MaxLines = 40
 local HUD_THINGS = 8 -- words and pictures the walking HUD draws at least
 local MENU_BUTTONS = 4 -- Shop, Body, Items, More
@@ -194,6 +194,181 @@ Check.Windows = {
 Check.Xmas = {
 	{ "Christmas", "advent", "OpenShop", "Christmas" }, { "Calendar", "advent", "OpenCalendar", "Christmas" }, { "North Star", "limited", "NorthStar", nil },
 }
+
+-- "npcs always run into some stuff, walk in place, gets stuck" (owner, 26 Dec): every NPC with legs, 5 looks a second, against what his
+-- legs and his route really do. `places` = where the player stands, one after the other. Returns { per NPC }, { totals }
+function Check.Watch(player: Player, seconds: number, places: { Vector3 }, block: boolean?)
+	local NpcPath = require(game:GetService("ServerScriptService").Server.NpcPath)
+	local AnimIds = require(ReplicatedStorage.Shared.AnimIds)
+	local FLAT = Vector3.new(1, 0, 1)
+	local folder = workspace.NPCs
+	local all, going = {}, {} -- [npc] = the walk he is on
+	local total = { march = 0, glide = 0, stuck = 0, inside = 0, pushes = 0, walks = 0, failed = 0, straight = 0, plans = 0, looks = 0, slowest = 0 }
+	local walk, plan = NpcPath.Walk, NpcPath.Plan
+	local planning = {}
+	NpcPath.Plan = function(npc, from, target)
+		planning[npc] = os.clock()
+		total.plans += 1
+		local a, b2 = plan(npc, from, target)
+		total.slowest = math.max(total.slowest, os.clock() - planning[npc])
+		planning[npc] = nil
+		if a and not b2 then total.straight += 1 if all[npc] then all[npc].straight += 1 end end
+		return a, b2
+	end
+	NpcPath.Walk = function(npc, humanoid, target, opts)
+		local before = going[npc]
+		local mine = { target = target, at = os.clock(), from = npc:GetPivot().Position }
+		going[npc] = mine
+		local ok, arrived, replaced, why = pcall(walk, npc, humanoid, target, opts)
+		going[npc] = before
+		local e = all[npc]
+		total.walks += 1
+		if e then
+			e.walks += 1
+			if not (ok and arrived) then
+				e.failed += 1
+				total.failed += 1
+				local now = npc:GetPivot().Position
+				e.routes[string.format("(%.0f,%.0f,%.0f)>(%.0f,%.0f,%.0f) ended %.0f away%s", mine.from.X, mine.from.Y, mine.from.Z, target.X, target.Y, target.Z, ((now - target) * FLAT).Magnitude, if ok then ", " .. tostring(why) else " ERROR " .. tostring(arrived))] = true
+			end
+		end
+		if not ok then error(arrived, 0) end
+		return arrived, replaced
+	end
+	for _, npc in ipairs(folder:GetChildren()) do
+		local hum = npc:FindFirstChildOfClass("Humanoid")
+		if npc:IsA("Model") and hum and npc:FindFirstChild("HumanoidRootPart") then
+			all[npc] = { name = npc.Name, hum = hum, root = npc.HumanoidRootPart, walkId = string.match(tostring(AnimIds.For(npc).Walk or AnimIds.Walk), "%d+"), past = {}, march = 0, marchNow = 0,
+				longest = 0, glide = 0, stuck = 0, inside = 0, pushes = 0, walks = 0, failed = 0, straight = 0, far = 0, why = {}, hits = {}, routes = {}, spots = {} }
+		end
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	-- his trunk as a part: real shapes are compared (a box around a curved rail is no rail)
+	local trunk = Instance.new("Part")
+	trunk.Name, trunk.Anchored, trunk.CanCollide, trunk.CanTouch, trunk.CanQuery, trunk.Transparency = "GymArcCheckTrunk", true, false, false, false, 1
+	trunk.Size = Vector3.new(2.2, 2.6, 1.4)
+	trunk.Parent = workspace
+	local function bump(t, key) t[key] = (t[key] or 0) + 1 end
+	local STEP = 0.2
+	local t0, last = os.clock(), os.clock()
+	local place, inWay = 0, nil
+	while os.clock() - t0 < seconds do
+		task.wait(STEP)
+		local now = os.clock()
+		local dt = now - last
+		last = now
+		total.looks += 1
+		local want = math.min(#places, 1 + math.floor((now - t0) / (seconds / #places)))
+		if want ~= place then
+			place = want
+			if player.Character then player.Character:PivotTo(CFrame.new(places[place])) end
+		end
+		-- (somebody stands in their way: every 12 s the player goes 7 studs in front of one who walks, for 4 s)
+		if block and player.Character then
+			local phase = (now - t0) % 12
+			if phase < 4 and not inWay then
+				local best = nil
+				for npc, e in pairs(all) do if going[npc] and (e.root.AssemblyLinearVelocity * FLAT).Magnitude > 5 and not NpcPath.OnStairs(e.root.Position) then best = e end end
+				if best then
+					inWay = best
+					player.Character:PivotTo(CFrame.new(best.root.Position + (best.root.AssemblyLinearVelocity * FLAT).Unit * 7 + Vector3.new(0, 1, 0)))
+				end
+			elseif phase >= 4 and inWay then
+				inWay = nil
+				player.Character:PivotTo(CFrame.new(places[place]))
+			end
+		end
+		local bodies = { folder }
+		for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(bodies, p.Character) end end
+		params.FilterDescendantsInstances = bodies
+		for npc, e in pairs(all) do
+			local pos = e.root.Position
+			table.insert(e.past, 1, { pos = pos, at = now })
+			while #e.past > 40 do table.remove(e.past) end
+			if e.past[2] then e.far += math.min(((pos - e.past[2].pos) * FLAT).Magnitude, 5) end
+			local legs = false
+			for _, track in ipairs(e.hum.Animator:GetPlayingAnimationTracks()) do
+				if track.IsPlaying and track.Speed > 0.05 and track.WeightTarget > 0.3 and string.match(track.Animation.AnimationId, "%d+") == e.walkId then legs = true end
+			end
+			local function moved(sec: number): number? -- the farthest he was from here in the last sec
+				local far, old = 0, false
+				for _, p in ipairs(e.past) do
+					far = math.max(far, ((p.pos - pos) * FLAT).Magnitude)
+					if now - p.at >= sec then old = true break end
+				end
+				return if old then far else nil
+			end
+			e.legsFor = if legs then (e.legsFor or 0) + dt else 0
+			local trip = going[npc]
+			local slow = moved(2)
+			if legs and e.legsFor >= 2 and slow and slow < 1 then
+				if e.marchNow == 0 then e.marchNow = 2 e.march += 2 total.march += 2 end
+				e.marchNow += dt
+				e.march += dt
+				total.march += dt
+				e.longest = math.max(e.longest, e.marchNow)
+				local why = "against something"
+				if planning[npc] then why = "still thinking about the way"
+				elseif trip then
+					local who = NpcPath.Blocker(npc, e.root, (trip.target - pos) * FLAT)
+					if who then why = "waits for " .. who.Name elseif e.root.Anchored then why = "frozen" end
+				else why = "has nowhere to go" end
+				bump(e.why, why)
+				bump(e.spots, string.format("(%.0f,%.0f)", pos.X, pos.Z))
+			else
+				e.marchNow = 0
+			end
+			-- (the other way round: he glides along with standing legs)
+			if trip and not legs and not e.root.Anchored and (e.root.AssemblyLinearVelocity * FLAT).Magnitude > 3 then
+				e.glideFor = (e.glideFor or 0) + dt
+				if e.glideFor > 0.7 then e.glide += dt total.glide += dt end
+			else e.glideFor = 0 end
+			local five = moved(5)
+			if trip and now - trip.at > 5 and five and five < 1.5 then e.stuck += dt total.stuck += dt end
+			if trip and not e.root.Anchored and (e.root.AssemblyLinearVelocity * FLAT).Magnitude > 0.5 then
+				-- the trunk, chest high: what is he in?
+				trunk.CFrame = e.root.CFrame * CFrame.new(0, 0.3, 0)
+				for _, part in ipairs(workspace:GetPartsInPart(trunk, params)) do
+					if part.Transparency < 0.9 and part.Size.Magnitude > 0.8 and not part:IsA("Terrain") then
+						e.inside += dt
+						total.inside += dt
+						bump(e.hits, string.gsub(part:GetFullName(), "^Workspace%.", "") .. (if part.CanCollide then "" else " (no collision)"))
+						break
+					end
+				end
+				for _, p in ipairs(Players:GetPlayers()) do
+					local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+					if r and ((r.Position - pos) * FLAT).Magnitude < 2 and math.abs(r.Position.Y - pos.Y) < 4 then e.pushes += dt total.pushes += dt end
+				end
+			end
+		end
+	end
+	trunk:Destroy()
+	NpcPath.Walk, NpcPath.Plan = walk, plan
+	total.seconds = os.clock() - t0
+	return all, total
+end
+function Check.WatchText(all, total): string
+	local function top(t, n: number): string
+		local list = {}
+		for k, v in pairs(t) do table.insert(list, { k, if v == true then 1 else v }) end
+		table.sort(list, function(a, b) return a[2] > b[2] end)
+		local out = {}
+		for i = 1, math.min(n, #list) do table.insert(out, list[i][1] .. (if list[i][2] > 1 then " x" .. list[i][2] else "")) end
+		return table.concat(out, "; ")
+	end
+	local out = { string.format("%.0f s | on the spot with walking legs %.0f s | gliding %.0f s | no progress %.0f s | inside things %.0f s | in a player %.1f s | walks %d, not arrived %d | plans %d, straight lines %d, slowest %.1f s", total.seconds, total.march, total.glide,
+		total.stuck, total.inside, total.pushes, total.walks, total.failed, total.plans, total.straight, total.slowest) }
+	for _, e in pairs(all) do
+		if e.walks > 0 or e.march > 0 then
+			table.insert(out, string.format("%s: walked %.0f studs, %d walks (%d not arrived, %d straight) | on the spot %.0f s, longest %.0f: %s @ %s | gliding %.0f s | no progress %.0f s | inside %.0f s: %s | routes: %s", e.name, e.far, e.walks, e.failed,
+				e.straight, e.march, e.longest, top(e.why, 3), top(e.spots, 3), e.glide, e.stuck, e.inside, top(e.hits, 3), top(e.routes, 3)))
+		end
+	end
+	return table.concat(out, "\n")
+end
 
 function Check.ServerMain(holder)
 	local params = HttpService:JSONDecode(holder:GetAttribute("Params"))
@@ -694,6 +869,254 @@ function Check.ServerMain(holder)
 		faces(b, "after the load: ")
 		b.note("version 0 to 3: stars, size, skin, gift, limited, coins, the body after it")
 	end })
+	------------------------------------------------------------------ (26 Dec, three owner reports)
+	-- where `at` stands on the floor: the spot for the player's root
+	local function standOn(x: number, z: number, y: number?): CFrame
+		local r, h = root(), player.Character:FindFirstChildOfClass("Humanoid")
+		local p = RaycastParams.new()
+		p.FilterDescendantsInstances = { player.Character }
+		p.RespectCanCollide = true
+		local hit = workspace:Raycast(Vector3.new(x, y or 8, z), Vector3.new(0, -40, 0), p)
+		return CFrame.new(x, (if hit then hit.Position.Y else 0) + r.Size.Y / 2 + h.HipHeight + 0.3, z)
+	end
+	-- "how do i take off this ugly skin", "i dont see gingerbread": the worn skin is the first card in Items, and its button takes it off at once
+	table.insert(B, { "skins", 60, true, function(b)
+		ready(3)
+		local x = if type(data().xmas) == "table" then table.clone(data().xmas) else {}
+		x.unlocks = if type(x.unlocks) == "table" then table.clone(x.unlocks) else {}
+		x.unlocks.Gingerbread, x.unlocks.FrostTitan = true, true
+		PlayerData.SetTable(player, "xmas", x)
+		local Alters = require(ReplicatedStorage.Shared.Config.Alters)
+		local alter = table.clone(data().alter or {})
+		alter.highest, alter.equipped, alter.variant = math.max(tonumber(alter.highest) or 0, 15), 0, nil
+		PlayerData.SetTable(player, "alter", alter)
+		local highest = alter.highest
+		require(game:GetService("ServerScriptService").Server.BodyService).Rebuild(player)
+		task.wait(1)
+		-- the four saves there are: a Christmas skin over an old Body Alter, only the alter, only a Christmas skin, nothing. One tap = your own body
+		for _, case in ipairs({ { "Gingerbread over Gold", 15, "Gingerbread" }, { "Gold", 15 }, { "Frost Titan", 0, "FrostTitan" }, { "nothing on", 0 } }) do
+			b.at = case[1]
+			local got = must(ask(34, "skin", case[2], case[3], Alters.List[15].id))
+			for _, f in ipairs(got.fails) do b.fail(case[1] .. ": " .. f) end
+			b.pass(got.passes)
+			local d = data().alter or {}
+			b.want(d.variant == nil and (tonumber(d.equipped) or 0) == 0, case[1] .. ": the save still wears " .. tostring(d.variant or d.equipped) .. " (it is back after a rejoin)")
+			b.want(d.highest == highest and Alters.OwnsSkin(data(), 15) and Alters.OwnsVariant(data(), "Gingerbread"), case[1] .. ": a skin you own is lost")
+			b.want(player:GetAttribute("Alter") == nil, case[1] .. ": the server still puts it on (attribute Alter)")
+			if got.off then b.note(string.format("%s off in %.1f s", case[1], got.off)) end
+		end
+		-- the body is made again from the save (as at a join): still your own
+		player:LoadCharacter()
+		waitFor(8, function() return player.Character and player.Character:FindFirstChild("UpperTorso") end)
+		task.wait(3)
+		b.want(player:GetAttribute("Alter") == nil, "a new body from the same save wears a skin again")
+		waitFor(12, function() return ask(3, "calm") == true end)
+	end })
+	-- "also i can skate in gym": the map itself is measured (a roof over the spot and 6 studs all round it = a building), so a rebuilt map FAILs here
+	table.insert(B, { "skate", 45, true, function(b)
+		ready(1)
+		local Town = require(ReplicatedStorage.Shared.Config.Town)
+		local p = RaycastParams.new()
+		p.FilterDescendantsInstances = { workspace.NPCs, player.Character }
+		local function roof(x: number, z: number): boolean
+			local from, left = Vector3.new(x, 3.5, z), 55
+			for _ = 1, 6 do
+				local hit = workspace:Raycast(from, Vector3.new(0, left, 0), p)
+				if not hit then return false end
+				if hit.Instance.Transparency < 0.9 then return true end
+				left -= hit.Position.Y - from.Y + 0.05
+				from = hit.Position + Vector3.new(0, 0.05, 0)
+			end
+			return false
+		end
+		local under, inside, bad = {}, 0, {}
+		for x = -168, 192, 6 do
+			for z = -120, 252, 6 do under[x .. "," .. z] = roof(x, z) end
+			if x % 60 == 0 then task.wait() end
+		end
+		for x = -162, 186, 6 do
+			for z = -114, 246, 6 do
+				local all = true
+				for dx = -6, 6, 6 do for dz = -6, 6, 6 do all = all and under[(x + dx) .. "," .. (z + dz)] end end
+				if all then
+					inside += 1
+					if Town.IsOutdoors(Vector3.new(x, 4, z)) then table.insert(bad, x .. "," .. z) end
+				end
+			end
+		end
+		b.want(inside > 700, "only " .. inside .. " spots under a roof found: this check does not see the buildings any more")
+		if #bad > 0 then b.fail(#bad .. " of " .. inside .. " spots inside a building allow skating (x,z): " .. table.concat(bad, "  ", 1, math.min(8, #bad))) else b.pass(inside) end
+		local OUT = { { "under the canopy", 0, 23 }, { "street", 0, 45 }, { "street west", -120, 45 }, { "street east", 120, 45 }, { "beside the gym", -170, 8 }, { "plaza", 0, 75 }, { "Hall of Fame steps", 0, 95 },
+			{ "west car park", -135, 119 }, { "east car park", 155, 119 }, { "skate park", -120, 210 }, { "court", 100, 200 }, { "beach", 0, 215 }, { "beach west", -60, 230 }, { "east side", 185, 60 } }
+		for _, o in ipairs(OUT) do b.want(Town.IsOutdoors(Vector3.new(o[2], 4, o[3])), "outside, but no skating: " .. o[1] .. " (" .. o[2] .. ", " .. o[3] .. ")") end
+		-- in through a door: the board goes; and it does not start in there
+		for _, d in ipairs({ { "gym", 0, 34, 0, 6 }, { "Pump Shop", -52, 119, -72, 119 }, { "Hall of Fame", 0, 88, 0, 110 }, { "clothes shop", 82, 46, 82, 60 } }) do
+			b.at = d[1]
+			player.Character:PivotTo(standOn(d[2], d[3]))
+			task.wait(0.4)
+			ask(3, "skate", true)
+			if not b.want(waitFor(2, function() return player:GetAttribute("Skating") == true end), d[1] .. ": no board in front of its door") then continue end
+			player.Character:PivotTo(standOn(d[4], d[5]))
+			b.want(waitFor(1.5, function() return player:GetAttribute("Skating") ~= true end), d[1] .. ": still on the board 1.5 s after riding in")
+			ask(3, "skate", true)
+			task.wait(0.4)
+			b.want(player:GetAttribute("Skating") ~= true, d[1] .. ": the board starts inside")
+			ask(3, "skate", false)
+		end
+		b.note(string.format("%d spots under roofs, %d outside, in through 4 doors", inside, #OUT))
+	end })
+	-- "Coral Deck and Black Tank Top have no picture": a card in Items without one. The rank page: the bar and the words say the same numbers.
+	-- The Physique window: your own body in it. Your own outline: faint, and not drawn through things
+	table.insert(B, { "bag", 60, true, function(b)
+		ready(3)
+		local Cosmetics, Body = require(ReplicatedStorage.Shared.Config.Cosmetics), require(ReplicatedStorage.Shared.Config.Body)
+		local c = table.clone(data().cosmetics or {})
+		c.owned = table.clone(c.owned or {})
+		for _, item in ipairs(Cosmetics.Items) do c.owned[item.id] = c.owned[item.id] or true end
+		for _, x in ipairs(Body.ShortsColors) do c.owned["Shorts_" .. x.id] = true end
+		for _, x in ipairs(Body.Tops) do c.owned["Top_" .. x.id] = true end
+		local before = data().cosmetics
+		PlayerData.SetTable(player, "cosmetics", c)
+		local held = { LiftRank = player:GetAttribute("LiftRank"), LiftTotal = player:GetAttribute("LiftTotal") }
+		player:SetAttribute("LiftRank", 11) -- GOLIATH, reached with an old, lower total
+		player:SetAttribute("LiftTotal", 3274)
+		task.wait(1)
+		local got, err = ask(45, "bag")
+		PlayerData.SetTable(player, "cosmetics", before)
+		for key in pairs({ LiftRank = 1, LiftTotal = 1 }) do player:SetAttribute(key, held[key]) end
+		must(got, err)
+		for _, f in ipairs(got.fails) do b.fail(f) end
+		b.pass(got.passes)
+		b.note(got.note)
+	end })
+	-- "npcs stand inside each other": two beaten bosses on one spot have to part, also with nobody near (they are parked then, and you walk up to
+	-- them like that)
+	table.insert(B, { "apart", 90, false, function(b)
+		ready(1)
+		local bosses = {}
+		player.Character:PivotTo(standOn(0, 215))
+		waitFor(40, function() -- (far from everybody: whoever is off his machine is parked)
+			bosses = {}
+			for _, m in ipairs(workspace.NPCs:GetChildren()) do
+				local r = m:GetAttribute("BossRoam") and m:FindFirstChild("HumanoidRootPart")
+				if r and r.Anchored and not m:FindFirstChildOfClass("Humanoid").SeatPart then table.insert(bosses, m) end
+			end
+			return #bosses >= 4
+		end)
+		table.sort(bosses, function(x, y) return x.Name < y.Name end)
+		if not b.want(#bosses >= 4, "only " .. #bosses .. " bosses stand free in 40 s") then return end
+		local pairs2 = { { bosses[1], bosses[2] }, { bosses[3], bosses[4] } }
+		local home = {}
+		for i, two in ipairs(pairs2) do
+			local at = standOn(if i == 1 then 0 else -30, 0)
+			for _, m in ipairs(two) do
+				home[m] = m:GetPivot()
+				m.HumanoidRootPart.AssemblyLinearVelocity = Vector3.new(-8, 0, 0) -- (parked in mid-step he keeps that speed: the first fix took him for somebody walking past)
+				m:PivotTo(CFrame.new(at.X, m.HumanoidRootPart.Position.Y, at.Z))
+			end
+		end
+		local function gap(two): number
+			local d = two[1].HumanoidRootPart.Position - two[2].HumanoidRootPart.Position
+			return Vector3.new(d.X, 0, d.Z).Magnitude
+		end
+		local t0, seen = os.clock(), {}
+		waitFor(20, function()
+			for i, two in ipairs(pairs2) do if not seen[i] and gap(two) >= 4.4 then seen[i] = os.clock() - t0 end end
+			return seen[1] and seen[2]
+		end)
+		for i, two in ipairs(pairs2) do b.want(seen[i], string.format("%s and %s still stand in each other after 20 s (%.1f studs)", two[1].Name, two[2].Name, gap(two))) end
+		if seen[1] and seen[2] then b.note(string.format("two on one spot part in %.0f and %.0f s", seen[1], seen[2])) end
+		for m, cf in pairs(home) do if not (seen[1] and seen[2]) then m:PivotTo(cf) end end
+	end })
+	-- "npcs always run into some stuff, walk in place, gets stuck": nobody's legs may walk while he stands, nobody may get stuck
+	-- (27 Dec, owner: "This is bad") what is worn fits the body: the North Star dragon close beside the head, never before the face,
+	-- his star on the back, and a belt that goes round the back too (the lower back's depth measured on the body's meshes)
+	table.insert(B, { "wear", 60, false, function(b)
+		ready(1)
+		local Limited = require(game:GetService("ServerScriptService").Server.LimitedService)
+		local Cosmetics = require(game:GetService("ServerScriptService").Server.CosmeticService)
+		local had = player:GetAttribute("Limited_NorthStar") ~= nil
+		if not had then Limited.AdminGive(player, "NorthStar") end
+		pcall(Cosmetics.Grant, player, "BeltRed", true)
+		for _, size in ipairs({ { 0, 1 }, { 12, 1.3 }, { 25, 1.73 } }) do
+			b.at = "Growth Spurt " .. size[1]
+			admin:Invoke("spurts", player.Name, size[1])
+			task.wait(5)
+			local g = must(ask(6, "wear"))
+			for _ = 1, 8 do if g.dragon and g.star and g.belt then break end task.wait(1) g = must(ask(6, "wear")) end -- (after a new body the dragon is built again)
+			b.want(not g.bareTop, string.format("size %d: no shirt seen from above, the shoulders are bare", size[1]))
+			b.want(g.belt and g.belt >= size[2], string.format("size %d: the belt's back reaches %s, the lower back %.2f: it sinks in", size[1], tostring(g.belt), size[2]))
+			b.want(g.dragon and g.dragon.X <= 2.1, string.format("size %d: the dragon's head is %s to the side | at most 2.1", size[1], tostring(g.dragon and g.dragon.X)))
+			b.want(g.dragon and (g.dragon.X >= 1.1 or g.dragon.Z > 0), string.format("size %d: the dragon's head is before the face (%s)", size[1], tostring(g.dragon)))
+			b.want(g.star and g.star <= 1.1, string.format("size %d: the star hangs %s behind the back | at most 1.1", size[1], tostring(g.star)))
+			b.note(string.format("%d: belt %.2f, dragon %.1f aside, star %.1f off", size[1], g.belt or -1, g.dragon and g.dragon.X or -1, g.star or -1))
+		end
+		if not had then Limited.AdminTake(player, "NorthStar") end
+	end })
+	-- (27 Dec) an offer that ends leaves nothing behind: no stand, no page, no card for who doesn't own it; a new one brings the stand back
+	table.insert(B, { "offer", 60, false, function(b)
+		local Limiteds = require(ReplicatedStorage.Shared.Config.Limiteds)
+		local gym, old = workspace.Gym, {}
+		for _, item in ipairs(Limiteds.List) do old[item] = item.endsAt end
+		local function ends(inSeconds: number)
+			local t = os.time() + inSeconds
+			for item in pairs(old) do item.endsAt = t end
+			must(ask(4, "offerEnds", t))
+		end
+		local function standIs(on: boolean): boolean
+			return waitFor(14, function() return (gym:FindFirstChild("NorthStarStand") ~= nil) == on and (gym:FindFirstChild("NorthStarStandV6") ~= nil) == on end)
+		end
+		ends(3600)
+		b.want(standIs(true), "an offer runs, but its stand isn't there")
+		must(ask(4, "offerPage"))
+		ends(-5)
+		b.want(standIs(false), "the offer is over, but its stand is still there")
+		b.want(waitFor(30, function() return ReplicatedStorage:GetAttribute("Limited_NorthStar_State") == "ended" end), "the state isn't \"ended\" 30 s after the end")
+		task.wait(1)
+		local g = must(ask(8, "offerLeft"))
+		b.want(not g.open, "the page of the offer is still open after its end")
+		b.want(not g.opens, "the page of the offer can still be opened after its end")
+		b.want(player:GetAttribute("Limited_NorthStar") ~= nil or #g.cards == 0, "still in the shop: " .. table.concat(g.cards, ", "))
+		for item, t in pairs(old) do item.endsAt = t end
+		ask(4, "offerEnds", nil)
+	end })
+	table.insert(B, { "roam", 150, false, function(b)
+		ready(1)
+		local places = { standOn(-20, -30).Position, standOn(60, -50).Position, standOn(-110, -30).Position }
+		local all, total = Check.Watch(player, 100, places, true)
+		-- the ways themselves: from the hall to every machine on the main floor, never through a machine
+		local NpcPath = require(game:GetService("ServerScriptService").Server.NpcPath)
+		local machines, boxes, walker = {}, {}, workspace.NPCs:FindFirstChild("Dante")
+		for _, model in ipairs(game:GetService("CollectionService"):GetTagged("Machine")) do
+			local cf, size = model:GetBoundingBox()
+			if size.X < 40 and size.Z < 40 then table.insert(boxes, { cf = cf, half = size / 2, model = model }) end
+			if (model:FindFirstAncestor("Gym") or model:FindFirstAncestor("ProGym")) and not model:GetAttribute("Members") then table.insert(machines, model) end
+		end
+		local points, through, noWay = 0, 0, 0
+		local hit: { [string]: boolean } = {}
+		for i = 1, #machines, 3 do
+			local goal = machines[i]:GetPivot() * CFrame.new(0, 0, 6)
+			local way = NpcPath.Plan(walker, Vector3.new(0, 3.6, -20), goal.Position)
+			if not way then noWay += 1 end
+			for j = 1, #(way or {}) do
+				if ((way[j] - goal.Position) * Vector3.new(1, 0, 1)).Magnitude < 10 then break end -- (the goal itself may be beside the next machine)
+				points += 1
+				for _, box in ipairs(boxes) do
+					local q = box.cf:PointToObjectSpace(way[j])
+					if math.abs(q.X) < box.half.X and math.abs(q.Z) < box.half.Z and math.abs(q.Y) < box.half.Y + 2 then through += 1 hit[box.model.Name .. " on the way to " .. machines[i].Name] = true break end
+				end
+			end
+		end
+		b.want(points > 50 and through / math.max(points, 1) < 0.01, (function() local t = {} for k in pairs(hit) do table.insert(t, k) end return string.format("ways go through machines: %d of %d points: %s", through, points, table.concat(t, ", ")) end)())
+		b.want(noWay <= 2, noWay .. " machines without a way")
+		b.want(total.walks >= 8, "only " .. total.walks .. " walks in 100 s: nobody walks")
+		for _, e in pairs(all) do
+			b.want(e.march < 0.5, string.format("%s: legs walk on the spot for %.0f s", e.name, e.march))
+			b.want(e.glide < 0.5, string.format("%s: glides along on standing legs for %.0f s", e.name, e.glide))
+			b.want(e.stuck < 0.5, string.format("%s: on his way without getting anywhere for %.0f s", e.name, e.stuck))
+		end
+		b.note(string.format("%d walks in 100 s, %d not arrived, inside things %.0f s; ways: %d of %d points in a machine, %d without a way", total.walks, total.failed, total.inside, through, points, noWay))
+	end })
 	table.insert(B, { "place", 30, true, function(b)
 		local text = Doctor.Run()
 		local pass, fails, known = Check.ReadDoctor(text)
@@ -1020,6 +1443,56 @@ function Check.ClientMain(holder)
 		if r and h then h:MoveTo(r.Position) end
 		return best
 	end
+	function do_.wear()
+		local c = player.Character
+		local torso, low, head = c.UpperTorso, c.LowerTorso, c.Head
+		local out: any = { bareTop = torso.Color == head.Color }
+		local belt = c:FindFirstChild("GearBelt", true)
+		local ring = belt and belt:FindFirstChild("Belt_Leather")
+		if ring then out.belt = (low.CFrame:PointToObjectSpace(ring.Position).Z + ring.Size.Z / 2) / (low.Size.Z / 2) end
+		local function nearest(name: string): BasePart?
+			local best, dist = nil, 12
+			for _, folder in ipairs({ "DragonFX", "AuraLocal" }) do
+				for _, p in ipairs(workspace:FindFirstChild(folder) and workspace[folder]:GetDescendants() or {}) do
+					if p.Name == name and p:IsA("BasePart") and (p.Position - torso.Position).Magnitude < dist then best, dist = p, (p.Position - torso.Position).Magnitude end
+				end
+			end
+			return best
+		end
+		local dragon, star = nearest("Head"), nearest("NSC_StarMain")
+		if dragon then
+			local p = torso.CFrame:PointToObjectSpace(dragon.Position) - torso.CFrame:PointToObjectSpace(head.Position)
+			out.dragon = Vector3.new(math.abs(p.X), p.Y, p.Z)
+		end
+		if star then out.star = torso.CFrame:PointToObjectSpace(star.Position).Z - torso.Size.Z / 2 end
+		return out
+	end
+	local offerOld = nil
+	function do_.offerEnds(t: number?)
+		local Limiteds = require(ReplicatedStorage.Shared.Config.Limiteds)
+		if not offerOld then offerOld = {} for _, item in ipairs(Limiteds.List) do offerOld[item] = item.endsAt end end
+		for item, was in pairs(offerOld) do item.endsAt = t or was end
+		return true
+	end
+	function do_.offerPage() return { open = require(ReplicatedStorage.Shared.UI.LimitedShop).Open("NorthStar") } end
+	function do_.offerLeft()
+		local Shop = require(ReplicatedStorage.Shared.UI.LimitedShop)
+		local out = { open = Shop.IsOpen(), opens = Shop.Open("NorthStar") == true, cards = {} }
+		if out.open or out.opens then Shop.Close() end
+		require(ReplicatedStorage.Shared.UI.UIBus).OpenShop:Fire("Auras")
+		task.wait(1.5)
+		for _, d in ipairs(player.PlayerGui:GetDescendants()) do
+			if not (d:IsA("GuiObject") and d.Name == "Aura_NorthStar") then continue end
+			local up: any, seen = d, true
+			while up and up ~= player.PlayerGui do
+				if (up:IsA("GuiObject") and not up.Visible) or (up:IsA("LayerCollector") and not up.Enabled) then seen = false end
+				up = up.Parent
+			end
+			if seen then table.insert(out.cards, d:GetFullName()) end
+		end
+		require(ReplicatedStorage.Shared.UI.UIBus).CloseAllPanels()
+		return out
+	end
 	function do_.faces()
 		local got = { n = 0, own = false, blank = {} }
 		for _, h in ipairs(workspace:GetDescendants()) do
@@ -1235,6 +1708,139 @@ function Check.ClientMain(holder)
 		return { fails = fails, passes = passes, prices = prices, chances = chances }
 	end
 
+	-- a thing by its name that is really on the screen (the old windows still lie hidden behind the new ones, with the same names)
+	local function shown(name: string): Instance?
+		for _, d in ipairs(gui:GetDescendants()) do
+			if d.Name == name and d:IsA("GuiObject") then
+				local up: Instance? = d
+				while up and up:IsA("GuiObject") and up.Visible do up = up.Parent end
+				if up and up:IsA("LayerCollector") and up.Enabled then return d end
+			end
+		end
+		return nil
+	end
+	-- one skin on, the Items window, off again. The body before it = the body after it, part by part
+	local BODY = { "UpperTorso", "LowerTorso", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot", "Head" }
+	local function lookOf(): { [string]: string }
+		local out = {}
+		for _, name in ipairs(BODY) do
+			local p = player.Character and player.Character:FindFirstChild(name)
+			if p then
+				local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+				out[name] = table.concat({ p.MeshId, p.TextureID, p.Color:ToHex(), if sa then sa.Name else "-" }, " ")
+			end
+		end
+		return out
+	end
+	local function differs(a, b): string?
+		for name, v in pairs(a) do if b[name] ~= v then return name .. ": was " .. v .. ", is " .. tostring(b[name]) end end
+		return nil
+	end
+	function do_.skin(alter: number, id: string?, alterId: string)
+		local fails, passes = {}, 0
+		local function want(ok, text: string) if ok then passes += 1 else table.insert(fails, text) end return ok end
+		-- (block "oldsave" leaves a skin on: "before" has to be the body without one)
+		want(waitFor(10, function() for _, v in pairs(lookOf()) do if string.find(v, "Alter_", 1, true) then return false end end return true end), "with nothing worn there is still a skin on the body")
+		local before = lookOf()
+		waitFor(4, function() task.wait(0.6) local now = lookOf() local same = differs(before, now) == nil before = now return same end)
+		local any = alter > 0 or id ~= nil
+		if alter > 0 then Remotes.PlayerAction:FireServer("EquipAlter", alter) end
+		if id then task.wait(0.6) Remotes.PlayerAction:FireServer("EquipVariant", id) end
+		if any and not want(waitFor(12, function() return player:GetAttribute("Alter") ~= nil and (not id or player:GetAttribute("Alter") == "Alter_" .. id) and differs(before, lookOf()) ~= nil end), "not on the body 12 s after Wear") then return { fails = fails, passes = passes } end
+		local key = if id then "skin:" .. id else "alter:" .. alterId
+		task.wait(1)
+		UIBus.OpenInventory:Fire("Items")
+		local find = shown
+		local function says(top: Instance?, word: string): boolean
+			for _, x in ipairs(if top then drawn(top) else {}) do if (x:IsA("TextLabel") or x:IsA("TextButton")) and string.lower(x.Text) == string.lower(word) then return true end end
+			return false
+		end
+		local function first(): GuiObject?
+			local grid, best = find("Grid"), nil
+			for _, x in ipairs(if grid then grid:GetChildren() else {}) do
+				if x:IsA("GuiObject") and x.Visible and (not best or x.Position.Y.Offset < best.Position.Y.Offset or (x.Position.Y.Offset == best.Position.Y.Offset and x.Position.X.Offset < best.Position.X.Offset)) then best = x end
+			end
+			return best
+		end
+		if want(waitFor(4, function() return first() end), "the Items window shows no cards") then
+			local card = first()
+			if not any then
+				want(card and find(key) and not says(card, "WEARING"), "with nothing on: an owned old skin is not in Items, or a card says WEARING")
+				shut()
+				return { fails = fails, passes = passes }
+			end
+			if want(card and card.Name == key, "the first card in Items is " .. tostring(card and card.Name) .. " | want the skin you wear") then
+				-- (the window may still be sliding in, and is drawn again when the skin's pictures come)
+				want(waitFor(3, function() return says(find(key), "WEARING") end), "its card does not say WEARING")
+				want(waitFor(5, function()
+					local mine = find(key)
+					for _, x in ipairs(if mine then drawn(mine) else {}) do if x.Name == "Icon" and x.IsLoaded then return true end end
+					return false
+				end), "its card has no picture")
+				want(says(find("Picked"), "Take off"), "no Take off button beside it")
+			end
+		end
+		local t0 = os.clock()
+		if id then Remotes.PlayerAction:FireServer("EquipVariant", nil) else Remotes.PlayerAction:FireServer("EquipAlter", 0) end -- (what the button sends; the press itself is a CLICK for a person)
+		local off = want(waitFor(3, function() return differs(before, lookOf()) == nil end), "3 s after Take off the body is not the old one: " .. tostring(differs(before, lookOf())))
+		local took = os.clock() - t0
+		task.wait(0.4)
+		local mine = find(key)
+		want(mine and not says(mine, "WEARING") and says(find("Picked"), "Wear"), "after Take off the window does not offer Wear")
+		shut()
+		return { fails = fails, passes = passes, off = if off then took else nil }
+	end
+	function do_.skate(on: boolean) Remotes.PlayerAction:FireServer("Skate", on) return true end
+	-- the cards of the Items window, the rank page, the Physique window, your outline
+	function do_.bag()
+		local fails, passes, n = {}, 0, 0
+		local function want(ok, text: string) if ok then passes += 1 else table.insert(fails, text) end return ok end
+		local find = shown
+		for _, tab in ipairs({ "Items", "Auras", "Bars", "Ranks" }) do
+			UIBus.OpenInventory:Fire(tab)
+			if not want(waitFor(4, function() local g = find("Grid") return g and #g:GetChildren() > 1 end), tab .. ": no cards") then continue end
+			task.wait(0.8)
+			local empty = {}
+			for _, card in ipairs((find("Grid") :: Instance):GetChildren()) do
+				if not card:IsA("GuiObject") then continue end
+				n += 1
+				local art = nil
+				for _, x in ipairs(card:GetDescendants()) do if x:IsA("ImageLabel") and x.Name == "Icon" and x.Parent and x.Parent.Name == "Face" and x.Image ~= "" and x.AbsoluteSize.X > 60 then art = x end end -- (a kit icon in a tile, not on the Face, is a dark line drawing: nobody sees it on steel)
+				if art then passes += 1 else table.insert(empty, card.Name) end
+			end
+			if #empty > 0 then table.insert(fails, tab .. ": " .. #empty .. " cards without a picture: " .. table.concat(empty, ", ", 1, math.min(6, #empty))) end
+		end
+		-- (the rank page is open) GOLIATH with a total under GOLIATH's: no "Lift 4,659", and the bar = 3,274 of 6,300
+		local picked = find("Picked")
+		local words = {}
+		for _, x in ipairs(if picked then drawn(picked) else {}) do if x:IsA("TextLabel") then table.insert(words, x.Text) end end
+		local all = table.concat(words, " | ")
+		want(not string.find(all, "^Lift [%d,]+") and not string.find(all, "| Lift [%d,]+"), "the page asks you to lift for a rank you have: " .. all)
+		want(string.find(all, "3,274", 1, true) and string.find(all, "6,300", 1, true), "your total or the next rank's is not there: " .. all)
+		local share = picked and picked:FindFirstChild("Share", true)
+		local full = if share and share.Visible then share.Size.X.Scale else 0
+		want(math.abs(full - 3274 / 6300) < 0.03, string.format("the bar is %.0f %% full, the numbers beside it say %.0f %%", full * 100, 3274 / 63))
+		shut()
+		task.wait(0.4)
+		UIBus.OpenMuscles:Fire()
+		local body = waitFor(4, function()
+			local you = find("YourBody")
+			if not you or #drawn(you.Parent) == 0 then return nil end
+			local model = you:FindFirstChildWhichIsA("Model", true)
+			return (you:IsA("ImageLabel") and you.IsLoaded) or (model and model:FindFirstChild("Head", true) and model:FindFirstChild("UpperTorso", true))
+		end)
+		want(body, "Physique: your own body is not in the picture")
+		want(not find("BigIcon"), "Physique: a dumbbell stands where your body belongs")
+		shut()
+		want(waitFor(2, function() return not find("YourBody") end), "Physique: the body stays behind when the window is shut")
+		local tier = player:GetAttribute("GlowTier")
+		player:SetAttribute("GlowTier", #require(ReplicatedStorage.Shared.Config.MuscleTiers).List) -- (the strongest Body Glow: red)
+		task.wait(0.8)
+		local line = player.Character and player.Character:FindFirstChild("PlayerOutline")
+		player:SetAttribute("GlowTier", tier)
+		want(line and line.OutlineTransparency >= 0.75 and line.DepthMode == Enum.HighlightDepthMode.Occluded, "a hard line in your Body Glow colour round your own body: " .. (if line then string.format("transparency %.2f, %s", line.OutlineTransparency, line.DepthMode.Name) else "none"))
+		return { fails = fails, passes = passes, note = n .. " cards, the rank page, Physique, your outline" }
+	end
 	function do_.arm()
 		local remote = Remotes:WaitForChild("ArmWrestle")
 		local fails, states, result = {}, {}, nil

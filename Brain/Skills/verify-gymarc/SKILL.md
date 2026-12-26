@@ -16,7 +16,7 @@ Take the lock first (`GYM ARC/CLAUDE.md`, "Studio lock"). `FreshPlayer` must be 
 - **Not in the place yet** ("GymArcCheck is not a valid member"): the next session that saves the place anyway adds `Roblox Playbook/Tools/GymArcCheck.luau` as a ModuleScript in `ReplicatedStorage.Tools` with `multi_edit`, and refreshes the Doctor modules there. Before that: make the module in the Play's Server datamodel, in two pastes.
 - One block again, same Play: `Go("SHORT", { only = { "hud" } })`. Changed the module in that Play? `require(module:Clone())`.
 - **The new first minute:** block `newstart`. In Edit `workspace.TestStart = "new"`, then a new Play and `Go("SHORT", { only = { "newstart" } })`: bench, 10 reps, growth, Ned, coins, POWER BAR; looks for Robux, a second thing to tap, people in the picture, a far camera. Without it the block checks that nothing of it is there. `TestFirst = "10,0,0,0"` (reps, growths, Ned, bar; `,old` = an old save) comes back mid-way. All Test* back to nil before a save.
-- SHORT: start, newstart, firstmin, machines, people, prompts, hud, windows, place, errors. FULL adds christmas, shop, growth, reps, bosses, armwrestle, lighting, oldsave.
+- SHORT: start, newstart, firstmin, machines, people, prompts, hud, windows, skins, skate, bag, place, errors. FULL adds christmas, shop, growth, reps, bosses, armwrestle, lighting, oldsave, apart.
 - `firstmin` needs a new Play. After `oldsave`, `bosses` does too. They say SKIP, and the total says NOT COMPLETE.
 - Under the total: LOOK (pictures, at most 8) and CLICK (real clicks only). Take only the ones your change touches.
 - Before a publish also, in Edit with FreshPlayer off: `GymArcDoctor.TestFlags()` must PASS.
@@ -31,6 +31,9 @@ Take the lock first (`GYM ARC/CLAUDE.md`, "Studio lock"). `FreshPlayer` must be 
 Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bodies far from you (counted in the `people` line), late pictures, a real phone, two players, a real purchase, whether a press on an X works (it only checks the X is there and takes presses), the bar shop and Ned inside the tutorial (the server gives both), and what lies on the lift screen in the phone layout (look at picture 7). 844x390 and 568x320 are layouts inside your Studio window, not those screens. A sheet full of PASS is no owner's yes.
 
 ## Lessons
+- **Wait for the title first:** on the Client until `player:GetAttribute("AutoPlay") ~= nil`, then `Go(...)`. A late title let the runner train behind it: three false FAILs (27 Dec).
+- `wear` (North Star set and belt on the body, shirt from above, sizes 0, 12, 25) and `offer` (what stays after its end) run in FULL, or named: `only = { "wear", "offer" }`.
+- After a size change the aura is built again up to 8 s later, and closed windows keep their old cards: wait for the thing, and count only what is visible all the way up.
 - **Play runs the EDITOR's text of a script that is open in Studio.** After a `.Source =` write also `ScriptEditorService:UpdateSourceAsync` for open documents, and compare `GetEditorSource` with `Source`. A whole "switched off" run was worthless because two scripts still ran their old text.
 - All PASS, and the first look still found 9 weak moments (far camera, Ned outside the picture, bald faces). After a new scene: look first, then write each thing you saw as a check that FAILs, then repair.
 - **`screen_capture` leaves out everything drawn AlwaysOnTop** (tilted windows = PlayerGui.MenuPlate, NPC keys, EXP). A blurred empty picture is no dead screen: read the gui and click it. Raw x/y clicks count y from under Roblox's top bar (picture y, unscaled, minus 58).
@@ -45,4 +48,9 @@ Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bod
 - Which script runs? The game has old and new halves behind `Config/GlowUI`; ask the switch before you read code.
 - Tags and bosses read as broken while the camera is Scriptable. Never run a Client `execute_luau` across a camera change.
 - Size and transparency pass on a body whose mesh has not downloaded: pictures 2 s and 4 s after PLAY.
+- **Different lines FAIL each run? Look at the PC first** (26 Dec: 100 % CPU from other sessions, 15 fps, bodies dressed late, `skate` 24 s instead of 7). Repeat when it is quiet.
+- Picture of a menu: `MenuPlate.AlwaysOnTop = false` and blur off, then `screen_capture`; back to true before a real click, else the click goes nowhere.
+- An anchored part keeps the speed of its last step (`AssemblyLinearVelocity`): "is he standing?" = Anchored OR slow. A block that passes alone and fails in FULL is a real fault until you know why.
 - Spurt walk 0 to 25: muscles to 0 first, else a grown save wears a bigger body.
+- **Walkers:** `roam` (FULL) watches every NPC for 100 s with a player stepping in his way: walking legs on the spot, gliding, no headway, ways through machines. More detail: `Check.Watch(player, seconds, places, true)` + `Check.WatchText` in a server Script.
+- A safeguard can be there and do nothing: the machine boxes for NPC ways stood in the place for 9 days without any effect. Measure WITH and WITHOUT it; the same number twice = it doesn't work.
