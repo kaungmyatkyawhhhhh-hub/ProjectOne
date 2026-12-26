@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | legends td | made every hit loud and judged it alone; the owner played a full fight and was overstimulated, and random spam won 100% because I only tested careful players -> measure the fullest fight, and let a spam bot play before calling a game balanced | tested the part, not the play
 - 26 Dec: a menu look counts as one look only if older windows (Dress) and new ones (IconMenus) are compared side by side: title picture and title size differed though both used the same colours. Check: Patches/2026-12-26 menu look A/look_check.luau
 - 26 Dec | icon + thumbnails | pictures were rebuilt while judges loaded them (one run lost), and 7 judges at once left 0.08 GB of memory; judge a frozen copy, one job at a time | changing the thing while it is being tested
 - 26 Dec | gym-arc-first-minute | two checks passed on a real fault: the runner hammered LIFT 3x a second (hid 3.6 s of dead button), my offline test imitated the card I had guessed instead of the real one | a check copies the child and the real game part; let it FAIL on the real fault first -> newstart taps at 0.9 s
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | a new coat on old windows passed every check I had and failed the first fresh viewer: same colours, still a form with small words -> look and layout are two jobs, judge them apart | restyled where a redesign was needed
 - 24 Dec | gui-modern | the drawing tool rounded small letters up and passed words that lay on pictures; the coordinator saw it, the tool did not. Now checked: word on a picture, word near an edge -> check look.py | tool passes what the eye rejects
 - 24 Dec | gui-modern | a drawing had no room for Roblox's own phone buttons, so its title cannot stand where it was drawn; put the real top bar in a drawing before showing it | drawn without the real screen
-- 24 Dec | gui-modern | computed where the tilted X was and clicked there, so the test passed while a player's click missed (the X fled from the mouse). Click where a player clicks | test follows the code, not the player
