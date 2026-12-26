@@ -436,3 +436,4 @@ Path (owner): Toilet Tower Defense style, with legends as the characters. **Beat
   - Shop with the Chupacabra owned: +1 stuck out of its card, the VIP line ran under the price.
   - Looks: the four figures came ten seconds late; now fetched early.
   - Vote: "Beat Baba Yaga first" stuck out of its card. Leave: white letters on a white bar, now blue.
+  - A fresh Claude looked at 18 pictures (stills): surface 7/10, reading 7 on PC and 6 on phone; one finished style, stripes hide no price. **Not repaired yet, worst first:** phone: the unit's page lies on the top of the jump button, SELL right above it; vote: NEW covers the end of NORMAL; result: +30 GOLD looks like a button; chest: gold bars vanish on the gold bar, badges cover heads; small print on the phone (VIP line, "Win 3 more", price under KEEP PLAYING); WAVE / BASE HEALTH / ENEMIES get lost over trees; the lock on the green +1 PLACE; leave on the phone: black outlines stay on the blurred background.
