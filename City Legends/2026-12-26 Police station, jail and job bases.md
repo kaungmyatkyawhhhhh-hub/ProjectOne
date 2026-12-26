@@ -31,10 +31,10 @@ Owner, 26 Dec: *"also jail should be like jailbreak's jail, rn our jail is like 
 | Way | Shortest walk | Somebody who just runs | Somebody careful |
 |---|---|---|---|
 | Front door | 7.8 s | out after 13 s, seen 0.5 times | 16 s, 0.5 times |
-| Roof | 12.3 s | 26 s, 1.4 times | 26 s, 1.0 times |
-| Truck | 8.9 s | 24 s, 1.5 times (9% never) | 19 s, 0.6 times |
+| Roof | 12.3 s | 26 s, 1.4 times | 25 s, 0.9 times |
+| Truck | 8.9 s | 18 s, 0.6 times | 16 s, 0.4 times |
 
-First numbers were lopsided (roof 2.7 times, truck 0.2 times): the tower's lamp is now bigger and faster, the two roof cameras narrower and slower.
+First numbers were lopsided (roof 2.7 times, truck 0.2 times): the tower's lamp is now bigger and faster, the two roof cameras narrower and slower. (27 Dec: the lamp's path stays off the shade roof and out of the walls; the numbers here are the new ones.)
 - Sounds: the cell's lock, the gates' locks (you hear when one opens), the truck's engine and doors, a beep while a light is on you, caught, out.
 
 ## Police and the other jobs
@@ -87,3 +87,13 @@ Plus 125 plain boxes for walls to stand on and bump into. `model_gate.py` PASS o
 - Trap in testing: Studio's picture tool leaves the camera standing still. Set `CameraType` back to Custom after each picture, or it looks like a fault of the game.
 
 One-button check SHORT: 13 of 13 PASS. Cloud check of 3014: GOOD.
+
+## Judged by somebody who did not build it (27 Dec)
+| What the judge saw | Repaired |
+|---|---|
+| From the road it says police station, nothing says jail | A board "CITY JAIL / အချုပ်ခန်း" on the yard wall beside the gate, with a lamp; the tree in front of the gate is gone |
+| The search lamp looks fake: hard sides, does not reach its circle, shines on through the shelter's roof | Own soft ray picture (`ray_art.py`), as wide as the circle; the path stays in the open yard |
+| The windows are empty cream squares | The glass sat behind the wall's solid box. The frame now stands on the wall; some windows are lit |
+| The taxi rank is empty | Two waiting taxis and three drivers from the city's own street life (`rank_life.py`), nothing new to load |
+
+**Lesson: a thing can be right in the Blender picture and missing in the game**, because the game adds the solid boxes. Look at every part once in the game, close by.
