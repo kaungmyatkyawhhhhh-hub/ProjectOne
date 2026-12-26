@@ -169,3 +169,5 @@ No brands, logos, copyrighted characters or baked text. Never buy, type password
 - Always keep the clean picture without words: it is the base for every later version.
 - It turned flying beads into balloons (little knots) and a tongue into a ball: look at every small round thing up close, then one "change only these two things" follow-up.
 - The Chrome link can drop during an upload or a click: read the page (images attached, address changed) before repeating.
+- To swap lettering, first write down every word and arrow of the old picture, then ask for the same words in the new material, the joke line clearly bigger. One follow-up in the same chat kept the characters the same, 4 of 4.
+- Sending: a click that says OK may do nothing while the page still loads. Check that the box is empty; if not, click the Send button by its place on a fresh screenshot.

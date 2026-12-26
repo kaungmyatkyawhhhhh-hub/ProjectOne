@@ -20,3 +20,10 @@ Fix: "Same picture, keep EVERYTHING exactly the same. Change only: the cowboy mu
 THE MOMENT: the last wave. The boss is a GIANT behind a low hill, he fills the right two thirds from the chest up, leaning over the hill and looking down at our heroes, one enormous blocky hand coming down over them. In front of the hill a flood of his angry little monsters runs down a dirt road straight at the camera, big in front, smaller behind, packed together. At the bottom left, seen from behind and small, stand grandma with her sandal raised and the cowboy aiming his slingshot: two against all of them. TOP LEFT THIRD: calm empty sky. BACKGROUND: bright sunset, orange to deep magenta, green toy-like hill, nothing dark or scary.
 
 Fix: "Change only ONE thing: his raised arm must look like his other arm: a purple sleeve, the wide gold cuff, one plain cream-white square block as his hand, WITHOUT any fingers." ("Blocky hand" alone gave a hand with fingers.)
+
+## Letters made for each character (owner's pick C)
+Base = the clean picture without words. Always: "Same picture, keep EVERYTHING exactly the same. Change only the lettering", the exact spelling, "readable at 200 pixels wide. No other text."
+- **Grandma:** LVL 1 small and plain in light-grey wool above the small one; MAX bigger, cream wool with a red edge on knitting needles near the big one; a red wool thread from LVL 1 ends in a thick knitted arrow.
+- **El Silbon:** BOSS smaller on top, 1 HP! clearly bigger under it, purple felt with a thick rounded gold rim, the exclamation mark cracked and tipping over.
+- **Kappa:** the same two lines in almost white ice with snow on top and icicles, a darker blue right behind them.
+- **Icon:** remove the two loose red balls; the two ice lines across the bottom, never over the beak, mouth or sandal strap; readable at 150 pixels; not a cartoon sticker font, no black outline.
