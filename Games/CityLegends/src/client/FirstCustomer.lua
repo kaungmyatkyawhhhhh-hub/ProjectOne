@@ -3,8 +3,9 @@
 	FirstCustomer (client, 27 Dec 2026): somebody stands at the first drop, waves and whistles. No words: a new player sees
 	where to stop. Why: three judges saw the first drive without its arrows and all chose this kerb, but none was sure
 	(vault "City Legends/2026-12-26 Invisible tutorial - test.md").
-	A Roblox character (R15 blocky, hair of the street people's kit) in the one yellow shirt of the street. Our own poses, set on
-	the joints: arm up and wave, up on the toes; delivered = both arms up and three hops.
+	A Roblox character (R15 blocky, hair of the street people's kit) in a yellow shirt under a big red umbrella: seen in Studio,
+	the umbrella is what the eye finds from 200 studs, not the person. Our own poses, set on the joints: arm up and wave, up on
+	the toes; delivered = both arms up and three hops (the umbrella rests on the shoulder).
 	Only this client sees it. One character while the first drive is on, moved only while the camera is within FAR of it.
 
 	FirstCustomer.start(drop, way)   way = where the lane goes there. Called by client/Guide when the drive begins
@@ -21,7 +22,9 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 
 local FirstCustomer = {}
 
-local ASIDE, ALONG = 6, 7 -- studs from the drop: away from the road, and past it (so the car stops in front of them)
+local ASIDE, ALONG = -1, 7 -- studs from the drop: on the kerb side of the pavement (behind it is grass, 1.5 lower), and past
+-- the drop, so the car stops in front of them
+local BROLLY, BROLLY_COL = 1.7, Color3.fromRGB(214, 38, 32) -- the street people's umbrella, this much bigger
 local FAR = 420 -- studs: poses only from here on
 local WHISTLE = { 230, 110 } -- studs from the car: a whistle at each
 local SKIN = Color3.fromRGB(204, 142, 105)
@@ -33,6 +36,7 @@ type Who = { model: Model, root: BasePart, joints: { [string]: Motor6D }, foot: 
 local who: Who? = nil
 local token = 0
 local link: RBXScriptConnection? = nil
+local brolly: BasePart?, brollyHand: BasePart? = nil, nil
 
 local function build(): (Model, BasePart, { [string]: Motor6D }, number)
 	local d = Instance.new("HumanoidDescription")
@@ -85,6 +89,23 @@ local function build(): (Model, BasePart, { [string]: Motor6D }, number)
 		hair.CFrame = head.CFrame * off
 		hair.Parent = m
 	end
+	-- (an avatar's own head picture came out as a white, blank face: the plain head with Roblox's own smile instead)
+	if head and head:IsA("MeshPart") then
+		head.TextureID = ""
+		local face = Instance.new("Decal")
+		face.Texture, face.Face = "rbxasset://textures/face.png", Enum.NormalId.Front
+		face.Parent = head
+	end
+	local um, hand = kit and kit:FindFirstChild("Umbrella"), m:FindFirstChild("LeftHand")
+	if um and um:IsA("BasePart") and hand and hand:IsA("BasePart") then
+		local b = um:Clone() :: BasePart
+		b.Name = "Umbrella"
+		b.Size *= BROLLY
+		b.Color = BROLLY_COL
+		b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch = true, false, false, false
+		b.Parent = m
+		brolly, brollyHand = b, hand
+	end
 	return m, root, joints, up
 end
 
@@ -123,9 +144,9 @@ local function pose(w: Who, now: number)
 		local arms = 1 - math.clamp((g - 1.7) / 0.5, 0, 1)
 		lift = hop * 1.1
 		turn(w, "RightShoulder", 2.95 * arms, -0.28 * arms)
-		turn(w, "LeftShoulder", 2.95 * arms, 0.28 * arms)
+		turn(w, "LeftShoulder", 0.55 + 0.5 * arms, -0.1)
 		turn(w, "RightElbow", 0.35 * arms)
-		turn(w, "LeftElbow", 0.35 * arms)
+		turn(w, "LeftElbow", 1.45)
 		for _, side in { "Right", "Left" } do
 			turn(w, side .. "Hip", 0.5 * (1 - hop) * arms)
 			turn(w, side .. "Knee", -1 * (1 - hop) * arms)
@@ -138,8 +159,8 @@ local function pose(w: Who, now: number)
 		local swing = math.sin(t * 2 * math.pi * 1.6) * rest
 		turn(w, "RightShoulder", 2.85, -0.22 - swing * 0.42)
 		turn(w, "RightElbow", 0.3 + 0.12 * swing, swing * -0.22)
-		turn(w, "LeftShoulder", 0.18 + 0.06 * swing, 0.14)
-		turn(w, "LeftElbow", 0.45)
+		turn(w, "LeftShoulder", 0.55 + 0.04 * swing, -0.1) -- (the fist with the umbrella, in front of the chest)
+		turn(w, "LeftElbow", 1.45)
 		turn(w, "Waist", -0.05, swing * 0.05)
 		turn(w, "Neck", 0.04, swing * -0.05)
 		lean = swing * 0.03
@@ -148,6 +169,10 @@ local function pose(w: Who, now: number)
 		turn(w, "LeftAnkle", lift * -1.2)
 	end
 	w.root.CFrame = w.foot * CFrame.new(0, w.up + lift, 0) * CFrame.Angles(0, 0, lean)
+	local b, hand = brolly, brollyHand
+	if b and hand then -- (upright whatever the arm does, leaning a little back over the head)
+		b.CFrame = CFrame.new(hand.Position) * w.foot.Rotation * CFrame.Angles(0.1 + lean, 0, -0.1) * CFrame.new(0, b.Size.Y / 2 - 0.6, 0)
+	end
 end
 
 local function stop()
@@ -159,6 +184,7 @@ local function stop()
 	if who then
 		who.model:Destroy()
 		who = nil
+		brolly, brollyHand = nil, nil
 	end
 end
 FirstCustomer.stop = stop
