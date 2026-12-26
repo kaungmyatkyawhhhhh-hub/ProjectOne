@@ -604,10 +604,11 @@ local HARD_SURFACE = {
 	[Enum.Material.Asphalt] = true, [Enum.Material.Concrete] = true, [Enum.Material.Pavement] = true,
 	[Enum.Material.SmoothPlastic] = true, [Enum.Material.Plastic] = true, [Enum.Material.Slate] = true,
 	[Enum.Material.Cobblestone] = true, [Enum.Material.Basalt] = true, [Enum.Material.Limestone] = true,
+	[Enum.Material.Mud] = true, -- (26 Dec) our Mud is the concrete in front of shops (YgnForecourt, tools/yangon/ShopGround26.luau)
 }
 local LOOSE_SURFACE = {
 	[Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true, [Enum.Material.Sand] = true,
-	[Enum.Material.Ground] = true, [Enum.Material.Mud] = true, [Enum.Material.Snow] = true,
+	[Enum.Material.Ground] = true, [Enum.Material.Snow] = true,
 }
 local skidFadeT = 0
 local function fadeSkids(dt: number)

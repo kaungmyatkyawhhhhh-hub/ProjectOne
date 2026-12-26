@@ -28,7 +28,7 @@ local GROUND = {
 	[Enum.Material.Grass] = { 0.45, 0.8 },
 	[Enum.Material.LeafyGrass] = { 0.45, 0.8 },
 	[Enum.Material.Ground] = { 0.55, 0.82 },
-	[Enum.Material.Mud] = { 0.5, 0.78 },
+	[Enum.Material.Mud] = { 1.0, 1.0 }, -- (26 Dec) concrete in front of shops
 	[Enum.Material.Sand] = { 0.45, 0.85 },
 	[Enum.Material.WoodPlanks] = { 1.0, 0.95 },
 }
