@@ -212,13 +212,15 @@ def paint(ver):
         for z in (1.6, 3., 4.4): c.fill(3.7, 5.7, z, z + .1, (104, 90, 92)); c.fill(1.1, 3.3, z + .2, z + .32, (134, 120, 124))
         c.fill(6.1, 7.4, .4, 5.4, (206, 174, 128)); c.fill(6.7, 6.8, .4, 5.4, (110, 90, 74)); c.fill(0, x, 0, 1., (78, 66, 70)); c.fill(0, x, 1., 1.12, (150, 132, 124)); c.shade(0, x, c.z1 - 1.2, c.z1, 1., .7)
     def roomd(c):                           # behind the doors: a warm hall, the counter with its lamp, a dark passage
-        x = c.x1; c.grad(0, x, 0, c.z1, (150, 138, 114), (128, 116, 98)); c.tex(0, x, 0, c.z1, 'render_painted', 6, .4); c.fill(.3, 1.5, 0, 5.4, (70, 62, 62)); c.fill(1.5, 1.62, 0, 5.5, (176, 156, 124))
-        c.fill(2.2, 4.6, 0, 2.3, (120, 96, 74)); c.fill(2.1, 4.7, 2.3, 2.5, (214, 190, 146)); g = np.exp(-((c.X - 3.5) / .9) ** 2)[None] * np.exp(-((c.Zv - 5.2) / 1.1) ** 2)[:, None]; c.N += g[..., None] * lin((255, 224, 170)) * .32; c.fill(2.7, 4.3, 4.7, 5.5, (196, 188, 170)); c.shade(0, x, c.z1 - 1.4, c.z1, 1., .66)
+        x = c.x1; c.grad(0, x, 0, c.z1, (134, 122, 104), (120, 110, 96)); c.tex(0, x, 0, c.z1, 'render_painted', 6, .4); c.fill(.3, 1.5, 0, 5.4, (70, 62, 62)); c.fill(1.5, 1.62, 0, 5.5, (176, 156, 124))
+        c.fill(2.2, 4.6, 0, 2.3, (120, 96, 74)); c.fill(2.1, 4.7, 2.3, 2.5, (214, 190, 146)); g = np.exp(-((c.X - 3.5) / .9) ** 2)[None] * np.exp(-((c.Zv - 5.2) / 1.1) ** 2)[:, None]; c.N += g[..., None] * lin((255, 224, 170)) * .1; c.fill(2.7, 4.3, 4.7, 5.4, (158, 148, 128)); c.shade(0, x, c.z1 - 1.4, c.z1, 1., .66)
     def dband(c):                           # dark stripe with small white words across the door glass
         c.fill(0, c.x1, 0, c.z1, (44, 48, 66)); x = .2
         while x < c.x1 - .3: c.fill(x, x + .32, .16, .3, (150, 154, 170)); x += .46
         c.fill(1.2, 1.8, .42, .56, (214, 218, 226))
     def plinth(c): c.grad(0, c.x1, 0, c.z1, (150, 122, 104), (204, 172, 146)); c.tex(0, c.x1, 0, c.z1, 'pavers_forecourt', 8, .7, .4)
+    def finb(c):                            # the side of a fin turned from its strip: dark bronze, a thin lit edge
+        d = c.X; g = (d ** 7)[:, None]; c.N[:] = (lin((108, 68, 44)) * (1 - g) + lin((226, 176, 96)) * g)[None]; c.tex(0, 1, 0, 1, 'steel_painted', 5, .3)
     def fin(c):                             # side of a fin, wall (0) to front edge (.67), then its front: the strip's light runs out over it
         d = np.clip(c.X / .67, 0, 1); lo, hi = lin((110, 76, 42)), lin((234, 198, 108)); g = (d ** 1.7)[:, None]; row = lo * (1 - g) + hi * g; row[c.X > .67] = lin((236, 206, 116)); c.N[:] = row[None]
     def sign(c):                            # the blue band with CB BANK; geometry letters go on top in version a
@@ -355,7 +357,7 @@ def paint(ver):
         for n, a, b in (('fup', FZ['up0'], Z['up1']), ('fmid', FZ['mid0'], FZ['mid1']), ('flow', 0, FZ['led0'])): K[n] = (crop(far, a, b), 7., 0)
         K['pier'] = (pier(24), 8.6, 1); K['dark'] = (dark(24), 9., 0); K['shops'] = (shops(32), 16.4, 0)
     if not flat:
-        for n, fn, w, h, k in (('roomw', roomw, 9.5, 6.6, 9), ('roomd', roomd, 5., 7.4, 11), ('dband', dband, 2.1, .7, 18), ('plinth', plinth, 6, 4, 10), ('fin', fin, 1., 1., 18)): K[n] = (simple(w, h, 32, fn), k, 0)
+        for n, fn, w, h, k in (('roomw', roomw, 9.5, 6.6, 9), ('roomd', roomd, 5., 7.4, 11), ('dband', dband, 2.1, .7, 18), ('plinth', plinth, 6, 4, 10), ('fin', fin, 1., 1., 18), ('finb', finb, 1., 1., 14)): K[n] = (simple(w, h, 32, fn), k, 0)
     s = 1. if flat else 1.
     K['brick'] = (simple(3.5, 32.4, 24, brick), 8.5 * s, 1); K['fairy'] = (simple(1.3, 10., 48, fairy), 24, 1); K['hedge'] = (simple(9, 3.4, 40, hedge), 17, 0)
     K['soffit'] = (simple(12.6, 4.1, 24, soffit), 10, 0); K['cove'] = (simple(4, 1, 24, cove), 14, 0); K['sofs'] = (simple(12.6, 4.1, 24, sofs), 9, 0); K['sofn'] = (simple(12.6, 4.1, 24, sofn), 9, 0); K['fascia'] = (simple(10, 1, 32, fascia), 18, 0)

@@ -21,7 +21,7 @@ local RoomsNear = {}
 
 local ROOMS = { RewardsInterior = true, SuiteDressing = true, Penthouse = true, Lobby = true, Remodel = true }
 local CLIENT_SCALE = 1.15 -- = WorldFx's biggest scale (Ultra)
-local MARGIN = 250 -- studs further out than the furthest a client shows the room
+local MARGIN = 400 -- studs further out than the furthest a client shows the room (2 s at 200 studs a second)
 local PER_FRAME = 40 -- pieces in or out in one frame, all rooms together
 local BIG = 60 -- a folder or plain model with more pieces than this goes in bits
 local AWAY = 20 -- seconds with nobody near before a room goes out

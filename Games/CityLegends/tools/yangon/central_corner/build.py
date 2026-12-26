@@ -122,7 +122,7 @@ for n, a, b in ((('sofs', SR, S_L), ('sofn', S_L, CE)) if REAL else (('soffit', 
 co = lambda s: .75 + 2.6 * min(1, max(0, (37.8 - s) / 12.6))         # the warm light line: at the canopy's edge along the street, at the wall on the north side
 for a, b, up in (((SR, S_N, 0.), (S_N + .06, 53.5, .04)) if REAL else ((SR, 53.5, 0.),)): bar(S, 'cove', a, b, lambda s: co(s) - .64, co, 12.1 + up, 12.36 + up, 'fbi', 'lr', (1., 1., 1.)); bar(S, 'cove', a, b, lambda s: co(s) - .64, lambda s: co(s) - .3, 11.82 + 2 * up, 11.98 + 2 * up, 'fbi', 'lr', (1., 1., 1.) if up == 0 else (.7, .7, .7))
 s = 3.
-while s < 55: x, y = P(s, (co(s) + 4.1) / 2 + .1); disc(Wt, x, y, 12.39, .24); s += 6.1
+while s < 55: x, y = P(s, (co(s) + 4.1) / 2 + .1); disc(Wt, x, y, 12.39, .32 if REAL else .24); s += 6.1
 # the dark block: overhanging upper wall, terracotta side, piers, underside with light
 Y1 = 31.
 if not REAL: pic(S, 'dark', DX0, DXM, 0, DZ0, DT0); pic(S, 'dark', DXM, DX1, 0, DZ0, DT1)
@@ -181,7 +181,7 @@ def strips(l, z0, z1, only=lambda s: True):
         if not only(s): continue
         if not REAL: post(S, 'bronze', s, .13, .05, .62, z0 + .05, z1 - .05, (1., 1.05)); post(N, 'cove', s, .17, .68, .84, z0 + .1, z1 - .1); continue
         a, b = z0 + .05, z1 - .05; w = .42 if 27 < s < 34 else .15; A, B, C_, D = P(s + w, .05), P(s + .15, .7), P(s - .15, .7), P(s - .15, .05)       # the fin carries the strip's light on its sides (on the curve one side slants), the core is thin
-        for p, q, u, v, k in ((A, B, 0, .66, 1.), (B, C_, .7, 1., 1.), (C_, D, .66, 0, .5 if s > 34 else 1.)): S.poly([(*p, a), (*q, a), (*q, b), (*p, b)], [T('fin', u, 0), T('fin', v, 0), T('fin', v, 1), T('fin', u, 1)], k)
+        for p, q, u, v, n in ((A, B, 0, .66, 'fin'), (B, C_, .7, 1., 'fin'), (C_, D, 1., 0, 'finb') if s > 34 else (C_, D, .66, 0, 'fin')): S.poly([(*p, a), (*q, a), (*q, b), (*p, b)], [T(n, u, 0), T(n, v, 0), T(n, v, 1), T(n, u, 1)], 1.)
         post(N, 'cove', s, .1, .76, .86, z0 + .1, z1 - .1)
 only = (lambda s: True) if REAL else (lambda s: s > S_ARC + 2)
 for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, FZ['up0'] + .02, 33.58), (FLO, FZ['mid0'] + .02, FZ['mid1'] - .02)): strips(l, z0, z1, only)
@@ -195,8 +195,8 @@ def recess(n, s0, s1, z0, z1, o0, o1, sides=(1., 1.)):              # a room beh
 def ground():
     zb = Z['band0']; W_ = lambda a, b, z0, z1: wall(S, 'gnd', a, b, z0, z1, -.6)
     W_(SR, 6.05, 0, zb); W_(6.05, 11.05, 7.5, zb); W_(11.05, 36.35, 0, zb); W_(36.35, 45.85, 0, .9); W_(36.35, 45.85, 7.5, zb); W_(45.85, 48.6, 0, zb)
-    recess('roomd', 6.05, 11.05, 0, 7.5, -.6, -3.2, (.8, .9)); recess('roomw', 36.35, 45.85, .9, 7.5, -.6, -1.5, (.8, 1.25))
-    for s in (6.2, 8.42, 8.72, 10.9): post(S, 'frame', s, .1, -.5, -.3, .42, 7.44, (.9, .7))                    # two door leaves: stiles, the dark stripe, a push bar
+    recess('roomd', 6.05, 11.05, .07, 7.5, -.6, -3.2, (.8, .9)); recess('roomw', 36.35, 45.85, .9, 7.5, -.6, -1.5, (.8, 1.25))
+    for s in (6.2, 8.42, 8.72, 10.9): post(S, 'frame', s, .1, -.5, -.3, .42, 7.44, (.72, .55))                    # two door leaves: stiles, the dark stripe, a push bar
     for a, b in ((6.32, 8.3), (8.84, 10.78)): S.poly([(*P(b, -.4), 3.4), (*P(a, -.4), 3.4), (*P(a, -.4), 4.1), (*P(b, -.4), 4.1)], [T('dband', 0, 0), T('dband', 2.1, 0), T('dband', 2.1, .7), T('dband', 0, .7)], 1.); bar(S, 'frame', a, b, -.5, -.3, 1.1, 1.3, 'ftb', '', (.8, .9, .5)); bar(S, 'frame', a, b, -.5, -.3, 6.9, 7.1, 'ftb', '', (.8, .9, .5))
     for a, b in ((13.03, 17.22), (17.48, 21.47)): wall(S, 'gnd', a, b, .12, 7.44, -.44)                          # lit poster boxes, proud of the blinds
     for a, b, k in ((36.35, 40.4, 1.), (40.6, 45.85, 1.)): bar(S, 'frame', a, b, -.55, -.42, 4.85, 5., 'ftb', '', (.75, .9, .5))
