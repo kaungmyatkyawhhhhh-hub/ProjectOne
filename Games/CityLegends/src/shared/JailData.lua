@@ -111,7 +111,7 @@ function J.inTruck(p: Vector3, z: number, more: number): boolean
 end
 
 -- the search lamp on the tower: its circle of light walks round the yard, always the same way
-J.Lamp = { Head = v(81.7, 27.9, 136.6), Radius = 7.5, Every = 15 }
+J.Lamp = { Head = v(81.7, 27.9, 136.6), Radius = 9, Every = 13 } -- (tools/jail_kit/ways_out.py: somebody who just runs is seen about once on each way)
 function J.lampAt(t: number): Vector3
 	local a = t / J.Lamp.Every * 2 * math.pi
 	return v(38 + 42 * math.cos(a), 0, 119 + 21 * math.sin(2 * a)) -- (a lying eight between the cell door and the truck)
@@ -128,8 +128,8 @@ local ROOF = { -47, -19, 100, 151 }
 J.Cams = {
 	cam(v(22.7, 10, 91.8), 0.4, 180, 180, 17, 6, 0, 36, 0.17, { -32.8, 22.8, 84.8, 98.8 }), -- the back hall
 	cam(v(22.7, 10.2, 70), 0.4, 180, 163, 38, 7.5, 0.3, 42, 0.15, { -32.8, 22.8, 57.2, 83.6 }), -- the front desk
-	cam(v(-20.5, 20.5, 100.1), 13.8, 90, 98, 27, 7, 0, 46, 0.15, ROOF), -- the cells' roof, from the main house
-	cam(v(-45.6, 20.5, 100.1), 13.8, 90, 72, 25, 7, 0.5, 46, 0.15, ROOF),
+	cam(v(-20.5, 20.5, 100.1), 13.8, 90, 98, 27, 8, 0, 46, 0.12, ROOF), -- the cells' roof, from the main house
+	cam(v(-45.6, 20.5, 100.1), 13.8, 90, 72, 25, 8, 0.5, 46, 0.12, ROOF),
 	cam(v(-48.1, 19.5, 78), 13, 180, 180, 40, 8, 0.25, 42, 0.15, { -94.8, -48, 61.2, 94.8 }), -- the garage's roof
 }
 function J.camAngle(c: Cam, t: number): number

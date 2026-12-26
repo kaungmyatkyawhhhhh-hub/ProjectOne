@@ -26,19 +26,34 @@ Owner, 26 Dec: *"also jail should be like jailbreak's jail, rn our jail is like 
 - Seen for 0.35 s = back in your cell, the time runs on. **Nobody is ever stuck:** after 60 s you are out in any case.
 - Out = 2 stars and your own car in the lay-by in front.
 
+- **Tested on paper** (`python tools/jail_kit/ways_out.py`, a walking player against the real clocks and lights, 24 starting moments each):
+
+| Way | Shortest walk | Somebody who just runs | Somebody careful |
+|---|---|---|---|
+| Front door | 7.8 s | out after 13 s, seen 0.5 times | 16 s, 0.5 times |
+| Roof | 12.3 s | 26 s, 1.4 times | 26 s, 1.0 times |
+| Truck | 8.9 s | 24 s, 1.5 times (9% never) | 19 s, 0.6 times |
+
+First numbers were lopsided (roof 2.7 times, truck 0.2 times): the tower's lamp is now bigger and faster, the two roof cameras narrower and slower.
+- Sounds: the cell's lock, the gates' locks (you hear when one opens), the truck's engine and doors, a beep while a light is on you, caught, out.
+
 ## Police and the other jobs
-- Taking a job on JOBS, or the first drive of a visit with it, puts you at its base in its car (`shared/JobBases.lua`). Not in the middle of a job or robbery, not while wanted, not in a new player's first drive.
+- Taking a job on JOBS, or the first drive of a visit with it, puts you at its base in its car (`shared/JobBases.lua`): police in the garage, taxi under the taxi roof, delivery at the depot, tea shop at the kerb by the tea shop. Not in the middle of a job or robbery, not while wanted, not in a new player's first drive.
+
+- **Taxi rank and parcel depot** stand beside the station, on the little lane that was already there: a roof for four taxis with a small office, bench and water pots; a loading platform with three open bays full of parcels. The depot is also a third place to pick up parcels. All three on one road: a player who changes job finds the next base next door.
+- On the big map: City Police (shield), Taxi Rank (car), Parcel Depot. On the small map the shield.
 
 ## What it costs a phone
 | Model | Triangles | Parts | Seen from |
 |---|---|---|---|
 | Station (outside) | 20,456 | 15 | 950 studs |
 | Inside, yard things | 12,863 | 15 | 250, yard 300 studs |
+| Taxi rank and depot | 6,772 | 8 | 800, small things 260 studs |
 | Moving pieces | 2,386 | 11 | 460 studs, made on the phone, nothing over the network |
 
-Plus 125 plain boxes for walls to stand on and bump into. `model_gate.py` PASS on all three, flicker 0.
+Plus 125 plain boxes for walls to stand on and bump into. `model_gate.py` PASS on all four, flicker 0.
 
 ## Files
-- Models: `tools/jail_kit/` (rebuild `sh tools/jail_kit/b.sh`, Roblox ids in `ids.json`), placing `StationPlace.luau`, plan `plan_picture.py`.
+- Models: `tools/jail_kit/` (rebuild `sh tools/jail_kit/b.sh`, Roblox ids in `ids.json`), placing `StationPlace.luau` and `JobYardPlace.luau`, plan `plan_picture.py`, walking test in a Play `play_test.luau`.
 - Code: `shared/JailData` (all numbers), `server/Jail` (the judge), `client/JailClient` (moving pieces, card, signs), `shared/JobBases`.
 - Off switch: `JailData.On`.
