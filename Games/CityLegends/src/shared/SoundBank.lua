@@ -10,7 +10,7 @@
 			(from / to in seconds of the recording; only id is needed),
 		max = 3 plays of it at once, gap = 0 s between two plays, ear = 200 studs, near = 10 studs (full volume),
 		gain = 1: on top of the volume the game asks for (how hard the hit is), to make old and new equally loud,
-		tune = true: keeps the pitch the game asks for (a horn, a melody, RobTick: the vault wheel tells by its pitch),
+		tune = true: keeps the pitch the game asks for (a horn, a melody, RobTick: the vault wheel tells by its pitch); a number: only that share of the change (RobNote climbs),
 		on = false: today's sound plays,
 	}
 	Heard volume = the take's x gain x what the game asks for.
@@ -112,7 +112,7 @@ SoundBank.Events = {
 			{ id = 9113260462, volume = 1.585, speed = 1, from = 0.18, to = 1.192 }, -- Bag Zipper From Cloth School Bag 10
 		},
 	} },
-	RobNote = { on = false, level = "Feedback", max = 4, layers = {
+	RobNote = { on = false, level = "Feedback", max = 4, tune = 0.2, layers = {
 		{ -- note
 			{ id = 9113948676, volume = 1.288, speed = 1.1, from = 0.156, to = 0.484 }, -- Counting Money 2
 			{ id = 9126143504, volume = 5.559, speed = 1.15, from = 0.246, to = 0.598 }, -- Typing Paper Flutter Single Sheet Passing By

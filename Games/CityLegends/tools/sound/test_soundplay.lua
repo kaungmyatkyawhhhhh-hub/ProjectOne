@@ -46,17 +46,20 @@ local function sounding()
 	return n
 end
 local askedFiles, slow = {}, 0
+local lost = {} -- id -> so many more times it does not load
 R.services.ContentProvider = { PreloadAsync = function(_, list, answer)
 	if slow > 0 then task.wait(slow) end
 	local seen = {} -- (one answer per file)
 	for _, s in ipairs(list) do
 		local id = s.p.SoundId
 		askedFiles[id] = true
-		if answer and not seen[id] then answer(id, Enum.AssetFetchStatus.Success) end
+		local fails = (lost[id] or 0) > 0
+		if fails and not seen[id] then lost[id] = lost[id] - 1 end
+		if answer and not seen[id] then answer(id, fails and Enum.AssetFetchStatus.TimedOut or Enum.AssetFetchStatus.Success) end
 		seen[id] = true
 	end
 end }
-R.services.TweenService = { Create = function(_, o, info, props) return { Play = function() task.delay(info.Time, function() for k, v in pairs(props) do o[k] = v end end) end } end }
+R.services.TweenService = { Create = function(_, o, info, props) local off = false return { Cancel = function() off = true end, Play = function() task.delay(info.Time, function() if not off then for k, v in pairs(props) do o[k] = v end end end) end } end }
 workspace.p.Terrain = make("Folder")
 R.cam.p.CFrame = { Position = Vector3.new(0, 0, 0) }
 local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
@@ -165,6 +168,12 @@ local first = SoundPlay.play("Late")
 for i = made + 1, #born do born[i].p.IsLoaded = true end
 fired = {}
 check(first == false and SoundPlay.play("Late") == true and #fired == 2, "not loaded yet: today's sound; the next time the new one")
+-- (QA, 26 Dec) half an event is no event: a crash of which only the glass is in
+SoundBank.Events.Half = { level = "Feedback", layers = layers(2, 1) }
+SoundPlay.load("Half")
+born[#born].p.IsLoaded = true
+fired = {}
+check(SoundPlay.play("Half") == false and #fired == 0, "one layer of two loaded: today's sound, not half a crash")
 isLoaded = true
 SoundBank.force("old")
 local a = plays("Hit")
@@ -269,6 +278,41 @@ R.run(6)
 check(New.bed.Volume == 1, "...and it comes back")
 SoundBank.Events = REAL
 SoundBank.force("old")
+-- (QA, 26 Dec) four that were wrong before
+local down = 0
+for _ = 1, 500 do
+	local last = 0
+	for c = 1, 12 do
+		local p = New.play("RobNote", 0.8, 0.95 + c * 0.05).p.PlaybackSpeed
+		if p <= last then down = down + 1 end
+		last = p
+	end
+end
+check(down == 0, "notes in a row: every one higher than the one before")
+New.startMusic()
+local music
+for _, s in ipairs(born) do if s.p.Name == "Music" then music = s end end
+New.uiNow("LevelUp")
+R.run(1.45)
+New.toggleMusic()
+R.run(2)
+check(New.stationName() == "OFF" and music.p.Volume == 0, "music switched off right after a big moment stays off")
+New.toggleMusic()
+check(music.p.Volume > 0, ".music comes back with M")
+local lostId = Config.Sounds.Exhaust_nisun_gtr_Mid or Config.Sounds.Exhaust_gtr_Mid
+for key, id in pairs(Config.Sounds) do if not lostId and key:find("^Exhaust_.*_Mid$") and type(id) == "string" and not askedFiles[id] then lostId = id end end
+local lostKey for key, id in pairs(Config.Sounds) do if id == lostId then lostKey = key end end
+lost[lostId], slow = 1, 0
+local lostCar = lostKey:match("^Exhaust_(.*)_Mid$")
+New.loadCar(lostCar)
+at = #born + 1
+New.engine("Coupe", part(), lostCar):destroy()
+local function has(from) for i = from, #born do if born[i].p.SoundId == lostId then return true end end return false end
+local without = has(at)
+R.run(30)
+at = #born + 1
+New.engine("Coupe", part(), lostCar):destroy()
+check(not without and has(at), "a car's file that did not load is asked for again (" .. lostCar .. ")")
 
 -- one drive, every Sound written down at every step
 local EFFECT = { "Level", "LowGain", "MidGain", "HighGain", "Depth", "Duty", "Frequency", "Enabled", "RollOffMode", "RollOffMinDistance", "RollOffMaxDistance", "Looped", "SoundId", "Volume", "PlaybackSpeed", "TimePosition", "plays", "_dead" }

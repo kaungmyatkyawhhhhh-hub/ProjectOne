@@ -241,6 +241,7 @@
  },
  "RobNote": {
   "level": "Feedback",
+  "tune": 0.2,
   "loud": -9,
   "max": 4,
   "layers": [

@@ -21,6 +21,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Frame = require(script.Parent:WaitForChild("Frame"))
@@ -70,11 +71,18 @@ local function allowed(h: Humanoid?): boolean
 		and camera.CameraType == Enum.CameraType.Custom
 end
 
-local function footsteps(h: Humanoid, speed: number)
+-- (Roblox's running sound is a loop of steps: another pitch about every step, owner 26 Dec)
+local STEP = 0.34 -- s
+local stepIn, stepPitch = 0, 1
+local function footsteps(h: Humanoid, speed: number, dt: number)
+	stepIn -= dt * speed
+	if stepIn <= 0 then
+		stepIn, stepPitch = STEP, SoundPlay.pitch("OwnStep")
+	end
 	local root = h.Parent and h.Parent:FindFirstChild("HumanoidRootPart")
 	local s = root and root:FindFirstChild("Running")
 	if s and s:IsA("Sound") then
-		s.PlaybackSpeed = speed
+		s.PlaybackSpeed = speed * stepPitch
 	end
 end
 
@@ -132,7 +140,7 @@ local function step(dt: number)
 	if h and ok then
 		local base = StarterPlayer.CharacterWalkSpeed
 		h.WalkSpeed = base * (1 + (SPEED_MULT - 1) * k)
-		footsteps(h, 1 + (STEP_SPEED - 1) * k)
+		footsteps(h, 1 + (STEP_SPEED - 1) * k, dt)
 		bobT += dt * (6 + 5 * k)
 		h.CameraOffset = if k > 0 and onGround(h) then Vector3.new(math.sin(bobT) * 0.05 * k, math.abs(math.sin(bobT)) * 0.12 * k, 0) else Vector3.zero
 		if want and onGround(h) then
@@ -149,7 +157,7 @@ local function step(dt: number)
 			h.WalkSpeed = StarterPlayer.CharacterWalkSpeed
 		end
 		h.CameraOffset = Vector3.zero
-		footsteps(h, 1)
+		footsteps(h, 1, 0)
 	end
 	wasOn = want
 	-- FOV: only ever add our part on top (another screen's camera keeps its own FOV)

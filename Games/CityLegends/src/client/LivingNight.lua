@@ -22,10 +22,12 @@ local FAR_MIN, FAR_MAX = 20, 60 -- s between two far sounds
 local FROM, TO = 60, 140 -- studs away
 
 local cityA: any, cityB: any, crickets: any
+local wind: any -- (Audio's one wind sound: silent while this is on, back when it is off)
 local wait, farAt, heardGust = 0, 0, 0
 local rng = Random.new()
 
 function Night.start(L: any): boolean
+	wind = game:GetService("SoundService"):FindFirstChild("Ambience")
 	cityA = L.loop(CITY_A, "CityHum")
 	crickets = L.loop(CRICKETS, "Crickets")
 	cityB = L.loop(CITY_B, "CityHum2") -- (the last one is the one a weak phone does without)
@@ -45,6 +47,9 @@ function Night.step(L: any, dt: number)
 		return
 	end
 	wait = 0.5
+	if wind and wind.IsPlaying then
+		wind:Pause()
+	end
 	local fast = L.driving and L.speed > FAST
 	local k = (if fast then FAST_K else 1) * (1 - (1 - RAIN_K) * L.rain)
 	local late = if L.hour >= 23 or L.hour < 5 then LATE_K else 1
@@ -72,6 +77,9 @@ end
 
 function Night.reset(_L: any)
 	cityA.goal, cityB.goal, crickets.goal = 0, 0, 0
+	if wind and wind.IsPaused then
+		wind:Resume()
+	end
 	wait = 0
 end
 
