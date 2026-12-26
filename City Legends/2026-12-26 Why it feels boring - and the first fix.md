@@ -53,18 +53,19 @@ Why this one first: no new building, no new map, parked cars and cars exist, it 
 | First drive, passes, drifts, jumps, speed traps | works | nothing |
 | Delivery, taxi, tea | works, but no danger and no choice | after car jobs: a reason to hurry or to be careful |
 | Races | the clock is the only opponent | a rival car on the road |
-| ATM, bank, gems | no skill, no danger | timing presses, alarm, loot at risk |
+| ATM, bank, gems | no skill, no danger | timing presses, alarm, loot at risk: **done 26 Dec** ([[2026-12-26 Guns and robberies - the design]]) |
 | **City Police** | **nobody to catch: drive to a point, stand still for 3 seconds** | a getaway car to chase (not a police car driven by the game: a robber's) |
 | **Goals** | **after level 5 the goal line said "Race against another player" for good; "Get away from the police" and two daily tasks also need others** | **fixed 26 Dec** (`server/Goals.lua`): they still pay when they happen, but are never the next goal or a daily task |
 | Duels, race pots | need a second player | fine, they are extras |
 
 ## After that, in this order
-1. The same timing presses and alarm in the ATMs, the bank and the gems, instead of holding a button.
-2. Loot at risk: a hit makes money fly out of the bag.
-3. City Police alone: a stolen car runs through the traffic, stay close to catch it (same catch meter as with a real robber).
-4. A cash truck every 10 minutes that everybody sees on the map. It must be fun for one player too.
+1. **Done 26 Dec:** the same timing presses and alarm in the ATMs, the bank and the gems, instead of holding a button.
+2. **Done 26 Dec:** loot at risk: a crash costs money from the bag, a shutter can take all of it.
+3. **Still open:** City Police alone: a stolen car runs through the traffic, stay close to catch it (same catch meter as with a real robber).
+4. **Done 26 Dec:** a cash truck about every 8 minutes that everybody sees on the map, playable alone.
 
 ## New from the owner (26 Dec, evening): guns and more robberies
+**Built the same evening, in Studio, not live:** [[2026-12-26 Guns and robberies - the design]].
 The owner played with friends. In the owner's words: "we need to add guns into this game because rn is super boring and we need more robberies like jailbreak and it need to be as addictive as jailbreak or even more addictive than jailbreak because i played with my friends and they said the game is pretty boring".
 - **This replaces every older "no guns" line** ([[2026-12-24 Yangon cops and robbers - release plan]], [[Research - Driving games]]). Still standing: no blood, no computer police, no real Myanmar police or army, fun with ONE player.
 - What the friends played was the live version 2837. **Car jobs are not in it.** Nobody has said fun or not fun about them yet.

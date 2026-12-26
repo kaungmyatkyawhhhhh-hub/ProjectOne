@@ -30,7 +30,8 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | words, names, upgrades | the offline tests: `strings_check.py`, `undeclared.py` and `few_values.py` (a call that gives a function too few values, made after the jail fault), `stages/run.py` |
 | FULL: save 2, drive | the same with a real second join |
 | FULL: crates | price, car waiting at the airport, SKIP and OK |
-| FULL: robbery | ATM, star, officer stand-in, jail, bail price, back on the street in your own car |
+| FULL: guns (v12) | the crate gives the gun, it is in the hand |
+| FULL: robbery | ATM by the taps (first a miss: alarm and star, then the green), star, officer stand-in, jail, bail price, back on the street in your own car |
 | FULL: chauffeur | it does not open or close on foot |
 | FULL: save 3, weak phone, screens my | the save after crate and robbery, low-end mode is on, every screen again in Burmese on the turning glass |
 | FULL: pc, screens pc | the PC layout with the turning glass windows: every screen again |

@@ -40,11 +40,12 @@
 - Not opened yet in the new look: the other settings tabs, the odds page of the Premium crate, the workshop's LOOKS page, some customs tabs, the chauffeur window.
 
 ## Only the owner can test
-- **Two players:** police catching a robber, both buying the last Night Market car, a gift, the race pot.
+- **Two players:** police catching a robber, **a police player and a wanted player shooting at each other**, both buying the last Night Market car, a gift, the race pot.
 - **A real purchase** of one cheap thing.
 - **A real phone** (Samsung A51 or iPhone): speed, memory, thumbs reaching every button.
 
 ## Owner's own clicks
+- **Before the version with guns goes live:** answer the Content Ratings Questionnaire again; the answers are in [[2026-12-26 Guns and robberies - the design]], last part. Look at the Preview page (it should say Mild) before Send. Not Mild = don't send, tell Claude.
 - create.roblox.com -> Creations -> City Legends -> Configure -> name "Myanmar City" -> Save. (The name can't be changed from here.)
 - **Shop:** the 8 clicks in [[2026-12-24 Money plan - passes, products, prices]], part 9 (first: accept Managed Pricing once, send the questionnaire again with paid random items = yes).
 - ~~**Chat:** ChatVersion > TextChatService~~ done, live in 2833.

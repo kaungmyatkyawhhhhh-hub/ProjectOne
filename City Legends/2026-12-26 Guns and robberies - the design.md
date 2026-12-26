@@ -39,7 +39,7 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 - After a full hour of robbing (over $180,000) robberies pay a tenth.
 
 ## Five minutes with friends: what to try
-1. Drive to the gold crate by Myanmar Plaza, get out, take the Kite (free).
+1. Drive to the brown crate at the drop-off by Myanmar Plaza (orange mark on the map), get out, take the Kite (free).
 2. Walk to the ATM by the plaza. Tap three times on the green: no alarm. At the next one miss on purpose, or shoot it open.
 3. Drive the bag to the drop-off without crashing. Press the green button on the pay card for the next one.
 4. The bank: four taps, then fill the bag while the clock runs. Get out before the shutter is down.
@@ -63,6 +63,12 @@ They found 27 faults (12 on the server, 15 on the player's side, two of them the
 - One noise made an ATM "loud" for good. Now it is quiet again after 25 s; the bank's vault stays shut for a minute if you made a noise and gave up.
 - On a shaky phone connection the two bullet counts drifted apart and shots were lost. Now a late shot counts.
 - FIRE covered the car's level (phone), the cash (PC), the gift rows and the chat.
+
+## Played in Studio (26 Dec, evening, test save, one player)
+On the phone screen (812 x 375) with the real buttons and the server's own answers; the car and the walker were put in place by the test, not driven there by hand.
+- **Works:** gun from the crate and its goal; ATM by taps (a miss = alarm, 1 star) and by 8 shots; bank: 4 taps, 3 cash carts, $10,844; staying inside: the shutter comes down in the real doorway, the bag is gone, you stand outside; gems quiet and loud (3 stars, 43 s left); cash truck: 20 shots from the car, 8 bags, three crashes cost $2,512, $13,408 paid; NEXT sets the pin; the second gun bought for $30,000; the gun goes away by itself near a pagoda and in the car; flash, light and sounds. PC: Q, E for the taps, nothing overlaps.
+- **Repaired because of the Play:** the daily gift lay under FIRE (`Activities` switched it on again every frame); "CASH GRABBED" lay over the loot card (now only the sound and the flying cash, the card has the sum); "goal done" shone through the pay card (now it waits); the shutter's clock was missing until the first bag.
+- **Not tried by a person:** a real phone, a second player, a real police player with a gun (only with stand-ins in the tests), the drive itself with traffic.
 
 ## Where the numbers come from
 Study of 26 Dec (what the best cops-and-robbers games do; rhythm only, no names, maps or art): robberies of 2 to 5 minutes with 5 to 6 minutes until they open again; always one open; a free pistol in the first minute; guns open things first; the bag fills where you see it; slow delivery costs but never everything; aim help on phones is on by default. Traps to avoid: a robbery that needs two people, 10 minute survival waits, shooting people who aren't in a crime, tyres that stay broken.

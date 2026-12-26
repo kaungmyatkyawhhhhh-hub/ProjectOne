@@ -126,7 +126,7 @@ return function(R, page, PHONE)
 			UI.setAction("GET OUT", "F")
 			R.driving = true try("gun_car", function() Guns.t.show("monsoon", true) end) R.driving = false
 			pcall(Guns.t.hide)
-			try("gun_paid", function() Cards.pay("BAG DELIVERED", { { "The bag", 8200 }, { "Crashes", -410 }, { "Police hits", -300 }, { "Too slow", -250 }, { "Streak x1.2", 1448 } }, 8688, { words = "NEXT x1.3: Myanmar Plaza", go = function() end }) end)
+			try("gun_paid", function() Cards.pay("BAG DELIVERED", { { "The bag", 8200 }, { "Crashes", -410 }, { "Police hits", -300 }, { "Too slow", -250 }, { "Streak x1.2", 1448 } }, 8688, { words = "NEXT x1.3: ATM, Kabar Aye Pagoda Road", go = function() end }) end)
 			local card = UI.screen():FindFirstChild("PayCard")
 			if card then card:Destroy() end
 			UI.setOnFoot(true)

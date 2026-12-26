@@ -95,7 +95,7 @@ function RobClient.paid(cash: number, lines: any)
 	if place then
 		local mult = if lines.ends then RD.Streak[math.min(lines.streak + 1, #RD.Streak)] else 1
 		step = {
-			words = (if mult > 1 then string.format("NEXT x%.1f: ", mult) else "NEXT: ") .. place.name,
+			words = (if mult > 1 then string.format("NEXT x%.1f: ", mult) else "NEXT: ") .. (if string.sub(place.id, 1, 3) == "atm" then "ATM, " else "") .. place.name,
 			go = function()
 				goTo(place.pos, "Rob_" .. place.id)
 			end,
