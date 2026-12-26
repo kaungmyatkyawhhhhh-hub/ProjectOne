@@ -56,6 +56,14 @@ Ask afterwards: "Which one do you want to do again?" and "When did you want to s
 - The three gun sounds are made in code (`tools/guns/sounds/gun_sounds.py`). The free ones in Roblox's store are mostly ripped from other games.
 - The new screens and prompts: `client/RobCards`, `RobClient`, `GunsClient`, `TruckClient`; the rules: `server/Rob`, `Guns`, `CashTruck`; the test: `tools/market/money_holes/t11_robberies.lua`.
 
+## Two fresh reviewers read the code before Studio
+They found 27 faults (12 on the server, 15 on the player's side, two of them the same). All repaired, the worst now have a test in `t11_robberies.lua`:
+- A saved gun did nothing at the truck until you had taken it out once on foot.
+- Ways round the danger: calling a car inside the bank (it carried you and the bag outside), falling over inside, emptying the truck while it still waits, holding a lock for ever, finishing a robbery as a police player, a friend in a patrol car as a cash machine (an escape now pays once in 5 minutes).
+- One noise made an ATM "loud" for good. Now it is quiet again after 25 s; the bank's vault stays shut for a minute if you made a noise and gave up.
+- On a shaky phone connection the two bullet counts drifted apart and shots were lost. Now a late shot counts.
+- FIRE covered the car's level (phone), the cash (PC), the gift rows and the chat.
+
 ## Where the numbers come from
 Study of 26 Dec (what the best cops-and-robbers games do; rhythm only, no names, maps or art): robberies of 2 to 5 minutes with 5 to 6 minutes until they open again; always one open; a free pistol in the first minute; guns open things first; the bag fills where you see it; slow delivery costs but never everything; aim help on phones is on by default. Traps to avoid: a robbery that needs two people, 10 minute survival waits, shooting people who aren't in a crime, tyres that stay broken.
 Our own yardstick: a delivery pays about $1,370 a minute, the old bank $1,800 to 2,750. Robberies stay about there before the streak (bank $2,800, truck $2,580, ATMs $1,680, gems $1,410).
