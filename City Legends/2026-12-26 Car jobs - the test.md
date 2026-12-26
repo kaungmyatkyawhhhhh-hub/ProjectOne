@@ -4,6 +4,8 @@ created: 2026-12-26
 ---
 # Car jobs: the five-minute test (26 Dec 2026)
 
+> **Verdict, owner, 26 Dec evening: "Not fun".** Switched off in the project (`Config.CarJobs.On = false`), the code stays. No second street, no car book. Which part was boring is not known yet; the robberies ([[2026-12-26 Guns and robberies - the design]]) use the same taps and also a drive with a clock, so ask that before more is built on them.
+
 The first fix from [[2026-12-26 Why it feels boring - and the first fix]], as cheap as possible: one street, two jobs, no car book, no new screens. The owner plays it for five minutes and says fun or not fun.
 
 ## How to start it

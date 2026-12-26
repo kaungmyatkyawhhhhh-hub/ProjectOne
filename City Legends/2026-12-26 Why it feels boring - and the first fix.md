@@ -68,7 +68,7 @@ Why this one first: no new building, no new map, parked cars and cars exist, it 
 **Built the same evening, in Studio, not live:** [[2026-12-26 Guns and robberies - the design]].
 The owner played with friends. In the owner's words: "we need to add guns into this game because rn is super boring and we need more robberies like jailbreak and it need to be as addictive as jailbreak or even more addictive than jailbreak because i played with my friends and they said the game is pretty boring".
 - **This replaces every older "no guns" line** ([[2026-12-24 Yangon cops and robbers - release plan]], [[Research - Driving games]]). Still standing: no blood, no computer police, no real Myanmar police or army, fun with ONE player.
-- What the friends played was the live version 2837. **Car jobs are not in it.** Nobody has said fun or not fun about them yet.
+- What the friends played was the live version 2837. **Car jobs are not in it.** The owner on them, 26 Dec evening: "Not fun". They are switched off.
 - The rating form must be answered again before guns go live: [[2026-12-26 Get the first players in]] says "No weapons".
 - Also said the same evening: the car level-up pop-up goes (done in `client/CarUpgrades.lua`), and "cars should turn faster".
 

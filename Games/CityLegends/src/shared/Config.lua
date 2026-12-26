@@ -116,7 +116,7 @@ Config.Parking = {
 }
 
 -- (26 Dec 2026) car jobs: find, open and drive off the car from the message (server/CarJobs.lua; the numbers are in CarJobData)
-Config.CarJobs = { On = true }
+Config.CarJobs = { On = false } -- (off: the owner, 26 Dec: "Not fun")
 
 -- (26 Dec 2026) guns and the robberies' new parts; each can be switched off here. Numbers: shared/GunData.lua, RobData.lua
 Config.Guns = { On = true }
