@@ -5,3 +5,5 @@
 2026-12-27 study shared/FirstDrive
 2026-12-27 study shared/YangonWorld
 2026-12-27 study shared/ConfigSounds
+2026-12-27 study shared/SoundBank
+2026-12-27 study client/SoundPlay

@@ -108,8 +108,8 @@ SoundBank.Events = {
 	} },
 	RobStart = { on = false, level = "Key", layers = {
 		{ -- zip
-			{ id = 9113260699, volume = 1.303, speed = 1, from = 0.038, to = 0.756 }, -- Bag Zipper From Nylon Bag Backpack Luggage 1
-			{ id = 9113260462, volume = 1.585, speed = 1, from = 0.18, to = 1.192 }, -- Bag Zipper From Cloth School Bag 10
+			{ id = 9113260699, volume = 0.582, speed = 1, from = 0.038, to = 0.756 }, -- Bag Zipper From Nylon Bag Backpack Luggage 1
+			{ id = 9113260462, volume = 0.708, speed = 1, from = 0.18, to = 1.192 }, -- Bag Zipper From Cloth School Bag 10
 		},
 	} },
 	RobNote = { on = false, level = "Feedback", max = 4, tune = 0.2, layers = {
@@ -139,9 +139,9 @@ SoundBank.Events = {
 	} },
 	RobSlip = { on = false, level = "Feedback", layers = {
 		{ -- ratchet
-			{ id = 9118046636, volume = 2.089, speed = 1.1, from = 0.016, to = 0.42 }, -- Ratchet Wrench Gear Winding 5
-			{ id = 9116785204, volume = 3.548, speed = 1.1, from = 0.098, to = 0.304 }, -- Metal Ratchet Small Ratchet Clicks 13
-			{ id = 9114065602, volume = 4.955, speed = 1.1, from = 0.342, to = 0.676 }, -- Dial Switch Twisting Sharp Ticking 107
+			{ id = 9118046636, volume = 1.047, speed = 1.1, from = 0.016, to = 0.42 }, -- Ratchet Wrench Gear Winding 5
+			{ id = 9116785204, volume = 1.778, speed = 1.1, from = 0.098, to = 0.304 }, -- Metal Ratchet Small Ratchet Clicks 13
+			{ id = 9114065602, volume = 2.483, speed = 1.1, from = 0.342, to = 0.676 }, -- Dial Switch Twisting Sharp Ticking 107
 		},
 	} },
 	RobBolt = { on = false, level = "Feedback", layers = {
@@ -159,16 +159,16 @@ SoundBank.Events = {
 	} },
 	RobSeen = { on = false, level = "Key", layers = {
 		{ -- breaker
-			{ id = 9119717286, volume = 6.166, speed = 1, from = 0.002, to = 0.2 }, -- Switch Circuit Breaker Clicks 9
+			{ id = 9119717286, volume = 4.365, speed = 1, from = 0.002, to = 0.2 }, -- Switch Circuit Breaker Clicks 9
 		},
 		{ -- bell
-			{ id = 9113085203, volume = 3.715, speed = 1, from = 1.216, to = 1.86 }, -- Alarm Bell On Hard Surface 2
+			{ id = 9113085203, volume = 2.63, speed = 1, from = 1.216, to = 1.86 }, -- Alarm Bell On Hard Surface 2
 		},
 	} },
 	RobCrack = { on = false, level = "Feedback", layers = {
 		{ -- glass
-			{ id = 9114597147, volume = 2.239, speed = 0.85, from = 0.064, to = 0.226 }, -- Glass Clinks 30
-			{ id = 9114592102, volume = 1.189, speed = 1.1, from = 0.728, to = 1.082 }, -- Glass Breaks 11
+			{ id = 9114597147, volume = 1, speed = 0.85, from = 0.064, to = 0.226 }, -- Glass Clinks 30
+			{ id = 9114592102, volume = 0.531, speed = 1.1, from = 0.728, to = 1.082 }, -- Glass Breaks 11
 		},
 	} },
 	RobGlassOut = { on = false, level = "Feedback", layers = {
@@ -285,7 +285,10 @@ SoundBank.Events = {
 	} },
 	HornBus = { on = false, level = "Feedback", ear = 200, tune = true, layers = {
 		{ -- horn
-			{ id = 9113018973, volume = 1.622, speed = 0.72, from = 0.192, to = 0.408 }, -- 2007 Dodge Charger Horn Honking 9
+			{ id = 9114661361, volume = 0.832, speed = 1, from = 0.114, to = 0.95 }, -- Greyhound Bus Horn Honks Short Long 2
+			{ id = 9114661388, volume = 0.841, speed = 1, from = 0.034, to = 0.93 }, -- Greyhound Bus Horn Honks Short Long 4
+			{ id = 9114661549, volume = 0.684, speed = 1, from = 0.154, to = 0.83 }, -- Greyhound Bus Horn Honks Short Long 5
+			{ id = 9114661198, volume = 0.851, speed = 1, from = 0.034, to = 0.73 }, -- Greyhound Bus Horn Honks Short Long 1
 		},
 	} },
 	UICash = { on = false, level = "Feedback", max = 2, layers = {
