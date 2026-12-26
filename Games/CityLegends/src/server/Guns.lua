@@ -206,7 +206,7 @@ local function shoot(player: Player, dirAsked: any)
 	if not dir or not s or not Guns.on() then
 		return
 	end
-	local inCar = player.Character == nil
+	local inCar = not player.Character
 	local root: BasePart?
 	if inCar then
 		local car = ctx.getCar(player)
