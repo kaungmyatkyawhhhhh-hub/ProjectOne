@@ -126,7 +126,7 @@ class Boxes:
         self.tree = shapely.STRtree(shapely.polygons(np.stack([c - a - w, c + a - w, c + a + w, c - a + w], 1)))
 
     def at(self, q, h):
-        """height of the box nearest to height h under each point, nan = none within 3 studs"""
+        """height of the box nearest to height h under each point, nan = none within 2.3 studs"""
         i, j = self.tree.query(shapely.points(q), predicate='intersects')
         t = ((q[i] - self.b[j][:, [0, 2]]) * self.u[j]).sum(1)
         y = self.b[j, 1] + t / self.L[j] * self.b[j, 4]
@@ -135,7 +135,7 @@ class Boxes:
         i, y, d = i[o], y[o], d[o]
         k, f = np.unique(i, return_index=True)
         out = np.full(len(q), np.nan)
-        out[k] = np.where(d[f] < 3.0, y[f], np.nan)
+        out[k] = np.where(d[f] < 2.3, y[f], np.nan)
         return out
 
     def straighten(self, S, area):
@@ -158,16 +158,28 @@ class Boxes:
         d, i = tr.query(g, k=min(75, len(g)), distance_upper_bound=16.0)
         v = np.where(np.isfinite(d), np.append(e, np.nan)[i], np.nan)
         m = np.nanmedian(v, axis=1)
+        good = (np.abs(v - m[:, None]) < 0.2).sum(1) > 0.65 * np.isfinite(v).sum(1)     # the box fits most of the road here (some areas were rebuilt after these boxes)
+        off = np.flatnonzero(good & (np.abs(e - m) > 0.12))
+        if len(off):         # only a strip with a step beside it is tilted wrong; a slope between two lanes has none
+            r = np.arange(0, 9.1, 0.5)
+            step = np.zeros(len(off))
+            for u in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (g[off][:, None] + r[None, :, None] * np.array(u)).reshape(-1, 2)
+                y = S.old(q)
+                y[~shapely.contains_xy(area, q[:, 0], q[:, 1])] = np.nan
+                j = np.abs(np.diff(y.reshape(len(off), -1), axis=1))
+                step = np.fmax(step, np.max(np.nan_to_num(j), axis=1))
+            good[off[step < 0.2]] = False
 
         def fix(q, h):
             b = self.at(q, h)
             dd, n = tr.query(q)
-            ok = np.isfinite(b) & (dd < 6.0)
+            ok = np.isfinite(b) & (dd < 6.0) & good[n]
             want = np.where(ok, b + m[n], h)
             w = np.clip((np.abs(h - want) - 0.15) / 0.2, 0, 1)
             return h * (1 - w) + want * w
         S.fix = fix
-        return int((np.abs(e - m) > 0.35).sum())
+        return int((good & (np.abs(e - m) > 0.35)).sum())
 
 
 def load(work):
