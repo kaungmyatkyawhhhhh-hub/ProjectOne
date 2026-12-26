@@ -24,6 +24,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local H = require(Shared:WaitForChild("HandData"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
 
@@ -52,26 +53,8 @@ local function glow(w: number, h: number, color: Color3, props: any): any
 	return img
 end
 
--- (the same three Sounds again and again: a wheel ticks twenty times a second)
-local voices: { [string]: { s: { Sound }, i: number } } = {}
-local function hit(key: string, volume: number, speed: number?): Sound
-	local v = voices[key]
-	if not v then
-		v = { s = {}, i = 0 }
-		for i = 1, 3 do
-			local s = Instance.new("Sound")
-			s.Name, s.SoundId = key, Config.Sounds[key]
-			s.Parent = SoundService
-			v.s[i] = s
-		end
-		voices[key] = v
-	end
-	v.i = v.i % 3 + 1
-	local s = v.s[v.i]
-	s.Volume, s.PlaybackSpeed = volume, speed or 1
-	s:Play()
-	return s
-end
+-- (one name for every moment: which sound that is stands in Config.Sounds)
+local hit = Audio.play
 
 local haptic: { [string]: any } = {}
 local function buzz(kind: string)
@@ -401,6 +384,9 @@ GAMES.catch = {
 						o.p:Destroy()
 					end
 					if not n.red then
+						if me.combo > 0 then
+							hit("RobMiss", 0.35, 0.7)
+						end
 						me.combo = 0
 						me.count.Text = ""
 					end
@@ -409,7 +395,7 @@ GAMES.catch = {
 				if not o then
 					o = make(if n.red then "Dye" elseif i % 2 == 0 then "Note1" else "Note2", 0.1)
 					me.notes[i] = o
-					hit("HandTick", 0.25, if n.red then 0.6 else 1.4)
+					hit(if n.red then "RobRedOut" else "RobNoteOut", 0.25, if n.red then 0.6 else 1.4)
 				end
 				local x, y = H.noteAt(n, age)
 				grow(o, (if n.red then q(200, 100) else q(214, 108)) * me.px * NOTE * math.min(1, 0.25 + age * 5))
@@ -429,7 +415,7 @@ GAMES.catch = {
 		if n.red then
 			me.combo = 0
 			me.count.Text = ""
-			hit("HandCrack", 0.35, 0.6)
+			hit("RobRed", 0.35, 0.6)
 			oops()
 			say("NOT THE RED ONES", RED)
 			puff(where, rgb(214, 16, 20), 26, 1.5 * me.u)
@@ -445,7 +431,7 @@ GAMES.catch = {
 		me.combo += 1
 		me.count.Text = "x" .. me.combo
 		Pack.hop(me.count, 1.35)
-		hit("HandSnap", 0.8, 0.95 + math.min(me.combo, 12) * 0.05)
+		hit("RobNote", 0.8, 0.95 + math.min(me.combo, 12) * 0.05)
 		buzz("UIClick")
 		shake(0.12)
 		fly(o, 120 * side, side)
@@ -497,7 +483,7 @@ local function turn(me: any, d: number)
 	if math.floor(before / 12) ~= math.floor(me.turned / 12) and os.clock() - me.ticked > 0.045 then
 		me.ticked = os.clock()
 		local near = 1 - math.clamp(far / H.Warm, 0, 1)
-		hit("HandTick", 0.3 + 0.6 * near, 0.9 + 0.5 * near)
+		hit("RobTick", 0.3 + 0.6 * near, 0.9 + 0.5 * near)
 		if near > 0 then
 			buzz("UIHover")
 		end
@@ -516,7 +502,7 @@ local function letGo(me: any)
 	end
 	if math.abs(me.turned - me.p.turn) <= me.p.half then
 		me.solved = true
-		hit("HandClunk", 1, 0.9 + me.k * 0.06)
+		hit("RobBolt", 1, 0.9 + me.k * 0.06)
 		buzz("GameplayCollision")
 		shake(0.7)
 		flash(GREEN)
@@ -530,7 +516,7 @@ local function letGo(me: any)
 		end)
 	else
 		me.back = true -- (it runs back until he holds it again)
-		hit("HandThud", 0.6, 0.8)
+		hit("RobSlip", 0.6, 0.8)
 		say("LET GO WHEN IT IS GREEN", AMBER)
 		ask({ turned = me.turned }) -- (the server hears that he is still at it)
 	end
@@ -603,7 +589,7 @@ GAMES.dial = {
 			me.turned = math.max(0, me.turned - dt * 170)
 			me.back = me.turned > 0
 			if math.floor(before / 15) ~= math.floor(me.turned / 15) then
-				hit("HandTick", 0.2, 0.8)
+				hit("RobTick", 0.2, 0.8)
 			end
 			me.speed = 0
 		end
@@ -615,7 +601,7 @@ GAMES.dial = {
 			me.noise = math.min(1, me.noise + dt * (0.7 + (me.speed / H.Fast - 1) * 2))
 			if me.noise >= 1 then
 				me.noise, me.held, me.back, me.speed = 0, nil, true, 0
-				hit("HandClunk", 0.9, 1.5)
+				hit("RobTooFast", 0.9, 1.5)
 				oops()
 				say("TOO FAST", RED)
 				ask({ loud = true })
@@ -636,6 +622,7 @@ GAMES.dial = {
 		me.lampGlow.ImageColor3, me.lampGlow.ImageTransparency = color, 1 - math.min(0.85, k * 1.1)
 		if green and not me.wasGreen and me.held then
 			buzz("UINotification")
+			hit("RobGreen", 0.45, 1.3)
 			Pack.hop(me.lampGlow, 1.6)
 		end
 		me.wasGreen = green
@@ -755,9 +742,9 @@ GAMES.grab = {
 		if state ~= me.state then
 			me.state = state
 			if state == "warn" then
-				hit("HandBeep", 0.7)
+				hit("RobWatch", 0.7)
 			elseif state == "red" then
-				hit("HandBeep", 0.8, 0.7)
+				hit("RobStare", 0.8, 0.7)
 				say("STOP", RED, 9)
 			else
 				say("GO", GREEN, 0.6)
@@ -786,7 +773,7 @@ GAMES.grab = {
 			if not me.seen[look] then
 				me.seen[look] = true
 				oops()
-				hit("HandCrack", 0.3, 0.6)
+				hit("RobSeen", 0.3, 0.6)
 				say("IT SAW YOU", RED, 9)
 			end
 			return
@@ -807,9 +794,10 @@ GAMES.grab = {
 			o.p.Parent = me.things
 			fly(o, math.random(-120, 120), side)
 		end
-		hit("HandThud", 0.75, 0.9 + me.taps % H.Taps * 0.06)
 		if me.calm then
-			hit("HandTick", 0.4, 1.5 + me.taps % 3 * 0.15)
+			hit("RobStone", 0.55, 1.4 + me.taps % 3 * 0.15)
+		else
+			hit("RobCash", 0.75, 0.9 + me.taps % H.Taps * 0.06)
 		end
 		buzz("UIClick")
 		shake(0.16)
@@ -840,7 +828,7 @@ local function slip(me: any)
 	put(c, lineAt(me, me.a, H.radius(me.p, me.a)))
 	Pack.hop(c, 0.3)
 	table.insert(me.cracks, c)
-	hit("HandCrack", 0.9, 0.95 + math.random() * 0.1)
+	hit("RobCrack", 0.9, 0.95 + math.random() * 0.1)
 	oops()
 	say("STAY ON THE LINE", RED)
 	ask({ loud = true })
@@ -852,9 +840,8 @@ GAMES.cut = {
 		sheet(0.012)
 		me.dome = me.n > 1
 		for _, e in if me.part then (me.part.Parent :: any):GetDescendants() else {} do -- (the showpiece's sparkle is as big as his hand this close)
-			if e:IsA("ParticleEmitter") and e.Enabled then
+			if (e:IsA("ParticleEmitter") or e:IsA("Sparkles")) and e.Enabled then
 				e.Enabled = false
-				e:Clear()
 				table.insert(me.undo, function()
 					e.Enabled = true
 				end)
@@ -874,7 +861,7 @@ GAMES.cut = {
 		end
 		me.cracks = {}
 		local s = Instance.new("Sound")
-		s.SoundId, s.Looped, s.Volume = Config.Sounds.HandCut, true, 0
+		s.SoundId, s.Looped, s.Volume = Config.Sounds.RobCut, true, 0
 		s.Parent = SoundService
 		me.sound = s
 	end,
@@ -935,7 +922,7 @@ GAMES.cut = {
 					end
 					if me.a >= 354 then
 						me.asked, me.cutting = true, false
-						hit("HandPop", 0.9, 0.95 + me.k * 0.08)
+						hit("RobGlassOut", 0.9, 0.95 + me.k * 0.08)
 						buzz("GameplayCollision")
 						shake(0.5)
 						flash(COLD)

@@ -21,3 +21,7 @@ Four messages in one evening. The words are kept whole; the table says where eac
 | Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]] | storyboard running; Suno needs the owner's sign-in |
 
 Fixed rules out of this: handpicked car sounds are never touched; real things get real recordings; pitch of hits, footsteps and pickups 0.92 to 1.08, never the same twice.
+
+> "Find high quality github repos and professional techniques related to whatever workflow we're trying to build, then have it combine the best methods into a custom workflow then one project and one reference to test that workflow and good feedback everytime a output falls short. the first session might take a while but we're training a reuseable workflow that improves the quality of every future project."
+
+| Reusable workflow: reference, judge, feedback, lesson | `Brain/Skills/` (new skill) | two researchers running |

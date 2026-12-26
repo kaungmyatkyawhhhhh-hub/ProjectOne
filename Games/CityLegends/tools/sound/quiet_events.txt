@@ -58,6 +58,7 @@ client/Main daily gift | cash, a streak day or a free car, only words
 client/CarUpgrades CarProgress.drop | a free car part
 client/MarketUI MarketPush.flipResult | you beat Vinny, or he beat you
 client/RobClient RobPush.camera | seconds won
+client/TruckClient TruckPush.bag | a bag of cash drops, only a light and a sign
 client/JobsClient JobPush.offshift | off duty, no pay any more
 client/JobsClient JobPush.ticketed | a police player gave you a ticket
 client/CareClient CarePush.lowfuel | low fuel

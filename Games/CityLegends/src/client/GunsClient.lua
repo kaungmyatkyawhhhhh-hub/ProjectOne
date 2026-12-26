@@ -668,7 +668,7 @@ local function onPush(m: any)
 		end
 		if m.good and typeof(m.at) == "Vector3" then -- (from the lane behind the cash truck's lock)
 			sparks(m.at, true)
-			Audio.play("HandClunk", 0.7, 1.7)
+			Audio.play("RobTruckHit", 0.7, 1.7)
 		else
 			Audio.play("tick", 0.35, 1.7)
 		end

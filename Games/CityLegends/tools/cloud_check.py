@@ -12,13 +12,14 @@ SCOPE = "universe.place.luau-execution-session:"
 LOGS = os.path.expanduser("~/.claude/projects/D--ObsidianOne-Claude-Obsidian")
 # what a version for players must have. Change a line here when the owner decides something new
 STORE = "PlayerData.storeName = 'CityLegends_v1'"
-MUST_BE_OFF = {"guns": "guns", "carjobs": "car jobs"}  # guns: until the rating form is answered
+SWITCHES = {"guns": "guns", "carjobs": "car jobs"}
+MUST_BE_OFF = {"guns", "carjobs"}  # guns: until the rating form is answered
 ROADS = 3326  # pieces, since the roads were rebuilt on 26 Dec
 KNOWN = {  # texts that were looked at and are in no commit: script, length, checksum
     ("client/LamboClusterArt", 139872, 740412182),  # the game's copy is shorter on purpose, since 24 Dec
     ("shared/Config", 126869, 493858534),  # 26 Dec: commit 1db3a19db but for the comment after Locks ("taps at the right moment")
 }
-COMMITS = 400  # how far back a script's text is looked for
+COMMITS = 250  # how far back a text is looked for: about 2 days (400 took 15 s to 1 minute)
 
 # single quotes, no backslash and no comment in here: it goes out as one line of JSON
 LUAU = """
@@ -149,7 +150,7 @@ def judge(version, file=None):
         wrong.append("HttpEnabled on")
     if a["unlock"] != "true":
         wrong.append("StudioUnlockAll off")
-    wrong += [name + " on" for k, name in MUST_BE_OFF.items() if a[k] not in ("false", "nil")]
+    wrong += [SWITCHES[k] + " on" for k in sorted(MUST_BE_OFF) if a[k] not in ("false", "nil")]
     if int(a["roads"]) != ROADS:
         wrong.append("%s road pieces, not %d" % (a["roads"], ROADS))
     sums = {k: (int(n), int(h)) for k, n, h in (x.rsplit(" ", 2) for x in a["scripts"].split(";"))}
@@ -157,7 +158,7 @@ def judge(version, file=None):
     commit, differ, found = fit(sums, known)
     lost = sorted(sums.keys() - found.keys() - known)
     if lost:
-        wrong.append("text that is in no commit: " + ", ".join(lost))
+        wrong.append("text in none of the last %d commits: " % COMMITS + ", ".join(lost))
     rob = [x.split(":") for x in a["rob"].split(",") if x]
     robbed = "robberies %d of %d switches on" % (sum(v == "true" for _, v in rob), len(rob)) if rob else "no robbery switches"
     scripts = "%d of %d scripts = commit %s" % (len(sums.keys() - differ), len(sums), commit)
@@ -166,7 +167,8 @@ def judge(version, file=None):
     if wrong:
         print("%s NOT GOOD: %s | %s, %s" % (version, "; ".join(wrong), robbed, scripts))
         sys.exit(1)
-    print("%s GOOD: live store, nothing left over, guns off, car jobs off, %s, %d road pieces, %s" % (version, robbed, ROADS, scripts))
+    switches = ", ".join(name + (" on" if a[k] == "true" else " off") for k, name in SWITCHES.items())
+    print("%s GOOD: live store, nothing left over, %s, %s, %d road pieces, %s" % (version, switches, robbed, ROADS, scripts))
 
 
 if __name__ == "__main__":

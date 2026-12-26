@@ -63,7 +63,7 @@ ACTIONS = [
 AUDIO = {"cutUp": "CutUp", "crash": "Crash", "scrape": "Crash", "click": "UIClick", "boom": "Impact", "passBy": "PassBy", "whoosh": "wind",
          "tick": "tick", "backfire": "boom", "engineStart": "EngineStart", "engine": "Engine", "rainLoop": "wind"}
 COMMON = {"UIClick", "UITab", "UIOpen", "UIClose", "UIConfirm", "UICash"}  # the same meaning everywhere (a press, a window, money): never SHARED
-OWNER = {"CutUp": "Earned", "Crash": "crash", "UILevelUp": "level up", "PassBy": "close pass", "tick": "blinker", "wind": "engine, wind and tyres", "Engine": "engine, wind and tyres",
+OWNER = {"CutUp": "Earned", "EngineStart": "starter motor", "Crash": "crash", "UILevelUp": "level up", "PassBy": "close pass", "tick": "blinker", "wind": "engine, wind and tyres", "Engine": "engine, wind and tyres",
          "CameraFlash": "PoliceEvent.camera", "GunLight": ("shot", "GunFx"), "GunHeavy": ("shot", "GunFx")}  # whose sound it is; everybody else borrows it
 NOW = {"task.spawn": 0, "task.defer": 0, "task.delay": 1, "pcall": 0, "xpcall": 0, "coroutine.wrap": 0}  # these run what they are given: which argument
 MONEY = "if amount > 0 and color == Theme.Money then"  # client/UI showPopup: a popup has the coin sound only with a sum, in the money colour
@@ -142,7 +142,7 @@ class File:
                     j1 = j0
                     while w[j1 + 1] == "." and self.isname[j1 + 2]:
                         j1 += 2
-                    b.name = "".join(w[j0:j1 + 1]) if not open_ or w[open_[-1]] != "{" or self.line[open_[-1]] < 0 else None
+                    b.name = "".join(w[j0:j1 + 1]) if not open_ or w[open_[-1]] != "{" else None
                 elif open_ and w[open_[-1]] == "(" and self.isname[open_[-1] - 1]:
                     called = self.chain(open_[-1] - 1)[0]
                     b.runs = called in NOW or called.endswith(".Completed.Connect") or called.endswith(".Ended.Connect")
@@ -304,7 +304,7 @@ class File:
         for name, args, i in self.calls(a, z, skip, buttons):
             last, got = name.rsplit(".", 1)[-1], set()
             first = args[0] if args else []
-            if name in ("Audio.play", "Audio.pickCustom", "pickCustom"):
+            if name in ("Audio.play", "Audio.pickCustom", "pickCustom") or name.startswith("SoundPlay."):
                 got = self.names_in(first)
                 got = {n for n in got if n in known() or n.startswith("rbxasset")} if got else {"(a sound)"}
             elif name in ("Audio.ui", "Audio.uiNow"):
@@ -319,6 +319,13 @@ class File:
             elif name == "UI.levelUp":
                 got = {"UILevelUp"}
             elif name == "Instance.new" and self.names_in(first) == ["Sound"]:
+                f = self.top
+                while f.kids and (k := next((k for k in f.kids if k.end is not None and k.start < i < k.end), None)):
+                    f = k
+                while f.up and f.kind != "function":
+                    f = f.up
+                if f is not self.top and not re.search(r": Play \(|Playing =|return ", " ".join(self.w[i:f.end])):
+                    continue  # only made here, something else starts it (the cash truck's alarm)
                 m = re.search(r"SoundId.*? = (?:Config \. Sounds \. (\w+)|\"([^\"]+)\")", " ".join(self.w[i:i + 60]))
                 got = {(m[1] or os.path.basename(m[2])) if m else "(a sound)"}
             else:
@@ -362,6 +369,8 @@ def known(memo=set()):
         a = File.get("client/Audio")
         i = next(k for k in range(len(a.w)) if a.w[k:k + 3] == ["local", "BUILTIN", "="]) + 3
         memo |= {a.w[x[0]] for x in a.args(i) if x}
+        for p in glob.glob("src/*/SoundBank.lua"):  # the real recordings by ID (27 Dec): every key in it
+            memo |= {k for m in re.findall(r"(?:^|[{,])\s*(?:(\w+)|\[\"([^\"]+)\"\]) = ", read(p), re.M) for k in m if k}
     return memo
 
 
@@ -373,7 +382,7 @@ def missing():
     out = {}
     for p in sorted(glob.glob("src/**/*.lua", recursive=True)):
         raw = read(p)
-        if not re.search(r"Audio\.|pickCustom|Config\.Sounds|\bhit\(\"", raw):
+        if not re.search(r"Audio\.|SoundPlay|pickCustom|Config\.Sounds|\bhit\(\"", raw):
             continue
         f = File.get(p.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".server.lua", "").replace(".lua", ""))
         for k, t in enumerate(f.w):
@@ -381,7 +390,7 @@ def missing():
             if t == "(" and f.isname[k - 1]:
                 name = f.chain(k - 1)[0]
                 first = f.args(k)[0]
-                if name in ("Audio.play", "Audio.pickCustom", "pickCustom"):
+                if name in ("Audio.play", "Audio.pickCustom", "pickCustom") or name.startswith("SoundPlay."):
                     names = f.names_in(first)
                     names += [f.w[x][1:-1] for x in first if f.w[x][0] == '"' and f.w[x + 1] == ".." and f.w[x - 1] != ".." and f.w[x][1:-1] not in starts]
                 elif name in ("Audio.ui", "Audio.uiNow"):

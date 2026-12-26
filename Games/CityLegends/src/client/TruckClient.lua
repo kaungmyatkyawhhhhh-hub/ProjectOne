@@ -116,7 +116,7 @@ local function moveLane(t: number, dt: number)
 	local spot = TruckPath.spot(t)
 	if spot ~= lastSpot then
 		if lastSpot then
-			Audio.play("HandTick", 0.6, 0.7)
+			Audio.play("RobLane", 0.6, 0.7)
 		else
 			side = spot
 		end
@@ -138,7 +138,7 @@ local function moveLane(t: number, dt: number)
 		b.Color = ColorSequence.new(color)
 	end
 	if good and not wasIn then
-		Audio.play("HandTick", 0.7, 1.7)
+		Audio.play("RobLaneIn", 0.7, 1.7)
 	end
 	wasIn = good
 	l.lock.ImageColor3, l.arrow.ImageColor3 = color, color

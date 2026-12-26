@@ -54,12 +54,33 @@ return function(Config)
 		HandCrack = "rbxassetid://133207606771535",
 		HandPop = "rbxassetid://80356405597160",
 		HandBeep = "rbxassetid://115420114148280",
-		-- ...and its big moments: the bag opens, an ATM's alarm, the bag closes full, out with it, the cuffs (rob_sounds.py)
-		RobStart = "rbxassetid://135771630138075",
-		RobAlarm = "rbxassetid://119122571041830",
-		RobFull = "rbxassetid://95995876561607",
-		RobAway = "rbxassetid://91647225836817",
-		RobCaught = "rbxassetid://114795028112011",
+		-- ...one name for every moment of a robbery (client/HandGames, TruckClient, GunsClient, RobClient, Police, server/Crime)
+		RobStart = "rbxassetid://135771630138075", -- the bag opens: his hands begin
+		RobNoteOut = "rbxassetid://128216837344411", -- a note flies out of the ATM's slot
+		RobRedOut = "rbxassetid://128216837344411", -- a red paint pack flies out
+		RobNote = "rbxassetid://117049731563556", -- he snatched a note (higher with every one in a row)
+		RobMiss = "rbxassetid://128216837344411", -- a note got away
+		RobRed = "rbxassetid://133207606771535", -- he took a red pack: paint
+		RobTick = "rbxassetid://128216837344411", -- the vault's wheel, every few numbers
+		RobGreen = "rbxassetid://115420114148280", -- the lamp on the door turns green
+		RobBolt = "rbxassetid://113701506707392", -- let go on green: a bolt slides back
+		RobSlip = "rbxassetid://134511625896751", -- let go too early: the wheel runs back
+		RobTooFast = "rbxassetid://113701506707392", -- turned too fast: heard
+		RobCash = "rbxassetid://134511625896751", -- a bundle from the cart into the bag
+		RobWatch = "rbxassetid://115420114148280", -- the camera is about to look
+		RobStare = "rbxassetid://115420114148280", -- the camera looks
+		RobSeen = "rbxassetid://133207606771535", -- it saw him
+		RobCut = "rbxassetid://108754652957310", -- the cutter on the glass (a loop)
+		RobCrack = "rbxassetid://133207606771535", -- off the line: the glass cracks
+		RobGlassOut = "rbxassetid://80356405597160", -- the cut piece comes out
+		RobStone = "rbxassetid://80356405597160", -- a stone from a broken case into the bag
+		RobLane = "rbxassetid://128216837344411", -- the cash truck's lane of light jumps
+		RobLaneIn = "rbxassetid://128216837344411", -- the car is in the lane
+		RobTruckHit = "rbxassetid://113701506707392", -- a shot from inside the lane hits its doors
+		RobAlarm = "rbxassetid://119122571041830", -- an ATM's alarm (a loop, in the street)
+		RobFull = "rbxassetid://95995876561607", -- the bag is full
+		RobAway = "rbxassetid://91647225836817", -- out of the building with the bag
+		RobCaught = "rbxassetid://114795028112011", -- BUSTED
 		-- (2026-11-26) the UI sound family "night drive" (code-made: tools/ui_sounds/cl_ui.py; vault
 		-- City Legends/2026-11-26 UI pass - sounds, HUD buttons, guide pill.md). Before: one built-in tick for everything
 		UIClick = { "rbxassetid://86747139108751", "rbxassetid://125513135454735", "rbxassetid://126667847847217" },
