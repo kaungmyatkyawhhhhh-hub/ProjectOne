@@ -125,7 +125,8 @@ local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.
 
 -- On the Riviera the sun follows a stretched evening clock, so the golden hour and the blue hour
 -- last (in Roblox the sun sets at 18:00 and it is dark by 18:40): game hour -> sun clock
-local SUN_CLOCK = { { 0, 0 }, { 16.5, 16.5 }, { 18.3, 17.72 }, { 19.6, 18.32 }, { 21, 19.3 }, { 24, 24 } }
+-- (26 Dec: Roblox dyes the sky purple from 18:40 to 21:30, so the sun clock hurries over those hours at 20.3 to 20.9)
+local SUN_CLOCK = { { 0, 0 }, { 16.5, 16.5 }, { 18.3, 17.72 }, { 19.6, 18.32 }, { 20.3, 18.7 }, { 20.9, 22.4 }, { 24, 24 } }
 local function sunClock(hour: number): number
 	for i = 2, #SUN_CLOCK do
 		local a, b = SUN_CLOCK[i - 1], SUN_CLOCK[i]
@@ -139,7 +140,7 @@ end
 -- only their textures kept, 2026-11-02), picked by the hour
 -- (the clear blue Day sky also makes the navy blue hour and night once the sun is down: the
 -- Night box is near black, kept for later)
-local NIGHT_SKY_FROM, NIGHT_SKY_TO = 20.4, 4.6
+local NIGHT_SKY_FROM, NIGHT_SKY_TO = 20.75, 4.6 -- (from: the sun clock is past the purple hours)
 local function rivieraSky(hour: number): string
 	if hour >= 16.9 and hour < 19.2 then
 		return "Sunset" -- (2026-11-06: big clouds lit from below, Creator Store model 135758030102263, only its 6 pictures kept)
