@@ -20,7 +20,7 @@ CM = 0.03                      # studs per cm
 PITCH = float(os.environ.get("BIRDS_PITCH", 30))                     # body angle when it sits (nose up)
 HEAD_UP = float(os.environ.get("BIRDS_HEAD", 18))                   # the head is lifted this much against the photo, so one body does for sitting and flying
 SHOULDER = (2.0, -0.3, 2.7)    # forward, up, right in cm, in the traced frame
-FOLD = dict(sx=.68, sz=.44, pos=(1.0, -1.6, 3.9), back=(-.11, .13, 1.0), roll=68)  # wing when it sits: size factors, joint, axis, tilt
+FOLD = dict(sx=.68, sz=.42, pos=(1.0, -2.0, 4.15), back=(-.115, .125, 1.0), roll=70)  # wing when it sits: size factors, joint, axis, tilt
 WING_ANGLES = (55, 20, -12, -38)
 
 # ---------------------------------------------------------------- the crow, traced (photo pixels -> cm in the body's own frame)
@@ -74,9 +74,9 @@ def plate(outline, inner, G, colour, up=0.0):
 def crow_body():
     G = Geo()
     # rings: top point, bottom point, half width, colour of the top, the side, the bottom
-    R = [(head(558, 323), head(560, 365), 1.40, FACE, FACE, FACE),
-         (head(578, 317), head(567, 376), 2.10, HEADC, HEADC, FACE),
-         (head(610, 332, .55), head(574, 397, .55), 2.45, mix(HEADC, NECK, .75), NECK, mix(HEADC, SLATE, .6)),
+    R = [(head(558, 321), head(560, 365), 1.40, FACE, FACE, FACE),
+         (head(580, 314), head(567, 376), 2.10, HEADC, HEADC, FACE),
+         (head(607, 327, .55), head(574, 397, .55), 2.45, mix(HEADC, NECK, .75), NECK, mix(HEADC, SLATE, .6)),
          (px(640, 374), px(586, 428), 2.95, NECK, NECK, SLATE),
          (px(672, 401), px(606, 466), 3.55, mix(BACK, NECK, .25), BACK, SLATE),
          (px(706, 425), px(638, 503), 3.75, BACK, BACK, SLATE),
@@ -96,7 +96,7 @@ def crow_body():
     def bring(x, top, bot, w):
         m = (top + bot) / 2
         return [G.v((*head(x, top), 0), BILL), G.v((*head(x, m), w), BILL), G.v((*head(x, bot), 0), BILL), G.v((*head(x, m), -w), BILL)]
-    a, b = bring(566, 328, 362, 1.05), bring(531, 332.5, 357, .72); G.loft([a, b][::-1], cap0=False)
+    a, b = bring(566, 327, 361, 1.05), bring(531, 331.5, 356.5, .72); G.loft([a, b][::-1], cap0=False)
     t = G.v((*head(506, 354), 0), mix(BILL, (70, 72, 80), .3)); [G.f(t, b[(i + 1) % 4], b[i]) for i in range(4)]
     # eyes: a small dark bead with a light corner on top
     for s in (1, -1):

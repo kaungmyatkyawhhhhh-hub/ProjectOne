@@ -1,5 +1,5 @@
 {
- "_": "loud = loudness (dB, the loudest 2 ms) of the sound it replaces, measured from our old file. db = a layer against that. limit = seconds a layer may last. sharp = start at the bang itself.",
+ "_": "loud = loudness (dB, the loudest 2 ms) of the sound it replaces, measured from our old file. db = a layer against that. limit = seconds a layer may last. sharp = start at the bang itself. cut = [from, to] of one recording. on = true: switched on (heard, and won the blind test).",
  "GunLight": {
   "level": "Feedback",
   "loud": -6,
@@ -302,7 +302,8 @@
     ],
     "limit": 0.09
    }
-  ]
+  ],
+  "tune": true
  },
  "RobSlip": {
   "level": "Feedback",
@@ -488,6 +489,377 @@
     "db": 0,
     "limit": 1.6,
     "sharp": true
+   }
+  ]
+ },
+ "CrashLight": {
+  "level": "Feedback",
+  "loud": -8,
+  "ear": 260,
+  "layers": [
+   {
+    "name": "door panel",
+    "ids": [
+     9120370628,
+     9120370865,
+     9120888261
+    ],
+    "speed": 1.05,
+    "limit": 0.6,
+    "sharp": true
+   }
+  ]
+ },
+ "CrashMedium": {
+  "level": "Feedback",
+  "loud": -6.5,
+  "ear": 320,
+  "layers": [
+   {
+    "name": "panel",
+    "ids": [
+     9126268060,
+     9126268045,
+     9114063800
+    ],
+    "limit": 1.1
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120370628,
+     9120370865
+    ],
+    "speed": 0.8,
+    "db": -3,
+    "limit": 0.4,
+    "sharp": true
+   }
+  ]
+ },
+ "CrashHeavy": {
+  "level": "Feedback",
+  "loud": -5,
+  "ear": 420,
+  "layers": [
+   {
+    "name": "crash",
+    "ids": [
+     9120368953,
+     9120369181,
+     9116546593
+    ],
+    "limit": 2.2
+   },
+   {
+    "name": "body",
+    "ids": [
+     9116673944,
+     9116673771
+    ],
+    "speed": 0.75,
+    "db": -3,
+    "limit": 0.8
+   },
+   {
+    "name": "glass",
+    "ids": [
+     9114592102,
+     9114592509,
+     9114592237
+    ],
+    "db": -9,
+    "limit": 0.9,
+    "sharp": true
+   }
+  ]
+ },
+ "Scrape": {
+  "level": "Feedback",
+  "loud": -18,
+  "max": 2,
+  "layers": [
+   {
+    "name": "metal",
+    "ids": [
+     [
+      9116893799,
+      1.1
+     ],
+     9116814072,
+     9116709512
+    ],
+    "limit": 0.8,
+    "cut": {
+     "9116893799": [
+      0.6,
+      1.5
+     ]
+    }
+   }
+  ]
+ },
+ "KnockPole": {
+  "level": "Feedback",
+  "loud": -9,
+  "ear": 260,
+  "layers": [
+   {
+    "name": "pole",
+    "ids": [
+     9116766399,
+     9125681841,
+     9125681862
+    ],
+    "speed": 0.85,
+    "limit": 1.4
+   }
+  ]
+ },
+ "KnockTree": {
+  "level": "Feedback",
+  "loud": -10,
+  "ear": 220,
+  "layers": [
+   {
+    "name": "branches",
+    "ids": [
+     [
+      9114518070,
+      0.85
+     ],
+     [
+      9114518077,
+      0.8
+     ]
+    ],
+    "limit": 1.5
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120880067,
+     9120880314
+    ],
+    "speed": 0.8,
+    "db": -4,
+    "limit": 0.8
+   }
+  ]
+ },
+ "Bump": {
+  "level": "Feedback",
+  "loud": -6,
+  "ear": 90,
+  "layers": [
+   {
+    "name": "cloth",
+    "ids": [
+     9113819357,
+     9113819689,
+     9113821560
+    ],
+    "speed": 0.9,
+    "limit": 0.5,
+    "sharp": true
+   }
+  ]
+ },
+ "HornCar": {
+  "level": "Feedback",
+  "loud": -15,
+  "tune": true,
+  "ear": 170,
+  "layers": [
+   {
+    "name": "horn",
+    "ids": [
+     9113019386,
+     9113019382,
+     9113465104
+    ],
+    "limit": 0.9
+   }
+  ]
+ },
+ "HornBus": {
+  "level": "Feedback",
+  "loud": -12.5,
+  "tune": true,
+  "ear": 200,
+  "layers": [
+   {
+    "name": "horn",
+    "ids": [
+     9113018973
+    ],
+    "speed": 0.72,
+    "limit": 1.2
+   }
+  ]
+ },
+ "UICash": {
+  "level": "Feedback",
+  "loud": -12,
+  "max": 2,
+  "layers": [
+   {
+    "name": "notes",
+    "ids": [
+     9113726249,
+     9125722939,
+     9125722225
+    ],
+    "limit": 0.55
+   },
+   {
+    "name": "coin",
+    "ids": [
+     9117245322
+    ],
+    "db": -3,
+    "limit": 0.5,
+    "cut": {
+     "9117245322": [
+      1.43,
+      1.95
+     ]
+    }
+   }
+  ]
+ },
+ "Wanted": {
+  "level": "Key",
+  "loud": -9,
+  "layers": [
+   {
+    "name": "siren blat",
+    "ids": [
+     9119161937,
+     9119161877,
+     9119162154,
+     9119161874
+    ],
+    "limit": 1.2
+   }
+  ]
+ },
+ "Escaped": {
+  "level": "Key",
+  "loud": -10,
+  "layers": [
+   {
+    "name": "siren drives off",
+    "ids": [
+     9117810961
+    ],
+    "cut": {
+     "9117810961": [
+      2.4,
+      7.4
+     ]
+    }
+   }
+  ]
+ },
+ "Delivered": {
+  "level": "Feedback",
+  "loud": -8,
+  "layers": [
+   {
+    "name": "box down",
+    "ids": [
+     9113722165
+    ],
+    "cut": {
+     "9113722165": [
+      0.98,
+      1.65
+     ]
+    }
+   },
+   {
+    "name": "door bell",
+    "ids": [
+     9114133893,
+     9114134078,
+     9114133866
+    ],
+    "db": -7,
+    "limit": 1.8
+   }
+  ]
+ },
+ "Lost": {
+  "level": "Feedback",
+  "loud": -12,
+  "layers": [
+   {
+    "name": "crowd groans",
+    "ids": [
+     9114010279,
+     9114010229
+    ],
+    "limit": 1.8
+   }
+  ]
+ },
+ "Spotted": {
+  "level": "Feedback",
+  "loud": -14,
+  "layers": [
+   {
+    "name": "police radio",
+    "ids": [
+     9118027489,
+     9118027872,
+     9118026930
+    ],
+    "limit": 1
+   }
+  ]
+ },
+ "Shutter": {
+  "level": "Feedback",
+  "loud": -10,
+  "ear": 220,
+  "layers": [
+   {
+    "name": "roller door",
+    "ids": [
+     9114146822,
+     9120273047
+    ],
+    "limit": 5.5
+   }
+  ]
+ },
+ "Keys": {
+  "level": "Feedback",
+  "loud": -10,
+  "layers": [
+   {
+    "name": "keys",
+    "ids": [
+     9116178498,
+     9116170825,
+     9116172108
+    ],
+    "limit": 1.2
+   }
+  ]
+ },
+ "ParcelUp": {
+  "level": "Feedback",
+  "loud": -10,
+  "layers": [
+   {
+    "name": "cardboard",
+    "ids": [
+     9113578628,
+     9113579527
+    ],
+    "limit": 0.7
    }
   ]
  }

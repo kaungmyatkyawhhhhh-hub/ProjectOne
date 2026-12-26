@@ -6,6 +6,7 @@ Measured without Studio: tools/sound/README.md. Names, ids and notes: tools/soun
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 M = json.load(open(os.path.join(HERE, 'measured.json'))); E = json.load(open(os.path.join(HERE, 'bank_events.json'), encoding='utf-8'))
+NAMES = json.load(open(os.path.join(HERE, 'names.json'), encoding='utf-8')) # id -> the library's own name
 BANK = os.path.join(ROOT, 'src', 'shared', 'SoundBank.lua'); A, B = '\t-- <<bank', '\t-- bank>>'
 
 def take(i, target, limit, speed, sharp, loop, force):
@@ -42,11 +43,12 @@ def lua(out):
     n = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
     r = [A + ': written by tools/sound/make_bank.py from bank_events.json, change it there']
     for name, e, layers in out:
-        f = [f'level = "{e["level"]}"'] + [f'{k} = {n(e[k])}' for k in ('max', 'gap', 'ear', 'near') if k in e] + [f'{k} = {str(e[k]).lower()}' for k in ('tune', 'loop', 'on') if k in e]
+        f = [f'level = "{e["level"]}"'] + [f'{k} = {n(e[k])}' for k in ('max', 'gap', 'ear', 'near') if k in e] + [f'{k} = {str(e[k]).lower()}' for k in ('tune', 'loop') if k in e]
+        f.insert(0, f'on = {str(bool(e.get("on"))).lower()}')
         r.append(f'\t{name} = {{ {", ".join(f)}, layers = {{')
         for ln, takes in layers:
             r.append(f'\t\t{{ -- {ln}')
-            r += ['\t\t\t{ id = %d, volume = %s, speed = %s, from = %s, to = %s },' % (t['id'], n(t['volume']), n(t['speed']), n(t['from']), n(t['to'])) for t in takes]
+            r += ['\t\t\t{ id = %d, volume = %s, speed = %s, from = %s, to = %s }, -- %s' % (t['id'], n(t['volume']), n(t['speed']), n(t['from']), n(t['to']), NAMES.get(str(t['id']), '')) for t in takes]
             r.append('\t\t},')
         r.append('\t} },')
     return '\n'.join(r + [B])
@@ -58,6 +60,6 @@ if __name__ == '__main__':
     print('\nthrown out:', *bad, sep='\n  ')
     if 'write' in sys.argv:
         s = open(BANK, encoding='utf-8', newline='').read(); block = lua(out)
-        s = re.sub(re.escape(A) + r'.*?' + re.escape(B), lambda _: block, s, flags=re.S) if A in s else s.replace('SoundBank.Events = {} :: { [string]: any }', 'SoundBank.Events = {\n' + block + '\n} :: { [string]: any }')
+        s = re.sub(r'(SoundBank\.Events = \{\n).*?(\n\} :: \{ \[string\]: any \})', lambda m: m[1] + block + m[2], s, count=1, flags=re.S)
         assert A in s, 'no place for the bank in SoundBank.lua'
         open(BANK, 'w', encoding='utf-8', newline='').write(s); print('written,', len(out), 'events')

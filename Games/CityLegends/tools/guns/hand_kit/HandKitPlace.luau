@@ -40,7 +40,7 @@ for name, look in {
 	p.PivotOffset = p.CFrame:ToObjectSpace(origin)
 	p:PivotTo(CFrame.identity)
 	if name == "Lamp" or name == "CctvEye" or name == "Gem" then -- (they change their colour: a mesh with a picture on it never does)
-		p.TextureID, p.Reflectance = "", if name == "Gem" then 0.22 else 0
+		p.TextureID, p.Reflectance = "", if name == "Gem" then 0.08 else 0
 	end
 	p.Parent = kit
 	table.insert(o, string.format("%s %.2f %.2f %.2f", name, p.Size.X, p.Size.Y, p.Size.Z))

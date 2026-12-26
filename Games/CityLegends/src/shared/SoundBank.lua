@@ -24,167 +24,335 @@ SoundBank.On = true -- false: every event as before
 
 -- from build/swarm27/cast_guns.json (Pro Sound Effects). All off until somebody has heard them and they won the blind test
 SoundBank.Events = {
-	GunLight = { -- Kite, three shots a second: every layer ends within 0.25 s
-		on = false, level = "Feedback", gain = 2, ear = 300,
-		layers = {
-			{ -- snap
-				{ id = 9113612424, volume = 0.4, speed = 1.1, to = 0.12 }, -- Buggy Whip Quick Swish Crack 2
-				{ id = 9113612888, volume = 0.4, speed = 1.1, to = 0.12 }, -- Buggy Whip Quick Swish Crack 11
-				{ id = 9113852799, volume = 0.3, speed = 1.25, to = 0.1 }, -- Colt 22 Revolver 6
-			},
-			{ -- body
-				{ id = 9113818686, volume = 0.55, speed = 1.15, to = 0.22 }, -- Cloth Flap 8
-				{ id = 9113818802, volume = 0.55, speed = 1.15, to = 0.22 }, -- Cloth Flap 9
-				{ id = 9114387844, volume = 0.45, speed = 1.2, to = 0.22 }, -- Fax Paper Flutter 45
-			},
-			{ -- sub
-				{ id = 9113819607, volume = 0.45, speed = 0.8, to = 0.18 }, -- Cloth Flap 9
-				{ id = 9113819490, volume = 0.45, speed = 0.8, to = 0.18 }, -- Cloth Flap 6
-				{ id = 9113343286, volume = 0.35, to = 0.2 }, -- Bass Drum Various Hits 3
-			},
+	-- <<bank: written by tools/sound/make_bank.py from bank_events.json, change it there
+	GunLight = { on = false, level = "Feedback", max = 6, ear = 260, layers = {
+		{ -- snap
+			{ id = 9113852799, volume = 1.585, speed = 1.25, from = 0, to = 0.138 }, -- Colt 22 Revolver 6
+			{ id = 9113612424, volume = 8.318, speed = 1.1, from = 0.028, to = 0.149 }, -- Buggy Whip Quick Swish Crack 2
+			{ id = 9113612888, volume = 9.226, speed = 1.1, from = 0.028, to = 0.149 }, -- Buggy Whip Quick Swish Crack 11
 		},
-	},
-	GunHeavy = { -- Monsoon
-		on = false, level = "Feedback", gain = 1.33, ear = 400,
-		layers = {
-			{ -- snap
-				{ id = 9112912106, volume = 0.5, speed = 0.95, to = 0.18 }, -- 12 Gauge Shotgun 1
-				{ id = 9112912191, volume = 0.5, speed = 0.95, to = 0.18 }, -- 12 Gauge Shotgun 2
-				{ id = 9120660402, volume = 0.4, speed = 0.8, to = 0.18 }, -- Whip Cracks 3
-			},
-			{ -- body
-				{ id = 9120016021, volume = 0.6, speed = 1.1, to = 0.9 }, -- Thunder Cracks Big Rumbling Blasts Booming 2
-				{ id = 9120016256, volume = 0.6, speed = 1.1, to = 0.9 }, -- Thunder Cracks Big Rumbling Blasts Booming 3
-				{ id = 9120502958, volume = 0.5, speed = 0.95, to = 0.8 }, -- Water Burst Boom Blast Hissing Spray 1
-			},
-			{ -- sub
-				{ id = 9120017068, volume = 0.5, speed = 0.9, to = 0.8 }, -- Thunder Distant Boom Thud Rapid Hits 4
-				{ id = 9120016738, volume = 0.5, speed = 0.9, to = 0.8 }, -- Thunder Distant Boom Thud Rapid Hits 2
-				{ id = 9113343286, volume = 0.45, speed = 0.8, to = 0.7 }, -- Bass Drum Various Hits 3
-			},
+		{ -- body: cloth of a kite
+			{ id = 9113818686, volume = 1.259, speed = 1.15, from = 0.052, to = 0.16 }, -- Cloth Flap 8
+			{ id = 9113818802, volume = 1.216, speed = 1.15, from = 0.022, to = 0.136 }, -- Cloth Flap 9
 		},
-	},
-	GunHitLight = {
-		on = false, level = "Feedback", gain = 1, ear = 200,
-		layers = {
-			{ -- impact
-				{ id = 9118168962, volume = 0.5, speed = 1.1, to = 0.5 }, -- Ricochet Metal 5
-				{ id = 9118168610, volume = 0.5, speed = 1.1, to = 0.5 }, -- Ricochet Metal 2
-				{ id = 9118168612, volume = 0.5, speed = 1.1, to = 0.5 }, -- Ricochet Metal 1
-			},
-			{ -- signature
-				{ id = 9126161628, volume = 0.35, speed = 1.2, to = 0.5 }, -- Violin String Pluck Single Notes Some Muted
-				{ id = 9126162699, volume = 0.35, speed = 1.2, to = 0.5 }, -- Violin String Pluck Single Notes Some Muted
-				{ id = 9126162411, volume = 0.35, speed = 1.2, to = 0.5 }, -- Violin String Pluck Single Notes Some Muted
-			},
-			{ -- texture
-				{ id = 9114389045, volume = 0.3, speed = 1.1, to = 0.45 }, -- Fax Paper Flutter Single Sheet Passing By 19
-				{ id = 9114388645, volume = 0.3, speed = 1.1, to = 0.45 }, -- Fax Paper Flutter Single Sheet Passing By 14
-				{ id = 9125724621, volume = 0.22, speed = 1.15, to = 0.4 }, -- Paper Tear Fast Harsh Rip Rustling Movement
-			},
-			{ -- spray
-				{ id = 9116557113, volume = 0.22, speed = 1.15, from = 0.05, to = 0.55 }, -- Metal Debris 3
-				{ id = 9116558356, volume = 0.22, speed = 1.15, from = 0.05, to = 0.55 }, -- Metal Debris 21
-				{ id = 9125691302, volume = 0.2, speed = 1.2, to = 0.5 }, -- Metal Taps Very Light Clinking Hits On Sheet
-			},
+		{ -- thump
+			{ id = 9120370628, volume = 1, speed = 0.95, from = 0.018, to = 0.193 }, -- Vehicle Door Bump Slamming Metal Door 1
+			{ id = 9120370865, volume = 1.059, speed = 0.95, from = 0.122, to = 0.297 }, -- Vehicle Door Bump Slamming Metal Door 3
 		},
-	},
-	GunHitHeavy = {
-		on = false, level = "Feedback", gain = 1, ear = 250,
-		layers = {
-			{ -- impact
-				{ id = 9116673944, volume = 0.6, speed = 0.9, to = 0.9 }, -- Metal Impact Heavy Clunking Hits Scraping 4
-				{ id = 9116673771, volume = 0.6, speed = 0.9, to = 0.9 }, -- Metal Impact Heavy Clunking Hits Scraping 2
-				{ id = 9116673678, volume = 0.6, speed = 0.9, to = 1 }, -- Metal Impact Heavy Clunking Hits Scraping 1
-			},
-			{ -- signature
-				{ id = 9117942473, volume = 0.45, speed = 0.95, to = 1.3 }, -- Puddle Impact Big Puddle Splash Footsteps 20
-				{ id = 9117940443, volume = 0.45, speed = 0.95, to = 1.3 }, -- Puddle Impact Big Puddle Splash Footsteps 4
-				{ id = 9117823374, volume = 0.4, speed = 0.9, to = 1.3 }, -- Pool Jumps Splashes Water Impact Swimming 4
-				{ id = 9120016037, volume = 0.35, speed = 1.15, to = 1.3 }, -- Thunder Cracks Big Rumbling Blasts Booming 1
-			},
-			{ -- texture
-				{ id = 9125703168, volume = 0.4, to = 0.7 }, -- Mud Puddle Splash Shallow Water Impacts Hits
-				{ id = 9125702803, volume = 0.4, to = 0.8 }, -- Mud Puddle Splash Shallow Water Impacts Hits
-				{ id = 9125702687, volume = 0.4, to = 0.8 }, -- Mud Puddle Splash Shallow Water Impacts Hits
-			},
-			{ -- spray
-				{ id = 9126201048, volume = 0.28, speed = 1.1, to = 0.8 }, -- Water Spray Snakes Spluttery Hose Water Dirt
-				{ id = 9119678270, volume = 0.25, speed = 1.1, to = 1.1 }, -- Surf Sweeteners High Pitch Water Sprays 9
-				{ id = 9120591425, volume = 0.25, speed = 1.1, to = 1.1 }, -- Water Spray 2
-			},
+	} },
+	GunHeavy = { on = false, level = "Feedback", max = 4, ear = 320, layers = {
+		{ -- snap
+			{ id = 9112912106, volume = 2.042, speed = 0.95, from = 0.194, to = 0.369 }, -- 12 Gauge Shotgun 1
+			{ id = 9120660402, volume = 2.042, speed = 0.8, from = 0.536, to = 0.683 }, -- Whip Cracks 3
 		},
-	},
-	GunReload = {
-		on = false, level = "Feedback", gain = 2.5, max = 1,
-		layers = {
-			{ -- click
-				{ id = 9117396156, volume = 0.4, speed = 1.05 }, -- Pistol Clip 2
-				{ id = 9117396530, volume = 0.35 }, -- Pistol Handling 1
-				{ id = 9117396164, volume = 0.35, speed = 1.1, to = 1.5 }, -- Pistol Clip 1
-			},
+		{ -- body: thunder
+			{ id = 9120016021, volume = 1.995, speed = 1.1, from = 0.548, to = 1.307 }, -- Thunder Cracks Big Rumbling Blasts Booming 2
+			{ id = 9120016256, volume = 1.622, speed = 1.1, from = 1.034, to = 1.793 }, -- Thunder Cracks Big Rumbling Blasts Booming 3
+			{ id = 9120502958, volume = 1.135, speed = 1.1, from = 0.514, to = 1.273 }, -- Water Burst Boom Blast Hissing Spray 1
 		},
-	},
-	CrashLight = {
-		on = false, level = "Feedback", gain = 2,
-		layers = {
-			{ -- main
-				{ id = 9120370628, volume = 0.35, speed = 1.05, to = 0.9 }, -- Vehicle Door Bump Slamming Metal Door 1
-				{ id = 9120370865, volume = 0.35, speed = 1.05, to = 0.9 }, -- Vehicle Door Bump Slamming Metal Door 3
-				{ id = 9120888261, volume = 0.3, to = 1 }, -- Wood Hit Metal Board Impacts On Vehicle 5
-			},
+		{ -- thump
+			{ id = 9120017068, volume = 2.723, speed = 0.9, from = 1.132, to = 1.629 }, -- Thunder Distant Boom Thud Rapid Hits 4
+			{ id = 9120016738, volume = 5.957, speed = 0.9, from = 0.884, to = 1.381 }, -- Thunder Distant Boom Thud Rapid Hits 2
 		},
-	},
-	CrashMedium = {
-		on = false, level = "Feedback", gain = 1.5,
-		layers = {
-			{ -- main
-				{ id = 9126268060, volume = 0.5, to = 1.2 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
-				{ id = 9126268045, volume = 0.5, to = 1.2 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
-				{ id = 9114063800, volume = 0.5, to = 1.4 }, -- Destroying A Car Metal Dinging Hits 4
-			},
+	} },
+	GunHitLight = { on = false, level = "Feedback", max = 6, ear = 260, layers = {
+		{ -- impact
+			{ id = 9118168962, volume = 1.622, speed = 1.1, from = 0.184, to = 0.468 }, -- Ricochet Metal 5
+			{ id = 9118168610, volume = 1.66, speed = 1.1, from = 0.184, to = 0.632 }, -- Ricochet Metal 2
+			{ id = 9118168612, volume = 1.841, speed = 1.1, from = 0.184, to = 0.639 }, -- Ricochet Metal 1
 		},
-	},
-	CrashHeavy = {
-		on = false, level = "Feedback", gain = 1.1,
-		layers = {
-			{ -- main
-				{ id = 9120368953, volume = 0.7 }, -- Vehicle Crash 1
-				{ id = 9120369181, volume = 0.7 }, -- Vehicle Crash 2
-				{ id = 9116546594, volume = 0.6, to = 2.6 }, -- Metal Crash 5
-			},
+		{ -- signature: the string snaps
+			{ id = 9126161628, volume = 1.698, speed = 1.2, from = 0.048, to = 0.146 }, -- Violin String Pluck Single Notes Some Muted 
+			{ id = 9126162699, volume = 2.138, speed = 1.2, from = 0.042, to = 0.12 }, -- Violin String Pluck Single Notes Some Muted 
+			{ id = 9126162411, volume = 1.514, speed = 1.2, from = 0, to = 0.112 }, -- Violin String Pluck Single Notes Some Muted 
 		},
-	},
-	Scrape = { -- every half second while the car rubs a wall
-		on = false, level = "Feedback", max = 2, gain = 1.5,
-		layers = {
-			{ -- main
-				{ id = 9116893799, volume = 0.35, speed = 1.1, from = 0.4, to = 1.3 }, -- Metal Tank Scrape 3
-				{ id = 9116814072, volume = 0.35, from = 0.2, to = 1.1 }, -- Metal Scrape 4
-				{ id = 9116709512, volume = 0.35, to = 0.9 }, -- Metal Impacts And Scrapes 8
-			},
+		{ -- texture: paper tears
+			{ id = 9125724621, volume = 0.617, speed = 1.15, from = 0.07, to = 0.493 }, -- Paper Tear Fast Harsh Rip Rustling Movement 
 		},
-	},
-	KnockPole = { -- a lamp or signal pole goes down (silent today)
-		on = false, level = "Feedback", gain = 1.2,
-		layers = {
-			{ -- main
-				{ id = 9116766399, volume = 0.5, speed = 0.85, to = 1.7 }, -- Metal Pole Impact With Wrench 7
-				{ id = 9125681841, volume = 0.45, speed = 0.85, to = 1.6 }, -- Metal Pole Grabs Big Single Smacking Thunks
-				{ id = 9125681862, volume = 0.45, speed = 0.85, to = 1.5 }, -- Metal Pole Grabs Big Single Smacking Thunks
-			},
+		{ -- spray
+			{ id = 9116557113, volume = 1.641, speed = 1.15, from = 0.186, to = 0.598 }, -- Metal Debris 3
 		},
-	},
-	Bump = { -- a car bumps a person
-		on = false, level = "Feedback", gain = 1.5, ear = 90,
-		layers = {
-			{ -- main
-				{ id = 9113819357, volume = 0.45, speed = 0.9, to = 0.6 }, -- Cloth Flap 5
-				{ id = 9113819689, volume = 0.45, speed = 0.9, to = 0.7 }, -- Cloth Flap 12
-				{ id = 9113821560, volume = 0.35, to = 0.7 }, -- Cloth Impact 2
-			},
+	} },
+	GunHitHeavy = { on = false, level = "Feedback", max = 4, ear = 320, layers = {
+		{ -- impact
+			{ id = 9116673944, volume = 0.653, speed = 0.9, from = 0.014, to = 0.676 }, -- Metal Impact Heavy Clunking Hits Scraping 4
+			{ id = 9116673771, volume = 0.596, speed = 0.9, from = 0, to = 0.662 }, -- Metal Impact Heavy Clunking Hits Scraping 2
+			{ id = 9116673678, volume = 0.589, speed = 0.9, from = 0.002, to = 0.664 }, -- Metal Impact Heavy Clunking Hits Scraping 1
 		},
-	},
+		{ -- signature: a big splash
+			{ id = 9117940443, volume = 4.074, speed = 0.95, from = 0, to = 1.136 }, -- Puddle Impact Big Puddle Splash Footsteps 4
+			{ id = 9117823374, volume = 2.57, speed = 0.95, from = 0.098, to = 1.234 }, -- Pool Jumps Splashes Water Impact Swimming 4
+		},
+		{ -- texture
+			{ id = 9125703168, volume = 4.571, speed = 1, from = 0, to = 0.644 }, -- Mud Puddle Splash Shallow Water Impacts Hits
+			{ id = 9125702803, volume = 2.786, speed = 1, from = 0, to = 0.644 }, -- Mud Puddle Splash Shallow Water Impacts Hits
+			{ id = 9125702687, volume = 3.388, speed = 1, from = 0, to = 0.644 }, -- Mud Puddle Splash Shallow Water Impacts Hits
+		},
+		{ -- spray
+			{ id = 9126201048, volume = 1.841, speed = 1.1, from = 0.062, to = 0.72 }, -- Water Spray Snakes Spluttery Hose Water Dirt
+			{ id = 9120591425, volume = 1.479, speed = 1.1, from = 0.272, to = 1.284 }, -- Water Spray 2
+		},
+	} },
+	GunReload = { on = false, level = "Feedback", layers = {
+		{ -- click
+			{ id = 9117396156, volume = 1.413, speed = 1.05, from = 0.038, to = 0.128 }, -- Pistol Clip 2
+			{ id = 9117396530, volume = 4.121, speed = 1.05, from = 0.012, to = 0.688 }, -- Pistol Handling 1
+			{ id = 9117396164, volume = 2.541, speed = 1.05, from = 0.864, to = 1.296 }, -- Pistol Clip 1
+		},
+	} },
+	GunReloadHeavy = { on = false, level = "Feedback", layers = {
+		{ -- pump
+			{ id = 9112913564, volume = 2.213, speed = 0.95, from = 0, to = 0.342 }, -- 12 Gauge Shotgun 9
+			{ id = 9112913483, volume = 2.541, speed = 0.95, from = 0, to = 0.342 }, -- 12 Gauge Shotgun 8
+		},
+	} },
+	RobStart = { on = false, level = "Key", layers = {
+		{ -- zip
+			{ id = 9113260699, volume = 1.303, speed = 1, from = 0.038, to = 0.756 }, -- Bag Zipper From Nylon Bag Backpack Luggage 1
+			{ id = 9113260462, volume = 1.585, speed = 1, from = 0.18, to = 1.192 }, -- Bag Zipper From Cloth School Bag 10
+		},
+	} },
+	RobNote = { on = false, level = "Feedback", max = 4, layers = {
+		{ -- note
+			{ id = 9113948676, volume = 1.288, speed = 1.1, from = 0.156, to = 0.484 }, -- Counting Money 2
+			{ id = 9126143504, volume = 5.559, speed = 1.15, from = 0.246, to = 0.598 }, -- Typing Paper Flutter Single Sheet Passing By
+		},
+	} },
+	RobNoteOut = { on = false, level = "Feedback", layers = {
+		{ -- flutter
+			{ id = 9126143504, volume = 2.483, speed = 1.2, from = 0.246, to = 0.598 }, -- Typing Paper Flutter Single Sheet Passing By
+		},
+	} },
+	RobRed = { on = false, level = "Feedback", layers = {
+		{ -- splat
+			{ id = 9120590829, volume = 6.683, speed = 0.85, from = 0, to = 0.352 }, -- Water Splatter Short Splat On Hard Surface 4
+			{ id = 9120590838, volume = 8.222, speed = 0.85, from = 0, to = 0.338 }, -- Water Splatter Short Splat On Hard Surface 2
+			{ id = 9120589933, volume = 4.416, speed = 0.85, from = 0.02, to = 0.282 }, -- Water Splash Splashes Splats Light 5
+		},
+	} },
+	RobTick = { on = false, level = "Feedback", max = 4, tune = true, layers = {
+		{ -- dial
+			{ id = 9114071134, volume = 2.344, speed = 1, from = 0.15, to = 0.233 }, -- Dial Switch Twisting Sharp Ticking 79
+			{ id = 9114069409, volume = 1.603, speed = 1, from = 0.144, to = 0.227 }, -- Dial Switch Twisting Sharp Ticking 48
+			{ id = 9114064432, volume = 2.884, speed = 1, from = 0.22, to = 0.303 }, -- Dial Switch Twisting Sharp Ticking 3
+		},
+	} },
+	RobSlip = { on = false, level = "Feedback", layers = {
+		{ -- ratchet
+			{ id = 9118046636, volume = 2.089, speed = 1.1, from = 0.016, to = 0.42 }, -- Ratchet Wrench Gear Winding 5
+			{ id = 9116785204, volume = 3.548, speed = 1.1, from = 0.098, to = 0.304 }, -- Metal Ratchet Small Ratchet Clicks 13
+			{ id = 9114065602, volume = 4.955, speed = 1.1, from = 0.342, to = 0.676 }, -- Dial Switch Twisting Sharp Ticking 107
+		},
+	} },
+	RobBolt = { on = false, level = "Feedback", layers = {
+		{ -- deadbolt
+			{ id = 9114144270, volume = 2.163, speed = 0.82, from = 0.718, to = 1.044 }, -- Door Lock Turn Deadbolt 11
+			{ id = 9116728376, volume = 2.6, speed = 0.82, from = 0.002, to = 0.538 }, -- Metal Latches 2
+			{ id = 9114144264, volume = 3.548, speed = 0.82, from = 0.482, to = 1.056 }, -- Door Lock Turn Deadbolt 10
+		},
+	} },
+	RobCash = { on = false, level = "Feedback", max = 4, layers = {
+		{ -- bundle
+			{ id = 9113246043, volume = 1.679, speed = 1.05, from = 0, to = 0.458 }, -- Bag Drop Wood Floor 7
+			{ id = 9113819490, volume = 1.778, speed = 1.05, from = 0.074, to = 0.176 }, -- Cloth Flap 6
+		},
+	} },
+	RobSeen = { on = false, level = "Key", layers = {
+		{ -- breaker
+			{ id = 9119717286, volume = 6.166, speed = 1, from = 0.002, to = 0.2 }, -- Switch Circuit Breaker Clicks 9
+		},
+		{ -- bell
+			{ id = 9113085203, volume = 3.715, speed = 1, from = 1.216, to = 1.86 }, -- Alarm Bell On Hard Surface 2
+		},
+	} },
+	RobCrack = { on = false, level = "Feedback", layers = {
+		{ -- glass
+			{ id = 9114597147, volume = 2.239, speed = 0.85, from = 0.064, to = 0.226 }, -- Glass Clinks 30
+			{ id = 9114592102, volume = 1.189, speed = 1.1, from = 0.728, to = 1.082 }, -- Glass Breaks 11
+		},
+	} },
+	RobGlassOut = { on = false, level = "Feedback", layers = {
+		{ -- clink
+			{ id = 9114596533, volume = 1.718, speed = 1, from = 0.07, to = 0.898 }, -- Glass Clinks 19
+			{ id = 9114596148, volume = 3.055, speed = 1, from = 0.348, to = 1.176 }, -- Glass Clinks 13
+			{ id = 9114597147, volume = 2.512, speed = 1, from = 0.064, to = 0.226 }, -- Glass Clinks 30
+		},
+	} },
+	RobStone = { on = false, level = "Feedback", max = 4, layers = {
+		{ -- clink
+			{ id = 9114596112, volume = 1.189, speed = 1.25, from = 0.15, to = 0.298 }, -- Glass Clinks 11
+			{ id = 9114595903, volume = 2.754, speed = 1.25, from = 0.09, to = 0.47 }, -- Glass Clinks 9
+		},
+	} },
+	RobTruckHit = { on = false, level = "Feedback", layers = {
+		{ -- door
+			{ id = 9120371080, volume = 1.023, speed = 0.85, from = 0.13, to = 0.99 }, -- Vehicle Door Bump Slamming Metal Door 6
+			{ id = 9120370893, volume = 1.585, speed = 0.85, from = 0.086, to = 0.49 }, -- Vehicle Door Bump Slamming Metal Door 4
+			{ id = 9116673678, volume = 0.661, speed = 0.85, from = 0.002, to = 0.684 }, -- Metal Impact Heavy Clunking Hits Scraping 1
+		},
+	} },
+	RobFull = { on = false, level = "Key", layers = {
+		{ -- land
+			{ id = 9113244919, volume = 0.861, speed = 0.95, from = 0.122, to = 0.562 }, -- Bag Drop Fling 1
+		},
+		{ -- zip
+			{ id = 9113260462, volume = 1.122, speed = 1.1, from = 0.18, to = 1.286 }, -- Bag Zipper From Cloth School Bag 10
+		},
+	} },
+	RobCaught = { on = false, level = "Key", layers = {
+		{ -- cuffs
+			{ id = 9114763574, volume = 5.37, speed = 1, from = 0, to = 0.736 }, -- Handcuff Movement 2
+			{ id = 9114763832, volume = 3.673, speed = 1, from = 0, to = 0.654 }, -- Handcuff Movement 7
+			{ id = 9114764731, volume = 4.842, speed = 1, from = 0, to = 0.736 }, -- Handcuff Movement 25
+		},
+		{ -- cell door
+			{ id = 9114884923, volume = 1.274, speed = 0.95, from = 0.256, to = 1.654 }, -- Jail Cell Door 1
+			{ id = 9114885622, volume = 2.692, speed = 0.95, from = 1.542, to = 1.706 }, -- Jail Cell Door 13
+			{ id = 9114885296, volume = 2.63, speed = 0.95, from = 1.266, to = 2.326 }, -- Jail Cell Door 7
+		},
+	} },
+	CrashLight = { on = false, level = "Feedback", ear = 260, layers = {
+		{ -- door panel
+			{ id = 9120370628, volume = 1, speed = 1.05, from = 0.018, to = 0.398 }, -- Vehicle Door Bump Slamming Metal Door 1
+			{ id = 9120370865, volume = 1.059, speed = 1.05, from = 0.122, to = 0.48 }, -- Vehicle Door Bump Slamming Metal Door 3
+			{ id = 9120888261, volume = 0.871, speed = 1.05, from = 0, to = 0.414 }, -- Wood Hit Metal Board Impacts On Vehicle 5
+		},
+	} },
+	CrashMedium = { on = false, level = "Feedback", ear = 320, layers = {
+		{ -- panel
+			{ id = 9126268060, volume = 0.716, speed = 1, from = 0, to = 0.466 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126268045, volume = 0.733, speed = 1, from = 0, to = 0.536 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9114063800, volume = 0.543, speed = 1, from = 0.052, to = 1.034 }, -- Destroying A Car Metal Dinging Hits 4
+		},
+		{ -- thump
+			{ id = 9120370628, volume = 0.841, speed = 0.8, from = 0.018, to = 0.312 }, -- Vehicle Door Bump Slamming Metal Door 1
+			{ id = 9120370865, volume = 0.891, speed = 0.8, from = 0.122, to = 0.416 }, -- Vehicle Door Bump Slamming Metal Door 3
+		},
+	} },
+	CrashHeavy = { on = false, level = "Feedback", ear = 420, layers = {
+		{ -- crash
+			{ id = 9120368953, volume = 0.851, speed = 1, from = 0.018, to = 0.99 }, -- Vehicle Crash 1
+			{ id = 9120369181, volume = 0.767, speed = 1, from = 0.248, to = 1.788 }, -- Vehicle Crash 2
+			{ id = 9116546593, volume = 1.23, speed = 1, from = 0.184, to = 2.208 }, -- Metal Crash 4
+		},
+		{ -- body
+			{ id = 9116673944, volume = 0.462, speed = 0.75, from = 0.014, to = 0.566 }, -- Metal Impact Heavy Clunking Hits Scraping 4
+			{ id = 9116673771, volume = 0.422, speed = 0.75, from = 0, to = 0.552 }, -- Metal Impact Heavy Clunking Hits Scraping 2
+		},
+		{ -- glass
+			{ id = 9114592102, volume = 0.596, speed = 1, from = 0.728, to = 1.444 }, -- Glass Breaks 11
+			{ id = 9114592509, volume = 0.851, speed = 1, from = 0.642, to = 1.47 }, -- Glass Breaks 5
+			{ id = 9114592237, volume = 0.776, speed = 1, from = 0.5, to = 1.328 }, -- Glass Breaks 2
+		},
+	} },
+	Scrape = { on = false, level = "Feedback", max = 2, layers = {
+		{ -- metal
+			{ id = 9116893799, volume = 0.302, speed = 1.1, from = 0.6, to = 1.41 }, -- Metal Tank Scrape 3
+			{ id = 9116814072, volume = 0.724, speed = 1, from = 0.106, to = 0.782 }, -- Metal Scrape 4
+			{ id = 9116709512, volume = 0.313, speed = 1, from = 0.016, to = 0.284 }, -- Metal Impacts And Scrapes 8
+		},
+	} },
+	KnockPole = { on = false, level = "Feedback", ear = 260, layers = {
+		{ -- pole
+			{ id = 9116766399, volume = 1.122, speed = 0.85, from = 0.094, to = 0.436 }, -- Metal Pole Impact With Wrench 7
+			{ id = 9125681841, volume = 1.641, speed = 0.85, from = 0, to = 0.446 }, -- Metal Pole Grabs Big Single Smacking Thunks 
+			{ id = 9125681862, volume = 2.163, speed = 0.85, from = 0, to = 0.324 }, -- Metal Pole Grabs Big Single Smacking Thunks 
+		},
+	} },
+	KnockTree = { on = false, level = "Feedback", ear = 220, layers = {
+		{ -- branches
+			{ id = 9114518070, volume = 1.035, speed = 0.85, from = 0.334, to = 1.507 }, -- Foliage Movement 2
+			{ id = 9114518077, volume = 5.129, speed = 0.8, from = 0.008, to = 1.112 }, -- Foliage Movement 1
+		},
+		{ -- thump
+			{ id = 9120880067, volume = 3.055, speed = 0.8, from = 0, to = 0.589 }, -- Wood Grab Muted Thuds 15
+			{ id = 9120880314, volume = 3.311, speed = 0.8, from = 0, to = 0.589 }, -- Wood Grab Muted Thuds 17
+		},
+	} },
+	Bump = { on = false, level = "Feedback", ear = 90, layers = {
+		{ -- cloth
+			{ id = 9113819357, volume = 1.718, speed = 0.9, from = 0.064, to = 0.182 }, -- Cloth Flap 5
+			{ id = 9113819689, volume = 1.718, speed = 0.9, from = 0.048, to = 0.184 }, -- Cloth Flap 12
+			{ id = 9113821560, volume = 1.905, speed = 0.9, from = 1.276, to = 1.428 }, -- Cloth Impact 2
+		},
+	} },
+	HornCar = { on = false, level = "Feedback", ear = 170, tune = true, layers = {
+		{ -- horn
+			{ id = 9113019386, volume = 2.163, speed = 1, from = 0.146, to = 0.346 }, -- 2007 Dodge Charger Horn Honking 9
+			{ id = 9113019382, volume = 2.138, speed = 1, from = 0.01, to = 0.196 }, -- 2007 Dodge Charger Horn Honking 7
+			{ id = 9113465104, volume = 1.698, speed = 1, from = 0.462, to = 0.968 }, -- Bmw M32002 1
+		},
+	} },
+	HornBus = { on = false, level = "Feedback", ear = 200, tune = true, layers = {
+		{ -- horn
+			{ id = 9113018973, volume = 1.622, speed = 0.72, from = 0.192, to = 0.408 }, -- 2007 Dodge Charger Horn Honking 9
+		},
+	} },
+	UICash = { on = false, level = "Feedback", max = 2, layers = {
+		{ -- notes
+			{ id = 9125722939, volume = 1.413, speed = 1, from = 0.448, to = 0.954 }, -- Paper Movement Cu Handling Grabs Flips Wavin
+			{ id = 9125722225, volume = 1.585, speed = 1, from = 0.276, to = 0.782 }, -- Paper Movement Cu Handling Grabs Flips Wavin
+		},
+		{ -- coin
+			{ id = 9117245322, volume = 0.851, speed = 1, from = 1.43, to = 1.89 }, -- Pay Phone Dropping Nickels Into Coin Slot 1
+		},
+	} },
+	Wanted = { on = false, level = "Key", layers = {
+		{ -- siren blat
+			{ id = 9119161937, volume = 2.113, speed = 1, from = 1.174, to = 1.382 }, -- Siren Blat 3
+			{ id = 9119161877, volume = 2.213, speed = 1, from = 0.838, to = 1.258 }, -- Siren Blat 4
+			{ id = 9119162154, volume = 2.163, speed = 1, from = 0.886, to = 1.284 }, -- Siren Blat 5
+			{ id = 9119161874, volume = 2.371, speed = 1, from = 1.18, to = 1.392 }, -- Siren Blat 2
+		},
+	} },
+	Escaped = { on = false, level = "Key", layers = {
+		{ -- siren drives off
+			{ id = 9117810961, volume = 1.38, speed = 1, from = 2.4, to = 7.4 }, -- Police Siren Slow Vehicle Away 2
+		},
+	} },
+	Delivered = { on = false, level = "Feedback", layers = {
+		{ -- box down
+			{ id = 9113722165, volume = 0.531, speed = 1, from = 0.98, to = 1.65 }, -- Cardboard Carton 2
+		},
+		{ -- door bell
+			{ id = 9114133893, volume = 1.718, speed = 1, from = 0.426, to = 2.082 }, -- Door Chime Single Dings 3
+			{ id = 9114134078, volume = 2.455, speed = 1, from = 0.362, to = 2.018 }, -- Door Chime Single Dings 6
+			{ id = 9114133866, volume = 2.065, speed = 1, from = 0.29, to = 1.946 }, -- Door Chime Single Dings 5
+		},
+	} },
+	Lost = { on = false, level = "Feedback", layers = {
+		{ -- crowd groans
+			{ id = 9114010279, volume = 3.273, speed = 1, from = 0.898, to = 2.554 }, -- Crowd Disappointment 3
+			{ id = 9114010229, volume = 3.802, speed = 1, from = 0.522, to = 2.178 }, -- Crowd Disappointment 2
+		},
+	} },
+	Spotted = { on = false, level = "Feedback", layers = {
+		{ -- police radio
+			{ id = 9118027489, volume = 1.496, speed = 1, from = 0.026, to = 0.378 }, -- Radio Static 11
+			{ id = 9118027872, volume = 1.216, speed = 1, from = 0.094, to = 0.38 }, -- Radio Static 12
+			{ id = 9118026930, volume = 1.245, speed = 1, from = 0.116, to = 1.036 }, -- Radio Static 5
+		},
+	} },
+	Shutter = { on = false, level = "Feedback", ear = 220, layers = {
+		{ -- roller door
+			{ id = 9114146822, volume = 0.724, speed = 1, from = 0.994, to = 4.368 }, -- Door Metal Bearings 4
+			{ id = 9120273047, volume = 1.429, speed = 1, from = 0.774, to = 5.506 }, -- Truck Trailer Door 3
+		},
+	} },
+	Keys = { on = false, level = "Feedback", layers = {
+		{ -- keys
+			{ id = 9116178498, volume = 0.582, speed = 1, from = 0.148, to = 0.7 }, -- Keys Movement 9
+			{ id = 9116170825, volume = 5.129, speed = 1, from = 0.016, to = 0.824 }, -- Keys Grab Set Down 14
+			{ id = 9116172108, volume = 2.541, speed = 1, from = 0.03, to = 0.172 }, -- Keys Grab Set Down 28
+		},
+	} },
+	ParcelUp = { on = false, level = "Feedback", layers = {
+		{ -- cardboard
+			{ id = 9113578628, volume = 1.148, speed = 1, from = 0, to = 0.268 }, -- Box Slide Cardboard Rub 14
+			{ id = 9113579527, volume = 3.673, speed = 1, from = 0, to = 0.314 }, -- Box Slide Cardboard Rub 10
+		},
+	} },
+	-- bank>>
 } :: { [string]: any }
 
 -- tests: "old" = everything as before, "new" = the whole bank, also what is switched off; nil = as the switches say

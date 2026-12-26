@@ -3,9 +3,9 @@
 Follows [[2026-12-26 PBR textures - where we have them, where not]]. **Prepared, nothing changed in the place yet.** Tool: `tools/yangon/city/LandmarkMaterials27.luau`. All data, sources and reasons: `build/swarm27/materials.json`.
 
 ## What the count really says
-- 6,404 plain parts on 38 places (cars, lamps, signs and facade pictures not counted).
+- 6,404 plain parts on 43 places (without cars, lamps, signs and facade pictures).
 - The 71 million square studs were the **boxes round the meshes**. The real surface is about **7.9 million**. The Secretariat: 4.8 million as boxes, 0.32 million real.
-- The place holds 168 materials. 63 are unused spares, 53 are used in the map. I chose only from those 53.
+- Of 168 materials in the place, 53 are used in the map. I chose only from those.
 
 ## The choice (parts / thousand square studs)
 | Place | Sure | Look first | Owner's white | Stays |
@@ -19,27 +19,27 @@ Follows [[2026-12-26 PBR textures - where we have them, where not]]. **Prepared,
 | Chaukhtatgyi | 6 / 106 | 1 / 40 | | 19 / 62 |
 | High Court | 3 / 31 | 3 / 82 | | 3 / 59 |
 | Central Station | 2 / 126 | | | 1 / 0 |
-| 12 smaller places | 288 / 385 | 19 / 51 | | rest |
+| 12 smaller places | 288 / 387 | 19 / 51 | | rest |
 | **All** | **405 / 1,075** | **57 / 1,059** | **5 / 584** | **5,937 / 5,213** |
 
-- **Sure:** painted walls = `YgnRenderPainted`, painted steel and sheet = `YgnSteelPainted`, concrete = `YgnKerb` or `YgnConcreteBare`, stone paving = `YgnPavementFine`, granite = `YgnGranitePolished`, stairway ceilings at Shwedagon = `YgnTeakPanel`.
-- **Look first:** clay tiles on Bogyoke's roofs (rows may lie wrong on two of the four sides), painted brick at the Secretariat and High Court (paint is right, brick joints are missing), marble outdoors (it went grey on 16 Nov), red and green wood at Shwedagon.
-- **Owner's white:** he set these walls white and flat on 16 Nov. The game's rules now say "no plain plastic" on walls. Show him one picture first.
+- **Sure:** a photo or note says what it is. Mostly `YgnRenderPainted` (painted walls), `YgnSteelPainted` (steel, sheet) and `YgnKerb` (concrete).
+- **Look first:** clay tiles on Bogyoke's roofs (rows may lie wrong on two sides), painted brick at the Secretariat and High Court (no brick joints), marble outdoors (it went grey on 16 Nov), red and green wood at Shwedagon.
+- **Owner's white:** he set these walls white and flat on 16 Nov. The game's rules now say "no plain plastic". Show him one picture first.
 
 ## Why the rest stays
 - **No material fits:** clean metal panels (Myanmar Centre, Convention Centre), brick at Holy Trinity, yellow tiles at Sule, red floor tiles at Ngahtatgyi. `YgnBrickRed` is too dark and grey for our red.
 - **Photo needed:** Sedona's cream wing (our notes disagree: render or panels), roofs of the Secretariat and High Court (tile or sheet), Bogyoke's stalls and ceilings, car showroom floors, mall parapets.
 - **Tested before, left on purpose:** Kaba Aye, City Hall.
-- **Really smooth:** gypsum ceilings, glass. Statues, signs, cloth and stage pieces stay too.
+- Glass, smooth ceilings, statues, signs, cloth, stage pieces.
 
 ## Shwedagon's gold
-Nothing to do. It already wears the right two: `YgnGoldLeaf` up to the bell's band, `YgnGoldPlate` above, as on the real stupa ([[2026-11-16 Research - Shwedagon 1 to 1 blueprint]]).
+Nothing to do. It already wears `YgnGoldLeaf` up to the bell's band and `YgnGoldPlate` above, as on the real stupa ([[2026-11-16 Research - Shwedagon 1 to 1 blueprint]]).
 
 ## How to run it
 1. Edit, `PLACE = "bogyoke_market"`, `MODE = "do"`, `ONLY = "WTR"`. If the wall still looks flat up close, meshes do not take the pattern: undo and stop.
 2. Then one place at a time, a picture before and after, day and night, phone size.
 3. `LOOK_FIRST` and `OWNER_WHITE` switch on the other two groups.
-4. `MODE = "undo"` works in any later session: every chosen part was plain, its old colour is in the tool's list. Nothing is stored in the place.
+4. `MODE = "undo"` works in any later session: the old look is in the tool's list, nothing is stored in the place.
 
 ## Where to look (camera, then target)
 | Place | View 1 | View 2 |
@@ -50,10 +50,10 @@ Nothing to do. It already wears the right two: `YgnGoldLeaf` up to the bell's ba
 | Convention Centre | 33746.5,60,21934.5 to 33667,58,22021 * | 33700,240,22750 to 33706,71,21990 * |
 | Shwedagon | stairs: 33234,138,37800 to 33234,158,37700 | platform: 33250,181,37330 to 33150,200,37200 |
 
-\* from the game's own positions (`MenuShots`, `WestLayout`, `Config`). The others are mine, not tried in a picture.
+\* the game's own positions. The others are mine, not tried in a picture.
 
 ## Found on the way
-City Hall's main roof (`SLB`) has `YgnConcreteBare` on SmoothPlastic, so it does not show. By the photo study it is a sea-green metal roof.
+City Hall's main roof (`SLB`) has `YgnConcreteBare` on SmoothPlastic, so it does not show. The real one is sea-green metal.
 
 ## Cost
 No new part, picture or material. Where a material is not loaded nearby yet, a phone loads up to four 1024 pictures.

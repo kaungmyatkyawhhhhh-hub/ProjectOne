@@ -1,0 +1,38 @@
+# Sound tools (26 Dec 2026)
+
+**Car sounds (Engine*, Exhaust*, Shared*, EngineStart) are the owner's own picks: never replaced.** Real things get real recordings (Pro Sound Effects, by id), never code- or AI-made sound. The plan and the ten gaps: `City Legends/2026-12-26 Sound - the plan.md`.
+
+| File | What it does |
+|---|---|
+| `bank_events.json` | the recipe: event, layers, which recordings, how loud, how long. **Change sounds here** |
+| `make_bank.py` | recipe + measurements to `src/shared/SoundBank.lua` (`write`) |
+| `measured.json`, `names.json` | 315 library recordings: start, loudest moment, end, loudness, bass / middle / treble |
+| `test_soundplay.py` | tests the engine without Studio (pitch rule, voices, cars unchanged) |
+| `sound_list.py` | every moment in the game: which sound, silent, missing |
+| `record.py`, `listen.py` | record what the PC plays, measure it |
+
+## A new sound, step by step
+1. Find it: `search_asset`, Audio, creator_store, `verifiedCreatorsOnly`, and take it only if `creatorName` is `ProSoundEffects`.
+2. Measure it without Studio (below), add the numbers to `measured.json` and the name to `names.json`.
+3. Add it to `bank_events.json`, then `python tools/sound/make_bank.py write` and `python tools/sound/test_soundplay.py`.
+4. Hear it against the old one, blind (`SoundBank.force("old" / "new")`). Only a winner gets `"on": true`.
+5. The owner listens for a minute before it is called good.
+
+## Measuring a library sound without Studio
+Open any `https://create.roblox.com/store/asset/<id>` in the built-in browser. In that page POST `[{"requestId":"1","assetId":<id>}]` to `https://assetdelivery.roblox.com/v1/assets/batch`, fetch each `location`, `decodeAudioData`, then measure. Our own group's sounds answer 403: measure those from `imports/`.
+**A library name says nothing about loudness.** On 26 Dec a cricket file was 23 dB quieter than the city file, a gust 25 dB: at the planned volume nobody would have heard them. A long file is often silence with one short event in it: give `cut`.
+
+## Moments that need one line of code (the bank has the sound, nobody asks for it yet)
+| Name | Where |
+|---|---|
+| `Wanted` | the first star appears |
+| `Escaped` | the stars are gone (today: the close-pass chime) |
+| `Delivered` | the parcel is handed over |
+| `ParcelUp` | the parcel is taken |
+| `Lost` | a race or duel is lost |
+| `Spotted` | a police player gets a report |
+| `Shutter` | the bank's shutter comes down |
+| `Keys` | a bought car is handed over |
+| `GunHitLight`, `GunHitHeavy` | a shot hits something |
+
+The line: `Audio.play("Wanted", 1)`; at a place in the world: `Audio.play("Shutter", 1, 1, part)`. Without a sound in the bank it falls back to the key of `Config.Sounds`, so only add the line together with the switched-on event.

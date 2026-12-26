@@ -563,7 +563,7 @@ GAMES.dial = {
 		me.lamps, me.at = {}, 0
 		for i = 1, me.n do
 			local o = make("Lamp", me.tall * 0.3)
-			o.p:PivotTo(CFrame.new(at(-q(470, 204), (me.n / 2 + 0.5 - i) * q(96, 44))) * me.plane.Rotation * CFrame.new(0, 0, -0.32 * UNIT / 390 * me.tall))
+			o.p:PivotTo(CFrame.new(at(-q(470, 204), (me.n / 2 + 0.5 - i) * q(96, 44))) * me.plane.Rotation * CFrame.new(0, 0, -0.15 * UNIT / 390 * me.tall)) -- (on the door's front plate)
 			me.lamps[i] = o
 		end
 	end,

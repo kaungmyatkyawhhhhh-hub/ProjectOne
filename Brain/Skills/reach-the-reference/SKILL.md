@@ -11,14 +11,16 @@ Use it for ONE piece at a time. Only the owner's yes starts the rest of the set.
 ## The loop
 | Step | Who | What |
 |---|---|---|
-| 1. Card | lead | The reference (picture, clip, real recording), the owner's words, 3 to 6 lines that can be checked (shape, light and dark, colour, light, movement, sound), and what must NOT change (handpicked things, approved looks). |
+| 1. Card | lead | The reference (picture, clip, real recording), the owner's words, 3 to 6 lines that can be checked (shape, light and dark, colour, light, movement, sound), and what must NOT change (handpicked things, approved looks). The lines are facts you can count or measure ("6 lit signs", "road 124, wall 23"), never "nice light". Start from `sheet.md`. |
 | 2. Baseline | maker | Capture ours in the same way: same camera, size, quality level and moment; sound at the same loudness. Every card line must fail now, or it isn't a useful line. Note the speed. |
-| 3. Make | maker | Prepare offline. Biggest gap first, at most 3 changes a round. Reads all earlier shortfall rows first. |
-| 4. Machine check | script | Works, and not slower than the baseline. A fail never reaches a judge. The maker may never change the check. |
-| 5. Blind judge | fresh agent, not the maker | Old, new and reference without labels, asked twice with the order swapped, plus one pair that is secretly the same. If it "sees" a difference there, throw the verdict away. An AI can't hear: for sound it only compares measurements. |
-| 6. Shortfall row | judge writes | `round / card line / reference shows / ours shows / guessed cause / the one change to try / result`. Mark guesses as guesses. Never try the same failed thing again unchanged. |
+| 3. Make | maker | Prepare offline. Biggest gap first, at most 3 changes a round. Reads all earlier shortfall rows first. Round 1: two cheap versions that differ in the idea, not in a number, outside the game where that shows enough (Blender, a drawing). |
+| 4. Machine check | script | Works, and not slower than the baseline. A fail never reaches a judge. Pictures: brightness, contrast, colour of light and shadow inside the middle 80% of 5 or more real photos of that kind of place and hour. (Similarity scores like SSIM fail for photo against game: tested.) The maker may never change the check. |
+| 5. Blind judge | fresh agent, not the maker | Old, new and reference without labels, asked twice with the order swapped, plus one pair that is secretly the same. If it "sees" a difference there, throw the verdict away. Pictures: `python "Roblox Playbook/Tools/pair_judge.py" make <folder> <old> <new> --ref <photo> --zoom x,y,w,h`, one page each for two fresh judges, only the printed question, never marks out of ten. An AI can't hear: for sound it only compares measurements. |
+| 6. Shortfall row | judge writes | `round / card line / reference shows / ours shows / guessed cause / the one change to try / result`. Causes: the maker didn't know it, the tool, the brief, the judge, or not possible in Roblox. Mark guesses as guesses. Never try the same failed thing again unchanged. |
 | 7. Owner | owner | One side-by-side picture, a clip, or an A/B switch for sound. Their word ends it and beats every score. |
-| 8. Keep | lead | The winner stays, the loser can be restored. The lesson becomes a check, or a dated line below. |
+| 8. Keep | lead | The winner stays, the loser can be restored. The best round wins, not the last. Only "the maker didn't know it" gives a lesson: a check if a script can see it (it must fail on the old version), else a line below, **on trial** until it has helped with a second, different reference. No help: out. At most five per kind of work. |
+
+**Test the judge first,** once per kind of work: 4 to 6 pairs the owner has already decided, one of them a trap where the brighter or newer one is wrong. Below 5 of 6: another judge or a smaller picture. The owner's word becomes a new test pair. (Night streets, 26 Dec: two judges, 6 of 6 each.)
 
 **Stop** at the owner's yes, when every line is the same or better (then it goes to the owner), or after 3 rounds: show the best one and say what is still short. Two rounds without progress on one line: write down the idea behind it in one sentence and test that idea, or give it to a fresh maker. Slower than the speed limit: stop at once.
 
@@ -55,6 +57,13 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
-- (none yet: the first test run is GYM ARC, 27 Dec 2026)
+- 26 Dec, sound (measured, both games): a library's name says nothing about loudness. A cricket file was 23 dB quieter than the city file next to it; nobody would have heard it. Measure every file before choosing a volume: `Games/CityLegends/tools/sound/README.md`.
+- 26 Dec, tools: a check must be seen failing. A "0 found" had looked at nothing because parts were not loaded: always print how many things were looked at.
 
-Sources and the longer studies: `references/`.
+## Runs
+| Day | Game, piece | Reference | Result |
+|---|---|---|---|
+| 27 Dec | GYM ARC, first run | | running |
+| 26 Dec | Myanmar City, The Central's shop corner at night | owner's photo of 20 Nov | running |
+
+Sources and the longer studies: `references/`; where each step of the loop comes from, with the measured evidence: `Roblox Playbook/Research notes/2026-12-26 Research - make, judge, repair, learn.md`.

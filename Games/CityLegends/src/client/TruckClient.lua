@@ -16,6 +16,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local T = require(Shared:WaitForChild("RobData")).Truck
 local TruckPath = require(Shared:WaitForChild("TruckPath"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local RobCards = require(script.Parent:WaitForChild("RobCards"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
@@ -372,6 +373,12 @@ function TruckClient.init()
 	end
 	workspace:GetAttributeChangedSignal("TruckStart"):Connect(function()
 		if workspace:GetAttribute("TruckStart") and mine() and not player:GetAttribute("Loot") then
+			while RobCards.hands do -- (not over what his hands do)
+				task.wait(0.5)
+			end
+			if not workspace:GetAttribute("TruckStart") or player:GetAttribute("Loot") then
+				return
+			end
 			UI.toast("LIVE · Cash truck on Kabar Aye Pagoda Road: green $ on the map", Color3.fromRGB(80, 255, 140))
 		end
 	end)
