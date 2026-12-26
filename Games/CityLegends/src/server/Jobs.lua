@@ -28,7 +28,10 @@ local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local JobRules = require(Shared:WaitForChild("JobRules"))
 local JD = require(Shared:WaitForChild("JobsData"))
+local JobBases = require(Shared:WaitForChild("JobBases"))
+local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local Jail = require(script.Parent:WaitForChild("Jail"))
 
 local J = Config.Jobs
 local GOLD = Config.Theme.Accent2
@@ -37,7 +40,7 @@ local Jobs = {}
 
 type Task = { kind: string, pos: Vector3, name: string, from: Vector3, t0: number, stop: number? }
 type Live = { duty: number, task: Task?, lastTask: number, lastCall: number, tickets: { [Player]: number }, pushAt: number, onDuty: boolean?,
-	shift: number, askAt: number?, asleep: boolean?, serveAt: number, vehAt: number, rejoining: boolean? }
+	shift: number, askAt: number?, asleep: boolean?, serveAt: number, vehAt: number, rejoining: boolean?, drove: boolean? }
 local live: { [Player]: Live } = {}
 local ctx: any
 local Push: RemoteEvent
@@ -475,6 +478,43 @@ local function dropJobCar(player: Player, keep: string?)
 	end
 end
 
+-- (26 Dec, owner: "all the jobs should have a base") the job starts at its base, in its car (shared/JobBases). Not in the
+-- middle of something, not while the police want you, not in a new player's first drive
+local function atBase(player: Player, id: string): boolean
+	if not JobBases[id] or FirstDrive.running(player) or player:GetAttribute("Guide") or player:GetAttribute("Lockup") or player:GetAttribute("Loot") then
+		return false
+	end
+	return ((player:GetAttribute("Wanted") :: number?) or 0) == 0 and not ctx.isBusy(player) and not ctx.onCarJob(player)
+end
+local function toBase(player: Player, id: string)
+	local at = Jail.freeSpot(JobBases[id])
+	local v = JD.Vehicles[id]
+	if v then
+		L(player).vehAt = os.clock()
+		ctx.spawnCar(player, v.car, { stolen = true, job = id, look = v.look, at = at })
+		return
+	end
+	local profile = PlayerData.get(player) :: any
+	local own = profile and (if profile.Owned[profile.Selected] then profile.Selected else next(profile.Owned))
+	if own then
+		ctx.setSpawnAt(player, at)
+		ctx.spawnCar(player, own)
+	end
+end
+-- the first drive of a visit (Main.server's SpawnCar): true = the job took care of it
+function Jobs.firstDrive(player: Player, carId: string): boolean
+	local lv = L(player)
+	local first = not lv.drove
+	lv.drove = true
+	local s = if first then saved(player) else nil
+	local profile = PlayerData.get(player) :: any
+	if not (s and s.cur and profile and profile.Selected == carId and atBase(player, s.cur)) then
+		return false
+	end
+	toBase(player, s.cur)
+	return true
+end
+
 handlers.take = function(player, id)
 	local s = saved(player)
 	local job = JobRules.byId(J, id)
@@ -488,7 +528,10 @@ handlers.take = function(player, id)
 		return { ok = false, message = "Not while the police want you" }
 	end
 	-- (19 Nov: from anywhere, like Southwest Florida's team change)
-	dropJobCar(player, job.id)
+	local base = (ctx.getCar(player) ~= nil or player.Character ~= nil) and atBase(player, job.id) -- (from the start screen: with the first drive)
+	if not base then
+		dropJobCar(player, job.id)
+	end
 	s.cur = job.id
 	setOfficer(player, s)
 	local lv = L(player)
@@ -500,7 +543,11 @@ handlers.take = function(player, id)
 	if job.id ~= "delivery" then
 		ctx.track.once(player, "Onboarding", 6) -- (a delivery starts at the dispatch: Activities.jobStart)
 	end
-	return { ok = true, state = stateOf(player) }
+	if base then
+		L(player).drove = true
+		task.spawn(toBase, player, job.id)
+	end
+	return { ok = true, base = base, state = stateOf(player) }
 end
 
 handlers.quit = function(player)

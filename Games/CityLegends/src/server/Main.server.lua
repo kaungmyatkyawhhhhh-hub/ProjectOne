@@ -872,6 +872,9 @@ SpawnCar.OnServerEvent:Connect(function(player: Player, carId: any)
 		end
 	end
 	lastSpawn[player] = os.clock()
+	if ctx.jobs and ctx.jobs.firstDrive and ctx.jobs.firstDrive(player, carId) then
+		return -- (26 Dec) the first drive of a visit starts at the job's base, in its car
+	end
 	spawnFor(player, carId)
 end)
 

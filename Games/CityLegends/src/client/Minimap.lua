@@ -743,6 +743,13 @@ function Minimap.start()
 			workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
 		end
 	end
+	-- (26 Dec) the City Police station with the jail (shared/JailData)
+	local okJail, JailData = pcall(function()
+		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("JailData")) :: any
+	end)
+	if okJail and JailData.On and Config.activeMap() == "Yangon" then
+		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(70, 130, 255), 15, 21, "shield"), pos = JailData.Center, edge = false })
+	end
 	-- the LEGENDS MEET car park behind Legends Motors
 	local meetAt = workspace:GetAttribute("MeetSpot")
 	if typeof(meetAt) == "Vector3" then

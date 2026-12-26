@@ -903,6 +903,24 @@ local T: { [string]: { any } } = {
 	["truck.bag"] = { "BAG", "အိတ်", true },
 	["truck.name"] = { "Cash truck", "ငွေသယ်ကား", true },
 	["truck.live"] = { "LIVE · Cash truck on Kabar Aye Pagoda Road: green $ on the map", "LIVE · Kabar Aye Pagoda Road မှာ ငွေသယ်ကား: မြေပုံပေါ်က အစိမ်းရောင် $", true },
+	-- (26 Dec, night) the City Police station and its jail: client/JailClient, shared/TravelSpots
+	["jail.outIn"] = { "OUT IN %d:%02d", "%d:%02d အကြာ လွတ်မည်", true },
+	["jail.ride"] = { "Stay inside until the doors open", "တံခါးပွင့်တဲ့အထိ ကားထဲမှာ နေပါ", true },
+	["jail.door"] = { "Your door opens in %d", "%d စက္ကန့်အကြာ တံခါး ပွင့်မယ်", true },
+	["jail.ways"] = { "3 ways out: front door, roof, truck", "ထွက်လမ်း ၃ ခု: ရှေ့တံခါး၊ ခေါင်မိုး၊ ကုန်ကား", true },
+	["jail.cam"] = { "Stay out of the camera's light", "ကင်မရာ အလင်းထဲ မဝင်ပါနဲ့", true },
+	["jail.lamp"] = { "Stay out of the lamp's circle", "မီးဝိုင်းထဲ မဝင်ပါနဲ့", true },
+	["jail.jump"] = { "Jump over to the garage roof", "ကားဂိုဒေါင် ခေါင်မိုးပေါ် ခုန်ကူးပါ", true },
+	["jail.down"] = { "Jump down and you are free", "အောက်ကို ခုန်ချရင် လွတ်ပြီ", true },
+	["jail.gate"] = { "The gate is open: run", "ဂိတ်ပွင့်နေပြီ: ပြေး", true },
+	["jail.free"] = { "The way out is free", "ထွက်လမ်း ရှင်းနေပြီ", true },
+	["jail.front"] = { "FRONT DOOR", "ရှေ့တံခါး", true },
+	["jail.roof"] = { "ROOF", "ခေါင်မိုး", true },
+	["jail.truck"] = { "TRUCK LEAVES IN %d", "ကုန်ကား %d စက္ကန့်အကြာ ထွက်မယ်", true },
+	["jail.back"] = { "BACK IN %d", "%d စက္ကန့်အကြာ ပြန်လာမယ်", true },
+	["jail.out"] = { "YOU GOT OUT", "လွတ်သွားပြီ", true },
+	["jail.seen"] = { "They saw you: back to your cell", "သူတို့ မြင်သွားပြီ: အခန်းထဲ ပြန်သွားရမယ်", true },
+	["jail.place"] = { "Patrol cars start here. Caught robbers sit in its jail", "ကင်းလှည့်ကားတွေ ဒီကထွက်တယ်။ မိသွားတဲ့ လုယက်သူတွေ ဒီမှာ အချုပ်ကျတယ်", true },
 	-- (end of the 24 Dec words)
 }
 

@@ -17,3 +17,13 @@
 2026-12-26 guns-robberies server/GemShowcase
 2026-12-26 guns-robberies server/CashTruck
 2026-12-26 guns-robberies server/Guns
+2026-12-26 job-bases shared/JailData
+2026-12-26 job-bases shared/JobBases
+2026-12-26 job-bases server/Jail
+2026-12-26 job-bases client/JailClient
+2026-12-26 job-bases server/Jobs
+2026-12-26 job-bases server/Main.server
+2026-12-26 job-bases client/MenuPages
+2026-12-26 job-bases client/Minimap
+2026-12-26 job-bases client/MainMenu
+2026-12-26 job-bases shared/TravelSpots

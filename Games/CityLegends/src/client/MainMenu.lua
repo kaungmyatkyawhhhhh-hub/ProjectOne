@@ -393,6 +393,7 @@ local ICON_COLOR: { [string]: Color3 } = {
 	lookout = Color3.fromRGB(190, 210, 170),
 	fuel = Color3.fromRGB(120, 200, 255),
 	service = Color3.fromRGB(255, 170, 90),
+	police = Color3.fromRGB(70, 130, 255),
 }
 local function venueIcon(parent: Instance, kind: string, size: number): ImageButton
 	local k2 = table.find(MenuArt.venues2, kind)
@@ -419,6 +420,10 @@ local function venueIcon(parent: Instance, kind: string, size: number): ImageBut
 		Size = UDim2.fromScale(0.86, 0.86),
 		Parent = b,
 	})
+	if kind == "police" then -- (26 Dec: the kit's own shield, the picture row has none)
+		b.Sign:Destroy()
+		Pack.icon("shield", size * 0.72, { Name = "Sign", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = b })
+	end
 	return b
 end
 

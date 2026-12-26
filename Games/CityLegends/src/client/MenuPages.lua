@@ -424,6 +424,10 @@ function MenuPages.jobs(M: any)
 				elseif job.kind == "post" then
 					UI.toast(job.name .. ": follow the gold waypoint to " .. job.where .. ". You're paid while you stand at your post", Pack.GOLD)
 					M.close()
+				elseif res.base then
+					-- (26 Dec) the server has put you at the job's base, in its car
+					UI.toast(if job.id == "police" then "Catch wanted players: red stars on the map" else job.name .. ": you're on the job. Follow the gold ring", Pack.GOLD)
+					M.close()
 				elseif job.id == "police" and (Driving.isDriving() or player.Character) then
 					-- (24 Dec) already in the city: straight into the patrol car
 					task.wait(0.3)
