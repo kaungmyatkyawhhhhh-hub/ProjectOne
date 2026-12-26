@@ -166,13 +166,13 @@ def paint(ver):
         c.fill(-s1, -s0, 0, Z['band1'], (50, 45, 48))
         if s0 < 10: ground(c); sign(c)
         else:
-            c.grad(-s1, -s0, 0, 19.2, (46, 36, 44), (52, 40, 42)); c.tex(-s1, -s0, 0, 19.2, 'render_painted', 9, .8); c.fill(-79.5, -65.3, 3.4, 11.4, (74, 58, 160)); c.shade(-79.5, -65.3, 3.4, 11.4, .75, 1.1); c.fill(-64.8, -62.2, 0., 8., (38, 34, 52)); c.fill(-79.8, -65., 3.2, 3.4, (34, 28, 34))
+            c.grad(-s1, -s0, 0, 19.2, (46, 36, 44), (52, 40, 42)); c.tex(-s1, -s0, 0, 19.2, 'render_painted', 9, .8); c.fill(-79.5, -65.3, 3.4, 11.4, (81, 66, 134)); c.shade(-79.5, -65.3, 3.4, 11.4, .75, 1.1); c.fill(-64.8, -62.2, 0., 8., (38, 34, 52)); c.fill(-79.8, -65., 3.2, 3.4, (34, 28, 34))
         if flat: relief_drawn(c, s0, s1, up, lo)
         return c
 
     def poster(c, a, e, big):               # our own drawing: a savings pig in stadium light
-        c.grad(a, e, .1, 7.6, (150, 226, 232), (126, 184, 244)); m = (a + e) / 2; b = c.box(a, e, .1, 7.6); X_, Z_ = np.meshgrid(c.X[b[1]], c.Zv[b[0]])
-        ray = np.clip(np.cos(np.arctan2(Z_ - 2.7, X_ - m) * 14), 0, 1) * np.exp(-np.hypot(X_ - m, Z_ - 2.7) / 2.2); c.N[b] += ray[..., None] * np.array([.3, .27, .2]) + np.exp(-(np.hypot(X_ - m, (Z_ - 2.7) * .8) / 1.7) ** 2)[..., None] * np.array([.34, .22, .1])
+        c.grad(a, e, .1, 7.6, (120, 200, 224), (106, 164, 240)); m = (a + e) / 2; b = c.box(a, e, .1, 7.6); X_, Z_ = np.meshgrid(c.X[b[1]], c.Zv[b[0]])
+        ray = np.clip(np.cos(np.arctan2(Z_ - 2.7, X_ - m) * 14), 0, 1) * np.exp(-np.hypot(X_ - m, Z_ - 2.7) / 2.2); c.N[b] += ray[..., None] * np.array([.17, .17, .14]) + np.exp(-(np.hypot(X_ - m, (Z_ - 2.7) * .8) / 1.7) ** 2)[..., None] * np.array([.2, .15, .08])
         def oval(x, z, rx, rz, col): n = 8; w, h = int(rx * c.k * 2 * n) + 8, int(rz * c.k * 2 * n) + 8; im = Image.new('L', (w, h)); ImageDraw.Draw(im).ellipse((4, 4, w - 5, h - 5), fill=255); c.stamp(im.resize((w // n, h // n), 1), x, z, col)
         q = 1. if big else .8; W_, D_ = (246, 250, 252), (110, 150, 200)
         for x in (-.75, .75): oval(m + x * q, 1.25, .28 * q, .55, W_)
@@ -262,6 +262,7 @@ def paint(ver):
     def dark(k):                            # the dark block over the two shops
         c = C(DX0, DX1, DZ0, DT1, k); D = (57, 57, 85)
         c.fill(DX0, DX1, DZ0, DT1, D); b = c.box(DX0, DX1, DZ0, DT1); c.N[b] *= ((1.02 - .2 * np.clip((c.Zv - DZ0) / 16, 0, 1))[:, None] * (.72 + .28 * np.clip((c.X - 2) / 9, 0, 1))[None])[..., None]
+        c.N[b] *= 1 + np.clip((c.Zv - DZ0 - .5) / 16, 0, 1)[:, None, None] * np.array([-.38, -.18, .12])
         g = np.clip(1.6 - np.abs(c.X - 24.) / 5.5, 0, 1); c.N[b] += (g[None] * np.clip(1 - (c.Zv - DZ0) / 9, 0, 1)[:, None])[..., None] * np.array([.085, .06, .045])
         c.tex(DX0, DX1, DZ0, DT1, 'steel_painted', 9, .55, .08); x = DX0
         while x < DX1: c.fill(x - .05, x + .05, DZ0, DT1, (38, 37, 58), -.4); x += 2.115
@@ -269,8 +270,8 @@ def paint(ver):
         for i, (a, e) in enumerate(WIN):
             t = 24.3 if not i else 25.; c.fill(a, e, DZ0, t, (31, 39, 77), -.8); c.grad(a, e, DZ0, 15, (40, 44, 78), (31, 39, 77)); c.slats(a, e, t, t + (3.2 if not i else 5.), .42, (54, 55, 82), (30, 31, 52))
             if i:                            # the room with the blue light
-                bb = c.box(32.1, 41.6, 16.7, 23.4); X_, Z_ = np.meshgrid(c.X[bb[1]], c.Zv[bb[0]])
-                m = np.clip((23.6 - Z_) / 3.6, 0, 1) ** 1.3 * np.where(X_ < 37.6, 1, .72) * np.clip((41.9 - X_) / 1.2 - np.clip(Z_ - 20.5, 0, 9) * .45, 0, 1); c.N[bb] = c.N[bb] * (1 - m[..., None]) + lin((10, 6, 240)) * m[..., None]
+                bb = c.box(32.1, 43.8, 16.7, 23.4); X_, Z_ = np.meshgrid(c.X[bb[1]], c.Zv[bb[0]])
+                m = np.clip((23.6 - Z_) / 3.6, 0, 1) ** 1.3 * np.where(X_ < 37.6, 1, .72) * np.clip((44.2 - X_) / 2.4 - np.clip(Z_ - 20.5, 0, 9) * .3, 0, 1); c.N[bb] = c.N[bb] * (1 - m[..., None]) + lin((10, 6, 240)) * m[..., None]
             if flat:
                 for z in SLAT: c.fill(a - .1, e + .1, z - .13, z + .13, (78, 78, 108), .6); c.mul(a, e, z - .5, z - .13, .8)
                 c.fill((a + e) / 2 - .1, (a + e) / 2 + .1, DZ0, t, (44, 46, 76), .5)

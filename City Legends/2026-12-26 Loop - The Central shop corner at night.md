@@ -49,7 +49,7 @@ The judges named as good, so they had to stay: the rounded gold corner of two fl
 | Shop letters TEMPO, MODA | Too dark, no glow round them | 219, 228, 246 / 182, 179, 189 | Measured, see 2 | Must | Letters thinner than in the photo, board plain | Fatter letters, painted glow on the board | Letters and board apart |
 | Bank, ground floor | Flat cream boards | Lit room with depth, uneven light / flat boards | Seen; middle and spread were equal already (181, 177, 137 against 189, 188, 141) | Must | One wall with one light | Real rooms behind the door and the dark window, each blind with its own lamp, posters, posts | Judge's eye; bright and dark zone, see 3 |
 | Light line of the canopy | Thin and lilac | 150, 130, 108 / 127, 109, 122 | Measured, see 4 | Must | Underside too blue, line too thin | Warm underside along the street, line spills on the band below | The same rows of pixels |
-| Dark block, upper wall | "Too light and too blue" | 51, 55, 84 / 55, 55, 82 | Measured: the judge was wrong | Not touched | None | None | None |
+| Dark block, upper wall | "Too light and too blue" (all four judges) | 51, 55, 84 / 55, 55, 82 in one box in the middle; top 37, 42, 71 / 48, 46, 68, foot 80, 76, 97 / 82, 77, 98 | Measured too little: **the judges were right**, the photo fades upwards, ours was even | Must | The lead measured one box | Round 3: fade in the paint | Top, middle and foot |
 
 Left alone on purpose: road, far right shop, surroundings (the game has its own).
 
@@ -73,6 +73,12 @@ Red, green, blue or brightness, 0 to 255.
 
 Also changed: hedge 1 stud nearer to the building, because the parked cars of the game would touch it. Both ends of the terrace are closed.
 Mesh check: no two faces closer than 0.05 studs, also not against the old boxes that stay. 3D gate: exit 0, 6,347 triangles.
+
+## Round 2, judged (27 Dec)
+A tie: one judge took round 2 ("sure": the gold light fades across the panels, letters glow), the other round 1 ("a little": posters blue, no lines on the blinds). Measured: round 2 is closer in the blinds (188,171,134; was 208,188,141, now 194,175,133), the gold and the canopy line, and worse in the posters (photo 153,203,241; was 148,193,239, now 175,216,246).
+
+## Round 3, the last one (27 Dec, by the lead: four changes in the paint only)
+1. Posters back to blue. 2. The dark block's wall fades from the canopy's light to nearly black and gets bluer towards the top. 3. The blue light fills the window. 4. The violet panel by the steps 81,66,134 as in the photo (was 73,56,155).
 
 ## Repairs that failed
 - Copying the second light line at px 210 on the middle floor (a reflection in the photo): hidden behind the strip next to it. The other one, at px 226, works.
