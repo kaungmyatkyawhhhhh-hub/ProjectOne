@@ -1,4 +1,5 @@
 """Inside: lobby, back hall, garage, cells, corridor, yard things (sheet/inside_sheet.jpg). Floor of the station and the cells: y .4; garage and yard: y 0."""
+import math
 from base import *
 from build_shell import CELLZ, BAYS, BH
 
@@ -89,12 +90,15 @@ def bars(ax, at, a, b, y0, y1, gap=.95, r=.11, holes=()):
 
 
 def digit(m, n, p, u, h, col):
-    """1 to 4 painted as a few straight strokes."""
-    S = {1: [((.5, 0), (.5, 1)), ((.25, .75), (.5, 1))], 2: [((.1, .95), (.8, .95)), ((.8, .95), (.8, .55)), ((.8, .55), (.12, .05)), ((.12, .05), (.9, .05))], 3: [((.1, .95), (.85, .95)), ((.85, .95), (.45, .58)), ((.45, .58), (.85, .3)), ((.85, .3), (.6, .05)), ((.6, .05), (.1, .1))], 4: [((.65, 0), (.65, 1)), ((.65, 1), (.08, .32)), ((.08, .32), (.95, .32))]}[n]
-    p, u = V(p), V(u)
-    for j, ((a, b), (c, d)) in enumerate(S):
-        s, e = p + u * a * h * .7 + UP * b * h, p + u * c * h * .7 + UP * d * h; k = (e - s).normalized(); w = u.cross(UP).cross(k).normalized() * h * .07; k = k * h * .06
-        o = u.cross(UP) * .06 * (j % 3); quad(m, [s - k + w + o, e + k + w + o, e + k - w + o, s - k - w + o], u.cross(UP), col)
+    """1 to 4 painted with a brush: round where a number is round (27 Dec: the 2 of straight strokes read as a Z)."""
+    def arc(cx, cy, rx, ry, a, b, k): return [(cx + rx * math.cos(math.radians(a + (b - a) * i / k)), cy + ry * math.sin(math.radians(a + (b - a) * i / k))) for i in range(k + 1)]
+    S = {1: [[(.52, 0), (.52, 1)], [(.22, .74), (.52, .97)]], 2: [arc(.47, .69, .36, .3, 165, -38, 9) + [(.13, .06)], [(.08, .06), (.88, .06)]], 3: [arc(.44, .75, .33, .24, 150, -82, 8), arc(.44, .27, .4, .26, 85, -150, 9)], 4: [[(.68, 0), (.68, 1)], [(.68, .98), (.1, .32)], [(.04, .32), (.95, .32)]]}[n]
+    p, u = V(p), V(u); f = u.cross(UP)
+    for j, line in enumerate(S):
+        q = [p + u * a * h * .7 + UP * b * h + f * .06 * j for a, b in line]; L, R = [], []
+        for i, c in enumerate(q):
+            d = [(q[k + 1] - q[k]).normalized() for k in (i - 1, i) if 0 <= k < len(q) - 1]; k = (d[0] + d[-1]).normalized(); w = f.cross(k).normalized() * h * .075 / max(.5, k.dot(d[0])); L.append(c + w); R.append(c - w)
+        for i in range(len(q) - 1): quad(m, [L[i], L[i + 1], R[i + 1], R[i]], f, col)
 
 
 def cells():
