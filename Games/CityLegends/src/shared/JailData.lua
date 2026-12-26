@@ -117,21 +117,38 @@ function J.lampAt(t: number): Vector3
 	return v(38 + 42 * math.cos(a), 0, 119 + 21 * math.sin(2 * a)) -- (a lying eight between the cell door and the truck)
 end
 
--- cameras: mid = the middle of the turn (0 = +X, 90 = into the plot), swing to each side, wide = the light's half width per stud
-export type Cam = { at: Vector3, floor: number, mid: number, swing: number, every: number, shift: number, reach: number, wide: number, look: number }
-local function cam(at: Vector3, floor: number, look: number, mid: number, swing: number, every: number, shift: number, reach: number, wide: number): Cam
-	return { at = at, floor = floor, look = math.rad(look), mid = math.rad(mid), swing = math.rad(swing), every = every, shift = shift, reach = reach, wide = wide }
+-- cameras: mid = the middle of the turn (0 = +X, 90 = into the plot), swing to each side, wide = the light's half width per
+-- stud, room = the floor it can light (the light ends at the walls: x0, x1, z0, z1)
+export type Cam = { at: Vector3, floor: number, look: number, mid: number, swing: number, every: number, shift: number, reach: number, wide: number, room: { number } }
+local function cam(at: Vector3, floor: number, look: number, mid: number, swing: number, every: number, shift: number, reach: number, wide: number, room: { number }): Cam
+	return { at = at, floor = floor, look = math.rad(look), mid = math.rad(mid), swing = math.rad(swing), every = every, shift = shift, reach = reach, wide = wide, room = room }
 end
 J.Near = 3.5 -- studs under a camera it can't see
+local ROOF = { -47, -19, 100, 151 }
 J.Cams = {
-	cam(v(22.7, 10, 91.8), 0.4, 180, 180, 17, 6, 0, 36, 0.17), -- the back hall
-	cam(v(22.7, 10.2, 61), 0.4, 180, 150, 34, 7.5, 0.3, 40, 0.15), -- the front desk
-	cam(v(-20.5, 20.5, 100.1), 13.8, 90, 98, 27, 7, 0, 44, 0.15), -- the cells' roof, from the main house
-	cam(v(-45.6, 20.5, 100.1), 13.8, 90, 72, 25, 7, 0.5, 44, 0.15),
-	cam(v(-48.1, 19.5, 78), 13, 180, 180, 40, 8, 0.25, 40, 0.15), -- the garage's roof
+	cam(v(22.7, 10, 91.8), 0.4, 180, 180, 17, 6, 0, 36, 0.17, { -32.8, 22.8, 84.8, 98.8 }), -- the back hall
+	cam(v(22.7, 10.2, 70), 0.4, 180, 163, 38, 7.5, 0.3, 42, 0.15, { -32.8, 22.8, 57.2, 83.6 }), -- the front desk
+	cam(v(-20.5, 20.5, 100.1), 13.8, 90, 98, 27, 7, 0, 46, 0.15, ROOF), -- the cells' roof, from the main house
+	cam(v(-45.6, 20.5, 100.1), 13.8, 90, 72, 25, 7, 0.5, 46, 0.15, ROOF),
+	cam(v(-48.1, 19.5, 78), 13, 180, 180, 40, 8, 0.25, 42, 0.15, { -94.8, -48, 61.2, 94.8 }), -- the garage's roof
 }
 function J.camAngle(c: Cam, t: number): number
 	return c.mid + c.swing * math.clamp(1.25 * math.sin((t / c.every + c.shift) * 2 * math.pi), -1, 1)
+end
+-- how far its light goes now: to its reach, or to where one of its two edges meets a wall
+function J.camReach(c: Cam, a: number): number
+	local far = c.reach
+	local r = c.room
+	for _, side in { -c.wide, c.wide } do
+		local dx, dz = math.cos(a) - math.sin(a) * side, math.sin(a) + math.cos(a) * side
+		if math.abs(dx) > 1e-3 then
+			far = math.min(far, ((if dx > 0 then r[2] else r[1]) - c.at.X) / dx)
+		end
+		if math.abs(dz) > 1e-3 then
+			far = math.min(far, ((if dz > 0 then r[4] else r[3]) - c.at.Z) / dz)
+		end
+	end
+	return math.max(far, J.Near + 1)
 end
 -- is p (a body's middle, in the station's frame) in the camera's light; less = studs the light counts smaller
 function J.camSees(c: Cam, t: number, p: Vector3, less: number): boolean
@@ -143,7 +160,7 @@ function J.camSees(c: Cam, t: number, p: Vector3, less: number): boolean
 	local dx, dz = p.X - c.at.X, p.Z - c.at.Z
 	local far = dx * math.cos(a) + dz * math.sin(a)
 	local side = math.abs(dz * math.cos(a) - dx * math.sin(a))
-	return far > J.Near + less and far < c.reach - less and side < far * c.wide + 0.5 - less
+	return far > J.Near + less and side < far * c.wide - less and far < J.camReach(c, a) - less
 end
 -- the lamp: not under the shade roof, not in the truck's box, not up on the roofs
 J.Shade = { lo = v(-18.2, 0, 113), hi = v(-7.2, 9, 127) }

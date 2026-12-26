@@ -15,6 +15,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
 local JD = require(Shared:WaitForChild("JailData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 
@@ -228,7 +229,8 @@ function Jail.init(c: any, police: any, crimeEvent: RemoteEvent)
 	end)
 	task.spawn(function()
 		while #walls.FilterDescendantsInstances == 0 do -- (the map's part of it: tools/jail_kit/StationPlace.luau)
-			local s = workspace:FindFirstChild("PoliceStation", true)
+			local map = Config.mapRoot()
+			local s = map and map:FindFirstChild("PoliceStation")
 			local solid = s and s:FindFirstChild("Solid")
 			if solid then
 				walls.FilterDescendantsInstances = { solid }
