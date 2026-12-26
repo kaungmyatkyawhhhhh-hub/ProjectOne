@@ -685,3 +685,10 @@ Owner: "The hercules model isnt a good example". A classical statue scan (Poseid
 - **Smooth too much and the look is gone.** Two waves round the arm gave "stacked balloons" to two viewers; five waves on the upper arm brought the old biceps and triceps back.
 - **A chest that overhangs hangs in a squat.** Let the ribs slope up into the chest and keep one plate without a centre line; check the squat from the front at the biggest size before any upload.
 - **Abs read as stuck on when they float:** make them as wide as the waist allows, rows of different height, joined by a wide middle.
+
+## Lesson 26 Dec 2026, evening (GYM ARC October body, second try; owner: "Can u not just go back to this muscle system?")
+- **Asked to bring an old look back: find its exact files first.** I rebuilt it from a simplified copy and sculpted my own muscles; the owner saw the wrong proportions at once. Restore, then slim, then add only what is asked.
+- **Many moving pieces to one light sheet:** shoot rays at the full look, keep the outermost piece per point with ALL its pushes (one per muscle), smooth, then thin. Growth per muscle survives, and one sheet per body part saves live meshes.
+- **Counting triangles is no check.** A forearm full of broken points passed. Check: real numbers, same skin area as the full mesh, no open edges, no triangle facing away from its own light (black specks), no jumps in growth. Render the light version too.
+- **Blender's Decimate with symmetry on flips triangles.** Leave it off; ease points of folded triangles toward their neighbours, blending all pushes alike.
+- **Test muscles in poses.** Lats that look fine standing were a shelf with striped fins in the double biceps: one clean sweep from armpit to waist, serratus stops at the lat's front edge, lower back = a V of lat edge with two broad columns that melt into the hip (never with round ends).

@@ -2,13 +2,13 @@
 tags: [gymarc, progress]
 ---
 # Light October body (26 Dec 2026, offline, waits for the owner's yes)
-**Ask:** keep the look of the October + November body (owner: "looks the best, it just takes lots of triangles and core looks weak"), cut the triangles, make the core strong. Nothing uploaded, nothing in Studio.
+**Ask, owner:** go back to the real October muscles where each one grows alone; "I like this shape, now we just need it to have defined serratus anteriors, obliques and abs"; then "a bit more robust", lats that look right in the double biceps, "a better lowerback". Limit 20-30k triangles. Nothing uploaded, nothing in Studio.
 
-- **Built:** all 25 sizes from one grid: 7,824 triangles each, 8,348 with stock hands and feet (old 24,100, V19 11,698). Upper body 2,688, hips 448, upper arm 768, forearm 576, thigh 560, shin 440. Size 0 stays the stock body.
-- **Core:** three rows of two, sides, tight waist, in real shape plus a relief picture with 5 levels for the core stat.
-- **Checked:** four fresh viewers (one per round) all found the right look (80 to 93 % sure) and called the new core stronger (7 to 8 of 10). Silver's big body still beats ours: strong 9 to 7, clean 6 to 5, for a kid 8 to 5. model_gate: no FAIL.
-- **Before it can go in:** owner's yes to the picture and to 69 uploads (25 shapes, 18 pictures, 26 repainted arm pictures of the three skins), a third body set with its own switch, Doctor, Play.
-- **Clothes:** the dark top is part of the upper body's picture, so printed classic shirts don't show there: trainers and members need a plain dyed top or stay on V19.
-- **Not tried:** the game's own animations, belts, gauntlets, bar on the back, frame rate on a phone.
+- **Built:** the real 7 Oct muscle set, every body part wrapped into ONE closed sheet that keeps each muscle's own push. 110,654 triangles became 28,482 (light 8,642), hands and feet included. Biggest mesh 11,200.
+- **Live meshes:** 7 of the 8 a player's game can hold (upper body, 2 upper arms, 2 forearms, 2 thighs). Shins change in fixed steps. Other players wear fixed light bodies.
+- **First version (18:52, re-sculpted, 7.8k):** rejected, the proportions were not October's.
+- **Checked:** no broken points, gaps, folded triangles or jumps over all 25 steps; model_gate no FAIL. Two fresh viewers, both on EARLIER rounds: readable 5, strong 7, clean 4 then 5 of 10; they disliked striped, straight lats, a pinched lower back and lumpy arms. Lats and lower back were redone after that and have not been seen by a fresh viewer; arms were left as October's.
+- **Not tried:** time per change on these lighter meshes (was about 40 ms), the game's own animations, outfit pictures and the three skins on the new print layout, belts, gauntlets, phone frame rate.
+- **Before it can go in:** owner's yes to the picture, a test in a separate Studio copy, his yes to the uploads (25 light bodies; skin pictures to be counted), own switch beside V19, Doctor, Play.
 
 Pictures, files and steps are private on the owner's PC: side-session notes, folder `october_body` (README there).
