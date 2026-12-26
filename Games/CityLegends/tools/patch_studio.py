@@ -27,7 +27,7 @@ def studio_sums(): # what Studio's log says the scripts are: the check's list, a
                 m = re.search(rb'\[(CityCheck\] SUMS|Patch\]) (.*)', l) if b'] SUMS ' in l or b'[Patch] ' in l else None
                 if m:
                     full = full or m[1] != b'Patch]'
-                    mine.update((k, (int(n), int(c))) for k, n, c in re.findall(r'([\w/]+) (\d+) (\d+)', m[2].decode()))
+                    mine.update((k, (int(n), int(c))) for k, n, c in re.findall(r'([\w/]+) (\d+) (\d+)', m[2].decode('utf-8', 'replace')))
                     last = l[:19].decode()
         if mine: best, at = {**mine, **best}, at or last
         if full: return best, True, at

@@ -34,7 +34,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Speeds only through `UI.speedText` / `UI.sprintText`. Never compare `label.Text`, it gets translated.
 
 ## Sound
-As important as the look (owner, 26 Dec: "sound is a crucial part of games too"). Every moment a player can win, lose or be in danger has its own sound, built with the first version and made through `Audio`. Three levels: Key (big moments, short, pushes the rest down), Feedback (presses, hits; varies a little), Bed (engine, city, music; stays under both). Nothing important by sound only. Plan: `City Legends/2026-12-26 Sound - the plan.md`; test: `python tools/sound/sound_list.py`.
+As important as the look (owner, 26 Dec: "sound is a crucial part of games too"). Every moment a player can win, lose or be in danger has its own sound, built with the first version and made through `Audio`. Three levels: Key (big moments, short, pushes the rest down), Feedback (presses, hits; varies a little), Bed (engine, city, music; stays under both). Nothing important by sound only. **Real things get real recordings, never code- or AI-made sound: first the Pro Sound Effects library on Roblox, by ID. The handpicked car sounds are never replaced** (owner). Hits, footsteps and pickups change pitch each time, 0.92 to 1.08. Plan: `City Legends/2026-12-26 Sound - the plan.md`; test: `python tools/sound/sound_list.py`.
 
 ## Money
 - Read `City Legends/2026-12-24 Money plan - passes, products, prices.md` before any price or offer.
