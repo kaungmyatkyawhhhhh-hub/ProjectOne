@@ -1110,6 +1110,20 @@ function Dress.Kit(Kit, Theme)
 		if not item:IsA("LayerCollector") or LEAVE[item.Name] or item:GetAttribute("Dressed") or item:GetAttribute("KitWindow") then return end
 		item:SetAttribute("Dressed", true)
 		local fix = if SCREENS[item.Name] then screen else words
+		if A then
+			local old = fix
+			fix = function(d: Instance)
+				if d:IsA("ImageLabel") or d:IsA("ImageButton") then -- (no picture of the old look in any window)
+					local function fresh()
+						local new = IconArt.Fresh(d.Image, d.AbsoluteSize.X)
+						if new and new ~= d.Image then d.Image, d.ImageColor3 = new, Color3.new(1, 1, 1) end
+					end
+					fresh()
+					d:GetPropertyChangedSignal("Image"):Connect(fresh)
+				end
+				old(d)
+			end
+		end
 		for _, d in ipairs(item:GetDescendants()) do task.spawn(fix, d) end
 		if item.Name == "StoryMarker" then -- (the next boss's name in the world: outlined words, no plate)
 			for _, d in ipairs(item:GetDescendants()) do

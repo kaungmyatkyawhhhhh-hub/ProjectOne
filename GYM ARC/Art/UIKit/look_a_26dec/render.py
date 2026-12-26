@@ -149,7 +149,7 @@ def lit(c,r,m,e):
     x=mat(c,r,m);b=bs(x);b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e;return x
 STEELBLUE=lambda:lit((.03,.30,1),.28,.6,.18)
 GOLD=lambda:lit((1,.60,.10),.27,1,.16);GP=GOLD
-RUB=lambda c=(.045,.047,.055):mat(c,.36,0,.6)
+RUB=lambda c=(.075,.08,.095):mat(c,.36,0,.6)
 # --- the walking buttons
 def shop():
     hud('shop',{'YELLOW':'RED'},rot=(0,0,-20));q=plate(GOLD(),140,(-.16,-.62,.74),(0,0,-110),.78,1.6,'GymArcPremium')
@@ -243,8 +243,7 @@ def rack():kit('PowerRack/PowerRack.glb','Rack_',{'Frame':BLK,'Chrome':STEEL,'St
 def one(n,s=1.2,rz=0):return lambda:item(n,n+'_v2.png',(0,0,-.5),rz,s)
 for _n in('Shake','CoconutWater','Creatine','ElitePreWorkout','GainsSupp','PreWorkout','ProteinPowder','StaminaSupp','StarterBoost','Supplements'):globals()['f_'+_n]=one(_n)
 for _n in('TitanSerum','BeastFormula','MonsterMix'):globals()['f_'+_n]=one(_n)
-import os
-LB=os.path.dirname(os.path.abspath(__file__)).replace('\\','/')+'/labels/'
+LB='WORK_FOLDER/'
 # (owner 26 Dec: real labelled product, no gadgets) the three serums and the older tubs on our own tub and bottle shapes, each its own shape + colour + label
 def prod(shape,n,sc,lid,body=None):
     def f():
@@ -293,6 +292,7 @@ def rank(n):
 for _i,_n in enumerate(RANKS):globals()['rank_'+_n]=(lambda i:lambda:rank(i))(_i+1)
 def old(n):return lambda:kit('HeldItems/per_item_uv/'+n+'.glb','',{},rot=(0,0,-16))
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'prod.py'),encoding='utf8').read())
 
 PX=int(os.environ.get('PX','512'));SM=int(os.environ.get('SM','40'))
 _c=cyl

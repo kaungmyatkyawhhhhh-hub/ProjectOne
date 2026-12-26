@@ -112,7 +112,7 @@ function Items.Start(ctx)
 		end,
 		key = function()
 			local out = { tostring(picked[ctx.tab()]) }
-			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
+			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", e.chip2 and e.chip2.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
 			local now = chosen(list())
 			if now then table.insert(out, note(now, 1)) end
 			if ctx.tab() == "Ranks" then table.insert(out, (ctx.rank())) end
@@ -155,11 +155,11 @@ function Items.Start(ctx)
 			local line = note(now, #f)
 			local x0 = 138 - #f * 42
 			for i, fact in ipairs(f) do
-				M.Icon(face, fact[1], x0 + (i - 1) * 84 + 21, 146, 42)
+				M.Icon(face, IconArt.Small(fact[1]), x0 + (i - 1) * 84 + 21, 146, 42)
 				M.Text(face, fact[2], 17, x0 + (i - 1) * 84 + 1, 190, 82)
 			end
 			if #f == 0 and line ~= "" then M.Text(face, line, 17, 16, 160, 244, C.Quiet, nil, { TextWrapped = true, Size = UDim2.fromOffset(244, 62) })
-			elseif line ~= "" then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
+			elseif line ~= "" and not now.chip2 then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
 			if now.rank then
 				-- (your total, and how far the next rank is: the old page's head)
 				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
@@ -177,6 +177,12 @@ function Items.Start(ctx)
 				M.Button(face, "Main", art, ACT[main.text] or main.text, if wide > 200 then 29 else 25, 14, 246, wide, 50, function()
 					api.click()
 					main.fn()
+				end)
+			end
+			if now.chip2 then -- (North Star: the dragon and the star, shown or hidden)
+				M.Button(face, "Chip2", "glass", now.chip2.text, 18, 14, 210, 248, 33, function()
+					api.click()
+					now.chip2.fn()
 				end)
 			end
 			if chip then

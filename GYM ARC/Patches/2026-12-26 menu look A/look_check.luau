@@ -6,6 +6,8 @@ local Art = require(RS.Shared.Config.IconArt)
 local OLD = {} -- pictures only the old look uses
 for _, set in ipairs({ Art.Pack, Art.Own }) do for name, id in pairs(set) do OLD[string.match(tostring(id), "%d+") or ""] = name end end
 for _, name in ipairs({ "brushed", "rubber", "relief", "rim" }) do OLD[string.match(Art.Shape[name] or "", "%d+") or ""] = name end
+for digits, name in pairs(Art.Old2New()) do OLD[digits] = name .. " (bought or older icon)" end -- (every picture of Config/UI, HudIcons, Boosts, the packs: also the small ones beside a number)
+for _, id in pairs(Art.Real) do OLD[string.match(id, "%d+") or ""] = nil end
 OLD[""] = nil
 local LEAVE = { TopbarStandard = true, TopbarCentered = true, TouchGui = true, Chat = true, BubbleChat = true, Freecam = true, AdminPanel = true }
 local function seen(o)
