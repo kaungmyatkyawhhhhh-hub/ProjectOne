@@ -516,6 +516,33 @@ local function closeCamera(on: boolean)
 	end
 end
 
+-- the camera stays in the room with you (the game's own camera only stops at walls it can see, and ours are drawn by
+-- meshes without collisions in front of unseen boxes: it went out through the cell's wall)
+local walls = RaycastParams.new()
+walls.FilterType = Enum.RaycastFilterType.Include
+local function keepIn()
+	local cam = workspace.CurrentCamera
+	local root = myRoot()
+	if not player:GetAttribute("Lockup") or not root or not cam or cam.CameraType ~= Enum.CameraType.Custom then
+		return
+	end
+	if #walls.FilterDescendantsInstances == 0 then
+		local map = Config.mapRoot()
+		local s = map and map:FindFirstChild("PoliceStation")
+		local list = {}
+		for _, n in { "Solid", "Clear" } do
+			table.insert(list, s and s:FindFirstChild(n))
+		end
+		walls.FilterDescendantsInstances = list
+	end
+	local head = root.Position + v(0, 1.5, 0)
+	local way = cam.CFrame.Position - head
+	local hit = way.Magnitude > 1 and workspace:Spherecast(head, 0.6, way, walls)
+	if hit then
+		cam.CFrame += way.Unit * (math.max(hit.Distance, 0.8) - way.Magnitude)
+	end
+end
+
 -- the whole room is there: every piece of the inside came in (StationPlace writes how many: attribute Pieces), its meshes
 -- are loaded, there is a floor under you and the cell's door hangs
 local function complete(root: BasePart): boolean
@@ -644,6 +671,7 @@ function JailClient.init()
 	end)
 	-- (before the camera moves: in the truck you, the truck and the camera go together)
 	RunService:BindToRenderStep("JailRig", Enum.RenderPriority.Input.Value + 1, frame)
+	RunService:BindToRenderStep("JailCamera", Enum.RenderPriority.Camera.Value + 1, keepIn)
 end
 
 return JailClient

@@ -8,7 +8,7 @@ local JD = require(RS.Shared.JailData:Clone())
 local F, v = JD.Frame, Vector3.new
 local player = Players.LocalPlayer
 local J = { log = {}, on = false, dir = nil }
-Run:BindToRenderStep("JailTestWalk", Enum.RenderPriority.Input.Value + 20, function() if J.on and J.dir then player:Move(J.dir, false) end end) -- (after the game's own controls, which would stop it)
+Run:BindToRenderStep("JailTestWalk", Enum.RenderPriority.Input.Value + 20, function() if J.on and J.dir then player:Move(J.dir, false) end if J.on and J.jump and J.hum then J.jump = false J.hum:ChangeState(Enum.HumanoidStateType.Jumping) end end) -- (after the game's own controls, which would stop it)
 _G.J = J
 local WAY = {
 	door = { v(-28, 0, 107.4), v(-26.5, 0, 101.5), v(-26.5, 0, 92), v(12.5, 0, 92), v(12.5, 0, 80), v(2, 0, 71), v(-12, 0, 65), v(-12, 0, 50) },
@@ -61,7 +61,7 @@ function J.go(way, blind)
 				end
 			end
 			J.dir = if danger then Vector3.zero else F:VectorToWorldSpace(dir)
-			if not danger and JUMPS[way] and JUMPS[way][i] and h.FloorMaterial ~= Enum.Material.Air and (d.Magnitude < 5.5 or i == 11 and p.X < -46.6) then h.Jump = true end
+			if not danger and JUMPS[way] and JUMPS[way][i] and h.FloorMaterial ~= Enum.Material.Air and (d.Magnitude < 5.5 or i == 11 and p.X < -46.6) then J.hum, J.jump = h, true end
 		end
 		say(if player:GetAttribute("Lockup") then "still in: " .. J.where() else "OUT after " .. math.floor(os.clock() - started) .. " s")
 		J.on, J.dir = false, nil

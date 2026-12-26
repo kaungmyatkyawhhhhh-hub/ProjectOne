@@ -165,12 +165,12 @@ def rail(x0, x1, y, up=0.):
 rail(-31.6, -18.2, -6.1); rail(4., 26., -6.1); rail(31., 55., -6.1); rail(-45.8, -34.4, -.4)
 # hedge: a clipped row with an uneven skin
 for x0, x1 in ((-40.6, -5.), (-4.9, 57.)):
-    n = round((x1 - x0) / 1.35); prof = [(-9.65, -1.3), (-9.8, -.1), (-9.55, .95), (-8.5, 1.22), (-7.5, .98), (-7.35, -1.3)]; R = []
+    n = round((x1 - x0) / 1.35); prof = [(-9.3, -1.3), (-9.45, -.1), (-9.2, .95), (-8.15, 1.22), (-7.15, .98), (-7., -1.3)]; R = []
     for i in range(n + 1): R.append([(x0 + (x1 - x0) * i / n + rnd.uniform(-.1, .1) * (0 < i < n), y + rnd.uniform(-.13, .13), z + (rnd.uniform(-.12, .12) if z > -1 else 0)) for y, z in prof])
     hv = [0, 1.5, 3., 3.3, 2.9, .2]; pp = lambda i: 9 * abs((i * 1.35 / 9) % 2 - 1)
     for i in range(n):
         for j in range(5): S0, S1 = R[i], R[i + 1]; a = [S0[j], S1[j], S1[j + 1], S0[j + 1]]; u0, u1 = pp(i), pp(i + 1); G.poly(a, [T('hedge', u0, hv[j]), T('hedge', u1, hv[j]), T('hedge', u1, hv[j + 1]), T('hedge', u0, hv[j + 1])], ((.14, .14, .27, .27), (.27, .27, .42, .42), (.42, .42, 1., 1.), (1., 1., .7, .7), (.3, .3, .15, .15))[j])
-    for r, s in ((R[0], 1), (R[-1], -1)): q = r if s == 1 else r[::-1]; G.poly(q, [T('hedge', 1 + p[1] + 10.3, p[2] + 1.9) for p in q], .28)
+    for r, s in ((R[0], 1), (R[-1], -1)): q = r if s == 1 else r[::-1]; G.poly(q, [T('hedge', 1 + p[1] + 9.95, p[2] + 1.9) for p in q], .28)
 YB = P(S_END)[1]; S.poly([(-A0, YB, 0), (-A0, YB - .45, 0), (-A0, YB - .45, 19.3), (-A0, YB, 19.3)], [T('metal', 0, 0), T('metal', .4, 0), T('metal', .4, 2), T('metal', 0, 2)], .6)                                                      # plain back and south side of the bank, so that no view looks into it
 box(S, 'metal', -A0, DX0, 3.5, YB, 0, 33.7, 'e', (.6,) * 6); box(S, 'metal', -A0, DX0 - .12, 3.55, YB, DT0 - .4, 33.7, 's', (.8,) * 6); box(S, 'metal', -A0, DX0 - .12, Y1 - .1, YB, 0, DT0 - .4, 's', (.6,) * 6)
 box(S, 'metal', DX0, 55.05, 3.95, Y1, 0, DZ0, 's', (.7,) * 6); box(S, 'metal', 55.05, DX1, 4., Y1, DZ0, DT0, 'b', (.6,) * 6); box(S, 'metal', DX0, 55.05, 4., Y1 - .06, 0, DZ0, 'e', (.6,) * 6)
