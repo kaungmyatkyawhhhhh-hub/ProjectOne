@@ -37,9 +37,11 @@ T = [
  ("CrashHeavy", 2, 2, 'A.crash(115)', "a heavy car crash at high speed"),
  ("Scrape", 4, 0.35, 'A.scrape(0.8)', "a car's side grinds along a wall"),
  ("HornCar", 2, 0.8, 'P("HornCar", 0.75)', "a short car horn"),
- ("HornBus", 2, 0.9, 'P("HornBus", 0.75)', "a city bus horn"),
  ("UICash", 4, 0.6, 'P("UICash", 0.55)', "you get money: a reward sound"),
 ]
+# HornBus is out (27 Dec): the library has no real bus horn, so the bus keeps the one it has
+if os.environ.get("ONLY"): # a second recording of some events: ONLY=RobSeen,RobRed python tools/sound/blind.py make <out> (the same ONLY for cut and read)
+    T = [e for e in T if e[0] in os.environ["ONLY"].split(",")]
 QUESTION = ("In this audio a voice says 'Pair %d. Sound A.' and then you hear a game sound, then 'Sound B.' and another one, and so on for %d pairs. "
  "For each pair write one line: what you hear in A (a few words), what you hear in B, then which one fits the moment better and sounds more like a real recording of the real thing: "
  "A, B, or = if they are the same sound. Some sounds may be wrong on purpose. The moments:")
@@ -81,6 +83,12 @@ repeat
 	for _, d in SS:GetDescendants() do if d:IsA("Sound") and Bank.Events[d.Name] and not d.IsLoaded then table.insert(missing, d.Name) end end
 until #missing == 0 or os.clock() - t > 25
 for _, d in SS:GetDescendants() do if d:IsA("Sound") and Bank.Events[d.Name] then d.SoundGroup = nil was[d] = nil end end
+-- the old ones too: played once each, unheard (27 Dec: six of them were still loading and came out silent)
+local c2 = SS.DescendantAdded:Connect(function(d) if d:IsA("Sound") then task.defer(function() d.SoundGroup = quiet end) end end)
+Bank.force("old")
+for _, e in list do pcall(e[4], 1) task.wait(0.1) end
+task.wait(5)
+c2:Disconnect()
 local mark = Instance.new("Sound") mark.Name = "_Mark" mark.SoundId = "rbxasset://sounds/%s" mark.Volume = 0.6 mark.Parent = SS
 CP:PreloadAsync({ mark })
 local onKey = SP.onKey SP.onKey = nil

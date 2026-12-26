@@ -36,4 +36,6 @@ Open any `https://create.roblox.com/store/asset/<id>` in the built-in browser. I
 | `Keys` | a bought car is handed over |
 | `GunHitLight`, `GunHitHeavy` | a shot hits something |
 
+**Is the judge listening at all? (27 Dec)** Ask part_1 and swap_1 first, each in a new chat. The same two sounds change places, so his letters must change too. ChatGPT in "Instant" kept the letter in 4 of 5 pairs and told the same story about A and B both times: he guessed. He only hears in Thinking (Plus has a limit on it, the button beside the text box says when it is back). Such answers go in the bin, whole.
+
 The line: `Audio.play("Wanted", 1)`; at a place in the world: `Audio.play("Shutter", 1, 1, part)`. Without a sound in the bank it falls back to the key of `Config.Sounds`, so only add the line together with the switched-on event.

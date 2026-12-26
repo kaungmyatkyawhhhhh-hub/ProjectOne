@@ -6,7 +6,15 @@ created: 2026-12-26
 
 Owner: hide every popup, arrow and instruction, let three judges look at the spawn, then change light, paths and landmarks until all agree.
 
-**True answer:** straight on, 919 studs, 1.5 degrees right of the car's nose, then stop at the right kerb: "Golden Valley Villa" (34827, 50, 25989). A new player starts in the car, never on foot.
+**True answer (since 27 Dec):** straight on, 832 studs, then stop at the right kerb where somebody waves: "Golden Valley Villa" (34816, 50.8, 26075). Until round 1 it was 87 studs further on. A new player starts in the car, never on foot.
+
+## Rounds
+| Round | What was there | Direction | Where they would stop |
+|---|---|---|---|
+| 1 (27 Dec, day, three new Sonnet judges) | nothing added | "straight" three times, but only 20, 25 and 10 sure (15, 20, 10 further on) | all three the SAME kerb: the paved opening with the round kerb and the tall white lamp, before the yellow shops. "Nothing really tells me." The real drop was 87 studs past it |
+
+**Changed after round 1:** the drop goes to the kerb they chose (the place was right, our point was wrong); somebody in the one yellow shirt of the street stands there, waves and whistles (`client/FirstCustomer`, whistle = Pro Sound Effects 9120687117) and hops when the parcel comes; the show cars stand closer together so the brakes keep their room (115, 240, 365, 525 instead of 135, 275, 415, 610). Not seen in Studio yet.
+Picture 5 (driver's seat) of round 1 was useless: the camera was inside the driver's head.
 
 **Expected:** "straight" is easy, the car points that way. The hard part is **where to stop**: today only the blue column says it. So all three must also name the same stopping place in picture 9.
 
