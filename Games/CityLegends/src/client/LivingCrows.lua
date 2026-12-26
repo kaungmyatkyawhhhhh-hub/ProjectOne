@@ -111,6 +111,7 @@ end
 ---------------------------------------------------------------------
 -- a place to sit, and a free way out: a little a frame
 ---------------------------------------------------------------------
+local why = "" -- the last place was refused: what for (LivingStats)
 local function look(L: any)
 	local driving = L.driving and L.speed > 10
 	local min, max = if driving then AHEAD_MIN + L.speed else FOOT_MIN, if driving then AHEAD_MAX + L.speed else FOOT_MAX
@@ -122,6 +123,7 @@ local function look(L: any)
 		end
 	end
 	if #list == 0 then
+		why = "no lamp ahead"
 		nextAt = L.now + 2
 		return
 	end
@@ -391,6 +393,8 @@ function Crows.step(L: any, dt: number)
 		return
 	elseif state == "looking" then
 		if not prepare(L) then
+			local f = flock
+			why = if L.now > f.by then "too slow" elseif not f.kerb then "no kerb" elseif not f.seated then "no pavement" elseif not f.out then "no free way out" else "you are there"
 			over(L, 4)
 		end
 		return
@@ -466,7 +470,7 @@ function Crows.reset(L: any)
 end
 
 function Crows.stats(): any
-	return { flock = state, birds = if flock then flock.n else 0, flights = flights }
+	return { flock = state, birds = if flock then flock.n else 0, flights = flights, no = why }
 end
 
 return Crows

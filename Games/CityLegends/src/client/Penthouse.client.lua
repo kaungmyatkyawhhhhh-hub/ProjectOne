@@ -330,6 +330,19 @@ end
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local towerFx = remotes:WaitForChild("TowerFX", 120) :: RemoteEvent?
 local liftRide: { any }? = nil -- the lift ride under way (faded out till the server says "arrived")
+-- (27 Dec) the server's word comes when the floor is there, the last pieces 0.1 to 0.5 s later: dark until the room has not
+-- changed for a quarter of a second, 1.2 s at most
+local function roomIsIn()
+	local root = player.Character and player.Character.PrimaryPart
+	local t0, was, still = os.clock(), -99, os.clock()
+	while root and os.clock() - t0 < 1.2 and os.clock() - still < 0.25 do
+		local n = #workspace:GetPartBoundsInRadius(root.Position, 45)
+		if math.abs(n - was) > 2 then -- (somebody walking by is no change)
+			was, still = n, os.clock()
+		end
+		task.wait(0.08)
+	end
+end
 if towerFx then
 	towerFx.OnClientEvent:Connect(function(info)
 		if type(info) ~= "table" then
@@ -351,7 +364,11 @@ if towerFx then
 			end)
 		elseif kind == "arrived" then
 			liftRide = nil
-			task.delay(0.2, function()
+			task.delay(0.1, function()
+				roomIsIn()
+				if liftRide then
+					return -- (the next ride has begun)
+				end
 				UI.fade(false, 0.4)
 				if type(info.label) == "string" then
 					UI.toast(info.label)

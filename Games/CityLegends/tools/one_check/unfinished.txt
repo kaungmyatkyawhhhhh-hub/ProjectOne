@@ -7,3 +7,5 @@
 2026-12-27 study shared/ConfigSounds
 2026-12-27 study shared/SoundBank
 2026-12-27 study client/SoundPlay
+2026-12-27 study client/Penthouse
+2026-12-27 study client/LivingCrows
