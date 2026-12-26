@@ -31,10 +31,10 @@
 ]]
 local MODE = "look" -- "look" | "do" | "undo"
 local IDS = {
-	model = 0, -- central_corner_a.glb, uploaded as a Model
-	color = 0, -- central_corner_a_color.png   (Image ids, not Decal ids)
-	normal = 0, -- central_corner_a_normal.png
-	glow = 0, -- central_corner_a_glow.png
+	model = 132451083245983, -- central_corner_a.glb, uploaded as a Model
+	color = 97599391758984, -- central_corner_a_color.png   (Image ids, not Decal ids)
+	normal = 125381880626520, -- central_corner_a_normal.png
+	glow = 111452241664900, -- central_corner_a_glow.png
 }
 -- Units 8 and 9 stand back to back with 1 and 2, INSIDE the back half of the new bank. "leave" = they stay as they are:
 -- unit 8 then sticks 9.7 studs out through the bank's north front and hides its far part. "park" = they are parked too:
