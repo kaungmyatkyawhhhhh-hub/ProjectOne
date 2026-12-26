@@ -161,7 +161,10 @@ local function onEvent(info: any)
 		Audio.ui("Error")
 		UI.toast("The guard saw you: start again", Theme.Danger)
 	elseif info.kind == "atm" then
-		UI.popup(if info.quiet then "NO ALARM" else "ATM CASH", tonumber(info.amount) or 0, Theme.Money)
+		UI.gotLoot(tonumber(info.amount) or 0)
+		if info.quiet then
+			UI.popup("NO ALARM", 0, Theme.Money)
+		end
 		Audio.cutUp(2, "CASH")
 	elseif info.kind == "alarm" then
 		-- (26 Dec) an ATM's alarm: the people near it run

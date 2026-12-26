@@ -217,7 +217,7 @@ local function onPush(m: any)
 		look()
 	elseif m.kind == "got" then
 		clearBag(m.id)
-		UI.popup("BAG", tonumber(m.amount) or 0, Config.Theme.Money)
+		UI.gotLoot(tonumber(m.amount) or 0)
 		Audio.cutUp(2, "CASH")
 	end
 end

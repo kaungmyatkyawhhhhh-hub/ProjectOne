@@ -535,7 +535,7 @@ function LuxeClient.init()
 		elseif kind == "heartRobbery" then
 			UI.toast(`{info.by} is going for the Legends Heart!`, Theme.Danger)
 		elseif kind == "grab" then
-			UI.popup(if type(info.what) == "string" then info.what else "LOOT GRABBED", tonumber(info.amount) or 0, Theme.Money)
+			UI.gotLoot(tonumber(info.amount) or 0)
 			Audio.cutUp(2, "CASH")
 		elseif kind == "full" then
 			UI.toast("Your bag is full: get to the drop-off", Theme.Warning)

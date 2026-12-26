@@ -2849,7 +2849,8 @@ local function addNews(n: News)
 			-- (25 Dec: a new player's first drive has the screen to itself; 26 Dec: so have the start screen, loading and a fade)
 			local covered = -1
 			while true do
-				if UI.startMenu or loadingFrame or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
+				-- (26 Dec: and so has a robbery's pay card)
+				if UI.startMenu or loadingFrame or UI.screen():FindFirstChild("PayCard", true) or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
 					covered = os.clock()
 				end
 				if not UI.firstDrive and os.clock() - covered >= 0.6 then
@@ -2882,6 +2883,12 @@ end
 -- rank: nothing = news, 3 = news that lets the rest go first (goals)
 function UI.popup(text: string, amount: number, color: Color3, rank: number?, note: string?)
 	addNews({ text = text, amount = amount, color = color, rank = rank or 1, note = note })
+end
+
+-- (26 Dec) something went into the bag: the sound and the flying cash. The sum stands on the loot card already
+function UI.gotLoot(amount: number)
+	Audio.ui("Cash")
+	RewardFx.cash(amount)
 end
 
 function UI.levelUp(level: number, reward: number)

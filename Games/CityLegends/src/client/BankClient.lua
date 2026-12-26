@@ -144,7 +144,7 @@ function BankClient.init()
 		end
 		lastAmount = amount
 		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil -- (24 Dec: never over an open window)
-		if amount <= 0 or not drop then
+		if not drop and not player:GetAttribute("Trapped") then
 			card.Visible = false
 			arrow.Visible = false
 			hidden = false
@@ -162,6 +162,11 @@ function BankClient.init()
 			clock.Text = string.format("%d:%02d", s // 60, s % 60)
 			clock.TextColor3 = if left > 15 then Pack.MONEY else Pack.RED
 			clock.TextTransparency = if left <= 0 and os.clock() % 0.8 > 0.5 then 0.7 else 0
+		end
+		if not drop then -- (inside with an empty bag: the shutter's clock runs already)
+			hint.Text = "Out before the shutter is down"
+			arrow.Visible = false
+			return
 		end
 		local dist = Vector3.new(drop.X - here.X, 0, drop.Z - here.Z).Magnitude
 		hint.Text = if shutter then "Out before the shutter is down" else (if player:GetAttribute("CopNear") then "Lose the cops, then " else "") .. "drop-off " .. UI.distText(dist)
@@ -182,7 +187,7 @@ function BankClient.init()
 		if info.kind == "robbery" then
 			UI.toast(`{info.by} is robbing the CB Bank!`, Theme.Danger)
 		elseif info.kind == "grab" then
-			UI.popup("CASH GRABBED", tonumber(info.amount) or 0, Theme.Money)
+			UI.gotLoot(tonumber(info.amount) or 0)
 			Audio.cutUp(2, "CASH")
 		elseif info.kind == "full" then
 			UI.toast("Your bag is full: get to the drop-off", Theme.Warning)
