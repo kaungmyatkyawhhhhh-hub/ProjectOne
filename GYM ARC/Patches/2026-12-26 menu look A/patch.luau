@@ -19,9 +19,10 @@ IconArt.Real = {
 	gifts = "", luck = "", medal = "", more = "", premium = "", pulse = "", rank_BarBender = "",
 	rank_Bloodiron = "", rank_Godslayer = "", rank_Goliath = "", rank_Graveborn = "", rank_GymGod = "", rank_GymRat = "", rank_HeavyHitter = "", rank_HollowKing = "",
 	rank_IronBeast = "", rank_Juggernaut = "", rank_Leviathan = "", rank_Lifter = "", rank_Nameless = "", rank_Powerhouse = "", rank_Regular = "", rank_Rookie = "",
-	rank_Tiny = "", rank_Unkillable = "", rank_WorldBreaker = "", shakes = "", shop = "", sleigh = "", starter = "", stats = "",
+	rank_Tiny = "", rank_Unkillable = "", rank_WorldBreaker = "", shakes = "", shop = "", sleigh = "", starter = "", stats = "", stamina = "", rush = "",
 	 supps = "", tick = "", tire = "", top = "", trash = "", f_GymMeal = "", weight = "",
 	whistle = "", whistle2 = "", xmas = "",
+	s_exp = "", s_bolt = "", s_pulse = "", s_time = "", s_weight = "", s_dna = "", s_crew = "", s_top = "", s_glow = "", s_rep = "", s_luck = "",
 }
 -- a picture's older name -> the real object that takes its place
 IconArt.As = { basket = "shop", book = "more", more = "more", chest_open = "bag", chest_shut = "bag", dumbbell_red = "dumbred", dumbbell = "dumb1", barbell = "weight", star_blue = "exp", star_fire = "aura", star_purple = "aura",
@@ -33,11 +34,11 @@ IconArt.Thing = { Shake = "f_Shake", GymMeal = "f_GymMeal", CoconutWater = "f_Co
 	ElitePreWorkout = "f_ElitePreWorkout", WheyIsolate = "f_WheyIsolate", BcaaRecovery = "f_BcaaRecovery", GainsSupp = "f_GainsSupp", StaminaSupp = "f_StaminaSupp", TitanSerum = "f_TitanSerum", MonsterMix = "f_MonsterMix",
 	BeastFormula = "f_BeastFormula", StarterBoost = "f_StarterBoost", LiftBoost = "expclock",
 	VIP = "crown", DoubleGains = "exp2", DoubleCoins = "coins", AutoLift = "dumb1", Pumped = "fire", CoinsSmall = "coins1", CoinsMedium = "coins2", CoinsLarge = "coins3", CoinsHuge = "coins4", StarterPack = "starter", PremiumPack = "premium",
-	ShakePack = "shakes", ServerBoost = "crewstar", EndlessStamina = "pulse", LiftBoost2x = "expclock", Supp_ElitePreWorkout_1 = "f_ElitePreWorkout", DnaToken = "dna", DnaTokenPack = "dna3", DnaTokenPack10 = "dna10", ExtraTrainer = "whistle",
+	ShakePack = "shakes", ServerBoost = "crewstar", EndlessStamina = "stamina", LiftBoost2x = "expclock", Supp_ElitePreWorkout_1 = "f_ElitePreWorkout", DnaToken = "dna", DnaTokenPack = "dna3", DnaTokenPack10 = "dna10", ExtraTrainer = "whistle",
 	ExtraTrainer2 = "whistle2", AuraPack = "aura", AuraRollsLink = "aura", SuppLink = "supps", XPass_Premium = "sleigh", HolidayPass = "cane",
 	["bar:0"] = "bar1", ["bar:1"] = "bar2", ["bar:2"] = "bar3", ["bar:3"] = "bar4", ["bar:4"] = "bar5", ["bar:legend"] = "bar6",
 	["pose:FrontDoubleBiceps"] = "dumbred", ["pose:FrontLatSpread"] = "weight", ["pose:SideChest"] = "bench", ["pose:AbsAndThigh"] = "belt", ["pose:MostMuscular"] = "armtable", ["pose:BackDoubleBiceps"] = "bar4",
-	["pose:HighFive"] = "crew2", ["pose:VictoryWave"] = "tire", ["more:Stats"] = "stats", ["stat:Luck"] = "luck", ["perk:auto"] = "dumb1" }
+	["pose:HighFive"] = "crew2", ["pose:VictoryWave"] = "tire", ["more:Stats"] = "stats", ["stat:Luck"] = "luck", ["perk:auto"] = "dumb1", ["pack:exp"] = "f_StarterBoost", ["pack:rush"] = "rush" }
 local A = require(script.Parent.GlowUI).On("IconLookA")
 function IconArt.For(thing: string, old: string?): string? return if A then IconArt.Thing[thing] or old else old end
 if A then
@@ -45,6 +46,9 @@ if A then
 	for _, id in ipairs({ "CoconutWater", "ProteinPowder", "Supplements", "PreWorkout", "StarterBoost", "LiftBoost" }) do IconArt.Item[id] = IconArt.Thing[id] end
 	IconArt.Task.prs, IconArt.Task.groups = "arrow", "bench"
 end
+-- a small fact beside a number: the same object in one calm colour (coins stay gold: they are money)
+local SMALL = { exp = "s_exp", exp2 = "s_exp", bolt = "s_bolt", pulse = "s_pulse", clock = "s_time", weight = "s_weight", dna = "s_dna", crew2 = "s_crew", top = "s_top", aura = "s_glow", dumb1 = "s_rep", luck = "s_luck" }
+function IconArt.Small(name: string): string return if A then SMALL[IconArt.As[name] or name] or name else name end
 ]=] },
 	{ function() return S.Config.IconArt end, [=[
 function IconArt.Get(name: string): string?
@@ -54,6 +58,53 @@ function IconArt.Get(name: string): string?
 		local real = IconArt.Real[IconArt.As[name] or name]
 		if real and real ~= "" then return real end
 	end
+]=] },
+	{ function() return S.Config.IconArt end, [=[
+end
+return IconArt
+]=], [=[
+end
+-- the windows older than the kit fetch their pictures from Config/UI, Config/HudIcons and Config/Boosts: old picture id -> the real object
+local NAMES = {
+	["arrow-big-up"] = "arrow", backpack = "bag", bell = "bell", ["biceps-flexed"] = "dumbred", ["calendar-days"] = "daily", ["clipboard-list"] = "stats", ["list-checks"] = "stats", coin = "coin", ["cup-soda"] = "f_Shake", dumbbell = "dumb1",
+	flame = "fire", gift = "daily", ["heart-pulse"] = "pulse", footprints = "pulse", medal = "medal", settings = "gear", ["shopping-cart"] = "shop", sparkles = "luck", star = "exp", timer = "clock", trophy = "top", users = "crew2", zap = "bolt",
+	handshake = "crew2", exp = "exp", DNA = "dna", defeat = "armtable",
+	energy_smoothie = "f_Shake", chicken_rice = "f_GymMeal", server_boost = "crewstar", top_rank = "top", rush_hour = "rush", max_boost = "arrow", playtime_gift = "daily", gift_rush = "gifts", arm_wrestle = "armtable", spot = "whistle", cardio = "pulse",
+	posing = "medal", live_event = "exp", server_update = "bell", plus_crown = "crown", launch_day = "giftpurple",
+	supp_shelf = "f_GainsSupp", xpass_premium = "crown", pass_2x_coins = "coins", pass_2x_exp = "exp2", pass_aura_pack = "aura", pass_auto_rep = "dumb1", pass_extra_pet_slot = "whistle", pass_extra_trainer = "whistle", pass_fourth_trainer = "whistle2",
+	pass_holiday_pass = "sleigh", pass_pumped = "fire", pass_bundle_auto_2x = "exp2", pass_bundle_vip_2x_coins = "crown", pass_vip = "crown", product_canes_150 = "cane", product_canes_500 = "cane", product_canes_1600 = "cane",
+	product_coins_small = "coins1", product_coins_medium = "coins2", product_coins_large = "coins3", product_dna_token = "dna", product_dna_token_x3 = "dna3", product_quest_reroll = "stats", product_shake_bundle = "shakes",
+	product_endless_stamina = "stamina", product_starter_pack = "starter", product_premium_pack = "premium",
+	Store = "shop", Trainers = "whistle", Inventory = "bag", Stats = "stats", Muscles = "dumbred", Genetics = "dna", Emotes = "medal", Crew = "crew2", PumpShop = "supps", Menu = "more",
+}
+local swap: { [string]: string }? = nil
+function IconArt.Old2New(): { [string]: string } -- { [digits of the old id] = name of the real object }
+	if swap then return swap end
+	local out = {}
+	local function add(id: any, name: string?) local n = string.match(tostring(id), "%d%d%d%d%d+") if n and name and IconArt.Real[name] ~= nil then out[n] = name end end
+	local UI = require(script.Parent.UI)
+	for _, set in ipairs({ UI.Icon3D, UI.IconArt, UI.BoostIcons, UI.ShopIcons }) do for name, id in pairs(set) do add(id, NAMES[name]) end end
+	pcall(function()
+		local Hud = require(script.Parent.HudIcons)
+		for name, tile in pairs(Hud.Tiles) do add(tile.image, NAMES[name]) end
+		add(Hud.Menu.image, "more")
+	end)
+	for _, set in ipairs({ IconArt.Pack, IconArt.Own }) do for name, id in pairs(set) do add(id, IconArt.As[name] or name) end end
+	pcall(function()
+		for _, item in pairs(require(script.Parent.Boosts).ById) do for _, value in pairs(item) do if type(value) == "string" and string.find(value, "rbxassetid://", 1, true) then add(value, IconArt.Thing[item.id]) end end end
+	end)
+	for _, id in pairs(IconArt.Real) do out[string.match(id, "%d+") or ""] = nil end -- (never a new picture)
+	swap = out
+	return out
+end
+function IconArt.Fresh(image: string, width: number): string? -- the new picture for an old one, nil = leave it
+	if not A then return nil end
+	local name = IconArt.Old2New()[string.match(image, "%d%d%d%d%d+") or ""]
+	if not name then return nil end
+	local real = IconArt.Real[if width > 0 and width < 34 then IconArt.Small(name) else name]
+	return if real ~= "" then real else nil
+end
+return IconArt
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
 		Glow.Piece(face, "halo", 0.8 * k, { ImageColor3 = M.Color.White, ImageTransparency = 0.35 })
@@ -188,6 +239,28 @@ local function tabWidth(text: string, small: boolean?): number return if Paint.A
 			if not clear then Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) }) end
 ]=], [=[
 			if not clear and not Paint.A then Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) }) end
+]=] },
+	{ function() return S.UI.IconMenus.Calm end, [=[
+local GlowUI = require(Shared.Config.GlowUI)
+]=], [=[
+local GlowUI = require(Shared.Config.GlowUI)
+local IconArt = require(Shared.Config.IconArt)
+]=] },
+	{ function() return S.UI.IconMenus.Calm end, [=[
+M.Icon(boost, "bolt", 3, 1, 27)
+]=], [=[
+M.Icon(boost, IconArt.Small("bolt"), 3, 1, 27)
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
+local M = require(script.Parent)
+]=], [=[
+local M = require(script.Parent)
+local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconArt)
+]=] },
+	{ function() return S.UI.IconMenus.Daily end, [=[
+			M.Icon(face, "trophy", 6, 2, 40)
+]=], [=[
+			M.Icon(face, IconArt.Small("trophy"), 6, 2, 40)
 ]=] },
 	{ function() return S.UI.IconMenus.Dress end, [=[
 local CARD, WELL, WINDOW = ColorSequence.new(PLAIN[2], PLAIN[3]), hex(LOOK.Well[1], LOOK.Well[2]), hex(LOOK.Window[1], LOOK.Window[2])
@@ -348,6 +421,25 @@ local CARD, WELL, WINDOW = if A then ColorSequence.new(PLAIN[1], PLAIN[2]) else 
 ]=], [=[
 		elseif item.Name == "Card" and item:IsA("Frame") and not A then
 ]=] },
+	{ function() return S.UI.IconMenus.Dress end, [=[
+		local fix = if SCREENS[item.Name] then screen else words
+]=], [=[
+		local fix = if SCREENS[item.Name] then screen else words
+		if A then
+			local old = fix
+			fix = function(d: Instance)
+				if d:IsA("ImageLabel") or d:IsA("ImageButton") then -- (no picture of the old look in any window)
+					local function fresh()
+						local new = IconArt.Fresh(d.Image, d.AbsoluteSize.X)
+						if new and new ~= d.Image then d.Image, d.ImageColor3 = new, Color3.new(1, 1, 1) end
+					end
+					fresh()
+					d:GetPropertyChangedSignal("Image"):Connect(fresh)
+				end
+				old(d)
+			end
+		end
+]=] },
 	{ function() return S.UI.IconMenus.Items end, [=[
 local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt", ["Stamina regen"] = "treadmill", ["Max stamina"] = "treadmill", ["Luck"] = "gifts", ["Lasts"] = "clock", ["Time"] = "clock",
 ]=], [=[
@@ -359,6 +451,34 @@ local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt
 		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
 		local own = IconArt.For(entry.key, if M.A and string.sub(entry.key, 1, 5) == "rank:" then (if entry.rank then "rank_" .. tostring(entry.rank.id) else "lock") else nil) -- (look A: every bar and every rank its own)
 		if own then return M.Icon(parent, own, x, y, s, props) end
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
+]=], [=[
+			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", e.chip2 and e.chip2.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+				M.Icon(face, fact[1], x0 + (i - 1) * 84 + 21, 146, 42)
+]=], [=[
+				M.Icon(face, IconArt.Small(fact[1]), x0 + (i - 1) * 84 + 21, 146, 42)
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+			elseif line ~= "" then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
+]=], [=[
+			elseif line ~= "" and not now.chip2 then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+			end
+			if chip then
+]=], [=[
+			end
+			if now.chip2 then -- (North Star: the dragon and the star, shown or hidden)
+				M.Button(face, "Chip2", "glass", now.chip2.text, 18, 14, 210, 248, 33, function()
+					api.click()
+					now.chip2.fn()
+				end)
+			end
+			if chip then
 ]=] },
 	{ function() return S.UI.IconMenus.Limited end, [=[
 local M = require(script.Parent)
@@ -375,6 +495,11 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 		Glow.New("ImageLabel", { Name = "Light", Image = Glow.Art.soft, ImageColor3 = Color3.fromHex("#FFC27A"), ImageTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(161, 130), Size = UDim2.fromOffset(330, 330), ZIndex = 1 }, page.you)
 ]=], [=[
 		if not M.A then Glow.New("ImageLabel", { Name = "Light", Image = Glow.Art.soft, ImageColor3 = Color3.fromHex("#FFC27A"), ImageTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(161, 130), Size = UDim2.fromOffset(330, 330), ZIndex = 1 }, page.you) end
+]=] },
+	{ function() return S.UI.IconMenus.Limited end, [=[
+			M.Icon(face, perk[1], if #list > 5 then 9 else 7, (h - s) / 2, s)
+]=], [=[
+			M.Icon(face, IconArt.Small(perk[1]), if #list > 5 then 9 else 7, (h - s) / 2, s)
 ]=] },
 	{ function() return S.UI.IconMenus.Limited end, [=[
 		M.Text(stage, first.dropName or first.name, if small then 28 else 36, x + 68, if small then 13 else 9, from - x - 78, nil, LEFT, { Name = "Title" })
@@ -537,6 +662,18 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 	if item.coins then return { pile(PILE[item.key] or 1), short(ctx.coinsOf(item)), "Coins" } end
 ]=], [=[
 	if item.coins then return { if M.A then { icon(IconArt.For(item.key, "coins")) } else pile(PILE[item.key] or 1), short(ctx.coinsOf(item)), "Coins" } end
+]=] },
+	{ function() return S.UI.IconMenus.ShopPages end, [=[
+		M.Icon(face, perk[1], 220, y, 54, { Name = "Perk" .. i })
+]=], [=[
+		M.Icon(face, IconArt.Small(perk[1]), 220, y, 54, { Name = "Perk" .. i })
+]=] },
+	{ function() return S.UI.IconMenus.ShopPages end, [=[
+	if b then add(1, "star_blue", if mins % 60 == 0 then mins // 60 .. (if mins == 60 then " hour" else " hours") else mins .. " min", times(b.effects.gains) .. " EXP") end
+	if (p.RushHours or 0) > 0 and p.Rush.gains > 1 then add(1, "flame", pct(p.Rush.gains), p.RushHours .. " hours") end
+]=], [=[
+	if b then add(1, IconArt.For("pack:exp", "star_blue"), if mins % 60 == 0 then mins // 60 .. (if mins == 60 then " hour" else " hours") else mins .. " min", times(b.effects.gains) .. " EXP") end
+	if (p.RushHours or 0) > 0 and p.Rush.gains > 1 then add(1, IconArt.For("pack:rush", "flame"), pct(p.Rush.gains), p.RushHours .. " hours") end
 ]=] },
 	{ function() return S.UI.IconMenus.ShopPages end, [=[
 local PART = { AutoLift = { "Auto Rep", "dumbbell" }, DoubleGains = { "2x EXP", "star_blue" }, VIP = { "VIP", "crown" }, DoubleCoins = { "2x Coins", "coins" } }

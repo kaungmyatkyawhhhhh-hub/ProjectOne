@@ -1,5 +1,6 @@
 -- IconMenus.Daily: the login gifts and today's tasks. DailyClient keeps every rule; a button here sends what the old button sent.
 local M = require(script.Parent)
+local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconArt)
 local C = M.Color
 local LEFT = Enum.TextXAlignment.Left
 local Daily = {}
@@ -139,7 +140,7 @@ function Daily.Start(ctx)
 		local week = ctx.week()
 		if week then
 			local face = M.Card(stage, "Week", 598, 268, 230, 46, M.Of("Week"), nil, nil, { at = false, calm = week.done })
-			M.Icon(face, "trophy", 6, 2, 40)
+			M.Icon(face, IconArt.Small("trophy"), 6, 2, 40)
 			M.Text(face, if week.done then "Week goal: done!" else week.text, 17, 50, if week.done then 15 else 7, 162, nil, LEFT)
 			if not week.done then
 				local _, set = M.Bar(face, false, 50, 29, 168, 10)

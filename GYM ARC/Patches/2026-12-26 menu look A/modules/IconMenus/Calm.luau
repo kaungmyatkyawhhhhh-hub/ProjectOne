@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local Shared = script.Parent.Parent.Parent
 local GlowUI = require(Shared.Config.GlowUI)
+local IconArt = require(Shared.Config.IconArt)
 local player = Players.LocalPlayer
 local Calm = {}
 local on = GlowUI.On("IconCalm") and GlowUI.On("IconWalk") and GlowUI.On("IconSkin")
@@ -128,7 +129,7 @@ end
 local BW, BH, ROW_W, ROW_H = 54, 44, 176, 32
 local boost = Glow.New("TextButton", { Name = "Boosts", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(BW, BH), Visible = false }, gui)
 M.Tile(Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1) }, boost), M.Of("Boost"), BW, BH, { k = 0.62, bare = true })
-M.Icon(boost, "bolt", 3, 1, 27)
+M.Icon(boost, IconArt.Small("bolt"), 3, 1, 27)
 local count = M.Text(boost, "", 19, 28, 5, 21, M.Color.Coin, nil, { Name = "Count" })
 M.Text(boost, "Boosts", 12, 0, 28, BW, nil, nil, { Name = "Word" })
 Glow.Press(boost)

@@ -108,7 +108,7 @@ local function vip(parent: Instance, api, entry, owned: boolean)
 	M.Icon(face, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 })
 	for i, perk in ipairs({ { "coins", pct(FX.VIPCoins) }, { "star_blue", pct(FX.VIPGains) }, { "barbell", "VIP Gym" } }) do
 		local y = 8 + (i - 1) * 66
-		M.Icon(face, perk[1], 220, y, 54, { Name = "Perk" .. i })
+		M.Icon(face, IconArt.Small(perk[1]), 220, y, 54, { Name = "Perk" .. i })
 		M.Text(face, perk[2], if i == 3 then 19 else 24, 196, y + 38, 102, LINE, nil, { Name = "PerkWord" .. i })
 	end
 	if owned then ownedWord(face, 14, 258, 278, 32) return end
@@ -208,8 +208,8 @@ local function inside(key: string, ctx)
 	add(p.Shakes, "shaker", "x" .. (p.Shakes or 0), "Shakes")
 	local b = p.BoostItem and Boosts.ById[p.BoostItem]
 	local mins = if b then math.floor(b.seconds / 60 * (p.BoostItems or 1) + 0.5) else 0
-	if b then add(1, "star_blue", if mins % 60 == 0 then mins // 60 .. (if mins == 60 then " hour" else " hours") else mins .. " min", times(b.effects.gains) .. " EXP") end
-	if (p.RushHours or 0) > 0 and p.Rush.gains > 1 then add(1, "flame", pct(p.Rush.gains), p.RushHours .. " hours") end
+	if b then add(1, IconArt.For("pack:exp", "star_blue"), if mins % 60 == 0 then mins // 60 .. (if mins == 60 then " hour" else " hours") else mins .. " min", times(b.effects.gains) .. " EXP") end
+	if (p.RushHours or 0) > 0 and p.Rush.gains > 1 then add(1, IconArt.For("pack:rush", "flame"), pct(p.Rush.gains), p.RushHours .. " hours") end
 	return out
 end
 local function slab(body: Instance, api, entry, w: number)

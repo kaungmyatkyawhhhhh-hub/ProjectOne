@@ -142,7 +142,7 @@ function Limited.Start(ctx)
 			local y = (i - 1) * (h + gap)
 			local s = if #list > 5 then 27 else 44
 			local face = M.Card(page.perks, "Perk" .. i, 0, y, 186, h, M.Of("Row"), false, nil, { at = { 28, h / 2 }, calm = false })
-			M.Icon(face, perk[1], if #list > 5 then 9 else 7, (h - s) / 2, s)
+			M.Icon(face, IconArt.Small(perk[1]), if #list > 5 then 9 else 7, (h - s) / 2, s)
 			if #list > 5 then
 				M.Text(face, perk[4], 17, 42, h / 2 - 8.5, 140, C.Coin, LEFT, { Name = "Word" })
 			else

@@ -7,8 +7,8 @@ One switch: `Config.GlowUI.Switch.IconLookA` (Studio: Workspace attribute `TestI
 What makes it A: flat blue-grey cards, Oswald Bold in capitals, one gold bar with the word alone, gold only for bar + chosen card + best thing, green = go, red = close, blue-grey progress bars, no wheel, noise or glow. Phones: flat windows, no tilt.
 
 ## Put it in
-1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (90 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried).
-2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (95, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
+1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (103 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried).
+2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (108, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
 3. Ids into `ids.json`, `python put_ids.py ids.json`, run `ids.luau`.
 4. `TestIconLookA` = true, Play, run `look_check.luau` on the client. It must FAIL without the look and PASS with it.
 5. Picture every window (list below) on phone and PC size, fresh viewer, GymArcCheck FULL, then set `IconLookA = true`, save as its own version. Remove Test attributes.
@@ -20,7 +20,8 @@ What makes it A: flat blue-grey cards, Oswald Bold in capitals, one gold bar wit
 | Switch on, all text / overlap / tap checks | pass, also on top of three-fixes |
 | Pieces drawn on phone windows (50 screens) | 9,554 -> 6,253, a third less |
 | Changed base script | nothing written |
-| Every thing its picture | 95 listed, 95 files, none empty |
+| Every thing its picture | 108 listed, 108 files, none empty |
+| Old pictures (packs, Config/UI, HudIcons, Boosts, small stat icons) | swapped by one table, `IconArt.Old2New`; `look_check.luau` names any that is left |
 
 Not measured: script time and real draw calls (Studio).
 
@@ -46,12 +47,12 @@ Not measured: script time and real draw calls (Studio).
 The empty D rows are older windows: `IconMenus/Dress` paints them, and the offline test cannot open them.
 
 ## Open
-- Fresh eyes on the pictures: no person, skin, brand or bad word in any. Doubt: small tubs and bottles can look like medicine. Titan, Mix and BCAA were changed for that (gold shaker, wide tub, clear bottle) and AFTER the last look, so show these three once more before the upload. Creatine, Pump and Pre-workout have the same labels as the tubs already in the game.
+- Fresh eyes 26 Dec on all 108: no person, skin, blood, brand logo. Fixed after it: gift ribbons, shop bag, crew, stamina drink, wipes, x3 and x10 genes, the green jug now says AUTO MIX (green MONSTER looked like the real energy drink).
 - A fresh viewer gave the drawn windows 6.5 of 10: clear and consistent, but a bit grey and flat next to the top simulators. Fixed since: gold, bars, North Star title, look-alike tubs, Codes.
-- Titan, Monster and Beast are now real gym products in the menus, but the thing in the hand is still the old gadget model.
-- North Star's three product pictures are the older dark squares.
+- In the hand, not changed (list for later): Titan (gold lantern), Beast (horned globe), Monster (reactor) do not match their pictures; Shake (black lid) only partly.
+- North Star's three product pictures are the older dark squares (the sale ends 27 Dec 14:30).
 - Aura cards use the pictures already in the game; they change with the "only light" auras (waits for the owner).
 - Names an outside eye noticed, not changed: "Monster Mix" (energy drink), boss "Sam Sulky" (a real bodybuilder's name is close).
 - Own live character: comes from the player, no body is baked into anything.
 
-No new 3D shape: all pictures are renders of models we already have, so no model gate.
+The new shaker, jug, tub, meal box, gift, bag and pins exist only as PICTURES. Before one becomes a thing in the game it goes through the 3D skill and model_gate.py.
