@@ -41,7 +41,7 @@ It plays in a save store and leaderboards of its own, never in `CityLegends_v1`;
 ## Results on 26 Dec
 | Run | Time | Result |
 |---|---|---|
-| FULL, nothing planted | @@FT@@ (limit 12 min) | @@FR@@ |
+| FULL, nothing planted | 8 min 18 s (limit 12 min) | **31 of 31 PASS** |
 | FULL, five planted faults | 8 min 33 s | **5 of 5 caught**, each in its own row with the right words |
 | SHORT, nothing planted | 2 min 6 s (limit 3 min) | **12 of 12 PASS** |
 | SHORT, six planted faults | 2 min 21 s | **6 of 6 caught**, each in its own row with the right words |
