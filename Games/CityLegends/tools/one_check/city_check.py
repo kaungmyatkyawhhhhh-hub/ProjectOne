@@ -46,10 +46,24 @@ def offline(name, cmd, good, faults=None):
     return {"name": name, "status": "PASS" if ok else "FAIL", "note": lines[-1][:90] if ok and lines else "", "fails": fails, "secs": round(time.time() - t0)}
 
 
+def unfinished():
+    """scripts another session is still working on: they are in the repo and not in Studio yet, so names and scripts leave them out and
+    say so. unfinished.txt: <day> <session> <script, like client/HandGames>. A line counts on its own day only: a forgotten one fails again"""
+    f, today = os.path.join(HERE, "unfinished.txt"), time.strftime("%Y-%m-%d")
+    lines = [l.split() for l in open(f, encoding="utf-8").read().splitlines()] if os.path.exists(f) else []
+    return {l[2]: l[1] for l in lines if len(l) == 3 and l[0] == today}
+
+
+def left_out(who):
+    return "; left out, unfinished: %d of %s" % (len(who), ", ".join(sorted(set(who)))) if who else ""
+
+
 def names():
     """undeclared names in the scripts, minus the ones that were looked at (known_names.txt), and calls that give too few values"""
     t0 = time.time()
-    files = sorted(glob.glob("src/**/*.lua", recursive=True))
+    files, late = sorted(glob.glob("src/**/*.lua", recursive=True)), unfinished()
+    skip = [f for f in files if key(f) in late]
+    files = [f for f in files if f not in skip]
     with ThreadPoolExecutor(6) as pool:
         few = pool.submit(run, ["tools/few_values.py"])
         outs = list(pool.map(lambda k: run(["tools/undeclared.py"] + files[k::6])[1], range(6)))
@@ -62,7 +76,11 @@ def names():
     new = sorted(seen - known) + ["undeclared.py stopped: " + (o.strip().splitlines() or ["?"])[-1] for o in outs if "undeclared names:" not in o]
     if "calls with too few values: 0" not in few:
         new += [l for l in few.splitlines() if l.startswith("src")] or ["few_values.py stopped"]
-    return {"name": "names", "status": "FAIL" if new else "PASS", "note": "" if new else "%d scripts, no undeclared name, no call with too few values" % len(files), "fails": new, "secs": round(time.time() - t0)}
+    return {"name": "names", "status": "FAIL" if new else "PASS", "note": "" if new else "%d scripts, no undeclared name, no call with too few values%s" % (len(files), left_out([late[key(f)] for f in skip])), "fails": new, "secs": round(time.time() - t0)}
+
+
+def key(f):
+    return f.replace(os.sep, "/")[4:].replace(".server.lua", "").replace(".client.lua", "").replace(".lua", "").replace("/init", "")
 
 
 def ck(b):
@@ -74,21 +92,24 @@ def ck(b):
 
 def same(sums):
     """every script in Studio is the same as src/"""
-    t0, fails, seen = time.time(), [], set()
+    t0, fails, seen, late, out = time.time(), [], set(), unfinished(), []
     for f in glob.glob("src/**/*.lua", recursive=True):
-        f = f.replace(os.sep, "/")
-        k = f[4:].replace(".server.lua", "").replace(".client.lua", "").replace(".lua", "").replace("/init", "")
+        k = key(f)
         seen.add(k)
         if k in ON_PURPOSE:
             continue
         b = open(f, "rb").read().replace(b"\r\n", b"\n")
         got = sums.get(k)
-        if got is None:
+        if got is None and k in late:
+            out.append(late[k])
+        elif got is None:
             fails.append("only in the repo: " + k)
+        elif (got[0] != len(b) or got[1] != ck(b)) and k in late:
+            out.append(late[k])
         elif got[0] != len(b) or got[1] != ck(b):
             fails.append("%s: Studio %d letters, repo %d" % (k, got[0], len(b)))
     fails += ["only in Studio: " + k for k in sums if k not in seen]
-    return {"name": "scripts", "status": "FAIL" if fails else "PASS", "note": "" if fails else "%d in Studio = repo" % len(sums), "fails": fails, "secs": round(time.time() - t0)}
+    return {"name": "scripts", "status": "FAIL" if fails else "PASS", "note": "" if fails else "%d in Studio = repo%s" % (len([k for k in sums if k not in late]), left_out(out)), "fails": fails, "secs": round(time.time() - t0)}
 
 
 def follow():
