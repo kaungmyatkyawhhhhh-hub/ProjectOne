@@ -23,6 +23,9 @@ text = open(os.path.join(SRC, "LivingMap.lua"), encoding="utf-8").read()
 full, n = re.subn(r'\b(crowBody|crowWing|leaf) = "(?:rbxassetid://)?\d*"', lambda m: m[1] + ' = "1"', text)
 assert n == 3, "MESH looks different now"
 open(os.path.join(mods, "LivingMapFull.lua"), "w", encoding="utf-8").write(luau.convert(full, "LivingMap")[0])
+# ... and once without any: what needs them must stay off
+bare = full.replace('crowBody = "1"', 'crowBody = ""').replace('crowWing = "1"', 'crowWing = ""').replace('leaf = "1"', 'leaf = ""')
+open(os.path.join(mods, "LivingMap.lua"), "w", encoding="utf-8").write(luau.convert(bare, "LivingMap")[0])
 
 # how long the recordings are and where in them the sound is; how big the mesh files are
 heard = json.load(open(os.path.join(ROOT, "tools", "sound", "measured.json"), encoding="utf-8"))
