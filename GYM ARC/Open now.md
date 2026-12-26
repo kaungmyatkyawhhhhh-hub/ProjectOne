@@ -18,6 +18,8 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 16:20 PC clo
 0e. **Auras: only light** (owner, 26 Dec: "Yes, only light" to the picture): no solid objects, no light on the floor; gym-arc-older-look builds it with look A, own switch. North Star buyers keep the dragon and star as a show / hide choice.
 0f. Old Body Alter skins can't be taken off (the owner is gold under Gingerbread): first on gym-arc-three-fixes' list.
 0g. **Muscles: October-November body** (owner, 26 Dec: "A looks the best, it just takes lots of triangles and core looks weak"): gym-arc-october-body rebuilds it, 24,100 -> under 12,000 triangles, strong core, one picture first; uploads need the owner's yes; later version. No body swaps before that.
+0h. **NPCs walk badly** (owner, 26 Dec, live: "they always run into some stuff, walk in place, gets stuck"): gym-arc-three-fixes, part 5, same version as the bug fixes.
+0i. **Animations come after the muscles** (owner, 26 Dec: "after muscles, we should do animations"): lifts, walk, run, idle, poses, made on the October body once it's approved; not before, because arms and hands change. Silver's Gym is the owner's benchmark; one short clip first; uploads need the owner's yes.
 1. First look at the live game (errors, funnel).
 2. Better first view in the first minute: the child is small and upside down, so the smile looks like a frown, and the plates are the biggest thing. Then Ned's laugh and his defeat (plates and the card hide him). One picture for the owner first. Before the $1000 ads.
 3. Ads: $150 test, $50 a day, with new pictures on the page if the owner has said yes to some by then. Without ads too few new players come for a quick 50/50 answer.
