@@ -85,6 +85,7 @@ local playerCars = Instance.new("Folder")
 playerCars.Name = "PlayerCars"
 playerCars.Parent = workspace
 
+local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
 local cityStart = os.clock()
 CityBuilder.build()
 
@@ -98,6 +99,7 @@ task.delay(8, function()
 			SurfaceFix.run(root, { rounds = 8 })
 		end
 	end
+	RoomsNear.start() -- (26 Dec: insides of halls and suites wait on the server until somebody comes near)
 end)
 print(string.format("[CityLegends] city built in %.2fs", os.clock() - cityStart))
 
@@ -612,6 +614,7 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	spawning[player] = mine
 	OnFoot.removeCharacter(player) -- a car from the garage: straight in, off your feet
 	-- (streaming: the ground there reaches the player's game before the car does)
+	RoomsNear.ready(spawnCF.Position)
 	pcall(function()
 		player:RequestStreamAroundAsync(spawnCF.Position, 6)
 	end)
@@ -1092,6 +1095,7 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	end
 	lastTravel[player] = os.clock()
 	-- the ground there reaches the player's game first
+	RoomsNear.ready(cf.Position)
 	pcall(function()
 		player:RequestStreamAroundAsync(cf.Position, 8)
 	end)

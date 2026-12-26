@@ -38,6 +38,7 @@ local Customs = require(script.Parent:WaitForChild("Customs"))
 local Towers = require(script.Parent:WaitForChild("Towers"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
 local EntranceRamp = require(script.Parent:WaitForChild("EntranceRamp"))
+local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
 
 local Houses = {}
 
@@ -1228,6 +1229,7 @@ local function goPenthouse(player: Player): (boolean, string?)
 	if not char then
 		return false, "Get out of the car first: your home is up in the tower"
 	end
+	RoomsNear.ready(home.Position)
 	pcall(function()
 		player:RequestStreamAroundAsync(home.Position, 6)
 	end)

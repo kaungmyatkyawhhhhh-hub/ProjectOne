@@ -39,6 +39,11 @@ PYL = [-23.6, 1.8, 28.9, 57.]
 NX1 = (8.1, 2.2, 16.9, 12.2)                     # red T: middle, width; EMPO: middle, width
 NAME1, NAME2 = ('TEMPO', 'ELECTRONICS'), ('MODA', '')   # made-up names from TheCentral.luau
 
+# round 2: light on the bank's wall along the path, photo / round 1 (linear, percent, one number per LSTEP studs from s = -1.2), measured between
+# the strips on the plane of the wall; the places a strip or fin hides are filled in from both sides. This is the halo beside each strip.
+LSTEP = .5
+LIGHT = {}
+
 def P(s, o=0.):
     """plan point at path length s, pushed out by o"""
     if s <= A0: return (-s, YC - o)
@@ -59,7 +64,7 @@ def paint(ver):
             im = Image.open(f'{GAME}/build/materials/{slug}/roblox/{slug}_color.jpg').convert('RGB').resize((512, 512), 1)
             a = lin(np.asarray(im)); lib[slug] = a / a.mean((0, 1))
         return lib[slug]
-    F = lambda px, b=True: ImageFont.truetype('C:/Windows/Fonts/' + ('arialbd.ttf' if b else 'arial.ttf'), max(6, int(px)))
+    F = lambda px, b=True: ImageFont.truetype('C:/Windows/Fonts/' + (b if isinstance(b, str) else 'arialbd.ttf' if b else 'arial.ttf'), max(6, int(px)))
 
     class C:                # a canvas in studs: x to the right as seen from outside, z up; N = the colour seen at night (linear), H = height
         def __init__(c, x0, x1, z0, z1, k):
@@ -97,7 +102,7 @@ def paint(ver):
             z = z0
             while z < z1 - .02:
                 c.fill(x0, x1, z, min(z + step * .5, z1), light, h); c.fill(x0, x1, min(z + step * .5, z1), min(z + step, z1), dark, 0.); z += step
-        def text(c, x, z, h, s, col, bold=True, glow=None, anchor='mm', fit=None, blur=0.):   # h = cap height in studs, x z = centre
+        def text(c, x, z, h, s, col, bold=True, glow=None, anchor='mm', fit=None, blur=0.):   # h = cap height in studs, x z = centre; col None = only the glow
             S = 4; px = h * c.k * S / .716; f = F(px, bold); b = f.getbbox(s, anchor='ls'); w = b[2] - b[0]
             pad = int(px * .8); im = Image.new('L', (w + 2 * pad, int(px * .716) + 2 * pad)); ImageDraw.Draw(im).text((pad - b[0], im.height - pad), s, 255, f, anchor='ls')
             if fit: im = im.resize((max(1, int(im.width * fit * c.k * S / w)), im.height))
@@ -105,14 +110,16 @@ def paint(ver):
         def stamp(c, im, x, z, col, glow=None):
             px, py = round((x - c.x0) * c.k - im.width / 2), round((c.z1 - z) * c.k - im.height / 2)
             M = Image.new('L', (c.w, c.h)); M.paste(im, (px, py)); a = np.asarray(M, float)[..., None] / 255
-            if glow: g = np.asarray(M.filter(ImageFilter.GaussianBlur(glow[1] * c.k)), float)[..., None] / 255; c.N += g * lin(glow[0]) * glow[2]
-            c.N = c.N * (1 - a) + lin(col) * a
+            for q in ([] if not glow else glow if isinstance(glow, list) else [glow]): g = np.asarray(M.filter(ImageFilter.GaussianBlur(q[1] * c.k)), float)[..., None] / 255; c.N += g * lin(q[0]) * q[2]
+            if col is not None: c.N = c.N * (1 - a) + lin(col) * a
         def disc(c, x, z, r, col, glow=None):
             n = int(r * c.k * 2 * 4) + 8; im = Image.new('L', (n, n)); ImageDraw.Draw(im).ellipse((4, 4, n - 5, n - 5), fill=255); c.stamp(im.resize((n // 4, n // 4), 1), x, z, col, glow)
     logo = Image.open(f'{GAME}/imports/textures/cbbank/cbbank_logo_white.png').getchannel('A')
     WARM = np.array([1., .53, .085]); STRIP = (255, 242, 158)
     flat = ver == 'b'
 
+    def relight(c, key, z0, z1):            # the measured light curve, laid over a painted wall
+        if key in LIGHT: l = LIGHT[key]; q = l[0] + LSTEP * np.arange(len(l[1])); c.N[c.box(c.x0, c.x1, z0, z1)] *= np.interp(-c.X, q, np.array(l[1]) / 100.)[None, :, None]
     def wall(s0, s1, up, lo, k):            # one length of the bank's wall, seen from outside: x = -s
         c = C(-s1, -s0, 0., Z['top'], k); X = lambda l: [-v for v in l]
         # --- top floor: satin panels lit by the strips
@@ -122,6 +129,7 @@ def paint(ver):
         c.vglow(X(up), Z['up0'], Z['up1'], WARM, (.54, 1.5) if flat else (.56, 1.6), (.13, 3.4) if flat else (.16, 3.4), X(SEAM))
         for v in up:
             if 40 < v < 50: d = np.clip((c.X + v) / 4., 0, 1); c.N[b] *= np.where((c.X > -v) & (c.X < -v + 4.), .22 + .78 * d ** 2, 1)[None, :, None]
+        if not flat: relight(c, 'fup' if s0 > 60 else 'up', Z['up0'], Z['up1'])
         for j in SEAM:
             if s0 + .1 < j < s1: c.mul(-j - .32, -j + .32, Z['up0'], Z['up1'], .84); c.fill(-j - .07, -j + .07, Z['up0'], Z['up1'], (40, 32, 26), -.4, .8)
         c.shade(-s1, -s0, Z['up1'] - 1., Z['up1'], 1., .62); c.fill(-s1, -s0, Z['up1'], Z['top'], (34, 28, 27), .5); c.tex(-s1, -s0, Z['up1'], Z['top'], 'steel_painted', 6, .5)
@@ -141,6 +149,7 @@ def paint(ver):
         c.fill(-s1, -s0, z0, z0 + .45, (74, 63, 55), .3)
         if s0 < 5: c.slats(-4.1, 1.4, z1 - .2, Z['mid1'], .36, (72, 66, 66), (38, 34, 38))
         c.vglow(X(lo), z0, z1, WARM, (.34, .5) if flat else (.2, .5), (.03, 1.9) if flat else (.018, 1.9)); c.vglow(X(lo), z1, Z['mid1'], WARM, (.36, 1.9), (.13, 3.))
+        if not flat: relight(c, 'fmid' if s0 > 60 else 'mid', z0, z1); relight(c, 'fmid' if s0 > 60 else 'val', z1, Z['mid1'])
         # --- band above the canopy
         c.grad(-s1, -s0, Z['can1'] - .9, Z['led0'], (90, 84, 82), (80, 75, 80)); c.N[c.box(-s1, -s0, 12.4, Z['led0'])] *= (.46 + .7 * np.clip((-x - 2) / 26, 0, 1))[None, :, None]
         c.tex(-s1, -s0, 12.4, Z['led0'], 'concrete_bare', 14, .5, .1)

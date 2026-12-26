@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Doors = require(script.Parent:WaitForChild("Doors")) -- (2026-11-08) scissor doors open for getting in and out
+local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
 
 local OnFoot = {}
 
@@ -63,6 +64,7 @@ end
 local function standUp(player: Player, at: CFrame?)
 	if at then
 		-- (streaming: the floor there reaches the player's game first)
+		RoomsNear.ready(at.Position)
 		pcall(function()
 			player:RequestStreamAroundAsync(at.Position, 5)
 		end)

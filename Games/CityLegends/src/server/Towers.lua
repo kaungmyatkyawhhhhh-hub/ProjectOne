@@ -41,6 +41,7 @@ local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Customs = require(script.Parent:WaitForChild("Customs"))
 local EntranceRamp = require(script.Parent:WaitForChild("EntranceRamp"))
+local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
 
 local Towers = {}
 
@@ -1131,6 +1132,7 @@ function Towers.travel(player: Player, id: string, level: string)
 	-- it into the empty tower; the client stays faded out until "arrived"
 	riding[player] = true
 	task.delay(0.35, function()
+		RoomsNear.ready(stop.Position)
 		pcall(function()
 			player:RequestStreamAroundAsync(stop.Position, 5)
 		end)

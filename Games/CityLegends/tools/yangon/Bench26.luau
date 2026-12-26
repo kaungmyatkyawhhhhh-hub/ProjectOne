@@ -14,7 +14,7 @@
 	F.undo()                             this Studio session only
 ]]
 local F = { old = {}, new = {}, empty = {} }
-F.ARM, F.BOLTS = 0, 0 -- (asset ids: filled in after the upload)
+F.ARM, F.BOLTS = 76098987230176, 134869969415960 -- (asset ids)
 -- imports/sync/bench26/bench26.json: middles in the frame of the bench's bounding box
 F.ARM_X, F.ARM_MID, F.ARM_SIZE = { -3.45615, 3.46851 }, Vector3.new(0, 0, -0.1105), Vector3.new(0.1993, 4.9874, 3.2432)
 F.BOLT_MID, F.BOLT_SIZE = Vector3.new(-0.0742, 0.7202, -0.0913), Vector3.new(6.8135, 2.5714, 2.6857)
