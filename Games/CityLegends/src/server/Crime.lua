@@ -436,6 +436,7 @@ local function buildAtms()
 		-- (26 Dec) quiet: three taps, all of the money and no star. A miss or a gun: the alarm, a star, and a part of the
 		-- money is gone. One at a time
 		local closed, loud, left, lastShot = false, false, RD.AtmShots, 0
+		local user: Player? = nil -- at its lock now
 		local function noise(who: Player)
 			if loud then
 				return
@@ -456,6 +457,9 @@ local function buildAtms()
 			end
 			closed = true
 			prompt.Enabled = false
+			if user then
+				Rob.letgo(user) -- (somebody shot it open under his hands)
+			end
 			light(false)
 			workspace:SetAttribute("Rob_" .. a.id, workspace:GetServerTimeNow() + CD.Atm.Closed)
 			local worth = math.random(CD.Atm.Min, CD.Atm.Max) * (if loud and Rob.on("Locks") then RD.LoudPay else 1)
@@ -490,6 +494,7 @@ local function buildAtms()
 				broken(who)
 				return
 			end
+			user = who
 			prompt.Enabled = not Rob.openLock(who, {
 				kind = "atm",
 				at = box.Position,
@@ -497,9 +502,11 @@ local function buildAtms()
 					noise(who)
 				end,
 				done = function()
+					user = nil
 					broken(who)
 				end,
 				letgo = function()
+					user = nil
 					prompt.Enabled = not closed
 				end,
 			})
@@ -524,7 +531,6 @@ local function buildAtms()
 				noise(who)
 				left -= power
 				if left <= 0 then
-					Rob.letgo(who)
 					broken(who)
 				end
 				return math.max(0, left), RD.AtmShots

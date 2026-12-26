@@ -22,13 +22,17 @@
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local Flex = require(Shared:WaitForChild("Flex"))
+local RD = require(Shared:WaitForChild("RobData"))
 local Garden = require(script.Parent:WaitForChild("Garden"))
+local Rob = require(script.Parent:WaitForChild("Rob"))
+local Guns = require(script.Parent:WaitForChild("Guns"))
 
 local L = Config.Luxe
 local S = L.Showcase
@@ -612,6 +616,7 @@ end
 ---------------------------------------------------------------------
 local function setWhole(c: Case)
 	c.state = "whole"
+	c.glass:SetAttribute("Shot", nil)
 	c.glass.Transparency = if c.showpiece then 0.75 else 0.82
 	c.glass.CanCollide = true
 	c.contents.Parent = c.model
@@ -630,9 +635,150 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 			Luxe.fire(who, { kind = "openVip" })
 		end)
 	end
+	-- (26 Dec) quiet: two taps a case, its stones go straight into the bag and nobody hears it; every case makes the next
+	-- one harder. A miss or a shot at the glass: the alarm, stars, and the shutter comes down
+	local locks = Rob.on("Locks")
+	local loud = false
+	local emptied: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(p)
+		emptied[p] = nil
+	end)
+	local function noise(who: Player, showpiece: boolean)
+		local stars = if showpiece then S.ShowpieceStars else S.Stars
+		Police.setWanted(who, math.max(Police.getWanted(who), stars), "gems")
+		if loud then
+			return
+		end
+		loud = true
+		Police.robbed("gems", who)
+		alarmUntil = os.clock() + 60
+		if alarm and not alarm.IsPlaying then
+			alarm:Play()
+		end
+		Luxe.fireAll({ kind = if showpiece then "heartRobbery" else "gemsRobbery", by = who.DisplayName })
+		Rob.startShutter("gems", RD.Shutter.gems.loud)
+		for _, p in Players:GetPlayers() do
+			local root = Rob.rootOf(p)
+			if root and Rob.inside("gems", root.Position) then
+				Rob.loud(p)
+			end
+		end
+	end
+	local function miss(who: Player, showpiece: boolean)
+		if loud then
+			Rob.moveShutter("gems", -RD.Shutter.gems.miss)
+		end
+		noise(who, showpiece)
+	end
+	local function closes()
+		if not workspace:GetAttribute("Rob_gems") then
+			workspace:SetAttribute("Rob_gems", workspace:GetServerTimeNow() + S.RestockSeconds)
+		end
+	end
+	local function broken(c: Case)
+		closes()
+		c.state = "smashed"
+		c.smashedAt = os.clock()
+		c.glass.Transparency = 1
+		c.glass.CanCollide = false
+		c.smash.Enabled = false
+		c.shards:Emit(if c.showpiece then 60 else 40)
+		c.grab.Enabled = true
+	end
+	-- the stones into the bag (false: it is full)
+	local function take(c: Case, who: Player): boolean
+		local carried = (who:GetAttribute("Loot") :: number?) or 0
+		if carried >= S.MaxLoot then
+			Luxe.fire(who, { kind = "full" })
+			return false
+		end
+		c.state = "empty"
+		c.smashedAt = os.clock()
+		c.smash.Enabled, c.grab.Enabled = false, false
+		c.contents.Parent = nil
+		local amount = if c.showpiece then S.ShowpieceLoot else math.random(S.CaseMin, S.CaseMax)
+		local total, added = Rob.addLoot(who, Luxe.levelBoost(who, amount), S.MaxLoot, loud or not locks)
+		emptied[who] = (emptied[who] or 0) + 1
+		Luxe.fire(who, { kind = "grab", amount = added, total = total, what = if c.showpiece then "THE LEGENDS HEART" else "STONES GRABBED" })
+		return true
+	end
+	if Rob.on("Shutter") then
+		-- (the doorway of the Gems Mart: 10 wide, 17 high, measured in the place on 26 Dec)
+		local frame = WestLayout.site("gems")
+		local sd = WestLayout.siteData("gems")
+		if frame and sd and sd.hw then
+			Rob.addShutter("gems", {
+				cf = frame * CFrame.new(0, 12, sd.hd / 2 - 40),
+				size = Vector3.new(sd.hw, 30, sd.hd),
+				out = frame * CFrame.new(sd.doorX, 4.2, -49),
+				doorCF = frame * CFrame.new(sd.doorX + 0.25, 9.4, -39),
+				doorSize = Vector3.new(10.8, 18, 0.5),
+				onShut = function()
+					loud = false
+				end,
+			})
+		end
+	end
 	for _, c in cases do
+		local function whole(): boolean
+			return c.state == "whole"
+		end
+		Guns.target(c.glass, {
+			at = function()
+				return if whole() then c.glass.Position else nil
+			end,
+			radius = math.max(c.glass.Size.X, c.glass.Size.Z) / 2,
+			model = c.model,
+			may = function(who: Player): boolean
+				return not who:GetAttribute("Officer")
+			end,
+			hit = function(who: Player, power: number): (number, number)
+				if not whole() or not Police.mayRob(who) then
+					return 0, RD.CaseShots
+				end
+				local shot = ((c.glass:GetAttribute("Shot") :: number?) or 0) + power
+				c.glass:SetAttribute("Shot", shot)
+				noise(who, c.showpiece)
+				if shot >= RD.CaseShots then
+					broken(c)
+				end
+				return math.max(0, RD.CaseShots - shot), RD.CaseShots
+			end,
+		})
+		c.glass:SetAttribute("GunTarget", "case")
+		c.glass:AddTag("GunTarget")
+		if locks then
+			c.smash.HoldDuration = 0
+			c.smash.ActionText = "Open the case"
+		end
 		c.smash.Triggered:Connect(function(who: Player)
 			if c.state ~= "whole" or not Police.mayRob(who) then
+				return
+			end
+			if locks then
+				if ((who:GetAttribute("Loot") :: number?) or 0) >= S.MaxLoot then
+					Luxe.fire(who, { kind = "full" })
+					return
+				end
+				local function back()
+					c.smash.Enabled = whole()
+				end
+				c.smash.Enabled = not Rob.openLock(who, {
+					kind = if c.showpiece then "dome" else "case",
+					at = c.glass.Position,
+					narrow = math.max(RD.Narrowest, RD.Narrower ^ (emptied[who] or 0)),
+					miss = function()
+						miss(who, c.showpiece)
+					end,
+					done = function()
+						if whole() then
+							closes()
+							take(c, who)
+						end
+						back()
+					end,
+					letgo = back,
+				})
 				return
 			end
 			if not workspace:GetAttribute("Rob_gems") then
@@ -662,19 +808,11 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 			if c.state ~= "smashed" or not Police.mayRob(who) then
 				return
 			end
-			local carried = (who:GetAttribute("Loot") :: number?) or 0
-			if carried >= S.MaxLoot then
-				Luxe.fire(who, { kind = "full" })
+			if not take(c, who) then
 				return
 			end
-			c.state = "empty"
-			c.grab.Enabled = false
-			c.contents.Parent = nil
-			local amount = if c.showpiece then S.ShowpieceLoot else math.random(S.CaseMin, S.CaseMax)
-			local total, added = Luxe.addLoot(who, Luxe.levelBoost(who, amount), S.MaxLoot)
 			local stars = if c.showpiece then S.ShowpieceStars else S.Stars
 			Police.setWanted(who, math.max(Police.getWanted(who), stars), "gems")
-			Luxe.fire(who, { kind = "grab", amount = added, total = total, what = if c.showpiece then "THE LEGENDS HEART" else "STONES GRABBED" })
 		end)
 	end
 	-- restocking, the alarm and its lights
@@ -691,6 +829,8 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 			local reopens = workspace:GetAttribute("Rob_gems") :: number?
 			if reopens and workspace:GetServerTimeNow() > reopens then
 				workspace:SetAttribute("Rob_gems", nil)
+				loud = false
+				table.clear(emptied)
 			end
 			local ringing = now < alarmUntil
 			if alarm and not ringing and alarm.IsPlaying then

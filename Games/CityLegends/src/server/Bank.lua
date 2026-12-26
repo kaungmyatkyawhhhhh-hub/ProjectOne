@@ -20,6 +20,9 @@ local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local EntranceRamp = require(script.Parent:WaitForChild("EntranceRamp"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local RD = require(Shared:WaitForChild("RobData"))
+local Rob = require(script.Parent:WaitForChild("Rob"))
+local Guns = require(script.Parent:WaitForChild("Guns"))
 
 local B = Config.Bank
 local C = Config.City
@@ -36,7 +39,10 @@ local vault: {
 	openUntil: number,
 	lockedUntil: number,
 	hinge: CFrame?,
-} = { door = nil, prompt = nil, carts = {}, alarm = nil, alarmLights = {}, openUntil = 0, lockedUntil = 0, hinge = nil }
+	cams: { BasePart }, -- (the bank's cameras: server/Guns can shoot them)
+	shell: any, -- (what the shutter closes: server/Rob)
+	cracking: boolean,
+} = { door = nil, prompt = nil, carts = {}, alarm = nil, alarmLights = {}, openUntil = 0, lockedUntil = 0, hinge = nil, cams = {}, shell = nil, cracking = false }
 local dropoff: Vector3? = nil
 
 -- (2026-11-04 remodel: warm Riviera stone, cream trims, dark bronze; no neon anywhere)
@@ -672,7 +678,16 @@ function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: 
 		local y = FLOOR + H - 2
 		local cam = deco(model, Vector3.new(1.2, 1, 2.2), CFrame.lookAt(at(c[1], y, c[2]).Position, at(0, FLOOR + 4, (zFront + vz) / 2).Position), Color3.fromRGB(230, 230, 232), Enum.Material.SmoothPlastic)
 		deco(model, Vector3.new(0.5, 0.5, 0.2), cam.CFrame * CFrame.new(0, 0, -1.15), Color3.fromRGB(14, 14, 16), Enum.Material.Glass)
+		table.insert(vault.cams, cam)
 	end
+	-- (26 Dec, server/Rob) what the shutter closes, and where you stand when it caught you
+	vault.shell = {
+		cf = at(0, FLOOR + H / 2, 0),
+		size = Vector3.new(W, H + 6, D),
+		out = at(0, 3, zFront - 12),
+		doorCF = at(0, FLOOR + 3.1, zFront + 1), -- (the doorway: 15.5 wide, 6 high, measured in the place on 26 Dec)
+		doorSize = Vector3.new(16.5, 6.6, 0.5),
+	}
 
 	Bank.vaultParts(kit, model, at, {
 		FLOOR = FLOOR,
@@ -767,7 +782,7 @@ end
 ---------------------------------------------------------------------
 -- The drop-off: a lock-up garage at the far corner of the city
 ---------------------------------------------------------------------
-local function buildDropoff(parent: Instance)
+local function buildDropoff(parent: Instance, second: CFrame?)
 	local i, j = B.Dropoff[1], B.Dropoff[2]
 	local corner = CityLayout.intersectionPos(i, j)
 	-- on the sidewalk at the block's corner, inside the grid
@@ -775,13 +790,13 @@ local function buildDropoff(parent: Instance)
 	local pos = corner + inward * (C.RoadWidth / 2 + 14)
 	-- (in Monaco: a lot of its own at the far east end, Config.RivieraVenues.Sites.dropoff; the
 	-- marker's height is added below as the kerb's, so the floor height comes off it here)
-	local riv = WestLayout.rivieraSite("dropoff")
+	local riv = second or WestLayout.rivieraSite("dropoff")
 	if riv then
 		pos = riv.Position - Vector3.new(0, C.CurbHeight, 0)
 	end
 	dropoff = pos
 	local m = Instance.new("Model")
-	m.Name = "Dropoff"
+	m.Name = if second then "Dropoff2" else "Dropoff"
 	local ring = Instance.new("Part")
 	ring.Name = "Marker"
 	ring.Shape = Enum.PartType.Cylinder
@@ -836,8 +851,8 @@ end
 ---------------------------------------------------------------------
 -- The robbery
 ---------------------------------------------------------------------
-local function setVaultOpen(open: boolean)
-	workspace:SetAttribute("LiveBank", open) -- (the live map markers: Minimap)
+local function setVaultOpen(open: boolean, quiet: boolean?)
+	workspace:SetAttribute("LiveBank", open and not quiet) -- (the live map markers: Minimap)
 	local door = vault.door
 	local hinge = vault.hinge
 	if not (door and hinge) then
@@ -862,7 +877,7 @@ local function setVaultOpen(open: boolean)
 		cp:SetAttribute("Left", if open then B.GrabsPerCart else 0)
 	end
 	if vault.alarm then
-		if open then
+		if open and not quiet then
 			vault.alarm:Play()
 		else
 			vault.alarm:Stop()
@@ -872,8 +887,16 @@ end
 
 function Bank.init(ctx: any, Police: any)
 	local BankEvent: RemoteEvent = ctx.remote("RemoteEvent", "BankEvent")
-	buildDropoff(workspace:FindFirstChild("City") or workspace)
+	local city = workspace:FindFirstChild("City") or workspace
+	buildDropoff(city)
 	workspace:SetAttribute("Dropoff", dropoff)
+	-- (26 Dec) a second one downtown, by the river: from the bank and the ATMs there the first is three minutes away
+	local riverside = WestLayout.rivieraSite("dropoff2")
+	if riverside then
+		buildDropoff(city, riverside)
+		workspace:SetAttribute("Dropoff2", dropoff)
+		dropoff = workspace:GetAttribute("Dropoff") :: Vector3
+	end
 
 	local function setLoot(player: Player, amount: number)
 		player:SetAttribute("Loot", if amount > 0 then amount else nil)
@@ -890,8 +913,81 @@ function Bank.init(ctx: any, Police: any)
 		end
 	end)
 
+	-- (26 Dec) quiet: taps, no star, nobody hears of it, and more time before the shutter. The first miss or shot = loud
+	local S = RD.Shutter.bank
+	local loud, loudAt = false, 0
+	local locks = Rob.on("Locks")
+	local function noise(who: Player)
+		if loud then
+			return
+		end
+		loud, loudAt = true, os.clock()
+		workspace:SetAttribute("LiveBank", os.clock() < vault.openUntil)
+		Police.robbed("bank", who)
+		BankEvent:FireAllClients({ kind = "robbery", by = who.DisplayName })
+		if vault.alarm then
+			vault.alarm:Play()
+		end
+		local left = Rob.shutterLeft("bank")
+		if left then
+			Rob.moveShutter("bank", -left * (1 - S.loud / S.quiet))
+		end
+		for _, p in Players:GetPlayers() do
+			if p:GetAttribute("BankLoot") then
+				Rob.loud(p)
+			end
+		end
+	end
+	local function wanted(who: Player)
+		Police.setWanted(who, math.max(Police.getWanted(who), B.Stars), "bank")
+	end
+	local function miss(who: Player)
+		if loud then
+			Rob.moveShutter("bank", -S.miss)
+		end
+		noise(who)
+		wanted(who)
+	end
 	local prompt = vault.prompt
-	if prompt then
+	local function openVault(who: Player)
+		local now = os.clock()
+		if now < vault.lockedUntil then
+			return
+		end
+		vault.openUntil = now + B.OpenSeconds
+		vault.lockedUntil = now + B.OpenSeconds + B.CooldownSeconds
+		if prompt then
+			prompt.Enabled = false
+		end
+		setVaultOpen(true, not loud)
+		workspace:SetAttribute("Rob_bank", workspace:GetServerTimeNow() + B.OpenSeconds + B.CooldownSeconds)
+		Rob.startShutter("bank", if loud then S.loud else S.quiet)
+		if loud then
+			wanted(who)
+		end
+	end
+	if prompt and locks then
+		prompt.HoldDuration = 0
+		prompt.Triggered:Connect(function(who: Player)
+			if os.clock() < vault.lockedUntil or vault.cracking or not Police.mayRob(who) then
+				return
+			end
+			vault.cracking = Rob.openLock(who, {
+				kind = "vault",
+				at = (prompt.Parent :: BasePart).Position,
+				miss = function()
+					miss(who)
+				end,
+				done = function()
+					vault.cracking = false
+					openVault(who)
+				end,
+				letgo = function()
+					vault.cracking = false
+				end,
+			})
+		end)
+	elseif prompt then
 		prompt.Triggered:Connect(function(who: Player)
 			local now = os.clock()
 			if now < vault.lockedUntil or not Police.mayRob(who) then
@@ -908,31 +1004,104 @@ function Bank.init(ctx: any, Police: any)
 		end)
 	end
 	for _, cp in vault.carts do
-		cp.Triggered:Connect(function(who: Player)
+		-- one handful out of the cart; false: nothing more for him here
+		local function handful(who: Player): boolean
 			local left = (cp:GetAttribute("Left") :: number?) or 0
 			if left <= 0 or os.clock() > vault.openUntil or not Police.mayRob(who) then
-				return
+				return false
 			end
 			local carried = (who:GetAttribute("Loot") :: number?) or 0
 			if carried >= B.MaxLoot then
 				BankEvent:FireClient(who, { kind = "full" })
-				return
+				return false
 			end
 			local grab = math.random(B.GrabMin, B.GrabMax)
 			local profile = PlayerData.get(who)
 			local level = if profile then (profile :: any).Level or 1 else 1
 			grab = math.floor(grab * (1 + math.min(level, 50) * 0.02))
-			local total = math.min(B.MaxLoot, carried + grab)
-			setLoot(who, total)
+			local total = Rob.addLoot(who, grab, B.MaxLoot, loud or not locks)
 			who:SetAttribute("BankLoot", true) -- (the bank goal counts only the bank's money)
 			cp:SetAttribute("Left", left - 1)
 			if left - 1 <= 0 then
 				cp.Enabled = false
 			end
 			-- anyone grabbing is a robber too
-			Police.setWanted(who, math.max(Police.getWanted(who), B.Stars), "bank")
+			if loud or not locks then
+				wanted(who)
+			end
 			BankEvent:FireClient(who, { kind = "grab", amount = total - carried, total = total })
+			return left > 1 and total < B.MaxLoot
+		end
+		if locks then
+			cp.HoldDuration = 0
+		end
+		cp.Triggered:Connect(function(who: Player)
+			if not locks then
+				handful(who)
+				return
+			end
+			-- every good tap is a handful; it stays at the same speed as the cart gets empty
+			if not cp.Enabled or ((cp:GetAttribute("Left") :: number?) or 0) <= 0 or not Police.mayRob(who) then
+				return
+			end
+			local function back()
+				cp.Enabled = os.clock() < vault.openUntil and ((cp:GetAttribute("Left") :: number?) or 0) > 0
+			end
+			cp.Enabled = not Rob.openLock(who, {
+				kind = "cart",
+				at = (cp.Parent :: BasePart).Position,
+				good = function(): boolean
+					return handful(who)
+				end,
+				miss = function()
+					miss(who)
+				end,
+				done = back,
+				letgo = back,
+			})
 		end)
+	end
+
+	-- the shutter over the bank's door, and the cameras: each one shot gives a few seconds more
+	local shell = vault.shell
+	if shell then
+		Rob.addShutter("bank", {
+			cf = shell.cf,
+			size = shell.size,
+			out = shell.out,
+			doorCF = shell.doorCF,
+			doorSize = shell.doorSize,
+			onShut = function()
+				vault.openUntil = math.min(vault.openUntil, os.clock())
+				vault.lockedUntil = os.clock() + B.CooldownSeconds
+				workspace:SetAttribute("Rob_bank", workspace:GetServerTimeNow() + B.CooldownSeconds)
+			end,
+		})
+	end
+	for _, cam in vault.cams do
+		local function whole(): boolean
+			return not cam:GetAttribute("Shot") and Rob.shutterLeft("bank") ~= nil
+		end
+		Guns.target(cam, {
+			at = function()
+				return if whole() then cam.Position else nil
+			end,
+			radius = 2,
+			may = function(who: Player): boolean
+				return not who:GetAttribute("Officer")
+			end,
+			hit = function(who: Player): (number, number)
+				if whole() then
+					cam:SetAttribute("Shot", true)
+					miss(who)
+					Rob.moveShutter("bank", RD.CameraTime + (if loud then S.miss else 0))
+					Rob.tell(who, { kind = "camera", seconds = RD.CameraTime })
+				end
+				return 0, 1
+			end,
+		})
+		cam:SetAttribute("GunTarget", "camera")
+		cam:AddTag("GunTarget")
 	end
 
 	-- vault timers, the alarm lights and cashing in
@@ -945,12 +1114,22 @@ function Bank.init(ctx: any, Police: any)
 			if vault.openUntil > 0 and not open and vault.door and (vault.door :: any):GetAttribute("Open") then
 				(vault.door :: any):SetAttribute("Open", false)
 				setVaultOpen(false)
+				loud = false
+				for _, cam in vault.cams do
+					cam:SetAttribute("Shot", nil)
+				end
 			elseif open and vault.door and not (vault.door :: any):GetAttribute("Open") then
 				(vault.door :: any):SetAttribute("Open", true)
 			end
+			if loud and not open and now > loudAt + 25 and not vault.cracking and locks then
+				loud = false -- (a miss at the vault, and then nobody went on)
+				if vault.alarm then
+					vault.alarm:Stop()
+				end
+			end
 			blink = not blink
 			for _, l in vault.alarmLights do
-				l.Brightness = if open and blink then 5 else 0
+				l.Brightness = if open and blink and (loud or not locks) then 5 else 0
 			end
 			local p = vault.prompt
 			if p then
@@ -963,8 +1142,7 @@ function Bank.init(ctx: any, Police: any)
 				end
 			end
 			-- cashing in at the drop-off: in a car or on foot, no police player close by
-			local drop = dropoff
-			if drop then
+			do
 				for _, player in Players:GetPlayers() do
 					local loot = (player:GetAttribute("Loot") :: number?) or 0
 					if loot > 0 then
@@ -977,7 +1155,11 @@ function Bank.init(ctx: any, Police: any)
 						elseif car and car.PrimaryPart then
 							pos = car.PrimaryPart.Position
 						end
-						if pos and Vector3.new(pos.X - drop.X, 0, pos.Z - drop.Z).Magnitude < B.DropoffRadius then
+						local there = false
+						for _, drop in if pos then Rob.drops() else {} do
+							there = there or Vector3.new((pos :: Vector3).X - drop.X, 0, (pos :: Vector3).Z - drop.Z).Magnitude < B.DropoffRadius
+						end
+						if there then
 							if player:GetAttribute("CopNear") then
 								if not player:GetAttribute("DropWarned") then
 									player:SetAttribute("DropWarned", true)
@@ -986,8 +1168,8 @@ function Bank.init(ctx: any, Police: any)
 							else
 								player:SetAttribute("DropWarned", nil)
 								local fromBank = player:GetAttribute("BankLoot") == true
-								setLoot(player, 0)
-								PlayerData.addCash(player, loot)
+								local cash, lines = Rob.payout(player, loot) -- (26 Dec: the streak, and the card's lines)
+								PlayerData.addCash(player, cash)
 								ctx.grantXp(player, B.DeliverXp, "bank")
 								ctx.note(player, "heists", 1)
 								if fromBank then
@@ -995,7 +1177,7 @@ function Bank.init(ctx: any, Police: any)
 									ctx.dropPart(player, "heist")
 								end
 								PlayerData.saveSoon(player)
-								BankEvent:FireClient(player, { kind = "paid", amount = loot })
+								BankEvent:FireClient(player, { kind = "paid", amount = cash, lines = lines })
 							end
 						else
 							player:SetAttribute("DropWarned", nil)

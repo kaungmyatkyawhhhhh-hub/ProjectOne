@@ -259,6 +259,7 @@ Config.YangonVenues = {
 		-- the travel spot in Maha Bandula Rd's near lane
 		bank = { x = 38843.75, z = 45133.71, fx = -0.0468, fz = 0.9989, y = 18.9, inside = "CBBankHeadOffice", hw = 70, hd = 100, hh = 22, kerbDepth = 114 },
 		dropoff = { x = 35660.1, z = 27508.2, fx = -0.758, fz = -0.652, y = 36.84 }, -- by Myanmar Plaza (24 Nov: moved off a road that ran through it; was 35416.6, 27780.7)
+		dropoff2 = { x = 39560, z = 46900, fx = 0.11, fz = -0.994, y = 16.8 }, -- (26 Dec) open ground by the river, beside the truck road south of Strand Road
 		-- the real Myanma Gems Museum and Gems Mart (Google pin 16.85516, 96.15634; owner, 30 Nov: venues 1:1 from Google Maps;
 		-- was a lot of its own at 35023, 18623): the hall is its ground floor inside Landmarks.GemsMuseum, front = the east
 		-- face with the arched porch (doorX = the door along the front); the travel spot is on the compound drive

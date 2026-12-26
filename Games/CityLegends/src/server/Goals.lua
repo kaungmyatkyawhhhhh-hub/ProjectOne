@@ -41,7 +41,7 @@ local dirty: { [Player]: boolean } = {}
 -- skipped on the HUD and never dealt as a daily task
 local features: { [string]: boolean } = {}
 -- (2026-11-04: "ramps": a jump only counts off a ramp, and Monaco has none yet; Goals.init)
-local NEEDS = { pvp = "pvp", pvpwins = "pvp", jumps = "ramps" }
+local NEEDS = { pvp = "pvp", pvpwins = "pvp", jumps = "ramps", guns = "guns" }
 -- (26 Dec, owner: "we have to make the game playable even with 1 player") goals that need somebody else: they stay in the
 -- list and pay when they happen, but are never the next goal and never a daily task. Alone, "Race against another player"
 -- stood on the driving screen for good after level 5

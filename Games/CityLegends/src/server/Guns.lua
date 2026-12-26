@@ -422,6 +422,7 @@ function Guns.init(c: any, police: any)
 	end
 	buildCrate()
 	workspace:SetAttribute("GunCrate", G.Yard)
+	ctx.goals.feature("guns")
 	Players.PlayerRemoving:Connect(function(player)
 		states[player], shields[player] = nil, nil
 	end)
