@@ -7,7 +7,8 @@ local Players, RS, Run = game:GetService("Players"), game:GetService("Replicated
 local JD = require(RS.Shared.JailData:Clone())
 local F, v = JD.Frame, Vector3.new
 local player = Players.LocalPlayer
-local J = { log = {}, on = false }
+local J = { log = {}, on = false, dir = nil }
+Run:BindToRenderStep("JailTestWalk", Enum.RenderPriority.Input.Value + 20, function() if J.on and J.dir then player:Move(J.dir, false) end end) -- (after the game's own controls, which would stop it)
 _G.J = J
 local WAY = {
 	door = { v(-28, 0, 107.4), v(-26.5, 0, 101.5), v(-26.5, 0, 92), v(12.5, 0, 92), v(12.5, 0, 80), v(2, 0, 71), v(-12, 0, 65), v(-12, 0, 50) },
@@ -38,12 +39,12 @@ function J.go(way, blind)
 			local zone = JD.zone(p)
 			if zone == "cell" and i > 2 then say("back in the cell") i = 1 end
 			if zone ~= last then say(zone) last = zone end
-			if zone == "cell" and t < (player:GetAttribute("CellOpen") or 0) + 0.6 then h:Move(Vector3.zero) continue end
+			if zone == "cell" and t < (player:GetAttribute("CellOpen") or 0) + 0.6 then J.dir = Vector3.zero continue end
 			local goal = list[i]
 			local d = v(goal.X - p.X, 0, goal.Z - p.Z)
 			if d.Magnitude < 1.6 then
 				if i < #list then i += 1 continue end
-				h:Move(Vector3.zero)
+				J.dir = Vector3.zero
 				continue
 			end
 			local dir = d.Unit
@@ -59,11 +60,11 @@ function J.go(way, blind)
 					if math.abs(p.Z - gate.at.Z) < 4 and math.abs(p.X - gate.at.X) < 6 and JD.gateOpen(g, t) < 0.9 then danger = true end
 				end
 			end
-			h:Move(if danger then Vector3.zero else F:VectorToWorldSpace(dir), false)
+			J.dir = if danger then Vector3.zero else F:VectorToWorldSpace(dir)
 			if not danger and JUMPS[way] and JUMPS[way][i] and h.FloorMaterial ~= Enum.Material.Air and (d.Magnitude < 5.5 or i == 11 and p.X < -46.6) then h.Jump = true end
 		end
 		say(if player:GetAttribute("Lockup") then "still in: " .. J.where() else "OUT after " .. math.floor(os.clock() - started) .. " s")
-		J.on = false
+		J.on, J.dir = false, nil
 	end)
 end
 

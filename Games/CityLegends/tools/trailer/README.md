@@ -31,7 +31,7 @@ Test > Device emulator > a 1920x1080 screen at 100 %, or the view in a window of
 ## What each shot needs
 | Shot | Needs |
 |---|---|
-| 1, 3, 4, 5, 8, 9, 10, 11, 13, 14 | any version |
+| 1, 3, 4, 5, 8, 9, 10, 11, 13, 14 | any version (before 2987 nobody is seen in the cars) |
 | 2, 12 | 2987 or later (driver, new roads) |
 | 6, 7 | 3001 or later (the 3D hand game at the ATM). Without it shot 6 films the ATM with a spare camera, without hands |
 | 3 | a friend: second player in the test, or `_G.FILM.friend = <UserId>` of somebody who said yes. Else a plain figure |

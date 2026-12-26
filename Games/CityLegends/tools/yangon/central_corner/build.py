@@ -169,7 +169,7 @@ for x0, x1 in ((-40.6, -5.), (-4.9, 57.)):
         for j in range(5): S0, S1 = R[i], R[i + 1]; a = [S0[j], S1[j], S1[j + 1], S0[j + 1]]; u0, u1 = pp(i), pp(i + 1); G.poly(a, [T('hedge', u0, hv[j]), T('hedge', u1, hv[j]), T('hedge', u1, hv[j + 1]), T('hedge', u0, hv[j + 1])], ((.14, .14, .27, .27), (.27, .27, .42, .42), (.42, .42, 1., 1.), (1., 1., .7, .7), (.3, .3, .15, .15))[j])
     for r, s in ((R[0], 1), (R[-1], -1)): q = r if s == 1 else r[::-1]; G.poly(q, [T('hedge', 1 + p[1] + 11, p[2] + 1.9) for p in q], .28)
 YB = P(S_END)[1]; S.poly([(-A0, YB, 0), (-A0, YB - .45, 0), (-A0, YB - .45, 19.3), (-A0, YB, 19.3)], [T('metal', 0, 0), T('metal', .4, 0), T('metal', .4, 2), T('metal', 0, 2)], .6)                                                      # plain back and south side of the bank, so that no view looks into it
-box(S, 'metal', -A0, DX0, 3.5, YB, 0, 33.7, 'e', (.6,) * 6); box(S, 'metal', -A0, DX0 - .06, 3.55, YB, DT0 - .4, 33.7, 's', (.8,) * 6); box(S, 'metal', -A0, DX0 - .06, Y1 - .1, YB, 0, DT0 - .4, 's', (.6,) * 6)
+box(S, 'metal', -A0, DX0, 3.5, YB, 0, 33.7, 'e', (.6,) * 6); box(S, 'metal', -A0, DX0 - .12, 3.55, YB, DT0 - .4, 33.7, 's', (.8,) * 6); box(S, 'metal', -A0, DX0 - .12, Y1 - .1, YB, 0, DT0 - .4, 's', (.6,) * 6)
 box(S, 'metal', DX0, 55.05, 3.95, Y1, 0, DZ0, 's', (.7,) * 6); box(S, 'metal', 55.05, DX1, 4., Y1, DZ0, DT0, 'b', (.6,) * 6); box(S, 'metal', DX0, 55.05, 4., Y1 - .06, 0, DZ0, 'e', (.6,) * 6)
 m = P(S_P0, -2.5), P(S_P1, -2.5); S.poly([(*m[0], 33.6), (*m[1], 33.6), (*m[1], 35.), (*m[0], 35.)], [T('stone', a, b) for a, b in ((0, 0), (4, 0), (4, 1.4), (0, 1.4))], .7)
 
@@ -183,7 +183,7 @@ for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, FZ['up0'] + .02,
 if REAL:    # ======================================================== a: rooms, panels and signs with real depth
     LT = json.load(open(f'{PIC}/letters.json')); Gl = M('corner_glass', glass_mat()); Rd = M('corner_red', red)
     wall(S, 'up', *NEAR, 26.28, Z['up1'], -.95, 1.12, Z['up0']); wall(S, 'mid', *NEAR, 15.98, 25.82, -2.2, 1., Z['mid0']); wall(S, 'mid', *NEAR, 24.05, 25.82, -.55, 1.08)
-    S.poly([(DX0 - .16, 3.52, 15.9), (DX0 - .16, 3.52, 33.55), (DX0 - .16, 6.2, 33.55), (DX0 - .16, 6.2, 15.9)], [T('metal', 0, 0), T('metal', 0, 2), T('metal', 2.6, 2), T('metal', 2.6, 0)], .7)
+    S.poly([(DX0 - .2, 3.52, 15.9), (DX0 - .2, 3.52, 33.55), (DX0 - .2, 6.2, 33.55), (DX0 - .2, 6.2, 15.9)], [T('metal', 0, 0), T('metal', 0, 2), T('metal', 2.6, 2), T('metal', 2.6, 0)], .7)
     wall(S, 'sp', SR, S_P0, Z['can1'], Z['led0'], 0.); wall(S, 'gnd', SR, 48.6, 0, Z['band0'], -.6); wall(S, 'gnd', 48.6, S_P0, 0, Z['band0'], 0.); p = [(*P(48.6, -.6), 0), (*P(48.6, 0), 0), (*P(48.6, 0), 8.6), (*P(48.6, -.6), 8.6)]; S.poly(p[::-1], [T('gnd', -47.6 + i, z) for i, z in ((0, 0), (.6, 0), (.6, 8.6), (0, 8.6))][::-1], .6); bar(S, 'frame', *NEAR, -.62, .02, 11.82, 12.45, 'fb')
     for a, b, o in ((.6, 48.2, .36), (48.45, 51.15, .42)):          # the sign as a box
         z0, z1 = (Z['band0'], Z['band1']) if a < 1 else (7.1, 11.75); wall(S, 'band', a, b, z0, z1, o); bar(S, 'metal', a, b, -.62 if a < 1 else -.02, o, z0, z1, 'tb', '', (.5, .6, .5))

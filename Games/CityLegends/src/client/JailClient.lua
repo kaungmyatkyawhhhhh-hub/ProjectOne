@@ -540,11 +540,22 @@ local function enter()
 	task.wait(1)
 	UI.fade(true, 0.35)
 	local deadline = os.clock() + 9
-	local there = false
+	local there, onFeet = false, false
 	while not there and os.clock() < deadline and player:GetAttribute("Lockup") do
 		task.wait(0.1)
 		local root = myRoot()
-		there = root ~= nil and JD.zone(F:PointToObjectSpace(root.Position)) == "cell" and complete(root)
+		if root and JD.zone(F:PointToObjectSpace(root.Position)) == "cell" then
+			if not onFeet then
+				-- (first the camera to the cell: the room and the doors only come in near the camera)
+				onFeet = true
+				if Driving.isDriving() then
+					Driving.park()
+				end
+				OnFoot.footMode()
+				closeCamera(true)
+			end
+			there = complete(root)
+		end
 	end
 	if my ~= entering or not player:GetAttribute("Lockup") then
 		return
@@ -566,11 +577,13 @@ local function enter()
 	if my ~= entering or not player:GetAttribute("Lockup") then
 		return
 	end
-	if Driving.isDriving() then
-		Driving.park()
+	if not onFeet then
+		if Driving.isDriving() then
+			Driving.park()
+		end
+		OnFoot.footMode()
+		closeCamera(true)
 	end
-	OnFoot.footMode()
-	closeCamera(true)
 	inside = true
 	Audio.play("HandClunk", 0.8, 0.55) -- (the cell's door behind you)
 	UI.fade(false, 0.4)

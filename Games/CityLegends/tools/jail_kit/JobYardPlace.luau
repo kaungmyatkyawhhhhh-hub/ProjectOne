@@ -154,6 +154,10 @@ for _, r in { { -292, -218, -8, 63 }, { -218, -142, -3, 37 } } do
 	workspace.Terrain:FillBlock(F * CFrame.new((r[1] + r[2]) / 2, 2, (r[3] + r[4]) / 2), v(r[2] - r[1], 6, r[4] - r[3]), M.Air)
 	workspace.Terrain:FillBlock(F * CFrame.new((r[1] + r[2]) / 2, -5, (r[3] + r[4]) / 2), v(r[2] - r[1] - 6, 14, r[4] - r[3] - 6), M.Air) -- (deeper: from afar the ground is drawn coarser and comes up)
 end
+for x = -290, -146, 6 do -- (and the strip along the lane, whose edge runs askew)
+	local front = -5.6 - (-140 - x) * 0.071
+	workspace.Terrain:FillBlock(F * CFrame.new(x, -1.5, front + 4.2), v(7, 7, 8), M.Air)
+end
 for _, p in later do
 	p.CollisionFidelity = Enum.CollisionFidelity.Box
 	p.RenderFidelity = Enum.RenderFidelity.Precise

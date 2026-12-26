@@ -31,7 +31,9 @@ for a in areas + blds:
     t = a.get('t', {})
     if t.get('landuse') == 'construction' or t.get('building') == 'construction':
         ring = [geo.world(*q) for q in a['p']]
-        sites.append(";".join(f"{x:.1f},{z:.1f}" for x, z in ring))
+        r = ";".join(f"{x:.1f},{z:.1f}" for x, z in ring)
+        if not r.startswith("34884.0,28055.2"):  # (26 Dec 2026: the City Police station stands on this site now)
+            sites.append(r)
 
 items = json.load(open(os.path.join(geo.BUILD, 'landmarks', 'refs', 'street_kit', 'osm_street_items.json'),
                        encoding='utf-8'))['items']
