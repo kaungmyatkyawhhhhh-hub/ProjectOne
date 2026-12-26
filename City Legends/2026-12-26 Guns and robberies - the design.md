@@ -56,8 +56,30 @@ Then the owner on the first version, which was drawn flat on the screen: *"i don
 - While your hands work, only the robbery is on the screen: the tiles and the map go, the stars and the shutter's clock stay at the left. Red X, B or walking away = leave, what is in the bag stays yours.
 - Taken from our clip studies ([[2026-12-24 Reference study - PICKPOCKET Maybach clip]]): only the feeling (close camera, one finger, the risk of being seen).
 - **How a thumb hits things in the world:** the rules (`shared/HandData.lua`) count in px of a field. That field is now a flat sheet in the world (on the glass, on the wheel); your finger is where the camera's ray through it meets the sheet. Notes fly towards you along that ray, so they get bigger but stay under the same spot. So rules, server and tests did not change.
-- **The pieces:** `tools/guns/hand_kit/` (our own renders as the sheet and the texture, 15 pieces, 4,400 triangles all together, gate passed), asset 93350133981005, picture 122340231991946, put in with `HandKitPlace.luau` -> `ReplicatedStorage.HandKit`. The vault door's lock, the cash carts and the money on them stand in the bank for everybody now (they were plain gold and green blocks). Sounds: `tools/guns/sounds/hand_sounds.py`.
+- **The pieces:** `tools/guns/hand_kit/` (our own renders as the sheet and the texture, 15 pieces, 4,400 triangles all together, gate passed), asset 93350133981005, picture 122340231991946, put in with `HandKitPlace.luau` -> `ReplicatedStorage.HandKit`. The vault door's lock, the cash carts and the money on them stand in the bank for everybody now (they were plain gold and green blocks). The sounds: the list below.
 - Code: `shared/HandData.lua` (makes and judges them), `client/HandGames.lua` (what you see and do), `server/Rob.lua` (`openLock`).
+
+### Played in the world, on a phone-size screen (26 Dec, 22:30 to 23:15, test save, one player)
+- **Works:** ATM twice, 12 notes, $2,088 and $3,120; vault, four numbers in 10 s, a mistake costs a star; cart with the camera on its pole (seen = red, alarm, stars), $13,650; glass case clean ($1,362) and with a slip (crack, 3 stars, $1,486); the dome with two rings, $7,500; stones from a case that was shot open; the lane of light lies on the road behind the truck. A real mouse turns the wheel, picks up stones and presses the red X. X and walking away close it: camera, buttons and body are back, the bag stays.
+- **Repaired because of the Play:** his own body stood in the picture; notes grey the first time (the picture is loaded when the first prompt shows); arms too thick and without a sleeve; the vault's four lamps sat inside the door's front plate; lamps, camera eye and stones stayed white (a mesh with a picture ignores its colour); the cut line could not be seen on white cases; the open vault door stood in the second cart (cart moved 6 studs); the camera stayed stuck when something else moved it in the same moment; "Cash truck" news lay over his hands (now it waits).
+- **Not tried by a person:** a real phone and thumb, two real players, Burmese while playing (the words are checked), hits on the truck while driving by hand in the lane.
+
+### Sounds: one name per moment (`Config.Sounds`, played with `Audio.play`)
+The owner wants real recordings from Roblox's library behind these names. Change the id there, nothing else. Those marked * still share a sound with others until then.
+
+| Name | Moment |
+|---|---|
+| RobStart | the bag opens, his hands begin (every place) |
+| RobNoteOut*, RobRedOut* | ATM: a note / a red paint pack flies out |
+| RobNote, RobMiss*, RobRed* | ATM: snatched (higher in a row) / got away / paint: alarm |
+| RobTick*, RobGreen*, RobBolt*, RobSlip*, RobTooFast* | vault: wheel ticks / lamp turns green / bolt slides back / let go too early / turned too fast |
+| RobCash*, RobWatch*, RobStare*, RobSeen* | cart: bundle into the bag / camera is about to look / it looks / it saw him |
+| RobCut (loop), RobCrack*, RobGlassOut*, RobStone* | glass: cutter / off the line / cut piece comes out / stone into the bag |
+| RobLane*, RobLaneIn*, RobTruckHit* | truck: lane jumps / car is in it / a shot from the lane hits |
+| RobFull, RobAway, RobCaught | bag is full / out of the building with the bag / BUSTED |
+| RobAlarm (loop, played by the server in the street) | an ATM's alarm |
+
+The names Hand* stay: `client/JailClient` still uses them.
 
 ## Five minutes with friends: what to try
 1. Drive to the brown crate at the drop-off by Myanmar Plaza (orange mark on the map), get out, take the Kite (free).

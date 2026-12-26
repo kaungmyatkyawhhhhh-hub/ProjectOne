@@ -577,6 +577,11 @@ function LampPools.usePlan(poles: any, chunks: any, size: number, built: any, ju
 	end
 end
 
+-- (LivingMap: the lamps round a place, read only)
+function LampPools.each(p: Vector3, r: number, f: (Lamp) -> ())
+	eachNear(p, r, f)
+end
+
 local started = false
 function LampPools.start()
 	if started then

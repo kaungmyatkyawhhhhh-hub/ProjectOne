@@ -190,7 +190,8 @@ local function blow(npc, st, pattern: string)
 			if not npc.root.Parent then
 				return
 			end
-			if SoundPlay.play(spec[1], 0.75, spec[2] * st.pitch, npc.pos) then
+			-- (the bank has only short honks)
+			if pattern ~= "long" and SoundPlay.play(spec[1], 0.75, spec[2] * st.pitch, npc.pos) then
 				task.wait(len + 0.13)
 				continue
 			end

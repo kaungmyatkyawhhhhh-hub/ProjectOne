@@ -34,6 +34,7 @@ PIL = [(.3, 3.), (26.1, 28.6), (52.6, 55.1)]   # terracotta piers
 WIN = [(5.55, 17.4), (32., 43.9)]
 SLAT = [22.9, 20.8, 18.7, 16.6, 14.5]
 PYL = [-23.6, 1.8, 28.9, 57.]
+NX1 = (8.75, 2.3, 16.6, 12.4)                     # red T: middle, width; EMPO: middle, width
 NAME1, NAME2 = ('TEMPO', 'ELECTRONICS'), ('MODA', '')   # made-up names from TheCentral.luau
 
 def P(s, o=0.):
@@ -246,7 +247,7 @@ def paint(ver):
         halo = lambda x0, x1, z0, z1, v: c.N.__setitem__(slice(None), c.N + np.exp(-(np.clip(np.maximum(x0 - c.X, c.X - x1), 0, None)[None] ** 2 + np.clip(np.maximum(z0 - c.Zv, c.Zv - z1), 0, None)[:, None] ** 2) / 1.6)[..., None] * lin((120, 140, 255)) * v * ((c.Zv > 7.9) & (c.Zv < 11.8))[:, None, None])
         halo(11.6, 22.9, 8.2, 11.2, .22); halo(36.6, 47.8, 8.8, 10.8, .3)
         if flat:
-            c.text(8.65, 10.1, 2.1, 'T', (238, 34, 54)); c.text(17.25, 10.1, 2.1, 'EMPO', (250, 253, 255), fit=11.3); c.text(17.2, 8.35, .72, NAME1[1], (246, 250, 255), fit=11.2); c.text(42.2, 9.85, 1.9, NAME2[0], (250, 253, 255), fit=11.)
+            c.text(NX1[0], 10.1, 2.1, 'T', (238, 34, 54), fit=NX1[1]); c.text(NX1[2], 10.1, 2.1, 'EMPO', (250, 253, 255), fit=NX1[3]); c.text(17.2, 8.35, .72, NAME1[1], (246, 250, 255), fit=11.2); c.text(42.2, 9.85, 1.9, NAME2[0], (250, 253, 255), fit=11.)
         return c
     # small pieces
     def simple(w, h, k, fn): c = C(0, w, 0, h, k); fn(c); return c
@@ -334,6 +335,20 @@ def paint(ver):
         for ax in (0, 1): Hh = (np.roll(Hh, 1, ax) + 2 * Hh + np.roll(Hh, -1, ax)) / 4
         gy, gx = np.gradient(Hh); v = np.dstack([-gx * 1.6, gy * 1.6, np.ones_like(Hh)]); v /= np.linalg.norm(v, axis=2, keepdims=True)
         Image.fromarray(((v * .5 + .5) * 255).round().astype('uint8')).save(base + '_normal.png', optimize=True)
+    import cv2
+    def outline(a):         # picture -> outer rings with their holes, in units of the picture's height, origin in the middle
+        a = cv2.resize(a, None, fx=900 / a.shape[1], fy=900 / a.shape[1], interpolation=cv2.INTER_AREA) if a.shape[1] > 900 else a
+        a = cv2.copyMakeBorder(a, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0); cs, hi = cv2.findContours((a > 127).astype('uint8'), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE); g = []
+        x0, y0, w, h = cv2.boundingRect((a > 127).astype('uint8')); pt = lambda c: [[float((p[0][0] - x0 - w / 2) / h), float((y0 + h / 2 - p[0][1]) / h)] for p in cv2.approxPolyDP(c, .0022 * 900, True)]
+        for i, c in enumerate(cs):
+            if hi[0][i][3] < 0 and cv2.contourArea(c) > 60:
+                k, ho = hi[0][i][2], []
+                while k >= 0: ho += [pt(cs[k])] if cv2.contourArea(cs[k]) > 60 else []; k = hi[0][k][0]
+                g.append([pt(c)] + ho)
+        return g, w / h
+    def word(s): f = F(260); b = f.getbbox(s); im = Image.new('L', (b[2] - b[0] + 20, b[3] - b[1] + 20)); ImageDraw.Draw(im).text((10 - b[0], 10 - b[1]), s, 255, f); return outline(np.asarray(im))
+    lg = np.asarray(logo).copy(); lg = cv2.morphologyEx(lg, cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
+    json.dump(dict(logo=outline(lg), T=word('T'), EMPO=word('EMPO'), sub=word(NAME1[1]), n2=word(NAME2[0])), open(f'{PIC}/letters.json', 'w'))
     json.dump(uv, open(f'{PIC}/uv_{ver}.json', 'w'))
     print(ver, 'sheet scale %.3f' % f, 'used %.0f%%' % (100 * sum(w * h for _, _, w, h in pos.values()) / TEX ** 2), {n: round(K[n][1] * f, 1) for n in K if K[n][1] > 0})
 
@@ -349,4 +364,4 @@ if __name__ == '__main__':
             time.sleep(1.5)
     try: r = subprocess.run(['C:/Program Files/Blender Foundation/Blender 3.6/blender.exe', '-b', '--factory-startup', '-P', os.path.join(HERE, 'build.py'), '--', ver] + sys.argv[2:], capture_output=True, text=True, errors='replace')
     finally: os.rmdir(lock)
-    print('\n'.join(l for l in (r.stdout + r.stderr).splitlines() if l.startswith('>>') or 'Error' in l or 'Traceback' in l or ', line ' in l))
+    print('\n'.join(l for l in (r.stdout + r.stderr).splitlines() if l.startswith('>>') or 'rror' in l or 'Traceback' in l or ', line ' in l) or (r.stdout + r.stderr)[-1500:])

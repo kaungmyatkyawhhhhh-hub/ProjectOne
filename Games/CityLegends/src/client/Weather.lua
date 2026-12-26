@@ -53,7 +53,7 @@ local RING_DENSITY = 0.026
 local SPLASH_HALF = 28
 local SPLASH_RATE = 380 -- (26 Dec: was 150: hardly a drop was seen to land)
 local COVER_CHECK = 0.3
-local RAIN_VOLUME = 0.32
+local RAIN_VOLUME = if Config.Sounds.Rain then 0.1 else 0.32 -- (a real recording is 20 dB louder than the wind noise)
 
 -- wet look
 local WET_TINT = Color3.fromRGB(6, 7, 10)

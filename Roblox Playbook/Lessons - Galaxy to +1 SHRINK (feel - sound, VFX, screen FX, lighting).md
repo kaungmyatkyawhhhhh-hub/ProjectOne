@@ -1438,3 +1438,5 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   2. Every hit answers at once in three ways: a sound that climbs with the row, a movement, a tick in the hand. A mistake answers louder.
   3. The danger is inside the game (a red pack, a camera that turns, a line that gets narrower), not only a clock beside it.
   4. The player's own screen answers at once, the server judges with the same file afterwards. Never wait for the net to show a hit.
+  5. **On the real thing, in the world, not a flat picture on the screen** (owner on the first version: "i dont think all robberies should be in 2d"). The lamp sits on the door, the money comes out of the machine's own slot, your own arms reach in. Keep the rules on a flat sheet in the world and only the drawing in 3D: nothing in the rules or the server changes.
+  6. Look at every place once with the real door open, at night and with a mistake: that is where parts stand in the picture.

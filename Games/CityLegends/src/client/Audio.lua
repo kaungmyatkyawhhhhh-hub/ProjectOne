@@ -126,13 +126,56 @@ function Audio.init()
 	end)
 end
 
+-- asks for these files (id -> the keys that use it); one that fails is asked for again later, so a phone that lost its
+-- connection for a moment does not lose a car's sound until it joins again
+local TRIES, AGAIN = 3, 20 -- times; seconds
+local function probe(keysOf: { [string]: { string } }, try: number)
+	local probes: { Sound } = {}
+	for id in keysOf do
+		local s = Instance.new("Sound")
+		s.SoundId = id
+		table.insert(probes, s)
+	end
+	if #probes == 0 then
+		return
+	end
+	local why: { [string]: string } = {}
+	pcall(function()
+		ContentProvider:PreloadAsync(probes, function(contentId, status)
+			local list = keysOf[contentId]
+			if not list then
+				return
+			elseif status ~= Enum.AssetFetchStatus.Success then
+				why[contentId] = status.Name
+				return
+			end
+			keysOf[contentId] = nil
+			for _, key in list do
+				custom[key] = custom[key] or {}
+				table.insert(custom[key], contentId)
+			end
+		end)
+	end)
+	for _, s in probes do
+		s:Destroy()
+	end
+	if next(keysOf) == nil then
+		return
+	elseif try < TRIES then
+		task.delay(AGAIN * try, probe, keysOf, try + 1)
+		return
+	end
+	for id, list in keysOf do
+		warn(`[CityLegends] sound {table.concat(list, ", ")} ({id}) did not load ({why[id] or "no answer"}); using the built-in sound`)
+	end
+end
+
 local soundsReady = false -- the general ones are checked
 local asked: { [string]: boolean }, checked: { [string]: boolean } = {}, {} -- by key of Config.Sounds
 
 -- test-loads the sounds of these keys and waits for the answer, also when somebody else asked for one
 local function fetch(keys: { string })
 	local keysOf: { [string]: { string } } = {}
-	local probes: { Sound } = {}
 	local mine: { string } = {}
 	for _, key in keys do
 		local value = Config.Sounds[key]
@@ -144,38 +187,12 @@ local function fetch(keys: { string })
 		local ids = if type(value) == "table" then value else { value }
 		for _, id in ids do
 			if type(id) == "string" and id ~= "" then
-				if not keysOf[id] then
-					keysOf[id] = {}
-					local probe = Instance.new("Sound")
-					probe.SoundId = id
-					table.insert(probes, probe)
-				end
+				keysOf[id] = keysOf[id] or {}
 				table.insert(keysOf[id], key)
 			end
 		end
 	end
-	if #probes > 0 then
-		local ok = pcall(function()
-			ContentProvider:PreloadAsync(probes, function(contentId, status)
-				local list = keysOf[contentId] or {}
-				keysOf[contentId] = nil
-				for _, key in list do
-					if status == Enum.AssetFetchStatus.Success then
-						custom[key] = custom[key] or {}
-						table.insert(custom[key], contentId)
-					else
-						warn(`[CityLegends] sound {key} ({contentId}) did not load ({status.Name}); using the built-in sound`)
-					end
-				end
-			end)
-		end)
-		if not ok then
-			warn("[CityLegends] could not preload sounds; using built-in audio")
-		end
-		for _, probe in probes do
-			probe:Destroy()
-		end
-	end
+	probe(keysOf, 1)
 	for _, key in mine do
 		checked[key] = true
 	end
@@ -235,8 +252,20 @@ end
 -- Music: the radio (owner, 2026-10-30: stations by genre, Config.Radio), M to mute
 ---------------------------------------------------------------------
 local musicSound: Sound? = nil
+local musicTween: Tween? = nil -- (a big moment is turning the music down or up)
 local musicMuted = false
 local musicLevel = 1 -- the menu's music slider (0..1)
+
+-- the music's volume now: the slider and the mute win over a tween that is still running
+local function setMusic()
+	if musicTween then
+		musicTween:Cancel()
+		musicTween = nil
+	end
+	if musicSound then
+		musicSound.Volume = if musicMuted then 0 else (Config.Sounds.MusicVolume or 0.22) * musicLevel
+	end
+end
 local station = 1
 local order: { string } = {}
 local index = 1
@@ -249,7 +278,7 @@ local function stationTracks(i: number): { string }
 	return if st then st.tracks else {}
 end
 
--- the next track (a track that won't load in a few seconds is skipped)
+-- the next track (a track that won't load is skipped)
 local function playIndex(m: Sound)
 	if #order == 0 then
 		m:Stop()
@@ -259,7 +288,7 @@ local function playIndex(m: Sound)
 	m.SoundId = id
 	m.TimePosition = 0
 	m:Play()
-	task.delay(10, function()
+	task.delay(30, function() -- (a slow phone: the tracks are not loaded before)
 		if m.SoundId == id and not m.IsLoaded and #order > 1 then
 			index = index % #order + 1
 			playIndex(m)
@@ -292,9 +321,7 @@ end
 function Audio.nextStation(): string
 	if musicMuted then
 		musicMuted = false
-		if musicSound then
-			musicSound.Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel
-		end
+		setMusic()
 		tune(1)
 	elseif station >= #Config.Radio.Stations then
 		Audio.toggleMusic()
@@ -329,15 +356,11 @@ end
 -- the main menu's sliders (2026-11-02): music and sound effects apart (Playbook), 0..1
 function Audio.toggleMusic()
 	musicMuted = not musicMuted
-	if musicSound then
-		musicSound.Volume = if musicMuted then 0 else (Config.Sounds.MusicVolume or 0.22) * musicLevel
-	end
+	setMusic()
 end
 function Audio.setMusicLevel(k: number)
 	musicLevel = math.clamp(k, 0, 1)
-	if musicSound and not musicMuted then
-		musicSound.Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel
-	end
+	setMusic()
 end
 -- every other sound in the game goes through one SoundGroup whose volume the slider sets
 local sfxGroup: SoundGroup? = nil
@@ -376,9 +399,10 @@ end
 
 -- hits, steps and pickups: another pitch every time, 0.92 to 1.08 round the caller's own (owner, 26 Dec)
 -- Not here: music, windows and buttons (tunes), the vault's wheel and its lamp (their pitch tells the player something)
-local VARIES: { [string]: boolean } = {}
-for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobNote", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit" } do
-	VARIES[key] = true
+-- RobNote climbs with every note in a row (0.05 a note): a fifth of the change, so the next one is always higher
+local VARIES: { [string]: number } = { RobNote = 0.2 }
+for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit" } do
+	VARIES[key] = 1
 end
 local unheard = Instance.new("Sound") -- what a caller gets when the bank kept quiet (too far, too many)
 
@@ -387,7 +411,7 @@ function Audio.play(key: string, volume: number, speed: number?, parent: Instanc
 	if taken then
 		return s or unheard
 	end
-	return playNow(key, volume, (speed or 1) * (if VARIES[key] then SoundPlay.pitch(key) else 1), parent)
+	return playNow(key, volume, (speed or 1) * (if VARIES[key] then SoundPlay.pitch(key, VARIES[key]) else 1), parent)
 end
 
 -- (2026-11-26) the UI sound family (Config.Sounds.UI*): one sound per press. A button's own sound (Audio.ui) wins over
@@ -402,7 +426,9 @@ local function stepBack(depth: number, seconds: number)
 	TweenService:Create(bed, TweenInfo.new(seconds), { Volume = depth }):Play()
 	local m = musicSound
 	if m and not musicMuted then
-		TweenService:Create(m, TweenInfo.new(seconds), { Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel * depth }):Play()
+		local t = TweenService:Create(m, TweenInfo.new(seconds), { Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel * depth })
+		musicTween = t
+		t:Play()
 	end
 end
 local function duck(depth: number, hold: number)

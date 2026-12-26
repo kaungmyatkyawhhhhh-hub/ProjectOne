@@ -32,15 +32,16 @@ local lastPitch: { [string]: number } = {}
 local starts: { [string]: { number } } = {} -- event -> when its last BURST plays began
 local plays = 0
 
--- a pitch for the next play of this event (also used for today's sounds that are not in the bank)
-function SoundPlay.pitch(key: string): number
+-- a pitch for the next play of this event (also used for today's sounds that are not in the bank); share: how much of the
+-- change, for a sound whose own pitch tells something
+function SoundPlay.pitch(key: string, share: number?): number
 	local was = lastPitch[key]
 	local p
 	repeat
 		p = LOW + math.random() * (HIGH - LOW)
 	until not was or math.abs(p - was) >= APART
 	lastPitch[key] = p
-	return p
+	return 1 + (p - 1) * (share or 1)
 end
 
 -- makes and loads the Sounds of an event, `per` takes a layer (nil: all this device should have)
@@ -167,10 +168,9 @@ function SoundPlay.play(key: string, volume: number?, speed: number?, where: any
 		end
 	end
 	if #picked < count then
-		SoundPlay.load(key) -- (for the next time)
-		if #picked == 0 then
-			return false, nil
-		end
+		-- (half an event sounds wrong, a crash that is only glass: today's sound until every layer is in)
+		SoundPlay.load(key)
+		return false, nil
 	end
 	local began = starts[key] or table.create(BURST, -1e9)
 	if now - began[BURST] < (event.gap or 0) or now - began[1] < BURST_TIME then
@@ -214,7 +214,7 @@ function SoundPlay.play(key: string, volume: number?, speed: number?, where: any
 	starts[key] = began
 
 	plays += 1
-	local pitch = (speed or 1) * (if event.tune then 1 else SoundPlay.pitch(key)) -- (one for all layers: they stay together)
+	local pitch = (speed or 1) * (if event.tune == true then 1 else SoundPlay.pitch(key, event.tune)) -- (one for all layers: they stay together)
 	local loud = (volume or 1) * (event.gain or 1) * 10 ^ ((math.random() * 2 - 1) / 20) -- (1 dB up or down)
 	local longest = 0
 	for _, v in picked do

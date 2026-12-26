@@ -873,6 +873,7 @@ local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({
 end
 
 local function exhaustPop(s: State, strength: number)
+	workspace:SetAttribute("LoudAt", os.clock()) -- (LivingMap: birds go up, shutters rattle)
 	-- (owner, 2026-11-21) flames only on a car tuned for them (CarStats.flameLevel); the Flame Tune's are bigger
 	if s.flameLevel <= 0 then
 		return
@@ -3018,6 +3019,7 @@ local function reportCrash(s: State, severity: number, push: Vector3?)
 		local way = s.root.CFrame:VectorToObjectSpace(push.Unit)
 		local reach = math.min((s.width / 2) / math.max(math.abs(way.X), 0.01), (s.wheelbase * 0.5 + 2.6) / math.max(math.abs(way.Z), 0.01))
 		RoadFx.burst(s.root.Position + push.Unit * reach, push, severity, fxQuality())
+		workspace:SetAttribute("LoudAt", os.clock())
 	end
 	UI.setCombo(0)
 	remote("Crash"):FireServer()
