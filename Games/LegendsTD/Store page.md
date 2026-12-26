@@ -55,6 +55,18 @@ Average place out of 12, 10 fresh strong judges each (1 = tapped first): old fon
 Known faults: 5% alone reads as a sale or free money (B); on the new icon some judges took the sandal for a cannon, so it needs one more fix if picked.
 Proposal: C for this thumbnail, the new icon after the sandal fix. Every other creature gets its own lettering or none. The live pictures stay until the Home test ends on 2 January.
 
+**Owner picked C, "claw letters" (27 Dec).** The other live pictures now have letters made for their own character too. All in `art/store/final/look/`, old beside new on `set.jpg`. Nothing uploaded.
+
+| Picture | Letters | Live now | New |
+|---|---|---|---|
+| `C claw letters.jpg` | LEGENDARY, bone claws | (new picture) | 6.2 (old font 6.0) |
+| `C grandma knitted MAX.jpg` | LVL 1 and MAX knitted, wool arrow | 6.8 | 8.2 |
+| `C el silbon felt BOSS.jpg` | BOSS 1 HP! in purple felt and gold | 7.5 | 7.0 |
+| `C kappa ice BOSS.jpg` | BOSS 1 HP! in ice | 6.3 | 7.3 |
+| `C kappa ice icon.png` | BOSS 1 HP! in ice, real sandal | 7.3 | 5.8 |
+
+Average place of 12, 1 is best, 6 fresh strong judges per picture: too few to call any of these a real win or loss. The Kappa thumbnail was moved a few pixels after the test. First round without the story words (only MAX or BOSS): 11.4, 10.8, 8.2, so the words came back. The sandal on the icon: 4 of 4 said mallet, now 4 of 4 say slipper. Still weak: some judges see bread in the El Silbon sandal, and one calls the grandma babyish. `icon no words.png` is the spare without words (8.8).
+
 ## Three new ideas drawn by ChatGPT, 27 Dec 2026: NOT uploaded, the owner picks
 Files in `art/store/final/gpt/`: `legendary5.jpg`, `team.jpg` (BOSS to MINE), `wave.jpg` (FINAL WAVE), one page for the owner: `sheet.jpg`. Prompts: `art/store/gpt/prompts 27 Dec.md`.
 Same page and judges as below, average place of 12, 1 is best, 12 judges each. Only compare inside one round.
