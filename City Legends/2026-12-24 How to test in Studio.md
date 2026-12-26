@@ -19,6 +19,7 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 - **A missing message after pressing Escape in a test was Roblox's own menu taking the next key, not a bug.** Escape closes our card and also opens Roblox's menu; the next key goes there. Log the presses before blaming the screen.
 - **`K.real()` sometimes answers "no picture".** Then set `workspace:SetAttribute("FlatUi", true)` on the client, open the window again and take a plain screenshot. FlatUi goes away with the Play.
 - **To drive with real keys after `K.start()`:** clear the player attribute `TestDrive` on the client. While it is there the car ignores the keyboard (25 Dec: it looked like a broken engine).
+- **Roads, or pictures of a place:** `tools/perf/drive_test.luau` (`_G.D.drive`, `.look`, `.done`). **End of every turn:** `tools/leave_studio.luau`.
 - **To drive by script:** leave `TestDrive` on and set `TestThrottle`, `TestBrake`, `TestSteer`, `TestHandbrake` on the player (client).
 - `K.start()` sets the hour back to day: set `PreviewHour` and `PreviewRain` on the client after it.
 - **The crate opening test runs in 22 parts, six at a time** (`python tools/market/opening/runtest.py phone` and `pc`, about 32 s each).

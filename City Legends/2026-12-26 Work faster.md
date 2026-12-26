@@ -32,5 +32,23 @@ Owner: "Try to make our workflow Quick & useful & efficient too", "Rework all th
 | Very long chats: every step reads all of it again | One job, one new session. The next job is a card with its whole brief on it |
 | Building first, asking "is it fun?" last | A small street version first, five minutes of play by the owner, then finish it or throw it away ([[2026-12-26 Why it feels boring - and the first fix]]) |
 
+## Efficient, quick and ultra high quality (26 Dec, night)
+Owner: "Try to make everything efficient, including our workflow & every details of it", "We need to be efficient, quick & ultra high quality."
+
+**Measured, not guessed:** the weekly limit is not what slows us (38% used, a day before it starts again). Studio is: one for everybody, 19 of the PC's 32 GB of memory, 10 minutes for a FULL check. And drive C had 2 GB left.
+
+| What cost time or quality today | Now |
+|---|---|
+| About 15 things to look at by hand before every save. The live game was once an unfinished save, ten saves had the test store in them | `tools/leave_studio.luau`: one call at the end of every turn. Puts right what it can, says CLEAN or what is wrong. Its first look found three test leftovers |
+| A drive over new roads and pictures took me 12 calls, and the first round drove across the roads | `tools/perf/drive_test.luau`: spots in, one line per spot out (bump, tilt, fall, what it hit); `look` for pictures, and it says when the camera is under the ground |
+| The check said FAIL because another session's files were half finished | `tools/one_check/unfinished.txt`, one line per script: `2026-12-26 guns-robberies client/HandGames`. Counts for that day only, so a forgotten line fails again |
+| The road job left 7 million entries in Studio's memory | `leave_studio` clears them and the undo list. Over 16 GB it says: close and open Studio once |
+| One chat for the whole month: 3.8 GB on drive C, every step read 316,000 tokens | It ends with the road job. Every next job has its own session |
+| Figma, Descript and Gemini trading (99 tools) are loaded in every session and never used for the game | The owner's switch, asked 26 Dec |
+
+**Quick and high quality are the same rule: say before you start how you will know it is good.** Every brief has five lines: the owner's words, what is there now (with numbers), what "done" looks like (something to measure or a real photo to compare), which files are yours, what you must not touch. At the end somebody who did not build it looks at it: the check, a test script or a fresh helper with only the photo and the picture.
+
+**Order of work with one Studio:** at most three sessions. One has Studio, for 30 minutes at most. The others read, model and write until it is their turn, so that a turn is only: put in, look, check, `leave_studio`, save.
+
 ## Only the owner
 Two real players (police catches a robber), one cheap real purchase, one real cheap phone. These are open since 24 Dec, and no session can do them.

@@ -53,7 +53,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 ## Working in Studio
 - **Take your turn first:** there is one Studio. Run `sh tools/studio_turn.sh take <name> <minutes> "<what for>"` as a BACKGROUND command (it waits in line and wakes you), and `free <name>` when done. Needed for start_stop_play, screen_capture, tests in a Play and save_place; never for files or reading in Edit.
 - The master is the place saved on Roblox. **Never `rojo build` over it**: it would drop the map. Change the map only when asked.
-- How to test: `City Legends/2026-12-24 How to test in Studio.md`. Use the test store for the run. **Before every save, and after any crash: the store is `CityLegends_v1` again, `HttpEnabled` is off, test helpers and test attributes are out.** Check that Studio really says it saved.
+- How to test: `City Legends/2026-12-24 How to test in Studio.md`. Use the test store for the run. **Before every save, and after any crash: run `tools/leave_studio.luau` (Edit). It puts the live store back, takes test parts out and must say CLEAN.** Then check that Studio really says it saved. Roads and bridges: `tools/perf/drive_test.luau`. Scripts you have not finished: list them in `tools/one_check/unfinished.txt`.
 - Before a publish, Studio's scripts must equal `src/`: `tools/repo_vs_studio.luau`, then `python tools/sync_auto.py`. Compare by checksum. Then the vault's `Release check` note.
 - **One-button check** after every job (SHORT, 3 minutes) and before every publish (FULL): the two calls are in `City Legends/2026-12-26 One-button check.md`. All PASS, or say what fails.
 - **Push only with `sh tools/safe_push.sh`.** Never a plain merge, pull or stash: other sessions' work sits in this folder.
