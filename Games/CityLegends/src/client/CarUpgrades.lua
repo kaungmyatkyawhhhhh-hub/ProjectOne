@@ -3,7 +3,7 @@
 	  * keeps each owned car's level, XP, Car Points, parts, settings and builds, and the spare parts
 	    (CarCall "state", then the server's CarProgress pushes); UI.carInfo reads them for the garage,
 	    the HUD strip over the speedometer shows the driven car's class and level
-	  * a level-up pops up "CAR LEVEL n" with the CP it gave, a free part pops up too
+	  * a free part pops up (a car level comes quietly: owner, 26 Dec)
 	The parts screen itself is client/Workshop (2026-11-06): it sets CarUpgrades.screen.
 ]]
 
@@ -25,8 +25,6 @@ export type Info = { level: number, xp: number, need: number, cp: number, parts:
 
 local _player = Players.LocalPlayer
 local L = Config.CarLevels
-local GOLD = Color3.fromRGB(255, 196, 92)
-local GREEN = Color3.fromRGB(110, 224, 150)
 
 local call: RemoteFunction? = nil
 local cache: { [string]: { [string]: any } } = {}
@@ -209,16 +207,7 @@ function CarUpgrades.init()
 					st.look = st.look or old.look
 				end
 				cache[st.carId] = st
-				if st.levelUp then
-					local name = Cars.get(st.carId).Name
-					UI.popup("CAR LEVEL " .. tostring(st.level), 0, GOLD)
-					UI.toast(string.format("+%d CP for the %s: spend it on parts (garage: UPGRADE) or Optima Werkz", tonumber(st.gainedCp) or 0, name), GOLD)
-					if (tonumber(st.level) or 0) >= L.Max then
-						task.delay(2.5, function()
-							UI.toast(Cars.upper(Cars.makeOf(name)) .. " brand bonus: cheaper at Rider Auto", GREEN)
-						end)
-					end
-				end
+				-- (owner, 26 Dec: "remove the car level up pop up") a car level comes quietly: the workshop and the strip show it
 				changed()
 			end)
 		end
