@@ -142,7 +142,7 @@ for a, b in PIL: box(S, 'brick', a, b, 1.5, 5., -2.4, 12.7, 'nws', tuple((.33 if
 for i, x in enumerate((27.35, 53.85)): box(S, f'bl{i+1}', x - .1, x + .1, -1., 1.35, 9.95, 11.45, 'ns', uz=(0, 1.6), fit=True); box(S, 'metal', x - .1, x + .1, -1., 1.35, 9.95, 11.45, 'wetb'); box(S, 'metal', x - .05, x + .05, .1, .2, 11.5, 12.7, 'nwse')
 # pylons, wayfinding post
 for x in PYL:
-    y = -5.65; box(S, 'metal', x - .6, x + .6, y - .6, y + .6, -1.8, 2.1, 'nwset'); box(S, 'fairy', x - .65, x + .65, y - .65, y + .65, 2.15, 12.25, 'nwset', uz=(0, 10.), fit=True); box(S, 'metal', x - .55, x + .55, y - .55, y + .55, 12.3, 13.5, 'nwsetb')
+    y = -5.65 if x < 50 else -5.85; box(S, 'metal', x - .6, x + .6, y - .6, y + .6, -1.8, 2.1, 'nwset'); box(S, 'fairy', x - .65, x + .65, y - .65, y + .65, 2.15, 12.25, 'nwset', uz=(0, 10.), fit=True); box(S, 'metal', x - .55, x + .55, y - .55, y + .55, 12.3, 13.5, 'nwsetb')
     box(S, 'metal', x + .6, x + 1.6, y - .5, y + .1, 13., 13.5, 'nwsetb'); disc(Wt, x + 1.1, y - .2, 12.94, .36); Wt.poly([(x + .62, y - .56, 13.03), (x + 1.58, y - .56, 13.03), (x + 1.58, y - .56, 13.47), (x + .62, y - .56, 13.47)], [(0, 0)] * 4)
 box(S, 'totem', -35.3, -33.6, -8., -6., -1.8, 10.6, 'nwse', (1.02, .95, .8, .8, 1, 1), (0, 12.4), True, dict(w='post', s='post', e='post')); box(S, 'stone', -35.3, -33.6, -8., -6., -1.8, 10.6, 't')
 # terrace, steps, railing
@@ -156,6 +156,7 @@ for i in range(1, 6):                                                # five thin
         X = XS0 + 4 * k; S.poly([(X, y, z), (X + 4, y, z), (X + 4, y, z + .4), (X, y, z + .4)], [T('tread', 0, 0), T('tread', 4, 0), T('tread', 4, 1), T('tread', 0, 1)], 1.); S.poly([(X, y1, z), (X + 4, y1, z), (X + 4, y, z), (X, y, z)], [T('tread', 0, .02), T('tread', 4, .02), T('tread', 4, .5), T('tread', 0, .5)] if i < 5 else [T('tread', 0, .9), T('tread', 4, .9), T('tread', 4, .75), T('tread', 0, .75)], 1.)
     S.poly([(XS0, y, -2.4), (XS0, y1, -2.4), (XS0, y1, z), (XS0, y, z)], [T('stone', 0, 0), T('stone', y - y1, 0), T('stone', y - y1, z + 2.4), T('stone', 0, z + 2.4)], .3)
 skirt(S, 'stone', XS0, XS1 + 4, 0., -2.4, TN - 2., .25)
+if REAL: box(S, 'stone', -25., DX1, -6.7, 0., -2.4, 0, 's', (.6,) * 6); box(S, 'stone', XS0, -31.5, 7., 58., -2.4, TN, 'e', (.6,) * 6)      # the open ends of both terraces
 bar(S, 'fascia', S_P1, S_F + 4, .05, 3.4, 16.2, 17.2, 'ft', 'lr', (1., .8, 1.), 'metal'); bar(S, 'lit', S_P1, S_F + 4, .05, 3.4, 16.2, 17.2, 'b', '', (1., 1., 1.))
 def rail(x0, x1, y, up=0.):
     for z, t, w in ((2.62 + up, .085, .15), (1.75 + up, .035, .035), (.9 + up, .035, .035)): box(S, 'metal', x0, x1, y - w, y + w, z - t, z + t, 'nwse' + 'tb', (.55,) * 4 + (.8, .4))
@@ -164,12 +165,12 @@ def rail(x0, x1, y, up=0.):
 rail(-31.6, -18.2, -6.1); rail(4., 26., -6.1); rail(31., 55., -6.1); rail(-45.8, -34.4, -.4)
 # hedge: a clipped row with an uneven skin
 for x0, x1 in ((-40.6, -5.), (-4.9, 57.)):
-    n = round((x1 - x0) / 1.35); prof = [(-10.35, -1.3), (-10.5, -.1), (-10.25, .95), (-9.2, 1.22), (-8.2, .98), (-8.05, -1.3)]; R = []
+    n = round((x1 - x0) / 1.35); prof = [(-9.65, -1.3), (-9.8, -.1), (-9.55, .95), (-8.5, 1.22), (-7.5, .98), (-7.35, -1.3)]; R = []
     for i in range(n + 1): R.append([(x0 + (x1 - x0) * i / n + rnd.uniform(-.1, .1) * (0 < i < n), y + rnd.uniform(-.13, .13), z + (rnd.uniform(-.12, .12) if z > -1 else 0)) for y, z in prof])
     hv = [0, 1.5, 3., 3.3, 2.9, .2]; pp = lambda i: 9 * abs((i * 1.35 / 9) % 2 - 1)
     for i in range(n):
         for j in range(5): S0, S1 = R[i], R[i + 1]; a = [S0[j], S1[j], S1[j + 1], S0[j + 1]]; u0, u1 = pp(i), pp(i + 1); G.poly(a, [T('hedge', u0, hv[j]), T('hedge', u1, hv[j]), T('hedge', u1, hv[j + 1]), T('hedge', u0, hv[j + 1])], ((.14, .14, .27, .27), (.27, .27, .42, .42), (.42, .42, 1., 1.), (1., 1., .7, .7), (.3, .3, .15, .15))[j])
-    for r, s in ((R[0], 1), (R[-1], -1)): q = r if s == 1 else r[::-1]; G.poly(q, [T('hedge', 1 + p[1] + 11, p[2] + 1.9) for p in q], .28)
+    for r, s in ((R[0], 1), (R[-1], -1)): q = r if s == 1 else r[::-1]; G.poly(q, [T('hedge', 1 + p[1] + 10.3, p[2] + 1.9) for p in q], .28)
 YB = P(S_END)[1]; S.poly([(-A0, YB, 0), (-A0, YB - .45, 0), (-A0, YB - .45, 19.3), (-A0, YB, 19.3)], [T('metal', 0, 0), T('metal', .4, 0), T('metal', .4, 2), T('metal', 0, 2)], .6)                                                      # plain back and south side of the bank, so that no view looks into it
 box(S, 'metal', -A0, DX0, 3.5, YB, 0, 33.7, 'e', (.6,) * 6); box(S, 'metal', -A0, DX0 - .12, 3.55, YB, DT0 - .4, 33.7, 's', (.8,) * 6); box(S, 'metal', -A0, DX0 - .12, Y1 - .1, YB, 0, DT0 - .4, 's', (.6,) * 6)
 box(S, 'metal', DX0, 55.05, 3.95, Y1, 0, DZ0, 's', (.7,) * 6); box(S, 'metal', 55.05, DX1, 4., Y1, DZ0, DT0, 'b', (.6,) * 6); box(S, 'metal', DX0, 55.05, 4., Y1 - .06, 0, DZ0, 'e', (.6,) * 6)
