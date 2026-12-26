@@ -1,4 +1,6 @@
 # Only-light auras (26 Dec 2026)
+
+**27 Dec: this LOOK is REJECTED, do not install `patch.luau`.** Owner on Elemental: "These look bad and theyre with the muscles that i dont like". "Only light, no props" still stands. Next: Elemental alone, 3 different versions from real particles and beams that rise off the whole body, shown as pictures from inside the game on the October body (3 moments, front and back). What may stay: the switch, the show / hide dragon button, no floor light. The Candy Cane menu picture is now slanted stripes (turning arms could be read as a forbidden sign).
 Owner: "Yes, only light". Six auras had solid parts: North Star, Elemental, Living Legend, Candy Cane, Blizzard, Fairy Lights. They become light behind the body. Built and tested offline, NOT in the game yet.
 
 **Rules:** no solid object; nothing on the floor or under the feet; light behind the body, slow, no flicker; face, chest and back stay visible; rarer = richer light; perks unchanged.

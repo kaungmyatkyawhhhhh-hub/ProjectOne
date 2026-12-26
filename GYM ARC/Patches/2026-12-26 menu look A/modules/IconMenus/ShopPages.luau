@@ -79,7 +79,7 @@ local function ownedWord(face: Instance, x: number, y: number, w: number, size: 
 -- one small card (238 x 151, 262 x 146): picture left, three lines, the button
 local function small(parent: Instance, api, entry, words, x: number, y: number, w: number, h: number, owned: boolean)
 	local face = M.Card(parent, entry and entry.item.key or "TrainerOwned", x, y, w, h, M.Of("DoubleGains"), false, if entry then function() api.pick(entry) end else nil, { calm = owned, at = { 52, 50 } })
-	draw(face, words[1], 0, -8, 1, owned)
+	draw(face, words[1], if M.A then 5 else 0, -8, if M.A then 0.96 else 1, owned)
 	local name, line, sub = words[2], words[3], words[4]
 	local big = #name < 9
 	local tx, tw = 100, w - 106
@@ -106,10 +106,12 @@ local function vip(parent: Instance, api, entry, owned: boolean)
 	if M.On("Live") and head then Shop.Live(room, head, -76, 0, 374, 278) end
 	M.Text(face, "VIP", 50, 12, 24, 110, nil, LEFT, { Rotation = -6 })
 	M.Icon(face, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 })
+	-- (look A: the three perks stand on one dark strip, never on your arm)
+	if M.A then M.Tile(Glow.New("Frame", { Name = "Perks", Position = UDim2.fromOffset(202, 12), Size = UDim2.fromOffset(92, 202) }, face), M.Of("DoubleGains"), 92, 202, { at = false, k = 0.7 }) end
 	for i, perk in ipairs({ { "coins", pct(FX.VIPCoins) }, { "star_blue", pct(FX.VIPGains) }, { "barbell", "VIP Gym" } }) do
-		local y = 8 + (i - 1) * 66
-		M.Icon(face, IconArt.Small(perk[1]), 220, y, 54, { Name = "Perk" .. i })
-		M.Text(face, perk[2], if i == 3 then 19 else 24, 196, y + 38, 102, LINE, nil, { Name = "PerkWord" .. i })
+		local y = 8 + (i - 1) * 66 + (if M.A then 6 else 0)
+		M.Icon(face, IconArt.Small(perk[1]), if M.A then 225 else 220, y, if M.A then 44 else 54, { Name = "Perk" .. i })
+		M.Text(face, perk[2], if i == 3 then 19 else 24, 196, y + (if M.A then 39 else 38), 102, if M.A then nil else LINE, nil, { Name = "PerkWord" .. i })
 	end
 	if owned then ownedWord(face, 14, 258, 278, 32) return end
 	local text, robux, kind = api.button(entry)

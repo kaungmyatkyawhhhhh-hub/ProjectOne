@@ -8,7 +8,7 @@ local ACT = { Use = "Use!", Equip = "Wear", Unequip = "Take off", Hide = "Hide",
 local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt", ["Stamina regen"] = "treadmill", ["Max stamina"] = "treadmill", ["Luck"] = IconArt.For("stat:Luck", "gifts"), ["Lasts"] = "clock", ["Time"] = "clock",
 	["Holds up to"] = "barbell" }
 
-local SHORT = { TitanSerum = "Titan", MonsterMix = "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
+local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
 -- (bright look) each food has its own colour, here and in the item bar
 local function boostOf(entry): string? return string.match(entry.key, "^boost:(.+)$") end
 function Items.Name(entry): string return SHORT[boostOf(entry) or ""] or entry.name or "" end
@@ -51,6 +51,10 @@ function Items.Start(ctx)
 		return M.Of("Snack")
 	end
 	local function picture(parent, entry, x, y, s)
+		if M.A then -- (look A: a real product is slimmer than the old round icons, so it is drawn bigger; the meal is wide: its number stays free)
+			if s == 104 then x, y, s = if boostOf(entry) == "GymMeal" then 13 else 22, if boostOf(entry) == "GymMeal" then 3 else -5, if boostOf(entry) == "GymMeal" then 116 else 120
+			elseif s == 124 then x, y, s = 71, -22, 134 end
+		end
 		local art = IconArt.Item[boostOf(entry) or ""]
 		local props = { ImageTransparency = if entry.dim then 0.5 else 0 }
 		if art then return M.Icon(parent, art, x, y, s, props) end

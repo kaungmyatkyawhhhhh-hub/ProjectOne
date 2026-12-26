@@ -194,7 +194,7 @@ def arrow():hud('arrowup',{'GREEN':flat((.02,.42,.09))},rot=(0,0,-16))
 def tray():kit('CoachDexShop/detail/DexDetail.glb','SampleTray__',{},rot=(0,0,-20))
 def tipjar():kit('CoachDexShop/detail/DexDetail.glb','TipJar__',{},rot=(0,0,-20))
 def cap():kit('BossGear/FlintHat.glb','',{},rot=(0,0,-28))
-def supps():item('ProteinPowder','ProteinPowder_v2.png',(-.34,.1,-.5),0,1.18,(.45,.01,.012));item('PreWorkout','PreWorkout_v2.png',(.5,-.35,-.5),0,1.1)
+def supps():item('ProteinPowder','ProteinPowder_v2.png',(-.34,.1,-.5),0,1.18);item('PreWorkout','PreWorkout_v2.png',(.5,-.35,-.5),0,1.1)
 # --- More
 def present(c=RD,r=GOLD,rot=-24):return lambda:kit('Present/Present.glb','',{'Box':c,'Lid':c,'Ribbon':r},rot=(0,0,rot))
 def daily():present()()
@@ -243,7 +243,7 @@ def rack():kit('PowerRack/PowerRack.glb','Rack_',{'Frame':BLK,'Chrome':STEEL,'St
 def one(n,s=1.2,rz=0):return lambda:item(n,n+'_v2.png',(0,0,-.5),rz,s)
 for _n in('Shake','CoconutWater','Creatine','ElitePreWorkout','GainsSupp','PreWorkout','ProteinPowder','StaminaSupp','StarterBoost','Supplements'):globals()['f_'+_n]=one(_n)
 for _n in('TitanSerum','BeastFormula','MonsterMix'):globals()['f_'+_n]=one(_n)
-LB='WORK_FOLDER/'
+LB='WORK_FOLDER/la/labels/'
 # (owner 26 Dec: real labelled product, no gadgets) the three serums and the older tubs on our own tub and bottle shapes, each its own shape + colour + label
 def prod(shape,n,sc,lid,body=None):
     def f():

@@ -21,7 +21,7 @@ IconArt.Real = {
 	rank_IronBeast = "", rank_Juggernaut = "", rank_Leviathan = "", rank_Lifter = "", rank_Nameless = "", rank_Powerhouse = "", rank_Regular = "", rank_Rookie = "",
 	rank_Tiny = "", rank_Unkillable = "", rank_WorldBreaker = "", shakes = "", shop = "", sleigh = "", starter = "", stats = "", stamina = "", rush = "",
 	 supps = "", tick = "", tire = "", top = "", trash = "", f_GymMeal = "", weight = "",
-	whistle = "", whistle2 = "", xmas = "",
+	whistle = "", whistle2 = "", xmas = "", roll = "",
 	s_exp = "", s_bolt = "", s_pulse = "", s_time = "", s_weight = "", s_dna = "", s_crew = "", s_top = "", s_glow = "", s_rep = "", s_luck = "",
 }
 -- a picture's older name -> the real object that takes its place
@@ -35,7 +35,7 @@ IconArt.Thing = { Shake = "f_Shake", GymMeal = "f_GymMeal", CoconutWater = "f_Co
 	BeastFormula = "f_BeastFormula", StarterBoost = "f_StarterBoost", LiftBoost = "expclock",
 	VIP = "crown", DoubleGains = "exp2", DoubleCoins = "coins", AutoLift = "dumb1", Pumped = "fire", CoinsSmall = "coins1", CoinsMedium = "coins2", CoinsLarge = "coins3", CoinsHuge = "coins4", StarterPack = "starter", PremiumPack = "premium",
 	ShakePack = "shakes", ServerBoost = "crewstar", EndlessStamina = "stamina", LiftBoost2x = "expclock", Supp_ElitePreWorkout_1 = "f_ElitePreWorkout", DnaToken = "dna", DnaTokenPack = "dna3", DnaTokenPack10 = "dna10", ExtraTrainer = "whistle",
-	ExtraTrainer2 = "whistle2", AuraPack = "aura", AuraRollsLink = "aura", SuppLink = "supps", XPass_Premium = "sleigh", HolidayPass = "cane",
+	ExtraTrainer2 = "whistle2", AuraPack = "aura", AuraRollsLink = "roll", SuppLink = "supps", XPass_Premium = "sleigh", HolidayPass = "cane",
 	["bar:0"] = "bar1", ["bar:1"] = "bar2", ["bar:2"] = "bar3", ["bar:3"] = "bar4", ["bar:4"] = "bar5", ["bar:legend"] = "bar6",
 	["pose:FrontDoubleBiceps"] = "dumbred", ["pose:FrontLatSpread"] = "weight", ["pose:SideChest"] = "bench", ["pose:AbsAndThigh"] = "belt", ["pose:MostMuscular"] = "armtable", ["pose:BackDoubleBiceps"] = "bar4",
 	["pose:HighFive"] = "crew2", ["pose:VictoryWave"] = "tire", ["more:Stats"] = "stats", ["stat:Luck"] = "luck", ["perk:auto"] = "dumb1", ["pack:exp"] = "f_StarterBoost", ["pack:rush"] = "rush" }
@@ -233,7 +233,7 @@ local function tabWidth(text: string, small: boolean?): number return if Paint.A
 		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, if M.Skin() then M.Color.White else M.Color.Coin, LEFT, { Name = "Amount" })
 ]=], [=[
 		if M.A then M.Icon(stage, "coins", tx + 3, 14, 27) else M.Icon(stage, "coins", tx + 1, 12, 32) end
-		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, if M.Skin() then M.OnBar else M.Color.Coin, LEFT, { Name = "Amount" })
+		api.have = M.Text(stage, spec.have(), if M.A then 20 else 18, tx + 32, if M.A then 19 else 20, 778 - tx - 32, if M.A then nil elseif M.Skin() then M.OnBar else M.Color.Coin, LEFT, { Name = "Amount" })
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
 			if not clear then Glow.Image(root, "vignette", { Size = UDim2.fromScale(1, 1) }) end
@@ -446,6 +446,20 @@ local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt
 local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt", ["Stamina regen"] = "treadmill", ["Max stamina"] = "treadmill", ["Luck"] = IconArt.For("stat:Luck", "gifts"), ["Lasts"] = "clock", ["Time"] = "clock",
 ]=] },
 	{ function() return S.UI.IconMenus.Items end, [=[
+local SHORT = { TitanSerum = "Titan", MonsterMix = "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
+]=], [=[
+local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+	local function picture(parent, entry, x, y, s)
+]=], [=[
+	local function picture(parent, entry, x, y, s)
+		if M.A then -- (look A: a real product is slimmer than the old round icons, so it is drawn bigger; the meal is wide: its number stays free)
+			if s == 104 then x, y, s = if boostOf(entry) == "GymMeal" then 13 else 22, if boostOf(entry) == "GymMeal" then 3 else -5, if boostOf(entry) == "GymMeal" then 116 else 120
+			elseif s == 124 then x, y, s = 71, -22, 134 end
+		end
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
 		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
 ]=], [=[
 		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
@@ -537,10 +551,10 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 M.Look = LOOK
 ]=], [=[
 }
--- (26 Dec, switch IconLookA: the calm flat look; its table and its hands are in LookA. Off = the file is not even read)
+-- (26 Dec, switch IconLookA: the calm look on the same metal; its table is in LookA. Off = the file is not even read)
 local A = if GlowUI.On("IconLookA") then require(script.Parent:WaitForChild("LookA")) else nil
 M.A = A ~= nil
-if A then LOOK = A.Look(LOOK) end
+if A then LOOK = A.Look(LOOK :: any) end
 M.Look = LOOK
 ]=] },
 	{ function() return S.UI.IconMenus.Paint end, [=[
@@ -548,6 +562,32 @@ M.Font = Font.new(LOOK.Letters.Family)
 ]=], [=[
 M.Font = if A then Font.new(LOOK.Letters.Family, (LOOK.Letters :: any).Weight) else Font.new(LOOK.Letters.Family)
 M.Caps = if A then A.Caps else function(text: string): string return text end
+]=] },
+	{ function() return S.UI.IconMenus.Paint end, [=[
+		if not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
+		New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside)
+]=], [=[
+		local calm = (LOOK :: any).Calm -- (look A: a soft pool of light behind the picture, no weight plate)
+		if calm then
+			New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - calm.pool * (if look.dim then 0.4 else 1), AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2 * calm.size, R * 2 * calm.size) }, inside)
+		elseif not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
+		if not calm then New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside) end
+]=] },
+	{ function() return S.UI.IconMenus.Paint end, [=[
+	rim.ImageColor3, rim.ImageTransparency = if look.ready then Color3.fromHex(LOOK.Ready) else t.rim or t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Edge.dim else look.rim or LOOK.Edge.card)
+]=], [=[
+	local quiet = (LOOK :: any).Calm and not look.ready and not look.picked and t.rim and not t.wide and LOOK.Calm.rim or nil -- (look A: a plain card's gold line is dim)
+	rim.ImageColor3, rim.ImageTransparency = if look.ready then Color3.fromHex(LOOK.Ready) else t.rim or t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Edge.dim else look.rim or quiet or LOOK.Edge.card)
+]=] },
+	{ function() return S.UI.IconMenus.Paint end, [=[
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, ready = look.ready, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+]=], [=[
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, ready = look.ready, picked = look.picked, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+]=] },
+	{ function() return S.UI.IconMenus.Paint end, [=[
+	local rubber = tile(parent, "Rubber", IconArt.Shape.rubber, LOOK.Rubber, 0)
+]=], [=[
+	local rubber = tile(parent, "Rubber", IconArt.Shape.rubber, LOOK.Rubber, if A then (LOOK :: any).Calm.rubber else 0)
 ]=] },
 	{ function() return S.UI.IconMenus.Paint end, [=[
 	local L = LOOK.Letters
@@ -612,7 +652,7 @@ M.TabWord = Color3.fromHex(LOOK.Tab.word) -- the word on the picked tab
 ]=], [=[
 M.TabWord = Color3.fromHex(LOOK.Tab.word) -- the word on the picked tab
 M.OnBar = if A then M.TabWord else WHITE -- a word on the title bar
-if A then A.Hands(M, { plate = plate, three = three, tones = tones, New = New, INK = INK, WHITE = WHITE }) end
+if A then A.Hands(M, { plate = plate, New = New, WHITE = WHITE }) end
 ]=] },
 	{ function() return S.UI.IconMenus.Poses end, [=[
 local M = require(script.Parent)
@@ -664,9 +704,25 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 	if item.coins then return { if M.A then { icon(IconArt.For(item.key, "coins")) } else pile(PILE[item.key] or 1), short(ctx.coinsOf(item)), "Coins" } end
 ]=] },
 	{ function() return S.UI.IconMenus.ShopPages end, [=[
-		M.Icon(face, perk[1], 220, y, 54, { Name = "Perk" .. i })
+	draw(face, words[1], 0, -8, 1, owned)
 ]=], [=[
-		M.Icon(face, IconArt.Small(perk[1]), 220, y, 54, { Name = "Perk" .. i })
+	draw(face, words[1], if M.A then 5 else 0, -8, if M.A then 0.96 else 1, owned)
+]=] },
+	{ function() return S.UI.IconMenus.ShopPages end, [=[
+	M.Icon(face, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 })
+]=], [=[
+	M.Icon(face, "crown", 2, -15, 50, { Name = "Crown", Rotation = -16 })
+	-- (look A: the three perks stand on one dark strip, never on your arm)
+	if M.A then M.Tile(Glow.New("Frame", { Name = "Perks", Position = UDim2.fromOffset(202, 12), Size = UDim2.fromOffset(92, 202) }, face), M.Of("DoubleGains"), 92, 202, { at = false, k = 0.7 }) end
+]=] },
+	{ function() return S.UI.IconMenus.ShopPages end, [=[
+		local y = 8 + (i - 1) * 66
+		M.Icon(face, perk[1], 220, y, 54, { Name = "Perk" .. i })
+		M.Text(face, perk[2], if i == 3 then 19 else 24, 196, y + 38, 102, LINE, nil, { Name = "PerkWord" .. i })
+]=], [=[
+		local y = 8 + (i - 1) * 66 + (if M.A then 6 else 0)
+		M.Icon(face, IconArt.Small(perk[1]), if M.A then 225 else 220, y, if M.A then 44 else 54, { Name = "Perk" .. i })
+		M.Text(face, perk[2], if i == 3 then 19 else 24, 196, y + (if M.A then 39 else 38), 102, if M.A then nil else LINE, nil, { Name = "PerkWord" .. i })
 ]=] },
 	{ function() return S.UI.IconMenus.ShopPages end, [=[
 	if b then add(1, "star_blue", if mins % 60 == 0 then mins // 60 .. (if mins == 60 then " hour" else " hours") else mins .. " min", times(b.effects.gains) .. " EXP") end
@@ -713,35 +769,41 @@ if require(script.Parent:WaitForChild("GlowUI")).On("IconLookA") then -- (look A
 end
 return UI
 ]=] },
+	{ function() return S.Config.Boosts end, [=[
+name = "Monster Mix",]=], [=[
+name = if require(script.Parent.GlowUI).On("IconLookA") then "Auto Mix" else "Monster Mix",]=] },
+	{ function() return S.Config.Monetization end, [=[
+name = "Monster Mix",]=], [=[
+name = if require(script.Parent.GlowUI).On("IconLookA") then "Auto Mix" else "Monster Mix",]=] },
+	{ function() return game:GetService("StarterPlayer").StarterPlayerScripts:FindFirstChild("PumpShopClient", true) end, [=[
+MonsterMix = "MONSTER",]=], [=[
+MonsterMix = if require(game:GetService("ReplicatedStorage").Shared.Config.GlowUI).On("IconLookA") then "AUTO MIX" else "MONSTER",]=] },
+	{ function() return game:GetService("StarterPlayer").StarterPlayerScripts:FindFirstChild("InventoryClient", true) end, [=[
+name = "Aura Roll", image = ROLL_ART,]=], [=[
+name = "Aura Roll", image = require(game:GetService("ReplicatedStorage").Shared.Config.IconArt).Get("roll") or ROLL_ART,]=] },
 }
 local NEW = {
 	{ "LookA", [=[
--- IconMenus.LookA (26 Dec 2026, the owner: "Use A"): the calm flat look. Switch: Config/GlowUI IconLookA; off = nobody reads this file and everything is as before.
--- What it is: flat blue-grey cards with a dark edge and one darker lip, ONE gold title bar, strong condensed capitals (Oswald, built into Roblox), gold only for the bar,
--- the picked card and the best thing, green = go, red = close. No weight plate, brushed steel, rubber, glow or light sweeping over buttons.
--- It gives Paint another table (Look) and other hands (Hands). It asks for nothing itself: Paint, IconMenus and Dress all read it through Paint.
+-- IconMenus.LookA (27 Dec 2026): the calm look on our own metal. Switch: Config/GlowUI IconLookA; off = nobody reads this file and everything is as before.
+-- The owner, 26 Dec: "Use A", then about its flat colours: "These colourings are bad. The 2nd pic's colouring and gradients & textures are better" (2nd = the live game).
+-- So the brushed gold, the dark steel, the gold rims and the green metal are Paint's own, untouched. New here: real pictures, strong condensed capitals (Oswald, built into
+-- Roblox), a soft light behind a picture instead of a weight plate, and only the picked card and the best thing have a bright rim.
+-- It changes Paint's table (Look) and gives it a few hands (Hands). It asks for nothing itself: Paint, IconMenus and Dress all read it through Paint.
 local A = {}
-local OUT = "#0D0F13"
-local STEEL = { "#5E697D", "#566073", "#3C4453" } -- light (top), main (bottom), lip
+local OUT = "#12151C"
 function A.Look(L)
-	L.Ink = OUT
-	L.Colors = { Steel = STEEL, Gold = { "#F0BB3F", "#F0BB3F", "#B9811A" }, Best = { "#B98A24", "#A67A1C", "#6A4F14" }, Green = { "#29B958", "#26B153", "#137234" }, Red = { "#D9382A", "#D3301F", "#8C170C" }, Bar = { "#8FAAD2", "#7F9CC8", "#566E94" } }
-	L.Rim, L.Ready = "#566073", "#4BE07F"
-	L.Style.title, L.Style.xmas, L.Style.best, L.Style.bar = "Gold", "Gold", "Best", "Bar"
 	L.Things.TopAdvent, L.Things.Me = "reward", "best"
-	L.Hard = { Light = { "#3CB565", "#1C7A3D" }, Working = { "#3F7FD6", "#24528F" }, Heavy = { "#DB8A34", "#93551A" }, PR = { "#D3301F", "#8C170C" } }
-	L.Buttons = { green = L.Colors.Green, red = L.Colors.Red, glass = { "#333B49", "#2F3643", "#1B2028" }, white = { "#FFFFFF", "#F2F5F9", "#AEB8C8" }, off = { "#3A414E", "#373D49", "#262B34" }, gold = L.Colors.Gold }
-	L.Window, L.Steel, L.Well = { "#2A2F39", "#2A2F39" }, "#2A2F39", { "#171A20", "#171A20" }
-	L.Tab = { on = { "#FFFFFF", "#FFFFFF" }, foot = "#FFFFFF", word = OUT, off = { "#2A2F39", "#2A2F39" } }
-	L.Corner, L.Line, L.Down = 5, { card = 2.4, window = 3, button = 2.4, tab = 2 }, { big = 4, small = 3, button = 3.4, window = 4 }
-	L.Dim, L.DimInk = 0.5, "#262B34"
-	L.Turn = 90
+	L.Tab.word = OUT
+	L.Window = { "#262A35", "#14161D" }
+	L.Calm = { rim = 0.42, pool = 0.34, size = 1.5, rubber = 0.45 } -- rim of a plain card, the soft light behind a picture (how strong, how big), how clear the rubber of the window is
+	L.Edge = { card = 1, dim = 0.22, button = 0.45 }
+	L.Line = { card = 3, window = 4, button = 2.6, tab = 2.6 }
 	-- Em: how big a letter is drawn against the old ones (Oswald's capitals are taller, its words 13 % narrower); Line: one line of it is 1.482 high
 	L.Letters = { Family = "rbxasset://fonts/families/Oswald.json", Weight = Enum.FontWeight.Bold, Line = 1.482 * 0.92, Top = -0.084, Middle = -0.035, Edge = 0.05, Least = 15, Pad = 0, High = 0.86, ButtonHigh = 0.98 }
 	L.Wide = { Best = 1.83, Auras = 2.58, Boosts = 2.97, Packs = 2.55, Bag = 1.58, Bars = 2.07, Ranks = 2.57, Gifts = 2.1, Workout = 3.74, Days = 1.97, Prizes = 2.64, Climb = 2.39, Present = 3.29, Other = 0.52 }
 	-- colours that words ask for -> what they get: numbers of money stay yellow, everything else is white or a quiet grey
 	L.Words = { ffd84a = "#FFD257", ffb35c = "#DFE4EC", ["8fd0ff"] = "#FFFFFF", c3c8d2 = "#BFC7D4", ["9fd8ff"] = "#FFFFFF" }
-	L.Picked, L.Deep = { "#94A0B5", "#8B96AB", "#626D81" }, false
+	L.Deep = false
 	return L
 end
 
@@ -753,48 +815,12 @@ function A.Caps(text: string): string
 	end))
 end
 
--- the hands that draw. t = { plate, three, tones, New, INK, WHITE }
+-- the hands that draw. t = { plate, New, WHITE }
 function A.Hands(M, t)
-	local LOOK, plate, INK, WHITE = M.Look, t.plate, t.INK, t.WHITE
-	local function fill(a: Color3, b: Color3): any return if a == b then a else ColorSequence.new(a, b) end
-	-- three plates: the dark edge, the lip, the face. A fourth (a thin frame) only for what can be taken now, or has its own colour (how rare, which aura)
-	local function card(face: Instance, c, look)
-		local k = look.k or 1
-		local r, e, down = look.r or LOOK.Corner * math.max(k, 0.7), (look.line or LOOK.Line.card) * k, (look.down or 0) * k
-		local frame = if look.picked then nil elseif look.ready then Color3.fromHex(LOOK.Ready) elseif c.wide and not look.dim then c.rim else nil
-		local top, main, lip = c[1], c[2], c[3]
-		if look.picked then top, main, lip = Color3.fromHex(LOOK.Picked[1]), Color3.fromHex(LOOK.Picked[2]), Color3.fromHex(LOOK.Picked[3]) end
-		plate(face, "Ink", r, 0, 0, 0, -down, INK)
-		if frame then
-			plate(face, "Frame", math.max(r - e, 1.5), e, e, e, e - down, frame)
-			e += 2.2 * k
-		end
-		plate(face, "Lip", math.max(r - e, 1.5), e, e, e, e - down, lip)
-		plate(face, "Fill", math.max(r - e, 1.5), e, e, e, e, fill(top, main))
-	end
-	M.SteelPlate = function(face, c, _w, _h, look) card(face, c, look) end
-	function M.Card(face, color, w, h, look)
-		card(face, t.tones(color, look.dim), { k = look.k, r = look.r and math.min(look.r, LOOK.Corner + 1), dim = look.dim, ready = look.ready, picked = look.picked, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
-	end
-	function M.Plate(face, art, h)
-		face:SetAttribute("Go", if art == "green" then true else nil)
-		card(face, t.three(LOOK.Buttons[art] or LOOK.Buttons.glass), { k = math.clamp(h / 40, 0.55, 1), line = LOOK.Line.button, down = LOOK.Down.button })
-	end
-	function M.Band(parent, color) card(parent, t.tones(color), { line = LOOK.Line.window, down = LOOK.Down.window }) end
-	function M.Window(parent)
-		local e = LOOK.Line.window
-		plate(parent, "Ink", LOOK.Corner + 1, 0, 0, 0, 0, INK)
-		plate(parent, "Fill", LOOK.Corner - 1, e, e, e, e, Color3.fromHex(LOOK.Window[1]))
-	end
-	function M.Tab(face, on)
-		if on then plate(face, "Ink", LOOK.Corner, 0, 0, 0, 0, INK) end
-		local e = if on then LOOK.Line.tab else 0
-		plate(face, "Fill", LOOK.Corner - 1, e, e, e, e, Color3.fromHex(if on then LOOK.Tab.on[1] else LOOK.Tab.off[1]))
-	end
-	function M.Cross(face)
+	function M.Cross(face) -- (a clean white cross, no black one behind it)
 		for _, turn in ipairs({ 45, -45 }) do
 			local bar = t.New("Frame", { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(28, 6.5), Rotation = turn }, face)
-			plate(bar, "Bar", 1, 0, 0, 0, 0, WHITE)
+			t.plate(bar, "Bar", 1, 0, 0, 0, 0, t.WHITE)
 		end
 	end
 end
