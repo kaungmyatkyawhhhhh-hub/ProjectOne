@@ -190,8 +190,22 @@ local function cells(t: number, dt: number)
 	end
 end
 
+-- what you hear in there: a lock before a door slides, the truck's engine, its doors
+local was: { [string]: boolean } = {}
+local function edge(key: string, on: boolean): boolean
+	local turned = was[key] ~= nil and was[key] ~= on
+	was[key] = on
+	return turned
+end
+local function hear(key: string, volume: number, speed: number, at: BasePart): Sound
+	local s = Audio.play(key, volume, speed, at)
+	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 10, 120
+	return s
+end
+
 local riding = false
 local truckZ = JD.Truck.Yard
+local engineAt = 0
 local function move(t: number, dt: number, near: boolean)
 	local r = rig :: Rig
 	local officer = player:GetAttribute("Officer") ~= nil
@@ -201,12 +215,18 @@ local function move(t: number, dt: number, near: boolean)
 		local at = CFrame.new(c.door - v(0, 0, JD.DoorSlide * cellOpen[i])) * CFrame.Angles(0, math.rad(90), 0)
 		put(r.doors[i], at)
 		r.doorWalls[i].CFrame = F * CFrame.new(c.door - v(0, -4.5, JD.DoorSlide * cellOpen[i]))
+		if edge("cell" .. i, cellOpen[i] > 0.01) and near then
+			hear("HandClunk", 0.7, 0.8, r.doorWalls[i])
+		end
 	end
 	for i, g in JD.Gates do
 		local k = JD.gateOpen(i, t)
 		put(r.gates[i], CFrame.new(g.at + g.slide * k))
 		r.gateWalls[i].CFrame = F * CFrame.new(g.at + g.slide * k + v(0, 4.8, 0))
 		r.gateWalls[i].CanCollide = not officer
+		if (edge("gate" .. i, k > 0.01) or edge("gateEnd" .. i, k > 0.98)) and near then
+			hear("HandClunk", 0.8, 0.6, r.gateWalls[i])
+		end
 	end
 	local truck = JD.truck(t)
 	put(r.yard, CFrame.new(74 - 25 * truck.gate, 0, 64.2))
@@ -219,6 +239,19 @@ local function move(t: number, dt: number, near: boolean)
 		root.CFrame = F * CFrame.new(0, 0, truck.z - truckZ) * F:Inverse() * root.CFrame
 	end
 	truckZ = truck.z
+	if edge("truck", truck.moving) and near then
+		if truck.moving then
+			hear("EngineStart", 0.5, 0.75, r.truckBack)
+		end
+	end
+	if truck.moving and near and os.clock() > engineAt then
+		engineAt = os.clock() + 1
+		local s = hear("Engine", 0.35, 0.62, r.truckBack) -- (a second at a time: it stops by itself)
+		task.delay(1.1, s.Destroy, s)
+	end
+	if edge("leaves", truck.doors > 0.02) and near then
+		hear("HandThud", 0.7, 0.7, r.truckBack)
+	end
 	local at = JD.truckFrame(truck.z)
 	put(r.truck[1], at)
 	put(r.leaves[1], at * CFrame.new(3.6, 2.1, 7.06) * CFrame.Angles(0, math.rad(125) * truck.doors, 0))
@@ -505,6 +538,7 @@ local function enter()
 	OnFoot.footMode()
 	closeCamera(true)
 	inside = true
+	Audio.play("HandClunk", 0.8, 0.55) -- (the cell's door behind you)
 	UI.fade(false, 0.4)
 end
 
@@ -520,7 +554,7 @@ local function onEvent(info: any)
 		hot = false
 		if info.how == "breakout" then
 			UI.popup("YOU GOT OUT", 0, Theme.Money)
-			Audio.ui("LevelUp")
+			Audio.play("RobAway", 0.6)
 		end
 		-- (Main.client's tryAttach puts you in the car and fades back in; this is only for when no car comes)
 		UI.fade(true, 0.3)
@@ -537,7 +571,7 @@ local function onEvent(info: any)
 		end)
 	elseif info.kind == "spotted" then
 		UI.flash(HOT)
-		Audio.ui("Error")
+		Audio.play("RobCaught", 0.6)
 		UI.toast("They saw you: back to your cell", Theme.Danger)
 		UI.fade(true, 0.45)
 		task.wait(0.45)

@@ -394,6 +394,7 @@ local ICON_COLOR: { [string]: Color3 } = {
 	fuel = Color3.fromRGB(120, 200, 255),
 	service = Color3.fromRGB(255, 170, 90),
 	police = Color3.fromRGB(70, 130, 255),
+	taxi = Color3.fromRGB(240, 190, 60),
 }
 local function venueIcon(parent: Instance, kind: string, size: number): ImageButton
 	local k2 = table.find(MenuArt.venues2, kind)
@@ -420,9 +421,10 @@ local function venueIcon(parent: Instance, kind: string, size: number): ImageBut
 		Size = UDim2.fromScale(0.86, 0.86),
 		Parent = b,
 	})
-	if kind == "police" then -- (26 Dec: the kit's own shield, the picture row has none)
+	local own = ({ police = "shield", taxi = "cars" } :: any)[kind] -- (26 Dec: signs from the kit, the picture row has none)
+	if own then
 		b.Sign:Destroy()
-		Pack.icon("shield", size * 0.72, { Name = "Sign", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = b })
+		Pack.icon(own, size * 0.72, { Name = "Sign", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = b })
 	end
 	return b
 end

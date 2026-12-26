@@ -7,7 +7,8 @@
 # Old lines and versions stay in git: git log -p refs/vault/online -- "GYM ARC/Founder lock.md"
 set -u
 # the status settings make a commit here take 0.2 s instead of 12 (no search through loose files and pictures)
-git(){ command git -c core.safecrlf=false -c status.showUntrackedFiles=no -c status.renames=false "$@"; }
+# lowSpeed: git stops after 20 s without data from GitHub, instead of hanging
+git(){ command git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 -c core.safecrlf=false -c status.showUntrackedFiles=no -c status.renames=false "$@"; }
 cd "${VAULT:-$(dirname "$0")/../..}" && [ -d "GYM ARC" ] || { echo "STOP: run the copy in the vault, Roblox Playbook/Tools/vault.sh"; exit 1; }
 R=refs/vault/online.$$; trap 'git update-ref -d $R 2>/dev/null; rm -f "${IDX:-}" "${TMPF:-}"' EXIT
 TRAIL="Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"

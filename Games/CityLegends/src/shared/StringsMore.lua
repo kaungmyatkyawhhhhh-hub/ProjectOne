@@ -920,6 +920,7 @@ local T: { [string]: { any } } = {
 	["jail.back"] = { "BACK IN %d", "%d စက္ကန့်အကြာ ပြန်လာမယ်", true },
 	["jail.out"] = { "YOU GOT OUT", "လွတ်သွားပြီ", true },
 	["jail.seen"] = { "They saw you: back to your cell", "သူတို့ မြင်သွားပြီ: အခန်းထဲ ပြန်သွားရမယ်", true },
+	["jail.taxi"] = { "Taxi drivers start here", "တက္ကစီသမားတွေ ဒီကနေ စတယ်", true },
 	["jail.place"] = { "Patrol cars start here. Caught robbers sit in its jail", "ကင်းလှည့်ကားတွေ ဒီကထွက်တယ်။ မိသွားတဲ့ လုယက်သူတွေ ဒီမှာ အချုပ်ကျတယ်", true },
 	-- (end of the 24 Dec words)
 }

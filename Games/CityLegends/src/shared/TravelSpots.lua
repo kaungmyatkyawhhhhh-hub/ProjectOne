@@ -46,6 +46,7 @@ local INFO = {
 	home = "Your house",
 	service = "Oil, tyres, brakes, engine and body repair",
 	police = "Patrol cars start here. Caught robbers sit in its jail",
+	taxi = "Taxi drivers start here",
 	fuel = "Fuel, fast chargers and a car wash",
 	ggfest = "GG Gaming Fest, 21-22 Nov: the GG Quest",
 }
@@ -109,6 +110,7 @@ function TravelSpots.list(): { Spot }
 	local JailData = require(Shared:WaitForChild("JailData"))
 	if JailData.On and Config.activeMap() == "Yangon" then
 		table.insert(list, { id = "police", name = JailData.Name, icon = "police", info = INFO.police, cf = JailData.Arrive })
+		table.insert(list, { id = "taxirank", name = "Taxi Rank", icon = "taxi", info = INFO.taxi, cf = JailData.spot(-190, 0.12, -1, -1, 0) })
 	end
 	-- (the dispatch's own spot on the pavement: CityLayout's lane search only knows the old city)
 	for k, dsp in ActivityData.dispatch do

@@ -17,7 +17,7 @@ script can't make a real click). A button that is hidden, off the screen or unde
 A FAIL you did not expect: read the measured value first, then correct the game, or, if a player would see no fault, KNOWN / the limit here.
 If a run was cut off (Studio closed): Go(f.Parent, "SHORT", { force = true }) puts everything back first; or call Off(). A second Go() while
 one is running is refused: it would put the live store back under the running one.
-Proof that it catches faults: Plants.luau, Go(f.Parent, "SHORT", { plant = "six" }). ]]
+Proof that it catches faults: Plants.luau, Go(f.Parent, "SHORT", { plant = "short" }). ]]
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
@@ -27,7 +27,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "14"
+Check.VERSION = "15"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -204,7 +204,7 @@ function Check.Go(kit: Folder, mode: string, opts: any): string
 	local left = if cut then select(2, Check.Off()) else {}
 	local lock = Instance.new("Folder")
 	lock.Name = KEEP
-	lock:SetAttribute("Until", id + Check.LIMIT[mode] + 150)
+	lock:SetAttribute("Until", id + Check.LIMIT[mode] + 200)
 	lock.Parent = SS
 	task.spawn(function()
 		say("BEGIN", id .. " " .. mode .. " v" .. Check.VERSION .. (if opts.plant then " planted=" .. tostring(opts.plant) else ""))
@@ -286,7 +286,7 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolea
 	local started = os.clock()
 	local function play(n: number, args: any): any
 		args.city, args.run, args.mode, args.only, args.hold = true, n, mode, opts.only, opts.hold
-		args.limit = if opts.hold then opts.hold else math.max(20, (if mode == "SHORT" then 160 else Check.LIMIT.FULL - 20) - (os.clock() - started))
+		args.limit = if opts.hold then opts.hold else math.max(20, (if mode == "SHORT" then 210 else Check.LIMIT.FULL - 20) - (os.clock() - started)) -- (210: a slow PC needs up to 70 s for the player's side alone)
 		assert(string.find(SSS.Server.PlayerData.Source, store, 1, true), "the test store is gone from PlayerData: no Play on the real saves")
 		local got, ok, err = nil, false, nil
 		for _ = 1, 10 do
@@ -438,17 +438,17 @@ function Check.Server()
 	-- "text\n" lines the client found wrong
 	local function take(b, faults: any) for _, f in faults or {} do b.fail(f) end end
 
-	block("load " .. args.run, 75, function(b)
+	block("load " .. args.run, 130, function(b)
 		b.at = "waiting for the player"
 		player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
 		b.at = "waiting for the save"
 		b.want(waitFor(20, function() local d = data() return d and d.Loaded end), "the save never loaded")
 		b.at = "waiting for the main menu"
-		local r = ask(50, "load")
+		local r = ask(110, "load")
 		if not b.want(r.up, "the main menu never came") then return end
-		local secs = os.clock() - started - r.after
-		b.note(string.format("menu after %.0f s", secs))
-		b.want(secs < 25, string.format("the main menu came after %.0f s (limit 25)", secs))
+		-- (from the moment the player's own side began: before it Studio loads that side, 5 to 70 s, only the PC)
+		b.note(string.format("menu after %.0f s", r.mine))
+		b.want(r.mine < 25, string.format("the main menu came after %.0f s (limit 25)", r.mine))
 		b.want((r.first == true) == (args.run == 1), if args.run == 1 then "a new player is not asked for the language" else "a player who comes back is asked for the language again")
 	end)
 	if not player or not data() then return finish() end
@@ -522,6 +522,13 @@ function Check.Server()
 			take(b, r.faults)
 		end)
 		block("screens", 75, screens)
+		block("sound", 50, function(b)
+			local r = ask(45, "sound")
+			b.row.checks = r.n
+			b.note(r.n .. " sounds")
+			for _, line in r.notes do b.note(line) end
+			take(b, r.faults)
+		end)
 		if args.mode == "SHORT" then block("save", 25, function(b)
 			fill()
 			local was = snapshot()
@@ -657,14 +664,24 @@ Check.SCREENS = {
 }
 
 function Check.Client()
+	local started = os.clock()
 	local player = Players.LocalPlayer
 	local gui = player:WaitForChild("PlayerGui")
 	local wire = RS:WaitForChild(WIRE)
-	for _, e in LogService:GetLogHistory() do
-		if e.timestamp >= os.time() - workspace.DistributedGameTime - 4 and broke(e.message, e.messageType) then wire.Errors:FireServer(e.message) end
+	local lost, noSounds = {}, false -- the sounds Audio.lua gave up on: lost[id] = { why, names }
+	local function heard(text: string, kind: Enum.MessageType)
+		if broke(text, kind) then wire.Errors:FireServer(string.sub(text, 1, 400)) end
+		local name, id, why = string.match(text, "sound (%S+) %((%S+)%) did not load %((%a+)%)")
+		if name then
+			lost[id] = lost[id] or { why = why, names = {} }
+			if not table.find(lost[id].names, name) then table.insert(lost[id].names, name) end
+		end
+		noSounds = noSounds or string.find(text, "could not preload sounds", 1, true) ~= nil
 	end
-	LogService.MessageOut:Connect(function(text, kind) if broke(text, kind) then wire.Errors:FireServer(string.sub(text, 1, 400)) end end)
-	local started = os.clock()
+	for _, e in LogService:GetLogHistory() do
+		if e.timestamp >= os.time() - workspace.DistributedGameTime - 4 then heard(e.message, e.messageType) end
+	end
+	LogService.MessageOut:Connect(heard)
 	local K = require(RS:WaitForChild("_PlayKit")) :: any
 	local game_ = player:WaitForChild("PlayerScripts"):WaitForChild("Client")
 	local function mod(name: string): any return require(game_:WaitForChild(name)) end
@@ -803,7 +820,39 @@ function Check.Client()
 		task.wait(0.6)
 		K.phone()
 		local asks = waitFor(1.5, function() for _, b in buttons() do if b.Name == "my" then return true end end end) == true
-		return { up = true, first = asks, after = os.clock() - t0 }
+		return { up = true, first = asks, mine = t0 - started }
+	end
+	-- the sounds that did not load, each tried once more (a slow line is not a lost sound). One that is not ours is a note, no fault:
+	-- Studio may be refused a sound that the game may play
+	function do_.sound()
+		mod("Audio").waitReady(20)
+		local ids, n, again, notes, faults, done = {}, 0, {}, {}, {}, false
+		for _, v in require(RS.Shared.Config).Sounds do
+			local list = if type(v) == "table" then v else { v }
+			for _, id in list do
+				if type(id) == "string" and id ~= "" and not ids[id] then ids[id] = true n += 1 end
+			end
+		end
+		if noSounds then table.insert(faults, "could not preload sounds: only the built-in ones play") end
+		for id in lost do
+			local s = Instance.new("Sound")
+			s.SoundId = id
+			table.insert(again, s)
+		end
+		task.spawn(function()
+			pcall(function() game:GetService("ContentProvider"):PreloadAsync(again, function(id, status) if lost[id] then lost[id].why = status.Name end end) end)
+			done = true
+		end)
+		waitFor(12, function() return done end)
+		for id, l in lost do
+			local names = table.concat(l.names, "+")
+			if l.why == "Success" then table.insert(notes, names .. " loaded only the second time") continue end
+			local ok, info = pcall(function() return game:GetService("MarketplaceService"):GetProductInfo(tonumber(string.match(id, "%d+")) or 0) end)
+			local other = ok and info.Creator and info.Creator.CreatorTargetId ~= game.CreatorId
+			if other then table.insert(notes, "not ours, did not load in Studio: " .. names)
+			else table.insert(faults, string.format("%s did not load twice (%s, %s): the built-in sound plays", names, l.why, id)) end
+		end
+		return { n = n, notes = notes, faults = faults }
 	end
 	function do_.newPlayer(lang: string)
 		local why = press(lang, 5)

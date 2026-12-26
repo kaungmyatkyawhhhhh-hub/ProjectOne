@@ -11,7 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.dirname(os.path.dirname(HERE)))
 sys.stdout.reconfigure(encoding="utf-8")
 
-# the player's own actions: name, file, and the function (or a piece of code that stands in it) that has to make the sound
+# the player's own actions: name, file, and the function (or a piece of code that stands in it) that has to make the sound; None = the
+# whole file
 ACTIONS = [
     ("engine, wind and tyres", "client/Audio", "Audio.engine"),
     ("gear change", "client/Audio", "self.shift"),
@@ -22,7 +23,7 @@ ACTIONS = [
     ("scrape along a wall", "client/Driving/Step", "s.scrapeT[sd] = 0"),
     ("hard landing", "client/Driving/Step", "s.airT > 0.25"),
     ("nitro", "client/Driving/Render", "e.Color = NITRO_FLAME"),
-    ("near pass whoosh", "client/Driving", 'remote("CutUp"):FireServer('),
+    ("close pass", "client/Driving", 'remote("CutUp"):FireServer('),
     ("blinker", "client/Driving/Render", "if lit ~= before then"),
     ("car door", "client/CarDoors", "play"),
     ("knock over a lamp, tree or pole", "client/Knockables", "knock"),
@@ -31,20 +32,18 @@ ACTIONS = [
     ("steps of people", "client/PedSounds", "plant"),
     ("a person is hit", "client/PedSounds", "PedSounds.hit"),
     ("city background", "client/Audio", 'amb.Name = "Ambience"'),
-    ("market", "client/YangonStreetLife", None),
-    ("pagoda", "client/HolySites", None),
+    ("market you drive past", "client/PlaceSounds", None),  # (no such script yet: the plan makes it)
     ("rain", "client/Audio", "Audio.rainLoop"),
     ("race countdown", "client/Activities", "countdown"),
-    ("race checkpoint", "client/Activities", "cp > #r.checkpoints"),
+    ("race checkpoint", "client/Activities", "Magnitude < A.CheckpointRadius then"),
     ("race finished", "client/Activities", "finishRace"),
     ("delivery starts", "client/Activities", "startJob"),
     ("delivery done", "client/Activities", "finishJob"),
     ("duel finished", "client/Activities", "finishDuel"),
     ("chip found", "client/Activities", "LEGENDS CHIP"),
     ("job stop done", "client/JobsClient", 'invoke("arrive")'),
-    ("speed trap, drift, big air", "client/ChallengesClient", "onResult"),
     ("shutter clock runs out", "client/BankClient", "Out before the shutter is down"),
-    ("robbery: notes", "client/HandGames", "me.combo"),
+    ("robbery: notes", "client/HandGames", "me.combo += 1"),
     ("robbery: vault wheel", "client/HandGames", "turn"),
     ("robbery: wheel let go", "client/HandGames", "letGo"),
     ("robbery: glass cut slips", "client/HandGames", "slip"),
@@ -52,11 +51,11 @@ ACTIONS = [
     ("gun out or away", "client/GunsClient", "cycle"),
     ("seen in jail", "client/JailClient", "watched"),
     ("arrested, into the cell", "client/JailClient", "enter"),
-    ("button", "client/UI", "button"),
+    ("button", "client/UI", "b.Activated:Connect(Audio.click)"),
     ("money comes in", "client/UI", "showPopup"),
     ("level up", "client/UI", "showLevel"),
-    ("crate opens", "client/CrateOpening", "CrateOpening.play"),
-    ("wheel prize", "client/RewardsClient", 'Audio.cutUp(if result.big then 12 else 8'),
+    ("crate opens", "client/CrateOpening", None),
+    ("wheel prize", "client/RewardsClient", 'UI.popup(if super then "SUPER SPIN" else "SPIN"'),
     ("daily gift", "client/Main", "UI.onDailyClaim"),
     ("photo mode", "client/PhotoMode", "PhotoMode.open"),
 ]
@@ -64,12 +63,19 @@ ACTIONS = [
 AUDIO = {"cutUp": "CutUp", "crash": "Crash", "scrape": "Crash", "click": "UIClick", "boom": "Impact", "passBy": "PassBy", "whoosh": "wind",
          "tick": "tick", "backfire": "boom", "engineStart": "EngineStart", "engine": "Engine", "rainLoop": "wind"}
 COMMON = {"UIClick", "UITab", "UIOpen", "UIClose", "UIConfirm", "UICash"}  # the same meaning everywhere (a press, a window, money): never SHARED
-OWNER = {"CutUp": "Earned", "Crash": "crash", "UILevelUp": "level up", "PassBy": "near pass whoosh", "tick": "blinker", "Engine": "engine, wind and tyres"}  # whose sound it is; everybody else borrows it
+OWNER = {"CutUp": "Earned", "Crash": "crash", "UILevelUp": "level up", "PassBy": "close pass", "tick": "blinker", "wind": "engine, wind and tyres", "Engine": "engine, wind and tyres",
+         "CameraFlash": "PoliceEvent.camera", "GunLight": ("shot", "GunFx"), "GunHeavy": ("shot", "GunFx")}  # whose sound it is; everybody else borrows it
 NOW = {"task.spawn": 0, "task.defer": 0, "task.delay": 1, "pcall": 0, "xpcall": 0, "coroutine.wrap": 0}  # these run what they are given: which argument
 MONEY = "if amount > 0 and color == Theme.Money then"  # client/UI showPopup: a popup has the coin sound only with a sum, in the money colour
 
-TOKEN = re.compile(r"""(?P<skip>--\[(?P<a>=*)\[.*?\](?P=a)\]|--[^\n]*|\s+)|(?P<s>\[(?P<b>=*)\[.*?\](?P=b)\]|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(?P<n>[A-Za-z_]\w*)|(?P<o>\d[\w.]*|\.\.\.|[=~<>+\-*/%^]=|\.\.=?|::|->|.)""", re.S)
+TOKEN = re.compile(r"""(?:\s+|--\[(?P<a>=*)\[.*?\](?P=a)\]|--[^\n]*)*(?:(?P<s>\[(?P<b>=*)\[.*?\](?P=b)\]|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(?P<n>[A-Za-z_]\w*)|(?P<o>\d[\w.]*|\.\.\.|[=~<>+\-*/%^]=|\.\.=?|::|->|\S))""", re.S)
 BEFORE_VALUE = set("= ( , { [ + - * / % ^ .. == ~= < > <= >= # += -= *= /= ..= return and or not in until while if elseif".split())
+
+
+def read(path, memo={}):
+    if path not in memo:
+        memo[path] = open(path, encoding="utf-8").read()
+    return memo[path]
 
 
 class Block:
@@ -83,19 +89,18 @@ class File:
     all = {}
 
     def __init__(self, path):
-        self.path, self.key, self.text = path, path.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".server.lua", "").replace(".lua", ""), open(path, encoding="utf-8").read()
+        self.path, self.key, self.text = path, path.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".server.lua", "").replace(".lua", ""), read(path)
         self.w, self.line, self.isname, n, at = [], [], [], 1, 0
         for m in TOKEN.finditer(self.text):
-            if m.lastgroup != "skip" and not m["skip"]:
-                n += self.text.count("\n", at, m.start())
-                at = m.start()
-                self.w.append(m[0])
-                self.line.append(n)
-                self.isname.append(bool(m["n"]))
+            i = m.start(m.lastgroup)
+            n += self.text.count("\n", at, i)
+            at = i
+            self.w.append(m[m.lastgroup])
+            self.line.append(n)
+            self.isname.append(m.lastgroup == "n")
         self.functions, self.done = {}, {}
         self.blocks()
-        self.modules = {m[1]: m[2] for m in re.finditer(r"local (\w+)[^=\n]*= [^\n]*(?:require|mod)\([^\n]*?\"(\w+)\"\)*", self.text)}
-        self.soundvars = set(re.findall(r"(\w+)(?:: Sound\??)? = Instance\.new\(\"Sound\"\)", self.text)) | set(re.findall(r"(\w+): Sound\b", self.text))
+        self.modules = {m[1]: m[2] for m in re.finditer(r"(\w+)(?: ?:[^=\n]*)? = [^\n]*(?:require|mod)\([^\n]*?\"(\w+)\"\)*", self.text)}
 
     @staticmethod
     def get(key):
@@ -238,12 +243,21 @@ class File:
         return out
 
     def names_in(self, ks):
-        """the sound names in an argument: "A", or if x == "b" then "A" else "B" """
-        return [self.w[k][1:-1] for k in ks if self.w[k][0] in "\"'" and self.w[k - 1] not in ("==", "~=") and self.w[k + 1] != ".."]
+        """the sound names in an argument: "A", or if x == "b" then "A" else "B", or BUILTIN.a"""
+        return [self.w[k][1:-1] for k in ks if self.w[k][0] in "\"'" and self.w[k - 1] not in ("==", "~=", "..") and self.w[k + 1] != ".."] + [self.w[k + 2] for k in ks if self.w[k] == "BUILTIN" and self.w[k + 1] == "."]
 
-    def calls(self, a, z, skip=()):
+    def only_if(self, i, a):
+        """word i runs only in some cases: an if that starts after a stands round it"""
+        b = self.top
+        while b:
+            b = next((k for k in b.kids if k.end is not None and k.start < i < k.end), None)
+            if b and b.kind == "if" and b.start >= a:
+                return True
+        return False
+
+    def calls(self, a, z, skip=(), buttons=False):
         """(name, its arguments, word) of every call that runs in a..z"""
-        cuts = self.later(a, z) + list(skip)
+        cuts = list(skip) if buttons else self.later(a, z) + list(skip)
         i = a
         while i < z:
             for c in cuts:
@@ -284,47 +298,55 @@ class File:
                         return g, b
         return None, None
 
-    def sounds(self, a, z, skip=(), seen=()):
-        """the sounds that a..z plays"""
+    def sounds(self, a, z, skip=(), seen=(), buttons=False):
+        """the sounds that a..z plays; "Crash?" = only in some cases"""
         out = set()
-        for name, args, i in self.calls(a, z, skip):
-            last = name.rsplit(".", 1)[-1]
-            if name.startswith("Audio.") and last in ("play", "pickCustom"):
-                out |= set(self.names_in(args[0])) or {"(a sound)"}
+        for name, args, i in self.calls(a, z, skip, buttons):
+            last, got = name.rsplit(".", 1)[-1], set()
+            first = args[0] if args else []
+            if name in ("Audio.play", "Audio.pickCustom", "pickCustom"):
+                got = self.names_in(first)
+                got = {n for n in got if n in known() or n.startswith("rbxasset")} if got else {"(a sound)"}
             elif name in ("Audio.ui", "Audio.uiNow"):
-                out |= {"UI" + n for n in self.names_in(args[0])} or {"UI..."}
+                got = {"UI" + n for n in self.names_in(first)} or {"UI..."}
             elif name.startswith("Audio.") and last in AUDIO and self.key != "client/Audio":
-                out.add(AUDIO[last])
+                got = {AUDIO[last]}
             elif name == "UI.popup":
                 colour, sum_ = "".join(self.w[k] for k in args[2]) if len(args) > 2 else "", [self.w[k] for k in args[1]] if len(args) > 1 else ["0"]
                 if colour.endswith("Theme.Money") and sum_ != ["0"] and MONEY in File.get("client/UI").text:
-                    out.add("UICash")
+                    got = {"UICash"}
             elif name == "UI.levelUp":
-                out.add("UILevelUp")
-            elif last == "Play" and name.split(".")[0] in self.soundvars:
-                out.add("(a sound)")
-            elif name == "Instance.new" and self.names_in(args[0]) == ["Sound"]:
-                near = " ".join(self.w[i:i + 60])
-                m = re.search(r"SoundId.*? = (?:Config \. Sounds \. (\w+)|\"([^\"]+)\")", near)
-                out.add((m[1] or os.path.basename(m[2])) if m else "(a sound)")
-            elif len(seen) < 6:
+                got = {"UILevelUp"}
+            elif name == "Instance.new" and self.names_in(first) == ["Sound"]:
+                m = re.search(r"SoundId.*? = (?:Config \. Sounds \. (\w+)|\"([^\"]+)\")", " ".join(self.w[i:i + 60]))
+                got = {(m[1] or os.path.basename(m[2])) if m else "(a sound)"}
+            else:
                 f, b = self.find(name)
-                if b and b not in seen and f.key != "shared/Config":
-                    if b not in f.done:
-                        f.done[b] = f.sounds(*f.inside(b), seen=seen + (b,))
-                    got = set(f.done[b])
-                    if "(a sound)" in got and args[0]:  # hit("HandTick", 0.3): the name comes from here
-                        mine = {n for n in self.names_in(args[0]) if n in known()}
-                        got = got - {"(a sound)"} | (mine or {"(a sound)"})
-                    out |= got
-        return out
+                if b in seen:
+                    CIRCLES.append(name)
+                elif b:
+                    got = f.done.get(b)
+                    if got is None:
+                        n = len(CIRCLES)
+                        got = f.sounds(*f.inside(b), seen=seen + (b,))
+                        if len(CIRCLES) == n:
+                            f.done[b] = got
+                    if {"(a sound)", "(a sound)?"} & got:  # hit("HandTick", 0.3): the name comes from here
+                        mine = {n for n in self.names_in(first) if n in known()}
+                        got = {x for x in got if not x.startswith("(a sound)")} | mine if mine else got
+            out |= {x.rstrip("?") + "?" for x in got} if got and self.only_if(i, a) else got
+        out -= {x + "?" for x in out}
+        return {x for x in out if not x.startswith("(a sound)")} or out
+
+
+CIRCLES = []
 
 
 def hooks(memo={}):
     """UI.onJobsButton = ...: what other scripts hang on a button"""
     if not memo:
         for p in glob.glob("src/client/**/*.lua", recursive=True):
-            for m in re.finditer(r"^\s*(\w+\.on\w+) = (function|[\w.]+)", open(p, encoding="utf-8").read(), re.M):
+            for m in re.finditer(r"^\s*(\w+\.on\w+) = (function|(?!nil)[\w.]+)", read(p), re.M):
                 memo[m[1]] = (p.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".lua", ""), m[2])
         memo.setdefault("", None)
     return memo
@@ -344,12 +366,12 @@ def known(memo=set()):
 
 def missing():
     """names of sounds in the code that exist nowhere: {name: file:line}"""
-    text = "".join(open(p, encoding="utf-8").read() for p in glob.glob("src/shared/Config*.lua") + glob.glob("src/shared/Exhaust*.lua"))
+    text = "".join(read(p) for p in glob.glob("src/shared/Config*.lua") + glob.glob("src/shared/Exhaust*.lua"))
     made = set(re.findall(r"Config\.Sounds\.(\w+) =", text)) | known()
     starts = set(re.findall(r"Sounds\[\"(\w+_)\"? ?\.?\.?", text)) | {re.match(r"[A-Za-z]+_", k)[0] for k in made if "_" in k}
     out = {}
     for p in sorted(glob.glob("src/**/*.lua", recursive=True)):
-        raw = open(p, encoding="utf-8").read()
+        raw = read(p)
         if not re.search(r"Audio\.|pickCustom|Config\.Sounds|\bhit\(\"", raw):
             continue
         f = File.get(p.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".server.lua", "").replace(".lua", ""))
@@ -360,7 +382,7 @@ def missing():
                 first = f.args(k)[0]
                 if name in ("Audio.play", "Audio.pickCustom", "pickCustom"):
                     names = f.names_in(first)
-                    names += [f.w[x][1:-1] for x in first if f.w[x][0] == '"' and f.w[x + 1] == ".." and f.w[x][1:-1] not in starts]
+                    names += [f.w[x][1:-1] for x in first if f.w[x][0] == '"' and f.w[x + 1] == ".." and f.w[x - 1] != ".." and f.w[x][1:-1] not in starts]
                 elif name in ("Audio.ui", "Audio.uiNow"):
                     names = ["UI" + n for n in f.names_in(first)]
                 elif name in f.functions and "Config.Sounds[" in f.text and f.w[k - 2] != "function":
@@ -393,18 +415,26 @@ def remote_of(f, i):
         var = f.w[j + 1]
     else:
         var = f.w[j]
-    for k in range(i, 0, -1):
-        if f.w[k] == var and f.w[k - 1] in ("local", "then", "end") or (f.w[k] == var and f.w[k + 1] == "="):
-            for x in range(k, min(k + 40, i)):
-                if f.w[x] in ("WaitForChild", "FindFirstChild", "remote") and f.w[x + 2][0] == '"' and f.w[x + 2][1:-1] != "Remotes" and f.line[x] <= f.line[k] + 1:
-                    return f.w[x + 2][1:-1]
+    for _ in range(3):  # local r = Remotes:WaitForChild("Knock"), then remote = if r then r else nil
+        for k in range(i, 0, -1):
+            if f.w[k] == var and (f.w[k + 1] in ("=", ":") and f.w[k - 1] != "." and (f.w[k - 1] == "local" or f.w[k + 1] == "=")):
+                row = [x for x in range(k, min(k + 60, i)) if f.line[x] <= f.line[k] + 1]
+                for x in row:
+                    if f.w[x] in ("WaitForChild", "FindFirstChild", "remote") and f.w[x + 2][0] == '"' and f.w[x + 2][1:-1] != "Remotes":
+                        return f.w[x + 2][1:-1]
+                other = [f.w[x + 1] for x in row if f.w[x] == "if" and f.isname[x + 1]]
+                if other:
+                    var = other[0]
+                    break
+        else:
+            break
     return var
 
 
 def events():
     """(file, line, name, sounds) of every event"""
     for p in sorted(glob.glob("src/client/**/*.lua", recursive=True)):
-        if "OnClientEvent" not in open(p, encoding="utf-8").read():
+        if "OnClientEvent" not in read(p):
             continue
         f = File.get(p.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".lua", ""))
         for i, t in enumerate(f.w):
@@ -422,7 +452,7 @@ def events():
         if not f:
             yield key, 0, name, None
         elif place is None:
-            yield f, 1, name, f.sounds(0, len(f.w))
+            yield f, 1, name, f.sounds(0, len(f.w), buttons=True)
         elif place in f.functions:
             b = f.functions[place]
             yield f, f.line[b.start], name, f.sounds(*f.inside(b))
@@ -430,6 +460,9 @@ def events():
             n = f.text.count("\n", 0, f.text.find(place)) + 1
             if place not in f.text:
                 yield f, 0, name, None
+                continue
+            if "Audio." in place:
+                yield f, n, name, {AUDIO[re.search(r"Audio\.(\w+)", place)[1]]}
                 continue
             b = min((x for x in walk(f.top) if x.kind in ("function", "if", "do", "file") and f.line[x.start] <= n <= f.line[min(x.end, len(f.w) - 1)]), key=lambda x: x.end - x.start)
             a, z = f.inside(b) if b.kind == "function" else next((q[1], q[2]) for q in b.parts if f.line[q[0]] <= n <= f.line[q[2]]) if b.kind == "if" else (b.start, b.end)
@@ -521,10 +554,10 @@ def main():
     used = {}
     for r in rows:
         for s in r[4] or ():
-            used.setdefault(s, set()).add(r[3].split(".")[-1])
+            used.setdefault(s.rstrip("?"), set()).add(r[3].split(".")[-1])
     silent, shared, new, seen, show = 0, 0, [], set(), "--all" in sys.argv
     for path, line, key, name, s in rows:
-        own = {x for x in s or () if x not in COMMON}
+        own = {x.rstrip("?") for x in s or ()} - COMMON - {"(a sound)", "UI..."}
         lent = own and all(len(used[x]) > 1 and not name.startswith(OWNER.get(x, "?")) for x in own)
         seen.add(key)
         text = "%-34s %-46s " % ("%s:%d" % (path, line), name)

@@ -191,7 +191,10 @@ if Config.monacoOnly() then
 			table.insert(ActivityData.races, race)
 			ActivityData.raceById[race.id] = race
 		end
-		ActivityData.dispatch = world.dispatch
+		ActivityData.dispatch = table.clone(world.dispatch)
+		if Config.activeMap() == "Yangon" then -- (26 Dec) delivery's base (shared/JobBases, tools/jail_kit/build_jobs.py)
+			table.insert(ActivityData.dispatch, { name = "Parcel Depot", pos = Vector3.new(35344.8, 36.0, 27635.4) })
+		end
 		ActivityData.dropPoints = world.dropPoints
 		ActivityData.chips = world.chips
 	end

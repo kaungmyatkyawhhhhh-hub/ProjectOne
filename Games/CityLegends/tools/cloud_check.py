@@ -14,7 +14,10 @@ LOGS = os.path.expanduser("~/.claude/projects/D--ObsidianOne-Claude-Obsidian")
 STORE = "PlayerData.storeName = 'CityLegends_v1'"
 MUST_BE_OFF = {"guns": "guns", "carjobs": "car jobs"}  # guns: until the rating form is answered
 ROADS = 3326  # pieces, since the roads were rebuilt on 26 Dec
-ON_PURPOSE = {"client/LamboClusterArt"}  # the game's copy is shorter, known since 24 Dec
+KNOWN = {  # texts that were looked at and are in no commit: script, length, checksum
+    ("client/LamboClusterArt", 139872, 740412182),  # the game's copy is shorter on purpose, since 24 Dec
+    ("shared/Config", 126869, 493858534),  # 26 Dec: commit 1db3a19db but for the comment after Locks ("taps at the right moment")
+}
 COMMITS = 400  # how far back a script's text is looked for
 
 # single quotes, no backslash and no comment in here: it goes out as one line of JSON
@@ -59,12 +62,14 @@ def call(version):
 
 
 def answer(version, file):
-    """the newest answer for this version in the file, or in the session logs of the last day"""
-    files = [file] if file else [f for f in glob.glob(LOGS + "/**/*", recursive=True) if f.endswith((".jsonl", ".txt")) and time.time() - os.path.getmtime(f) < 86400]
+    """the newest answer for this version in the file, or in the session logs of the last hour"""
+    files = [file] if file else [f for f in glob.glob(LOGS + "/**/*", recursive=True) if f.endswith((".jsonl", ".txt")) and time.time() - os.path.getmtime(f) < 3600]
     for f in sorted(files, key=os.path.getmtime, reverse=True):
-        got = re.findall(r"CLOUDCHECK v=%s\|(.*?)\|END" % version, open(f, encoding="utf-8", errors="replace").read())
+        with open(f, "rb") as h:  # (only the end: a session log can be 4 GB)
+            h.seek(max(0, os.path.getsize(f) - 20_000_000))
+            got = re.findall(rb"CLOUDCHECK v=%s\|([^|]*(?:\|[^|]*){10})\|END" % version.encode(), h.read())
         if got:
-            return dict(x.split("=", 1) for x in got[-1].split("|"))
+            return dict(x.split("=", 1) for x in got[-1].decode("utf-8", "replace").split("|"))
     sys.exit("%s ? no answer of the cloud for this version found: make the two calls first (python tools/cloud_check.py %s)" % (version, version))
 
 
@@ -79,42 +84,38 @@ def key(f):
     return f[4:].replace(".server.lua", "").replace(".client.lua", "").replace(".lua", "").replace("/init", "")
 
 
-def git(*a):
-    return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+def git(*a, ask=None):
+    return subprocess.run(["git", *a], input=ask, capture_output=True, check=True).stdout
 
 
 def fit(sums):
-    """the commit whose src/ is most like the version: (commit, scripts that differ from it, those whose text is in no commit)"""
-    now = {f: b for b, f in re.findall(r"blob (\w+)\t(.*\.lua)", git("ls-tree", "-r", "HEAD", "src/"))}
+    """the commit whose src/ is most like the version: (commit, scripts that differ from it, {script: newest commit with its text})"""
+    now = {f: b for b, f in re.findall(r"blob (\w+)\t(.*\.lua)", git("ls-tree", "-r", "HEAD", "src/").decode())}
     steps = []  # newest first: (commit, [(file, blob before, blob after)])
-    for l in git("log", "--first-parent", "-m", "--raw", "--no-abbrev", "--no-renames", "--relative", "--format=@%h", "-%d" % COMMITS, "--", "src").splitlines():
+    for l in git("log", "--first-parent", "-m", "--raw", "--no-abbrev", "--no-renames", "--relative", "--format=@%h", "-%d" % COMMITS, "--", "src").decode().splitlines():
         if l.startswith("@"):
-            steps.append((l[1:], []))
+            steps.append((l[1:10], []))
         elif l.startswith(":") and l.endswith(".lua"):
             head, f = l.split("\t")
             steps[-1][1].append((f, *head.split()[2:4]))
-    texts = {(f, b) for f, b in now.items()} | {(f, b) for _, s in steps for f, old, new in s for b in (old, new) if int(b, 16)}
-    same, order = {}, sorted(texts)  # (file, blob) -> is it the text in the version?
-    out = subprocess.run(["git", "cat-file", "--batch"], input="".join(b + "\n" for _, b in order).encode(), capture_output=True, check=True).stdout
-    at = 0
-    for f, b in order:
-        end = out.index(b"\n", at)
-        size = int(out[at:end].split()[2])
-        body, at = out[end + 1:end + 1 + size].replace(b"\r\n", b"\n"), end + size + 2
-        want = sums.get(key(f))
-        same[f, b] = want is not None and want[0] == len(body) and want[1] == ck(body)
-    known = {key(f) for (f, _), ok in same.items() if ok}
-    best = None
+    texts = sorted({(f, b) for f, b in now.items()} | {(f, b) for _, s in steps for f, *two in s for b in two if int(b, 16)})
+    sizes = git("cat-file", "--batch-check=%(objectsize)", ask="".join(b + "\n" for _, b in texts).encode()).split()
+    # only a text of the right length is read (git holds them all with plain line ends)
+    same = {(f, b) for (f, b), n in zip(texts, sizes) if sums.get(key(f), (0,))[0] == int(n) and ck(git("cat-file", "blob", b)) == sums[key(f)][1]}
+    best, found = None, {}
     for commit, changes in steps:
-        differ = {key(f) for f, b in now.items() if not same[f, b]} | (sums.keys() - {key(f) for f in now})
+        differ = {key(f) for f, b in now.items() if (f, b) not in same} | (sums.keys() - {key(f) for f in now})
+        for f, b in now.items():
+            if (f, b) in same:
+                found.setdefault(key(f), commit)
         if best is None or len(differ) < len(best[1]):
             best = commit, differ
-        for f, old, new in changes:  # one step back
+        for f, old, _ in changes:  # one step back
             if int(old, 16):
                 now[f] = old
             else:
                 now.pop(f, None)
-    return best[0], sorted(best[1] - ON_PURPOSE), sorted(sums.keys() - known - ON_PURPOSE)
+    return *best, found
 
 
 def judge(version, file=None):
@@ -135,14 +136,16 @@ def judge(version, file=None):
     if int(a["roads"]) != ROADS:
         wrong.append("%s road pieces, not %d" % (a["roads"], ROADS))
     sums = {k: (int(n), int(h)) for k, n, h in (x.rsplit(" ", 2) for x in a["scripts"].split(";"))}
-    commit, differ, unknown = fit(sums)
-    if unknown:
-        wrong.append("script text that is in no commit: " + ", ".join(unknown))
+    commit, differ, found = fit(sums)
+    known = {k for k, n, h in KNOWN if sums.get(k) == (n, h)}
+    lost = sorted(sums.keys() - found.keys() - known)
+    if lost:
+        wrong.append("text that is in no commit: " + ", ".join(lost))
     rob = [x.split(":") for x in a["rob"].split(",") if x]
-    robbed = "no robbery switches" if not rob else "robberies %d of %d on" % (sum(v == "true" for _, v in rob), len(rob)) + "".join(", %s off" % k for k, v in rob if v != "true")
-    scripts = "%d of %d scripts = commit %s" % (len(sums) - len([k for k in differ if k in sums]), len(sums), commit)
+    robbed = "robberies %d of %d switches on" % (sum(v == "true" for _, v in rob), len(rob)) if rob else "no robbery switches"
+    scripts = "%d of %d scripts = commit %s" % (len(sums.keys() - differ), len(sums), commit)
     if differ:
-        scripts += " (not the same: %s)" % ", ".join(k + ("" if k in sums else " missing") for k in differ)
+        scripts += " (%s)" % ", ".join(k + (" missing" if k not in sums else " known" if k in known else " = " + found[k] if k in found else " in no commit") for k in sorted(differ))
     if wrong:
         print("%s NOT GOOD: %s | %s, %s" % (version, "; ".join(wrong), robbed, scripts))
         sys.exit(1)
