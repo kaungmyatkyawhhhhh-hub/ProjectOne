@@ -89,7 +89,11 @@ def main():
     for name, part in (("film_client", d), ("stage_server", {"cars": d["cars"], "places": d["places"]})):
         src = read(name + ".src.luau")
         assert src.count("--[[DATA]] {}") == 1, name + ": where does the data go?"
-        text = src.replace("--[[DATA]] {}", lua(part))
+        # (the notes stay in the .src files: the pasted text keeps its first lines and loses the other comments
+        # and the indents, or it is too long for one paste)
+        head, body = src.split("\nlocal ", 1)
+        body = "\n".join(re.sub(r"\s+-- [^\"]*$", "", ln).strip() for ln in body.split("\n") if ln.strip() and not re.match(r"\s*--", ln))
+        text = (head + "\nlocal " + body + "\n").replace("--[[DATA]] {}", lua(part))
         assert len(text) < LIMIT, f"{name}.luau has {len(text)} characters, the limit is {LIMIT}"
         open(os.path.join(HERE, name + ".luau"), "w", encoding="utf-8", newline="\n").write(text)
         print(f"{name}.luau: {len(text)} characters")
