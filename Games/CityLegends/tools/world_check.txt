@@ -1,0 +1,8 @@
+# Last good numbers of tools/world_check.py (it writes here itself): kind, faults, how much was looked at, day.  ? = never counted over the whole map
+# trees, dips: 26 Dec, the last scan after the road repair. pavement, road: that day's 279 points were only 150 cells, so the first run sets them
+# houses: 1 = a long shed of P3 at 34654, 43485 the repair could not free. @ lines: where the known faults are (x,y,z:how many near there)
+trees 0 329724 2026-12-26
+dips 4784 7480169 2026-12-26
+pavement ? 24283974 2026-12-26
+road ? 19753699 2026-12-26
+houses 1 134000 2026-12-26

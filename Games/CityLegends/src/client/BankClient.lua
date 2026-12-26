@@ -14,6 +14,7 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local RobClient = require(script.Parent:WaitForChild("RobClient"))
+local RobCards = require(script.Parent:WaitForChild("RobCards"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -175,7 +176,7 @@ function BankClient.init()
 		local flatLook = Vector3.new(look.X, 0, look.Z).Unit
 		local to = Vector3.new(drop.X - here.X, 0, drop.Z - here.Z).Unit
 		local ang = math.atan2(flatLook:Cross(to).Y, flatLook:Dot(to))
-		arrow.Visible = dist > 30
+		arrow.Visible = dist > 30 and not RobCards.hands -- (not over what his hands do)
 		arrow.Rotation = -math.deg(ang)
 		arrow.Position = UDim2.new(0.5 + math.sin(-ang) * 0.12, 0, midY - math.cos(ang) * reach, 0)
 	end)

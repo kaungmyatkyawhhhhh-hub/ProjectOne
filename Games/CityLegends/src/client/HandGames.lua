@@ -240,6 +240,7 @@ local function putArms()
 	local hum = Instance.new("Humanoid")
 	hum.RequiresNeck, hum.BreakJointsOnDeath, hum.EvaluateStateMachine = false, false, false
 	hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.RigType = Enum.HumanoidRigType.R15 -- (or his shirt doesn't show)
 	hum.Parent = model
 	local shirt = c:FindFirstChildOfClass("Shirt")
 	if shirt then
@@ -261,7 +262,8 @@ local function putArms()
 			end
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			p.Transparency = 0
-			p.Size *= u
+			p.Material = Enum.Material.SmoothPlastic -- (plastic's grain is as big as a coin this close)
+			p.Size *= if n == "Hand" then Vector3.new(0.72, 0.78, 0.72) * u else Vector3.new(0.64, 1.12, 0.64) * u -- (slim: he must see what he does)
 			p.Parent = model
 			arm[n] = p
 		end
@@ -504,7 +506,7 @@ end
 local function showLamps(me: any, done: number)
 	for i, o in me.lamps do
 		o.p.Material = if i <= done then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		o.p.Color = if i <= done then GREEN else rgb(52, 58, 56)
+		o.p.Color = if i <= done then GREEN else rgb(120, 128, 126)
 	end
 end
 local function letGo(me: any)
@@ -570,7 +572,7 @@ GAMES.dial = {
 		me.lampGlow = glow(q(150, 78), q(150, 78), AMBER, { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, me.off.Y - q(325, 141)), ZIndex = 5, Parent = me.stage })
 		me.arrows = {}
 		for i = 1, 3 do
-			me.arrows[i] = Pack.icon("right", q(60, 30), { AnchorPoint = MID, ZIndex = 5, Parent = me.stage })
+			me.arrows[i] = Pack.icon("right", q(60, 30), { AnchorPoint = MID, ScaleType = Enum.ScaleType.Stretch, Size = UDim2.fromOffset(q(92, 46), q(50, 25)), ZIndex = 5, Parent = me.stage })
 		end
 		me.lamps, me.at = {}, 0
 		for i = 1, me.n do
@@ -849,16 +851,23 @@ GAMES.cut = {
 		putBag(q(400, 178)) -- (beside the line)
 		sheet(0.012)
 		me.dome = me.n > 1
+		for _, e in if me.part then (me.part.Parent :: any):GetDescendants() else {} do -- (the showpiece's sparkle is as big as his hand this close)
+			if e:IsA("ParticleEmitter") and e.Enabled then
+				e.Enabled = false
+				e:Clear()
+				table.insert(me.undo, function()
+					e.Enabled = true
+				end)
+			end
+		end
 		me.R, me.off = if me.dome then q(262, 124) else q(290, 136), Vector2.new(0, if me.dome then q(30, 14) else q(20, 10))
 		me.wide, me.thin = {}, {}
 		for i = 1, DASHES do
-			me.wide[i] = glow(1, 1, AMBER, { ZIndex = 3, Parent = me.stage })
+			me.wide[i] = glow(1, 1, rgb(12, 26, 44), { ZIndex = 3, Parent = me.stage })
 			me.thin[i] = glow(1, 1, Pack.WHITE, { ZIndex = 4, Parent = me.stage })
 		end
 		me.spot = glow(q(120, 62), q(120, 62), GREEN, { ZIndex = 5, Parent = me.stage })
 		me.pen = make("Cutter", me.tall * 0.17)
-		local up = Vector3.new(0.62, -0.34, 1).Unit -- (its upper end: to his hand)
-		me.lean = CFrame.fromMatrix(Vector3.zero, (Vector3.xAxis - up * up.X).Unit, up)
 		me.sparks = {}
 		for i = 1, 6 do
 			me.sparks[i] = { img = glow(q(26, 13), q(26, 13), rgb(255, 214, 130), { ImageTransparency = 1, ZIndex = 6, Parent = me.stage }), at = Vector2.zero, v = Vector2.zero, t = 9 }
@@ -872,6 +881,9 @@ GAMES.cut = {
 	step = function(me)
 		me.a, me.path, me.saved, me.cutting, me.point, me.asked = 0, {}, -9, false, nil, false
 		me.vol = 0
+		-- (held with the hand that comes over what is cut already, not over what comes next)
+		local up = Vector3.new(-0.62 * me.p.dir, -0.5, 1).Unit -- (the cutter's upper end: to his hand)
+		me.lean = CFrame.fromMatrix(Vector3.zero, (Vector3.xAxis - up * up.X).Unit, up)
 		if not me.gem and not me.dome then -- (the dome's own stone stands in it)
 			me.gem = stone(me.tall * 0.11, math.random(1, 4))
 			me.gem.p:PivotTo(CFrame.new(at(me.off.X, me.off.Y)) * me.plane.Rotation * CFrame.new(0, 0, -me.tall * 0.2) * CFrame.Angles(math.rad(70), 0, 0))
@@ -953,9 +965,9 @@ GAMES.cut = {
 		local each = 360 / DASHES
 		for i = 1, DASHES do
 			local done = me.asked or i * each <= me.a + each * 0.5
-			me.thin[i].ImageColor3 = if done then COLD else Pack.WHITE
-			me.thin[i].ImageTransparency = if done then 0 else 0.25
-			me.wide[i].ImageTransparency = if done then 1 else 0.62
+			me.thin[i].ImageColor3 = if done then COLD else AMBER
+			me.thin[i].ImageTransparency = if done then 0 else 0.1
+			me.wide[i].ImageTransparency = if done then 0.55 else 0.2
 		end
 		local tip = lineAt(me, me.a, H.radius(p, me.a))
 		put(me.spot, tip)
@@ -965,7 +977,7 @@ GAMES.cut = {
 		local where = CFrame.new(at(tip.X, tip.Y)) * me.plane.Rotation * me.lean
 		me.pen.p:PivotTo(where)
 		me.pen.p.Transparency = if me.asked then 1 else 0
-		reach(1, if me.asked then nil else (where * CFrame.new(0, 1.45 * me.pen.k, 0)).Position, 40)
+		reach(-p.dir, if me.asked then nil else (where * CFrame.new(0, 1.45 * me.pen.k, 0)).Position, 40)
 		me.vol += (math.min(1, fast / 120) - me.vol) * (1 - math.exp(-dt * 14))
 		me.sound.Volume = me.vol * 0.55
 		me.sound.PlaybackSpeed = 0.85 + 0.35 * me.vol
@@ -1144,12 +1156,19 @@ local function putBack(me: any)
 	end)
 end
 
-local function bodyOff(on: boolean)
-	local c = player.Character
-	for _, d in if c then c:GetDescendants() else {} do
-		if d:IsA("BasePart") or d:IsA("Decal") then
-			(d :: any).LocalTransparencyModifier = if on then 1 else 0
+-- (Roblox's own camera shows it again every time the camera moves: so it is hidden in every frame)
+local function bodyOff(me: any)
+	if not me.body then
+		me.body = {}
+		local c = player.Character
+		for _, d in if c then c:GetDescendants() else {} do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				me.body[d] = (d :: any).LocalTransparencyModifier
+			end
 		end
+	end
+	for d in me.body do
+		d.LocalTransparencyModifier = 1
 	end
 end
 
@@ -1180,7 +1199,9 @@ local function close()
 	end
 	me.root:Destroy()
 	me.things:Destroy()
-	bodyOff(false)
+	for d, was in me.body or {} do
+		d.LocalTransparencyModifier = was
+	end
 	putBack(me)
 	-- (somebody else has the camera by now, the cell's film for one: leave it)
 	local cam = workspace.CurrentCamera
@@ -1254,6 +1275,7 @@ local function frame(dt: number)
 	if g ~= me then
 		return
 	end
+	bodyOff(me)
 	moveThings(dt)
 	-- walking away (he stood still first), a window over it
 	local c = player.Character
@@ -1300,7 +1322,8 @@ local function begin(l: any, call: RemoteFunction)
 	lamp.Name = "Lamp"
 	lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow, lamp.Transparency = true, false, false, false, false, 1
 	lamp.Size = Vector3.one * 0.05
-	g.bright = 0.9
+	local clock = game:GetService("Lighting").ClockTime
+	g.bright = if l.what == "vault" then 0.9 elseif l.what == "atm" and (clock < 6.4 or clock > 17.8) then 0.6 elseif l.what == "cart" then 0.4 else 0.15
 	g.light = new("PointLight", { Range = math.clamp(g.far * 2.4, 6, 40), Brightness = g.bright, Shadows = false, Parent = lamp })
 	local spot = new("Attachment", { Parent = lamp })
 	g.puff = new("ParticleEmitter", { Enabled = false, Texture = Pack.IDS.soft, Lifetime = NumberRange.new(0.35, 0.7), Rate = 0, SpreadAngle = Vector2.new(180, 180), Drag = 5, LightInfluence = 0.4, Transparency = NumberSequence.new(0.15, 1), Parent = spot })
@@ -1310,7 +1333,7 @@ local function begin(l: any, call: RemoteFunction)
 	ProximityPromptService.Enabled = false -- (E is his hand now, not the next cart)
 	clearScreen(g)
 	hit("RobStart", 0.7)
-	bodyOff(true)
+	bodyOff(g)
 	if cam.CameraType == Enum.CameraType.Custom then
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
@@ -1390,5 +1413,13 @@ function HandGames.start(l: any, call: RemoteFunction)
 		end
 	end
 end
+
+-- its pictures, before the first robbery needs them (he comes near something to use: soon enough, and nobody else pays for it)
+ProximityPromptService.PromptShown:Once(function()
+	local kit = ReplicatedStorage:FindFirstChild("HandKit")
+	if kit then
+		game:GetService("ContentProvider"):PreloadAsync(kit:GetChildren())
+	end
+end)
 
 return HandGames

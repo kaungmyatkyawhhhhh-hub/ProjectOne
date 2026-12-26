@@ -3,7 +3,7 @@
   python tools/cloud_check.py judge 2987 [file with the answer]     one line: 2987 GOOD: ... or 2987 NOT GOOD: ...  (exit code 1)
      Without a file it takes the newest answer for that version out of this PC's Claude session logs: nothing to copy.
 Good? Then add the version to tools/releases.txt: only a version in that file may be published."""
-import glob, json, os, re, subprocess, sys, time
+import glob, hashlib, json, os, re, subprocess, sys, time
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.stdout.reconfigure(encoding="utf-8")
@@ -84,33 +84,50 @@ def key(f):
     return f[4:].replace(".server.lua", "").replace(".client.lua", "").replace(".lua", "").replace("/init", "")
 
 
-def git(*a, ask=None):
-    return subprocess.run(["git", *a], input=ask, capture_output=True, check=True).stdout
+def git(*a):
+    return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", check=True).stdout
 
 
-def fit(sums):
+def fit(sums, known):
     """the commit whose src/ is most like the version: (commit, scripts that differ from it, {script: newest commit with its text})"""
-    now = {f: b for b, f in re.findall(r"blob (\w+)\t(.*\.lua)", git("ls-tree", "-r", "HEAD", "src/").decode())}
-    steps = []  # newest first: (commit, [(file, blob before, blob after)])
-    for l in git("log", "--first-parent", "-m", "--raw", "--no-abbrev", "--no-renames", "--relative", "--format=@%h", "-%d" % COMMITS, "--", "src").decode().splitlines():
+    now = {f: b for b, f in re.findall(r"blob (\w+)\t(.*\.lua)", git("ls-tree", "-r", "HEAD", "src/"))}
+    steps, texts = [], {f: [b] for f, b in now.items()}  # newest first: (commit, [(file, text before)]); every text a file had, as git's id
+    for l in git("log", "--first-parent", "-m", "--raw", "--no-abbrev", "--no-renames", "--relative", "--format=@%h", "-%d" % COMMITS, "--", "src").splitlines():
         if l.startswith("@"):
             steps.append((l[1:10], []))
         elif l.startswith(":") and l.endswith(".lua"):
             head, f = l.split("\t")
-            steps[-1][1].append((f, *head.split()[2:4]))
-    texts = sorted({(f, b) for f, b in now.items()} | {(f, b) for _, s in steps for f, *two in s for b in two if int(b, 16)})
-    sizes = git("cat-file", "--batch-check=%(objectsize)", ask="".join(b + "\n" for _, b in texts).encode()).split()
-    # only a text of the right length is read (git holds them all with plain line ends)
-    same = {(f, b) for (f, b), n in zip(texts, sizes) if sums.get(key(f), (0,))[0] == int(n) and ck(git("cat-file", "blob", b)) == sums[key(f)][1]}
+            old, new = head.split()[2:4]
+            steps[-1][1].append((f, old))
+            texts.setdefault(f, []).extend([new, old])
+    # which of them is in the version? First the file on this disk (no git needed), then its older texts
+    has, cat = {}, subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    for f, ids in texts.items():
+        want = sums.get(key(f))
+        if want is None or key(f) in known:
+            continue
+        b = open(f, "rb").read().replace(b"\r\n", b"\n") if os.path.exists(f) else b""
+        if (len(b), ck(b) if len(b) == want[0] else 0) == want:
+            has[f] = hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+            continue
+        for i in dict.fromkeys(i for i in ids if int(i, 16)):
+            cat.stdin.write(i.encode() + b"\n")
+            cat.stdin.flush()
+            b = cat.stdout.read(int(cat.stdout.readline().split()[2]) + 1)[:-1].replace(b"\r\n", b"\n")
+            if len(b) == want[0] and ck(b) == want[1]:
+                has[f] = i
+                break
+    cat.stdin.close()
+    cat.wait()
     best, found = None, {}
     for commit, changes in steps:
-        differ = {key(f) for f, b in now.items() if (f, b) not in same} | (sums.keys() - {key(f) for f in now})
-        for f, b in now.items():
-            if (f, b) in same:
-                found.setdefault(key(f), commit)
+        same = {key(f) for f, b in now.items() if has.get(f) == b}
+        for k in same:
+            found.setdefault(k, commit)
+        differ = (sums.keys() | {key(f) for f in now}) - same
         if best is None or len(differ) < len(best[1]):
             best = commit, differ
-        for f, old, _ in changes:  # one step back
+        for f, old in changes:  # one step back
             if int(old, 16):
                 now[f] = old
             else:
@@ -136,8 +153,8 @@ def judge(version, file=None):
     if int(a["roads"]) != ROADS:
         wrong.append("%s road pieces, not %d" % (a["roads"], ROADS))
     sums = {k: (int(n), int(h)) for k, n, h in (x.rsplit(" ", 2) for x in a["scripts"].split(";"))}
-    commit, differ, found = fit(sums)
     known = {k for k, n, h in KNOWN if sums.get(k) == (n, h)}
+    commit, differ, found = fit(sums, known)
     lost = sorted(sums.keys() - found.keys() - known)
     if lost:
         wrong.append("text that is in no commit: " + ", ".join(lost))

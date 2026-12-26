@@ -313,7 +313,8 @@ class File:
                 got = {AUDIO[last]}
             elif name == "UI.popup":
                 colour, sum_ = "".join(self.w[k] for k in args[2]) if len(args) > 2 else "", [self.w[k] for k in args[1]] if len(args) > 1 else ["0"]
-                if colour.endswith("Theme.Money") and sum_ != ["0"] and MONEY in File.get("client/UI").text:
+                real = re.search(r"^local %s = ([\w.]+)" % re.escape(colour), self.text, re.M)  # local WIN = Theme.Money
+                if (real[1] if real else colour).endswith(("Theme.Money", "Pack.MONEY", "K.GREEN")) and sum_ != ["0"] and MONEY in File.get("client/UI").text:
                     got = {"UICash"}
             elif name == "UI.levelUp":
                 got = {"UILevelUp"}

@@ -1,2 +1,88 @@
+# For sound_list.py. One line: <script> <event> | <reason>. Lines go stale when a gap is repaired: the tool then says which line to take out.
+# A new silent event: give it a sound first. Only when it needs none, write it under "quiet on purpose", with the reason.
+
 [quiet on purpose]
+client/Activities RacePush.lobbies | an offer to everybody in town, a sound each time would nag
+client/Activities RacePush.finished | another racer came in; your own finish has its sound
+client/Activities RacePush.duelNo | he said no: nothing won or lost
+client/BankClient BankEvent.robbery | news for the whole city; the alarm bell rings at the bank (server/Bank)
+client/CarJobsClient CarJobPush.cars | cars are parked in a street you don't see yet
+client/CarUpgrades CarProgress | the owner wants a car's level to come quietly
+client/CareClient CarePush.text | an answer in words
+client/ChauffeurClient ChauffeurPush.ended | the ride is over, an answer in words
+client/CrateShopUI CratePush.waiting | a reminder at the start
+client/CrimeClient CrimeEvent.free | only the black screen; what happened is in the events below it
+client/CrimeClient CrimeEvent.alarm | people run; the alarm itself hangs on the machine (server/Crime)
+client/Driving Earned.crash | puts the counter back; the crash has its own sound
+client/GoalsClient GoalsPush.state | only new numbers
+client/HotelClient HotelFX.retrieve | the car comes round, its engine is heard
+client/HouseClient HouseFx.toast | an answer in words
+client/HouseClient HouseFx.drive | the car comes out, its engine is heard
+client/HousingClient HouseFx.sleep | you sleep
+client/JailClient CrimeEvent.free | only the black screen; what happened is in the events below it
+client/JobsClient JobPush.state | only new numbers
+client/JobsClient JobPush.toast | an answer in words
+client/LuxeClient LuxeEvent.gemsRobbery | news for the whole city; the alarm rings at the museum (server/GemShowcase)
+client/LuxeClient LuxeEvent.heartRobbery | news for the whole city; the alarm rings at the museum (server/GemShowcase)
+client/LuxeClient LuxeEvent.vip | somebody else bought a card
+client/Main Progress | only new numbers
+client/MarketUI MarketPush | only new numbers
+client/NightMarketUI NightPush.block+plate | only new numbers
+client/NightMarketUI NightPush | only new numbers
+client/OffersClient JobPush.paid | JobsClient plays the pay; this only puts a link up later
+client/Penthouse TowerFX.travel | the screen goes black
+client/Penthouse TowerFX.toast | an answer in words
+client/Penthouse TowerFX.cheer+outfit | you wave or dance
+client/Penthouse TowerFX.cheer+outfit/outfit | you wave or dance
+client/Penthouse TowerFX.scope | you look through the telescope
+client/Penthouse TowerFX.tour | you look round
+client/Police PoliceEvent.flash | another car's speed camera, far away
+client/Police PoliceEvent.norob | an answer in words
+client/RewardsClient RewardsPush.state | only new numbers
+client/RobClient RobPush.unlock | your hands go away; the last hit was heard
+client/RobClient RobPush.noroom | an answer in words
+client/TrailerClient TrailerNote | an answer in words
+
 [known gaps, 26 Dec]
+client/Police PoliceEvent.wanted | YOU ARE WANTED, only a banner
+client/Knockables knock over a lamp, tree or pole | falls without a sound
+client/Knockables Knock | the same, knocked over by somebody else
+client/PlaceSounds market you drive past | no script yet: a market sounds like an empty road
+client/BankClient shutter clock runs out | red figures, no ticking
+client/BankClient BankEvent.losecops | the drop-off refuses you
+client/BankClient BankEvent.lost | the loot is gone
+client/Activities RacePush.duelLost | you lost the duel
+client/Activities RacePush.duelEnd | the duel ran out
+client/Activities delivery starts | DELIVER, no sound
+client/Main daily gift | cash, a streak day or a free car, only words
+client/CarUpgrades CarProgress.drop | a free car part
+client/MarketUI MarketPush.flipResult | you beat Vinny, or he beat you
+client/RobClient RobPush.camera | seconds won
+client/JobsClient JobPush.offshift | off duty, no pay any more
+client/JobsClient JobPush.ticketed | a police player gave you a ticket
+client/CareClient CarePush.lowfuel | low fuel
+client/CareClient CarePush.service | worn tyres, engine trouble
+client/CareClient CarePush.tow | you are towed
+client/CarJobsClient CarJobPush.opened | the stolen car's lock is open
+client/ChauffeurClient ChauffeurPush.boarded | you get into the chauffeur's car, no door
+client/Cortion CortionFx.kick | a kick that hits without a sound
+client/HousingClient HouseFx.bell | a doorbell that does not ring
+client/HousingClient HouseFx.placed | your house stands
+client/Penthouse TowerFX.arrived | the lift arrives, no bell
+client/Penthouse TowerFX.bought | you bought a penthouse
+client/CrimeClient CrimeEvent.free/bail | out of the lockup
+client/CrimeClient CrimeEvent.free/time | out of the lockup
+client/JailClient CrimeEvent.free/bail | out of the lockup
+client/JailClient CrimeEvent.free/time | out of the lockup
+client/PhotoMode photo mode | no camera sound anywhere in it
+client/ChauffeurClient ChauffeurPush.openPhone | a window without the opening sound that the others have
+client/GunsClient GunPush.crate | a window without the opening sound that the others have
+client/HouseClient HouseFx.garage | a window without the opening sound that the others have
+client/HousingClient HouseFx.claim | a window without the opening sound that the others have
+client/HousingClient HouseFx.menu | a window without the opening sound that the others have
+client/HousingClient HouseFx.realty | a window without the opening sound that the others have
+client/LuxeClient LuxeEvent.openShop | a window without the opening sound that the others have
+client/LuxeClient LuxeEvent.openVip | a window without the opening sound that the others have
+client/Penthouse TowerFX.pickShowcase | a window without the opening sound that the others have
+client/PlateClient PlateOpen | a window without the opening sound that the others have
+missing Rain | Audio.rainLoop asks for it and gets the built-in wind

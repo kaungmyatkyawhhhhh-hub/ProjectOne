@@ -1,9 +1,9 @@
 """city_check.py (26 Dec 2026): the second half of the one-button check. CityCheck.luau (its first lines are the manual) runs the game in
 Studio and writes its rows into Studio's own log file; this waits for them, runs the offline tests beside it and prints ONE table.
   python tools/one_check/city_check.py          right after the execute_luau call (send both together)
-  python tools/one_check/city_check.py offline  before you take the Studio turn: all tests that need no Studio, side by side, one table (TIMED;
-                                                the two crate rows are nearly all of it, the money test needs 8 s). A PASS is remembered:
-                                                the normal run skips it while src/ and the tests are still the same
+  python tools/one_check/city_check.py offline  before you take the Studio turn, in the background: all tests that need no Studio, side by
+                                                side, one table (about 60 s, more on a busy PC: the two crate rows; the money test alone 8 s).
+                                                A PASS is remembered: the normal run skips it while src/ and the tests are still the same
   python tools/one_check/city_check.py call     prints the execute_luau line
   python tools/one_check/city_check.py pack     after a change of CityCheck / Plants / play_kit: makes imports/sync/city_check.rbxmx;
                                                 PATCH it onto ASSET (open_cloud_invoke, as sync_auto.py's pack)

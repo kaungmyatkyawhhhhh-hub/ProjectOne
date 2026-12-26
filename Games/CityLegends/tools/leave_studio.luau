@@ -55,6 +55,53 @@ bad(workspace.StreamingTargetRadius == 2048, "StreamingTargetRadius " .. workspa
 local cf = RS.Shared.Config.Source
 bad(string.find(cf, "StudioUnlockAll = true", 1, true), "StudioUnlockAll is off")
 
+-- thin parts that vanish from afar, car paint that turns dull. The same thin() as in tools/thin_parts.luau: change both.
+-- Only a WARNING until it has run once in Studio and every line was a real fault; then: for _, w in thin() do bad(false, w) end
+local function thin()
+	local RS, out, seen, n = game.ReplicatedStorage, {}, {}, 0
+	local function look(what, root, must, bad)
+		local c, names = 0, {}
+		seen[what] = 0
+		for _, p in root and root:GetDescendants() or {} do
+			n += 1
+			if n % 20000 == 0 then task.wait() end
+			if must(p) then
+				seen[what] += 1
+				if bad(p) then
+					c += 1
+					if c <= 3 then table.insert(names, p:GetFullName()) end
+				end
+			end
+		end
+		if seen[what] == 0 then table.insert(out, what .. ": none found, so not checked (moved or renamed?)") end
+		if c > 0 then table.insert(out, c .. " " .. what .. ", first " .. table.concat(names, ", ")) end
+	end
+	local function rough(p) return p.RenderFidelity ~= Enum.RenderFidelity.Precise end
+	local city, kit = workspace:FindFirstChild("Yangon1to1"), RS:FindFirstChild("YgnKit")
+	local roads = city and city:FindFirstChild("Roads")
+	local ROAD = { R = true, RC = true, RA = true, RU = true, L = true, LY = true, LZ = true, W = true, B = true }
+	look("road meshes not Precise", roads and roads:FindFirstChild("Meshes"), function(p)
+		return p:IsA("MeshPart") and ROAD[string.match(p.Name, "^RMesh(%u+)") or ""] == true
+	end, rough)
+	look("window and railing templates not Precise", kit and kit:FindFirstChild("Templates"), function(p)
+		return p:IsA("MeshPart") and (string.find(p.Name, "^KG[RG]_") or string.find(p.Name, "^KWX_")) ~= nil
+	end, rough)
+	-- the list of 24 Dec: what it does not name was made Precise on all 107 car models
+	local INSIDE = { "^Body_Cabin", "^Cabin", "^SteeringWheel", "^Body_Leather", "^Body_Suede", "^Body_Engine", "^Body_Screen", "^Needle", "^Body_Belt",
+		"^Body_Carpet", "^Body_JambCover", "Tyre", "Disc", "Brake", "Caliper", "^Body_CUERO", "^Body_Rubber", "Rim", "Hub", "Shield", "Under", "Cap", "^[FR][LR]_" }
+	look("outside car parts not Precise", RS:FindFirstChild("CarModels"), function(p)
+		if not p:IsA("MeshPart") then return false end
+		for _, w in INSIDE do if string.find(p.Name, w) then return false end end
+		return true
+	end, rough)
+	look("car paints with a ColorMap", game:GetService("MaterialService"), function(p)
+		return p:IsA("MaterialVariant") and (string.find(p.Name, "^CL_Paint") ~= nil or p.Name == "CL_GlassGloss")
+	end, function(p) return p.ColorMap ~= "" end)
+	return out, seen
+end
+local fine, thinOnes = pcall(thin)   -- (a fault in this check must not stop the clean-up)
+if not fine then thinOnes = { "the thin parts check broke: " .. tostring(thinOnes) } end
+
 -- memory: tables and the undo list of a finished map job hold thousands of old pieces (26 Dec: 7 million entries after the roads)
 if not LOOK then
 	local n = 0
@@ -64,6 +111,7 @@ if not LOOK then
 end
 local mb = math.floor(game:GetService("Stats"):GetTotalMemoryUsageMb())
 return (if #wrong == 0 then "CLEAN" .. (if LOOK then "" else ", save now") else "WRONG:\n  " .. table.concat(wrong, "\n  "))
+	.. (if #thinOnes > 0 then "\nWARNING:\n  " .. table.concat(thinOnes, "\n  ") else "")
 	.. "\nput right: " .. (if #did > 0 then table.concat(did, ", ") else "nothing")
 	.. "\nguns " .. tostring(string.match(cf, "Config%.Guns = [^\n]*")) .. "\ncar jobs " .. tostring(string.match(cf, "Config%.CarJobs = [^\n]*"))
 	.. "\nStudio uses " .. mb .. " MB" .. (if mb > 16000 then " (a lot: ask the owner to close and open Studio once when nobody has the turn)" else "")
