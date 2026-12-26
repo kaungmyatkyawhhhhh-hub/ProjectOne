@@ -70,6 +70,9 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 27 Dec, rounds of ten, tried once (Creature Tower Defense, icon): 3 judges are only a filter. Four times a "winner" with 3 judges (4.3 to 5.7) fell back to a tie with 5 to 7 more. Call nobody a winner under 10 judges, and give the OLD one the same number on the same day.
+- 27 Dec, first ask WHY the ones above you win (one line of reason from each judge). Here it was famous characters we may not use: measure against the rivals you can beat too, next to the full place, never instead of it. When the page test can't separate your own best, show only those side by side in a new order each time.
+- 27 Dec, cheap rounds: four rough pictures on one 2x2 sheet, three sheets at once in three chats, one sheet with all characters and names attached. 45 ideas cost 13 images. Finish only the winner, with the faults in the judges' own words.
 - 27 Dec, sound judge (tested on six known pairs): pairs given by their times in one long file 3 of 6 right (a dull thud was "a car horn"); ten files at once, it mixed them up; a voice that says "Pair 1. Sound A." in the file: Gemini 4 of 6 (it missed the two identical ones), ChatGPT 5 of 6; both missed the badly recorded copy. Test the judge before trusting it.
 - 27 Dec, when several judges name the same fault, believe them and measure better. Four judges called a wall "too blue, too bright"; I had measured one box in its middle (equal) and told the maker the judge was wrong. Measured from top to bottom, the photo fades from 37 to 80, ours was even at 48 to 54. Measure a surface at top, middle and foot, and left and right.
 - 27 Dec, a colour is judged by what stands beside it. After the repair the wall had the photo's colour (44,46,75 against 41,46,78) and two judges still said "navy blue": the stand-in tower behind it was warm black, in the photo it is bluish. Give stand-ins the reference's colours too, and hold the last comparison in the real place.
@@ -81,6 +84,7 @@ Possible: materials with normal and roughness maps, depth in the air, subtle blo
 ## Runs
 | Day | Game, piece | Reference | Result |
 |---|---|---|---|
+| 27 Dec | Creature Tower Defense, icon, four rounds of ten | the 11 icons next to it on the store page | 7.0 live to 5.2 of 12, first or second among games with own characters; four famous-character games stay above; waits for the owner's yes |
 | 27 Dec | GYM ARC, first run (spawn, sounds) | | waits for Studio |
 | 27 Dec | GYM ARC, icon and thumbnails | strongest gym-game thumbnail | running |
 | 26 Dec | Myanmar City, The Central's shop corner at night | owner's photo of 20 Nov | round 1: real depth beat the painted wall, both judges; round 2: a tie (closer in the numbers, but the posters went pale); round 3: colours right, a tie again because of the stand-in tower; kept, last comparison in the game |
