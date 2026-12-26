@@ -56,7 +56,19 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 
 **Tested:** all 17 rooms visited twice on the server: every time the full number of pieces, every time empty again after 20 s. Hall, suite, bench and the street before the hall: pictures before and after at the same spot, the same. One-button check SHORT 13 of 13 (the run before it 12 of 13: two goals were paid between leaving and joining, not seen again).
 
-**Not measured yet: the slow frames.** Studio had grown to 30 GB on this PC of 32 GB and Windows swapped to disk all the time: 78 ms a frame on the drive, 30 ms standing still (18 ms the evening before). Numbers from such a Studio are worth nothing. Close and open Studio first, then `tools/perf/arrivals.luau`. A/B in one version: workspace attribute `RoomsNearOff` (server) keeps every room in.
+**Measured in a restarted Studio (27 Dec, 04:37 to 04:47, version 3016, phone mode, fresh Plays, order before, after, after, before):**
+| | Before (every room in) | With RoomsNear |
+|---|---|---|
+| Slow frames (over 40 ms), 0-18 s / 18-36 s | 16 / 18 and 14 / 18 | 14 / 17 and 15 / 15 |
+| Worst frame | 71 and 60 ms | 98 and 81 ms |
+| Average | 17.9 to 18.2 ms | 17.8 to 18.8 ms |
+| Things at the start street | 30,882 and 31,866 | 30,749 and 31,000 |
+
+**RoomsNear does not make the freezes shorter.** The goal (half the slow frames, worst under 60 ms) is not reached. By the rule "a number that does not move goes out again" it comes out after the publish of 3016; in 3016 it does no harm. The benches and the piano brought the start street from 35,376 to about 31,000 things and stay. A Studio of 30 GB on a PC of 32 GB measures nothing (78 ms a frame): standing still must be 17 to 20 ms, `tools/perf/arrivals.luau` says it first.
+
+**On foot (3016):** all lifts of the three towers and the hotel, home from far away, the rewards hall and the workshop: every room complete, not later than with every room always in, nobody fell, no script errors (`tools/perf/rooms_on_foot.luau`).
+
+**Seen on the way, old, not looked into:** grass covers the lobby floor by the lift in the Lotte and Kan Thar Yar towers; in the hotel penthouse and after the trip home the black screen goes 0.1 to 0.5 s before the last pieces are there.
 
 **What arrives on 4,600 studs up the start street** (5,143 pieces of the map): 2,198 invisible road boxes (`Roads.Collide`, 192,941 in the whole map), about 2,100 house shells, the convention centre 160. The road boxes are the next thing to look at: nobody sees them, but every car stands on them.
 

@@ -1,5 +1,6 @@
 --[[ (27 Dec 2026) Is every room complete when a player on foot arrives there? Rides every lift by its real button and goes home from
-	3 km away, on a player's own screen. A Play on the test store, after DRIVE was pressed and the car stands still. execute_luau:
+	3 km away, on a player's own screen. A Play on the test store, after DRIVE was pressed, the car stands still and F was pressed (get
+	out with the real key: ExitCar called by hand leaves the camera at the car, and no room ever shows). execute_luau:
 	1. Server, SIDE = "server"                 finds the lifts, makes ReplicatedStorage._RoomsGo (says which lifts it found)
 	2. Client, SIDE = "client" OFF = true      about 90 s: as it was before, every room always in (for comparison)
 	3. Client, SIDE = "client" OFF = false     about 90 s: with server/RoomsNear at work
@@ -61,12 +62,7 @@ local me = game.Players.LocalPlayer
 local Remotes = RS:WaitForChild("Remotes")
 local Go = RS:WaitForChild("_RoomsGo", 5)
 if not Go then return "run the server call first" end
-if not me.Character then
-	Remotes.ExitCar:InvokeServer()
-	local t = os.clock()
-	while not me.Character and os.clock() - t < 10 do task.wait(0.1) end
-end
-if not me.Character then return "not on foot: press DRIVE first, let the car stand still" end
+if not me.Character then return "not on foot: press DRIVE, let the car stand still, then press F (user_keyboard_input)" end
 local root = me.Character:WaitForChild("HumanoidRootPart")
 local out = { if OFF then "ROOMS ALWAYS IN (as before)" else "ROOMS NEAR" }
 local wrong = 0
@@ -94,7 +90,7 @@ local function arrived(name: string, took: number)
 	task.wait(1.5)
 	local later = Go:InvokeServer("count", at)
 	local fell = (root.Position - at).Magnitude > 12
-	local ok = full ~= nil and later <= want and not fell and want > 0
+	local ok = full ~= nil and later <= want and not fell -- (the hotel lobby has no such room: 0 of 0 is right)
 	if not ok then wrong += 1 end
 	table.insert(out, string.format("%s %s: there after %.1f s; server has %d, screen %d at once, all after %s; %s%s%s",
 		if ok then "RIGHT" else "WRONG", name, took, want, first, if full then string.format("%.2f s", full) else "MORE THAN 5 s (" .. things(at) .. ")",
@@ -110,6 +106,14 @@ local function ride(id: string, word: string): boolean
 		end
 	end
 	if not p then return false end
+	-- (Roblox only shows, and only answers, a button that is on the screen: look at it first)
+	local cam, to = workspace.CurrentCamera, p.Parent.Position
+	local back = (root.Position - to) * Vector3.new(1, 0, 1)
+	for _ = 1, 20 do
+		cam.CFrame = CFrame.lookAt(root.Position + back.Unit * 8 + Vector3.new(0, 3, 0), to)
+		task.wait()
+	end
+	task.wait(0.4)
 	local from, t = root.Position, os.clock()
 	p:InputHoldBegin()
 	task.wait(0.1)
