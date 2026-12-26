@@ -38,6 +38,11 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 - What a good player makes with a streak of 3 (counted, not played): two ATMs $2,000 a minute, bank $3,350, gems $1,700, truck $3,100. A delivery: $1,370.
 - After a full hour of robbing (over $180,000) robberies pay a tenth.
 
+## The owner on the car jobs, the same evening: "Not fun"
+Said while this was being built. Car jobs are off (`Config.CarJobs`). **The quiet robberies use the same taps**, so this is the first thing to ask when the owner has tried them: was it the taps, the looking for the car, or the drive?
+- With the gun you need no taps at ATMs, at the glass cases and at the truck. Only the bank's vault and its cash carts are taps alone.
+- If it was the taps: `Config.Robberies.Locks = false` brings back holding a button (one minute of work); the better fix would then be more to shoot open (the vault's lock, the carts). Build nothing more on the taps before the answer.
+
 ## Five minutes with friends: what to try
 1. Drive to the brown crate at the drop-off by Myanmar Plaza (orange mark on the map), get out, take the Kite (free).
 2. Walk to the ATM by the plaza. Tap three times on the green: no alarm. At the next one miss on purpose, or shoot it open.
@@ -76,12 +81,15 @@ Our own yardstick: a delivery pays about $1,370 a minute, the old bank $1,800 to
 No guards on the truck: they would be computer police.
 
 ## Roblox's age form (read 26 Dec on Roblox's own pages)
-The form is now the **Content Ratings Questionnaire**. Expected label with guns: **Mild**, the same players as today (5 to 8, 9 to 15, 16+). Moderate would lose the 5 to 8 year olds without a parent's OK.
+**The answers the owner gives are in [[2026-12-26 Get the first players in]]** (that page is the newer one; where this table differs, that page counts). The form is now the **Content Ratings Questionnaire**.
+- **Guns alone change no answer:** direct violence against humans in a realistic world is already in the form because of the cars that knock people over.
+- **"How they react" is Realistic for the whole game,** not because of the guns: people hit by a car say "ouch", Cortion holds where it hurts. Roblox's example for Realistic is "Characters react to pain". My first version of this table said "unrealistic": true for the guns only, so wrong for the form.
+- **What that does to the label is not known.** Hoped for: Mild (today's players stay) or Moderate (5 to 8 year olds need a parent's OK). Other developers got 18+ with "Realistic". The Preview page shows it before anything is sent. **18+ there = don't send;** then the "ouch" and the pain reactions go first.
 
 | Question | Answer |
 |---|---|
 | Age-restricted content (first question) | No, then the full questions |
-| Violence | Yes: against humans; world realistic; style animated; reactions **unrealistic**; often far away, rarely close up; direct |
+| Violence | Yes: against humans; world realistic; style animated; reactions **Realistic** (the car hits; the guns alone would be unrealistic); often far away, rarely close up; direct |
 | Blood, gore, fear, language, alcohol, drugs, crude humour | No |
 | Gambling | No |
 | Digital purchases / paid random items | Yes / Yes |
