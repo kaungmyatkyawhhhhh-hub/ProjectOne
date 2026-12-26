@@ -91,6 +91,10 @@ A tie: one judge took round 2 ("sure": the gold light fades across the panels, l
 
 Triangles 6,347 as before, model_gate exit 0.
 
+**Judged: a tie again** (one judge round 3, one round 2, both "a little sure"), and both only looked at the dark wall: "navy blue" and "too light". Measured over the whole right block: photo 41,46,78, ours 44,46,75, so the wall is right. What stands around it is not: the tower behind is 33,38,58 in the photo and 23,18,22 in our Blender picture. Beside warm black the same colour looks blue. The tower is only a stand-in, not part of the model.
+**Kept: round 3** (closer in every measured place, posters right again). Three rounds are the limit. The last comparison is done in the game, with the game's own tower and sky behind it.
+Can wait: brick pillars of the shops a little too pink (photo 107,83,91, ours 109,81,77: too little blue).
+
 ## Repairs that failed
 - Copying the second light line at px 210 on the middle floor (a reflection in the photo): hidden behind the strip next to it. The other one, at px 226, works.
 - Round 2: light painted on both sides of every fin. Along the street fine, on the north side the strips looked like thick tubes (100 to 190 where the photo has 60). There the side is dark bronze now.
@@ -125,6 +129,7 @@ Triangles 6,347 as before, model_gate exit 0.
 ## Lesson (cause: maker didn't know | tool | brief | judge | not possible)
 - **Judge and tool:** the lead measured one box in the middle of a wall and called the judges wrong. Several judges with the same fault are right: measure top, middle and foot.
 - **Maker:** a repair made one thing better and a neighbour worse (the posters went pale while the letters got brighter). Measure the "must stay" list again after every round, not only the repaired places.
+- **Tool:** the stand-ins in the test picture (tower, sky, ground) need the reference's colours too, or a right colour looks wrong beside them.
 
 Files: `Games/CityLegends/tools/yangon/central_corner/make.py` (`python make.py a` or `b`), `build.py` and `Place.luau`; `Games/CityLegends/imports/sync/central_corner_a.glb`, `_b.glb` and their pictures.
 Source of the glow rule: Roblox docs, https://create.roblox.com/docs/reference/engine/classes/SurfaceAppearance

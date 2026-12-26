@@ -38,7 +38,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 
 ## Log
 - 2026-12-27: roblox-icon-thumbnail + roblox-chatgpt-art-pipeline: owner picked lettering drawn for the one character; keep the story words when the lettering changes; ask judges what the object is (installed plugin copies: re-upload).
-- 2026-12-27: reach-the-reference: an AI can judge sound after all (Gemini, with a spoken label before each sound, both orders); several judges with the same fault are right, measure the whole surface.
+- 2026-12-27: reach-the-reference: an AI can judge sound after all (Gemini, with a spoken label before each sound, both orders); several judges with the same fault are right: measure the whole surface, and what stands beside it.
 - 2026-12-27: reach-the-reference: first thumbnail lesson (testing judges with mixed pairs, arm wrestling hands), on trial.
 - 2026-12-27: verify-gymarc: new blocks skins, skate, bag, apart, roam, wear, offer; wait for the title before the first run.
 - 2026-12-27: roblox-game-sounds: how to really search Pro Sound Effects, read the library's description, keep an off switch (GYM ARC audit; installed plugin copy: re-upload).
