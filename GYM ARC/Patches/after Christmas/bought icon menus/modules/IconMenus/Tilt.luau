@@ -13,7 +13,7 @@ local Layout = require(script.Parent.Parent.Layout)
 local Motion = require(script.Parent.Motion)
 
 local Tilt = {}
-Tilt.Max = { Mouse = Vector2.new(10, 7), Finger = Vector2.new(4, 3) } -- degrees: sideways, up and down
+Tilt.Max = { Mouse = Vector2.new(3.5, 2.5), Finger = Vector2.new(2.5, 2) } -- degrees: sideways, up and down (owner, 26 Dec: 10 and 7 were "too intense")
 Tilt.Away = 2 -- studs in front of the camera (near, so no wall stands between). It looks the same at any distance: the plate grows with it
 Tilt.Open, Tilt.Close, Tilt.From, Tilt.Lean = 0.6, 0.24, 0.3, 0.45 -- seconds, seconds, first size, seconds a finger's lean stays
 function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad() end
@@ -122,7 +122,7 @@ local function plate(size: Vector2, away: () -> ())
 			if at then want = place(at) end
 		end
 		local held = if finger then down else UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
-		if not held then now = now:Lerp(want, 1 - math.exp(-dt * 7)) end
+		if not held then now = now:Lerp(want, 1 - math.exp(-dt * 4)) end
 		-- (a finger has no mouse to follow, so there the window also swings in from the side)
 		local swing = if finger then 4 * (1 - math.clamp(t, 0, 1)) ^ 2 else 0
 		local yaw, pitch = math.rad(swing - now.X * most.X), math.rad(-now.Y * most.Y)
@@ -141,7 +141,7 @@ local function plate(size: Vector2, away: () -> ())
 		dim.Transparency = 1 - 0.5 * math.clamp(t * 3, 0, 1) * (1 - out)
 		-- the pictures stand in front of their cards: they move against the turn (a finger has no mouse: a small slow sway)
 		if t > 1 and not ended and not held and Motion.Rich() then
-			if finger then Motion.Drift(gui, 0.5 * math.sin(t * 0.9), 0.4 * math.sin(t * 0.7 + 1)) else Motion.Drift(gui, now.X, now.Y) end
+			if finger then Motion.Drift(gui, 0.5 * math.sin(t * 0.9), 0.4 * math.sin(t * 0.7 + 1)) else Motion.Drift(gui, now.X * 0.5, now.Y * 0.5) end
 		end
 		-- the title's picture floats a little
 		if not (icon and icon.Parent) then icon = gui:FindFirstChild("TitleIcon", true) end

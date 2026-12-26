@@ -94,3 +94,6 @@ One change at a time, one Studio order in the Founder lock, onboarding checks ea
 - **The Sam Sulky scene** comes about 8 s after the first minute and lies over the hint for 3 s.
 - **`FirstMinuteClient.nedLaughs`:** if it ever errors, Ned's copy stays standing there.
 - **Doctor check STOCKENDS** is outdated; warnings about EventService and Danny Dumbell are old.
+
+## Owner, 26 Dec (live version)
+- **"how do i take off this ugly skin"** (Gingerbread): two things. (1) What you wear is hard to find: in Items, worn things first, with a clear WEARING mark and Take off on the card. (2) The Gingerbread skin has painted white squiggles all over: redo it in the way of the three approved skins (person first, calm areas), one picture for the owner's yes.
