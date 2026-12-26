@@ -71,9 +71,19 @@ function MenuShop.open(M: any, tab: string?)
 	local page, frame = win.page, win.frame
 	local new = Pack.new
 	local green: any = nil -- the item with the green price
+	local greenOf: { [string]: any } = {} -- tab -> the one it starts with
 	local conns: { RBXScriptConnection } = {}
 	local paints: { () -> () } = {} -- (run again when a price comes in or something is bought)
 	local function repaint()
+		if green and Items.state(green) == "OWNED" then -- (bought: the next one a player can buy)
+			green = greenOf.TOP
+			for _, item in { greenOf.TOP, greenOf.CASH } do
+				if Items.state(item) ~= "OWNED" then
+					green = item
+					break
+				end
+			end
+		end
 		if frame.Parent then
 			for _, f in paints do
 				f()
@@ -319,6 +329,7 @@ function MenuShop.open(M: any, tab: string?)
 	end
 	local starter: any, boost: any = Items.offered("starter"), Items.offered("boost")
 	green = if starter and Items.state(starter) == "PICK YOUR CAR" then starter else hero
+	greenOf.TOP = green
 	-- (a Starter Pack he has leaves its place to the 2x hour: every card on the first page can be bought)
 	local swap = starter and boost and Items.state(starter) == "OWNED"
 	for _, key in { "cash2x", "doublepay", "vip", if swap then "boost" else "starter" } do
@@ -388,6 +399,7 @@ function MenuShop.open(M: any, tab: string?)
 	end
 	if #packs > 0 then
 		table.insert(starts, { name = "CASH", x = x })
+		greenOf.CASH = packs[1]
 		-- the biggest pack stands alone, as high as the page
 		local item, w = table.remove(packs, 1) :: any, q(378, 200)
 		local b = card(item, x, 0, w, H, Pack.LOOK.grey)
@@ -459,6 +471,10 @@ function MenuShop.open(M: any, tab: string?)
 		for _, s in starts do
 			if s.name == name then
 				pinned = name
+				if greenOf[name] and greenOf[name] ~= green then -- (the page you asked for has the one green price)
+					green = greenOf[name]
+					repaint()
+				end
 				local goal = Vector2.new(math.clamp(s.x, 0, math.max(0, wide - W - 2 * edge)) * k(), 0)
 				put = goal
 				if quick then

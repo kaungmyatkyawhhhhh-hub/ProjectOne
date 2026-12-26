@@ -872,8 +872,10 @@ local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({
 	return emitters, parts, light
 end
 
-local function exhaustPop(s: State, strength: number)
-	workspace:SetAttribute("LoudAt", os.clock()) -- (LivingMap: birds go up, shutters rattle)
+local function exhaustPop(s: State, strength: number, silent: boolean?)
+	if not silent then
+		workspace:SetAttribute("LoudAt", os.clock()) -- (LivingMap: birds go up, shutters rattle)
+	end
 	-- (owner, 2026-11-21) flames only on a car tuned for them (CarStats.flameLevel); the Flame Tune's are bigger
 	if s.flameLevel <= 0 then
 		return

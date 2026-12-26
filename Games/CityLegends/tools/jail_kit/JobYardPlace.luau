@@ -152,6 +152,7 @@ yard.Parent = map
 -- the grass under it goes a little lower: nothing grows through the floor
 for _, r in { { -292, -218, -8, 63 }, { -218, -142, -3, 37 } } do
 	workspace.Terrain:FillBlock(F * CFrame.new((r[1] + r[2]) / 2, 2, (r[3] + r[4]) / 2), v(r[2] - r[1], 6, r[4] - r[3]), M.Air)
+	workspace.Terrain:FillBlock(F * CFrame.new((r[1] + r[2]) / 2, -5, (r[3] + r[4]) / 2), v(r[2] - r[1] - 6, 14, r[4] - r[3] - 6), M.Air) -- (deeper: from afar the ground is drawn coarser and comes up)
 end
 for _, p in later do
 	p.CollisionFidelity = Enum.CollisionFidelity.Box

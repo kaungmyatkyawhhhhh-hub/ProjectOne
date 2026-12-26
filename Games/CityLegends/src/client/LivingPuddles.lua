@@ -125,7 +125,7 @@ local function choose(L: any)
 	for _, lamp in L.lamps(L.pos + L.dir * 45, RANGE - 45) do
 		local s = spotOf(L, lamp)
 		if s == nil then
-			listT = 0 -- (on with it in the next frame)
+			listT = L.now + 0.15 -- (on with it soon: a lamp a frame would sort this list 27 times a second)
 			break
 		elseif s then
 			s.d = (s.at - L.pos).Magnitude

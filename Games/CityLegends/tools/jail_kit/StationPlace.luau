@@ -273,6 +273,10 @@ light("DriveLight", v(-72, 13, -4), shell, "PointLight", { Color = COLD, Range =
 
 inside:SetAttribute("Pieces", #inside:GetChildren()) -- (client/JailClient waits for all of them before you see the cell)
 station.Parent = map
+-- the grass under it goes 12 studs lower: from afar Roblox draws the ground coarser and it came up through the floor
+for _, z in { { -35, -18, -1.5 }, { -18, 152, -0.6 } } do
+	workspace.Terrain:FillBlock(F * CFrame.new(0, z[3] - 6, (z[1] + z[2]) / 2), v(194, 12, z[2] - z[1]), M.Air)
+end
 
 -- the moving pieces: client/JailClient clones them
 local kit = RS:FindFirstChild("JailKit")

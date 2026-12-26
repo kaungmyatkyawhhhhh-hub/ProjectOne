@@ -201,7 +201,8 @@ end
 -- (26 Dec, vault "Colour that guides the eye", change 7) a soft gold light in the sky behind Kaba Aye and Sule, with the street
 -- lamps: a far landmark to drive towards. Shwedagon has its own (NightHalo, above). Nothing touches the pagoda: the picture
 -- stands `back` studs behind it, seen from you, so the stupa is always in front; close by it is gone.
-local STUPA_GLOW = true -- false = none
+-- OFF until both stupas stay in view from afar: the map loads to about 640 studs, so the light would stand over an empty sky
+local STUPA_GLOW = false
 local STUPA_CLEAR = 0.72 -- how see-through
 local STUPA_NEAR, STUPA_FULL = 300, 700 -- studs: nothing up to the first, all of it from the second on
 local stupas: { any } = {

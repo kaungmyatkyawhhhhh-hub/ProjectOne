@@ -303,7 +303,7 @@ return function(E: any)
 				s.popTimer = 0.04
 			elseif s.rpm > 0.7 and liftMph > 40 and #s.flames > 0 then
 				-- (2026-11-21) a silent flame + smoke lifting off high revs on the flame cars that have no pop sound
-				exhaustPop(s, 0.6)
+				exhaustPop(s, 0.6, true)
 			end
 		end
 		s.throttleIn = throttle
@@ -1304,7 +1304,7 @@ return function(E: any)
 				exhaustPop(s, if s.popLoud then 1.4 else 1)
 			elseif isUp and throttle > 0.8 and s.rpm > 0.7 and #s.flames > 0 then
 				-- (2026-11-21) a flame + smoke on a hard, high-rev upshift for the flame cars with no pop sound
-				exhaustPop(s, 0.8)
+				exhaustPop(s, 0.8, true)
 			end
 			-- the crackle map also crackles on the way down the gears
 			if not isUp and (s.popTune == "crackle" or s.popTune == "antilag") then

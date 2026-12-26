@@ -564,6 +564,24 @@ function Audio.rainLoop(): Sound?
 		effect("EqualizerSoundEffect", s, { LowGain = -26, MidGain = -3, HighGain = 2 })
 	end
 	s:Play()
+	if not id and Config.Sounds.Rain then
+		-- the recording is not in yet (this runs before the sounds are checked): the wind stands in, then it changes over
+		task.spawn(function()
+			for _ = 1, 120 do
+				task.wait(1)
+				local real = pickCustom("Rain")
+				if real and s.Parent then
+					s:ClearAllChildren()
+					s.PlaybackSpeed, s.SoundId = 1, real
+					s:SetAttribute("Real", true)
+					s:Play()
+					return
+				end
+			end
+		end)
+	elseif id then
+		s:SetAttribute("Real", true) -- (much louder than the wind: client/Weather turns it down)
+	end
 	return s
 end
 

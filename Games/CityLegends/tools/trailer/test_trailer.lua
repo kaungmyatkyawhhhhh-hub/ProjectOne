@@ -504,6 +504,16 @@ seen = function()
 			if c.driver then
 				local head = car.driver.body.parts[1].CFrame.Position
 				put("head", n, t, c.who, (head - r.Position).Magnitude)
+				if n == 2 then
+					for side, a in pairs(car.driver.arms) do
+						local cf = r:Inverse() * a.part.CFrame
+						local h = a.part.Size.Y / 2
+						local p1, p2 = cf * V(0, h, 0), cf * V(0, -h, 0)
+						local from = side == "L" and car.driver.body.shoulderL or car.driver.body.shoulderR
+						local m = car.model:GetAttribute("SteerMount")
+						put("arm", n, t, side, p1.X, p1.Y, p1.Z, p2.X, p2.Y, p2.Z, from.X, from.Y, from.Z, m.X, m.Y, m.Z)
+					end
+				end
 			end
 		end
 	end
@@ -518,7 +528,13 @@ seen = function()
 		local o = I.people[p.who]
 		if check(o, "no " .. p.who) and o.root.CFrame.Y < 15000 then
 			local Xs = {}
-			for j, m in pairs(o.m) do Xs[j] = m.Transform end
+			local deg, r0 = math.deg, o.root.CFrame
+			for j, m in pairs(o.m) do
+				local x = m.Transform
+				Xs[j] = x
+				put("joint", n, t, p.who, j, deg(math.atan(-x.ZVector.Y, x.ZVector.Z)), deg(math.asin(math.max(-1, math.min(1, x.ZVector.X)))), deg(math.atan(-x.YVector.X, x.XVector.X)))
+			end
+			put("root", n, t, p.who, r0.X, r0.Y - o.stand, r0.Z, r0.LookVector.X, r0.LookVector.Z)
 			local at = I.piecesOf(o, Xs)
 			for _, name in ipairs({ "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" }) do
 				local w = o.root.CFrame * at[name]

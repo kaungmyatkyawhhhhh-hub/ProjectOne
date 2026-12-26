@@ -36,6 +36,12 @@ E = [
   ('\tif pos and not noBeam then\n',
    '\tif pos and not noBeam and GoalLight.On then\n\t\tGoalLight.set("waypoint", pos)\n\telse\n\t\tGoalLight.clear("waypoint")\n\tend\n\tif pos and not noBeam and not GoalLight.On then\n'),
  ]),
+ ("client/Minimap.lua", [ # the pins wear the colour of what they lead to: green = where the light stands
+  ('\tlocal wayBlip = pin(Color3.fromRGB(74, 234, 172))\n\tlocal targetBlip = pin(Color3.fromRGB(255, 214, 40))\n',
+   '\tlocal wayBlip = pin(GoalLight.COLOR)\n\tlocal targetBlip = pin(GoalLight.COLOR) -- (green = where the goal light stands; the other one is white)\n'),
+  ('\t\tif wp then\n\t\t\tplace(wayBlip, wp, true)\n',
+   '\t\tif wp then\n\t\t\tlocal white = targetBlip.Visible or dropBlip.Visible\n\t\t\tif wayBlip:GetAttribute("White") ~= white then\n\t\t\t\twayBlip:SetAttribute("White", white)\n\t\t\t\twayBlip.ImageColor3 = if white then Pack.WHITE else GoalLight.COLOR\n\t\t\tend\n\t\t\tplace(wayBlip, wp, true)\n'),
+ ]),
  ("client/BankClient.lua", [
   ('local Pack = require(script.Parent:WaitForChild("PackKit"))\n',
    'local Pack = require(script.Parent:WaitForChild("PackKit"))\nlocal GoalLight = require(script.Parent:WaitForChild("GoalLight"))\n'),

@@ -470,7 +470,7 @@ end
 -- what stands near you: each tile's pieces are read once, a few a frame
 ---------------------------------------------------------------------
 local TREES = { OKA_ot1 = true, OKA_op1 = true, OKA_op2 = true } -- street trees (all shapes) and two palms
-local areas = setmetatable({}, { __mode = "k" }) :: any -- tile folder or roadside model -> { x, z, trees, wires, doors, panels }
+local areas: { [Instance]: any } = {} -- (cleared by findAreas) tile folder or roadside model -> { x, z, trees, wires, doors, panels }
 local chunkAt = setmetatable({}, { __mode = "k" }) :: any
 local queue: { any } = {}
 local wantAt, wantUntil = Vector3.zero, 0
@@ -514,6 +514,11 @@ local function read(a: any, q: any)
 end
 
 local function findAreas()
+	for key in areas do
+		if not key.Parent then
+			areas[key] = nil
+		end
+	end
 	local spots = { L.pos }
 	if L.speed > 30 then
 		table.insert(spots, L.pos + L.vel * 2.5)
@@ -657,7 +662,9 @@ local function readSlow(dt: number)
 	if c and not (body and body.Parent) then
 		body = c:FindFirstChild("HumanoidRootPart")
 	end
-	local covered = Driving.menuHold or Driving.loadHold or Driving.cameraHold or Driving.workshopOpen or UI.isGarageOpen()
+	-- (photo mode holds the camera too, but it is the street you look at: Police.lua asks the same)
+	local photo = me ~= nil and me:FindFirstChild("PlayerGui") ~= nil and (me :: any).PlayerGui:FindFirstChild("PhotoMode") ~= nil
+	local covered = Driving.menuHold or Driving.loadHold or (Driving.cameraHold and not photo) or Driving.workshopOpen or UI.isGarageOpen()
 	if covered and not L.covered then
 		resetItems()
 	end
@@ -735,6 +742,7 @@ local function step(dt: number)
 		secondOver(t0 - windowAt)
 	end
 	late += dt
+	stepShots(false) -- (never held back: a sound must fade and end in time)
 	-- (what this second may have used when this step is over)
 	if (sum + dear) * 1000 > cap.ms * (0.15 + 0.8 * (t0 - windowAt)) then
 		held += 1
@@ -767,7 +775,6 @@ local function step(dt: number)
 	end
 	L.gust = L.gustAt(L.pos)
 	stepLoops(dt, false)
-	stepShots(false)
 	if not L.covered then
 		readSome()
 	end
@@ -786,7 +793,8 @@ local function step(dt: number)
 		end
 	end
 	mostMoved = math.max(mostMoved, flush())
-	dear = math.max(took("core", t) - t0, dear * 0.9)
+	-- (one hiccup of the phone is not our price: at most a fifth of a second's budget)
+	dear = math.min(math.max(took("core", t) - t0, dear * 0.9), cap.ms / 5000)
 end
 
 local function run()

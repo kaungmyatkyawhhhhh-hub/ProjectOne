@@ -53,7 +53,7 @@ local RING_DENSITY = 0.026
 local SPLASH_HALF = 28
 local SPLASH_RATE = 380 -- (26 Dec: was 150: hardly a drop was seen to land)
 local COVER_CHECK = 0.3
-local RAIN_VOLUME = if Config.Sounds.Rain then 0.1 else 0.32 -- (a real recording is 20 dB louder than the wind noise)
+local RAIN_VOLUME, RAIN_REAL = 0.32, 0.1 -- (the wind noise; a real recording is about 20 dB louder)
 
 -- wet look
 local WET_TINT = Color3.fromRGB(6, 7, 10)
@@ -612,7 +612,7 @@ function Weather.init()
 		end
 
 		if rainSound then
-			local target = RAIN_VOLUME * level * (if covered then 0.3 elseif interior then 0.7 else 1)
+			local target = (if rainSound:GetAttribute("Real") then RAIN_REAL else RAIN_VOLUME) * level * (if covered then 0.3 elseif interior then 0.7 else 1)
 			volume += (target - volume) * math.min(1, dt * 3)
 			rainSound.Volume = volume
 		end
