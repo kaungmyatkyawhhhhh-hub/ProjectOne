@@ -19,7 +19,7 @@
 	     print(workspace.Yangon1to1.Landmarks.TheCentral:FindFirstChild("Corner27"), game.ServerStorage:FindFirstChild("Corner27", true))
 	 3 The map's landmarks still stream in the normal way (expect Default):
 	     print(workspace.Yangon1to1.Landmarks.TheCentral.ModelStreamingMode)
-	 4 The uploaded model has six meshes with these names (corner_shell, strips, white, green, glass, red):
+	 4 The upload kept the six meshes with these names (corner_shell, strips, white, green, glass, red):
 	     for _, d in game.InsertService:LoadAsset(MODEL_ID):GetDescendants() do if d:IsA("MeshPart") then print(d.Name, d.Parent.Name, d.Size) end end
 	 5 The night switch still reads these tags (expect true true):
 	     local s = game.StarterPlayer:FindFirstChild("WorldFx", true).Source print(s:find('"FacadeNight"') ~= nil, s:find('GetAttribute("Glow")', 1, true) ~= nil)
@@ -51,10 +51,10 @@ local EX, EY, UP = Vector3.new(-0.139, 0, 0.990).Unit, Vector3.new(0.990, 0, 0.1
 
 -- name, middle x y z, size x y z, look (all from the .glb of 27 Dec, 6,347 triangles)
 local MESHES = {
-	{ "corner_shell", 6.3, 26.1999, 16.3, 104.6, 68.3997, 37.4, "sheet" },
-	{ "corner_green", 8.2, -8.5762, 0.0181, 97.6, 2.689, 2.6362, "sheet" },
+	{ "corner_shell", 6.33, 26.1999, 16.3, 104.66, 68.3997, 37.4, "sheet" },
+	{ "corner_green", 8.2, -8.2262, 0.0181, 97.6, 2.689, 2.6362, "sheet" },
 	{ "corner_strips", -19.665, 26.7368, 24.8, 28.79, 48.1936, 17.36, "neon", Color3.fromRGB(255, 250, 186) },
-	{ "corner_white", 11.2675, 9.7218, 10.7689, 94.625, 32.2636, 5.4022, "neon", Color3.fromRGB(250, 253, 255) },
+	{ "corner_white", 11.2975, 9.7218, 10.7689, 94.685, 32.2636, 5.4022, "neon", Color3.fromRGB(250, 253, 255) },
 	{ "corner_red", 8.0944, 3.14, 10.1056, 1.6484, 0.16, 2.0887, "neon", Color3.fromRGB(238, 30, 48) },
 	{ "corner_glass", -15.9, 14.2168, 25.01, 34.6, 21.4336, 17.18, "glass", Color3.fromRGB(20, 22, 26) },
 }
@@ -79,11 +79,11 @@ local SOLID = {
 	{ "Rail", 4, 26, -6.25, -5.95, 0, 2.7 },
 	{ "Rail", 31, 55, -6.25, -5.95, 0, 2.7 },
 	{ "Rail", -45.8, -34.4, -0.55, -0.25, -1.3, 2.7 },
-	{ "Hedge", -40.6, 57, -9.6, -7.4, -1.3, 1.2 },
+	{ "Hedge", -40.6, 57, -9.3, -7.1, -1.3, 1.2 },
 	{ "Pylon", -24.25, -22.95, -6.3, -5, 0, 13.5 },
 	{ "Pylon", 1.15, 2.45, -6.3, -5, 0, 13.5 },
 	{ "Pylon", 28.25, 29.55, -6.3, -5, 0, 13.5 },
-	{ "Pylon", 56.35, 57.65, -6.5, -5.2, -1.3, 13.5 },
+	{ "Pylon", 56.41, 57.71, -6.5, -5.2, -1.3, 13.5 },
 	{ "SignPost", -35.3, -33.6, -8, -6, -1.3, 10.6 },
 }
 local ROUND = { { -25.2, 11.5 }, { -25.2, 51.5 } } -- the bank's two round corners: middle x y, 8 studs
@@ -316,7 +316,7 @@ local function around(c: Instance, goes: { BasePart })
 			local x, y = here(cf.Position)
 			if x > -60 and x < 72 then
 				local reach = math.abs(cf.XVector:Dot(EY)) * s.X / 2 + math.abs(cf.ZVector:Dot(EY)) * s.Z / 2
-				say("  street: %s at x %.1f, reaches y %.1f (hedge starts at -9.9)%s", m.Name, x, y + reach, if m.Name == "ParkedCar" and y + reach > -9.95 then "  WARNING: touches the hedge" else "")
+				say("  street: %s at x %.1f, reaches y %.1f (hedge starts at -9.6)%s", m.Name, x, y + reach, if m.Name == "ParkedCar" and x < 64 and y + reach > -9.6 then "  WARNING: touches the hedge" else "")
 			end
 		end
 	end
@@ -569,7 +569,11 @@ local function run(): string
 				p.Parent = c:FindFirstChild(f.Name)
 			end
 		end
+		local old = store.Parent :: Instance
 		store:Destroy()
+		if #old:GetChildren() == 0 then
+			old:Destroy() -- (made by "do")
+		end
 		if new then
 			new:Destroy()
 		end
