@@ -271,6 +271,7 @@ light("GarageLight", v(-72, 10, 57), shell, "PointLight", { Color = COLD, Range 
 light("YardLight", v(20, 15, 104), shell, "PointLight", { Color = COLD, Range = 46, Brightness = 1.1 }, true)
 light("DriveLight", v(-72, 13, -4), shell, "PointLight", { Color = COLD, Range = 40, Brightness = 1 }, true)
 
+inside:SetAttribute("Pieces", #inside:GetChildren()) -- (client/JailClient waits for all of them before you see the cell)
 station.Parent = map
 
 -- the moving pieces: client/JailClient clones them
