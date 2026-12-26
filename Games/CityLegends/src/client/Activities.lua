@@ -25,6 +25,7 @@ local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 
@@ -626,6 +627,7 @@ local function startJob(which: any)
 		cardSub.Text = "Drop at " .. drop.name
 		showGoal(drop.pos, Color3.fromRGB(60, 160, 255), 0.72)
 		if not first then
+			SoundPlay.play("ParcelUp", 1)
 			flashBig("DELIVER", Pack.WHITE, 1.2)
 		end
 	end)
@@ -678,7 +680,9 @@ local function finishJob()
 				UI.toast("Too late: no pay this time", Theme.Warning)
 			else
 				UI.popup("DELIVERED", res.cash, Theme.Money)
-				Audio.cutUp(3, "JOB")
+				if not SoundPlay.play("Delivered", 1) then
+					Audio.cutUp(3, "JOB")
+				end
 			end
 		else
 			UI.toast(if ok and type(res) == "table" and res.message then res.message else "Delivery not counted", Theme.Warning)
@@ -722,6 +726,7 @@ local function finishDuel()
 				Audio.cutUp(10, "DUEL")
 			else
 				flashBig("2ND", Color3.new(1, 1, 1), 2.5)
+				SoundPlay.play("Lost", 1)
 				UI.popup("DUEL · " .. fmtTime(res.time), res.cash, Theme.Money)
 			end
 		end

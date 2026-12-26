@@ -1163,6 +1163,9 @@ local function openDealer(carId: any)
 			if result and result.data then
 				data = result.data
 			end
+			if result and result.ok then
+				require(script.Parent:WaitForChild("SoundPlay")).play("Keys", 1)
+			end
 			return result or { ok = false, message = "Server did not respond" }
 		end,
 		testDrive = function(id: string)
@@ -1291,6 +1294,7 @@ local menuApi = {
 		end
 		if result.ok and type(result.data) == "table" then
 			data = result.data
+			require(script.Parent:WaitForChild("SoundPlay")).play("Keys", 1)
 		end
 		return result
 	end,

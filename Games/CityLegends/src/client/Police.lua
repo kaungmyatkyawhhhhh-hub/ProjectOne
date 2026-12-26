@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 
@@ -366,8 +367,12 @@ local function onEvent(info: any)
 	end
 	if info.kind == "wanted" then
 		local level = tonumber(info.level) or 0
-		local old = wanted
+		-- (27 Dec) the server's own count from before: the Wanted attribute gets here first and had already changed `wanted`
+		local old = tonumber(info.old) or wanted
 		wanted = level
+		if old == 0 and level > 0 then
+			SoundPlay.play("Wanted", 1)
+		end
 		if level > old and level > 0 then
 			local why = if info.reason == "camera" then "SPEED CAMERA"
 				elseif info.reason == "bank" then "BANK ROBBERY"
@@ -406,7 +411,9 @@ local function onEvent(info: any)
 		wanted = 0
 		local reward = tonumber(info.reward) or 0
 		showBanner("ESCAPED", if reward > 0 then `Bounty +{formatCash(reward)}` else "", Theme.Money, 4)
-		Audio.cutUp(3, "ESCAPED")
+		if not SoundPlay.play("Escaped", 1) then
+			Audio.cutUp(3, "ESCAPED")
+		end
 	elseif info.kind == "norob" then
 		UI.toast("Police can't rob: quit the job first", Theme.Warning)
 	end

@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local JailClient = require(script.Parent:WaitForChild("JailClient"))
 local StreetLife = require(script.Parent:WaitForChild("YangonStreetLife"))
@@ -35,7 +36,9 @@ local function onEvent(info: any)
 		end
 	elseif info.kind == "robbery" then
 		UI.toast("ROBBERY: " .. tostring(info.name), Theme.Danger)
-		Audio.play("CameraFlash", 0.4)
+		if not SoundPlay.play("Spotted", 1) then -- (the police radio)
+			Audio.play("CameraFlash", 0.4)
+		end
 		if typeof(info.pos) == "Vector3" then
 			Minimap.setWaypoint(info.pos, true)
 		end

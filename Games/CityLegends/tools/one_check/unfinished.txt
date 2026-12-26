@@ -1,10 +1,15 @@
 2026-12-27 job-bases client/JailClient
+2026-12-27 study client/Activities
 2026-12-27 study client/CarJobsClient
+2026-12-27 study client/CrimeClient
 2026-12-27 study client/DriverBody
 2026-12-27 study client/FirstCustomer
 2026-12-27 study client/Guide
 2026-12-27 study client/LivingCrows
+2026-12-27 study client/Main
 2026-12-27 study client/Penthouse
+2026-12-27 study client/Police
+2026-12-27 study client/RobClient
 2026-12-27 study client/SoundPlay
 2026-12-27 study client/TrafficSounds
 2026-12-27 study client/TruckClient

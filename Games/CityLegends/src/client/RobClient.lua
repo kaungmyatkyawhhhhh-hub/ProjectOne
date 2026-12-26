@@ -13,6 +13,7 @@ local CD = require(Shared:WaitForChild("CrimeData"))
 local RD = require(Shared:WaitForChild("RobData"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
 local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
@@ -142,6 +143,22 @@ function RobClient.init()
 	end)
 	if call and push then
 		push.OnClientEvent:Connect(onPush)
+	end
+	-- a shutter comes down (server/Rob makes it solid at that moment): its own sound, at the door
+	local known = setmetatable({}, { __mode = "k" }) :: { [Instance]: boolean }
+	local function listen(d: Instance)
+		if d:IsA("BasePart") and string.sub(d.Name, 1, 11) == "RobShutter_" and not known[d] then
+			known[d] = true
+			d:GetPropertyChangedSignal("CanCollide"):Connect(function()
+				if d.CanCollide then
+					SoundPlay.play("Shutter", 1, 1, d)
+				end
+			end)
+		end
+	end
+	workspace.ChildAdded:Connect(listen)
+	for _, d in workspace:GetChildren() do
+		listen(d)
 	end
 end
 
