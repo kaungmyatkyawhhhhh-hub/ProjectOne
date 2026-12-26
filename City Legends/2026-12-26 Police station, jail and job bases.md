@@ -57,3 +57,9 @@ Plus 125 plain boxes for walls to stand on and bump into. `model_gate.py` PASS o
 - Models: `tools/jail_kit/` (rebuild `sh tools/jail_kit/b.sh`, Roblox ids in `ids.json`), placing `StationPlace.luau` and `JobYardPlace.luau`, plan `plan_picture.py`, walking test in a Play `play_test.luau`.
 - Code: `shared/JailData` (all numbers), `server/Jail` (the judge), `client/JailClient` (moving pieces, card, signs), `shared/JobBases`.
 - Off switch: `JailData.On`.
+
+## Placing it (27 Dec)
+- The plot was an OSM building site with a blue fence around it (`YangonRoadsideData`, `Sites`): that one ring is out, in the data and in its generator, or the fence ran through the taxi rank.
+- 17 wild trees stood on the plot: 5 moved to the lawns, 12 are gone (`TreesPlace.luau`; they live in the kit's data, not in the map).
+- **Lesson: grass that comes up through a floor from far away.** Roblox draws distant ground more coarsely. The ground under both plots is now 12 studs lower. Right after such a change Studio shows wrong hills for some seconds: wait, then judge.
+- **Lesson: the screen stayed black for 10 s after the first arrest.** The room only comes in when the camera is near, and the camera still stood at the street, waiting for the room. First the camera goes to the cell, then it waits.
