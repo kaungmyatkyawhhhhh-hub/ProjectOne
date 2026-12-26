@@ -70,12 +70,30 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 
 **Seen on the way, old, not looked into:** grass covers the lobby floor by the lift in the Lotte and Kan Thar Yar towers; in the hotel penthouse and after the trip home the black screen goes 0.1 to 0.5 s before the last pieces are there.
 
-**What arrives on 4,600 studs up the start street** (5,143 pieces of the map): 2,198 invisible road boxes (`Roads.Collide`, 192,941 in the whole map), about 2,100 house shells, the convention centre 160. The road boxes are the next thing to look at: nobody sees them, but every car stands on them.
+**What arrives on 4,600 studs up the start street** (5,143 pieces of the map): 2,198 invisible road boxes (`Roads.Collide`, 192,941 in the whole map), about 2,100 house shells, the convention centre 160. The road boxes were looked at next: not the cause, see below.
 
 **Lessons:**
 - Count the things in a bought prop before it is placed 100 times: `#model:GetDescendants()` against its parts. Empty Models are sent to every player at join, however far away.
 - A mesh uploaded as .glb comes in turned half a turn. Compare with a picture of the old one from the same spot.
 - A copy keeps its pieces in another order after saving: recognise a prop by its box, not by its first piece.
+
+## 27 Dec, later: the road boxes and house shells are not the freezes (version 3029, 05:46 to 06:07)
+The idea was to join the invisible road boxes (`Roads.Collide`) into fewer, longer ones. First worked out on paper, then measured what it could give back at most: the group taken out of a running Play, then the same drive (nothing saved, Edit untouched).
+
+| Same drive, fresh Plays, phone mode | Gaps over 40 ms | Worst | Average |
+|---|---|---|---|
+| Normal, first and second drive | 51 and 39 | 82 and 182 ms | 19.2 and 19.4 ms |
+| One big box for every 256 studs of road (607 instead of thousands) | 39 | 197 ms | 19.1 ms |
+| No house shells at all | 42 | 83 ms | 19.3 ms |
+| New living map and look off | 57 | one freeze of 10 seconds | 27.9 ms (with that freeze) |
+
+- **Taking them out gives nothing back**, so joining them is not built. Every changed drive was done once, the normal one twice; all lie as far apart as the two normal ones.
+- On paper: of the 266 boxes on the first 1,500 studs, 27 to 62 can go without a step over 0.05 studs (10 to 23%). A phone holds 2,442 of about 30,000 things there as road boxes, so that is 1 to 2%.
+- The road boxes and shells stand in nearly every slow frame because they stand in nearly every frame. **"It arrived in the slow frame" is no proof that it made the frame slow.** Take the group out first (one line, top of `tools/perf/arrivals.luau`), then decide.
+- Taking the road boxes out whole is a wrong test: `YangonMedians` asks them where the road is and then plants hedges everywhere (124,000 extra things). Put big boxes in their place.
+- The late picture is real: measured at the drawing itself 29 gaps over 40 ms, at the Heartbeat 39.
+- **What it is instead is not proven.** One recording shows, in the slow part, 55 ms of taking in what the server sends (`Replicator ProcessPackets`), 50 ms of unpacking meshes (`Async_Mesh`) and 40 to 51 ms of drawing. But that is one recording of one freeze, the recorder itself made that drive slower, and all the others missed the slow frame.
+- **Studio measures unevenly:** 39 to 57 slow frames for the same drive now, 32 to 34 at 04:40 on version 3016. Smaller differences than that say nothing here. A freeze of about 190 ms came once in three drives, each time at another place. Looked at afterwards (06:08): nothing else heavy was running on the PC. Better place to measure: the real Roblox app or a real phone, where the server and the editor do not share one program with the game.
 
 ## Tried and dropped (measured, not worth it)
 - Joining the invisible boxes of Myanmar Plaza: 3,357 to 3,060 at best.
