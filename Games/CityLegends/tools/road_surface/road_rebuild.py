@@ -449,7 +449,7 @@ def dpn(S):
     return keep
 
 
-def main(work, only=None, procs=9):
+def main(work, only=None, procs=8):
     for a, b in (('T', 'tb'), ('OT', 'ob')):
         if not os.path.exists(os.path.join(work, b + '.npy')):
             t = np.load(os.path.join(work, a + '.npy'), mmap_mode='r')
