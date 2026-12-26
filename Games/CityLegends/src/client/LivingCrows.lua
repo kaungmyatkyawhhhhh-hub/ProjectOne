@@ -362,8 +362,10 @@ local function flyOne(L: any, b: Bird, dt: number)
 	else
 		return
 	end
-	if (p - L.eye).Magnitude < 4 then
-		park(L, b) -- (never through the camera)
+	-- (never through the camera, nor where it will be in a quarter of a second)
+	local off = p - L.eye
+	if (off - L.dir * math.clamp(off:Dot(L.dir), 0, L.speed * 0.25)).Magnitude < 5 then
+		park(L, b)
 		return
 	end
 	local way = p - b.pos

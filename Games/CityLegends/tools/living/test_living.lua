@@ -2,7 +2,7 @@
 local R = dofile(arg[2])
 local HOW = arg[3]
 local WEAK = HOW == "weak"
-math.randomseed(26)
+math.randomseed(tonumber(os.getenv("LIVING_SEED")) or 26)
 local bad, said = 0, {}
 local function check(ok, what)
 	if not ok then bad = bad + 1 print("FAIL  " .. HOW .. ": " .. what) end
@@ -454,7 +454,7 @@ local function look()
 	local s = LivingMap.stats()
 	most.ms = math.max(most.ms, s.msWorst)
 	never(s.msWorst > LIMIT.ms + 1e-6, "more time than allowed", s.msWorst)
-	for id, it in pairs(s.items) do if type(it) == "table" then for k, n in pairs(it) do if type(n) == "number" then seen[k] = math.max(seen[k] or 0, n) end end end end
+	for id, it in pairs(s.items) do if type(it) == "table" then for k, n in pairs(it) do n = tonumber(n) if n then seen[k] = math.max(seen[k] or 0, n) end end end end
 	seen.held = math.max(seen.held or 0, s.held)
 end
 local function part(seconds, each) run(seconds, each) look() end
@@ -569,6 +569,8 @@ for _, w in ipairs(warned) do check(false, "a warning: " .. w) end
 check(em.faces == 16 and em.gone, "the puddle's pane")
 local function happened(n, what) check((n or 0) > 0, "it never happened in five minutes: " .. what) end
 happened(seen.trees, "trees in the wind")
+happened(seen.city, "the city loops")
+happened(seen.crickets, "crickets")
 happened(seen.splashes, "a splash")
 happened(seen.rattles, "a shutter")
 happened(born.LivingWater, "the sound of a splash")
