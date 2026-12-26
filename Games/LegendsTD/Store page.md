@@ -89,6 +89,20 @@ Same page and judges as below, average place of 12, 1 is best, 12 judges each. O
 - FINAL WAVE! is the weakest new one, and judges call the crowd "Mexican-hat guys". A mob of angry sombreros against two heroes can look unkind. Proposal: don't use it.
 - Proposal: on 2 Jan add LEGENDARY 5%! to the Home test as the fourth picture and let Roblox's own numbers decide. AI judges are not kids.
 
+## New icon, 27 Dec 2026: three heroes. FINISHED, NOT UPLOADED (needs the owner's yes, not before 2 Jan 2027)
+File: `art/store/final/look/D three heroes icon.png`, page for the owner: `art/store/final/look/icon rounds.jpg`. Cowboy, Chupacabra and Kappa charge at you, CREATURE TD in steel. It replaces `C kappa ice icon.png` as the icon of the new set.
+How: four rounds of ten, 45 rough icons, all results and reasons in `art/store/gpt/rounds of ten.md`. Same store page as before, strong judge, 10 judges each, average place of 12 (1 best):
+
+| Icon | Place | Among the 8 games with their own characters |
+|---|---|---|
+| **three heroes** | **5.2** (best 3, worst 6) | **1.4** |
+| Kappa in ice (27 Dec) | 6.0 (20 judges) | 2.6 |
+| live now (Kappa, old letters) | 7.0 (best 6, worst 9) | 3.2 |
+
+- Still above us every time: Goku, Skibidi, two anime games, always because "I already know them". Drawing can't close that part.
+- Alone next to our own other icons it only ties with the live one (2.1 each, 8 judges): that is one big funny face. Between the rivals the new one is clearly ahead. AI judges are not kids: Roblox's own numbers decide.
+- What it does better: judges now say what the game is ("I collect creatures and put them down to fight the bad guys"); the live one says "an easy boss game", which is a wrong promise.
+
 ## New idea, 26 Dec 2026: BOSS 1 HP! LIVE since 26 Dec 2026 (owner: "Yes, upload them")
 **Live now:** icon = `icon_boss_kappa.png`. Home page test (new, started 26 Dec, the old one had 0 views): LVL 1 to MAX, boss_silbon, boss_kappa; the old two are switched off, not deleted. Game page, in order: LVL 1 to MAX, boss_silbon, boss_kappa. The old Kappa wave and El Silbon were deleted there on 26 Dec (owner: "Yes, delete them"); the files are in `final/`. Checked on Roblox's public picture service: icon and all three game page pictures match our files.
 Don't change the Home set before 2 Jan 2027; under 1,000 daily players its numbers mean little. Going back: tick the old ones on Home, upload `final/icon.png`.

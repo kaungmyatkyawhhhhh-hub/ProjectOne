@@ -173,3 +173,8 @@ Owner: "The texts and fonts are kinda throwing the thumbnail and icons off, beca
 - **Change the lettering, keep the story words.** Cutting "LVL 1" + arrow and "1 HP!" and leaving only MAX / BOSS dropped the pictures to places 8.2 to 11.4 of 12; with the same words back in the new letters they were about level with the old ones (7.0 to 8.2 against 6.3 to 7.5; 6 judges, so noise).
 - **Ask fresh judges what the main object is, at 150 px, before anything else.** The sandal read as a wooden mallet 4 of 4; redrawn with the open foot hole and strap it read as a slipper 4 of 4.
 - An icon with no words can fail too: "silly duck, can't tell what the game is" (8.8, with the ice words 5.8). Loose round beads near a mouth read as food or Christmas.
+## Lessons (27 Dec 2026, Creature Tower Defense: 45 icons in four rounds)
+- **A person AND a creature together, coming at you, plus the game's name** beat everything else (5.2 of 12). One creature or one face alone, however well drawn: 7 to 10, "cool, but I can't tell what the game is".
+- **The name beats a slogan on an icon.** "CREATURE TD" in real material made judges describe the game right; "BOSS 1 HP!" made them expect an easy boss game.
+- Two strong colour halves (red to cyan) read at 50 px; dark red on dark red turns into "a muddy blob". Name in the lowest third, light steel or light stone, big; one calm background.
+- Grandma faces lose on icons ("is this a cooking game?"), a lone hat boss reads as a robot or a mushroom.
