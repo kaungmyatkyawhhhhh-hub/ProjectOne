@@ -22,7 +22,7 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | load | menu later than 25 s, a new player not asked for the language, a returning one asked again |
 | first drive | holding GAS alone does not end in a delivery that itself pays, the first car takes over 20 s |
 | buy | a test receipt pays wrong, or pays again when it is sent twice |
-| hud | one of the four buttons is missing, covered or off the screen, a word is cut |
+| hud (TINY "+$225" now and then = the pay line under "LEVEL 3!", `PackKit.band`, too small on phones, not repaired yet) | one of the four buttons is missing, covered or off the screen, a word is cut |
 | screens | one of 17 screens does not open by its real buttons, is half empty, has cut words, or does not close |
 | save | any value in the save (about 90: cash, cars, levels, crates, plates, paint, goals, receipts ...) is not the same after leaving and joining |
 | errors | any script error, or a part of the game that says it failed, on the player's or the server's side |
