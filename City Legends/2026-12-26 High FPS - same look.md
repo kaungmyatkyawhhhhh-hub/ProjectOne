@@ -12,11 +12,14 @@ It's not the average, it's the **hitches while driving**. Measured in Studio on 
 | Phone mode, before | 19.2 ms | 17.7 | 30.5 | 41.1 | 75 | 8 |
 | Normal, before | 23.7 ms | 22.7 | 37.1 | 45.7 | 70 | 9 |
 | Phone mode, after | 17.8 ms | 16.7 | 27.4 | 39.9 | 191 (first second) | 8 |
+| Phone mode, after, with the new palms | 17.7 ms | 16.5 | 28.5 | 41.2 | 61 | 8 |
 | Normal, after (second drive in one Play, so a little too good) | 20.7 ms | 20.4 | 31.0 | 39.3 | 63 | 3 |
 
-**Read it honestly:** the average is better, the short freezes are not. They are pieces of the map arriving while you drive (`Yangon1to1`, 80 to 170 at once), not the parked cars. Found after that run: the fan palms by the lake at the start had a trunk of 48 pieces each. Now 18 (every third one, half as tall again, 8% wider): 57 palms, 1,710 pieces fewer, same look close up and from the road (kit piece `StreetPropKit.FanPalm` too, attribute `Trunk17`). Not measured in a drive yet.
+**Read it honestly:** the average is better, the short freezes are not. They are pieces of the map arriving while you drive (`Yangon1to1`, 80 to 170 at once), not the parked cars. Found after that run: the fan palms by the lake at the start had a trunk of 48 pieces each. Now 18 (every third one, half as tall again, 8% wider): 57 palms, 1,710 pieces fewer, same look close up and from the road (kit piece `StreetPropKit.FanPalm` too, attribute `Trunk17`). In the next drive the worst frame was 61 ms (75 before all changes); the number of slow frames is the same.
 
-Still open: one freeze of 83 ms at 3,200 studs up the start street, 2,312 pieces of `workspace.City` in one frame (by its place the gems museum's hall). Part of the slow frames in Studio is Studio itself (`NullTool::onMouseHover`, 10 ms): a phone does not have that.
+**The inside of the rewards hall froze the screen.** 3,500 studs up the start street 2,312 pieces came in one frame, 83 ms. It was our own script: `WorldFx` hides a hall's inside (tag `LOD`, `lodGroup`) when you are far and put it back in one go at 700 studs. A group of more than 200 pieces now comes back 120 a frame. Tested: away and back twice, also away again while it was still filling: always 2,311 pieces, worst frame 35 and 48 ms. This holds for every hall, lobby and shop with that tag.
+
+Still open: pieces of the map itself (`Yangon1to1`, 50 to 220 in one frame) while driving fast. That is the engine's streaming; fewer pieces along the start road is the only cure. Part of the slow frames in Studio is Studio itself (`NullTool::onMouseHover`, 10 ms): a phone does not have that.
 
 In many of the slow frames 126 to 273 of our own things appeared at once: parked cars and people, put out in one go every time you drove into a new piece of street.
 
@@ -29,6 +32,7 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 | Traffic cars that did not move are not moved again; cars behind you 30 times a second | `client/Traffic.lua` |
 | The way a VIP ride is planned is worked out in small slices, not in one long frame | `shared/ChauffeurRoute.lua` |
 | Flat pieces are no longer asked "are you a roof?" in phone mode (no shadows there); it was up to 90 rays in one frame. Normal mode: 8 a frame, was 30 | `client/ShadowTrim.lua` |
+| Big insides come back 120 pieces a frame | `client/WorldFx.lua` (`show`, `bringIn`) |
 | Window frames only on buildings within 450 studs (further away nobody can see them) | `client/YangonKitStream.client.lua`, `shared/YangonKitData.lua` |
 
 ## Tried and dropped (measured, not worth it)
