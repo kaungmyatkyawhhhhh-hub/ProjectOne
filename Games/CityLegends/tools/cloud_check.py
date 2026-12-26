@@ -138,7 +138,7 @@ def fit(sums, known):
 
 def judge(version, file=None):
     a = answer(version, file)
-    leftovers, ours = leave_studio()
+    ours = leave_studio()[1]
     wrong = []
     if a["studio"] != "false":
         wrong.append("the cloud calls itself Studio, so the switches can't be read")

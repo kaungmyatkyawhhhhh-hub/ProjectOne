@@ -1,0 +1,23 @@
+# Myanmar City: the versions that may be published. A number that is not in this file is never published.
+# One line per good version, newest first: number | saved | commit | checks | word
+#   READY = the next one to publish    LIVE = players have it    GOOD = checked, an older one
+# A new line only after: one-button check passed, and "python tools/cloud_check.py <version>" (two calls, then judge) says GOOD.
+# After a publish: look which number is live now, run the cloud check on it and give it the word LIVE. Publish can make a new number.
+# commit: from the cloud check. With ~ it is only the commit whose notes first named the version, the scripts were not compared. - = not known.
+# Live now (26 Dec 2026): 2954. NOT good (unfinished roads, car jobs on), so it has no line here. Replace it with the READY one.
+# Before 2921 the hotel bars still have bottles: with an older one the rating answer "Alcohol: No" is not true.
+2987 | 2026-12-26 | 9f96f12f7 + WorldFx, Config | FULL 29 of 32 (three explained), SHORT 12 of 12, SHORT with guns off 12 of 12, cloud check GOOD | READY
+2927 | 2026-12-26 | ~f699153dd | FULL 28 of 31 (three explained); old roads | GOOD
+2922 | 2026-12-26 | ~f699153dd | SHORT | GOOD
+2921 | 2026-12-26 | ~a59880f61 | SHORT | GOOD
+2913 | 2026-12-26 | ~304bf51a4 | SHORT 11 of 12 (one explained), no FULL | GOOD
+2894 | 2026-12-26 | ~96bd0afed | FULL all PASS | GOOD
+2891 | 2026-12-26 | ~5eaa77202 | FULL all PASS | GOOD
+2867 | 2026-12-26 | - | named good in the notes, checks not written down | GOOD
+2863 | 2026-12-26 | - | named good in the notes, checks not written down | GOOD
+2837 | 2026-12-26 | ~ac24f66db | was live; scripts, store, leftovers looked at in the cloud; fault: no car after jail | GOOD
+2833 | 2026-12-26 | ~ac24f66db | was live; scripts, store, leftovers looked at in the cloud; fault: no car after jail | GOOD
+2830 | 2026-12-25? | - | named good in the notes, checks not written down | GOOD
+2828 | 2026-12-25 | - | named good in the notes, checks not written down | GOOD
+2810 | 2026-12-25 | - | named good in the notes, checks not written down | GOOD
+2808 | 2026-12-25 | ~76ab1ea08 | was live; scripts, store, leftovers looked at in the cloud | GOOD
