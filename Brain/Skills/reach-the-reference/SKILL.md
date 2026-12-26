@@ -70,6 +70,7 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 27 Dec, owner on the icon rounds: "This is the best one by far", about a round-one picture (6.6 of 12) that we had put small among the losers, not the finished winner (5.2). Four rounds added a second and third character, a logo and a two-colour sky; the owner wanted one hero, one glowing thing, a calm dark background. The judges filter, the owner decides: on the page show the best SIMPLE picture as large as the winner, and when each round gets busier, take the simplest early one along to the end.
 - 27 Dec, rounds of ten, tried once (Creature Tower Defense, icon): 3 judges are only a filter. Four times a "winner" with 3 judges (4.3 to 5.7) fell back to a tie with 5 to 7 more. Call nobody a winner under 10 judges, and give the OLD one the same number on the same day.
 - 27 Dec, first ask WHY the ones above you win (one line of reason from each judge). Here it was famous characters we may not use: measure against the rivals you can beat too, next to the full place, never instead of it. When the page test can't separate your own best, show only those side by side in a new order each time.
 - 27 Dec, cheap rounds: four rough pictures on one 2x2 sheet, three sheets at once in three chats, one sheet with all characters and names attached. 45 ideas cost 13 images. Finish only the winner, with the faults in the judges' own words.
@@ -84,7 +85,7 @@ Possible: materials with normal and roughness maps, depth in the air, subtle blo
 ## Runs
 | Day | Game, piece | Reference | Result |
 |---|---|---|---|
-| 27 Dec | Creature Tower Defense, icon, four rounds of ten | the 11 icons next to it on the store page | 7.0 live to 5.2 of 12, first or second among games with own characters; four famous-character games stay above; waits for the owner's yes |
+| 27 Dec | Creature Tower Defense, icon, four rounds of ten | the 11 icons next to it on the store page | 7.0 live to 5.2 of 12, first or second among games with own characters; four famous-character games stay above; the owner chose the simple round-one slingshot picture instead |
 | 27 Dec | GYM ARC, first run (spawn, sounds) | | waits for Studio |
 | 27 Dec | GYM ARC, icon and thumbnails | strongest gym-game thumbnail | running |
 | 26 Dec | Myanmar City, The Central's shop corner at night | owner's photo of 20 Nov | round 1: real depth beat the painted wall, both judges; round 2: a tie (closer in the numbers, but the posters went pale); round 3: colours right, a tie again because of the stand-in tower; kept, last comparison in the game |

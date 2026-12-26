@@ -89,7 +89,11 @@ Same page and judges as below, average place of 12, 1 is best, 12 judges each. O
 - FINAL WAVE! is the weakest new one, and judges call the crowd "Mexican-hat guys". A mob of angry sombreros against two heroes can look unkind. Proposal: don't use it.
 - Proposal: on 2 Jan add LEGENDARY 5%! to the Home test as the fourth picture and let Roblox's own numbers decide. AI judges are not kids.
 
-## New icon, 27 Dec 2026: three heroes. FINISHED, NOT UPLOADED (needs the owner's yes, not before 2 Jan 2027)
+## THE NEW ICON, 27 Dec 2026: the slingshot. Owner: "This is the best one by far". NOT UPLOADED
+File: `art/store/final/look/E slingshot icon.png` (512 px, the size Roblox asks for). Round-one idea "cowboy aims a glowing stone at you": 6.6 of 12 with 8 judges (three heroes 5.2, live 7.0). The owner's word beats the score. Upload only with a new yes, not before 2 Jan 2027 (Home test).
+Next: three thumbnails in this look (one hero close, toy plastic, one glowing thing, calm warm dark background). Finished before the owner's word, in blue lightning: `E level 1 to MAX lightning.jpg` (4.9 of 12, 10 judges; live one 6.5) and `E fight lightning.jpg` (6.0). Numbers: `art/store/gpt/rounds of ten, thumbnails.md`.
+
+## Older idea, 27 Dec 2026: three heroes. NOT chosen
 File: `art/store/final/look/D three heroes icon.png`, page for the owner: `art/store/final/look/icon rounds.jpg`. Cowboy, Chupacabra and Kappa charge at you, CREATURE TD in steel. It replaces `C kappa ice icon.png` as the icon of the new set.
 How: four rounds of ten, 45 rough icons, all results and reasons in `art/store/gpt/rounds of ten.md`. Same store page as before, strong judge, 10 judges each, average place of 12 (1 best):
 
