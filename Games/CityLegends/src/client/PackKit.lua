@@ -887,6 +887,7 @@ local function seen(o: any, p: Vector2): Vector2
 	local v = workspace.CurrentCamera:WorldToViewportPoint(glass.part.CFrame * Vector3.new((p.X / canvas.X - 0.5) * size.X, (0.5 - p.Y / canvas.Y) * size.Y, 0))
 	return Vector2.new(v.X, v.Y)
 end
+PackKit.seen = seen
 -- a finger or the cursor held down on `o`: move(where, true) at the start, move(where, false) while it moves, stop() at the
 -- end. `where` is in the px of o.AbsolutePosition
 function PackKit.drag(o: any, move: (Vector2, boolean) -> (), stop: (() -> ())?)

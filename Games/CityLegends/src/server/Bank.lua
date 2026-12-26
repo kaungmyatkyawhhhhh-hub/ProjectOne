@@ -701,6 +701,14 @@ end
 -- the robbery's working parts (both banks): the round vault door hinged on its left edge, its prompt,
 -- the cash carts behind it and the alarm (bell + red beacons). `at` is the bank's frame (-z = front),
 -- vz the vault wall's z, zBack the vault room's back wall.
+local HandKit = game:GetService("ReplicatedStorage"):FindFirstChild("HandKit") -- (tools/guns/hand_kit)
+local function piece(name: string, parent: Instance, cf: CFrame, k: number?)
+	local p = (HandKit :: any)[name]:Clone()
+	p.PivotOffset = CFrame.new(p.PivotOffset.Position * (k or 1)) * p.PivotOffset.Rotation
+	p.Size *= k or 1
+	p:PivotTo(cf)
+	p.Parent = parent
+end
 function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) -> CFrame, o: { [string]: any })
 	local mk, deco = kit.mk, kit.deco
 	local FLOOR, vz, zBack = o.FLOOR, o.vz, o.zBack
@@ -713,9 +721,16 @@ function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) ->
 	deco(door, Vector3.new(3.4, R * 2 - 3, R * 2 - 3), doorCF, Color3.fromRGB(120, 126, 134), Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
 	-- the wheel and bolts on its face
 	local face = at(0, FLOOR + 10.2, vz - 1.8)
-	deco(door, Vector3.new(0.6, 6, 6), face * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
-	for k = 0, 2 do
-		deco(door, Vector3.new(0.5, 9, 0.6), face * CFrame.Angles(0, 0, math.rad(k * 60)), GOLD, Enum.Material.Metal)
+	if HandKit then -- (the lock your thumb turns, client/HandGames.lua; the kit's front is +z)
+		local front = at(0, FLOOR + 10.2, vz - 1.72) * CFrame.Angles(0, math.pi, 0)
+		piece("Ring", door, front, 2.7)
+		piece("Wheel", door, front, 2.7)
+		piece("Lamp", door, front * CFrame.new(0, 3.62, 0.8), 3)
+	else
+		deco(door, Vector3.new(0.6, 6, 6), face * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
+		for k = 0, 2 do
+			deco(door, Vector3.new(0.5, 9, 0.6), face * CFrame.Angles(0, 0, math.rad(k * 60)), GOLD, Enum.Material.Metal)
+		end
 	end
 	for k = 0, 11 do
 		local a = k * math.pi / 6
@@ -744,8 +759,14 @@ function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) ->
 	for k, x in { -30, -10, 10, 30 } do
 		local cart = deco(model, Vector3.new(5, 3.2, 3), at(x, FLOOR + 1.8, zBack - 12), Color3.fromRGB(60, 64, 70), Enum.Material.Metal)
 		cart.Name = "CashCart" .. k
-		for j = -1, 1 do
-			deco(model, Vector3.new(1.4, 1, 2.4), at(x + j * 1.5, FLOOR + 3.9, zBack - 12), Color3.fromRGB(80, 160, 90), Enum.Material.SmoothPlastic)
+		if HandKit then
+			cart.Transparency = 1
+			piece("Cart", cart, cart.CFrame * CFrame.new(0, 1.6, 0))
+			piece("Heap", cart, cart.CFrame * CFrame.new(0, 1.6, 0)) -- (18 bundles, client/HandGames.lua takes them one by one)
+		else
+			for j = -1, 1 do
+				deco(model, Vector3.new(1.4, 1, 2.4), at(x + j * 1.5, FLOOR + 3.9, zBack - 12), Color3.fromRGB(80, 160, 90), Enum.Material.SmoothPlastic)
+			end
 		end
 		local cp = Instance.new("ProximityPrompt")
 		cp.ActionText = "Grab cash"
@@ -851,6 +872,13 @@ end
 ---------------------------------------------------------------------
 -- The robbery
 ---------------------------------------------------------------------
+-- the money on a cart: gone when the last handful is
+local function heapOn(cp: ProximityPrompt, on: boolean)
+	local heap = cp.Parent and cp.Parent:FindFirstChild("Heap")
+	if heap then
+		(heap :: any).Transparency = if on then 0 else 1
+	end
+end
 local function setVaultOpen(open: boolean, quiet: boolean?)
 	workspace:SetAttribute("LiveBank", open and not quiet) -- (the live map markers: Minimap)
 	local door = vault.door
@@ -875,6 +903,7 @@ local function setVaultOpen(open: boolean, quiet: boolean?)
 	for _, cp in vault.carts do
 		cp.Enabled = open
 		cp:SetAttribute("Left", if open then B.GrabsPerCart else 0)
+		heapOn(cp, true)
 	end
 	if vault.alarm then
 		if open and not quiet then
@@ -977,7 +1006,7 @@ function Bank.init(ctx: any, Police: any)
 			vault.cracking = Rob.openLock(who, {
 				kind = "vault",
 				at = at,
-				look = disc and disc.Position,
+				part = disc,
 				dir = disc and (Vector3.new(at.X - disc.Position.X, 0, at.Z - disc.Position.Z)).Unit,
 				miss = function()
 					miss(who)
@@ -1033,6 +1062,7 @@ function Bank.init(ctx: any, Police: any)
 			cp:SetAttribute("Left", left - 1)
 			if left - 1 <= 0 then
 				cp.Enabled = false
+				heapOn(cp, false)
 			end
 			-- anyone grabbing is a robber too
 			if loud or not locks then
@@ -1059,6 +1089,7 @@ function Bank.init(ctx: any, Police: any)
 			cp.Enabled = not Rob.openLock(who, {
 				kind = "cart",
 				at = (cp.Parent :: BasePart).Position,
+				part = cp.Parent,
 				hands = cp:GetAttribute("Left"),
 				good = function(): boolean
 					return handful(who)

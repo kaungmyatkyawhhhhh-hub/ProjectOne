@@ -783,6 +783,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 				c.smash.Enabled = not Rob.openLock(who, {
 					kind = if c.showpiece then "dome" else "case",
 					at = c.glass.Position,
+					part = c.glass,
 					narrow = math.max(RD.Narrowest, RD.Narrower ^ (emptied[who] or 0)),
 					miss = function()
 						miss(who, c.showpiece)
@@ -840,6 +841,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 				c.grab.Enabled = not Rob.openLock(who, {
 					kind = "scoop",
 					at = c.glass.Position,
+					part = c.glass,
 					miss = function() end,
 					done = function()
 						if c.state == "smashed" and Police.mayRob(who) then

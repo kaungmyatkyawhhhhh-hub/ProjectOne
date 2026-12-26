@@ -12,7 +12,7 @@ def inner(ax, at, side, a, b, holes=(), bands=LB, y0=F0, y1=CE, step=8.): face('
 
 def skirt(ax, at, side, a, b, c=SK):
     m = ME('InWalls', 'skirt'); t = at + side * .1; f = lambda s, y, q: (s, y, q) if ax == 0 else (q, y, s); n = (0, 0, side) if ax == 0 else (side, 0, 0)
-    quad(m, [f(a, F0, t), f(b, F0, t), f(b, F0 + .45, t), f(a, F0 + .45, t)], n, c); quad(m, [f(a, F0 + .45, t), f(b, F0 + .45, t), f(b, F0 + .45, at), f(a, F0 + .45, at)], UP, mul(c, 1.2))
+    quad(m, [f(a, F0, t), f(b, F0, t), f(b, F0 + .45, t), f(a, F0 + .45, t)], n, c); e = .11 if ax else 0.; quad(m, [f(a + e, F0 + .45, t), f(b - e, F0 + .45, t), f(b - e, F0 + .45, at), f(a + e, F0 + .45, at)], UP, mul(c, 1.2))
 
 
 def rooms():
@@ -92,9 +92,9 @@ def digit(m, n, p, u, h, col):
     """1 to 4 painted as a few straight strokes."""
     S = {1: [((.5, 0), (.5, 1)), ((.25, .75), (.5, 1))], 2: [((.1, .95), (.8, .95)), ((.8, .95), (.8, .55)), ((.8, .55), (.12, .05)), ((.12, .05), (.9, .05))], 3: [((.1, .95), (.85, .95)), ((.85, .95), (.45, .58)), ((.45, .58), (.85, .3)), ((.85, .3), (.6, .05)), ((.6, .05), (.1, .1))], 4: [((.65, 0), (.65, 1)), ((.65, 1), (.08, .32)), ((.08, .32), (.95, .32))]}[n]
     p, u = V(p), V(u)
-    for (a, b), (c, d) in S:
+    for j, ((a, b), (c, d)) in enumerate(S):
         s, e = p + u * a * h * .7 + UP * b * h, p + u * c * h * .7 + UP * d * h; k = (e - s).normalized(); w = u.cross(UP).cross(k).normalized() * h * .07; k = k * h * .06
-        quad(m, [s - k + w, e + k + w, e + k - w, s - k - w], u.cross(UP), col)
+        o = u.cross(UP) * .06 * (j % 3); quad(m, [s - k + w + o, e + k + w + o, e + k - w + o, s - k - w + o], u.cross(UP), col)
 
 
 def cells():
@@ -244,7 +244,7 @@ def yard():
     T.box((-17.6, 1.5, 116.), (-15.9, 1.9, 124.), CONCL, '-x'); T.box((-17.4, 0, 117.), (-16.2, 1.5, 117.8), CONC, '-y+y'); T.box((-17.4, 0, 122.2), (-16.2, 1.5, 123.), CONC, '-y+y'); solid('Bench', (-17.7, 0, 116), (-15.9, 1.9, 124))
     # cane ball court with its net, the ball, the washing line
     nx0, nx1, nz = 22., 42., 128.; L = ME('Lines', 'line'); c = (222, 216, 196)
-    for x0, z0, x1, z1 in ((20, 114, 44, 114.4), (20, 141.6, 44, 142), (20, 114, 20.4, 142), (43.6, 114, 44, 142)): quad(L, [(x0, .06, z0), (x1, .06, z0), (x1, .06, z1), (x0, .06, z1)], UP, c)
+    for x0, z0, x1, z1 in ((20, 114, 44, 114.4), (20, 141.6, 44, 142), (20, 114.4, 20.4, 141.6), (43.6, 114.4, 44, 141.6)): quad(L, [(x0, .06, z0), (x1, .06, z0), (x1, .06, z1), (x0, .06, z1)], UP, c)
     for x in (nx0, nx1): T.cyl((x, 0, nz), (x, 6.2, nz), .18, 6, (104, 92, 72), '+'); solid('NetPost', (x - .3, 0, nz - .3), (x + .3, 6, nz + .3))
     for y in (4.3, 4.85, 5.4, 5.95):
         T.cyl((nx0, y, nz), (nx1, y, nz), .05 if y < 5.9 else .1, 4, (226, 222, 206))

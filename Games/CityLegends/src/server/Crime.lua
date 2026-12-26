@@ -534,6 +534,7 @@ local function buildAtms()
 			prompt.Enabled = not Rob.openLock(who, {
 				kind = "atm",
 				at = box.Position,
+				part = box,
 				dir = a.face,
 				good = function(): boolean
 					if closed or not Police.mayRob(who) then
