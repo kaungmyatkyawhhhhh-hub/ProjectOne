@@ -14,7 +14,7 @@ Job 1 of [[2026-12-26 Next five jobs]]. You click, post and publish. Claude read
 
 ## Your clicks, in this order
 1. **Publish a checked version.** Live now is **2954** (the owner published it on 26 Dec). It is unfinished: cars can fall through road edges, and the car jobs are still in it. Saved progress is safe. No posts and no rating before this step is done. Two ways:
-   - **Wait for the guns version (Claude's pick):** when [[2026-12-24 Release check]] calls it "Ready to publish" and you have tried it, press Publish in Studio. Nobody is playing now, so waiting costs nothing.
+   - **The version that [[2026-12-24 Release check]] calls "Ready to publish"** (2987 or newer): when Claude says that Studio holds it, press Publish in Studio. Guns are in it but stay off in the live game until the rating form (step 3) is answered. Nobody is playing now, so waiting an hour costs nothing.
    - **Back to 2927 now:** only if friends must play today. Roblox's "Restore" in the version history does **not** put a version live. It makes a new save, which then has to be opened in Studio and published. That lands on top of the guns work, so tell the guns session first.
    - If the window asks about age-restricted content: **No**.
 2. **New page words.** create.roblox.com > Creations > Myanmar City > Publish settings > Game details. Paste the name and text from below > Save Changes. This comes before 3: "meet up with friends" in today's text can make Roblox call the game a "social hangout", and those stay 16+.

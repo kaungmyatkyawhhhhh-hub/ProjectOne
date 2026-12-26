@@ -68,6 +68,8 @@ Undo: `meshes_before_26dec.txt` lists every old mesh with place, size and id. Co
 ## The night sky (same day)
 Roblox darkens a sky picture at night and dyes it purple between 18:40 and 21:30 on the sun clock. Painted in the colours it should have, it came out pure black. Now: the picture is painted far too bright (horizon 255, 244, 222), measured with a ladder of greys, and the sun clock hurries over the purple hours at 20.3 to 20.9 (`DayCycle.lua`). Script: `tools/yangon/city/yangon_night_sky.py`.
 
+Saved in version 2987 (26 Dec, 21:46). Version 2941 is the last one with the old roads.
+
 ## Lessons
 - **The geometry library sometimes loses a whole ring** (shapely/GEOS `buffer` and `union_all` on big outlines): one block between streets came back as road, one area lost its side streets. Nothing warned. Now `grow()` and `union()` in `road_rebuild.py` compare the area before and after and try again. Always check the area after such a step.
 - **Compare with the old, not only with the rules.** Both faults passed every other check; only "is all old road still there" found them.
