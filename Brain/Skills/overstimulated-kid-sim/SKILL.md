@@ -83,3 +83,8 @@ Also re-run the impatient-kid sim after the fixes: spacing things out must not c
 In a kid sim the kids "knew" what the event's candy canes were, because the setup had explained them. A real new player doesn't. Owner: "an average new noob player wouldnt even know what canes are".
 - Never explain the game's own words (currencies, items, systems) to the simulated kids. Feed them only what the player SEES, in order, with the exact on-screen text.
 - Always include a first-time noob (8-9, first visit). For every new thing on screen, ask "what is this, what is it for, what do you do next?". A "don't know" is a blocker to fix in the GAME (icon + word, the goal next to it, a one-time explainer), never in the pitch.
+
+## Lesson (owner, 26 Dec 2026, Creature Tower Defense): fights overload too, not only pop-ups
+This sim listed cards, toasts and flashes, but not hit effects, so a fight with sixteen units passed and the owner still said "it gets overstimulated with vfx".
+- Add the fight as an emitter: pictures per second and their size x size x lifetime, in the fullest normal wave, at normal speed.
+- The cure is one budget for the whole screen (few loud hits a second), not smaller effects one by one. See `roblox-vfx-reveal` 4h.

@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-26: roblox-vfx-reveal (4h) + overstimulated-kid-sim: an ordinary fight is calm, one effects budget for the whole screen, measure the fullest fight (overstimulated-kid-sim: installed plugin copy, re-upload).
 - 2026-12-26: roblox-icon-thumbnail: the owner rejected the GYM ARC set ("It looks bad"): three rough looks to the owner before any finals, AI judges only sort ideas (installed plugin copy: re-upload).
 - 2026-12-26: roblox-icon-thumbnail: GYM ARC icon + 3 thumbnails: story beats pose, two true numbers, 12 judges and two models, a last run on new pages, high necklines, one ChatGPT chat for a set (installed plugin copy: re-upload).
 - 2026-12-26: verify-gymarc: block `newstart` for the new first minute; Play runs the editor's text of open scripts; look first, then write the check; judge the picture by the middle 16:9.
