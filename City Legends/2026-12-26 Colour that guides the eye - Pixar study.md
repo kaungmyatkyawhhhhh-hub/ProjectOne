@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Colour that guides the eye (26 Dec 2026)
 
-**In short:** Pixar gives each picture one thing to find and keeps the rest calm. In our 16 pictures the thing to find is in the first three places only 4 times, and never on the road. The way to go has five colours today. One green light fixes most of it.
+**In short:** Pixar gives each picture one thing to find and keeps the rest calm. In our 16 pictures the thing to find is in the first three places only 4 times, and never when it stands out on the road. The way to go has five colours today. One green light fixes most of it.
 
 Status: plan only, nothing built. Exact values: `Games/CityLegends/build/swarm27/colour.json`. Tool: `Games/CityLegends/tools/look/eye.py` (picture in, first three places out).
 
@@ -19,11 +19,11 @@ Status: plan only, nothing built. Exact values: `Games/CityLegends/build/swarm27
 | Incredibles 2, home against action [4] | rests, then wakes up | save contrast for the big moment | calm screen before, loud after |
 | Finding Nemo, turtles in clearer water [1] | can follow the path | keep the way clear | road end brighter than road start |
 | Inside Out, real world pale, mind world bright [5] | knows where it is | one mood per place | main colour per moment |
-| Half-Life 2 and Left 4 Dead [6] | players tend to walk to light | light at the end of the path | goal is place 1 or 2 |
+| Left 4 Dead [6] | players tend to walk to light | light at the end of the path | goal is place 1 or 2 |
 | Mirror's Edge, red on white [7] | reads the route at speed | route colour used nowhere else | nothing else in that colour |
 | Journey, the mountain [8] | always knows the far goal | one far landmark | seen from the start |
 
-A **colour script** is a row of small pictures, one per moment, made before the scenes are lit [9]. Ours is at the end.
+A **colour script** is a row of small pictures that plans the colours of the whole film [9]. Ours is at the end.
 
 ## Our pictures, measured
 "Pull" is 0 to 1. Place = where the goal comes. Own car left out while driving.
@@ -51,7 +51,7 @@ Already good: main roads get brighter with distance (39 to 66, junction 30 to 80
 
 ## The 8 changes, best first
 **Map**
-1. **One goal light.** Green (61,255,143), 160 studs high, 0.04 x the distance wide (6 to 60), strong at the foot, gone at the top, light on the ground. For delivery, race, waypoint and robbery drop-off; the arrow too. New `GoalLight.lua`, plus `Activities`, `Minimap`*, `Bank`*, `BankClient`*. Cost: 2 beams, 2 draw calls. Painted into 15 pictures: 0 in the first two today, **14 after**.
+1. **One goal light.** Green (61,255,143), 160 studs high, 0.04 x the distance wide (6 to 60), strong at the foot, gone at the top, light on the ground. For delivery, race, waypoint and robbery drop-off; the arrow too. New `GoalLight.lua`, plus `Activities`, `Minimap`*, `Bank`*, `BankClient`*. Cost: 2 beams, 2 draw calls. Painted into 15 pictures: 0 in the first two today, **14 after** (5 of the 6 not used for tuning).
 3. **Shops brighter than flats.** Flats shine 2.4 times as strong as shops today. Flats x 0.5, shops x 1.8. `kit_night.py` 262 and 297, one new picture to upload. Cost: 0. Shops pull 0.47 to 0.81.
 6. **Side streets lead forward.** Lane light 57 at the car, 49 at the end: the wrong way round. `LampPools.lua`: SIDE 0.1 to 0.16, faded near the car like main roads. Still dim and yellow. Cost: 0.
 7. **Gold glow behind the great stupas** at night: Shwedagon, Kaba Aye, Sule. (255,196,110), 72% see-through, no words. `WorldFx.lua`. Cost: 3 draw calls at most. Kaba Aye lies 9,300 studs ahead of the first drive, 4 degrees left.
@@ -72,7 +72,7 @@ Check for each: a phone-size picture, then `eye.py --goal`. Pass = place 1 or 2.
 
 Why green: it already means "press this" and "money". Blue sinks into the sky (5 of 9), white is lost (0 of 9), gold is our legendary colour. Red-green blind players: green 4 of 9, blue 6, gold 8. For them the shape and the arrow must do it.
 
-The calmer Sedona wall, the missing lamp and the lit goal house are in [[2026-12-26 Invisible tutorial - test]], not repeated here.
+The calmer Sedona wall, the missing lamp and the lit goal house are in [[2026-12-26 Invisible tutorial - test]].
 
 ## Colour script for a first visit
 

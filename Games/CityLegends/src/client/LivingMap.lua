@@ -272,6 +272,17 @@ function L.kerb(key: any, from: Vector3, ways: { Vector3 }): any
 	return nil
 end
 
+-- the kerb a street lamp stands on; its head hangs over the road, the pole is most likely the way the head looks
+function L.lampKerb(lamp: any): any
+	local out = lamp.u:Cross(Vector3.yAxis)
+	local holder = lamp.light and lamp.light.Parent
+	local head = holder and holder.Parent
+	if head and head:IsA("BasePart") and head.CFrame.LookVector:Dot(out) < 0 then
+		out = -out
+	end
+	return L.kerb(lamp, lamp.at, { out, -out })
+end
+
 -- the street lamps round a place (LampPools' own list, read only)
 function L.lamps(p: Vector3, r: number): { any }
 	local out = {}

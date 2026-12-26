@@ -100,8 +100,7 @@ local function spotOf(L: any, lamp: any): any
 		spots[lamp] = false
 		return false
 	end
-	local out = lamp.u:Cross(Vector3.yAxis)
-	local kerb = L.kerb(lamp, lamp.at, { out, -out })
+	local kerb = L.lampKerb(lamp)
 	if kerb == nil then
 		return nil
 	elseif not kerb then

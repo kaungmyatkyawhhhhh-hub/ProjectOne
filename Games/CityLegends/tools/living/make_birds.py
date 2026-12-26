@@ -15,10 +15,10 @@ The wing is the same above and below (flat middle plane), so the left wing = the
 Colours are corner colours (screen values, as Roblox reads them), soft shadows baked in; no picture, no see-through part."""
 import json, math, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-OUT = os.path.join(ROOT, "imports", "sync")
+OUT = os.environ.get("BIRDS_OUT") or os.path.join(ROOT, "imports", "sync")   # (another folder for tests)
 CM = 0.03                      # studs per cm
-PITCH = 30                     # body angle when it sits (nose up)
-HEAD_UP = 18                   # the head is lifted this much against the photo, so one body does for sitting and flying
+PITCH = float(os.environ.get("BIRDS_PITCH", 30))                     # body angle when it sits (nose up)
+HEAD_UP = float(os.environ.get("BIRDS_HEAD", 18))                   # the head is lifted this much against the photo, so one body does for sitting and flying
 SHOULDER = (2.0, -0.3, 2.7)    # forward, up, right in cm, in the traced frame
 FOLD = dict(sx=.68, sz=.44, pos=(1.0, -1.6, 3.9), back=(-.11, .13, 1.0), roll=68)  # wing when it sits: size factors, joint, axis, tilt
 WING_ANGLES = (55, 20, -12, -38)
@@ -33,8 +33,9 @@ def turn(p, deg, c):
 NAPE = px(594, 366)
 def head(x, y, k=1.0): return turn(px(x, y), HEAD_UP * k, NAPE)
 
-FACE, HEADC, NECK, SLATE = (28, 29, 35), (34, 37, 46), (96, 101, 113), (68, 73, 85)
-BACK, BELLY, TAIL, BILL, LEG = (44, 48, 63), (48, 51, 61), (38, 40, 50), (26, 27, 31), (44, 43, 46)
+# sunlit feathers measured in the Yangon photos: neck 67 82 106, wing 62 80 134, long feathers 80 83 108, breast 47 57 76, bill 22 24 31
+FACE, HEADC, NECK, SLATE = (30, 31, 37), (40, 44, 54), (106, 112, 126), (76, 82, 95)
+BACK, BELLY, TAIL, BILL, LEG = (58, 64, 82), (56, 60, 71), (50, 53, 65), (28, 29, 33), (50, 49, 52)
 def mix(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 class Geo:
@@ -123,9 +124,9 @@ def crow_body():
     return G
 
 def crow_wing():
-    G = Geo(); cov, fea, tip = (50, 55, 73), (38, 40, 50), (32, 33, 41)
+    G = Geo(); cov, fea, tip = (61, 67, 87), (52, 55, 67), (46, 48, 58)
     # (forward, along the wing): root, bend of the wing, four finger feathers, the straight rear edge
-    out = [(1.9, -1.6), (4.6, 12.5), (3.9, 21.5), (5.6, 30.0), (2.3, 24.6, .16), (3.0, 34.6), (0, 25.6, .2), (-.8, 36.0), (-2.7, 25.0, .16), (-4.9, 33.6), (-7.9, 23.5), (-10.6, 12.0), (-9.6, -1.6)]
+    out = [(1.9, -1.6), (4.6, 12.5), (3.9, 21.5), (5.6, 30.0), (2.3, 24.6, .16), (3.0, 34.6), (0, 25.6, .2), (-.8, 36.0), (-2.7, 25.0, .16), (-4.9, 33.6), (-8.0, 23.5), (-10.7, 11.0), (-8.8, .2)]
     inner = [(.6, .5, 1.05), (1.6, 13.0, .75)]
     def colour(p):
         c = mix(cov, fea, min(1, max(0, (2.0 - p[0]) / 7)))
@@ -136,15 +137,11 @@ def crow_wing():
 def leaf():
     """Two thin wedges that share the middle rib: 8 triangles, closed, folded, one tip curled up. 0.70 studs long."""
     G = Geo(); L = .70 / CM
-    dry, rib, edge = (168, 118, 70), (122, 82, 48), (134, 90, 52)
-    B, T = G.v((-L / 2, .5, 0), rib), G.v((L / 2, 3.2, .6), edge)
-    for s in (1, -1):
-        a = G.v((-L * .20, 2.6 if s > 0 else 1.9, s * 5.0), dry); b = G.v((L * .16, 3.3 if s > 0 else 2.2, s * 4.6), mix(dry, edge, .5))
-        t = [(B, a, b), (B, b, T), (B, T, a), (a, T, b)]
-        p = [G.V[i] for i in (B, a, b, T)]
-        u, v, w = ([q[k] - p[0][k] for k in range(3)] for q in p[1:])
-        det = u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0])
-        for q in t: G.f(*q)
+    dry, rib, edge = (156, 112, 72), (108, 74, 47), (124, 86, 54)
+    for s, u0, u1, w0, w1 in ((1, 2.7, 3.4, 4.7, 3.7), (-1, 1.9, 2.3, 5.1, 4.4)):   # the two halves are not alike: a dry leaf
+        B, T = G.v((-L / 2, .5, 0), rib), G.v((L / 2, 3.4, .8), edge)
+        a, b = G.v((-L * .23, u0, s * w0), dry), G.v((L * .13, u1, s * w1), mix(dry, edge, .5))
+        for q in ((B, a, b), (B, b, T), (B, T, a), (a, T, b)): G.f(*q)
     return G
 
 # ---------------------------------------------------------------- to Studio space, shading, file
@@ -235,6 +232,7 @@ def build():
     I = dict(crow_body=write("crow_body", B, (SHOULDER[0], SHOULDER[1], 0), s), crow_wing=write("crow_wing", crow_wing(), (0, 0, 0), CM, reach=.03),
              street_leaf=write("street_leaf", leaf(), (0, 0, 0), CM, crease=20, reach=.12))
     I["SX"] = SHOULDER[2] * s; I["foot"] = [0, (B.foot[1] - SHOULDER[1]) * s, -(B.foot[0] - SHOULDER[0]) * s]
+    I["FOLD"] = FOLD
     print("shoulder joints at X = +-%.4f; feet touch at (0, %.4f, %.4f) from the origin; crow = %d triangles with two wings" % (
         I["SX"], I["foot"][1], I["foot"][2], I["crow_body"]["tris"] + 2 * I["crow_wing"]["tris"]))
     return I
@@ -321,6 +319,8 @@ def pictures(I, d):
             clear()
         crow(sitting, "sit", check); shoot("check_sit", (5, 2, -7), (0, 0, .2), (480, 360), ortho=1.4); shoot("check_sit2", (-5, -3, 6), (0, 0, .2), (480, 360), ortho=1.4); clear()
         crow(one, 20, check); shoot("check_fly", (4, 5, -6), (0, 0, .2), (480, 360), ortho=2.6); shoot("check_fly2", (-4, -6, 5), (0, 0, .2), (480, 360), ortho=2.6); clear()
+    if want("trace"):
+        crow(rot("X", PITCH), "sit"); light("grey"); shoot("trace_side", (9, 0, .1), (0, 0, .1), (1000, 800), ortho=1.6); clear()
     if want("wings"):
         for a in WING_ANGLES:
             crow(rot("X", 6), a); light("day"); shoot("wing_%+d" % a, (3.2, 1.3, -6), (0, .1, .15), (560, 420), ortho=2.5); shoot("wingf_%+d" % a, (0, .3, -8), (0, .05, 0), (560, 420), ortho=2.5); clear()

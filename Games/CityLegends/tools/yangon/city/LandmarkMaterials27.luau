@@ -81,7 +81,7 @@ local ROWS: { [string]: { { any } } } = {
 	Sule = {
 		{ "WHT", "fffffa", 1, "RP", "", 17, "white painted shop ring" },
 		{ "BLU", "2c74c4", 1, "RP", "", 1, "blue painted line on the same wall" },
-		{ "MAR", "eceae4", 1, "MW", "", 9, "pale stone terrace and stairs" },
+		{ "MAR", "eceae4", 2, "MW", "", 9, "pale stone terrace and stairs (this marble went grey outdoors on 16 Nov)" },
 		{ "PAV", "b2b0aa", 1, "PF", "", 1, "street pavement" },
 		{ "ROF", "c4c4be", 1, "KC", "", 1, "flat concrete roofs of the ring" },
 		{ "GRN", "3a7054", 2, "SP", "", 4, "green pyatthat roofs" },
