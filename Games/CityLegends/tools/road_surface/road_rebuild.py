@@ -27,7 +27,7 @@ from road_clean import dp, lift, polys
 
 BLENDER = r'C:/Program Files/Blender Foundation/Blender 3.6/blender.exe'
 KINDS = ['R', 'RA', 'RC', 'RU']
-CELL, MARGIN = 1536.0, 24.0
+CELL, MARGIN = 1536.0, 72.0
 CLOSE = 0.07
 EXT = 0.3
 TOL = 0.03        # height (the paint and the lane wear are laid on the new surface again: road_drape.py)
@@ -166,6 +166,8 @@ def rebuild(cell):
     lab = join(T, G, lev)
     inner = shapely.box(*box)
     frame = shapely.box(box[0] - 8, box[1] - 8, box[2] + 8, box[3] + 8)
+    whole_in = shapely.box(big[0] + 6, big[1] + 6, big[2] - 6, big[3] - 6)   # a hole is judged only when all of it is in sight
+    touch = lambda g: g.intersects(frame)
     sheets, lines = [], []
     for c in np.unique(lab):
         ii = np.flatnonzero(lab == c)
@@ -191,8 +193,11 @@ def rebuild(cell):
             j = ot.query(h, predicate='intersects')
             j = j[np.abs(OY[j] - y) < 3.0]
             return (shapely.union_all(OG[j]).intersection(h).area / h.area if len(j) else 0.0) < 0.25
-        more = [g for g in polys(shapely.make_valid(shapely.difference(close(P, 0.6), P))) if g.area > 0.02]
+        more = [g for g in polys(shapely.make_valid(shapely.difference(close(P, 0.6), P))) if g.area > 0.02 and touch(g)]
         more = [g for g in more if empty(g, ym(g))]
+        P1 = shapely.union_all([P] + [grow(g, 0.05) for g in more]) if more else P
+        wedge = [g for g in polys(shapely.make_valid(shapely.difference(close(P1, 3.0), P1))) if 0.3 < g.area < 150 and touch(g)]   # an open V between two roads
+        more += [g for g in wedge if empty(g, ym(g))]
         j = np.unique(ot.query(P, predicate='dwithin', distance=0.5)[0:]) if not P.is_empty else []
         if len(j):
             y = S.height(shapely.get_coordinates(shapely.centroid(OG[j])))
@@ -202,9 +207,9 @@ def rebuild(cell):
             for p in polys(close(shapely.union_all([P, ob]), 0.1)):
                 for r in p.interiors:
                     h = shapely.Polygon(r)
-                    if 0.3 < h.area < FILL and shapely.boundary(h).intersection(P.buffer(0.25)).length > 0.4 * h.length and empty(h, ym(h)):
+                    if 0.3 < h.area < FILL and touch(h) and shapely.boundary(h).intersection(P.buffer(0.25)).length > 0.4 * h.length and empty(h, ym(h)):
                         more.append(h)
-        more = [g for g in more if frame.contains(g)]
+        more = [g for g in more if whole_in.contains(g)]
         if more:
             for g in more:
                 q = g.centroid
@@ -219,7 +224,7 @@ def rebuild(cell):
                 if h.area < 0.15:
                     continue
                 fill = False
-                if h.area < FILL:
+                if h.area < FILL and touch(h) and whole_in.contains(h):
                     y = ym(h)
                     fill = empty(h, y)
                     if fill:
