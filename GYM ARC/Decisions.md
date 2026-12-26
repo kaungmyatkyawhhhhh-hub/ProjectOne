@@ -6,11 +6,12 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
-## 26 Dec 2026 (waiting for the owner's yes, nothing uploaded): the October body, light, each muscle growing alone
+## 26 Dec 2026: the October body, light, each muscle growing alone (owner: "Yes, this body"; no yes for uploads yet)
 - **Proposal:** replace V19 in a later version by the real 7 Oct muscle set, wrapped into one sheet per body part: 28,482 triangles (was 110,654), light version 8,642.
 - **Reason:** owner, 26 Dec: "October body was really good, the only thing was that it only could hold a few live meshes and triangles were absurdly high"; on this shape: "I like this shape".
 - **Where:** `Progress/2026-12-26 Light October body.md`.
 - **How it was checked:** point, fold and gap checks, model_gate, two fresh viewers. Not in the game yet.
+- **Changed on the way:** upper traps cut to 0.38 of October's (owner: "the upper traps are too big").
 - **Don't:** re-sculpt it or change the proportions; upload anything before the owner says yes; run the serratus lines onto the lats.
 
 ## 26 Dec 2026 (waiting for the owner's yes, nothing uploaded): new icon and three thumbnails
