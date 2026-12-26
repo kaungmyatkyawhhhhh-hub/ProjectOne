@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | legends td | the first win landed exactly on a level, so the full bar jumped to empty | tune XP so a win ends on a part-filled bar, and look at the end picture, not only the numbers
 - 26 Dec | october-body | smoothed the old arms until they were balloons and told myself 'big and simple'; two blind viewers saw it, I had not -> put the reference beside each part, not only beside the whole body | looked at my own picture without the original next to it
 - 26 Dec | car-jobs (Myanmar City) | the code reused the normal way into a car, and its loading logo ate 8 s of a 2-minute job; two code reads missed it, the first Play showed it at once | reused a step without timing it inside the new thing
 - 26 Dec: a menu look counts as one look only if older windows (Dress) and new ones (IconMenus) are compared side by side: title picture and title size differed though both used the same colours. Check: Patches/2026-12-26 menu look A/look_check.luau
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | set a word to size 20.5, Roblox kept 20, my code took that for somebody else's change and shrank it again; read a value back before you trust it | engine rounds in silence
 - 24 Dec | gui-modern | called every window done while the pack windows, HOME and the lifting buttons, opened another way, still had the old look; list every screen the game holds, not the ones in the menu | checked the list I made, not the game
 - 24 Dec | gui-modern | a new coat on old windows passed every check I had and failed the first fresh viewer: same colours, still a form with small words -> look and layout are two jobs, judge them apart | restyled where a redesign was needed
-- 24 Dec | gui-modern | the drawing tool rounded small letters up and passed words that lay on pictures; the coordinator saw it, the tool did not. Now checked: word on a picture, word near an edge -> check look.py | tool passes what the eye rejects
