@@ -290,8 +290,9 @@ def tidy(U, sight):
                     if n > 0.25 * p.length:
                         U[x], U[y] = U[x].difference(p), union([U[y], p])
         A = []
+        r = 5.0 if (a, b) == (0, 2) else 3.0      # asphalt and concrete: tongues up to 10 studs wide too
         for p in polys(U[a]):
-            q = valid(grow(grow(grow(p, -3.0), 6.0), -3.0)).intersection(both)
+            q = valid(grow(grow(grow(p, -r), 2 * r), -r)).intersection(both)
             A.append(q if q.area > 0.75 * p.area else p)
         A = valid(union(A))
         back = [g for g in polys(valid(U[a].difference(A))) if g.buffer(0.1).intersection(U[b]).area < 0.025 * g.length]
