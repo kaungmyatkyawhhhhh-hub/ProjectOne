@@ -119,7 +119,7 @@ def paint(ver):
         c.fill(-s1, -s0, Z['up0'], Z['top'], (62, 63, 67)); b = c.box(-s1, -s0, Z['up0'], Z['up1'])
         g = np.clip((-c.X - 9) / 9, 0, 1)[None, :, None]; c.N[b] *= 1 + g * np.array([.3, .02, -.42])
         c.tex(-s1, -s0, Z['up0'], Z['up1'], 'render_painted', 11, .5, .1)
-        c.vglow(X(up), Z['up0'], Z['up1'], WARM, (.54, 1.5), (.13, 3.4), X(SEAM))
+        c.vglow(X(up), Z['up0'], Z['up1'], WARM, (.54, 1.5) if flat else (.56, 1.6), (.13, 3.4) if flat else (.16, 3.4), X(SEAM))
         for v in up:
             if 40 < v < 50: d = np.clip((c.X + v) / 4., 0, 1); c.N[b] *= np.where((c.X > -v) & (c.X < -v + 4.), .22 + .78 * d ** 2, 1)[None, :, None]
         for j in SEAM:

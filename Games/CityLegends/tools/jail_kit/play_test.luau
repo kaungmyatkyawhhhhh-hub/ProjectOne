@@ -1,6 +1,8 @@
---[[ play_test (26 Dec 2026): walks a robber out of the jail by itself, on the client in a Play.
-	Server first: local p = game.Players:GetPlayers()[1] p:SetAttribute("Wanted", 2); on foot; workspace:SetAttribute("TestCop", the root's position)
-	Client: run this file once, then _G.J.go("door" | "roof" | "truck"[, true = just run]) and read _G.J.log. _G.J.stop() ends it. ]]
+--[[ play_test (26 Dec 2026): plays the jail and the jobs' bases by itself, for testing alone. Runs as the LocalScript ZZ_Test in
+	StarterPlayerScripts (put there by setup_test.luau, taken out by tools/leave_studio.luau), so it has the game's own modules.
+	In the Play, on the client:  local T = game.ReplicatedStorage._JT   T:Invoke("foot")  ("go", "door" | "roof" | "truck", just run?)  ("where")
+		("say") = what happened since  ("job", id) = the same call as the menu's button  ("quit")
+	On the server:  local S = game.ServerStorage._JS   S:Invoke("wanted", 2)  ("catch") = the stand-in officer beside you  ("state")  ("cash", n) ]]
 local Players, RS, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local JD = require(RS.Shared.JailData:Clone())
 local F, v = JD.Frame, Vector3.new
@@ -22,7 +24,7 @@ function J.where()
 	return string.format("%s %.1f, %.1f, %.1f", JD.zone(p), p.X, p.Y, p.Z)
 end
 function J.go(way, blind)
-	J.log, J.on = {}, true
+	J.on = true
 	task.spawn(function()
 		local list, i, started, last = WAY[way], 1, os.clock(), nil
 		say("start " .. way .. " " .. J.where())
@@ -64,4 +66,28 @@ function J.go(way, blind)
 		J.on = false
 	end)
 end
-return "ready: _G.J.go(way)"
+
+local C = player:WaitForChild("PlayerScripts"):WaitForChild("Client")
+local R = RS:WaitForChild("Remotes")
+for _, n in { "CrimeEvent", "PoliceEvent" } do
+	local r = R:WaitForChild(n, 20)
+	if r then r.OnClientEvent:Connect(function(m) if type(m) == "table" then say(n .. " " .. tostring(m.kind) .. " " .. tostring(m.how or m.level or m.way or "")) end end) end
+end
+for _, a in { "Lockup", "Wanted", "Bail", "CellOpen", "Officer", "Job" } do player:GetAttributeChangedSignal(a):Connect(function() say(a .. "=" .. tostring(player:GetAttribute(a))) end) end
+local T = {}
+function T.foot()
+	player:SetAttribute("TestDrive", nil)
+	if require(C.Driving).isDriving() then require(C.OnFoot).getOut() end
+	for _ = 1, 80 do if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then return "on foot" end task.wait(0.1) end
+	return "no character"
+end
+function T.go(way, blind) J.go(way, blind) return "going " .. way end
+function T.where() return J.where() end
+function T.say() local o = table.concat(J.log, "\n") J.log = {} return o end
+function T.job(id) local JC = require(C.JobsClient) local r = JC.call("take", id) return if type(r) == "table" then "ok " .. tostring(r.ok) .. " base " .. tostring(r.base) .. " " .. tostring(r.message) else tostring(r) end
+function T.quit() local JC = require(C.JobsClient) local r = JC.call("quit", JC.getState().job) return type(r) == "table" and tostring(r.ok) end
+function T.drive() return tostring(require(C.Driving).isDriving()) end
+local f = Instance.new("BindableFunction")
+f.Name = "_JT"
+f.OnInvoke = function(w, ...) local ok, r = pcall(T[w], ...) return tostring(r) end
+f.Parent = RS

@@ -108,7 +108,7 @@ NEAR, FAR = (SR, S_P0), (S_P1, S_END)
 bar(S, 'metal', *NEAR, -2.4 if REAL else .02, .75, 25.82, 26.28, 'ftb', 'lr'); bar(S, 'metal', *NEAR, -2.4 if REAL else .02, .8, Z['led0'], 15.98, 'ftb', 'lr')
 bar(S, 'metal', *FAR, .02, .75, FZ['mid1'] + .02, FZ['up0'] - .02, 'ftb', 'lr'); bar(S, 'metal', *FAR, -.6, .8, FZ['led0'], FZ['mid0'] - .02, 'ftb', 'lr')
 bar(S, 'metal', SR, S_END, -1., .9, Z['up1'], Z['top'], 'ftbi', 'lr')
-roof = [P(s, -.65) for s in steps(SR, S_END)]; roof = roof + [(SR * -1, roof[-1][1])]; S.poly([(*p, 33.7) for p in roof[::-1]], [T('metal', .5 + (p[0] % 4) * .5, .5) for p in roof[::-1]], .8)
+roof = [P(s, -.65) for s in steps(SR, S_END)]; roof = roof + [(-A0, P(S_END)[1]), (SR * -1, P(S_END)[1])]; S.poly([(*p, 33.7) for p in roof[::-1]], [T('metal', .5 + (p[0] % 4) * .5, .5) for p in roof[::-1]], .8)
 w, h = size('pier')                                                  # the stone pier, one stud proud, seen from its side too
 A, B, C_, D = P(S_P1, -2.5), P(S_P1, .35), P(S_P0, .35), P(S_P0, -2.5)
 for (p, q, u0, u1, sh) in ((A, B, -S_P1, -S_P1 + 2.5, .7), (B, C_, -S_P1, -S_P0, 1.), (C_, D, -S_P1 + 1.2, -S_P1 + 3.2, .62)):
@@ -117,7 +117,7 @@ S.poly([(*A, 35.), (*B, 35.), (*C_, 35.), (*D, 35.)], [T('stone', 0, 0), T('ston
 CE = 55.6                                                            # canopy over the bank, round the corner
 bar(S, 'fascia', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'ft', 'lr', (1., .8, 1.), 'metal'); bar(S, 'soffit', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'b', '', (1., 1., 1.))
 co = lambda s: .75 + 2.6 * min(1, max(0, (37.8 - s) / 12.6))         # the warm light line: at the canopy's edge along the street, at the wall on the north side
-bar(S, 'cove', SR, 53.5, lambda s: co(s) - .7, co, 12.1, 12.36, 'fb', 'lr', (1., 1., 1.)); bar(S, 'cove', SR, 53.5, lambda s: co(s) - .7, lambda s: co(s) - .3, 11.82, 11.98, 'fb', 'lr', (1., 1., 1.))
+bar(S, 'cove', SR, 53.5, lambda s: co(s) - .7, co, 12.1, 12.36, 'fbi', 'lr', (1., 1., 1.)); bar(S, 'cove', SR, 53.5, lambda s: co(s) - .7, lambda s: co(s) - .3, 11.82, 11.98, 'fbi', 'lr', (1., 1., 1.))
 s = 3.
 while s < 55: x, y = P(s, (co(s) + 4.1) / 2 + .1); disc(Wt, x, y, 12.39, .24); s += 6.1
 # the dark block: overhanging upper wall, terracotta side, piers, underside with light
@@ -130,6 +130,7 @@ for a, b in ((DX0, PIL[1][0]), (PIL[1][0], PIL[2][0]), (PIL[2][0], DX1)):
     k = math.ceil((b - a) / 12.6)
     for i in range(k): u, v = a + (b - a) * i / k, a + (b - a) * (i + 1) / k; S.poly([(u, 4., DZ0), (v, 4., DZ0), (v, 0, DZ0), (u, 0, DZ0)], [T('soffit', 0, 0), T('soffit', v - u, 0), T('soffit', v - u, 4), T('soffit', 0, 4)], 1.)
 for (a, b), (c, d) in zip(PIL, PIL[1:]):
+    yy = 3.36 if REAL else 3.56; S.poly([(b, yy, 12.4), (c, yy, 12.4), (c, yy, 12.74), (b, yy, 12.74)], [T('lit', 0, 1.), T('lit', 5, 1.), T('lit', 5, 1.4), T('lit', 0, 1.4)], 1.)
     for i in range(6):
         u, v = b + (c - b) * i / 6, b + (c - b) * (i + 1) / 6
         for y, z0, z1 in ((2.5, 12.18, 12.42), (2.85, 11.92, 12.08)): S.poly([(u, y, z0), (v, y, z0), (v, y, z1), (u, y, z1)], [T('cove', 0, 0), T('cove', 4, 0), T('cove', 4, 1), T('cove', 0, 1)], 1.); S.poly([(u, 3.3, z0), (v, 3.3, z0), (v, y, z0), (u, y, z0)], [T('cove', 0, .7), T('cove', 4, .7), T('cove', 4, 1), T('cove', 0, 1)], .8)
@@ -138,8 +139,8 @@ for a, b in PIL: box(S, 'brick', a, b, 1.5, 5., -2.4, 12.7, 'nws', tuple((.33 if
 for i, x in enumerate((27.35, 53.85)): box(S, f'bl{i+1}', x - .1, x + .1, -1., 1.35, 9.95, 11.45, 'ns', uz=(0, 1.6), fit=True); box(S, 'metal', x - .1, x + .1, -1., 1.35, 9.95, 11.45, 'wetb'); box(S, 'metal', x - .05, x + .05, .1, .2, 11.5, 12.7, 'nwse')
 # pylons, wayfinding post
 for x in PYL:
-    y = -5.65; box(S, 'metal', x - .6, x + .6, y - .6, y + .6, -1.8, 2.1, 'nwset'); box(S, 'fairy', x - .65, x + .65, y - .65, y + .65, 2.15, 12.25, 'nwse', uz=(0, 10.), fit=True); box(S, 'metal', x - .55, x + .55, y - .55, y + .55, 12.3, 13.5, 'nwsetb')
-    box(S, 'metal', x + .6, x + 1.6, y - .5, y + .1, 13.12, 13.4, 'nwsetb'); disc(Wt, x + 1.1, y - .2, 13.06, .36); Wt.poly([(x + .62, y - .56, 13.05), (x + 1.58, y - .56, 13.05), (x + 1.58, y - .56, 13.45), (x + .62, y - .56, 13.45)], [(0, 0)] * 4)
+    y = -5.65; box(S, 'metal', x - .6, x + .6, y - .6, y + .6, -1.8, 2.1, 'nwset'); box(S, 'fairy', x - .65, x + .65, y - .65, y + .65, 2.15, 12.25, 'nwset', uz=(0, 10.), fit=True); box(S, 'metal', x - .55, x + .55, y - .55, y + .55, 12.3, 13.5, 'nwsetb')
+    box(S, 'metal', x + .6, x + 1.6, y - .5, y + .1, 13., 13.5, 'nwsetb'); disc(Wt, x + 1.1, y - .2, 12.94, .36); Wt.poly([(x + .62, y - .56, 13.03), (x + 1.58, y - .56, 13.03), (x + 1.58, y - .56, 13.47), (x + .62, y - .56, 13.47)], [(0, 0)] * 4)
 box(S, 'totem', -35.3, -33.6, -8., -6., -1.8, 10.6, 'nwse', (1.02, .95, .8, .8, 1, 1), (0, 12.4), True, dict(w='post', s='post', e='post')); box(S, 'stone', -35.3, -33.6, -8., -6., -1.8, 10.6, 't')
 # terrace, steps, railing
 TN = 1.65; XS0, XS1 = -46., -38.
@@ -166,7 +167,7 @@ for x0, x1 in ((-40.6, -5.), (-4.9, 57.)):
     for i in range(n):
         for j in range(5): S0, S1 = R[i], R[i + 1]; a = [S0[j], S1[j], S1[j + 1], S0[j + 1]]; u0, u1 = pp(i), pp(i + 1); G.poly(a, [T('hedge', u0, hv[j]), T('hedge', u1, hv[j]), T('hedge', u1, hv[j + 1]), T('hedge', u0, hv[j + 1])], ((.14, .14, .27, .27), (.27, .27, .42, .42), (.42, .42, 1., 1.), (1., 1., .7, .7), (.3, .3, .15, .15))[j])
     for r, s in ((R[0], 1), (R[-1], -1)): q = r if s == 1 else r[::-1]; G.poly(q, [T('hedge', 1 + p[1] + 11, p[2] + 1.9) for p in q], .28)
-YB = P(S_END)[1]                                                      # plain back and south side of the bank, so that no view looks into it
+YB = P(S_END)[1]; S.poly([(-A0, YB, 0), (-A0, YB - .45, 0), (-A0, YB - .45, 19.3), (-A0, YB, 19.3)], [T('metal', 0, 0), T('metal', .4, 0), T('metal', .4, 2), T('metal', 0, 2)], .6)                                                      # plain back and south side of the bank, so that no view looks into it
 box(S, 'metal', -A0, DX0, 3.5, YB, 0, 33.7, 'e', (.6,) * 6); box(S, 'metal', -A0, DX0 - .06, 3.55, YB, DT0 - .4, 33.7, 's', (.8,) * 6); box(S, 'metal', -A0, DX0 - .06, Y1 - .1, YB, 0, DT0 - .4, 's', (.6,) * 6)
 box(S, 'metal', DX0, 55.05, 3.95, Y1, 0, DZ0, 's', (.7,) * 6); box(S, 'metal', 55.05, DX1, 4., Y1, DZ0, DT0, 'b', (.6,) * 6); box(S, 'metal', DX0, 55.05, 4., Y1 - .06, 0, DZ0, 'e', (.6,) * 6)
 m = P(S_P0, -2.5), P(S_P1, -2.5); S.poly([(*m[0], 33.6), (*m[1], 33.6), (*m[1], 35.), (*m[0], 35.)], [T('stone', a, b) for a, b in ((0, 0), (4, 0), (4, 1.4), (0, 1.4))], .7)
@@ -181,11 +182,11 @@ for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, FZ['up0'] + .02,
 if REAL:    # ======================================================== a: rooms, panels and signs with real depth
     LT = json.load(open(f'{PIC}/letters.json')); Gl = M('corner_glass', glass_mat()); Rd = M('corner_red', red)
     wall(S, 'up', *NEAR, 26.28, Z['up1'], -.95, 1.12, Z['up0']); wall(S, 'mid', *NEAR, 15.98, 25.82, -2.2, 1., Z['mid0']); wall(S, 'mid', *NEAR, 24.05, 25.82, -.55, 1.08)
-    S.poly([(DX0 - .07, 3.5, 15.9), (DX0 - .07, 3.5, 33.6), (DX0 - .07, 6.2, 33.6), (DX0 - .07, 6.2, 15.9)][::-1], [T('metal', 0, 0), T('metal', 0, 2), T('metal', 2.6, 2), T('metal', 2.6, 0)][::-1], .7)
+    S.poly([(DX0 - .16, 3.52, 15.9), (DX0 - .16, 3.52, 33.55), (DX0 - .16, 6.2, 33.55), (DX0 - .16, 6.2, 15.9)], [T('metal', 0, 0), T('metal', 0, 2), T('metal', 2.6, 2), T('metal', 2.6, 0)], .7)
     wall(S, 'sp', SR, S_P0, Z['can1'], Z['led0'], 0.); wall(S, 'gnd', SR, 48.6, 0, Z['band0'], -.6); wall(S, 'gnd', 48.6, S_P0, 0, Z['band0'], 0.); p = [(*P(48.6, -.6), 0), (*P(48.6, 0), 0), (*P(48.6, 0), 8.6), (*P(48.6, -.6), 8.6)]; S.poly(p[::-1], [T('gnd', -47.6 + i, z) for i, z in ((0, 0), (.6, 0), (.6, 8.6), (0, 8.6))][::-1], .6); bar(S, 'frame', *NEAR, -.62, .02, 11.82, 12.45, 'fb')
     for a, b, o in ((.6, 48.2, .36), (48.45, 51.15, .42)):          # the sign as a box
         z0, z1 = (Z['band0'], Z['band1']) if a < 1 else (7.1, 11.75); wall(S, 'band', a, b, z0, z1, o); bar(S, 'metal', a, b, -.62 if a < 1 else -.02, o, z0, z1, 'tb', '', (.5, .6, .5))
-        for s, k in ((a, 0), (b, 1)): p = [(*P(s, -.62 if a < 1 else -.02), z0), (*P(s, o), z0), (*P(s, o), z1), (*P(s, -.62 if a < 1 else -.02), z1)]; u = [T('band', -29. + i, 9. + j) for i, j in ((0, 0), (.5, 0), (.5, 2), (0, 2))]; S.poly(p[::-1] if k else p, u[::-1] if k else u, .5)
+        for s, k in ((a, 0), (b, 1)): p = [(*P(s, -.62 if a < 1 else -.02), z0), (*P(s, o), z0), (*P(s, o), z1), (*P(s, -.62 if a < 1 else -.02), z1)]; u = [T('band', -29. + i, 9. + j) for i, j in ((0, 0), (.5, 0), (.5, 2), (0, 2))]; S.poly(p if k else p[::-1], u if k else u[::-1], .5)
     for l, z0, z1 in ((UP, 26.4, 33.5), (LO, 16.1, 25.7)):          # the strips once more, as far behind the glass as they stand in front of it: a reflection that moves with you
         for s in l:
             if s != LO[2]: post(S, 'ghost', s, .08, -.84, -.74, z0, z1, (.62, .45))
@@ -201,10 +202,10 @@ if REAL:    # ======================================================== a: rooms,
     xs = [DX0, WIN[0][0], WIN[0][1], DXM, WIN[1][0], WIN[1][1], DX1]
     for i, (a, b) in enumerate(zip(xs, xs[1:])):
         top = DT0 if i < 3 else DT1
-        if i in (1, 4): t = 24.3 if i == 1 else 25.; pic(S, 'dark', a, b, 0, t, top); pic(S, 'dark', a, b, 1.1, DZ0, t); S.poly([(a, 1.1, t), (b, 1.1, t), (b, 0, t), (a, 0, t)], [T('metal', 0, 0), T('metal', 5, 0), T('metal', 5, 1), T('metal', 0, 1)], .5); S.poly([(a, 0, DZ0), (a, 1.1, DZ0), (a, 1.1, t), (a, 0, t)], [T('dark', a - 1, DZ0), T('dark', a - 2, DZ0), T('dark', a - 2, t), T('dark', a - 1, t)], .6); S.poly([(b, 0, DZ0), (b, 1.1, DZ0), (b, 1.1, t), (b, 0, t)][::-1], [T('dark', b + 1, DZ0), T('dark', b + 2, DZ0), T('dark', b + 2, t), T('dark', b + 1, t)][::-1], .8)
+        if i in (1, 4): S.poly([(a, 0, DZ0 + .06), (b, 0, DZ0 + .06), (b, 1.1, DZ0 + .06), (a, 1.1, DZ0 + .06)], [T('metal', 0, 0), T('metal', 5, 0), T('metal', 5, 1), T('metal', 0, 1)], .8); t = 24.3 if i == 1 else 25.; pic(S, 'dark', a, b, 0, t, top); pic(S, 'dark', a, b, 1.1, DZ0, t); S.poly([(a, 1.1, t), (b, 1.1, t), (b, 0, t), (a, 0, t)], [T('metal', 0, 0), T('metal', 5, 0), T('metal', 5, 1), T('metal', 0, 1)], .5); S.poly([(a, 0, DZ0), (a, 1.1, DZ0), (a, 1.1, t), (a, 0, t)], [T('dark', a - 1, DZ0), T('dark', a - 2, DZ0), T('dark', a - 2, t), T('dark', a - 1, t)], .6); S.poly([(b, 0, DZ0), (b, 1.1, DZ0), (b, 1.1, t), (b, 0, t)][::-1], [T('dark', b + 1, DZ0), T('dark', b + 2, DZ0), T('dark', b + 2, t), T('dark', b + 1, t)][::-1], .8)
         else: pic(S, 'dark', a, b, 0, DZ0, top)
     for a, b in WIN:
-        for z in SLAT: box(S, 'slat', a + .02, b - .02, -.22, .42, z - .13, z + .13, 'wtb', (1., 1., 1., 1., .8, .55), names=dict(t='slat'))
+        for z in SLAT: box(S, 'slat', a + .02, b - .02, -.22, .42, z - .13, z + .13, 'nswtb', (1., 1., 1., 1., .8, .55), names=dict(t='slat'))
         c = (a + b) / 2; box(S, 'metal', c - .1, c + .1, .5, .9, DZ0, 24.2, 'nws', (1.1,) * 6)
     # shop fronts: name board in front, glass set back
     for (a, b), (c, d) in zip(PIL, PIL[1:]):
