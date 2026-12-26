@@ -569,6 +569,22 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.row.checks = 1
 		b.note("opens and closes on foot")
 	end)
+	block("guns", 45, function(b)
+		if not (require(RS.Shared.Config) :: any).Guns.On then b.note("switched off") return end
+		local crate = workspace:FindFirstChild("GunCrate") :: Model?
+		if not b.want(crate, "no gun crate by the drop-off") then return end
+		b.at = "getting out of the car"
+		ask(12, "onFoot")
+		if not b.want(wait(6, function() return player.Character and player.Character:FindFirstChild("HumanoidRootPart") end), "no character on foot") then return end
+		local at = (crate :: Model):GetPivot() * Vector3.new(0, 3, -7)
+		pcall(function() player:RequestStreamAroundAsync(at, 8) end)
+		player.Character:PivotTo(CFrame.new(at))
+		task.wait(0.6)
+		b.want(ask(15, "hold", "GunCrate", "GunCrate") == true, "the crate has no button")
+		b.want(wait(4, function() return player:GetAttribute("HasGun") == true end), "the crate gave no gun")
+		b.want(wait(3, function() return player.Character:FindFirstChildOfClass("Tool") end), "no gun in the hand")
+		b.note("the free gun is in the hand")
+	end)
 	block("robbery", 75, function(b)
 		local atms = workspace:WaitForChild("StreetAtms", 5)
 		local box = atms and atms:FindFirstChild("Box", true) :: BasePart?
@@ -953,7 +969,7 @@ function Check.Client()
 	function do_.hold(model: string, name: string)
 		lock = nil
 		local prompt = waitFor(10, function()
-			local m = workspace:FindFirstChild("StreetAtms") and workspace.StreetAtms:FindFirstChild(model)
+			local m = workspace:FindFirstChild("StreetAtms") and workspace.StreetAtms:FindFirstChild(model) or workspace:FindFirstChild(model)
 			return m and m:FindFirstChild(name, true)
 		end)
 		if not prompt then return "it is not there" end
@@ -963,7 +979,7 @@ function Check.Client()
 		prompt:InputHoldBegin()
 		task.wait(prompt.HoldDuration + 0.4)
 		prompt:InputHoldEnd()
-		if prompt.HoldDuration == 0 then return crack() end
+		if name == "RobAtm" and prompt.HoldDuration == 0 then return crack() end
 		return true
 	end
 	function do_.bail()
