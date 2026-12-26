@@ -110,7 +110,7 @@ return function(R, page, PHONE)
 	-- guns and robberies (26 Dec): the crate, the gun's tile with FIRE, the lock's card, the pay card
 	do
 		local keep, page0, foot = R.stubs.Driving, UI.setOnFoot, nil
-		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(id, car) build() paintTile() tile.Parent.Visible = not car fireHolder.Visible = true if car then fireHolder.AnchorPoint = Vector2.new(0, 1) fireHolder.Position = UDim2.new(0, 16 * Pack.scaleNow(), 1, -104 * Pack.scaleNow()) end tilePic.Image = G.Guns[id].icon or '' tileWord.Text = '9' end, hide = function() tile.Parent:Destroy() fireHolder:Destroy() end }"
+		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(id, car) build() paintTile() tile.Parent.Visible = not car fireHolder.Visible = true placeFire() tilePic.Image = G.Guns[id].icon or '' tileWord.Text = '9' end, hide = function() tile.Parent:Destroy() fireHolder:Destroy() end }"
 		R.stubs.OnFoot = R.stubs.OnFoot or R.stubs.Traffic
 		local okC, Cards = pcall(require, "RobCards")
 		local okN, Guns = pcall(require, "GunsClient")
@@ -124,7 +124,7 @@ return function(R, page, PHONE)
 			pcall(Cards.unlock)
 			UI.setOnFoot(false)
 			UI.setAction("GET OUT", "F")
-			try("gun_car", function() Guns.t.show("monsoon", true) end)
+			R.driving = true try("gun_car", function() Guns.t.show("monsoon", true) end) R.driving = false
 			pcall(Guns.t.hide)
 			try("gun_paid", function() Cards.pay("BAG DELIVERED", { { "The bag", 8200 }, { "Crashes", -410 }, { "Police hits", -300 }, { "Too slow", -250 }, { "Streak x1.2", 1448 } }, 8688, { words = "NEXT x1.3: Myanmar Plaza", go = function() end }) end)
 			local card = UI.screen():FindFirstChild("PayCard")

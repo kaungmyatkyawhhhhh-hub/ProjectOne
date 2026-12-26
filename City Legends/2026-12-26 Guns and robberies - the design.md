@@ -1,6 +1,6 @@
 # Guns and robberies: the design (26 Dec 2026)
 
-Owner, 26 Dec: *"we need to add guns into this game because rn is super boring and we need more robberies like jailbreak and it need to be as addictive as jailbreak or even more addictive"*. His friends found the game boring. This replaces the older "no guns" lines.
+Owner, 26 Dec: *"we need to add guns into this game because rn is super boring and we need more robberies like jailbreak and it need to be as addictive as jailbreak or even more addictive"*. The owner's friends found the game boring. This replaces the older "no guns" lines.
 
 **The rule:** one player alone has the danger (a clock, a shutter, a crash that costs money), the choice (quiet or loud, one more case or out) and the goal (the bag at the drop-off, the next one straight after). Friends and police players add to it, nothing needs them.
 
@@ -38,6 +38,16 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 - What a good player makes with a streak of 3 (counted, not played): two ATMs $2,000 a minute, bank $3,350, gems $1,700, truck $3,100. A delivery: $1,370.
 - After a full hour of robbing (over $180,000) robberies pay a tenth.
 
+## Five minutes with friends: what to try
+1. Drive to the gold crate by Myanmar Plaza, get out, take the Kite (free).
+2. Walk to the ATM by the plaza. Tap three times on the green: no alarm. At the next one miss on purpose, or shoot it open.
+3. Drive the bag to the drop-off without crashing. Press the green button on the pay card for the next one.
+4. The bank: four taps, then fill the bag while the clock runs. Get out before the shutter is down.
+5. When the truck drives past the plaza: get behind it, FIRE, drive over the bags.
+6. One friend takes the police job and hunts the robber.
+
+Ask afterwards: "Which one do you want to do again?" and "When did you want to stop?"
+
 ## Off switches (`Config.lua`)
 `Config.Guns.On`, `Config.Robberies.Locks` (off = hold the button as before), `.Shutter`, `.Risk`, `.Streak`, `.Truck`.
 
@@ -48,7 +58,7 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 
 ## Where the numbers come from
 Study of 26 Dec (what the best cops-and-robbers games do; rhythm only, no names, maps or art): robberies of 2 to 5 minutes with 5 to 6 minutes until they open again; always one open; a free pistol in the first minute; guns open things first; the bag fills where you see it; slow delivery costs but never everything; aim help on phones is on by default. Traps to avoid: a robbery that needs two people, 10 minute survival waits, shooting people who aren't in a crime, tyres that stay broken.
-Our own yardstick: a delivery pays about $1,370 a minute, the old bank $1,800 to 2,750. Robberies must stay in that range.
+Our own yardstick: a delivery pays about $1,370 a minute, the old bank $1,800 to 2,750. Robberies stay about there before the streak (bank $2,800, truck $2,580, ATMs $1,680, gems $1,410).
 No guards on the truck: they would be computer police.
 
 ## Roblox's age form (read 26 Dec on Roblox's own pages)

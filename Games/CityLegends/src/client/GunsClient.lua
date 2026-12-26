@@ -461,14 +461,19 @@ local function run(on: boolean)
 	end
 end
 
--- FIRE sits over Roblox's own jump button, wherever that is on this screen (in the car: over the steering arrows)
+-- FIRE sits over Roblox's own jump button, wherever that is on this screen (in the car: over the steering arrows, under the car's level)
 local function placeFire()
 	local gui = player.PlayerGui:FindFirstChild("TouchGui")
 	local jump = gui and gui:FindFirstChild("JumpButton", true)
 	local k = Pack.scaleNow()
 	if Driving.isDriving() then
-		fireHolder.AnchorPoint = Vector2.new(0, 1)
-		fireHolder.Position = UDim2.new(0, 16 * k, 1, -104 * k)
+		if touch then
+			fireHolder.AnchorPoint = Vector2.new(0, 1)
+			fireHolder.Position = UDim2.new(0, 16 * k, 1, -95 * k)
+		else -- (over GET OUT, left of the gauge)
+			fireHolder.AnchorPoint = Vector2.new(0.5, 1)
+			fireHolder.Position = UDim2.new(1, -430 * k, 1, -176 * k)
+		end
 	elseif jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
 		fireHolder.AnchorPoint = Vector2.new(0.5, 1)
 		local screen = UI.screen().AbsoluteSize
@@ -495,7 +500,7 @@ local function build()
 	b.Activated:Connect(cycle)
 
 	-- FIRE
-	fireHolder = Pack.scaled({ Name = "Fire", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -104), Size = UDim2.fromOffset(q(size, 88), q(size, 88)), Visible = false, Parent = UI.screen() })
+	fireHolder = Pack.scaled({ Name = "Fire", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -104), Size = UDim2.fromOffset(q(size, 80), q(size, 80)), Visible = false, Parent = UI.screen() })
 	fireButton = Pack.piece("red", nil, { Name = "FireButton", Size = UDim2.fromScale(1, 1), Parent = fireHolder }, "ImageButton")
 	Pack.text("FIRE", q(26, 19), q(6, 4.5), { Name = "Word", ZIndex = 2, Parent = fireButton })
 	local held: InputObject? = nil

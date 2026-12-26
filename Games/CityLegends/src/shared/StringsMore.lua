@@ -867,6 +867,7 @@ local T: { [string]: { any } } = {
 	["rob.case"] = { "Open the case", "မှန်ဘီရို ဖွင့်ပါ", true },
 	["rob.done"] = { "BAG DELIVERED", "အိတ် ပို့ပြီးပါပြီ", true },
 	["rob.bag"] = { "The bag", "အိတ်ထဲက ငွေ", true },
+	["rob.crashes"] = { "Crashes", "တိုက်မိမှု", true },
 	["rob.shot"] = { "Police hits", "ရဲ ပစ်မိမှု", true },
 	["rob.late"] = { "Too slow", "နောက်ကျမှု", true },
 	["rob.streak"] = { "Streak x%.1f", "ဆက်တိုက် x%.1f", true },
