@@ -217,6 +217,7 @@ local function putBag(x: number?)
 	local far = 0.6 -- of the way to the thing
 	local tall = 0.36 * g.tall * far
 	g.bag = own(bag, tall / bag.Size.Y)
+	g.bagTurn = bag.CFrame.Rotation
 	g.bagAt = CFrame.new((x or 0) * g.px * far, -0.5 * g.tall * far + tall * 0.22, -g.far * far)
 	g.bagTall, g.bagHop = tall, 0
 end
@@ -333,7 +334,7 @@ local function moveThings(dt: number)
 		local cf = cam * g.bagAt * CFrame.Angles(math.rad(16), 0, 0)
 		grow(g.bag, g.bag.k)
 		g.bag.p.Size *= Vector3.new(1 + 0.12 * s, 1 - 0.1 * s, 1 + 0.12 * s)
-		g.bag.p.CFrame = cf * CFrame.new(0, -0.05 * g.bagTall * s, 0)
+		g.bag.p.CFrame = cf * CFrame.new(0, -0.05 * g.bagTall * s, 0) * g.bagTurn
 		mouth = (cf * CFrame.new(0, g.bagTall * 0.5, 0)).Position
 	end
 	for i = #g.air, 1, -1 do
@@ -563,15 +564,15 @@ GAMES.dial = {
 		end)
 		sheet(0.12 * me.u)
 		me.off = Vector2.new(0, q(16, 8))
-		me.lampGlow = glow(q(150, 78), q(150, 78), AMBER, { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, me.off.Y - q(309, 141)), ZIndex = 5, Parent = me.stage })
+		me.lampGlow = glow(q(150, 78), q(150, 78), AMBER, { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, me.off.Y - q(325, 141)), ZIndex = 5, Parent = me.stage })
 		me.arrows = {}
 		for i = 1, 3 do
 			me.arrows[i] = Pack.icon("right", q(60, 30), { AnchorPoint = MID, ZIndex = 5, Parent = me.stage })
 		end
 		me.lamps, me.at = {}, 0
 		for i = 1, me.n do
-			local o = make("Lamp", me.tall * 0.24)
-			o.p:PivotTo(CFrame.new(at(-q(470, 204), (me.n / 2 + 0.5 - i) * q(96, 44))) * me.plane.Rotation * CFrame.new(0, 0, -0.9 * UNIT / 390 * me.tall * 0.33))
+			local o = make("Lamp", me.tall * 0.3)
+			o.p:PivotTo(CFrame.new(at(-q(470, 204), (me.n / 2 + 0.5 - i) * q(96, 44))) * me.plane.Rotation * CFrame.new(0, 0, -0.32 * UNIT / 390 * me.tall))
 			me.lamps[i] = o
 		end
 	end,
@@ -582,7 +583,7 @@ GAMES.dial = {
 		say(if me.k == 1 then "TURN SLOWLY, LET GO ON GREEN" elseif me.p.dir > 0 then "NOW RIGHT" else "NOW LEFT")
 		for i, a in me.arrows do
 			local deg = me.p.dir * (20 + i * 15)
-			local r = q(390, 176)
+			local r = q(406, 176)
 			a.Position = UDim2.new(0.5, math.sin(math.rad(deg)) * r, 0.5, me.off.Y - math.cos(math.rad(deg)) * r)
 			a.Rotation = deg + (if me.p.dir > 0 then 0 else 180)
 		end
@@ -641,8 +642,12 @@ GAMES.dial = {
 		if me.held and not me.solved then
 			local s = math.rad(me.held)
 			local r = q(198, 86)
-			local side = if math.sin(s) < -0.35 and not me.arms[1].goal then -1 else 1
+			if math.abs(math.sin(s)) > 0.5 then -- (the other hand takes over on the other side)
+				me.side = math.sign(math.sin(s))
+			end
+			local side = me.side or 1
 			reach(side, at(me.off.X + math.sin(s) * r, me.off.Y - math.cos(s) * r), 30)
+			reach(-side, nil)
 		else
 			reach(1, nil)
 			reach(-1, nil)
@@ -846,7 +851,8 @@ GAMES.cut = {
 		end
 		me.spot = glow(q(120, 62), q(120, 62), GREEN, { ZIndex = 5, Parent = me.stage })
 		me.pen = make("Cutter", me.tall * 0.17)
-		me.lean = CFrame.fromMatrix(Vector3.zero, Vector3.xAxis, Vector3.new(0.62, -0.34, 1).Unit) -- (its upper end: to his hand)
+		local up = Vector3.new(0.62, -0.34, 1).Unit -- (its upper end: to his hand)
+		me.lean = CFrame.fromMatrix(Vector3.zero, (Vector3.xAxis - up * up.X).Unit, up)
 		me.sparks = {}
 		for i = 1, 6 do
 			me.sparks[i] = { img = glow(q(26, 13), q(26, 13), rgb(255, 214, 130), { ImageTransparency = 1, ZIndex = 6, Parent = me.stage }), at = Vector2.zero, v = Vector2.zero, t = 9 }

@@ -41,19 +41,23 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 ## The hand games (26 Dec, late evening)
 Owner: *"and also u see in pickpockets, in robbing, its not just holding the proximityprompt and instead its super fun"*. And on the car jobs, the same evening: *"Not fun"*. So **no robbery has "hold the button and wait" or the tap bar any more.** Each place is its own thing for the hands: you can be good or bad at it, every hit has a sound, a movement and (where the phone can) a tick in the hand, and there is a danger while you do it.
 
+Then the owner on the first version, which was drawn flat on the screen: *"i dont think all robberies should be in 2d"*. So **all of it now happens in the world, on the real thing**: the camera goes close, your own two arms (your skin, your shirt) reach for it, and nothing lies over the picture. On the screen are only one short hint, the bag's sum with the clock, and the red X.
+
 | Place | What you do | Good | Bad | Danger |
 |---|---|---|---|---|
-| **ATM** | the camera goes to the slot, 12 notes fly out: tap them. PC also E | each note is money, the count and the sound climb | a missed note is lost money | 3 red packs with paint fly between them: touch one = alarm |
-| **Bank vault** | turn the big wheel with your thumb (mouse, mouse wheel, right stick). It ticks louder and glows warmer near the number: let go on green. Four times, right and left | a deep clunk, the next bolt | let go too early: it runs back | turned too fast = alarm |
-| **Cash cart** | tap fast, 8 taps are a handful, the notes fly in the bag | the faster the more | | a camera turns to you: stop, or it sees you = alarm and that handful is gone |
-| **Glass case** | follow the line round the stone with your finger, the cutter hisses | a clean ring, the glass pops | off the line = crack, noise | the line gets narrower with every case; the big dome has two harder rings |
+| **ATM** | 12 notes fly out of its own slot towards you: tap them, your hand snatches them and puts them in the bag. PC also E | each note is money, the count and the sound climb | a missed note is lost money | 3 red packs with paint fly between them: touch one = alarm |
+| **Bank vault** | turn the wheel on the real door with your thumb (mouse, mouse wheel, right stick); your hand lies on its rim. It ticks louder and the lamp on the door glows warmer near the number: let go on green. Four times, right and left | a deep clunk, the next bolt | let go too early: it runs back | turned too fast = alarm |
+| **Cash cart** | tap fast: left hand, right hand, the bundles on the cart get fewer. 8 taps are a handful | the faster the more | | a camera on a pole turns to you and everything goes red: stop, or it sees you = alarm and that handful is gone |
+| **Glass case** | follow the line on its own glass with your finger, the cutter hisses and sparks | a clean ring, the cut-out glass falls in, you take the stone | off the line = crack, noise | the line gets narrower with every case; the big dome has two harder rings |
 | **Broken case** (shot open) | scoop the stones with fast taps, no camera | | | you made noise: the shutter's clock runs |
 | **Cash truck** | keep the car in a lane of light behind it. The lane jumps from side to side | in the light each shot counts 3 (big sparks, a clunk) | beside it 1 | traffic, your own speed |
 
 - Alone on a phone with one thumb; the server knows every note, number and line and judges what you send (a cheater is as slow as a very good player, test `t11_robberies.lua`).
 - While your hands work, only the robbery is on the screen: the tiles and the map go, the stars and the shutter's clock stay at the left. Red X, B or walking away = leave, what is in the bag stays yours.
-- Taken from our clip studies ([[2026-12-24 Reference study - PICKPOCKET Maybach clip]]): only the feeling (close camera, one finger, the risk of being seen). Pictures and sounds are our own: `tools/guns/hands/` (Blender renders, one sheet), `tools/guns/sounds/hand_sounds.py`.
-- Code: `shared/HandData.lua` (makes and judges them), `client/HandGames.lua` (the screens), `server/Rob.lua` (`openLock`).
+- Taken from our clip studies ([[2026-12-24 Reference study - PICKPOCKET Maybach clip]]): only the feeling (close camera, one finger, the risk of being seen).
+- **How a thumb hits things in the world:** the rules (`shared/HandData.lua`) count in px of a field. That field is now a flat sheet in the world (on the glass, on the wheel); your finger is where the camera's ray through it meets the sheet. Notes fly towards you along that ray, so they get bigger but stay under the same spot. So rules, server and tests did not change.
+- **The pieces:** `tools/guns/hand_kit/` (our own renders as the sheet and the texture, 15 pieces, 4,400 triangles all together, gate passed), asset 93350133981005, picture 122340231991946, put in with `HandKitPlace.luau` -> `ReplicatedStorage.HandKit`. The vault door's lock, the cash carts and the money on them stand in the bank for everybody now (they were plain gold and green blocks). Sounds: `tools/guns/sounds/hand_sounds.py`.
+- Code: `shared/HandData.lua` (makes and judges them), `client/HandGames.lua` (what you see and do), `server/Rob.lua` (`openLock`).
 
 ## Five minutes with friends: what to try
 1. Drive to the brown crate at the drop-off by Myanmar Plaza (orange mark on the map), get out, take the Kite (free).

@@ -85,12 +85,12 @@ function T.hand(bad, most)
 		elseif g.p.turn then
 			if g.solved then continue end
 			if k0 ~= g.k then k0, angle = g.k, 0 end
+			if wrong and g.back then wrong, back = false, os.clock() + 1.5 end
 			if g.back or os.clock() < back then angle = 0 continue end
 			local want = if wrong then 900 else math.clamp((g.p.turn - angle) * 5, 25, 240)
 			angle += want * dt * g.p.dir * (if g.p.dir < 0 then -1 else 1)
 			local r = math.rad(angle * g.p.dir)
 			g.game.down(g, g.off + Vector2.new(math.sin(r), -math.cos(r)) * 100)
-			if wrong and g.noise == 0 and g.back then wrong, back = false, os.clock() + 1.5 end
 			if not wrong and math.abs(g.turned - g.p.turn) < g.p.half * 0.5 then g.game.up(g) end
 		elseif g.p.looks then
 			if (H.camera(g.p, t + 0.05) == nil or wrong) and t - tapped > 0.12 then
@@ -115,7 +115,7 @@ end
 function T.eye(name, a, b, c) -- another place for the camera, studs: away, up, looks at
 	local g = require(C.HandGames).open()
 	if not g then return "none open" end
-	local look, dir = T.lock.look or T.lock.at, T.lock.dir
+	local look, dir = g.plane.Position, T.lock.dir
 	if not dir then local d = p.Character.HumanoidRootPart.Position - look dir = Vector3.new(d.X, 0, d.Z).Unit end
 	g.eye = CFrame.lookAt(look + dir * a + Vector3.new(0, b, 0), look + Vector3.new(0, c, 0))
 	return "ok " .. tostring(T.lock.what)
