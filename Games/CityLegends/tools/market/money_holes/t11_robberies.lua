@@ -1,0 +1,241 @@
+-- 11: robberies and guns (server/Rob, Guns, CashTruck): taps, the bag, the shutter, the streak and the hour's limit, every
+-- rule of a shot, the truck's bags; and what a good player makes a minute
+dofile((arg[0]:gsub("[^/\\]*$", "")) .. "common.lua")
+local PD = plainData()
+C.Robberies = { Locks = true, Shutter = true, Risk = true, Streak = true, Truck = true }
+C.Guns = { On = true }
+workspace.p.GetServerTimeNow = function() return 1e9 + R.now end
+os.clock = function() return R.now end
+local busy = {}
+loaded.Activities = { isBusy = function(p) return busy[p] == true end }
+loaded.HolyPlaces = { at = function(pos) return pos.X > 90000 end }
+loaded.FirstDrive = { running = function(p) return p:GetAttribute("Guide") == 1 end }
+loaded.RivieraTraffic = { build = function()
+	local lanes = {}
+	for _, r in ipairs(require("RobData").Truck.Routes) do
+		local pts = {}
+		for i = 0, 700 do pts[#pts + 1] = 0 pts[#pts + 1] = 30 pts[#pts + 1] = 20000 + r.way * i * 24 end
+		lanes[#lanes + 1] = { road = require("RobData").Truck.Road, way = r.way, lane = r.lane, pts = pts }
+	end
+	return { lanesData = lanes }
+end }
+require("RobData") require("GunData") -- (they make their places with the stand-in's own CFrame)
+CFrame = { new = function() return {} end, lookAt = function(p) return { Position = p } end, Angles = function() return {} end }
+local box = { PointToObjectSpace = function(_, p) return p end }
+box = setmetatable(box, { __mul = function(a) return a end })
+local kit = { FindFirstChild = function(_, id) return (id == "kite" or id == "monsoon") and { Clone = function() local t = Instance.new("Tool") t.p._loose = true t.p.Name = id return t end } or nil end }
+R.services.ServerStorage = { FindFirstChild = function(_, n) return n == "GunKit" and kit or nil end, WaitForChild = function(_, n) return n == "GunKit" and kit or nil end }
+ctx.playerCars = Instance.new("Folder")
+ctx.goals = { feature = function() end }
+local got, wanted, told = {}, {}, 0
+local function remote(name) remotes[name] = { FireClient = function(_, p, m) got[p] = got[p] or {} if type(m) == "table" then got[p][m.kind] = m got[p].n = (got[p].n or 0) + 1 end end, FireAllClients = function() end, OnServerEvent = R.signal() } end
+for _, n in ipairs({ "RobPush", "GunPush", "GunFx", "TruckPush", "GunShot" }) do remote(n) end
+local Police = { onBusted = {}, getWanted = function(p) return wanted[p] or 0 end, setWanted = function(p, n) wanted[p] = n p:SetAttribute("Wanted", n) end,
+	mayRob = function(p) return p:GetAttribute("Officer") == nil and p:GetAttribute("Lockup") == nil end, robbed = function() told = told + 1 end }
+workspace:SetAttribute("Dropoff", Vector3.new(0, 0, 0))
+workspace:SetAttribute("Dropoff2", Vector3.new(20000, 0, 0))
+loaded.Luxe = nil
+local boost = 1.4 -- (level 20)
+loaded.Luxe = { addLoot = function(p, n, cap) local c = p:GetAttribute("Loot") or 0 local t = math.max(c, math.min(cap, c + math.floor(n))) p:SetAttribute("Loot", t > 0 and t or nil) return t, t - c end,
+	levelBoost = function(_, n) return math.floor(n * boost) end, fire = function() end }
+local D, G = require("RobData"), require("GunData")
+local Rob, Guns, Truck = require("Rob"), require("Guns"), require("CashTruck")
+Rob.init(ctx, Police) Guns.init(ctx, Police)
+local T0 = R.now
+Truck.init(ctx, Police)
+local function rob(p, what, a) return remotes.RobCall.OnServerInvoke(p, what, a) end
+local function gun(p, what, a) return remotes.GunCall.OnServerInvoke(p, what, a) end
+
+local function walk(p, pos)
+	local root = { Position = pos }
+	local ch = p.Character
+	if ch then ch.root.Position = pos return ch end
+	ch = { root = root }
+	ch.hum = { Health = 100, EquipTool = function(_, t) t.Parent = nil t.p.Parent = ch end }
+	ch.FindFirstChildOfClass = function() return ch.hum end
+	ch.FindFirstChild = function() return root end
+	ch.PivotTo = function(_, cf) root.Position = cf.Position end
+	p.p.Character = ch
+	return ch
+end
+local function drive(p, pos, sps) p.p.Character = false cars[p] = cars[p] or newCar("kio_ev6") at(cars[p], pos, sps) end
+local function person(id) local p = newPlayer(id, "P" .. id) got[p] = {} return p end
+local function lock(p, kind, o) o = o or {} o.kind = kind o.at = o.at or p.Character.root.Position o.miss = o.miss or function() end o.done = o.done or function() end return Rob.openLock(p, o) end
+local function tapAt(p, off)
+	local l = got[p].lock
+	local t = l.t0 + l.zone * l.sweep
+	if off then t = l.t0 + (l.zone > .5 and .02 or .95 * l.sweep) end
+	R.run(math.max(0, t - (1e9 + R.now)) + 0.05)
+	return rob(p, "tap", t)
+end
+
+---------------- taps
+local p = person(1) walk(p, Vector3.new(100, 0, 0))
+local done, miss, off = 0, 0, 0
+local function count() return { done = function() done = done + 1 end, miss = function() miss = miss + 1 end, letgo = function() off = off + 1 end } end
+assert(lock(p, "atm", count()))
+for _ = 1, 3 do tapAt(p) end
+check("honest", "three good taps open an ATM", done == 1 and miss == 0 and off == 0)
+lock(p, "atm", count()) tapAt(p, true) for _ = 1, 3 do tapAt(p) end
+check("honest", "a miss is heard, and it still opens", done == 2 and miss == 1)
+lock(p, "atm", count()) walk(p, Vector3.new(200, 0, 0)) R.run(0.6)
+check("honest", "walks away: the lock closes, free for the next", off == 1)
+lock(p, "atm", count())
+local l = got[p].lock
+check("cheat", "a tap from the future, before the start, twice the same, no number", not rob(p, "tap", l.t0 + 99) and not rob(p, "tap", l.t0 - 1) and not rob(p, "tap", 0 / 0) and not rob(p, "tap", "x"))
+check("cheat", "a second lock at the same time", not lock(p, "vault", count()))
+Rob.letgo(p)
+
+---------------- the bag
+p = person(2) drive(p, Vector3.new(5250, 0, 0))
+Rob.addLoot(p, 10000, 15000, true)
+local late = p:GetAttribute("LootMelt") - (1e9 + R.now)
+check("honest", "loud: time for the way to the nearest drop-off, and 14 s", math.abs(late - 5250 / D.Sps - D.Grace) < 0.5, string.format("%.0f s", late))
+Rob.hit(p) Rob.hit(p)
+check("honest", "a crash counts once", p:GetAttribute("Loot") == 9500, p:GetAttribute("Loot"))
+R.run(late + 10)
+local now = p:GetAttribute("Loot")
+check("honest", "10 s late: about a tenth of it gone", now < 8700 and now > 8300, now)
+R.run(300)
+check("honest", "the bag never goes under its floor", p:GetAttribute("Loot") == 4000, p:GetAttribute("Loot"))
+local cash, lines = Rob.payout(p, p:GetAttribute("Loot"))
+check("honest", "the card's lines add up to the pay", lines.bag - lines.crash - lines.late - lines.shot + lines.extra == cash and cash == 4000 and p:GetAttribute("Loot") == nil)
+Rob.addLoot(p, 1000, 15000)
+check("honest", "a quiet bag has no clock", p:GetAttribute("LootMelt") == nil)
+cash, lines = Rob.payout(p, 1000)
+check("honest", "the second bag in time: x1.1", cash == 1100 and lines.streak == 2, cash)
+R.run(D.StreakTime + 5) Rob.addLoot(p, 1000, 15000)
+check("honest", "too late for the streak: x1 again", (Rob.payout(p, 1000)) == 1000)
+Rob.addLoot(p, 1000, 15000) Rob.payout(p, 1000) Rob.addLoot(p, 1000, 15000) for _, f in ipairs(Police.onBusted) do f(p) end p:SetAttribute("Loot", nil) R.run(1)
+Rob.addLoot(p, 1000, 15000)
+check("honest", "caught: the streak starts again", (Rob.payout(p, 1000)) == 1000)
+local all = 0
+for _ = 1, 40 do Rob.addLoot(p, 15000, 15000) all = all + (Rob.payout(p, 15000)) end
+check("cheat", "forty full bags in an hour (nobody can): the limit, then a tenth", all < D.Hour * 1.5, money(all))
+
+---------------- the shutter
+local out = { Position = Vector3.new(0, 0, 500) }
+Rob.addShutter("bank", { cf = box, size = Vector3.new(80, 80, 80), out = out, doorCF = setmetatable({}, { __mul = function(a) return a end }), doorSize = Vector3.new(10, 10, 1) })
+local a, b = person(3), person(4)
+walk(a, Vector3.new(0, 0, 0)) walk(b, Vector3.new(100, 0, 0))
+Rob.addLoot(a, 5000, 15000) Rob.addLoot(b, 5000, 15000)
+Rob.startShutter("bank", 50) Rob.startShutter("bank", 500)
+Rob.moveShutter("bank", 5)
+R.run(53)
+check("honest", "still time: nothing lost", a:GetAttribute("Loot") == 5000)
+R.run(4)
+check("honest", "inside when it is down: the bag is gone and you stand outside", a:GetAttribute("Loot") == nil and got[a].locked ~= nil and a.Character.root.Position.Z == 500)
+check("honest", "out in time: you keep it", b:GetAttribute("Loot") == 5000)
+R.run(20)
+check("honest", "open again later", Rob.shutterLeft("bank") == nil)
+
+---------------- shots
+local function arm(q, pos) walk(q, pos) PD.get(q).Guns = { kite = true } assert(gun(q, "out") == true, "gun not out") end
+local EAST = Vector3.new(1, 0, 0)
+local function fire(q, dir) remotes.GunShot.OnServerEvent:Fire(q, dir or EAST) end
+local hits = 0
+local here = Vector3.new(0, 1.5, 3000)
+Guns.target("t", { at = function() return Vector3.new(50, 1.5, 3000) end, radius = 2, hit = function(_, n) hits = hits + n return 1, 1 end })
+p = person(5) walk(p, Vector3.new(0, 0, 3000))
+fire(p) check("cheat", "shoots without a gun", hits == 0)
+check("cheat", "draws a gun he doesn't have", gun(p, "out") == "none")
+arm(p, Vector3.new(0, 0, 3000))
+fire(p) check("honest", "a shot at the target counts", hits == 1)
+for _ = 1, 50 do fire(p) end
+check("cheat", "50 shots in one moment: only the first", hits == 1, hits)
+R.run(1)
+local h0, t0 = hits, R.now
+while R.now < t0 + 60 do fire(p) R.run(0.05) end
+local most = 60 / (G.Guns.kite.mag * G.Guns.kite.gap + G.Guns.kite.reload - G.Guns.kite.gap) * G.Guns.kite.mag
+check("cheat", "a minute of fastest firing: not more than its magazine and reload allow", hits - h0 <= most * 1.1, (hits - h0) .. " of " .. math.floor(most))
+R.run(3) h0 = hits
+fire(p, Vector3.new(-1, 0, 0)) R.run(1) fire(p, Vector3.new(0 / 0, 0, 0)) fire(p, "x") fire(p, Vector3.new(900, 0, 0))
+check("cheat", "the wrong way, no number, a huge number: nothing", hits == h0)
+R.run(3) walk(p, Vector3.new(-400, 0, 3000)) fire(p)
+check("cheat", "out of range: nothing", hits == h0)
+R.run(3) walk(p, Vector3.new(95000, 0, 0)) R.run(1)
+check("honest", "near a holy place the gun goes away and stays away", p:GetAttribute("Gun") == nil and gun(p, "out") == "holy")
+walk(p, Vector3.new(0, 0, 3000)) busy[p] = true
+check("honest", "on a job: no gun", gun(p, "out") == "no") busy[p] = nil
+p:SetAttribute("Guide", 1) check("honest", "in the first drive: no gun", gun(p, "out") == "no") p:SetAttribute("Guide", nil)
+Guns.target("t", nil)
+
+-- players: only police and wanted, only each other
+local cop, thief, driver = person(6), person(7), person(8)
+cop:SetAttribute("Officer", true)
+local z = 6000
+walk(thief, Vector3.new(20, 0, z)) drive(driver, Vector3.new(20, 0, z), 0)
+walk(cop, Vector3.new(0, 0, z)) assert(gun(cop, "out") == true)
+local caught = 0
+Guns.onOfficerHit = function() caught = caught + 1 end
+got[cop].hit = nil fire(cop) check("honest", "police can't hit somebody who isn't wanted, nor a driver", got[cop].hit == nil and caught == 0)
+R.run(1) wanted[thief] = 2 Rob.addLoot(thief, 10000, 15000)
+fire(cop) check("honest", "a wanted player: the catch bar and a part of the bag", caught == 1 and thief:GetAttribute("Loot") == 9700, thief:GetAttribute("Loot"))
+PD.get(thief).Guns = { kite = true } assert(gun(thief, "out") == true)
+R.run(3)
+walk(driver, Vector3.new(0, 0, z - 20)) drive(driver, Vector3.new(0, 0, z - 20), 0)
+for _ = 1, G.Shield do fire(thief, Vector3.new(-1, 0, 0)) R.run(1) end
+check("honest", "five hits: the officer is dazed, and only for a while", cop:GetAttribute("Dazed") == true)
+R.run(G.Dazed) check("honest", "...and back", cop:GetAttribute("Dazed") == nil)
+R.run(3) got[thief].hit = nil fire(thief, Vector3.new(0, 0, -1)) check("honest", "a robber can't hit a driver", got[thief].hit == nil)
+wanted[thief] = 0 R.run(3) got[thief].hit = nil fire(thief, Vector3.new(-1, 0, 0)) check("honest", "not wanted: no fight with the police", got[thief].hit == nil)
+cop.p.Character = false thief.p.Character = false cars[cop], cars[thief], cars[driver] = nil, nil, nil
+
+-- buying
+p = person(9) walk(p, G.Yard) PD.get(p).Cash = 1000
+check("honest", "the Kite costs nothing", gun(p, "pick", "kite").ok == true and PD.get(p).Cash == 1000)
+check("cheat", "the Monsoon without the cash", gun(p, "pick", "monsoon").why == "cash" and PD.get(p).Guns.monsoon == nil)
+PD.get(p).Cash = 50000 gun(p, "pick", "monsoon") gun(p, "pick", "monsoon")
+check("honest", "the Monsoon: paid once, kept", PD.get(p).Cash == 50000 - G.Guns.monsoon.price and PD.get(p).Guns.monsoon == true, money(PD.get(p).Cash))
+walk(p, Vector3.new(5000, 0, 0)) check("cheat", "buys from far away", gun(p, "pick", "kite").ok == false)
+p.p.Character = false
+
+---------------- the truck
+local Path = require("TruckPath")
+local function waitTruck() while not workspace:GetAttribute("TruckStart") do R.run(1) end end
+waitTruck()
+local function chase(list, seconds, firing) -- drives behind it, shoots, runs over the bags
+	local stop = R.now + seconds
+	while R.now < stop do
+		local pos, dir = Path.now(1e9 + R.now)
+		if not pos then return end
+		for _, q in ipairs(list) do
+			local at0 = pos - dir * 45
+			drive(q, Vector3.new(at0.X, at0.Y, at0.Z), 78)
+			if firing then remotes.GunShot.OnServerEvent:Fire(q, dir) end
+		end
+		R.run(0.1)
+	end
+end
+local x, y, w = person(10), person(11), person(12)
+PD.get(x).Guns, PD.get(y).Guns = { kite = true }, { kite = true }
+gun(x, "state") gun(y, "state") gun(w, "state")
+for _, q in ipairs({ x, y, w }) do drive(q, Vector3.new(0, 30, 0), 0) end
+R.run(D.Truck.Warn + 1)
+local before = R.now
+while not workspace:GetAttribute("TruckOpen") and R.now < before + 60 do chase({ x, y }, 0.1, true) end
+check("honest", "two robbers open it together", workspace:GetAttribute("TruckOpen") ~= nil, string.format("%.0f s", R.now - before))
+chase({ x, y, w }, D.Truck.Bags * D.Truck.BagEvery + 4, false)
+local lx, ly = x:GetAttribute("Loot") or 0, y:GetAttribute("Loot") or 0
+check("honest", "each has his own bags, all of them", lx >= D.Truck.Bags * D.Truck.Min * boost and ly >= D.Truck.Bags * D.Truck.Min * boost or lx == C.Bank.MaxLoot, money(lx) .. " and " .. money(ly))
+check("cheat", "somebody who didn't hit it gets nothing", w:GetAttribute("Loot") == nil)
+check("honest", "stars for both", wanted[x] == D.Truck.Stars and wanted[y] == D.Truck.Stars and wanted[w] == nil)
+for _, q in ipairs({ x, y, w }) do cars[q] = nil q:SetAttribute("Loot", nil) end
+
+---------------- what a good player makes a minute (level 20, average luck): the pay of a visit / the time it takes
+boost = 1.4
+local mean = function(k, v) return (k + v) / 2 * boost end
+local B, S, cd = C.Bank, C.Luxe.Showcase, require("CrimeData")
+local mid = D.Streak[3]
+local rows = {
+	{ "two ATMs by the plaza, quiet", 2 * mean(cd.Atm.Min, cd.Atm.Max), 2 * 25 + 60 + 40 },
+	{ "the bank, quiet, out in time", math.min(B.MaxLoot, 12 * mean(B.GrabMin, B.GrabMax)), 12 + 60 + 20 + 80 + 150 }, -- (vault, carts, out, to the river, the way there)
+	{ "the Gems Museum, seven cases", math.min(S.MaxLoot, 7 * mean(S.CaseMin, S.CaseMax)), 7 * 6 + 20 + 110 + 110 },
+	{ "the cash truck, six bags", math.min(B.MaxLoot, 6 * mean(D.Truck.Min, D.Truck.Max)), 40 + 45 + 60 + 60 },
+}
+for _, r in ipairs(rows) do
+	local per = r[2] * mid / (r[3] / 60)
+	info(string.format("%-34s %s a bag, %s a minute with a streak of 3", r[1], money(r[2]), money(per)))
+	check("honest", "worth it next to a delivery ($1,370), not twice the bank", per > 900 and per < 5000)
+end
+finish()
