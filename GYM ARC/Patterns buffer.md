@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec: a menu look counts as one look only if older windows (Dress) and new ones (IconMenus) are compared side by side: title picture and title size differed though both used the same colours. Check: Patches/2026-12-26 menu look A/look_check.luau
 - 26 Dec | icon + thumbnails | pictures were rebuilt while judges loaded them (one run lost), and 7 judges at once left 0.08 GB of memory; judge a frozen copy, one job at a time | changing the thing while it is being tested
 - 26 Dec | gym-arc-first-minute | two checks passed on a real fault: the runner hammered LIFT 3x a second (hid 3.6 s of dead button), my offline test imitated the card I had guessed instead of the real one | a check copies the child and the real game part; let it FAIL on the real fault first -> newstart taps at 0.9 s
 - 26 Dec | gym-arc-first-minute | proved the first minute step by step and never looked at the 15 seconds after it: no LIFT, a full old screen, then no goal at all; a fresh reviewer saw it at once | a finished feature is checked until the player's next action -> check newstart (tap the bar)
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | the drawing tool rounded small letters up and passed words that lay on pictures; the coordinator saw it, the tool did not. Now checked: word on a picture, word near an edge -> check look.py | tool passes what the eye rejects
 - 24 Dec | gui-modern | a drawing had no room for Roblox's own phone buttons, so its title cannot stand where it was drawn; put the real top bar in a drawing before showing it | drawn without the real screen
 - 24 Dec | gui-modern | computed where the tilted X was and clicked there, so the test passed while a player's click missed (the X fled from the mouse). Click where a player clicks | test follows the code, not the player
-- 24 Dec | gui-modern | my offline stand-in had the same wrong idea of the notch as the code, so both agreed and the Shop tabs sat under the microphone | stand-in copies the mistake
