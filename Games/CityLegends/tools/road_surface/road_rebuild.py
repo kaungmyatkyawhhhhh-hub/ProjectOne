@@ -158,7 +158,8 @@ class Boxes:
         d, i = tr.query(g, k=min(75, len(g)), distance_upper_bound=16.0)
         v = np.where(np.isfinite(d), np.append(e, np.nan)[i], np.nan)
         m = np.nanmedian(v, axis=1)
-        good = (np.abs(v - m[:, None]) < 0.2).sum(1) > 0.65 * np.isfinite(v).sum(1)     # the box fits most of the road here (some areas were rebuilt after these boxes)
+        good = (np.abs(v - m[:, None]) < 0.2).sum(1) > 0.65 * np.isfinite(v).sum(1)
+        good &= np.abs(m) < 0.3     # the box fits most of the road here (some areas were rebuilt after these boxes)
         off = np.flatnonzero(good & (np.abs(e - m) > 0.12))
         if len(off):         # only a strip with a step beside it is tilted wrong; a slope between two lanes has none
             r = np.arange(0, 9.1, 0.5)
@@ -169,7 +170,8 @@ class Boxes:
                 y[~shapely.contains_xy(area, q[:, 0], q[:, 1])] = np.nan
                 j = np.abs(np.diff(y.reshape(len(off), -1), axis=1))
                 step = np.fmax(step, np.max(np.nan_to_num(j), axis=1))
-            good[off[step < 0.2]] = False
+            v = np.cross(S.T[:, 1] - S.T[:, 0], S.T[:, 2] - S.T[:, 0])[S.tree.nearest(shapely.points(g[off]))]
+            good[off[(step < 0.2) | (np.hypot(v[:, 0], v[:, 2]) > 0.07 * np.abs(v[:, 1]))]] = False
 
         def fix(q, h):
             b = self.at(q, h)
