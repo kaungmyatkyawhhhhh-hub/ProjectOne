@@ -64,7 +64,7 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 | Average | 17.9 to 18.2 ms | 17.8 to 18.8 ms |
 | Things at the start street | 30,882 and 31,866 | 30,749 and 31,000 |
 
-**RoomsNear does not make the freezes shorter.** The goal (half the slow frames, worst under 60 ms) is not reached. By the rule "a number that does not move goes out again" it comes out after the publish of 3016; in 3016 it does no harm. The benches and the piano brought the start street from 35,376 to about 31,000 things and stay. A Studio of 30 GB on a PC of 32 GB measures nothing (78 ms a frame): standing still must be 17 to 20 ms, `tools/perf/arrivals.luau` says it first.
+**RoomsNear does not make the freezes shorter.** The goal (half the slow frames, worst under 60 ms) is not reached. By the rule "a number that does not move goes out again" it is switched off on disk since 27 Dec (`RoomsNear.start()` out of `Main.server.lua`); 3016 still has it, it does no harm there. The benches and the piano brought the start street from 35,376 to about 31,000 things and stay. A Studio of 30 GB on a PC of 32 GB measures nothing (78 ms a frame): standing still must be 17 to 20 ms, `tools/perf/arrivals.luau` says it first.
 
 **On foot (3016):** all lifts of the three towers and the hotel, home from far away, the rewards hall and the workshop: every room complete, not later than with every room always in, nobody fell, no script errors (`tools/perf/rooms_on_foot.luau`).
 

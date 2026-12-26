@@ -99,7 +99,7 @@ task.delay(8, function()
 			SurfaceFix.run(root, { rounds = 8 })
 		end
 	end
-	RoomsNear.start() -- (26 Dec: insides of halls and suites wait on the server until somebody comes near)
+	-- (27 Dec: RoomsNear.start() stood here. Measured: no shorter freezes, so it is off; without it RoomsNear.ready does nothing)
 end)
 print(string.format("[CityLegends] city built in %.2fs", os.clock() - cityStart))
 
