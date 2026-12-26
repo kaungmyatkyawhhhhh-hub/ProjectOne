@@ -27,7 +27,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "15"
+Check.VERSION = "16"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -460,6 +460,8 @@ function Check.Server()
 		local RUNS = { ["Rewards.PlaySecs"] = true } -- (a clock: it runs on between the two looks)
 		local function same(x, y, k)
 			local g, v = tonumber(x), tonumber(y)
+			-- (27 Dec: a level reached while joining starts the points of the next level at 0 again: only fine when the level did go up)
+			if away and k == "XP" and (tonumber(got.Level) or 0) > (tonumber(was.Level) or 0) then return g ~= nil and g >= 0 end
 			return x == y or (g and v and (math.abs(g - v) < 1 or ((away or RUNS[k]) and g > v)))
 		end
 		for k, v in was do n += 1 b.want(same(got[k], v, k), string.format("%s was %s, after the rejoin %s", k, v, tostring(got[k]))) end
@@ -564,7 +566,12 @@ function Check.Full(block, ask, data, player: Player, wait)
 		local price = Rules.Cash.Basic.price
 		local PlayerData = require(SSS.Server.PlayerData) :: any
 		PlayerData.addCash(player, price + 5000, false)
-		local cash = data().Cash
+		-- (27 Dec: a goal reached at the join paid $2,400 in the same second: wait until the cash has stood still for 3 s)
+		local cash, still, t0 = data().Cash, os.clock(), os.clock()
+		while os.clock() - still < 3 and os.clock() - t0 < 12 do
+			task.wait(0.2)
+			if data().Cash ~= cash then cash, still = data().Cash, os.clock() end
+		end
 		local had = #((data().Crates or {}).Pending or {})
 		local r = ask(60, "crate", "$" .. string.gsub(tostring(price), "(%d)(%d%d%d)$", "%1,%2")) -- (never "1x": one of those costs Robux)
 		for _, f in r.faults do b.fail(f) end

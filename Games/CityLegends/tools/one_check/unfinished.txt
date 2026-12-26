@@ -1,7 +1,7 @@
 2026-12-27 study client/Activities
 2026-12-27 study client/Audio
 2026-12-27 study client/CrateShopUI
-2026-12-27 study client/Driving/init
+2026-12-27 study client/Driving
 2026-12-27 study client/GoalLight
 2026-12-27 study client/Knockables
 2026-12-27 study client/LampPools
@@ -25,7 +25,7 @@
 2026-12-27 study server/Goals
 2026-12-27 study shared/SoundBank
 2026-12-27 study shared/Strings
-2026-12-27 study client/Main.client
+2026-12-27 study client/Main
 2026-12-27 study shared/Config
 2026-12-27 study shared/ConfigSounds
 2026-12-27 study client/GunsClient
@@ -38,3 +38,4 @@
 2026-12-27 job-bases shared/JailData
 2026-12-27 job-bases shared/JobBases
 2026-12-27 job-bases shared/YangonStreetLifeRank
+2026-12-27 study client/Driving/Step

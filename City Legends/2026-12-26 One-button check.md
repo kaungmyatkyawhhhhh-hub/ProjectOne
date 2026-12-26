@@ -53,7 +53,9 @@ It plays in a save store and leaderboards of its own, never in `CityLegends_v1`;
 | SHORT, nothing planted | 2 min 6 s (limit 3 min) | **12 of 12 PASS** |
 | SHORT, six planted faults | 2 min 22 s | **6 of 6 caught**, each in its own row with the right words |
 
-These runs were with versions 5 to 10. **Version 15 (sound row, new load time) has not run in Studio yet:** it needs one SHORT with `{ plant = "short" }` (7 of 7) and one clean SHORT.
+These runs were with versions 5 to 10. **Version 16 (sound row, new load time, two false alarms out) has not run in Studio yet:** it needs one SHORT with `{ plant = "short" }` (7 of 7) and one clean SHORT. The place online is still version 14.
+
+**27 Dec, FULL on 3016 in a fresh Studio: 30 of 34, 610 s, no fault of the game found.** save 2 "XP was 97, after the rejoin 31": level 6 was reached at the join, the points start over (level-up cash paid, nothing lost). crates "a $90000 crate took $87600": the goal "Reach level 5" paid its $2,400 in the same second, the books say -90000. Both tests repaired in version 16. scripts: three study scripts only on disk. load 4 "menu after 30 s": the game's own part was 5.9 s and the PC had 0.5 GB of memory free, the three joins before took 10 to 12 s; probably the PC, not proven, look at it again in the next run.
 
 **It found two real faults on its first day,** both in the live game, both fixed in Studio, not published yet:
 1. **After jail no car.** Live since version 2833 (26 December): everyone who left the lockup (bail, time served, breakout) stayed there without a car: the server asked for a start point without naming the player and broke off. After a breakout the stars were missing too. Fixed in `server/Crime.lua` (`release`). Lesson: when a function gets a new argument, search every caller, also the ones that go through `ctx`.
