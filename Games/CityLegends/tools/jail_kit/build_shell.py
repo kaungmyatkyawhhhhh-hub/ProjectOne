@@ -15,9 +15,9 @@ def window(ax, at, side, c, y0, w, h, inner=None, slats=7):
     for m in (S, G, C): put_at(m, p, turn)
     x = w / 2; f = .34
     G.face([(x, 0, .5), (-x, 0, .5), (-x, h, .5), (x, h, .5)], GLASS)
-    for a, b in ((-x, -x + f), (x - f, x)): S.box((a, 0, .08), (b, h, .5), FRAME, '-y+y+z')
-    for a, b in ((0, f), (h - f, h)): S.box((-x + f, a, .08), (x - f, b, .5), FRAME, '-x+x+z')
-    S.box((-x + f, h * .74, .14), (x - f, h * .74 + .24, .5), FRAME, '-x+x+z')
+    for a, b in ((-x, -x + f), (x - f, x)): S.box((a, 0, .04), (b, h, .5), FRAME, '-y+y+z')
+    for a, b in ((0, f), (h - f, h)): S.box((-x + f, a, .04), (x - f, b, .5), FRAME, '-x+x+z')
+    S.box((-x + f, h * .74, .16), (x - f, h * .74 + .24, .5), FRAME, '-x+x+z')
     for q in (-w / 6, w / 6): S.box((q - .13, f, .1), (q + .13, h - f, .5), FRAME, '-y+y+z')
     n = slats; y1 = h * .74; d = (y1 - f) / n
     for i in range(n): S.face([(x - f, f + d * i, .26), (-x + f, f + d * i, .26), (-x + f, f + d * (i + .8), .46), (x - f, f + d * (i + .8), .46)], SLAT)
@@ -174,16 +174,17 @@ GATE = (62., 86.)
 def yard():
     H = 15.; g = ((.6, mul(CONC, .82)), (5.2, CONC), (5.36, mul(CONC, .7)), (10.1, mul(CONC, 1.03)), (10.26, mul(CONC, .72)), (999, CONC))
     C = ME('Concrete', 'post')
-    runs = [(0, 62., 1.2, 24., GATE[0] - 1, -1), (0, 62., 1.2, GATE[1] + 1, 99.2, -1), (2, 98., 1.2, 63.2, 153.2, 1), (0, 152., 1.2, -18., 98., 1)]
+    runs = [(0, 62., 1.2, 24., GATE[0] - 1, -1), (0, 62., 1.2, GATE[1] + 1, 99.2, -1), (2, 98., 1.2, 63.2, 152., 1), (0, 152., 1.2, -18., 99.2, 1)]
     for ax, at, t, a, b, out in runs:
         face('Concrete', 'raw', ax, at + (t if out > 0 else 0), out, a, b, 0, H, (), g, step=10); i0 = a; i1 = b
         if ax == 2: i1 = 152.
         if ax == 0 and b > 99: i1 = 98.
+        if ax == 2: i1 = 152.
         face('Concrete', 'raw', ax, at + (0 if out > 0 else t), -out, i0, i1, 0, H, (), g, step=10)
         n = max(1, round((b - a) / 11.)); k = ME('Concrete', 'coping')
-        lo, hi = ([a, H, at - .2], [b, H + .4, at + t + .2]) if ax == 0 else ([at - .2, H, a], [at + t + .2, H + .4, b]); k.box(lo, hi, CONCL, cuts=spread(a, b, 10)[1:-1], axis=ax)
+        lo, hi = ([a, H, at - .2], [b + (.2 if b > 99 else 0), H + .4, at + t + .2]) if ax == 0 else ([at - .2, H, a + .2], [at + t + .2, H + .4, 151.8]); k.box(lo, hi, CONCL, cuts=spread(a, b, 10)[1:-1], axis=ax)
         for i in range(n + 1):
-            s = a + (b - a) * i / n; s = min(max(s, a + .7), b - .7)
+            s = a + (b - a) * i / n; s = min(max(s, a + 1.), b - 1.)
             lo, hi = ([s - .7, 0, at - .3], [s + .7, H, at + t + .3]) if ax == 0 else ([at - .3, 0, s - .7], [at + t + .3, H, s + .7]); C.box(lo, hi, CONCL, '-y+y', [1.2, 13], 1)
         wallbox('Yard', ax, at, t, a, b, 0, H + .3)
         # nobody climbs over: a tall clear wall on top of it, where the wire is
@@ -206,7 +207,7 @@ def tower():
         at = (cz if ax == 0 else cx) + s * w; c = cx if ax == 0 else cz
         hs = [(c - .6, 13.5, c + .6, 16.5)] + ([(c - 2., 0, c + 2., 7.6)] if (ax, s) == (2, -1) else [])
         face('Concrete', 'raw', ax, at, s, c - w, c + w, 0, 23., hs, ((.6, mul(CONC, .84)), (999, CONC)), lines=(11.4, 22.4), step=9)
-        for h in hs: reveal('Concrete', ax, min(at, at - s * .5), max(at, at - s * .5), h, mul(CONC, .8))
+        for h in hs: reveal('Concrete', ax, min(at, at - s * .5), max(at, at - s * .5), h, mul(CONC, .8), sill=h[1] > 0)
         n = (0, 0, s) if ax == 0 else (s, 0, 0); z = at - s * .5
         for i, h in enumerate(hs):
             p = [(h[0], h[1], z), (h[2], h[1], z), (h[2], h[3], z), (h[0], h[3], z)]; quad(G if i == 0 else S, p if ax == 0 else [(b, y, a) for a, y, b in p], n, GLASS if i == 0 else mul(FRAME, .9))
@@ -224,14 +225,14 @@ def tower():
         at = (cz if ax == 0 else cx) + s * c; m = cx if ax == 0 else cz
         face('Render', 'ext', ax, at, s, m - c, m + c, 23.4, 26.6, (), ((999, CREAM),), step=9); face('Render', 'ext', ax, at, s, m - c, m + c, 30.6, 32., (), ((999, CREAM),), step=9)
         z = at - s * .25; p = [(m - c, 26.6, z), (m + c, 26.6, z), (m + c, 30.6, z), (m - c, 30.6, z)]; quad(G, p if ax == 0 else [(q3, y, a) for a, y, q3 in p], (0, 0, s) if ax == 0 else (s, 0, 0), (58, 84, 98))
-        for k in (-1, -.36, .36, 1):
+        for k in ((-1, -.36, .36, 1) if ax == 0 else (-.36, .36)):
             x = m + k * (c - .22); lo, hi = (x - .22, 26.6, min(at, at - s * .4)), (x + .22, 30.6, max(at, at - s * .4))
             S.box(lo if ax == 0 else lo[::-1], hi if ax == 0 else hi[::-1], FRAME, '-y+y')
     B = ME('Roof', 'roof'); r = 7.; y0, y1 = 31.6, 37.
     apex = V((cx, y1, cz)); cs = [V((cx + a * r, y0, cz + d * r)) for a, d in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     for i in range(4):
         a, d = cs[i], cs[(i + 1) % 4]; n = (d - a).cross(apex - a); n = n if n.y > 0 else -n
-        m0, m1 = a.lerp(apex, .5), d.lerp(apex, .5); quad(B, [a, d, m1, m0], n, (58, 116, 158)); quad(B, [m0, m1, apex], n, (64, 124, 166))
+        m0, m1 = a.lerp(apex, .5), d.lerp(apex, .5); quad(B, [a, d, m1, m0], n, (74, 138, 182)); quad(B, [m0, m1, apex], n, (82, 148, 192))
         quad(B, [a, d, d - UP * .35, a - UP * .35], (d + a) / 2 - V((cx, y0, cz)), (40, 84, 118))
         S.tag = 'ridge'; S.cyl(a + UP * .05, apex + UP * .05, .16, 4, (44, 92, 128), phase=.78)
     quad(ME('Concrete', 'soffit'), [c_ - UP * .35 for c_ in cs], -UP, CONC); S.cyl(apex, apex + UP * 1.6, .08, 4, DARK, '+')
@@ -255,7 +256,7 @@ def roof_things():
         for k in range(7):
             f0, f1 = k / 7, (k + 1) / 7; w0, w1 = 1 - .88 * f0, 1 - .88 * f1; S.cyl(b + UP * L * f0 + l * w0, b + UP * L * f1 + q * w1, .05, 3, (176, 178, 180))
     S.cyl(b + UP * L, b + UP * (L + 5), .07, 4, (176, 178, 180), '+')
-    for h in (3.2, 4.2): S.box((x - 1.1, 25.6 + L + h, z - .05), (x + 1.1, 25.6 + L + h + .1, z + .05), (176, 178, 180))
+    for h in (3.2, 4.2): S.box((x - 1.1, 25.6 + L + h, z - .1), (x + 1.1, 25.6 + L + h + .1, z + .1), (176, 178, 180))
     for t in (.5, 2.6, 4.7): S.cyl(b + UP * (L * .8), b + V((math.cos(t) * 6.5, 0, math.sin(t) * 6.5)), .035, 3, DARK)
     # air conditioners and rain pipes
     A = ME('Things', 'ac')
@@ -271,8 +272,8 @@ def front_wall():
     K, S, C = ME('Render', 'wall'), ME('Steel', 'rail'), ME('Concrete', 'coping')
     for a, b in ((-100., -89.), (-55., 60.), (88., 100.)):
         n = max(1, round((b - a) / 11.5))
-        K.box((a, 0, .35), (b, 1.2, 1.05), BLUE, '-y+y-x+x', spread(a, b, 9)[1:-1], 0); K.box((a, 1.2, .35), (b, 2.8, 1.05), CREAM, '-y+y-x+x', spread(a, b, 9)[1:-1], 0)
-        C.box((a, 2.8, .2), (b, 3.05, 1.2), CONCL, cuts=spread(a, b, 9)[1:-1], axis=0)
+        K.box((a + .1, 0, .35), (b - .1, 1.2, 1.05), BLUE, '-y+y-x+x', spread(a, b, 9)[1:-1], 0); K.box((a + .1, 1.2, .35), (b - .1, 2.8, 1.05), CREAM, '-y+y-x+x', spread(a, b, 9)[1:-1], 0)
+        C.box((a + .1, 2.8, .2), (b - .1, 3.05, 1.2), CONCL, cuts=spread(a, b, 9)[1:-1], axis=0)
         for i in range(n + 1):
             x = a + (b - a) * i / n; x = min(max(x, a + .8), b - .8)
             K.box((x - .8, 0, -.1), (x + .8, 1.2, 1.5), BLUE, '-y+y'); K.box((x - .8, 1.2, -.1), (x + .8, 5.6, 1.5), CREAM, '-y+y'); C.prism([(x - 1., 5.6), (x + 1., 5.6), (x, 6.3)], 2, -.3, 1.7, CONCL)
@@ -344,7 +345,7 @@ def ground():
         quad(L, q, UP, c)
     for c in BAYS:
         for s in (-1, 1): line(c + s * 5.6, 40, c + s * 5.6, 58)
-    for z in (6., 17., 28., 39.): line(24, z, 46, z)
+    for z in (6., 17., 28., 39.): line(24, z, 45.9, z)
     line(46.2, 5.8, 46.2, 39.2)
     for x in (-48., -22., 4., 30., 56.): line(x, -21.4, x, -9)
     for z in (4., 58.):

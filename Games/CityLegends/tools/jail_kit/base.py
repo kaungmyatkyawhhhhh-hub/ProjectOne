@@ -59,8 +59,13 @@ def face(name, tag, ax, at, side, a, b, y0, y1, holes=(), bands=((999, CREAM),),
     for y in ys:
         for x in spread(0, w, step):
             if not inh(x, y, .55): Q.append((x, y))
+    for y in [b for b, _ in bands] + list(lines):                         # points on the painted lines too, or a corner's shadow runs along them
+        if y0 < y < y1: Q += [(x, y - y0) for x in spread(0, w, step)[1:-1] if not inh(x, y - y0, .3)]
     for p, q, r, s in hs:
-        for g in (.6, 1.8): Q += [(x, y) for x in (p - g, (p + r) / 2, r + g) for y in (q - g, (q + s) / 2, s + g) if 0 < x < w and 0 < y < h and not inh(x, y, g - .02)]
+        for g in (.45, 1.3, 2.8):
+            nx = max(2, round((r - p) / 3)); ny = max(2, round((s - q) / 2.5))
+            ring = [(p - g + (r - p + 2 * g) * i / nx, y) for i in range(nx + 1) for y in (q - g, s + g)] + [(x, q - g + (s - q + 2 * g) * i / ny) for i in range(1, ny) for x in (p - g, r + g)]
+            Q += [(x, y) for x, y in ring if .2 < x < w - .2 and .2 < y < h - .2 and not inh(x, y, min(g, .45) - .02)]
     Q += [(f(x), y - y0) for x, y in pts]
     def col(x, y):
         if inh(x, y): return None
