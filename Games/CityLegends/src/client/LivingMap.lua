@@ -41,9 +41,9 @@ local Weather = require(script.Parent:WaitForChild("Weather"))
 
 -- mesh ids (tools/living/make_birds.py makes the files). "" = what needs it stays off, nothing stands in for it
 local MESH = {
-	crowBody = "",
-	crowWing = "",
-	leaf = "",
+	crowBody = "rbxassetid://106026577763200",
+	crowWing = "rbxassetid://137781829003250",
+	leaf = "rbxassetid://106744748433461",
 }
 -- the files' sizes in studs; their colours are baked into the corners, so the part stays white
 local SIZE = { crowBody = Vector3.new(0.228, 0.476, 1.2), crowWing = Vector3.new(1.128, 0.063, 0.489), leaf = Vector3.new(0.294, 0.087, 0.7) }
