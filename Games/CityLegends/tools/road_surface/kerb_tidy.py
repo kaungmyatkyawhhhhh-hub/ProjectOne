@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import road_clean
 from road_clean import normals, polys, surface, walls, outline, SET
-from road_rebuild import CELL, Sheet, close, grow
+from road_rebuild import CELL, LOST, Sheet, close, grow, union
 import road_drape
 
 SRC = os.path.abspath(os.path.join(HERE, '..', '..', 'build', 'road_clean', 'npz'))
@@ -38,6 +38,7 @@ def comps(G, y, gap):
 
 def one(cell):
     t0 = time.time()
+    LOST[:] = [0, 0]
     cx, cz = map(int, cell.split('x'))
     st = collections.Counter()
     z = np.load(os.path.join(SRC, cell + '.npz'))
@@ -79,7 +80,7 @@ def one(cell):
     def roadnear(g, h):
         j = rt.query(g, predicate='intersects')
         j = j[np.abs(ry[j] - h) < 2.0]
-        return shapely.union_all(rg[j]) if len(j) else shapely.Polygon()
+        return union(rg[j]) if len(j) else shapely.Polygon()
     keep, isles = [], collections.defaultdict(list)
     for it in items:
         q = it[2].representative_point()
@@ -103,7 +104,7 @@ def one(cell):
         ps = [x for x in its if x[0] == 'P']
         done = False
         if ks and ps:
-            o = shapely.union_all([x[2] for x in its])
+            o = union([x[2] for x in its])
             o = o.buffer(0.8).buffer(-0.8)
             o = o.buffer(-1.3).buffer(1.3, quad_segs=6)
             o = max(polys(o), key=lambda g: g.area) if polys(o) else None
@@ -132,7 +133,7 @@ def one(cell):
     pt = shapely.STRtree([x[2] for x in items])
     for x in P:
         j = [int(q) for q in pt.query(x[2], predicate='dwithin', distance=2.4) if abs(items[q][3] - x[3]) < 2.5]
-        a = shapely.union_all([items[q][2] for q in j])
+        a = union([items[q][2] for q in j])
         add = []
         for g in polys(shapely.make_valid(close(a, 1.2).difference(a))):
             if 0.05 < g.area < 60 and g.distance(x[2]) < 0.02:
@@ -144,7 +145,7 @@ def one(cell):
                     add.append(g)
         if add:
             st['wedges closed'] += len(add)
-            q = shapely.make_valid(close(shapely.union_all([x[2]] + [grow(g, 0.12) for g in add]), 0.02))
+            q = shapely.make_valid(close(union([x[2]] + [grow(g, 0.12) for g in add]), 0.02))
             q = [g for g in polys(q) if g.area > 0.5]
             if len(q) == 1:
                 x[2] = q[0]
@@ -152,13 +153,13 @@ def one(cell):
     for kind in ('K', 'P'):
         g = [x[2] for x in items if x[0] == kind]
         if g:
-            flat[kind] = shapely.union_all(g)
+            flat[kind] = union(g)
     if (k == 2).any():
-        flat['MG'] = shapely.union_all(shapely.buffer(G[k == 2], 0.05))
+        flat['MG'] = union(shapely.buffer(G[k == 2], 0.05))
     hide = {}
     ag = [flat[q] for q in ('P', 'MG') if q in flat]
     if ag:
-        g = shapely.union_all(ag)
+        g = union(ag)
         shapely.prepare(g)
         hide['K'] = lambda q, g=g: shapely.contains_xy(g, q[:, 0], q[:, 1])
     if 'K' in flat:
@@ -186,6 +187,7 @@ def one(cell):
     os.makedirs(d, exist_ok=True)
     np.savez(os.path.join(d, cell + '.npz'), **res)
     st['ms'] = int(1000 * (time.time() - t0))
+    st['library slips caught'], st['not repaired'] = LOST
     return cell, st
 
 

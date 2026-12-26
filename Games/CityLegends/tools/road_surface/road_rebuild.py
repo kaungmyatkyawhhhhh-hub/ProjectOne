@@ -94,6 +94,23 @@ def grow(g, d):
     return first
 
 
+def union(gs, grid_size=None):
+    """all joined. Never bigger than the parts together and never smaller than the biggest: the library broke that too (16x15: a block
+    between streets came back as road)."""
+    a = shapely.area(gs)
+    if not len(a):
+        return shapely.union_all(gs)
+    first = None
+    for grid in (grid_size, 0.0005, 0.001, 0.003, 0.01):
+        r = shapely.union_all(gs, grid_size=grid) if grid == grid_size else shapely.union_all(shapely.make_valid(shapely.set_precision(gs, grid)), grid_size=grid)
+        if a.max() - 1 <= r.area <= a.sum() + 1:
+            return r
+        LOST[0] += first is None
+        first = r if first is None else first
+    LOST[1] += 1
+    return first
+
+
 def close(g, d=CLOSE):
     return valid(grow(grow(g, d), -d))
 
@@ -265,21 +282,21 @@ def tidy(U, sight):
     for a, b in ((0, 2), (0, 1), (1, 2), (3, 2), (0, 3)):
         if a not in U or b not in U:
             continue
-        both = close(shapely.union_all([U[a], U[b]]))
+        both = close(union([U[a], U[b]]))
         for x, y in ((a, b), (b, a)):            # stray patches
             for p in polys(U[x]):
                 if p.area < 1800 and sight.contains(p):
                     n = p.buffer(1.0).intersection(U[y]).area
                     if n > 0.25 * p.length:
-                        U[x], U[y] = U[x].difference(p), shapely.union_all([U[y], p])
+                        U[x], U[y] = U[x].difference(p), union([U[y], p])
         A = []
         for p in polys(U[a]):
             q = valid(grow(grow(grow(p, -3.0), 6.0), -3.0)).intersection(both)
             A.append(q if q.area > 0.75 * p.area else p)
-        A = valid(shapely.union_all(A))
+        A = valid(union(A))
         back = [g for g in polys(valid(U[a].difference(A))) if g.buffer(0.1).intersection(U[b]).area < 0.025 * g.length]
         if back:                                 # a tooth with none of the other kind next to it stays what it was
-            A = valid(shapely.union_all([A] + back))
+            A = valid(union([A] + back))
         U[b] = close(shapely.difference(both, A))
         U[a] = close(A.intersection(both))
         for k in (a, b):
@@ -337,13 +354,13 @@ def rebuild(cell):
             continue
         S = Sheet(T[ii], G[ii], K[ii])
         U = {}
-        raw = {k: shapely.union_all(S.G[S.K == k]) for k in np.unique(S.K)}
+        raw = {k: union(S.G[S.K == k]) for k in np.unique(S.K)}
         for k in raw:
             U[k] = close(raw[k])
         if len(U) > 1:
             U = tidy(U, whole_in)
-        raw = shapely.union_all(list(raw.values()))
-        P = close(shapely.union_all(list(U.values())))
+        raw = union(list(raw.values()))
+        P = close(union(list(U.values())))
         if not P.is_empty:
             st['tilted'] = st.get('tilted', 0) + bx.straighten(S, P) * 9
         d = shapely.difference(P, raw)
@@ -365,10 +382,10 @@ def rebuild(cell):
         def empty(h, y):
             j = ot.query(h, predicate='intersects')
             j = j[np.abs(OY[j] - y) < 3.0]
-            return (shapely.union_all(OG[j]).intersection(h).area / h.area if len(j) else 0.0) < 0.25
+            return (union(OG[j]).intersection(h).area / h.area if len(j) else 0.0) < 0.25
         more = [g for g in polys(valid(shapely.difference(close(P, 0.6), P))) if g.area > 0.02 and touch(g)]
         more = [g for g in more if empty(g, ym(g)) and flat(g)]
-        P1 = shapely.union_all([P] + [grow(g, 0.05) for g in more]) if more else P
+        P1 = union([P] + [grow(g, 0.05) for g in more]) if more else P
         wedge = [g for g in polys(valid(shapely.difference(close(P1, 3.0), P1))) if 0.3 < g.area < 150 and touch(g)]   # an open V between two roads
         more += [g for g in wedge if empty(g, ym(g)) and flat(g)]
         j = np.unique(ot.query(P.buffer(0.5), predicate='intersects')) if not P.is_empty else []
@@ -376,10 +393,10 @@ def rebuild(cell):
             y = S.height(shapely.get_coordinates(shapely.centroid(OG[j])))
             j = j[np.abs(OY[j] - y) < 1.6]
         if len(j):
-            ob = close(shapely.union_all(OG[j]))
+            ob = close(union(OG[j]))
             Pb = P.buffer(0.25)
             shapely.prepare(Pb)
-            for p in polys(close(shapely.union_all([P, ob]), 0.1)):
+            for p in polys(close(union([P, ob]), 0.1)):
                 for r in p.interiors:
                     h = shapely.Polygon(r)
                     if 0.3 < h.area < FILL and touch(h) and shapely.boundary(h).intersection(Pb).length > 0.4 * h.length and empty(h, ym(h)) and flat(h):
@@ -389,7 +406,7 @@ def rebuild(cell):
                 y = ym(g)
                 j = pt.query(g, predicate='intersects')
                 j = j[np.abs(PY[j] - y) < 1.2]
-                if len(j) and shapely.union_all(PG[j]).intersection(g).area > 0.05 and empty(g, y) and flat(g):
+                if len(j) and union(PG[j]).intersection(g).area > 0.05 and empty(g, y) and flat(g):
                     more.append(g)
         more = [g for g in more if whole_in.contains(g)]
         if more:
@@ -397,7 +414,7 @@ def rebuild(cell):
                 q = g.centroid
                 if inner.contains(q) and g.area > 0.3:
                     st['holes'].append([round(q.x, 1), round(ym(g), 1), round(q.y, 1), round(g.area, 2)])
-            P = close(shapely.union_all([P] + [grow(g, 0.05) for g in more]))
+            P = close(union([P] + [grow(g, 0.05) for g in more]))
         out = []
         for p in polys(P):
             keep = []
@@ -416,7 +433,7 @@ def rebuild(cell):
                 if not fill:
                     keep.append(r)
             out.append(shapely.Polygon(p.exterior, keep))
-        P = valid(shapely.union_all(out))
+        P = valid(union(out))
         S.area = valid(grow(P, EXT)).intersection(frame)
         if S.area.is_empty:
             continue
@@ -426,9 +443,9 @@ def rebuild(cell):
         done = None
         for k in ks[:-1] if len(ks) > 1 else []:
             b = shapely.boundary(U[k])
-            b = b.difference(rim if done is None else shapely.union_all([rim, done.buffer(0.12)]))
+            b = b.difference(rim if done is None else union([rim, done.buffer(0.12)]))
             lines.append(b.intersection(inner))
-            done = U[k] if done is None else shapely.union_all([done, U[k]])
+            done = U[k] if done is None else union([done, U[k]])
         S.kinds = [k for k in ks]
         S.kg = [U[k] for k in ks]
         sheets.append(S)
@@ -444,7 +461,7 @@ def rebuild(cell):
     for (a, b), l in pairs.items():
         l = np.array(l)
         side = lab[l] == sheets[a].c
-        zone = shapely.intersection(*[close(shapely.union_all(G[np.unique(l[q])]), 0.02).buffer(0.7) for q in (side, ~side)])
+        zone = shapely.intersection(*[close(union(G[np.unique(l[q])]), 0.02).buffer(0.7) for q in (side, ~side)])
         cut = sheets[a].area.intersection(zone)
         r = valid(sheets[b].area.difference(cut)) if not cut.is_empty else sheets[b].area
         if not r.is_empty:
@@ -453,7 +470,7 @@ def rebuild(cell):
     # one net of lines, on a 0.01 grid
     lines.append(shapely.boundary(inner))
     flat = [g for l in lines if l is not None and not l.is_empty for g in shapely.get_parts(l) if g.length > 0]
-    net = shapely.union_all(flat, grid_size=0.01)
+    net = union(flat, grid_size=0.01)
     net = shapely.line_merge(net)
     areas = [S.area for S in sheets]
     for a in areas:
@@ -583,7 +600,7 @@ def rebuild(cell):
             m &= ~shapely.contains_xy(a, q[:, 0], q[:, 1])
         if m.any():
             g = shapely.polygons(JT[m][:, :, [0, 2]])
-            bank = close(shapely.union_all(g), 0.05).buffer(-0.2)
+            bank = close(union(g), 0.05).buffer(-0.2)
             if not bank.is_empty:
                 bank = bank.buffer(0.3)
                 shapely.prepare(bank)
@@ -646,7 +663,7 @@ def dpn(S):
     return keep
 
 
-def main(work, only=None, procs=8):
+def main(work, only=None, procs=int(os.environ.get('PROCS', 5))):
     for a, b in (('T', 'tb'), ('OT', 'ob')):
         if not os.path.exists(os.path.join(work, b + '.npy')):
             t = np.load(os.path.join(work, a + '.npy'), mmap_mode='r')
