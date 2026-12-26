@@ -1,4 +1,4 @@
-"""Which picture is better, old or new? Blind, in both orders (26 Dec 2026). For every game; the workflow around it: Brain/Skills/reference-loop/SKILL.md
+"""Which picture is better, old or new? Blind, in both orders (26 Dec 2026). For every game; the workflow around it: Brain/Skills/reach-the-reference/SKILL.md
 Why pairs: marks out of 10 drift from judge to judge, a choice between two pictures does not (GenArena: 0.86 against 0.36 agreement with people).
   python pair_judge.py make <out folder> <old.jpg> <new.jpg> [--ref real.jpg] [--zoom x,y,w,h ...]     (zoom: parts of the picture, 0 to 1)
       -> <out>/page_1.jpg and page_2.jpg (reference on top, A left, B right; page 2 has them the other way round) + the question.
