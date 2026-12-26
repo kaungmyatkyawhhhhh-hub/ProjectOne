@@ -149,6 +149,17 @@ light("Dock1", v(-272, 11.6, 22), { Color = WARM, Range = 32, Brightness = 1.3 }
 light("Dock2", v(-240, 11.6, 22), { Color = WARM, Range = 32, Brightness = 1.3 })
 light("DepotBoard", v(-256, 18, 13), { Color = COLD, Range = 22, Brightness = 1 })
 yard.Parent = map
+-- both yards' fronts run askew along the lane: the floor was drawn there but not solid, a car dropped through (27 Dec)
+for _, p in yard:GetDescendants() do
+	if p:IsA("BasePart") and p.Name == "Yard" and p.Size.X > 70 then
+		local taxi = p.Size.X > 75
+		local k = if taxi then 0.071 else 0.023
+		local e, back = p:Clone(), v(-k, 0, 1).Unit
+		e.Name, e.Size = "YardEdge", if taxi then v(76.4, 4, 8) else v(74, 4, 5)
+		e.CFrame = F * CFrame.fromMatrix((if taxi then v(-180, -1.9, -8.44) + back * 3.7 else v(-255, -1.9, -12.61) + back * 2.5), v(1, 0, k).Unit, Vector3.yAxis, back)
+		e.Parent = p.Parent
+	end
+end
 -- the grass under it goes a little lower: nothing grows through the floor
 for _, r in { { -292, -218, -8, 63 }, { -218, -142, -3, 37 } } do
 	workspace.Terrain:FillBlock(F * CFrame.new((r[1] + r[2]) / 2, 2, (r[3] + r[4]) / 2), v(r[2] - r[1], 6, r[4] - r[3]), M.Air)
