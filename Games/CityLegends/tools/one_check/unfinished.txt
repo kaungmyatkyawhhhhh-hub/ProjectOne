@@ -47,9 +47,4 @@
 2026-12-27 study client/HandGames
 2026-12-27 study client/BankClient
 2026-12-26 job-bases shared/CrimeData
-2026-12-27 rooms-near server/Main.server
-2026-12-27 rooms-near server/OnFoot
-2026-12-27 rooms-near server/Towers
-2026-12-27 rooms-near server/Houses
-2026-12-27 rooms-near server/RoomsNear
 2026-12-27 study client/Minimap

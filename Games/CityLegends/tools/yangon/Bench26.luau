@@ -19,6 +19,11 @@ F.ARM, F.BOLTS = 76098987230176, 134869969415960 -- (asset ids)
 F.ARM_X, F.ARM_MID, F.ARM_SIZE = { -3.45615, 3.46851 }, Vector3.new(0, 0, -0.1105), Vector3.new(0.1993, 4.9874, 3.2432)
 F.BOLT_MID, F.BOLT_SIZE = Vector3.new(-0.0742, 0.7202, -0.0913), Vector3.new(6.8135, 2.5714, 2.6857)
 local IRON, BOLT = "111111", "635f62"
+-- Roblox's upload turned both meshes half a turn (seen in the picture: the high posts stood in front)
+local TURN = CFrame.Angles(0, math.pi, 0)
+-- the same bench? By its box and its two pieces of wood: a saved copy keeps its pieces in any order
+local BOX = Vector3.new(7.2915, 4.9874, 3.4668)
+local WOOD = { Vector3.new(0.0045, -0.6901, -0.2901), Vector3.new(-0.03, 1.32, 1.25) }
 
 local function kit(): Instance
 	for _, s in { game.ServerStorage, game.ReplicatedStorage } do
@@ -89,15 +94,19 @@ function F.bench(armPack: Instance, boltPack: Instance): string
 	plain(arm, "Iron", IRON, Enum.Material.Metal, true)
 	plain(bolt, "Bolts", BOLT, Enum.Material.Plastic, false)
 	local list = F.all()
-	local home = kit().Bench
 	local n, out, skipped = 0, 0, 0
-	local kb = home:GetBoundingBox()
-	local at0 = kb:PointToObjectSpace((bits(home) :: any)[1].Position)
 	for i, m in list do
 		local old = bits(m) :: { BasePart }
 		local box, size = m:GetBoundingBox()
-		if (box:PointToObjectSpace(old[1].Position) - at0).Magnitude > 0.05 or not old[1].Anchored then
-			skipped += 1 -- (turned or scaled another way: stays as it is)
+		local wood = 0
+		for _, d in m:GetDescendants() do
+			if d:IsA("UnionOperation") then
+				local r = box:PointToObjectSpace(d.Position)
+				if (r - WOOD[1]).Magnitude < 0.06 or (r - WOOD[2]).Magnitude < 0.06 then wood += 1 end
+			end
+		end
+		if wood ~= 2 or (size - BOX).Magnitude > 0.05 or not old[1].Anchored then
+			skipped += 1 -- (another size or shape: stays as it is)
 			continue
 		end
 		for _, d in m:GetDescendants() do
@@ -118,7 +127,7 @@ function F.bench(armPack: Instance, boltPack: Instance): string
 		local function put(t: MeshPart, mid: Vector3, s: Vector3)
 			local c = t:Clone()
 			c.Size = s
-			c.CFrame = box * CFrame.new(mid)
+			c.CFrame = box * CFrame.new(mid) * TURN
 			c.Parent = m
 			table.insert(F.new, { c, m })
 		end
