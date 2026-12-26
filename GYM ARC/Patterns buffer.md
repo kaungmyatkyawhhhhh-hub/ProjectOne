@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | legends td | called an icon a winner after 3 judges, four times; each fell back to a tie | 3 judges filter, 10 decide, and the old one gets the same number the same day
 - 27 Dec | legends td | new lettering lost the story words (LVL 1, 1 HP!) and the pictures scored worse | list every word and arrow of the old picture first, change only how they look
 - 27 Dec | three-fixes | belt, dragon and star kept numbers measured on the old body: belt sank in, star hung 2.4 studs off | a new body = measure every worn thing again at sizes 0, 12, 25
 - 27 Dec | three-fixes | an offer's stand, page and card had no idea of its end | whatever sells for a time also needs its last minute tested
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 25 Dec | gui-modern | the offline drawing passed, the first Play showed an empty window | an offline pass covers the layout only; opening and closing needs a Play
 - 25 Dec | gui-modern | the "Chances" button stood above the price; their invisible finger areas overlapped, so a tap on Chances could buy | the drawing test measures finger areas, not pictures; a second button goes beside Buy, never above it
 - 25 Dec | gui-modern | the test copy of the Shop was older than the game (brown bag, missing module) and still passed | compare the copy's length with the live script before trusting an offline pass
-- 25 Dec | gui-modern | a flat crown icon was laid on the live character's head: it read as a sticker | flat icons go on words or corners; what a character wears is a real 3D item
