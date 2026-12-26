@@ -181,7 +181,7 @@ def strips(l, z0, z1, only=lambda s: True):
         if not only(s): continue
         if not REAL: post(S, 'bronze', s, .13, .05, .62, z0 + .05, z1 - .05, (1., 1.05)); post(N, 'cove', s, .17, .68, .84, z0 + .1, z1 - .1); continue
         a, b = z0 + .05, z1 - .05; w = .42 if 27 < s < 34 else .15; A, B, C_, D = P(s + w, .05), P(s + .15, .7), P(s - .15, .7), P(s - .15, .05)       # the fin carries the strip's light on its sides (on the curve one side slants), the core is thin
-        for p, q, u, v, k in ((A, B, 0, .66, 1.), (B, C_, .7, 1., 1.), (C_, D, .66, 0, .6 if s > S_P0 else 1.)): S.poly([(*p, a), (*q, a), (*q, b), (*p, b)], [T('fin', u, 0), T('fin', v, 0), T('fin', v, 1), T('fin', u, 1)], k)
+        for p, q, u, v, k in ((A, B, 0, .66, 1.), (B, C_, .7, 1., 1.), (C_, D, .66, 0, .5 if s > 34 else 1.)): S.poly([(*p, a), (*q, a), (*q, b), (*p, b)], [T('fin', u, 0), T('fin', v, 0), T('fin', v, 1), T('fin', u, 1)], k)
         post(N, 'cove', s, .1, .76, .86, z0 + .1, z1 - .1)
 only = (lambda s: True) if REAL else (lambda s: s > S_ARC + 2)
 for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, FZ['up0'] + .02, 33.58), (FLO, FZ['mid0'] + .02, FZ['mid1'] - .02)): strips(l, z0, z1, only)
