@@ -45,9 +45,23 @@ Why this one first: no new building, no new map, parked cars and cars exist, it 
 
 **Cheapest test first:** one street, two cars, no book, no new screens. The owner plays it for five minutes. Fun: finish it. Not fun: thrown away after one evening, not after a week.
 
+## The rule: fun with one player (owner, 26 Dec, later)
+"we have to make the game playable even with 1 player because if its like more than 1 player needed for the fun to start, its like a roleplay game". Every part of the game, checked against it by reading the code:
+
+| Part | Alone today | What it needs |
+|---|---|---|
+| First drive, passes, drifts, jumps, speed traps | works | nothing |
+| Delivery, taxi, tea | works, but no danger and no choice | after car jobs: a reason to hurry or to be careful |
+| Races | the clock is the only opponent | a rival car on the road |
+| ATM, bank, gems | no skill, no danger | timing presses, alarm, loot at risk |
+| **City Police** | **nobody to catch: drive to a point, stand still for 3 seconds** | a getaway car to chase (not a police car driven by the game: a robber's) |
+| **Goals** | **after level 5 the goal line said "Race against another player" for good; "Get away from the police" and two daily tasks also need others** | **fixed 26 Dec** (`server/Goals.lua`): they still pay when they happen, but are never the next goal or a daily task |
+| Duels, race pots | need a second player | fine, they are extras |
+
 ## After that, in this order
 1. The same timing presses and alarm in the ATMs, the bank and the gems, instead of holding a button.
 2. Loot at risk: a hit makes money fly out of the bag.
-3. One thing for the whole server every 10 minutes: a cash truck that everybody sees on the map.
+3. City Police alone: a stolen car runs through the traffic, stay close to catch it (same catch meter as with a real robber).
+4. A cash truck every 10 minutes that everybody sees on the map. It must be fun for one player too.
 
 Related: [[2026-12-24 Yangon cops and robbers - release plan]] · [[2026-12-24 Reference study - PICKPOCKET Maybach clip]] · [[2026-12-25 First minute - playable tutorial]]
