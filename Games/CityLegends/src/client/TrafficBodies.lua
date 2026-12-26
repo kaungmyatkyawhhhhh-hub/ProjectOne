@@ -379,6 +379,16 @@ function TrafficBodies.build(rng: Random, counts: { [string]: number }?, main: b
 	return buildFrom(all, rng)
 end
 
+-- (26 Dec 2026) one model by its name (the cash truck: client/TruckClient)
+function TrafficBodies.buildNamed(name: string, rng: Random): Model?
+	for _, m in templates() do
+		if m.Name == name then
+			return buildFrom({}, rng, m)
+		end
+	end
+	return nil
+end
+
 -- (2026-11-14, YangonStreetLife's parked cars) a car of one type letter (Config.Traffic.ModelLengths: A hatch,
 -- B people carrier, C small van, D minibus, E saloon, F pickup); any type when the place has none of that one
 function TrafficBodies.buildType(kind: string, rng: Random): Model?

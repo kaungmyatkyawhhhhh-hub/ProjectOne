@@ -591,6 +591,34 @@ function Traffic.playerCars(): { Obstacle }
 	return playerCarCache
 end
 
+-- (26 Dec 2026) the cash truck drives by the clock and can't brake: it counts as an obstacle, and a traffic car in its way
+-- goes somewhere else (the truck hides it from whoever chases it)
+local truckPos: Vector3?, truckFwd = nil, Vector3.zAxis
+local function refreshTruck()
+	local f = workspace:FindFirstChild("CashTruck")
+	local model = f and f:FindFirstChild("CashTruck")
+	local root = if model and model:IsA("Model") then model.PrimaryPart else nil
+	truckPos = nil
+	if model and root then
+		truckPos, truckFwd = root.Position, root.CFrame.LookVector
+		table.insert(playerCarCache, {
+			pos = root.Position,
+			fwd = truckFwd,
+			speed = (model:GetAttribute("LiveSpeed") :: number?) or 0,
+			halfLen = ((model:GetAttribute("Length") :: number?) or 14.5) / 2,
+			width = (model:GetAttribute("Width") :: number?) or 6,
+		})
+	end
+end
+local function inTruckWay(npc: Npc): boolean
+	if not truckPos then
+		return false
+	end
+	local d = npc.pos - truckPos
+	local along = d:Dot(truckFwd)
+	return along > -4 and along < 75 and math.abs(d.Y) < 14 and (Vector3.new(d.X, 0, d.Z) - Vector3.new(truckFwd.X, 0, truckFwd.Z) * along).Magnitude < 5.5
+end
+
 local function refreshPlayerCars()
 	table.clear(playerCarCache)
 	-- (and the chauffeur service's cars: traffic yields to them too)
@@ -643,6 +671,7 @@ local function refreshPlayerCars()
 			end
 		end
 	end
+	refreshTruck()
 end
 
 -- (owner, 2026-11-21: "add a function to disable traffic") Settings > Traffic OFF sets player attribute TrafficOff:
@@ -2372,7 +2401,7 @@ function Traffic.update(dt: number)
 
 	-- recycle far cars to just out of sight around the focus point
 	recycleTimer += dt
-	if recycleTimer > 0.5 and focusGetter then
+	if recycleTimer > (if truckPos then 0.2 else 0.5) and focusGetter then
 		recycleTimer = 0
 		if folder then
 			folder:SetAttribute("Holds", holds)
@@ -2417,7 +2446,7 @@ function Traffic.update(dt: number)
 						end
 						moved += 1
 					end
-				elseif away > limit or (offRoute and away > T.StreetRecycle) or npc.deadEnd or crowded
+				elseif away > limit or (offRoute and away > T.StreetRecycle) or npc.deadEnd or crowded or inTruckWay(npc)
 					or (npc.held > 12 and ((npc :: any).camDist or 0) > 150) then -- (held 12 s by the no-overlap check: a knot, untied out of view)
 					local seg, s = findSpot(flatFocus, T.RespawnMin, T.RespawnMax, npc, true, npc.highway)
 					if seg then
