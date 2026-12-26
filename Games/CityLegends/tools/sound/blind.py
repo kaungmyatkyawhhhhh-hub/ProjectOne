@@ -6,7 +6,7 @@
                                                           swap_1.wav ..: the same pairs the other way round; ask.txt; key.json (do not show the judge)
   python tools/sound/blind.py read <out folder> <answers.txt> <answers of the swapped ones.txt>   lines "3 A" -> who wins
 A sound only wins if it wins both ways round. Volumes and pitches are the callers' own.
-The judge (Gemini, tested 27 Dec 2026 with six known pairs): pairs found by their time in one long file = 3 of 6 right, ten files at
+The judge: ChatGPT (5 of 6 known pairs right, hears identical ones), second Gemini (4 of 6), tested 27 Dec 2026. Gemini: pairs found by their time in one long file = 3 of 6 right, ten files at
 once = it mixed them up, a VOICE that says "Pair 1. Sound A." = every clear pair right. It hears what a sound is, not a bad recording
 and not that two are the same: so both orders, and quality is measured here (treble, clipping), not asked."""
 import json, os, random, re, subprocess, sys, wave
