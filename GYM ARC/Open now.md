@@ -14,6 +14,7 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 16:20 PC clo
 0. **Speed on cheap phones** (gym-arc-speed, has Studio): steady 30, a SPEED TEST button for the owner's phone. Before ads, the first minute at 50, and more looks.
 0b. **Three fixes in the same next version** (gym-arc-three-fixes, waits for Studio): take skins off in Items, no skating indoors (Config.Town still used the map from before 15 Dec), the North Star stand's body on the new V19 meshes.
 0c. **"everything in game looks so childish now"** (owner, 26 Dec): gym-arc-older-look draws one sheet, now + A, B, C. Built only after speed and only after the owner's pick.
+0d. **"im getting overstimulated by these and getting annoyed"** (owner, 26 Dec, 14 live pictures): CALM is rule one for the new look (one main thing per window, one accent colour, no repeated icons). Bugs to gym-arc-three-fixes: broken NPC legs, NPCs inside each other, own body missing in Physique, empty pictures in Bag, rank numbers that contradict, red outline on the player. No new features until this is done.
 1. First look at the live game (errors, funnel).
 2. Better first view in the first minute: the child is small and upside down, so the smile looks like a frown, and the plates are the biggest thing. Then Ned's laugh and his defeat (plates and the card hide him). One picture for the owner first. Before the $1000 ads.
 3. Ads: $150 test, $50 a day, with new pictures on the page if the owner has said yes to some by then. Without ads too few new players come for a quick 50/50 answer.
