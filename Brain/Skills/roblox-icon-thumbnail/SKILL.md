@@ -5,6 +5,8 @@ description: "Use when making or judging a Roblox game icon, thumbnail or logo: 
 
 # Roblox icon, thumbnail and logo
 
+**Loop to use (owner, 27 Dec 2026):** skill `reach-the-reference`: a reference card first, three rough ideas, a blind checker, a written row for every miss, 3 rounds at most, the owner picks. Its attention check shows what the eye sees first.
+
 Read first (vault): `Roblox Playbook\Research notes\2026-11-05 PLAYBOOK - Roblox icon, thumbnail and logo recipe.md` (the full recipe + one-try prompt templates) and its three research notes (what the owner clicks, GFX logo style, 12 top games' thumbnails). Add every new lesson to the recipe note.
 
 ## What the owner clicks (his rules)
