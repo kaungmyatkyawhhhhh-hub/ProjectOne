@@ -98,7 +98,7 @@ p = person(2)
 p:SetAttribute("Cash2x", true)
 open(p, 2, 1)
 check("honest", "a miss: one star, police players told once", called == 1 and wanted[p] == 1)
-for _ = 1, 3 do J.hit(p) J.hit(p) R.run(1) end
+for _ = 1, 3 do J.hit(p) J.hit(p) R.run(D.HitGap + 0.2) end
 for _ = 1, 4 do J.pass(p) end
 R.run(30)
 toGarage(p)
@@ -108,7 +108,7 @@ wanted[p] = 0 p:SetAttribute("Wanted", 0)
 -- honest: a wreck still pays its floor
 p = person(3)
 open(p, 1)
-for _ = 1, 30 do J.hit(p) R.run(1) end
+for _ = 1, 30 do J.hit(p) R.run(D.HitGap + 0.2) end
 toGarage(p)
 check("honest", "30 hits: the floor", PD.get(p).Cash == math.floor(D.Kinds[1].pay * D.Floor), money(PD.get(p).Cash))
 
