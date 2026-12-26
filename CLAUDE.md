@@ -24,6 +24,7 @@ This is my Obsidian vault. It is **public** on GitHub (branch `master`): no keys
 - **Videos I sent for every game** (`Roblox Playbook/Research notes/`), read the one that fits: 3D model = `2026-12-22 Watch study - lihfolk Opus 5.6 3D modeling guide.md`; icon or thumbnail = `2026-12-23 Watch study - nebula.blx Opus 5.6 thumbnails (home page test).md`; cutscene or big effect = `2026-12-22 Watch study - How people use Opus 5.6 for Roblox (4 TikToks).md`.
 - `GYM ARC/Art/Bought packs/README.md` (for every game): use a bought pack before making your own.
 - **One small finished piece first** (look, movement, sound, phone size), my yes, then the rest of the set. Never a whole set before my yes. Why, and the whole workflow: `Roblox Playbook/2026-12-27 Best workflow, sound included.md`.
+- Must it be as good as a reference and one try isn't enough? Skill `reach-the-reference` (`Brain/Skills/`): one piece, one reference, written feedback after every miss, my word decides. Works for shops and pictures too.
 - Cheapest test first: before a day of work, ask what quick test answers the question.
 - How we work (every game): the section with that name in `GYM ARC/CLAUDE.md`.
 

@@ -48,6 +48,13 @@ Make again: `art/store/run.sh "icon_boss t_gpt_silbon" full`, then Gemini (recip
 
 **LIVE 25 to 26 Dec 2026 (the icon and two thumbnails were replaced on 26 Dec, see the next section).** Icon, the 3 thumbnails on the Detail page (LVL 1 -> MAX first) and the same 3 active on Home (personalization on) all passed Roblox's review within minutes. The description was already live. Wait 7 days before changing the Home set; under 1,000 daily players its numbers mean little. The public page says "Maturity: Content May Vary, Ages 16+". Match (130359859365412) was published later that evening (version 6). Genre is not chosen yet (can only be changed every 3 months).
 
+## Lettering, 27 Dec 2026: old font rejected, the owner picks a new look (NOT uploaded)
+Owner: "The texts and fonts are kinda throwing the thumbnail and icons off, because its the font and the exact one that every claude uses". Stamped LuckiestGuy words are out for thumbnails and the icon. None of the 11 rival games on our captured home page uses a slogan.
+Looks on the Chupacabra picture (`art/store/final/look/`, all on `sheet.jpg`): **A** no words, **B** 5% as solid gold pieces flying out of the chest, **C** LEGENDARY in bone letters cut like his claws. Icon: Kappa hit by the sandal, no words.
+Average place out of 12, 10 fresh strong judges each (1 = tapped first): old font 6.0, C 6.2, A 6.6, B 6.9; icon live 6.2, new 6.5, our plain 3D render without words 10.8 (again 10.5). The three new looks and the old font are too close to call, so dropping the font costs nothing we can measure.
+Known faults: 5% alone reads as a sale or free money (B); on the new icon some judges took the sandal for a cannon, so it needs one more fix if picked.
+Proposal: C for this thumbnail, the new icon after the sandal fix. Every other creature gets its own lettering or none. The live pictures stay until the Home test ends on 2 January.
+
 ## Three new ideas drawn by ChatGPT, 27 Dec 2026: NOT uploaded, the owner picks
 Files in `art/store/final/gpt/`: `legendary5.jpg`, `team.jpg` (BOSS to MINE), `wave.jpg` (FINAL WAVE), one page for the owner: `sheet.jpg`. Prompts: `art/store/gpt/prompts 27 Dec.md`.
 Same page and judges as below, average place of 12, 1 is best, 12 judges each. Only compare inside one round.
