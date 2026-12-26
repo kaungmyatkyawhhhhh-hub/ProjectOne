@@ -13,6 +13,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local RobClient = require(script.Parent:WaitForChild("RobClient"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -52,6 +53,25 @@ function BankClient.init()
 	local loot = Pack.text("", 15, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 2), Size = UDim2.new(1, -56, 0, 18), ZIndex = 2, Parent = card })
 	local hint = Pack.text("", 10.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 18), Size = UDim2.new(1, -46, 0, 14), ZIndex = 2, Parent = card })
 
+	-- (26 Dec) the clock: until the shutter is down, then until the bag loses value (green, red at the end; it flashes while
+	-- the bag runs empty)
+	local clock = Pack.text("", 21, 4, { Name = "Clock", TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 70, 0.92, 0), Visible = false, ZIndex = 2, Parent = card })
+	local shutters: { [string]: Vector3 } = {}
+	for _, p in require(Shared:WaitForChild("CrimeData")).Places :: { any } do
+		shutters[p.id] = p.pos
+	end
+	local function timeLeft(here: Vector3): (number?, boolean) -- (seconds, the shutter's?)
+		local now = workspace:GetServerTimeNow()
+		for id, pos in shutters do
+			local ends = workspace:GetAttribute("Shutter_" .. id)
+			if type(ends) == "number" and Vector3.new(pos.X - here.X, 0, pos.Z - here.Z).Magnitude < 130 then
+				return ends - now, true
+			end
+		end
+		local melt = player:GetAttribute("LootMelt")
+		return if type(melt) == "number" then melt - now else nil, false
+	end
+
 	-- closeable (owner, 2026-10-23): hidden until the next haul; the arrow still points the way
 	local hidden = false
 	local close = Pack.new("TextButton", { Name = "Close", BackgroundTransparency = 1, Text = "", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -2, 0, 2), Size = UDim2.fromOffset(34, 34), ZIndex = 4, Parent = card })
@@ -69,25 +89,24 @@ function BankClient.init()
 	local midY, reach = if UI.isTouch then 0.56 else 0.52, if UI.isTouch then 0.13 else 0.2 -- (24 Dec: under the loot card, not across its words)
 
 	-- (owner, 2026-11-21) the drop-off's ring, beam and DROP-OFF text show only while you carry loot
-	local marker: Model? = nil
-	local markerShown: boolean? = nil
-	local markerN = 0
-	local function showMarker(on: boolean)
-		if not (marker and marker.Parent) then
+	local markers: { [string]: { model: Instance?, shown: boolean?, n: number } } = { Dropoff = { n = 0 }, Dropoff2 = { n = 0 } }
+	local function showMarker(name: string, on: boolean)
+		local mk = markers[name]
+		if not (mk.model and mk.model.Parent) then
 			local city = workspace:FindFirstChild("City")
-			marker = (city and city:FindFirstChild("Dropoff") or workspace:FindFirstChild("Dropoff")) :: Model?
-			markerShown = nil
-			if not marker then
+			mk.model = city and city:FindFirstChild(name) or workspace:FindFirstChild(name)
+			mk.shown = nil
+			if not mk.model then
 				return
 			end
 		end
 		-- (parts streamed back in come back visible: the child count tells)
-		local n = #(marker :: Model):GetChildren()
-		if on == markerShown and n == markerN then
+		local n = #(mk.model :: Instance):GetChildren()
+		if on == mk.shown and n == mk.n then
 			return
 		end
-		markerShown, markerN = on, n
-		for _, d in (marker :: Model):GetDescendants() do
+		mk.shown, mk.n = on, n
+		for _, d in (mk.model :: Instance):GetDescendants() do
 			if d:IsA("BillboardGui") then
 				d.Enabled = on
 			elseif d:IsA("BasePart") and (d.Name == "Marker" or d.Name == "Beam") then
@@ -96,10 +115,35 @@ function BankClient.init()
 		end
 	end
 
+	-- (26 Dec) two of them: the nearer one, and it stays that one until the other is a good deal nearer
+	local function nearest(here: Vector3): Vector3?
+		local best, bestD = nil, math.huge
+		for name in markers do
+			local p = workspace:GetAttribute(name)
+			if typeof(p) == "Vector3" then
+				local d = Vector3.new(p.X - here.X, 0, p.Z - here.Z).Magnitude * (if p == UI.dropAt then 0.8 else 1)
+				if d < bestD then
+					best, bestD = p, d
+				end
+			end
+		end
+		return best
+	end
+
+	local lastAmount = 0
 	RunService.RenderStepped:Connect(function()
 		local amount = (player:GetAttribute("Loot") :: number?) or 0
-		local drop = workspace:GetAttribute("Dropoff") :: Vector3?
-		showMarker(amount > 0)
+		local here = camera.CFrame.Position
+		local drop = if amount > 0 then nearest(here) else nil
+		UI.dropAt = drop -- (the map's green $: client/Minimap)
+		for name in markers do
+			showMarker(name, drop ~= nil and workspace:GetAttribute(name) == drop)
+		end
+		if amount < lastAmount and amount > 0 then
+			loot.TextColor3 = Pack.RED
+			UI.kit.tween(loot, 0.8, { TextColor3 = Pack.MONEY })
+		end
+		lastAmount = amount
 		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil -- (24 Dec: never over an open window)
 		if amount <= 0 or not drop then
 			card.Visible = false
@@ -109,9 +153,16 @@ function BankClient.init()
 		end
 		card.Visible = not hidden
 		loot.Text = "LOOT  " .. formatCash(amount)
-		local here = camera.CFrame.Position
+		local left, shutter = timeLeft(here)
+		clock.Visible = left ~= nil
+		if left then
+			local s = math.max(0, math.ceil(left))
+			clock.Text = string.format("%d:%02d", s // 60, s % 60)
+			clock.TextColor3 = if left > 15 then Pack.MONEY else Pack.RED
+			clock.TextTransparency = if left <= 0 and os.clock() % 0.8 > 0.5 then 0.7 else 0
+		end
 		local dist = Vector3.new(drop.X - here.X, 0, drop.Z - here.Z).Magnitude
-		hint.Text = (if player:GetAttribute("CopNear") then "Lose the cops, then " else "") .. "drop-off " .. UI.distText(dist)
+		hint.Text = if shutter then "Out before the shutter is down" else (if player:GetAttribute("CopNear") then "Lose the cops, then " else "") .. "drop-off " .. UI.distText(dist)
 		-- the arrow: towards the drop-off, around the middle of the screen
 		local look = camera.CFrame.LookVector
 		local flatLook = Vector3.new(look.X, 0, look.Z).Unit
@@ -136,7 +187,11 @@ function BankClient.init()
 		elseif info.kind == "losecops" then
 			UI.toast("Lose the cops first!", Theme.Warning)
 		elseif info.kind == "paid" then
-			UI.popup("HEIST COMPLETE", tonumber(info.amount) or 0, Theme.Money)
+			if type(info.lines) == "table" then
+				RobClient.paid(tonumber(info.amount) or 0, info.lines)
+			else
+				UI.popup("HEIST COMPLETE", tonumber(info.amount) or 0, Theme.Money)
+			end
 			Audio.cutUp(5, "HEIST")
 		elseif info.kind == "lost" then
 			-- (24 Dec) after the BUSTED banner (client/Police.lua), not on top of it

@@ -694,6 +694,15 @@ end)
 startStep("CarJobs", function()
 	require(script.Parent:WaitForChild("CarJobsClient")).init() -- (26 Dec) the car jobs' message, parked cars, lock and pay card
 end)
+startStep("Rob", function()
+	require(script.Parent:WaitForChild("RobClient")).init() -- (26 Dec) every robbery's lock, losses and pay card
+end)
+startStep("Guns", function()
+	require(script.Parent:WaitForChild("GunsClient")).init() -- (26 Dec) the two guns
+end)
+startStep("Truck", function()
+	require(script.Parent:WaitForChild("TruckClient")).init() -- (26 Dec) the cash truck and its bags
+end)
 startStep("Bank", BankClient.init)
 startStep("Activities", Activities.init)
 startStep("Pedestrians", function()

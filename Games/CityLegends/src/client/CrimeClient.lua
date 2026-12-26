@@ -19,6 +19,7 @@ local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local StreetLife = require(script.Parent:WaitForChild("YangonStreetLife"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -160,8 +161,13 @@ local function onEvent(info: any)
 		Audio.ui("Error")
 		UI.toast("The guard saw you: start again", Theme.Danger)
 	elseif info.kind == "atm" then
-		UI.popup("ATM CASH", tonumber(info.amount) or 0, Theme.Money)
+		UI.popup(if info.quiet then "NO ALARM" else "ATM CASH", tonumber(info.amount) or 0, Theme.Money)
 		Audio.cutUp(2, "CASH")
+	elseif info.kind == "alarm" then
+		-- (26 Dec) an ATM's alarm: the people near it run
+		if typeof(info.pos) == "Vector3" and (workspace.CurrentCamera.CFrame.Position - info.pos).Magnitude < 300 then
+			pcall(StreetLife.scare, info.pos, 90, Vector3.xAxis)
+		end
 	elseif info.kind == "robbery" then
 		UI.toast("ROBBERY: " .. tostring(info.name), Theme.Danger)
 		Audio.play("CameraFlash", 0.4)

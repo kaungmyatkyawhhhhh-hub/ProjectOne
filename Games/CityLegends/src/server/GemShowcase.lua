@@ -617,6 +617,7 @@ end
 local function setWhole(c: Case)
 	c.state = "whole"
 	c.glass:SetAttribute("Shot", nil)
+	c.glass:SetAttribute("GunTarget", "case") -- (the player's game aims at it: client/GunsClient)
 	c.glass.Transparency = if c.showpiece then 0.75 else 0.82
 	c.glass.CanCollide = true
 	c.contents.Parent = c.model
@@ -679,6 +680,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 		closes()
 		c.state = "smashed"
 		c.smashedAt = os.clock()
+		c.glass:SetAttribute("GunTarget", nil)
 		c.glass.Transparency = 1
 		c.glass.CanCollide = false
 		c.smash.Enabled = false
@@ -694,6 +696,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 		end
 		c.state = "empty"
 		c.smashedAt = os.clock()
+		c.glass:SetAttribute("GunTarget", nil)
 		c.smash.Enabled, c.grab.Enabled = false, false
 		c.contents.Parent = nil
 		local amount = if c.showpiece then S.ShowpieceLoot else math.random(S.CaseMin, S.CaseMax)
@@ -745,7 +748,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 				return math.max(0, RD.CaseShots - shot), RD.CaseShots
 			end,
 		})
-		c.glass:SetAttribute("GunTarget", "case")
+		c.glass:SetAttribute("GunTarget", if whole() then "case" else nil)
 		c.glass:AddTag("GunTarget")
 		if locks then
 			c.smash.HoldDuration = 0

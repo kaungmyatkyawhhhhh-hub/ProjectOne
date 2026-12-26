@@ -41,6 +41,7 @@ UI.isTouch = (UserInputService.TouchEnabled and not UserInputService.KeyboardEna
 	or (RunService:IsStudio() and workspace:GetAttribute("PreviewPhone") == true)
 
 -- Callbacks assigned by Main
+UI.dropAt = nil :: Vector3? -- (26 Dec) the drop-off your bag goes to, the nearer of the two (client/BankClient sets it)
 UI.onGarageButton = nil :: (() -> ())?
 UI.onCameraButton = nil :: (() -> ())?
 UI.onUnitsChanged = nil :: ((string) -> ())? -- Settings: "mph" | "kmh"

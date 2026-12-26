@@ -609,6 +609,7 @@ Minimap.onOpen = nil :: (() -> ())?
 Minimap.liveEvents = function(): { { pos: Vector3, glyph: string, color: Color3 } }
 	return {}
 end
+Minimap.truckAt = nil :: (() -> Vector3?)? -- (26 Dec) where the cash truck is, nil = it isn't on the road
 function Minimap.getWaypoint(): Vector3?
 	return waypoint
 end
@@ -723,6 +724,10 @@ function Minimap.start()
 	end
 	-- (24 Dec) what can be robbed: green when open, grey while closed (attribute Rob_<id>: server/Crime.lua). The bank
 	-- and the gems have their own marks above
+	local crateAt = workspace:GetAttribute("GunCrate")
+	if typeof(crateAt) == "Vector3" then
+		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 170, 90), 13, 21, "parcel"), pos = crateAt, edge = false })
+	end
 	local okCrime, CrimeData = pcall(function()
 		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrimeData")) :: any
 	end)
@@ -773,6 +778,11 @@ function Minimap.start()
 		local list = {}
 		if workspace:GetAttribute("LiveBank") == true and landmarkPos.bank then
 			table.insert(list, { pos = landmarkPos.bank, glyph = "$", color = Color3.fromRGB(80, 255, 140) })
+		end
+		-- (26 Dec) the cash truck, for everybody (client/TruckClient)
+		local truck = Minimap.truckAt and Minimap.truckAt()
+		if truck then
+			table.insert(list, { pos = truck, glyph = "$", color = Color3.fromRGB(80, 255, 140) })
 		end
 		-- (2026-11-17) GG Gaming Fest is on: YCC pulses
 		if workspace:GetAttribute("GGFestLive") == true and landmarkPos.ggfest then
@@ -1118,8 +1128,7 @@ function Minimap.start()
 			end
 		end
 		-- the bank drop-off while you carry loot
-		local loot = player:GetAttribute("Loot")
-		local drop = if type(loot) == "number" and loot > 0 then workspace:GetAttribute("Dropoff") else nil
+		local drop = UI.dropAt -- (26 Dec: the nearer of the two, client/BankClient)
 		if typeof(drop) == "Vector3" then
 			place(dropBlip, drop, true)
 		else
