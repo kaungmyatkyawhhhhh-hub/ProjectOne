@@ -71,8 +71,8 @@ local anyMt = { __index = function(_, k) if k == "Magnitude" or k == "X" or k ==
 any = setmetatable({}, anyMt)
 R.any = any
 CFrame = setmetatable({ identity = any }, { __index = function() return function() return any end end })
-RaycastParams = { new = function() return {} end }
-OverlapParams = { new = function() return {} end }
+RaycastParams = { new = function() return { FilterDescendantsInstances = {} } end } -- (as in Roblox: an empty list, not nil)
+OverlapParams = { new = function() return { FilterDescendantsInstances = {} } end }
 Region3, Ray, PhysicalProperties, NumberPose = { new = function() return any end }, { new = function() return any end }, { new = function() return any end }, nil
 Enum = setmetatable({}, { __index = function(t, k)
 	local e = setmetatable({}, { __index = function(e2, n)

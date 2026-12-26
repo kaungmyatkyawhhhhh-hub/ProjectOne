@@ -33,19 +33,6 @@ return {
 	end,
 	PursuitZeroToSixty = 3.8,
 
-	Lockup = {
-		At = CFrame.new(34600, -150, 27660), -- the floor's middle, under Kabar Aye Pagoda Road by Myanmar Plaza
-		Leash = 70, -- farther from At than this: put back
-		Seconds = 60,
-		BailFrac = 0.1, -- of the cash you have (it replaced the automatic fine)
-		Picks = 3, -- times the back door's lock is picked
-		PickSeconds = 2,
-		BreakoutStars = 2,
-		Green = { 5, 8 }, -- s the lamp stays green (picking is safe)...
-		Warn = 1.2, -- ...then blinks...
-		Red = 2.5, -- ...then red: picking now starts over
-	},
-
 	-- street ATMs: on the pavement of real roads by real places (Studio survey, 24 Dec); face = toward the road
 	Atm = {
 		Hold = 5,

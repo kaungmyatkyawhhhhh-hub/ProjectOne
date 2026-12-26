@@ -46,3 +46,4 @@
 2026-12-27 study client/GunsClient
 2026-12-27 study client/HandGames
 2026-12-27 study client/BankClient
+2026-12-26 job-bases shared/CrimeData
