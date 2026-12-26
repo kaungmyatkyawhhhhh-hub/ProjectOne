@@ -22,6 +22,7 @@ Studio is the slowest part of our work: come with everything ready, do it in one
 - Before any Studio action: `vault.sh line "GYM ARC/Founder lock.md" "Holder: <session> | Since: <UTC> | Heartbeat: <UTC> | Status: WORKING | Doing: <one line>"`. Then `show` it: if another session's WORKING line is on top, that session holds the lock. **Only the top line counts.**
 - Held by another session and under 90 minutes old: don't touch Studio, do offline work.
 - Prepare offline first (code, tests on copies, what to check). Then patch everything, one Play for all checks, save, `Status: DONE`. Never hold the lock while you wait.
+- Few, big calls: one script does many things (12 sessions waited 15 hours on 2,576 calls in 36 hours).
 - Leave Studio in Edit, saved, without Test* attributes. Never stop another session's or the owner's Play. Only the owner publishes.
 
 ## Studio and PC (owner)
@@ -37,7 +38,8 @@ Studio is the slowest part of our work: come with everything ready, do it in one
 5. **Verifier is not the author.** The author runs the one-button check (`GymArcCheck`, SHORT, 3 calls, skill `verify-gymarc`) before handing over; the checker runs it once more, and FULL before a publish. The Doctor or another session checks your fix. Show screenshots or Doctor output and the version number.
 6. **Lessons as principles,** one level above the incident.
 7. **Receipt** at the end of every report: `Goal | Check (failed before, passes now) | Verified by (not the author) | Buffer | 3D gate`.
-8. **3D shapes,** effects included: the vault's 3D skill and `Roblox Playbook/Tools/model_gate.py`.
+8. **Sound is part of done** (owner, 27 Dec: "sound is a crucial part of games"): rules in the vault's `CLAUDE.md`; list in `Shared.Config.Sounds`, played through `Shared.Audio`; check with `Roblox Playbook/Tools/SoundCheck.luau`.
+9. **3D shapes,** effects included: the vault's 3D skill and `Roblox Playbook/Tools/model_gate.py`.
 
 ## Map changes
 Read `Roblox Playbook/Map placement rules (every game).md` first: layout table, place by code, MapAudit until clean, screenshots from the player's eyes. Boards and signs only with BoardPlacer.

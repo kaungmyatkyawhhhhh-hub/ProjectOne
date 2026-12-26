@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-27: roblox-game-sounds: sound is part of every feature's "done"; real recordings only now stands at the top (installed plugin copy: re-upload).
 - 2026-12-26 (night): roblox-3d-model-from-sheet: test arms straight up before any body upload (installed plugin copy: re-upload).
 - 2026-12-26 (late): roblox-3d-model-from-sheet: upper traps stay small, jaw and neck clear at the largest size (installed plugin copy: re-upload).
 - 2026-12-26 (evening): roblox-3d-model-from-sheet: restore from the exact old files, one sheet per part with every muscle's push, fold and broken-point checks, test muscles in poses (installed plugin copy: re-upload).

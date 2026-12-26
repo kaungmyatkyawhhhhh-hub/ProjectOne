@@ -7,7 +7,9 @@ description: "Use when a Roblox game needs sound effects for actions, animations
 
 Read first (vault): `Brain\Knowledge\K06 Art, UI, VFX, sound and lighting.md`, `Roblox Playbook\Research notes\Playbook notes - Sound and music.md`, `Roblox Playbook\Lessons - Galaxy to +1 SHRINK (feel - sound, VFX, screen FX, lighting).md` (SOUND), and the game's art style guide (its sound lines, e.g. MEGA BITE: chunky bites, a funny gulp, a "ding" for every bank, no gore).
 
-Owner rules: we make and upload OUR OWN sounds; the AI sound tool is **Fish Audio, never ElevenLabs** (owner 9 Nov). No placeholder or pitched-down stock sounds; every big moment has its OWN sound; kids' game = bright and fun, never scary outside special zones; never spend money (credits, plans, paid assets) or enter passwords/keys; the owner does that.
+**Read this first (owner, 24 and 27 Dec, stronger than anything older below):** sound is as important as the look, so it is part of every feature's "done", not a later pass. Real recordings only (Roblox's Pro Sound Effects and APM libraries, see the last correction): never sounds or music made by code or AI. Whole workflow: `Roblox Playbook/2026-12-27 Best workflow, sound included.md`. Quick check of a game's list: `Roblox Playbook/Tools/SoundCheck.luau`.
+
+Older owner rules: we make and upload OUR OWN sounds; the AI sound tool is **Fish Audio, never ElevenLabs** (owner 9 Nov). No placeholder or pitched-down stock sounds; every big moment has its OWN sound; kids' game = bright and fun, never scary outside special zones; never spend money (credits, plans, paid assets) or enter passwords/keys; the owner does that.
 
 ## 1. Sound list first
 For every animation, ability, pickup, UI action and zone, write a row: event | feel in 3 words | length | 2D or 3D (heard by others?) | how often it plays | layers. Signature sounds (level-up, evolve, bank, rare drop) are fixed; high-repeat sounds (swim, bite, hits) get 3-5 variants.
@@ -86,3 +88,11 @@ Key sound events to animation frames with AnimationEvents/markers (e.g. Bite: "G
 ## Correction (14 Dec 2026, GYM ARC): world sounds come from someone doing something
 - Owner rejected phantom ambience: clanks, dumbbell racking, barbell drops, cable stacks and treadmills "are from npcs and players that are lifting and exercising". Never play activity sounds from an empty machine or a random spot on a timer.
 - Hook them to real activity: the machine's rep/occupant state (NPC or player), e.g. set end (no rep for ~2.6 s, or the lifter steps off) plays the weight-down sound for that machine type; voices come from an NPC's head near a lifter or another NPC; a crowd bed may scale with the head count. If it still sounds empty, add NPCs, never fake sounds.
+## Correction (24 Dec 2026, legends tower defense): no sounds or music made by code
+- Owner: "the sound effects sound ai generated, its have some like electronic beat that every ai uses". Cause: every sound and song was numpy synthesis (sine sweeps, plucks). This replaces section 2.2: **code cuts, levels and layers real recordings, it never makes the sound.** Synthesis is at most a placeholder, and say so.
+- **Source that works without paying or uploading:** Roblox's licensed libraries. Search in Edit with `AssetService:SearchAudioAsync(AudioSearchParams)`; effects: `Artist = "Pro Sound Effects"` (with spaces), ids 91xxxxxxxx; music: APM catalogue, ids 18xxxxxxxx and 90xxxxxxxx (real folk players by country). Skip user uploads and "AI/sleep/focus" artists. This beats the older "never Creator Store as the final sound" rule for these two libraries only. Licensed for use inside Roblox; not automatically for TikTok or YouTube clips.
+- **Measure before choosing:** an AudioPlayer's `GetWaveformAsync` in Edit gives silence, peaks and where to cut. Table: name = { id, from, to, level }, played with `PlaybackRegion`. Then play each alone in Play and compare PlaybackLoudness x level.
+- A looping gust: the same short wind recording twice at two speeds (0.8 and 0.57) never sounds like a loop.
+- Win tunes: the last part of a real song, so it ends on its own last chord; the cheer lands on a strong beat found from the onsets.
+- When a script starts using another module, check that it loads it: a missing `Art` left a black screen in the boss entrance. Static check in `Games/LegendsTD/tests/order_check.luau`.
+- Claude measures sound, it does not hear it: ask the owner to listen before calling it good.
