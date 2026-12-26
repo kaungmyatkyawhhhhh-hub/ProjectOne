@@ -14,7 +14,9 @@ It's not the average, it's the **hitches while driving**. Measured in Studio on 
 | Phone mode, after | 17.8 ms | 16.7 | 27.4 | 39.9 | 191 (first second) | 8 |
 | Normal, after (second drive in one Play, so a little too good) | 20.7 ms | 20.4 | 31.0 | 39.3 | 63 | 3 |
 
-**Read it honestly:** the average is better, the short freezes are not. They are pieces of the map arriving while you drive (`Yangon1to1`, 80 to 170 at once), not the parked cars. Next cause found: the 54 fan palms by the lake at the start have a trunk of 48 pieces each, 2,700 pieces with a `SurfaceAppearance` each.
+**Read it honestly:** the average is better, the short freezes are not. They are pieces of the map arriving while you drive (`Yangon1to1`, 80 to 170 at once), not the parked cars. Found after that run: the fan palms by the lake at the start had a trunk of 48 pieces each. Now 18 (every third one, half as tall again, 8% wider): 57 palms, 1,710 pieces fewer, same look close up and from the road (kit piece `StreetPropKit.FanPalm` too, attribute `Trunk17`). Not measured in a drive yet.
+
+Still open: one freeze of 83 ms at 3,200 studs up the start street, 2,312 pieces of `workspace.City` in one frame (by its place the gems museum's hall). Part of the slow frames in Studio is Studio itself (`NullTool::onMouseHover`, 10 ms): a phone does not have that.
 
 In many of the slow frames 126 to 273 of our own things appeared at once: parked cars and people, put out in one go every time you drove into a new piece of street.
 

@@ -5,7 +5,7 @@
 	(about 5 m) in rows roughly 10 m apart, pink-flowering shrubs, white planters; no round shade trees. The client kit's
 	trees and props are kept off the lawn with KeepOut boxes `kabaraye_lake_<z>` (the pavement, its lamps and the bus stop
 	stay); the palms are ServerStorage.StreetPropKit.FanPalm (Creator Store 14107526927, the shortest of its 4 palms,
-	scaled 0.34 - 0.44 = 15 - 20 studs).
+	scaled 0.34 - 0.44 = 15 - 20 studs; since 26 Dec 2026 its trunk is 18 pieces, not 48).
 
 	local K = require(ServerStorage.ClaudeTools.KabarAyeLakeside:Clone())
 	K.build() -> report      K.undo()
