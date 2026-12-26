@@ -81,14 +81,14 @@ def uvs(o, f):
     uv = o.data.uv_layers.new(name='u') if not o.data.uv_layers else o.data.uv_layers[0]
     for p in o.data.polygons:
         for li in p.loop_indices: uv.data[li].uv = f(o.data.vertices[o.data.loops[li].vertex_index].co, p.normal)
-def note(name, bend, twist, eye, roll):
+def note(name, bend, wide, eye, roll):
     sc = clean(); nx, ny = 48, 20; vs, fs = [], []; W, H = 2.28, 1.0
     for j in range(ny + 1):
         for i in range(nx + 1): u, v = i / nx - .5, j / ny - .5; vs.append((u * W, v * H, bend(u, v))); 
     for j in range(ny):
         for i in range(nx): a = j * (nx + 1) + i; fs.append((a, a + 1, a + nx + 2, a + nx + 1))
     me = bpy.data.meshes.new('n'); me.from_pydata(vs, [], fs); o = bpy.data.objects.new('n', me); sc.collection.objects.link(o); m = mat('n', (1, 1, 1), 0, .62, img='note.png'); add(o, m); uvs(o, lambda c, n: (c.x / W + .5, c.y / H + .5)); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .012
-    light((-2, 3, 5), (0, 0, 0), 2, 260); light((3, -2, 3), (0, 0, 0), 2, 50, (1, .85, .6)); shot(sc, name, eye, (0, 0, .08), 2.62, 512, 288, roll=roll)
+    light((-2, 3, 5), (0, 0, 0), 2, 260); light((3, -2, 3), (0, 0, 0), 2, 50, (1, .85, .6)); shot(sc, name, eye, (0, 0, .12), wide, 512, 320, roll=roll)
 def brick(sc, at=(0, 0, 0), rot=0, red=False):
     W, L, H = 1.0, 2.28, .5; o = box((L, W, H), at, (0, 0, rot), bev=.035); o.data.materials.clear(); top, side = mat('top', (1, 1, 1), 0, .6, img='note.png'), mat('side', (1, 1, 1), 0, .7, img='bundle_side.png'); o.data.materials.append(top); o.data.materials.append(side)
     for p in o.data.polygons: p.material_index = 0 if abs(p.normal.z) > .5 else 1
@@ -103,13 +103,13 @@ def cctv(sc):
     w, k, s = mat('shell', (.78, .8, .82), 0, .32, clear=.5), mat('blk', (.02, .02, .025), 0, .25, clear=.8), steel()
     box((.92, 1.9, .74), (0, .25, 0), m=w, bev=.12, seg=6); box((1.08, 2.1, .07), (0, .12, .45), m=w, bev=.03); o = cyl(.33, .3, 0, 0, -.75, m=k, bev=.03); o.rotation_euler = (math.pi / 2, 0, 0)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.25, location=(0, -.84, 0), segments=64, ring_count=32); add(bpy.context.object, mat('lens', (.01, .015, .05), .3, .05, clear=1)); torus(.3, .028, 0, m=s); t = bpy.context.object; t.rotation_euler = (math.pi / 2, 0, 0); t.location = (0, -.91, 0)
-    cyl(.09, .6, .75, 0, .5, m=s); cyl(.36, .1, 1.05, 0, .5, m=w, bev=.03); light((-3, -4, 4), (0, 0, 0), 2, 300); light((3, -3, 1), (0, 0, 0), 2, 90, (.6, .8, 1)); shot(sc, 'cctv', (2.4, -5, 1.0), (0, 0, .28), 3.0, 384, 352, up='Y')
+    cyl(.09, .6, .75, 0, .5, m=s); cyl(.36, .1, 1.05, 0, .5, m=w, bev=.03); light((-3, -4, 4), (0, 0, 0), 2, 300); light((3, -3, 1), (0, 0, 0), 2, 90, (.6, .8, 1)); shot(sc, 'cctv', (2.4, -5, 1.0), (0, .1, .3), 2.45, 384, 352, up='Y')
 def cutter(sc):      # a glazier's pen: brass and black, its tip at the origin
     b, k, s = brass(), mat('grip', (.03, .03, .035), 0, .5, noise=60, bump=.3), steel(); P = [(0, 0), (.03, .02), (.06, .22), (.11, .34)]; lathe(P, m=s); lathe([(.11, .34), (.15, .38), (.16, .62), (.13, .66)], m=b); lathe([(.13, .66), (.19, .74), (.2, 1.5), (.16, 1.62)], m=k)
     for z in range(6): torus(.198, .014, .84 + z * .11, m=k)
     lathe([(.16, 1.62), (.17, 1.66), (.17, 1.86), (.12, 2.0), (0, 2.04)], m=b); light((-3, -3, 4), (0, 0, 1), 2, 260); light((3, -2, 1), (0, 0, 1), 1.5, 110, (.6, .8, 1)); shot(sc, 'cutter', (0, -6, 1.02), (0, 0, 1.02), 2.2, 160, 512, up='Y')
 def bag(sc):         # a holdall, open, notes showing: where the money flies to
-    c, z, st = mat('cloth', (.055, .065, .08), 0, .85, noise=90, bump=.35), steel(), mat('strap', (.02, .022, .026), 0, .6)
+    c, z, st = mat('cloth', (.12, .15, .2), 0, .8, noise=90, bump=.35), steel(), mat('strap', (.02, .022, .026), 0, .6)
     bpy.ops.mesh.primitive_cube_add(size=2); o = bpy.context.object; o.scale = (1.25, .62, .5); bpy.ops.object.transform_apply(scale=True)
     me = o.data; import bmesh; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); top = max(bm.faces, key=lambda f: f.calc_center_median().z); r = bmesh.ops.inset_individual(bm, faces=[top], thickness=.16); bmesh.ops.translate(bm, verts=top.verts, vec=(0, 0, -.5)); bm.to_mesh(me); bm.free()
     add(o, c); sb = o.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 4
@@ -122,7 +122,15 @@ def bag(sc):         # a holdall, open, notes showing: where the money flies to
         n0 = len(bpy.data.objects); brick(sc, (x, y, .32 + .05 * i), a)
         for q in list(bpy.data.objects)[-0:]: pass
     for q in [q for q in bpy.context.scene.objects if q.type == 'MESH' and q is not o]: q.scale = (.42, .5, .55)
-    light((-3, -2, 5), (0, 0, 0), 2, 340); light((3, -3, 2), (0, 0, 0), 2, 120, (1, .85, .6)); shot(sc, 'bag', (1.3, -4.4, 3.4), (0, 0, .06), 3.1, 384, 320)
-B = {'ring': lambda: ring(clean()), 'wheel': lambda: wheel(clean()), 'note1': lambda: note('note1', lambda u, v: .22 * math.sin(u * 4.4 + .5) + .1 * v * u * 4, 0, (.5, -2.2, 5), 7), 'note2': lambda: note('note2', lambda u, v: .5 * (u + .15) ** 2 * 3.2 - .16 * math.sin(u * 7) + .22 * v * u * 3, 0, (-1.6, -2.4, 4), -9),
+    light((-3, -2, 5), (0, 0, 0), 2, 340); light((3, -3, 2), (0, 0, 0), 2, 120, (1, .85, .6)); light((0, -5, 1), (0, 0, 0), 3, 160, (.75, .85, 1)); shot(sc, 'bag', (1.3, -4.4, 3.4), (0, 0, .12), 2.75, 384, 320)
+def gem(sc):         # a ruby (Mogok's own stone), cut as a brilliant
+    import bmesh; bm = bmesh.new(); P = lambda n, r, z, o=0: [bm.verts.new((r * math.cos(2 * math.pi * (i + o) / n), r * math.sin(2 * math.pi * (i + o) / n), z)) for i in range(n)]
+    P(8, .56, .36); P(8, .8, .24, .5); P(16, 1, .03); P(16, 1, -.03); P(8, .5, -.5, .5); P(1, 0, -.86); bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.dissolve_limit(bm, angle_limit=.03, verts=bm.verts, edges=bm.edges); me = bpy.data.meshes.new('g'); bm.to_mesh(me); o = bpy.data.objects.new('g', me); sc.collection.objects.link(o)
+    random.seed(11); me.materials.clear()
+    for q in range(9): me.materials.append(mat('r%d' % q, [(.16, 0, .015), (.3, 0, .03), (.45, .002, .045), (.62, .004, .06), (.8, .012, .085), (.95, .05, .13), (1, .16, .24), (1, .42, .48), (.09, 0, .01)][q], .25, .06, clear=1, emit=.12))
+    n = 0
+    for p in me.polygons: p.use_smooth = False; p.material_index = 4 if len(p.vertices) > 4 and p.normal.z > .9 else random.choice((0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 7, 8))
+    sc.cycles.max_bounces = 16; light((-2, -3, 4), (0, 0, 0), 1.2, 420); light((3, -1, 3), (0, 0, 0), 1, 260, (1, .8, .9)); light((0, 3, -3), (0, 0, 0), 2, 300, (1, .5, .6)); shot(sc, 'gem', (.3, -1.9, 4.4), (0, 0, -.1), 2.12, 384, 384)
+B = {'gem': lambda: gem(clean()), 'ring': lambda: ring(clean()), 'wheel': lambda: wheel(clean()), 'note1': lambda: note('note1', lambda u, v: .22 * math.sin(u * 4.4 + .5) + .1 * v * u * 4, 2.72, (.5, -2.2, 5), 7), 'note2': lambda: note('note2', lambda u, v: .8 * (u + .12) ** 2 - .16 * math.sin(u * 7) + .4 * v * u, 3.5, (-1.6, -2.4, 4), -12),
      'dye': lambda: dye(clean()), 'bundle': lambda: bundle(clean()), 'cctv': lambda: cctv(clean()), 'cutter': lambda: cutter(clean()), 'bag': lambda: bag(clean())}
 for n in ask or B: B[n]()
