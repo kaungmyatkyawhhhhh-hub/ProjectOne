@@ -1,0 +1,49 @@
+---
+tags: [gymarc, publish, owner]
+created: 2026-12-26
+---
+# Publish sheet: October body, fixes, faster on cheap phones
+
+**In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
+
+Do the steps from top to bottom. Only you do these.
+
+**What is in it:**
+- **The October body** you approved, for you, other players and the North Star stand.
+- **Your bug list is fixed.** Look at these when you're in:
+    - Skins come off: Items > Bag, the worn skin is first, tap Unequip.
+    - No skating indoors: at the gym door the board stops.
+    - People in the gym walk properly: not on the spot, not stuck, not inside each other.
+    - Physique shows your own body, and the Bag has pictures for decks, wheels and shakers.
+    - Ranks: the bar and the numbers agree. The line round your body is faint.
+    - North Star set: dragon beside your head, star flat on your back. The belt no longer sinks in, and the shirt covers the shoulders.
+    - The North Star offer ends 27 Dec, 08:00 UTC: its stand, page and card go away by themselves. Owners keep theirs.
+    - Bicep Curl: the bar is as wide as your hands, also when you are big.
+- **Phones draw a lot less.** Whether your phone reaches 30 is **not proven yet**: your test shows it.
+- **Speed test** in ADMIN: it tells us what your phone finds heavy.
+- **Menus tilt much less** with the mouse, and stand still on phones.
+
+## 1. Publish
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5106**. Another number on top? Stop and ask a session.
+2. [ ] **File > Publish to Roblox**.
+3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
+
+## 2. Test on the same cheap phone, 5 minutes
+4. [ ] Join with **your own account** (the test is only there for you). Not on a machine.
+5. [ ] Open **ADMIN** > the tab **World** > **Speed test** > **Run**. You get moved to a quiet corner first, then to one spot in the hall. Things disappear and come back for **about 2 minutes**: that is right. Don't touch the phone. (STOP ends it.)
+6. [ ] A dark card comes up. **Take a screenshot of the whole card** and send it to us. Then CLOSE.
+7. [ ] Same place: **FPS counter** > **Run**. A small green number stands at the top.
+8. [ ] Take 2 more screenshots with that number: **while you lift** on a bench, and **out on the street**.
+9. [ ] Look around: is anything missing or popping up that looks wrong? Screenshot that too.
+
+30 or more on all of them = done. Less = the green lines on the card tell us what to take next.
+
+## Known, not a fault to report
+- The benches are the heaviest spot on a phone: just at our limit. First idea for the next version: lighter people there.
+- **The black floor from your picture** is the dark rubber just inside the VIP room's door. On low graphics it turns pure black; on high graphics it is dark grey. Nothing is missing there. A lighter floor comes in a next version.
+- People's routes in the gym cut close past some machines. Nobody gets stuck.
+
+## If something breaks
+Tell a session first. Last way out: Version History > **v5059** > open it, publish it, Restart Servers. Growth and coins stay.
+
+**Don't publish any later version without asking:** the test switch is on in it.
