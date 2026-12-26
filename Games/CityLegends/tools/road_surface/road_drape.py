@@ -226,7 +226,7 @@ def pack(work, cells, done):
 def main(work, only=None):
     t0 = time.time()
     sources(work)
-    cells = sorted({f[:-4] for d in ('npz', 'paint_src', 'wear_src') for f in os.listdir(os.path.join(work, d))})
+    cells = sorted({f[:-4] for d in ('npz', 'paint_src', 'wear_src') for f in os.listdir(os.path.join(work, d)) if f.endswith('.npz')})
     cells = [c for c in cells if not only or c in only]
     st, done = collections.Counter(), {}
     with Pool(int(os.environ.get("PROCS", 9)), init, (work,)) as p:
