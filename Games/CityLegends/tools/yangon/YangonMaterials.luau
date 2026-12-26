@@ -63,6 +63,9 @@ M.SURFACES = {
 	{ name = "YgnKerb", base = "Concrete", studsPerTile = 12.0, pattern = "Regular", fixed = false, file = "kerb_stone" }, -- 26 Dec 2026: pictures in the place are now 104889493595411 / 71667269457171 / 123378434741190 (tools/yangon/city/bridge_concrete.py kerb); the old ones made blotches like camouflage
 	-- 1:1 pavements (RMeshP, Sandstone): the kerb's fine concrete, tinted by each part's grey (27 Nov, "blurry" fix)
 	{ name = "YgnPavementFine", base = "Sandstone", studsPerTile = 14.0, pattern = "Regular", fixed = false, file = "kerb_stone" }, -- same three pictures as YgnKerb
+	-- ground in front of shops (26 Dec, tools/yangon/ShopGround26.luau): made by hand in Studio, colour 104889493595411, normal 71667269457171,
+	-- roughness 123378434741190, and the override on Mud (Mud is drawn smooth, Concrete ground as jagged blocks); Terrain colour of Mud 116, 113, 106
+	-- YgnForecourt: base "Mud", 14 studs a tile
 	{ name = "YgnDrainSlab", base = "Concrete", studsPerTile = 3.0, pattern = "Regular", fixed = true, file = "drain_cover" },
 	{ name = "YgnCorrugatedRust", base = "CorrodedMetal", studsPerTile = 6.0, pattern = "Regular", fixed = true, file = "corrugated_rust" },
 	{ name = "YgnCorrugatedBlue", base = "Metal", studsPerTile = 3.6, pattern = "Regular", fixed = true, file = "corrugated_blue" },
