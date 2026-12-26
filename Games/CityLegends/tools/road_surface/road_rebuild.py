@@ -74,8 +74,24 @@ def valid(g):
     return shapely.make_valid(g, method='structure', keep_collapsed=False)      # areas only, never a stray line
 
 
+LOST = [0, 0]     # grow() caught a wrong answer; could not repair it
+
+
 def grow(g, d):
-    return g.buffer(d, join_style='mitre', mitre_limit=2.0)
+    """wider (d > 0) or narrower. On a big outline the library now and then loses a whole ring: a block between streets paved over,
+    or all side streets of an area gone (26 Dec, cells 16x15 and 26x25). So the area may only change by what d can explain."""
+    first = None
+    for k, grid in ((1, 0), (1.004, 0), (1, 0.001), (0.996, 0.003), (1.01, 0.005), (1, 0.01)):
+        q = valid(shapely.set_precision(g, grid)) if grid else g
+        r = q.buffer(d * k, join_style='mitre', mitre_limit=2.0)
+        room = 1.5 * g.length * abs(d) + 12 * d * d * max(1, shapely.get_num_geometries(g)) + 1
+        da = (r.area - g.area) * (1 if d > 0 else -1)
+        if -1e-3 * g.length - 1 <= da <= room:
+            return r
+        LOST[0] += first is None
+        first = r if first is None else first
+    LOST[1] += 1
+    return first
 
 
 def close(g, d=CLOSE):
@@ -274,6 +290,7 @@ def tidy(U, sight):
 
 def rebuild(cell):
     t0 = time.time()
+    LOST[:] = [0, 0]
     cx, cz = map(int, cell.split('x'))
     x0, z0 = cx * CELL, cz * CELL
     box = (x0, z0, x0 + CELL, z0 + CELL)
@@ -415,6 +432,7 @@ def rebuild(cell):
         S.kinds = [k for k in ks]
         S.kg = [U[k] for k in ks]
         sheets.append(S)
+    st['rings'] = list(LOST)
     if not sheets:
         return st
     # two sheets of one ramp meet on one line and share its heights
