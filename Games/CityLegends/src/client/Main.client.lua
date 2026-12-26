@@ -223,7 +223,7 @@ task.spawn(function()
 			startup = UI.loadingHeld(),
 			loading = UI.loadingVisible(),
 			busy = pendingAttach or attaching,
-			gui = (hud ~= nil and hud.Visible) or (MainMenu ~= nil and MainMenu.isOpen()) or UI.isGarageOpen() or not UI.screen().Enabled,
+			gui = (hud ~= nil and hud.Visible) or (MainMenu ~= nil and MainMenu.isOpen()) or UI.isGarageOpen() or not UI.screen().Enabled or UI.screen():FindFirstChild("HandGame") ~= nil,
 			inGame = Driving.isDriving() or (OnFoot.active and player.Character ~= nil),
 		})
 		idle = if action == "ok" then 0 else idle + 1

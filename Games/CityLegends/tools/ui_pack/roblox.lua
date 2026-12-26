@@ -241,11 +241,12 @@ mt.__index = function(o, k)
 	if DEF[k] then return DEF[k]() end
 	if PROPS[k] then return nil end
 	if d._loose then return any end
+	if d.ClassName == "Sound" then return nil end
 	error(d.ClassName .. " " .. tostr(d.Name) .. " has no " .. tostr(k), 2)
 end
 mt.__newindex = function(o, k, v)
 	local d = rawget(o, "p")
-	if not PROPS[k] and not d._loose and d.ClassName ~= "Part" then error("unknown property " .. tostr(k) .. " on " .. d.ClassName, 2) end
+	if not PROPS[k] and not d._loose and d.ClassName ~= "Part" and d.ClassName ~= "Sound" then error("unknown property " .. tostr(k) .. " on " .. d.ClassName, 2) end
 	if (k == "Text") then assert(type(v) == "string" or type(v) == "number", "Text = " .. tostr(v)) v = tostring(v) end
 	if (k == "Size" or k == "Position") and GUI[d.ClassName] then assert(getmetatable(v) == U2, k .. " needs a UDim2") end
 	if k == "Parent" then

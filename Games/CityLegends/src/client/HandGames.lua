@@ -468,7 +468,7 @@ GAMES.grab = {
 		me.fill = fill
 		bar.Visible = not me.calm
 		if not me.calm then
-			me.eye = pic("cctv", q(230, 112), { Position = UDim2.new(0.5, q(330, 168), 0, q(170, 84)), Rotation = -16, ZIndex = 6, Parent = me.stage })
+			me.eye = pic("cctv", q(230, 112), { Position = UDim2.new(0.5, q(300, 130), 0, q(170, 84)), Rotation = -16, ZIndex = 6, Parent = me.stage })
 			me.lamp = glow(q(300, 156), q(300, 156), GREEN, { ImageTransparency = 0.7, Position = me.eye.Position, ZIndex = 5, Parent = me.stage })
 		end
 		say(if me.calm then "CLICK FAST" else "CLICK FAST, STOP WHEN IT LOOKS") -- (a phone reads TAP: Strings, .touch)
@@ -744,6 +744,61 @@ local EYE = {
 }
 local BIND = "HandGame"
 
+-- only the robbery is on the screen: the tiles, the map and the job's bar go, the stars and the bag's clock move to the left
+local function clearScreen(me: any)
+	local hud = UI.screen():FindFirstChild("HUD", true)
+	if hud and (hud :: any).Visible then
+		me.hud = true
+		UI.showHud(false)
+	end
+	local pills = player.PlayerGui:FindFirstChild("Pills", true)
+	if pills and pills.Visible then
+		me.pills = pills
+		pills.Visible = false
+	end
+	local pad = player.PlayerGui:FindFirstChild("TouchGui")
+	if pad then
+		pad.Enabled = false
+	end
+	for _, name in { "PoliceHUD", "BankHUD" } do
+		local gui = player.PlayerGui:FindFirstChild(name)
+		local top = gui and gui:FindFirstChild("Top", true)
+		local s = top and top:FindFirstChildOfClass("UIScale")
+		if top and s then
+			local tile = top:FindFirstChild("Loot")
+			table.insert(me.moved, { o = top, s = s, scale = s.Scale, pos = top.Position, anchor = top.AnchorPoint })
+			s.Scale *= if touch then 0.72 else 0.78
+			top.AnchorPoint = Vector2.zero
+			top.Position = UDim2.fromOffset(12 - (30 + (if tile then tile.Position.X.Offset else 0)) * s.Scale, 0)
+		end
+	end
+end
+local function putBack(me: any)
+	for _, m in me.moved do
+		m.s.Scale, m.o.Position, m.o.AnchorPoint = m.scale, m.pos, m.anchor
+	end
+	local pad = player.PlayerGui:FindFirstChild("TouchGui")
+	if pad then
+		pad.Enabled = GuiService.TouchControlsEnabled
+	end
+	-- (a menu that opened over it wants them hidden still)
+	task.spawn(function()
+		while RobCards.covered() do
+			task.wait(0.2)
+		end
+		if g then -- (the next one is open already: it gives them back)
+			g.hud, g.pills = g.hud or me.hud, g.pills or me.pills
+			return
+		end
+		if me.hud then
+			UI.showHud(true)
+		end
+		if me.pills then
+			me.pills.Visible = true
+		end
+	end)
+end
+
 local function bodyOff(on: boolean)
 	local c = player.Character
 	for _, d in if c then c:GetDescendants() else {} do
@@ -773,13 +828,7 @@ local function close()
 	end
 	me.root:Destroy()
 	bodyOff(false)
-	for _, o in me.off_ do
-		o.Visible = true
-	end
-	local pad = player.PlayerGui:FindFirstChild("TouchGui")
-	if pad then
-		pad.Enabled = GuiService.TouchControlsEnabled
-	end
+	putBack(me)
 	-- (somebody else has the camera by now, the cell's film for one: leave it)
 	local cam = workspace.CurrentCamera
 	if cam.CameraType == Enum.CameraType.Scriptable and me.cam and (cam.CFrame.Position - me.cam.Position).Magnitude < 0.5 then
@@ -862,13 +911,11 @@ end
 
 local function begin(l: any, call: RemoteFunction)
 	local cam = workspace.CurrentCamera
-	local mid, w = Pack.mid(q(1040, 474))
-	local h = q(820, 372)
-	-- (behind the tiles, the map and the bag's clock: they stay)
+	local w, h = q(1040, 474), q(820, 372)
 	local root = new("Frame", { Name = "HandGame", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = -5, Parent = UI.screen() })
 	local dim = new("TextButton", { Name = "Dim", Text = "", AutoButtonColor = false, Modal = true, BackgroundColor3 = Pack.INK, BackgroundTransparency = 0.5, BorderSizePixel = 0, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), Parent = root })
 	local wash = new("Frame", { Name = "Wash", BackgroundTransparency = 1, BorderSizePixel = 0, Position = dim.Position, Size = dim.Size, ZIndex = 2, Parent = root })
-	local field = Pack.scaled({ Name = "Field", AnchorPoint = MID, Position = UDim2.new(0.5, mid, 0.5, 0), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = root })
+	local field = Pack.scaled({ Name = "Field", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(150, 8), 0.5, 0), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = root }) -- (the stars and the clock stand left of it)
 	local stage = new("Frame", { Name = "Stage", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = field })
 	local title = Pack.text("", q(46, 21), q(8, 4.5), { Name = "Title", Size = UDim2.new(1, 0, 0, q(60, 32)), ZIndex = 20, Parent = field })
 	local x = new("ImageButton", { Name = "Leave", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, q(60, 30)), Size = UDim2.fromOffset(q(72, 46), q(72, 46)), ZIndex = 21, Parent = field })
@@ -886,20 +933,11 @@ local function begin(l: any, call: RemoteFunction)
 	g = {
 		call = call, game = GAMES[l.game], n = l.n, k = l.k, p = l.p, t0 = l.t0,
 		root = root, dim = dim, wash = wash, field = field, stage = stage, title = title, w = w, h = h,
-		shake = 0, age = 0, quiet = 0, walk = 0, conns = {}, off_ = {},
+		shake = 0, age = 0, quiet = 0, walk = 0, conns = {}, moved = {},
 		from = cam.CFrame, eye = CFrame.lookAt(eye, look + Vector3.new(0, e[3], 0)),
 	}
 	RobCards.hands = true
-	-- your own car's GET IN, the thumb stick and your own back wait meanwhile
-	local pills = player.PlayerGui:FindFirstChild("Pills", true)
-	if pills and pills.Visible then
-		pills.Visible = false
-		table.insert(g.off_, pills)
-	end
-	local pad = player.PlayerGui:FindFirstChild("TouchGui")
-	if pad then
-		pad.Enabled = false
-	end
+	clearScreen(g)
 	bodyOff(true)
 	if cam.CameraType == Enum.CameraType.Custom then
 		cam.CameraType = Enum.CameraType.Scriptable
