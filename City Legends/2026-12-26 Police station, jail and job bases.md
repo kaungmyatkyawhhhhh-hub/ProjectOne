@@ -63,3 +63,27 @@ Plus 125 plain boxes for walls to stand on and bump into. `model_gate.py` PASS o
 - 17 wild trees stood on the plot: 5 moved to the lawns, 12 are gone (`TreesPlace.luau`; they live in the kit's data, not in the map).
 - **Lesson: grass that comes up through a floor from far away.** Roblox draws distant ground more coarsely. The ground under both plots is now 12 studs lower. Right after such a change Studio shows wrong hills for some seconds: wait, then judge.
 - **Lesson: the screen stayed black for 10 s after the first arrest.** The room only comes in when the camera is near, and the camera still stood at the street, waiting for the room. First the camera goes to the cell, then it waits.
+
+## Played (27 Dec, alone, phone size, saved as version 3014)
+![[2026-12-27 Police station - in the game, day and night.jpg]]
+
+| What | Result |
+|---|---|
+| Arrest | in the cell 2 s after it (7 s the very first time, while the place loads) |
+| Front door | out after 24 s, seen once on the way |
+| Roof | out after 31 s, seen once |
+| Truck | out after 32 s |
+| Bail | $2,000 of $20,000 taken, out at once |
+| Waiting | out after 60 s in your own car |
+| Police, also when you join the game with that job | patrol car in the garage |
+| Taxi, delivery, tea shop | at their base in the right car |
+
+**Faults only the playing showed, all repaired:**
+- The camera went out through the cell's wall: the game's camera only stops at walls it can see, ours are unseen boxes behind drawn walls. `JailClient.keepIn` holds it inside. **The same can happen in every inside we build this way.**
+- The lamp caught people who already sat in the truck's box. Now the box is safe, as the note above always said.
+- **A strip in front of the taxi rank and the depot was drawn but not solid: a car dropped 3 studs.** Pictures don't show it. Measure with rays that ask for solid things (`RespectCanCollide`) from the parking bay to the road.
+- Officers no longer see the cameras' red light: it is for the one who has to stay out of it.
+- The lawn was a brighter green than the ground next to it.
+- Trap in testing: Studio's picture tool leaves the camera standing still. Set `CameraType` back to Custom after each picture, or it looks like a fault of the game.
+
+One-button check SHORT: 13 of 13 PASS. Cloud check of 3014: GOOD.
