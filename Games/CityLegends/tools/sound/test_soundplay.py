@@ -1,0 +1,49 @@
+"""test_soundplay.py (26 Dec 2026): the sound engine without Studio: SoundPlay with fake Sounds, and Audio's car part against the version
+before it (owner: "do not replace the custom car sounds"). It can't hear anything, and it does not know if an id still loads.
+  python tools/sound/test_soundplay.py          (needs lua 5.4 on the PATH, or LUA=path)"""
+import glob, os, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+UI = os.path.join(ROOT, "tools", "ui_pack")
+sys.dont_write_bytecode = True
+sys.path.insert(0, UI)
+import luau
+
+BEFORE = "021023b42f34bb1e2e6cf4ae4fbdabe2ed17bb9f"  # the last Audio.lua before SoundPlay
+
+mods = tempfile.mkdtemp()
+
+
+def put(name, text):
+    open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(text, name)[0])
+
+
+def read(path):
+    return open(os.path.join(ROOT, path), encoding="utf-8").read()
+
+
+for f in glob.glob(ROOT + "/src/shared/*.lua"):
+    if os.path.getsize(f) < 260000:
+        try:
+            put(os.path.basename(f)[:-4], read(f))
+        except Exception as e:  # (somebody is in the middle of editing it; the test says so if it needs it)
+            print("skipped", os.path.basename(f), e)
+old = subprocess.run(["git", "show", BEFORE + ":./src/client/Audio.lua"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8").replace("\r\n", "\n")
+new = read("src/client/Audio.lua")
+put("AudioOld", old)
+put("Audio", new)
+put("SoundPlay", read("src/client/SoundPlay.lua"))
+
+
+def engine(text, head):
+    a = text.index(head)
+    return text[a + len(head):text.index("\n\treturn self :: Engine\nend\n", a)]
+
+
+same = engine(old, "function Audio.engine(") == engine(new, "local function buildEngine(")
+print(("ok    " if same else "FAIL  ") + "the engine's code is letter for letter the one of " + BEFORE[:9])
+lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
+bad = subprocess.call([lua, os.path.join(HERE, "test_soundplay.lua"), mods, os.path.join(UI, "roblox.lua")])
+shutil.rmtree(mods, ignore_errors=True)
+sys.exit(1 if bad or not same else 0)

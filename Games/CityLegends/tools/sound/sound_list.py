@@ -5,7 +5,9 @@ Events = every branch of a server message in src/client, and the player's own ac
 followed, also into other files. quiet_events.txt holds the silent events that are allowed, each with its reason.
 Exit code 1 = a NEW silent event, or a sound name that exists nowhere. Reads code only: it can't hear whether a sound is good or loud
 enough (tools/sound/listen.py), and it can't see events that start from a changed attribute or from an answer to InvokeServer."""
-import glob, os, re, sys
+import gc, glob, os, re, sys
+
+gc.disable()  # (a third faster: three million words, and nothing to clean up before the end)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(os.path.dirname(os.path.dirname(HERE)))
@@ -100,6 +102,7 @@ class File:
             self.isname.append(m.lastgroup == "n")
         self.functions, self.done = {}, {}
         self.blocks()
+        self.short = dict(re.findall(r"^local (\w+) = ((?:Audio|SoundPlay)\.\w+)$", self.text, re.M))  # local hit = Audio.play
         self.modules = {m[1]: m[2] for m in re.finditer(r"(\w+)(?: ?:[^=\n]*)? = [^\n]*(?:require|mod)\([^\n]*?\"(\w+)\"\)*", self.text)}
 
     @staticmethod
@@ -243,7 +246,14 @@ class File:
         return out
 
     def names_in(self, ks):
-        """the sound names in an argument: "A", or if x == "b" then "A" else "B", or BUILTIN.a"""
+        """the sound names in an argument: "A", or if x == "b" then "A" else "B", or BUILTIN.a, or a local that was given one of these"""
+        if len(ks) == 1 and self.isname[ks[0]]:  # local thud = if heavy then "ThudHeavy" else "ThudSoft"
+            i = next((i for i in range(ks[0] - 1, max(0, ks[0] - 1500), -1) if self.w[i:i + 3] == ["local", self.w[ks[0]], "="]), None)
+            if i is None:
+                return []
+            ks = [k for k in range(i + 3, min(i + 60, len(self.w))) if self.line[k] == self.line[i]]
+            if "(" in (self.w[k] for k in ks):  # what a function gives back is no name
+                return []
         return [self.w[k][1:-1] for k in ks if self.w[k][0] in "\"'" and self.w[k - 1] not in ("==", "~=", "..") and self.w[k + 1] != ".."] + [self.w[k + 2] for k in ks if self.w[k] == "BUILTIN" and self.w[k + 1] == "."]
 
     def only_if(self, i, a):
@@ -268,6 +278,7 @@ class File:
                 break
             if self.w[i] == "(" and self.isname[i - 1] and self.w[i - 1] not in BEFORE_VALUE and self.w[i - 1] not in ("then", "else", "do", "function"):
                 name, i0 = self.chain(i - 1)
+                name = self.short.get(name, name)
                 if self.w[i0 - 1] != "function":
                     args = self.args(i)
                     yield name, args, i
@@ -304,7 +315,7 @@ class File:
         for name, args, i in self.calls(a, z, skip, buttons):
             last, got = name.rsplit(".", 1)[-1], set()
             first = args[0] if args else []
-            if name in ("Audio.play", "Audio.pickCustom", "pickCustom") or name.startswith("SoundPlay."):
+            if name in ("Audio.play", "Audio.pickCustom", "pickCustom", "SoundPlay.play"):
                 got = self.names_in(first)
                 got = {n for n in got if n in known() or n.startswith("rbxasset")} if got else {"(a sound)"}
             elif name in ("Audio.ui", "Audio.uiNow"):
@@ -360,6 +371,20 @@ def hooks(memo={}):
     return memo
 
 
+def bank():
+    """the real recordings of shared/SoundBank: {event: its ids}, without the events that are switched off (on = false)"""
+    if not os.path.exists("src/shared/SoundBank.lua"):
+        return {}
+    f = File.get("shared/SoundBank")
+    i = next(k for k in range(len(f.w)) if f.w[k:k + 4] == ["SoundBank", ".", "Events", "="]) + 4
+    out = {}
+    for a in f.args(i):
+        words = [f.w[k] for k in a]
+        if len(a) > 3 and "on = false" not in " ".join(words):
+            out[words[1][1:-1] if words[0] == "[" else words[0]] = " ".join(words[k + 2] for k in range(len(words) - 2) if words[k:k + 2] == ["id", "="])
+    return out
+
+
 def known(memo=set()):
     """every sound name there is"""
     if not memo:
@@ -369,8 +394,7 @@ def known(memo=set()):
         a = File.get("client/Audio")
         i = next(k for k in range(len(a.w)) if a.w[k:k + 3] == ["local", "BUILTIN", "="]) + 3
         memo |= {a.w[x[0]] for x in a.args(i) if x}
-        for p in glob.glob("src/*/SoundBank.lua"):  # the real recordings by ID (27 Dec): every key in it
-            memo |= {k for m in re.findall(r"(?:^|[{,])\s*(?:(\w+)|\[\"([^\"]+)\"\]) = ", read(p), re.M) for k in m if k}
+        memo |= set(bank())
     return memo
 
 
@@ -382,15 +406,16 @@ def missing():
     out = {}
     for p in sorted(glob.glob("src/**/*.lua", recursive=True)):
         raw = read(p)
-        if not re.search(r"Audio\.|SoundPlay|pickCustom|Config\.Sounds|\bhit\(\"", raw):
+        if not re.search(r"Audio\.|pickCustom|Config\.Sounds|\bhit\(\"", raw):
             continue
         f = File.get(p.replace(os.sep, "/")[4:].replace("/init.lua", "").replace(".client.lua", "").replace(".server.lua", "").replace(".lua", ""))
         for k, t in enumerate(f.w):
             names = []
             if t == "(" and f.isname[k - 1]:
                 name = f.chain(k - 1)[0]
+                name = f.short.get(name, name)
                 first = f.args(k)[0]
-                if name in ("Audio.play", "Audio.pickCustom", "pickCustom") or name.startswith("SoundPlay."):
+                if name in ("Audio.play", "Audio.pickCustom", "pickCustom"):  # (SoundPlay.play: a name that is not in the bank gives today's sound)
                     names = f.names_in(first)
                     names += [f.w[x][1:-1] for x in first if f.w[x][0] == '"' and f.w[x + 1] == ".." and f.w[x - 1] != ".." and f.w[x][1:-1] not in starts]
                 elif name in ("Audio.ui", "Audio.uiNow"):
@@ -561,14 +586,18 @@ def main():
     for f, line, name, s in events():
         path = f if isinstance(f, str) else f.path.replace(os.sep, "/")[4:]
         rows.append((path, line, (f if isinstance(f, str) else f.key) + " " + name, name, s))
-    used = {}
+    used, files = {}, {}  # two names for one file are one sound: the player hears no difference
+    for k, i in re.findall(r"^\s*(\w+) = \{? ?\"(rbxassetid://\d+)\"", read("src/shared/ConfigSounds.lua"), re.M):
+        files[k] = i
+    files.update(bank())  # Audio.play asks the bank first
     for r in rows:
         for s in r[4] or ():
-            used.setdefault(s.rstrip("?"), set()).add(r[3].split(".")[-1])
+            s = s.rstrip("?")
+            used.setdefault(files.get(s, s), set()).add(r[3].split(".")[-1])
     silent, shared, new, seen, show = 0, 0, [], set(), "--all" in sys.argv
     for path, line, key, name, s in rows:
         own = {x.rstrip("?") for x in s or ()} - COMMON - {"(a sound)", "UI..."}
-        lent = own and all(len(used[x]) > 1 and not name.startswith(OWNER.get(x, "?")) for x in own)
+        lent = own and all(len(used[files.get(x, x)]) > 1 and not name.startswith(OWNER.get(x, "?")) for x in own)
         seen.add(key)
         text = "%-34s %-46s " % ("%s:%d" % (path, line), name)
         if s:

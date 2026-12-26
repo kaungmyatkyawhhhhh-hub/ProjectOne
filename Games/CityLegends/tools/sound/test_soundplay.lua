@@ -1,0 +1,287 @@
+-- test_soundplay.lua: see test_soundplay.py. arg: 1 = folder of converted modules, 2 = roblox.lua
+local R = dofile(arg[2])
+local loaded = { LowEnd = { on = false } }
+function require(name)
+	if loaded[name] ~= nil then return loaded[name] end
+	local f = assert(io.open(arg[1] .. "/" .. name .. ".lua"), "no module " .. tostring(name))
+	local text = f:read("a")
+	f:close()
+	loaded[name] = assert(load(text, "@" .. name))()
+	return loaded[name]
+end
+local bad = 0
+local function check(ok, what)
+	if not ok then bad = bad + 1 end
+	if not ok or what:sub(1, 1) ~= "." then print((ok and "ok    " or "FAIL  ") .. what) end
+	return ok
+end
+
+-- fake Sounds: they know when they started and how long they are
+local make, born, fired = Instance.new, {}, {}
+local LENGTH, isLoaded = 1.5, true
+Instance.new = function(class, parent)
+	local o = make(class, parent)
+	if class == "Sound" then
+		o.p.IsLoaded, o.p.TimeLength, o.p.Volume, o.p.PlaybackSpeed, o.p.plays = isLoaded, LENGTH, 0.5, 1, 0
+		born[#born + 1] = o
+	end
+	return o
+end
+local M
+for i = 1, 9 do
+	local name, v = debug.getupvalue(getmetatable(R.gui).__index, i)
+	if name == "M" then M = v end
+end
+function M.Play(o) if o.p.ClassName == "Sound" then o.p.plays, o.p.began = o.p.plays + 1, R.now fired[#fired + 1] = o end end
+function M.Stop(o) o.p.began = nil end
+local function sounding()
+	local n = 0
+	for _, s in ipairs(born) do
+		local region = s.p.PlaybackRegion
+		local long = region and region.Max - region.Min or LENGTH
+		if s.p.began and s.p.began + long / s.p.PlaybackSpeed > R.now then n = n + 1 end
+	end
+	return n
+end
+local askedFiles, slow = {}, 0
+R.services.ContentProvider = { PreloadAsync = function(_, list, answer)
+	if slow > 0 then task.wait(slow) end
+	for _, s in ipairs(list) do
+		if s.p.SoundId ~= "" then askedFiles[s.p.SoundId] = true end
+		if answer then answer(s.p.SoundId, Enum.AssetFetchStatus.Success) end
+	end
+end }
+workspace.p.Terrain = make("Folder")
+R.cam.p.CFrame = { Position = Vector3.new(0, 0, 0) }
+local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+
+---------------------------------------------------------------------
+-- SoundPlay
+---------------------------------------------------------------------
+local SoundBank, SoundPlay, LowEnd = require("SoundBank"), require("SoundPlay"), loaded.LowEnd
+local REAL = SoundBank.Events
+local nextId, takeOf = 0, {}
+local function layers(n, takes, cut)
+	local out = {}
+	for i = 1, n do
+		out[i] = {}
+		for k = 1, takes do
+			nextId = nextId + 1
+			out[i][k] = { id = nextId, volume = 0.5 + 0.1 * i, speed = 0.8 + 0.1 * i, from = cut and 0.2 or nil, to = cut and 0.6 or nil }
+			takeOf["rbxassetid://" .. tostring(nextId)] = { out[i][k], out[i] }
+		end
+	end
+	return out
+end
+SoundBank.Events = {
+	Shot = { level = "Feedback", max = 4, layers = layers(3, 3, true) },
+	Hit = { level = "Feedback", max = 3, layers = layers(4, 4) },
+	Step = { level = "Feedback", gap = 0.05, layers = layers(1, 4) },
+	Win = { level = "Key", max = 1, gap = 1, layers = layers(2, 2) },
+	Crash = { level = "Feedback", max = 3, layers = layers(3, 5) },
+	Horn = { level = "Feedback", tune = true, layers = layers(1, 2) },
+}
+local names = { "Shot", "Hit", "Step", "Win", "Crash" }
+for name in pairs(SoundBank.Events) do SoundPlay.load(name) end
+local made = #born
+
+local function many(limit, total)
+	local lastSpeed, lastTake, times = {}, {}, {}
+	local got = { plays = 0, sounds = 0, most = 0, low = 9, high = 0, near = 9 }
+	local wrong = { speed = 0, same = 0, take = 0, apart = 0, layers = 0, volume = 0, voices = 0, burst = 0 }
+	while got.plays < total do
+		local name = names[math.random(#names)]
+		local event, before = SoundBank.Events[name], sounding()
+		fired = {}
+		local taken = SoundPlay.play(name, 0.8, 1)
+		assert(taken, "the bank did not take " .. name)
+		if #fired > 0 then
+			got.plays, got.sounds = got.plays + 1, got.sounds + #fired
+			if #fired < #event.layers and before + #event.layers <= limit then wrong.layers = wrong.layers + 1 end
+			local pitch
+			for _, s in ipairs(fired) do
+				local take, layer = table.unpack(takeOf[s.p.SoundId])
+				local p = s.p.PlaybackSpeed / take.speed
+				if pitch and math.abs(p - pitch) > 1e-9 then wrong.apart = wrong.apart + 1 end -- (layers of one play, one pitch)
+				pitch = p
+				if s.p.began ~= fired[1].p.began then wrong.layers = wrong.layers + 1 end
+				if lastTake[layer] == take then wrong.take = wrong.take + 1 end
+				lastTake[layer] = take
+				local dB = 20 * math.log(s.p.Volume / (take.volume * 0.8), 10)
+				if math.abs(dB) > 1.0001 then wrong.volume = wrong.volume + 1 end
+			end
+			got.low, got.high = math.min(got.low, pitch), math.max(got.high, pitch)
+			if pitch < 0.92 or pitch > 1.08 then wrong.speed = wrong.speed + 1 end
+			if lastSpeed[name] then
+				local d = math.abs(pitch - lastSpeed[name])
+				got.near = math.min(got.near, d)
+				if d < 0.02 then wrong.same = wrong.same + 1 end
+			end
+			lastSpeed[name] = pitch
+			local t = times[name] or {}
+			t[#t + 1] = R.now
+			times[name] = t
+			if #t > 3 and t[#t] - t[#t - 3] < 0.1 then wrong.burst = wrong.burst + 1 end
+			got.most = math.max(got.most, sounding())
+		end
+		if sounding() > limit then wrong.voices = wrong.voices + 1 end
+		if math.random() < 0.8 then R.run(math.random() * 0.06) end
+	end
+	local sum = 0
+	for _, v in pairs(wrong) do sum = sum + v end
+	check(sum == 0, string.format("%s plays (%s Sounds): speed %.4f to %.4f, nearest to the one before %.4f, most voices %s of %s", tostring(got.plays), tostring(got.sounds), got.low, got.high, got.near, tostring(got.most), tostring(limit)))
+	for k, v in pairs(wrong) do check(v == 0, "." .. k .. " wrong " .. tostring(v) .. " times") end
+end
+many(24, 10000)
+LowEnd.on = true
+R.run(3)
+many(12, 3000)
+LowEnd.on = false
+check(#born == made, "no new Sound while playing: " .. tostring(#born) .. " Sounds for " .. tostring(nextId) .. " takes")
+R.run(3)
+
+local function plays(name, where) fired = {} R.run(3) return SoundPlay.play(name, 1, 1, where), #fired end
+local _, close = plays("Hit", Vector3.new(50, 0, 0))
+local _, far = plays("Hit", Vector3.new(120, 0, 0))
+local gone, none = plays("Hit", Vector3.new(250, 0, 0))
+check(close == 4 and far == 2 and none == 0 and gone, "far away: 4 layers at 50 studs, 2 at 120, none at 250")
+for _ = 1, 50 do
+	plays("Horn")
+	check(fired[1].p.PlaybackSpeed == 0.9, ".a tuned event keeps its pitch")
+end
+local held = {}
+SoundPlay.onKey = function(t) held[#held + 1] = t end
+plays("Win")
+check(#held == 1 and held[1] > 1, "a Key asks music and Bed to step back once")
+isLoaded = false
+SoundBank.Events.Late = { level = "Feedback", layers = layers(2, 2) }
+local first = SoundPlay.play("Late")
+for i = made + 1, #born do born[i].p.IsLoaded = true end
+fired = {}
+check(first == false and SoundPlay.play("Late") == true and #fired == 2, "not loaded yet: today's sound; the next time the new one")
+isLoaded = true
+SoundBank.force("old")
+local a = plays("Hit")
+SoundBank.force("new")
+SoundBank.On = false
+local b = plays("Hit")
+SoundBank.force(nil)
+local c = plays("Hit")
+SoundBank.On = true
+SoundBank.Events.Hit.on = false
+local d = plays("Hit")
+check(not a and b and not c and not d and not SoundPlay.play("NoSuchEvent"), "switches: force old / new, On, one event off")
+
+-- the real bank
+SoundBank.Events = REAL
+local Config, Cars = require("Config"), require("Cars")
+local carIds = {}
+for key, id in pairs(Config.Sounds) do
+	if key:find("^Exhaust_") or key:find("^Engine") or key:find("^Shared") then carIds[tostring(id):match("%d+")] = key end
+end
+for name, e in pairs(REAL) do
+	check(({ Key = 1, Feedback = 1, Bed = 1 })[e.level] and #e.layers > 0, "." .. name .. ": level or layers")
+	check(not name:find("^Engine") and not name:find("^Exhaust") and not name:find("^Shared"), "." .. name .. " is a car's own sound")
+	for _, layer in ipairs(e.layers) do
+		check(#layer > 0, "." .. name .. ": an empty layer")
+		for _, t in ipairs(layer) do
+			check(type(t.id) == "number" and not carIds[tostring(t.id)], "." .. name .. ": id " .. tostring(t.id))
+			check(not t.to or t.to > (t.from or 0), "." .. name .. ": from / to of " .. tostring(t.id))
+		end
+	end
+end
+print("      the real bank: " .. tostring(count(REAL)) .. " events")
+
+---------------------------------------------------------------------
+-- Audio: loading, and the cars' own sounds against the version before
+---------------------------------------------------------------------
+SoundBank.force("old")
+local Old, New = require("AudioOld"), require("Audio")
+local folder = make("Folder")
+folder.Name = "PlayerCars"
+folder.Parent = workspace
+R.player.p.Name = "me"
+local model = make("Model")
+model.Name = "me"
+model:SetAttribute("CarId", "nisun_350z")
+model.Parent = folder
+
+askedFiles = {}
+task.spawn(Old.preload)
+local before = count(askedFiles)
+askedFiles, slow = {}, 0.5
+task.spawn(New.preload)
+local waited
+task.spawn(function() local t = R.now New.waitReady(5) waited = R.now - t end)
+R.run(3)
+print(string.format("      files loaded before the first drive: %s, now %s (nisun_350z); waited %.1f s at 0.5 s a request", tostring(before), tostring(count(askedFiles)), waited))
+check(count(askedFiles) < 70 and waited < 5, "the start loads the general sounds and the own car only")
+
+local function part() local p = make("Part") p.Parent = workspace return p end
+local function ids(from) local t = {} for i = from, #born do if not born[i].p._dead then t[born[i].p.SoundId] = true end end return t end
+local at = #born + 1
+New.engine("Coupe", nil, "nisun_350z"):destroy()
+check(born[at + 4] and born[at + 4].p.Name:find("^Exhaust"), "the own car has its real sound at once")
+at = #born + 1
+local e = New.engine("Supercar", part(), "lambrini_svj")
+e:setRunning(true)
+e:setRedline(8500)
+e:update(0.5, 1, 0.3, 0)
+local early = ids(at)
+R.run(2)
+e:update(0.5, 1, 0.3, 0)
+local late = ids(at)
+check(early[Config.Sounds.Engine] and not early[Config.Sounds.Exhaust_lambrini_svj_Mid] and late[Config.Sounds.Exhaust_lambrini_svj_Mid], "a car heard for the first time: the shared engine, then its own")
+e:destroy()
+check(next(ids(at)) == nil, ".destroy leaves a Sound behind")
+
+-- one drive, every Sound written down at every step
+local EFFECT = { "Level", "LowGain", "MidGain", "HighGain", "Depth", "Duty", "Frequency", "Enabled", "RollOffMode", "RollOffMinDistance", "RollOffMaxDistance", "Looped", "SoundId", "Volume", "PlaybackSpeed", "TimePosition", "plays", "_dead" }
+local function write(out, o)
+	out[#out + 1] = o.p.ClassName .. tostring(o.p.Name)
+	for _, k in ipairs(EFFECT) do local v = o.p[k] if v ~= nil then out[#out + 1] = k .. (type(v) == "number" and string.format("%.17g", v) or tostring(v)) end end
+	for _, child in ipairs(o.p._kids) do write(out, child) end
+end
+local TUNED = { loud = 2, decat = true, spool = 1, bov = true, boostMod = true, twin = true, downpipe = true, pop = "crackle" }
+local function drive(Audio, spec, parent, layout, mods)
+	math.randomseed(7)
+	R.now = 1000
+	born = {}
+	local out = {}
+	local engine = Audio.engine(spec.Class, parent, spec.Id, layout)
+	engine:setRedline(7800)
+	engine:setMods(mods)
+	engine:setCabin(mods.decat == true)
+	engine:crank()
+	for i = 1, 90 do
+		R.now = R.now + 1 / 20
+		local go = i % 30 < 20
+		if i == 40 then engine:setTunnel(true) engine:setLaunch(true) end
+		if i == 50 then engine:setLaunch(false) engine:setDistance(200) end
+		if i % 18 == 0 then engine:shift(true) end
+		if i % 25 == 0 then engine:shift(false, 0.6) engine:pop(0.8) end
+		engine:update(go and 0.3 + (i % 20) / 28 or 0.6, go and 1 or 0, i / 90, i % 40, 1, 0)
+		for _, s in ipairs(born) do write(out, s) end
+	end
+	local n = #born
+	engine:destroy()
+	return table.concat(out, "\n"), n
+end
+local runs, differ, sounds = 0, 0, 0
+for _, spec in ipairs(Cars.List) do
+	slow = 0
+	New.loadCar(spec.Id)
+	for _, mods in ipairs({ {}, TUNED }) do
+		for _, where in ipairs({ false, part() }) do
+			for _, layout in ipairs({ false, "V10" }) do
+				local x = drive(Old, spec, where or nil, layout or nil, mods)
+				local y, n = drive(New, spec, where or nil, layout or nil, mods)
+				runs, sounds = runs + 1, sounds + n
+				if x ~= y then differ = differ + 1 end
+			end
+		end
+	end
+end
+check(differ == 0, string.format("cars as before: %s drives with %s cars (%s Sounds), %s differ in an id, volume, speed, effect or start", tostring(runs), tostring(#Cars.List), tostring(sounds), tostring(differ)))
+print(bad == 0 and "ALL PASS" or tostring(bad) .. " FAILED")
+os.exit(bad == 0 and 0 or 1)

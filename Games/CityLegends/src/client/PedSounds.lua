@@ -16,6 +16,7 @@
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 
 local PedSounds = {}
 
@@ -64,23 +65,25 @@ local function pooled(): Sound?
 end
 
 local function plant(w)
-	local id = Audio.pickCustom("Step")
-	if not id then
-		return
-	end
-	local s = pooled()
-	if not s or not att then
-		return
-	end
 	local foot = w.pos
 	rayParams.FilterDescendantsInstances = { w.fig.model }
 	local hit = Workspace:Raycast(foot + Vector3.new(0, 2, 0), Vector3.new(0, -6, 0), rayParams)
 	local g = hit and GROUND[hit.Material] or { 1, 1 }
 	local run = w.gait == "run"
-	att.WorldPosition = if hit then hit.Position else foot
+	local at = if hit then hit.Position else foot
+	local volume, speed = (if run then 0.8 else 0.45) * g[1], (if run then 1.06 else 0.97) * g[2]
+	if SoundPlay.play("Step", volume, speed, at) then
+		return
+	end
+	local id = Audio.pickCustom("Step")
+	local s = if id then pooled() else nil
+	if not s or not att then
+		return
+	end
+	att.WorldPosition = at
 	s.SoundId = id
-	s.Volume = (if run then 0.8 else 0.45) * g[1] * (0.9 + math.random() * 0.2)
-	s.PlaybackSpeed = (if run then 1.06 else 0.97) * g[2] * (0.94 + math.random() * 0.12)
+	s.Volume = volume * (0.9 + math.random() * 0.2)
+	s.PlaybackSpeed = speed * SoundPlay.pitch("Step")
 	s.TimePosition = 0
 	s:Play()
 end
@@ -150,9 +153,12 @@ function PedSounds.hit(w: any, part: BasePart, speed: number, knocked: boolean)
 	lastHit[w] = now
 	local k = math.clamp(speed / 60, 0, 1)
 	local heavy = knocked and k > 0.3
-	local thud = Audio.pickCustom(if heavy then "ThudHeavy" else "ThudSoft")
-	if thud then
-		oneShot(thud, part, if knocked then 0.5 + 0.4 * k else 0.35, 0.95 + math.random() * 0.1, 90)
+	local thud = if heavy then "ThudHeavy" else "ThudSoft"
+	local thudId = Audio.pickCustom(thud)
+	if SoundPlay.play(thud, if knocked then 0.5 + 0.4 * k else 0.35, 1, part) then
+		-- (the bank's recordings)
+	elseif thudId then
+		oneShot(thudId, part, if knocked then 0.5 + 0.4 * k else 0.35, SoundPlay.pitch(thud), 90)
 	else
 		Audio.play("thud", if knocked then 0.5 + 0.3 * k else 0.2, if knocked then 0.75 else 1.1, part)
 	end
@@ -169,14 +175,12 @@ function PedSounds.hit(w: any, part: BasePart, speed: number, knocked: boolean)
 		oneShot(VOICES[math.random(1, #VOICES)], part, if knocked then 0.75 else 0.55, pitch, 80)
 	end
 	if knocked then
-		local tumble = Audio.pickCustom("Tumble")
-		if tumble then
-			task.delay(0.3 + 0.2 * (1 - k), function()
-				if part.Parent then
-					oneShot(tumble, part, 0.35 + 0.35 * k, 0.9 + math.random() * 0.15, 70)
-				end
-			end)
-		end
+		task.delay(0.3 + 0.2 * (1 - k), function()
+			local tumble = Audio.pickCustom("Tumble")
+			if part.Parent and not SoundPlay.play("Tumble", 0.35 + 0.35 * k, 1, part) and tumble then
+				oneShot(tumble, part, 0.35 + 0.35 * k, 0.98 * SoundPlay.pitch("Tumble"), 70)
+			end
+		end)
 	end
 end
 

@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 
 local Knockables = {}
 
@@ -309,6 +310,9 @@ local function knock(g: Group, dir: Vector3, speed: number)
 	local k = key :: BasePart
 	k:ApplyImpulseAtPosition(flat * k.AssemblyMass * push * K.Push, k.Position + Vector3.new(0, k.Size.X * 0.3, 0))
 	k.AssemblyAngularVelocity += flat:Cross(Vector3.yAxis) * -math.clamp(push / 25, 1.5, 5)
+	-- (26 Dec) lamps, signals and trees fell without a sound; only the bank has these two
+	local tree = g.key.Material == Enum.Material.Wood or (g.model ~= nil and g.model.Name == "Tree")
+	SoundPlay.play(if tree then "KnockTree" else "KnockPole", 0.4 + 0.6 * push / 160, 1, g.base)
 end
 
 local function restore(g: Group)

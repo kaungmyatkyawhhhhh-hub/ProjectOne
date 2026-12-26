@@ -8,6 +8,7 @@
 	    a sign over each of the three ways out; red edges while a light is on you; in the truck's box you ride along
 ]]
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -515,6 +516,22 @@ local function closeCamera(on: boolean)
 	end
 end
 
+-- the whole room is there: every piece of the inside came in (StationPlace writes how many: attribute Pieces), its meshes
+-- are loaded, there is a floor under you and the cell's door hangs
+local function complete(root: BasePart): boolean
+	local map = Config.mapRoot()
+	local s = map and map:FindFirstChild("PoliceStation")
+	local room = s and s:FindFirstChild("Inside")
+	local solid = s and s:FindFirstChild("Solid")
+	if not room or not solid or not rig or #room:GetChildren() < ((room:GetAttribute("Pieces") :: number?) or 1) then
+		return false
+	end
+	local ray = RaycastParams.new()
+	ray.FilterType = Enum.RaycastFilterType.Include
+	ray.FilterDescendantsInstances = { solid }
+	return workspace:Raycast(root.Position, v(0, -8, 0), ray) ~= nil
+end
+
 -- arrested: the BUSTED banner over the street, then black, then on your feet in the cell
 local entering = 0
 local function enter()
@@ -527,7 +544,24 @@ local function enter()
 	while not there and os.clock() < deadline and player:GetAttribute("Lockup") do
 		task.wait(0.1)
 		local root = myRoot()
-		there = root ~= nil and JD.zone(F:PointToObjectSpace(root.Position)) == "cell"
+		there = root ~= nil and JD.zone(F:PointToObjectSpace(root.Position)) == "cell" and complete(root)
+	end
+	if my ~= entering or not player:GetAttribute("Lockup") then
+		return
+	end
+	local map = Config.mapRoot()
+	local s = map and map:FindFirstChild("PoliceStation")
+	local room = s and s:FindFirstChild("Inside")
+	if room then -- (the meshes themselves, at most 3 s)
+		local loaded = false
+		task.spawn(function()
+			pcall(ContentProvider.PreloadAsync, ContentProvider, room:GetChildren())
+			loaded = true
+		end)
+		local till = os.clock() + 3
+		while not loaded and os.clock() < till do
+			task.wait()
+		end
 	end
 	if my ~= entering or not player:GetAttribute("Lockup") then
 		return

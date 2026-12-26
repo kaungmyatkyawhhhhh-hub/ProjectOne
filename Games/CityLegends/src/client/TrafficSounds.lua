@@ -17,6 +17,7 @@
 local Workspace = game:GetService("Workspace")
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 
 local TrafficSounds = {}
 
@@ -50,6 +51,7 @@ local function sound(parent: Instance, id: string, minD: number, maxD: number): 
 	s.RollOffMode = Enum.RollOffMode.InverseTapered
 	s.RollOffMinDistance = minD
 	s.RollOffMaxDistance = maxD
+	s.SoundGroup = Audio.bed -- (the city: steps back under a big moment)
 	s.Parent = parent
 	return s
 end
@@ -187,6 +189,10 @@ local function blow(npc, st, pattern: string)
 		for i, len in beeps do
 			if not npc.root.Parent then
 				return
+			end
+			if SoundPlay.play(spec[1], 0.75, spec[2] * st.pitch, npc.pos) then
+				task.wait(len + 0.13)
+				continue
 			end
 			local s = Instance.new("Sound")
 			s.Name = "Honk"

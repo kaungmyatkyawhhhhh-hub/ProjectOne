@@ -17,12 +17,15 @@
 	  ambience  : low city night hum; reverb switches to "tunnel" inside the tunnel
 	  rain      : looping rain bed faded in/out by Weather
 
-	Any asset id put in Config.Sounds is checked at startup and replaces the
-	built-in layer only if it actually loads.
+	Any asset id put in Config.Sounds is checked and replaces the built-in layer
+	only if it actually loads: the general ones at startup, a car's own when that
+	car is first heard (Audio.loadCar).
+	Layered real recordings per event: shared/SoundBank, played by SoundPlay.
 ]]
 
 local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -33,6 +36,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Cars = require(Shared:WaitForChild("Cars"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 
 local Audio = {}
 
@@ -75,6 +79,14 @@ local function effect(className: string, parent: Instance, props: { [string]: an
 	return e
 end
 
+-- what lies under everything (city background, rain, traffic): steps back as one under a big moment. Never a car's own
+-- engine in here
+local bed = Instance.new("SoundGroup")
+bed.Name = "Bed"
+bed.Parent = SoundService
+Audio.bed = bed
+SoundPlay.bed = bed
+
 ---------------------------------------------------------------------
 -- Startup: verify custom ids, set reverb, ambience
 ---------------------------------------------------------------------
@@ -83,7 +95,7 @@ function Audio.init()
 	SoundService.DistanceFactor = 3.33 -- 1 stud ~= 0.3 m
 	SoundService.RolloffScale = 0.6
 
-	-- test-load every configured id (in parallel, during the loading screen)
+	-- test-load the general ids (in parallel, during the loading screen)
 	-- (21 Nov, owner: "make the loading screen ingame load fast") in the background: it held the start ~5 s (Studio
 	-- Play); the music starts when it is done, and a car waits for it (Audio.waitReady) before its sounds are picked
 	task.spawn(Audio.preload)
@@ -91,6 +103,7 @@ function Audio.init()
 	local amb = newSound(BUILTIN.wind, SoundService, 0.06, true)
 	amb.Name = "Ambience"
 	amb.PlaybackSpeed = 0.42
+	amb.SoundGroup = bed
 	effect("EqualizerSoundEffect", amb, { LowGain = 4, MidGain = -6, HighGain = -30 })
 	amb:Play()
 
@@ -113,33 +126,40 @@ function Audio.init()
 	end)
 end
 
-local soundsReady = false
--- wait (at most maxWait seconds) until the sound check is done, so a car's engine id is picked from the checked list
-function Audio.waitReady(maxWait: number)
-	local by = os.clock() + maxWait
-	while not soundsReady and os.clock() < by do
-		task.wait(0.1)
-	end
-end
+local soundsReady = false -- the general ones are checked
+local asked: { [string]: boolean }, checked: { [string]: boolean } = {}, {} -- by key of Config.Sounds
 
-function Audio.preload()
-	local probes: { [Sound]: string } = {}
-	local list = {}
-	for key, value in Config.Sounds do
-		local ids = if type(value) == "table" then value elseif type(value) == "string" then { value } else {}
+-- test-loads the sounds of these keys and waits for the answer, also when somebody else asked for one
+local function fetch(keys: { string })
+	local keysOf: { [string]: { string } } = {}
+	local probes: { Sound } = {}
+	local mine: { string } = {}
+	for _, key in keys do
+		local value = Config.Sounds[key]
+		if asked[key] or value == nil then
+			continue
+		end
+		asked[key] = true
+		table.insert(mine, key)
+		local ids = if type(value) == "table" then value else { value }
 		for _, id in ids do
 			if type(id) == "string" and id ~= "" then
-				local probe = Instance.new("Sound")
-				probe.SoundId = id
-				probes[probe] = key
-				table.insert(list, probe)
+				if not keysOf[id] then
+					keysOf[id] = {}
+					local probe = Instance.new("Sound")
+					probe.SoundId = id
+					table.insert(probes, probe)
+				end
+				table.insert(keysOf[id], key)
 			end
 		end
 	end
-	local ok = pcall(function()
-		ContentProvider:PreloadAsync(list, function(contentId, status)
-			for probe, key in probes do
-				if probe.SoundId == contentId then
+	if #probes > 0 then
+		local ok = pcall(function()
+			ContentProvider:PreloadAsync(probes, function(contentId, status)
+				local list = keysOf[contentId] or {}
+				keysOf[contentId] = nil
+				for _, key in list do
 					if status == Enum.AssetFetchStatus.Success then
 						custom[key] = custom[key] or {}
 						table.insert(custom[key], contentId)
@@ -147,17 +167,65 @@ function Audio.preload()
 						warn(`[CityLegends] sound {key} ({contentId}) did not load ({status.Name}); using the built-in sound`)
 					end
 				end
-			end
+			end)
 		end)
+		if not ok then
+			warn("[CityLegends] could not preload sounds; using built-in audio")
+		end
+		for _, probe in probes do
+			probe:Destroy()
+		end
+	end
+	for _, key in mine do
+		checked[key] = true
+	end
+	for _, key in keys do
+		while asked[key] and not checked[key] do
+			task.wait(0.1)
+		end
+	end
+end
+
+-- the bank's files come last, a little at a time: today's sounds stand in until then
+local bankAsked = false
+local function loadBank()
+	if not bankAsked then
+		bankAsked = true
+		SoundPlay.loadAll()
+	end
+end
+
+-- wait (at most maxWait seconds) until the sound check is done and your own car's recordings are in, so its engine is
+-- the real one from the first second
+function Audio.waitReady(maxWait: number)
+	local by = os.clock() + maxWait
+	local cars = workspace:FindFirstChild("PlayerCars")
+	local mine = if cars then cars:FindFirstChild(Players.LocalPlayer.Name) else nil
+	local carIn = false
+	task.spawn(function()
+		Audio.loadCar(if mine then mine:GetAttribute("CarId") else nil)
+		carIn = true
 	end)
-	if not ok then
-		warn("[CityLegends] could not preload sounds; using built-in audio")
+	while not (soundsReady and carIn) and os.clock() < by do
+		task.wait(0.1)
 	end
-	for probe in probes do
-		probe:Destroy()
+	task.delay(15, loadBank)
+end
+
+-- (26 Dec) only the general sounds at the start: it was every sound of every car, 238 files, and the first car waited
+-- for all of them. Music streams when its turn comes (playIndex skips a track that won't)
+function Audio.preload()
+	local general = {}
+	for key in Config.Sounds do
+		-- (the one per-car engine that swapped engines use is general)
+		if key ~= "Music" and not string.find(key, "^Exhaust_") and (key == "Engine_ferrara_458" or not string.find(key, "^Engine_")) then
+			table.insert(general, key)
+		end
 	end
+	fetch(general)
 	soundsReady = true
 	Audio.startMusic()
+	task.delay(60, loadBank) -- (somebody who stays on foot)
 end
 
 ---------------------------------------------------------------------
@@ -175,7 +243,7 @@ local index = 1
 
 local function stationTracks(i: number): { string }
 	if i == 1 then
-		return custom.Music or {}
+		return Config.Sounds.Music or {}
 	end
 	local st = Config.Radio.Stations[i]
 	return if st then st.tracks else {}
@@ -279,6 +347,7 @@ function Audio.setSfxLevel(k: number)
 		g.Name = "Effects"
 		g.Parent = SoundService
 		sfxGroup = g
+		bed.Parent = g -- (a group in a group: the slider turns the bed down too)
 		local function adopt(d: Instance)
 			if d:IsA("Sound") and d ~= musicSound and d.Name ~= "Music" and d.SoundGroup == nil then
 				d.SoundGroup = g
@@ -294,7 +363,9 @@ function Audio.setSfxLevel(k: number)
 	(sfxGroup :: SoundGroup).Volume = math.clamp(k, 0, 1)
 end
 
-function Audio.play(key: string, volume: number, speed: number?, parent: Instance?): Sound
+-- today's way: a Sound of its own. A car's own sounds (backfire, starter, blinker) come straight here: never the bank,
+-- never the pitch rule
+local function playNow(key: string, volume: number, speed: number?, parent: Instance?): Sound
 	local id = pickCustom(key) or BUILTIN[key] or key
 	local s = newSound(id, parent or SoundService, volume)
 	s.PlaybackSpeed = speed or 1
@@ -303,26 +374,47 @@ function Audio.play(key: string, volume: number, speed: number?, parent: Instanc
 	return s
 end
 
+-- hits, steps and pickups: another pitch every time, 0.92 to 1.08 round the caller's own (owner, 26 Dec)
+local VARIES = { Crash = true, thud = true, ThudSoft = true, ThudHeavy = true, HandThud = true, HandClunk = true, CutUp = true, UICash = true }
+local unheard = Instance.new("Sound") -- what a caller gets when the bank kept quiet (too far, too many)
+
+function Audio.play(key: string, volume: number, speed: number?, parent: Instance?): Sound
+	local taken, s = SoundPlay.play(key, volume, speed, parent)
+	if taken then
+		return s or unheard
+	end
+	return playNow(key, volume, (speed or 1) * (if VARIES[key] then SoundPlay.pitch(key) else 1), parent)
+end
+
 -- (2026-11-26) the UI sound family (Config.Sounds.UI*): one sound per press. A button's own sound (Audio.ui) wins over
 -- the plain click its kit button also plays: the click waits 30 ms and stays quiet if a UI sound came in between
 local lastUi = 0
 local UI_FALLBACK = { Tab = { "tick", 1.9 }, Open = { "swoosh", 1.3 }, Close = { "swoosh", 1.0 }, Confirm = { "tick", 2.2 }, Cash = { "tick", 2.6 }, LevelUp = { "boom", 1.0 }, Error = { "tick", 0.9 } }
 local UI_VOLUME = { Tab = 0.5, Open = 0.5, Close = 0.45, Confirm = 0.6, Cash = 0.55, LevelUp = 0.7, Error = 0.5 }
--- the music steps back under a big moment (NFS Unbound's mix rule: the most important sound wins), then returns
-local duckUntil = 0
-local function duck(depth: number, hold: number)
+-- the music and the bed step back under a big moment (NFS Unbound's mix rule: the most important sound wins), then return
+local TweenService = game:GetService("TweenService")
+local duckUntil, duckDepth = 0, 1
+local function stepBack(depth: number, seconds: number)
+	TweenService:Create(bed, TweenInfo.new(seconds), { Volume = depth }):Play()
 	local m = musicSound
-	if not m or musicMuted then
-		return
+	if m and not musicMuted then
+		TweenService:Create(m, TweenInfo.new(seconds), { Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel * depth }):Play()
 	end
-	local full = (Config.Sounds.MusicVolume or 0.22) * musicLevel
-	m.Volume = full * depth
-	duckUntil = os.clock() + hold
-	task.delay(hold, function()
-		if os.clock() >= duckUntil - 0.01 and musicSound == m and not musicMuted then
-			game:GetService("TweenService"):Create(m, TweenInfo.new(0.5), { Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel }):Play()
+end
+local function duck(depth: number, hold: number)
+	local now = os.clock()
+	-- (two big moments at once: the deeper one counts, they don't add up)
+	duckDepth = if now < duckUntil then math.min(depth, duckDepth) else depth
+	duckUntil = math.max(duckUntil, now + hold)
+	stepBack(duckDepth, 0.03)
+	task.delay(duckUntil - now, function()
+		if os.clock() >= duckUntil - 0.01 then
+			stepBack(1, 0.5)
 		end
 	end)
+end
+SoundPlay.onKey = function(length: number)
+	duck(0.5, length) -- (-6 dB)
 end
 function Audio.ui(name: string, pitch: number?)
 	local at = os.clock()
@@ -369,9 +461,9 @@ end
 -- cut-up reward: swoosh + a chime that climbs with the combo
 function Audio.cutUp(combo: number, label: string?)
 	if custom.CutUp then
-		Audio.play("CutUp", 0.55, 0.95 + math.random() * 0.2)
+		Audio.play("CutUp", 0.55, 1.05)
 	else
-		Audio.play("swoosh", 0.55, 1.35 + math.random() * 0.15)
+		Audio.play("swoosh", 0.55, 1.42 * SoundPlay.pitch("CutUp"))
 	end
 	local pitch = 1.4 + math.min(combo, 12) * 0.08
 	Audio.play("tick", 0.5, pitch)
@@ -387,27 +479,35 @@ end
 
 function Audio.crash(severity: number)
 	local k = math.clamp(severity / 120, 0.15, 1)
-	if custom.Crash then
-		Audio.play("Crash", 0.35 + 0.65 * k, 0.95 + math.random() * 0.1)
-		Audio.play("thud", 0.4 + 0.4 * k, 0.8)
+	if SoundPlay.play("Crash", 0.35 + 0.65 * k) then
 		return
 	end
-	local boom = Audio.play("boom", 0.25 + 0.55 * k, 0.75 + math.random() * 0.1)
+	local pitch = SoundPlay.pitch("Crash") -- (one for both layers)
+	if custom.Crash then
+		playNow("Crash", 0.35 + 0.65 * k, pitch)
+		playNow("thud", 0.4 + 0.4 * k, 0.8 * pitch)
+		return
+	end
+	local boom = playNow("boom", 0.25 + 0.55 * k, 0.8 * pitch)
 	effect("EqualizerSoundEffect", boom, { LowGain = 6, MidGain = 0, HighGain = -12 })
-	Audio.play("thud", 0.6 + 0.4 * k, 0.8)
+	playNow("thud", 0.6 + 0.4 * k, 0.8 * pitch)
 end
 
 -- (2026-11-07) grinding a wall: the crash sound, short, quiet and high
 function Audio.scrape(k: number)
+	if SoundPlay.play("Scrape", k) then
+		return
+	end
+	local pitch = SoundPlay.pitch("Scrape")
 	if custom.Crash then
-		Audio.play("Crash", 0.1 + 0.16 * k, 1.5 + math.random() * 0.3)
+		playNow("Crash", 0.1 + 0.16 * k, 1.65 * pitch)
 	else
-		Audio.play("thud", 0.15 * k, 1.8)
+		playNow("thud", 0.15 * k, 1.8 * pitch)
 	end
 end
 
 function Audio.backfire(parent: Instance?)
-	local s = Audio.play("boom", 0.18, 2.3 + math.random() * 0.4, parent)
+	local s = playNow("boom", 0.18, 2.3 + math.random() * 0.4, parent)
 	effect("EqualizerSoundEffect", s, { LowGain = -4, MidGain = 4, HighGain = -6 })
 	if parent then
 		s.RollOffMaxDistance = 300
@@ -428,6 +528,7 @@ function Audio.rainLoop(): Sound?
 	end
 	local s = newSound(id or BUILTIN.wind, SoundService, 0, true)
 	s.Name = "Rain"
+	s.SoundGroup = bed
 	if not id then
 		s.PlaybackSpeed = 1.3
 		effect("EqualizerSoundEffect", s, { LowGain = -26, MidGain = -3, HighGain = 2 })
@@ -442,7 +543,7 @@ function Audio.boom(volume: number?)
 		Audio.play("Impact", volume or 0.55, 1)
 		return
 	end
-	local s = Audio.play("boom", volume or 0.55, 0.55)
+	local s = playNow("boom", volume or 0.55, 0.55)
 	effect("EqualizerSoundEffect", s, { LowGain = 8, MidGain = -4, HighGain = -20 })
 	effect("ReverbSoundEffect", s, { DecayTime = 2.5, Density = 1, Diffusion = 1, DryLevel = 0, WetLevel = -4 })
 end
@@ -458,18 +559,18 @@ end
 
 -- the blinker relay: a soft click on, a softer one off
 function Audio.tick(on: boolean)
-	local snd = Audio.play("tick", if on then 0.22 else 0.14, if on then 1.3 else 1.05)
+	local snd = playNow("tick", if on then 0.22 else 0.14, if on then 1.3 else 1.05)
 	snd.Name = "BlinkerTick"
 end
 
 function Audio.engineStart(parent: Instance?)
 	if custom.EngineStart then
-		Audio.play("EngineStart", 0.6, 1, parent)
+		playNow("EngineStart", 0.6, 1, parent)
 	end
 end
 
 function Audio.whoosh(volume: number?, speed: number?)
-	local s = Audio.play("wind", volume or 0.5, speed or 1.8)
+	local s = playNow("wind", volume or 0.5, speed or 1.8)
 	effect("EqualizerSoundEffect", s, { LowGain = -6, MidGain = 3, HighGain = 0 })
 	task.delay(0.6, function()
 		if s.Parent then
@@ -519,6 +620,28 @@ local function exhaustSet(carId: string?): { [string]: string }?
 	return if set.Idle or set.Mid or set.High then set else nil
 end
 
+-- loads a car's own recordings, and its base car's when it has no set (a SPORT / TOP trim); waits until they are in.
+-- Safe to call early and often
+local carIn: { [string]: boolean } = {}
+function Audio.loadCar(carId: string?)
+	if not carId or carIn[carId] then
+		return
+	end
+	local function own(id: string)
+		local keys = { "Engine_" .. id }
+		for _, part in EXHAUST_PARTS do
+			table.insert(keys, "Exhaust_" .. id .. "_" .. part)
+		end
+		fetch(keys)
+	end
+	own(carId)
+	local spec = Cars.get(carId) :: any
+	if spec and spec.BaseId and not exhaustSet(carId) then
+		own(spec.BaseId)
+	end
+	carIn[carId] = true
+end
+
 -- four-band sets (the SVJs): each band's loudness (owner, 2026-11-03: "make the low rev and mid
 -- rev louder")
 local BAND_GAIN = { Idle = 1, Low = 1.7, Mid = 1.7, High = 1 }
@@ -544,7 +667,7 @@ local LAYOUT = {
 	parent: a BasePart for positional (3D) sound, or nil for 2D (the local
 	player's own car always plays 2D so it sounds the same in every camera).
 ]]
-function Audio.engine(class: string, parent: Instance?, carId: string?, layout: string?): Engine
+local function buildEngine(class: string, parent: Instance?, carId: string?, layout: string?): Engine
 	local holder = parent or SoundService
 	local base = CLASS_PITCH[class] or 1
 	local positional = parent ~= nil and parent:IsA("BasePart")
@@ -1258,6 +1381,52 @@ function Audio.engine(class: string, parent: Instance?, carId: string?, layout: 
 	end
 
 	return self :: Engine
+end
+
+-- a car whose recordings are still on their way gets the shared engine first and its own the moment they are in
+local SETTERS = { "setRunning", "setLaunch", "setTunnel", "setMods", "setRedline", "setCabin", "setDistance" }
+local OTHERS = { "update", "shift", "crank", "pop" }
+function Audio.engine(class: string, parent: Instance?, carId: string?, layout: string?): Engine
+	local ownId = if layout and LAYOUT[layout] then nil else carId -- (a swapped engine plays none of the car's own)
+	if ownId and not carIn[ownId] then
+		task.spawn(Audio.loadCar, ownId)
+	end
+	if soundsReady and (not ownId or carIn[ownId]) then
+		return buildEngine(class, parent, carId, layout)
+	end
+	local live = buildEngine(class, parent, nil, layout) :: any
+	local told: { [string]: any }, gone = {}, false
+	local front = {} :: any
+	for _, name in SETTERS do
+		front[name] = function(_, value: any)
+			told[name] = { value }
+			live[name](live, value)
+		end
+	end
+	for _, name in OTHERS do
+		front[name] = function(_, ...)
+			live[name](live, ...)
+		end
+	end
+	function front.destroy(_)
+		gone = true
+		live:destroy()
+	end
+	task.spawn(function()
+		Audio.loadCar(ownId)
+		while not soundsReady do
+			task.wait(0.1)
+		end
+		if gone then
+			return
+		end
+		live:destroy()
+		live = buildEngine(class, parent, carId, layout)
+		for name, value in told do
+			live[name](live, value[1])
+		end
+	end)
+	return front :: Engine
 end
 
 return Audio
