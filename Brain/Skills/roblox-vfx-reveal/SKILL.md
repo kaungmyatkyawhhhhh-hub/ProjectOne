@@ -216,15 +216,6 @@ Owner's goal: "not just like TDS. Even BETTER than TDS". Not reached yet; these 
 - Coin and health signs that are always on top don't show in Studio's captures: film the window (ffmpeg `gfxcapture`).
 - **Judge again after every fix round,** new against the version before, not only against the oldest one.
 
-## 4h. An ordinary fight is calm (owner, 26 Dec 2026, Creature Tower Defense: "it gets overstimulated with vfx")
-Every hit had been judged alone, in a close-up, and made "better than TDS". Sixteen units together were a wall of stars. Rules:
-- **Judge effects in the fullest normal fight,** at normal speed, never one shot alone.
-- **Measure it.** Count pictures sent and size x size x lifetime per second in the one emit function (Studio only). Before 161 on average, after 45, and it looked calm.
-- **One budget for the whole screen, not per unit.** A token bucket decides which hits may be loud (2.5 a second, two at once, heavy hits only). Everything else is one small puff and one spark.
-- **The fuller the screen, the smaller each new effect.** Few damage numbers: a new one replaces a fresh one only when it is clearly harder.
-- No light, no shake and no star on ordinary shots. Keep them for the boss, the first kill and the heavy hit: calm is what makes those big.
-- **Too calm is a fault too:** a fresh rater found it harder to see who shoots whom. Keep the bright middle on every hit.
-
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.
