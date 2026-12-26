@@ -228,7 +228,7 @@ def main(work, only=None):
     cells = sorted({f[:-4] for d in ('npz', 'paint_src', 'wear_src') for f in os.listdir(os.path.join(work, d))})
     cells = [c for c in cells if not only or c in only]
     st, done = collections.Counter(), {}
-    with Pool(9, init, (work,)) as p:
+    with Pool(int(os.environ.get("PROCS", 9)), init, (work,)) as p:
         for c, o, s in p.imap_unordered(cell_paint, cells):
             done[c] = o
             st.update(s)
