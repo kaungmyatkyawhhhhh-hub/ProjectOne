@@ -721,13 +721,14 @@ local function took(id: string, from: number): number
 end
 
 local function secondOver(length: number)
-	before.total = sum * 1000 / length
-	before.worst = math.max(before.worst, before.total)
 	before.moved, before.held = mostMoved, held
 	table.clear(before.ms)
+	before.total = 0 -- (all of it, hiccups too: what is read in Studio)
 	for id, s in spent do
 		before.ms[id] = s * 1000 / length
+		before.total += before.ms[id]
 	end
+	before.worst = math.max(before.worst, before.total)
 	table.clear(spent)
 	sum, windowAt, held, mostMoved = 0, L.now, 0, 0
 	if RunService:IsStudio() then
@@ -793,8 +794,11 @@ local function step(dt: number)
 		end
 	end
 	mostMoved = math.max(mostMoved, flush())
-	-- (one hiccup of the phone is not our price: at most a fifth of a second's budget)
-	dear = math.min(math.max(took("core", t) - t0, dear * 0.9), cap.ms / 5000)
+	-- (one hiccup of the phone is not our price: a step counts for at most a fifth of a second's budget, or a bird would hang
+	-- in the air until the second is over)
+	local cost, most = took("core", t) - t0, cap.ms / 5000
+	sum -= math.max(0, cost - most)
+	dear = math.min(math.max(cost, dear * 0.9), most)
 end
 
 local function run()
