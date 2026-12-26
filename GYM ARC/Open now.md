@@ -2,18 +2,19 @@
 
 One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clock)
 
-**Live: v5026**, phone and friend check good (owner, 26 Dec: "All good"). **Ready to publish: v5059** = v5026 + new first minute (at 0) + big first growth + right bodies from growth 14. Until it is published nobody presses Play in Studio.
+**Live: the content of v5059**, published by the owner 26 Dec, 08:31 UTC (Studio showed v5060). First minute in it, share 0 = off. **Big problem: about 15 frames a second on the owner's cheap phone** (owner, 26 Dec, very probably tested on v5026).
 
 ## Only the owner can do this
-1. Publish v5059 and the 5-minute phone test: [[2026-12-26 Publish sheet, first minute]].
-2. Yes or no to the new icon and three thumbnails (`Art/Icon_2026-12-26/`), then upload them: icon, Home thumbnails and page thumbnails are three places.
+1. Restart Servers (outdated only) for the publish of 08:31 UTC. The first minute (sheet: [[2026-12-26 Publish sheet, first minute]]) stays at 0 until the game is fast enough.
+2. Say when ChatGPT's limit is back: then a new try at the icon and thumbnails. The set of 26 Dec was rejected ("It looks bad"); the live pictures stay until then.
 3. Prices, names and texts, if not done yet: [[2026-12-24 Publish sheet for the owner]], steps 6 to 14. North Star ends 27 Dec, 14:30 PC clock.
 4. Creature Tower Defense: yes or no when the sheet with the new ideas is there.
 
 ## Then, in this order
-1. After "published": test switch back on, first look at the live game (errors, funnel).
+0. **Speed on cheap phones** (gym-arc-speed, has Studio): steady 30, a SPEED TEST button for the owner's phone. Before ads, the first minute at 50, and more looks.
+1. First look at the live game (errors, funnel).
 2. Better first view in the first minute: the child is small and upside down, so the smile looks like a frown, and the plates are the biggest thing. Then Ned's laugh and his defeat (plates and the card hide him). One picture for the owner first. Before the $1000 ads.
-3. Ads: $150 test, $50 a day, with the new pictures on the page. Without ads too few new players come for a quick 50/50 answer.
+3. Ads: $150 test, $50 a day, with new pictures on the page if the owner has said yes to some by then. Without ads too few new players come for a quick 50/50 answer.
 4. Compare the first numbers: funnel steps 04, 06, 12 and 15, and the two halves of the new start.
 5. [[After Christmas list]].
 
@@ -21,4 +22,4 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clo
 - Old extra on arms and legs from growth 14 on goes with v5059. Counted 26 Dec: 3,940 players have a rank, 489 of them 10 or more; 62 are at 25 and lose nothing, so **427** lose up to 8 of 25 sizes once.
 
 ## Sessions
-- All jobs of this round are finished; their notes are in the folders. New jobs get fresh sessions.
+- Working: gym-arc-speed. All other jobs of this round are finished; their notes are in the folders. New jobs get fresh sessions.

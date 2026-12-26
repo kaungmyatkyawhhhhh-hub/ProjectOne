@@ -1,7 +1,7 @@
 ---
 tags: [gymarc, art, icon, thumbnail]
 date: 2026-12-26
-status: waiting for the owner's yes, nothing uploaded
+status: REJECTED by the owner ("It looks bad", 26 Dec), never uploaded; the live pictures stay
 ---
 # GYM ARC: new icon and 3 thumbnails (26 Dec 2026)
 Back to [[00 GYM ARC Home]]. Skill: roblox-icon-thumbnail. The sheet with the rivals is only in the session notes, not in this public vault.

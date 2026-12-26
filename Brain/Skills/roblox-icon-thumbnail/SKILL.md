@@ -132,6 +132,11 @@ What the test taught:
 - Tool: `Games/LegendsTD/art/store/judge.py` pastes our picture into one captured home page and asks N small judges in parallel (about 15 seconds per 8 judges), far cheaper than agents.
 
 ## Lessons (26 Dec 2026, GYM ARC, icon + 3 thumbnails)
+- **OWNER REJECTED THIS SET: "It looks bad"** (26 Dec). The live icon and thumbnails stay until the next try. The reason wasn't given, so don't invent one. What it proves: about 40 versions, 28 AI judges and "wins with both models" didn't predict the owner's eye. So:
+  1. **Show the owner early:** three rough pictures in clearly different looks, before any finals. Finish only the look they pick.
+  2. AI judges only sort ideas. Never write "wins" on the sheet as if it settled how it looks.
+  3. These finals already came out of ChatGPT (from our Blender render). More ChatGPT turns on the same look are not a new try: change the look itself. Fresh viewers had warned about the "AI-looking" shine; a warning like that stops the finals.
+  4. Start the next try from the pictures the owner liked: the live 7'0" set ("i think this is the best looking thumbnail"), with true numbers (6'6"), the new body, no Santa hats.
 - **A story beats a pose, every time.** Too big for the door, a kid beating a sweating boss, a slam that throws kids in the air: all far above every posing lifter, icon and thumbnail.
 - **Icon: the same boy before and after with two true numbers** (5'0" -> 6'6") plus two small "+500" was the best of about 40 versions. In the run that picked it, it led the live icon with both judge models; on new pages it won with the small one (2.0 against 4.3) and only tied with the stronger one (2.8 against 2.6). Without the +500 the stronger model put it behind.
 - **Four judges are noise.** The same picture got 2.2 and 3.7. Use 12 per picture, both models, live picture in the same run. After picking from many versions, run the winner once more on new pages; only that number is fair.
