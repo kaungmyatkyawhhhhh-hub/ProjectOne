@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: the new first minute
 
-**Ready. The version is v5059.** Until it is published nobody presses Play in Studio (it would write real saves).
+**v5059 is published (26 Dec, the owner). Go on with step 4.** The place is v5061 now, with the test switch ON: never publish that one.
 
 Do the steps from top to bottom. Only you do these.
 

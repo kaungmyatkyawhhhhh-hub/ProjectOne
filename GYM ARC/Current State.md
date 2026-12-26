@@ -1,10 +1,10 @@
 # GYM ARC: current state
 
-**Live since 26 Dec 2026, 02:14 PC clock: v5026**, the Christmas update, published by the owner. Before that v3560; never go back to it once players have joined v5026 (their new saves would break).
+**Live since 26 Dec 2026, about 15:00 PC clock: v5059** (the owner: "It's published"): the Christmas update + the big first growth + the new first minute, off until `FirstMinute_Share` is above 0. Before that v5026 (same day, 02:14). Never go back to v3560: new saves would break.
 
 - **Test mode:** `FreshPlayer` is OFF in the live version and must be ON in the open place before anybody presses Play. **Never publish a version with it ON.**
 - **Switches in the place:** new bodies = attribute `NewBodies` on `ReplicatedStorage.BodyStagesR15`; menu look `IconSkin`, calm phone screen `IconCalm`, lifting screen `Config/GlowUI` Switch.Lift; sending gifts is OFF until two players have tested it.
-- **Next:** the owner's phone and friend checks, then the new first minute, then ads. Lists: [[After Christmas list]], [[2026-12-24 Publish sheet for the owner]].
+- **Next:** the owner's steps 4 to 11 of [[2026-12-26 Publish sheet, first minute]] (restart, number, phone test, share 50), then the numbers after a day, then ads. Lists: [[After Christmas list]], [[2026-12-24 Publish sheet for the owner]].
 - **Limits:** players 5'0" to 6'6"; map, bodies, prices and looks: search `Decisions.md`.
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
