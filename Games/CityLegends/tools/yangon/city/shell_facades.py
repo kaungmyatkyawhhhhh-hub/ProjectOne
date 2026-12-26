@@ -88,17 +88,19 @@ def draw(name, p, seed):
                 cage = r.random() < p["cage"]
                 if cage:
                     # balcony cage: a dark recess the whole bay wide with a lighter rail and bars
-                    rect(x + 0.45, z + 0.6, x + bay - 0.45, z + FLOOR - 0.6, c=78, h=0.25, ro=0.8)
-                    rect(wx, wy - 1.8, wx + ww, wy + wh + 0.3, c=46, h=0.1, ro=0.25)
+                    rect(x + 0.45, z + 0.6, x + bay - 0.45, z + FLOOR - 0.6, c=116, h=0.25, ro=0.8)
+                    rect(wx, wy - 1.8, wx + ww, wy + wh + 0.3, c=82, h=0.1, ro=0.25)
                     rect(x + 0.45, z + 0.6, x + bay - 0.45, z + 3.6, c=WALL - 70, h=0.6, ro=0.7)    # parapet rail
                     for bx in np.arange(x + 0.9, x + bay - 0.6, 0.75):
                         rect(bx, z + 3.6, bx + 0.16, z + FLOOR - 0.6, c=150, h=0.55, ro=0.6)      # grille bars
                     continue
                 lit = r.random()
-                glass = 40 + int(lit * 34)
+                glass = 82 + int(lit * 44)   # (26 Dec: was 40-74; far away and on phones, without reflections, windows read as black holes)
                 # frame, recess, glass, a mullion and the grille's bars
                 rect(wx - 0.35, wy - 0.45, wx + ww + 0.35, wy + wh + 0.35, c=WALL - 12, h=1.0)      # surround
                 rect(wx, wy, wx + ww, wy + wh, c=glass, h=0.15, ro=0.12)
+                gt, gb, ga, gc = max(0, PX - px(wy + wh)), PX - px(wy), px(wx), min(PX, px(wx + ww))
+                col[gt:gb, ga:gc] += np.linspace(34, -14, gb - gt)[:, None]     # the sky in the glass: lighter at the top
                 if r.random() < 0.35:   # curtain half drawn
                     side = r.random() < 0.5
                     cx0 = wx if side else wx + ww * 0.55
