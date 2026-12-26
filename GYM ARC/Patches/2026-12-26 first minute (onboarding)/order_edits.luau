@@ -123,6 +123,22 @@ end
 	{ "StarterPlayer.StarterPlayerScripts.TrainerCameraFade", [[local seatedNow = machineHud ~= nil and machineHud:IsA("LayerCollector") and machineHud.Enabled
 ]], [[local seatedNow = (machineHud ~= nil and machineHud:IsA("LayerCollector") and machineHud.Enabled) or player:GetAttribute("FirstStep") == "Grow" -- (26 Dec: he stood in the first growth)
 ]] },
-	{ "ReplicatedStorage.Shared.UI.IconMenus.Calm", [==[local name = not ready and Calm.Walking() and data and (data.growthSpurts or 0) == 0 and string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or nil]==], [==[local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true)) -- (26 Dec: after the new first minute nothing said where to go)
+	{ "ReplicatedStorage.Shared.UI.IconMenus.Calm", [==[local name = not ready and Calm.Walking() and data and (data.growthSpurts or 0) == 0 and string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or nil]==], [==[local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true and not require(script.Parent.Parent.UIBus).TutorialRunning())) -- (26 Dec: after the new first minute nothing said where to go)
 	local name = not ready and Calm.Walking() and early and (string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or (data.growthSpurts == 1 and string.match(string.lower(words.needs.Text), "^needs (%a+)"))) or nil]==] },
+	{ "ReplicatedStorage.Shared.UI.IconMenus.Calm", [==[Calm.Line("Tap the bar to train " .. string.upper(name) .. "!", math.huge)]==], [==[
+
+		local after = data.growthSpurts == 1 -- (they have just bought a POWER BAR and stand among barbells: "the bar" says nothing. The line itself is the button)
+		Calm.Line((if after then "Tap here to train " else "Tap the bar to train ") .. string.upper(name) .. "!", math.huge, if after then function() tapped = asked require(script.Parent.Parent.UIBus).OpenNeeds:Fire() end else nil)]==] },
+	{ "ReplicatedStorage.Shared.UI.IconMenus.Calm", [==[function Calm.Line(text: string, seconds: number?)]==], [==[function Calm.Line(text: string, seconds: number?, tap: (() -> ())?)]==] },
+	{ "ReplicatedStorage.Shared.UI.IconMenus.Calm", [==[	M.Text(line, text, 15, 44, 9, wide - 50, nil, LEFT)]==], [==[	M.Text(line, text, 15, 44, 9, wide - 50, nil, LEFT)
+	if tap then
+		local b = Glow.New("TextButton", { Name = "Tap", Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(-6, -6), Size = UDim2.new(1, 12, 1, 12), ZIndex = 50 }, line)
+		;(b :: any).Activated:Connect(tap)
+	end]==] },
+	{ "StarterPlayer.StarterPlayerScripts.MachineClient", [==[	if not current then return end
+	local data = ClientData.Get()
+	local firstBenchPayoff =]==], [==[	if not current then return end
+	if player:GetAttribute("FirstMinute") == true then return end -- (26 Dec: the record's big lift held the race for 3.6 s, unseen: LIFT! was dead)
+	local data = ClientData.Get()
+	local firstBenchPayoff =]==] },
 }

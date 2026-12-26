@@ -39,7 +39,7 @@ local function run(opts)
 			GrowthFX = mod("G", { Play = function(h) h.onGrow() end, WaitDone = function() task.wait(0.1) end }) },
 		ClientData = mod("CD", { Get = function() return {} end }), Config = { Bars = mod("B", { List = { { price = 600 } }, Owned = function() return 0 end }), FirstMinute = mod("FM", { Reps = 10 }),
 			Machines = mod("M", { ById = { FlatBench = { trains = "Chest" }, SquatRack = { trains = "Legs" }, Treadmill = { trains = "Stamina" } } }) },
-		UI = { UIBus = mod("U", { WaitForMenu = function() end, CoinPill = "pill", CoinCount = function() end }), IconMenus = { First = mod("First", First) } } }
+		UI = { UIBus = mod("U", { WaitForMenu = function() end, CoinPill = "pill", CoinCount = function() end }), ResultCard = mod("RC", { IsShowing = function() return w.oldCard == true end }), IconMenus = { First = mod("First", First) } } }
 	local RS = { Shared = Shared, Remotes = Remotes } function RS:WaitForChild(k) return RS[k] end
 	local services = { Players = { LocalPlayer = p }, ReplicatedStorage = RS, CollectionService = { GetTagged = function() return { mine } end }, RunService = { Stepped = signal() } }
 	w.warned = 0
@@ -71,6 +71,7 @@ function tests.raceNoBench() local w = run({ noBench = true }) w.step("Race") ta
 function tests.coins() local w = run() w.step("Race") task.wait(0.1) w.banner.fire("NedRace", { coins = 1000, total = 1050 }) w.step("Coins") task.wait(0.2) eq("YOU WIN waits for the bar", w.shout, nil)
 	w.landed.fire(8) task.wait(1.6) eq("then it comes", w.shout, "YOU WIN!") eq("only coins really paid", w.ned and w.ned.coins, 1000) eq("into the counter", w.ned and w.ned.counter, "purse") eq("counted up to the total", w.purse, 1050) eq("counted", w.said[#w.said], "counted") end
 function tests.coinsF() local w = run() w.off() w.step("Coins") task.wait(2.4) eq("beaten with F: no second win", w.shout, nil) eq("and on it goes", w.said[#w.said], "counted") end
+function tests.shopF() local w = run() w.oldCard = true w.step("Shop") task.wait(1) eq("the old win card first", w.card, nil) w.oldCard = false task.wait(0.3) eq("then the POWER BAR", w.card ~= nil, true) end
 function tests.shop() local w = run() w.step("Shop") task.wait(0.2) eq("card", w.card ~= nil, true) task.wait(5) eq("a tap too many is no rep", w.dead(), true) task.wait(1.1) eq("then taps live again", w.dead(), false)
 	w.step(nil) w.p:SetAttribute("FirstMinute", nil) task.wait(0.1) eq("over: card gone, taps alive", w.card == nil and not w.dead(), true) end
 -- the fault of the first version, planted again: the pause stays on while the child is off the bench

@@ -13,10 +13,10 @@ If this page and a part's own README disagree, this page counts.
 | `FirstMinuteCore.luau` | The server's rules, one tick 5 times a second. The client only says "my scene is over"; growing, reps, winning and buying are read from the save |
 | `FirstMinuteServer.server.luau` | Wires the rules to the game: seat, money's `FirstNed` race, POWER BAR, `FirstButtons`, saving, `Analytics.FirstStep` |
 | `FirstMinuteClient.client.luau` | Shows each step with the modules of lifting, menus and auras. Ned's laughing scene is in here |
-| `order_edits.luau` | 27 small edits, the last 9 from the first Plays and the fresh review (below): the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
+| `order_edits.luau` | 31 small edits, the last 13 from the first Plays and the fresh review (below): the old goal pill and old GROW buttons away in the first minute; Ned before the shop, `Onboarding.NedFirst = true`, the old tutorial, "+EXP", "x5!", daily gift and Favorite window quiet in the first minute; Growth Spurt 1 can't be tapped away in its first 4 s, for everybody while bodies' switch `FirstGrowth` is on; no "You grew! Muscle tier" while the body stays the same |
 | `all_in_one.luau`, `gen_all.py` | **The way it goes in (26 Dec): all six parts in one go.** `python gen_all.py <folder>` makes the pieces to paste; `shared.FMrun("dry" / "apply" / "undo")`, all or nothing. Also changes the child `Round2` where a script has one |
 | `install.luau` (made by `gen_install.py`) | `dry`, `apply`, `undo`, all or nothing. Goes in LAST. Not used: `all_in_one.luau` did it |
-| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 52 and 31 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
+| `test.luau`, `test_server.luau`, `test_client.luau` | 62, 53 and 33 checks (`lune run`): the order, the server's rules, and the client script in a fake game (taps alive? a button or arrow there?). Planted faults are caught |
 
 ## The steps
 | Step | The child | Starts it | Goes on when |
@@ -67,11 +67,14 @@ Walks off: the step stays. Leaves the game: comes back at the same step. **Never
 | Seen | Now |
 |---|---|
 | After BUY the LIFT button was gone and the whole old lift screen came up at once | the server ends it with the child standing (`Core`, Done) |
-| Then nothing said what to do next: the tutorial counts as done at that point | the old hint "Tap the bar to train BACK!" also runs at growth 1, only for the new start (`IconMenus/Calm`). Bar, GO, next machine: played by hand |
+| Then nothing said what to do next: the tutorial counts as done at that point | a line "Tap here to train BACK!", only for the new start at growth 1 and only when the tutorial is over (`IconMenus/Calm`). The line itself is the button: list, GO, next machine, played by hand |
 | No free bench beside: back on a bench there was only STOP | LIFT is there in the Walk step too |
 | The card could be tapped away after 3 s | 6 s |
 | GROW! could be pressed by a leftover tap | it ignores taps for 1 s |
 | The North Star stand's Robux price stood behind the growth | its screens are off during the growth |
+| LIFT! was dead for 3.6 s after the 4th rep of the race: the 95 lb record's own big lift held the bar, unseen | no record scene during the first minute (`MachineClient.showPersonalRecord`). Runner: a rep at least every 2.2 s |
+| Ned beaten with F: old win card and POWER BAR card together | the POWER BAR waits for the old card |
+| Who trained elsewhere when a limit hit was thrown off | only from the card the child stands up |
 | Ned's defeat came after the card | he stands beaten 0.8 s after the win, the card waits for it |
 
 **Left for later (small):** "10 LB" of hidden dumbbells floats in the growth picture (every growth, old); TRAIN key flashes 0.2 s before the growth; the first view shows the child's face upside down.
