@@ -88,12 +88,21 @@ Plus 125 plain boxes for walls to stand on and bump into. `model_gate.py` PASS o
 
 One-button check SHORT: 13 of 13 PASS. Cloud check of 3014: GOOD.
 
-## Judged by somebody who did not build it (27 Dec)
+## Judged by somebody who did not build it, and repaired (27 Dec, saved as version 3025)
+![[2026-12-27 Police station - after the judge.jpg]]
+(In the taxi picture the window still glows by day; that was corrected afterwards.)
+
 | What the judge saw | Repaired |
 |---|---|
 | From the road it says police station, nothing says jail | A board "CITY JAIL / အချုပ်ခန်း" on the yard wall beside the gate, with a lamp; the tree in front of the gate is gone |
-| The search lamp looks fake: hard sides, does not reach its circle, shines on through the shelter's roof | Own soft ray picture (`ray_art.py`), as wide as the circle; the path stays in the open yard |
-| The windows are empty cream squares | The glass sat behind the wall's solid box. The frame now stands on the wall; some windows are lit |
+| The search lamp looks fake: hard sides, does not reach its circle, shines on through the shelter's roof | Own soft light picture (`ray_art.py`), as wide as the circle; the path stays in the open yard |
+| The windows are empty cream squares | The glass sat behind the wall's solid box. The frame now stands on the wall; some windows glow at night only (tag `LampGlow`) |
 | The taxi rank is empty | Two waiting taxis and three drivers from the city's own street life (`rank_life.py`), nothing new to load |
 
-**Lesson: a thing can be right in the Blender picture and missing in the game**, because the game adds the solid boxes. Look at every part once in the game, close by.
+Played after it, no errors: taxi job starts at the rank; from the bay over the lane to the main road without a step; arrest, cell in 4 s; weak-phone setting at the station by night (boards readable, windows lit). SHORT 13 of 13. The robbery row passed in the FULL check of 3016.
+
+- **Lesson: a thing can be right in the Blender picture and missing in the game**, because the game adds the solid boxes. Look at every part once in the game, close by.
+- **Lesson: a Beam lays the picture's height along its length.** A light ray needs its soft sides left and right in the picture, not top and bottom.
+- Neon is far brighter than the colour you give it: judge it by day and by night.
+- The depot's pick-up ring starts a delivery when any car stands still in it for a second, also a taxi. Same rule as the other pick-up points.
+- Not tested: two real players at once (two arrests, two officers), a real phone.

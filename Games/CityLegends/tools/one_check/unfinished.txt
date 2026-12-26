@@ -32,10 +32,4 @@
 2026-12-27 study client/HandGames
 2026-12-27 study client/BankClient
 2026-12-27 study client/Minimap
-2026-12-27 job-bases client/JailClient
-2026-12-27 job-bases client/TrafficBodies
-2026-12-27 job-bases client/YangonStreetLife
-2026-12-27 job-bases shared/JailData
-2026-12-27 job-bases shared/JobBases
-2026-12-27 job-bases shared/YangonStreetLifeRank
 2026-12-27 study client/Driving/Step
