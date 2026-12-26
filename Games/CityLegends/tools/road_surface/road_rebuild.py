@@ -19,6 +19,7 @@ from multiprocessing import Pool
 import numpy as np
 import shapely
 from scipy.sparse import coo_matrix
+from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components, dijkstra
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -86,7 +87,14 @@ class Sheet:
         self.T, self.G, self.K = T, G, K
         self.tree = shapely.STRtree(G)
 
+    fix = None
+
     def height(self, q):
+        """the old height, except where a strip was tilted wrong: there the height of the driving surface (Boxes)"""
+        h = self.old(q)
+        return h if self.fix is None else self.fix(q, h)
+
+    def old(self, q):
         """old height at points q (n, 2): the mean of the pieces that touch there, else the nearest piece's plane"""
         pt = shapely.points(q)
         i, j = self.tree.query(pt, predicate='dwithin', distance=0.02)
@@ -104,12 +112,71 @@ class Sheet:
         return out
 
 
+class Boxes:
+    """The invisible boxes cars drive on (build/city_1to1/RoadCollide_*.luau: middle, run, width) near a cell. They are smooth; many old
+    road strips are tilted across, up to 2 studs at one end."""
+    def __init__(self, box):
+        b = A['bx']
+        r = np.hypot(b[:, 3], b[:, 5]) / 2 + b[:, 6]
+        b = b[(b[:, 0] > box[0] - r) & (b[:, 0] < box[2] + r) & (b[:, 2] > box[1] - r) & (b[:, 2] < box[3] + r)]
+        L = np.hypot(b[:, 3], b[:, 5])
+        self.b, self.u, self.L = b, b[:, [3, 5]] / L[:, None], L
+        n = np.stack([-self.u[:, 1], self.u[:, 0]], 1)
+        c, a, w = b[:, [0, 2]], self.u * (L / 2 + 0.3)[:, None], n * (b[:, 6] / 2)[:, None]
+        self.tree = shapely.STRtree(shapely.polygons(np.stack([c - a - w, c + a - w, c + a + w, c - a + w], 1)))
+
+    def at(self, q, h):
+        """height of the box nearest to height h under each point, nan = none within 3 studs"""
+        i, j = self.tree.query(shapely.points(q), predicate='intersects')
+        t = ((q[i] - self.b[j][:, [0, 2]]) * self.u[j]).sum(1)
+        y = self.b[j, 1] + t / self.L[j] * self.b[j, 4]
+        d = np.abs(y - h[i])
+        o = np.lexsort((d, i))
+        i, y, d = i[o], y[o], d[o]
+        k, f = np.unique(i, return_index=True)
+        out = np.full(len(q), np.nan)
+        out[k] = np.where(d[f] < 3.0, y[f], np.nan)
+        return out
+
+    def straighten(self, S, area):
+        """gives sheet S its fix: where the old road leaves the usual distance to its box by more than 0.15 to 0.35, the box counts"""
+        if not len(self.b):
+            return 0
+        x0, z0, x1, z1 = area.bounds
+        g = np.stack(np.meshgrid(np.arange(x0 + 0.7, x1, 3.0), np.arange(z0 + 0.7, z1, 3.0)), 2).reshape(-1, 2)
+        shapely.prepare(area)
+        g = g[shapely.contains_xy(area, g[:, 0], g[:, 1])]
+        if len(g) < 12:
+            return 0
+        h = S.old(g)
+        b = self.at(g, h)
+        k = np.isfinite(b)
+        if k.sum() < 12:
+            return 0
+        g, e = g[k], (h - b)[k]
+        tr = cKDTree(g)
+        d, i = tr.query(g, k=min(75, len(g)), distance_upper_bound=16.0)
+        v = np.where(np.isfinite(d), np.append(e, np.nan)[i], np.nan)
+        m = np.nanmedian(v, axis=1)
+
+        def fix(q, h):
+            b = self.at(q, h)
+            dd, n = tr.query(q)
+            ok = np.isfinite(b) & (dd < 6.0)
+            want = np.where(ok, b + m[n], h)
+            w = np.clip((np.abs(h - want) - 0.15) / 0.2, 0, 1)
+            return h * (1 - w) + want * w
+        S.fix = fix
+        return int((np.abs(e - m) > 0.35).sum())
+
+
 def load(work):
     global W, A, CD
     W = work
     A = {k: np.load(os.path.join(work, k + '.npy'), mmap_mode='r') for k in ('T', 'K', 'OT', 'OK')}
     A['tb'] = np.load(os.path.join(work, 'tb.npy'))
     A['ob'] = np.load(os.path.join(work, 'ob.npy'))
+    A['bx'] = np.load(os.path.join(work, 'boxes_nov.npy'))
     CD = CDT()
 
 
@@ -223,6 +290,7 @@ def rebuild(cell):
     whole_in = shapely.box(big[0] + 6, big[1] + 6, big[2] - 6, big[3] - 6)   # a hole is judged only when all of it is in sight
     touch = lambda g: g.intersects(frame)
     sheets, lines = [], []
+    bx = Boxes(big)
     for c in np.unique(lab):
         ii = np.flatnonzero(lab == c)
         if wa[whole[ii[0]]] < SCRAP:
@@ -239,6 +307,8 @@ def rebuild(cell):
             U = tidy(U, whole_in)
         raw = shapely.union_all(list(raw.values()))
         P = close(shapely.union_all(list(U.values())))
+        if not P.is_empty:
+            st['tilted'] = st.get('tilted', 0) + bx.straighten(S, P) * 9
         d = shapely.difference(P, raw)
         for g in polys(d):
             if g.area > 0.003 and frame.contains(g):
@@ -562,7 +632,7 @@ def main(work, only=None, procs=8):
     json.dump(S, open(os.path.join(work, 'rebuild%s.json' % ('_test' if only else '')), 'w'))
     f = lambda k: sum(s.get(k, 0) for s in S)
     print('cells', len(S), 'triangles', f('tri_in'), '->', f('tri_out'), '| slits', f('slits'), 'area', round(f('slit_area')), '| holes filled', sum(len(s['holes']) for s in S),
-          '| scraps', sum(len(s['scraps']) for s in S), '| level conflicts left', f('conflicts'), '| hanging threads out', f('junk'), 'of them kept as banks', f('banks'), '| steep dropped', f('steep'), '| off by more than 0.04:', f('err_over'), 'of', f('samples'), '| paint', f('paint'), 'too low', f('paint_low'), 'too high', f('paint_high'), '|', round(time.time() - t0), 's')
+          '| scraps', sum(len(s['scraps']) for s in S), '| level conflicts left', f('conflicts'), '| tilted strips put level, sq studs', f('tilted'), '| hanging threads out', f('junk'), 'of them kept as banks', f('banks'), '| steep dropped', f('steep'), '| off by more than 0.04:', f('err_over'), 'of', f('samples'), '| paint', f('paint'), 'too low', f('paint_low'), 'too high', f('paint_high'), '|', round(time.time() - t0), 's')
     print('slowest', sorted(((s.get('s', 0), s['cell'], s.get('rounds')) for s in S))[-4:], 'worst 99%', sorted((s.get('err99', 0), s['cell']) for s in S)[-4:])
 
 
