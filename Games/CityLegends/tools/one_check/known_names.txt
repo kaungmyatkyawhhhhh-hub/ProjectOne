@@ -1,4 +1,5 @@
 src/client/CarFinish.lua: MeshPart
+src/client/CarJobsClient.lua: ProximityPrompt
 src/client/CarSkin.lua: Decal
 src/client/CustomsClient.lua: Light
 src/client/CustomsClient.lua: MeshPart
