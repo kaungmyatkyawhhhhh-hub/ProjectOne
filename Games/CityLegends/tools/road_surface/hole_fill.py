@@ -14,7 +14,28 @@ if os.path.exists(os.path.join(W, 'holes.done')):
     sys.exit('already in')
 load = lambda n: np.load(os.path.join(W, n + '.npy'))
 T, K, tb, OT, OK, ob = load('T'), load('K'), load('tb'), load('OT'), load('OK'), load('ob')
-near = lambda b, x, d=0: np.flatnonzero((b[:, 0] <= x[2] + d) & (b[:, 2] >= x[0] - d) & (b[:, 1] <= x[3] + d) & (b[:, 3] >= x[1] - d))
+
+
+class Near:
+    """which triangles' boxes touch a box: 256-stud squares first"""
+    def __init__(self, b):
+        self.b = b
+        k = np.floor((b[:, :2] + b[:, 2:]) / 512).astype(np.int64)
+        k = k[:, 0] * 100000 + k[:, 1]
+        self.o = np.argsort(k, kind='stable')
+        self.k = k[self.o]
+
+    def __call__(self, x, d=0):
+        r = [np.arange(0)]
+        for i in range(int((x[0] - d) // 256) - 1, int((x[2] + d) // 256) + 2):
+            a, e = np.searchsorted(self.k, [i * 100000 + int((x[1] - d) // 256) - 1, i * 100000 + int((x[3] + d) // 256) + 2])
+            r.append(self.o[a:e])
+        r = np.concatenate(r)
+        b = self.b[r]
+        return r[(b[:, 0] <= x[2] + d) & (b[:, 2] >= x[0] - d) & (b[:, 1] <= x[3] + d) & (b[:, 3] >= x[1] - d)]
+
+
+ntb, nob = Near(tb), Near(ob)
 
 
 def level(t, h, d):
@@ -29,10 +50,10 @@ for l in open(os.path.join(W, 'hole_boxes.txt')):
     m = c[:, [0, 2]].mean(0)
     h = lambda q, M=M, m=m: (np.asarray(q) - m) @ M[:2] + M[2]
     b = p.bounds
-    i = near(tb, b, 6)
+    i = ntb(b, 6)
     i = i[np.abs(T[i][:, :, 1].mean(1) - h(T[i][:, :, [0, 2]].mean(1))) < 1.6]
     t = T[i]
-    o = near(ob, b)
+    o = nob(b)
     o = o[OK[o] <= 3]
     g = OT[o]
     n = np.cross(g[:, 1] - g[:, 0], g[:, 2] - g[:, 0])
@@ -53,7 +74,7 @@ for l in open(os.path.join(W, 'hole_boxes.txt')):
             off = float(np.clip(e[s][np.searchsorted(np.cumsum(w[s]), w.sum() / 2)], -0.6, 0.6))
             k = int(np.argmax(np.bincount(K[i], w, 4)))
     for q in polys(rest):
-        if q.buffer(-0.15).is_empty or q.area < 0.3:
+        if q.buffer(-0.9).is_empty:          # a thin strip along the road's edge: road_rebuild closes real slits itself
             continue
         for d in shapely.get_parts(shapely.constrained_delaunay_triangles(q)):
             if d.area > 0.01:
