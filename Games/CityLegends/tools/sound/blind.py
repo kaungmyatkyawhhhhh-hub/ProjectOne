@@ -1,0 +1,158 @@
+"""Blind test, today's sounds against the bank's (26 Dec 2026, owner: "have a second AI Blind-test old vs new and keep the winner").
+  python tools/sound/blind.py make <out folder>       -> <out>/blind_play.luau (run it with execute_luau in the CLIENT of a Play,
+                                                          standing still, no menu) and says how many seconds to record
+  python tools/sound/record.py <out>/rec.wav <seconds>   in the background, FIRST; nothing else may play on this PC
+  python tools/sound/blind.py cut <out folder>        -> part_1.wav ..: pairs A and B, equally loud, order by chance;
+                                                          swap_1.wav ..: the same pairs the other way round; ask.txt; key.json (do not show the judge)
+  python tools/sound/blind.py read <out folder> <answers.txt> <answers of the swapped ones.txt>   lines "3 A" -> who wins
+A sound only wins if it wins both ways round. Volumes and pitches are the callers' own."""
+import json, os, random, re, sys, wave
+import numpy as np
+MARK, HEAD, GAP, PAIRS = "electronicpingshort.wav", 1.5, 0.45, 5
+# name, how often, seconds between, the call, what the judge is told
+T = [
+ ("GunLight", 5, 0.3, 'P("GunLight", 0.5)', "a small quick made-up toy-like pistol of a paper-kite theme, five quick shots"),
+ ("GunHeavy", 2, 0.9, 'P("GunHeavy", 0.75)', "a big slow made-up gun of a rain-and-thunder theme, two shots"),
+ ("GunReload", 2, 1.2, 'P("GunReload", 0.4)', "reloading a gun"),
+ ("RobStart", 2, 1.4, 'P("RobStart", 0.7)', "a robbery begins"),
+ ("RobNote", 6, 0.35, 'P("RobNote", 0.8, 0.95 + i * 0.05)', "snatching paper money notes out of an ATM, six in a row, climbing"),
+ ("RobNoteOut", 4, 0.5, 'P("RobNoteOut", 0.25, 1.4)', "a note flies out of the ATM's slot"),
+ ("RobRed", 2, 1, 'P("RobRed", 0.35, 0.6)', "touched a dye-stained note: a mistake"),
+ ("RobTick", 8, 0.2, 'P("RobTick", 0.3 + i * 0.06, 0.9 + i * 0.05)', "clicks of a vault's dial getting nearer the right number"),
+ ("RobSlip", 2, 1, 'P("RobSlip", 0.6, 0.8)', "the dial slips: a mistake"),
+ ("RobBolt", 3, 0.8, 'P("RobBolt", 1, 0.9 + i * 0.06)', "a heavy vault bolt slides open"),
+ ("RobCash", 3, 0.7, 'P("RobCash", 0.75, 0.9 + i * 0.06)', "a bundle of money goes into a bag"),
+ ("RobSeen", 2, 1.4, 'P("RobSeen", 0.3, 0.6)', "somebody saw you: danger"),
+ ("RobCrack", 3, 0.8, 'P("RobCrack", 0.9)', "a glass cutter slips, the glass gets a crack"),
+ ("RobGlassOut", 2, 1.2, 'P("RobGlassOut", 0.9)', "a cut round piece of glass comes out"),
+ ("RobStone", 3, 0.6, 'P("RobStone", 0.55, 1.4 + i * 0.15)', "picking up a gem"),
+ ("RobTruckHit", 3, 0.6, 'P("RobTruckHit", 0.7, 1.7)', "a shot hits the metal lock of a money truck"),
+ ("RobFull", 2, 1.4, 'P("RobFull", 0.8)', "the bag is full: run"),
+ ("RobCaught", 2, 1.6, 'P("RobCaught", 0.9)', "the police caught you: handcuffs"),
+ ("CrashLight", 3, 0.9, 'A.crash(25)', "a car bumps something lightly"),
+ ("CrashMedium", 2, 1.4, 'A.crash(60)', "a car crash at medium speed"),
+ ("CrashHeavy", 2, 2, 'A.crash(115)', "a heavy car crash at high speed"),
+ ("Scrape", 4, 0.35, 'A.scrape(0.8)', "a car's side grinds along a wall"),
+ ("HornCar", 2, 0.8, 'P("HornCar", 0.75)', "a short car horn"),
+ ("HornBus", 2, 0.9, 'P("HornBus", 0.75)', "a city bus horn"),
+ ("UICash", 4, 0.6, 'P("UICash", 0.55)', "you get money: a reward sound"),
+]
+def plan():
+    t, out = HEAD, []
+    for name, n, gap, call, says in T:
+        for which in ("old", "new"):
+            long = (n - 1) * gap + 1.9
+            out.append((name, which, round(t, 3), round(long, 3))); t += long + GAP
+    return out, t
+def make(out):
+    os.makedirs(out, exist_ok=True)
+    rows, end = plan()
+    calls = "\n".join('\t{ "%s", %d, %s, function(i) %s end },' % (n, k, g, c) for n, k, g, c, _ in T)
+    open(out + "/blind_play.luau", "w", encoding="utf-8", newline="\n").write('''-- made by tools/sound/blind.py
+local SS, RS, CP = game:GetService("SoundService"), game:GetService("ReplicatedStorage"), game:GetService("ContentProvider")
+local client = game.Players.LocalPlayer.PlayerScripts:FindFirstChild("Client")
+local A = require(client.Audio)
+local SP = require(client.SoundPlay)
+local Bank = require(RS.Shared.SoundBank)
+local P = A.play
+local list = {
+%s
+}
+-- everything else is quiet
+local quiet = Instance.new("SoundGroup") quiet.Name = "_BlindQuiet" quiet.Volume = 0 quiet.Parent = SS
+local was = {}
+local function hush(d) if d:IsA("Sound") and d.Name ~= "_Mark" then was[d] = d.SoundGroup or false d.SoundGroup = quiet end end
+for _, root in { workspace, SS } do for _, d in root:GetDescendants() do hush(d) end end
+local c1 = workspace.DescendantAdded:Connect(hush)
+Bank.force("new")
+local need = 0
+for _, e in list do if Bank.get(e[1]) then SP.load(e[1]) need += 1 end end
+local t = os.clock()
+local missing = {}
+repeat
+	task.wait(0.25)
+	missing = {}
+	for _, d in SS:GetDescendants() do if d:IsA("Sound") and Bank.Events[d.Name] and not d.IsLoaded then table.insert(missing, d.Name) end end
+until #missing == 0 or os.clock() - t > 25
+for _, d in SS:GetDescendants() do if d:IsA("Sound") and Bank.Events[d.Name] then d.SoundGroup = nil was[d] = nil end end
+local mark = Instance.new("Sound") mark.Name = "_Mark" mark.SoundId = "rbxasset://sounds/%s" mark.Volume = 0.6 mark.Parent = SS
+CP:PreloadAsync({ mark })
+local onKey = SP.onKey SP.onKey = nil
+local said = {}
+task.spawn(function()
+	task.wait(1)
+	local t0 = os.clock() mark:Play()
+	local at = %s
+	for _, e in list do
+		for _, which in { "old", "new" } do
+			while os.clock() - t0 < at do task.wait() end
+			Bank.force(which)
+			local n, gap = e[2], e[3]
+			for i = 1, n do
+				local ok, err = pcall(e[4], i)
+				if not ok then table.insert(said, e[1] .. ": " .. tostring(err)) end
+				if i < n then local till = at + i * gap while os.clock() - t0 < till do task.wait() end end
+			end
+			at += (n - 1) * gap + 1.9 + %s
+		end
+	end
+	while os.clock() - t0 < at do task.wait() end
+	c1:Disconnect()
+	Bank.force(nil) SP.onKey = onKey
+	for d, g in was do if d.Parent then d.SoundGroup = g or nil end end
+	quiet:Destroy() mark:Destroy()
+	print("[Blind] done " .. table.concat(said, " | "))
+end)
+return "plays %d events, not loaded: " .. table.concat(missing, " ")
+''' % (calls, MARK, HEAD, GAP, len(T)))
+    print("events", len(T), "| record at least %d seconds, plus the time the files need to load (up to 25)" % (end + 6))
+def load(p):
+    w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).mean(1) / 32768; return a, w.getframerate()
+def save(p, a, r):
+    w = wave.open(p, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(r); w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+def loud(a, r):
+    n = r // 50; k = len(a) // n
+    e = (a[:k * n].reshape(k, n) ** 2).mean(1); e = e[e > max(e.max() * 1e-3, 1e-9)] if k else e
+    return np.sqrt(e.mean()) if len(e) else 0
+def cut(out):
+    a, r = load(out + "/rec.wav"); rows, end = plan()
+    n = r // 100; e = np.sqrt((a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1))
+    first = np.argmax(e > max(0.004, e.max() * 0.02)) * n / r # the mark is the first thing that sounds
+    print("mark at %.2f s" % first)
+    clip, table = {}, []
+    for name, which, t, long in rows:
+        x = a[int((first + t - 0.05) * r):int((first + t + long) * r)]; v = loud(x, r); clip[name, which] = x, v
+        table.append("%-12s %s %6.1f dB, sounds %.2f s" % (name, which, 20 * np.log10(v + 1e-9), (np.abs(x) > 0.01).sum() / r))
+    print("\n".join(table))
+    good = [n for n, *_ in T if min(clip[n, "old"][1], clip[n, "new"][1]) > 0.0004]
+    print("left out, one side silent:", [n for n, *_ in T if n not in good])
+    rnd = random.Random(); key, says = [], {n: s for n, *_, s in T}
+    order = good[:]; rnd.shuffle(order)
+    ask = {"part": [], "swap": []}
+    for p in range(0, len(order), PAIRS):
+        tracks = {"part": [], "swap": []}; now = {"part": 0.0, "swap": 0.0}; no = p // PAIRS + 1
+        for i, name in enumerate(order[p:p + PAIRS]):
+            newIsA = rnd.random() < 0.5; key.append(dict(pair=p + i + 1, event=name, A="new" if newIsA else "old"))
+            for kind in tracks:
+                aNew = newIsA if kind == "part" else not newIsA; line = "Pair %d (%s):" % (p + i + 1, says[name])
+                for letter, which in (("A", "new" if aNew else "old"), ("B", "old" if aNew else "new")):
+                    x, v = clip[name, which]; x = x * (0.09 / v); m = np.abs(x).max(); x = x * min(1, 0.97 / m)
+                    line += " %s at %d:%04.1f to %d:%04.1f%s" % (letter, now[kind] // 60, now[kind] % 60, (now[kind] + len(x) / r) // 60, (now[kind] + len(x) / r) % 60, "," if letter == "A" else "")
+                    tracks[kind] += [x, np.zeros(int(0.8 * r))]; now[kind] += len(x) / r + 0.8
+                ask[kind].append((no, line)); tracks[kind].append(np.zeros(int(1.2 * r))); now[kind] += 1.2
+        for kind in tracks: save("%s/%s_%d.wav" % (out, kind, no), np.concatenate(tracks[kind]), r)
+    json.dump(key, open(out + "/key.json", "w"))
+    for kind in ask:
+        with open("%s/ask_%s.txt" % (out, kind), "w", encoding="utf-8") as f:
+            for no in sorted({n for n, _ in ask[kind]}):
+                f.write("== %s_%d.wav\n%s\n" % (kind, no, "\n".join(l for n, l in ask[kind] if n == no)))
+def read(out, a1, a2):
+    key = {k["pair"]: k for k in json.load(open(out + "/key.json"))}
+    say = lambda p: {int(m[1]): m[2] for m in re.finditer(r"(\d+)\s*[:.)-]?\s*([AB=])", open(p, encoding="utf-8").read())}
+    x, y = say(a1), say(a2); win = {"new": [], "old": [], "not sure": []}
+    for n, k in sorted(key.items()):
+        other = {"new": "old", "old": "new"}; first = {"A": k["A"], "B": other[k["A"]]}.get(x.get(n)); second = {"B": k["A"], "A": other[k["A"]]}.get(y.get(n))
+        win[first if first and first == second else "not sure"].append(k["event"])
+    for w, l in win.items(): print("%-9s %2d: %s" % (w, len(l), ", ".join(l)))
+if __name__ == "__main__":
+    dict(make=make, cut=cut, read=read)[sys.argv[1]](*sys.argv[2:])
