@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "12"
+Check.VERSION = "13"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'

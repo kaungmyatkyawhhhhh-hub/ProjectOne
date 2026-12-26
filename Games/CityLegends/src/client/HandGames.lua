@@ -16,6 +16,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -811,6 +812,9 @@ end
 function HandGames.isUp(): boolean
 	return g ~= nil
 end
+function HandGames.open(): any -- (for tests: tools/guns/play_test.luau plays it with its own functions)
+	return g
+end
 
 local function close()
 	local me = g
@@ -819,6 +823,7 @@ local function close()
 	end
 	g = nil
 	RobCards.hands = false
+	ProximityPromptService.Enabled = true
 	RunService:UnbindFromRenderStep(BIND)
 	for _, c in me.conns do
 		c:Disconnect()
@@ -937,6 +942,7 @@ local function begin(l: any, call: RemoteFunction)
 		from = cam.CFrame, eye = CFrame.lookAt(eye, look + Vector3.new(0, e[3], 0)),
 	}
 	RobCards.hands = true
+	ProximityPromptService.Enabled = false -- (E is his hand now, not the next cart)
 	clearScreen(g)
 	bodyOff(true)
 	if cam.CameraType == Enum.CameraType.Custom then

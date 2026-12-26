@@ -6,7 +6,7 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 
 ## The round, 3 to 4 minutes
 1. **Get the gun** at the drop-off by Myanmar Plaza (free, once). It is also where you cash in, so you are always at the start of the next round.
-2. **Rob**: quiet with taps at the right moment (the bar of the car jobs), or loud with the gun.
+2. **Rob**: with your hands, another game in every place (see "The hand games"), or loud with the gun.
 3. **Get away**: every crash costs money from the bag. After a loud one the bag also starts to lose value when you are slow. Never below 40%.
 4. **Cash in** at the nearer of two drop-offs (Myanmar Plaza, and new: the grass by the river, 1,900 studs from the bank): pay card, streak (x1.1 up to x1.5), the next open robbery with one GO button.
 
@@ -26,35 +26,47 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 ## Robberies
 | | Quiet | Loud | Danger alone |
 |---|---|---|---|
-| **ATM** (10, closed 4 min) | 3 taps: $1,000 to 2,000, no star | a miss or 8 shots: a quarter less, 1 star | the bag loses value on the way |
-| **Bank** (bag $15,000, 5 min) | 4 taps: 75 s inside | a miss: 50 s | the shutter comes down: still inside = the bag is gone. Each camera you shoot = 5 s more |
-| **Gems** (20 cases, 7 min) | 2 taps a case, narrower every case | a miss or 2 shots at the glass: 45 s | same shutter |
-| **Cash truck** (new, about every 8 min, 2 min on the road) | none | 20 shots at its back doors from behind, then 8 bags fall on the road: drive over them | traffic, and it reaches its depot |
+| **ATM** (10, closed 4 min) | grab the flying notes: $1,000 to 2,000 when you catch them all, no star | a red pack or 8 shots: a quarter less, 1 star | the bag loses value on the way |
+| **Bank** (bag $15,000, 5 min) | the vault's wheel, 4 numbers: 75 s inside | turned too fast: 50 s | the shutter comes down: still inside = the bag is gone. Each camera you shoot = 5 s more |
+| **Gems** (20 cases, 7 min) | cut the glass along the line, narrower every case | off the line or 2 shots at the glass: 45 s | same shutter |
+| **Cash truck** (new, about every 8 min, 2 min on the road) | none | 40 points at its back doors: a shot from inside the moving lane of light counts 3, any other 1. Then 8 bags fall on the road: drive over them | traffic, and it reaches its depot |
 
-- Bank and gems: at the cash carts each good tap is a handful, so greed is a choice with the clock running.
+- Bank: at the cash carts you grab with fast taps while a camera turns; every handful is a choice with the clock running.
 - The truck drives Kabar Aye Pagoda Road past Myanmar Plaza, one way and then the other. The game's own traffic makes room for it.
 - The truck is one path worked out from the server's clock: no network traffic, each player gets his own bags.
 - Cash truck pay: 8 bags of $800 to 1,300.
 - What a good player makes with a streak of 3 (counted, not played): two ATMs $2,000 a minute, bank $3,350, gems $1,700, truck $3,100. A delivery: $1,370.
 - After a full hour of robbing (over $180,000) robberies pay a tenth.
 
-## The owner on the car jobs, the same evening: "Not fun"
-Said while this was being built. Car jobs are off (`Config.CarJobs`). **The quiet robberies use the same taps**, so this is the first thing to ask when the owner has tried them: was it the taps, the looking for the car, or the drive?
-- With the gun you need no taps at ATMs, at the glass cases and at the truck. Only the bank's vault and its cash carts are taps alone.
-- If it was the taps: `Config.Robberies.Locks = false` brings back holding a button (one minute of work); the better fix would then be more to shoot open (the vault's lock, the carts). Build nothing more on the taps before the answer.
+## The hand games (26 Dec, late evening)
+Owner: *"and also u see in pickpockets, in robbing, its not just holding the proximityprompt and instead its super fun"*. And on the car jobs, the same evening: *"Not fun"*. So **no robbery has "hold the button and wait" or the tap bar any more.** Each place is its own thing for the hands: you can be good or bad at it, every hit has a sound, a movement and (where the phone can) a tick in the hand, and there is a danger while you do it.
+
+| Place | What you do | Good | Bad | Danger |
+|---|---|---|---|---|
+| **ATM** | the camera goes to the slot, 12 notes fly out: tap them. PC also E | each note is money, the count and the sound climb | a missed note is lost money | 3 red packs with paint fly between them: touch one = alarm |
+| **Bank vault** | turn the big wheel with your thumb (mouse, mouse wheel, right stick). It ticks louder and glows warmer near the number: let go on green. Four times, right and left | a deep clunk, the next bolt | let go too early: it runs back | turned too fast = alarm |
+| **Cash cart** | tap fast, 8 taps are a handful, the notes fly in the bag | the faster the more | | a camera turns to you: stop, or it sees you = alarm and that handful is gone |
+| **Glass case** | follow the line round the stone with your finger, the cutter hisses | a clean ring, the glass pops | off the line = crack, noise | the line gets narrower with every case; the big dome has two harder rings |
+| **Broken case** (shot open) | scoop the stones with fast taps, no camera | | | you made noise: the shutter's clock runs |
+| **Cash truck** | keep the car in a lane of light behind it. The lane jumps from side to side | in the light each shot counts 3 (big sparks, a clunk) | beside it 1 | traffic, your own speed |
+
+- Alone on a phone with one thumb; the server knows every note, number and line and judges what you send (a cheater is as slow as a very good player, test `t11_robberies.lua`).
+- While your hands work, only the robbery is on the screen: the tiles and the map go, the stars and the shutter's clock stay at the left. Red X, B or walking away = leave, what is in the bag stays yours.
+- Taken from our clip studies ([[2026-12-24 Reference study - PICKPOCKET Maybach clip]]): only the feeling (close camera, one finger, the risk of being seen). Pictures and sounds are our own: `tools/guns/hands/` (Blender renders, one sheet), `tools/guns/sounds/hand_sounds.py`.
+- Code: `shared/HandData.lua` (makes and judges them), `client/HandGames.lua` (the screens), `server/Rob.lua` (`openLock`).
 
 ## Five minutes with friends: what to try
 1. Drive to the brown crate at the drop-off by Myanmar Plaza (orange mark on the map), get out, take the Kite (free).
-2. Walk to the ATM by the plaza. Tap three times on the green: no alarm. At the next one miss on purpose, or shoot it open.
+2. Walk to the ATM by the plaza. Grab the flying notes, not the red packs. At the next one touch a red one on purpose, or shoot it open.
 3. Drive the bag to the drop-off without crashing. Press the green button on the pay card for the next one.
-4. The bank: four taps, then fill the bag while the clock runs. Get out before the shutter is down.
-5. When the truck drives past the plaza: get behind it, FIRE, drive over the bags.
+4. The bank: turn the wheel four times, then grab from the carts and stop when the camera looks. Get out before the shutter is down.
+5. When the truck drives past the plaza: get behind it into the lane of light, FIRE, drive over the bags.
 6. One friend takes the police job and hunts the robber.
 
 Ask afterwards: "Which one do you want to do again?" and "When did you want to stop?"
 
 ## Off switches (`Config.lua`)
-`Config.Guns.On`, `Config.Robberies.Locks` (off = hold the button as before), `.Shutter`, `.Risk`, `.Streak`, `.Truck`.
+`Config.Guns.On`, `Config.Robberies.Locks` (the hand games; off = hold the button as before), `.Shutter`, `.Risk`, `.Streak`, `.Truck`.
 
 ## The models and sounds
 - Both guns, the crate, the cash bag and the shutter are our own: design sheets from Gemini (`tools/guns/kit/sheet_guns.png`, `sheet_props.png`), built by `tools/guns/kit/build_guns.py` (4,500 triangles all together, one part per gun), asset 87466817263060, put in with `GunKitPlace.luau`. The first sheet's pistol looked like a real one and was thrown away: ours have an eight-sided block with a brass kite, and a brass funnel with a drum.
@@ -69,7 +81,7 @@ They found 27 faults (12 on the server, 15 on the player's side, two of them the
 - On a shaky phone connection the two bullet counts drifted apart and shots were lost. Now a late shot counts.
 - FIRE covered the car's level (phone), the cash (PC), the gift rows and the chat.
 
-## Played in Studio (26 Dec, evening, test save, one player)
+## Played in Studio, version 2982, still with the tap bar (26 Dec, evening, test save, one player)
 On the phone screen (812 x 375) with the real buttons and the server's own answers; the car and the walker were put in place by the test, not driven there by hand.
 - **Works:** gun from the crate and its goal; ATM by taps (a miss = alarm, 1 star) and by 8 shots; bank: 4 taps, 3 cash carts, $10,844; staying inside: the shutter comes down in the real doorway, the bag is gone, you stand outside; gems quiet and loud (3 stars, 43 s left); cash truck: 20 shots from the car, 8 bags, three crashes cost $2,512, $13,408 paid; NEXT sets the pin; the second gun bought for $30,000; the gun goes away by itself near a pagoda and in the car; flash, light and sounds. PC: Q, E for the taps, nothing overlaps.
 - **Repaired because of the Play:** the daily gift lay under FIRE (`Activities` switched it on again every frame); "CASH GRABBED" lay over the loot card (now only the sound and the flying cash, the card has the sum); "goal done" shone through the pay card (now it waits); the shutter's clock was missing until the first bag.

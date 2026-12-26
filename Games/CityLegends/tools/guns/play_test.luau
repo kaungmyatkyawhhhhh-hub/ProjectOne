@@ -2,7 +2,7 @@
 	(tools/perf/test_store.luau) and _PlayKit in. It puts in three helpers: _GunTest, _GunTestRun, _GunTestServer. MODE = "off" takes them out.
 	Why helpers and not pasted code: the command line has its own copy of every module, so there Driving and OnFoot know nothing.
 	In the Play, on the client:  local T = game.ReplicatedStorage._T   T:Invoke("foot")  ("look", pos)  ("prompt", name)
-		("crack", miss?, most?)  ("fire", seconds)  ("follow", studs behind the truck, seconds, fire?)  ("lay")  ("say") = what happened since
+		("hand", mistake first?, seconds?)  ("fire", seconds)  ("follow", studs behind the truck, seconds, fire?)  ("lay")  ("say") = what happened since
 	On the server:  local S = game.ServerStorage._S   S:Invoke("tp", pos, look)  ("state")  ("cash", n)  ("unloot")
 	Names: GunCrate, RobAtm; the vault's and the cases' prompts are called ProximityPrompt (their part: VaultPrompt, CashCart1..4, Glass).
 	A teleport out of a building with a running shutter costs the bag: that is the rule, not a fault. ]]
@@ -60,21 +60,65 @@ function T.prompt(name, near)
 	best:InputHoldBegin() task.wait(best.HoldDuration + 0.2) best:InputHoldEnd()
 	return string.format("%s '%s' at %.0f studs, hold %.1f", best.Name, best.ActionText, d, best.HoldDuration)
 end
--- taps through the server's own clock; miss = the first tap is off the green
-function T.crack(miss, most)
+-- plays the open hand game with the screen's own functions, as a finger would. bad: one mistake first. most: seconds
+function T.hand(bad, most)
+	local H, HG = require(RS.Shared.HandData), require(C.HandGames)
+	local w = os.clock()
+	while not HG.open() and os.clock() - w < 3 do task.wait() end
+	local g = HG.open()
+	if not g then return "no hand game" end
+	local start, wrong, tapped, angle, k0, back = os.clock(), bad, 0, 0, 0, 0
 	local o = {}
-	for n = 1, most or 6 do
-		local w = os.clock()
-		while not T.lock and os.clock() - w < 2.5 do task.wait() end
-		local l = T.lock
-		if not l then break end
-		T.lock = nil
-		local aim = l.t0 + (if miss and n == 1 then (if l.zone > 0.5 then 0.05 else 0.93) else l.zone) * l.sweep
-		while aim < workspace:GetServerTimeNow() + 0.02 do aim += 2 * l.sweep end
-		while workspace:GetServerTimeNow() < aim do task.wait() end
-		table.insert(o, tostring(R.RobCall:InvokeServer("tap", aim)))
+	while HG.open() == g and os.clock() - start < (most or 30) do
+		local dt = game:GetService("RunService").RenderStepped:Wait()
+		if HG.open() ~= g or g.over then continue end
+		local t = workspace:GetServerTimeNow() - g.t0
+		if t < 0.1 then continue end
+		if g.p.notes then
+			for i, n in g.p.notes do
+				if g.notes[i] and not g.gone[i] and t - n.t > 0.45 and (not n.red or wrong) then
+					if n.red then wrong = false end
+					local x, y = H.noteAt(n, t - n.t)
+					g.game.down(g, Vector2.new((x - 0.5) * g.w, (0.5 - y) * g.h))
+				end
+			end
+		elseif g.p.turn then
+			if g.solved then continue end
+			if k0 ~= g.k then k0, angle = g.k, 0 end
+			if g.back or os.clock() < back then angle = 0 continue end
+			local want = if wrong then 900 else math.clamp((g.p.turn - angle) * 5, 25, 240)
+			angle += want * dt * g.p.dir * (if g.p.dir < 0 then -1 else 1)
+			local r = math.rad(angle * g.p.dir)
+			g.game.down(g, g.off + Vector2.new(math.sin(r), -math.cos(r)) * 100)
+			if wrong and g.noise == 0 and g.back then wrong, back = false, os.clock() + 1.5 end
+			if not wrong and math.abs(g.turned - g.p.turn) < g.p.half * 0.5 then g.game.up(g) end
+		elseif g.p.looks then
+			if (H.camera(g.p, t + 0.05) == nil or wrong) and t - tapped > 0.12 then
+				if H.camera(g.p, t) == "red" then wrong = false end
+				tapped = t
+				g.game.down(g, Vector2.zero)
+			end
+		else
+			if g.asked then continue end
+			if k0 ~= g.k then k0, angle = g.k, 0 end
+			angle = if g.cutting then g.a + 8 else g.a
+			local r = H.radius(g.p, angle) + math.sin(t * 7) * g.p.half * 0.5
+			if wrong and g.a > 90 then wrong = false r += 0.6 end
+			local s = math.rad(g.p.from + g.p.dir * angle)
+			g.game.down(g, g.off + Vector2.new(math.sin(s), -math.cos(s)) * r * g.R)
+		end
 	end
-	return table.concat(o, ",")
+	local cam = workspace.CurrentCamera
+	return string.format("%.1f s, closed %s, camera %s, HUD %s, body %s", os.clock() - start, tostring(HG.open() ~= g), cam.CameraType.Name, tostring(require(C.UI).screen():FindFirstChild("HUD", true).Visible), tostring(p.Character and p.Character:FindFirstChild("Head") and p.Character.Head.LocalTransparencyModifier))
+end
+-- what the open one shows (for a picture): how old, its camera
+function T.eye(name, a, b, c) -- another place for the camera, studs: away, up, looks at
+	local g = require(C.HandGames).open()
+	if not g then return "none open" end
+	local look, dir = T.lock.look or T.lock.at, T.lock.dir
+	if not dir then local d = p.Character.HumanoidRootPart.Position - look dir = Vector3.new(d.X, 0, d.Z).Unit end
+	g.eye = CFrame.lookAt(look + dir * a + Vector3.new(0, b, 0), look + Vector3.new(0, c, 0))
+	return "ok " .. tostring(T.lock.what)
 end
 local function button() return p.PlayerGui:FindFirstChild("FireButton", true) end
 function T.fire(s) local b = button() if not b then return "no FIRE" end local seen = b.Parent.Visible b:SetAttribute("TestPress", true) task.wait(s) b:SetAttribute("TestPress", false) return "FIRE shown " .. tostring(seen) end
@@ -102,7 +146,7 @@ end
 -- where things stand on the screen: x, y, w, h
 function T.lay()
 	local o = { "screen " .. tostring(workspace.CurrentCamera.ViewportSize) }
-	for _, n in { "GunTile", "Fire", "LockCard", "PayCard", "GetIn", "LootTile", "Toast", "GunMark" } do
+	for _, n in { "GunTile", "Fire", "HandGame", "PayCard", "GetIn", "LootTile", "Toast", "GunMark" } do
 		local g = p.PlayerGui:FindFirstChild(n, true)
 		if g and g:IsA("GuiObject") then table.insert(o, string.format("%s %s %d,%d %dx%d", n, tostring(g.Visible), g.AbsolutePosition.X, g.AbsolutePosition.Y, g.AbsoluteSize.X, g.AbsoluteSize.Y)) end
 	end

@@ -31,7 +31,7 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | FULL: save 2, drive | the same with a real second join |
 | FULL: crates | price, car waiting at the airport, SKIP and OK |
 | FULL: guns (v12) | the crate gives the gun, it is in the hand |
-| FULL: robbery | ATM by the taps (first a miss: alarm and star, then the green), star, officer stand-in, jail, bail price, back on the street in your own car |
+| FULL: robbery | ATM by the hand game (12 flying notes, one red pack on purpose: alarm and star), its screen opens and closes, star, officer stand-in, jail, bail price, back on the street in your own car |
 | FULL: chauffeur | it does not open or close on foot |
 | FULL: save 3, weak phone, screens my | the save after crate and robbery, low-end mode is on, every screen again in Burmese on the turning glass |
 | FULL: pc, screens pc | the PC layout with the turning glass windows: every screen again |

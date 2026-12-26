@@ -1428,3 +1428,13 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   1. An effect that repeats is judged after 20 repeats, not after one.
   2. Praise while driving goes to the ear and to a fixed place on the screen, never over the road.
   3. Depth is felt, not watched: if you notice the window moving, it is too much.
+
+## 26 Dec 2026, Myanmar City: a robbery is something you do with your hands
+- **What felt bad (owner):** "Not fun" (car jobs: tap three times on a bar), and on the robberies: "its not just holding the proximityprompt and instead its super fun".
+- **Cause:** one small game (a bar with a green part) was put on everything: cars, ATMs, vault, carts, gems. It says nothing about the place, and after the third time you know it. Holding a button is worse: nothing to be good at.
+- **Fix:** five different hand games, each the thing you would really do there: snatch flying notes, turn a heavy wheel, grab and stop when the camera looks, cut round a stone, keep the car in a lane of light. The camera goes close to the real thing; the rest of the screen goes away.
+- **Rules:**
+  1. The movement of the hand is the place. If the same game fits two places, one of them has the wrong game.
+  2. Every hit answers at once in three ways: a sound that climbs with the row, a movement, a tick in the hand. A mistake answers louder.
+  3. The danger is inside the game (a red pack, a camera that turns, a line that gets narrower), not only a clock beside it.
+  4. The player's own screen answers at once, the server judges with the same file afterwards. Never wait for the net to show a hit.
