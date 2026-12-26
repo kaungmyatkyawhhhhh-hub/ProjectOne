@@ -15,6 +15,7 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 5. **Before a save:** take `_PlayKit` out, `PreviewPhone`, `FlatUi`, `GlassShot`, `TestRareChance` off, false shop ids off, store name `CityLegends_v1`.
 
 ## Traps that cost time
+- **`execute_luau` has its own copy of every module** (26 Dec): `require(...Driving)` there says you are in no car, `PlayerData.get` gives nil. To call the game's real functions, put a small script in before the Play that answers a BindableFunction: ready-made for guns and robberies in `tools/guns/play_test.luau`.
 - **A missing message after pressing Escape in a test was Roblox's own menu taking the next key, not a bug.** Escape closes our card and also opens Roblox's menu; the next key goes there. Log the presses before blaming the screen.
 - **`K.real()` sometimes answers "no picture".** Then set `workspace:SetAttribute("FlatUi", true)` on the client, open the window again and take a plain screenshot. FlatUi goes away with the Play.
 - **To drive with real keys after `K.start()`:** clear the player attribute `TestDrive` on the client. While it is there the car ignores the keyboard (25 Dec: it looked like a broken engine).
