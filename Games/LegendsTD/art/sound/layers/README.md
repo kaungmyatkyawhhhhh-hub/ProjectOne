@@ -1,7 +1,7 @@
 # Layered shots and hits (started 27 Dec 2026, NOT in the game)
 Owner's upgrade list, points 1 and 2 (passed on by the GYM ARC session): shot = snap + body + sub thump, hit = impact + texture + spray + one signature sound; random pitch 0.92 to 1.08 for hits, steps and pickups; a limit on sounds at once.
 
-**Audit of today's list (`Art.Sounds`, read from the code):** 34 sounds, all real recordings; the 12 most heard have 2 to 4 versions. Missing: every shot and hit is ONE sound, shots vary 0.94 to 1.06, hits 0.9 to 1.1, and nothing limits the total (only 0.05 s between two of the same name).
+**Audit of today's list (`Art.Sounds`, read from the code):** 37 sounds, all real recordings; the 12 most heard have 2 to 4 versions. Missing: every shot and hit is ONE sound, shots vary 0.94 to 1.06, hits 0.9 to 1.1, and nothing limits the total (only 0.05 s between two of the same name).
 
 **First unit: Llanero** (cowboy with a slingshot; everybody has him). Candidates, all "Pro Sound Effects", found with `find.py` (Roblox's public store search, works without Studio). Titles only: not measured, not heard.
 | Layer | Recording | Ids |
