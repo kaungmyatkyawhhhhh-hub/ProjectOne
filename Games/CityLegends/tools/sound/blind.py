@@ -5,8 +5,11 @@
   python tools/sound/blind.py cut <out folder>        -> part_1.wav ..: pairs A and B, equally loud, order by chance;
                                                           swap_1.wav ..: the same pairs the other way round; ask.txt; key.json (do not show the judge)
   python tools/sound/blind.py read <out folder> <answers.txt> <answers of the swapped ones.txt>   lines "3 A" -> who wins
-A sound only wins if it wins both ways round. Volumes and pitches are the callers' own."""
-import json, os, random, re, sys, wave
+A sound only wins if it wins both ways round. Volumes and pitches are the callers' own.
+The judge (Gemini, tested 27 Dec 2026 with six known pairs): pairs found by their time in one long file = 3 of 6 right, ten files at
+once = it mixed them up, a VOICE that says "Pair 1. Sound A." = every clear pair right. It hears what a sound is, not a bad recording
+and not that two are the same: so both orders, and quality is measured here (treble, clipping), not asked."""
+import json, os, random, re, subprocess, sys, wave
 import numpy as np
 MARK, HEAD, GAP, PAIRS = "electronicpingshort.wav", 1.5, 0.45, 5
 # name, how often, seconds between, the call, what the judge is told
@@ -37,6 +40,9 @@ T = [
  ("HornBus", 2, 0.9, 'P("HornBus", 0.75)', "a city bus horn"),
  ("UICash", 4, 0.6, 'P("UICash", 0.55)', "you get money: a reward sound"),
 ]
+QUESTION = ("In this audio a voice says 'Pair %d. Sound A.' and then you hear a game sound, then 'Sound B.' and another one, and so on for %d pairs. "
+ "For each pair write one line: what you hear in A (a few words), what you hear in B, then which one fits the moment better and sounds more like a real recording of the real thing: "
+ "A, B, or = if they are the same sound. Some sounds may be wrong on purpose. The moments:")
 def plan():
     t, out = HEAD, []
     for name, n, gap, call, says in T:
@@ -122,30 +128,39 @@ def cut(out):
     clip, table = {}, []
     for name, which, t, long in rows:
         x = a[int((first + t - 0.05) * r):int((first + t + long) * r)]; v = loud(x, r); clip[name, which] = x, v
-        table.append("%-12s %s %6.1f dB, sounds %.2f s" % (name, which, 20 * np.log10(v + 1e-9), (np.abs(x) > 0.01).sum() / r))
+        f = np.abs(np.fft.rfft(x)) ** 2; hz = np.fft.rfftfreq(len(x), 1 / r); roll = hz[np.searchsorted(np.cumsum(f), f.sum() * .99)] if f.sum() else 0
+        table.append("%-12s %s %6.1f dB, %5d Hz holds 99%%, %3d samples at full scale" % (name, which, 20 * np.log10(v + 1e-9), roll, (np.abs(x) > .985).sum()))
     print("\n".join(table))
     good = [n for n, *_ in T if min(clip[n, "old"][1], clip[n, "new"][1]) > 0.0004]
     print("left out, one side silent:", [n for n, *_ in T if n not in good])
+    vd = out + "/voice"
+    if not os.path.exists(vd + "/sound_B.wav"):
+        os.makedirs(vd, exist_ok=True); subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(os.path.dirname(os.path.abspath(__file__)), "say.ps1"), os.path.abspath(vd)], check=True)
+    def voice(n):
+        x, q = load(f"{vd}/{n}.wav"); k = np.nonzero(np.abs(x) > .005)[0]; x = x[k[0]:k[-1]]
+        return np.interp(np.arange(int(len(x) * r / q)) * q / r, np.arange(len(x)), x) * .5
+    def trim(x): # the silence behind it is cut, so that 25 pairs stay short
+        k = np.nonzero(np.abs(x) > np.abs(x).max() * .01)[0]; return x[max(0, k[0] - int(.03 * r)):k[-1] + int(.05 * r)]
+    hush = lambda s: np.zeros(int(s * r))
     rnd = random.Random(); key, says = [], {n: s for n, *_, s in T}
     order = good[:]; rnd.shuffle(order)
     ask = {"part": [], "swap": []}
     for p in range(0, len(order), PAIRS):
-        tracks = {"part": [], "swap": []}; now = {"part": 0.0, "swap": 0.0}; no = p // PAIRS + 1
+        tracks = {"part": [hush(.2)], "swap": [hush(.2)]}; no = p // PAIRS + 1
         for i, name in enumerate(order[p:p + PAIRS]):
             newIsA = rnd.random() < 0.5; key.append(dict(pair=p + i + 1, event=name, A="new" if newIsA else "old"))
             for kind in tracks:
-                aNew = newIsA if kind == "part" else not newIsA; line = "Pair %d (%s):" % (p + i + 1, says[name])
+                aNew = newIsA if kind == "part" else not newIsA; tracks[kind] += [voice(f"pair_{p + i + 1}"), hush(.35)]
                 for letter, which in (("A", "new" if aNew else "old"), ("B", "old" if aNew else "new")):
-                    x, v = clip[name, which]; x = x * (0.09 / v); m = np.abs(x).max(); x = x * min(1, 0.97 / m)
-                    line += " %s at %d:%04.1f to %d:%04.1f%s" % (letter, now[kind] // 60, now[kind] % 60, (now[kind] + len(x) / r) // 60, (now[kind] + len(x) / r) % 60, "," if letter == "A" else "")
-                    tracks[kind] += [x, np.zeros(int(0.8 * r))]; now[kind] += len(x) / r + 0.8
-                ask[kind].append((no, line)); tracks[kind].append(np.zeros(int(1.2 * r))); now[kind] += 1.2
+                    x, v = clip[name, which]; x = trim(x) * (0.09 / v); tracks[kind] += [voice("sound_" + letter), hush(.3), x * min(1, 0.97 / np.abs(x).max()), hush(.7)]
+                tracks[kind].append(hush(.4)); ask[kind].append((no, "Pair %d: %s." % (p + i + 1, says[name])))
         for kind in tracks: save("%s/%s_%d.wav" % (out, kind, no), np.concatenate(tracks[kind]), r)
     json.dump(key, open(out + "/key.json", "w"))
     for kind in ask:
         with open("%s/ask_%s.txt" % (out, kind), "w", encoding="utf-8") as f:
             for no in sorted({n for n, _ in ask[kind]}):
-                f.write("== %s_%d.wav\n%s\n" % (kind, no, "\n".join(l for n, l in ask[kind] if n == no)))
+                mine = [l for n, l in ask[kind] if n == no]; first = (no - 1) * PAIRS + 1
+                f.write("== %s_%d.wav\n%s %s End with one line like: ANSWERS %s\n" % (kind, no, QUESTION % (first, len(mine)), " ".join(mine), " ".join("%d?" % (first + k) for k in range(len(mine)))))
 def read(out, a1, a2):
     key = {k["pair"]: k for k in json.load(open(out + "/key.json"))}
     say = lambda p: {int(m[1]): m[2] for m in re.finditer(r"(\d+)\s*[:.)-]?\s*([AB=])", open(p, encoding="utf-8").read())}

@@ -101,7 +101,7 @@ def letters(m, g, h, place, depth=.16):       # solid letters; place(x, z, out) 
             for i in range(len(r)): a, b = r[i - 1], r[i]; m.poly([place(*a, 0), place(*b, 0), place(*b, depth), place(*a, depth)], [(0, 0)] * 4)
 def disc(m, x, y, z, r, n=8): m.poly([(x + r * math.cos(-t * 2 * math.pi / n), y + r * math.sin(-t * 2 * math.pi / n), z) for t in range(n)], [(0, 0)] * n)   # faces down
 
-sheet = sheet_mat(); warm = neon('neon_warm', (255, 240, 158), 1.1); white = neon('neon_white', (240, 246, 255), 1.); red = neon('neon_red', (238, 30, 48), 1.)
+sheet = sheet_mat(); warm = neon('neon_warm', (255, 250, 186), 1.05); white = neon('neon_white', (250, 253, 255), 1.05); red = neon('neon_red', (238, 30, 48), 1.)
 S = M('corner_shell', sheet); N = M('corner_strips', warm); Wt = M('corner_white', white); G = M('corner_green', sheet)
 NEAR, FAR = (SR, S_P0), (S_P1, S_END)
 
@@ -116,9 +116,11 @@ for (p, q, u0, u1, sh) in ((A, B, -S_P1, -S_P1 + 2.5, .7), (B, C_, -S_P1, -S_P0,
     for z0, z1 in ((-2.4, 12.4), (12.4, 35.)): m0, m1 = max(z0, 0), min(z1, 34.3); S.poly([(*p, z0), (*q, z0), (*q, z1), (*p, z1)], [T('pier', u0, m0), T('pier', u1, m0), T('pier', u1, m1), T('pier', u0, m1)], sh)
 S.poly([(*A, 35.), (*B, 35.), (*C_, 35.), (*D, 35.)], [T('stone', 0, 0), T('stone', 1, 0), T('stone', 1, 4), T('stone', 0, 4)], .8)
 CE = 55.6                                                            # canopy over the bank, round the corner
-bar(S, 'fascia', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'ft', 'lr', (1., .8, 1.), 'metal'); bar(S, 'soffit', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'b', '', (1., 1., 1.))
+bar(S, 'fascia', SR, CE, .05, 4.1, Z['can0'], Z['can1'], 'ft', 'lr', (1., .8, 1.), 'metal')
+S_L = 33.2                                                           # here the light line leaves the canopy's edge for the wall
+for n, a, b in ((('sofs', SR, S_L), ('sofn', S_L, CE)) if REAL else (('soffit', SR, CE),)): bar(S, n, a, b, .05, 4.1, Z['can0'], Z['can1'], 'b', '', (1., 1., 1.))
 co = lambda s: .75 + 2.6 * min(1, max(0, (37.8 - s) / 12.6))         # the warm light line: at the canopy's edge along the street, at the wall on the north side
-bar(S, 'cove', SR, 53.5, lambda s: co(s) - .64, co, 12.1, 12.36, 'fbi', 'lr', (1., 1., 1.)); bar(S, 'cove', SR, 53.5, lambda s: co(s) - .64, lambda s: co(s) - .3, 11.82, 11.98, 'fbi', 'lr', (1., 1., 1.))
+for a, b, up in (((SR, S_N, 0.), (S_N + .06, 53.5, .04)) if REAL else ((SR, 53.5, 0.),)): bar(S, 'cove', a, b, lambda s: co(s) - .64, co, 12.1 + up, 12.36 + up, 'fbi', 'lr', (1., 1., 1.)); bar(S, 'cove', a, b, lambda s: co(s) - .64, lambda s: co(s) - .3, 11.82 + 2 * up, 11.98 + 2 * up, 'fbi', 'lr', (1., 1., 1.) if up == 0 else (.7, .7, .7))
 s = 3.
 while s < 55: x, y = P(s, (co(s) + 4.1) / 2 + .1); disc(Wt, x, y, 12.39, .24); s += 6.1
 # the dark block: overhanging upper wall, terracotta side, piers, underside with light
@@ -147,7 +149,7 @@ box(S, 'totem', -35.3, -33.6, -8., -6., -1.8, 10.6, 'nwse', (1.02, .95, .8, .8, 
 TN = 1.65; XS0, XS1 = -46., -38.
 floor(S, 'stone', -33.2, DX1, -6.7, 0., 0., 1.05); floor(S, 'stone', -33.2, DX1, 0., 4.9, 0., .85); skirt(S, 'stone', -33.2, DX1, -6.7, -2.4, 0, .7); box(S, 'stone', -33.2, -25., -6.7, 3.15, -2.4, 0, 'n', (.55,) * 6)
 floor(S, 'stone', XS0, -31.5, 7., 58., TN, .8); box(S, 'stone', XS0, -33.2, 0., 58., -2.4, TN, 'n', (.3,) * 6, (0, 4.)) if 0 else S.poly([(XS0, 58., -2.4), (XS0, 7., -2.4), (XS0, 7., TN), (XS0, 58., TN)], [T('stone', 0, 0), T('stone', 7, 0), T('stone', 7, 4), T('stone', 0, 4)], .3)
-box(S, 'stone', -35.65, -31.5, 3.2, 6.95, -2.4, TN, 'wst', (.8, .95, .7, 1, .8, 1)); box(S, 'post', XS1, -35.7, 1.9, 6.95, -2.4, TN, 'nwst', (.9, 1.5, .8, 1, .9, 1), (6., 12.), names=dict(t='stone'))
+box(S, 'stone', -35.65, -31.5, 3.2, 6.95, -2.4, TN, 'wst', (.8, .95, .7, 1, .8, 1)); box(S, 'plinth', XS1, -35.7, 1.9, 6.95, -2.4, TN, 'nwst', (.85, 1., .8, 1, .9, 1), (0., 4.))
 for i in range(1, 6):                                                # five thin lit treads, then a landing
     y = 7. - (i - 1); z = TN - .4 * i; y1 = y - 1. if i < 5 else 0.
     for k in range(2 if i < 5 else 3):
@@ -176,25 +178,45 @@ m = P(S_P0, -2.5), P(S_P1, -2.5); S.poly([(*m[0], 33.6), (*m[1], 33.6), (*m[1], 
 # ---------------------------------------------------------------- strips on their bronze fins
 def strips(l, z0, z1, only=lambda s: True):
     for s in l:
-        if only(s): post(S, 'bronze', s, .13, .05, .62, z0 + .05, z1 - .05, (1., 1.05)); post(N, 'cove', s, .17, .68, .84, z0 + .1, z1 - .1)
+        if not only(s): continue
+        if not REAL: post(S, 'bronze', s, .13, .05, .62, z0 + .05, z1 - .05, (1., 1.05)); post(N, 'cove', s, .17, .68, .84, z0 + .1, z1 - .1); continue
+        a, b = z0 + .05, z1 - .05; w = .42 if 27 < s < 34 else .15; A, B, C_, D = P(s + w, .05), P(s + .15, .7), P(s - .15, .7), P(s - .15, .05)       # the fin carries the strip's light on its sides (on the curve one side slants), the core is thin
+        for p, q, u, v, k in ((A, B, 0, .66, 1.), (B, C_, .7, 1., 1.), (C_, D, .66, 0, .6 if s > S_P0 else 1.)): S.poly([(*p, a), (*q, a), (*q, b), (*p, b)], [T('fin', u, 0), T('fin', v, 0), T('fin', v, 1), T('fin', u, 1)], k)
+        post(N, 'cove', s, .1, .76, .86, z0 + .1, z1 - .1)
 only = (lambda s: True) if REAL else (lambda s: s > S_ARC + 2)
 for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, FZ['up0'] + .02, 33.58), (FLO, FZ['mid0'] + .02, FZ['mid1'] - .02)): strips(l, z0, z1, only)
+
+def recess(n, s0, s1, z0, z1, o0, o1, sides=(1., 1.)):              # a room behind the front: back wall, two sides, floor, ceiling
+    w, h = size(n); q = steps(s0, s1); V = lambda s, z: T(n, (s1 - s) / (s1 - s0) * w, (z - z0) / (z1 - z0) * h)
+    for a, b in zip(q, q[1:]):
+        A, B, A1, B1 = P(a, o1), P(b, o1), P(a, o0), P(b, o0); S.poly([(*B, z0), (*A, z0), (*A, z1), (*B, z1)], [V(b, z0), V(a, z0), V(a, z1), V(b, z1)], 1.)
+        S.poly([(*B1, z0), (*A1, z0), (*A, z0), (*B, z0)], [T('stone', 0, 0), T('stone', b - a, 0), T('stone', b - a, 2), T('stone', 0, 2)], 1.); S.poly([(*B, z1), (*A, z1), (*A1, z1), (*B1, z1)], [T('lit', 0, 1.6), T('lit', 1, 1.6), T('lit', 1, 0), T('lit', 0, 0)], .5)
+    for s, k, x0, x1 in ((s0, 0, w, w - .8), (s1, 1, 0, .8)): p = [(*P(s, o1), z0), (*P(s, o0), z0), (*P(s, o0), z1), (*P(s, o1), z1)]; u = [T(n, x0, 0), T(n, x1, 0), T(n, x1, h), T(n, x0, h)]; S.poly(p[::-1] if k else p, u[::-1] if k else u, sides[k])
+def ground():
+    zb = Z['band0']; W_ = lambda a, b, z0, z1: wall(S, 'gnd', a, b, z0, z1, -.6)
+    W_(SR, 6.05, 0, zb); W_(6.05, 11.05, 7.5, zb); W_(11.05, 36.35, 0, zb); W_(36.35, 45.85, 0, .9); W_(36.35, 45.85, 7.5, zb); W_(45.85, 48.6, 0, zb)
+    recess('roomd', 6.05, 11.05, 0, 7.5, -.6, -3.2, (.8, .9)); recess('roomw', 36.35, 45.85, .9, 7.5, -.6, -1.5, (.8, 1.25))
+    for s in (6.2, 8.42, 8.72, 10.9): post(S, 'frame', s, .1, -.5, -.3, .42, 7.44, (.9, .7))                    # two door leaves: stiles, the dark stripe, a push bar
+    for a, b in ((6.32, 8.3), (8.84, 10.78)): S.poly([(*P(b, -.4), 3.4), (*P(a, -.4), 3.4), (*P(a, -.4), 4.1), (*P(b, -.4), 4.1)], [T('dband', 0, 0), T('dband', 2.1, 0), T('dband', 2.1, .7), T('dband', 0, .7)], 1.); bar(S, 'frame', a, b, -.5, -.3, 1.1, 1.3, 'ftb', '', (.8, .9, .5)); bar(S, 'frame', a, b, -.5, -.3, 6.9, 7.1, 'ftb', '', (.8, .9, .5))
+    for a, b in ((13.03, 17.22), (17.48, 21.47)): wall(S, 'gnd', a, b, .12, 7.44, -.44)                          # lit poster boxes, proud of the blinds
+    for a, b, k in ((36.35, 40.4, 1.), (40.6, 45.85, 1.)): bar(S, 'frame', a, b, -.55, -.42, 4.85, 5., 'ftb', '', (.75, .9, .5))
+    post(S, 'frame', 40.5, .1, -.55, -.42, .95, 7.44, (.8, .6))
 
 if REAL:    # ======================================================== a: rooms, panels and signs with real depth
     LT = json.load(open(f'{PIC}/letters.json')); Gl = M('corner_glass', glass_mat()); Rd = M('corner_red', red)
     wall(S, 'up', *NEAR, 26.28, Z['up1'], -.95, 1.12, Z['up0']); wall(S, 'mid', *NEAR, 15.98, 25.82, -2.2, 1., Z['mid0']); wall(S, 'mid', *NEAR, 24.05, 25.82, -.55, 1.08)
     S.poly([(DX0 - .2, 3.52, 15.9), (DX0 - .2, 3.52, 33.55), (DX0 - .2, 6.2, 33.55), (DX0 - .2, 6.2, 15.9)], [T('metal', 0, 0), T('metal', 0, 2), T('metal', 2.6, 2), T('metal', 2.6, 0)], .7)
-    wall(S, 'sp', SR, S_P0, Z['can1'], Z['led0'], 0.); wall(S, 'gnd', SR, 48.6, 0, Z['band0'], -.6); wall(S, 'gnd', 48.6, S_P0, 0, Z['band0'], 0.); p = [(*P(48.6, -.6), 0), (*P(48.6, 0), 0), (*P(48.6, 0), 8.6), (*P(48.6, -.6), 8.6)]; S.poly(p[::-1], [T('gnd', -47.6 + i, z) for i, z in ((0, 0), (.6, 0), (.6, 8.6), (0, 8.6))][::-1], .6); bar(S, 'frame', *NEAR, -.62, .02, 11.82, 12.45, 'fb')
+    wall(S, 'sp', SR, S_P0, Z['can1'], Z['led0'], 0.); ground(); wall(S, 'gnd', 48.6, S_P0, 0, Z['band0'], 0.); p = [(*P(48.6, -.6), 0), (*P(48.6, 0), 0), (*P(48.6, 0), 8.6), (*P(48.6, -.6), 8.6)]; S.poly(p[::-1], [T('gnd', -47.6 + i, z) for i, z in ((0, 0), (.6, 0), (.6, 8.6), (0, 8.6))][::-1], .6); bar(S, 'frame', *NEAR, -.62, .02, 11.82, 12.4, 'fb', '', (.85, .9, .8))
     for a, b, o in ((.6, 48.2, .36), (48.45, 51.15, .42)):          # the sign as a box
         z0, z1 = (Z['band0'], Z['band1']) if a < 1 else (7.1, 11.75); wall(S, 'band', a, b, z0, z1, o); bar(S, 'metal', a, b, -.62 if a < 1 else -.02, o, z0, z1, 'tb', '', (.5, .6, .5))
         for s, k in ((a, 0), (b, 1)): p = [(*P(s, -.62 if a < 1 else -.02), z0), (*P(s, o), z0), (*P(s, o), z1), (*P(s, -.62 if a < 1 else -.02), z1)]; u = [T('band', -29. + i, 9. + j) for i, j in ((0, 0), (.5, 0), (.5, 2), (0, 2))]; S.poly(p if k else p[::-1], u if k else u[::-1], .5)
     for l, z0, z1 in ((UP, 26.4, 33.5), (LO, 16.1, 25.7)):          # the strips once more, as far behind the glass as they stand in front of it: a reflection that moves with you
         for s in l:
-            if s != LO[2]: post(S, 'ghost', s, .08, -.84, -.74, z0, z1, (.62, .45))
+            if s != LO[2]: k = .28 if s == LO[3] else .75 if s == LO[4] else .62; post(S, 'ghost', s, .08, -.84, -.74, z0, z1, (k, k * .72))
     for s in (42.82, 39.82): post(S, 'ghost', s, .3, -.84, -.74, 16.3, 25.3, (1., .7))
-    for s in (3.9, 8.5, 12.87, 17.1, 21.5, 25.6, 28.4, 32.8, 36.3, 44.4, 48.4): post(S, 'frame', s, .1, -.42, -.06, 16., 25.8, (.6, .5))
-    bar(S, 'frame', *NEAR, -.42, -.14, 23.98, 24.16, 'ftb'); bar(S, 'frame', *NEAR, -.36, -.12, 16., 16.4, 'ft', '', (.62, .7, .5))
-    for s in (-.7, 4.3, 5.9, 11.2, 12.9, 17.35, 21.6, 25.9, 30.4, 32.9, 36.2, 39.4, 42.8, 46.): post(S, 'frame', s, .13 if s < 37 else .09, -.55, -.12 if s < 37 else -.4, 0., 8.56, (1., .7))
+    for s in (3.9, 8.5, 12.87, 17.1, 21.5, 25.6, 28.4, 32.8, 36.3, 44.4, 48.4): post(S, 'frame', s, .1, -.42, -.06, 16., 25.8, (.46, .38))
+    bar(S, 'frame', *NEAR, -.42, -.14, 23.98, 24.16, 'ftb', '', (.76, .7, .55)); bar(S, 'frame', *NEAR, -.36, -.12, 16., 16.4, 'ft', '', (.48, .54, .4))
+    for s in (-.7, 4.3, 5.9, 11.2, 12.9, 17.35, 21.6, 25.9, 30.4, 32.9, 36.2, 46.): post(S, 'frame', s, .13, -.55, -.12, 0., 8.56, (1., .72))
     bar(S, 'frame', SR, 48.5, -.55, -.06, 7.45, 7.68, 'fb'); bar(S, 'frame', SR, 48.5, -.55, -.02, 0.02, .4, 'ft', '', (.6, .7, .6))
     for l, z0, z1 in (('fup', FZ['up0'] - .02, Z['up1']), ('fmid', FZ['mid0'] - .02, FZ['mid1'] + .02)): wall(S, l, *FAR, z0, z1, 0., 1., max(z0, UV[l]['z'][0]))
     wall(S, 'flow', *FAR, 0, FZ['led0'], -.4)
@@ -279,7 +301,7 @@ for o in CTX: bpy.data.objects.remove(o)
 ex = bpy.data.materials.new('central_corner_sheet'); ex.use_nodes = True; nt = ex.node_tree; bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(BASE + '_color.png', check_existing=True); nt.links.new(t.outputs[0], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .6; ex.use_backface_culling = True
 if REAL: t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(BASE + '_normal.png', check_existing=True); t.image.colorspace_settings.name = 'Non-Color'; nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(t.outputs[0], nm.inputs[1]); nt.links.new(nm.outputs[0], bs.inputs['Normal'])
 def ne(n, rgb, a=1.): m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(rgb), 1); m.use_backface_culling = True; b.inputs['Emission'].default_value = (*lin(rgb), 1) if a == 1 else (0, 0, 0, 1); b.inputs['Alpha'].default_value = a; m.blend_method = 'OPAQUE' if a == 1 else 'BLEND'; return m
-SW = dict(sheet=ex, neon_warm=ne('Neon_warm', (255, 240, 158)), neon_white=ne('Neon_white', (240, 246, 255)), neon_red=ne('Neon_red', (238, 30, 48)), glass=ne('Glass_clear', (20, 22, 26), .15))
+SW = dict(sheet=ex, neon_warm=ne('Neon_warm', (255, 250, 186)), neon_white=ne('Neon_white', (250, 253, 255)), neon_red=ne('Neon_red', (238, 30, 48)), glass=ne('Glass_clear', (20, 22, 26), .15))
 bpy.ops.object.select_all(action='DESELECT')
 for o in OBJ: o.data.materials[0] = SW[o.data.materials[0].name]; o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=BASE + '.glb', use_selection=True, export_format='GLB', export_apply=True, export_colors=True, export_image_format='AUTO')

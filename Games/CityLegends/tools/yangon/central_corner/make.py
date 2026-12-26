@@ -37,12 +37,19 @@ WIN = [(5.55, 17.4), (32., 43.9)]
 SLAT = [22.9, 20.8, 18.7, 16.6, 14.5]
 PYL = [-23.6, 1.8, 28.9, 57.]
 NX1 = (8.1, 2.2, 16.9, 12.2)                     # red T: middle, width; EMPO: middle, width
+FAT = 'ariblk.ttf'                             # the big shop letters
 NAME1, NAME2 = ('TEMPO', 'ELECTRONICS'), ('MODA', '')   # made-up names from TheCentral.luau
 
 # round 2: light on the bank's wall along the path, photo / round 1 (linear, percent, one number per LSTEP studs from s = -1.2), measured between
 # the strips on the plane of the wall; the places a strip or fin hides are filled in from both sides. This is the halo beside each strip.
 LSTEP = .5
-LIGHT = {}
+LIGHT = {
+    'up': (-1.2, [121, 260, 113, 76, 86, 96, 92, 89, 84, 82, 87, 103, 103, 104, 104, 102, 99, 84, 71, 84, 93, 94, 98, 114, 130, 189, 147, 66, 67, 69, 70, 78, 102, 100, 122, 75, 99, 106, 94, 83, 90, 100, 83, 69, 43, 42, 85, 91, 102, 126, 170, 203, 164, 84, 43, 59, 80, 64, 54, 43, 33, 50, 87, 105, 100, 45, 53, 75, 91, 76, 117, 25, 25, 25, 30, 53, 92, 94, 95, 106, 118, 133, 149, 166, 184, 119, 130, 247, 225, 260, 260, 166, 190, 68, 189, 193, 193, 193, 193, 193, 193, 193, 193, 193, 193]),
+    'mid': (-1.2, [260, 136, 101, 115, 102, 95, 104, 93, 93, 93, 92, 90, 59, 25, 26, 27, 138, 42, 31, 40, 63, 70, 73, 68, 187, 214, 187, 239, 121, 123, 260, 161, 93, 54, 48, 38, 56, 104, 112, 144, 88, 50, 51, 153, 173, 142, 114, 85, 65, 78, 93, 86, 34, 55, 89, 157, 156, 141, 142, 117, 141, 83, 97, 56, 47, 25, 57, 150, 231, 260, 260, 145, 129, 139, 127, 66, 55, 50, 38, 37, 30, 25, 25, 25, 32, 70, 147, 260, 260, 247, 40, 73, 65, 63, 76, 94, 115, 142, 174, 215, 260, 232, 160, 110, 76]),
+    'val': (-1.2, [50, 145, 260, 25, 26, 26, 25, 25, 26, 28, 27, 26, 25, 31, 100, 111, 94, 80, 62, 56, 64, 70, 78, 74, 78, 83, 75, 49, 83, 120, 146, 201, 182, 165, 151, 153, 140, 103, 116, 96, 88, 84, 89, 108, 100, 62, 75, 91, 113, 148, 168, 119, 108, 70, 25, 34, 37, 38, 39, 32, 29, 29, 112, 134, 119, 48, 84, 153, 133, 32, 32, 35, 38, 35, 34, 32, 35, 41, 51, 76, 260, 199, 87, 45, 25, 25, 25, 26, 35, 49, 68, 91, 99, 105, 111, 92, 31, 25, 25, 25, 25, 25, 25, 25, 25]),
+    'fup': (62.0, [25, 27, 63, 129, 75, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25]),
+    'fmid': (62.0, [209, 66, 45, 58, 78, 105, 142, 191, 256, 260, 260, 260, 120, 47, 59, 84, 120, 171, 245, 260, 260, 260, 260, 260, 260, 260, 260, 159, 104, 103, 103, 103, 103, 103, 103, 103, 103]),
+}
 
 def P(s, o=0.):
     """plan point at path length s, pushed out by o"""
@@ -163,30 +170,57 @@ def paint(ver):
         if flat: relief_drawn(c, s0, s1, up, lo)
         return c
 
-    def ground(c):                          # bank front: cream blinds behind glass, two posters, the door, louvres
-        CR = (207, 187, 139); FR = (126, 109, 88)
-        c.fill(-48.9, 1.4, 0, Z['band0'], CR); c.grad(-48.9, 1.4, 0, 3.6, (188, 174, 134), CR); c.tex(-48.9, 1.4, 0, Z['band0'], 'banner_vinyl', 5, .35, .05)
-        c.fill(-48.9, 1.4, 3.6, 4.15, (74, 72, 92)); q = -48.
-        while q < 1.: c.fill(q, q + .5, 3.75, 4., (150, 160, 200)); q += 1.35
-        c.fill(-46., -36.3, .9, 7.6, (92, 80, 90)); c.grad(-46., -36.3, 4.4, 7.6, (100, 88, 92), (82, 70, 72)); c.fill(-44.8, -38, 1.6, 6.8, (76, 66, 82), a=.7); c.fill(-46, -36.3, 3.7, 4., (120, 120, 160))
-        c.fill(-46., -36.3, 0., .9, (128, 104, 84))
-        c.fill(-35.6, -33.1, 1.4, 7.7, (150, 128, 92)); c.fill(-35.3, -33.4, 1.8, 7.4, (40, 38, 50))
-        c.fill(-48.9, -46., 0, Z['band0'], (128, 114, 104)); c.tex(-48.9, -46., 0, Z['band0'], 'concrete_bare', 8, .7)
-        for i, (a, e) in enumerate(((-21.5, -17.45), (-17.25, -12.9))):          # posters: our own drawing, a ball under stadium light
-            c.grad(a, e, .1, 7.6, (120, 196, 240), (126, 178, 236)); m = (a + e) / 2; b = c.box(a, e, .1, 7.6); X_, Z_ = np.meshgrid(c.X[b[1]], c.Zv[b[0]])
-            ray = np.clip(np.cos(np.arctan2(Z_ - 2.4, X_ - m) * 14), 0, 1) * np.exp(-np.hypot(X_ - m, Z_ - 2.4) / 2.6); c.N[b] += ray[..., None] * np.array([.45, .4, .3])
-            c.disc(m, 2.4, 1.05 if i else .8, (246, 250, 252)); c.disc(m, 2.4, .32, (60, 86, 140)); c.fill(a, e, .1, .7, (70, 170, 190), a=.8)
-            for r in range(5): t = r * 1.2566 + .3; c.disc(m + .75 * math.cos(t), 2.4 + .75 * math.sin(t), .17, (60, 86, 140))
-            c.text(m, 6.55, .42, 'CB BANK' if i else 'GOAL', (250, 252, 255)); c.text(m, 5.6, .34, 'SAVE & WIN', (250, 252, 255))
-        c.fill(-11.2, -5.9, 0, 7.6, (134, 120, 98)); 
-        for a, e in ((-10.8, -8.75), (-8.35, -6.3)): c.grad(a, e, .5, 7., (130, 122, 108), (96, 88, 82)); c.fill(a, e, 3.4, 4.1, (70, 66, 84)); c.fill(a + .3, e - .3, 5.2, 5.5, (180, 174, 164)); c.fill(a + .5, e - .5, 4.7, 4.85, (170, 164, 156))
-        c.fill(-8.7, -8.4, 2.6, 4.6, (214, 200, 170))
-        c.fill(-5.9, -4.3, 0, 7.6, (196, 164, 122)); r = rng.random((c.h, c.w)); b = c.box(-5.5, -4.7, 0, 7.6); c.N[b] = np.where(r[b][..., None] > .55, lin((255, 214, 150)), c.N[b])
-        c.slats(-46., 1.4, 7.65, Z['band0'], .24, (112, 98, 84), (50, 44, 44))
-        for m in (.7, -4.3, -5.9, -11.2, -12.9, -17.35, -21.6, -25.9, -30.4, -32.9, -36.2, -39.4, -42.8, -46.): c.fill(m - .12, m + .12, 0, Z['band0'], FR, .5)
-        c.fill(-46., 1.4, 7.5, 7.68, FR, .5); c.fill(-48.9, 1.4, 0, .35, (96, 84, 72), .4)
-        c.shade(-52., 1.4, 6.8, Z['band0'], 1., .8)
-        c.slats(-52., -48.9, 0, Z['band0'] + 3.8, .42, (150, 148, 178), (84, 80, 104)); 
+    def poster(c, a, e, big):               # our own drawing: a savings pig in stadium light
+        c.grad(a, e, .1, 7.6, (150, 226, 232), (126, 184, 244)); m = (a + e) / 2; b = c.box(a, e, .1, 7.6); X_, Z_ = np.meshgrid(c.X[b[1]], c.Zv[b[0]])
+        ray = np.clip(np.cos(np.arctan2(Z_ - 2.7, X_ - m) * 14), 0, 1) * np.exp(-np.hypot(X_ - m, Z_ - 2.7) / 2.2); c.N[b] += ray[..., None] * np.array([.3, .27, .2]) + np.exp(-(np.hypot(X_ - m, (Z_ - 2.7) * .8) / 1.7) ** 2)[..., None] * np.array([.34, .22, .1])
+        def oval(x, z, rx, rz, col): n = 8; w, h = int(rx * c.k * 2 * n) + 8, int(rz * c.k * 2 * n) + 8; im = Image.new('L', (w, h)); ImageDraw.Draw(im).ellipse((4, 4, w - 5, h - 5), fill=255); c.stamp(im.resize((w // n, h // n), 1), x, z, col)
+        q = 1. if big else .8; W_, D_ = (246, 250, 252), (110, 150, 200)
+        for x in (-.75, .75): oval(m + x * q, 1.25, .28 * q, .55, W_)
+        for x in (-.72, .72): oval(m + x * q, 2.5 + 1.75 * q, .36 * q, .42 * q, W_)
+        oval(m, 2.6, 1.32 * q, 1.45 * q, W_); oval(m, 2.35, .5 * q, .36 * q, (190, 214, 236))
+        for x in (-1, 1): oval(m + x * .17 * q, 2.35, .07, .12, D_); oval(m + x * .5 * q, 3.1, .11, .14, D_)
+        c.fill(m - .42 * q, m + .42 * q, 2.6 + 1.38 * q, 2.6 + 1.52 * q, D_); c.fill(a, e, .1, .75, (96, 196, 196), a=.8)
+        c.text(m, 6.95, .3, 'CB BANK', (244, 250, 255)); c.text(m, 6.1, .26, 'The Central', (232, 244, 255), False); c.text(m, 5.4, .36, 'SAVE & WIN', (252, 254, 255), glow=((200, 230, 255), .15, .5))
+    def ground(c):                          # bank front at night: a bright zone of lit blinds in the south, a dark zone of clear glass round the corner
+        CR = (216, 197, 148); FR = (160, 134, 102); BL = c.X[None, :]; ZV = c.Zv[:, None]
+        c.fill(-48.9, 1.4, 0, Z['band0'], CR); c.tex(-48.9, 1.4, 0, Z['band0'], 'banner_vinyl', 5, .3, .05)
+        for a, e, v, hot in ((-.7, 1.4, .62, 0), (-4.3, -.7, 1.06, -2.6), (-12.9, -11.2, 1.02, -12.), (-25.9, -21.6, .95, -23.), (-30.4, -25.9, .78, -26.6), (-32.9, -30.4, .98, -32.2)):    # each blind: its own lamp above, dimmer to the frames and the floor
+            b = c.box(a, e, 0, Z['band0']); x, z = c.X[b[1]][None, :], c.Zv[b[0]][:, None]
+            l = .80 + .30 * np.exp(-((x - hot) / 1.5) ** 2 - ((z - 5.9) / 1.9) ** 2) - .10 * np.exp(-np.minimum(x - a, e - x) / .22) - .32 * np.clip((z - 6.7) / .8, 0, 1) - .12 * np.clip((3.2 - z) / 3.2, 0, 1); c.N[b] *= (v * l)[..., None] ** 1.15
+            c.N[b] *= 1 + .035 * np.sign(np.sin(z * 2 * math.pi / .42))[..., None]          # the blind's slats
+            q = a + .15
+            while q < e - .5: c.fill(q, q + .95, 3.5, 3.78, (64, 60, 74), .2); c.fill(q + .22, q + .7, 3.58, 3.7, (140, 138, 150)); q += 1.2
+        # round the corner: dark glass, a framed screen, brick foot, the lit pillar
+        c.grad(-46., -36.3, 0, 7.6, (142, 122, 112), (84, 72, 78)); c.fill(-46., -36.3, 0., .9, (178, 146, 122))
+        c.fill(-36.3, -32.9, 0, 7.6, (96, 86, 84)); c.grad(-36.3, -32.9, 0, 3.1, (140, 116, 98), (120, 100, 88)); c.tex(-36.3, -32.9, 0, 3.1, 'brick_red', 2.6, .25, .4)
+        c.fill(-35.7, -33.1, 4.05, 7.5, (206, 186, 150), .4); c.grad(-35.35, -33.45, 4.4, 7.2, (34, 33, 48), (54, 48, 62), ); c.fill(-36., -32.9, 3.15, 3.9, (40, 38, 52), .2); q = -35.8
+        while q < -33.4: c.fill(q, q + .45, 3.4, 3.62, (128, 130, 150)); q += .7
+        b = c.box(-48.9, -46., 0, Z['band0']); g = np.exp(-((c.X[b[1]] + 48.1) / .7) ** 2); c.N[b] = (lin((112, 98, 94))[None] + g[:, None] * lin((178, 154, 132)))[None]; c.tex(-48.9, -46., 0, Z['band0'], 'concrete_bare', 8, .5); c.shade(-48.9, -46., 5.6, Z['band0'], 1., .72)
+        c.disc(-32.55, 7.2, .2, (255, 252, 232), [((255, 236, 190), .28, 1.6), ((255, 214, 150), .9, .8)])
+        poster(c, -21.5, -17.45, 0); poster(c, -17.25, -12.9, 1)
+        c.fill(-11.2, -5.9, 0, 7.6, (150, 130, 104)); c.fill(-5.9, -4.3, 0, 7.6, (232, 202, 148)); b = c.box(-5.7, -4.5, 0, 7.6); c.N[b] *= (1 + .16 * np.sign(np.sin(c.X[b[1]] * 2 * math.pi / .4)))[None, :, None]; c.shade(-5.9, -4.3, 6.4, 7.6, 1., .78)
+        # the row of small panes under the sign: dark, a lamp behind some of them
+        c.grad(-46., 1.4, 7.65, Z['band0'], (110, 96, 88), (62, 54, 58))
+        for x, w, col, v in ((-5.1, .9, (255, 210, 180), .22), (-7.4, 1.3, (170, 200, 255), .20), (-1.6, 1.2, (255, 220, 180), .05), (-12., .8, (255, 214, 180), .06), (-23.2, 1.3, (255, 220, 150), .09), (-41.8, 1.4, (255, 226, 210), .07), (-45.2, .8, (255, 226, 200), .06)):
+            b = c.box(x - 3, x + 3, 7.68, Z['band0']); c.N[b] += np.exp(-((c.X[b[1]] - x) / w) ** 2)[None, :, None] * lin(col) * v
+        for m in (.7, -4.3, -5.9, -11.2, -12.9, -17.35, -21.6, -25.9, -30.4, -32.9, -36.2, -46.): c.fill(m - .12, m + .12, 0, Z['band0'], FR, .5); c.shade(m - .12, m + .12, 4., Z['band0'], 1., .72)
+        c.fill(-46., 1.4, 7.5, 7.68, (190, 160, 126), .5); c.fill(-48.9, 1.4, 0, .35, (120, 102, 84), .4)
+        c.slats(-52., -48.9, 0, Z['band0'] + 3.8, .42, (182, 164, 152), (122, 106, 102)); c.shade(-52., -48.9, 0, 7., 1.05, .8)
+    def roomw(c):                           # behind the dark glass: shelves in half light, one lit cupboard
+        c.grad(0, c.x1, 0, c.z1, (112, 100, 104), (74, 62, 70)); x = c.x1
+        for a, e, col in ((0, .9, (84, 72, 90)), (.9, 3.5, (110, 98, 104)), (3.5, 5.9, (70, 58, 66)), (5.9, 7.6, (150, 128, 104)), (7.6, x, (88, 74, 74))): c.fill(a, e, 0, c.z1, col); c.shade(a, e, 0, c.z1, 1.12, .82)
+        for z in (1.6, 3., 4.4): c.fill(3.7, 5.7, z, z + .1, (104, 90, 92)); c.fill(1.1, 3.3, z + .2, z + .32, (134, 120, 124))
+        c.fill(6.1, 7.4, .4, 5.4, (206, 174, 128)); c.fill(6.7, 6.8, .4, 5.4, (110, 90, 74)); c.fill(0, x, 0, 1., (78, 66, 70)); c.fill(0, x, 1., 1.12, (150, 132, 124)); c.shade(0, x, c.z1 - 1.2, c.z1, 1., .7)
+    def roomd(c):                           # behind the doors: a warm hall, the counter with its lamp, a dark passage
+        x = c.x1; c.grad(0, x, 0, c.z1, (150, 138, 114), (128, 116, 98)); c.tex(0, x, 0, c.z1, 'render_painted', 6, .4); c.fill(.3, 1.5, 0, 5.4, (70, 62, 62)); c.fill(1.5, 1.62, 0, 5.5, (176, 156, 124))
+        c.fill(2.2, 4.6, 0, 2.3, (120, 96, 74)); c.fill(2.1, 4.7, 2.3, 2.5, (214, 190, 146)); g = np.exp(-((c.X - 3.5) / .9) ** 2)[None] * np.exp(-((c.Zv - 5.2) / 1.1) ** 2)[:, None]; c.N += g[..., None] * lin((255, 224, 170)) * .32; c.fill(2.7, 4.3, 4.7, 5.5, (196, 188, 170)); c.shade(0, x, c.z1 - 1.4, c.z1, 1., .66)
+    def dband(c):                           # dark stripe with small white words across the door glass
+        c.fill(0, c.x1, 0, c.z1, (44, 48, 66)); x = .2
+        while x < c.x1 - .3: c.fill(x, x + .32, .16, .3, (150, 154, 170)); x += .46
+        c.fill(1.2, 1.8, .42, .56, (214, 218, 226))
+    def plinth(c): c.grad(0, c.x1, 0, c.z1, (150, 122, 104), (204, 172, 146)); c.tex(0, c.x1, 0, c.z1, 'pavers_forecourt', 8, .7, .4)
+    def fin(c):                             # side of a fin, wall (0) to front edge (.67), then its front: the strip's light runs out over it
+        d = np.clip(c.X / .67, 0, 1); lo, hi = lin((112, 80, 48)), lin((238, 206, 134)); g = (d ** 1.7)[:, None]; row = lo * (1 - g) + hi * g; row[c.X > .67] = lin((240, 212, 140)); c.N[:] = row[None]
     def sign(c):                            # the blue band with CB BANK; geometry letters go on top in version a
         z0, z1 = Z['band0'], Z['band1']; m = (z0 + z1) / 2
         c.fill(-48.2, -.6, z0, z1, (0, 16, 243), .6); b = c.box(-48.2, -.6, z0, z1)
@@ -260,8 +294,12 @@ def paint(ver):
             n = 7
             for i in range(n + 1): x = x0 + (x1 - x0) * i / n; c.fill(x - .1, x + .1, 0, 7.8, (72, 70, 98) if not gl else (120, 130, 200), .5)
             c.fill(x0, x1, 0, .5, (50, 46, 58), .5)
+        under = c.N[c.box(1.4, 55, 0, 7.75)].copy()
         halo = lambda x0, x1, z0, z1, v: c.N.__setitem__(slice(None), c.N + np.exp(-(np.clip(np.maximum(x0 - c.X, c.X - x1), 0, None)[None] ** 2 + np.clip(np.maximum(z0 - c.Zv, c.Zv - z1), 0, None)[:, None] ** 2) / 1.6)[..., None] * lin((120, 140, 255)) * v * ((c.Zv > 7.9) & (c.Zv < 11.8))[:, None, None])
-        halo(11.6, 22.9, 8.2, 11.2, .22); halo(36.6, 47.8, 8.8, 10.8, .3)
+        if flat: halo(11.6, 22.9, 8.2, 11.2, .22); halo(36.6, 47.8, 8.8, 10.8, .3)
+        else:                                # the board behind the letters: their own light, close and wide
+            for x, z, h, w, s in ((NX1[2], 10.1, 2.15, NX1[3], NAME1[0][1:]), (42.2, 9.85, 1.95, 11., NAME2[0]), (17.2, 8.42, .72, 11.2, NAME1[1])): c.text(x, z, h, s, None, FAT if h > 1 else True, [((130, 156, 255), .28, .42), ((120, 144, 255), 1., .42 if h > 1 else .15)], fit=w)
+            c.text(NX1[0], 10.1, 2.1, 'T', None, True, [((255, 40, 60), .3, .3)], fit=NX1[1]); c.N[c.box(1.4, 55, 7.75, 7.95)] = lin((30, 28, 40)); c.N[c.box(1.4, 55, 0, 7.75)] = under
         if flat:
             c.text(NX1[0], 10.1, 2.1, 'T', (238, 34, 54), fit=NX1[1]); c.text(NX1[2], 10.1, 2.1, 'EMPO', (250, 253, 255), fit=NX1[3]); c.text(17.2, 8.35, .72, NAME1[1], (246, 250, 255), fit=11.2); c.text(42.2, 9.85, 1.9, NAME2[0], (250, 253, 255), fit=11.)
         return c
@@ -280,11 +318,17 @@ def paint(ver):
     def soffit(c):                          # x along the wall, z = out from the wall (0) to the edge; blue light of the sign on it
         c.grad(0, c.x1, 0, c.z1, (150, 142, 236), (92, 86, 176)); c.fill(0, c.x1, 0, .5, (236, 214, 200)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3); x = 1.5
         while x < c.x1: c.fill(x - .04, x + .04, 0, c.z1, (74, 68, 140)); x += 4.2
+    def sofs(c):                            # the same along the street: the line sits at the edge (2.66 to 3.3 out), its light spreads over both sides
+        d = c.Zv; g = np.exp(-np.abs(d - 3.) / .8); c.N[:] = (lin((104, 88, 104))[None] + g[:, None] * lin((206, 168, 130)))[:, None]; c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3); x = 1.5
+        while x < c.x1: c.fill(x - .04, x + .04, 0, c.z1, (96, 78, 78)); x += 4.2
+    def sofn(c):                            # and on the north side: the line at the wall, warm light up to a stud and a half, then the sign's blue
+        d = c.Zv; g = np.exp(-(np.clip(d - .7, 0, None) / .75) ** 1.4); c.N[:] = (lin((106, 116, 226))[None] * (1 - g[:, None]) + g[:, None] * lin((242, 204, 172)))[:, None]; c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3); x = 1.5
+        while x < c.x1: c.fill(x - .04, x + .04, 1.2, c.z1, (78, 80, 170)); x += 4.2
     def cove(c): c.fill(0, 4, 0, 1, (255, 226, 192)); c.fill(0, 4, 0, .3, (222, 178, 138)); c.fill(0, 4, .42, .55, (190, 150, 120))
     def fascia(c): c.fill(0, c.x1, 0, 1, (62, 58, 62)); c.slats(0, c.x1, .05, 1., .32, (92, 84, 82), (44, 41, 47)); c.tex(0, c.x1, 0, 1, 'steel_painted', 4, .4)
     def bronze(c): c.fill(0, c.x1, 0, c.z1, (112, 78, 56)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 5, .5)
     def metal(c): c.fill(0, c.x1, 0, c.z1, (46, 39, 38)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .7)
-    def frame(c): c.fill(0, c.x1, 0, c.z1, (126, 108, 86)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 5, .4)
+    def frame(c): c.fill(0, c.x1, 0, c.z1, (166, 140, 108) if not flat else (126, 108, 86)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 5, .4)
     def stone(c): c.fill(0, c.x1, 0, c.z1, (92, 82, 76)); c.tex(0, c.x1, 0, c.z1, 'pavers_forecourt', 8, .8, .4)
     def slat(c): c.fill(0, c.x1, 0, c.z1, (80, 80, 110)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 5, .4)
     def lit(c): c.grad(0, c.x1, 0, c.z1, (238, 196, 140), (120, 86, 66)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3)    # soffit in warm light
@@ -310,9 +354,11 @@ def paint(ver):
         for n, a, b in (('up', Z['up0'], Z['up1']), ('mid', Z['mid0'], Z['mid1']), ('sp', 12.4, Z['led0']), ('band', 7.1, 11.9), ('gnd', 0, Z['band0'])): K[n] = (crop(near, a, b), e, 0)
         for n, a, b in (('fup', FZ['up0'], Z['up1']), ('fmid', FZ['mid0'], FZ['mid1']), ('flow', 0, FZ['led0'])): K[n] = (crop(far, a, b), 7., 0)
         K['pier'] = (pier(24), 8.6, 1); K['dark'] = (dark(24), 9., 0); K['shops'] = (shops(32), 16.4, 0)
+    if not flat:
+        for n, fn, w, h, k in (('roomw', roomw, 9.5, 6.6, 9), ('roomd', roomd, 5., 7.4, 11), ('dband', dband, 2.1, .7, 18), ('plinth', plinth, 6, 4, 10), ('fin', fin, 1., 1., 18)): K[n] = (simple(w, h, 32, fn), k, 0)
     s = 1. if flat else 1.
     K['brick'] = (simple(3.5, 32.4, 24, brick), 8.5 * s, 1); K['fairy'] = (simple(1.3, 10., 48, fairy), 24, 1); K['hedge'] = (simple(9, 3.4, 40, hedge), 17, 0)
-    K['soffit'] = (simple(12.6, 4.1, 24, soffit), 10, 0); K['cove'] = (simple(4, 1, 24, cove), 14, 0); K['fascia'] = (simple(10, 1, 32, fascia), 18, 0)
+    K['soffit'] = (simple(12.6, 4.1, 24, soffit), 10, 0); K['cove'] = (simple(4, 1, 24, cove), 14, 0); K['sofs'] = (simple(12.6, 4.1, 24, sofs), 9, 0); K['sofn'] = (simple(12.6, 4.1, 24, sofn), 9, 0); K['fascia'] = (simple(10, 1, 32, fascia), 18, 0)
     for n, fn, w, h in (('bronze', bronze, 3, 2), ('metal', metal, 5, 2), ('frame', frame, 3, 1.5), ('stone', stone, 7, 4), ('slat', slat, 3, .5), ('lit', lit, 5, 3.2)): K[n] = (simple(w, h, 24, fn), 14, 0)
     K['tread'] = (simple(4, 1, 24, tread), 14, 0); K['ghost'] = (simple(1, 1, 24, ghost), 16, 0); K['totem'] = (simple(2., 12.4, 32, totem), 14, 1); K['post'] = (simple(1.7, 12.4, 24, plain), 9, 1)
     K['bl1'] = (simple(2.6, 1.6, 40, blade(NAME1[0])), 24, 0); K['bl2'] = (simple(2.6, 1.6, 40, blade(NAME2[0])), 24, 0)
@@ -368,9 +414,9 @@ def paint(ver):
                 while k >= 0: ho += [pt(cs[k])] if cv2.contourArea(cs[k]) > 60 else []; k = hi[0][k][0]
                 g.append([pt(c)] + ho)
         return g, w / h
-    def word(s): f = F(260); b = f.getbbox(s); im = Image.new('L', (b[2] - b[0] + 20, b[3] - b[1] + 20)); ImageDraw.Draw(im).text((10 - b[0], 10 - b[1]), s, 255, f); return outline(np.asarray(im))
+    def word(s, b=True): f = F(260, b); b = f.getbbox(s); im = Image.new('L', (b[2] - b[0] + 20, b[3] - b[1] + 20)); ImageDraw.Draw(im).text((10 - b[0], 10 - b[1]), s, 255, f); return outline(np.asarray(im))
     lg = np.asarray(logo).copy(); lg = cv2.morphologyEx(lg, cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
-    json.dump(dict(logo=outline(lg), T=word('T'), EMPO=word('EMPO'), sub=word(NAME1[1]), n2=word(NAME2[0])), open(f'{PIC}/letters.json', 'w'))
+    json.dump(dict(logo=outline(lg), T=word('T'), EMPO=word('EMPO', FAT), sub=word(NAME1[1]), n2=word(NAME2[0], FAT)), open(f'{PIC}/letters.json', 'w'))
     json.dump(uv, open(f'{PIC}/uv_{ver}.json', 'w'))
     print(ver, 'sheet scale %.3f' % f, 'used %.0f%%' % (100 * sum(w * h for _, _, w, h in pos.values()) / TEX ** 2), {n: round(K[n][1] * f, 1) for n in K if K[n][1] > 0})
 
