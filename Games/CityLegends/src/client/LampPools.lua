@@ -37,16 +37,22 @@ local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local LampPools = {}
 
 local IMAGE = "rbxassetid://83679450963874" -- imports/ui_pack/lamp_pool.png ("" = no pools)
-local RANGE, FADE_FROM = 700, 430 -- studs: gone at RANGE, full up to FADE_FROM
+local RANGE, FADE_FROM = 560, 430 -- studs: gone at RANGE, full up to FADE_FROM (26 Dec: was 700, 430; past 560 the road is 6 pixels high)
 local BEHIND = 260 -- lamps behind the camera count only this near
 local COUNT, COUNT_LOW = 64, 44 -- pools shown at once (normal, low-end)
 local SPARE = 10 -- more Beams, for the pools fading out
-local MAIN, SIDE = 0.25, 0.17 -- strength (1 - Transparency): white main roads, dim yellow side streets
+local MAIN, SIDE = 0.36, 0.1 -- strength (1 - Transparency): white main roads, dim yellow side streets (26 Dec: MAIN was 0.25)
+-- (26 Dec) close by, a pool is a pale veil over the asphalt; far off it is all the light there is: this share of it at
+-- NEAR_FROM studs from the camera, all of it from NEAR_TO on. Measured at PARTS places along the pool: the one under your
+-- car is weak where you are and full at its far end (one share for the whole pool left a dark bar 100 studs ahead)
+local PARTS = 5
+local NEAR, NEAR_FROM, NEAR_TO = 0.35, 50, 150
 local SHARED = 0.6 -- of it, where a lamp on the other kerb lights the same road
-local REAL = 0.35 -- of it, where the lamp's real light is on
+local REAL, LIT_FROM, LIT_TO = 0.35, 25, 70 -- of it, where the lamp's real light is on: up to LIT_FROM studs from the lamp, all of it from LIT_TO on
 local FADE_TIME = 0.8 -- s from nothing to MAIN
 local OVERLAP = 1.35 -- pool length / distance to the next lamp (lamp_pool.py: the darkest spot is then ~63 %)
-local LEN_MIN, LEN_MAX, LEN_DEFAULT = 110, 215, 142
+local LEN_MIN, LEN_MAX, LEN_DEFAULT = 110, 305, 142 -- (26 Dec: MAX was 215)
+local ROW = 235 -- the next lamp of the row is looked for this far (26 Dec: was 200; the gap by the start is 226: a black bar)
 local LIFT = 0.16 -- over the road (its paint is at 0.08); over the pavement 0.1
 local PLANNED_FROM, PLANNED_FROM_LOW = 250, 150 -- a lamp that is only planned shows from this far (low-end builds them later)
 local KEEP_SHAPE = 300 -- a pool nearer than this keeps its shape (a change would be seen)
@@ -321,13 +327,13 @@ local function wantedLength(lamp: Lamp): number
 			end
 		end
 	end
-	eachNear(lamp.at, 200, neighbour)
+	eachNear(lamp.at, ROW, neighbour)
 	if not lamp.light then
 		for _, other in planned do -- (a planned lamp's neighbours are planned too)
 			neighbour(other)
 		end
 	end
-	local gap = math.max(if ahead < 200 then ahead else 0, if back < 200 then back else 0)
+	local gap = math.max(if ahead < ROW then ahead else 0, if back < ROW then back else 0)
 	return if gap == 0 then LEN_DEFAULT else math.clamp(gap * OVERLAP, LEN_MIN, LEN_MAX)
 end
 
@@ -375,7 +381,7 @@ end
 ---------------------------------------------------------------------
 -- the Beams
 ---------------------------------------------------------------------
-type Slot = { beam: Beam, a0: Attachment, a1: Attachment, lamp: Lamp?, shape: Shape?, strength: number, shown: number }
+type Slot = { beam: Beam, a0: Attachment, a1: Attachment, lamp: Lamp?, shape: Shape?, strength: number, shown: number, real: number, parts: { number } }
 
 local function newSlot(folder: Instance): Slot
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
@@ -394,7 +400,7 @@ local function newSlot(folder: Instance): Slot
 	b.Enabled = false
 	b.Attachment0, b.Attachment1 = a0, a1
 	b.Parent = folder
-	return { beam = b, a0 = a0, a1 = a1, lamp = nil, shape = nil, strength = 0, shown = 0 }
+	return { beam = b, a0 = a0, a1 = a1, lamp = nil, shape = nil, strength = 0, shown = 0, real = 0, parts = table.create(PARTS, 0) }
 end
 local function place(slot: Slot, shape: Shape)
 	slot.shape = shape
@@ -402,13 +408,40 @@ local function place(slot: Slot, shape: Shape)
 	slot.beam.CurveSize0, slot.beam.CurveSize1 = shape.c0, shape.c1
 	slot.beam.Width0, slot.beam.Width1 = shape.width, shape.width
 end
-local function show(slot: Slot, strength: number)
+local function show(slot: Slot, strength: number, shares: { number }?)
 	slot.strength = strength
-	if math.abs(strength - slot.shown) > 0.004 or (strength == 0 and slot.shown > 0) then
+	local new = math.abs(strength - slot.shown) > 0.004 or (strength == 0 and slot.shown > 0)
+	if shares then
+		for i, share in shares do
+			new = new or math.abs(strength * share - slot.parts[i]) > 0.01
+		end
+	end
+	if new then
 		slot.shown = strength
 		slot.beam.Enabled = strength > 0
-		slot.beam.Transparency = NumberSequence.new(1 - strength)
+		if shares then
+			local keys = table.create(PARTS)
+			for i, share in shares do
+				slot.parts[i] = strength * share
+				keys[i] = NumberSequenceKeypoint.new((i - 1) / (PARTS - 1), 1 - strength * share)
+			end
+			slot.beam.Transparency = NumberSequence.new(keys)
+		else
+			slot.beam.Transparency = NumberSequence.new(1 - strength)
+		end
 	end
+end
+-- what is left of a pool at each of its PARTS places: less near the camera, less where the lamp's real light is on
+local shares = table.create(PARTS, 1)
+local function sharesOf(slot: Slot, lamp: Lamp, at: Vector3): { number }
+	local p0, p1 = slot.a0.WorldPosition, slot.a1.WorldPosition
+	for i = 1, PARTS do
+		local p = p0:Lerp(p1, (i - 1) / (PARTS - 1))
+		local far = math.clamp((flat(p - at).Magnitude - NEAR_FROM) / (NEAR_TO - NEAR_FROM), 0, 1)
+		local dark = math.clamp((flat(p - lamp.at).Magnitude - LIT_FROM) / (LIT_TO - LIT_FROM), 0, 1)
+		shares[i] = (if lamp.side then 1 else NEAR + (1 - NEAR) * far) * (1 - slot.real * (1 - REAL) * (1 - dark))
+	end
+	return shares
 end
 
 local NL = Config.NightLamps
@@ -713,14 +746,13 @@ function LampPools.start()
 				if lamp then
 					local want = 0
 					if wanted[lamp] then
-						local k = math.clamp((RANGE - flat(lamp.at - at).Magnitude) / (RANGE - FADE_FROM), 0, 1)
+						local d = flat(lamp.at - at).Magnitude
+						local k = math.clamp((RANGE - d) / (RANGE - FADE_FROM), 0, 1)
 						want = (if lamp.side then SIDE else MAIN) * lamp.share * night * k
-						local light = lamp.light
-						if light and light.Enabled then
-							want *= REAL
-						end
 					end
-					show(s, s.strength + math.clamp(want - s.strength, -step, step))
+					local real = if lamp.light and lamp.light.Enabled then 1 else 0
+					s.real = if s.strength == 0 then real else s.real + math.clamp(real - s.real, -dt / FADE_TIME, dt / FADE_TIME)
+					show(s, s.strength + math.clamp(want - s.strength, -step, step), sharesOf(s, lamp, at))
 					if s.strength == 0 and not wanted[lamp] then
 						lamp.slot = nil
 						s.lamp = nil

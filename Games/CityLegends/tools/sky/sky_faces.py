@@ -18,7 +18,10 @@ def ramp(el, stops):
 # degrees over the horizon -> colour. The ground fades in from -3.5 (from a tower the map's far edge sits above that)
 DAY = [(-90, (44, 45, 47)), (-40, (52, 54, 55)), (-11, (70, 74, 74)), (-3.5, (176, 190, 196)), (0, (212, 224, 231)), (4, (196, 216, 232)),
        (10, (164, 198, 230)), (20, (122, 169, 221)), (35, (84, 137, 205)), (55, (58, 107, 181)), (90, (46, 88, 158))]
-NIGHT = [(-90, (5, 5, 7)), (-6, (9, 9, 11)), (0, (29, 33, 31)), (3, (23, 27, 27)), (12, (12, 14, 19)), (40, (6, 7, 12)), (90, (5, 6, 10))]
+# (26 Dec, night at the start) at night Roblox shows a sky picture very dark (212, 224, 231 comes out as about 40, 42, 48),
+# so the old night picture (29, 33, 31 at the horizon) was plain black. This one shows as a real city night: near black
+# overhead, a dark grey low down, so towers and trees have an outline (clips 0797-0801) and dark paint has something to mirror.
+NIGHT = [(-90, (40, 40, 44)), (-8, (70, 70, 72)), (0, (206, 200, 190)), (4, (192, 189, 185)), (12, (164, 165, 170)), (30, (120, 125, 138)), (60, (84, 90, 106)), (90, (72, 78, 94))]
 
 def grid(kind):
     a = (np.arange(N) + 0.5) / N * 2 - 1

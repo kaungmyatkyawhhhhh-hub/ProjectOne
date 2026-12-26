@@ -1027,7 +1027,7 @@ end
 
 local LIGHT_R = 220
 local LOOK_AHEAD = 2.5 -- s: build and light for where the camera will be (top speed ~ see Config / vault note)
-local SHADOW_N = 8 -- street lamps that cast shadows at once (the nearest ahead)
+local SHADOW_N = 3 -- street lamps that cast shadows at once (the nearest ahead; 26 Dec: was 8, each one is 4 shadow passes a frame)
 local BUILD_MS, BUILD_MS_FAST = 4, 9 -- chunk building a beat (beats are 0.05 s apart while building)
 local AD_R = 320
 -- (27 Nov, owner: "match the streetlights lighting with the ones in the video clips") a SpotLight in the head facing down,

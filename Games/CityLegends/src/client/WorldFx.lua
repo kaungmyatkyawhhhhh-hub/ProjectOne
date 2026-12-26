@@ -56,6 +56,9 @@ function WorldFx.setDaylight(d: number)
 				task.wait()
 			end
 		end
+		for _, t in CollectionService:GetTagged("NightTexture") do
+			WorldFx.setNightTexture(t)
+		end
 		for _, p in CollectionService:GetTagged("LandmarkGlow") do
 			WorldFx.setLandmarkGlow(p)
 		end
@@ -294,6 +297,15 @@ end
 CollectionService:GetInstanceAddedSignal("FacadeNight"):Connect(function(p)
 	WorldFx.setFacadeNight(p)
 end)
+
+-- (26 Dec, night at the start) lit rooms and shops of the big buildings by the start: a Texture laid over the day picture
+-- (tag NightTexture, tools/yangon/NightWindows.luau; its glow is set in the place, scripts may not write it), clear by day
+function WorldFx.setNightTexture(t: Instance)
+	if t:IsA("Texture") then
+		t.Transparency = if lampsLit then 0 else 1
+	end
+end
+CollectionService:GetInstanceAddedSignal("NightTexture"):Connect(WorldFx.setNightTexture)
 
 -- (a lamp that streams in or is built by day must not glow: only a change of the light used to set it)
 CollectionService:GetInstanceAddedSignal("LampGlow"):Connect(function(p)

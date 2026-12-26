@@ -38,6 +38,7 @@ How to read it (no key needed): `open_cloud_invoke` POST `/analytics-query-api/v
 - **Do:** shops at night have lit rooms and lit signs instead of dark holes; the near road less pale, the far side not black. No haze, lamps on main roads bright white, side streets dim yellow. Nothing new per lamp or per frame: phones first.
 - **Look at:** [[2026-12-26 Real Yangon polish - what was built]], the list "Still seen by the second judge" in [[2026-12-26 Everything that makes it real Yangon - the list]].
 - **Done when:** same six places before and after, a judge who did not build it gives 7 or more, triangles and draw calls not higher.
+- **Status 26 Dec:** built and saved (2913), **6.5 of 10, not 7** (phone mode 6; the same judge gave the old pictures 4). What is missing: [[2026-12-26 Night at the start point - lit windows, shops, road light]].
 
 ## 4. Sedona
 - **Why:** beside the start point, named by the owner, wrong in shape today.

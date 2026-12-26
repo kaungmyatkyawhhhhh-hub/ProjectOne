@@ -137,7 +137,7 @@ Where it comes from: the owner's own clips and dated photos, compared with the g
 - Big towers across the lake show again
 - City Hall has windows; the Strand shows lit rooms at night; Shwedagon and Karaweik are shaded at night instead of one flat gold
 
-**Still seen by the second judge (stills, 26 Dec), worst first:** gaps and a kinked rail in the median wall, dark patches at kerb corners near Bogalay, a wavy yellow kerb line at the Strand, a black round sign seen from behind at the Strand entrance, shops that look dead at night, near road pale and far side almost black at night, gold still flat at night.
+**Still seen by the second judge (stills, 26 Dec), worst first:** gaps and a kinked rail in the median wall, dark patches at kerb corners near Bogalay, a wavy yellow kerb line at the Strand, a black round sign seen from behind at the Strand entrance, ~~shops that look dead at night, near road pale and far side almost black at night~~ (better since 26 Dec, 6.5 of 10: [[2026-12-26 Night at the start point - lit windows, shops, road light]]), gold still flat at night.
 
 **Named by the owner on 26 Dec, one session each, the ones near the start point first**
 | Place | Where it stands |

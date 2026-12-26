@@ -2030,7 +2030,7 @@ end)()
 Config.NightLamps = {
 	Color = Color3.fromRGB(250, 246, 238), -- the light on the ground
 	Head = Color3.fromRGB(236, 244, 255), -- the LED head itself
-	Brightness = 4.1, -- (26 Dec: was 5; pavement and faces under a lamp were burnt out to paper)
+	Brightness = 2.7, -- (26 Dec: was 5, then 4.1; the near road was pale and the far road black: LampPools carries more now)
 	Range = 60,
 	Angle = 170,
 	Shadows = true,
@@ -2038,9 +2038,9 @@ Config.NightLamps = {
 	-- a dim warm sodium-like lamp (YangonRoadside side-street poles, kit pole lamps ppolel / ppolebl); main roads,
 	-- flyovers and medians stay cold white. Replaces the 27 Nov "1 in 8 sodium" rule.
 	SideStreet = Color3.fromRGB(255, 180, 95),
-	SideBrightness = 2.2,
+	SideBrightness = 0.4, -- (26 Dec: was 2.2, the lane looked like sand)
 	Glow = "rbxassetid://83825952241880",
-	GlowSize = 3.2,
+	GlowSize = 5.5, -- (26 Dec: was 3.2, the heads far down the road did not shine)
 	GlowBrightness = 3,
 }
 

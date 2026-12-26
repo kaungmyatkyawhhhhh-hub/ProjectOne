@@ -86,7 +86,9 @@ end
 -- (owner, 2026-12-24: "at night its hard to see", "it becomes dark on some spots which we dont want") the fill light was
 -- 80,78,74 / 96,94,90, and REAL.shade took it to 66 / 86: past the lamps everything went black. The sky stays black.
 -- (26 Dec) water: Yangon's lakes are dark green, never swimming-pool blue (the bed is bright sand: Terrain.WaterTransparency is 0.12)
-local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(124, 122, 118), outdoor = rgb(146, 144, 140), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(28, 30, 36), decay = rgb(14, 15, 18), bloom = 0.32, rays = 0, tint = rgb(255, 240, 220), water = rgb(10, 18, 20), sat = 0.04, con = 0.12, fog = 0.1 }
+-- (26 Dec, judge: "the near road pale, the far side black") less light from everywhere and less contrast: the lamps make the
+-- light, the dark parts keep their detail, white is white (was ambient 124,122,118, outdoor 146,144,140, tint 255,240,220, con 0.12)
+local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(108, 108, 112), outdoor = rgb(126, 126, 132), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(34, 35, 40), decay = rgb(18, 19, 23), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),
@@ -406,13 +408,14 @@ function DayCycle.start()
 	end
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
-		-- the sun creeps; the rest of the light only needs a few updates a second
-		local hour = DayCycle.hour()
-		Lighting.ClockTime = hour + (sunClock(hour) - hour) * w
+		-- the light needs a few updates a second, the sun too: moved every frame, Roblox draws every shadow again every
+		-- frame (26 Dec, measured: 492 shadow draws a frame, 31 when it stands still); a step is 0.1 degree
 		if acc < 0.25 then
 			return
 		end
 		acc = 0
+		local hour = DayCycle.hour()
+		Lighting.ClockTime = hour + (sunClock(hour) - hour) * w
 		local k = sample(hour)
 		-- on the Riviera map its own light (blended over 1500 studs so it never pops)
 		local cam = workspace.CurrentCamera
@@ -496,6 +499,7 @@ function DayCycle.start()
 			end
 		end
 		local diffuse = if look.Ambient == "High" then 1 else Config.Look.AmbientLow
+		diffuse += (1 - diffuse) * DayCycle.night(hour) -- (26 Dec) it dims the sky picture too: a phone's night sky was pure black
 		Lighting.EnvironmentDiffuseScale = diffuse * (1 - (1 - YANGON_SKY_FILL) * mid) * (1 - SUN_PUNCH.skyFill * sunUp)
 		-- from high up (the menu's circle over the plaza, photo mode) the street haze lay over the whole city like blue fog
 		local high = if cam then math.clamp((cam.CFrame.Position.Y - 220) / 200, 0, 1) else 0
@@ -546,8 +550,8 @@ function DayCycle.start()
 		-- haze, exposure and the outdoor light go through Weather, which adds the rain on top; clouds
 		-- are white and lighter by day, dark and fuller at night
 		Weather.setBaseLighting({
-			cloudColor = (k.cloud or BASE_CLOUD):Lerp(Color3.fromRGB(56, 58, 74), n),
-			cover = (k.cover or BASE_COVER) + 0.12 * n,
+			cloudColor = (k.cloud or BASE_CLOUD):Lerp(Color3.fromRGB(38, 40, 48), n),
+			cover = (k.cover or BASE_COVER) + 0.06 * n,
 			density = k.density,
 			haze = k.haze,
 			atmoColor = k.atmo,
