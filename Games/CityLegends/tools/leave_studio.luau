@@ -1,6 +1,8 @@
 --[[ Leaving Studio (26 Dec 2026): the last call of every Studio turn, Edit, Play stopped. Run it, then save_place, then free the turn.
 	It puts right what a test leaves behind and says CLEAN, or lists what is still wrong. MODE = "look" on top: only reads (allowed
-	while another session has the turn). Before this it was a list of 15 things to check by hand before every save. ]]
+	while another session has the turn). Before this it was a list of 15 things to check by hand before every save.
+	Give the call a timeout of 300: throwing away a long undo list took about 2 minutes the first time (26 Dec: 19.2 GB down to 14.7 GB),
+	no time at all when there is none. ]]
 local LOOK = MODE == "look"
 local RS, SS, SSS, SP = game.ReplicatedStorage, game.ServerStorage, game.ServerScriptService, game.StarterPlayer
 local wrong, did = {}, {}

@@ -10,6 +10,8 @@ written, let go and loaded again as for a leave and a join. FULL goes on with th
 chauffeur, robbery, arrest, jail), one as a weak phone in Burmese, one on a PC with the turning glass windows (every screen again in both).
 At the end every changed script is put back and compared.
 One start and stop of a Play costs 58 s on this PC (the map is big): that is why SHORT has one visit.
+It plays what players get: a feature that is on in Studio only (Config: On = ...IsStudio()) is OFF for the run, as in the live game.
+To test such a feature: Go(f.Parent, "SHORT", { studio = true }). (26 Dec: every check had the guns on, the live game has them off.)
 A press is real as far as the button's own code: for the run every `.Activated:Connect(` listens to the attribute CityTap instead (a
 script can't make a real click). A button that is hidden, off the screen or under something else is NOT pressed: that is a fault.
 A FAIL you did not expect: read the measured value first, then correct the game, or, if a player would see no fault, KNOWN / the limit here.
@@ -25,10 +27,11 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "13"
+Check.VERSION = "14"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
+local ONLY_STUDIO, AS_LIVE = 'On = game:GetService("RunService"):IsStudio()', "On = false"
 local OLD_TAP, NEW_TAP = ".Activated:Connect(", ':GetAttributeChangedSignal("CityTap"):Connect('
 local KEEP, WIRE = "_CityKeep", "_CityWire"
 
@@ -247,7 +250,10 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolea
 		-- (only in Studio: published by accident, the game would still use the real saves)
 		if e.name == "server/PlayerData" then assert(swap(e, STORE_LINE, 'PlayerData.storeName = if game:GetService("RunService"):IsStudio() then "' .. store .. '" else "' .. LIVE .. '"') == 1, "no store line in PlayerData") end
 		if e.name == "server/Challenges" then assert(swap(e, '"CL_', '"CLtest_') > 0, "no leaderboard names in Challenges") end
-		if e.name == "shared/Config" then assert(swap(e, "StudioUnlockAll = true", "StudioUnlockAll = false") == 1, "no StudioUnlockAll in Config") end
+		if e.name == "shared/Config" then
+			assert(swap(e, "StudioUnlockAll = true", "StudioUnlockAll = false") == 1, "no StudioUnlockAll in Config")
+			if not opts.studio then say("LIVE", swap(e, ONLY_STUDIO, AS_LIVE) .. " Studio-only features off") end
+		end
 	end
 	for _, p in plants do
 		if p.script then
@@ -948,13 +954,34 @@ function Check.Client()
 	local lock: any = nil
 	task.spawn(function()
 		local push = RS:WaitForChild("Remotes"):WaitForChild("RobPush", 60) :: RemoteEvent?
-		if push then push.OnClientEvent:Connect(function(m: any) if type(m) == "table" and m.kind == "lock" then lock = m end end) end
+		if push then push.OnClientEvent:Connect(function(m: any) if type(m) == "table" and (m.kind == "lock" or (m.kind == "unlock" and lock and not lock.p)) then lock = m end end) end
 	end)
 	-- the ATM throws its notes: one red pack (that is the alarm and the star), and every good note
 	local function crack(): any
 		if not waitFor(4, function() return lock end) then return "no hand game came" end
 		local l, caught, red = lock, 0, nil :: any
 		local call = RS.Remotes.RobCall :: RemoteFunction
+		if not l.p then -- (the older game: three taps in the green. The first one beside it: alarm and star)
+			local last, missed, mark = nil, false, (require(RS.Shared.RobData) :: any).mark
+			local over = os.clock() + 20
+			while lock.kind == "lock" and os.clock() < over do
+				local t = lock
+				if t.t0 ~= last then
+					last = t.t0
+					local now = 0
+					waitFor(5, function()
+						now = workspace:GetServerTimeNow()
+						local off = math.abs(mark(now, t.t0, t.sweep) - t.zone)
+						return now > t.t0 + 0.15 and (if missed then off < t.half * 0.5 else off > t.half + 0.15)
+					end)
+					local said = call:InvokeServer("tap", now)
+					if said ~= (if missed then "good" else "miss") then return "tap " .. tostring(t.k) .. (if missed then " in the green" else " beside it") .. " said " .. tostring(said) end
+					missed = true
+				end
+				task.wait()
+			end
+			return if lock.kind == "unlock" then true else "the taps never end"
+		end
 		local shown = false
 		for i, n in l.p.notes do
 			if not n.red or red == nil then
