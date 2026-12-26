@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Test with a friend: the first five minutes (26 Dec 2026)
 
-Job 2 of [[2026-12-26 Next five jobs]]. **State: waiting for the publish, then for the owner and a friend.**
+Job 2 of [[2026-12-26 Next five jobs]]. **State: "All ten yes" came in on 26 Dec, but it is not confirmed (see Answers). Waiting for the publish and a run on the fixed version.**
 
 ## Before you play
 1. **Don't publish yet.** Live is still version **2837** (checked on Roblox, 26 Dec): after jail nobody gets a car. The fix is in save 2894. But another job is working in the open Studio with the test save store on, and Publish sends what is open there. Wait until that job says "ready to publish" with a version number. Then: File > Publish > Publish.
@@ -44,6 +44,11 @@ Job 2 of [[2026-12-26 Next five jobs]]. **State: waiting for the publish, then f
 - In Burmese, City Police is မြို့တော်ရဲ and TAKE JOB is အလုပ်ဝင်မည်.
 
 ## Answers
+**26 Dec, 08:31 UTC, the owner: "All ten yes". Not confirmed, so the table stays empty.** It doesn't fit what Roblox shows at that time:
+- Live was still 2837. Its `server/Crime.lua` calls `ctx.startSpawn()` without the player and breaks off before the car (fixed at 23:09 UTC on 25 Dec, 2837 is from 19:02). So line 8 can't be a yes there.
+- 201 visits before and after, nobody online, nobody new in the funnel, no First pay. The numbers can come late.
+- The list was only a few minutes old.
+
 | Line | Yes / no | What was seen | Repaired |
 |---|---|---|---|
 | 1 Loads | | | |
