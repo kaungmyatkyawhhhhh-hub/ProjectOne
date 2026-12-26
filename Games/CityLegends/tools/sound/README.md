@@ -10,10 +10,11 @@
 | `test_soundplay.py` | tests the engine without Studio (pitch rule, voices, cars unchanged) |
 | `sound_list.py` | every moment in the game: which sound, silent, missing |
 | `blind.py`, `say.ps1` | the blind test: plays 25 old / new pairs, cuts the recording, makes A / B files at equal loudness in both orders, reads the answers. A sound wins only if it wins both ways round. The judge is ChatGPT in the owner's Chrome (5 of 6 known pairs), Gemini (4 of 6) when it is close: one file per message, file input on the page, question from `ask_*.txt` |
+| `heard.luau` | in a Play, 25 s: is every sound of the bank really heard, how loud, how late? **Run it before the blind test** |
 | `record.py`, `listen.py` | record what the PC plays, measure it |
 
 ## A new sound, step by step
-1. Find it: `search_asset`, Audio, creator_store, `verifiedCreatorsOnly`, and take it only if `creatorName` is `ProSoundEffects`.
+1. Find it: `search_asset`, Audio, creator_store, `verifiedCreatorsOnly`, and take it only if `creatorName` is `ProSoundEffects`. **Write the query like the library's own names: `Bus Horn (SFX)`, `Alarm Bell 1 (SFX)`.** Plain words ("city bus horn honk") bring other people's uploads only. Not in the library: dry footsteps, a glass cutter, a falling body.
 2. Measure it without Studio (below), add the numbers to `measured.json` and the name to `names.json`.
 3. Add it to `bank_events.json`, then `python tools/sound/make_bank.py write` and `python tools/sound/test_soundplay.py`.
 4. Hear it against the old one, blind (`SoundBank.force("old" / "new")`). Only a winner gets `"on": true`.
@@ -21,7 +22,8 @@
 
 ## Measuring a library sound without Studio
 Open any `https://create.roblox.com/store/asset/<id>` in the built-in browser. In that page POST `[{"requestId":"1","assetId":<id>}]` to `https://assetdelivery.roblox.com/v1/assets/batch`, fetch each `location`, `decodeAudioData`, then measure. Our own group's sounds answer 403: measure those from `imports/`.
-**A library name says nothing about loudness.** On 26 Dec a cricket file was 23 dB quieter than the city file, a gust 25 dB: at the planned volume nobody would have heard them. A long file is often silence with one short event in it: give `cut`.
+**A library name says nothing about loudness.** On 26 Dec a cricket file was 23 dB quieter than the city file, a gust 25 dB: at the planned volume nobody would have heard them. A long file is often silence with one short event in it: give `cut`. A loop with silence at its end needs `PlaybackRegionsEnabled` and `LoopRegion`: the alarm bell had 8 silent seconds in every round.
+**Stop a sound by its own place, not by the clock.** `Sound:Play()` begins a few hundredths of a second late: a fade timed by the clock ate the dial's tick (0.08 s) and 17 dB with it.
 
 ## Moments that need one line of code (the bank has the sound, nobody asks for it yet)
 | Name | Where |
