@@ -1,5 +1,5 @@
 --[[
-	RobData (26 Dec 2026): the numbers of the robberies: taps at the right moment, the shutter, what a crash and a slow
+	RobData (26 Dec 2026): the numbers of the robberies (the hand games: shared/HandData): the shutter, what a crash and a slow
 	getaway cost, the streak, the cash truck. Used by server/Rob.lua, server/CashTruck.lua, Crime, Bank, GemShowcase,
 	client/RobClient.lua and tools/market/money_holes/t11_robberies.lua. On / off: Config.Robberies.
 	Why and how: vault "City Legends/2026-12-26 Guns and robberies - the design.md".
@@ -8,18 +8,7 @@
 local CarJobData = require(script.Parent:WaitForChild("CarJobData"))
 
 local D = {
-	mark = CarJobData.mark, -- (where the marker is on the bar: the same as the car jobs')
-	Slack = CarJobData.Slack,
-
-	-- the taps: sweep = s from one end of the bar to the other, half = half the green part, one per tap
-	Locks = {
-		atm = { sweep = { 1.25, 1.1, 0.95 }, half = { 0.125, 0.105, 0.09 }, leash = 12 },
-		vault = { sweep = { 1.2, 1.1, 1.0, 0.9 }, half = { 0.12, 0.105, 0.095, 0.085 }, leash = 16 },
-		cart = { sweep = { 1.0, 0.9, 0.8 }, half = { 0.13, 0.12, 0.11 }, leash = 12 }, -- (every good tap is a handful)
-		case = { sweep = { 1.1, 0.95 }, half = { 0.12, 0.1 }, leash = 11 },
-		dome = { sweep = { 1.1, 1.0, 0.9, 0.8 }, half = { 0.11, 0.1, 0.09, 0.08 }, leash = 13 },
-	},
-	Narrower = 0.94, -- each case you empty makes the next one's green part this much smaller...
+	Narrower = 0.94, -- each case you empty makes the next one's line this much narrower and wilder...
 	Narrowest = 0.6, -- ...down to this
 
 	LoudPay = 0.75, -- an ATM broken open with noise pays this much of it
@@ -31,7 +20,7 @@ local D = {
 		bank = { quiet = 75, loud = 50, miss = 3 },
 		gems = { loud = 45, miss = 3 },
 	},
-	LockTime = 20, -- s without a tap: the lock is let go (it stays shut for everybody else meanwhile)
+	LockTime = 20, -- s without a movement: the hand game is let go (it stays shut for everybody else meanwhile)
 	Quiet = 25, -- s after the last noise a place that nobody opened is quiet again
 	Shut = 60, -- s the vault stays shut when somebody made a noise there and gave up
 	CameraShots = 1,
@@ -63,7 +52,13 @@ local D = {
 			{ way = -1, lane = 2, from = 190, to = 580 },
 			{ way = 1, lane = 2, from = 250, to = 640 },
 		},
-		Shots = 20, -- power until the back doors open
+		Shots = 30, -- power until the back doors open
+		-- its lock slides along the doors: line your car up behind it and every shot counts three times
+		Spots = { -1, 1, 0, 1, -1, 0, -1, 0, 1 }, -- left, right, middle...
+		SpotTime = 2.6, -- s in each place
+		SpotOff = 3.4, -- studs from the middle of the van
+		SpotHalf = 2.4, -- your car's middle may be this far beside it
+		SpotPower = 3,
 		Range = 100, -- shots count from this close, behind it
 		Mend = 12, -- s without a hit: the doors get their strength back
 		Bags = 8,

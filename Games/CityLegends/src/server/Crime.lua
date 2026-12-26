@@ -21,6 +21,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local CD = require(Shared:WaitForChild("CrimeData"))
 local RD = require(Shared:WaitForChild("RobData"))
+local HandData = require(Shared:WaitForChild("HandData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 
 local LK = CD.Lockup
@@ -436,7 +437,8 @@ local function buildAtms()
 		-- (26 Dec) quiet: three taps, all of the money and no star. A miss or a gun: the alarm, a star, and a part of the
 		-- money is gone. One at a time
 		local closed, loud, left, lastShot = false, false, RD.AtmShots, 0
-		local user: Player? = nil -- at its lock now
+		local user: Player? = nil -- at its slot now
+		local share = 1 -- of the money that is still in it
 		local heard: { [Player]: boolean } = {} -- who made the noise: a star each, once
 		local lastNoise = 0
 		local function calm()
@@ -447,7 +449,7 @@ local function buildAtms()
 					calm()
 					return
 				end
-				loud, left = false, RD.AtmShots
+				loud, left, share = false, RD.AtmShots, 1
 				table.clear(heard)
 			end)
 		end
@@ -470,7 +472,8 @@ local function buildAtms()
 				alarm:Stop()
 			end)
 		end
-		local function broken(who: Player)
+		-- mine = what he took out by hand already (nil: shot open, all that is left in it falls out)
+		local function broken(who: Player, mine: number?)
 			if closed then
 				return
 			end
@@ -481,13 +484,16 @@ local function buildAtms()
 			end
 			light(false)
 			workspace:SetAttribute("Rob_" .. a.id, workspace:GetServerTimeNow() + CD.Atm.Closed)
-			local worth = math.random(CD.Atm.Min, CD.Atm.Max) * (if loud and Rob.on("Locks") then RD.LoudPay else 1)
-			local total, added = Rob.addLoot(who, Luxe.levelBoost(who, worth), Config.Bank.MaxLoot, loud)
+			local total, added = (who:GetAttribute("Loot") :: number?) or 0, mine or 0
+			if not mine then
+				local worth = math.random(CD.Atm.Min, CD.Atm.Max) * (if loud and Rob.on("Locks") then RD.LoudPay else 1) * share
+				total, added = Rob.addLoot(who, Luxe.levelBoost(who, worth), Config.Bank.MaxLoot, loud)
+			end
 			CrimeEvent:FireClient(who, { kind = "atm", amount = added, total = total, quiet = not loud })
 			task.delay(CD.Atm.Closed, function()
 				workspace:SetAttribute("Rob_" .. a.id, nil)
 				light(true)
-				closed, loud, left = false, false, RD.AtmShots
+				closed, loud, left, share = false, false, RD.AtmShots, 1
 				table.clear(heard)
 				prompt.Enabled = true
 			end)
@@ -515,20 +521,34 @@ local function buildAtms()
 				return
 			end
 			user = who
+			-- every note he snatches is his at once; what falls down is gone
+			local each, mine = Luxe.levelBoost(who, math.random(CD.Atm.Min, CD.Atm.Max)) / HandData.Notes, 0
+			local function stops()
+				user = nil
+				if mine > 0 then
+					broken(who, mine)
+				else
+					prompt.Enabled = not closed
+				end
+			end
 			prompt.Enabled = not Rob.openLock(who, {
 				kind = "atm",
 				at = box.Position,
+				dir = a.face,
+				good = function(): boolean
+					if closed or not Police.mayRob(who) then
+						return false
+					end
+					local total, added = Rob.addLoot(who, math.ceil(each * (if loud then RD.LoudPay else 1)), Config.Bank.MaxLoot, loud)
+					mine += added
+					share -= 1 / HandData.Notes
+					return total < Config.Bank.MaxLoot
+				end,
 				miss = function()
 					noise(who)
 				end,
-				done = function()
-					user = nil
-					broken(who)
-				end,
-				letgo = function()
-					user = nil
-					prompt.Enabled = not closed
-				end,
+				done = stops,
+				letgo = stops,
 			})
 		end)
 		Guns.target(box, {

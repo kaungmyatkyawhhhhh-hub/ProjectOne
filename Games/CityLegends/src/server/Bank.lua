@@ -913,7 +913,7 @@ function Bank.init(ctx: any, Police: any)
 		end
 	end)
 
-	-- (26 Dec) quiet: taps, no star, nobody hears of it, and more time before the shutter. The first miss or shot = loud
+	-- (26 Dec) quiet: the hand games, no star, nobody hears of it, and more time before the shutter. The first miss or shot = loud
 	local S = RD.Shutter.bank
 	local loud, loudAt = false, 0
 	local locks = Rob.on("Locks")
@@ -1045,7 +1045,7 @@ function Bank.init(ctx: any, Police: any)
 				handful(who)
 				return
 			end
-			-- every good tap is a handful; it stays at the same speed as the cart gets empty
+			-- every few bundles are a handful, and the camera over the cart looks round
 			if not cp.Enabled or ((cp:GetAttribute("Left") :: number?) or 0) <= 0 or not Police.mayRob(who) then
 				return
 			end
@@ -1055,6 +1055,7 @@ function Bank.init(ctx: any, Police: any)
 			cp.Enabled = not Rob.openLock(who, {
 				kind = "cart",
 				at = (cp.Parent :: BasePart).Position,
+				hands = cp:GetAttribute("Left"),
 				good = function(): boolean
 					return handful(who)
 				end,

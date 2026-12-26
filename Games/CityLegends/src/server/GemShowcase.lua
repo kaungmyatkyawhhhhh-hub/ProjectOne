@@ -758,6 +758,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 		c.glass:SetAttribute("GunTarget", if whole() then "case" else nil)
 		c.glass:AddTag("GunTarget")
 		if locks then
+			c.grab.HoldDuration = 0
 			c.smash.HoldDuration = 0
 			c.smash.ActionText = "Open the case"
 		end
@@ -816,6 +817,29 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 		end)
 		c.grab.Triggered:Connect(function(who: Player)
 			if c.state ~= "smashed" or not Police.mayRob(who) then
+				return
+			end
+			if locks then
+				-- shot open: stuff the stones into the bag as fast as you can
+				if ((who:GetAttribute("Loot") :: number?) or 0) >= S.MaxLoot then
+					Luxe.fire(who, { kind = "full" })
+					return
+				end
+				local function back()
+					c.grab.Enabled = c.state == "smashed"
+				end
+				c.grab.Enabled = not Rob.openLock(who, {
+					kind = "scoop",
+					at = c.glass.Position,
+					miss = function() end,
+					done = function()
+						if c.state == "smashed" and Police.mayRob(who) then
+							take(c, who)
+						end
+						back()
+					end,
+					letgo = back,
+				})
 				return
 			end
 			if not take(c, who) then

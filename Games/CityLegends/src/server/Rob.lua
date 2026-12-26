@@ -1,13 +1,13 @@
 --[[
 	Rob (server, 26 Dec 2026): what every robbery shares (numbers: shared/RobData.lua, screen: client/RobClient.lua).
-	  lock     taps while the marker is on the green, as in the car jobs: Rob.openLock. The server knows where the marker is,
-	           the player only sends when he tapped
+	  lock     the place's hand game (shared/HandData.lua, screen: client/HandGames.lua): Rob.openLock. The server makes it and
+	           judges every movement the player's game sends
 	  bag      what is in it (attribute Loot) and what the way back costs: a crash, a police hit, and after a loud robbery
 	           every second you are late. Attribute LootMelt = server time from which it loses value
 	  shutter  a clock on a building (attribute Shutter_<id> = server time it is down). Still inside = the bag is gone
 	  payout   the streak (one bag after the other without being caught) and the hour's limit
 	Each part has its switch in Config.Robberies; all of it is decided here.
-	Remotes: RobPush (to the client), RobCall ("tap", "letgo").
+	Remotes: RobPush (to the client), RobCall ("hand", "letgo").
 ]]
 
 local Players = game:GetService("Players")
@@ -17,6 +17,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local D = require(Shared:WaitForChild("RobData"))
+local H = require(Shared:WaitForChild("HandData"))
 local Luxe = require(script.Parent:WaitForChild("Luxe"))
 
 local Rob = {}
@@ -58,29 +59,37 @@ end
 ---------------------------------------------------------------------
 -- The lock
 ---------------------------------------------------------------------
--- kind = a row of RobData.Locks, at = where it is. good(k) = one tap was right (false: stop, e.g. the bag is full),
--- miss() = a wrong one, done() = all of them, letgo() = walked away or stopped. narrow = 1 or smaller: the green part
+-- kind = a row of HandData.Kinds, at = where it is, dir = the way its face looks (nil: toward him). good(k) = the k-th note or
+-- handful is his (false: stop, e.g. the bag is full), miss() = a noise, done(n) = finished, letgo(n) = walked away or stopped;
+-- n = how many he has. narrow = 1 or smaller: harder. hands = handfuls on the cart
 type Lock = {
 	kind: string,
 	at: Vector3,
+	dir: Vector3?,
 	narrow: number?,
+	hands: number?,
 	good: ((number) -> boolean?)?,
 	miss: () -> (),
-	done: () -> (),
-	letgo: (() -> ())?,
+	done: (number) -> (),
+	letgo: ((number) -> ())?,
 	k: number,
 	t0: number,
-	zone: number,
-	last: number,
+	p: any, -- the game itself
+	n: number, -- notes or handfuls so far
+	taps: number,
+	last: number, -- his last movement (s from t0)
+	alive: number, -- ...and by the server's clock
+	heard: number,
+	used: { [number]: boolean },
 }
 local locks: { [Player]: Lock } = {}
 
 local function setStep(player: Player, l: Lock, k: number, wait: number)
-	local row = D.Locks[l.kind]
-	local half = row.half[k] * (l.narrow or 1)
-	-- (never at the very start: the marker has to travel to it)
-	l.k, l.t0, l.zone, l.last = k, now() + wait, rng:NextNumber(math.max(0.35, half + 0.02), 1 - half - 0.02), 0
-	push:FireClient(player, { kind = "lock", k = k, n = #row.sweep, t0 = l.t0, zone = l.zone, half = half, sweep = row.sweep[k] })
+	l.k, l.t0, l.last, l.taps, l.used = k, now() + wait, 0, 0, {}
+	l.alive = l.t0
+	l.p = H.new(l.kind, rng, k, l.narrow, l.hands)
+	local row = H.Kinds[l.kind]
+	push:FireClient(player, { kind = "lock", what = l.kind, game = row.game, k = k, n = row.steps, t0 = l.t0, p = l.p, at = l.at, dir = l.dir })
 end
 
 local function closeLock(player: Player, l: Lock, letgo: boolean)
@@ -88,9 +97,13 @@ local function closeLock(player: Player, l: Lock, letgo: boolean)
 		return
 	end
 	locks[player] = nil
-	push:FireClient(player, { kind = "unlock" })
-	if letgo and l.letgo then
-		l.letgo()
+	push:FireClient(player, { kind = "unlock", done = not letgo or l.n > 0 })
+	if letgo then
+		if l.letgo then
+			l.letgo(l.n)
+		end
+	else
+		l.done(l.n)
 	end
 end
 
@@ -99,8 +112,9 @@ function Rob.openLock(player: Player, o: any): boolean
 		return false
 	end
 	local l = o :: Lock
+	l.n, l.heard = 0, 0
 	locks[player] = l
-	setStep(player, l, 1, 0.7)
+	setStep(player, l, 1, 0.8)
 	return true
 end
 
@@ -111,37 +125,99 @@ function Rob.letgo(player: Player)
 	end
 end
 
--- t: when he tapped, by the server's clock (his game knows it too). Too old or from the future: not a tap
-local function tap(player: Player, t: any): any
-	local l = locks[player]
-	local root = footRoot(player)
-	if not l or not root or player:GetAttribute("Officer") or type(t) ~= "number" or t ~= t or t > now() + 0.15 or t < now() - 1.5 or t < l.t0 or t <= l.last then
-		return false
-	end
-	local row = D.Locks[l.kind]
-	if (root.Position - l.at).Magnitude > row.leash + 3 then
-		return false
-	end
-	l.last = t
-	if math.abs(D.mark(t, l.t0, row.sweep[l.k]) - l.zone) <= row.half[l.k] * (l.narrow or 1) + D.Slack then
-		local go = if l.good then l.good(l.k) else true
-		if locks[player] ~= l then
-			return "good"
-		elseif l.k == #row.sweep then
-			closeLock(player, l, false)
-			l.done()
-		elseif go == false then
-			closeLock(player, l, true)
-		else
-			setStep(player, l, l.k + 1, 0.45)
-		end
-		return "good"
-	end
-	l.miss()
-	if locks[player] == l then
-		setStep(player, l, l.k, 0.8)
+-- a noise: not twice in a moment
+local function noise(l: Lock): string
+	if now() - l.heard >= 0.7 then
+		l.heard = now()
+		l.miss()
 	end
 	return "miss"
+end
+
+-- this step is right: the next one, or the end
+local function step1(player: Player, l: Lock): string
+	if locks[player] == l then
+		if l.k >= H.Kinds[l.kind].steps then
+			closeLock(player, l, false)
+		else
+			setStep(player, l, l.k + 1, 0.5)
+		end
+	end
+	return "good"
+end
+
+-- one more note or handful; false = no more for him here
+local function more(player: Player, l: Lock): boolean
+	l.n += 1
+	if l.good and l.good(l.n) == false then
+		closeLock(player, l, true)
+	end
+	return locks[player] == l
+end
+
+-- what his hand did. a.t = when, by the server's clock (his game knows it too): too old or from the future counts for nothing
+local function hand(player: Player, a: any): any
+	local l = locks[player]
+	local root = footRoot(player)
+	if not l or not root or player:GetAttribute("Officer") or type(a) ~= "table" then
+		return false
+	end
+	local t = a.t
+	if type(t) ~= "number" or t ~= t or t > now() + 0.15 or t < now() - 1.5 or t < l.t0 or (root.Position - l.at).Magnitude > H.Kinds[l.kind].leash + 3 then
+		return false
+	end
+	local dt, game = t - l.t0, H.Kinds[l.kind].game
+	l.alive = now()
+	if game == "catch" then
+		local said = H.catch(l.p, a.i, dt)
+		if not said or l.used[a.i] then
+			return false
+		end
+		l.used[a.i] = true
+		if said == "red" then
+			return noise(l)
+		end
+		more(player, l)
+		return "good"
+	elseif game == "grab" then
+		if type(a.taps) ~= "table" or #a.taps > 40 then
+			return false
+		end
+		local said: any = "good"
+		for _, at in a.taps do
+			if type(at) ~= "number" or not (at >= l.last + H.Quickest) or at > dt + 0.01 or at < dt - 1.5 then
+				continue
+			end
+			l.last = at
+			local look = H.seen(l.p, at)
+			if look then
+				said = "miss"
+				if not l.used[look] then -- (each look sees him once)
+					l.used[look] = true
+					l.miss()
+				end
+			else
+				l.taps += 1
+				if l.taps % H.Taps == 0 and not more(player, l) then
+					break
+				end
+				if l.taps >= l.p.taps then
+					closeLock(player, l, false)
+					break
+				end
+			end
+			if locks[player] ~= l then
+				break
+			end
+		end
+		return said
+	elseif a.loud then
+		return noise(l) -- (turned too fast, or the cutter slipped)
+	elseif game == "dial" then
+		local said = H.dial(l.p, a.turned, dt)
+		return if said == "good" then step1(player, l) elseif said then noise(l) else false
+	end
+	return if H.trace(l.p, a.path, dt) then step1(player, l) else false
 end
 
 ---------------------------------------------------------------------
@@ -422,9 +498,11 @@ local function step(player: Player)
 	local l = locks[player]
 	if l then
 		local root = footRoot(player)
-		local gone = player:GetAttribute("Lockup") or player:GetAttribute("Officer") or now() > l.t0 + D.LockTime
-		if not root or (root.Position - l.at).Magnitude > D.Locks[l.kind].leash or gone then
+		local gone = player:GetAttribute("Lockup") or player:GetAttribute("Officer") or now() > l.alive + D.LockTime
+		if not root or (root.Position - l.at).Magnitude > H.Kinds[l.kind].leash or gone then
 			closeLock(player, l, true)
+		elseif l.p.ends and now() > l.t0 + l.p.ends + 0.3 then
+			closeLock(player, l, false) -- (the last note is down)
 		end
 	end
 	local b = bags[player]
@@ -458,8 +536,8 @@ function Rob.init(c: any, police: any)
 	push = ctx.remote("RemoteEvent", "RobPush")
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "RobCall")
 	call.OnServerInvoke = function(player: Player, what: any, arg: any)
-		if what == "tap" then
-			return tap(player, arg)
+		if what == "hand" then
+			return hand(player, arg)
 		elseif what == "letgo" then
 			Rob.letgo(player)
 		end
@@ -475,7 +553,7 @@ function Rob.init(c: any, police: any)
 		local l = locks[player]
 		locks[player], bags[player], streaks[player], within[player] = nil, nil, nil, nil
 		if l and l.letgo then
-			l.letgo()
+			l.letgo(l.n)
 		end
 	end)
 	task.spawn(function()
