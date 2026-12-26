@@ -69,7 +69,9 @@ function SoundPlay.load(key: string, per: number?)
 		end
 	end
 	if #new > 0 then
-		task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, new)
+		task.spawn(function()
+			pcall(ContentProvider.PreloadAsync, ContentProvider, new)
+		end)
 	end
 end
 

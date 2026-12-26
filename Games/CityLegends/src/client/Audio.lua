@@ -201,12 +201,12 @@ function Audio.waitReady(maxWait: number)
 	local by = os.clock() + maxWait
 	local cars = workspace:FindFirstChild("PlayerCars")
 	local mine = if cars then cars:FindFirstChild(Players.LocalPlayer.Name) else nil
-	local carIn = false
+	local loaded = false
 	task.spawn(function()
 		Audio.loadCar(if mine then mine:GetAttribute("CarId") else nil)
-		carIn = true
+		loaded = true
 	end)
-	while not (soundsReady and carIn) and os.clock() < by do
+	while not (soundsReady and loaded) and os.clock() < by do
 		task.wait(0.1)
 	end
 	task.delay(15, loadBank)
@@ -375,7 +375,11 @@ local function playNow(key: string, volume: number, speed: number?, parent: Inst
 end
 
 -- hits, steps and pickups: another pitch every time, 0.92 to 1.08 round the caller's own (owner, 26 Dec)
-local VARIES = { Crash = true, thud = true, ThudSoft = true, ThudHeavy = true, HandThud = true, HandClunk = true, RobTruckHit = true, CutUp = true, UICash = true }
+-- Not here: music, windows and buttons (tunes), the vault's wheel and its lamp (their pitch tells the player something)
+local VARIES: { [string]: boolean } = {}
+for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobNote", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit" } do
+	VARIES[key] = true
+end
 local unheard = Instance.new("Sound") -- what a caller gets when the bank kept quiet (too far, too many)
 
 function Audio.play(key: string, volume: number, speed: number?, parent: Instance?): Sound

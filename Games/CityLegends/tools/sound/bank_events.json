@@ -1,0 +1,494 @@
+{
+ "_": "loud = loudness (dB, the loudest 2 ms) of the sound it replaces, measured from our old file. db = a layer against that. limit = seconds a layer may last. sharp = start at the bang itself.",
+ "GunLight": {
+  "level": "Feedback",
+  "loud": -6,
+  "max": 6,
+  "ear": 260,
+  "layers": [
+   {
+    "name": "snap",
+    "ids": [
+     [
+      9113852799,
+      1.25
+     ],
+     [
+      9113612424,
+      1.1
+     ],
+     [
+      9113612888,
+      1.1
+     ]
+    ],
+    "db": 0,
+    "limit": 0.12,
+    "sharp": true
+   },
+   {
+    "name": "body: cloth of a kite",
+    "ids": [
+     9113818686,
+     9113818802
+    ],
+    "speed": 1.15,
+    "db": -1,
+    "limit": 0.2,
+    "sharp": true
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120370628,
+     9120370865
+    ],
+    "speed": 0.95,
+    "db": -2,
+    "limit": 0.2,
+    "sharp": true
+   }
+  ]
+ },
+ "GunHeavy": {
+  "level": "Feedback",
+  "loud": -4.5,
+  "max": 4,
+  "ear": 320,
+  "layers": [
+   {
+    "name": "snap",
+    "ids": [
+     [
+      9112912106,
+      0.95
+     ],
+     [
+      9120660402,
+      0.8
+     ]
+    ],
+    "db": 0,
+    "limit": 0.2,
+    "sharp": true
+   },
+   {
+    "name": "body: thunder",
+    "ids": [
+     9120016021,
+     9120016256,
+     9120502958
+    ],
+    "speed": 1.1,
+    "db": -2,
+    "limit": 0.75,
+    "sharp": true
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120017068,
+     9120016738
+    ],
+    "speed": 0.9,
+    "db": -2,
+    "limit": 0.6,
+    "sharp": true
+   }
+  ]
+ },
+ "GunHitLight": {
+  "level": "Feedback",
+  "loud": -8,
+  "max": 6,
+  "ear": 260,
+  "layers": [
+   {
+    "name": "impact",
+    "ids": [
+     9118168962,
+     9118168610,
+     9118168612
+    ],
+    "speed": 1.1,
+    "db": 0,
+    "limit": 0.45
+   },
+   {
+    "name": "signature: the string snaps",
+    "ids": [
+     9126161628,
+     9126162699,
+     9126162411
+    ],
+    "speed": 1.2,
+    "db": -2,
+    "limit": 0.4
+   },
+   {
+    "name": "texture: paper tears",
+    "ids": [
+     9125724621
+    ],
+    "speed": 1.15,
+    "db": -6,
+    "limit": 0.4
+   },
+   {
+    "name": "spray",
+    "ids": [
+     9116557113
+    ],
+    "speed": 1.15,
+    "db": -10,
+    "limit": 0.45
+   }
+  ]
+ },
+ "GunHitHeavy": {
+  "level": "Feedback",
+  "loud": -5,
+  "max": 4,
+  "ear": 320,
+  "layers": [
+   {
+    "name": "impact",
+    "ids": [
+     9116673944,
+     9116673771,
+     9116673678
+    ],
+    "speed": 0.9,
+    "db": 0,
+    "limit": 0.8
+   },
+   {
+    "name": "signature: a big splash",
+    "ids": [
+     9117940443,
+     9117823374
+    ],
+    "speed": 0.95,
+    "db": -3,
+    "limit": 1.3
+   },
+   {
+    "name": "texture",
+    "ids": [
+     9125703168,
+     9125702803,
+     9125702687
+    ],
+    "db": -6,
+    "limit": 0.7
+   },
+   {
+    "name": "spray",
+    "ids": [
+     9126201048,
+     9120591425
+    ],
+    "speed": 1.1,
+    "db": -9,
+    "limit": 1
+   }
+  ]
+ },
+ "GunReload": {
+  "level": "Feedback",
+  "loud": -8.7,
+  "layers": [
+   {
+    "name": "click",
+    "ids": [
+     9117396156,
+     9117396530,
+     9117396164
+    ],
+    "speed": 1.05,
+    "limit": 0.7
+   }
+  ]
+ },
+ "GunReloadHeavy": {
+  "level": "Feedback",
+  "loud": -8.7,
+  "layers": [
+   {
+    "name": "pump",
+    "ids": [
+     9112913564,
+     9112913483
+    ],
+    "speed": 0.95,
+    "limit": 0.8
+   }
+  ]
+ },
+ "RobStart": {
+  "level": "Key",
+  "loud": -6,
+  "layers": [
+   {
+    "name": "zip",
+    "ids": [
+     9113260699,
+     9113260462
+    ],
+    "limit": 1.1
+   }
+  ]
+ },
+ "RobNote": {
+  "level": "Feedback",
+  "loud": -9,
+  "max": 4,
+  "layers": [
+   {
+    "name": "note",
+    "ids": [
+     9113948676,
+     [
+      9126143504,
+      1.15
+     ]
+    ],
+    "speed": 1.1,
+    "limit": 0.35
+   }
+  ]
+ },
+ "RobNoteOut": {
+  "level": "Feedback",
+  "loud": -16,
+  "layers": [
+   {
+    "name": "flutter",
+    "ids": [
+     9126143504
+    ],
+    "speed": 1.2,
+    "limit": 0.4
+   }
+  ]
+ },
+ "RobRed": {
+  "level": "Feedback",
+  "loud": -8,
+  "layers": [
+   {
+    "name": "splat",
+    "ids": [
+     9120590829,
+     9120590838,
+     9120589933
+    ],
+    "speed": 0.85,
+    "limit": 0.45
+   }
+  ]
+ },
+ "RobTick": {
+  "level": "Feedback",
+  "loud": -14,
+  "max": 4,
+  "layers": [
+   {
+    "name": "dial",
+    "ids": [
+     9114071134,
+     9114069409,
+     9114064432
+    ],
+    "limit": 0.09
+   }
+  ]
+ },
+ "RobSlip": {
+  "level": "Feedback",
+  "loud": -8,
+  "layers": [
+   {
+    "name": "ratchet",
+    "ids": [
+     9118046636,
+     9116785204,
+     9114065602
+    ],
+    "speed": 1.1,
+    "limit": 0.5
+   }
+  ]
+ },
+ "RobBolt": {
+  "level": "Feedback",
+  "loud": -5,
+  "layers": [
+   {
+    "name": "deadbolt",
+    "ids": [
+     9114144270,
+     9116728376,
+     9114144264
+    ],
+    "speed": 0.82,
+    "limit": 0.9,
+    "sharp": true
+   }
+  ]
+ },
+ "RobCash": {
+  "level": "Feedback",
+  "loud": -7,
+  "max": 4,
+  "layers": [
+   {
+    "name": "bundle",
+    "ids": [
+     9113246043,
+     9113819490
+    ],
+    "speed": 1.05,
+    "limit": 0.5
+   }
+  ]
+ },
+ "RobSeen": {
+  "level": "Key",
+  "loud": -7,
+  "layers": [
+   {
+    "name": "breaker",
+    "ids": [
+     9119717286
+    ],
+    "limit": 0.3
+   },
+   {
+    "name": "bell",
+    "ids": [
+     9113085203
+    ],
+    "db": -1,
+    "limit": 0.7
+   }
+  ]
+ },
+ "RobCrack": {
+  "level": "Feedback",
+  "loud": -8,
+  "layers": [
+   {
+    "name": "glass",
+    "ids": [
+     9114597147,
+     [
+      9114592102,
+      1.1
+     ]
+    ],
+    "speed": 0.85,
+    "limit": 0.35
+   }
+  ]
+ },
+ "RobGlassOut": {
+  "level": "Feedback",
+  "loud": -7,
+  "layers": [
+   {
+    "name": "clink",
+    "ids": [
+     9114596533,
+     9114596148,
+     9114597147
+    ],
+    "limit": 0.9
+   }
+  ]
+ },
+ "RobStone": {
+  "level": "Feedback",
+  "loud": -10,
+  "max": 4,
+  "layers": [
+   {
+    "name": "clink",
+    "ids": [
+     9114596112,
+     9114595903
+    ],
+    "speed": 1.25,
+    "limit": 0.35
+   }
+  ]
+ },
+ "RobTruckHit": {
+  "level": "Feedback",
+  "loud": -4,
+  "layers": [
+   {
+    "name": "door",
+    "ids": [
+     9120371080,
+     9120370893,
+     9116673678
+    ],
+    "speed": 0.85,
+    "limit": 1.1
+   }
+  ]
+ },
+ "RobFull": {
+  "level": "Key",
+  "loud": -5,
+  "layers": [
+   {
+    "name": "land",
+    "ids": [
+     9113244919
+    ],
+    "speed": 0.95,
+    "db": 0,
+    "limit": 0.6
+   },
+   {
+    "name": "zip",
+    "ids": [
+     9113260462
+    ],
+    "speed": 1.1,
+    "db": -4,
+    "limit": 1.1
+   }
+  ]
+ },
+ "RobCaught": {
+  "level": "Key",
+  "loud": -4,
+  "layers": [
+   {
+    "name": "cuffs",
+    "ids": [
+     9114763574,
+     9114763832,
+     9114764731
+    ],
+    "db": -3,
+    "limit": 0.8
+   },
+   {
+    "name": "cell door",
+    "ids": [
+     9114884923,
+     9114885622,
+     9114885296
+    ],
+    "speed": 0.95,
+    "db": 0,
+    "limit": 1.6,
+    "sharp": true
+   }
+  ]
+ }
+}

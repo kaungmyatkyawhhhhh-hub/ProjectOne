@@ -10,7 +10,7 @@
 			(from / to in seconds of the recording; only id is needed),
 		max = 3 plays of it at once, gap = 0 s between two plays, ear = 200 studs, near = 10 studs (full volume),
 		gain = 1: on top of the volume the game asks for (how hard the hit is), to make old and new equally loud,
-		tune = true: keeps its pitch (a horn, a melody),
+		tune = true: keeps the pitch the game asks for (a horn, a melody, RobTick: the vault wheel tells by its pitch),
 		on = false: today's sound plays,
 	}
 	Heard volume = the take's x gain x what the game asks for.
