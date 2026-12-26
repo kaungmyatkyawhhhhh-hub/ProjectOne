@@ -52,7 +52,7 @@ Breakpoints: decide by the root frame's `AbsoluteSize`, where the layout stops w
 ## Text and fonts
 
 - `Instance.new` text objects default to `LegacyArial` ✔. Shipping it is a tell that nobody designed the screen. Always set `FontFace`.
-- `FontFace = Font.fromEnum(Enum.Font.FredokaOne)` ✔ or `Font.fromName("BuilderSans", Enum.FontWeight.Bold)` ✔. Confirmed families: `BuilderSans` (Roblox's own, clean), `FredokaOne` and `LuckiestGuy` (chunky kid-game display), `GothamSSm` (dated look, avoid for new work).
+- `FontFace = Font.fromEnum(Enum.Font.FredokaOne)` ✔ or `Font.fromName("BuilderSans", Enum.FontWeight.Bold)` ✔. Confirmed families: `BuilderSans` (Roblox's own, clean), `FredokaOne` and `LuckiestGuy` (chunky kid-game display), `GothamSSm` (dated look, avoid for new work). **Never LuckiestGuy on thumbnails, icons or logos** (owner, 27 Dec 2026: "the exact one that every claude uses"); in a new game's UI, show the owner other fonts first.
 - Outline text with a `UIStroke` child using `ApplyStrokeMode = Contextual`. 1.5–3 px for HUD numbers; colour = the kit's ink colour, not pure black, unless that is the style.
 - `TextScaled = true` → always add `UITextSizeConstraint` (`MinTextSize` 14, `MaxTextSize` from the scale), or tiny boxes get 1 px text and big boxes get giant text.
 - `TextFits` tells you if the text is cut off. `TextWrapped` for paragraphs; `TextTruncate = AtEnd` for names.
