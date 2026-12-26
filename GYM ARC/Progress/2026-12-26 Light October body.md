@@ -12,3 +12,4 @@ tags: [gymarc, progress]
 - **Before it can go in:** owner's yes to the picture, a test in a separate Studio copy, his yes to the uploads (25 light bodies; skin pictures to be counted), own switch beside V19, Doctor, Play.
 
 Pictures, files and steps are private on the owner's PC: side-session notes, folder `october_body` (README there).
+- **Later, owner: "the upper traps are too big":** their push is now 0.38 of October's (about a third of the height at size 25), rest unchanged. Same triangles, all checks pass again. Waits for his yes.
