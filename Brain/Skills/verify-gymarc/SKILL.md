@@ -34,6 +34,8 @@ Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bod
 - **Play runs the EDITOR's text of a script that is open in Studio.** After a `.Source =` write also `ScriptEditorService:UpdateSourceAsync` for open documents, and compare `GetEditorSource` with `Source`. A whole "switched off" run was worthless because two scripts still ran their old text.
 - All PASS, and the first look still found 9 weak moments (far camera, Ned outside the picture, bald faces). After a new scene: look first, then write each thing you saw as a check that FAILs, then repair.
 - **`screen_capture` leaves out everything drawn AlwaysOnTop** (tilted windows = PlayerGui.MenuPlate, NPC keys, EXP). A blurred empty picture is no dead screen: read the gui and click it. Raw x/y clicks count y from under Roblox's top bar (picture y, unscaled, minus 58).
+- **Turning FreshPlayer off is no change for Studio:** `save_place` says NotNeeded and the saved version still has it ON. Edit one comment too, save, take the new number.
+- Tap like a child (one tap per 0.9 s), not 3 a second: hammering hid a LIFT that was dead for 3.6 s.
 - A scene that ends is not the end: look at the 15 seconds after it too. "What does the child do now?"
 - The Studio window can be much wider than a phone. Judge the picture by the middle 16:9.
 - The runner must not "reset" (get the player off a machine) while a scripted start runs.
