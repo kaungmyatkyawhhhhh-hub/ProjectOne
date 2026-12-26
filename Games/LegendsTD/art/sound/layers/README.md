@@ -16,4 +16,6 @@ Owner's upgrade list, points 1 and 2 (passed on by the GYM ARC session): shot = 
 
 **Code:** `Layers.luau`, checked by `layers_check.luau` (6 pass, offline). With 40 units at once about half the shots stay silent: by design, but listen whether it still feels alive.
 
+**Ready to run:** card `Card - Llanero.md`; `measure.luau` = one run in Edit that measures all candidates and the old sounds, changes nothing (syntax checked, never run yet). Studio belongs to GYM ARC for now; opening Match is the owner's decision (1.7 GB memory free was too little for a second Studio).
+
 **Next, needs Studio (our Match place, only when no other session uses it):** 1 measure each clip (`GetWaveformAsync`: silence, peak, where to cut) · 2 put cuts and levels into `Art.Sounds`, call `Layers.play` in World where `def.Say` and `def.Hit` play · 3 record loudness old and new in Play · 4 fresh blind judge on measurements · 5 the owner listens, old and new · 6 only then the other seven units. No publishing without the owner's yes.
