@@ -50,7 +50,7 @@ IconArt.Real = {
 }
 -- a picture's older name -> the real object that takes its place
 IconArt.As = { basket = "shop", book = "more", more = "more", chest_open = "bag", chest_shut = "bag", dumbbell_red = "dumbred", dumbbell = "dumb1", barbell = "weight", star_blue = "exp", star_fire = "aura", star_purple = "aura",
-	flame = "fire", treadmill = "pulse", heart = "crew2", trophy = "top", shield = "medal", starwings = "sleigh", flag = "crew2", screen = "medal", scroll = "giftpurple", sound = "bell", calendar = "xmas", gymbag = "supps", shaker = "f_Shake",
+	flame = "fire", treadmill = "pulse", heart = "crew2", trophy = "top", shield = "medal", starwings = "sleigh", flag = "crew2", screen = "medal", scroll = "giftpurple", sound = "bell", calendar = "xmas", gymbag = "bag", shaker = "f_Shake",
 	meal = "f_GymMeal", serum = "f_TitanSerum", mix = "f_MonsterMix", beast = "f_BeastFormula", tub = "f_StaminaSupp", pump = "f_ElitePreWorkout", gains = "f_GainsSupp", gift_red = "daily", gift_green = "giftgreen", gift_purple = "giftpurple",
 	check = "tick", auto = "clock", wing = "weight" }
 -- one thing -> its own picture, where the older set gave several things the same one: item id, Store key, "bar:" .. tier, "rank:" .. id, "pose:" .. id

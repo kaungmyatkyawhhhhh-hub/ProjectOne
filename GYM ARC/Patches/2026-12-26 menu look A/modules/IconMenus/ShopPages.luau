@@ -53,7 +53,7 @@ local WORDS: { [string]: (entry: any, ctx: any) -> any } = {
 	DnaToken = function() return { { icon("dna", 98, 2, 0) }, "DNA", "1 gene roll", "Chances" } end,
 	DnaTokenPack = function(entry) return { { icon(IconArt.For(entry.item.key, "dna"), 98, 2, 0) }, "DNA x" .. entry.item.dnaTokens, entry.item.dnaTokens .. " gene rolls", "Chances" } end,
 	AuraRollsLink = function() return { { icon("star_fire") }, "Aura Rolls", "10 auras" } end,
-	SuppLink = function() return { { icon("gymbag") }, "More boosts", "Speed, stamina" } end,
+	SuppLink = function() return { { icon(IconArt.For("SuppLink", "gymbag")) }, "More boosts", "Speed, stamina" } end,
 }
 WORDS.DnaTokenPack10 = WORDS.DnaTokenPack
 local PILE = { CoinsSmall = 1, CoinsMedium = 1, CoinsLarge = 2, CoinsHuge = 3 } -- (the pile grows with the pack, so no two look the same)

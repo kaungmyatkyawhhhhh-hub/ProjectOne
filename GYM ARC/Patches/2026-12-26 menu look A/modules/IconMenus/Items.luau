@@ -139,7 +139,7 @@ function Items.Start(ctx)
 				ScrollBarImageColor3 = C.Quiet, ScrollBarImageTransparency = 0.3, ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = true, CanvasSize = UDim2.fromOffset(0, rows * 157 + (if M.Skin() then 9 else 12)) }, stage)
 			for i, entry in ipairs(entries) do
 				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
-					api.click()
+					M.Sound(api, "Select")
 					picked[ctx.tab()] = entry.key
 					at = grid.CanvasPosition
 					api.refresh()

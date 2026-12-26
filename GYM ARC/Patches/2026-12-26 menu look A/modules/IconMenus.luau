@@ -81,6 +81,8 @@ function M.Bar(parent: Instance, go: boolean?, x: number, y: number, w: number, 
 	end
 end
 -- a line beside the tabs (Daily): two rows where the bright look has less room
+-- (look A: a tab and a picked card have their own sound, Config/Sounds; every other tap clicks. The shop hands in its own api)
+function M.Sound(api, name: string) if M.A then require(Shared.Audio).PlayUI(name) else api.click() end end
 function M.Hint(stage: Instance, text: string, from: number)
 	local x = math.max(508, from + 4)
 	if not M.Skin() then return M.Text(stage, text, 16, x, 20, 774 - x, M.Color.Warm) end
@@ -418,7 +420,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 		local id = tab.id
 		local tw = tabWidth(tab.text, spec.small) * thin
 		local y, th = if spec.small and not Paint.A then 3 else 7, if spec.small and not Paint.A then 49 else 41
-		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() api.click() spec.pick(id) end)
+		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() M.Sound(api, "TabTick") spec.pick(id) end)
 		Paint.Tab(face, on == id)
 		local color1, clear = if on == id then Paint.TabWord else nil, { TextStrokeTransparency = if on == id then 1 else 0.35 }
 		if Paint.A then
