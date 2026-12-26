@@ -13,12 +13,13 @@ sys.path.insert(0, UI)
 import luau
 
 mods = tempfile.mkdtemp()
-for path in ["src/client/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
+SRC = os.environ.get("LIVING_SRC") or os.path.join(ROOT, "src", "client")  # (another folder: does the test fail on an old version?)
+for path in [(SRC if n.startswith("Living") else "src/client") + "/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
     name = os.path.basename(path)[:-4]
     open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(open(os.path.join(ROOT, path), encoding="utf-8").read(), name)[0])
 
 # the same once more with mesh ids filled in, so that the birds and the leaves run too while they are not uploaded yet
-text = open(os.path.join(ROOT, "src/client/LivingMap.lua"), encoding="utf-8").read()
+text = open(os.path.join(SRC, "LivingMap.lua"), encoding="utf-8").read()
 full, n = re.subn(r'\b(crowBody|crowWing|leaf) = "\d*"', lambda m: m[1] + ' = "1"', text)
 assert n == 3, "MESH looks different now"
 open(os.path.join(mods, "LivingMapFull.lua"), "w", encoding="utf-8").write(luau.convert(full, "LivingMap")[0])

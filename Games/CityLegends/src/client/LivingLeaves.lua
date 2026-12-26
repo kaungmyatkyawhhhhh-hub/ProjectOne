@@ -16,8 +16,8 @@ local SPEED, FULL = 40, 95 -- studs/s: 45 lifts one or two (35 mph), 95 all of t
 local BEHIND = 7 -- studs beside a car that it still pulls
 local ROAD_SIDE, PAVE_SIDE = -1.3, 2.6 -- the strip: studs from the kerb, over the road and over the pavement
 local REACH = 16 -- studs along the kerb from its tree
-local LIFT = 0.09 -- over the ground (road paint is at 0.08)
-local BROWN = { Color3.fromRGB(150, 104, 58), Color3.fromRGB(112, 84, 48) }
+local LIFT, LIFT_ROAD = 0.0435, 0.125 -- the leaf's middle over the pavement, and over the road (its paint is at 0.08)
+local BROWN = { Color3.new(1, 1, 1), Color3.fromRGB(205, 175, 150) } -- (over the brown that is baked in)
 
 type Leaf = { p: any, tree: any, kerb: any, pos: Vector3, yaw: number, fly: any?, asked: number }
 local leaves: { Leaf } = {}
@@ -48,8 +48,11 @@ local function strip(): number
 	-- (not on the kerb's own edge)
 	return if rng:NextNumber() < 0.4 then rng:NextNumber(ROAD_SIDE, -0.35) else rng:NextNumber(0.45, PAVE_SIDE)
 end
+local function lift(leaf: Leaf): number
+	return if (leaf.pos - leaf.kerb.edge):Dot(leaf.kerb.out) > 0 then LIFT else LIFT_ROAD
+end
 local function lying(leaf: Leaf): CFrame
-	return CFrame.new(leaf.pos + Vector3.new(0, LIFT, 0)) * CFrame.Angles(0, leaf.yaw, 0)
+	return CFrame.new(leaf.pos + Vector3.new(0, lift(leaf), 0)) * CFrame.Angles(0, leaf.yaw, 0)
 end
 local function away(L: any, i: number)
 	local leaf = table.remove(leaves, i) :: Leaf
@@ -153,7 +156,7 @@ function Leaves.step(L: any, dt: number)
 			f.t += dt / f.long
 			if f.t < 1 then
 				local e = f.t * (2 - f.t)
-				local p = f.from:Lerp(f.to, e) + Vector3.new(0, LIFT + f.high * math.sin(math.pi * f.t), 0)
+				local p = f.from:Lerp(f.to, e) + Vector3.new(0, lift(leaf) + f.high * math.sin(math.pi * f.t), 0)
 				L.move(leaf.p, CFrame.new(p) * CFrame.Angles(0, leaf.yaw + f.yaw * f.t, 0) * CFrame.Angles(f.roll * e, 0, 0))
 			else
 				leaf.pos, leaf.yaw, leaf.fly = f.to, leaf.yaw + f.yaw, nil

@@ -40,9 +40,13 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
 -- mesh ids (tools/living/make_birds.py makes the files). "" = what needs it stays off, nothing stands in for it
-local MESH = { crowBody = "", crowWing = "", leaf = "" }
+local MESH = {
+	crowBody = "",
+	crowWing = "",
+	leaf = "",
+}
 -- the files' sizes in studs; their colours are baked into the corners, so the part stays white
-local SIZE = { crowBody = Vector3.new(0.228, 0.468, 1.2), crowWing = Vector3.new(1.128, 0.063, 0.489), leaf = Vector3.new(0.294, 0.087, 0.7) }
+local SIZE = { crowBody = Vector3.new(0.228, 0.476, 1.2), crowWing = Vector3.new(1.128, 0.063, 0.489), leaf = Vector3.new(0.294, 0.087, 0.7) }
 
 -- one-shots: real recordings (Pro Sound Effects), cut and levelled by measurement (tools/sound/measured.json), not by ear.
 -- SoundBank's event "Living<name>" plays instead when it is there. A take = { id, volume, from, len } in seconds of the file
@@ -732,9 +736,9 @@ local function step(dt: number)
 	end
 	late += dt
 	-- (what this second may have used when this step is over)
-	if (sum + dear) * 1000 > cap.ms * (0.15 + 0.85 * (t0 - windowAt)) then
+	if (sum + dear) * 1000 > cap.ms * (0.15 + 0.8 * (t0 - windowAt)) then
 		held += 1
-		dear *= 0.9
+		dear *= 0.98 -- (one hiccup must not stop it for good)
 		return
 	end
 	dt = math.min(late, 0.25)

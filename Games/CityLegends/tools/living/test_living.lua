@@ -142,9 +142,12 @@ end
 local function house(p) return math.abs(p.Z) > 34 and math.abs(p.Z) < 90 and p.Y < 60 and p.X % 500 < 380 end
 workspace.p.Spherecast = function(_, from, r, way)
 	asked[#asked + 1] = { t = R.now, n = 1 }
-	for i = 0, 40 do local p = from + way * (i / 40) if house(p + V(0, -r, p.Z > 0 and r or -r)) then return { Position = p } end end
+	for i = 0, 160 do
+		local p = from + way * (i / 160)
+		for dx = -r, r, r do if house(p + V(dx, -r, p.Z > 0 and r or -r)) then return { Position = p } end end
+	end
 end
-workspace.p.GetPartBoundsInRadius = function(_, p, r) return house(p + V(0, 0, p.Z > 0 and r or -r)) and { box.P } or {} end
+workspace.p.GetPartBoundsInRadius = function(_, p, r) for dx = -r, r, r do if house(p + V(dx, -r, p.Z > 0 and r or -r)) then return { box.P } end end return {} end
 
 local trees, beams, broken, moved, moves = {}, {}, 0, 0, 0
 local mine = {} -- our parts -> true
@@ -465,6 +468,35 @@ part(27, drive(60))
 part(20, drive(110))
 menu(5, 0)
 part(20, drive(90))
+-- on foot, along the pavement, while the leaves are dry
+car, v, z = nil, 0, 22
+local function walk(speed) return function() v = speed z = 22 place() end end
+part(10, walk(0))
+part(10, walk(16))
+part(20, walk(25))
+-- a flock sits down ahead of you: run past it (26 Dec: that stopped the crows for good)
+local function flock()
+	local at, n = V(), 0
+	for _, q in ipairs(ours.p._kids) do if q.Name == "Crow" and shown(q) then at, n = at + q.CFrame.Position, n + 1 end end
+	return n > 0 and at / n or nil, n
+end
+if HOW ~= "empty" then
+	local seat
+	for _ = 1, 90 do
+		part(1, walk(0))
+		seat = flock()
+		if seat and LivingMap.stats().items.crows.flock == "sit" and seat.Y < 14 then break end
+		seat = nil
+	end
+	if check(seat, "on foot no flock sat down on a kerb in 90 s") then
+		local before = LivingMap.stats().items.crows.flights
+		check(math.abs(seat.X - x) > 40, "a flock sat down beside you")
+		part(math.abs(seat.X - x) / 25 + 1.5, walk(seat.X > x and 25 or -25))
+		local crows = LivingMap.stats().items.crows
+		check(type(crows) == "table" and crows.flights == before + 1, "you ran past a sitting flock and it stayed")
+	end
+end
+newCar()
 raining = true
 part(30, drive(70))
 newBody() -- (you came back to life in the middle of it)
@@ -473,12 +505,7 @@ newCar()
 part(15, drive(55))
 raining = false
 part(10, drive(130))
--- on foot, along the pavement
-local parked = car
-car, v, z = nil, 0, 22
-local function walk(speed) return function() v = speed z = 22 place() end end
-part(10, walk(0))
-part(20, walk(16))
+car = nil -- (on foot through the wet)
 part(20, walk(25))
 x = 8700 -- (a jump to another part of the town)
 stream(x)
@@ -516,9 +543,10 @@ for _, s in ipairs(playedShots) do check(not s.IsPlaying, "LivingOff: a one-shot
 local looks, get = 0, Driving.getRoot
 Driving.getRoot = function() looks = looks + 1 return get() end
 local wasMoves = 0
+moves = 0
 workspace:SetAttribute("LivingStats", "old")
 run(5, function() drive(90)() wasMoves = wasMoves + moves end)
-check(looks == 0 and wasMoves == 0 and workspace:GetAttribute("LivingStats") == "old", "LivingOff: there is still work")
+check(looks == 0 and wasMoves == 0 and workspace:GetAttribute("LivingStats") == "old", "LivingOff: there is still work: " .. looks .. " looks, " .. wasMoves .. " moves")
 check(LivingMap.stats().on == false, "LivingOff: stats say on")
 
 -- only one item, then all again, then off for good
@@ -557,7 +585,7 @@ else
 	local SIZE = {}
 	for _, q in ipairs(ours.p._kids) do if q.Name == "Crow" then SIZE.crowBody = q.Size elseif q.Name == "Leaf" then SIZE.leaf = q.Size end end
 	for k, s in pairs(FACTS.size) do
-		if SIZE[k] then check((SIZE[k] - V(s[1], s[2], s[3])).Magnitude < 0.02, k .. " has another size than its file: " .. s[1] .. " " .. s[2] .. " " .. s[3]) end
+		if SIZE[k] then check((SIZE[k] - V(s[1], s[2], s[3])).Magnitude < 0.005, k .. " has another size than its file: " .. s[1] .. " " .. s[2] .. " " .. s[3]) end
 	end
 end
 if HOW == "slow" then check(seen.held > 0, "slow, but nothing was held back") end

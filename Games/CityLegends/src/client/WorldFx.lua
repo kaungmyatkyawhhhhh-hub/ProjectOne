@@ -65,6 +65,7 @@ function WorldFx.setDaylight(d: number)
 		for _, p in CollectionService:GetTagged("NightGold") do
 			WorldFx.setNightGold(p)
 		end
+		WorldFx.stupaGlow()
 	end)
 end
 
@@ -197,6 +198,56 @@ local function placeStreak(src: Vector3, cam: Vector3, color: Color3)
 	end
 	f.Parent = workspace.CurrentCamera
 end
+-- (26 Dec, vault "Colour that guides the eye", change 7) a soft gold light in the sky behind Kaba Aye and Sule, with the street
+-- lamps: a far landmark to drive towards. Shwedagon has its own (NightHalo, above). Nothing touches the pagoda: the picture
+-- stands `back` studs behind it, seen from you, so the stupa is always in front; close by it is gone.
+local STUPA_GLOW = true -- false = none
+local STUPA_CLEAR = 0.72 -- how see-through
+local STUPA_NEAR, STUPA_FULL = 300, 700 -- studs: nothing up to the first, all of it from the second on
+local stupas: { any } = {
+	-- the stupa's foot (the notes "Kaba Aye 3D model" and "Sule and Botataung 1 to 1"), its height, and past its outer ring
+	{ foot = Vector3.new(34625.7, 77.3, 17793.1), tall = 102, back = 80 },
+	{ foot = Vector3.new(35993.2, 18.5, 45130.8), tall = 132, back = 160 },
+}
+function WorldFx.stupaGlow()
+	local cam = workspace.CurrentCamera
+	if not STUPA_GLOW or not cam then
+		return
+	end
+	for _, s in stupas do
+		local v = Vector3.new(s.foot.X - cam.CFrame.Position.X, 0, s.foot.Z - cam.CFrame.Position.Z)
+		local far = v.Magnitude
+		local on = lampsLit and far > STUPA_NEAR
+		if on and not s.gui then
+			local at = Instance.new("Attachment")
+			at.Name = "StupaGlow"
+			at.Parent = workspace.Terrain
+			local g = Instance.new("BillboardGui")
+			g.Name = "StupaGlow"
+			g.Size = UDim2.fromScale(s.tall * 2, s.tall * 2)
+			g.LightInfluence = 0
+			g.Brightness = 1
+			g.MaxDistance = 12000
+			g.AlwaysOnTop = false
+			g.Adornee = at
+			local img = Instance.new("ImageLabel")
+			img.BackgroundTransparency = 1
+			img.Size = UDim2.fromScale(1, 1)
+			img.Image = STREAK_IMAGE
+			img.ImageColor3 = Color3.fromRGB(255, 196, 110)
+			img.Parent = g
+			g.Parent = at
+			s.at, s.gui, s.img = at, g, img
+		end
+		if s.gui then
+			s.gui.Enabled = on
+			if on then
+				s.at.Position = s.foot + Vector3.new(0, s.tall / 2, 0) + v.Unit * s.back
+				s.img.ImageTransparency = 1 - (1 - STUPA_CLEAR) * math.clamp((far - STUPA_NEAR) / (STUPA_FULL - STUPA_NEAR), 0, 1)
+			end
+		end
+	end
+end
 do
 	local NEAR, FAR = 900, 3500 -- (28 Nov: 500 let the glow wash out the tiers from the platform edge)
 	local acc = 0
@@ -206,6 +257,7 @@ do
 			return
 		end
 		acc = 0
+		WorldFx.stupaGlow()
 		if next(nightHalo) == nil then
 			hideStreak()
 			if next(nightGold) == nil then

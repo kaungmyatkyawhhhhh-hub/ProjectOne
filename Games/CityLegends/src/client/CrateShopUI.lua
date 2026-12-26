@@ -28,6 +28,7 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local new, tween = UI.kit.new, UI.kit.tween
 local CrateShopUI = {}
 
+local ONE_GREEN = true -- (26 Dec, vault "Colour that guides the eye") one green button on the screen; false = one on every card
 local SKY = "Skyfreight"
 local SKY_PACKS = {} -- { count, item }: the ones on sale
 for _, p in ipairs(SkyfreightRules.Packs) do
@@ -42,6 +43,8 @@ local state = nil
 local busy = false
 local playing = nil -- the window an opening plays in
 local pictures = {} -- crate -> its picture on the card
+local picked = nil -- the crate whose button was pressed last
+local firsts = {} -- crate -> paints its first button again
 
 local function ask(what, a)
 	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
@@ -272,6 +275,19 @@ local function hero(f, crate, w, y, tall)
 	return pic
 end
 
+-- the crate with the green button: the one pressed last; before that the first one game cash can pay, never the Robux one
+local function greenCrate()
+	if picked == SKY or (picked and UI.getCash() >= ruleOf(picked).price) then
+		return picked
+	end
+	for _, crate in ipairs(crates()) do
+		if crate ~= SKY and UI.getCash() >= ruleOf(crate).price then
+			return crate
+		end
+	end
+	return nil
+end
+
 local function crateCard(body, crate, x, w, h, shine)
 	local v = win.v
 	local rule = ruleOf(crate)
@@ -338,13 +354,31 @@ local function crateCard(body, crate, x, w, h, shine)
 	end
 	sureLine(f, crate, v.p, sy, iw)
 
-	-- 1x, 3x, 10x: the first is the green one
+	-- 1x, 3x, 10x: on the picked crate the first is the green one, all the others are dark with a green price
 	local function button(i, of, count, small, onPress)
 		local bw = (iw - v.g * 0.6 * (of - 1)) / of
-		return K.button(f, v.p + (i - 1) * (bw + v.g * 0.6), by, bw, v.bh, v, "off", count .. "x", small, onPress)
+		return K.button(f, v.p + (i - 1) * (bw + v.g * 0.6), by, bw, v.bh, v, "off", count .. "x", small, function()
+			picked = crate
+			for _, paint in pairs(firsts) do
+				paint()
+			end
+			onPress()
+		end)
 	end
-	local function kind(i)
-		return if i == 1 then "gold" else "dark"
+	local function paint(buy, i, small)
+		local green = i == 1 and (not ONE_GREEN or crate == greenCrate())
+		buy.set(if green then "gold" else "dark", nil, small)
+		buy.small.TextColor3 = if green or not ONE_GREEN then K.WHITE else K.GREEN
+	end
+	local function ready(buy, i, small)
+		paint(buy, i, small)
+		if i == 1 then
+			firsts[crate] = function()
+				if buy.b.Parent then
+					paint(buy, i)
+				end
+			end
+		end
 	end
 	if crate == SKY then
 		for i, pack in ipairs(SKY_PACKS) do
@@ -353,7 +387,7 @@ local function crateCard(body, crate, x, w, h, shine)
 			end)
 			ShopItems.price(pack.item, function(price)
 				if price and buy.b.Parent then
-					buy.set(kind(i), nil, ShopItems.ROBUX .. " " .. K.comma(price))
+					ready(buy, i, ShopItems.ROBUX .. " " .. K.comma(price))
 				end
 			end)
 		end
@@ -365,7 +399,7 @@ local function crateCard(body, crate, x, w, h, shine)
 			open(crate, count)
 		end)
 		if cash >= rule.price * count then
-			buy.set(kind(i))
+			ready(buy, i)
 		end
 		if shine and i == 1 then
 			Pack.shine(buy.b)
@@ -381,11 +415,11 @@ build = function()
 	win.foot(true)
 	local list = crates()
 	local w = (win.W - v.g * (#list - 1)) / #list
-	pictures = {}
-	-- (the light runs over one button: the best crate the player can pay)
-	local best = nil
+	pictures, firsts = {}, {}
+	-- (the light runs over one button: the green one; with the switch off the best crate the player can pay)
+	local best = greenCrate()
 	for _, crate in ipairs(list) do
-		if crate ~= SKY and UI.getCash() >= ruleOf(crate).price then
+		if not ONE_GREEN and crate ~= SKY and UI.getCash() >= ruleOf(crate).price then
 			best = crate
 		end
 	end
@@ -435,6 +469,7 @@ function CrateShopUI.open(under, still)
 		return -- (closed while the server answered)
 	end
 	state = r
+	picked = nil
 	win = K.window({
 		name = "ImportCrates",
 		title = S.get("crate.title"),

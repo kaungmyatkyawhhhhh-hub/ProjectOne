@@ -1,7 +1,7 @@
 --[[
 	LivingCrows (26 Dec 2026), item "crows" of LivingMap: house crows, Yangon's own bird, that lift off in front of your car.
-	One flock in the world at a time. By day it sits on the kerb, at night on a wire by a lit lamp (no wire there: on the
-	kerb in the lamp's light). Your fast car comes, it pops or crashes close by, or you run at them: they go up one after
+	One flock in the world at a time. By day it sits on a wire or on the kerb; after dark on the kerb in a lamp's light (up
+	on a wire a crow can hardly be seen against the night sky). Your fast car comes, it pops or crashes close by, or you run at them: they go up one after
 	another, away from the road, circle once and fly off; from a wire they mostly come back to it. Real ones sleep in groups
 	by bright, busy streets.
 	Where they fly is looked for when they sit down (nothing solid in the way), never at the take-off: no place found = no
@@ -18,18 +18,19 @@ local SEEN = 70 -- never put down nearer than this
 local FAR, GONE, BEHIND = 330, 270, 90 -- taken away past this (sitting, flying), and this far behind the camera
 local REST, REST_DUSK = 40, 25 -- s between two flocks; they gather at dusk
 local CAR_SPEED, CAR_TIME, CAR_SIDE = 32, 1.3, 28 -- studs/s, s before it is there, studs beside its line
-local LOUD, FEET = 90, 14 -- studs
+local LOUD, STEPS = 90, 14 -- studs: a pop or a crash, running feet
+local ON_WIRE = 0.6 -- so often by day
 local OUT, UP = 42, 26 -- studs: the way out and up
 local ROUND, FLY = 10, 32 -- studs: the circle; studs/s
 local BEAT = 4 -- wing beats a second
 local ON_KERB = 0.02
 -- the meshes (tools/living/make_birds.py), studs from the middle of each part's box
-local SHOULDER, JOINT = CFrame.new(0, 0.1145, -0.223), 0.081 -- between the shoulders; each joint so far to its side
+local SHOULDER, JOINT = CFrame.new(0, 0.1103, -0.223), 0.082 -- between the shoulders; each joint so far to its side
 local WING = CFrame.new(0.516, 0, 0.0765) -- a wing's middle from its joint
-local FEET = Vector3.new(0, 0.218, -0.038) -- the body over its feet when it sits
+local FEET = Vector3.new(0, 0.218, 0.03) -- the body over its feet when it sits
 local SIT = CFrame.Angles(math.rad(30), 0, 0) -- beak up
 -- folded: the wing lies back along the body, shorter and narrower
-local FOLD = Vector3.new(0.68, 1, 0.44)
+local FOLD = Vector3.new(0.68, 1, 0.42)
 
 type Bird = {
 	body: any, right: any, left: any, seat: Vector3, face: number, state: string, -- "gone", "sit", "wait", "out", "circle", "land", "leave"
@@ -41,10 +42,10 @@ local flock: any = nil
 local nextAt, hopAt, callAt, calls, flights, odd = 0, 0, 0, 0, 0, false
 local rng = Random.new()
 local function folded(side: number): CFrame
-	local x = Vector3.new(-0.11 * side, 0.13, 1).Unit
-	local z = Vector3.new(-side * math.cos(math.rad(68)), math.sin(math.rad(68)), 0)
+	local x = Vector3.new(-0.115 * side, 0.125, 1).Unit
+	local z = Vector3.new(-side * math.cos(math.rad(70)), math.sin(math.rad(70)), 0)
 	z = (z - x * z:Dot(x)).Unit
-	return SHOULDER * CFrame.fromMatrix(Vector3.new(0.117 * side, -0.048, -0.03), x, z:Cross(x), z) * CFrame.new(WING.X * FOLD.X, 0, WING.Z * FOLD.Z)
+	return SHOULDER * CFrame.fromMatrix(Vector3.new(0.1245 * side, -0.06, -0.03), x, z:Cross(x), z) * CFrame.new(WING.X * FOLD.X, 0, WING.Z * FOLD.Z)
 end
 local FOLD_R, FOLD_L = folded(1), folded(-1)
 local open, shut = Vector3.one, Vector3.one -- a wing's sizes
@@ -127,7 +128,7 @@ local function look(L: any)
 	local lamp = list[rng:NextInteger(1, #list)]
 	local night = L.hour < 5.8 or L.hour > 18.2
 	L.want(lamp.at)
-	flock = { lamp = lamp, wire = night, by = L.now + 6, wireBy = L.now + 1.5, n = if L.low then BIRDS_LOW elseif dusk(L.hour) then BIRDS else rng:NextInteger(5, BIRDS), way = 0, dir = L.dir }
+	flock = { lamp = lamp, wire = not night and rng:NextNumber() < ON_WIRE, by = L.now + 6, wireBy = L.now + 1.5, n = if L.low then BIRDS_LOW elseif dusk(L.hour) then BIRDS else rng:NextInteger(5, BIRDS), way = 0, dir = L.dir }
 	state = "looking"
 end
 
@@ -271,7 +272,7 @@ local function takeOff(L: any)
 		b.state, b.t = "wait", -rng:NextNumber(0.05, 0.3) - (i - 1) * 0.07
 		b.from = b.pos
 		b.to = f.out.top + Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(-3, 3), rng:NextNumber(-3, 3))
-		-- (from a wire they drop into the lamp's light first)
+		-- (from a wire they drop first)
 		b.by = b.from + (if steep then Vector3.new(0, 17, 0) else f.out.ahead * 15 + Vector3.new(0, if f.curve then -2.5 else 7, 0))
 		b.long = (b.to - b.from).Magnitude / FLY * rng:NextNumber(0.95, 1.2)
 		b.high = rng:NextNumber(-1.5, 1.5)
@@ -287,7 +288,7 @@ local function scared(L: any): boolean
 	if L.now - L.loudAt < 0.3 and (at - L.pos).Magnitude < LOUD then
 		return true
 	end
-	if L.running and (at - L.pos).Magnitude < FEET then
+	if L.running and (at - L.pos).Magnitude < STEPS then
 		return true
 	end
 	local function comes(pos: Vector3, dir: Vector3, speed: number): boolean

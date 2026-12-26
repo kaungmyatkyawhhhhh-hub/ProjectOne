@@ -22,8 +22,11 @@ local UI = require(script.Parent:WaitForChild("UI"))
 
 local NightMarketUI = {}
 
+local ONE_GREEN = true -- (26 Dec, vault "Colour that guides the eye") one green button on the screen; false = every BUY is green
+
 local win = nil
 local state = nil
+local picked = nil -- the slot whose BUY was pressed last
 local onBought = nil
 local leave = nil
 local buttons = {} -- slot -> its button
@@ -75,6 +78,23 @@ local function partWhy(id)
 	return "", false
 end
 
+-- the slot with the green button: the one pressed last, before that the first one he can pay
+local function greenSlot()
+	local function can(slot)
+		local offer = state.offers[slot]
+		return offer ~= nil and not offer.why and offer.left > 0 and UI.getCash() >= offer.price
+	end
+	if picked and can(picked) then
+		return picked
+	end
+	for _, slot in ipairs({ "car", "plate", "wheels", "part" }) do -- (as they stand on the screen)
+		if can(slot) then
+			return slot
+		end
+	end
+	return nil
+end
+
 -- what the button says now
 local function paint(slot)
 	local btn, offer = buttons[slot], state.offers[slot]
@@ -93,6 +113,8 @@ local function paint(slot)
 		local kind = "gold"
 		if UI.getCash() < offer.price then
 			kind = "off"
+		elseif ONE_GREEN and slot ~= greenSlot() then
+			kind = "dark"
 		end
 		btn.set(kind, S.get("common.buy"), S.get("nm.left", offer.left))
 	end
@@ -164,6 +186,14 @@ local function press(slot)
 			win.say(S.get("nm.noCashMore", K.money(short)), K.RED)
 		end
 		return
+	end
+	if picked ~= slot then
+		picked = slot
+		for other in pairs(buttons) do
+			if other ~= slot then
+				paint(other)
+			end
+		end
 	end
 	local now = os.clock()
 	if not btn.sure or now - btn.sure > 4 then
@@ -367,6 +397,11 @@ local function listen()
 				end
 			end
 		end
+		for slot, btn in pairs(buttons) do -- (sold out under the green button: the next one gets it)
+			if not busy and not btn.sure then
+				paint(slot)
+			end
+		end
 	end)
 end
 
@@ -394,7 +429,7 @@ function NightMarketUI.open(under, still, bought, gone)
 	if still and not still() then
 		return true -- (closed while the server answered)
 	end
-	state, onBought, leave, busy = r, bought, gone, false
+	state, onBought, leave, busy, picked = r, bought, gone, false, nil
 	listen()
 	win = K.window({
 		name = "NightMarket",

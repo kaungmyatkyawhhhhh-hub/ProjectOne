@@ -8,6 +8,8 @@
 	    Launch Edition, else the dearest pass he doesn't own, else the Starter Pack. What he owns goes to the end.
 	  * What is for sale, prices, owned or not: ShopItems. A thing without an id has no card, a part without cards no tab.
 	  * Every "% less", "% more" and BEST VALUE is worked out from the prices Roblox gives this player. No clocks, no "was".
+	  * One green price (26 Dec, vault "Colour that guides the eye"): the gold card's, then the card pressed last; the others are
+	    dark with a green number. A bought Starter Pack whose car isn't picked yet goes first.
 	  * The whole card is the button. The small gift button buys the pass for somebody else (GiftUI).
 	  * The import crates (cash) keep their own screen, CrateShopUI: the last tab.
 ]]
@@ -28,6 +30,7 @@ local CrateShopUI = require(script.Parent:WaitForChild("CrateShopUI"))
 local CrateOpening = require(script.Parent:WaitForChild("CrateOpening"))
 
 local MenuShop = {}
+local ONE_GREEN = true -- false = every price is green
 local player = Players.LocalPlayer
 local PHONE = Pack.phone
 
@@ -67,6 +70,7 @@ function MenuShop.open(M: any, tab: string?)
 	local win = M.window("SHOP")
 	local page, frame = win.page, win.frame
 	local new = Pack.new
+	local green: any = nil -- the item with the green price
 	local conns: { RBXScriptConnection } = {}
 	local paints: { () -> () } = {} -- (run again when a price comes in or something is bought)
 	local function repaint()
@@ -87,6 +91,10 @@ function MenuShop.open(M: any, tab: string?)
 
 	local function buy(item: any)
 		local st = Items.state(item)
+		if st ~= "OWNED" then
+			green = item
+			repaint()
+		end
 		if st == "PICK YOUR CAR" then
 			M.openClaim()
 		elseif st == "OWNED" then
@@ -128,14 +136,19 @@ function MenuShop.open(M: any, tab: string?)
 		local giftW = if gift then q(76, 46) else 0
 		local tag = Pack.piece("go", nil, { Name = "Price", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w - (if gift then giftW + q(10, 7) else 0), h), ZIndex = 4, Parent = parent })
 		local word = Pack.text("...", size, 0, { Name = "Word", ZIndex = 5, Parent = tag })
-		local shown, failed = "", false
+		local shown, look, failed = "", "go", false
 		local function paint()
 			local st = Items.state(item)
 			local price = Items.known(item)
 			local words = st or (if price then Items.ROBUX .. " " .. M.comma(price) elseif failed then "UNAVAILABLE" else "...")
+			local now = if (st and st ~= "PICK YOUR CAR") or words == "UNAVAILABLE" then "off" elseif ONE_GREEN and item ~= green then "dark" else "go"
+			if now ~= look then
+				look = now
+				Pack.paint(tag, now)
+				word.TextColor3 = if now == "dark" then Pack.MONEY else Pack.WHITE
+			end
 			if words ~= shown then
 				shown = words
-				Pack.paint(tag, if (st and st ~= "PICK YOUR CAR") or words == "UNAVAILABLE" then "off" else "go")
 				word.Text = words
 				word.TextSize = Pack.textSize(if #words > 9 then size * 0.66 else size)
 			end
@@ -305,6 +318,7 @@ function MenuShop.open(M: any, tab: string?)
 		end
 	end
 	local starter: any, boost: any = Items.offered("starter"), Items.offered("boost")
+	green = if starter and Items.state(starter) == "PICK YOUR CAR" then starter else hero
 	-- (a Starter Pack he has leaves its place to the 2x hour: every card on the first page can be bought)
 	local swap = starter and boost and Items.state(starter) == "OWNED"
 	for _, key in { "cash2x", "doublepay", "vip", if swap then "boost" else "starter" } do

@@ -5,6 +5,7 @@ move from the panel's paint mesh (KGR) into the same KGG. At night client/WorldF
 attribute Glow), by day the cells are dark glass and a dim shop.
 
     YANGON_SCALE=1to1 python tools/yangon/city/kit_night.py          pictures + meshes -> imports/sync/night26/
+    the same with `pictures` behind it                                only the pictures
 Studio: tools/yangon/KitNightApply.luau.
 """
 import glob
@@ -30,6 +31,10 @@ SWAP = {(118, 222, 94): (62, 124, 78), (83, 158, 255): (58, 120, 205)}  # kit_to
 FILE_MESHES = 90
 NW, N, C = 1024, 512, 64  # the picture: left half 8 x 8 cells (shops take 2 x 2), right half 16 shop signs of 4 x 1 cells
 LIT = 0.27      # share of the windows with light
+# (26 Dec, vault "Colour that guides the eye": flats shone 2.4 times as strong as shops, so the eye went to the flats) the glow of
+# the rooms and of the shops, times this. 1 and 1 = the picture before, kit_night_glow.png (rbxassetid://82659348575109)
+ROOMS_GLOW, SHOPS_GLOW = 0.5, 1.8
+GLOW_FILE = "kit_night_glow3.png"
 DARK = [(k, 0) for k in range(8)]
 ROOMS = [(k, r) for r in (1, 2) for k in range(8)]           # 10 warm, 6 cold white
 SHOPS = [(0, 4), (2, 4), (4, 4), (6, 4), (0, 6), (2, 6)]     # 2 x 2 cells: a lit shop seen from the street
@@ -258,7 +263,7 @@ def pictures():
             x0 = int(s * rng.uniform(0.1, 0.6))
             g_[int(s * 0.35):, x0:x0 + int(s * 0.25)] *= 0.45
         col[a, b] = im
-        glow[a, b] = np.clip(g_, 0, 1)
+        glow[a, b] = np.clip(g_, 0, 1) * ROOMS_GLOW
     # shops: the back wall with shelves, goods in many colours, a counter, a bright ceiling edge
     for i, c in enumerate(SHOPS + [OFF]):
         a, b, s = cell(c, 2)
@@ -294,7 +299,7 @@ def pictures():
         if off:
             im, g_ = im * 0.55, g_ * 0.0
         col[a, b] = im * (0.72 if not off else 1)
-        glow[a, b] = g_
+        glow[a, b] = np.clip(g_ * SHOPS_GLOW, 0, 1)
         rough[a, b] = 0.5 if not off else 0.2
     # the shop's side walls (seen from an angle they are all you see): shelves there too, darker towards the street
     a, b, s = cell(PLAIN)
@@ -344,14 +349,14 @@ def pictures():
         m[6 * C:, 6 * C:8 * C] = m[6 * C:, 4 * C:6 * C]
         m[3 * C:4 * C, 7 * C:8 * C] = m[3 * C:4 * C, 4 * C:5 * C]
     Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "kit_night_color.png"))
-    Image.fromarray(np.clip(glow * 255, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "kit_night_glow.png"))
+    Image.fromarray(np.clip(glow * 255, 0, 255).astype(np.uint8)).save(os.path.join(OUT, GLOW_FILE))
     Image.fromarray(np.clip(rough * 255, 0, 255).astype(np.uint8)).resize((512, 256), Image.BOX).save(os.path.join(OUT, "kit_night_rough.png"))
     Image.fromarray(np.zeros((8, 8), np.uint8)).save(os.path.join(OUT, "kit_night_metal.png"))
     # what it will look like at night (strength 10): a preview for the eye
     e = lin(col) * glow[..., None] * 10 + lin(col) * 0.12
     prev = np.where(e <= 0.0031308, e * 12.92, 1.055 * np.clip(e, 0, 1) ** (1 / 2.4) - 0.055)
     both = np.concatenate([np.clip(col, 0, 255), np.clip(prev * 255, 0, 255)], 0).astype(np.uint8)
-    Image.fromarray(both).save(os.path.join(OUT, "preview.png"))
+    Image.fromarray(both).save(os.path.join(OUT, "preview3.png"))
 
 
 def old_meshes():
