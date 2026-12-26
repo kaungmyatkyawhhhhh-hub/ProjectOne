@@ -2,7 +2,8 @@
 	CashTruck (server, 26 Dec 2026): a van with cash drives down Kabar Aye Pagoda Road every few minutes (numbers:
 	shared/RobData.Truck, way: shared/TruckPath, looks: client/TruckClient). Nobody sits in it to fight: the danger is the
 	road at speed, the stars and the bag you carry.
-	  * shoot at it from your car (server/Guns). Its back doors break: every couple of seconds a bag falls on the road
+	  * shoot at it from your car (server/Guns). The lock on its back doors jumps left, right, middle: a shot from the lane
+	behind it counts three times (TruckPath.lined). Then the doors break: every couple of seconds a bag falls on the road
 	  * each player who hit it has his own bags: two robbers take nothing from each other
 	  * drive over a bag = it is in your loot. Bags lie there for half a minute
 	Remote: TruckPush { kind = "open" | "bag" | "got" }.
@@ -54,9 +55,15 @@ local function passed(a: Vector3, b: Vector3, p: Vector3): number
 	return flat(a:Lerp(b, k), p)
 end
 
-local function hit(player: Player, power: number): (number, number)
+local function hit(player: Player, power: number): (number, number, boolean)
 	if openAt then
-		return 0, T.Shots
+		return 0, T.Shots, false
+	end
+	-- (a quarter of a second ago counts too: his shot takes that long to get here)
+	local car = Rob.rootOf(player)
+	local good = car ~= nil and (TruckPath.lined(now(), car.Position) or TruckPath.lined(now() - 0.25, car.Position))
+	if good then
+		power *= T.SpotPower
 	end
 	local t = os.clock()
 	if t - lastHit > T.Mend then
@@ -77,7 +84,7 @@ local function hit(player: Player, power: number): (number, number)
 			push:FireClient(p, { kind = "open" })
 		end
 	end
-	return math.max(0, strength), T.Shots
+	return math.max(0, strength), T.Shots, good
 end
 
 local function drop(pos: Vector3, dir: Vector3)

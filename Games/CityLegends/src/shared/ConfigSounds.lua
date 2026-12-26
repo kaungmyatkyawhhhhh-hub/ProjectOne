@@ -45,6 +45,15 @@ return function(Config)
 		GunLight = "rbxassetid://91142260935158",
 		GunHeavy = "rbxassetid://111613799932286",
 		GunReload = "rbxassetid://102274440332535",
+		-- (26 Dec) the robberies' hand games, code-made (tools/guns/sounds/hand_sounds.py)
+		HandSnap = "rbxassetid://117049731563556",
+		HandTick = "rbxassetid://128216837344411",
+		HandClunk = "rbxassetid://113701506707392",
+		HandThud = "rbxassetid://134511625896751",
+		HandCut = "rbxassetid://108754652957310",
+		HandCrack = "rbxassetid://133207606771535",
+		HandPop = "rbxassetid://80356405597160",
+		HandBeep = "rbxassetid://115420114148280",
 		-- (2026-11-26) the UI sound family "night drive" (code-made: tools/ui_sounds/cl_ui.py; vault
 		-- City Legends/2026-11-26 UI pass - sounds, HUD buttons, guide pill.md). Before: one built-in tick for everything
 		UIClick = { "rbxassetid://86747139108751", "rbxassetid://125513135454735", "rbxassetid://126667847847217" },

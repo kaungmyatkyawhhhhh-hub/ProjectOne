@@ -276,13 +276,13 @@ local function shoot(player: Player, dirAsked: any)
 		end
 	end
 	if best then
-		local left, max
+		local left, max, good
 		if typeof(best) == "Instance" then
 			left, max = hitPlayer(player, best :: any)
 		else
-			left, max = (best :: Target).hit(player, gun.power)
+			left, max, good = (best :: Target).hit(player, gun.power)
 		end
-		push:FireClient(player, { kind = "hit", at = to, left = left, max = max, who = typeof(best) == "Instance" })
+		push:FireClient(player, { kind = "hit", at = to, left = left, max = max, good = good, who = typeof(best) == "Instance" })
 	end
 end
 

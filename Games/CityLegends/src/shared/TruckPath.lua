@@ -59,6 +59,31 @@ function TruckPath.at(w: Way, s: number): (Vector3, Vector3)
 	return a:Lerp(b, (s - w.at[lo]) / math.max(0.01, w.at[lo + 1] - w.at[lo])), (b - a).Unit
 end
 
+-- its back doors' lock: -1 = left, 0 = middle, 1 = right
+function TruckPath.spot(t: number): number
+	local start = (workspace:GetAttribute("TruckStart") :: number?) or t
+	return T.Spots[math.floor(math.max(0, t - start) / T.SpotTime) % #T.Spots + 1]
+end
+-- where the lane of that lock is, `back` studs behind the truck (along the road, so it bends with it), and its way
+function TruckPath.lane(t: number, back: number): (Vector3?, Vector3)
+	local start, route = workspace:GetAttribute("TruckStart"), workspace:GetAttribute("TruckRoute")
+	local w = if type(route) == "number" then TruckPath.way(route) else nil
+	if not w or type(start) ~= "number" then
+		return nil, Vector3.zAxis
+	end
+	local pos, dir = TruckPath.at(w, (t - start) * T.Sps - back)
+	return pos + dir:Cross(Vector3.yAxis).Unit * TruckPath.spot(t) * T.SpotOff, dir
+end
+-- is this car in that lane
+function TruckPath.lined(t: number, car: Vector3): boolean
+	local pos, dir = TruckPath.now(t)
+	if not pos then
+		return false
+	end
+	local lane, way = TruckPath.lane(t, (pos - car):Dot(dir))
+	return lane ~= nil and math.abs((car - lane):Dot(way:Cross(Vector3.yAxis).Unit)) <= T.SpotHalf
+end
+
 -- now: the server's clock. nil = no truck on the road. The speed: 0 while it still waits
 function TruckPath.now(t: number): (Vector3?, Vector3, number, number)
 	local start, route = workspace:GetAttribute("TruckStart"), workspace:GetAttribute("TruckRoute")

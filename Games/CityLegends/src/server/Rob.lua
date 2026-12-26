@@ -59,13 +59,14 @@ end
 ---------------------------------------------------------------------
 -- The lock
 ---------------------------------------------------------------------
--- kind = a row of HandData.Kinds, at = where it is, dir = the way its face looks (nil: toward him). good(k) = the k-th note or
+-- kind = a row of HandData.Kinds, at = where it is, look = what his camera shows (nil: at), dir = the way its face looks (nil: toward him). good(k) = the k-th note or
 -- handful is his (false: stop, e.g. the bag is full), miss() = a noise, done(n) = finished, letgo(n) = walked away or stopped;
 -- n = how many he has. narrow = 1 or smaller: harder. hands = handfuls on the cart
 type Lock = {
 	kind: string,
 	at: Vector3,
 	dir: Vector3?,
+	look: Vector3?,
 	narrow: number?,
 	hands: number?,
 	good: ((number) -> boolean?)?,
@@ -89,7 +90,7 @@ local function setStep(player: Player, l: Lock, k: number, wait: number)
 	l.alive = l.t0
 	l.p = H.new(l.kind, rng, k, l.narrow, l.hands)
 	local row = H.Kinds[l.kind]
-	push:FireClient(player, { kind = "lock", what = l.kind, game = row.game, k = k, n = row.steps, t0 = l.t0, p = l.p, at = l.at, dir = l.dir })
+	push:FireClient(player, { kind = "lock", what = l.kind, game = row.game, k = k, n = row.steps, t0 = l.t0, p = l.p, at = l.at, dir = l.dir, look = l.look })
 end
 
 local function closeLock(player: Player, l: Lock, letgo: boolean)

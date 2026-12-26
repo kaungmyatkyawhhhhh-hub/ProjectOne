@@ -972,9 +972,13 @@ function Bank.init(ctx: any, Police: any)
 			if os.clock() < vault.lockedUntil or vault.cracking or not Police.mayRob(who) then
 				return
 			end
+			local at = (prompt.Parent :: BasePart).Position
+			local disc = vault.door and vault.door.PrimaryPart
 			vault.cracking = Rob.openLock(who, {
 				kind = "vault",
-				at = (prompt.Parent :: BasePart).Position,
+				at = at,
+				look = disc and disc.Position,
+				dir = disc and (Vector3.new(at.X - disc.Position.X, 0, at.Z - disc.Position.Z)).Unit,
 				miss = function()
 					miss(who)
 				end,
