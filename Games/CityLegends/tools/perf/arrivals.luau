@@ -3,7 +3,10 @@
 	Play, test store: first the server call of what_if.luau (it makes ReplicatedStorage._WhatIfMove), then this file with execute_luau,
 	Client. O on top changes it: O = { phone = true, sec = 36, cut = 18, from = 0, hour = 22, ms = 40 }
 	First looks whether the PC can measure at all: standing still a frame must be about 17 to 20 ms, or Studio is too full (27 Dec: 30 GB).
-	36 s = 4,600 studs: past the rewards hall. Compare only the first drive of fresh Plays. ]]
+	36 s = 4,600 studs: past the rewards hall. Compare only the first drive of fresh Plays.
+	Most a group could ever give back (27 Dec): take it out in the Play before the client call, on the Server:
+	workspace.Yangon1to1.Roads.Collide.Parent = game.ServerStorage (or Buildings.Shell). Only the camera flies, so nothing falls.
+	No shorter freezes without it = joining or thinning that group is wasted work. ]]
 O = O or {}
 local SEC, CUT, SLOW = O.sec or 36, O.cut or 18, O.ms or 40
 local START, DIR = Vector3.new(34731, 56, 26566), Vector3.new(0.121, 0, -0.993)
