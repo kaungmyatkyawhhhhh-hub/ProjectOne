@@ -1,0 +1,19 @@
+# Layered shots and hits (started 27 Dec 2026, NOT in the game)
+Owner's upgrade list, points 1 and 2 (passed on by the GYM ARC session): shot = snap + body + sub thump, hit = impact + texture + spray + one signature sound; random pitch 0.92 to 1.08 for hits, steps and pickups; a limit on sounds at once.
+
+**Audit of today's list (`Art.Sounds`, read from the code):** 34 sounds, all real recordings; the 12 most heard have 2 to 4 versions. Missing: every shot and hit is ONE sound, shots vary 0.94 to 1.06, hits 0.9 to 1.1, and nothing limits the total (only 0.05 s between two of the same name).
+
+**First unit: Llanero** (cowboy with a slingshot; everybody has him). Candidates, all "Pro Sound Effects", found with `find.py` (Roblox's public store search, works without Studio). Titles only: not measured, not heard.
+| Layer | Recording | Ids |
+|---|---|---|
+| Shot: snap | Slingshot Firing Snap (two of them already in the game) | 9119215650, 9119215940, 9119215958, 9119215954 |
+| Shot: body | Web Release, snappy, whips | 9120627524 |
+| Shot: sub | Body Slam, low end thump / Bass Drum | 9113535176, 9113535217, 9113343286 |
+| Hit: impact | Rock Hit Dirt, deep thunk with debris | 9118598279, 9118598469, 9118598729 |
+| Hit: texture | Rock Cracks, debris | 9125869504, 9125869495, 9125869138, 9125869107 |
+| Hit: spray | Pebbles Movement / Dirt Spray, gravel scatter | 9117268548, 9117268552, 9117267146, 9114116781 |
+| Hit: signature | Ricochet Metal | 9118168612, 9118168610, 9118168943, 9118168962 |
+
+**Code:** `Layers.luau`, checked by `layers_check.luau` (6 pass, offline). With 40 units at once about half the shots stay silent: by design, but listen whether it still feels alive.
+
+**Next, needs Studio (our Match place, only when no other session uses it):** 1 measure each clip (`GetWaveformAsync`: silence, peak, where to cut) · 2 put cuts and levels into `Art.Sounds`, call `Layers.play` in World where `def.Say` and `def.Hit` play · 3 record loudness old and new in Play · 4 fresh blind judge on measurements · 5 the owner listens, old and new · 6 only then the other seven units. No publishing without the owner's yes.
