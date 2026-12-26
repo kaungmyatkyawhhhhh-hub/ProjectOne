@@ -9,7 +9,7 @@
 	Roblox: fan_trunk 84508890202919, colour 77624747123290, normal 140606165986134; shrub_flowers: see FLOWERS below
 ]]
 local F = { old = {}, new = {} }
-F.TRUNK, F.FLOWERS = 84508890202919, 0
+F.TRUNK, F.FLOWERS = 84508890202919, 139903571699481
 F.COLOR, F.NORMAL, F.ROUGH = "rbxassetid://77624747123290", "rbxassetid://140606165986134", "rbxassetid://129339459957618"
 -- fan_trunk.json: middle of each mesh over its foot, measured at palm scale 0.409 and shrub scale 1
 F.TRUNK_MID, F.TRUNK_SIZE = Vector3.new(0.024, 7.09, 0.018), Vector3.new(2.88, 14.18, 2.68)

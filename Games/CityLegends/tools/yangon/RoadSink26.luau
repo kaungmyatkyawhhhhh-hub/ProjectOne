@@ -6,7 +6,8 @@ boxes, so wheels dropped into a slot of up to 7 studs along the edges (208,041 s
 	Q.stretch()          makes those boxes longer (no new parts); Q.undo[box] = { Size, CFrame }
 	then RoadPoke26 clean on the roads, and Q.start() again.
 Tried and dropped: raising the ground to just under the asphalt. Narrow strips jump with their neighbours (40,000 squares ended over the
-road); good only for wide places (Q.raise). ]]
+road). Where no box stands near (streets with pits), 2,882 flat boxes went in by hand: neighbouring squares of Q.col on one slope joined into
+rectangles, 1 stud thick, top on the road -> Roads.CollideFix_Pits26Dec (RCol, RoadBox R). ]]
 local AS, T = game:GetService("AssetService"), workspace.Terrain
 local Q = { col = {}, fin = true, n = 0, err = 0, low = 0, hist = {}, need = {}, left = {}, undo = {} }
 local last = os.clock()
