@@ -20,10 +20,30 @@ Owner: "some roads have holes, lines, glitched textures and bugs", "And most of 
 | 7 | `road_drape.py <work>` | lays lines and lane wear on the new surface, packs the files |
 | 8 | `RoadSwap26.luau` | puts them in the place, then takes the old ones out |
 
+Second round, same day (order: 2, 3, 4, 5, 6, then these, then 7):
+
+| Script | What it does |
+|---|---|
+| `tools/yangon/RoadHoles26.luau` + `hole_fill.py` | lists every driving box with no drawn road over it, then draws that road. 57,652 → 832 sq studs of holes |
+| `one_surface.py` | patches of concrete inside asphalt streets (and the other way) get the street's own surface |
+| `edge_smooth.py` | saw-tooth edges off, strips under 14 studs closed |
+| `roundabout_fix.py` | the roundabout at 35288, 38108: island, kerb and a missing piece of ring road drawn again |
+| `glb_changed.py` | packs only the pieces that changed |
+| `tools/yangon/RoadPoke26.luau` | grass and earth sticking up through roads and pavements: cut |
+| `tools/yangon/RoadSink26.luau` | **road you can see but fall through**, see below |
+| `tools/yangon/RoadTrees26.luau` | trees through or on a road |
+| `tools/yangon/ShopGround26.luau` | concrete ground in front of shops instead of lawn (3,003,282 squares of 4 studs marked, 2,606,590 changed). No parts, no triangles |
+
+## Road you can see but fall through
+The drawn road reached 1 to 6 studs further than its invisible driving boxes. Wheels dropped into a slot along the edges, and some streets had a real pit (up to 9 studs) under perfect-looking asphalt. 208,041 squares of 4 studs, 2.8% of all road. Now 66,312 driving boxes reach a little further (no new parts) and 2,881 small boxes close the pits (`Roads.CollideFix_Pits26Dec`). Left: 4,783 squares, nearly all a dip of about 1 stud.
+
+## Trees and pavements through overhead roads
+Owner: "in some overhead roads, there is trees or pavements poking out". Every one of the 330,809 trees tested against every road: 1,069 went through a road, 16 stood on one, 121 more only as far-away trees. All taken out, near and far. Pavement or kerb inside a raised road: 17 sample points on the whole map after the rebuild. 14 paths of People's Park ran through park roads: out.
+
 New concrete picture for bridges, kerbs and pavements: `tools/yangon/city/bridge_concrete.py` (the old one had dark blotches that read as camouflage on a big wall).
 
 Checks, each written apart from the builder: `road_gap_check.py` (open edges inside a road), `road_level_check.py` (does the road you see lie where cars drive), `visfix_check.py` (are the old plates covered), `road_cover_check.py` (is every bit of old road still there, and no road where none was), `road_files_check.py` (reads the finished files: lines and wear on the road, faces up, Roblox limits).
-Undo: `meshes_before_26dec.txt` lists every old mesh with place, size and id. Collisions (`Roads.Collide`) were not touched.
+Undo: `meshes_before_26dec.txt` lists every old mesh with place, size and id. Collisions (`Roads.Collide`): only made longer at the edges (`RoadSink26.luau`), version 2941 has the old ones.
 
 ## The night sky (same day)
 Roblox darkens a sky picture at night and dyes it purple between 18:40 and 21:30 on the sun clock. Painted in the colours it should have, it came out pure black. Now: the picture is painted far too bright (horizon 255, 244, 222), measured with a ladder of greys, and the sun clock hurries over the purple hours at 20.3 to 20.9 (`DayCycle.lua`). Script: `tools/yangon/city/yangon_night_sky.py`.
@@ -39,3 +59,9 @@ Roblox darkens a sky picture at night and dyes it purple between 18:40 and 21:30
 - **Measure at phone level.** Studio runs at graphics level 21, a cheap phone at 3 to 8. At 21 Roblox draws the ground of the whole map (2,440 draw calls), at 1 to 12 none of it.
 - **Hiding parts to measure them is wrong:** it breaks batches and adds draw calls. Take the group out on the client.
 - **Heavy runs on the PC while Studio has the map open can freeze Studio** (26 Dec, 2 minutes, then the place was closed). Run them with Studio closed or with 5 processes at most.
+- **Look under the road too.** Every picture was right and cars still fell through. The check that found it asks for each drawn point: what is solid under this?
+- **A cut in the ground is a new hole.** My cuts against grass on the road left 3 to 7 studs of nothing where no driving box was. After every cut: run `RoadSink26`.
+- **Raising the ground in narrow strips doesn't work** (squares of 4 studs jump with their neighbours). Make the driving box reach further.
+- **Dry-run a rule on the whole map before it changes anything:** the first `one_surface` rule would have turned 1,268 real concrete side streets into asphalt.
+- **Ground materials:** Concrete, Asphalt and Pavement are drawn as jagged blocks; Mud, Grass, Ground and Sand are smooth. The shop ground is Mud wearing our own concrete picture (`YgnForecourt`), and grip, dust and footsteps were set to concrete.
+- **Take pictures late:** big meshes and ground load for 6 to 10 seconds; earlier pictures show faults that aren't there.
