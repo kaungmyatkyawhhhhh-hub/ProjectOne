@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | legends td | a phone player who tapped a card got neither PLACE nor CANCEL, and I had only ever tested placing with a mouse; play one whole turn by touch before every publish, and set a button from the state, not once in an event | order of touch events
 - 26 Dec | legends td | asked for another texture, I also flattened the colours, glow and rim the owner liked | change only the layer that was named; put the old one beside the new one in the first picture
 - 26 Dec | legends td | the first win landed exactly on a level, so the full bar jumped to empty | tune XP so a win ends on a part-filled bar, and look at the end picture, not only the numbers
 - 26 Dec | october-body | smoothed the old arms until they were balloons and told myself 'big and simple'; two blind viewers saw it, I had not -> put the reference beside each part, not only beside the whole body | looked at my own picture without the original next to it
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | two modules asked for each other at load and the whole screen went dead; a script now looks for circles before every install -> check check_circles.py | module circle
 - 24 Dec | gui-modern | measured every word in every frame and a window froze for 10 seconds; measure once, in a queue, only on the open screen | slow work every frame
 - 24 Dec | gui-modern | set a word to size 20.5, Roblox kept 20, my code took that for somebody else's change and shrank it again; read a value back before you trust it | engine rounds in silence
-- 24 Dec | gui-modern | called every window done while the pack windows, HOME and the lifting buttons, opened another way, still had the old look; list every screen the game holds, not the ones in the menu | checked the list I made, not the game
