@@ -757,7 +757,7 @@ function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) ->
 	vault.prompt = prompt
 
 	-- cash carts inside the vault
-	for k, x in { -30, -10, 10, 30 } do
+	for k, x in { -30, -4, 11, 30 } do -- (the second not at -10: the open vault door stands there)
 		local cart = deco(model, Vector3.new(5, 3.2, 3), at(x, FLOOR + 1.8, zBack - 12), Color3.fromRGB(60, 64, 70), Enum.Material.Metal)
 		cart.Name = "CashCart" .. k
 		if HandKit then

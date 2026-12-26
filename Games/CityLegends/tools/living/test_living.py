@@ -3,7 +3,7 @@ driving, walking, rain, night, menus, respawn, another car and a jump at 60 fram
 Checks the limits every frame, that the birds, leaves and drops stay out of the way, and that everything is back in its place at the end.
 It can't see or hear anything, and it does not know Roblox's own times: LivingMap.stats() in Studio does.
   python tools/living/test_living.py          (needs lua 5.4 on the PATH, or LUA=path)"""
-import glob, json, os, shutil, struct, subprocess, sys, tempfile
+import glob, json, os, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -16,6 +16,12 @@ mods = tempfile.mkdtemp()
 for path in ["src/client/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
     name = os.path.basename(path)[:-4]
     open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(open(os.path.join(ROOT, path), encoding="utf-8").read(), name)[0])
+
+# the same once more with mesh ids filled in, so that the birds and the leaves run too while they are not uploaded yet
+text = open(os.path.join(ROOT, "src/client/LivingMap.lua"), encoding="utf-8").read()
+full, n = re.subn(r'\b(crowBody|crowWing|leaf) = "\d*"', lambda m: m[1] + ' = "1"', text)
+assert n == 3, "MESH looks different now"
+open(os.path.join(mods, "LivingMapFull.lua"), "w", encoding="utf-8").write(luau.convert(full, "LivingMap")[0])
 
 # how long the recordings are and where in them the sound is; how big the mesh files are
 heard = json.load(open(os.path.join(ROOT, "tools", "sound", "measured.json"), encoding="utf-8"))
@@ -30,6 +36,9 @@ for key, file in dict(crowBody="crow_body", crowWing="crow_wing", leaf="street_l
 open(os.path.join(mods, "Facts.lua"), "w").write("\n".join(out + ["} }"]))
 
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
-bad = subprocess.call([lua, os.path.join(HERE, "test_living.lua"), mods, os.path.join(UI, "roblox.lua")])
+bad = 0
+for how in ("good", "weak", "slow", "empty"):
+    bad += subprocess.call([lua, os.path.join(HERE, "test_living.lua"), mods, os.path.join(UI, "roblox.lua"), how]) != 0
 shutil.rmtree(mods, ignore_errors=True)
+print("ALL PASS" if not bad else "FAILED: %d of 4 runs" % bad)
 sys.exit(1 if bad else 0)

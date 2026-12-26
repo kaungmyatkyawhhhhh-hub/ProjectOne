@@ -30,6 +30,10 @@ local RewardFx = require(script.Parent:WaitForChild("RewardFx")) -- (24 Dec) mon
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
+-- (26 Dec, vault "Colour that guides the eye": one thing to find in every picture) pedals = how much fainter the glow of GAS and
+-- BRAKE is while you drive (0 = never); word = the big DELIVERED and its sum, the goal light's green (nil = the money's pale
+-- green); chase = the red numbers on the tiles wait until a chase is over
+local EYE = { pedals = 0.6, word = Color3.fromRGB(61, 255, 143) :: Color3?, chase = true }
 
 local UI = {}
 UI.touch = { throttle = 0, brake = 0, steer = 0, handbrake = false }
@@ -236,7 +240,8 @@ UI.badgeNow = {} :: { [string]: any } -- (what each tile shows now: the main men
 function UI.setBadge(tile: string, n: any)
 	UI.badgeNow[tile] = n
 	if badges[tile] then
-		badges[tile](if UI.isRookie and UI.isRookie() then 0 else n) -- (25 Dec: no "7 new things" for a beginner)
+		-- (25 Dec: no "7 new things" for a beginner; 26 Dec: in a chase red is the police)
+		badges[tile](if (UI.isRookie and UI.isRookie()) or (EYE.chase and UI.chaseOn) then 0 else n)
 	end
 end
 function UI.setReady(kind: string, n: number)
@@ -460,11 +465,19 @@ function UI.buildTouchControls()
 	end
 	-- (24 Dec, owner: "our gui looks super plain") the pedals say what they do: a glow and a line of light at the foot, GAS green,
 	-- BRAKE red
+	local glows = {}
 	local function lit(b: any, color: Color3)
 		local e = 3
 		local f = new("Frame", { Name = "Lit", BackgroundColor3 = color, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, e, 1, -e), Size = UDim2.new(1, -2 * e, 0.6, 0), ZIndex = 1, Parent = b })
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.2) }), Parent = f })
-		new("Frame", { Name = "Line", BackgroundColor3 = color:Lerp(WHITE, 0.45), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 2), ZIndex = 1, Parent = f })
+		local line = new("Frame", { Name = "Line", BackgroundColor3 = color:Lerp(WHITE, 0.45), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 2), ZIndex = 1, Parent = f })
+		table.insert(glows, f)
+		table.insert(glows, line)
+	end
+	UI.quietPedals = function(on: boolean)
+		for _, g in glows do
+			tween(g, 0.3, { BackgroundTransparency = if on then EYE.pedals else 0 })
+		end
 	end
 	local noop = function() end
 	local function key(k: Enum.KeyCode): () -> ()
@@ -2201,10 +2214,17 @@ local function refreshHidden()
 		end
 	end
 end
+-- (the glow of the pedals draws the eye off the road; on the first drive it is what teaches them)
+local function dimPedals()
+	if UI.quietPedals then
+		UI.quietPedals(calmOn and not UI.firstDrive)
+	end
+end
 local function setCalm(on: boolean)
 	if on ~= calmOn then
 		calmOn = on
 		refreshHidden()
+		dimPedals()
 	end
 end
 -- a new player's first drive: everything it doesn't teach is away, and news waits until it is over
@@ -2215,6 +2235,7 @@ function UI.setFirstDrive(on: boolean)
 	UI.firstDrive = on
 	hud:SetAttribute("FirstDrive", on or nil) -- (Minimap)
 	refreshHidden()
+	dimPedals()
 	touchVisible()
 	if not on then
 		-- (the four tiles come in one after the other: the first time they are seen)
@@ -2252,6 +2273,9 @@ function UI.setChase(on: boolean)
 		return
 	end
 	UI.chaseOn = on
+	for tile, n in table.clone(UI.badgeNow) do
+		UI.setBadge(tile, n)
+	end
 	local bars = hud and hud:FindFirstChild("TopBars")
 	if bars then
 		(bars :: Frame).Visible = not on and not touchMoving
@@ -2898,9 +2922,10 @@ end
 showPopup = function(text: string, amount: number, color: Color3)
 	local holder: Frame = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.fromOffset(500, 70), Parent = popupHolder })
 	local stay = POPUP_STAY
-	local main = label({ Text = text, TextSize = 34, Font = Enum.Font.GothamBlack, TextColor3 = color, Size = UDim2.new(1, 0, 0, 40), Parent = holder })
+	local paid = color == Theme.Money and EYE.word -- (pale green on a pale evening sky was not seen)
+	local main = label({ Text = text, TextSize = 34, Font = Enum.Font.GothamBlack, TextColor3 = paid or color, Size = UDim2.new(1, 0, 0, 40), Parent = holder })
 	local edge = new("UIStroke", { Color = Pack.INK, Thickness = if UI.isTouch then 3 else 4, Parent = main })
-	local money = label({ Text = if amount > 0 then "+" .. formatCash(amount) else "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = Theme.Money, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 28), Parent = holder })
+	local money = label({ Text = if amount > 0 then "+" .. formatCash(amount) else "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = paid or Theme.Money, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 28), Parent = holder })
 	money.Visible = amount > 0 -- (a popup with nothing paid: just the words)
 	-- (26 Nov) money in: the coin sound. Only money-coloured popups (pay, delivery, heist, paycheck): cut-ups are
 	-- coloured by kind and already have Audio.cutUp

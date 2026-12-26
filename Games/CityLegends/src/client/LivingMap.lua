@@ -221,7 +221,10 @@ function L.free(a: Vector3, b: Vector3, r: number, round: number): (boolean, boo
 	end
 	local out: { Instance } = { folder :: Folder }
 	for _, name in { "PlayerCars", "Traffic" } do
-		table.insert(out, Workspace:FindFirstChild(name))
+		local cars = Workspace:FindFirstChild(name)
+		if cars then
+			table.insert(out, cars)
+		end
 	end
 	solidParams.FilterDescendantsInstances, solidOver.FilterDescendantsInstances = out, out
 	if Workspace:Spherecast(a, r, b - a, solidParams) then
@@ -231,42 +234,50 @@ function L.free(a: Vector3, b: Vector3, r: number, round: number): (boolean, boo
 end
 
 --[[ the kerb beside a lamp or a tree: walks from `from` along each of `ways` in steps of 2 studs until the road turns into
-	pavement or back. One ray a call: nil = still looking (call again), false = no kerb here.
+	pavement or back, then halves that step three times (a quarter of a stud is near enough). One ray a call:
+	nil = still looking (call again), false = no kerb here.
 	{ edge (on the kerb line, road height), out (road -> pavement, flat), along, roadY, paveY, up (the road's slope) } ]]
 local kerbs = setmetatable({}, { __mode = "k" }) :: any
 function L.kerb(key: any, from: Vector3, ways: { Vector3 }): any
 	local k = kerbs[key]
 	if k == nil then
-		k = { way = 1, i = 0 }
+		k = { way = 1, near = -2, far = nil, halved = 0 }
 		kerbs[key] = k
 	elseif k == false or k.edge then
 		return k
 	end
 	local way = ways[k.way]
-	local at = from + way * (2 * k.i)
+	local along = if k.far then (k.near + k.far) / 2 else k.near + 2
+	local at = from + way * along
 	local asked, y, kind, slope = L.ground(Vector3.new(at.X, k.y or from.Y, at.Z), if k.y then 4 else 1, if k.y then 5 else 45)
 	if not asked then
 		return nil
 	end
 	local road = kind == "R"
-	if y and (road or kind == "P" or kind == "M" or kind == "T") then
-		if k.road ~= nil and k.road ~= road and math.abs(y - k.y) < 1.5 then
-			local out = if road then -way else way
-			local mid = at - way
-			local roadY, paveY = if road then y else k.y, if road then k.y else y
-			kerbs[key] = { edge = Vector3.new(mid.X, roadY, mid.Z), out = out, along = out:Cross(Vector3.yAxis), roadY = roadY, paveY = paveY, up = if road then slope else k.slope }
+	if not y or not (road or kind == "P" or kind == "M" or kind == "T") or (k.y and math.abs(y - k.y) > 1.5) or along > 18 then
+		-- (a bridge, a wall, no ground, too far: not this way)
+		local nextWay = k.way + 1
+		kerbs[key] = if ways[nextWay] then { way = nextWay, near = -2, far = nil, halved = 0 } else false
+		return if ways[nextWay] then nil else false
+	end
+	if road then
+		k.roadY, k.up = y, slope
+	else
+		k.paveY = y
+	end
+	if k.road == nil or k.road == road then
+		k.road, k.y, k.near = road, y, along
+	else
+		k.far = along
+	end
+	if k.far then
+		k.halved += 1
+		if k.halved > 3 then
+			local out = if k.road then way else -way
+			local edge = from + way * ((k.near + k.far) / 2)
+			kerbs[key] = { edge = Vector3.new(edge.X, k.roadY, edge.Z), out = out, along = out:Cross(Vector3.yAxis), roadY = k.roadY, paveY = k.paveY, up = k.up }
 			return kerbs[key]
 		end
-		k.road, k.y, k.slope, k.i = road, y, slope, k.i + 1
-	else
-		k.i = 99 -- (a bridge, a wall, no ground: not this way)
-	end
-	if k.i > 9 then
-		if k.way == #ways then
-			kerbs[key] = false
-			return false
-		end
-		kerbs[key] = { way = k.way + 1, i = 0 }
 	end
 	return nil
 end
@@ -686,7 +697,7 @@ end
 ---------------------------------------------------------------------
 local conns: { any } = {}
 local only: string? = nil
-local late, slow, second = 0, 0, 0
+local late, slow, second, dear = 0, 0, 0, 0 -- dear = what a step cost lately, s
 local spent: { [string]: number } = {} -- this second, s
 local sum, windowAt, held, mostMoved = 0, 0, 0, 0
 local before = { ms = {}, total = 0, worst = 0, moved = 0, held = 0 }
@@ -720,9 +731,10 @@ local function step(dt: number)
 		secondOver(t0 - windowAt)
 	end
 	late += dt
-	-- (what this second may have used by now, and one good step ahead of it)
-	if sum * 1000 >= cap.ms * math.min(0.12 + 0.8 * (t0 - windowAt), 0.92) then
+	-- (what this second may have used when this step is over)
+	if (sum + dear) * 1000 > cap.ms * (0.15 + 0.85 * (t0 - windowAt)) then
 		held += 1
+		dear *= 0.9
 		return
 	end
 	dt = math.min(late, 0.25)
@@ -770,7 +782,7 @@ local function step(dt: number)
 		end
 	end
 	mostMoved = math.max(mostMoved, flush())
-	took("core", t)
+	dear = math.max(took("core", t) - t0, dear * 0.9)
 end
 
 local function run()

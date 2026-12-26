@@ -41,12 +41,14 @@ local RANGE, FADE_FROM = 560, 430 -- studs: gone at RANGE, full up to FADE_FROM 
 local BEHIND = 260 -- lamps behind the camera count only this near
 local COUNT, COUNT_LOW = 64, 44 -- pools shown at once (normal, low-end)
 local SPARE = 10 -- more Beams, for the pools fading out
-local MAIN, SIDE = 0.36, 0.1 -- strength (1 - Transparency): white main roads, dim yellow side streets (26 Dec: MAIN was 0.25)
+local MAIN, SIDE = 0.36, 0.16 -- strength (1 - Transparency): white main roads, dim yellow side streets (26 Dec: MAIN was 0.25, SIDE 0.1)
 -- (26 Dec) close by, a pool is a pale veil over the asphalt; far off it is all the light there is: this share of it at
 -- NEAR_FROM studs from the camera, all of it from NEAR_TO on. Measured at PARTS places along the pool: the one under your
 -- car is weak where you are and full at its far end (one share for the whole pool left a dark bar 100 studs ahead)
 local PARTS = 5
 local NEAR, NEAR_FROM, NEAR_TO = 0.35, 50, 150
+-- NEAR on a side street: the lane was brightest at your feet, now it leads forward like a main road (1, and SIDE 0.1 = as before)
+local NEAR_SIDE = 0.35
 local SHARED = 0.6 -- of it, where a lamp on the other kerb lights the same road
 local REAL, LIT_FROM, LIT_TO = 0.35, 25, 70 -- of it, where the lamp's real light is on: up to LIT_FROM studs from the lamp, all of it from LIT_TO on
 local FADE_TIME = 0.8 -- s from nothing to MAIN
@@ -435,11 +437,12 @@ end
 local shares = table.create(PARTS, 1)
 local function sharesOf(slot: Slot, lamp: Lamp, at: Vector3): { number }
 	local p0, p1 = slot.a0.WorldPosition, slot.a1.WorldPosition
+	local near = if lamp.side then NEAR_SIDE else NEAR
 	for i = 1, PARTS do
 		local p = p0:Lerp(p1, (i - 1) / (PARTS - 1))
 		local far = math.clamp((flat(p - at).Magnitude - NEAR_FROM) / (NEAR_TO - NEAR_FROM), 0, 1)
 		local dark = math.clamp((flat(p - lamp.at).Magnitude - LIT_FROM) / (LIT_TO - LIT_FROM), 0, 1)
-		shares[i] = (if lamp.side then 1 else NEAR + (1 - NEAR) * far) * (1 - slot.real * (1 - REAL) * (1 - dark))
+		shares[i] = (near + (1 - near) * far) * (1 - slot.real * (1 - REAL) * (1 - dark))
 	end
 	return shares
 end

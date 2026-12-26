@@ -3,8 +3,8 @@
 	Time-trial races, delivery jobs and Legends chips on screen and in the world:
 	  * orange rings on the road are race starts, blue rings are delivery dispatch points: stop in
 	    one for a moment to begin
-	  * races: 3-2-1-GO, then drive through every checkpoint (a tall yellow column, the one after
-	    it fainter); the clock and the checkpoint count are on screen; a medal by time
+	  * races: 3-2-1-GO, then drive through every checkpoint (the green goal light, client/GoalLight, stands
+	    on the next one); the clock and the checkpoint count are on screen; a medal by time
 	  * jobs: a drop point somewhere across town against a time limit
 	  * Legends chips: spinning gold chips hidden on the sidewalks; touch one (on foot or driving)
 	  * racing other players (owner, 2026-10-30): stopping in a race ring joins its lobby (the ring's
@@ -26,6 +26,7 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 
 local A = Config.Activities
 local Theme = Config.Theme
@@ -74,7 +75,7 @@ local arrow: ImageLabel
 local arrowFar: TextLabel
 Activities.guideTo = nil :: Vector3? -- (25 Dec) the new-player guide's target: the same big arrow and distance as on a run
 Activities.FIRST_RANGE = 36 -- studs to the drop on a new player's first delivery (the server: 40)
-local cpNow: BasePart
+local cpNow: BasePart -- (these two only with GoalLight.On = false)
 local cpNext: BasePart
 
 local function fmtTime(t: number): string
@@ -179,8 +180,10 @@ local function buildWorld()
 		l.Parent = chip
 		chipParts[k] = chip
 	end
-	cpNow = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(60, A.CheckpointRadius * 2, A.CheckpointRadius * 2), Color = Color3.fromRGB(255, 220, 40), Material = Enum.Material.Neon, Transparency = 1 })
-	cpNext = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(60, A.CheckpointRadius * 2, A.CheckpointRadius * 2), Color = Color3.fromRGB(255, 220, 40), Material = Enum.Material.Neon, Transparency = 1 })
+	if not GoalLight.On then
+		cpNow = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(60, A.CheckpointRadius * 2, A.CheckpointRadius * 2), Color = Color3.fromRGB(255, 220, 40), Material = Enum.Material.Neon, Transparency = 1 })
+		cpNext = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(60, A.CheckpointRadius * 2, A.CheckpointRadius * 2), Color = Color3.fromRGB(255, 220, 40), Material = Enum.Material.Neon, Transparency = 1 })
+	end
 end
 
 local function buildHud()
@@ -246,10 +249,10 @@ local function buildHud()
 	bigInk = big:FindFirstChildOfClass("UIStroke") :: UIStroke
 	bigPop = Instance.new("UIScale")
 	bigPop.Parent = big
-	-- the way to the next point: the kit's arrow, white on a dark one a little bigger (seen on a white sky too)
+	-- the way to the next point: the kit's arrow, in the goal light's green on a dark one a little bigger (seen on a white sky too)
 	local size = if touch then 32 else 54
 	arrow = Pack.icon("up", size * 1.34, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.INK, ImageTransparency = 0.25, Visible = false, Parent = gui })
-	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = arrow })
+	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = if GoalLight.On then GoalLight.COLOR else Pack.WHITE, ZIndex = 2, Parent = arrow })
 	-- how far it is, under the arrow (25 Dec: a white triangle alone said nothing)
 	arrowFar = Pack.text("", if touch then 14 else 24, if touch then 4 else 7, { Name = "Far", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(if touch then 120 else 200, if touch then 18 else 30), Visible = false, Parent = gui })
 	arrow:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -333,8 +336,29 @@ local function refreshLabels()
 	end
 end
 
+-- where a delivery or a duel ends: the goal light, or with its switch off the old wide column
+local function showGoal(pos: Vector3, color: Color3, transparency: number)
+	if GoalLight.On then
+		GoalLight.set("run", pos)
+		return
+	end
+	cpNow.CFrame = CFrame.new(pos + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	cpNow.Color = color
+	cpNow.Transparency = transparency
+end
+
 local function showCheckpoints()
 	local r = race
+	if GoalLight.On then
+		-- (only the next gate: a second column for the one after it was a second goal; the arrow turns to it at once)
+		local gate = r and r.checkpoints[cp]
+		if gate then
+			GoalLight.set("run", gate)
+		else
+			GoalLight.clear("run")
+		end
+		return
+	end
 	if not r then
 		cpNow.Transparency = 1
 		cpNext.Transparency = 1
@@ -344,6 +368,7 @@ local function showCheckpoints()
 		local pos = r.checkpoints[k]
 		if pos then
 			p.CFrame = CFrame.new(pos + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			p.Color = Color3.fromRGB(255, 220, 40)
 			p.Transparency = transparency
 		else
 			p.Transparency = 1
@@ -599,9 +624,7 @@ local function startJob(which: any)
 		end
 		cardTitle.Text = "DELIVERY"
 		cardSub.Text = "Drop at " .. drop.name
-		cpNow.CFrame = CFrame.new(drop.pos + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
-		cpNow.Color = Color3.fromRGB(60, 160, 255)
-		cpNow.Transparency = 0.72
+		showGoal(drop.pos, Color3.fromRGB(60, 160, 255), 0.72)
 		if not first then
 			flashBig("DELIVER", Pack.WHITE, 1.2)
 		end
@@ -649,7 +672,6 @@ local function finishJob()
 			task.wait(0.5)
 		end
 		busy = false
-		cpNow.Color = Color3.fromRGB(255, 220, 40)
 		endRun()
 		if ok and type(res) == "table" and res.ok then
 			if res.late then
@@ -677,9 +699,8 @@ local function startDuel(finish: Vector3, vs: string, t0in: number, pot: number)
 	showCard()
 	cardTitle.Text = "DUEL · VS " .. string.upper(vs)
 	cardTime.Text = fmtTime(0)
-	cardSub.Text = "First to the yellow column wins " .. UI.formatCash(pot)
-	cpNow.CFrame = CFrame.new(finish + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	cpNow.Transparency = 0.6
+	cardSub.Text = "First to the green column wins " .. UI.formatCash(pot) -- (green with the switch off too)
+	showGoal(finish, GoalLight.COLOR, 0.6)
 	countdown(t0in, function()
 		state = "duel"
 	end)
