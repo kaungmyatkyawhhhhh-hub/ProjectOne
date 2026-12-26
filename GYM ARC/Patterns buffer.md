@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | three-fixes | the tank's picture has no cloth on the shoulders; nobody looked from above, where players look from | look at clothes from above and behind too
 - 27 Dec | three-fixes | the boxes that keep NPCs out of machines stood in the place for 9 days without any effect | a safeguard counts only when measured with it and without it
 - 27 Dec | legends td | every thumbnail and the icon got stamped words in the same default font, and AI judges praised it; no rival has a slogan at all | look at what the real pages do before copying our own habit; judges that reward words can't decide about words
 - 27 Dec | legends td | the mouse pointer was baked into three finished pictures, and "ONLY 5%!" read as a sale | look at every corner at full size; a number needs its meaning beside it
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 25 Dec | gui-modern | a live character's picture ended behind a button: a big body showed a hard cut beside it, a small one did not | run the picture to the card's edge and look at the biggest body too
 - 25 Dec | gui-modern | a person in front of the Poses camera flickered: our window hid them, NpcLookClient drew them again | one script owns the fade of a person; others mark them (OutOfView) and it does the hiding
 - 25 Dec | gui-modern | a bar at 38% stood under "600 / 600 coins": the bar counted the day's goals, the words counted coins | one bar, one number: the one in the words above it
-- 25 Dec | gui-modern | Studio's execute_luau puts the camera back when it ends, so a window that turns the camera looked broken: open it with task.delay, after the call | rule out the test tool before you fix the game
