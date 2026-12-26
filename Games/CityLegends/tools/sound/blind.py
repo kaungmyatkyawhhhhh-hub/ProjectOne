@@ -43,14 +43,21 @@ T = [
 # (27 Dec: HornBus has real bus recordings now)
 if os.environ.get("ONLY"): # a second recording of some events: ONLY=RobSeen,RobRed python tools/sound/blind.py make <out> (the same ONLY for cut and read)
     T = [e for e in T if e[0] in os.environ["ONLY"].split(",")]
+SIDES = ("old", "new")
+if os.environ.get("FIRST"): # moments that never had a sound: recorded for the owner's ear (listen_file.py), there is nothing to compare
+    SIDES = ("new",)
+    T = [(n, k, g, 'SP.play("%s", 1)' % n, s) for n, k, g, s in (("Wanted", 1, 1, "First star"), ("Escaped", 1, 1, "You got away"), ("ParcelUp", 1, 1, "You take the parcel"),
+        ("Delivered", 1, 1, "Delivered"), ("Lost", 1, 1, "Second in a duel"), ("Spotted", 1, 1, "Police radio"), ("Shutter", 4, 1, "The shutter comes down"), ("Keys", 1, 1, "Your new car"),
+        ("GunHitLight", 3, 0.5, "A shot hits, small"), ("GunHitHeavy", 2, 1, "A shot hits, big"), ("KnockPole", 2, 1.2, "You hit a pole"), ("KnockTree", 2, 1.2, "You hit a small tree"))]
+    T = [(n, 1 if n == "Shutter" else k, g, c, s) for n, k, g, c, s in T]
 QUESTION = ("In this audio a voice says 'Pair %d. Sound A.' and then you hear a game sound, then 'Sound B.' and another one, and so on for %d pairs. "
  "For each pair write one line: what you hear in A (a few words), what you hear in B, then which one fits the moment better and sounds more like a real recording of the real thing: "
  "A, B, or = if they are the same sound. Some sounds may be wrong on purpose. The moments:")
 def plan():
     t, out = HEAD, []
     for name, n, gap, call, says in T:
-        for which in ("old", "new"):
-            long = (n - 1) * gap + 1.9
+        for which in SIDES:
+            long = (n - 1) * gap + (6 if name in ("Shutter", "Escaped") else 1.9)
             out.append((name, which, round(t, 3), round(long, 3))); t += long + GAP
     return out, t
 def make(out):
@@ -86,7 +93,7 @@ until #missing == 0 or os.clock() - t > 25
 for _, d in SS:GetDescendants() do if d:IsA("Sound") and Bank.Events[d.Name] then d.SoundGroup = nil was[d] = nil end end
 -- the old ones too: played once each, unheard (27 Dec: six of them were still loading and came out silent)
 local c2 = SS.DescendantAdded:Connect(function(d) if d:IsA("Sound") then task.defer(function() d.SoundGroup = quiet end) end end)
-Bank.force("old")
+Bank.force(if #list == %d and "%s" == "new" then "new" else "old")
 for _, e in list do pcall(e[4], 1) task.wait(0.1) end
 task.wait(5)
 c2:Disconnect()
@@ -99,7 +106,7 @@ task.spawn(function()
 	local t0 = os.clock() mark:Play()
 	local at = %s
 	for _, e in list do
-		for _, which in { "old", "new" } do
+		for _, which in { %s } do
 			while os.clock() - t0 < at do task.wait() end
 			Bank.force(which)
 			local n, gap = e[2], e[3]
@@ -108,7 +115,7 @@ task.spawn(function()
 				if not ok then table.insert(said, e[1] .. ": " .. tostring(err)) end
 				if i < n then local till = at + i * gap while os.clock() - t0 < till do task.wait() end end
 			end
-			at += (n - 1) * gap + 1.9 + %s
+			at += (n - 1) * gap + (if e[1] == "Shutter" or e[1] == "Escaped" then 6 else 1.9) + %s
 		end
 	end
 	while os.clock() - t0 < at do task.wait() end
@@ -119,7 +126,7 @@ task.spawn(function()
 	print("[Blind] done " .. table.concat(said, " | "))
 end)
 return "plays %d events, not loaded: " .. table.concat(missing, " ")
-''' % (calls, MARK, HEAD, GAP, len(T)))
+''' % (calls, len(T), SIDES[0], MARK, HEAD, ", ".join('"%s"' % w for w in SIDES), GAP, len(T)))
     print("events", len(T), "| record at least %d seconds, plus the time the files need to load (up to 25)" % (end + 6))
 def load(p):
     w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).mean(1) / 32768; return a, w.getframerate()
@@ -140,6 +147,10 @@ def cut(out):
         f = np.abs(np.fft.rfft(x)) ** 2; hz = np.fft.rfftfreq(len(x), 1 / r); roll = hz[np.searchsorted(np.cumsum(f), f.sum() * .99)] if f.sum() else 0
         table.append("%-12s %s %6.1f dB, %5d Hz holds 99%%, %3d samples at full scale" % (name, which, 20 * np.log10(v + 1e-9), roll, (np.abs(x) > .985).sum()))
     print("\n".join(table))
+    os.makedirs(out + "/clips", exist_ok=True) # for listen_file.py
+    for (name, which), (x, v) in clip.items(): save("%s/clips/%s_%s.wav" % (out, name, which), x, r)
+    json.dump({n: s for n, *_, s in T}, open(out + "/clips/says.json", "w"))
+    if len(SIDES) == 1: return
     good = [n for n, *_ in T if min(clip[n, "old"][1], clip[n, "new"][1]) > 0.0004]
     print("left out, one side silent:", [n for n, *_ in T if n not in good])
     vd = out + "/voice"
