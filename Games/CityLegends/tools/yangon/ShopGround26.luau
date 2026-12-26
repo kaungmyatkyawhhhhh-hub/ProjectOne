@@ -1,142 +1,111 @@
 --[[ Concrete ground in front of shops (26 Dec 2026, owner: "so many things still look unrealistic"). Studio, Edit.
-Our shops stood on lawn. In Yangon a shop has a concrete forecourt (photo survey of 16 Nov, part 1C). Only the ground's material
-changes (Grass -> Concrete): no parts, no triangles, no height.
+Our shops stood on lawn. In Yangon a shop has a concrete forecourt (photo survey of 16 Nov, part 1C). Only the ground's material changes:
+no parts, no triangles, no height. The Concrete, Asphalt and Pavement grounds are drawn as jagged blocks that poke through pavements; Mud is
+smooth. So Mud wears our own pavement picture (MaterialVariant YgnForecourt, override on Mud, ground colour 116,113,106), and
+Driving/init.lua, PedSounds.lua and ConfigFeel's Surface table treat Mud as concrete.
 	local G = <this text>()
-	G.find()            reads every shop sign (Yangon1to1.ShopSigns): where the shop front is and which way it looks; from there to the
-	                    pavement or road, at most G.FAR studs, 8 studs if there is none. Wait for G.fin; G.say()
-	G.paint()           does it (G.undo() puts the grass back while this Studio is open) ]]
-local AS, T = game:GetService("AssetService"), workspace.Terrain
-local G = { cells = {}, fin = true, fronts = 0, err = 0, old = {}, FAR = 26 }
-local FROM = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true, [Enum.Material.Ground] = true }
+	G.find()      every shop edge (flag 4) of the ordinary buildings, out of their data (YangonKitData): from the front, every 3 studs along
+	              it, outwards to the first road or pavement box, at most FAR studs; 8 studs if there is none. ~9 minutes for the whole map
+	G.fill(G.all) closes single gaps
+	G.paint(G.all, Enum.Material.Mud)     ~5 minutes a million squares; undo = the same with Enum.Material.Grass
+Done on 26 Dec: 74,443 shop edges, 3,003,282 squares of 4 studs, 2,606,590 changed. ]]
+local T, RS = workspace.Terrain, game:GetService("ReplicatedStorage")
+local G = { all = {}, FAR = 26, edges = 0 }
+local FROM = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true, [Enum.Material.Ground] = true, [Enum.Material.Concrete] = true }
 function G.find()
-	G.cells, G.fin, G.fronts, G.err = {}, false, 0, 0
-	local Y = workspace.Yangon1to1
-	local ground = RaycastParams.new()
-	ground.FilterType = Enum.RaycastFilterType.Include
-	ground.FilterDescendantsInstances = { T, Y.Roads.Collide }
-	local l, at, left, last = Y.ShopSigns:GetChildren(), 0, 8, os.clock()
-	local function mark(x, z, y)
-		local k = (x // 4) * 100000 + z // 4
-		if not G.cells[k] then G.cells[k] = y end
-	end
-	local function front(p, n)
-		G.fronts += 1
-		local s = p + n * 3
-		local h = workspace:Raycast(Vector3.new(s.X, p.Y, s.Z), Vector3.new(0, -26, 0), ground)
+	-- the decoder with its drawing step replaced by ours (a copy: the game's module stays as it is)
+	local copy = RS.Shared.YangonKitData:Clone()
+	local src, n = string.gsub(copy.Source, "building%(arch, floors, wall, flags, base, ring, edges, seed%)\r?\n", "KD.hook(arch, base, ring, edges)\n", 2)
+	assert(n >= 1, "YangonKitData has changed")
+	copy.Source = src
+	copy.Parent = RS.Shared
+	local KD = require(copy)
+	copy:Destroy()
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Include
+	rp.FilterDescendantsInstances = { T, workspace.Yangon1to1.Roads.Collide }
+	local keep = {}
+	for _, b in RS.YgnKit.KeepOut:GetChildren() do if b:IsA("BasePart") then table.insert(keep, b) end end
+	local last = os.clock()
+	local function mark(x, z, y) local k = (x // 4) * 100000 + z // 4 if not G.all[k] then G.all[k] = y end end
+	local function front(p, d)
+		local h = workspace:Raycast(p + d * 3 + Vector3.new(0, 6, 0), Vector3.new(0, -26, 0), rp)
 		if not h then return end
-		local y0, y, stop = h.Position.Y, h.Position.Y, 8
-		local way = { { -5, y0 }, { -2, y0 }, { 1, y0 } }
-		for d = 3, G.FAR, 2 do
-			local q = p + n * d
-			local g = workspace:Raycast(Vector3.new(q.X, y + 4, q.Z), Vector3.new(0, -9, 0), ground)
-			if not g then stop = math.min(stop, d - 2) break end
-			if g.Instance ~= T then stop = d + 3 table.insert(way, { d, y }) table.insert(way, { d + 2, y }) break end
+		local y, stop, way = h.Position.Y, 8, { { -2, h.Position.Y }, { 1, h.Position.Y } }
+		for s = 3, G.FAR, 2 do
+			local q = p + d * s
+			local g = workspace:Raycast(Vector3.new(q.X, y + 4, q.Z), Vector3.new(0, -9, 0), rp)
+			if not g then stop = math.min(stop, s - 2) break end
+			table.insert(way, { s, y })
+			if g.Instance ~= T then stop = s + 3 table.insert(way, { s + 2, y }) break end
 			y = g.Position.Y
-			table.insert(way, { d, y })
 		end
-		for _, w in way do
-			if w[1] <= stop then mark(p.X + n.X * w[1], p.Z + n.Z * w[1], w[2]) end
-		end
+		for _, w in way do if w[1] <= stop then mark(p.X + d.X * w[1], p.Z + d.Z * w[1], w[2]) end end
 	end
-	local function work()
-		while at < #l do
-			at += 1
-			local p, em = l[at], nil
-			for _ = 1, 4 do
-				local ok, e = pcall(function() return AS:CreateEditableMeshAsync(p.MeshContent) end)
-				if ok and e then em = e break end
-				task.wait(1)
-			end
-			if em then
-				local sc = p.Size / p.MeshSize
-				local pos = {}
-				for _, id in em:GetVertices() do pos[id] = p.CFrame * (em:GetPosition(id) * sc) end
-				for _, id in em:GetFaces() do
-					local w = em:GetFaceVertices(id)
-					local a, b, c = pos[w[1]], pos[w[2]], pos[w[3]]
-					local n = (b - a):Cross(c - a)
-					local s = n.Magnitude / 2
-					if s > 1.5 and math.abs(n.Y) < 0.6 * n.Magnitude then
-						local f = Vector3.new(n.X, 0, n.Z).Unit
-						-- the longest level edge is the width of the sign
-						local e1, e2, best = a, b, 0
-						for _, e in { { a, b }, { b, c }, { c, a } } do
-							local d = e[2] - e[1]
-							local len = math.sqrt(d.X * d.X + d.Z * d.Z)
-							if len > best then e1, e2, best = e[1], e[2], len end
-						end
-						if best > 3 then
-							local dir = Vector3.new(e2.X - e1.X, 0, e2.Z - e1.Z).Unit
-							for t = -2, best + 2, 2 do
-								local q = Vector3.new(e1.X, math.min(e1.Y, e2.Y), e1.Z) + dir * t
-								front(q, f)
-							end
-						end
+	KD.hook = function(_, base, ring, edges)
+		for i, e in edges do
+			local flag = if type(e) == "table" then e.flags or e[1] else e
+			if bit32.btest(flag, 4) then
+				local a, b = ring[i], ring[i % #ring + 1]
+				local ax, az, bx, bz = a.X or a[1], a.Z or a.Y or a[2], b.X or b[1], b.Z or b.Y or b[2]
+				local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+				if len > 1 then
+					local ux, uz = (bx - ax) / len, (bz - az) / len
+					local mid, out = Vector3.new((ax + bx) / 2, base, (az + bz) / 2), Vector3.new(uz, 0, -ux)
+					local inside = false
+					for _, k in keep do local l = k.CFrame:PointToObjectSpace(mid) if math.abs(l.X) < k.Size.X / 2 and math.abs(l.Z) < k.Size.Z / 2 then inside = true break end end
+					if not inside then
+						G.edges += 1
+						for s = 0, len, 3 do front(Vector3.new(ax + ux * s, base, az + uz * s), out) end
 					end
-					if os.clock() - last > 0.08 then task.wait() last = os.clock() end
 				end
-				em:Destroy()
-			else
-				G.err += 1
 			end
 		end
-		left -= 1
-		if left == 0 then G.fin = true end
+		if os.clock() - last > 0.1 then task.wait() last = os.clock() end
 	end
-	for _ = 1, 8 do task.spawn(work) end
-end
-local function each(k, y, f)
-	local x, z = (k // 100000) * 4, (k % 100000) * 4
-	local y0 = (y - 10) // 4 * 4
-	local r = Region3.new(Vector3.new(x, y0, z), Vector3.new(x + 4, y0 + 20, z + 4))
-	local m, o = T:ReadVoxels(r, 4)
-	local ch = f(m, o)
-	if ch then T:WriteVoxels(r, 4, m, o) end
-	return ch
-end
-function G.say()
-	local n, g, i = 0, 0, 0
-	for k, y in G.cells do
-		n += 1
-		each(k, y, function(m, o)
-			for j = 5, 1, -1 do if o[1][j][1] > 0.02 then if FROM[m[1][j][1]] then g += 1 end break end end
-			return false
-		end)
-		i += 1
-		if i % 3000 == 0 then task.wait() end
-	end
-	return string.format("%d front points, %d ground squares (%d sq studs), %d of them grass now, meshes not read %d", G.fronts, n, n * 16, g, G.err)
-end
-function G.paint()
-	local n, i = 0, 0
-	for k, y in G.cells do
-		if each(k, y, function(m, o)
-			local ch
-			for j = 1, 5 do
-				if o[1][j][1] > 0 and FROM[m[1][j][1]] then
-					G.old[k] = G.old[k] or { y, m[1][j][1] }
-					m[1][j][1] = Enum.Material.Concrete
-					ch = true
-				end
+	for _, f in RS.YgnKit:GetChildren() do
+		if f.Name:match("^Data_P%d+$") then
+			local meta = KD.meta(f)
+			for _, v in f:GetChildren() do
+				local i, j = v.Name:match("^(%-?%d+)_(%-?%d+)$")
+				if i and v:IsA("StringValue") and string.byte(v.Value, 1) == 33 then pcall(KD.expand, v.Value, tonumber(i), tonumber(j), meta) end
 			end
-			return ch
-		end) then n += 1 end
-		i += 1
-		if i % 1500 == 0 then task.wait() end
+		end
 	end
-	return n .. " squares painted"
+	return G.edges
 end
-function G.undo()
-	local i = 0
-	for k, q in G.old do
-		each(k, q[1], function(m, o)
-			for j = 1, 5 do if m[1][j][1] == Enum.Material.Concrete then m[1][j][1] = q[2] end end
-			return true
-		end)
+function G.fill(cells)
+	local add = 0
+	for _ = 1, 2 do
+		local new = {}
+		for k, y in cells do for _, d in { 1, -1, 100000, -100000 } do
+			local q = k + d
+			if not cells[q] and not new[q] then
+				local c = 0
+				for _, e in { 1, -1, 100000, -100000 } do if cells[q + e] then c += 1 end end
+				if c >= 3 then new[q] = y end
+			end
+		end end
+		for k, y in new do cells[k] = y add += 1 end
+		task.wait()
+	end
+	return add
+end
+function G.paint(cells, to)
+	local n, i, back = 0, 0, to ~= Enum.Material.Mud
+	for k, y in cells do
+		local x, z, y0 = (k // 100000) * 4, (k % 100000) * 4, (y - 10) // 4 * 4
+		local r = Region3.new(Vector3.new(x, y0, z), Vector3.new(x + 4, y0 + 20, z + 4))
+		local m, o = T:ReadVoxels(r, 4)
+		local ch
+		for j = 1, 5 do
+			local w = m[1][j][1]
+			if o[1][j][1] > 0 and (if back then w == Enum.Material.Mud else FROM[w]) then m[1][j][1] = to ch = true end
+		end
+		if ch then T:WriteVoxels(r, 4, m, o) n += 1 end
 		i += 1
 		if i % 1500 == 0 then task.wait() end
 	end
-	G.old = {}
-	return i .. " squares back"
+	return n
 end
 return G

@@ -118,6 +118,16 @@ Config.Parking = {
 -- (26 Dec 2026) car jobs: find, open and drive off the car from the message (server/CarJobs.lua; the numbers are in CarJobData)
 Config.CarJobs = { On = true }
 
+-- (26 Dec 2026) guns and the robberies' new parts; each can be switched off here. Numbers: shared/GunData.lua, RobData.lua
+Config.Guns = { On = true }
+Config.Robberies = {
+	Locks = true, -- taps at the right moment (off: hold the button, as before)
+	Shutter = true, -- the bank and the Gems Museum close after a while: still inside = the bag is gone
+	Risk = true, -- crashes and a slow way back cost money from the bag
+	Streak = true, -- one bag after the other without being caught pays more
+	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
+}
+
 -- where players start (owner, 2026-10-23: "make block_3_2 near streetscape the players spawn"): a
 -- first car comes out on the street along this side of the block, and a player on foot with no car
 -- stands up on its sidewalk, by the streetscape
@@ -1374,6 +1384,8 @@ Config.Goals = {
 	Path = {
 		{ id = "mile1", text = "Drive your first mile", stat = "miles", need = 1, cash = 1500, xp = 50 },
 		{ id = "cut10", text = "Cut up 10 cars", stat = "cuts", need = 10, cash = 2000, xp = 60 },
+		{ id = "gun1", text = "Take the gun at the drop-off", stat = "guns", need = 1, cash = 2000, xp = 80 }, -- (26 Dec: a robbery in the first minutes, not after eleven other goals)
+		{ id = "heist1", text = "Rob an ATM and reach the drop-off", stat = "heists", need = 1, cash = 6000, xp = 150 },
 		{ id = "combo5", text = "Hit a x5 combo", stat = "combo", need = 5, cash = 3000, xp = 80 },
 		{ id = "lvl3", text = "Reach level 3", stat = "level", need = 3, cash = 3000, xp = 0 },
 		{ id = "trap1", text = "Get a medal at a speed trap", stat = "traps", need = 1, cash = 3000, xp = 80 },
@@ -1383,7 +1395,6 @@ Config.Goals = {
 		{ id = "car2", text = "Buy your second car", stat = "cars", need = 2, cash = 5000, xp = 120 },
 		{ id = "custom1", text = "Restyle a car at Optima Werkz", stat = "customs", need = 1, cash = 4000, xp = 100 },
 		{ id = "job1", text = "Finish a delivery job", stat = "jobs", need = 1, cash = 4000, xp = 100 },
-		{ id = "heist1", text = "Rob an ATM and reach the drop-off", stat = "heists", need = 1, cash = 6000, xp = 150 },
 		{ id = "lvl5", text = "Reach level 5", stat = "level", need = 5, cash = 6000, xp = 0 },
 		{ id = "pvp1", text = "Race against another player", stat = "pvp", need = 1, cash = 6000, xp = 150 },
 		{ id = "cut200", text = "Cut up 200 cars", stat = "cuts", need = 200, cash = 8000, xp = 200 },

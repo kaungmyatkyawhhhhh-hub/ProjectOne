@@ -254,6 +254,7 @@ local function defaultProfile(): Profile
 		Customs = {},
 		Crates = {}, -- (2026-12-24) import crates: pity counters, cars waiting at the airport, results not shown yet (server/Crates.lua cleans it)
 		Plates = {}, -- (2026-11-19) number plates: { Car = { [carId] = plate }, Bag = { [plate] = paid } } (PlateShop)
+		Guns = {}, -- (2026-12-26) { [gun id] = true } (server/Guns.lua)
 		Goals = {},
 		Brands = {},
 		CarLevels = {},
@@ -464,6 +465,13 @@ function PlayerData.load(player: Player): Profile?
 			end
 			if type(saved.Plates) == "table" then
 				(profile :: any).Plates = saved.Plates -- (PlateShop cleans it when it's read)
+			end
+			if type(saved.Guns) == "table" then
+				for id, on in saved.Guns do
+					if type(id) == "string" and on == true then
+						(profile :: any).Guns[id] = true
+					end
+				end
 			end
 			if type(saved.Goals) == "table" then
 				profile.Goals = saved.Goals -- (Goals.lua cleans it when it's read)
@@ -784,6 +792,7 @@ local function payloadOf(profile: Profile, session: { [string]: any }?): { [stri
 		Customs = profile.Customs,
 		Crates = (profile :: any).Crates,
 		Plates = (profile :: any).Plates,
+		Guns = (profile :: any).Guns,
 		Goals = profile.Goals,
 		Brands = profile.Brands,
 		CarLevels = profile.CarLevels,

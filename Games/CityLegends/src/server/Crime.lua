@@ -20,6 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local CD = require(Shared:WaitForChild("CrimeData"))
+local RD = require(Shared:WaitForChild("RobData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 
 local LK = CD.Lockup
@@ -31,6 +32,8 @@ local ctx: any
 local Police: any
 local Luxe: any
 local OnFoot: any
+local Rob: any
+local Guns: any
 local CrimeEvent: RemoteEvent
 
 type Inmate = { free: number, bail: number, picks: number, holding: boolean, moving: boolean }
@@ -306,7 +309,7 @@ local function step()
 			if math.abs(o.root.Position.Y - r.root.Position.Y) < C.Height then
 				local d = flat(o.root.Position, r.root.Position)
 				closest = math.min(closest, d)
-				if d <= (if r.inCar then C.CarRange else C.FootRange) then
+				if d <= (if r.inCar then C.CarRange else C.FootRange) and not o.player:GetAttribute("Dazed") then -- (Dazed: hit too often, server/Guns)
 					table.insert(near, o)
 					ctx.jobs.officerBusy(o.player)
 				end
@@ -327,7 +330,7 @@ local function step()
 		k = math.clamp(k, 0, 1)
 		catch[r.player] = k
 		setIf(r.player, "Catch", if k > 0 then math.ceil(k * 20) / 20 else nil)
-		if k >= 1 then
+		if k >= 1 and #near > 0 then
 			catch[r.player] = 0
 			setIf(r.player, "Catch", nil)
 			arrest(r.player, near)
@@ -361,6 +364,11 @@ local function robbed(id: string, who: Player, name: string?, pos: Vector3?)
 			CrimeEvent:FireClient(player, { kind = "robbery", id = id, name = name, pos = pos, by = who.DisplayName })
 		end
 	end
+end
+
+-- a police player's shot: the catch bar goes up, but the arrest itself needs him close by
+local function shotAt(_officer: Player, robber: Player)
+	catch[robber] = math.max(catch[robber] or 0, math.min((catch[robber] or 0) + Guns.CatchBy, 0.95))
 end
 
 local function buildAtms()
@@ -425,32 +433,105 @@ local function buildAtms()
 				g.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			end
 		end
-		prompt.Triggered:Connect(function(who: Player)
-			if not prompt.Enabled or not Police.mayRob(who) then
+		-- (26 Dec) quiet: three taps, all of the money and no star. A miss or a gun: the alarm, a star, and a part of the
+		-- money is gone. One at a time
+		local closed, loud, left, lastShot = false, false, RD.AtmShots, 0
+		local function noise(who: Player)
+			if loud then
 				return
 			end
-			if ((who:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
-				Luxe.fire(who, { kind = "full" })
-				return
-			end
-			prompt.Enabled = false
-			light(false)
+			loud = true
 			alarm:Play()
-			workspace:SetAttribute("Rob_" .. a.id, workspace:GetServerTimeNow() + CD.Atm.Closed)
-			local total, added = Luxe.addLoot(who, Luxe.levelBoost(who, math.random(CD.Atm.Min, CD.Atm.Max)), Config.Bank.MaxLoot)
 			local stars = Police.getWanted(who)
 			Police.setWanted(who, math.max(stars, math.min(stars + 1, CD.Atm.StarsMax)), "atm")
-			CrimeEvent:FireClient(who, { kind = "atm", amount = added, total = total })
 			robbed(a.id, who, "ATM · " .. a.name, at)
+			CrimeEvent:FireAllClients({ kind = "alarm", pos = at })
 			task.delay(8, function()
 				alarm:Stop()
 			end)
+		end
+		local function broken(who: Player)
+			if closed then
+				return
+			end
+			closed = true
+			prompt.Enabled = false
+			light(false)
+			workspace:SetAttribute("Rob_" .. a.id, workspace:GetServerTimeNow() + CD.Atm.Closed)
+			local worth = math.random(CD.Atm.Min, CD.Atm.Max) * (if loud and Rob.on("Locks") then RD.LoudPay else 1)
+			local total, added = Rob.addLoot(who, Luxe.levelBoost(who, worth), Config.Bank.MaxLoot, loud)
+			CrimeEvent:FireClient(who, { kind = "atm", amount = added, total = total, quiet = not loud })
 			task.delay(CD.Atm.Closed, function()
 				workspace:SetAttribute("Rob_" .. a.id, nil)
 				light(true)
+				closed, loud, left = false, false, RD.AtmShots
 				prompt.Enabled = true
 			end)
+		end
+		local function may(who: Player): boolean
+			if closed or not Police.mayRob(who) then
+				return false
+			end
+			if ((who:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
+				Luxe.fire(who, { kind = "full" })
+				return false
+			end
+			return true
+		end
+		if Rob.on("Locks") then
+			prompt.HoldDuration = 0
+		end
+		prompt.Triggered:Connect(function(who: Player)
+			if not prompt.Enabled or not may(who) then
+				return
+			end
+			if not Rob.on("Locks") then
+				noise(who)
+				broken(who)
+				return
+			end
+			prompt.Enabled = not Rob.openLock(who, {
+				kind = "atm",
+				at = box.Position,
+				miss = function()
+					noise(who)
+				end,
+				done = function()
+					broken(who)
+				end,
+				letgo = function()
+					prompt.Enabled = not closed
+				end,
+			})
 		end)
+		Guns.target(box, {
+			at = function()
+				return if closed then nil else box.Position
+			end,
+			radius = 2.5,
+			model = m,
+			may = function(who: Player): boolean
+				return not who:GetAttribute("Officer") and ((who:GetAttribute("Loot") :: number?) or 0) < Config.Bank.MaxLoot
+			end,
+			hit = function(who: Player, power: number): (number, number)
+				if not may(who) then
+					return left, RD.AtmShots
+				end
+				if os.clock() - lastShot > 20 then
+					left = RD.AtmShots
+				end
+				lastShot = os.clock()
+				noise(who)
+				left -= power
+				if left <= 0 then
+					Rob.letgo(who)
+					broken(who)
+				end
+				return math.max(0, left), RD.AtmShots
+			end,
+		})
+		box:SetAttribute("GunTarget", "Rob_" .. a.id) -- (the player's game aims at it while that attribute isn't set)
+		CollectionService:AddTag(box, "GunTarget")
 		m.Parent = folder
 	end
 	folder.Parent = workspace
@@ -464,6 +545,9 @@ function Crime.init(c: any, police: any)
 	ctx, Police = c, police
 	Luxe = require(script.Parent:WaitForChild("Luxe"))
 	OnFoot = require(script.Parent:WaitForChild("OnFoot"))
+	Rob = require(script.Parent:WaitForChild("Rob"))
+	Guns = require(script.Parent:WaitForChild("Guns"))
+	Guns.onOfficerHit = shotAt
 	CrimeEvent = ctx.remote("RemoteEvent", "CrimeEvent")
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "CrimeCall")
 	call.OnServerInvoke = function(player: Player, what: any)
