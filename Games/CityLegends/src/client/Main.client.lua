@@ -889,8 +889,11 @@ local function tryAttach(model: Instance)
 		end
 		-- (the streets round the car finish loading behind the loading screen, the car held)
 		Driving.loadHold = true
-		waitForMap("Loading the streets...", jumped, model:GetPivot().Position)
-		while not bodyIn and os.clock() - tArrived < BODY_MAX_WAIT and UI.loadingWaiting() do
+		local quick = UI.quickSwap and not jumped -- (26 Dec: a car job's car change on the spot, behind a short black: CarJobsClient)
+		if not quick then
+			waitForMap("Loading the streets...", jumped, model:GetPivot().Position)
+		end
+		while not bodyIn and os.clock() - tArrived < (if quick then 3 else BODY_MAX_WAIT) and (quick or UI.loadingWaiting()) do
 			task.wait(0.05)
 		end
 		Driving.loadHold = false

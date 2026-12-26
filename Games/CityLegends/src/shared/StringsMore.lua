@@ -845,6 +845,7 @@ local T: { [string]: { any } } = {
 	["cj.paid"] = { "CAR DELIVERED", "ကား ပို့ပြီးပါပြီ", true },
 	["cj.car"] = { "The car", "ကားအတွက်", true },
 	["cj.quiet"] = { "No alarm", "အချက်ပေးသံ မမြည်", true },
+	["cj.alarm"] = { "Alarm", "အချက်ပေးသံ", true },
 	["cj.passes"] = { "Close passes", "ကပ်ဖြတ်မှု", true },
 	["cj.hits"] = { "Hits", "တိုက်မိမှု", true },
 	["cj.bonus"] = { "Your bonuses", "သင့် အပိုငွေ", true },

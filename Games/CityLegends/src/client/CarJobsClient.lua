@@ -433,6 +433,7 @@ end
 local lockCard: any = nil
 local lockStop: { RBXScriptConnection } = {}
 local green: any, marker: any, tries = nil, nil, {} :: { any }
+local pillsOff: any = nil -- (the GET IN button of your own car: it waits while the lock is open)
 local stillAt: number? = nil -- (tapped: the marker stands where it was until the server's answer)
 
 local function closeLock()
@@ -443,6 +444,10 @@ local function closeLock()
 	if lockCard then
 		lockCard:Destroy()
 		lockCard = nil
+	end
+	if pillsOff then
+		pillsOff.Visible = true
+		pillsOff = nil
 	end
 	stillAt = nil
 	for _, s in stands do
@@ -487,6 +492,11 @@ local function showLock()
 	if not lockCard then
 		for _, s in stands do
 			s.prompt.Enabled = false
+		end
+		local pills = player.PlayerGui:FindFirstChild("Pills", true)
+		if pills and pills.Visible then
+			pills.Visible = false
+			pillsOff = pills
 		end
 		local w, h = q(620, 344), q(188, 112)
 		lockCard = Pack.scaled({ Name = "CarJobLock", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(60, 14)), Size = UDim2.fromOffset(w, h), Parent = UI.screen() })
@@ -556,11 +566,14 @@ end
 ---------------------------------------------------------------------
 -- the pay card
 ---------------------------------------------------------------------
+-- (under the police stars while they count)
+local function payTop(): number
+	return if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then q(170, 66) else q(120, 10)
+end
+
 local function payCard(m: any)
-	local rows = { { "The car", m.base } }
-	if m.quiet > 0 then
-		table.insert(rows, { "No alarm", m.quiet })
-	end
+	-- (loud: the whole pay first, then what the alarm took; so the same number is never there twice)
+	local rows = if m.quiet > 0 then { { "The car", m.base }, { "No alarm", m.quiet } } else { { "The car", m.base + D.Quiet }, { "Alarm", -D.Quiet } }
 	if m.passes > 0 then
 		table.insert(rows, { "Close passes", m.passes * D.Pass })
 	end
@@ -572,7 +585,7 @@ local function payCard(m: any)
 	end
 	local mid, w = Pack.mid(q(520, 300))
 	local line, head = q(38, 19), q(70, 36)
-	local c = Pack.scaled({ Name = "CarJobPay", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, q(120, 10)), Size = UDim2.fromOffset(w, head + #rows * line + q(14, 8)), Parent = UI.screen() })
+	local c = Pack.scaled({ Name = "CarJobPay", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, payTop()), Size = UDim2.fromOffset(w, head + #rows * line + q(14, 8)), Parent = UI.screen() })
 	local face = Pack.card(Pack.LOOK.green, { Name = "Face", Size = UDim2.fromScale(1, 1), Parent = c }, "TextButton")
 	local side = q(24, 14)
 	local function word(words: string, y: number, h: number, size: number, out: number, color: Color3, align: any): any
@@ -608,6 +621,7 @@ local function payCard(m: any)
 		local stop = os.clock() + 7
 		while c.Parent and os.clock() < stop do
 			c.Visible = not covered()
+			c.Position = UDim2.new(0.5, mid, 0, payTop())
 			if Driving.isDriving() and Driving.getSpeed() > 40 then
 				break -- (you are off again: nothing over the road)
 			end
@@ -692,6 +706,10 @@ end
 local paidNow = false -- (after a job: your own car is coming)
 local function black(seconds: number)
 	local start = os.clock()
+	UI.quickSwap = true -- (Main.client's tryAttach: the streets are here already, no loading screen)
+	task.delay(seconds, function()
+		UI.quickSwap = false
+	end)
 	UI.fade(true, 0.3)
 	local before = Driving.getModel()
 	local stop = os.clock() + seconds
