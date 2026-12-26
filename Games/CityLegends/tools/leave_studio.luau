@@ -23,6 +23,8 @@ if not LOOK and string.find(pd.Source, TEST, 1, true) then
 end
 bad(string.find(pd.Source, LIVE, 1, true), "store: " .. tostring(string.match(pd.Source, "PlayerData%.storeName = [^\n]*")))
 
+bad(not SS:FindFirstChild("_TestKeep"), "test switches are still on: run _G.testOff() first (tools/test_play.luau)")
+
 -- test parts
 local MARKS = { "_PlayKit", "_T27", "_TestNew", "_WhatIf", "_WhatIfMove", "_CityCheck", "_CityCheckServer", "_CityCheckClient", "_CityWire", "_ServerTmp", "ZZ_Test" }
 for _, root in { workspace, RS, SS, SSS, SP.StarterPlayerScripts, SP.StarterCharacterScripts, game.StarterGui, game.ReplicatedFirst } do
