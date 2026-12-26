@@ -471,7 +471,7 @@ GAMES.grab = {
 			me.eye = pic("cctv", q(230, 112), { Position = UDim2.new(0.5, q(330, 168), 0, q(170, 84)), Rotation = -16, ZIndex = 6, Parent = me.stage })
 			me.lamp = glow(q(300, 156), q(300, 156), GREEN, { ImageTransparency = 0.7, Position = me.eye.Position, ZIndex = 5, Parent = me.stage })
 		end
-		say(if me.calm then "TAP FAST" else "TAP FAST, STOP WHEN IT LOOKS")
+		say(if me.calm then "CLICK FAST" else "CLICK FAST, STOP WHEN IT LOOKS") -- (a phone reads TAP: Strings, .touch)
 	end,
 	step = function() end,
 	frame = function(me, _dt, t)
@@ -521,9 +521,14 @@ GAMES.grab = {
 		end
 		me.taps += 1
 		me.fill.Size = UDim2.fromScale(me.taps / me.p.taps, 1)
-		local img = me.pile[#me.pile]
-		if img then
+		-- (the pile is a drawing: it gets lower only for the last eighteen)
+		local top = me.pile[#me.pile]
+		if top and me.p.taps - me.taps < #me.pile then
 			me.pile[#me.pile] = nil
+			fly(top, math.random(-200, 200))
+		elseif top then
+			local img = top:Clone()
+			img.Parent = me.stage
 			fly(img, math.random(-200, 200))
 		end
 		hit("HandThud", 0.75, 0.9 + me.taps % H.Taps * 0.06)

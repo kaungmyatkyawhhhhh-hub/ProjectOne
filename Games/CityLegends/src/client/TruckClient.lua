@@ -128,8 +128,8 @@ local function moveLane(t: number, dt: number)
 		local p, way = TruckPath.lane(t, LANE[i])
 		if p then
 			local right = way:Cross(Vector3.yAxis).Unit
-			-- (flat on the road: a beam lies across its attachment's Y axis, along its X axis)
-			a.CFrame = CFrame.fromMatrix(p + right * offset + Vector3.new(0, 0.35, 0), -way, right)
+			-- (flat on the road: a beam runs along its attachment's X axis, Y is its face)
+			a.CFrame = CFrame.fromMatrix(p + right * offset + Vector3.new(0, 0.35, 0), -way, right:Cross(way))
 		end
 	end
 	local good = TruckPath.lined(t, me.Position)

@@ -88,12 +88,12 @@ end
 ---------------------------------------------------------------------
 -- grab
 ---------------------------------------------------------------------
-H.Taps = 6 -- for one handful
-H.Quickest = 0.055 -- s between two
+H.Taps = 8 -- for one handful
+H.Quickest = 0.07 -- s between two (two thumbs do 12 a second)
 H.Warn = 0.5 -- the camera's lamp blinks this long before it looks
 
 local function grab(rng: any, hands: number, calm: boolean?): any
-	local looks, t = {}, rng:NextNumber(1.3, 2.1)
+	local looks, t = {}, rng:NextNumber(0.9, 1.6)
 	while not calm and t < 40 do
 		local long = rng:NextNumber(0.9, 1.5)
 		table.insert(looks, { t, t + long })

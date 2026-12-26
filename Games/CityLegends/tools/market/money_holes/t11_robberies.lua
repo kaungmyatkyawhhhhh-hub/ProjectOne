@@ -1,7 +1,8 @@
--- 11: robberies and guns (server/Rob, Guns, CashTruck): taps, the bag, the shutter, the streak and the hour's limit, every
+-- 11: robberies and guns (server/Rob, Guns, CashTruck): the hand games (shared/HandData), the bag, the shutter, the streak and the hour's limit, every
 -- rule of a shot, the truck's bags; and what a good player makes a minute
 dofile((arg[0]:gsub("[^/\\]*$", "")) .. "common.lua")
 local PD = plainData()
+getmetatable(Vector3.new(0, 0, 0)).Lerp = function(p, q, k) return p + (q - p) * k end
 C.Robberies = { Locks = true, Shutter = true, Risk = true, Streak = true, Truck = true }
 C.Guns = { On = true }
 workspace.p.GetServerTimeNow = function() return 1e9 + R.now end
@@ -61,30 +62,102 @@ end
 local function drive(p, pos, sps) p.p.Character = false cars[p] = cars[p] or newCar("kio_ev6") at(cars[p], pos, sps) end
 local function person(id) local p = newPlayer(id, "P" .. id) got[p] = {} return p end
 local function lock(p, kind, o) o = o or {} o.kind = kind o.at = o.at or p.Character.root.Position o.miss = o.miss or function() end o.done = o.done or function() end return Rob.openLock(p, o) end
-local function tapAt(p, off)
-	local l = got[p].lock
-	local t = l.t0 + l.zone * l.sweep
-	if off then t = l.t0 + (l.zone > .5 and .02 or .95 * l.sweep) end
-	R.run(math.max(0, t - (1e9 + R.now)) + 0.05)
-	return rob(p, "tap", t)
-end
+local H = require("HandData")
+local function at_(p, dt) R.run(math.max(0, got[p].lock.t0 + dt - (1e9 + R.now)) + 0.03) end -- waits until dt s after its start
+local function send(p, a) a.t = a.t or 1e9 + R.now return rob(p, "hand", a) end
+-- plays the open one: how = nil: well, "bad": the thing that makes a noise, once
+local play = {
+	catch = function(p, l, how)
+		local n = 0
+		for i, note in ipairs(l.p.notes) do
+			if (not note.red) or how == "bad" then
+				if got[p].lock ~= l then return n end
+				at_(p, note.t + 0.5)
+				if send(p, { i = i }) == "good" then n = n + 1 end
+			end
+		end
+		R.run(3)
+		return n
+	end,
+	dial = function(p, l, how)
+		if how == "bad" then at_(p, 0.6) return send(p, { loud = true }) end
+		at_(p, l.p.turn / 200)
+		return send(p, { turned = l.p.turn + 3 })
+	end,
+	grab = function(p, l, how)
+		local dt, left = 0.1, l.p.taps
+		if how == "bad" then
+			at_(p, l.p.looks[1][1] + 0.3)
+			return send(p, { taps = { l.p.looks[1][1] + 0.2, l.p.looks[1][1] + 0.3 } })
+		end
+		while left > 0 and got[p].lock == l and dt < 40 do
+			local taps = {}
+			for _ = 1, 3 do
+				if not H.camera(l.p, dt) and left > 0 then taps[#taps + 1] = dt left = left - 1 end
+				dt = dt + 0.12
+			end
+			at_(p, dt)
+			if #taps > 0 then send(p, { taps = taps }) end
+		end
+		return dt
+	end,
+	cut = function(p, l, how)
+		if how == "bad" then at_(p, 0.6) return send(p, { loud = true }) end
+		local path = {}
+		for a = 5, 360, 8 do for _, v in ipairs({ a, H.radius(l.p, a) + 0.05, a / 200 }) do path[#path + 1] = v end end
+		at_(p, 1.9)
+		return send(p, { path = path }), path
+	end,
+}
+local function hands(p, how) local l = got[p].lock return play[l.game](p, l, how) end
 
----------------- taps
+---------------- the hand games
 local p = person(1) walk(p, Vector3.new(100, 0, 0))
-local done, miss, off = 0, 0, 0
-local function count() return { done = function() done = done + 1 end, miss = function() miss = miss + 1 end, letgo = function() off = off + 1 end } end
-assert(lock(p, "atm", count()))
-for _ = 1, 3 do tapAt(p) end
-check("honest", "three good taps open an ATM", done == 1 and miss == 0 and off == 0)
-lock(p, "atm", count()) tapAt(p, true) for _ = 1, 3 do tapAt(p) end
-check("honest", "a miss is heard, and it still opens", done == 2 and miss == 1)
-lock(p, "atm", count()) walk(p, Vector3.new(200, 0, 0)) R.run(0.6)
-check("honest", "walks away: the lock closes, free for the next", off == 1)
-lock(p, "atm", count())
+local done, miss, off, good = 0, 0, 0, 0
+local function count(o) o = o or {} o.done = function() done = done + 1 end o.miss = function() miss = miss + 1 end o.letgo = function() off = off + 1 end o.good = o.good or function() good = good + 1 return true end return o end
+local function zero() done, miss, off, good = 0, 0, 0, 0 end
+local function tries(kind, o, name, fn) for _ = 1, 25 do zero() assert(lock(p, kind, count(o and { hands = o.hands, narrow = o.narrow }))) local ok, why = fn() Rob.letgo(p) R.run(1) if not ok then check("honest", name, false, why) return end end check("honest", name, true) end
+tries("atm", nil, "ATM: every note he snatches is his, no alarm", function() local n = hands(p) return n == H.Notes and good == n and miss == 0 and done == 1, n end)
+tries("atm", nil, "ATM: the red packs are heard, the notes stay his", function() hands(p, "bad") return good == H.Notes and miss >= H.Reds - 1, miss end) -- (two in one moment are one noise)
+tries("vault", nil, "vault: four numbers", function() for k = 1, 4 do if got[p].lock.k ~= k or hands(p) ~= "good" then return false, k end end return done == 1 and miss == 0 end)
+tries("vault", nil, "vault: too fast is heard, and it still opens", function() hands(p, "bad") for _ = 1, 4 do hands(p) end return done == 1 and miss == 1 end)
+local slow = 0
+tries("cart", { hands = 3 }, "cart: 24 good taps are three handfuls, none while it looks", function() slow = math.max(slow, hands(p)) return done == 1 and good == 3 and miss == 0, good .. " " .. miss end)
+info(string.format("a cart at 8 taps a second: %.0f s at the most", slow))
+tries("cart", { hands = 3 }, "cart: a tap while it looks is heard once a look", function() hands(p, "bad") return miss == 1 and good == 0, miss end)
+tries("scoop", nil, "broken case: only fast", function() hands(p) return done == 1 and miss == 0 end)
+tries("case", { narrow = 0.6 }, "case: along the narrowest line", function() return hands(p) == "good" and done == 1 and miss == 0 end)
+tries("dome", nil, "dome: two of them", function() hands(p) hands(p) return done == 1 end)
+zero() lock(p, "atm", count()) walk(p, Vector3.new(200, 0, 0)) R.run(0.6)
+check("honest", "walks away: it closes, free for the next", off == 1)
+
+lock(p, "atm", count()) zero()
 local l = got[p].lock
-check("cheat", "a tap from the future, before the start, twice the same, no number", not rob(p, "tap", l.t0 + 99) and not rob(p, "tap", l.t0 - 1) and not rob(p, "tap", 0 / 0) and not rob(p, "tap", "x"))
-check("cheat", "a second lock at the same time", not lock(p, "vault", count()))
-Rob.letgo(p)
+check("cheat", "from the future, before the start, no number, no note, a text", not send(p, { i = 1, t = l.t0 + 99 }) and not send(p, { i = 1, t = l.t0 - 1 }) and not send(p, { i = 1, t = 0 / 0 }) and not rob(p, "hand", "x") and not send(p, { i = 99, t = 1e9 + R.now }) and good == 0)
+at_(p, 0.2) for _ = 1, 20 do send(p, { i = 1 }) for i = 5, 15 do send(p, { i = i }) end end
+check("cheat", "the same note twenty times, notes that aren't out yet", good == 1, good)
+check("cheat", "a second one at the same time", not lock(p, "vault", count()))
+walk(p, Vector3.new(260, 0, 0)) check("cheat", "from far away", not send(p, { i = 2 })) walk(p, Vector3.new(200, 0, 0)) Rob.letgo(p) R.run(1)
+zero() lock(p, "vault", count()) l = got[p].lock at_(p, 0.02)
+check("cheat", "the vault's number in no time: heard, not opened", send(p, { turned = l.p.turn }) == "miss" and got[p].lock.k == 1 and miss == 1)
+check("cheat", "a wrong number, no number", not send(p, { turned = l.p.turn + 40 }) and not send(p, { turned = 0 / 0 }) and not send(p, {})) Rob.letgo(p) R.run(1)
+zero() lock(p, "scoop", count()) l = got[p].lock at_(p, 0.3)
+do local all = {} for i = 1, 40 do all[i] = 0.001 * i end send(p, { taps = all }) send(p, { taps = all }) end
+check("cheat", "forty taps in a blink: one", good == 0 and done == 0) at_(p, 0.6) Rob.letgo(p) R.run(1)
+zero() lock(p, "cart", count({ hands = 3 })) l = got[p].lock at_(p, 0.2)
+do local n = 0 while n < 300 and got[p].lock == l do local t = 1e9 + R.now - l.t0 send(p, { taps = { t - 0.12, t - 0.06, t } }) R.run(0.1) n = n + 1 end end
+check("cheat", "hammers through every look: heard", miss >= 1, miss) Rob.letgo(p) R.run(1)
+zero() lock(p, "case", count({ narrow = 1 })) l = got[p].lock
+local path
+path = {} for a = 5, 360, 8 do for _, v in ipairs({ a, H.radius(l.p, a), a / 200 }) do path[#path + 1] = v end end
+at_(p, 0.1) check("cheat", "a whole cut in a tenth of a second", not send(p, { path = path }))
+at_(p, 2) local part, far, jump = {}, {}, {}
+for i = 1, #path do part[i] = path[i] far[i] = path[i] end
+for i = #path, #path / 2, -1 do part[i] = nil end while #part % 3 ~= 0 do part[#part] = nil end
+for i = 2, #far, 3 do far[i] = far[i] + 0.4 end
+for i = 1, #path, 3 do if (i // 3) % 5 == 0 then for k = 0, 2 do jump[#jump + 1] = path[i + k] end end end while #jump < 30 do jump[#jump + 1] = 1 end
+check("cheat", "half a cut, beside the line, with jumps, no table, a text in it", not send(p, { path = part }) and not send(p, { path = far }) and not send(p, { path = jump }) and not send(p, { path = 5 }) and not send(p, { path = { "a", "b", "c" } }) and done == 0)
+check("honest", "...and the right one still counts", send(p, { path = path }) == "good" and done == 1) R.run(1)
 
 ---------------- the bag
 p = person(2) drive(p, Vector3.new(5250, 0, 0))
@@ -141,12 +214,12 @@ check("cheat", "falls over in there to stand up outside: the bag is gone", dies:
 check("honest", "runs out of the door: he keeps it", runs:GetAttribute("Loot") == 5000)
 R.run(80)
 
--- a lock nobody taps at, and one that a police player holds
-p = person(24) walk(p, Vector3.new(700, 0, 0)) off, done = 0, 0
+-- one nobody plays, and one that a police player holds
+p = person(24) walk(p, Vector3.new(700, 0, 0)) zero()
 lock(p, "vault", count()) R.run(D.LockTime + 3)
 check("cheat", "stands at a lock for ever: it lets go", off == 1)
 lock(p, "atm", count()) p:SetAttribute("Officer", true)
-check("cheat", "becomes police with the lock open: no robbery", tapAt(p) == false and done == 0)
+at_(p, 0.3) check("cheat", "becomes police with it open: no robbery", send(p, { i = 1 }) == false and done == 0)
 R.run(1) check("honest", "...and the lock is free", off == 2)
 
 ---------------- shots
@@ -227,16 +300,16 @@ p.p.Character = false
 
 ---------------- the truck
 local Path = require("TruckPath")
-getmetatable(Vector3.new(0, 0, 0)).Lerp = function(p, q, k) return p + (q - p) * k end
 local function waitTruck() while not workspace:GetAttribute("TruckStart") do R.run(1) end end
 waitTruck()
-local function chase(list, seconds, firing) -- drives behind it, shoots, runs over the bags
+local function chase(list, seconds, firing, beside) -- drives behind it in the lane of its lock (beside: never), shoots, runs over the bags
 	local stop = R.now + seconds
 	while R.now < stop do
 		local pos, dir = Path.now(1e9 + R.now)
 		if not pos then return end
 		for _, q in ipairs(list) do
-			local at0 = pos - dir * 45
+			local at0 = Path.lane(1e9 + R.now, 45)
+			if beside or not firing then at0 = pos - dir * 45 + dir:Cross(Vector3.yAxis) * (if_(beside, -Path.spot(1e9 + R.now) * D.Truck.SpotOff + if_(Path.spot(1e9 + R.now) == 0, D.Truck.SpotOff, 0), 0)) end
 			drive(q, Vector3.new(at0.X, at0.Y, at0.Z), 78)
 			if firing then remotes.GunShot.OnServerEvent:Fire(q, dir) end
 		end
@@ -266,6 +339,18 @@ check("honest", "each has his own bags, all of them", lx >= D.Truck.Bags * D.Tru
 check("cheat", "somebody who didn't hit it gets nothing", w:GetAttribute("Loot") == nil)
 check("honest", "stars for both", wanted[x] == D.Truck.Stars and wanted[y] == D.Truck.Stars and wanted[w] == nil)
 for _, q in ipairs({ x, y, w }) do cars[q] = nil q:SetAttribute("Loot", nil) end
+local function alone(id, beside)
+	while workspace:GetAttribute("TruckStart") do R.run(1) end
+	waitTruck()
+	local q = person(id) PD.get(q).Guns = { kite = true }
+	R.run(math.max(0, workspace:GetAttribute("TruckStart") - (1e9 + R.now)) + 1)
+	local since = R.now
+	while not workspace:GetAttribute("TruckOpen") and R.now < since + 60 do chase({ q }, 0.1, true, beside) end
+	cars[q] = nil
+	return R.now - since
+end
+local lane, off_ = alone(13, false), alone(14, true)
+check("honest", "alone: three times as quick from the lane of the lock", lane > 5 and lane < 11 and off_ > lane * 2 and off_ < 30, string.format("%.0f s, beside it %.0f s", lane, off_))
 
 ---------------- what a good player makes a minute (level 20, average luck): the pay of a visit / the time it takes
 boost = 1.4

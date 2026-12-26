@@ -52,7 +52,7 @@ local D = {
 			{ way = -1, lane = 2, from = 190, to = 580 },
 			{ way = 1, lane = 2, from = 250, to = 640 },
 		},
-		Shots = 30, -- power until the back doors open
+		Shots = 40, -- power until the back doors open
 		-- its lock slides along the doors: line your car up behind it and every shot counts three times
 		Spots = { -1, 1, 0, 1, -1, 0, -1, 0, 1 }, -- left, right, middle...
 		SpotTime = 2.6, -- s in each place
