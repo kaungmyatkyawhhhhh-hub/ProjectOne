@@ -1,6 +1,6 @@
 ---
 name: reach-the-reference
-description: Use when something we make must look, sound or feel as good as a reference (a game screen, map spot, lift, effect, sound set, trailer shot, web page, product picture) and one try isn't enough. One loop for every project - a reference card, a baseline that fails, a maker who fixes the biggest gap first, a blind checker, a written shortfall row each time it falls short, the owner decides, and the lesson stays. Also holds our rules for layered real sounds, colour that guides the eye, places that feel alive, and the test without a tutorial.
+description: Use when something we make must look, sound or feel as good as a reference (a game screen, map spot, lift, effect, sound set, icon, thumbnail, trailer shot, web page, product picture) and one try isn't enough. One loop for every project - a reference card, a baseline that fails, a maker who fixes the biggest gap first, a blind checker, a written shortfall row each time it falls short, the owner decides, and the lesson stays. Also holds our rules for layered real sounds, colour that guides the eye, places that feel alive, and the test without a tutorial.
 ---
 # Reach the reference
 
@@ -50,6 +50,9 @@ Check: `python scripts/attention_check.py shot.png --box x0,y0,x1,y1` (Pillow, n
 ## Places that feel alive (games)
 List what already moves first. Do the spots where players stand most. At least half of the details answer the player. Sound only when someone really does something. Walkways stay clear, one reaction at a time with a pause between. On the player's own screen only, one shared loop, only nearby, off on weak phones. Measure before and after, then a real phone.
 
+## Icons and thumbnails
+Owner, 27 Dec 2026: "U can use those for the making of thumbnails and icons too." Reference = the strongest icon or thumbnail next to which ours will stand. Card lines: what is seen first, the story in one second, brightness against the background, few colours, readable very small (icon 50 px, thumbnail 300 px), clearly not a copy. Judge it between its rivals, not alone. The attention check shows the order in which the eye moves: the first two spots must tell the story (example: the giant's fists, then the kid's face). Three rough ideas on one sheet, the owner picks, then finish that one. Nothing in the picture that isn't in the product.
+
 ## The test without a tutorial (games, shops, any first screen)
 Hide every popup, arrow, hint and instruction for a moment. Show the same few pictures to three fresh Sonnet agents, separately, with no hint: what is this, where would you go or press first, what draws your eye, what confuses you, how sure are you? All three must name the intended place on their own; agreeing on a wrong place is a fail. Then change light, paths, landmarks, size and order, and ask three new ones. It's a filter, not proof: real people decide. Put the tutorial back afterwards.
 
@@ -63,7 +66,8 @@ Possible: materials with normal and roughness maps, depth in the air, subtle blo
 ## Runs
 | Day | Game, piece | Reference | Result |
 |---|---|---|---|
-| 27 Dec | GYM ARC, first run | | running |
+| 27 Dec | GYM ARC, first run (spawn, sounds) | | waits for Studio |
+| 27 Dec | GYM ARC, icon and thumbnails | strongest gym-game thumbnail | running |
 | 26 Dec | Myanmar City, The Central's shop corner at night | owner's photo of 20 Nov | running |
 
 Sources and the longer studies: `references/`; where each step of the loop comes from, with the measured evidence: `Roblox Playbook/Research notes/2026-12-26 Research - make, judge, repair, learn.md`.

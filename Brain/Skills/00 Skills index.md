@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-27: reach-the-reference now also covers icons and thumbnails; roblox-icon-thumbnail points to it (installed plugin copy: re-upload).
 - 2026-12-27: **new skill reach-the-reference** (user skill, for every project): one loop with written feedback, seven-layer real sounds, colour that guides the eye, living places, test without a tutorial; first test run is GYM ARC.
 - 2026-12-27: roblox-game-sounds: sound is part of every feature's "done"; real recordings only now stands at the top (installed plugin copy: re-upload).
 - 2026-12-27: roblox-icon-thumbnail + roblox-chatgpt-art-pipeline: lessons from LEGENDARY 5%! (a number needs its meaning, the game's own rarity word, one character sheet per prompt) (installed plugin copies: re-upload).
@@ -437,4 +438,3 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-26: verify-gymarc: pictures leave out AlwaysOnTop screens, look at the 15 s after a scene, tap at a child's pace, FreshPlayer off needs a real edit to be saved.
 - 2026-12-26: roblox-vfx-reveal: worn auras are light only, no props (owner's rule): what counts as a prop, how rarer still looks better, light behind the body.
 - 2026-12-27: roblox-icon-thumbnail, roblox-chatgpt-art-pipeline, roblox-ui-pro (two reference pages): owner rejects LuckiestGuy sticker words on pictures ("the exact one that every claude uses"). Start with no words; else words as real objects in the scene or lettering drawn for that character. The two plugin skills: vault copy only, re-upload by the owner.
-- 2026-12-27: reach-the-reference: joined with the Myanmar City session's own loop (that skill is gone again): test the judge on pairs the owner decided, `pair_judge.py`, two cheap versions first, causes, lessons on trial, `sheet.md`.
