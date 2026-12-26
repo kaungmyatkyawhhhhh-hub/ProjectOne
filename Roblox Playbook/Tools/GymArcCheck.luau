@@ -460,7 +460,7 @@ function Check.ServerMain(holder)
 				end
 				return player:GetAttribute("FirstStep") ~= step
 			end)
-			-- (one rep takes 0.5 to 1 s; under it a child thinks the button is broken)
+			-- (one rep takes 0.5 to 1 s; with a longer gap a child thinks the button is broken)
 			b.want(slow < 2.2, string.format("%s: tapping all the time, but %.1f s without a rep after rep %d | want under 2.2", step, slow, where))
 		end
 		if not on("Bench", 6) then return end
