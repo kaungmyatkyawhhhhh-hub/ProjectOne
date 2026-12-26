@@ -1,7 +1,7 @@
 -- makes the October bodies as ReplicatedStorage.BodyStagesV19 (the name the scripts know); body v19 waits in ServerStorage.BodyStagesV19_before_October (remove.luau).
 -- IDS = the uploaded models. TRY = true: only in memory. SHAPES = false: without the uploads, to check places and joints.
 local TRY, SHAPES = true, true
-local IDS = {--IDS--}
+local IDS = {78236831001718, 81251071452453, 89394716847282, 71050578933029, 121505603998920, 99543966799718, 117693764061348, 135548543453679, 86997477219779, 77521072134872, 107814134928813, 90974965727755, 124243847216418, 134945294116632, 132397516850776, 111031783118460, 84701250953986, 126047700800720, 115146524741053, 112423434105644, 104162874297602, 139243655627609, 116045410809354, 131180353954580, 137042306376244}
 local T = (function()
 return {
 	{mid = {UpperTorso = {0.0, 4.1443, -0.012}, LowerTorso = {0.0, 2.9964, -0.0126}, UpperArm = {1.9514, 4.5006, 0.0868}, LowerArm = {2.1378, 3.5297, 0.1195}, UpperLeg = {0.624, 2.0452, 0.0334}, LowerLeg = {0.7057, 0.9581, 0.0643}, Hand = {2.2557, 2.8458, 0.0767}, Foot = {0.7355, 0.3051, -0.054}}, ext = {UpperTorso = {3.7236, 2.4264, 1.6318}, LowerTorso = {2.2398, 0.6642, 1.417}, UpperArm = {1.1364, 1.3556, 1.1948}, LowerArm = {1.122, 1.1725, 1.1598}, UpperLeg = {1.0362, 1.6689, 1.2033}, LowerLeg = {1.0532, 1.2017, 1.2936}, Hand = {0.9886, 1.2488, 0.9742}, Foot = {1.0416, 0.6103, 1.5729}}, joint = {Neck = {0.0, 5.3, 0.0687}, Waist = {0.0, 3.1755, 0.0687}, Shoulder = {1.5585, 4.9853, 0.0687}, Elbow = {2.274, 4.0186, 0.0687}, Wrist = {2.274, 3.0096, 0.0687}, Hip = {0.6935, 2.6254, 0.0687}, Knee = {0.7506, 1.5352, 0.0687}, Ankle = {0.815, 0.3074, 0.0687}}, shoulder = {3.7236, 2.4132, 1.8802}, fit = 0.9985, side = 1.7335, inner = 1.5273},

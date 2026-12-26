@@ -1,7 +1,7 @@
 ---
 tags: [gymarc, progress]
 ---
-# Light October body (26 Dec 2026, offline, look approved, not in the game)
+# Light October body (26 Dec 2026, look approved, in the place since v5088, not published)
 **Ask, owner:** go back to the real October muscles where each one grows alone; "I like this shape, now we just need it to have defined serratus anteriors, obliques and abs"; then "a bit more robust", lats that look right in the double biceps, "a better lowerback". Limit 20-30k triangles. Nothing uploaded, nothing in Studio.
 
 - **Built:** the real 7 Oct muscle set, every body part wrapped into ONE closed sheet that keeps each muscle's own push. 110,654 triangles became 28,482 (light 8,642), hands and feet included. Biggest mesh 11,200.
@@ -15,3 +15,4 @@ Pictures, files and steps are private on the owner's PC: side-session notes, fol
 - **Later, owner: "the upper traps are too big":** their push is now 0.38 of October's (about a third of the height at size 25), rest unchanged. Same triangles, all checks pass again. Owner: **"Yes, this body"** (the look; no yes for uploads).
 - **Outfit and skins fitted (offline):** the dark outfit is plain part colour, no pictures. Inferno, Frostbite and Black Marble painted on the new arms with the approved painter: 26 pictures, one set for all sizes, main and light. Layout check passes at 25 sizes. Uploads later: 25 light bodies + 26 pictures = 51.
 - **Next:** time per change, the game's animations and phone speed in a separate Studio copy, after the owner's yes and with the Studio lock.
+- **In the place, v5088 (not published):** owner: "no test the body, just put in the game", then "Yes, upload them". 25 bodies uploaded, all approved; no skin uploads needed (the arms keep v19's print layout). Your own body 27,958 triangles, other people and weak phones 8,118 (v19: 11,698 for everybody). Growth per body part, not yet per single muscle. Details and way back: `Patches/2026-12-26 October body/README.md`.
