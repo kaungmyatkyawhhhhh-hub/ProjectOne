@@ -1246,7 +1246,10 @@ local rp = RaycastParams.new()
 rp.FilterType = Enum.RaycastFilterType.Exclude
 local skip = { stage, player.Character }
 for _, name in { "PlayerCars", "Traffic", "YangonStreetLife", "Pedestrians" } do
-table.insert(skip, workspace:FindFirstChild(name))
+local o = workspace:FindFirstChild(name)
+if o then
+table.insert(skip, o)
+end
 end
 rp.FilterDescendantsInstances = skip
 local worst, none = 0, 0
@@ -1542,6 +1545,6 @@ server("clean", nil, 5)
 _G.FILM = nil
 return "everything is back and the stage is gone"
 end
-FILM.inside = { S = S, shots = shots, cars = cars, props = props, people = people, groundOf = groundOf, piecesOf = piecesOf, posed = posed, poseOf = poseOf, getaway = getaway, anims = DATA.anims }
+FILM.inside = { S = S, cameraOf = cameraOf, bodyOf = bodyOf, shots = shots, cars = cars, props = props, people = people, groundOf = groundOf, piecesOf = piecesOf, posed = posed, poseOf = poseOf, getaway = getaway, anims = DATA.anims }
 _G.FILM = FILM
 return "film player ready: " .. #shots .. " shots. First _G.FILM.still(5, 10.5)"

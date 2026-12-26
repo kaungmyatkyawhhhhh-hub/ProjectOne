@@ -100,13 +100,13 @@ def letters(m, g, h, place, depth=.16):       # solid letters; place(x, z, out) 
             for i in range(len(r)): a, b = r[i - 1], r[i]; m.poly([place(*a, 0), place(*b, 0), place(*b, depth), place(*a, depth)], [(0, 0)] * 4)
 def disc(m, x, y, z, r, n=8): m.poly([(x + r * math.cos(-t * 2 * math.pi / n), y + r * math.sin(-t * 2 * math.pi / n), z) for t in range(n)], [(0, 0)] * n)   # faces down
 
-sheet = sheet_mat(); warm = neon('neon_warm', (255, 250, 172), 1.12); white = neon('neon_white', (240, 246, 255), 1.); red = neon('neon_red', (238, 30, 48), 1.)
+sheet = sheet_mat(); warm = neon('neon_warm', (255, 240, 158), 1.1); white = neon('neon_white', (240, 246, 255), 1.); red = neon('neon_red', (238, 30, 48), 1.)
 S = M('corner_shell', sheet); N = M('corner_strips', warm); Wt = M('corner_white', white); G = M('corner_green', sheet)
 NEAR, FAR = (SR, S_P0), (S_P1, S_END)
 
 # ---------------------------------------------------------------- both versions: the pieces that make the outline
-for a, b in (NEAR, FAR):
-    bar(S, 'metal', a, b, -2.4 if REAL else .02, .75, 25.82, 26.28, 'ftb' if not REAL else 'ftb'); bar(S, 'metal', a, b, -2.4 if REAL else .02, .8, Z['led0'], 15.98)
+bar(S, 'metal', *NEAR, -2.4 if REAL else .02, .75, 25.82, 26.28); bar(S, 'metal', *NEAR, -2.4 if REAL else .02, .8, Z['led0'], 15.98)
+bar(S, 'metal', *FAR, .02, .75, FZ['mid1'] + .02, FZ['up0'] - .02); bar(S, 'metal', *FAR, -.6, .8, FZ['led0'], FZ['mid0'] - .02)
 bar(S, 'metal', SR, S_END, -.7, .9, Z['up1'], Z['top'], 'ftbi')
 roof = [P(s, -.65) for s in steps(SR, S_END)]; roof = roof + [(SR * -1, roof[-1][1])]; S.poly([(*p, 33.7) for p in roof[::-1]], [T('metal', .5 + (p[0] % 4) * .5, .5) for p in roof[::-1]], .8)
 w, h = size('pier')                                                  # the stone pier, one stud proud, seen from its side too
@@ -134,7 +134,7 @@ for (a, b), (c, d) in zip(PIL, PIL[1:]):
         u, v = b + (c - b) * i / 6, b + (c - b) * (i + 1) / 6
         for y, z0, z1 in ((2.5, 12.18, 12.42), (2.85, 11.92, 12.08)): S.poly([(u, y, z0), (v, y, z0), (v, y, z1), (u, y, z1)], [T('cove', 0, 0), T('cove', 4, 0), T('cove', 4, 1), T('cove', 0, 1)], 1.); S.poly([(u, 3.3, z0), (v, 3.3, z0), (v, y, z0), (u, y, z0)], [T('cove', 0, .7), T('cove', 4, .7), T('cove', 4, 1), T('cove', 0, 1)], .8)
     for i in range(4): disc(Wt, b + (c - b) * (i + .5) / 4, 1.3, 12.69, .24)
-for a, b in PIL: box(S, 'brick', a, b, 1.5, 3.9, -2.4, 12.7, 'nws', tuple((.62 if a < 1 else 1.) * v for v in (.98, 1.02, .9, 1, 1, 1)), (0, 12.4), True)
+for a, b in PIL: box(S, 'brick', a, b, 1.5, 3.9, -2.4, 12.7, 'nws', tuple((.33 if a < 1 else 1.) * v for v in (.98, 1.02, .9, 1, 1, 1)), (0, 12.4), True)
 for i, x in enumerate((27.35, 53.85)): box(S, f'bl{i+1}', x - .1, x + .1, -1., 1.35, 9.95, 11.45, 'ns', uz=(0, 1.6), fit=True); box(S, 'metal', x - .1, x + .1, -1., 1.35, 9.95, 11.45, 'wetb'); box(S, 'metal', x - .05, x + .05, .1, .2, 11.5, 12.7, 'nwse')
 # pylons, wayfinding post
 for x in PYL:
@@ -142,26 +142,29 @@ for x in PYL:
     box(S, 'metal', x + .6, x + 1.6, y - .5, y + .1, 13.12, 13.4, 'nwset'); disc(Wt, x + 1.1, y - .2, 13.06, .36); Wt.poly([(x + .62, y - .56, 13.05), (x + 1.58, y - .56, 13.05), (x + 1.58, y - .56, 13.45), (x + .62, y - .56, 13.45)], [(0, 0)] * 4)
 box(S, 'totem', -35.3, -33.6, -8., -6., -1.8, 10.6, 'nwse', (1.02, .95, .8, .8, 1, 1), (0, 12.4), True, dict(w='post', s='post', e='post')); box(S, 'stone', -35.3, -33.6, -8., -6., -1.8, 10.6, 't')
 # terrace, steps, railing
-TN = 1.1
-floor(S, 'stone', -33.2, DX1, -6.7, 0., 0., 1.05); floor(S, 'stone', -33.2, DX1, 0., 4.9, 0., .85); skirt(S, 'stone', -33.2, DX1, -6.7, -2.4, 0, .7); box(S, 'stone', -33.2, -25., -6.7, 4.2, -2.4, 0, 'n', (.55,) * 6)
-floor(S, 'stone', -44., -33., 7., 58., TN, .8); box(S, 'stone', -44., -33.2, 2., 58., -2.4, TN, 'n', (.5,) * 6); box(S, 'stone', -34., -33.2, 1.9, 9., -2.4, 1.6, 'nwt', (.7,) * 6)
-for i in range(1, 6):
-    y = 7. - (i - 1) * 1.05; z = TN - .52 * i
-    S.poly([(-44., y, z), (-34., y, z), (-34., y, z + .52), (-44., y, z + .52)], [T('tread', 0, 0), T('tread', 4, 0), T('tread', 4, 1), T('tread', 0, 1)], .92); floor(S, 'stone', -44., -34., y - 1.05, y, z, .9)
-bar(S, 'fascia', S_P1, S_F + 4, .05, 3.4, 12.6, 13.4, 'ft', 'l', (1., .8, 1.), 'metal'); bar(S, 'lit', S_P1, S_F + 4, .05, 3.4, 12.6, 13.4, 'b', '', (1., 1., 1.))
+TN = 1.65; XS0, XS1 = -46., -38.
+floor(S, 'stone', -33.2, DX1, -6.7, 0., 0., 1.05); floor(S, 'stone', -33.2, DX1, 0., 4.9, 0., .85); skirt(S, 'stone', -33.2, DX1, -6.7, -2.4, 0, .7); box(S, 'stone', -33.2, -25., -6.7, 3.15, -2.4, 0, 'n', (.55,) * 6)
+floor(S, 'stone', XS0, -31.5, 7., 58., TN, .8); box(S, 'stone', XS0, -33.2, 0., 58., -2.4, TN, 'n', (.3,) * 6, (0, 4.)) if 0 else S.poly([(XS0, 58., -2.4), (XS0, 7., -2.4), (XS0, 7., TN), (XS0, 58., TN)], [T('stone', 0, 0), T('stone', 7, 0), T('stone', 7, 4), T('stone', 0, 4)], .3)
+box(S, 'stone', -35.65, -31.5, 3.2, 6.95, -2.4, TN, 'wst', (.8, .95, .7, 1, .8, 1)); box(S, 'post', XS1, -35.7, 1.9, 6.95, -2.4, TN, 'nwst', (.9, 1.5, .8, 1, .9, 1), (6., 12.), names=dict(t='stone'))
+for i in range(1, 6):                                                # five thin lit treads, then a landing
+    y = 7. - (i - 1); z = TN - .4 * i; y1 = y - 1. if i < 5 else 0.
+    for k in range(2): X = XS0 + 4 * k; S.poly([(X, y, z), (X + 4, y, z), (X + 4, y, z + .4), (X, y, z + .4)], [T('tread', 0, 0), T('tread', 4, 0), T('tread', 4, 1), T('tread', 0, 1)], 1.); S.poly([(X, y1, z), (X + 4, y1, z), (X + 4, y, z), (X, y, z)], [T('tread', 0, .02), T('tread', 4, .02), T('tread', 4, .5), T('tread', 0, .5)] if i < 5 else [T('tread', 0, .9), T('tread', 4, .9), T('tread', 4, .75), T('tread', 0, .75)], 1.)
+    S.poly([(XS0, y, -2.4), (XS0, y1, -2.4), (XS0, y1, z), (XS0, y, z)], [T('stone', 0, 0), T('stone', y - y1, 0), T('stone', y - y1, z + 2.4), T('stone', 0, z + 2.4)], .3)
+skirt(S, 'stone', XS0, XS1, 0., -2.4, TN - 2., .25)
+bar(S, 'fascia', S_P1, S_F + 4, .05, 3.4, 16.2, 17.2, 'ft', 'l', (1., .8, 1.), 'metal'); bar(S, 'lit', S_P1, S_F + 4, .05, 3.4, 16.2, 17.2, 'b', '', (1., 1., 1.))
 def rail(x0, x1, y, up=0.):
     for z, t in ((2.62 + up, .17), (1.75 + up, .07), (.9 + up, .07)): box(S, 'metal', x0, x1, y - t / 2, y + t / 2, z - t / 2, z + t / 2, 'nwse' + 'tb', (.55,) * 4 + (.8, .4))
     n = max(1, round((x1 - x0) / 4.4))
     for i in range(n + 1): x = x0 + (x1 - x0) * i / n; box(S, 'metal', x - .1, x + .1, y - .16, y + .08, -.05 + up, 2.5 + up, 'nwse', (.55,) * 6)
-rail(-31.6, -18.2, -6.1); rail(4., 26., -6.1); rail(31., 55., -6.1); rail(-43.8, -33.6, -2.)
+rail(-31.6, -18.2, -6.1); rail(4., 26., -6.1); rail(31., 55., -6.1); rail(-45.8, -34.4, -.4)
 # hedge: a clipped row with an uneven skin
-for x0, x1 in ((-39.8, -5.), (-4.9, 57.)):
-    n = round((x1 - x0) / 1.35); prof = [(-10.35, -1.45), (-10.5, -.1), (-10.25, .95), (-9.2, 1.22), (-8.2, .98), (-8.05, -1.45)]; R = []
+for x0, x1 in ((-40.6, -5.), (-4.9, 57.)):
+    n = round((x1 - x0) / 1.35); prof = [(-10.35, -1.3), (-10.5, -.1), (-10.25, .95), (-9.2, 1.22), (-8.2, .98), (-8.05, -1.3)]; R = []
     for i in range(n + 1): R.append([(x0 + (x1 - x0) * i / n + rnd.uniform(-.1, .1) * (0 < i < n), y + rnd.uniform(-.13, .13), z + (rnd.uniform(-.12, .12) if z > -1 else 0)) for y, z in prof])
     hv = [0, 1.5, 3., 3.3, 2.9, .2]; pp = lambda i: 9 * abs((i * 1.35 / 9) % 2 - 1)
     for i in range(n):
-        for j in range(5): S0, S1 = R[i], R[i + 1]; a = [S0[j], S1[j], S1[j + 1], S0[j + 1]]; u0, u1 = pp(i), pp(i + 1); G.poly(a, [T('hedge', u0, hv[j]), T('hedge', u1, hv[j]), T('hedge', u1, hv[j + 1]), T('hedge', u0, hv[j + 1])], ((.62, .62, .9, .9), (.9, .9, 1.25, 1.25), (1.25, 1.25, 1.8, 1.8), (1.8, 1.8, 1.2, 1.2), (1., 1., .6, .6))[j])
-    for r, s in ((R[0], 1), (R[-1], -1)): q = r[::-1] if s == 1 else r; G.poly(q, [T('hedge', 1 + p[1] + 11, p[2] + 1.9) for p in q], .8)
+        for j in range(5): S0, S1 = R[i], R[i + 1]; a = [S0[j], S1[j], S1[j + 1], S0[j + 1]]; u0, u1 = pp(i), pp(i + 1); G.poly(a, [T('hedge', u0, hv[j]), T('hedge', u1, hv[j]), T('hedge', u1, hv[j + 1]), T('hedge', u0, hv[j + 1])], ((.2, .2, .4, .4), (.4, .4, .6, .6), (.6, .6, 1., 1.), (1., 1., .8, .8), (.5, .5, .25, .25))[j])
+    for r, s in ((R[0], 1), (R[-1], -1)): q = r[::-1] if s == 1 else r; G.poly(q, [T('hedge', 1 + p[1] + 11, p[2] + 1.9) for p in q], .4)
 box(S, 'metal', DX0 - 40, -.2, 20., Y1 + 28.5, 0, 33., 'e', (.6,) * 6)
 
 # ---------------------------------------------------------------- strips on their bronze fins
@@ -169,22 +172,24 @@ def strips(l, z0, z1, only=lambda s: True):
     for s in l:
         if only(s): post(S, 'bronze', s, .13, .05, .62, z0 + .05, z1 - .05, (1., 1.05)); post(N, 'cove', s, .17, .68, .84, z0 + .1, z1 - .1)
 only = (lambda s: True) if REAL else (lambda s: s > S_ARC + 2)
-for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, 26.32, 33.58), (FLO, 16.02, 25.78)): strips(l, z0, z1, only)
+for l, z0, z1 in ((UP, 26.32, 33.58), (LO, 16.02, 25.78), (FUP, FZ['up0'] + .02, 33.58), (FLO, FZ['mid0'] + .02, FZ['mid1'] - .02)): strips(l, z0, z1, only)
 
 if REAL:    # ======================================================== a: rooms, panels and signs with real depth
     LT = json.load(open(f'{PIC}/letters.json')); Gl = M('corner_glass', glass_mat()); Rd = M('corner_red', red)
     wall(S, 'up', *NEAR, 26.28, Z['up1'], -.95, 1.12, Z['up0']); wall(S, 'mid', *NEAR, 15.98, 25.82, -2.2, 1., Z['mid0']); wall(S, 'mid', *NEAR, 24.05, 25.82, -.55, 1.08)
     wall(S, 'sp', SR, S_P0, Z['can1'], Z['led0'], 0.); wall(S, 'gnd', *NEAR, 0, Z['band0'], -.6); bar(S, 'frame', *NEAR, -.62, .02, 11.75, 12.45, 'fb')
     for a, b, o in ((.6, 48.9, .36), (49.2, 51.95, .42)):          # the sign as a box
-        z0, z1 = (Z['band0'], Z['band1']) if a < 1 else (7.1, 11.9); wall(S, 'band', a, b, z0, z1, o); bar(S, 'metal', a, b, -.5, o, z0, z1, 'tb', 'lr', (.5, .6, .5))
+        z0, z1 = (Z['band0'], Z['band1']) if a < 1 else (7.1, 11.9); wall(S, 'band', a, b, z0, z1, o); bar(S, 'metal', a, b, -.5, o, z0, z1, 'tb', '', (.5, .6, .5))
+        for s, k in ((a, 0), (b, 1)): p = [(*P(s, -.5), z0), (*P(s, o), z0), (*P(s, o), z1), (*P(s, -.5), z1)]; u = [T('band', -29. + i, 9. + j) for i, j in ((0, 0), (.5, 0), (.5, 2), (0, 2))]; S.poly(p if k else p[::-1], u if k else u[::-1], .5)
     for l, z0, z1 in ((UP, 26.4, 33.5), (LO, 16.1, 25.7)):          # the strips once more, as far behind the glass as they stand in front of it: a reflection that moves with you
-        for s in l: post(S, 'ghost', s, .09 if s < 30 else .14, -.84, -.74, z0, z1, (1., .7))
+        for s in l: post(S, 'ghost', s, .08, -.84, -.74, z0, z1, (1., .7))
+    for s in (42.95, 39.95): post(S, 'ghost', s, .17, -.84, -.74, 16.3, 25.3, (1., .7))
     for s in (3.9, 8.5, 12.87, 17.1, 21.5, 25.6, 28.4, 32.8, 36.3, 43.2, 48.4): post(S, 'frame', s, .1, -.42, .02, 16., 25.8, (.92, .7))
     bar(S, 'frame', *NEAR, -.42, .03, 23.98, 24.16, 'ftb'); bar(S, 'frame', *NEAR, -.42, .04, 16., 16.4, 'ft', '', (.62, .7, .5))
-    for s in (-.7, 4.3, 5.9, 11.2, 12.9, 17.35, 21.6, 25.9, 30.4, 32.9, 36.2, 39.4, 42.8, 46.): post(S, 'frame', s, .13, -.55, -.12, 0., 8.56, (1., .7))
+    for s in (-.7, 4.3, 5.9, 11.2, 12.9, 17.35, 21.6, 25.9, 30.4, 32.9, 36.2, 39.4, 42.8, 46.): post(S, 'frame', s, .13 if s < 37 else .09, -.55, -.12 if s < 37 else -.4, 0., 8.56, (1., .7))
     bar(S, 'frame', SR, 48.9, -.55, -.08, 7.45, 7.68, 'fb'); bar(S, 'frame', SR, 48.9, -.55, -.02, 0.02, .4, 'ft', '', (.6, .7, .6))
-    for l, z0, z1 in (('fup', 26.28, Z['up1']), ('fmid', 15.98, 25.82)): wall(S, l, *FAR, z0, z1, 0., 1., max(z0, UV[l]['z'][0]))
-    wall(S, 'flow', *FAR, 0, Z['led0'], -.4)
+    for l, z0, z1 in (('fup', FZ['up0'] - .02, Z['up1']), ('fmid', FZ['mid0'] - .02, FZ['mid1'] + .02)): wall(S, l, *FAR, z0, z1, 0., 1., max(z0, UV[l]['z'][0]))
+    wall(S, 'flow', *FAR, 0, FZ['led0'], -.4)
     wall(Gl, 'metal', *NEAR, 26.3, Z['up1'], 0.); wall(Gl, 'metal', *NEAR, 16.42, 25.8, .0)
     # dark block: wall round two real window holes, slats across them
     xs = [DX0, WIN[0][0], WIN[0][1], DXM, WIN[1][0], WIN[1][1], DX1]
@@ -234,11 +239,12 @@ if '--no-render' not in ARGS:
         ctx('tower' + i, [(*p, -2) for p in q] + [(*p, H) for p in q], [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)] + [tuple(range(n, 2 * n))], tower)
     cube('slab', 175, 330, 118, 150, -2, 300, tower)          # the third slab at the right edge of the photo
     quad('road', -400, 400, -400, 400, -2.42, road_mat()); pave = plain('pave', (82, 79, 77)); W_ = plain('line', (214, 206, 188)); kr, kw = plain('kr', (124, 34, 40)), plain('kw', (188, 180, 170))
-    K = [(-39.6, 60.), (-39.6, -5.), (-38.6, -12.6), (-36.6, -18.), (-33.4, -22.), (-29., -24.2), (-22., -24.6), (400., -24.6), (400, 60)]; ctx('pavement', [(*p, -1.6) for p in K], [tuple(range(9))], pave)
-    KL = []
-    for a, b in zip(K[1:6], K[2:7]): KL += [(a, b)]
-    KL += [((-22. + 6.2 * i, -24.6), (-22. + 6.2 * (i + 1), -24.6)) for i in range(26)]
-    for i, (a, b) in enumerate(KL): d = Vector((b[0] - a[0], b[1] - a[1])).normalized(); nn = (d.y * .5, -d.x * .5); ctx('kerb', [(*a, -2.42), (*b, -2.42), (*b, -1.52), (*a, -1.52), (a[0] - nn[0], a[1] - nn[1], -1.52), (b[0] - nn[0], b[1] - nn[1], -1.52)], [(0, 1, 2, 3), (3, 2, 5, 4)], kr if (i // 2 if i < 5 else i) % 2 == 0 else kw)
+    K = [(-41.8, -12.), (-41.6, -13.7), (-40.4, -17.6), (-38.9, -20.1), (-37.6, -21.5), (-35., -23.5), (-32., -24.4), (-25.8, -24.6)] + [(-25.8 + 6.2 * i, -24.6) for i in range(1, 27)]
+    ctx('pavement', [(-40.8, -10., -1.3), (200, -10., -1.3), (200, 60, -1.3), (-40.8, 60, -1.3)], [(0, 1, 2, 3)], pave)
+    for i, (a, b) in enumerate(zip(K, K[1:])):
+        d = Vector((b[0] - a[0], b[1] - a[1])).normalized(); nn = (d.y * .5, -d.x * .5); a1, b1 = (a[0] - nn[0], a[1] - nn[1]), (b[0] - nn[0], b[1] - nn[1]); q = lambda p: (max(p[0], -40.8), -10., -1.3)
+        ctx('kerb', [(*a, -2.42), (*b, -2.42), (*b, -1.55), (*a, -1.55), (*a1, -1.55), (*b1, -1.55)], [(0, 1, 2, 3), (3, 2, 5, 4)], kr if (i < 2 or i in (4, 5) or (i > 6 and i % 2)) else kw); ctx('slope', [(*a1, -1.57), (*b1, -1.57), q(b1), q(a1)], [(0, 1, 2, 3)], pave)
+    drive = plain('drive', (96, 84, 92)); ctx('drive', [(-90, -14, -2.4), (-41.8, -14, -2.4), (-40.9, 0, -.85), (-90, 0, -.85), (-40.9, 60, -.85), (-90, 60, -.85)], [(0, 1, 2, 3), (3, 2, 4, 5)], drive)
     for y, x0, L, g in ((-38.4, -53.5, 12, 11), (-48., -60.1, 13.7, 14), (-63.2, -54.3, 14, 14)):
         for i in range(8): X = x0 + i * (L + g); quad('dash', X, X + L, y - .22, y + .22, -2.36, W_)
     cube('next', DX1 + .1, 140, .6, 30, 12.75, 30, plain('nx', (70, 62, 62))); cube('next2', DX1 + .1, 140, 3.6, 30, -2, 12.7, plain('nx2', (88, 76, 66)))
@@ -265,7 +271,7 @@ for o in CTX: bpy.data.objects.remove(o)
 ex = bpy.data.materials.new('central_corner_sheet'); ex.use_nodes = True; nt = ex.node_tree; bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(BASE + '_color.png', check_existing=True); nt.links.new(t.outputs[0], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .6; ex.use_backface_culling = True
 if REAL: t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(BASE + '_normal.png', check_existing=True); t.image.colorspace_settings.name = 'Non-Color'; nm = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(t.outputs[0], nm.inputs[1]); nt.links.new(nm.outputs[0], bs.inputs['Normal'])
 def ne(n, rgb, a=1.): m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(rgb), 1); m.use_backface_culling = True; b.inputs['Emission'].default_value = (*lin(rgb), 1) if a == 1 else (0, 0, 0, 1); b.inputs['Alpha'].default_value = a; m.blend_method = 'OPAQUE' if a == 1 else 'BLEND'; return m
-SW = dict(sheet=ex, neon_warm=ne('Neon_warm', (255, 250, 172)), neon_white=ne('Neon_white', (240, 246, 255)), neon_red=ne('Neon_red', (238, 30, 48)), glass=ne('Glass_clear', (20, 22, 26), .15))
+SW = dict(sheet=ex, neon_warm=ne('Neon_warm', (255, 240, 158)), neon_white=ne('Neon_white', (240, 246, 255)), neon_red=ne('Neon_red', (238, 30, 48)), glass=ne('Glass_clear', (20, 22, 26), .15))
 bpy.ops.object.select_all(action='DESELECT')
 for o in OBJ: o.data.materials[0] = SW[o.data.materials[0].name]; o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=BASE + '.glb', use_selection=True, export_format='GLB', export_apply=True, export_colors=True, export_image_format='AUTO')
