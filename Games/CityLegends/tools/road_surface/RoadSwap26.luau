@@ -27,7 +27,7 @@ S.LOOK = {
 	L = { M.SmoothPlastic, "CL_RoadPaintWorn", C3(232, 232, 226) },
 	LY = { M.SmoothPlastic, "CL_RoadPaintWorn", C3(232, 184, 52) },
 	LZ = { M.SmoothPlastic, "CL_RoadPaintWorn", C3(230, 190, 110) },
-	B = { M.Concrete, "YgnKerb", C3(200, 196, 186) },
+	B = { M.Concrete, "YgnBridgeConcrete", C3(168, 165, 157) },   -- tools/yangon/city/bridge_concrete.py; the kerb texture made blotches like camouflage
 	BR = { M.Metal, "", C3(150, 153, 156) },
 	BG = { M.SmoothPlastic, "", C3(255, 255, 255) },
 }
@@ -84,7 +84,7 @@ function S.place(holding, cells)
 					end
 					for _, t in CS:GetTags(o) do CS:AddTag(p, t) end
 				end
-				if kind == "B" then p.CastShadow = true p.Color = S.LOOK.B[3] end
+				if kind == "B" then p.CastShadow = true p.Material, p.MaterialVariant, p.Color = L[1], L[2], L[3] end
 				p:SetAttribute("Road26", true)
 				p.Parent = cm
 				p.RenderFidelity = S.AUTO[kind] and Enum.RenderFidelity.Automatic or Enum.RenderFidelity.Precise

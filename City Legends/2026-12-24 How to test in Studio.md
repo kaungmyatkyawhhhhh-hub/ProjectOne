@@ -50,7 +50,7 @@ The tool is `tools/ui_pack/play_kit.luau`. Its first lines are the full manual.
 ## Testing purchases without Robux
 - `ServerStorage.StoreTestReceipt:Invoke({ PlayerId, PurchaseId, ProductId })` runs the real grant. Send the same PurchaseId twice: it must give once.
 - Products without an id are hidden. For a test the session set false ids in Edit and took them off again before the save.
-- Use a test save, never the live store.
+- Use a test save, never the live store. **Switch it only with `Games/CityLegends/tools/perf/test_store.luau` (MODE = "on" / "off"), never by typing another name:** Roblox saves by itself during a test, and ten such versions (2931 to 2940, 26 Dec) had only the test name in them. With this line the live game keeps the real saves whatever happens.
 - **Not possible in Studio:** a real purchase window for a product that doesn't exist, two players' gifts, a real phone's memory.
 
 ## Measures that are true
