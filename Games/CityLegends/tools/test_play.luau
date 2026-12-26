@@ -23,7 +23,8 @@ return function(stamp: string)
 	_G.Pack = pack
 	_G.run = function(name, ...)
 		local f, why = loadstring(pack[name] or error("not in the pack: " .. name))
-		return if f then f(...) else error(name .. ": " .. tostring(why))
+		if not f then error(name .. ": " .. tostring(why)) end
+		return f(...)
 	end
 	_G.client = function(names)
 		local RS = game:GetService("ReplicatedStorage")
