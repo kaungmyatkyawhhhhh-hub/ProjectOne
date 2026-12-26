@@ -567,8 +567,41 @@ local function startLod(scale: number)
 	-- the camera (170) cast shadows, none on low graphics or phones
 	local camera = workspace.CurrentCamera
 
+	-- (2026-12-26, owner: "the game is so laggy") a big group, like the inside of the rewards hall (2,300 pieces),
+	-- came back in one frame: an 80 ms freeze while driving past. Its pieces now come back SHOW_PER_FRAME a frame.
+	-- (a group hidden again meanwhile is out of the scene: the rest just goes back into it, nothing to undo)
+	local BIG, SHOW_PER_FRAME = 200, 120
+	local coming: { { piece: Instance, group: Instance, n: number } } = {}
+	local comingAt = 1
+	local function show(e: LodEntry)
+		if #e.inst:GetDescendants() > BIG then
+			for _, piece in e.inst:GetChildren() do
+				table.insert(coming, { piece = piece, group = e.inst, n = 1 + #piece:GetDescendants() })
+				piece.Parent = nil
+			end
+		end
+		e.inst.Parent = e.parent
+	end
+	local function putBack(piece: Instance, group: Instance)
+		piece.Parent = group
+	end
+	local function bringIn()
+		local put = 0
+		while comingAt <= #coming and put < SHOW_PER_FRAME do
+			local c = coming[comingAt]
+			comingAt += 1
+			pcall(putBack, c.piece, c.group) -- (the server may have destroyed it meanwhile)
+			put += c.n
+		end
+		if comingAt > #coming and comingAt > 1 then
+			table.clear(coming)
+			comingAt = 1
+		end
+	end
+
 	local cursor, lightCursor = 1, 1
 	RunService.Heartbeat:Connect(function()
+		bringIn()
 		local camPos = camera.CFrame.Position
 		-- ~1/16 of the groups per frame -> a full sweep about four times a second (owner, 2026-11-04: "optimize,
 		-- a little glitchy"; driving hitched when many groups came in on one frame, up to 113 ms): at most
@@ -592,7 +625,11 @@ local function startLod(scale: number)
 			end
 			if want ~= e.shown then
 				e.shown = want
-				e.inst.Parent = if want then e.parent else nil
+				if want then
+					show(e)
+				else
+					e.inst.Parent = nil
+				end
 				flips += 1
 				if flips >= 3 then
 					break
