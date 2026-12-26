@@ -33,7 +33,7 @@ local D = {
 	PassMax = 8, -- ...this many count
 	Xp = 80,
 	Hour = 125000, -- this much an hour in full (45 good jobs, more than anyone drives), then a tenth
-	HitGap = 0.8, -- s between two hits that count
+	HitGap = 2, -- s between two hits that count (rubbing along one car is one hit, not one a second)
 	HitDrop = 170, -- studs/s lost a second: no brake does that (the server's own look at the car)
 
 	-- (cars that have a studio photo: client/CarPhotos.lua)

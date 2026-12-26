@@ -12,6 +12,7 @@
 	Nothing runs while there is no job.
 ]]
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -148,6 +149,21 @@ local function showOffer(msg: any)
 		closeOffer()
 		ask("no")
 	end)
+	-- (its pictures first: a car's photo came a second after its card, 3 s at most)
+	c.Visible = false
+	local ready = false
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { c })
+		ready = true
+	end)
+	local t0 = os.clock()
+	while not ready and os.clock() - t0 < 3 do
+		task.wait()
+	end
+	if offerCard ~= c then
+		return
+	end
+	c.Visible = true
 	offerKeys = UserInputService.InputBegan:Connect(function(input, processed)
 		if processed or covered() or not c.Visible then
 			return
