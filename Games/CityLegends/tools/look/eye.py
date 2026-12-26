@@ -1,6 +1,6 @@
 """eye.py: where does the eye go first in a picture? (26 Dec 2026)
 
-    python tools/look/eye.py picture.jpg                          the three first places, and picture.eye.jpg beside it
+    python tools/look/eye.py picture.jpg                          the three first places, and a small marked picture in the temp folder
     python tools/look/eye.py picture.jpg --box 0,43,714,514       only this part of a sheet (pixels x0,y0,x1,y1)
     python tools/look/eye.py picture.jpg --goal 900,460,1040,660  also: how well does the thing they SHOULD see do?
     python tools/look/eye.py picture.jpg --out marked.jpg --json  where to save the marked picture; numbers as JSON
@@ -17,6 +17,7 @@ of the picture counts a little more. 1, 2, 3 = the strongest spots, each one swi
 GOAL: PASS = the goal is place 1 or 2.
   bright10 / sat10 = how much of the goal lies in the brightest / the most colourful tenth of the picture (chance = 10 %).
   step = its light against the ring round it, as a contrast ratio (1.0 = none; under 1.5 it melts into the street).
+Good goals so far (26 Dec): a goal light of 61,255,143, as wide as 0.04 x its distance, is place 1 in nine of nine pictures.
 
 It can't: know faces, words, movement or sound (all four pull harder than colour). It was not tested against a real eye
 tracker. Use it to compare two pictures of the same place, not as the truth about one. Needs Pillow and numpy.
@@ -25,6 +26,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -240,7 +242,7 @@ def main():
         inside = lambda r: [r[0] - box[0], r[1] - box[1], r[2] - box[0], r[3] - box[1]]
         goal, skip = goal and inside(goal), [inside(r) for r in skip]
     res, s = look(img, goal, skip)
-    out = o.out or os.path.splitext(o.picture)[0] + ".eye.jpg"
+    out = o.out or os.path.join(tempfile.gettempdir(), os.path.splitext(os.path.basename(o.picture))[0] + ".eye.jpg")  # (never beside it: the vault is public)
     mark(img, res, s, goal).save(out, quality=85)
     if o.json:
         print(json.dumps(res))

@@ -14,13 +14,14 @@
 		on = false: today's sound plays,
 	}
 	Heard volume = the take's x gain x what the game asks for.
+	Names the game asks for: every key of Config.Sounds that goes through Audio.play, and CrashLight / CrashMedium /
+	CrashHeavy, Scrape, KnockPole, KnockTree, Step, Bump, Tumble, HornCar, HornBus. Loops stay in Config.Sounds.
 ]]
 
 local SoundBank = {}
 
 SoundBank.On = true -- false: every event as before
 
--- from build/swarm27/cast_guns.json (Pro Sound Effects). All off until somebody has heard them and they won the blind test
 -- from build/swarm27/cast_guns.json (Pro Sound Effects). All off until somebody has heard them and they won the blind test
 SoundBank.Events = {
 	GunLight = { -- Kite, three shots a second: every layer ends within 0.25 s
