@@ -54,6 +54,7 @@ Players: nothing, the script stays in Studio. Builder: one camera script, one po
 
 ## Music for Suno
 Turn on Instrumental. Make a long song, stretch it to exactly 128 BPM, cut 16 bars.
+**Chosen, 27 Dec: Night drive** (by Claude, the owner had put autopilot on; a word from the owner changes it). Reason: the trailer is a night drive, cut on the beat, and it still has the drum circle and gongs of Yangon in it. Golden harp stays as the second choice.
 
 **Night drive**
 > Instrumental only, no vocals, no choir, no chanting. 128 BPM, 4/4, D minor. Cinematic electronic music for a night city driving game trailer. Tight punchy club drums, deep sub bass, dark analog synth pulse. Accents from a Burmese hsaing waing: rolls on the tuned drum circle and short bright hits on the brass gong circle. Low sparse intro, rising build, one beat of full silence, big drop, short calm break with solo gong circle, second bigger drop, one final hit with a long ring. Modern, confident, clean mix.

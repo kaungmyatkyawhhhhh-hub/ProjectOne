@@ -35,6 +35,7 @@ One session is in Studio. The others read, model and write until it is their tur
 | Test drive with pictures | `tools/perf/drive_test.luau` |
 | End of a turn | `tools/leave_studio.luau`, timeout 300: must say CLEAN |
 | Is this saved version good? | `python tools/cloud_check.py <version>`, without Studio |
+| It must match a photo | skill `reach-the-reference`, pages for the judges: `Roblox Playbook/Tools/pair_judge.py` |
 | Save the work | `sh tools/safe_push.sh` |
 
 ## What costs the most time, measured on 26 Dec
@@ -42,6 +43,7 @@ One session is in Studio. The others read, model and write until it is their tur
 - **One Studio for everybody.** Three sessions waited while one kept it clean for the Publish button. So the owner publishes inside a turn, right after the save.
 - **Half-finished work going live.** The Publish button sends what is in Studio at that moment. So only a version in `tools/releases.txt` may go live.
 - Long chats: every step reads all of it again. One job, one session.
+- **A Studio that has been open all day** (27 Dec): 30 GB of memory after 14 hours, 17 GB after a restart, and one Play needed 143 s to start with 0.5 GB free. Ask the owner for a restart at a handover, when everything is saved and the cloud check says GOOD. Close other big programs, not Studio, when less than 3 GB is free.
 
 ## Studied and not done
 A second place for building, live switches and Roblox's test servers in the cloud: good, but not before there are players. More checkers, scores and lists: they add steps and catch little.

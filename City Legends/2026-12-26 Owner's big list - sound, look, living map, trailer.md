@@ -20,7 +20,7 @@ Four messages in one evening. The words are kept whole; the table says where eac
 | Light, reflections, post effects | [[2026-12-26 Rendering - what Roblox can do and what we do]] | `Look27` built and switched by one attribute, not seen in Studio yet. Two real skies need the owner's yes |
 | Real materials on the famous places | [[2026-12-26 Real materials on the famous places]] | tool ready for 405 sure pieces; Bogyoke Market first |
 | Invisible tutorial test | [[2026-12-26 Invisible tutorial - test]] | ready, waits for a Studio turn |
-| Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]], `tools/trailer/README.md` | filming tool done: 14 shots, 5 own animations, tested outside Studio. Shots 6 and 7 need a version newer than 2987. Two music drafts on Suno, the owner picks |
-| Reusable workflow: reference, judge, feedback, lesson | skill `Brain/Skills/reach-the-reference` | test run on The Central's shop corner: round 1 judged (real depth beats the painted wall, both judges, both saw through the trap), round 2 is going |
+| Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]], `tools/trailer/README.md` | filming tool done: 14 shots, 5 own animations, tested outside Studio. Shots 6 and 7 need a version newer than 2987. Music: "Night drive", chosen by Claude on autopilot, 27 Dec; the song for the advert needs Suno's paid plan (the owner's step) |
+| Reusable workflow: reference, judge, feedback, lesson | skill `Brain/Skills/reach-the-reference` | tested on The Central's shop corner, three rounds: the colours now match the photo, round 3 against 2 was a tie. Four new lessons in the skill. The model is uploaded, not in the game yet |
 
 Fixed rules out of this: handpicked car sounds are never touched; real things get real recordings; pitch of hits, footsteps and pickups 0.92 to 1.08, never the same twice.
