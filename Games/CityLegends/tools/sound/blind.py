@@ -93,7 +93,7 @@ until #missing == 0 or os.clock() - t > 25
 for _, d in SS:GetDescendants() do if d:IsA("Sound") and Bank.Events[d.Name] then d.SoundGroup = nil was[d] = nil end end
 -- the old ones too: played once each, unheard (27 Dec: six of them were still loading and came out silent)
 local c2 = SS.DescendantAdded:Connect(function(d) if d:IsA("Sound") then task.defer(function() d.SoundGroup = quiet end) end end)
-Bank.force(if #list == %d and "%s" == "new" then "new" else "old")
+Bank.force("%s")
 for _, e in list do pcall(e[4], 1) task.wait(0.1) end
 task.wait(5)
 c2:Disconnect()
@@ -126,7 +126,7 @@ task.spawn(function()
 	print("[Blind] done " .. table.concat(said, " | "))
 end)
 return "plays %d events, not loaded: " .. table.concat(missing, " ")
-''' % (calls, len(T), SIDES[0], MARK, HEAD, ", ".join('"%s"' % w for w in SIDES), GAP, len(T)))
+''' % (calls, SIDES[0], MARK, HEAD, ", ".join('"%s"' % w for w in SIDES), GAP, len(T)))
     print("events", len(T), "| record at least %d seconds, plus the time the files need to load (up to 25)" % (end + 6))
 def load(p):
     w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).mean(1) / 32768; return a, w.getframerate()
