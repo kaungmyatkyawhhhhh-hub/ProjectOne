@@ -33,6 +33,7 @@ EXT = 0.3
 TOL = 0.03        # height (the paint and the lane wear are laid on the new surface again: road_drape.py)
 TXZ, TY = 0.10, 0.02
 GAP = 1.5         # closest two extra points
+STEP = 0.9        # two pieces that touch with less than this between them are one road (old strips lie up to 0.7 apart)
 FILL = 260.0      # a hole up to this big without anything in it is a mistake
 SCRAP = 12.0
 
@@ -124,18 +125,18 @@ def layers_of(T, G):
     m = i < j
     i, j = i[m], j[m]
     d = np.where(lo[i] > hi[j], lo[i] - hi[j], np.where(lo[j] > hi[i], hi[i] - lo[j], 0.0))
-    e = np.flatnonzero((np.maximum(hi[i], hi[j]) - np.minimum(lo[i], lo[j]) > 0.5) & (np.abs(d) <= 0.5))
+    e = np.flatnonzero((np.maximum(hi[i], hi[j]) - np.minimum(lo[i], lo[j]) > 0.5) & (np.abs(d) <= STEP))
     if len(e):
         c = shapely.get_coordinates(shapely.shortest_line(G[i[e]], G[j[e]])).reshape(-1, 2, 2)
         y = [np.clip(lift(T[k[e]], c[:, q]), lo[k[e]] - 0.02, hi[k[e]] + 0.02) for q, k in enumerate((i, j))]
         d[e] = y[0] - y[1]
     n, w = len(T), T.mean(1)
     net = lambda q: connected_components(coo_matrix((np.ones(int(q.sum())), (i[q], j[q])), shape=(n, n)), directed=False)[1]
-    same = np.abs(d) < 0.5
+    same = np.abs(d) < STEP
     whole = net(same)
     v = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     road = (np.hypot(v[:, 0], v[:, 2]) < 0.5 * np.abs(v[:, 1])) & (np.abs(v[:, 1]) > 0.3)      # not the slivers and little cliffs between strips
-    con = (np.abs(d) > 0.9) & (whole[i] == whole[j]) & road[i] & road[j]
+    con = ~same & (whole[i] == whole[j]) & road[i] & road[j]
     up, dn = np.where(d[con] > 0, i[con], j[con]), np.where(d[con] > 0, j[con], i[con])
     lev = np.zeros(n, int)
     for _ in range(12):
@@ -197,7 +198,7 @@ def rebuild(cell):
     st['tri_in'] = int((near(A['tb'], box)).size)
     e = np.linalg.norm(T - np.roll(T, 1, 1), axis=2).max(1)
     v = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
-    junk = (np.ptp(T[:, :, 1], axis=1) > 0.6) & (np.abs(v[:, 1]) / np.maximum(e, 1e-9) < 0.5)
+    junk = (np.ptp(T[:, :, 1], axis=1) > 0.6) & (np.abs(v[:, 1]) / np.maximum(e, 1e-9) < 0.5) & (np.hypot(v[:, 0], v[:, 2]) > 0.2 * np.abs(v[:, 1]))
     junk |= (np.ptp(T[:, :, 1], axis=1) > 1.0) & (np.hypot(v[:, 0], v[:, 2]) > 1.1 * np.abs(v[:, 1]))      # a thread of a triangle that hangs down into the ground or to a road below
     st['junk'] = int(junk.sum())
     JT, JK = T[junk], K[junk]
@@ -210,6 +211,9 @@ def rebuild(cell):
     OG = shapely.polygons(OT[up][:, :, [0, 2]])
     OY = OT[up][:, :, 1].mean(1)
     ot = shapely.STRtree(OG)
+    pl = OT[OK >= 4]
+    PG, PY = shapely.polygons(pl[:, :, [0, 2]]), pl[:, :, 1].mean(1)
+    pt = shapely.STRtree(PG)
     whole, lab, seam, st['conflicts'] = layers_of(T, G)
     area = shapely.area(G)
     wa = np.bincount(whole, area)
@@ -249,7 +253,7 @@ def rebuild(cell):
                 return False
             y = S.height(c)
             M = np.column_stack([c - c.mean(0), np.ones(len(c))])
-            return np.ptp(y) < 0.3 or np.abs(M @ np.linalg.lstsq(M, y, rcond=None)[0] - y).max() < 0.35
+            return np.ptp(y) < STEP or np.abs(M @ np.linalg.lstsq(M, y, rcond=None)[0] - y).max() < STEP
         def empty(h, y):
             j = ot.query(h, predicate='intersects')
             j = j[np.abs(OY[j] - y) < 3.0]
@@ -272,6 +276,13 @@ def rebuild(cell):
                     h = shapely.Polygon(r)
                     if 0.3 < h.area < FILL and touch(h) and shapely.boundary(h).intersection(Pb).length > 0.4 * h.length and empty(h, ym(h)) and flat(h):
                         more.append(h)
+        for g in polys(valid(shapely.difference(close(P, 6.0), P))):       # an open fan or gap with paint across it
+            if g.area > 0.3 and touch(g) and len(pl):
+                y = ym(g)
+                j = pt.query(g, predicate='intersects')
+                j = j[np.abs(PY[j] - y) < 1.2]
+                if len(j) and shapely.union_all(PG[j]).intersection(g).area > 0.05 and empty(g, y) and flat(g):
+                    more.append(g)
         more = [g for g in more if whole_in.contains(g)]
         if more:
             for g in more:
@@ -396,9 +407,14 @@ def rebuild(cell):
                 h[u] = S.height(V[u])
             own.append(f)
             H.append(h)
-        for a, b in pairs:
-            m = np.abs(H[a] - H[b]) < 0.6
-            H[a][m] = H[b][m] = (H[a][m] + H[b][m]) / 2
+        for a in range(len(sheets)):
+            for b in range(a + 1, len(sheets)):
+                f = np.intersect1d(own[a], own[b], assume_unique=True)
+                if (a, b) not in pairs and not len(f):
+                    continue
+                m = np.abs(H[a] - H[b]) < STEP
+                H[a][m] = H[b][m] = (H[a][m] + H[b][m]) / 2
+                own[b] = np.setdiff1d(own[b], f[m[F[f]].all(1)], assume_unique=True)       # the same ground twice: once is enough
         if rnd == 13:
             break
         add = 0
