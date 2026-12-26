@@ -24,7 +24,7 @@ end
 bad(string.find(pd.Source, LIVE, 1, true), "store: " .. tostring(string.match(pd.Source, "PlayerData%.storeName = [^\n]*")))
 
 -- test parts
-local MARKS = { "_PlayKit", "_WhatIf", "_WhatIfMove", "_CityCheck", "_CityCheckServer", "_CityCheckClient", "_CityWire", "_ServerTmp", "ZZ_Test" }
+local MARKS = { "_PlayKit", "_T27", "_TestNew", "_WhatIf", "_WhatIfMove", "_CityCheck", "_CityCheckServer", "_CityCheckClient", "_CityWire", "_ServerTmp", "ZZ_Test" }
 for _, root in { workspace, RS, SS, SSS, SP.StarterPlayerScripts, SP.StarterCharacterScripts, game.StarterGui, game.ReplicatedFirst } do
 	for _, n in MARKS do
 		local x = root:FindFirstChild(n)
