@@ -119,7 +119,7 @@ Config.Parking = {
 Config.CarJobs = { On = false } -- (off: the owner, 26 Dec: "Not fun")
 
 -- (26 Dec 2026) guns and the robberies' new parts; each can be switched off here. Numbers: shared/GunData.lua, RobData.lua
-Config.Guns = { On = true }
+Config.Guns = { On = game:GetService("RunService"):IsStudio() } -- (in Studio only until the rating form is answered; then true)
 Config.Robberies = {
 	Locks = true, -- the hand games (off: hold the button, as before)
 	Shutter = true, -- the bank and the Gems Museum close after a while: still inside = the bag is gone

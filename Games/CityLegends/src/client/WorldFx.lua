@@ -570,17 +570,31 @@ local function startLod(scale: number)
 	-- (2026-12-26, owner: "the game is so laggy") a big group, like the inside of the rewards hall (2,300 pieces),
 	-- came back in one frame: an 80 ms freeze while driving past. Its pieces now come back SHOW_PER_FRAME a frame.
 	-- (a group hidden again meanwhile is out of the scene: the rest just goes back into it, nothing to undo)
-	local BIG, SHOW_PER_FRAME = 200, 120
+	-- (the same evening: three groups of just under 200 still came in one frame, and one folder of 400 is one piece:
+	-- so smaller groups wait too, and a big folder is taken apart. Cars, people and models with a main part stay whole)
+	local SHOW_PER_FRAME = 120
 	local coming: { { piece: Instance, group: Instance, n: number } } = {}
 	local comingAt = 1
-	local function show(e: LodEntry)
-		if #e.inst:GetDescendants() > BIG then
-			for _, piece in e.inst:GetChildren() do
-				table.insert(coming, { piece = piece, group = e.inst, n = 1 + #piece:GetDescendants() })
-				piece.Parent = nil
+	local function takeApart(group: Instance)
+		for _, piece in group:GetChildren() do
+			local n = 1 + #piece:GetDescendants()
+			local split = n > SHOW_PER_FRAME and (piece:IsA("Folder") or (piece.ClassName == "Model" and (piece :: Model).PrimaryPart == nil and not piece:FindFirstChildWhichIsA("Humanoid") and not piece:FindFirstChild("Chassis")))
+			table.insert(coming, { piece = piece, group = group, n = if split then 1 else n })
+			piece.Parent = nil
+			if split then
+				takeApart(piece)
 			end
 		end
+	end
+	-- puts it back; gives how many pieces came in this frame
+	local function show(e: LodEntry): number
+		local n = #e.inst:GetDescendants()
+		if n > SHOW_PER_FRAME / 2 then
+			takeApart(e.inst)
+			n = 0
+		end
 		e.inst.Parent = e.parent
+		return n
 	end
 	local function putBack(piece: Instance, group: Instance)
 		piece.Parent = group
@@ -607,7 +621,7 @@ local function startLod(scale: number)
 		-- a little glitchy"; driving hitched when many groups came in on one frame, up to 113 ms): at most
 		-- 3 groups go in or out per frame, the rest on the next ones
 		local budget = math.max(60, math.ceil(#entries / 16))
-		local flips = 0
+		local flips, came = 0, 0
 		for _ = 1, math.min(budget, #entries) do
 			if cursor > #entries then
 				cursor = 1
@@ -626,12 +640,12 @@ local function startLod(scale: number)
 			if want ~= e.shown then
 				e.shown = want
 				if want then
-					show(e)
+					came += show(e)
 				else
 					e.inst.Parent = nil
 				end
 				flips += 1
-				if flips >= 3 then
+				if flips >= 3 or came >= SHOW_PER_FRAME then
 					break
 				end
 			end
