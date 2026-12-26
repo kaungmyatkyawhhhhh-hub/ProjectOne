@@ -139,6 +139,31 @@ def join(T, G, lev=None):
     return connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(len(T), len(T))), directed=False)[1]
 
 
+def tidy(U, sight):
+    """asphalt and concrete meet on a clean line: teeth up to 6 studs go, and so does a small patch of the other kind"""
+    for a, b in ((0, 2), (0, 1), (1, 2), (3, 2), (0, 3)):
+        if a not in U or b not in U:
+            continue
+        both = close(shapely.union_all([U[a], U[b]]))
+        for x, y in ((a, b), (b, a)):            # stray patches
+            for p in polys(U[x]):
+                if p.area < 1800 and sight.contains(p):
+                    n = p.buffer(1.0).intersection(U[y]).area
+                    if n > 0.25 * p.length:
+                        U[x], U[y] = U[x].difference(p), shapely.union_all([U[y], p])
+        A = []
+        for p in polys(U[a]):
+            q = shapely.make_valid(grow(grow(grow(p, -3.0), 6.0), -3.0)).intersection(both)
+            A.append(q if q.area > 0.75 * p.area else p)
+        A = shapely.make_valid(shapely.union_all(A))
+        U[b] = close(shapely.difference(both, A))
+        U[a] = close(A.intersection(both))
+        for k in (a, b):
+            if U[k].is_empty:
+                del U[k]
+    return U
+
+
 def rebuild(cell):
     t0 = time.time()
     cx, cz = map(int, cell.split('x'))
@@ -180,6 +205,8 @@ def rebuild(cell):
         U = {}
         for k in np.unique(S.K):
             U[k] = close(shapely.union_all(S.G[S.K == k]))
+        if len(U) > 1:
+            U = tidy(U, whole_in)
         raw = shapely.union_all(S.G)
         P = close(shapely.union_all(list(U.values())))
         d = shapely.difference(P, raw)
@@ -204,10 +231,12 @@ def rebuild(cell):
             j = j[np.abs(OY[j] - y) < 1.6]
         if len(j):
             ob = close(shapely.union_all(OG[j]))
+            Pb = P.buffer(0.25)
+            shapely.prepare(Pb)
             for p in polys(close(shapely.union_all([P, ob]), 0.1)):
                 for r in p.interiors:
                     h = shapely.Polygon(r)
-                    if 0.3 < h.area < FILL and touch(h) and shapely.boundary(h).intersection(P.buffer(0.25)).length > 0.4 * h.length and empty(h, ym(h)):
+                    if 0.3 < h.area < FILL and touch(h) and shapely.boundary(h).intersection(Pb).length > 0.4 * h.length and empty(h, ym(h)):
                         more.append(h)
         more = [g for g in more if whole_in.contains(g)]
         if more:
@@ -260,7 +289,6 @@ def rebuild(cell):
     areas = [S.area for S in sheets]
     for a in areas:
         shapely.prepare(a)
-    atree = shapely.STRtree(areas)
     X0 = np.array([x0 + CELL / 2, z0 + CELL / 2])
     pts, seg, key = [], [], {}
 
@@ -270,11 +298,15 @@ def rebuild(cell):
             key[k] = len(pts)
             pts.append((k[0] / 100, k[1] / 100))
         return key[k]
-    for l in shapely.get_parts(net):
-        if l.length < 0.02:
-            continue
-        mid = l.interpolate(0.5, normalized=True)
-        at = atree.query(mid, predicate='dwithin', distance=0.05)
+    parts = shapely.get_parts(net)
+    parts = parts[shapely.length(parts) >= 0.02]
+    mids = shapely.get_coordinates(shapely.line_interpolate_point(parts, 0.5, normalized=True))
+    wide = [a.buffer(0.05) for a in areas]
+    for a in wide:
+        shapely.prepare(a)
+    on = np.stack([shapely.contains_xy(a, mids[:, 0], mids[:, 1]) for a in wide], 1)
+    for l, at in zip(parts, on):
+        at = np.flatnonzero(at)
         if not len(at):
             continue
         c = shapely.get_coordinates(shapely.segmentize(l, 6.0))
