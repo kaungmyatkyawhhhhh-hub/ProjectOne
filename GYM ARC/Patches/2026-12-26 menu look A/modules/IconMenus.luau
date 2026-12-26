@@ -432,7 +432,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 	api.tabsEnd = tx
 	if spec.have then
 		if M.A then M.Icon(stage, "coins", tx + 3, 14, 27) else M.Icon(stage, "coins", tx + 1, 12, 32) end
-		api.have = M.Text(stage, spec.have(), 18, tx + 32, 20, 778 - tx - 32, if M.Skin() then M.OnBar else M.Color.Coin, LEFT, { Name = "Amount" })
+		api.have = M.Text(stage, spec.have(), if M.A then 20 else 18, tx + 32, if M.A then 19 else 20, 778 - tx - 32, if M.A then nil elseif M.Skin() then M.OnBar else M.Color.Coin, LEFT, { Name = "Amount" })
 		Motion.Money(api.have)
 	end
 	local close, face = M.Tap(stage, "Close", 782, 0, 54, 54, function() api.click() api.shut() end)

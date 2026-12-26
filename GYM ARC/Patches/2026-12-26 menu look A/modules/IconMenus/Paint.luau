@@ -46,10 +46,10 @@ local LOOK = {
 	-- letters: Line = TextSize for letters of 1 px (Montserrat: 1.219), Down = how much lower the word sits than Montserrat did (this font has its empty room under the letters)
 	Letters = { Family = "rbxasset://fonts/families/LuckiestGuy.json", Line = 1, Top = 0.268, Middle = 0.155, Edge = 0.085, Least = 12 },
 }
--- (26 Dec, switch IconLookA: the calm flat look; its table and its hands are in LookA. Off = the file is not even read)
+-- (26 Dec, switch IconLookA: the calm look on the same metal; its table is in LookA. Off = the file is not even read)
 local A = if GlowUI.On("IconLookA") then require(script.Parent:WaitForChild("LookA")) else nil
 M.A = A ~= nil
-if A then LOOK = A.Look(LOOK) end
+if A then LOOK = A.Look(LOOK :: any) end
 M.Look = LOOK
 local INK = Color3.fromHex(LOOK.Ink)
 M.Ink = INK
@@ -163,8 +163,11 @@ local function steel(face: Instance, t: any, w: number, h: number, look)
 		if cx < w * 0.4 then R = math.min(R, cx + 12) end
 		if h < 76 and w > 200 then R = h * 0.46 end
 		local mid = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx - e, cy - e) }
-		if not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
-		New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside)
+		local calm = (LOOK :: any).Calm -- (look A: a soft pool of light behind the picture, no weight plate)
+		if calm then
+			New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - calm.pool * (if look.dim then 0.4 else 1), AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2 * calm.size, R * 2 * calm.size) }, inside)
+		elseif not look.dim then New("ImageLabel", { Name = "Light", Image = GlowUI.Art.soft, ImageTransparency = 1 - LOOK.Light, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2.9, R * 2.9) }, inside) end
+		if not calm then New("ImageLabel", { Name = "Relief", Image = IconArt.Shape.relief, AnchorPoint = mid.AnchorPoint, Position = mid.Position, Size = UDim2.fromOffset(R * 2, R * 2) }, inside) end
 	end
 	if look.foot and (h / k >= 76 or look.button) then
 		local from = if look.button then LOOK.Button.foot elseif w < h * 1.35 and math.min(w, h) < 170 then 0.56 elseif w > h then 0.62 else 0.6
@@ -173,12 +176,13 @@ local function steel(face: Instance, t: any, w: number, h: number, look)
 	end
 	local rk = (look.rimK or 0.25) * k * (if look.ready then 2 else t.wide or 1)
 	local rim = stretch(face, "Rim", IconArt.Shape.rim, Rect.new(80, 80, 96, 96), rk, e, e, e, e, 16 * rk)
-	rim.ImageColor3, rim.ImageTransparency = if look.ready then Color3.fromHex(LOOK.Ready) else t.rim or t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Edge.dim else look.rim or LOOK.Edge.card)
+	local quiet = (LOOK :: any).Calm and not look.ready and not look.picked and t.rim and not t.wide and LOOK.Calm.rim or nil -- (look A: a plain card's gold line is dim)
+	rim.ImageColor3, rim.ImageTransparency = if look.ready then Color3.fromHex(LOOK.Ready) else t.rim or t[1]:Lerp(WHITE, 0.25), 1 - (if look.dim then LOOK.Edge.dim else look.rim or quiet or LOOK.Edge.card)
 end
 M.SteelPlate = steel
 -- a card in one of the colours
 function M.Card(face: Instance, color: Color3, w: number, h: number, look)
-	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, ready = look.ready, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
+	steel(face, tones(color, look.dim), w, h, { k = look.k, r = look.r, dim = look.dim, at = look.at, foot = look.foot ~= false, button = look.button, ready = look.ready, picked = look.picked, down = look.down or (if math.min(w, h) > 90 then LOOK.Down.big else LOOK.Down.small) })
 end
 -- a button: green, red, glass (quiet), off (does nothing), white, gold
 function M.Plate(face: Instance, art: string, h: number)
@@ -203,7 +207,7 @@ function M.Window(parent: Instance)
 	plate(parent, "Ink", LOOK.Corner, 0, 0, 0, -LOOK.Down.window, INK)
 	plate(parent, "Steel", 1.5, e, e, e, e, Color3.fromHex(LOOK.Steel))
 	plate(parent, "Fill", 1.5, e + 2, e + 2, e + 2, e + 2, hex(LOOK.Window[1], LOOK.Window[2]))
-	local rubber = tile(parent, "Rubber", IconArt.Shape.rubber, LOOK.Rubber, 0)
+	local rubber = tile(parent, "Rubber", IconArt.Shape.rubber, LOOK.Rubber, if A then (LOOK :: any).Calm.rubber else 0)
 	rubber.Position, rubber.Size = UDim2.fromOffset(e + 2, e + 2), UDim2.new(1, -2 * e - 4, 1, -2 * e - 4)
 end
 -- a tab: the picked one white, the others black
@@ -387,5 +391,5 @@ end
 M.Seq, M.Hex, M.Plate1, M.Box, M.Cross = seq, hex, plate, box, cross
 M.TabWord = Color3.fromHex(LOOK.Tab.word) -- the word on the picked tab
 M.OnBar = if A then M.TabWord else WHITE -- a word on the title bar
-if A then A.Hands(M, { plate = plate, three = three, tones = tones, New = New, INK = INK, WHITE = WHITE }) end
+if A then A.Hands(M, { plate = plate, New = New, WHITE = WHITE }) end
 return M

@@ -87,7 +87,7 @@ def f_GymMeal():   # sheet: 1.65 : 1, tray 1.1 deep, 6 % taper, lid .45 high set
             for k in range(9):
                 a=k*2.4;t=0 if k==0 else (.55 if k<4 else .85);bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5,radius=s*.50,location=(x+math.cos(a)*s*t*.75,y+math.sin(a)*s*t*.75,1.06+s*.42*(1-t*t)));o=bpy.context.object
                 m=o.modifiers.new('d','DISPLACE');m.texture=tx;m.texture_coords='GLOBAL';m.strength=-.09;m.mid_level=.3;setm(o,gd);bpy.ops.object.shade_smooth()
-    grp(all_,(0,0,0),(26,0,0),1)
+    grp(all_,(0,0,0),(42,0,0),1)
 
 def slim(lb,c):   # our narrow tub (PreWorkout)
     def f():
@@ -199,3 +199,34 @@ bolt=pin(lambda s:hud('zap',{},(0,0,0),(0,0,0),s))
 luck=pin(lambda s:hud('sparkles',{},(0,0,0),(0,0,0),s),GOLD)
 arrow=pin(lambda s:hud('arrowup',{'GREEN':_pcol((.03,.55,.12))},(0,0,0),(0,0,0),s*.9))
 pulse=pin(lambda s:hud('heart',{},(0,0,-.03),(0,0,0),s*.95))
+
+# ranks 13 to 20 (owner's session, 26 Dec: hard to tell apart at 60 px): the coloured plate and the crown fill the picture, no small dumbbells
+def rank_hi(n):
+    t=(n-1)//4;star=(n-1)%4+1;c=RC[n-1];M=GOLD() if n==14 else mat(lin(c),.24,.9);G=GOLD();DK=mat((.03,.032,.038),.25,.9)
+    if t==3:
+        for a in(40,-40):cyl(.10,4.3,0,GOLD(),None);h=bpy.context.object;h.rotation_euler=(0,math.radians(90+a),0);h.location=(0,.25,0)
+    kit('VFX/loaded/legend_back_v2.glb','Wreath',{'WreathGold':GOLD,'WreathStem':GOLD},(0,.12,0),(0,0,0),1.62)
+    if t==4:kit('BlizzardCrown/BlizzardCrown.glb','',{'Gem':lambda:mat(lin(c),.15,.2),'Band':GOLD,'Bezel':GOLD,'Snow':GOLD,'Spikes':GOLD,'Cores':lambda:mat(lin(c),.15,.2)},(0,-.45,.98),(0,0,0),.86)
+    plate(G if t==3 or n==20 else DK,140,(0,.05,0),(0,0,-90),2.72,1.2,'GymArcPremium');plate(M,160,(0,-.14,0),(0,0,-90),2.36,1.5,'GymArcPremium')
+    ST=lambda:mat((.95,.96,.98),.12,1)
+    for i in range(star):x=(i-(star-1)/2)*.62;hud('bossstar',{'YELLOW':ST,'GOLD_D':ST},(x,-.6,-1.42+abs(x)*.22-.3),(0,0,0),.38)
+for _i in range(12,20):globals()['rank_'+RANKS[_i]]=(lambda i:lambda:rank_hi(i))(_i+1)
+
+def crown():   # a plain royal crown (the snow crown's crystals read as candles): a band, eight points with a ball, five red stones
+    n=96;vs=[];fs=[];pt=8
+    def top(i):t=(i*pt/n)%1;return 1.02+.92*(1-abs(2*t-1))**1.15
+    for s in(0,1):   # outside, inside
+        for lev in(0,1,2):
+            for i in range(n):
+                a=2*math.pi*i/n;z=(0,.62,top(i))[lev];r=1.0+.13*(z/1.9)-(.07 if s else 0);vs.append((r*math.cos(a),r*math.sin(a),z))
+    I=lambda s,l,i:s*3*n+l*n+i%n
+    for i in range(n):
+        for l in(0,1):fs+=[(I(0,l,i),I(0,l,i+1),I(0,l+1,i+1),I(0,l+1,i)),(I(1,l,i+1),I(1,l,i),I(1,l+1,i),I(1,l+1,i+1))]
+        fs+=[(I(0,2,i),I(0,2,i+1),I(1,2,i+1),I(1,2,i)),(I(0,0,i+1),I(0,0,i),I(1,0,i),I(1,0,i+1))]
+    g=GOLD() if callable(GOLD) else GOLD;me=bpy.data.meshes.new('c');me.from_pydata(vs,[],fs);o=bpy.data.objects.new('c',me);bpy.context.scene.collection.objects.link(o);me.materials.append(g)
+    for p in me.polygons:p.use_smooth=True
+    bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.shade_auto_smooth(angle=.5);o.select_set(False)
+    for z in(.04,.60):bpy.ops.mesh.primitive_torus_add(major_radius=1.005+.13*z/1.9,minor_radius=.065,major_segments=96,minor_segments=14,location=(0,0,z));setm(bpy.context.object,g);bpy.ops.object.shade_smooth()
+    for k in range(pt):
+        a=2*math.pi*(k+.5)/pt;r=1.0+.13*(1.94/1.9)-.035;bpy.ops.mesh.primitive_uv_sphere_add(radius=.125,segments=24,ring_count=14,location=(r*math.cos(a),r*math.sin(a),2.0));setm(bpy.context.object,g);bpy.ops.object.shade_smooth()
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.15,segments=24,ring_count=14,location=(1.05*math.cos(a),1.05*math.sin(a),.32));q=bpy.context.object;q.scale=(1,1,1.15);setm(q,RD() if callable(RD) else RD);bpy.ops.object.shade_smooth()

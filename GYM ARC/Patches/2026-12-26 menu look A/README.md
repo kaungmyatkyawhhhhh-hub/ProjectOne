@@ -1,14 +1,18 @@
 # Menu look A (owner 26 Dec: "Use A"), session gym-arc-older-look
 
-**State 26 Dec: written and tested offline. NOT in the game, no picture uploaded, never seen in Play.** Own version, after three-fixes and speed. Pictures: `sheet_phone.jpg`, `sheet_pc.jpg` (drawn from the real code; grey circles = the live character or a picture the drawing tool cannot show).
+**State 27 Dec: offline only. NOT in the game, no picture uploaded.** The owner said yes to the pictures ("YES, those are so good") and NO to the flat colours: "These colourings are bad. The 2nd pic's colouring and gradients & textures are better" (2nd = the live game). So this is now **the live metal + real pictures + strong letters**. First only Items > Bag and Shop > Best are shown to him (`items_shop_live_flat_mix.png`, coordinator's notes folder). **Everything below waits for his yes to that picture.**
 
-One switch: `Config.GlowUI.Switch.IconLookA` (Studio: Workspace attribute `TestIconLookA`). Off = exactly the look before. Everything central: `Shared/UI/IconMenus/LookA` (colours, letters, lines), `Config/IconArt` (`Real` = the pictures, `As` / `Thing` = which thing has which).
+One switch: `Config.GlowUI.Switch.IconLookA` (Studio: Workspace attribute `TestIconLookA`). Off = exactly the look before. Everything central: `Shared/UI/IconMenus/LookA` (letters, how calm), `Paint` (the metal, unchanged), `Config/IconArt` (`Real` = the pictures, `As` / `Thing` = which thing has which).
 
-What makes it A: flat blue-grey cards, Oswald Bold in capitals, one gold bar with the word alone, gold only for bar + chosen card + best thing, green = go, red = close, blue-grey progress bars, no wheel, noise or glow. Phones: flat windows, no tilt.
+Stays from the live game: brushed gold bar, dark brushed steel with its gradient, gold rim, green metal buttons, red X, rubber window (a bit clearer). New: real pictures, Oswald Bold in capitals, title bar with the word alone, a soft light instead of the weight plate, bright rim only on the picked card and the best thing, VIP perks on their own steel strip. Phones: no tilt.
+
+**Next, after his yes:** the older windows. `Dress.luau` still has flat blue-grey values in its look A lines (`if A then`): give those the steel back too, or the game has two looks. Then redraw every window.
+
+**Name AUTO MIX** (shown text only, id `MonsterMix` stays), all with the switch on: Boosts.name (bag, tool, messages), Monetization name, PumpShopClient short name, Items short name, the bottle label. By hand, only the owner: the product's own name in the Robux window (Creator Dashboard, "Monster Mix").
 
 ## Put it in
-1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (103 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried).
-2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (108, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
+1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (115 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried). The place moved on since (v5089): check first.
+2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (109, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
 3. Ids into `ids.json`, `python put_ids.py ids.json`, run `ids.luau`.
 4. `TestIconLookA` = true, Play, run `look_check.luau` on the client. It must FAIL without the look and PASS with it.
 5. Picture every window (list below) on phone and PC size, fresh viewer, GymArcCheck FULL, then set `IconLookA = true`, save as its own version. Remove Test attributes.
@@ -18,9 +22,9 @@ What makes it A: flat blue-grey cards, Oswald Bold in capitals, one gold bar wit
 |---|---|
 | Switch off, 50 screens x 7 sizes | every value the same as today |
 | Switch on, all text / overlap / tap checks | pass, also on top of three-fixes |
-| Pieces drawn on phone windows (50 screens) | 9,554 -> 6,253, a third less |
+| Pieces drawn on phone windows (50 screens) | 9,554 -> 8,674, 9 % less |
 | Changed base script | nothing written |
-| Every thing its picture | 108 listed, 108 files, none empty |
+| Every thing its picture | 109 listed, 109 files, none empty |
 | Old pictures (packs, Config/UI, HudIcons, Boosts, small stat icons) | swapped by one table, `IconArt.Old2New`; `look_check.luau` names any that is left |
 
 Not measured: script time and real draw calls (Studio).
@@ -48,11 +52,13 @@ The empty D rows are older windows: `IconMenus/Dress` paints them, and the offli
 
 ## Open
 - Fresh eyes 26 Dec on all 108: no person, skin, blood, brand logo. Fixed after it: gift ribbons, shop bag, crew, stamina drink, wipes, x3 and x10 genes, the green jug now says AUTO MIX (green MONSTER looked like the real energy drink).
-- A fresh viewer gave the drawn windows 6.5 of 10: clear and consistent, but a bit grey and flat next to the top simulators. Fixed since: gold, bars, North Star title, look-alike tubs, Codes.
-- In the hand, not changed (list for later): Titan (gold lantern), Beast (horned globe), Monster (reactor) do not match their pictures; Shake (black lid) only partly.
+- 27 Dec, a second fresh viewer liked the mix better than the live look (7, 7, 7, 6 against 5, 6, 4, 5) and put the ten highest rank badges in the right order at 60 px. Fixed after it: crown, dark bench and dumbbell, protein lid colour, VIP strip. Not changed: tree, candy cane and tick look a bit toy-like; real supplement names (creatine, pre-workout) are on the tubs.
+- In the hand: new models are ready in `Art/HeldItems/v3`, not uploaded.
 - North Star's three product pictures are the older dark squares (the sale ends 27 Dec 14:30).
 - Aura cards use the pictures already in the game; they change with the "only light" auras (waits for the owner).
 - Names an outside eye noticed, not changed: "Monster Mix" (energy drink), boss "Sam Sulky" (a real bodybuilder's name is close).
 - Own live character: comes from the player, no body is baked into anything.
 
 The new shaker, jug, tub, meal box, gift, bag and pins exist only as PICTURES. Before one becomes a thing in the game it goes through the 3D skill and model_gate.py.
+
+`sheet_pc.jpg` and `sheet_phone.jpg` show the OLD flat colours (rejected); keep only to compare.

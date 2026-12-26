@@ -45,7 +45,7 @@ IconArt.Real = {
 	rank_IronBeast = "", rank_Juggernaut = "", rank_Leviathan = "", rank_Lifter = "", rank_Nameless = "", rank_Powerhouse = "", rank_Regular = "", rank_Rookie = "",
 	rank_Tiny = "", rank_Unkillable = "", rank_WorldBreaker = "", shakes = "", shop = "", sleigh = "", starter = "", stats = "", stamina = "", rush = "",
 	 supps = "", tick = "", tire = "", top = "", trash = "", f_GymMeal = "", weight = "",
-	whistle = "", whistle2 = "", xmas = "",
+	whistle = "", whistle2 = "", xmas = "", roll = "",
 	s_exp = "", s_bolt = "", s_pulse = "", s_time = "", s_weight = "", s_dna = "", s_crew = "", s_top = "", s_glow = "", s_rep = "", s_luck = "",
 }
 -- a picture's older name -> the real object that takes its place
@@ -59,7 +59,7 @@ IconArt.Thing = { Shake = "f_Shake", GymMeal = "f_GymMeal", CoconutWater = "f_Co
 	BeastFormula = "f_BeastFormula", StarterBoost = "f_StarterBoost", LiftBoost = "expclock",
 	VIP = "crown", DoubleGains = "exp2", DoubleCoins = "coins", AutoLift = "dumb1", Pumped = "fire", CoinsSmall = "coins1", CoinsMedium = "coins2", CoinsLarge = "coins3", CoinsHuge = "coins4", StarterPack = "starter", PremiumPack = "premium",
 	ShakePack = "shakes", ServerBoost = "crewstar", EndlessStamina = "stamina", LiftBoost2x = "expclock", Supp_ElitePreWorkout_1 = "f_ElitePreWorkout", DnaToken = "dna", DnaTokenPack = "dna3", DnaTokenPack10 = "dna10", ExtraTrainer = "whistle",
-	ExtraTrainer2 = "whistle2", AuraPack = "aura", AuraRollsLink = "aura", SuppLink = "supps", XPass_Premium = "sleigh", HolidayPass = "cane",
+	ExtraTrainer2 = "whistle2", AuraPack = "aura", AuraRollsLink = "roll", SuppLink = "supps", XPass_Premium = "sleigh", HolidayPass = "cane",
 	["bar:0"] = "bar1", ["bar:1"] = "bar2", ["bar:2"] = "bar3", ["bar:3"] = "bar4", ["bar:4"] = "bar5", ["bar:legend"] = "bar6",
 	["pose:FrontDoubleBiceps"] = "dumbred", ["pose:FrontLatSpread"] = "weight", ["pose:SideChest"] = "bench", ["pose:AbsAndThigh"] = "belt", ["pose:MostMuscular"] = "armtable", ["pose:BackDoubleBiceps"] = "bar4",
 	["pose:HighFive"] = "crew2", ["pose:VictoryWave"] = "tire", ["more:Stats"] = "stats", ["stat:Luck"] = "luck", ["perk:auto"] = "dumb1", ["pack:exp"] = "f_StarterBoost", ["pack:rush"] = "rush" }

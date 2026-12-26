@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | gym-arc-older-look | asked for calmer menus, I also threw away the brushed gold and steel the owner liked (childish = icons, font and crowding, not the metal) | change only the layer that was named (2nd time, see legends td 26 Dec); old one beside the new one in the FIRST picture
 - 26 Dec | gym-arc-october-body | uploaded 25 bodies before looking at arms straight up; the armpit corner showed only in the game | pose missing from the check list
 - 26 Dec | October body | owner had already called the upper traps weird, I restored October's big ones and never asked myself if they were the same fault | old complaint not checked against the new version
 - 26 Dec | October body | rebuilt the look from a simplified copy instead of the owner's own files; light forearm full of broken points passed a triangle count | wrong source, soft check
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 25 Dec | gui-modern | the right-hand cards grew to the bottom: automatic HEIGHT counted our plate, the same mistake as the button WIDTH fixed before; I fixed one side only. Second time, so now a check: `test/right_cards.luau` | fix the class, not the case
 - 24 Dec | gui-modern | two scripts each put a UIScale on one panel, only one counted and the window ran off the small phone; before adding a scale, look for one | two owners of one value
 - 24 Dec | gui-modern | a colour gradient on a CanvasGroup darkened every word in it; colour goes on its own layer under the words | effect on the parent hits the children
-- 24 Dec | gui-modern | two photo rounds wasted: my own check said a roll card was still open and I went on; a check that says no stops the round | ignored my own check
