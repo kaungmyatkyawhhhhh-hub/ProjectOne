@@ -7640,3 +7640,4 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner:** "Yes, this body" (look), "no test the body, just put in the game", "Yes, upload them" (25 body files). In the place since v5088; he publishes.
 - **How:** the new set carries the old name `BodyStagesV19`, so no other script changed; full shapes for yourself, light ones for other people and weak phones. Body v19 is kept in ServerStorage.
 - **Open:** each single muscle growing alone on your own body, live. Today it is per body part.
+- **27 Dec, owner:** "Yes, fix and upload" (torso rounded under raised arms, 25 files) and "change the north star pack display character guy too": the stand figure wears size 24 of the October body. In v5089.
