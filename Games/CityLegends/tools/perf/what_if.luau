@@ -11,7 +11,12 @@ Driving: .drive({ phone = true }) flies the camera down the street at 100 mph fo
 into the world in it; .hiccup({ phone = true }) does the same, stops at the first slow frame and says what the engine did in it.
 Both: from (studs down the street, 0), sec, ms (what counts as slow, 40). New bodies are only made once: compare fresh Plays.
 One thing at a time is off for about 2 s, measured against the frames before and after it.
-A PC hides what a phone feels: on a phone draw calls and triangles count, not this PC's milliseconds. ]]
+A PC hides what a phone feels: on a phone draw calls and triangles count, not this PC's milliseconds.
+TWO TRAPS (26 Dec 2026):
+- Studio runs at graphics level 21; a cheap phone at 3 to 8. At 21 the ground of the whole map is drawn (2,440 draws, 1.1M triangles),
+  at 1 to 12 not at all. Measure and look at settings().Rendering.QualityLevel = Level03 and Level08, and put Level21 back after.
+- The tests here HIDE parts (LocalTransparencyModifier). That breaks the engine's batches and can ADD draw calls, so "hidden" can look
+  dearer than "shown". To weigh a big group, take it out on the client (Parent = nil) and compare. ]]
 local WhatIf = {}
 
 local function run(SPOT, ONLY, TAG, STAY)
