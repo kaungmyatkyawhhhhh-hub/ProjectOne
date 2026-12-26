@@ -60,6 +60,7 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 27 Dec, thumbnails (GYM ARC, on trial): two judges on 11 mixed pairs (6 the owner had decided, 1 identical) cost about 1 minute and got 6 of 6 and 5 of 6. Keep judge pictures free of our logo, and forbid scripts: one judge compared pixels instead of looking. In arm wrestling both use the RIGHT hand: seen from the side one uses the near arm, the other the far arm; say so in the prompt. A picture tool does not re-pose two locked arms: render the final pose first, then finish it.
 - 27 Dec, owner: "If it uses the new workflow, why is it still asksing me?" We asked for A or B although the loop had an answer. Ask only for what is the owner's alone: money, publishing, uploads, a new look for a whole set.
 - 26 Dec, sound (measured, both games): a library's name says nothing about loudness. A cricket file was 23 dB quieter than the city file next to it; nobody would have heard it. Measure every file before choosing a volume: `Games/CityLegends/tools/sound/README.md`.
 - 26 Dec, tools: a check must be seen failing. A "0 found" had looked at nothing because parts were not loaded: always print how many things were looked at.

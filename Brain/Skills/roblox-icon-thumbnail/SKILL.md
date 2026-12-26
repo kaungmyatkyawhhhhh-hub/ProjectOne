@@ -169,3 +169,7 @@ Owner: "The texts and fonts are kinda throwing the thumbnail and icons off, beca
 - An icon tells it with the face and the hit (squashed cheek, crown flying off), not with "BOSS 1 HP!".
 - **Judges mislead here:** small AI judges reward words and read the slogan back as the idea. They pushed us to stamped words. Use them to compare two scenes, not to decide about lettering; the owner sees the looks side by side before any is finished.
 - Measured (10 strong judges each, place out of 12): stamped font 6.0, drawn letters 6.2, no words 6.6, gold number 6.9 = no real difference, so the words were not buying clicks. A number alone ("5%") reads as a sale or free money.
+- **The owner picked lettering drawn for the one character ("C, claw letters").** That is the default way now: bone claws for the Chupacabra, knitted wool for the grandma, purple felt and gold for El Silbon, ice with snow for Kappa.
+- **Change the lettering, keep the story words.** Cutting "LVL 1" + arrow and "1 HP!" and leaving only MAX / BOSS dropped the pictures to places 8.2 to 11.4 of 12; with the same words back in the new letters they were about level with the old ones (7.0 to 8.2 against 6.3 to 7.5; 6 judges, so noise).
+- **Ask fresh judges what the main object is, at 150 px, before anything else.** The sandal read as a wooden mallet 4 of 4; redrawn with the open foot hole and strap it read as a slipper 4 of 4.
+- An icon with no words can fail too: "silly duck, can't tell what the game is" (8.8, with the ice words 5.8). Loose round beads near a mouth read as food or Christmas.

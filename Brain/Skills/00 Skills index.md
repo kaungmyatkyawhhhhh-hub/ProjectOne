@@ -37,6 +37,8 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-27: roblox-icon-thumbnail + roblox-chatgpt-art-pipeline: owner picked lettering drawn for the one character; keep the story words when the lettering changes; ask judges what the object is (installed plugin copies: re-upload).
+- 2026-12-27: reach-the-reference: first thumbnail lesson (testing judges with mixed pairs, arm wrestling hands), on trial.
 - 2026-12-27: verify-gymarc: new blocks skins, skate, bag, apart, roam, wear, offer; wait for the title before the first run.
 - 2026-12-27: roblox-game-sounds: how to really search Pro Sound Effects, read the library's description, keep an off switch (GYM ARC audit; installed plugin copy: re-upload).
 - 2026-12-27: reach-the-reference now also covers icons and thumbnails; roblox-icon-thumbnail points to it (installed plugin copy: re-upload).

@@ -19,3 +19,11 @@ Owner's upgrade list, points 1 and 2 (passed on by the GYM ARC session): shot = 
 **Ready to run:** card `Card - Llanero.md`; `measure.luau` = one run in Edit that measures all candidates and the old sounds, changes nothing (syntax checked, never run yet). Studio belongs to GYM ARC for now; opening Match is the owner's decision (1.7 GB memory free was too little for a second Studio).
 
 **Next, needs Studio (our Match place, only when no other session uses it):** 1 measure each clip (`GetWaveformAsync`: silence, peak, where to cut) · 2 put cuts and levels into `Art.Sounds`, call `Layers.play` in World where `def.Say` and `def.Hit` play · 3 record loudness old and new in Play · 4 fresh blind judge on measurements · 5 the owner listens, old and new · 6 only then the other seven units. No publishing without the owner's yes.
+
+**Taken over from GYM ARC's sound study (27 Dec 2026, untested there too, so the method, not the levels):**
+- Weak phones: at most 3 layers per moment and 7 layered sounds at once; elsewhere they use 12, we have 14 (`Layers.Most`). Measure both in Play before choosing.
+- An off switch that works live (one attribute, old or new), so both can be compared in the same match. Build it together with the first unit.
+- Blind test: same moments twice, random order, the key kept away from the judge, both sets loaded first (a gap or click would give the new one away). Six or more moments, and one pair that is secretly the same.
+- `measure.luau` loads all clips at once. If Studio is short of memory, load 6 at a time in parts of about 30 s, as theirs does.
+- Read the library's own description of a clip, not only its title. In Studio, `SearchAudioAsync` finds music unless `AudioSubType` is SoundEffect.
+- The loop picks between versions (measurements and checks); the owner listens once, to the finished Llanero, old against new. Handpicked sounds stay.
