@@ -1,5 +1,5 @@
 --[[
-	RobCards (26 Dec 2026): the two cards every robbery and car job uses, so they look and work the same everywhere.
+	RobCards (26 Dec 2026): the pay card of every robbery and car job, and the car jobs' lock (robberies: client/HandGames).
 	  * lock(l, onTap): a marker runs along a bar, tap while it is on the green. l = { k, n, t0, zone, half, sweep };
 	    onTap(t) asks the server and gives back its answer (nil / false: the tap didn't count, the marker runs on)
 	  * pay(title, rows, cash, next): what a finished job paid, line by line; next = { words, go } is the button under it
@@ -60,8 +60,9 @@ function RobCards.unlock()
 	stillAt, now = nil, nil
 end
 
+RobCards.hands = false -- (client/HandGames is open)
 function RobCards.isLock(): boolean
-	return card ~= nil
+	return card ~= nil or RobCards.hands
 end
 
 local function place(at: number)

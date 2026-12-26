@@ -666,7 +666,12 @@ local function onPush(m: any)
 			strength[key] = { share = math.clamp(m.left / math.max(1, m.max), 0, 1), t = os.clock() }
 			showMark()
 		end
-		Audio.play("tick", 0.35, 1.7)
+		if m.good and typeof(m.at) == "Vector3" then -- (from the lane behind the cash truck's lock)
+			sparks(m.at, true)
+			Audio.play("HandClunk", 0.7, 1.7)
+		else
+			Audio.play("tick", 0.35, 1.7)
+		end
 	elseif m.kind == "first" then
 		UI.popup("THE KITE IS YOURS", 0, Config.Theme.Money)
 		Audio.ui("LevelUp")

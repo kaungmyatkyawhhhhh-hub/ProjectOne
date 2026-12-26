@@ -44,7 +44,7 @@ local shields: { [Player]: number } = {}
 export type Target = {
 	at: () -> Vector3?,
 	radius: number,
-	hit: (Player, number) -> (number, number),
+	hit: (Player, number) -> (number, number, ...any), -- (third: true = a very good shot)
 	may: ((Player) -> boolean)?,
 	car: boolean?,
 	model: Instance?,

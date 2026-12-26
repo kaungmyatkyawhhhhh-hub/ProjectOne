@@ -3,6 +3,8 @@
 	A van of the traffic's own models in one dark colour with an amber lamp, built only when the camera is within 900 studs
 	and only while it drives. Traffic keeps clear of it (client/Traffic reads the folder CashTruck). The bags on the road are
 	this player's own.
+	The lock on its back doors jumps left, right, middle (TruckPath.spot): a lane of light runs from it over the road, amber,
+	green while your car is in it: then every shot counts three times. Seen only by who has a gun and drives behind it.
 ]]
 
 local Players = game:GetService("Players")
@@ -30,6 +32,7 @@ local PAINT = Color3.fromRGB(38, 64, 54)
 local folder: Folder
 local model: Model? = nil
 local lamp: BasePart? = nil
+local lane: { at: { Attachment }, beams: { Beam }, sign: any, lock: any, arrow: any }? = nil
 local alarm: Sound? = nil
 
 local function now(): number
@@ -41,6 +44,113 @@ local function drop()
 		model:Destroy()
 	end
 	model, lamp, alarm = nil, nil, nil
+end
+
+---------------------------------------------------------------------
+-- the lock and its lane
+---------------------------------------------------------------------
+local LANE = { 4, 34, 64, 94 } -- studs behind the truck: it bends with the road
+local AMBER, GREEN = Color3.fromRGB(255, 178, 60), Color3.fromRGB(96, 255, 140)
+local lastSpot: number? = nil
+local side = 0 -- (it slides over, it doesn't blink)
+local wasIn = false
+
+local function clearLane()
+	local l = lane
+	if l then
+		lane, lastSpot, wasIn = nil, nil, false
+		for _, a in l.at do
+			a:Destroy()
+		end
+		for _, b in l.beams do
+			b:Destroy()
+		end
+		l.sign:Destroy()
+	end
+end
+
+local function buildLane()
+	local at, beams = {}, {}
+	for i = 1, #LANE do
+		local a = Instance.new("Attachment")
+		a.Name = "CashLane"
+		a.Parent = workspace.Terrain
+		at[i] = a
+	end
+	for i = 1, #LANE - 1 do
+		local b = Instance.new("Beam")
+		b.Name = "CashLane"
+		b.Texture = Pack.IDS.soft
+		b.TextureMode = Enum.TextureMode.Stretch
+		b.TextureLength, b.TextureSpeed = 0.34, -2.2 -- (soft spots of light that run to the doors)
+		b.LightEmission, b.LightInfluence = 1, 0
+		b.FaceCamera = false
+		b.Segments = 1
+		b.Width0, b.Width1 = T.SpotHalf * 2, T.SpotHalf * 2
+		b.Transparency = NumberSequence.new(0.25)
+		b.Attachment0, b.Attachment1 = at[i], at[i + 1]
+		b.Parent = folder
+		beams[i] = b
+	end
+	local w = if UI.isTouch then 46 else 76
+	local sign = Pack.new("BillboardGui", { Name = "CashLock", ResetOnSpawn = false, AlwaysOnTop = true, LightInfluence = 0, Adornee = at[1], Size = UDim2.fromOffset(w * 2.4, w), StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0), Parent = player.PlayerGui })
+	local mid = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = sign }
+	local lock = Pack.icon("lock", w * 0.8, mid)
+	local arrow = Pack.icon("left", w * 0.6, mid)
+	lane = { at = at, beams = beams, sign = sign, lock = lock, arrow = arrow }
+end
+
+local function moveLane(t: number, dt: number)
+	local me = if Driving.isDriving() then Driving.getRoot() else nil
+	local pos, dir = TruckPath.now(t)
+	local on = me ~= nil and pos ~= nil and player:GetAttribute("HasGun") == true and not player:GetAttribute("Officer") and not workspace:GetAttribute("TruckOpen") and t > ((workspace:GetAttribute("TruckStart") :: number?) or math.huge)
+	local back = if me and pos then (pos - me.Position):Dot(dir) else 0
+	if not on or not me or not pos or back < 0 or (pos - me.Position).Magnitude > T.Range * 1.7 then
+		clearLane()
+		return
+	end
+	if not lane then
+		buildLane()
+	end
+	local l = lane :: any
+	local spot = TruckPath.spot(t)
+	if spot ~= lastSpot then
+		if lastSpot then
+			Audio.play("HandTick", 0.6, 0.7)
+		else
+			side = spot
+		end
+		lastSpot = spot
+	end
+	side += (spot - side) * (1 - math.exp(-dt * 14))
+	local offset = (side - spot) * T.SpotOff
+	for i, a in l.at do
+		local p, way = TruckPath.lane(t, LANE[i])
+		if p then
+			local right = way:Cross(Vector3.yAxis).Unit
+			-- (flat on the road: a beam lies across its attachment's Y axis, along its X axis)
+			a.CFrame = CFrame.fromMatrix(p + right * offset + Vector3.new(0, 0.35, 0), -way, right)
+		end
+	end
+	local good = TruckPath.lined(t, me.Position)
+	local color = if good then GREEN else AMBER
+	for _, b in l.beams do
+		b.Color = ColorSequence.new(color)
+	end
+	if good and not wasIn then
+		Audio.play("HandTick", 0.7, 1.7)
+	end
+	wasIn = good
+	l.lock.ImageColor3, l.arrow.ImageColor3 = color, color
+	l.arrow.Visible = not good
+	if not good then
+		-- which way to steer
+		local p, way = TruckPath.lane(t, back)
+		local right = way:Cross(Vector3.yAxis).Unit
+		local go = if p then (p - me.Position):Dot(right) else 0
+		Pack.setIcon(l.arrow, if go > 0 then "right" else "left")
+		l.arrow.Position = UDim2.fromScale(if go > 0 then 0.85 else 0.15, 0.5)
+	end
 end
 
 local function build()
@@ -148,8 +258,9 @@ end
 
 ---------------------------------------------------------------------
 local running: RBXScriptConnection? = nil
-local function frame()
+local function frame(dt: number)
 	local t = now()
+	moveLane(t, dt)
 	local pos, dir, speed = TruckPath.now(t)
 	local m = model
 	if m and m.PrimaryPart and pos then
@@ -202,6 +313,7 @@ local function look()
 	elseif not busy and running then
 		running:Disconnect()
 		running = nil
+		clearLane()
 	end
 end
 

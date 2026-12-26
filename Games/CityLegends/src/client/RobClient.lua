@@ -1,6 +1,6 @@
 --[[
 	RobClient (26 Dec 2026): the robberies on this player's screen (server/Rob.lua decides; the LOOT tile is BankClient's).
-	  * the lock (client/RobCards), what a crash or a police hit took out of the bag, the shutter that caught you
+	  * the hand games (client/HandGames), what a crash or a police hit took out of the bag, the shutter that caught you
 	  * the pay card at the drop-off, line by line, with the next open robbery on its button: one tap sets the way there
 ]]
 
@@ -16,6 +16,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
+local HandGames = require(script.Parent:WaitForChild("HandGames"))
 
 local RobClient = {}
 
@@ -109,14 +110,9 @@ local function onPush(m: any)
 		return
 	end
 	if m.kind == "lock" then
-		RobCards.lock(m, function(t: number): any
-			local ok, res = pcall(function()
-				return call:InvokeServer("tap", t)
-			end)
-			return if ok then res else nil
-		end)
+		HandGames.start(m, call)
 	elseif m.kind == "unlock" then
-		RobCards.unlock()
+		HandGames.stop(m.done)
 	elseif m.kind == "lose" then
 		UI.toast("-" .. UI.formatCash(m.amount) .. (if m.why == "shot" then " · hit by the police" else " · crash"), Config.Theme.Danger)
 		Audio.play("thud", 0.4, 0.8)
