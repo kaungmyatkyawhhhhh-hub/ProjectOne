@@ -86,6 +86,6 @@ for c in spots:
         for k in range(3):
             th = 2 * math.pi * k / 3 + .3; V.append(p + (t * math.cos(th) + b * math.sin(th)) * s + d * .10); C.append([*pet.clip(0, 255), 255])
         V.append(p - d * .04); C.append([*(pet * .55).clip(0, 255), 255])
-        F += [(i, i + 1, i + 3), (i + 1, i + 2, i + 3), (i + 2, i, i + 3)]
+        F += [(i, i + 1, i + 2), (i + 1, i, i + 3), (i + 2, i + 1, i + 3), (i, i + 2, i + 3)]
 R['shrub_flowers'] = save('shrub_flowers', V, F, colr=C)
 json.dump(R, open(OUT + '/fan_trunk.json', 'w'), indent=1)
