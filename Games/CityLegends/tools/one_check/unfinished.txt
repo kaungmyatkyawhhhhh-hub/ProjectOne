@@ -52,3 +52,4 @@
 2026-12-27 rooms-near server/Towers
 2026-12-27 rooms-near server/Houses
 2026-12-27 rooms-near server/RoomsNear
+2026-12-27 study client/Minimap

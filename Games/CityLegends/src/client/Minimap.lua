@@ -34,6 +34,7 @@ local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Police = require(script.Parent:WaitForChild("Police"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
+local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 
@@ -586,7 +587,12 @@ function Minimap.setWaypoint(pos: Vector3?, noBeam: boolean?)
 		beacon:Destroy()
 		beacon = nil
 	end
-	if pos and not noBeam then
+	if pos and not noBeam and GoalLight.On then
+		GoalLight.set("waypoint", pos)
+	else
+		GoalLight.clear("waypoint")
+	end
+	if pos and not noBeam and not GoalLight.On then
 		local b = Instance.new("Part")
 		b.Name = "Waypoint"
 		b.Anchored = true
@@ -765,8 +771,8 @@ function Minimap.start()
 	local function pin(color: Color3): any
 		return Pack.icon("pin", 19 * SIGN, { ImageColor3 = color, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 24, Visible = false, Parent = layer })
 	end
-	local wayBlip = pin(Color3.fromRGB(74, 234, 172))
-	local targetBlip = pin(Color3.fromRGB(255, 214, 40))
+	local wayBlip = pin(GoalLight.COLOR)
+	local targetBlip = pin(GoalLight.COLOR) -- (green = where the goal light stands; the other one is white)
 	local policePool: { Frame } = {}
 	for _ = 1, 8 do
 		local f = makeBlip(layer, "", Color3.fromRGB(255, 40, 40), 9, 25, nil, true)
@@ -1158,6 +1164,11 @@ function Minimap.start()
 			wp = nil
 		end
 		if wp then
+			local white = targetBlip.Visible or dropBlip.Visible
+			if wayBlip:GetAttribute("White") ~= white then
+				wayBlip:SetAttribute("White", white)
+				wayBlip.ImageColor3 = if white then Pack.WHITE else GoalLight.COLOR
+			end
 			place(wayBlip, wp, true)
 		else
 			hide(wayBlip)
