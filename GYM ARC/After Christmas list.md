@@ -83,3 +83,14 @@ One change at a time, one Studio order in the Founder lock, onboarding checks ea
 - **Trainer pictures load late:** the first time, the roll card and the Elite cards show only a coloured blur for some seconds; the second time they are there. Load them earlier.
 - **Small words:** on 667-wide phones (iPhone 7 size) some words in the Trainer Agency are 10 to 11 px (Duke Ironside, The Shadow, MY TRAINERS, the prices under X3 and AUTO). On the Galaxy A06 the gear prices and X3 / AUTO are 11.3 px.
 - **Trainer Agency on 568x320 phones:** the roll chances are still hidden (menus, by the code).
+- **Trainer Agency on a big PC:** the chance sits half above its grey pill; words under X3 and AUTO are small. On a small PC window the title touches the coins with 6 digits.
+- (done in v5026: the chances on 568x320)
+
+## Seen while the first minute went in (gym-arc-first-minute, 26 Dec)
+- **Trainer desk, locked:** opens with E, the sign says F (TrainerService, about line 1167).
+- **Old start, Growth Spurt 1:** after the tutorial nothing says where to go next. The new start has the line "Tap here to train ..." (`IconMenus/Calm`, step).
+- **"10 LB" floats** in every growth picture: plate numbers of hidden dumbbells.
+- **After Ned is beaten standing (F):** GO TO SHOP flashes for 0.4 s before the win card.
+- **The Sam Sulky scene** comes about 8 s after the first minute and lies over the hint for 3 s.
+- **`FirstMinuteClient.nedLaughs`:** if it ever errors, Ned's copy stays standing there.
+- **Doctor check STOCKENDS** is outdated; warnings about EventService and Danny Dumbell are old.
