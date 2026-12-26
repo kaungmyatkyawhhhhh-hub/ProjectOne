@@ -180,8 +180,8 @@ local function fly(img: any, spin: number)
 		end
 	end)
 end
-local function putBag()
-	g.bag = pic("bag", q(230, 118), { Position = UDim2.new(0.5, 0, 1, -q(80, 42)), ZIndex = 8, Parent = g.stage })
+local function putBag(side: number?)
+	g.bag = pic("bag", q(230, 118), { Position = UDim2.new(0.5, side or 0, 1, -q(80, 42)), ZIndex = 8, Parent = g.stage })
 end
 
 -- the steps of a longer one
@@ -453,7 +453,7 @@ GAMES.grab = {
 		me.calm = #me.p.looks == 0
 		me.pile, me.taps, me.batch, me.sent, me.seen = {}, 0, {}, 0, {}
 		putBag()
-		local w = if me.calm then q(130, 66) else q(210, 108)
+		local w = if me.calm then q(130, 66) else q(210, 92)
 		local list = {}
 		for row, n in ROWS do
 			for i = 1, n do
@@ -572,8 +572,8 @@ end
 
 GAMES.cut = {
 	build = function(me)
-		putBag()
-		me.R, me.off = q(270, 128), Vector2.new(0, -q(30, 14))
+		putBag(q(400, 178)) -- (beside the line)
+		me.R, me.off = if me.n > 1 then q(262, 124) else q(290, 136), Vector2.new(0, if me.n > 1 then q(44, 22) else q(20, 10))
 		me.gem = pic("gem", q(250, 122), { Position = UDim2.new(0.5, 0, 0.5, me.off.Y), ZIndex = 1, Parent = me.stage })
 		me.pane = glow(me.R * 3, me.R * 3, COLD, { ImageTransparency = 0.82, Position = me.gem.Position, ZIndex = 2, Parent = me.stage })
 		me.wide, me.thin = {}, {}
@@ -615,7 +615,7 @@ GAMES.cut = {
 				put(img, (p0 + p1) / 2)
 			end
 			me.wide[i].Size = UDim2.fromOffset(long * 2.6, me.p.half * me.R * 3.2)
-			me.thin[i].Size = UDim2.fromOffset(long * 1.5, q(20, 10))
+			me.thin[i].Size = UDim2.fromOffset(long * 1.6, q(28, 14))
 		end
 		if me.n > 1 then
 			showSteps(me.k - 1)

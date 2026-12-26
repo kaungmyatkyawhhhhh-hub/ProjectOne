@@ -944,27 +944,32 @@ function Check.Client()
 		if mod("Driving").isDriving() then mod("OnFoot").getOut() end
 		return waitFor(8, function() return not mod("Driving").isDriving() end) == true
 	end
-	-- (26 Dec: robberies are taps on a bar now: Config.Robberies.Locks)
+	-- (26 Dec: robberies are hand games now, client/HandGames: Config.Robberies.Locks)
 	local lock: any = nil
 	task.spawn(function()
 		local push = RS:WaitForChild("Remotes"):WaitForChild("RobPush", 60) :: RemoteEvent?
 		if push then push.OnClientEvent:Connect(function(m: any) if type(m) == "table" and m.kind == "lock" then lock = m end end) end
 	end)
-	-- one tap off the green (that is the alarm and the star), then on it until it opens
+	-- the ATM throws its notes: one red pack (that is the alarm and the star), and every good note
 	local function crack(): any
-		if not waitFor(4, function() return lock end) then return "no bar to tap on came" end
+		if not waitFor(4, function() return lock end) then return "no hand game came" end
+		local l, caught, red = lock, 0, nil :: any
 		local call = RS.Remotes.RobCall :: RemoteFunction
-		for n = 0, 8 do
-			local l = lock
-			local aim = if n == 0 then l.t0 + (if l.zone > 0.5 then 0.04 else 0.94) * l.sweep else l.t0 + l.zone * l.sweep
-			while n > 0 and aim < workspace:GetServerTimeNow() do aim += 2 * l.sweep end
-			waitFor(6, function() return workspace:GetServerTimeNow() >= aim end)
-			local said = call:InvokeServer("tap", aim)
-			if n == 0 and said ~= "miss" then return "a tap beside the green said " .. tostring(said) end
-			if said == "good" and l.k == l.n then return true end
-			waitFor(2, function() return lock ~= l end)
+		local shown = false
+		for i, n in l.p.notes do
+			if not n.red or red == nil then
+				local at = l.t0 + n.t + 0.4
+				waitFor(4, function() return workspace:GetServerTimeNow() >= at end)
+				shown = shown or mod("UI").screen():FindFirstChild("HandGame") ~= nil
+				local said = call:InvokeServer("hand", { i = i, t = workspace:GetServerTimeNow() })
+				if n.red then red = said elseif said == "good" then caught += 1 end
+			end
 		end
-		return "the lock never opened"
+		if red ~= "miss" then return "a red pack said " .. tostring(red) end
+		if caught < 10 then return "only " .. caught .. " notes counted" end
+		if not shown then return "the hand game has no screen" end
+		if not waitFor(5, function() return not mod("UI").screen():FindFirstChild("HandGame") and workspace.CurrentCamera.CameraType == Enum.CameraType.Custom end) then return "the hand game stays open" end
+		return true
 	end
 	function do_.hold(model: string, name: string)
 		lock = nil
