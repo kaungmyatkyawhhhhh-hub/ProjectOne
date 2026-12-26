@@ -10,8 +10,8 @@ local G = {
 	Guns = {
 		-- line = its words on the gun crate's card, icon = its picture (rendered from our own model)
 		-- gap = s between two shots, power = what a hit takes off a lock, a glass case, a camera; range in studs
-		kite = { name = "Kite", line = "Quick, 8 shots", price = 0, mag = 8, gap = 0.3, reload = 1.4, range = 170, power = 1, kick = 0.5, speed = 1.35, volume = 0.5 },
-		monsoon = { name = "Monsoon", line = "Slow, opens an ATM in 2 shots", price = 30000, mag = 4, gap = 0.9, reload = 2.2, range = 60, power = 4, kick = 1.1, speed = 0.8, volume = 0.75 },
+		kite = { name = "Kite", icon = "rbxassetid://78884807702938", line = "Quick, 8 shots", price = 0, mag = 8, gap = 0.3, reload = 1.4, range = 170, power = 1, kick = 0.5, speed = 1.35, volume = 0.5 },
+		monsoon = { name = "Monsoon", icon = "rbxassetid://83839369400180", line = "Slow, opens an ATM in 2 shots", price = 30000, mag = 4, gap = 0.9, reload = 2.2, range = 60, power = 4, kick = 1.1, speed = 0.8, volume = 0.75 },
 	},
 
 	-- the aim help: a target this many degrees off the middle still counts (a phone's thumb gets more)

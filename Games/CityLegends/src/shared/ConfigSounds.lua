@@ -41,6 +41,10 @@ return function(Config)
 		ThudSoft = "rbxassetid://95173200422307",
 		ThudHeavy = "rbxassetid://98925219324457",
 		Tumble = "rbxassetid://123280563435719",
+		-- (26 Dec) the made-up guns, code-made (tools/guns/sounds/gun_sounds.py)
+		GunLight = "rbxassetid://91142260935158",
+		GunHeavy = "rbxassetid://111613799932286",
+		GunReload = "rbxassetid://102274440332535",
 		-- (2026-11-26) the UI sound family "night drive" (code-made: tools/ui_sounds/cl_ui.py; vault
 		-- City Legends/2026-11-26 UI pass - sounds, HUD buttons, guide pill.md). Before: one built-in tick for everything
 		UIClick = { "rbxassetid://86747139108751", "rbxassetid://125513135454735", "rbxassetid://126667847847217" },
