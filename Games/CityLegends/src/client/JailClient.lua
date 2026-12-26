@@ -120,7 +120,7 @@ local function build()
 		truck = { bit("Truck", folder) }, leaves = { bit("TruckDoorL", folder), bit("TruckDoorR", folder) },
 		truckWalls = {}, truckBack = wall("TruckBack", v(7.2, 8, 0.4), folder),
 		eyes = {}, lampHead = { bit("LampHead", folder), bit("LampGlass", folder) },
-		disc = wall("LampCircle", v(JD.Lamp.Radius * 2, 0.05, JD.Lamp.Radius * 2), folder),
+		disc = wall("LampCircle", v(JD.Lamp.Radius * 2.6, 0.05, JD.Lamp.Radius * 2.6), folder),
 		lampRay = nil :: any, lampEnd = point(),
 	}
 	for i in JD.Cells do
@@ -143,12 +143,11 @@ local function build()
 			ray = beam(from, b, false, RED, NumberSequence.new(0.8, 0.96)),
 		}
 	end
-	-- the lamp's circle on the ground: a real light over it and a soft bright round
+	-- the lamp's circle on the ground: a real light over it and one soft round picture, wider than the circle because its rim is
+	-- soft (tools/lamps/lamp_pool.py): what you see ends where the lamp sees you
 	r.disc.CanCollide = false
 	local g = Pack.new("SurfaceGui", { Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 16, LightInfluence = 0, Brightness = 1.4, MaxDistance = 500, Parent = r.disc })
-	local round = Pack.new("Frame", { BackgroundColor3 = WARM, BackgroundTransparency = 0.82, Size = UDim2.fromScale(1, 1), Parent = g })
-	Pack.new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = round })
-	Pack.new("ImageLabel", { BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = WARM, ImageTransparency = 0.15, Size = UDim2.fromScale(1, 1), Parent = round })
+	Pack.new("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://83679450963874", ImageColor3 = WARM, ImageTransparency = 0.45, Size = UDim2.fromScale(1, 1), Parent = g })
 	local over = Instance.new("Attachment")
 	over.Position = v(0, 17, 0)
 	over.Parent = r.disc
@@ -157,8 +156,8 @@ local function build()
 	light.Parent = over
 	local top = point()
 	top.CFrame = CFrame.new(JD.Lamp.Head)
-	-- soft at its sides and as wide as its circle; it is gone where it meets the ground, so there is no cut edge
-	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(0.8, 0.88), NumberSequenceKeypoint.new(1, 1) }))
+	-- soft at its sides, as wide as its circle and still there where it meets it
+	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(0.85, 0.87), NumberSequenceKeypoint.new(1, 0.94) }))
 	r.lampRay.Texture, r.lampRay.TextureMode = "rbxassetid://127605629658602", Enum.TextureMode.Stretch -- (tools/jail_kit/ray_art.py)
 	r.lampRay.Width0, r.lampRay.Width1 = 2.4, JD.Lamp.Radius * 2.3
 	folder.Parent = workspace
