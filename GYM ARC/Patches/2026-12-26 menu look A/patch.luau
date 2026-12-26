@@ -26,7 +26,7 @@ IconArt.Real = {
 }
 -- a picture's older name -> the real object that takes its place
 IconArt.As = { basket = "shop", book = "more", more = "more", chest_open = "bag", chest_shut = "bag", dumbbell_red = "dumbred", dumbbell = "dumb1", barbell = "weight", star_blue = "exp", star_fire = "aura", star_purple = "aura",
-	flame = "fire", treadmill = "pulse", heart = "crew2", trophy = "top", shield = "medal", starwings = "sleigh", flag = "crew2", screen = "medal", scroll = "giftpurple", sound = "bell", calendar = "xmas", gymbag = "supps", shaker = "f_Shake",
+	flame = "fire", treadmill = "pulse", heart = "crew2", trophy = "top", shield = "medal", starwings = "sleigh", flag = "crew2", screen = "medal", scroll = "giftpurple", sound = "bell", calendar = "xmas", gymbag = "bag", shaker = "f_Shake",
 	meal = "f_GymMeal", serum = "f_TitanSerum", mix = "f_MonsterMix", beast = "f_BeastFormula", tub = "f_StaminaSupp", pump = "f_ElitePreWorkout", gains = "f_GainsSupp", gift_red = "daily", gift_green = "giftgreen", gift_purple = "giftpurple",
 	check = "tick", auto = "clock", wing = "weight" }
 -- one thing -> its own picture, where the older set gave several things the same one: item id, Store key, "bar:" .. tier, "rank:" .. id, "pose:" .. id
@@ -130,6 +130,13 @@ function M.Under(parent: Instance, z: number?): Frame return New("Frame", { Name
 M.A, M.Caps, M.OnBar = Paint.A, Paint.Caps, Paint.OnBar -- (look A: LookA.luau)
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
+-- a line beside the tabs (Daily): two rows where the bright look has less room
+]=], [=[
+-- a line beside the tabs (Daily): two rows where the bright look has less room
+-- (look A: a tab and a picked card have their own sound, Config/Sounds; every other tap clicks. The shop hands in its own api)
+function M.Sound(api, name: string) if M.A then require(Shared.Audio).PlayUI(name) else api.click() end end
+]=] },
+	{ function() return S.UI.IconMenus end, [=[
 	return M.Text(stage, text, 14, x, 10, 780 - x, M.Color.White, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 ]=], [=[
 	if M.A then -- (big enough for a phone: one line, or two short ones)
@@ -222,8 +229,10 @@ local function tabWidth(text: string, small: boolean?): number return if Paint.A
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
 		local y, th = if spec.small then 3 else 7, if spec.small then 49 else 41
+		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() api.click() spec.pick(id) end)
 ]=], [=[
 		local y, th = if spec.small and not Paint.A then 3 else 7, if spec.small and not Paint.A then 49 else 41
+		local _, face = M.Tap(stage, spec.tabName and id or "Tab" .. id, tx, y, tw, th, function() M.Sound(api, "TabTick") spec.pick(id) end)
 ]=] },
 	{ function() return S.UI.IconMenus end, [=[
 		local color1, clear = if on == id then Paint.TabWord else nil, { TextStrokeTransparency = if on == id then 1 else 0.35 }
@@ -482,6 +491,13 @@ local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "
 			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
 ]=], [=[
 			for _, e in ipairs(list()) do table.insert(out, table.concat({ e.key, tostring(e.count), e.main and e.main.text or "", e.chip and e.chip.text or "", e.chip2 and e.chip2.text or "", tostring(e.equipped), tostring(e.dim), e.sub or "" }, "~")) end
+]=] },
+	{ function() return S.UI.IconMenus.Items end, [=[
+				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
+					api.click()
+]=], [=[
+				local face = M.Card(grid, entry.key, 10 + (i - 1) % cols * 174, 10 + (i - 1) // cols * 157, 164, 150, colorOf(entry), entry == now, function()
+					M.Sound(api, "Select")
 ]=] },
 	{ function() return S.UI.IconMenus.Items end, [=[
 				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow then M.Tell(entry.glow) else nil)
@@ -745,6 +761,11 @@ local IconArt = require(game:GetService("ReplicatedStorage").Shared.Config.IconA
 	DnaTokenPack = function(entry) return { { icon("dna", 98, 2, 0) }, "DNA x" .. entry.item.dnaTokens, entry.item.dnaTokens .. " gene rolls", "Chances" } end,
 ]=], [=[
 	DnaTokenPack = function(entry) return { { icon(IconArt.For(entry.item.key, "dna"), 98, 2, 0) }, "DNA x" .. entry.item.dnaTokens, entry.item.dnaTokens .. " gene rolls", "Chances" } end,
+]=] },
+	{ function() return S.UI.IconMenus.ShopPages end, [=[
+	SuppLink = function() return { { icon("gymbag") }, "More boosts", "Speed, stamina" } end,
+]=], [=[
+	SuppLink = function() return { { icon(IconArt.For("SuppLink", "gymbag")) }, "More boosts", "Speed, stamina" } end,
 ]=] },
 	{ function() return S.UI.IconMenus.ShopPages end, [=[
 	if item.coins then return { pile(PILE[item.key] or 1), short(ctx.coinsOf(item)), "Coins" } end

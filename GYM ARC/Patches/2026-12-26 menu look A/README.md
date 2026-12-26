@@ -13,7 +13,7 @@ Stays from the live game: brushed gold bar, dark brushed steel with its gradient
 **Name AUTO MIX** (shown text only, id `MonsterMix` stays), all with the switch on: Boosts.name (bag, tool, messages), Monetization name, PumpShopClient short name, Items short name, the bottle label. By hand, only the owner: the product's own name in the Robux window (Creator Dashboard, "Monster Mix").
 
 ## Put it in
-1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (128 exact pieces; if one does not fit, nothing is written). It also fits on top of three-fixes (tried). The place moved on since (v5089): check first.
+1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (131 exact pieces; if one does not fit, nothing is written). Compared on 27 Dec with everything written on disk for v5102 and gym-arc-speed's later changes: none of them touches a script of this patch, except the bag pictures of three-fixes (tank tops, shorts and headbands ask for `gymbag`: that is the gym bag now, not the tubs). A tab (`TabTick`) and a picked card (`Select`) have their own sound; the sounds are in the game already.
 2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (109, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
 3. Ids into `ids.json`, `python put_ids.py ids.json`, run `ids.luau`.
 4. `TestIconLookA` = true, Play, run `look_check.luau` on the client. It must FAIL without the look and PASS with it.
