@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | gym-arc-first-minute | two checks passed on a real fault: the runner hammered LIFT 3x a second (hid 3.6 s of dead button), my offline test imitated the card I had guessed instead of the real one | a check copies the child and the real game part; let it FAIL on the real fault first -> newstart taps at 0.9 s
 - 26 Dec | gym-arc-first-minute | proved the first minute step by step and never looked at the 15 seconds after it: no LIFT, a full old screen, then no goal at all; a fresh reviewer saw it at once | a finished feature is checked until the player's next action -> check newstart (tap the bar)
 - 26 Dec | gym-arc-first-minute | 3D heads came out faceless, then bald: the copier only knew Motor6D and Weld, bodies now hang on AnimationConstraint and hair on RigidConstraint | code that copies a character follows every joint kind
 - 26 Dec | gym-arc-first-minute | my scene set its camera once, before the server had laid the child down, so it ended at once | a scene that needs the other side's state starts on that state, not on its own clock
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 24 Dec | gui-modern | computed where the tilted X was and clicked there, so the test passed while a player's click missed (the X fled from the mouse). Click where a player clicks | test follows the code, not the player
 - 24 Dec | gui-modern | my offline stand-in had the same wrong idea of the notch as the code, so both agreed and the Shop tabs sat under the microphone | stand-in copies the mistake
 - 24 Dec | gui-modern | compared "flat" and "tilted" colours with the window tilted both times; prove the two pictures differ first | comparison without a control
-- 24 Dec | gui-modern | the Studio capture tools leave out AlwaysOnTop guis; take the real window's picture | test tool misread (2nd time)
