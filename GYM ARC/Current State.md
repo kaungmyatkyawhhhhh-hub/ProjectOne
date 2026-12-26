@@ -9,7 +9,7 @@
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
 <!-- log -->
-- 27 Dec, **v5089** (gym-arc-october-body) = v5088 + round torso under raised arms (all 25 sizes) + the North Star stand figure wears the October body. Saved, not published, FreshPlayer ON. SHORT 13 of 13 twice. Open, small: a blunt corner under raised arms on the light bodies 21 to 25.
+- 27 Dec, **v5089** (gym-arc-october-body) = v5088 + round torso under raised arms (all 25 sizes) + the North Star stand figure wears the October body. Saved, not published, FreshPlayer ON. SHORT 13 of 13 twice. Small blunt corner under raised arms on the light bodies 21 to 25: owner says "Leave it".
 - 26 Dec, **v5088** (gym-arc-october-body) = v5061 and later saves + the October body (own body full, others and weak phones light; v19 parked in ServerStorage). Saved, not published, FreshPlayer ON. SHORT 13 of 13 twice. Not on a real phone yet.
 - 26 Dec, **v5061** (gym-arc-first-minute) = v5059 + FreshPlayer ON + one comment in GymArcCheck, for testing. Never publish it. **v5059 = PUBLISHED 26 Dec by the owner.**
 - 26 Dec, **v5059 = READY TO PUBLISH** (gym-arc-first-minute) = v5026 + the new first minute (`FirstMinute_Share` 0 until the owner turns it on) + big first growth for everybody + old extra on arms and legs from Growth Spurt 14 out. FreshPlayer OFF: nobody presses Play in Studio until it is published. FULL 18 of 18 on v5058; v5059 = the switch off + one comment. Sheet: [[2026-12-26 Publish sheet, first minute]]. Built from `Patches/2026-12-26 first minute (onboarding)`.
