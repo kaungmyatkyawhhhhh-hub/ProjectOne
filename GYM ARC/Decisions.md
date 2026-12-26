@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 26 Dec 2026 (waiting for the owner's yes, nothing uploaded): new icon and three thumbnails
+- **Proposal:** icon = the same boy at 5'0" and 6'6"; thumbnails = TOO BIG! (stuck in the door), TOO EASY! (kid beats a boss), 1000 LB (the slam throws kids up).
+- **Reason:** the live ones say 7'0" (players stop at 6'6"), show the old puffy body, the old logo and Santa hats.
+- **Where:** `Art/Icon_2026-12-26/README.md` (pictures, prompts, tools).
+- **How it was checked:** blind AI judges, 12 or more per picture, two models, next to this week's top gym games; a fresh viewer looked for faults. Weak proof: Roblox's own test decides.
+- **Don't:** show 7'0", a named boss (they are parodies of real people), a low neckline or tight shorts. Keep the live thumbnail running as the control.
+
 ## 26 Dec 2026 (offline patch, not in the game): the first growth jumps to size 6, and the ranks' old extra goes (body-limbs)
 - **Decision:** Growth Spurt 1 puts body size 6 on every part and 5'4.3", for good. Owner: "For first growth i think 1 is better". Growths 2 to 19 are spread out up to size 20; 20 to 25 wear the size of their growth. New players keep the stock body, arms hanging, until that growth. For everybody in a server, not only the test half.
 - **With it (coordinator, the owner can still object):** the old extra on arms, legs, shoulders and back by rank counter goes. Since the replan the counter rises with the growths, so players from growth 14 on did not wear the approved bodies and parts shrank at 17 and 21. Growths 14 to 24 lose up to 8 sizes on those parts once. Everybody else: nothing gets smaller.

@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; timeout 200 "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P gfx.py -- "$1" "out/$1.png" ${2:-.5} ${3:-32} > out/$1.log 2>&1; grep -E "rror|line [0-9]+|DONE" out/$1.log | tail -8

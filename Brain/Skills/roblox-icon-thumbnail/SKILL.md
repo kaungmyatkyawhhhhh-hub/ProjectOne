@@ -131,6 +131,19 @@ What the test taught:
 - **Show a prop from its best-known side.** The slipper seen edge-on was "a sword"; with its top to the camera it reads.
 - Tool: `Games/LegendsTD/art/store/judge.py` pastes our picture into one captured home page and asks N small judges in parallel (about 15 seconds per 8 judges), far cheaper than agents.
 
+## Lessons (26 Dec 2026, GYM ARC, icon + 3 thumbnails)
+- **A story beats a pose, every time.** Too big for the door, a kid beating a sweating boss, a slam that throws kids in the air: all far above every posing lifter, icon and thumbnail.
+- **Icon: the same boy before and after with two true numbers** (5'0" -> 6'6") plus two small "+500" was the best of about 40 versions. In the run that picked it, it led the live icon with both judge models; on new pages it won with the small one (2.0 against 4.3) and only tied with the stronger one (2.8 against 2.6). Without the +500 the stronger model put it behind.
+- **Four judges are noise.** The same picture got 2.2 and 3.7. Use 12 per picture, both models, live picture in the same run. After picking from many versions, run the winner once more on new pages; only that number is fair.
+- **Ask the judges WHY and build that.** "Big weight in my face, numbers going up" told us what the live icon did better.
+- **The logo on a thumbnail cost places** with the small model and did nothing with the stronger one: logo on the icon only (Roblox prints the name beside it).
+- **Path to a clean finish:** our Blender render of the real bodies -> ChatGPT finishes it, the whole set in ONE chat ("same look") -> words, numbers and logo by code. One fault per follow-up: "same picture, change only these three things". A blurry shirt edge in the render comes back as dirt on the skin: clean the render first.
+- **Account safety:** ask for a HIGH round neckline, loose pants, and something in front of the hips (a broken door). A fresh viewer flagged tight pants I had not seen.
+- **Arm wrestling:** ask for two clearly separate hands in two skin tones, both elbows on the table, else the fists melt together.
+- **Letters by code:** fill the holes of 6, 0 and between logo letters with the dark edge colour, or white specks show.
+- **Don't change pictures while judges load them, and one judge job at a time** (7 at once left 0.08 GB of memory).
+- Tools + prompts: `GYM ARC/Art/Icon_2026-12-26/`.
+
 ## Upload
 **Uploading from Chrome (25 Dec 2026):** the page's one hidden file input only listens after its Upload button is pressed. Set `input.click = () => {}` in the page (so no Windows file window opens), press the button, then use `file_upload`. The Detail page takes one picture at a time and puts new ones on top (drag the best to first, Save Changes); Home takes up to 5 at once, then tick Active, Save Changes, Start. The icon's input works without the button.
 Creator Dashboard > Places > Thumbnails. Home page: 2-5 active (thumbnail personalization ranks by Qualified Play-Through Rate); keep an old one 2-3 days as a baseline; don't touch until the next update. Detail page: the same thumbnails + 3-5 real gameplay screenshots (+ gameplay video). Check the experience's maturity label too: a higher age label hides the game from younger players.

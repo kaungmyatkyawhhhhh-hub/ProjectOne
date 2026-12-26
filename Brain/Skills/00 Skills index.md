@@ -36,6 +36,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-26: roblox-icon-thumbnail: GYM ARC icon + 3 thumbnails: story beats pose, two true numbers, 12 judges and two models, a last run on new pages, high necklines, one ChatGPT chat for a set (installed plugin copy: re-upload).
 - 2026-12-26: verify-gymarc: block `newstart` for the new first minute; Play runs the editor's text of open scripts; look first, then write the check; judge the picture by the middle 16:9.
 - 2026-12-26: verify-gymarc: rewritten around the one-button check `Roblox Playbook/Tools/GymArcCheck.luau` (SHORT / FULL, three calls); old git steps for the lock removed, lessons kept.
 - 2026-12-26: roblox-icon-thumbnail: lessons from ten ideas -> "BOSS 1 HP!" (words that state the situation, ask what the game is, second judge model, live picture in the same run) (installed plugin copy: re-upload).
