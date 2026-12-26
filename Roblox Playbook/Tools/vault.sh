@@ -19,6 +19,10 @@ toolong(){ local l w; l=$(limit "$1"); w=$(wc -w < "$2"); [ "$l" -gt 0 ] && [ "$
 mirror(){ # same content on this PC, only if nobody has unsaved changes in it here
   local f D=(); for f in "$@"; do git diff --quiet HEAD -- "$f" 2>/dev/null || { echo "this PC keeps its own unsaved copy of: $f"; continue; }
   mkdir -p "$(dirname "$f")"; git show "$NEW:$f" > "$f"; D+=("$f"); done; [ ${#D[@]} -eq 0 ] || pc "${D[@]}"; }
+onlyhere(){ # is the version saved here unknown online? (27 Dec: get wiped a lesson that had never been pushed)
+  local h; [ -z "${FORCE:-}" ] || return 1; h=$(blob HEAD "$1") || return 1; [ "$h" = "$(blob $R "$1")" ] && return 1
+  cmp -s <(git show "HEAD:$1" | tr -d '\r') <(git show "$R:$1" | tr -d '\r') && return 1
+  [ -z "$(git log -1 --format=%h --find-object="$h" $R -- "$1")" ]; }
 pc(){ local i; for i in 1 2 3; do git add -- "$@" 2>/dev/null; git diff --quiet HEAD -- "$@" 2>/dev/null && return; git commit -q -m "$MSG" -- "$@" >/dev/null 2>&1 && return; sleep 1; done; echo "not saved in this PC's git (busy), online is fine: $*"; }
 send(){ # path=blob ... on top of the newest online version
   IDX=$(mktemp -u); export GIT_INDEX_FILE="$IDX"; git read-tree "$P" || return 1
@@ -29,7 +33,7 @@ send(){ # path=blob ... on top of the newest online version
 cmd=${1:-}; shift || true
 case "$cmd" in
 show) fetch && git show "$R:$1" | head -n "${2:-15}";;
-get) fetch || exit 1; NEW=$R; MSG="Newest online version"; for f in "$@"; do blob $R "$f" >/dev/null && mirror "$f" || echo "not online: $f"; done;;
+get) fetch || exit 1; NEW=$R; MSG="Newest online version"; for f in "$@"; do blob $R "$f" >/dev/null || { echo "not online: $f"; continue; }; onlyhere "$f" && { echo "STOP: this PC has a saved version of $f that was never online; get would wipe it. Compare with: git diff HEAD $(git rev-parse $R) -- \"$f\", put both together and save, or FORCE=1."; continue; }; mirror "$f"; done;;
 put) MSG=$1; shift
   for f in "$@"; do [ -f "$f" ] || { echo "STOP: no file $f"; exit 1; }; m=$(toolong "$f" "$f"); [ -n "$m" ] && { echo "$m"; exit 1; }; done
   # one git call for all files, not several per file
