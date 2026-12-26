@@ -6,6 +6,9 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 27 Dec 2026: the new icons may be uploaded
+- **Owner:** "u havent change icons", then "Yes, upload them" = the 109 object pictures in `Art/UIKit/look_a_26dec/ready` (no people). Icons and menus go in right after the speed version is saved.
+
 ## 26 Dec 2026: the October body, light, each muscle growing alone (owner: "Yes, this body"; no yes for uploads yet)
 - **Proposal:** replace V19 in a later version by the real 7 Oct muscle set, wrapped into one sheet per body part: 28,482 triangles (was 110,654), light version 8,642.
 - **Reason:** owner, 26 Dec: "October body was really good, the only thing was that it only could hold a few live meshes and triangles were absurdly high"; on this shape: "I like this shape".
