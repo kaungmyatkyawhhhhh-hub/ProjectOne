@@ -202,16 +202,16 @@ end
 
 local function shoot(player: Player, dirAsked: any)
 	local dir = clean(dirAsked)
-	local s = states[player]
-	if not dir or not s or not Guns.on() then
+	if not dir or not Guns.on() then
 		return
 	end
+	local s = stateOf(player) -- (from the car nobody took it out first)
 	local inCar = not player.Character
 	local root: BasePart?
 	if inCar then
 		local car = ctx.getCar(player)
 		root = car and not car:GetAttribute("Parked") and car.PrimaryPart
-		if not root or not has(player, s.id) or player:GetAttribute("Officer") or not Police.mayRob(player) then
+		if not root or not has(player, s.id) or player:GetAttribute("Officer") or not Police.mayRob(player) or FirstDrive.running(player) or Activities.isBusy(player) then
 			return
 		end
 	else
@@ -222,15 +222,19 @@ local function shoot(player: Player, dirAsked: any)
 	end
 	local gun = G.Guns[s.id]
 	local t = os.clock()
-	if t < s.ready or t < s.next - G.Early then
+	if t < s.ready then
 		return
 	end
-	s.next = math.max(t, s.next) + gun.gap
+	-- (every shot sent counts as a bullet, also one that comes too soon: his own count goes on, and the two must agree)
 	s.ammo[s.id] = (s.ammo[s.id] or gun.mag) - 1
 	if s.ammo[s.id] <= 0 then
 		s.ammo[s.id] = gun.mag
 		s.ready = t + gun.reload - G.Early
 	end
+	if t < s.next then
+		return
+	end
+	s.next = math.max(t - G.Early, s.next) + gun.gap -- (late ones may catch up, but never more of them than `gap` allows)
 
 	local from = (root :: BasePart).Position + Vector3.new(0, 1.5, 0)
 	local best: any, bestA, bestAt = nil, math.huge, nil :: Vector3?
@@ -432,7 +436,7 @@ function Guns.init(c: any, police: any)
 			for _, player in Players:GetPlayers() do
 				local s = states[player]
 				if s and s.tool then
-					local why = if s.tool.Parent ~= player.Character then "no" else refused(player)
+					local why = if s.tool.Parent ~= player.Character or not has(player, s.id) then "no" else refused(player) -- (the police's Kite goes back with the job)
 					if why then
 						away(player)
 						if why == "holy" then

@@ -56,15 +56,14 @@ function BankClient.init()
 	-- (26 Dec) the clock: until the shutter is down, then until the bag loses value (green, red at the end; it flashes while
 	-- the bag runs empty)
 	local clock = Pack.text("", 21, 4, { Name = "Clock", TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 70, 0.92, 0), Visible = false, ZIndex = 2, Parent = card })
-	local shutters: { [string]: Vector3 } = {}
-	for _, p in require(Shared:WaitForChild("CrimeData")).Places :: { any } do
-		shutters[p.id] = p.pos
-	end
-	local function timeLeft(here: Vector3): (number?, boolean) -- (seconds, the shutter's?)
+	Pack.fitLine(hint, function()
+		return Pack.textSize(10.5)
+	end)
+	local function timeLeft(): (number?, boolean) -- (seconds, the shutter's?)
 		local now = workspace:GetServerTimeNow()
-		for id, pos in shutters do
+		for _, id in { "bank", "gems" } do
 			local ends = workspace:GetAttribute("Shutter_" .. id)
-			if type(ends) == "number" and Vector3.new(pos.X - here.X, 0, pos.Z - here.Z).Magnitude < 130 then
+			if type(ends) == "number" and player:GetAttribute("Trapped") == id then -- (inside: server/Rob)
 				return ends - now, true
 			end
 		end
@@ -153,8 +152,11 @@ function BankClient.init()
 		end
 		card.Visible = not hidden
 		loot.Text = "LOOT  " .. formatCash(amount)
-		local left, shutter = timeLeft(here)
-		clock.Visible = left ~= nil
+		local left, shutter = timeLeft()
+		if clock.Visible ~= (left ~= nil) then
+			clock.Visible = left ~= nil
+			hint.Size = UDim2.new(1, if left then -104 else -46, 0, 14) -- (its words end before the clock)
+		end
 		if left then
 			local s = math.max(0, math.ceil(left))
 			clock.Text = string.format("%d:%02d", s // 60, s % 60)

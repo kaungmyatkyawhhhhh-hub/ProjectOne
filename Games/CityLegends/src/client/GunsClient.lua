@@ -129,16 +129,27 @@ local function aimRay(): (Vector3, Vector3, number)
 	return ray.Origin, ray.Direction.Unit, G.Cone.mouse
 end
 
+-- from the car: the cash truck in front, as far as this gun reaches. Not where the road passes a pagoda
+local function truckAhead(): Aim?
+	local root = myRoot()
+	local a = if root and not officer(player) and GunsClient.extra then GunsClient.extra(true) else nil
+	if not a or not root or (a.pos - root.Position).Magnitude > G.Guns[current].range + a.radius or HolyPlaces.at(a.pos) then
+		return nil
+	end
+	return a
+end
+
 local function pick(inCar: boolean): Aim?
 	local root = myRoot()
 	if not root then
 		return nil
 	end
 	local here = root.Position + Vector3.new(0, 1.5, 0)
-	local extra = if GunsClient.extra then GunsClient.extra(inCar) else nil
+	local cop = officer(player)
 	if inCar then
-		return extra
+		return truckAhead()
 	end
+	local extra = if GunsClient.extra and not cop then GunsClient.extra(false) else nil
 	local from, dir, cone = aimRay()
 	local range = G.Guns[gunOut() or current].range
 	local list: { { a: Aim, off: number } } = {}
@@ -155,7 +166,6 @@ local function pick(inCar: boolean): Aim?
 	if extra then
 		try(extra)
 	end
-	local cop = officer(player)
 	if not cop then
 		for _, part in CollectionService:GetTagged("GunTarget") do
 			if part:IsA("BasePart") and open(part) then
@@ -571,7 +581,7 @@ local function refresh()
 		end)
 	end
 	local clear = not RobCards.covered() and not RobCards.isLock() and not player:GetAttribute("Lockup")
-	local target = has and inCar and not officer(player) and GunsClient.extra ~= nil and (GunsClient.extra :: any)(true) or nil
+	local target = if has and inCar then truckAhead() else nil
 	run((not inCar and id ~= nil) or (inCar and target ~= nil))
 	if not tile then
 		if not has then
@@ -583,6 +593,10 @@ local function refresh()
 	local h = tile.Parent
 	h.Visible = has and OnFoot.active and clear and root ~= nil and (id ~= nil or not HolyPlaces.at(root.Position))
 	fireHolder.Visible = clear and ((inCar and target ~= nil) or (touch and not inCar and id ~= nil))
+	if touch then
+		UI.rightStack().Visible = not (fireHolder.Visible and not inCar) -- (the gift rows end under FIRE)
+		UI.fireInCar = fireHolder.Visible and inCar -- (the chat opens there: Main.client)
+	end
 	if fireHolder.Visible then
 		placeFire()
 		Pack.paint(fireButton, if inCar and firing then "pick" else "red")
@@ -626,6 +640,7 @@ local function crate(state: any)
 			local res = ask("pick", id)
 			busy = false
 			if type(res) == "table" and res.ok then
+				current = id
 				Audio.ui(if mine then "Confirm" else "Cash")
 				close()
 				if res.out ~= true then
@@ -697,7 +712,7 @@ function GunsClient.init()
 		if processed or RobCards.covered() then
 			return
 		end
-		if (k == Enum.KeyCode.Q or k == Enum.KeyCode.DPadLeft) and OnFoot.active then
+		if (k == Enum.KeyCode.Q or (k == Enum.KeyCode.DPadLeft and not UI.screen():FindFirstChild("CarJobOffer"))) and OnFoot.active then -- (d-pad left takes a car job's offer)
 			cycle()
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not touch then
 			if gunOut() then

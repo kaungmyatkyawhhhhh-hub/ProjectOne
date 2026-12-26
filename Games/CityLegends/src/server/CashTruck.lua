@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local T = require(Shared:WaitForChild("RobData")).Truck
 local TruckPath = require(Shared:WaitForChild("TruckPath"))
+local HolyPlaces = require(Shared:WaitForChild("HolyPlaces"))
 local Luxe = require(script.Parent:WaitForChild("Luxe"))
 local Rob = require(script.Parent:WaitForChild("Rob"))
 local Guns = require(script.Parent:WaitForChild("Guns"))
@@ -110,6 +111,7 @@ local function collect(player: Player)
 	for _, b in bags do
 		if not b.got[player] and math.abs(b.pos.Y - here.Y) < 14 and passed(before, here, b.pos) < T.BagR and Police.mayRob(player) then
 			if ((player:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
+				b.got[player] = true -- (said once a bag)
 				Luxe.fire(player, { kind = "full" })
 				return
 			end
@@ -144,15 +146,19 @@ function CashTruck.init(_ctx: any, police: any)
 	push = _ctx.remote("RemoteEvent", "TruckPush")
 	Guns.target("truck", {
 		at = function(): Vector3?
-			local pos = TruckPath.now(now())
-			return if pos and not openAt then pos + Vector3.new(0, 4, 0) else nil
+			local pos, _, sps = TruckPath.now(now())
+			-- (not while it still waits, and not where the road passes a pagoda)
+			return if pos and sps > 0 and not openAt and not HolyPlaces.at(pos) then pos + Vector3.new(0, 4, 0) else nil
 		end,
 		radius = 6,
 		range = T.Range,
 		car = true,
 		hit = hit,
 		may = function(player: Player): boolean
-			return not player:GetAttribute("Officer")
+			local pos, dir = TruckPath.now(now())
+			local root = Rob.rootOf(player)
+			-- (its back doors: from behind)
+			return pos ~= nil and root ~= nil and (root.Position - pos):Dot(dir) < 0 and not player:GetAttribute("Officer")
 		end,
 	})
 	Players.PlayerRemoving:Connect(function(player)

@@ -442,8 +442,12 @@ end
 ---------------------------------------------------------------------
 -- the lock
 ---------------------------------------------------------------------
+local locked = false -- the card shows this job's lock (a robbery's stays)
 local function closeLock()
-	RobCards.unlock()
+	if locked then
+		locked = false
+		RobCards.unlock()
+	end
 	for _, s in stands do
 		s.prompt.Enabled = job ~= nil and job.phase == "find" and not s.model:GetAttribute("Tried")
 	end
@@ -454,6 +458,7 @@ local function showLock()
 		s.prompt.Enabled = false
 	end
 	local l = job.lock
+	locked = true
 	RobCards.lock({ k = l.k, n = 3, t0 = l.t0, zone = l.zone, half = l.half, sweep = l.sweep }, function(t: number): any
 		return ask("tap", t)
 	end)

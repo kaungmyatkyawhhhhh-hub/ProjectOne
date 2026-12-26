@@ -17,7 +17,7 @@ local G = {
 	-- the aim help: a target this many degrees off the middle still counts (a phone's thumb gets more)
 	Cone = { touch = 16, pad = 11, mouse = 4 },
 	Slack = 10, -- degrees more on the server (the player's camera is where it was a moment ago)
-	Early = 0.06, -- s: two shots may come this much closer together than `gap` (the network bunches them up)
+	Early = 0.18, -- s a shot may be late or early (the network bunches them up): it may catch up that much, no more
 
 	-- players: only a police player and a wanted player can hit each other
 	Catch = 0.1, -- a police hit fills the catch bar by this

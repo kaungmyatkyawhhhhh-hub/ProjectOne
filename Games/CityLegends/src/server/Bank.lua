@@ -984,6 +984,11 @@ function Bank.init(ctx: any, Police: any)
 				end,
 				letgo = function()
 					vault.cracking = false
+					if loud and os.clock() > vault.openUntil then
+						-- (a noise and then nothing: shut for a minute, or a miss again and again is stars and a message to all)
+						vault.lockedUntil = math.max(vault.lockedUntil, os.clock() + RD.Shut)
+						workspace:SetAttribute("Rob_bank", workspace:GetServerTimeNow() + RD.Shut)
+					end
 				end,
 			})
 		end)
@@ -1080,7 +1085,7 @@ function Bank.init(ctx: any, Police: any)
 	end
 	for _, cam in vault.cams do
 		local function whole(): boolean
-			return not cam:GetAttribute("Shot") and Rob.shutterLeft("bank") ~= nil
+			return not cam:GetAttribute("Shot") and (Rob.shutterLeft("bank") or 0) > 0
 		end
 		Guns.target(cam, {
 			at = function()
@@ -1093,8 +1098,9 @@ function Bank.init(ctx: any, Police: any)
 			hit = function(who: Player): (number, number)
 				if whole() then
 					cam:SetAttribute("Shot", true)
+					local was = loud -- (the first noise takes no seconds off)
 					miss(who)
-					Rob.moveShutter("bank", RD.CameraTime + (if loud then S.miss else 0))
+					Rob.moveShutter("bank", RD.CameraTime + (if was then S.miss else 0))
 					Rob.tell(who, { kind = "camera", seconds = RD.CameraTime })
 				end
 				return 0, 1
@@ -1121,7 +1127,7 @@ function Bank.init(ctx: any, Police: any)
 			elseif open and vault.door and not (vault.door :: any):GetAttribute("Open") then
 				(vault.door :: any):SetAttribute("Open", true)
 			end
-			if loud and not open and now > loudAt + 25 and not vault.cracking and locks then
+			if loud and not open and now > loudAt + RD.Quiet and not vault.cracking and locks then
 				loud = false -- (a miss at the vault, and then nobody went on)
 				if vault.alarm then
 					vault.alarm:Stop()
@@ -1134,12 +1140,10 @@ function Bank.init(ctx: any, Police: any)
 			local p = vault.prompt
 			if p then
 				local shut = now < vault.lockedUntil
-				if p.Enabled == shut then
-					p.Enabled = not shut
-					if not shut then
-						workspace:SetAttribute("Rob_bank", nil)
-					end
+				if not shut and workspace:GetAttribute("Rob_bank") then
+					workspace:SetAttribute("Rob_bank", nil)
 				end
+				p.Enabled = not shut and not vault.cracking -- (somebody is at its lock)
 			end
 			-- cashing in at the drop-off: in a car or on foot, no police player close by
 			do

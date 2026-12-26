@@ -129,9 +129,30 @@ check("honest", "out in time: you keep it", b:GetAttribute("Loot") == 5000)
 R.run(20)
 check("honest", "open again later", Rob.shutterLeft("bank") == nil)
 
+-- no way round the shutter
+local rideOut, dies, runs = person(21), person(22), person(23)
+for _, q in ipairs({ rideOut, dies, runs }) do walk(q, Vector3.new(0, 0, 30)) Rob.addLoot(q, 5000, 15000) end
+Rob.startShutter("bank", 50) R.run(2)
+check("honest", "in there: known", Rob.trapped(rideOut) == "bank")
+drive(rideOut, Vector3.new(900, 0, 0), 0) dies.Character.hum.Health = 0
+for i = 1, 12 do walk(runs, Vector3.new(0, 0, 30 + i * 4)) R.run(0.25) end
+check("cheat", "a car called in there, far away in a blink: the bag is gone", rideOut:GetAttribute("Loot") == nil)
+check("cheat", "falls over in there to stand up outside: the bag is gone", dies:GetAttribute("Loot") == nil)
+check("honest", "runs out of the door: he keeps it", runs:GetAttribute("Loot") == 5000)
+R.run(80)
+
+-- a lock nobody taps at, and one that a police player holds
+p = person(24) walk(p, Vector3.new(700, 0, 0)) off, done = 0, 0
+lock(p, "vault", count()) R.run(D.LockTime + 3)
+check("cheat", "stands at a lock for ever: it lets go", off == 1)
+lock(p, "atm", count()) p:SetAttribute("Officer", true)
+check("cheat", "becomes police with the lock open: no robbery", tapAt(p) == false and done == 0)
+R.run(1) check("honest", "...and the lock is free", off == 2)
+
 ---------------- shots
 local function arm(q, pos) walk(q, pos) PD.get(q).Guns = { kite = true } assert(gun(q, "out") == true, "gun not out") end
 local EAST = Vector3.new(1, 0, 0)
+local function if_(c, a, b) if c then return a end return b end
 local function fire(q, dir) remotes.GunShot.OnServerEvent:Fire(q, dir or EAST) end
 local hits = 0
 local here = Vector3.new(0, 1.5, 3000)
@@ -148,6 +169,20 @@ local h0, t0 = hits, R.now
 while R.now < t0 + 60 do fire(p) R.run(0.05) end
 local most = 60 / (G.Guns.kite.mag * G.Guns.kite.gap + G.Guns.kite.reload - G.Guns.kite.gap) * G.Guns.kite.mag
 check("cheat", "a minute of fastest firing: not more than its magazine and reload allow", hits - h0 <= most * 1.1, (hits - h0) .. " of " .. math.floor(most))
+-- a shaky connection: every shot 0 to 0.12 s late, four magazines
+R.run(3) h0 = hits
+do
+	math.randomseed(7)
+	local send, last, sent = R.now, 0, 0
+	for _ = 1, 4 do
+		for i = 1, G.Guns.kite.mag do
+			local comes = math.max(last, send + math.random() * 0.12)
+			R.run(comes - R.now) last = R.now sent = sent + 1 fire(p)
+			send = send + (if_(i == G.Guns.kite.mag, G.Guns.kite.reload, G.Guns.kite.gap))
+		end
+	end
+	check("honest", "a shaky connection: every shot he hears counts", hits - h0 == sent, (hits - h0) .. " of " .. sent)
+end
 R.run(3) h0 = hits
 fire(p, Vector3.new(-1, 0, 0)) R.run(1) fire(p, Vector3.new(0 / 0, 0, 0)) fire(p, "x") fire(p, Vector3.new(900, 0, 0))
 check("cheat", "the wrong way, no number, a huge number: nothing", hits == h0)
@@ -210,9 +245,18 @@ local function chase(list, seconds, firing) -- drives behind it, shoots, runs ov
 end
 local x, y, w = person(10), person(11), person(12)
 PD.get(x).Guns, PD.get(y).Guns = { kite = true }, { kite = true }
-gun(x, "state") gun(y, "state") gun(w, "state")
 for _, q in ipairs({ x, y, w }) do drive(q, Vector3.new(0, 30, 0), 0) end
-R.run(D.Truck.Warn + 1)
+local still = Path.now(1e9 + R.now)
+drive(x, Vector3.new(still.X, still.Y, still.Z), 0) at(cars[x], still + Vector3.new(0, 0, 30), 0) for _ = 1, 40 do remotes.GunShot.OnServerEvent:Fire(x, Vector3.new(0, 0, -1)) remotes.GunShot.OnServerEvent:Fire(x, Vector3.new(0, 0, 1)) R.run(0.3) end
+check("cheat", "shoots the truck while it still waits: nothing", workspace:GetAttribute("TruckOpen") == nil and wanted[x] == nil)
+R.run(math.max(0, workspace:GetAttribute("TruckStart") - (1e9 + R.now)) + 1)
+do
+	local pos, dir = Path.now(1e9 + R.now)
+	local ahead = pos + dir * 60 drive(x, Vector3.new(ahead.X, ahead.Y, ahead.Z), 78)
+	remotes.GunShot.OnServerEvent:Fire(x, dir * -1)
+	check("cheat", "from in front of it: nothing", wanted[x] == nil)
+	R.run(2)
+end
 local before = R.now
 while not workspace:GetAttribute("TruckOpen") and R.now < before + 60 do chase({ x, y }, 0.1, true) end
 check("honest", "two robbers open it together", workspace:GetAttribute("TruckOpen") ~= nil, string.format("%.0f s", R.now - before))

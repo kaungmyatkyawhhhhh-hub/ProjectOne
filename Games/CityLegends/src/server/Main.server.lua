@@ -517,6 +517,15 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	if player:GetAttribute("Lockup") then
 		return -- (24 Dec) no car in the lockup (server/Crime.lua)
 	end
+	if player:GetAttribute("Loot") and player.Character then
+		-- (26 Dec) with the bag on foot a car comes out right here or not at all: it was a free ride out of the bank
+		local here = Rob.rootOf(player)
+		local near = if opts and opts.at then here and (opts.at.Position - here.Position).Magnitude < 150 else frontSpawnCFrame(player, Vector3.new(7, 5, 17))
+		if Rob.trapped(player) or not near then
+			Rob.tell(player, { kind = "noroom" })
+			return
+		end
+	end
 	if not stolen and not test then
 		profile.Selected = carId
 	end
@@ -781,6 +790,9 @@ TestDrive.OnServerInvoke = function(player: Player, carId: any)
 	local atDealer = Dealership.near(player, ctx.getCar)
 	if not atDealer and ctx.isBusy and ctx.isBusy(player) or ctx.onCarJob and ctx.onCarJob(player) then
 		return { ok = false, message = "Finish your race or job first" }
+	end
+	if player:GetAttribute("Loot") then
+		return { ok = false, message = "Not while you carry the loot" }
 	end
 	local done = tested[player] or {}
 	tested[player] = done

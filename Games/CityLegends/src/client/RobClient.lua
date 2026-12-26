@@ -36,7 +36,8 @@ local function goTo(pos: Vector3, closed: string)
 	task.spawn(function()
 		while going == pos do
 			local here = workspace.CurrentCamera.CFrame.Position
-			if player:GetAttribute("Loot") or player:GetAttribute("Lockup") or workspace:GetAttribute(closed) or flat(here, pos) < 70 then
+			-- (another pin on the map, or none: he goes somewhere else)
+			if Minimap.getWaypoint() ~= pos or player:GetAttribute("Loot") or player:GetAttribute("Lockup") or workspace:GetAttribute(closed) or flat(here, pos) < 70 then
 				break
 			end
 			-- (a delivery or a car job has the arrow for itself)
@@ -121,6 +122,8 @@ local function onPush(m: any)
 		Audio.play("thud", 0.4, 0.8)
 	elseif m.kind == "camera" then
 		UI.popup("+" .. m.seconds .. " SECONDS", 0, Config.Theme.Money)
+	elseif m.kind == "noroom" then
+		UI.toast("No room for a car here", Config.Theme.Warning)
 	elseif m.kind == "locked" then
 		Audio.ui("Error")
 		UI.toast("Too late: the shutter is down and the bag is gone", Config.Theme.Danger)

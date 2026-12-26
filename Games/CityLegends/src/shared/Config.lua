@@ -554,6 +554,7 @@ Config.Police = {
 	WantedSeconds = { 60, 80, 100, 120, 150 }, -- the stars run out after this long with no police player near
 	LoseRange = 300, -- a police player this close: the clock stands still, no cashing in
 	EscapeBounty = { 400, 800, 1500, 2500, 4000 }, -- for getting away from a police player
+	EscapeEvery = 300, -- s until the next escape pays again
 	EscapeXp = 60,
 	BustedFineFrac = 0.1, -- owner (2026-10-22): caught = 10% of the cash you have, no cap
 	BustedFineMin = 0,

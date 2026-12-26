@@ -404,7 +404,8 @@ local function onEvent(info: any)
 		Audio.crash(0.4)
 	elseif info.kind == "escaped" then
 		wanted = 0
-		showBanner("ESCAPED", `Bounty +{formatCash(tonumber(info.reward) or 0)}`, Theme.Money, 4)
+		local reward = tonumber(info.reward) or 0
+		showBanner("ESCAPED", if reward > 0 then `Bounty +{formatCash(reward)}` else "", Theme.Money, 4)
 		Audio.cutUp(3, "ESCAPED")
 	elseif info.kind == "norob" then
 		UI.toast("Police can't rob: quit the job first", Theme.Warning)

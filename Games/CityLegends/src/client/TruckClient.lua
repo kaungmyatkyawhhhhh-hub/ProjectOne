@@ -245,8 +245,8 @@ function TruckClient.init()
 	GunsClient.extra = function(inCar: boolean): any
 		local m = model
 		local root = m and m.PrimaryPart
-		if not root or workspace:GetAttribute("TruckOpen") then
-			return nil
+		if not root or workspace:GetAttribute("TruckOpen") or now() < ((workspace:GetAttribute("TruckStart") :: number?) or math.huge) then
+			return nil -- (while it waits nothing can hit it)
 		end
 		local me: BasePart? = if inCar then Driving.getRoot() else player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		if not me then

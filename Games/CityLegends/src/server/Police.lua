@@ -249,15 +249,21 @@ function Police.bust(player: Player, officer: Player?)
 end
 
 -- the stars ran out
+local paidAt: { [number]: number } = {} -- (by UserId: coming back doesn't start it again)
 local function escaped(player: Player)
 	local stars = Police.getWanted(player)
 	local chased = track(player).chased
 	Police.setWanted(player, 0, "escaped")
 	ctx.note(player, "escapes", 1)
 	if chased then
-		local reward = P.EscapeBounty[stars] or 0
-		PlayerData.addCash(player, reward)
-		ctx.grantXp(player, P.EscapeXp * stars, "escape")
+		-- (26 Dec: stars are easy to get with a gun, so a friend in a patrol car can't be a cash machine)
+		local pays = os.clock() - (paidAt[player.UserId] or -1e9) > P.EscapeEvery
+		local reward = if pays then P.EscapeBounty[stars] or 0 else 0
+		if pays then
+			paidAt[player.UserId] = os.clock()
+			PlayerData.addCash(player, reward)
+			ctx.grantXp(player, P.EscapeXp * stars, "escape")
+		end
 		PoliceEvent:FireClient(player, { kind = "escaped", reward = reward, stars = stars })
 	end
 end

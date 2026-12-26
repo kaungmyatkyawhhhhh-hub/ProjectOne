@@ -437,14 +437,33 @@ local function buildAtms()
 		-- money is gone. One at a time
 		local closed, loud, left, lastShot = false, false, RD.AtmShots, 0
 		local user: Player? = nil -- at its lock now
+		local heard: { [Player]: boolean } = {} -- who made the noise: a star each, once
+		local lastNoise = 0
+		local function calm()
+			task.delay(RD.Quiet, function()
+				if closed then
+					return
+				elseif user or os.clock() - lastNoise < RD.Quiet - 0.5 then
+					calm()
+					return
+				end
+				loud, left = false, RD.AtmShots
+				table.clear(heard)
+			end)
+		end
 		local function noise(who: Player)
+			lastNoise = os.clock()
+			if not heard[who] then
+				heard[who] = true
+				local stars = Police.getWanted(who)
+				Police.setWanted(who, math.max(stars, math.min(stars + 1, CD.Atm.StarsMax)), "atm")
+			end
 			if loud then
 				return
 			end
 			loud = true
 			alarm:Play()
-			local stars = Police.getWanted(who)
-			Police.setWanted(who, math.max(stars, math.min(stars + 1, CD.Atm.StarsMax)), "atm")
+			calm()
 			robbed(a.id, who, "ATM · " .. a.name, at)
 			CrimeEvent:FireAllClients({ kind = "alarm", pos = at })
 			task.delay(8, function()
@@ -469,6 +488,7 @@ local function buildAtms()
 				workspace:SetAttribute("Rob_" .. a.id, nil)
 				light(true)
 				closed, loud, left = false, false, RD.AtmShots
+				table.clear(heard)
 				prompt.Enabled = true
 			end)
 		end

@@ -1371,6 +1371,7 @@ end
 
 -- (24 Dec) what stands under the round map, right-aligned: the goal (GoalsClient), then one gift row, the daily streak's
 -- (here) or the rewards' (RewardsClient), only when there is something to claim. It follows the map's "Bottom"
+UI.fireInCar = false -- (client/GunsClient: its button is where a phone's chat opens)
 local rightStack: any = nil
 function UI.rightStack(): any
 	if rightStack or not hud then

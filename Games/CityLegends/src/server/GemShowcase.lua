@@ -644,7 +644,14 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 	Players.PlayerRemoving:Connect(function(p)
 		emptied[p] = nil
 	end)
+	-- the shutter is down: nobody is inside, and a shot through it does nothing
+	local function shutNow(): boolean
+		return (Rob.shutterLeft("gems") or 1) <= 0
+	end
 	local function noise(who: Player, showpiece: boolean)
+		if shutNow() then
+			return
+		end
 		local stars = if showpiece then S.ShowpieceStars else S.Stars
 		Police.setWanted(who, math.max(Police.getWanted(who), stars), "gems")
 		if loud then
@@ -736,7 +743,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 				return not who:GetAttribute("Officer")
 			end,
 			hit = function(who: Player, power: number): (number, number)
-				if not whole() or not Police.mayRob(who) then
+				if not whole() or shutNow() or not Police.mayRob(who) then
 					return 0, RD.CaseShots
 				end
 				local shot = ((c.glass:GetAttribute("Shot") :: number?) or 0) + power
@@ -836,6 +843,9 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 				table.clear(emptied)
 			end
 			local ringing = now < alarmUntil
+			if loud and not ringing and not Rob.shutterLeft("gems") then
+				loud = false -- (no shutter in this server: quiet again when the bell stops)
+			end
 			if alarm and not ringing and alarm.IsPlaying then
 				alarm:Stop()
 			end

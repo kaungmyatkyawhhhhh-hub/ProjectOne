@@ -115,7 +115,7 @@ end
 local function tap(player: Player, t: any): any
 	local l = locks[player]
 	local root = footRoot(player)
-	if not l or not root or type(t) ~= "number" or t ~= t or t > now() + 0.15 or t < now() - 1.5 or t < l.t0 or t <= l.last then
+	if not l or not root or player:GetAttribute("Officer") or type(t) ~= "number" or t ~= t or t > now() + 0.15 or t < now() - 1.5 or t < l.t0 or t <= l.last then
 		return false
 	end
 	local row = D.Locks[l.kind]
@@ -221,10 +221,22 @@ local function lose(player: Player, amount: number, why: string)
 	end
 end
 
+-- the car he is in, at the wheel or beside a friend
+local function rideRoot(player: Player): BasePart?
+	local character = player.Character
+	if character then
+		local hum = character:FindFirstChildOfClass("Humanoid")
+		local seat = hum and hum.SeatPart
+		return seat and seat.AssemblyRootPart
+	end
+	local car = ctx.getCar(player)
+	return car and car.PrimaryPart
+end
+
 -- a crash with the bag in the car: the player's game reports it (Main.server's Crash), the loop below sees the hard ones
 function Rob.hit(player: Player)
 	local b = bags[player]
-	if b and not player.Character and os.clock() - b.lastHit >= D.HitGap then
+	if b and rideRoot(player) and os.clock() - b.lastHit >= D.HitGap then
 		b.lastHit = os.clock()
 		lose(player, b.full * D.Hit, "crash")
 	end
@@ -302,17 +314,48 @@ local function slide(s: Shutter, down: boolean, seconds: number)
 	end
 end
 
+-- in a building whose shutter is on its way down
+function Rob.trapped(player: Player): string?
+	local root = footRoot(player)
+	for id, s in shutters do
+		if root and s.ends > 0 and Rob.inside(id, root.Position) then
+			return id
+		end
+	end
+	return nil
+end
+
+local function caught(player: Player)
+	Rob.letgo(player)
+	if player:GetAttribute("Loot") then
+		Rob.empty(player)
+		Rob.breakStreak(player)
+		push:FireClient(player, { kind = "locked" })
+	end
+end
+
+-- the only way out is the door: falling over or being somewhere else all at once in there costs the bag too
+local within: { [Player]: { id: string, pos: Vector3 } } = {}
+local function watch(player: Player)
+	local was = within[player]
+	local id = Rob.trapped(player)
+	local root = Rob.rootOf(player)
+	if was and not id and (not root or (root.Position - was.pos).Magnitude > 60) and not player:GetAttribute("Lockup") then
+		caught(player)
+	end
+	within[player] = if id and root then { id = id, pos = root.Position } else nil
+	if player:GetAttribute("Trapped") ~= id then
+		player:SetAttribute("Trapped", id) -- (the clock on the screen: client/BankClient)
+	end
+end
+
 local function shut(id: string, s: Shutter)
 	workspace:SetAttribute("Shutter_" .. id, nil)
 	for _, player in Players:GetPlayers() do
 		local root = footRoot(player)
 		if root and Rob.inside(id, root.Position) then
-			Rob.letgo(player)
-			if player:GetAttribute("Loot") then
-				Rob.empty(player)
-				Rob.breakStreak(player)
-				push:FireClient(player, { kind = "locked" })
-			end
+			caught(player)
+			within[player] = nil;
 			(player.Character :: Model):PivotTo(s.out)
 		end
 	end
@@ -375,10 +418,12 @@ end
 
 ---------------------------------------------------------------------
 local function step(player: Player)
+	watch(player)
 	local l = locks[player]
 	if l then
 		local root = footRoot(player)
-		if not root or (root.Position - l.at).Magnitude > D.Locks[l.kind].leash or player:GetAttribute("Lockup") then
+		local gone = player:GetAttribute("Lockup") or player:GetAttribute("Officer") or now() > l.t0 + D.LockTime
+		if not root or (root.Position - l.at).Magnitude > D.Locks[l.kind].leash or gone then
 			closeLock(player, l, true)
 		end
 	end
@@ -391,8 +436,7 @@ local function step(player: Player)
 		player:SetAttribute("LootMelt", nil)
 		return
 	end
-	local car = if player.Character then nil else ctx.getCar(player)
-	local root = car and car.PrimaryPart
+	local root = rideRoot(player)
 	if root then
 		local vel = root.AssemblyLinearVelocity
 		local v = Vector3.new(vel.X, 0, vel.Z).Magnitude
@@ -429,7 +473,7 @@ function Rob.init(c: any, police: any)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local l = locks[player]
-		locks[player], bags[player], streaks[player] = nil, nil, nil
+		locks[player], bags[player], streaks[player], within[player] = nil, nil, nil, nil
 		if l and l.letgo then
 			l.letgo()
 		end

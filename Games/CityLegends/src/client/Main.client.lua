@@ -761,7 +761,7 @@ startStep("Luxe", function()
 		local Pack = require(script.Parent:WaitForChild("PackKit"))
 		task.spawn(function()
 			while true do
-				local on = hud.Enabled and not UI.isGarageOpen() and not Pack.isUp()
+				local on = hud.Enabled and not UI.isGarageOpen() and not Pack.isUp() and not UI.fireInCar
 				if window.Enabled ~= on then
 					window.Enabled = on
 					bar.Enabled = on
