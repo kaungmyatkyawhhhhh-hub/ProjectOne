@@ -203,7 +203,18 @@ def redo(p, old, nbr):
 def one(job):
     p, old, nbr = job
     c2 = Counter()
-    new = redo(p, old, nbr)
+    global BOX
+    new, keep = redo(p, old, nbr), BOX
+    def own(bs):
+        return unary_union([poly_of(b) for b in bs]).intersection(p['g']).area / p['g'].area if bs else 0.0
+    s_ = own(new)
+    for fine in (60.0, 15.0):          # (a narrow house nicked by a corner lost half of itself: more, smaller boxes there)
+        if s_ < 0.87:
+            BOX = fine
+            alt = redo(p, old, nbr)
+            if own(alt) > s_ + 0.04:
+                new, s_ = alt, own(alt)
+    BOX = keep
     top = max(b['y'] + b['sy'] / 2 for b in old); low = min(b['y'] - b['sy'] / 2 for b in old)
     first = max(old, key=lambda b: b['y'] + b['sy'] / 2)
     rows = []
@@ -252,7 +263,7 @@ if __name__ == '__main__':
                     c['>60%' if f > .6 else '>30%' if f > .3 else '>10%' if f > .1 else 'less'] += 1
                     bad.add(k)
     print('boxes in a neighbour: %d; share of the neighbour covered: %s; buildings to redo %d' % (len(bad), dict(c), len({boxes[k]['own'] for k in bad})))
-    roofs, rc = 0, Counter()
+    roofs, rc, badroof = 0, Counter(), []
     for t in TAGS:
         d = os.path.join(ROOT, 'buildings_' + t)
         for f in sorted(os.listdir(d)):
@@ -263,6 +274,10 @@ if __name__ == '__main__':
                         sx, x, y, z, yw = map(float, a[2:7]); sz = float(a[9]); roofs += 1
                         g = rect(x, z, max(2, sx * 30 - 3.6), max(2, sz * 18 - 3.6), yw)   # (without its eaves)
                         hit = sorted(((g.intersection(plots[j]['g']).area, j) for j in tree.query(g, predicate='intersects')), reverse=True)
+                        own_ = [j for ar, j in hit if plots[j]['t'] == t and plots[j]['wall'] == a[7]]
+                        if hit[1:] and hit[1][0] > DEEP and own_:
+                            if max(ar / plots[j]['g'].area for ar, j in hit if j != own_[0]) > .1:
+                                badroof.append((own_[0], [x, y, z, sx, float(a[8]), sz, yw]))
                         for ar, j in hit[1:]:
                             if ar > DEEP:
                                 f_ = ar / plots[j]['g'].area
@@ -284,4 +299,39 @@ if __name__ == '__main__':
     share.sort()
     print(dict(c2)); print('own ground covered: worst %.2f, 1 in 100 under %.2f, 1 in 20 under %.2f, half under %.2f' % (share[0], share[len(share) // 100], share[len(share) // 20], share[len(share) // 2]))
     json.dump(fix, open(os.path.join(OUT, 'fix.json'), 'w'))
+    # roofs over a neighbour: one smaller roof on each box of the house instead (a bent house has crossing roofs)
+    new_of = {(f['t'], f['id']): f['new'] for f in fix}
+    lines = []
+    for f in fix:
+        lines.append('B ' + ';'.join('%.3f,%.3f,%.3f' % tuple(b[:3]) for b in f['old']) + '|' + ';'.join(','.join('%g' % v for v in n) for n in f['new']))
+    n = 0
+    for i, (x, y, z, sx, sy, sz, yw) in badroof:
+        p = plots[i]
+        bs = new_of.get((p['t'], p['id'])) or [[b['x'], b['y'], b['z'], b['sx'], b['sy'], b['sz'], b['yw']] for b in by[i]]
+        slope, out = sy * 9 / (sz * 9), []
+        for k, b in enumerate(sorted(bs, key=lambda q: -q[3] * q[5])):
+            L, W, w = b[3] + 2.4, b[5] + 2.4, b[6]
+            if min(L, W) < 7:
+                continue
+            if W > L:
+                L, W, w = W, L, w + math.pi / 2
+            h = min(sy * 9, slope * W / 2)
+            out.append(','.join('%g' % round(v, 3) for v in (b[0], y - 0.08 * k + h / 2, b[2], L, h, W, w)))
+        if out:
+            lines.append('R %.3f,%.3f|' % (x, z) + ';'.join(out)); n += len(out)
+    print('roofs redone: %d -> %d' % (len(badroof), n))
+    # for Studio: StringValues of under 190,000 characters in one model file (tools/yangon/ShellFix.luau reads them)
+    chunks, cur = [], ''
+    for l in lines:
+        if len(cur) + len(l) > 190000:
+            chunks.append(cur); cur = ''
+        cur += l + '\n'
+    chunks.append(cur)
+    x = ['<roblox version="4"><Item class="Folder" referent="R0"><Properties><string name="Name">ShellFix</string></Properties>']
+    for k, c_ in enumerate(chunks):
+        x.append('<Item class="StringValue" referent="S%d"><Properties><string name="Name">%d</string><string name="Value">%s</string></Properties></Item>' % (k, k + 1, c_))
+    x.append('</Item></roblox>')
+    dst = os.path.join(HERE, '..', '..', '..', 'imports', 'sync', 'shellfix_26dec.rbxmx')
+    open(dst, 'w', encoding='utf-8', newline='\n').write(''.join(x))
+    print('%d lines, %d chunks, %d bytes' % (len(lines), len(chunks), os.path.getsize(dst)))
     print('%.0f s' % (time.time() - t0))
