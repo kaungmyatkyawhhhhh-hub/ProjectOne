@@ -6,6 +6,7 @@
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done
+- **Version 3010** (27 Dec, 03:26, saved, NOT for a publish yet): insides of the halls wait on the server, light benches, piano without empty Models ([[2026-12-26 High FPS - same look]]). SHORT 13 of 13. Still to do: the drives in a fresh Studio, every room on foot, FULL.
 - Every script in Studio equals the repo: 247 of 248 (25 Dec, `tools/repo_vs_studio.py` + `.luau`; the four changed after that were compared one by one). The one difference, `LamboClusterArt`, is on purpose.
 - Second copy of `SVJClusterArt` removed.
 - Save store name is the live one, no test settings left on the place (checked at version 2808).

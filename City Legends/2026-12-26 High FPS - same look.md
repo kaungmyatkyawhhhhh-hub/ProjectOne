@@ -41,7 +41,29 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 - Drive again, phone mode, PC nearly out of memory: average 17.8 ms, half under 16.8, 1 in 20 over 28.3, 1 in 100 over 43.4, worst 113, 16 slow frames. Same average as before, freezes not better.
 - **Insides come back in smaller bits** (`WorldFx.lua`): groups of 60 to 200 pieces wait in line too, and a folder with more than 120 pieces is taken apart. At most about 200 pieces in a frame (was 341 for the garage's inside). Tested near, away, back, and away again halfway: always all 2,311 and 341 pieces. Drive after it: average 17.9 ms, 1 in 100 over 44.3, worst 79, 13 slow frames.
 - What still arrives in the slow frames: near houses of the kit (`YgnKitNear`), `Yangon1to1`, and the rewards hall, 380 to 430 pieces at once 17 s up the start street. That last one is not our script: Roblox sends the hall's inside (2,312 pieces) to every player within 2,000 studs, and our script hides it until 700. The Novotel suites (2,931 pieces, 2,246 of them one piano) do the same.
-- **Next lag job:** keep those insides out of the map on the server and put them in when a player comes within about 900 studs, 120 pieces a frame. Saves the freeze and memory on every phone that only drives past.
+- **Next lag job (done 27 Dec, below):** keep those insides out of the map on the server and put them in when a player comes within about 900 studs, 120 pieces a frame. Saves the freeze and memory on every phone that only drives past.
+
+## 27 Dec: rooms wait on the server, one bench for 330 pieces (version 3010, saved, not published)
+| What | Before | Now |
+|---|---|---|
+| Insides of the rewards hall, 4 Novotel suites, the penthouses, 3 tower lobbies, the workshop | 9,006 things, sent to everybody within 2,000 studs | wait on the server (`server/RoomsNear.lua`); 6,713 things stay away until somebody is near |
+| The street bench (103 in the city and the kit piece) | 330 pieces each, 326 of them bits of iron and bolts | 7 each (`tools/street/bench_mesh.py`, `tools/yangon/Bench26.luau`), 98.8% the same outline |
+| The grand piano (`VenueKit.SuitePiano` and the one in the Sedona lobby) | 2,245 things, only 68 of them real parts, 2,136 empty Models | the empty ones are out, the 68 parts are the same. No new mesh was needed |
+| The whole map in the workspace | 614,177 things | 569,963 |
+| What a phone holds at the start street, after the menu | 35,376 things, 20,700 parts | 29,898 things, 18,649 parts |
+
+**How the rooms work:** a room is complete when a player is within its show distance x 1.15 + 400 studs (the hall: about 1,200; a phone shows it at about 600), 40 pieces a frame, and goes out 20 s after the last player left. Lift, fast travel, home and getting out of the car fill the room first, at once (`RoomsNear.ready`). Not in it: the Gems Museum and the bank (robberies). With several players a room stays in while one of them is near; it is never worse than before. New inside: `kit.lodGroup`, then its name in `ROOMS`.
+
+**Tested:** all 17 rooms visited twice on the server: every time the full number of pieces, every time empty again after 20 s. Hall, suite, bench and the street before the hall: pictures before and after at the same spot, the same. One-button check SHORT 13 of 13 (the run before it 12 of 13: two goals were paid between leaving and joining, not seen again).
+
+**Not measured yet: the slow frames.** Studio had grown to 30 GB on this PC of 32 GB and Windows swapped to disk all the time: 78 ms a frame on the drive, 30 ms standing still (18 ms the evening before). Numbers from such a Studio are worth nothing. Close and open Studio first, then `tools/perf/arrivals.luau`. A/B in one version: workspace attribute `RoomsNearOff` (server) keeps every room in.
+
+**What arrives on 4,600 studs up the start street** (5,143 pieces of the map): 2,198 invisible road boxes (`Roads.Collide`, 192,941 in the whole map), about 2,100 house shells, the convention centre 160. The road boxes are the next thing to look at: nobody sees them, but every car stands on them.
+
+**Lessons:**
+- Count the things in a bought prop before it is placed 100 times: `#model:GetDescendants()` against its parts. Empty Models are sent to every player at join, however far away.
+- A mesh uploaded as .glb comes in turned half a turn. Compare with a picture of the old one from the same spot.
+- A copy keeps its pieces in another order after saving: recognise a prop by its box, not by its first piece.
 
 ## Tried and dropped (measured, not worth it)
 - Joining the invisible boxes of Myanmar Plaza: 3,357 to 3,060 at best.
