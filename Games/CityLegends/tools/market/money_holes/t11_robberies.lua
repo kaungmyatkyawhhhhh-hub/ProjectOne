@@ -99,7 +99,7 @@ check("honest", "10 s late: about a tenth of it gone", now < 8700 and now > 8300
 R.run(300)
 check("honest", "the bag never goes under its floor", p:GetAttribute("Loot") == 4000, p:GetAttribute("Loot"))
 local cash, lines = Rob.payout(p, p:GetAttribute("Loot"))
-check("honest", "the card's lines add up to the pay", lines.bag - lines.crash - lines.late - lines.shot + lines.extra == cash and cash == 4000 and p:GetAttribute("Loot") == nil)
+check("honest", "the card's lines add up to the pay", lines.bag - lines.crash - lines.late - lines.shot + lines.extra - lines.limit == cash and cash == 4000 and p:GetAttribute("Loot") == nil)
 Rob.addLoot(p, 1000, 15000)
 check("honest", "a quiet bag has no clock", p:GetAttribute("LootMelt") == nil)
 cash, lines = Rob.payout(p, 1000)

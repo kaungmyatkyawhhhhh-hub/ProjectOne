@@ -8,7 +8,7 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 1. **Get the gun** at the drop-off by Myanmar Plaza (free, once). It is also where you cash in, so you are always at the start of the next round.
 2. **Rob**: quiet with taps at the right moment (the bar of the car jobs), or loud with the gun.
 3. **Get away**: every crash costs money from the bag. After a loud one the bag also starts to lose value when you are slow. Never below 40%.
-4. **Cash in**: pay card, streak (x1.1 up to x1.5), the next open robbery with one GO button.
+4. **Cash in** at the nearer of two drop-offs (Myanmar Plaza, and new: the grass by the river, 1,900 studs from the bank): pay card, streak (x1.1 up to x1.5), the next open robbery with one GO button.
 
 ## Guns (made up, no real makes)
 | | Price | Shots | Between shots | Reload | Range | Power |
@@ -32,12 +32,19 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 | **Cash truck** (new, about every 8 min, 2 min on the road) | none | 20 shots at its back doors from behind, then 8 bags fall on the road: drive over them | traffic, and it reaches its depot |
 
 - Bank and gems: at the cash carts each good tap is a handful, so greed is a choice with the clock running.
+- The truck drives Kabar Aye Pagoda Road past Myanmar Plaza, one way and then the other. The game's own traffic makes room for it.
 - The truck is one path worked out from the server's clock: no network traffic, each player gets his own bags.
 - Cash truck pay: 8 bags of $800 to 1,300.
+- What a good player makes with a streak of 3 (counted, not played): two ATMs $2,000 a minute, bank $3,350, gems $1,700, truck $3,100. A delivery: $1,370.
 - After a full hour of robbing (over $180,000) robberies pay a tenth.
 
 ## Off switches (`Config.lua`)
 `Config.Guns.On`, `Config.Robberies.Locks` (off = hold the button as before), `.Shutter`, `.Risk`, `.Streak`, `.Truck`.
+
+## The models and sounds
+- Both guns, the crate, the cash bag and the shutter are our own: design sheets from Gemini (`tools/guns/kit/sheet_guns.png`, `sheet_props.png`), built by `tools/guns/kit/build_guns.py` (4,500 triangles all together, one part per gun), asset 87466817263060, put in with `GunKitPlace.luau`. The first sheet's pistol looked like a real one and was thrown away: ours have an eight-sided block with a brass kite, and a brass funnel with a drum.
+- The three gun sounds are made in code (`tools/guns/sounds/gun_sounds.py`). The free ones in Roblox's store are mostly ripped from other games.
+- The new screens and prompts: `client/RobCards`, `RobClient`, `GunsClient`, `TruckClient`; the rules: `server/Rob`, `Guns`, `CashTruck`; the test: `tools/market/money_holes/t11_robberies.lua`.
 
 ## Where the numbers come from
 Study of 26 Dec (what the best cops-and-robbers games do; rhythm only, no names, maps or art): robberies of 2 to 5 minutes with 5 to 6 minutes until they open again; always one open; a free pistol in the first minute; guns open things first; the bag fills where you see it; slow delivery costs but never everything; aim help on phones is on by default. Traps to avoid: a robbery that needs two people, 10 minute survival waits, shooting people who aren't in a crime, tyres that stay broken.

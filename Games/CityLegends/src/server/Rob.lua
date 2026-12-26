@@ -367,6 +367,7 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		streak = n,
 		extra = math.floor(loot * mult) - loot,
 		ends = if Rob.on("Streak") then now() + D.StreakTime else nil,
+		limit = worth - cash,
 	}
 	Rob.empty(player)
 	return cash, lines

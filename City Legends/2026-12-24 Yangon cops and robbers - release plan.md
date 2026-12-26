@@ -38,7 +38,7 @@
 A real Yangon jail or police station is a bad idea for a kids' game, and we have a rule that real places are copied 1:1. So the City Lockup is one made-up room. You come out on a street. It costs a phone almost nothing, because it only loads when you're in it.
 
 ## Names and safety
-- "City Police" is made up: no real Myanmar Police badge, uniform or name. No guns, no blood.
+- "City Police" is made up: no real Myanmar Police badge, uniform or name. No blood. (26 Dec: the owner wants guns now, two made-up ones: [[2026-12-26 Guns and robberies - the design]].)
 - **One risk to know about:** the bank you rob carries the real CB Bank name. A bank may not like being the robbery in a game. The managers agreed to the sign (21 Nov); it's worth telling them it can be robbed.
 
 ## Left for after release
@@ -53,4 +53,4 @@ Related: [[2026-12-24 Reference study - PICKPOCKET Maybach clip]] · [[2026-12-2
 
 **Not tested:** the new bounty size, and the suite message showing only once.
 
-**Risk:** robbing places with real names (CB Bank) can bring complaints. "City Police" is made up, with no real badge or uniform, and no guns.
+**Risk:** robbing places with real names (CB Bank) can bring complaints. "City Police" is made up, with no real badge or uniform; the guns of 26 Dec are made up too.

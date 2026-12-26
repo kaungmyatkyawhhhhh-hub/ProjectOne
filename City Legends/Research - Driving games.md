@@ -578,7 +578,7 @@ Every job has 4-5 ranks with rising pay:
   - Advanced Tuning 49, Custom Races 99;
   - Increase Garage 199, Car Colours+ 49, Reflectance 19, Plate 49, Radio 19;
   - weapons packs (rifles 249, shotgun 149), Law Enforcement+ 149.
-- Cheap tuning passes are friendly. The weapon passes don't fit our game.
+- Cheap tuning passes are friendly. The weapon passes don't fit our game (no guns for Robux; made-up guns in the game since 26 Dec).
 
 ### Best 3 to learn
 1. **Job ranks with rising pay** that also unlock things (tuning stages from mechanic ranks, rob spots from criminal ranks).
@@ -586,7 +586,7 @@ Every job has 4-5 ranks with rising pay:
 3. **Rideshare job** with real and AI passengers, paid by speed.
 
 ### Worst 3 to avoid
-1. Guns and PvP: not for our game or audience.
+1. ~~Guns and PvP: not for our game or audience.~~ Changed by the owner on 26 Dec: [[2026-12-26 Guns and robberies - the design]]. Still no shooting at players who are not in a crime.
 2. Heavy map that warns phones off.
 3. A long-delayed revamp: big rewrites stall a game.
 
@@ -687,7 +687,7 @@ Sources:
 3. **Nitro** as a daily free resource with a big flame and sound.
 
 ### Worst 3 to avoid
-1. Guns and killing police (not our game).
+1. Guns and killing police. (Since 26 Dec we have guns, but nobody is killed: [[2026-12-26 Guns and robberies - the design]].)
 2. Seasons with XP grinds that became a chore (paused).
 3. Trading that needs heavy safety rules and checks: a big moderation load.
 

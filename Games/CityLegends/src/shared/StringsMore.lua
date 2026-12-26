@@ -870,6 +870,7 @@ local T: { [string]: { any } } = {
 	["rob.shot"] = { "Police hits", "ရဲ ပစ်မိမှု", true },
 	["rob.late"] = { "Too slow", "နောက်ကျမှု", true },
 	["rob.streak"] = { "Streak x%.1f", "ဆက်တိုက် x%.1f", true },
+	["rob.limit"] = { "Enough for this hour", "ဒီနာရီအတွက် ပြည့်ပြီ", true },
 	["rob.next"] = { "NEXT: %s", "နောက်တစ်ခု: %s", true },
 	["rob.nextX"] = { "NEXT x%.1f: %s", "နောက်တစ်ခု x%.1f: %s", true },
 	["rob.seconds"] = { "+%d SECONDS", "+%d စက္ကန့်", true },

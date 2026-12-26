@@ -86,6 +86,9 @@ function RobClient.paid(cash: number, lines: any)
 	if lines.extra > 0 then
 		table.insert(rows, { "Streak x" .. string.format("%.1f", RD.Streak[math.min(lines.streak, #RD.Streak)]), lines.extra })
 	end
+	if (lines.limit or 0) > 0 then
+		table.insert(rows, { "Enough for this hour", -lines.limit })
+	end
 	local place = nextPlace()
 	local step = nil
 	if place then

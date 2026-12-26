@@ -22,6 +22,7 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Only real roads (OpenStreetMap). Venues 1:1 from recent photos of that exact place; no photo = say so, never a generic filler. Insides only where real photos exist.
 - No flat-colour walls, no box props, no flickering or overlapping parts (gaps of at least 0.05 studs).
 - People are Roblox characters, never realistic humans. No computer police, ever: only players are police.
+- **Guns (26 Dec):** made up, never for Robux. Only a police player and a wanted player can hit each other; nobody falls, limps or bleeds (it keeps the age label Mild). None near holy places. Rules and numbers: `City Legends/2026-12-26 Guns and robberies - the design.md`, `RobData`, `GunData`; off switches `Config.Guns`, `Config.Robberies`.
 - The engine starts by itself when you sit down. Street lamps on main roads are bright white, side streets dim yellow. The map must never be foggy or too dark to see.
 - New imported cars use their own steering wheel, never the old one.
 - Teach through playing, not text. A new player always has a next thing to do.

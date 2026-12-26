@@ -58,7 +58,7 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 
 The owner said "Yes, swap them" in one session and "Keep the bars" in another (both 26 Dec). Until that is clear: don't send the rating.
 
-**Careful, the crime question:** *"realistic descriptions of crimes (e.g., robbery, kidnapping) or techniques that can be used in criminal offenses"*. It doesn't ask "is there a robbery?". It asks whether we show how a real one is done. **Answer: No.** Bank, ATMs, glass cases, the jail lock, parked cars: you always just hold a button. No weapons, no real method shown. The same for the next one, *"detailed descriptions of techniques"*: **No**. (With Yes, Roblox doesn't let you send the form.) Read the example next to it first. If it describes our game, stop and send a picture. Never press No just to get through.
+**Careful, the crime question:** *"realistic descriptions of crimes (e.g., robbery, kidnapping) or techniques that can be used in criminal offenses"*. It doesn't ask "is there a robbery?". It asks whether we show how a real one is done. **Answer: No.** Bank, ATMs, glass cases, the jail lock, parked cars: arcade robberies with taps on a bar, no real method shown. **The version with guns needs new answers under Violence (expected label still Mild): [[2026-12-26 Guns and robberies - the design]]. Send the form together with that version.** The same for the next one, *"detailed descriptions of techniques"*: **No**. (With Yes, Roblox doesn't let you send the form.) Read the example next to it first. If it describes our game, stop and send a picture. Never press No just to get through.
 
 There is no question about police. Robbers and police are fine for Roblox: Jailbreak has both and is rated Mild, open to all ages.
 
