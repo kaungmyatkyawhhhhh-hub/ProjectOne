@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | three-fixes | belt, dragon and star kept numbers measured on the old body: belt sank in, star hung 2.4 studs off | a new body = measure every worn thing again at sizes 0, 12, 25
 - 27 Dec | three-fixes | an offer's stand, page and card had no idea of its end | whatever sells for a time also needs its last minute tested
 - 27 Dec | three-fixes | the tank's picture has no cloth on the shoulders; nobody looked from above, where players look from | look at clothes from above and behind too
 - 27 Dec | three-fixes | the boxes that keep NPCs out of machines stood in the place for 9 days without any effect | a safeguard counts only when measured with it and without it
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 25 Dec | gui-modern | the test copy of the Shop was older than the game (brown bag, missing module) and still passed | compare the copy's length with the live script before trusting an offline pass
 - 25 Dec | gui-modern | a flat crown icon was laid on the live character's head: it read as a sticker | flat icons go on words or corners; what a character wears is a real 3D item
 - 25 Dec | gui-modern | a live character's picture ended behind a button: a big body showed a hard cut beside it, a small one did not | run the picture to the card's edge and look at the biggest body too
-- 25 Dec | gui-modern | a person in front of the Poses camera flickered: our window hid them, NpcLookClient drew them again | one script owns the fade of a person; others mark them (OutOfView) and it does the hiding
