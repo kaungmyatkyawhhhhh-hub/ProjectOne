@@ -148,3 +148,7 @@ Owner: "the lighting in the gem mine has to not be cozy or chill because thats w
 - **Baked-light decals are only for low-end devices.** On PC they paint a cream layer over the floor and erase the real lamp pools. Save them hidden and show them from the low-end client script.
 - **Floor value order:** aisle darkest, the lit equipment floor lighter only through light. A light porcelain walkway rendered lighter than the lit mats and killed the mood. Use dark cast concrete for the walkway and plain dark rubber for the mats (a high-contrast crumb texture reads as sand).
 - **Debug a flat room with an A/B:** switch off every Light (tagged so they can be restored), then only one group, and screenshot each, to find which lights actually make the floor light.
+## Lesson (owner, 24 Dec 2026, legends tower defense): "Lighting of the lobby sucks", "packed tight and compressed"
+- A closed round hall with a roof was lit flat and brown, however the lamps were tuned. Light cannot fix a closed room: take the roof and walls away first, then set the sun.
+- What worked outdoors: ClockTime 15.4, latitude 46, Brightness 3.2, Ambient (98,94,134), OutdoorAmbient (124,126,166) (shadows bluer than the light), warm ColorShift_Top (100,60,6), contrast 0.17, saturation 0.17, haze 0.8, one lawn colour. Two fresh judges, opposite orders: lighting 6 -> 7.5 and 6 -> 8.
+- Check a place people stand in with numbers: share of spots under a roof, nearest wall, free directions, gap between things.
