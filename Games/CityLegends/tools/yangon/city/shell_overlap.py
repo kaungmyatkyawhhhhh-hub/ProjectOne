@@ -62,6 +62,142 @@ def owners(plots, boxes):
     return tree, lost
 
 
+def frame(g):
+    r = g.minimum_rotated_rectangle
+    if r.geom_type != 'Polygon':
+        return None
+    c = list(r.exterior.coords)
+    e = max(((c[k + 1][0] - c[k][0], c[k + 1][1] - c[k][1]) for k in range(2)), key=lambda v: math.hypot(*v))
+    n = math.hypot(*e)
+    return (e[0] / n, e[1] / n) if n > 1e-6 else None
+
+
+def aligned(g, e):
+    """the box round g along the direction e: centre, e, half length, half width"""
+    u = [x * e[0] + z * e[1] for x, z in g.exterior.coords]
+    v = [-x * e[1] + z * e[0] for x, z in g.exterior.coords]
+    cu, cv = (min(u) + max(u)) / 2, (min(v) + max(v)) / 2
+    return (cu * e[0] - cv * e[1], cu * e[1] + cv * e[0]), e, (max(u) - min(u)) / 2, (max(v) - min(v)) / 2
+
+
+def poly_of(b):
+    (cx, cz), e, hl, hw = b
+    return Polygon([(cx + e[0] * s * hl - e[1] * t * hw, cz + e[1] * s * hl + e[0] * t * hw) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+
+
+def best_box(g, main):
+    """along the building's own direction, or the piece's own when that is much tighter"""
+    b = aligned(g, main)
+    f = frame(g)
+    if f:
+        o = aligned(g, f)
+        if o[2] * o[3] < 0.9 * b[2] * b[3]:
+            return o
+    return b
+
+
+def cut(g, main, bad, depth):
+    """boxes over the piece g; bad = what they must not cover"""
+    b = best_box(g, main)
+    r = poly_of(b)
+    into = r.intersection(bad).area
+    over = max(0.0, r.area - g.area)
+    cost0 = 4 * into + over
+    if depth == 0 or g.area < 60 or (into < 4 and over < 0.12 * r.area):
+        return [b], cost0
+    (cx, cz), e, hl, hw = b
+    best = None
+    for ax, half in ((e, hl), ((-e[1], e[0]), hw)):
+        if half < 5:
+            continue
+        # cuts at the outline's own corners and at thirds
+        ks = {0.0, half / 3, -half / 3}
+        for x, z in g.exterior.coords:
+            s = (x - cx) * ax[0] + (z - cz) * ax[1]
+            if abs(s) < half - 2.5:
+                ks.add(round(s, 1))
+        ks = sorted(ks)
+        if len(ks) > 24:
+            ks = ks[::len(ks) // 24 + 1]
+        o = (-ax[1], ax[0]); big = hl + hw + 50
+        for s in ks:
+            parts, c = [], 60.0
+            for lo, hi in ((-half - 5, s + 0.9), (s - 0.9, half + 5)):   # (0.9 into each other: no slit between them)
+                q = g.intersection(Polygon([(cx + ax[0] * i + o[0] * j, cz + ax[1] * i + o[1] * j) for i, j in ((lo, -big), (hi, -big), (hi, big), (lo, big))]))
+                for w in (q.geoms if hasattr(q, 'geoms') else [q]):
+                    if w.geom_type == 'Polygon' and w.area > 12:
+                        w = w.buffer(0)
+                        r2 = poly_of(best_box(w, main))
+                        c += 4 * r2.intersection(bad).area + max(0.0, r2.area - w.area)
+                        parts.append(w)
+            if parts and (best is None or c < best[0]):
+                best = (c, parts)
+    if best is None or best[0] >= cost0:
+        return [b], cost0
+    out, c = [], 0.0
+    for w in best[1]:
+        x, k = cut(w, main, bad, depth - 1)
+        out += x; c += k
+    return out, c
+
+
+def pull_in(b, bad, tol=1.5, step=0.5):
+    """a box that still reaches into `bad`: its sides come in, the one that frees most first"""
+    (cx, cz), e, hl, hw = b
+    E = [-hl, hl, -hw, hw]
+    def P(t):
+        return Polygon([(cx + e[0] * u - e[1] * v, cz + e[1] * u + e[0] * v) for u, v in ((t[0], t[2]), (t[1], t[2]), (t[1], t[3]), (t[0], t[3]))])
+    ov = P(E).intersection(bad).area
+    for _ in range(300):
+        if ov <= tol:
+            break
+        best = None
+        for k, d in ((0, step), (1, -step), (2, step), (3, -step)):
+            t = list(E); t[k] += d
+            if t[1] - t[0] < 3 or t[3] - t[2] < 3:
+                continue
+            q = P(t); o = q.intersection(bad).area
+            side = (t[3] - t[2]) if k < 2 else (t[1] - t[0])
+            gain = (ov - o) / (side * step)          # freed for each stud given up
+            if best is None or gain > best[0]:
+                best = (gain, o, t)
+        if best is None:
+            return None
+        _, ov, E = best
+    u, v = (E[0] + E[1]) / 2, (E[2] + E[3]) / 2
+    return (cx + e[0] * u - e[1] * v, cz + e[1] * u + e[0] * v), e, (E[1] - E[0]) / 2, (E[3] - E[2]) / 2
+
+
+def redo(p, old, nbr):
+    """new boxes for the building p; old = its boxes now, nbr = the outlines round it"""
+    far = unary_union([q.buffer(0.6) for q in nbr])
+    g = p['g'].difference(far)
+    if g.geom_type != 'Polygon':
+        gs = [q for q in g.geoms if q.geom_type == 'Polygon' and q.area > 12] if hasattr(g, 'geoms') else []
+    else:
+        gs = [g]
+    # not on ground that no box of this building stood on before (a road may be there)
+    was = unary_union([b['g'].buffer(1.0) for b in old] + [p['g'].buffer(0.3)])
+    env = was.envelope.buffer(60)
+    bad = unary_union([far, env.difference(was)])
+    main = frame(p['g']) or (1.0, 0.0)
+    out = []
+    for q in gs:
+        for b in cut(q, main, bad, 4)[0]:
+            b = pull_in(b, bad)
+            if b and b[2] > 1.5 and b[3] > 1.5:
+                out.append(b)
+    # one that lies inside another is not needed
+    out.sort(key=lambda b: -b[2] * b[3])
+    keep = []
+    for b in out:
+        r = poly_of(b)
+        if keep and r.difference(unary_union([poly_of(k) for k in keep])).area < 6:
+            continue
+        keep.append(b)
+    return keep
+
+
 if __name__ == '__main__':
     t0 = time.time()
     plots, boxes = load()
@@ -90,4 +226,36 @@ if __name__ == '__main__':
                     c['>60%' if f > .6 else '>30%' if f > .3 else '>10%' if f > .1 else 'less'] += 1
                     bad.add(k)
     print('boxes in a neighbour: %d; share of the neighbour covered: %s; buildings to redo %d' % (len(bad), dict(c), len({boxes[k]['own'] for k in bad})))
+    print('%.0f s' % (time.time() - t0))
+    by = defaultdict(list)
+    for b in boxes:
+        by[b['own']].append(b)
+    fix, c2, share, more = [], Counter(), [], 0
+    for i in sorted({boxes[k]['own'] for k in bad if boxes[k]['own'] is not None}):
+        p, old = plots[i], by[i]
+        reach = unary_union([b['g'] for b in old] + [p['g']])
+        js = [j for j in tree.query(reach.buffer(2), predicate='intersects') if j != i]
+        nbr = [plots[j]['g'] for j in js]
+        new = redo(p, old, nbr)
+        top = max(b['y'] + b['sy'] / 2 for b in old); low = min(b['y'] - b['sy'] / 2 for b in old)
+        first = max(old, key=lambda b: b['y'] + b['sy'] / 2)
+        rows = []
+        for k, ((cx, cz), e, hl, hw) in enumerate(new):
+            ins = 0.25 + 0.08 * k
+            t = top - 0.08 * k; lo = low - 0.02 * k
+            rows.append([round(cx, 3), round((t + lo) / 2, 3), round(cz, 3), round(max(1.0, 2 * (hl - ins)), 3), round(t - lo, 3), round(max(1.0, 2 * (hw - ins)), 3), round(math.atan2(-e[1], e[0]), 5)])
+        u = unary_union([rect(r[0], r[2], r[3], r[5], r[6]) for r in rows]) if rows else Polygon()
+        was = unary_union([b['g'] for b in old])
+        s1, s0 = u.intersection(p['g']).area / p['g'].area, was.intersection(p['g']).area / p['g'].area
+        left = max([u.intersection(q).area for q in nbr] or [0])
+        c2['left in a neighbour > 25'] += left > DEEP
+        c2['left > 5'] += left > 5
+        c2['covers under 80% of itself'] += s1 < 0.8
+        c2['nothing left'] += not rows
+        c2['old boxes'] += len(old); c2['new boxes'] += len(rows)
+        share.append(s1)
+        fix.append(dict(id=p['id'], t=p['t'], arch=p['arch'], s0=round(s0, 2), s1=round(s1, 2), left=round(left, 1), wall=p['wall'], old=[[b['x'], b['y'], b['z'], b['sx'], b['sy'], b['sz'], b['yw'], b['tile']] for b in old], new=rows))
+    share.sort()
+    print(dict(c2)); print('own ground covered: worst %.2f, 1 in 100 under %.2f, 1 in 20 under %.2f, half under %.2f' % (share[0], share[len(share) // 100], share[len(share) // 20], share[len(share) // 2]))
+    json.dump(fix, open(os.path.join(OUT, 'fix.json'), 'w'))
     print('%.0f s' % (time.time() - t0))
