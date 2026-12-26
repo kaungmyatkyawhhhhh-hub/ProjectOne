@@ -178,7 +178,6 @@ Owner: "The texts and fonts are kinda throwing the thumbnail and icons off, beca
 - **The name beats a slogan on an icon.** "CREATURE TD" in real material made judges describe the game right; "BOSS 1 HP!" made them expect an easy boss game.
 - Two strong colour halves (red to cyan) read at 50 px; dark red on dark red turns into "a muddy blob". Name in the lowest third, light steel or light stone, big; one calm background.
 - Grandma faces lose on icons ("is this a cooking game?"), a lone hat boss reads as a robot or a mushroom.
-## Owner correction (27 Dec 2026, Creature Tower Defense): "This is the best one by far"
-- Picked over the judges' winner above: ONE hero very close (hat and hands cut by the frame), a wink and a grin, square toy-plastic body, his one weapon pointed at you, one glowing red gem as the brightest thing, dark red to orange background, no words, no logo, no lightning, no second character. File: `Games/LegendsTD/art/store/final/look/E slingshot icon.png`.
-- So the rule "person and creature together plus the name" is what AI judges like, not what the owner wants on an icon. Start from this picture for the game's next icons and thumbnails.
+## Quality bar (owner, 27 Dec 2026, Creature Tower Defense): "i liked that icons quality"
+- About `Games/LegendsTD/art/store/gpt/in10/owner_pick.png` ("the best one by far"): the finish, not the idea. What it has: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. ChatGPT drew it. Attach it as the quality reference for every final icon and thumbnail and compare side by side before showing.
 - Check a unit's level looks in the game's own icon sheets before drawing: the picture tool invented gold gloves, a leather jacket and a bullet belt.

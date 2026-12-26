@@ -46,5 +46,5 @@ What helped: a face that shouts and fills the picture, one big light, "LVL 1 to 
 
 The looks were corrected to the game's own level pictures (`in10/real_levels.jpg`); that cost the first one about 1.5 places (gold gloves and a leather jacket looked richer, but aren't in the game).
 
-## Owner, 27 Dec: "This is the best one by far" (the slingshot icon, `in10/owner_pick.png`)
-New reference for all three: one hero very close, wink and grin, square toy plastic, one glowing gem, dark red to orange, nothing else. ChatGPT drew it. Next round in that look, ChatGPT again (picture limits today: ChatGPT until 6:46, Gemini until 8:28).
+## Owner, 27 Dec: "i liked that icons quality" (the slingshot rough, `in10/owner_pick.png`)
+The finish, not the idea: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. The winning ideas stay; the finals are drawn again in that quality with ChatGPT (picture limits today: ChatGPT until 6:46, Gemini until 8:28).

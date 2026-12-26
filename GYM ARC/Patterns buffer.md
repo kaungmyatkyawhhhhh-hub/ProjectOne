@@ -2,7 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
-- 27 Dec | legends td | four rounds made the icon busier; the owner chose the simple round-one picture we had shown small as a loser | show the simplest good version as large as the judges' winner
+- 27 Dec | legends td | owner praised one picture; I made it the icon, but they meant its quality | say which part of the praise you understood before changing a decision
 - 27 Dec | speed | a test said "0 missing" while phone mode was not even on (the edit before it had hung) | a test prints the mode it ran in, and off = no result
 - 27 Dec | speed | phones lost people's shadows, your own too: the hiding script filed them by their first spot and they walk along with people | whatever hides things by place must skip everything that moves; test it 100 studs from where you started
 - 27 Dec | legends td | called an icon a winner after 3 judges, four times; each fell back to a tie | 3 judges filter, 10 decide, and the old one gets the same number the same day
