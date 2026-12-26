@@ -91,6 +91,7 @@ function Jail.lock(player: Player)
 	player:SetAttribute("JailCell", m.cell)
 	player:SetAttribute("CellOpen", now + 30)
 	player:SetAttribute("Lockup", m.free)
+	task.spawn(pcall, player.RequestStreamAroundAsync, player, standIn(m).Position, 5) -- (the cell is on its way while the banner is up)
 	task.wait(1.5) -- (the BUSTED banner over the street first; the client fades out in this time)
 	m.moving = false
 	putIn(player, m)

@@ -80,6 +80,17 @@ A tie: one judge took round 2 ("sure": the gold light fades across the panels, l
 ## Round 3, the last one (27 Dec, by the lead: four changes in the paint only)
 1. Posters back to blue. 2. The dark block's wall fades from the canopy's light to nearly black and gets bluer towards the top. 3. The blue light fills the window. 4. The violet panel by the steps 81,66,134 as in the photo (was 73,56,155).
 
+| Place | Photo | Round 2 | Round 3 |
+| --- | --- | --- | --- |
+| Left poster | 153, 203, 241 | 175, 216, 246 | 154, 194, 241 |
+| Right poster | 139, 195, 242 | 173, 215, 247 | 153, 193, 240 |
+| Dark wall, top | 38, 43, 72 | 52, 52, 77 | 39, 44, 73 |
+| Dark wall, middle | 49, 53, 82 | 54, 54, 80 | 46, 49, 78 |
+| Dark wall, foot | 80, 76, 97 | 82, 77, 98 | 82, 77, 97 |
+| Dark wall, top right | 37, 41, 68 | 51, 51, 77 | 36, 41, 71 |
+
+Triangles 6,347 as before, model_gate exit 0.
+
 ## Repairs that failed
 - Copying the second light line at px 210 on the middle floor (a reflection in the photo): hidden behind the strip next to it. The other one, at px 226, works.
 - Round 2: light painted on both sides of every fin. Along the street fine, on the north side the strips looked like thick tubes (100 to 190 where the photo has 60). There the side is dark bronze now.
@@ -105,7 +116,6 @@ A tie: one judge took round 2 ("sure": the gold light fades across the panels, l
 - The 7 things to check first, each with its Luau line, are at the top of the file.
 
 ## Not judged, not checked
-- Round 2 is not judged yet.
 - Never seen in Roblox. The glow mask is a separate picture (`_glow.png`), not inside the .glb. Its strength at night, 1.55, is worked out from the game's exposure (2.6 / 2^0.75), not seen.
 - Not checked in Roblox: the painted corner shadows (vertex colours) together with a SurfaceAppearance.
 - Worked out from the data, not seen: clashes with the cars, palms and paving that stand there today.
@@ -113,7 +123,8 @@ A tie: one judge took round 2 ("sure": the gold light fades across the panels, l
 - The maker gave no marks and does not say which version is better.
 
 ## Lesson (cause: maker didn't know | tool | brief | judge | not possible)
-(after the judge)
+- **Judge and tool:** the lead measured one box in the middle of a wall and called the judges wrong. Several judges with the same fault are right: measure top, middle and foot.
+- **Maker:** a repair made one thing better and a neighbour worse (the posters went pale while the letters got brighter). Measure the "must stay" list again after every round, not only the repaired places.
 
 Files: `Games/CityLegends/tools/yangon/central_corner/make.py` (`python make.py a` or `b`), `build.py` and `Place.luau`; `Games/CityLegends/imports/sync/central_corner_a.glb`, `_b.glb` and their pictures.
 Source of the glow rule: Roblox docs, https://create.roblox.com/docs/reference/engine/classes/SurfaceAppearance

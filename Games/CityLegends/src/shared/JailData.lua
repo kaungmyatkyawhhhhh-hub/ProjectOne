@@ -166,7 +166,7 @@ end
 J.Shade = { lo = v(-18.2, 0, 113), hi = v(-7.2, 9, 127) }
 function J.lampSees(t: number, p: Vector3, less: number): boolean
 	local s = J.Shade
-	if p.Y > 11 or J.zone(p) ~= "yard" or (p.X > s.lo.X and p.X < s.hi.X and p.Z > s.lo.Z and p.Z < s.hi.Z and p.Y < s.hi.Y) then
+	if p.Y > 11 or J.zone(p) ~= "yard" or (p.X > s.lo.X and p.X < s.hi.X and p.Z > s.lo.Z and p.Z < s.hi.Z and p.Y < s.hi.Y) or J.inTruck(p, J.truck(t).z, 0) then
 		return false
 	end
 	local l = J.lampAt(t)

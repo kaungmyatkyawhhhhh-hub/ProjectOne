@@ -262,7 +262,7 @@ def paint(ver):
     def dark(k):                            # the dark block over the two shops
         c = C(DX0, DX1, DZ0, DT1, k); D = (57, 57, 85)
         c.fill(DX0, DX1, DZ0, DT1, D); b = c.box(DX0, DX1, DZ0, DT1); c.N[b] *= ((1.02 - .2 * np.clip((c.Zv - DZ0) / 16, 0, 1))[:, None] * (.72 + .28 * np.clip((c.X - 2) / 9, 0, 1))[None])[..., None]
-        c.N[b] *= 1 + np.clip((c.Zv - DZ0 - .5) / 16, 0, 1)[:, None, None] * np.array([-.38, -.18, .12])
+        c.N[b] *= 1 + np.clip((c.Zv - DZ0 - .5) / 16, 0, 1)[:, None, None] ** 1.5 * np.array([-.5, -.33, -.16])
         g = np.clip(1.6 - np.abs(c.X - 24.) / 5.5, 0, 1); c.N[b] += (g[None] * np.clip(1 - (c.Zv - DZ0) / 9, 0, 1)[:, None])[..., None] * np.array([.085, .06, .045])
         c.tex(DX0, DX1, DZ0, DT1, 'steel_painted', 9, .55, .08); x = DX0
         while x < DX1: c.fill(x - .05, x + .05, DZ0, DT1, (38, 37, 58), -.4); x += 2.115

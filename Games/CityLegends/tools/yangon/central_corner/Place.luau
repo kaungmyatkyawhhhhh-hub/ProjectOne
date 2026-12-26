@@ -27,7 +27,7 @@
 	     print(pcall(function() local a = Instance.new("SurfaceAppearance") a.EmissiveMaskContent = Content.fromUri("rbxassetid://1") a.EmissiveStrength = 1 end))
 	 7 The painted corner shadows (vertex colours) show together with a SurfaceAppearance, and GLOW is right: only a picture
 	   says so. After "do", in a Play at night, stand the camera where the photo was taken (the line is at the end of the
-	   "do" report) and hold it beside loop_corner/a2.jpg.
+	   "do" report) and hold it beside the owner's photo (refs_2026-11-27/IMG_0797).
 ]]
 local MODE = "look" -- "look" | "do" | "undo"
 local IDS = {

@@ -264,7 +264,8 @@ local function move(t: number, dt: number, near: boolean)
 	end
 	r.truckBack.CFrame = F * at * CFrame.new(0, 6, 7.2)
 	r.truckBack.CanCollide = hard and truck.doors < 0.5
-	-- the cameras and the lamp
+	-- the cameras and the lamp (their light on the floor is for the one who has to stay out of it, not for officers)
+	local lit = near and player:GetAttribute("Lockup") ~= nil
 	for _, e in r.eyes do
 		local c = e.cam
 		local a = JD.camAngle(c, t)
@@ -273,8 +274,8 @@ local function move(t: number, dt: number, near: boolean)
 		local pivot = CFrame.fromMatrix(c.at + v(math.cos(c.look), 0, math.sin(c.look)) * 1.5, right, Vector3.yAxis) * CFrame.Angles(math.rad(-22), 0, 0)
 		put(e.head, pivot)
 		put(e.eye, pivot)
-		e.fan.Enabled, e.ray.Enabled = near, near
-		if near then
+		e.fan.Enabled, e.ray.Enabled = lit, lit
+		if lit then
 			local foot = v(c.at.X, c.floor + 0.12, c.at.Z)
 			e.a.CFrame = CFrame.fromMatrix(foot + way * JD.Near, way, Vector3.yAxis)
 			e.b.CFrame = CFrame.fromMatrix(foot + way * far, way, Vector3.yAxis)
