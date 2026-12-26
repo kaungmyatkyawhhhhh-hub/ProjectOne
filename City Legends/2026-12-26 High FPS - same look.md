@@ -39,7 +39,9 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 - The palms at the start: trunk now one mesh (was 48, then 18 pieces). Lakeside 1,647 to 324 parts.
 - After the new roads and bridges ([[2026-12-26 Roads and bridges rebuilt]], table there): draws about the same, fewer triangles.
 - Drive again, phone mode, PC nearly out of memory: average 17.8 ms, half under 16.8, 1 in 20 over 28.3, 1 in 100 over 43.4, worst 113, 16 slow frames. Same average as before, freezes not better.
-- What arrives in the slow frames: near houses of the kit (`YgnKitNear`), `Yangon1to1`, and the rewards hall (about 400 pieces at once, 17 s up the start street). **Next lag job: these three.**
+- **Insides come back in smaller bits** (`WorldFx.lua`): groups of 60 to 200 pieces wait in line too, and a folder with more than 120 pieces is taken apart. At most about 200 pieces in a frame (was 341 for the garage's inside). Tested near, away, back, and away again halfway: always all 2,311 and 341 pieces. Drive after it: average 17.9 ms, 1 in 100 over 44.3, worst 79, 13 slow frames.
+- What still arrives in the slow frames: near houses of the kit (`YgnKitNear`), `Yangon1to1`, and the rewards hall, 380 to 430 pieces at once 17 s up the start street. That last one is not our script: Roblox sends the hall's inside (2,312 pieces) to every player within 2,000 studs, and our script hides it until 700. The Novotel suites (2,931 pieces, 2,246 of them one piano) do the same.
+- **Next lag job:** keep those insides out of the map on the server and put them in when a player comes within about 900 studs, 120 pieces a frame. Saves the freeze and memory on every phone that only drives past.
 
 ## Tried and dropped (measured, not worth it)
 - Joining the invisible boxes of Myanmar Plaza: 3,357 to 3,060 at best.

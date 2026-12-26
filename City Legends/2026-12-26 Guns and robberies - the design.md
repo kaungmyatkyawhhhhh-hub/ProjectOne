@@ -66,6 +66,8 @@ Owner: *"and also u see in pickpockets, in robbing, its not just holding the pro
 Ask afterwards: "Which one do you want to do again?" and "When did you want to stop?"
 
 ## Off switches (`Config.lua`)
+**`Config.Guns.On` is `RunService:IsStudio()` since 26 Dec, 21:40:** guns and the cash truck work in every Studio test and stay off in the live game until the rating form is answered. When it is: `Config.Guns = { On = true }`. Reason: the owner publishes with Studio's button, and that sends whatever is in Studio.
+
 `Config.Guns.On`, `Config.Robberies.Locks` (the hand games; off = hold the button as before), `.Shutter`, `.Risk`, `.Streak`, `.Truck`.
 
 ## The models and sounds

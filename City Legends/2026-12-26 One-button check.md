@@ -71,6 +71,7 @@ A fresh helper who did not build it read the code twice and found 13 weak spots,
 ## When you change it
 - Files: `tools/one_check/CityCheck.luau` (its head is the manual), `Plants.luau`, `city_check.py`, `known_names.txt`. After a change: `python tools/one_check/city_check.py pack`, then PATCH `imports/sync/city_check.rbxmx` onto asset 75536435379607.
 - A new screen: one line in `Check.SCREENS`. A new row: one new planted fault that proves it.
+- **`crates`: "a $90000 crate took $87600" is not a fault** (26 Dec): a Legends Path goal of $6,000 x 0.4 = $2,400 was paid in the same moment. Any other difference is one.
 - A FAIL you did not expect: first read the measured value. Correct the game, or, if no player would see a fault, add it to `Check.KNOWN` with the reason.
 
 ## What it can't see
