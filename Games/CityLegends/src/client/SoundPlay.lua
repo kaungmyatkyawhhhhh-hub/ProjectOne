@@ -44,6 +44,11 @@ function SoundPlay.pitch(key: string, share: number?): number
 	return 1 + (p - 1) * (share or 1)
 end
 
+-- the bank has this event and it is switched on
+function SoundPlay.has(key: string): boolean
+	return SoundBank.get(key) ~= nil
+end
+
 -- makes and loads the Sounds of an event, `per` takes a layer (nil: all this device should have)
 function SoundPlay.load(key: string, per: number?)
 	local event = SoundBank.get(key)
