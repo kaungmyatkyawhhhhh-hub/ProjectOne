@@ -1,0 +1,433 @@
+"""Road surface as one clean skin per cell: no slits, no false holes, a tenth of the triangles (26 Dec 2026).
+
+Why (owner, 26 Dec: "some roads have holes, lines, glitched textures and bugs"): the surface meshes (R, RA, RC, RU) were
+6.9 million loose cut pieces. 211,000 of their edges did not meet their neighbour, and every one is a thin dark line on
+the road. The dark patches and tar seams cut into the asphalt read as glitches too: gone.
+
+    python road_rebuild.py <work dir> [cells, comma separated]      -> <work dir>/npz/<cell>.npz (kind -> triangles), stats
+work dir holds T.npy K.npy (surface triangles, kind) and OT.npy OK.npy (kerbs, pavements, medians, barriers, paint).
+
+How, per cell (the cells share only the points on their common line, which both work out from the same pieces):
+  1 LEVELS: a piece with another road under it is one level up; touching pieces of one level = one sheet.
+  2 each sheet: its pieces joined, slits up to 0.14 closed, holes with no kerb, median or pavement in them filled,
+    then EXT wider all round, so it ends under the kerb (or under the next sheet) and no slit can show there.
+  3 outlines, borders between asphalt and concrete and the cell's edge: simplified in 3D, then triangulated (cdt_blender.py).
+  4 where the new surface is more than TOL off the old one, a point goes in, until it fits.
+"""
+import collections, json, os, socket, struct, subprocess, sys, time
+from multiprocessing import Pool
+import numpy as np
+import shapely
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from road_clean import dp, lift, polys
+
+BLENDER = r'C:/Program Files/Blender Foundation/Blender 3.6/blender.exe'
+KINDS = ['R', 'RA', 'RC', 'RU']
+CELL, MARGIN = 1536.0, 24.0
+CLOSE = 0.07
+EXT = 0.3
+TOL = 0.02        # height (paint lies 0.055 or more over the road)
+TXZ, TY = 0.08, 0.012
+GAP = 1.0         # closest two extra points
+FILL = 260.0      # a hole up to this big without anything in it is a mistake
+SCRAP = 12.0
+
+
+class CDT:
+    def __init__(self):
+        s = socket.socket()
+        s.bind(('127.0.0.1', 0))
+        s.listen(1)
+        self.p = subprocess.Popen([BLENDER, '-b', '--factory-startup', '--python', os.path.join(HERE, 'cdt_blender.py'), '--', str(s.getsockname()[1])],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        s.settimeout(60)
+        self.s = s.accept()[0]
+        self.s.settimeout(120)
+
+    def take(self, n):
+        b = bytearray()
+        while len(b) < n:
+            c = self.s.recv(min(1 << 20, n - len(b)))
+            if not c:
+                raise EOFError('triangulator gone')
+            b += c
+        return bytes(b)
+
+    def __call__(self, P, E):
+        self.s.sendall(struct.pack('<II', len(P), len(E)) + P.astype('<f8').tobytes() + E.astype('<i4').tobytes())
+        n, m = struct.unpack('<II', self.take(8))
+        V = np.frombuffer(self.take(16 * n), '<f8').reshape(-1, 2).copy()
+        src = np.frombuffer(self.take(4 * n), '<i4')
+        F = np.frombuffer(self.take(12 * m), '<i4').reshape(-1, 3)
+        V[src >= 0] = P[src[src >= 0]]
+        return V, F
+
+
+def grow(g, d):
+    return g.buffer(d, join_style='mitre', mitre_limit=2.0)
+
+
+def close(g, d=CLOSE):
+    return shapely.make_valid(grow(grow(g, d), -d))
+
+
+class Sheet:
+    def __init__(self, T, G, K):
+        self.T, self.G, self.K = T, G, K
+        self.tree = shapely.STRtree(G)
+
+    def height(self, q):
+        """old height at points q (n, 2): the mean of the pieces that touch there, else the nearest piece's plane"""
+        pt = shapely.points(q)
+        i, j = self.tree.query(pt, predicate='dwithin', distance=0.02)
+        y = lift(self.T[j], q[i])
+        t = self.T[j][:, :, 1]
+        y = np.clip(y, t.min(1) - 0.02, t.max(1) + 0.02)
+        n = np.bincount(i, minlength=len(q))
+        out = np.bincount(i, y, minlength=len(q)) / np.maximum(n, 1)
+        far = np.flatnonzero(n == 0)
+        if len(far):
+            j = self.tree.nearest(pt[far])
+            y = lift(self.T[j], q[far])
+            t = self.T[j][:, :, 1]
+            out[far] = np.clip(y, t.min(1) - 0.05, t.max(1) + 0.05)
+        return out
+
+
+def load(work):
+    global W, A, CD
+    W = work
+    A = {k: np.load(os.path.join(work, k + '.npy'), mmap_mode='r') for k in ('T', 'K', 'OT', 'OK')}
+    A['tb'] = np.load(os.path.join(work, 'tb.npy'))
+    A['ob'] = np.load(os.path.join(work, 'ob.npy'))
+    CD = CDT()
+
+
+def near(b, box):
+    return np.flatnonzero((b[:, 0] <= box[2]) & (b[:, 2] >= box[0]) & (b[:, 1] <= box[3]) & (b[:, 3] >= box[1]))
+
+
+def levels(T, G):
+    """per piece: how many road levels lie under it"""
+    lo, hi = T[:, :, 1].min(1), T[:, :, 1].max(1)
+    i, j = shapely.STRtree(G).query(G, predicate='intersects')
+    m = lo[i] - hi[j] > 1.0                      # i over j
+    i, j = i[m], j[m]
+    m = shapely.area(shapely.intersection(G[i], G[j])) > 0.05
+    i, j = i[m], j[m]
+    lev = np.zeros(len(T), int)
+    for _ in range(6):
+        new = np.zeros(len(T), int)
+        np.maximum.at(new, i, lev[j] + 1)
+        if (new == lev).all():
+            break
+        lev = new
+    return lev
+
+
+def join(T, G, lev=None):
+    lo, hi = T[:, :, 1].min(1), T[:, :, 1].max(1)
+    i, j = shapely.STRtree(G).query(G, predicate='dwithin', distance=2 * CLOSE)
+    m = (i < j) & (np.maximum(lo[i], lo[j]) - np.minimum(hi[i], hi[j]) < 0.5)
+    if lev is not None:
+        m &= lev[i] == lev[j]
+    i, j = i[m], j[m]
+    return connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(len(T), len(T))), directed=False)[1]
+
+
+def rebuild(cell):
+    t0 = time.time()
+    cx, cz = map(int, cell.split('x'))
+    x0, z0 = cx * CELL, cz * CELL
+    box = (x0, z0, x0 + CELL, z0 + CELL)
+    big = (x0 - MARGIN, z0 - MARGIN, x0 + CELL + MARGIN, z0 + CELL + MARGIN)
+    st = collections.OrderedDict(cell=cell, slits=0, slit_area=0.0, holes=[], scraps=[], steps=0, steep=0)
+    idx = near(A['tb'], big)
+    if not len(idx):
+        return st
+    T, K = np.asarray(A['T'][idx]), np.asarray(A['K'][idx])
+    st['tri_in'] = int((near(A['tb'], box)).size)
+    G = shapely.polygons(T[:, :, [0, 2]])
+    oi = near(A['ob'], big)
+    OT, OK = np.asarray(A['OT'][oi]), np.asarray(A['OK'][oi])
+    n = np.cross(OT[:, 1] - OT[:, 0], OT[:, 2] - OT[:, 0])
+    up = (OK <= 3) & (np.abs(n[:, 1]) > 0.5 * np.linalg.norm(n, axis=1))
+    OG = shapely.polygons(OT[up][:, :, [0, 2]])
+    OY = OT[up][:, :, 1].mean(1)
+    ot = shapely.STRtree(OG)
+    lev = levels(T, G)
+    whole = join(T, G)
+    area = shapely.area(G)
+    wa = np.bincount(whole, area)
+    lab = join(T, G, lev)
+    inner = shapely.box(*box)
+    frame = shapely.box(box[0] - 8, box[1] - 8, box[2] + 8, box[3] + 8)
+    sheets, lines = [], []
+    for c in np.unique(lab):
+        ii = np.flatnonzero(lab == c)
+        if wa[whole[ii[0]]] < SCRAP:
+            p = T[ii].mean((0, 1))
+            if box[0] <= p[0] < box[2] and box[1] <= p[2] < box[3]:
+                st['scraps'].append([round(float(v), 1) for v in p] + [round(float(area[ii].sum()), 2)])
+            continue
+        S = Sheet(T[ii], G[ii], K[ii])
+        U = {}
+        for k in np.unique(S.K):
+            U[k] = close(shapely.union_all(S.G[S.K == k]))
+        raw = shapely.union_all(S.G)
+        P = close(shapely.union_all(list(U.values())))
+        d = shapely.difference(P, raw)
+        for g in polys(d):
+            if g.area > 0.003 and frame.contains(g):
+                st['slits'] += 1
+                st['slit_area'] += g.area
+        # wider slits and wedges along a kerb: closed too, unless a kerb, median, pavement or barrier stands in them
+        ym = lambda g: float(S.height(np.asarray(g.representative_point().coords))[0])
+        def empty(h, y):
+            j = ot.query(h, predicate='intersects')
+            j = j[np.abs(OY[j] - y) < 3.0]
+            return (shapely.union_all(OG[j]).intersection(h).area / h.area if len(j) else 0.0) < 0.25
+        more = [g for g in polys(shapely.make_valid(shapely.difference(close(P, 0.6), P))) if g.area > 0.02]
+        more = [g for g in more if empty(g, ym(g))]
+        j = np.unique(ot.query(P, predicate='dwithin', distance=0.5)[0:]) if not P.is_empty else []
+        if len(j):
+            y = S.height(shapely.get_coordinates(shapely.centroid(OG[j])))
+            j = j[np.abs(OY[j] - y) < 1.6]
+        if len(j):
+            ob = close(shapely.union_all(OG[j]))
+            for p in polys(close(shapely.union_all([P, ob]), 0.1)):
+                for r in p.interiors:
+                    h = shapely.Polygon(r)
+                    if 0.3 < h.area < FILL and shapely.boundary(h).intersection(P.buffer(0.25)).length > 0.4 * h.length and empty(h, ym(h)):
+                        more.append(h)
+        more = [g for g in more if frame.contains(g)]
+        if more:
+            for g in more:
+                q = g.centroid
+                if inner.contains(q) and g.area > 0.3:
+                    st['holes'].append([round(q.x, 1), round(ym(g), 1), round(q.y, 1), round(g.area, 2)])
+            P = close(shapely.union_all([P] + [grow(g, 0.05) for g in more]))
+        out = []
+        for p in polys(P):
+            keep = []
+            for r in p.interiors:
+                h = shapely.Polygon(r)
+                if h.area < 0.15:
+                    continue
+                fill = False
+                if h.area < FILL:
+                    y = ym(h)
+                    fill = empty(h, y)
+                    if fill:
+                        q = h.centroid
+                        if inner.contains(q):
+                            st['holes'].append([round(q.x, 1), round(y, 1), round(q.y, 1), round(h.area, 2)])
+                if not fill:
+                    keep.append(r)
+            out.append(shapely.Polygon(p.exterior, keep))
+        P = shapely.make_valid(shapely.union_all(out))
+        S.area = shapely.make_valid(grow(P, EXT)).intersection(frame)
+        if S.area.is_empty:
+            continue
+        lines.append(shapely.boundary(S.area.intersection(inner)))
+        ks = [k for k in (0, 1, 2, 3) if k in U]
+        rim = shapely.boundary(P).buffer(0.12)
+        done = None
+        for k in ks[:-1] if len(ks) > 1 else []:
+            b = shapely.boundary(U[k])
+            b = b.difference(rim if done is None else shapely.union_all([rim, done.buffer(0.12)]))
+            lines.append(b.intersection(inner))
+            done = U[k] if done is None else shapely.union_all([done, U[k]])
+        S.kinds = [k for k in ks]
+        S.kg = [U[k] for k in ks]
+        sheets.append(S)
+    if not sheets:
+        return st
+    # one net of lines, on a 0.01 grid
+    lines.append(shapely.boundary(inner))
+    flat = [g for l in lines if not l.is_empty for g in shapely.get_parts(l) if g.length > 0]
+    net = shapely.union_all(flat, grid_size=0.01)
+    net = shapely.line_merge(net)
+    areas = [S.area for S in sheets]
+    for a in areas:
+        shapely.prepare(a)
+    atree = shapely.STRtree(areas)
+    X0 = np.array([x0 + CELL / 2, z0 + CELL / 2])
+    pts, seg, key = [], [], {}
+
+    def pid(p):
+        k = (round(p[0] * 100), round(p[1] * 100))
+        if k not in key:
+            key[k] = len(pts)
+            pts.append((k[0] / 100, k[1] / 100))
+        return key[k]
+    for l in shapely.get_parts(net):
+        if l.length < 0.02:
+            continue
+        mid = l.interpolate(0.5, normalized=True)
+        at = atree.query(mid, predicate='dwithin', distance=0.05)
+        if not len(at):
+            continue
+        c = shapely.get_coordinates(shapely.segmentize(l, 6.0))
+        if tuple(c[0]) > tuple(c[-1]):
+            c = c[::-1]                          # the same way round in both cells
+        ring = bool((np.abs(c[0] - c[-1]) < 1e-9).all())
+        Y = [sheets[s].height(c) for s in at[:3]]
+        if ring and len(c) > 4:
+            R = np.stack([c[:-1, 0], Y[0][:-1], c[:-1, 1]], 1)
+            q = dp(R, TXZ, TY)
+            c = np.concatenate([q, q[:1]])[:, [0, 2]]
+        elif len(c) > 2:
+            c = c[dpn(np.concatenate([c / TXZ] + [y[:, None] / TY for y in Y], 1))]
+        ids = [pid(p) for p in c]
+        seg += [(a, b) for a, b in zip(ids, ids[1:]) if a != b]
+    # the old corners are what the new surface must go through
+    samp = []
+    for s, S in enumerate(sheets):
+        v = np.unique(np.round(S.T.reshape(-1, 3)[:, [0, 2]] * 100), axis=0) / 100
+        m = (v[:, 0] > box[0] + 0.5) & (v[:, 0] < box[2] - 0.5) & (v[:, 1] > box[1] + 0.5) & (v[:, 1] < box[3] - 0.5)
+        v = v[m]
+        if len(v):
+            samp.append((s, v, S.height(v)))
+    E = np.unique(np.sort(np.array(seg), 1), axis=0)
+    for rnd in range(14):
+        P = np.array(pts)
+        V, F = CD(P - X0, E)
+        V = V + X0
+        c = V[F].mean(1)
+        tris = shapely.polygons(V[F])
+        ok = shapely.area(tris) > 5e-5
+        own, H = [], []
+        for S in sheets:
+            f = np.flatnonzero(ok & shapely.contains_xy(S.area, c[:, 0], c[:, 1]))
+            h = np.full(len(V), np.nan)
+            u = np.unique(F[f])
+            if len(u):
+                h[u] = S.height(V[u])
+            own.append(f)
+            H.append(h)
+        if rnd == 13:
+            break
+        add = 0
+        have = shapely.STRtree(shapely.points(P))
+        worst = 0.0
+        for s, v, y in samp:
+            f = own[s]
+            if not len(f):
+                continue
+            t3 = np.concatenate([V[F[f]], H[s][F[f]][:, :, None]], 2)[:, :, [0, 2, 1]]
+            i, j = shapely.STRtree(tris[f]).query(shapely.points(v), predicate='intersects')
+            e = np.abs(lift(t3[j], v[i]) - y[i])
+            o = np.argsort(-e)
+            i, j, e = i[o], j[o], e[o]
+            fst = np.unique(j, return_index=True)[1]
+            i, e = i[fst], e[fst]
+            m = e > TOL
+            i, e = i[m], e[m]
+            if not len(i):
+                continue
+            free = shapely.distance(shapely.points(v[i]), shapely.points(P[have.nearest(shapely.points(v[i]))])) > GAP
+            for q in v[i[free]]:
+                k = len(pts)
+                if pid(q) == k:
+                    add += 1
+        if not add:
+            break
+    out = collections.defaultdict(list)
+    err = []
+    for s, S in enumerate(sheets):
+        f = own[s]
+        if not len(f):
+            continue
+        t = np.stack([V[F[f]][:, :, 0], H[s][F[f]], V[F[f]][:, :, 1]], 2)
+        n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        flip = n[:, 1] < 0
+        t[flip] = t[flip][:, [0, 2, 1]]
+        steep = np.abs(n[:, 1]) < 0.75 * np.linalg.norm(n, axis=1)   # a cliff between two roads side by side: open, as before
+        st['steep'] += int(steep.sum())
+        t = t[~steep]
+        if not len(t):
+            continue
+        k = np.full(len(t), S.kinds[0])
+        if len(S.kinds) > 1:
+            q = shapely.points(t.mean(1)[:, [0, 2]])
+            k = np.array(S.kinds)[np.argmin(np.stack([shapely.distance(q, g) for g in S.kg], 1), 1)]
+        for a in np.unique(k):
+            out[KINDS[a]].append(t[k == a])
+        for s2, v, y in samp:
+            if s2 == s:
+                i, j = shapely.STRtree(shapely.polygons(t[:, :, [0, 2]])).query(shapely.points(v), predicate='intersects')
+                err.append(np.abs(lift(t[j], v[i]) - y[i]))
+    out = {k: np.concatenate(v) for k, v in out.items()}
+    if out:   # the paint must still lie on it: every corner and middle of the lines, 0.03 to 0.13 over the road
+        N = np.concatenate(list(out.values()))
+        L = OT[OK >= 4]
+        q = np.concatenate([L.reshape(-1, 3), L.mean(1)])
+        q = q[(q[:, 0] > box[0]) & (q[:, 0] < box[2]) & (q[:, 2] > box[1]) & (q[:, 2] < box[3])]
+        i, j = shapely.STRtree(shapely.polygons(N[:, :, [0, 2]])).query(shapely.points(q[:, [0, 2]]), predicate='intersects')
+        d = q[i, 1] - lift(N[j], q[i][:, [0, 2]])
+        m = np.abs(d) < 1.5
+        best = np.full(len(q), np.nan)
+        best[i[m]] = d[m]
+        st['paint'] = len(q)
+        st['paint_low'] = int((best < 0.03).sum())
+        st['paint_high'] = int((best > 0.15).sum())
+        bad = q[(best < 0.03) | (best > 0.15)]
+        st['paint_bad'] = np.round(bad[:: max(1, len(bad) // 12)], 1).tolist()[:12]
+    e = np.concatenate(err) if err else np.zeros(1)
+    st.update(tri_out=int(sum(map(len, out.values()))), rounds=rnd, err99=round(float(np.percentile(e, 99)), 4), err_over=int((e > 0.04).sum()), samples=len(e),
+              sheets=len(sheets), slit_area=round(st['slit_area'], 1), s=round(time.time() - t0, 1))
+    os.makedirs(os.path.join(W, 'npz'), exist_ok=True)
+    np.savez(os.path.join(W, 'npz', cell + '.npz'), **out)
+    return st
+
+
+def dpn(S):
+    """Douglas-Peucker on an open line in any number of columns, 1 unit = the tolerance -> kept rows"""
+    keep = np.zeros(len(S), bool)
+    keep[[0, -1]] = True
+    st = [(0, len(S) - 1)]
+    while st:
+        p, q = st.pop()
+        if q - p < 2:
+            continue
+        d = S[q] - S[p]
+        L2 = d @ d
+        X = S[p + 1:q] - S[p]
+        t = np.clip(X @ d / L2, 0, 1) if L2 > 1e-12 else np.zeros(len(X))
+        e = ((X - t[:, None] * d) ** 2).sum(1)
+        k = int(np.argmax(e))
+        if e[k] > 1.0:
+            k += p + 1
+            keep[k] = True
+            st += [(p, k), (k, q)]
+    return keep
+
+
+def main(work, only=None, procs=9):
+    for a, b in (('T', 'tb'), ('OT', 'ob')):
+        if not os.path.exists(os.path.join(work, b + '.npy')):
+            t = np.load(os.path.join(work, a + '.npy'), mmap_mode='r')
+            np.save(os.path.join(work, b + '.npy'), np.concatenate([t[:, :, [0, 2]].min(1), t[:, :, [0, 2]].max(1)], 1))
+    b = np.load(os.path.join(work, 'tb.npy'))
+    cnt = collections.Counter(map(tuple, np.floor(np.concatenate([b[:, :2], b[:, 2:]]) / CELL).astype(int).tolist()))
+    cells = [f'{x}x{z}' for (x, z), _ in cnt.most_common()]
+    if only:
+        cells = [c for c in cells if c in only]
+    t0, S = time.time(), []
+    with Pool(min(procs, len(cells)), load, (work,)) as pool:
+        for s in pool.imap_unordered(rebuild, cells):
+            S.append(s)
+    json.dump(S, open(os.path.join(work, 'rebuild%s.json' % ('_test' if only else '')), 'w'))
+    f = lambda k: sum(s.get(k, 0) for s in S)
+    print('cells', len(S), 'triangles', f('tri_in'), '->', f('tri_out'), '| slits', f('slits'), 'area', round(f('slit_area')), '| holes filled', sum(len(s['holes']) for s in S),
+          '| scraps', sum(len(s['scraps']) for s in S), '| steep dropped', f('steep'), '| off by more than 0.04:', f('err_over'), 'of', f('samples'), '| paint', f('paint'), 'too low', f('paint_low'), 'too high', f('paint_high'), '|', round(time.time() - t0), 's')
+    print('slowest', sorted(((s.get('s', 0), s['cell'], s.get('rounds')) for s in S))[-4:], 'worst 99%', sorted((s.get('err99', 0), s['cell']) for s in S)[-4:])
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], set(sys.argv[2].split(',')) if len(sys.argv) > 2 else None)
