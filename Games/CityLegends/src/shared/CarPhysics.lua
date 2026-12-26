@@ -172,7 +172,7 @@ function CarPhysics.params(spec: Cars.CarSpec, wb: number, kg: number, handling:
 		a = a,
 		b = b,
 		h = h,
-		iz = di * a * b,
+		iz = di * a * b * (P.YawQuick or 1),
 		muF = muF,
 		muR = muR,
 		peakF = peak * P.FrontPeakK,
@@ -419,6 +419,10 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 	end
 	local cF = sideCap(capF, fxF, math.max(lockF, spF))
 	local cR = sideCap(capR, fxR, math.max(lockR, spR))
+	-- (owner, 26 Dec 2026: "cars should turn faster") more grip for cornering only; drift tyres stay as they were
+	local turnK = if s.drift then 1 else P.CornerK or 1
+	cF *= turnK
+	cR *= turnK
 	-- a rear-drive car's rear tyres spinning up (traction control Sport / off) hold almost nothing sideways: it swings
 	-- round (power slides, donuts)
 	if rwd and s.tc < 2 and spR > 0 then
@@ -490,7 +494,7 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 		if esc > 0 and speed > escFrom then
 			local ref = vx * math.tan(dAsk) / (p.L * (1 + P.EscUnder * vx * vx))
 			-- (what the tyres can turn the car with: both axles together)
-			local lim = (capF + capR) * 1.05 / math.max(speed, 1)
+			local lim = (capF + capR) * turnK * 1.05 / math.max(speed, 1)
 			ref = math.clamp(ref, -lim, lim)
 			local tol = if esc == 2 then P.EscTol else P.EscTolSport
 			local err = r - ref

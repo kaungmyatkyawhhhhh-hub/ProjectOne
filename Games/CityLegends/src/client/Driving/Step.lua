@@ -688,7 +688,7 @@ return function(E: any)
 			-- steering: speed-sensitive wheel angle, capped by lateral grip; the wheel turns slower and
 			-- finer at speed
 			local speedAbs = math.abs(fwdSpeed)
-			local steerRate = (if math.abs(steerIn) > math.abs(s.steer) then 6 else 8.5) / (1 + speedAbs / DF.SteerSlowdown)
+			local steerRate = DF.SteerRate * (if math.abs(steerIn) > math.abs(s.steer) then 1 else 1.4) / (1 + speedAbs / DF.SteerSlowdown)
 			s.steer += (steerIn - s.steer) * math.min(1, dt * steerRate)
 			-- (owner, 2026-11-22: "make the car steering lighter ... going fast in a curve the car understeer alot": the lock
 			-- fell away with speed from 70 studs/s; now from 96, about a third more lock at 150 mph)

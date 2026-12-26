@@ -125,6 +125,7 @@ return function(Config)
 		StabilityAssist = 3,
 		TouchSteerAssist = 0.3,
 		CameraG = 0.35, -- the camera's lean and lag take the g this much (it was tuned to the old scale)
+		SteerRate = 9, -- how fast the wheel follows the key or thumb (per second; back to straight x 1.4). 26 Dec, owner: "cars should turn faster" (was 6)
 		SteerSlowdown = 300, -- the wheel turns half as fast at this many studs/s (22 Nov, owner: lighter; was 230, 150)
 		PowerOversteer = 0.6, -- traction control off: flooring it lets the rear step out this much more
 		BumpKick = 0.18, -- body pitch kick (radians/s) per stud of sudden ground change over 0.45 (kerbs, ramps; was 0.5 from 0.18, owner 2026-11-02: the car jerked on every stud)
@@ -252,6 +253,11 @@ return function(Config)
 			HandlingK = 0.35,
 			PartsGrip = 1.6, -- grip parts (tyres): each 0.01 of Handling they add gives this x 1% more grip
 			WidthPow = 0.12,
+			-- (owner, 26 Dec 2026: "cars should turn faster") cornering only: the tyres hold this much more sideways, and the
+			-- body starts its turn quicker (its yaw inertia x this). Pulling away, top speed and braking stay as they were;
+			-- drift tyres keep the old cornering grip, so they still slide. 1 and 1 = before
+			CornerK = 1.35,
+			YawQuick = 0.8,
 			SlipPeak = 0.12, -- slip angle (radians, ~7 degrees) where the rear tyres grip hardest...
 			FrontPeakK = 1.12, -- ...the fronts a little later (a touch of understeer: stable at speed)
 			-- (owner, 2026-11-13: "fix cars understeering too much") with the steering help on, the front wheels turn no
@@ -327,7 +333,7 @@ return function(Config)
 				Grass = 0.55,
 				LeafyGrass = 0.55,
 				Ground = 0.6,
-				Mud = 0.5,
+				Mud = 0.97, -- (26 Dec) our Mud is the concrete in front of shops (tools/yangon/ShopGround26.luau)
 				Sand = 0.5,
 				Sandstone = 0.85,
 				Rock = 0.8,
