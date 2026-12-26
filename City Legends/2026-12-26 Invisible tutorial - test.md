@@ -1,0 +1,76 @@
+---
+tags: [city-legends, test, first-minute]
+created: 2026-12-26
+---
+# Invisible tutorial test (26 Dec 2026)
+
+Owner: hide every popup, arrow and instruction, let three judges look at the spawn, then change light, paths and landmarks until all agree.
+
+**True answer:** straight on, 919 studs, 1.5 degrees right of the car's nose, then stop at the right kerb: "Golden Valley Villa" (34827, 50, 25989). A new player starts in the car, never on foot.
+
+**Expected:** "straight" is easy, the car points that way. The hard part is **where to stop**: today only the blue column says it. So all three must also name the same stopping place in picture 9.
+
+Tools: `Games/CityLegends/tools/invisible/hide.luau`, `look.luau`.
+
+## What tells the player today
+All in `src/client`.
+
+| When | What | Where |
+|---|---|---|
+| Menu | "LANGUAGE" | MenuPages 700, MainMenu 1705 |
+| Menu | "PICK YOUR FIRST CAR", green DRIVE | MenuPages 740 |
+| In the car | HOLD GAS, STEER, BRAKE: gold frame, bouncing arrow, keys | Guide 295-336 |
+| In the car | GAS, BRAKE, steering buttons | TouchDrive screen |
+| After GAS | parcel, metres left, SKIP | Guide 385-404 |
+| After GAS | **blue column over the drop**, 60 tall | Activities 182, 602-604 |
+| Slow car | THREAD THE NEEDLE + cash | Guide 497 |
+| Drop | DELIVERED + cash | Activities 658 |
+| 7 s later | next parcel: arrow, metres, card "Drop at", DELIVER | Activities 251, 278, 393, 601-606 |
+| or | "Next goal: ..." | Guide 681 |
+| After SKIP | "follow the arrow" | Activities 240 |
+
+Silent in the first drive, hidden too: goal line (GoalsClient 520-531), map and waypoint (Minimap 583, 967), offers, race and dispatch signs (Activities 133, 142), job ring (JobsClient 183), robbery signs, every "press E" prompt.
+
+Kept: street, shop and hotel signs, road paint, lamps, traffic, the five staged cars (Guide 49; they stand still until GAS).
+
+## What stands there (from the data)
+Studs from the start; + is right of our lane.
+
+- **Start:** Sedona wall, board and rain trees right; lake, lawn and palms left; Myanmar Plaza junction behind.
+- **0 to 540:** no lamp of the street kit on the right. The night note measured a 226-stud gap by the Sedona sign.
+- **All along:** planted median left; its street-kit lamps start at 676.
+- **536 to 740:** lamp, poles, shophouses and a villa right (+36 to +110).
+- **783 to 823:** side street right. Another at 1014.
+- **876:** paved yard (+40), also the garage of the car job: keep 26 studs round (34843, 26034) free.
+- **911:** pale 4-floor house (+71). **919: the goal, an empty kerb.** 1000: yellow 5-floor house with shop signs (+38), lamp.
+
+Only Studio can tell (`_G.LOOK.street()` lists the first two): lamps that really stand, lit signs, whether trees hide the goal, how bright the yard is.
+
+## Judges' question (the same for all three, nothing else)
+> These pictures are from a game you have never seen. Nobody has told you anything about it. Picture 1 is what you see in front of you. Picture 2 is to your left, picture 3 to your right, picture 4 behind you, picture 5 is from the driver's seat.
+> 1. What do you see first? And second?
+> 2. Where would you go? Where exactly would you stop?
+> 3. Which direction: left, straight, right or back? One word.
+> 4. How sure are you, from 0 to 100?
+> 5. Why? Name what in the picture made you choose.
+> 6. What confuses you, or pulls you another way?
+> Use only the pictures. If nothing tells you, say so.
+
+Then pictures 6 to 9, same judge: "You went on. These are four views further along, in order. Answer the same six questions."
+
+**Pass:** three times "straight", each 70 or more, and the same stopping place in picture 9. New judges for every round.
+
+## First ideas, in this order
+Judge first, then change one thing at a time.
+
+1. **Goal house lit.** Two warm wall lamps (255,180,95; brightness 1.5, range 40, no shadow, night only) at (34872, 60, 26008) and (34873, 60, 26033). 2 lights, 2 glows, 4 parts. Folder `Landmarks.FirstGoal`.
+2. **Van with its lights on** just past the drop, off the road: (34840, 49, 25966), nose to the road. An existing traffic van, unchanged. One model, no script.
+3. **Close the lamp gap.** One white kit lamp in the middle of the 226 studs, `Config.NightLamps` values. 1 light, 1 glow, 1 post. Street kit data P1.
+4. **Calmer Sedona wall.** It is nearly burnt out and pulls right. Night colour x 0.8. No cost. `Landmarks.Sedona`.
+5. **Kerb that ends at the goal.** Paint on the right kerb up to (34825, 49.5, 25989), then a lowered entrance. 2 to 4 parts.
+6. **String of bulbs** at the yellow house's shops, (34852, 60, 25936) to (34854, 60, 25911). 1 mesh, no lights. Needs a real photo first.
+
+Side streets are already dim (0.4): leave them.
+
+## Not checked
+Nothing has run in Studio. Both tools compile and pass 15 checks in a mock. Heights, free ground and draw calls of the six ideas are unmeasured.

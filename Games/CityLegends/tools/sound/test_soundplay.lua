@@ -24,6 +24,8 @@ Instance.new = function(class, parent)
 	if class == "Sound" then
 		o.p.IsLoaded, o.p.TimeLength, o.p.Volume, o.p.PlaybackSpeed, o.p.plays = isLoaded, LENGTH, 0.5, 1, 0
 		born[#born + 1] = o
+	elseif class == "Attachment" or class:find("SoundEffect$") then
+		o.p._loose = true
 	end
 	return o
 end
@@ -46,9 +48,12 @@ end
 local askedFiles, slow = {}, 0
 R.services.ContentProvider = { PreloadAsync = function(_, list, answer)
 	if slow > 0 then task.wait(slow) end
+	local seen = {} -- (one answer per file)
 	for _, s in ipairs(list) do
-		if s.p.SoundId ~= "" then askedFiles[s.p.SoundId] = true end
-		if answer then answer(s.p.SoundId, Enum.AssetFetchStatus.Success) end
+		local id = s.p.SoundId
+		askedFiles[id] = true
+		if answer and not seen[id] then answer(id, Enum.AssetFetchStatus.Success) end
+		seen[id] = true
 	end
 end }
 workspace.p.Terrain = make("Folder")
@@ -231,7 +236,7 @@ local early = ids(at)
 R.run(2)
 e:update(0.5, 1, 0.3, 0)
 local late = ids(at)
-check(early[Config.Sounds.Engine] and not early[Config.Sounds.Exhaust_lambrini_svj_Mid] and late[Config.Sounds.Exhaust_lambrini_svj_Mid], "a car heard for the first time: the shared engine, then its own")
+for k in pairs(early) do print("early", k) end for k in pairs(late) do print("late", k) end check(early[Config.Sounds.Engine] and not early[Config.Sounds.Exhaust_lambrini_svj_Mid] and late[Config.Sounds.Exhaust_lambrini_svj_Mid], "a car heard for the first time: the shared engine, then its own")
 e:destroy()
 check(next(ids(at)) == nil, ".destroy leaves a Sound behind")
 
@@ -277,7 +282,7 @@ for _, spec in ipairs(Cars.List) do
 				local x = drive(Old, spec, where or nil, layout or nil, mods)
 				local y, n = drive(New, spec, where or nil, layout or nil, mods)
 				runs, sounds = runs + 1, sounds + n
-				if x ~= y then differ = differ + 1 end
+				if x ~= y then differ = differ + 1 if differ < 3 then local a, b = {}, {} for l in x:gmatch('[^\n]+') do a[#a+1]=l end for l in y:gmatch('[^\n]+') do b[#b+1]=l end for i=1,#a do if a[i]~=b[i] then print(spec.Id, i, #a, #b, a[i-3], a[i-2], a[i-1], a[i], b[i]) break end end end end
 			end
 		end
 	end

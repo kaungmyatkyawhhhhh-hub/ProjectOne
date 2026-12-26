@@ -5,7 +5,7 @@ be silence), short, and the file stays in the scratch folder."""
 import sys, wave, time
 import numpy as np
 import pyaudiowpatch as pa
-out, sec = sys.argv[1], min(float(sys.argv[2]), 55)
+out, sec = sys.argv[1], min(float(sys.argv[2]), 280)
 p = pa.PyAudio()
 dev = p.get_default_wasapi_loopback()
 rate, ch = int(dev["defaultSampleRate"]), dev["maxInputChannels"]
