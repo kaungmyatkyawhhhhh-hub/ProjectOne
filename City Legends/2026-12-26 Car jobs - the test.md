@@ -7,7 +7,7 @@ created: 2026-12-26
 The first fix from [[2026-12-26 Why it feels boring - and the first fix]], as cheap as possible: one street, two jobs, no car book, no new screens. The owner plays it for five minutes and says fun or not fun.
 
 ## How to start it
-1. Press Play in Studio (or join, once it is published) and start driving near Myanmar Plaza. After about 12 seconds two cars come up at the top of the screen.
+1. Open Myanmar City in Studio (version 2930 or newer), press Play, then CLAIM CAR or DRIVE. After about 12 seconds two cars come up at the top of the screen. (Not published: it is not in the live game.)
 2. Tap one (keys 1 and 2 on a PC, d-pad left and down on a controller).
 3. Follow the arrow, find the car, get out, press Open, tap on the green three times, drive it to the garage.
 
@@ -17,8 +17,8 @@ The first fix from [[2026-12-26 Why it feels boring - and the first fix]], as ch
 | Message | two cars: picture in its colour, half the plate, the pay ($2,600 or $3,200, yours to lose). Stays 45 s. X = none for 4 minutes |
 | Find | Yan Shin Street, six cars of the job among 16 plain parked ones: the right one, one that looks the same with another plate, one in another colour, and three of the other job. Drive or walk by slowly and the plate shows big above the car. Wrong car: 10 s off the clock |
 | Open | a marker runs along a bar, three taps on the green. A miss: alarm, lights, people run, one star, **20 s off the clock and $700 less pay**. Every more miss 5 s |
-| Drive | the yard on Kabar Aye Pagoda Road ("Golden Valley Villa"), 2,100 to 3,000 studs. A hit costs $120, a close pass adds $40 (up to 8). Never under 40% of the pay |
-| Pay | one card, counted once. $700 of it is for no alarm. Your own car waits in the yard. The next message comes about 25 s later |
+| Drive | the yard on Kabar Aye Pagoda Road ("Golden Valley Villa"), 2,100 to 3,000 studs. A hit costs $120 (at most one every 2 s), a close pass adds $40 (up to 8). Never under 40% of the pay |
+| Pay | one card, counted once: the car, "No alarm +$700" or "Alarm -$700", hits, close passes. Your own car waits in the yard. The next message comes about 25 s later |
 
 Two minutes for everything. The clock stands still while the car loads.
 
@@ -38,3 +38,22 @@ Two minutes for everything. The clock stands still while the car loads.
 
 ## If it is fun, next
 More streets and garages, a real garage door that closes, the car book, and the same three taps in the ATMs, the bank and the gems.
+
+## Tested on 26 Dec, one player, no police
+Three Plays in Studio (test save), phone layout in English and PC layout in Myanmar, day and night. Saved as version 2930, one-button check SHORT 12 of 12, all ten money tests pass. Never published.
+
+| Tried | Result |
+|---|---|
+| Quiet job | $2,600 minus two hits = $2,360, own car back in the yard |
+| Loud job (a real E press at the wrong moment) | alarm, lights, people run, one star, 20 s off, $3,200 becomes $2,500 |
+| Wrong car | "Wrong plate: -10 s", then the right one still opens |
+| Walk off while opening | the lock closes, it opens again when you come back |
+| Get out of the car, die | the job goes on, the car waits, the clock runs |
+| Clock runs out | "Too late: the garage is closed", no pay, the next message comes |
+| Time | garage to street 37 s with a simple test driver; about 90 s for a job is the estimate, not measured on a person |
+
+**Found in the Plays and fixed:** the big logo screen covered up to 8 s of every car change (now a short black); the GET IN button stuck out behind the lock card; the pay card lay over the police stars and said the same number twice; rubbing along one car counted as a new hit every second; a car picture came a second after its card; nine plain parked cars had white windows. A second reader found 12 more before the first Play, all fixed.
+
+**Not tried:** a real phone, a real controller, two players at once, a police player. The test driver bumped into traffic a lot (14 hits in one run, by the old rule), so how hard the drive back is needs a person.
+
+**Trap:** in the street-life lists the colour number of a parked car must be 11 (as made). Any other number takes the picture of its windows away.
