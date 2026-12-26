@@ -9,6 +9,7 @@ local Daily = {}
 function Daily.Short(text: string): string
 	for _, p in ipairs({ { "^Do ", "" }, { "(%d+) reps on (%a+) machines", "%1 %2 reps" }, { "^Clean up ", "Clean " }, { " or puddles", "" },
 		{ " different muscle groups", " muscles" }, { " on the treadmill", "" }, { " total$", "" }, { "^Set a new PR$", "Lift a new best" } }) do text = string.gsub(text, p[1], p[2]) end
+	if M.A then for _, p in ipairs({ { "shoulders reps", "shoulder reps" }, { "legs reps", "leg reps" }, { "arms reps", "arm reps" } }) do text = string.gsub(text, p[1], p[2]) end end -- (60 shoulder reps)
 	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
 end
 -- "850.5K / 1.2M LB" is too long to read on a phone: then the share
@@ -22,7 +23,7 @@ end
 function Daily.Start(ctx)
 	local function gifts(stage, api)
 		local days, today, claimed = ctx.days(), ctx.state()
-		M.Hint(stage, "Miss 2 days: back to day 1!", api.tabsEnd)
+		M.Hint(stage, if M.A then "Miss 2 days:\nback to day 1!" else "Miss 2 days: back to day 1!", api.tabsEnd)
 		-- the big card: today's gift; once taken, tomorrow's
 		local show = if claimed then today % 7 + 1 else today
 		local gift = days[show]
@@ -89,7 +90,7 @@ function Daily.Start(ctx)
 			M.Text(last, name, 25, 14, 192, 178, if M.Skin() then nil else C.Coin)
 		end
 		M.Icon(last, "coins", 42, 224, 58)
-		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, C.Coin, LEFT)
+		M.Text(last, ctx.short(days[7].coins), 34, 102, 240, 92, if M.A then nil else C.Coin, LEFT)
 		if today == 7 and claimed then M.Icon(last, "check", 58, 64, 90) end
 	end
 	local asked = false -- (you tapped Get: the big band comes when the server says yes)
@@ -131,9 +132,9 @@ function Daily.Start(ctx)
 		M.Icon(card, "coins", 18, 42, 82)
 		if bonus.dna > 0 then
 			M.Icon(card, "dna", 126, 42, 82)
-			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, Color3.fromHex("#FF9AC0"))
+			M.Text(card, "x" .. bonus.dna, 28, 118, 130, 100, if M.A then nil else Color3.fromHex("#FF9AC0"))
 		end
-		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, C.Coin)
+		M.Text(card, ctx.short(bonus.coins), 28, 8, 130, 100, if M.A then nil else C.Coin) -- (look A: never gold words on a gold card)
 		if bonus.ready and M.Skin() then M.Go(card, "Get!", 24, 14, 150, 202, 34)
 		elseif bonus.ready then M.Text(card, "Get!", 27, 8, 158, 214, Color3.fromHex("#7DFFB0"))
 		else M.Text(card, if bonus.taken then "Done!" else bonus.done .. " / " .. bonus.of, 19, 8, 165, 214) end

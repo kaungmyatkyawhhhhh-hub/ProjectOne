@@ -85,6 +85,10 @@ function M.Hint(stage: Instance, text: string, from: number)
 	local x = math.max(508, from + 4)
 	if not M.Skin() then return M.Text(stage, text, 16, x, 20, 774 - x, M.Color.Warm) end
 	x = from + 6
+	if M.A then -- (big enough for a phone: one line, or two short ones)
+		local one = #text < 16
+		return M.Text(stage, text, if one then 20 else 16, x, if one then 18 else 5, 780 - x, M.OnBar, nil, if one then nil else { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 48) })
+	end
 	return M.Text(stage, text, 14, x, 10, 780 - x, M.OnBar, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 end
 -- buttons answer: under the mouse they come 4 % nearer and get a white edge, pressed they go in and get darker, let go they spring back
@@ -402,7 +406,7 @@ local function steelTop(stage: Frame, screen, k: number, left: number, spec, api
 	if #tabs > 0 then
 		first = if Paint.A then math.max(x + 14, last - wide) else math.max(x + 70, math.min(first, last - wide)) -- (look A: the tabs stand at the right, words only)
 		thin = math.min(1, (last - first) / wide)
-	end
+	elseif Paint.A then first = last end -- (no tabs: the word has the whole bar)
 	local room = if Paint.A then first - x - 28 else first - x - 74
 	Paint.Band(New("Frame", { Name = "Band", Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(836 - x, 56) }, stage), Paint.Of(if Paint.A then "title" else spec.color or "title"))
 	if Paint.A then

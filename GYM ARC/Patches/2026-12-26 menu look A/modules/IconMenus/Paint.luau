@@ -96,7 +96,7 @@ function M.Tell(color: Color3): Color3
 end
 -- light, main, deep and rim of a colour. A colour that is not one of ours (an aura, how rare a thing is) = a steel plate with a wide rim in it
 local function tones(color: Color3, dim: boolean?): any
-	local t = PLATE[color:ToHex()] or { STEEL[1], STEEL[2], STEEL[3], rim = M.Tell(color), wide = 1.7 }
+	local t = PLATE[color:ToHex()] or { STEEL[1], STEEL[2], STEEL[3], rim = M.Tell(color), wide = if A then 1.1 else 1.7 }
 	if not dim then return t end
 	local ink = Color3.fromHex(LOOK.DimInk)
 	return { t[1]:Lerp(ink, LOOK.Dim), t[2]:Lerp(ink, LOOK.Dim), t[3]:Lerp(ink, LOOK.Dim), rim = t.rim, wide = t.wide }
@@ -104,6 +104,7 @@ end
 -- the fill of a bar: gold in the whole game, green when it is full of something you can take
 function M.Fill(go: boolean?): ColorSequence
 	local t = tones(M.Of(if go then "go" else "bar"))
+	if A and not go then return ColorSequence.new(t[1], t[2]:Lerp(t[3], 0.55)) end -- (look A: deep gold, so a white number on the bar reads)
 	return ColorSequence.new(t[1]:Lerp(WHITE, 0.15), t[2])
 end
 M.Tones = tones

@@ -145,7 +145,7 @@ function Items.Start(ctx)
 					api.refresh()
 				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
 				picture(face, entry, 30, 6, 104)
-				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow then M.Tell(entry.glow) else nil)
+				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow and not M.A then M.Tell(entry.glow) else nil)
 				if entry.dim and not entry.count then M.Lock(face, 126, 8, 30) end
 				if entry.count then M.Text(face, "x" .. entry.count, 22, if M.Skin() then 94 else 96, 8, 60, nil, Enum.TextXAlignment.Right)
 				elseif entry.equipped then M.Icon(face, "check", 122, 6, 36) end
@@ -154,7 +154,7 @@ function Items.Start(ctx)
 			-- the one you tapped
 			local face = M.Card(stage, "Picked", 552, 66, 276, 307, if now.glow then now.glow else M.Of("Picked"), nil, nil, { at = { 138, 50 } })
 			picture(face, now, 76, -12, 124)
-			M.Text(face, Items.Name(now), 30, 16, 110, 244, if now.glow then M.Tell(now.glow) else nil)
+			M.Text(face, Items.Name(now), 30, 16, 110, 244, if now.glow and not M.A then M.Tell(now.glow) else nil) -- (look A: the rim tells how rare, the name stays white)
 			local f = facts(now)
 			local line = note(now, #f)
 			local x0 = 138 - #f * 42
@@ -171,7 +171,7 @@ function Items.Start(ctx)
 				M.Text(face, "You: " .. total, 19, 16, 243, 244)
 				local _, set = M.Bar(face, false, 20, 268, 236, 10)
 				set(share)
-				M.Text(face, nextWords, 14, 16, 282, 244, C.Quiet)
+				M.Text(face, nextWords, if M.A then 16 else 14, 16, if M.A then 281 else 282, 244, C.Quiet)
 			end
 			local main, chip = now.main, now.chip
 			local wide = if main and chip then 142 else 248
