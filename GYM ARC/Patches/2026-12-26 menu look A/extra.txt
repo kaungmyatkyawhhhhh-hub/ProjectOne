@@ -1,0 +1,4 @@
+[
+('S.Config.GlowUI','	MyBody = false,\n','	IconLookA = false, -- (26 Dec, owner "Use A") look A of all of them: flat blue-grey cards, one gold bar, condensed letters, real pictures (Shared/UI/IconMenus/LookA). Needs IconSkin + IconRest. Off = the look before. Studio: TestIconLookA\n	MyBody = false,\n'),
+('S.Config.UI','\nreturn UI\n','\nif require(script.Parent:WaitForChild("GlowUI")).On("IconLookA") then -- (look A: one coin picture, on the top bar and in every chip)\n	local coin = require(script.Parent:WaitForChild("IconArt")).Real.coin\n	if coin ~= "" then UI.IconArt.coin = coin end\nend\nreturn UI\n'),
+]
