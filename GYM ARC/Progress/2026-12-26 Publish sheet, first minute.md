@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: the new first minute
 
-NOTREADY
+**Ready. The version is v5059.** Until it is published nobody presses Play in Studio (it would write real saves).
 
 Do the steps from top to bottom. Only you do these.
 
@@ -13,7 +13,7 @@ Do the steps from top to bottom. Only you do these.
 
 ## 1. Publish
 1. [ ] In a normal game, look at your own player. Write down Growth Spurt and coins: ______
-2. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **VERSION**. Another number on top? Stop and ask a session.
+2. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5059**. Another number on top? Stop and ask a session.
 3. [ ] Studio: **File > Publish to Roblox**. Write down the number: ______
 4. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" **on**. Do it when it suits you, best within the hour. *(There is no 20-minute limit any more.)*
 
@@ -29,6 +29,7 @@ Do the steps from top to bottom. Only you do these.
    - 10 reps, then **GROW!**, and you stand up bigger
    - Ned points and laughs, you do 8 reps, he loses, coins fly to the top
    - one card: the POWER BAR, for coins
+   - you stand up, and a line says **Tap here to train ...**: tap it, press GO, and you walk to the next machine
 9. [ ] Leave in the middle and join again: you go on where you were.
 10. [ ] No Robux window at any time, and never stuck. If you are: set the number to **0**, take a picture, tell a session.
 
