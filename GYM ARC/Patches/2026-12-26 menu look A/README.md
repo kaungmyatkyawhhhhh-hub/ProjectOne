@@ -31,6 +31,32 @@ Stays from the live game: brushed gold bar, dark brushed steel with its gradient
 
 Not measured: script time and real draw calls (Studio).
 
+## Sound plan (27 Dec, owner: "sound is a crucial part of games"). Planned, nothing built or heard yet
+Now every tap in the new windows is the same `Click`. All sounds are for the player alone (UI group). The picture always answers too, so it works without sound.
+
+| Action | Sound (`Shared.Config.Sounds`) | When | Where in the code |
+|---|---|---|---|
+| Open a window | `Whoosh` (cloth swish) | once, as the window appears; not when it is drawn again | `api.open`, after the "already open" check |
+| Close | `Whoosh`, lower and at half volume | X, a tap beside the window, controller B; replaces the click | `api.shut` |
+| Change tab, pick a card | tab: `TabTick`; card: `Select` (both are the click, a bit higher or lower); plain `Click` for every other tap | on the tap | tab button in `IconMenus.luau`, card tap in `Items` |
+| Claim (daily gift, task, Christmas day, road reward) | `QuestClaim` (coins) | when the server says yes, not on the tap | where the window shows the claimed state |
+| Buy with coins | `ShopBuy` (cash register) | when the server says yes | same |
+| Buy with Robux | `StorePurchase` (bright bell, in the list but unused) | when Roblox reports the purchase as done | purchase finished event, once per receipt |
+| Put on | bar: `PlateClink`; aura: its own `LiftKit...Equip` if it has one; the rest: **new recording needed** (belt buckle or cloth) | when it is on you | `Items`, `Xmas` (Wear) |
+| Take off | the same sound, lower and quieter | when it is off | same |
+| Refused (too few coins, locked, not ready) | `Denied` through `Audio.Denied` (two falling notes) | on the tap, with the words or lock that say why; no click on top | the refusal branch of each button |
+
+`MirrorOpen` is not used here: a 2 second magic chime is too much for something opened all the time.
+
+Rules for building it:
+- One helper in `IconMenus` (`api.sound(action)`) with this table, so every window has the same answer. It follows the switch `IconLookA`.
+- **First check in the live scripts who already plays a sound** (`Kit.Modal`, the Store, Daily and Christmas scripts): one action, one sound, never two. A claim or buy keeps its soft click on the tap, then gets its own sound on success.
+- At most one of the same sound per 0.1 s. "Open all" on Christmas = one `QuestClaim`.
+- New recordings only from Roblox's Pro Sound Effects library, never made by code or AI. Measure the level beside `Click` and `QuestClaim`.
+- Not done until the owner has listened for a minute: Claude can only measure.
+
+**Order in Studio: Items first, completely** (look, movement, sound, phone size, Play on temp data). Items has open, close, tabs, put on, take off and refused; claim and buy come with Daily and Shop. Only when Items is right: the other windows.
+
 ## Windows to tick off (D = drawn offline, S = seen in the game)
 | Window | D | S | Window | D | S |
 |---|---|---|---|---|---|
