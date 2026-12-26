@@ -6,14 +6,14 @@ One page, kept by the coordinator. Done lines go out. (26 Dec 2026, 07:10 PC clo
 
 ## Only the owner can do this
 1. Publish v5059 and the 5-minute phone test: [[2026-12-26 Publish sheet, first minute]].
-2. Yes or no to the new icon and three thumbnails (`Art/Icon_2026-12-26/`), then upload them: icon, Home thumbnails and page thumbnails are three places.
+2. Say when ChatGPT's limit is back: then a new try at the icon and thumbnails. The set of 26 Dec was rejected ("It looks bad"); the live pictures stay until then.
 3. Prices, names and texts, if not done yet: [[2026-12-24 Publish sheet for the owner]], steps 6 to 14. North Star ends 27 Dec, 14:30 PC clock.
 4. Creature Tower Defense: yes or no when the sheet with the new ideas is there.
 
 ## Then, in this order
 1. After "published": test switch back on, first look at the live game (errors, funnel).
 2. Better first view in the first minute: the child is small and upside down, so the smile looks like a frown, and the plates are the biggest thing. Then Ned's laugh and his defeat (plates and the card hide him). One picture for the owner first. Before the $1000 ads.
-3. Ads: $150 test, $50 a day, with the new pictures on the page. Without ads too few new players come for a quick 50/50 answer.
+3. Ads: $150 test, $50 a day, with new pictures on the page if the owner has said yes to some by then. Without ads too few new players come for a quick 50/50 answer.
 4. Compare the first numbers: funnel steps 04, 06, 12 and 15, and the two halves of the new start.
 5. [[After Christmas list]].
 
