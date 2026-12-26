@@ -11,11 +11,12 @@ Core.SeatFor = 5 -- seconds it tries to find a bench, then the child walks
 
 local function enter(p, s, step: string, now: number, d)
 	if step == "Ned" and s.step ~= "Race" then s.want, s.wantAt = true, nil end -- (on the bench for Ned; not when they just got off in the race)
+	local was = s.step
 	s.step, s.since, s.seen = step, now, false
 	local save = d.save(p)
 	s.from = if save then save.reps else 0
-	-- (Done, 26 Dec, fresh review: LIFT was gone and the whole old lift screen came up at once on the bench; now the child stands up and the arrow leads on)
-	if step == "Grow" or step == "Walk" or (step == "Done" and s.ready) then d.leave(p) end
+	-- (Done, 26 Dec, fresh review: LIFT was gone and the whole old lift screen came up at once on the bench; now the child stands up. Only from the card: who trains elsewhere when a limit hits stays there)
+	if step == "Grow" or step == "Walk" or (step == "Done" and was == "Shop") then d.leave(p) end
 	if step == "Race" then d.race(p, true) elseif step == "Walk" then d.race(p, false) end -- (before the client sees the step)
 	if step == "Done" then
 		if save and save.spurts >= 1 then d.over(p) end

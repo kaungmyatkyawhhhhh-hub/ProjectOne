@@ -74,7 +74,7 @@ end
 local asked, askedAt, tapped, saying, pulse = nil, 0, nil, false, nil
 local function step(ready: boolean)
 	local data = require(Shared.ClientData).Get()
-	local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true)) -- (26 Dec: after the new first minute nothing said where to go)
+	local early = data and ((data.growthSpurts or 0) == 0 or (data.growthSpurts == 1 and player:GetAttribute("StartGroup") == "new" and player:GetAttribute("FirstMinute") ~= true and not require(script.Parent.Parent.UIBus).TutorialRunning())) -- (26 Dec: after the new first minute nothing said where to go)
 	local name = not ready and Calm.Walking() and early and (string.match(string.lower(words.needs.Text), "^tap to train (%a+)$") or (data.growthSpurts == 1 and string.match(string.lower(words.needs.Text), "^needs (%a+)"))) or nil
 	if name ~= asked then asked, askedAt, tapped = name, os.clock(), nil end
 	local wants = name ~= nil and tapped ~= name
@@ -86,7 +86,9 @@ local function step(ready: boolean)
 		end
 	end
 	-- (5 s later: the tutorial's own line stands there first)
-	if wants and not saying and os.clock() - askedAt > 5 then saying = true Calm.Line("Tap the bar to train " .. string.upper(name) .. "!", math.huge)
+	if wants and not saying and os.clock() - askedAt > 5 then saying = true 
+		local after = data.growthSpurts == 1 -- (they have just bought a POWER BAR and stand among barbells: "the bar" says nothing. The line itself is the button)
+		Calm.Line((if after then "Tap here to train " else "Tap the bar to train ") .. string.upper(name) .. "!", math.huge, if after then function() tapped = asked require(script.Parent.Parent.UIBus).OpenNeeds:Fire() end else nil)
 	elseif saying and not wants then saying = false Calm.Line("", 0) end
 end
 local function write()
@@ -163,7 +165,7 @@ lineGui.Name, lineGui.ResetOnSpawn, lineGui.IgnoreGuiInset, lineGui.DisplayOrder
 lineGui.ScreenInsets, lineGui.ZIndexBehavior = Enum.ScreenInsets.DeviceSafeInsets, Enum.ZIndexBehavior.Sibling
 lineGui.Parent = playerGui
 local line, lineToken, rowBottom = nil, 0, 58
-function Calm.Line(text: string, seconds: number?)
+function Calm.Line(text: string, seconds: number?, tap: (() -> ())?)
 	lineToken += 1
 	local mine = lineToken
 	if line then line:Destroy() end
@@ -173,6 +175,10 @@ function Calm.Line(text: string, seconds: number?)
 	M.Tile(M.Under(line), M.Of("Boost"), wide, 34, { k = 0.62, bare = true })
 	M.Icon(line, "whistle", 6, 0, 33)
 	M.Text(line, text, 15, 44, 9, wide - 50, nil, LEFT)
+	if tap then
+		local b = Glow.New("TextButton", { Name = "Tap", Text = "", BackgroundTransparency = 1, Position = UDim2.fromOffset(-6, -6), Size = UDim2.new(1, 12, 1, 12), ZIndex = 50 }, line)
+		;(b :: any).Activated:Connect(tap)
+	end
 	local this = line
 	local _, count = string.gsub(text, "%S+", "")
 	task.spawn(function()

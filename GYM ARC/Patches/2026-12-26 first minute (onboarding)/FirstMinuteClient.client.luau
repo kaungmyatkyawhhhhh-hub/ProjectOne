@@ -19,6 +19,7 @@ local Config = require(Shared.Config.FirstMinute)
 local Machines = require(Shared.Config.Machines)
 local UIBus = require(Shared.UI.UIBus)
 local LiftView = require(Shared.LiftView)
+local ResultCard = require(Shared.UI.ResultCard)
 
 local win = nil -- what money's server says at the win in the race: { coins = really paid, total }. Nil when Ned was beaten with F: the old card shows then
 local turn = 0 -- goes up with every step: a scene that is still waiting sees that it is over
@@ -128,10 +129,14 @@ local function liftButton() -- LIFT is there while a child can lift
 end
 
 -- the North Star stand asks for Robux and stands behind the growth: its screens are off while that is seen
+local dark = {} -- (only those that were on come back: under the steel boards old ones are off for good)
 local function stand(on: boolean)
+	if on then for _, gui in ipairs(dark) do gui.Enabled = true end table.clear(dark) return end
 	local gym = workspace:FindFirstChild("Gym")
 	local star = gym and gym:FindFirstChild("NorthStarStandV6")
-	for _, gui in ipairs(star and star:GetDescendants() or {}) do if gui:IsA("SurfaceGui") then gui.Enabled = on end end
+	for _, gui in ipairs(star and star:GetDescendants() or {}) do
+		if gui:IsA("SurfaceGui") and gui.Enabled then gui.Enabled = false table.insert(dark, gui) end
+	end
 end
 
 local play = {}
@@ -223,6 +228,9 @@ function play.Coins(mine)
 end
 function play.Shop(mine)
 	local bar = Bars.List[1]
+	local t0 = os.clock()
+	while turn == mine and ResultCard.IsShowing() and os.clock() - t0 < 8 do task.wait(0.1) end -- (Ned beaten with F: the old win card goes first)
+	if turn ~= mine then return end
 	LiftView.Beside(nil) -- (back to you: the card stands on the right)
 	if onMachine() then First.Purse(tonumber(ClientData.Get().coins) or 0) end
 	pause(onMachine()) -- still tapping from the race: for a moment a tap beside the card is no rep. After it, two reps close the card

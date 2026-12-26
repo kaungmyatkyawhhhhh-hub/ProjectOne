@@ -449,7 +449,18 @@ function Check.ServerMain(holder)
 			b.want(waitFor(limit, function() got = ask(3, "first") return got and got.button == name end), string.format("%s: the button is %s after %d s | want %s", b.at, tostring(got and got.button), limit, name))
 		end
 		local function tapOn(step: string, limit: number)
-			waitFor(limit, function() ask(3, "firstTap") task.wait(0.3) return player:GetAttribute("FirstStep") ~= step end)
+			local n, at, slow, where = reps(), os.clock(), 0, 0
+			waitFor(limit, function()
+				ask(3, "firstTap")
+				task.wait(if step == "Race" then 0.9 else 0.3) -- (a child's pace: hammering hid 3.6 s of dead LIFT! after the 95 lb record)
+				local now = reps()
+				if player:GetAttribute("FirstStep") == step then
+					if os.clock() - at > slow then slow, where = os.clock() - at, now end
+					if now ~= n then n, at = now, os.clock() end
+				end
+				return player:GetAttribute("FirstStep") ~= step
+			end)
+			b.want(slow < 2.2, string.format("%s: tapping all the time, but %.1f s without a rep after rep %d | want under 2.2", step, slow, where))
 		end
 		if not on("Bench", 6) then return end
 		b.want(waitFor(6, function() return player:GetAttribute("OnMachine") == true end), "not on the bench 6 s after PLAY")
@@ -479,7 +490,7 @@ function Check.ServerMain(holder)
 		local seen = ask(4, "firstWatch", true) or { bad = { "the watcher did not answer" } }
 		for _, x in ipairs(seen.bad) do b.fail(x) end
 		b.want(player:GetAttribute("FirstMinute") == nil, "it is over, but the player still has FirstMinute")
-		b.want(waitFor(10, function() return string.find(string.lower(ask(3, "firstNext") or ""), "tap the bar", 1, true) ~= nil end), "10 s after it nothing says what to do next (Tap the bar to train ...)")
+		b.want(waitFor(10, function() return string.find(string.lower(ask(3, "firstNext") or ""), "to train", 1, true) ~= nil end), "10 s after it nothing says what to do next (Tap here to train ...)")
 		b.want(endTutorial(), "the tutorial does not end after it (step " .. tostring(data().onboarding.tutorialStep) .. ")")
 		b.note(string.format("bench, 10 reps, growth, Ned, coins, POWER BAR, end in %d s; %d looks for Robux and two things to tap", os.clock() - t0, seen.n or 0))
 	end })
