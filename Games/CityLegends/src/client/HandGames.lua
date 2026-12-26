@@ -1,19 +1,21 @@
 --[[
 	HandGames (26 Dec 2026): what your hands do in a robbery, another thing in every place (rules and numbers:
-	shared/HandData.lua; server/Rob.lua decides). The camera goes close to the real thing, everything you do has a sound,
-	a movement and, on phones and pads that can, a tick in the hand.
-	  catch  ATM: tap the flying notes, not the red pack
-	  dial   vault: turn the wheel with your thumb (mouse, mouse wheel, right stick), let go while its lamp is green
+	shared/HandData.lua; server/Rob.lua decides). It happens in the world, on the real thing (owner: "i dont think all
+	robberies should be in 2d"): the camera goes close, your own arms reach for it, everything you do has a sound, a movement
+	and, on phones and pads that can, a tick in the hand.
+	  catch  ATM: notes fly out of its slot towards you: tap them, not the red pack
+	  dial   vault: turn the wheel on the door with your thumb (mouse, mouse wheel, right stick), let go while its lamp is green
 	  grab   cash cart, broken case: tap fast (E, X), stop while the camera looks
-	  cut    glass case: along the line with your finger (mouse, right stick)
-	Red X, B or walking away = leave, what is in the bag stays in it. Pictures: tools/guns/hands (our own renders, one sheet).
+	  cut    glass case: along the line on its glass with your finger (mouse, right stick), the pane falls, the stone is yours
+	Red X, B or walking away = leave, what is in the bag stays in it. Pieces: ReplicatedStorage.HandKit (tools/guns/hand_kit).
+	How it stays easy to touch: HandData counts in px of a field. Here the field is a flat sheet in the world (`g.plane`, on
+	the glass, on the wheel), and your finger is where the camera's ray through it meets that sheet.
 ]]
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -39,31 +41,9 @@ local function q(pc: number, ph: number): number
 end
 
 ---------------------------------------------------------------------
--- pictures, sounds, the tick in the hand
+-- pictures (on the glass and the door), sounds, the tick in the hand
 ---------------------------------------------------------------------
-local SHEET = "rbxassetid://126634726856594" -- hands_sheet.png
-local CELL = {
-	ring = { 0, 0, 448, 448 },
-	wheel = { 448, 0, 448, 448 },
-	cutter = { 896, 0, 128, 410 },
-	note1 = { 0, 448, 256, 160 },
-	note2 = { 256, 448, 256, 160 },
-	dye = { 512, 448, 256, 160 },
-	bundle = { 768, 448, 256, 160 },
-	bag = { 0, 608, 288, 240 },
-	cctv = { 288, 608, 288, 264 },
-	gem = { 576, 608, 224, 224 },
-	crack = { 800, 608, 224, 224 },
-}
 local MID = Vector2.new(0.5, 0.5)
-local function pic(name: string, wide: number, props: any): any
-	local c = CELL[name]
-	local img = new("ImageLabel", { Name = name, BackgroundTransparency = 1, Image = SHEET, ImageRectOffset = Vector2.new(c[1] + 2, c[2] + 2), ImageRectSize = Vector2.new(c[3] - 4, c[4] - 4), AnchorPoint = MID, Size = UDim2.fromOffset(wide, wide * c[4] / c[3]) })
-	for k, v in props do
-		img[k] = v
-	end
-	return img
-end
 local function glow(w: number, h: number, color: Color3, props: any): any
 	local img = new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = color, AnchorPoint = MID, Size = UDim2.fromOffset(w, h) })
 	for k, v in props do
@@ -145,10 +125,9 @@ local function shake(k: number)
 	end
 end
 
+-- his lamp flares up in this colour for a moment
 local function flash(color: Color3)
-	g.wash.BackgroundColor3 = color
-	g.wash.BackgroundTransparency = 0.55
-	TweenService:Create(g.wash, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
+	g.flare, g.flareColor = 1, color
 end
 
 local function say(words: string, color: Color3?, stay: number?)
@@ -169,44 +148,237 @@ local function oops()
 	buzz("GameplayExplosion")
 end
 
--- a picture goes into the bag
-local function fly(img: any, spin: number)
-	local bag = g.bag
-	local goal = bag.Position
-	TweenService:Create(img, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(goal.X.Scale, goal.X.Offset, goal.Y.Scale, goal.Y.Offset - q(70, 38)), Size = UDim2.fromOffset(img.Size.X.Offset * 0.45, img.Size.Y.Offset * 0.45), Rotation = img.Rotation + spin }):Play()
-	task.delay(0.24, function()
-		img:Destroy()
-		if bag.Parent then
-			Pack.hop(bag, 1.16)
-		end
-	end)
+---------------------------------------------------------------------
+-- pieces in the world
+---------------------------------------------------------------------
+type Piece = { p: MeshPart, size: Vector3, pivot: CFrame, k: number }
+local function grow(o: Piece, k: number)
+	o.k = k
+	o.p.Size = o.size * k
+	o.p.PivotOffset = CFrame.new(o.pivot.Position * k) * o.pivot.Rotation
 end
-local function putBag(side: number?)
-	g.bag = pic("bag", q(230, 118), { Position = UDim2.new(0.5, side or 0, 1, -q(80, 42)), ZIndex = 8, Parent = g.stage })
+local function own(p: MeshPart, k: number): Piece
+	local o: Piece = { p = p, size = p.Size, pivot = p.PivotOffset, k = 1 }
+	grow(o, k)
+	p.Parent = g.things
+	return o
+end
+local function make(name: string, k: number): Piece
+	return own((ReplicatedStorage :: any).HandKit[name]:Clone(), k)
 end
 
--- the steps of a longer one
-local function putSteps(n: number)
-	g.steps = {}
-	local w, gap = q(76, 44), q(10, 6)
-	for i = 1, n do
-		local _, fill = Pack.bar({ Accent = "green", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, (i - (n + 1) / 2) * (w + gap), 0, q(64, 34)), Size = UDim2.fromOffset(w, q(12, 7)), ZIndex = 6, Parent = g.stage })
-		g.steps[i] = fill
+-- px of the field (y down) -> the world. near = that share of the way to the camera: the same spot on the screen, but closer
+local function at(x: number, y: number, near: number?): Vector3
+	local p = g.plane * Vector3.new(x * g.px, -y * g.px, 0)
+	return if near then p:Lerp(g.eye.Position, near) else p
+end
+
+-- a sheet on the thing itself, for lines and light (what lies on it is drawn in px of the field)
+local function sheet(over: number)
+	local K = 2
+	local part = Instance.new("Part")
+	part.Name = "Sheet"
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	part.Transparency = 1
+	part.Size = Vector3.new(g.w * g.px, g.h * g.px, 0.01)
+	part.CFrame = g.plane * CFrame.new(0, 0, over)
+	local sg = new("SurfaceGui", { Name = "Sheet", Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(g.w, g.h) * K, LightInfluence = 0, Brightness = 1.6, ClipsDescendants = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = part })
+	g.stage = new("Frame", { Name = "Stage", BackgroundTransparency = 1, Size = UDim2.fromOffset(g.w, g.h), Parent = sg })
+	new("UIScale", { Scale = K, Parent = g.stage })
+	part.Parent = g.things
+end
+
+-- something goes into the bag, his hand carries it there
+local function fly(o: Piece, spin: number, side: number?)
+	local a = { o = o, from = o.p:GetPivot(), k = o.k, t = 0, spin = math.rad(spin) }
+	table.insert(g.air, a)
+	local arm = if side then g.arms[side] else nil
+	if arm then
+		arm.follow, arm.quick = a, 60
 	end
 end
-local function showSteps(done: number)
-	for i, fill in g.steps do
-		fill.Size = UDim2.fromScale(if i <= done then 1 else 0, 1)
+-- something falls and is gone
+local function drop(o: Piece, push: Vector3, turn: Vector3, long: number)
+	table.insert(g.loose, { o = o, cf = o.p:GetPivot(), v = push, w = turn, t = 0, long = long, see = o.p.Transparency })
+end
+local function puff(where: Vector3, color: Color3, n: number, size: number)
+	local e = g.puff
+	e.Parent.WorldPosition = where
+	e.Color = ColorSequence.new(color)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.4), NumberSequenceKeypoint.new(1, size) })
+	e.Speed = NumberRange.new(size, size * 3)
+	e:Emit(n)
+end
+
+-- the bag at the lower edge, open: `x` = how far right (px)
+local function putBag(x: number?)
+	local bag = (ReplicatedStorage :: any).GunKitClient.Bag:Clone()
+	bag.Anchored, bag.CanCollide, bag.CanQuery, bag.CastShadow = true, false, false, false
+	local far = 0.6 -- of the way to the thing
+	local tall = 0.36 * g.tall * far
+	g.bag = own(bag, tall / bag.Size.Y)
+	g.bagAt = CFrame.new((x or 0) * g.px * far, -0.5 * g.tall * far + tall * 0.22, -g.far * far)
+	g.bagTall, g.bagHop = tall, 0
+end
+
+---------------------------------------------------------------------
+-- his own arms: copies of the two he has, with his shirt on. Everything is as many times smaller or bigger as the thing is
+-- closer or further away than an arm's length
+---------------------------------------------------------------------
+local REST = Vector3.new(1.05, -1.12, -2.1)
+local function putArms()
+	g.arms = {}
+	local c = player.Character
+	if not c then
+		return
 	end
+	local u = g.far / 3.5
+	g.u = u
+	local model = Instance.new("Model")
+	model.Name = "Arms"
+	local hum = Instance.new("Humanoid")
+	hum.RequiresNeck, hum.BreakJointsOnDeath, hum.EvaluateStateMachine = false, false, false
+	hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.Parent = model
+	local shirt = c:FindFirstChildOfClass("Shirt")
+	if shirt then
+		shirt:Clone().Parent = model
+	end
+	for side, name in { [1] = "Right", [-1] = "Left" } do
+		local arm: any = { side = side, quick = 12 }
+		for _, n in { "Hand", "LowerArm", "UpperArm" } do
+			local from = c:FindFirstChild(name .. n)
+			if not from or not from:IsA("BasePart") then
+				arm = nil
+				break
+			end
+			local p = from:Clone()
+			for _, x in p:GetChildren() do
+				if not x:IsA("SurfaceAppearance") and not x:IsA("SpecialMesh") then
+					x:Destroy()
+				end
+			end
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+			p.Transparency = 0
+			p.Size *= u
+			p.Parent = model
+			arm[n] = p
+		end
+		if arm then
+			g.arms[side] = arm
+		end
+	end
+	model.Parent = g.things
+end
+-- where his hand should be now (nil: back to rest)
+local function reach(side: number, where: Vector3?, quick: number?)
+	local arm = g.arms[side]
+	if arm then
+		arm.goal, arm.quick = where, quick or 14
+	end
+end
+local function limb(p: BasePart, where: Vector3, up: Vector3, back: Vector3, side: number)
+	local x = (back - up * back:Dot(up)).Unit * side
+	p.CFrame = CFrame.fromMatrix(where, x, up, x:Cross(up))
+end
+local function moveArms(cam: CFrame, dt: number)
+	local u = g.u
+	local back = -cam.LookVector
+	for side, arm in g.arms do
+		local goal = arm.goal
+		if arm.follow then
+			local a = arm.follow
+			goal = if a.t < 1 then a.o.p:GetPivot().Position else nil
+			if a.t >= 1 then
+				arm.follow = nil
+			end
+		end
+		local hand, low, high = arm.Hand, arm.LowerArm, arm.UpperArm
+		local rest = cam * (REST * Vector3.new(side, 1, 1) * u)
+		local want = goal or rest
+		arm.at = if arm.at then arm.at:Lerp(want, 1 - math.exp(-dt * (if goal then arm.quick else 9))) else rest
+		-- the shoulder: beside and under the camera. Too far away: it comes along
+		local shoulder = cam * (Vector3.new(side * 0.95, -1.35, 0) * u)
+		local a, b = high.Size.Y * 0.86, (low.Size.Y + hand.Size.Y * 0.5) * 0.92
+		local way = arm.at - shoulder
+		local d = way.Magnitude
+		if d > (a + b) * 0.985 then
+			shoulder = arm.at - way.Unit * (a + b) * 0.985
+			d = (a + b) * 0.985
+		end
+		local dir = (arm.at - shoulder).Unit
+		-- the elbow: down and out
+		local along = (a * a - b * b + d * d) / (2 * d)
+		local out = math.sqrt(math.max(0, a * a - along * along))
+		local pole = cam:VectorToWorldSpace(Vector3.new(side * 0.8, -1, 0.2))
+		pole = (pole - dir * pole:Dot(dir)).Unit
+		local elbow = shoulder + dir * along + pole * out
+		local up1, up2 = (elbow - arm.at).Unit, (shoulder - elbow).Unit
+		-- (his fingers touch it, not the middle of his hand)
+		local palm = arm.at + up1 * hand.Size.Y * 0.3 + back * hand.Size.Z * 0.32
+		limb(hand, palm, up1, back, side)
+		limb(low, palm + up1 * (hand.Size.Y * 0.42 + low.Size.Y * 0.42), up1, back, side)
+		limb(high, elbow + up2 * high.Size.Y * 0.4, up2, back, side)
+	end
+end
+
+-- everything that moves by itself
+local function moveThings(dt: number)
+	local cam = g.cam
+	-- the bag
+	local mouth
+	if g.bag then
+		g.bagHop = math.max(0, g.bagHop - dt * 5)
+		local s = math.sin(g.bagHop * math.pi)
+		local cf = cam * g.bagAt * CFrame.Angles(math.rad(16), 0, 0)
+		grow(g.bag, g.bag.k)
+		g.bag.p.Size *= Vector3.new(1 + 0.12 * s, 1 - 0.1 * s, 1 + 0.12 * s)
+		g.bag.p.CFrame = cf * CFrame.new(0, -0.05 * g.bagTall * s, 0)
+		mouth = (cf * CFrame.new(0, g.bagTall * 0.5, 0)).Position
+	end
+	for i = #g.air, 1, -1 do
+		local a = g.air[i]
+		a.t = math.min(1, a.t + dt / 0.26)
+		if a.t >= 1 or not mouth then
+			a.o.p:Destroy()
+			table.remove(g.air, i)
+			g.bagHop = 1
+		else
+			local k = a.t * a.t
+			grow(a.o, a.k * (1 - 0.45 * k))
+			local p = a.from.Position:Lerp(mouth, k) + cam.UpVector * math.sin(a.t * math.pi) * g.tall * 0.05
+			a.o.p:PivotTo(CFrame.new(p) * a.from.Rotation * CFrame.Angles(a.spin * k * 0.4, 0, a.spin * k))
+		end
+	end
+	for i = #g.loose, 1, -1 do
+		local l = g.loose[i]
+		l.t += dt
+		if l.t > l.long then
+			l.o.p:Destroy()
+			table.remove(g.loose, i)
+		else
+			l.v += Vector3.new(0, -9 * g.u, 0) * dt
+			l.cf = CFrame.new(l.v * dt) * l.cf * CFrame.Angles(l.w.X * dt, l.w.Y * dt, l.w.Z * dt)
+			l.o.p:PivotTo(l.cf)
+			l.o.p.Transparency = l.see + (1 - l.see) * (l.t / l.long) ^ 3
+		end
+	end
+	-- his lamp
+	g.flare = math.max(0, g.flare - dt / 0.45)
+	local tint = if g.flare > 0 then Color3.new(1, 0.95, 0.88):Lerp(g.flareColor, math.min(1, g.flare * 1.6)) else g.tint or Color3.new(1, 0.95, 0.88)
+	g.light.Color = tint
+	g.light.Brightness = g.bright * (1 + 2.2 * g.flare)
+	moveArms(cam, dt)
 end
 
 ---------------------------------------------------------------------
 -- the ATM
 ---------------------------------------------------------------------
+local NOTE = 1 / 2.28 -- (the kit's note is 2.28 wide)
 GAMES.catch = {
 	build = function(me)
 		putBag()
-		me.count = Pack.text("", q(54, 28), q(9, 5), { TextColor3 = Pack.MONEY, AnchorPoint = MID, Position = UDim2.new(0.5, q(180, 92), 1, -q(80, 42)), Size = UDim2.fromOffset(q(200, 110), q(70, 40)), ZIndex = 9, Parent = me.stage })
+		me.count = Pack.text("", q(54, 28), q(9, 5), { TextColor3 = Pack.MONEY, AnchorPoint = MID, Position = UDim2.new(0.5, q(190, 96), 1, -q(80, 40)), Size = UDim2.fromOffset(q(200, 110), q(70, 40)), ZIndex = 9, Parent = me.field })
 		say("GRAB THE NOTES, NOT THE RED ONES")
 	end,
 	step = function(me)
@@ -216,11 +388,11 @@ GAMES.catch = {
 		for i, n in me.p.notes do
 			local age = t - n.t
 			if age >= 0 and not me.gone[i] then
-				local img = me.notes[i]
+				local o = me.notes[i]
 				if age > n.life then
 					me.gone[i] = true
-					if img then
-						img:Destroy()
+					if o then
+						o.p:Destroy()
 					end
 					if not n.red then
 						me.combo = 0
@@ -228,32 +400,40 @@ GAMES.catch = {
 					end
 					continue
 				end
-				if not img then
-					img = pic(if n.red then "dye" elseif i % 2 == 0 then "note1" else "note2", q(230, 118), { ZIndex = if n.red then 4 else 5, Parent = me.stage })
-					me.notes[i] = img
+				if not o then
+					o = make(if n.red then "Dye" elseif i % 2 == 0 then "Note1" else "Note2", 0.1)
+					me.notes[i] = o
 					hit("HandTick", 0.25, if n.red then 0.6 else 1.4)
 				end
 				local x, y = H.noteAt(n, age)
-				local k = math.min(1, 0.35 + age * 4)
-				local w = q(230, 118) * k
-				img.Size = UDim2.fromOffset(w, w * 0.625)
-				img.Position = UDim2.fromScale(x, 1 - y)
-				img.Rotation = math.sin(age * 4 + i) * 22 + n.vx * 90 * age
+				grow(o, (if n.red then q(200, 100) else q(214, 108)) * me.px * NOTE * math.min(1, 0.25 + age * 5))
+				-- out of the slot and towards him, fluttering
+				local turn = if n.red then CFrame.Angles(math.rad(58) + math.sin(age * 3) * 0.3, 0, math.sin(age * 2.4 + i) * 0.5)
+					else CFrame.Angles(math.sin(age * 5.2 + i) * 0.65 - 0.2, math.sin(age * 3.7 + i * 2) * 0.6, math.sin(age * 4 + i) * 0.4 - n.vx * 1.6 * age)
+				o.p:PivotTo(CFrame.new(at((x - 0.5) * me.w, (0.5 - y) * me.h, math.min(0.36, age * 0.42))) * me.plane.Rotation * turn)
 			end
 		end
 	end,
 	take = function(me, i: number)
-		local n, img = me.p.notes[i], me.notes[i]
+		local n, o = me.p.notes[i], me.notes[i]
 		me.gone[i] = true
 		ask({ i = i })
+		local where = o.p:GetPivot().Position
+		local side = if me.plane:PointToObjectSpace(where).X < 0 then -1 else 1
 		if n.red then
 			me.combo = 0
 			me.count.Text = ""
 			hit("HandCrack", 0.35, 0.6)
 			oops()
 			say("NOT THE RED ONES", RED)
-			TweenService:Create(img, TweenInfo.new(0.35), { Size = UDim2.fromOffset(q(420, 220), q(262, 138)), ImageTransparency = 1 }):Play()
-			task.delay(0.35, img.Destroy, img)
+			puff(where, rgb(214, 16, 20), 26, 1.5 * me.u)
+			drop(o, me.plane.LookVector * -2 * me.u + Vector3.new(0, 3 * me.u, 0), Vector3.new(7, 3, 9), 0.7)
+			reach(side, where, 60)
+			task.delay(0.12, function()
+				if g == me then
+					reach(side, nil)
+				end
+			end)
 			return
 		end
 		me.combo += 1
@@ -262,16 +442,15 @@ GAMES.catch = {
 		hit("HandSnap", 0.8, 0.95 + math.min(me.combo, 12) * 0.05)
 		buzz("UIClick")
 		shake(0.12)
-		fly(img, 160)
+		fly(o, 120 * side, side)
 	end,
-	down = function(me, at)
+	down = function(me, where)
 		-- the nearest one under the finger (a red one only when he really is on it)
 		local best, bestD = nil, 1
 		for i, n in me.p.notes do
-			local img = me.notes[i]
-			if img and not me.gone[i] then
+			if me.notes[i] and not me.gone[i] then
 				local x, y = H.noteAt(n, now() - me.t0 - n.t)
-				local d = (Vector2.new((x - 0.5) * me.w, (0.5 - y) * me.h) - at).Magnitude / (if n.red then q(80, 44) else q(130, 76))
+				local d = (Vector2.new((x - 0.5) * me.w, (0.5 - y) * me.h) - where).Magnitude / (if n.red then q(80, 44) else q(130, 76))
 				if d < bestD then
 					best, bestD = i, d
 				end
@@ -297,8 +476,8 @@ GAMES.catch = {
 local function wrap(a: number): number
 	return (a + 180) % 360 - 180
 end
-local function around(at: Vector2): number -- degrees clockwise from the top
-	return math.deg(math.atan2(at.X, -at.Y))
+local function around(p: Vector2): number -- degrees clockwise from the top
+	return math.deg(math.atan2(p.X, -p.Y))
 end
 
 local function turn(me: any, d: number)
@@ -318,6 +497,12 @@ local function turn(me: any, d: number)
 		end
 	end
 end
+local function showLamps(me: any, done: number)
+	for i, o in me.lamps do
+		o.p.Material = if i <= done then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		o.p.Color = if i <= done then GREEN else rgb(52, 58, 56)
+	end
+end
 local function letGo(me: any)
 	me.held = nil
 	if me.solved or me.turned < 5 then
@@ -329,12 +514,12 @@ local function letGo(me: any)
 		buzz("GameplayCollision")
 		shake(0.7)
 		flash(GREEN)
-		showSteps(me.k)
+		showLamps(me, me.k)
 		say("")
 		ask({ turned = me.turned }, function(said)
 			if said ~= "good" then -- (it didn't count: once more)
 				me.solved = false
-				showSteps(me.k - 1)
+				showLamps(me, me.k - 1)
 			end
 		end)
 	else
@@ -351,34 +536,57 @@ local function hold(me: any, angle: number)
 	me.held, me.back = angle, false
 end
 
+local UNIT = 105.33 -- px of the phone's field for 1 of the kit's lock (its ring is 2.9 across)
 GAMES.dial = {
 	build = function(me)
-		local size = q(620, 316)
-		local y = q(24, 12)
-		me.halo = glow(size * 1.45, size * 1.45, AMBER, { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, y), ZIndex = 1, Parent = me.stage })
-		me.ring = pic("ring", size, { Position = UDim2.new(0.5, 0, 0.5, y), ZIndex = 2, Parent = me.stage })
-		me.wheel = pic("wheel", size * 2 / 3, { Position = UDim2.new(0.5, 0, 0.5, y), ZIndex = 3, Parent = me.stage })
-		me.lamp = glow(q(120, 62), q(120, 62), AMBER, { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, y - size * 0.4), ZIndex = 5, Parent = me.stage })
-		me.off = Vector2.new(0, y)
+		local door = me.part and me.part.Parent
+		local function real(name: string): any -- the door's own piece, or one of ours on it
+			local p = door and door:FindFirstChild(name)
+			if not p then
+				p = make(name, UNIT / 390 * me.tall).p
+				p:PivotTo(me.plane * CFrame.new(0, 0, -0.33 * UNIT / 390 * me.tall))
+			end
+			return p
+		end
+		me.wheel, me.lampPart = real("Wheel"), real("Lamp")
+		local lamp, material, color = me.lampPart, me.lampPart.Material, me.lampPart.Color
+		lamp.Material = Enum.Material.Neon
+		me.lampLight = new("PointLight", { Range = me.tall * 0.9, Brightness = 0, Shadows = false, Parent = lamp })
+		me.home = me.wheel:GetPivot()
+		local wheel, home, light = me.wheel, me.home, me.lampLight
+		table.insert(me.undo, function()
+			light:Destroy()
+			lamp.Material, lamp.Color = material, color
+			if (wheel:GetPivot().Position - home.Position).Magnitude < 0.05 then -- (the door has not opened yet)
+				wheel:PivotTo(home)
+			end
+		end)
+		sheet(0.12 * me.u)
+		me.off = Vector2.new(0, q(16, 8))
+		me.lampGlow = glow(q(150, 78), q(150, 78), AMBER, { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, me.off.Y - q(309, 141)), ZIndex = 5, Parent = me.stage })
 		me.arrows = {}
 		for i = 1, 3 do
-			me.arrows[i] = Pack.icon("right", q(54, 28), { AnchorPoint = MID, ZIndex = 5, Parent = me.stage })
+			me.arrows[i] = Pack.icon("right", q(60, 30), { AnchorPoint = MID, ZIndex = 5, Parent = me.stage })
 		end
-		me.size, me.at = size, 0
-		putSteps(me.n)
+		me.lamps, me.at = {}, 0
+		for i = 1, me.n do
+			local o = make("Lamp", me.tall * 0.24)
+			o.p:PivotTo(CFrame.new(at(-q(470, 204), (me.n / 2 + 0.5 - i) * q(96, 44))) * me.plane.Rotation * CFrame.new(0, 0, -0.9 * UNIT / 390 * me.tall * 0.33))
+			me.lamps[i] = o
+		end
 	end,
 	step = function(me)
 		me.turned, me.moved, me.speed, me.noise, me.ticked = 0, 0, 0, 0, 0
 		me.held, me.back, me.solved, me.rolled = nil, false, false, nil
-		showSteps(me.k - 1)
+		showLamps(me, me.k - 1)
 		say(if me.k == 1 then "TURN SLOWLY, LET GO ON GREEN" elseif me.p.dir > 0 then "NOW RIGHT" else "NOW LEFT")
 		for i, a in me.arrows do
-			local deg = me.p.dir * (18 + i * 16)
-			local r = me.size * 0.5 + q(34, 17)
+			local deg = me.p.dir * (20 + i * 15)
+			local r = q(390, 176)
 			a.Position = UDim2.new(0.5, math.sin(math.rad(deg)) * r, 0.5, me.off.Y - math.cos(math.rad(deg)) * r)
 			a.Rotation = deg + (if me.p.dir > 0 then 0 else 180)
 		end
-		me.at = me.wheel.Rotation
+		me.at = me.shown or 0
 	end,
 	frame = function(me, dt, t)
 		-- how fast he turns it: too fast is heard
@@ -409,32 +617,43 @@ GAMES.dial = {
 		else
 			me.noise = math.max(0, me.noise - dt * 1.2)
 		end
-		me.wheel.Rotation = me.at + me.turned * me.p.dir
+		me.shown = me.at + me.turned * me.p.dir
+		local jit = me.noise * 0.05 * me.u
+		me.wheel:PivotTo(me.home * CFrame.new((math.random() - 0.5) * jit, (math.random() - 0.5) * jit, 0) * CFrame.Angles(0, 0, -math.rad(me.shown)))
 		local far = math.abs(me.turned - me.p.turn)
 		local green = me.solved or far <= me.p.half
 		local warm = 1 - math.clamp((far - me.p.half) / H.Warm, 0, 1)
 		local color = if me.noise > 0.15 then RED elseif green then GREEN else AMBER
 		local k = if me.noise > 0.15 then me.noise elseif green then 1 else warm * 0.55
-		me.lamp.ImageColor3, me.halo.ImageColor3 = color, color
-		me.lamp.ImageTransparency, me.halo.ImageTransparency = 1 - math.min(1, k * 1.3), 1 - k * 0.6
+		me.lampPart.Color = rgb(70, 46, 24):Lerp(color, math.min(1, k * 1.5))
+		me.lampLight.Color, me.lampLight.Brightness = color, k * 5
+		me.lampGlow.ImageColor3, me.lampGlow.ImageTransparency = color, 1 - math.min(0.85, k * 1.1)
 		if green and not me.wasGreen and me.held then
 			buzz("UINotification")
-			Pack.hop(me.lamp, 1.5)
+			Pack.hop(me.lampGlow, 1.6)
 		end
 		me.wasGreen = green
-		local jit = me.noise * q(8, 4)
-		me.ring.Position = UDim2.new(0.5, math.random() * jit, 0.5, me.off.Y + math.random() * jit)
 		for i, a in me.arrows do
 			a.Visible = me.turned < 40 and not me.solved
 			a.ImageTransparency = 0.15 + 0.7 * ((t * 1.6 - i / 3) % 1)
 		end
+		-- his hand lies on the rim and goes round with it
+		if me.held and not me.solved then
+			local s = math.rad(me.held)
+			local r = q(198, 86)
+			local side = if math.sin(s) < -0.35 and not me.arms[1].goal then -1 else 1
+			reach(side, at(me.off.X + math.sin(s) * r, me.off.Y - math.cos(s) * r), 30)
+		else
+			reach(1, nil)
+			reach(-1, nil)
+		end
 	end,
-	down = function(me, at)
-		if (at - me.off).Magnitude < q(60, 30) then -- (across the hub: the angle means nothing there)
+	down = function(me, where)
+		if (where - me.off).Magnitude < q(60, 30) then -- (across the hub: the angle means nothing there)
 			me.held = nil
 			return
 		end
-		hold(me, around(at - me.off))
+		hold(me, around(where - me.off))
 	end,
 	up = letGo,
 	stick = function(me, angle)
@@ -456,41 +675,65 @@ GAMES.dial = {
 ---------------------------------------------------------------------
 -- the cash cart, and the stones behind broken glass
 ---------------------------------------------------------------------
-local ROWS = { 6, 5, 4, 3 }
+-- where the 18 bundles of the cart's heap lie: x, height, z, turn (tools/guns/hand_kit/HandKit.info.json)
+local HEAP = {
+	{ -1.573, 0.165, 0.79, 0.053 }, { 0.027, 0.165, 0.79, 0.076 }, { 1.552, 0.165, 0.779, 0.08 }, { -1.571, 0.165, 0.016, -0.07 }, { -0.002, 0.165, -0.01, 0.008 }, { 1.584, 0.165, -0.02, -0.051 },
+	{ -1.593, 0.165, -0.763, 0.048 }, { -0.02, 0.165, -0.768, -0.065 }, { 1.587, 0.165, -0.795, -0.09 }, { -1.558, 0.517, 0.388, -0.051 }, { 0.029, 0.517, 0.415, -0.038 }, { 1.608, 0.517, 0.402, 0.032 },
+	{ -1.598, 0.517, -0.362, 0.034 }, { 0.028, 0.517, -0.364, -0.036 }, { 1.572, 0.517, -0.393, -0.064 }, { -1.606, 0.869, 0.012, 0.019 }, { -0.03, 0.869, 0.027, -0.029 }, { 1.569, 0.869, 0.033, -0.004 },
+}
+local STONES = { rgb(226, 24, 62), rgb(52, 200, 120), rgb(64, 120, 240), rgb(255, 184, 64), rgb(236, 246, 255) }
+local function stone(k: number, i: number): Piece
+	local o = make("Gem", k)
+	o.p.Color = STONES[(i - 1) % #STONES + 1]
+	return o
+end
+
 GAMES.grab = {
 	build = function(me)
 		me.calm = #me.p.looks == 0
 		me.pile, me.taps, me.batch, me.fresh, me.sent, me.seen = {}, 0, {}, 0, 0, {}
 		putBag()
-		local w = if me.calm then q(130, 66) else q(210, 92)
-		local list = {}
-		for row, n in ROWS do
-			for i = 1, n do
-				table.insert(list, { x = (i - (n + 1) / 2) * w * 0.82 + (row % 2) * q(8, 4), y = -(row - 1) * w * (if me.calm then 0.62 else 0.36), row = row })
+		if me.calm then
+			local floor = me.base
+			for i = 1, 15 do
+				local row = (i - 1) // 5
+				local o = stone(me.tall * 0.07, i)
+				o.p:PivotTo(floor * CFrame.new(((i - 1) % 5 - 2 + (row % 2) * 0.5) * me.tall * 0.17, me.tall * 0.05, (row - 1) * me.tall * 0.15) * CFrame.Angles(math.random() - 0.5, math.random() * 6, math.random() - 0.5))
+				me.pile[i] = o
 			end
+		else
+			local heap = me.part and me.part:FindFirstChild("Heap")
+			if heap then
+				heap.LocalTransparencyModifier = 1
+				table.insert(me.undo, function()
+					heap.LocalTransparencyModifier = 0
+				end)
+			end
+			for i, h in HEAP do
+				local o = make("Bundle", 0.66)
+				o.p:PivotTo(me.base * CFrame.new(h[1], h[2], h[3]) * CFrame.Angles(0, h[4], 0))
+				me.pile[i] = o
+			end
+			-- the camera on its pole, behind the cart
+			local where = at(q(330, 142), -q(300, 120), -0.35)
+			me.eyeAt = CFrame.lookAt(where, me.eye.Position) * CFrame.Angles(0, math.pi, 0)
+			me.cctv, me.lens = make("Cctv", 1.25), make("CctvEye", 1.25)
+			make("CctvArm", 1.25).p:PivotTo(CFrame.new(where))
+			local bb = new("BillboardGui", { Name = "Glow", Size = UDim2.fromScale(3.4, 3.4), LightInfluence = 0, Brightness = 2, Parent = me.lens.p })
+			me.glow = glow(0, 0, GREEN, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), Parent = bb })
+			me.yaw = 0.9
 		end
-		for i = 1, math.min(me.p.taps, #list) do
-			local at = list[i]
-			me.pile[i] = pic(if me.calm then "gem" else "bundle", w, { Position = UDim2.new(0.5, at.x, 0.62, at.y), Rotation = math.random(-7, 7), ZIndex = 2 + at.row, Parent = me.stage })
-		end
-		local bar, fill = Pack.bar({ Accent = "green", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(150, 86)), Size = UDim2.fromOffset(q(420, 210), q(18, 10)), ZIndex = 9, Parent = me.stage })
-		me.fill = fill
-		bar.Visible = not me.calm
-		if not me.calm then
-			me.eye = pic("cctv", q(230, 112), { Position = UDim2.new(0.5, q(300, 130), 0, q(170, 84)), Rotation = -16, ZIndex = 6, Parent = me.stage })
-			me.lamp = glow(q(300, 156), q(300, 156), GREEN, { ImageTransparency = 0.7, Position = me.eye.Position, ZIndex = 5, Parent = me.stage })
-		end
+		me.full = #me.pile
 		say(if me.calm then "CLICK FAST" else "CLICK FAST, STOP WHEN IT LOOKS") -- (a phone reads TAP: Strings, .touch)
 	end,
 	step = function() end,
-	frame = function(me, _dt, t)
+	frame = function(me, dt, t)
 		if #me.batch > 0 and t - me.sent > 0.2 then
 			me.sent = t
 			local n = me.fresh
 			ask({ taps = me.batch }, function(said)
 				if not said then -- (lost on the way: they don't count)
 					me.taps -= n
-					me.fill.Size = UDim2.fromScale(me.taps / me.p.taps, 1)
 				end
 			end)
 			me.batch, me.fresh = {}, 0
@@ -506,18 +749,22 @@ GAMES.grab = {
 			elseif state == "red" then
 				hit("HandBeep", 0.8, 0.7)
 				say("STOP", RED, 9)
-				Pack.hop(me.eye, 1.3)
 			else
 				say("GO", GREEN, 0.6)
 			end
 		end
+		-- it looks round the room, turns to him, and stares
 		local color = if state == "red" then RED elseif state == "warn" then AMBER else GREEN
-		me.lamp.ImageColor3 = color
-		me.lamp.ImageTransparency = if state == "red" then 0.1 elseif state == "warn" then (if t * 9 % 1 < 0.5 then 0.2 else 0.75) else 0.72
-		me.eye.Rotation = if state == "red" then 0 else -18 + math.sin(t * 2) * 7
-		me.dim.BackgroundColor3 = if state == "red" then rgb(70, 0, 0) else Pack.INK
+		local goal = if state == "red" then 0 elseif state == "warn" then 0.3 else 0.95 + math.sin(t * 1.7) * 0.4
+		me.yaw += (goal - me.yaw) * (1 - math.exp(-dt * (if state then 9 else 5)))
+		local cf = me.eyeAt * CFrame.Angles(0, me.yaw, 0)
+		me.cctv.p:PivotTo(cf)
+		me.lens.p:PivotTo(cf)
+		me.lens.p.Color, me.glow.ImageColor3 = color, color
+		me.glow.ImageTransparency = if state == "red" then 0 elseif state == "warn" then (if t * 9 % 1 < 0.5 then 0.1 else 0.8) else 0.6
+		me.tint = if state == "red" then rgb(255, 70, 60) else nil -- (its light falls on everything)
 	end,
-	down = function(me, _at)
+	down = function(me, _where)
 		local t = now() - me.t0
 		if t < 0 or me.taps >= me.p.taps or t - (me.last or 0) < H.Quickest + 0.005 then
 			return
@@ -536,16 +783,16 @@ GAMES.grab = {
 		end
 		me.taps += 1
 		me.fresh += 1
-		me.fill.Size = UDim2.fromScale(me.taps / me.p.taps, 1)
-		-- (the pile is a drawing: it gets lower only for the last eighteen)
+		-- the heap shrinks as he works: every tap takes one, the ones that are no step lower come from under it
 		local top = me.pile[#me.pile]
-		if top and me.p.taps - me.taps < #me.pile then
+		local side = if me.taps % 2 == 0 then 1 else -1
+		if top and #me.pile > math.ceil(me.full * (1 - me.taps / me.p.taps)) then
 			me.pile[#me.pile] = nil
-			fly(top, math.random(-200, 200))
+			fly(top, math.random(-120, 120), side)
 		elseif top then
-			local img = top:Clone()
-			img.Parent = me.stage
-			fly(img, math.random(-200, 200))
+			local o: Piece = { p = top.p:Clone(), size = top.size, pivot = top.pivot, k = top.k }
+			o.p.Parent = me.things
+			fly(o, math.random(-120, 120), side)
 		end
 		hit("HandThud", 0.75, 0.9 + me.taps % H.Taps * 0.06)
 		if me.calm then
@@ -567,8 +814,8 @@ local function lineAt(me: any, a: number, r: number): Vector2 -- (from the middl
 	local s = math.rad(me.p.from + me.p.dir * a)
 	return me.off + Vector2.new(math.sin(s), -math.cos(s)) * r * me.R
 end
-local function put(img: any, at: Vector2)
-	img.Position = UDim2.new(0.5, at.X, 0.5, at.Y)
+local function put(img: any, p: Vector2)
+	img.Position = UDim2.new(0.5, p.X, 0.5, p.Y)
 end
 local function slip(me: any)
 	me.cutting, me.point = false, nil
@@ -576,7 +823,7 @@ local function slip(me: any)
 		return
 	end
 	me.slipped = os.clock()
-	local c = pic("crack", q(230, 118), { Rotation = math.random(0, 359), ZIndex = 5, Parent = me.stage })
+	local c = new("ImageLabel", { Name = "Crack", BackgroundTransparency = 1, Image = "rbxassetid://126634726856594", ImageRectOffset = Vector2.new(802, 610), ImageRectSize = Vector2.new(220, 220), AnchorPoint = MID, Size = UDim2.fromOffset(q(270, 138), q(270, 138)), Rotation = math.random(0, 359), ZIndex = 5, Parent = me.stage })
 	put(c, lineAt(me, me.a, H.radius(me.p, me.a)))
 	Pack.hop(c, 0.3)
 	table.insert(me.cracks, c)
@@ -589,16 +836,17 @@ end
 GAMES.cut = {
 	build = function(me)
 		putBag(q(400, 178)) -- (beside the line)
-		me.R, me.off = if me.n > 1 then q(262, 124) else q(290, 136), Vector2.new(0, if me.n > 1 then q(44, 22) else q(20, 10))
-		me.gem = pic("gem", q(250, 122), { Position = UDim2.new(0.5, 0, 0.5, me.off.Y), ZIndex = 1, Parent = me.stage })
-		me.pane = glow(me.R * 3, me.R * 3, COLD, { ImageTransparency = 0.82, Position = me.gem.Position, ZIndex = 2, Parent = me.stage })
+		sheet(0.012)
+		me.dome = me.n > 1
+		me.R, me.off = if me.dome then q(262, 124) else q(290, 136), Vector2.new(0, if me.dome then q(30, 14) else q(20, 10))
 		me.wide, me.thin = {}, {}
 		for i = 1, DASHES do
 			me.wide[i] = glow(1, 1, AMBER, { ZIndex = 3, Parent = me.stage })
 			me.thin[i] = glow(1, 1, Pack.WHITE, { ZIndex = 4, Parent = me.stage })
 		end
 		me.spot = glow(q(120, 62), q(120, 62), GREEN, { ZIndex = 5, Parent = me.stage })
-		me.pen = pic("cutter", q(84, 42), { Rotation = 32, ZIndex = 7, Parent = me.stage })
+		me.pen = make("Cutter", me.tall * 0.17)
+		me.lean = CFrame.fromMatrix(Vector3.zero, Vector3.xAxis, Vector3.new(0.62, -0.34, 1).Unit) -- (its upper end: to his hand)
 		me.sparks = {}
 		for i = 1, 6 do
 			me.sparks[i] = { img = glow(q(26, 13), q(26, 13), rgb(255, 214, 130), { ImageTransparency = 1, ZIndex = 6, Parent = me.stage }), at = Vector2.zero, v = Vector2.zero, t = 9 }
@@ -608,14 +856,14 @@ GAMES.cut = {
 		s.SoundId, s.Looped, s.Volume = Config.Sounds.HandCut, true, 0
 		s.Parent = SoundService
 		me.sound = s
-		if me.n > 1 then
-			putSteps(me.n)
-		end
 	end,
 	step = function(me)
 		me.a, me.path, me.saved, me.cutting, me.point, me.asked = 0, {}, -9, false, nil, false
 		me.vol = 0
-		me.gem.Visible = true
+		if not me.gem and not me.dome then -- (the dome's own stone stands in it)
+			me.gem = stone(me.tall * 0.11, math.random(1, 4))
+			me.gem.p:PivotTo(CFrame.new(at(me.off.X, me.off.Y)) * me.plane.Rotation * CFrame.new(0, 0, -me.tall * 0.2) * CFrame.Angles(math.rad(70), 0, 0))
+		end
 		for _, c in me.cracks do
 			c:Destroy()
 		end
@@ -632,9 +880,6 @@ GAMES.cut = {
 			end
 			me.wide[i].Size = UDim2.fromOffset(long * 2.6, me.p.half * me.R * 3.2)
 			me.thin[i].Size = UDim2.fromOffset(long * 1.6, q(28, 14))
-		end
-		if me.n > 1 then
-			showSteps(me.k - 1)
 		end
 		say(if me.k == 1 then "FOLLOW THE LINE" else "ONE MORE")
 	end,
@@ -671,17 +916,22 @@ GAMES.cut = {
 						shake(0.5)
 						flash(COLD)
 						say("")
-						if me.n > 1 then
-							showSteps(me.k)
-						end
+						-- the piece he cut out tips in and falls
+						local pane = make("Pane", me.R * me.px * 0.96)
+						pane.p:PivotTo(CFrame.new(at(me.off.X, me.off.Y)) * me.plane.Rotation)
+						drop(pane, me.plane.LookVector * 0.6 * me.u, Vector3.new(-3.4, 0.8, 0.5), 0.7)
 						if me.k == me.n then
-							fly(me.gem, 180)
-							me.gem = pic("gem", q(250, 122), { Position = me.gem.Position, ZIndex = 1, Visible = false, Parent = me.stage })
+							local gem = me.gem
+							if not gem then
+								gem = stone(me.tall * 0.16, 1)
+								gem.p:PivotTo(CFrame.new(me.look))
+							end
+							me.gem = nil
+							fly(gem, 160, 1)
 						end
 						ask({ path = me.path }, function(said)
 							if said ~= "good" then -- (it didn't count: once more round)
-								me.a, me.path, me.saved, me.asked = 0, {}, -9, false
-								me.gem.Visible = true
+								me.game.step(me)
 							end
 						end)
 					end
@@ -699,11 +949,11 @@ GAMES.cut = {
 		put(me.spot, tip)
 		me.spot.Visible = not me.cutting and not me.asked
 		me.spot.ImageTransparency = 0.15 + 0.3 * math.sin(t * 9)
-		-- the cutter's tip is where he cuts
-		local half = me.pen.Size.Y.Offset * 0.47
-		local lean = math.rad(me.pen.Rotation)
-		put(me.pen, tip + Vector2.new(math.sin(lean), -math.cos(lean)) * half)
-		me.pen.Visible = not me.asked
+		-- the cutter's tip is where he cuts, his hand is round it
+		local where = CFrame.new(at(tip.X, tip.Y)) * me.plane.Rotation * me.lean
+		me.pen.p:PivotTo(where)
+		me.pen.p.Transparency = if me.asked then 1 else 0
+		reach(1, if me.asked then nil else (where * CFrame.new(0, 1.45 * me.pen.k, 0)).Position, 40)
 		me.vol += (math.min(1, fast / 120) - me.vol) * (1 - math.exp(-dt * 14))
 		me.sound.Volume = me.vol * 0.55
 		me.sound.PlaybackSpeed = 0.85 + 0.35 * me.vol
@@ -727,8 +977,8 @@ GAMES.cut = {
 			s.img.ImageTransparency = math.min(1, s.t / 0.28)
 		end
 	end,
-	down = function(me, at)
-		me.point = at
+	down = function(me, where)
+		me.point = where
 	end,
 	up = function(me)
 		me.point, me.cutting = nil, false
@@ -750,17 +1000,81 @@ GAMES.cut = {
 }
 
 ---------------------------------------------------------------------
+-- where it stands: the sheet his finger moves on, and the camera
+---------------------------------------------------------------------
+-- tall = studs from the upper to the lower edge of the screen there, over = degrees the camera looks down
+local PLACE = {
+	atm = { tall = 6.4, over = 9 },
+	vault = { tall = 10, over = 0 },
+	cart = { tall = 6.6, over = 36 },
+	scoop = { tall = 2.6, over = 50 },
+	case = { tall = 1.61, over = 60 },
+	dome = { tall = 3.4, over = 26 },
+}
+local FOV = 50
+local ATM_SLOT = Vector3.new(0, 0.05, 1.45) -- (from the box's middle: right, up, out of its face)
+
+local function stand(me: any, l: any)
+	local part: BasePart? = l.part
+	local look: Vector3 = if part then part.Position else l.at
+	local cam = workspace.CurrentCamera
+	local body = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: any
+	local from = if body then body.Position else cam.CFrame.Position
+	local dir = l.dir or (from - look)
+	dir = Vector3.new(dir.X, 0, dir.Z)
+	dir = if dir.Magnitude > 0.05 then dir.Unit else -cam.CFrame.LookVector
+	local place, what = PLACE[l.what] or PLACE.atm, l.what
+	local tall, over = place.tall, math.rad(place.over)
+	local round = part and part.Size.Y > 3 and what ~= "cart"
+	if part and not l.dir and not round then -- a cart, a long case: straight before it, on his side, where he stands
+		local z = part.CFrame.LookVector
+		dir = if z:Dot(dir) < 0 then -z else z
+		if what ~= "cart" then
+			local x = part.CFrame.RightVector
+			look += x * math.clamp((from - look):Dot(x), -part.Size.X / 2 + 1.2, part.Size.X / 2 - 1.2)
+		end
+	end
+	local view = dir * math.cos(over) + Vector3.new(0, math.sin(over), 0) -- from the thing to the camera
+	local middle, normal = look, view
+	if what == "atm" then
+		local right = Vector3.yAxis:Cross(dir)
+		me.slot = look + right * ATM_SLOT.X + Vector3.new(0, ATM_SLOT.Y, 0) + dir * ATM_SLOT.Z
+		middle = me.slot + Vector3.new(0, (H.Slot.Y - 0.5) * -me.h * tall / q(900, 390), 0)
+		normal = dir
+	elseif what == "vault" then
+		local ring = part and part.Parent and part.Parent:FindFirstChild("Ring")
+		middle = if ring then (ring :: any):GetPivot().Position + dir * 0.33 * 2.7 else look + dir * 2.6
+		middle += Vector3.new(0, q(16, 8) * tall / q(900, 390), 0)
+	elseif what == "cart" then
+		me.base = CFrame.lookAt(look, look - dir) + Vector3.new(0, 1.6, 0)
+		if part then
+			me.base = part.CFrame * CFrame.new(0, 1.6, 0)
+		end
+		middle = me.base.Position + Vector3.new(0, 0.55, 0)
+	elseif what == "scoop" then
+		if round then
+			tall = 3.4
+		end
+		me.base = CFrame.lookAt(look, look - dir) - Vector3.new(0, if part and not round then part.Size.Y / 2 - 0.02 else 0.8, 0)
+		middle = me.base.Position + Vector3.new(0, tall * 0.06, 0)
+	elseif what == "case" then
+		middle = look + Vector3.new(0, (if part then part.Size.Y / 2 else 0.5) + 0.01, 0)
+		normal = Vector3.yAxis
+	elseif what == "dome" then
+		middle = look + view * ((if part then part.Size.Y / 2 else 2.8) + 0.02)
+	end
+	local up = if math.abs(normal.Y) > 0.99 then -dir else Vector3.yAxis
+	local right = up:Cross(normal).Unit
+	me.look, me.tall, me.px = look, tall, tall / q(900, 390)
+	me.plane = CFrame.fromMatrix(middle, right, normal:Cross(right), normal)
+	me.far = tall / 2 / math.tan(math.rad(FOV / 2))
+	me.u = me.far / 3.5
+	me.eye = CFrame.lookAt(middle + view * me.far, middle)
+end
+
+---------------------------------------------------------------------
 -- open and close
 ---------------------------------------------------------------------
--- how far away the camera stands, how high, and what it looks at (studs over the thing's middle)
-local EYE = {
-	atm = { 6.5, 1.6, 0.6 },
-	vault = { 17, 0.5, 0 },
-	cart = { 6.5, 5, 0.4 },
-	scoop = { 4.6, 3.6, 0 },
-	case = { 4.6, 3.6, 0 },
-	dome = { 6, 4.2, 0 },
-}
 local BIND = "HandGame"
 
 -- only the robbery is on the screen: the tiles, the map and the job's bar go, the stars and the bag's clock move to the left
@@ -785,7 +1099,7 @@ local function clearScreen(me: any)
 		local s = top and top:FindFirstChildOfClass("UIScale")
 		if top and s then
 			local tile = top:FindFirstChild("Loot")
-			table.insert(me.moved, { o = top, s = s, scale = s.Scale, pos = top.Position, anchor = top.AnchorPoint })
+			table.insert(me.shifted, { o = top, s = s, scale = s.Scale, pos = top.Position, anchor = top.AnchorPoint })
 			s.Scale *= if touch then 0.72 else 0.78
 			top.AnchorPoint = Vector2.zero
 			top.Position = UDim2.fromOffset(12 - (30 + (if tile then tile.Position.X.Offset else 0)) * s.Scale, 0)
@@ -793,7 +1107,7 @@ local function clearScreen(me: any)
 	end
 end
 local function putBack(me: any)
-	for _, m in me.moved do
+	for _, m in me.shifted do
 		m.s.Scale, m.o.Position, m.o.AnchorPoint = m.scale, m.pos, m.anchor
 	end
 	-- (a menu that opened over it wants them hidden still)
@@ -849,13 +1163,18 @@ local function close()
 	if me.sound then
 		me.sound:Destroy()
 	end
+	for _, back in me.undo do
+		back()
+	end
 	me.root:Destroy()
+	me.things:Destroy()
 	bodyOff(false)
 	putBack(me)
 	-- (somebody else has the camera by now, the cell's film for one: leave it)
 	local cam = workspace.CurrentCamera
-	if cam.CameraType == Enum.CameraType.Scriptable and me.cam and (cam.CFrame.Position - me.cam.Position).Magnitude < 0.5 then
+	if cam.CameraType == Enum.CameraType.Scriptable and me.cam and (cam.CFrame.Position - me.cam.Position).Magnitude < 0.6 then
 		cam.CFrame = me.from
+		cam.FieldOfView = me.fov
 		cam.CameraType = Enum.CameraType.Custom
 	end
 end
@@ -871,7 +1190,7 @@ function HandGames.stop(done: boolean?)
 		return
 	end
 	me.over = true
-	task.delay(0.45, function()
+	task.delay(0.65, function()
 		if g == me then
 			close()
 		end
@@ -904,11 +1223,13 @@ local function frame(dt: number)
 	local k = 1 - (1 - math.min(1, me.age / 0.35)) ^ 3
 	me.shake = math.max(0, me.shake - dt * 3.2)
 	local s = me.shake * me.shake
-	if cam.CameraType == Enum.CameraType.Scriptable then
-		me.cam = me.from:Lerp(me.eye, k)
-		cam.CFrame = me.cam * CFrame.Angles(math.rad((math.random() - 0.5) * 3 * s), math.rad((math.random() - 0.5) * 3 * s), 0)
+	if cam.CameraType == Enum.CameraType.Custom then -- (getting out of a car, a respawn: they give it back a moment late)
+		cam.CameraType = Enum.CameraType.Scriptable
 	end
-	me.stage.Position = UDim2.fromOffset((math.random() - 0.5) * q(50, 26) * s, (math.random() - 0.5) * q(50, 26) * s)
+	me.cam = me.from:Lerp(me.eye, k)
+	cam.CFrame = me.cam * CFrame.Angles(math.rad((math.random() - 0.5) * 3 * s), math.rad((math.random() - 0.5) * 3 * s), 0)
+	cam.FieldOfView = me.fov + (FOV - me.fov) * k
+	me.light.Parent.CFrame = me.cam * CFrame.new(0, me.far * 0.25, 0)
 	if os.clock() > me.quiet then
 		me.title.Visible = false
 	end
@@ -918,6 +1239,7 @@ local function frame(dt: number)
 	if g ~= me then
 		return
 	end
+	moveThings(dt)
 	-- walking away (he stood still first), a window over it
 	local c = player.Character
 	local h = c and c:FindFirstChildOfClass("Humanoid")
@@ -939,29 +1261,33 @@ local function begin(l: any, call: RemoteFunction)
 	local cam = workspace.CurrentCamera
 	local w, h = q(1040, 474), q(820, 372)
 	local root = new("Frame", { Name = "HandGame", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = -5, Parent = UI.screen() })
-	local dim = new("TextButton", { Name = "Dim", Text = "", AutoButtonColor = false, Modal = true, BackgroundColor3 = Pack.INK, BackgroundTransparency = 0.5, BorderSizePixel = 0, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), Parent = root })
-	local wash = new("Frame", { Name = "Wash", BackgroundTransparency = 1, BorderSizePixel = 0, Position = dim.Position, Size = dim.Size, ZIndex = 2, Parent = root })
-	local field = Pack.scaled({ Name = "Field", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(150, 8), 0.5, 0), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = root }) -- (the stars and the clock stand left of it)
-	local stage = new("Frame", { Name = "Stage", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = field })
+	-- (nothing lies over the picture: this only catches the finger)
+	local dim = new("TextButton", { Name = "Dim", Text = "", AutoButtonColor = false, Modal = true, BackgroundTransparency = 1, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), Parent = root })
+	local field = Pack.scaled({ Name = "Field", AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), ZIndex = 3, Parent = root })
 	local title = Pack.text("", q(46, 21), q(8, 4.5), { Name = "Title", Size = UDim2.new(1, 0, 0, q(60, 32)), ZIndex = 20, Parent = field })
-	local x = new("ImageButton", { Name = "Leave", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, q(60, 30)), Size = UDim2.fromOffset(q(72, 46), q(72, 46)), ZIndex = 21, Parent = field })
+	local corner = Pack.scaled({ Name = "Corner", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(40, 10), 0, q(90, 40)), Size = UDim2.fromOffset(q(72, 46), q(72, 46)), ZIndex = 3, Parent = root })
+	local x = new("ImageButton", { Name = "Leave", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 21, Parent = corner })
 	Pack.piece("x", nil, { AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(q(46, 30), q(46, 30)), ZIndex = 22, Parent = x })
-	local look = l.look or l.at
-	local dir = l.dir
-	local body = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if not dir then
-		local d = (if body then body.Position else cam.CFrame.Position) - look
-		dir = Vector3.new(d.X, 0, d.Z)
-	end
-	dir = if dir.Magnitude > 0.05 then dir.Unit else -cam.CFrame.LookVector
-	local e = EYE[l.what] or EYE.atm
-	local eye = look + dir * e[1] + Vector3.new(0, e[2], 0)
+	local things = Instance.new("Folder")
+	things.Name = "HandGame"
+	things.Parent = cam
 	g = {
-		call = call, game = GAMES[l.game], n = l.n, k = l.k, p = l.p, t0 = l.t0,
-		root = root, dim = dim, wash = wash, field = field, stage = stage, title = title, w = w, h = h,
-		shake = 0, age = 0, quiet = 0, walk = 0, conns = {}, moved = {},
-		from = cam.CFrame, cam = cam.CFrame, eye = CFrame.lookAt(eye, look + Vector3.new(0, e[3], 0)),
+		call = call, game = GAMES[l.game], n = l.n, k = l.k, p = l.p, t0 = l.t0, part = l.part,
+		root = root, dim = dim, field = field, title = title, w = w, h = h, things = things,
+		shake = 0, age = 0, quiet = 0, walk = 0, conns = {}, shifted = {}, undo = {}, air = {}, loose = {},
+		from = cam.CFrame, cam = cam.CFrame, fov = cam.FieldOfView, flare = 0, flareColor = Pack.WHITE,
 	}
+	stand(g, l)
+	local lamp = Instance.new("Part")
+	lamp.Name = "Lamp"
+	lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch, lamp.CastShadow, lamp.Transparency = true, false, false, false, false, 1
+	lamp.Size = Vector3.one * 0.05
+	g.bright = 0.9
+	g.light = new("PointLight", { Range = math.clamp(g.far * 2.4, 6, 40), Brightness = g.bright, Shadows = false, Parent = lamp })
+	local spot = new("Attachment", { Parent = lamp })
+	g.puff = new("ParticleEmitter", { Enabled = false, Texture = Pack.IDS.soft, Lifetime = NumberRange.new(0.35, 0.7), Rate = 0, SpreadAngle = Vector2.new(180, 180), Drag = 5, LightInfluence = 0.4, Transparency = NumberSequence.new(0.15, 1), Parent = spot })
+	lamp.Parent = things
+	putArms()
 	RobCards.hands = true
 	ProximityPromptService.Enabled = false -- (E is his hand now, not the next cart)
 	clearScreen(g)
@@ -971,9 +1297,12 @@ local function begin(l: any, call: RemoteFunction)
 	end
 	x.Activated:Connect(leave)
 	local me = g
-	local function there(p: Vector2): Vector2 -- px of the screen -> drawing px from the middle of the field
-		local size = field.AbsoluteSize
-		return (p - field.AbsolutePosition - size / 2) * (w / size.X)
+	local function there(p: Vector2): Vector2 -- a finger on the screen -> where it touches the sheet, px from the middle of the field
+		local s = Pack.seen(dim, p)
+		local ray = workspace.CurrentCamera:ViewportPointToRay(s.X, s.Y)
+		local a, d = me.plane:PointToObjectSpace(ray.Origin), me.plane:VectorToObjectSpace(ray.Direction)
+		local t = -a.Z / math.min(d.Z, -0.05)
+		return Vector2.new(a.X + d.X * t, -(a.Y + d.Y * t)) / me.px
 	end
 	-- (a finger that slides on belongs to the first two games not at all: they count touches)
 	if me.game.up then

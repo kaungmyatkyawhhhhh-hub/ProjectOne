@@ -702,12 +702,13 @@ end
 -- the cash carts behind it and the alarm (bell + red beacons). `at` is the bank's frame (-z = front),
 -- vz the vault wall's z, zBack the vault room's back wall.
 local HandKit = game:GetService("ReplicatedStorage"):FindFirstChild("HandKit") -- (tools/guns/hand_kit)
-local function piece(name: string, parent: Instance, cf: CFrame, k: number?)
+local function piece(name: string, parent: Instance, cf: CFrame, k: number?): any
 	local p = (HandKit :: any)[name]:Clone()
 	p.PivotOffset = CFrame.new(p.PivotOffset.Position * (k or 1)) * p.PivotOffset.Rotation
 	p.Size *= k or 1
 	p:PivotTo(cf)
 	p.Parent = parent
+	return p
 end
 function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) -> CFrame, o: { [string]: any })
 	local mk, deco = kit.mk, kit.deco
@@ -725,7 +726,7 @@ function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) ->
 		local front = at(0, FLOOR + 10.2, vz - 1.72) * CFrame.Angles(0, math.pi, 0)
 		piece("Ring", door, front, 2.7)
 		piece("Wheel", door, front, 2.7)
-		piece("Lamp", door, front * CFrame.new(0, 3.62, 0.8), 3)
+		piece("Lamp", door, front * CFrame.new(0, 3.62, 0.8), 3).Color = Color3.fromRGB(96, 70, 44)
 	else
 		deco(door, Vector3.new(0.6, 6, 6), face * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
 		for k = 0, 2 do
