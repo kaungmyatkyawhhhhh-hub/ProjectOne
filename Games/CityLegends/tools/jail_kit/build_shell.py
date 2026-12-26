@@ -46,7 +46,7 @@ def main_block():
     x0, x1, z0, z1, H = -48., 24., 56., 100., 27.4
     door = (-17., .4, -7., 10.)
     F = [door] + [window(0, z0, -1, c, 5.2, 11, 5.8, inner=True) for c in (-36., 12.)] + [window(0, z0, -1, c, 15.8, 11, 5.8) for c in (-36., -12., 12.)]
-    face('Render', 'ext', 0, z0, -1, x0, x1, 0, H, F, BANDS)
+    face('Render', 'ext', 0, z0, -1, x0, x1, 0, H, F, BANDS, posts=[(x, x + 1.4) for x in (x0, -24.7, -.7, x1 - 1.4)])
     reveal('Render', 0, z0, z0 + 1.2, door, mul(CREAM, .93), sill=False)
     E = [window(2, x1, 1, c, 15.8, 9, 5.8) for c in (68., 88.)]
     face('Render', 'ext', 2, x1, 1, z0, z1, 0, H, E, BANDS)
@@ -176,15 +176,15 @@ def yard():
     C = ME('Concrete', 'post')
     runs = [(0, 62., 1.2, 24., GATE[0] - 1, -1), (0, 62., 1.2, GATE[1] + 1, 99.2, -1), (2, 98., 1.2, 63.2, 152., 1), (0, 152., 1.2, -18., 99.2, 1)]
     for ax, at, t, a, b, out in runs:
-        face('Concrete', 'raw', ax, at + (t if out > 0 else 0), out, a, b, 0, H, (), g, step=10); i0 = a; i1 = b
+        n = max(1, round((b - a) / 11.)); st = [min(max(a + (b - a) * i / n, a + 1.), b - 1.) for i in range(n + 1)]; pp = [(s - .7, s + .7) for s in st]
+        face('Concrete', 'raw', ax, at + (t if out > 0 else 0), out, a, b, 0, H, (), g, step=10, posts=pp); i0 = a; i1 = b
         if ax == 2: i1 = 152.
         if ax == 0 and b > 99: i1 = 98.
         if ax == 2: i1 = 152.
-        face('Concrete', 'raw', ax, at + (0 if out > 0 else t), -out, i0, i1, 0, H, (), g, step=10)
-        n = max(1, round((b - a) / 11.)); k = ME('Concrete', 'coping')
+        face('Concrete', 'raw', ax, at + (0 if out > 0 else t), -out, i0, i1, 0, H, (), g, step=10, posts=[p for p in pp if p[1] < i1])
+        k = ME('Concrete', 'coping')
         lo, hi = ([a, H, at - .2], [b + (.2 if b > 99 else 0), H + .4, at + t + .2]) if ax == 0 else ([at - .2, H, a + .2], [at + t + .2, H + .4, 151.8]); k.box(lo, hi, CONCL, cuts=spread(a, b, 10)[1:-1], axis=ax)
-        for i in range(n + 1):
-            s = a + (b - a) * i / n; s = min(max(s, a + 1.), b - 1.)
+        for s in st:
             lo, hi = ([s - .7, 0, at - .3], [s + .7, H, at + t + .3]) if ax == 0 else ([at - .3, 0, s - .7], [at + t + .3, H, s + .7]); C.box(lo, hi, CONCL, '-y+y', [1.2, 13], 1)
         wallbox('Yard', ax, at, t, a, b, 0, H + .3)
         # nobody climbs over: a tall clear wall on top of it, where the wire is

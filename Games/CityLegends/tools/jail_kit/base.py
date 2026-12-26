@@ -43,12 +43,22 @@ def spread(a, b, d=8., ends=(.7, 2.4)):
     return sorted(set([a] + [a + x for x in e] + mid + [b - x for x in e] + [b]))
 
 
-def face(name, tag, ax, at, side, a, b, y0, y1, holes=(), bands=((999, CREAM),), step=8., lines=(), pts=()):
+def posts_grid(a, b, posts, step):
+    out = {a, b}; c = a
+    for p, q in sorted(posts) + [(b, b)]:
+        if p - c > 1.: out |= set(spread(c + .08 if c > a else c, p - .08 if p < b else p, step, (1.6,)))
+        c = max(c, q)
+    return sorted(out)
+
+
+def face(name, tag, ax, at, side, a, b, y0, y1, holes=(), bands=((999, CREAM),), step=8., lines=(), pts=(), posts=()):
     """One side of a wall. ax 0: runs along X at z=at; ax 2: along Z at x=at. side -1/+1 = where it looks. holes (a0, y0, a1, y1)."""
     m = ME(name)
     if ax == 0: o, u, f = ((b, y0, at), (-1, 0, 0), lambda s: b - s) if side < 0 else ((a, y0, at), (1, 0, 0), lambda s: s - a)
     else: o, u, f = ((at, y0, a), (0, 0, 1), lambda s: s - a) if side < 0 else ((at, y0, b), (0, 0, -1), lambda s: b - s)
     w, h = b - a, y1 - y0; L = []; Q = []
+    # posts (from, to) stand in front of the wall: no shading point under one, or its dark runs over the whole panel
+    gx = sorted(f(x) for x in posts_grid(a, b, posts, step)) if posts else spread(0, w, step)
     hs = [(min(f(p), f(r)), max(q - y0, 0), max(f(p), f(r)), min(s - y0, h)) for p, q, r, s in holes if s > y0 and q < y1]
     inh = lambda x, y, g=0: any(p - g < x < r + g and q - g < y < s + g for p, q, r, s in hs)
     for p, q, r, s in hs: L.append([(p, q), (r, q), (r, s), (p, s), (p, q)])
@@ -57,15 +67,15 @@ def face(name, tag, ax, at, side, a, b, y0, y1, holes=(), bands=((999, CREAM),),
     for y in lines: L.append([(0, y - y0), (w, y - y0)])
     ys = spread(0, h, 7., (.6, 2.2))
     for y in ys:
-        for x in spread(0, w, step):
+        for x in gx:
             if not inh(x, y, .55): Q.append((x, y))
     for y in [b for b, _ in bands] + list(lines):                         # points on the painted lines too, or a corner's shadow runs along them
-        if y0 < y < y1: Q += [(x, y - y0) for x in spread(0, w, step)[1:-1] if not inh(x, y - y0, .3)]
+        if y0 < y < y1: Q += [(x, y - y0) for x in gx[1:-1] if not inh(x, y - y0, .3)]
     for p, q, r, s in hs:
         for g in (.45, 1.3, 2.8):
             nx = max(2, round((r - p) / 3)); ny = max(2, round((s - q) / 2.5))
             ring = [(p - g + (r - p + 2 * g) * i / nx, y) for i in range(nx + 1) for y in (q - g, s + g)] + [(x, q - g + (s - q + 2 * g) * i / ny) for i in range(1, ny) for x in (p - g, r + g)]
-            Q += [(x, y) for x, y in ring if .2 < x < w - .2 and .2 < y < h - .2 and not inh(x, y, min(g, .45) - .02)]
+            Q += [(x, y) for x, y in ring if not any(min(f(p_), f(q_)) - .1 < x < max(f(p_), f(q_)) + .1 for p_, q_ in posts) and .2 < x < w - .2 and .2 < y < h - .2 and not inh(x, y, min(g, .45) - .02)]
     Q += [(f(x), y - y0) for x, y in pts]
     def col(x, y):
         if inh(x, y): return None

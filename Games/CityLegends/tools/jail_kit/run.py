@@ -34,7 +34,7 @@ for w in what:
         for m in parts:                                                   # laid out side by side
             o = V(build_bits.OFF[m.name]); m.T = [([p + o for p in t[0]],) + t[1:] for t in m.T]
     dull = [m for m in parts if m.name not in GLOW and m.name not in ('Wire', 'Lines', 'InLines', 'InGlass')]
-    bake(dull, block, 5. if w != 'bits' else 2.5, rays=40 if w != 'bits' else 48, post=grime, weak=dict(ext=.6, raw=.75, body=.7)); print('BAKED', w, round(time.time() - T0, 1))
+    bake(dull, block, 5. if w != 'bits' else 2.5, rays=40 if w != 'bits' else 48, post=grime, weak=dict(ext=.4, raw=.7, body=.7)); print('BAKED', w, round(time.time() - T0, 1))
     G = {'shell': 'Station', 'inside': 'StationInside', 'bits': 'StationBits'}[w]; info = write_glb(os.path.join(D, G + '.glb'), parts, glow=GLOW); tot = 0
     for m in parts: i = info[m.name]; tot += i['tris']; print('PART %-12s %5d tris %5d verts  size %s' % (m.name, i['tris'], i['verts'], i['size']))
     print('TOTAL', G, tot); json.dump(info, open(os.path.join(D, G + '.info.json'), 'w'), indent=0)

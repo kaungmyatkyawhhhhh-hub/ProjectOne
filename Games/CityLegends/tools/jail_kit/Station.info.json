@@ -38,8 +38,8 @@
 34.65,
 195.6
 ],
-"tris": 6235,
-"verts": 6595
+"tris": 8475,
+"verts": 8387
 },
 "Render": {
 "centre": [
@@ -52,8 +52,8 @@
 32.0,
 149.3
 ],
-"tris": 3165,
-"verts": 2786
+"tris": 3229,
+"verts": 2826
 },
 "InWalls": {
 "centre": [
