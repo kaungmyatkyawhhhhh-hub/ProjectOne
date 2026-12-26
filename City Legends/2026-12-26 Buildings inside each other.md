@@ -13,7 +13,7 @@ An ordinary building is a few plain boxes over its real outline (`shells.collisi
 
 | | Before | After |
 |---|---|---|
-| Pairs of buildings more than 40 sq studs into each other | 1,516 | 0 of the 17 left were bigger than a corner; those 17 were trimmed too |
+| Pairs of buildings more than 40 sq studs into each other | 1,516 | 0 (17 small corners were left after the swap, those are trimmed too) |
 | ... of them the smaller one more than 30% covered | 457 | 0 |
 | Boxes on the map | 131,587 | 134,028 (+1.9%) |
 

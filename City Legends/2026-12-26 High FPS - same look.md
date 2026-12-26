@@ -11,8 +11,10 @@ It's not the average, it's the **hitches while driving**. Measured in Studio on 
 |---|---|---|---|---|---|---|
 | Phone mode, before | 19.2 ms | 17.7 | 30.5 | 41.1 | 75 | 8 |
 | Normal, before | 23.7 ms | 22.7 | 37.1 | 45.7 | 70 | 9 |
-| Phone mode, after | AFTER_PHONE |
-| Normal, after | AFTER_NORMAL |
+| Phone mode, after | 17.8 ms | 16.7 | 27.4 | 39.9 | 191 (first second) | 8 |
+| Normal, after (second drive in one Play, so a little too good) | 20.7 ms | 20.4 | 31.0 | 39.3 | 63 | 3 |
+
+**Read it honestly:** the average is better, the short freezes are not. They are pieces of the map arriving while you drive (`Yangon1to1`, 80 to 170 at once), not the parked cars. Next cause found: the 54 fan palms by the lake at the start have a trunk of 48 pieces each, 2,700 pieces with a `SurfaceAppearance` each.
 
 In many of the slow frames 126 to 273 of our own things appeared at once: parked cars and people, put out in one go every time you drove into a new piece of street.
 
@@ -24,6 +26,7 @@ In many of the slow frames 126 to 273 of our own things appeared at once: parked
 | People behind you, or far away on a phone, move their legs less often | same file |
 | Traffic cars that did not move are not moved again; cars behind you 30 times a second | `client/Traffic.lua` |
 | The way a VIP ride is planned is worked out in small slices, not in one long frame | `shared/ChauffeurRoute.lua` |
+| Flat pieces are no longer asked "are you a roof?" in phone mode (no shadows there); it was up to 90 rays in one frame. Normal mode: 8 a frame, was 30 | `client/ShadowTrim.lua` |
 | Window frames only on buildings within 450 studs (further away nobody can see them) | `client/YangonKitStream.client.lua`, `shared/YangonKitData.lua` |
 
 ## Tried and dropped (measured, not worth it)
