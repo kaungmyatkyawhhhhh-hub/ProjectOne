@@ -2,8 +2,8 @@
 --[[
 	FirstDrive (shared; owner, 25 Dec 2026: "Redesign the tutorial to be interactive and fun instead of relying on boring
 	instructions. Teach players through actual gameplay"; vault "City Legends/2026-12-25 First minute - playable tutorial.md")
-	Where a new player's first drive runs: the middle lane of Kabar Aye Pagoda Road going south, no light and no junction
-	for over 1,200 studs, one lane free on each side, and a drop point 11 studs from the outer lane.
+	Where a new player's first drive runs: the middle lane of Kabar Aye Pagoda Road going north, no light and no junction
+	for over 1,200 studs, one lane free on each side, and a drop point 9 studs from the outer lane, where client/FirstCustomer waves.
 	Used by client/Guide (what happens), server/Main (the start spot, a lower speed limit for close passes) and
 	server/Activities (the parcel that is already in the car). Player attribute "Guide" 1..3 = the first drive isn't over.
 ]]
@@ -15,7 +15,7 @@ FirstDrive.DROP = "Golden Valley Villa"
 FirstDrive.CUT_MPH = 15 -- a close pass counts from here in the first drive (the game's own limit is 55)
 FirstDrive.CUT_PAY = 5 -- and pays this many times as much
 FirstDrive.CUTS = 12 -- only this many passes get the lower limit and the extra pay
-FirstDrive.DIST = 908 -- the parcel pays for this many studs at most
+FirstDrive.DIST = 908 -- (the drop is 832 from the start) the parcel pays for this many studs at most
 FirstDrive.NEXT = "Kabar Aye Tea Shop" -- (26 Dec) the parcel after it: 1,400 studs straight on, a normal delivery
 FirstDrive.NEXT_DIST = 1450
 

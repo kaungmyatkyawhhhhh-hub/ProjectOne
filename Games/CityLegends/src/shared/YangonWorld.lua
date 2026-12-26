@@ -64,7 +64,7 @@ return {
 		{ name = "Kamayut Flats", pos = Vector3.new(35799.4, 34.61, 27939.0) },
 		{ name = "University Bookshop", pos = Vector3.new(34674.2, 59.63, 28954.8) },
 		{ name = "Pyay Road Bakery", pos = Vector3.new(34015.9, 63.78, 28806.5) },
-		{ name = "Golden Valley Villa", pos = Vector3.new(34827.1, 49.96, 25988.7) },
+		{ name = "Golden Valley Villa", pos = Vector3.new(34816, 50.8, 26075) },
 		{ name = "Parami Noodle House", pos = Vector3.new(35324.6, 55.13, 29101.6) },
 		{ name = "Yankin Office", pos = Vector3.new(33471.5, 66.23, 28407.4) },
 		{ name = "Mayangone Pharmacy", pos = Vector3.new(34798.3, 73.18, 29556.1) },

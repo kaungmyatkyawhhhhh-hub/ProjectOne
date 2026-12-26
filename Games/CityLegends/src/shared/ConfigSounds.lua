@@ -37,6 +37,7 @@ return function(Config)
 		StreetRoar = "rbxassetid://118487038419336",
 		Rain = "rbxassetid://9112855439", -- rain on a street (Pro Sound Effects); its volume: client/Weather
 		HornCar = "rbxassetid://123306159679736",
+		CustomerWhistle = "rbxassetid://9120687117", -- (27 Dec, Pro Sound Effects: a person whistles two notes) client/FirstCustomer
 		HornBus = "rbxassetid://134615287932247",
 		Step = { "rbxassetid://96298460174140", "rbxassetid://78290550392105", "rbxassetid://124790381652670", "rbxassetid://73974542726865" },
 		ThudSoft = "rbxassetid://95173200422307",

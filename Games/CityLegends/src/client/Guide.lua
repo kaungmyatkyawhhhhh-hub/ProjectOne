@@ -34,6 +34,7 @@ local Activities = require(script.Parent:WaitForChild("Activities")) :: any
 local MainMenu = require(script.Parent:WaitForChild("MainMenu")) :: any
 local GoalsClient = require(script.Parent:WaitForChild("GoalsClient")) :: any
 local RewardFx = require(script.Parent:WaitForChild("RewardFx")) :: any
+local FirstCustomer = require(script.Parent:WaitForChild("FirstCustomer")) :: any
 
 local player = Players.LocalPlayer
 local Guide = {}
@@ -47,11 +48,11 @@ local GOAL_SECONDS = 7
 
 -- the show, from where the car starts: studs ahead, side (-1 left, 1 right, 0 your own lane), how close it comes
 local SHOW = {
-	{ kind = "one", at = 135, side = 1, close = 1.8 },
-	{ kind = "one", at = 275, side = -1, close = 1.5 },
-	{ kind = "pair", at = 415, side = -1, close = 1.1 },
-	{ kind = "pair", at = 415, side = 1, close = 1.1 },
-	{ kind = "slow", at = 610, side = 0, close = 1.6 },
+	{ kind = "one", at = 115, side = 1, close = 1.8 },
+	{ kind = "one", at = 240, side = -1, close = 1.5 },
+	{ kind = "pair", at = 365, side = -1, close = 1.1 },
+	{ kind = "pair", at = 365, side = 1, close = 1.1 },
+	{ kind = "slow", at = 525, side = 0, close = 1.6 },
 }
 
 local call: RemoteFunction? = nil
@@ -424,7 +425,9 @@ local function finish(delivered: boolean?)
 	Driving.guide, Driving.cutMph, Driving.onPaid = nil, nil, nil
 	if not delivered then
 		Activities.cancelFirst()
+		FirstCustomer.stop()
 	else
+		FirstCustomer.happy()
 		-- (the pay lands on a car that stands still, also with a thumb still on GAS)
 		local function hold(_s: any, _dt: number, _t: number, _b: number, steer: number): (number, number, number, boolean)
 			return 0, 0, steer, true
@@ -485,6 +488,10 @@ local function begin(root: BasePart)
 		end
 	end
 	Driving.guide, Driving.cutMph = hands, FirstDrive.CUT_MPH
+	if dropAt then
+		local _, dir = FirstDrive.at(dropD)
+		FirstCustomer.start(dropAt, dir) -- (somebody waves there: where to stop, without a word)
+	end
 	-- the big one: its own card, everything at once
 	Driving.onPaid = function(info: any): boolean
 		local pair = run and run.pair

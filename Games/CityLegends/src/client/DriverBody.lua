@@ -85,7 +85,18 @@ function DriverBody.seat(rig: Model, model: Model): Body?
 	-- (a low roof pushes the driver down in the seat; the root is at half the car's height)
 	local at = eye + HEAD
 	local roof = ((model:GetAttribute("Height") :: number?) or 99) / 2
-	local headCF = CFrame.new(at.X, math.min(at.Y, roof - HAIR), at.Z)
+	-- (27 Dec) big hair came out through a low roof: the real top of this player's hair counts, 0.5 lower in the seat at most
+	local clear = HAIR
+	for _, acc in rig:GetChildren() do
+		local handle = if acc:IsA("Accessory") then acc:FindFirstChild("Handle") :: BasePart? else nil
+		local weld = if handle then handle:FindFirstChildWhichIsA("Weld") else nil
+		if handle and weld and weld.Part1 == head then
+			local off, size = weld.C1 * weld.C0:Inverse(), handle.Size
+			local half = (math.abs(off.RightVector.Y) * size.X + math.abs(off.UpVector.Y) * size.Y + math.abs(off.LookVector.Y) * size.Z) / 2
+			clear = math.max(clear, off.Position.Y + half + 0.08)
+		end
+	end
+	local headCF = CFrame.new(at.X, math.min(at.Y, roof - math.min(clear, HAIR + 0.5)), at.Z)
 	local neck = headCF.Position - Vector3.new(0, 0.5 * SCALE, 0)
 	local torsoCF = CFrame.new(neck) * CFrame.Angles(RECLINE, 0, 0) * CFrame.new(0, -SCALE, 0)
 	local hip = (torsoCF * CFrame.new(0, -SCALE, 0)).Position + Vector3.new(0, 0.42 * SCALE, 0)
