@@ -13,7 +13,10 @@ Job 1 of [[2026-12-26 Next five jobs]]. You click, post and publish. Claude read
 **Search is not enough:** a stranger who isn't logged in and types "myanmar city" does not find us in the first 40 games. Every post needs the link.
 
 ## Your clicks, in this order
-1. **Publish** the version that [[2026-12-24 Release check]] calls "Ready to publish" (evening of 26 Dec: **2927**). It has the juice bars. **Live now is 2954** (Roblox marks it published on 26 Dec, 16:07 UTC), and that note lists 2954 under "Don't publish". Take the good one from the version history, not with the Publish button in Studio: Studio holds an unfinished version. If the window asks about age-restricted content: **No**.
+1. **Publish a checked version.** Live now is **2954** (the owner published it on 26 Dec). It is unfinished: cars can fall through road edges, and the car jobs are still in it. Saved progress is safe. No posts and no rating before this step is done. Two ways:
+   - **Wait for the guns version (Claude's pick):** when [[2026-12-24 Release check]] calls it "Ready to publish" and you have tried it, press Publish in Studio. Nobody is playing now, so waiting costs nothing.
+   - **Back to 2927 now:** only if friends must play today. Roblox's "Restore" in the version history does **not** put a version live. It makes a new save, which then has to be opened in Studio and published. That lands on top of the guns work, so tell the guns session first.
+   - If the window asks about age-restricted content: **No**.
 2. **New page words.** create.roblox.com > Creations > Myanmar City > Publish settings > Game details. Paste the name and text from below > Save Changes. This comes before 3: "meet up with friends" in today's text can make Roblox call the game a "social hangout", and those stay 16+.
 3. **New rating.** Publish settings > Content ratings > Get a new rating. Fill in **all** pages: only the first question gives a plain "16+" and nothing more. Answers below. Stop at the last page (Preview) and send Claude a picture before you press Send.
 4. **Who sees it.** Publish settings > Manage Audience > Manage access > Public, with "Friends" off. Write down the number of "highly engaged players". Then Audience > Advanced Settings: "Exclude from recommendations" must be **off**.
