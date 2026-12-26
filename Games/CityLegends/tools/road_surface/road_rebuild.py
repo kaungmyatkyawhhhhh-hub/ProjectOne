@@ -172,6 +172,9 @@ def tidy(U, sight):
             q = valid(grow(grow(grow(p, -3.0), 6.0), -3.0)).intersection(both)
             A.append(q if q.area > 0.75 * p.area else p)
         A = valid(shapely.union_all(A))
+        back = [g for g in polys(valid(U[a].difference(A))) if g.buffer(0.1).intersection(U[b]).area < 0.025 * g.length]
+        if back:                                 # a tooth with none of the other kind next to it stays what it was
+            A = valid(shapely.union_all([A] + back))
         U[b] = close(shapely.difference(both, A))
         U[a] = close(A.intersection(both))
         for k in (a, b):
@@ -197,6 +200,7 @@ def rebuild(cell):
     junk = (np.ptp(T[:, :, 1], axis=1) > 0.6) & (np.abs(v[:, 1]) / np.maximum(e, 1e-9) < 0.5)
     junk |= (np.ptp(T[:, :, 1], axis=1) > 1.0) & (np.hypot(v[:, 0], v[:, 2]) > 1.1 * np.abs(v[:, 1]))      # a thread of a triangle that hangs down into the ground or to a road below
     st['junk'] = int(junk.sum())
+    JT, JK = T[junk], K[junk]
     T, K = T[~junk], K[~junk]
     G = shapely.polygons(T[:, :, [0, 2]])
     oi = near(A['ob'], big)
@@ -325,10 +329,10 @@ def rebuild(cell):
         r = valid(sheets[b].area.difference(cut)) if not cut.is_empty else sheets[b].area
         if not r.is_empty:
             sheets[b].area = r
-    lines += [shapely.boundary(S.area.intersection(inner)) for S in sheets]
+    lines += [shapely.boundary(valid(S.area.intersection(inner))) for S in sheets]
     # one net of lines, on a 0.01 grid
     lines.append(shapely.boundary(inner))
-    flat = [g for l in lines if not l.is_empty for g in shapely.get_parts(l) if g.length > 0]
+    flat = [g for l in lines if l is not None and not l.is_empty for g in shapely.get_parts(l) if g.length > 0]
     net = shapely.union_all(flat, grid_size=0.01)
     net = shapely.line_merge(net)
     areas = [S.area for S in sheets]
@@ -447,6 +451,21 @@ def rebuild(cell):
             if s2 == s:
                 i, j = shapely.STRtree(shapely.polygons(t[:, :, [0, 2]])).query(shapely.points(v), predicate='intersects')
                 err.append(np.abs(lift(t[j], v[i]) - y[i]))
+    if len(JT):      # threads that together make a bank between two roads (nothing else covers it) stay
+        q = JT[:, :, [0, 2]].mean(1)
+        m = shapely.contains_xy(inner, q[:, 0], q[:, 1])
+        for a in areas:
+            m &= ~shapely.contains_xy(a, q[:, 0], q[:, 1])
+        if m.any():
+            g = shapely.polygons(JT[m][:, :, [0, 2]])
+            bank = close(shapely.union_all(g), 0.05).buffer(-0.2)
+            if not bank.is_empty:
+                bank = bank.buffer(0.3)
+                shapely.prepare(bank)
+                k = shapely.intersects(bank, g)
+                st['banks'] = int(k.sum())
+                for a in np.unique(JK[m][k]):
+                    out[KINDS[a]].append(JT[m][k][JK[m][k] == a])
     out = {k: np.concatenate(v) for k, v in out.items()}
     if out:   # the paint must still lie on it: every corner and middle of the lines, 0.03 to 0.13 over the road
         N = np.concatenate(list(out.values()))
@@ -526,7 +545,7 @@ def main(work, only=None, procs=8):
     json.dump(S, open(os.path.join(work, 'rebuild%s.json' % ('_test' if only else '')), 'w'))
     f = lambda k: sum(s.get(k, 0) for s in S)
     print('cells', len(S), 'triangles', f('tri_in'), '->', f('tri_out'), '| slits', f('slits'), 'area', round(f('slit_area')), '| holes filled', sum(len(s['holes']) for s in S),
-          '| scraps', sum(len(s['scraps']) for s in S), '| level conflicts left', f('conflicts'), '| hanging threads out', f('junk'), '| steep dropped', f('steep'), '| off by more than 0.04:', f('err_over'), 'of', f('samples'), '| paint', f('paint'), 'too low', f('paint_low'), 'too high', f('paint_high'), '|', round(time.time() - t0), 's')
+          '| scraps', sum(len(s['scraps']) for s in S), '| level conflicts left', f('conflicts'), '| hanging threads out', f('junk'), 'of them kept as banks', f('banks'), '| steep dropped', f('steep'), '| off by more than 0.04:', f('err_over'), 'of', f('samples'), '| paint', f('paint'), 'too low', f('paint_low'), 'too high', f('paint_high'), '|', round(time.time() - t0), 's')
     print('slowest', sorted(((s.get('s', 0), s['cell'], s.get('rounds')) for s in S))[-4:], 'worst 99%', sorted((s.get('err99', 0), s['cell']) for s in S)[-4:])
 
 
