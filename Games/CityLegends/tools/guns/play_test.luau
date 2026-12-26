@@ -1,6 +1,6 @@
 --[[ play_test (26 Dec 2026): one player alone plays the robberies in a Studio Play. Paste on the CLIENT (test store on, PreviewPhone on for the
 	phone layout, K.start() done), then call the parts one by one; each gives back a line of what happened:
-	  _G.T.foot()  .tp(x, z)  .prompt(name)  .crack(miss?)  .fire(seconds)  .tile()  .say()  .lay()
+	  _G.T.foot()  .tp(x, z)  .prompt(name)  .crack(miss?)  .fire(seconds)  .follow(studs behind, seconds, fire?)  .say()  .lay()
 	The taps go through the card's own button time; the shots through the FIRE button (its Studio attribute TestPress). ]]
 local p = game.Players.LocalPlayer
 local RS = game.ReplicatedStorage
@@ -58,6 +58,27 @@ function T.crack(miss, most)
 end
 local function button() return p.PlayerGui:FindFirstChild("FireButton", true) end
 function T.fire(s) local b = button() if not b then return "no FIRE" end local seen = b.Parent.Visible b:SetAttribute("TestPress", true) task.wait(s) b:SetAttribute("TestPress", false) return "FIRE shown " .. tostring(seen) end
+-- the car runs `back` studs behind the cash truck for s seconds (its way: shared/TruckPath), as a good driver would
+function T.follow(back, s, fire)
+	local Path, Driving = require(RS.Shared.TruckPath), require(C.Driving)
+	local root = Driving.getRoot()
+	if not root then return "not in a car" end
+	local ends, shots = os.clock() + s, 0
+	local conn = game:GetService("RunService").Heartbeat:Connect(function()
+		local pos, dir, sps = Path.now(workspace:GetServerTimeNow())
+		if pos then
+			local at = pos - dir * back + Vector3.new(0, 3, 0)
+			root.CFrame = CFrame.lookAt(at, at + dir)
+			root.AssemblyLinearVelocity = dir * sps
+		end
+	end)
+	task.wait(0.6)
+	if fire then local b = button() if b then b:SetAttribute("TestPress", true) task.wait(0.1) b:SetAttribute("TestPress", false) shots = 1 end end
+	while os.clock() < ends and Path.now(workspace:GetServerTimeNow()) do task.wait(0.1) end
+	conn:Disconnect()
+	root.AssemblyLinearVelocity = Vector3.zero
+	return "fired " .. shots .. ", open " .. tostring(workspace:GetAttribute("TruckOpen")) .. ", loot " .. tostring(p:GetAttribute("Loot"))
+end
 -- where things stand on the screen: x, y, w, h
 function T.lay()
 	local o = { "screen " .. tostring(workspace.CurrentCamera.ViewportSize) }
