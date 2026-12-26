@@ -1,0 +1,35 @@
+"""test_living.py (26 Dec 2026): LivingMap and its six items without Studio: a fake street that streams in and out, 5 minutes of
+driving, walking, rain, night, menus, respawn, another car and a jump at 60 frames a second, on a good and on a weak phone.
+Checks the limits every frame, that the birds, leaves and drops stay out of the way, and that everything is back in its place at the end.
+It can't see or hear anything, and it does not know Roblox's own times: LivingMap.stats() in Studio does.
+  python tools/living/test_living.py          (needs lua 5.4 on the PATH, or LUA=path)"""
+import glob, json, os, shutil, struct, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+UI = os.path.join(ROOT, "tools", "ui_pack")
+sys.dont_write_bytecode = True
+sys.path.insert(0, UI)
+import luau
+
+mods = tempfile.mkdtemp()
+for path in ["src/client/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
+    name = os.path.basename(path)[:-4]
+    open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(open(os.path.join(ROOT, path), encoding="utf-8").read(), name)[0])
+
+# how long the recordings are and where in them the sound is; how big the mesh files are
+heard = json.load(open(os.path.join(ROOT, "tools", "sound", "measured.json"), encoding="utf-8"))
+out = ["return { heard = {"] + ["[%s] = { %s, %s, %s }," % (k, v["sec"], v["starts"], v["ends"]) for k, v in heard.items() if k.isdigit() and "ends" in v] + ["}, size = {"]
+for key, file in dict(crowBody="crow_body", crowWing="crow_wing", leaf="street_leaf").items():
+    path = os.path.join(ROOT, "imports", "sync", file + ".glb")
+    if os.path.exists(path):
+        b = open(path, "rb").read()
+        j = json.loads(b[20:20 + struct.unpack_from("<I", b, 12)[0]])
+        a = j["accessors"][j["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]
+        out.append("%s = { %s }," % (key, ", ".join("%.4f" % (h - l) for l, h in zip(a["min"], a["max"]))))
+open(os.path.join(mods, "Facts.lua"), "w").write("\n".join(out + ["} }"]))
+
+lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
+bad = subprocess.call([lua, os.path.join(HERE, "test_living.lua"), mods, os.path.join(UI, "roblox.lua")])
+shutil.rmtree(mods, ignore_errors=True)
+sys.exit(1 if bad else 0)

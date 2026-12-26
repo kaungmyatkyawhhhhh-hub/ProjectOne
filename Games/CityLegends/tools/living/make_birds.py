@@ -232,10 +232,23 @@ def build():
     I = dict(crow_body=write("crow_body", B, (SHOULDER[0], SHOULDER[1], 0), s), crow_wing=write("crow_wing", crow_wing(), (0, 0, 0), CM, reach=.03),
              street_leaf=write("street_leaf", leaf(), (0, 0, 0), CM, crease=20, reach=.12))
     I["SX"] = SHOULDER[2] * s; I["foot"] = [0, (B.foot[1] - SHOULDER[1]) * s, -(B.foot[0] - SHOULDER[0]) * s]
-    I["FOLD"] = FOLD
     print("shoulder joints at X = +-%.4f; feet touch at (0, %.4f, %.4f) from the origin; crow = %d triangles with two wings" % (
         I["SX"], I["foot"][1], I["foot"][2], I["crow_body"]["tris"] + 2 * I["crow_wing"]["tris"]))
+    # what the game code needs, in Studio axes (MeshPart.CFrame is the middle of the box, so every part needs its box middle)
+    from mathutils import Matrix, Vector
+    t = math.radians(PITCH); fy, fz = I["foot"][1], I["foot"][2]
+    print("sits: origin = seat * CFrame.new(0, %.4f, %.4f) * CFrame.Angles(math.rad(%g), 0, 0)" % (-(fy * math.cos(t) - fz * math.sin(t)), -(fy * math.sin(t) + fz * math.cos(t)), PITCH))
+    for side, sg in (("right", 1), ("left", -1)):
+        j = fold(sg); c = Vector([a * b for a, b in zip(I["crow_wing"]["centre"], (FOLD["sx"], 1, FOLD["sz"]))]); m = j @ c; x, y = j.col[0], j.col[1]
+        print("folded %s wing: Size x (%.2f, 1, %.2f); CFrame = origin * CFrame.fromMatrix(Vector3.new(%.4f, %.4f, %.4f), Vector3.new(%.4f, %.4f, %.4f), Vector3.new(%.4f, %.4f, %.4f))" % (side, FOLD["sx"], FOLD["sz"], *m, *x[:3], *y[:3]))
     return I
+
+def fold(s):
+    """The joint of a folded wing (s = 1 right, -1 left): X runs to the tail, -Z points down and out."""
+    from mathutils import Matrix, Vector
+    a = math.radians(FOLD["roll"]); q = FOLD["back"]; f, u, r = (v * CM for v in FOLD["pos"])
+    x = Vector((s * q[0], q[1], q[2])).normalized(); z = Vector((-s * math.cos(a), math.sin(a), 0)); z = (z - x * z.dot(x)).normalized(); y = z.cross(x)
+    return Matrix.Translation((s * r, u, -f)) @ Matrix((x, y, z)).transposed().to_4x4()
 
 # ---------------------------------------------------------------- pictures, from the files that were written
 def pictures(I, d):
@@ -269,16 +282,11 @@ def pictures(I, d):
         if m: o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = m
         return o
     rot = lambda ax, deg: Matrix.Rotation(math.radians(deg), 4, ax); mv = lambda *p: Matrix.Translation(p)
-    def frame(pos, x, z):
-        x = Vector(x).normalized(); z = Vector(z); z = (z - x * z.dot(x)).normalized(); y = z.cross(x)
-        return mv(*pos) @ Matrix((x, y, z)).transposed().to_4x4()
     def crow(at, pose, m=None):
         put(M["crow_body"], at, m)
         for s in (1, -1):
             if pose == "sit":
-                r = math.radians(FOLD["roll"]); q = FOLD["back"]; p = [v * CM for v in FOLD["pos"]]; O = SHOULDER
-                pos = (s * p[2], p[1] - 0, -(p[0]))
-                w = frame(pos, (s * q[0], q[1], q[2]), (-s * math.cos(r), math.sin(r), 0)) @ Matrix.Diagonal((FOLD["sx"], 1, FOLD["sz"], 1))
+                w = fold(s) @ Matrix.Diagonal((FOLD["sx"], 1, FOLD["sz"], 1))
             else: w = mv(s * I["SX"], 0, 0) @ rot("Z", pose if s > 0 else 180 - pose)
             put(M["crow_wing"], at @ w, m)
     def tube(pts, r, m, n=10):
@@ -352,9 +360,30 @@ def pictures(I, d):
                 put(L, mv(x, y, z) @ (rot("Y", rnd.uniform(0, 360)) if i < 7 else mathutils.Euler([rnd.uniform(0, 6) for _ in range(3)]).to_matrix().to_4x4()))
             light(s_); shoot("leaf_street_" + s_, (0, 6, -21), (0, .8, 0), (1334, 750), crop=(400, 225)); clear()
 
+def sheet(d):
+    from PIL import Image, ImageDraw, ImageFont
+    I = json.load(open(os.path.join(d, "info.json"))); W = 1760; S = Image.new("RGB", (W, 1690), (24, 26, 30)); D = ImageDraw.Draw(S)
+    F = lambda n, b=False: ImageFont.truetype("C:/Windows/Fonts/arial%s.ttf" % ("bd" if b else ""), n)
+    def row(y, title, items, h):
+        D.text((20, y), title, font=F(24, True), fill=(240, 240, 240)); x = 20; y += 36
+        for name, text, box, zoom in items:
+            i = Image.open(os.path.join(d, name + ".png")).convert("RGB")
+            if box: i = i.crop([int(v * k) for v, k in zip(box, (i.width, i.height, i.width, i.height))])
+            i = i.resize((round(i.width * h / i.height), h), 0 if zoom else 1); S.paste(i, (x, y)); D.text((x + 8, y + h - 26), text, font=F(17), fill=(255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0)); x += i.width + 12
+    b, w, l = I["crow_body"], I["crow_wing"], I["street_leaf"]
+    row(14, "House crow, Yangon's dark race: %d triangles (body %d + 2 x wing %d), 40 cm = %.2f studs, wings %.2f studs across" % (b["tris"] + 2 * w["tris"], b["tris"], w["tris"], b["size"][2], 2 * (I["SX"] + w["centre"][0] + w["size"][0] / 2)),
+        [("sit_side", "side", None, 0), ("sit_front", "front", (.2, 0, .8, 1), 0), ("sit_top", "top", (.25, 0, .75, 1), 0), ("sit_threequarter", "three-quarter", (.05, 0, .95, 1), 0), ("close_night", "close, night", (.2, .2, .8, .8), 0)], 300)
+    row(364, "Flying: the same body, the same wing mesh on both sides", [("wing_%+d" % a, "wing %+d degrees" % a, None, 0) for a in WING_ANGLES], 312)
+    row(726, "As big as on a phone, enlarged 2.6 times: 40 studs away, field of view 70, picture 1334 x 750", [("phone_lamp_day", "lamp arm, day", (.1, .2, .9, .95), 1), ("phone_lamp_night", "lamp arm, night (sky 10,10,12 as in our game)", (.1, .2, .9, .95), 1)], 370)
+    row(1146, "", [], 0); row(1146, "On the kerb, 40 studs", [("phone_kerb_day", "day", (.3, .35, .7, .75), 1), ("phone_kerb_night", "night", (.3, .35, .7, .75), 1)], 190)
+    x0 = 20; row(1386, "Dry leaf: %d triangles, %.2f studs, folded and solid. Right: 21 studs away, phone size x 1.6" % (l["tris"], l["size"][2]), [("leaf_top", "top", None, 0), ("leaf_side", "side", None, 0), ("leaf_threequarter", "three-quarter", None, 0), ("leaf_street_day", "kerb, day", (.0, .2, .62, .9), 1), ("leaf_street_night", "kerb, night", (.53, .2, .98, .9), 1)], 250)
+    for i, t in enumerate(("Origin of the body = the middle between the shoulders; joints %.3f studs left and right of it." % I["SX"], "Beak and leading edge = -Z, up = +Y, right = +X (in Studio).", "Left wing = the right wing turned half round Z.", "Sitting: body %g degrees up, wings made shorter and laid back." % PITCH, "Pictures: Blender, from the written files. Not checked in Studio.")):
+        D.text((960, 1186 + i * 34), t, font=F(19), fill=(215, 218, 224))
+    out = os.path.join(ROOT, "..", "..", "City Legends", "2026-12-26 Living map - crow and leaf.jpg"); S.save(out, quality=90); print(os.path.abspath(out), S.size)
+
 def main_blender():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    I = build(); I["fold"] = FOLD
+    I = build()
     if "--render" in a:
         d = a[a.index("--render") + 1]; os.makedirs(d, exist_ok=True); json.dump(I, open(os.path.join(d, "info.json"), "w")); pictures(I, d)
 
@@ -362,3 +391,5 @@ if __name__ == "__main__":
     try: import bpy
     except ImportError: bpy = None
     if bpy: main_blender()
+    elif sys.argv[1:2] == ["sheet"]: sheet(sys.argv[2])
+    else: print(__doc__)

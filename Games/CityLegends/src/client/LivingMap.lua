@@ -9,7 +9,7 @@
 	Items never open a loop, cast a ray, move a part or play a sound themselves: they ask L (below), and L keeps the limits:
 	  * L.move (one BulkMoveTo a frame for all), L.put (must arrive: parking, lying down; waits for room), L.ray, L.emit,
 	    L.shot, L.loop. Over a limit = it does not happen.
-	  * time: over CAP.ms in one second = nothing more runs in that second, and the next ones run every 2nd to 4th frame.
+	  * time: CAP.ms a second. Whoever runs ahead of it waits a frame or more, so it slows down evenly and never goes over.
 	What stands near you is read once per map tile (24 pieces a frame), never by a search through the map.
 	Nothing runs while a menu covers the screen; respawn, another car or a jump across the map parks everything.
 
@@ -39,24 +39,23 @@ local Traffic = require(script.Parent:WaitForChild("Traffic"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
--- mesh ids. "" = what needs it stays off, nothing stands in for it. How each must lie: build/swarm27/life_needs.md
+-- mesh ids (tools/living/make_birds.py makes the files). "" = what needs it stays off, nothing stands in for it
 local MESH = { crowBody = "", crowWing = "", leaf = "" }
--- its size in the game (studs), colour and picture ("" = the mesh's own colours)
-local LOOK = {
-	crowBody = { size = Vector3.new(0.42, 0.5, 1.3), color = Color3.fromRGB(34, 35, 40), picture = "" },
-	crowWing = { size = Vector3.new(1.25, 0.06, 0.55), color = Color3.fromRGB(28, 29, 34), picture = "" },
-	leaf = { size = Vector3.new(0.42, 0.1, 0.72), color = Color3.fromRGB(150, 104, 58), picture = "" },
-}
+-- the files' sizes in studs; their colours are baked into the corners, so the part stays white
+local SIZE = { crowBody = Vector3.new(0.228, 0.468, 1.2), crowWing = Vector3.new(1.128, 0.063, 0.489), leaf = Vector3.new(0.294, 0.087, 0.7) }
 
--- one-shots: real recordings (Pro Sound Effects). SoundBank's event "Living<name>" plays instead when it is there.
--- len = seconds of it (a random piece of a long take), near = full volume, ear = not heard past this
+-- one-shots: real recordings (Pro Sound Effects), cut and levelled by measurement (tools/sound/measured.json), not by ear.
+-- SoundBank's event "Living<name>" plays instead when it is there. A take = { id, volume, from, len } in seconds of the file
+-- (piece = anywhere in it); speed = its normal pitch, x 0.92 to 1.08 each time; near = full volume, ear = not heard past this
 local SOUNDS = {
-	Wings = { ids = { 9112908055, 9117341635 }, volume = 0.5, near = 14, ear = 220, len = 2 },
-	Caw = { ids = { 9118065622, 9118066003, 9118066963 }, volume = 0.3, near = 18, ear = 240 },
-	Rattle = { ids = { 9125434858, 9113754340, 9112889536 }, volume = 0.45, near = 12, ear = 120, len = 1.3, piece = true },
-	Leaves = { ids = { 9114576507, 9114576499 }, volume = 0.25, near = 8, ear = 60 },
-	Water = { ids = { 9120392288, 9120392589, 9120392725 }, volume = 0.4, near = 12, ear = 120, len = 0.9, piece = true },
-	Gust = { ids = { 9114518779 }, volume = 0.22, near = 25, ear = 160, len = 4.5, piece = true },
+	Wings = { near = 20, ear = 220, takes = { { id = 9112908055, volume = 0.5, from = 0.5, len = 2 }, { id = 9117341635, volume = 2, from = 1.2, len = 2 } } },
+	Caw = { near = 25, ear = 240, takes = { { id = 9118065622, volume = 0.6, from = 0.15 }, { id = 9118066003, volume = 0.3, from = 0.05 }, { id = 9118066963, volume = 0.3, from = 0.15 } } },
+	Rattle = { near = 20, ear = 140, takes = { { id = 9125434858, volume = 0.45, from = 0, len = 0.75 }, { id = 9113754340, volume = 0.45, from = 0.2, len = 0.7 },
+		{ id = 9113754340, volume = 0.45, from = 4, len = 1.2 }, { id = 9112889536, volume = 0.35, len = 1.3, piece = true } } },
+	Leaves = { near = 10, ear = 60, takes = { { id = 9114576507, volume = 0.25, from = 0.2, len = 1.6 }, { id = 9114576499, volume = 0.25, from = 0.35, len = 1.6 } } },
+	Water = { near = 15, ear = 120, takes = { { id = 9120392288, volume = 0.6, from = 4, len = 2 }, { id = 9120392589, volume = 0.4, from = 5.5, len = 1.3 }, { id = 9120392725, volume = 0.4, from = 5, len = 2.2 } } },
+	WetStep = { near = 10, ear = 50, takes = { { id = 9117941991, volume = 0.4, from = 0, len = 0.5 } } },
+	Gust = { near = 40, ear = 180, takes = { { id = 9114518779, volume = 4, from = 4, len = 4.5 }, { id = 9114518070, volume = 0.12, from = 0.34, len = 1.5, speed = 0.8 } } },
 }
 
 -- the limits for all items together (alive.json: budget_all_items_together, budget_low_end)
@@ -89,7 +88,7 @@ local DOORS = require(script.Parent:WaitForChild("LivingRattle")).DOORS
 ---------------------------------------------------------------------
 local L = {
 	PARK = PARK,
-	LOOK = LOOK,
+	SIZE = SIZE,
 	now = 0,
 	low = false,
 	covered = true, -- a menu is over the screen
@@ -163,7 +162,7 @@ local function flush(): number
 end
 
 -- so many a second --------------------------------------------------
-local rays, drops = {}, {}
+local rayLog, dropLog = {}, {}
 local function room(list: { any }, most: number): number
 	while list[1] and list[1].t <= L.now - 1 do
 		table.remove(list, 1)
@@ -174,17 +173,17 @@ local function room(list: { any }, most: number): number
 	return most
 end
 function L.emit(e: ParticleEmitter, n: number)
-	n = math.min(math.floor(n), room(drops, cap.drops))
+	n = math.min(math.floor(n), room(dropLog, cap.drops))
 	if n > 0 then
-		table.insert(drops, { t = L.now, n = n })
+		table.insert(dropLog, { t = L.now, n = n })
 		e:Emit(n)
 	end
 end
 local function oneRay(): boolean
-	if room(rays, cap.rays) < 1 then
+	if room(rayLog, cap.rays) < 1 then
 		return false
 	end
-	table.insert(rays, { t = L.now, n = 1 })
+	table.insert(rayLog, { t = L.now, n = 1 })
 	return true
 end
 
@@ -330,7 +329,7 @@ function L.part(p: any, name: string): any
 end
 -- a mesh from the table as a template to clone; nil = no id yet, or it does not load (this waits: only from start)
 function L.mesh(kind: string): any
-	local id, look = MESH[kind], LOOK[kind]
+	local id = MESH[kind]
 	if id == "" then
 		return nil
 	end
@@ -341,16 +340,15 @@ function L.mesh(kind: string): any
 		warn("[LivingMap] mesh " .. kind .. " does not load: " .. tostring(p))
 		return nil
 	end
-	p.Size, p.Color, p.Material, p.TextureID = look.size, look.color, Enum.Material.SmoothPlastic, look.picture
-	p.DoubleSided = kind ~= "crowBody"
+	p.Size, p.Color, p.Material = SIZE[kind], Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
 	return p
 end
 
 -- sounds ------------------------------------------------------------
-local loops: { any } = {}
-local voices: { [number]: Sound } = {} -- recording -> its Sound
-local lastId: { [string]: number } = {}
-local shots: { any } = {} -- playing now: { s, stop, fade }
+local loopList: { any } = {}
+local voices: { [any]: Sound } = {} -- take -> its Sound
+local lastTake: { [string]: any } = {}
+local shotList: { any } = {} -- playing now: { s, stop, fade }
 -- a loop for the whole game: set its .goal, the volume follows slowly. The last one made is the first to go on weak phones
 function L.loop(id: number, name: string): any
 	local s = Instance.new("Sound")
@@ -361,11 +359,11 @@ function L.loop(id: number, name: string): any
 	s.SoundGroup = Audio.bed
 	s.Parent = SoundService
 	local loop = { s = s, goal = 0, volume = 0 }
-	table.insert(loops, loop)
+	table.insert(loopList, loop)
 	return loop
 end
 local function stepLoops(dt: number, off: boolean)
-	for i, l in loops do
+	for i, l in loopList do
 		local goal = if off or L.covered or i > cap.loops then 0 else l.goal
 		local was = l.volume
 		l.volume = if off or i > cap.loops then 0 else was + math.clamp(goal - was, -FADE * dt, FADE * dt)
@@ -383,21 +381,21 @@ end
 -- one sound at a place, loud = 0..1; false = not now (too many, too far, a holy place, not loaded yet)
 function L.shot(kind: string, where: Vector3, loud: number): boolean
 	local def = SOUNDS[kind]
-	if L.covered or #shots >= cap.shots or (where - L.eye).Magnitude > def.ear or L.holy or HolyPlaces.at(where) then
+	if L.covered or #shotList >= cap.shots or (where - L.eye).Magnitude > def.ear or L.holy or HolyPlaces.at(where) then
 		return false
 	end
 	local took, bank = SoundPlay.play("Living" .. kind, loud, nil, where)
 	if took then
 		if bank then
-			table.insert(shots, { s = nil, stop = L.now + math.min(bank.TimeLength or 2, 4) })
+			table.insert(shotList, { s = nil, stop = L.now + math.min(bank.TimeLength or 2, 4) })
 		end
 		return bank ~= nil
 	end
-	local from, s, id = math.random(#def.ids), nil, 0
-	for i = 0, #def.ids - 1 do
-		id = def.ids[(from + i) % #def.ids + 1]
-		local v = voices[id]
-		if v and v.IsLoaded and not v.IsPlaying and (id ~= lastId[kind] or #def.ids == 1) then
+	local first, take, s = math.random(#def.takes), nil, nil
+	for i = 0, #def.takes - 1 do
+		take = def.takes[(first + i) % #def.takes + 1]
+		local v = voices[take]
+		if v and v.IsLoaded and not v.IsPlaying and (take ~= lastTake[kind] or #def.takes == 1) then
 			s = v
 			break
 		end
@@ -405,26 +403,27 @@ function L.shot(kind: string, where: Vector3, loud: number): boolean
 	if not s then
 		return false
 	end
-	lastId[kind] = id
-	local len = math.min(def.len or 99, s.TimeLength)
+	lastTake[kind] = take
+	local long = s.TimeLength
+	local len = take.len or long - (take.from or 0)
 	local at = s.Parent :: Attachment
 	at.WorldPosition = where
-	s.Volume = def.volume * loud
-	s.PlaybackSpeed = SoundPlay.pitch("Living" .. kind)
-	s.TimePosition = if def.piece then math.random() * math.max(s.TimeLength - len - 0.5, 0) else 0
+	s.Volume = take.volume * loud
+	s.PlaybackSpeed = (take.speed or 1) * SoundPlay.pitch("Living" .. kind)
+	s.TimePosition = if take.piece then math.random() * math.max(long - len, 0) else take.from or 0
 	s:Play()
-	table.insert(shots, { s = s, stop = L.now + len / s.PlaybackSpeed, volume = s.Volume })
+	table.insert(shotList, { s = s, stop = L.now + len / s.PlaybackSpeed, volume = s.Volume })
 	return true
 end
 local function stepShots(off: boolean)
-	for i = #shots, 1, -1 do
-		local v = shots[i]
+	for i = #shotList, 1, -1 do
+		local v = shotList[i]
 		local left = v.stop - L.now
 		if left <= 0 or off then
 			if v.s then
 				v.s:Stop()
 			end
-			table.remove(shots, i)
+			table.remove(shotList, i)
 		elseif v.s and left < 0.3 then
 			v.s.Volume = v.volume * left / 0.3 -- (a piece out of a recording ends softly)
 		end
@@ -433,7 +432,7 @@ end
 local function makeVoices()
 	local list = {}
 	for kind, def in SOUNDS do
-		for i, id in def.ids do
+		for i, take in def.takes do
 			if LowEnd.on and i > 2 then
 				break -- (memory: two takes are enough to never repeat one)
 			end
@@ -442,10 +441,10 @@ local function makeVoices()
 			at.Parent = Workspace.Terrain
 			local s = Instance.new("Sound")
 			s.Name = "Living" .. kind
-			s.SoundId = "rbxassetid://" .. id
+			s.SoundId = "rbxassetid://" .. take.id
 			s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, def.near, def.ear
 			s.Parent = at
-			voices[id] = s
+			voices[take] = s
 			table.insert(list, s)
 		end
 	end
@@ -687,10 +686,10 @@ end
 ---------------------------------------------------------------------
 local conns: { any } = {}
 local only: string? = nil
-local count, every, late, slow, second = 0, 1, 0, 0, 0
+local late, slow, second = 0, 0, 0
 local spent: { [string]: number } = {} -- this second, s
 local sum, windowAt, held, mostMoved = 0, 0, 0, 0
-local last = { ms = {}, total = 0, worst = 0, moved = 0, held = 0 }
+local before = { ms = {}, total = 0, worst = 0, moved = 0, held = 0 }
 
 local function took(id: string, from: number): number
 	local t = os.clock()
@@ -700,18 +699,12 @@ local function took(id: string, from: number): number
 end
 
 local function secondOver(length: number)
-	last.total = sum * 1000 / length
-	last.worst = math.max(last.worst, last.total)
-	last.moved, last.held = mostMoved, held
-	table.clear(last.ms)
+	before.total = sum * 1000 / length
+	before.worst = math.max(before.worst, before.total)
+	before.moved, before.held = mostMoved, held
+	table.clear(before.ms)
 	for id, s in spent do
-		last.ms[id] = s * 1000 / length
-	end
-	-- (too dear for this device: fewer steps, until it fits)
-	if last.total > cap.ms * 0.9 then
-		every = math.min(every + 1, 4)
-	elseif last.total < cap.ms * 0.4 then
-		every = math.max(every - 1, 1)
+		before.ms[id] = s * 1000 / length
 	end
 	table.clear(spent)
 	sum, windowAt, held, mostMoved = 0, L.now, 0, 0
@@ -726,9 +719,9 @@ local function step(dt: number)
 	if t0 - windowAt >= 1 then
 		secondOver(t0 - windowAt)
 	end
-	count += 1
 	late += dt
-	if count % every ~= 0 or sum * 1000 >= cap.ms then
+	-- (what this second may have used by now, and one good step ahead of it)
+	if sum * 1000 >= cap.ms * math.min(0.12 + 0.8 * (t0 - windowAt), 0.92) then
 		held += 1
 		return
 	end
@@ -812,7 +805,7 @@ end
 -- one table for a look from Studio: ms of script per second of play for each item, parts moved, sounds on ...
 function LivingMap.stats(): any
 	local playing = 0
-	for _, l in loops do
+	for _, l in loopList do
 		playing += if l.volume > 0 then 1 else 0
 	end
 	local items = {}
@@ -820,9 +813,9 @@ function LivingMap.stats(): any
 		items[it.id] = if it.ready then it.stats() else "off"
 	end
 	return {
-		on = #conns > 0, low = L.low, covered = L.covered, every = every, held = last.held,
-		msTotal = last.total, msWorst = last.worst, ms = table.clone(last.ms), limit = cap.ms, moved = last.moved,
-		loops = playing, shots = #shots, rays = cap.rays - room(rays, cap.rays), drops = cap.drops - room(drops, cap.drops),
+		on = #conns > 0, low = L.low, covered = L.covered, held = before.held,
+		msTotal = before.total, msWorst = before.worst, ms = table.clone(before.ms), limit = cap.ms, moved = before.moved,
+		loops = playing, shots = #shotList, rays = cap.rays - room(rayLog, cap.rays), drops = cap.drops - room(dropLog, cap.drops),
 		trees = #L.trees, wires = #L.wires, shutters = #L.doors, panels = L.panels, waiting = #queue, gust = L.gust, wet = L.wet,
 		items = items,
 	}
@@ -830,8 +823,8 @@ end
 function LivingMap.text(): string
 	local s = LivingMap.stats()
 	local out = {
-		string.format("%s%s%s | %.2f ms a second of %.1f (worst %.2f), every %d, held %d | parts moved %d | loops %d, shots %d, rays %d, drops %d | trees %d, wires %d, shutters %d, fronts %d | gust %.2f, wet %.2f",
-			if s.on then "on" else "off", if s.low then " low-end" else "", if s.covered then " (menu)" else "", s.msTotal, s.limit, s.msWorst, s.every, s.held, s.moved,
+		string.format("%s%s%s | %.2f ms a second of %.1f (worst %.2f), held back %d | parts moved %d | loops %d, shots %d, rays %d, drops %d | trees %d, wires %d, shutters %d, fronts %d | gust %.2f, wet %.2f",
+			if s.on then "on" else "off", if s.low then " low-end" else "", if s.covered then " (menu)" else "", s.msTotal, s.limit, s.msWorst, s.held, s.moved,
 			s.loops, s.shots, s.rays, s.drops, s.trees, s.wires, s.shutters, s.panels, s.gust, s.wet),
 		string.format("core %.2f", s.ms.core or 0),
 	}

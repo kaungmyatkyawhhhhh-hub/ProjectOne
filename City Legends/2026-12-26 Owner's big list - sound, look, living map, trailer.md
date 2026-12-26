@@ -10,18 +10,17 @@ Four messages in one evening. The words are kept whole; the table says where eac
 
 > "can PBR Textures make our game better"
 
-| Part | Note | Stands at |
-|---|---|---|
-| Sound: audit, real recordings, layers, pitch, blind test | [[2026-12-26 Sound - the plan]] | being built |
-| Map feels alive | [[2026-12-26 Living map - study and build list]] | study running |
-| Colour that guides the eye | [[2026-12-26 Colour that guides the eye - Pixar study]] | study running |
-| Light, reflections, post effects | [[2026-12-26 Rendering - what Roblox can do and what we do]] | study running |
-| Real materials on the famous places | [[2026-12-26 Real materials on the famous places]] | list being made |
-| Invisible tutorial test | [[2026-12-26 Invisible tutorial - test]] | being prepared |
-| Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]] | storyboard running; Suno needs the owner's sign-in |
-
-Fixed rules out of this: handpicked car sounds are never touched; real things get real recordings; pitch of hits, footsteps and pickups 0.92 to 1.08, never the same twice.
-
 > "Find high quality github repos and professional techniques related to whatever workflow we're trying to build, then have it combine the best methods into a custom workflow then one project and one reference to test that workflow and good feedback everytime a output falls short. the first session might take a while but we're training a reuseable workflow that improves the quality of every future project."
 
-| Reusable workflow: reference, judge, feedback, lesson | `Brain/Skills/` (new skill) | two researchers running |
+| Part | Note | Stands at (26 Dec, 23:05) |
+|---|---|---|
+| Sound: audit, real recordings, layers, pitch, blind test | [[2026-12-26 Sound - the plan]], `tools/sound/README.md` | 39 events built from real recordings, tested without Studio, **all still switched off** until heard. Next: into Studio, blind test old against new |
+| Map feels alive | [[2026-12-26 Living map - study and build list]] | code and the crow and leaf models being finished |
+| Colour that guides the eye | [[2026-12-26 Colour that guides the eye - Pixar study]] | study done, eight changes being built |
+| Light, reflections, post effects | [[2026-12-26 Rendering - what Roblox can do and what we do]] | `Look27` built and switched by one attribute, not seen in Studio yet. Two real skies need the owner's yes |
+| Real materials on the famous places | [[2026-12-26 Real materials on the famous places]] | tool ready for 405 sure pieces; Bogyoke Market first |
+| Invisible tutorial test | [[2026-12-26 Invisible tutorial - test]] | ready, waits for a Studio turn |
+| Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]] | storyboard done; cameras and five animations being built; two music drafts on Suno |
+| Reusable workflow: reference, judge, feedback, lesson | skill `Brain/Skills/reach-the-reference` | one skill for all games (joined with the GYM ARC session's); test run on The Central's shop corner is going |
+
+Fixed rules out of this: handpicked car sounds are never touched; real things get real recordings; pitch of hits, footsteps and pickups 0.92 to 1.08, never the same twice.

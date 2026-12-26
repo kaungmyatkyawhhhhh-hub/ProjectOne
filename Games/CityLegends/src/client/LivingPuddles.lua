@@ -2,8 +2,7 @@
 	LivingPuddles (26 Dec 2026), item "puddles" of LivingMap: rain leaves puddles at the kerb by the street lamps. They grow
 	in a minute of rain and are gone 8 minutes after it (L.wet). A wheel of your car through one throws water to the side, a
 	step a few drops. Always the same spots: a lamp's place decides if it has one, how big and how it lies.
-	The shape is made here once (a flat pane of 16 triangles with a rough edge, like the runtime parts of CarSkin): it needs
-	no upload. See-through, so up to 8 draws. Grip is not changed.
+	The shape is made here once (a flat pane of 16 triangles with a rough edge): it needs no upload. See-through, so up to 8 draws. Grip is not changed.
 ]]
 
 local AssetService = game:GetService("AssetService")
@@ -42,8 +41,12 @@ local function shape(): any
 		local face = em:AddTriangle(middle, ring[i % n + 1], ring[i])
 		em:SetFaceNormals(face, { up, up, up })
 	end
-	Puddles.keep = em -- (it must live as long as its parts are drawn)
-	return AssetService:CreateMeshPartAsync(Content.fromObject(em))
+	-- (as plain mesh data: a living EditableMesh would take memory from the cars' skins)
+	local result, data = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
+	assert(result == Enum.CreateContentResult.Success, tostring(result))
+	local pane = AssetService:CreateMeshPartAsync(data)
+	em:Destroy()
+	return pane
 end
 
 function Puddles.start(L: any): boolean
@@ -223,7 +226,8 @@ function Puddles.step(L: any, dt: number)
 					end
 				end
 			elseif not root and inside(s, L.pos, pool.w) then
-				throw(L, Vector3.new(L.pos.X, s.at.Y + 0.2, L.pos.Z), L.dir * 0.3, 0.1, DROPS_FOOT) -- (no real recording of a shoe in water yet)
+				throw(L, Vector3.new(L.pos.X, s.at.Y + 0.2, L.pos.Z), L.dir * 0.3, 0.1, DROPS_FOOT)
+				L.shot("WetStep", L.pos, 1)
 				return
 			end
 		end

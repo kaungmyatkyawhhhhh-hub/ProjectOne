@@ -12,9 +12,10 @@
 local Night = { id = "nightsound", ready = false }
 
 -- real recordings (Pro Sound Effects), by id
-local CITY_A, CRICKETS, CITY_B = 9112757705, 9112764040, 9112757815
-local CITY_LOW, CITY_FULL = 0.025, 0.11 -- volume with no houses near, and downtown
-local CRICKET = 0.07
+local CITY_A, CRICKETS, CITY_B = 9112757705, 9112762653, 9112757815
+-- (from the files' measured loudness: the city about -44 dB downtown, the crickets -50; music is about -27)
+local CITY_LOW, CITY_FULL = 0.05, 0.22 -- volume with no houses near, and downtown
+local CRICKET = 0.14
 local FRONTS, TREES = 40, 8 -- so many house fronts / trees near you = full
 local FAST, FAST_K, RAIN_K, LATE_K = 40, 0.4, 0.5, 0.6 -- studs/s; what is left of it
 local FAR_MIN, FAR_MAX = 20, 60 -- s between two far sounds

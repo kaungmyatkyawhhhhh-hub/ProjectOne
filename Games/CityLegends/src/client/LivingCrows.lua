@@ -22,7 +22,14 @@ local LOUD, FEET = 90, 14 -- studs
 local OUT, UP = 42, 26 -- studs: the way out and up
 local ROUND, FLY = 10, 32 -- studs: the circle; studs/s
 local BEAT = 4 -- wing beats a second
-local ON_WIRE, ON_KERB = 0.24, 0.4 -- studs from the feet to the body's middle
+local ON_KERB = 0.02
+-- the meshes (tools/living/make_birds.py), studs from the middle of each part's box
+local SHOULDER, JOINT = CFrame.new(0, 0.1145, -0.223), 0.081 -- between the shoulders; each joint so far to its side
+local WING = CFrame.new(0.516, 0, 0.0765) -- a wing's middle from its joint
+local FEET = Vector3.new(0, 0.218, -0.038) -- the body over its feet when it sits
+local SIT = CFrame.Angles(math.rad(30), 0, 0) -- beak up
+-- folded: the wing lies back along the body, shorter and narrower
+local FOLD = Vector3.new(0.68, 1, 0.44)
 
 type Bird = {
 	body: any, right: any, left: any, seat: Vector3, face: number, state: string, -- "gone", "sit", "wait", "out", "circle", "land", "leave"
@@ -33,8 +40,14 @@ local state = "none" -- "none", "looking", "sit", "fly"
 local flock: any = nil
 local nextAt, hopAt, callAt, calls, flights, odd = 0, 0, 0, 0, 0, false
 local rng = Random.new()
-local shoulderR, shoulderL, halfSpan = CFrame.identity, CFrame.identity, 0.6
-local FLIP = CFrame.Angles(0, 0, math.pi) -- (the left wing is the right one turned round its own nose line)
+local function folded(side: number): CFrame
+	local x = Vector3.new(-0.11 * side, 0.13, 1).Unit
+	local z = Vector3.new(-side * math.cos(math.rad(68)), math.sin(math.rad(68)), 0)
+	z = (z - x * z:Dot(x)).Unit
+	return SHOULDER * CFrame.fromMatrix(Vector3.new(0.117 * side, -0.048, -0.03), x, z:Cross(x), z) * CFrame.new(WING.X * FOLD.X, 0, WING.Z * FOLD.Z)
+end
+local FOLD_R, FOLD_L = folded(1), folded(-1)
+local open, shut = Vector3.one, Vector3.one -- a wing's sizes
 
 function Crows.start(L: any): boolean
 	local body = L.mesh("crowBody")
@@ -42,9 +55,8 @@ function Crows.start(L: any): boolean
 	if not wing then
 		return false
 	end
-	halfSpan = L.LOOK.crowWing.size.X / 2
-	local s = L.LOOK.crowBody.size
-	shoulderR, shoulderL = CFrame.new(s.X * 0.3, s.Y * 0.25, -s.Z * 0.12), CFrame.new(-s.X * 0.3, s.Y * 0.25, -s.Z * 0.12)
+	open = L.SIZE.crowWing
+	shut = open * FOLD
 	for _ = 1, BIRDS do
 		table.insert(birds, {
 			body = L.part(body:Clone(), "Crow"), right = L.part(wing:Clone(), "CrowWing"), left = L.part(wing:Clone(), "CrowWing"),
@@ -55,19 +67,25 @@ function Crows.start(L: any): boolean
 	return true
 end
 
--- the wings: up (radians) while flying; folded along the body while sitting
+-- the wings: up (radians) while flying; folded along the body while sitting (the left one is the right one turned over)
 local function pose(send: any, b: Bird, cf: CFrame, up: number?)
+	local size = if up then open else shut
+	if b.right.Size ~= size then
+		b.right.Size, b.left.Size = size, size
+	end
 	send(b.body, cf)
 	if up then
-		send(b.right, cf * shoulderR * CFrame.Angles(0, 0, up) * CFrame.new(halfSpan, 0, 0))
-		send(b.left, cf * shoulderL * CFrame.Angles(0, 0, -up) * CFrame.new(-halfSpan, 0, 0) * FLIP)
+		local mid = cf * SHOULDER
+		send(b.right, mid * CFrame.new(JOINT, 0, 0) * CFrame.Angles(0, 0, up) * WING)
+		send(b.left, mid * CFrame.new(-JOINT, 0, 0) * CFrame.Angles(0, 0, math.pi - up) * WING)
 	else
-		send(b.right, cf * shoulderR * CFrame.Angles(0, -1.42, 0) * CFrame.Angles(-1.1, 0, 0) * CFrame.new(halfSpan, 0, 0))
-		send(b.left, cf * shoulderL * CFrame.Angles(0, 1.42, 0) * CFrame.Angles(-1.1, 0, 0) * CFrame.new(-halfSpan, 0, 0) * FLIP)
+		send(b.right, cf * FOLD_R)
+		send(b.left, cf * FOLD_L)
 	end
 end
-local function sitting(b: Bird): CFrame
-	return CFrame.new(b.seat) * CFrame.Angles(0, b.face, 0)
+-- on its feet: seat = where they stand
+local function sitting(b: Bird, up: number?, turn: number?): CFrame
+	return CFrame.new(b.seat + Vector3.new(0, up or 0, 0)) * CFrame.Angles(0, b.face + (turn or 0), 0) * CFrame.new(FEET) * SIT
 end
 local function park(L: any, b: Bird)
 	if b.state ~= "gone" then
@@ -151,7 +169,7 @@ local function prepare(L: any): boolean
 			local step = 1.7 / math.max((f.curve(0.75) - f.curve(0.25)).Magnitude * 2, 20)
 			for i = 1, f.n do
 				local b = birds[i]
-				b.seat = f.curve(0.5 + (i - middle + rng:NextNumber(-0.25, 0.25)) * step) + Vector3.new(0, ON_WIRE, 0)
+				b.seat = f.curve(0.5 + (i - middle + rng:NextNumber(-0.25, 0.25)) * step)
 				b.face = math.atan2(kerb.out.X, kerb.out.Z) + rng:NextNumber(-0.3, 0.3) + (if rng:NextNumber() < 0.3 then math.pi else 0)
 			end
 			f.seated = true
@@ -224,7 +242,7 @@ local function prepare(L: any): boolean
 	end
 	for i = 1, f.n do
 		local b = birds[i]
-		b.state, b.pos = "sit", b.seat
+		b.state, b.pos = "sit", b.seat + Vector3.new(0, FEET.Y, 0)
 		pose(L.put, b, sitting(b), nil)
 	end
 	f.at = birds[math.ceil(f.n / 2)].seat
@@ -247,8 +265,11 @@ local function takeOff(L: any)
 	local steep = (f.at + line * near - L.eye).Magnitude < 12
 	for i = 1, f.n do
 		local b = birds[i]
+		if b.state == "gone" then
+			continue -- (that one did not come back to the wire)
+		end
 		b.state, b.t = "wait", -rng:NextNumber(0.05, 0.3) - (i - 1) * 0.07
-		b.from = b.seat
+		b.from = b.pos
 		b.to = f.out.top + Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(-3, 3), rng:NextNumber(-3, 3))
 		-- (from a wire they drop into the lamp's light first)
 		b.by = b.from + (if steep then Vector3.new(0, 17, 0) else f.out.ahead * 15 + Vector3.new(0, if f.curve then -2.5 else 7, 0))
@@ -291,7 +312,7 @@ end
 local function flyOne(L: any, b: Bird, dt: number)
 	local f = flock
 	b.t += dt
-	local p, beat = b.pos, 0.95
+	local p, beat = b.pos, 0.8
 	if b.state == "wait" then
 		if b.t < 0 then
 			return
@@ -314,7 +335,7 @@ local function flyOne(L: any, b: Bird, dt: number)
 			p = b.from
 			b.t = 0
 			if f.back then
-				b.state, b.to, b.by = "land", b.seat, b.from + h * 12 - Vector3.new(0, 3, 0)
+				b.state, b.to, b.by = "land", b.seat + Vector3.new(0, FEET.Y, 0), b.from + h * 12 - Vector3.new(0, 3, 0)
 				b.long = (b.to - b.from).Magnitude / FLY * 1.35
 			else
 				b.state = "leave"
@@ -323,7 +344,7 @@ local function flyOne(L: any, b: Bird, dt: number)
 	elseif b.state == "land" then
 		local t = math.min(b.t / b.long, 1)
 		p = bend(b.from, b.by, b.to, 1 - (1 - t) ^ 1.3)
-		beat = 0.7 + 0.4 * t
+		beat = 0.6 + 0.3 * t
 		if t == 1 then
 			b.state, b.pos = "sit", b.to
 			local d = L.flat(b.to - b.by)
@@ -332,7 +353,7 @@ local function flyOne(L: any, b: Bird, dt: number)
 			return
 		end
 	elseif b.state == "leave" then
-		p = b.from + f.out.ahead * (FLY * b.t) + Vector3.new(0, 11 * b.t + b.high, 0)
+		p = b.from + f.out.ahead * (FLY * b.t) + Vector3.new(0, 11 * b.t + b.high * math.min(b.t, 1), 0)
 		if b.t > 4.5 or (p - L.eye).Magnitude > GONE or (b.t > 0.5 and (p - L.eye):Dot(L.look) < 0) then
 			park(L, b)
 			return
@@ -388,7 +409,7 @@ function Crows.step(L: any, dt: number)
 			b.t += dt / 0.3
 			local t = math.min(b.t, 1)
 			if t < 1 then
-				pose(L.move, b, CFrame.new(b.seat + Vector3.new(0, 0.3 * math.sin(math.pi * t), 0)) * CFrame.Angles(0, b.face + (b.turn or 0) * t, 0), nil)
+				pose(L.move, b, sitting(b, 0.3 * math.sin(math.pi * t), (b.turn or 0) * t), nil)
 			else
 				b.face += b.turn or 0
 				b.turn, f.hop = nil, nil
@@ -398,7 +419,9 @@ function Crows.step(L: any, dt: number)
 			hopAt = L.now + rng:NextNumber(3, 6)
 			if d.Magnitude < 160 then
 				b = birds[rng:NextInteger(1, f.n)]
-				b.t, b.turn, f.hop = 0, rng:NextNumber(-1.4, 1.4), b
+				if b.state == "sit" then
+					b.t, b.turn, f.hop = 0, rng:NextNumber(-1.4, 1.4), b
+				end
 			end
 		end
 		return
