@@ -20,7 +20,7 @@ W, RR, YC = 33.2, 8., 3.5                      # bank: north wall x = -W, corner
 A0 = W - RR; ARC = RR * math.pi / 2
 SR = -1.4                                      # s runs along the wall from the south end round the corner to the north side
 S_ARC, S_N = A0, A0 + ARC                      # 25.2, 37.77
-S_P0, S_P1 = 52., 62.3                         # the louvre + stone pier between the two shops of the north side
+S_P0, S_P1 = 51.2, 61.4                        # the louvre + stone pier between the two shops of the north side
 S_F = S_N + 40.                                # the far corner starts
 S_END = S_F + ARC
 UP = [45.98, 43.5, 36.36, 34.03, 31.41, 25.88, 18.42, 14.09]
@@ -34,7 +34,7 @@ PIL = [(.3, 3.), (26.1, 28.6), (52.6, 55.1)]   # terracotta piers
 WIN = [(5.55, 17.4), (32., 43.9)]
 SLAT = [22.9, 20.8, 18.7, 16.6, 14.5]
 PYL = [-23.6, 1.8, 28.9, 57.]
-NX1 = (8.75, 2.3, 16.6, 12.4)                     # red T: middle, width; EMPO: middle, width
+NX1 = (8.1, 2.2, 16.9, 12.2)                     # red T: middle, width; EMPO: middle, width
 NAME1, NAME2 = ('TEMPO', 'ELECTRONICS'), ('MODA', '')   # made-up names from TheCentral.luau
 
 def P(s, o=0.):
@@ -108,16 +108,16 @@ def paint(ver):
         def disc(c, x, z, r, col, glow=None):
             n = int(r * c.k * 2 * 4) + 8; im = Image.new('L', (n, n)); ImageDraw.Draw(im).ellipse((4, 4, n - 5, n - 5), fill=255); c.stamp(im.resize((n // 4, n // 4), 1), x, z, col, glow)
     logo = Image.open(f'{GAME}/imports/textures/cbbank/cbbank_logo_white.png').getchannel('A')
-    WARM = np.array([1., .535, .135]); STRIP = (255, 252, 186)
+    WARM = np.array([1., .53, .085]); STRIP = (255, 251, 168)
     flat = ver == 'b'
 
     def wall(s0, s1, up, lo, k):            # one length of the bank's wall, seen from outside: x = -s
         c = C(-s1, -s0, 0., Z['top'], k); X = lambda l: [-v for v in l]
         # --- top floor: satin panels lit by the strips
         c.fill(-s1, -s0, Z['up0'], Z['top'], (62, 63, 67)); b = c.box(-s1, -s0, Z['up0'], Z['up1'])
-        c.N[b] *= (1 + .35 * np.clip((-c.X - 12) / 30, 0, 1))[None, :, None] * np.array([1.06, 1, .9])
+        g = np.clip((-c.X - 9) / 9, 0, 1)[None, :, None]; c.N[b] *= 1 + g * np.array([.3, .02, -.42])
         c.tex(-s1, -s0, Z['up0'], Z['up1'], 'render_painted', 11, .5, .1)
-        c.vglow(X(up), Z['up0'], Z['up1'], WARM, (.62, 1.05), (.12, 3.2), X(SEAM))
+        c.vglow(X(up), Z['up0'], Z['up1'], WARM, (.54, 1.5), (.13, 3.4), X(SEAM))
         for j in SEAM:
             if s0 + .1 < j < s1: c.mul(-j - .32, -j + .32, Z['up0'], Z['up1'], .84); c.fill(-j - .07, -j + .07, Z['up0'], Z['up1'], (40, 32, 26), -.4, .8)
         c.shade(-s1, -s0, Z['up1'] - 1., Z['up1'], 1., .62); c.fill(-s1, -s0, Z['up1'], Z['top'], (34, 28, 27), .5); c.tex(-s1, -s0, Z['up1'], Z['top'], 'steel_painted', 6, .5)
@@ -125,24 +125,25 @@ def paint(ver):
         z0, z1 = Z['mid0'], Z['trans']
         c.fill(-s1, -s0, Z['up0'] - .5, Z['up0'], (50, 41, 37), .5); c.fill(-s1, -s0, Z['led0'], Z['mid0'], (40, 34, 35), .5)
         rooms = [(-1.4, .6, (46, 46, 58)), (.6, 4.1, (51, 50, 62)), (4.1, 6.2, (45, 43, 52)), (6.2, 8.5, (58, 53, 58)), (8.5, 12.87, (34, 36, 52)), (12.87, 17.1, (72, 65, 60)), (17.1, 21.5, (55, 47, 47)),
-                 (21.5, 25.9, (74, 61, 52)), (25.9, 28.4, (47, 40, 41)), (28.4, 29.6, (92, 78, 64)), (29.6, 32.8, (62, 53, 51)), (32.8, 36.3, (57, 48, 47)), (36.3, 41, (62, 50, 45)), (41, 47, (55, 43, 40)), (47, 53, (64, 50, 43)),
-                 (62, 66, (60, 46, 42)), (66, 71, (70, 54, 45)), (71, 95, (58, 45, 41))]
+                 (21.5, 25.9, (72, 60, 51)), (25.9, 28.4, (47, 40, 41)), (28.4, 29.6, (92, 78, 64)), (29.6, 32.8, (62, 53, 51)), (32.8, 36.3, (57, 48, 47)), (36.3, 41, (62, 50, 43)), (41, 47, (62, 46, 38)), (47, 53, (72, 54, 40)),
+                 (61, 66, (60, 46, 42)), (66, 71, (70, 54, 45)), (71, 95, (58, 45, 41))]
         for a, e, col in rooms: c.fill(-min(e, s1), -max(a, s0), z0, z1, col)
         x = c.X; pl = 1 + .10 * np.sin(x * 7.1) * np.sin(x * 2.3 + 1) + .05 * np.sin(x * 17); c.N[c.box(-s1, -s0, z0, z1)] *= pl[None, :, None]    # curtain folds
         if s0 < 10:
             c.fill(-36.2, -33., z0, 21.3, (31, 26, 36)); c.fill(-24.9, -23.6, z0, 17.4, (104, 90, 74)); c.fill(-22., -18., 21.2, z1, (84, 72, 62), a=.6)
             c.fill(-12.2, -9.2, z0, 22.6, (30, 33, 52)); c.fill(-7.9, -6.3, 21.4, z1, (78, 72, 72)); c.fill(-14.6, -13.4, 17.5, 21, (52, 46, 46))
-            c.fill(-11.9, -10.9, 19.3, 19.75, (52, 214, 120))
+            c.fill(-11.7, -10.7 + .1, 19.25, 19.75, (52, 214, 120))
         c.grad(-s1, -s0, z1, Z['mid1'], (84, 76, 68), (66, 60, 56)); c.shade(-s1, -s0, z1 - 1.2, z1, 1., .8)
         c.fill(-s1, -s0, z0, z0 + .45, (74, 63, 55), .3)
         if s0 < 5: c.slats(-4.1, 1.4, z1 - .2, Z['mid1'], .36, (72, 66, 66), (38, 34, 38))
-        c.vglow(X(lo), z0, z1, WARM, (.36, .8), (.05, 2.4)); c.vglow(X(lo), z1, Z['mid1'], WARM, (.34, 1.8), (.1, 3.))
+        c.vglow(X(lo), z0, z1, WARM, (.34, .5), (.03, 1.9)); c.vglow(X(lo), z1, Z['mid1'], WARM, (.36, 1.9), (.13, 3.))
         # --- band above the canopy
-        c.grad(-s1, -s0, Z['can1'] - .9, Z['led0'], (76, 71, 67), (64, 59, 60)); c.N[c.box(-s1, -s0, 12.4, Z['led0'])] *= (.55 + .55 * np.clip((-x - 2) / 26, 0, 1))[None, :, None]
+        c.grad(-s1, -s0, Z['can1'] - .9, Z['led0'], (88, 82, 74), (76, 70, 69)); c.N[c.box(-s1, -s0, 12.4, Z['led0'])] *= (.42 + .74 * np.clip((-x - 2) / 26, 0, 1))[None, :, None]
         c.tex(-s1, -s0, 12.4, Z['led0'], 'concrete_bare', 14, .5, .1)
         for j in SEAM[::2]:
             if s0 < j < s1: c.fill(-j - .05, -j + .05, Z['can1'], Z['led0'], (34, 31, 33), -.4)
         c.fill(-s1, -s0, Z['band1'], 12.45, (118, 98, 84)); c.shade(-s1, -s0, Z['band1'], 12.45, .8, 1.1)
+        c.fill(-s1, -s0, 0, Z['band1'], (50, 45, 48))
         if s0 < 10: ground(c); sign(c)
         else:
             c.grad(-s1, -s0, 0, 15.2, (46, 36, 44), (66, 48, 40)); c.tex(-s1, -s0, 0, 15.2, 'render_painted', 9, .8); c.fill(-68.5, -63.6, 0., 9.4, (74, 58, 160)); c.shade(-68.5, -63.6, 0, 9.4, .6, 1.15)
@@ -176,8 +177,8 @@ def paint(ver):
         c.slats(-52., -48.9, 0, Z['band0'] + 3.8, .42, (150, 148, 178), (84, 80, 104)); 
     def sign(c):                            # the blue band with CB BANK; geometry letters go on top in version a
         z0, z1 = Z['band0'], Z['band1']; m = (z0 + z1) / 2
-        c.fill(-48.9, -.6, z0, z1, (3, 34, 246), .6); b = c.box(-48.9, -.6, z0, z1)
-        g = .5 + .5 * np.sin(c.X[b[1]] * .9) * np.sin(c.X[b[1]] * .37 + 1); c.N[b] += (g[None, :, None] ** 3) * np.array([.012, .075, .02]) ; c.shade(-48.9, -.6, z0, z0 + .5, .8, 1.)
+        c.fill(-48.9, -.6, z0, z1, (2, 27, 247), .6); b = c.box(-48.9, -.6, z0, z1)
+        g = .5 + .5 * np.sin(c.X[b[1]] * .9) * np.sin(c.X[b[1]] * .37 + 1); c.N[b] += (g[None, :, None] ** 3) * np.array([.004, .035, .01]) ; c.shade(-48.9, -.6, z0, z0 + .5, .8, 1.)
         c.fill(-52., -49.2, 7.1, z1 + .15, (4, 40, 240), .6)
         c.disc(-50.6, 10.1, 1.05, (196, 224, 246)); c.text(-50.6, 7.75, .34, 'CB BANK', (225, 224, 255))
         c.disc(-22.6, m, 1.15, (206, 226, 248)); c.text(-16.7, 9.45, .5, 'The Central Branch', (214, 218, 255), False, fit=4.8); c.text(-45.6, 9.45, .42, 'The Central Branch', (214, 218, 255), False, fit=3.8)
@@ -190,6 +191,7 @@ def paint(ver):
                 for s in (3.9, 8.5, 12.87, 17.1, 21.5, 28.4, 32.8, 36.3): 
                     if l is lo: c.fill(-s - .1, -s + .1, z0, z1, (112, 96, 80), .4)
             for s in l:
+                if front(s): s -= .75 * (69.6 - s) / 83     # drawn on the wall, so moved to where the strip is seen from the road
                 if front(s):                # the bronze side of the fin, the strip's reflection in the glass, the strip itself
                     c.fill(-s - .62, -s - .15, z0, z1, (108, 74, 58)); c.fill(-s - 1.05, -s - .9, z0 + .2, z1 - .5, (222, 158, 88))
                     if l is lo and 15 < s < 17: c.fill(-s - 1.95, -s - 1.8, z0 + .2, z1 - .5, (196, 140, 88))
@@ -199,18 +201,18 @@ def paint(ver):
         for z in (Z['up0'], Z['mid0']): c.shade(x0, x1, z - 1.7, z - .75, 1., .72)
         c.shade(x0, x1, 10.6, Z['band1'], 1., .94)
     def pier(k):                            # stone + louvre pier of the north side
-        c = C(-S_P1, -S_P0, 0., Z['top'], k); a, m, e = -S_P1, -56.2, -S_P0
+        c = C(-S_P1, -S_P0, 0., Z['top'], k); a, m, e = -S_P1, -55.5, -S_P0
         c.fill(a, e, 0, Z['top'], (190, 138, 78)); b = c.box(a, e, 12.4, Z['top']); c.N[b] *= (.62 + .75 * np.clip((c.X - a) / 6.5, 0, 1))[None, :, None]
         c.tex(a, e, 12.4, Z['top'], 'concrete_bare', 9, .7); 
         for z in (15.6, 20.2, 24.8, 29.4): c.fill(a, e, z, z + .1, (92, 62, 38), -.3)
-        for z0, z1 in ((14.2, 19.8), (20.8, 25.4), (26.4, 32.6)): c.fill(m - .1, e - .4, z0 - .1, z1 + .1, (150, 104, 58)); c.slats(m, e - .5, z0, z1, .34, (142, 98, 56), (52, 34, 24))
-        c.grad(a, e, 0, 12.4, (116, 104, 118), (176, 176, 236)); c.tex(a, m, 0, 12.4, 'concrete_bare', 9, .6); c.slats(m, e, .3, 12.4, .42, (152, 150, 184), (84, 80, 108)); c.shade(a, e, 0, 2.5, .7, 1.)
+        for z0, z1 in ((14.2, 19.8), (20.8, 25.4), (26.4, 32.6)): c.fill(m - .1, e - .3, z0 - .1, z1 + .1, (122, 84, 48)); c.slats(m, e - .4, z0, z1, .34, (116, 80, 48), (52, 34, 24))
+        c.grad(a, e, 0, 12.4, (98, 88, 104), (138, 134, 184)); c.tex(a, m, 0, 12.4, 'concrete_bare', 9, .6); c.slats(m, e, .3, 12.4, .42, (152, 150, 184), (84, 80, 108)); c.shade(a, e, 0, 2.5, .8, 1.)
         return c
 
     def dark(k):                            # the dark block over the two shops
         c = C(DX0, DX1, DZ0, DT1, k); D = (57, 57, 85)
-        c.fill(DX0, DX1, DZ0, DT1, D); b = c.box(DX0, DX1, DZ0, DT1); c.N[b] *= (1.18 - .3 * np.clip((c.Zv - DZ0) / 16, 0, 1))[:, None, None]
-        g = np.clip(1 - np.abs(c.X - 24.5) / 6, 0, 1) * 1.; c.N[b] += (g[None] * np.clip(1 - (c.Zv - DZ0) / 9, 0, 1)[:, None])[..., None] * np.array([.03, .016, .006])
+        c.fill(DX0, DX1, DZ0, DT1, D); b = c.box(DX0, DX1, DZ0, DT1); c.N[b] *= ((1.02 - .2 * np.clip((c.Zv - DZ0) / 16, 0, 1))[:, None] * (.72 + .28 * np.clip((c.X - 2) / 9, 0, 1))[None])[..., None]
+        g = np.clip(1.6 - np.abs(c.X - 24.) / 5.5, 0, 1); c.N[b] += (g[None] * np.clip(1 - (c.Zv - DZ0) / 9, 0, 1)[:, None])[..., None] * np.array([.085, .06, .045])
         c.tex(DX0, DX1, DZ0, DT1, 'steel_painted', 9, .55, .08); x = DX0
         while x < DX1: c.fill(x - .05, x + .05, DZ0, DT1, (38, 37, 58), -.4); x += 2.115
         for z in (16.6, 22.9, 28.9): c.fill(DX0, DX1, z - .05, z + .05, (38, 37, 58), -.4)
@@ -251,13 +253,16 @@ def paint(ver):
         return c
     # small pieces
     def simple(w, h, k, fn): c = C(0, w, 0, h, k); fn(c); return c
-    def brick(c): c.grad(0, c.x1, 0, c.z1, (150, 112, 112), (84, 68, 73)); c.grad(0, c.x1, 0, 11.5, (112, 84, 84), (206, 156, 142)); c.tex(0, c.x1, 0, c.z1, 'brick_red', 5, 1.1, .5); c.shade(0, c.x1, 10.8, 12.4, 1., .8)
+    def brick(c): c.grad(0, c.x1, 0, c.z1, (96, 78, 80), (76, 62, 68)); c.grad(0, c.x1, 0, 11.5, (118, 90, 90), (206, 154, 146)); c.tex(0, c.x1, 0, c.z1, 'brick_red', 2.6, .32, .5); c.shade(0, c.x1, 10.8, 12.4, 1., .8)
     def fairy(c):                           # pylon wrapped in warm light strings
-        c.fill(0, c.x1, 0, c.z1, (186, 128, 62)); r = rng.random((c.h // 2 + 1, c.w // 2 + 1)).repeat(2, 0).repeat(2, 1)[:c.h, :c.w]; row = ((c.Zv * 3.2) % 1 < .62)[:, None]
-        c.N = np.where((r > .28)[..., None] & row[..., None], lin((255, 222, 146)), c.N); c.N = np.where((r > .82)[..., None], lin((255, 248, 206)), c.N); c.fill(0, .12, 0, c.z1, (112, 62, 34)); c.fill(c.x1 - .12, c.x1, 0, c.z1, (112, 62, 34)); c.H = r * .5
-    def hedge(c):
-        c.fill(0, c.x1, 0, c.z1, (43, 52, 48)); c.tex(0, c.x1, 0, c.z1, 'grass_lawn', 4, 1.25, 1.); c.shade(0, c.x1, 0, c.z1, .72, 1.25)
-        r = rng.random((c.h // 3 + 1, c.w // 3 + 1)).repeat(3, 0).repeat(3, 1)[:c.h, :c.w]; c.N *= (.72 + .62 * r)[..., None]
+        c.fill(0, c.x1, 0, c.z1, (206, 146, 66)); r = rng.random((c.h // 2 + 1, c.w // 2 + 1)).repeat(2, 0).repeat(2, 1)[:c.h, :c.w]; row = ((c.Zv * 3.2) % 1 < .62)[:, None]
+        c.N = np.where((r > .28)[..., None] & row[..., None], lin((255, 232, 140)), c.N); c.N = np.where((r > .82)[..., None], lin((255, 248, 206)), c.N); c.fill(0, .12, 0, c.z1, (112, 62, 34)); c.fill(c.x1 - .12, c.x1, 0, c.z1, (112, 62, 34)); c.H = r * .5
+    def hedge(c):                           # small leaves, dark gaps between them
+        im = Image.new('RGB', (c.w * 2, c.h * 2), (22, 29, 26)); d = ImageDraw.Draw(im); k = c.k * 2
+        for i in range(5200):
+            x, y, an, L = rng.random() * im.width, rng.random() * im.height, rng.random() * 6.28, k * rng.uniform(.13, .24); g = rng.uniform(.55, 1.25) * (.72 + .5 * (i / 5200)); u, v = math.cos(an), math.sin(an)
+            for dx in (-im.width, 0, im.width): d.polygon([(x + dx - u * L, y - v * L), (x + dx - v * L * .42, y + u * L * .42), (x + dx + u * L, y + v * L), (x + dx + v * L * .42, y - u * L * .42)], fill=tuple(int(min(255, q * g)) for q in (47, 60, 53)))
+        c.N[:] = lin(np.asarray(im.resize((c.w, c.h), 1))); c.H = c.N[..., 1] / c.N[..., 1].max(); c.shade(0, c.x1, 0, c.z1, .85, 1.35)
     def soffit(c):                          # x along the wall, z = out from the wall (0) to the edge; blue light of the sign on it
         c.grad(0, c.x1, 0, c.z1, (150, 142, 236), (92, 86, 176)); c.fill(0, c.x1, 0, .5, (236, 214, 200)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3); x = 1.5
         while x < c.x1: c.fill(x - .04, x + .04, 0, c.z1, (74, 68, 140)); x += 4.2
@@ -267,6 +272,9 @@ def paint(ver):
     def metal(c): c.fill(0, c.x1, 0, c.z1, (46, 39, 38)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .7)
     def frame(c): c.fill(0, c.x1, 0, c.z1, (126, 108, 86)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 5, .4)
     def stone(c): c.fill(0, c.x1, 0, c.z1, (92, 82, 76)); c.tex(0, c.x1, 0, c.z1, 'pavers_forecourt', 8, .8, .4)
+    def slat(c): c.fill(0, c.x1, 0, c.z1, (80, 80, 110)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 5, .4)
+    def lit(c): c.grad(0, c.x1, 0, c.z1, (238, 196, 140), (120, 86, 66)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3)    # soffit in warm light
+    def plain(c): c.grad(0, c.x1, 0, c.z1, (104, 96, 106), (150, 138, 148)); c.tex(0, c.x1, 0, c.z1, 'concrete_bare', 7, .5)
     def tread(c): c.grad(0, c.x1, 0, 1, (70, 58, 50), (226, 190, 158)); c.tex(0, c.x1, 0, 1, 'concrete_bare', 6, .5)
     def ghost(c): c.fill(0, 1, 0, 1, (226, 166, 88)); c.fill(0, 1, 0, .12, (150, 96, 50)); c.fill(0, 1, .9, 1, (170, 112, 60))
     def blade(txt):
@@ -291,8 +299,8 @@ def paint(ver):
     s = 1. if flat else 1.
     K['brick'] = (simple(3.5, 32.4, 24, brick), 8.5 * s, 1); K['fairy'] = (simple(1.3, 10., 48, fairy), 24, 1); K['hedge'] = (simple(9, 3.4, 40, hedge), 17, 0)
     K['soffit'] = (simple(12.6, 4.1, 24, soffit), 10, 0); K['cove'] = (simple(4, 1, 24, cove), 14, 0); K['fascia'] = (simple(10, 1, 32, fascia), 18, 0)
-    for n, fn, w, h in (('bronze', bronze, 3, 2), ('metal', metal, 5, 2), ('frame', frame, 3, 1.5), ('stone', stone, 7, 4)): K[n] = (simple(w, h, 24, fn), 14, 0)
-    K['tread'] = (simple(4, 1, 24, tread), 14, 0); K['ghost'] = (simple(1, 1, 24, ghost), 16, 0); K['totem'] = (simple(2., 12.4, 32, totem), 14, 1)
+    for n, fn, w, h in (('bronze', bronze, 3, 2), ('metal', metal, 5, 2), ('frame', frame, 3, 1.5), ('stone', stone, 7, 4), ('slat', slat, 3, .5), ('lit', lit, 5, 3.2)): K[n] = (simple(w, h, 24, fn), 14, 0)
+    K['tread'] = (simple(4, 1, 24, tread), 14, 0); K['ghost'] = (simple(1, 1, 24, ghost), 16, 0); K['totem'] = (simple(2., 12.4, 32, totem), 14, 1); K['post'] = (simple(1.7, 12.4, 24, plain), 9, 1)
     K['bl1'] = (simple(2.6, 1.6, 40, blade(NAME1[0])), 24, 0); K['bl2'] = (simple(2.6, 1.6, 40, blade(NAME2[0])), 24, 0)
 
     # --- packing into one square sheet (largest free rectangles), 3 px of the edge colour around each piece

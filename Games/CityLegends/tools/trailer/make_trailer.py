@@ -1,0 +1,99 @@
+"""make_trailer.py: writes the two Studio texts of the 30 s trailer (README.md beside it).
+  python tools/trailer/make_trailer.py          trailer.json + film.json + *.src.luau -> stage_server.luau, film_client.luau
+  python tools/trailer/make_trailer.py --copy   takes the newest build/swarm27/trailer.json first
+trailer.json is the storyboard as it was planned (don't edit it here), film.json is what the builder added."""
+import json, os, re, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+LIMIT = 60000
+
+
+def read(name):
+    return open(os.path.join(HERE, name), encoding="utf-8").read()
+
+
+def lua(v):
+    """a Python value as a Luau table"""
+    if v is None:
+        return "nil"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return f"{v:.6g}" if abs(v) < 1000 else f"{v:.7g}"
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, dict):
+        return "{" + ",".join((k if re.fullmatch(r"[A-Za-z_]\w*", k) else f'["{k}"]') + "=" + lua(x) for k, x in v.items() if x is not None) + "}"
+    return "{" + ",".join(lua(x) for x in v) + "}"
+
+
+def path(keys):
+    return [[k["t"], *k["pos"]] for k in keys]
+
+
+def car_def(c):
+    out = {"id": c["id"]}
+    if "accent" in c:  # (the hero drives in its own paint: nothing to set)
+        out["look"] = {"paint": c["paint"], "accent": c["accent"], "finish": "gloss", "plate": c["plate"]}
+        out["job"] = "police" if c["plate"] == "POLICE" else "taxi"
+    return out
+
+
+def data():
+    plan, film = json.loads(read("trailer.json")), json.loads(read("film.json"))
+    cars, shots = {}, []
+    for s in plan["shots"]:
+        x = film["shots"][str(s["n"])]
+        o = {"n": s["n"], "from": s["from"], "to": s["to"], "hour": s["hour"], "kind": x.get("kind"), "place": x.get("place"),
+             "traffic": x.get("traffic"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "cars": [], "props": [], "people": []}
+        if s.get("camera"):
+            o["cam"] = [[k["t"], *k["pos"], *k["look"], k["fov"]] for k in s["camera"]]
+        rig = s.get("camera_rig") or {}
+        if "pos_from_eye" in rig:
+            o["rig"] = {"eye": rig["pos_from_eye"], "fov": rig["fov"]}
+        if o["kind"] != "crate" and s.get("car"):
+            who = "taxi" if s["car"].get("plate") == "TAXI" else "hero"
+            cars[who] = car_def(s["car"])
+            o["cars"].append({"who": who, "path": path(s["car_path"]), **x["hero"]})
+        for p in s.get("props") or []:
+            if "car" in p:
+                cars["patrol"] = car_def(p["car"])
+                o["cars"].append({"who": "patrol", "path": path(p["path"]), **x["patrol"]})
+            else:
+                what = next(k for k in film["props"] if p["what"].startswith(k))
+                o["props"].append({"who": film["props"][what], "white": what.startswith("white") or None, "path": path(p["path"])})
+        for i, p in enumerate(x.get("people") or []):
+            j = s["people"][i]
+            keys = [k for k in j["path"] if k["pos"] != "driver seat (Eye)"] if "path" in j else [{"t": s["from"], "pos": j["pos"]}]
+            o["people"].append({**p, "path": path(keys)})
+        if o["kind"] == "crate":
+            o.update(start=s["scene_start_t"], reveal=s["events_t"]["reveal"], crate=x["crate"], rarity=x["rarity"], car=s["car"]["id"])
+        if o["kind"] == "atm":
+            o.update(atm=x["atm"], lead=x["lead"], catch=x["catch"])
+        if o["kind"] == "logo":
+            o.update(wide=s["overlay"]["width_of_frame"], scale=s["overlay"]["scale"])
+            logo = re.search(r"UI\.LOGO_WORDS (rbxassetid://\d+)", s["image_other"])[1]
+            assert f'UI.LOGO_WORDS = "{logo}"' in open(ROOT + "/src/client/UI.lua", encoding="utf-8").read(), "UI.LOGO_WORDS is another picture now"
+            o["image"] = logo
+        shots.append(o)
+    anims = {k: {"length": a["length"], "keys": a.get("keys"), "steer": a.get("steer"), "root": [[c if c != "seat" else None for c in r] for r in a.get("root_in_car", [])[:-1]] or None}
+             for k, a in plan["animations"].items()}
+    return {"cars": cars, "rest": plan["animation_format"]["defaults"], "anims": anims, "places": film["places"], "shots": shots}
+
+
+def main():
+    if "--copy" in sys.argv:
+        shutil.copyfile(os.path.join(ROOT, "build", "swarm27", "trailer.json"), os.path.join(HERE, "trailer.json"))
+    d = data()
+    for name, part in (("film_client", d), ("stage_server", {"cars": d["cars"], "places": d["places"]})):
+        src = read(name + ".src.luau")
+        assert src.count("--[[DATA]] {}") == 1, name + ": where does the data go?"
+        text = src.replace("--[[DATA]] {}", lua(part))
+        assert len(text) < LIMIT, f"{name}.luau has {len(text)} characters, the limit is {LIMIT}"
+        open(os.path.join(HERE, name + ".luau"), "w", encoding="utf-8", newline="\n").write(text)
+        print(f"{name}.luau: {len(text)} characters")
+
+
+if __name__ == "__main__":
+    main()

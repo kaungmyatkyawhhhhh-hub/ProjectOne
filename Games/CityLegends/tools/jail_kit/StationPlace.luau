@@ -187,7 +187,7 @@ local function pieces(which)
 end
 local later = {} -- (fidelity sticks only once the part is in the place)
 
-local map = workspace:FindFirstChild("Yangon")
+local map = workspace:FindFirstChild("Yangon") or workspace:FindFirstChild("Yangon1to1")
 local old = map:FindFirstChild("PoliceStation")
 if old then old:Destroy() end
 local station = Instance.new("Model")

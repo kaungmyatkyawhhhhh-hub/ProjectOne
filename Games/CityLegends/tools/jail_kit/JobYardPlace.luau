@@ -75,7 +75,7 @@ local function pieces(which)
 	return out
 end
 
-local map = workspace:FindFirstChild("Yangon")
+local map = workspace:FindFirstChild("Yangon") or workspace:FindFirstChild("Yangon1to1")
 local old = map:FindFirstChild("JobYard")
 if old then old:Destroy() end
 local yard = Instance.new("Model")

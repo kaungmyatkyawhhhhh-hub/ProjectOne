@@ -1,0 +1,923 @@
+{
+ "about": "Myanmar City, 30 second trailer: plan for the builder. Nothing is built. Story and reasons: City Legends/2026-12-26 Trailer - storyboard 30 seconds.md",
+ "units": "studs (3 = 1 m), seconds of the finished video, degrees, vertical field of view; positions are world positions, game Y up",
+ "rules": [
+  "Studio only, never in a published version, so it costs players nothing",
+  "no guns, no typed name, no real brand close up, no flags",
+  "within the pagoda circles of shared/HolyPlaces and in shot 10: no loud car, police, money or logo",
+  "cars and engine sounds stay as they are",
+  "Roblox characters only"
+ ],
+ "beat": {
+  "bpm": 128,
+  "beat_s": 0.46875,
+  "bar_s": 1.875,
+  "bars": 16,
+  "length_s": 30.0,
+  "marks": {
+   "silence_from": 6.8,
+   "drop_1": 7.5,
+   "break_from": 18.75,
+   "silence_2_from": 22.266,
+   "drop_2": 22.5,
+   "last_hit": 28.125
+  }
+ },
+ "picture": {
+  "size": "1920x1080, 16:9, 60 fps",
+  "phone_cut": "the car stays in the middle third, so a 9:16 cut works",
+  "hud": "hidden",
+  "motion_blur": "none"
+ },
+ "stage": {
+  "hour": "workspace attribute PreviewHour = the shot's hour",
+  "rain": "workspace attribute PreviewRain = false",
+  "traffic": "held back within 300 studs, the props are placed by the script",
+  "camera": "CameraType Scriptable. Between keys: centripetal Catmull-Rom for pos and look, linear for fov. CFrame.lookAt(pos, look), then roll_deg about the view axis.",
+  "car_path": "Points are the lane surface under the car, keys one beat apart: Catmull-Rom, car faces along the path and stands at its normal ride height.",
+  "slow_filming": "The scripts run on a clock of their own (t), so a shot can be played at 1/4 speed and sped up again if the PC drops frames."
+ },
+ "shots": [
+  {
+   "from": 0,
+   "to": 1.875,
+   "title": "The gap",
+   "place": "Kabar Aye Pagoda Road, middle lane north of No.1 Industrial Road",
+   "hour": 21,
+   "rain": false,
+   "action": "The yellow hypercar drives straight at the camera, threads between a city bus and a white saloon, and passes the lens on beat 3 (1.406 s).",
+   "one_thing": "the yellow nose and its two headlights",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 0.0, "pos": [34716.4, 49.4, 26690.0]},
+    {"t": 0.23438, "pos": [34720.8, 49.7, 26655.1]},
+    {"t": 0.46875, "pos": [34725.1, 50.0, 26620.2]},
+    {"t": 0.70312, "pos": [34729.5, 50.3, 26585.3]},
+    {"t": 0.9375, "pos": [34733.7, 50.5, 26550.4]},
+    {"t": 1.17188, "pos": [34737.8, 50.7, 26515.5]},
+    {"t": 1.40625, "pos": [34742.0, 50.9, 26480.6]},
+    {"t": 1.64062, "pos": [34746.1, 51.0, 26445.7]},
+    {"t": 1.875, "pos": [34750.3, 51.1, 26410.8]}
+   ],
+   "speed_studs_s": 150,
+   "props": [
+    {
+     "what": "city bus",
+     "path": [
+      {"t": 0.0, "pos": [34718.7, 50.2, 26590.7]},
+      {"t": 0.23438, "pos": [34720.5, 50.3, 26576.7]},
+      {"t": 0.46875, "pos": [34722.2, 50.4, 26562.8]},
+      {"t": 0.70312, "pos": [34723.8, 50.5, 26548.8]},
+      {"t": 0.9375, "pos": [34725.5, 50.6, 26534.8]},
+      {"t": 1.17188, "pos": [34727.1, 50.7, 26520.9]},
+      {"t": 1.40625, "pos": [34728.8, 50.7, 26506.9]},
+      {"t": 1.64062, "pos": [34730.4, 50.8, 26492.9]},
+      {"t": 1.875, "pos": [34732.1, 50.9, 26479.0]}
+     ]
+    },
+    {
+     "what": "white saloon from the traffic list",
+     "path": [
+      {"t": 0.0, "pos": [34735.8, 50.0, 26615.1]},
+      {"t": 0.23438, "pos": [34737.6, 50.2, 26601.1]},
+      {"t": 0.46875, "pos": [34739.3, 50.3, 26587.1]},
+      {"t": 0.70312, "pos": [34741.0, 50.4, 26573.2]},
+      {"t": 0.9375, "pos": [34742.7, 50.5, 26559.2]},
+      {"t": 1.17188, "pos": [34744.4, 50.5, 26545.3]},
+      {"t": 1.40625, "pos": [34746.0, 50.6, 26531.3]},
+      {"t": 1.64062, "pos": [34747.7, 50.7, 26517.3]},
+      {"t": 1.875, "pos": [34749.3, 50.8, 26503.4]}
+     ]
+    }
+   ],
+   "camera": [
+    {"t": 0.0, "pos": [34724.1, 51.6, 26668.6], "look": [34716.6, 51.4, 26688.0], "fov": 45},
+    {"t": 0.23438, "pos": [34728.4, 51.9, 26633.9], "look": [34721.0, 51.7, 26653.1], "fov": 45},
+    {"t": 0.46875, "pos": [34732.7, 52.2, 26599.9], "look": [34725.4, 52.0, 26618.2], "fov": 45},
+    {"t": 0.70312, "pos": [34736.8, 52.4, 26566.7], "look": [34729.7, 52.3, 26583.4], "fov": 45},
+    {"t": 0.9375, "pos": [34740.6, 52.6, 26534.6], "look": [34733.9, 52.5, 26548.5], "fov": 47.0},
+    {"t": 1.17188, "pos": [34744.3, 52.8, 26503.7], "look": [34738.1, 52.7, 26513.5], "fov": 52.0},
+    {"t": 1.40625, "pos": [34747.8, 52.9, 26474.1], "look": [34743.8, 53.3, 26461.2], "fov": 57.0},
+    {"t": 1.64062, "pos": [34750.6, 53.0, 26450.3], "look": [34749.4, 53.5, 26409.9], "fov": 60},
+    {"t": 1.875, "pos": [34753.5, 53.1, 26426.6], "look": [34753.4, 53.5, 26374.9], "fov": 60}
+   ],
+   "ease": "Catmull-Rom through the keys; the car gains on the camera with u^2.4",
+   "roll_deg": [
+    [0, 0],
+    [1.40625, -3],
+    [1.875, 0]
+   ],
+   "animation": null,
+   "sound": [
+    "0.000 engine at high revs and one gong stroke, no fade in",
+    "1.406 close pass: engine drops in pitch, wind past the lens"
+   ],
+   "shows": "fast driving through real city traffic",
+   "live_now": true,
+   "staged": "bus and saloon put in place",
+   "page_cut": true,
+   "page_note": "film a real pass",
+   "n": 1,
+   "beats": 4.0
+  },
+  {
+   "from": 1.875,
+   "to": 3.75,
+   "title": "Hands on the wheel",
+   "place": "same road, further north, inside the car",
+   "hour": 21,
+   "rain": false,
+   "action": "Two hands turn the wheel to change lanes. Street lamps run along the glass.",
+   "one_thing": "the hands",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 1.875, "pos": [34753.9, 51.1, 26380.0]},
+    {"t": 2.34375, "pos": [34758.9, 51.2, 26335.8]},
+    {"t": 2.8125, "pos": [34763.9, 51.2, 26291.5]},
+    {"t": 3.28125, "pos": [34771.7, 51.1, 26247.7]},
+    {"t": 3.75, "pos": [34779.0, 51.0, 26203.8]}
+   ],
+   "speed_studs_s": 95,
+   "lane_change": "to lane 1 between 2.34 and 3.28 s (offset -10 studs, smoothstep)",
+   "camera_rig": {
+    "space": "car attribute Eye (CFrame); X away from the driver = towards the other seat",
+    "pos_from_eye": [
+     [1.875, 1.9, 0.15, 0.25],
+     [3.75, 1.6, 0.05, 0.05]
+    ],
+    "look": "car attribute SteerMount (wheel centre)",
+    "fov": [
+     [1.875, 52],
+     [3.75, 46]
+    ]
+   },
+   "camera": null,
+   "ease": "sine in and out, one slow push in",
+   "animation": "hand_on_wheel",
+   "sound": [
+    "2.344 tyre hiss on the turn",
+    "engine heard from inside, low-pass"
+   ],
+   "shows": "you drive it yourself, your own avatar at the wheel",
+   "live_now": false,
+   "needs": "version 2987 or later (the driver is visible since 26 Dec)",
+   "staged": "filmed from a second player, because your own body is hidden in the cockpit view",
+   "page_cut": true,
+   "n": 2,
+   "beats": 4.0
+  },
+  {
+   "from": 3.75,
+   "to": 5.625,
+   "title": "Taxi",
+   "place": "pavement by Myanmar Plaza, Kabar Aye Pagoda Road",
+   "hour": 17.4,
+   "rain": false,
+   "action": "A friend waves. Our yellow taxi comes past the lens and stops right beside them.",
+   "one_thing": "the waving arm, then the taxi",
+   "car": {
+    "id": "toyoka_chaser",
+    "paint": [236, 186, 34],
+    "accent": [24, 24, 26],
+    "plate": "TAXI"
+   },
+   "car_path": [
+    {"t": 3.75, "pos": [34611.4, 40.1, 27601.4]},
+    {"t": 4.21875, "pos": [34616.2, 40.4, 27564.8]},
+    {"t": 4.6875, "pos": [34619.2, 40.6, 27541.8]},
+    {"t": 5.15625, "pos": [34620.5, 40.7, 27532.3]},
+    {"t": 5.625, "pos": [34620.5, 40.7, 27532.0]}
+   ],
+   "speed_studs_s": "93 to 0, quadratic ease out, stands still at 5.25",
+   "people": [
+    {
+     "who": "a friend: a second player, own avatar (R15)",
+     "pos": [34628.8, 41.2, 27532.1],
+     "face": "south, towards the camera and the coming taxi"
+    }
+   ],
+   "camera": [
+    {"t": 3.75, "pos": [34624.6, 43.5, 27551.7], "look": [34627.2, 44.1, 27531.9], "fov": 50.0},
+    {"t": 4.21875, "pos": [34624.7, 43.5, 27550.9], "look": [34626.6, 44.1, 27531.8], "fov": 49.2},
+    {"t": 4.6875, "pos": [34624.8, 43.5, 27550.0], "look": [34626.1, 44.1, 27531.7], "fov": 48.5},
+    {"t": 5.15625, "pos": [34624.9, 43.5, 27549.2], "look": [34625.5, 44.1, 27531.7], "fov": 47.8},
+    {"t": 5.625, "pos": [34625.0, 43.5, 27548.4], "look": [34625.0, 44.1, 27531.6], "fov": 47.0}
+   ],
+   "ease": "sine in and out",
+   "animation": "wave_down_taxi",
+   "sound": [
+    "4.219 short horn",
+    "5.063 soft brakes, a door handle"
+   ],
+   "shows": "jobs and friends riding along",
+   "live_now": true,
+   "staged": "the wave is acted; in the job there is only a label at the pick-up",
+   "page_cut": false,
+   "page_note": "use a real taxi pick-up instead",
+   "n": 3,
+   "beats": 4.0
+  },
+  {
+   "from": 5.625,
+   "to": 8.90625,
+   "title": "The crate",
+   "place": "the game's own opening scene (client/CrateOpening, its stage at y 3800)",
+   "hour": null,
+   "rain": false,
+   "action": "The container goes dark, the doors swing, the flash hits on the drop: the yellow hypercar stands there.",
+   "one_thing": "the doors, then the car",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "scene_start_t": 5.02,
+   "events_t": {
+    "lands": 5.72,
+    "dark": 6.2,
+    "doors": 6.8,
+    "reveal": 7.5,
+    "buttons": 9.3
+   },
+   "camera": null,
+   "camera_rig": {
+    "space": "the scene's own camera, not changed"
+   },
+   "ease": "the scene's own",
+   "animation": null,
+   "sound": [
+    "the scene's own sounds",
+    "6.800 to 7.500 music silent, only the doors",
+    "7.500 first drop"
+   ],
+   "shows": "crates with rare cars",
+   "live_now": true,
+   "staged": "test account with a chosen result; a real Legendary is 6% in the Premium crate, at least one in 8",
+   "page_cut": true,
+   "hide_ui": true,
+   "note": "cut at 8.906, before the buttons at 9.300",
+   "n": 4,
+   "beats": 7.0
+  },
+  {
+   "from": 8.90625,
+   "to": 11.25,
+   "title": "Into the avenue",
+   "place": "No.1 Industrial Road into Kabar Aye Pagoda Road, towards Myanmar Plaza",
+   "hour": 17.8,
+   "rain": false,
+   "action": "The hypercar slides through the wide left turn. The camera rises and the avenue opens with the towers of Myanmar Plaza.",
+   "one_thing": "the car, then the towers",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 8.90625, "pos": [34735.0, 46.8, 26983.5]},
+    {"t": 9.375, "pos": [34684.4, 46.8, 26979.8]},
+    {"t": 9.84375, "pos": [34650.7, 46.6, 27009.2]},
+    {"t": 10.3125, "pos": [34636.2, 46.4, 27050.7]},
+    {"t": 10.78125, "pos": [34629.6, 46.0, 27093.1]},
+    {"t": 11.25, "pos": [34626.0, 45.6, 27135.0]}
+   ],
+   "speed_studs_s": 97,
+   "camera": [
+    {"t": 8.90625, "pos": [34676.0, 50.5, 26925.0], "look": [34690.0, 48.0, 26975.0], "fov": 54.0},
+    {"t": 9.375, "pos": [34675.4, 55.1, 26920.8], "look": [34691.0, 51.5, 27019.2], "fov": 54.8},
+    {"t": 9.84375, "pos": [34673.9, 66.0, 26910.9], "look": [34693.5, 60.0, 27124.6], "fov": 56.8},
+    {"t": 10.3125, "pos": [34672.1, 79.0, 26899.1], "look": [34696.5, 70.0, 27250.4], "fov": 59.2},
+    {"t": 10.78125, "pos": [34670.6, 89.9, 26889.2], "look": [34699.0, 78.5, 27355.8], "fov": 61.2},
+    {"t": 11.25, "pos": [34670.0, 94.5, 26885.0], "look": [34700.0, 82.0, 27400.0], "fov": 62.0}
+   ],
+   "ease": "smoothstep, one crane move of 44 studs up",
+   "animation": null,
+   "sound": [
+    "9.4 tyre squeal 9120399077, short",
+    "engine up through two gears"
+   ],
+   "shows": "a real avenue of Yangon at full size",
+   "live_now": false,
+   "needs": "version 2987 or later (rebuilt roads)",
+   "staged": "traffic held back",
+   "page_cut": true,
+   "n": 5,
+   "beats": 5.0
+  },
+  {
+   "from": 11.25,
+   "to": 12.65625,
+   "title": "The ATM",
+   "place": "ATM at Myanmar Plaza (CrimeData atm1)",
+   "hour": 20.4,
+   "rain": false,
+   "action": "Notes fly out of the slot. Your own hands grab them.",
+   "one_thing": "one note caught in the hand",
+   "car": null,
+   "camera_rig": {
+    "space": "the hand game's own camera (client/HandGames, me.eye)"
+   },
+   "camera": [
+    {"t": 11.25, "pos": [34609.2, 44.6, 27658.0], "look": [34614.1, 43.8, 27660.7], "fov": 52},
+    {"t": 12.65625, "pos": [34610.1, 44.4, 27658.7], "look": [34614.1, 43.7, 27660.7], "fov": 48}
+   ],
+   "camera_note": "use the game camera; these points are the spare",
+   "ease": "sine in and out",
+   "animation": null,
+   "sound": [
+    "one catch sound on each of 11.250, 11.719, 12.188"
+   ],
+   "shows": "robberies you play with taps",
+   "live_now": false,
+   "needs": "a version after 2987 (the 3D hand games are not in 2987)",
+   "staged": null,
+   "page_cut": true,
+   "n": 6,
+   "beats": 3.0
+  },
+  {
+   "from": 12.65625,
+   "to": 15.0,
+   "title": "Run",
+   "place": "kerb by the same ATM",
+   "hour": 20.4,
+   "rain": false,
+   "action": "Runs with the bag, looks back once, slides into the seat. The scissor door shuts exactly on 15.000.",
+   "one_thing": "the runner",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only",
+    "doors": {
+     "L": "open from the start, close at 14.300 (0.7 s)"
+    }
+   },
+   "car_path": [
+    {"t": 12.65625, "pos": [34606.6, 40.0, 27638.0]},
+    {"t": 15.0, "pos": [34606.6, 40.0, 27638.0]}
+   ],
+   "people": [
+    {
+     "who": "the robber: R15 avatar, dark jacket, bag in the right hand",
+     "path": [
+      {"t": 12.65625, "pos": [34604.9, 39.9, 27654.9]},
+      {"t": 13.106, "pos": [34599.7, 39.9, 27647.2]},
+      {"t": 13.596, "pos": [34600.0, 40.0, 27640.4]},
+      {"t": 14.296, "pos": "driver seat (Eye)"}
+     ]
+    }
+   ],
+   "camera": [
+    {"t": 12.65625, "pos": [34598.9, 42.6, 27623.9], "look": [34600.8, 42.7, 27646.3], "fov": 50.0},
+    {"t": 13.125, "pos": [34599.1, 42.6, 27624.5], "look": [34601.5, 42.7, 27644.7], "fov": 49.1},
+    {"t": 13.59375, "pos": [34599.3, 42.6, 27625.1], "look": [34602.1, 42.6, 27643.1], "fov": 48.1},
+    {"t": 14.0625, "pos": [34599.5, 42.6, 27625.7], "look": [34602.8, 42.5, 27641.5], "fov": 47.2},
+    {"t": 14.53125, "pos": [34599.7, 42.6, 27626.2], "look": [34603.2, 42.4, 27640.5], "fov": 46.2},
+    {"t": 15.0, "pos": [34599.9, 42.6, 27626.8], "look": [34603.2, 42.3, 27640.5], "fov": 45.3}
+   ],
+   "ease": "sine in and out",
+   "animation": [
+    "run_bag_look_back at 12.656",
+    "slide_into_seat at 13.596"
+   ],
+   "swap": "at 14.15, behind the closing door, hide the R15 body and show the game's own seated driver (DriverBody)",
+   "sound": [
+    "12.656 to 13.6 six footsteps",
+    "14.300 door 9113205539",
+    "15.000 door shut and engine start on the beat"
+   ],
+   "shows": "on foot and in cars, no loading between",
+   "live_now": false,
+   "needs": "the same version as shot 6",
+   "staged": "acted",
+   "page_cut": false,
+   "n": 7,
+   "beats": 5.0
+  },
+  {
+   "from": 15.0,
+   "to": 16.875,
+   "title": "The chase",
+   "place": "Kabar Aye Pagoda Road, from Myanmar Plaza north",
+   "hour": 21,
+   "rain": false,
+   "action": "Camera rides backwards in front of the hypercar. The patrol car with red and blue lights closes in behind.",
+   "one_thing": "the lights growing behind the car",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 15.0, "pos": [34606.7, 40.4, 27560.0]},
+    {"t": 15.46875, "pos": [34615.7, 41.1, 27492.6]},
+    {"t": 15.9375, "pos": [34624.6, 41.9, 27425.3]},
+    {"t": 16.40625, "pos": [34633.5, 42.9, 27357.9]},
+    {"t": 16.875, "pos": [34642.2, 43.9, 27290.5]}
+   ],
+   "speed_studs_s": 145,
+   "props": [
+    {
+     "what": "patrol car, a second player or a stand-in driver",
+     "car": {
+      "id": "toyoka_chaser",
+      "paint": [244, 246, 250],
+      "accent": [28, 56, 138],
+      "plate": "POLICE",
+      "lights": true
+     },
+     "path": [
+      {"t": 15.0, "pos": [34606.7, 40.1, 27606.4]},
+      {"t": 15.46875, "pos": [34614.5, 40.6, 27535.8]},
+      {"t": 15.9375, "pos": [34622.4, 41.4, 27465.3]},
+      {"t": 16.40625, "pos": [34630.2, 42.4, 27394.8]},
+      {"t": 16.875, "pos": [34637.8, 43.4, 27324.2]}
+     ]
+    }
+   ],
+   "camera": [
+    {"t": 15.0, "pos": [34605.4, 43.2, 27542.7], "look": [34606.7, 43.3, 27568.1], "fov": 44},
+    {"t": 15.46875, "pos": [34614.3, 43.9, 27476.2], "look": [34615.7, 43.9, 27500.7], "fov": 44},
+    {"t": 15.9375, "pos": [34623.0, 44.7, 27409.8], "look": [34624.6, 44.7, 27433.3], "fov": 44},
+    {"t": 16.40625, "pos": [34631.7, 45.7, 27343.3], "look": [34633.4, 45.7, 27365.9], "fov": 44},
+    {"t": 16.875, "pos": [34640.2, 46.7, 27276.9], "look": [34642.1, 46.7, 27298.5], "fov": 44}
+   ],
+   "ease": "fixed to the car, 1 stud of slow sideways drift",
+   "animation": null,
+   "sound": [
+    "siren 9056622054 from 15.000, under the music",
+    "both engines"
+   ],
+   "shows": "other players can be the police",
+   "live_now": true,
+   "needs": "two players or the stand-in",
+   "staged": "stand-in driver",
+   "page_cut": true,
+   "page_note": "film two real players",
+   "n": 8,
+   "beats": 4.0
+  },
+  {
+   "from": 16.875,
+   "to": 18.75,
+   "title": "Away",
+   "place": "same road, straight on",
+   "hour": 21,
+   "rain": false,
+   "action": "Seen from above: the hypercar slips between a bus and a truck. The bus moves over, the patrol car has to brake. Nobody touches.",
+   "one_thing": "the gap closing",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 16.875, "pos": [34642.2, 43.9, 27290.5]},
+    {"t": 17.34375, "pos": [34650.6, 44.7, 27223.0]},
+    {"t": 17.8125, "pos": [34658.9, 45.4, 27155.6]},
+    {"t": 18.28125, "pos": [34667.2, 46.0, 27088.1]},
+    {"t": 18.75, "pos": [34675.2, 46.6, 27020.6]}
+   ],
+   "speed_studs_s": 145,
+   "props": [
+    {
+     "what": "city bus, lane 1, moves half a lane to the right between 17.81 and 18.28",
+     "path": [
+      {"t": 16.875, "pos": [34647.2, 45.3, 27168.3]},
+      {"t": 17.34375, "pos": [34649.7, 45.5, 27148.8]},
+      {"t": 17.8125, "pos": [34652.1, 45.7, 27129.2]},
+      {"t": 18.28125, "pos": [34659.0, 45.8, 27110.3]},
+      {"t": 18.75, "pos": [34661.4, 46.0, 27090.7]}
+     ]
+    },
+    {
+     "what": "truck, lane 3",
+     "path": [
+      {"t": 16.875, "pos": [34665.4, 45.1, 27183.8]},
+      {"t": 17.34375, "pos": [34667.9, 45.4, 27164.2]},
+      {"t": 17.8125, "pos": [34670.3, 45.6, 27144.7]},
+      {"t": 18.28125, "pos": [34672.8, 45.7, 27125.2]},
+      {"t": 18.75, "pos": [34675.2, 45.9, 27105.6]}
+     ]
+    },
+    {
+     "what": "patrol car",
+     "car": {
+      "id": "toyoka_chaser",
+      "paint": [244, 246, 250],
+      "accent": [28, 56, 138],
+      "plate": "POLICE",
+      "lights": true
+     },
+     "path": [
+      {"t": 16.875, "pos": [34637.8, 43.4, 27324.2]},
+      {"t": 17.34375, "pos": [34646.4, 44.3, 27256.8]},
+      {"t": 17.8125, "pos": [34654.7, 45.1, 27189.3]},
+      {"t": 18.28125, "pos": [34661.6, 45.6, 27134.1]},
+      {"t": 18.75, "pos": [34665.4, 45.9, 27103.8]}
+     ]
+    }
+   ],
+   "camera": [
+    {"t": 16.875, "pos": [34638.9, 107.5, 27316.3], "look": [34644.2, 44.1, 27274.6], "fov": 50},
+    {"t": 17.34375, "pos": [34646.2, 108.3, 27258.3], "look": [34651.4, 44.8, 27216.6], "fov": 50},
+    {"t": 17.8125, "pos": [34653.4, 108.9, 27200.3], "look": [34658.5, 45.4, 27158.6], "fov": 50},
+    {"t": 18.28125, "pos": [34660.6, 109.6, 27142.3], "look": [34665.7, 45.9, 27100.6], "fov": 50},
+    {"t": 18.75, "pos": [34667.6, 110.1, 27084.2], "look": [34672.6, 46.4, 27042.5], "fov": 50}
+   ],
+   "ease": "linear, slower than the car, so it leaves the frame at the top",
+   "animation": null,
+   "sound": [
+    "17.813 air horn of the bus",
+    "18.281 brakes, siren falls away"
+   ],
+   "shows": "you can get away",
+   "live_now": true,
+   "staged": "bus, truck and stand-in",
+   "page_cut": false,
+   "n": 9,
+   "beats": 4.0
+  },
+  {
+   "from": 18.75,
+   "to": 20.625,
+   "title": "Quiet",
+   "place": "Shwedagon far away, seen over People's Park (MenuShots spot)",
+   "hour": 19.4,
+   "rain": false,
+   "action": "The golden pagoda in the last light. Nothing else moves.",
+   "one_thing": "the pagoda",
+   "car": null,
+   "camera": [
+    {"t": 18.75, "pos": [32300, 260, 38250], "look": [33107, 330, 37198], "fov": 55},
+    {"t": 20.625, "pos": [32309.4, 260, 38253.8], "look": [33107, 330, 37198], "fov": 55}
+   ],
+   "ease": "linear, 5.4 studs a second",
+   "animation": null,
+   "sound": [
+    "harp alone, a little wind; no engine, siren or hit"
+   ],
+   "shows": "the real city, with respect",
+   "live_now": true,
+   "staged": null,
+   "page_cut": true,
+   "rule": "no car, police, money, words or logo in this shot; the siren is gone 0.2 s before the cut",
+   "n": 10,
+   "beats": 4.0
+  },
+  {
+   "from": 20.625,
+   "to": 22.5,
+   "title": "By the lake",
+   "place": "west kerb of Kabar Aye Pagoda Road at Inya Lake",
+   "hour": 19.6,
+   "rain": false,
+   "action": "Leans on the front wing, folds the arms, looks up. Both scissor doors rise.",
+   "one_thing": "the player and the doors going up",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only",
+    "doors": {
+     "L": "open at 21.094",
+     "R": "open at 21.094"
+    }
+   },
+   "car_path": [
+    {"t": 20.625, "pos": [34593.5, 43.8, 27289.7]},
+    {"t": 22.5, "pos": [34593.5, 43.8, 27289.7]}
+   ],
+   "people": [
+    {
+     "who": "the player: R15 avatar",
+     "pos": [34596.8, 43.7, 27294.6],
+     "face": "away from the car, to the camera"
+    }
+   ],
+   "camera": [
+    {"t": 20.625, "pos": [34607.3, 46.3, 27300.1], "look": [34595.8, 46.9, 27292.5], "fov": 42},
+    {"t": 21.09375, "pos": [34606.5, 46.3, 27299.6], "look": [34595.8, 46.9, 27292.5], "fov": 42},
+    {"t": 21.5625, "pos": [34605.8, 46.3, 27299.0], "look": [34595.8, 46.9, 27292.5], "fov": 42},
+    {"t": 22.03125, "pos": [34605.1, 46.3, 27298.4], "look": [34595.8, 46.9, 27292.5], "fov": 42},
+    {"t": 22.5, "pos": [34604.3, 46.3, 27297.9], "look": [34595.8, 46.9, 27292.5], "fov": 42}
+   ],
+   "ease": "sine in and out, slow push in",
+   "animation": "lean_crossed_arms",
+   "sound": [
+    "21.094 doors 9113204879",
+    "drum roll from 21.563, silence at 22.266"
+   ],
+   "shows": "your avatar and your car",
+   "live_now": true,
+   "staged": "acted; no traffic",
+   "page_cut": false,
+   "n": 11,
+   "beats": 4.0
+  },
+  {
+   "from": 22.5,
+   "to": 25.3125,
+   "title": "Downtown",
+   "place": "Sule Pagoda Road, driving away from Sule",
+   "hour": 21,
+   "rain": false,
+   "action": "Second drop. The camera flies low over the lanes of lights, over the calm yellow car, and on into the city.",
+   "one_thing": "the yellow car in the river of lights",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 22.5, "pos": [36044.6, 27.1, 44110.2]},
+    {"t": 22.96875, "pos": [36045.8, 27.8, 44082.1]},
+    {"t": 23.4375, "pos": [36046.9, 28.4, 44054.1]},
+    {"t": 23.90625, "pos": [36048.0, 29.1, 44026.0]},
+    {"t": 24.375, "pos": [36049.2, 29.6, 43997.9]},
+    {"t": 24.84375, "pos": [36051.2, 30.1, 43969.8]},
+    {"t": 25.3125, "pos": [36053.6, 30.6, 43941.8]}
+   ],
+   "speed_studs_s": 60,
+   "camera": [
+    {"t": 22.5, "pos": [36041.6, 56.7, 44300.2], "look": [36041.8, 32.3, 44220.1], "fov": 62},
+    {"t": 22.96875, "pos": [36045.0, 48.6, 44199.4], "look": [36044.1, 36.5, 44119.4], "fov": 62},
+    {"t": 23.4375, "pos": [36047.7, 44.2, 44098.8], "look": [36048.3, 40.5, 44018.8], "fov": 62},
+    {"t": 23.90625, "pos": [36051.2, 44.7, 43998.1], "look": [36055.2, 43.9, 43918.3], "fov": 62},
+    {"t": 24.375, "pos": [36057.3, 50.3, 43897.5], "look": [36058.2, 46.7, 43817.5], "fov": 62},
+    {"t": 24.84375, "pos": [36059.6, 60.2, 43796.8], "look": [36061.7, 49.0, 43716.8], "fov": 62},
+    {"t": 25.3125, "pos": [36064.5, 68.8, 43696.2], "look": [36084.9, 51.2, 43619.0], "fov": 62}
+   ],
+   "ease": "Catmull-Rom, constant speed 215 studs a second",
+   "animation": null,
+   "sound": [
+    "22.500 second drop",
+    "traffic hum, no racing engine here"
+   ],
+   "shows": "a big living city",
+   "live_now": false,
+   "needs": "version 2987 or later (rebuilt roads)",
+   "staged": null,
+   "page_cut": true,
+   "rule": "starts 599 studs outside the Sule circle and looks away from it",
+   "n": 12,
+   "beats": 6.0
+  },
+  {
+   "from": 25.3125,
+   "to": 28.125,
+   "title": "At the lens",
+   "place": "Kabar Aye Pagoda Road, the free stretch",
+   "hour": 21,
+   "rain": false,
+   "action": "The hypercar chases the camera down the empty road until its headlights fill the picture. Black on the beat.",
+   "one_thing": "two headlights",
+   "car": {
+    "id": "lambrini_lp750",
+    "name": "Enfurecido LB834 ZV",
+    "paint": [222, 180, 0],
+    "note": "its own default paint, Legendary, crate only"
+   },
+   "car_path": [
+    {"t": 25.3125, "pos": [34732.6, 50.4, 26560.0]},
+    {"t": 25.78125, "pos": [34740.8, 50.8, 26490.2]},
+    {"t": 26.25, "pos": [34749.2, 51.1, 26420.4]},
+    {"t": 26.71875, "pos": [34757.2, 51.2, 26350.5]},
+    {"t": 27.1875, "pos": [34765.3, 51.2, 26280.7]},
+    {"t": 27.65625, "pos": [34777.9, 51.1, 26211.5]},
+    {"t": 28.125, "pos": [34788.0, 50.8, 26141.9]}
+   ],
+   "speed_studs_s": 150,
+   "camera": [
+    {"t": 25.3125, "pos": [34739.1, 53.8, 26504.8], "look": [34732.6, 52.3, 26560.0], "fov": 40},
+    {"t": 25.78125, "pos": [34747.3, 53.8, 26436.3], "look": [34740.8, 52.7, 26490.2], "fov": 40},
+    {"t": 26.25, "pos": [34755.0, 53.8, 26370.4], "look": [34749.2, 53.0, 26420.4], "fov": 40},
+    {"t": 26.71875, "pos": [34762.0, 53.6, 26307.2], "look": [34757.2, 53.1, 26350.5], "fov": 40},
+    {"t": 27.1875, "pos": [34771.8, 53.3, 26247.0], "look": [34765.3, 53.1, 26280.7], "fov": 40},
+    {"t": 27.65625, "pos": [34781.1, 53.0, 26189.5], "look": [34777.9, 53.0, 26211.5], "fov": 40},
+    {"t": 28.125, "pos": [34789.1, 52.6, 26134.4], "look": [34788.0, 52.7, 26141.9], "fov": 40}
+   ],
+   "ease": "the distance to the car falls from 48 to 0.4 studs, slow then fast",
+   "animation": null,
+   "sound": [
+    "engine to the limiter, cut dead at 28.125"
+   ],
+   "shows": "your turn",
+   "live_now": true,
+   "staged": "traffic held back",
+   "page_cut": true,
+   "n": 13,
+   "beats": 6.0
+  },
+  {
+   "from": 28.125,
+   "to": 30.0,
+   "title": "Logo",
+   "place": "black",
+   "hour": null,
+   "action": "The game's drawn logo, nothing else.",
+   "one_thing": "the logo",
+   "car": null,
+   "image": "UI.LOGO rbxassetid://101645256596285",
+   "image_other": "UI.LOGO_WORDS rbxassetid://99124446834448 (the words only): safer, because the car in the full picture looks like a real brand",
+   "camera": null,
+   "overlay": {
+    "background": [0, 0, 0],
+    "width_of_frame": 0.56,
+    "scale": [
+     [28.125, 1.06],
+     [28.4, 1.0],
+     [30.0, 1.02]
+    ],
+    "transparency": [
+     [28.125, 0],
+     [30.0, 0]
+    ]
+   },
+   "ease": "quad out, then linear",
+   "animation": null,
+   "sound": [
+    "28.125 one deep hit, drum circle and gong, rings to 30.000"
+   ],
+   "shows": "the name to look for",
+   "live_now": true,
+   "page_cut": true,
+   "n": 14,
+   "beats": 4.0
+  }
+ ],
+ "animation_format": {
+  "r15": "Same names and signs as src/client/Cortion.client.lua, but degrees. A(x,y,z)=CFrame.Angles(rad). Root: CFrame.new(bx,by,bz)*A(pelPitch,pelYaw,pelRoll). Waist: A(chPitch,chYaw,chRoll). Neck: A(nkPitch,nkYaw,nkRoll). Left/RightHip: A(hipL,0,-abL) / A(hipR,0,abR). Knee: A(-kneeL,0,0). Ankle: A(ankleL,0,0). LeftShoulder: A(shL,shYawL,-sabL). RightShoulder: A(shR,shYawR,sabR). Elbow: A(elL,0,0). Wrist: A(wrL,0,0). shYaw is new: Cortion has 0 there.",
+  "signs": "+ pitch swings a hanging limb forward, + knee bends back, + chest or pelvis pitch leans back, + yaw turns to the left",
+  "defaults": {
+   "by": 0,
+   "bx": 0,
+   "bz": 0,
+   "pelPitch": 0,
+   "pelYaw": 0,
+   "pelRoll": 0,
+   "chPitch": 0,
+   "chYaw": 0,
+   "chRoll": 0,
+   "nkPitch": 0,
+   "nkYaw": 0,
+   "nkRoll": 0,
+   "hipL": 0,
+   "hipR": 0,
+   "abL": 3,
+   "abR": 3,
+   "kneeL": 0,
+   "kneeR": 0,
+   "ankleL": 0,
+   "ankleR": 0,
+   "shL": 0,
+   "shR": 0,
+   "shYawL": 0,
+   "shYawR": 0,
+   "sabL": 6,
+   "sabR": 6,
+   "elL": 8,
+   "elR": 8,
+   "wrL": 0,
+   "wrR": 0
+  },
+  "missing_value": "take it from defaults",
+  "between_keys": "sine in and out (run: Catmull-Rom)",
+  "feet": "as in Cortion: lower the hips until the lower foot touches the ground, then add by",
+  "joints": "Motor6D.Transform every frame in RunService.PreSimulation (or AnimationConstraint.Transform); the avatar can be the player or a stand-in with their look",
+  "r6": "hand_on_wheel: only the car attribute Steer (-1 to 1, minus = left) is moved. client/DriverBody turns the wheel by -Steer x 0.9 rad and both arms follow. No new rig."
+ },
+ "animations": {
+  "lean_crossed_arms": {
+   "rig": "R15",
+   "length": 1.875,
+   "loop": false,
+   "keys": [
+    {"t": 0, "pelPitch": 9, "chPitch": 3, "nkPitch": -10, "hipL": 6, "hipR": 24, "abL": 5, "abR": 2, "kneeL": 4, "kneeR": 34, "ankleL": -10, "shL": 10, "shR": 8, "sabL": 14, "sabR": 14, "elL": 30, "elR": 30},
+    {"t": 0.47, "pelPitch": 9, "chPitch": 3, "nkPitch": -4, "nkYaw": -14, "hipL": 6, "hipR": 24, "abL": 5, "abR": 2, "kneeL": 4, "kneeR": 34, "ankleL": -10, "shL": 62, "shR": 33, "shYawL": -35, "shYawR": 78, "sabL": 4, "sabR": -17, "elL": 40, "elR": 69},
+    {"t": 0.8, "pelPitch": 9, "chPitch": 3, "nkPitch": -4, "nkYaw": -14, "hipL": 6, "hipR": 24, "abL": 5, "abR": 2, "kneeL": 4, "kneeR": 34, "ankleL": -10, "shL": 58, "shR": 33, "shYawL": -78, "shYawR": 78, "sabL": -17, "sabR": -17, "elL": 57, "elR": 69},
+    {"t": 1.25, "pelPitch": 9, "chPitch": 4, "nkPitch": -6, "hipL": 6, "hipR": 24, "abL": 5, "abR": 2, "kneeL": 4, "kneeR": 34, "ankleL": -10, "shL": 58, "shR": 33, "shYawL": -78, "shYawR": 78, "sabL": -17, "sabR": -17, "elL": 57, "elR": 69},
+    {"t": 1.875, "pelPitch": 9, "chPitch": 2, "nkPitch": 2, "nkYaw": 6, "hipL": 6, "hipR": 24, "abL": 5, "abR": 2, "kneeL": 4, "kneeR": 34, "ankleL": -10, "shL": 58, "shR": 33, "shYawL": -78, "shYawR": 78, "sabL": -17, "sabR": -17, "elL": 57, "elR": 69}
+   ]
+  },
+  "run_bag_look_back": {
+   "rig": "R15",
+   "length": 0.94,
+   "loop": false,
+   "keys": [
+    {"t": 0, "by": 0.05, "pelPitch": -6, "chPitch": -10, "hipL": 48, "hipR": -28, "kneeL": 70, "kneeR": 22, "ankleL": 5, "ankleR": -22, "shL": -38, "shR": 22, "sabL": 12, "sabR": 16, "elL": 85, "elR": 70},
+    {"t": 0.117, "by": -0.12, "pelPitch": -6, "chPitch": -10, "hipL": 26, "hipR": -10, "kneeL": 18, "kneeR": 88, "ankleL": 6, "ankleR": -10, "shL": -8, "shR": 6, "sabL": 12, "sabR": 16, "elL": 85, "elR": 70},
+    {"t": 0.234, "by": 0.05, "pelPitch": -6, "chPitch": -10, "chYaw": 12, "nkYaw": 30, "hipL": -28, "hipR": 48, "kneeL": 22, "kneeR": 70, "ankleL": -22, "ankleR": 5, "shL": 42, "shR": 10, "sabL": 12, "sabR": 16, "elL": 95, "elR": 70},
+    {"t": 0.352, "by": -0.12, "pelPitch": -6, "chPitch": -10, "chYaw": 22, "nkYaw": 62, "hipL": -10, "hipR": 26, "kneeL": 88, "kneeR": 18, "ankleL": -10, "ankleR": 6, "shL": 10, "shR": 14, "sabL": 12, "sabR": 16, "elL": 90, "elR": 70},
+    {"t": 0.469, "by": 0.05, "pelPitch": -6, "chPitch": -10, "chYaw": 24, "nkYaw": 68, "hipL": 48, "hipR": -28, "kneeL": 70, "kneeR": 22, "ankleL": 5, "ankleR": -22, "shL": -38, "shR": 22, "sabL": 12, "sabR": 16, "elL": 85, "elR": 70},
+    {"t": 0.586, "by": -0.12, "pelPitch": -6, "chPitch": -10, "chYaw": 20, "nkYaw": 60, "hipL": 26, "hipR": -10, "kneeL": 18, "kneeR": 88, "ankleL": 6, "ankleR": -10, "shL": -8, "shR": 6, "sabL": 12, "sabR": 16, "elL": 85, "elR": 70},
+    {"t": 0.703, "by": 0.05, "pelPitch": -6, "chPitch": -10, "chYaw": 6, "nkYaw": 16, "hipL": -28, "hipR": 48, "kneeL": 22, "kneeR": 70, "ankleL": -22, "ankleR": 5, "shL": 42, "shR": 10, "sabL": 12, "sabR": 16, "elL": 95, "elR": 70},
+    {"t": 0.82, "by": -0.12, "pelPitch": -6, "chPitch": -10, "hipL": -10, "hipR": 26, "kneeL": 88, "kneeR": 18, "ankleL": -10, "ankleR": 6, "shL": 10, "shR": 14, "sabL": 12, "sabR": 16, "elL": 90, "elR": 70},
+    {"t": 0.94, "by": 0.05, "pelPitch": -6, "chPitch": -10, "hipL": 48, "hipR": -28, "kneeL": 70, "kneeR": 22, "ankleL": 5, "ankleR": -22, "shL": -38, "shR": 22, "sabL": 12, "sabR": 16, "elL": 85, "elR": 70}
+   ]
+  },
+  "slide_into_seat": {
+   "rig": "R15",
+   "length": 0.7,
+   "loop": false,
+   "keys": [
+    {"t": 0, "pelPitch": -6, "chPitch": -10, "hipL": 10, "hipR": -14, "kneeL": 14, "kneeR": 20, "shL": 30, "shR": 45, "sabR": 22, "elL": 30, "elR": 20},
+    {"t": 0.18, "by": -0.5, "pelPitch": -8, "chPitch": -24, "nkPitch": 12, "hipL": 36, "hipR": 80, "abR": 20, "kneeL": 52, "kneeR": 62, "ankleL": 8, "shL": 60, "shR": 62, "sabL": 18, "sabR": 24, "elL": 20, "elR": 25},
+    {"t": 0.38, "by": -1.1, "pelPitch": 4, "chPitch": -16, "nkPitch": 8, "hipL": 60, "hipR": 86, "abR": 8, "kneeL": 80, "kneeR": 50, "ankleL": 4, "shL": 70, "shR": 70, "sabL": 10, "elL": 25, "elR": 20},
+    {"t": 0.55, "by": -1.4, "pelPitch": 12, "chPitch": -2, "hipL": 78, "hipR": 82, "kneeL": 46, "kneeR": 40, "shL": 66, "shR": 66, "elL": 18, "elR": 18},
+    {"t": 0.7, "by": -1.4, "pelPitch": 14, "hipL": 82, "hipR": 82, "kneeL": 32, "kneeR": 32, "shL": 60, "shR": 60, "elL": 16, "elR": 16}
+   ],
+   "root_in_car": [
+    [0, -6.2, 0, 3.2, -15],
+    [0.18, -5.2, 0, 1.2, -60],
+    [0.38, -3.6, -0.3, 0.4, -45],
+    [0.55, -2.4, -0.9, 0.1, -12],
+    [0.7, "seat", "seat", "seat", 0]
+   ]
+  },
+  "wave_down_taxi": {
+   "rig": "R15",
+   "length": 1.875,
+   "loop": false,
+   "keys": [
+    {"t": 0, "shR": 20, "elR": 20},
+    {"t": 0.24, "chPitch": -4, "chYaw": -8, "nkYaw": -18, "hipL": -6, "hipR": 16, "kneeR": 8, "shL": 12, "shR": 110, "sabR": 24, "elL": 20, "elR": 40},
+    {"t": 0.47, "by": 0.05, "chPitch": 2, "chYaw": -10, "nkYaw": -22, "hipL": -8, "hipR": 14, "kneeR": 6, "shL": -10, "shR": 168, "sabR": 22, "elL": 20, "elR": 14},
+    {"t": 0.7, "chYaw": -10, "nkYaw": -22, "hipL": -8, "hipR": 14, "kneeR": 6, "shL": -6, "shR": 160, "sabR": 2, "elL": 20, "elR": 36, "wrR": -10},
+    {"t": 0.94, "by": 0.05, "chPitch": 2, "chYaw": -10, "nkYaw": -22, "hipL": -8, "hipR": 14, "kneeR": 6, "shL": -10, "shR": 168, "sabR": 26, "elL": 20, "elR": 12, "wrR": 10},
+    {"t": 1.17, "chYaw": -10, "nkYaw": -22, "hipL": -8, "hipR": 14, "kneeR": 6, "shL": -6, "shR": 160, "sabR": 2, "elL": 20, "elR": 36, "wrR": -10},
+    {"t": 1.41, "by": 0.05, "chPitch": 2, "chYaw": -10, "nkYaw": -20, "hipL": -8, "hipR": 14, "kneeR": 6, "shL": -10, "shR": 168, "sabR": 26, "elL": 20, "elR": 12, "wrR": 10},
+    {"t": 1.875, "chPitch": -3, "chYaw": -4, "nkYaw": -12, "hipL": -2, "hipR": 6, "kneeR": 4, "shL": 4, "shR": 60, "sabR": 10, "elL": 14, "elR": 30}
+   ]
+  },
+  "hand_on_wheel": {
+   "rig": "R6 driver (client/DriverBody)",
+   "length": 1.875,
+   "loop": false,
+   "steer": [
+    [0, 0.0],
+    [0.3, 0.06],
+    [0.47, -0.12],
+    [0.94, -0.85],
+    [1.25, -1.0],
+    [1.55, -0.75],
+    [1.875, -0.35]
+   ]
+  }
+ },
+ "music": {
+  "prompts": {
+   "night_drive": "Instrumental only, no vocals, no choir, no chanting. 128 BPM, 4/4, D minor. Cinematic electronic music for a night city driving game trailer. Tight punchy club drums, deep sub bass, dark analog synth pulse. Accents from a Burmese hsaing waing: rolls on the tuned drum circle and short bright hits on the brass gong circle. Low sparse intro, rising build, one beat of full silence, big drop, short calm break with solo gong circle, second bigger drop, one final hit with a long ring. Modern, confident, clean mix.",
+   "golden_harp": "Instrumental only, no vocals, no choir, no chanting. 128 BPM with a half-time feel, A minor. Hybrid trap and film score for a city car game trailer. Huge low drums, 808 bass, crisp hi-hats, wide warm strings. Lead melody on a Burmese saung gauk arched harp, plucked, simple and easy to remember, five-note scale. Harp alone at the start, drums join, sudden stop, heavy drop, quiet harp break, second drop with full strings, one last drum hit that rings out. Proud, warm, cinematic."
+  },
+  "settings": "Instrumental on. Make a full song, then cut 16 bars.",
+  "after": "Measure the tempo, stretch to exactly 128 BPM, put a downbeat on 0.000, and cut or mute to the marks in beat.marks",
+  "rights": "A free Suno account is not enough for this trailer. See the note.",
+  "page_version_tracks": [
+   "140215257631273 Eclipse Drift",
+   "139904111224548 Urban Mirage - Night Drive Edit",
+   "140486290054589 Insert Coin",
+   "138826080188438 Escape the Night",
+   "1842960025 Infinite Void"
+  ]
+ },
+ "sounds": {
+  "tyres": "rbxassetid://9120399077",
+  "siren": "rbxassetid://9056622054",
+  "door_open": "rbxassetid://9113204879",
+  "door_close": "rbxassetid://9113205539",
+  "last_hit_candidate": "rbxassetid://9125404340 (found by search, not heard)",
+  "mix": "music 0 dB, engines -8, siren -14, small sounds -10; engines duck 4 dB on the two drops"
+ },
+ "page_version": {
+  "use_shots": [1, 2, 4, 5, 6, 8, 10, 12, 13, 14],
+  "seconds": 22.03,
+  "fill": "real play: taxi pick-up, a delivery, the showroom",
+  "music": "a track from Roblox's catalogue, no lyrics",
+  "rule": "real gameplay only, no acted shots"
+ },
+ "not_checked": [
+  "no camera line, car path or animation was run in Studio",
+  "lamps, trees, wires and signs in the way of the cameras (shots 5, 9, 12 most)",
+  "opening in the middle strip for the left turn of shot 5",
+  "footbridges on Sule Pagoda Road (shot 12)",
+  "the poses were only drawn on a plain R15 block body",
+  "no sound or song was heard"
+ ]
+}

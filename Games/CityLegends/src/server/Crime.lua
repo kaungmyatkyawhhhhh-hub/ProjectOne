@@ -2,9 +2,8 @@
 	Crime (server, 24 Dec 2026; owner: cops and robbers in Yangon). Numbers in shared/CrimeData.lua.
 	  * police players: the Police job (server/Jobs.lua sets the player attribute Officer = police rank). Close to a
 	    wanted player their catch meter fills (attribute Catch on the wanted player, decided here); full = arrested:
-	    every officer there is paid, the bag is lost, the robber goes to the lockup
-	  * the lockup: wait, pay bail (the player's choice, no automatic fine), or pick the back door lock while the lamp is
-	    green (out with 2 stars). Attributes: Lockup = server time of release, Bail, Picks
+	    every officer there is paid, the bag is lost, the robber goes to jail
+	  * the jail (26 Dec: the real police station, server/Jail.lua): wait, pay bail or get out
 	  * street ATMs: a small robbery on foot, 1 star each
 	  * what can be robbed now: workspace attribute Rob_<id> = the server time it opens again (Minimap reads it);
 	    officers hear about every robbery (CrimeEvent)
@@ -23,8 +22,8 @@ local CD = require(Shared:WaitForChild("CrimeData"))
 local RD = require(Shared:WaitForChild("RobData"))
 local HandData = require(Shared:WaitForChild("HandData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local Jail = require(script.Parent:WaitForChild("Jail"))
 
-local LK = CD.Lockup
 local DT = 0.2
 
 local Crime = {}
@@ -32,13 +31,10 @@ local Crime = {}
 local ctx: any
 local Police: any
 local Luxe: any
-local OnFoot: any
 local Rob: any
 local Guns: any
 local CrimeEvent: RemoteEvent
 
-type Inmate = { free: number, bail: number, picks: number, holding: boolean, moving: boolean }
-local inmates: { [Player]: Inmate } = {}
 local catch: { [Player]: number } = {}
 -- (24 Dec, cheats) a friend arrested again and again: the same officer and robber get the star part once in PAIR_SECONDS
 -- (CrimeData.SameRobber, 180, isn't read any more). By UserId: a rejoin doesn't start it again
@@ -60,188 +56,6 @@ local function rootOf(player: Player): (BasePart?, boolean)
 	end
 	local car = ctx.getCar(player)
 	return if car then car.PrimaryPart else nil, true
-end
-
----------------------------------------------------------------------
--- The lockup
----------------------------------------------------------------------
-local spawns: { CFrame } = {}
-local lamp: BasePart? = nil
-local lampState = "green" -- "green" | "warn" | "red"
-
-local function setLamp(state: string)
-	lampState = state
-	local l = lamp
-	if l then
-		l.Material = Enum.Material.Neon
-		l.Color = if state == "red" then Color3.fromRGB(255, 40, 36) elseif state == "warn" then Color3.fromRGB(255, 176, 32) else Color3.fromRGB(70, 220, 110)
-	end
-end
-
-local function cell(player: Player): CFrame
-	return spawns[player.UserId % #spawns + 1]
-end
-
--- on your feet in the lockup, no car
-local function putIn(player: Player, m: Inmate)
-	if m.moving then
-		return
-	end
-	m.moving = true
-	ctx.despawn(player)
-	if inmates[player] == m and player.Parent then
-		OnFoot.standUp(player, cell(player))
-	end
-	m.moving = false
-end
-
-local function lock(player: Player)
-	if inmates[player] or #spawns == 0 then
-		return
-	end
-	local profile = PlayerData.get(player)
-	-- (24 Dec: at most 5,000. A tenth of a full wallet took more than a bought cash pack from one arrest)
-	local bail = math.min(math.floor((if profile then profile.Cash else 0) * LK.BailFrac), 5000)
-	local m: Inmate = { free = workspace:GetServerTimeNow() + LK.Seconds, bail = bail, picks = 0, holding = false, moving = true }
-	inmates[player] = m
-	player:SetAttribute("Bail", bail)
-	player:SetAttribute("Picks", 0)
-	player:SetAttribute("Lockup", m.free)
-	task.wait(1.5) -- (the BUSTED banner over the street first; the client fades out in this time)
-	m.moving = false
-	putIn(player, m)
-end
-
--- out on the street in your own car
-local function release(player: Player, how: string)
-	if not inmates[player] then
-		return
-	end
-	inmates[player] = nil
-	player:SetAttribute("Lockup", nil)
-	player:SetAttribute("Bail", nil)
-	player:SetAttribute("Picks", nil)
-	CrimeEvent:FireClient(player, { kind = "free", how = how })
-	local profile = PlayerData.get(player)
-	local id = profile and (if profile.Owned[profile.Selected] then profile.Selected else next(profile.Owned))
-	if id then
-		local spot = ctx.startSpawn(player) -- (26 Dec: without the player it broke off here: no car after the lockup)
-		if spot then
-			ctx.setSpawnAt(player, spot)
-		end
-		ctx.spawnCar(player, id)
-	end
-	if how == "breakout" and player.Parent then
-		Police.setWanted(player, LK.BreakoutStars, "breakout")
-		ctx.note(player, "breakouts", 1)
-	end
-end
-
-local function spotted(player: Player, m: Inmate)
-	m.picks = 0
-	m.holding = false
-	player:SetAttribute("Picks", 0)
-	CrimeEvent:FireClient(player, { kind = "spotted" })
-end
-
-local function buildLockup()
-	local kit = ServerStorage:FindFirstChild("CrimeKit")
-	local template = kit and kit:FindFirstChild("Lockup")
-	if not template then
-		warn("[CityLegends] Crime: ServerStorage.CrimeKit.Lockup is missing: arrests only clear the stars")
-		return
-	end
-	local room = template:Clone() :: Model
-	room:PivotTo(LK.At)
-	for i = 1, 6 do
-		local s = room:FindFirstChild("Spawn" .. i, true) :: BasePart?
-		if s then
-			table.insert(spawns, CFrame.new(s.Position + Vector3.new(0, 3.2, 0)) * s.CFrame.Rotation * CFrame.new(0, 0, -4)) -- (4 toward the back door: the camera stays off the bars)
-		end
-	end
-	lamp = room:FindFirstChild("Lamp", true) :: BasePart?
-	local door = room:FindFirstChild("DoorSpot", true) :: BasePart?
-	if door then
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "PickLock"
-		prompt.ActionText = "Pick the lock"
-		prompt.ObjectText = "Back door"
-		prompt.HoldDuration = LK.PickSeconds
-		prompt.MaxActivationDistance = 9
-		prompt.RequiresLineOfSight = false
-		prompt.KeyboardKeyCode = Enum.KeyCode.E
-		prompt.Parent = door
-		prompt.PromptButtonHoldBegan:Connect(function(who: Player)
-			local m = inmates[who]
-			if m then
-				if lampState == "red" then
-					spotted(who, m)
-				else
-					m.holding = true
-				end
-			end
-		end)
-		prompt.PromptButtonHoldEnded:Connect(function(who: Player)
-			local m = inmates[who]
-			if m then
-				m.holding = false
-			end
-		end)
-		prompt.Triggered:Connect(function(who: Player)
-			local m = inmates[who]
-			if not m or lampState == "red" then
-				return
-			end
-			m.picks += 1
-			who:SetAttribute("Picks", m.picks)
-			if m.picks >= LK.Picks then
-				release(who, "breakout")
-			end
-		end)
-	end
-	setLamp("green")
-	room.Parent = workspace
-	-- the lamp's round, only while someone is in there
-	task.spawn(function()
-		while true do
-			if next(inmates) == nil then
-				task.wait(0.5)
-				continue
-			end
-			setLamp("green")
-			task.wait(LK.Green[1] + math.random() * (LK.Green[2] - LK.Green[1]))
-			setLamp("warn")
-			task.wait(LK.Warn)
-			setLamp("red")
-			for player, m in inmates do
-				if m.holding then
-					spotted(player, m)
-				end
-			end
-			task.wait(LK.Red)
-		end
-	end)
-	-- the time, and nobody leaves any other way (a fall, a teleport, a car from a menu, a respawn elsewhere)
-	task.spawn(function()
-		while true do
-			task.wait(1)
-			local now = workspace:GetServerTimeNow()
-			for player, m in inmates do
-				if now >= m.free and not m.moving then
-					task.spawn(release, player, "time")
-				elseif not m.moving then
-					local character = player.Character
-					local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-					if hrp and (hrp.Position - LK.At.Position).Magnitude > LK.Leash then
-						(character :: Model):PivotTo(cell(player))
-					end
-					if not hrp or ctx.getCar(player) then
-						task.spawn(putIn, player, m)
-					end
-				end
-			end
-		end
-	end)
 end
 
 ---------------------------------------------------------------------
@@ -594,31 +408,20 @@ function Crime.init(c: any, police: any)
 	end
 	ctx, Police = c, police
 	Luxe = require(script.Parent:WaitForChild("Luxe"))
-	OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 	Rob = require(script.Parent:WaitForChild("Rob"))
 	Guns = require(script.Parent:WaitForChild("Guns"))
 	Guns.onOfficerHit = shotAt
 	CrimeEvent = ctx.remote("RemoteEvent", "CrimeEvent")
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "CrimeCall")
 	call.OnServerInvoke = function(player: Player, what: any)
-		local m = inmates[player]
-		if what == "bail" and m and not m.moving then
-			local profile = PlayerData.get(player)
-			if not profile or profile.Cash < m.bail then
-				return { ok = false }
-			end
-			PlayerData.addCash(player, -m.bail)
-			task.spawn(release, player, "bail")
-			return { ok = true }
-		end
-		return { ok = false }
+		return if what == "bail" then Jail.bail(player) else { ok = false }
 	end
-	buildLockup()
+	Jail.init(ctx, Police, CrimeEvent)
 	buildAtms()
-	Police.lock = lock
+	Police.lock = Jail.lock
 	Police.robbed = robbed
 	Players.PlayerRemoving:Connect(function(player)
-		inmates[player], catch[player] = nil, nil
+		catch[player] = nil
 	end)
 	task.spawn(function()
 		while true do
