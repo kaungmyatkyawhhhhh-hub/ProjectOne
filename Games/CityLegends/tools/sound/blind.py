@@ -139,7 +139,11 @@ def loud(a, r):
 def cut(out):
     a, r = load(out + "/rec.wav"); rows, end = plan()
     n = r // 100; e = np.sqrt((a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1))
-    first = np.argmax(e > max(0.004, e.max() * 0.02)) * n / r # the mark is the first thing that sounds
+    # the mark is the first thing that sounds after half a second of silence (27 Dec: the car's engine was still running
+    # when the recording began, and was taken for the mark: every clip was cut 11 s too early)
+    on = np.flatnonzero(e > max(0.004, e.max() * 0.02)) # 1/100 s pieces with sound in them
+    gap = np.flatnonzero(np.diff(on, prepend=0) >= 50) # those after half a second of silence
+    first = (on[gap[0]] if len(gap) else on[0]) * n / r
     print("mark at %.2f s" % first)
     clip, table = {}, []
     for name, which, t, long in rows:
