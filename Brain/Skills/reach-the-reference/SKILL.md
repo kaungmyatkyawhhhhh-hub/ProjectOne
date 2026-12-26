@@ -26,6 +26,14 @@ Use it for ONE piece at a time. Only the owner's yes starts the rest of the set.
 
 **Team:** one lead, one maker, one checker. More specialists (interface, gameplay, code, checking) only for pieces that don't need each other's result, never two on the same files.
 
+## Rounds of ten (logos, icons, thumbnails, key art)
+Owner, 24 and 27 Dec: "do the tiktok one too, like the comparison one loop thing". Here the 3-round cap doesn't count.
+1. Make 10 really different cheap versions (idea, pose, camera, light), not ten shades of one.
+2. Three fresh judges, unlabelled, at real size between the rivals. The last winner stays in every round.
+3. Finish only the best one or two, then make 10 new ones from the winner, with the written reasons why the others lost.
+4. Stop when a whole round brings nothing better and the winner beats every rival. After 4 rounds still behind a rival: say to which one and why.
+For things that cost a lot to make (3D models, maps, sounds in the game) use the normal loop instead.
+
 ## Sound: seven layers of real recordings
 - **Start of the action (3):** a sharp snap, a body that fits the theme, a low thump.
 - **The hit (4):** a big impact, a texture, a spray, and one signature sound of the theme (fire crackles, ice crunches, slime splats, iron rings).
