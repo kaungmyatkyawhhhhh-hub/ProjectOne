@@ -28,6 +28,7 @@ Labels: **SAW** = frame, **SAID** = transcript, **MEASURED** = pixels or sums of
 | Any single skin, crate, emote, tag | never shown | | UNKNOWN |
 
 - MEASURED: 640/800 and 200/250 are both exactly 0.8. INFERRED: a 20% sale or a cheaper regional price. The heading over the text is cut off on screen. **The card shows no old price and no "sale" mark, and the reviewer quotes the higher price while the lower one stands on his own screen.** If it is a discount, it was not noticed.
+- SOLVED 25 Dec 2026: it is the Roblox Plus discount of the person filming (20%, Roblox pays it). The real prices on Roblox's own list are 799, 249 and 699. See [[Tower defense prices, funnels and the road to 300K]].
 - MEASURED: level 37 costs about 10.4 shards per Robux.
 - Prices inside a match (game money) are not listed here; they are not sold.
 - Wallet (SAW L 16:29): 534,350 coins, 51,410 gems. T 0:09: 206,519 coins, 217,917 gems. Old players sit on heaps they cannot spend. INFERRED: a warning for our gold.

@@ -207,3 +207,15 @@ Files: `MM Outfit Catalog\Assets\thumbs_nov\final\`. Genre refs: `...\refs\`.
 - Fix weak framing in code first: a tighter crop (hero head ~12-15% of the width) did more than a new generation.
 - Number stickers: Arial Black (open counters). Fredoka Bold's B/8 counters close under a thick outline ("LB" read "LE").
 - Upload: `publish.roblox.com/v1/games/{universeId}/thumbnail/image` (multipart `request.files`, csrf from the 403) from a create.roblox.com tab; files reach the page through a temporary `<input type=file>` + the file-upload tool. Max 10 media: new uploads go first and the LAST items drop off the list.
+
+## Lessons, 25 Dec 2026 (Creature Tower Defense, icon + 5 thumbnails, two blind rounds)
+- **Small -> huge with "LVL 1" and "MAX" won** (8.6, 8.5; 2nd of 16 next to live tower defense games). Every judge understood it at once.
+- **No conflict = no click.** Two heroes standing side by side got 6.7; hero from behind, looking at a house, 5.6 to 6.2. Both faces to the camera, bigger, and a background in the opposite colour (teal frog: sunset, not teal water) gave +0.4 to +1.2.
+- **Icon: one front-facing face, glowing eyes, dark blue with a light centre, orange light from one side and cyan from the other** (7.8, 8.0). A prop beside the face (golden slipper) beat the face and lost.
+- **Our own game models + Blender film light are enough**, no AI picture needed: `Games/LegendsTD/art/store/studio.py` (30 s a preview, about 1 min for a full picture).
+- **Fair test:** mix ALL our pictures into one page of live rivals, shuffled, a new order per judge (`art/store/mix.py`). One page per picture gives ours away: it is the only tile that changes.
+- Roblox's own rules for pictures: no guns pointed at anybody, no toilets, no horror faces, must show the real game.
+- **Second pass, same day: Gemini finishes our Blender render (light, materials, background only).** Old and new on one page, two blind judges: all four pictures and the icon went up, by 0.5 to 1.1 each. The recipe is in the roblox-chatgpt-art-pipeline skill. This replaces "no AI picture needed".
+- **A prop must be known at 240 px or it hurts.** The flying slipper was read as a coin, a ring, then a pizza, in brown and in gold. A face or a big word needs no guessing.
+- **More story in one picture lost.** A small team seen from behind, shooting at a giant, scored 6.1 and 4.6, under the plain close-up of the same giant (7.3, 7.1). Cut-off hats and backs in the corners read as lumps.
+- **Scores move between judges** (the same old pictures got 7.5 to 8.6, then 5.0 to 6.6). Only compare pictures on the same page.

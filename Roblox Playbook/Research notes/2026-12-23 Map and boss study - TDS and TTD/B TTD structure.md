@@ -405,6 +405,21 @@ Fan wiki pages have no visible date. Base address [F]: https://toilet-tower-defe
 | F-Legacy, F-Rebal, F-Clone, F-Thanks | Legacy_Update, Rebalancing_Update, Clone_Crate_Update, Thanksgiving_Event_2026 |
 | F-80, F-81, F-82, F-83, F-Xmas | Episode_80_Update to Episode_83_Update, Christmas_Event_2026 |
 
+## The lobby's map selection, frame by frame (24 Dec 2026)
+
+Seen in the YouTube videos icNEaSKaejc and Q0ZPiIYiUPA.
+
+- No gates at all. Every map has one huge, slightly tilted picture sign high on a building, its name in big letters on the picture.
+- In front of it a low solid wall with stepped blocks at the ends.
+- Before the wall a straight row of four big square pads, flat on the pavement: white outer line, dark plate, a green bar on each side.
+- Over every pad: the map's name and 0/5.
+- A street runs along the rows. Red 3D arrows lead a new player from the start to a pad.
+- On a pad: a panel with the place, "Starting in 17", START and Players 1/5.
+- The only ring that looks like a portal is a real teleport.
+
+What we took: sign, wall, straight row, name over each spot, arrows. What is ours: the look (thatch, red tiles, snow), the coloured strip and path per map, spots that lean 10 degrees towards the start.
+
+
 | Code | Page | Date |
 |---|---|---|
 | B | https://bloxodes.com/wiki/toilet-tower-defense | 16 Dec 2026 |
