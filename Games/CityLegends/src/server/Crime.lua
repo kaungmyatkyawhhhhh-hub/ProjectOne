@@ -240,7 +240,10 @@ local function buildAtms()
 		local alarm = Instance.new("Sound")
 		alarm.SoundId = Config.Sounds.RobAlarm -- (another one than the bank's bell)
 		alarm.Looped = true
-		alarm.Volume = 0.4
+		alarm.PlaybackRegionsEnabled = true
+		alarm.LoopRegion = NumberRange.new(1, 20) -- (the steady part: the file ends in 7 s of silence)
+		alarm.PlaybackSpeed = 1.2 -- a small bell
+		alarm.Volume = 1.6 -- (a quiet recording)
 		alarm.RollOffMaxDistance = 250
 		alarm.Parent = box
 		local function light(on: boolean)

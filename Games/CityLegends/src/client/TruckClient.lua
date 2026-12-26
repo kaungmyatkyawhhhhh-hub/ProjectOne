@@ -210,6 +210,7 @@ local function build()
 	p.Parent = m
 	local s = Instance.new("Sound")
 	s.SoundId = Config.Sounds.Alarm
+	s.PlaybackRegionsEnabled, s.LoopRegion = true, NumberRange.new(1, 26) -- (the file ends in 8 s of silence)
 	s.Looped, s.Volume = true, 0.6
 	s.RollOffMode = Enum.RollOffMode.InverseTapered
 	s.RollOffMinDistance, s.RollOffMaxDistance = 14, 320

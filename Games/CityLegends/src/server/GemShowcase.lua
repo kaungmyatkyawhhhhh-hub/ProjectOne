@@ -264,6 +264,7 @@ local function wire(kit: any, saved: Instance): boolean
 				local snd = Instance.new("Sound")
 				snd.Name = "Alarm"
 				snd.SoundId = Config.Sounds.Alarm
+				snd.PlaybackRegionsEnabled, snd.LoopRegion = true, NumberRange.new(1, 26) -- (the file ends in 8 s of silence)
 				snd.Looped = true
 				snd.Volume = 0.9
 				snd.RollOffMaxDistance = 600
@@ -525,6 +526,7 @@ local function build(kit: any, parent: Instance, base: CFrame, lot: number)
 	local snd = Instance.new("Sound")
 	snd.Name = "Alarm"
 	snd.SoundId = Config.Sounds.Alarm
+	snd.PlaybackRegionsEnabled, snd.LoopRegion = true, NumberRange.new(1, 26) -- (the file ends in 8 s of silence)
 	snd.Looped = true
 	snd.Volume = 0.9
 	snd.RollOffMaxDistance = 600

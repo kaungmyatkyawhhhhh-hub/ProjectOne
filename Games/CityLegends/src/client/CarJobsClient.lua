@@ -401,6 +401,7 @@ local function alarm()
 	local root = s.model.PrimaryPart :: BasePart
 	local sound = Instance.new("Sound")
 	sound.SoundId = Config.Sounds.Alarm
+	sound.PlaybackRegionsEnabled, sound.LoopRegion = true, NumberRange.new(1, 26) -- (the file ends in 8 s of silence)
 	sound.Volume = 0.7
 	sound.Looped = true
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered

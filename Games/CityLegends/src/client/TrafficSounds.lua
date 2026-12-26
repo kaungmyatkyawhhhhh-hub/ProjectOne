@@ -22,6 +22,8 @@ local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local TrafficSounds = {}
 
 local VOICES, EAR, PICK_EVERY = 4, 170, 0.2
+-- (27 Dec) the roar is a real one now: a steady piece of Highway Traffic 1 (Pro Sound Effects), recorded quietly
+local ROAR_LOOP, ROAR_GAIN = NumberRange.new(2, 5.5), 4
 local SOUND_SPEED = 700 -- studs/s for the Doppler (real is ~1030 at 3 studs a metre; lower reads at city speeds)
 local FULL_SPEED = 55 -- studs/s (~65 km/h): full roar
 -- (the clip study, vault 2026-11-24 "Clip study supplement": horns are rare in real Yangon driving, about one in 13
@@ -67,7 +69,8 @@ local function makeVoices()
 		att.Name = "TrafficVoice" .. i
 		att.Parent = Workspace.Terrain
 		local roar = sound(att, roarId, 14, EAR)
-		roar.TimePosition = i * 0.9 -- (the voices don't start the loop in step)
+		roar.PlaybackRegionsEnabled, roar.LoopRegion = true, ROAR_LOOP
+		roar.TimePosition = ROAR_LOOP.Min + i * 0.7 -- (the voices don't start the loop in step)
 		local hum = sound(att, humId, 6, 60)
 		table.insert(voices, { att = att, roar = roar, hum = hum, npc = nil, vol = 0, pitch = 1 })
 	end
@@ -143,7 +146,7 @@ local function passBy(dt: number, cars: { any }, camPos: Vector3)
 		end
 		v.vol += (target - v.vol) * math.min(dt * 6, 1)
 		v.pitch += (pitch - v.pitch) * math.min(dt * 10, 1)
-		v.roar.Volume = v.vol
+		v.roar.Volume = v.vol * ROAR_GAIN
 		v.roar.PlaybackSpeed = math.clamp(v.pitch, 0.4, 2)
 		local on = v.vol > 0.01
 		if on ~= v.roar.IsPlaying then

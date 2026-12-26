@@ -785,6 +785,7 @@ function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) ->
 	local alarm = Instance.new("Sound")
 	alarm.Name = "Alarm"
 	alarm.SoundId = Config.Sounds.Alarm
+	alarm.PlaybackRegionsEnabled, alarm.LoopRegion = true, NumberRange.new(1, 26) -- (the file ends in 8 s of silence)
 	alarm.Looped = true
 	alarm.Volume = 0.9
 	alarm.RollOffMaxDistance = 600

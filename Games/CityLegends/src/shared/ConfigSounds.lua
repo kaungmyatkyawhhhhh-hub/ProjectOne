@@ -34,7 +34,7 @@ return function(Config)
 		Impact = "rbxassetid://9120769331", -- Sonic Boom Low End Impact (title hit)
 		-- (27 Nov) street sounds, code-made (tools/street_sounds/cl_street.py; vault City Legends/2026-11-27 Traffic
 		-- pass-by and footstep sounds.md): traffic roar loop, horns, slipper steps, a person bumped by a car
-		StreetRoar = "rbxassetid://118487038419336",
+		StreetRoar = "rbxassetid://9112794422", -- Highway Traffic 1 (Pro Sound Effects, 27 Dec); its steady piece: client/TrafficSounds
 		Rain = "rbxassetid://9112855439", -- rain on a street (Pro Sound Effects); its volume: client/Weather
 		HornCar = "rbxassetid://123306159679736",
 		CustomerWhistle = "rbxassetid://9120687117", -- (27 Dec, Pro Sound Effects: a person whistles two notes) client/FirstCustomer
@@ -79,7 +79,7 @@ return function(Config)
 		RobLane = "rbxassetid://128216837344411", -- the cash truck's lane of light jumps
 		RobLaneIn = "rbxassetid://128216837344411", -- the car is in the lane
 		RobTruckHit = "rbxassetid://113701506707392", -- a shot from inside the lane hits its doors
-		RobAlarm = "rbxassetid://119122571041830", -- an ATM's alarm (a loop, in the street)
+		RobAlarm = "rbxassetid://9113085114", -- an ATM's alarm (a loop, in the street): Alarm Bell On Hard Surface 1 (Pro Sound Effects, 27 Dec)
 		RobFull = "rbxassetid://95995876561607", -- the bag is full
 		RobAway = "rbxassetid://91647225836817", -- out of the building with the bag
 		RobCaught = "rbxassetid://114795028112011", -- BUSTED
