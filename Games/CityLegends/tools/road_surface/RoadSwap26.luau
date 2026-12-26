@@ -12,7 +12,13 @@
 	S.remove()           takes the new ones out again (only before retire)
 	S.plates(go, keep)   the old patch plates (Roads.VisibleFix_*), now part of the road: go = true takes them out; keep = a list of
 	                     centres (Vector3) visfix_check.py says are not covered
+	S.swap(list, packs)  a second round: only the pieces that changed (glb_changed.py)
 	Collisions (Roads.Collide) are not touched.
+	Packs on Roblox (Model, 26 Dec): 1a 118566533455624, 1b 90112827622997, 2 128490200464000, 3 122606936694882, 4 127471255641985, 5 112804144107763, 6 131865891145652,
+	7 122094722108719, 8 86777205610573, 9 117708985677372, 10 131740315326772, 11 73066564889102, 12 131997699340959, 13 108614934601605,
+	14 127590711411045, 15 126455179909277, 16 132683475265426, 17 81068395911963, 18 99047557529430, 19 113630505326514, 20 78881646256657,
+	21 73945390091464, 22 128639148953320, 23 86905072267819, 24 102164687207382, 25 88714145438497, 26 111541336315895, 27 76000866752247,
+	28 89138872511885
 ]]
 local S = {}
 local CS = game:GetService("CollectionService")
@@ -46,8 +52,8 @@ local function oldLook(kind)
 		looks = {}
 		for _, c in root():GetChildren() do
 			for _, p in c:GetChildren() do
-				local k = p:IsA("MeshPart") and not p:GetAttribute("Road26") and p.Name:match("^RMesh(%u+)$")
-				if k and not looks[k] then looks[k] = p end
+				local k = p:IsA("MeshPart") and p.Name:match("^RMesh(%u+)$")
+				if k and (not looks[k] or looks[k]:GetAttribute("Road26") and not p:GetAttribute("Road26")) then looks[k] = p end
 			end
 		end
 	end
@@ -98,6 +104,24 @@ function S.place(holding, cells)
 		end
 	end
 	return n .. " placed, skipped " .. #skipped .. " " .. table.concat(skipped, " "):sub(1, 200)
+end
+
+-- a second round (glb_changed.py): list = lines "cell kind"; those pieces go out, then the pieces of the packs go in
+function S.swap(list, packs)
+	local set, n, cells = {}, 0, {}
+	for c, k in list:gmatch("(%S+) (%u+)") do set[c .. " " .. k] = true cells[c] = true end
+	for _, k in { "R", "RC", "RA", "RU", "L", "LY", "LZ", "W", "K", "P" } do oldLook(k) end
+	for k, p in looks do looks[k] = p:Clone() end          -- the pattern pieces may go out themselves
+	for c in cells do
+		local cm = root():FindFirstChild("Cell_" .. c)
+		for _, p in cm and cm:GetChildren() or {} do
+			if set[c .. " " .. p.Name:sub(6)] then p:Destroy() n += 1 end
+		end
+	end
+	local o = { n .. " pieces out" }
+	for _, h in packs do table.insert(o, S.place(h)) end
+	looks = nil
+	return table.concat(o, " | ")
 end
 
 function S.count()

@@ -60,7 +60,7 @@ M.SURFACES = {
 	{ name = "YgnConcreteLaneSlab", base = "Pavement", studsPerTile = 10.5, pattern = "Regular", fixed = true, file = "concrete_lane_slab" },
 	{ name = "YgnPavementSlabs", base = "Pavement", studsPerTile = 9.0, pattern = "Regular", fixed = true, file = "pavement_slabs_broken" },
 	{ name = "YgnPaversMall", base = "Pavement", studsPerTile = 5.4, pattern = "Regular", fixed = true, file = "pavers_forecourt" },
-	{ name = "YgnKerb", base = "Concrete", studsPerTile = 12.0, pattern = "Regular", fixed = false, file = "kerb_stone" }, -- 26 Dec 2026: pictures in the place are now 104889493595411 / 139115392918811 / 72618930241865 (tools/yangon/city/bridge_concrete.py kerb); the old ones made blotches like camouflage
+	{ name = "YgnKerb", base = "Concrete", studsPerTile = 12.0, pattern = "Regular", fixed = false, file = "kerb_stone" }, -- 26 Dec 2026: pictures in the place are now 104889493595411 / 71667269457171 / 123378434741190 (tools/yangon/city/bridge_concrete.py kerb); the old ones made blotches like camouflage
 	-- 1:1 pavements (RMeshP, Sandstone): the kerb's fine concrete, tinted by each part's grey (27 Nov, "blurry" fix)
 	{ name = "YgnPavementFine", base = "Sandstone", studsPerTile = 14.0, pattern = "Regular", fixed = false, file = "kerb_stone" }, -- same three pictures as YgnKerb
 	{ name = "YgnDrainSlab", base = "Concrete", studsPerTile = 3.0, pattern = "Regular", fixed = true, file = "drain_cover" },
