@@ -37,7 +37,7 @@ def sentences():
         day, his = named or '', False
         for i, line in enumerate(f.read_text('utf8', 'replace').split('\n') if f.exists() else [], 1):
             if not named and line[:1] in '#-|>*0123456789': day = last_date(line[:80]) or day
-            item = re.match(r'\s*([-*>]|\d+\.) *', line)
+            item = re.match(r'\s*([-*>]|\d+\.|(?=["“])) *', line)
             if line.strip() and not item: his = 'owner' in line.lower() and (line[0] == '#' or line.rstrip(' *\r').endswith(':'))
             if 'owner' not in line.lower() and not (his and item): continue
             end = item.end() - 40 if his and item else -99 # (where his last quote stopped: "a", then "b" are both his; so is a list below "Owner:")

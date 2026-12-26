@@ -61,7 +61,7 @@ def about(words):
         print('  %s (%d lines, %d hits): %s' % (p.relative_to(GAME / 'src').as_posix(), t.count('\n') + 1, hits, cut(re.sub(r'^[-\[\s=*]+', '', t[:400]), 100)))
         found = [(m[1], i) for i, l in enumerate(t.split('\n'), 1) if (m := re.match(r'\s?(?:local )?function ([\w.:]+)', l))]
         if not name: found = [f for f in found if any(x.search(f[0]) for x in pats)]
-        if found: print('      ' + ', '.join('%s:%d' % f for f in found[:16]) + (' +%d more' % (len(found) - 16) if len(found) > 16 else ''))
+        if found: print('      ' + ', '.join('%s:%d' % f for f in found[:12]) + (' +%d more' % (len(found) - 12) if len(found) > 12 else ''))
     print('== NOTES (words)')
     # how much of a note is about it, more for a word in the title; City Legends.md is too big to read
     notes = [((1 + 2 * name) * inside * hits / (len(t.split()) + 300), p.stem, len(t.split())) for name, inside, hits, p, t in look(NOTES.glob('*.md'), pats)]
@@ -70,8 +70,9 @@ def about(words):
     tools = [p.relative_to(GAME).as_posix() for p in (GAME / 'tools').rglob('*') if p.suffix in ('.py', '.luau', '.lua', '.sh')]
     tools = [p for p in tools if any(x.search(p) for x in pats)]
     print('  ' + (', '.join(tools[:15]) + (' +%d more' % (len(tools) - 15) if len(tools) > 15 else '') or 'none'))
-    print('== THE OWNER SAID (more: python tools/owner_said.py %s)' % ' '.join(words))
-    owner_said.show(owner_said.find(words, 8)[0], 150)
+    hits, total = owner_said.find(words, 8)
+    print('== THE OWNER SAID (%d of %d; more: python tools/owner_said.py %s)' % (len(hits), total, ' '.join(words)))
+    owner_said.show(hits, 150)
 
 
 if __name__ == '__main__':
