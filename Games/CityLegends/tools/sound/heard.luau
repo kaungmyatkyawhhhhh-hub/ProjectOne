@@ -44,7 +44,7 @@ local function watch(name)
 		task.wait()
 	end
 	for s, r in now do
-		local want = (s.PlaybackRegion.UpperBound - s.PlaybackRegion.LowerBound) / math.max(s.PlaybackSpeed, 0.1)
+		local want = (s.PlaybackRegion.Max - s.PlaybackRegion.Min) / math.max(s.PlaybackSpeed, 0.1)
 		want = math.min(want, 1.5)
 		local heard = if r.first then r.last - r.first + 0.017 else 0
 		local id = name .. s.SoundId
@@ -62,7 +62,11 @@ for round = 1, 2 do
 		local left = 0
 		for k = i, math.min(i + STEP - 1, #names) do
 			left += 1
-			task.spawn(function() pcall(watch, names[k]) left -= 1 end)
+			task.spawn(function()
+				local ok, why = pcall(watch, names[k])
+				if not ok then bad += 1 table.insert(rows, "BAD the tool itself: " .. names[k] .. " " .. tostring(why)) end
+				left -= 1
+			end)
 		end
 		repeat task.wait() until left == 0
 	end
