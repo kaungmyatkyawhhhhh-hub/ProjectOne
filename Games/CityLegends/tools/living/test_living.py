@@ -41,8 +41,11 @@ open(os.path.join(mods, "Facts.lua"), "w").write("\n".join(out + ["} }"]))
 
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 bad = 0
-for how in ("good", "weak", "slow", "empty"):
-    bad += subprocess.call([lua, os.path.join(HERE, "test_living.lua"), mods, os.path.join(UI, "roblox.lua"), how]) != 0
+runs = [subprocess.Popen([lua, os.path.join(HERE, "test_living.lua"), mods, os.path.join(UI, "roblox.lua"), how], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for how in ("good", "weak", "slow", "empty")] # (side by side: 8 s, not 25)
+for r in runs:
+    print(r.communicate()[0].decode("utf-8", "replace").replace("\r\n", "\n"), end="")
+    bad += r.returncode != 0
 shutil.rmtree(mods, ignore_errors=True)
 print("ALL PASS" if not bad else "FAILED: %d of 4 runs" % bad)
 sys.exit(1 if bad else 0)
