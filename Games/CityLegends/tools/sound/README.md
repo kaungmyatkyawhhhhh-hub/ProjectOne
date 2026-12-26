@@ -9,6 +9,7 @@
 | `measured.json`, `names.json` | 315 library recordings: start, loudest moment, end, loudness, bass / middle / treble |
 | `test_soundplay.py` | tests the engine without Studio (pitch rule, voices, cars unchanged) |
 | `sound_list.py` | every moment in the game: which sound, silent, missing |
+| `blind.py` | the blind test: plays 25 old / new pairs, cuts the recording, makes A / B files at equal loudness in both orders, reads the answers. A sound wins only if it wins both ways round |
 | `record.py`, `listen.py` | record what the PC plays, measure it |
 
 ## A new sound, step by step

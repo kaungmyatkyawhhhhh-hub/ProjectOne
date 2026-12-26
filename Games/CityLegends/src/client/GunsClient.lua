@@ -23,6 +23,7 @@ local HolyPlaces = require(Shared:WaitForChild("HolyPlaces"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Frame = require(script.Parent:WaitForChild("Frame"))
@@ -290,6 +291,7 @@ local function line(from: Vector3, to: Vector3)
 end
 
 local lastScare = 0
+local myGun = "kite" -- (the last one I fired: its hit has its own sound)
 local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 	local character = who.Character
 	local tool = character and character:FindFirstChildOfClass("Tool")
@@ -297,7 +299,12 @@ local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 	local muzzle = handle and handle:FindFirstChild("Muzzle") :: Attachment?
 	local start = if muzzle then muzzle.WorldPosition else from + (to - from).Unit * 6
 	local gun = G.Guns[id] or G.Guns.kite
-	Audio.play(if id == "monsoon" then "GunHeavy" else "GunLight", gun.volume * (if who == player then 1 else 0.8), 0.96 + math.random() * 0.08, if who == player then nil else handle or rootOf(who))
+	if who == player then
+		myGun = id
+	end
+	-- (another pitch every shot: 0.92 to 1.08, SoundPlay)
+	local shot = if id == "monsoon" then "GunHeavy" else "GunLight"
+	Audio.play(shot, gun.volume * (if who == player then 1 else 0.8), if SoundPlay.has(shot) then 1 else SoundPlay.pitch(shot), if who == player then nil else handle or rootOf(who))
 	line(start, to)
 	local flash = handle and handle:FindFirstChild("Flash") :: BasePart?
 	if flash and muzzle then
@@ -670,8 +677,9 @@ local function onPush(m: any)
 			sparks(m.at, true)
 			Audio.play("RobTruckHit", 0.7, 1.7)
 		else
-			Audio.play("tick", 0.35, 1.7)
+			Audio.play("tick", 0.35, 1.7 * SoundPlay.pitch("HitTick"))
 		end
+		SoundPlay.play(if myGun == "monsoon" then "GunHitHeavy" else "GunHitLight", 1, 1, m.at) -- (nothing while the bank has it off)
 	elseif m.kind == "first" then
 		UI.popup("THE KITE IS YOURS", 0, Config.Theme.Money)
 		Audio.ui("LevelUp")

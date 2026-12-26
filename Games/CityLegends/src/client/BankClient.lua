@@ -13,6 +13,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 local RobClient = require(script.Parent:WaitForChild("RobClient"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
 
@@ -84,7 +85,7 @@ function BankClient.init()
 	-- (24 Dec: white on a dark one a little bigger, like the race's)
 	local size = if UI.isTouch then 32 else 54
 	local arrow = Pack.icon("up", size * 1.34, { Name = "Way", AnchorPoint = Vector2.new(0.5, 0.5), ImageColor3 = Pack.INK, ImageTransparency = 0.25, Visible = false, Parent = gui })
-	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2, Parent = arrow })
+	Pack.icon("up", size, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = if GoalLight.On then GoalLight.COLOR else Pack.WHITE, ZIndex = 2, Parent = arrow })
 
 	local midY, reach = if UI.isTouch then 0.56 else 0.52, if UI.isTouch then 0.13 else 0.2 -- (24 Dec: under the loot card, not across its words)
 
@@ -110,7 +111,7 @@ function BankClient.init()
 			if d:IsA("BillboardGui") then
 				d.Enabled = on
 			elseif d:IsA("BasePart") and (d.Name == "Marker" or d.Name == "Beam") then
-				d.LocalTransparencyModifier = if on then 0 else 1
+				d.LocalTransparencyModifier = if on and not (d.Name == "Beam" and GoalLight.On) then 0 else 1
 			end
 		end
 	end
@@ -136,6 +137,11 @@ function BankClient.init()
 		local here = camera.CFrame.Position
 		local drop = if amount > 0 then nearest(here) else nil
 		UI.dropAt = drop -- (the map's green $: client/Minimap)
+		if drop then
+			GoalLight.set("dropoff", drop) -- (the same place again costs nothing)
+		else
+			GoalLight.clear("dropoff")
+		end
 		for name in markers do
 			showMarker(name, drop ~= nil and workspace:GetAttribute(name) == drop)
 		end

@@ -35,6 +35,7 @@ return function(Config)
 		-- (27 Nov) street sounds, code-made (tools/street_sounds/cl_street.py; vault City Legends/2026-11-27 Traffic
 		-- pass-by and footstep sounds.md): traffic roar loop, horns, slipper steps, a person bumped by a car
 		StreetRoar = "rbxassetid://118487038419336",
+		Rain = "rbxassetid://9112855439", -- rain on a street (Pro Sound Effects); its volume: client/Weather
 		HornCar = "rbxassetid://123306159679736",
 		HornBus = "rbxassetid://134615287932247",
 		Step = { "rbxassetid://96298460174140", "rbxassetid://78290550392105", "rbxassetid://124790381652670", "rbxassetid://73974542726865" },

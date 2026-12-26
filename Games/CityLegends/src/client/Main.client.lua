@@ -274,6 +274,10 @@ task.spawn(function()
 	end
 	dataIn = true
 	-- (24 Dec) your own car's body loads while the menu is up
+	-- (26 Dec) and its own recordings
+	if ok and type(got) == "table" and got.Claimed ~= false then
+		task.spawn(Audio.loadCar, got.Selected)
+	end
 	local models = ReplicatedStorage:FindFirstChild("CarModels", true)
 	if not (models and ok and type(got) == "table") then
 		return
@@ -711,6 +715,9 @@ end)
 startStep("YangonStreetLife", function()
 	require(script.Parent:WaitForChild("YangonStreetLife")).start(WorldFx.qualityScale) -- parked cars and people (Yangon only)
 end)
+startStep("Look27", function()
+	require(script.Parent:WaitForChild("Look27")).apply() -- (26 Dec) clear near air, tighter glow, dark patches under people
+end)
 startStep("PedHits", function()
 	require(script.Parent:WaitForChild("PedHits")).start() -- (26 Nov) cars knock walkers over (ragdolls)
 end)
@@ -722,6 +729,9 @@ startStep("YangonMedians", function()
 end)
 startStep("YangonRoadside", function()
 	require(script.Parent:WaitForChild("YangonRoadside")).start(WorldFx.qualityScale) -- (25 Nov) power poles and overhead wires
+end)
+startStep("LivingMap", function()
+	require(script.Parent:WaitForChild("LivingMap")).start(WorldFx.qualityScale) -- (26 Dec) birds, leaves, wind, night sound
 end)
 startStep("Chauffeur", ChauffeurClient.init)
 startStep("Luxe", function()
