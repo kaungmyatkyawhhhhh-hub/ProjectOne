@@ -3,10 +3,10 @@
 local R = dofile(arg[2])
 local DIR, OUT, HOW = arg[1], io.open(arg[3], "w"), arg[4] or ""
 math.randomseed(27)
-local bad, checks = 0, 0
+local bad, checks, once = 0, 0, {}
 local function check(ok, what)
 	checks = checks + 1
-	if not ok then bad = bad + 1 print("FAIL  " .. what) end
+	if not ok and not once[what] then once[what] = true bad = bad + 1 print("FAIL  " .. what) end
 	return ok
 end
 local function put(...) OUT:write(table.concat({ ... }, " "), "\n") end
@@ -97,6 +97,7 @@ function M:InvokeServer(...) local r = table.pack(self.OnServerInvoke(R.player, 
 function M:GetAppliedDescription() return Instance.new("HumanoidDescription") end
 mt.__index = function(o, k)
 	local h = HAS[o.p.ClassName]
+	if h == HAS.Part and k == "Position" then return o.CFrame.Position end
 	if h and h[k] ~= nil and M[k] == nil then
 		local v = o.p[k]
 		if v == nil then v = h[k] end
@@ -113,6 +114,7 @@ end
 local locked = {} -- nobody but its owner writes these
 mt.__newindex = function(o, k, v)
 	local h = HAS[o.p.ClassName]
+	if k == "ReplicationFocus" then o.p[k] = v return end
 	if h and k ~= "Parent" and k ~= "Name" then
 		if h[k] == nil then error(o.p.ClassName .. " has no property " .. tostring(k), 2) end
 		if k == "CFrame" then assert(typeof(v) == "CFrame" and v.X == v.X and math.abs(v.XVector.Magnitude - 1) < 1e-3, "a broken CFrame for " .. o.p.Name) end
@@ -548,7 +550,9 @@ local clock0 = R.now
 print("ok    " .. FILM.all(0.5))
 check(wait(function() return I.S.mode == "end" and I.S.i > 14 end, 400), "the film did not come to its end")
 seen = nil
-print((FILM.log():gsub("[^\n]+", "      %0")))
+local said = FILM.log()
+print((said:gsub("[^\n]+", "      %0")))
+check(not said:find("failed"), "something failed while filming, see above")
 print(("ok    the whole film with its loading: %.1f s"):format(R.now - clock0))
 check(#taken == 3, #taken .. " notes caught")
 for i, t in ipairs(taken) do put("note", t) check(math.abs(t - ({ 11.25, 11.719, 12.188 })[i]) < 0.034, ("note %d caught at %.3f"):format(i, t)) end

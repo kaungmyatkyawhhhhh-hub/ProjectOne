@@ -121,7 +121,7 @@ def paint(ver):
         c.tex(-s1, -s0, Z['up0'], Z['up1'], 'render_painted', 11, .5, .1)
         c.vglow(X(up), Z['up0'], Z['up1'], WARM, (.54, 1.5), (.13, 3.4), X(SEAM))
         for v in up:
-            if v > 30: d = np.clip((c.X + v) / 2.1, 0, 1); c.N[b] *= np.where((c.X > -v) & (c.X < -v + 2.1), .3 + .7 * d, 1)[None, :, None]
+            if 40 < v < 50: d = np.clip((c.X + v) / 4., 0, 1); c.N[b] *= np.where((c.X > -v) & (c.X < -v + 4.), .22 + .78 * d ** 2, 1)[None, :, None]
         for j in SEAM:
             if s0 + .1 < j < s1: c.mul(-j - .32, -j + .32, Z['up0'], Z['up1'], .84); c.fill(-j - .07, -j + .07, Z['up0'], Z['up1'], (40, 32, 26), -.4, .8)
         c.shade(-s1, -s0, Z['up1'] - 1., Z['up1'], 1., .62); c.fill(-s1, -s0, Z['up1'], Z['top'], (34, 28, 27), .5); c.tex(-s1, -s0, Z['up1'], Z['top'], 'steel_painted', 6, .5)
@@ -140,7 +140,7 @@ def paint(ver):
         c.grad(-s1, -s0, z1, Z['mid1'], (84, 76, 68), (66, 60, 56)); c.shade(-s1, -s0, z1 - 1.2, z1, 1., .8)
         c.fill(-s1, -s0, z0, z0 + .45, (74, 63, 55), .3)
         if s0 < 5: c.slats(-4.1, 1.4, z1 - .2, Z['mid1'], .36, (72, 66, 66), (38, 34, 38))
-        c.vglow(X(lo), z0, z1, WARM, (.34, .5), (.03, 1.9)); c.vglow(X(lo), z1, Z['mid1'], WARM, (.36, 1.9), (.13, 3.))
+        c.vglow(X(lo), z0, z1, WARM, (.34, .5) if flat else (.2, .5), (.03, 1.9) if flat else (.018, 1.9)); c.vglow(X(lo), z1, Z['mid1'], WARM, (.36, 1.9), (.13, 3.))
         # --- band above the canopy
         c.grad(-s1, -s0, Z['can1'] - .9, Z['led0'], (90, 84, 82), (80, 75, 80)); c.N[c.box(-s1, -s0, 12.4, Z['led0'])] *= (.46 + .7 * np.clip((-x - 2) / 26, 0, 1))[None, :, None]
         c.tex(-s1, -s0, 12.4, Z['led0'], 'concrete_bare', 14, .5, .1)
@@ -180,10 +180,10 @@ def paint(ver):
         c.slats(-52., -48.9, 0, Z['band0'] + 3.8, .42, (150, 148, 178), (84, 80, 104)); 
     def sign(c):                            # the blue band with CB BANK; geometry letters go on top in version a
         z0, z1 = Z['band0'], Z['band1']; m = (z0 + z1) / 2
-        c.fill(-48.9, -.6, z0, z1, (0, 16, 243), .6); b = c.box(-48.9, -.6, z0, z1)
-        g = .5 + .5 * np.sin(c.X[b[1]] * .9) * np.sin(c.X[b[1]] * .37 + 1); c.N[b] += (g[None, :, None] ** 3) * np.array([.004, .035, .01]) ; c.shade(-48.9, -.6, z0, z0 + .5, .8, 1.)
-        c.fill(-52., -49.2, 7.1, z1 + .15, (4, 40, 240), .6)
-        c.disc(-50.6, 10.1, 1.05, (196, 224, 246)); c.text(-50.6, 7.75, .34, 'CB BANK', (225, 224, 255))
+        c.fill(-48.2, -.6, z0, z1, (0, 16, 243), .6); b = c.box(-48.2, -.6, z0, z1)
+        g = .5 + .5 * np.sin(c.X[b[1]] * .9) * np.sin(c.X[b[1]] * .37 + 1); c.N[b] += (g[None, :, None] ** 3) * np.array([.004, .035, .01]) ; c.shade(-48.2, -.6, z0, z0 + .5, .8, 1.)
+        c.fill(-48.35, -48.2, z0, z1, (50, 45, 48)); c.fill(-52., -48.4, 7.1, z1 + .15, (4, 40, 240), .6)
+        c.disc(-49.8, 10.1, 1.05, (196, 224, 246)); c.text(-49.8, 7.75, .34, 'CB BANK', (225, 224, 255))
         c.disc(-22.6, m, 1.15, (206, 226, 248)); c.text(-16.7, 9.45, .5, 'The Central Branch', (214, 218, 255), False, fit=4.8); c.text(-45.6, 9.45, .42, 'The Central Branch', (214, 218, 255), False, fit=3.8)
         if flat:
             for x in (-7.1, -35.7): w = int(5. * c.k); c.stamp(logo.resize((w, int(w * logo.height / logo.width)), 1), x, m + .1, (236, 238, 255), ((60, 90, 255), .35, .35))
@@ -196,7 +196,7 @@ def paint(ver):
             for s in l:
                 if front(s): s -= .75 * (69.6 - s) / 83     # drawn on the wall, so moved to where the strip is seen from the road
                 if l is lo and s0 < 10 and s == lo[1]:
-                    for q in MIR: c.fill(-q - .16, -q + .16, z0 + .3, z1 - .6, (246, 206, 104), .3)
+                    for q in MIR: c.fill(-q - .32, -q + .32, z0 + .3, z1 - .6, (246, 206, 104), .3)
                 if front(s):                # the bronze side of the fin, the strip's reflection in the glass, the strip itself
                     c.fill(-s - .62, -s - .15, z0, z1, (108, 74, 58)); c.fill(-s - 1.05, -s - .9, z0 + .2, z1 - .5, (222, 158, 88))
                     if l is lo and 15 < s < 17: c.fill(-s - 1.95, -s - 1.8, z0 + .2, z1 - .5, (196, 140, 88))
@@ -263,10 +263,10 @@ def paint(ver):
         c.fill(0, c.x1, 0, c.z1, (206, 146, 66)); r = rng.random((c.h // 2 + 1, c.w // 2 + 1)).repeat(2, 0).repeat(2, 1)[:c.h, :c.w]; row = ((c.Zv * 3.2) % 1 < .62)[:, None]
         c.N = np.where((r > .28)[..., None] & row[..., None], lin((255, 232, 140)), c.N); c.N = np.where((r > .82)[..., None], lin((255, 248, 206)), c.N); c.fill(0, .12, 0, c.z1, (112, 62, 34)); c.fill(c.x1 - .12, c.x1, 0, c.z1, (112, 62, 34)); c.H = r * .5
     def hedge(c):                           # small leaves, dark gaps between them
-        im = Image.new('RGB', (c.w * 2, c.h * 2), (25, 33, 31)); d = ImageDraw.Draw(im); k = c.k * 2
+        im = Image.new('RGB', (c.w * 2, c.h * 2), (29, 39, 36)); d = ImageDraw.Draw(im); k = c.k * 2
         for i in range(5200):
             x, y, an, L = rng.random() * im.width, rng.random() * im.height, rng.random() * 6.28, k * rng.uniform(.13, .24); g = rng.uniform(.55, 1.25) * (.72 + .5 * (i / 5200)); u, v = math.cos(an), math.sin(an)
-            for dx in (-im.width, 0, im.width): d.polygon([(x + dx - u * L, y - v * L), (x + dx - v * L * .42, y + u * L * .42), (x + dx + u * L, y + v * L), (x + dx + v * L * .42, y - u * L * .42)], fill=tuple(int(min(255, q * g)) for q in (54, 69, 62)))
+            for dx in (-im.width, 0, im.width): d.polygon([(x + dx - u * L, y - v * L), (x + dx - v * L * .42, y + u * L * .42), (x + dx + u * L, y + v * L), (x + dx + v * L * .42, y - u * L * .42)], fill=tuple(int(min(255, q * g)) for q in (65, 83, 74)))
         c.N[:] = lin(np.asarray(im.resize((c.w, c.h), 1))); c.H = c.N[..., 1] / c.N[..., 1].max(); c.shade(0, c.x1, 0, c.z1, .85, 1.35)
     def soffit(c):                          # x along the wall, z = out from the wall (0) to the edge; blue light of the sign on it
         c.grad(0, c.x1, 0, c.z1, (150, 142, 236), (92, 86, 176)); c.fill(0, c.x1, 0, .5, (236, 214, 200)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3); x = 1.5
@@ -281,7 +281,7 @@ def paint(ver):
     def lit(c): c.grad(0, c.x1, 0, c.z1, (238, 196, 140), (120, 86, 66)); c.tex(0, c.x1, 0, c.z1, 'steel_painted', 6, .3)    # soffit in warm light
     def plain(c): c.grad(0, c.x1, 0, c.z1, (104, 96, 106), (150, 138, 148)); c.tex(0, c.x1, 0, c.z1, 'concrete_bare', 7, .5)
     def tread(c): c.fill(0, c.x1, 0, 1, (96, 78, 66)); c.grad(0, c.x1, .6, 1, (170, 148, 130), (212, 188, 166)); c.tex(0, c.x1, 0, 1, 'concrete_bare', 6, .5)
-    def ghost(c): c.fill(0, 1, 0, 1, (236, 180, 92)); c.fill(0, 1, 0, .12, (150, 96, 50)); c.fill(0, 1, .9, 1, (170, 112, 60))
+    def ghost(c): c.fill(0, 1, 0, 1, (252, 210, 108)); c.fill(0, 1, 0, .12, (150, 96, 50)); c.fill(0, 1, .9, 1, (170, 112, 60))
     def blade(txt):
         def f(c): c.fill(0, c.x1, 0, c.z1, (38, 34, 170) if txt == NAME1[0] else (206, 204, 220)); c.text(c.x1 / 2, c.z1 / 2, .42, txt, (240, 240, 255) if txt == NAME1[0] else (40, 40, 60), fit=c.x1 * .72)
         return f

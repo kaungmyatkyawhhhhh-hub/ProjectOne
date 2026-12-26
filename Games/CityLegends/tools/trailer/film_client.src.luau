@@ -1301,7 +1301,7 @@ local function server(what, list, most)
 	end
 	local back = false
 	task.spawn(function()
-		pcall(remote.InvokeServer, remote, what, list)
+		try("the server's '" .. what .. "'", remote.InvokeServer, remote, what, list)
 		back = true
 	end)
 	local stop = os.clock() + most
@@ -1476,7 +1476,14 @@ local function prepare(shot, t, after)
 		S.t = t
 		return
 	end
-	cast(shot)
+	-- (the shots that follow without a break must be ready now too)
+	local chain = { shot }
+	while S.list and S.list[S.i + #chain] and direct(chain[#chain], S.list[S.i + #chain]) do
+		table.insert(chain, S.list[S.i + #chain])
+	end
+	for _, s in chain do
+		cast(s)
+	end
 	S.t = t
 	enter(shot)
 	dark(true)
@@ -1507,8 +1514,14 @@ local function prepare(shot, t, after)
 		end
 	end
 	server("go", list, 15)
-	settle(shot, shot.to, 15, 0.8)
-	snap(shot)
+	for i = #chain, 1, -1 do
+		local s = chain[i]
+		if s.kind ~= "logo" then
+			enter(s)
+			settle(s, s.to, 15, 0.8)
+			snap(s)
+		end
+	end
 	settle(shot, t, 15, if shot.traffic == "on" then 8 elseif changed then 2 else 0.8)
 	if shot.kind == "atm" then
 		handStart(shot)
