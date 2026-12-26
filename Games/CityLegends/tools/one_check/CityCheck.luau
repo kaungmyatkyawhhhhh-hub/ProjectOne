@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "11"
+Check.VERSION = "12"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -928,7 +928,30 @@ function Check.Client()
 		if mod("Driving").isDriving() then mod("OnFoot").getOut() end
 		return waitFor(8, function() return not mod("Driving").isDriving() end) == true
 	end
+	-- (26 Dec: robberies are taps on a bar now: Config.Robberies.Locks)
+	local lock: any = nil
+	task.spawn(function()
+		local push = RS:WaitForChild("Remotes"):WaitForChild("RobPush", 60) :: RemoteEvent?
+		if push then push.OnClientEvent:Connect(function(m: any) if type(m) == "table" and m.kind == "lock" then lock = m end end) end
+	end)
+	-- one tap off the green (that is the alarm and the star), then on it until it opens
+	local function crack(): any
+		if not waitFor(4, function() return lock end) then return "no bar to tap on came" end
+		local call = RS.Remotes.RobCall :: RemoteFunction
+		for n = 0, 8 do
+			local l = lock
+			local aim = if n == 0 then l.t0 + (if l.zone > 0.5 then 0.04 else 0.94) * l.sweep else l.t0 + l.zone * l.sweep
+			while n > 0 and aim < workspace:GetServerTimeNow() do aim += 2 * l.sweep end
+			waitFor(6, function() return workspace:GetServerTimeNow() >= aim end)
+			local said = call:InvokeServer("tap", aim)
+			if n == 0 and said ~= "miss" then return "a tap beside the green said " .. tostring(said) end
+			if said == "good" and l.k == l.n then return true end
+			waitFor(2, function() return lock ~= l end)
+		end
+		return "the lock never opened"
+	end
 	function do_.hold(model: string, name: string)
+		lock = nil
 		local prompt = waitFor(10, function()
 			local m = workspace:FindFirstChild("StreetAtms") and workspace.StreetAtms:FindFirstChild(model)
 			return m and m:FindFirstChild(name, true)
@@ -940,6 +963,7 @@ function Check.Client()
 		prompt:InputHoldBegin()
 		task.wait(prompt.HoldDuration + 0.4)
 		prompt:InputHoldEnd()
+		if prompt.HoldDuration == 0 then return crack() end
 		return true
 	end
 	function do_.bail()

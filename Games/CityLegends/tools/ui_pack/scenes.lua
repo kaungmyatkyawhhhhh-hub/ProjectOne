@@ -107,6 +107,34 @@ return function(R, page, PHONE)
 	R.run(0.4)
 	page("toast")
 	R.run(4)
+	-- guns and robberies (26 Dec): the crate, the gun's tile with FIRE, the lock's card, the pay card
+	do
+		local keep, page0, foot = R.stubs.Driving, UI.setOnFoot, nil
+		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(id, car) build() paintTile() tile.Parent.Visible = not car fireHolder.Visible = true if car then fireHolder.AnchorPoint = Vector2.new(0, 1) fireHolder.Position = UDim2.new(0, 16 * Pack.scaleNow(), 1, -104 * Pack.scaleNow()) end tilePic.Image = G.Guns[id].icon or '' tileWord.Text = '9' end, hide = function() tile.Parent:Destroy() fireHolder:Destroy() end }"
+		R.stubs.OnFoot = R.stubs.OnFoot or R.stubs.Traffic
+		local okC, Cards = pcall(require, "RobCards")
+		local okN, Guns = pcall(require, "GunsClient")
+		if not okC or not okN then print("guns: " .. tostring(Cards) .. " " .. tostring(Guns)) else
+			local function try(name, fn) local ok, why = pcall(fn) if not ok then print("guns " .. name .. ": " .. tostring(why)) end R.run(0.9) page(name) end
+			UI.setOnFoot(true)
+			UI.setAction("GET IN", "F")
+			try("gun_foot", function() Guns.t.show("kite") end)
+			pcall(Guns.t.hide)
+			try("gun_lock", function() Cards.lock({ k = 2, n = 3, t0 = workspace:GetServerTimeNow(), zone = 0.6, half = 0.09, sweep = 1.2 }, function() end) end)
+			pcall(Cards.unlock)
+			UI.setOnFoot(false)
+			UI.setAction("GET OUT", "F")
+			try("gun_car", function() Guns.t.show("monsoon", true) end)
+			pcall(Guns.t.hide)
+			try("gun_paid", function() Cards.pay("BAG DELIVERED", { { "The bag", 8200 }, { "Crashes", -410 }, { "Police hits", -300 }, { "Too slow", -250 }, { "Streak x1.2", 1448 } }, 8688, { words = "NEXT x1.3: Myanmar Plaza", go = function() end }) end)
+			local card = UI.screen():FindFirstChild("PayCard")
+			if card then card:Destroy() end
+			UI.setOnFoot(true)
+			try("gun_crate", function() Guns.t.crate({ own = { kite = true } }) end)
+			for _, c in ipairs(UI.screen():GetChildren()) do if c:FindFirstChild("Take", true) then c:Destroy() end end
+			UI.setOnFoot(false)
+		end
+	end
 	-- the run card and the big count, the guide's hint, the stars and the catch bar
 	R.stubs.Activities, R.stubs.Police, R.stubs.MainMenu = nil, nil, R.stubs.Traffic
 	R.stubs.MainMenu.isOpen = function() return false end
@@ -118,6 +146,7 @@ return function(R, page, PHONE)
 	UI.setAction("GET OUT", "F")
 	speed(0, "N", 0.1, 2)
 	local ok5, Guide = pcall(require, "Guide")
+	if ok5 then ok5, Guide = pcall(function() Guide.t("test") return Guide end) end -- (26 Dec: the Guide has no `show` any more)
 	if ok5 then Guide.t("Drive to the green beam to pick up a parcel (420 m)") R.run(0.5) page("guide") else print("guide: " .. tostring(Guide)) end
 	speed(72, "4", 0.52 * 9 / 7.6, 2)
 	if ok5 then Guide.t("Deliver the parcel to Myanmar Plaza (1.2 km)") end
