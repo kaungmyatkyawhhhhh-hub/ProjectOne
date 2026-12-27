@@ -70,6 +70,9 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 28 Dec 2026, Creature TD, first living spot (lagoon on the Plains): tie a reaction to something that always happens in view. "When the boss comes close" would never have been seen, he dies earlier; his whistle always happens.
+- Same run: film it from the player's own camera. Three birds 0.17 s apart were one red blob; about a second apart, wings always moving and little tilt, they read as birds. Measure it: the gap in wing spans as the camera sees it.
+- Same run: whatever is stored for "next time" (a whistle, a timer) must be cleared when the thing is switched off.
 - 28 Dec 2026, Creature TD, layered sounds for all eight units: the owner chose the new Llanero ("New is better"). Keep what already fits as the main layer and add to it; replace only what is wrong (a cucumber that sounded like water).
 - Same run: a limit that is fine alone can silence a full server. Simulate the fullest match and count what nobody hears.
 - Same run: a measuring tool can cut its data without an error (8192 values a call). Check the length of what you got.
