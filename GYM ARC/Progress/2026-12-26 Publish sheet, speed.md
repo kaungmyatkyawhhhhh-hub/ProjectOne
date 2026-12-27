@@ -4,6 +4,8 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
+> **27 Dec, wait a moment: v5124 is on top now** (v5106 plus the new menus and icons). One check is still missing: squat and deadlift reps didn't count in one long test. Don't publish until a session writes here that v5124 passed.
+
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
 Do the steps from top to bottom. Only you do these.
@@ -24,7 +26,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5106**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5124** (only after the note at the top is gone). Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
