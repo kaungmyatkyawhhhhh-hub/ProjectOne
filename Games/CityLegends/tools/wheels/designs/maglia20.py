@@ -5,6 +5,7 @@ Traced from commons.wikimedia.org File:Lamborghini_Gallardo_LP560-4_1230264.jpg 
 File:Lamborghini_Gallardo_LP560-4_1230267.jpg: the same yellow car with yellow calipers as ours."""
 
 import numpy as np
+import wheelkit as wk
 from designs.rete15 import finish
 from wheelkit import disc
 
@@ -53,7 +54,33 @@ def build(w):
     w.bolts(r=0.222, n=5, turn=t5, level=0.030, size=0.036, style="round")
     w.cap(r=0.276, height=0.012, dome=0.004, ring=False)
     middle(w)
+    polish(w)
     finish(w)
+
+
+def polish(w, front=0.9, back=0.05):
+    """polished sides: their light direction turns from half forward at the front edge to sideways at the back, so each side
+    runs from bright to dark as rounded metal does (no triangles; the kit's own sides look one way only and stay flat grey)"""
+    w.polished = (front, back)
+    if hasattr(wk, "kit_walls"):
+        return
+    wk.kit_walls = wk._walls
+
+    def walls(w, mesh, loops):
+        tilt = getattr(w, "polished", None)
+        if not tilt:
+            return wk.kit_walls(w, mesh, loops)
+
+        class Sides:
+            def add(self, P, T, N, UV):
+                T, N = np.asarray(T), np.array(N)
+                N /= np.linalg.norm(N[..., 1:], axis=-1, keepdims=True)
+                N[..., 0] = np.where(T < len(P) // 2, *tilt)  # (the first half of the points is the front edge)
+                mesh.add(P, T, N / np.linalg.norm(N, axis=-1, keepdims=True), UV)
+
+        return wk.kit_walls(w, Sides(), loops)
+
+    wk._walls = walls
 
 
 def middle(w):

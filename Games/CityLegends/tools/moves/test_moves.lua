@@ -349,6 +349,43 @@ for id, d in pairs(CUT) do
 		check((now_("PopL", q) - q).Magnitude < 1e-4, id .. " lamp does not close")
 		moved.Pop = (moved.Pop or 0) + 1
 	end
+	-- the new insides: which way each piece goes (a stalk with the wheel's turn, a grip up, the lever's knob to its gate, a paddle to you)
+	local fresh = {}
+	for _, r in ipairs(d.rows) do if r.fresh then fresh[r.what] = r.boxes[1] end end
+	if next(fresh) then
+		local function far(what) -- the corner of the piece's box farthest from its hinge
+			local b, p, best = fresh[what], by[what].piv, nil
+			for _, x in ipairs({ b[1], b[4] }) do for _, y in ipairs({ b[2], b[5] }) do for _, z in ipairs({ b[3], b[6] }) do
+				local q = V(x, y, z) if not best or (q - p).Magnitude > (best - p).Magnitude then best = q end
+			end end end
+			return best
+		end
+		local function goes(what, dir, how, set, wet)
+			if not fresh[what] then return end
+			for k, v in pairs(set) do s[k] = v end
+			run(0.1, wet)
+			run(0.4, wet)
+			local q = far(what)
+			local way = now_(what, q) - q
+			check(way:Dot(dir) > 0.01, id .. " " .. what .. " goes the wrong way: " .. how .. " " .. tostring(way))
+			s.blinker, s.beam, s.parkBrake, s.gear = "", "off", false, "N"
+			run(3)
+			check((now_(what, q) - q).Magnitude < 1e-3 or what == "Lever", id .. " " .. what .. " stays there after " .. how)
+			moved["new " .. what] = (moved["new " .. what] or 0) + 1
+		end
+		local right = fresh.StalkTurn and (fresh.StalkTurn[1] + fresh.StalkTurn[4]) / 2 > by.StalkTurn.piv.X
+		goes("StalkTurn", V(0, right and -1 or 1, 0), "right indicator", { blinker = "R" })
+		goes("StalkTurn", V(0, right and 1 or -1, 0), "left indicator", { blinker = "L" })
+		goes("StalkTurn", V(0, 0, -1), "high beam", { beam = "high" })
+		goes("StalkWipe", V(0, -1, 0), "wipers", {}, 0.9)
+		goes("Handbrake", V(0, 1, 0), "parked", { parkBrake = true })
+		if Data[id].Lever and Data[id].Lever.drv == "shift" then
+			goes("Lever", V(0, 0, -1), "first gear", { gear = "1" })
+			goes("Lever", V(0, 0, 1), "second gear", { gear = "2" })
+		else
+			goes("Lever", V(0, 0, 1), "R", { gear = "R" })
+		end
+	end
 	s.blinker, s.parkBrake, s.gear = "R", true, "R"
 	run(0.5)
 	s.blinker, s.parkBrake, s.gear = "", false, "1"

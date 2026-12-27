@@ -28,7 +28,7 @@ INFO = dict(
     caliper_rgb=(120, 118, 115),
     photo="Toyoka16",
     valve=81,
-    tol=0.0023,
+    tol=0.0024,
 )
 
 
@@ -156,7 +156,7 @@ def build(w):
         return Shape(f)
 
     # lines without depth, only so that the mesh has an edge where the metal bends
-    lines = [foot(-0.6), foot(0.6)] + [along(q) for q in (0.08, 0.45, 0.8)] + [even(r, w.turn, 15) for r in (0.848, 0.906, 0.956, 0.966, 0.976)]
+    lines = [foot(-0.6), foot(0.6)] + [along(q) for q in (0.08, 0.45, 0.8)] + [even(r, w.turn, 15) for r in (0.906, 0.956, 0.966, 0.976)]
     # (the spokes' sides go down to the level where the inner wall ends)
     w.layer(whole(face), bowl=[(0.0, 0.0), (1.0, 0.0)], edge=0.014, wall=0.14, draft=0.12, relief=[press(depth)] + [sink(s, 0.0, 9.0) for s in lines])
     # the bottom of the bolt wells

@@ -36,6 +36,9 @@ One session is in Studio. The others read, model and write until it is their tur
 | End of a turn | `tools/leave_studio.luau`, timeout 300: must say CLEAN |
 | Is this saved version good? | `python tools/cloud_check.py <version>`, without Studio |
 | It must match a photo | skill `reach-the-reference`, pages for the judges: `Roblox Playbook/Tools/pair_judge.py` |
+| Heavy job (Blender, big Python) | `sh tools/swarm/slot.sh <command>`: four at a time, first come, first served; `… slot.sh show` says who waits |
+| Before any picture goes to Roblox | `python tools/upload_check.py <files>`, then look at it at full size |
+| A photo's colour as car paint | `python tools/cars/paint_light.py <r g b>` ([[2026-12-28 Car paints and the game's light]]) |
 | Save the work | `sh tools/safe_push.sh` |
 
 ## What costs the most time, measured on 26 Dec
@@ -44,6 +47,15 @@ One session is in Studio. The others read, model and write until it is their tur
 - **Half-finished work going live.** The Publish button sends what is in Studio at that moment. So only a version in `tools/releases.txt` may go live.
 - Long chats: every step reads all of it again. One job, one session.
 - **A Studio that has been open all day** (27 Dec): 30 GB of memory after 14 hours, 17 GB after a restart, and one Play needed 143 s to start with 0.5 GB free. Ask the owner for a restart at a handover, when everything is saved and the cloud check says GOOD. Close other big programs, not Studio, when less than 3 GB is free.
+
+## Many helpers at once, learned on 28 Dec
+- **The builder never judges.** 58 cars came back as "better"; two fresh judges found 13 good, 42 to do again, and at least seven where a part had become worse. A second round is part of the plan from the start.
+- **A judge writes the exact change, not only a score.** Then the second round needs no new study.
+- **Two judges disagree? Measure.** Both had a different idea about the wrong colours; one small measurement over 31 cars gave the true curve.
+- **One wrong shared part is wrong everywhere.** The steering wheel arms in the cabin kit were inside out in every inside made from it. So a fault in one car goes into the kit's own check first, then the cars are built again.
+- **A check can pass for the wrong reason.** The 3D gate accepted another model's pictures and old pictures. Try every check once with something that must fail.
+- **More helpers than places make nothing faster.** Four places, more than ten waiting: then start work that needs no computer time (lists, scripts, notes), not another build.
+- One file, one owner: two helpers never write the same list. What crosses over goes through the lead.
 
 ## Studied and not done
 A second place for building, live switches and Roblox's test servers in the cloud: good, but not before there are players. More checkers, scores and lists: they add steps and catch little.

@@ -8,11 +8,11 @@
 1. No picture goes to Roblox before `upload_check.py` has seen it **and** a person has looked at it at full size.
 2. **FAIL** = never upload. Redraw it: code squares, barcodes, dot fields, web addresses, @names, social sites, phone numbers.
 3. **LOOK** = there is writing on it, or "maybe a tiny code". Read it, and look at that spot enlarged. Our own words are fine; then `--ok`.
-4. On cars: no real maker's name or logo anywhere, also not in dials, seats, lamps and wheels. On buildings: a plain shop or venue name is fine; real logos only for CB Bank, Melia and Sedona. No adverts for real products or schools.
+4. On cars: no real maker's name or logo anywhere, also not in dials, seats, lamps and wheels. On buildings: a plain shop or venue name is fine; real logos only for CB Bank, Melia and Sedona. No adverts for real products or schools. **Look at the bump map too:** a name can be pressed into it although the colour picture is clean (found 28 Dec on three Ferrari-type cars, the STO and the Countach). Turn it into a shaded picture first, or the letters hardly show.
 5. Never draw a "real looking" code, barcode or address as decoration, however small. Use plain lines or our own pattern.
 
 ## How to run it (from `Games/CityLegends`)
-- `python tools/upload_check.py <files or folders> [--sheet out.png]`: png, jpg, webp and the pictures inside a .glb. Many pictures: start it with `sh tools/swarm/slot.sh`, in pieces of about five minutes.
+- `python tools/upload_check.py <files or folders> [--sheet out.png]`: png, jpg, webp and the pictures inside a .glb. Many pictures: start it with `sh tools/swarm/slot.sh`, in pieces of about five minutes. It takes the queue's fast lane by itself, so it does not wait behind renders.
 - `python tools/upload_check.py --ok "<reason>" <file>`: I looked at it. Remembered by checksum in `tools/upload_check_ok.json`: a changed picture is asked again.
 - A FAIL that is wrong: look at that spot enlarged, then the same with `--false-alarm`.
 - `tools/pics_glb.py` (wheels and plates pack through it) and `tools/cabins/build.py --export` run the check by themselves and stop at a FAIL.

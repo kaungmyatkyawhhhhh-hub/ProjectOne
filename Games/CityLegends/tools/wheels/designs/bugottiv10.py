@@ -27,7 +27,7 @@ INFO = dict(
     barrel_rgb=(214, 66, 22),
     caliper_rgb=(22, 22, 24),
     photo="BugottiV10",
-    tol=0.0027,
+    tol=0.0025,
 )
 
 
@@ -55,7 +55,7 @@ def build(w):
     # from the frame's outer line the metal rolls softly down to the hub
     frame = b_front.grow(0.036)
     hub = Shape(lambda y, z: np.maximum(-frame(y, z), np.hypot(y, z) - 0.50))
-    w.layer(w.hole(0.25, 0, 0.050), top=w.hole(0.25, 0, 0.010), flank=0.027, curve=0.75, bowl=[(0.0, 0.196 + w.deep), (1.05, 0.196 + w.deep)], edge=0.004, wall=0.03)
+    w.layer(w.hole(0.25, 0, 0.050), top=w.hole(0.25, 0, 0.010), flank=0.027, curve=0.75, bowl=[(0.0, 0.196 + w.deep), (1.05, 0.196 + w.deep)], edge=0.008, wall=0.05)
     w.layer(
         disc(1.0).cut(a_hole, 0.004) - b_hole,
         top=disc(1.0) - b_front,
@@ -64,7 +64,7 @@ def build(w):
         edge=0.014,
         wall=lambda r: 0.26 - 0.10 * r if r < 0.862 else 0.03,
         draft=0.12,
-        relief=[sink(hub, 0.030, 0.085, soft=True), sink(w.hole(0.25, 0, 0.062), 0.012, 0.010)],
+        relief=[sink(hub, 0.030, 0.085, soft=True)],
     )
     w.machined(w.hole(0.25, 0, 0.052))
     w.bolts(r=0.25, n=5, turn=w.turn, level=0.064, size=0.034)

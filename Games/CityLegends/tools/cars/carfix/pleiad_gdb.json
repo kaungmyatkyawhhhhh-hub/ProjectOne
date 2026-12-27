@@ -3,13 +3,13 @@
  "paint": [30, 84, 165],
  "paint_why": "lighter rally blue, less violet: bumper of the real 2006 car in even shade is 32, 79, 152, ours came out 20, 40, 160 with 30, 56, 140 set",
  "looks": [
-  {"part": "Body_Exhaust", "look": "satin_black", "colour": [14, 14, 15], "why": "this part is the inside of the big tip: a black hole on the real car, round 1 had made it bright"},
+  {"part": "Body_Exhaust", "look": "rubber", "colour": [10, 10, 11], "why": "this part is the inside of the big tip: a black hole on the real car, round 1 had made it bright"},
   {"part": "Body_Chrome", "look": "metal", "colour": [104, 102, 99], "why": "silencer behind it: dull steel, a bit darker than the tip"}
  ],
  "cuts": [
   {"part": "Body_Exhaust", "mode": "split", "single": true, "about": true, "boxes": [[-1.203, -1.366, 6.486, -0.947, -1.107, 6.583, 64]], "look": "alu", "colour": [150, 149, 146], "why": "lip of the tip: a thin bright steel ring round the black hole"},
   {"part": "Body_Chrome", "mode": "split", "about": true, "boxes": [[-1.229, -1.41, 6.052, -0.927, -1.089, 6.595, 496]], "look": "alu", "colour": [128, 127, 125], "why": "outside of the tip is dull steel on the photo (about 130), a bit lighter than the silencer"},
-  {"part": "Body_Base", "at": [0, -0.29, 0.09], "mode": "split", "single": true, "about": true, "boxes": [[-1.35, -1.62, -6.4, 1.35, -0.85, -5.3, 134]], "look": "satin_black", "colour": [14, 14, 15], "why": "behind the lower mouth it is dark on the real car, a pale floor showed through"}
+  {"part": "Body_Base", "at": [0, -0.29, 0.09], "mode": "split", "single": true, "about": true, "boxes": [[-1.35, -1.62, -6.4, 1.35, -0.85, -5.3, 134]], "look": "rubber", "colour": [12, 12, 13], "why": "behind the lower mouth it is dark on the real car, a pale floor showed through"}
  ],
  "pictures": [
   {"part": "Body_Lamp", "png": "pleiad_gdb_lamp.png", "kind": "colour", "why": "headlamp on the real car: light chrome bowl, bright ring round a dark projector eye, grey housing; ours was one flat grey. Only the front lamps' places are changed"},

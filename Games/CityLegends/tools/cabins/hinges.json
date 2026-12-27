@@ -1,0 +1,761 @@
+{
+ "nisun_350z": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     -0.08246,
+     -0.158,
+     0.1915
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.45,
+     0.17204,
+     -0.29733
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     0.35,
+     0.17204,
+     -0.29733
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     0.0,
+     -0.13492,
+     -0.13721
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.408,
+     -0.105,
+     -0.7
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.318,
+     -0.105,
+     -0.7
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.505,
+     -0.105,
+     -0.7
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.1908,
+     -0.9816
+    ],
+    "axis2": [
+     -0.0,
+     -0.9816,
+     0.1908
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.1908,
+     0.9816
+    ],
+    "axis2": [
+     0.0,
+     0.9816,
+     -0.1908
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [],
+  "stamp": "47e597320d89c26219dfed4584b4eda5"
+ },
+ "nisun_gtr": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     0.0725,
+     -0.04939,
+     0.18741
+    ]
+   ],
+   "Cabin_PaddleL": [
+    "PaddleL",
+    [
+     0.3205,
+     0.19603,
+     -0.27933
+    ]
+   ],
+   "Cabin_PaddleR": [
+    "PaddleR",
+    [
+     0.4195,
+     0.19603,
+     -0.27933
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.414,
+     0.19297,
+     -0.31558
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     0.326,
+     0.19297,
+     -0.31558
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     -0.006,
+     -0.1201,
+     -0.13503
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.362,
+     -0.04,
+     -0.66
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.478,
+     -0.09,
+     -0.66
+    ]
+   ]
+  },
+  "missing": [
+   "PedalClutch"
+  ],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "select"
+   },
+   "PaddleL": {
+    "axis": [
+     0.0,
+     0.9511,
+     -0.309
+    ],
+    "deg": 7,
+    "drv": "paddle"
+   },
+   "PaddleR": {
+    "axis": [
+     0.0,
+     0.9511,
+     -0.309
+    ],
+    "deg": -7,
+    "drv": "paddle"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.309,
+     -0.9511
+    ],
+    "axis2": [
+     -0.0,
+     -0.9511,
+     0.309
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.309,
+     0.9511
+    ],
+    "axis2": [
+     0.0,
+     0.9511,
+     -0.309
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [],
+  "stamp": "baede8263f6749fb4c641b6d5287f1d7"
+ },
+ "nisun_r34": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     0.0617,
+     -0.12995,
+     0.07503
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.3727,
+     0.11112,
+     -0.46787
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     0.2807,
+     0.11112,
+     -0.46787
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     -0.00438,
+     -0.15273,
+     -0.2343
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.425,
+     -0.08,
+     -0.72
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.318,
+     -0.08,
+     -0.72
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.555,
+     -0.1,
+     -0.735
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 12,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 7,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.2924,
+     -0.9563
+    ],
+    "axis2": [
+     -0.0,
+     -0.9563,
+     0.2924
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.2924,
+     0.9563
+    ],
+    "axis2": [
+     0.0,
+     0.9563,
+     -0.2924
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [
+   "Lever: 134 faces of Cabin_Detail 134 lie on it and would stay behind",
+   "Lever gear -1 -1: 33 of 196 corners go through something",
+   "Lever gear -1 0: 24 of 196 corners go through something",
+   "Lever gear -1 1: 35 of 196 corners go through something",
+   "Lever gear 1 -1: 32 of 196 corners go through something",
+   "Lever gear 1 0: 17 of 196 corners go through something",
+   "Lever gear 1 1: 31 of 196 corners go through something",
+   "Handbrake: 13 faces of Cabin_Leather 13 lie on it and would stay behind",
+   "PedalGas only 7 degrees (floor or wall behind it)",
+   "PedalClutch only 12 degrees (floor or wall behind it)"
+  ],
+  "stamp": "392507dca2aacd22f8e4e9f067222094"
+ },
+ "pleiad_gdb": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     0.05128,
+     -0.22811,
+     0.00663
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.406,
+     0.10333,
+     -0.38923
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     0.294,
+     0.10333,
+     -0.38923
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     0.0,
+     -0.20513,
+     -0.26758
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.335,
+     -0.105,
+     -0.735
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.238,
+     -0.105,
+     -0.735
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.432,
+     -0.13,
+     -0.745
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.3746,
+     -0.9272
+    ],
+    "axis2": [
+     -0.0,
+     -0.9272,
+     0.3746
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.3746,
+     0.9272
+    ],
+    "axis2": [
+     0.0,
+     0.9272,
+     -0.3746
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [],
+  "stamp": "f66b61c7503740945ad50c5387ffee3c"
+ },
+ "pleiad_zc6": {
+  "hinge": {
+   "GearLever": [
+    "Lever",
+    [
+     0.0,
+     -0.18033,
+     -0.19602
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.383,
+     -0.165,
+     -0.7
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.292,
+     -0.165,
+     -0.7
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.478,
+     -0.17,
+     -0.725
+    ]
+   ],
+   "Pedal_Handbrake": [
+    "Handbrake",
+    [
+     0.101,
+     -0.15231,
+     -0.02737
+    ]
+   ],
+   "Pedal_StalkTurn": [
+    "StalkTurn",
+    [
+     0.393,
+     0.06076,
+     -0.28617
+    ]
+   ],
+   "Pedal_StalkWipe": [
+    "StalkWipe",
+    [
+     0.293,
+     0.06076,
+     -0.28617
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.2924,
+     -0.9563
+    ],
+    "axis2": [
+     -0.0,
+     -0.9563,
+     0.2924
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.2924,
+     0.9563
+    ],
+    "axis2": [
+     0.0,
+     0.9563,
+     -0.2924
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [],
+  "stamp": "cda465b547f956403419315162e501aa"
+ },
+ "ronin_ct9a": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     0.05681,
+     -0.36545,
+     -0.13453
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.435,
+     -0.00908,
+     -0.54113
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     0.335,
+     -0.00908,
+     -0.54113
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     -0.0001,
+     -0.28146,
+     -0.37397
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.372,
+     -0.2,
+     -0.955
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.25,
+     -0.2,
+     -0.955
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.492,
+     -0.2,
+     -0.955
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 8,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.4067,
+     -0.9135
+    ],
+    "axis2": [
+     -0.0,
+     -0.9135,
+     0.4067
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.4067,
+     0.9135
+    ],
+    "axis2": [
+     0.0,
+     0.9135,
+     -0.4067
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [
+   "PedalGas only 8 degrees (floor or wall behind it)"
+  ],
+  "stamp": "65138ce91d018e86c2003123798dd723"
+ },
+ "toyoka_chaser": {
+  "hinge": {
+   "GearLever": [
+    "Lever",
+    [
+     0.0,
+     -0.15959,
+     -0.52378
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.365,
+     -0.09,
+     -1.03
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.245,
+     -0.09,
+     -1.03
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.487,
+     -0.09,
+     -1.02
+    ]
+   ]
+  },
+  "missing": [
+   "StalkTurn",
+   "StalkWipe",
+   "Handbrake"
+  ],
+  "rows": {
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   }
+  },
+  "say": [
+   "Lever: 18 faces of Cabin_Detail 18 lie on it and would stay behind"
+  ],
+  "stamp": "172a9ca74499730c83bba332e73b2ade"
+ }
+}

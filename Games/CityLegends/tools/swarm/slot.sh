@@ -1,15 +1,20 @@
 #!/bin/sh
 # One queue for heavy jobs (Blender, big Python): at most 4 run at the same time on this PC (32 GB, Studio open next to it).
 #   sh tools/swarm/slot.sh <command and its arguments>      waits for its turn, runs, gives the place back. First come, first served
+#   QUICK=1 sh tools/swarm/slot.sh <command>              under about a minute: own lane. Picture checks (upload_check.py) take it by themselves
 #   sh tools/swarm/slot.sh show                             who holds a place, who waits
 # A holder or waiter that is gone is passed over. SLOTS=2 sh tools/swarm/slot.sh ... for fewer places.
 home="${SLOT_HOME:-$(cd "$(dirname "$0")/../.." && pwd)/build/swarm/slots}"
+n="${SLOTS:-4}"
+# (28 Dec) short jobs do not stand behind hour-long renders: a picture check, or QUICK=1 for anything under about a minute, has a lane of its own with one place
+case "$QUICK $*" in 1*|*"tools/upload_check.py "*) [ "$1" = show ] || { home="$home.quick"; n=1; } ;; esac
 line="$home.wait"
 mkdir -p "$home" "$line"
-n="${SLOTS:-4}"
 if [ "$1" = show ]; then
 	for d in "$home"/*/; do [ -f "$d/who" ] && echo "$(basename "$d"): $(cat "$d/who")"; done
 	for t in "$line"/*; do [ -f "$t" ] && kill -0 "${t##*-}" 2>/dev/null && echo "waits: $(cat "$t")"; done
+	[ -f "$home.quick/1/who" ] && echo "quick lane: $(cat "$home.quick/1/who")"
+	for t in "$home.quick.wait"/*; do [ -f "$t" ] && kill -0 "${t##*-}" 2>/dev/null && echo "quick lane waits: $(cat "$t")"; done
 	exit 0
 fi
 mine=""

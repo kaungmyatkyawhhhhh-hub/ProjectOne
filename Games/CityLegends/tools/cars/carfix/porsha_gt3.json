@@ -12,13 +12,17 @@
  "cuts": [
   {"part": "SteeringWheel_t16", "mode": "drop", "about": true, "boxes": [[-1.06, 0.31, -0.66, -0.95, 0.45, -0.61, 52]], "why": "shield outline of a real maker on the middle of the steering wheel: gone, the hub behind it is closed"},
   {"part": "Body_CabinTrim", "at": [0.14, -0.16, -0.14], "mode": "drop", "about": true, "boxes": [[-1.06, 0.31, -0.66, -0.95, 0.45, -0.61, 52]], "why": "shield outline of a real maker on the middle of the steering wheel: gone, the hub behind it is closed (the same wheel once more in this part)"},
+  {"part": "Body_CabinPiping", "mode": "drop", "about": true, "boxes": [[-1.441, -0.021, -0.883, -0.575, 0.947, -0.562, 226]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},
+  {"part": "Body_CabinTrim", "mode": "drop", "about": true, "boxes": [[-1.555, -0.11, -1.21, -0.461, 0.945, -0.49, 5080]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},
+  {"part": "Body_CabinTrim", "mode": "drop", "single": true, "about": true, "boxes": [[-1.566, -0.06, -1.222, -0.456, 0.861, -0.926, 431], [-1.563, -0.096, -1.235, -1.075, 0.237, -1.116, 4], [-0.941, -0.096, -1.228, -0.834, -0.034, -1.13, 3]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},
+  {"part": "Body_Cabin_p2", "at": [0.0, 0.19, -0.98], "mode": "drop", "single": true, "about": true, "boxes": [[-1.566, -0.06, -1.222, -0.456, 0.86, -0.926, 431], [-1.563, -0.096, -1.235, -1.075, 0.237, -1.116, 4], [-0.941, -0.096, -1.228, -0.834, -0.034, -1.13, 3]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},
+  {"part": "Body_Carbon", "mode": "drop", "about": true, "boxes": [[-1.453, -0.052, -0.898, -0.563, 0.567, -0.519, 1083]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},
   {"part": "Body_JambCover", "at": [2.52, -0.03, -0.21], "mode": "split", "single": true, "about": true, "boxes": [[2.0, -1.0, -2.3, 2.7, 0.56, 1.76, 2539]], "look": "paint", "why": "gap at the door's rear edge was torn into black splinters: the black back of the skin poked through; it becomes body colour near the gap, so one thin line stays"},
   {"part": "Body_JambCover", "at": [-2.52, -0.03, -0.21], "mode": "split", "single": true, "about": true, "boxes": [[-2.7, -1.0, -2.3, -2.0, 0.56, 1.76, 2500]], "look": "paint", "why": "gap at the door's rear edge was torn into black splinters: the black back of the skin poked through; it becomes body colour near the gap, so one thin line stays"},
   {"part": "Body_JambCover2", "mode": "split", "single": true, "about": true, "boxes": [[-2.84, -1.0, 1.2, -2.0, 0.6, 1.9, 791]], "look": "paint", "why": "the same on the body side of the gap, left"},
   {"part": "Body_JambCover4", "mode": "split", "single": true, "about": true, "boxes": [[2.0, -1.0, 1.2, 2.84, 0.6, 1.9, 716]], "look": "paint", "why": "the same, right"},
   {"part": "SteeringWheel_t16.002", "mode": "split", "single": true, "about": true, "boxes": [[-1.05, 0.78, -0.89, -0.97, 0.96, -0.76, 118]], "look": "leather", "colour": [200, 205, 40], "why": "mark at the top of the wheel is yellow leather (cabin photo 200, 205, 40), was grey; the stitching stays silver"},
   {"part": "SteeringWheel_t16", "mode": "split", "about": true, "boxes": [[-1.57, -0.12, -0.89, -0.45, 0.96, -0.48, 3026]], "look": "suede", "colour": [38, 38, 41], "why": "rim is dark grey suede, was smooth plastic"},
-  {"part": "Body_CabinPiping", "mode": "split", "single": true, "about": true, "boxes": [[-1.05, 0.78, -0.89, -0.97, 0.96, -0.76, 118]], "look": "leather", "colour": [200, 205, 40], "why": "the same mark once more in the cabin's piping part (if the game has it)"},
   {"part": "Body_CabinTrim", "at": [0.14, -0.16, -0.14], "mode": "split", "about": true, "boxes": [[-0.09, -0.28, -0.93, 0.09, 0.17, -0.67, 1092]], "look": "keep", "why": "gear lever is silver metal with black inlays (cabin photo): it keeps its bright picture while the dash gets darker"},
   {"part": "Body_Cabin_p2", "at": [0, 0.19, -0.98], "mode": "split", "about": true, "boxes": [[-0.09, -0.28, -0.93, 0.09, 0.17, -0.67, 1092]], "look": "keep", "why": "gear lever is silver metal with black inlays (cabin photo): it keeps its bright picture while the dash gets darker"}
  ],
@@ -27,7 +31,6 @@
   "type name in the right dial: drawn by the client script DashGauges (LiveGT3RS) with a picture, no part of the model: needs a new dial picture without the number",
   "rev counter face dark instead of silver: the same script",
   "hair-thin white crack in the left door trim: gap between two cabin parts, needs a new mesh",
-  "cloth pull strap in the door: needs a new shape",
-  "Body_CabinTrim holds a second steering wheel and gear lever in the source file: look in Studio whether the game has it too"
+  "cloth pull strap in the door: needs a new shape"
  ]
 }

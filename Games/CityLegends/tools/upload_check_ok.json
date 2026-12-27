@@ -152,5 +152,166 @@
   ],
   "reason": "looked at full size 28 Dec: gauge numbers, units and a clock line only, no names, no codes",
   "date": "2026-12-28"
+ },
+ "fe8afa5b4a5a2af16dcd757cc0d4f01e0f17f9002b09513e65a4381be007d5b3": {
+  "file": "lexis_lfa_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AUTO | TURN | DISP | ENGINE | START | MENU AMVCH-DISC^ LOAD | SPORT | NORM | L R DISC 10 ·VSEEK-TRACK^ AUX-USB | + FM | VOICE",
+   "text: AOICE | OTUA | TAAT2 | M牙UT"
+  ],
+  "reason": "button words, scale lines and warning signs only, seen at full size by the lead",
+  "date": "2026-12-28"
+ },
+ "2f453fdb5dc3fed3977672b09949d55212b29657cbd0e48a83eb017f7ac2acf4": {
+  "file": "lexis_lfa_circuit_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AUTO | TURN | DISP | ENGINE | START | MENU AMV CH-DISC ^ LOAD | SPORT | NORM | L R DISC 10 ·VSEEK-TRACK^ AUX-USB | VOICE)",
+   "text: AOICE | OTUA | TAT2 | ENCIME"
+  ],
+  "reason": "button words, scale lines and warning signs only, seen at full size by the lead",
+  "date": "2026-12-28"
+ },
+ "74168ee916d892a58d0ad877612559ea8841bfdd389eab5089cba55d19e5d115": {
+  "file": "toyoka_ae86_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny barcode (39 bars and gaps) at pixel -101, 63, 240 wide",
+   "upside down, text: LRIOFFPE | PUSH | MIRROR | HMSET | LEVEL 2.4kHz | 400Hz | 1kHz | 6xHz_15xHz | PHASEDIFFUSION | EQUALIZER | 60HZ METAL | 150Bz | GRAPHIC EUQALIZER | BECTRONCFUNES ... 29 lines",
+   "text: 0328082 | 1301 | REVL | MCECOM | 120RS | 400HS | TKHS | TEAET"
+  ],
+  "reason": "button words, scale lines and warning signs only, seen at full size by the lead",
+  "date": "2026-12-28"
+ },
+ "47887034e3bfa734c453bc38deb6182d519a9b87a914e7a5972e31dca7b5a8c8": {
+  "file": "toyoka_ae86_label.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny barcode (39 bars and gaps) at pixel -101, 63, 240 wide",
+   "upside down, text: H M SET | ACECON | M IHIEAT | SSRECIRIC | S FRESM | TEMP | AUTOMATIC AIR CONDITIONER | &P OFF AUTO   HI | LRIOFFPE | PUSH | MIRROR | HMSET | LEVEL 2.4kHz | 400Hz ... 34 lines",
+   "text: 0328082 | 1301 | REVI | MCECOM | 120RS | 400HS | TKHS | TEAET"
+  ],
+  "reason": "button words, scale lines and warning signs only, seen at full size by the lead",
+  "date": "2026-12-28"
+ },
+ "fdebe889ac9fa0d0834adba0b2aae41ffbe16e856f66de437a664bef19f4c0bb": {
+  "file": "astin_dbx_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AUTO淼A/C | ENGINE | 22A9 | AUTO | START | STOP | DRIVE",
+   "text: 210b | AIRBAG | PASS | EMCIME | QIAOTUA"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "49b4651440cc31cad772c6e106c052283b007eaeefc913810cfcd0e47692a59c": {
+  "file": "bentlee_contgt_dials.png",
+  "was": "LOOK",
+  "found": [
+   "text: TRIP | RADIO | MEDIA | TONE | INFO | 195℃ | 22.0c | REST | CLEAR | AUTO | 140160180 | 1160 | -280 | MAX RPM ... 18 lines"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "5207c828e0a45b16c473bfe41571dfe9dc9cd244ce1a445ba8fcb896bb222449": {
+  "file": "bnw_m5_e60_dials.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: 210~.140 | km/h | 1/min x1000",
+   "text: 000fxrimlI | 300-.J80"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "2ccbbc22a56c5e249882a83182ee5760e564b80b1c5931154c07b5efd814e326": {
+  "file": "ferrara_458spider_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: BRBARBAG | ARBAE",
+   "text: EABRIA EFE"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "0394a77cd7d34e331349ea567f9fb7fbc01b926b0f2226637858825aba2d37ce": {
+  "file": "ferrara_458_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: START"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "631bbfbbbb6ecf2b5727debc343db6bb4730ed42fbdcaf740c24b18236bc21f0": {
+  "file": "ferrara_california_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: ARES"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "1dc5ad57164c8d0bf044c7eeaa979e2c062e6fca42aad1983babd0eb3a8a5f9d": {
+  "file": "lambrini_lp670_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: N 1 2 3 4 5 6 | WIPER | TCS RES | CORSA"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "5e5b490d8be2bd38d859431b501a191daf04f78a0fefd47938f627cf12bd6b75": {
+  "file": "lambrini_sto_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (16 x 13 pixels) at pixel 212, 475, 32 wide"
+  ],
+  "reason": "looked at full size 28 Dec: button words, numbers, AIRBAG; no name, no code",
+  "date": "2026-12-28"
+ },
+ "f907380bc85cd5de3771b185374c064e8c2a08e13216d2f24af4812489d42cc1": {
+  "file": "bentlee_bentayga_engine.png",
+  "was": "FAIL",
+  "found": [
+   "small barcode (28 bars and gaps) at pixel 279, 276, 128 wide",
+   "(look) close to a real name, twitch: \"SWITCH QFF ENGINE EEFORE TOUCHING\"",
+   "(look) text: D1.0% | ng, vor Berdhre der zondanlage | Oiastandard venwenden | USEOILGRADE | HIGH VOLTAGE | Uitisez la categoris Chule | GF-3 SAE 5W-30 | IGNITION SYSTEM | Bei Otoberfolfung besteht Gefahr for den Katalysator | Haute tension, arreter le moteur avant toucher | OVERFILLED ENGINE OIL CAN DAMAGE CATALYST | Kohlenvendlator kann jederzeit anlaufen | Oiverschlussdecket kann sehr heiss sein | RADIATORFAN MAY START AT ANY TIME ... 18 lines"
+  ],
+  "reason": "every named spot enlarged by the lead 28 Dec: leather holes, warning text, button signs; no code, no name",
+  "date": "2026-12-28"
+ },
+ "e2d750447553c48f193abe88d13eded578d962f3c8d189b9c9a2b9596c7cdc2e": {
+  "file": "lambrini_countach_cabin.png",
+  "was": "FAIL",
+  "found": [
+   "small label full of fine dots, like a printed code (15 x 15 pixels) at pixel 221, 112, 15 wide",
+   "(look) maybe a tiny code (24 x 14 pixels) at pixel 145, 318, 24 wide",
+   "(look) maybe a tiny code (19 x 16 pixels) at pixel 226, 131, 38 wide",
+   "(look) upside down, text: BASSTREB | UNLEADEDFUELONLYREC FLOOR SIDEHEAThmn | BRAKE CATALYST | SEEKBANDSTERE0DX012345678 | EAR-P.M.S REPEAT POWER EJECT PULLBAL | :-T.ADJCLOCKDOWN | VEHIGI,E GAPACITY WEIGHT 455 | TAPE | PLAY | PAUSEPROGREW | BI-LEVEL 16W+16W | 7273 | SAFETY | BELT ... 19 lines",
+   "(look) text: OEVDEB | EWEBCEMCA | THOIWYTIAAS |  VBORE | ADECTEBVELAWBWES | YAJ9 | NMEVDEDENELOMTAKECETOOK2IDEHEVIWU"
+  ],
+  "reason": "every named spot enlarged by the lead 28 Dec: leather holes, warning text, button signs; no code, no name",
+  "date": "2026-12-28"
+ },
+ "299d96cf043872b04c8c477184f699103f17bf8f5db16bd0e6c955539f266e23": {
+  "file": "lambrini_sto_cabin.png",
+  "was": "FAIL",
+  "found": [
+   "small label full of fine dots, like a printed code (19 x 15 pixels) at pixel 155, 427, 19 wide",
+   "(look) upside down, text: CHK 12V SET RES | PASSENGER | ONOFF | AIR BAGOFF | 0.0AC | PIOGGIA START | SD1SD2 | TROFEO STOP RPM | ENGINE",
+   "(look) text: LBOEEO | EMCIME | VIK BVC OLE | CHKJSAEI"
+  ],
+  "reason": "every named spot enlarged by the lead 28 Dec: leather holes, warning text, button signs; no code, no name",
+  "date": "2026-12-28"
+ },
+ "1c5243a8ef314487ac1cae92833c23a734904a4462e3b077c9ab5d896098d1a5": {
+  "file": "pleiad_gdb_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: x1000r/min | km/h | 31.8 | DIFFAUTO | SCAN | TEXT | TUNE | OUTTEMP | WATER | SPRAY | AUTO | INT LO HI"
+  ],
+  "reason": "seen at full size: only dial numbers and plain switch words (AM, FM, TUNE, AUTO, A/C, OFF), own drawing, no code, link or maker's name",
+  "date": "2026-12-28"
  }
 }

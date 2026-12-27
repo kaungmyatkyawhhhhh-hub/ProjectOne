@@ -1,7 +1,9 @@
 { "id": "lambrini_lp750",
   "cuts": [
-    {"part": "Body_Lamp", "at": [0, 0.19, 0.36], "mode": "split", "about": true, "boxes": [[-2.95, -0.42, -5.23, -2.8, -0.27, -4.75, 15], [2.8, -0.42, -5.23, 2.95, -0.27, -4.75, 15]], "look": "gloss", "colour": [250, 171, 96], "why": "bed behind the orange glass of the front side markers: the real 2016 car shows clear orange (196, 117, 50 up to 250, 171, 96 in the light), ours is a washed-out brown (163, 100, 56) because light grey (214) shines through the orange glass; worked out from the colours, the offline preview draws this glass solid and cannot show it, so look at it in Studio"} ],
+    { "part": "Body_JambCover", "at": [-0.05, 0.1, 0.01], "mode": "drop", "about": true, "boxes": [[-1.72, -0.06, -1.605, -0.79, 0.96, -0.925, 3046]], "why": "black copy of the steering wheel lies in the real one: torn black blob on the hub; the wheel that turns stays" },
+    { "part": "Body_Lamp", "at": [0, 0.19, 0.36], "mode": "split", "about": true, "boxes": [[-2.95, -0.42, -5.23, -2.8, -0.27, -4.75, 15], [2.8, -0.42, -5.23, 2.95, -0.27, -4.75, 15]], "look": "gloss", "colour": [250, 171, 96], "why": "bed behind the orange glass of the front side markers: the real 2016 car shows clear orange (196, 117, 50 up to 250, 171, 96 in the light), ours is a washed-out brown (163, 100, 56) because light grey (214) shines through the orange glass; worked out from the colours, the offline preview draws this glass solid and cannot show it, so look at it in Studio" } ],
   "left": [
     "dark line at the door's foot: no dark part shows there, the door's paint meets the sill's paint; it is the shadow in the gap, and the real car has a thin dark line there too; to make it even the gap itself needs a new shape",
     "flat facets on the nose: need smoother normals or a new mesh",
-    "tail lamps (the other pieces of Body_Lamp), wheels, dials: other helpers' parts; the inside is new and stays as it is" ] }
+    "tail lamps (the other pieces of Body_Lamp), wheels, dials: other helpers' parts; the inside is new and stays as it is",
+    "the hub keeps an empty shield-shaped seat once the black blob is gone: needs a new shape; the new inside cannot be drawn offline, look at it in Studio" ] }

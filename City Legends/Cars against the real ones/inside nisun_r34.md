@@ -31,3 +31,5 @@ Our design: `Games/CityLegends/tools/cabins/designs/nisun_r34.py`. No pictures o
 ## What we learned
 - A body copy that was already thinned can lie in the same place as the piece in front of it. Thin both by the same small amount, or leave out what is hidden.
 - A windscreen pillar taken from an old model shows its joints from the driver's seat. Eight rows of nine points, rounded, look right and cost 250 triangles.
+- Look for faces that lie too close before the full build, not after it: the check alone takes a minute, a full round with the queue takes about three quarters of an hour. The step that moves faces apart by itself does not solve big flat overlaps (a carpet edge 2 mm under the old sill), so repair those in the design.
+- Where a new shape covers an old body piece completely, leave the old triangles behind it out (`under()` in the design).

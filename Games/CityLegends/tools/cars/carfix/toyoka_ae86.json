@@ -8,7 +8,7 @@
  ],
  "pictures": [
   {"part": "Body_Lamp", "png": "toyoka_ae86_lamp.png", "kind": "colour", "why": "all four front indicators are amber on the 1983-87 car (182, 93, 36 in the photo), ours came out dark red (97, 26, 19). Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."},
-  {"part": ["Body_CabinCloth", "Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_Leather2", "Body_Leather3", "Body_Leather4", "Body_Leather_p1", "Body_Leather_p2", "Body_Leather_p3", "Body_Leather_p4", "Body_Suede", "SteeringWheel_t22", "SteeringWheel_t22.001"], "all": true, "png": "toyoka_ae86_cabin.png", "kind": "colour", "why": "two flat colour patches: dash, pillars and door top dull grey brown (90, 75, 72 in daylight) instead of pink brown; door middle and glovebox darker red (132, 38, 44 in the photo) instead of bright red. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."},
+  {"part": ["Body_CabinCloth", "Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_Leather2", "Body_Leather3", "Body_Leather4", "Body_Leather_p1", "Body_Leather_p2", "Body_Leather_p3", "Body_Leather_p4", "Body_Suede", "SteeringWheel_t22", "SteeringWheel_t22.001"], "all": true, "png": "toyoka_ae86_cabin.png", "kind": "colour", "why": "three flat colour patches: seat backs rust brown velour (175, 85, 59 on the photo) instead of orange; dash, pillars and door top dull grey brown (90, 75, 72 in daylight) instead of pink brown; door middle and glovebox darker red (132, 38, 44 in the photo) instead of bright red. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."},
   {"part": "Body_CabinLabel", "all": true, "png": "toyoka_ae86_label.png", "kind": "colour", "why": "real radio maker's logo and two type numbers on the radio: see-through now, all other lettering as before. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."}
  ],
  "left": [
@@ -18,7 +18,6 @@
   "white splinter at the top of the left front arch: seen in the game, not in the offline model",
   "grille: no name on it, the bar in the middle is blank. Body_Grille is the mesh under the windscreen",
   "clock digits and climate lettering: needs the game's screen tool",
-  "dash and pillars share one colour patch, on the real car the pillars are a little darker",
-  "seat backs stay rust brown velour (175, 85, 59): the photos of the real 1983 trim show exactly that, with a grey base and a black top"
+  "dash and pillars share one colour patch, on the real car the pillars are a little darker"
  ]
 }

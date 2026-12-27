@@ -1,10 +1,56 @@
 """Toyoka Chaser (the 1996-2001 sports saloon, 5-speed manual), driver on the right.
 Studied 27 Dec 2026 from photos of a 2001 car (links in the vault note "JDM insides - kit and first car"). All numbers in metres."""
+import sys
+from PIL import Image, ImageDraw, ImageFont
+from shapely.geometry import LineString, Polygon, box
+from shapely.ops import unary_union
 from kit import *
+from sheet import FONT, WF, LIT, DIMW
 from car import comps
 ID = 'toyoka_chaser'
+_B = sys.modules.get('__main__')                                                            # (28 Dec) pieces that move in the game are parts of their own; they keep the material they had
+for _k in ('StalkTurn', 'StalkWipe', 'Handbrake'):
+    if hasattr(_B, 'KINDS'): _B.KINDS.setdefault(_k, _B.KINDS['Hard'])
 DASH, LOW, FACE, VELOUR, LINER, PILLAR, CARPET, WEAVE = (39, 39, 42), (35, 36, 39), (30, 31, 33), (56, 56, 67), (160, 156, 150), (134, 132, 128), (44, 45, 50), (62, 61, 43)
 
+# the signs on pieces that move: they can't carry the picture (only the part Detail has it), so the same signs are cut into their little plate as coloured faces, level with it
+GLYPH = {'O': [[(.3, 0), (.7, 0), (1, .22), (1, .78), (.7, 1), (.3, 1), (0, .78), (0, .22), (.3, 0)]], 'F': [[(0, 1), (0, 0), (1, 0)], [(0, .48), (.85, .48)]], 'A': [[(0, 1), (.5, 0), (1, 1)], [(.2, .66), (.8, .66)]], 'U': [[(0, 0), (0, .8), (.25, 1), (.75, 1), (1, .8), (1, 0)]],
+    'T': [[(0, 0), (1, 0)], [(.5, 0), (.5, 1)]], 'I': [[(.5, 0), (.5, 1)]], 'N': [[(0, 1), (0, 0), (1, 1), (1, 0)]], 'L': [[(0, 0), (0, 1), (1, 1)]], 'H': [[(0, 0), (0, 1)], [(1, 0), (1, 1)], [(0, .48), (1, .48)]], 'M': [[(0, 1), (0, 0), (.5, .8), (1, 0), (1, 1)]], 'S': [[(1, .14), (.7, 0), (.25, 0), (0, .24), (1, .74), (.75, 1), (.3, 1), (0, .86)]],
+    '1': [[(.1, .22), (.75, 0), (.75, 1)]], '2': [[(0, .2), (.25, 0), (.75, 0), (1, .24), (0, 1), (1, 1)]], '3': [[(0, .12), (.3, 0), (.75, 0), (1, .22), (.7, .47), (.4, .47)], [(.7, .47), (1, .74), (.75, 1), (.25, 1), (0, .86)]], '4': [[(.72, 1), (.72, 0), (0, .7), (1, .7)]], '5': [[(.95, 0), (.12, 0), (.04, .46), (.7, .4), (1, .68), (.72, 1), (.25, 1), (0, .88)]], 'R': [[(0, 1), (0, 0), (.7, 0), (1, .25), (.7, .5), (0, .5)], [(.55, .5), (1, 1)]]}
+def pen(q, w): return LineString(q).buffer(w/2, cap_style='flat', join_style='mitre', mitre_limit=1.8)
+def ink(f, ch):
+    """Where the letter's black really is, from its pen point on the base line: left, top, right, bottom."""
+    im = Image.new('L', (900, 900)); ImageDraw.Draw(im).text((200, 600), ch, fill=255, font=f, anchor='ls'); return A(*im.getbbox())-[200, 600, 200, 600]
+def words(t, x, y, h, font):
+    """The same words at the same place as sheet.text draws them, every letter from a few strokes (mm, y down)."""
+    f = ImageFont.truetype(WF+FONT[font], 400); k = h*1.38/400; x0 = x-f.getlength(t)*k/2; up, dn = f.getmetrics(); I = ink(f, 'I'); base = y+(up-(up+dn)/2)*k; top = base+I[1]*k; w = (I[2]-I[0])*k*.86; R = []
+    for n, ch in enumerate(t):
+        if ch == ' ': continue
+        b = ink(f, ch)*k; l = x0+f.getlength(t[:n])*k+b[0]+w/2; wide = max(b[2]-b[0]-w, 0); H = base-top
+        for q in GLYPH[ch]: e = lambda i: w/2*(q[i][1] in (0, 1) and abs(q[i][0]-q[i+1 if i == 0 else i-1][0]) > .5); R.append(pen([(l+u*wide, top+w/2*(0 if (i in (0, len(q)-1) and v in (0, 1) and not e(0 if i == 0 else -1)) else 1-2*v)+v*H) for i, (u, v) in enumerate(q)], w).intersection(box(-99, top, 99, base)))
+    return R
+def signs(c, part, fr, o, size, marks, base, side=()):
+    """A small plate o (metres) with its signs = [(colour, [shapes in mm of the old picture])]; side = [(inset, z)...] its edge from below."""
+    W, H = size; m = lambda g: Polygon(A(*g.exterior.coords[:-1])*[.001, -.001]+[-W/2000, H/2000], [A(*q.coords[:-1])*[.001, -.001]+[-W/2000, H/2000] for q in g.interiors]); poly_ = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 1e-11]
+    rest = Polygon(o); V, F, C, n = [], [], [], 0
+    def lay(g, col):
+        nonlocal n
+        for q in poly_(g): v, f = fill(A(*q.exterior.coords[:-1]), [A(*h.coords[:-1]) for h in q.interiors])[:2]; V.append(np.c_[v[:, :2], np.zeros(len(v))]); F.append(np.asarray(f)+n); C.append(np.broadcast_to(A(*col), (len(v), 3))); n += len(v)
+    for col, S in marks: g = unary_union([m(q) for s in S for q in poly_(s)]).simplify(.00002).intersection(rest); rest = rest.difference(g); lay(g, col)
+    lay(rest, base)
+    if side: v, f = loft([ring3(inset(o, i), z) for i, z in side])[:2]; V.append(v); F.append(np.asarray(f)+n); C.append(np.broadcast_to(A(*base), (len(v), 3)))
+    c.add(part, (np.concatenate(V), np.concatenate(F)), np.concatenate(C), fr, 30, keep=True)
+def stalk_signs():
+    ic = lambda x, y, z, *L: [pen([(x+a*z, y+b*z) for a, b in q], .6) for q in L]; arrow = lambda x, y, z, d: Polygon([(x+d*.45*z, y), (x, y-.36*z), (x, y+.36*z)]); half = [(-.05+.28*np.sin(t), -.28*np.cos(t)) for t in np.linspace(0, pi, 7)]
+    return dict(StalkWipe=[(LIT, ic(7, 5.5, 7, [(-.45, .3), (-.35, -.3), (.35, -.3), (.45, .3)], [(0, .3), (.22, -.12)])), (DIMW, words('INT  LO  HI', 22, 3.4, 2.6, 'narrow')+[pen([(14, 6.4), (31, 6.4)], .4)]+words('MIST', 22, 8.8, 2.3, 'narrow'))],
+        StalkTurn=[(LIT, ic(28, 5.5, 7, half, [(-.05, -.28), (-.05, .28)], *[[(-.5, b), (-.18, b)] for b in (-.2, 0, .2)])), (DIMW, words('OFF   AUTO', 12, 3.6, 2.6, 'narrow')+[pen([(3, 6.4), (21, 6.4)], .4)]), ((90, 230, 80), [arrow(6, 8.9, 3, -1), arrow(17, 8.9, 3, 1)])])
+def knob_signs(): return [(LIT, [pen(q, .7) for q in ([(7, 8.5), (7, 17.5)], [(13, 8.5), (13, 17.5)], [(19, 8.5), (19, 17.5)], [(7, 13), (19, 13)])]+[z for x, y, t in ((7, 5.6, '1'), (7, 20.6, '2'), (13, 5.6, '3'), (13, 20.6, '4'), (19, 5.6, '5'), (19, 20.6, 'R')) for z in words(t, x, y, 3.6, 'din')])]
+def own_stalks(c, wh, n0, w=.112, reach=-.062, stalk=.135):
+    """kit.column (from piece n0 on: cover, seam, left stalk, right stalk): the stalks become parts of their own, with their signs."""
+    S = stalk_signs(); o = rect(.0352, .0102, .0016, 1)
+    for i, sx, part in ((n0+2, -1, 'StalkWipe'), (n0+3, 1, 'StalkTurn')):
+        c.L[i]['part'] = part; a, b = A(sx*w*.42, .014, reach-.022), A(sx*(w*.42+stalk), .03, reach-.012); d = unit(b-a)
+        signs(c, part, Fr(wh(a+(b-a)*.79+A(0, 0, .0114)), wh.x*d[0]*sx+wh.y*d[1]*sx, wh.y), o, (36, 11), S[part], (26, 26, 28), ((-.0004, -.002), (-.0004, -.0004), (0, 0)))
 def pictures(s):
     s.put('cloth', 400, 400, cloth(base=(74, 75, 92), line=(40, 41, 53), cell=38), 1.02, r=.95)
     def dials(p):                                                                       # 386 x 100 mm, black, no rings, everything glows orange
@@ -130,7 +176,7 @@ def build(car, side=1):
     # ---- 4. under it: the knee panel with its shelf, the column, the wheel
     kp = np.array([(-.782, .078), (-.774, .070), (-.7735, .052), (-.780, .046), (-.7815, .043), (-.777, .038), (-.782, .004), (-.800, -.034), (-.838, -.062), (-.93, -.07), (-1.03, -.066)]); xk = np.r_[.112, .118, .16, np.linspace(.2, .66, 8), .70, .73, .742]; add('Hard', grid(np.array([[[x, y, z-.02*smooth(.70, .75, x)-.012*smooth(.135, .108, x)] for x in xk] for z, y in kp])), LOW, crease=40)
     add('Hard', plate(rect(.105, .046, .005, 2), .005, .002), (40, 41, 45), Fr.look((.595, .013, -.7785), (0, -.14, 1))); add('Hard', plate(rect(.058, .03, .004, 2), .004, .002), (34, 35, 38), Fr.look((.69, .013, -.7790), (.05, -.14, 1)))
-    tilt = 18; wh = Fr.look((.379, .133, -.587), (0, np.sin(rad(tilt)), np.cos(rad(tilt)))); steering(c, wh, R=.187, grip=.0155, dish=.028, col=(33, 33, 35), padcol=(37, 37, 40), lid=True, wear=.9, padpart='Pad'); column(c, wh, L=.205, w=.112, h=.10, col=(41, 42, 46), left='stalk_wiper', right='stalk_light', reach=-.062)
+    tilt = 18; wh = Fr.look((.379, .133, -.587), (0, np.sin(rad(tilt)), np.cos(rad(tilt)))); steering(c, wh, R=.187, grip=.0155, dish=.028, col=(33, 33, 35), padcol=(37, 37, 40), lid=True, wear=.9, padpart='Pad'); n0 = len(c.L); column(c, wh, L=.205, w=.112, h=.10, col=(41, 42, 46), reach=-.062); own_stalks(c, wh, n0)
     # ---- 5. the console: soft rails from the vents down to the seats, the boot, the hand brake, the armrest
     rail = A((.150, -.795), (.125, -.7795), (.05, -.757), (-.02, -.739), (-.08, -.716), (-.13, -.690), (-.172, -.655), (-.198, -.610), (-.212, -.55), (-.220, -.46), (-.226, -.36), (-.229, -.25))
     for s in (-1, 1):
@@ -144,8 +190,10 @@ def build(car, side=1):
     B = Fr.look((0, -.222, -.541), (0, 1, .12), (0, 0, -1)); hole = rect(.108, .136, .022, 4, 0, -.018); add('Gloss', plate(poly([(-.084, -.115), (.084, -.115), (.096, .085), (-.096, .085)], [.01, .01, .004, .004], 2), .01, .003, [(hole, .008, .002)], seg=2), WEAVE, B); q = B.at(0, 0, 0)
     c0 = S(np.array([[-.107, B0+.004, -.002], [.103, B0+.004, -.002]])); d0 = B(np.array([[-.095, .083, -.002], [.095, .083, -.002]])); add('Gloss', grid(np.array([c0[::1], (c0+d0)/2+[0, -.006, -.004], d0])), WEAVE)   # the bend between stack and console
     for n, x in (('snow', -.026), ('trc', .026)): picture(c, n, B.at(x, .069, .0045), .019, .013, .001, .005, .001)
-    gear_manual(c, B.at(0, -.018, -.008), h=.205, pic='shift', base=rect(.106, .134, .02, 4), lean=(0, .012)); add('Hard', plate(rect(.156, .175, .008, 2), .01, .004, [(rect(.132, .15, .006, 2), .003, .001)]), LOW, Fr.look((0, -.2275, -.335), (0, 1, .02), (0, 0, -1))); add('Hard', plate(rect(.130, .148, .006, 2), .004, .002), (36, 37, 40), Fr.look((0, -.2275, -.335), (0, 1, .02), (0, 0, -1)))
-    handbrake(c, (.066, -.215, -.262), (.054, -.1, -.52), R=.0125)
+    g_ = B.at(0, -.018, -.008); gear_manual(c, g_, h=.205, pic='shift', base=rect(.106, .134, .02, 4), lean=(0, .012)); i = next(i for i, l in enumerate(c.L) if l['tag'] == 'lever'); assert c.L[i]['part'] == 'Detail'; del c.L[i]; signs(c, 'GearLever', Fr(g_([0, .012, .1025]), g_.x, g_.y).at(0, 0, .1059), circle(.0129, 20), (26, 26), knob_signs(), (18, 18, 20))   # the shift picture is on the lever itself
+    add('Hard', plate(rect(.156, .175, .008, 2), .01, .004, [(rect(.132, .15, .006, 2), .003, .001)]), LOW, Fr.look((0, -.2275, -.335), (0, 1, .02), (0, 0, -1))); add('Hard', plate(rect(.130, .148, .006, 2), .004, .002), (36, 37, 40), Fr.look((0, -.2275, -.335), (0, 1, .02), (0, 0, -1)))
+    n0 = len(c.L); handbrake(c, (.066, -.215, -.262), (.054, -.1, -.52), R=.0125)
+    for l in c.L[n0:n0+2]: l['part'] = 'Handbrake'                                           # grip and button move, the boot stays
     f = Fr.look((0, -.105, .062), (0, 1, 0), (0, 0, -1)); add('Suede', shift(rbox(.176, .40, .066, .022, 2), 0, 0, -.033), VELOUR, f, 60); add('Hard', shift(rbox(.164, .385, .19, .012, 1, faces='LRUD'), 0, 0, -.165), LOW, f)
     q = Fr.look((0, -.2305, .02), (0, 1, 0), (0, 0, -1)); add('Hard', plate(rect(.236, .55, .012, 2), .165, .006), LOW, q)
     # ---- 6. pedals (left to right clutch, brake, gas: never mirrored), foot rest

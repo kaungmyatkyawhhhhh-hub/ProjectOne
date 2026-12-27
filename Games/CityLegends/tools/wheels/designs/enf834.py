@@ -47,11 +47,11 @@ def build(w):
     body = (frame(0.100, 0.624, 0.402, 0.282) | w.hole(0.212, 0, 0.092) | rim).cut(window, 0.0) - nut
     # a bar is no flat plate: from a ridge a facet leans in to the window, on the other side a wide flank falls away to the channel
     # (the flank is pressed in, not drawn as a crown: a crown that reaches over the window's edge breaks the light along it)
-    face = frame(0.066, 0.632, 0.362, 0.256) | boss | rim
+    face = (frame(0.066, 0.632, 0.362, 0.256) | boss).join(rim, 0.03)
     flank = Shape(lambda y, z: -face(y, z))
-    ridge = window.grow(0.029) & disc(0.976)  # (all the way round: a facet that starts halfway breaks the light)
+    ridge = window.grow(0.029) & disc(0.968)  # (all the way round: a facet that starts halfway breaks the light; well clear of the lip's step)
     # the rim: a raised gloss lip, and over every channel a light line along the band's inner edge
-    lip = ring(0.977, 1.2)
+    lip = ring(0.979, 1.2)
     w.layer(body, edge=0.007, wall=lambda r: 0.17 - 0.08 * r, draft=0.12, relief=[sink(flank, 0.075, 0.045), sink(ridge, 0.012, 0.036), lift(lip, 0.010, 0.007)])
     w.machined(((window.grow(0.0095) - window) & disc(0.97)) | (ring(0.955, 0.9615) - frame(0.100, 0.624, 0.402, 0.282)))
     # the five-pointed star round the cap, its points lie in the channels

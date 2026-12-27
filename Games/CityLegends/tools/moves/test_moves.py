@@ -58,6 +58,14 @@ def lua(o):
     if isinstance(o, dict): return "{" + ",".join("%s=%s" % (k, lua(v)) for k, v in o.items()) + "}"
     if isinstance(o, list): return "{" + ",".join(lua(x) for x in o) + "}"
     return json.dumps(o)
+# the new insides (28 Dec): their pieces come with CabinPlace27, hinges measured by tools/cabins/moves.py; in studs here
+sys.path.insert(0, os.path.join(ROOT, "tools", "cabins")); import moves
+for id, h in moves.hinges(write=False).items():
+    size = {q["file"]: (q["centre"], q["size"]) for q in json.loads(read("imports/sync/cabins27/%s.json" % id))["parts"]}
+    for f, (what, piv) in h["hinge"].items():
+        c, z = size[f]; box = [3 * (c[i] - z[i] / 2) for i in range(3)] + [3 * (c[i] + z[i] / 2) for i in range(3)]
+        cut.setdefault(id, {"refs": [], "rows": []})["rows"].append({"what": what, "piv": [3 * x for x in piv], "boxes": [box + [0, f]], "fresh": True})
+        check(what in h["rows"], "%s %s has no row" % (id, what))
 put("cut", "return " + lua(cut))
 exe = os.environ.get("LUA") or shutil.which("lua") or shutil.which("lua5.4") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 assert exe, "no lua 5.4"

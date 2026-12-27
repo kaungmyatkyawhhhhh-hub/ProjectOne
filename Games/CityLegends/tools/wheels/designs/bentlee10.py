@@ -58,6 +58,7 @@ def build(w):
     # a fine raised line along the groove's outer edge and round the rim: there the light catches
     beads = ((step.grow(0.013) - step.grow(0.001)) - disc(0.27)) | ring(0.978, 0.996)
     domes(w, 0.207, w.turn, 0.092, 0.042)
-    w.layer(face, edge=0.011, wall=lambda r: 0.24 - 0.12 * r, draft=0.16, relief=[sink(step, 0.03, 0.022), lift(disc(0.155), 0.012, 0.02), sink(well, 0.07, 0.012), lift(beads, 0.006, 0.004)])
+    # (level: the whole face lies as deep as the beads are high, so nothing stands out of the rim's frame)
+    w.layer(face, level=0.006, edge=0.011, wall=lambda r: 0.24 - 0.12 * r, draft=0.16, relief=[sink(step, 0.03, 0.022), lift(disc(0.155), 0.012, 0.02), sink(well, 0.07, 0.012), lift(beads, 0.006, 0.004)])
     w.bolts(r=0.207, n=5, turn=w.turn, level=0.092, size=0.042)
     w.cap(r=0.125, height=0.014, dome=0.010)

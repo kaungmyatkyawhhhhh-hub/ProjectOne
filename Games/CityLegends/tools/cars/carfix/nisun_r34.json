@@ -6,7 +6,8 @@
   {"part": "Body_Carbon_p1", "at": [-2.47, 0.88, -1.62], "look": "paint", "why": "mirror shell and its foot are body colour on the real car, were black"},
   {"part": "Body_Carbon_p1", "at": [2.47, 0.88, -1.62], "look": "paint", "why": "the same, right mirror"},
   {"part": "Body_Lamp", "look": "chrome", "why": "back walls of the three lamp chambers are chrome reflectors on the real car, were dull grey"},
-  {"part": ["Body_JambCover", "Body_JambCover2", "Body_JambCover3", "Body_JambCover4", "Body_JambCover5"], "all": true, "look": "rubber", "colour": [12, 12, 13], "why": "black skins behind the paint: smooth ones mirrored the sky as white lines along the wheel arches and door gaps, the real gaps are dull black"}
+  {"part": ["Body_JambCover", "Body_JambCover2", "Body_JambCover3", "Body_JambCover4", "Body_JambCover5"], "all": true, "look": "rubber", "colour": [12, 12, 13], "why": "black skins behind the paint: smooth ones mirrored the sky as white lines along the wheel arches and door gaps, the real gaps are dull black"},
+  {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "look": "gloss", "colour": [205, 208, 212], "why": "small lamps in the front bumper and the markers in the front wings are clear on the photo, ours were red. See-through would show the blue paint right behind them"}
  ],
  "cuts": [
   {"part": "Body_Carbon_p1", "at": [0, -0.44, -4.65], "mode": "split", "boxes": [[-2.25, -0.05, -6.66, 2.25, 0.79, -2.48, 2239]], "look": "paint", "why": "bonnet is body colour on the real car (43, 77, 149), was matt black; the lower lip stays black as on the photo"},
@@ -20,7 +21,6 @@
   {"part": "Body_Paint_p2", "at": [0, 0.2, -0.3], "mode": "split", "paint": true, "boxes": [[-2.62, -1.35, -3.0, 2.62, -0.74, 1.74, 68]], "look": "rubber", "why": "the floor under the car is black on the real car, was shiny body blue"},
   {"part": "Body_CabinDoor_p1", "at": [0, 0.23, -0.19], "mode": "split", "boxes": [[-2.61, -1.31, -3.04, -2.34, -0.92, 2.73, 197], [2.34, -1.31, -3.04, 2.61, -0.92, 2.73, 204]], "look": "rubber", "why": "the gap under the doors is dark on the real car, was a pale shiny line"},
   {"part": "Body_Exhaust", "mode": "split", "boxes": [[-1.49, -1.09, 6.1, -1.21, -0.81, 6.77, 614], [-1.17, -1.09, 6.1, -0.9, -0.81, 6.77, 614]], "look": "chrome", "why": "two polished steel tips on the real car, were chalk white"},
-  {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "mode": "split", "about": true, "boxes": [[-2.09, -0.78, -6.47, -1.7, -0.52, -6.17, 72], [1.7, -0.78, -6.47, 2.09, -0.52, -6.17, 72], [-2.63, -0.04, -2.83, -2.57, 0.07, -2.61, 66], [2.57, -0.04, -2.83, 2.63, 0.07, -2.61, 66]], "look": "gloss", "colour": [205, 208, 212], "why": "small lamps in the front bumper and the markers in the front wings are clear on the photo, ours were red. See-through would show the blue paint right behind them"},
   {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "mode": "drop", "about": true, "boxes": [[-2.62, -0.78, -2.6, -2.61, -0.7, -2.54, 8]], "why": "stray orange scrap at the lower rear corner of the left front wing, only on one side"}
  ],
  "left": [

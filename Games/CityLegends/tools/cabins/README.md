@@ -52,7 +52,7 @@ No QR, bar or dot codes, web addresses, handles, phone numbers, makers' names or
 - **the old backs in the way**: the body's black backs are cut out of the space where you sit. Lower floor or wider car: `info['room'] = ((x, y, z), (x, y, z), side)` (see `designs/ct9a.py`). Take over from the old inside only what faces the seats: the underside of an old dash lies across the pedals.
 - **sight lines to glass**: only head rests, mirror and visors may stand in them.
 - At most 45,000 triangles **with** the part `Cover` (the car's own black backs, cut down), and 22 parts without it. Little pieces that stay together go into the same part (`info['merge']`).
-- Wheel, `Needle_*`, `Pedal_*`, `GearLever` and the door parts stay parts of their own: the game moves them.
+- Wheel, `Needle_*`, `Pedal_*`, `GearLever` and the door parts stay parts of their own: the game moves them. So do `StalkTurn` (indicator, lights), `StalkWipe`, `Handbrake` (grip and button, not the boot), `PaddleL/R`. Marks and caps on them belong to the piece itself, never to `Detail`. `python moves.py --check` measures the hinges and says what would stay behind or go through something; it must list 7 pieces for a manual car.
 - Never "badge", "logo", "emblem" or "lettering" in a part's name: CarSkin takes those parts out.
 - Needle kinds: `speed`, `rpm`, `fuel`, `waterCH` (C to H), `oil` (Fahrenheit). Scales are degrees clockwise from the top.
 - Left-hand drive: `--side left`. The same drawing, mirrored, writing still readable. Built and checked, never looked at in the game.

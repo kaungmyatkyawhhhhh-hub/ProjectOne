@@ -222,11 +222,11 @@ def build(cid, say=print):
             for j, p in enumerate(P):
                 l, h = box(p); e = max(np.abs(a-l).max(), np.abs(b-h).max()); right = _base(m["name"]) == _base(p["name"])
                 if e < (.03 if right else .012) and (j not in have or (right and not have[j]["right"])): have[j] = dict(p=m["p"], n=m["n"], uv=m["uv"], mat=m["mats"][m["mat"][0]], src=os.path.basename(f), right=right)
-            for m in M:  # a part the doors were cut out of later: the old part's faces inside the new box
-                for j, p in enumerate(P):
-                    if j not in have and _base(p["name"]) == _base(m["name"]):
-                        a, b = box(p); q = (m["p"].min(1) > a-.03).all(1) & (m["p"].max(1) < b+.03).all(1)
-                        if q.sum() and q.sum() > rest.get(j, {"p": ()})["p"].__len__(): rest[j] = dict(p=m["p"][q], n=m["n"][q], uv=m["uv"][q], mat=m["mats"][m["mat"][0]], src="cut", right=True)
+        for m in M:  # a part the doors were cut out of later: the old part's faces inside the new box (after ALL parts are put in place)
+            for j, p in enumerate(P):
+                if j not in have and _base(p["name"]) == _base(m["name"]):
+                    a, b = box(p); q = (m["p"].min(1) > a-.03).all(1) & (m["p"].max(1) < b+.03).all(1)
+                    if q.sum() and q.sum() > rest.get(j, {"p": ()})["p"].__len__(): rest[j] = dict(p=m["p"][q], n=m["n"][q], uv=m["uv"][q], mat=m["mats"][m["mat"][0]], src="cut", right=True)
     if not S.get("glb"): have.update({j: m for j, m in rest.items() if j not in have})
     for n, (c2, n2) in S.get("borrow", {}).items():  # a part that came from another car
         o = load(c2, say); q = next(q for q in o["parts"] if q["name"] == n2); j = next(j for j, p in enumerate(P) if p["name"] == n); r = slice(q["first"], q["first"]+q["n"])

@@ -97,7 +97,6 @@ def pictures(s):
         if four: p.box(3, 4, 37, 34, (18, 18, 20), .4, rad=2); [icon(p, i, x, y, 5.5, W_, .6) for i, x, y in (('up', 20, 9.6), ('down', 20, 28.4), ('left', 9, 19), ('right', 31, 19))]; p.dot(20, 19, 3.6, KEYC); btn(p, 4, 40, 14, 15, None, 3, 'lock'); btn(p, 22, 40, 14, 15, None, 3, 'window'); [btn(p, x, 62, 15.6, 24, None, 3) for x in (3, 21.4)]
         else: btn(p, 5, 8, 18, 26, None, 3); icon(p, 'window', 14, 39, 6, W_, .6)
     s.put('win4', 40, 90, lambda p: win(p, True), 1.8); s.put('win1', 28, 44, lambda p: win(p, False), 1.8)
-    s.put('knob', 32, 50, lambda p: (p.box(0, 0, 32, 50, (184, 184, 183), .34, .8), [p.text(x, 10.6, t, 7.4, (40, 40, 42), 'din') for x, t in ((5.6, '1'), (12.4, '3'), (19.2, '5'))], [p.text(x, 32.6, t, 7.4, (40, 40, 42), 'din') for x, t in ((5.6, '2'), (12.4, '4'), (19.2, '6'), (26.4, 'R'))], [p.line([(x, 16.4), (x, 26.6)], 1., (40, 40, 42)) for x in (5.6, 12.4, 19.2)], p.line([(5.6, 21.5), (26.4, 21.5), (26.4, 26.6)], 1., (40, 40, 42))), 2.4)
     s.put('sw', 46, 24, lambda p: (p.box(0, 0, 46, 24, (26, 27, 29), .5, rad=2), btn(p, 2, 2, 20, 20), heat(p, 'rear', 12, 12, 11), btn(p, 24, 2, 20, 20), icon(p, 'beam', 34, 9, 9, W_, .7), p.text(34, 17.5, '0  1  2', 3.2, W_, 'narrow')), 1.8)
     s.put('stk', 46, 9, lambda p: (p.box(0, 0, 46, 9, (24, 24, 26), .5), icon(p, 'wiper', 5, 4.5, 6, W_, .5), [p.text(x, 4.6, t, 3.4, W_, 'narrow') for x, t in ((14, 'OFF'), (22, 'INT'), (29.5, 'LO'), (36, 'HI'), (42, 'M'))]), 2.2); s.put('stl', 46, 9, lambda p: (p.box(0, 0, 46, 9, (24, 24, 26), .5), icon(p, 'beam', 6, 4.5, 6.4, W_, .5), p.text(20, 4.6, 'AUTO', 3.4, W_, 'narrow'), p.dot(31, 4.5, 1.1, W_), p.text(40, 4.6, 'OFF', 3.4, W_, 'narrow')), 2.2)
     s.put('mesh', 40, 40, lambda p: (p.box(0, 0, 40, 40, (27, 28, 30), .8), noise(p, .16, 1.1, 1.1, 11)), 1.5); s.put('redlens', 5, 5, lambda p: p.box(0, 0, 5, 5, (176, 22, 20), .12), 2.); s.put('buckle', 5, 5, lambda p: p.box(0, 0, 5, 5, (206, 34, 40), .35), 2.); s.put('steel', 5, 5, lambda p: p.box(0, 0, 5, 5, (150, 150, 150), .30, .85), 2.); s.put('disc', 5, 5, lambda p: p.box(0, 0, 5, 5, (62, 64, 68), .28, .8), 2.)
@@ -315,7 +314,7 @@ def wheel(c):
     for i in range(96):                                                                      # red cross-stitching round the inside
         t = 2*pi*(i+.5)/96; a = np.degrees(t) % 360
         if min(abs(a-q) for q in (0, 180, 360)) < 9 or abs(a-270) < 13: continue
-        rr = np.cos(t)*wh.x+np.sin(t)*wh.y; nn = -rr*.80+wh.z*.60; tt = -np.sin(t)*wh.x+np.cos(t)*wh.y; G = grip*(1+.13*sum(np.exp(-((t-rad(x)+pi) % (2*pi)-pi)**2/.022) for x in (28, 152))); q = Fr.look(wh.o+rr*(R-grip-.80*.94*G)+wh.z*(.60*1.06*G)+nn*.0010, nn, np.cross(nn, tt*.90+np.cross(nn, tt)*(.44 if i % 2 else -.44))); add('Wheel', bar(.0064, .0012, .0008, faces='F'), RED_, q)
+        rr = np.cos(t)*wh.x+np.sin(t)*wh.y; nn = -rr*.80+wh.z*.60; tt = -np.sin(t)*wh.x+np.cos(t)*wh.y; G = grip*(1+.13*sum(np.exp(-((t-rad(x)+pi) % (2*pi)-pi)**2/.022) for x in (28, 152))); q = Fr.look(wh.o+rr*(R-grip-.80*.94*G)+wh.z*(.60*1.06*G)+nn*.0027, nn, np.cross(nn, tt*.90+np.cross(nn, tt)*(.44 if i % 2 else -.44))); add('Wheel', bar(.0064, .0012, .0008, faces='F'), RED_, q)
     for t in (38, 142, 247, 293):                                                            # seams across the rim
         e = np.linspace(0, 2*pi, 12, endpoint=False); b = 1+.13*sum(np.exp(-(rad(t-q)**2)/.022) for q in (28, 152)); u = A(np.cos(rad(t)), np.sin(rad(t)), 0); q = np.array([u*(R-grip+grip*b*1.03*np.cos(x)*.94)+A(0, 0, grip*b*1.03*np.sin(x)*1.06) for x in e]); add('Wheel', tube(q, .0013, 3, (-u[1], u[0], 0), closed=True), (14, 14, 16), wh)
     # column cover: two halves with a seam, open collar behind the wheel
@@ -343,20 +342,30 @@ def console(c):
     b = LEV+A(0, .058, -.004); tip = LEV+A(.0010, .1360, .0100); ax = unit(tip-b); k = Fr.look(b, ax, (0, 0, -1)); add('GearLever', lathe([(.0160, .0150), (.0190, .0120), (.0190, .0070), (.0170, .0040)], 20), (30, 30, 32), k); add('GearLever', tube([k([0, 0, -.030]), k([0, 0, .020])], .0070, 10, k.y, caps=False), (110, 111, 114))
     rg = [(.0130, .0125, .0125, 0), (.0200, .0150, .0150, 0), (.0290, .0162, .0164, .001), (.0380, .0192, .0200, .003), (.0480, .0218, .0234, .004), (.0580, .0226, .0248, .005), (.0670, .0212, .0236, .005), (.0735, .0178, .0202, .0045), (.0775, .0124, .0144, .004)]; n = 28; R = np.array([k(np.c_[circle(a, n, 0, dy, ry=e), np.full(n, z)]) for z, a, e, dy in rg]); g = loft(R, cap1=True)
     q_ = g[1]; a_ = q_ % n; j_ = np.where(a_.max(1)-a_.min(1) > n/2, n-1, a_.min(1)); r_ = q_.min(1)//n; an = (j_+.5)/n*360; chk = ((np.minimum(an, 360-an) < 52) | (np.abs(an-180) < 52)) & (r_ >= 1) & (r_ <= 6) & (q_.max(1) < n*len(rg)); add('GearLever', (g[0], g[1][chk]), (30, 30, 33), None, 60)
-    f = Fr.look(k([0, -.0110, .0742]), k.z*.90-k.y*.42, k.y); u = c.sheet.uv['knob']; w, h_ = .0215, .0336; t = f.inv(g[0]); u_, v_ = np.clip(t[:, 0]/w+.5, .02, .98), np.clip(t[:, 1]/h_+.5, .02, .98)   # the silver face carries the gear picture; past its edge the plain rim colour runs on
-    c.add('Detail', (g[0], g[1][~chk], np.stack([u[0]+u_*(u[2]-u[0]), u[1]+v_*(u[3]-u[1])], 1)), (255, 255, 255), None, 60, keep=True, tag='lever')
+    f = Fr.look(k([0, -.0110, .0742]), k.z*.90-k.y*.42, k.y); add('GearLever', (g[0], g[1][~chk]), (166, 167, 170), None, 60); gears(c, f)      # (it all moves with the lever, so no picture on it)
     # flat tray lid behind the frame
     f = Fr.look((-.0520, -.1565, -.0360), (0, 1, 0), (0, 0, -1)); add('Hard', plate(poly([(-.0480, -.0700), (.0560, -.0700), (.0560, .0560), (-.0480, .0560)], .006, 3), .006, .0020), (43, 44, 48), f.at(0, 0, .0042)); add('Hard', plate(rect(.0300, .0120, .003, 2), .003, .0010), (30, 31, 34), f.at(.0040, .0440, .0080))
     handle(c); arm(c)
 def Seam(c, P, D):
     """A line on the last shape that was added, seen from D (which points at it)."""
     return Lay(c, len(c.L)-1)(P, -A(*D)*A(1, 1, 1), .012)
+GEARS = {'1': [[(-.7, .5), (0, 1), (0, -1)]], '2': [[(-1, .5), (-.5, 1), (.5, 1), (1, .5), (.8, 0), (-1, -1), (1, -1)]], '3': [[(-1, 1), (1, 1), (0, .2), (.7, .1), (1, -.4), (.5, -1), (-.5, -1), (-1, -.7)]], '4': [[(.45, -1), (.45, 1), (-1, -.45), (1, -.45)]],
+         '5': [[(1, 1), (-.7, 1), (-.85, .1), (.4, .2), (1, -.3), (.5, -1), (-.5, -1), (-1, -.7)]], '6': [[(.6, 1), (-.5, .5), (-1, -.3), (-.5, -1), (.5, -1), (1, -.4), (.5, .1), (-.8, .05)]], 'R': [[(-1, -1), (-1, 1), (.5, 1), (1, .5), (.5, 0), (-1, 0)], [(.1, 0), (1, -1)]]}
+def gears(c, f):
+    """The gear picture on the knob as thin dark lines that lie on the shape added last and move with it. Units of .67 mm."""
+    L = [np.array(q, float)*(1.75, 3.5)+(x, y) for t, x, y in (('1', -10.4, 14.4), ('3', -3.6, 14.4), ('5', 3.2, 14.4), ('2', -10.4, -7.6), ('4', -3.6, -7.6), ('6', 3.2, -7.6), ('R', 10.4, -7.6)) for q in GEARS[t]]
+    L += [np.array(q, float) for q in ([(-10.4, 8.6), (-10.4, -1.6)], [(-3.6, 8.6), (-3.6, -1.6)], [(3.2, 8.6), (3.2, -1.6)], [(-10.4, 3.5), (-3.6, 3.5), (3.2, 3.5), (10.4, 3.5), (10.4, -1.6)])]; T = Tree(c.L[-1]['p']*[c.side, 1, 1]); V, F = [], []
+    for q in L:
+        d = unit(np.diff(q, axis=0)); e = np.stack([-d[:, 1], d[:, 0]], 1); m = np.r_[e[:1], e[:-1]+e[1:], e[-1:]]; m = unit(m); m = m/np.maximum((m*np.r_[e[:1], e]).sum(1), .55)[:, None]*.52
+        p = f(np.c_[np.stack([q-m, q+m], 1).reshape(-1, 2)*.00067, np.full(2*len(q), .02)]); t, h = T.hit(p, np.tile(-f.z, (len(p), 1)), .06); t = np.where(h >= 0, t, np.median(t[h >= 0])); n = len(V); V += list(p-f.z*(t-.0013)[:, None])
+        for i in range(len(q)-1): a = n+2*i; F += [(a, a+2, a+3), (a, a+3, a+1)]
+    c.add('GearLever', facing((np.array(V), np.array(F)), f.z), (34, 34, 36), None, keep=True)
 def handle(c):
     """The leather hand brake on the driver's side of the lever, red thread along the grip, a big soft boot."""
     add = c.add; a, b = A(.0610, -.1500, .0560), A(.0580, -.0550, -.1500); n0 = len(c.L); handbrake(c, a, b, R=.0158, col=(38, 38, 41)); d = unit(b-a); L = np.linalg.norm(b-a); s = unit(np.cross(d, (0, 1, 0))); u = unit(np.cross(s, d))
     for i in range(20): t = .47+.44*i/20; r = .0158*1.045; w = u*np.cos(.35)-s*np.sin(.35); q = Fr.look(a+(b-a)*t+w*r*1.09, w, d).turn('z', 38 if i % 2 else -38); add('Leather', bar(.0011, .0085, .0007, faces='F'), RED_, q)
     [l.update(part='Handbrake') for l in c.L[n0:]]
-    f = Fr.look((.0600, -.1570, .0000), (0, 1, 0), (0, 0, -1)); g = boot(rect(.0820, .1840, .024, 4), (-.0010, .0400, .0270), .0560, folds=5, rings=9, n=24, wave=.0072, seed=9); add('Leather', g, LEA, f, 80); add('Hard', plate(rect(.0880, .1900, .026, 4), .004, .0015, [(rect(.0790, .1810, .022, 4), .003, .0008)]), (30, 31, 34), f.at(0, 0, .0036))
+    f = Fr.look((.0600, -.1570, .0000), (0, 1, 0), (0, 0, -1)); g = boot(rect(.0820, .1840, .024, 4), (-.0010, .0200, .0270), .0560, folds=5, rings=9, n=24, wave=.0072, seed=9); add('Leather', g, LEA, f, 80); add('Hard', plate(rect(.0880, .1900, .026, 4), .004, .0015, [(rect(.0790, .1810, .022, 4), .003, .0008)]), (30, 31, 34), f.at(0, 0, .0036))
     c.info.setdefault('moves', {}).update(Handbrake=dict(at=a.tolist(), axis=[1, 0, 0], deg=20), Lever=dict(at=b.tolist(), axis=[1, 0, 0]))
     c.info['moves']['Lever'] = dict(at=LEV.tolist(), axis=[1, 0, 0])
 def arm(c):
@@ -554,7 +563,7 @@ def roof(c, car):
         belt(c, [(s*.6100, .358, .4640), (s*.630, .250, .4550), (s*.652, .040, .440), (s*.662, -.200, .420), (s*.668, -.370, .400)], nrm=(.15*s, 0, 1), col=(33, 34, 37)); add('Hard', rbox(.022, .062, .046, .006), (30, 30, 32), Fr((s*.6120, .372, .4720))); add('Detail', bar(.052, .034, .003, faces='FUDLR'), fr=Fr.look((s*.6530, .040, .4340), (-s*.35, 0, -1)), sw='satin')
 def floor(c):
     add = c.add; Zf = [(-.690, .060), (-.725, -.100), (-.738, -.290), (-.700, -.372), (-.620, -.4040), (-.20, -.4050), (.20, -.4055), (.490, -.4060)]; [add('Carpet', facing(grid(np.array([[[s*x, y, z] for x in (.1175, .40, .745)] for z, y in Zf])), (0, 1, .4)), FLOOR, crease=60) for s in (-1, 1)]
-    [add('Carpet', facing(grid(np.array([[[s*x, y, z] for x, y in ((.7450, -.4052), (.7710, -.4040), (.7755, -.3885), (.7870, -.3870))] for z in (-.625, -.20, .20, .490)])), (0, 1, 0)), (24, 24, 27), crease=50) for s in (-1, 1)]                      # over the edge of the sill, under the shut door
+    [add('Carpet', facing(grid(np.array([[[s*x, y, z] for x, y in ((.7450, -.4052), (.7710, -.4040), (.7750, -.3890), (.7870, -.3935))] for z in (-.625, -.20, .20, .490)])), (0, 1, 0)), (24, 24, 27), crease=50) for s in (-1, 1)]                      # over the edge of the sill, under the shut door
     add('Carpet', facing(grid(np.array([[[x, y, z] for x, y in ((-.1160, -.4200), (-.1130, -.350), (-.074, -.2640), (-.050, -.2580), (.050, -.2580), (.074, -.2640), (.1130, -.350), (.1160, -.4200))] for z in (.325, .478)])), (0, 1, 0)), FLOOR, crease=60)
     for s in (1, -1): o = poly([(.190, .620), (.200, .650), (.600, .650), (.655, .560), (.655, .060), (.190, .060)], .03, 3)*[s, 1]; o = o if Polygon(o).exterior.is_ccw else o[::-1]; add('Carpet', plate(o, .006, .003), (21, 21, 24), Fr.look((0, -.3990, 0), (0, 1, 0), (0, 0, -1)))
     for s in (-1, 1): add('Carpet', facing(grid(np.array([[[s*x, y, z] for z in (-.76, -.66, -.575)] for x, y in ((.7400, -.4040), (.7380, -.25), (.7250, -.08), (.7180, .04))])), (-s, 0, 0)), (25, 25, 28), crease=60)
