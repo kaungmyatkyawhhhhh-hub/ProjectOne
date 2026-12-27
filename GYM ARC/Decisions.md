@@ -6,6 +6,10 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 27 Dec 2026, evening: menu icons enhanced by ChatGPT
+- **Owner:** "2, enhanced" (1 = ours, 2 = the same pictures enhanced by ChatGPT). Told before the choice: the other 97 get the same treatment and all are uploaded.
+- **Covers:** the enhanced versions of the same 109 object pictures, nothing else. A picture that gets worse keeps version 1.
+
 ## 27 Dec 2026: the new icons may be uploaded
 - **Owner:** "u havent change icons", then "Yes, upload them" = the 109 object pictures in `Art/UIKit/look_a_26dec/ready` (no people). Icons and menus go in right after the speed version is saved.
 
