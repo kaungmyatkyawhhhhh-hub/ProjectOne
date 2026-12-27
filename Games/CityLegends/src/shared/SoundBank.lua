@@ -276,6 +276,14 @@ SoundBank.Events = {
 			{ id = 9113821560, volume = 1.905, speed = 0.9, from = 1.276, to = 1.428 }, -- Cloth Impact 2
 		},
 	} },
+	Tumble = { on = false, level = "Feedback", ear = 70, layers = {
+		{ -- a person lands and slides on concrete
+			{ id = 9113476851, volume = 0.794, speed = 1, from = 0, to = 1.08 }, -- Body Fall Master 43
+			{ id = 9113469478, volume = 1.479, speed = 1, from = 0.15, to = 1.25 }, -- Body Fall Concrete 1
+			{ id = 9113469532, volume = 1.799, speed = 1, from = 0.27, to = 1.4 }, -- Body Fall Concrete 2
+			{ id = 9113469405, volume = 0.7, speed = 1, from = 0.96, to = 2 }, -- Body Fall Concrete 2 (softer shoes)
+		},
+	} },
 	HornCar = { on = false, level = "Feedback", ear = 170, tune = true, layers = {
 		{ -- horn
 			{ id = 9113019386, volume = 2.163, speed = 1, from = 0.146, to = 0.346 }, -- 2007 Dodge Charger Horn Honking 9
