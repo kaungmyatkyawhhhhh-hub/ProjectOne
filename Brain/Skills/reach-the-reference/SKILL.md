@@ -70,6 +70,9 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 28 Dec 2026, Creature TD, layered sounds for all eight units: the owner chose the new Llanero ("New is better"). Keep what already fits as the main layer and add to it; replace only what is wrong (a cucumber that sounded like water).
+- Same run: a limit that is fine alone can silence a full server. Simulate the fullest match and count what nobody hears.
+- Same run: a measuring tool can cut its data without an error (8192 values a call). Check the length of what you got.
 - 28 Dec 2026, Creature TD, first layered sound (Llanero): measure the real waveform, not the title. Cut only at quiet spots, give all versions the same energy, and make old and new equally loud before anyone compares: the louder one always wins.
 - Same run: a signature sound needs a reason (ricochet only off a shield), else it nags at two shots a second. Count that no sound is cut off by its own next use.
 - Same run: a fresh checker found an old fault and two checks that could not fail. Take the thing out once and see the check fail.
