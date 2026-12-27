@@ -9,6 +9,7 @@
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
 <!-- log -->
+- **28 Dec, v5210 = READY, not published:** first camera looks down at the first bench, dark phone floor on every graphics level (owner: "Yes, build both"), no NPC or trainer over 6'6", first floor arrow leads to the bench and round other machines. Separate checker: SHORT 16 of 16. Patches: 2026-12-28 first bench and phone floor, 2026-12-28 npc height cap and first arrow.
 - **28 Dec, with the 60 fps rule:** the owner: keep the highest quality that doesn't bother players, at 60+ fps. Cut what nobody sees first, then far things; near things only with a before and after picture and the owner's yes. Strong devices keep full quality.
 - **28 Dec, new main device:** the owner: most players have cheap phones with about 1 GB of free memory and want 60 fps. Every feature is built for that first and measured in phone mode, memory too. First aim: at most 300 thousand triangles / 200 draw calls anywhere on the lowest tier. Never write 60 fps without a real phone's card. (gym-arc-speed is on it)
 - **27 Dec, v5168 = READY, not published** = v5156 + NORTH STAR, ABSOLUTE ZERO and WHITEOUT as light only (owner: "Yes, build them"), nothing solid, no floor light, also in the lift effects. The ABSOLUTE ZERO offer is built but OFF; how to start it, tests and what the owner decides: [[Patches/2026-12-27 calm auras/README]]. `FreshPlayer` OFF.
@@ -16,4 +17,3 @@
 - **27 Dec, v5135 = READY, not published** = v5133 + name tags never disappear, players move with their own avatar animations, trainers keep their spot, cloth on the shoulders of everyone in the white tank. Full test 23 of 25, no script errors: [[Patches/2026-12-27 trainers, tags, own animations/README]]
 - **27 Dec, v5133 = READY, not published** = v5127 + the owner's enhanced icons (107) + Settings in gold line icons + candy cane inside its tile + no GO TRAIN button over windows. Hud, windows and christmas pass; open: [[Patches/2026-12-27 menu icons enhanced/README]].
 - **27 Dec, v5127 = READY, not published** (owner: "I wont pubklish yet") = v5124 + shirt one colour from above + North Star offer over. Full test 20 of 25, 4 small things: [[Progress/2026-12-27 Icon and thumbnail live]]. New icon + thumbnail are live on Roblox.
-- **27 Dec, the owner on v5106: "I wont pubklish yet".** It stays ready; live is still v5059. Who saves on top gives the publish sheet a new number.
