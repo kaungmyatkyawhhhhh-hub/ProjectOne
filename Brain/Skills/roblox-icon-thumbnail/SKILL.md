@@ -158,6 +158,13 @@ What the test taught:
 - **Don't change pictures while judges load them, and one judge job at a time** (7 at once left 0.08 GB of memory).
 - Tools + prompts: `GYM ARC/Art/Icon_2026-12-26/`.
 
+## Lessons (27 Dec 2026, GYM ARC, rounds of ten)
+- **Finish = ChatGPT from the chosen rough, with our earlier finished picture attached for the people.** Blind, same idea: 3rd to 4th of 12; Blender film render + one ChatGPT pass 6th; pure render last (many small arm bulges and stock hands that cannot grip turn to mush at phone size). Use a render only as the guide for pose and hands.
+- Words that worked: "arms strong but simple, two or three big clean muscle shapes", "three thick fingers and one thumb", "simple flat printed toy face", "the two hands really hold each other", a very bright white-orange glow behind a black figure.
+- **Action beats a big calm face, one joke beats two.** Winner: the arm wrestling table breaks and the boss flies at us, cat on his helmet.
+- Logo: small (0.29 of the icon's width, 0.15 of the thumbnail's), in the corner with the least story. At 0.36 to 0.42 it covered the face and the hands. With the small logo the icon did as well or better than without.
+- What still beats us: weak to strong side by side ("I get it instantly"). Growing is our real game: make that thumbnail next.
+
 ## Upload
 **Uploading from Chrome (25 Dec 2026):** the page's one hidden file input only listens after its Upload button is pressed. Set `input.click = () => {}` in the page (so no Windows file window opens), press the button, then use `file_upload`. The Detail page takes one picture at a time and puts new ones on top (drag the best to first, Save Changes); Home takes up to 5 at once, then tick Active, Save Changes, Start. The icon's input works without the button.
 Creator Dashboard > Places > Thumbnails. Home page: 2-5 active (thumbnail personalization ranks by Qualified Play-Through Rate); keep an old one 2-3 days as a baseline; don't touch until the next update. Detail page: the same thumbnails + 3-5 real gameplay screenshots (+ gameplay video). Check the experience's maturity label too: a higher age label hides the game from younger players.
