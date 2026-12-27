@@ -1131,7 +1131,7 @@ local function handTick(shot)
 	local t = S.t - shot.from + shot.lead
 	g.t0 = workspace:GetServerTimeNow() - t
 	for _, c in hand.take do
-		if not c.done and t >= c.t then
+		if not c.done and t >= c.t and (g.game.notes or {})[c.i] then -- (a jump to a late moment: the note is not there yet)
 			c.done = true
 			try("catching a note", g.game.take, g, c.i)
 		end
