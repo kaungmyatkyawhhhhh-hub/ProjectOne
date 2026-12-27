@@ -166,7 +166,7 @@ def paint(ver):
         c.fill(-s1, -s0, 0, Z['band1'], (50, 45, 48))
         if s0 < 10: ground(c); sign(c)
         else:
-            c.grad(-s1, -s0, 0, 19.2, (46, 36, 44), (52, 40, 42)); c.tex(-s1, -s0, 0, 19.2, 'render_painted', 9, .8); c.fill(-79.5, -65.3, 3.4, 11.4, (81, 66, 134)); c.shade(-79.5, -65.3, 3.4, 11.4, .75, 1.1); c.fill(-64.8, -62.2, 0., 8., (38, 34, 52)); c.fill(-79.8, -65., 3.2, 3.4, (34, 28, 34))
+            c.grad(-s1, -s0, 0, 19.2, (46, 36, 44), (52, 40, 42)); c.tex(-s1, -s0, 0, 19.2, 'render_painted', 9, .8); c.fill(-79.5, -65.3, 3.4, 11.4, (4, 34, 214)); c.shade(-79.5, -65.3, 3.4, 11.4, .8, 1.1); w = int(5.6 * c.k); c.stamp(logo.resize((w, int(w * logo.height / logo.width)), 1), -72.4, 8.2, (236, 238, 255)); c.text(-72.4, 4.5, 1., 'The Central Branch', (225, 228, 255), fit=10.5); c.fill(-64.8, -62.2, 0., 8., (38, 34, 52)); c.fill(-79.8, -65., 3.2, 3.4, (34, 28, 34))
         if flat: relief_drawn(c, s0, s1, up, lo)
         return c
 
@@ -398,6 +398,11 @@ def paint(ver):
         uv[n] = dict(r=[x / TEX, 1 - (y + h) / TEX, (x + w) / TEX, 1 - y / TEX], x=[c.x0, c.x1], z=[c.z0, c.z1], turn=turn)
     # --- night picture -> colour + glow mask:  N = colour * (AMB + GLOW * mask)
     Nn = np.clip(Nn, .002, 1.); mx = Nn.max(2); m = np.clip((mx / CAP - AMB) / GLOW, 0, 1); col = Nn / (AMB + GLOW * m)[..., None]
+    # what is not lit keeps its own day colour (27 Dec: one rule for all made the hedge mint and the dark block violet in the game)
+    for n, day in dict(hedge=(46, 68, 38), dark=(62, 62, 70), shops=(84, 84, 96), flow=(92, 78, 74)).items():
+        if n not in pos: continue
+        x, y, w, h = pos[n]; b = np.s_[y - 3:y + h + 3, x - 3:x + w + 3]; un = np.clip(1 - m[b] / .05, 0, 1)[..., None]
+        k = lin(day) / ((col[b] * un).sum((0, 1)) / max(un.sum(), 1)); col[b] *= 1 + un * (k - 1)
     base = f'{OUT}/central_corner_{ver}'
     dither = lambda a: np.clip(a * 255 + rng.random(a.shape[:2] + (1,) * (a.ndim - 2)) - .5, 0, 255).round().astype('uint8')
     Image.fromarray(dither(np.clip(srgb(col), 0, 1))).save(base + '_color.png', optimize=True); Image.fromarray(dither(m)).save(base + '_glow.png', optimize=True)
