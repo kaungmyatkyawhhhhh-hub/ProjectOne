@@ -402,6 +402,7 @@ def paint(ver):
     for n, day in dict(hedge=(46, 68, 38), dark=(62, 62, 70), shops=(84, 84, 96), flow=(92, 78, 74)).items():
         if n not in pos: continue
         x, y, w, h = pos[n]; b = np.s_[y - 3:y + h + 3, x - 3:x + w + 3]; un = np.clip(1 - m[b] / .05, 0, 1)[..., None]
+        if n == 'hedge': m[b] = 0; col[b] = Nn[b] / AMB; un = np.ones_like(un)      # leaves never glow
         k = lin(day) / ((col[b] * un).sum((0, 1)) / max(un.sum(), 1)); col[b] *= 1 + un * (k - 1)
     base = f'{OUT}/central_corner_{ver}'
     dither = lambda a: np.clip(a * 255 + rng.random(a.shape[:2] + (1,) * (a.ndim - 2)) - .5, 0, 255).round().astype('uint8')
