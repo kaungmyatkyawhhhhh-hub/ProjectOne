@@ -2376,9 +2376,18 @@ local pillFade = function(_moving: boolean) end -- (set with the pills, below)
 local CALM = { RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true } -- (found anywhere in the HUD)
 local FIRST = { SideButtons = true, TopBars = true, Level = true, FuelGauge = true, Keys = true, RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
 local ROOKIE = { RewardsPill = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
+-- (27 Dec) CELL while a new player's first visit is in the prison (client/JailClient): the map, the card and PUNCH are left
+local CELL = { SideButtons = true, Cash = true, Level = true, TopBars = true, RewardsPill = true, DailyCard = true, KeysButton = true }
+local LISTS = { Cash = true } -- every name of all of them
+for _, list in { CALM, FIRST, ROOKIE, CELL } do
+	for n in list do
+		LISTS[n] = true
+	end
+end
 local ROOKIE_LEVEL = 6 -- (the first drive alone gives two or three levels)
 local calmOn, rookie = false, false
 UI.firstDrive = false
+UI.firstCell = false
 UI.startMenu = false -- (MainMenu: the start screen is up)
 local held: { [GuiObject]: boolean } = {} -- hidden by these lists: what the rest of the game wants it to be
 local watched: { [GuiObject]: boolean } = {}
@@ -2387,10 +2396,10 @@ local function refreshHidden()
 	if not hud then
 		return
 	end
-	for n in FIRST do -- (it holds every name of the other two)
+	for n in LISTS do
 		local g = hud:FindFirstChild(n, true) :: any
 		if g and g:IsA("GuiObject") then
-			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n])
+			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n]) or (UI.firstCell and CELL[n])
 			if hide and held[g] == nil then
 				held[g] = g.Visible
 				if not watched[g] then
@@ -2427,6 +2436,15 @@ local function setCalm(on: boolean)
 		dimPedals()
 	end
 end
+-- (the four tiles come in one after the other: the first time they are seen)
+local function tilesIn()
+	local tiles = hud and hud:FindFirstChild("SideButtons", true)
+	for i, b in (if tiles then tiles:GetChildren() else {}) do
+		if b:IsA("ImageButton") then
+			Pack.hop(b, 0.4, i * 0.07)
+		end
+	end
+end
 -- a new player's first drive: everything it doesn't teach is away, and news waits until it is over
 function UI.setFirstDrive(on: boolean)
 	if on == UI.firstDrive then
@@ -2438,20 +2456,24 @@ function UI.setFirstDrive(on: boolean)
 	dimPedals()
 	touchVisible()
 	if not on then
-		-- (the four tiles come in one after the other: the first time they are seen)
-		local tiles = hud:FindFirstChild("SideButtons", true)
-		for i, b in (if tiles then tiles:GetChildren() else {}) do
-			if b:IsA("ImageButton") then
-				Pack.hop(b, 0.4, i * 0.07)
-			end
-		end
+		tilesIn()
+	end
+end
+function UI.setFirstCell(on: boolean)
+	if on == UI.firstCell then
+		return
+	end
+	UI.firstCell = on
+	refreshHidden()
+	if not on then
+		tilesIn()
 	end
 end
 task.spawn(function()
 	-- out of the car (no speed coming in): the full HUD again
 	while true do
 		task.wait(0.5)
-		if UI.firstDrive or rookie then
+		if UI.firstDrive or UI.firstCell or rookie then
 			refreshHidden() -- (a part built meanwhile)
 		end
 		if calmOn and os.clock() - lastSpeedAt > 0.6 then

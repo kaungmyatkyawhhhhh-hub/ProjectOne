@@ -558,12 +558,27 @@ if BIG then
 		local JC = require(F.put(client, "JailClient", arg[2] .. "/JailClient.lua"))
 		JC.init()
 		local cam, pre = workspace.CurrentCamera, F.service("RunService").PreSimulation
+		-- a phone's picture (812 x 375, 70 degrees high), for the pointer to a sign that is outside it
+		cam.ViewportSize = v(812, 375, 0)
+		F.M.WorldToViewportPoint = function(me, at)
+			local r, h = me.CFrame:PointToObjectSpace(at), 375 / 2 / math.tan(math.rad(35))
+			local z = math.max(math.abs(r.Z), 1e-3)
+			return v(406 + r.X / z * h, 187.5 - r.Y / z * h, -r.Z)
+		end
+		local x, y = JC.edge(v(10, 1, -2)) want(x > 0.95, "client: the pointer: a sign to the right is on the right", tostring(x))
+		x, y = JC.edge(v(-10, 0, 3)) want(x < -0.9 and y > 0, "client: the pointer: left and a bit behind", tostring(x))
+		x, y = JC.edge(v(0.1, 5, 20)) want(y > 0.99, "client: the pointer: behind you is down", tostring(y))
+		x, y = JC.edge(v(0, 0, 0)) want(x == 0 and y == 1, "client: the pointer: on the spot")
+		local ptAll, ptOn, ptFree = 0, 0, 0
 		frames = function(dt)
 			if a.Character and cam.CameraType ~= Enum.CameraType.Scriptable then cam.CFrame = a.Character.HumanoidRootPart.CFrame * CFrame.new(0, 3, 8) end
 			F.binds.JailRig(dt)
 			if open and not open.over then open.game.frame(open, dt, 0) end
 			F.binds.JailCamera(dt)
 			pre:Fire(dt)
+			local arrow = screen:FindFirstChild("JailPointer")
+			if a:GetAttribute("Lockup") then ptAll = ptAll + 1 if arrow and arrow.Visible then ptOn = ptOn + 1 end
+			elseif arrow and arrow.Visible then ptFree = ptFree + 1 end
 		end
 		local function prompt(id) return workspace:FindFirstChild("JailRig"):FindFirstChild("Prison" .. id, true) end
 		local function use(id, gap)
@@ -595,6 +610,8 @@ if BIG then
 			run(1)
 			want(cam.CameraType ~= Enum.CameraType.Scriptable and not (a:GetAttribute("PrisonRide")), "client: the camera is his again")
 		end
+		print(("  the pointer: on in %d of %d frames inside, %d outside"):format(ptOn, ptAll, ptFree))
+		want(ptOn > 0 and ptOn < ptAll and ptFree < 30, "client: the pointer comes and goes, and is away outside", tostring(ptFree))
 		run(50)
 		want(bulb.Brightness == 3, "client: the lights are on again")
 		-- standing in the cell: what is written every frame

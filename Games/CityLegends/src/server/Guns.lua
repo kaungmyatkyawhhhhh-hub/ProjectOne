@@ -185,6 +185,13 @@ local function out(player: Player, id: string): any
 	return true
 end
 
+-- everybody sees him load (client/ToolFx)
+local function loading(tool: Tool?, gun: any)
+	if tool then
+		tool:SetAttribute("LoadTill", workspace:GetServerTimeNow() + gun.reload)
+	end
+end
+
 local function clean(v: any): Vector3?
 	if typeof(v) ~= "Vector3" or v.X ~= v.X or v.Y ~= v.Y or v.Z ~= v.Z or v.Magnitude < 0.5 or v.Magnitude > 2 then
 		return nil
@@ -409,6 +416,7 @@ local function shoot(player: Player, dirAsked: any)
 	if s.ammo[s.id] <= 0 then
 		s.ammo[s.id] = gun.mag
 		s.ready[s.id] = t + gun.reload - G.Early
+		loading(s.tool, gun)
 	end
 	if t < s.next then
 		return
@@ -560,6 +568,7 @@ calls.reload = function(player, id)
 	end
 	s.ammo[id] = gun.mag
 	s.ready[id] = t + gun.reload - G.Early
+	loading(s.tool, gun)
 	return true
 end
 

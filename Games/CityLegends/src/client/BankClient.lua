@@ -151,7 +151,7 @@ function BankClient.init()
 		end
 		lastAmount = amount
 		gui.Enabled = not (UI.modalOpen or Pack.isUp()) and player.PlayerGui:FindFirstChild("PhotoMode") == nil -- (24 Dec: never over an open window)
-		if not drop and not player:GetAttribute("Trapped") then
+		if (not drop and not player:GetAttribute("Trapped")) or player:GetAttribute("Lockup") then -- (27 Dec: it stood under BUSTED)
 			card.Visible = false
 			arrow.Visible = false
 			hidden = false

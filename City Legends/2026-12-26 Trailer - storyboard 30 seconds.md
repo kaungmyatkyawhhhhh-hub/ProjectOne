@@ -4,6 +4,20 @@ Plan only. Exact points, animations and prompts: `Games/CityLegends/build/swarm2
 
 **Story:** taxi driver, crate, hypercar, robbery, chase, calm, city, logo.
 
+## 27 Dec: two shots changed
+The game starts in the big prison now, so the film shows it. Same length, same places in the music. The rows 3 and 12 in the table below are the old ones.
+
+| # | Time | New | Instead of |
+|---|---|---|---|
+| 3 | 3.75-5.63 | **Breakout.** He holds the bars of cell 4. Beat 4.219: the door slides open. 4.65: he runs out into the hall, at us, galleries on both sides. Sounds: PrisonDoor, PrisonSiren far away | the taxi |
+| 12 | 22.50-25.31 | **Over the wall.** Second drop: he rides the power cable off the roof, the tower's search lamp behind him. Beat 23.438: over the wall, legs pulled up. End: his car waits outside with its lights on. Sounds: CableGrab in the silence before the drop, CableZip, PrisonBreakout | the flight into downtown |
+
+- **Why 12 and not 9:** in 12 nobody was in the picture and nothing happened, every driving game has that shot. 9 is the end of the chase, it belongs to the new story. 12 also starts on the second drop.
+- **Story now:** drive, breakout, crate, hypercar, robbery, chase, calm, over the wall, logo.
+- **No red beacons in 12:** in the game they only turn in the blackout, and then the search lamps are out. We show only what is really there.
+- **Game page video B:** film a real breakout and a real cable ride in play, not these two acted shots.
+- Needs a version with the big prison. Stills and what must be seen: `Games/CityLegends/tools/trailer/README.md`. Not seen in Studio yet.
+
 ## Two videos from the same shots
 - **A, the trailer (30 s)** for TikTok, YouTube and Discord. All 14 shots.
 - **B, the game page.** Roblox staff say: real play, no cinematic trailers or acted scenes ([31 Aug 2026](https://devforum.roblox.com/t/gameplay-videos-on-home-help-your-games-get-discovered/4842601)). Use the shots marked B, filmed in real play (22 s), and fill up with a taxi job and a delivery.

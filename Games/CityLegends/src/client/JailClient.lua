@@ -433,7 +433,7 @@ local function buildCard(): Frame
 end
 
 -- the sign over a way out: a picture, a word, how far
-type Sign = { gui: any, at: Attachment, word: any }
+type Sign = { gui: any, at: Attachment, word: any, icon: string }
 local signs: { [string]: Sign } = {}
 local function sign(id: string, icon: string): Sign
 	local s = signs[id]
@@ -444,7 +444,7 @@ local function sign(id: string, icon: string): Sign
 		local g = Pack.new("BillboardGui", { Name = "JailSign", ResetOnSpawn = false, AlwaysOnTop = true, LightInfluence = 0, Adornee = a, Size = UDim2.fromOffset(w * 4, w * 1.7), Parent = player.PlayerGui })
 		Pack.icon(icon, w * 0.9, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Parent = g })
 		local t = Pack.text("", if UI.isTouch then 13 else 20, 1.5, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromScale(1, 0.42), Parent = g })
-		s = { gui = g, at = a, word = t }
+		s = { gui = g, at = a, word = t, icon = icon }
 		signs[id] = s :: Sign
 	end
 	return s :: Sign
@@ -462,6 +462,63 @@ local function show(id: string, icon: string, at: Vector3?, word: string)
 	if s.word.Text ~= word then
 		s.word.Text = word
 	end
+end
+-- (27 Dec, first real Play: out of his cell the CABLE sign hung 30 studs to the right, outside the picture) no sign to be seen:
+-- its picture and an arrow stand near the edge of the screen, on its side. Several: the nearest one
+local pointer: any, pointerPic: any, pointerArrow: any, pointerOf = nil, nil, nil, ""
+local function point()
+	local cam, root = workspace.CurrentCamera, myRoot()
+	local best: string?, far = nil, math.huge
+	if cam and root and card and card.Visible then
+		local size = cam.ViewportSize
+		for id, s in signs do
+			if s.gui.Enabled then
+				local at = cam:WorldToViewportPoint(s.at.WorldPosition)
+				if at.Z > 0 and at.X > size.X * 0.04 and at.X < size.X * 0.96 and at.Y > size.Y * 0.04 and at.Y < size.Y * 0.96 then
+					best = nil
+					break
+				end
+				local d = (s.at.WorldPosition - root.Position).Magnitude
+				if d < far then
+					best, far = id, d
+				end
+			end
+		end
+	end
+	if not best then
+		if pointer then
+			pointer.Visible = false
+		end
+		return
+	end
+	if not pointer then
+		local w = if UI.isTouch then 30 else 50
+		pointer = Pack.new("Frame", { Name = "JailPointer", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(w * 2.6, w * 2.6), Visible = false, Parent = UI.screen() })
+		pointerArrow = Pack.icon("up", w, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = pointer })
+	end
+	local s = signs[best]
+	if pointerOf ~= best then
+		pointerOf = best
+		if pointerPic then
+			pointerPic:Destroy()
+		end
+		pointerPic = Pack.icon(s.icon, if UI.isTouch then 27 else 45, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = pointer })
+	end
+	local x, y = JailClient.edge(cam.CFrame:PointToObjectSpace(s.at.WorldPosition))
+	pointer.Position = UDim2.fromScale(0.5 + x * 0.33, 0.54 + y * 0.26) -- (clear of the thumbs, the card and the map)
+	pointerArrow.Position = UDim2.fromScale(0.5 + x * 0.42, 0.5 + y * 0.42)
+	pointerArrow.Rotation = math.deg(math.atan2(x, -y))
+	pointer.Visible = true
+end
+-- which way on the screen something outside the picture is (rel: seen from the camera): right and down, length 1.
+-- Behind you = down; a sign above or below you counts little: you turn, you don't look up
+function JailClient.edge(rel: Vector3): (number, number)
+	local x, y = rel.X, if rel.Z > 0 then rel.Z * 0.6 else -rel.Y * 0.4
+	local n = math.sqrt(x * x + y * y)
+	if n < 1e-3 then
+		return 0, 1
+	end
+	return x / n, y / n
 end
 local function clearSigns()
 	for id, s in signs do
@@ -615,6 +672,9 @@ walls.FilterType = Enum.RaycastFilterType.Include
 local function keepIn()
 	local cam = workspace.CurrentCamera
 	local root = myRoot()
+	if pointer or next(signs) then
+		point()
+	end
 	if not player:GetAttribute("Lockup") or not root or not cam or cam.CameraType ~= Enum.CameraType.Custom then
 		return
 	end
@@ -816,6 +876,12 @@ function JailClient.init()
 			clearSigns()
 		end
 	end)
+	-- a first visit begins in the cell: only the way out is on the screen (no cars, jobs, shop, money or level yet)
+	local function first()
+		UI.setFirstCell(player:GetAttribute("JailFirst") == true)
+	end
+	player:GetAttributeChangedSignal("JailFirst"):Connect(first)
+	first()
 	-- (before the camera moves: in the truck you, the truck and the camera go together)
 	RunService:BindToRenderStep("JailRig", Enum.RenderPriority.Input.Value + 1, frame)
 	RunService:BindToRenderStep("JailCamera", Enum.RenderPriority.Camera.Value + 1, keepIn)

@@ -279,7 +279,8 @@ def prison(rows, D):
             full = [t for t in sorted(door) if abs(door[t] + 358.5 + slide) < .01]
             check(shut[0] < 3.77 and 4.19 < shut[-1] < 4.24 and 4.74 < full[0] < 4.8 and full[-1] > 5.6, f"shot 3: his door stands shut until {shut[-1]:.3f} (the beat is 4.219), is open at {full[0]:.3f} and stays open")
             grip = max(abs(men[t][s + "Hand"][2] - 141.32) for t in times if t < 4.2 for s in ("Left", "Right"))
-            check(grip < .4, f"shot 3: his hands are at the bars until the beat (at most {grip:.2f} studs from them)")
+            height = [men[t][s + "Hand"][1] for t in times if t < 4.2 for s in ("Left", "Right")]
+            check(grip < .3 and min(height) > 5 and max(height) < 6.7, f"shot 3: his hands are at the bars until the beat (at most {grip:.2f} studs from them), over the door's plate (4.95) and under its rail (6.9): {min(height):.2f} to {max(height):.2f}")
             speed = [np.linalg.norm((men[b]["LowerTorso"] - men[a]["LowerTorso"])[[0, 2]]) / (b - a) for a, b in zip(times, times[1:])]
             check(max(speed) < 27, f"shot 3: he runs at most {max(speed):.0f} studs/s (the game's sprint is 25.6)")
         else:
@@ -361,7 +362,7 @@ def top_view(rows, D, jail):
             s.set_visible(False)
         ax.legend(fontsize=9, frameon=False, loc="best", labelcolor=INK)
     # the two shots in the prison, in its own plan: the front is down, +X is left
-    for ax, n, (x0, x1, z0, z1), high in ((axes.flat[6], 3, (-376, -326, 125, 173), (1, 9)), (axes.flat[7], 12, (-504, -388, 104, 194), (-1, 60))):
+    for ax, n, (x0, x1, z0, z1), high in ((axes.flat[6], 3, (-376, -326, 125, 173), (1, 9)), (axes.flat[7], 12, (-504, -388, 104, 208), (-1, 60))):
         cam, men, door = jail[0][n]
         for name, lo, hi, glass in jail[1]:
             if hi[1] > high[0] and lo[1] < high[1] and hi[0] > x0 and lo[0] < x1 and hi[2] > z0 and lo[2] < z1 and name not in ("Floor", "PrisonGround"):

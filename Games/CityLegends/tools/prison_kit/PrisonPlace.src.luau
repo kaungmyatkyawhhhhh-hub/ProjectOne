@@ -25,7 +25,7 @@ local LOOK = {
 	InFloor = { M.Concrete, "YgnConcreteBare", WHITE, 0.03 }, Tiles = { M.CeramicTiles, "YgnTilesShophouse" }, Wood = { M.WoodPlanks, "YgnWoodRaw" }, Cloth = { M.Fabric, "YgnCanvas" },
 	Roof = STEEL, Tanks = { M.SmoothPlastic, "", WHITE, 0.03 }, Lines = { M.SmoothPlastic, "CL_RoadPaintWorn" }, Things = PLAIN, Wire = PLAIN, Clay = PLAIN, Ball = PLAIN, PunchBag = { M.Fabric, "YgnCanvas" },
 	Ground = { M.Asphalt, "YgnAsphaltWorn" }, YardGround = { M.Ground, "YgnDirtPacked" }, YardSand = { M.Ground, "YgnDirtPacked" }, Lawn = { M.Grass, "", rgb(164, 169, 124) },
-	DrainBrick = { M.Brick, "YgnBrickRed" }, DrainConcrete = { M.Concrete, "YgnDrainSlab" }, Water = { M.SmoothPlastic, "CL_GlassGloss", rgb(104, 112, 92), 0.12, 0.12 },
+	DrainBrick = { M.Brick, "YgnBrickRed" }, DrainConcrete = { M.Concrete, "YgnDrainSlab" }, Water = { M.SmoothPlastic, "CL_GlassGloss", rgb(52, 60, 46), 0.05, 0.08 },
 	-- bits
 	CellDoor = STEEL, Gate = STEEL, MainGate = STEEL, FenceGate = STEEL, Grate = { M.Metal, "YgnSteelRusty" }, WaterGate = { M.Metal, "YgnSteelRusty" }, FuseHandle = PLAIN, CableHandle = STEEL,
 	Beacon = PLAIN, BeaconGlass = { M.SmoothPlastic, "", WHITE, 0.1 }, Truck = { M.SmoothPlastic, "", WHITE, 0.05 }, TruckDoorL = { M.SmoothPlastic, "", WHITE, 0.05 }, TruckDoorR = { M.SmoothPlastic, "", WHITE, 0.05 },

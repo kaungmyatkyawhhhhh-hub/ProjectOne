@@ -4,7 +4,8 @@
 	  * the stun gun's two darts: thin wires from its nose to where they landed
 	  * Stunned: small blue sparks and a buzz on him; his own screen gets a blue edge that fades (steady: nothing flashes)
 	  * Cuffed: his arms come forward together, with a copy of the handcuffs between them
-	Nothing runs while nobody is stunned or cuffed.
+	  * a long gun is held at the shoulder with both hands; it jumps with a shot and dips while it is loaded
+	Nothing runs while nobody is stunned, cuffed or holds a long gun.
 ]]
 
 local Players = game:GetService("Players")
@@ -233,8 +234,165 @@ local function cuffed(who: Player)
 end
 
 ---------------------------------------------------------------------
+-- a long gun: at the shoulder, both hands on it (27 Dec, seen in a Play: it hung from one hand, the stock went through his hair)
+---------------------------------------------------------------------
+-- at = the gun's middle seen from the chest's middle before it turns (right, up, back; studs, for arms ARM long), yaw = how far the
+-- chest turns away, in degrees: found by trying 24 to 48 of them on a standing avatar (barrel level, both hands on it)
+local HOLD: { [string]: { at: Vector3, yaw: number } } = {
+	Shotgun = { at = Vector3.new(0.42, 0.94, -1.55), yaw = 50 },
+	Smg = { at = Vector3.new(0.55, 0.95, -1.2), yaw = 40 },
+	Rifle = { at = Vector3.new(0.35, 0.95, -1.3), yaw = 50 },
+}
+local SHOULDER, ARM = Vector3.new(0.916, 0.603, 0.019), 2.373 -- (that avatar's)
+local BELLY = Vector3.new(0, -0.75, 0.35) -- (where the left hand goes to load)
+type Turn = { j: any, turn: CFrame, base: CFrame?, wrote: CFrame? }
+type Long = { t: number, kick: number, from: number, till: number, turns: { Turn }, right: Attachment, left: Attachment, ik: { IKControl }, chest: CFrame, at: Vector3, hand: CFrame, front: Vector3 }
+local longs: { [Tool]: Long } = {}
+local aiming: RBXScriptConnection? = nil
+
+local function smooth(k: number): number
+	k = math.clamp(k, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+
+-- after the animations, before the physics (the hands follow their marks by IKControl, the chest turns here)
+local function aim(dt: number)
+	local t = workspace:GetServerTimeNow()
+	for _, h in longs do
+		h.t += dt
+		h.kick = math.max(0, h.kick - dt / 0.13)
+		local up = smooth(h.t / 0.16)
+		for _, q in h.turns do
+			-- (a body far away isn't written every frame: our own last pose must not be added to itself)
+			if not q.base or q.j.Transform ~= q.wrote then
+				q.base = q.j.Transform
+			end
+			q.j.Transform = CFrame.identity:Lerp(q.turn, up) * (q.base :: CFrame)
+			q.wrote = q.j.Transform
+		end
+		local k = if h.till > h.from then (t - h.from) / (h.till - h.from) else 1
+		local dip = smooth(math.min(k, 1 - k) / 0.15)
+		local gun = h.chest * CFrame.new(h.at + Vector3.new(0, -0.3 * dip, 0.16 * h.kick)) * CFrame.Angles(0.05 * h.kick - 0.35 * dip, 0, 0.3 * dip) * CFrame.Angles(0, math.pi, 0)
+		h.right.CFrame = gun * h.hand
+		-- (loading: from the front to the magazine, a tug, and back)
+		local reach = smooth(math.min(k - 0.12, 0.88 - k) / 0.14)
+		local tug = Vector3.new(0, -0.3 * math.max(0, math.sin((k - 0.26) / 0.48 * math.pi * 2)) * reach, 0)
+		h.left.CFrame = gun * CFrame.new(h.front:Lerp(BELLY, reach) + tug) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.rad(90), 0, 0)
+		for _, ik in h.ik do
+			ik.Weight = up
+		end
+	end
+	if next(longs) == nil and aiming then
+		aiming:Disconnect()
+		aiming = nil
+	end
+end
+
+local function lower(tool: Tool)
+	local h = longs[tool]
+	longs[tool] = nil
+	if h then
+		for _, q in h.turns do
+			if q.base and q.j.Transform == q.wrote then
+				q.j.Transform = q.base
+			end
+		end
+		for _, x in { h.right, h.left, h.ik[1], h.ik[2] } :: { Instance } do
+			x:Destroy()
+		end
+	end
+end
+
+local function shoulder(tool: Tool)
+	local character = tool.Parent :: Model
+	local where = HOLD[tool.Name]
+	if not where or longs[tool] then
+		return
+	end
+	local part: { [string]: any } = {}
+	for _, n in { "Humanoid", "UpperTorso", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftHand" } do
+		part[n] = character:WaitForChild(n, 3)
+		if not part[n] then
+			return -- (an R6 body: one hand, as before)
+		end
+	end
+	local grip = part.RightHand:WaitForChild("RightGrip", 3) :: any
+	local front = tool:WaitForChild("Handle"):WaitForChild("OffHand", 3) :: Attachment?
+	local mark = part.UpperTorso:FindFirstChild("RightShoulderRigAttachment") :: Attachment?
+	if not grip or not front or tool.Parent ~= character or longs[tool] then
+		return
+	end
+	local size = (part.RightUpperArm.Size.Y + part.RightLowerArm.Size.Y) / ARM
+	local turn = CFrame.Angles(0, -math.rad(where.yaw), 0)
+	local turns: { Turn } = {}
+	for n, q in { Waist = { part.UpperTorso, turn }, Neck = { part.Head, turn:Inverse() } } :: { [string]: { any } } do
+		local j = q[1]:FindFirstChild(n)
+		if j then
+			table.insert(turns, { j = j, turn = q[2] }) -- (the head keeps looking ahead)
+		end
+	end
+	local marks: { Attachment }, ik: { IKControl } = {}, {}
+	for i, side in { "Right", "Left" } do
+		local a = Instance.new("Attachment")
+		a.Name = "Hold" .. side
+		a.Parent = part.UpperTorso
+		local k = Instance.new("IKControl")
+		k.Name = a.Name
+		k.Type = Enum.IKControlType.Transform
+		k.ChainRoot, k.EndEffector, k.Target = part[side .. "UpperArm"], part[side .. "Hand"], a
+		k.SmoothTime, k.Weight = 0, 0
+		marks[i], ik[i] = a, k
+	end
+	longs[tool] = {
+		t = 0, kick = 0, from = 0, till = 0, turns = turns, right = marks[1], left = marks[2], ik = ik,
+		chest = turn:Inverse(),
+		at = (if mark then mark.Position else SHOULDER * size) + (where.at - SHOULDER) * size,
+		hand = grip.C1 * grip.C0:Inverse(),
+		front = front.Position - Vector3.new(0, 0.25, 0), -- (from below)
+	}
+	tool:GetAttributeChangedSignal("LoadTill"):Connect(function()
+		local h, till = longs[tool], tool:GetAttribute("LoadTill")
+		if h and type(till) == "number" then
+			h.from, h.till = workspace:GetServerTimeNow(), till
+		end
+	end)
+	aiming = aiming or RunService.PreSimulation:Connect(aim)
+	for _, k in ik do
+		k.Parent = part.Humanoid
+	end
+end
+
+-- a shot: the gun jumps back into the shoulder
+function ToolFx.kick(tool: Tool)
+	local h = longs[tool]
+	if h then
+		h.kick = 1
+	end
+end
+
+---------------------------------------------------------------------
 function ToolFx.init()
+	local function body(character: Model)
+		character.ChildAdded:Connect(function(tool)
+			if tool:IsA("Tool") then
+				shoulder(tool)
+			end
+		end)
+		character.ChildRemoved:Connect(function(tool)
+			if tool:IsA("Tool") then
+				lower(tool)
+			end
+		end)
+		local tool = character:FindFirstChildOfClass("Tool")
+		if tool then
+			task.spawn(shoulder, tool)
+		end
+	end
 	local function watch(p: Player)
+		p.CharacterAdded:Connect(body)
+		if p.Character then
+			body(p.Character)
+		end
 		p:GetAttributeChangedSignal("Stunned"):Connect(function()
 			local till = p:GetAttribute("Stunned")
 			if type(till) == "number" then

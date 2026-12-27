@@ -572,8 +572,26 @@ local function prompt(id: string, words: string, at: Vector3, reach: number, go:
 	prompts[id] = o
 end
 
+-- the tunnel's water: light that drifts to the way out, two layers so that it never repeats (picture: tools/prison_kit/ripples.py)
+local stream: { any } = {}
+local function ripples()
+	local sheet = R.wall("Ripples", v(90, 0.2, 7.6), R.folder)
+	sheet.CanCollide = false
+	sheet.CFrame = F * CFrame.new(-85.5, -10.82, 286) -- (its top 0.06 over the water)
+	for i, tile in { 13, 8.5 } do
+		local x = Instance.new("Texture")
+		x.Name, x.Face, x.Texture = "Ripples", Enum.NormalId.Top, "rbxassetid://112749352921981"
+		x.StudsPerTileU, x.StudsPerTileV = tile, tile
+		x.Transparency = if i == 1 then 0.5 else 0.72
+		x.ZIndex = i
+		x.Parent = sheet
+		stream[i] = x
+	end
+end
+
 function PrisonBits.build(tools: any)
 	R = tools
+	ripples()
 	lid, lidWall = R.bit("Grate", R.folder), R.wall("Grate", v(G.Size, 0.6, G.Size), R.folder)
 	lidWall.CFrame = F * CFrame.new(G.At - v(0, 0.3, 0))
 	lidShown = -1
@@ -626,6 +644,7 @@ function PrisonBits.drop()
 	end
 	table.clear(beacons)
 	table.clear(prompts)
+	table.clear(stream)
 	R = nil
 end
 
@@ -657,6 +676,10 @@ function PrisonBits.frame(t: number, dt: number, near: boolean, p: Vector3?, zon
 	end
 	if mine then
 		ride(t)
+	end
+	if near and zone == "tunnel" then
+		stream[1].OffsetStudsU, stream[2].OffsetStudsU = -t * 1.5 % 13, -t * 0.9 % 8.5
+		stream[2].OffsetStudsV = t * 0.35 % 8.5
 	end
 	if os.clock() < slowAt then
 		return

@@ -228,7 +228,7 @@ local function step(dt: number)
 			mult = math.min(mult + K.DriftMultStep, K.DriftMultMax)
 		end
 		points += dt * mph * (math.min(angle, 60) / 30) * mult
-		driftFrame.Visible = not popup.Visible -- (never on top of a result)
+		driftFrame.Visible = points >= 25 and not popup.Visible -- (never on top of a result; a bump over a kerb isn't a drift: "DRIFT 0")
 		driftScore.TextTransparency = 0
 		driftInk.Transparency = 0
 		driftScore.Text = tostring(math.floor(points))

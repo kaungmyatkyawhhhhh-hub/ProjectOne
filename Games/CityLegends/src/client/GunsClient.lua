@@ -335,6 +335,9 @@ local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 			Audio.play("GunPump", gun.volume * 0.6, 1, at)
 		end)
 	end
+	if tool then
+		ToolFx.kick(tool)
+	end
 	if gun.moves and tool then
 		task.delay(gun.pump or 0, ToolFx.slide, tool, gun.moves[1], gun.moves[2], gun.moves[3])
 	end
@@ -525,8 +528,7 @@ local function press(id: string)
 		end
 		local i = table.find(list, id) or #list
 		if #list > 1 then
-			big = list[i % #list + 1]
-			cycle(big)
+			cycle(list[i % #list + 1]) -- (refresh puts it into the slot when it is out; set here, the slot kept the old picture)
 			return
 		end
 	end
