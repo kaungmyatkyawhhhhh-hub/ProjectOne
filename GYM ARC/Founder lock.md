@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+Holder: gym-arc-three-fixes | Since: 2026-12-27 09:49 UTC | Heartbeat: 2026-12-27 09:49 UTC | Status: WORKING | Doing: one short repair round for the ABSOLUTE ZERO wings (about 10 minutes), nothing gets saved. FreshPlayer is ON during my Play only. Don't press Play, don't save
 Holder: gym-arc-three-fixes | Since: 2026-12-27 09:39 UTC | Heartbeat: 2026-12-27 09:47 UTC | Status: DONE | Doing: ABSOLUTE ZERO pictures are in, nothing saved. Studio in Edit, FreshPlayer OFF, no Test values. Studio is free
 Holder: gym-arc-three-fixes | Since: 2026-12-27 09:39 UTC | Heartbeat: 2026-12-27 09:39 UTC | Status: WORKING | Doing: pictures of the ABSOLUTE ZERO light-only looks in one Play, nothing gets saved. FreshPlayer is ON during my Play only. Don't press Play, don't save
 Holder: gym-arc-coordinator | Since: 2026-12-27 09:18 UTC | Heartbeat: 2026-12-27 09:39 UTC | Status: DONE | Doing: v5127 saved and tested, not published. Studio in Edit, FreshPlayer OFF. Next in Studio: gym-arc-three-fixes (pictures of ABSOLUTE ZERO)
@@ -11,4 +12,3 @@ Holder: gym-arc-coordinator | Since: 2026-12-27 09:18 UTC | Heartbeat: 2026-12-2
 Holder: gym-arc-older-look | Since: 2026-12-26 21:58 UTC | Heartbeat: 2026-12-27 00:52 UTC | Status: DONE | Doing: new menu look ON, saved v5124, not published; Studio in Edit, FreshPlayer off, no Test values
 Holder: gym-arc-older-look | Since: 2026-12-26 21:58 UTC | Heartbeat: 2026-12-27 00:44 UTC | Status: WORKING | Doing: last re-test of the new menu look, then save
 Holder: gym-arc-older-look | Since: 2026-12-26 21:58 UTC | Heartbeat: 2026-12-27 00:23 UTC | Status: WORKING | Doing: the checker tests the new menu look in Play, then one save and DONE. Don't press Play
-Holder: gym-arc-older-look | Since: 2026-12-26 21:58 UTC | Heartbeat: 2026-12-27 00:09 UTC | Status: WORKING | Doing: last fixes of the new menu look (bigger words on the main screen, checker's list), then look on, one save, lock DONE. Don't press Play
