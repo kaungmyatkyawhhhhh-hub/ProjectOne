@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+Holder: none (last: gym-arc-three-fixes) | Since: 2026-12-27 17:32 UTC | Heartbeat: 2026-12-27 17:32 UTC | Status: DONE | Doing: before/after pictures of the first bench and the phone floor taken, nothing changed or saved in the place (still v5168). FreshPlayer OFF, no Test values, Studio in Edit, graphics level put back
 Holder: gym-arc-three-fixes | Since: 2026-12-27 17:17 UTC | Heartbeat: 2026-12-27 17:17 UTC | Status: WORKING | Doing: test Play for before/after pictures (first bench, phone floor), saves nothing in the place (v5168)
 Holder: none (last: gym-arc-older-look) | Since: 2026-12-27 17:09 UTC | Heartbeat: 2026-12-27 17:09 UTC | Status: DONE | Doing: sample pictures of a Bag with fewer boxes and a SKINS page taken in one Play, nothing changed or saved in the place (still v5168). FreshPlayer OFF, no Test values, Studio in Edit
 Holder: gym-arc-older-look | Since: 2026-12-27 17:00 UTC | Heartbeat: 2026-12-27 17:00 UTC | Status: WORKING | Doing: one Play to photograph a sample of the Bag with fewer boxes and a SKINS page, saves nothing in the place (v5168)
@@ -11,4 +12,3 @@ Holder: none (last: gym-arc-older-look) | Since: 2026-12-27 16:47 UTC | Heartbea
 Holder: gym-arc-older-look | Since: 2026-12-27 16:42 UTC | Heartbeat: 2026-12-27 16:42 UTC | Status: WORKING | Doing: one Play with every item in the test bag for a picture sheet of the Items window, saves nothing in the place (calm-aura-checker is finished: its session reported at 16:35, Studio was in Edit, no test flag on)
 Holder: none (last: calm-aura-checker) | Since: 2026-12-27 16:33 UTC | Heartbeat: 2026-12-27 16:33 UTC | Status: DONE | Doing: v5168 re-checked, nothing changed or saved. FreshPlayer off, no Test values, Studio in Edit
 Holder: calm-aura-checker | Since: 2026-12-27 16:27 UTC | Heartbeat: 2026-12-27 16:27 UTC | Status: WORKING | Doing: short re-check of v5168 for gym-arc-three-fixes, one Play of about 5 minutes, saves nothing
-Holder: none (last: gym-arc-three-fixes) | Since: 2026-12-27 16:26 UTC | Heartbeat: 2026-12-27 16:26 UTC | Status: DONE | Doing: v5168 saved, not published. FreshPlayer OFF, Studio in Edit, ABSOLUTE ZERO offer OFF. Aura picture sample made, nothing changed in the place after v5168
