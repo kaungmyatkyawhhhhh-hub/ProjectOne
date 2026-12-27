@@ -98,6 +98,19 @@ The slingshot picture `art/store/gpt/in10/owner_pick.png` is the finish every ic
 
 Older: thumbnails so far: `E level 1 to MAX lightning.jpg` (4.9 of 12, 10 judges; live one 6.5) and `E fight lightning.jpg` (6.0). Numbers: `art/store/gpt/rounds of ten, thumbnails.md`.
 
+## Icon in the toy look, 27 Dec 2026 (owner: "Yes, redraw it"): FINISHED, NOT UPLOADED (needs the owner's own yes)
+File: `art/store/final/look/G toy icon.png` (1024x1024), next to the live one: `art/store/final/look/G icon old and new.jpg`. Same three heroes, same pose, same CREATURE TD; smooth plain plastic, flat colours, thin navy outline. Live until then: `F icon.png`.
+
+| Test (fresh Claude judges) | New | Live |
+|---|---|---|
+| side by side, without rivals | **first 8 of 8** | 0 of 8 |
+| store page with 11 rivals, average place of 12 (1 best) | 4.9 (16 judges) | **4.3** (16 judges) |
+
+- Honest reading: next to rivals it is level or a hair behind, not better. The reason to swap is that it looks like the game and like the three new thumbnails.
+- Letters: white straight down to a LIGHT grey (#DCDCDC). The pack's #B0B0B0 used on the live icon made this flat icon worse beside rivals (5.9, 16 judges; pure white 4.75).
+- Tried and lost: giant MAX Chupacabra claw with cowboy and Kappa (4.4 on the page, but 0 of 8 side by side against the live icon: "a messy blob" at small size), cowboy in front with a fire slingshot (5.4), and eight rough ideas.
+- Fresh checker: material pass, no blockers. Small differences from the models: Kappa's ice crown is thicker and has no white tips, no rubber band behind the ball, cowboy shouts instead of grinning. He saw it with the darker letters; only the letters changed after that (measured).
+
 ## New icon, 27 Dec 2026: three heroes. FINISHED, NOT UPLOADED (needs the owner's yes, not before 2 Jan 2027)
 File: `art/store/final/look/D three heroes icon.png`, page for the owner: `art/store/final/look/icon rounds.jpg`. Cowboy, Chupacabra and Kappa charge at you, CREATURE TD in steel. It replaces `C kappa ice icon.png` as the icon of the new set.
 How: four rounds of ten, 45 rough icons, all results and reasons in `art/store/gpt/rounds of ten.md`. Same store page as before, strong judge, 10 judges each, average place of 12 (1 best):
