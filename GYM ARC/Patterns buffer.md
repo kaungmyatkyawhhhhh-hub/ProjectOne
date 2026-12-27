@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | legends td | icon redrawn finer but darker, lost a place at real size | after every redraw measure light at 150 px against the version before and judge both in one batch
 - 27 Dec | speed | Roblox's shared-editing server hung: 5 saves timed out after 4 minutes each, script updates and Download a Copy too | copy Studio's file in RobloxStudio/AutoSaves first, compare it with the open place, then close and reopen: it saved at once
 - 27 Dec | legends td | owner praised one picture; I made it the icon, but they meant its quality | say which part of the praise you understood before changing a decision
 - 27 Dec | speed | a test said "0 missing" while phone mode was not even on (the edit before it had hung) | a test prints the mode it ran in, and off = no result
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | onboarding | Studio answered "nothing to save" right after the test switch went off, and the newest version still had it on | the READY number is a version made AFTER the switch-off: compare the times, never the word "saved"
 - 26 Dec | onboarding | called the pull-up camera fine after 8 good tries that all looked the same way; along the bar it failed every time | a camera test varies the look direction, not only the size and the machine
 - 26 Dec | onboarding | wrote "far jump pays 0" and "the new coach round is live" before proving either; the coins came from the 2-minute gift, and the coach round was not live | name the other possible cause and rule it out before writing PASS
-- 25 Dec | gui-modern | TRAIN and a trash PICK UP both showed the key E; by the code Roblox listens to one per key, so TRAIN's E is dead beside trash (not pressed in a Play yet) | a key we draw ourselves asks which prompt Roblox is showing first
