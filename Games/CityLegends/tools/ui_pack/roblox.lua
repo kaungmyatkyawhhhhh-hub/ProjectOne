@@ -336,6 +336,7 @@ R.services = {
 	SoundService = Instance.new("Folder"),
 	Lighting = Instance.new("Lighting"),
 	ContentProvider = loose({}),
+	AssetService = loose({}),
 	HapticService = loose({}),
 	ProximityPromptService = loose({}),
 	SocialService = loose({}),

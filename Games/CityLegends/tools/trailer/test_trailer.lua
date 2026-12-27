@@ -288,7 +288,8 @@ local mods = {}
 local function mod(parent, name, value) mods[make("ModuleScript", name, parent)] = value end
 function require(m) if type(m) == "string" then return mods[m] end return assert(mods[m], "module " .. m.Name) end
 local CAR = { lambrini_lp750 = { 14.5, 6.3, 3.4 }, toyoka_chaser = { 14.2, 5.3, 4.2 } }
-mod(shared, "Cars", { get = function(id) return { Id = assert(CAR[id] and id, "car " .. tostring(id)), Electric = false } end })
+mod(shared, "Cars", { get = function(id) return { Id = assert(CAR[id] and id, "car " .. tostring(id)), Electric = false } end, modelOf = function(id) return id end })
+mod(shared, "RoofLine", { lambrini_lp750 = 1.35 }) -- (27 Dec: DriverBody asks it how low the roof is; a car that is not in it uses half its height)
 mod(shared, "Plates", { taxi = function() return "1A-1234" end, roll = function() return "9Z-9999" end })
 local plain = R.services.HttpService
 plain.JSONEncode = function(_, t) return "json" end
