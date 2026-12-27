@@ -16,4 +16,4 @@ def pieces(p,c,r,n):
 if __name__=='__main__':
     os.makedirs(sys.argv[1],exist_ok=True);k=sys.argv[2];_,c,r,names=SETS2[k]
     for n,a,b in zip(names,pieces(sys.argv[3],c,r,len(names)),pieces(f'ours_{k}.png',c,r,len(names))):
-        f,g=fit(a),fit(b);f.save(f'{sys.argv[1]}/{n}.png');A,B=[np.asarray(x)[...,3]>150 for x in(f,g)];iou=(A&B).sum()/(A|B).sum();print(f'{n:18}outline {iou:.3f}','ok' if iou>.93 else 'LOOK: shape or angle changed')
+        f,g=fit(a,name=n),fit(b);f.save(f'{sys.argv[1]}/{n}.png');A,B=[np.asarray(x)[...,3]>150 for x in(f,g)];iou=(A&B).sum()/(A|B).sum();print(f'{n:18}outline {iou:.3f}','ok' if iou>.93 else 'LOOK: shape or angle changed')
