@@ -6,6 +6,10 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 27 Dec 2026, evening: menu icons enhanced by ChatGPT
+- **Owner:** "2, enhanced" (1 = ours, 2 = the same pictures enhanced by ChatGPT). Told before the choice: the other 97 get the same treatment and all are uploaded.
+- **Covers:** the enhanced versions of the same 109 object pictures, nothing else. A picture that gets worse keeps version 1.
+
 ## 27 Dec 2026: the new icons may be uploaded
 - **Owner:** "u havent change icons", then "Yes, upload them" = the 109 object pictures in `Art/UIKit/look_a_26dec/ready` (no people). Icons and menus go in right after the speed version is saved.
 
@@ -7643,3 +7647,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner:** "Yes, this body" (look), "no test the body, just put in the game", "Yes, upload them" (25 body files). In the place since v5088; he publishes.
 - **How:** the new set carries the old name `BodyStagesV19`, so no other script changed; full shapes for yourself, light ones for other people and weak phones. Body v19 is kept in ServerStorage.
 - **Open:** each single muscle growing alone on your own body, live. Today it is per body part.
+
+## 27 Dec 2026: new icon and thumbnail live; ABSOLUTE ZERO comes now
+- **Owner:** "Yes, use both" to the new game icon (arm wrestling your own shadow) and thumbnail (boss flies over a breaking table). Both on Roblox since 27 Dec, about 09:35 UTC. Numbers to beat: [[2026-12-27 Icon and thumbnail live]].
+- **Owner:** "because north star is gone , we need the next one". ABSOLUTE ZERO moves from about 9 Jan to now: light only, no ice wings, no ice ring, no offline coins (rules of 26 Dec). One picture and the owner's yes first.
+- **Owner on publishing:** "I wont pubklish yet".
+
+## 27 Dec 2026: North Star becomes light only
+- **Owner (second time):** "Btw change north star aura, i already told u that the props look annoying". Wreath, star shape, dragon, bow, candies and floor ring go; perks, sounds and ownership stay. Every other aura with something solid gets listed and cleaned too. One picture and his yes, then it is built.

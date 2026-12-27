@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-27: roblox-vfx-reveal: light auras in the game (GYM ARC ABSOLUTE ZERO): a shape with a name wins, feather = flowing beam + bright core, look at the small body.
 - 2026-12-27: reach-the-reference + roblox-icon-thumbnail: rounds of ten on GYM ARC; pure Blender render loses the blind vote, ChatGPT from the rough wins; action beats a calm face; small logo (installed icon plugin: re-upload).
 - 2026-12-27: roblox-icon-thumbnail + roblox-chatgpt-art-pipeline: owner picked lettering drawn for the one character; keep the story words when the lettering changes; ask judges what the object is (installed plugin copies: re-upload).
 - 2026-12-27: reach-the-reference: an AI can judge sound after all (Gemini, with a spoken label before each sound, both orders); several judges with the same fault are right: measure the whole surface, and what stands beside it.
@@ -450,3 +451,6 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-27: reach-the-reference, roblox-icon-thumbnail: owner "i liked that icons quality": the slingshot rough is the finish every final picture must reach; ask which part is praised. The icon skill: vault copy only, re-upload by the owner.
 - 2026-12-27: pro-video-editing: 3b now asks for 20 s at most, one big thing per step, and blind impatient-viewer rounds before the render (owner: "im impatient, i dont like it"). Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-ui-pro: swapping the letters of a whole game: compare word heights with the old look on PC and phone, a size cap does not grow with the window, and rules that count letters need new numbers.
+- 2026-12-27: roblox-icon-thumbnail: owner on the gold MAX letters "These gradients are bad. Use the gradients from the studgui pack": two colours straight down, white to a strong colour, set in code. Vault copy only: re-upload by the owner.
+- 2026-12-27: roblox-icon-thumbnail: owner "Yes, the icon too": on big letters the pack's lighter white to grey (#B0B0B0), one gradient per letter. Vault copy only: re-upload by the owner.
+- 2026-12-27: roblox-icon-thumbnail: how to upload thumbnails on the Creator Hub page in Chrome (press its button first, 5 active at most). Vault copy only: re-upload by the owner.

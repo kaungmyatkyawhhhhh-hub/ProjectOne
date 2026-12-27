@@ -1,0 +1,162 @@
+local WRITE = false
+-- made by mk.py. Edit mode only, place v5124 or later. First run it as it is (looks only), then with `local WRITE = true` on top. Off (Config.GlowUI IconLookA = false) stays exactly as it was, except that no picture there is touched either.
+local SES = game:GetService("ScriptEditorService")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local new, miss = {}, {}
+local function at(path) local o = Shared for _, p in ipairs(string.split(path, "/")) do o = o and o:FindFirstChild(p) end return o end
+local function swap(path, old, now)
+	local s = at(path)
+	if not s then table.insert(miss, path .. " is not there") return end
+	local src = new[s] or s.Source
+	local a, b = string.find(src, old, 1, true)
+	if not a or string.find(src, old, b + 1, true) then table.insert(miss, path .. ": " .. string.sub(old, 1, 70)) return end
+	new[s] = string.sub(src, 1, a - 1) .. now .. string.sub(src, b + 1)
+end
+swap("Config/IconArt", "armtable = \"rbxassetid://97482438845729\"", "armtable = \"rbxassetid://130022667722800\"")
+swap("Config/IconArt", "arrow = \"rbxassetid://106643656744833\"", "arrow = \"rbxassetid://131626435622839\"")
+swap("Config/IconArt", "bag = \"rbxassetid://129196400395934\"", "bag = \"rbxassetid://96816217091601\"")
+swap("Config/IconArt", "bar1 = \"rbxassetid://85161693627900\"", "bar1 = \"rbxassetid://78630134570098\"")
+swap("Config/IconArt", "bar2 = \"rbxassetid://80373963061247\"", "bar2 = \"rbxassetid://138318791585365\"")
+swap("Config/IconArt", "bar3 = \"rbxassetid://130606648238229\"", "bar3 = \"rbxassetid://101719679525412\"")
+swap("Config/IconArt", "bar4 = \"rbxassetid://95113600939672\"", "bar4 = \"rbxassetid://133967705522774\"")
+swap("Config/IconArt", "bar5 = \"rbxassetid://138908485457853\"", "bar5 = \"rbxassetid://70809085713034\"")
+swap("Config/IconArt", "bar6 = \"rbxassetid://140651372616574\"", "bar6 = \"rbxassetid://81176977741867\"")
+swap("Config/IconArt", "bell = \"rbxassetid://77036124896354\"", "bell = \"rbxassetid://92877247292757\"")
+swap("Config/IconArt", "belt = \"rbxassetid://95400924359320\"", "belt = \"rbxassetid://138308755861182\"")
+swap("Config/IconArt", "bench = \"rbxassetid://78007776445805\"", "bench = \"rbxassetid://77832871003215\"")
+swap("Config/IconArt", "bolt = \"rbxassetid://122102512865518\"", "bolt = \"rbxassetid://138892546239736\"")
+swap("Config/IconArt", "cane = \"rbxassetid://108959882956325\"", "cane = \"rbxassetid://139636925567891\"")
+swap("Config/IconArt", "clock = \"rbxassetid://74479078221375\"", "clock = \"rbxassetid://128160096067899\"")
+swap("Config/IconArt", "coin = \"rbxassetid://101744521048575\"", "coin = \"rbxassetid://130040720128239\"")
+swap("Config/IconArt", "coins = \"rbxassetid://93750424971903\"", "coins = \"rbxassetid://88545681703247\"")
+swap("Config/IconArt", "coins1 = \"rbxassetid://122805477743350\"", "coins1 = \"rbxassetid://106535468799680\"")
+swap("Config/IconArt", "coins2 = \"rbxassetid://91318081875452\"", "coins2 = \"rbxassetid://106471517690428\"")
+swap("Config/IconArt", "coins3 = \"rbxassetid://129355299409136\"", "coins3 = \"rbxassetid://98272883722653\"")
+swap("Config/IconArt", "coins4 = \"rbxassetid://89726384767802\"", "coins4 = \"rbxassetid://133760816625510\"")
+swap("Config/IconArt", "crew2 = \"rbxassetid://135194889543663\"", "crew2 = \"rbxassetid://109572739504720\"")
+swap("Config/IconArt", "crewstar = \"rbxassetid://114001190847966\"", "crewstar = \"rbxassetid://125482689329677\"")
+swap("Config/IconArt", "crown = \"rbxassetid://75349648350369\"", "crown = \"rbxassetid://119023764790740\"")
+swap("Config/IconArt", "daily = \"rbxassetid://97982044823081\"", "daily = \"rbxassetid://109405065717414\"")
+swap("Config/IconArt", "dna = \"rbxassetid://132022025848829\"", "dna = \"rbxassetid://138538436674716\"")
+swap("Config/IconArt", "dna10 = \"rbxassetid://97024273676943\"", "dna10 = \"rbxassetid://117875500045590\"")
+swap("Config/IconArt", "dna3 = \"rbxassetid://135325992322802\"", "dna3 = \"rbxassetid://80328566187413\"")
+swap("Config/IconArt", "dumb1 = \"rbxassetid://83178305188645\"", "dumb1 = \"rbxassetid://116249269307141\"")
+swap("Config/IconArt", "dumbred = \"rbxassetid://131818250200448\"", "dumbred = \"rbxassetid://103252860972145\"")
+swap("Config/IconArt", "exp = \"rbxassetid://127922936948948\"", "exp = \"rbxassetid://119069461764280\"")
+swap("Config/IconArt", "exp2 = \"rbxassetid://122003423236322\"", "exp2 = \"rbxassetid://117075935963170\"")
+swap("Config/IconArt", "expclock = \"rbxassetid://79347054073387\"", "expclock = \"rbxassetid://131867706148775\"")
+swap("Config/IconArt", "f_BcaaRecovery = \"rbxassetid://79968778682052\"", "f_BcaaRecovery = \"rbxassetid://126699047731250\"")
+swap("Config/IconArt", "f_BeastFormula = \"rbxassetid://126514627072329\"", "f_BeastFormula = \"rbxassetid://124792136941350\"")
+swap("Config/IconArt", "f_CoconutWater = \"rbxassetid://126731910390188\"", "f_CoconutWater = \"rbxassetid://94237992590979\"")
+swap("Config/IconArt", "f_Creatine = \"rbxassetid://90040656862211\"", "f_Creatine = \"rbxassetid://88284053246790\"")
+swap("Config/IconArt", "f_ElitePreWorkout = \"rbxassetid://137640728338304\"", "f_ElitePreWorkout = \"rbxassetid://112802553315562\"")
+swap("Config/IconArt", "f_GainsSupp = \"rbxassetid://78714092686181\"", "f_GainsSupp = \"rbxassetid://132322037056846\"")
+swap("Config/IconArt", "f_GymMeal = \"rbxassetid://136029886244107\"", "f_GymMeal = \"rbxassetid://121062081596484\"")
+swap("Config/IconArt", "f_MassGainer = \"rbxassetid://118057089061248\"", "f_MassGainer = \"rbxassetid://80311151175747\"")
+swap("Config/IconArt", "f_MonsterMix = \"rbxassetid://94260615067394\"", "f_MonsterMix = \"rbxassetid://112844361659955\"")
+swap("Config/IconArt", "f_PreWorkout = \"rbxassetid://83292203160667\"", "f_PreWorkout = \"rbxassetid://74693575491783\"")
+swap("Config/IconArt", "f_ProteinPowder = \"rbxassetid://91109195264349\"", "f_ProteinPowder = \"rbxassetid://101689468448741\"")
+swap("Config/IconArt", "f_Shake = \"rbxassetid://93143235317883\"", "f_Shake = \"rbxassetid://73100956578410\"")
+swap("Config/IconArt", "f_StaminaSupp = \"rbxassetid://124339605655333\"", "f_StaminaSupp = \"rbxassetid://99183849640997\"")
+swap("Config/IconArt", "f_StarterBoost = \"rbxassetid://132240710262260\"", "f_StarterBoost = \"rbxassetid://106185407489724\"")
+swap("Config/IconArt", "f_Supplements = \"rbxassetid://84653589385769\"", "f_Supplements = \"rbxassetid://84791311235498\"")
+swap("Config/IconArt", "f_TitanSerum = \"rbxassetid://135733207032661\"", "f_TitanSerum = \"rbxassetid://102735496219088\"")
+swap("Config/IconArt", "f_WheyIsolate = \"rbxassetid://82505094030310\"", "f_WheyIsolate = \"rbxassetid://110505573219318\"")
+swap("Config/IconArt", "fire = \"rbxassetid://119225773003802\"", "fire = \"rbxassetid://110933846684773\"")
+swap("Config/IconArt", "gear = \"rbxassetid://92263427188761\"", "gear = \"rbxassetid://100396169924365\"")
+swap("Config/IconArt", "giftgreen = \"rbxassetid://140676024384937\"", "giftgreen = \"rbxassetid://87451658901595\"")
+swap("Config/IconArt", "giftpurple = \"rbxassetid://133511403283277\"", "giftpurple = \"rbxassetid://73293770712075\"")
+swap("Config/IconArt", "gifts = \"rbxassetid://94593522270205\"", "gifts = \"rbxassetid://85751549120660\"")
+swap("Config/IconArt", "luck = \"rbxassetid://86972440548292\"", "luck = \"rbxassetid://113279433461204\"")
+swap("Config/IconArt", "medal = \"rbxassetid://96562199230579\"", "medal = \"rbxassetid://137563180380735\"")
+swap("Config/IconArt", "more = \"rbxassetid://79294481652417\"", "more = \"rbxassetid://70921019471731\"")
+swap("Config/IconArt", "premium = \"rbxassetid://127778669852719\"", "premium = \"rbxassetid://109519629538647\"")
+swap("Config/IconArt", "pulse = \"rbxassetid://98374637078368\"", "pulse = \"rbxassetid://136901436940925\"")
+swap("Config/IconArt", "rank_BarBender = \"rbxassetid://83203340886402\"", "rank_BarBender = \"rbxassetid://88511709378134\"")
+swap("Config/IconArt", "rank_Bloodiron = \"rbxassetid://126316837279877\"", "rank_Bloodiron = \"rbxassetid://137379102310499\"")
+swap("Config/IconArt", "rank_Godslayer = \"rbxassetid://79559424624682\"", "rank_Godslayer = \"rbxassetid://90555632191474\"")
+swap("Config/IconArt", "rank_Goliath = \"rbxassetid://112955477298836\"", "rank_Goliath = \"rbxassetid://77465048710613\"")
+swap("Config/IconArt", "rank_Graveborn = \"rbxassetid://136065085199450\"", "rank_Graveborn = \"rbxassetid://72068098041466\"")
+swap("Config/IconArt", "rank_GymGod = \"rbxassetid://93189217302466\"", "rank_GymGod = \"rbxassetid://103440556738130\"")
+swap("Config/IconArt", "rank_GymRat = \"rbxassetid://90431670247597\"", "rank_GymRat = \"rbxassetid://123485923450671\"")
+swap("Config/IconArt", "rank_HeavyHitter = \"rbxassetid://98583517816126\"", "rank_HeavyHitter = \"rbxassetid://93086213632479\"")
+swap("Config/IconArt", "rank_HollowKing = \"rbxassetid://127295491411844\"", "rank_HollowKing = \"rbxassetid://84034826657680\"")
+swap("Config/IconArt", "rank_IronBeast = \"rbxassetid://88578400565685\"", "rank_IronBeast = \"rbxassetid://120013292250279\"")
+swap("Config/IconArt", "rank_Juggernaut = \"rbxassetid://97990338721296\"", "rank_Juggernaut = \"rbxassetid://75701724571884\"")
+swap("Config/IconArt", "rank_Leviathan = \"rbxassetid://121627458176223\"", "rank_Leviathan = \"rbxassetid://139635206518073\"")
+swap("Config/IconArt", "rank_Lifter = \"rbxassetid://86325986984543\"", "rank_Lifter = \"rbxassetid://80443203142598\"")
+swap("Config/IconArt", "rank_Nameless = \"rbxassetid://109593326877803\"", "rank_Nameless = \"rbxassetid://85904256600834\"")
+swap("Config/IconArt", "rank_Powerhouse = \"rbxassetid://117937955734259\"", "rank_Powerhouse = \"rbxassetid://114779188282489\"")
+swap("Config/IconArt", "rank_Regular = \"rbxassetid://115274023467299\"", "rank_Regular = \"rbxassetid://128295894924900\"")
+swap("Config/IconArt", "rank_Rookie = \"rbxassetid://136951041387633\"", "rank_Rookie = \"rbxassetid://135798945267632\"")
+swap("Config/IconArt", "rank_Tiny = \"rbxassetid://104958006931086\"", "rank_Tiny = \"rbxassetid://127123200431878\"")
+swap("Config/IconArt", "rank_Unkillable = \"rbxassetid://81915192041388\"", "rank_Unkillable = \"rbxassetid://133128819031984\"")
+swap("Config/IconArt", "rank_WorldBreaker = \"rbxassetid://85372352773854\"", "rank_WorldBreaker = \"rbxassetid://92658920114017\"")
+swap("Config/IconArt", "rush = \"rbxassetid://91763100225108\"", "rush = \"rbxassetid://90965425158569\"")
+swap("Config/IconArt", "s_bolt = \"rbxassetid://119922525142631\"", "s_bolt = \"rbxassetid://82816179101191\"")
+swap("Config/IconArt", "s_crew = \"rbxassetid://81071478976030\"", "s_crew = \"rbxassetid://80956815282613\"")
+swap("Config/IconArt", "s_dna = \"rbxassetid://135745829320585\"", "s_dna = \"rbxassetid://123479900983550\"")
+swap("Config/IconArt", "s_exp = \"rbxassetid://89375956586661\"", "s_exp = \"rbxassetid://86167569311447\"")
+swap("Config/IconArt", "s_glow = \"rbxassetid://96907934906453\"", "s_glow = \"rbxassetid://106672523536250\"")
+swap("Config/IconArt", "s_luck = \"rbxassetid://101091906361641\"", "s_luck = \"rbxassetid://115577644879217\"")
+swap("Config/IconArt", "s_pulse = \"rbxassetid://132715883226347\"", "s_pulse = \"rbxassetid://95267409893728\"")
+swap("Config/IconArt", "s_rep = \"rbxassetid://106837439495932\"", "s_rep = \"rbxassetid://117658296837886\"")
+swap("Config/IconArt", "s_time = \"rbxassetid://112606178528656\"", "s_time = \"rbxassetid://125361258672300\"")
+swap("Config/IconArt", "s_top = \"rbxassetid://76261677047229\"", "s_top = \"rbxassetid://75820002105785\"")
+swap("Config/IconArt", "s_weight = \"rbxassetid://106548242308571\"", "s_weight = \"rbxassetid://138693960885886\"")
+swap("Config/IconArt", "shakes = \"rbxassetid://82989321375236\"", "shakes = \"rbxassetid://111731720128367\"")
+swap("Config/IconArt", "shop = \"rbxassetid://106410613101274\"", "shop = \"rbxassetid://88221632795488\"")
+swap("Config/IconArt", "sleigh = \"rbxassetid://91733890995309\"", "sleigh = \"rbxassetid://104459013588187\"")
+swap("Config/IconArt", "stamina = \"rbxassetid://78116928870524\"", "stamina = \"rbxassetid://81641012487619\"")
+swap("Config/IconArt", "starter = \"rbxassetid://136131017819558\"", "starter = \"rbxassetid://92466863641867\"")
+swap("Config/IconArt", "stats = \"rbxassetid://134633095804537\"", "stats = \"rbxassetid://132987945882221\"")
+swap("Config/IconArt", "supps = \"rbxassetid://114127458991200\"", "supps = \"rbxassetid://134494851578812\"")
+swap("Config/IconArt", "tick = \"rbxassetid://115832389864270\"", "tick = \"rbxassetid://82945457491440\"")
+swap("Config/IconArt", "tire = \"rbxassetid://130410812404338\"", "tire = \"rbxassetid://132907862107682\"")
+swap("Config/IconArt", "top = \"rbxassetid://123071483536295\"", "top = \"rbxassetid://133375865485687\"")
+swap("Config/IconArt", "trash = \"rbxassetid://107736857822871\"", "trash = \"rbxassetid://126503296549700\"")
+swap("Config/IconArt", "weight = \"rbxassetid://104995316405419\"", "weight = \"rbxassetid://82430431783948\"")
+swap("Config/IconArt", "whistle = \"rbxassetid://111378772159214\"", "whistle = \"rbxassetid://87515401713319\"")
+swap("Config/IconArt", "whistle2 = \"rbxassetid://133021370518325\"", "whistle2 = \"rbxassetid://104477154832692\"")
+swap("Config/IconArt", "xmas = \"rbxassetid://87078003710408\"", "xmas = \"rbxassetid://82214292540278\"")
+swap("UI/IconMenus/ShopPages", [=[
+			M.Icon(tile, one[1], 9, 4, 88)
+]=], [=[
+			if M.A then M.Icon(tile, one[1], 15, 5, 76) else M.Icon(tile, one[1], 9, 4, 88) end -- (the amount stood on the label of the tub)
+]=])
+swap("UI/IconMenus/ShopPages", [=[
+		M.Icon(face, art[1], w / 2 - 160, 14, 132, { Name = "Picture" })
+]=], [=[
+		M.Icon(face, art[1], w / 2 - 160, 14, 132, { Name = "Picture" })
+		if M.A and art[1] == "dumbbell" then M.Icon(face, "auto", w / 2 - 92, 78, 62, { Name = "Watch" }) end -- (Auto Rep looks the same as on the first page)
+]=])
+swap("UI/IconMenus/ShopPages", [=[
+	M.Icon(face, art[1], 12, 10, 82, { Name = "Picture" })
+]=], [=[
+	M.Icon(face, art[1], 12, 10, 82, { Name = "Picture" })
+	if M.A and art[1] == "dumbbell" then M.Icon(face, "auto", 52, 50, 40, { Name = "Watch" }) end
+]=])
+swap("UI/IconMenus/Dress", [=[
+			local function fresh(d: Instance)
+				if known[d] or not (d:IsA("ImageLabel") or d:IsA("ImageButton")) then return end
+				known[d] = true
+				local function look()
+]=], [=[
+			local function fresh(d: Instance, lines: boolean?)
+				if known[d] or not (d:IsA("ImageLabel") or d:IsA("ImageButton")) then return end
+				known[d] = true
+				local function look()
+					if lines and d.AbsoluteSize.X < 34 then return end -- (Settings: every row keeps its gold line icon; note, speaker and eye have no 3D one, so the rows were a mix)
+]=])
+swap("UI/IconMenus/Dress", [=[
+				for _, d in ipairs(screen:GetDescendants()) do fresh(d) end
+				screen.DescendantAdded:Connect(fresh)
+]=], [=[
+				local lines = screen.Name == "Settings"
+				for _, d in ipairs(screen:GetDescendants()) do fresh(d, lines) end
+				screen.DescendantAdded:Connect(function(d) fresh(d, lines) end)
+]=])
+if #miss > 0 then return "NOTHING WRITTEN: " .. table.concat(miss, " | ") end
+if not WRITE then return "all pieces fit" end
+for s, src in pairs(new) do SES:UpdateSourceAsync(s, function() return src end) end
+return "written"
