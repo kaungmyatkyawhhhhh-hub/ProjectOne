@@ -7,9 +7,10 @@
 	    time). Attributes: Lockup = server time of release, JailCell = the cell's number, Bail = what it costs (nil: no bail),
 	    PrisonRide = server time he took the cable's handle
 	      how = nil      arrested: the BUSTED banner first, bail, free after Seconds
-	      how = "start"  he chose to be a robber (server/Round): straight in, no bail, no time that lets him out before StartSeconds
+	      how = "start"  his very first visit (server/Round): straight in, no bail, out after StartSeconds at the latest, no
+	                     light sends him back, one way shown (attribute JailFirst)
 	  * out: the time is up, bail, or a breakout = you stand outside the walls (or rode the supply truck to the road, or the
-	    cable down): 2 stars, the police hear where. Always your own car, outside the way you took
+	    cable down): with police players on, BreakoutStars and they hear where; else free at once. Always your own car, outside the way you took
 	  * Jail.onOut(player, way) = somebody is out ("drain" | "cable" | "truck" | "gate" | "breakout" | "time" | "bail"):
 	    for others to put their function in
 	  * Jail.call (remote CrimeCall): "bail", and what hands do: "pull" the drain's lid, a "fuse", the "cable"
@@ -124,6 +125,7 @@ function Jail.lock(player: Player, how: string?)
 	}
 	inmates[player] = m
 	player:SetAttribute("Bail", bail)
+	player:SetAttribute("JailFirst", if start then true else nil)
 	player:SetAttribute("JailCell", m.cell)
 	player:SetAttribute("CellOpen", now + 30)
 	player:SetAttribute("Lockup", m.free)
@@ -164,6 +166,15 @@ local function tellPolice(player: Player, way: string, at: Vector3)
 	end
 end
 
+local function policeOn(but: Player): boolean
+	for _, p in Players:GetPlayers() do
+		if p ~= but and p:GetAttribute("Officer") then
+			return true
+		end
+	end
+	return false
+end
+
 -- out on the street in your own car
 local function release(player: Player, how: string, way: string?)
 	local m = inmates[player]
@@ -172,10 +183,13 @@ local function release(player: Player, how: string, way: string?)
 	end
 	m.left = true
 	inmates[player] = nil
-	for _, a in { "Lockup", "Bail", "JailCell", "CellOpen", "PrisonRide" } do
+	for _, a in { "Lockup", "Bail", "JailCell", "CellOpen", "PrisonRide", "JailFirst" } do
 		player:SetAttribute(a, nil)
 	end
-	event:FireClient(player, { kind = "free", how = how, way = way })
+	-- (27 Dec) out = a civilian again. With police players on they look for him first, else he is free at once: alone a hunt
+	-- would only be a clock. Never on a first visit
+	local hunted = how == "breakout" and JD.BreakoutStars > 0 and not m.start and policeOn(player)
+	event:FireClient(player, { kind = "free", how = how, way = way, hunted = hunted })
 	local spot = Jail.freeSpot(if way and JD.CarsBy and JD.CarsBy[way] then JD.CarsBy[way] else JD.Exits)
 	local profile = PlayerData.get(player)
 	local id = profile and (if profile.Owned[profile.Selected] then profile.Selected else next(profile.Owned))
@@ -191,10 +205,10 @@ local function release(player: Player, how: string, way: string?)
 	end
 	if how == "breakout" and player.Parent then
 		ctx.note(player, "breakouts", 1)
-		if JD.BreakoutStars > 0 then -- (27 Dec: 0 = out is out, a civilian again)
+		if hunted then
 			Police.setWanted(player, JD.BreakoutStars, "breakout")
 		end
-		if JD.CarsBy and JD.BreakoutStars > 0 then -- (the big prison: its ways end in different places)
+		if hunted and JD.CarsBy then -- (the big prison: its ways end in different places)
 			tellPolice(player, way or how, spot.Position)
 		end
 	end
@@ -377,7 +391,7 @@ local function step()
 			task.spawn(putIn, player, m)
 		elseif sees(t, p, root.Position, zone) then
 			m.seen += DT
-			if m.seen >= JD.SeenSeconds then
+			if m.seen >= JD.SeenSeconds and not m.start then
 				task.spawn(caught, player, m)
 			end
 		else

@@ -25,6 +25,7 @@ local function fresh()
 		PackKit = { isUp = function() return false end, new = function() end, text = function() end, band = function(_, words, small) table.insert(w.bands, { words, small, R.now }) end, WHITE = Color3.new(1, 1, 1) },
 		Driving = { isDriving = function() return w.driving end, loadHold = false },
 		OnFoot = { active = false }, HandGames = silent, RobCards = { pay = function(_, _, _, step) w.next = step end },
+		JailClient = { getReady = function() end },
 		Activities = { getTarget = function() return w.target end }, ShopItems = { ART = {} },
 		Minimap = { setWaypoint = function(p) w.pin = p end, getWaypoint = function() return w.pin end },
 		MainMenu = { isOpen = function() return w.menu end, open = function(start) w.menu = true mods.UI.modalOpen = true table.insert(w.opens, start and "start" or "game") end, show = function(what) table.insert(w.opens, what) end, close = function() w.menu = false mods.UI.modalOpen = false end },
@@ -119,6 +120,30 @@ W.pin = V(1, 2, 3)
 R.run(120)
 check(W.pin == V(1, 2, 3) or (W.pin and W.pin.X == 1), "his own pin stays")
 check(#W.bands == n, "his own pin: we stay quiet")
+
+-- the very first visit: his cell comes in while he reads the language page
+for _, c in ipairs({ { true, 1, true, 1 }, { true, 3, true, 0 }, { true, 1, false, 0 }, { false, 1, true, 0 } }) do
+	fresh()
+	local n = 0
+	mods.JailClient = { getReady = function() n = n + 1 end }
+	require("Config").FirstCell = c[1]
+	W.menu = c[3]
+	start()
+	me:SetAttribute("Guide", c[2])
+	R.run(1)
+	check(n == c[4], string.format("the cell is made ready: switch %s, step %d, start menu %s: %d times, got %d", tostring(c[1]), c[2], tostring(c[3]), c[4], n))
+	-- ...and after it the goal, like for everybody new
+	me:SetAttribute("Guide", nil)
+	me:SetAttribute("Side", "first")
+	me:SetAttribute("Lockup", 5)
+	W.menu = false
+	R.run(5)
+	me:SetAttribute("Lockup", nil)
+	W.driving = true
+	W.at = CD.Places[1].pos + V(100, 0, 0)
+	R.run(16)
+	check(#W.bands == 1 and W.bands[1][1] == "ROB THE ATM", "first visit, out and in his car: the way to a cash machine")
+end
 
 -- a returning player: the bank only when it is less than half the way
 for _, c in ipairs({ { 300, "bank", "ROB THE BANK" }, { 0, "atm", "ROB THE ATM", CD.Atms[1].pos + V(500, 0, 0) } }) do
@@ -236,6 +261,23 @@ game({ ok = true, go = "car" })
 task.spawn(api.side, "police")
 R.run(20)
 check(not W.black and W.menus == 1 and #W.toasts == 1, "police, but no car comes: a word and the start menu")
+
+game({ ok = true, go = "cell" })
+task.spawn(api.side, "first")
+R.run(1)
+check(not W.menu and W.black and not W.orbit and not W.hud, "first visit: the menu goes, black, the menu's camera stops")
+R.run(2)
+mods.OnFoot.active, W.black = true, false -- (JailClient)
+R.run(0.5)
+check(W.hud and W.menus == 0 and select(2, state()) and #W.sent == 1, "first visit: on his feet, the screen with the walking thumb is up")
+game({ ok = true, go = "cell" })
+task.spawn(api.side, "first")
+R.run(20)
+check(W.menus == 1 and not W.black, "first visit, but no cell comes: the start menu again, never black for good")
+game({ ok = true, go = "drive" }, false)
+task.spawn(api.side, "first")
+R.run(2)
+check(W.menus == 1 and not W.black and W.opens[#W.opens] == "CLAIM", "first visit without a prison: the pick of three")
 
 game({ ok = false, message = "Not while the police want you" })
 W.driving = true

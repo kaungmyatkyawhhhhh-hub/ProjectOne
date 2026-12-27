@@ -481,7 +481,7 @@ local function state()
 			if k:sub(1, 1) ~= "_" and k ~= "Parent" and type(v) ~= "function" and not (type(v) == "table" and (rawget(v, "Connect") or rawget(v, "p"))) then
 				if HAS[x.p.ClassName] and HAS[x.p.ClassName][k] == v then v = nil end
 				if v ~= nil and not (typeof(v) == "Vector3" or typeof(v) == "CFrame") then o[path .. "." .. k] = tostring(type(v) == "table" and v.Name or v)
-				elseif v ~= nil then local q = v.Position or v o[path .. "." .. k] = ("%.3f %.3f %.3f"):format(q.X, q.Y, q.Z) end
+				elseif v ~= nil and not path:find("JailRig") then local q = v.Position or v o[path .. "." .. k] = ("%.3f %.3f %.3f"):format(q.X, q.Y, q.Z) end
 			end
 		end
 		for k, v in pairs(x.p._attr) do o[path .. "@" .. k] = tostring(v) end
@@ -585,8 +585,7 @@ local function jailRows(n, t)
 		put("jail", n, t, "handle", handle.X, handle.Y, handle.Z)
 		local bar = handle * V(0, -2.6, 0)
 		put("jail", n, t, "bar", bar.X, bar.Y, bar.Z)
-		local c = JD.cableAt(t - 21.817)
-		c = F * c
+		local c = F * JD.cableAt(t - shots[12].people[1].start)
 		put("jail", n, t, "cable", c.X, c.Y, c.Z)
 		local disc = workspace.FilmStage:FindFirstChild("LampCircle")
 		local base = workspace.FilmStage:FindFirstChild("Base")

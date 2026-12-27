@@ -22,12 +22,12 @@ local J = {
 	Frame = Old.Frame,
 	Name = "City Prison",
 	Seconds = 90,
-	StartSeconds = 300, -- he chose to be a robber: nobody lets him out before this
+	StartSeconds = 120, -- the first visit: nobody stays longer than this
 	BailFrac = Old.BailFrac,
 	BailMost = Old.BailMost,
-	BreakoutStars = 0, -- (27 Dec, owner: who escapes is a civilian again)
+	BreakoutStars = 1, -- (27 Dec) only when police players are on: they look for him for a minute, then he is a civilian again
 	DoorAfter = 3.5, -- s in the cell until its door slides open
-	StartDoor = 2, -- ...when he chose to be here
+	StartDoor = 2, -- ...on the first visit
 	DoorAgain = 2, -- ...after you were seen
 	SeenSeconds = 0.35, -- in the light this long: back to the cell
 	DoorSlide = 4.3,
@@ -77,7 +77,7 @@ J.CarsBy = {
 ---------------------------------------------------------------------
 -- The blackout and the lid: when somebody did it last
 ---------------------------------------------------------------------
-J.DARK = 13 -- s
+J.DARK = 15 -- s (somebody who only walks needs 13.5 from the fuses to the road)
 local darkAt, lidAt = -1e9, -1e9
 local function look()
 	darkAt = (workspace:GetAttribute("PrisonDark") :: number?) or -1e9
@@ -348,7 +348,8 @@ J.WayNames = { drain = "the drain", cable = "the cable", truck = "the truck", ga
 ---------------------------------------------------------------------
 -- What helps now, from where you stand
 ---------------------------------------------------------------------
-function J.hint(zone: string, t: number, riding: boolean, left: number): string
+-- first: the first visit ever, one way is shown (the cable: the shortest, nothing on it but the roof's lamp)
+function J.hint(zone: string, t: number, riding: boolean, left: number, first: boolean?): string
 	if riding then
 		return "Stay inside until the doors open"
 	elseif zone == "cell" and left > 0 then
@@ -357,6 +358,8 @@ function J.hint(zone: string, t: number, riding: boolean, left: number): string
 		return "Run when a water gate lifts"
 	elseif J.isDark(t) then
 		return string.format("LIGHTS OUT: every gate is open for %d", math.ceil(J.darkLeft(t)))
+	elseif first and (zone == "cell" or zone == "hall" or zone == "gallery") then
+		return "Follow the sign, up to the roof"
 	elseif zone == "cell" then
 		return "4 ways out: pick one and run"
 	elseif zone == "yard" then
@@ -377,7 +380,7 @@ end
 
 -- the signs over the ways: only what leads on from here, three at most. show(id, icon, where, word), where = nil: gone
 J.Signs = { "drain", "cable", "truck", "gate" }
-function J.signs(zone: string, t: number, show: (string, string, Vector3?, string) -> ())
+function J.signs(zone: string, t: number, show: (string, string, Vector3?, string) -> (), first: boolean?)
 	local dark = J.isDark(t)
 	local drain, cable, truck, gate = nil :: Vector3?, nil :: Vector3?, nil :: Vector3?, nil :: Vector3?
 	local truckWord, gateWord = "TRUCK", "FUSES"
@@ -415,6 +418,9 @@ function J.signs(zone: string, t: number, show: (string, string, Vector3?, strin
 		end
 	elseif J.fuseLeft(t) > 0 then
 		gate = nil
+	end
+	if first and cable then
+		drain, truck, gate = nil, nil, nil
 	end
 	show("drain", "down", drain, if zone == "tunnel" then "OUT" else "DRAIN")
 	show("cable", "up", cable, "CABLE")

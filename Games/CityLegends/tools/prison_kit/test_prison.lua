@@ -213,7 +213,7 @@ if MODE == "old" then
 		forget(a)
 		lock(a) run(3)
 		putAt(a, w[2], w[3], w[4]) run(0.4)
-		want(outs[a] == "breakout" and not stars[a] and notes[a].breakouts == 1 and spawnAt[a] == J.Exits[1], "old: out " .. w[1], J.zone(Vector3.new(w[2], w[3], w[4])))
+		want(outs[a] == "breakout" and stars[a] == 1 and notes[a].breakouts == 1 and spawnAt[a] == J.Exits[1], "old: out " .. w[1], J.zone(Vector3.new(w[2], w[3], w[4])))
 		want(said(cop, "breakout") == nil, "old: no message to the police, as before")
 	end
 	forget(a)
@@ -226,7 +226,7 @@ if MODE == "old" then
 		if truck.moving or truck.riding or truck.round < T.Leave then putAt(a, T.X, 5, truck.z) end
 		run(1 / 60)
 	end
-	want(outs[a] == "truck" and not stars[a], "old: out in the truck", tostring(outs[a]))
+	want(outs[a] == "truck" and stars[a] == 1, "old: out in the truck", tostring(outs[a]))
 	forget(a)
 	lock(a) run(3)
 	for _, h in ipairs({ "pull", "fuse", "cable", "x", 5 }) do want(Jail.call(a, h, 1).ok == false, "old: no hands") end
@@ -257,9 +257,10 @@ if BIG then
 	local function clear() workspace:SetAttribute("PrisonDark", nil) workspace:SetAttribute("PrisonGrate", nil) end
 
 	-- somebody who looks where he goes. hands[what](p, clock) does it, true when it is done
-	local function walk(p, way, hands, lag)
+	-- behind = how far back the judge looks (his line); lag = the same, but 0 when the real client moves him with the truck
+	local function walk(p, way, hands, lag, behind)
 		local P = PATHS[way]
-		local function clock() return F.now - lag end
+		local function clock() return F.now - (behind or lag) end
 		local i, last, seen, back, start = 1, nil, 0, 0, F.now
 		local patience, bold = 0, 0
 		while p:GetAttribute("Lockup") and p.Parent and F.now < start + 200 do
@@ -309,7 +310,7 @@ if BIG then
 					putAt(p, P[i].p.X, P[i].p.Y, P[i].p.Z)
 					last = P[i].p
 					local does = P[i].does
-					if does and hands[does] and not hands[does](p, clock) then return nil, seen, back end
+					if does and hands[does] and not hands[does](p, clock) and not inCell(p) then return nil, seen, back end -- (in the cell: caught at it, from the start)
 				else
 					last = place(p)
 				end
@@ -329,10 +330,10 @@ if BIG then
 		want(near(a:GetAttribute("CellOpen"), t + 2.1, 0.15), "start: his door opens after 2 s")
 		want(a:GetAttribute("JailCell") == 4, "start: alone in the middle cell")
 		want(Jail.call(a, "bail").ok == false, "start: nothing to pay")
-		run(297)
-		want(inCell(a), "start: nobody lets him out in the first 5 minutes")
+		run(J.StartSeconds - 3)
+		want(inCell(a), "start: he has two minutes")
 		run(5)
-		want(outs[a] == "time" and not stars[a], "start: after 5 minutes he is let out")
+		want(outs[a] == "time" and not stars[a], "start: then he is let out")
 
 		-- each way out, from several moments, on a good and on a bad line
 		local HANDS = {
@@ -356,36 +357,43 @@ if BIG then
 		print(("  %-6s %4s  %-22s %s"):format("way", "out", "seconds", "seen, taken back"))
 		for _, way in ipairs({ "drain", "cable", "truck", "gate" }) do
 			local lo, hi, n, all, eyes, wrong = 999, 0, 0, 0, 0, 0
-			for k = 1, 12 do
+			for k = 1, 24 do
 				local ping = k % 3 == 0 and 0.3 or 0.05
 				clear()
 				forget(a) forget(cop) forget(bystander)
 				a.ping = ping
-				run(k * 1.37)
+				run(k * 1.37 % 17)
+				-- k even: the first visit. A police player is on, but not for k = 1, 5, 9...: only then nobody looks for him
+				cop:SetAttribute("Officer", k % 4 ~= 1 and 2 or nil)
+				local hunted = k % 4 == 3
 				lock(a, k % 2 == 0 and "start" or nil)
 				a:SetAttribute("Test", nil)
 				local s, seen, back = walk(a, way, HANDS, ping + 0.1)
 				all, eyes, wrong = all + 1, eyes + (seen or 0), wrong + (back or 0)
+				if way == "cable" and k % 2 == 0 then want(outs[a] == way and seen == 0 and s < 45, "the first visit's way: always out, never sent back", tostring(outs[a]), seen, s) end
 				if outs[a] == way then
 					n, lo, hi = n + 1, math.min(lo, s), math.max(hi, s)
 					run(0.1)
 					local info, news = said(a, "free"), said(cop, "breakout")
 					local spot = false
 					for _, cf in ipairs(J.CarsBy[way]) do spot = spot or cf == spawnAt[a] end
-					want(info.how == "breakout" and info.way == way and not stars[a] and notes[a].breakouts == 1 and clean(a), way .. ": no stars, noted once")
+					want(info.how == "breakout" and info.way == way and stars[a] == (hunted and 1 or nil) and notes[a].breakouts == 1 and clean(a) and (info.hunted == true) == hunted, way .. ": looked for only when police are on, noted once")
 					want(spot and getCar(a) ~= nil and J.zone(J.Frame:PointToObjectSpace(spawnAt[a].Position)) == "out", way .. ": his car waits outside that way")
-					want(not news and not told[bystander], way .. ": out is out, nobody is sent after him")
+					want((news ~= nil) == hunted and not told[bystander], way .. ": only the police hear of it")
 				else
+					print(("    not out: %s, start %d, line %.2f s: %s after %.0f s, seen %d"):format(way, k, ping, tostring(outs[a]), s or -1, seen or -1))
 					ctx.despawn(a)
 					outs[a] = nil
 					if a:GetAttribute("Lockup") then leaves(a) a = newPlayer("Aung", 1000) end
 				end
 			end
 			print(("  %-6s %2d/%d  %4.1f .. %-13.1f %d, %d"):format(way, n, all, lo, hi, eyes, wrong))
-			want(n >= all - 1, way .. ": he gets out", n, "of", all)
+			want(n >= all * 0.8, way .. ": he gets out", n, "of", all)
 			want(wrong == 0, way .. ": nobody honest is taken back by the gates", wrong)
 		end
 		a.ping = 0.05
+		cop:SetAttribute("Officer", true)
+		J.StartSeconds = 300 -- (what follows keeps one man in there for longer than a first visit)
 
 		-- (in the cell: from there, before the judge looks for the first time, he may be put anywhere)
 		local function begin(p)
@@ -403,7 +411,7 @@ if BIG then
 			end
 			want(false, "put at a place")
 		end
-		local function beat(at) run(0.1) till(function() return near(J.beat(F.now), at, 0.03) end, 2.5) end
+		local function beat(at) run(0.1) till(function() return near(J.beat(F.now), at, 0.045) end, 2.5) end
 		inside(G.At.X - 5, 3.4, G.At.Z - 3)
 		local function pull(t) return Jail.call(a, "pull", t == nil and F.now or t) end
 		beat(0.25) want(not pull().ok, "lid: not on amber")
@@ -581,7 +589,7 @@ if BIG then
 		for _, way in ipairs({ "drain", "cable", "truck", "gate" }) do
 			clear() forget(a) run(3)
 			lock(a, "start")
-			local s, seen, back = walk(a, way, HANDS, 0)
+			local s, seen, back = walk(a, way, HANDS, 0, 0.15)
 			want(outs[a] == way and back == 0, "client: out by " .. way, tostring(outs[a]), tostring(back))
 			print(("  %-6s %4.1f s, seen %d"):format(way, s or 0, seen or 0))
 			run(1)

@@ -150,7 +150,7 @@ C.Guns, C.Punch = { On = true }, true
 
 -- the server
 local asked = {}
-local gun = R.remote("GunCall", function(what, a)
+R.remote("GunCall", function(what, a)
 	asked[#asked + 1] = what .. (a and ":" .. tostring(a) or "")
 	if what == "out" then me:SetAttribute("Gun", a) elseif what == "away" then me:SetAttribute("Gun", nil) end
 	return true
@@ -356,7 +356,7 @@ shots = 0
 got, stops = drag("FireButton", -40, 25)
 ok("the thumb holds FIRE and aims", shots >= 1 and got.X <= -39 and got.Y >= 24 and stops, shots .. " shots, " .. got.X .. ", " .. got.Y)
 R.run(1) local n = shots R.run(1) ok("...let go: no more shots", shots == n)
-gun:SetAttribute("Reload", true) R.run(0.5)
+workspace:SetAttribute("GunReload", true) R.run(0.5)
 ok("RELOAD with a gun out", shown("ReloadButton"))
 local left = tonumber(find("Bullets").Text)
 asked = {} sounds = {}

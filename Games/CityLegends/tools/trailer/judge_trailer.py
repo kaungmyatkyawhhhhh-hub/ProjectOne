@@ -1,10 +1,11 @@
 """judge_trailer.py: measures the film that test_trailer.lua played, and draws top_view.png and poses.png. Called by test_trailer.py."""
-import math, os, re
+import json, math, os, re
 from collections import defaultdict
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import make_trailer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLOSE = {1, 2, 13}  # the storyboard wants the camera at the bumper, in the car, at the lamp
@@ -143,7 +144,9 @@ def measure(rows, D):
     check(fast[0] < 1500, f"fastest joint: {fast[0]:.0f} degrees/s ({fast[1]})")
     # feet
     sole = by(rows["sole"], (0, 2))
-    check(min(r[3] for r in rows["sole"] if not (r[0] == 7 and r[1] > 14)) > -0.02, f"no foot under the ground (lowest {min(r[3] for r in rows['sole'] if not (r[0] == 7 and r[1] > 14)):.3f}, not counted in the seat), standing people's feet at most {max(r[3] for n in (3, 11) for x in ('Left', 'Right') for r in sole[n, x]):.3f} over it")
+    low = min(r[3] for r in rows["sole"] if not (r[0] == 7 and r[1] > 14 or r[0] == 12))
+    still = {(n, x): [r for r in sole[n, x] if n == 11 or r[1] < 4.55] for n in (3, 11) for x in ("Left", "Right")}  # (shot 3: until he runs)
+    check(low > -0.02, f"no foot under the ground (lowest {low:.3f}, not counted in the seat and on the cable), standing people's feet at most {max(r[3] for v in still.values() for r in v):.3f} over it")
     slips, stands = [], []
     for side in ("Left", "Right"):
         run = [r for r in sole[7, side] if r[1] < 13.596]
@@ -169,7 +172,7 @@ def measure(rows, D):
     check(abs(4 * np.mean(steps) - long) < 1, f"4 steps x {np.mean(steps):.2f} = {4 * np.mean(steps):.1f} studs, his way is {long:.1f}")
     for n in (3, 11):
         for side in ("Left", "Right"):
-            r = sole[n, side]
+            r = still[n, side]
             if max(x[3] for x in r) < 0.05:
                 go = math.dist((r[0][4], r[0][5]), (r[-1][4], r[-1][5]))
                 check(go < 0.6, f"shot {n}: the {side.lower()} foot moves {go:.2f} studs on the ground")
@@ -187,12 +190,125 @@ def measure(rows, D):
         check(False, "HolyPlaces.lua is not read, look at its format")
 
 
-def top_view(rows, D):
+def solids():
+    """every solid box of the prison in its own plan: (name, low corner, high corner, see-through)"""
+    out = []
+    for part in ("cells", "walls", "rooms", "yard"):
+        for b in json.load(open(os.path.join(HERE, "..", "prison_kit", f"plan_{part}.json"), encoding="utf-8"))["solid"]:
+            if not b.get("clear"):  # (clear = only there so that nobody climbs over the wall; the game lets the rider through too)
+                out.append((b["n"], np.array(b["lo"], float), np.array(b["hi"], float), bool(b.get("glass"))))
+    return out
+
+
+def gap(p, lo, hi):
+    """how far a point is from a box, below 0 = in it"""
+    d = np.maximum(lo - p, p - hi)
+    return float(np.linalg.norm(np.maximum(d, 0))) if d.max() > 0 else float(d.max())
+
+
+def crosses(a, b, lo, hi):
+    """does the line from a to b go through the box"""
+    t0, t1 = 0.0, 1.0
+    for i in range(3):
+        w = b[i] - a[i]
+        if abs(w) < 1e-9:
+            if a[i] < lo[i] or a[i] > hi[i]:
+                return False
+            continue
+        s, e = sorted(((lo[i] - a[i]) / w, (hi[i] - a[i]) / w))
+        t0, t1 = max(t0, s), min(t1, e)
+    return t0 < t1
+
+
+def prison(rows, D):
+    """shots 3 and 12 in the prison's own plan. Gives what top_view draws"""
+    at = np.array(make_trailer.prison()((0, 0, 0)))
+    axes = np.array([make_trailer.prison()(e, True) for e in np.eye(3)])
+    plan = lambda p, way=False: axes @ (np.array(p, float) - (0 if way else at))
+    boxes, out = solids(), {}
+    text = open(os.path.join(make_trailer.ROOT, "src", "shared", "PrisonData.lua"), encoding="utf-8").read()
+    num = lambda s: [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", s)]
+    C = re.search(r"J\.Cable = \{(.*?)\n\}", text, re.S)[1]
+    frm, to = (np.array(num(re.search(k + r" = v\((.*?)\)", C)[1])) for k in ("From", "To"))
+    lift, secs = (num(re.search(k + r" = ([\d.]+)", C)[1])[0] for k in ("Lift", "Seconds"))
+    slide = num(re.search(r"DoorSlide = ([\d.]+)", text)[1])[0]
+    jail = by(rows["jail"], (0, 2))
+    body = by(rows["body"], (0, 1))
+    for n in (3, 12):
+        cam = [(r[1], plan(r[2:5]), plan(r[5:8], True), r[8]) for r in rows["cam"] if r[0] == n]
+        door = {r[1]: plan(r[3:6])[0] for r in jail.get((3, "door"), [])} if n == 3 else {}
+        # the camera, also between two pictures, stays clear of every wall
+        near = min((gap(a[1] + (b[1] - a[1]) * k, lo, hi), a[0], name) for a, b in zip(cam, cam[1:]) for k in (0, .25, .5, .75) for name, lo, hi, _ in boxes)
+        check(near[0] > 0.6, f"shot {n}: the camera is never nearer than {near[0]:.1f} studs to a wall or a thing ({near[2]} at {near[1]:.2f})")
+        # the man: every piece of his body against every box, and against the door that slides
+        men = {t: {r[3]: plan(r[4:7]) for r in b} for (m, t), b in body.items() if m == n}
+        thick = {"LowerTorso": .5, "UpperTorso": .5, "Head": .55, "LeftHand": .15, "RightHand": .15, "LeftFoot": .15, "RightFoot": .15}
+        worst, slot = (9, 0, "", ""), (9, 0, "")
+        times = sorted(men)
+        for t, u in zip(times, times[1:]):
+            for part, p in men[t].items():
+                r = thick.get(part, .45)
+                for k in (0, .5):
+                    q = p + (men[u][part] - p) * k
+                    worst = min([worst] + [(gap(q, lo, hi) - r, t, part, name) for name, lo, hi, _ in boxes if name not in ("Floor", "PrisonGround")])
+                    if door:
+                        x = door[t] + (door[u] - door[t]) * k
+                        slot = min(slot, (gap(q, np.array((x - 2.65, .4, 141.27)), np.array((x + 2.65, 9.4, 141.57))) - min(r, .3), t, part))
+        check(worst[0] > -0.05, f"shot {n}: he never touches a wall or a thing (nearest {worst[0]:.2f} studs: {worst[2]} and {worst[3]} at {worst[1]:.2f})")
+        # what the picture shows: his head and chest inside it, over the lowest 15 %, and nothing in front of him
+        low, side, hidden = (9, 0), (0, 0), {}
+        for t, eye, look, fov in cam:
+            if t not in men:
+                continue
+            z = look / np.linalg.norm(look)
+            x = np.cross(z, (0, 1, 0))
+            x /= np.linalg.norm(x)
+            y, h = np.cross(x, z), math.tan(math.radians(fov / 2))
+            for part in ("Head", "UpperTorso"):
+                w = men[t][part] - eye
+                low = min(low, ((w @ y) / (w @ z) / h / 2 + .5 if w @ z > 0 else -9, t))
+                side = max(side, (abs(w @ x) / (w @ z) / h / (16 / 9) if w @ z > 0 else 9, t))
+            for name, lo, hi, glass in boxes:
+                if not glass and crosses(eye, men[t]["Head"], lo, hi):
+                    hidden.setdefault(name, t)
+        check(low[0] > .15 and side[0] < .85, f"shot {n}: his head and chest are in the picture, never lower than {low[0] * 100:.0f} % of its height ({low[1]:.2f}), at most {side[0] * 100:.0f} % of the way to its side ({side[1]:.2f})")
+        check(not hidden, f"shot {n}: nothing stands between the camera and his face " + ", ".join(f"{k} at {v:.2f}" for k, v in hidden.items()))
+        if n == 3:
+            check(slot[0] > -0.1, f"shot 3: the sliding door never goes through him (nearest, with his fingers round the bars, {slot[0]:.2f} studs: {slot[2]} at {slot[1]:.2f})")
+            shut = [t for t in sorted(door) if abs(door[t] + 358.5) < .01]
+            full = [t for t in sorted(door) if abs(door[t] + 358.5 + slide) < .01]
+            check(shut[0] < 3.77 and 4.19 < shut[-1] < 4.24 and 4.74 < full[0] < 4.8 and full[-1] > 5.6, f"shot 3: his door stands shut until {shut[-1]:.3f} (the beat is 4.219), is open at {full[0]:.3f} and stays open")
+            grip = max(abs(men[t][s + "Hand"][2] - 141.32) for t in times if t < 4.2 for s in ("Left", "Right"))
+            check(grip < .4, f"shot 3: his hands are at the bars until the beat (at most {grip:.2f} studs from them)")
+            speed = [np.linalg.norm((men[b]["LowerTorso"] - men[a]["LowerTorso"])[[0, 2]]) / (b - a) for a, b in zip(times, times[1:])]
+            check(max(speed) < 27, f"shot 3: he runs at most {max(speed):.0f} studs/s (the game's sprint is 25.6)")
+        else:
+            start = D["shots"][11]["people"][0]["start"]
+
+            def cable(t):
+                k = min(max((t - start - lift) / (secs - lift), 0), 1)
+                return frm + (to - frm) * k * k * (3 - 2 * k)
+            off = max(np.linalg.norm(plan(r[3:6]) - cable(r[1])) for r in jail[12, "handle"][1:])  # (every figure is one picture late in the first picture of a shot)
+            check(off < .02, f"shot 12: the handle is where the game has it (PrisonData.cableAt, at most {off:.3f} studs off)")
+            bar = {r[1]: plan(r[3:6]) for r in jail[12, "bar"]}
+            hands = max(np.linalg.norm((men[t][s + "Hand"] - bar[t])[:2]) for t in times for s in ("Left", "Right"))
+            wide = [abs(men[t][s + "Hand"][2] - 156) for t in times for s in ("Left", "Right")]
+            check(hands < .3 and min(wide) > .4 and max(wide) < 1.5, f"shot 12: both hands are on the bar ({hands:.2f} studs off it, {min(wide):.2f} to {max(wide):.2f} from its middle, the red grips go from 0.42 to 1.47)")
+            over = next(t for t in times if men[t]["LowerTorso"][0] < -429.2)
+            pool = {r[1]: plan(r[3:6]) for r in jail[12, "pool"]}
+            seen = min(np.linalg.norm((pool[t] - men[t]["LowerTorso"])[[0, 2]]) for t in times)
+            left = min((np.linalg.norm((pool[t] - frm)[[0, 2]]), t) for t in times)
+            check(abs(over - 23.438) < .1 and seen > 12, f"shot 12: he is over the wall at {over:.2f} (the beat is 23.438); the lamp's circle (12) never gets nearer than {seen:.0f} studs to him, it is {left[0]:.0f} from the cable's start at {left[1]:.2f}")
+        out[n] = (cam, men, door)
+    return out, boxes
+
+
+def top_view(rows, D, jail):
     shots = {s["n"]: s for s in D["shots"]}
     cam, car, prop, root = by(rows["cam"], 0), by(rows["car"], (0, 2)), by(rows["prop"], (0, 2)), by(rows["root"], 0)
     fig, axes = plt.subplots(2, 4, figsize=(22, 13), dpi=80)
     fig.suptitle("Myanmar City trailer from above: the camera (blue, arrows = where it looks) and the cars, with the video's seconds", fontsize=16, color=INK)
-    for ax, n in zip(axes.flat, (1, 5, 7, 8, 9, 12, 13)):
+    for ax, n in zip(axes.flat, (1, 5, 7, 8, 9, 13)):
         c = np.array([r[:9] for r in cam[n]])
         f = shots[n]["from"]
         wide = n not in (5, 7)
@@ -244,7 +360,34 @@ def top_view(rows, D):
         for s in ax.spines.values():
             s.set_visible(False)
         ax.legend(fontsize=9, frameon=False, loc="best", labelcolor=INK)
-    axes.flat[7].axis("off")
+    # the two shots in the prison, in its own plan: the front is down, +X is left
+    for ax, n, (x0, x1, z0, z1), high in ((axes.flat[6], 3, (-376, -326, 125, 173), (1, 9)), (axes.flat[7], 12, (-504, -388, 104, 194), (-1, 60))):
+        cam, men, door = jail[0][n]
+        for name, lo, hi, glass in jail[1]:
+            if hi[1] > high[0] and lo[1] < high[1] and hi[0] > x0 and lo[0] < x1 and hi[2] > z0 and lo[2] < z1 and name not in ("Floor", "PrisonGround"):
+                ax.add_patch(plt.Rectangle((lo[0], lo[2]), hi[0] - lo[0], hi[2] - lo[2], fc=GRID if glass or n == 12 else SOFT, ec=SOFT, lw=0.6))
+        times = sorted(men)
+        for who, colour, way in (("camera", COL["cam"], [(c[0], c[1]) for c in cam]), ("the man", COL["man"], [(t, men[t]["LowerTorso"]) for t in times])):
+            ax.plot([p[0] for _, p in way], [p[2] for _, p in way], color=colour, lw=2, label=who)
+            for i in np.linspace(0, len(way) - 1, 6).astype(int):
+                t, p = way[i]
+                ax.plot(p[0], p[2], "o", ms=6, color=colour, mec="white")
+                ax.annotate(f"{t:.2f}", (p[0], p[2]), xytext=(0, -12 if who == "camera" else 8), textcoords="offset points", ha="center", fontsize=8, color=colour)
+        for i in np.linspace(0, len(cam) - 1, 6).astype(int):
+            _, p, w, _ = cam[i]
+            ax.annotate("", (p[0] + w[0] * (x1 - x0) * .1, p[2] + w[2] * (x1 - x0) * .1), (p[0], p[2]), arrowprops=dict(arrowstyle="->", color=COL["cam"], lw=1.4))
+        if n == 3:
+            for x, a in ((door[min(door)], .9), (door[max(door)], .4)):
+                ax.plot([x - 2.65, x + 2.65], [141.42] * 2, color=COL["hero"], lw=4, alpha=a, label="his door (dark = shut)" if a > .5 else None)
+        else:
+            ax.add_patch(plt.Rectangle((-476 - 3.15, 176 - 7.25), 6.3, 14.5, fc=COL["hero"], label="his car"))
+        ax.set_xlim(x1, x0), ax.set_ylim(z0, z1)
+        ax.set_aspect("equal")
+        ax.set_title(f"shot {n}: {D['shots'][n - 1]['from']:g} to {D['shots'][n - 1]['to']:g} s, in the prison's own plan", fontsize=12, color=INK, loc="left")
+        ax.tick_params(labelsize=8, colors=SOFT, length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.legend(fontsize=9, frameon=False, loc="best", labelcolor=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(os.path.join(HERE, "top_view.png"), facecolor="white")
     plt.close(fig)
@@ -259,10 +402,10 @@ BONES = [("LowerTorso", "UpperTorso", INK), ("UpperTorso", "Head", INK),
 
 def poses(rows, D):
     side = {"l": COL["cam"], "r": COL["hero"]}
-    fig, axes = plt.subplots(5, 8, figsize=(20, 14), dpi=80)
-    fig.suptitle("The 5 animations as they come out of the player (blue = left, yellow = right, grey line = ground; the slide is seen from behind the car, cross = the driver's eyes)", fontsize=14, color=INK)
+    fig, axes = plt.subplots(6, 8, figsize=(20, 16.5), dpi=80)
+    fig.suptitle("The animations as they come out of the player (blue = left, yellow = right, grey line = ground; the slide is seen from behind the car, cross = the driver's eyes)", fontsize=14, color=INK)
     body, root, sole, arm = by(rows["body"], (0, 1)), by(rows["root"], (0, 1)), by(rows["sole"], (0, 1)), by(rows["arm"], 1)
-    plans = [("wave_down_taxi", 3, 3.75, 5.62, "side"), ("run_bag_look_back", 7, 12.66, 13.58, "side"), ("slide_into_seat", 7, 13.6, 14.28, "back"), ("lean_crossed_arms", 11, 20.63, 22.49, "side"), ("hand_on_wheel", 2, 1.88, 3.74, "wheel")]
+    plans = [("grip_the_bars, run_out", 3, 3.75, 5.62, "side"), ("run_bag_look_back", 7, 12.66, 13.58, "side"), ("slide_into_seat", 7, 13.6, 14.28, "back"), ("lean_crossed_arms", 11, 20.63, 22.49, "side"), ("on the cable", 12, 22.5, 25.3, "side"), ("hand_on_wheel", 2, 1.88, 3.74, "wheel")]
     for line, (name, n, t0, t1, view) in zip(axes, plans):
         times = sorted(k[1] for k in (body if view != "wheel" else {(2, t): 0 for t in arm}) if k[0] == n and t0 <= k[1] <= t1)
         for ax, i in zip(line, np.linspace(0, len(times) - 1, 8).astype(int)):
@@ -316,6 +459,6 @@ def poses(rows, D):
 
 def main(rows, D, here):
     measure(rows, D)
-    top_view(rows, D)
+    top_view(rows, D, prison(rows, D))
     poses(rows, D)
     return bad

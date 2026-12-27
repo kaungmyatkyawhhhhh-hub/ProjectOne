@@ -602,7 +602,7 @@ local function placeFire()
 end
 
 -- RELOAD (a phone on foot, with a gun out): a full magazine before it is empty. The server counts the bullets too: it is asked first, and
--- the button is there only when it knows the question (attribute Reload on the remote, server/Guns)
+-- the button is there only when it knows the question (workspace attribute GunReload, set by server/Guns)
 local loading = false
 local function reload()
 	local id = gunOut()
@@ -780,7 +780,7 @@ local function refresh()
 		fireWord.Text = if gun and gun.cuffs then "CUFF" elseif gun and gun.stun then "ZAP" else "FIRE"
 	end
 	if loadButton then
-		loadButton.Visible = fireHolder.Visible and not inCar and gun ~= nil and not gun.cuffs and not gun.stun and call:GetAttribute("Reload") == true
+		loadButton.Visible = fireHolder.Visible and not inCar and gun ~= nil and not gun.cuffs and not gun.stun and workspace:GetAttribute("GunReload") == true
 	end
 	if inCar and not target then
 		firing = false

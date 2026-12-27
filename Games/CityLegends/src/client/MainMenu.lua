@@ -20,6 +20,7 @@ local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -1354,8 +1355,13 @@ end
 local function sides(): boolean
 	return Config.SideStart == true and Config.activeMap() == "Yangon"
 end
+local triedCell = false
 local function firstPage()
-	if sides() then
+	-- (the very first visit: no choice yet, straight into a cell. Studio's one-button check starts on the road)
+	if sides() and Config.FirstCell and not triedCell and not (RunService:IsStudio() and workspace:GetAttribute("FirstCellOff")) then
+		triedCell = true
+		task.defer(M.side, "first")
+	elseif sides() then
 		SidePage.open(M, "new")
 	else
 		openClaim()

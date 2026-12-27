@@ -31,10 +31,10 @@ local function scenes(R)
 	local function has(name) return gui():FindFirstChild(name, true) end
 	local function push(name) local b = has(name) check(b, "a button " .. name) if b then b.Activated:Fire() R.run(0.8) end end
 	local function key(k) R.services.UserInputService.InputBegan:Fire({ KeyCode = k, UserInputType = Enum.UserInputType.Keyboard }, false) R.run(0.4) end
-	local function begin(claimed, lang, on)
+	local function begin(claimed, lang, on, first)
 		Main.close()
 		R.run(0.5)
-		Config.SideStart = on
+		Config.SideStart, Config.FirstCell = on, first == true
 		save, settings.Lang, did, heard = { Owned = { nisun_gtr = true }, Selected = "nisun_gtr", Claimed = claimed, Cash = 5000 }, lang, {}, {}
 		Main.open(true)
 		R.run(1)
@@ -96,6 +96,16 @@ local function scenes(R)
 	push("DRIVE")
 	check(not Main.isOpen() and #did == 2, "in the game: DRIVE closes the menu")
 	R.driving = false
+
+	-- the very first visit: no choice, straight to the cell; when the server has none, the page comes the next time
+	begin(false, nil, true, true)
+	check(has("en") and not sides() and #did == 0, "first visit: the language first")
+	push("en")
+	check(#did == 1 and did[1] == "side first" and not sides() and not has("nisun_350z"), "first visit: then straight to the cell: " .. table.concat(did, ", "))
+	begin(false, "en", true, true)
+	check(sides() and #did == 0, "first visit, no cell came: the sides")
+	begin(true, "en", true, true)
+	check(has("DRIVE") and #did == 0, "returning: no first cell")
 
 	begin(false, nil, false)
 	push("en")

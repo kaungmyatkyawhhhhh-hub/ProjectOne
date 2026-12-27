@@ -22,6 +22,7 @@ local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local RobClient = require(script.Parent:WaitForChild("RobClient"))
 local SidePage = require(script.Parent:WaitForChild("SidePage"))
+local JailClient = require(script.Parent:WaitForChild("JailClient"))
 
 local RoundClient = {}
 local player = Players.LocalPlayer
@@ -125,6 +126,9 @@ function RoundClient.init()
 	local function guide()
 		if player:GetAttribute("Guide") then
 			newHere = true
+			if Config.FirstCell and player:GetAttribute("Guide") == 1 and MainMenu.isOpen() then
+				JailClient.getReady()
+			end
 		elseif newHere then
 			again(CARD) -- (the first pay's card goes first)
 		end

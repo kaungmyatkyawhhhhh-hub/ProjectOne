@@ -134,6 +134,7 @@ Config.Robberies = {
 }
 Config.BigPrison = true -- (27 Dec) the big prison behind the police station (shared/PrisonData, needs the map part Prison and ReplicatedStorage.PrisonKit); false = the four cells in the station (JailData)
 Config.SideStart = true -- (27 Dec) a visit starts with a side: CIVILIAN or POLICE (server/Round.lua); false = the start from before
+Config.FirstCell = true -- (27 Dec) the very first visit starts in a prison cell with one easy way out, before any choice (server/Round.lua)
 Config.PlayerDots = { On = true } -- (27 Dec) the other players on the round map and the big map (server/PlayerDots, client/PlayerDots); false = only the police while you are wanted
 
 -- where players start (owner, 2026-10-23: "make block_3_2 near streetscape the players spawn"): a

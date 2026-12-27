@@ -37,7 +37,7 @@ def prison():
     text = open(ROOT + "/src/shared/JailData.lua", encoding="utf-8").read()
     n = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.search(r"Frame = CFrame\.fromMatrix\(v\((.*)\)\),", text)[1].replace("Vector3.yAxis", "0, 1, 0"))]
     at, axes = n[:3], (n[3:6], n[6:9], n[9:12])
-    return lambda p, way=False: [round((0 if way else at[i]) + sum(p[k] * axes[k][i] for k in range(3)), 4) for i in range(3)]
+    return lambda p, way=False: [(0 if way else at[i]) + sum(p[k] * axes[k][i] for k in range(3)) for i in range(3)]
 
 
 def car_def(c):

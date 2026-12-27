@@ -3,12 +3,16 @@
 	visit is a side, and there is always a next thing to do. Second by second: vault "City Legends/2026-12-27 Start of the
 	round - flow.md". Off switch: Config.SideStart (false = the start from before). What you see: client/SidePage (the
 	choice), client/RoundClient (the car pick outside, the next goal).
-	  * RoundCall(side) -> { ok, message?, go = "car" | "drive" }: "police" = the City Police job from its base (Jobs.start),
+	  * the very first visit has no choice: RoundCall("first") = a cell, one easy way out (Jail.lock(player, "start")), and his
+	    first car waits outside. Three judges who didn't know whose idea was whose all put this first: a start in a car had
+	    bored the owner's friends, and alone almost nobody would ever see the prison. Off switch: Config.FirstCell
+	  * RoundCall(side) -> { ok, message?, go = "cell" | "car" | "drive" }: "police" = the City Police job from its base (Jobs.start),
 	    "drive" = CIVILIAN, the old start. From the start screen or in the game
 	  * nobody picks "criminal" (owner, 27 Dec: "they can be civilian or police. criminal is later when civilians or police do
 	    something bad"). What somebody is NOW is his team (the player list, the map's dots): a robbery or a stolen car = a
 	    criminal (a police player loses the job: Police.mayRob), caught = a prisoner (by the police, or by a robbed building's
-	    shutter: Rob), out of the prison, whichever way = a civilian again (PrisonData.BreakoutStars = 0)
+	    shutter: Rob), out of the prison = a civilian again: at once, or when police players are on, after a minute of being
+	    looked for (Jail, PrisonData.BreakoutStars)
 	  * Jail calls Jail.onOut(player, way) when somebody is out; without that call a gone "Lockup" says the same
 	  * a new player picks his first car when he needs one, not before the cell: until then spawnFor asks ctx.holdCar and
 	    brings none (attribute PickCar: the client shows the pick; ClaimStarter takes it off)
@@ -31,7 +35,7 @@ local Rob = require(script.Parent:WaitForChild("Rob")) :: any
 local Round = {}
 
 local CAR_AFTER = 8 -- s outside without a car: your own one comes
-local WORD = { police = "Police", drive = "Civilian" }
+local WORD = { first = "First cell", police = "Police", drive = "Civilian" }
 local PAID = { heists = true, jobs = true, jobtasks = true } -- (Goals.note) the first pay: no longer new
 
 -- step = the last step of the funnel "Round" (server/Track.lua)
@@ -51,7 +55,7 @@ end
 
 local function step(player: Player, n: number)
 	local st = states[player]
-	if st and st.side and n > st.step then
+	if st and st.side == "first" and n > st.step then
 		st.step = n
 		Track.step(player, "Round", "", n)
 	end
@@ -89,6 +93,23 @@ end
 
 local pick: { [string]: (Player, boolean) -> { [string]: any } } = {}
 
+pick.first = function(player)
+	Guide.hold(player, true)
+	task.spawn(Jail.lock, player, "start")
+	local t0 = os.clock()
+	while not player:GetAttribute("Lockup") and player.Parent and os.clock() - t0 < 1 do
+		task.wait(0.05)
+	end
+	if player:GetAttribute("Lockup") then
+		return { ok = true, go = "cell" }
+	end
+	-- (no prison in this place: the old start)
+	warn("[CityLegends] Round: no cell for " .. player.Name)
+	stateOf(player).side = "drive"
+	Guide.hold(player, false)
+	return { ok = true, go = "drive" }
+end
+
 pick.police = function(player)
 	Guide.hold(player, true)
 	local r = Jobs.start(player, "police")
@@ -114,6 +135,9 @@ local function choose(player: Player, side: any): { [string]: any }
 		return { ok = false, message = "Try again" }
 	end
 	st.lastCall = os.clock()
+	if side == "first" and (st.side or profile.Claimed ~= false) then
+		return { ok = false, message = "Try again" }
+	end
 	local why = refusal(player)
 	if why then
 		return { ok = false, message = why }
@@ -146,6 +170,7 @@ local function out(player: Player)
 		return -- (told twice)
 	end
 	st.inside = false
+	step(player, 3)
 	task.delay(CAR_AFTER, function()
 		if player.Parent and not (player:GetAttribute("Lockup") or player:GetAttribute("PickCar") or ctx.getCar(player)) then
 			ownCar(player)
@@ -187,7 +212,7 @@ function Round.init(c: any)
 		out(player)
 	end
 	Rob.onOpen = function(player: Player)
-		step(player, 3)
+		step(player, 5)
 	end
 	local note = ctx.note
 	ctx.note = function(player: Player, what: string, n: number, ...)
@@ -196,7 +221,7 @@ function Round.init(c: any)
 			player:SetAttribute("RoundNew", nil)
 		end
 		if what == "heists" then
-			step(player, 5)
+			step(player, 6)
 		end
 	end
 
@@ -228,14 +253,14 @@ function Round.init(c: any)
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
 	end)
-	-- the steps nobody tells us: in a car, something in the bag
+	-- the steps nobody tells us: on his feet in the cell, in his car
 	task.spawn(function()
 		while true do
 			task.wait(1)
 			for player, st in states do
-				if st.step == 1 and not player.Character and ctx.getCar(player) then
+				if st.inside and player.Character then
 					step(player, 2)
-				elseif st.step < 4 and player:GetAttribute("Loot") then
+				elseif st.step == 3 and not player.Character and ctx.getCar(player) then
 					step(player, 4)
 				end
 			end

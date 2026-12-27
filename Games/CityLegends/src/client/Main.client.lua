@@ -1338,6 +1338,20 @@ local menuApi = {
 			if not (car and car:GetAttribute("JobCar")) then -- (it can be here before the answer: tryAttach has it then)
 				requestDrive("", nil, true)
 			end
+		elseif r.go == "cell" then
+			-- (client/JailClient puts you on your feet in there and takes the black away)
+			arrivedYet = true
+			stopOrbit()
+			local deadline = os.clock() + 15
+			while not OnFoot.active and os.clock() < deadline do
+				task.wait(0.1)
+			end
+			if OnFoot.active then
+				UI.showHud(true)
+			elseif not Driving.isDriving() then
+				UI.fade(false, 0.3)
+				showMenu()
+			end
 		elseif not start then
 			UI.fade(false, 0.3)
 		elseif data.Claimed ~= false then

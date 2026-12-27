@@ -550,6 +550,19 @@ calls.out = function(player, id)
 	return res
 end
 
+-- (27 Dec) the phone's RELOAD button
+calls.reload = function(player, id)
+	local s = stateOf(player)
+	local gun = G.Guns[s.id]
+	local t = os.clock()
+	if id ~= s.id or not s.tool or gun.cuffs or gun.stun or t < (s.ready[id] or 0) or (s.ammo[id] or gun.mag) >= gun.mag then
+		return false
+	end
+	s.ammo[id] = gun.mag
+	s.ready[id] = t + gun.reload - G.Early
+	return true
+end
+
 calls.away = function(player)
 	away(player)
 	return true
@@ -631,6 +644,7 @@ function Guns.init(c: any, police: any)
 	end
 	push = ctx.remote("RemoteEvent", "GunPush")
 	fx = ctx.remote("UnreliableRemoteEvent", "GunFx")
+	workspace:SetAttribute("GunReload", true) -- (the phone may show RELOAD: calls.reload)
 	local shot: RemoteEvent = ctx.remote("RemoteEvent", "GunShot")
 	shot.OnServerEvent:Connect(shoot)
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "GunCall")

@@ -58,8 +58,8 @@ local function server(o)
 	-- the real Jail.lua: the building in a few lines. S.at = where everybody stands, S.way = the way out he is at the end of
 	local flat = { PointToObjectSpace = function(_, v) return v end, PointToWorldSpace = function(_, v) return v end }
 	S.at = "cell"
-	mods.PrisonData = { On = true, Cells = { 1, 2 }, standAt = function() return Vector3.new(0, 3, 0) end, Exits = { Vector3.new(0, 0, 900) }, CarsBy = {}, Frame = flat, Seconds = 90, StartSeconds = 300, StartDoor = 2, DoorAfter = 6, DoorAgain = 3,
-		BailFrac = 0.1, BailMost = 5000, BreakoutStars = 0, SeenSeconds = 0.5, Model = "Prison", Truck = { Out = 10, Back = 20 }, Cable = { Seconds = 4, Reach = 9, Stand = Vector3.new(0, 3, 0) }, Grate = {},
+	mods.PrisonData = { On = true, Cells = { 1, 2 }, standAt = function() return Vector3.new(0, 3, 0) end, Exits = { Vector3.new(0, 0, 900) }, CarsBy = {}, Frame = flat, Seconds = 90, StartSeconds = 120, StartDoor = 2, DoorAfter = 6, DoorAgain = 3,
+		BailFrac = 0.1, BailMost = 5000, BreakoutStars = 1, SeenSeconds = 0.5, Model = "Prison", Truck = { Out = 10, Back = 20 }, Cable = { Seconds = 4, Reach = 9, Stand = Vector3.new(0, 3, 0) }, Grate = {},
 		zone = function() return S.at end, wayOut = function() return S.way end, blocked = function() return false end, lit = function() return nil end,
 		truck = function() return { riding = false, round = S.at == "truck" and 15 or 0, z = 0 } end, inTruck = function() return S.at == "truck" end }
 	local names = { [900] = "the street" }
@@ -236,10 +236,76 @@ for _, kind in ipairs({ "real", "new", "old" }) do
 		check(id == "toyoka_ae86" and at == (kind == "real" and (way == "time" or way == "bail") and "the street" or "outside: " .. way), who .. ": his car waits outside that way out, got " .. tostring(at))
 		S.ctx.note(p, "heists", 1)
 		local steps, tries = S.steps(p)
-		check(steps == "1 2 3 4 5" and tries == 1, who .. ": the funnel counts 1 to 5, got " .. steps)
+		check(steps == "1" and tries == 1, who .. ": the funnel only counts his choice, got " .. steps)
 		rest(p, S)
 		check(select(2, S.steps(p)) == 1, who .. ": an arrest is not a new start")
 	end
+end
+
+---------------------------------------------------------------------
+-- the very first visit: a cell, out, his first car, the first robbery
+---------------------------------------------------------------------
+for _, kind in ipairs({ "real", "new", "old", "nocar" }) do
+	for _, way in ipairs(kind == "real" and { "cable", "drain", "gate", "truck", "time" } or { "cable", "time" }) do
+		local S = server({ prison = kind })
+		local p = S.join("First " .. way, fresh())
+		local who = "first visit, " .. way .. " (" .. kind .. ")"
+		local t0 = R.now
+		local r = S.side(p, "first")
+		check(r.ok and r.go == "cell" and not p:GetAttribute("Guide") and p:GetAttribute("RoundNew"), who .. ": straight to the cell, the first drive waits")
+		while not p.Character and R.now - t0 < 9 do R.run(0.1) end
+		check(R.now - t0 <= 3 and p.Team.Name == "Prisoners" and p:GetAttribute("Bail") == nil, who .. string.format(": on his feet in the cell %.1f s after the tap, no bail", R.now - t0))
+		check(S.side(p, "first").ok == false and S.side(p, "drive").ok == false and S.side(p, "police").ok == false, who .. ": in there no other choice")
+		if kind == "real" then check(p:GetAttribute("JailFirst") == true, who .. ": one way is shown") end
+		R.run(3)
+		if way == "time" and kind == "real" then
+			R.run(105) check(p:GetAttribute("Lockup"), who .. ": he has nearly two minutes") R.run(15)
+		else
+			S.out(p, way)
+		end
+		R.run(12)
+		check(not p:GetAttribute("Lockup") and not p:GetAttribute("Wanted") and p.Team.Name == "Civilians" and not p:GetAttribute("JailFirst"), who .. ": free, nobody hunts him")
+		check(p:GetAttribute("PickCar") and not S.car(p), who .. ": outside he picks his first car")
+		S.claim(p, "toyoka_ae86")
+		R.run(3)
+		check(S.car(p) == "toyoka_ae86", who .. ": and sits in it")
+		require("Rob").onOpen(p)
+		S.ctx.note(p, "heists", 1)
+		check(not p:GetAttribute("RoundNew"), who .. ": paid = no longer new")
+		local steps, tries = S.steps(p)
+		check(steps == "1 2 3 4 5 6" and tries == 1, who .. ": the funnel counts 1 to 6, got " .. steps)
+		R.run(1)
+		check(S.side(p, "first").ok == false, who .. ": the first visit is only once")
+	end
+end
+do
+	local S = server({ prison = "none" })
+	local p = S.join("First, no prison", fresh())
+	local n = #warned
+	local r = S.side(p, "first")
+	check(r.ok and r.go == "drive" and p:GetAttribute("Guide") == 1 and #warned == n + 1, "first visit without a prison: the old start, and a line in the log")
+	table.remove(warned)
+	p = S.join("Old, asks for the first visit", old(nil))
+	check(S.side(p, "first").ok == false and not p:GetAttribute("Lockup"), "a returning player can't ask for the first visit")
+	-- with police players on, who breaks out is looked for; not on a first visit
+	S = server({ prison = "real" })
+	local cop = S.join("Cop", old(nil))
+	S.side(cop, "police")
+	R.run(2)
+	p = S.join("Hunted", old(nil))
+	S.side(p, "drive")
+	S.drive(p)
+	task.spawn(require("Jail").lock, p)
+	R.run(12)
+	S.out(p, "cable")
+	R.run(3)
+	check(p:GetAttribute("Wanted") == 1 and p.Team.Name == "Criminals", "police on: who breaks out has a star, got " .. tostring(p:GetAttribute("Wanted")))
+	p = S.join("First, police on", fresh())
+	S.side(p, "first")
+	R.run(6)
+	S.out(p, "cable")
+	R.run(3)
+	check(not p:GetAttribute("Lockup") and not p:GetAttribute("Wanted") and p.Team.Name == "Civilians", "police on: a first visit is free at once all the same")
 end
 
 ---------------------------------------------------------------------
@@ -296,7 +362,7 @@ do
 	check(S.job(p, "quit").ok and p:GetAttribute("PickCar"), "new police quits: now he picks his first car")
 	S.claim(p, "toyoka_ae86")
 	check(S.car(p) == "toyoka_ae86" and not p:GetAttribute("Officer"), "new police quits: in his own car")
-	check(S.steps(p) == "1 2", "police: picked and in a car")
+	check(S.steps(p) == "1", "police: his choice is counted")
 
 	p = S.join("New drive", fresh())
 	r = S.side(p, "drive")

@@ -468,7 +468,8 @@ local function breakout(p, o, t)
 	end
 	P.fly = P.fly and P.fly * k
 	local from, f = way.at(s), way.at(s + 1) - way.at(s - 1)
-	return CFrame.lookAt(from, from + V3(f.X, 0, f.Z)), P
+	local door = CFrame.lookAt(Vector3.zero, V3(p.face[1], 0, p.face[2])) -- (until he runs he faces his door)
+	return door:Lerp(CFrame.lookAt(Vector3.zero, V3(f.X, 0, f.Z)), k) + from, P
 end
 
 ---------------------------------------------------------------------

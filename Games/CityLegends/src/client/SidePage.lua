@@ -1,7 +1,7 @@
 --[[
 	SidePage (client, 27 Dec 2026; owner: "i want the game to be like jailbreak"): CHOOSE YOUR SIDE. Two big photo cards,
 	CIVILIAN and POLICE. The whole card is the button: one tap = you are in the game. (Criminal is what you become: server/Round)
-	  * a new player gets it after the language page (no way round it); DRIVE on the start screen opens it for everybody else;
+	  * the very first visit starts in a cell instead (Config.FirstCell; only without a prison this page comes); DRIVE on the start screen opens it for everybody else;
 	    in the game it is Menu > More > Change side (your side now: outline and glow)
 	  * what a tap does: MainMenu's M.side -> Main.client's menuApi.side -> server/Round.lua. Off switch: Config.SideStart
 ]]
@@ -118,7 +118,9 @@ function SidePage.open(M: any, how: string?)
 			task.delay(0.22, M.side, id)
 		end)
 	end
-	for i, c in { { "drive", "CIVILIAN", "Jobs, your car, the whole city", "go" }, { "police", "POLICE", "Catch criminals, get paid", "blue" } } do
+	-- (alone there is nobody to catch: his patrol points pay)
+	local police = if #Players:GetPlayers() > 1 then "Catch criminals, get paid" else "Patrol the city, get paid"
+	for i, c in { { "drive", "CIVILIAN", "Jobs, your car, the whole city", "go" }, { "police", "POLICE", police, "blue" } } do
 		local card = Pack.card(Pack.LOOK.grey, { Position = UDim2.new((i - 1) / 2, (i - 1) * gap / 2, 0, 0), Size = UDim2.new(0.5, -gap / 2, 1, 0) }, "TextButton")
 		photo(card, c[1], UDim2.new(1, -2, 1, -2), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(16, 6)), Size = UDim2.new(0.9, 0, 1, -q(200, 98)) })
 		local dark = new("Frame", { Name = "Shade", BackgroundColor3 = Pack.INK, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 1, 1, -1), Size = UDim2.new(1, -2, 0.6, 0), Parent = card })

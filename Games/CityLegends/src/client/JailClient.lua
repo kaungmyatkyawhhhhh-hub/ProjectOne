@@ -509,7 +509,7 @@ local function refresh(zone: string, t: number)
 		timeText.Text = "BREAK OUT"
 	end
 	bailButton.Visible = bail ~= nil
-	hintText.Text = JD.hint(zone, t, riding, ((player:GetAttribute("CellOpen") :: number?) or 0) - t)
+	hintText.Text = JD.hint(zone, t, riding, ((player:GetAttribute("CellOpen") :: number?) or 0) - t, player:GetAttribute("JailFirst") == true)
 	c.Visible = inside and not (UI.modalOpen or Pack.isUp() or HandGames.isUp() or onCable())
 end
 
@@ -517,7 +517,7 @@ local function ways(zone: string, t: number)
 	local clear = card ~= nil and card.Visible and not riding
 	local locked = zone == "cell" and t < ((player:GetAttribute("CellOpen") :: number?) or 0)
 	if clear and not locked then
-		JD.signs(zone, t, show)
+		JD.signs(zone, t, show, player:GetAttribute("JailFirst") == true)
 	else
 		for id in signs do
 			show(id, "", nil, "")
@@ -729,6 +729,23 @@ local function enter()
 	UI.fade(false, 0.4)
 end
 
+-- (27 Dec) a new player reads the language page meanwhile: his cell comes in, so the first look is the finished cell
+local asked = false
+function JailClient.getReady()
+	if asked or not JD.On or not JD.Grate then
+		return
+	end
+	asked = true
+	task.spawn(function()
+		pcall(player.RequestStreamAroundAsync, player, F:PointToWorldSpace(JD.Cells[1].stand), 8)
+		local map = Config.mapRoot()
+		local s = map and map:FindFirstChild(JD.Model)
+		if s then
+			pcall(ContentProvider.PreloadAsync, ContentProvider, things(s))
+		end
+	end)
+end
+
 local function onEvent(info: any)
 	if type(info) ~= "table" then
 		return
@@ -743,7 +760,9 @@ local function onEvent(info: any)
 		redEdges(false)
 		hot = false
 		if info.how == "breakout" then
-			UI.popup("YOU ARE A CIVILIAN AGAIN", 0, Theme.Money)
+			if not info.hunted then -- (else the banner: YOU BROKE OUT, and the stars)
+				UI.popup("YOU ARE FREE", 0, Theme.Money)
+			end
 			Audio.play(JD.OutSound, if JD.Grate then 1 else 0.6)
 		end
 		-- (Main.client's tryAttach puts you in the car and fades back in; this is only for when no car comes)
