@@ -48,7 +48,8 @@
     "limit": 0.2,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "GunHeavy": {
   "level": "Feedback",
@@ -95,7 +96,8 @@
     "limit": 0.6,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "GunHitLight": {
   "level": "Feedback",
@@ -143,7 +145,8 @@
     "db": -10,
     "limit": 0.45
    }
-  ]
+  ],
+  "on": true
  },
  "GunHitHeavy": {
   "level": "Feedback",
@@ -192,7 +195,8 @@
     "db": -9,
     "limit": 1
    }
-  ]
+  ],
+  "on": true
  },
  "GunReload": {
   "level": "Feedback",
@@ -208,7 +212,8 @@
     "speed": 1.05,
     "limit": 0.7
    }
-  ]
+  ],
+  "on": true
  },
  "GunReloadHeavy": {
   "level": "Feedback",
@@ -223,7 +228,8 @@
     "speed": 0.95,
     "limit": 0.8
    }
-  ]
+  ],
+  "on": true
  },
  "RobStart": {
   "level": "Key",
@@ -237,7 +243,8 @@
     ],
     "limit": 1.1
    }
-  ]
+  ],
+  "on": true
  },
  "RobNote": {
   "level": "Feedback",
@@ -271,7 +278,8 @@
     "speed": 1.2,
     "limit": 0.4
    }
-  ]
+  ],
+  "on": true
  },
  "RobRed": {
   "level": "Feedback",
@@ -287,7 +295,8 @@
     "speed": 0.85,
     "limit": 0.45
    }
-  ]
+  ],
+  "on": true
  },
  "RobTick": {
   "level": "Feedback",
@@ -304,7 +313,8 @@
     "limit": 0.09
    }
   ],
-  "tune": true
+  "tune": true,
+  "on": true
  },
  "RobSlip": {
   "level": "Feedback",
@@ -320,7 +330,8 @@
     "speed": 1.1,
     "limit": 0.5
    }
-  ]
+  ],
+  "on": true
  },
  "RobBolt": {
   "level": "Feedback",
@@ -337,7 +348,8 @@
     "limit": 0.9,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "RobCash": {
   "level": "Feedback",
@@ -374,7 +386,8 @@
     "db": -1,
     "limit": 0.7
    }
-  ]
+  ],
+  "on": true
  },
  "RobCrack": {
   "level": "Feedback",
@@ -392,7 +405,8 @@
     "speed": 0.85,
     "limit": 0.35
    }
-  ]
+  ],
+  "on": true
  },
  "RobGlassOut": {
   "level": "Feedback",
@@ -407,7 +421,8 @@
     ],
     "limit": 0.9
    }
-  ]
+  ],
+  "on": true
  },
  "RobStone": {
   "level": "Feedback",
@@ -423,7 +438,8 @@
     "speed": 1.25,
     "limit": 0.35
    }
-  ]
+  ],
+  "on": true
  },
  "RobTruckHit": {
   "level": "Feedback",
@@ -463,7 +479,8 @@
     "db": -4,
     "limit": 1.1
    }
-  ]
+  ],
+  "on": true
  },
  "RobCaught": {
   "level": "Key",
@@ -491,7 +508,8 @@
     "limit": 1.6,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "CrashLight": {
   "level": "Feedback",
@@ -509,7 +527,8 @@
     "limit": 0.6,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "CrashMedium": {
   "level": "Feedback",
@@ -573,7 +592,8 @@
     "limit": 0.9,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "Scrape": {
   "level": "Feedback",
@@ -600,53 +620,73 @@
    }
   ]
  },
+ "_knock": "27 Dec 2026, client/Knock (street things a car knocks over): new sounds, off until the owner has heard them (SoundBank.force(\"new\") in a Play), then on = true for all six Knock events. gap and max keep a row of ten posts from roaring.",
  "KnockPole": {
   "level": "Feedback",
   "loud": -9,
   "ear": 260,
+  "gap": 0.2,
+  "max": 2,
   "layers": [
    {
-    "name": "pole",
+    "name": "the car hits the shaft",
     "ids": [
-     9116766399,
      9125681841,
-     9125681862
+     9125681862,
+     9116756301
     ],
     "speed": 0.85,
-    "limit": 1.4
+    "limit": 0.7,
+    "sharp": true
+   },
+   {
+    "name": "the steel rings",
+    "ids": [
+     9116766399,
+     9116767882,
+     9116765275,
+     9116765967,
+     9116766066
+    ],
+    "speed": 0.8,
+    "db": -5,
+    "limit": 0.8
    }
-  ]
+  ],
+  "on": true
  },
  "KnockTree": {
   "level": "Feedback",
-  "loud": -10,
+  "loud": -9,
   "ear": 220,
+  "gap": 0.25,
+  "max": 2,
   "layers": [
    {
-    "name": "branches",
+    "name": "wood cracks",
     "ids": [
-     [
-      9114518070,
-      0.85
-     ],
-     [
-      9114518077,
-      0.8
-     ]
+     9120805690,
+     9120805470,
+     9120805478,
+     9120861396
     ],
-    "limit": 1.5
+    "speed": 0.9,
+    "limit": 1.2,
+    "sharp": true
    },
    {
-    "name": "thump",
+    "name": "leaves",
     "ids": [
-     9120880067,
-     9120880314
+     9114518245,
+     9114518070,
+     9114518077
     ],
-    "speed": 0.8,
+    "speed": 0.9,
     "db": -4,
-    "limit": 0.8
+    "limit": 1.3
    }
-  ]
+  ],
+  "on": true
  },
  "Bump": {
   "level": "Feedback",
@@ -664,7 +704,8 @@
     "limit": 0.5,
     "sharp": true
    }
-  ]
+  ],
+  "on": true
  },
  "Tumble": {
   "level": "Feedback",
@@ -698,7 +739,8 @@
      ]
     }
    }
-  ]
+  ],
+  "on": true
  },
  "HornCar": {
   "level": "Feedback",
@@ -715,7 +757,8 @@
     ],
     "limit": 0.9
    }
-  ]
+  ],
+  "on": true
  },
  "HornBus": {
   "level": "Feedback",
@@ -733,7 +776,8 @@
     ],
     "limit": 1.0
    }
-  ]
+  ],
+  "on": true
  },
  "UICash": {
   "level": "Feedback",
@@ -779,7 +823,8 @@
     ],
     "limit": 1.2
    }
-  ]
+  ],
+  "on": true
  },
  "Escaped": {
   "level": "Key",
@@ -797,7 +842,8 @@
      ]
     }
    }
-  ]
+  ],
+  "on": true
  },
  "Delivered": {
   "level": "Feedback",
@@ -825,7 +871,8 @@
     "db": -7,
     "limit": 1.8
    }
-  ]
+  ],
+  "on": true
  },
  "Lost": {
   "level": "Feedback",
@@ -839,7 +886,8 @@
     ],
     "limit": 1.8
    }
-  ]
+  ],
+  "on": true
  },
  "Spotted": {
   "level": "Feedback",
@@ -854,7 +902,8 @@
     ],
     "limit": 1
    }
-  ]
+  ],
+  "on": true
  },
  "Shutter": {
   "level": "Feedback",
@@ -869,7 +918,8 @@
     ],
     "limit": 5.5
    }
-  ]
+  ],
+  "on": true
  },
  "Keys": {
   "level": "Feedback",
@@ -884,7 +934,8 @@
     ],
     "limit": 1.2
    }
-  ]
+  ],
+  "on": true
  },
  "ParcelUp": {
   "level": "Feedback",
@@ -898,6 +949,735 @@
     ],
     "limit": 0.7
    }
-  ]
+  ],
+  "on": true
+ },
+ "_prison": "27 Dec 2026, the big prison: moments that never had a sound, so nothing to test them against. Off until the owner has heard them. loop = true: SoundPlay plays such an event ONCE; for a loop give a looped Sound the first take of the first layer (id, volume) with PlaybackRegionsEnabled and LoopRegion = from..to (cut so that the end meets the start). Beds: loud and db are set so that the bed's average is about -35 to -38 dB.",
+ "PrisonDoor": {
+  "level": "Feedback",
+  "loud": -8,
+  "ear": 170,
+  "layers": [
+   {
+    "name": "cell door slides and slams",
+    "ids": [
+     9117908810,
+     9117915383,
+     9117909316
+    ],
+    "cut": {
+     "9117908810": [
+      0.33,
+      2.9
+     ],
+     "9117915383": [
+      0.98,
+      3.1
+     ],
+     "9117909316": [
+      0.9,
+      3.5
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PrisonGate": {
+  "level": "Feedback",
+  "loud": -13,
+  "ear": 260,
+  "near": 15,
+  "layers": [
+   {
+    "name": "steel gate rolls",
+    "ids": [
+     9113560795,
+     9113560672
+    ],
+    "cut": {
+     "9113560795": [
+      0.5,
+      2.5
+     ],
+     "9113560672": [
+      0.29,
+      2.4
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PrisonGateEnd": {
+  "level": "Feedback",
+  "loud": -7,
+  "ear": 260,
+  "near": 15,
+  "layers": [
+   {
+    "name": "it hits its stop",
+    "ids": [
+     9113560502,
+     9113560500,
+     9113560509
+    ],
+    "cut": {
+     "9113560502": [
+      2.98,
+      4.15
+     ],
+     "9113560500": [
+      4.99,
+      6.2
+     ],
+     "9113560509": [
+      3.98,
+      4.8
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "GratePull": {
+  "level": "Feedback",
+  "loud": -11,
+  "ear": 70,
+  "layers": [
+   {
+    "name": "steel plate dragged on concrete",
+    "ids": [
+     9116756938,
+     9116756664,
+     9116757560,
+     9116760774
+    ],
+    "speed": 0.92,
+    "cut": {
+     "9116756938": [
+      0.03,
+      0.62
+     ],
+     "9116756664": [
+      0.08,
+      0.72
+     ],
+     "9116757560": [
+      0.24,
+      0.6
+     ],
+     "9116760774": [
+      0.39,
+      0.98
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "GrateOpen": {
+  "level": "Feedback",
+  "loud": -7,
+  "ear": 100,
+  "layers": [
+   {
+    "name": "steel plate falls on concrete",
+    "ids": [
+     9116756301,
+     9116756269
+    ],
+    "speed": 0.85,
+    "cut": {
+     "9116756301": [
+      0.72,
+      1.75
+     ],
+     "9116756269": [
+      1.12,
+      1.65
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "DrainDrip": {
+  "level": "Feedback",
+  "loud": -19,
+  "ear": 60,
+  "max": 4,
+  "layers": [
+   {
+    "name": "a drop in a cave",
+    "ids": [
+     9126190364,
+     9126190246,
+     9126190341,
+     9126190343
+    ],
+    "cut": {
+     "9126190364": [
+      0.125,
+      0.46
+     ],
+     "9126190246": [
+      2.07,
+      2.4
+     ],
+     "9126190341": [
+      0.23,
+      0.74
+     ],
+     "9126190343": [
+      3.865,
+      4.4
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "DrainWater": {
+  "level": "Bed",
+  "loud": -29,
+  "ear": 90,
+  "tune": true,
+  "loop": true,
+  "layers": [
+   {
+    "name": "water in a tunnel",
+    "ids": [
+     9118187543
+    ],
+    "cut": {
+     "9118187543": [
+      2.3,
+      22.645
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "DrainGate": {
+  "level": "Feedback",
+  "loud": -9,
+  "ear": 120,
+  "layers": [
+   {
+    "name": "grate and chain",
+    "ids": [
+     9116635534,
+     9116635546,
+     9113662894
+    ],
+    "cut": {
+     "9116635534": [
+      0.13,
+      2.45
+     ],
+     "9116635546": [
+      0.24,
+      2.2
+     ],
+     "9113662894": [
+      0,
+      2.45
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "CableGrab": {
+  "level": "Feedback",
+  "loud": -10,
+  "ear": 60,
+  "layers": [
+   {
+    "name": "a steel lock snaps shut",
+    "ids": [
+     9117185720,
+     9117185722
+    ],
+    "cut": {
+     "9117185720": [
+      0.115,
+      0.34
+     ],
+     "9117185722": [
+      0.65,
+      1.05
+     ]
+    }
+   },
+   {
+    "name": "climbing clips",
+    "ids": [
+     9113814467,
+     9113815718
+    ],
+    "db": -3,
+    "cut": {
+     "9113814467": [
+      0.54,
+      0.84
+     ],
+     "9113815718": [
+      0.51,
+      0.86
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "CableZip": {
+  "level": "Feedback",
+  "loud": -17,
+  "ear": 130,
+  "layers": [
+   {
+    "name": "rope runs through a pulley",
+    "ids": [
+     9118722583
+    ],
+    "cut": {
+     "9118722583": [
+      0.14,
+      3.9
+     ]
+    }
+   },
+   {
+    "name": "a fast wheel lets line out",
+    "ids": [
+     9114451373,
+     9114452885
+    ],
+    "speed": 0.7,
+    "db": -4,
+    "cut": {
+     "9114451373": [
+      0,
+      2.66
+     ],
+     "9114452885": [
+      18.5,
+      21.1
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "CableLand": {
+  "level": "Feedback",
+  "loud": -10,
+  "ear": 70,
+  "layers": [
+   {
+    "name": "lands and slides",
+    "ids": [
+     9113469641,
+     9113469779,
+     9125380607
+    ],
+    "cut": {
+     "9113469641": [
+      0.85,
+      1.75
+     ],
+     "9113469779": [
+      0.85,
+      1.75
+     ],
+     "9125380607": [
+      0.31,
+      1.0
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "FusePull": {
+  "level": "Feedback",
+  "loud": -7,
+  "ear": 90,
+  "layers": [
+   {
+    "name": "circuit breaker",
+    "ids": [
+     9113808115,
+     9113807715,
+     9113807761,
+     9113807885
+    ],
+    "speed": 0.88,
+    "cut": {
+     "9113808115": [
+      0.21,
+      0.48
+     ],
+     "9113807715": [
+      0.35,
+      0.62
+     ],
+     "9113807761": [
+      0.16,
+      0.5
+     ],
+     "9113807885": [
+      0.8,
+      1.04
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PowerDown": {
+  "level": "Key",
+  "loud": -5,
+  "ear": 300,
+  "layers": [
+   {
+    "name": "motor hum switched off, runs out",
+    "ids": [
+     9116978711
+    ],
+    "cut": {
+     "9116978711": [
+      13.3,
+      17.5
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PowerUp": {
+  "level": "Key",
+  "loud": -11,
+  "ear": 300,
+  "layers": [
+   {
+    "name": "motors start",
+    "ids": [
+     9117882918
+    ],
+    "cut": {
+     "9117882918": [
+      0.5,
+      3.32
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PrisonSiren": {
+  "level": "Key",
+  "loud": -15,
+  "ear": 600,
+  "near": 40,
+  "tune": true,
+  "loop": true,
+  "layers": [
+   {
+    "name": "old motor siren, one whole wail",
+    "ids": [
+     9125718896
+    ],
+    "cut": {
+     "9125718896": [
+      7.39,
+      12.92
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PrisonBreakout": {
+  "level": "Key",
+  "loud": -10,
+  "ear": 400,
+  "near": 25,
+  "layers": [
+   {
+    "name": "alarm bell, stops and rings out",
+    "ids": [
+     9113085114
+    ],
+    "db": 1.8,
+    "cut": {
+     "9113085114": [
+      19.2,
+      21.9
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "PrisonHum": {
+  "level": "Bed",
+  "loud": -27,
+  "ear": 200,
+  "tune": true,
+  "loop": true,
+  "layers": [
+   {
+    "name": "far voices in a hall",
+    "ids": [
+     9112833422
+    ],
+    "cut": {
+     "9112833422": [
+      0.82,
+      29.275
+     ]
+    }
+   },
+   {
+    "name": "a far steel door",
+    "ids": [
+     9117916062,
+     9117907278
+    ],
+    "cut": {
+     "9117916062": [
+      1.3,
+      4.2
+     ],
+     "9117907278": [
+      1.6,
+      4.7
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "YardBed": {
+  "level": "Bed",
+  "loud": -24.9,
+  "ear": 200,
+  "tune": true,
+  "loop": true,
+  "layers": [
+   {
+    "name": "open air, birds, far voices",
+    "ids": [
+     9112841159
+    ],
+    "cut": {
+     "9112841159": [
+      2.17,
+      33.692
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "LaundryBed": {
+  "level": "Bed",
+  "loud": -25.9,
+  "ear": 80,
+  "tune": true,
+  "loop": true,
+  "layers": [
+   {
+    "name": "washing machine turns",
+    "ids": [
+     9118891774
+    ],
+    "db": 14.5,
+    "cut": {
+     "9118891774": [
+      10.19,
+      32.577
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "KitchenBed": {
+  "level": "Bed",
+  "loud": -27,
+  "ear": 80,
+  "tune": true,
+  "loop": true,
+  "layers": [
+   {
+    "name": "pot simmers",
+    "ids": [
+     9120500963
+    ],
+    "db": 2.9,
+    "cut": {
+     "9120500963": [
+      6.88,
+      14.116
+     ]
+    }
+   },
+   {
+    "name": "pots",
+    "ids": [
+     9125720211,
+     9117857650
+    ],
+    "db": 6,
+    "cut": {
+     "9125720211": [
+      0.1,
+      0.66
+     ],
+     "9117857650": [
+      0.18,
+      1.7
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "SearchLamp": {
+  "level": "Feedback",
+  "loud": -9,
+  "ear": 200,
+  "layers": [
+   {
+    "name": "big metal switch",
+    "ids": [
+     9119727131,
+     9119727134
+    ],
+    "cut": {
+     "9119727131": [
+      0,
+      0.24
+     ],
+     "9119727134": [
+      0.035,
+      0.28
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "KnockPoleLand": {
+  "level": "Feedback",
+  "loud": -10,
+  "ear": 240,
+  "gap": 0.25,
+  "max": 2,
+  "layers": [
+   {
+    "name": "a steel pipe drops on concrete",
+    "ids": [
+     9116744952,
+     9116745844,
+     9116746642
+    ],
+    "speed": 0.75,
+    "limit": 1.5,
+    "cut": {
+     "9116744952": [
+      0.42,
+      1.95
+     ],
+     "9116745844": [
+      0.708,
+      2.3
+     ]
+    }
+   }
+  ],
+  "on": true
+ },
+ "KnockTreeLand": {
+  "level": "Feedback",
+  "loud": -11,
+  "ear": 200,
+  "gap": 0.25,
+  "max": 2,
+  "layers": [
+   {
+    "name": "branches",
+    "ids": [
+     [
+      9114518245,
+      0.8
+     ],
+     [
+      9114518070,
+      0.85
+     ],
+     [
+      9114518077,
+      0.8
+     ]
+    ],
+    "limit": 1.4
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120880067,
+     9120880314
+    ],
+    "speed": 0.8,
+    "db": -4,
+    "limit": 0.8
+   }
+  ],
+  "on": true
+ },
+ "KnockSign": {
+  "level": "Feedback",
+  "loud": -12,
+  "ear": 140,
+  "gap": 0.2,
+  "max": 2,
+  "layers": [
+   {
+    "name": "a sheet of steel rattles",
+    "ids": [
+     9116756938,
+     9116756664,
+     9116757560,
+     9116760774
+    ],
+    "limit": 1
+   }
+  ],
+  "on": true
+ },
+ "KnockLeaves": {
+  "level": "Feedback",
+  "loud": -14,
+  "ear": 160,
+  "gap": 0.4,
+  "max": 2,
+  "layers": [
+   {
+    "name": "leaves",
+    "ids": [
+     9114518245,
+     9114518070,
+     9114518077
+    ],
+    "limit": 1.2
+   }
+  ],
+  "on": true
  }
 }

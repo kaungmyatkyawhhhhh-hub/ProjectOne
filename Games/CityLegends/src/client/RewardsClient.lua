@@ -1176,7 +1176,7 @@ function RewardsClient.init()
 				task.spawn(function()
 					-- (25 Dec: it lay over a new player's first minute; it tells them after that)
 					local me = game:GetService("Players").LocalPlayer
-					while me:GetAttribute("Guide") or UI.modalOpen do
+					while me:GetAttribute("Guide") or me:GetAttribute("RoundNew") or UI.modalOpen do
 						task.wait(1)
 					end
 					UI.toast(string.format("Playtime gift ready (%d minutes): open REWARDS in the menu", tonumber(msg.minutes) or 0))

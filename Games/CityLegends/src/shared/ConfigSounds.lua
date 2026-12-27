@@ -43,10 +43,41 @@ return function(Config)
 		ThudSoft = "rbxassetid://95173200422307",
 		ThudHeavy = "rbxassetid://98925219324457",
 		Tumble = "rbxassetid://123280563435719",
+		-- (27 Dec) the punch (client/Punch: volume and pitch there), Pro Sound Effects
+		PunchSwing = { "rbxassetid://9113612424", "rbxassetid://9113612888", "rbxassetid://9125412528" }, -- Buggy Whip Quick Swish 2 / 11, Light Crack Swish 1
+		PunchHit = { "rbxassetid://9113819357", "rbxassetid://9113819607", "rbxassetid://9113819689" }, -- Cloth Flap, whump, muffled 5 / 9 / 12
+		PunchMetal = { "rbxassetid://9125681862", "rbxassetid://9125681841" }, -- Metal Pole Grabs, single smacking thunk
+		PunchWood = { "rbxassetid://9120880067", "rbxassetid://9120880314" }, -- Wood Grab Muted Thuds 15 / 17
 		-- (26 Dec) the made-up guns, code-made (tools/guns/sounds/gun_sounds.py)
 		GunLight = "rbxassetid://91142260935158",
 		GunHeavy = "rbxassetid://111613799932286",
 		GunReload = "rbxassetid://102274440332535",
+		-- (27 Dec) the ladder and the police's tools (client/GunsClient, ToolFx, GunShop): ids we had stand in until real recordings
+		-- are found (then in shared/SoundBank: a gun = 3 layers for the shot: snap, body, thump; 4 for the hit: impact, texture, spray, its own)
+		GunFast = "rbxassetid://91142260935158", -- the Cicada's shot, 10 a second: short, dry
+		GunHitFast = "rbxassetid://128216837344411", -- ...its hit
+		GunReloadFast = "rbxassetid://102274440332535", -- ...a long magazine out and in
+		GunFar = "rbxassetid://111613799932286", -- the Padauk's shot: a crack that rolls down the street
+		GunHitFar = "rbxassetid://113701506707392", -- ...its hit
+		GunReloadFar = "rbxassetid://102274440332535", -- ...a curved magazine out and in, the bolt
+		GunReloadHeavy = "rbxassetid://102274440332535", -- the Monsoon: shells pushed in one by one
+		GunPump = "rbxassetid://113701506707392", -- ...its pump, back and forward, after every shot
+		GunDraw = "rbxassetid://102274440332535", -- any gun comes out (lower: away)
+		StunShot = "rbxassetid://80356405597160", -- the stun gun: a pop of gas, two darts
+		StunHit = "rbxassetid://133207606771535", -- ...they hold
+		StunSparks = "rbxassetid://108754652957310", -- ...the buzz on somebody stunned (a loop, 2 s)
+		StunLoad = "rbxassetid://128216837344411", -- ...empty: it starts to load
+		StunReady = "rbxassetid://115420114148280", -- ...loaded again, 6 s later
+		StunSafe = "rbxassetid://128216837344411", -- ...he is still safe from the last one: nothing happens
+		CuffsDraw = "rbxassetid://117049731563556", -- the handcuffs come out: a light chain
+		CuffsClick = "rbxassetid://117049731563556", -- ...round his wrists (heard by everybody near)
+		CuffsLock = "rbxassetid://113701506707392", -- ...shut: arrested
+		CuffsSlip = "rbxassetid://134511625896751", -- ...nobody there, or he got away
+		ShieldHit = "rbxassetid://95173200422307", -- a police player's shield loses a piece
+		ShieldDown = "rbxassetid://98925219324457", -- ...is gone: no arrests for a moment
+		GunLocker = "rbxassetid://113701506707392", -- the shop opens: a locker's door, a crate's lid
+		GunRack = "rbxassetid://128216837344411", -- another gun picked from the rack
+		GunBought = "rbxassetid://95995876561607", -- bought: yours
 		-- (26 Dec) the robberies' hand games, code-made (tools/guns/sounds/hand_sounds.py)
 		HandSnap = "rbxassetid://117049731563556",
 		HandTick = "rbxassetid://128216837344411",
@@ -83,6 +114,25 @@ return function(Config)
 		RobFull = "rbxassetid://95995876561607", -- the bag is full
 		RobAway = "rbxassetid://91647225836817", -- out of the building with the bag
 		RobCaught = "rbxassetid://114795028112011", -- BUSTED
+		-- (27 Dec) the big prison (client/JailClient, PrisonBits). Its own recordings are in shared/SoundBank; these stand in until then
+		PrisonDoor = "rbxassetid://113701506707392", -- a cell door slides
+		PrisonGate = "rbxassetid://113701506707392", -- a gate starts to roll
+		PrisonGateEnd = "rbxassetid://134511625896751", -- ...and hits its stop
+		GratePull = "rbxassetid://134511625896751", -- one strong pull at the drain's lid
+		GrateOpen = "rbxassetid://113701506707392", -- the lid falls over
+		DrainDrip = "rbxassetid://128216837344411", -- a drop in the drain
+		DrainWater = "rbxassetid://9112855439", -- water in the drain (a loop)
+		DrainGate = "rbxassetid://113701506707392", -- a water gate moves
+		CableGrab = "rbxassetid://117049731563556", -- both hands on the handle
+		CableZip = "rbxassetid://9126229255", -- down the cable
+		CableLand = "rbxassetid://98925219324457", -- feet on the ground
+		FusePull = "rbxassetid://134511625896751", -- one fuse handle down
+		PowerDown = "rbxassetid://9120769331", -- every lamp goes out
+		PowerUp = "rbxassetid://113701506707392", -- ...and on again
+		PrisonSiren = "rbxassetid://9113085114", -- the siren in the dark (a loop)
+		PrisonBreakout = "rbxassetid://91647225836817", -- out
+		PrisonSpotted = "rbxassetid://114795028112011", -- a camera or a lamp has you: back to the cell
+		PrisonHum = "rbxassetid://9112794422", -- the cell house (a loop, very quiet)
 		-- (2026-11-26) the UI sound family "night drive" (code-made: tools/ui_sounds/cl_ui.py; vault
 		-- City Legends/2026-11-26 UI pass - sounds, HUD buttons, guide pill.md). Before: one built-in tick for everything
 		UIClick = { "rbxassetid://86747139108751", "rbxassetid://125513135454735", "rbxassetid://126667847847217" },

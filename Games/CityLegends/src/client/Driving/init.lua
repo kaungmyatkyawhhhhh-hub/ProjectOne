@@ -136,8 +136,9 @@ local function buzz(k: number, t: number)
 end
 -- keyboard throttle (on / off keys): eased in, so the car isn't kicked from nothing to full
 local keyThrottle = false
+local steerFine = false -- the steering comes from a stick (or a test), which is fine by itself; keys and phone buttons: Step's keySteer
 
-type Corner = { motor: Motor6D, knuckle: Motor6D?, at: Vector3, rest: number, front: boolean, left: boolean, gap: number, travel: number, hit: Vector3?, radius: number, spin: number, mat: Enum.Material?, partName: string?, nrm: Vector3?, skid: Vector3? }
+type Corner = { motor: Motor6D, knuckle: Motor6D?, at: Vector3, rest: number, front: boolean, left: boolean, gap: number, travel: number, hit: Vector3?, radius: number, spin: number, mat: Enum.Material?, partName: string?, nrm: Vector3?, skid: Vector3?, on: boolean?, last: Vector3?, at3: Vector3?, y: number?, step: number?, fall: number?, edge: Vector3? }
 
 type LocalArm = {
 	upper: BasePart, -- the whole arm when fore is nil (R6)
@@ -223,6 +224,7 @@ type State = {
 	yaw: number,
 	vel: Vector3,
 	steer: number,
+	keyHold: number, -- how long a steering key has been held (s, right +): Step's keySteer
 	wheelSpin: number,
 	wheels: { Motor6D },
 	steerMotor: Motor6D?,
@@ -350,6 +352,8 @@ type State = {
 	driftK: number, -- how easily the tyres let go
 	launchK: number, -- the launch's pull
 	launchRev: number, -- launch control's revs, 0..1 of the redline
+	launchT: number, -- how long launch control has been held (s)
+	launchPush: number, -- 0..1: this launch's extra push
 	bumpK: number, -- how hard a bump kicks
 	downK: number, -- wing downforce added
 	rallyK: number, -- grip on dirt and grass
@@ -377,8 +381,7 @@ type State = {
 	-- driving feel (Config.DrivingFeel)
 	yawRate: number, -- the car's turn now (it follows the wheel with some weight)
 	groundDist: number?, -- last ground ray distance (kerbs and bumps kick the body)
-	gapSm: number?, -- the springs' mean travel, smoothed (a stud under one wheel barely lifts the body)
-	groundUp: Vector3, -- the road's slope under the car, smoothed (the body sits along it)
+	groundUp: Vector3, -- the road's slope under the car (the body sits along it), steps in it smoothed
 	fovPunch: number, -- a moment's wider view (launch, flat-out shift, close pass)
 	blurPulse: number,
 	roar: Sound?, -- tyre and road roar that grows with speed
@@ -436,9 +439,11 @@ local function readInput(): (number, number, number, boolean, boolean)
 	end
 	local throttle, brake, steer = 0, 0, 0
 	local handbrake, clutch = false, false
+	steerFine = false
 	-- Studio test drives (Claude's road checks): a test script drives through player attributes
 	local tester = Players.LocalPlayer
 	if RunService:IsStudio() and tester:GetAttribute("TestDrive") then
+		steerFine = tester:GetAttribute("TestSteerKeys") ~= true -- (true: TestSteer -1 / 0 / 1 is a key, held or let go)
 		return tester:GetAttribute("TestThrottle") or 0, tester:GetAttribute("TestBrake") or 0, tester:GetAttribute("TestSteer") or 0, tester:GetAttribute("TestHandbrake") == true, false
 	end
 	if UserInputService:GetFocusedTextBox() == nil then
@@ -466,8 +471,11 @@ local function readInput(): (number, number, number, boolean, boolean)
 			elseif input.KeyCode == Enum.KeyCode.ButtonL2 then
 				brake = math.max(brake, input.Position.Z)
 			elseif input.KeyCode == Enum.KeyCode.Thumbstick1 then
-				if math.abs(input.Position.X) > 0.12 then
-					steer += input.Position.X
+				local x = math.abs(input.Position.X)
+				if x > 0.12 then
+					-- (27 Dec) from nothing at the edge of the dead zone, finer near the middle (it began at 12% of the lock)
+					steer += math.sign(input.Position.X) * ((x - 0.12) / 0.88) ^ Config.DrivingFeel.StickCurve
+					steerFine = true
 				end
 			elseif input.KeyCode == Enum.KeyCode.ButtonX then
 				handbrake = handbrake or input.UserInputState == Enum.UserInputState.Begin
@@ -479,6 +487,15 @@ local function readInput(): (number, number, number, boolean, boolean)
 	brake = math.max(brake, UI.touch.brake)
 	steer += UI.touch.steer
 	handbrake = handbrake or UI.touch.handbrake
+	-- (27 Dec) a phone's LAUNCH button is gas and brake in one (two thumbs can't hold both pedals: they sit side by side).
+	-- Let go of it and the gas stays on for a moment, until the thumb is on GAS
+	if UI.touch.launch then
+		throttle, brake = 1, 1
+	elseif UI.touch.launchGo and brake == 0 and os.clock() < UI.touch.launchGo then
+		throttle = 1
+	else
+		UI.touch.launchGo = nil
+	end
 	return throttle, brake, math.clamp(steer, -1, 1), handbrake, clutch
 end
 
@@ -1630,7 +1647,27 @@ end
 local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boolean, braking: boolean)
 	for _, t in tails do
 		local off = t:GetAttribute("TailOff") :: number?
-		if off then
+		local pic = t:FindFirstChild("LampOn") :: SurfaceGui?
+		if pic then
+			-- (27 Dec, owner: "the brakelights look fake") a drawn lens that lights up, with the filament and the pressed rings in it;
+			-- a ring lamp (attribute Ring) is a tail lamp only: braking doesn't light it
+			local ring = t:GetAttribute("Ring") == true
+			local hard = braking and not ring
+			local lit = lightsOn or hard
+			t.Transparency = 1
+			pic.Enabled = lit
+			pic.Brightness = if hard then 2.6 else 1
+			local lens = pic:FindFirstChildWhichIsA("ImageLabel")
+			if lens then
+				lens.ImageColor3 = if hard then Color3.fromRGB(255, 150, 140) else Color3.fromRGB(176, 120, 120)
+			end
+			local h = if not ring and (lit or tailHalo[t]) then haloFor(t) else nil
+			if h then
+				h.ImageTransparency = if hard then 0.3 elseif lit then 0.8 else 1
+				local hg = h.Parent :: SurfaceGui
+				hg.Enabled = lit
+			end
+		elseif off then
 			-- a glowing copy over the model's own lamp: gone when the lights are off. (2026-12-08) dimmer with only the lights
 			-- on (it read as a flat red sticker), the bloom carries the glow
 			local solid = t:GetAttribute("Solid") == true
@@ -2578,6 +2615,7 @@ function Driving.attach(model: Model)
 		yaw = yawFromLook(root.CFrame.LookVector),
 		vel = Vector3.zero,
 		steer = 0,
+		keyHold = 0,
 		wheelSpin = 0,
 		wheels = wheels,
 		steerMotor = steerMotor,
@@ -2706,6 +2744,8 @@ function Driving.attach(model: Model)
 		driftK = 0,
 		launchK = 1.15,
 		launchRev = 0.62,
+		launchT = 0,
+		launchPush = 0,
 		bumpK = 1,
 		downK = 0,
 		rallyK = 0,
@@ -3076,7 +3116,7 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 end
 
 -- (2026-11-26) this function lives in the child module Step (the 200,000-character limit)
-require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, Config = Config, DashGauges = DashGauges, Driving = Driving, HARD_SURFACE = HARD_SURFACE, LOOSE_SURFACE = LOOSE_SURFACE, Players = Players, RunService = RunService, UI = UI, WaterRescue = WaterRescue, buzz = buzz, cruiseOff = cruiseOff, cruisePedals = cruisePedals, detectCuts = detectCuts, evPull = evPull, exhaustPop = exhaustPop, forwardFromYaw = forwardFromYaw, gearHi = gearHi, gearMul = gearMul, gearsNow = gearsNow, hitMark = hitMark, indicatorState = indicatorState, nitroHeld = nitroHeld, noLiftPops = noLiftPops, noPops = noPops, noShiftPops = noShiftPops, rayParams = rayParams, readInput = readInput, reportCrash = reportCrash, roadOverlap = roadOverlap, roadRay = roadRay, setCarPower = setCarPower, setTails = setTails, skidMark = skidMark, sparks = sparks, torqueCurve = torqueCurve, waterState = waterState, wetAt = wetAt, yawFromLook = yawFromLook, get_state = function() return state end, get_curP = function() return curP end, get_keyThrottle = function() return keyThrottle end })
+require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, Config = Config, DashGauges = DashGauges, Driving = Driving, HARD_SURFACE = HARD_SURFACE, LOOSE_SURFACE = LOOSE_SURFACE, Players = Players, RunService = RunService, UI = UI, WaterRescue = WaterRescue, buzz = buzz, cruiseOff = cruiseOff, cruisePedals = cruisePedals, detectCuts = detectCuts, evPull = evPull, exhaustPop = exhaustPop, forwardFromYaw = forwardFromYaw, gearHi = gearHi, gearMul = gearMul, gearsNow = gearsNow, hitMark = hitMark, indicatorState = indicatorState, nitroHeld = nitroHeld, noLiftPops = noLiftPops, noPops = noPops, noShiftPops = noShiftPops, rayParams = rayParams, readInput = readInput, reportCrash = reportCrash, roadOverlap = roadOverlap, roadRay = roadRay, setCarPower = setCarPower, setTails = setTails, skidMark = skidMark, sparks = sparks, torqueCurve = torqueCurve, waterState = waterState, wetAt = wetAt, yawFromLook = yawFromLook, get_state = function() return state end, get_curP = function() return curP end, get_keyThrottle = function() return keyThrottle end, get_steerFine = function() return steerFine end })
 
 ---------------------------------------------------------------------
 -- Render: rig animation + camera

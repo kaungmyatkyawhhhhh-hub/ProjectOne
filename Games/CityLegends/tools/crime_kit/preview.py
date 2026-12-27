@@ -40,7 +40,7 @@ def point(loc, e, col=(1, 1, 1), size=.5):
 def shots(G, parts, mod, D, opt):
     sc = load(parts, mod); sc.render.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = 16; sc.view_settings.view_transform = 'Standard'
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); c, s = mod.WORLD; bg.inputs[0].default_value = (*c, 1); bg.inputs[1].default_value = s
-    mod.lights(area, point); cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_start = .02; cam.clip_end = 500
+    mod.lights(area, point); cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_start = getattr(mod, "NEAR", .02); cam.clip_end = getattr(mod, "FAR", 500)
     sel = [o[5:].split(',') for o in opt if o.startswith('only=')]
     for name, eye, at, fov, ortho, hide, size in mod.VIEWS:
         if sel and name not in sel[0]: continue

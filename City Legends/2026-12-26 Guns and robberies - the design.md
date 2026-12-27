@@ -14,7 +14,9 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 | | Price | Shots | Between shots | Reload | Range | Power |
 |---|---|---|---|---|---|---|
 | **Kite**, small pistol | free | 8 | 0.3 s | 1.4 s | 170 studs | 1 |
-| **Monsoon**, short pump gun | $30,000 game cash | 4 | 0.9 s | 2.2 s | 60 studs | 4 |
+| **Monsoon**, short pump gun | $30,000 game cash | 4 | 0.75 s | 2.2 s | 60 studs | 4 |
+| **Cicada**, sub-machine gun (27 Dec) | $80,000 | 24 | 0.1 s | 1.9 s | 110 studs | 0.7 |
+| **Padauk**, rifle with a wooden stock (27 Dec) | $220,000 | 20 | 0.2 s | 2.4 s | 300 studs | 1.5 |
 
 - Ammo never runs out, only the magazine. Paid gun = comfort, not power over people. **No guns for Robux.**
 - What they are for: ATMs, glass cases, cameras in the bank, the doors of the cash truck.
@@ -22,6 +24,16 @@ Owner, 26 Dec: *"we need to add guns into this game because rn is super boring a
 - **Nobody falls, limps or bleeds** (this keeps the age label Mild, see below). A police hit fills the catch bar by a tenth and shakes 3% of the cash out of the bag. A robber's 5 hits on an officer = that officer can't catch for 6 s.
 - Put away by itself: in the car (except behind the truck), in the lockup, at work, in a race, in the first drive, and near all 575 pagodas, monasteries, churches, mosques and temples of the map (`shared/HolyPlaces.lua`).
 - Phone: a GUN button on foot; then a big FIRE button. Hold it = it keeps firing, slide the thumb on it = the camera turns. The gun looks for the nearest target in the middle of the screen by itself. PC: Q, then the mouse. Pad: d-pad left, R2.
+
+### The ladder and the police's tools (27 Dec; the owner: "police have handcuffs, pistol, electrocuters as default and they can buy ak47 and more better guns later, same for criminals too")
+- **Police from the first second:** handcuffs, stun gun, Kite. **Robbers:** nothing, then the Kite from the crate. The three better guns: robbers at the crate, police at the lockers in the station. One list of owned guns for both sides: simpler, and nobody pays twice or loses a gun by changing sides.
+- **Seconds to stop an officer** (gun still in the pocket / in the hand, 10 studs): Kite 1.2 / 1.2, Monsoon 1.1 / 0.7, Cicada 1.2 / 0.9, Padauk 1.3 / 0.8. At 50 studs the Monsoon needs 6 s, at 100 the Cicada 6 s, at 160 the Kite 6 s and the Padauk still 1.3 s.
+- **Prices from what an hour pays** (`tools/economy/model.py`): a slow new player has the Monsoon after about 32 minutes, a middle one the Cicada after 1.6 hours and the Padauk after 4.3.
+- **Alone it is fun for a robber:** an ATM opens in 8, 2, 12 or 6 shots, the cash truck's doors faster with every gun. **A police player alone has nothing to shoot at yet.**
+- **Stun gun:** 28 studs, one shot, 6 s to load; a crawl for 2 s, then 6 s safe. Nothing on a car. It works on somebody who breaks out of prison too.
+- **Handcuffs:** 9 studs, somebody who stands, walks into a corner or is stunned; 0.9 s, then the same arrest and pay. The old arrest (stay close 4 s) goes on beside it: it is the only one that works on cars.
+- "Banyan" was the rifle's first name: a company that makes gun parts is called that. The names were searched, no trademark lawyer looked at them.
+- Tests: `python tools/guns/test_guns.py` (24 s). Files: `GunData`, `Guns`, `GunsClient`, `GunBar`, `GunShop`, `ToolFx`.
 
 ## Robberies
 | | Quiet | Loud | Danger alone |

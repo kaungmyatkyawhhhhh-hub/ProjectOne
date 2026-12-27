@@ -266,7 +266,7 @@ function ShortCash.ask(o: Wish): boolean
 		return false
 	end
 	ReplicatedStorage.Remotes.TrackPush:FireServer("short", o.kind, o.item, o.price)
-	if player:GetAttribute("Guide") or shown then
+	if player:GetAttribute("Guide") or player:GetAttribute("RoundNew") or shown then
 		return shown ~= nil
 	end
 	tries += 1

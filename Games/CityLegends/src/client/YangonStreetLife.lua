@@ -2723,6 +2723,24 @@ function YangonStreetLife.scare(from: Vector3, r: number, along: Vector3)
 	end
 end
 
+-- (27 Dec 2026, client/Punch) a fist at `from`: the nearest standing bin within `reach` studs in front tips over that way.
+-- Gives the bin back, or nil
+function YangonStreetLife.punchBin(from: Vector3, dir: Vector3, reach: number): BasePart?
+	local best, bestD = nil :: BasePart?, reach
+	for q in binTag do
+		if q:IsA("BasePart") and not fallen[q] then
+			local d = flat(from, q.Position)
+			if d < bestD and math.abs(q.Position.Y - from.Y) < 5 and (q.Position - from):Dot(dir) > d * 0.4 then
+				best, bestD = q, d
+			end
+		end
+	end
+	if best then
+		knockBin(best, dir, "push")
+	end
+	return best
+end
+
 -- (for a look in Studio: how many are out)
 function YangonStreetLife.stats(): { cars: number, built: number, people: number }
 	return { cars = liveCount, built = built, people = #active }

@@ -35,6 +35,7 @@ type Bay = { cf: CFrame, car: Model?, pool: { string }? }
 
 local bays: { Bay } = {}
 local vipBays: { BasePart } = {}
+local nextTheft: { [Player]: number } = {} -- (27 Dec, owner: "cars are so ez to get from stealing ... i dont even need to rob stuff anymore")
 local folder: Folder
 
 -- the cars that can be parked: Starter / Mid tiers with an imported model in the game
@@ -175,6 +176,12 @@ function Parking.init(ctx: any, Police: any, Towers: any)
 		if not bay or type(id) ~= "string" then
 			return
 		end
+		local left = (nextTheft[player] or 0) - os.clock()
+		if left > 0 then
+			Towers.send(player, { kind = "toast", text = ("Too many eyes. Steal again in %d:%02d"):format(left // 60, left % 60), color = "warning" })
+			return
+		end
+		nextTheft[player] = os.clock() + P.StealEvery
 		local spot = bay.cf
 		bay.car = nil
 		model:Destroy()
@@ -188,6 +195,10 @@ function Parking.init(ctx: any, Police: any, Towers: any)
 				park(b)
 			end
 		end)
+	end)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		nextTheft[player] = nil
 	end)
 
 	-- VIP bays: charged once when you leave your car in one; towed if you can't pay

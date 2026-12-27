@@ -11,7 +11,7 @@
 	one pivot frame; each frame only that pivot turns and one container moves, and a UIScale zooms.
 	A CanvasGroup with round corners clips it (ClipsDescendants doesn't clip turned frames).
 
-	Blips (kept upright, on a layer above): police cars, the bank drop-off while you carry loot,
+	Blips (kept upright, on a layer above): the other players (client/PlayerDots), the bank drop-off while you carry loot,
 	the race checkpoint or delivery drop (held on the rim when far), and the landmarks (bank,
 	towers, hotel, Legends Rewards, gem showcase, chauffeur stands, Downtown, the beach and the islands).
 	The rim flashes red and blue while you're wanted. N or its X hides it (a MAP pill brings it
@@ -424,12 +424,18 @@ local function addFog(map: Frame)
 	fogMaps[map] = { folder = folder, rows = {}, bits = nil }
 	fogUpdate()
 end
+-- (27 Dec) the other players (client/PlayerDots sets both): every frame this map shows, and a whole map just made
+Minimap.dots = nil :: ((layer: Frame, place: (GuiObject, Vector3, boolean) -> (), hide: (GuiObject) -> ()) -> ())?
+Minimap.onWhole = nil :: ((frame: Frame) -> ())?
 function Minimap.exploredPct(): number?
 	local v = player:GetAttribute("ExploredPct")
 	return if type(v) == "number" then v else nil
 end
 
 function Minimap.drawWhole(frame: Frame): (Vector2, Vector2)
+	if Minimap.onWhole then
+		task.spawn(Minimap.onWhole, frame)
+	end
 	-- the overview at once; the sharp tiles only through Minimap.sharpen (a zoomed-in menu map)
 	local list = drawMap(frame)
 	addFog(frame)
@@ -810,7 +816,7 @@ function Minimap.start()
 			table.insert(list, { pos = l.pos, glyph = "R", color = if l.racing then Color3.fromRGB(255, 120, 40) else Color3.fromRGB(255, 180, 60) })
 		end
 		local cars = workspace:FindFirstChild("PlayerCars")
-		for _, p in Players:GetPlayers() do
+		for _, p in if Minimap.dots then {} else Players:GetPlayers() do -- (PlayerDots shows them)
 			if p ~= player and ((p:GetAttribute("Wanted") :: number?) or 0) > 0 then
 				local car = cars and cars:FindFirstChild(p.Name)
 				local character = p.Character
@@ -992,11 +998,12 @@ function Minimap.start()
 			f.Visible = false
 		end
 	end
+	local RIM = if isTouch then 8 else 14 -- (a mark on the rim stays whole)
 	-- a world point -> its spot in the window (offset from the middle); far ones hide, or wait on the rim (`edge`)
 	local function place(f: GuiObject, p: Vector3, edge: boolean)
 		local dx, dz = (p.X - mapX) * mapScale, (p.Z - mapZ) * mapScale
 		local d = math.sqrt(dx * dx + dz * dz)
-		local maxR = radius - 8
+		local maxR = radius - RIM
 		if d > maxR then
 			if not edge then
 				hide(f)
@@ -1056,6 +1063,7 @@ function Minimap.start()
 		end
 	end
 	local COP_RED, COP_BLUE = Color3.fromRGB(255, 40, 40), Color3.fromRGB(60, 120, 255)
+	local NOBODY: { Vector3 } = {}
 	RunService.RenderStepped:Connect(function(dt)
 		local hud = hudVisible()
 		local on = shown and hud
@@ -1195,8 +1203,11 @@ function Minimap.start()
 				hide(f)
 			end
 		end
-		-- police cars, flashing red and blue
-		local cops = Police.getUnitPositions()
+		-- the other players; without them the police cars, flashing red and blue
+		if Minimap.dots then
+			Minimap.dots(layer, place :: any, hide)
+		end
+		local cops = if Minimap.dots then NOBODY else Police.getUnitPositions()
 		for i, f in policePool do
 			local p = cops[i]
 			if p then

@@ -1022,6 +1022,11 @@ local PLACE = {
 	case = { tall = 1.61, over = 60 },
 	dome = { tall = 3.4, over = 26 },
 }
+-- (client/PrisonBits.lua puts the prison's own two in here: the drain's lid, the fuse box. Their `call` is a table with
+-- InvokeServer, their place in the world is l.at and l.dir, l.quiet = no bag is opened)
+HandGames.kit = {
+	games = GAMES, places = PLACE, q = q, glow = glow, at = at, make = make, reach = reach, say = say, shake = shake, flash = flash, buzz = buzz, puff = puff,
+}
 local FOV = 50
 local ATM_SLOT = Vector3.new(0, -0.4, 1.35) -- (from the box's middle: right, up, out of its face)
 
@@ -1319,7 +1324,9 @@ local function begin(l: any, call: RemoteFunction)
 	RobCards.hands = true
 	ProximityPromptService.Enabled = false -- (E is his hand now, not the next cart)
 	clearScreen(g)
-	hit("RobStart", 0.7)
+	if not l.quiet then
+		hit("RobStart", 0.7)
+	end
 	bodyOff(g)
 	if cam.CameraType == Enum.CameraType.Custom then
 		cam.CameraType = Enum.CameraType.Scriptable

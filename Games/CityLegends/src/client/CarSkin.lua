@@ -1995,6 +1995,10 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 				if d.Name:sub(8, 11) == "Tail" then
 					tailShell(t.part, 1, 0.3)
 					t.part:SetAttribute("Solid", true) -- (24 Dec: lit = opaque, Driving.tailsLook)
+					if d:FindFirstChild("LampOn") then -- (27 Dec, the R34) a drawn lit lens in place of a glowing disc
+						t.part.Material = Enum.Material.SmoothPlastic
+						t.part.Transparency = 1
+					end
 				else
 					t.part.Transparency = 1
 				end

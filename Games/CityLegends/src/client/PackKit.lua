@@ -109,6 +109,7 @@ PackKit.HEADS = {
 	["LEGENDS CHAUFFEUR"] = { "blue", "key" },
 	["CHAUFFEUR"] = { "blue", "key" },
 	["JOBS"] = { "cyan", "jobs" },
+	["CHOOSE YOUR SIDE"] = { "blue", "shield" },
 	["GOALS"] = { "cyan", "star" },
 	["LEGENDS REWARDS"] = { "cyan", "gift" },
 	["LEADERBOARD"] = { "cyan", "trophy" },

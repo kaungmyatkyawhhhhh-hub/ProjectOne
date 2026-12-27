@@ -14,7 +14,7 @@
 	funnel must always come in the same order. A filter looks at a try's FIRST step only: give the fields to Track.open.
 	Studio: nothing is sent, every line is printed as "[Track] ...".
 	The client tells what only it knows with the RemoteEvent TrackPush: "loaded" / "driving" (seconds), "prices", "short"
-	(kind, item, price). It can only ever count itself wrong: words from it never reach a field unless listed here.
+	(kind, item, price), "freezes" (client/FreezeCount). It can only ever count itself wrong: words from it never reach a field unless listed here.
 	Requires nothing of ours, so PlayerData can require it.
 ]]
 
@@ -36,11 +36,12 @@ local FUNNELS: { [string]: { string } } = {
 	Shop = { "Shop opened", "Prices seen", "Buy window opened", "Bought" },
 	Offer = { "Offer shown", "Buy window opened", "Bought" },
 	ShortCash = { "Short of cash", "Offer shown", "Buy window opened", "Bought" },
+	Round = { "Side picked", "In the cell", "Out of the prison", "In the car", "First robbery started", "Paid" }, -- (27 Dec: server/Round; steps 2 to 6 only for Break out)
 }
 local LEVELS = { 1, 2, 3, 5, 8, 12, 20, 35, 50 }
 local EVENTS: { [string]: boolean } = {
 	LoadTime = true, GuideSkipped = true, JobTaken = true, Tried = true, Visit = true, ShortOfCash = true,
-	OfferPrompted = true, OfferBought = true,
+	OfferPrompted = true, OfferBought = true, Freezes = true,
 }
 
 -- Goals.note's stats that say what a player is doing
@@ -77,7 +78,7 @@ type Bucket = { source: boolean, kind: string, sku: string, detail: string?, amo
 type Try = { id: string, step: number }
 type State = {
 	joined: number, once: { [string]: number }, tries: { [string]: Try }, did: { [string]: boolean }, doing: string,
-	pays: number, payAt: number, cash: { [string]: Bucket }, balance: number, cashAt: number, shorts: number, calls: number, callsAt: number,
+	pays: number, payAt: number, cash: { [string]: Bucket }, balance: number, cashAt: number, shorts: number, calls: number, callsAt: number, freezes: number,
 }
 local states: { [Player]: any } = setmetatable({}, { __mode = "k" }) :: any -- (false: left)
 local queue: { { player: Player, send: () -> () } } = {}
@@ -91,7 +92,7 @@ local function stateOf(player: Player): State?
 		local now = os.clock()
 		s = {
 			joined = now, once = {}, tries = {}, did = {}, doing = "Loading", pays = 0, payAt = -10,
-			cash = {}, balance = 0, cashAt = now + CASH_EVERY, shorts = 0, calls = 0, callsAt = now,
+			cash = {}, balance = 0, cashAt = now + CASH_EVERY, shorts = 0, calls = 0, callsAt = now, freezes = 0,
 		}
 		states[player] = s
 	end
@@ -417,6 +418,24 @@ end
 pushes.short = function(player, kind, item, price)
 	if type(kind) == "string" and type(item) == "string" and #item <= 40 and type(price) == "number" then
 		Track.short(player, kind, item, price)
+	end
+end
+
+-- (27 Dec) client/FreezeCount: freezes a minute while driving fast, by version, pictures a second and "with the map or not"
+local WHY: { [string]: string } = { none = "No freezes", map = "When the map arrives", other = "Not with the map" }
+pushes.freezes = function(player, perMinute, fps, why)
+	local s = stateOf(player)
+	local word = if type(why) == "string" then WHY[why] else nil
+	if not (s and word and type(perMinute) == "number" and type(fps) == "number") then
+		return
+	end
+	if not (perMinute >= 0 and perMinute <= 600 and fps > 0 and fps <= 1000) then
+		return
+	end
+	s.freezes += 1
+	if s.freezes <= 6 then
+		local rate = if fps < 20 then "Under 20 FPS" elseif fps < 30 then "20 to 29 FPS" elseif fps < 45 then "30 to 44 FPS" else "45 FPS and more"
+		Track.event(player, "Freezes", math.floor(perMinute * 10 + 0.5) / 10, VERSION, rate, word)
 	end
 end
 

@@ -110,7 +110,7 @@ return function(R, page, PHONE)
 	-- guns and robberies (26 Dec): the crate, the gun's tile with FIRE, the lock's card, the pay card
 	do
 		local keep, page0, foot = R.stubs.Driving, UI.setOnFoot, nil
-		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(id, car) build() paintTile() tile.Parent.Visible = not car fireHolder.Visible = true placeFire() tilePic.Image = G.Guns[id].icon or '' tileWord.Text = '9' end, hide = function() tile.Parent:Destroy() fireHolder:Destroy() end }"
+		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(bag, out, car) player:SetAttribute('GunBag', bag) player:SetAttribute('Gun', out) build() readBag() barOn = not car paintBar() fireHolder.Visible = out ~= nil or car placeFire() if out and G.Guns[out].cuffs then fireWord.Text = 'CUFF' elseif out and G.Guns[out].stun then fireWord.Text = 'STUN' end end, load = function(id, s) readyAt[id] = os.clock() + s end, hide = function() GunBar.clear() fireHolder:Destroy() player:SetAttribute('GunBag', nil) player:SetAttribute('Gun', nil) end }"
 		R.stubs.OnFoot = R.stubs.OnFoot or R.stubs.Traffic
 		local okC, Cards = pcall(require, "RobCards")
 		local okN, Guns = pcall(require, "GunsClient")
@@ -118,19 +118,29 @@ return function(R, page, PHONE)
 			local function try(name, fn) local ok, why = pcall(fn) if not ok then print("guns " .. name .. ": " .. tostring(why)) end R.run(0.9) page(name) end
 			UI.setOnFoot(true)
 			UI.setAction("GET IN", "F")
-			try("gun_foot", function() Guns.t.show("kite") end)
+			try("gun_foot", function() Guns.t.show("kite", "kite") end)
+			pcall(Guns.t.hide)
+			-- (27 Dec) the weapon bar: a police player's four, his stun gun loading; a robber's three
+			try("gun_bar", function() Guns.t.load("stungun", 5.6) Guns.t.show("cuffs,stungun,kite,monsoon,padauk", "cuffs") end)
+			pcall(Guns.t.hide)
+			try("gun_bar3", function() Guns.t.show("kite,monsoon,cicada", "monsoon") end)
 			pcall(Guns.t.hide)
 			-- (the robberies' hand games stand in the world: only a Play shows them, tools/guns/play_test.luau)
 			UI.setOnFoot(false)
 			UI.setAction("GET OUT", "F")
-			R.driving = true try("gun_car", function() Guns.t.show("monsoon", true) end) R.driving = false
+			R.driving = true try("gun_car", function() Guns.t.show("kite,monsoon", nil, true) end) R.driving = false
 			pcall(Guns.t.hide)
 			try("gun_paid", function() Cards.pay("BAG DELIVERED", { { "The bag", 8200 }, { "Crashes", -410 }, { "Police hits", -300 }, { "Too slow", -250 }, { "Streak x1.2", 1448 } }, 8688, { words = "NEXT x1.3: ATM, Kabar Aye Pagoda Road", go = function() end }) end)
 			local card = UI.screen():FindFirstChild("PayCard")
 			if card then card:Destroy() end
 			UI.setOnFoot(true)
 			try("gun_crate", function() Guns.t.crate({ own = { kite = true } }) end)
-			for _, c in ipairs(UI.screen():GetChildren()) do if c:FindFirstChild("Take", true) then c:Destroy() end end
+			local function shut() for _, c in ipairs(UI.screen():GetChildren()) do if c:FindFirstChild("Take", true) then c:Destroy() end end end
+			shut()
+			R.player:SetAttribute("Officer", 1)
+			try("gun_locker", function() Guns.t.crate({ own = { monsoon = true, cicada = true, padauk = true } }) end)
+			shut()
+			R.player:SetAttribute("Officer", nil)
 			UI.setOnFoot(false)
 		end
 	end
@@ -198,7 +208,7 @@ return function(R, page, PHONE)
 	end
 	local Main = require("MainMenu")
 	local save = { Owned = { "kio_ev6", "nisun_gtr" }, Selected = "nisun_gtr", Claimed = true, Cash = 50011100 }
-	Main.init({ getData = function() return save end, refresh = function() end, drive = function(id) print("   drive " .. tostring(id)) end, travel = function() return { ok = false, message = "Lose the police first" } end, claim = function() return { ok = true } end, settings = {}, saveSettings = function() end, openGoals = function() end, openPhoto = function() end, openCars = function() print("   cars") end })
+	Main.init({ getData = function() return save end, refresh = function() end, drive = function(id) print("   drive " .. tostring(id)) end, travel = function() return { ok = false, message = "Lose the police first" } end, claim = function() return { ok = true } end, settings = {}, saveSettings = function() end, openGoals = function() end, openPhoto = function() end, openCars = function() print("   cars") end, side = function(s) print("   side " .. s) end })
 	-- (test doors: press a button of the open menu by its path)
 	local function menuGui() return R.gui:FindFirstChild("MainMenu") end
 	local function push(name) local b = assert(menuGui():FindFirstChild(name, true), "no button " .. name) b.Activated:Fire() R.run(0.6) return b end
@@ -212,6 +222,8 @@ return function(R, page, PHONE)
 	page("menu_front")
 	assert(not hud.Enabled, "the HUD stays on under the menu")
 	push("More") page("menu_more")
+	push("Change side") page("menu_sidemore")
+	push("Close") assert(menuGui():FindFirstChild("Chauffeur", true), "the sides' X goes back to MORE")
 	push("Leaderboard") page("menu_board")
 	push("Close") assert(menuGui():FindFirstChild("Chauffeur", true), "the board's X goes back to MORE")
 	push("Close") assert(menuGui():FindFirstChild("DRIVE", true).Parent.Parent.Visible, "MORE's X goes to the front")
@@ -347,6 +359,9 @@ return function(R, page, PHONE)
 	UI.showHud(false)
 	Main.open(true)
 	R.run(1)
+	if menuGui():FindFirstChild("en", true) then page("menu_language") push("en") R.run(0.6) end
+	page("menu_side")
+	push("drive") R.run(0.6) -- (JUST DRIVE: the pick of three, as before 27 Dec)
 	page("menu_claim")
 	push("nisun_350z") page("menu_claimed")
 	push("Close") page("menu_newfront")

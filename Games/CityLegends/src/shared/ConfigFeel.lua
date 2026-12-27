@@ -127,10 +127,39 @@ return function(Config)
 		CameraG = 0.35, -- the camera's lean and lag take the g this much (it was tuned to the old scale)
 		SteerRate = 9, -- how fast the wheel follows the key or thumb (per second; back to straight x 1.4). 26 Dec, owner: "cars should turn faster" (was 6)
 		SteerSlowdown = 300, -- the wheel turns half as fast at this many studs/s (22 Nov, owner: lighter; was 230, 150)
+		-- (27 Dec, owner: "make it easier to microsteer ... when i steer and i press A or D, it turns alot") keys and phone arrows: the
+		-- time they are held says how far the steering opens. Speeds in studs/s (1 = 0.783 mph). Sticks don't use this
+		SteerKey = {
+			Tap = 0.08, -- a tap opens the steering this much (share of full lock): smaller = finer taps...
+			TapFast = 0.045, -- ...and at speed (from FastFrom to FastTo studs/s)
+			TapTime = 0.08, -- it stays that small for this long (s); held longer it opens on...
+			Full = 0.3, -- ...to full lock at this time (s)...
+			FullFast = 0.18, -- ...and sooner at speed
+			FastFrom = 40,
+			FastTo = 100,
+			Curve = 1.3, -- how it opens: 1 = evenly, more = gently first
+			Follow = 25, -- the front wheels and the hands follow the key's curve this fast (per second): no jumps
+			Back = 3, -- let go: the held time runs back this much faster than it ran up
+		},
+		StickCurve = 1.3, -- a controller's stick: 1 = even, more = finer near the middle
 		PowerOversteer = 0.6, -- traction control off: flooring it lets the rear step out this much more
 		BumpKick = 0.18, -- body pitch kick (radians/s) per stud of sudden ground change over 0.45 (kerbs, ramps; was 0.5 from 0.18, owner 2026-11-02: the car jerked on every stud)
-		LiftEase = 5, -- how fast the body rises to a bump under its wheels (per second; settling back is SettleEase)
+		-- a step in the road (kerb, joint, stud) under both wheels of an axle: how fast the body rises to it / settles down from it, and
+		-- to one under a single wheel (per second). Slopes don't wait for these
+		LiftEase = 12,
 		SettleEase = 12,
+		OneEase = 3,
+		-- (27 Dec, owner: "the car doesnt slope down and it just levitates with a straight angle") the body on the road's slope
+		Road = {
+			Ahead = 0.017, -- the wheels look this many seconds (and half a frame) ahead: the body answers that much later
+			Firm = 0.9, -- how fast the body comes back to its ride height (x the root of its spring)
+			Reach = 4, -- ...and this many studs further down than they hang, to see the road fall away
+			Force = 1200, -- the most push up or down onto the road (studs/s2, gravity is 196)
+			Hold = 500, -- held down over a crest up to this (studs/s2): less = it flies sooner
+			Fall = 150, -- a wheel over nothing drops this fast (studs/s2): how the car tips off an edge
+			AirNose = 0.8, -- in the air the nose points this share of the way the car flies...
+			AirTurn = 4, -- ...and turns there this fast (per second)
+		},
 		-- realistic suspension (owner, 2026-10-24): a spring per wheel. spring: stiffness (its square
 		-- root sets how fast the body returns to its ride height); damp: the fastest the body moves up or
 		-- down on its springs (studs/s); bump / droop: how far a wheel can move up / down (studs). Soft
@@ -173,6 +202,10 @@ return function(Config)
 		ShiftBlur = 1,
 		LaunchKickFov = 7, -- a hard launch
 		LaunchBlur = 2,
+		-- (27 Dec, owner: "the launch control doesnt even launch") a launch-control start: about 0.3 to 0.5 s quicker to 60 mph
+		LaunchPush = 2.5, -- the extra push (x the car's own pull x its launch tune, 0.05 to 0.25): more = a harder launch
+		LaunchBuild = 0.5, -- hold brake and gas this long (s) for the full push; the revs climb to their level meanwhile
+		LaunchSquat = 35, -- the tail drops as it goes (degrees/s of kick)
 		-- (owner, 2026-11-10) a launch-control start makes no tyre smoke for this long (seconds, or until you lift); press the
 		-- brake again with the throttle still down (under BurnArmMph) and it's a burnout: the tyres spin and smoke on the spot
 		LaunchClean = 3,
@@ -258,6 +291,14 @@ return function(Config)
 			-- drift tyres keep the old cornering grip, so they still slide. 1 and 1 = before
 			CornerK = 1.35,
 			YawQuick = 0.8,
+			-- (27 Dec, owner: "when i start picking up speed and going fast, when i steer, it turns so slow") at speed the tyres were the
+			-- limit (not the steering): from CornerFrom to CornerTo studs/s (31 to 110 mph) CornerK grows to CornerFast, and
+			-- the tyres reach their best grip at a smaller slip (x PeakFast), so the car goes where the nose points sooner.
+			-- Not in a slide, on the handbrake or on drift tyres. CornerFast 1.35 and PeakFast 1 = before
+			CornerFast = 2,
+			PeakFast = 0.6,
+			CornerFrom = 40,
+			CornerTo = 140,
 			SlipPeak = 0.12, -- slip angle (radians, ~7 degrees) where the rear tyres grip hardest...
 			FrontPeakK = 1.12, -- ...the fronts a little later (a touch of understeer: stable at speed)
 			-- (owner, 2026-11-13: "fix cars understeering too much") with the steering help on, the front wheels turn no

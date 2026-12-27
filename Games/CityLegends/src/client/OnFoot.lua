@@ -34,6 +34,9 @@ local busy = false
 -- it returns the pill's label and what Y does, or nil to leave GET OUT
 OnFoot.driveAction = nil :: (() -> (string?, (() -> ())?))?
 local driveActionFn: (() -> ())? = nil
+-- (27 Dec) what F does now on foot ("GET IN", "RIDE", "GET OUT"); nil: nothing, so F is a punch (client/Punch sets it)
+OnFoot.offer = nil :: string?
+OnFoot.punch = nil :: (() -> ())?
 
 local function myCar(): Model?
 	local cars = workspace:FindFirstChild("PlayerCars")
@@ -197,6 +200,8 @@ function OnFoot.init()
 		end
 		if input.KeyCode == Enum.KeyCode.Y or input.KeyCode == Enum.KeyCode.DPadUp then
 			OnFoot.toggle()
+		elseif input.KeyCode == Enum.KeyCode.F and OnFoot.punch and OnFoot.active and not OnFoot.offer and not Driving.isDriving() then
+			OnFoot.punch() -- (with Shift too: he is running)
 		elseif input.KeyCode == Enum.KeyCode.F and not Driving.isDriving() and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
 			-- (2026-11-08) Shift + F beside your car: its scissor doors (client/CarDoors)
 			if Driving.onDoorKey then
@@ -221,6 +226,7 @@ function OnFoot.init()
 	-- the action pill: "GET OUT" when slow enough, "GET IN" beside your car
 	RunService.Heartbeat:Connect(function()
 		driveActionFn = nil
+		OnFoot.offer = nil
 		if Driving.isDriving() then
 			-- (after an empty tank F starts the engine, so the pill shows Y; while it runs F gets you out)
 			local key = if Driving.isEngineOn() then "F" else "Y"
@@ -243,14 +249,13 @@ function OnFoot.init()
 		elseif OnFoot.active then
 			local car, root = myCar(), hrp()
 			if rideSeat() then
-				UI.setAction("GET OUT", "F")
+				OnFoot.offer = "GET OUT"
 			elseif car and root and (car:GetPivot().Position - root.Position).Magnitude <= ENTER_RANGE then
-				UI.setAction("GET IN", "F")
+				OnFoot.offer = "GET IN"
 			elseif root and rideCar(root) then
-				UI.setAction("RIDE", "F")
-			else
-				UI.setAction(nil)
+				OnFoot.offer = "RIDE"
 			end
+			UI.setAction(OnFoot.offer, if OnFoot.offer then "F" else nil)
 		else
 			UI.setAction(nil)
 		end

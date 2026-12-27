@@ -25,6 +25,7 @@ local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Frame = require(script.Parent:WaitForChild("Frame"))
+local PunchData = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("PunchData"))
 
 local Sprint = {}
 
@@ -113,7 +114,8 @@ local function puff(h: Humanoid)
 		e.Parent = a
 		dust = e
 	end
-	(dust :: ParticleEmitter):Emit(2)
+	local e = dust :: ParticleEmitter
+	e:Emit(2)
 end
 
 local function step(dt: number)
@@ -125,7 +127,8 @@ local function step(dt: number)
 	elseif toggled and movedOn and h and h.MoveDirection.Magnitude < 0.05 then
 		toggled, movedOn = false, false -- (phone / pad: stopping switches it off; a tap while standing waits)
 	end
-	local want = ok and h ~= nil and (keyHeld or toggled or tester) and (onGround(h) or (wasOn and h.FloorMaterial == Enum.Material.Air))
+	local slow = player:GetAttribute("Slow") :: number? -- (27 Dec: the stun gun or the handcuffs, server/Guns)
+	local want = ok and h ~= nil and slow == nil and (keyHeld or toggled or tester) and (onGround(h) or (wasOn and h.FloorMaterial == Enum.Material.Air))
 	-- (a jump mid-sprint keeps the speed; a sprint only starts on the ground)
 	local target = if want then 1 else 0
 	local rate = if target > Sprint.k then RATE_UP else RATE_DOWN
@@ -139,7 +142,8 @@ local function step(dt: number)
 	end
 	if h and ok then
 		local base = StarterPlayer.CharacterWalkSpeed
-		h.WalkSpeed = base * (1 + (SPEED_MULT - 1) * k)
+		-- (27 Dec: Punched = somebody's fist pushed him a moment ago, server/Punch)
+		h.WalkSpeed = base * (1 + (SPEED_MULT - 1) * k) * (if player:GetAttribute("Punched") then PunchData.SlowTo else 1) * (slow or 1)
 		footsteps(h, 1 + (STEP_SPEED - 1) * k, dt)
 		bobT += dt * (6 + 5 * k)
 		h.CameraOffset = if k > 0 and onGround(h) then Vector3.new(math.sin(bobT) * 0.05 * k, math.abs(math.sin(bobT)) * 0.12 * k, 0) else Vector3.zero

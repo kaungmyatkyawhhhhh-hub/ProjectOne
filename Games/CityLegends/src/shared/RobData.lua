@@ -42,6 +42,17 @@ local D = {
 	StreakTime = 360, -- s to bring in the next bag
 	Hour = 180000, -- robbed money paid out in full in an hour, then a tenth (no honest hour gets there: t11_robberies)
 
+	-- (Config.Robberies.Jump) NEXT on the pay card: where the car comes out, the kerb lane 144 studs before the door, and the
+	-- way it looks. Only robberies with a drop-off under half a minute away: the way back is the only drive
+	JumpTime = 20, -- s after the pay
+	JumpFar = 1500, -- studs: nearer than this you drive there yourself
+	Jump = {
+		bank = { Vector3.new(38976.46, 17.32, 45225.34), Vector3.new(-0.999, 0, -0.038) },
+		atm1 = { Vector3.new(34585.5, 39.71, 27798.08), Vector3.new(0.132, 0, -0.991) },
+		atm2 = { Vector3.new(34604.3, 39.91, 27655.33), Vector3.new(0.13, 0, -0.991) },
+		atm3 = { Vector3.new(34901.8, 45.17, 25037.24), Vector3.new(-0.142, 0, 0.99) },
+	},
+
 	Truck = {
 		First = 150, -- s after the server starts
 		Every = 480, -- s from one start to the next

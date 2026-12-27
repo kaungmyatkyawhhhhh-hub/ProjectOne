@@ -106,7 +106,8 @@ Config.Testing = {
 Config.Parking = {
 	VipFee = 500, -- charged when you leave your car in a VIP bay (no cash: it's towed)
 	ParkedPerGarage = 8, -- parked cars in each basement
-	Tiers = { "Starter", "Mid" }, -- the kinds of car parked there
+	Tiers = { "Starter" }, -- the kinds of car parked there (27 Dec: no sports cars for nothing any more; was Starter and Mid)
+	StealEvery = 600, -- seconds between two thefts of one player
 	StealHold = 2.5, -- seconds to hold E to break in
 	StealStars = 1, -- police stars for a theft
 	RefillSeconds = { 90, 180 }, -- a stolen car's bay gets a new random car after this long
@@ -119,15 +120,21 @@ Config.Parking = {
 Config.CarJobs = { On = false } -- (off: the owner, 26 Dec: "Not fun")
 
 -- (26 Dec 2026) guns and the robberies' new parts; each can be switched off here. Numbers: shared/GunData.lua, RobData.lua
+Config.KnockPoles = true -- (27 Dec) cars knock over street lamps, poles, signs and trees, only a picture (client/Knock, shared/KnockData)
 Config.LivingMap = true -- (26 Dec) birds, leaves, wind, night sound; false = off, the old wind sound plays
 Config.Guns = { On = game:GetService("RunService"):IsStudio() } -- (in Studio only until the rating form is answered; then true)
+Config.Punch = true -- F on foot (shared/PunchData, server/Punch, client/Punch); false: F only gets you in a car
 Config.Robberies = {
 	Locks = true, -- the hand games (off: hold the button, as before)
 	Shutter = true, -- the bank and the Gems Museum close after a while: still inside = the bag is gone
 	Risk = true, -- crashes and a slow way back cost money from the bag
 	Streak = true, -- one bag after the other without being caught pays more
 	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
+	Jump = game:GetService("RunService"):IsStudio(), -- (27 Dec, a test: in Studio only) NEXT on the pay card brings you and your car to the next robbery: you only drive with a full bag
 }
+Config.BigPrison = true -- (27 Dec) the big prison behind the police station (shared/PrisonData, needs the map part Prison and ReplicatedStorage.PrisonKit); false = the four cells in the station (JailData)
+Config.SideStart = true -- (27 Dec) a visit starts with a side: BREAK OUT, POLICE or JUST DRIVE (server/Round.lua); false = the start from before
+Config.PlayerDots = { On = true } -- (27 Dec) the other players on the round map and the big map (server/PlayerDots, client/PlayerDots); false = only the police while you are wanted
 
 -- where players start (owner, 2026-10-23: "make block_3_2 near streetscape the players spawn"): a
 -- first car comes out on the street along this side of the block, and a player on foot with no car
@@ -1408,7 +1415,6 @@ Config.Goals = {
 		{ id = "car5", text = "Own 5 cars", stat = "cars", need = 5, cash = 15000, xp = 300 },
 		{ id = "lvl10", text = "Reach level 10", stat = "level", need = 10, cash = 15000, xp = 0 },
 		{ id = "pvpwin1", text = "Win a race against a player", stat = "pvpwins", need = 1, cash = 15000, xp = 300 },
-		{ id = "chips10", text = "Collect 10 chips", stat = "chips", need = 10, cash = 10000, xp = 200 },
 		{ id = "mile100", text = "Drive 100 miles", stat = "miles", need = 100, cash = 20000, xp = 400 },
 		{ id = "house1", text = "Buy a house", stat = "house", need = 1, cash = 25000, xp = 400 },
 		{ id = "bank1", text = "Rob the bank and get away", stat = "bank", need = 1, cash = 25000, xp = 400 },

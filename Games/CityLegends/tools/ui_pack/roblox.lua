@@ -201,13 +201,13 @@ HorizontalAlignment Padding SortOrder Wraps CellSize CellPadding FillDirectionMa
 DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea IgnoreGuiInset Offset Value CanvasSize ScrollBarThickness ScrollBarImageColor3
 ScrollBarImageTransparency AutomaticCanvasSize ScrollingDirection ScrollingEnabled CanvasPosition Modal PlaceholderText ClearTextOnFocus GroupTransparency GroupColor3
 NextSelectionUp NextSelectionDown NextSelectionLeft NextSelectionRight SelectionImageObject SelectionOrder SelectionGroup Selected HorizontalFlex VerticalFlex ItemLineAlignment TopImage
-BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset Brightness Contrast Saturation TintColor]]):gmatch("%S+") do PROPS[k] = true end
+BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset Brightness Contrast Saturation TintColor ActionText ObjectText HoldDuration MaxActivationDistance RequiresLineOfSight KeyboardKeyCode RequiresHandle CanBeDropped ManualActivationOnly]]):gmatch("%S+") do PROPS[k] = true end
 local GUI = { Frame = 1, TextLabel = 1, TextButton = 1, TextBox = 1, ImageLabel = 1, ImageButton = 1, ScrollingFrame = 1, ViewportFrame = 1, CanvasGroup = 1, VideoFrame = 1 }
 local BUTTON = { TextButton = 1, ImageButton = 1 }
 local function isA(c, want)
 	return c == want or want == "Instance" or (want == "GuiObject" or want == "GuiBase2d") and GUI[c] ~= nil or want == "GuiButton" and BUTTON[c] ~= nil or want == "LayerCollector" and c == "ScreenGui" or want == "UIComponent" and c:sub(1, 2) == "UI"
 end
-local EVENTS = { PromptTriggered = true, PromptShown = true, PromptHidden = true,}
+local EVENTS = { PromptTriggered = true, Triggered = true, PromptShown = true, PromptHidden = true,}
 for k in ("Activated MouseEnter MouseLeave MouseButton1Down MouseButton1Up MouseButton1Click InputBegan InputEnded InputChanged ChildAdded ChildRemoved DescendantAdded DescendantRemoving AncestryChanged Destroying FocusLost Event OnClientEvent Changed SelectionGained SelectionLost CharacterAdded AttributeChanged Stopped Ended OnTeleport Idled TouchPinch"):gmatch("%S+") do EVENTS[k] = true end
 local DEF = {
 	BackgroundTransparency = function() return 0 end, Visible = function() return true end, Enabled = function() return true end, ZIndex = function() return 1 end, Rotation = function() return 0 end,

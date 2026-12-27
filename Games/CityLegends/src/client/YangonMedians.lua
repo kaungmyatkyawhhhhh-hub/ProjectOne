@@ -223,7 +223,7 @@ local function buildChunk(key: string, pieces: { any }, folder: Instance): Model
 				q.CFrame = at * CFrame.new(tp.c)
 				q.Parent = m
 			end
-			part(m, Vector3.new(0.6, 30, 0.6), cf * CFrame.new(0, 15, 0), Color3.new(), Enum.Material.SmoothPlastic, nil, true).Transparency = 1 -- (the post's collision)
+			part(m, Vector3.new(0.6, 30, 0.6), cf * CFrame.new(0, 15, 0), Color3.new(), Enum.Material.SmoothPlastic, nil, not Config.KnockPoles).Transparency = 1 -- (the post's collision; none when a car knocks it over)
 		end
 		-- the strip: a planted soil bed with a red-and-white banded kerb down each side (bands STEP / 2 long)
 		local hash = math.floor(mid.X / STEP + 0.5) + math.floor(mid.Z / STEP + 0.5)

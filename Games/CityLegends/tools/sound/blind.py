@@ -11,6 +11,7 @@ once = it mixed them up, a VOICE that says "Pair 1. Sound A." = every clear pair
 and not that two are the same: so both orders, and quality is measured here (treble, clipping), not asked."""
 import json, os, random, re, subprocess, sys, wave
 import numpy as np
+LONG, LONGS = 6, ("Shutter", "Escaped", "PrisonBreakout", "CableZip", "PowerDown", "PowerUp")
 MARK, HEAD, GAP, PAIRS = "electronicpingshort.wav", 1.5, 0.45, 5
 # name, how often, seconds between, the call, what the judge is told
 T = [
@@ -49,6 +50,13 @@ if os.environ.get("FIRST"): # moments that never had a sound: recorded for the o
     T = [(n, k, g, 'SP.play("%s", 1)' % n, s) for n, k, g, s in (("Wanted", 1, 1, "First star"), ("Escaped", 1, 1, "You got away"), ("ParcelUp", 1, 1, "You take the parcel"),
         ("Delivered", 1, 1, "Delivered"), ("Lost", 1, 1, "Second in a duel"), ("Spotted", 1, 1, "Police radio"), ("Shutter", 4, 1, "The shutter comes down"), ("Keys", 1, 1, "Your new car"),
         ("GunHitLight", 3, 0.5, "A shot hits, small"), ("GunHitHeavy", 2, 1, "A shot hits, big"), ("KnockPole", 2, 1.2, "You hit a pole"), ("KnockTree", 2, 1.2, "You hit a small tree"))]
+    if os.environ["FIRST"] == "prison": # (27 Dec) the prison, the punch and the falling poles
+        T = [(n, k, g, 'P("%s", %s)' % (n, v), s) for n, k, g, v, s in (("PunchSwing", 3, 0.6, 0.6, "Punch, into the air"), ("PunchHit", 3, 0.6, 0.8, "Punch hits a player"), ("PunchMetal", 2, 0.7, 0.8, "Punch on metal"),
+            ("PunchWood", 2, 0.7, 0.8, "Punch on wood"), ("PrisonDoor", 1, 1, 1, "Your cell door"), ("PrisonGate", 1, 1, 1, "A gate slides"), ("PrisonGateEnd", 2, 1, 1, "The gate shuts"),
+            ("GratePull", 3, 0.8, 1, "You pull the drain lid"), ("GrateOpen", 1, 1, 1, "The lid is open"), ("DrainDrip", 3, 0.6, 1, "Drops in the drain"), ("DrainGate", 1, 1, 1, "A water gate"),
+            ("CableGrab", 1, 1, 1, "You grab the cable"), ("CableZip", 1, 1, 1, "You ride the cable"), ("CableLand", 1, 1, 1, "You land"), ("FusePull", 3, 0.6, 1, "You knock the fuses out"),
+            ("PowerDown", 1, 1, 1, "The power goes off"), ("PowerUp", 1, 1, 1, "The power is back"), ("PrisonBreakout", 1, 1, 1, "You are free"), ("SearchLamp", 1, 1, 1, "The lamp finds you"),
+            ("KnockPole", 1, 1, 1, "A pole is hit"), ("KnockPoleLand", 1, 1, 1, "The pole lands"), ("KnockSign", 1, 1, 1, "A sign is hit"), ("KnockTreeLand", 1, 1, 1, "A tree lands"))]
     T = [(n, 1 if n == "Shutter" else k, g, c, s) for n, k, g, c, s in T]
 QUESTION = ("In this audio a voice says 'Pair %d. Sound A.' and then you hear a game sound, then 'Sound B.' and another one, and so on for %d pairs. "
  "For each pair write one line: what you hear in A (a few words), what you hear in B, then which one fits the moment better and sounds more like a real recording of the real thing: "
@@ -57,7 +65,7 @@ def plan():
     t, out = HEAD, []
     for name, n, gap, call, says in T:
         for which in SIDES:
-            long = (n - 1) * gap + (6 if name in ("Shutter", "Escaped") else 1.9)
+            long = (n - 1) * gap + (LONG if name in LONGS else 1.9)
             out.append((name, which, round(t, 3), round(long, 3))); t += long + GAP
     return out, t
 def make(out):
@@ -118,7 +126,7 @@ task.spawn(function()
 				if not ok then table.insert(said, e[1] .. ": " .. tostring(err)) end
 				if i < n then local till = at + i * gap while os.clock() - t0 < till do task.wait() end end
 			end
-			at += (n - 1) * gap + (if e[1] == "Shutter" or e[1] == "Escaped" then 6 else 1.9) + %s
+			at += (n - 1) * gap + (if ({ %s })[e[1]] then %s else 1.9) + %s
 		end
 	end
 	while os.clock() - t0 < at do task.wait() end
@@ -129,7 +137,7 @@ task.spawn(function()
 	print("[Blind] done " .. table.concat(said, " | "))
 end)
 return "plays %d events, not loaded: " .. table.concat(missing, " ")
-''' % (calls, SIDES[0], MARK, HEAD, ", ".join('"%s"' % w for w in SIDES), GAP, len(T)))
+''' % (calls, SIDES[0], MARK, HEAD, ", ".join('"%s"' % w for w in SIDES), ", ".join("%s = true" % n for n in LONGS), LONG, GAP, len(T)))
     print("events", len(T), "| record at least %d seconds, plus the time the files need to load (up to 25)" % (end + 6))
 def load(p):
     w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).mean(1) / 32768; return a, w.getframerate()

@@ -40,7 +40,7 @@ local function still(w: any)
 	wires[w] = nil
 end
 local function upright(L: any, t: any)
-	if t.q.Parent then
+	if t.q.Parent and not t.q:GetAttribute("Knocked") then -- (client/Knock has it: it falls or lies)
 		L.put(t.q, t.cf)
 	end
 	trees[t] = nil
@@ -109,7 +109,7 @@ function Wind.step(L: any, dt: number)
 	for t, at in trees do
 		if now >= at then
 			trees[t] = now + (if t.d < NEAR then FAST_STEP else SLOW_STEP)
-			if t.q.Parent then
+			if t.q.Parent and not t.q:GetAttribute("Knocked") then
 				local g = L.gustAt(t.foot)
 				local a = CALM * math.sin(now * 1.1 + t.phase) + GUST * g * (0.8 + 0.2 * math.sin(now * 2.6 + t.phase))
 				L.move(t.q, CFrame.new(t.foot) * CFrame.fromAxisAngle(axis, a) * (t.cf - t.foot))

@@ -1440,3 +1440,14 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   4. The player's own screen answers at once, the server judges with the same file afterwards. Never wait for the net to show a hit.
   5. **On the real thing, in the world, not a flat picture on the screen** (owner on the first version: "i dont think all robberies should be in 2d"). The lamp sits on the door, the money comes out of the machine's own slot, your own arms reach in. Keep the rules on a flat sheet in the world and only the drawing in 3D: nothing in the rules or the server changes.
   6. Look at every place once with the real door open, at night and with a mistake: that is where parts stand in the picture.
+
+## 27 Dec 2026 - Myanmar City: "they would rather play Driving Empire" (owner played the live version for an hour)
+- **Felt bad:** *"the jail looks so small"*, *"i dont even need to rob stuff anymore"* (a stolen sports car every two minutes), *"levitates with a straight angle"* on slopes, *"it turns alot ... it turns so slow"*, *"gtr r34 dont have tyres"*, *"the launch control doesnt even launch"*, *"are u even doing these"*.
+- **Causes:** (1) Every part was built and judged alone; nobody played the whole hour and asked "what is this game about?". The main thing (breaking out, robbing, chasing) was a side road behind the driving. (2) A test Play drove on flat road, straight, in one car: slopes, crests, small taps on the keys and the other 58 cars were never looked at. (3) A second way to get rich (stealing) was added without asking what it does to the first. (4) Three days of work sat in saves that players never saw, and the owner was not told.
+- **Rules:**
+  1. **The first minute shows what the game is about.** If the game is cops and robbers, the first screen asks which side, and the first place is the prison.
+  2. **A car is only finished after the ugly drive:** up a ramp, over a crest, down into a garage, small taps at 20 and 120 mph, launch, brake, with the camera beside the car. `tools/perf/test_steering.py` checks slopes, taps and launch.
+  3. **Look at every wheel from the side:** straight axle, a tyre you can see (rim at most 0.82 of the wheel), sharp from 30 studs. One bad wheel means look at all cars.
+  4. **Before a new way to earn:** how much an hour does the best old way pay, and does the new one beat it? If yes, a limit goes in with it.
+  5. **Things on the road answer the car:** what a kid drives into falls, rings or splashes.
+  6. **Tell the owner without being asked what is live and what is only saved.** What he plays is the live version, not the one in Studio.

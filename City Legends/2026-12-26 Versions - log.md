@@ -3,6 +3,10 @@
 Older lines from the top of [[2026-12-24 Release check]], moved here unchanged on 26 Dec 2026, newest first. **Not the state of today:** what is live and ready stands in the three lines there. Which versions may be published: `Games/CityLegends/tools/releases.txt`.
 
 ## Saves of 27 Dec 2026 after 3029 (none of them for a publish yet)
+- **3066** (about 09:25): Studio saved it by itself when the PC programs were closed. Holds the whole prison and the new scripts, but also the five `PrisonHold_*` folders and test tools. **Never publish it.** 3060 to 3065: the same, steps on the way.
+- **3059**: 3057 plus straight wheels on the imported cars (36 straightened, 426 pieces sharp from afar). No check on it.
+- **3057** (about 08:05): SHORT 14 of 14. Better real sounds not on yet, Novotel by night clean, one building out of another.
+- 3048 to 3056, 3058: autosaves and tests in between. Never publish one of them.
 - **3047** (06:57): everything of 3040, The Central's new shop corner, the red balloon over the first drop ([[2026-12-26 Invisible tutorial - test]]), drivers' heads under every roof (`shared/RoofLine`), level news waits while big words show. SHORT 13 of 14; the red row was three harmless names, now marked, offline check 7 of 7. No FULL yet.
 - **3040** (about 06:10): real materials on 21 famous places ([[2026-12-26 Real materials on the famous places]]), all scripts of the night equal to the repo.
 - 3030 to 3039, 3041 to 3046: autosaves and tests in between. Never publish one of them.

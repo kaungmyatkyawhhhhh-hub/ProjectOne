@@ -341,7 +341,7 @@ if HOW ~= "bare" then
 		assert(UI.screen(), "no screen for the hand game")
 		assert(l.part and l.dir and #l.p.notes > 5 and l.game == "catch")
 		R.services.ProximityPromptService.Enabled = false
-		g = { t0 = l.t0, p = l.p, from = cam.CFrame, fov = cam.FieldOfView, game = { take = function(me2, i)
+		g = { t0 = l.t0, p = l.p, from = cam.CFrame, fov = cam.FieldOfView, game = { notes = l.p.notes, take = function(me2, i)
 			local t = workspace:GetServerTimeNow() - me2.t0
 			local n = me2.p.notes[i]
 			assert(not n.red and t > n.t + 0.1 and t < n.t + n.life, "a note that is not there")

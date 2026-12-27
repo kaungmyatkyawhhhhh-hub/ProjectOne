@@ -85,6 +85,32 @@ return function(E: any)
 		roadOverlap.MaxParts = 0
 		return any
 	end
+	-- (27 Dec, owner: "make it easier to microsteer") a key or a phone's arrow is all or nothing, so the time it is held says
+	-- how much: a tap opens the steering a little (Tap), held longer it opens on to full. Let go = straight at once, but a
+	-- key pressed again right away goes on from where it was (keyHold runs back Back times as fast)
+	local function keySteer(s: any, want: number, dt: number): number
+		local K = Config.DrivingFeel.SteerKey
+		local fast = math.clamp((s.vel.Magnitude - K.FastFrom) / (K.FastTo - K.FastFrom), 0, 1)
+		local tap, tapT, full = K.Tap + (K.TapFast - K.Tap) * fast, K.TapTime, K.Full + (K.FullFast - K.Full) * fast
+		local h, dir = s.keyHold, math.sign(want)
+		local left = dt
+		if h * dir <= 0 and h ~= 0 then
+			local back = math.min(left, math.abs(h) / K.Back)
+			h -= math.sign(h) * back * K.Back
+			left -= back
+			if math.abs(h) < 1e-6 then
+				h = 0
+			end
+		end
+		h += dir * left
+		local mid = math.abs(h) - left / 2 -- (this frame's middle: a tap turns the same at 30 and at 120 frames a second)
+		s.keyHold = math.clamp(h, -full, full)
+		if h * dir <= 0 then
+			return 0
+		end
+		local open = math.clamp((mid - tapT) / (full - tapT), 0, 1) ^ K.Curve
+		return want * (tap + (1 - tap) * open)
+	end
 	function Driving.step(dt: number)
 		local s = E.get_state()
 		if not s or not s.root.Parent then
@@ -95,8 +121,11 @@ return function(E: any)
 		dt = math.min(dt, 1 / 20) * timeK
 		local root = s.root
 		local throttleKey, brake, steerIn, handbrake, clutch = readInput()
+		local steerKeys = not E.get_steerFine()
 		if Driving.guide then
+			local asked = steerIn
 			throttleKey, brake, steerIn, handbrake = Driving.guide(s, dt, throttleKey, brake, steerIn, handbrake)
+			steerKeys = steerKeys and steerIn == asked -- (the first drive steers by itself: already fine)
 		end
 		-- Studio test hooks (Claude's driving tests): TestGearbox sets the gearbox
 		if RunService:IsStudio() then
@@ -129,6 +158,13 @@ return function(E: any)
 		-- the car round at 200 km/h
 		if UI.isTouch and Driving.assist > 0 then
 			steerIn *= 1 - Config.DrivingFeel.TouchSteerAssist * Driving.assist * math.clamp(s.vel.Magnitude / s.topSpeed, 0, 1)
+		end
+		-- (a slide is steered with the whole key at once, as before)
+		local shaped = steerKeys and not s.drifting and not handbrake
+		if shaped then
+			steerIn = keySteer(s, steerIn, dt)
+		else
+			s.keyHold = if steerKeys then steerIn * Config.DrivingFeel.SteerKey.Full else 0
 		end
 		-- the engine: the starter turns it over for a moment, then it runs; off, the pedal does nothing
 		if s.cranking > 0 then
@@ -247,8 +283,14 @@ return function(E: any)
 		if s.burnout then
 			holding = false -- (the pedals are the burnout's, not launch control's)
 		end
-		if s.launchReady and not holding and not s.burnout and throttle > 0.5 and brake <= 0.3 then
+		-- (27 Dec, owner: "the launch control doesnt even launch") it did, but gave nothing you could feel (0.1 s to 60): the brake
+		-- faded out over the first third of a second, and traction control cut the extra pull. Now the brake lets go at once, and
+		-- the push (below) comes on top of the tyres, more the longer the revs were held (LaunchBuild). Any gas that holds it launches it
+		if s.launchReady and not holding and not s.burnout and throttle > 0.3 and brake <= 0.3 then
 			s.launch = 0.8
+			s.brakeIn = 0
+			s.launchPush = math.min(1, s.launchT / DF.LaunchBuild)
+			s.pitchVel += math.rad(DF.LaunchSquat) * s.launchPush
 			s.report.launch += 1
 			-- (owner, 2026-11-10: "when doing launch control there is tire smoke ... remove that") the start itself is clean
 			s.launchClean = DF.LaunchClean
@@ -261,6 +303,10 @@ return function(E: any)
 			UI.toast("Launch control: let go of the brake")
 		end
 		s.launchReady = holding
+		s.launchT = if holding then s.launchT + dt else 0
+		if s.launch <= 0 then
+			s.launchPush = 0
+		end
 		s.engine:setLaunch(holding)
 		-- a launch: the view kicks wide and blurs for a moment, the camera is thrown back
 		if s.launch > launchWas + 0.5 then
@@ -404,94 +450,125 @@ return function(E: any)
 			end
 		end
 		-- the suspension: a ray down from each wheel finds the road under it; how far the wheel sits
-		-- from where it should be is its spring's travel. The springs together carry the body (one
-		-- force through its middle; the tilt comes from the road plane below)
+		-- from where it should be is its spring's travel. The springs together carry the body.
+		-- (27 Dec, owner: "when going to like slopes the car doesnt slope down and it just levitates with a straight angle") the
+		-- body lies on the road plane through four points, one per wheel (c.y, a height). A point goes up and down with a
+		-- slope at once: the part of its change that the road's own slope explains is taken over whole. What is left is a step
+		-- (kerb, stud, road joint) and eases in: quickly for both wheels of an axle, slowly for one wheel alone. Before, the
+		-- whole plane was eased, a third of a second behind on every ramp, and level as soon as one wheel's ray missed
 		local sp = s.susp
+		local RD = DF.Road
 		local up = root.CFrame.UpVector
-		local sum, nOn = 0, 0
+		local actual = root.AssemblyLinearVelocity
+		local actualFlat = Vector3.new(actual.X, 0, actual.Z)
+		local plane = s.groundUp
+		local function along(v: Vector3, n: Vector3): number -- how much higher the slope n is, v further on
+			return -(n.X * v.X + n.Z * v.Z) / n.Y
+		end
+		-- (the body answers a moment later, half a frame and a little, so the wheels look that moment ahead)
+		local rolling = actualFlat / math.max(timeK, 0.05)
+		local ahead = rolling * (RD.Ahead + dt / 2)
+		ahead += Vector3.new(0, along(ahead, plane), 0)
+		local under = root.Position - up * (s.halfHeight - s.rideDrop + 0.025) -- where the road is when the car stands on it
+		local bottom = under + ahead
+		local nOn, near = 0, sp.droop + 0.6
 		for _, c in s.corners do
-			local origin = root.CFrame:PointToWorldSpace(c.at) + up * 1
-			local r = workspace:Raycast(origin, -up * (1 + c.rest + sp.droop + 0.6), rayParams)
+			local origin = root.CFrame:PointToWorldSpace(c.at) + up + ahead
+			local r = workspace:Raycast(origin, -up * (1 + c.rest + near + RD.Reach), rayParams)
+			-- a wheel with nothing under it stands on the plane as it is: it has no say
+			local hang = origin - up * (1 + c.rest - s.rideDrop)
+			hang = Vector3.new(hang.X, bottom.Y + along(hang - bottom, plane), hang.Z)
+			local last, n0 = c.last, c.nrm
+			c.gap, c.hit, c.mat, c.last, c.nrm, c.step, c.on = sp.droop, nil, nil, nil, nil, 0, false
+			c.at3 = hang
 			if r and r.Normal.Y > 0.6 then
-				c.gap = (r.Distance - 1) - (c.rest - s.rideDrop) -- above zero: the road is lower than the wheel's rest
-				c.hit = r.Position
-				c.mat = r.Material
-				c.partName = r.Instance.Name
-				c.nrm = r.Normal
-				sum += c.gap
-				nOn += 1
-			else
-				c.gap = sp.droop
-				c.hit = nil
-				c.mat = nil
+				local p, n = r.Position, r.Normal
+				local gap = (r.Distance - 1) - (c.rest - s.rideDrop) -- above zero: the road is lower than the wheel's rest
+				local moved = if last then p - last else Vector3.zero
+				local y = c.y or p.Y
+				if math.abs(moved.X) + math.abs(moved.Z) > 6 + 2 * rolling.Magnitude * dt then
+					y = p.Y -- (put somewhere else)
+					c.y = y
+				elseif last and n0 then
+					if n:Dot(n0) < 0.95 then
+						n = n0 -- (the bevel of a kerb or a stud, for a frame; a real slope is still there in the next)
+					end
+					local a, b = along(moved, n0), along(moved, n)
+					y += math.clamp(moved.Y, math.min(a, b), math.max(a, b))
+				end
+				c.last, c.nrm = p, r.Normal
+				-- on the road, or just over it where the road falls away under the car; not where it ends in a drop
+				if gap <= near or p.Y - y > -near then
+					c.on, c.gap, c.mat, c.partName = true, gap, r.Material, r.Instance.Name
+					c.at3 = Vector3.new(p.X, y, p.Z)
+					c.step = p.Y - y
+					nOn += 1
+					if gap <= near then
+						local here = p - ahead -- (under the wheel itself)
+						c.hit = Vector3.new(here.X, p.Y - along(ahead, r.Normal), here.Z)
+					end
+				end
 			end
 		end
 		-- The springs act as a vertical speed for the body, which the physics holds every physics step
-		-- (a force set once a frame overshot at low frame rates: a dropped car bounced 7 studs high).
-		-- The body rises or sinks back to its ride height at the spring's own rate, plus the road's own
-		-- climb or fall under it, and the damping is the speed limit on the way.
+		-- (a force set once a frame overshot at low frame rates: a dropped car bounced 7 studs high): up or down with the
+		-- road plane, plus the way back onto it at the spring's own rate (the damping is its limit)
 		if nOn > 0 then
-			-- the springs' mean travel, smoothed: the body follows the road, not each stud under a
-			-- wheel (it rises more slowly than it settles, so a bump doesn't throw it up)
-			local raw = sum / nOn
-			local prev = s.gapSm or raw
-			local k = if raw < prev then DF.LiftEase else DF.SettleEase
-			s.gapSm = prev + (raw - prev) * math.min(1, dt * k)
-			local avg = s.gapSm
-			local rate = math.sqrt(sp.spring) * 0.45
-			local vy = -avg * rate
-			-- (fewer wheels on the road: over an edge the car drops away freely)
-			if nOn < #s.corners then
-				vy = math.min(vy, root.AssemblyLinearVelocity.Y)
-			end
-			s.vyTarget = math.clamp(vy, -sp.damp, sp.damp)
-		else
-			s.vyTarget = nil
-			s.gapSm = nil
-		end
-		-- the road plane under the four wheels: the body lies along it (one wheel up a kerb tips it; a
-		-- crest or a dip pitches it). In the air it eases back level.
-		local upNow = Vector3.yAxis
-		do
-			local fl, fr, rl, rr
+			local fall, middle = 0, Vector3.zero
+			local pts: { [string]: Vector3 } = {}
 			for _, c in s.corners do
-				if c.hit then
-					if c.front then
-						if c.left then
-							fl = c.hit
-						else
-							fr = c.hit
-						end
-					else
-						if c.left then
-							rl = c.hit
-						else
-							rr = c.hit
-						end
+				local y = (c.at3 :: Vector3).Y
+				local mate = c -- (the other wheel of its axle)
+				for _, o in s.corners do
+					if o ~= c and o.front == c.front then
+						mate = o
 					end
+				end
+				if c.on then
+					local step = c.step :: number
+					local other = if mate.on then mate.step :: number else 0
+					local both = if step * other > 0 then math.sign(step) * math.min(math.abs(step), math.abs(other)) else 0
+					local ease = both * (1 - math.exp(-dt * (if both > 0 then DF.LiftEase else DF.SettleEase))) + (step - both) * (1 - math.exp(-dt * DF.OneEase))
+					y += ease
+					c.fall, c.edge = 0, c.at3
+				else
+					-- no road under this wheel: a tyre rolls over a narrow gap. Past that it drops: the whole axle with ground in
+					-- reach, or when the car's middle is over the edge
+					local past = c.edge == nil or ((c.at3 :: Vector3) - c.edge :: Vector3).Magnitude > 1
+					c.fall = if past and (not hit or (c.last ~= nil and not mate.on)) then (c.fall or 0) + RD.Fall * dt else 0
+					y -= (c.fall :: number) * dt
+					fall += (c.fall :: number) / #s.corners
+				end
+				c.y = y
+				local at = Vector3.new((c.at3 :: Vector3).X, y, (c.at3 :: Vector3).Z)
+				pts[(if c.front then "f" else "r") .. (if c.left then "l" else "r")] = at
+				middle += at / #s.corners
+			end
+			local len = (pts.fl + pts.fr) / 2 - (pts.rl + pts.rr) / 2
+			local wide = (pts.fr + pts.rr) / 2 - (pts.fl + pts.rl) / 2
+			if len.Magnitude > 0.5 and wide.Magnitude > 0.5 then
+				local nrm = wide.Unit:Cross(len.Unit)
+				if nrm.Y > 0.6 then
+					s.groundUp = nrm.Unit
 				end
 			end
-			if fl and fr and rl and rr then
-				local along = (fl + fr) / 2 - (rl + rr) / 2
-				local across = (fr + rr) / 2 - (fl + rl) / 2
-				if along.Magnitude > 0.5 and across.Magnitude > 0.5 then
-					local nrm = across.Unit:Cross(along.Unit)
-					if nrm.Y > 0.6 then
-						upNow = nrm.Unit
-					end
-				end
-			elseif hit and hit.Normal.Y > 0.75 then
-				upNow = hit.Normal
+			local off = middle.Y + along(under - middle, s.groundUp) - under.Y -- (over zero: the car sits too low)
+			local want = along(rolling, s.groundUp) - fall + math.clamp(off * math.sqrt(sp.spring) * RD.Firm, -sp.damp, sp.damp)
+			-- (held down on the road over a crest, but not harder than Hold: over a sharp one at full speed it still flies)
+			s.vyTarget = math.max(want, actual.Y / math.max(timeK, 0.05) - RD.Hold * dt)
+		else
+			-- in the air the nose follows the way the car flies (up off a ramp, down to land)
+			s.vyTarget = nil
+			local dir = forwardFromYaw(s.yaw)
+			local v = actualFlat:Dot(dir)
+			local arc = math.clamp(math.atan2(actual.Y, math.max(math.abs(v), 20)) * RD.AirNose, -0.6, 0.45) * (if v < 0 then -1 else 1)
+			local tilt = Vector3.new(0, math.cos(arc), 0) - dir * math.sin(arc)
+			s.groundUp = plane:Lerp(tilt, 1 - math.exp(-dt * RD.AirTurn)).Unit
+			for _, c in s.corners do
+				c.y, c.fall = (c.at3 :: Vector3).Y, 0
 			end
 		end
-		-- (the road plane eases in: a sudden tilt of more than ~6 degrees is one wheel on a stud, which
-		-- tilts the body only slowly; a real change of slope comes through within a few tenths)
-		local tiltRate = if nOn == 0 then 2 elseif upNow:Dot(s.groundUp) < 0.9945 then 3 else 8
-		s.groundUp = s.groundUp:Lerp(upNow, math.min(1, dt * tiltRate)).Unit
 		s.grounded = nOn > 0
-
-		local actual = root.AssemblyLinearVelocity
-		local actualFlat = Vector3.new(actual.X, 0, actual.Z)
 
 		-- in the air (a ramp, the viaduct's kinks, a kerb at speed) and the landing: the body
 		-- compresses, the nose dips, the camera thumps, a hard one bangs
@@ -584,8 +661,16 @@ return function(E: any)
 				if throttle > 0 and speedFrac < 1 and not (s.capTop and fwdSpeed >= s.capTop) then -- at top speed the limiter holds it there
 					local pull = if s.electric then evPull(math.max(speedFrac, 0)) else torqueCurve(math.max(rev, 0.3)) * gearMul(gearNow)
 					local push = s.accel * s.powerK * throttle * pull * (if s.launch > 0 then s.launchK else 1)
+					-- (27 Dec) both pedals down, slow and straight: the brake wins. Gas a moment before the brake and a fast car crept on for
+					-- up to two seconds before launch control took hold
+					if brake > 0.5 and not s.burnout and math.abs(s.steer) < 0.3 and Config.spsToMph(fwdSpeed) < DF.BurnArmMph then
+						push = 0
+					end
 					a += push
 					aEng += push
+					if s.launchPush > 0 then
+						a += s.accel * (s.launchK - 1) * DF.LaunchPush * s.launchPush * throttle -- (not through the tyres' limit)
+					end
 				elseif throttle == 0 and fwdSpeed > 2 and not (axleOn and brake > 0.3) then
 					-- engine braking (regen on an electric car); not under hard braking (the clutch is out)
 					local eb = 3 + 6 * math.min(rev, 1)
@@ -689,7 +774,10 @@ return function(E: any)
 			-- finer at speed
 			local speedAbs = math.abs(fwdSpeed)
 			local steerRate = DF.SteerRate * (if math.abs(steerIn) > math.abs(s.steer) then 1 else 1.4) / (1 + speedAbs / DF.SteerSlowdown)
-			s.steer += (steerIn - s.steer) * math.min(1, dt * steerRate)
+			if shaped and steerIn ~= 0 then
+				steerRate = DF.SteerKey.Follow -- (the key's own curve is the slow part)
+			end
+			s.steer += (steerIn - s.steer) * (1 - math.exp(-dt * steerRate))
 			-- (owner, 2026-11-22: "make the car steering lighter ... going fast in a curve the car understeer alot": the lock
 			-- fell away with speed from 70 studs/s; now from 96, about a third more lock at 150 mph)
 			local maxAngle = math.rad(36) * s.steerK / (1 + (speedAbs / 96) ^ 1.3)
@@ -751,6 +839,7 @@ return function(E: any)
 					throttle = if engaged and gearNow > 0 then throttle else 0,
 					top = s.topSpeed,
 					drift = s.driftTyres,
+					sliding = s.drifting,
 				}, dt)
 				-- a burnout: the driven tyres spin flat out on the spot (the wheels, the smoke and the squeal follow `spin`)
 				if s.burnout then
@@ -968,8 +1057,8 @@ return function(E: any)
 			if engaged and gearNow > 0 and throttle > 0.8 and fwdSpeed >= -1 and sf < 0.12 then
 				cry = (1 - sf / 0.12) * (if s.tc then 0.75 else 1)
 			end
-			if s.launch > 0 then
-				cry = 1
+			if s.launch > 0.35 then
+				cry = 1 -- (27 Dec: a chirp, it cried for the whole 0.8 s)
 			end
 			s.chirp = math.max(0, s.chirp - dt)
 			if s.chirp > 0 then
@@ -999,7 +1088,7 @@ return function(E: any)
 			local newRight = Vector3.new(math.cos(s.yaw), 0, -math.sin(s.yaw))
 			s.vel = newFwd * fwdSpeed + newRight * latSpeed
 			s.lv.MaxForce = root.AssemblyMass * 400
-			s.lv.MaxAxesForce = Vector3.new(root.AssemblyMass * 400, root.AssemblyMass * 320, root.AssemblyMass * 400)
+			s.lv.MaxAxesForce = Vector3.new(root.AssemblyMass * 400, root.AssemblyMass * DF.Road.Force, root.AssemblyMass * 400)
 		else
 			s.lv.MaxForce = root.AssemblyMass * 8
 			s.steer += (steerIn - s.steer) * math.min(1, dt * 6)
@@ -1010,9 +1099,7 @@ return function(E: any)
 			if s.airT > 0.5 then
 				s.vel = actualFlat
 			end
-			-- in the air the nose follows the arc (up off a ramp, down to land)
-			local arc = math.clamp(math.atan2(actual.Y, math.max(actualFlat.Magnitude, 1)) * 0.6, -0.35, 0.35)
-			s.pitch += (arc - s.pitch) * math.min(1, dt * 2)
+			s.pitch *= math.exp(-dt * 4) -- (the nose follows the arc: the road plane above)
 			s.pitchVel *= math.exp(-dt * 4)
 		end
 
@@ -1178,11 +1265,9 @@ return function(E: any)
 
 		if s.vyTarget and s.grounded then
 			-- on its wheels: the suspension holds the vertical speed too, following the road's climb
-			local nrm = s.groundUp
-			local climb = if nrm.Y > 0.5 then -(nrm.X * s.vel.X + nrm.Z * s.vel.Z) / nrm.Y else 0
 			s.lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
 			s.lv.ForceLimitMode = Enum.ForceLimitMode.PerAxis
-			s.lv.VectorVelocity = Vector3.new(s.vel.X, climb + s.vyTarget, s.vel.Z) * timeK
+			s.lv.VectorVelocity = Vector3.new(s.vel.X, s.vyTarget, s.vel.Z) * timeK
 		else
 			s.lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
 			s.lv.ForceLimitMode = Enum.ForceLimitMode.Magnitude
@@ -1191,8 +1276,8 @@ return function(E: any)
 		do
 			local look = CFrame.Angles(0, s.yaw, 0).LookVector
 			local n = s.groundUp
-			local along = (look - n * look:Dot(n)).Unit
-			s.ao.CFrame = CFrame.fromMatrix(Vector3.zero, along:Cross(n).Unit, n, -along) * CFrame.Angles(s.pitch, 0, s.roll)
+			local nose = (look - n * look:Dot(n)).Unit
+			s.ao.CFrame = CFrame.fromMatrix(Vector3.zero, nose:Cross(n).Unit, n, -nose) * CFrame.Angles(s.pitch, 0, s.roll)
 		end
 		s.lastCommand = s.vel * timeK
 
@@ -1249,7 +1334,7 @@ return function(E: any)
 			elseif s.electric then
 				target = 0.1 + 0.85 * frac -- the motor's speed: no gears, no limiter
 			elseif s.launchReady then
-				target = s.launchRev -- launch control holds the revs, steady
+				target = 0.12 + (s.launchRev - 0.12) * math.min(1, s.launchT / DF.LaunchBuild) -- launch control: the revs climb, then hold steady
 				s.rpm = target
 			elseif s.burnout or (s.axle and throttle > 0.6 and fs > -1 and s.axleOut ~= nil and s.axleOut.spin >= Config.DrivingFeel.Axle.SpinRedline) then
 				-- (owner, 2026-11-13: "when doing donuts or burnout it redline") the driven tyres spinning free (a burnout,

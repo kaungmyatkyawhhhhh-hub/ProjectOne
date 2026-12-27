@@ -295,14 +295,14 @@ function OnFoot.init(c: Ctx)
 		if not (car and root and hrp) then
 			return false
 		end
-		if (hrp.Position - root.Position).Magnitude > ENTER_RANGE then
+		if (hrp.Position - root.Position).Magnitude > ENTER_RANGE or player:GetAttribute("Cuffed") then -- (an officer is putting handcuffs on him: server/Guns)
 			return false
 		end
 		-- (2026-11-08) a car with scissor doors: the driver's door goes up, you get in, it comes down
 		if Doors.has(car) then
 			Doors.open(car, "L", 1.1)
 			task.wait(0.5)
-			if not car.Parent or player.Character ~= character then
+			if not car.Parent or player.Character ~= character or player:GetAttribute("Cuffed") then
 				return false
 			end
 		end
@@ -318,7 +318,7 @@ function OnFoot.init(c: Ctx)
 		if car == nil then
 			return leaveRide(player)
 		end
-		return ride(player, car)
+		return not player:GetAttribute("Cuffed") and ride(player, car)
 	end
 
 	Players.PlayerRemoving:Connect(function(player)

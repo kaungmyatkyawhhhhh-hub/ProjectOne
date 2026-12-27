@@ -72,6 +72,7 @@ type Lamp = {
 	side: boolean, -- a side street's yellow lamp
 	light: Light?, -- its real light, while it is built
 	shape: Shape | false | nil, -- nil = not measured yet, false = no road under it
+	out: boolean?, -- knocked over: no light
 	base: any, -- what the lateral rays found (kept for a new length)
 	length: number,
 	share: number, -- 1, or SHARED
@@ -579,7 +580,18 @@ end
 
 -- (LivingMap: the lamps round a place, read only)
 function LampPools.each(p: Vector3, r: number, f: (Lamp) -> ())
-	eachNear(p, r, f)
+	eachNear(p, r, function(lamp)
+		if not lamp.out then
+			f(lamp)
+		end
+	end)
+end
+-- (Knock, 27 Dec: the lamp with its head at this place was knocked over / stands again)
+function LampPools.dark(head: Vector3, out: boolean)
+	local lamp = byPlace[string.format("%d,%d,%d", head.X, head.Y, head.Z)]
+	if lamp then
+		lamp.out = out or nil
+	end
 end
 
 local started = false
@@ -653,7 +665,7 @@ function LampPools.start()
 			local function consider(lamp: Lamp, from: number)
 				local v = flat(lamp.at - at)
 				local d = v.Magnitude
-				if d < from or d > RANGE or lamp.shape == false then
+				if d < from or d > RANGE or lamp.shape == false or lamp.out then
 					return
 				end
 				if v:Dot(look) < -30 then

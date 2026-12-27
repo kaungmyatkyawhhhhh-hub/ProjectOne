@@ -34,9 +34,19 @@ local function profileOf(player: Player): any
 	return nil
 end
 
+local held: { [Player]: boolean } = {} -- (27 Dec) the drive waits: he picked the prison or the police (server/Round.lua)
 local function set(player: Player, profile: any, step: number)
 	profile.Activities.guide = step
-	player:SetAttribute("Guide", if step < DONE then step else nil)
+	player:SetAttribute("Guide", if step < DONE and not held[player] then step else nil)
+end
+-- true: nobody is asked to drive anywhere, the saved step stays; false: on from there
+function Guide.hold(player: Player, on: boolean)
+	held[player] = on or nil
+	local profile = profileOf(player)
+	local cur = profile and tonumber(profile.Activities.guide)
+	if cur then
+		set(player, profile, cur)
+	end
 end
 
 local handlers: { [string]: (Player, any, any) -> any } = {}
@@ -115,6 +125,7 @@ function Guide.init(ctx: any)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		lastCall[player] = nil
+		held[player] = nil
 	end)
 end
 

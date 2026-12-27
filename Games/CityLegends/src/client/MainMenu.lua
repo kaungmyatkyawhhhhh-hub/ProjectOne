@@ -45,6 +45,7 @@ local CarUpgrades = require(script.Parent:WaitForChild("CarUpgrades"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local MenuPages = require(script.Parent:WaitForChild("MenuPages")) :: any
 local MenuShop = require(script.Parent:WaitForChild("MenuShop")) :: any
+local SidePage = require(script.Parent:WaitForChild("SidePage")) :: any
 
 local MainMenu = {}
 -- (19 Nov) the STORE's measuring and its "!" (OffersClient): ("tab") the tab shown, ("prompted", key) a buy window
@@ -100,6 +101,7 @@ type Api = {
 	openMarket: () -> (),
 	openPhoto: () -> (),
 	openCars: (() -> ())?,
+	side: (string, boolean?) -> (), -- (27 Dec) a side picked; true: only tell the server
 	onClosed: (() -> ())?,
 }
 local api: Api? = nil
@@ -1348,7 +1350,19 @@ local function outOfMenu(after: (() -> ())?)
 	end
 end
 
-local function playNow()
+-- (27 Dec) a visit starts with a side (client/SidePage); false = the start from before
+local function sides(): boolean
+	return Config.SideStart == true and Config.activeMap() == "Yangon"
+end
+local function firstPage()
+	if sides() then
+		SidePage.open(M, "new")
+	else
+		openClaim()
+	end
+end
+
+local function driveOut()
 	if not claimed() then
 		openClaim()
 		return
@@ -1368,6 +1382,15 @@ local function playNow()
 	closeMenu()
 	if api and id then
 		api.drive(id)
+	end
+end
+
+-- the DRIVE bar
+local function playNow()
+	if startMode and sides() then
+		SidePage.open(M)
+	else
+		driveOut()
 	end
 end
 
@@ -1452,6 +1475,24 @@ M.ownedList = ownedList
 M.ownedOnSale = ownedOnSale
 M.play = playNow
 M.go = go
+M.sides = sides
+M.openSide = function(how: string?)
+	SidePage.open(M, how)
+end
+M.more = function()
+	MenuPages.more(M)
+end
+-- a side was tapped (the server's part: server/Round.lua)
+M.side = function(side: string)
+	if not api then
+		return
+	elseif side == "drive" and startMode then
+		api.side(side, true)
+		driveOut()
+	else
+		api.side(side)
+	end
+end
 M.out = outOfMenu
 M.openMap = openWorldMap
 M.openSettings = openSettings
@@ -1704,14 +1745,14 @@ function MainMenu.open(start: boolean?)
 		task.defer(function()
 			MenuPages.language(M, function()
 				if not claimed() then
-					openClaim()
+					firstPage()
 				else
 					closeWindow()
 				end
 			end)
 		end)
 	elseif not claimed() and startMode then
-		task.defer(openClaim)
+		task.defer(firstPage)
 	end
 end
 
@@ -1750,6 +1791,8 @@ function MainMenu.show(what: string, tab: string?) -- (tab: the shop's, "CASH")
 		MenuPages.more(M)
 	elseif what == "LEADERBOARD" then
 		MenuPages.leaderboard(M)
+	elseif what == "SIDE" then
+		SidePage.open(M, "more")
 	elseif what == "CLAIM" then
 		openClaim()
 	end

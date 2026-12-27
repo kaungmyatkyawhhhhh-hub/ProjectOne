@@ -865,6 +865,12 @@ function Check.Client()
 	function do_.newPlayer(lang: string)
 		local why = press(lang, 5)
 		if why then error("language: " .. why, 0) end
+		-- (27 Dec) CHOOSE YOUR SIDE: this row drives (the prison has a row of its own)
+		if waitFor(5, function() for _, b in buttons() do if b.Name == "drive" then return b end end end) then
+			task.wait(0.5)
+			why = press("drive", 3)
+			if why then error("choose your side: " .. why, 0) end
+		end
 		local ids = {}
 		for _, c in require(RS.Shared.Config).Menu.StarterChoices do table.insert(ids, c.id) if c.fallback then table.insert(ids, c.fallback) end end
 		local card = waitFor(6, function() for _, b in buttons() do if table.find(ids, b.Name) then return b end end end)
@@ -928,6 +934,12 @@ function Check.Client()
 		for line in wrong() do table.insert(faults, "main menu: " .. line) end
 		local why = press("DRIVE", 6)
 		if why then return { why = why, faults = faults } end
+		if waitFor(4, function() for _, b in buttons() do if b.Name == "drive" then return b end end end) then -- (27 Dec: CHOOSE YOUR SIDE)
+			task.wait(0.5)
+			for line in wrong() do table.insert(faults, "choose your side: " .. line) end
+			why = press("drive", 3)
+			if why then return { why = why, faults = faults } end
+		end
 		local t0 = os.clock()
 		if not waitFor(30, function()
 			for _, b in buttons() do if b.Name == "MenuButton" then return not mod("UI").loadingWaiting() end end

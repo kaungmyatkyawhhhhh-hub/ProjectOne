@@ -115,6 +115,9 @@ function Rob.openLock(player: Player, o: any): boolean
 	local l = o :: Lock
 	l.n, l.heard = 0, 0
 	locks[player] = l
+	if Rob.onOpen then
+		Rob.onOpen(player) -- (27 Dec: server/Round.lua)
+	end
 	setStep(player, l, 1, 0.8)
 	return true
 end
@@ -453,6 +456,7 @@ end
 -- The streak and the pay
 ---------------------------------------------------------------------
 local streaks: { [Player]: { n: number, ends: number } } = {}
+local paidAt: { [Player]: number } = {}
 local hours: { [number]: { at: number, paid: number } } = {} -- (by UserId: coming back doesn't start the hour again)
 
 function Rob.breakStreak(player: Player)
@@ -490,7 +494,25 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		limit = worth - cash,
 	}
 	Rob.empty(player)
+	paidAt[player] = os.clock()
 	return cash, lines
+end
+
+-- (27 Dec, Config.Robberies.Jump) NEXT on the pay card: where he and his car come out, or nil. Main.server's FastTravel does it.
+-- Once after each pay; stars don't stop it (they stay on him), a police player close by does
+function Rob.jump(player: Player, id: string, go: boolean): { Vector3 }?
+	local at = (D.Jump :: any)[id]
+	local paid = paidAt[player]
+	if not at or not Rob.on("Jump") or not paid or os.clock() - paid > D.JumpTime then
+		return nil
+	end
+	if player:GetAttribute("CopNear") or workspace:GetAttribute("Rob_" .. id) then
+		return nil
+	end
+	if go then
+		paidAt[player] = nil
+	end
+	return at
 end
 
 ---------------------------------------------------------------------
@@ -552,7 +574,7 @@ function Rob.init(c: any, police: any)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local l = locks[player]
-		locks[player], bags[player], streaks[player], within[player] = nil, nil, nil, nil
+		locks[player], bags[player], streaks[player], within[player], paidAt[player] = nil, nil, nil, nil, nil
 		if l and l.letgo then
 			l.letgo(l.n)
 		end

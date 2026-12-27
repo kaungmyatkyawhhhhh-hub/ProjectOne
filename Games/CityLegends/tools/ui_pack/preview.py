@@ -79,6 +79,8 @@ for k, f in {"rbxassetid://70548021556826": "ui_pack/cars/starter.png", "rbxasse
 for n, f in (("car_starter", "ae_c"), ("car_cash2x", "svj2_c"), ("car_doublepay", "taxi_c"), ("car_garage", "r34_c")):  # (the shop with cars in it: the drawing's own, only here)
     if os.path.exists(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png"):
         pics[n] = url(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png")
+for k, f in {"78884807702938": "kit/icon_kite", "123842473570725": "ladder/icon_Shotgun", "109096734623568": "ladder/icon_Smg", "136958424906988": "ladder/icon_Rifle", "126386783759778": "ladder/icon_Handcuffs", "131519528269366": "ladder/icon_StunGun"}.items():  # (GunData.Icons)
+    pics["rbxassetid://" + k] = url(HERE + "/../guns/" + f + ".png")
 back = url(VAULT + "/2026-11-18 rebuild P3 - Strand Road - after.jpg")
 
 

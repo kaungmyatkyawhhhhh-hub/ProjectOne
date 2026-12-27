@@ -456,7 +456,7 @@ end
 ---------------------------------------------------------------------
 -- Remote calls
 ---------------------------------------------------------------------
-local handlers: { [string]: (Player, any) -> any } = {}
+local handlers: { [string]: (Player, any, boolean?) -> any } = {}
 
 handlers.state = function(player)
 	return stateOf(player)
@@ -515,7 +515,8 @@ function Jobs.firstDrive(player: Player, carId: string): boolean
 	return true
 end
 
-handlers.take = function(player, id)
+-- now: from the start screen straight to the base (Jobs.start; a player's own call never has it)
+handlers.take = function(player, id, now)
 	local s = saved(player)
 	local job = JobRules.byId(J, id)
 	if not (s and job) then
@@ -528,7 +529,7 @@ handlers.take = function(player, id)
 		return { ok = false, message = "Not while the police want you" }
 	end
 	-- (19 Nov: from anywhere, like Southwest Florida's team change)
-	local base = (ctx.getCar(player) ~= nil or player.Character ~= nil) and atBase(player, job.id) -- (from the start screen: with the first drive)
+	local base = (now or ctx.getCar(player) ~= nil or player.Character ~= nil) and atBase(player, job.id) -- (from the start screen: with the first drive)
 	if not base then
 		dropJobCar(player, job.id)
 	end
@@ -540,7 +541,7 @@ handlers.take = function(player, id)
 	PlayerData.saveSoon(player)
 	pushState(player)
 	ctx.track.event(player, "JobTaken", 1, job.id, ctx.track.band(player))
-	if job.id ~= "delivery" then
+	if job.id ~= "delivery" and not now then -- (at the start of a visit he hasn't driven yet: the first pay counts it)
 		ctx.track.once(player, "Onboarding", 6) -- (a delivery starts at the dispatch: Activities.jobStart)
 	end
 	if base then
@@ -550,17 +551,32 @@ handlers.take = function(player, id)
 	return { ok = true, base = base, state = stateOf(player) }
 end
 
-handlers.quit = function(player)
+-- off the job (the ranks stay). swap: out of its car into your own; without it he goes to a cell (server/Round.lua)
+function Jobs.leave(player: Player, swap: boolean?): boolean
 	local s = saved(player)
 	if not s then
-		return { ok = false }
+		return false
 	end
 	s.cur = nil
 	setOfficer(player, s)
 	local lv = L(player)
 	lv.task, lv.duty, lv.onDuty, lv.shift, lv.askAt, lv.asleep = nil, 0, false, 0, nil, false
-	dropJobCar(player)
+	if swap then
+		dropJobCar(player)
+	else
+		lv.drove = true -- (his next car is his own, not the job's base)
+	end
 	pushState(player)
+	return true
+end
+function Jobs.start(player: Player, id: string): any
+	return handlers.take(player, id, true)
+end
+
+handlers.quit = function(player)
+	if not Jobs.leave(player, true) then
+		return { ok = false }
+	end
 	return { ok = true, state = stateOf(player) }
 end
 

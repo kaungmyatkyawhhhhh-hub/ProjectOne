@@ -244,7 +244,7 @@ function MenuPages.more(M: any)
 		end
 	end
 	local streakDay = UI.getStreak()
-	local items = {
+	local items: { any } = {
 		{ icon = "cars", look = "amber", name = "Dealer", line = string.format("Cars %d / %d", M.ownedOnSale(), #Cars.List), go = hook("onDealerButton") },
 		{ icon = "gift", look = "red", name = "Rewards", line = "Free gifts and spins", ready = "rewards", go = function()
 			M.out(function()
@@ -280,14 +280,29 @@ function MenuPages.more(M: any)
 			end
 		end },
 	}
+	-- (27 Dec) the side you play is the first one, two cards wide: ten places in two rows
+	local sides = M.sides()
+	if sides then
+		table.insert(items, 1, { icon = "swap", look = "blue", name = "Change side", line = "Break out, police or just drive", go = function()
+			M.openSide("more")
+		end })
+	end
 	local gap = q(16, 8)
 	for i, it in items do
-		local b = Pack.card(Pack.LOOK[it.look], cell(i, 4, 2, gap), "TextButton")
+		local place = if sides then cell(if i > 1 then i + 1 else 1, 5, 2, gap) else cell(i, 4, 2, gap)
+		if sides and i == 1 then
+			place.Size = UDim2.new(0.4, -3 * gap / 5, 0.5, -gap / 2)
+		end
+		local b = Pack.card(Pack.LOOK[it.look], place, "TextButton")
 		b.Name = it.name
 		b.Parent = win.page
 		Pack.icon(it.icon, q(140, 58), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -q(44, 20)), ZIndex = 3, Parent = b })
-		text(it.name, q(32, 17), q(9, 5), { Name = "Title", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(46, 25)), Size = UDim2.new(1, 0, 0, q(40, 21)), ZIndex = 4, Parent = b })
-		text(it.line, q(20, 12), q(5, 3), { Name = "Line", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(18, 9)), Size = UDim2.new(1, 0, 0, q(26, 15)), ZIndex = 4, Parent = b })
+		local title = text(it.name, q(32, 17), q(9, 5), { Name = "Title", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(46, 25)), Size = UDim2.new(1, 0, 0, q(40, 21)), ZIndex = 4, Parent = b })
+		local small = text(it.line, q(20, 12), q(5, 3), { Name = "Line", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -q(18, 9)), Size = UDim2.new(1, 0, 0, q(26, 15)), ZIndex = 4, Parent = b })
+		if sides then -- (narrower cards)
+			Pack.fit(title, title.TextSize, 9)
+			Pack.fit(small, small.TextSize, 9)
+		end
 		if it.ready then
 			local _, set = Pack.badge(b, q(26, 14), { Position = UDim2.new(1, -q(14, 8), 0, q(8, 5)), ZIndex = 5 })
 			M.onRefresh(function()

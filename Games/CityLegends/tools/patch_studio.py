@@ -32,8 +32,30 @@ def studio_sums(): # what Studio's log says the scripts are: the check's list, a
         if mine: best, at = {**mine, **best}, at or last
         if full: return best, True, at
     return best, False, at
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', '_srclog.txt')
+def history(): # which commits changed which script: one git log for all, kept in build/, later only the new commits (one log a file took 2 minutes)
+    if history.got is None:
+        run = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        head = run('rev-parse', 'HEAD').stdout.strip()
+        try: old = open(LOG, encoding='utf-8').read()
+        except OSError: old = ''
+        since = old[1:].split('\n', 1)[0].strip() if old.startswith('#') else ''
+        if since and run('merge-base', '--is-ancestor', since, head).returncode == 0: new = run('log', since + '..' + head, '--format=@%h', '--name-only', '--', 'src').stdout
+        else: old, new = '', run('log', '--since=6.days', '--format=@%h', '--name-only', '--', 'src').stdout
+        body = new.strip() + '\n' + (old.split('\n', 1)[1] if old.startswith('#') else '')
+        os.makedirs(os.path.dirname(LOG), exist_ok=True); open(LOG, 'w', encoding='utf-8', newline='\n').write('#' + head + '\n' + body)
+        history.got, c = {}, None
+        for l in body.split('\n'):
+            if l.startswith('@'): c = l[1:].strip()
+            elif 'src/' in l and c: history.got.setdefault('src/' + l.strip().split('/src/', 1)[-1], []).append(c)
+    return history.got
+history.got = None
 def commit_of(p, was): # the newest commit whose text Studio still has (length and checksum, like base() in sync_auto.py)
-    hs = subprocess.run(['git', 'log', '-60', '--format=%h', '--', p], capture_output=True, text=True).stdout.split()
+    q = 'src/' + p.replace('\\', '/').split('src/', 1)[1]
+    r = fits(p, was, history().get(q, [])[:80])
+    return r if r[0] else fits(p, was, subprocess.run(['git', 'log', '-60', '--format=%h', '--', p], capture_output=True, text=True).stdout.split()) # (older than 6 days)
+def fits(p, was, hs):
+    if not hs: return None, None
     b = subprocess.run(['git', 'cat-file', '--batch'], input='\n'.join('%s:./%s' % (c, p) for c in hs).encode(), capture_output=True).stdout
     for c in hs:
         head, _, b = b.partition(b'\n')

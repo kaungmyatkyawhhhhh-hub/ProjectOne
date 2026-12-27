@@ -36,7 +36,7 @@ local player = Players.LocalPlayer
 local EYE = { pedals = 0.6, word = Color3.fromRGB(61, 255, 143) :: Color3?, chase = true }
 
 local UI = {}
-UI.touch = { throttle = 0, brake = 0, steer = 0, handbrake = false }
+UI.touch = { throttle = 0, brake = 0, steer = 0, handbrake = false, launch = false, launchGo = nil :: number? }
 UI.onLampPress = nil :: (() -> ())? -- the phone's headlight button (Driving sets these)
 UI.onLampRelease = nil :: (() -> ())?
 -- (Studio: workspace attribute PreviewPhone draws the phone layout at PC size, for screenshots with
@@ -355,6 +355,7 @@ local touchOnFoot = true
 UI.onCarKey = nil :: ((Enum.KeyCode) -> ())? -- a driving key from the phone's buttons (Driving sets it)
 UI.onNitroTouch = nil :: ((boolean) -> ())? -- the N2O button held / let go (Driving sets it)
 UI.showNitroButton = function(_on: boolean) end
+UI.showLaunchButton = function(_on: boolean) end -- (set when the touch controls are built)
 UI.onSprintTouch = nil :: (() -> ())? -- (2026-11-26) the on-foot SPRINT button tapped (client/Sprint)
 UI.setSprintButton = function(_show: boolean, _on: boolean) end -- (set when the touch controls are built)
 UI.closeCarMenu = function() end
@@ -518,6 +519,28 @@ function UI.buildTouchControls()
 	end)
 	drawOn(sl, "left", 40)
 	drawOn(sr, "right", 40)
+
+	-- (27 Dec, owner: "the launch control doesnt even launch") LAUNCH, over the arrows (and over the RACE pill's place), only while the
+	-- car stands still: hold it (gas and brake in one), let go = off you go, the other thumb on GAS (Driving's readInput)
+	local launchBtn = touchButton(left, "LAUNCH", at(0, 136), UDim2.fromOffset(172, 48), "tile", function()
+		UI.touch.launch = true
+	end, function()
+		UI.touch.launch, UI.touch.launchGo = false, os.clock() + 1.2
+	end)
+	launchBtn.Visible = false
+	local stoodAt: number? = nil
+	UI.showLaunchButton = function(on: boolean)
+		if not on or UI.firstDrive then
+			stoodAt = nil
+		elseif not stoodAt then
+			stoodAt = os.clock()
+		end
+		-- (after a moment: not at every short stop)
+		local show = stoodAt ~= nil and os.clock() - stoodAt > 0.7
+		if launchBtn.Visible ~= show then
+			launchBtn.Visible = show
+		end
+	end
 
 	-- right: the pedals, N2O over BRAKE, DRIFT over GAS, the paddles over the dial
 	local gas = touchButton(right, "GAS", at(222, 0), UDim2.fromOffset(78, 112), "tile", function()
@@ -1100,7 +1123,7 @@ local function buildWallet()
 	local rows = {
 		{ "W / S", "Throttle  ·  brake / reverse" },
 		{ "A / D", "Steer" },
-		{ "F", "Get out / get in" },
+		{ "F", if Config.Punch then "Get out / get in  ·  on foot: punch" else "Get out / get in" },
 		{ "SHIFT + F", "Scissor doors up / down (when parked)" },
 		{ "Q / E", "Shift down / up (manual)" },
 		{ "L SHIFT", "Clutch" },
@@ -1469,6 +1492,14 @@ local function refreshDaily(force: boolean?)
 	-- (phones: on foot only: in the car it would sit over the pedals)
 	local card = dailyCardFrame :: any
 	card.Visible = ready and not daily.claiming and not dailyCardClosed and (touchOnFoot or not UI.isTouch)
+		and not (player:GetAttribute("Lockup") or player:GetAttribute("RoundNew") or player:GetAttribute("Guide")) -- (27 Dec) not over the breakout or a first minute
+end
+for _, a in { "Lockup", "RoundNew", "Guide" } do
+	player:GetAttributeChangedSignal(a):Connect(function()
+		if dailyCardFrame then
+			refreshDaily(true)
+		end
+	end)
 end
 
 claimDaily = function()

@@ -319,6 +319,7 @@ return function(E: any)
 			end
 		end)
 		UI.setSpeed(mph, speedFrac, s.gear, s.rpm, s.launchReady, s.manual)
+		UI.showLaunchButton(s.engineOn and mph < 2 and not (s.manual and s.mgear < 1))
 
 		-- blinkers: the corner lights and the HUD arrows flash together, with a soft tick
 		if s.blinker ~= "" then

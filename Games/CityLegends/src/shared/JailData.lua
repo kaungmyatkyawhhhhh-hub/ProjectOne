@@ -5,6 +5,8 @@
 	"City Legends/2026-12-26 Police station, jail and job bases.md". The models: tools/jail_kit.
 	Places are in the station's own frame: X along the road (+ = left seen from the road), Y 0 = the forecourt, Z into the plot.
 	Everything that moves runs on the server's clock (workspace:GetServerTimeNow()): no messages, no computer guards.
+	(27 Dec) Config.BigPrison = true: Jail and JailClient use shared/PrisonData.lua instead, which has the same names and borrows
+	the clocks and the camera's eye from here. The patrol cars and the map's place stay this file's.
 ]]
 
 local v = Vector3.new
@@ -22,6 +24,13 @@ local J = {
 	SeenSeconds = 0.35, -- in the light this long: back to the cell
 	DoorSlide = 4.3, -- studs a cell door slides
 	Zoom = 14, -- the camera's farthest while you are in there
+	Model = "PoliceStation", -- the map's part of it (folders Solid, Clear, Inside)
+	Room = "Inside", -- ...its folder that must be there before you see the cell (attribute Pieces = how many parts)
+	Kits = { "JailKit" }, -- the moving pieces, in ReplicatedStorage
+	Build = 460, Lit = 260, -- studs from the middle: its moving things are there, the lights on the floor show
+	CellGate = "HandClunk", GateSound = "HandClunk", GateEnd = "HandClunk", SeenSound = "RobCaught", OutSound = "RobAway",
+	CellTone = { 0.7, 0.8 }, GateTone = { 0.8, 0.6 }, -- how loud, at which pitch
+	Ways = "3 ways out: front door, roof, truck",
 }
 
 function J.at(x: number, y: number, z: number): Vector3
@@ -39,6 +48,12 @@ J.Center = J.at(0, 8, 90)
 J.Cells = {}
 for i, z in { 106.35, 119.05, 131.75, 144.45 } do
 	J.Cells[i] = { stand = v(-39, 0.4, z + 0.6), door = v(-32.18, 0.4, z + 1) }
+end
+J.DoorTurn, J.DoorWay = 90, v(0, 0, -1) -- how a cell door hangs (0 = along X), where it slides
+-- the n-th place in a cell, facing the bars (the window with the city is behind you)
+function J.standAt(cell: number, n: number): CFrame
+	local s = J.Cells[cell].stand
+	return J.spot(s.X + (n % 3) * 2.4 - 1, s.Y + 3.1, s.Z - (n % 2) * 2.4, 1, 0)
 end
 
 -- your car after the jail: the lay-by in front of the wall, then the forecourt
@@ -58,15 +73,23 @@ end
 local function gateAt(t: number, a: number, b: number, c: number, d: number): number
 	return ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)))
 end
+J.ease, J.gateAt = ease, gateAt
 
--- the two gates inside: one is open while the other is shut
+-- the two gates inside: one is open while the other is shut. The yard's big gate goes with the truck
+-- piece = its name in the kit, turn = 90: it stands along Z, wall = its solid box, hard = shut for officers too
+export type Gate = { id: string, piece: string, at: Vector3, slide: Vector3, wall: Vector3, turn: number?, every: number?, shift: number?, stay: number?, hard: boolean?, quiet: boolean?, truck: any, dark: boolean?, water: boolean? }
 J.Gates = {
-	{ id = "Gate1", at = v(-26.5, 0.4, 99.4), slide = v(9.3, 0, 0), every = 8, shift = 0 },
-	{ id = "Gate2", at = v(12.5, 0.4, 84.2), slide = v(-9.3, 0, 0), every = 8, shift = 4 },
-}
+	{ id = "Gate1", piece = "Gate", at = v(-26.5, 0.4, 99.4), slide = v(9.3, 0, 0), wall = v(9.2, 9.6, 0.5), every = 8, shift = 0 },
+	{ id = "Gate2", piece = "Gate", at = v(12.5, 0.4, 84.2), slide = v(-9.3, 0, 0), wall = v(9.2, 9.6, 0.5), every = 8, shift = 4 },
+	{ id = "YardGate", piece = "YardGate", at = v(74, 0, 64.2), slide = v(-25, 0, 0), wall = v(25, 12.4, 0.6), hard = true, quiet = true },
+} :: { Gate }
 function J.gateOpen(i: number, t: number): number
 	local g = J.Gates[i]
-	return gateAt((t - g.shift) % g.every, 0, 0.5, 4.2, 4.8)
+	if not g.every then
+		local T = J.Truck
+		return gateAt(t % T.Every, T.Leave, T.Drive, T.Home - 1.6, T.Home)
+	end
+	return gateAt((t - g.shift :: number) % g.every, 0, 0.5, 4.2, 4.8)
 end
 
 -- the supply truck: stands in the yard with open doors, drives out to the road, stops there, backs in again
@@ -76,10 +99,11 @@ J.Truck = {
 	Drive = 13, Stop = 20, Out = 20.6, -- drives, stands at the road, doors open there: you are out
 	Back = 23, Home = 29,
 	Box = { lo = v(-3.3, 1.4, -5.8), hi = v(3.3, 10, 7) }, -- the inside of the box, from the truck's middle
+	now = {} :: any, -- (what J.truck fills)
 }
 export type TruckNow = { z: number, doors: number, gate: number, moving: boolean, riding: boolean, round: number, left: number }
-function J.truck(t: number): TruckNow
-	local T = J.Truck
+-- (T = its numbers: the big prison's truck has its own. The answer is the same table every time: it is asked every frame)
+function J.truckOf(T: any, t: number): TruckNow
 	local r = t % T.Every
 	local z = if r < T.Drive then T.Yard
 		elseif r < T.Stop then T.Yard + (T.Road - T.Yard) * ease((r - T.Drive) / (T.Stop - T.Drive))
@@ -91,15 +115,16 @@ function J.truck(t: number): TruckNow
 		elseif r < T.Back then gateAt(r, T.Stop, T.Out, T.Back - 0.8, T.Back)
 		elseif r < T.Home then 0
 		else ease(r - T.Home)
-	return {
-		z = z,
-		doors = doors,
-		gate = gateAt(r, T.Leave, T.Drive, T.Home - 1.6, T.Home),
-		moving = (r > T.Drive and r < T.Stop) or (r > T.Back and r < T.Home),
-		riding = r > T.Leave + 0.5 and r < T.Out, -- (who is in the box now goes with it)
-		round = r,
-		left = if r < T.Leave then T.Leave - r else T.Every - r + T.Leave,
-	}
+	local now = T.now
+	now.z, now.doors, now.round = z, doors, r
+	now.gate = gateAt(r, T.Leave, T.Drive, T.Home - 1.6, T.Home)
+	now.moving = (r > T.Drive and r < T.Stop) or (r > T.Back and r < T.Home)
+	now.riding = r > T.Leave + 0.5 and r < T.Out -- (who is in the box now goes with it)
+	now.left = if r < T.Leave then T.Leave - r else T.Every - r + T.Leave
+	return now
+end
+function J.truck(t: number): TruckNow
+	return J.truckOf(J.Truck, t)
 end
 function J.truckFrame(z: number): CFrame
 	return CFrame.new(J.Truck.X, 0, z)
@@ -119,10 +144,12 @@ end
 
 -- cameras: mid = the middle of the turn (0 = +X, 90 = into the plot), swing to each side, wide = the light's half width per
 -- stud, room = the floor it can light (the light ends at the walls: x0, x1, z0, z1)
+J.CamArm = 1.5 -- studs its eye hangs from the wall
 export type Cam = { at: Vector3, floor: number, look: number, mid: number, swing: number, every: number, shift: number, reach: number, wide: number, room: { number } }
 local function cam(at: Vector3, floor: number, look: number, mid: number, swing: number, every: number, shift: number, reach: number, wide: number, room: { number }): Cam
 	return { at = at, floor = floor, look = math.rad(look), mid = math.rad(mid), swing = math.rad(swing), every = every, shift = shift, reach = reach, wide = wide, room = room }
 end
+J.cam = cam
 J.Near = 3.5 -- studs under a camera it can't see
 local ROOF = { -47, -19, 100, 151 }
 J.Cams = {
@@ -173,6 +200,22 @@ function J.lampSees(t: number, p: Vector3, less: number): boolean
 	return (v(p.X, 0, p.Z) - l).Magnitude < J.Lamp.Radius - less
 end
 
+-- every lamp: head, radius, the height of the ground it lights, its walk
+J.Lamps = { { Head = J.Lamp.Head, Radius = J.Lamp.Radius, floor = 0, at = J.lampAt } }
+
+-- who sees p at t: "lamp" or "cam" and which one (a wall between a camera and p: server/Jail.lua looks)
+function J.lit(t: number, p: Vector3, zone: string, less: number): (string?, number)
+	if zone == "yard" then
+		return if J.lampSees(t, p, less) then "lamp" else nil, 1
+	end
+	for i, c in J.Cams do
+		if J.camSees(c, t, p, less) then
+			return "cam", i
+		end
+	end
+	return nil, 0
+end
+
 ---------------------------------------------------------------------
 -- Where somebody is (in the station's frame)
 ---------------------------------------------------------------------
@@ -206,6 +249,44 @@ function J.zone(p: Vector3): string
 		return "out"
 	end
 	return "far"
+end
+
+---------------------------------------------------------------------
+-- What helps now, from where you stand (client/JailClient)
+---------------------------------------------------------------------
+-- left = s until your cell opens
+function J.hint(zone: string, t: number, riding: boolean, left: number): string
+	if riding then
+		return "Stay inside until the doors open"
+	elseif zone == "cell" then
+		return if left > 0 then string.format("Your door opens in %d", math.ceil(left)) else J.Ways
+	elseif zone == "corridor" then
+		return J.Ways
+	elseif zone == "hall" or zone == "desk" then
+		return "Stay out of the camera's light"
+	elseif zone == "yard" then
+		return "Stay out of the lamp's circle"
+	elseif zone == "roof" then
+		return "Jump over to the garage roof"
+	elseif zone == "garageroof" then
+		return "Jump down and you are free"
+	end
+	return if J.gateOpen(3, t) > 0.5 then "The gate is open: run" else "The way out is free"
+end
+
+-- how long until the truck goes, or until it is back
+function J.truckWord(T: any, truck: TruckNow): string
+	return if truck.moving or truck.round > T.Leave then string.format("BACK IN %d", math.ceil(if truck.round < T.Home then T.Home + 1 - truck.round else 1)) else string.format("TRUCK LEAVES IN %d", math.ceil(truck.left))
+end
+
+-- the signs over the ways out: show(id, icon, where, word), where = nil: gone
+J.Signs = { "door", "roof", "truck" }
+function J.signs(zone: string, t: number, show: (string, string, Vector3?, string) -> ())
+	local truck = J.truck(t)
+	local house = zone == "cell" or zone == "corridor" or zone == "yard"
+	show("door", "out", if house then v(-26.5, 8, 99.4) elseif zone == "hall" then v(12.5, 8, 84.2) elseif zone == "desk" or zone == "lockers" then v(-12, 8, 56.5) else nil, "FRONT DOOR")
+	show("roof", "up", if house then v(-13, 12, 142) elseif zone == "roof" then v(-49, 17, 97) elseif zone == "garageroof" then v(-72, 15, 59) else nil, "ROOF")
+	show("truck", "parcel", if house then v(J.Truck.X, 9, (if truck.moving then J.Truck.Yard else truck.z) + 8) else nil, J.truckWord(J.Truck, truck))
 end
 
 return J

@@ -200,4 +200,7 @@ if Config.monacoOnly() then
 	end
 end
 
+-- (27 Dec, owner: "remove legends chip") the gold chips on the pavements are gone; collected ones stay in the saves, unused
+ActivityData.chips = {}
+
 return ActivityData

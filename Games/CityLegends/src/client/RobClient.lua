@@ -18,6 +18,7 @@ local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
 local HandGames = require(script.Parent:WaitForChild("HandGames"))
+local Driving = require(script.Parent:WaitForChild("Driving"))
 
 local RobClient = {}
 
@@ -31,8 +32,9 @@ end
 ---------------------------------------------------------------------
 -- the way to the next one: the pin on the map and the arrow, until you are there
 ---------------------------------------------------------------------
+-- ended (client/RoundClient): "there" = he came close, or somebody else robbed it; "other" = he went his own way
 local going: Vector3? = nil
-local function goTo(pos: Vector3, closed: string)
+local function goTo(pos: Vector3, closed: string, ended: ((string) -> ())?)
 	going = pos
 	Minimap.setWaypoint(pos, true)
 	task.spawn(function()
@@ -56,17 +58,20 @@ local function goTo(pos: Vector3, closed: string)
 			if Minimap.getWaypoint() == pos then
 				Minimap.setWaypoint(nil)
 			end
+			if ended then
+				ended(if workspace:GetAttribute(closed) or flat(workspace.CurrentCamera.CFrame.Position, pos) < 90 then "there" else "other")
+			end
 		end
 	end)
 end
 
--- the nearest place that is open
-local function nextPlace(): { name: string, pos: Vector3, id: string }?
+-- the nearest place that is open. big: how much further away the bank and the museum count (math.huge: only ATMs)
+local function nextPlace(big: number?): { name: string, pos: Vector3, id: string }?
 	local here = workspace.CurrentCamera.CFrame.Position
 	local best, bestD = nil, math.huge
 	for _, list in { CD.Atms, CD.Places } do
 		for _, p in list :: { any } do
-			local d = flat(here, p.pos)
+			local d = flat(here, p.pos) * (if list == CD.Places then big or 1 else 1)
 			if d < bestD and not workspace:GetAttribute("Rob_" .. p.id) then
 				best, bestD = p, d
 			end
@@ -75,7 +80,39 @@ local function nextPlace(): { name: string, pos: Vector3, id: string }?
 	return best
 end
 
+-- (27 Dec, Config.Robberies.Jump) the next one NEXT can bring you to: the bank when it is open, else the nearest far one
+RobClient.travel = nil :: ((string) -> any)? -- (Main.client: the world map's fast travel)
+local function jumpPlace(): { name: string, pos: Vector3, id: string }?
+	if not (Config.Robberies.Jump and RobClient.travel and Driving.isDriving()) then
+		return nil
+	end
+	local here = workspace.CurrentCamera.CFrame.Position
+	local best, bestD = nil, math.huge
+	for _, list in { CD.Atms, CD.Places } do
+		for _, p in list :: { any } do
+			local d = if p.id == "bank" then 0 else flat(here, p.pos)
+			if RD.Jump[p.id] and d < bestD and not workspace:GetAttribute("Rob_" .. p.id) then
+				best, bestD = p, d
+			end
+		end
+	end
+	return if best and flat(here, best.pos) > RD.JumpFar then best else nil
+end
+
+-- (27 Dec, client/RoundClient) the way to the next one without a tap
+function RobClient.next(big: number, ended: (string) -> ()): { name: string, id: string }?
+	local place = nextPlace(big)
+	if place then
+		goTo(place.pos, "Rob_" .. place.id, ended)
+	end
+	return place
+end
+RobClient.onPaid = nil :: (() -> ())?
+
 function RobClient.paid(cash: number, lines: any)
+	if RobClient.onPaid then
+		RobClient.onPaid()
+	end
 	local rows = { { "The bag", lines.bag } }
 	if lines.crash > 0 then
 		table.insert(rows, { "Crashes", -lines.crash })
@@ -92,7 +129,11 @@ function RobClient.paid(cash: number, lines: any)
 	if (lines.limit or 0) > 0 then
 		table.insert(rows, { "Enough for this hour", -lines.limit })
 	end
-	local place = nextPlace()
+	local jump = jumpPlace()
+	local place = jump or nextPlace()
+	if jump then
+		task.spawn(RobClient.travel :: any, "near:" .. jump.id) -- (the streets there start to load while he reads the card)
+	end
 	local step = nil
 	if place then
 		local mult = if lines.ends then RD.Streak[math.min(lines.streak + 1, #RD.Streak)] else 1
@@ -100,6 +141,9 @@ function RobClient.paid(cash: number, lines: any)
 			words = (if mult > 1 then string.format("NEXT x%.1f: ", mult) else "NEXT: ") .. (if string.sub(place.id, 1, 3) == "atm" then "ATM, " else "") .. place.name,
 			go = function()
 				goTo(place.pos, "Rob_" .. place.id)
+				if jump then
+					(RobClient.travel :: any)("rob:" .. jump.id) -- (refused: the arrow shows the way, as before)
+				end
 			end,
 		}
 	end

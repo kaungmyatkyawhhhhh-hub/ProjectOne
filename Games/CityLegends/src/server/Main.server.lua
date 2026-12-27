@@ -519,6 +519,9 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	if player:GetAttribute("Lockup") then
 		return -- (24 Dec) no car in the lockup (server/Crime.lua)
 	end
+	if ctx.holdCar and ctx.holdCar(player, opts) then
+		return -- (27 Dec) out of the prison without a first car: he picks it now (server/Round.lua)
+	end
 	if player:GetAttribute("Loot") and player.Character then
 		-- (26 Dec) with the bag on foot a car comes out right here or not at all: it was a free ride out of the bank
 		local here = Rob.rootOf(player)
@@ -847,7 +850,10 @@ guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(
 guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
 guard("CarJobs", function() CarJobs.init(ctx, Police) end)
 guard("Guns", function() require(script.Parent:WaitForChild("Guns")).init(ctx, Police) end) -- (26 Dec 2026) the two guns, Config.Guns
+guard("Punch", function() require(script.Parent:WaitForChild("Punch")).init(ctx) end) -- (27 Dec 2026) the fist, Config.Punch
 guard("CashTruck", function() require(script.Parent:WaitForChild("CashTruck")).init(ctx, Police) end) -- (26 Dec 2026) Config.Robberies.Truck
+guard("Round", function() require(script.Parent:WaitForChild("Round")).init(ctx, Police) end) -- (27 Dec 2026) the side picked at the start, Config.SideStart
+guard("PlayerDots", function() require(script.Parent:WaitForChild("PlayerDots")).init(ctx) end) -- (27 Dec 2026) every player on both maps, Config.PlayerDots
 guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket")).init(ctx) end) -- (24 Dec) the dealer's Night Market: 4 things, new every 3 hours
 guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up
 task.defer(function() guard("VenueLooks", function() require(script.Parent:WaitForChild("VenueLooks")).apply() end) end) -- (2026-11-21) real places' colours on the venues beside them
@@ -1044,6 +1050,7 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	profile.Owned[carId] = true
 	profile.Selected = carId
 	profile.Claimed = true
+	player:SetAttribute("PickCar", nil)
 	claiming[player] = nil
 	ctx.track.once(player, "Onboarding", 3)
 	ctx.track.once(player, "Levels", 1)
@@ -1058,7 +1065,20 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	if type(spotId) ~= "string" or #spotId > 40 then
 		return { ok = false, message = "Unknown place" }
 	end
-	if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
+	-- (27 Dec) NEXT on a robbery's pay card: "rob:bank"; "near:bank" = the card is up, the ground there may start to come
+	local how, robId = string.match(spotId, "^(%l+):(%w+)$")
+	local rob = if how then Rob.jump(player, robId :: string, false) else nil
+	if how and not rob then
+		return { ok = false, message = "Drive there" }
+	end
+	if rob and how == "near" then
+		RoomsNear.ready(rob[1])
+		pcall(function()
+			player:RequestStreamAroundAsync(rob[1], 8)
+		end)
+		return { ok = true }
+	end
+	if not rob and ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
 		return { ok = false, message = "Lose the police first" }
 	end
 	if player:GetAttribute("Lockup") then
@@ -1070,17 +1090,23 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	if Activities.isBusy(player) or CarJobs.busy(player) then
 		return { ok = false, message = "Finish your race or job first" }
 	end
-	if spotId ~= "home" and not TravelSpots.get(spotId) then
+	if not rob and spotId ~= "home" and not TravelSpots.get(spotId) then
 		return { ok = false, message = "Unknown place" }
 	end
 	local wait = Config.Menu.FastTravelCooldown - (os.clock() - (lastTravel[player] or -1e9))
-	if wait > 0 then
+	if wait > 0 and not rob then
 		return { ok = false, message = string.format("Fast travel again in %d s", math.ceil(wait)) }
 	end
 	local car = getSession(player).car
 	local inCar = car ~= nil and car.Parent ~= nil and player.Character == nil
 	local cf: CFrame? = nil
-	if spotId == "home" then
+	if rob then
+		if not inCar then
+			return { ok = false, message = "Get in your car first" }
+		end
+		Rob.jump(player, robId :: string, true)
+		cf = CFrame.lookAt(rob[1], rob[1] + rob[2])
+	elseif spotId == "home" then
 		local drive, door = Houses.homeSpot(player)
 		cf = if inCar then drive else door
 		if not cf then
@@ -1093,7 +1119,9 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	if not cf then
 		return { ok = false, message = "Unknown place" }
 	end
-	lastTravel[player] = os.clock()
+	if not rob then
+		lastTravel[player] = os.clock()
+	end
 	-- the ground there reaches the player's game first
 	RoomsNear.ready(cf.Position)
 	pcall(function()

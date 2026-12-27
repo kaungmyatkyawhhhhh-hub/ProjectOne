@@ -704,6 +704,9 @@ end)
 startStep("Guns", function()
 	require(script.Parent:WaitForChild("GunsClient")).init() -- (26 Dec) the two guns
 end)
+startStep("Punch", function()
+	require(script.Parent:WaitForChild("Punch")).init() -- (27 Dec) the fist: F, the pad, the phone button
+end)
 startStep("Truck", function()
 	require(script.Parent:WaitForChild("TruckClient")).init() -- (26 Dec) the cash truck and its bags
 end)
@@ -732,6 +735,9 @@ startStep("YangonRoadside", function()
 end)
 startStep("LivingMap", function()
 	require(script.Parent:WaitForChild("LivingMap")).start(WorldFx.qualityScale) -- (26 Dec) birds, leaves, wind, night sound
+end)
+startStep("Knock", function()
+	require(script.Parent:WaitForChild("Knock")).init() -- (27 Dec) cars knock lamps, poles, signs and trees over, only to look at
 end)
 startStep("Chauffeur", ChauffeurClient.init)
 startStep("Luxe", function()
@@ -783,6 +789,9 @@ startStep("Luxe", function()
 end)
 startStep("Minimap", function()
 	require(script.Parent:WaitForChild("Minimap")).start() -- round minimap, top right (N toggles)
+end)
+startStep("PlayerDots", function()
+	require(script.Parent:WaitForChild("PlayerDots")).init() -- (27 Dec) the other players on the round map and the big map
 end)
 startStep("Rewards", function()
 	require(script.Parent:WaitForChild("RewardsClient")).init() -- Legends Rewards: the REWARDS pill, the rewards screen, the wheels
@@ -940,7 +949,8 @@ playerCars.ChildAdded:Connect(tryAttach)
 
 -- stealFrom: a parked car in a tower garage (Parking): the server swaps it for a drivable one
 local driveRequest = 0
-local function requestDrive(id: string, stealFrom: Model?)
+-- asked: the server brings one already (27 Dec: the patrol car, menuApi.side)
+local function requestDrive(id: string, stealFrom: Model?, asked: boolean?)
 	if player:GetAttribute("Lockup") then
 		UI.toast("You're in the lockup", Config.Theme.Warning)
 		return
@@ -952,7 +962,7 @@ local function requestDrive(id: string, stealFrom: Model?)
 	-- (21 Nov) asked first, then the fade: the server's spawn runs while the screen goes black
 	if stealFrom then
 		(remotes:WaitForChild("StealCar") :: RemoteEvent):FireServer(stealFrom)
-	else
+	elseif not asked then
 		data.Selected = id
 		SpawnCar:FireServer(id)
 	end
@@ -961,7 +971,7 @@ local function requestDrive(id: string, stealFrom: Model?)
 	task.delay(0.5, function()
 		if pendingAttach then
 			local existing = playerCars:FindFirstChild(player.Name)
-			if existing then
+			if existing and (not asked or existing:GetAttribute("JobCar")) then
 				tryAttach(existing)
 			end
 		end
@@ -972,6 +982,9 @@ local function requestDrive(id: string, stealFrom: Model?)
 	task.delay(15, function()
 		if pendingAttach and my == driveRequest then
 			pendingAttach = false
+			if player:GetAttribute("PickCar") then
+				return -- (27 Dec: no car yet, the pick of three is up: client/RoundClient)
+			end
 			UI.fade(false, 0.3)
 			UI.toast("Could not spawn the car, try again", Config.Theme.Danger)
 			if not Driving.isDriving() and not player.Character then
@@ -1298,6 +1311,57 @@ local menuApi = {
 		end
 		return result
 	end,
+	-- (27 Dec) the side tapped on CHOOSE YOUR SIDE (server/Round.lua says what comes next). quiet: only tell the server
+	side = function(which: string, quiet: boolean?)
+		local function ask(): any
+			local ok, r = pcall(function()
+				return (remotes:WaitForChild("RoundCall", 10) :: RemoteFunction):InvokeServer(which)
+			end)
+			return if ok and type(r) == "table" then r else { ok = false, message = "The server didn't answer, try again" }
+		end
+		if quiet then
+			task.spawn(ask)
+			return
+		end
+		local start = not Driving.isDriving() and not OnFoot.active
+		MainMenu.close()
+		task.spawn(UI.fade, true, 0.25)
+		local r = ask()
+		if not r.ok then
+			UI.fade(false, 0.3)
+			UI.toast(tostring(r.message or "Try again"), Config.Theme.Warning)
+			if start then
+				showMenu()
+			end
+		elseif r.go == "car" then
+			local car = playerCars:FindFirstChild(player.Name)
+			if not (car and car:GetAttribute("JobCar")) then -- (it can be here before the answer: tryAttach has it then)
+				requestDrive("", nil, true)
+			end
+		elseif r.go == "cell" then
+			-- (client/JailClient puts you on your feet in there and takes the black away)
+			arrivedYet = true
+			stopOrbit()
+			local deadline = os.clock() + 15
+			while not OnFoot.active and os.clock() < deadline do
+				task.wait(0.1)
+			end
+			if OnFoot.active then
+				UI.showHud(true)
+			elseif not Driving.isDriving() then
+				UI.fade(false, 0.3)
+				showMenu()
+			end
+		elseif not start then
+			UI.fade(false, 0.3)
+		elseif data.Claimed ~= false then
+			requestDrive(data.Selected)
+		else
+			UI.fade(false, 0.3)
+			showMenu()
+			task.defer(MainMenu.show, "CLAIM") -- (after the page the start menu opens by itself)
+		end
+	end,
 	settings = settings,
 	saveSettings = function()
 		SaveSettings:FireServer(settings)
@@ -1322,6 +1386,7 @@ local menuApi = {
 	end,
 }
 MainMenu.init(menuApi)
+;(require(script.Parent:WaitForChild("RobClient")) :: any).travel = menuApi.travel -- (27 Dec) NEXT on the pay card, Config.Robberies.Jump
 MainMenu.applySettings(settings)
 
 -- Studio test hook (Claude's driving tests): player attribute TestCar = a car id drives it out
@@ -1346,6 +1411,10 @@ if RunService:IsStudio() then
 		end
 	end)
 end
+
+startStep("Round", function()
+	require(script.Parent:WaitForChild("RoundClient")).init() -- (27 Dec) the first car after the prison, the next robbery
+end)
 
 if settings.HideKeys then
 	UI.toggleControls(false)

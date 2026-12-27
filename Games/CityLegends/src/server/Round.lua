@@ -1,0 +1,248 @@
+--[[
+	Round (server, 27 Dec 2026; owner: "i want the game to be like jailbreak, not just a car driving game"): the start of a
+	visit is a side, and there is always a next thing to do. Second by second: vault "City Legends/2026-12-27 Start of the
+	round - flow.md". Off switch: Config.SideStart (false = the start from before). What you see: client/SidePage (the
+	choice), client/RoundClient (the car pick outside, the next goal).
+	  * RoundCall(side) -> { ok, message?, go = "cell" | "car" | "drive" }: "out" = a cell (Jail.lock(player, "start")),
+	    "police" = the City Police job from its base (Jobs.start), "drive" = the old start. From the start screen or in the game
+	  * Jail calls Jail.onOut(player, way) when somebody is out; without that call a gone "Lockup" says the same
+	  * a new player picks his first car when he needs one, not before the cell: until then spawnFor asks ctx.holdCar and
+	    brings none (attribute PickCar: the client shows the pick; ClaimStarter takes it off)
+	  * the first drive (server/Guide) is held meanwhile, not thrown away: JUST DRIVE on the start screen starts it
+	Player attributes: Side = the side picked, RoundNew = a new player before his first pay (no shop cards), PickCar.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local Track = require(script.Parent:WaitForChild("Track")) :: any
+local Guide = require(script.Parent:WaitForChild("Guide")) :: any
+local Jobs = require(script.Parent:WaitForChild("Jobs")) :: any
+local Jail = require(script.Parent:WaitForChild("Jail")) :: any
+local Rob = require(script.Parent:WaitForChild("Rob")) :: any
+
+local Round = {}
+
+local STARS = 2 -- after a real break-out (the prison gives them; this is for when it didn't)
+local CAR_AFTER = 8 -- s outside without a car: your own one comes
+local WORD = { out = "Break out", police = "Police", drive = "Just drive" }
+local PAID = { heists = true, jobs = true, jobtasks = true } -- (Goals.note) the first pay: no longer new
+
+-- step = the last step of the funnel "Round" (server/Track.lua)
+type State = { side: string?, step: number, inside: boolean, lastCall: number }
+local states: { [Player]: State } = {}
+local ctx: any
+local Police: any
+
+local function stateOf(player: Player): State
+	local st = states[player]
+	if not st then
+		st = { step = 0, inside = false, lastCall = -1 }
+		states[player] = st
+	end
+	return st
+end
+
+local function step(player: Player, n: number)
+	local st = states[player]
+	if st and st.side == "out" and n > st.step then
+		st.step = n
+		Track.step(player, "Round", "", n)
+	end
+end
+
+local function number(player: Player, name: string): number
+	return (player:GetAttribute(name) :: number?) or 0
+end
+
+---------------------------------------------------------------------
+-- The choice
+---------------------------------------------------------------------
+-- why he can't change side now (nil: he can)
+local function refusal(player: Player): string?
+	if player:GetAttribute("Lockup") then
+		return "You're in the lockup"
+	elseif number(player, "Wanted") > 0 or player:GetAttribute("Loot") then
+		return "Not while the police want you"
+	elseif ctx.isBusy(player) or ctx.onCarJob(player) then
+		return "Finish your race or job first"
+	end
+	return nil
+end
+
+local pick: { [string]: (Player, boolean) -> { [string]: any } } = {}
+
+pick.out = function(player)
+	Guide.hold(player, true)
+	Jobs.leave(player)
+	task.spawn(Jail.lock, player, "start")
+	local t0 = os.clock()
+	while not player:GetAttribute("Lockup") and player.Parent and os.clock() - t0 < 1 do
+		task.wait(0.05)
+	end
+	if player:GetAttribute("Lockup") then
+		return { ok = true, go = "cell" }
+	end
+	-- (no prison in this place: the old start)
+	warn("[CityLegends] Round: no cell for " .. player.Name)
+	stateOf(player).side = "drive"
+	Guide.hold(player, false)
+	return { ok = true, go = "drive" }
+end
+
+pick.police = function(player)
+	Guide.hold(player, true)
+	local r = Jobs.start(player, "police")
+	if not r.ok then
+		return { ok = false, message = r.message }
+	end
+	return { ok = true, go = if r.base then "car" else "drive" }
+end
+
+pick.drive = function(player, start)
+	if start then
+		Guide.hold(player, false)
+	elseif player:GetAttribute("Officer") then
+		Jobs.leave(player, true)
+	end
+	return { ok = true, go = "drive" }
+end
+
+local function choose(player: Player, side: any): { [string]: any }
+	local profile = PlayerData.get(player) :: any
+	local st = stateOf(player)
+	if type(side) ~= "string" or not pick[side] or not profile or not profile.Loaded or os.clock() - st.lastCall < 0.5 then
+		return { ok = false, message = "Try again" }
+	end
+	st.lastCall = os.clock()
+	local why = refusal(player)
+	if why then
+		return { ok = false, message = why }
+	end
+	local start = ctx.getCar(player) == nil and player.Character == nil
+	local new = profile.Claimed == false
+	Track.open(player, "Round", "", WORD[side], if new then "New" else "Returning", Track.VERSION)
+	st.side, st.step = side, 1
+	player:SetAttribute("RoundNew", if new and side ~= "drive" then true else nil)
+	local r = pick[side](player, start)
+	player:SetAttribute("Side", st.side)
+	return r
+end
+
+---------------------------------------------------------------------
+-- In and out of the prison
+---------------------------------------------------------------------
+-- his own car; a new player who hasn't picked one yet has none (see ctx.holdCar)
+local function ownCar(player: Player)
+	local profile = PlayerData.get(player) :: any
+	local id = profile and (if profile.Owned[profile.Selected] then profile.Selected else next(profile.Owned))
+	if id then
+		ctx.spawnCar(player, id)
+	end
+end
+
+-- way: how he got out ("time" and "bail": no stars; nil: the prison didn't say)
+local function out(player: Player, way: string?)
+	local st = states[player]
+	if not st or not st.inside then
+		return -- (told twice)
+	end
+	st.inside = false
+	step(player, 3)
+	task.delay(1, function()
+		if way and way ~= "time" and way ~= "bail" and player.Parent and not player:GetAttribute("Lockup") and number(player, "Wanted") < STARS then
+			Police.setWanted(player, STARS, "breakout")
+		end
+	end)
+	task.delay(CAR_AFTER, function()
+		if player.Parent and not (player:GetAttribute("Lockup") or player:GetAttribute("PickCar") or ctx.getCar(player)) then
+			ownCar(player)
+		end
+	end)
+end
+
+-- (Main.server's spawnFor) true = no car of his own yet: he picks his first one now
+local function holdCar(player: Player, opts: any): boolean
+	local st = states[player]
+	local profile = PlayerData.get(player) :: any
+	if not (st and st.side and profile and profile.Claimed == false) or (opts and (opts.stolen or opts.test)) then
+		return false
+	end
+	player:SetAttribute("PickCar", true)
+	return true
+end
+
+function Round.init(c: any, police: any)
+	if not (Config.SideStart and Config.activeMap() == "Yangon") then
+		return
+	end
+	ctx, Police = c, police
+	ctx.holdCar = holdCar
+	local call: RemoteFunction = ctx.remote("RemoteFunction", "RoundCall")
+	call.OnServerInvoke = choose
+
+	local toldOut = Jail.onOut
+	Jail.onOut = function(player: Player, way: string?)
+		if toldOut then
+			toldOut(player, way)
+		end
+		out(player, way)
+	end
+	Rob.onOpen = function(player: Player)
+		step(player, 5)
+	end
+	local note = ctx.note
+	ctx.note = function(player: Player, what: string, n: number, ...)
+		note(player, what, n, ...)
+		if PAID[what] then
+			player:SetAttribute("RoundNew", nil)
+		end
+		if what == "heists" then
+			step(player, 6)
+		end
+	end
+
+	local function join(player: Player)
+		stateOf(player)
+		player:GetAttributeChangedSignal("Lockup"):Connect(function()
+			local st = states[player]
+			if st and player:GetAttribute("Lockup") then
+				st.inside = true
+			elseif st and st.inside then
+				task.delay(0.5, function() -- (Jail.onOut knows the way: it goes first)
+					if not player:GetAttribute("Lockup") then
+						out(player, nil)
+					end
+				end)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(join)
+	for _, p in Players:GetPlayers() do
+		join(p)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		states[player] = nil
+	end)
+	-- the steps nobody tells us: on his feet in the cell, in a car, something in the bag
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			for player, st in states do
+				if st.side ~= "out" or st.step >= 5 then
+					continue
+				elseif st.inside and player.Character then
+					step(player, 2)
+				elseif st.step == 3 and not player.Character and ctx.getCar(player) then
+					step(player, 4)
+				elseif st.step == 4 and player:GetAttribute("Loot") then
+					step(player, 5)
+				end
+			end
+		end
+	end)
+end
+
+return Round

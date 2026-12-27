@@ -7,7 +7,7 @@
 	  * street ATMs: a small robbery on foot, 1 star each
 	  * what can be robbed now: workspace attribute Rob_<id> = the server time it opens again (Minimap reads it);
 	    officers hear about every robbery (CrimeEvent)
-	Remotes: CrimeEvent (to the client), CrimeCall ("bail").
+	Remotes: CrimeEvent (to the client), CrimeCall ("bail" and the prison's hand work: Jail.call).
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -124,7 +124,7 @@ local function step()
 			if math.abs(o.root.Position.Y - r.root.Position.Y) < C.Height then
 				local d = flat(o.root.Position, r.root.Position)
 				closest = math.min(closest, d)
-				if d <= (if r.inCar then C.CarRange else C.FootRange) and not o.player:GetAttribute("Dazed") then -- (Dazed: hit too often, server/Guns)
+				if d <= (if r.inCar then C.CarRange else C.FootRange) and not o.player:GetAttribute("Dazed") and not o.player:GetAttribute("OffGuard") then -- (Dazed: hit too often, server/Guns; OffGuard: punched, server/Punch)
 					table.insert(near, o)
 					ctx.jobs.officerBusy(o.player)
 				end
@@ -181,9 +181,28 @@ local function robbed(id: string, who: Player, name: string?, pos: Vector3?)
 	end
 end
 
--- a police player's shot: the catch bar goes up, but the arrest itself needs him close by
-local function shotAt(_officer: Player, robber: Player)
-	catch[robber] = math.max(catch[robber] or 0, math.min((catch[robber] or 0) + Guns.CatchBy, 0.95))
+-- a police player's shot: the catch bar goes up (by = how much: each gun its own), but the arrest itself needs him close by
+local function shotAt(_officer: Player, robber: Player, by: number?)
+	catch[robber] = math.max(catch[robber] or 0, math.min((catch[robber] or 0) + (by or Guns.CatchBy), 0.95))
+end
+
+-- the handcuffs are shut (server/Guns): the same arrest as a full catch bar, at once. Every officer close by shares, he is first
+local function cuffed(officer: Player, robber: Player)
+	local r = rootOf(robber)
+	local o = rootOf(officer)
+	if not r or not o then
+		return
+	end
+	local near: { Near } = { { player = officer, root = o } }
+	for _, p in Players:GetPlayers() do
+		local root = if p ~= officer and p ~= robber and p:GetAttribute("Officer") and not p:GetAttribute("Dazed") then rootOf(p) else nil
+		if root and flat(root.Position, r.Position) <= CD.Catch.FootRange and math.abs(root.Position.Y - r.Position.Y) < CD.Catch.Height then
+			table.insert(near, { player = p, root = root })
+		end
+	end
+	catch[robber] = 0
+	setIf(robber, "Catch", nil)
+	arrest(robber, near)
 end
 
 local function buildAtms()
@@ -377,6 +396,7 @@ local function buildAtms()
 				return if closed then nil else box.Position
 			end,
 			radius = 2.5,
+			range = 170, -- (the rifle reaches 300: too far to see an ATM)
 			model = m,
 			may = function(who: Player): boolean
 				return not who:GetAttribute("Officer") and ((who:GetAttribute("Loot") :: number?) or 0) < Config.Bank.MaxLoot
@@ -414,11 +434,10 @@ function Crime.init(c: any, police: any)
 	Rob = require(script.Parent:WaitForChild("Rob"))
 	Guns = require(script.Parent:WaitForChild("Guns"))
 	Guns.onOfficerHit = shotAt
+	Guns.onCuffed = cuffed
 	CrimeEvent = ctx.remote("RemoteEvent", "CrimeEvent")
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "CrimeCall")
-	call.OnServerInvoke = function(player: Player, what: any)
-		return if what == "bail" then Jail.bail(player) else { ok = false }
-	end
+	call.OnServerInvoke = Jail.call
 	Jail.init(ctx, Police, CrimeEvent)
 	buildAtms()
 	Police.lock = Jail.lock

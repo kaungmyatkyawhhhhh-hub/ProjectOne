@@ -494,7 +494,7 @@ local function read(a: any, q: any)
 			local p0, p1 = a0.WorldPosition, a1.WorldPosition
 			table.insert(a.wires, { beam = q, at = (p0 + p1) / 2, c0 = q.CurveSize0, c1 = q.CurveSize1, phase = p0.X * 0.13 + p0.Z * 0.07 })
 		end
-	elseif TREES[string.sub(name, 1, 7)] then
+	elseif TREES[string.sub(name, 1, 7)] and not q:GetAttribute("Knocked") then
 		local cf, s = q.CFrame, q.Size
 		local half = (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) / 2
 		table.insert(a.trees, { q = q, cf = cf, foot = cf.Position - Vector3.new(0, half, 0), phase = cf.X * 0.11 + cf.Z * 0.17 })
@@ -610,7 +610,7 @@ function L.wireAt(p: Vector3, r: number): (any, ((number) -> Vector3)?)
 		if key.Parent and math.abs(a.x - p.X) < r + TILE / 2 and math.abs(a.z - p.Z) < r + TILE / 2 then
 			for _, w in a.wires do
 				local d = L.flat(w.at - p).Magnitude
-				if d < bd and w.beam.Parent then
+				if d < bd and w.beam.Parent and w.beam.Enabled then
 					best, bd = w, d
 				end
 			end

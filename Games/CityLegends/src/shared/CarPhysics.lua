@@ -251,6 +251,7 @@ export type StepIn = {
 	pedal: number?, -- the brake pedal 0..1 (with ABS off a hard one locks the fronts)
 	throttle: number?, -- the throttle 0..1, and the car's top speed (studs/s): a rear-drive car's power slides
 	top: number?,
+	sliding: boolean?, -- the car is in a drift: no extra grip for speed (CornerFast)
 	drift: boolean?, -- drift tyres fitted: only on these does traction control off let the driven tyres spin freely
 }
 export type StepOut = {
@@ -283,6 +284,9 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 	local capF = cap(p.muF * s.gripF, zf, z0f, P.LoadSens)
 	local capR = cap(p.muR * s.gripR, zr, z0r, P.LoadSens)
 	local longK = P.LongGrip
+	-- (27 Dec) the faster, the more the tyres hold in a corner and the sooner (P.CornerFast, P.PeakFast)
+	local quick = if s.drift or s.sliding or s.handbrake then 0 else math.clamp((speed - P.CornerFrom) / (P.CornerTo - P.CornerFrom), 0, 1)
+	local peakF, peakR = p.peakF * (1 + (P.PeakFast - 1) * quick), p.peakR * (1 + (P.PeakFast - 1) * quick)
 	-- the drive at each axle, traction-limited
 	local fDrive = s.drive
 	local spin, lock, tcCut = 0, 0, 0
@@ -295,8 +299,8 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 	local keepF, keepR = 1, 1
 	if s.tc == 2 and (P.TcCornerKeep or 0) > 0 and speed > P.KinFrom then
 		local ux0 = math.max(speed, 0.5)
-		local xF0 = math.abs(math.atan2(vy + p.a * r, ux0) - delta * sign(vx)) / p.peakF
-		local xR0 = math.abs(math.atan2(vy - p.b * r, ux0)) / p.peakR
+		local xF0 = math.abs(math.atan2(vy + p.a * r, ux0) - delta * sign(vx)) / peakF
+		local xR0 = math.abs(math.atan2(vy - p.b * r, ux0)) / peakR
 		local function keep(x: number): number
 			local uy = math.min(x, 1) * P.TcCornerKeep
 			return math.max(math.sqrt(math.max(1 - uy * uy, 0)), P.TcCornerFloor or 0.3)
@@ -420,7 +424,7 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 	local cF = sideCap(capF, fxF, math.max(lockF, spF))
 	local cR = sideCap(capR, fxR, math.max(lockR, spR))
 	-- (owner, 26 Dec 2026: "cars should turn faster") more grip for cornering only; drift tyres stay as they were
-	local turnK = if s.drift then 1 else P.CornerK or 1
+	local turnK = if s.drift then 1 else P.CornerK + (P.CornerFast - P.CornerK) * quick
 	cF *= turnK
 	cR *= turnK
 	-- a rear-drive car's rear tyres spinning up (traction control Sport / off) hold almost nothing sideways: it swings
@@ -458,7 +462,7 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 	-- of its grip. With the steering help on (everyone but "Pro") the front wheels turn no further past the car's path
 	-- than SteerSlipMax x that angle: the fronts stay at their best grip and the car turns as tight as its tyres can.
 	-- It only ever turns the wheels less than asked, never more
-	local slipMax = if (s.help or 0) > 0 and (P.SteerSlipMax or 0) > 0 then p.peakF * P.SteerSlipMax else 0
+	local slipMax = if (s.help or 0) > 0 and (P.SteerSlipMax or 0) > 0 then peakF * P.SteerSlipMax else 0
 	local dAsk = delta
 	for _ = 1, n do
 		local ux = math.max(speed, 0.5)
@@ -475,7 +479,7 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 		end
 		local aF = math.atan2(vy + p.a * r, ux) - delta * sv
 		local aR = math.atan2(vy - p.b * r, ux)
-		local xF, xR = math.abs(aF) / p.peakF, math.abs(aR) / p.peakR
+		local xF, xR = math.abs(aF) / peakF, math.abs(aR) / peakR
 		slipF, slipR = xF, xR
 		local fyF = -sign(aF) * cF * CarPhysics.curve(xF, p.slide)
 		local fyR = -sign(aR) * cR * CarPhysics.curve(xR, p.slide)

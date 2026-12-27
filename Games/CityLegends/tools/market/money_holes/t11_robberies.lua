@@ -355,6 +355,33 @@ end
 local lane, off_ = alone(13, false), alone(14, true)
 check("honest", "alone: three times as quick from the lane of the lock", lane > 5 and lane < 11 and off_ > lane * 2 and off_ < 30, string.format("%.0f s, beside it %.0f s", lane, off_))
 
+---------------- NEXT on the pay card brings you to the next robbery (Config.Robberies.Jump, Rob.jump)
+do
+	local j = person(77)
+	j:SetAttribute("CopNear", nil)
+	Rob.addLoot(j, 1000, 15000) Rob.payout(j, 1000) j:SetAttribute("Loot", nil)
+	check("cheat", "switched off: nobody is brought anywhere", Rob.jump(j, "bank", true) == nil)
+	C.Robberies.Jump = true
+	check("cheat", "a place that isn't on the list", Rob.jump(j, "gems", true) == nil and Rob.jump(j, "x", true) == nil)
+	j:SetAttribute("CopNear", true)
+	check("cheat", "not away from a police player close by", Rob.jump(j, "bank", true) == nil)
+	j:SetAttribute("CopNear", nil)
+	workspace:SetAttribute("Rob_bank", 1)
+	check("honest", "a place that is shut", Rob.jump(j, "bank", true) == nil)
+	workspace:SetAttribute("Rob_bank", nil)
+	check("honest", "the card asks for the streets, then he goes", Rob.jump(j, "bank", false) ~= nil and Rob.jump(j, "bank", true) ~= nil)
+	check("cheat", "one pay, one trip", Rob.jump(j, "atm1", true) == nil)
+	Rob.addLoot(j, 1000, 15000) Rob.payout(j, 1000) j:SetAttribute("Loot", nil) R.run(D.JumpTime + 1)
+	check("cheat", "later on it is no free taxi", Rob.jump(j, "atm1", true) == nil)
+	for id, at in pairs(D.Jump) do
+		local home
+		for _, l in ipairs({ require("CrimeData").Atms, require("CrimeData").Places }) do for _, q in ipairs(l) do if q.id == id then home = q end end end
+		local dx, dz = home.pos.X - at[1].X, home.pos.Z - at[1].Z
+		check("honest", id .. ": the car comes out before the door and looks at it", dx * at[2].X + dz * at[2].Z > 60 and dx * dx + dz * dz < 230 ^ 2, string.format("%.0f studs", (dx * dx + dz * dz) ^ 0.5))
+	end
+	C.Robberies.Jump = nil
+end
+
 ---------------- what a good player makes a minute (level 20, average luck): the pay of a visit / the time it takes
 boost = 1.4
 local mean = function(k, v) return (k + v) / 2 * boost end
@@ -371,4 +398,9 @@ for _, r in ipairs(rows) do
 	info(string.format("%-34s %s a bag, %s a minute with a streak of 3", r[1], money(r[2]), money(per)))
 	check("honest", "worth it next to a delivery ($1,370), not twice the bank", per > 900 and per < 5000)
 end
+-- with Jump: the bank every 5 minutes and cash machines in between (6 s black, no way there)
+local bankS, atmS = 6 + 12 + 60 + 20 + 30 + 5, 6 + 5 + 25 + 20 + 5
+local n = (300 - bankS) / atmS
+info(string.format("with NEXT bringing you there: %s a minute with a streak of 3, %.0f%% of the time at the wheel (test only: lower the pay before it goes live)",
+	money((math.min(B.MaxLoot, 12 * mean(B.GrabMin, B.GrabMax)) + n * mean(cd.Atm.Min, cd.Atm.Max)) * mid / 5), 100 * (30 + n * 20) / 300))
 finish()
