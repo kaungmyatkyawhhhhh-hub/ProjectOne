@@ -66,3 +66,6 @@ Place of 12 (1 best), strong judges. The three columns come from the same batch 
 Finish against the slingshot picture, blind, by a fresh Claude (0 to 10; the same picture shown twice got the same mark): MAX 4 -> 6, fight 4 -> 7, boss 3 -> 6, icon 5 = 5 (before brightening).
 **Learned:** the finer drawing does not win more taps by itself, it makes the picture better up close. An icon with a darker background loses about one place at real size: after every redraw compare light and colour strength at 150 px with the version before (the icon was 162 against 171) and test again.
 Still short of the reference: more things in each picture than in the slingshot one; light on the faces is weaker; the ball has no pouch in the bands. A difference under about one place is luck.
+
+## Owner on the MAX letters, 27 Dec: "These gradients are bad. Use the gradients from the studgui pack"
+Now the pack's own yellow: white straight down to #FFF947, set in code (`gpt/pack_letters.py`; checked at three heights: exactly the pack's values). Shape, place and shadows of the letters stay. 8 judges each, same batch: pack 5.6 (1.6 of 8), gold 5.8 (2.0) = no real difference in taps, so the owner's eye decides. Wooden LVL 1 unchanged.

@@ -188,3 +188,8 @@ Owner: "The texts and fonts are kinda throwing the thumbnail and icons off, beca
 ## Quality bar (owner, 27 Dec 2026, Creature Tower Defense): "i liked that icons quality"
 - About `Games/LegendsTD/art/store/gpt/in10/owner_pick.png` ("the best one by far"): the finish, not the idea. What it has: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. ChatGPT drew it. Attach it as the quality reference for every final icon and thumbnail and compare side by side before showing.
 - Check a unit's level looks in the game's own icon sheets before drawing: the picture tool invented gold gloves, a leather jacket and a bullet belt.
+## Letter gradients (owner, 27 Dec 2026, on the gold MAX letters): "These gradients are bad. Use the gradients from the studgui pack"
+- What was bad: the picture tool's gold, orange to yellow and back to orange with a light band in the middle.
+- The pack's text gradient is always TWO colours, straight down, no bands: white on top, one strong colour at the bottom. Read out of the file: yellow #FFF947 (also #FCFF54), cyan #3AEFFF, green #53FF61, purple #EE33FF, orange #FFAE3C, red #FF0004 to #B30003, title grey #888888, blue number #00FFFF to #54C3FF, green number #8AFF05 to #2AFF2A.
+- Put it on in code, never by prompt: trace the flat fronts, fill them with the exact gradient, one even dark gold line round them, keep the drawn sides and shadows (`Games/LegendsTD/art/store/gpt/pack_letters.py`).
+- Only the gradient comes from the pack; the pack's font stays off pictures (owner, same day).
