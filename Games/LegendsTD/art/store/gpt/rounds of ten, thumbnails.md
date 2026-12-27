@@ -48,3 +48,21 @@ The looks were corrected to the game's own level pictures (`in10/real_levels.jpg
 
 ## Owner, 27 Dec: "i liked that icons quality" (the slingshot rough, `in10/owner_pick.png`)
 The finish, not the idea: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. The winning ideas stay; the finals are drawn again in that quality with ChatGPT (picture limits today: ChatGPT until 6:46, Gemini until 8:28).
+
+## 27 Dec, 7:00: all four redrawn in that quality with ChatGPT (`final/look/F ...`). NOT UPLOADED
+`final/look/F all four.jpg` is the page for the owner. One chat per picture: `in10/owner_pick.png` as IMAGE 1 ("copy ONLY its finish"), our winning picture as IMAGE 2 ("keep"), the real looks as IMAGE 3, the cast as IMAGE 4. Then one more message: "Keep EVERYTHING exactly the same, change ONLY ...". ChatGPT draws true 16:9 now (1672x941).
+
+**Fixed after the first try:** icon: the gem glows, a beige hose across the belly is gone. Level 1 to MAX: the ball lights hand, hat and face. Fight: a ball of lightning in place of a glass ball, loose bands, and the vest is red again (the light had turned it blue). Boss: furious in place of smiling, Chupacabra leaps.
+
+Place of 12 (1 best), strong judges. The three columns come from the same batch (7 each), so they can be compared; the last column is that batch plus 10 more for the new one.
+| Picture | New | Version before | Live | New, all 17 |
+|---|---|---|---|---|
+| Level 1 to MAX | 5.6 | 5.4 | 6.9 | 5.6 |
+| Fight | 6.0 | 6.0 | 7.3 (El Silbon) | 6.3 |
+| Boss | 6.3 | 6.6 (rough) | 6.9 (Kappa) | 6.2 |
+| Icon, first redraw | 6.7 | 5.3 | 6.7 | 6.4 |
+| **Icon, brightened (this one stays)** | **5.3** (10 judges, right after) | 5.3 | 6.7 | |
+
+Finish against the slingshot picture, blind, by a fresh Claude (0 to 10; the same picture shown twice got the same mark): MAX 4 -> 6, fight 4 -> 7, boss 3 -> 6, icon 5 = 5 (before brightening).
+**Learned:** the finer drawing does not win more taps by itself, it makes the picture better up close. An icon with a darker background loses about one place at real size: after every redraw compare light and colour strength at 150 px with the version before (the icon was 162 against 171) and test again.
+Still short of the reference: more things in each picture than in the slingshot one; light on the faces is weaker; the ball has no pouch in the bands. A difference under about one place is luck.
