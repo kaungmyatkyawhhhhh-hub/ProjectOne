@@ -416,7 +416,7 @@ local function alarm()
 	local tails = {}
 	for _, d in s.model:GetDescendants() do
 		if d:IsA("BasePart") and d:GetAttribute("TailLight") then
-			table.insert(tails, { part = d, material = d.Material })
+			table.insert(tails, { part = d, material = d.Material, clear = d.Transparency })
 		end
 	end
 	StreetLife.scare(root.Position, 130, s.at.LookVector)
@@ -429,6 +429,7 @@ local function alarm()
 			end
 			for _, t in tails do
 				t.part.Material = if on then Enum.Material.Neon else t.material
+				t.part.Transparency = if on then 0 else t.clear
 			end
 			task.wait(0.4)
 		end

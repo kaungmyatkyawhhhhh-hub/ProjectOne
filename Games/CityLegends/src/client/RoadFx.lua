@@ -111,11 +111,20 @@ local MODES = {
 		Transparency = seq(0, 0.62, 0.4, 0.7, 1, 1), Color = ColorSequence.new(Color3.fromRGB(206, 212, 220)) },
 } :: { [string]: { [string]: any } }
 
-function RoadFx.mode(e: ParticleEmitter, mode: string)
+-- night (0 to 1): smoke is only as bright as the light on it. With its daylight grey a burnout at night glowed like a floodlight
+function RoadFx.mode(e: ParticleEmitter, mode: string, night: number?)
 	for k, v in MODES[mode] do
 		local any = e :: any
 		any[k] = v
 	end
+	local n = night or 0
+	local c = e.Color.Keypoints
+	local dark = 1 - 0.57 * n
+	local function tone(x: Color3): Color3
+		return Color3.new(x.R * dark, x.G * dark, x.B * dark)
+	end
+	e.Color = ColorSequence.new(tone(c[1].Value), tone(c[#c].Value))
+	e.LightInfluence = 0.7 + 0.3 * n
 end
 
 return RoadFx

@@ -16,6 +16,10 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local TrafficMix = require(Shared:WaitForChild("TrafficMix"))
 local Plates = require(Shared:WaitForChild("Plates"))
+local PlateSpots = require(Shared:WaitForChild("PlateSpots"))
+local Cars = require(Shared:WaitForChild("Cars"))
+-- the number plate's third line for the street cars nobody can buy
+local PLATE_NAMES = { probox = "Apex Proline", hiace = "Apex Longvan", carry = "Sompact Carrier", ybs = "Kingline City Bus" }
 
 local TrafficBodies = {}
 
@@ -103,56 +107,30 @@ local function weld(a: BasePart, b: BasePart)
 	w.Parent = b
 end
 
--- (2026-11-19) a rear Myanmar plate (real 358 x 162 mm at 3 studs a metre) where a ray from behind first
--- meets the body at bumper height; the model is parented for a moment so the ray can see it (nil: no hit)
-local function rearPlate(m: Model, cf: CFrame, box: Vector3): Part?
-	local away = Vector3.new(0, 20000, 0)
-	m:PivotTo(CFrame.new(away))
-	m.Parent = workspace
-	-- (the templates' parts have CanQuery off, and helper boxes are plain Parts: rays see only the meshes)
-	local meshes = {}
-	for _, d in m:GetDescendants() do
-		if d:IsA("MeshPart") then
-			d.CanQuery = true
-			table.insert(meshes, d)
-		end
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = meshes
-	local hit: RaycastResult? = nil
-	for _, k in { 0.3, 0.36, 0.24, 0.42 } do
-		local from = cf.Position + away + Vector3.new(0, -box.Y / 2 + box.Y * k, -box.Z / 2 - 4)
-		local r = workspace:Raycast(from, Vector3.new(0, 0, box.Z), params)
-		if r and r.Normal.Z < -0.6 then
-			hit = r
-			break
-		end
-	end
-	m.Parent = nil
-	m:PivotTo(CFrame.new())
-	-- (24 Dec) our own street cars say where their plate goes (shares of the height and the length): a ray stops at
-	-- their box collision, a little behind the real panel
+-- (2026-11-19) where the rear Myanmar plate goes: our own street cars say it themselves (PlateK / PlateIn, shares of the
+-- height and the length), the others have the player car's measured row (27 Dec, PlateSpots; before that a ray looked for a
+-- place and stopped at the parts' boxes). The plate itself comes per car, with its number (buildFrom)
+local function rearPlate(m: Model, cf: CFrame, box: Vector3)
+	local e = TrafficMix.byName[m.Name]
+	local row = e and PlateSpots.of(e.id)
+	local rear = row and row.rear
 	local k, inset = m:GetAttribute("PlateK"), m:GetAttribute("PlateIn")
-	if not hit and not k then
-		return nil
+	if not k and not rear then
+		return
 	end
-	local pos = if k
-		then cf.Position + Vector3.new(0, box.Y * (k - 0.5), box.Z * (inset - 0.5) - 0.06)
-		else (hit :: RaycastResult).Position - away + Vector3.new(0, 0, -0.06)
-	local plate = Instance.new("Part")
-	plate.Name = "PlateText"
-	plate.Size = Vector3.new(1.07, 0.49, 0.02)
-	plate.Transparency = 1
-	plate.CFrame = CFrame.lookAt(pos, pos - Vector3.zAxis) -- (its front face looks back out of the car)
-	plate.Parent = m
-	local sg = Instance.new("SurfaceGui")
-	sg.Face = Enum.NormalId.Front
-	sg.CanvasSize = Vector2.new(220, 100)
-	sg.LightInfluence = 1
-	sg.MaxDistance = 70
-	sg.Parent = plate
-	return plate
+	local up = if k then box.Y * k else rear[1] * box.Z
+	local t = if k then 0 else math.rad(rear[3])
+	local n = Vector3.new(0, math.sin(t), -math.cos(t)) -- (these cars' tails look along -Z)
+	local pos = cf.Position + Vector3.new(0, up - box.Y / 2, box.Z * ((if k then inset else rear[2]) - 0.5)) + n * (0.01 + Plates.DEEP)
+	local at = Instance.new("Part")
+	at.Name = "PlateAt"
+	at.Size = Vector3.new(0.2, 0.2, 0.2)
+	at.Transparency = 1
+	at.CFrame = CFrame.lookAt(pos, pos + n)
+	if not k and rear[4] / rear[5] > 1.7 and rear[4] / rear[5] < 2.8 then
+		at:SetAttribute("Size", Vector2.new(rear[4], rear[5]) * box.Z * 1.03) -- (covers the model's own blank plate)
+	end
+	at.Parent = m
 end
 
 local function prepare(template: Model): Model
@@ -166,7 +144,7 @@ local function prepare(template: Model): Model
 	local _, size = m:GetBoundingBox()
 	m:ScaleTo(m:GetScale() * target / math.max(size.Z, 0.1))
 	local cf, box = m:GetBoundingBox()
-	pcall(rearPlate, m, cf, box)
+	rearPlate(m, cf, box)
 	m.Parent = nil
 	cf = CFrame.new(cf.Position) * CFrame.Angles(0, math.pi, 0) -- the root's front (-Z) is the car's +Z
 
@@ -341,12 +319,23 @@ local function buildFrom(list: { Model }, rng: Random, pick: Model?): Model?
 	end
 	local car = done:Clone()
 	-- (2026-11-19) its number plate: private black; a Probox has the taxi sign on its roof, so always red; a share of the others too
-	local plate = car:FindFirstChild("PlateText")
-	local sg = plate and plate:FindFirstChildOfClass("SurfaceGui")
-	if sg then
+	local spot = car:FindFirstChild("PlateAt")
+	local bodyRoot = car:FindFirstChild("BodyRoot")
+	if spot and bodyRoot then
 		local e = TrafficMix.byName[template.Name]
 		local taxi = e ~= nil and not e.rare and rng:NextNumber() < (if e.id == "probox" then 1 else 0.12)
-		Plates.draw(sg, if taxi then Plates.taxi(rng) else Plates.roll(rng), if taxi then "taxi" else "private")
+		Plates.mount({
+			root = bodyRoot,
+			parent = car,
+			cf = spot.CFrame,
+			size = spot:GetAttribute("Size"),
+			text = if taxi then Plates.taxi(rng) else Plates.roll(rng),
+			kind = if taxi then "taxi" else "private",
+			drawn = true,
+			-- (owner, 27 Dec: "it depends on the year too") one private car in five still has its plate of before 2021
+			car = if e and (taxi or e.rare or rng:NextNumber() > 0.2) then string.upper(PLATE_NAMES[e.id] or (Cars.get(e.id) or { Name = "" }).Name) else "",
+		})
+		spot:Destroy()
 	end
 	-- livery: the parts marked TrafficPaint take one of the car's colours (TrafficMix)
 	local entry = TrafficMix.byName[template.Name]

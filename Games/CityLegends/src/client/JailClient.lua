@@ -691,7 +691,9 @@ local function keepIn()
 	end
 	local head = root.Position + v(0, 1.5, 0)
 	local way = cam.CFrame.Position - head
-	local hit = way.Magnitude > 1 and workspace:Spherecast(head, 0.6, way, walls)
+	-- (a camera far away is on its way to you: a cast over 1,024 studs is an error, every frame)
+	local far = way.Magnitude
+	local hit = far > 1 and far < 200 and workspace:Spherecast(head, 0.6, way, walls)
 	if hit then
 		cam.CFrame += way.Unit * (math.max(hit.Distance, 0.8) - way.Magnitude)
 	end

@@ -298,7 +298,7 @@ local function applyModel(model: Model, backupId: string, cfg, IDS): string
 			local s = nuts:FindFirstChildOfClass("SurfaceAppearance") :: SurfaceAppearance
 			s.Color = Color3.fromRGB(60, 62, 66)
 		end
-		local lipFin = if cfg.design == "Disco5" then fin else RimSwap2.FINISH.polished
+		local lipFin = if cfg.design == "Disco5" then fin else RimSwap2.FINISH[cfg.lip or "polished"] -- (lip = "gloss_black": the real SV has no silver ring)
 		put("R2_Lip", "_RimLip", rs, { ColorMap = id(IDS, "v100"), NormalMap = id(IDS, "nrm_flat"), MetalnessMap = metalId(IDS, lipFin[2]), RoughnessMap = if cfg.design == "Disco5" then metalId(IDS, lipFin[3]) else id(IDS, "lip_machined_rgh") }, lipFin[1])
 		put("R2_Barrel", "_RimBarrel", rs, { ColorMap = id(IDS, "ao_" .. cfg.design .. "_barrel" .. suf), NormalMap = id(IDS, "nrm_flat"), MetalnessMap = metalId(IDS, 0.5), RoughnessMap = metalId(IDS, 0.5) }, Color3.fromRGB(70, 72, 76))
 		local blur = put("R2_" .. cfg.design .. "_Blur" .. suf, "_RimBlur", rs)

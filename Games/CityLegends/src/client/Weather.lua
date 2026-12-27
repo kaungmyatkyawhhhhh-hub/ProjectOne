@@ -15,7 +15,7 @@
 	  * cover    : rain stops in the tunnel / under big overhangs (one upward
 	               ray every 0.3 s), and the near curtain is skipped in the
 	               cockpit camera so no drops fall through the cabin
-	Rain is rare (owner, 2026-11-03: "its raining too much, make the rain rarer"): you join in clear
+	Rain is rare (owner, 2026-11-03: "its raining too much, make the rain rarer"): a server starts in clear
 	weather, a dry spell lasts 20-40 minutes and a shower 3-5 minutes (was 4-8 minutes each, starting
 	wet).
 
@@ -73,15 +73,25 @@ type Surface = { part: BasePart, color: Color3, reflectance: number, material: E
 
 local started = false
 local raining = false
-local nextToggle = math.huge
 local wet: NumberValue? = nil
 local tween: Tween? = nil
 
-local function randomSpell(wetSpell: boolean): number
-	if wetSpell then
-		return WET_MIN + math.random() * (WET_MAX - WET_MIN)
+-- (owner, 27 Dec: "it will follow the game's weather") one weather for the whole server. The spells follow from the
+-- server's start time, so every player's game works out the same ones (each player had their own rain before)
+local function gameRain(): boolean
+	local zero = workspace:GetAttribute("DayZero")
+	if type(zero) ~= "number" then
+		return false
 	end
-	return DRY_MIN + math.random() * (DRY_MAX - DRY_MIN)
+	local rng = Random.new(math.floor(zero))
+	local left, rain = workspace:GetServerTimeNow() - zero, false
+	while true do
+		left -= if rain then rng:NextNumber(WET_MIN, WET_MAX) else rng:NextNumber(DRY_MIN, DRY_MAX)
+		if left < 0 then
+			return rain
+		end
+		rain = not rain
+	end
 end
 
 local function lerp(a: number, b: number, t: number): number
@@ -430,7 +440,6 @@ end
 
 function Weather.setRaining(on: boolean, instant: boolean?)
 	raining = on
-	nextToggle = os.clock() + randomSpell(on)
 	local value = wet
 	if not value then
 		return -- init() picks this up
@@ -647,35 +656,19 @@ function Weather.init()
 
 	-- clear <-> rain cycle
 	task.spawn(function()
-		local held = false -- (Settings > Weather: this player's own weather)
 		while true do
 			task.wait(1)
 			-- Studio previews (Claude's lighting screenshots): a test script holds the weather
 			local preview = workspace:GetAttribute("PreviewRain")
-			local mine = LookFx.state.Weather
-			if type(preview) == "boolean" and game:GetService("RunService"):IsStudio() then
-				if preview ~= raining then
-					Weather.setRaining(preview, true)
-				end
-				nextToggle = math.huge
-			elseif mine ~= "Auto" then
-				local want = mine == "Rain"
-				if want ~= raining then
-					Weather.setRaining(want)
-				end
-				nextToggle = math.huge
-				held = true
-			elseif held then
-				held = false
-				nextToggle = os.clock() + randomSpell(raining)
-			elseif os.clock() >= nextToggle then
-				Weather.setRaining(not raining)
+			local held = type(preview) == "boolean" and RunService:IsStudio()
+			local want = if held then preview else gameRain()
+			if want ~= raining then
+				Weather.setRaining(want, held)
 			end
 		end
 	end)
 
-	-- you join in clear weather (the rain is rare)
-	Weather.setRaining(false, true)
+	Weather.setRaining(gameRain(), true)
 	applyLevel()
 end
 

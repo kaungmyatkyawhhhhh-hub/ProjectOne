@@ -1148,13 +1148,12 @@ Config.DayCycle = {
 	MenuBlend = 5, -- seconds from it to the server's clock when you start playing
 }
 
--- the picture settings (owner, 2026-11-06, the Ghost Driver look: client/LookFx.lua; Settings > Graphics and
--- Weather). A graphics level sets Presets; a player's own changes are saved as Settings.Look
+-- the picture settings (owner, 2026-11-06, the Ghost Driver look: client/LookFx.lua; Settings > Graphics). A graphics level sets Presets; a player's own changes are saved as Settings.Look
 Config.Look = {
 	Defaults = {
 		Shadows = true, Reflections = "High", Ambient = "High", Glow = true, Rays = true, Dof = false,
 		Brightness = 0, Contrast = 0, Saturation = 0,
-		Weather = "Auto", Sky = "Auto", SunClouds = true, Haze = true, Fog = "Thick",
+		Fog = "Thick", -- (the graphics level sets it. 27 Dec, owner: weather, sky, clouds, haze and fog are the game's, not a setting)
 	},
 	Presets = {
 		Low = { Shadows = false, Reflections = "Low", Ambient = "Low", Glow = false, Rays = false, Fog = "Off" },
@@ -1166,10 +1165,8 @@ Config.Look = {
 	Choices = {
 		Reflections = { "Low", "High" },
 		Ambient = { "Low", "High" },
-		Weather = { "Auto", "Clear", "Rain" },
-		Sky = { "Auto", "Day", "Sunset", "Night" },
-		Fog = { "Off", "Light", "Thick" },
 	},
+	Times = { Morning = 8, Noon = 13, Evening = 17.3, Night = 22 }, -- the only hours a player can pick (Settings > Graphics)
 	Sliders = { Brightness = 0.5, Contrast = 0.2, Saturation = 0.3 }, -- how far each goes each way from the look
 	AmbientLow = 0.45, -- EnvironmentDiffuseScale at Ambient Low
 	ReflectionsLow = 1, -- EnvironmentSpecularScale at Reflections Low (26 Dec: was 0.35, paint looked like clay; it costs no frame time)
@@ -1278,7 +1275,7 @@ Config.Customs = {
 		{ "Racing Red", 176, 16, 20 },
 		{ "Rosso Deep", 110, 10, 16 },
 		{ "Sunset Orange", 232, 96, 24 },
-		{ "Giallo", 238, 190, 20 },
+		{ "Giallo", 230, 166, 0 },
 		{ "Lime Rush", 140, 200, 40 },
 		{ "British Green", 18, 62, 40 },
 		{ "Petrol Teal", 16, 92, 98 },
@@ -1299,7 +1296,7 @@ Config.Customs = {
 		{ "Copper", 160, 82, 48 },
 		{ "Bronze", 120, 88, 52 },
 		{ "Gold Rush", 196, 150, 50 },
-		{ "Speed Yellow", 250, 214, 0 },
+		{ "Speed Yellow", 238, 176, 0 },
 		{ "Acid Green", 170, 230, 20 },
 		{ "Kawasaki Lime", 96, 180, 30 },
 		{ "Forest", 34, 84, 46 },

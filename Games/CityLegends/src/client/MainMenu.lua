@@ -434,12 +434,12 @@ end
 
 local function timeOfDay(): string
 	local h = Lighting.ClockTime
-	if h >= 5 and h < 8 then
-		return "Dawn"
-	elseif h >= 8 and h < 17 then
-		return "Day"
-	elseif h >= 17 and h < 19.6 then
-		return "Sunset"
+	if h >= 5 and h < 10.5 then
+		return "Morning"
+	elseif h >= 10.5 and h < 16 then
+		return "Noon"
+	elseif h >= 16 and h < 19.6 then
+		return "Evening"
 	end
 	return "Night"
 end
@@ -762,14 +762,13 @@ end
 ---------------------------------------------------------------------
 -- Settings: the kinds on the left, one kind's rows on the right
 ---------------------------------------------------------------------
-local CATS = { "GENERAL", "GRAPHICS", "WEATHER", "CAMERA", "DRIVING", "SOUND" }
+local CATS = { "GENERAL", "GRAPHICS", "CAMERA", "DRIVING", "SOUND" }
 local CAT_OF = {
 	["LANGUAGE"] = "GENERAL",
 	["YOUR CAR"] = "GENERAL",
 	["MAP"] = "GENERAL",
 	["ON SCREEN"] = "GENERAL",
 	["GRAPHICS"] = "GRAPHICS",
-	["TIME AND WEATHER"] = "WEATHER",
 	["CAMERA"] = "CAMERA",
 	["DRIVING"] = "DRIVING",
 	["SOUND"] = "SOUND",
@@ -1029,10 +1028,10 @@ fillSettings = function(w: any, cat: string): Frame
 	end, function(v)
 		local name = string.sub(v, 1, 1) .. string.lower(string.sub(v, 2))
 		st.Graphics = name
-		st.Look = false -- (the level's own values; the time, weather and sky stay as you set them)
-		local keep = { Time = LookFx.state.Time, Weather = LookFx.state.Weather, Sky = LookFx.state.Sky }
+		st.Look = false -- (the level's own values; the time of day stays as you set it)
+		local time = LookFx.state.Time
 		WorldFx.setQuality(name)
-		LookFx.state.Time, LookFx.state.Weather, LookFx.state.Sky = keep.Time, keep.Weather, keep.Sky
+		LookFx.state.Time = time
 		MainMenu.applyRenderDistance(st) -- (an unset Render distance follows Low graphics to Medium)
 		for _, f in refreshers do
 			f()
@@ -1086,6 +1085,19 @@ fillSettings = function(w: any, cat: string): Frame
 			return (if n > 0 then "+" else "") .. tostring(n)
 		end)
 	end
+	-- (owner, 27 Dec: "only like 4 times and its morning, noon, evening, night", the weather follows the game and can't be
+	-- changed) AUTO = the game's own clock, the same for everybody
+	local TIMES = Config.Look.Times
+	choices(row("Time of day"), { "AUTO", "MORNING", "NOON", "EVENING", "NIGHT" }, function()
+		for name, h in TIMES do
+			if h == LookFx.state.Time then
+				return string.upper(name)
+			end
+		end
+		return "AUTO"
+	end, function(v)
+		look("Time", TIMES[string.sub(v, 1, 1) .. string.lower(string.sub(v, 2))])
+	end)
 	onOff("Shadows", "Shadows")
 	pickOne("Reflections", "Reflections")
 	pickOne("Ambient light", "Ambient")
@@ -1095,46 +1107,6 @@ fillSettings = function(w: any, cat: string): Frame
 	plusMinus("Brightness", "Brightness")
 	plusMinus("Contrast", "Contrast")
 	plusMinus("Saturation", "Saturation")
-
-	heading("TIME AND WEATHER")
-	-- (owner, 2026-11-06: "add a feature to edit lighting time of day") yours only: the others keep
-	-- the server's clock
-	local HOURS = { MORNING = 8, NOON = 13, SUNSET = 17.3, NIGHT = 22 }
-	choices(row("Time of day"), { "SERVER", "MORNING", "NOON", "SUNSET", "NIGHT" }, function()
-		local t = LookFx.state.Time
-		if t == nil then
-			return "SERVER"
-		end
-		for name, h in HOURS do
-			if h == t then
-				return name
-			end
-		end
-		return string.format("%02d:%02d", math.floor(t), math.floor(t % 1 * 60 + 0.5)) -- (an hour set with the slider)
-	end, function(v)
-		look("Time", HOURS[v])
-		for _, f in refreshers do
-			f()
-		end
-	end)
-	slider(row("Set the hour"), function()
-		return (LookFx.state.Time or DayCycle.hour()) / 24
-	end, function(v)
-		look("Time", math.min(v * 24, 23.75))
-		for _, f in refreshers do
-			f()
-		end
-	end, function(v)
-		local minutes = math.floor(v * 24 * 60 + 0.5)
-		return string.format("%02d:%02d", (minutes // 60) % 24, minutes % 60)
-	end, 96, function()
-		return LookFx.state.Time == nil -- (SERVER: the city's own clock runs)
-	end)
-	pickOne("Weather", "Weather")
-	pickOne("Sky", "Sky")
-	onOff("Sun and clouds", "SunClouds")
-	onOff("Horizon haze", "Haze")
-	pickOne("Fog layer", "Fog")
 
 	heading("CAMERA")
 	local function fx(): any
@@ -1896,12 +1868,12 @@ end
 LowEnd.changed(function()
 	local st = lastSettings
 	if st then
-		local keep = { Time = LookFx.state.Time, Weather = LookFx.state.Weather, Sky = LookFx.state.Sky }
+		local time = LookFx.state.Time
 		WorldFx.setQuality(if type(st.Graphics) == "string" then st.Graphics else WorldFx.defaultQuality())
 		if not LowEnd.on then
 			LookFx.load(st.Look)
 		end
-		LookFx.state.Time, LookFx.state.Weather, LookFx.state.Sky = keep.Time, keep.Weather, keep.Sky
+		LookFx.state.Time = time
 		MainMenu.applyRenderDistance(st)
 	end
 end)

@@ -333,10 +333,9 @@ local function paintCar(model: Model, look: Look)
 	local plate = model:GetAttribute("Plate")
 	if type(plate) == "string" then
 		local kind = model:GetAttribute("PlateKind")
-		for _, plateText in model:GetDescendants() do -- (front and back since 2026-11-19)
-			local sg = plateText.Name == "PlateText" and plateText:FindFirstChildWhichIsA("SurfaceGui")
-			if sg then
-				Plates.draw(sg, plate, if type(kind) == "string" then kind else nil) -- (2026-11-19 Myanmar plates)
+		for _, d in model:GetDescendants() do -- (front and back since 2026-11-19)
+			if d.Name == "PlateText" and d:IsA("BasePart") then
+				Plates.redraw(d, plate, if type(kind) == "string" then kind else nil) -- (2026-11-19 Myanmar plates)
 			end
 		end
 	end

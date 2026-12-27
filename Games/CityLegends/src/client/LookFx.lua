@@ -1,7 +1,7 @@
 --[[
 	LookFx (client)
 	The player's own picture settings and the low fog band (owner, 2026-11-06,
-	`Prompts/Lighting and car look like the Ghost Driver videos.md`). Settings > Graphics and Weather
+	`Prompts/Lighting and car look like the Ghost Driver videos.md`). Settings > Graphics
 	change LookFx.state; DayCycle, Weather and WorldFx read it, so this module needs none of them.
 	Graphics levels (Low to Ultra) set these through LookFx.preset. Numbers: Config.Look.
 ]]
@@ -50,10 +50,6 @@ function LookFx.apply()
 		dof = d
 	end
 	;(dof :: DepthOfFieldEffect).Enabled = s.Dof
-	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
-	if clouds then
-		clouds.Enabled = s.SunClouds
-	end
 end
 
 -- a graphics level sets all of these (a phone: no sun rays, a light fog at most)
@@ -77,7 +73,7 @@ local function number(v: any, range: number): number?
 end
 
 -- what costs frames: low-end mode keeps its own values for these, whatever is saved
-local COSTLY = { Shadows = true, Glow = true, Rays = true, Dof = true, Reflections = true, Ambient = true, Fog = true }
+local COSTLY = { Shadows = true, Glow = true, Rays = true, Dof = true, Reflections = true, Ambient = true }
 
 -- a saved set (only what the player changed from the graphics level; `light` = low-end mode)
 function LookFx.load(saved: any, light: boolean?)
@@ -85,7 +81,7 @@ function LookFx.load(saved: any, light: boolean?)
 		return
 	end
 	local s = LookFx.state
-	for _, k in { "Shadows", "Glow", "Rays", "Dof", "SunClouds", "Haze" } do
+	for _, k in { "Shadows", "Glow", "Rays", "Dof" } do
 		if type(saved[k]) == "boolean" and not (light and COSTLY[k]) then
 			s[k] = saved[k]
 		end
@@ -98,8 +94,12 @@ function LookFx.load(saved: any, light: boolean?)
 	for k, range in L.Sliders do
 		s[k] = number(saved[k], range) or s[k]
 	end
-	local t = tonumber(saved.Time)
-	s.Time = if t and t == t and t >= 0 and t < 24 then t else nil
+	s.Time = nil -- (one of the four, or the game's clock)
+	for _, h in L.Times do
+		if h == saved.Time then
+			s.Time = h
+		end
+	end
 	LookFx.apply()
 end
 
@@ -114,11 +114,6 @@ end
 function LookFx.set(key: string, value: any)
 	LookFx.state[key] = value
 	LookFx.apply()
-end
-
--- this much haze is on (DayCycle)
-function LookFx.hazeOn(): boolean
-	return LookFx.state.Haze
 end
 
 function LookFx.specular(): number

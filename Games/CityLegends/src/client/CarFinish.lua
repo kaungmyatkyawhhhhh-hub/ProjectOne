@@ -200,6 +200,26 @@ local function contactShadow(skin: Instance)
 	p.Parent = model
 end
 
+-- (27 Dec, owner: "in our game, our lamborghini doesnt have those so it looks fake") read off photos of the real car from the
+-- same angles (City Legends/2026-12-27 Real SV against ours - study.md): its lamps are almost black when off, its lower trim is
+-- satin black, its glass is dark from outside. lamp, trim = brightness of the part's own picture, 0 to 255.
+CarFinish.LOOK = {
+	lambrini_lp750 = { lamp = 97, trim = 84 },
+} :: { [string]: { lamp: number, trim: number } }
+local TRIM = { Body_Trim = true, Body_Trim2 = true, Body_Belt = true, Body_Base = true }
+
+local function dress(look: { lamp: number, trim: number }, d: BasePart, src: string)
+	local v = if src == "Body_Lamp" then look.lamp elseif TRIM[src] then look.trim else nil
+	local s = d:FindFirstChildOfClass("SurfaceAppearance")
+	if v and s then
+		s.Color = Color3.fromRGB(v, v + 1, v + 4)
+	elseif src:sub(1, 17) == "SeeThrough_Window" then
+		d.Color = Color3.fromRGB(6, 8, 9)
+		d.Transparency = math.min(d.Transparency, 0.5)
+		d:SetAttribute("InsideClear", 0.8) -- (Driving: from the driver's seat it is as clear as before)
+	end
+end
+
 local function gloss(d: BasePart)
 	d.Material = Enum.Material.SmoothPlastic
 	d.MaterialVariant = CarFinish.VARIANT.gloss
@@ -251,6 +271,9 @@ function CarFinish.apply(id: string, skin: Instance)
 			end
 		elseif src:sub(1, 17) == "SeeThrough_Window" then
 			d.MaterialVariant = GLASS
+		end
+		if CarFinish.LOOK[id] then
+			dress(CarFinish.LOOK[id], d, src)
 		end
 	end
 end

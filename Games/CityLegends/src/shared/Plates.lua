@@ -3,8 +3,9 @@
 	is expensive and 3Q-3152 (random letters & numbers) are cheap").
 	Research: vault "City Legends/2026-11-19 Research - Myanmar license plates.md".
 
-	Real Yangon plate (2021 format): black plate, white letters, top line "YGN-38" (region + township),
-	big middle line "5T-1648". Taxis / hire / buses: red plate, doubled letters "HH-7891".
+	Real Yangon plate: black, white letters, top line "YGN-38" (region + township), big line "5T-1648". Taxis / hire /
+	buses: red, doubled letters "HH-7891". It depends on the year (27 Dec): a plate since the change of 2021 to 2023 also has
+	the car's name as a third line and a tiny RTA under the dash; one of before has two lines, with only "YGN" on top.
 	Owner rules (19 Nov): prefix digit 1-9 (never 0), number 1000-9999 (never starts with 0).
 	Letters: I and O are left out (unconfirmed in the research; they read as 1 and 0).
 
@@ -13,6 +14,8 @@
 	  Plates.taxi(rng)               -> a random taxi / hire plate ("AA".."HH")
 	  Plates.price("9E-9999")        -> cash price at the Plate Office, { "why" lines }
 	  Plates.draw(parent, text, kind)-> draws the plate (kind "taxi" = red) into a SurfaceGui / Frame
+	  Plates.mount(where)            -> the real 3D plate on a car (27 Dec: pressed metal, tools/plates/kit)
+	  Plates.redraw(plate, text, kind) -> the same plate with another number
 	  Plates.selfTest()              -> asserts (10,000 rolls valid, price checks)
 ]]
 
@@ -208,7 +211,9 @@ local COLORS = {
 local FONT = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold) -- (condensed, like the real plates)
 
 -- draws into `parent` (a SurfaceGui or a Frame), replacing an older drawing there
-function Plates.draw(parent: Instance, text: string, kind: string?)
+-- lettersOnly: no ground and rim (street cars: those are real there, Plates.mount)
+-- car: the car's name for today's third line; "" = a plate of before 2021
+function Plates.draw(parent: Instance, text: string, kind: string?, lettersOnly: boolean?, car: string?)
 	local old = parent:FindFirstChild("PlateDraw")
 	if old then
 		old:Destroy()
@@ -219,6 +224,7 @@ function Plates.draw(parent: Instance, text: string, kind: string?)
 	bg.Name = "PlateDraw"
 	bg.Size = UDim2.fromScale(1, 1)
 	bg.BackgroundColor3 = c.bg
+	bg.BackgroundTransparency = if lettersOnly then 1 else 0
 	bg.BorderSizePixel = 0
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0.08, 0)
@@ -236,7 +242,7 @@ function Plates.draw(parent: Instance, text: string, kind: string?)
 	local st = Instance.new("UIStroke")
 	st.Color = c.fg
 	st.Thickness = 2
-	st.Transparency = 0.15
+	st.Transparency = if lettersOnly then 1 else 0.15
 	st.Parent = rim
 	local function line(t: string, y: number, h: number)
 		local l = Instance.new("TextLabel")
@@ -250,13 +256,147 @@ function Plates.draw(parent: Instance, text: string, kind: string?)
 		l.Text = t
 		l.Parent = bg
 	end
-	if real then
-		line("YGN-" .. Plates.township(text), 0.06, 0.26)
+	if real and car and car ~= "" then
+		line("YGN-" .. Plates.township(text), 0.09, 0.2)
+		line(text, 0.255, 0.56)
+		line(car, 0.785, 0.16)
+	elseif real then
+		line(if car then "YGN" else "YGN-" .. Plates.township(text), 0.06, 0.26)
 		line(text, 0.3, 0.64)
 	else
 		line(text, 0.14, 0.72) -- an event plate (GGFEST26)
 	end
 	bg.Parent = parent
+end
+
+---------------------------------------------------------------------
+-- The real plate (27 Dec 2026, owner: "it look like its just a flat paper with license plate numbers instead of a license
+-- plate"): pressed metal with a raised rim, bolts, seals, a tray and a bracket behind it, and a raised piece for every letter.
+-- The pieces lie in ReplicatedStorage.PlateKit (tools/plates/kit); attribute At = the piece's middle on the plate in studs
+-- (x right as you read, y up, z towards you), Turn = how it is turned. Middles below: read off the real photos.
+---------------------------------------------------------------------
+Plates.SIZE = Vector2.new(1.074, 0.486) -- 358 x 162 mm at 3 studs a metre
+Plates.DEEP = 0.039 -- from the sheet to the back of its tray: this much in front of the bodywork
+local BIG_X, BIG_Y = { -0.381, -0.24, -0.033, 0.0975, 0.228, 0.3585 }, -0.0165 -- (tools/plates/kit/build.py, x 0.003)
+local SMALL_X, SMALL_Y = { 0.099, 0.1755 }, 0.153
+
+-- the car's name at the bottom and RTA under the dash, drawn on the pressed plate (20 letters more in metal would be 20 more parts)
+local function words(body: BasePart, k: Vector3, car: string, fg: Color3)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.CanvasSize = Vector2.new(436, 200)
+	sg.LightInfluence = 1
+	sg.MaxDistance = 45
+	local w, h = body.Size.X / k.X / 0.003, body.Size.Y / k.Y / 0.003 -- mm
+	local function word(t: string, x: number, y: number, wide: number, caps: number)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Position = UDim2.fromScale(0.5 + x / w, 0.5 - y / h)
+		l.Size = UDim2.fromScale(wide / w, caps / 0.78 / h)
+		l.FontFace = FONT
+		l.TextScaled = true
+		l.TextColor3 = fg
+		l.Text = t
+		l.Parent = sg
+	end
+	word("RTA", -46, -24, 26, 7)
+	word(car, 0, -58, 300, 19)
+	sg.Name = "Words"
+	sg.Parent = body
+end
+
+export type Where = {
+	root: BasePart, -- the plate is welded to this
+	parent: Instance,
+	cf: CFrame, -- the middle of the sheet, looking out of the car
+	size: Vector2?, -- (a holder of another shape)
+	text: string,
+	kind: string?, -- "taxi" = red
+	drawn: boolean?, -- street cars: the number is drawn, not pressed (one part instead of nine)
+	car: string?, -- the car's name, the bottom line ("" on a drawn one = a plate of before 2021)
+}
+
+function Plates.mount(o: Where): BasePart?
+	local kit = game:GetService("ReplicatedStorage"):FindFirstChild("PlateKit")
+	if not kit then
+		return nil
+	end
+	local size = o.size or Plates.SIZE
+	local k = Vector3.new(size.X / Plates.SIZE.X, size.Y / Plates.SIZE.Y, size.Y / Plates.SIZE.Y)
+	local real = Plates.valid(o.text) or string.match(o.text, "^(%u)%1%-[1-9]%d%d%d$") ~= nil
+	local function put(name: string, x: number, y: number, narrow: number, into: Instance): BasePart?
+		local piece = kit:FindFirstChild(name)
+		if not piece then
+			return nil
+		end
+		local at = piece:GetAttribute("At") + Vector3.new(x, y, 0)
+		local p = piece:Clone()
+		p:SetAttribute("At", nil)
+		p:SetAttribute("Turn", nil)
+		p.Size = piece.Size * k * Vector3.new(narrow, 1, 1)
+		p.CFrame = o.cf * CFrame.new(-at.X * k.X, at.Y * k.Y, -at.Z * k.Z) * piece:GetAttribute("Turn")
+		p.Parent = into
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = o.root
+		w.Part1 = p
+		w.Parent = p
+		return p
+	end
+	local blank = o.drawn or not real
+	local body = put((if blank then "Plain" else "Body") .. (if o.kind == "taxi" then "Taxi" else ""), 0, 0, 1, o.parent)
+	if not body then
+		return nil
+	end
+	body.Name = "PlateText"
+	body:SetAttribute("Car", o.car)
+	body:SetAttribute("At", o.cf:ToObjectSpace(body.CFrame):Inverse()) -- (from the body back to the middle of the sheet)
+	if o.drawn then
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.CanvasSize = Vector2.new(220, 100)
+		sg.LightInfluence = 1
+		sg.MaxDistance = 70
+		sg.Parent = body
+		Plates.draw(sg, o.text, o.kind, true, o.car)
+	elseif real then
+		for i = 1, 6 do -- (two before the dash, four after it)
+			put("Big_" .. o.text:sub(if i > 2 then i + 1 else i, if i > 2 then i + 1 else i), BIG_X[i], BIG_Y, 1, body)
+		end
+		local town = tostring(Plates.township(o.text))
+		for i = 1, #town do
+			put("Small_" .. town:sub(i, i), SMALL_X[i], SMALL_Y, 1, body)
+		end
+		if o.car and o.car ~= "" then
+			words(body, k, o.car, COLORS[if o.kind == "taxi" then "taxi" else "private"].fg)
+		end
+	else -- an event's plate or "LAUNCH 37": one line, as narrow as it must be
+		local step = math.min(0.1305, 0.954 / #o.text)
+		for i = 1, #o.text do
+			put("Big_" .. o.text:sub(i, i), (i - (#o.text + 1) / 2) * step, -0.012, step / 0.1305, body)
+		end
+	end
+	return body
+end
+
+-- another number on a plate that is on a car already
+function Plates.redraw(plate: BasePart, text: string, kind: string?)
+	local sg = plate:FindFirstChildOfClass("SurfaceGui")
+	local car = plate:GetAttribute("Car")
+	if sg and sg.Name ~= "Words" then
+		Plates.draw(sg, text, kind, true, car)
+		return
+	end
+	local w = plate:FindFirstChildOfClass("WeldConstraint")
+	local back = plate:GetAttribute("At")
+	local kit = game:GetService("ReplicatedStorage"):FindFirstChild("PlateKit")
+	local plain = kit and kit:FindFirstChild("Body")
+	if not w or not w.Part0 or typeof(back) ~= "CFrame" or not plain then
+		return
+	end
+	local size = Vector2.new(plate.Size.X / plain.Size.X, plate.Size.Y / plain.Size.Y) * Plates.SIZE
+	Plates.mount({ root = w.Part0, parent = plate.Parent :: Instance, cf = plate.CFrame * back, size = size, text = text, kind = kind, car = car })
+	plate:Destroy()
 end
 
 ---------------------------------------------------------------------

@@ -369,7 +369,7 @@ type State = {
 	engineLayout: string?, -- a swapped engine's layout
 	lonGReal: number, -- pull-away (+) / braking (-) in real g, last frame
 	surface: string?, -- "hard" | "loose" under the car
-	smokeMode: string?, -- what the tyres throw up: smoke, spray or dust (RoadFx.mode)
+	smokeMode: string?, -- what the tyres throw up and how dark it is: smoke, spray or dust (RoadFx.mode)
 	smokeSent: number?,
 	smokeSendT: number?,
 	tunnelCheck: number?, -- seconds to the next tunnel check
@@ -1329,7 +1329,7 @@ applyCamera = function()
 			p.LocalTransparencyModifier = if interior then 1 else 0
 		end
 		for _, g in s.glass do
-			g.LocalTransparencyModifier = if interior then 0.65 else 0
+			g.LocalTransparencyModifier = if interior then (g:GetAttribute("InsideClear") or 0.65) else 0
 		end
 		if s.cabinLight then
 			s.cabinLight.Enabled = interior
@@ -1648,7 +1648,14 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 	for _, t in tails do
 		local off = t:GetAttribute("TailOff") :: number?
 		local pic = t:FindFirstChild("LampOn") :: SurfaceGui?
-		if pic then
+		local own = t:GetAttribute("OwnLens") :: number?
+		if own then
+			-- (27 Dec) the car's own red lens glows: its pattern and light bars show through
+			local lit = lightsOn or braking
+			t.Material = if lit then Enum.Material.Neon else (Enum.Material :: any)[t:GetAttribute("LensMaterial")]
+			t.Color = if braking then TAIL_BRAKE elseif lit then TAIL_DIM else t:GetAttribute("LensColour") :: Color3
+			t.Transparency = if braking then 0.3 elseif lit then 0.5 else own
+		elseif pic then
 			-- (27 Dec, owner: "the brakelights look fake") a drawn lens that lights up, with the filament and the pressed rings in it;
 			-- a ring lamp (attribute Ring) is a tail lamp only: braking doesn't light it
 			local ring = t:GetAttribute("Ring") == true
@@ -1672,7 +1679,7 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 			-- on (it read as a flat red sticker), the bloom carries the glow
 			local solid = t:GetAttribute("Solid") == true
 			t.Color = if braking then TAIL_BRAKE elseif solid then TAIL_DIM_SOLID else TAIL_DIM
-			t.Transparency = if not lightsOn and not braking then 1 elseif solid then 0 elseif braking then off * 0.3 else math.max(off, 0.5)
+			t.Transparency = if not lightsOn and not braking or t:GetAttribute("Bloom") then 1 elseif solid then 0 elseif braking then off * 0.3 else math.max(off, 0.5)
 			local lit = lightsOn or braking
 			local h = if lit or tailHalo[t] then haloFor(t) else nil
 			if h then
@@ -1986,7 +1993,7 @@ local function updateOthers(dt: number?)
 			tails = {}
 			o.tails, o.tailN, o.tailOn = tails, tailN, nil
 			for _, d in model:GetDescendants() do
-				if d:IsA("BasePart") and d:GetAttribute("TailLight") then
+				if d:IsA("BasePart") and (d:GetAttribute("TailLight") or d:GetAttribute("OwnLens")) then
 					table.insert(tails, d)
 				end
 			end
@@ -2055,6 +2062,9 @@ local function updateOthers(dt: number?)
 		end
 		local smokeLevel = (model:GetAttribute("Smoke") :: number?) or 0
 		for _, e in o.smoke do
+			if smokeLevel > 0 and e.Rate == 0 then
+				RoadFx.mode(e, "smoke", CarLamps.night())
+			end
 			e.Rate = (if smokeLevel >= 2 then 70 elseif smokeLevel >= 1 then 25 else 0) * fxQuality() * Driving.smoke
 		end
 		if lights ~= nil and lights ~= o.lights and not lamps then
@@ -2252,6 +2262,8 @@ function Driving.attach(model: Model)
 			if model:GetAttribute("OwnInterior") then
 				if d.Name == "Underglow" then
 					table.insert(hidden, d) -- shows through the floor in first person
+				elseif d:GetAttribute("InsideClear") then
+					table.insert(glass, d) -- (27 Dec: dark from outside, CarFinish.LOOK)
 				end
 				continue -- imported model: our cabin and driver are hidden for good
 			elseif d.Name == "DriverHead" or d.Name == "DriverHair" or d.Name == "DriverNeck" then
@@ -2869,9 +2881,9 @@ function Driving.attach(model: Model)
 		s.roar = roar
 	end
 	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and d:GetAttribute("TailLight") then
+		if d:IsA("BasePart") and (d:GetAttribute("TailLight") or d:GetAttribute("OwnLens")) then
 			table.insert(s.tails, d)
-		elseif d:IsA("PointLight") and (d.Name == "RearGlow" or d.Name == "TailGlow") and d.Enabled then
+		elseif d:IsA("PointLight") and (d.Name == "RearGlow" or d.Name == "TailGlow" and d.Enabled) then
 			table.insert(s.rearGlow, d)
 		end
 	end

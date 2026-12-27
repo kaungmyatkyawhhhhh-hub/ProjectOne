@@ -422,7 +422,7 @@ function DayCycle.start()
 		local cam = workspace.CurrentCamera
 		w = if cam then math.clamp((cam.CFrame.Position.X - (DayCycle.RIVIERA_X - 1500)) / 1500, 0, 1) else 0
 		local look = LookFx.state
-		local skyName = if w >= 0.5 then (if look.Sky ~= "Auto" then look.Sky else rivieraSky(hour)) else "base"
+		local skyName = if w >= 0.5 then rivieraSky(hour) else "base"
 		-- (2026-11-16, the street survey) Yangon's day sky is pale and hazy, not the Riviera's deep blue: its own box
 		-- (tools/yangon/city/yangon_sky.py, RivieraSkies.YangonDay) wherever the camera is in Yangon
 		-- (owner, 2026-11-16: "so foggy i felt like monaco lighting was better") Yangon uses the Riviera light: YANGON_LOOK off
@@ -431,7 +431,7 @@ function DayCycle.start()
 		end
 		setSky(skyName)
 		if sky then
-			sky.CelestialBodiesShown = look.SunClouds
+			sky.CelestialBodiesShown = true
 		end
 		if w > 0 then
 			local r = sample(hour, RIVIERA_KEYS)
@@ -509,9 +509,6 @@ function DayCycle.start()
 		if os.clock() - DayCycle.menuAir < 3 then
 			k.haze *= 0.4
 			k.density *= 0.72
-		end
-		if not look.Haze then
-			k.haze, k.density, k.offset = 0, k.density * 0.5, 0
 		end
 		Lighting.Brightness = k.brightness
 		Lighting.Ambient = k.ambient

@@ -405,10 +405,12 @@ return function(E: any)
 		local loose = s.surface == "loose"
 		local q = fxQuality() * Driving.smoke * (if Driving.wet > 0.3 then 0 else 1) * (if loose then 0.4 else 1)
 		local throwing = if loose then "dust" elseif Driving.wet > 0.3 then "spray" else "smoke"
-		if throwing ~= s.smokeMode then
-			s.smokeMode = throwing
+		local nightStep = math.floor(CarLamps.night() * 4 + 0.5) / 4
+		local look = throwing .. nightStep
+		if look ~= s.smokeMode then
+			s.smokeMode = look
 			for _, sm in s.smoke do
-				RoadFx.mode(sm.emitter, throwing)
+				RoadFx.mode(sm.emitter, throwing, nightStep)
 			end
 		end
 		local thrown = if not s.grounded then 0

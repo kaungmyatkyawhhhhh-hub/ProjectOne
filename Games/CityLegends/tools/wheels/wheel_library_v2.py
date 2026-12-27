@@ -251,6 +251,123 @@ def disco(bm, depth):
     return hx, f, (5, 5)
 
 
+def net(bm, nodes, links, front, thick, fillet=0.02, arc=3):
+    """slim bars welded into one skin: bars that meet share their corner points (nothing overlaps, no gaps).
+    nodes [(y, z, half width)], links [(a, b)]; front(r), thick(r): X of the front and the bars' depth at a radius.
+    The section: leaning walls, a soft shoulder, a narrow flat front. No backs: the shield and the disc hide them"""
+    around = {i: [] for i in range(len(nodes))}
+    for a, b in links:
+        around[a].append(b)
+        around[b].append(a)
+    side = {}  # (node, towards) -> the bar's left and right column there, each (back, shoulder, front)
+
+    def strip(p, q):
+        for k in range(2):
+            bm.faces.new((p[k], q[k], q[k + 1], p[k + 1]))
+
+    for i, (y, z, w) in enumerate(nodes):
+        levels = (w, w * 0.88, w * 0.58)
+        dirs = sorted((math.atan2(nodes[j][1] - z, nodes[j][0] - y), j) for j in around[i])
+
+        def column(at):
+            col = []
+            for k, d in enumerate(levels):
+                py, pz = at(d)
+                r = math.hypot(py, pz)
+                col.append(bm.verts.new((front(r) - (thick(r), w * 0.3, 0)[k], py, pz)))
+            return col
+
+        if len(dirs) == 1:
+            a, j = dirs[0]
+            side[i, j] = [column(lambda d, s=s: (y - s * math.sin(a) * d, z + s * math.cos(a) * d)) for s in (1, -1)]
+            continue
+        corners = []
+        for k, (a0, _) in enumerate(dirs):
+            th = (dirs[(k + 1) % len(dirs)][0] - a0) % math.tau
+            mid, sn = a0 + th / 2, math.sin(th / 2)
+            if th > math.radians(100):
+                corners.append([column(lambda d: (y + math.cos(mid) * d / sn, z + math.sin(mid) * d / sn))])
+                continue
+            # a sharp crotch gets a round fillet
+            cy, cz = y + math.cos(mid) * (w + fillet) / sn, z + math.sin(mid) * (w + fillet) / sn
+            cols = []
+            for m in range(arc + 1):
+                g = a0 - math.pi / 2 + (th - math.pi) * m / arc
+                cols.append(column(lambda d: (cy + math.cos(g) * (fillet + w - d), cz + math.sin(g) * (fillet + w - d))))
+            for p, q in zip(cols, cols[1:]):
+                strip(p, q)
+            corners.append(cols)
+        for k, (_, j) in enumerate(dirs):
+            side[i, j] = [corners[k][0], corners[k - 1][-1]]
+        if len(dirs) > 2:
+            bm.faces.new([c[2] for cols in corners for c in cols])
+    for a, b in links:
+        (la, ra), (rb, lb) = side[a, b], side[b, a]
+        strip(la, lb)
+        strip(rb, ra)
+        bm.faces.new((ra[2], rb[2], lb[2], la[2]))
+
+
+RETE_N = 15  # stems (counted on the photo: 14 or 15; ten looked like a star, not a net)
+RETE_HUB = 0.19
+
+
+def rete(bm, depth):
+    """a fine net: slim stems bend out of a small hub, fork half way, and each arm meets its neighbour's at the rim"""
+    hx, e = bowl(depth)
+
+    def front(r):
+        # (ends just under the rim ring's surface, so the feet run into it)
+        t = max(0.0, (r - RETE_HUB) / (0.915 - RETE_HUB))
+        return min(hx + (RIM_FRONT - hx) * t ** e, RIM_FRONT - 0.001)
+
+    r0, rf, steps = 0.16, 0.55, 6  # (0.16: the roots' corners stay under the hub's edge)
+    for i in range(RETE_N):
+        a = (i + 0.5) / RETE_N * math.tau
+        ca, sa = math.cos(a), math.sin(a)
+        nodes = []
+        for k in range(steps + 1):
+            u = k / steps
+            r, s = r0 + (rf - r0) * u, (rf - r0) * (0.13 - 0.58 * u + 0.45 * u * u)
+            nodes.append((r * ca - s * sa, r * sa + s * ca, 0.0265 - 0.0025 * u))
+        links = [(k, k + 1) for k in range(steps)]
+        for sd in (1, -1):
+            b = a + sd * (math.pi / RETE_N - 0.036)
+            ey, ez = 0.93 * math.cos(b), 0.93 * math.sin(b)
+            fy, fz, _ = nodes[steps]
+            last = steps
+            for t, w in ((0.34, 0.0225), (0.68, 0.0215), (0.9, 0.0225), (1.0, 0.029)):
+                nodes.append((fy + (ey - fy) * t, fz + (ez - fz) * t, w))
+                links.append((last, len(nodes) - 1))
+                last = len(nodes) - 1
+        net(bm, nodes, links, front, lambda r: 0.09 - 0.03 * r)
+    # the hub: small, its soft edge lies over the stems' roots, a seat for the centre lock
+    lathe(bm, [(HAT_X - 0.01, 0.19), (hx + 0.0, 0.192), (hx + 0.009, 0.184), (hx + 0.011, 0.152), (hx + 0.004, 0.146), (hx - 0.012, 0.146), (hx - 0.012, 0.115)], seg=48)
+    return hx, lambda t: front(HUB_R + (0.92 - HUB_R) * t), (RETE_N, 0)
+
+
+def rete_lock(bm, hx):
+    """its centre lock: a round nut with ten teeth"""
+    n = 10
+    rings = []
+    for x, tooth, gap in ((hx - 0.015, 0.14, 0.122), (hx + 0.028, 0.14, 0.122), (hx + 0.038, 0.13, 0.116), (hx + 0.038, 0.084, 0.084)):
+        ring = []
+        for i in range(n):
+            for da, r in ((-0.27, tooth), (0.27, tooth), (0.33, gap), (0.67, gap)):
+                a = (i + da) / n * math.tau
+                ring.append(bm.verts.new((x, r * math.cos(a), r * math.sin(a))))
+        rings.append(ring)
+    for p, q in zip(rings, rings[1:]):
+        for i in range(4 * n):
+            j = (i + 1) % (4 * n)
+            bm.faces.new((p[i], p[j], q[j], q[i]))
+
+
+def rete_cap(bm, hx):
+    """its cap: small, round, domed, blank"""
+    lathe(bm, [(hx + 0.03, 0.09), (hx + 0.046, 0.09), (hx + 0.054, 0.082), (hx + 0.05, 0.076), (hx + 0.058, 0.066), (hx + 0.064, 0.036), (hx + 0.066, 0.0)], seg=28)
+
+
 DESIGNS = {
     "Furia7": furia,
     "SaettaY5": saetta,
@@ -260,7 +377,9 @@ DESIGNS = {
     "Trio6": trio,
     "Royale20": royale,
     "Disco5": disco,
+    "Rete10": rete,
 }
+SOFT = {"Rete10": 50}  # the faces' split angle (degrees; the others: 38)
 if ONLY != "all":
     DESIGNS = {k: v for k, v in DESIGNS.items() if k in ONLY.split(",")}
 
@@ -433,6 +552,24 @@ def blur_disc(bm, uvl, f, hx):
 
 
 # ------------------------------------------------------------------ objects
+def face_out(bm):
+    """turn every loose piece whose faces look inwards (-X) on the whole: recalc_face_normals guesses wrong on open
+    sheets (the rim ring, the deep blur disc), and Roblox doesn't draw a face from behind"""
+    todo = set(bm.faces)
+    while todo:
+        piece, stack = [], [todo.pop()]
+        while stack:
+            f = stack.pop()
+            piece.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in todo:
+                        todo.remove(g)
+                        stack.append(g)
+        if sum(f.normal.x * f.calc_area() for f in piece) < 0:
+            bmesh.ops.reverse_faces(bm, faces=piece)
+
+
 def make(name, fill, smooth=40, uv=None):
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.verify()
@@ -442,6 +579,8 @@ def make(name, fill, smooth=40, uv=None):
         fill(bm)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if name.startswith("R2_Rete10_"):  # (only the new design: the others keep the meshes they went live with)
+        face_out(bm)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -539,7 +678,7 @@ for name, fn in DESIGNS.items():
             rim_ring(bm)
             store.update(hx=hx, f=f, n=n, lugs=lugs)
 
-        o = make("R2_%s_Face%s" % (name, suf), face, smooth=38)
+        o = make("R2_%s_Face%s" % (name, suf), face, smooth=SOFT.get(name, 38))
         if name == "Disco5":
             # the dish alone (closed), the five holes cut, then joined into the face
             dish = make("dish_tmp", lambda bm, depth=depth: disco_dish(bm, depth), smooth=0)
@@ -579,8 +718,10 @@ for name, fn in DESIGNS.items():
         objs[o.name] = o
         lugs = store["lugs"]
         cl = lugs == 0
-        objs["R2_%s_Nuts%s" % (name, suf)] = make("R2_%s_Nuts%s" % (name, suf), lambda bm, hx=hx, lugs=lugs, cl=cl, n=store["n"]: (nuts(bm, hx, lugs, cl), valve(bm, n)), smooth=35)
-        if not cl:
+        objs["R2_%s_Nuts%s" % (name, suf)] = make("R2_%s_Nuts%s" % (name, suf), lambda bm, hx=hx, lugs=lugs, cl=cl, n=store["n"]: (rete_lock(bm, hx) if name == "Rete10" else nuts(bm, hx, lugs, cl), valve(bm, n)), smooth=35)
+        if name == "Rete10":
+            objs["R2_%s_Cap%s" % (name, suf)] = make("R2_%s_Cap%s" % (name, suf), lambda bm, hx=hx: rete_cap(bm, hx), smooth=40)
+        elif not cl:
             objs["R2_%s_Cap%s" % (name, suf)] = make("R2_%s_Cap%s" % (name, suf), lambda bm, hx=hx: cap(bm, hx), smooth=40)
         objs["R2_%s_Blur%s" % (name, suf)] = make("R2_%s_Blur%s" % (name, suf), lambda bm, uvl, f=store["f"], hx=hx: blur_disc(bm, uvl, f, hx), smooth=0, uv="own")
         info[suf or "F"] = {"hubX": hx, "spokes": store["n"], "lugs": lugs, "centreLock": cl}
@@ -592,7 +733,7 @@ for nm, o in objs.items():
         apply_mods(o)
         smart_uv(o)
         m = o.modifiers.new("split", "EDGE_SPLIT")
-        m.split_angle = math.radians(38)
+        m.split_angle = math.radians(SOFT.get(nm.split("_")[1], 38))
     elif nm == "R2_Barrel":
         cyl_uv(o)
     elif nm in ("R2_Lip", "R2_Shield") or "_Nuts" in nm or "_Cap" in nm:
@@ -792,7 +933,7 @@ cam.type = "PERSP"
 cam.lens = 60
 k = 0.71
 ts = 1.0 / k * 0.985
-FINISH = {"Furia7": (0.02, 0.02, 0.025), "SaettaY5": (0.12, 0.12, 0.13), "Corsa10": (0.6, 0.61, 0.63), "Centro6": (0.1, 0.1, 0.11), "Turbine14": (0.55, 0.56, 0.58), "Trio6": (0.02, 0.02, 0.025), "Royale20": (0.7, 0.71, 0.73), "Disco5": (0.6, 0.6, 0.62)}
+FINISH = {"Furia7": (0.02, 0.02, 0.025), "SaettaY5": (0.12, 0.12, 0.13), "Corsa10": (0.6, 0.61, 0.63), "Centro6": (0.1, 0.1, 0.11), "Turbine14": (0.55, 0.56, 0.58), "Trio6": (0.02, 0.02, 0.025), "Royale20": (0.7, 0.71, 0.73), "Disco5": (0.6, 0.6, 0.62), "Rete10": (0.012, 0.012, 0.014)}
 for name in DESIGNS:
     for suf in ("", "D"):
         show = [objs["R2_Lip"], objs["R2_Barrel"], objs["R2_Disc"], objs["R2_CaliperA"], objs["R2_Shield"], objs["R2_Tyre71"]]
@@ -802,11 +943,14 @@ for name in DESIGNS:
         objs["R2_Barrel"].data.materials.clear()
         objs["R2_Barrel"].data.materials.append(pbr("b", (0.18, 0.18, 0.19), 0.8, 0.45, colimg=load("ao_%s_barrel%s" % (name, suf))))
         show.append(face)
+        if name == "Rete10":  # all black: the lip in the rim's paint, the nut dark
+            objs["R2_Lip"].data.materials.clear()
+            objs["R2_Lip"].data.materials.append(pbr("lip_black", FINISH[name], 0.9, 0.32))
         for kk in ("R2_%s_Nuts%s" % (name, suf), "R2_%s_Cap%s" % (name, suf)):
             if kk in objs:
                 o = objs[kk]
                 o.data.materials.clear()
-                o.data.materials.append(pbr(kk, (0.75, 0.76, 0.78) if "Nuts" in kk else FINISH[name], 1, 0.18 if "Nuts" in kk else 0.3))
+                o.data.materials.append(pbr(kk, FINISH[name] if name == "Rete10" else (0.75, 0.76, 0.78) if "Nuts" in kk else FINISH[name], 1, 0.18 if "Nuts" in kk else 0.3))
                 show.append(o)
         objs["R2_Tyre71"].scale = (RX * 2 / 0.84, ts, ts)
         for o in bpy.data.objects:
@@ -847,6 +991,12 @@ for o in objs.values():
     o.select_set(True)
 fbx = os.path.join(OUT, "wheels2.fbx")
 bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, use_mesh_modifiers=True, axis_forward="-Z", axis_up="Y", global_scale=1.0, apply_scale_options="FBX_SCALE_NONE", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+# the same meshes, one .glb per design (without the shared pieces); same axes as the fbx
+for name in DESIGNS:
+    bpy.ops.object.select_all(action="DESELECT")
+    for nm, o in objs.items():
+        o.select_set(nm.startswith("R2_%s_" % name))
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "wheels_%s.glb" % name.lower()), use_selection=True, export_format="GLB", export_yup=True)
 with open(os.path.join(OUT, "kit.json"), "w") as fh:
     json.dump(kit, fh, indent=1)
 print("FBX", fbx)

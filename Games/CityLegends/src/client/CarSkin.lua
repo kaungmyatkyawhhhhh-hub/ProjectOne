@@ -995,6 +995,8 @@ end
 -- tail lamps (owner, 2026-10-17: "add rear tail light for all cars"): a lamp part of the model gets
 -- a red glowing copy over it, a hair bigger; Driving and Traffic brighten it when braking
 local TAIL_COLOR = Color3.fromRGB(150, 0, 6)
+-- (27 Dec, looked at one by one) on these cars the red glass isn't the lamp itself: the lamp-shaped cover lights up
+local NO_OWN_LENS = { ferrara_458speciale = true, ferrara_599 = true } -- (the Lamborghinis and LFAs were here too: their lenses were invisible, tools/cars/GlassBack.luau)
 local TAIL_WORDS = { "lens_red", "taillight", "tail light", "tail_light", "brakelight", "brake light", "brake_light", "rearlight", "rear light", "rear_light", "stoplight", "stop light" }
 local function isTailName(name: string): boolean
 	local n = name:lower()
@@ -2741,6 +2743,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		glow.Brightness = 0.6
 		glow.Range = 9
 		glow.Shadows = false
+		glow.Enabled = false -- (Driving switches it on with the lights or the brake)
 		glow.Parent = att
 	end
 	if generic and imported then
@@ -3040,40 +3043,29 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 	end
 
 	-- licence plate text (the plate itself is part of the mesh)
-	local function plateAt(cf: CFrame, size: Vector3, canvas: Vector2)
-		local plate = Instance.new("Part")
-		plate.Name = "PlateText"
-		plate.Size = size
-		plate.Transparency = 1
-		plate.CanCollide = false
-		plate.CanQuery = false
-		plate.CanTouch = false
-		plate.Massless = true
-		plate.CastShadow = false
-		plate.CFrame = cf -- front face looks out of the car
-		plate.Parent = skin
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
-		weld.Part1 = plate
-		weld.Parent = plate
-		local sg = Instance.new("SurfaceGui")
-		sg.Face = Enum.NormalId.Front
-		sg.CanvasSize = canvas
-		sg.LightInfluence = 1
-		sg.MaxDistance = 90
-		sg.Parent = plate
-		-- (2026-11-19) the Myanmar plate (Plates.draw); a car with no Plate (showcases) gets a random one, the same one
-		-- front and back (24 Dec: it rolled one for each side)
+	-- (27 Dec, owner: "it look like its just a flat paper with license plate numbers") the real pressed plate, Plates.mount;
+	-- cf = where the bodywork is, looking out of the car: the plate's tray sits on it
+	local function plateAt(cf: CFrame, size: Vector2)
+		-- (2026-11-19) a car with no Plate (showcases) gets a random one, the same one front and back (24 Dec: it rolled one
+		-- for each side)
 		local plateText = model:GetAttribute("Plate") or model:GetAttribute("ShowPlate")
 		if type(plateText) ~= "string" then
 			plateText = Plates.roll(Random.new())
 			model:SetAttribute("ShowPlate", plateText)
 		end
 		local kind = model:GetAttribute("PlateKind")
-		Plates.draw(sg, plateText, if type(kind) == "string" then kind else nil)
+		Plates.mount({
+			root = root,
+			parent = skin,
+			cf = cf * CFrame.new(0, 0, -Plates.DEEP),
+			size = size,
+			text = plateText,
+			kind = if type(kind) == "string" then kind else nil,
+			car = string.upper((Cars.get(id) or { Name = "" }).Name), -- (today's plates carry the car's name)
+		})
 	end
 	if meta and meta.plate and not liteMode then
-		plateAt(groundCF * (meta.plate :: CFrame), Vector3.new(1.16, 0.36, 0.02), Vector2.new(232, 72))
+		plateAt(groundCF * (meta.plate :: CFrame), Vector2.new(0.88, 0.4))
 	elseif imported and not liteMode then
 		-- (2026-11-19) imported models carry no plate mark (their plates were painted out): a real-size
 		-- Myanmar plate (358 x 162 mm) front and back where a ray at bumper height first meets the body
@@ -3118,7 +3110,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local n = Vector3.new(0, math.sin(t), side[1] * math.cos(t))
 				local z = if side[1] > 0 then hi.Z - spot[2] * len else lo.Z + spot[2] * len
 				-- (up from the ground line, not the skin's lowest point: the wheels are not on yet at this moment)
-				local at = Vector3.new((lo.X + hi.X) / 2, -height / 2 + spot[1] * len, z) + n * 0.03
+				local at = Vector3.new((lo.X + hi.X) / 2, -height / 2 + spot[1] * len, z) + n * 0.01
 				local w, h = spot[4] * len, spot[5] * len
 				local wp, wn = root.CFrame * at, root.CFrame:VectorToWorldSpace(n)
 				if w / h < 1.7 or w / h > 2.8 then
@@ -3126,7 +3118,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 					-- then our plate's own shape in its middle)
 					local back = Instance.new("Part")
 					back.Name = "PlateBack"
-					back.Size = Vector3.new(w * 1.03, h * 1.03, 0.02)
+					back.Size = Vector3.new(w * 1.03, h * 1.03, 0.06)
 					back.Color = Color3.fromRGB(12, 12, 13)
 					back.Material = Enum.Material.SmoothPlastic
 					back.CanCollide = false
@@ -3134,7 +3126,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 					back.CanTouch = false
 					back.Massless = true
 					back.CastShadow = false
-					back.CFrame = CFrame.lookAt(wp - wn * 0.015, wp + wn, up)
+					back.CFrame = CFrame.lookAt(wp - wn * 0.032, wp + wn, up)
 					back.Parent = skin
 					local bw = Instance.new("WeldConstraint")
 					bw.Part0 = root
@@ -3146,7 +3138,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 					w *= 1.03 -- (covers the model's blank plate)
 					h *= 1.03
 				end
-				plateAt(CFrame.lookAt(wp, wp + wn, up), Vector3.new(w, h, 0.02), Vector2.new(220, 100))
+				plateAt(CFrame.lookAt(wp, wp + wn, up), Vector2.new(w, h))
 				continue
 			end
 			local out = root.CFrame:VectorToWorldSpace(Vector3.new(0, 0, side[1])) -- -Z is the front
@@ -3155,8 +3147,8 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local hit = workspace:Raycast(from, -out * 20, params)
 				if hit and hit.Normal:Dot(out) > 0.6 then
 					local n = (hit.Normal - up * hit.Normal:Dot(up) * 0.3).Unit -- (follows a sloped bumper, a bit less)
-					local pos = hit.Position + n * 0.05
-					plateAt(CFrame.lookAt(pos, pos + n, up), Vector3.new(1.07, 0.49, 0.02), Vector2.new(220, 100))
+					local pos = hit.Position + n * 0.01
+					plateAt(CFrame.lookAt(pos, pos + n, up), Plates.SIZE)
 					break
 				end
 			end
@@ -3327,6 +3319,42 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 			end
 		end)
 	end)
+	-- (27 Dec) a car nobody drives has its tail lamps off, like a parked car: the model's own red lens shows, not the flat glowing
+	-- copy over it, and no red light turns a white car pink. Driving's tailsLook switches them on. A car with its own red lens
+	-- (OwnLens) lights that lens, so its pattern shows through and no two see-through skins lie on each other; the copy (Solid)
+	-- then only carries the soft bloom
+	local lenses, shells = {}, {}
+	for _, d in skin:GetDescendants() do
+		if not d:IsA("BasePart") then
+			continue
+		end
+		if d:GetAttribute("TailOff") then
+			d.Transparency = 1
+			local pic = d:FindFirstChild("LampOn") :: SurfaceGui?
+			if pic then
+				pic.Enabled = false
+			elseif d:GetAttribute("Solid") then
+				table.insert(shells, d)
+			end
+		elseif (d:GetAttribute("SrcName") or ""):find("Lens_Red", 1, true) and d.Transparency < 0.9 then
+			local c = root.CFrame:ToObjectSpace(d.CFrame)
+			local half = d.Size / 2
+			local z = math.abs(c.RightVector.Z) * half.X + math.abs(c.UpVector.Z) * half.Y + math.abs(c.LookVector.Z) * half.Z
+			if c.Z - z > 0 then -- (all of it behind the car's middle: no side lamp at the front lights up)
+				table.insert(lenses, d)
+			end
+		end
+	end
+	if #shells > 0 and #lenses > 0 and not liteMode and not NO_OWN_LENS[id] then
+		for _, d in lenses do
+			d:SetAttribute("OwnLens", d.Transparency)
+			d:SetAttribute("LensColour", d.Color)
+			d:SetAttribute("LensMaterial", d.Material.Name)
+		end
+		for _, d in shells do
+			d:SetAttribute("Bloom", true)
+		end
+	end
 	-- cabin fixes (see CABIN_RECOLOUR, HIDE_PARTS, FIREWALL)
 	if not liteMode then
 		local swapTo = CarSkin.INTERIOR_DONOR[id]

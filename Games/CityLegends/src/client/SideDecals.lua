@@ -36,8 +36,7 @@ export type Patch = {
 local SideDecals = {}
 
 SideDecals.lettering = {
-	lambrini_lp750 = { image = "rbxassetid://100891812021410", wb = 2.7, at = Vector3.new(0.9421, 0.09, -0.4), slope = -0.0612, w = 1.04, h = 0.196 },
-	lambrini_svj = { image = "rbxassetid://85541267223079", wb = 2.7, at = Vector3.new(0.9421, 0.09, -0.4), slope = -0.0612, w = 1.04, h = 0.196 },
+	-- (27 Dec: the real SV and SVJ have clean doors in every photo; the big mark behind the door stays)
 	-- (behind the door's big 63: it stays, it's our name too)
 	lambrini_svj63 = { image = "rbxassetid://85180534105411", wb = 2.7, at = Vector3.new(0.893, 0.09, 0.05), slope = -0.075, w = 0.6, h = 0.113, centre = 0.018 },
 } :: { [string]: Lettering }

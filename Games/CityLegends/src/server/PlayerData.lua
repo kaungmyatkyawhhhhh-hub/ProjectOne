@@ -1046,14 +1046,14 @@ function PlayerData.setSettings(player: Player, raw: any, into: Profile?)
 	if raw.Speedo == "Analogue" or raw.Speedo == "Digital" then
 		profile.Settings.Speedo = raw.Speedo -- the HUD speedometer style (2026-11-03)
 	end
-	-- Settings > Graphics and Weather (2026-11-06): only known values, in range; none = the graphics level's
+	-- Settings > Graphics (2026-11-06): only known values, in range; none = the graphics level's
 	local look = raw.Look
 	if look == false then
 		profile.Settings.Look = nil
 	elseif type(look) == "table" then
 		local L = Config.Look
 		local out: { [string]: any } = {}
-		for _, k in { "Shadows", "Glow", "Rays", "Dof", "SunClouds", "Haze" } do
+		for _, k in { "Shadows", "Glow", "Rays", "Dof" } do
 			if type(look[k]) == "boolean" then
 				out[k] = look[k]
 			end
@@ -1069,9 +1069,10 @@ function PlayerData.setSettings(player: Player, raw: any, into: Profile?)
 				out[k] = math.clamp(v, -range, range)
 			end
 		end
-		local t = tonumber(look.Time)
-		if t and t == t and t >= 0 and t < 24 then
-			out.Time = t
+		for _, h in L.Times do
+			if h == look.Time then
+				out.Time = h
+			end
 		end
 		profile.Settings.Look = out
 	end
