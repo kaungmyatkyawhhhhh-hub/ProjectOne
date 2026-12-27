@@ -108,5 +108,5 @@ Played after it, no errors: taxi job starts at the rank; from the bay over the l
 - Not tested: two real players at once (two arrests, two officers), a real phone.
 - **Second judge (27 Dec):** jail sign, windows and taxi rank repaired; search lamp only partly: the circle had a knife-sharp edge and the beam faded before it. On disk since then: one soft round picture (the street lamps' own) instead of two layers, and a beam that is still there where it meets the ground. In the game since version 3042, looked at by night from two sides:
 
-![[2026-12-27 Police station - search lamp 3042.jpg]]
-- **Third judge (3042):** circle repaired; the beam's end showed as a faint dark triangle on the ground, because it was not quite see-through at its very end. On disk: fades out fully. Lesson: a Beam must end at transparency 1, or its cut edge shows. The bench has no lamp shadow on purpose (cheap phones).
+![[2026-12-27 Police station - search lamp.jpg]]
+- **Third judge (3042):** circle repaired; the beam's end showed as a faint dark triangle on the ground, because it was not quite see-through at its very end. Repaired in version 3049 (right picture above): it fades out fully. Lesson: a Beam must end at transparency 1, or its cut edge shows. The bench has no lamp shadow on purpose (cheap phones).
