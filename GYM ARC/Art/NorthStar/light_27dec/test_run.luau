@@ -38,6 +38,34 @@ do -- C: shooting stars fall slanted behind the player
  for _,x in X do add(t,{k="s",from={x[1]+2,15.5,2},to={x[1]-6.5,4.5,2},len=5.2,period=x[2],phase=x[3],w=2.6,c={W,Y,G,x[4]},br=4}) end
  add(t,{k="p",pos={0,8,.6},box={16,9,2},rate=5})
 end
+-- CALM looks (owner, 27 Dec: "will be annoying for the player"): light that hugs the body. Each limb gives off its own light, drawn behind it,
+-- so only a thin edge shows round the outline, it follows every lift, and the view ahead stays free. Nothing starts on the head.
+local LIMBS={"UpperTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm","LeftUpperLeg","RightUpperLeg"}
+local WISP="12585595946"
+do -- ABSOLUTE ZERO, cold fire: white-blue licks of cold on the outline
+ L.coldfire={
+  {k="h",tex=WISP,grid=true,rate=5,size=2.6,up=1.6,life=1,a=.45,c={{40,110,255},{110,80,255}},br=2.5},
+  {k="h",tex=SPIN,rate=7,size=2.3,up=2.6,life=.75,a=.1,along=true,c={{240,250,255},{110,200,255}},br=4},
+  {k="p",pos={0,5,0},box={10,7,3},rate=4,still=true,c={{235,248,255},{150,215,255}}}}
+end
+do -- ABSOLUTE ZERO, frozen moment: a cold edge of light and snow light that hangs still
+ L.frozen={
+  {k="h",tex="135372379751880",rate=3,size=3.2,up=.15,life=1.6,a=.35,c={{120,205,255},{60,120,255}},br=3},
+  {k="p",pos={0,5,0},box={11,8,4},rate=11,still=true,c={{255,255,255},{140,210,255}}}}
+end
+do -- NORTH STAR, small star: the star stays as wide as the shoulders, gold light on the outline
+ local t={} L.smallstar=t
+ ray(t,"cross",0,1,4.6,1.6,2.4,R,3) ray(t,"cross",90,1,5.4,1.4,2.2,E,3) ray(t,"cross",-90,1,5.4,1.4,2.2,E,3)
+ for _,a in {45,-45} do ray(t,"cross",a,1,4.4,0,1.7,G,2.6) end
+ add(t,{k="h",tex=SPIN,rate=4,size=1.9,up=1.6,life=.9,a=.2,along=true,c={Y,G},br=3})
+ add(t,{k="p",pos={0,6,.4},box={12,6,2},rate=4})
+end
+do -- NORTH STAR, stardust: only gold light on the outline with a few red and green sparks that fall slowly
+ L.stardust={
+  {k="h",tex=WISP,grid=true,rate=4,size=2.4,up=1.1,life=1.1,a=.5,c={G,{255,110,40}},br=2.5},
+  {k="h",tex=SPIN,rate=6,size=2.1,up=2,life=.9,a=.1,along=true,c={W,G},br=3.6},
+  {k="p",pos={0,6,.4},box={12,6,2},rate=5},{k="p",pos={0,6,.4},box={12,6,2},rate=2,c={R,R}},{k="p",pos={0,6,.4},box={12,6,2},rate=2,c={E,E}}}
+end
 local function nseq(l,s) local k={} for _,p in l do add(k,NumberSequenceKeypoint.new(p[1],p[2]*(s or 1))) end return NumberSequence.new(k) end
 local function rgb(c) if type(c[1])~="table" then return ColorSequence.new(Color3.fromRGB(c[1],c[2],c[3])) end local k={} for i,q in c do add(k,ColorSequenceKeypoint.new((i-1)/(#c-1),Color3.fromRGB(q[1],q[2],q[3]))) end return ColorSequence.new(k) end
 local function build(ch,def)
@@ -45,7 +73,7 @@ local function build(ch,def)
  for _,p in ch:GetChildren() do if p:IsA("BasePart") and p~=root then local q=root.CFrame:PointToObjectSpace(p.Position)
   if p.Name:find("Foot") then low=math.min(low,q.Y-p.Size.Y/2) end if p.Name=="Head" then high=math.max(high,q.Y+p.Size.Y/2) end if p.Name:find("UpperArm") then wide=math.max(wide,math.abs(q.X)+p.Size.X/2) end end end
  local sy=(high-low)/8 local sx=math.max(math.max(wide*2,2)/8.3,sy*.8) local sz=(sx+sy)/2
- local m=Instance.new("Model") m.Name="NSLight" local step={}
+ local m=Instance.new("Model") m.Name="NSLight" local step={} local extra={}
  local behind=-(ch.UpperTorso.Size.Z/2+2.2*sx)
  local function at(p) return Vector3.new(p[1]*sx,low+p[2]*sy,p[3]*sx*.35) end
  local function part(cf,size) local b=Instance.new("Part") b.Transparency=1 b.Size=size b.CanCollide=false b.CanQuery=false b.CanTouch=false b.CastShadow=false b.Massless=true b.CFrame=root.CFrame*cf local w=Instance.new("Weld") w.Part0=root w.Part1=b w.C0=cf w.Parent=b b.Parent=m return b,w end
@@ -68,16 +96,25 @@ local function build(ch,def)
    local A,B=at(L.from),at(L.to) local d=(B-A).Unit
    local e=Instance.new("ParticleEmitter") e.Texture="rbxassetid://"..FLARE e.LightInfluence=0 e.LightEmission=1 e.Brightness=3 e.Color=rgb(W) e.Size=NumberSequence.new(2.4*sz) e.Speed=NumberRange.new(0) e.Lifetime=NumberRange.new(.12) e.Rate=14 e.LockedToPart=true e.ZOffset=behind e.Parent=a0
    add(step,function(t) local u=(t/L.period+L.phase)%1 local h=A+(B-A)*u a0.Position=h a1.Position=h-d*L.len*sz local f=math.clamp(math.min(u,1-u)*5,0,1) b.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1-f),NumberSequenceKeypoint.new(1,1)}) e.Transparency=NumberSequence.new(1-f) end)
+  elseif L.k=="h" then
+   for _,n in LIMBS do local limb=ch:FindFirstChild(n) if limb then
+    local e=Instance.new("ParticleEmitter") e.Name="NSHug" e.Texture="rbxassetid://"..L.tex e.LightInfluence=0 e.LightEmission=1 e.Brightness=L.br e.Color=rgb(L.c)
+    if L.grid then e.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4 e.FlipbookMode=Enum.ParticleFlipbookMode.OneShot e.Rotation=NumberRange.new(-25,25) end
+    if L.along then e.Orientation=Enum.ParticleOrientation.VelocityParallel end
+    e.Shape=Enum.ParticleEmitterShape.Box e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume e.SpreadAngle=Vector2.new(8,8) e.Speed=NumberRange.new(.01)
+    e.Acceleration=Vector3.new(0,L.up*sy*2,0) e.Lifetime=NumberRange.new(L.life*.7,L.life) e.Rate=L.rate*(n=="UpperTorso" and 1.6 or 1)
+    e.Size=nseq({{0,L.size*.45},{.35,L.size},{1,L.size*.35}},sz) e.Transparency=nseq({{0,1},{.25,L.a},{.7,L.a+.2},{1,1}}) e.ZOffset=behind+.6-i*.1 e.Parent=limb
+    add(extra,e) end end
   else
    local pt=L.k=="p" local a=pt and part(CFrame.new(at(L.pos)),Vector3.new(L.box[1]*sx,L.box[2]*sy,L.box[3]*sx)) or part(CFrame.new(at(L.pos)),Vector3.one*.1)
    local e=Instance.new("ParticleEmitter") e.LightInfluence=0 e.LightEmission=1 e.ZOffset=behind-.6
-   if pt then e.Texture="rbxassetid://"..GLINT e.Brightness=3 e.Color=ColorSequence.new(Color3.fromRGB(255,248,225),Color3.fromRGB(255,205,90)) e.Shape=Enum.ParticleEmitterShape.Box e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume e.EmissionDirection=Enum.NormalId.Bottom e.Speed=NumberRange.new(.5*sy,1.1*sy) e.Lifetime=NumberRange.new(2.4,3.6) e.Rate=L.rate e.Size=nseq({{0,0},{.15,.8},{.5,.4},{.85,.7},{1,0}},sz) e.Transparency=nseq({{0,1},{.1,0},{.85,.05},{1,1}})
+   if pt then e.Texture="rbxassetid://"..GLINT e.Brightness=3 e.Color=L.c and rgb(L.c) or ColorSequence.new(Color3.fromRGB(255,248,225),Color3.fromRGB(255,205,90)) e.Shape=Enum.ParticleEmitterShape.Box e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume e.EmissionDirection=Enum.NormalId.Bottom e.Speed=L.still and NumberRange.new(0,.05) or NumberRange.new(.5*sy,1.1*sy) e.Lifetime=NumberRange.new(2.4,3.6) e.Rate=L.rate e.Size=nseq({{0,0},{.15,.8},{.5,.4},{.85,.7},{1,0}},sz) e.Transparency=nseq({{0,1},{.1,0},{.85,.05},{1,1}})
    else e.Texture="rbxassetid://"..FLARE e.Brightness=L.br e.Color=rgb(L.c) e.LockedToPart=true e.Speed=NumberRange.new(0) e.Lifetime=NumberRange.new(2) e.Rate=1 e.Size=nseq({{0,L.size*.92},{.5,L.size*1.06},{1,L.size*.92}},sz) e.Transparency=nseq({{0,1},{.5,L.a},{1,1}}) end
    e.Parent=a
   end
  end
  m.Parent=workspace local t0=os.clock() local c=RS.RenderStepped:Connect(function() for _,f in step do f(os.clock()-t0) end end)
- return function() c:Disconnect() m:Destroy() end
+ return function() c:Disconnect() m:Destroy() for _,e in extra do e:Destroy() end end
 end
 local off
 workspace:GetAttributeChangedSignal("NSLook"):Connect(function() if off then off() off=nil end local n=workspace:GetAttribute("NSLook") if L[n] then local ok,r=pcall(build,me.Character,L[n]) if ok then off=r else workspace:SetAttribute("NSErr",tostring(r)) end end end)
