@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SS = 4; WF = 'C:/Windows/Fonts/'
 FONT = dict(plain='arial.ttf', bold='arialbd.ttf', narrow='framd.ttf', din='bahnschrift.ttf', dig='consolab.ttf')
 SWATCH = dict(chrome=((214, 216, 220), .16, 1), satin=((150, 151, 154), .38, 1), dark=((22, 22, 24), .55, 0), black=((9, 9, 10), .5, 0), gloss=((12, 12, 14), .12, 0), rubber=((26, 26, 28), .85, 0), red=((176, 24, 22), .4, 0),
-    amber=((255, 118, 34), .5, 0), white=((226, 226, 222), .5, 0), green=((90, 230, 80), .4, 0), key=((38, 39, 43), .55, 0), grey=((92, 93, 97), .6, 0), needle=((255, 92, 26), .5, 0), lamp=((214, 208, 190), .3, 0), orange=((214, 96, 30), .6, 0), vinyl=((48, 49, 53), .68, 0), glass=((9, 10, 11), .10, 0), mirror=((150, 158, 166), .06, 1))
+    amber=((255, 118, 34), .5, 0), white=((226, 226, 222), .5, 0), green=((90, 230, 80), .4, 0), key=((38, 39, 43), .55, 0), grey=((92, 93, 97), .6, 0), needle=((255, 92, 26), .5, 0), lamp=((214, 208, 190), .3, 0), orange=((214, 96, 30), .6, 0), graphite=((58, 57, 56), .16, 0), needlered=((236, 44, 28), .5, 0), vinyl=((48, 49, 53), .68, 0), glass=((9, 10, 11), .10, 0), mirror=((150, 158, 166), .06, 1))
 class Pen:
     """Draws on one piece, in millimetres from its upper left corner."""
     def __init__(s, w, h, k, col, r, m):

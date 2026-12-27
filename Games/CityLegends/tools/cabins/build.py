@@ -5,27 +5,47 @@ import sys, os, json, struct, importlib, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE+'/designs']
 from car import *; from kit import *
+import hidden
 SYNC = ROOT+'/imports/sync/cabins27/'; TEX = ROOT+'/imports/sync/cabin/'
 # part kind -> (variant in Studio, name of our material pictures, metres per tile, metal)
 KINDS = dict(Hard=('CL_CabinHard', 'hard', .2), Suede=('CL_CabinSuede', 'suede', .4), Leather=('CL_CabinLeather', 'leather', .3), Carpet=('CL_CabinCarpet', 'carpet', .2), Gloss=('CL_CabinCarbon', 'carbon', .128), Metal=('CL_CabinMetal', 'metal', .2), Piano=('CL_CabinPiano', 'piano', .2),
     Detail=('', None, 0), Dials=('', None, 0), Cover=('', None, 0), Mirror_In=('', None, 0), Wheel=('CL_CabinLeather', 'leather', .3), Pad=('CL_CabinHard', 'hard', .2), GearLever=('CL_CabinLeather', 'leather', .3), Pedal=('CL_CabinHard', 'hard', .2), Needle=('', None, 0))
+FLICKER, SPOT, SIZE = 25, 5, 45000                                                           # cm2 of flicker that may stay in the whole car and between two pieces (5 = a postage stamp: what is left are places where two pieces cross, they must come close there), triangles of the whole file
+def say(ok, text): print('CHECK', 'PASS' if ok else 'FAIL', text)
 def kind(part): k = part.split('.')[-1]; return 'Pedal' if k.startswith('Pedal_') else 'Needle' if k.startswith('Needle_') else k
 lit = lambda s: np.sqrt(np.clip(s, 0, 1)**(2/2.2)+.35**2)/np.sqrt(1+.35**2)
 boxuv = lambda p, tile: (lambda k: np.stack([p[np.arange(len(p))[:, None], np.arange(3), np.where(k == 0, 2, 0)[:, None]], p[np.arange(len(p))[:, None], np.arange(3), np.where(k == 1, 2, 1)[:, None]]], -1)/tile)(abs(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])).argmax(1))
 
 def cover(c, car):
-    """The body's black backs copy the old cabin too: what copied a piece that goes away goes with it (one new part for all of them)."""
+    """The body's black backs copy the old cabin too: what copied a piece that goes away goes with it (one new part for all of them). info['room'] = two corners of the space that must be empty (and how far to the side, .70 if left out), for a car with a lower floor."""
     from scipy.spatial import cKDTree as KD
     old = [k for k in car.P if k in c.info['old'] or k.endswith('Part1Mtl')]; out = np.concatenate([car.P[k][~c.taken[k]] if k in c.taken else car.P[k] for k in old]); stay = np.concatenate([car.P[k][c.taken[k]] for k in old if k in c.taken]+[car.P[k] for k in car.P if 'Paint' in k or k.startswith('Body_Trim')]); a, b = KD(out.reshape(-1, 3)), KD(stay.reshape(-1, 3))
     for k in c.info['cover']:
-        p = car.P[k]; da, db = (t.query(p.reshape(-1, 3))[0].reshape(-1, 3).max(1) for t in (a, b)); m = (da < .006) & (db > da*.8); lo, hi = p.min(1), p.max(1); box_ = (lo > A(-.80, -.41, -1.02)).all(1) & (hi < A(.80, .58, 1.12)).all(1) & ((np.abs(p[..., 0]).max(1) < .70) | ((hi[:, 1] < .30) & (hi[:, 2] < -.74) & (np.abs(p[..., 0]).max(1) < .752))); print('  backs in', k, len(p), 'cut', (m | box_ & (db > .004)).sum()); m |= box_ & (db > .004); m |= (hi[:, 1] > .21) & (hi[:, 2] > -1.10) & (hi[:, 2] < -.74) & (hi[:, 1] < .32) & (np.abs(p[..., 0]).max(1) < .80) & (lo[:, 1] > .10); c.raw('Cover', p[~m], (5, 5, 5), tag='old', n=car.N[k][~m])
+        p = car.P[k]; da, db = (t.query(p.reshape(-1, 3))[0].reshape(-1, 3).max(1) for t in (a, b)); m = (da < .006) & (db > da*.8); lo, hi = p.min(1), p.max(1); box_ = (lo > A(*c.info.get('room', ((-.80, -.41, -1.02), 0))[0])).all(1) & (hi < A(*c.info.get('room', (0, (.80, .58, 1.12)))[1])).all(1) & ((np.abs(p[..., 0]).max(1) < (c.info['room'][2] if len(c.info.get('room', ())) > 2 else .70)) | ((hi[:, 1] < .30) & (hi[:, 2] < -.74) & (np.abs(p[..., 0]).max(1) < .752))); print('  backs in', k, len(p), 'cut', (m | box_ & (db > .004)).sum()); m |= box_ & (db > .004); m |= (hi[:, 1] > .21) & (hi[:, 2] > -1.10) & (hi[:, 2] < -.74) & (hi[:, 1] < .32) & (np.abs(p[..., 0]).max(1) < .80) & (lo[:, 1] > .10); c.raw('Cover', p[~m], (5, 5, 5), tag='old', n=car.N[k][~m])
 
-def seal(c, car, col=(17, 17, 19), off=.0022):
-    """The car's painted window frames, pillar edges and flanges as the seats see them: each painted face that a head inside can see before the glass gets a black rubber skin 2 mm in front of it (one-sided).
+def lift(ix, F, v0, off):
+    """How far each corner of a skin moves so that it stands `off` in front of every face that meets there (ix = corner number, F = its face's direction). Where faces look away from each other (a thin flange) each side is lifted by itself."""
+    v = v0*off
+    for _ in range(80):
+        need = off-(v[ix]*F).sum(1); k = np.argsort(need); worst = np.zeros(len(v), int); worst[ix[k]] = k; s = np.maximum(need[worst], 0)
+        if s.max() < 1e-5: break
+        v = v+F[worst]*s[:, None]
+    bad = (np.linalg.norm(v, axis=1) > 2.6*off) | (s > 1e-4); return np.where(bad[ix][:, None], F*off, v[ix])
+def past_glass(up, ix, q, own, B, fn, glass, off, most=.0105):
+    """Where the skin would lie closer than `off` to a window pane, in front of it or behind, it laps over the pane like a real rubber."""
+    w = np.array([[1/3, 1/3, 1/3], [.8, .1, .1], [.1, .8, .1], [.1, .1, .8], [.45, .45, .1], [.1, .45, .45], [.45, .1, .45]])
+    for _ in range(3):
+        g = np.einsum('nkj,njc->nkc', B, (q+up.reshape(-1, 3, 3))[own]); O = np.einsum('kj,njc->nkc', w, g).reshape(-1, 3); N = np.repeat(fn[own], len(w), 0); (df, hf), (db, hb) = glass.hit(O, N, off), glass.hit(O, -N, off); r = np.maximum(np.where(hf >= 0, df+off, 0), np.where(hb >= 0, off-db, 0)).reshape(-1, len(w)).max(1)
+        if r.max() < 2e-4: break
+        tri = np.zeros(len(q)); np.maximum.at(tri, own, r); c = np.repeat(tri, 3); d = unit(up); need = c/np.clip((d*np.repeat(fn, 3, 0)).sum(1), .5, 1); l = np.linalg.norm(up, axis=1); v = np.zeros((ix.max()+1)); np.maximum.at(v, ix, need); up = up+d*np.minimum(v[ix], np.maximum(most-l, 0))[:, None]
+    return up
+def seal(c, car, col=(17, 17, 19), off=GAP):
+    """The car's painted window frames, pillar edges and flanges as the seats see them: each painted face that a head inside can see before the glass gets a black rubber skin 3.6 mm in front of it (one-sided).
     So does a painted flange that stands inside the car and is seen from outside through the glass. What the outside shows without glass in between stays paint."""
     from peek import _cast
     ps = lambda k: not k.startswith('src/') and k.split('__')[-1].startswith('Body_Paint'); keys = [k for k in car.P if ps(k)]; G = car.tris(lambda k: 'Window' in k and not k.startswith('src/')); O = [np.concatenate([l['p'] for l in c.L])]+[car.P[k] for k in car.P if not k.startswith('src/') and ('Trim' in k or 'JambCover' in k) and k not in c.info.get('cover', []) and k not in c.info['old']]
     if not len(G) or not keys: return 0
+    glass = Tree(G)
     lo, hi = G.reshape(-1, 3).min(0)-A(.02, .75, .12), G.reshape(-1, 3).max(0)+A(.02, .06, .12); T = np.concatenate(O+[car.P[k] for k in keys]+[G]); two = np.zeros(len(T), bool); two[-len(G):] = True; t = Tree(T); two = two[t.i]; T0 = T[:-len(G)]; t0 = Tree(T0); none = np.zeros(len(T0), bool); far = np.array([.33, .33, .34]); W = np.array([[.34, .33, .33], [.8, .1, .1], [.1, .8, .1], [.1, .1, .8], [.45, .45, .1], [.1, .45, .45], [.45, .1, .45]]); e0 = A(*c.info['eye']); eyes = [A(s*(e0[0]+dx), e0[1]+dy, z) for s in (-1, 1) for dx, dy, z in ((0, 0, e0[2]), (-.10, .05, e0[2]-.16), (.10, .03, e0[2]-.05), (-.05, -.10, e0[2]-.10), (0, .04, e0[2]+.12), (-.02, -.04, min(e0[2]+.90, hi[2]-.55)), (-.05, .02, min(e0[2]+.98, hi[2]-.5)))]+[A(x, e0[1]+.02, e0[2]-.40) for x in (-.2, .2)]; n = 0
     ring = [A(np.sin(z)*np.cos(h), np.sin(h), np.cos(z)*np.cos(h))*5+A(0, 0, .1) for h in np.radians((4, 22, 50, 78)) for z in np.radians(np.arange(0, 360, 20))]
     def seen(q, nq, E_, need=1, through=False):                                              # which of the pieces q can be seen from at least `need` of the points E_: not through glass, or only what one sees through glass
@@ -48,7 +68,7 @@ def seal(c, car, col=(17, 17, 19), off=.0022):
         q = np.einsum('nkj,njc->nkc', B, p[own]); see = seen(q, fn[own], eyes) | seen(q, fn[own], ring, 3, True); see[see] = ~seen(q[see], fn[own][see], ring, 4); own_, B_ = own[see], B[see]
         if not len(own_): continue
         full = np.bincount(own_, minlength=len(p)) == np.maximum(np.bincount(own, minlength=len(p)), 1); f = full[own_]; one = np.unique(own_[f]); own_ = np.concatenate([own_[~f], one]); B_ = np.concatenate([B_[~f], np.repeat(np.eye(3)[None], len(one), 0)])
-        j = np.unique(own_); q = p[j]; _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); vn = np.zeros((ix.max()+1, 3)); np.add.at(vn, ix, np.repeat(fn[j]*ln[j][:, None], 3, 0)); vn = unit(vn)[ix].reshape(-1, 3, 3); full_ = np.zeros_like(p); full_[j] = q+vn*off/np.clip((vn*fn[j][:, None]).sum(-1, keepdims=True), .45, 1); g = np.einsum('nkj,njc->nkc', B_, full_[own_])
+        j = np.unique(own_); q = p[j]; _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); vn = np.zeros((ix.max()+1, 3)); np.add.at(vn, ix, np.repeat(fn[j]*ln[j][:, None], 3, 0)); up = lift(ix, np.repeat(fn[j], 3, 0), unit(vn), off); full_ = np.zeros_like(p); full_[j] = q+past_glass(up, ix, q, np.searchsorted(j, own_), B_, fn[j], glass, off).reshape(-1, 3, 3); g = np.einsum('nkj,njc->nkc', B_, full_[own_])
         D = k.split('__')[0]+'.' if '__' in k else ''; D = {'DR.': 'Door_R.', 'DL.': 'Door_L.', 'DR2.': 'Door_R2.', 'DL2.': 'Door_L2.'}.get(D, D); hard = not D or any(l['part'] == D+'Hard' for l in c.L); c.raw(D+('Hard' if hard else 'Detail'), g, col if hard else (255, 255, 255), 40, 'seal'); n += len(g)
         if not hard: c.L[-1]['uv'][:] = c.sheet.sw('rubber')
     near = [A(s*np.sin(z)*np.cos(h), np.sin(h), -np.cos(z)*np.cos(h))*2.6+A(0, 0, -.2) for s in (-1, 1) for h in np.radians((6, 16, 28)) for z in np.radians((35, 55, 75, 95, 115, 135))]; dark = 0
@@ -71,7 +91,7 @@ def living(c, car, hub):
     if c.glass:
         g = c.glass; m = A(g['m'], 1, 1); o = np.asarray(g['o'])*[g['m'], 1]; a, b = o.min(0), o.max(0); s = LineString(np.r_[o, o[:1]]); t = ''
         for i in range(12): y = b[1]-(.5-.5*np.cos(pi*(i+.5)/12))*(b[1]-a[1]); xs = np.array([c_ for h in getattr(s.intersection(LineString([(a[0]-1, y), (b[0]+1, y)])), 'geoms', []) for c_ in h.coords])[:, 0]; t += '%02d%02d' % tuple(np.round((np.array([xs.min(), xs.max()])-a[0])/(b[0]-a[0])*99).astype(int))
-        mid = (a+b)/2; I = dict(at=r4(g['fr']([mid[0]*g['m'], mid[1], 0])*m-hub), f=r4(unit(g['fr'].z*m)), w=round(float(b[0]-a[0]), 4), h=round(float(b[1]-a[1]), 4), push=0, o=t)
+        mid = (a+b)/2; I = dict(at=r4(g['fr']([mid[0]*g['m'], mid[1], 0])*m-hub), f=r4(unit(g['fr'].z*m)), w=round(float(b[0]-a[0]), 4), h=round(float(b[1]-a[1]), 4), push=.002, o=t)
     lamp = None
     if c.warn:                                                                               # a clear plate over the dial face, for client/OwnDials (tools/cabins/rhd_hooks.py hands it on)
         q = c.warn; m = A(q['m'], 1, 1); f = q['fr']; n, y = unit(f.z*m), f.y*m; up = unit(A(0, 1, 0)-n*n[1]); W, H = q['w']*1000, q['h']*1000
@@ -88,6 +108,7 @@ def assemble(c, car, fast=False):
     m = P.mean(1, keepdims=True); Q = P+(m-P)*.06; S = shade(Q.reshape(-1, 3), N.reshape(-1, 3), still, .30, 48 if fast else 96).reshape(-1, 3); fn = unit(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]))
     w = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, .6], [.6, 3, 3], [3, .6, 3]], float); w /= w.sum(1, keepdims=True); R = np.einsum('kj,njc->nkc', w, P); open_ = shade(R.reshape(-1, 3), np.repeat(fn, 7, 0), every, .10, 24, 2e-4).reshape(-1, 7)
     gone = (open_.max(1) < .045) & ~moves & np.array([kind(x) != 'Cover' for x in part])
+    if not fast: k = np.where(~gone)[0]; u = hidden.unseen(P[k], part[k], c.eye_(), hidden.body_left(car, c.info), moves[k]); gone[k[u]] = True; print('  nobody can ever see: %d more triangles left out' % u.sum())
     return dict(P=P, N=N, U=U, C=C, S=S, part=part, tag=tag, piece=piece, open=open_, gone=gone, tree=every)
 def checks(c, car, M):
     """What must never happen: poking through the body, a covered window, two faces in one place."""
@@ -101,12 +122,9 @@ def checks(c, car, M):
     W = car.tris(lambda k: k in ('SeeThrough_Window', 'DR__SeeThrough_Window', 'DL__SeeThrough_Window')); eye = A(*c.info['eye'])*A(c.side, 1, 1); wm = np.concatenate([np.einsum('j,njc->nc', q, W) for q in ([.33, .33, .34], [.6, .2, .2], [.2, .6, .2], [.2, .2, .6])]); d = wm-eye; L = np.linalg.norm(d, axis=1); T2 = Tree(P); Tb = car.tree(lambda k: 'Paint' in k and not k.startswith('src/')); t, h = T2.hit(np.repeat(eye[None], len(d), 0), d/L[:, None], 9); tb, _ = Tb.hit(np.repeat(eye[None], len(d), 0), d/L[:, None], 9); b = (t < L-.012) & (tb > L-.02) & (M['tag'][k][h] != 'band'); out['glass'] = '%d of %d sight lines to glass covered' % (b.sum(), len(d)); who = {}
     for i in np.where(b)[0]: q = M['piece'][k][h[i]]; who[c.L[q]['part']+' '+str(mid[h[i]].round(2).tolist())] = who.get(c.L[q]['part']+' '+str(mid[h[i]].round(2).tolist()), 0)+1
     out['glass_by'] = sorted(who.items(), key=lambda x: -x[1])[:12]
-    # 3. two faces looking the same way closer than 0.8 mm where both can be seen (they would flicker)
-    r = np.array([[.34, .33, .33], [.7, .15, .15], [.15, .7, .15], [.15, .15, .7]]); O = np.einsum('kj,njc->nkc', r, P).reshape(-1, 3); nn = np.repeat(fn, 4, 0); own = np.repeat(np.arange(len(P)), 4); t, h = T2.hit(O+nn*1e-5, nn, .0008); f = (h >= 0) & (h != own); f[f] &= (fn[h[f]]*nn[f]).sum(1) > .9; was = (M['tag'][k] == 'old') | (part == 'Cover'); f[f] &= ~(was[own[f]] & was[h[f]]) & (part[own[f]] != 'Cover') & (part[h[f]] != 'Cover'); bad = {}
-    for i in np.where(f)[0]: a, b2 = c.L[M['piece'][k][own[i]]]['part'], c.L[M['piece'][k][h[i]]]['part']; bad[(a, b2, tuple(O[i].round(2)))] = float(t[i])
-    out['flicker'] = [(a, b2, p, round(v*1000, 2)) for (a, b2, p), v in bad.items()]; pairs = {}
-    for i in np.where(f)[0]: x, y = sorted((int(M['piece'][k][own[i]]), int(M['piece'][k][h[i]]))); pairs.setdefault((x, y), []).append(O[i])
-    out['flicker_by'] = sorted([(len(v), c.L[x]['part'], c.L[y]['part'], 'piece %d/%d' % (x, y), np.mean(v, 0).round(3).tolist(), np.ptp(v, axis=0).round(3).tolist()) for (x, y), v in pairs.items()], key=lambda q: -q[0])
+    # 3. two faces that look the same way, closer than 2.7 mm, and somebody can see the place: they flicker far out on the map
+    src = lambda i: '' if i < 0 else ' '.join(x for x in (c.L[i].get('src', ''), c.L[i]['tag'], 'piece %d' % i) if x); f = hidden.pairs(P, part, M['piece'][k], M['tag'][k], hidden.body_left(car, c.info), c.eye_()); out['flicker_cm2'] = sum(q[0] for q in f); out['flicker_raw'] = f
+    out['flicker_by'] = ['%.1f cm2, %.2f mm apart: %s (%s) over %s (%s) at %s' % (q[0], q[1], q[2], src(q[3]), q[4], src(q[5]), q[6]) for q in f]
     # 4. from the four seats, all round: the bare body or its black backs must not show
     sk = {'new': P}; sk['glass'] = W; sk['body'] = car.tris(lambda k: ('Paint' in k or 'JambCover' in k) and not k.startswith('src/') and not (k in c.info.get('cover', []))); nm = list(sk); T4 = Tree(np.concatenate([sk[k2] for k2 in nm])); edge = np.cumsum([len(sk[k2]) for k2 in nm]); cv = part == 'Cover'; g = np.radians(np.arange(-60, 45, 1.5)); w = np.radians(np.arange(0, 360, 1.5)); GX, WX = np.meshgrid(g, w); d = np.stack([np.cos(GX)*np.sin(WX), np.sin(GX), -np.cos(GX)*np.cos(WX)], -1).reshape(-1, 3); leak = {}
     for nme, e in dict(driver=eye, other=eye*A(-1, 1, 1), back=A(.36, .40, .86), back2=A(-.36, .40, .86)).items():
@@ -168,6 +186,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]; design = importlib.import_module(a[0]); cid = design.ID; t0 = time.time(); side = -1 if '--side' in a and a[a.index('--side')+1] == 'left' else 1; car = Car(cid); c = design.build(car, side); out = WORK+cid+'/'
     if c.info.get('cover'): cover(c, car)
     if c.info.get('seal', True) and '--fast' not in a: print('  rubber over painted frames: %d triangles' % seal(c, car))
+    if '--fast' not in a: hidden.settle(c, car, GAP, lambda x: kind(x) in ('Wheel', 'Pad', 'Pedal', 'GearLever', 'Needle'))
     M = assemble(c, car, '--fast' in a); R = finish(c, M); pics = c.sheet.save(out+cid+'_cabin'); n = {k: len(v['p']) for k, v in R.items()}
     print('%d triangles in %d parts, %d unseen ones left out, picture %.0f%% used, %.0f s' % (sum(v for k, v in n.items() if k != 'Cover'), len([k for k in n if k != 'Cover']), M['gone'].sum(), c.sheet.used*100, time.time()-t0)); print('  '+', '.join('%s %d' % x for x in n.items()))
     by = {}
@@ -175,12 +194,14 @@ if __name__ == '__main__':
     if '--pieces' in a: print('  by piece:', ', '.join('%s %d' % x for x in sorted(by.items(), key=lambda x: -x[1])))
     scene(c, car, R, out, pics)
     if '--check' in a or '--export' in a:
-        K = checks(c, car, M); print('CHECK pokes out:', sum(x[0] for x in K['poke'])); [print('   ', *x) for x in K['poke'][:25]]; print('CHECK', K['glass'], K['glass_by']); print('CHECK faces in one place:', len(K['flicker'])); [print('   ', *x) for x in K['flicker_by'][:40]]; print('CHECK bare body seen from the seats:', sum(x[0] for x in K['leak'])); [print('   ', *x) for x in K['leak'][:30]]
+        K = checks(c, car, M); print('CHECK pokes out:', sum(x[0] for x in K['poke'])); [print('   ', *x) for x in K['poke'][:25]]; print('CHECK', K['glass'], K['glass_by']); [print('   ', x) for x in K['flicker_by'][:40]]; one = max([x[0] for x in K['flicker_raw']], default=0); say(K['flicker_cm2'] <= FLICKER and one <= SPOT, 'flicker: %.1f cm2 of faces closer than 2.7 mm that somebody can see, limit %d; biggest pair %.1f cm2, limit %d' % (K['flicker_cm2'], FLICKER, one, SPOT)); full = sum(n.values()); say(full <= SIZE, 'size: %d triangles with the Cover, limit %d' % (full, SIZE)); print('CHECK bare body seen from the seats:', sum(x[0] for x in K['leak'])); [print('   ', *x) for x in K['leak'][:30]]
     if '--peek' in a: import peek; peek.run(cid, a[a.index('--peek')+1].split(','), *(map(int, a[a.index('--size')+1].split('x')) if '--size' in a else (1100, 660)))
     if '--look' in a: import blender; blender.run(HERE+'/look.py', [out+'scene.npz', out+'new', a[a.index('--look')+1], *(a[a.index('--size')+1].split('x') if '--size' in a else ())])
     if '--export' in a:
+        import subprocess
+        if subprocess.run([sys.executable, HERE+'/../upload_check.py', *pics]).returncode: raise SystemExit('NOT EXPORTED: a picture says FAIL. Repair it first (python tools/upload_check.py --help)')
         os.makedirs(SYNC, exist_ok=True); tilt = c.info['tilt']; order = [k for k in R]; info = write_glb(SYNC+cid+'_cabin.glb', [(file_name(k), R[k]) for k in order]); c.sheet.save(SYNC+cid+'_cabin')
         ref = [(q, ctr.round(5).tolist(), z.round(5).tolist()) for q, ctr, z in car.studio if q in c.info['ref']]; hw = [info[file_name(k)] for k in order if kind(k) in ('Wheel', 'Pad')]; hub = ((np.min([A(*q['centre'])-A(*q['size'])/2 for q in hw], 0)+np.max([A(*q['centre'])+A(*q['size'])/2 for q in hw], 0))/2).round(5).tolist(); D = c.info.get('dial'); needles = []
         for n_, (x, y, L, rest, _) in c.info.get('needles', {}).items():                     # for CarSkin.OWN_NEEDLES: the needle's middle from the middle of the wheel's box
-            at = (D([x, y, .0024])*A(c.side, 1, 1)-A(*hub)).round(4).tolist(); unit_, scale_ = c.info['scales'][n_]; needles.append(dict(kind=n_, unit=unit_, at=at, face=(D.z*A(c.side, 1, 1)).round(4).tolist(), length=L, scale=scale_, rest=rest))
+            q = D.inv(np.concatenate([l['p'] for l in c.L if l['part'] == 'Needle_'+n_]).reshape(-1, 3)*A(c.side, 1, 1))[:, 2]; at = (D([x, y, (q.min()+q.max())/2])*A(c.side, 1, 1)-A(*hub)).round(4).tolist(); unit_, scale_ = c.info['scales'][n_]; needles.append(dict(kind=n_, unit=unit_, at=at, face=(D.z*A(c.side, 1, 1)).round(4).tolist(), length=L, scale=scale_, rest=rest))
         json.dump(dict(id=cid, side='right' if side > 0 else 'left', ref=ref, old=c.info['old'], cover=c.info.get('cover', []), mirror=(A(*c.glass['fr'].o)*A(c.glass['m'], 1, 1)).round(5).tolist() if c.glass else [0, .5, -.4], needles=needles, living=living(c, car, A(*hub)), parts=[dict(file=file_name(k), name=game_name(k, tilt), place=k.split('.')[0] if '.' in k else '', kind=kind(k), color=R[k]['color'].astype(int).tolist(), variant=KINDS[kind(k)][0], **info[file_name(k)]) for k in order]), open(SYNC+cid+'.json', 'w'), indent=1); print('WROTE', SYNC+cid+'_cabin.glb'); import place; place.run()

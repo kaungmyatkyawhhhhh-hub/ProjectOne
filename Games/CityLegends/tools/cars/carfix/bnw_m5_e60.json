@@ -1,0 +1,22 @@
+{ "id": "bnw_m5_e60",
+  "looks": [
+    { "part": "Body_JambCover", "all": true, "look": "paint", "why": "torn body: the black backs of doors and body lie 1 mm under the paint and poke through as holes, specks and dashed door gaps; real door backs are body colour" },
+    { "part": "Body_JambCover3", "look": "paint", "why": "the same backs behind bonnet and front bumper (black crack mark on the bumper corner)" },
+    { "part": "Body_Alu", "all": true, "look": "metal", "colour": [190, 195, 200], "why": "dash, door and console strip: brushed bright metal, was matt lavender-grey" },
+    { "part": "Body_Leather2", "all": true, "look": "hard", "colour": [24, 25, 27], "why": "dash and door ends: black grained plastic (photo 55,58,62 in daylight), were pale and smooth" },
+    { "part": "Body_Leather", "all": true, "look": "leather", "colour": [40, 42, 42], "why": "seats and door panels: black leather with grain (photo 71,76,73 in full light, 37 in shade)" },
+    { "part": ["Body_Cabin", "Body_Cabin2"], "all": true, "tint": [62, 63, 66], "why": "seams of seats, doors and dash were pure white dashes; the real thread is dark" },
+    { "part": "Body_LampGlow", "look": "gloss", "colour": [150, 154, 160], "why": "headlamp rings and top strip are clear glass when off, glowed white" },
+    { "part": "Body_Lamp2", "look": "gloss", "colour": [128, 131, 136], "why": "no yellow in a real headlamp that is off: clear, dark grey behind" } ],
+  "cuts": [
+    { "part": "Body_JambCover3", "mode": "split", "single": true, "boxes": [[-2.46, -1.85, -6.2, 2.46, 0.35, -2.8, 873]], "look": "satin_black", "why": "the backs inside the front wheel arches stay black" },
+    { "part": "Body_JambCover", "at": [-0.37, 0.19, -1.34], "mode": "split", "single": true, "boxes": [[-2.46, -1.85, -6.2, 2.46, 0.35, -2.8, 439]], "look": "satin_black", "why": "the same, second part" },
+    { "part": "Body_Trim2", "at": [0.0, 0.26, -0.81], "mode": "split", "boxes": [[0.02, -0.57, -7.17, 1.02, -0.05, -6.73, 801], [-1.02, -0.57, -7.17, -0.02, -0.05, -6.73, 801]], "look": "chrome", "why": "the two grille frames are chrome, were black" },
+    { "part": "Body_Alu", "at": [0.0, 0.23, 0.03], "mode": "split", "boxes": [[1.51, -0.4, -6.75, 2.5, 0.2, -5.55, 508], [-2.5, -0.4, -6.75, -1.51, 0.2, -5.55, 418]], "look": "chrome", "why": "headlamps: the strip on top and the lamp cups stay mirror bright, only the cabin gets brushed metal" },
+    { "part": "Body_Leather2", "at": [0.09, 0.44, 1.08], "mode": "split", "boxes": [[-2.2, 0.55, -2.92, 2.2, 1.97, 5.08, 2271]], "look": "suede", "colour": [44, 45, 48], "why": "pillars and roof lining: dark grey cloth, looked like wet plastic" },
+    {"part": "Body_Cabin4", "at": [0.0, 0.35, -1.0], "mode": "drop", "boxes": [[0.21, -0.03, -1.84, 0.24, -0.01, -1.83, 2], [0.22, 0.05, -1.8, 0.26, 0.06, -1.79, 2]], "why": "two small prints of a real disc logo on the radio"} ],
+  "left": [
+    "side repeaters are amber, the photographed cars have clear ones: glass, not mine (SeeThrough_Lens_Orange)",
+    "door gaps are uneven where the skin was cut into pieces: needs a new import",
+    "chrome bars inside the grille and the badge places (ring on bonnet and boot) need new shapes",
+    "climate knobs are right in shape but small: dials, not a part" ] }

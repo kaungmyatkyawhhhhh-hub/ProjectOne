@@ -2,10 +2,17 @@
 Design with the driver on the RIGHT (X > 0); Cabin(side=-1) mirrors all of it, pieces with writing or a fixed order (keep=True) stay readable.
 c.add('Hard', shape, colour, frame) puts a shape into a part. Parts (= materials, build.py KINDS): Hard Suede Carpet Gloss Leather Detail ..., doors 'Door_R.Hard'.
 In Detail, sw='chrome' gives a piece one plain colour of the picture; pic='radio' lays that drawing on its face."""
+import os, sys
 from geo import *
 from sheet import *
 A = lambda *x: np.array(x, float)
 
+GAP = .0036                                                                                  # two faces that look the same way: at least this far apart (metres). Far out on the map corners snap to steps of 1.3 mm, faces closer than 2.7 mm flicker there
+def line_():
+    """The line of the design file that is being drawn (for the check's list)."""
+    f = sys._getframe(1)
+    while f and '/designs/' not in f.f_code.co_filename.replace('\\', '/'): f = f.f_back
+    return '' if f is None else '%s:%d' % (os.path.basename(f.f_code.co_filename), f.f_lineno)
 class Cabin:
     def __init__(s, cid, side=1, sheet=None): s.id, s.side, s.sheet, s.L = cid, side, sheet or Sheet(), []; s.info = {}; s.screens, s.looks, s.glass, s.warn = [], {}, None, None; s.m = 1   # m = -1: what is added now goes to the other side of the car (left doors)
     def add(s, part, g, col=(255, 255, 255), fr=None, crease=42, keep=False, sw=None, tag=''):
@@ -18,14 +25,14 @@ class Cabin:
             else:
                 V = V if f is None else f(V)
                 if s.side*s.m < 0: V = V*A(-1, 1, 1); F = F[:, ::-1]
-            c = C[F] if C.ndim == 2 else np.broadcast_to(C, (len(F), 3, 3)); s.L.append(dict(part=part, p=V[F], n=normals(V, F, crease), uv=U[F], c=c.copy(), tag=tag))
+            c = C[F] if C.ndim == 2 else np.broadcast_to(C, (len(F), 3, 3)); s.L.append(dict(part=part, p=V[F], n=normals(V, F, crease), uv=U[F], c=c.copy(), tag=tag, src=line_()))
         return s
     def raw(s, part, p, col, crease=42, tag='', n=None):
         """Triangles that are already in the car (taken over from the old model): no mirroring."""
-        p = np.asarray(p, float); V = p.reshape(-1, 3); F = np.arange(len(V)).reshape(-1, 3); s.L.append(dict(part=part, p=p, n=normals(V, F, crease) if n is None else n, uv=np.zeros(p.shape[:2]+(2,)), c=np.broadcast_to(A(*col), p.shape).copy(), tag=tag)); return s
+        p = np.asarray(p, float); V = p.reshape(-1, 3); F = np.arange(len(V)).reshape(-1, 3); s.L.append(dict(part=part, p=p, n=normals(V, F, crease) if n is None else n, uv=np.zeros(p.shape[:2]+(2,)), c=np.broadcast_to(A(*col), p.shape).copy(), tag=tag, src=line_())); return s
 
-    def glass_band(s, glass, width=.012, out=.035, off=.004, side=None, step=.07):
-        """The black band along the edge of a windscreen or rear window, 4 mm inside the glass: `width` inwards on the glass, `out` outwards behind the body's edge (there it dives 14 mm deeper), so no sky shows between the glass and the
+    def glass_band(s, glass, width=.012, out=.028, off=.004, side=None, step=.07):
+        """The black band along the edge of a windscreen or rear window, 4 mm inside the glass: `width` inwards on the glass, `out` outwards under the body's edge (that strip faces inwards only: nobody outside sees it), so no sky shows between the glass and the
         pillar trim. glass = the triangles of that one window (car.P['SeeThrough_Window'], one loose piece), side = another width along the pillars."""
         from scipy.interpolate import griddata
         from shapely.ops import unary_union
@@ -36,16 +43,17 @@ class Cabin:
         def shift_(w, wb): return np.array([O[i]+(np.linalg.solve(np.array([a[i], b[i]]), [w[i], wb[i]]) if abs(np.linalg.det(np.array([a[i], b[i]]))) > .15 else a[i]*w[i]) for i in range(len(O))])
         I, X = shift_(w, wb), shift_(0*w-out, 0*w-out)
         def up(v): z = griddata(q[:, :2], q[:, 2], v); z = np.where(np.isnan(z), griddata(q[:, :2], q[:, 2], v, 'nearest'), z); return m+v[:, :1]*x+v[:, 1:]*y+(z-off)[:, None]*n
-        U, V = up(O), up(I); Y = U+(X-O)[:, :1]*x+(X-O)[:, 1:]*y-.014*n; r = lambda v: np.roll(v, -1, 0); t = np.concatenate([np.stack(q, 1) for q in ((U, r(U), r(V)), (U, r(V), V), (Y, r(Y), r(U)), (Y, r(U), U))]); s.raw('Hard', np.concatenate([t, t[:, ::-1]]), (14, 14, 16), 30, 'band'); return s
+        U, V = up(O), up(I); Y = U+(X-O)[:, :1]*x+(X-O)[:, 1:]*y+(off-.001)*n; r = lambda v: np.roll(v, -1, 0); t, o_ = [np.concatenate([np.stack(q, 1) for q in L]) for L in (((U, r(U), r(V)), (U, r(V), V)), ((Y, r(Y), r(U)), (Y, r(U), U)))]; f = np.cross(o_[:, 1]-o_[:, 0], o_[:, 2]-o_[:, 0])@n > 0; o_[f] = o_[f][:, ::-1]; s.raw('Hard', np.concatenate([t, t[:, ::-1], o_]), (14, 14, 16), 30, 'band'); return s
     def screen(s, kind, look, fr, w, h, id=None, glass=True, **x):
         """A living display: the game draws it (client/CarScreens), the cabin only has dark sleeping glass there. fr = middle of the glass, z towards the driver, w x h metres.
         kind: screen (map, radio), seg (digital clock), needle (clock with hands), line (thin radio display), climate, dial, round, knob. look = a name from tools/moves/screens_data.py or one made with c.look().
-        glass=False: your own picture is already dark there. x = more fields of the row, for example push=.0018 (metres in front of the glass)."""
-        n = id or dict(screen='main', seg='clock', needle='clock', line='radio').get(kind, kind); k = sum(q['id'].rstrip('0123456789') == n for q in s.screens); s.screens.append(dict(id=n+(str(k+1) if k else ''), kind=kind, look=look, fr=fr, w=w, h=h, x=x, m=s.side*s.m))
+        glass=False: your own picture is already dark there. x = more fields of the row; push = metres in front of the glass (.0036 unless you say more; never less, it flickers)."""
+        n = id or dict(screen='main', seg='clock', needle='clock', line='radio').get(kind, kind); k = sum(q['id'].rstrip('0123456789') == n for q in s.screens); s.screens.append(dict(id=n+(str(k+1) if k else ''), kind=kind, look=look, fr=fr, w=w, h=h, x=dict(dict(push=GAP), **x), m=s.side*s.m))
         if glass: s.add('Detail', plate(rect(w+.003, h+.003, .001, 1), .003, .0006), fr=fr, sw='glass')
         return s
+    def eye_(s): return A(*s.info['eye'])*A(s.side, 1, 1)                                     # the driver's eye on the side he sits
     def look(s, name, **k): s.looks[name] = k; return s                                       # a display's colours, fields as in screens_data.py; give it a name no other car uses
-    def lamps(s, fr, w, h, gap=1.8, **at):
+    def lamps(s, fr, w, h, gap=GAP*1000, **at):
         """The warning lamps on the car's own dial face (the game lights them: starter test, handbrake, low fuel ...). fr, w, h = the dial picture as placed (metres), name=(x mm, y mm, size mm) from the picture's upper left corner,
         gap = mm in front of the face. Only lamps the real car has. Paint nothing there: a lamp that is off is not seen. Every car whose needles are its own needs this, or it has no warning lamps at all."""
         bad = [k for k in at if k not in LAMPS]; assert not bad, 'no such lamp: %s (there are: %s)' % (bad, ', '.join(LAMPS)); assert len(at) >= 3, 'a dial has at least 3 lamps'
@@ -106,7 +114,7 @@ def din(c, fr, pic, w=.178, h=.1, keys=(), lip=.004, col=(17, 17, 19)):
     """A radio or a panel of 1 or 2 DIN with its picture; keys = [(x mm, y mm, w, h)...] from the upper left: real buttons cut out of the picture and set forward."""
     u0, v0, u1, v1 = c.sheet.uv[pic]; c.add('Detail', plate(rect(w, h, .003, 2), .012, .0015, uvbox=(-w/2, -h/2, w/2, h/2, u0, v0, u1, v1)), fr=fr.at(0, 0, lip), keep=True)
     for x, y, a, b in keys:
-        a, b, x, y = a/1000, b/1000, x/1000, y/1000; q = (u0+x/w*(u1-u0), v1-(y+b)/h*(v1-v0), u0+(x+a)/w*(u1-u0), v1-y/h*(v1-v0)); c.add('Detail', shift(key(a, b, .003, .0009, q), x+a/2-w/2, h/2-y-b/2, lip+.0024), fr=fr, keep=True)
+        a, b, x, y = a/1000, b/1000, x/1000, y/1000; q = (u0+x/w*(u1-u0), v1-(y+b)/h*(v1-v0), u0+(x+a)/w*(u1-u0), v1-y/h*(v1-v0)); c.add('Detail', shift(key(a, b, .003, .0009, q), x+a/2-w/2, h/2-y-b/2, lip+.0038), fr=fr, keep=True)
 
 # ---------------------------------------------------------------- steering wheel and column
 def steering(c, fr, R=.1875, grip=.0155, part='Wheel', spokes=3, pad=None, col=(33, 33, 36), padcol=(43, 44, 49), n=54, m=10, dish=.03, stitch=60, thumb=True, buttons=(), lid=False, wear=0., padpart=None):
@@ -168,7 +176,7 @@ def gear_manual(c, fr, h=.17, pic=None, part='GearLever', R=.0215, base=None, co
     base = rect(.082, .1, .014, 3) if base is None else base; c.add('Leather', boot(base, (lean[0], lean[1], .0125), h*.55), (27, 27, 30), fr, 75); d = unit(A(lean[0]*1.5, lean[1]*1.5, h*.55)); k = Fr(fr([lean[0], lean[1], h*.5]), fr.x, fr.y)
     c.add('Leather', loft([ring3(circle(.0158, 14)+[lean[0], lean[1]], h*.53), ring3(circle(.0150, 14)+[lean[0], lean[1]], h*.6), ring3(circle(.0115, 14)+[lean[0], lean[1]], h*.615)]), (20, 20, 22), fr); c.add(part, tube([k([0, 0, 0]), k([0, 0, h*.5-knobtop+.012])], .0062, 10, k.y, caps=False), (120, 121, 124))
     H = h*.5; pr = [(0, H), (R*.62, H-.0004), (R*.86, H-.003), (R, H-.010), (R*.98, H-.022), (R*.78, H-.036), (R*.56, H-.047), (R*.5, H-knobtop), (R*.3, H-knobtop)]; c.add(part, lathe(pr, 22), col, k, 60)
-    if pic: u = c.sheet.uv[pic]; o = circle(R*.6, 20); c.add('Detail', disc(o, 0)+(np.stack([u[0]+(o[:, 0]/(R*1.2)+.5)*(u[2]-u[0]), u[1]+(o[:, 1]/(R*1.2)+.5)*(u[3]-u[1])], 1),), fr=k.at(0, 0, H+.0012), keep=True, tag='lever')
+    if pic: u = c.sheet.uv[pic]; o = circle(R*.6, 20); c.add('Detail', disc(o, 0)+(np.stack([u[0]+(o[:, 0]/(R*1.2)+.5)*(u[2]-u[0]), u[1]+(o[:, 1]/(R*1.2)+.5)*(u[3]-u[1])], 1),), fr=k.at(0, 0, H+.0034), keep=True, tag='lever'); c.add(part, lathe([(R*.6, H+.0034), (R*.66, H+.0024), (R*.70, H-.003)], 20), col, k, 60)
 def gear_auto(c, fr, w=.075, l=.16, pic=None, part='GearLever', h=.1, slot=.012, at=.3, col=(28, 28, 31)):
     """A straight automatic gate: gloss plate with a slot, the letters beside it (pic), a T-shaped lever with a button. y forward, at = where the lever stands (0 back .. 1 front)."""
     o = rect(w, l, .012, 3); s = rect(slot, l*.78, slot*.49, 3, -w*.12, 0); c.add('Detail', plate(o, .006, .0015, [(s, .02, .001)], uvbox=(-w/2, -l/2, w/2, l/2, *c.sheet.uv[pic]) if pic else None), fr=fr.at(0, 0, .004), keep=True, sw=None if pic else 'gloss'); c.add('Hard', recess(s, .02, 0), (8, 8, 9), fr)
@@ -186,17 +194,17 @@ def pedal(c, part, fr, w, h, ribs=5, arm=None, col=(30, 30, 32), across=True):
     c.add(part, plate(rect(w, h, .006, 2), .012, .002, bend=lambda x, y: -(y/h)**2*.012), col, fr, 50)
     for i in range(ribs):
         k = (i+.5)/ribs-.5
-        if across: c.add(part, bar(w*.84, h/ribs*.42, .0035, faces='FUDLR'), (22, 22, 24), fr.at(0, k*h*.9, .003-(k*.9)**2*.012))
-        else: c.add(part, bar(w/ribs*.42, h*.84, .0035, faces='FUDLR'), (22, 22, 24), fr.at(k*w*.9, 0, .003))
+        if across: c.add(part, bar(w*.84, h/ribs*.42, .005, faces='FUDLR'), (22, 22, 24), fr.at(0, k*h*.9, .0042-(k*.9)**2*.012))
+        else: c.add(part, bar(w/ribs*.42, h*.84, .005, faces='FUDLR'), (22, 22, 24), fr.at(k*w*.9, 0, .0042))
     if arm is not None: a = fr([0, 0, -.012]); b = A(*arm); m = (a+b)/2+A(0, -.0, -.02); c.add(part, tube([a, m, b], (np.array([[.005, .010]]*3)), 6, (0, 0, 1)), (34, 34, 36))
 
 # ---------------------------------------------------------------- seats
-def pillow(W, H, D, side=.05, sidew=.2, crown=.012, nx=20, ny=9, seams=(), edge=.02, topw=1., tilt=None, back=True, ins=None, groove_=.0035, round_=.24, corner=0., waist=0., fold=0.):
+def pillow(W, H, D, side=.05, sidew=.2, crown=.012, nx=20, ny=9, seams=(), edge=.02, topw=1., tilt=None, back=True, ins=None, groove_=.0035, round_=.24, corner=0., waist=0., fold=0., shape=None):
     """An upholstered cushion lying in its frame: x across, y along (0..H), z out. side/sidew: how far the side bolsters stand up and how wide (part of W).
-    seams = x positions (part of W/2) with a sewn groove, fold = how deep the padding sinks towards it. corner = how round the far corners are, waist = how much narrower it starts (parts of W). Returns (front shape, its columns' x, its rows' y, index grid)."""
+    seams = x positions (part of W/2) with a sewn groove, fold = how deep the padding sinks towards it. corner = how round the far corners are, waist = how much narrower it starts (parts of W), shape = your own width along the height: v 0..1 -> part of W (a bucket seat's shoulders and head). Returns (front shape, its columns' x, its rows' y, index grid)."""
     X = np.unique(np.round(np.r_[np.linspace(-1, 1, nx+1), -.985, -.95, .95, .985, *[(s-.012, s, s+.012) for s in seams], *([(s-.07, s+.07) for s in seams if abs(s) < .3] if fold else [])], 4)); X = X[(np.abs(X) <= 1)]; Y = np.r_[0, .03, .1, np.linspace(.22, .82, max(2, ny-5)), .92, *((.96, .985) if corner else (.975,)), 1.]; g = np.zeros((len(Y), len(X), 3))
     for i, v in enumerate(Y):
-        w = W/2*(1+(topw-1)*v**1.5)*(1-corner*(1-np.sqrt(1-np.clip((v-.80)/.2, 0, .985)**2)))*(1-waist*np.exp(-(v/.22)**2)); e = np.clip(np.minimum(v, 1-v)/.16, 0, 1); round_y = np.sqrt(np.clip(1-(1-e)**2, 0, 1)); ax = np.abs(X); ex = np.clip((1-ax)/round_, 0, 1); round_x = np.sqrt(np.clip(1-(1-ex)**2, 0, 1)); b = smooth(1-sidew*1.5, 1-sidew*.55, ax)*side*np.sin(pi*np.clip(v*.9+.08, 0, 1))**.5; z = (D+b+crown*np.cos(ax*pi/2)*np.sin(pi*v))*(.35+.65*np.minimum(round_x, round_y)); z = np.where((ax >= 1) | (v <= 0) | (v >= 1), D*.3, z)
+        w = W/2*(1+(topw-1)*v**1.5)*(1-corner*(1-np.sqrt(1-np.clip((v-.80)/.2, 0, .985)**2)))*(1-waist*np.exp(-(v/.22)**2))*(1 if shape is None else shape(v)); e = np.clip(np.minimum(v, 1-v)/.16, 0, 1); round_y = np.sqrt(np.clip(1-(1-e)**2, 0, 1)); ax = np.abs(X); ex = np.clip((1-ax)/round_, 0, 1); round_x = np.sqrt(np.clip(1-(1-ex)**2, 0, 1)); b = smooth(1-sidew*1.5, 1-sidew*.55, ax)*side*np.sin(pi*np.clip(v*.9+.08, 0, 1))**.5; z = (D+b+crown*np.cos(ax*pi/2)*np.sin(pi*v))*(.35+.65*np.minimum(round_x, round_y)); z = np.where((ax >= 1) | (v <= 0) | (v >= 1), D*.3, z)
         for s in seams: z = z-groove_*(np.abs(X-s) < .004)*round_y-(fold*np.exp(-((X-s)/.045)**2)*round_y if abs(s) < .3 else 0)
         g[i] = np.stack([X*w, np.full(len(X), v*H), z], 1)
     if tilt is not None: g[..., 2] += tilt(g[..., 0], g[..., 1])
@@ -209,6 +217,10 @@ def cushion(c, fr, W, H, D, insert=.62, col=(47, 50, 66), pic='cloth', ppm=None,
     if ins.any():
         u = c.sheet.uv[pic]; S = c.sheet.size_m[pic]; V = m[0]; lo = V[F[ins].ravel()].min(0); uu = (V[:, 0]-lo[0])/S[0]; vv = (V[:, 1]-lo[1])/S[1]; f = max(1., uu[F[ins].ravel()].max(), vv[F[ins].ravel()].max()); c.add('Detail', (V, F[ins], np.stack([u[0]+uu/f*(u[2]-u[0]), u[1]+vv/f*(u[3]-u[1])], 1)), (255, 255, 255), fr, 60, keep=False)
     o = np.concatenate([g[0], g[1:, -1], g[-1, ::-1][1:], g[1:-1, 0][::-1]]); inn = o.copy(); mid = o.mean(0); inn[:, :2] = mid[:2]+(o[:, :2]-mid[:2])*.93; inn[:, 2] = -D*shell; o2 = o.copy(); o2[:, 2] = -D*shell*.6; q = loft(np.array([inn, o2, o])); b = (np.r_[inn, inn.mean(0)[None]], np.stack([(np.arange(len(inn))+1) % len(inn), np.arange(len(inn)), np.full(len(inn), len(inn))], 1)); c.add(part, join(q, b), backcol or col, fr, 60)
+def rails(c, b, xs, pitch, h, col=(22, 22, 24)):
+    """The two seat rails, h high; their tops lie inside the leaning frame plate above them (level tops would cross it at a flat angle and flicker)."""
+    for x in xs:
+        V, F = bar(.035, .5, h, faces='FUDLR')[:2]; V = V.copy(); u = V[:, 2] > -1e-6; V[u, 2] = .0075+V[u, 1]*np.tan(rad(pitch)); c.add('Hard', (V, F), col, Fr(A(b[0]+x, b[1]-.155, b[2]-.2), (1, 0, 0), (0, 0, -1)))
 def seat(c, base, W=.5, cush=.50, back=.60, rake=20, pitch=11, style='normal', col=(47, 50, 66), insert=.60, seams=(-.21, .21), head=True, side=None, pic='cloth', rail=True, foot=-.43, buckle=None):
     """base = the point where cushion and back meet, middle of the seat, on the seating surface. style: normal, sporty (deeper sides) or bucket (one shell, no head rest).
     rake = how far the back leans, pitch = how far the cushion's front stands up."""
@@ -220,7 +232,7 @@ def seat(c, base, W=.5, cush=.50, back=.60, rake=20, pitch=11, style='normal', c
         for v, w, d in ((-.105, .78, .55), (-.095, .90, .82), (-.055, .99, 1), (.0, 1, 1), (.05, .95, .94), (.082, .86, .78), (.1, .72, .52), (.107, .54, .22)): o = rect(.265*w, .112*d, .045*d, 3); g.append(np.stack([o[:, 0], np.full(len(o), v), -o[:, 1]+.012*np.cos(o[:, 0]/.13*1.2)], 1))
         c.add('Suede', loft(np.array(g), True, True), col, h, 60); [c.add('Detail', tube([k([x, back-.03, .03]), h([x, -.09, 0])], .0055, 8, k.z, caps=False), sw='satin') for x in (-.07, .07)]
     if rail:
-        for x in (-W*.38, W*.38): c.add('Hard', bar(.035, .5, b[1]-foot-.16, faces='FUDLR'), (22, 22, 24), Fr(A(b[0]+x, b[1]-.155, b[2]-.2), (1, 0, 0), (0, 0, -1)))
+        rails(c, b, (-W*.38, W*.38), pitch, b[1]-foot-.16)
         c.add('Hard', bar(W*.86, .43, .035, .008), (26, 26, 28), Fr(A(b[0], b[1]-.13, b[2]-.2), (1, 0, 0), (0, np.sin(rad(pitch)), -np.cos(rad(pitch)))))
     if buckle: q = b+A(buckle*(W/2+.018), -.045, -.03); g = Fr(q, (0, .2, -1), (0, 1, 0)) if buckle > 0 else Fr(q, (0, -.2, 1), (0, 1, 0)); c.add('Hard', rbox(.026, .075, .016, .004), (18, 18, 20), g); c.add('Detail', key(.017, .02, .003, .0008), fr=Fr(q+A(0, .0395, 0), (1, 0, 0), (0, 0, -1)), sw='red')
 def belt(c, pts, w=.047, col=(34, 35, 38), part='Hard', nrm=(1, 0, 0), t=.0016): c.add(part, sweep(np.array(pts, float), rect(w, t), nrm), col, None, 60)
@@ -233,7 +245,7 @@ def bench(c, y, z, W, cush=.48, back=.56, rake=24, pitch=8, col=(47, 50, 66), pi
 
 # ---------------------------------------------------------------- roof
 def visor(c, fr, w=.4, h=.155, col=(134, 130, 126), t=.016): c.add('Suede', rbox(w, h, t, .0075, 2), col, fr, 60)
-def roomlamp(c, fr, pic=None, w=.16, l=.075): c.add('Hard', plate(rect(w, l, .02, 4), .012, .004), (120, 117, 113), fr); c.add('Detail', key(w*.34, l*.6, .003, .001), fr=[fr.at(-w*.27, 0, .002), fr.at(w*.27, 0, .002)], sw='lamp'); c.add('Hard', key(.018, .012, .004, .001), (60, 60, 62), [fr.at(-.012, 0, .003), fr.at(.012, 0, .003)])
+def roomlamp(c, fr, pic=None, w=.16, l=.075): c.add('Hard', plate(rect(w, l, .02, 4), .012, .004), (120, 117, 113), fr); c.add('Detail', key(w*.34, l*.6, .005, .001), fr=[fr.at(-w*.27, 0, .004), fr.at(w*.27, 0, .004)], sw='lamp'); c.add('Hard', key(.018, .012, .006, .001), (60, 60, 62), [fr.at(-.012, 0, .005), fr.at(.012, 0, .005)])
 def mirror_in(c, fr, w=.245, h=.062, d=.035, stem=None, part='Mirror_In', back=(20, 20, 22), r=.022):
     """The mirror in the middle: shell in Hard, its glass a part of its own (picture area 0..1, left edge = the car's right: a picture shot out of the back comes out mirrored)."""
     o = rect(w, h, r, 4); c.add('Hard', loft([ring3(inset(o, .02), -d), ring3(inset(o, .006), -d*.7), ring3(o, -d*.25), ring3(o, .002), ring3(inset(o, .002), .0035), ring3(inset(o, .005), .0035), ring3(inset(o, .0055), 0)], cap0=True), back, fr, 50); i = inset(o, .0055); V, F = disc(i, 0); c.glass = dict(fr=fr, o=i, m=c.side*c.m)

@@ -1,0 +1,27 @@
+{ "id": "bnw_330i_g20",
+  "paint": [44, 84, 170], "paint_why": "the real blue leans to violet (photo: 67,119,203 in sun, 46,58,119 in shade); ours was a plain sky blue (40,100,200)",
+  "looks": [
+    { "part": ["Body_Leather_p1", "Body_Leather_p2", "Body_Leather_p3", "Body_Leather_p4"], "all": true, "look": "leather", "colour": [33, 34, 36], "why": "seats and door panels: black grained leather (photo 80,99,108 under studio light, 53,66,74 in shade), were smooth pale grey" },
+    { "part": ["SteeringWheel_t22", "SteeringWheel_t22.002"], "all": true, "look": "leather", "colour": [27, 28, 29], "why": "wheel rim: plain black leather, was pale grey" },
+    { "part": "Body_Carbon", "look": "metal", "colour": [122, 126, 128], "why": "dash and console strip: fine woven metal (photo 101,107,111), was a flat matt grey plate" },
+    { "part": "Body_Cabin5", "look": "metal", "colour": [44, 46, 48], "why": "speaker plate on the dash is dark metal (photo 54,59,65), was a matt black hole" },
+    { "part": "Body_Cabin3", "look": "suede", "colour": [40, 41, 43], "why": "roof lining of this sport version is dark cloth, was mid grey" },
+    { "part": ["Body_JambCover3", "Body_JambCover6"], "look": "paint", "why": "black backs of the body skin show as specks in the seam at the rear window; body colour hides them" },
+    { "part": "Body_JambCover", "at": [-2.22, -0.19, 2.12], "look": "paint", "why": "back of the rear door: body colour, was black" },
+    { "part": "Body_JambCover", "at": [2.23, -0.19, 2.12], "look": "paint", "why": "the same, right side" } ],
+  "cuts": [
+    { "part": "Body_Leather_p1", "at": [0.87, 0.34, -1.09], "mode": "split", "boxes": [[-0.37, -0.96, -3.08, 2.11, 0.36, 0.86, 1851], [-0.38, 0.4, -2.71, 2.07, 0.85, -1.56, 643]], "look": "hard", "colour": [25, 26, 28], "why": "dash and console sides: black grained plastic, were (89,88,86) in the game" },
+    { "part": "Body_Leather_p2", "at": [-1.05, 0.34, -1.12], "mode": "split", "boxes": [[-2.01, 0.57, -2.69, -0.18, 0.95, -1.56, 1120], [-2.03, -0.96, -3.14, -0.07, 0.36, 0.86, 1177]], "look": "hard", "colour": [25, 26, 28], "why": "the same, driver's side" } ],
+  "pictures": [
+    { "part": "Body_Trim_p1", "at": [1.31, -0.45, -4.69], "png": "bnw_330i_g20_trim.png", "kind": "colour", "why": "grille frame of this sport version is gloss black (photo 23,25,37), was light grey" },
+    { "part": "Body_Trim_p2", "at": [-1.34, -0.44, -4.69], "png": "bnw_330i_g20_trim.png", "kind": "colour", "why": "the same, left side" },
+    { "part": "Body_Trim_p4", "at": [0.02, 0.16, 4.63], "png": "bnw_330i_g20_trim.png", "kind": "colour", "why": "exhaust tips are dark steel (photo 30 inside, 49 to 90 on the rim), were thick white rings" },
+    { "part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "png": "bnw_330i_g20_cabin.png", "kind": "colour", "why": "vent frames, keys and handles: satin silver (photo 105,135,147 in blue light), were near white; the plastics round them a third darker" },
+    { "part": "SteeringWheel_t22.001", "png": "bnw_330i_g20_cabin.png", "kind": "colour", "why": "wheel spokes and paddles: the same satin silver" },
+    { "part": "Body_Cabin2", "all": true, "png": "bnw_330i_g20_seams.png", "kind": "colour", "why": "a real speaker maker's name was in the picture: painted out; the blue seams a little calmer (photo)" },
+    { "part": "Body_Lamp_p1", "png": "bnw_330i_g20_lamp.png", "kind": "colour", "why": "headlamps and fog lamps that are off: grey hooks behind clear glass, were two white blobs" } ],
+  "left": [
+    "white rear lamps and bumper strips: tail lamps, not mine",
+    "dashed seam from the rear window down to the wheel: the body was cut there and thinned at import; needs a new import of Body_Paint_p3 and p4",
+    "empty round badge place on the boot: needs our own badge as a new shape",
+    "small white mark on top of the wheel: not in the model, drawn by the game's wheel dressing" ] }

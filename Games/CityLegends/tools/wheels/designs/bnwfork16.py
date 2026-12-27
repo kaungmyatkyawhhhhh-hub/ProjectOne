@@ -3,7 +3,7 @@ a wide foot, the fork at half the radius, arms with a narrow crest and sloping s
 deep, then a steep rise to the fork. All satin black.
 Photos: https://commons.wikimedia.org/wiki/File:BMW_M3_GTS_-_Flickr_-_Alexandre_Pr%C3%A9vot_(5).jpg and ..._(11).jpg"""
 
-from wheelkit import disc, ring, sink
+from wheelkit import disc, lift, ring, sink
 
 INFO = dict(
     name="BnwFork16",
@@ -17,11 +17,11 @@ INFO = dict(
     tyre_front=(0.255, 0.661, 0.78),
     tyre_rear=(0.285, 0.654, 0.79),
     deep=0.05,
-    paint=((54, 53, 56), 0.4, 0.42),
-    bright=((54, 53, 56), 0.4, 0.42),
+    paint=((42, 42, 45), 0.4, 0.40),
+    bright=((42, 42, 45), 0.4, 0.40),
     cap_rgb=(22, 22, 25),
-    bolt_rgb=(150, 152, 158),
-    barrel_rgb=(50, 49, 52),
+    bolt_rgb=(128, 130, 136),
+    barrel_rgb=(42, 42, 45),
     caliper_rgb=(170, 172, 175),
     valve=97,
     photo="BnwFork16",
@@ -47,11 +47,12 @@ def build(w):
     # the crest: broad on the foot, one narrow line down the middle of every arm, on into the rim's edge
     line = w.bar([(0.40, 0.006, 0.03), (0.50, 0.031, 0.022), (0.60, 0.073, 0.015), (0.80, 0.165, 0.012), (0.97, 0.249, 0.013)], curve=True, mirror=True)
     crest = (metal.grow(-0.026) & disc(0.5)).join(line, 0.015) | ring(0.966, 0.992)
-    seats = w.hole(0.23, 0, 0.040, n=5, turn=54)  # (a bolt stands in the middle of a U)
+    stud = w.hole(0.23, 0, 0.037, n=5, turn=54)  # (long nuts stand far out of wide dark seats)
+    seats = w.hole(0.23, 0, 0.054, n=5, turn=54)  # (a bolt stands in the middle of a U)
     small = w.hole(0.21, 0, 0.016, n=5, turn=18)
     w.layer(
         (metal & disc(0.965)).join(rim, 0.035), top=crest, flank=0.034, curve=1.0, edge=0.006, wall=lambda r: 0.17 - 0.08 * r, draft=0.15,
-        relief=[sink(seats, 0.06, 0.008), sink(small, 0.04, 0.006)],
+        relief=[sink(seats, 0.065, 0.008), lift(stud, 0.090, 0.004), sink(small, 0.04, 0.006)],
     )
-    w.bolts(r=0.23, n=5, turn=54, level=-0.015, size=0.031)
+    w.bolts(r=0.23, n=5, turn=54, level=-0.028, size=0.031)
     w.cap(r=0.135, height=0.02, dome=0.012)

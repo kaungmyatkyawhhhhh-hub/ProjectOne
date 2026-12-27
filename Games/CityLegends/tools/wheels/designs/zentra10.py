@@ -23,6 +23,7 @@ INFO = dict(
     barrel_rgb=(28, 28, 30),
     caliper_rgb=(240, 190, 0),
     photo="Zentra10",
+    tol=0.0020,
 )
 
 
@@ -52,5 +53,5 @@ def build(w):
     # the inner band behind the windows: slope, groove, ledge
     free = pocket.grow(0.012)
     w.layer(ring(0.905, 0.99) - free, bowl=rear(w, [(0.905, 0.090), (0.964, 0.014), (0.99, 0.010)]), edge=0.004, wall=0.05, draft=0.05)
-    w.layer(ring(0.812, 0.915) - free, bowl=rear(w, [(0.812, 0.128), (0.915, 0.112)]), edge=0.006, wall=0.05, draft=0.1, relief=[sink(ring(0.866, 0.93), 0.026, 0.007)])
+    w.layer(ring(0.812, 0.915) - free, bowl=rear(w, [(0.812, 0.128), (0.915, 0.112)]), edge=0.006, wall=0.05, draft=0.1, relief=[sink(ring(0.866, 0.899), 0.026, 0.008)])
     w.cap(r=0.086, height=0.006, dome=0.006)

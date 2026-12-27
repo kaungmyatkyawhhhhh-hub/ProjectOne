@@ -1,0 +1,14 @@
+{ "id": "lambrini_svj",
+  "paint": [158, 124, 92], "paint_why": "bronze of the maker's photos (door 185, 152, 133 in the light, 141, 113, 88 in shade): lighter and less orange, was brown",
+  "looks": [
+    { "part": "SteeringWheel_t10", "at": [-1.12, 0.41, -1.33], "look": "leather", "colour": [40, 40, 43], "why": "rim and hub are matt black leather on the maker's photo, ours shone blue-grey" },
+    { "part": "Body_A_PLAS_BLACK", "at": [-2.71, -0.03, -0.7], "look": "leather", "colour": [38, 38, 41], "why": "door top and frame inside: black leather, ours shone" },
+    { "part": "Body_A_PLAS_BLACK", "at": [2.71, -0.03, -0.7], "look": "leather", "colour": [38, 38, 41], "why": "the same on the other door" },
+    { "part": "Body_A_CARBON", "all": true, "look": "keep", "tint": [138, 132, 128], "why": "splitter, sills, diffuser, wing and door panels: near black carbon (photo 4 to 48), ours was blue-grey (60, 70, 78)" } ],
+  "cuts": [
+    { "part": "Body_A_PLAS_BLACK", "at": [0, 0.13, -0.06], "mode": "split", "boxes": [[0.4, 0.42, -2.37, 1.75, 0.51, -2.05, 14]], "look": "leather", "colour": [214, 212, 206], "why": "the strip under the dash top is white leather on the maker's photo, was black" },
+    { "part": "Body_A_PLAS_BLACK", "at": [0, 0.13, -0.06], "mode": "split", "about": true, "boxes": [[-2.61, -1.38, -4.46, 2.61, 1.64, 1.95, 10313]], "look": "suede", "colour": [34, 34, 37], "why": "roof, pillars, visors and dash top are matt black suede without any shine (photo 1 to 20 in shade), ours shone blue-grey" } ],
+  "left": [
+    "the thin white line along splitter, corner fins, sills and exhausts: needs new shapes",
+    "the real paint is matt, the game's body paint is glossy: needs a matt finish in the game's paint code",
+    "white seat panels with the Y pattern: needs a picture" ] }

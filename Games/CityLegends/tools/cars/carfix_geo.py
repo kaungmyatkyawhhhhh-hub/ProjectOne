@@ -79,8 +79,8 @@ def fbx(path, only=None):
     def pic(m):
         t = tof.get(m, {}); t = t.get("DiffuseColor") or (next(iter(t.values())) if t else None)
         if t is None: return None
-        f = _kid(tx[t], "RelativeFilename") or _kid(tx[t], "FileName"); n = os.path.basename(f[1][0].decode("utf8", "replace").replace("\\", "/")); q = os.path.splitext(path)[0]+".fbm/"+n
-        return next((x for x in (q, os.path.splitext(q)[0], os.path.join(D, n)) if os.path.isfile(x)), None)
+        f = _kid(tx[t], "RelativeFilename") or _kid(tx[t], "FileName"); n = os.path.basename(f[1][0].decode("utf8", "replace").replace("\\", "/")); q = os.path.splitext(path)[0]+".fbm/"+n; z = ROOT+"imports/new_cars/"+os.path.basename(path)[:-4]+".fbm/"+n  # (a copy of the file elsewhere: its pictures are still there)
+        return next((x for x in (q, os.path.splitext(q)[0], os.path.join(D, n), z) if os.path.isfile(x)), None)
     out = []
     for m, g in geo.items():
         ch = [_name(mo[m][1][1])]; q = m

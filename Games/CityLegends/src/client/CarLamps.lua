@@ -340,7 +340,7 @@ local function makeHalos(c: Car)
 end
 
 local function applyBeam(c: Car, beam: string)
-	beam = CarLamps.shown(c.id, beam)
+	beam = LampLife.popBeam(c, CarLamps.shown(c.id, beam))
 	if c.beam == beam then
 		return
 	end

@@ -1,0 +1,93 @@
+{
+ "331f4921bc47f2a0d3cd7257de2be0972994f51e93534a437d8fc02371934b93": {
+  "file": "toyoka_chaser_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: DEST | MENU | AUDIO | 80100 | 140- | 160- | km/h | x1000r/mir | 086421 | START | LOCK | SWING | 1 MIRROR > | MODE ... 18 lines"
+  ],
+  "reason": "looked at full size: button words and dial numbers only",
+  "date": "2026-12-27"
+ },
+ "b34713d4615d706371824fd7a98fecec5039cb58ec4aa81987dc142ecc683289": {
+  "file": "plate5b_color1.png",
+  "was": "LOOK",
+  "found": [
+   "text: ABCDE | 0123 | 56789"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "acea15cd0bf183a314ccc9f6e435c5508998071928343357fc52845a302d10c2": {
+  "file": "plate5b_color2.png",
+  "was": "LOOK",
+  "found": [
+   "text: KLMNP | ORSTU"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "065884d36f9dc868af68947dfb3d76d30598414a1d4b745f0d65680cf8a8c0a6": {
+  "file": "plate5b_color3.png",
+  "was": "LOOK",
+  "found": [
+   "text: FGHJ | 01234567 | YGN- | FGHJ-"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "32be9048d1fed6d01e7fb9f3a9bcfc48f00b8bf93380322cb08b26489cffdd7d": {
+  "file": "plate5b_normal1.png",
+  "was": "LOOK",
+  "found": [
+   "text: 0123 | 5678"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "99ab34e2dbbb75e23ea8ee739c3157fd80405873f37c4cbc1922d72af481bb13": {
+  "file": "plate5b_normal2.png",
+  "was": "LOOK",
+  "found": [
+   "text: LMNP | ORSTU"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "4386d911857f4e50f65ae8ad98c0956654193093b37b90b2443d5f53ae2f30a1": {
+  "file": "plate5b_normal3.png",
+  "was": "LOOK",
+  "found": [
+   "text: FGHJ- | 01234567 | YGN-"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "3c4956c57e506802e3b5d4eba414f6d333e3740fc1231435a68bce5c47bb4e5d": {
+  "file": "plate5b_rough3.png",
+  "was": "LOOK",
+  "found": [
+   "text: FGHJ- | 01234567 | YGN- | FGHJ"
+  ],
+  "reason": "only the letters and digits of our own number plates, looked at full size",
+  "date": "2026-12-27"
+ },
+ "64cb9c94d914c56bab9f5dabdf53c93b01d5a07083dece323e2ecbc6abf6505c": {
+  "file": "ribbon1.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: 10olt brvo1d | WEM bHOWE2 | ASAJAMMAYM | WEM bHOME2 | ASAJAMWAYM | bpoue2 guq fspi6f? | 10olf bnvo1d | ASAJ AMWAYM | WEM bHOWE? | MEM bHOME2 | ASAJ9 AMWAYM | 10olt bnvo1 | ASAJ AMMAYM | ASAJ9AMWAYM ... 18 lines",
+   "text: NEW PHONES | MYANMARPLAZA | MYANMAR PLAZA | Phones and tablets | Ground floor"
+  ],
+  "reason": "the mall's own words, looked at full size, no real product or school",
+  "date": "2026-12-27"
+ },
+ "666c5e35f6e2d6ef57c43e77e5b5ff51be75030632f71c16f55849c900bf360b": {
+  "file": "ribbon3.png",
+  "was": "LOOK",
+  "found": [
+   "text: MYANMAR PLAZA | Story Time | Drawing Club | FOOD AND FUN ON 3F | Family Day | Weekend Market | EVERY SATURDAY ON 3F | Kids Play Corner"
+  ],
+  "reason": "the mall's own words, looked at full size, no real product or school",
+  "date": "2026-12-27"
+ }
+}

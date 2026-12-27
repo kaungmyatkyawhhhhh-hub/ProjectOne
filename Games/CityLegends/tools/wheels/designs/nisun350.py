@@ -58,8 +58,8 @@ def whole(shape, slack=0.0008):
 
 
 def acorn(c, high):
-    """a closed six-sided wheel nut with a round top; c = its corners' radius"""
-    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.026, c, c * 0.866), (high - 0.018, c * 0.88, c * 0.85), (high - 0.007, c * 0.66, c * 0.66), (high, c * 0.3, c * 0.3), (high, 0.001, 0.001)]
+    """a closed six-sided wheel nut, its corners cut round, the top a little domed; c = its corners' radius"""
+    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.013, c, c * 0.866), (high - 0.006, c * 0.87, c * 0.83), (high - 0.001, c * 0.68, c * 0.68), (high + 0.003, c * 0.3, c * 0.3), (high + 0.004, 0.001, 0.001)]
 
 
 def own_bolts(w, r, turn, seat, prof, n=5):

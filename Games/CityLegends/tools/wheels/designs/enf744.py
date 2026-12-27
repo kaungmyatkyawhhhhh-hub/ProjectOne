@@ -27,7 +27,7 @@ INFO = dict(
     barrel_rgb=(22, 22, 24),
     caliper_rgb=(16, 16, 16),
     photo="Enf744",
-    tol=0.0017,
+    tol=0.0023,
 )
 
 
@@ -46,11 +46,13 @@ def build(w):
     boss = w.area([(0.05, 0.085), (0.16, 0.078), (0.215, 0.073), (0.252, 0.063), (0.277, 0.040), (0.277, -0.040), (0.252, -0.063), (0.215, -0.073), (0.16, -0.078), (0.05, -0.085)], round=0.012, turn=boss_at)
     seat, collar = w.hole(0.205, 0, 0.055, turn=boss_at), w.hole(0.205, 0, 0.069, turn=boss_at)
     body = under.join(ring(0.945, 1.0), 0.006).join(boss, 0.035).join(disc(0.15), 0.02)
-    slot = w.area([(0.340, 0.0095), (0.527, 0.0195), (0.527, -0.0195), (0.340, -0.0095)], round=0.006)
+    slot = w.area([(0.340, 0.0095), (0.527, 0.0195), (0.527, -0.0195), (0.340, -0.0095)], round=0.0085)
     groove = ring(0.9655, 0.9785) - arm.grow(0.008)
     rib = w.area([(0.568, 0.160), (0.585, 0.153), (0.785, 0.384), (0.772, 0.396)], round=0.006, mirror=True)
-    w.layer(body, top=flat, flank=0.050, curve=1.0, edge=0.0055, wall=lambda r: 0.15 - 0.07 * r, draft=0.12,
-            relief=[sink(slot, 0.024, 0.0035), sink(groove, 0.008, 0.003), lift(rib, 0.012, 0.005), lift(collar, 0.012, 0.006), sink(seat, 0.055, 0.006)])
+    w.layer(body.cut(groove, 0.0), top=flat, flank=0.050, curve=1.0, edge=0.0055, wall=lambda r: 0.15 - 0.07 * r, draft=0.12,
+            relief=[sink(slot, 0.015, 0.0035), lift(rib, 0.012, 0.005), lift(collar, 0.012, 0.006), sink(seat, 0.055, 0.006)])
+    # the floor of the thin groove round the rim (a slit with a floor: pressed in, its narrow strips came out as dashes)
+    w.layer(ring(0.958, 0.986), level=0.012, edge=0.003, wall=0.02, draft=0.0)
     w.machined(flat - flat.grow(-0.006) - ring(0.95, 1.0))
     # the shelf on the rim's inner slope, one piece in every window
     wide = w.area([(0.70, 0.245), (0.90, 0.300), (0.90, -0.300), (0.70, -0.245)], round=0.012)

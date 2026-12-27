@@ -1,0 +1,16 @@
+{ "id": "lambrini_svj63",
+  "paint": [140, 149, 160], "paint_why": "light blue-grey like the show car on grass by day (photo: 160 to 212 in the light, 95 to 118 in shade), was dark slate",
+  "looks": [
+    { "part": ["Body_Stripe_Red", "Body_Stripe_Red2", "Body_Stripe_Red3"], "all": true, "look": "gloss", "colour": [218, 58, 32], "why": "lines and the 63 are orange-red on the photo (183-186, 57-60, 17-37 in soft light), were crimson" },
+    { "part": "Body_InteriorA_Ma", "all": true, "look": "keep", "rough": "soft", "why": "roof, pillars, dash top and hub are matt suede and leather on the maker's photo, ours shone blue-grey" },
+    { "part": "SteeringWheel_t14", "look": "keep", "rough": "soft", "why": "the rim is dark suede, ours shone blue-grey" },
+    { "part": "Body_EngineA_Mate", "look": "satin_black", "colour": [34, 34, 36], "why": "engine under the slats is dark, was plain white (its picture was lost)" },
+    { "part": "Body_Grille1A_Mat", "look": "satin_black", "colour": [18, 18, 19], "why": "side intake and the panels by the exhausts are black mesh, were plain white" },
+    { "part": "Body_Grille2A_Mat", "look": "keep", "tint": [110, 108, 112], "why": "the mesh in the exhausts is dark titanium, was brass" } ],
+  "pictures": [
+    { "part": "Body_InteriorA_Ma", "all": true, "png": "lambrini_svj63_cabin.png", "kind": "colour", "why": "dash face, console and seat stripes are orange-red leather (photo 190, 38, 26 in shade), were crimson; the maker's shield in the old picture is painted out" },
+    { "part": "SteeringWheel_t14", "png": "lambrini_svj63_cabin.png", "kind": "colour", "why": "same picture as the cabin" } ],
+  "left": [
+    "the real paint is matt, the game's body paint is glossy: needs a matt finish in the game's paint code",
+    "the hub has a shield-shaped hole where the real car has a small black and gold shield: needs a new shape",
+    "thin light-grey stitching on the dash and the black toggles: needs a new picture" ] }

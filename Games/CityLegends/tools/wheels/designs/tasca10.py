@@ -60,7 +60,7 @@ def build(w):
     )
     well = w.hole(0.197, 0.142, 0.066)
     seam = ring(0.186, 0.230)
-    w.layer(Tuck(disc(1.0) - wide - pocket, 0.010), edge=0.008, wall=lambda r: 0.16 - 0.06 * r, draft=0.10, relief=[sink(seam, 0.009, 0.008), sink(well, 0.034, 0.007)])
+    w.layer(Tuck(disc(1.0) - wide - pocket), edge=0.008, wall=lambda r: 0.16 - 0.06 * r, draft=0.10, relief=[sink(seam, 0.009, 0.008), sink(well, 0.034, 0.007)])
     # the sunk step along the rim, with round corners where it meets the spokes
     wide2 = w.area(window([(0.60, 0.162), (0.82, 0.135), (0.846, 0.139), (0.868, 0.153), (0.880, 0.174), (0.884, 0.197)], 0.906, 23.2), round=0.008, turn=t2)
     pocket2 = w.area(both([(0.60, 0.103), (0.80, 0.084), (0.866, 0.078), (0.889, 0.069), (0.901, 0.052), (0.905, 0.030), (0.905, 0.0)]), round=0.008)

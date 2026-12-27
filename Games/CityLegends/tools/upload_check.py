@@ -10,12 +10,13 @@ LOOK  readable text or a real company's name: a person looks, then --ok, or redr
 FAIL  a code square (QR, data matrix, dot field), a barcode, a web address, @name, social site or phone number: redraw it
 Exit code: 0 = no FAIL, 1 = a FAIL, 2 = something could not be checked (that is never a pass).
 Test: python tools/upload_check_test.py. The words are read with rapidocr-onnxruntime (pip, 12 MB; with --no-deps, and pyclipper)."""
-import argparse, ctypes, datetime, hashlib, json, os, re, struct, sys, warnings
+import argparse, ctypes, datetime, hashlib, json, multiprocessing, os, re, struct, sys, threading, warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
+for _v in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')     # before numpy: many small sums, one processor
 import cv2, numpy as np
 from numba import njit
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OK = os.path.join(HERE, 'upload_check_ok.json'); KINDS = ('.png', '.jpg', '.jpeg', '.webp')
+HERE = os.path.dirname(os.path.abspath(__file__)); OK = os.path.join(HERE, 'upload_check_ok.json'); SEEN = os.path.join(os.path.dirname(HERE), 'build', 'upload_check_seen.json'); KINDS = ('.png', '.jpg', '.jpeg', '.webp')
 
 # ---------------------------------------------------------------- the pictures
 
@@ -42,13 +43,13 @@ def layers(img):
     def new(name, x):
         for _, o in out:                                                  # x = k * o + d everywhere (a small square may not differ either)
             k, d = np.polyfit(o[::7, ::7].ravel(), x[::7, ::7].ravel(), 1) if o.std() > .5 else (0, float(x.mean()))
-            if cv2.blur(np.abs(x - k * o - d), (3, 3)).max() < 7 + .15 * abs(k) * o.std(): return
+            if cv2.blur(np.abs(x - k * o - d), (3, 3)).max() < 18 + .15 * abs(k) * o.std(): return
         out.append((name, x))
     if c.shape[2] == 3:
         for i, n in enumerate(('blue', 'green', 'red')): new(n, c[..., i])
     if a is not None and a.min() < 250:
         new('see-through part', a)
-    return [(n, x) for n, x in out if x.max() - x.min() > 4]
+    return [(n, np.ascontiguousarray(x)) for n, x in out if x.max() - x.min() > 4]
 
 
 # ---------------------------------------------------------------- code squares: three corner marks (dark ring, light ring, dark middle: 1:1:3:1:1)
@@ -81,7 +82,7 @@ def _peaks(R, good, most):
     return out[:n]
 
 
-TINY = ((3, 5, 9), (5, 7, 11)); SIZES = ((5, 9, 13), (7, 11, 15), (7, 13, 19), (9, 15, 21))       # middle, light ring, dark ring in pixels
+TINY = ((3, 5, 9), (5, 7, 11)); SIZES = ((5, 9, 13), (7, 11, 15), (7, 13, 19))       # middle, light ring, dark ring in pixels
 
 
 def _ideal(*edge):
@@ -101,7 +102,7 @@ def marks(g, good=.5, most=400):
         if min(h, w) * s < 24: break
         src = g if octave == 0 else cv2.resize(g, (max(1, int(w * s)), max(1, int(h * s))), interpolation=cv2.INTER_AREA); sh, sw = src.shape
         for ang in (0, 22.5, 45, 67.5):
-            c, d = np.cos(np.radians(ang)), np.sin(np.radians(ang)); W, H = int(sw * c + sh * d) + 1, int(sw * d + sh * c) + 1
+            c, d = np.cos(np.radians(ang)), np.sin(np.radians(ang)); W, H = (sw, sh) if ang == 0 else (int(sw * c + sh * d) + 1, int(sw * d + sh * c) + 1)
             M = np.array([[c, d, (W - 1 - (sw - 1) * c - (sh - 1) * d) / 2], [-d, c, (H - 1 + (sw - 1) * d - (sh - 1) * c) / 2]]); r = src if ang == 0 else cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             I, Q = cv2.integral2(r, sdepth=cv2.CV_32S, sqdepth=cv2.CV_64F); back = cv2.invertAffineTransform(M)
             for w3, w5, w7 in (TINY if octave == 0 else ()) + SIZES:
@@ -131,33 +132,52 @@ def best_mark(g, p, e1, e2, pol):
     q = patch(g, np.array(p) - 4.5 * (e1 + e2), e1, e2, 9, 9, 8); return 0. if q.std() < 1 else max(float((cv2.matchTemplate(q, t, cv2.TM_CCOEFF_NORMED) * pol).max()) for t in IDEAL)
 
 
-def code_squares(g):
+@njit(cache=True)
+def _threes(A):
+    """marks of one size that stand on three corners of a square, and nothing like them on the fourth: rows of corner, right, down, how good"""
+    n = len(A); out = np.zeros((4000, 4)); c = 0; J = np.zeros(n, np.int64)
+    for i in range(n):
+        q = 0; x, y, m = A[i, 0], A[i, 1], A[i, 2]
+        for j in range(n):
+            if j == i or A[j, 5] != A[i, 5] or not .68 < A[j, 2] / m < 1.48: continue
+            L = np.hypot(A[j, 0] - x, A[j, 1] - y)
+            if not 8.5 * m < L < 62 * m: continue
+            a = (np.degrees(np.arctan2(y - A[j, 1], A[j, 0] - x)) - A[i, 3] + 45) % 90 - 45
+            if abs(a) < 17: J[q] = j; q += 1
+        for u in J[:q]:
+            dx, dy = A[u, 0] - x, A[u, 1] - y; near = max(1.7 * m, .07 * np.hypot(dx, dy)); best = near; k = -1
+            for v in J[:q]:
+                e = np.hypot(A[v, 0] - x + dy, A[v, 1] - y - dx)
+                if e < best: best = e; k = v
+            if k < 0 or c >= len(out): continue
+            fx, fy = A[u, 0] + A[k, 0] - x, A[u, 1] + A[k, 1] - y; low = min(A[i, 4], A[u, 4], A[k, 4]); grid = False
+            for v in range(n):
+                if A[v, 5] == A[i, 5] and .6 < A[v, 2] / m < 1.6 and np.hypot(A[v, 0] - fx, A[v, 1] - fy) < near and A[v, 4] > low - .06: grid = True; break
+            if not grid: out[c, 0] = i; out[c, 1] = u; out[c, 2] = k; out[c, 3] = A[i, 4] + A[u, 4] + A[k, 4] + low - best / near * .1; c += 1
+    return out[:c]
+
+
+def code_squares(g, tries=160):
     """three equal marks on the corners of a square, and a busy field between them"""
-    A = marks(g); found = []
+    A = marks(g); found, done = [], []
     if len(A) < 3: return found
-    XY, m, th, sc, pol = A[:, :2], A[:, 2], A[:, 3], A[:, 4], A[:, 5]; tried = 0; done = []
-    for i in range(len(A)):
-        d = XY - XY[i]; L = np.hypot(d[:, 0], d[:, 1]); r = m / m[i]; a = (np.degrees(np.arctan2(-d[:, 1], d[:, 0])) - th[i] + 45) % 90 - 45
-        J = np.flatnonzero((pol == pol[i]) & (r > .68) & (r < 1.48) & (L > 8.5 * m[i]) & (L < 62 * m[i]) & (np.abs(a) < 17))
-        for j in J:
-            want = np.array([-d[j, 1], d[j, 0]]); e = np.hypot(*(d[J] - want).T); k = J[np.argmin(e)]
-            if e.min() > max(1.7 * m[i], .07 * L[j]): continue
-            mid = (XY[j] + XY[k]) / 2
-            if any(np.hypot(*(mid - q)) < .3 * l for q, l in done): continue
-            tried += 1
-            if tried > 700: return found
-            u1, u2 = d[j] / L[j] * m[i], d[k] / L[k] * m[i]; best = (0,)
-            if best_mark(g, XY[i], u1, u2, pol[i]) < .5 or best_mark(g, XY[j], u1, u2, pol[i]) < .45 or best_mark(g, XY[k], u1, u2, pol[i]) < .45: continue
-            for f in np.geomspace(.78, 1.3, 9):
-                u1, u2 = d[j] / L[j] * m[i] * f, d[k] / L[k] * m[i] * f; s = [best_mark(g, XY[t], u1, u2, pol[i]) for t in (i, j, k)]
-                if min(s) + sum(s) > best[0]: best = (min(s) + sum(s), min(s), sum(s) / 3, u1, u2, f)
-            if best[0] == 0 or best[1] < .6 or best[2] < .7: continue
-            _, lo, mean, u1, u2, f = best; n = L[j] / (m[i] * f) + 7; four = best_mark(g, XY[j] + d[k], u1, u2, pol[i]); q = patch(g, XY[i] - 3.5 * (u1 + u2), d[j] / (n - 7), d[k] / (n - 7), n, n, 4)
-            t = int(28 * 1.05); mark = q[:28, :28].std(); inside = np.concatenate([q[2:28, t:-t].ravel(), q[t:-t, 2:-2].ravel()]) if q.shape[0] > 2 * t + 4 else q[t:, t:].ravel()
-            busy = float(inside.std() / (mark + 1e-6)); K = q[::4, ::4]; edge = (np.abs(np.diff(K, axis=0)).mean() + np.abs(np.diff(K, axis=1)).mean()) / 2 / (mark + 1e-6)
-            if four > mean - .12: continue                                  # a fourth one: windows, screws, tiles, not a code
-            if busy > .45 and edge > .3: done.append((mid, L[j])); found.append((mean, XY[i], d[j], d[k], n, 'code square (three corner marks)'))
-            elif lo > .86: done.append((mid, L[j])); found.append((0, XY[i], d[j], d[k], n, 'three corner marks without dots'))
+    XY, m, pol = A[:, :2], A[:, 2], A[:, 5]; T = _threes(A)
+    for i, j, k in T[np.argsort(-T[:, 3])][:tries, :3].astype(int):
+        d1, d2 = XY[j] - XY[i], XY[k] - XY[i]; L1, L2 = np.hypot(*d1), np.hypot(*d2); mid = (XY[j] + XY[k]) / 2
+        if any(np.hypot(*(mid - q)) < .3 * l for q, l in done) or not (-3 < 2 * mid[0] - XY[i, 0] < g.shape[1] + 2 and -3 < 2 * mid[1] - XY[i, 1] < g.shape[0] + 2): continue       # (the fourth corner lies in the picture too)
+        u1, u2 = d1 / L1 * m[i], d2 / L2 * m[i]; best = (0,)
+        if all(min(best_mark(g, XY[t], u1 * f, u2 * f, pol[i]) for t in (i, j, k)) < .45 for f in (.88, 1, 1.14)): continue
+        for f in np.geomspace(.78, 1.3, 9):
+            s = [best_mark(g, XY[t], u1 * f, u2 * f, pol[i]) for t in (i, j, k)]
+            if min(s) + sum(s) > best[0]: best = (min(s) + sum(s), min(s), sum(s) / 3, f)
+        if best[0] == 0 or best[1] < .6 or best[2] < .7: continue
+        _, lo, mean, f = best; n = L1 / (m[i] * f) + 7; four = best_mark(g, XY[j] + d2, u1 * f, u2 * f, pol[i])
+        if n > 31 and (lo < .68 or mean < .78): continue                    # small marks far apart: chance is likelier, so they must be clearer
+        if four > mean - .12: continue                                      # a fourth one: windows, screws, tiles, not a code
+        q = patch(g, XY[i] - 3.5 * (u1 + u2) * f, d1 / (n - 7), d2 / (n - 7), n, n, 4); mark = q[:28, :28].std() + 1e-6; inside = np.concatenate([q[2:28, 29:-29].ravel(), q[29:-29, 2:-2].ravel()]) if len(q) > 62 else q[29:, 29:].ravel()
+        K = q[2::4, 2::4]; edge = (np.abs(np.diff(K, axis=0)).mean() + np.abs(np.diff(K, axis=1)).mean()) / 2 / mark
+        if inside.std() / mark > .45 and edge > .3 and _same(np.where(K > np.median(K), 1., -1.)) < .6: done.append((mid, L1)); found.append((mean, XY[i], d1, d2, n, 'code square (three corner marks)'))
+        elif lo > .86: done.append((mid, L1)); found.append((0, XY[i], d1, d2, n, 'three corner marks without dots'))
     return found
 
 
@@ -179,25 +199,59 @@ def _comb(p, lo, hi):
     ms, E = _waves[key]; F = E @ p / (p.sum() + 1e-6); s = np.abs(F); i = int(np.argmax(s)); return float(s[i]), float(ms[i]), float(np.angle(F[i]) / (2 * np.pi) * ms[i])
 
 
+@njit(cache=True, fastmath=True)
+def _edges(g):
+    """running sums over the picture of: edge strength squared, its direction twice and four times round, the tone and its square"""
+    H, W = g.shape; S = np.zeros((7, H + 1, W + 1)); row = np.zeros(7)
+    for y in range(H):
+        row[:] = 0; a, b = max(y - 1, 0), min(y + 1, H - 1)
+        for x in range(W):
+            l, r = max(x - 1, 0), min(x + 1, W - 1); gx = (g[a, r] + 2 * g[y, r] + g[b, r] - g[a, l] - 2 * g[y, l] - g[b, l]) / 8; gy = (g[b, l] + 2 * g[b, x] + g[b, r] - g[a, l] - 2 * g[a, x] - g[a, r]) / 8; m = gx * gx + gy * gy; v = g[y, x]
+            if m > .5: c, d = gx * gx - gy * gy, 2 * gx * gy; row[0] += m; row[1] += c; row[2] += d; row[3] += (c * c - d * d) / m; row[4] += 2 * c * d / m
+            row[5] += v; row[6] += v * v
+            for k in range(7): S[k, y + 1, x + 1] = S[k, y, x + 1] + row[k]
+    return S
+
+
+@njit(cache=True, fastmath=True)
+def _windows(S, w, st):
+    """square windows with many hard edges in two crossing directions (0, dots) or in one (1, bars): rows of kind, x, y, angle, how clear"""
+    H, W = S.shape[1] - 1, S.shape[2] - 1; out = np.zeros((20000, 5)); n = 0; t = np.zeros(7)
+    for y in range(0, H - w + 1, st):
+        for x in range(0, W - w + 1, st):
+            for k in range(7): t[k] = S[k, y + w, x + w] - S[k, y, x + w] - S[k, y + w, x] + S[k, y, x]
+            dev = np.sqrt(max(t[6] / w ** 2 - (t[5] / w ** 2) ** 2, 0.))
+            many = t[0] / (2 * dev * dev * w + 1e-6)                         # hard changes of tone from side to side
+            if dev < 2.5 or many < 2.2: continue
+            two, four = np.hypot(t[1], t[2]) / t[0], np.hypot(t[3], t[4]) / t[0]; k = -1
+            if four > .36 and two < .42: k = 0; ang = np.arctan2(t[4], t[3]) / 4; v = four - two
+            elif two > .75 and many > 6: k = 1; ang = np.arctan2(t[2], t[1]) / 2; v = two
+            if k >= 0 and n < len(out): out[n, 0] = k; out[n, 1] = x; out[n, 2] = y; out[n, 3] = ang; out[n, 4] = v; n += 1
+    return out[:n]
+
+
 def fields(g, probe=None):
-    """square windows full of sharp edges in two crossing directions (dots) or in one (bars), then a close look at each"""
-    found = []; H, W = g.shape; gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, scale=.125), cv2.Sobel(g, cv2.CV_32F, 0, 1, scale=.125); mag = np.hypot(gx, gy); mag[mag < .7] = 0; z = (gx + 1j * gy) / (mag + 1e-6); z2 = z * z; z4 = z2 * z2
-    parts = [cv2.integral(x.astype(np.float32), sdepth=cv2.CV_64F) for x in (mag, z2.real * mag, z2.imag * mag, z4.real * mag, z4.imag * mag)]; I, Q = cv2.integral2(g, sdepth=cv2.CV_64F, sqdepth=cv2.CV_64F)
+    """dot fields and barcodes: windows of many sizes, then a close look at the clearest of each size"""
+    found = []; H, W = g.shape; S = _edges(g.astype(np.float32))
     for w in (18, 26, 38, 54, 78, 112, 160, 230, 330, 470, 670):
         if w > min(H, W): break
-        st = max(2, w // 5); ys, xs = np.arange(0, H - w + 1, st), np.arange(0, W - w + 1, st); f = lambda I: I[np.ix_(ys + w, xs + w)] - I[np.ix_(ys, xs + w)] - I[np.ix_(ys + w, xs)] + I[np.ix_(ys, xs)]
-        s, a, b, c, d = (f(P) for P in parts); s = s + 1e-6; R2, R4 = np.hypot(a, b) / s, np.hypot(c, d) / s; ang = np.degrees(np.arctan2(d, c)) / 4; ang2 = np.degrees(np.arctan2(b, a)) / 2
-        dev = np.sqrt(np.maximum(f(Q) / w ** 2 - (f(I) / w ** 2) ** 2, 0)); many = s / w / (2 * dev + .1); hard = dev > 3                       # changes of tone from side to side
-        for kind, ok, score in (('dots', hard & (R4 > .36) & (R2 < .42) & (many > 5.5), R4 - R2), ('bars', hard & (R2 > .75) & (many > 9), R2)):
-            P = np.argwhere(ok)
-            if len(P) > 70: P = P[np.argsort(-score[ok])[:70]]
-            for i, j in P:
-                x, y = xs[j], ys[i]
-                if any(k == kind and abs(x + w / 2 - X) < S * .6 and abs(y + w / 2 - Y) < S * .6 for X, Y, S, k, _ in found): continue
-                t = np.radians(ang[i, j] if kind == 'dots' else ang2[i, j]); c0, s0 = np.cos(t), np.sin(t); mid = np.array([x + w / 2, y + w / 2]) - .5; k = 128 / w if w > 110 else 1 if w > 50 else 2
-                q = patch(g, mid - w / 2 * np.array([c0 - s0, s0 + c0]), np.array([c0, s0]), np.array([-s0, c0]), w, w, k).astype(np.float32); v = (_dots if kind == 'dots' else _bars)(q, k, probe)
-                if v: found.append((*mid, w, kind, v))
+        A = _windows(S, w, max(2, w // 5))
+        for kind, name in enumerate(('dots', 'bars')):
+            P = A[A[:, 0] == kind]; P = P[np.argsort(-P[:, 4])[:300]]; close = 0
+            for _, x, y, t, _ in P:
+                x, y = int(x), int(y)
+                if any(k == name and abs(x + w / 2 - X) < z * .6 and abs(y + w / 2 - Y) < z * .6 for X, Y, z, k, _ in found): continue
+                eta, cut, a0, b0 = _halves(g[y:y + w:max(1, w // 36), x:x + w:max(1, w // 36)])
+                if eta < (.6 if kind else .66) or b0 - a0 < 7 or close > 70: continue
+                close += 1; c0, s0 = np.cos(t), np.sin(t); mid = np.array([x + w / 2, y + w / 2]) - .5; k = 128 / w if w > 110 else 1 if w > 50 else 2
+                q = patch(g, mid - w / 2 * np.array([c0 - s0, s0 + c0]), np.array([c0, s0]), np.array([-s0, c0]), w, w, k).astype(np.float32); v = (_bars if kind else _dots)(q, k, probe)
+                if v: found.append((*mid, w, name, v))
     return found
+
+
+def _same(z):
+    """does a field of dots repeat itself when it is moved up or sideways? 1 = a tile, a weave, windows"""
+    z = z - z.mean(); z = z / (z.std() + 1e-6); return max(abs(float(np.mean(Z[d:] * Z[:-d]))) for Z in (z, z.T) for d in range(1, len(Z) // 2 + 1))
 
 
 def _dots(q, k, probe=None):
@@ -205,15 +259,15 @@ def _dots(q, k, probe=None):
     if eta < .68 or not .22 < dark < .78 or b - a < 7: return
     dx, dy = np.abs(np.diff(q, axis=1)), np.abs(np.diff(q, axis=0)); turns = float(min(dx.sum(), dy.sum()) / (b - a) / n)
     if turns < 2.8: return                                                  # changes of tone in every row and every column
-    lo = max(1.2 * k, n / 50); cx, mx, px = _comb(dx.sum(0), lo, n / 8); cy, my, py = _comb(dy.sum(1), lo, n / 8)
+    lo = max(1.2 * k, n / 50); cx, mx, px = _comb(dx.sum(0), lo, n / 9.5); cy, my, py = _comb(dy.sum(1), lo, n / 9.5)
     if min(cx, cy) < .2 or abs(np.log(mx / my)) > .15: return
     ix = np.arange(px % mx + .5 + mx / 2, n - .5, mx).astype(int); iy = np.arange(py % my + .5 + my / 2, n - .5, my).astype(int); s = q if mx < 4 else cv2.blur(q, (int(mx / 3) | 1,) * 2); B = s[np.ix_(iy, ix)] > t
-    if min(B.shape) < 8: return
-    z = np.where(B, 1., -1.); flips = float(min((B[1:] != B[:-1]).mean(), (B[:, 1:] != B[:, :-1]).mean())); z -= z.mean(); z /= z.std() + 1e-6
-    same = max(max(abs(float(np.mean(Z[d:] * Z[:-d]))) for d in range(1, len(Z) // 2 + 1)) for Z in (z, z.T)); lines = min(len(np.unique(B, axis=0)) / len(B), len(np.unique(B.T, axis=0)) / B.shape[1])
+    if min(B.shape) < 10: return
+    flips = float(min((B[1:] != B[:-1]).mean(), (B[:, 1:] != B[:, :-1]).mean())); same = _same(np.where(B, 1., -1.)); lines = min(len(np.unique(B, axis=0)) / len(B), len(np.unique(B.T, axis=0)) / B.shape[1])
     fit = float(np.abs(s[np.ix_(iy, ix)] - np.where(B, b, a)).mean() / (b - a)); v = dict(eta=eta, turns=turns, cx=min(cx, cy), cy=max(cx, cy), flips=flips, same=same, lines=lines, fit=fit, n=min(B.shape), dark=dark, tone=b - a)
-    if probe is not None: probe.append(v)
-    if eta < .74 or cx + cy < .8 or min(cx, cy) < .3 or not .2 < flips < .7 or same > .55 or lines < .6 or fit > .2 or turns < 3.2: return      # a pattern that repeats is a tile or a weave, not a code
+    if probe is not None: probe.append((q, B, v))
+    clear = min(.3 + .1 * max(0, (mx + my) / 2 / max(k, 1) - 1.6), .58)       # big dots have sharp edges on a sharp grid, tiny ones less
+    if eta < .74 or min(cx, cy) < clear or cx + cy < max(.76, 2.1 * clear) or not .2 < flips < .7 or same > .55 or lines < .6 or fit > .2 or turns < 3.2: return      # a pattern that repeats is a tile or a weave, not a code
     return 'dot field like a code (%d x %d fields)' % B.shape[::-1]
 
 
@@ -222,7 +276,9 @@ def _bars(q, k, probe=None):
     if eta < .7 or b - a < 7 or q.std(0).mean() > .25 * (b - a): return     # every row is the same row
     up = p > t; runs = np.diff(np.flatnonzero(np.r_[True, up[1:] != up[:-1], True]))[1:-1] / k
     if len(runs) < 13: return
-    c, m, _ = _comb(np.abs(np.diff(p)), max(1.2 * k, n / 110), n / 14); r = runs * k / m; off = float(np.abs(r - np.maximum(1, np.round(r))).mean()); kinds = len(np.unique(np.clip(np.round(r), 1, 5)))
+    big = np.flatnonzero(np.r_[True, runs > 7 * np.percentile(runs, 25), True]); i = int(np.argmax(np.diff(big))); a1, b1 = big[i], big[i + 1] - 1; x = np.flatnonzero(up[1:] != up[:-1]) + 1; runs = runs[a1:b1]       # the longest piece without a wide gap
+    if len(runs) < 13: return
+    p, up = p[x[a1] - 1:x[b1] + 2], up[x[a1] - 1:x[b1] + 2]; n = len(p); c, m, _ = _comb(np.abs(np.diff(p)), max(1.2 * k, n / 110), n / 12); r = runs * k / m; off = float(np.abs(r - np.maximum(1, np.round(r))).mean()); kinds = len(np.unique(np.clip(np.round(r), 1, 5)))
     z = np.where(up, 1., -1.); z -= z.mean(); s = np.correlate(z, z, 'full')[n:]; s = s / (z @ z) / (1 - np.arange(1, n) / n); far = s[int(3 * m):n // 2]; same = float(far.max()) if len(far) else 0.
     if probe is not None: probe.append(dict(bars=len(runs), comb=c, off=off, kinds=kinds, top=float(r.max()), same=same, eta=eta, rows=float(q.std(0).mean() / (b - a)), tone=b - a))
     if c < .4 or kinds < 3 or off > .25 or r.max() > 7 or same > .72: return     # even stripes: a grille, corrugated sheet
@@ -243,7 +299,7 @@ def codes(img):
 
 # ---------------------------------------------------------------- words
 
-BRANDS = '''toyota lexus honda acura nissan infiniti datsun mazda subaru mitsubishi suzuki isuzu daihatsu hino hyundai genesis kia ssangyong bmw mercedes benz maybach amg audi volkswagen porsche opel
+BRANDS = '''toyota lexus honda acura nissan infiniti datsun mazda subaru mitsubishi suzuki isuzu daihatsu hino hyundai genesis kia ssangyong bmw mercedes benz maybach amg ams audi volkswagen porsche opel
 ferrari lamborghini maserati alfaromeo fiat lancia pagani abarth bugatti renault peugeot citroen alpine bentley rollsroyce jaguar landrover rangerover astonmartin mclaren lotus koenigsegg volvo saab skoda polestar
 ford chevrolet corvette camaro mustang dodge chrysler jeep cadillac buick pontiac tesla lucid rivian hummer byd geely chery greatwall haval foton dongfeng wuling changan yamaha kawasaki ducati harley vespa ktm scania kenworth peterbilt
 supra skyline gtr impreza lancer civic corolla hilux fortuner alphard vellfire crown probox chaser silvia fairlady huracan aventador countach urus chiron veyron cayenne carrera panamera nismo mugen trd sti spoon tomei hks greddy rays volkracing enkei advan bbs ozracing vossen
@@ -251,7 +307,7 @@ brembo akebono endless apracing alcon michelin bridgestone pirelli goodyear dunl
 apple iphone samsung galaxy huawei xiaomi oppo vivo realme oneplus nokia sony google android microsoft windows intel nvidia panasonic toshiba hitachi philips lenovo asus acer dell canon nikon
 facebook instagram tiktok youtube telegram discord whatsapp viber twitter snapchat twitch messenger wechat netflix spotify roblox robux minecraft fortnite
 cocacola pepsi sprite fanta redbull heineken carlsberg tiger starbucks mcdonalds kfc burgerking pizzahut lotteria nestle nescafe adidas nike puma gucci louisvuitton chanel supreme visa mastercard paypal amazon grab uber foodpanda wavemoney kbzpay kbz ayabank telenor ooredoo mytel atom mpt marlboro rolex'''.split()
-SITES = r'dis ?cord|you ?tube|tik ?tok|face ?book|insta ?gram|tele ?gram|whats ?app|snap ?chat'
+SITES = r'dis ?cord|you ?tube|tik ?tok|face ?book|insta ?gram|tele ?gram|whats ?app|snap ?chat'; NAMES = 'discord youtube tiktok facebook instagram telegram whatsapp snapchat'.split()
 LINK = [(r'h ?t ?t ?p ?s? ?[:/]|https?\b|https?[a-z]', 'a web address'), (r'(?<![a-z])www(?![a-z]*w)|(?<![a-z])www\W', 'a web address'), (r'[a-z0-9]{2,} ?[.,•·] ?(com|net|org|info|xyz|shop|site|online|club|link|biz|app|me|gg|io|tv|mm|co|ly|be|ai|dev)\b(?!\.?[a-z]{3})', 'a web address'),
         (r't ?\. ?me\b|\bt\.me', 'a Telegram link'), (r'(?<![a-z0-9])@ ?[a-z][a-z0-9_.]{2,}|[a-z0-9_.]{3,}@[a-z]', 'an @name'), (SITES, 'a social site')]
 
@@ -261,6 +317,7 @@ def phone(t):
     for m in re.finditer(r'[+(]?\d[\d \-().]{6,22}\d', t):
         s = m.group(); d = re.sub(r'\D', '', s); parts = [int(x) for x in re.findall(r'\d+', s)]
         if not 8 <= len(d) <= 14 or d in '01234567890123456789' or d in '98765432109876543210' or len(set(d)) < 3: continue
+        if sum(int(b) == int(a) + 1 for a, b in zip(d, d[1:])) >= .6 * len(d): continue        # the keys 0 to 9, one misread
         if len(parts) > 3 and (parts == sorted(parts) or parts == sorted(parts)[::-1]): continue        # 0 20 40 60 80
         if re.fullmatch(r'(0|10|20|30|40|50|60|70|80|90|1[0-9]0|2[0-9]0|3[0-9]0|4[0-9]0)+', d) and any(d.startswith(x) for x in ('0204', '2040', '4060', '0306', '3060', '0102', '1020')): continue
         if re.match(r'\+|0\d|\(|959|95', s) or len(re.findall(r'[ \-]', s)) in (1, 2, 3): return s
@@ -273,10 +330,12 @@ def words(lines):
         low = t.lower().replace('，', ',').replace('。', '.').replace('：', ':').replace('＠', '@'); hit = False
         for rx, what in LINK:
             if s > .45 and re.search(rx, low): out.append(('FAIL', '%s: "%s"' % (what, t))); hit = True; break
-        if not hit and s > .5 and phone(low): out.append(('FAIL', 'a phone number: "%s"' % t)); hit = True
+        if not hit and s > .5 and any(near(w, b) for w in re.findall(r'[a-z]{6,}', low.translate(str.maketrans('061549', 'oolsag'))) for b in NAMES): out.append(('FAIL', 'a social site: "%s"' % t)); hit = True
+        if not hit and s > .7 and phone(low): out.append(('FAIL', 'a phone number: "%s"' % t)); hit = True
         flat = re.sub(r'[^a-z]', '', low); one = re.findall(r'[a-z]+', low)
-        for b in BRANDS:
-            if b in one or b == flat or (len(b) > 4 and b in flat) or (len(b) > 5 and s > .5 and any(abs(len(o) - len(b)) < 2 and near(o, b) for o in one + [flat])): out.append(('LOOK', 'a real name, %s: "%s"' % (b, t))); hit = True; break
+        for b in () if hit else BRANDS:
+            if b in one or b == flat or (len(b) > 5 and b in flat): out.append(('LOOK', 'a real name, %s: "%s"' % (b, t))); hit = True; break
+            if len(b) > 5 and s > .5 and any(near(o, b) for o in one + [flat] if o not in ('', 'phone', 'phones')): out.append(('LOOK', 'close to a real name, %s: "%s"' % (b, t))); hit = True; break
         if not hit and s > .6 and len(re.sub(r'[\W_]', '', t)) > 1 and not (len(t) < 4 and s < .8): plain.append(t)
     if plain: out.append(('LOOK', 'text: ' + ' | '.join(plain[:14]) + (' ... %d lines' % len(plain) if len(plain) > 14 else '')))
     return out
@@ -284,7 +343,7 @@ def words(lines):
 
 def near(a, b):
     """one letter different, missing or too much"""
-    if a[0] != b[0] and a[-1] != b[-1]: return False
+    if abs(len(a) - len(b)) > 1 or a[0] != b[0] and a[-1] != b[-1]: return False
     i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b))); return a[i + (len(a) >= len(b)):] == b[i + (len(b) >= len(a)):]
 
 
@@ -296,7 +355,7 @@ def reader():
     if _reader is None:
         import onnxruntime as rt; make = rt.InferenceSession
 
-        def small(*a, **k): o = rt.SessionOptions(); o.intra_op_num_threads = 2; o.inter_op_num_threads = 1; o.log_severity_level = 3; k['sess_options'] = o; return make(*[x for x in a if not isinstance(x, rt.SessionOptions)], **k)
+        def small(*a, **k): o = rt.SessionOptions(); o.intra_op_num_threads = 2; o.inter_op_num_threads = 1; o.log_severity_level = 3; o.enable_cpu_mem_arena = o.enable_mem_pattern = False; k['sess_options'] = o; return make(*[x for x in a if not isinstance(x, rt.SessionOptions)], **k)
         rt.InferenceSession = small
         from rapidocr_onnxruntime import RapidOCR
         for mod in list(sys.modules.values()):
@@ -306,7 +365,7 @@ def reader():
 
 
 def read(img):
-    """every line of writing in the picture: [(text, how sure, box)]"""
+    """everything in the picture that looks like writing: [(text, how sure, box)]; under .3 it is a guess"""
     img = img if img.ndim == 3 else img[..., None]
     if img.dtype != np.uint8: img = (img / 257).astype(np.uint8)
     a = img[..., -1:] if img.shape[2] in (2, 4) else None; c = img[..., :3] if img.shape[2] > 2 else np.repeat(img[..., :1], 3, 2); looks = [c]
@@ -321,7 +380,7 @@ def read(img):
         if max(h, w) < 480: k = 480 / max(h, w)
         elif max(h, w) > 2048: k = 2048 / max(h, w)
         if k != 1: p = cv2.resize(p, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA)
-        p = cv2.copyMakeBorder(p, 24, 24, 24, 24, cv2.BORDER_REPLICATE); r, _ = reader()(p, text_score=.3, box_thresh=.5, unclip_ratio=1.6)
+        p = cv2.copyMakeBorder(p, 24, 24, 24, 24, cv2.BORDER_REPLICATE); r, _ = reader()(p, text_score=0, box_thresh=.5, unclip_ratio=1.6)
         for b, t, s in r or []:
             if not any(t == o[0] for o in out): out.append((t, float(s), ((np.array(b) - 24) / k).tolist()))
     return out
@@ -337,11 +396,16 @@ def check(data):
     if max(img.shape[:2]) > 4096: k = 4096 / max(img.shape[:2]); img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     say, spots, verdict = [], [], 'PASS'
     for what, x, y, w, layer in codes(img): say.append(('LOOK' if 'without dots' in what else 'FAIL', '%s at pixel %d, %d, %d wide%s' % (what, x - w / 2, y - w / 2, w, '' if layer == 'picture' else ' (%s)' % layer))); spots.append((float(x), float(y), float(w)))
-    lines = read(img) if img[..., :3].std() > .5 or img.ndim == 3 and img.shape[2] == 4 and img[..., 3].std() > .5 else []; say += words([l[:2] for l in lines])
+    lines = read(img) if img[..., :3].std() > .5 or img.ndim == 3 and img.shape[2] == 4 and img[..., 3].std() > .5 else []
+    sure = [l[:2] for l in lines if l[1] > .6]
+    if len(sure) * 2 < len(lines):        # mostly unreadable: car pictures are often stored upside down or mirrored, so read it turned over too (no phone numbers there: rows of keys look like one)
+        over = [l[:2] for l in read(cv2.flip(img, 0)) if l[1] > .45]
+        say += [(v, 'upside down, ' + w) for v, w in words(over) if not w.startswith('a phone') and (sum(o[1] > .6 for o in over) > len(sure) or not w.startswith('text'))]
+    lines = [l for l in lines if l[1] >= .3]; say += words([l[:2] for l in lines])
     for t, s, b in lines:
         if s > .6: b = np.array(b); spots.append((*b.mean(0).tolist(), float(np.ptp(b, 0).max())))
     for v, _ in say: verdict = 'FAIL' if 'FAIL' in (v, verdict) else 'LOOK'
-    return verdict, ['%s %s' % s if verdict == 'FAIL' else s[1] for s in say], spots
+    return verdict, ['(look) ' + s[1] if verdict == 'FAIL' and s[0] == 'LOOK' else s[1] for s in say], spots
 
 
 def quiet():
@@ -349,6 +413,8 @@ def quiet():
     warnings.filterwarnings('ignore'); cv2.setNumThreads(1)
     if os.name == 'nt': ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     else: os.nice(10)
+    boss = multiprocessing.parent_process()
+    if boss: threading.Thread(target=lambda: (boss.join(), os._exit(1)), daemon=True).start()      # the check was stopped: its helpers stop too
 
 
 def job(name, data):
@@ -366,26 +432,40 @@ def gather(paths):
     return out
 
 
-def run(paths, workers=5, show=print):
+def run(paths, workers=2, show=print):
     """[(name, verdict, what, spots, bytes)]; the same picture twice is looked at once, an approved one not again"""
     ok = json.load(open(OK, encoding='utf-8')) if os.path.exists(OK) else {}; todo, out = {}, []
     for f in gather(paths):
         try: P = pictures(f)
         except Exception as e: out.append((f, 'CANNOT', ['cannot read this file: %s' % e], [], b'')); continue
         for name, b in P: todo.setdefault(hashlib.sha256(b).hexdigest(), []).append((name, b))
-    new = {}
+    new = {}; me = hashlib.sha256(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:12]; seen = memory(me)      # the same picture again, the same check: the same answer
     for k, L in todo.items():
         if k in ok: out += [(n, 'PASS', ['looked at on %s: %s' % (ok[k]['date'], ok[k]['reason'])], [], b) for n, b in L]
+        elif k in seen:
+            out += [(n, *seen[k], b) for n, b in L]
+            for n, _ in L: seen[k][0] == 'PASS' or show(seen[k][0], n, '-', '; '.join(seen[k][1]), flush=True)
         else: new[k] = L
     if new:
         with ProcessPoolExecutor(min(workers, len(new)), initializer=quiet) as ex:
-            jobs = {ex.submit(job, L[0][0], L[0][1]): L for L in new.values()}
+            jobs = {ex.submit(job, L[0][0], L[0][1]): L for L in new.values()}; keys = {id(L): k for k, L in new.items()}
             for j in as_completed(jobs):
                 _, v, what, spots = j.result()
+                if v != 'CANNOT': seen[keys[id(jobs[j])]] = [v, what, spots]
                 for n, b in jobs[j]:
                     out.append((n, v, what, spots, b))
                     if v != 'PASS': show(v, n, '-', '; '.join(what), flush=True)
+        memory(me, seen)
     return out
+
+
+def memory(me, add=None):
+    """answers of earlier runs of exactly this version of the check (build/, only on this PC)"""
+    try: old = json.load(open(SEEN, encoding='utf-8'))
+    except (OSError, ValueError): old = {}
+    old = old.get('answers', {}) if old.get('check') == me else {}
+    if add is not None: old.update(add); t = '%s.%d' % (SEEN, os.getpid()); os.makedirs(os.path.dirname(SEEN), exist_ok=True); json.dump({'check': me, 'answers': old}, open(t, 'w', encoding='utf-8')); os.replace(t, SEEN)
+    return old
 
 
 def sheet(rows, path, size=300, cols=6):
@@ -403,7 +483,7 @@ def sheet(rows, path, size=300, cols=6):
 
 
 def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('paths', nargs='+'); a.add_argument('--sheet'); a.add_argument('--ok', metavar='REASON'); a.add_argument('--false-alarm', action='store_true'); a.add_argument('--workers', type=int, default=5); a = a.parse_args()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('paths', nargs='+'); a.add_argument('--sheet'); a.add_argument('--ok', metavar='REASON'); a.add_argument('--false-alarm', action='store_true'); a.add_argument('--workers', type=int, default=2); a = a.parse_args()
     sys.stdout.reconfigure(errors='replace'); rows = run(a.paths, a.workers); n = {v: sum(r[1] == v for r in rows) for v in ('PASS', 'LOOK', 'FAIL', 'CANNOT')}
     if a.ok is not None:
         if len(a.ok.strip()) < 8: raise SystemExit('--ok needs a real reason: what is in the picture, and why it is fine')

@@ -1,0 +1,184 @@
+{
+ "id": "audy_r8",
+ "looks": [
+  {
+   "part": "SteeringWheel_t17.001",
+   "look": "metal",
+   "colour": [
+    128,
+    130,
+    134
+   ],
+   "why": "frames of the wheel's spokes are satin aluminium (photo 104 to 130 grey), were flat white"
+  },
+  {
+   "part": [
+    "Body_Trim_p1",
+    "Body_Trim_p3",
+    "Body_Trim_p4"
+   ],
+   "all": true,
+   "rough": 0.14,
+   "why": "slats beside the grille and the panel round the rear plate are gloss black (photo 7,8,10 with sharp lights in it), were matt"
+  },
+  {
+   "part": [
+    "Body_Cabin_p1",
+    "Body_Cabin_p2"
+   ],
+   "all": true,
+   "rough": "soft",
+   "why": "dash and doors are smooth black leather (photo 71 to 117 with a soft shine), were chalky grey-brown"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    2.42,
+    -0.11,
+    -0.34
+   ],
+   "look": "paint",
+   "why": "black specks and dashed seams on the door: the black back of the skin pokes through; real door backs are body colour"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    -2.4,
+    -0.11,
+    -0.34
+   ],
+   "look": "paint",
+   "why": "the same, left door"
+  },
+  {
+   "part": "Body_JambCover2",
+   "look": "paint",
+   "why": "saw-tooth specks along roof edge and rear wing seam: the same backs behind the body skin"
+  }
+ ],
+ "cuts": [
+  {
+   "part": "Body_Trim2",
+   "mode": "drop",
+   "boxes": [
+    [
+     -1.47,
+     0.0,
+     -1.21,
+     -0.62,
+     0.61,
+     -0.87,
+     1522
+    ]
+   ],
+   "why": "a second, fixed copy of the steering wheel's metal frame with the real maker's rings lies inside the wheel that turns"
+  },
+  {
+   "part": "SteeringWheel_t17.001",
+   "mode": "drop",
+   "boxes": [
+    [
+     -1.15,
+     0.35,
+     -1.01,
+     -0.93,
+     0.44,
+     -0.96,
+     576
+    ]
+   ],
+   "why": "the real maker's rings on the hub"
+  },
+  {
+   "part": "Body_Trim2",
+   "mode": "drop",
+   "boxes": [
+    [
+     -0.5,
+     0.6,
+     2.68,
+     -0.34,
+     0.65,
+     2.98,
+     400
+    ],
+    [
+     0.25,
+     0.6,
+     2.68,
+     0.41,
+     0.65,
+     2.98,
+     400
+    ],
+    [
+     -0.26,
+     0.68,
+     3.87,
+     0.12,
+     0.72,
+     3.97,
+     401
+    ]
+   ],
+   "why": "the real maker's rings and model letters under the rear glass"
+  },
+  {
+   "part": "Body_Trim2",
+   "mode": "split",
+   "boxes": [
+    [
+     -0.81,
+     -1.13,
+     -6.57,
+     0.87,
+     -0.18,
+     -6.33,
+     384
+    ]
+   ],
+   "look": "gloss_black",
+   "why": "upright bars of the grille are gloss black (photo 5,6,8), a pure white grid before; the frame and the thin cross bars stay chrome like the real one"
+  },
+  {
+   "part": "Body_JambCover2",
+   "mode": "split",
+   "single": true,
+   "boxes": [
+    [
+     -2.44,
+     -1.5,
+     -5.6,
+     -1.2,
+     0.35,
+     -2.7,
+     2989
+    ]
+   ],
+   "look": "satin_black",
+   "why": "the backs inside the left front wheel arch stay black"
+  }
+ ],
+ "pictures": [
+  {
+   "part": "Body_Trim_p3",
+   "png": "audy_r8_pipes.png",
+   "kind": "colour",
+   "why": "pipes inside the oval exhaust are black (photo 3,3,5), were pale lumps; the chrome oval stays"
+  },
+  {
+   "part": "Body_Trim_p4",
+   "png": "audy_r8_pipes.png",
+   "kind": "colour",
+   "why": "the same, left side"
+  }
+ ],
+ "left": [
+  "white rear lamps: tail lamps, not mine; white blob in the headlamp is the game's own lamp light (client code)",
+  "torn lower edge of the left mirror and the white shreds under it: the thinned body skin, needs a new import",
+  "grey shelf under the rear glass instead of the engine: needs the engine shape",
+  "white gear knob with a red ring: not found among the car's own parts, look in the game",
+  "wheels and red brake calipers: not mine",
+  "the offline preview shows black holes along the rear seam: Studio has a newer mesh there (Body_Paint_p4) and only thin specks, look at that seam in the game after the run",
+    "the drive system's name plate is still in the old picture of Body_Trim_p1, _p2 and Body_JambCover4; no face of the car shows it" ]
+}

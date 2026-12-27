@@ -4,7 +4,7 @@ in every V's foot and the bolts sunk between the feet. The outline is traced fro
 rear wheel nearly straight on: https://commons.wikimedia.org/wiki/File:Mercedes_Benz_AMG_SLS_Black_(8229781090).jpg
 The black finish and the sides: https://commons.wikimedia.org/wiki/File:2014_Mercedes-Benz_SLS_AMG_Black_Series.jpg"""
 
-from wheelkit import disc, ring, sink
+from wheelkit import disc, lift, ring, sink
 
 INFO = dict(
     name="BentzVee10",
@@ -18,13 +18,14 @@ INFO = dict(
     tyre_front=(0.275, 0.675, 0.77),
     tyre_rear=(0.325, 0.703, 0.77),
     deep=0.0,  # traced from the rear wheel
-    paint=((19, 19, 21), 0.3, 0.36),
-    bright=((178, 179, 182), 0.85, 0.30),
+    paint=((27, 27, 30), 0.3, 0.38),
+    bright=((210, 211, 214), 0.88, 0.30),
     cap_rgb=(18, 18, 20),
-    bolt_rgb=(38, 38, 40),
+    bolt_rgb=(12, 12, 13),
     barrel_rgb=(30, 30, 33),
     caliper_rgb=(200, 118, 36),
     valve=-55,
+    tol=0.0013,
     photo="BentzVee10",
 )
 
@@ -44,12 +45,16 @@ def build(w):
     vee = wide.join(w.area(both([(0.10, 0.045), (0.172, 0.052), (0.27, 0.110), (0.30, 0.04)]), round=0.02), 0.02)
     t2 = w.turn + 36
     web = w.area(both([(0.10, 0.07), (0.25, 0.135), (0.40, 0.130)]), round=0.0, turn=t2).cut(w.hole(0.458, 0, 0.112, turn=t2), 0.015)
-    seats = w.hole(0.215, 0, 0.052, turn=t2)
+    seats = w.hole(0.209, 0, 0.056, turn=t2)
     small = w.hole(0.225, 0, 0.018)
-    w.layer(vee & disc(0.978), top=crest, flank=0.035, edge=0.006, wall=lambda r: 0.18 - 0.09 * r, draft=0.12, relief=[sink(small, 0.05, 0.005)])
+    # the bolts: a round steel head with a dark hollow (the ring here, the dark hexagon inside it is the bolt piece)
+    heads = w.hole(0.209, 0, 0.047, turn=t2) - w.hole(0.209, 0, 0.030, turn=t2)
+    crown = ring(0.125, 0.1335)  # (the bright line round the cap: the edge of one solid collar)
+    w.layer(disc(0.1335), level=-0.018, edge=0.005, wall=0.07, draft=0.05)
+    w.layer(vee & disc(0.968), top=crest, flank=0.035, edge=0.006, wall=lambda r: 0.18 - 0.09 * r, draft=0.12, relief=[sink(small, 0.05, 0.005)])
     w.layer(ring(0.962, 1.0), edge=0.006, wall=0.08, draft=0.1)
     # the hub between the Vs' feet, lower, with the bolts
-    w.layer(disc(0.215) | web, level=0.020, edge=0.014, wall=0.13, draft=0.12, relief=[sink(seats, 0.05, 0.010)])
-    w.machined(ring(0.975, 0.995))
-    w.bolts(r=0.215, n=5, turn=t2, level=0.058, size=0.040)
-    w.cap(r=0.126, height=0.020, dome=0.010)
+    w.layer(disc(0.215) | web, level=0.020, edge=0.007, wall=0.13, draft=0.12, relief=[sink(seats, 0.05, 0.008), lift(heads, 0.050, 0.007)])
+    w.machined(ring(0.975, 0.995) | crown)
+    w.bolts(r=0.209, n=5, turn=t2, level=0.064, size=0.0245)
+    w.cap(r=0.1215, height=0.020, dome=0.010)

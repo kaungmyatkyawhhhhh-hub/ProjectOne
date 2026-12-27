@@ -1,0 +1,55 @@
+#!/bin/sh
+# One queue for heavy jobs (Blender, big Python): at most 4 run at the same time on this PC (32 GB, Studio open next to it).
+#   sh tools/swarm/slot.sh <command and its arguments>      waits for its turn, runs, gives the place back. First come, first served
+#   sh tools/swarm/slot.sh show                             who holds a place, who waits
+# A holder or waiter that is gone is passed over. SLOTS=2 sh tools/swarm/slot.sh ... for fewer places.
+home="${SLOT_HOME:-$(cd "$(dirname "$0")/../.." && pwd)/build/swarm/slots}"
+line="$home.wait"
+mkdir -p "$home" "$line"
+n="${SLOTS:-4}"
+if [ "$1" = show ]; then
+	for d in "$home"/*/; do [ -f "$d/who" ] && echo "$(basename "$d"): $(cat "$d/who")"; done
+	for t in "$line"/*; do [ -f "$t" ] && kill -0 "${t##*-}" 2>/dev/null && echo "waits: $(cat "$t")"; done
+	exit 0
+fi
+mine=""
+ticket="$line/$(date +%s%N)-$$"
+echo "$$ $(date +%H:%M) $*" | cut -c1-200 > "$ticket"
+trap 'rm -f "$ticket"; [ -n "$mine" ] && rm -f "$mine/who" && rmdir "$mine"' EXIT
+trap 'exit 130' INT TERM HUP
+first() { # nobody alive came before me
+	for t in "$line"/*; do
+		[ "$t" = "$ticket" ] && return 0
+		[ -f "$t" ] || continue
+		kill -0 "${t##*-}" 2>/dev/null && return 1
+		rm -f "$t"
+	done
+	return 0
+}
+waited=0
+while [ -z "$mine" ]; do
+	if first; then
+		i=1
+		while [ "$i" -le "$n" ]; do
+			d="$home/$i"
+			if mkdir "$d" 2>/dev/null; then
+				echo "$$ $(date +%H:%M) $*" | cut -c1-200 > "$d/who"
+				mine="$d"
+				break
+			fi
+			pid="$(cut -d' ' -f1 "$d/who" 2>/dev/null)"
+			if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+				rm -f "$d/who"; rmdir "$d" 2>/dev/null
+				continue
+			fi
+			i=$((i + 1))
+		done
+	fi
+	[ -n "$mine" ] && break
+	[ "$waited" = 0 ] && echo "waiting for my turn (3D queue)"
+	waited=$((waited + 3))
+	sleep 3
+done
+rm -f "$ticket"
+[ "$waited" -gt 0 ] && echo "waited about $waited s"
+"$@"

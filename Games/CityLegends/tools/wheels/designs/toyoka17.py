@@ -92,7 +92,7 @@ def build(w):
     # lines without depth, only so that the mesh has an edge there: two at the foot of the spoke's end, two along the round edge
     lines = [foot(-0.018), foot(0.020)] + [Shape(lambda y, z, k=k: body(y, z) + k) for k in (0.020, 0.048)]
     w.layer(whole(face), edge=0.007, wall=0.06, draft=0.12, relief=[press(fall)] + [sink(s, 0.0, 9.0) for s in lines])
-    w.layer(ring(0.907, 1.0), bowl=[(0.90, 0.034), (0.962, 0.016), (0.977, 0.0), (1.0, 0.0)], edge=0.014, wall=0.10, draft=0.4, relief=[sink(ring(0.962, 0.977), 0.0, 9.0)])
+    w.layer(ring(0.907, 1.0), bowl=[(0.90, 0.034), (0.952, 0.019), (0.971, 0.006), (0.981, 0.0), (1.0, 0.0)], edge=0.014, wall=0.10, draft=0.4, relief=[sink(ring(r, 2.0), 0.0, 9.0) for r in (0.952, 0.971, 0.981)])
     w.layer(disc(0.40), bowl=[(0.0, 0.085), (0.42, 0.085)], edge=0.004, wall=0.05, draft=0.1)
     w.bolts(r=0.245, n=5, turn=w.turn + 36, style="none")
     w.cap(r=0.374, height=0.0, dome=0.004, ring=False)

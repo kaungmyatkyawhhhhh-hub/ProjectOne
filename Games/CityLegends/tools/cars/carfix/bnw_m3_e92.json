@@ -1,0 +1,20 @@
+{ "id": "bnw_m3_e92",
+  "paint": [240, 92, 10], "paint_why": "this version (big wing, front lip, half cage) was only sold in fire orange: photo 255,109,11 in sun, 215,93,51 in shade; ours was white",
+  "looks": [
+    { "part": "Body_Cabin", "all": true, "tint": [128, 128, 134], "rough": "soft", "why": "dash, doors and seats are black (press photo 39,44,52 on the seat, 83,83,85 on the console in full light); in the game the dash was the palest of all, 128,123,123" },
+    { "part": "Body_CabinTrim", "at": [-2.21, 0.62, -2.49], "look": "hard", "colour": [30, 31, 33], "why": "a white patch in the left door's front corner; the right door has it black, like the real one" },
+    { "part": "Body_CabinCarbon", "all": true, "look": "carbon", "why": "strip across dash and doors is glossy carbon with a clear weave, was flat dark grey" },
+    { "part": "Body_JambCover", "at": [-2.43, -0.07, -0.46], "look": "paint", "why": "black back of the door skin: it is body colour" },
+    { "part": "Body_JambCover", "at": [2.43, -0.07, -0.46], "look": "paint", "why": "the same, right door" } ],
+  "cuts": [
+    { "part": "Body_Cage", "mode": "drop", "about": true, "boxes": [[-1.65, 0.05, -1.1, -0.51, 0.78, -0.79, 224]], "why": "a second, fixed copy of the wheel's hub and lower rim sits in the cage part, inside the wheel that turns: flickers and stays behind when you steer" } ],
+  "pictures": [
+    { "part": ["SteeringWheel_t20", "SteeringWheel_t20.001", "SteeringWheel_t20.002"], "png": "bnw_m3_e92_wheel.png", "kind": "colour", "why": "wheel rim is dark grey suede with a nap (photo), was smooth blue-black plastic" },
+    { "part": "Body_Lamp", "png": "bnw_m3_e92_lamp.png", "kind": "colour", "why": "headlamp rings and tubes: smoked silver behind the glass, were pale grey; the rear lamps' cells are untouched" },
+    { "part": "Body_Lamp2", "png": "bnw_m3_e92_lamp2.png", "kind": "colour", "why": "headlamp: dark glass lens instead of a white disc, clear corner instead of a glowing amber bulb" } ],
+  "left": [
+    "rear lamps are empty pale grey: tail lamps, not mine",
+    "two white discs with thick rings in the headlamps by day are the game's own lamp light, not a part: client code",
+    "blue belts and orange extinguisher of the real car are missing: need new shapes",
+    "the blank plate over three knobs in the console is right: the press photo shows the same (the study note is wrong there)",
+    "bonnet badge place is empty: our own badge would be a new shape" ] }

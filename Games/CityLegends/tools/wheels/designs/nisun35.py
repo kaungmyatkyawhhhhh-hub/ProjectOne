@@ -27,7 +27,7 @@ INFO = dict(
     caliper_rgb=(215, 125, 20),
     photo="Nisun35",
     valve=101,
-    tol=0.0012,
+    tol=0.0014,
 )
 BOLTS = 21.3  # the five bolts do not follow the six spokes
 
@@ -44,8 +44,8 @@ def whole(shape, slack=0.001):
 
 
 def acorn(c, high):
-    """a closed six-sided wheel nut with a round top; c = its corners' radius"""
-    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.026, c, c * 0.866), (high - 0.018, c * 0.88, c * 0.85), (high - 0.007, c * 0.66, c * 0.66), (high, c * 0.3, c * 0.3), (high, 0.001, 0.001)]
+    """a closed six-sided wheel nut, its corners cut round, the top a little domed; c = its corners' radius"""
+    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.013, c, c * 0.866), (high - 0.006, c * 0.87, c * 0.83), (high - 0.001, c * 0.68, c * 0.68), (high + 0.003, c * 0.3, c * 0.3), (high + 0.004, 0.001, 0.001)]
 
 
 def own_bolts(w, r, turn, seat, prof, n=5):
@@ -86,7 +86,7 @@ def build(w):
 
     # the bright rim edge with one fine groove, and the dark wall behind it
     lip = ring(0.930, 1.0)
-    w.layer(whole(lip), bowl=[(0.92, 0.034), (0.930, 0.031), (0.965, 0.010), (0.985, 0.0), (1.0, 0.0)], edge=0.013, wall=0.23, draft=0.06)
+    w.layer(whole(lip), bowl=[(0.92, 0.0355), (0.986, 0.0), (1.0, 0.0)], edge=0.013, wall=0.23, draft=0.06)
     w.machined(ring(0.932, 0.999))
     # the spokes, open in the middle
     w.layer(whole((star & disc(0.922)) - disc(0.310)), edge=0.008, wall=lambda r: np.where(r < 0.335, 0.165, 0.125), draft=0.15, relief=[sink(slots, 0.011, 0.006)])
@@ -96,9 +96,8 @@ def build(w):
     flute = w.area([(0.148, 0.012), (0.30, 0.033), (0.36, 0.036), (0.36, -0.036), (0.30, -0.033), (0.148, -0.012)], round=0.011, **k)
     # (their outer end bends down to the wall of the sunk hub)
     bend = [(0.08, 0.172), (0.252, 0.172), (0.30, 0.206), (0.32, 0.220)]
-    w.layer(ribs & disc(0.300), bowl=bend, edge=0.006, wall=0.04, draft=0.2, relief=[sink(flute, 0.014, 0.006), sink(ring(0.252, 2.0), 0.0, 9.0)])
-    w.layer(disc(0.300) - w.hole(0.2105, 0, 0.060, n=5, turn=BOLTS), bowl=[(0.08, 0.206), (0.32, 0.206)], edge=0.006, wall=0.06, draft=0.1)
-    w.layer(disc(0.290), bowl=[(0.08, 0.268), (0.32, 0.268)], edge=0.004, wall=0.02, draft=0.0)  # (the bottom of the wells)
+    w.layer(ribs & ring(0.117, 0.300), bowl=bend, edge=0.006, wall=0.04, draft=0.2, relief=[sink(flute, 0.014, 0.006), sink(ring(0.252, 2.0), 0.0, 9.0)])
+    w.layer(ring(0.117, 0.300), bowl=[(0.08, 0.206), (0.32, 0.206)], edge=0.006, wall=0.03, draft=0.1, relief=[sink(w.hole(0.2105, 0, 0.061, n=5, turn=BOLTS), 0.062, 0.006)])
     # the ring in the barrel on which the spokes stand
     w.layer(ring(0.845, 0.94), bowl=[(0.84, 0.250), (0.94, 0.244)], edge=0.007, wall=0.06, draft=0.1)
     w.bolts(r=0.2105, n=5, turn=BOLTS, level=0.090, size=0.0447)

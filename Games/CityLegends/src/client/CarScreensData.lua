@@ -62,7 +62,7 @@ Data.LOOKS = {
 	gt3Clock = { dial = "gt3", fg = c(238, 238, 236), painted = true },
 	cz4a = { font = "Ubuntu", bg = c(15, 17, 26), fg = c(238, 238, 242), dim = c(156, 162, 184), acc = c(244, 152, 50), item = c(230, 226, 220), sel = c(124, 74, 20), home = "amberTabs", park = "plan", top = "topS", strip = "right", round = 4 },
 	chaser = { font = "Arimo", bg = c(26, 30, 34), fg = c(236, 238, 230), dim = c(170, 178, 176), acc = c(236, 176, 60), item = c(224, 228, 220), sel = c(34, 62, 150), home = "tube", park = "plan", top = "topS", round = 0, map = c(206, 226, 216), lcdish = true },
-	chaserLcd = { font = "Arimo", bg = c(20, 30, 28), fg = c(112, 226, 192), dim = c(60, 110, 96), acc = c(112, 226, 192), lcd = true },
+	chaserLcd = { acc = c(44, 27, 22), bg = c(186, 132, 106), dim = c(122, 86, 68), fg = c(44, 27, 22), font = "Arimo", lcd = true },
 	veyronClock = { dial = "veyron", fg = c(236, 238, 244), painted = true },
 	veyronSClock = { dial = "veyronS", fg = c(28, 29, 32), cap = c(60, 62, 66), painted = true },
 	veyronRound = { font = "Arimo", bg = c(14, 14, 16), fg = c(236, 232, 228), dim = c(170, 170, 174), acc = c(238, 64, 46) },
@@ -81,6 +81,7 @@ Data.LOOKS = {
 	ct9aClock = { bg = c(20, 14, 10), fg = c(248, 140, 52), dim = c(110, 64, 30), acc = c(248, 140, 52), lcd = true },
 	ct9aLine = { font = "RobotoMono", bg = c(18, 14, 12), fg = c(248, 140, 52), dim = c(110, 64, 30), acc = c(248, 140, 52), lcd = true },
 	supraLine = { font = "RobotoMono", bg = c(10, 17, 13), fg = c(126, 236, 130), dim = c(52, 104, 56), acc = c(126, 236, 130), lcd = true },
+	chaserClock = { acc = c(255, 104, 36), bg = c(9, 8, 8), dim = c(112, 48, 20), fg = c(255, 104, 36), lcd = true },
 } :: { [string]: any }
 
 Data.CARS = {
@@ -744,14 +745,14 @@ Data.CARS = {
 	toyoka_chaser = {
 		has = "both",
 		panels = {
-			{ kind = "screen", look = "chaser", at = v(0.3862, -0.0686, -0.1809), face = v(-0.0019, 0.128, 0.9918), w = 0.1498, h = 0.0847 },
-			{ kind = "climate", look = "chaserLcd", at = v(0.3869, -0.1495, -0.171), face = v(-0.004, 0.3132, 0.9497), w = 0.0664, h = 0.018 },
-			{ kind = "seg", look = "chaserLcd", at = v(0.2617, 0.05, -0.2163), face = v(0.0016, 0.1694, 0.9855), w = 0.0366, h = 0.0167 },
+			{ kind = "screen", look = "chaser", at = v(-0.383, -0.0545, -0.1772), face = v(0, 0.2689, 0.9632), w = 0.126, h = 0.074, push = 0.0018 },
+			{ kind = "climate", look = "chaserLcd", at = v(-0.388, -0.1337, -0.1551), face = v(0, 0.2689, 0.9632), w = 0.064, h = 0.016, push = 0.0018 },
+			{ kind = "seg", look = "chaserClock", at = v(-0.287, 0.0662, -0.1936), face = v(0, 0.1564, 0.9877), w = 0.04, h = 0.0125, push = 0.0018 },
 		},
 		mirrors = {
-			I = { at = v(0.3828, 0.395, 0.2005), face = v(0.0001, -0.0725, 0.9974), w = 0.1786, h = 0.0412, push = 0, o = "089206940496029801990199009900990099009902980495" },
-			L = { at = v(-0.4845, 0.1869, -0.0446), face = v(0.3864, 0, 0.9223), w = 0.1758, h = 0.0991, push = 0, o = "158408890393019600970098009900990096009009854581" },
-			R = { at = v(1.2359, 0.1856, -0.0441), face = v(-0.386, -0.0041, 0.9225), w = 0.1717, h = 0.1012, push = 0.0001, o = "138709920595029701980099009900990199079812901653" },
+			I = { at = v(-0.379, 0.39, 0.2242), face = v(0.2692, -0.0577, 0.9614), w = 0.224, h = 0.051, push = 0, o = "079204950297019800990099009900990198029704950792" },
+			L = { at = v(-1.2402, 0.1872, -0.0351), face = v(0.3864, 0, 0.9223), w = 0.1758, h = 0.0991, push = 0, o = "158408890393019600970098009900990096009009854581" },
+			R = { at = v(0.4802, 0.1859, -0.0346), face = v(-0.386, -0.0041, 0.9225), w = 0.1717, h = 0.1012, push = 0.0001, o = "138709920595029701980099009900990199079812901653" },
 		},
 	},
 	toyoka_supra_mk4 = {

@@ -1,0 +1,23 @@
+{ "id": "dearb_focus_rs",
+  "paint": [0, 114, 206], "paint_why": "the real blue has no red in it (photo: 1,112,196 in soft light), ours was greyer (60,120,200)",
+  "looks": [
+    { "part": ["Body_Trim6", "Body_Trim7"], "hide": true, "why": "our own two black end plates stand crosswise: one cuts through the left wing end, one pokes out past the right one; the real wing ends are plain blue" },
+    { "part": ["Body_Trim8", "Body_Trim9", "Body_Trim10", "Body_Trim11"], "hide": true, "why": "our own four fins lie crosswise as loose black tiles under the diffuser; the real one has nothing there" },
+    { "part": "Body_Trim3", "hide": true, "why": "leftover white project letters at the tailgate's right edge" },
+    { "part": "Body_Trim5", "hide": true, "why": "loose light grey block in front of the front discs, no real car has one" },
+    { "part": ["Body_Leather_p1", "Body_Leather_p2"], "look": "hard", "colour": [22, 22, 24], "why": "dash and door tops: black grained plastic (photo 59,59,61), were smooth and pale green-grey" } ],
+  "cuts": [
+    { "part": "Body_Trim4", "mode": "split", "boxes": [[-0.29, 0.12, -1.34, -0.22, 0.15, -1.31, 72], [0.11, 0.12, -1.34, 0.18, 0.15, -1.31, 72]], "look": "gloss_black", "why": "two keys under the screen were turquoise and blue, the real ones are black" },
+    { "part": "Body_Exhaust_p2", "mode": "split", "boxes": [[-1.361, -1.82, 5.861, -1.051, -1.43, 6.411, 512], [1.051, -1.82, 5.861, 1.361, -1.43, 6.411, 512]], "about": true, "look": "alu", "colour": [76, 74, 74], "why": "exhaust tips are dark steel (photo 61 to 78), were bright silver" } ],
+  "pictures": [
+    { "part": ["Body_Cabin4", "Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_Leather6"], "png": "dearb_focus_rs_cabin.png", "kind": "colour", "why": "rings round vents, keys and knob and the door handles: satin silver (photo 150,150,153; handle 102 to 124), were white" },
+    { "part": "SteeringWheel_t22", "at": [-1.08, 0.02, -1.42], "png": "dearb_focus_rs_cabin.png", "kind": "colour", "why": "the white frames beside the wheel are satin silver too" },
+    { "part": "SteeringWheel_t22", "at": [-1.1, 0.12, -1.15], "png": "dearb_focus_rs_cabin.png", "kind": "colour", "why": "the white frame of the hub's oval is satin silver" },
+    { "part": "Body_Lamp", "png": "dearb_focus_rs_lamp.png", "kind": "colour", "why": "headlamp: smoked grey corner instead of the big yellow patch, reflectors a quarter darker (they glared white); the rear lamps' cells of the picture are untouched" },
+    {"part": ["Body_Grille", "Body_Engine2", "Body_Trim", "Body_Engine_p1", "Body_Engine_p2"], "png": "dearb_focus_rs_engine.png", "kind": "colour", "why": "a square data code with a real maker's script was on the sticker behind the grille: now a plain label; nothing else changed, the see-through channel of the grille is kept"} ],
+  "left": [
+    "\"C346\" on the steering wheel is no part: client/CarSkin.lua draws it (HUB_PLATES, dearb_focus_rs). Take that one line out: the oval under it is blank",
+    "dotted line down the front doors and the light slivers on the sill: the body skin was cut into pieces there and thinned at import; needs a new import of Body_Paint_p1 to p3",
+    "exhaust tips are flat ovals, the real ones round and 10 cm wide: needs new shapes",
+    "red strips in the rear bumper have black stripes (in the lamp picture): left to the tail lamps",
+    "centre screen is black: dials and screens" ] }

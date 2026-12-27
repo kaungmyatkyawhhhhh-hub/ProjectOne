@@ -1,0 +1,15 @@
+{ "id": "lambrini_lp640",
+  "paint": [82, 90, 100], "paint_why": "dark blue-grey of the car photographed in the studio and in the street (64, 68, 77 on the flank, 75, 83, 92 in brighter light), was a neutral primer grey",
+  "looks": [
+    {"part": "Body_Trim6", "look": "paint", "why": "flat dark slanted patches with a name and an arrow (a maker's code) on the flanks and behind the doors: they fill holes in the paint, so they become plain paint"},
+    {"part": "Body_Paint2", "all": true, "look": "gloss", "colour": [246, 134, 8], "paint": true, "why": "lip, sills and tail edge stay orange (254, 141, 0 on the photo) when the grey changes"},
+    {"part": "SteeringWheel_t23", "at": [-1.07, 0.54, -1.32], "look": "leather", "colour": [30, 30, 33], "why": "lower spoke and spoke backs are plain black leather on the photo, were pale blue weave"},
+    {"part": "Body_Cabin_p1", "at": [0, 0, -1.45], "look": "keep", "tint": [118, 118, 126], "rough": "soft", "why": "dash is black leather (33 to 59 on the photo), was warm grey"},
+    {"part": "Body_Cabin_p2", "at": [0, -0.04, -0.41], "look": "keep", "tint": [118, 118, 126], "rough": "soft", "why": "seats and rear wall: the same black leather"} ],
+  "cuts": [
+    {"part": "Body_Cabin_p1", "at": [0, 0, -1.45], "mode": "split", "about": true, "boxes": [[-1.62, 0.17, -2.42, -0.53, 0.74, -1.9, 456], [-0.33, 0.24, -2.11, 0.16, 0.35, -1.92, 336], [-1.8, 0.02, -2.05, -1.5, 0.12, -1.97, 244]], "look": "keep", "why": "dials and round switches stay as bright as they are"} ],
+  "left": [
+    "windscreen frame is light grey from the seat, black on the photo: the model has no inner side there, needs a strip of new mesh",
+    "honeycomb with orange behind it under the tail lamps: the flat mesh picture has no holes, needs its own picture",
+    "wheels, tail lamps: other helpers' parts",
+    "double stitched seam over the dash: needs its own picture" ] }

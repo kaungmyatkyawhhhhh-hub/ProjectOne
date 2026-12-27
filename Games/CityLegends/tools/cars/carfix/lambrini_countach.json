@@ -1,0 +1,19 @@
+{ "id": "lambrini_countach",
+  "looks": [
+  ],
+  "cuts": [
+    { "part": "Body_Trim_p2", "mode": "drop", "about": true, "boxes": [[1.39, -0.48, 5.57, 1.8, -0.17, 6.02, 1070]], "why": "white lamp hanging on a stalk under the right rear corner: on none of the photos of the 1987 car" },
+    { "part": "Body_Lamp", "mode": "drop", "about": true, "boxes": [[1.39, -0.48, 5.57, 1.8, -0.17, 6.02, 128]], "why": "the same hanging lamp: its inside" },
+    { "part": "SeeThrough_Lens_Red", "glass": true, "mode": "drop", "about": true, "boxes": [[1.39, -0.48, 5.57, 1.8, -0.17, 6.02, 324]], "why": "the same hanging lamp: its glass" },
+    { "part": "Body_Paint_p2", "paint": true, "mode": "drop", "about": true, "boxes": [[1.57, -0.4, 5.57, 1.63, -0.35, 5.62, 24]], "why": "the same hanging lamp: its screw" },
+    { "part": "Body_Lamp", "mode": "split", "about": true, "boxes": [[-2.58, 0.41, 5.22, -2.49, 0.55, 5.52, 58], [2.49, 0.41, 5.22, 2.58, 0.55, 5.52, 58]], "look": "gloss", "colour": [165, 10, 14], "why": "marker on the rear flank is red on the photo (107, 4, 6 in shade), was pale grey" },
+    { "part": "Body_Trim_p2", "mode": "split", "about": true, "boxes": [[-1.45, -1.0, 5.0, -0.6, -0.45, 6.2, 3454], [0.6, -1.0, 5.0, 1.45, -0.45, 6.2, 3454]], "look": "chrome", "colour": [104, 104, 108], "why": "tailpipes are dark chrome on the photo, were matt black" },
+    { "part": "Body_Cabin_p1", "mode": "split", "about": true, "boxes": [[-0.68, -0.17, -3.44, 2.28, 0.67, -1.84, 2915], [-0.5, 0.24, -2.63, 0.01, 0.73, -1.73, 139]], "look": "suede", "colour": [62, 62, 67], "why": "dash and dial box are charcoal suede on the photo (30 in shade, 113 to 180 in the light), were brown-grey" },
+    { "part": "Body_Cabin_p2", "mode": "split", "about": true, "boxes": [[-2.09, 0.24, -2.63, -0.08, 0.74, -1.73, 2682], [-2.29, -0.18, -3.44, 0.0, 0.67, -1.85, 3079]], "look": "suede", "colour": [62, 62, 67], "why": "the driver's half of the same dash and dial box" },
+    { "part": "Body_Cabin_p2", "mode": "split", "about": true, "boxes": [[-2.46, 0.67, -1.55, -1.48, 1.33, 0.65, 144]], "look": "satin_black", "why": "slanted bar in the side window is black on the real car, was light grey" },
+    { "part": "Body_Cabin_p1", "mode": "split", "about": true, "boxes": [[1.48, 0.67, -1.55, 2.46, 1.33, 0.65, 144]], "look": "satin_black", "why": "the same bar on the right" } ],
+  "left": [
+    "red in the tail lamps: another helper's part",
+    "thin pinkish dashes along the bonnet and door seams: the seam is drawn by the shape, needs a new mesh",
+    "black bumper blocks and the black perforated panel round the plate: need new shapes",
+    "needles yellow instead of orange: dials are not part of this job" ] }

@@ -69,6 +69,8 @@ Recipes: disc with holes = `disc(0.93).cut(w.hole(0.62, 0, 0.17), 0.01).join(rin
 
 Front and rear share one picture on purpose: half the memory on a phone.
 
+**Before any upload** every picture goes through `python tools/upload_check.py <files>`; `next_wheels.py` does it by itself (through `pics_glb.py`) and packs nothing when one says FAIL. LOOK = open the picture, then `--ok "<reason>"`.
+
 ## What the Studio side must do (RimSwap2 knows only v2)
 1. `buildKit`: also take `R2_Barrel3` (role Barrel) and `R2_Tyre78 / 80 / 82` (role Tyre, `TyreK`) from the loaded model; in `extra` mode it skips tyres now.
 2. IDs: `ao_<Name>_faceD`, `ao_<Name>_barrelD` and `blur_<Name>D` = the same picture as without the D.

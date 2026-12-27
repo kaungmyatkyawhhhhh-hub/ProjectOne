@@ -22,6 +22,7 @@ INFO = dict(
     barrel_rgb=(122, 123, 126),
     caliper_rgb=(175, 25, 30),
     photo="Grigiofork",
+    tol=0.0019,
 )
 
 
@@ -42,7 +43,7 @@ def build(w):
     window = window | (w.area([(0.60, 0.144), (0.86, 0.2945), (1.0, 0.345), (1.0, -0.345), (0.86, -0.2945), (0.60, -0.144)], round=0.0) & disc(1.1))
     rim = ring(0.9275, 1.0)
     face = ((stem & disc(0.99)).cut(window & disc(0.9275), 0.012)).join(rim, 0.016) | disc(0.128)
-    w.layer(face, edge=0.007, wall=lambda r: 0.17 - 0.07 * r, draft=0.10, relief=[sink(ring(0.962, 0.977), 0.012, 0.0078)])
+    w.layer(face, edge=0.007, wall=lambda r: 0.17 - 0.07 * r, draft=0.10, relief=[sink(ring(0.954, 0.980), 0.010, 0.008)])
     # behind the windows: a wall, then a light shelf
     w.layer(ring(0.826, 0.940), bowl=rear(w, [(0.826, 0.036), (0.895, 0.018), (0.940, 0.012)]), edge=0.008, wall=0.05, draft=0.1, relief=[sink(disc(0.943), 0.112, 0.046)])
     # the round pads of the bolts: one flange behind the stems, raised round every bolt

@@ -1,0 +1,17 @@
+{ "id": "lexis_lfa",
+  "cuts": [
+    {"part": "Body_Cabin_p1", "at": [0.8, 0.13, -1.43], "mode": "split", "single": true, "about": true, "boxes": [[-0.28, -0.04, -1.27, 0.28, 0.22, -0.98, 8]], "look": "gloss_black", "why": "the middle screen is dark glass, was an empty grey hole"},
+    {"part": "Body_Carbon", "mode": "split", "about": true, "boxes": [[-2.33, 0.1, -1.05, -2.05, 0.7, 0.77, 458], [2.05, 0.1, -1.05, 2.33, 0.7, 0.77, 458], [-2.27, 0.05, -1.63, -0.45, 0.63, -0.73, 469], [0.45, 0.06, -1.66, 2.27, 0.63, -0.73, 476]], "look": "carbon", "why": "fine weave on the upper door panel and along the dash as in the real car, ours was stretched to finger-wide stripes"},
+    {"part": "Body_Trim_p3", "mode": "split", "single": true, "about": true, "boxes": [[0.05, -0.99, 6.61, 0.36, -0.68, 6.7, 523], [-0.07, -1.24, 6.58, 0.15, -0.93, 6.67, 256]], "look": "alu", "colour": [160, 148, 134], "why": "the mouths of the three exhaust pipes are bright bronze rings around a dark hole on the real car (157, 147, 135), were as dark as the frame"},
+    {"part": "Body_Trim_p4", "mode": "split", "single": true, "about": true, "boxes": [[-0.36, -0.99, 6.61, -0.05, -0.68, 6.7, 523], [-0.15, -1.24, 6.58, 0.02, -0.93, 6.67, 170]], "look": "alu", "colour": [160, 148, 134], "why": "the same, left pipe and the left half of the lower one"} ],
+  "pictures": [
+    {"part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_CabinStalk"], "all": true, "png": "lexis_lfa_cabin.png", "kind": "colour", "why": "wheel frame, shift paddles, console rails, vent frames, dial ring and door pulls are satin silver on the real car (190, 190, 188), were dark grey; one colour patch of the picture changed, nothing else"},
+    {"part": "SteeringWheel_t20", "at": [-1.16, 0.26, -0.34], "png": "lexis_lfa_cabin.png", "kind": "colour", "why": "the same picture on the steering wheel: its frame is satin silver"},
+    {"part": "Body_Lamp", "png": "lexis_lfa_lamp.png", "kind": "colour", "why": "strip along the outer edge of the headlamp is clear grey glass on the real car, was the brightest white spot of the front; half as bright now. Nothing else in the picture is changed (the tail lamps' places are as before)"} ],
+  "left": [
+    "tail lamps (dark red top band, smoky lower strip, amber outer block): tail lamp helper; they share lexis_lfa_lamp.png",
+    "wheels (five V pairs, bright silver) and red calipers: wheel helper",
+    "middle screen is dark glass now, the picture of a map needs the game's screen tool",
+    "red leather side grips of the steering wheel (real: 185, 30, 38): grip, silver frame and paddles interlock, boxes leave black patches; needs the wheel cut in Blender",
+    "red leather behind the door pulls: no piece of its own",
+    "dotted door seams in the game: not in the offline model, probably the gap between door and body: door tool" ] }

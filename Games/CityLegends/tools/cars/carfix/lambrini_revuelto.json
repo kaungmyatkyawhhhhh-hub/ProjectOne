@@ -1,0 +1,17 @@
+{ "id": "lambrini_revuelto",
+  "looks": [
+    {"part": "Body_Cabin_p1", "at": [0, 0.04, -4.14], "look": "keep", "tint": [148, 150, 166], "rough": "soft", "why": "dash is neutral charcoal suede (64, 64, 72 in shade), was warm light grey"},
+    {"part": "Body_Carbon_p2", "at": [0, 0.11, 4.37], "look": "keep", "rough": 0.18, "why": "rear bumper is glossy woven carbon on the photo, was flat black"},
+    {"part": "Body_Lamp_p1", "look": "gloss_black", "why": "frame around the Y is plain gloss black"} ],
+  "cuts": [
+    {"part": "Body_Lamp_p1", "mode": "split", "about": true, "boxes": [[-2.47, -0.6, -6.76, -1.41, -0.39, -6.07, 707], [-2.71, -1.03, -6.2, -2.41, -0.44, -5.62, 684], [-2.67, -0.47, -6.2, -2.42, 0.03, -5.47, 469], [1.41, -0.6, -6.76, 2.47, -0.39, -6.07, 707], [2.41, -1.03, -6.2, 2.71, -0.44, -5.62, 684], [2.42, -0.47, -6.2, 2.67, 0.03, -5.47, 469]], "look": "gloss", "colour": [168, 165, 163], "why": "the Y in the front lamp is one clean frosted bar, grey when off (135, 131, 130), was chopped black and white pieces"},
+    {"part": "Body_Lamp_p1", "mode": "split", "about": true, "boxes": [[-2.5, -0.33, -6.19, -1.64, 0.2, -5.3, 3809], [1.64, -0.33, -6.19, 2.5, 0.2, -5.3, 3810]], "look": "keep", "why": "the headlamps above the Y stay as they are when the frame of the Y turns black (next row)"},
+    {"part": "SteeringWheel_t12", "at": [-1.1, 0.29, -1.27], "mode": "split", "about": true, "boxes": [[-1.34, -0.1, -1.44, -0.86, 0.48, -0.96, 864]], "look": "carbon", "colour": [24, 24, 26], "why": "lower spokes are flat black carbon (11, 12, 13), were shiny silver tubes"},
+    {"part": "Body_Paint_p1", "at": [0, 0.14, -3.21], "mode": "split", "boxes": [[-2.97, -0.51, -2.68, -2.82, -0.36, -2.47, 52], [-2.99, -0.96, -2.66, -2.72, -0.77, -2.05, 108], [2.82, -0.51, -2.68, 2.97, -0.36, -2.47, 52], [2.72, -0.96, -2.66, 2.99, -0.77, -2.05, 108]], "look": "satin_black", "paint": true, "why": "holders inside the slot behind the front wheel are black, were white teeth"},
+    {"part": "Body_Paint_p1", "at": [-2.69, -0.26, -0.99], "mode": "split", "boxes": [[-2.97, -0.51, -2.63, -2.82, -0.35, -2.38, 107]], "look": "satin_black", "paint": true, "why": "the same holder on the left door"},
+    {"part": "Body_Paint_p1", "at": [2.69, -0.26, -0.99], "mode": "split", "boxes": [[2.82, -0.51, -2.63, 2.97, -0.35, -2.38, 107]], "look": "satin_black", "paint": true, "why": "the same holder on the right door"} ],
+  "left": [
+    "wheels, tail lamps, screens, three-colour flag: other helpers' parts",
+    "fine silver slats in the front intake: the mesh is there but lies in shadow, needs a brighter picture of its own",
+    "hexagon exhaust frames: shape is right, the pipes only show with reflections",
+    "red or orange line along dash and doors, stitching: needs its own picture" ] }

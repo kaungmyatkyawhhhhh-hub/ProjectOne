@@ -49,8 +49,8 @@ def whole(shape, slack=0.002):
 
 
 def acorn(c, high):
-    """a closed six-sided wheel nut with a round top; c = its corners' radius"""
-    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.026, c, c * 0.866), (high - 0.018, c * 0.88, c * 0.85), (high - 0.007, c * 0.66, c * 0.66), (high, c * 0.3, c * 0.3), (high, 0.001, 0.001)]
+    """a closed six-sided wheel nut, its corners cut round, the top a little domed; c = its corners' radius"""
+    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.013, c, c * 0.866), (high - 0.006, c * 0.87, c * 0.83), (high - 0.001, c * 0.68, c * 0.68), (high + 0.003, c * 0.3, c * 0.3), (high + 0.004, 0.001, 0.001)]
 
 
 def own_bolts(w, r, turn, seat, prof, n=5):
@@ -128,7 +128,7 @@ def build(w):
     lines = [foot(-0.018), foot(0.020)] + [Shape(lambda y, z, k=k: body(y, z) + k) for k in (0.016, 0.036)]
     w.layer(whole(face), edge=0.010, wall=0.09, draft=0.12, relief=[press(fall)] + [sink(s, 0.0, 9.0) for s in lines])
     lip = ring(0.916, 1.0)
-    w.layer(lip, bowl=[(0.90, 0.018), (0.96, 0.010), (0.985, 0.0), (1.0, 0.0)], edge=0.014, wall=0.10, draft=0.45, relief=[sink(ring(0.961, 0.973), 0.005, 0.0058)])
+    w.layer(lip, bowl=[(0.90, 0.017), (0.945, 0.002), (0.985, 0.0), (1.0, 0.0)], edge=0.014, wall=0.10, draft=0.45, relief=[sink(ring(0.960, 0.974), 0.0045, 0.0068)])
     # the bottom of the bolt wells
     w.layer(disc(0.40), bowl=[(0.08, 0.172), (0.42, 0.172)], edge=0.004, wall=0.05, draft=0.1)
     w.bolts(r=0.259, n=5, turn=w.turn + 36, level=0.165, size=0.0549)

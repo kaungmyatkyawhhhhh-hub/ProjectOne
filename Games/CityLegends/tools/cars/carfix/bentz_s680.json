@@ -1,0 +1,24 @@
+{ "id": "bentz_s680",
+  "paint": [84, 16, 22], "paint_why": "lower colour is a dark metallic maroon (maker's photos 68,13,12 to 88,15,13 on the side, 73,45,42 with sky on it), ours was a bright crimson; the upper colour is set by its own row",
+  "looks": [
+    { "part": "Body_Paint2", "look": "paint", "paint": true, "colour": [172, 160, 134], "why": "upper colour is metallic gold beige (photo 149,142,126 in half shade), ours was ivory 215,200,170" },
+    { "part": ["Body_Chrome_p1", "Body_Chrome_p2"], "tint": [178, 180, 185], "why": "bright trim mirrors its surroundings (photo 126,126,124 with 179,175,173 lights), ours was flat white" },
+    { "part": "Body_Grille", "tint": [150, 153, 158], "why": "mesh in the front inlets: dark chrome threads, were white" },
+    { "part": "Body_Trim4", "tint": [96, 96, 98], "why": "underside and pipes behind the exhaust frames are dark (photo 6,6,6)" } ],
+  "cuts": [
+    { "part": "Body_Cabin_p1", "mode": "drop", "about": true, "boxes": [[-1.76, -0.02, -2.33, -0.56, 1.12, -1.5, 2920]], "why": "a second, fixed copy of the steering wheel lies inside the wheel that turns: flickers and stays behind when you steer" },
+    { "part": "Body_Chrome_p2", "mode": "split", "single": true, "about": true, "boxes": [[-2.12, -1.3, 7.5, -1.85, -1.09, 7.76, 36], [-1.85, -1.3, 7.5, -1.6, -1.09, 7.86, 26], [-1.6, -1.3, 7.5, -1.38, -1.09, 7.94, 69], [1.92, -1.3, 7.5, 2.19, -1.09, 7.76, 30], [1.67, -1.3, 7.5, 1.92, -1.09, 7.86, 25], [1.45, -1.3, 7.5, 1.67, -1.09, 7.94, 74]], "look": "satin_black", "why": "the two exhausts are a chrome frame with a black hole behind (photo 6,6,6), were bright all through" },
+    { "part": "Body_Paint", "mode": "split", "single": true, "about": true, "paint": true, "boxes": [[-2.3, 1.08, -3.7, -1.7, 2.1, 3.75, 105], [1.75, 1.08, -3.7, 2.36, 2.1, 3.75, 111]], "look": "satin_black", "why": "red door frames showed through the rear window; above the belt line the real car has no maroon, the frames there are dark" } ],
+  "pictures": [
+    { "part": "Body_Cabin_p1", "png": "bentz_s680_cabin.png", "kind": "colour", "why": "wood is dark brown with fine light lines far apart (photo 24,14,2 and 72,59,53), was a black and white zebra; frames of vents, keys and screens are satin silver, were pure white" },
+    { "part": "Body_Cabin_p2", "png": "bentz_s680_cabin.png", "kind": "colour", "why": "the same picture, rear half of the cabin" },
+    { "part": "SteeringWheel_t22", "png": "bentz_s680_cabin.png", "kind": "colour", "why": "the same picture on the steering wheel: silver spoke edges" },
+    {"part": "Body_Trim", "png": "bentz_s680_lamp.png", "kind": "colour", "why": "the maker's trade name in the headlamp is a plain blue block like the ones around it"} ],
+  "left": [
+    "headlamps look solid white by day and the rear lamps blank white: the game's own lamp glass (LampFx, client code) and tail lamps, not mine",
+    "white rear corner reflectors: their glass, not mine",
+    "rear window without dark glass: glass, not mine",
+    "the lead changes shared/Cars.lua too: Color (84,16,22), Accent (172,160,134)",
+    "light line along dash and doors, lit centre screen: new shapes and screens",
+    "dark panel behind the grille bars stays: the real car has it (radar window)",
+    "a real star and a double-letter badge are still in the old picture of Body_Cabin2; no face of the car shows them" ] }

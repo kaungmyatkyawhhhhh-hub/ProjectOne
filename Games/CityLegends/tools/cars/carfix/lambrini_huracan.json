@@ -1,0 +1,27 @@
+{ "id": "lambrini_huracan",
+  "paint": [236, 72, 14], "paint_why": "orange pearl of the maker's studio car (218, 117, 50 in the light, 183, 45, 27 on the door), was a touch too red",
+  "looks": [
+    {"part": "Body_Cabin_p1", "at": [0.83, 0.17, -3.19], "look": "keep", "tint": [168, 170, 176], "rough": "mid", "why": "dash and door tops are charcoal (69, 69, 71), were light brown grey (96, 95, 93)"},
+    {"part": "Body_Cabin_p2", "at": [-1.39, 0.17, -3.36], "look": "keep", "tint": [168, 170, 176], "rough": "mid", "why": "dash and door tops are charcoal (69, 69, 71), were light brown grey (96, 95, 93)"},
+    {"part": "Body_Cabin_p2", "at": [-2.28, 0, -0.94], "look": "keep", "tint": [168, 170, 176], "rough": "mid", "why": "dash and door tops are charcoal (69, 69, 71), were light brown grey (96, 95, 93)"},
+    {"part": "Body_Cabin_p1", "at": [2.28, 0, -0.88], "look": "keep", "tint": [168, 170, 176], "rough": "mid", "why": "dash and door tops are charcoal (69, 69, 71), were light brown grey (96, 95, 93)"},
+    {"part": "Body_Forged", "all": true, "look": "keep", "tint": [128, 150, 164], "rough": "hard", "why": "vent pods are glossy dark carbon flakes (38, 49, 55), were grey marble (105, 106, 114)"},
+    {"part": "SteeringWheel_t14", "at": [-1.08, 0.41, -0.88], "look": "leather", "colour": [34, 36, 40], "why": "torn white lettering on the airbag; the real pad is plain dark leather"},
+    {"part": "Body_Grille3", "look": "metal", "colour": [74, 60, 44], "why": "inside of the exhaust is dark bronze mesh, was bright brass"} ],
+  "cuts": [
+    {"part": "Body_Paint_p2", "at": [0, 0.22, 2.37], "mode": "split", "paint": true, "about": true, "boxes": [[-2.28, -1.3, 5.41, 2.28, -0.47, 6.63, 2252]], "look": "gloss_black", "why": "diffuser with its fins is gloss black (5, 5, 3) on every orange car, was body colour"},
+    {"part": "Body_Paint_p2", "at": [0, 0.22, 2.37], "mode": "split", "single": true, "paint": true, "about": true, "boxes": [[-3, -1.36, -1.95, 3, -1.21, 3.2, 686]], "look": "gloss_black", "why": "thin blade under the sill is gloss black (49, 33, 22 with reflection)"},
+    {"part": "Body_Paint_p1", "at": [0, 0, -4.1], "mode": "split", "single": true, "paint": true, "about": true, "boxes": [[-2.02, -1.36, -6.85, 2.02, -1.075, -4.6, 476], [-1.3, -1.36, -6.85, 1.3, -1.045, -6.0, 66], [-3, -1.36, -6.85, 3, -1.17, -4.6, 1034], [-1.24, -1.36, -6.85, 1.24, -0.66, -6.0, 294], [-3, -1.36, -2.4, 3, -1.21, -1.4, 278]], "look": "gloss_black", "why": "splitter, centre frame and lower lip are gloss black, were body colour"},
+    {"part": "Body_Trim_p4", "at": [-1.39, 0.04, 4.85], "mode": "split", "about": true, "boxes": [[-1.24, -0.21, 6.24, -0.88, 0.13, 6.68, 1040]], "look": "metal", "colour": [46, 42, 40], "why": "tailpipes are near black outside (41, 37, 36), were silver grey"},
+    {"part": "Body_Trim_p3", "at": [1.39, 0.04, 4.85], "mode": "split", "about": true, "boxes": [[0.88, -0.21, 6.24, 1.24, 0.13, 6.68, 1040]], "look": "metal", "colour": [46, 42, 40], "why": "the same, right pipe"},
+    {"part": "Body_Trim_p4", "at": [-1.39, 0.04, 4.85], "mode": "split", "about": true, "boxes": [[-0.38, 0.43, 6.37, 0.02, 0.58, 6.5, 140]], "look": "gloss_black", "why": "plate in the mesh carries only a small name in reality; as a grey patch it is black like the mesh"},
+    {"part": "Body_Trim_p3", "at": [1.39, 0.04, 4.85], "mode": "split", "about": true, "boxes": [[-0.02, 0.43, 6.37, 0.38, 0.58, 6.5, 136]], "look": "gloss_black", "why": "the right half of the same plate"},
+    {"part": "Body_Cabin_p1", "at": [0.83, 0.17, -3.19], "mode": "split", "about": true, "boxes": [[0.7, 0.58, -2.51, 1.53, 0.69, -2.1, 96]], "look": "leather", "colour": [58, 58, 60], "why": "airbag outline is a hardly visible seam in the dash, was a thick white line"},
+    {"part": "Body_Cabin_p1", "at": [0.83, 0.17, -3.19], "mode": "split", "about": true, "boxes": [[-0.29, 0.1, -1.62, -0.263, 0.22, -1.44, 64], [-0.21, 0.1, -1.62, -0.17, 0.22, -1.44, 64], [-0.13, 0.1, -1.62, -0.09, 0.22, -1.44, 64], [-0.06, 0.1, -1.62, -0.02, 0.22, -1.44, 64], [0.02, 0.1, -1.62, 0.052, 0.22, -1.44, 64], [0.095, 0.1, -1.62, 0.13, 0.22, -1.44, 64], [0.17, 0.1, -1.62, 0.204, 0.22, -1.44, 64], [0.25, 0.1, -1.62, 0.29, 0.22, -1.44, 64]], "look": "chrome", "why": "bright metal bars between the switches, were black"},
+    {"part": "Body_Cabin2", "at": [-0.09, 0.17, -0.85], "mode": "split", "about": true, "boxes": [[0.34, -0.29, -2.2, 1.86, 0.1, -1.63, 81], [-2.12, -0.29, -2.21, -0.34, 0.26, -1.49, 257]], "look": "leather", "colour": [34, 34, 36], "why": "strip across the dash is black, was dark red"},
+    {"part": "Body_Cabin_p1", "at": [0.83, 0.17, -3.19], "mode": "split", "about": true, "boxes": [[-0.04, 0.12, -1.56, 0.04, 0.21, -1.47, 53]], "look": "gloss", "colour": [178, 18, 24], "why": "the one red switch stays bright red when the dash gets darker"} ],
+  "left": [
+    "tail lamps, wheels, dials, screen: other helpers' parts",
+    "tail lip slit, door handle slot and red spots on the roof console: drawn in the picture, need a new picture",
+    "side markers: clear lens in reality, grey mesh here: lamp glass, not mine",
+    "orange seams of the seats and the two thin dash lines stay as they are: the photo is too dark there to measure" ] }

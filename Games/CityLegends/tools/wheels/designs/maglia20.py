@@ -4,8 +4,8 @@ a black hub cover with five black bolts.
 Traced from commons.wikimedia.org File:Lamborghini_Gallardo_LP560-4_1230264.jpg (straight on), depth from
 File:Lamborghini_Gallardo_LP560-4_1230267.jpg: the same yellow car with yellow calipers as ours."""
 
-from designs.rete15 import Tuck, finish
-from wheelkit import disc, ring, sink
+from designs.rete15 import finish
+from wheelkit import disc
 
 INFO = dict(
     name="Maglia20",
@@ -43,7 +43,7 @@ def build(w):
     # the hub's opening, wider round the five bolts
     hub = disc(0.250).join(w.hole(0.222, 0, 0.058, n=5, turn=t5), 0.02)
     net = disc(1.0) - wide.grow(-0.003) - kite.grow(-0.003) - tri - hub  # (the arms a touch wider than the line traced)
-    w.layer(net, edge=0.0045, wall=lambda r: 0.17 - 0.09 * r, draft=0.12, relief=[sink(ring(0.974, 0.984), 0.006, 0.003)])
+    w.layer(net, edge=0.005, wall=lambda r: 0.17 - 0.09 * r, draft=0.12)
     w.bolts(r=0.222, n=5, turn=t5, level=0.030, size=0.036, style="round")
     w.cap(r=0.276, height=0.012, dome=0.004, ring=False)
     middle(w)

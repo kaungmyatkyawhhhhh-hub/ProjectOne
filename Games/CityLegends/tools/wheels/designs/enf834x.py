@@ -26,7 +26,7 @@ INFO = dict(
     barrel_rgb=(24, 24, 26),
     caliper_rgb=(16, 16, 16),
     photo="Enf834x",
-    tol=0.0017,
+    tol=0.0024,
 )
 
 
@@ -48,22 +48,24 @@ def build(w):
     spokes = stem | arm
     # the rim's flat band is wider inside a fork (0.905) than between two spokes (0.925)
     fork = w.area([(0.80, 0.235), (0.80, -0.235), (1.0, -0.30), (1.0, 0.30)], round=0.01)
-    band = ring(0.925, 1.0) | (ring(0.906, 1.0) & fork)
+    band = ring(0.925, 0.956) | (ring(0.906, 0.956) & fork)
     body = spokes.join(band, 0.014).join(disc(0.240), 0.022)
     # the level ridges lie inside the outline, a narrow ledge falls away beside them
     high = w.area([(0.20, 0.068), (0.27, 0.0625), (0.632, 0.0455), (0.632, -0.0455), (0.27, -0.0625), (0.20, -0.068)], round=0.004)
     harm = w.area([(0.60, -0.01), (0.60, 0.0435), (0.6275, 0.0465), (0.882, 0.2985), (0.975, 0.313), (0.975, 0.262), (0.921, 0.2745), (0.688, 0.0425), (0.670, 0.014), (0.667, -0.01)], round=0.004, mirror=True)
-    top = high | harm | ring(0.915, 1.0) | disc(0.226)
+    top = (high | harm | ring(0.915, 1.0)).join(disc(0.226), 0.02)
+    # (no depth: a box in every valley that only puts mesh points where the bowl bends, or long triangles light the V crookedly)
+    lines = sink(w.area([(0.30, 0.021), (0.45, 0.018), (0.45, -0.018), (0.30, -0.021)], round=0), 0.0, 0.05)
     # the stem's valley: from the ridges a short step down to an inner ridge, from there a deep V; it ends before the fork
     step = w.area([(0.222, 0.045), (0.27, 0.044), (0.625, 0.029), (0.642, 0.020), (0.642, -0.020), (0.625, -0.029), (0.27, -0.044), (0.222, -0.045)], round=0.004)
     deep = vee(w, (0.0365, 0.0215), 0.226, 0.634)
     # every arm carries one groove from the fork to the rim
     groove = w.bar([(0.683, 0.0665, 0.017), (0.897, 0.2805, 0.017)], mirror=True)
-    # between two arms' ends a low step round the rim
-    lip = ring(0.949, 0.967) - spokes.grow(0.012)
     pad = w.area([(0.196, 0.038), (0.217, 0.044), (0.217, -0.044), (0.196, -0.038)], round=0.006, turn=w.turn + 180 / 7)
     w.layer(body, top=top, flank=0.020, edge=0.005, wall=lambda r: 0.165 - 0.09 * r, draft=0.14,
-            relief=[sink(step, 0.011, 0.004), sink(deep, 0.044, 0.03), sink(groove, 0.011, 0.0055), sink(lip, 0.014, 0.005), sink(pad, 0.010, 0.005)])
+            relief=[sink(step, 0.011, 0.004), sink(deep, 0.044, 0.03), sink(groove, 0.011, 0.0055), sink(pad, 0.010, 0.005), lines])
+    # between two arms' ends the rim's edge lies a step lower (a ring of its own: as a groove its narrow strips came out ragged)
+    w.layer(ring(0.945, 1.0), level=0.014, edge=0.006, wall=0.04, draft=0.1)
     w.centre_lock(r=0.18, teeth=20, height=0.085)  # (sets where the cap lies; the nut itself is drawn below, the kit's has no flange)
     w.cap(r=0.092, height=0.0, dome=0.006, ring=True)
     own_nut(w)

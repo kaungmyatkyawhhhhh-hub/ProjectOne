@@ -1,0 +1,188 @@
+{
+ "id": "audy_r8_4s",
+ "looks": [
+  {
+   "part": [
+    "Body_Cabin_p1",
+    "Body_Cabin_p2"
+   ],
+   "all": true,
+   "rough": "soft",
+   "why": "dash, doors and seats are smooth dark leather with a soft shine (photo 37 to 62), were chalky and warm grey in the sun (115,108,105)"
+  },
+  {
+   "part": "SteeringWheel_t17",
+   "rough": "soft",
+   "why": "hub and spokes of the wheel belong to the same leather and satin metal"
+  },
+  {
+   "part": "SteeringWheel_t17.001",
+   "tint": [
+    153,
+    153,
+    155
+   ],
+   "rough": "soft",
+   "why": "leather rim as dark as the dash (photo 40 to 50)"
+  },
+  {
+   "part": "Body_Cabin2",
+   "at": [
+    2.19,
+    0.05,
+    -0.74
+   ],
+   "tint": [
+    150,
+    150,
+    152
+   ],
+   "rough": "soft",
+   "why": "door insert is dark grey, only a little lighter than the leather round it (photo), was pale"
+  },
+  {
+   "part": "Body_Cabin2",
+   "at": [
+    -2.18,
+    0.05,
+    -0.74
+   ],
+   "tint": [
+    150,
+    150,
+    152
+   ],
+   "rough": "soft",
+   "why": "the same, left door"
+  }
+ ],
+ "cuts": [
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    0.0,
+    0.12,
+    1.95
+   ],
+   "mode": "split",
+   "boxes": [
+    [
+     1.15,
+     -1.13,
+     5.4,
+     2.45,
+     0.06,
+     6.5,
+     1119
+    ],
+    [
+     -2.44,
+     -1.13,
+     5.4,
+     -1.15,
+     0.06,
+     6.5,
+     1119
+    ]
+   ],
+   "look": "gloss_black",
+   "why": "the exhaust openings are black inside with a black frame (photo), were pale grey"
+  },
+  {
+   "part": "Body_Cabin_p1",
+   "at": [
+    0.0,
+    0.16,
+    -2.94
+   ],
+   "mode": "split",
+   "boxes": [
+    [
+     -0.186,
+     0.03,
+     -1.63,
+     -0.049,
+     0.161,
+     -1.4695,
+     108
+    ],
+    [
+     0.005,
+     0.03,
+     -1.61,
+     0.142,
+     0.161,
+     -1.4495,
+     108
+    ],
+    [
+     0.198,
+     0.03,
+     -1.591,
+     0.335,
+     0.161,
+     -1.4305,
+     108
+    ]
+   ],
+   "look": "gloss",
+   "colour": [
+    30,
+    30,
+    32
+   ],
+   "why": "the barrels of the three climate knobs are black with their little display, only the frame round them is silver (photo 29 to 41); were pale lumps"
+  },
+  {
+   "part": "Body_Trim_p1",
+   "mode": "drop",
+   "boxes": [
+    [
+     -0.3,
+     -0.1,
+     -6.39,
+     0.3,
+     0.04,
+     -6.2, 576]
+   ],
+   "why": "the real maker's rings on the nose"
+  }
+ ],
+ "pictures": [
+  {
+   "part": [
+    "Body_Cabin_p1",
+    "Body_Cabin_p2"
+   ],
+   "all": true,
+   "png": "audy_r8_4s_cabin.png",
+   "kind": "colour",
+   "why": "same picture, leather darker, the silver of frames and spokes lighter (photo 184 to 219); all signs stay"
+  },
+  {
+   "part": "SteeringWheel_t17",
+   "png": "audy_r8_4s_cabin.png",
+   "kind": "colour",
+   "why": "the wheel uses the same picture as the dash: dark leather hub, satin silver spokes (photo 184 to 219)"
+  },
+  {
+   "part": "Body_Lamp",
+   "at": [
+    -0.02,
+    0.6,
+    0.14
+   ],
+   "png": "audy_r8_4s_lamp.png",
+   "kind": "colour",
+   "why": "by day the light frame of the headlamp is cool grey glass (photo 115,111,144), was a thick white band; the tail lamps' part of the picture is unchanged"
+  }
+ ],
+ "left": [
+  "tail lamps blank white: tail lamps are not mine",
+  "wheels, tyres and calipers: not mine",
+  "glass over the engine: we look into the cabin, needs an engine shape and is glass",
+  "light dots along the seam under the rear lid: gaps in the thinned skin, needs a new import",
+  "white fingers in the headlamp by day: the game's own lamp light (client code)",
+  "silver frames as true metal: would need a metalness picture, the colour alone is enough from the seat"
+ ]
+}

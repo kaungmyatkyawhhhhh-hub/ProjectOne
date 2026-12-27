@@ -1,7 +1,7 @@
 --!nocheck
 --[[
 	CarFix27 (Studio, Edit; 27 Dec 2026): repairs of many cars in one go. The repairs are data, one file per car: tools/cars/carfix/<id>.json
-	(format, preview and check without Studio: tools/cars/carfix/README.md).
+	Format, preview and check without Studio: tools/cars/carfix/README.md
 
 	    PC:      python tools/cars/carfix.py pack          -> build/CarFixData.luau, a script that returns the text of all good cars
 	    Studio:  _G.CF = loadstring(source of this file)()  (or the tool pack's way), then

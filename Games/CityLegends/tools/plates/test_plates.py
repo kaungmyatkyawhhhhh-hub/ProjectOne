@@ -55,8 +55,9 @@ if letters and any('Big_' + c not in L.CELLS for c in letters[1] + '0123456789')
 import no_code
 SYNC = 'imports/sync/plates/'                                   # (not in git: on another PC only the made-up one is searched)
 if not no_code.codes(no_code.fake()): bad.append('the search does not find a made-up code: it proves nothing')
+OLD = 'build/plate5/never_upload/'                               # (moved out of the upload folder on 27 Dec)
 for n in ('plate_color3.png', 'plate5_color3.png'):
-    if os.path.exists(SYNC + n) and not no_code.codes(no_code.pictures(SYNC + n)[0][1]): bad.append(f'the search does not find the square in the old {n}')
+    if os.path.exists(OLD + n) and not no_code.codes(no_code.pictures(OLD + n)[0][1]): bad.append(f'the search does not find the square in the old {n}')
 new = []
 for f in ('plate5_pics.glb', 'PlatePieces5.glb', 'plate_names3.png'):
     if os.path.exists(SYNC + f): new += no_code.pictures(SYNC + f)

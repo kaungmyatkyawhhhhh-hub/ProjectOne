@@ -25,7 +25,7 @@ INFO = dict(
     barrel_rgb=(20, 20, 22),
     caliper_rgb=(16, 16, 16),
     photo="Enf834",
-    tol=0.0022,
+    tol=0.0027,
     valve=96.7 + 72 + 36,
 )
 
@@ -45,9 +45,9 @@ def build(w):
     rim = ring(0.957, 1.0)
     crown = (frame(0.066, 0.632, 0.362, 0.256) | boss | ring(0.963, 1.0) | window)  # (no window or nut holes in it: an edge on the same line as the body's makes 8,000 triangles)
     body = (frame(0.100, 0.624, 0.402, 0.282) | w.hole(0.212, 0, 0.092) | rim).cut(window, 0.0) - nut
-    # a bar is no flat plate: from a ridge a facet leans in to the window, on the other side it falls away round
+    # a bar is no flat plate: from a ridge a facet leans in to the window, on the other side a second one falls away
     ridge = window.grow(0.029) & w.area([(0.335, 0.4), (1.2, 0.4), (1.2, -0.4), (0.335, -0.4)], round=0)
-    w.layer(body, top=crown, flank=0.058, curve=0.62, edge=0.007, wall=lambda r: 0.17 - 0.08 * r, draft=0.12, relief=[sink(ridge, 0.012, 0.0285)])
+    w.layer(body, top=crown, flank=0.058, curve=1.0, edge=0.007, wall=lambda r: 0.17 - 0.08 * r, draft=0.12, relief=[sink(ridge, 0.015, 0.036)])
     w.machined((window.grow(0.0095) - window) & disc(0.97))
     # the five-pointed star round the cap, its points lie in the channels
     star = disc(0.128).join(w.area([(0.09, 0.052), (0.30, 0.02), (0.30, -0.02), (0.09, -0.052)], round=0.012, turn=mid), 0.03)

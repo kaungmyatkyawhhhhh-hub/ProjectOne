@@ -10,10 +10,11 @@ python tools/cars/carfix.py parts bentz_gls cabin              names, middles, s
 python tools/cars/carfix.py shot  bentz_gls seat --before      the car today, beside the game's own picture
 python tools/cars/carfix.py pick  bentz_gls seat 700,300 90,410   what is at these dots (picture of 1344 x 800): part, colour, loose piece as a ready box
 python tools/cars/carfix.py find  bentz_gls Body_Trim3 0.6,.5,-2.3   a part's loose pieces, nearest to the point first
+python tools/cars/carfix.py fill  bentz_gls                    writes the face count into every box that ends in 0
 python tools/cars/carfix.py check bentz_gls                    every row; must say "good"
 python tools/cars/carfix.py shot  bentz_gls seat photo.png     today | before | after | real photo, into build/repair/shots
 ```
-Views: seat dash wheel door other back (inside), front rear side nose tail lampF lampR (outside), or your own camera `x,y,z,tx,ty,tz,fov`. About 10 seconds a picture; `--fine` is smoother and slower.
+Views: seat dash wheel door other back (inside), front rear side nose tail lampF lampR (outside), or your own camera `x,y,z,tx,ty,tz,fov`. About 15 seconds a picture, up to 45 when the PC is busy; `--fine` is smoother and slower.
 
 ## The file
 ```json
@@ -32,9 +33,23 @@ Views: seat dash wheel door other back (inside), front rear side nose tail lampF
   "left": [ "wheel arches are straight facets: needs a new mesh" ] }
 ```
 - **Every row has a `why`.** One part gets one look; one name that several parts carry needs `at` (its middle) or `"all": true`.
-- **look**: inside `suede leather hard carpet metal carbon piano rubber`; smooth `gloss` (give a colour) `gloss_black satin_black chrome alu`; `paint` = body paint, changes with the player's colour; `keep` (or no look) = the part keeps its picture. Without `colour` a look has its usual one. A full look takes the picture away; `tint` (can only darken) and `rough` (`soft mid hard` or 0 to 1) go with `keep`. Also `hide`, `transparency`.
-- **cuts**: `boxes` = [x0, y0, z0, x1, y1, z1, faces]. A loose piece counts when all of it is in the box; `"single": true` takes single faces. `drop` = away, `split` = a part of its own with a look, colour or `move` [x, y, z]. `"about": true` allows 30% more or fewer faces.
+- **look**: inside `suede leather hard carpet metal carbon piano rubber`; smooth `gloss` (give a colour) `gloss_black satin_black chrome alu`; `paint` = body paint, changes with the player's colour; `glass lens_clear lens_red lens_orange` = window and lamp glass; `keep` (or no look) = the part keeps its picture. Without `colour` a look has its usual one. A full look takes the picture away; `tint` (can only darken) and `rough` (`soft mid hard` or 0 to 1) go with `keep`. Also `hide`, `transparency`.
+- **cuts**: `boxes` = [x0, y0, z0, x1, y1, z1, faces]. A loose piece counts when all of it is in the box; `"single": true` takes single faces. `drop` = away, `split` = a part of its own with a look, colour or `move` [x, y, z]. `"about": true` allows 30% more or fewer faces. A face goes to the first box that has it, so the order of rows counts. One wrong box and the whole row is left alone. A `why` that begins with `ROOF:` makes the piece the roof for the paint shop.
 - **pictures**: png in `imports/sync/carfix/`, `kind` colour, normal, roughness or metalness. The lead uploads it and writes its id into `ids.json` ({"name.png": "id"}). No maker's name, no QR or bar code, no web address in it.
 - Paint and glass are refused unless the row says `"paint": true` or `"glass": true`.
 - **left**: what can't be repaired this way.
 
+## Traps
+- A name can be there three times (body and both doors): the row is refused without `at` or `all`.
+- `check` says when a part got another mesh after the list was made (15 cars, `changed` in `sources.json`): Studio may count other faces there.
+- The preview has no wheels and no reflections, draws lamp glass dark and gives a flat estimate for some pictures. Judge shape and colour, not shine.
+- A plain dark red part at the back is taken for a tail lamp by the game. Never use badge, logo, emblem or lettering in a name: the game removes such parts.
+- A cut part and its pieces: the pieces keep the look of their own row, not the look of the part.
+- New `paint`: the lead also changes the car's colour in `shared/Cars.lua`.
+
+## For the lead (Studio, Edit)
+1. `python tools/cars/carfix_test.py` (all pass), then `python tools/cars/carfix.py pack [ids]` -> `build/CarFixData.luau`.
+2. Put `CarFix27.luau` and the data in as two ModuleScripts: `CF = require(tool)`, `CF.load(require(data))`.
+3. `CF.check()`, wait, `CF.say()`: counts only, changes nothing. Then `CF.run({"bentz_gls"})`, `CF.say()`, look at it, then `CF.run()`.
+4. `CF.undo({ids})` puts every old value back. Did CutMoves cut the car after this tool? Undo CutMoves first.
+A second run only does rows that are not in yet; a row that was changed after a run needs `undo` first.

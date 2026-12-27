@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 import wheelkit as wk
-from wheelkit import disc, ring, sink
+from wheelkit import disc, ring
 
 INFO = dict(
     name="Rete15",
@@ -34,13 +34,13 @@ INFO = dict(
 def build(w):
     # (depth read along seven stems of the photo: flat outside, then a steep fall into the hub)
     w.bowl([(0.12, 0.130), (0.20, 0.122), (0.25, 0.101), (0.30, 0.079), (0.35, 0.055), (0.40, 0.034), (0.45, 0.019), (0.51, 0.014), (0.90, 0.012), (0.955, 0.008), (1.0, 0.0)])
-    stem = w.bar([(0.15, 0, 0.039), (0.45, 0, 0.039), (0.57, 0, 0.046)])
-    arm = w.bar([(0.565, 0.010, 0.030), (0.62, 0.0325, 0.0248), (0.93, 0.160, 0.0248)], mirror=True)
-    heel = w.bar([(0.592, -0.014, 0.047), (0.592, 0.014, 0.047)])  # the fork's inner corner is blunt
+    stem = w.bar([(0.15, 0, 0.039), (0.45, 0, 0.039), (0.545, 0, 0.044)])
+    arm = w.bar([(0.545, 0.005, 0.034), (0.585, 0.0185, 0.029), (0.62, 0.0325, 0.0248), (0.93, 0.160, 0.0248)], mirror=True)
+    heel = w.bar([(0.597, -0.012, 0.036), (0.597, 0.012, 0.036)]) | w.bar([(0.545, 0, 0.036), (0.597, 0, 0.036)])  # the fork's inner corner is blunt
     # where two neighbours' arms meet, a small web closes the long window just before the rim
     web = w.bar([(0.943, -0.03, 0.034), (0.943, 0.03, 0.034)], turn=w.turn + 12)
-    net = stem.join(arm, 0.012).join(heel, 0.006).join(web, 0.012).join(disc(0.209), 0.022).join(ring(0.959, 1.0), 0.016)
-    w.layer(net, edge=0.0065, wall=lambda r: 0.155 - 0.09 * r, draft=0.10, relief=[sink(ring(0.969, 0.979), 0.006, 0.003)])
+    net = stem.join(arm, 0.010).join(heel, 0.004).join(web, 0.012).join(disc(0.209), 0.022).join(ring(0.959, 1.0), 0.016)
+    w.layer(net, edge=0.0065, wall=lambda r: 0.155 - 0.09 * r, draft=0.10)
     w.centre_lock(r=0.188, teeth=20, height=0.085)  # (sets where the cap lies; the nut itself is drawn below, the kit's has no flange)
     w.cap(r=0.099, height=0.0, dome=0.006, ring=True)
     own_nut(w)
@@ -72,17 +72,18 @@ def own_nut(w):
 # ------------------------------------------------------------------ a cleaner finish of the kit's mesh, for my other designs
 # too (from designs.rete15 import Tuck, finish). It works only on a wheel that asks for it; the kit itself stays as it is.
 class Tuck(wk.Shape):
-    """a front piece under which the later layers reach d deep, so their rounded edges end out of sight: no seams, no specks"""
+    """a front piece the later layers run straight into: where the kit cuts them off under it they get no rounded edge (the cut's
+    field is four times steeper, the rounding ends out of sight; steeper still and the line turns into a staircase), so no seams and no specks. Reaching further under it would be
+    wrong: both pieces have the same place in the picture, the hidden part would paint its dark shade on the front piece"""
 
-    def __init__(self, shape, d=0.014):
+    def __init__(self, shape):
         super().__init__(getattr(shape, "fn", shape))
-        self.d = d
 
     def grow(self, d):
-        return super().grow(-self.d if d == -0.004 else d)
+        return wk.Shape(lambda y, z: 4 * (self(y, z) - d)) if d == -0.004 else super().grow(d)
 
     def __or__(self, o):
-        return Tuck(super().__or__(o), self.d)
+        return Tuck(super().__or__(o))
 
 
 def finish(w, circle=90, back=0.0):
@@ -106,13 +107,20 @@ def _build_face(w, tol=0.0016, strips=None):
         if np.ptp(r) < 1e-3 and r.mean() > 0.5:
             a = np.arctan2(P[:, 1], P[:, 0])
             want = math.radians(w.turn) + np.arange(circle) / circle * math.tau
+            if r.mean() > 0.985:  # (the rim's own edge: the corners of the tyre's lip, or the two cut each other into dashes)
+                want = ((np.arange(40)[:, None] + np.array([0, 0.11, 0.555])) / 40 * math.tau).ravel()
             keep = np.unique(np.abs((a[None] - want[:, None] + math.pi) % math.tau - math.pi).argmin(1))
         else:
             keep = thin(P, tl)
             if abs(tl - tol * 1.2) < 1e-9 and outline:  # the inner line of a rounded edge
-                Q = np.vstack(outline)
-                gap = np.linalg.norm(Q[:, None, :2] - P[None, :, :2], axis=2)
-                at = gap.argmin(1)[gap.min(1) < 2.2 * max(la.edge for la in w.layers)]
+                reach = 2.2 * max(la.edge for la in w.layers)
+                Q, A = np.vstack(outline)[:, :2].astype(np.float32), P[:, :2].astype(np.float32)
+                Q = Q[((Q > A.min(0) - reach) & (Q < A.max(0) + reach)).all(1)]
+                at = []
+                for q in np.array_split(Q, len(Q) // 40 + 1):  # (a few at a time: all at once needs half a gigabyte)
+                    gap = np.hypot(q[:, None, 0] - A[None, :, 0], q[:, None, 1] - A[None, :, 1])
+                    at.append(gap.argmin(1)[gap.min(1) < reach] if len(q) else np.zeros(0, int))
+                at = np.concatenate(at)
                 rough = thin(P, tl * 1.6)
                 pick = sorted(set(at.tolist()))
                 far = [k for k in rough if not pick or np.linalg.norm(P[pick, :2] - P[k, :2], axis=1).min() > 0.012]

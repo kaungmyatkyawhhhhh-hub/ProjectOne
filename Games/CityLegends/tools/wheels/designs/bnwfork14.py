@@ -2,7 +2,7 @@
 a fine slot running into its V, fourteen thin arms up to the rim's edge; behind them a lower shelf all round. Five deep bolt
 holes. Photo: https://commons.wikimedia.org/wiki/File:BMW_F90_M5_CS_Frozen_Deep_Green_Metallic_(16).jpg (a rear wheel)"""
 
-from wheelkit import disc, ring, sink
+from wheelkit import disc, lift, ring, sink
 
 INFO = dict(
     name="BnwFork14",
@@ -19,7 +19,7 @@ INFO = dict(
     paint=((190, 163, 132), 0.5, 0.42),
     bright=((190, 163, 132), 0.5, 0.42),
     cap_rgb=(26, 26, 28),
-    bolt_rgb=(48, 47, 48),
+    bolt_rgb=(17, 16, 16),
     barrel_rgb=(150, 128, 104),
     caliper_rgb=(200, 30, 38),
     valve=-78,
@@ -43,11 +43,13 @@ def build(w):
     hub = disc(0.292).join(foot, 0.05)
     t5 = 28.5
     holes = w.hole(0.205, 0, 0.064, n=5, turn=t5)
+    heads = w.hole(0.205, 0, 0.041, n=5, turn=t5) - w.hole(0.205, 0, 0.025, n=5, turn=t5)  # (a round head with a dark hollow)
     small = w.hole(0.228, 0, 0.021, n=5, turn=t5 + 36)
     pads = w.area([(0.128, 0.026), (0.178, 0.026), (0.178, -0.026), (0.128, -0.026)], round=0.004, n=5, turn=t5 + 36)
     w.layer(front, edge=0.008, wall=lambda r: 0.17 - 0.08 * r, draft=0.12, relief=[sink(slot, 0.024, 0.004)])
-    w.layer(hub, level=0.027, edge=0.012, wall=0.13, draft=0.15, relief=[sink(holes, 0.125, 0.008), sink(small, 0.05, 0.005), sink(pads, 0.006, 0.003)])
+    w.layer(pads, level=0.021, edge=0.005, wall=0.02, draft=0.05)  # (a piece of their own: as a relief they put creases in the hub)
+    w.layer(hub, level=0.027, edge=0.006, wall=0.13, draft=0.15, relief=[sink(holes, 0.063, 0.005), lift(heads, 0.012, 0.004), sink(small, 0.05, 0.005)])
     # the shelf between the arms, just inside the rim's edge
     w.layer(ring(0.895, 0.970), level=0.042, edge=0.010, wall=0.05, draft=0.1)
-    w.bolts(r=0.205, n=5, turn=t5, level=0.140, size=0.038)
+    w.bolts(r=0.205, n=5, turn=t5, level=0.096, size=0.0215)
     w.cap(r=0.108, height=0.012, dome=0.008)

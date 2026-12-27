@@ -47,7 +47,7 @@ def build(w):
     foot = w.area([(0.930, -0.085), (0.930, 0.085), (1.0, 0.098), (1.0, -0.098)], round=0.008)
     mesh = stem.join(inner, 0.015).join(outer, 0.02).join(rim, 0.015).join(foot, 0.006)
     groove = w.bar([(0.20, 0.0170, 0.011), (0.425, 0.0155, 0.011)], mirror=True).join(w.bar([(0.428, 0.012, 0.012), (0.428, -0.012, 0.012)]), 0.002)
-    w.layer(mesh, edge=0.0045, wall=0.15, draft=0.10, relief=[sink(groove, 0.022, 0.005), sink(ring(0.979, 1.02), 0.008, 0.004)])
+    w.layer(mesh, edge=0.0088, wall=0.15, draft=0.10, relief=[sink(groove, 0.022, 0.005), sink(ring(0.979, 1.02), 0.008, 0.004)])
     # the hub's body, deep between the stems' feet
     w.layer(disc(0.232), level=0.075, edge=0.02, wall=0.10, draft=0.3)
     w.cap(r=0.097, height=0.030, dome=0.004)

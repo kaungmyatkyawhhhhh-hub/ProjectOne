@@ -18,7 +18,7 @@ INFO = dict(
     tyre_front=(0.235, 0.647, 0.80),  # 235/35 R19
     tyre_rear=(0.235, 0.647, 0.80),
     deep=0.0,
-    paint=((62, 64, 69), 0.6, 0.30),
+    paint=((47, 48, 51), 0.6, 0.29),
     cap_rgb=(24, 24, 26),
     cap_metal=0.2,
     bolt_rgb=(196, 198, 202),
@@ -52,8 +52,8 @@ def whole(shape, slack=0.0012):
 
 
 def acorn(c, high):
-    """a closed six-sided wheel nut with a round top; c = its corners' radius"""
-    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.026, c, c * 0.866), (high - 0.018, c * 0.88, c * 0.85), (high - 0.007, c * 0.66, c * 0.66), (high, c * 0.3, c * 0.3), (high, 0.001, 0.001)]
+    """a closed six-sided wheel nut, its corners cut round, the top a little domed; c = its corners' radius"""
+    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.013, c, c * 0.866), (high - 0.006, c * 0.87, c * 0.83), (high - 0.001, c * 0.68, c * 0.68), (high + 0.003, c * 0.3, c * 0.3), (high + 0.004, 0.001, 0.001)]
 
 
 def own_bolts(w, r, turn, seat, prof, n=5):
@@ -119,5 +119,5 @@ def build(w):
     # the bottom of the bolt wells
     w.layer(disc(0.32), bowl=[(0.05, 0.180), (0.33, 0.180)], edge=0.004, wall=0.04, draft=0.1)
     w.bolts(r=0.2085, level=0.075, size=0.0424, **bolt)
-    own_bolts(w, 0.2085, w.turn + 36, 0.178, acorn(0.0424, 0.072))  # (19 mm)
+    own_bolts(w, 0.2085, w.turn + 36, 0.178, [(-0.02, 0.057, 0.057), (0.005, 0.057, 0.057), (0.008, 0.053, 0.053)] + acorn(0.0424, 0.072)[2:])  # (19 mm, on a bright steel ring)
     w.cap(r=0.108, height=-0.006, dome=0.004, ring=False)

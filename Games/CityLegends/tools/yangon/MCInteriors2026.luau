@@ -339,8 +339,8 @@ end
 
 -- middle x, z; bottom, top; the lines (read bottom to top) and the line across the head
 local BANNERS = {
-	{ 34797, 27311, 60, 86, "MSc Computer Science", "STRATEGY FIRST" },
-	{ 34832, 27356, 60, 86, "Global Pathways", "GPIS" },
+	{ 34797, 27311, 60, 86, "Weekend Market", "MYANMAR PLAZA" },
+	{ 34832, 27356, 60, 86, "Family Day", "MYANMAR PLAZA" },
 }
 
 function M.banners(): string

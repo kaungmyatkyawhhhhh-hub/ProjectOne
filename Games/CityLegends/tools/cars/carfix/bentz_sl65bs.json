@@ -1,0 +1,28 @@
+{ "id": "bentz_sl65bs",
+  "looks": [
+    { "part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "tint": [140, 143, 152], "rough": "soft", "why": "dash, doors and seats are cool black leather (photo 53,56,63 on the door, 90,97,104 only where the window shines on it); the dash was a warm pale grey 110,104,102" },
+    { "part": "SteeringWheel_t18", "tint": [150, 152, 158], "rough": "soft", "why": "wheel is black leather (photo 11,12,13 to 96,103,109 in the shine); the under side of the rim and the column looked beige" },
+    { "part": "SteeringWheel_t18.001", "tint": [112, 114, 120], "rough": "soft", "why": "the two grips are the same black leather, were a lighter grey than the rest of the rim" },
+    { "part": "Body_JambCover", "at": [2.51, -0.1, 0.32], "look": "paint", "why": "scratch-like black specks and the dashed line on the right door: the black back of the door skin pokes through; real door backs are body colour" },
+    { "part": "Body_JambCover", "at": [-2.51, -0.1, 0.32], "look": "paint", "why": "the same, left door" },
+    { "part": ["Body_JambCover3", "Body_JambCover5"], "look": "paint", "why": "black backs of the body skin show as holes and dashed gaps at bonnet edge and front door edge" } ],
+  "cuts": [
+    { "part": "Body_JambCover", "at": [-2.51, -0.1, 0.32], "mode": "split", "single": true, "boxes": [[-2.5, 0.5, -1.7, -1.8, 1.0, -0.55, 623]], "look": "satin_black", "why": "the inside of the mirror foot stays black, as seen from the seat" },
+    { "part": "Body_JambCover", "at": [2.51, -0.1, 0.32], "mode": "split", "single": true, "boxes": [[1.8, 0.5, -1.7, 2.5, 1.0, -0.55, 660]], "look": "satin_black", "why": "the same, right side" },
+    { "part": "Body_JambCover3", "mode": "split", "single": true, "boxes": [[-2.2, 0.6, -1.65, -1.7, 1.15, -0.9, 33]], "look": "satin_black", "why": "the corner behind the left pillar, seen from the seat, stays black" },
+    { "part": "Body_JambCover3", "mode": "split", "boxes": [[-2.98, -1.97, -4.92, -2.12, 0.09, -2.83, 787], [-3.01, -1.97, 2.71, -1.97, 0.2, 4.83, 686]], "look": "satin_black", "why": "the left wheel arch liners stay black" },
+    { "part": "Body_JambCover5", "mode": "split", "boxes": [[1.6, -0.45, -5.75, 2.45, 0.0, -5.5, 584]], "look": "satin_black", "why": "the backs of the lamp rings inside the headlamp stay dark" },
+    { "part": "Body_Carbon", "at": [0.0, -0.18, 0.0], "mode": "split", "single": true, "boxes": [[1.15, 0.0, -5.0, 2.33, 0.76, -3.2, 509], [-2.33, 0.0, -5.0, -1.15, 0.76, -3.2, 499]], "look": "paint", "why": "black patch with a torn edge on the bonnet behind each headlamp: the carbon inner skin lies 1 mm under the paint; the real bonnet is painted there without any opening" },
+    { "part": "Body_Cabin_p3", "at": [0.0, 0.15, 0.27], "mode": "split", "boxes": [[-2.2, 1.0, -0.55, 2.2, 1.95, 2.9, 3092]], "look": "suede", "colour": [30, 30, 33], "why": "windscreen pillars and roof lining are black suede" } ],
+  "pictures": [
+    { "part": "Body_Cabin_p3", "at": [0.0, 0.15, 0.27], "png": "bentz_sl65bs_seat.png", "kind": "colour", "why": "seat cushions are black leather, their middle was light grey (173); only that colour cell changed" },
+    { "part": "Body_Cabin_p4", "at": [0.0, 0.17, 2.56], "png": "bentz_sl65bs_seat.png", "kind": "colour", "why": "the same on the seat backs" },
+    { "part": "Body_Lamp", "at": [0.0, 0.01, 0.18], "png": "bentz_sl65bs_lamp.png", "kind": "colour", "why": "headlamps are clear with a silver housing (photo 94,100,109 low, 203,213,223 on top), were black inside; only that one colour cell changed, the tail lamp part of the picture is untouched" },
+    { "part": "Body_Trim_p2", "at": [0.0, 0.22, 4.15], "png": "bentz_sl65bs_tips.png", "kind": "colour", "why": "two exhaust tips: bright edge, black and hollow inside, were pale blocks" },
+    {"part": ["Body_Engine_p1", "Body_Engine_p2", "Body_JambCover2"], "all": true, "png": "bentz_sl65bs_engine.png", "kind": "colour", "why": "a real tuner's crest on the engine cover and the start of a real chassis number: painted out, same plate colour"},
+    {"part": "Body_Cabin_p2", "at": [-1.19, -0.01, -1.19], "png": "bentz_sl65bs_seat.png", "kind": "colour", "why": "real makers' marks on the speed dial and the fuel dial: plain dial face; the same picture as the seats, no further upload"} ],
+  "left": [
+    "white tail lamps with a dark strip: tail lamps, not mine",
+    "dark disc in the grille ring and the faceted cap on the steering wheel are the game's own badge covers (client code)",
+    "four dials: dials are not mine",
+    "seam gaps where the body skin was cut: needs a new import" ] }

@@ -432,6 +432,7 @@ do
 			local skin = make("Model", "Skin", model)
 			local pivs = {}
 			for _, row in ipairs(d.rows) do if row.what:sub(1, 5) == "Wiper" then local _, v = pieceFor(row, skin, root) pivs[#pivs + 1] = { what = row.what, v = v } end end
+			table.sort(pivs, function(a, b) return a.what < b.what end) -- (the arcs come Wiper1, Wiper2, whichever is cut first)
 			local n = V(row1.axis[1] * 0, row1.axis[2], row1.axis[3]).Unit
 			local c = pivs[1].v + V(-pivs[1].v.X, 0.9, 1.2)
 			local plate = make("Part", "Glass", nil, { Size = V(5, 2.8, 0.05), CFrame = root.CFrame * CFrame.lookAt(c, c + n) })
@@ -551,6 +552,39 @@ for _, id in ipairs({ "audy_r8_4s", "ronin_cp9a", "toyoka_ae86" }) do
 	s.tailBrake, s.blinker = false, ""
 	for _ = 1, 40 do CarLamps.drive(model, "off", "", false, false) CarMoves.drive(s, 1 / 60, 0) tick(1 / 60) end
 	check(P.LampFx_Stop.Transparency == 1 and P.LampFx_HeadCoreL.Transparency == 1 and lamp.Transparency == 1 and P.LampFx_SeqRL6.Transparency == 1 and not pl.kids[1].Enabled, id .. " a lamp stays on")
+	CarLamps.drive(nil, "off", "", false, false)
+	services.Lighting.ClockTime = 13
+	hum.SeatPart = nil
+	model.Parent = nil
+end
+-- pop-up lamps: the lamp and glass on the unit are the headlamps (halo and beam hang on them), the bumper's rest and everything in a
+-- shut unit stay dark; whichever part comes first
+for _, order in ipairs({ false, true }) do
+	local extra = {}
+	for _, s in ipairs({ "L", "R" }) do
+		local x = s == "L" and -2 or 2
+		extra[#extra + 1] = { "LampFx_PopCore" .. s, V(x, 3, -5) }
+		extra[#extra + 1] = { "LampFx_PopGlass" .. s, V(x, 3, -5.1) }
+	end
+	local model, P = lampCar("lambrini_countach", extra)
+	if order then
+		local kids = model:FindFirstChild("Skin").kids
+		for i = 1, #kids // 2 do kids[i], kids[#kids + 1 - i] = kids[#kids + 1 - i], kids[i] end
+	end
+	services.Lighting.ClockTime = 22
+	hum.SeatPart = make("Seat", "Seat", model)
+	local function drive(up, beam) LampLife.raised[model] = up for _ = 1, 40 do CarLamps.drive(model, beam, "", false, false) tick(1 / 60) end end
+	local function lit(n) return P[n].Transparency < 1 end
+	local t = "pop-ups" .. (order and " (other order)" or "") .. ": "
+	drive(0, "low")
+	check(not lit("LampFx_PopCoreL") and not lit("LampFx_PopGlassR") and not lit("LampFx_HeadCoreL"), t .. "lit while shut")
+	drive(0.5, "high")
+	check(not lit("LampFx_PopCoreL") and not lit("LampFx_PopCoreR"), t .. "lit half way")
+	drive(1, "low")
+	check(lit("LampFx_PopCoreL") and lit("LampFx_PopCoreR"), t .. "dark while up")
+	check(not lit("LampFx_HeadCoreL") and not lit("LampFx_HeadGlassL") and not lit("LampFx_HeadCoreR"), t .. "the bumper's rest shines too")
+	drive(0.3, "low")
+	check(not lit("LampFx_PopCoreL"), t .. "still lit on the way down")
 	CarLamps.drive(nil, "off", "", false, false)
 	services.Lighting.ClockTime = 13
 	hum.SeatPart = nil

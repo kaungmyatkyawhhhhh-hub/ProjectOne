@@ -1,0 +1,17 @@
+{ "id": "lambrini_lp570",
+  "looks": [
+    {"part": "Body_Suede_p1", "at": [0, 0.27, -1.86], "look": "keep", "tint": [136, 137, 146], "rough": "soft", "why": "dash and roof lining are dark charcoal suede (45, 45, 50 on the photo), were light warm grey"},
+    {"part": "SteeringWheel_t17", "at": [-1.08, 0.07, -0.95], "look": "carbon", "colour": [24, 24, 26], "why": "bottom of the steering wheel is gloss black carbon, was pale blue-grey weave"},
+    {"part": "Body_Exhaust_p2", "at": [0, -0.09, 6.05], "look": "keep", "rough": 0.85, "why": "honeycomb between the tail lamps is calm matt black, was sparkling white"},
+    {"part": "Body_Carbon_p3", "at": [1.3, 0.02, 4.39], "look": "keep", "rough": 0.18, "why": "wing and rear diffuser are gloss black carbon with a visible weave"},
+    {"part": "Body_Carbon_p4", "at": [-1.39, 0.02, 4.39], "look": "keep", "rough": 0.18, "why": "the same on the left half"},
+    {"part": "Body_Carbon_p2", "at": [-2.6, 0.11, -0.34], "look": "keep", "rough": 0.18, "why": "mirror and door panel are gloss carbon"},
+    {"part": "Body_Carbon_p1", "at": [2.6, 0.11, -0.34], "look": "keep", "rough": 0.18, "why": "the same on the right door"} ],
+  "cuts": [
+    {"part": "Body_Exhaust_p1", "at": [0, 0.16, -0.08], "mode": "split", "about": true, "boxes": [[-1.9, -1.36, 3.1, -1.84, 0.37, 5.43, 19], [1.84, -1.36, 3.1, 1.9, 0.37, 5.43, 19]], "look": "hard", "colour": [16, 16, 17], "why": "wall behind the rear wheel is black, was grey-blue"} ],
+  "left": [
+    "dark specks down the door and black flakes above the left headlamp: not in the offline shape, they come from the paint being cut into two meshes, needs one new door and nose mesh",
+    "black stripe with a red line low on the door: nothing there to colour, needs a new strip of mesh",
+    "green stitching, green seat stripe: needs its own picture",
+    "white vent rings stay: the photo shows them silver",
+    "wheels, tail lamps, dials: other helpers' parts" ] }

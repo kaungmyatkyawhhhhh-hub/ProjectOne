@@ -1,0 +1,18 @@
+{ "id": "bnw_m4_f82",
+  "paint": [36, 54, 165], "paint_why": "the deep violet-blue of the real late car (photo 39,56,165 in sun, 51,55,125 in shade); ours was a sky blue between two real colours (30,80,170)",
+  "looks": [
+    { "part": "Body_Trim2", "all": true, "tint": [130, 130, 134], "why": "lower lips, sills and wipers are black plastic, were mid grey (50,50,50)" },
+    { "part": "Body_Grille", "tint": [100, 100, 106], "why": "mesh in the front bumper is black (photo), was grey" },
+    { "part": "Body_JambCover", "at": [-2.34, -0.09, -0.64], "look": "paint", "why": "black back of the door skin: it is body colour" },
+    { "part": "Body_JambCover", "at": [2.53, -0.09, -0.64], "look": "paint", "why": "the same, right door" },
+    { "part": "Body_Exhaust", "look": "satin_black", "why": "inside of the four pipes is sooty black (photo), was brass yellow (119,111,81)" } ],
+  "cuts": [
+    { "part": "Body_Chrome", "mode": "split", "boxes": [[-1.28, -0.7, -6.97, -0.03, -0.18, -6.54, 438], [0.03, -0.7, -6.97, 1.28, -0.18, -6.54, 438]], "look": "gloss_black", "why": "frames of the two grilles are gloss black (photo), were grey metal" },
+    { "part": "Body_Chrome", "mode": "split", "boxes": [[-2.71, -0.27, -3.54, -2.61, -0.14, -2.84, 73], [2.61, -0.27, -3.54, 2.71, -0.14, -2.84, 73]], "look": "gloss_black", "why": "bars in the side gills are black too (front and rear photo)" } ],
+  "pictures": [
+    { "part": ["Body_Cabin", "Body_CabinCarbon", "SteeringWheel_t21"], "all": true, "png": "bnw_m4_f82_cabin.png", "kind": "colour", "why": "radio and climate rows drawn after the real cabin: slim black rows with white print, silver-ringed knobs, no orange radio text; vents with level slats and a chrome tab; dash, doors and wheel leather a third darker (they were 102,101,97 in the game)" } ],
+  "left": [
+    "white rear lamps and bumper strips: tail lamps, not mine",
+    "white blobs in the headlamps by day are the game's own lamp light: client code",
+    "grille slats are bent in the shape itself, and the wheel rim has corners: need new shapes",
+    "coloured seams on the wheel: too fine for this picture (4 pixels wide)" ] }

@@ -1,9 +1,11 @@
 """pics_glb.py: many pictures up in ONE upload (27 Dec 2026). A .glb with one tiny square per picture; Roblox makes an image asset
 of every texture. After the upload read the ids: tools say `P = InsertService:LoadAsset(id)`, each MeshPart is named after its picture
 and carries the image in its SurfaceAppearance.ColorMap (or TextureID).
-  python tools/pics_glb.py <out.glb> <png> <png> ..."""
-import json, os, struct, sys
+  python tools/pics_glb.py <out.glb> <png> <png> ...
+Every picture goes through upload_check.py first: one FAIL (code square, barcode, web address, phone number) and nothing is packed."""
+import json, os, struct, subprocess, sys
 def main(out, files):
+    if subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'upload_check.py')] + list(files)).returncode: raise SystemExit('NOT PACKED: repair the pictures that say FAIL first (python tools/upload_check.py --help)')
     blob, views, acc, images, tex, mats, meshes, nodes = b'', [], [], [], [], [], [], []
     def add(b, target=None):
         nonlocal blob

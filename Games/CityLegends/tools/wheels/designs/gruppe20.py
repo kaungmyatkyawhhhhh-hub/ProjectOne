@@ -25,6 +25,7 @@ INFO = dict(
     barrel_rgb=(116, 117, 114),
     caliper_rgb=(190, 44, 36),
     photo="Gruppe20",
+    tol=0.0021,
 )
 
 

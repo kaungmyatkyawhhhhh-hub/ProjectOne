@@ -3,7 +3,7 @@ rim's edge are cut bright; at half the radius the bright face stops with a slant
 Bolts between the pairs. Photo (a rear wheel, nearly straight on):
 https://commons.wikimedia.org/wiki/File:The_rear_tire_wheel_of_BMW_M4_Coup%C3%A9_(F82).JPG"""
 
-from wheelkit import disc, ring, sink
+from wheelkit import disc, lift, ring, sink
 
 INFO = dict(
     name="BnwTwin10",
@@ -18,12 +18,13 @@ INFO = dict(
     tyre_rear=(0.275, 0.675, 0.77),
     deep=0.0,  # front 9J ET29 and rear 10J ET40 lie equally deep
     paint=((8, 8, 10), 0.3, 0.12),
-    bright=((178, 179, 183), 0.85, 0.27),
+    bright=((212, 213, 217), 0.88, 0.27),
     cap_rgb=(20, 20, 22),
-    bolt_rgb=(110, 111, 115),
+    bolt_rgb=(13, 13, 15),
     barrel_rgb=(26, 26, 28),
     caliper_rgb=(26, 46, 130),
     valve=139,
+    tol=0.0013,
     photo="BnwTwin10",
 )
 
@@ -44,15 +45,18 @@ def build(w):
     # gloss black: the whole pair from the hub to the rim, with the opening in the slot
     # (beside the bright faces it stays well inside their edge: two outlines on top of each other cost thousands of triangles)
     pair = w.area(both([(0.10, 0.10), (0.255, 0.225), (0.30, 0.213), (0.35, 0.168), (0.41, 0.137), (0.465, 0.126), (0.51, 0.118), (0.70, 0.128), (0.98, 0.138)]), round=0.02)
-    body = disc(0.27).join(pair, 0.03) & disc(0.975)
+    body = disc(0.281).join(pair, 0.03) & disc(0.975)
     opening = w.area(both([(0.33, 0.026), (0.50, 0.034), (0.932, 0.040)]), round=0.02)
-    pocket = w.area(both([(0.255, 0.030), (0.495, 0.083), (0.53, 0.105), (0.97, 0.105)]), round=0.02)
+    pocket = w.area(both([(0.266, 0.030), (0.495, 0.083), (0.53, 0.105), (0.97, 0.105)]), round=0.02)
     t2 = w.turn + 36
-    seats = w.hole(0.212, 0, 0.060, turn=t2)
-    small = w.hole(0.222, 0, 0.015)
+    seats = w.hole(0.224, 0, 0.061, turn=t2)
+    small = w.hole(0.234, 0, 0.012)  # (a bright pin in the tip of every slot)
+    # the bolts: a round steel head with a dark hollow (the ring here, the dark hexagon inside it is the bolt piece)
+    heads = w.hole(0.224, 0, 0.053, turn=t2) - w.hole(0.224, 0, 0.033, turn=t2)
+    crown = ring(0.120, 0.131)  # (the bright line round the cap)
     w.layer(front, edge=0.005, wall=lambda r: 0.18 - 0.08 * r, draft=0.12)
     w.layer(body.cut(opening, 0), level=0.020, top=disc(2.0) - pocket, flank=0.075, edge=0.008,
-            wall=lambda r: 0.17 - 0.08 * r, draft=0.15, relief=[sink(seats, 0.05, 0.010), sink(small, 0.04, 0.005)])
-    w.machined(front.grow(-0.003) & disc(0.994))
-    w.bolts(r=0.212, n=5, turn=t2, level=0.055, size=0.043)
-    w.cap(r=0.128, height=0.02, dome=0.012)
+            wall=lambda r: 0.17 - 0.08 * r, draft=0.15, relief=[sink(seats, 0.035, 0.008), lift(heads, 0.053, 0.007), lift(crown, 0.040, 0.004), lift(small, 0.012, 0.004)])
+    w.machined((front.grow(-0.003) & disc(0.994)) | heads | crown | small)
+    w.bolts(r=0.224, n=5, turn=t2, level=0.050, size=0.0272)
+    w.cap(r=0.1205, height=0.02, dome=0.012)

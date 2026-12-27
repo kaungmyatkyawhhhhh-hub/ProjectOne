@@ -81,7 +81,7 @@ def signs(floors):
 
 
 def ribbon1():
-    """1F: an LED band of advert panels, light blue-white and near-black in turn (June 2026: a phone maker's series)."""
+    """1F: an LED band of advert panels, light blue-white and near-black in turn (June 2026: a phone maker's series; since 27 Dec the mall's own words, no real product is advertised)."""
     im = Image.new("RGB", (1024 * SS, 1024 * SS))
     d = ImageDraw.Draw(im)
     rng = random.Random(5)
@@ -104,23 +104,23 @@ def ribbon1():
                 d.polygon([(px + 5 * SS, py - 5 * SS) for px, py in pts], fill=(92, 134, 232) if not dark else (150, 160, 236))
             tx = (x0 + (x1 - x0) * 0.02, x0 + (x1 - x0) * 0.56) if i % 2 else (x0 + (x1 - x0) * 0.47, x1 - 6 * SS)
             fg = (246, 248, 252) if dark else (24, 40, 104)
-            fit(d, (tx[0], y0 + 24 * SS, tx[1], y0 + 76 * SS), "SAMSUNG" if not dark else "Galaxy S26 Series", fg, "arialbd.ttf", 0.6, 0.9, 1.3)
-            fit(d, (tx[0], y0 + 80 * SS, tx[1], y0 + 104 * SS), "Galaxy AI" if dark else "Galaxy S26 Series", fg, "segoeui.ttf", 0.8, 0.8, 1.3)
+            fit(d, (tx[0], y0 + 24 * SS, tx[1], y0 + 76 * SS), "MYANMAR PLAZA" if not dark else "NEW PHONES", fg, "arialbd.ttf", 0.6, 0.9, 1.3)
+            fit(d, (tx[0], y0 + 80 * SS, tx[1], y0 + 104 * SS), "Ground floor" if dark else "Phones and tablets", fg, "segoeui.ttf", 0.8, 0.8, 1.3)
         for x in cuts[1:-1]:
             d.rectangle(((x - 1) * SS, y0, (x + 1) * SS, y0 + H), fill=(10, 12, 18))
     return im.resize((1024, 1024), Image.LANCZOS)
 
 
 def ribbon3():
-    """3F: a magenta printed band with cyan screens: an international school's adverts (Mar and June 2026)."""
+    """3F: a magenta printed band with cyan screens: in the clips a school's adverts (Mar and June 2026); since 27 Dec the mall's own words, no real school is advertised."""
     im = Image.new("RGB", (1024 * SS, 1024 * SS))
     d = ImageDraw.Draw(im)
     H = 128 * SS
     MG, CY, TL = (222, 24, 132), (150, 222, 236), (20, 116, 122)
-    rows = [[(0, 560, "M", ("LEADING BRITISH", "INTERNATIONAL SCHOOL")), (560, 1024, "C", ("Letter Formation", "Expressive Arts"))],
-            [(0, 440, "T", ("Leading British School", "")), (440, 1024, "M", ("Kings Yangon", "EARLY YEARS PROGRAMME"))],
-            [(0, 520, "C", ("Early Years Programme", "")), (520, 1024, "M", ("LEADING BRITISH", "INTERNATIONAL SCHOOL"))],
-            [(0, 620, "M", ("Kings Yangon", "")), (620, 1024, "T", ("Leading British School", ""))]]
+    rows = [[(0, 560, "M", ("MYANMAR PLAZA", "FOOD AND FUN ON 3F")), (560, 1024, "C", ("Story Time", "Drawing Club"))],
+            [(0, 440, "T", ("Weekend Market", "")), (440, 1024, "M", ("Family Day", "EVERY SATURDAY ON 3F"))],
+            [(0, 520, "C", ("Kids Play Corner", "")), (520, 1024, "M", ("MYANMAR PLAZA", "FOOD AND FUN ON 3F"))],
+            [(0, 620, "M", ("Family Day", "")), (620, 1024, "T", ("Weekend Market", ""))]]
     for r in range(8):
         y0 = r * H
         for a, b, kind, (t1, t2) in rows[r % 4]:
@@ -132,7 +132,7 @@ def ribbon3():
                 for q in range(2):
                     d.rounded_rectangle((x0 + (22 + q * 52) * SS, y0 + (34 + q * 12) * SS, x0 + (62 + q * 52) * SS, y0 + (92 - q * 6) * SS), 8 * SS, fill=(250, 226, 238) if q else (255, 255, 255))
             tx0 = x0 + (130 * SS if kind == "M" else 14 * SS)
-            face = "georgiab.ttf" if kind == "T" or "Kings" in t1 else "arialbd.ttf"
+            face = "georgiab.ttf" if kind == "T" or "Family" in t1 else "arialbd.ttf"
             if kind == "C" and t2:
                 m = (x0 + x1) / 2
                 fit(d, (x0, y0 + 40 * SS, m, y0 + 98 * SS), t1, fg, "georgiab.ttf", 0.5, 0.86, 1.3)

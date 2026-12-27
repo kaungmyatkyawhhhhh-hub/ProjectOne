@@ -24,7 +24,7 @@ INFO = dict(
     barrel_rgb=(15, 15, 16),
     caliper_rgb=(20, 20, 22),
     photo="BugottiC5",
-    tol=0.0005,
+    tol=0.0008,
 )
 
 
@@ -32,7 +32,7 @@ def domes(w, r, turn, level, size):
     """closed round caps on the maker's six-sided bolts (its bolts end flat). Listed before every other layer"""
     top = float(RX - w.bowl_x(r)) * w.sx + level - 0.031
     k = size * 0.80
-    w.layer(w.hole(r, 0, k, n=5, turn=turn), bowl=[(0.0, top - 0.020), (1.05, top - 0.020)], edge=k, wall=0.02)
+    w.layer(w.hole(r, 0, k, n=5, turn=turn), bowl=[(0.0, top - 0.020), (1.05, top - 0.020)], edge=k, wall=0.02, relief=[sink(w.hole(r, 0, k * 0.5, n=5, turn=turn), 0.0, k * 0.3)])  # (a sink of 0 only draws rings, so the mesh has points there)
 
 
 def build(w):

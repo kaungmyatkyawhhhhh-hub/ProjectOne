@@ -25,7 +25,7 @@ INFO = dict(
     barrel_rgb=(32, 32, 34),
     caliper_rgb=(235, 120, 20),
     photo="Dunaseven",
-    tol=0.0028,
+    tol=0.0019,
     tyre_kind="terrain",  # tyre3_terrain_*: made by build/wheels3/Dunaseven/terrain_tyre.py
 )
 
@@ -57,7 +57,7 @@ def build(w):
     body = (disc(1.0) - open_.grow(-0.021)) - slot
     turn5 = w.turn + 61.7  # (one bolt stands on a stem line, the 5 and the 7 share it)
     seats = w.hole(0.204, 0, 0.056, n=5, turn=turn5)
-    w.layer(body, edge=0.005, wall=lambda r: 0.17 - 0.06 * r, draft=0.12, relief=[sink(open_, 0.017, 0.006), sink(disc(0.186), 0.007, 0.006), sink(seats, 0.055, 0.007)])
+    w.layer(body, edge=0.012, wall=lambda r: 0.17 - 0.06 * r, draft=0.12, relief=[sink(open_, 0.017, 0.009), sink(disc(0.186), 0.007, 0.006), sink(seats, 0.055, 0.007)])
     # inside the rim: a light slope, a dark step, a light ledge
     w.layer(ring(0.906, 0.955), bowl=rear(w, [(0.906, 0.052), (0.955, 0.020)]), edge=0.005, wall=0.05, draft=0.05)
     w.layer(ring(0.838, 0.915), bowl=rear(w, [(0.838, 0.122), (0.915, 0.104)]), edge=0.006, wall=0.05, draft=0.1)

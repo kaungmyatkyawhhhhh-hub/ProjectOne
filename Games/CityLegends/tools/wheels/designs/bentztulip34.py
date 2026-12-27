@@ -18,7 +18,7 @@ INFO = dict(
     tyre_rear=(0.285, 0.733, 0.775),
     deep=0.0,
     paint=((15, 15, 17), 0.35, 0.13),
-    bright=((205, 206, 209), 0.85, 0.26),
+    bright=((222, 223, 226), 0.88, 0.25),
     cap_rgb=(18, 18, 20),
     bolt_rgb=(60, 60, 62),
     barrel_rgb=(26, 26, 29),
@@ -37,17 +37,17 @@ def both(pts):
 
 
 def build(w):
-    w.bowl([(0.12, 0.212), (0.27, 0.190), (0.35, 0.161), (0.6, 0.076), (0.8, 0.037), (1.0, 0.0)])
+    w.bowl([(0.12, 0.230), (0.185, 0.224), (0.268, 0.188), (0.35, 0.161), (0.6, 0.076), (0.8, 0.037), (1.0, 0.0)])
     arms = w.bar(ARM, mirror=True)
-    face = (arms | disc(0.284)).join(ring(0.967, 1.0), 0.006)
+    face = (arms | disc(0.296)).join(ring(0.967, 1.0), 0.006)
     # the panel inside a tulip: to the middle of both arms, dished
     panel = w.area(both([(0.26, 0.020), (0.55, 0.028), (0.70, 0.061), (0.80, 0.077), (0.98, 0.085)]), round=0.0)
     dish = w.area(both([(0.62, 0.010), (0.77, 0.043), (0.935, 0.050)]), round=0.009)
-    # the polished ring round the cap stands out of the cover
-    w.layer(disc(0.178), level=-0.034, edge=0.008, wall=0.045, draft=0.45)
+    # a polished sleeve rises out of the cover in a hollow curve and carries the cap
+    w.layer(disc(0.186), level=-0.060, top=disc(0.122), flank=0.050, curve=2, edge=0.004, wall=0.03, draft=0.1)
     w.layer(face, edge=0.004, wall=lambda r: 0.17 - 0.09 * r, draft=0.08, relief=[sink(ring(0.262, 0.270), 0.006, 0.003)])
     # black: the panels, and between the tulips a shelf inside the rim's edge (one piece: that saves a thousand triangles)
-    w.layer((panel | ring(0.880, 1.0)) & disc(0.975), level=0.038, edge=0.006, wall=0.08, draft=0.1, relief=[sink(dish, 0.030, 0.020)])
-    w.machined(face.grow(-0.002) & disc(0.994))
+    w.layer((panel | ring(0.880, 1.0)) & disc(0.975), level=0.038, edge=0.006, wall=0.08, draft=0.1, relief=[sink(dish, 0.024, 0.010)])
+    w.machined((face.grow(-0.002) & disc(0.994)) - ring(0.2635, 0.2685) - disc(0.1115))  # (the joint is a dark line)
     w.bolts(style="none")
-    w.cap(r=0.112, height=0.046, dome=0.006)
+    w.cap(r=0.108, height=0.064, dome=0.006)
