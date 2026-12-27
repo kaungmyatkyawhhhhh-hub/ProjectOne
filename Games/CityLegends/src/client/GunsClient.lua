@@ -314,6 +314,18 @@ local function line(from: Vector3, to: Vector3)
 	end)
 end
 
+local HOT = Color3.fromRGB(255, 243, 214)
+local function glow(muzzle: Attachment): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Name, e.Rate, e.Speed, e.Lifetime, e.LockedToPart = "Burst", 0, NumberRange.new(0), NumberRange.new(0.07), true
+	e.Texture, e.Color = "rbxassetid://83679450963874", ColorSequence.new(Color3.fromRGB(255, 206, 138))
+	e.LightEmission, e.LightInfluence, e.Brightness, e.ZOffset = 1, 0, 2.5, 0.4
+	e.Size, e.Transparency = NumberSequence.new(2.6, 3.6), NumberSequence.new(0.1, 1)
+	e.Rotation = NumberRange.new(0, 360)
+	e.Parent = muzzle
+	return e
+end
+
 local lastScare = 0
 local myGun = "kite" -- (the last one I fired: its hit has its own sound)
 local function looks(who: Player, id: string, from: Vector3, to: Vector3)
@@ -356,7 +368,12 @@ local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 	if flash and muzzle then
 		-- (the drawn flash, a new turn every shot, for two frames)
 		flash.LocalTransparencyModifier = 0
-		flash.Transparency = 0
+		flash.Transparency, flash.Color = 0.15, HOT
+		-- (27 Dec, seen in a Play: alone it was a yellow cartoon star. A soft hot glow over it)
+		local burst = muzzle:FindFirstChild("Burst") :: ParticleEmitter? or glow(muzzle)
+		if burst then
+			burst:Emit(1)
+		end
 		local light = muzzle:FindFirstChildOfClass("PointLight")
 		if light then
 			light.Enabled = true

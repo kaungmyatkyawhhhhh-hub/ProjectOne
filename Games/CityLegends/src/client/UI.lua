@@ -698,7 +698,7 @@ function UI.buildTouchControls()
 	launchBtn.Visible = false
 	local stoodAt: number? = nil
 	UI.showLaunchButton = function(on: boolean)
-		if not on or UI.firstDrive then
+		if not on or UI.firstDrive or UI.newDriver then
 			stoodAt = nil
 		elseif not stoodAt then
 			stoodAt = os.clock()
@@ -949,7 +949,7 @@ local function touchVisible()
 		touchHolder.Visible = hud.Visible and not touchOnFoot
 		local icons = touchPillParent and touchPillParent:FindFirstChild("Icons")
 		if icons then
-			(icons :: Frame).Visible = touchHolder.Visible and not UI.firstDrive
+			(icons :: Frame).Visible = touchHolder.Visible and not UI.firstDrive and not UI.newDriver
 		end
 		-- (25 Dec) a new player's first drive: GAS, the arrows and BRAKE, nothing else
 		local pills, drift = touchPillParent and touchPillParent:FindFirstChild("Pills"), touchHolder:FindFirstChild("DRIFT", true)
@@ -957,7 +957,7 @@ local function touchVisible()
 			(pills :: Frame).Visible = not UI.firstDrive
 		end
 		if drift then
-			(drift :: any).Visible = not UI.firstDrive
+			(drift :: any).Visible = not UI.firstDrive and not UI.newDriver
 		end
 		if not touchHolder.Visible then
 			UI.closeCarMenu()
@@ -2378,8 +2378,11 @@ local FIRST = { SideButtons = true, TopBars = true, Level = true, FuelGauge = tr
 local ROOKIE = { RewardsPill = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
 -- (27 Dec) CELL while a new player's first visit is in the prison (client/JailClient): the map, the card and PUNCH are left
 local CELL = { SideButtons = true, Cash = true, Level = true, TopBars = true, RewardsPill = true, DailyCard = true, KeysButton = true }
+-- (27 Dec, seen in a Play: 14 things to press the first time he sat in his car) NEWDRIVER from his first car to his first robbery: the
+-- pedals, the arrows, GET OUT, the money, the map and the dial; the rest hops in when he has his first loot (client/RoundClient)
+local NEWDRIVER = { SideButtons = true, TopBars = true, Level = true, Keys = true, RewardsPill = true, DailyCard = true, KeysButton = true, Cash2xBadge = true, CashPlus = true, CarStrip = true }
 local LISTS = { Cash = true } -- every name of all of them
-for _, list in { CALM, FIRST, ROOKIE, CELL } do
+for _, list in { CALM, FIRST, ROOKIE, CELL, NEWDRIVER } do
 	for n in list do
 		LISTS[n] = true
 	end
@@ -2388,6 +2391,7 @@ local ROOKIE_LEVEL = 6 -- (the first drive alone gives two or three levels)
 local calmOn, rookie = false, false
 UI.firstDrive = false
 UI.firstCell = false
+UI.newDriver = false
 UI.startMenu = false -- (MainMenu: the start screen is up)
 local held: { [GuiObject]: boolean } = {} -- hidden by these lists: what the rest of the game wants it to be
 local watched: { [GuiObject]: boolean } = {}
@@ -2399,7 +2403,7 @@ local function refreshHidden()
 	for n in LISTS do
 		local g = hud:FindFirstChild(n, true) :: any
 		if g and g:IsA("GuiObject") then
-			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n]) or (UI.firstCell and CELL[n])
+			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n]) or (UI.firstCell and CELL[n]) or (UI.newDriver and NEWDRIVER[n])
 			if hide and held[g] == nil then
 				held[g] = g.Visible
 				if not watched[g] then
@@ -2454,6 +2458,17 @@ function UI.setFirstDrive(on: boolean)
 	hud:SetAttribute("FirstDrive", on or nil) -- (Minimap)
 	refreshHidden()
 	dimPedals()
+	touchVisible()
+	if not on then
+		tilesIn()
+	end
+end
+function UI.setNewDriver(on: boolean)
+	if on == UI.newDriver then
+		return
+	end
+	UI.newDriver = on
+	refreshHidden()
 	touchVisible()
 	if not on then
 		tilesIn()
@@ -3100,7 +3115,7 @@ local function addNews(n: News)
 			local covered = -1
 			while true do
 				-- (26 Dec: and so has a robbery's pay card)
-				if UI.startMenu or loadingFrame or UI.screen():FindFirstChild("PayCard", true) or UI.bigWords or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
+				if UI.startMenu or loadingFrame or (news[1].level and UI.modalOpen) or UI.screen():FindFirstChild("PayCard", true) or UI.bigWords or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
 					covered = os.clock()
 				end
 				if not UI.firstDrive and os.clock() - covered >= 0.6 then

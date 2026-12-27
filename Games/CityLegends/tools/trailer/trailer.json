@@ -184,14 +184,14 @@
    "place": "the prison's cell house, cell 4 (where a player alone starts). All points of this shot are in the prison's own plan (PrisonData.Frame)",
    "hour": 21,
    "rain": false,
-   "action": "He holds the bars of his cell. On the second beat the door slides open, on the third he runs out into the hall, towards us, between the galleries.",
+   "action": "Close: his face between the bars of his cell, up on his toes. On the second beat the door slides open, on the third he runs out into the hall, towards us, between the galleries.",
    "one_thing": "the door that opens, then him",
    "people": [
     {
      "who": "the player, own avatar (R15)",
      "path": [
-      {"t": 4.65, "pos": [-358.25, 0.4, 139.95]},
-      {"t": 4.785, "pos": [-358.05, 0.4, 140.35]},
+      {"t": 4.65, "pos": [-358.25, 1.35, 139.95]},
+      {"t": 4.785, "pos": [-358.05, 0.9, 140.35]},
       {"t": 4.9, "pos": [-357.8, 0.4, 141.9]},
       {"t": 5.02, "pos": [-356.2, 0.4, 144.1]},
       {"t": 5.15625, "pos": [-353.5, 0.4, 146.1]},
@@ -201,8 +201,8 @@
     }
    ],
    "camera": [
-    {"t": 3.75, "pos": [-354.6, 7.2, 148.6], "look": [-358.5, 4.7, 140.0], "fov": 46},
-    {"t": 4.21875, "pos": [-354.3, 6.8, 148.9], "look": [-358.4, 4.7, 140.2], "fov": 47},
+    {"t": 3.75, "pos": [-355.6, 7.0, 147.6], "look": [-358.3, 5.9, 140.0], "fov": 30},
+    {"t": 4.21875, "pos": [-355.2, 6.8, 148.0], "look": [-358.3, 5.8, 140.1], "fov": 33},
     {"t": 4.6875, "pos": [-352.4, 5.3, 149.9], "look": [-357.9, 4.9, 141.0], "fov": 50},
     {"t": 5.15625, "pos": [-343.6, 3.9, 150.8], "look": [-353.9, 4.9, 146.0], "fov": 56},
     {"t": 5.625, "pos": [-335.3, 3.5, 149.8], "look": [-344.6, 5.2, 149.1], "fov": 62}

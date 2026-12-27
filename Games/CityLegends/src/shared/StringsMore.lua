@@ -925,6 +925,7 @@ local T: { [string]: { any } } = {
 	["truck.name"] = { "Cash truck", "ငွေသယ်ကား", true },
 	["truck.live"] = { "LIVE · Cash truck on Kabar Aye Pagoda Road: green $ on the map", "LIVE · Kabar Aye Pagoda Road မှာ ငွေသယ်ကား: မြေပုံပေါ်က အစိမ်းရောင် $", true },
 	-- (26 Dec, night) the City Police station and its jail: client/JailClient, shared/TravelSpots
+	["jail.breakout"] = { "BREAK OUT", "ထောင်ဖောက်ပြေးပါ", true },
 	["jail.outIn"] = { "OUT IN %d:%02d", "%d:%02d အကြာ လွတ်မည်", true },
 	["jail.ride"] = { "Stay inside until the doors open", "တံခါးပွင့်တဲ့အထိ ကားထဲမှာ နေပါ", true },
 	["jail.door"] = { "Your door opens in %d", "%d စက္ကန့်အကြာ တံခါး ပွင့်မယ်", true },

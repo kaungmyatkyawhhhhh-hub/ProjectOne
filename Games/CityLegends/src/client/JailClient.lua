@@ -27,6 +27,7 @@ local Pack = require(script.Parent:WaitForChild("PackKit"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local HandGames = require(script.Parent:WaitForChild("HandGames"))
+local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 local Bits = if JD.Grate then require(script.Parent:WaitForChild("PrisonBits")) :: any else nil
 
 local Theme = Config.Theme
@@ -464,8 +465,8 @@ local function show(id: string, icon: string, at: Vector3?, word: string)
 	end
 end
 -- (27 Dec, first real Play: out of his cell the CABLE sign hung 30 studs to the right, outside the picture) no sign to be seen:
--- its picture and an arrow stand near the edge of the screen, on its side. Several: the nearest one
-local pointer: any, pointerPic: any, pointerArrow: any, pointerOf = nil, nil, nil, ""
+-- its word and an arrow stand near the edge of the screen, on its side. Several: the nearest one
+local pointer: any, pointerWord: any, pointerArrow: any, pointerOf = nil, nil, nil, ""
 local function point()
 	local cam, root = workspace.CurrentCamera, myRoot()
 	local best: string?, far = nil, math.huge
@@ -492,17 +493,18 @@ local function point()
 		return
 	end
 	if not pointer then
-		local w = if UI.isTouch then 30 else 50
-		pointer = Pack.new("Frame", { Name = "JailPointer", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(w * 2.6, w * 2.6), Visible = false, Parent = UI.screen() })
-		pointerArrow = Pack.icon("up", w, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = pointer })
+		local w = if UI.isTouch then 40 else 58
+		pointer = Pack.new("Frame", { Name = "JailPointer", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(w * 3.6, w * 2.6), Visible = false, Parent = UI.screen() })
+		pointerArrow = Pack.icon("up", w, { Name = "Arrow", ImageColor3 = GoalLight.COLOR, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = pointer })
 	end
 	local s = signs[best]
-	if pointerOf ~= best then
-		pointerOf = best
-		if pointerPic then
-			pointerPic:Destroy()
+	-- (the sign's word, not its picture: the cable's picture is an arrow too, and two arrows say nothing)
+	if pointerOf ~= s.word.Text then
+		pointerOf = s.word.Text
+		if pointerWord then
+			pointerWord:Destroy()
 		end
-		pointerPic = Pack.icon(s.icon, if UI.isTouch then 27 else 45, { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = pointer })
+		pointerWord = Pack.text(pointerOf, if UI.isTouch then 17 else 25, 2, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.3), Parent = pointer })
 	end
 	local x, y = JailClient.edge(cam.CFrame:PointToObjectSpace(s.at.WorldPosition))
 	pointer.Position = UDim2.fromScale(0.5 + x * 0.33, 0.54 + y * 0.26) -- (clear of the thumbs, the card and the map)

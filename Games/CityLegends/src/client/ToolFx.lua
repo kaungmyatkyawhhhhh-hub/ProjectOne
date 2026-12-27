@@ -246,7 +246,7 @@ local HOLD: { [string]: { at: Vector3, yaw: number } } = {
 local SHOULDER, ARM = Vector3.new(0.916, 0.603, 0.019), 2.373 -- (that avatar's)
 local BELLY = Vector3.new(0, -0.75, 0.35) -- (where the left hand goes to load)
 type Turn = { j: any, turn: CFrame, base: CFrame?, wrote: CFrame? }
-type Long = { t: number, kick: number, from: number, till: number, turns: { Turn }, right: Attachment, left: Attachment, ik: { IKControl }, chest: CFrame, at: Vector3, hand: CFrame, front: Vector3 }
+type Long = { t: number, kick: number, from: number, till: number, turns: { Turn }, right: Attachment, left: Attachment, ik: { IKControl }, chest: CFrame, at: Vector3, hand: CFrame, front: Vector3, root: BasePart, body: BasePart, palm: BasePart, grip: any, weld: Weld }
 local longs: { [Tool]: Long } = {}
 local aiming: RBXScriptConnection? = nil
 
@@ -272,8 +272,12 @@ local function aim(dt: number)
 		end
 		local k = if h.till > h.from then (t - h.from) / (h.till - h.from) else 1
 		local dip = smooth(math.min(k, 1 - k) / 0.15)
-		local gun = h.chest * CFrame.new(h.at + Vector3.new(0, -0.3 * dip, 0.16 * h.kick)) * CFrame.Angles(0.05 * h.kick - 0.35 * dip, 0, 0.3 * dip) * CFrame.Angles(0, math.pi, 0)
+		-- (level whatever the body does: standing he leans 11 degrees forward, running more)
+		local level = h.body.CFrame:ToObjectSpace(h.root.CFrame).Rotation
+		local gun = CFrame.new((h.chest * CFrame.new(h.at)).Position) * level * CFrame.new(0, -0.3 * dip, 0.34 * h.kick) * CFrame.Angles(0.09 * h.kick - 0.35 * dip, 0, 0.3 * dip) * CFrame.Angles(0, math.pi, 0)
 		h.right.CFrame = gun * h.hand
+		-- (held by the chest while it is up: a wrist bends too little, in the hand it pointed 9 degrees down standing, 30 running)
+		h.weld.C0 = if up < 1 then (h.body.CFrame:ToObjectSpace(h.palm.CFrame) * h.grip.C0 * h.grip.C1:Inverse()):Lerp(gun, up) else gun
 		-- (loading: from the front to the magazine, a tug, and back)
 		local reach = smooth(math.min(k - 0.12, 0.88 - k) / 0.14)
 		local tug = Vector3.new(0, -0.3 * math.max(0, math.sin((k - 0.26) / 0.48 * math.pi * 2)) * reach, 0)
@@ -297,7 +301,10 @@ local function lower(tool: Tool)
 				q.j.Transform = q.base
 			end
 		end
-		for _, x in { h.right, h.left, h.ik[1], h.ik[2] } :: { Instance } do
+		if h.grip.Parent then
+			h.grip.Enabled = true -- (back in the hand)
+		end
+		for _, x in { h.right, h.left, h.weld, h.ik[1], h.ik[2] } :: { Instance } do
 			x:Destroy()
 		end
 	end
@@ -310,7 +317,7 @@ local function shoulder(tool: Tool)
 		return
 	end
 	local part: { [string]: any } = {}
-	for _, n in { "Humanoid", "UpperTorso", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftHand" } do
+	for _, n in { "Humanoid", "HumanoidRootPart", "UpperTorso", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftHand" } do
 		part[n] = character:WaitForChild(n, 3)
 		if not part[n] then
 			return -- (an R6 body: one hand, as before)
@@ -338,17 +345,24 @@ local function shoulder(tool: Tool)
 		a.Parent = part.UpperTorso
 		local k = Instance.new("IKControl")
 		k.Name = a.Name
-		k.Type = Enum.IKControlType.Transform
+		k.Type = if side == "Right" then Enum.IKControlType.Position else Enum.IKControlType.Transform -- (the right wrist can't bend that far: the hand came 0.6 short)
 		k.ChainRoot, k.EndEffector, k.Target = part[side .. "UpperArm"], part[side .. "Hand"], a
 		k.SmoothTime, k.Weight = 0, 0
 		marks[i], ik[i] = a, k
 	end
+	local weld = Instance.new("Weld")
+	weld.Name = "Shoulder"
+	weld.Part0, weld.Part1 = part.UpperTorso, tool:FindFirstChild("Handle") :: BasePart
+	weld.C0 = part.UpperTorso.CFrame:ToObjectSpace((weld.Part1 :: BasePart).CFrame)
+	grip.Enabled = false
+	weld.Parent = part.UpperTorso
 	longs[tool] = {
 		t = 0, kick = 0, from = 0, till = 0, turns = turns, right = marks[1], left = marks[2], ik = ik,
 		chest = turn:Inverse(),
 		at = (if mark then mark.Position else SHOULDER * size) + (where.at - SHOULDER) * size,
 		hand = grip.C1 * grip.C0:Inverse(),
 		front = front.Position - Vector3.new(0, 0.25, 0), -- (from below)
+		root = part.HumanoidRootPart, body = part.UpperTorso, palm = part.RightHand, grip = grip, weld = weld,
 	}
 	tool:GetAttributeChangedSignal("LoadTill"):Connect(function()
 		local h, till = longs[tool], tool:GetAttribute("LoadTill")

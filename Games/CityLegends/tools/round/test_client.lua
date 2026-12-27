@@ -19,7 +19,7 @@ local function fresh()
 	W = w -- (the loops of the player before keep their own)
 	workspace.CurrentCamera.p.CFrame = setmetatable({}, { __index = function(_, k) return k == "Position" and w.at or nil end })
 	mods = {
-		UI = { isTouch = true, modalOpen = false, firstDrive = false, screen = function() return R.gui end, fade = function(on) w.black = on end, toast = function(s) table.insert(w.toasts, s) end, popup = function() end, formatCash = tostring, showHud = function(on) w.hud = on end },
+		UI = { isTouch = true, modalOpen = false, firstDrive = false, screen = function() return R.gui end, fade = function(on) w.black = on end, toast = function(s) table.insert(w.toasts, s) end, popup = function() end, formatCash = tostring, showHud = function(on) w.hud = on end, setNewDriver = function(on) w.quiet = on w.quiets = (w.quiets or 0) + 1 end },
 		Audio = { play = function(k) table.insert(w.sounds, k) return Instance.new("Sound") end, ui = function(k) table.insert(w.sounds, "UI" .. k) end },
 		SoundPlay = { has = function() return false end, play = function() end },
 		PackKit = { isUp = function() return false end, new = function() end, text = function() end, band = function(_, words, small) table.insert(w.bands, { words, small, R.now }) end, WHITE = Color3.new(1, 1, 1) },
@@ -68,12 +68,15 @@ W.black = true
 R.run(3)
 check(W.menu and W.opens[1] == "game" and W.opens[2] == "CLAIM" and #W.opens == 2 and not W.black, "out without a car: the pick of three opens once, over the street")
 check(#W.bands == 0, "no goal while he picks")
+check(W.quiet == true and W.quiets == 1, "his first car: the extra buttons are away")
 me:SetAttribute("Lockup", 5)
 R.run(1)
 check(not W.menu, "caught while he picks: the pick goes")
+check(W.quiet == false and W.quiets == 2, "caught: the extra buttons are back")
 me:SetAttribute("Lockup", nil)
 R.run(3)
 check(W.menu and #W.opens == 4, "out again: the pick is back")
+check(W.quiet == false and W.quiets == 2, "the clean first drive comes once in a visit")
 mods.MainMenu.close()
 me:SetAttribute("PickCar", nil)
 W.driving, mods.OnFoot.active = true, false

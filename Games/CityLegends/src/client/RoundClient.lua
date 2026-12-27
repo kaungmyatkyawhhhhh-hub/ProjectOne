@@ -38,6 +38,8 @@ local inCar, pickAt = 0, 0 -- seconds in the car; seconds the car pick is wanted
 local picking = false
 local patrol = false -- the police side was picked, its first word is due
 local newHere = false -- his first drive was in this visit
+local quietFor = 0 -- s left of the clean first drive (UI.setNewDriver)
+local QUIET = 240 -- (at most: somebody who only drives around gets his buttons too)
 
 local function again(seconds: number)
 	due, notBefore = true, os.clock() + seconds
@@ -100,6 +102,10 @@ local function tick(dt: number, MainMenu: any)
 		pickAt += dt
 		if pickAt >= 1 and not UI.modalOpen and not MainMenu.isOpen() and (OnFoot.active or Driving.isDriving()) then
 			picking = true
+			if newHere and quietFor == 0 then
+				quietFor = QUIET
+				UI.setNewDriver(true)
+			end
 			UI.fade(false, 0.3) -- (black since the way out: JailClient waits for a car)
 			MainMenu.open(false)
 			MainMenu.show("CLAIM")
@@ -111,6 +117,13 @@ local function tick(dt: number, MainMenu: any)
 		MainMenu.close() -- (caught with the pick still open)
 	end
 	picking = false
+	if quietFor > 0 then
+		quietFor -= dt
+		if quietFor <= 0 or player:GetAttribute("Loot") or player:GetAttribute("Lockup") or player:GetAttribute("Officer") or (player:GetAttribute("Wanted") or 0) :: number > 0 then
+			quietFor = -1 -- (once in a visit)
+			UI.setNewDriver(false)
+		end
+	end
 	if due and os.clock() >= notBefore and inCar >= IN_CAR and free() then
 		goal()
 	elseif patrol and inCar >= IN_CAR and player:GetAttribute("Officer") then

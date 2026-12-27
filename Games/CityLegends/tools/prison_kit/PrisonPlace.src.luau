@@ -22,7 +22,7 @@ local LOOK = {
 	ConcreteWall = { M.Concrete, "YgnConcreteStained" }, ConcreteWallIn = { M.Concrete, "YgnConcreteStained" },
 	Steel = STEEL, Bars1 = STEEL, Bars2 = STEEL, Bars = STEEL, SteelTop = { M.Metal, "YgnSteelPainted", WHITE, 0.06 }, Fan = PLAIN,
 	Glass = { M.SmoothPlastic, "", WHITE, 0.12 }, GlassLit = { M.SmoothPlastic, "", rgb(214, 222, 255) }, Tubes = { M.Neon, "", rgb(255, 236, 204) },
-	InFloor = { M.Concrete, "YgnConcreteBare", WHITE, 0.03 }, Tiles = { M.CeramicTiles, "YgnTilesShophouse" }, Wood = { M.WoodPlanks, "YgnWoodRaw" }, Cloth = { M.Fabric, "YgnCanvas" },
+	InFloor = { M.Concrete, "YgnConcreteBare", rgb(150, 190, 198), 0.03 }, Tiles = { M.CeramicTiles, "YgnTilesShophouse" }, Wood = { M.WoodPlanks, "YgnWoodRaw" }, Cloth = { M.Fabric, "YgnCanvas" },
 	Roof = STEEL, Tanks = { M.SmoothPlastic, "", WHITE, 0.03 }, Lines = { M.SmoothPlastic, "CL_RoadPaintWorn" }, Things = PLAIN, Wire = PLAIN, Clay = PLAIN, Ball = PLAIN, PunchBag = { M.Fabric, "YgnCanvas" },
 	Ground = { M.Asphalt, "YgnAsphaltWorn" }, YardGround = { M.Ground, "YgnDirtPacked" }, YardSand = { M.Ground, "YgnDirtPacked" }, Lawn = { M.Grass, "", rgb(164, 169, 124) },
 	DrainBrick = { M.Brick, "YgnBrickRed" }, DrainConcrete = { M.Concrete, "YgnDrainSlab" }, Water = { M.SmoothPlastic, "CL_GlassGloss", rgb(52, 60, 46), 0.05, 0.08 },

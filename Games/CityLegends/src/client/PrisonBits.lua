@@ -578,11 +578,12 @@ local function ripples()
 	local sheet = R.wall("Ripples", v(90, 0.2, 7.6), R.folder)
 	sheet.CanCollide = false
 	sheet.CFrame = F * CFrame.new(-85.5, -10.82, 286) -- (its top 0.06 over the water)
-	for i, tile in { 13, 8.5 } do
+	for i, tile in { 9, 6 } do
 		local x = Instance.new("Texture")
 		x.Name, x.Face, x.Texture = "Ripples", Enum.NormalId.Top, "rbxassetid://112749352921981"
 		x.StudsPerTileU, x.StudsPerTileV = tile, tile
-		x.Transparency = if i == 1 then 0.5 else 0.72
+		x.Transparency = if i == 1 then 0.86 else 0.92 -- (0.5 and 0.72 looked like a swimming pool)
+		x.Color3 = Color3.fromRGB(150, 196, 190)
 		x.ZIndex = i
 		x.Parent = sheet
 		stream[i] = x
