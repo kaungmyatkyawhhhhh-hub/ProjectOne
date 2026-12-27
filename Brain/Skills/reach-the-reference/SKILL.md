@@ -70,6 +70,19 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 28 Dec 2026, Creature TD, first living spot (lagoon on the Plains): tie a reaction to something that always happens in view. "When the boss comes close" would never have been seen, he dies earlier; his whistle always happens.
+- Same run: film it from the player's own camera. Three birds 0.17 s apart were one red blob; about a second apart, wings always moving and little tilt, they read as birds. Measure it: the gap in wing spans as the camera sees it.
+- Same run: whatever is stored for "next time" (a whistle, a timer) must be cleared when the thing is switched off.
+- 28 Dec 2026, Creature TD, layered sounds for all eight units: the owner chose the new Llanero ("New is better"). Keep what already fits as the main layer and add to it; replace only what is wrong (a cucumber that sounded like water).
+- Same run: a limit that is fine alone can silence a full server. Simulate the fullest match and count what nobody hears.
+- Same run: a measuring tool can cut its data without an error (8192 values a call). Check the length of what you got.
+- 28 Dec 2026, Creature TD, first layered sound (Llanero): measure the real waveform, not the title. Cut only at quiet spots, give all versions the same energy, and make old and new equally loud before anyone compares: the louder one always wins.
+- Same run: a signature sound needs a reason (ricochet only off a shield), else it nags at two shots a second. Count that no sound is cut off by its own next use.
+- Same run: a fresh checker found an old fault and two checks that could not fail. Take the thing out once and see the check fail.
+- 27 Dec 2026, Creature TD, first run of the test without a tutorial: write the right answers down before asking. Besides "where next?", ask how to reach the next goal ("your fighter should get stronger, what do you do?"): the agents found every button in front of them, and only that question showed what was missing.
+- Same run: "how sure are you" finds weak spots that a right answer hides (all three right, but 4 of 10 sure).
+- Same run: hide hints on the player's screen only, every frame (the game sets them back), wait until everything has loaded, and keep the test tool's own cursor out of the pictures.
+- Same run: read the error log of the run too. A live fault was found there, not by the agents.
 - 27 Dec, rounds of ten (GYM ARC, icon and thumbnail, 4 rounds each, 3 judges): action (something flies, breaks, smashes) beats a big calm face, and one joke beats two. From 12th to about 3rd of 13, from 9th to 2nd of 10. Compute every place from the judges' lists by program; I counted wrong by eye.
 - 27 Dec, a winner can tell the wrong story: a flying fist led narrowly, but a judge read it as a fighting game. Ask what the game is; in a close vote take the picture of something really in the game.
 - 27 Dec, many look-alikes of ours on one judge sheet blur together and lose places. Last vote: three of ours at most.

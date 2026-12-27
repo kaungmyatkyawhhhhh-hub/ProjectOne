@@ -22,6 +22,14 @@ New thumbnail over 1.67 % after 1,000 views = it stays. Under 1.4 % = off. The i
 
 **How to upload there with a tool:** press "Upload thumbnails" first, then give the file. Without the press the page ignores the file.
 
+## The four best ads as thumbnails (27 Dec, about 17:00 UTC)
+Owner: "we can use the good ad creatives as our game thumbnail". The good ones = 2 giant shadow, 3 tiny you huge you, 4 plus one, 5 too many plates.
+- On the game's own page: 4, 5 and 2 are uploaded and come first. That page holds 10 at most, so number 3 has no place there until an old one is removed (owner's yes).
+- On the Home list (its own list, a separate upload, 5 active at most): LIVE since about 17:10 UTC: 2, 3, 4, 5 and the best old one (7'0", 1.66 %, 19,840 views) as the measure. Off, still in the list: 1.40, 1.47, 1.53 % and the one with Flint (82 views, 1 play).
+- **Look again on 3 Jan.** A new one over 1.66 % after 1,000 views stays, under 1.4 % goes off. Roblox gives new ones little traffic first.
+- After many reloads the list says "Request failed": wait 5 minutes, never press Save Changes while it is empty.
+- The page takes at most 3 MB a picture. The owner's copies are in Downloads/GYM ARC ads.
+
 ## Shirt colour from above (v5127)
 Owner: "The colourings arent the same from the top view". The shoulders were 82,82,86 (darker, bluish), the shirt 84 to 92 grey. Now `DarkOutfit.Trunk` = 88,88,89.
 
