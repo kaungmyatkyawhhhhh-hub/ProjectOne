@@ -2,21 +2,24 @@
   music  build/trailer/music_raw.wav: the song cut to the film's marks, played in the browser and recorded (a click one second before it starts)
   game   build/trailer/snd/<a>_<b>.mp4: the shots filmed once more at normal speed with the radio off: the game's own engine, siren, doors
   single recordings of blind.py's clips (scratch folder, argument 1): the cell door, the cable, the bell, the notes, the bus horn
-Levels as in trailer.json: engines 8 under the music, siren 14, small sounds 10; engines duck 4 dB on the two drops."""
+Levels as in trailer.json: engines 8 under the music, siren 14, small sounds 10; engines duck 4 dB on the two drops.
+  second word "nomusic": the game's own sounds only -> trailer_nomusic.mp4 (the song needs the owner's paid plan before it may be published)"""
 import json, subprocess, sys, wave, os
 import numpy as np, imageio_ffmpeg
 sys.path.insert(0, 'tools/sound')
 from blind import load
 FF, B, S, R = imageio_ffmpeg.get_ffmpeg_exe(), 'build/trailer/', sys.argv[1], 48000
-N = 30 * R
+N = 30 * R; MUSIC = 'nomusic' not in sys.argv; OUT = B + ('trailer_draft.mp4' if MUSIC else 'trailer_nomusic.mp4')
 def rms(x): return float(np.sqrt(np.mean(x ** 2)) + 1e-9)
 def two(x): return np.stack([x, x], 1) if x.ndim == 1 else x
-w = wave.open(B + 'music_raw.wav'); m = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels())[:, :2].astype(float) / 32768
-assert w.getframerate() == R
-e = np.abs(m).max(1); assert e.max() > .3, 'the recording is silent (loudest %.4f): record the music again' % e.max(); i = int(np.argmax(e > .15)); m = m[i + R - 100:][:N]; m = np.pad(m, ((0, N - len(m)), (0, 0)))
-for a, b in ((6.8, 7.5), (22.266, 22.5)): assert rms(m[int((a + .03) * R):int((b - .03) * R)]) < .004, 'the music is not silent at %.1f: the start is wrong' % a
-loud = rms(m[int(7.5 * R):int(18.75 * R)]); assert loud > .02, 'no music after the first drop'
-m *= .16 / loud
+m = np.zeros((N, 2))
+if MUSIC:
+    w = wave.open(B + 'music_raw.wav'); m = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels())[:, :2].astype(float) / 32768
+    assert w.getframerate() == R
+    e = np.abs(m).max(1); assert e.max() > .3, 'the recording is silent (loudest %.4f): record the music again' % e.max(); i = int(np.argmax(e > .15)); m = m[i + R - 100:][:N]; m = np.pad(m, ((0, N - len(m)), (0, 0)))
+    for a, b in ((6.8, 7.5), (22.266, 22.5)): assert rms(m[int((a + .03) * R):int((b - .03) * R)]) < .004, 'the music is not silent at %.1f: the start is wrong' % a
+    loud = rms(m[int(7.5 * R):int(18.75 * R)]); assert loud > .02, 'no music after the first drop'
+    m *= .16 / loud
 out = np.zeros((N, 2)) + m
 sm = lambda x, n: np.convolve(x, np.ones(n) / n, 'same')
 G = {}
@@ -52,5 +55,5 @@ k = 480; g = np.array([g[max(0, j - k):j + k].min() for j in range(0, N, k)]); g
 out = np.clip(out * g[:, None], -lim, lim)
 with wave.open(B + 'mix.wav', 'wb') as o:
     o.setnchannels(2); o.setsampwidth(2); o.setframerate(R); o.writeframes((out * 32767).astype(np.int16).tobytes())
-subprocess.run([FF, '-y', '-loglevel', 'error', '-i', B + 'film.mp4', '-i', B + 'mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', '30', '-movflags', '+faststart', B + 'trailer_draft.mp4'], check=True)
-q = R // 2; print('peak before the ceiling %.2f' % pk); print(' '.join('%.0f' % (20 * np.log10(rms(out[j:j + q]))) for j in range(0, N, q))); print(os.path.getsize(B + 'trailer_draft.mp4') // 1024, 'kB')
+subprocess.run([FF, '-y', '-loglevel', 'error', '-i', B + 'film.mp4', '-i', B + 'mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', '30', '-movflags', '+faststart', OUT], check=True)
+q = R // 2; print('peak before the ceiling %.2f' % pk); print(' '.join('%.0f' % (20 * np.log10(rms(out[j:j + q]))) for j in range(0, N, q))); print(os.path.getsize(OUT) // 1024, 'kB')

@@ -597,11 +597,13 @@ def flange(c, car, off=.0046):
         p = np.asarray(car.P[k], float); m = p.mean(1); f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); a = np.linalg.norm(f, axis=1); f = f/np.maximum(a, 1e-12)[:, None]; x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; o = f[:, 0]*np.sign(m[:, 0])
         j = np.where((a > 1e-7) & (x > .55) & (z > -.95) & (z < 1.32) & (y < .64) & ((y > .05) & (o > .35) | (y > -.16) & (z > .93) & ((o > .3) | (f[:, 2] < -.4)) | (y > -.41) & (x > .72) & (z > .21) & (z < .37) & ((o > .3) | (np.abs(f[:, 2]) > .5))))[0]
         if not len(j): continue
-        q = np.einsum('kj,njc->nkc', W, p[j]).reshape(-1, 3); n = np.repeat(f[j], len(W), 0); see = np.zeros(len(q), bool)
+        q = np.einsum('kj,njc->nkc', W, p[j]).reshape(-1, 3); n = np.repeat(f[j], len(W), 0); see = np.zeros(len(j), int)
         for e in ring:
-            d = q-e; L = np.linalg.norm(d, axis=1); d = d/L[:, None]; i = np.where((-(d*n).sum(1) > 1e-3) & ~see)[0]
-            if len(i): see[i] = _cast(np.repeat(e[None], len(i), 0), d[i], 9., t.B, t.K, t.S, two, True)[0] > L[i]-.0015
-        j = j[~see.reshape(-1, len(W)).any(1)]; q = p[j]; _, i = np.unique((q.reshape(-1, 3)*5000).round().astype(int), axis=0, return_inverse=True); i = i.ravel(); v = np.zeros((i.max()+1, 3)); np.add.at(v, i, np.repeat(f[j], 3, 0)); v = unit(v)[i]; g = np.repeat(f[j], 3, 0); c.raw('Hard', (q.reshape(-1, 3)+v*(off/np.clip((v*g).sum(1), .6, 1))[:, None]).reshape(-1, 3, 3), (17, 17, 19), 40, 'flange')
+            d = q-e; L = np.linalg.norm(d, axis=1); d = d/L[:, None]; i = np.where(-(d*n).sum(1) > 1e-3)[0]; h = np.zeros(len(q), bool)
+            if len(i): h[i] = _cast(np.repeat(e[None], len(i), 0), d[i], 9., t.B, t.K, t.S, two, True)[0] > L[i]-.0015
+            see += h.reshape(-1, len(W)).any(1)
+        j = j[see < 12]; q = p[j];                                                               # (12 of the 72 places: the kit's own measure for what the outside sees)
+        _, i = np.unique((q.reshape(-1, 3)*5000).round().astype(int), axis=0, return_inverse=True); i = i.ravel(); v = np.zeros((i.max()+1, 3)); np.add.at(v, i, np.repeat(f[j], 3, 0)); v = unit(v)[i]; g = np.repeat(f[j], 3, 0); c.raw('Hard', (q.reshape(-1, 3)+v*(off/np.clip((v*g).sum(1), .6, 1))[:, None]).reshape(-1, 3, 3), (17, 17, 19), 40, 'flange')
 def build(car, side=1):
     car.P.pop('SeeThrough_Window3', None)                                                    # the mesh glass in the bonnet's scoop is no window of the cabin: the paint under it stays paint, no rubber skin
     c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; flange(c, car); lean(c)
