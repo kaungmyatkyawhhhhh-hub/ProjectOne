@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+Holder: gym-arc-three-fixes | Since: 2026-12-27 14:43 UTC | Heartbeat: 2026-12-27 14:43 UTC | Status: WORKING | Doing: one short Play, calm aura pictures again without the white outline (5 to 10 minutes), saves nothing in the place
 Holder: gym-arc-three-fixes | Since: 2026-12-27 14:38 UTC | Heartbeat: 2026-12-27 14:41 UTC | Status: DONE | Doing: calm aura pictures finished, nothing saved in the place, FreshPlayer off, no Test values, Studio in Edit
 Holder: gym-arc-three-fixes | Since: 2026-12-27 14:38 UTC | Heartbeat: 2026-12-27 14:38 UTC | Status: WORKING | Doing: one short Play for the calm auras (15 to 20 minutes), saves nothing in the place
 Holder: gym-arc-older-look | Since: 2026-12-27 14:12 UTC | Heartbeat: 2026-12-27 14:36 UTC | Status: DONE | Doing: v5156 saved, not published: one speech box for every character. FreshPlayer off, no test flags, Studio in Edit
@@ -11,4 +12,3 @@ Holder: gym-arc-older-look has Studio (its own WORKING line of 14:12 UTC is just
 Holder: gym-arc-three-fixes | Since: 2026-12-27 14:12 UTC | Heartbeat: 2026-12-27 14:16 UTC | Status: WORKING | Doing: one short Play for the calm auras (15 minutes, internet was down), saves nothing. Next: GYM ARC less childish look (speech box)
 Holder: gym-arc-older-look | Since: 2026-12-27 14:12 UTC | Heartbeat: 2026-12-27 14:12 UTC | Status: WORKING | Doing: owner said yes to the new speech box: every spoken line goes through it (StoryClient, TrainerFollowClient, RivalClient, BossGateClient, QuestClient, CoachDialog, IntroCutscene, Cine, Speech, GlowUI, GymArcCheck), then one save (about 50 minutes). FreshPlayer is ON during my Plays only. Don't press Play, don't save
 Holder: gym-arc-three-fixes | Since: 2026-12-27 14:11 UTC | Heartbeat: 2026-12-27 14:11 UTC | Status: WORKING | Doing: last picture round of the calm light-only auras, Play on temporary data, saves nothing, about 20 minutes
-Holder: gym-arc-three-fixes | Since: 2026-12-27 13:50 UTC | Heartbeat: 2026-12-27 14:09 UTC | Status: DONE | Doing: pictures of calm light-only auras are finished, nothing saved in the place, FreshPlayer off, Studio in Edit
