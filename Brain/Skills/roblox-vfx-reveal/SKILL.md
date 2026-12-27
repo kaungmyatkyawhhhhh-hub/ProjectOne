@@ -225,6 +225,13 @@ Every hit had been judged alone, in a close-up, and made "better than TDS". Sixt
 - No light, no shake and no star on ordinary shots. Keep them for the boss, the first kill and the heavy hit: calm is what makes those big.
 - **Too calm is a fault too:** a fresh rater found it harder to see who shoots whom. Keep the bright middle on every hit.
 
+## 4h. Real hits for physical weapons (Creature Tower Defense, 27 Dec 2026, owner: "the tower attack vfx should be reworked to a realistic one")
+- Drawn "pow" shapes and clean glowing balls read as cartoon. Show what the thing itself would do: a stone gives a short spark of light, a dust burst (4x4 film), chips that fall with gravity, a few hot bits that fly away from the shooter, thin smoke. A sling has no muzzle fire.
+- Dust in the road's own colour disappears on the road: make it clearly lighter. Chips in dark brown look like sticks: use stone grey. Rough stone = Slate, not smooth plastic.
+- Death puffs must match too, or bubbles give the old look away.
+- Still calm: about 0.6 s at most, a light version for fast shooters, no screen flash. Models and pictures stay toy-like; only the effects are real.
+- One weapon first, a clip to the owner, then the rest. (The owner has not judged the clip yet.)
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.
