@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> **28 Dec, v5238 is ready.** New since v5156: the Items window (own picture for every item, 30 boxes instead of 103, light on phones), only the 9 real skins, coins back for bought tank tops, first camera on the first bench, dark phone floor, nobody over 6'6". Your test version of the speed work comes next: publish the newest number written here. You said you won't publish yet: that's fine, it waits.
+> **28 Dec, v5238 is ready.** New since v5156: the Items window (own picture for every item, 30 boxes instead of 103, light on phones), only the 9 real skins, coins back for bought tank tops, first camera on the first bench, dark phone floor, nobody over 6'6". The speed work comes next and gets a newer number: publish the one written in step 1. You said you won't publish yet: that's fine, it waits.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
