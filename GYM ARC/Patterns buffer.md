@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | legends td | asked for a boss with only his head as reference, the tool invented ice fists | attach the whole body of every character and let a fresh checker compare
 - 27 Dec | legends td | made every thumbnail surface realistic after one praise of an icon's quality | a picture for a game looks like the game: compare it with the real model sheet before showing
 - 27 Dec | legends td | icon redrawn finer but darker, lost a place at real size | after every redraw measure light at 150 px against the version before and judge both in one batch
 - 27 Dec | speed | Roblox's shared-editing server hung: 5 saves timed out after 4 minutes each, script updates and Download a Copy too | copy Studio's file in RobloxStudio/AutoSaves first, compare it with the open place, then close and reopen: it saved at once
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | onboarding | checks asked 'is the step right?' and passed while the child had dead taps and no arrow; now they ask 'what can the child do next?' | test checks the state, not the player
 - 26 Dec | onboarding | called v5021 ready before I had read the authors' own "please check" lists; half of the new windows was unseen | read the author's check list before the Play, and name what is unseen in the first report
 - 26 Dec | onboarding | Studio answered "nothing to save" right after the test switch went off, and the newest version still had it on | the READY number is a version made AFTER the switch-off: compare the times, never the word "saved"
-- 26 Dec | onboarding | called the pull-up camera fine after 8 good tries that all looked the same way; along the bar it failed every time | a camera test varies the look direction, not only the size and the machine
