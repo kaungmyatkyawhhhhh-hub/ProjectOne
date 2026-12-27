@@ -7652,3 +7652,6 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner:** "Yes, use both" to the new game icon (arm wrestling your own shadow) and thumbnail (boss flies over a breaking table). Both on Roblox since 27 Dec, about 09:35 UTC. Numbers to beat: [[2026-12-27 Icon and thumbnail live]].
 - **Owner:** "because north star is gone , we need the next one". ABSOLUTE ZERO moves from about 9 Jan to now: light only, no ice wings, no ice ring, no offline coins (rules of 26 Dec). One picture and the owner's yes first.
 - **Owner on publishing:** "I wont pubklish yet".
+
+## 27 Dec 2026: North Star becomes light only
+- **Owner (second time):** "Btw change north star aura, i already told u that the props look annoying". Wreath, star shape, dragon, bow, candies and floor ring go; perks, sounds and ownership stay. Every other aura with something solid gets listed and cleaned too. One picture and his yes, then it is built.
