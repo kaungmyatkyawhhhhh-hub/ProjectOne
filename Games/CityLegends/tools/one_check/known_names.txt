@@ -4,6 +4,8 @@ src/client/CarSkin.lua: Decal
 src/client/CustomsClient.lua: Light
 src/client/CustomsClient.lua: MeshPart
 src/client/Driving/init.lua: Texture
+src/client/FirstCustomer.lua: foot (used above its local)
+src/client/FirstCustomer.lua: grounded (used above its local)
 src/client/GunsClient.lua: ParticleEmitter
 src/client/LampPools.lua: Attachment
 src/client/LampPools.lua: Beam
@@ -15,6 +17,7 @@ src/client/LookFx.lua: Beam
 src/client/Penthouse.client.lua: ImageButton
 src/client/Penthouse.client.lua: SurfaceGui
 src/client/Standins.lua: ObjectValue
+src/client/TrafficSounds.lua: Attachment
 src/client/TruckClient.lua: PointLight
 src/client/UI.lua: daily (used above its local)
 src/client/WorldFx.lua: SurfaceGui
