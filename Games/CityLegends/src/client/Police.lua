@@ -133,12 +133,14 @@ local function showBanner(title: string, sub: string, color: Color3, seconds: nu
 	-- (a phone: the stars end at 62, the catch bar at 98, the loot card at 140; never down on the road)
 	local loot = (tonumber(player:GetAttribute("Loot")) or 0) > 0
 	banner.Position = UDim2.new(0.5, 0, 0, (if UI.isTouch then (if loot then 142 else 100) else (if loot then 250 else 190)) * Pack.scaleNow())
+	UI.setBigWords(true)
 	banner.Visible = true
 	bannerPop.Scale = 1.2
 	TweenService:Create(bannerPop, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(seconds or 3, function()
 		if bannerToken == my then
 			banner.Visible = false
+			UI.setBigWords(false)
 		end
 	end)
 end

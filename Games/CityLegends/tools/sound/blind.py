@@ -70,6 +70,9 @@ local client = game.Players.LocalPlayer.PlayerScripts:FindFirstChild("Client")
 local A = require(client.Audio)
 local SP = require(client.SoundPlay)
 local Bank = require(RS.Shared.SoundBank)
+-- (this script's own copy of Audio knows none of our sound ids until it has loaded them: the old side was silent)
+A.startMusic = function() end
+A.preload()
 local P = A.play
 local list = {
 %s

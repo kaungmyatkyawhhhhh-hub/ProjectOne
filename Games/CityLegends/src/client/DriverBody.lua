@@ -13,8 +13,12 @@ Things worn on the back or too tall for the roof are left off.
 The Humanoid makes torso and head solid when it starts, without telling (no Changed signal). A solid body inside the car
 throws it into the sky, so the body waits far away until that is over (SETTLE frames) and is checked on every frame after. ]]
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AssetService = game:GetService("AssetService")
 local RunService = game:GetService("RunService")
 
+local Cars = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Cars"))
+local RoofLine = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RoofLine")) :: { [string]: number }
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 
 local DriverBody = {}
@@ -23,7 +27,8 @@ local SCALE = 0.8 -- of an R6 avatar (a full one is 1.4 m wide with its arms: wi
 local RECLINE = math.rad(14)
 local LEGS = math.rad(82) -- 90 = straight ahead
 local HEAD = Vector3.new(0, -0.14, 0.42) -- the head's middle, from the eyes
-local HAIR = 1.06 * SCALE + 0.08 -- from the head's middle to the top of the hair, and the roof's thickness
+local ROOF_GAP = 0.07 -- the roof's thickness and a little air over the hair
+local LOWEST = 0.6 -- the most a low roof may push a driver down in the seat
 DriverBody.ARM = 0.44 -- arm thickness seen from outside (the cockpit view keeps its thin ones)
 local NEAR, NEAR_LOW = 150, 90 -- studs to another player's car
 local MOST, MOST_LOW = 5, 2
@@ -43,6 +48,41 @@ export type Body = {
 
 local descriptions: { [number]: HumanoidDescription } = {}
 
+-- how high the hair stands over the head's middle, on a full-size avatar. Old hair is a small part with a big SpecialMesh on it:
+-- the part's own size says nothing (27 Dec: a 0.8 part under hair of 1.3), so the mesh is asked (yields, once per hair)
+local meshSizes: { [string]: Vector3 | false } = {}
+local function hairTop(rig: Model): number
+	local head, top = rig:FindFirstChild("Head"), 0.63
+	for _, acc in rig:GetChildren() do
+		local handle = if acc:IsA("Accessory") then acc:FindFirstChild("Handle") :: BasePart? else nil
+		local weld = if handle then handle:FindFirstChildWhichIsA("Weld") else nil
+		if handle and weld and weld.Part1 == head then
+			local size, shift = handle.Size, Vector3.zero
+			local mesh = handle:FindFirstChildOfClass("SpecialMesh")
+			if mesh and mesh.MeshId ~= "" then
+				local real = meshSizes[mesh.MeshId]
+				if real == nil then
+					local ok, part = pcall(function()
+						return AssetService:CreateMeshPartAsync(Content.fromUri(mesh.MeshId))
+					end)
+					real = if ok and part then part.MeshSize else false
+					meshSizes[mesh.MeshId] = real
+					if ok and part then
+						part:Destroy()
+					end
+				end
+				if real then
+					size, shift = real * mesh.Scale, mesh.Offset
+				end
+			end
+			local off = weld.C1 * weld.C0:Inverse() * CFrame.new(shift)
+			local half = (math.abs(off.RightVector.Y) * size.X + math.abs(off.UpVector.Y) * size.Y + math.abs(off.LookVector.Y) * size.Z) / 2
+			top = math.max(top, off.Position.Y + half)
+		end
+	end
+	return top
+end
+
 -- an avatar as an R6 model (yields; nil when Roblox's avatar service is down)
 function DriverBody.rig(userId: number): Model?
 	for attempt = 1, 3 do
@@ -58,6 +98,7 @@ function DriverBody.rig(userId: number): Model?
 			return Players:CreateHumanoidModelFromDescription(descriptions[userId], Enum.HumanoidRigType.R6)
 		end)
 		if ok then
+			rig:SetAttribute("HairTop", hairTop(rig))
 			return rig
 		end
 		task.wait(attempt)
@@ -82,21 +123,13 @@ function DriverBody.seat(rig: Model, model: Model): Body?
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		hum.PlatformStand = true
 	end
-	-- (a low roof pushes the driver down in the seat; the root is at half the car's height)
+	-- a low roof pushes the driver down in the seat. The root is at half the car's height, but the drawn roof slopes: over the
+	-- driver's head it is up to 0.35 lower than the car's full height (shared/RoofLine, measured on every car, 27 Dec)
 	local at = eye + HEAD
-	local roof = ((model:GetAttribute("Height") :: number?) or 99) / 2
-	-- (27 Dec) big hair came out through a low roof: the real top of this player's hair counts, 0.5 lower in the seat at most
-	local clear = HAIR
-	for _, acc in rig:GetChildren() do
-		local handle = if acc:IsA("Accessory") then acc:FindFirstChild("Handle") :: BasePart? else nil
-		local weld = if handle then handle:FindFirstChildWhichIsA("Weld") else nil
-		if handle and weld and weld.Part1 == head then
-			local off, size = weld.C1 * weld.C0:Inverse(), handle.Size
-			local half = (math.abs(off.RightVector.Y) * size.X + math.abs(off.UpVector.Y) * size.Y + math.abs(off.LookVector.Y) * size.Z) / 2
-			clear = math.max(clear, off.Position.Y + half + 0.08)
-		end
-	end
-	local headCF = CFrame.new(at.X, math.min(at.Y, roof - math.min(clear, HAIR + 0.5)), at.Z)
+	local id = model:GetAttribute("CarId")
+	local roof = (type(id) == "string" and RoofLine[Cars.modelOf(id)]) or ((model:GetAttribute("Height") :: number?) or 99) / 2
+	local clear = ((rig:GetAttribute("HairTop") :: number?) or 0.95) * SCALE + ROOF_GAP
+	local headCF = CFrame.new(at.X, math.max(math.min(at.Y, roof - clear), at.Y - LOWEST), at.Z)
 	local neck = headCF.Position - Vector3.new(0, 0.5 * SCALE, 0)
 	local torsoCF = CFrame.new(neck) * CFrame.Angles(RECLINE, 0, 0) * CFrame.new(0, -SCALE, 0)
 	local hip = (torsoCF * CFrame.new(0, -SCALE, 0)).Position + Vector3.new(0, 0.42 * SCALE, 0)

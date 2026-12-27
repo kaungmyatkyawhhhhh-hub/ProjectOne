@@ -2874,7 +2874,7 @@ local function addNews(n: News)
 			local covered = -1
 			while true do
 				-- (26 Dec: and so has a robbery's pay card)
-				if UI.startMenu or loadingFrame or UI.screen():FindFirstChild("PayCard", true) or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
+				if UI.startMenu or loadingFrame or UI.screen():FindFirstChild("PayCard", true) or UI.bigWords or (fadeFrame and fadeFrame.BackgroundTransparency < 0.6) then
 					covered = os.clock()
 				end
 				if not UI.firstDrive and os.clock() - covered >= 0.6 then
@@ -2954,7 +2954,9 @@ end
 
 -- Big "LEVEL UP" banner (shown over everything, even the garage)
 local levelUpFrame: any = nil
+local levelUp = { level = 0, reward = 0, at = -9 }
 showLevel = function(level: number, reward: number)
+	levelUp = { level = level, reward = reward, at = os.clock() }
 	if levelUpFrame then
 		levelUpFrame:Destroy()
 	end
@@ -2968,6 +2970,19 @@ showLevel = function(level: number, reward: number)
 	end
 	UI.flash(Theme.Accent2)
 	Audio.ui("LevelUp") -- (26 Nov: the night-drive stinger; the music steps back under it)
+end
+
+-- (27 Dec) the police banner (YOU ARE WANTED, CAUGHT) stood on top of the LEVEL band: news waits while it is up, and a level
+-- that nobody had time to read comes back after it
+function UI.setBigWords(on: boolean)
+	UI.bigWords = on
+	if on and levelUpFrame and levelUpFrame.Parent then
+		levelUpFrame:Destroy()
+		levelUpFrame = nil
+		if os.clock() - levelUp.at < 1.3 then
+			addNews({ text = "", amount = levelUp.reward, color = Pack.MONEY, rank = 2, level = levelUp.level })
+		end
+	end
 end
 
 -- (24 Nov) a popup or a toast is on screen: the new-player guide's hint waits (never stacked)

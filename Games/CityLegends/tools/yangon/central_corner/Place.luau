@@ -32,14 +32,14 @@
 local MODE = "look" -- "look" | "do" | "undo"
 local IDS = {
 	model = 132451083245983, -- central_corner_a.glb, uploaded as a Model
-	color = 97599391758984, -- central_corner_a_color.png   (Image ids, not Decal ids)
+	color = 127096889142673, -- central_corner_a_color.png   (Image ids, not Decal ids)
 	normal = 125381880626520, -- central_corner_a_normal.png
-	glow = 111452241664900, -- central_corner_a_glow.png
+	glow = 93630581591498, -- central_corner_a_glow.png
 }
 -- Units 8 and 9 stand back to back with 1 and 2, INSIDE the back half of the new bank. "leave" = they stay as they are:
 -- unit 8 then sticks 9.7 studs out through the bank's north front and hides its far part. "park" = they are parked too:
 -- the walking street behind then sees the bank's plain back wall instead of two shop fronts.
-local BEHIND = "leave" -- "leave" | "park"
+local BEHIND = "park" -- "leave" | "park"
 -- The glow at night. The sheet is painted for 2.6 at exposure 0; the night's exposure is 0.75, so 2.6 / 2^0.75 = 1.55.
 local GLOW = 1.55
 
@@ -514,6 +514,24 @@ local function look(c: Instance): ({ BasePart }, { string })
 	return goes, wrong
 end
 
+-- six lit windows of an ordinary house that stood here once: white boxes in the air as soon as the old corner is gone.
+-- (cut out of the night-window mesh of this cell on 27 Dec; a hair-thin triangle keeps the mesh's old box)
+local NIGHT = { old = 131568362317387, new = 136493507231640 }
+local function nightWindows(on: boolean)
+	local cell = workspace.Yangon1to1.Buildings.Night:FindFirstChild("Cell_19x13")
+	local p = cell and cell:FindFirstChild("NWH") :: MeshPart?
+	assert(p, "the night windows of this cell are not there")
+	local from, to = if on then NIGHT.old else NIGHT.new, if on then NIGHT.new else NIGHT.old
+	if string.find(p.MeshId, tostring(to), 1, true) then
+		return
+	end
+	assert(string.find(p.MeshId, tostring(from), 1, true), "somebody changed the night windows: " .. p.MeshId)
+	local size, cf, render, solidity = p.Size, p.CFrame, p.RenderFidelity, p.CollisionFidelity
+	p:ApplyMesh(game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://" .. to), { RenderFidelity = render, CollisionFidelity = solidity }))
+	p.Size, p.CFrame = size, cf
+	say("night windows of the old house: %s", if on then "out" else "back")
+end
+
 local function run(): string
 	assert(not game:GetService("RunService"):IsRunning(), "Edit only")
 	assert(MODE == "look" or MODE == "do" or MODE == "undo", "MODE?")
@@ -544,6 +562,7 @@ local function run(): string
 			p.Parent = s:FindFirstChild((p.Parent :: Instance).Name)
 		end
 		made.Parent = c
+		nightWindows(true)
 		History:SetWaypoint("Corner27 do")
 		say("DONE: parked %d old parts, new parts %d", #s.Boulevard:GetChildren() + #s.Street:GetChildren(), #made:GetDescendants())
 		say("the photo's camera (Studio, or a Play at night with CameraType Scriptable), cut the middle to 3 : 4:")
@@ -577,6 +596,7 @@ local function run(): string
 		if new then
 			new:Destroy()
 		end
+		nightWindows(false)
 		History:SetWaypoint("Corner27 undo")
 		say("UNDONE: %d old parts back, the new model is out", n)
 		local _, wrong = oldParts(c, false)
