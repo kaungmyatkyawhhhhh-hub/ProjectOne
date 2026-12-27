@@ -1050,13 +1050,11 @@ function Check.ServerMain(holder)
 			admin:Invoke("spurts", player.Name, size[1])
 			task.wait(5)
 			local g = must(ask(6, "wear"))
-			for _ = 1, 8 do if g.dragon and g.star and g.belt then break end task.wait(1) g = must(ask(6, "wear")) end -- (after a new body the dragon is built again)
+			for _ = 1, 8 do if g.belt then break end task.wait(1) g = must(ask(6, "wear")) end -- (after a new body the dragon is built again)
 			b.want(not g.bareTop, string.format("size %d: no shirt seen from above, the shoulders are bare", size[1]))
 			b.want(g.belt and g.belt >= size[2], string.format("size %d: the belt's back reaches %s, the lower back %.2f: it sinks in", size[1], tostring(g.belt), size[2]))
-			b.want(g.dragon and g.dragon.X <= 2.1, string.format("size %d: the dragon's head is %s to the side | at most 2.1", size[1], tostring(g.dragon and g.dragon.X)))
-			b.want(g.dragon and (g.dragon.X >= 1.1 or g.dragon.Z > 0), string.format("size %d: the dragon's head is before the face (%s)", size[1], tostring(g.dragon)))
-			b.want(g.star and g.star <= 1.1, string.format("size %d: the star hangs %s behind the back | at most 1.1", size[1], tostring(g.star)))
-			b.note(string.format("%d: belt %.2f, dragon %.1f aside, star %.1f off", size[1], g.belt or -1, g.dragon and g.dragon.X or -1, g.star or -1))
+			b.want(not g.dragon and not g.star and #g.things == 0, string.format("size %d: North Star still wears solid things: %s", size[1], if #g.things > 0 then table.concat(g.things, ", ") else "dragon or star"))
+			b.note(string.format("%d: belt %.2f", size[1], g.belt or -1))
 		end
 		if not had then Limited.AdminTake(player, "NorthStar") end
 	end })
@@ -1086,6 +1084,64 @@ function Check.ServerMain(holder)
 		b.want(player:GetAttribute("Limited_NorthStar") ~= nil or #g.cards == 0, "still in the shop: " .. table.concat(g.cards, ", "))
 		for item, t in pairs(old) do item.endsAt = t end
 		ask(4, "offerEnds", nil)
+	end })
+	-- (27 Dec, owner "Yes, build them") the calm auras are light only: nothing solid, nothing on the floor, half while lifting, gone in first
+	-- person, the white line round you off, and a moment on the big rep. Then the ABSOLUTE ZERO offer: nothing of it shows while it is off
+	table.insert(B, { "calm", 150, false, function(b)
+		ready(1)
+		for _, look in ipairs({ "north_star", "absolute_zero", "whiteout" }) do
+			b.at = look
+			local g = must(ask(20, "calmLight", look))
+			b.want(g.light > 10, look .. ": no light round the body (" .. g.why .. ")")
+			b.want(g.solid == "", look .. ": solid things worn: " .. g.solid)
+			b.want(g.floor == "", look .. ": light on the floor or cards in the air: " .. g.floor)
+			b.want(g.line >= 0.8, string.format("%s: the white line round you still shows (%.2f clear)", look, g.line))
+			b.want(g.lift > 0.4 and g.lift < 0.6, string.format("%s: %.2f of the light while lifting | about half", look, g.lift))
+			b.want(g.first == 0, string.format("%s: %.0f lights a second in first person | none", look, g.first))
+			b.want(g.moment, look .. ": no moment on the big rep")
+			b.want(g.reps == "", look .. ": its lift effects put things on the floor or round you: " .. g.reps)
+			b.note(string.format("%s %.0f a second", look, g.light))
+		end
+		b.at = "offer off"
+		local Limiteds = require(ReplicatedStorage.Shared.Config.Limiteds)
+		local az, wo = Limiteds.ByKey.AbsoluteZero, Limiteds.ByKey.Whiteout
+		b.want(az and wo, "ABSOLUTE ZERO or WHITEOUT is not in Config.Limiteds")
+		if not (az and wo) then return end
+		local gym = workspace.Gym
+		local off = az.startsAt == math.huge
+		if off then
+			local g = must(ask(8, "azLeft"))
+			b.want(not g.opens and #g.cards == 0, "the offer is off, but it shows: " .. table.concat(g.cards, ", "))
+			b.want(ReplicatedStorage:GetAttribute("Limited_AbsoluteZero_State") == "off", "the offer is off, but its state is " .. tostring(ReplicatedStorage:GetAttribute("Limited_AbsoluteZero_State")))
+		end
+		-- on for a moment, on this test server only
+		b.at = "offer on"
+		local was = { az.startsAt, az.endsAt }
+		for _, item in ipairs({ az, wo }) do item.startsAt, item.endsAt = os.time() - 5, os.time() + 3600 end
+		must(ask(4, "azOn", true))
+		b.want(waitFor(14, function() return gym:FindFirstChild("NorthStarStandV6") ~= nil end), "the offer runs, but its stand isn't there")
+		b.want(waitFor(14, function() return ReplicatedStorage:GetAttribute("Limited_AbsoluteZero_State") == "on" end), "the offer runs, but its state isn't \"on\"")
+		local p = must(ask(45, "azPage", not off))
+		-- (a stand that was away when you joined stays undressed; in a real server the offer runs from the first second: set AbsoluteZeroStart in Edit to test it)
+		if off then b.note("stand's body not looked at (the offer was off at the start)") else
+			b.want(p.stand == "absolute_zero", "the stand's body wears " .. tostring(p.stand))
+			b.want(p.standLight, "the stand's body has no light")
+		end
+		b.want(p.cards == "AbsoluteZero, Whiteout", "the page sells: " .. p.cards)
+		b.want(p.live, "your picture on the page has no light round it")
+		b.want(p.title, "the page's name isn't ABSOLUTE ZERO")
+		-- owned: worn, its perks count, and the bag has it
+		local Limited = require(game:GetService("ServerScriptService").Server.LimitedService)
+		local had, stamina = player:GetAttribute("Aura"), player:GetAttribute("MaxStamina")
+		if Limited.AdminGive(player, "AbsoluteZero") then
+			b.want(waitFor(4, function() return player.Character and player.Character:GetAttribute("EquippedAura") == "absolute_zero" end), "bought, but not worn")
+			b.want(require(ReplicatedStorage.Shared.Config.Auras).Perk("AbsoluteZero", "maxStamina") == 0.6, "its stamina perk is missing")
+			b.note("max stamina " .. tostring(stamina) .. " -> " .. tostring(player:GetAttribute("MaxStamina")))
+			Limited.AdminTake(player, "AbsoluteZero")
+		end
+		for _, item in ipairs({ az, wo }) do item.startsAt, item.endsAt = was[1], was[2] end
+		must(ask(4, "azOn", false))
+		b.want(not off or waitFor(20, function() return gym:FindFirstChild("NorthStarStandV6") == nil end), "the offer is off again, but its stand is still there")
 	end })
 	table.insert(B, { "roam", 150, false, function(b)
 		ready(1)
@@ -1502,6 +1558,12 @@ function Check.ClientMain(holder)
 			out.dragon = Vector3.new(math.abs(p.X), p.Y, p.Z)
 		end
 		if star then out.star = torso.CFrame:PointToObjectSpace(star.Position).Z - torso.Size.Z / 2 end
+		out.things = {} -- (every solid thing the aura folders hold near you)
+		for _, folder in ipairs({ "DragonFX", "AuraLocal" }) do
+			for _, p in ipairs(workspace:FindFirstChild(folder) and workspace[folder]:GetDescendants() or {}) do
+				if p:IsA("BasePart") and p.Transparency < 1 and (p.Position - torso.Position).Magnitude < 12 and #out.things < 8 then table.insert(out.things, p.Name) end
+			end
+		end
 		return out
 	end
 	local offerOld = nil
@@ -1528,6 +1590,129 @@ function Check.ClientMain(holder)
 			if seen then table.insert(out.cards, d:GetFullName()) end
 		end
 		require(ReplicatedStorage.Shared.UI.UIBus).CloseAllPanels()
+		return out
+	end
+	-- (27 Dec) the calm auras: what is really round the body
+	function do_.calmLight(look: string)
+		local c = player.Character
+		local root, folder = c.HumanoidRootPart, workspace:FindFirstChild("AuraLocal")
+		local function near(p) return p:IsA("BasePart") and (p.Position - root.Position).Magnitude < 14 end
+		local function rate(): number
+			local sum = 0
+			for _, at in ipairs({ c, folder }) do for _, e in ipairs(at:GetDescendants()) do
+				if e:IsA("ParticleEmitter") and e.Name == "CalmLight" and near(e.Parent) then sum += e.Rate end
+			end end
+			return sum
+		end
+		player:SetAttribute("AuraPreview", look)
+		task.wait(2)
+		folder = workspace:FindFirstChild("AuraLocal")
+		local out = { light = rate(), line = 1 }
+		do
+			local okC, C = pcall(function() return require(ReplicatedStorage.Shared.VFX.CalmAura) end)
+			local h = okC and C.Of(c)
+			out.why = string.format("camera %.1f from the head, %s", (workspace.CurrentCamera.CFrame.Position - c.Head.Position).Magnitude, if h then "light built, hidden " .. tostring(h._hidden) .. ", lod " .. h._lod .. ", body see-through " .. c.UpperTorso.LocalTransparencyModifier else "no light built")
+		end
+		local solid, floor = {}, {}
+		for _, at in ipairs({ c:FindFirstChild("NorthStarDragon", true) or Instance.new("Folder"), folder }) do for _, d in ipairs(at:GetDescendants()) do
+			if d:IsA("BasePart") and near(d) and d.Transparency < 0.95 then solid[d.Name] = true end
+			local p = d:FindFirstAncestorWhichIsA("BasePart")
+			if p and near(p) and (d:IsA("LayerCollector") or d:IsA("Light") or d:IsA("Beam") or d:IsA("Trail")) and (d :: any).Enabled then floor[d.Name] = true end
+		end end
+		local function list(t) local l = {} for k in pairs(t) do table.insert(l, k) end table.sort(l) return table.concat(l, ", ", 1, math.min(#l, 6)) end
+		out.solid, out.floor = list(solid), list(floor)
+		local h = c:FindFirstChild("PlayerOutline")
+		if h and h.Enabled then out.line = h.OutlineTransparency end
+		local ok, Calm = pcall(function() return require(ReplicatedStorage.Shared.VFX.CalmAura) end)
+		local rig = ok and Calm.Of(c) or nil
+		local before = rig and rig.moments or 0
+		-- a rep, a CRITICAL and a set's end with its own lift kit (27 Dec: a second checker found North Star's gold rings and its glowing crack on the floor)
+		out.reps = ""
+		local kit = ({ north_star = "NorthStar", absolute_zero = "AbsoluteZero" })[look]
+		if kit then
+			local made = {}
+			local c2 = workspace.DescendantAdded:Connect(function(d)
+				local home = workspace:FindFirstChild("LiftVFX")
+				if home and d:IsA("BasePart") and d:IsDescendantOf(home) then made[d.Name] = true end
+			end)
+			require(ReplicatedStorage.Shared.VFX.LiftFX).Preview(c, kit, true, false)
+			task.wait(4)
+			c2:Disconnect()
+			out.reps = list(made)
+		end
+		before = rig and rig.moments or 0
+		local riding = player:GetAttribute("OnMachine")
+		player:SetAttribute("OnMachine", true) -- (from the first second on the machine: PumpMeter only comes with the first rep)
+		task.wait(0.6)
+		out.lift = rate() / math.max(out.light, 1)
+		player:SetAttribute("PumpMeter", 1)
+		task.wait(0.8)
+		out.moment = rig ~= nil and rig.moments > before
+		player:SetAttribute("PumpMeter", nil)
+		player:SetAttribute("OnMachine", riding)
+		local mode = player.CameraMode
+		player.CameraMode = Enum.CameraMode.LockFirstPerson
+		local t2 = os.clock() -- (a scene at the end of the tutorial may hold the camera for some seconds)
+		repeat task.wait(0.2) until (workspace.CurrentCamera.CFrame.Position - c.Head.Position).Magnitude < 1.5 or os.clock() - t2 > 9
+		task.wait(0.6)
+		out.first = rate()
+		player.CameraMode = mode
+		local zoom = player.CameraMinZoomDistance
+		player.CameraMinZoomDistance = 12
+		local t1 = os.clock()
+		repeat task.wait(0.2) until (workspace.CurrentCamera.CFrame.Position - c.Head.Position).Magnitude > 8 or os.clock() - t1 > 9
+		player.CameraMinZoomDistance = zoom
+		player:SetAttribute("AuraPreview", nil)
+		return out
+	end
+	local azOld = nil
+	function do_.azOn(on: boolean)
+		local Limiteds = require(ReplicatedStorage.Shared.Config.Limiteds)
+		for _, key in ipairs({ "AbsoluteZero", "Whiteout" }) do
+			local item = Limiteds.ByKey[key]
+			azOld = azOld or { item.startsAt, item.endsAt }
+			if on then item.startsAt, item.endsAt = os.time() - 5, os.time() + 3600 else item.startsAt, item.endsAt = azOld[1], azOld[2] end
+		end
+		return true
+	end
+	function do_.azLeft()
+		local Shop, UIBus = require(ReplicatedStorage.Shared.UI.LimitedShop), require(ReplicatedStorage.Shared.UI.UIBus)
+		local out = { opens = Shop.Open("AbsoluteZero") == true, cards = {} }
+		if out.opens then Shop.Close() end
+		UIBus.OpenShop:Fire("Auras")
+		task.wait(1.5)
+		for _, d in ipairs(player.PlayerGui:GetDescendants()) do
+			local names = d:IsA("GuiObject") and (d.Name == "Aura_AbsoluteZero" or d.Name == "Aura_Whiteout") or d:IsA("TextLabel") and (string.find(string.lower(d.Text), "absolute zero") or string.find(string.lower(d.Text), "whiteout"))
+			local up: any, seen = d, names and true or false
+			while seen and up and up ~= player.PlayerGui do
+				if (up:IsA("GuiObject") and not up.Visible) or (up:IsA("LayerCollector") and not up.Enabled) then seen = false end
+				up = up.Parent
+			end
+			if seen then table.insert(out.cards, d:GetFullName()) end
+		end
+		UIBus.CloseAllPanels()
+		return out
+	end
+	function do_.azPage(dressed: boolean)
+		local Shop = require(ReplicatedStorage.Shared.UI.LimitedShop)
+		local out = { cards = "", live = false, title = false }
+		local stand = workspace.Gym:WaitForChild("NorthStarStand", 10)
+		for _ = 1, if dressed then 34 else 0 do if stand and stand:GetAttribute("EquippedAura") == "absolute_zero" then break end task.wait(1) end
+		out.stand = stand and stand:GetAttribute("EquippedAura")
+		task.wait(1)
+		out.standLight = stand ~= nil and stand:FindFirstChild("CalmLight", true) ~= nil
+		if Shop.Open("AbsoluteZero") then
+			task.wait(4)
+			local names = {}
+			for _, d in ipairs(player.PlayerGui:GetDescendants()) do
+				if d.Name == "Offers" and d:IsA("Frame") then for _, card in ipairs(d:GetChildren()) do if require(ReplicatedStorage.Shared.Config.Limiteds).ByKey[card.Name] then table.insert(names, card.Name) end end end
+				if d.Name == "CalmPicture" then out.live = true end
+				if d:IsA("TextLabel") and d.Name == "Title" and string.lower(d.Text) == "absolute zero" then out.title = true end
+			end
+			table.sort(names)
+			out.cards = table.concat(names, ", ")
+			Shop.Close()
+		end
 		return out
 	end
 	function do_.faces()
