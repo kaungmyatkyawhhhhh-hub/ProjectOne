@@ -9,6 +9,7 @@
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
 <!-- log -->
+- **28 Dec, new main device:** the owner: most players have cheap phones with about 1 GB of free memory and want 60 fps. Every feature is built for that first and measured in phone mode, memory too. First aim: at most 300 thousand triangles / 200 draw calls anywhere on the lowest tier. Never write 60 fps without a real phone's card. (gym-arc-speed is on it)
 - **27 Dec, v5168 = READY, not published** = v5156 + NORTH STAR, ABSOLUTE ZERO and WHITEOUT as light only (owner: "Yes, build them"), nothing solid, no floor light, also in the lift effects. The ABSOLUTE ZERO offer is built but OFF; how to start it, tests and what the owner decides: [[Patches/2026-12-27 calm auras/README]]. `FreshPlayer` OFF.
 - **27 Dec, v5156 = READY, not published** = v5135 + the North Star page closes at its end + the real skateboard on SKATE + new pictures on the Pump Shop signs and every candy cane + check block `icons` (no old icon gets forgotten again). The new speech box is ON for every character (owner: "Yes, use it"), checked by block `speech`: [[Patches/2026-12-27 skate icon, old icons, speech box/README]]
 - **27 Dec, v5135 = READY, not published** = v5133 + name tags never disappear, players move with their own avatar animations, trainers keep their spot, cloth on the shoulders of everyone in the white tank. Full test 23 of 25, no script errors: [[Patches/2026-12-27 trainers, tags, own animations/README]]
@@ -16,4 +17,3 @@
 - **27 Dec, v5127 = READY, not published** (owner: "I wont pubklish yet") = v5124 + shirt one colour from above + North Star offer over. Full test 20 of 25, 4 small things: [[Progress/2026-12-27 Icon and thumbnail live]]. New icon + thumbnail are live on Roblox.
 - **27 Dec, the owner on v5106: "I wont pubklish yet".** It stays ready; live is still v5059. Who saves on top gives the publish sheet a new number.
 - **27 Dec, v5124 (saved, not published):** new menu look ON in every window and on the main screen (switch `IconLookA`, off = the old look). Note: [[Progress/2026-12-27 New menu look in the game]].
-- **26 Dec 21:55 UTC, v5106 = READY TO PUBLISH, not published** (gym-arc-speed) = v5102 + curl bar as wide as the new hands + phones keep people's shadows. October body, owner's bug list, faster on cheap phones, SPEED TEST. `FreshPlayer` OFF. A phone's fps is not proven until the owner's test. Way back: v5059. [[2026-12-26 Publish sheet, speed]], [[2026-12-26 Phone speed]]
