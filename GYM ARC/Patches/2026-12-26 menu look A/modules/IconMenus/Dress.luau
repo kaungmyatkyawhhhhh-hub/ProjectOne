@@ -52,6 +52,16 @@ local function write(label)
 	end
 	fix()
 	label:GetPropertyChangedSignal("Text"):Connect(fix)
+	if A then -- (dark blue and dark purple words are hard to read on dark steel: the same colour, lighter)
+		local function light()
+			local c = label.TextColor3
+			local h, s, v = c:ToHSV()
+			local bright = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
+			if s > 0.35 and v > 0.45 and bright < 0.5 and h > 0.5 and h < 0.9 then label.TextColor3 = c:Lerp(WHITE, 0.45) end
+		end
+		light()
+		label:GetPropertyChangedSignal("TextColor3"):Connect(light)
+	end
 end
 
 ------------------------------------------------------------------ helpers
@@ -159,6 +169,10 @@ local function hush(frame: Instance, names: { string })
 		if old and old:IsA("GuiObject") then old.Visible = false end
 	end
 end
+local function light(label: TextLabel): boolean -- (a dark word gets no dark edge)
+	local c = label.TextColor3
+	return c ~= Paint.TabWord and not (A and c.R + c.G + c.B < 0.6)
+end
 local function edge(label: TextLabel, size: number, clear: number?)
 	local stroke = label:FindFirstChild("TextStroke")
 	if not (stroke and stroke:IsA("UIStroke")) then stroke = New("UIStroke", { Name = "TextStroke" }, label) end
@@ -166,9 +180,9 @@ local function edge(label: TextLabel, size: number, clear: number?)
 	if not label:GetAttribute("EdgeWatch") then
 		label:SetAttribute("EdgeWatch", true)
 		-- (the word on the picked tab is dark: a dark edge would make it a blob)
-		label:GetPropertyChangedSignal("TextColor3"):Connect(function() stroke.Enabled = label.TextColor3 ~= Paint.TabWord end)
+		label:GetPropertyChangedSignal("TextColor3"):Connect(function() stroke.Enabled = light(label) end)
 	end
-	stroke.Enabled, stroke.Color, stroke.Thickness, stroke.Transparency, stroke.LineJoinMode = label.TextColor3 ~= Paint.TabWord, INK, math.clamp(size * 0.08, 1, 2.6), clear or 0, Enum.LineJoinMode.Round
+	stroke.Enabled, stroke.Color, stroke.Thickness, stroke.Transparency, stroke.LineJoinMode = light(label), INK, math.clamp(size * 0.08, 1, 2.6), clear or 0, Enum.LineJoinMode.Round
 end
 
 ------------------------------------------------------------------ buttons
@@ -452,7 +466,7 @@ function Dress.Track(track: GuiObject)
 		corner.CornerRadius = UDim.new(0, 3)
 	end
 	local stroke = track:FindFirstChildOfClass("UIStroke") or New("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, track)
-	stroke.Color, stroke.Transparency, stroke.Thickness = INK, 0, 2
+	stroke.Color, stroke.Transparency, stroke.Thickness = if A then Color3.fromHex((LOOK :: any).Track) else INK, 0, 2
 	-- (one colour for every bar; green stays green: you can take it, red stays red: danger)
 	local fill = track:FindFirstChild("Fill")
 	local light = fill and fill:FindFirstChildOfClass("UIGradient")
@@ -542,7 +556,7 @@ function Dress.Window(modal)
 		art.Image, art.Size = IconArt.Get(look[1]) or "", UDim2.fromOffset(46, 46)
 	end
 	if not row:FindFirstChild("BandGap") then New("Frame", { Name = "BandGap", LayoutOrder = 2, Size = UDim2.fromOffset(6, 1) }, row) end -- (a little room before the first tab)
-	title.TextColor3 = Paint.OnBar
+	title.TextColor3 = if A and look[2] == "xmas" then WHITE else Paint.OnBar -- (black on the red bar is hard to read)
 	Paint.Write(title)
 	title.TextSize = if A then 37 else 33
 	edge(title, 26)
@@ -691,10 +705,10 @@ end
 local function tidy(item: Instance)
 	if mine(item) then return end
 	if item.Name == "Free" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Side" then item.TextYAlignment = Enum.TextYAlignment.Top end -- (Aura Roll on the smallest phone: clear of the buttons under it)
-	if item.Name == "Total" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item:FindFirstAncestor("Trainers") then item.Size += UDim2.fromOffset(0, 10) end -- (Trainers: two lines of 12 px on a phone)
-	if item.Name == "Body" and item.Parent and item.Parent.Name == "Muscles" and item:FindFirstAncestor("MusclesScreen") and not item:FindFirstChild("BigIcon") then -- (Physique: the empty box over the %)
-		New("ImageLabel", { Name = "BigIcon", BackgroundTransparency = 1, Image = IconArt.Get("barbell") or "", ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromScale(0.07, 0.06), Size = UDim2.fromScale(0.52, 0.44), ZIndex = 5 }, item)
-	end
+	if item.Name == "Total" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item:FindFirstAncestor("Trainers") then
+		item.Size += UDim2.fromOffset(0, 10)
+		if A then item.LineHeight, item.TextYAlignment = 0.8, Enum.TextYAlignment.Top end -- (its second line lay on the edge of the window)
+	end -- (Trainers: two lines of 12 px on a phone)
 	if item:IsA("GuiButton") then
 		feel(item)
 		if item.Name == "VsPlayer" and item.Parent then
@@ -754,7 +768,7 @@ local function tidy(item: Instance)
 	elseif item.Name == "Rule" and item:IsA("TextLabel") and item.Parent and item.Parent:GetAttribute("BandTop") then
 		-- (Ranks: one short line in the title bar)
 		Paint.Write(item)
-		item.Text, item.TextSize, item.TextColor3, item.TextWrapped = "Squat + Bench + Deadlift", 19, Paint.OnBar, false
+		item.Text, item.TextSize, item.TextColor3, item.TextWrapped = if A then "SQUAT + BENCH + DEADLIFT" else "Squat + Bench + Deadlift", 19, Paint.OnBar, false
 		item.Position, item.Size = UDim2.fromOffset(172, 12), UDim2.new(1, -240, 0, 24)
 		edge(item, 16)
 	elseif item.Name == "Line" and item:IsA("TextLabel") and item.Parent and item.Parent.Name == "Detail" and item.Parent:FindFirstChild("Buttons") then
@@ -1072,7 +1086,7 @@ function Dress.Kit(Kit, Theme)
 			local rolls = item:FindFirstChild("Rolls")
 			if rolls then
 				rolls.Position = UDim2.new(1, -12, 0, 7)
-				if A then for _, d in ipairs({ rolls, table.unpack(rolls:GetDescendants()) }) do if d:IsA("TextLabel") then d.TextColor3 = Paint.OnBar edge(d, d.TextSize) end end end
+				if A then for _, d in ipairs({ rolls, table.unpack(rolls:GetDescendants()) }) do if d:IsA("TextLabel") then d.TextColor3 = Color3.fromHex("#FFD257") edge(d, d.TextSize) end end end -- (it stands on its own dark box)
 			end
 		elseif item.Name == "CoachDialog" then
 			local face = item:WaitForChild("Face", 5)
@@ -1107,20 +1121,6 @@ function Dress.Kit(Kit, Theme)
 		if not item:IsA("LayerCollector") or LEAVE[item.Name] or item:GetAttribute("Dressed") or item:GetAttribute("KitWindow") then return end
 		item:SetAttribute("Dressed", true)
 		local fix = if SCREENS[item.Name] then screen else words
-		if A then
-			local old = fix
-			fix = function(d: Instance)
-				if d:IsA("ImageLabel") or d:IsA("ImageButton") then -- (no picture of the old look in any window)
-					local function fresh()
-						local new = IconArt.Fresh(d.Image, d.AbsoluteSize.X)
-						if new and new ~= d.Image then d.Image, d.ImageColor3 = new, Color3.new(1, 1, 1) end
-					end
-					fresh()
-					d:GetPropertyChangedSignal("Image"):Connect(fresh)
-				end
-				old(d)
-			end
-		end
 		for _, d in ipairs(item:GetDescendants()) do task.spawn(fix, d) end
 		if item.Name == "StoryMarker" then -- (the next boss's name in the world: outlined words, no plate)
 			for _, d in ipairs(item:GetDescendants()) do
@@ -1135,6 +1135,26 @@ function Dress.Kit(Kit, Theme)
 	if gui then
 		for _, item in ipairs(gui:GetChildren()) do dress(item) end
 		gui.ChildAdded:Connect(function(item) task.defer(dress, item) end)
+		if A then -- (27 Dec: no picture of the old look in any window, the kit's own ones and the tilted plate included)
+			local known: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+			local function fresh(d: Instance)
+				if known[d] or not (d:IsA("ImageLabel") or d:IsA("ImageButton")) then return end
+				known[d] = true
+				local function look()
+					local new = IconArt.Fresh(d.Image, d.AbsoluteSize.X)
+					if new and new ~= d.Image then d.Image, d.ImageColor3 = new, Color3.new(1, 1, 1) end
+				end
+				if d.AbsoluteSize.X > 0 then look() else task.defer(look) end -- (small places have their own pictures: wait for the size)
+				d:GetPropertyChangedSignal("Image"):Connect(look)
+			end
+			local function watch(screen: Instance)
+				if not screen:IsA("LayerCollector") or LEAVE[screen.Name] and screen.Name ~= "MenuPlate" then return end
+				for _, d in ipairs(screen:GetDescendants()) do fresh(d) end
+				screen.DescendantAdded:Connect(fresh)
+			end
+			for _, screen in ipairs(gui:GetChildren()) do watch(screen) end
+			gui.ChildAdded:Connect(watch)
+		end
 	end
 	-- (Studio only) Workspace attribute TestOpenWindow = a window's ScreenGui name opens it for a screenshot; "" closes the open one
 	if game:GetService("RunService"):IsStudio() then

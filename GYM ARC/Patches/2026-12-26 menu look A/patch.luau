@@ -805,11 +805,6 @@ local PART = { AutoLift = { "Auto Rep", "dumbbell" }, DoubleGains = { "2x EXP", 
 ]=], [=[
 local PART = { AutoLift = { "Auto Rep", "dumbbell" }, DoubleGains = { "2x EXP", IconArt.For("DoubleGains", "star_blue") }, VIP = { "VIP", "crown" }, DoubleCoins = { "2x Coins", "coins" } }
 ]=] },
-	{ function() return S.UI.IconMenus.Tilt end, [=[
-function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad() end
-]=], [=[
-function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad() and not (GlowUI.On("IconLookA") and Glow.Screen().phone) end -- (look A: a phone gets the flat window, nothing to turn)
-]=] },
 	{ function() return S.UI.IconMenus.Walk end, [=[
 	label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end)
 ]=], [=[
@@ -846,7 +841,7 @@ function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() 
 	{ function() return S.Config.GlowUI end, [=[
 	MyBody = false,
 ]=], [=[
-	IconLookA = false, -- (26 Dec, owner "Use A") look A of all of them: flat blue-grey cards, one gold bar, condensed letters, real pictures (Shared/UI/IconMenus/LookA). Needs IconSkin + IconRest. Off = the look before. Studio: TestIconLookA
+	IconLookA = false, -- (26 Dec, owner "Use A") look A of all of them: the same steel and gold, calmer, one gold bar, condensed letters, real pictures (Shared/UI/IconMenus/LookA). Needs IconSkin + IconRest. Off = the look before. Studio: TestIconLookA
 	MyBody = false,
 ]=] },
 	{ function() return S.Config.UI end, [=[

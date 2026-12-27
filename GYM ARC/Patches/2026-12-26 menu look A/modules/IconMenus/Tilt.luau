@@ -11,12 +11,16 @@ local Glow = require(script.Parent.Parent.Glow)
 local Kit = require(script.Parent.Parent.Kit)
 local Layout = require(script.Parent.Parent.Layout)
 local Motion = require(script.Parent.Motion)
+local LowEnd = require(Shared.LowEnd)
 
 local Tilt = {}
-Tilt.Max = { Mouse = Vector2.new(3.5, 2.5), Finger = Vector2.new(2.5, 2) } -- degrees: sideways, up and down (owner, 26 Dec: 10 and 7 were "too intense")
+Tilt.Max = { Mouse = Vector2.new(2, 1.5), Finger = Vector2.new(2.5, 2) } -- degrees: sideways, up and down (26 Dec, owner: "the 3d tilt is too intense rn", was 10, 7 and 4, 3; then the menus "overstimulated" them: 2, 1.5, and flat on touch devices and in low-end mode)
 Tilt.Away = 2 -- studs in front of the camera (near, so no wall stands between). It looks the same at any distance: the plate grows with it
 Tilt.Open, Tilt.Close, Tilt.From, Tilt.Lean = 0.6, 0.24, 0.3, 0.45 -- seconds, seconds, first size, seconds a finger's lean stays
-function Tilt.Wanted(): boolean return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad() and not (GlowUI.On("IconLookA") and Glow.Screen().phone) end -- (look A: a phone gets the flat window, nothing to turn)
+function Tilt.Wanted(): boolean
+	if LowEnd.IsLowEnd() or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled) then return false end
+	return GlowUI.On("Tilt3D") and not Glow.Still() and not Kit.UsingGamepad()
+end
 -- Coach Dex's tours and the tutorial darken the flat screen round one button: a window they still have to show opens flat, the next time it tilts
 function Tilt.Pointing(gui: string, tab: string?): boolean
 	local UIBus = require(script.Parent.Parent.UIBus)

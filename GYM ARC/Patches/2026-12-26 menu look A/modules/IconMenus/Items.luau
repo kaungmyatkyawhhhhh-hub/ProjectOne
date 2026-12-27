@@ -8,7 +8,7 @@ local ACT = { Use = "Use!", Equip = "Wear", Unequip = "Take off", Hide = "Hide",
 local STAT = { ["EXP"] = "star_blue", ["Coins"] = "coins", ["Rep speed"] = "bolt", ["Stamina regen"] = "treadmill", ["Max stamina"] = "treadmill", ["Luck"] = IconArt.For("stat:Luck", "gifts"), ["Lasts"] = "clock", ["Time"] = "clock",
 	["Holds up to"] = "barbell" }
 
-local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "Monster", BeastFormula = "Beast", StaminaSupp = "Recover", ElitePreWorkout = "Pump", GainsSupp = "EXP mix", GymMeal = "Meal", Shake = "Shake" }
+local SHORT = { TitanSerum = "Titan", MonsterMix = if M.A then "Auto Mix" else "Monster", BeastFormula = "Beast", StaminaSupp = if M.A then "Recovery" else "Recover", ElitePreWorkout = "Pump", GainsSupp = if M.A then "Gains" else "EXP mix", GymMeal = "Meal", Shake = "Shake" }
 -- (bright look) each food has its own colour, here and in the item bar
 local function boostOf(entry): string? return string.match(entry.key, "^boost:(.+)$") end
 function Items.Name(entry): string return SHORT[boostOf(entry) or ""] or entry.name or "" end
@@ -56,7 +56,7 @@ function Items.Start(ctx)
 			elseif s == 124 then x, y, s = 71, -22, 134 end
 		end
 		local art = IconArt.Item[boostOf(entry) or ""]
-		local props = { ImageTransparency = if entry.dim then 0.5 else 0 }
+		local props = { ImageTransparency = if entry.dim then 0.5 else 0, ImageColor3 = entry.imageColor or Color3.new(1, 1, 1) }
 		if art then return M.Icon(parent, art, x, y, s, props) end
 		if entry.key == "roll" then return M.Icon(parent, "star_fire", x, y, s, props) end
 		local own = IconArt.For(entry.key, if M.A and string.sub(entry.key, 1, 5) == "rank:" then (if entry.rank then "rank_" .. tostring(entry.rank.id) else "lock") else nil) -- (look A: every bar and every rank its own)
@@ -84,6 +84,7 @@ function Items.Start(ctx)
 		return out
 	end
 	local function list(): { any } return ctx.entries(ctx.tab()) end
+	local function wearing(entry): boolean return entry.equipped == true and entry.tape == "Wearing" end -- (a skin: it covers all of you, so its card says it in a word)
 	local function chosen(entries)
 		local key = picked[ctx.tab()]
 		for _, entry in ipairs(entries) do if entry.key == key then return entry end end
@@ -144,7 +145,10 @@ function Items.Start(ctx)
 					at = grid.CanvasPosition
 					api.refresh()
 				end, { picked = entry == now, calm = entry.dim, at = { 82, 58 } })
-				picture(face, entry, 30, 6, 104)
+				if wearing(entry) then
+					picture(face, entry, 38, 4, 88)
+					M.Text(face, "WEARING", 17, 11, 94, 142, C.Coin)
+				else picture(face, entry, 30, 6, 104) end
 				M.Text(face, Items.Name(entry), 23, 11, 116, 142, if entry.dim then C.Quiet elseif entry.glow and not M.A then M.Tell(entry.glow) else nil)
 				if entry.dim and not entry.count then M.Lock(face, 126, 8, 30) end
 				if entry.count then M.Text(face, "x" .. entry.count, 22, if M.Skin() then 94 else 96, 8, 60, nil, Enum.TextXAlignment.Right)
@@ -164,9 +168,11 @@ function Items.Start(ctx)
 			end
 			if #f == 0 and line ~= "" then M.Text(face, line, 17, 16, 160, 244, C.Quiet, nil, { TextWrapped = true, Size = UDim2.fromOffset(244, 62) })
 			elseif line ~= "" and not now.chip2 then M.Text(face, line, 17, 16, 218, 244, C.Coin) end
+			if wearing(now) then M.Text(face, "WEARING", 20, 16, 214, 244, C.Coin) end
 			if now.rank then
 				-- (your total, and how far the next rank is: the old page's head)
-				M.Text(face, "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
+				-- (a rank you reached stays yours, also when the totals were raised later: never "Lift 4,659" under a rank you have)
+				M.Text(face, if now.equipped then "This is your rank" elseif not now.dim then "You have it" else "Lift " .. now.sub .. " total", 17, 16, 218, 244, C.Coin)
 				local total, share, nextWords = ctx.rank()
 				M.Text(face, "You: " .. total, 19, 16, 243, 244)
 				local _, set = M.Bar(face, false, 20, 268, 236, 10)
@@ -180,6 +186,7 @@ function Items.Start(ctx)
 				local art = if not able then "off" elseif main.style == "Quiet" or main.style == "Red" then "glass" else "green"
 				M.Button(face, "Main", art, ACT[main.text] or main.text, if wide > 200 then 29 else 25, 14, 246, wide, 50, function()
 					api.click()
+					picked[ctx.tab()] = now.key -- (the cards may change places: stay on this one)
 					main.fn()
 				end)
 			end

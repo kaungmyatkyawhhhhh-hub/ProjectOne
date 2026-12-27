@@ -18,12 +18,13 @@ function A.Look(L)
 	-- colours that words ask for -> what they get: numbers of money stay yellow, everything else is white or a quiet grey
 	L.Words = { ffd84a = "#FFD257", ffb35c = "#DFE4EC", ["8fd0ff"] = "#FFFFFF", c3c8d2 = "#BFC7D4", ["9fd8ff"] = "#FFFFFF" }
 	L.Deep = false
+	L.Well, L.Track = { "#141821", "#212734" }, "#566074" -- an empty bar is a bar, not a hole: a lighter dip with a steel edge
 	return L
 end
 
 -- the short texts are capitals; a sentence stays a sentence. Marks (<b>, &amp;) stay as they are
 function A.Caps(text: string): string
-	if #text > 40 or not string.find(text, "%l") then return text end
+	if #string.gsub(text, "<[^>]*>", "") > 40 or not string.find(text, "%l") then return text end
 	return (string.gsub("<>" .. text, "(<[^>]*>)([^<]*)", function(tag, rest)
 		return (if tag == "<>" then "" else tag) .. string.gsub(rest, "(&?)(%a+)(;?)", function(a, word, b) return a .. (if a ~= "" and b ~= "" then word else string.upper(word)) .. b end)
 	end))
