@@ -452,3 +452,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-27: roblox-ui-pro: swapping the letters of a whole game: compare word heights with the old look on PC and phone, a size cap does not grow with the window, and rules that count letters need new numbers.
 - 2026-12-27: roblox-icon-thumbnail: owner on the gold MAX letters "These gradients are bad. Use the gradients from the studgui pack": two colours straight down, white to a strong colour, set in code. Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-icon-thumbnail: owner "Yes, the icon too": on big letters the pack's lighter white to grey (#B0B0B0), one gradient per letter. Vault copy only: re-upload by the owner.
+- 2026-12-27: roblox-icon-thumbnail: how to upload thumbnails on the Creator Hub page in Chrome (press its button first, 5 active at most). Vault copy only: re-upload by the owner.

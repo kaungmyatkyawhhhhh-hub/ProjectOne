@@ -72,3 +72,5 @@ Now the pack's own yellow: white straight down to #FFF947, set in code (`gpt/pac
 
 ## Icon letters too, 27 Dec (owner: "Yes, the icon too")
 CREATURE TD: brushed steel replaced by the pack's white to grey, straight down in every letter (`gpt/pack_letters_icon.py`). 8 judges each, same batch, place of 12: white to #B0B0B0 4.8 (1.2 of 8 own-character games), white to #888888 5.4 (1.5), old steel 5.9 (2.2). Kept #B0B0B0: brighter and easier to read. About one place = could still be luck. Not uploaded. Old steel: `gpt/out17/icon_steel.png` on this PC.
+
+**Uploaded 27 Dec 2026, afternoon (owner: "Now"). Details: `Store page.md`.**
