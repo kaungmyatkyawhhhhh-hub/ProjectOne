@@ -56,8 +56,8 @@ function Puddles.start(L: any): boolean
 		return false
 	end
 	proto.Material = Enum.Material.SmoothPlastic
-	proto.Color = Color3.fromRGB(38, 42, 48)
-	proto.Transparency = 0.45
+	proto.Color = Color3.fromRGB(14, 16, 19) -- (27 Dec, seen at night: a grey one is lighter than the wet road, a flat sticker)
+	proto.Transparency = 0.22
 	proto.Reflectance = 0.25
 	proto.Size = Vector3.new(4, 0.05, 6)
 	for i = 1, COUNT do
