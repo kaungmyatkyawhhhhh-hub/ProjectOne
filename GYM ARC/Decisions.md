@@ -7660,3 +7660,12 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner:** "Another one, because the one rn will be annoying for the player", asked which: "ABSOLUTE ZERO wings". This is newer than the "Yes, build it" of the same morning, so nothing of the wings goes into the place.
 - **Rule for every aura from now on:** the player sees their own aura from behind all day. Light stays close to the body, nothing wide or high behind the head, quiet while lifting, strong for a moment on a rep. Measured from the player's own camera (`Art/NorthStar/light_27dec/cover.py`).
 - **Next:** a calm ABSOLUTE ZERO and a calm North Star, one picture with the player's own view big, then the owner's yes.
+
+## 27 Dec 2026: tags stay, players move with their own animations, trainers stand still
+- **Owner:** "stop making the overhead tags and titles disappear". Names, ranks and signs no longer step aside for each other, for big boards, the screen edge, a window, a near camera or a machine. They still hide in the main menu, in full-screen scenes and in an arm wrestling match, and end at 40 studs (players) and 25 (others), his rule of 16 Dec. A tag right by the lens stops growing (`DistanceLowerLimit`).
+  - **Don't:** hide a tag to solve an overlap. Move or shrink the other thing. Only speech bubbles and prompts step aside (`GlowWalk`).
+- **Owner:** "the player animations can be the players avatar animations , not custom made ones, only the interactions animations need to be custom made". Off: the head and waist turning after the camera (`HeadLookClient`) and the straight elbows of big arms while walking and running (`StageBodyClient`). Lifts, arm wrestling, skating, held items, poses stay ours. Kept: a standing arm rests within a few degrees of straight down, a fit of the new forearms.
+  - **Don't:** add idle, walk, run, jump or head movement to a player. Asked on 6 Dec already.
+- **Owner:** "stop making trainers move when ur camera move". A resting trainer keeps his spot until you walk.
+- **Owner:** "the trainers view from top look like he have no shirt there". Everyone in the white tank has cloth on the shoulders (`DarkOutfit.Tank`).
+- Patch, probe and numbers: `Patches/2026-12-27 trainers, tags, own animations/`.
