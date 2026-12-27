@@ -8,7 +8,7 @@ created: 2026-12-26
 >
 > **Why, read from the rules (my reading, not the owner's words):** the drive only takes money away. One hit costs as much as three close passes bring, and all eight passes together add $320 to $2,600. So the best way to play it is slow and careful. The robberies ([[2026-12-26 Guns and robberies - the design]]) have the same drive: a crash takes 5% of the bag, being slow takes more, and a close pass brings nothing.
 >
-> **Idea, not built:** pay for daring. Each close pass in a row makes the bag grow more, a crash ends the row, and a pass gives seconds back on the clock. Alone, no police needed. Cheapest test: only numbers and one counter, on one drive.
+> **My idea, pay for close passes in a row: turned down** (owner, 27 Dec: "that dont make sense, it should be like jailbreak but the problem is that people get bored of driving"). So less driving, not better paid driving: [[2026-12-27 Short drives - the test]].
 
 The first fix from [[2026-12-26 Why it feels boring - and the first fix]], as cheap as possible: one street, two jobs, no car book, no new screens. The owner plays it for five minutes and says fun or not fun.
 
