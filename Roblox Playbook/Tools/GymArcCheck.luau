@@ -981,7 +981,7 @@ function Check.ServerMain(holder)
 		return CFrame.new(x, (if hit then hit.Position.Y else 0) + r.Size.Y / 2 + h.HipHeight + 0.3, z)
 	end
 	-- "how do i take off this ugly skin", "i dont see gingerbread": the worn skin is the first card in Items, and its button takes it off at once
-	table.insert(B, { "skins", 60, true, function(b)
+	table.insert(B, { "skins", 150, true, function(b)
 		ready(3)
 		local x = if type(data().xmas) == "table" then table.clone(data().xmas) else {}
 		x.unlocks = if type(x.unlocks) == "table" then table.clone(x.unlocks) else {}
@@ -997,11 +997,21 @@ function Check.ServerMain(holder)
 		-- the four saves there are: a Christmas skin over an old Body Alter, only the alter, only a Christmas skin, nothing. One tap = your own body
 		for _, case in ipairs({ { "Gingerbread over Gold", 15, "Gingerbread" }, { "Gold", 15 }, { "Frost Titan", 0, "FrostTitan" }, { "nothing on", 0 } }) do
 			b.at = case[1]
-			local got = must(ask(34, "skin", case[2], case[3], Alters.List[15].id))
+			do -- (28 Dec, owner: only the real skins) Gold in an old save: never on you, never on the page, and still in the save afterwards
+				local old = table.clone(data().alter or {})
+				old.equipped, old.variant = case[2], nil
+				old.variants = table.clone(old.variants or {})
+				old.variants.Inferno, old.variants.Frostbite = true, true
+				PlayerData.SetTable(player, "alter", old)
+				require(game:GetService("ServerScriptService").Server.BodyService).Rebuild(player)
+				task.wait(1)
+			end
+			local got = must(ask(95, "skin", case[2], case[3], Alters.List[15].id))
 			for _, f in ipairs(got.fails) do b.fail(case[1] .. ": " .. f) end
 			b.pass(got.passes)
 			local d = data().alter or {}
-			b.want(d.variant == nil and (tonumber(d.equipped) or 0) == 0, case[1] .. ": the save still wears " .. tostring(d.variant or d.equipped) .. " (it is back after a rejoin)")
+			b.want(d.variant == nil, case[1] .. ": the save still wears " .. tostring(d.variant) .. " (it is back after a rejoin)")
+			b.want((tonumber(d.equipped) or 0) == case[2], case[1] .. ": the old look in the save was changed to " .. tostring(d.equipped))
 			b.want(d.highest == highest and Alters.OwnsSkin(data(), 15) and Alters.OwnsVariant(data(), "Gingerbread"), case[1] .. ": a skin you own is lost")
 			b.want(player:GetAttribute("Alter") == nil, case[1] .. ": the server still puts it on (attribute Alter)")
 			if got.off then b.note(string.format("%s off in %.1f s", case[1], got.off)) end
@@ -1275,7 +1285,7 @@ function Check.ServerMain(holder)
 		b.note(string.format("%d walks in 100 s, %d not arrived, inside things %.0f s; ways: %d of %d points in a machine, %d without a way", total.walks, total.failed, total.inside, through, points, noWay))
 	end })
 	-- every icon name has a real picture, and none of the old ones was drawn in this whole run
-	table.insert(B, { "icons", 20, true, function(b)
+	table.insert(B, { "icons", 80, true, function(b)
 		local Art = require(ReplicatedStorage.Shared.Config.IconArt)
 		local names = 0
 		for _, set in ipairs({ Art.Pack, Art.Own }) do for name in pairs(set) do
@@ -1286,6 +1296,71 @@ function Check.ServerMain(holder)
 		local got = must(ask(12, "icons"))
 		for _, line in ipairs(got.bad) do b.fail(line) end
 		b.note(string.format("%d icon names have their real picture, %d pictures drawn in this run", names, got.count))
+		-- (27 Dec, owner "Yes, build it": 103 boxes, one picture for many things) the Items window with everything owned: each card its own picture, at most 32
+		-- boxes, all skins at once on a phone; and a bought tank top's coins come back once
+		ready(3)
+		local C, held, tags = ReplicatedStorage.Shared.Config, {}, {}
+		local function fill(key: string, change)
+			held[key] = data()[key] or {}
+			local t = table.clone(held[key])
+			change(t)
+			PlayerData.SetTable(player, key, t)
+		end
+		fill("cosmetics", function(t)
+			t.owned = table.clone(t.owned or {})
+			for _, item in ipairs(require(C.Cosmetics).Items) do t.owned[item.id] = t.owned[item.id] or true end
+			for _, x in ipairs(require(C.Body).ShortsColors) do t.owned["Shorts_" .. x.id] = true end
+			for _, x in ipairs(require(C.Body).Tops) do t.owned["Top_" .. x.id] = true end
+		end)
+		fill("xmas", function(t)
+			t.unlocks, t.off = table.clone(t.unlocks or {}), { SantaHat = true, BlizzardCrown = true, FrostScarf = true, BlizzardBoard = true }
+			for _, item in ipairs(require(C.Seasonal).Items) do t.unlocks[item.id] = true end
+			t.unlocks.Gingerbread, t.unlocks.FrostTitan = true, true
+		end)
+		fill("alter", function(t) t.highest, t.variants = 30, {} for _, v in ipairs(require(C.Alters).Variants) do t.variants[v.id] = true end end)
+		fill("olympian", function(t) t.earned = true end)
+		fill("items", function(t) for _, item in ipairs(require(C.Boosts).Items) do t[item.id] = 3 end end)
+		for _, l in ipairs(require(C.Limiteds).List) do
+			local n = "Limited_" .. l.key
+			if player:GetAttribute(n) == nil then table.insert(tags, n) player:SetAttribute(n, 7) end
+		end
+		task.wait(1)
+		local good, why = pcall(function()
+			for _, size in ipairs({ false, Vector2.new(844, 390) }) do
+				set("TestPhoneSize", if size then size else nil)
+				task.wait(0.6)
+				local w = must(ask(25, "itemsWindow"))
+				for _, line in ipairs(w.bad) do b.fail((if size then "phone: " else "PC: ") .. line) end
+				b.pass(w.good)
+				b.note(string.format("%s: %d boxes, %d skins", if size then "phone" else "PC", w.boxes, w.skins))
+			end
+		end)
+		set("TestPhoneSize", nil)
+		local one = {}
+		for _, aura in ipairs(require(C.Auras).List) do
+			b.want(not one[aura.Icon], aura.name .. " and " .. tostring(one[aura.Icon]) .. " have the same picture")
+			one[aura.Icon] = aura.name
+		end
+		for key, t in pairs(held) do PlayerData.SetTable(player, key, t) end
+		for _, n in ipairs(tags) do player:SetAttribute(n, nil) end
+		if not good then error(why, 0) end
+		local back = require(game:GetService("ServerScriptService").Server.CosmeticService).RefundTops
+		if b.want(back, "bought tank tops: no coins back") then
+			local before, was = data().cosmetics or {}, data().coins
+			local t = table.clone(before)
+			t.owned, t.tops27 = table.clone(t.owned or {}), nil
+			for id in pairs(t.owned) do if string.find(id, "^Top_") then t.owned[id] = nil end end
+			t.owned.Top_TankRed, t.owned.Top_TankGold = true, true
+			PlayerData.SetTable(player, "cosmetics", t)
+			back(player)
+			back(player) -- (a second join)
+			local got2 = data().coins - was
+			b.want(got2 >= 2500 and got2 < 3000, "a red (1,000) and a gold (1,500) top bought: " .. got2 .. " coins came back")
+			b.want(data().cosmetics.tops27 == true, "the save has no flag: the coins would come again")
+			b.want(must(ask(35, "gift", "coins back!")), "the coins came back without a word: no line on the screen")
+			PlayerData.SetTable(player, "cosmetics", before)
+			PlayerData.AddCoins(player, -got2, "AdminCheck")
+		end
 	end })
 	-- (27 Dec, owner: "Yes, use it") every spoken line comes in the one speech box with his name, never in a bubble over a head
 	table.insert(B, { "speech", 60, true, function(b)
@@ -1364,7 +1439,7 @@ function Check.ServerMain(holder)
 			table.insert(views, "  5 Shop own camera / TestPhoneSize 844,390 + TestUIBus OpenShop:Boosts   6 Trainers 568,320 + TestUIBus OpenAgency")
 			table.insert(views, "  7 a rep: TestEnterNear FlatBench + TestPhoneSize 844,390, own camera   8 Christmas: TestUIBus OpenShop:Bundles, own camera")
 		end
-		table.insert(clicks, "CLICK (user_mouse_input): 1 TestEnterNear FlatBench, one tap mid-screen = stats.totalReps + 1   2 Shop X closes it" .. (if mode == "FULL" then "   3 Shop, Boosts, DNA, Chances" else ""))
+		table.insert(clicks, "CLICK (user_mouse_input): 1 TestEnterNear FlatBench, one tap mid-screen = stats.totalReps + 1   2 Shop X closes it   3 Items, SKINS: a skin with a lock, Go to Shop, X = your own body is back (attribute Alter as before)" .. (if mode == "FULL" then "   3 Shop, Boosts, DNA, Chances" else ""))
 	end
 	local screen = ask(3, "screen")
 	for _, c in ipairs(conns) do c:Disconnect() end
@@ -2110,51 +2185,57 @@ function Check.ClientMain(holder)
 		-- (block "oldsave" leaves a skin on: "before" has to be the body without one)
 		want(waitFor(10, function() for _, v in pairs(lookOf()) do if string.find(v, "Alter_", 1, true) then return false end end return true end), "with nothing worn there is still a skin on the body")
 		local before = lookOf()
-		waitFor(4, function() task.wait(0.6) local now = lookOf() local same = differs(before, now) == nil before = now return same end)
-		local any = alter > 0 or id ~= nil
-		if alter > 0 then Remotes.PlayerAction:FireServer("EquipAlter", alter) end
+		waitFor(12, function() task.wait(1.6) local now = lookOf() local same = differs(before, now) == nil before = now return same end)
+		local any = id ~= nil
+		if alter > 0 then -- (an old look: the server says no, your body stays)
+			Remotes.PlayerAction:FireServer("EquipAlter", alter)
+			task.wait(2)
+			want(player:GetAttribute("Alter") == nil and differs(before, lookOf()) == nil, "an old look (number " .. alter .. ") still goes on")
+		end
 		if id then task.wait(0.6) Remotes.PlayerAction:FireServer("EquipVariant", id) end
 		if any and not want(waitFor(12, function() return player:GetAttribute("Alter") ~= nil and (not id or player:GetAttribute("Alter") == "Alter_" .. id) and differs(before, lookOf()) ~= nil end), "not on the body 12 s after Wear") then return { fails = fails, passes = passes } end
-		local key = if id then "skin:" .. id else "alter:" .. alterId
+		local key = if id then "skin:" .. id else nil
 		task.wait(1)
-		UIBus.OpenInventory:Fire("Items")
+		UIBus.OpenInventory:Fire("Skins") -- (27 Dec: the skins have their own page in the Items window)
 		local find = shown
 		local function says(top: Instance?, word: string): boolean
 			for _, x in ipairs(if top then drawn(top) else {}) do if (x:IsA("TextLabel") or x:IsA("TextButton")) and string.lower(x.Text) == string.lower(word) then return true end end
 			return false
 		end
-		local function first(): GuiObject?
-			local grid, best = find("Grid"), nil
-			for _, x in ipairs(if grid then grid:GetChildren() else {}) do
-				if x:IsA("GuiObject") and x.Visible and (not best or x.Position.Y.Offset < best.Position.Y.Offset or (x.Position.Y.Offset == best.Position.Y.Offset and x.Position.X.Offset < best.Position.X.Offset)) then best = x end
-			end
-			return best
-		end
-		if want(waitFor(4, function() return first() end), "the Items window shows no cards") then
-			local card = first()
+		if want(waitFor(4, function() return find("SkinYou") and (not key or find(key)) end), "the SKINS page does not show it") then
+			task.wait(0.5)
+			want(not find("alter:" .. alterId), "the old look " .. alterId .. " is on the SKINS page")
 			if not any then
-				want(card and find(key) and not says(card, "WEARING"), "with nothing on: an owned old skin is not in Items, or a card says WEARING")
+				want(waitFor(3, function() return says(find("SkinYou"), "Tap a skin!") end) and not says(find("SkinYou"), "Take off"), "with nothing on: the page says you wear a skin")
 				shut()
 				return { fails = fails, passes = passes }
 			end
-			if want(card and card.Name == key, "the first card in Items is " .. tostring(card and card.Name) .. " | want the skin you wear") then
-				-- (the window may still be sliding in, and is drawn again when the skin's pictures come)
-				want(waitFor(3, function() return says(find(key), "WEARING") end), "its card does not say WEARING")
-				want(waitFor(5, function()
-					local mine = find(key)
-					for _, x in ipairs(if mine then drawn(mine) else {}) do if x.Name == "Icon" and x.IsLoaded then return true end end
-					return false
-				end), "its card has no picture")
-				want(says(find("Picked"), "Take off"), "no Take off button beside it")
+			-- (the page may still be sliding in, and is drawn again when the skin's pictures come)
+			want(waitFor(3, function() return says(find("SkinYou"), "Take off") end), "no Take off button under you")
+			want((find(key) :: Instance):FindFirstChild("Chosen", true), "the skin you wear has no gold ring")
+			-- (28 Dec, the separate checker: the picture stayed one skin behind) from one skin to the next, the picture of you follows
+			local function pictured(): string?
+				local live = find("SkinYou") and (find("SkinYou") :: Instance):FindFirstChild("Live", true)
+				for _, x in ipairs(if live then live:GetDescendants() else {}) do if x:GetAttribute("Skin") then return x:GetAttribute("Skin") end end
+				return nil
 			end
+			if id == "Gingerbread" then
+				local Ready = require(ReplicatedStorage.Shared.SkinReady) :: any
+				Ready.LetGo("Alter_Inferno") -- (not loaded, like the first time you tap it)
+				Ready.LetGo("Alter_Frostbite")
+				for _, next in ipairs({ "Inferno", "Frostbite" }) do
+					Remotes.PlayerAction:FireServer("EquipVariant", next)
+					want(waitFor(28, function() return pictured() == "Alter_" .. next end), "you put on " .. next .. ", the picture of you still wears " .. tostring(pictured()))
+				end
+			end
+			want(waitFor(5, function() local chip = (find(key) :: Instance):FindFirstChild("Chip", true) return chip and chip.Image ~= "" and chip.IsLoaded end), "its square has no picture")
 		end
 		local t0 = os.clock()
-		if id then Remotes.PlayerAction:FireServer("EquipVariant", nil) else Remotes.PlayerAction:FireServer("EquipAlter", 0) end -- (what the button sends; the press itself is a CLICK for a person)
+		Remotes.PlayerAction:FireServer("EquipVariant", nil) -- (what the button sends; the press itself is a CLICK for a person)
 		local off = want(waitFor(3, function() return differs(before, lookOf()) == nil end), "3 s after Take off the body is not the old one: " .. tostring(differs(before, lookOf())))
 		local took = os.clock() - t0
 		task.wait(0.4)
-		local mine = find(key)
-		want(mine and not says(mine, "WEARING") and says(find("Picked"), "Wear"), "after Take off the window does not offer Wear")
+		want(waitFor(3, function() return says(find("SkinYou"), "Tap a skin!") end), "after Take off the page still says you wear it")
 		shut()
 		return { fails = fails, passes = passes, off = if off then took else nil }
 	end
@@ -2196,10 +2277,17 @@ function Check.ClientMain(holder)
 		for id, name in pairs(Art.Old2New()) do old[id] = old[id] or name end
 		for id, path in pairs(drawn) do
 			count += 1
-			if old[id] and not new[id] and not string.find(path, "PlayerGui.Settings", 1, true) then table.insert(bad, "old picture (" .. old[id] .. ") " .. id .. " at " .. path) end -- (Settings: its gold line icons are meant)
+			if old[id] and not new[id] and not string.find(path, "PlayerGui.Settings", 1, true) and not string.find(path, "Body.Grid.codes.Icon", 1, true) then table.insert(bad, "old picture (" .. old[id] .. ") " .. id .. " at " .. path) end -- (Settings: its gold line icons are meant)
 		end
 		return { bad = bad, count = count }
 	end
+	end
+	function do_.gift(text: string): boolean -- (28 Dec: the one line for a gift at the join)
+		return waitFor(30, function()
+			local band = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("Notifications") -- (made when the first line comes)
+			local label = band and band:FindFirstChild("Text", true)
+			return label ~= nil and label.Parent.Visible and string.find(string.lower(label.Text), text, 1, true) ~= nil -- (the next-step pointer goes first)
+		end) == true
 	end
 	function do_.copies(): number
 		local n = 0
@@ -2226,6 +2314,127 @@ function Check.ClientMain(holder)
 	end
 	function do_.skate(on: boolean) Remotes.PlayerAction:FireServer("Skate", on) return true end
 	-- the cards of the Items window, the rank page, the Physique window, your outline
+	function do_.itemsWindow()
+		local bad, good, boxes, skins = {}, 0, 0, 0
+		for _, tab in ipairs({ "Items", "Auras" }) do
+			UIBus.OpenInventory:Fire(tab)
+			if not waitFor(4, function() local g = shown("Grid") return g and #g:GetChildren() > 0 end) then table.insert(bad, tab .. ": no cards") continue end
+			task.wait(0.8)
+			local seen, n, none, twice = {}, 0, {}, {}
+			local grid, live = waitFor(3, function() return shown("Grid") end) :: any, {}
+			if not grid then table.insert(bad, tab .. ": the page is gone again") continue end -- (28 Dec: a 3D piece is there only while its card is on the screen)
+			for y = 0, grid.AbsoluteCanvasSize.Y, math.max(60, grid.AbsoluteSize.Y * 0.5) do
+				grid.CanvasPosition = Vector2.new(0, y)
+				task.wait(0.1)
+				for _, v in ipairs(grid:GetDescendants()) do
+					if v.Name == "Icon" and v:IsA("ViewportFrame") and v:FindFirstChildWhichIsA("BasePart", true) then
+						while v.Parent ~= grid do v = v.Parent :: any end
+						live[v.Name] = true
+					end
+				end
+			end
+			for _, card in ipairs(grid:GetChildren()) do
+				if not card:IsA("GuiObject") then continue end
+				n += 1
+				local sign = nil
+				for _, x in ipairs(card:GetDescendants()) do
+					if x.Name ~= "Icon" or not x.Parent or x.Parent.Name ~= "Face" then continue end
+					if x:IsA("ImageLabel") and x.Image ~= "" and x.AbsoluteSize.X > 60 then sign = x.Image elseif x:IsA("ViewportFrame") and x:FindFirstChildWhichIsA("BasePart", true) then sign = "live " .. card.Name end
+				end
+				if live[card.Name] then sign = "live " .. card.Name end
+				if not sign then table.insert(none, card.Name) elseif seen[sign] then table.insert(twice, card.Name .. " = " .. seen[sign]) else good += 1 seen[sign] = card.Name end
+			end
+			if tab == "Items" then
+				boxes = n
+				if n > 32 then table.insert(bad, "the Bag has " .. n .. " boxes, 32 is the most") else good += 1 end
+			end
+			if #none > 0 then table.insert(bad, tab .. ": " .. #none .. " cards without a picture: " .. table.concat(none, ", ", 1, math.min(5, #none))) end
+			if #twice > 0 then table.insert(bad, tab .. ": " .. #twice .. " cards share a picture: " .. table.concat(twice, ", ", 1, math.min(5, #twice))) end
+		end
+		-- (28 Dec) a running boost: the page is not made again every second, and it stays where you scrolled it
+		do
+			local me = game:GetService("Players").LocalPlayer
+			UIBus.OpenInventory:Fire("Items")
+			local grid = nil :: any
+			waitFor(6, function()
+				grid = shown("Grid")
+				for _, x in ipairs(if grid then grid:GetChildren() else {}) do if string.find(x.Name, "^boost:") then return true end end
+				return false
+			end)
+			task.wait(0.8)
+			grid = shown("Grid") :: any
+			local top, runs = nil, nil -- (the first box is the picked one)
+			for _, x in ipairs(if grid then grid:GetChildren() else {}) do
+				if x:IsA("GuiObject") and (not top or x.AbsolutePosition.Y * 9 + x.AbsolutePosition.X < top.AbsolutePosition.Y * 9 + top.AbsolutePosition.X) then top = x end
+			end
+			local id = top and string.match(top.Name, "^boost:(.+)$")
+			if id then runs = if id == "Shake" then "ShakeEnds" else "Item_" .. id end
+			local old = runs and me:GetAttribute(runs)
+			if runs then
+				me:SetAttribute(runs, workspace:GetServerTimeNow() + 300)
+				task.wait(1.5)
+				grid = shown("Grid") :: any
+				grid.CanvasPosition = Vector2.new(0, 200)
+				task.wait(2.5)
+				local now = shown("Grid") :: any
+				if not now or now.CanvasPosition.Y < 150 then table.insert(bad, "with a boost running the Bag jumps back to the top") else good += 1 end
+				me:SetAttribute(runs, old)
+			else table.insert(bad, "no food in the first box of the Bag: " .. (if top then top.Name else "no box")) end
+		end
+		-- (28 Dec: a picture of you without a head) you are a whole person in every frame of the page
+		local whole, headless, firstSeen, opened = 0, 0, nil, os.clock()
+		local watch = game:GetService("RunService").RenderStepped:Connect(function()
+			local card = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("SkinYou", true) -- (on a PC the open window hangs on PlayerGui.MenuPlate, not in Inventory)
+			local live = card and card:FindFirstChild("Live", true)
+			local world = live and live:FindFirstChildOfClass("WorldModel")
+			local model = world and world:FindFirstChildOfClass("Model")
+			if not model then return end
+			local head = model:FindFirstChild("Head")
+			if head and head:IsA("BasePart") and head.Transparency < 0.5 and head.Size.Y > 0.3 then whole += 1 firstSeen = firstSeen or os.clock() - opened else headless += 1 end
+		end)
+		UIBus.OpenInventory:Fire("Skins")
+		local you = waitFor(4, function() return shown("SkinYou") end)
+		waitFor(3, function() return whole > 30 end)
+		watch:Disconnect()
+		if headless > 0 or whole == 0 then table.insert(bad, "the SKINS page: " .. headless .. " frames with a you without a head, " .. whole .. " whole") else good += 1 end
+		if firstSeen and firstSeen > 0.6 then table.insert(bad, string.format("the SKINS page shows you only after %.2f s", firstSeen)) end
+		if you then
+			task.wait(0.5)
+			local stage = (shown("SkinYou") :: any).Parent
+			local low, high, pieces, blank = stage.AbsolutePosition, stage.AbsolutePosition + stage.AbsoluteSize, {}, 0
+			for _, chip in ipairs(stage:GetDescendants()) do
+				if chip.Name ~= "Chip" then continue end
+				local a, z = chip.AbsolutePosition, chip.AbsolutePosition + chip.AbsoluteSize
+				local plate = chip.Parent and chip.Parent:FindFirstChild("Fill") -- (behind the card's own plate nobody sees it)
+				if chip.Image == "" or pieces[tostring(chip.ImageRectOffset)] or plate and plate.ZIndex > chip.ZIndex then blank += 1 end
+				pieces[tostring(chip.ImageRectOffset)] = true
+				if a.X >= low.X - 1 and a.Y >= low.Y - 1 and z.X <= high.X + 1 and z.Y <= high.Y + 1 and chip.AbsoluteSize.X >= 40 then skins += 1 end
+			end
+			if blank > 0 then table.insert(bad, blank .. " skin squares without a picture of their own") end
+			local Alters, all = require(ReplicatedStorage.Shared.Config.Alters), 0
+			-- (28 Dec, owner: "there is suppose to be only the robux paid and limited and exclusive skins") the 9 real ones, none of the 25 old looks
+			local real = {}
+			for _, v in ipairs(Alters.Variants) do real["skin:" .. v.id] = true all += 1 end
+			local cards, strange = {}, {}
+			for _, x in ipairs(stage:GetDescendants()) do
+				if x:IsA("GuiButton") and (string.find(x.Name, "^skin:") or string.find(x.Name, "^alter:")) then
+					if real[x.Name] and not cards[x.Name] then cards[x.Name] = true else table.insert(strange, x.Name) end
+				end
+			end
+			if #strange > 0 then table.insert(bad, #strange .. " skins that should not be there: " .. table.concat(strange, ", ", 1, math.min(4, #strange))) else good += 1 end
+			for name in pairs(real) do if not cards[name] then table.insert(bad, name .. " is owned and not on the page") end end
+			if skins ~= all then table.insert(bad, "skins on the screen at once: " .. skins .. " of " .. all) else good += 1 end
+		else table.insert(bad, "no page with all skins") end
+		-- (28 Dec, owner: "most players will be playing on low end devices with like 1gb of ram free") nothing of the window may stay when it is shut
+		local gui = game:GetService("Players").LocalPlayer.PlayerGui.Inventory
+		local open = #gui:GetDescendants()
+		shut()
+		waitFor(3, function() return #gui:GetDescendants() < 100 end)
+		local left = #gui:GetDescendants()
+		if left >= 100 then table.insert(bad, "shut, the Items window still keeps " .. left .. " GUI things (at most 100)") else good += 1 end
+		if open > 1500 then table.insert(bad, "open, the Items window has " .. open .. " GUI things (at most 1500)") else good += 1 end
+		return { bad = bad, good = good, boxes = boxes, skins = skins }
+	end
 	function do_.bag()
 		local fails, passes, n = {}, 0, 0
 		local function want(ok, text: string) if ok then passes += 1 else table.insert(fails, text) end return ok end
@@ -2239,7 +2448,7 @@ function Check.ClientMain(holder)
 				if not card:IsA("GuiObject") then continue end
 				n += 1
 				local art = nil
-				for _, x in ipairs(card:GetDescendants()) do if x:IsA("ImageLabel") and x.Name == "Icon" and x.Parent and x.Parent.Name == "Face" and x.Image ~= "" and x.AbsoluteSize.X > 60 then art = x end end -- (a kit icon in a tile, not on the Face, is a dark line drawing: nobody sees it on steel)
+				for _, x in ipairs(card:GetDescendants()) do if x:IsA("ImageLabel") and x.Name == "Icon" and x.Parent and x.Parent.Name == "Face" and x.Image ~= "" and x.AbsoluteSize.X > 60 or x:IsA("ViewportFrame") and x.Name == "Icon" and x:FindFirstChildWhichIsA("BasePart", true) then art = x end end -- (a kit icon in a tile, not on the Face, is a dark line drawing: nobody sees it on steel)
 				if art then passes += 1 else table.insert(empty, card.Name) end
 			end
 			if #empty > 0 then table.insert(fails, tab .. ": " .. #empty .. " cards without a picture: " .. table.concat(empty, ", ", 1, math.min(6, #empty))) end

@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> **27 Dec, v5156 is ready.** It is v5106 plus the real skateboard on SKATE, new pictures on the shop signs, name tags that stay, players with their own animations, trainers that keep their spot, the new menus with the enhanced icons you picked, the shirt in one colour from above, North Star gone, and one speech box for everyone who talks. Full test: menus, top bar and Christmas pass; what is left stops nothing (list in `GYM ARC/Patches/2026-12-27 menu icons enhanced/README.md`). You said you won't publish yet: that's fine, it waits.
+> **28 Dec, v5238 is ready.** New since v5156: the Items window (own picture for every item, 30 boxes instead of 103, light on phones), only the 9 real skins, coins back for bought tank tops, first camera on the first bench, dark phone floor, nobody over 6'6". Your test version of the speed work comes next: publish the newest number written here. You said you won't publish yet: that's fine, it waits.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
@@ -13,7 +13,7 @@ Do the steps from top to bottom. Only you do these.
 **What is in it:**
 - **The October body** you approved, for you, other players and the North Star stand.
 - **Your bug list is fixed.** Look at these when you're in:
-    - Skins come off: Items > Bag, the worn skin is first, tap Unequip.
+    - Skins come off: Items > Skins, tap Take off.
     - No skating indoors: at the gym door the board stops.
     - People in the gym walk properly: not on the spot, not stuck, not inside each other.
     - Physique shows your own body, and the Bag has pictures for decks, wheels and shakers.
@@ -26,7 +26,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5156**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5238**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
