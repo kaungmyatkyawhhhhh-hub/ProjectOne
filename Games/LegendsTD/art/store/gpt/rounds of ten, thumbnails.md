@@ -69,3 +69,6 @@ Still short of the reference: more things in each picture than in the slingshot 
 
 ## Owner on the MAX letters, 27 Dec: "These gradients are bad. Use the gradients from the studgui pack"
 Now the pack's own yellow: white straight down to #FFF947, set in code (`gpt/pack_letters.py`; checked at three heights: exactly the pack's values). Shape, place and shadows of the letters stay. 8 judges each, same batch: pack 5.6 (1.6 of 8), gold 5.8 (2.0) = no real difference in taps, so the owner's eye decides. Wooden LVL 1 unchanged.
+
+## Icon letters too, 27 Dec (owner: "Yes, the icon too")
+CREATURE TD: brushed steel replaced by the pack's white to grey, straight down in every letter (`gpt/pack_letters_icon.py`). 8 judges each, same batch, place of 12: white to #B0B0B0 4.8 (1.2 of 8 own-character games), white to #888888 5.4 (1.5), old steel 5.9 (2.2). Kept #B0B0B0: brighter and easier to read. About one place = could still be luck. Not uploaded. Old steel: `gpt/out17/icon_steel.png` on this PC.
