@@ -210,14 +210,15 @@ end
 for k, n in pairs(D.want) do -- (single faces on the edge of a box may differ: the list has sizes with 2 decimals)
 	check(got[k] and math.abs(got[k] - n) <= (D.single[k] and math.max(2, 0.05 * n) or 0), "cut " .. k .. ": " .. tostring(got[k]) .. " faces, carfix.py says " .. n)
 end
-check(faces(g) == all and count(g, piece) == splits, "no face is lost or there twice: " .. faces(g) .. " of " .. all)
-do -- where the pieces are: every point of the grips on a point of the old mesh
+local keep = all - D.dropped
+check(faces(g) == keep and count(g, piece) == splits, "no face is lost or there twice: " .. faces(g) .. " of " .. keep)
+do -- where the pieces are: every point of a big one on a point of the old mesh
 	local old, bad_ = {}, 0
 	local function key(p) return string.format("%.0f %.0f %.0f", p.X * 200, p.Y * 200, p.Z * 200) end
-	for i, p in ipairs(D.gls) do if p.name == "Body_Leather4" then for _, q in pairs(meshOf("bentz_gls/" .. i).v) do local c = (q - V(9, 9, 9)) * 0.5 + V(p.at[1], p.at[2], p.at[3]) for x = -1, 1 do for y = -1, 1 do for z = -1, 1 do old[key(c + V(x, y, z) * 0.005)] = 1 end end end end end end
+	for i, p in ipairs(D.gls) do if p.name == D.probe[1] then for _, q in pairs(meshOf("bentz_gls/" .. i).v) do local c = (q - V(9, 9, 9)) * 0.5 + V(p.at[1], p.at[2], p.at[3]) for x = -1, 1 do for y = -1, 1 do for z = -1, 1 do old[key(c + V(x, y, z) * 0.005)] = 1 end end end end end end
 	local n = 0
-	for _, p in ipairs(g:GetDescendants()) do if p.Name == "Body_Leather4_Fix3" then for _, q in pairs(store[p.MeshId].v) do n = n + 1 if not old[key(home:PointToObjectSpace(p.CFrame * q) * 3)] then bad_ = bad_ + 1 end end end end
-	check(n > 100 and bad_ == 0, "the grips stand where they were: " .. bad_ .. " of " .. n .. " points off")
+	for _, p in ipairs(g:GetDescendants()) do if p.Name == D.probe[1] .. "_Fix" .. D.probe[2] then for _, q in pairs(store[p.MeshId].v) do n = n + 1 if not old[key(home:PointToObjectSpace(p.CFrame * q) * 3)] then bad_ = bad_ + 1 end end end end
+	check(n > 100 and bad_ == 0, "the biggest piece stands where it was: " .. bad_ .. " of " .. n .. " points off")
 end
 check(g:FindFirstChild("Body_Leather2").MaterialVariant == "CL_CabinLeather" and g:FindFirstChild("Body_Leather2").TextureID == "" and not g:FindFirstChild("Body_Leather2"):FindFirstChildOfClass("SurfaceAppearance"), "a cabin material shows: no picture left")
 check(g:FindFirstChild("SteeringWheel_t24_Fix4") ~= nil and g:FindFirstChild("Body_Trim_Fix109") ~= nil and not g:FindFirstChild("Body_LampGlow2"), "the wheel's pieces turn with it, the light strips are no lamps any more")
@@ -230,14 +231,15 @@ same(first, (shape(g):gsub("CollisionFidelity=Box", "CollisionFidelity=Hull")), 
 check(#CF.failed == 0 and not shape(g):find("Fix27"), "undo leaves no note")
 
 -- uploads that fail: that row's faces stay, the others go in; the next run adds what is missing
-for _, what in ipairs({ "CarFix_bentz_gls_3", "CarFix_bentz_gls_rest" }) do
+for _, what in ipairs({ "CarFix_bentz_gls_" .. D.probe[2], "CarFix_bentz_gls_rest" }) do
 	broken = what
 	CF.run()
 	broken = nil
-	check(#CF.failed > 0 and faces(g) == all, what .. " fails: no face lost: " .. faces(g))
+	check(#CF.failed > 0 and faces(g) == (what:find("rest") and all or keep), what .. " fails: no face lost: " .. faces(g))
 	check(what:find("rest") and count(g, piece) == 0 or count(g, piece) == splits - 1, what .. " fails: the others are in: " .. count(g, piece))
 	CF.run()
-	check(#CF.failed == 0 and count(g, piece) == splits and faces(g) == all, what .. ": the next run adds the rest: " .. table.concat(CF.failed, "; ") .. " " .. count(g, piece))
+	-- (a part cut twice keeps the two invisible corner faces of its first rest)
+	check(#CF.failed == 0 and count(g, piece) == splits and (faces(g) == keep or faces(g) == keep + 2), what .. ": the next run adds the rest: " .. table.concat(CF.failed, "; ") .. " " .. count(g, piece) .. " of " .. splits .. " pieces, " .. faces(g) .. " of " .. keep .. " faces")
 	CF.undo()
 	same(first, shape(g), what .. ": undo")
 end

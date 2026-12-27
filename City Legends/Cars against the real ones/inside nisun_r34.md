@@ -22,6 +22,7 @@ Our design: `Games/CityLegends/tools/cabins/designs/nisun_r34.py`. No pictures o
 - the links in `03 JDM c.md`, part nisun_r34
 
 ## Still to do, by whoever wires it into the game
+- (28 Dec: the next two points are done by `tools/cabins/rhd_hooks.py nisun_r34` when the inside is placed.)
 - The live small-screen page (`src/client/R34Mfd.lua`) keeps its place on top of the dash. `MFD_RECT.nisun_r34` in `src/client/CarSkin.lua` needs the new middle, direction and size (12.8 x 7.2 cm): they are in the design as `c.info['mfd']`, measured from the car's root. Our glass is dark there on purpose, or everything shows twice.
 - The old drawn dials (`CLUSTER_RECT`, LiveR34) must go: the new inside has its own four needles.
 - `tools/moves/screens_data.py` and `screens_test.py` still say this car has no inside mirror. It has one now.
@@ -33,3 +34,4 @@ Our design: `Games/CityLegends/tools/cabins/designs/nisun_r34.py`. No pictures o
 - A windscreen pillar taken from an old model shows its joints from the driver's seat. Eight rows of nine points, rounded, look right and cost 250 triangles.
 - Look for faces that lie too close before the full build, not after it: the check alone takes a minute, a full round with the queue takes about three quarters of an hour. The step that moves faces apart by itself does not solve big flat overlaps (a carpet edge 2 mm under the old sill), so repair those in the design.
 - Where a new shape covers an old body piece completely, leave the old triangles behind it out (`under()` in the design).
+- Anything on a moving piece belongs to that piece: the gear picture on the knob was part of the fixed inside and would have stayed in the air. It is now thin dark lines on the lever itself (`gears()` in the design), and the lever carries its own collar over the boot. Check: `python tools/cabins/moves.py --check`.

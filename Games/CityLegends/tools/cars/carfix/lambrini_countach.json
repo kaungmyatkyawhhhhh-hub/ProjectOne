@@ -16,6 +16,7 @@
     { "part": "Body_Cabin_p2", "mode": "split", "about": true, "boxes": [[-2.46, 0.67, -1.55, -1.48, 1.33, 0.65, 144]], "look": "satin_black", "why": "slanted bar in the side window is black on the real car, was light grey" },
     { "part": "Body_Cabin_p1", "mode": "split", "about": true, "boxes": [[1.48, 0.67, -1.55, 2.46, 1.33, 0.65, 144]], "look": "satin_black", "why": "the same bar on the right" } ],
   "left": [
+    "Body_Plate (the plate holder at the back) has the maker's real name as its picture; our number plate covers it. Plates are not part of this job: the lead gives it a plain look",
     "red in the tail lamps: another helper's part",
     "thin pinkish dashes along the bonnet and door seams: the seam is drawn by the shape, needs a new mesh",
     "black bumper blocks and the black perforated panel round the plate: need new shapes",

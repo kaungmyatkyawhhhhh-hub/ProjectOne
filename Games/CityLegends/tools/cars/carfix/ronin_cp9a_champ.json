@@ -14,7 +14,7 @@
   {"part": "Body_TrimMisc", "at": [2.25, 1.1, -0.43], "look": "keep", "tint": [92, 92, 96], "why": "window seals and lamp edges are black rubber on the real car, ours were grey"},
   {"part": "Body_TrimMisc", "at": [0.0, 0.24, 0.08], "look": "keep", "tint": [118, 118, 122], "why": "window seals and lamp edges are black rubber on the real car, ours were grey"},
   {"part": "Body_Grille", "look": "keep", "tint": [78, 78, 82], "why": "mesh in both grilles is black on the photo, our wires were light grey"},
-  {"part": "Body_Trim", "at": [2.53, 0.35, 1.91], "hide": true, "why": "one loose light grey triangle (a single face) lies on the right rear door; the left door has none"}
+  {"part": "Body_Trim", "at": [2.53, 0.35, 1.91], "look": "paint", "why": "one face of the right rear door was cut off as grey trim and showed as a light triangle: body paint again"}
  ],
  "cuts": [
   {"part": "Body_Paint_p2", "at": [0, 0.38, 1.9], "paint": true, "about": true, "single": true, "mode": "drop", "boxes": [[-2.52, 0.28, -2.56, -1.84, 0.85, -1.02, 127], [1.8, 0.28, -2.56, 2.52, 0.85, -1.02, 86]], "why": "top of the door shut stuck out into the cabin as a floating red plank and red splinters beside the windscreen pillar and the mirror"},

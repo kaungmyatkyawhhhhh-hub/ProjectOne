@@ -15,6 +15,7 @@
     { "part": "Body_Alu", "at": [0.0, 0.23, 0.03], "mode": "split", "boxes": [[1.51, -0.4, -6.75, 2.5, 0.2, -5.55, 508], [-2.5, -0.4, -6.75, -1.51, 0.2, -5.55, 418]], "look": "chrome", "why": "headlamps: the strip on top and the lamp cups stay mirror bright, only the cabin gets brushed metal" },
     { "part": "Body_Leather2", "at": [0.09, 0.44, 1.08], "mode": "split", "boxes": [[-2.2, 0.55, -2.92, 2.2, 1.97, 5.08, 2271]], "look": "suede", "colour": [44, 45, 48], "why": "pillars and roof lining: dark grey cloth, looked like wet plastic" },
     { "part": "Body_Cabin4", "at": [0.0, 0.35, -1.0], "mode": "drop", "boxes": [[0.21, -0.03, -1.84, 0.24, -0.01, -1.83, 2], [0.22, 0.05, -1.8, 0.26, 0.06, -1.79, 2]], "why": "two small prints of a real disc logo on the radio" },
+    { "part": "Body_JambCover2", "mode": "split", "boxes": [[-2.66, -1.7, -0.34, -2.37, -1.29, 2.16, 189]], "look": "paint", "why": "black back of the left sill lies in the same plane as the paint and flickers through as specks; the right side's twin is painted already", "about": true },
     { "part": "Body_Paint_p3", "at": [-2.39, -0.1, 1.93], "mode": "smooth", "single": true, "angle": 40, "paint": true, "about": true, "boxes": [[-3.2, -1.8, 0, -1.6, 1.6, 4, 4810]], "why": "smeared strip and soft smears on the door: the shading there points the wrong way (tools/cars/shading.py), left rear door" },
     { "part": "Body_Paint_p3", "at": [2.39, -0.1, 1.93], "mode": "smooth", "single": true, "angle": 40, "paint": true, "about": true, "boxes": [[1.6, -1.8, 0, 3.2, 1.6, 4, 4809]], "why": "smeared strip and soft smears on the door: the shading there points the wrong way (tools/cars/shading.py), right rear door" },
     { "part": "Body_Paint_p2", "at": [2.58, 0, -1.17], "mode": "smooth", "single": true, "angle": 40, "paint": true, "about": true, "boxes": [[1.6, -1.8, -3.3, 3.6, 1.8, 1, 6534]], "why": "smeared strip and soft smears on the door: the shading there points the wrong way (tools/cars/shading.py), right front door" } ],
@@ -23,6 +24,7 @@
     "side repeaters are amber, the photographed cars have clear ones: glass, not mine (SeeThrough_Lens_Orange)",
     "door gaps are uneven where the skin was cut into pieces: needs a new import",
     "chrome bars inside the grille and the badge places (ring on bonnet and boot) need new shapes",
-    "climate knobs are right in shape but small: dials, not a part" ],
+    "climate knobs are right in shape but small: dials, not a part",
+    "black torn strip behind the front wheels in the preview: only there, the game has a newer mesh (Body_Paint_p1) that covers it" ],
   "pictures": [
     { "part": "Body_Screen", "at": [-1.11, 0.61, -2.26], "png": "bnw_m5_e60_dials.png", "kind": "colour", "why": "a real maker's three stripes and letter in the right dial: plain dial face, nothing else changed" } ] }

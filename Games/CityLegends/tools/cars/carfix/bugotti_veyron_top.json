@@ -9,11 +9,11 @@
     {"part": "Body_Bugatti_VeyronGrandSport", "at": [0.0, -0.19, -0.05], "look": "gloss", "colour": [244, 102, 26], "why": "wings, grille ring, wing underside and diffuser: bright orange clear coat, hue 19 to 20 on the front photo (median 247,108,45); the number allows for the game's light, which turns orange a little to red (tools/cars/paint_light.py)"},
     {"part": "Body_Bugatti_VeyronGrandSport", "at": [2.45, 0.67, -0.67], "look": "gloss", "colour": [244, 102, 26], "why": "the thin line under the side window is orange along the whole door (photo from the side), was broken"},
     {"part": "Body_Bugatti_VeyronGrandSport", "at": [-2.45, 0.67, -0.67], "look": "gloss", "colour": [244, 102, 26], "why": "the thin line under the side window is orange along the whole door (photo from the side), was broken"},
-    {"part": "Body_Bugatti_VeyronGrandSport", "at": [0.0, 0.08, 0.01], "look": "keep", "rough": "soft", "why": "arch linings and what lies behind the grilles are dull black (photo from the front)"},
+    {"part": "Body_Bugatti_VeyronGrandSport", "at": [0.0, 0.075, 0.005], "look": "keep", "rough": "soft", "why": "arch linings and what lies behind the grilles are dull black (photo from the front)"},
     {"part": "Body_Bugatti_VeyronGrandSport", "at": [2.29, 0.17, -0.79], "look": "leather", "colour": [36, 36, 38], "why": "door panel is black leather (cabin photo), was a bare shape"},
     {"part": "Body_Bugatti_VeyronGrandSport", "at": [-2.29, 0.17, -0.79], "look": "leather", "colour": [36, 36, 38], "why": "door panel is black leather (cabin photo), was a bare shape"},
     {"part": "Body_Binnacle_smooth_metal_cp", "look": "chrome", "why": "dial rings are thin bright chrome (cabin photo), were white plastic"},
-    {"part": "SteeringWheel_t15", "at": [-1.18, 0.47, -1.74], "look": "leather", "colour": [28, 28, 30], "why": "black leather rim and pad (cabin photo and the photo through the windscreen)"},
+    {"part": "SteeringWheel_t15", "at": [-1.2, 0.49, -1.73], "look": "leather", "colour": [28, 28, 30], "why": "black leather rim and pad (cabin photo and the photo through the windscreen)"},
     {"part": "SteeringWheel_t15", "at": [-1.18, 0.36, -1.76], "look": "alu", "colour": [74, 75, 79], "why": "spokes, hub ring, paddles and stalks are dark satin metal (cabin photo), were pale grey plastic"} ],
   "cuts": [
     {"part": "Body_CHROME", "at": [0, 0.18, -0.43], "mode": "split", "boxes": [[-1.53, -0.9, 4.2, -1.39, 1, 5.6, 328], [1.39, -0.9, 4.2, 1.53, 1, 5.6, 328]], "look": "satin_black", "about": true, "why": "the wing's two arms are black in this version (photo from behind with the wing up), were white"},
@@ -32,4 +32,5 @@
     "tail lamps and the third lamp are clear in the real car by day (photo from behind) and in ours: right as they are. The dark red reflectors low in the rear grille come from client/CarFinish.lua RED_PART, no row needed",
     "orange windscreen pillars and dash edge as in the cabin photo: that is another car of this type, no photo shows them in this edition",
     "the carbon weave of the doors: their pictures were lost when the doors were cut out, plain gloss black fits the body from 2 m",
-    "the small round lids carry our own made-up letters in the game (tour picture from behind); only the offline preview still draws the source file's old ones" ] }
+    "the small round lids carry our own made-up letters in the game (tour picture from behind); only the offline preview still draws the source file's old ones",
+    "stored copy (preview only): the door parts at 2.2, 2.31, 2.39 and 2.49 left and right hold faces of the cabin; by their exact boxes they are the pieces of the parts at 0,0,-1.71 / 0,.13,.02 / 0,.12,.07 and, with the mirror arm, 0,.14,0. The rows are written for the game's own parts" ] }

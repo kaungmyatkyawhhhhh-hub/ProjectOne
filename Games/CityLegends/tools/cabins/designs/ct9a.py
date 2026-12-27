@@ -525,11 +525,16 @@ def roof(c, car):
     for s in (-1, 1): visor(c, Fr((s*.285, .4415, -.325), (1, -s*.035, 0), (0, -.06, -1)), .38, .135, LINER, t=.012); c.L[-1]['part'] = 'Hard'
     roomlamp(c, Fr.look((0, .4558, -.285), (0, -1, -.08), (0, 0, -1))); mirror_in(c, Fr.look((0, .393, -.372), (.28, -.05, 1)), w=.235, h=.062, stem=(0, .455, -.405), part='Detail'); g = car.P['SeeThrough_Window']; l = comps(g); [c.glass_band(g[l == i], step=.13) for i in (0, 2)]
     c.add('Suede', facing(grid(np.array([[[x, y, z] for x in (-.650, -.32, 0, .32, .650)] for y, z in ((.040, 1.262), (.100, 1.270), (.186, 1.2820), (.1990, 1.2880), (.2030, 1.3000), (.2030, 1.3220))])), (0, .4, -1)), (40, 40, 43))          # the shelf's front edge, where the old head rests stood
-    for s in (-1, 1):                                                                        # the front belts hang from the pillar, tongue half way down (just in front of the five stray triangles the body has there; the kit's rubber turns those black)
-        way = [(s*.598, .385, .190), (s*.604, .20, .170), (s*.608, .115, .140), (s*.615, .052, .1035), (s*.620, -.05, .0750), (s*.624, -.125, .0480), (s*.634, -.235, .0200), (s*.645, -.290, .0150), (s*.667, -.340, .0120), (s*.670, -.42, .0100)] if s > 0 else [(s*.598, .385, .190), (s*.603, .20, .1925), (s*.609, .100, .1950), (s*.615, .052, .1610), (s*.620, -.05, .1300), (s*.624, -.120, .0900), (s*.634, -.235, .0300), (s*.645, -.290, .0200), (s*.667, -.340, .0100), (s*.670, -.42, .0050)]
-        belt(c, way, nrm=(0, 0, 1), col=(44, 45, 49)); c.add('Hard', rbox(.024, .060, .046, .007, 1), (96, 95, 93), Fr((s*.602, .405, .190))); z = .0885 if s > 0 else .1460; g = Fr.look((s*.6160, .015, z), (0, .25, -1)); c.add('Hard', rbox(.0580, .0220, .0120, .0035), (18, 18, 20), g); c.add('Detail', shift(plate(rect(.0230, .0400, .004, 2), .0030, .0008), 0, -.0290, .0010), fr=g, sw='satin')
+    for s in (-1, 1):                                                                        # the front belts: from the ring on the pillar's inner side down beside the seat, behind its shoulder, tongue at the height of the window's edge
+        n = A(-s*.3, 0, -.95); way = A((s*.579, .385, .222), (s*.611, .20, .217), (s*.628, .10, .213), (s*.645, 0, .208), (s*.662, -.08, .204), (s*.680, -.16, .200), (s*.692, -.24, .196), (s*.694, -.32, .193), (s*.695, -.42, .193))
+        belt(c, way, nrm=n, col=(44, 45, 49)); c.add('Hard', rbox(.050, .060, .022, .007, 1), (96, 95, 93), Fr.look((s*.577, .405, .223), n))
+        g = Fr.look(A(s*.6348, .060, .2111)+n*.003, n, (-s*.17, 1, .045)); c.add('Hard', rbox(.0580, .0220, .0120, .0035), (18, 18, 20), g); c.add('Detail', shift(plate(rect(.0230, .0400, .004, 2), .0030, .0008), 0, -.0290, .0010), fr=g, sw='satin')
+def strays(car):
+    """Five loose painted triangles beside the front seats (tools/cars/carfix/sides/ronin_ct9a.json takes them out of the game's car): away here too, or the rubber over painted edges would draw them black."""
+    q = car.P['Body_Paint']; m = (np.abs(np.abs(q[..., 0])-.61).max(1) < .045) & (q[..., 1].min(1) > -.26) & (q[..., 1].max(1) < .12) & (q[..., 2].min(1) > .03) & (q[..., 2].max(1) < .22); assert m.sum() in (0, 5), 'the loose triangles beside the seats changed: %d' % m.sum()
+    for D in (car.P, car.N, car.UV): D['Body_Paint'] = D['Body_Paint'][~m]
 def build(car, side=1):
-    c = Cabin(ID, side, pictures(Sheet())); eye = [.385, .312, -.015]
+    strays(car); c = Cabin(ID, side, pictures(Sheet())); eye = [.385, .312, -.015]
     dash(c); strip(c); hood(c); stack(c); console(c); brake(c); feet(c); wheel(c)
     for s in (-1, 1): frontseat(c, s)
     bench_(c); old(c, car); roof(c, car)

@@ -7,7 +7,9 @@
 home="${SLOT_HOME:-$(cd "$(dirname "$0")/../.." && pwd)/build/swarm/slots}"
 n="${SLOTS:-4}"
 # (28 Dec) short jobs do not stand behind hour-long renders: a picture check, or QUICK=1 for anything under about a minute, has a lane of its own with one place
-case "$QUICK $*" in 1*|*"tools/upload_check.py "*) [ "$1" = show ] || { home="$home.quick"; n=1; } ;; esac
+# It also takes a normal place that stands empty while nobody waits for one (28 Dec: 22 short jobs waited next to a free place)
+main=""
+case "$QUICK $*" in 1*|*"tools/upload_check.py "*) [ "$1" = show ] || { main="$home"; many="$n"; home="$home.quick"; n=1; } ;; esac
 line="$home.wait"
 mkdir -p "$home" "$line"
 if [ "$1" = show ]; then
@@ -18,6 +20,7 @@ if [ "$1" = show ]; then
 	exit 0
 fi
 mine=""
+what="$*"
 ticket="$line/$(date +%s%N)-$$"
 echo "$$ $(date +%H:%M) $*" | cut -c1-200 > "$ticket"
 trap 'rm -f "$ticket"; [ -n "$mine" ] && rm -f "$mine/who" && rmdir "$mine"' EXIT
@@ -31,25 +34,31 @@ first() { # nobody alive came before me
 	done
 	return 0
 }
+take() { # take <folder> <places>: the first free place there, or nothing
+	i=1
+	while [ "$i" -le "$2" ]; do
+		d="$1/$i"
+		if mkdir "$d" 2>/dev/null; then
+			echo "$$ $(date +%H:%M) $what" | cut -c1-200 > "$d/who"
+			mine="$d"
+			return
+		fi
+		pid="$(cut -d' ' -f1 "$d/who" 2>/dev/null)"
+		if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+			rm -f "$d/who"; rmdir "$d" 2>/dev/null
+			continue
+		fi
+		i=$((i + 1))
+	done
+}
+calm() { # nobody alive waits for a normal place
+	for t in "$main.wait"/*; do [ -f "$t" ] && kill -0 "${t##*-}" 2>/dev/null && return 1; done
+	return 0
+}
 waited=0
 while [ -z "$mine" ]; do
-	if first; then
-		i=1
-		while [ "$i" -le "$n" ]; do
-			d="$home/$i"
-			if mkdir "$d" 2>/dev/null; then
-				echo "$$ $(date +%H:%M) $*" | cut -c1-200 > "$d/who"
-				mine="$d"
-				break
-			fi
-			pid="$(cut -d' ' -f1 "$d/who" 2>/dev/null)"
-			if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-				rm -f "$d/who"; rmdir "$d" 2>/dev/null
-				continue
-			fi
-			i=$((i + 1))
-		done
-	fi
+	first && take "$home" "$n"
+	[ -z "$mine" ] && [ -n "$main" ] && calm && take "$main" "$many"
 	[ -n "$mine" ] && break
 	[ "$waited" = 0 ] && echo "waiting for my turn (3D queue)"
 	waited=$((waited + 3))

@@ -452,5 +452,23 @@
   ],
   "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
   "date": "2026-12-28"
+ },
+ "635166e0d9b56d4105e599c5ffbbe83a8a598fced4824f6ed5138cfcf7e47f6e": {
+  "file": "ronin_ct9a_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: 140 160 | x1000r/min | 220- | TARMAC | GRAVEL | km/h | SNOW | 086421 | 150- | x100 | START | 140160 |  TARMAC | 08642 1 ... 15 lines"
+  ],
+  "reason": "Looked at it at full size: dial numbers, trip counter, radio keys, heater scale and switch signs drawn by us; no maker's name, no code, no phone number",
+  "date": "2026-12-28"
+ },
+ "b5e474d61635f2d6b195158249f087777dae3d9d3d77cd01bd19f40d5bc28659": {
+  "file": "nisun_gtr_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: DISC | TV/AUX | FM/AM | SEEK | TRACK | PROG | SCAN | TUNE | MODE | ■ A/C | PUSHDUAL | PUSHOFF | PUSHAUTO | TRIP ... 35 lines"
+  ],
+  "reason": "looked at full size: plain words on switches (TV/AUX, SEEK, A/C, TRIP), dials, symbols, start button, sewing lines and colour swatches; no code, link, handle, number to call or maker's name",
+  "date": "2026-12-28"
  }
 }

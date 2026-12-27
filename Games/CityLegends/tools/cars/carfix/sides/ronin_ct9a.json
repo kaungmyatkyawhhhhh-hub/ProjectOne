@@ -1,0 +1,4 @@
+{ "id": "ronin_ct9a",
+  "cuts": [
+    { "part": "Body_Paint", "at": [0, -0.22, 0], "mode": "drop", "paint": true, "boxes": [[-1.95, -0.73, 0.11, -1.72, 0.31, 0.63, 4], [1.75, -0.39, 0.21, 1.89, 0.2, 0.38, 1]], "why": "five loose body-coloured triangles stood in the air beside the front seats, where the belts hang; no real part, and the new inside hangs its belts there" }
+  ] }

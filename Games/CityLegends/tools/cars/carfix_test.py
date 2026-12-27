@@ -33,9 +33,12 @@ R["refs"] = [[p["name"], p["at"], p["size"]] for p in sorted((p for p in geo.par
 put("two.json", json.dumps(dict(cars={doors: R}, ids={"y.png": "4242"})))
 r34, Q = car("nisun_r34"); L = next(r for r in cf.rows("nisun_r34")["cuts"] if r["mode"] == "smooth"); lp = cf.wanted(Q, L, True)[0]; lk = cf.in_boxes(Q, lp, L, np.zeros(lp["n"], bool))[0]; ln = cf.smoothed(Q, lp, lk, L.get("angle", 40))
 put("r34.json", json.dumps(dict(cars={"nisun_r34": dict(id="nisun_r34", cuts=[dict(L, key="s")], refs=[[p["name"], p["at"], p["size"]] for p in sorted((p for p in geo.parts("nisun_r34")[1] if p["name"] != "Hinge" and not p["name"].startswith("LampFx")), key=lambda p: -max(p["size"]))[:24]])}, ids={})))
-want = {}; used = {}; single = {}
+want = {}; used = {}; single = {}; dropped = 0; probe = None  # (rows that throw faces away make no piece; probe = the first big piece: is it where it was?)
 for k, r in enumerate(cf.rows("bentz_gls")["cuts"]): p = cf.wanted(G, r, True)[0]; want[str(k+1)] = int(sum(cf.in_boxes(G, p, r, used.setdefault(id(p), np.zeros(p["n"], bool)))[1])); single[str(k+1)] = int(bool(r.get("single")))
-put("data.lua", "return "+lua(dict(r34=r34, lit=dict(part=L["part"], n=int(lk.sum()), want={str(i+1): [round(float(x), 4) for x in v.ravel()] for i, v in zip(np.where(lk)[0], ln)}), gls=gls, two=two, doors=doors, twin=twin, twins=len(names[twin]), door=[door["name"], door["folder"], door["at"]], doorfaces=row["boxes"][0][6], want=want, single={k: 1 for k, v in single.items() if v})))
+for k, r in enumerate(cf.rows("bentz_gls")["cuts"]):
+    if r.get("mode") == "drop": dropped += want.pop(str(k+1)); continue
+    if not probe and r.get("mode") == "split" and want[str(k+1)] > 500: probe = [cf.wanted(G, r, True)[0]["name"], k+1]
+put("data.lua", "return "+lua(dict(dropped=dropped, probe=probe, r34=r34, lit=dict(part=L["part"], n=int(lk.sum()), want={str(i+1): [round(float(x), 4) for x in v.ravel()] for i, v in zip(np.where(lk)[0], ln)}), gls=gls, two=two, doors=doors, twin=twin, twins=len(names[twin]), door=[door["name"], door["folder"], door["at"]], doorfaces=row["boxes"][0][6], want=want, single={k: 1 for k, v in single.items() if v})))
 stand = open(ROOT+"/tools/moves/test_moves.lua", encoding="utf-8").read(); stand = stand[stand.index("local bad, checks"):stand.index("local make", 0) if "local make" in stand else stand.index("------------------------------------------------ the game")]
 put("test.lua", "local DIR = arg[1]\n"+stand+open(HERE+"/carfix_test.lua", encoding="utf-8").read()); put("CarFix.lua", luau.convert(open(HERE+"/CarFix27.luau", encoding="utf-8").read(), "CarFix27")[0])
 exe = next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), "lua"); sys.exit(subprocess.run([exe, tmp+"/test.lua", tmp]).returncode)

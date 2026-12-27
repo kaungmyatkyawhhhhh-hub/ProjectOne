@@ -6,6 +6,8 @@
     { "part": "Body_A_PLAS_BLACK", "at": [2.71, -0.03, -0.7], "look": "leather", "colour": [38, 38, 41], "why": "the same on the other door" },
     { "part": "Body_A_CARBON", "all": true, "look": "keep", "tint": [138, 132, 128], "why": "splitter, sills, diffuser, wing and door panels: near black carbon (photo 4 to 48), ours was blue-grey (60, 70, 78)" } ],
   "cuts": [
+    { "part": "Body_JambCover", "at": [-0.0, 0.12, -0.72], "mode": "drop", "boxes": [[-2.976, -1.078, 1.632, -2.921, -0.998, 2.347, 55], [2.907, -1.078, 1.633, 2.973, -0.998, 2.334, 42]], "why": "dark thin copy behind that same plate (next row): would show as flecks in the paint once the plate is gone" },
+    { "part": "Body_MAT_Details_EXT_129", "mode": "drop", "boxes": [[-2.978, -1.078, 1.633, -2.921, -0.996, 2.354, 91], [2.907, -1.078, 1.634, 2.975, -0.996, 2.355, 91]], "why": "silver plate with a real model name low behind both doors; the paint goes on underneath" },
     { "part": "Body_JambCover", "at": [0, 0.12, -0.72], "mode": "drop", "about": true, "boxes": [[-1.68, -0.09, -1.67, -0.82, 0.92, -0.99, 1906]], "why": "black copy of the steering wheel lies in the real one and pokes through; the wheel that turns stays" },
     { "part": "Body_A_PLAS_BLACK", "at": [0, 0.13, -0.06], "mode": "split", "boxes": [[0.4, 0.42, -2.37, 1.75, 0.51, -2.05, 14]], "look": "leather", "colour": [214, 212, 206], "why": "the strip under the dash top is white leather on the maker's photo, was black" },
     { "part": "Body_A_PLAS_BLACK", "at": [0, 0.13, -0.06], "mode": "split", "boxes": [[-0.3, 0.084, -1.404, 0.3, 0.133, -1.328, 42]], "look": "chrome", "why": "the seven switches under the screen are bright metal on the photo, they had turned to suede with the dash" },
