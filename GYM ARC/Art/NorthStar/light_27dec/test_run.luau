@@ -73,6 +73,29 @@ do -- NORTH STAR, stardust: only gold light on the outline with a few red and gr
   {k="h",tex=SPIN,rate=6,size=2.1,up=2,life=.9,a=.1,along=true,c={W,G},br=3.6},
   {k="p",pos={0,6,.4},box={12,6,2},rate=5},{k="p",pos={0,6,.4},box={12,6,2},rate=2,c={R,R}},{k="p",pos={0,6,.4},box={12,6,2},rate=2,c={E,E}}}
 end
+-- Round 2 (after the first Play): one steady thin edge of light + soft licks + upright light + few still sparks. flash = only on a big rep, freeze = everything stops for a moment.
+do local ICE,PALE,DEEP={120,205,255},{235,248,255},{50,120,255}
+ L.frost2={freeze=true,
+  {k="h",tex="135372379751880",rate=5,size=2.5,up=.1,life=1.6,a=.62,c={ICE,DEEP},br=2.4},
+  {k="h",tex=WISP,grid=true,rate=9,size=2.7,up=1.3,life=1.1,a=.3,c={PALE,ICE},br=2.2},
+  {k="h",tex=SPIN,rate=5,size=1.8,up=1.8,life=.9,a=.15,along=true,c={PALE,ICE},br=3.5},
+  {k="p",pos={0,5,0},box={10,7,3},rate=4,still=true,c={PALE,ICE}}}
+ L.rim2={freeze=true,
+  {k="h",tex="135372379751880",rate=8,size=2.5,up=.05,life=1.8,a=.45,c={PALE,ICE},br=2.6},
+  {k="p",pos={0,5,0},box={10.5,7.5,3},rate=8,still=true,c={{255,255,255},ICE}}}
+end
+do local FL={} for _,x in {{0,5.2,R},{90,6,E},{-90,6,E},{45,4.6,G},{-45,4.6,G}} do ray(FL,"cross",x[1],1,x[2],1.8,2.6,x[3],3.4) end for _,b in FL do b.flash=true end
+ local function with(t) for _,b in FL do add(t,b) end return t end
+ L.gold2=with({
+  {k="h",tex="135372379751880",rate=5,size=2.4,up=.1,life=1.6,a=.62,c={G,{255,120,30}},br=2.2},
+  {k="h",tex=WISP,grid=true,rate=9,size=2.6,up=1.2,life=1.1,a=.32,c={Y,{255,150,50}},br=2.2},
+  {k="h",tex=SPIN,rate=4,size=1.7,up=1.7,life=.9,a=.15,along=true,c={W,G},br=3.4},
+  {k="p",pos={0,6,.4},box={11,6,2},rate=3},{k="p",pos={0,6,.4},box={11,6,2},rate=1.2,c={R,R}},{k="p",pos={0,6,.4},box={11,6,2},rate=1.2,c={E,E}}})
+ L.dust2=with({ -- the gold runs DOWN from the shoulders
+  {k="h",tex="135372379751880",rate=8,size=2.4,up=-.12,life=1.7,a=.5,c={Y,G},br=2.3},
+  {k="h",tex=SPIN,rate=7,size=1.9,up=-1.6,life=1,a=.12,along=true,c={W,G},br=3.4},
+  {k="p",pos={0,6,.4},box={10.5,6,2},rate=5},{k="p",pos={0,6,.4},box={10.5,6,2},rate=1.2,c={R,R}},{k="p",pos={0,6,.4},box={10.5,6,2},rate=1.2,c={E,E}}})
+end
 local function nseq(l,s) local k={} for _,p in l do add(k,NumberSequenceKeypoint.new(p[1],p[2]*(s or 1))) end return NumberSequence.new(k) end
 local function rgb(c) if type(c[1])~="table" then return ColorSequence.new(Color3.fromRGB(c[1],c[2],c[3])) end local k={} for i,q in c do add(k,ColorSequenceKeypoint.new((i-1)/(#c-1),Color3.fromRGB(q[1],q[2],q[3]))) end return ColorSequence.new(k) end
 local function build(ch,def)
@@ -80,7 +103,7 @@ local function build(ch,def)
  for _,p in ch:GetChildren() do if p:IsA("BasePart") and p~=root then local q=root.CFrame:PointToObjectSpace(p.Position)
   if p.Name:find("Foot") then low=math.min(low,q.Y-p.Size.Y/2) end if p.Name=="Head" then high=math.max(high,q.Y+p.Size.Y/2) end if p.Name:find("UpperArm") then wide=math.max(wide,math.abs(q.X)+p.Size.X/2) end end end
  local sy=(high-low)/8 local sx=math.max(math.max(wide*2,2)/8.3,sy*.8) local sz=(sx+sy)/2
- local m=Instance.new("Model") m.Name="NSLight" local step={} local extra={} local burst={}
+ local m=Instance.new("Model") m.Name="NSLight" local step={} local extra={} local burst={} local hit=-9
  local behind=-(ch.UpperTorso.Size.Z/2+2.2*sx)
  local function at(p) return Vector3.new(p[1]*sx,low+p[2]*sy,p[3]*sx*.35) end
  local function part(cf,size) local b=Instance.new("Part") b.Transparency=1 b.Size=size b.CanCollide=false b.CanQuery=false b.CanTouch=false b.CastShadow=false b.Massless=true b.CFrame=root.CFrame*cf local w=Instance.new("Weld") w.Part0=root w.Part1=b w.C0=cf w.Parent=b b.Parent=m return b,w end
@@ -90,13 +113,14 @@ local function build(ch,def)
   local b=Instance.new("Beam") b.Texture="rbxassetid://"..(L.tex or SPIN) b.Attachment0=a0 b.Attachment1=a1 b.Width0=L.w[1]*sz b.Width1=L.w[2]*sz b.Segments=20 b.FaceCamera=true
   if (L.tile or 0)==0 then b.TextureMode=Enum.TextureMode.Stretch b.TextureLength=1 b.TextureSpeed=0 else b.TextureMode=Enum.TextureMode.Wrap b.TextureLength=L.tile*sz b.TextureSpeed=L.sp end
   b.LightInfluence=0 b.LightEmission=1 b.Brightness=L.br b.Color=rgb(L.c) b.ZOffset=behind b.Parent=par return b,a0,a1 end
- for i,L in def do
+ for i,L in ipairs(def) do
   if L.k=="b" then
    local par=L.g and groups[L.g] or core
    local function P(p) if L.g then return Vector3.new((p[1]-C[1])*sz,(p[2]-C[2])*sz,0) end return at(p) end
    local b,a0,a1=beam(L,par) local p0,p1,p2,p3=P(L.pts[1]),P(L.pts[2]),P(L.pts[3]),P(L.pts[4])
    local function aim(f,t,w) local x=(t-f).Unit local z=x:Cross(Vector3.yAxis) z=if z.Magnitude<.05 then Vector3.zAxis else z.Unit return CFrame.fromMatrix(w,x,z:Cross(x),z) end
    a0.CFrame=aim(p0,p1,p0) a1.CFrame=aim(p2,p3,p3) b.CurveSize0=(p1-p0).Magnitude b.CurveSize1=(p3-p2).Magnitude b.Transparency=nseq(L.a) b.ZOffset=behind-i*.03
+   if L.flash then b.Enabled=false add(step,function() local u=(os.clock()-hit)/.9 b.Enabled=u<1 if u<1 then local f=1-(1-u)^2*math.min(u*8,1) local k={} for _,p in L.a do add(k,NumberSequenceKeypoint.new(p[1],p[2]+(1-p[2])*f)) end b.Transparency=NumberSequence.new(k) end end) end
    if L.sway then local c=a1.CFrame add(step,function(t) local s=math.sin(t*math.pi*2/L.sway[3]) a1.CFrame=c+Vector3.new(L.sway[1]*sx*s,L.sway[2]*sy*s,0) end) end
   elseif L.k=="s" then
    local b,a0,a1=beam({w={L.w,.2},c=L.c,br=L.br},core) b.CurveSize0=0 b.CurveSize1=0
@@ -107,7 +131,7 @@ local function build(ch,def)
    for _,n in LIMBS do local limb=ch:FindFirstChild(n) if limb then
     local e=Instance.new("ParticleEmitter") e.Name="NSHug" e.Texture="rbxassetid://"..L.tex e.LightInfluence=0 e.LightEmission=1 e.Brightness=L.br e.Color=rgb(L.c)
     if L.grid then e.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4 e.FlipbookMode=Enum.ParticleFlipbookMode.OneShot e.Rotation=NumberRange.new(-25,25) end
-    if L.along then e.Orientation=Enum.ParticleOrientation.VelocityParallel end
+    if L.along then e.Orientation=Enum.ParticleOrientation.FacingCameraWorldUp e.Rotation=NumberRange.new(84,96) end if L.squash then e.Squash=NumberSequence.new(L.squash) end
     e.Shape=Enum.ParticleEmitterShape.Box e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume e.SpreadAngle=Vector2.new(8,8) e.Speed=NumberRange.new(.01)
     e.Acceleration=Vector3.new(0,L.up*sy*2,0) e.Lifetime=NumberRange.new(L.life*.7,L.life) e.Rate=L.rate*(n=="UpperTorso" and 1.6 or 1)
     e.Size=nseq({{0,L.size*.45},{.35,L.size},{1,L.size*.35}},sz) e.Transparency=nseq({{0,1},{.25,L.a},{.7,L.a+.2},{1,1}}) e.ZOffset=behind+.6-i*.1 e.Parent=limb
@@ -121,7 +145,7 @@ local function build(ch,def)
   end
  end
  m.Parent=workspace local t0=os.clock() local c=RS.RenderStepped:Connect(function() for _,f in step do f(os.clock()-t0) end end)
- local b=workspace:GetAttributeChangedSignal("NSBurst"):Connect(function() for _,x in burst do x[1]:Emit(math.ceil(x[2]*.8)) end end)
+ local b=workspace:GetAttributeChangedSignal("NSBurst"):Connect(function() if def.freeze then for _,x in burst do x[1].TimeScale=.03 end task.wait(.45) for _,x in burst do x[1].TimeScale=1 end end hit=os.clock() for _,x in burst do x[1]:Emit(math.ceil(x[2]*.6)) end end)
  return function() b:Disconnect() c:Disconnect() m:Destroy() for _,e in extra do e:Destroy() end end
 end
 local off

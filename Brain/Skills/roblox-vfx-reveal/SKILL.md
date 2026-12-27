@@ -225,6 +225,13 @@ Every hit had been judged alone, in a close-up, and made "better than TDS". Sixt
 - No light, no shake and no star on ordinary shots. Keep them for the boss, the first kill and the heavy hit: calm is what makes those big.
 - **Too calm is a fault too:** a fresh rater found it harder to see who shoots whom. Keep the bright middle on every hit.
 
+## 4h. Real hits for physical weapons (Creature Tower Defense, 27 Dec 2026, owner: "the tower attack vfx should be reworked to a realistic one")
+- Drawn "pow" shapes and clean glowing balls read as cartoon. Show what the thing itself would do: a stone gives a short spark of light, a dust burst (4x4 film), chips that fall with gravity, a few hot bits that fly away from the shooter, thin smoke. A sling has no muzzle fire.
+- Dust in the road's own colour disappears on the road: make it clearly lighter. Chips in dark brown look like sticks: use stone grey. Rough stone = Slate, not smooth plastic.
+- Death puffs must match too, or bubbles give the old look away.
+- Still calm: about 0.6 s at most, a light version for fast shooters, no screen flash. Models and pictures stay toy-like; only the effects are real.
+- One weapon first, a clip to the owner, then the rest. (The owner has not judged the clip yet.)
+
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
    - Over MCP, create a ModuleScript and set its `Source`. `loadstring` is disabled in the client.
@@ -286,3 +293,11 @@ One seamless glowing crack tile over the whole body, head included, got "These s
 - The first picture to make and to show is the player's own camera from behind, not the front view. Judges never asked "would this be in your way for an hour?". Ask them.
 - A worn aura stays close to the body: nothing wide or high behind the head, nothing between camera and body, slow, quiet while lifting, strong for a moment on a big rep.
 - Measure it: same spot, own camera, without and with the aura, share of the picture that changed, and the same for the free view ahead (`GYM ARC/Art/NorthStar/light_27dec/cover.py`). A rejected aura is the limit it must stay well under.
+
+**Calm auras for the player's own camera (27 Dec 2026, GYM ARC).**
+- Light that isn't locked to the body (`LockedToPart = true`) trails behind and blows into the camera while walking. Standing pictures don't show it: take a walking picture too.
+- Upright licks look like loose spears on the bench: turn them off while lying.
+- Calm is not enough. A pale fringe that hugs the body got "free starter glow" from both blind judges. It needs one clear idea (what does the light DO?) and one strong solid colour under a thin bright core; pure additive light washes out over a lit floor, and red into green turns muddy.
+- Measure the free view against an empty picture from the same Play, and measure empty against empty too.
+- Before comparing old and new, check that both pictures have the same extras (outline, floor light, HUD). GYM ARC's own white player outline showed only in the new pictures, and every viewer blamed the new aura for it.
+- Swapping an effect: search every way in, not only its own module (27 Dec, GYM ARC). The old dragon came back through a loop that looks at who OWNS the aura; the old floor rings lived in the lift effects. Test with a really owned item and real reps; a try-on shows neither.

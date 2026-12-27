@@ -2,6 +2,10 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 27 Dec | gym-arc-three-fixes | the calm-aura check passed while the dragon came back on real owners and the lift effects still drew rings on the floor | test with a really owned item and a real rep, never only the try-on
+- 27 Dec | legends td | a singing detector heard nothing, and nothing in three songs WITH singing either | a check that says 'clean' needs one bad example it catches
+- 27 Dec | legends td | said 'the bought looks look the same even at the roughest' after looking from far; close up the Mariachi had half a face, and the owner found it | what people pay for is looked at close up, on the setting players get
+- 27 Dec | legends td | called a picture the winner after 5 judges; the next 5 put it last | compare versions with 16 judges in one batch, and in two kinds of test
 - 27 Dec | legends td | asked for a boss with only his head as reference, the tool invented ice fists | attach the whole body of every character and let a fresh checker compare
 - 27 Dec | legends td | made every thumbnail surface realistic after one praise of an icon's quality | a picture for a game looks like the game: compare it with the real model sheet before showing
 - 27 Dec | legends td | icon redrawn finer but darker, lost a place at real size | after every redraw measure light at 150 px against the version before and judge both in one batch
@@ -38,7 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | GymArcCheck runner | the author's own 9 planted faults were all caught, a second checker's first 5 all got through (silent SKIPs, no screen edge, no X, no face, 'pay' was only EXP); let somebody else choose the faults | author tests what he built, not what players meet
 - 26 Dec | body-limbs | all growth tests and pictures stood at rank counter 0; a real save's counter rises with the growths, so the wrong arms and legs from growth 14 on were never seen | test with a save made the way the game makes it
 - 26 Dec | body-limbs | code that turns the arms a little on top of the pose knew its own turn only by an exact comparison; a rounding error would wind them 60 degrees into the body (second agent found it) | anything added on top of a pose needs a limit
-- 26 Dec | legends td | a store picture 'won' because kids took a bone flute for a cannon, and a small judge put another far above the live one while a stronger judge called it a tie | ask every judge what the game is, and check a winner with a second judge model before claiming it
-- 26 Dec | onboarding | checks asked 'is the step right?' and passed while the child had dead taps and no arrow; now they ask 'what can the child do next?' | test checks the state, not the player
-- 26 Dec | onboarding | called v5021 ready before I had read the authors' own "please check" lists; half of the new windows was unseen | read the author's check list before the Play, and name what is unseen in the first report
-- 26 Dec | onboarding | Studio answered "nothing to save" right after the test switch went off, and the newest version still had it on | the READY number is a version made AFTER the switch-off: compare the times, never the word "saved"

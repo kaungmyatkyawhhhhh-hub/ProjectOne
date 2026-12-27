@@ -92,11 +92,24 @@ Same page and judges as below, average place of 12, 1 is best, 12 judges each. O
 ## Quality bar, 27 Dec 2026 (owner: "i liked that icons quality")
 **Overruled the same evening, owner: "for thumbnails, i dont think the realistic ones look good because it dont fit our art style".** Pictures now look like the game itself: its real models, flat solid colours, plain toy plastic, thin dark outline (`art/store/gpt/in18/cast_ads.jpg`). The fine surfaces below no longer count.
 The slingshot picture `art/store/gpt/in10/owner_pick.png` is the finish every icon and thumbnail must reach: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. It is NOT the icon; the three heroes below stay. Next: redraw the three heroes icon and the thumbnails in that quality (ChatGPT).
-**LIVE since 27 Dec 2026, afternoon (owner: "Now"): the new icon and three thumbnails, letters with the studs pack's gradients.** Icon `F icon.png`. Home page test (new; the old one had 0 views): boss 95497781139122, fight 82624400572724, LVL 1 to MAX 87414099957558; the five old ones are switched off, not deleted. Game page, in order: LVL 1 to MAX 128383101296706, fight 133146144534283, boss 122666127063708. The three old ones (132983237632426, 75416846164248, 109950891234983) were deleted there on 27 Dec (owner: "Yes, delete them"); files kept in `final/` and `final/idea/`. All approved; Roblox's public pictures match our files. Leave the Home set until 3 January 2027; under 1,000 daily players its numbers mean little (5 visits so far). Going back: tick the old ones on Home, upload `final/idea/icon_boss_kappa.png`.
+**(Thumbnails replaced the same evening, see "Ad pictures"; the icon too, see "Icon in the toy look".) LIVE since 27 Dec 2026, afternoon (owner: "Now"): the new icon and three thumbnails, letters with the studs pack's gradients.** Icon `F icon.png`. Home page test (new; the old one had 0 views): boss 95497781139122, fight 82624400572724, LVL 1 to MAX 87414099957558; the five old ones are switched off, not deleted. Game page, in order: LVL 1 to MAX 128383101296706, fight 133146144534283, boss 122666127063708. The three old ones (132983237632426, 75416846164248, 109950891234983) were deleted there on 27 Dec (owner: "Yes, delete them"); files kept in `final/` and `final/idea/`. All approved; Roblox's public pictures match our files. Leave the Home set until 3 January 2027; under 1,000 daily players its numbers mean little (5 visits so far). Going back: tick the old ones on Home, upload `final/idea/icon_boss_kappa.png`.
 
 **27 Dec, 7:00 (older note): icon and three thumbnails are finished in that quality: `art/store/final/look/F icon.png`, `F level 1 to MAX.jpg`, `F fight.jpg`, `F boss.jpg` (page: `F all four.jpg`). NOT UPLOADED: the owner's yes, and not before the Home test ends on 2 January 2027.** All four beat the live ones with judges (5.3, 5.6, 6.0, 6.3 against 6.7, 6.9, 7.3, 6.9).
 
 Older: thumbnails so far: `E level 1 to MAX lightning.jpg` (4.9 of 12, 10 judges; live one 6.5) and `E fight lightning.jpg` (6.0). Numbers: `art/store/gpt/rounds of ten, thumbnails.md`.
+
+## Icon in the toy look, 27 Dec 2026 (owner: "Yes, redraw it", then "Yes, upload it"): LIVE since 27 Dec 2026, evening
+File: `art/store/final/look/G toy icon.png` (1024x1024), next to the live one: `art/store/final/look/G icon old and new.jpg`. Same three heroes, same pose, same CREATURE TD; smooth plain plastic, flat colours, thin navy outline. Uploaded on the start place's Icon page; Roblox's public picture was compared with our file: the same. Before it: `F icon.png` (kept, to go back).
+
+| Test (fresh Claude judges) | New | Old (`F icon.png`) |
+|---|---|---|
+| side by side, without rivals | **first 8 of 8** | 0 of 8 |
+| store page with 11 rivals, average place of 12 (1 best) | 4.9 (16 judges) | **4.3** (16 judges) |
+
+- Honest reading: next to rivals it is level or a hair behind, not better. The reason to swap is that it looks like the game and like the three new thumbnails.
+- Letters: white straight down to a LIGHT grey (#DCDCDC). The pack's #B0B0B0 used on the live icon made this flat icon worse beside rivals (5.9, 16 judges; pure white 4.75).
+- Tried and lost: giant MAX Chupacabra claw with cowboy and Kappa (4.4 on the page, but 0 of 8 side by side against the live icon: "a messy blob" at small size), cowboy in front with a fire slingshot (5.4), and eight rough ideas.
+- Fresh checker: material pass, no blockers. Small differences from the models: Kappa's ice crown is thicker and has no white tips, no rubber band behind the ball, cowboy shouts instead of grinning. He saw it with the darker letters; only the letters changed after that (measured).
 
 ## New icon, 27 Dec 2026: three heroes. FINISHED, NOT UPLOADED (needs the owner's yes, not before 2 Jan 2027)
 File: `art/store/final/look/D three heroes icon.png`, page for the owner: `art/store/final/look/icon rounds.jpg`. Cowboy, Chupacabra and Kappa charge at you, CREATURE TD in steel. It replaces `C kappa ice icon.png` as the icon of the new set.
@@ -148,7 +161,7 @@ Proposal: change the icon to `icon_storm.png` and thumbnail 2 to `smack.jpg`; ke
 - (older, 26 Dec) Live match not tested yet. The match the owner played on 26 Dec was in Studio (their words). Roblox shows 0 visits and no sessions. Needed before ads: join from the Roblox page, pick a map, land in Match, finish, come back to the lobby.
 - **Opening the game to under 16** (Publish settings > Manage audience). Done: identity check, 2-Step Verification, game details. Open: (1) content rating questionnaire (the owner answers it), (2) 100 highly engaged players (0 now), (3) the Kids and Select fee, 1,000 Robux, refundable (the owner pays).
 
-## Ad pictures, 27 Dec 2026 (owner: "and also we need ad creatives"): 8 finished, NOT UPLOADED
+## Ad pictures, 27 Dec 2026 (owner: "and also we need ad creatives"): 8 finished, 1 to 3 are the LIVE THUMBNAILS
 In `art/store/final/ads/` (all on one page: `All ads.jpg`), 1920x1080. The look is the game's own: real models, flat toy plastic, no realistic materials (owner's rule, same day). Made with the home page test (nebula.blx method): 24 roughs, 2 rounds, then finals. Place of 12 on a real Roblox home page among 11 rivals, 1 is best; judges are Claude, a filter and no proof.
 
 | Ad | Idea, colour | Mean place | Judges | In the top 3 |
@@ -166,7 +179,8 @@ In `art/store/final/ads/` (all on one page: `All ads.jpg`), 1920x1080. The look 
 - One batch of 5 differs from the next by up to 2.6 places (rooster 2.6, then 5.2), so under about one place is luck: 1, 2 and 3 are a tie, and none is proven better than the live one.
 - Checked by a fresh Claude against the model sheets: no realistic materials, no blockers. Small faults left in: 1 the MAX has bare feet and simpler gold shoulders; 3 both bands sit on the right prong; 4 the wheat fan can read as wings; 7 crown tips cut by the edge; 8 no hand pulls the slingshot.
 - Plan: start the campaign with 1 to 4, then swap the weakest each week for 5 to 8. Real clicks decide.
-- 3, 5 and 8 could also replace the three live thumbnails (same ideas, the game's look): needs the owner's yes.
+- **LIVE since 27 Dec 2026, evening (owner: "Yes, swap them"): ads 1, 2, 3 are the thumbnails.** Home test (new; the old one had 0 views): 1 = 81650923716534, 2 = 85726756943965, 3 = 97644653057180; the eight older ones are switched off, not deleted. Game page, in order: 1 = 124323621666672, 2 = 116060907856798, 3 = 79713443681065, nothing else: the three realistic ones (128383101296706, 133146144534283, 122666127063708) were deleted there the same evening (owner: "Yes, delete them"); files kept in `final/look/`. All approved, public pictures match our files. Leave the Home set until 3 January 2027. The icon still has the realistic finish.
+- Copies of all eight for the owner: `Downloads/CTD_Ads`.
 
 ## Ads: what Roblox says (docs read 25 Dec 2026, pages updated 18 Dec 2026)
 - The game reaches **16+ and trusted friends only**. Under 16 needs: ID-checked group owner, 2-Step Verification, the whole content questionnaire, a refundable fee or 2 months of Plus/Premium, and **100 plays by highly engaged 16+ players within 60 days** (then a safety review). Progress: Creator Hub > game > Publish Settings > Manage Audience.

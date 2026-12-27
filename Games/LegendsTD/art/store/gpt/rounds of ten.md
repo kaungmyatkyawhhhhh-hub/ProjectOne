@@ -76,3 +76,21 @@ Stopped after four rounds, as the rule says. Still above us in every round: Goku
 ## Prompts that worked
 First message, with `in10/cast.jpg`: "Create ONE square picture that is an exact 2x2 grid of FOUR separate game icons, each a perfect square, thin plain black gaps between them. They are four different rough ideas ... keep each character EXACTLY as there", one line per cell (TOP LEFT ...), then the style: head huge in the frame, hard bright key light, coloured rim light, dark background of ONE colour, one glowing focal point, readable at 60 pixels.
 Finished picture: "Take ONLY the bottom left icon of the last picture. It won. Make it now as ONE finished square picture. Keep the idea, the camera and the colours. Fix only these faults: 1) ... 5) ...", the faults word for word from the judges, plus the reference number on the cast sheet.
+
+## Toy look, 27 Dec 2026, evening (owner: "Yes, redraw it")
+Three rounds in ChatGPT. Files: `out18/icon_*`. Average place of 12 on the store page:
+
+| Icon | Judges | Place |
+|---|---|---|
+| live `F icon` | 16 in one batch | 4.3 |
+| A, straight redraw, white letters | 16 in the same batch | 4.75 |
+| A, white to #DCDCDC = **`final/look/G toy icon.png`** | 16 | 4.9 |
+| A, white to #B0B0B0 | 16 in the same batch | 5.9 |
+| claw picture, dark (D1, E1) | 10 each | 3.9, 4.4 |
+| claw picture, bright (E2, cleaned) | 10, 6 | 4.4, 5.7 |
+| cowboy in front (D3), claw without Kappa (D2) | 5 each | 5.4, 4.4 |
+
+Side by side (`tie.py`, 8 judges): A beats live 8:0 (dark and light letters both); live beats the bright claw picture 8:0; A against the claw picture 4:4.
+- The two tests disagree about the claw picture: big and loud wins a place among strangers, but alone it reads as a pile at 60 px. The straight redraw is the only one that holds up in both.
+- 5 judges are not enough: the same picture got 3.4 and 5.4 in two runs of 5. Decide with 16, all versions in the same batch.
+- Tools: `joinsq.py` (six captures to one 1254 picture, `MID=240` for a low window), `icon_letters.py` (finds the white fronts, puts the fade on), `icon_clean.py` (removes a loose bolt, deeper sky).

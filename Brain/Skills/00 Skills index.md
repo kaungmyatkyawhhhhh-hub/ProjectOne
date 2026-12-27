@@ -37,6 +37,10 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 27 Dec 2026: roblox-vfx-reveal: swapping an effect: search every way in, test with a really owned item and real reps
+- 27 Dec 2026: roblox-vfx-reveal: compare old and new only with the same extras in the picture (white player outline)
+- 27 Dec 2026: roblox-vfx-reveal: calm auras (lock the light to the body, walking picture, calm is not enough)
+- 2026-12-27: roblox-icon-thumbnail: toy-look redraw of a live icon; 16 judges in one batch, two kinds of test, letters stay almost white, ChatGPT send button by label (installed plugin copy: re-upload).
 - 2026-12-27: roblox-vfx-reveal: owner rejected the light wings as annoying for the player; own camera first, light close to the body, measure how much view it covers.
 - 2026-12-27: roblox-vfx-reveal: light auras in the game (GYM ARC ABSOLUTE ZERO): a shape with a name wins, feather = flowing beam + bright core, look at the small body.
 - 2026-12-27: reach-the-reference + roblox-icon-thumbnail: rounds of ten on GYM ARC; pure Blender render loses the blind vote, ChatGPT from the rough wins; action beats a calm face; small logo (installed icon plugin: re-upload).
@@ -458,3 +462,5 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-27: roblox-icon-thumbnail: how to delete old game page thumbnails safely (check the public list and reload between each). Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-icon-thumbnail: owner "i dont think the realistic ones look good because it dont fit our art style": pictures use the game's real models and flat toy look, never realistic materials. Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-icon-thumbnail: eight ads in the game's look: keep the strong two-colour light, huge head, whole-body model of every character attached, 10 judges. Vault copy only: re-upload by the owner.
+- 2026-12-27: roblox-icon-thumbnail: a Home upload can be there although the list doesn't show it: check before repeating. Vault copy only: re-upload by the owner.
+- 2026-12-27: roblox-vfx-reveal: owner "the tower attack vfx should be reworked to a realistic one": section 4h, real hits for physical weapons (dust, falling chips, sparks, no drawn bursts). Installed and vault copy are equal.
