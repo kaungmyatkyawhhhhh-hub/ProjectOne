@@ -1124,6 +1124,19 @@ function Check.ServerMain(holder)
 		end
 		b.note(string.format("%d walks in 100 s, %d not arrived, inside things %.0f s; ways: %d of %d points in a machine, %d without a way", total.walks, total.failed, total.inside, through, points, noWay))
 	end })
+	-- every icon name has a real picture, and none of the old ones was drawn in this whole run
+	table.insert(B, { "icons", 20, true, function(b)
+		local Art = require(ReplicatedStorage.Shared.Config.IconArt)
+		local names = 0
+		for _, set in ipairs({ Art.Pack, Art.Own }) do for name in pairs(set) do
+			names += 1
+			local real = Art.Real[Art.As[name] or name]
+			b.want(real ~= nil and real ~= "", "no real picture for the icon " .. name)
+		end end
+		local got = must(ask(12, "icons"))
+		for _, line in ipairs(got.bad) do b.fail(line) end
+		b.note(string.format("%d icon names have their real picture, %d pictures drawn in this run", names, got.count))
+	end })
 	table.insert(B, { "place", 30, true, function(b)
 		local text = Doctor.Run()
 		local pass, fails, known = Check.ReadDoctor(text)
@@ -1796,6 +1809,49 @@ function Check.ClientMain(holder)
 		want(mine and not says(mine, "WEARING") and says(find("Picked"), "Wear"), "after Take off the window does not offer Wear")
 		shut()
 		return { fails = fails, passes = passes, off = if off then took else nil }
+	end
+	-- "u forgot this icon" (owner, 27 Dec): every picture drawn since this check began, on the screen, on signs and boards (the bill of block icons)
+	do -- (its own names: other blocks have a `shown` too)
+	local drawn: { [string]: string } = {}
+	local function shown(g: Instance?): boolean
+		while g and g ~= game do
+			if g:IsA("GuiObject") and not g.Visible or g:IsA("CanvasGroup") and g.GroupTransparency > 0.95 then return false end
+			if g:IsA("LayerCollector") then return g.Enabled end
+			g = g.Parent
+		end
+		return false
+	end
+	local function gather(from: Instance)
+		for i, d in ipairs(from:GetDescendants()) do
+			if i % 1500 == 0 then task.wait() end
+			if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.ImageTransparency < 0.95 and d.AbsoluteSize.X >= 8 then
+				local id = string.match(d.Image, "%d%d%d%d%d+")
+				if id and not drawn[id] and shown(d) then drawn[id] = string.sub(d:GetFullName(), -70) end
+			end
+		end
+	end
+	task.spawn(function()
+		local n = 0
+		while holder.Parent and not holder:GetAttribute("Stop") do
+			pcall(gather, game:GetService("Players").LocalPlayer.PlayerGui)
+			if n % 8 == 0 then pcall(gather, workspace) end
+			n += 1
+			task.wait(1)
+		end
+	end)
+	function do_.icons()
+		pcall(gather, workspace)
+		local Art = require(game:GetService("ReplicatedStorage").Shared.Config.IconArt)
+		local new, old, bad, count = {}, {}, {}, 0
+		for _, set in ipairs({ Art.Real, Art.Shape }) do for _, id in pairs(set) do new[string.match(tostring(id), "%d+") or ""] = true end end
+		for _, set in ipairs({ Art.Pack, Art.Own }) do for name, id in pairs(set) do old[string.match(tostring(id), "%d+") or ""] = name end end
+		for id, name in pairs(Art.Old2New()) do old[id] = old[id] or name end
+		for id, path in pairs(drawn) do
+			count += 1
+			if old[id] and not new[id] and not string.find(path, "PlayerGui.Settings", 1, true) then table.insert(bad, "old picture (" .. old[id] .. ") " .. id .. " at " .. path) end -- (Settings: its gold line icons are meant)
+		end
+		return { bad = bad, count = count }
+	end
 	end
 	function do_.skate(on: boolean) Remotes.PlayerAction:FireServer("Skate", on) return true end
 	-- the cards of the Items window, the rank page, the Physique window, your outline

@@ -9,6 +9,7 @@
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
 <!-- log -->
+- **27 Dec, v5142 = READY, not published** = v5135 + the real skateboard on SKATE + new pictures on the Pump Shop signs and every candy cane + check block `icons` (no old icon gets forgotten again). The new speech box is in, but OFF until the owner says yes: [[Patches/2026-12-27 skate icon, old icons, speech box/README]]
 - **27 Dec, v5135 = READY, not published** = v5133 + name tags never disappear, players move with their own avatar animations, trainers keep their spot, cloth on the shoulders of everyone in the white tank. Full test 23 of 25, no script errors: [[Patches/2026-12-27 trainers, tags, own animations/README]]
 - **27 Dec, v5133 = READY, not published** = v5127 + the owner's enhanced icons (107) + Settings in gold line icons + candy cane inside its tile + no GO TRAIN button over windows. Hud, windows and christmas pass; open: [[Patches/2026-12-27 menu icons enhanced/README]].
 - **27 Dec, v5127 = READY, not published** (owner: "I wont pubklish yet") = v5124 + shirt one colour from above + North Star offer over. Full test 20 of 25, 4 small things: [[Progress/2026-12-27 Icon and thumbnail live]]. New icon + thumbnail are live on Roblox.
