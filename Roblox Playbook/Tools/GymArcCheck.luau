@@ -1137,6 +1137,23 @@ function Check.ServerMain(holder)
 		for _, line in ipairs(got.bad) do b.fail(line) end
 		b.note(string.format("%d icon names have their real picture, %d pictures drawn in this run", names, got.count))
 	end })
+	-- (27 Dec, owner: "Yes, use it") every spoken line comes in the one speech box with his name, never in a bubble over a head
+	table.insert(B, { "speech", 60, true, function(b)
+		local function one(who: string, text: string, beside: Model?, send: () -> ())
+			if beside then player.Character:PivotTo(beside:GetPivot() * CFrame.new(4, 0, -7)) task.wait(0.5) end
+			send()
+			local got = must(ask(18, "speech", text)) -- (a story talk may come first)
+			b.want(got.seen, who .. ": his line is not in the speech box")
+			b.want(not got.seen or #got.name > 1, who .. ": the speech box has no name")
+			b.want(not got.seen or got.face, who .. ": the speech box has no face")
+			b.want(got.old == nil, who .. ": still talks in the old bubble " .. tostring(got.old))
+		end
+		local npcs, Remotes = workspace.NPCs, ReplicatedStorage:WaitForChild("Remotes")
+		b.want(must(ask(4, "copies")) == 0, "a picture of Coach Dex carries his tag: the game takes it for the real one")
+		one("Coach Dex", "Check line one, champ.", nil, function() Remotes.PlayerEvent:FireClient(player, "CoachSays", { text = "Check line one, champ." }) end)
+		one("Noodle Ned", "Check line two, champ.", npcs:FindFirstChild("NoodleNed"), function() Remotes.BossBanner:FireClient(player, "Say", { line = "Check line two, champ." }) end)
+		one("a rival", "Check line three, champ.", npcs:FindFirstChild("Dante"), function() Remotes.Rival:FireClient(player, "Say", { id = "Dante", line = "Check line three, champ." }) end)
+	end })
 	table.insert(B, { "place", 30, true, function(b)
 		local text = Doctor.Run()
 		local pass, fails, known = Check.ReadDoctor(text)
@@ -1852,6 +1869,29 @@ function Check.ClientMain(holder)
 		end
 		return { bad = bad, count = count }
 	end
+	end
+	function do_.copies(): number
+		local n = 0
+		for _, m in ipairs(game:GetService("CollectionService"):GetTagged("Coach")) do if not m:IsDescendantOf(workspace) then n += 1 end end
+		return n
+	end
+	function do_.speech(text: string)
+		local gui, out = game:GetService("Players").LocalPlayer.PlayerGui, { seen = false, name = "", old = nil }
+		local t = os.clock()
+		while os.clock() - t < 14 and not out.seen do
+			local panel = gui:FindFirstChild("StoryCaption") and gui.StoryCaption:FindFirstChild("Panel", true)
+			local words, who = {}, ""
+			for i = 1, 3 do local l = panel and panel.Visible and panel:FindFirstChild("Line" .. i) if l then table.insert(words, l.Text) end end
+			if table.concat(words, " ") == text then out.seen, out.name, out.face = true, if panel:FindFirstChild("Who") then panel.Who.Text else "", panel:FindFirstChild("Face") ~= nil end
+			for _, home in ipairs({ gui, workspace }) do for _, g in ipairs(home:GetDescendants()) do
+				if g:IsA("BillboardGui") and g.Enabled and (string.find(g.Name, "Bubble") or g.Name == "CoachSpeech") then
+					for _, l in ipairs(g:GetDescendants()) do if l:IsA("TextLabel") and l.Text == text then out.old = g.Name end end
+				end
+			end end
+			if out.old then break end
+			task.wait(0.2)
+		end
+		return out
 	end
 	function do_.skate(on: boolean) Remotes.PlayerAction:FireServer("Skate", on) return true end
 	-- the cards of the Items window, the rank page, the Physique window, your outline

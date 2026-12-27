@@ -16,18 +16,24 @@ Pumpkin (Zombie), snowflake (Frostbite), diamond (Black Marble) | Star, Pro and 
 Frost Titan and Gingerbread: a body in the picture, never an upload: show the live 3D one instead.
 Not a fault, kept: aura pictures, trainer names and portraits, floor and wall textures.
 
-## Speech box: WAITS FOR THE OWNER
-- One shared piece: `Shared/UI/IconMenus/Speech` (copy: `Speech.luau`). `Speech.New(host).say(name, text, model)`. Switch `IconSpeech` in Config/GlowUI = **false**; Studio: workspace attribute `TestIconSpeech` before Play; `TestCaption` = "Hank|the line" shows a line.
-- Only the story caption uses it so far (StoryClient). His face = his own 3D model (`IconMenus.First.Head`), no upload.
-- `KeepLook` on the host keeps Dress away: without it the words turned into capitals with a thick outline and stuck out of the box.
-- After the yes: `IconSpeech = true`, then the others: `StoryBubble` (StoryClient), `TrainerBubble` (TrainerFollowClient), `RivalBubble` (RivalClient), `RivalNedBubble` (BossGateClient), `CoachDialog` (Coach Dex and the tour), `CoachLine` (TutorialClient + Round2), `CoachSpeech` (QuestClient), film lines at the bottom: `CineSubtitle` (VFX/Cine), IntroCutscene, TrainerStories.
+## Speech box: ON for every character (v5156)
+Owner, 27 Dec: "Yes, use it" to "Use the new speech box for every character?".
+- One shared piece: `Shared/UI/IconMenus/Speech` (copy: `Speech.luau`). Switch `IconSpeech` in Config/GlowUI = **true** (false = all the old bubbles come back). `TestCaption` = "Hank|the line" shows a line in Studio.
+- One door: `UIBus.SayLine(name, text, seconds, model, soft?, near?)` (StoryClient). Story lines, trainers (TrainerFollowClient), rivals (RivalClient), Noodle Ned (BossGateClient) and Coach Dex (QuestClient) go through it. A line waits up to 12 s for a story talk or the record banner. `soft` = a trainer's cheer: skipped when anything else is on, at most one in 10 s.
+- Film lines: `Speech.Film(gui, bar, z)`: StoryClient's shots, VFX/Cine (`Say(name, color, text, model)`), IntroCutscene. TrainerStories keeps its film captions: a narrator speaks there, nobody with a face.
+- Coach Dex's tap-through talk (CoachDialog): same plate, letters and live face; taps, pages and places as before.
+- Name = the name on his own tag (`Speech.NameOf`). Coach Dex too far away to be loaded = the face of his ready copy (CoachPortrait).
+- **A picture of a character must lose its tags** (`IconMenus.First`, still3D). Dex's portraits kept the tag "Coach", so the game found a portrait instead of the man.
+- `KeepLook` on the host keeps Dress away: without it the words turned into capitals with a thick outline.
+- Check block `speech` (GymArcCheck, in SHORT): the line is in the box, with name and face, no old bubble, no tagged portrait. Failed with the switch off and before the tag fix, passes now.
+- Not seen: Dex's window tours. None started in five windows (TestTours on). Probably they wait for a button of the old, hidden window (older than this change, cause not proven).
 
 ## The box steps aside, never a tag (v5146)
 `Speech` measures every name tag and rank over a head on the screen and picks the nearest free place at the top, on the speaker's side; it looks again every 0.3 s. Seen free on PC and phone size.
-Open: a line that starts within 0.2 s of a side step can keep the old place for a moment (stop the running tween in `say`). Do it when the switch goes on.
+A new line stops a running side step first (v5156).
 
 ## Offer page stayed open after its end: fixed (v5146)
 The page listened for the end only from inside its first `Open`, so the listener belonged to the script that opened it and was gone with that script. The check opens the page from its own short-lived script, so its second run always failed; in the live game the scripts that open the page stay, so real players probably never had it. `LimitedShop` now listens from the start and also looks every 0.5 s. Check `offer`: failed 3 times in a row before (each time after a first good run), passed 4 of 4 after, also right behind windows and christmas.
 
 ## Seen, not changed
-The muscle card over a machine (Front Delts 53%) and the old story bubble can cover a name tag. The Pump Shop board says GYM MEAL +50% EXP, Config.Meals gives +10%.
+The muscle card over a machine (Front Delts 53%) can cover a name tag. The Pump Shop board says GYM MEAL +50% EXP, Config.Meals gives +10%.

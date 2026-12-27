@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> **27 Dec, v5146 is ready.** It is v5106 plus the real skateboard on SKATE, new pictures on the shop signs, name tags that stay, players with their own animations, trainers that keep their spot, the new menus with the enhanced icons you picked, the shirt in one colour from above, and North Star gone. Full test: menus, top bar and Christmas pass; what is left stops nothing (list in `GYM ARC/Patches/2026-12-27 menu icons enhanced/README.md`). You said you won't publish yet: that's fine, it waits.
+> **27 Dec, v5156 is ready.** It is v5106 plus the real skateboard on SKATE, new pictures on the shop signs, name tags that stay, players with their own animations, trainers that keep their spot, the new menus with the enhanced icons you picked, the shirt in one colour from above, North Star gone, and one speech box for everyone who talks. Full test: menus, top bar and Christmas pass; what is left stops nothing (list in `GYM ARC/Patches/2026-12-27 menu icons enhanced/README.md`). You said you won't publish yet: that's fine, it waits.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
@@ -26,7 +26,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5146**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5156**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
