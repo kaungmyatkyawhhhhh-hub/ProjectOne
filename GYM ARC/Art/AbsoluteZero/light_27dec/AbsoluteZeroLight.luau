@@ -9,35 +9,34 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AZ = {}
 AZ.__index = AZ
 AZ.Looks = {
-	A_coldfall = {
-		{ kind = "p", name = "spill", tex = "rbxassetid://12585595946", at = "sh", box = { 2.2, 0.6, 1 }, rate = 5, life = { 1.8, 2.6 }, size = { { 0, 1.2 }, { 0.35, 2.8 }, { 1, 3.9 } }, alpha = { { 0, 1 }, { 0.18, 0.2 }, { 0.6, 0.45 }, { 1, 1 } }, color = { 120, 205, 255 }, grid = 4, speed = { 0.8, 1.9 }, dir = { 1, 0.5, 0.3 }, spread = 20, accel = { 0, -3.8, 0 }, drag = 0.8, le = 0.9, br = 1.7, rot = 180 },
-		{ kind = "b", name = "fall0", tex = "rbxassetid://127491416628606", pts = { { -0.9, 7.2, 1.4 }, { -3.6, 8.6, 2 }, { -4.4, 5.4, 2.2 }, { -4.9, 0.9, 2 } }, width = { 1.2, 3 }, color = { 235, 248, 255 }, alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.6, 0.4 }, { 1, 1 } }, speed = 0.55, tile = 6, br = 1.7 },
-		{ kind = "b", name = "fall1", tex = "rbxassetid://127491416628606", pts = { { 0.9, 7.2, 1.4 }, { 3.6, 8.6, 2 }, { 4.4, 5.4, 2.2 }, { 4.9, 0.9, 2 } }, width = { 1.2, 3 }, color = { 235, 248, 255 }, alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.6, 0.4 }, { 1, 1 } }, speed = 0.5, tile = 6, br = 1.7 },
-		{ kind = "b", name = "fall2", tex = "rbxassetid://127491416628606", pts = { { -0.5, 7.2, 1.4 }, { -2.2, 8.6, 2 }, { -2.7, 5.4, 2.2 }, { -2.7, 0.9, 2 } }, width = { 1.6, 3.4 }, color = { 120, 205, 255 }, alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.6, 0.4 }, { 1, 1 } }, speed = 0.42, tile = 7, br = 1.7 },
-		{ kind = "b", name = "fall3", tex = "rbxassetid://127491416628606", pts = { { 0.5, 7.2, 1.4 }, { 2.2, 8.6, 2 }, { 2.7, 5.4, 2.2 }, { 2.7, 0.9, 2 } }, width = { 1.6, 3.4 }, color = { 120, 205, 255 }, alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.6, 0.4 }, { 1, 1 } }, speed = 0.46, tile = 7, br = 1.7 },
-		{ kind = "p", name = "dust", tex = "rbxassetid://13768810492", at = "body", box = { 9, 7, 3 }, rate = 3, life = { 2.6, 4.2 }, size = { { 0, 0 }, { 0.12, 0.55 }, { 0.2, 0.248 }, { 0.8, 0.22 }, { 0.9, 0.495 }, { 1, 0 } }, alpha = { { 0, 1 }, { 0.1, 0 }, { 0.85, 0.05 }, { 1, 1 } }, color = { 235, 248, 255 }, speed = { 0, 0.05 }, br = 2.5 },
+	wings = {
+		{ kind = "b", name = "flow1L", tex = "rbxassetid://127491416628606", pts = { { -0.8, 6.4, 2.2 }, { -2, 12.4, 2.6 }, { -7, 17, 2.6 }, { -12.6, 12.6, 2 } }, width = { 1.2, 4.2 }, color = { { 120, 205, 255 }, { 120, 205, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.45, 0.1 }, { 0.75, 0.25 }, { 1, 1 } }, speed = 0.39, tile = 10, br = 3.2, sway = { 0.35, 6, 0.45 } },
+		{ kind = "b", name = "core1L", tex = "rbxassetid://11200374925", pts = { { -0.8, 6.4, 2.2 }, { -2, 12.4, 2.6 }, { -7, 17, 2.6 }, { -12.6, 12.6, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 6, 0.45 } },
+		{ kind = "b", name = "flow2L", tex = "rbxassetid://127491416628606", pts = { { -0.8, 6.2, 2.2 }, { -2.4, 11, 2.6 }, { -7.4, 14, 2.6 }, { -11.6, 8.6, 2 } }, width = { 1.2, 4.2 }, color = { { 120, 205, 255 }, { 120, 205, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.45, 0.1 }, { 0.75, 0.25 }, { 1, 1 } }, speed = 0.42, tile = 10, br = 3.2, sway = { 0.35, 6.7, 0.45 } },
+		{ kind = "b", name = "core2L", tex = "rbxassetid://11200374925", pts = { { -0.8, 6.2, 2.2 }, { -2.4, 11, 2.6 }, { -7.4, 14, 2.6 }, { -11.6, 8.6, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 6.7, 0.45 } },
+		{ kind = "b", name = "flow3L", tex = "rbxassetid://127491416628606", pts = { { -0.8, 6, 2.2 }, { -2.6, 9.6, 2.6 }, { -7, 11, 2.6 }, { -9.8, 5.2, 2 } }, width = { 1.2, 4.2 }, color = { { 120, 205, 255 }, { 120, 205, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.45, 0.1 }, { 0.75, 0.25 }, { 1, 1 } }, speed = 0.45, tile = 10, br = 3.2, sway = { 0.35, 7.4, 0.45 } },
+		{ kind = "b", name = "core3L", tex = "rbxassetid://11200374925", pts = { { -0.8, 6, 2.2 }, { -2.6, 9.6, 2.6 }, { -7, 11, 2.6 }, { -9.8, 5.2, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 7.4, 0.45 } },
+		{ kind = "b", name = "core4L", tex = "rbxassetid://11200374925", pts = { { -0.8, 5.8, 2.2 }, { -2.6, 8, 2.6 }, { -5.8, 8.2, 2.6 }, { -7.2, 2.8, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 8.1, 0.45 } },
+		{ kind = "b", name = "softL", tex = "rbxassetid://135372379751880", pts = { { -0.8, 6, 2.4 }, { -2.4, 12, 2.8 }, { -7.4, 14.5, 2.8 }, { -10.5, 8, 2.2 } }, width = { 3, 9 }, color = { { 40, 110, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.3, 0.35 }, { 0.6, 0.2 }, { 1, 1 } }, speed = 0.2, tile = 13, br = 3.5, sway = { 0.4, 8, 0.4 } },
+		{ kind = "b", name = "flow1R", tex = "rbxassetid://127491416628606", pts = { { 0.8, 6.4, 2.2 }, { 2, 12.4, 2.6 }, { 7, 17, 2.6 }, { 12.6, 12.6, 2 } }, width = { 1.2, 4.2 }, color = { { 120, 205, 255 }, { 120, 205, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.45, 0.1 }, { 0.75, 0.25 }, { 1, 1 } }, speed = 0.39, tile = 10, br = 3.2, sway = { 0.35, 6, 0.45 } },
+		{ kind = "b", name = "core1R", tex = "rbxassetid://11200374925", pts = { { 0.8, 6.4, 2.2 }, { 2, 12.4, 2.6 }, { 7, 17, 2.6 }, { 12.6, 12.6, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 6, 0.45 } },
+		{ kind = "b", name = "flow2R", tex = "rbxassetid://127491416628606", pts = { { 0.8, 6.2, 2.2 }, { 2.4, 11, 2.6 }, { 7.4, 14, 2.6 }, { 11.6, 8.6, 2 } }, width = { 1.2, 4.2 }, color = { { 120, 205, 255 }, { 120, 205, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.45, 0.1 }, { 0.75, 0.25 }, { 1, 1 } }, speed = 0.42, tile = 10, br = 3.2, sway = { 0.35, 6.7, 0.45 } },
+		{ kind = "b", name = "core2R", tex = "rbxassetid://11200374925", pts = { { 0.8, 6.2, 2.2 }, { 2.4, 11, 2.6 }, { 7.4, 14, 2.6 }, { 11.6, 8.6, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 6.7, 0.45 } },
+		{ kind = "b", name = "flow3R", tex = "rbxassetid://127491416628606", pts = { { 0.8, 6, 2.2 }, { 2.6, 9.6, 2.6 }, { 7, 11, 2.6 }, { 9.8, 5.2, 2 } }, width = { 1.2, 4.2 }, color = { { 120, 205, 255 }, { 120, 205, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.45, 0.1 }, { 0.75, 0.25 }, { 1, 1 } }, speed = 0.45, tile = 10, br = 3.2, sway = { 0.35, 7.4, 0.45 } },
+		{ kind = "b", name = "core3R", tex = "rbxassetid://11200374925", pts = { { 0.8, 6, 2.2 }, { 2.6, 9.6, 2.6 }, { 7, 11, 2.6 }, { 9.8, 5.2, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 7.4, 0.45 } },
+		{ kind = "b", name = "core4R", tex = "rbxassetid://11200374925", pts = { { 0.8, 5.8, 2.2 }, { 2.6, 8, 2.6 }, { 5.8, 8.2, 2.6 }, { 7.2, 2.8, 2 } }, width = { 4.5, 4.5 }, color = { { 235, 248, 255 }, { 235, 248, 255 }, { 120, 205, 255 }, { 165, 95, 255 } }, alpha = { { 0, 0.5 }, { 0.3, 0 }, { 1, 0 } }, speed = 0, tile = 0, br = 3.5, sway = { 0.35, 8.1, 0.45 } },
+		{ kind = "b", name = "softR", tex = "rbxassetid://135372379751880", pts = { { 0.8, 6, 2.4 }, { 2.4, 12, 2.8 }, { 7.4, 14.5, 2.8 }, { 10.5, 8, 2.2 } }, width = { 3, 9 }, color = { { 40, 110, 255 }, { 40, 110, 255 }, { 165, 95, 255 } }, alpha = { { 0, 1 }, { 0.3, 0.35 }, { 0.6, 0.2 }, { 1, 1 } }, speed = 0.2, tile = 13, br = 3.5, sway = { 0.4, 8, 0.4 } },
+		{ kind = "p", name = "dust", tex = "rbxassetid://13768810492", at = "body", box = { 20, 9, 3 }, rate = 4, life = { 2.6, 4.2 }, size = { { 0, 0 }, { 0.12, 0.7 }, { 0.2, 0.32 }, { 0.8, 0.28 }, { 0.9, 0.65 }, { 1, 0 } }, alpha = { { 0, 1 }, { 0.1, 0 }, { 0.85, 0.05 }, { 1, 1 } }, color = { 235, 248, 255 }, speed = { 0, 0.05 }, br = 3, off = { 0, 4.1, 0 } },
 	},
-	B_northlight = {
-		{ kind = "b", name = "ribbon0", tex = "rbxassetid://127491416628606", pts = { { -1.6, 3, 2.2 }, { -3.6, 5.4, 2.6 }, { -3.6, 7.4, 2.6 }, { -4.2, 10.4, 2.2 } }, width = { 1, 2.2 }, color = { 120, 205, 255 }, alpha = { { 0, 1 }, { 0.25, 0.35 }, { 0.6, 0.15 }, { 1, 1 } }, speed = -0.3, tile = 7, br = 1.7, sway = { 0.6, 7 } },
-		{ kind = "b", name = "ribbon1", tex = "rbxassetid://127491416628606", pts = { { 1.6, 3, 2.2 }, { 3.6, 5.4, 2.6 }, { 3.6, 7.4, 2.6 }, { 4.2, 10.4, 2.2 } }, width = { 1, 2.2 }, color = { 120, 205, 255 }, alpha = { { 0, 1 }, { 0.25, 0.35 }, { 0.6, 0.15 }, { 1, 1 } }, speed = -0.34, tile = 7, br = 1.7, sway = { 0.6, 8 } },
-		{ kind = "b", name = "ribbon2", tex = "rbxassetid://127491416628606", pts = { { -0.8, 3, 2.2 }, { -2.2, 5.4, 2.6 }, { -1.7, 7.4, 2.6 }, { -2, 11.8, 2.2 } }, width = { 1.2, 2.4 }, color = { 235, 248, 255 }, alpha = { { 0, 1 }, { 0.25, 0.35 }, { 0.6, 0.15 }, { 1, 1 } }, speed = -0.26, tile = 7, br = 1.7, sway = { 0.6, 9 } },
-		{ kind = "b", name = "ribbon3", tex = "rbxassetid://127491416628606", pts = { { 0.8, 3, 2.2 }, { 2.2, 5.4, 2.6 }, { 1.7, 7.4, 2.6 }, { 2, 11.8, 2.2 } }, width = { 1.2, 2.4 }, color = { 235, 248, 255 }, alpha = { { 0, 1 }, { 0.25, 0.35 }, { 0.6, 0.15 }, { 1, 1 } }, speed = -0.22, tile = 7, br = 1.7, sway = { 0.6, 10 } },
-		{ kind = "b", name = "ribbon4", tex = "rbxassetid://127491416628606", pts = { { 0, 3, 2.2 }, { 0, 5.4, 2.6 }, { 0, 7.4, 2.6 }, { 0, 11, 2.2 } }, width = { 1.4, 3 }, color = { 40, 110, 255 }, alpha = { { 0, 1 }, { 0.25, 0.35 }, { 0.6, 0.15 }, { 1, 1 } }, speed = -0.18, tile = 7, br = 1.7, sway = { 0.6, 11 } },
-		{ kind = "p", name = "dust", tex = "rbxassetid://13768810492", at = "body", box = { 9, 7, 3 }, rate = 3, life = { 2.6, 4.2 }, size = { { 0, 0 }, { 0.12, 0.55 }, { 0.2, 0.248 }, { 0.8, 0.22 }, { 0.9, 0.495 }, { 1, 0 } }, alpha = { { 0, 1 }, { 0.1, 0 }, { 0.85, 0.05 }, { 1, 1 } }, color = { 235, 248, 255 }, speed = { 0, 0.05 }, br = 2.5 },
-	},
-	C_froststop = {
-		{ kind = "p", name = "veins", tex = "rbxassetid://7451831540", at = "back", box = { 6.5, 3.6, 0.5 }, rate = 1.3, life = { 2, 2.8 }, size = { { 0, 0.6 }, { 0.09, 4.2 }, { 0.16, 4.8 }, { 1, 4.9 } }, alpha = { { 0, 0.5 }, { 0.1, 0.45 }, { 0.7, 0.6 }, { 1, 1 } }, color = { 120, 205, 255 }, off = { 0, 0.9, 2 }, br = 1, rot = 180 },
-		{ kind = "p", name = "veins2", tex = "rbxassetid://7451746284", at = "back", box = { 6, 3.4, 0.5 }, rate = 0.9, life = { 2, 2.8 }, size = { { 0, 0.6 }, { 0.09, 3 }, { 0.16, 3.5 }, { 1, 3.6 } }, alpha = { { 0, 0.5 }, { 0.1, 0.4 }, { 0.7, 0.55 }, { 1, 1 } }, color = { 40, 110, 255 }, off = { 0, 1, 1.8 }, br = 1.3, rot = 180 },
-		{ kind = "p", name = "fog", tex = "rbxassetid://135372379751880", at = "back", box = { 5, 1, 0.4 }, rate = 1.4, life = { 3, 4 }, size = { { 0, 5.5 }, { 0.5, 6.5 }, { 1, 7.2 } }, alpha = { { 0, 1 }, { 0.4, 0.55 }, { 0.6, 0.55 }, { 1, 1 } }, color = { 40, 110, 255 }, off = { 0, -0.4, 2.4 }, br = 1.1 },
-		{ kind = "p", name = "dust", tex = "rbxassetid://13768810492", at = "body", box = { 10, 8, 4 }, rate = 5, life = { 2.6, 4.2 }, size = { { 0, 0 }, { 0.12, 0.6 }, { 0.2, 0.27 }, { 0.8, 0.24 }, { 0.9, 0.54 }, { 1, 0 } }, alpha = { { 0, 1 }, { 0.1, 0 }, { 0.85, 0.05 }, { 1, 1 } }, color = { 235, 248, 255 }, speed = { 0, 0.05 }, br = 2.5 },
-	},
-	D_fountain = {
-		{ kind = "b", name = "arc0", tex = "rbxassetid://127491416628606", pts = { { -0.6, 4.6, 2.4 }, { -1, 13.4, 2.8 }, { -4.4, 13.4, 2.6 }, { -5, 1.6, 2 } }, width = { 1.2, 2.8 }, color = { 120, 205, 255 }, alpha = { { 0, 1 }, { 0.18, 0.4 }, { 0.5, 0.1 }, { 0.8, 0.45 }, { 1, 1 } }, speed = 0.4, tile = 7, br = 1.7, sway = { 0.4, 8 } },
-		{ kind = "b", name = "arc1", tex = "rbxassetid://127491416628606", pts = { { 0.6, 4.6, 2.4 }, { 1, 13.4, 2.8 }, { 4.4, 13.4, 2.6 }, { 5, 1.6, 2 } }, width = { 1.2, 2.8 }, color = { 120, 205, 255 }, alpha = { { 0, 1 }, { 0.18, 0.4 }, { 0.5, 0.1 }, { 0.8, 0.45 }, { 1, 1 } }, speed = 0.44, tile = 7, br = 1.7, sway = { 0.4, 9 } },
-		{ kind = "b", name = "arc2", tex = "rbxassetid://127491416628606", pts = { { -0.3, 4.6, 2.4 }, { -0.6, 11.8, 2.8 }, { -2.7, 11.8, 2.6 }, { -3.6, 3.6, 2 } }, width = { 1, 2.2 }, color = { 235, 248, 255 }, alpha = { { 0, 1 }, { 0.18, 0.4 }, { 0.5, 0.1 }, { 0.8, 0.45 }, { 1, 1 } }, speed = 0.5, tile = 7, br = 1.7, sway = { 0.4, 10 } },
-		{ kind = "b", name = "arc3", tex = "rbxassetid://127491416628606", pts = { { 0.3, 4.6, 2.4 }, { 0.6, 11.8, 2.8 }, { 2.7, 11.8, 2.6 }, { 3.6, 3.6, 2 } }, width = { 1, 2.2 }, color = { 235, 248, 255 }, alpha = { { 0, 1 }, { 0.18, 0.4 }, { 0.5, 0.1 }, { 0.8, 0.45 }, { 1, 1 } }, speed = 0.46, tile = 7, br = 1.7, sway = { 0.4, 11 } },
-		{ kind = "p", name = "spill", tex = "rbxassetid://12585595946", at = "sh", box = { 2.2, 0.6, 1 }, rate = 3, life = { 1.8, 2.6 }, size = { { 0, 1.2 }, { 0.35, 2.6 }, { 1, 3.5 } }, alpha = { { 0, 1 }, { 0.18, 0.3 }, { 0.6, 0.5 }, { 1, 1 } }, color = { 120, 205, 255 }, grid = 4, speed = { 0.5, 1.3 }, dir = { 1, 0.2, 0.3 }, spread = 20, accel = { 0, -3.8, 0 }, drag = 0.8, le = 0.9, br = 1.5, rot = 180 },
-		{ kind = "p", name = "dust", tex = "rbxassetid://13768810492", at = "body", box = { 10, 8, 3 }, rate = 3, life = { 2.6, 4.2 }, size = { { 0, 0 }, { 0.12, 0.55 }, { 0.2, 0.248 }, { 0.8, 0.22 }, { 0.9, 0.495 }, { 1, 0 } }, alpha = { { 0, 1 }, { 0.1, 0 }, { 0.85, 0.05 }, { 1, 1 } }, color = { 235, 248, 255 }, speed = { 0, 0.05 }, br = 2.5 },
+	crown = {
+		{ kind = "b", name = "softM", tex = "rbxassetid://135372379751880", pts = { { 0, 4, 2 }, { 0, 7, 2 }, { 0, 10, 2 }, { 0, 15, 2 } }, width = { 6, 10 }, color = { { 120, 205, 255 }, { 40, 110, 255 }, { 130, 90, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.1 }, { 0.5, 0.2 }, { 1, 1 } }, speed = -0.12, tile = 15, br = 4, sway = { 0.8, 11 } },
+		{ kind = "b", name = "softL", tex = "rbxassetid://135372379751880", pts = { { -1.5, 4, 2 }, { -4.5, 6, 2 }, { -6, 9, 2 }, { -9, 13, 2 } }, width = { 4, 9 }, color = { { 120, 205, 255 }, { 40, 110, 255 }, { 130, 90, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.1 }, { 0.5, 0.2 }, { 1, 1 } }, speed = -0.14, tile = 13, br = 4, sway = { 1, 8 } },
+		{ kind = "b", name = "outL", tex = "rbxassetid://127491416628606", pts = { { -1.8, 4, 2.2 }, { -5.5, 5.6, 2.6 }, { -6, 8.6, 2.6 }, { -9.5, 12.8, 2.2 } }, width = { 2, 6 }, color = { { 235, 248, 255 }, { 120, 205, 255 }, { 40, 110, 255 } }, alpha = { { 0, 1 }, { 0.2, 0 }, { 0.6, 0 }, { 1, 1 } }, speed = -0.34, tile = 10, br = 4.5, sway = { 1, 7 } },
+		{ kind = "b", name = "inL", tex = "rbxassetid://127491416628606", pts = { { -0.8, 4, 2.2 }, { -3, 6, 2.6 }, { -2.8, 9.5, 2.6 }, { -4.4, 15, 2.2 } }, width = { 2, 5.4 }, color = { { 235, 248, 255 }, { 120, 205, 255 }, { 130, 90, 255 } }, alpha = { { 0, 1 }, { 0.2, 0 }, { 0.6, 0 }, { 1, 1 } }, speed = -0.26, tile = 10, br = 4.5, sway = { 1, 9 } },
+		{ kind = "b", name = "softR", tex = "rbxassetid://135372379751880", pts = { { 1.5, 4, 2 }, { 4.5, 6, 2 }, { 6, 9, 2 }, { 9, 13, 2 } }, width = { 4, 9 }, color = { { 120, 205, 255 }, { 40, 110, 255 }, { 130, 90, 255 } }, alpha = { { 0, 1 }, { 0.2, 0.1 }, { 0.5, 0.2 }, { 1, 1 } }, speed = -0.14, tile = 13, br = 4, sway = { 1, 10 } },
+		{ kind = "b", name = "outR", tex = "rbxassetid://127491416628606", pts = { { 1.8, 4, 2.2 }, { 5.5, 5.6, 2.6 }, { 6, 8.6, 2.6 }, { 9.5, 12.8, 2.2 } }, width = { 2, 6 }, color = { { 235, 248, 255 }, { 120, 205, 255 }, { 40, 110, 255 } }, alpha = { { 0, 1 }, { 0.2, 0 }, { 0.6, 0 }, { 1, 1 } }, speed = -0.3, tile = 10, br = 4.5, sway = { 1, 8 } },
+		{ kind = "b", name = "inR", tex = "rbxassetid://127491416628606", pts = { { 0.8, 4, 2.2 }, { 3, 6, 2.6 }, { 2.8, 9.5, 2.6 }, { 4.4, 15, 2.2 } }, width = { 2, 5.4 }, color = { { 235, 248, 255 }, { 120, 205, 255 }, { 130, 90, 255 } }, alpha = { { 0, 1 }, { 0.2, 0 }, { 0.6, 0 }, { 1, 1 } }, speed = -0.22, tile = 10, br = 4.5, sway = { 1, 10 } },
+		{ kind = "p", name = "dust", tex = "rbxassetid://13768810492", at = "body", box = { 12, 9, 3 }, rate = 3, life = { 2.6, 4.2 }, size = { { 0, 0 }, { 0.12, 0.7 }, { 0.2, 0.32 }, { 0.8, 0.28 }, { 0.9, 0.65 }, { 1, 0 } }, alpha = { { 0, 1 }, { 0.1, 0 }, { 0.85, 0.05 }, { 1, 1 } }, color = { 235, 248, 255 }, speed = { 0, 0.05 }, br = 3 },
 	},
 }
 
@@ -49,7 +48,12 @@ local function seq(list, scale: number)
 	for _, p in ipairs(list) do table.insert(k, NumberSequenceKeypoint.new(p[1], p[2] * scale)) end
 	return NumberSequence.new(k)
 end
-local function rgb(c) return ColorSequence.new(Color3.fromRGB(c[1], c[2], c[3])) end
+local function rgb(c) -- one colour, or several from the start to the end of the light
+	if type(c[1]) ~= "table" then return ColorSequence.new(Color3.fromRGB(c[1], c[2], c[3])) end
+	local k = {}
+	for i, q in ipairs(c) do table.insert(k, ColorSequenceKeypoint.new((i - 1) / (#c - 1), Color3.fromRGB(q[1], q[2], q[3]))) end
+	return ColorSequence.new(k)
+end
 
 local function measure(character: Model, root: BasePart): (number, number, number)
 	local low, high, wide = math.huge, -math.huge, 0
@@ -96,6 +100,7 @@ function AZ.Build(character: Model, look: string, opts: { others: boolean? }?)
 	if not def or not root then return nil end
 	local low, tall, wide = measure(character, root)
 	local sx, sy = wide / REF.w, tall / REF.h
+	sx = math.max(sx, sy * 0.8) -- (NOT looked at yet: on a small body the wings were narrow and looked like a fountain)
 	local sz = (sx + sy) / 2
 	local folder = workspace:FindFirstChild("AuraLocal") or Instance.new("Folder")
 	folder.Name = "AuraLocal"
@@ -151,7 +156,11 @@ function AZ.Build(character: Model, look: string, opts: { others: boolean? }?)
 			b.CurveSize0, b.CurveSize1 = (p1 - p0).Magnitude, (p3 - p2).Magnitude
 			b.Width0, b.Width1 = L.width[1] * sz, L.width[2] * sz
 			b.Segments, b.FaceCamera = if self.weak then 14 else 26, true
-			b.TextureMode, b.TextureLength, b.TextureSpeed = Enum.TextureMode.Wrap, L.tile * sz, L.speed
+			if L.tile == 0 then -- (one picture from root to tip: the bright core of a feather)
+				b.TextureMode, b.TextureLength, b.TextureSpeed = Enum.TextureMode.Stretch, 1, 0
+			else
+				b.TextureMode, b.TextureLength, b.TextureSpeed = Enum.TextureMode.Wrap, L.tile * sz, L.speed
+			end
 			b.LightInfluence, b.LightEmission, b.Brightness = 0, 1, L.br or 1
 			b.Color, b.Transparency = rgb(L.color), seq(L.alpha, 1)
 			b.ZOffset = behind - i * 0.05
@@ -159,8 +168,8 @@ function AZ.Build(character: Model, look: string, opts: { others: boolean? }?)
 			table.insert(self.beams, { b = b, alpha = L.alpha })
 			if L.sway then
 				local info = TweenInfo.new(L.sway[2] / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-				local t = TweenService:Create(a1, info, { CFrame = a1.CFrame + Vector3.new(L.sway[1] * sx, 0, 0) })
-				a1.CFrame -= Vector3.new(L.sway[1] * sx, 0, 0)
+				local t = TweenService:Create(a1, info, { CFrame = a1.CFrame + Vector3.new(L.sway[1] * sx, (L.sway[3] or 0) * sy, 0) })
+				a1.CFrame -= Vector3.new(L.sway[1] * sx, (L.sway[3] or 0) * sy, 0)
 				t:Play()
 				table.insert(self.tweens, t)
 			end

@@ -273,3 +273,11 @@ One seamless glowing crack tile over the whole body, head included, got "These s
 - Draw the light BEHIND the body in both views. Face, back and clothes stay clear, and flames start at the shoulders: a flame on top of the head reads as hair on fire.
 - Sparks are few: 13 looked calm where 20 looked busy.
 - Before removing a prop that people paid for, plan where it goes (its own show/hide item).
+
+**Light auras, what the game showed and the drawing hid (27 Dec 2026, GYM ARC ABSOLUTE ZERO):**
+- Draw offline only to throw ideas out. In the game everything was thinner and dimmer: go straight to about 1.5 times the size and twice the brightness.
+- A shape that everybody can name wins (wings). Streaks upward are "a sprinkler", two arcs beside the head are rabbit ears.
+- A light wing = per feather one flowing strand Beam plus one bright core Beam (a spindle picture, TextureMode Stretch, so both ends are pointed), all on the same curve. White root, ice, violet tip. Fade the first fifth, or the neck becomes a white blob.
+- Draw it behind with ZOffset on the Beam: one curve then works from the front and the back.
+- Look at the smallest body too: wings scaled by body width turn into a fountain.
+- Send the look as JSON in an attribute to one test script: a new version costs one call and no new Play.

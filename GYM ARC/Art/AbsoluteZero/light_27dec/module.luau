@@ -17,7 +17,12 @@ local function seq(list, scale: number)
 	for _, p in ipairs(list) do table.insert(k, NumberSequenceKeypoint.new(p[1], p[2] * scale)) end
 	return NumberSequence.new(k)
 end
-local function rgb(c) return ColorSequence.new(Color3.fromRGB(c[1], c[2], c[3])) end
+local function rgb(c) -- one colour, or several from the start to the end of the light
+	if type(c[1]) ~= "table" then return ColorSequence.new(Color3.fromRGB(c[1], c[2], c[3])) end
+	local k = {}
+	for i, q in ipairs(c) do table.insert(k, ColorSequenceKeypoint.new((i - 1) / (#c - 1), Color3.fromRGB(q[1], q[2], q[3]))) end
+	return ColorSequence.new(k)
+end
 
 local function measure(character: Model, root: BasePart): (number, number, number)
 	local low, high, wide = math.huge, -math.huge, 0
@@ -64,6 +69,7 @@ function AZ.Build(character: Model, look: string, opts: { others: boolean? }?)
 	if not def or not root then return nil end
 	local low, tall, wide = measure(character, root)
 	local sx, sy = wide / REF.w, tall / REF.h
+	sx = math.max(sx, sy * 0.8) -- (NOT looked at yet: on a small body the wings were narrow and looked like a fountain)
 	local sz = (sx + sy) / 2
 	local folder = workspace:FindFirstChild("AuraLocal") or Instance.new("Folder")
 	folder.Name = "AuraLocal"
@@ -119,7 +125,11 @@ function AZ.Build(character: Model, look: string, opts: { others: boolean? }?)
 			b.CurveSize0, b.CurveSize1 = (p1 - p0).Magnitude, (p3 - p2).Magnitude
 			b.Width0, b.Width1 = L.width[1] * sz, L.width[2] * sz
 			b.Segments, b.FaceCamera = if self.weak then 14 else 26, true
-			b.TextureMode, b.TextureLength, b.TextureSpeed = Enum.TextureMode.Wrap, L.tile * sz, L.speed
+			if L.tile == 0 then -- (one picture from root to tip: the bright core of a feather)
+				b.TextureMode, b.TextureLength, b.TextureSpeed = Enum.TextureMode.Stretch, 1, 0
+			else
+				b.TextureMode, b.TextureLength, b.TextureSpeed = Enum.TextureMode.Wrap, L.tile * sz, L.speed
+			end
 			b.LightInfluence, b.LightEmission, b.Brightness = 0, 1, L.br or 1
 			b.Color, b.Transparency = rgb(L.color), seq(L.alpha, 1)
 			b.ZOffset = behind - i * 0.05
@@ -127,8 +137,8 @@ function AZ.Build(character: Model, look: string, opts: { others: boolean? }?)
 			table.insert(self.beams, { b = b, alpha = L.alpha })
 			if L.sway then
 				local info = TweenInfo.new(L.sway[2] / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-				local t = TweenService:Create(a1, info, { CFrame = a1.CFrame + Vector3.new(L.sway[1] * sx, 0, 0) })
-				a1.CFrame -= Vector3.new(L.sway[1] * sx, 0, 0)
+				local t = TweenService:Create(a1, info, { CFrame = a1.CFrame + Vector3.new(L.sway[1] * sx, (L.sway[3] or 0) * sy, 0) })
+				a1.CFrame -= Vector3.new(L.sway[1] * sx, (L.sway[3] or 0) * sy, 0)
 				t:Play()
 				table.insert(self.tweens, t)
 			end
