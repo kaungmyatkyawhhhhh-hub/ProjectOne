@@ -2434,6 +2434,15 @@ local function readCar(s: any, mph: number, dt: number)
 	end
 end
 
+local function screened(car: any): boolean -- (an old car's clock neither wakes up nor beeps)
+	for _, S in car.panels do
+		if S.kind == "screen" then
+			return true
+		end
+	end
+	return false
+end
+
 -- how near something stands behind the car: three rays at bumper height, only in reverse
 local function readBehind(car: any, dt: number)
 	C.nearT = (C.nearT or 0) - dt
@@ -2451,7 +2460,7 @@ local function readBehind(car: any, dt: number)
 	end
 	local d = math.min(C.near[1], C.near[2], C.near[3])
 	C.beepT = (C.beepT or 0) - 0.12
-	if d < 1.8 and C.beepT <= 0 then
+	if d < 1.8 and C.beepT <= 0 and screened(car) then
 		C.beepT = 0.1 + d * 0.42
 		sound("ParkBeep", 0.35, 1, car.root)
 	end
@@ -2590,7 +2599,7 @@ local function step(dt: number, s: any, mph: number, inside: boolean)
 			car = { model = model, panels = {}, mirrors = {}, old = {}, flanks = {} }
 		end
 		cur = car
-		if #car.panels > 0 then
+		if screened(car) then
 			sound("ScreenWake", 0.25, 1, car.root)
 		end
 		-- the watch that takes everything away when the driver gets out

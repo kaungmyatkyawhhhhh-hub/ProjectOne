@@ -5,7 +5,7 @@
 
 	Real Yangon plate: black, white letters, top line "YGN-38" (region + township), big line "5T-1648". Taxis / hire /
 	buses: red, doubled letters "HH-7891". It depends on the year (27 Dec): a plate since the change of 2021 to 2023 also has
-	the car's name as a third line and a tiny RTA under the dash; one of before has two lines, with only "YGN" on top.
+	the car's name as a third line; one of before has two lines, with only "YGN" on top.
 	Owner rules (19 Nov): prefix digit 1-9 (never 0), number 1000-9999 (never starts with 0).
 	Letters: I and O are left out (unconfirmed in the research; they read as 1 and 0).
 

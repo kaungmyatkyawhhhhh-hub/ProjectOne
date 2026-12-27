@@ -1,0 +1,40 @@
+# Car repairs as data
+
+One file per car, `tools/cars/carfix/<car id>.json`. You write rows and look at them offline; the lead puts all cars into Studio in one go with `tools/cars/CarFix27.luau`. A second helper's rows for the same car go in a folder beside it (`roofs/<car id>.json`, same format): both files are read together, but no part may get a look in both.
+
+**Numbers:** car studs (right, up, back), middle of the whole model = 0, 3 studs = 1 metre, colours 0 to 255. Parts and their names: `build/repair/parts/<id>.txt` (the game as it is).
+
+## How to work
+```
+python tools/cars/carfix.py parts bentz_gls cabin              names, middles, sizes, colours
+python tools/cars/carfix.py shot  bentz_gls seat --before      the car today, beside the game's own picture
+python tools/cars/carfix.py pick  bentz_gls seat 700,300 90,410   what is at these dots (picture of 1344 x 800): part, colour, loose piece as a ready box
+python tools/cars/carfix.py find  bentz_gls Body_Trim3 0.6,.5,-2.3   a part's loose pieces, nearest to the point first
+python tools/cars/carfix.py check bentz_gls                    every row; must say "good"
+python tools/cars/carfix.py shot  bentz_gls seat photo.png     today | before | after | real photo, into build/repair/shots
+```
+Views: seat dash wheel door other back (inside), front rear side nose tail lampF lampR (outside), or your own camera `x,y,z,tx,ty,tz,fov`. About 10 seconds a picture; `--fine` is smoother and slower.
+
+## The file
+```json
+{ "id": "bentz_gls",
+  "paint": [235, 235, 235], "paint_why": "new factory colour of all Body_Paint parts",
+  "looks": [
+    { "part": "Body_Leather2", "look": "leather", "colour": [100, 45, 45], "why": "dash top is mahogany, was salmon" },
+    { "part": ["Body_Trim", "Body_Trim2"], "all": true, "look": "satin_black", "why": "every part of these names, doors too" },
+    { "part": "Body_Cabin", "at": [-2.1, 0.4, -0.9], "tint": [120, 120, 124], "rough": "soft", "why": "keeps its picture, darker and duller" },
+    { "part": "Body_Trim9", "hide": true, "why": "stray plank" } ],
+  "cuts": [
+    { "part": "Body_Cabin3", "mode": "drop", "boxes": [[-1.4, 0.55, -1.92, -0.96, 0.95, -1.7, 832]], "why": "shard at the pillar" },
+    { "part": "Body_Trim4", "mode": "split", "boxes": [[-2.37, 0.89, -2.58, -2.21, 1.2, -2.31, 184]], "look": "alu", "why": "speaker mesh is silver" } ],
+  "pictures": [
+    { "part": "Body_Lamp", "png": "bentz_gls_lamp.png", "kind": "colour", "why": "maker's mark painted out" } ],
+  "left": [ "wheel arches are straight facets: needs a new mesh" ] }
+```
+- **Every row has a `why`.** One part gets one look; one name that several parts carry needs `at` (its middle) or `"all": true`.
+- **look**: inside `suede leather hard carpet metal carbon piano rubber`; smooth `gloss` (give a colour) `gloss_black satin_black chrome alu`; `paint` = body paint, changes with the player's colour; `keep` (or no look) = the part keeps its picture. Without `colour` a look has its usual one. A full look takes the picture away; `tint` (can only darken) and `rough` (`soft mid hard` or 0 to 1) go with `keep`. Also `hide`, `transparency`.
+- **cuts**: `boxes` = [x0, y0, z0, x1, y1, z1, faces]. A loose piece counts when all of it is in the box; `"single": true` takes single faces. `drop` = away, `split` = a part of its own with a look, colour or `move` [x, y, z]. `"about": true` allows 30% more or fewer faces.
+- **pictures**: png in `imports/sync/carfix/`, `kind` colour, normal, roughness or metalness. The lead uploads it and writes its id into `ids.json` ({"name.png": "id"}). No maker's name, no QR or bar code, no web address in it.
+- Paint and glass are refused unless the row says `"paint": true` or `"glass": true`.
+- **left**: what can't be repaired this way.
+

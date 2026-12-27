@@ -10,10 +10,8 @@ BIG_X, BIG_Y, DASH_X = (-133.5, -86.5, -11., 36., 83., 130.), -4.5, -48.75
 REGION, REGION_Y = (('Y', -72.), ('G', -40.), ('N', -8.5), ('-', 13.)), 54.5
 SMALL_X = (36., 65.)
 NAME_Y, NAME_STEP, NAME_MAX = -58., 12.8, 318.     # third line: middle, from letter to letter, longest line
-RTA = (-48.75, -17., 22., 11.)                     # middle x, y, width, height
 SEALS = ((-151., 53.5, 20.), (148., 52.5, 26.))    # middle x, y, diameter
 SLOTS = ((-97., 54.5), (94., 54.5)); SLOT = (21.5, 7.)
-QR = (-129., 45.8, 12.5)
 BOLTS = ((-101.5, 54.5), (101., 55.))
 
 # ---- the pieces: tiles lie flush in the sheet's face, one beside the other; under them, and under every seam, lies a floor of plain paint

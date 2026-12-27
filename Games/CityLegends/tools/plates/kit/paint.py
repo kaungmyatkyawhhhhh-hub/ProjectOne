@@ -1,12 +1,15 @@
-"""paint.py: the pictures of the plate, all drawn here (numpy, fixed seed), version 5: three sets plate5_color1..3.png (see-through = the
-part's own colour shows: black or red), plate5_normal1..3.png (OpenGL), plate5_rough1..3.png, and plate_names.png (third line).
+"""paint.py: the pictures of the plate, all drawn here (numpy, fixed seed), version 5: three sets plate5b_color1..3.png (see-through = the
+part's own colour shows: black or red), plate5b_normal1..3.png (OpenGL), plate5b_rough1..3.png, and plate_names.png (third line).
 Letters, band, seals, slots and screws are heights in mm first; light, shade and the normal picture come from those heights.
+A picture of the plate holds only letters and digits of the plate, dash, band, slots, screws, plain rings, dust and scratches. NEVER a code
+square, a barcode, a sticker, small lettering, a web address, a handle or a phone number, not even a made-up one: Roblox reads such
+a thing as a link that leads off the site (28 Dec 2026). tools/plates/test_plates.py looks for it.
     python paint.py <folder>"""
 import math, sys
 import cv2, numpy as np, shapely
 from scipy import ndimage as nd
 from shapely import affinity
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
 import glyphs
 from layout import *
@@ -63,16 +66,6 @@ class Pic:
         gy, gx = np.gradient(gauss(ht, .06 * s.k), 1 / s.k); l = np.clip(gy + gx * .25, -1, 1); s.lay((0, 0, 0), np.clip(-l, 0, 1) * dark); s.lay((226, 229, 235), np.clip(l, 0, 1) ** 1.4 * bright)
 
 
-def rtad():
-    """the faint grey RTAD marks all over real white sheeting, one big picture; everybody cuts a piece out"""
-    w, h = int(W * KQ), int(H * KQ); ang, step, rows = math.radians(58), 27., 14.; word = [affinity.translate(glyphs.poly(c, 2.1, 3.1, .5, soft=.05), (i - 1.5) * 2.9, 0) for i, c in enumerate('RTAD')]; out = []
-    for j in range(-40, 41):
-        for i in range(-20, 21):
-            u, v = i * step + (j % 2) * step / 2, j * rows; x, y = u * math.cos(ang) - v * math.sin(ang), u * math.sin(ang) + v * math.cos(ang)
-            if -4 < x < W + 4 and -H - 4 < y < 4: out += [affinity.translate(affinity.rotate(g, 58, origin=(0, 0)), x, y) for g in word]
-    return gauss(shape_mask(out, w, h, KQ, 0, 0, 1), .8)
-
-
 def scratches(p, n, seed, lo, hi):
     r = np.random.default_rng(seed); m = np.zeros((p.hh, p.w), np.uint8)
     for _ in range(n):
@@ -94,30 +87,23 @@ def ground(p, inside, seed, low=0.):
     sp = specks(p, int(area / 138), seed + 5, .19) * inside; p.lay((150, 140, 124), sp * .42); p.r += sp * .3; sc = scratches(p, max(1, int(area / 2200)), seed + 6, 5, 30) * inside; p.lay((176, 178, 182), sc * .20); p.r += sc * .18
 
 
-def white(p, m, seed, marks, low=0.):
-    """white reflective sheeting where m is 1"""
-    r = np.random.default_rng(seed); mid, fine = p.noise(14, seed), p.noise(3, seed + 1); area = p.w * p.hh / p.k ** 2; H_, W_ = marks.shape
-    y, x = (0, 0) if (p.hh, p.w) == marks.shape else (r.integers(0, H_ - p.hh), r.integers(0, W_ - p.w)); t = marks[y:y + p.hh, x:x + p.w]
-    p.lay((212, 213, 209), m); p.lay((112, 116, 122), t * m * .13); p.lay(DUST, m * np.clip(.045 + .05 * mid + .03 * fine + low * (.16 + .10 * mid), 0, .5))
+def white(p, m, seed, low=0.):
+    """white reflective sheeting where m is 1, with a faint plain weave"""
+    mid, fine = p.noise(14, seed), p.noise(3, seed + 1); area = p.w * p.hh / p.k ** 2; line = lambda q: np.cos(q * math.pi / 1.7) ** 8; weave = np.maximum(line(p.X + p.Y), line(p.X - p.Y))
+    p.lay((212, 213, 209), m); p.lay((112, 116, 122), weave * m * .05); p.lay(DUST, m * np.clip(.045 + .05 * mid + .03 * fine + low * (.16 + .10 * mid), 0, .5))
     sp = specks(p, int(area / 180), seed + 2, .15); p.lay((92, 84, 74), sp * m * .5); sc = scratches(p, max(1, int(area / 2200)), seed + 3, 3, 18); p.lay((150, 150, 148), sc * m * .22); p.r = p.r * (1 - m) + m * (.34 + .05 * mid + sp * .2)
 
 
-def press(p, polys, slope, high, seed, marks):
+def press(p, polys, slope, high, seed):
     """letters pressed out of the sheet: only the flat top is white, the soft slope round it keeps the sheet's paint"""
     m = p.mask(polys); u = np.clip(1 - gauss(away(p, m, unary_union(polys), slope), .08 * p.k) / slope, 0, 1); ht = high * smooth(u); f = p.noise(1.8, seed + 7); n = p.noise(10, seed + 8)
     p.h += ht; on = (u > 0) & (m < 1); p.lay((0, 0, 0), on * .34 * np.exp(-((u - .30) / .22) ** 2)); p.lay(DUST, on * np.clip(.05 + .06 * n + .04 * f, 0, 1) * (1 - u) ** .5); p.lit(ht, .42, .24)
-    p.lay((176, 176, 172), on * np.clip(u - .9, 0, 1) * 10 * np.clip(.06 + .4 * n + .25 * f, 0, .5)); p.r = np.where(on, .18 + .03 * n, p.r); white(p, m, seed, marks)
+    p.lay((176, 176, 172), on * np.clip(u - .9, 0, 1) * 10 * np.clip(.06 + .4 * n + .25 * f, 0, .5)); p.r = np.where(on, .18 + .03 * n, p.r); white(p, m, seed)
 
 
-def seal_mask(kind, d, X, Y):
-    """left: a steering wheel; right: a wheel with the letters R T A H Q in its windows"""
-    r = d / 2; parts = [Point(0, 0).buffer(r, 32).difference(Point(0, 0).buffer(r - 1.7, 32))]
-    P = lambda a, q: (r * q * math.cos(math.radians(a)), r * q * math.sin(math.radians(a))); bar = lambda a, q0, b: LineString([P(a, q0), P(a, .92)]).buffer(b, cap_style='flat')
-    if kind == 0: parts += [Point(0, r * .06).buffer(r * .25, 16)] + [bar(a, .0, r * .17) for a in (206, 334)]
-    else:
-        parts += [Point(0, 0).buffer(r * .30, 16).difference(Point(0, 0).buffer(r * .15, 12)), Point(0, 0).buffer(r * .07, 8)] + [bar(a, .27, .75) for a in (2, 62, 118, 178, 270)]
-        parts += [affinity.translate(affinity.rotate(glyphs.poly(c, 2.9, 3.7, .8, soft=.08), a, origin=(0, 0)), *P(q, .585)) for c, q, a in (('R', 148, 40), ('T', 90, 0), ('A', 32, -40), ('H', 226, 0), ('Q', 314, 0))]
-    g = affinity.translate(unary_union(parts), X, Y); return list(getattr(g, 'geoms', [g]))
+def seal_mask(d, X, Y):
+    """a pressed round seal: two plain rings, nothing in them"""
+    ring = lambda r, b: Point(X, Y).buffer(r, 32).difference(Point(X, Y).buffer(r - b, 32)); return [ring(d / 2, 1.7), ring(d * .30, 1.2)]
 
 
 # ---- a screw: heights by radius, then its metal
@@ -139,7 +125,7 @@ def bolt(p, kind, x, y, seed):
     p.rgb = np.where(near, q.rgb, p.rgb); p.a = np.where(near[..., 0], q.a, p.a); p.r = p.r * (1 - m) + m * np.clip(.36 + .10 * g + dirt[..., 0] * .4, .2, .9)
 
 
-def sheet(bolts, marks):
+def sheet(bolts):
     """the whole sheet, 358 x 162 mm and a little round it"""
     p = Pic(int((W + 6) * KQ), int((H + 6) * KQ)); X, Y = p.X, p.Y
     qx, qy = np.abs(X) - W / 2 + R, np.abs(Y) - H / 2 + R; edge = R - np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) - np.minimum(np.maximum(qx, qy), 0)       # mm inside the round-cornered edge
@@ -148,33 +134,24 @@ def sheet(bolts, marks):
     low = np.clip(1 - (Y + H / 2 - 10) / 26., 0, 1) ** 1.6 * inside; ground(p, inside, 1, low); b0, b1, b2 = BAND
     crease = np.clip(1 - (edge - b1) / 4., 0, 1) * (edge > b1 - 1); p.lay(DUST, crease * (.07 + .05 * p.noise(12, 3)) * .8); p.lay((0, 0, 0), np.clip(1 - (edge - b1) / 4., 0, 1) * (edge > b1 - 1) * .34)
     # the band and the rolled rim outside it
-    ht = np.where(edge < b0, .1 + (EMBOSS - .1) * smooth(edge / b0), EMBOSS * smooth((b2 - edge) / (b2 - b1))); p.h += ht; p.lit(gauss(ht, .12 * KQ), .40, .24); white(p, np.clip((edge - b0) * KQ + .5, 0, 1) * np.clip((b1 - edge) * KQ + .5, 0, 1), 11, marks_for(p, marks), low)
-    for i, (x, y, d) in enumerate(SEALS): m = p.mask(seal_mask(i, d, x, y)); e = emboss(m, KQ, .8, 1.0); p.h += e; p.lit(e, .55, .30); p.lay(DUST, m * .05)
+    ht = np.where(edge < b0, .1 + (EMBOSS - .1) * smooth(edge / b0), EMBOSS * smooth((b2 - edge) / (b2 - b1))); p.h += ht; p.lit(gauss(ht, .12 * KQ), .40, .24); white(p, np.clip((edge - b0) * KQ + .5, 0, 1) * np.clip((b1 - edge) * KQ + .5, 0, 1), 11, low)
+    for x, y, d in SEALS: m = p.mask(seal_mask(d, x, y)); e = emboss(m, KQ, .8, 1.0); p.h += e; p.lit(e, .55, .30); p.lay(DUST, m * .05)
     for (x, y), n in zip(BOLTS, (7, 8)):                                        # water has run down from the two screws
         run = np.exp(-((X - x + 1.4 * p.noise(21, n)) / 3.4) ** 2) * np.clip((y - 6 - Y) / 5, 0, 1) * np.clip((Y - ROW[1] - 1) / 10, 0, 1); p.lay((112, 84, 58), run * .10)
     for x, y in SLOTS:                                                          # the screw slots: a hole with the bare cut edge of the aluminium
         g = LineString([(x - (SLOT[0] - SLOT[1]) / 2, y), (x + (SLOT[0] - SLOT[1]) / 2, y)]).buffer(SLOT[1] / 2, 32); hole = p.mask([g.buffer(-.3)])
         p.lay((150, 151, 152), p.mask([g]) * np.where(Y < y, .55, .12)); p.lay((13, 13, 14), hole); p.lay((104, 101, 96), hole * np.clip((y + .6 - Y) / 2.4, 0, 1) * .75); p.h -= .5 * gauss(p.mask([g]), .25 * KQ); p.r = p.r * (1 - hole) + .8 * hole
-    x, y, q = QR; g = p.mask([box(x - q / 2, y - q / 2, x + q / 2, y + q / 2)]); c = 21; bits = np.random.default_rng(9).integers(0, 2, (c, c)).astype(np.float32)      # the small square with the code (says nothing)
-    for a, b in ((0, 0), (0, c - 7), (c - 7, 0)): bits[a:a + 7, b:b + 7] = 1; bits[a + 1:a + 6, b + 1:b + 6] = 0; bits[a + 2:a + 5, b + 2:b + 5] = 1
-    u = np.clip(((X - x) / (q - 2) + .5) * c, 0, c - .01).astype(int); v = np.clip((.5 - (Y - y) / (q - 2)) * c, 0, c - .01).astype(int); code = bits[v, u] * ((np.abs(X - x) < q / 2 - 1) & (np.abs(Y - y) < q / 2 - 1))
-    p.lay(np.stack([172 - 40 * code, 170 - 40 * code, 174 - 39 * code], -1), g); p.r = p.r * (1 - g) + .5 * g
-    # line one's word and dash, the long dash, RTA under it (pressed in the sheet's colour, the white long gone except for traces)
-    press(p, [affinity.translate(glyphs.poly(c, *glyphs.SMALL), a, REGION_Y) for c, a in REGION], SMALL_SLOPE, SMALL_EMBOSS, 90, marks_for(p, marks)); press(p, [affinity.translate(glyphs.poly('-', *glyphs.BIG), DASH_X, BIG_Y)], SLOPE, EMBOSS, 95, marks_for(p, marks))
-    m = p.mask([affinity.translate(glyphs.poly(c, 3.9, 6.0, 1.05, soft=.12), RTA[0] + (i - 1) * 5.2, RTA[1]) for i, c in enumerate('RTA')]); e = emboss(m, KQ, .7, 1.0); p.h += e; p.lit(e, .6, .35); p.lay((188, 188, 184), m * np.clip(.20 + .45 * p.noise(2., 70), 0, .6))
+    # line one's word and dash, the long dash
+    press(p, [affinity.translate(glyphs.poly(c, *glyphs.SMALL), a, REGION_Y) for c, a in REGION], SMALL_SLOPE, SMALL_EMBOSS, 90); press(p, [affinity.translate(glyphs.poly('-', *glyphs.BIG), DASH_X, BIG_Y)], SLOPE, EMBOSS, 95)
     for (x, y), kind, s in zip(BOLTS, bolts, (20, 30)): bolt(p, kind, x, y, s)
     return p
 
 
-def marks_for(p, marks):
-    m = np.zeros((p.hh, p.w), np.float32); h, w = min(p.hh, marks.shape[0]), min(p.w, marks.shape[1]); m[:h, :w] = marks[:h, :w]; return m
-
-
-def tile(name, marks):
+def tile(name):
     """one letter on its cell, bleed included: the cell is wider than the tile, and outside the tile there is only plain paint"""
     _, _, _, cw, ch = CELLS[name]; c = name[-1]; big = name[0] == 'B'; w, h = TILE if big else SMALL_TILE; down = 0 if big else SMALL_DOWN; seed = 1000 + 20 * list(CELLS).index(name)
     p = Pic(cw * Q, ch * Q, KQ, 0, -down); inside = smooth(np.minimum(w / 2 - np.abs(p.X), h / 2 - np.abs(p.Y + down)) / 5.); ground(p, inside, seed)
-    press(p, [glyphs.poly(c, *(glyphs.BIG if big else glyphs.SMALL))], SLOPE if big else SMALL_SLOPE, EMBOSS if big else SMALL_EMBOSS, seed + 10, marks); return p
+    press(p, [glyphs.poly(c, *(glyphs.BIG if big else glyphs.SMALL))], SLOPE if big else SMALL_SLOPE, EMBOSS if big else SMALL_EMBOSS, seed + 10); return p
 
 
 def normal(p): gy, gx = np.gradient(p.h, 1 / p.k); return np.clip(-gx, -2.5, 2.5), np.clip(gy, -2.5, 2.5)
@@ -188,7 +165,7 @@ class Atlas:
     def put(s, x, y, a): s.L[y:y + a.shape[0], x:x + a.shape[1]] = a
     def save(s, out, i):
         L = s.L; a = L[..., 3:4]; rgb = np.where(a > 1e-3, L[..., :3] / np.maximum(a, 1e-3), 46); n = np.dstack([L[..., 4], L[..., 5], np.ones((N, N))]); n /= np.linalg.norm(n, axis=2, keepdims=True); u8 = lambda q: np.round(np.clip(q, 0, 255)).astype(np.uint8)
-        cv2.imwrite(f'{out}/plate5_color{i}.png', u8(np.dstack([rgb[..., ::-1], a * 255]))); cv2.imwrite(f'{out}/plate5_normal{i}.png', u8((n[..., ::-1] * .5 + .5) * 255)); cv2.imwrite(f'{out}/plate5_rough{i}.png', cv2.resize(u8(np.clip(L[..., 6], .12, .95) * 255), (N // 2, N // 2), interpolation=cv2.INTER_AREA))
+        cv2.imwrite(f'{out}/plate5b_color{i}.png', u8(np.dstack([rgb[..., ::-1], a * 255]))); cv2.imwrite(f'{out}/plate5b_normal{i}.png', u8((n[..., ::-1] * .5 + .5) * 255)); cv2.imwrite(f'{out}/plate5b_rough{i}.png', cv2.resize(u8(np.clip(L[..., 6], .12, .95) * 255), (N // 2, N // 2), interpolation=cv2.INTER_AREA))
 
 
 def shrink(a, sx, sy): h, w, c = a.shape; return a.reshape(h // sy, sy, w // sx, sx, c).mean((1, 3))
@@ -213,10 +190,10 @@ def names():
 
 
 def main(out):
-    marks = rtad(); A = [Atlas() for _ in range(3)]
-    for name, (s, x, y, w, h) in CELLS.items(): A[s].put(x, y, shrink(layers(tile(name, marks)), Q, Q))
+    A = [Atlas() for _ in range(3)]
+    for name, (s, x, y, w, h) in CELLS.items(): A[s].put(x, y, shrink(layers(tile(name)), Q, Q))
     for v, kinds in ((1, ('cross', 'cap')), (2, ('cap', 'old'))):
-        p = sheet(kinds, marks); L = layers(p)
+        p = sheet(kinds); L = layers(p)
         for name in PATCH:
             if (name[-1] == '2') == (v == 2): A[2].put(*PATCH[name][:2], cut(L, p, name))              # (only the two screws differ)
     x, y, w, h = DARK; A[2].L[y:y + h, x:x + w] = (22, 22, 23, 1, 0, 0, .7)

@@ -2,7 +2,7 @@
   python tools/cars/carfix.py parts <id> [word]            the car's parts: name, middle, size, colour, faces offline
   python tools/cars/carfix.py find  <id> <part> [x,y,z]    the loose pieces of a part as ready boxes for "cuts" (nearest to a point first)
   python tools/cars/carfix.py check [id ...]               every row against the car; exit 1 when something is wrong
-  python tools/cars/carfix.py shot  <id> <view | x,y,z,tx,ty,tz,fov> [photo] [--before] [--out file]    game now | before | after | real photo
+  python tools/cars/carfix.py shot  <id> <view | x,y,z,tx,ty,tz,fov> [photo] [--before] [--fine] [--out file]    game now | before | after | real photo
   python tools/cars/carfix.py pick  <id> <view> <px,py ...>   what is seen at a dot of that view (1344 x 800): part, colour, point, loose piece
   python tools/cars/carfix.py pack  [id ...]               all good cars -> build/CarFixData.luau (the lead puts it into Studio)
 Numbers are car studs (right, up, back; middle of the whole model = 0; 3 studs = 1 metre). Nothing here touches Studio."""
@@ -25,21 +25,13 @@ def rows(cid):
     f = DATA+cid+".json"; return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
 
 
-def islands(p):
-    """loose pieces, welded like Studio does it (1/1500 stud): number per face"""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-    _, v = np.unique(np.round(p.reshape(-1, 3)*1500).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(-1, 3); n = v.max()+1
-    return np.unique(connected_components(coo_matrix((np.ones(len(v)*2), (np.r_[v[:, 0], v[:, 1]], np.r_[v[:, 1], v[:, 2]])), shape=(n, n)), directed=False)[1][v[:, 0]], return_inverse=True)[1]
-
-
 def tri(c, q): return c["P"][q["first"]:q["first"]+q["n"]].astype(float)
 
 
 def pieces(c, q):
     """-> number per face, low and high corner and face count per loose piece"""
     if "_isl" not in q:
-        p = tri(c, q); i = islands(p); n = i.max()+1; lo, hi = np.full((n, 3), 9e9), np.full((n, 3), -9e9); np.minimum.at(lo, i, p.min(1)); np.maximum.at(hi, i, p.max(1)); q["_isl"] = (i, lo, hi, np.bincount(i))
+        p = tri(c, q); i = geo.islands(p); n = i.max()+1; lo, hi = np.full((n, 3), 9e9), np.full((n, 3), -9e9); np.minimum.at(lo, i, p.min(1)); np.maximum.at(hi, i, p.max(1)); q["_isl"] = (i, lo, hi, np.bincount(i))
     return q["_isl"]
 
 
@@ -179,13 +171,17 @@ def scene(cid, c, after):
     return [l for l in lay if len(l[1])]
 
 
-_shot = {}
-def render(c, lay, view, W, H, ss=2, ids=False):
-    sys.path[:0] = [p for p in [ROOT+"tools/cabins"] if p not in sys.path]
+def tracer():
+    """tools/cabins/peek.py with a tree that is built in half a second instead of twenty"""
+    if ROOT+"tools/cabins" not in sys.path: sys.path.insert(0, ROOT+"tools/cabins")
     os.environ.setdefault("AZ", "205"); os.environ.setdefault("EL", "48")
-    import peek
+    import peek, carfix_tree
     from numba import set_num_threads
-    set_num_threads(2); inside = view["inside"]; S = peek.Scene.__new__(peek.Scene); P, N, U, C, I, S.names, S.kinds = [], [], [], [], [], [], []; eye = np.array(view["eye"])
+    set_num_threads(2); peek.Tree = carfix_tree.Tree; return peek
+
+
+def render(c, lay, view, W, H, ss=1):
+    peek = tracer(); inside = view["inside"]; S = peek.Scene.__new__(peek.Scene); P, N, U, C, I, S.names, S.kinds = [], [], [], [], [], [], []; eye = np.array(view["eye"])
     boxuv = lambda p, tile: (lambda k: np.stack([p[np.arange(len(p))[:, None], np.arange(3), np.where(k == 0, 2, 0)[:, None]], p[np.arange(len(p))[:, None], np.arange(3), np.where(k == 1, 2, 1)[:, None]]], -1)/tile)(abs(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])).argmax(1))
     for q, ix, s, move in lay:
         if s.get("glass") and inside: continue
@@ -214,10 +210,10 @@ def view_of(cid, c, v):
 
 def shot(cid, v, photo=None, before=False, out=None):
     from PIL import Image, ImageDraw, ImageFont
-    c = geo.load(cid); q = view_of(cid, c, v); W, H = 1008, 600; T = []
+    c = geo.load(cid); q = view_of(cid, c, v); W, H = 1008, 600; T = []; draw = lambda after: render(c, scene(cid, c, after), q, 1344, 800, 2 if "--fine" in sys.argv else 1)
     if q["game"]: T.append(("in the game today", Image.open(q["game"]).convert("RGB")))
-    T.append(("before (preview)", render(c, scene(cid, c, False), q, W, H)))
-    if not before: T.append(("after (preview)", render(c, scene(cid, c, True), q, W, H)))
+    T.append(("before (preview)", draw(False)))
+    if not before: T.append(("after (preview)", draw(True)))
     if photo: T.append(("real car", Image.open(photo).convert("RGB")))
     n = 2 if len(T) > 1 else 1; F = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 22); I = []
     for t, i in T:
@@ -227,9 +223,7 @@ def shot(cid, v, photo=None, before=False, out=None):
 
 
 def pick(cid, v, dots):
-    c = geo.load(cid); q = view_of(cid, c, v); sys.path[:0] = [ROOT+"tools/cabins"]; import peek
-    from numba import set_num_threads
-    set_num_threads(2); L = [l for l in scene(cid, c, False) if not (l[2].get("glass") and q["inside"])]; ix = np.concatenate([l[1] for l in L]); own = np.repeat(np.arange(len(L)), [len(l[1]) for l in L]); t = peek.Tree(c["P"][ix].astype(float)); e = np.array(q["eye"], float); z = peek.unit(np.array(q["at"])-e); x = peek.unit(np.cross(z, [0, 1, 0])); y = np.cross(x, z); tn = math.tan(math.radians(q["fov"])/2)
+    c = geo.load(cid); q = view_of(cid, c, v); peek = tracer(); L = [l for l in scene(cid, c, False) if not (l[2].get("glass") and q["inside"])]; ix = np.concatenate([l[1] for l in L]); own = np.repeat(np.arange(len(L)), [len(l[1]) for l in L]); t = peek.Tree(c["P"][ix].astype(float)); e = np.array(q["eye"], float); z = peek.unit(np.array(q["at"])-e); x = peek.unit(np.cross(z, [0, 1, 0])); y = np.cross(x, z); tn = math.tan(math.radians(q["fov"])/2)
     for d in dots:
         px, py = (float(a) for a in d.split(",")); r = peek.unit(((px+.5)/1344*2-1)*tn*1344/800*x+(1-(py+.5)/800*2)*tn*y+z)[None]; T, h, _ = peek._cast(e[None].copy(), r, 999., t.B, t.K, t.S, np.zeros(len(ix), bool), True)
         if h[0] < 0: print(d, "nothing"); continue

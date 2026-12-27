@@ -69,6 +69,7 @@ function GlassFilm.new(car: Model): SurfaceGui?
 	g.CanvasSize = Vector2.new(1024, 512)
 	g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	g.Enabled = false
+	g.MaxDistance = 6 -- (only for a camera inside the car: in photo mode it stood as a pale sheet behind the glass)
 	local im = Instance.new("ImageLabel")
 	im.BackgroundTransparency = 1
 	im.Size = UDim2.fromScale(1, 1)

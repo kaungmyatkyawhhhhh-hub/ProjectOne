@@ -1451,3 +1451,29 @@ Format per entry: **What felt bad** / **Cause** / **Galaxy fix** / **Rule for SH
   4. **Before a new way to earn:** how much an hour does the best old way pay, and does the new one beat it? If yes, a limit goes in with it.
   5. **Things on the road answer the car:** what a kid drives into falls, rings or splashes.
   6. **Tell the owner without being asked what is live and what is only saved.** What he plays is the live version, not the one in Studio.
+
+## 27 Dec 2026, EVERY GAME: check every picture before it goes to Roblox
+- What happened: a number plate texture held a tiny made-up QR code, copied from the look of real plates. It said nothing, but Roblox's checker reads any QR code as an off-site link and takes the picture down, which can stop all uploads for a while.
+- Rules:
+  1. **Look at every picture at full size before it goes up, and run the check** (`Games/CityLegends/tools/upload_check.py`). No QR, bar or dot codes, web addresses, handles, phone numbers, social names, real makers' logos, however small. Copying the real object stops there.
+  2. **When Roblox stops uploads: wait, no way round it.** Offline work goes on.
+  3. **Copy Studio's recovery file to another drive at once** and check that it is complete: unsaved work lives only there.
+
+## 27 Dec 2026, Myanmar City: "it must look identical ... they think its real life" (cars, outside and inside)
+- Owner: "u have to study them, i dont always have to send a picture", "Do for interiors too, not just exteriors", "no need to make the hands realistic", "all the things that are able to move in real life should move in game too".
+- Rules:
+  1. **Real photos first, same angle, ranked differences, repair the biggest, then judges who see real photos and ours mixed.** Four rounds failed so far; the car's shape is the strongest part, the surroundings give it away first.
+  2. **Film every car from the same six places** (front, side, rear, both wheels, driver's seat) and look at the sheets. Twelve tails in one picture, by day with the lamps off, after every lamp change.
+  3. **Whatever moves on the real car moves in the game:** dials, screens, mirrors, lamps, wings, wipers. Living screens are measured from the steering wheel: move the wheel, move them.
+  4. **Far from the map's middle small shapes wobble** (steps of 1/256 stud at x 34,000): small letters and curves belong in pictures, not in mesh outlines.
+  5. **A part with a colour picture but no roughness picture mirrors the sky.** A part with no picture at all shows import grey or white. List both after every import.
+  6. **Glass can be there and never drawn:** corner-colour alpha 0. Check every import.
+  7. **Paint mirrors only what the sky picture holds:** paint a street under its horizon.
+  8. **Close-up pieces need RenderFidelity Precise,** set after the part is in the place.
+  9. **Pictures on a car sit inside its Skin folder,** or the game switches them off. Never name our own part badge, logo or emblem: the game removes it.
+  10. **An inside photo needs sun from the side, a camera's exposure and glass with a little daylight on it.** The driver's eye sits 0.8 to 1.0 stud over the wheel's middle: sit in every car once.
+  11. **Japanese home cars are right-hand drive.**
+  12. **Never a stranger's number plate in the public vault.**
+  13. **A cutting tool finishes each mesh before it touches the car,** and long jobs in Edit start and return at once.
+  14. **Compare every script of a system with Studio:** the Subaru's dash stayed empty because one drawing file was never sent.
+- Note: the list of all car faults is in `City Legends/Cars against the real ones/`.

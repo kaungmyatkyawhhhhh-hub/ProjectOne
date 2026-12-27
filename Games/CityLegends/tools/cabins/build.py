@@ -21,23 +21,41 @@ def cover(c, car):
         p = car.P[k]; da, db = (t.query(p.reshape(-1, 3))[0].reshape(-1, 3).max(1) for t in (a, b)); m = (da < .006) & (db > da*.8); lo, hi = p.min(1), p.max(1); box_ = (lo > A(-.80, -.41, -1.02)).all(1) & (hi < A(.80, .58, 1.12)).all(1) & ((np.abs(p[..., 0]).max(1) < .70) | ((hi[:, 1] < .30) & (hi[:, 2] < -.74) & (np.abs(p[..., 0]).max(1) < .752))); print('  backs in', k, len(p), 'cut', (m | box_ & (db > .004)).sum()); m |= box_ & (db > .004); m |= (hi[:, 1] > .21) & (hi[:, 2] > -1.10) & (hi[:, 2] < -.74) & (hi[:, 1] < .32) & (np.abs(p[..., 0]).max(1) < .80) & (lo[:, 1] > .10); c.raw('Cover', p[~m], (5, 5, 5), tag='old', n=car.N[k][~m])
 
 def seal(c, car, col=(17, 17, 19), off=.0022):
-    """The car's painted window frames, pillar edges and flanges as the seats see them: each painted face that a head inside can see before the glass gets a black rubber skin 2 mm in front of it (one-sided, so from outside nothing changes)."""
+    """The car's painted window frames, pillar edges and flanges as the seats see them: each painted face that a head inside can see before the glass gets a black rubber skin 2 mm in front of it (one-sided).
+    So does a painted flange that stands inside the car and is seen from outside through the glass. What the outside shows without glass in between stays paint."""
     from peek import _cast
     ps = lambda k: not k.startswith('src/') and k.split('__')[-1].startswith('Body_Paint'); keys = [k for k in car.P if ps(k)]; G = car.tris(lambda k: 'Window' in k and not k.startswith('src/')); O = [np.concatenate([l['p'] for l in c.L])]+[car.P[k] for k in car.P if not k.startswith('src/') and ('Trim' in k or 'JambCover' in k) and k not in c.info.get('cover', []) and k not in c.info['old']]
     if not len(G) or not keys: return 0
-    lo, hi = G.reshape(-1, 3).min(0)-A(.02, .75, .12), G.reshape(-1, 3).max(0)+A(.02, .06, .12); T = np.concatenate(O+[car.P[k] for k in keys]+[G]); two = np.zeros(len(T), bool); two[-len(G):] = True; t = Tree(T); two = two[t.i]; far = np.array([.33, .33, .34]); W = np.array([[.34, .33, .33], [.8, .1, .1], [.1, .8, .1], [.1, .1, .8], [.45, .45, .1], [.1, .45, .45], [.45, .1, .45]]); e0 = A(*c.info['eye']); eyes = [A(s*(e0[0]+dx), e0[1]+dy, z) for s in (-1, 1) for dx, dy, z in ((0, 0, e0[2]), (-.10, .05, e0[2]-.16), (.10, .03, e0[2]-.05), (-.05, -.10, e0[2]-.10), (0, .04, e0[2]+.12), (-.02, -.04, min(e0[2]+.90, hi[2]-.55)), (-.05, .02, min(e0[2]+.98, hi[2]-.5)))]; n = 0
+    lo, hi = G.reshape(-1, 3).min(0)-A(.02, .75, .12), G.reshape(-1, 3).max(0)+A(.02, .06, .12); T = np.concatenate(O+[car.P[k] for k in keys]+[G]); two = np.zeros(len(T), bool); two[-len(G):] = True; t = Tree(T); two = two[t.i]; T0 = T[:-len(G)]; t0 = Tree(T0); none = np.zeros(len(T0), bool); far = np.array([.33, .33, .34]); W = np.array([[.34, .33, .33], [.8, .1, .1], [.1, .8, .1], [.1, .1, .8], [.45, .45, .1], [.1, .45, .45], [.45, .1, .45]]); e0 = A(*c.info['eye']); eyes = [A(s*(e0[0]+dx), e0[1]+dy, z) for s in (-1, 1) for dx, dy, z in ((0, 0, e0[2]), (-.10, .05, e0[2]-.16), (.10, .03, e0[2]-.05), (-.05, -.10, e0[2]-.10), (0, .04, e0[2]+.12), (-.02, -.04, min(e0[2]+.90, hi[2]-.55)), (-.05, .02, min(e0[2]+.98, hi[2]-.5)))]+[A(x, e0[1]+.02, e0[2]-.40) for x in (-.2, .2)]; n = 0
+    ring = [A(np.sin(z)*np.cos(h), np.sin(h), np.cos(z)*np.cos(h))*5+A(0, 0, .1) for h in np.radians((4, 22, 50, 78)) for z in np.radians(np.arange(0, 360, 20))]
+    def seen(q, nq, E_, need=1, through=False):                                              # which of the pieces q can be seen from at least `need` of the points E_: not through glass, or only what one sees through glass
+        r = np.zeros(len(q), int); m = q.mean(1); pts = np.einsum('kj,njc->nkc', W, q)
+        for e in E_:
+            i = np.where((r < need) & (((e-m)*nq).sum(1) > 1e-4))[0]
+            if len(i): d = pts[i].reshape(-1, 3)-e; L = np.linalg.norm(d, axis=1); O_, d = np.repeat(e[None], len(d), 0), d/L[:, None]; ok = _cast(O_, d, 9., t.B, t.K, t.S, two, True)[0] > L-.0012; ok = ~ok & (_cast(O_, d, 9., t0.B, t0.K, t0.S, none, True)[0] > L-.0012) if through else ok; r[i] += ok.reshape(-1, len(W)).any(1)
+        return r >= need
     for k in keys:
-        p = car.P[k]; m = p.mean(1); fn = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ln = np.linalg.norm(fn, axis=1); fn = fn/np.maximum(ln, 1e-12)[:, None]; j = np.where((p.max(1) > lo).all(1) & (p.min(1) < hi).all(1) & (ln > 1e-9))[0]; see = np.zeros(len(j), bool)
-        for e in eyes:
-            q = np.where(~see & (((e-m[j])*fn[j]).sum(1) > 1e-4))[0]
-            if not len(q): continue
-            pt = np.einsum('kj,njc->nkc', W, p[j[q]]).reshape(-1, 3); d = pt-e; L = np.linalg.norm(d, axis=1); h = _cast(np.repeat(e[None], len(d), 0), d/L[:, None], 9., t.B, t.K, t.S, two, True)[0]; see[q] |= (h > L-.0012).reshape(-1, len(W)).any(1)
-        j = j[see]
-        if not len(j): continue
-        q = p[j]; key_ = np.round(q.reshape(-1, 3)/2e-4).astype(np.int64); _, ix = np.unique(key_, axis=0, return_inverse=True); ix = ix.ravel(); vn = np.zeros((ix.max()+1, 3)); np.add.at(vn, ix, np.repeat(fn[j]*ln[j][:, None], 3, 0)); vn = unit(vn)[ix].reshape(-1, 3, 3); g = q+vn*off/np.clip((vn*fn[j][:, None]).sum(-1, keepdims=True), .45, 1)
+        p = car.P[k]; fn = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ln = np.linalg.norm(fn, axis=1); fn = fn/np.maximum(ln, 1e-12)[:, None]; j = np.where((p.max(1) > lo).all(1) & (p.min(1) < hi).all(1) & (ln > 1e-9))[0]
+        own, B = j, np.repeat(np.eye(3)[None], len(j), 0)
+        for _ in range(14):                                                                  # big faces in pieces of at most 7 cm: only what shows gets the skin
+            q = np.einsum('nkj,njc->nkc', B, p[own]); l = np.linalg.norm(q-np.roll(q, -1, 1), axis=2); i = np.where(l.max(1) > .07)[0]
+            if not len(i): break
+            c0 = l[i].argmax(1); a_, b_, d_ = (B[i, (c0+x) % 3] for x in (0, 1, 2)); h = (a_+b_)/2; B = np.concatenate([np.delete(B, i, 0), np.stack([a_, h, d_], 1), np.stack([h, b_, d_], 1)]); own = np.concatenate([np.delete(own, i), own[i], own[i]])
+        if not len(own): continue
+        q = np.einsum('nkj,njc->nkc', B, p[own]); see = seen(q, fn[own], eyes) | seen(q, fn[own], ring, 3, True); see[see] = ~seen(q[see], fn[own][see], ring, 4); own_, B_ = own[see], B[see]
+        if not len(own_): continue
+        full = np.bincount(own_, minlength=len(p)) == np.maximum(np.bincount(own, minlength=len(p)), 1); f = full[own_]; one = np.unique(own_[f]); own_ = np.concatenate([own_[~f], one]); B_ = np.concatenate([B_[~f], np.repeat(np.eye(3)[None], len(one), 0)])
+        j = np.unique(own_); q = p[j]; _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); vn = np.zeros((ix.max()+1, 3)); np.add.at(vn, ix, np.repeat(fn[j]*ln[j][:, None], 3, 0)); vn = unit(vn)[ix].reshape(-1, 3, 3); full_ = np.zeros_like(p); full_[j] = q+vn*off/np.clip((vn*fn[j][:, None]).sum(-1, keepdims=True), .45, 1); g = np.einsum('nkj,njc->nkc', B_, full_[own_])
         D = k.split('__')[0]+'.' if '__' in k else ''; D = {'DR.': 'Door_R.', 'DL.': 'Door_L.', 'DR2.': 'Door_R2.', 'DL2.': 'Door_L2.'}.get(D, D); hard = not D or any(l['part'] == D+'Hard' for l in c.L); c.raw(D+('Hard' if hard else 'Detail'), g, col if hard else (255, 255, 255), 40, 'seal'); n += len(g)
         if not hard: c.L[-1]['uv'][:] = c.sheet.sw('rubber')
-    return n
+    near = [A(s*np.sin(z)*np.cos(h), np.sin(h), -np.cos(z)*np.cos(h))*2.6+A(0, 0, -.2) for s in (-1, 1) for h in np.radians((6, 16, 28)) for z in np.radians((35, 55, 75, 95, 115, 135))]; dark = 0
+    for l in c.L:                                                                            # trim that peeps out through a door gap is black there, not beige
+        if l['tag'] == 'seal' or l['part'].split('.')[-1] not in ('Hard', 'Suede', 'Carpet'): continue
+        q = l['p']; f = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); a = np.linalg.norm(f, axis=1); f = f/np.maximum(a, 1e-12)[:, None]; i = np.where((a > 1e-9) & (np.abs(q[..., 0]).max(1) > .5))[0]
+        if len(i): i = i[seen(q[i], f[i], ring+near)]
+        if len(i): i = i[~seen(q[i], f[i], eyes)]
+        if len(i): l['c'] = np.array(l['c'], float); l['c'][i, :, :3] = np.array(col, float)*(1 if l['c'].max() > 1.01 else 1/255); dark += len(i)
+    print('  trim made black where it shows through a door gap: %d triangles' % dark); return n
 def wheel_before(car):
     """The middle of the car's old steering wheel (every piece of it), metres from the root: the living screens were measured from there."""
     q = [(c, z) for n, c, z in car.studio if n.startswith('SteeringWheel')]; return None if not q else (np.min([c-z/2 for c, z in q], 0)+np.max([c+z/2 for c, z in q], 0))/2

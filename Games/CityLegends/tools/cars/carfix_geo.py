@@ -1,5 +1,5 @@
 """Reads .fbx and .glb without Blender (for carfix.py): meshes as triangles in the file's own world space, with normals, uv, material name, colour and picture."""
-import json, math, os, re, struct, sys, zlib
+import json, math, os, re, struct, subprocess, sys, zlib
 import numpy as np
 
 
@@ -135,7 +135,7 @@ def glb(path, picdir):
             nn = None
             if "NORMAL" in A: nn = acc(A["NORMAL"]).astype(float)@np.linalg.inv(M[:3, :3]); nn = (nn/np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-12))[T]
             uv = acc(A["TEXCOORD_0"]).astype(float)*[1, -1]+[0, 1] if "TEXCOORD_0" in A else np.zeros((len(V), 2))
-            out.append(dict(name=ch[0], chain=ch, p=W[T], n=nn, uv=uv[T], mat=np.zeros(len(T), int), mats=[MT[q["material"]] if "material" in q else ("", [.8]*3, None)]))
+            out.append(dict(name=ch[0], chain=ch, p=W[T], n=nn, uv=uv[T], mat=np.zeros(len(T), int), mats=[MT[q["material"]] if "material" in q else ("", [.8]*3, None)], vc="COLOR_0" in A))
         for c in n.get("children", ()): walk(c, M, ch)
     for r in J["scenes"][J.get("scene", 0)]["nodes"]: walk(r, np.eye(4), [])
     return out
@@ -155,6 +155,14 @@ def parts(cid):
         f = l.split("|")
         if len(f) >= 11: out.append(dict(name=f[0], folder=f[1], at=[float(x) for x in f[2].split(",")], size=[float(x) for x in f[3].split(",")], colour=[int(x) for x in f[4].split(",")], transparency=float(f[5]), material=f[6], variant=f[7], pictures=f[8], texture=f[9], mesh=f[10]))
     return L[0].strip(), out
+
+
+def islands(p, k=1500):
+    """loose pieces, points on one 1/k grid point are one (Studio's tool: 1/1500 stud): number per face"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    _, v = np.unique(np.round(p.reshape(-1, 3)*k).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(-1, 3); n = v.max()+1
+    return np.unique(connected_components(coo_matrix((np.ones(len(v)*2), (np.r_[v[:, 0], v[:, 1]], np.r_[v[:, 1], v[:, 2]])), shape=(n, n)), directed=False)[1][v[:, 0]], return_inverse=True)[1]
 
 
 def _fit(lo, hi, names, P, named):
@@ -221,25 +229,45 @@ def build(cid, say=print):
     if not S.get("glb"): have.update({j: m for j, m in rest.items() if j not in have})
     for n, (c2, n2) in S.get("borrow", {}).items():  # a part that came from another car
         o = load(c2, say); q = next(q for q in o["parts"] if q["name"] == n2); j = next(j for j, p in enumerate(P) if p["name"] == n); r = slice(q["first"], q["first"]+q["n"])
-        have[j] = dict(p=o["P"][r].astype(float)-q["at"]+P[j]["at"], n=o["N"][r], uv=o["U"][r], mat=(q["mat"], q["flat"], q["pic"] and ROOT+q["pic"]), src="from "+c2, right=True)
+        have[j] = dict(p=o["P"][r].astype(float)-q["at"]+P[j]["at"], n=o["N"][r], uv=o["U"][r], mat=(q["mat"], [x/255 for x in S["flat"][n]], None) if n in S.get("flat", {}) else (q["mat"], q["flat"], q["pic"] and ROOT+q["pic"]), src="from "+c2, right=True)
     say(cid, "parts", len(P), "from fbx", len(have))
     G = None
     if S.get("glb"):
-        G = glb(ROOT+S["glb"], ROOT+"build/repair/pics/"+cid); by = {}
-        for m in G: by.setdefault(m["mats"][0][0] or m["name"], []).append(m)
-        by = {k: dict(p=np.concatenate([m["p"] for m in v]), n=np.concatenate([m["n"] if m["n"] is not None else np.zeros_like(m["p"]) for m in v]), uv=np.concatenate([m["uv"] for m in v]), mat=v[0]["mats"][0]) for k, v in by.items()}
+        src, spec, F = ROOT+S["glb"], ROOT+"tools/logo_paint/%s.json" % cid, ROOT+"tools/logo_paint/%s.finish.json" % cid; F = json.load(open(F, encoding="utf-8")) if os.path.exists(F) else {}
+        if os.path.exists(spec):  # makers' marks painted out and dropped, as before the import
+            d = ROOT+"build/repair/glb/%s.glb" % cid; os.makedirs(os.path.dirname(d), exist_ok=True); r = subprocess.run([sys.executable, ROOT+"tools/paint_glb.py", src, d, spec], cwd=ROOT, capture_output=True, text=True)
+            if r.returncode: say("  paint_glb failed, the bare source is used:", r.stderr[-300:])
+            else: src = d
+        G = [m for m in glb(src, ROOT+"build/repair/pics/"+cid) if not any(w.lower() in m["mats"][0][0].lower() for w in ["badge", *F.get("drop", [])])]
+        for q in F.get("cut_uv", []):
+            for m in G:
+                t = m["mats"][0][2]
+                if t and os.path.basename(t) == q["image"].replace("Image_", "")+".img":
+                    from PIL import Image
+                    W, H = Image.open(t).size; u = m["uv"].mean(1) % 1; x0, y0, x1, y1 = q["rect"]; k = ~((u[:, 0]*W >= x0) & (u[:, 0]*W <= x1) & ((1-u[:, 1])*H >= y0) & ((1-u[:, 1])*H <= y1)); m.update(p=m["p"][k], uv=m["uv"][k], n=m["n"][k] if m["n"] is not None else None)
+        for isl, q in [(True, q) for q in F.get("cut_islands", [])]+[(False, q) for q in F.get("cut_box", [])]:  # the same for loose pieces and boxes (finish_car.py: Blender's axes, metres)
+            b = np.array(q["box"])
+            for m in G:
+                n = m["mats"][0]
+                if not len(m["p"]) or not ("mat" in q and (q["mat"].lower() in n[0].lower() or isl and _base(q["mat"]).lower() == _base(n[0]).lower()) or "image" in q and n[2] and os.path.basename(n[2]) == q["image"].replace("Image_", "")+".img"): continue
+                p = m["p"][..., [0, 2, 1]]*[1, -1, 1]
+                if isl:
+                    i = islands(p, 1e5); z = i.max()+1; lo, hi = np.full((z, 3), 9e9), np.full((z, 3), -9e9); np.minimum.at(lo, i, p.min(1)); np.maximum.at(hi, i, p.max(1)); k = ((lo >= b[:3]).all(1) & (hi <= b[3:]).all(1) & ((hi-lo).max(1) < q.get("limit", 9)))[i]
+                else: d = p.mean(1); k = ((d >= b[:3]) & (d <= b[3:])).all(1)
+                if k.any(): m.update(p=m["p"][~k], uv=m["uv"][~k], n=m["n"][~k] if m["n"] is not None else None)
+        G = [m for m in G if len(m["p"])]; by = {}
+        for m in G: by.setdefault((m["mats"][0][0] or m["name"])+("|v" if m["vc"] else ""), []).append(m)  # (Blender makes two materials of one that is worn with and without point colours)
+        by = {k: dict(p=np.concatenate([m["p"] for m in v]), n=np.concatenate([m["n"] if m["n"] is not None else np.zeros_like(m["p"]) for m in v]), uv=np.concatenate([m["uv"] for m in v]), node=np.repeat(np.arange(len(v)), [len(m["p"]) for m in v]), mat=v[0]["mats"][0]) for k, v in by.items()}
         L = list(by.values())+G; v = _fit(np.array([m["p"].min((0, 1)) for m in L]), np.array([m["p"].max((0, 1)) for m in L]), [""]*len(L), P, False)
         say("  glb fit: parts that agree", v and v[0][0], "scale", v and round(v[2], 3))
-        spec = ROOT+"tools/logo_paint/%s.json" % cid; new = {}
-        if os.path.exists(spec):
-            for i, ops in json.load(open(spec, encoding="utf-8")).get("images", {}).items():
-                for q in ops:
-                    if "replace" in q: new["%s/%s.img" % (cid, i)] = ROOT+q["replace"]
         for m in by.values():
-            _put(m, *v[1:]); a, c, t = m["mat"]; m["mat"] = (a, c, new.get("/".join(t.replace("\\", "/").split("/")[-2:]), t) if t else None); m["lo"], m["hi"] = m["p"].min(1), m["p"].max(1)
+            _put(m, *v[1:]); m["lo"], m["hi"] = m["p"].min(1), m["p"].max(1)
         role = _roles(cid); groups = {}
         for j, p in enumerate(P): groups.setdefault((p["name"].split("__")[0] if "__" in p["name"] else "", re.sub(r"_p\d+$", "", _base(p["name"])), p["folder"]) if "_p" in p["name"] else j, []).append(j)
         used = {}
+        for j, p in enumerate(P):  # a numbered piece that is one whole material of the source
+            for k, m in by.items() if j not in have and re.search(r"_p\d+$", p["name"]) else ():
+                if max(np.abs(m["lo"].min(0)-box(p)[0]).max(), np.abs(m["hi"].max(0)-box(p)[1]).max()) < .012: have[j] = dict(p=m["p"], n=m["n"], uv=m["uv"], mat=m["mat"], src="glb", right=True); used[k] = 1; groups = {g: [i for i in v if i != j] for g, v in groups.items()}
         for g in groups.values():
             miss = [j for j in g if j not in have]
             if not miss: continue
@@ -259,17 +287,24 @@ def build(cid, say=print):
                 if len(H) == len(g) and len(set(e2.argmin(1))) == len(g) and e2.min(1).max() < .06:
                     for w in range(len(g)): who[H[e2[w].argmin()]] = w
                     fine[:] = True
+                for w, j in enumerate(g):  # a piece that was a thing of its own in the source
+                    for d in np.unique(m["node"][ix[score[w] >= 0]]) if j not in have else ():
+                        z = m["node"][ix] == d
+                        if max(np.abs(m["lo"][ix[z]].min(0)-box(P[j])[0]).max(), np.abs(m["hi"][ix[z]].max(0)-box(P[j])[1]).max()) < .02: who[z] = w; fine[z] = True
             for w, j in enumerate(g):
                 t = ix[(who == w) & fine]
                 if j in miss and len(t): have[j] = dict(p=m["p"][t], n=m["n"][t], uv=m["uv"][t], mat=m["mat"], src="glb", right=True)
         # pictures of parts whose own file carries none: the glb's material at the same place
-        need = [j for j, m in have.items() if m["src"] != "glb" and not m["mat"][2] and _base(P[j]["name"]) not in pics]
+        need = [j for j, m in have.items() if m["src"] != "glb" and not m["src"].startswith("from") and not m["mat"][2] and _base(P[j]["name"]) not in pics]
         if need:
             from scipy.spatial import cKDTree
             K = list(by); rng = np.random.default_rng(1); C = np.concatenate([by[k]["p"].mean(1) for k in K]); W = np.concatenate([np.full(len(by[k]["p"]), i) for i, k in enumerate(K)]); T = cKDTree(C)
             for j in need:
                 c = have[j]["p"].mean(1); c = c[rng.choice(len(c), min(300, len(c)), False)]; d, i = T.query(c, distance_upper_bound=.02); i = i[d < .02]
                 if len(i) > 5: have[j]["mat"] = by[K[np.bincount(W[i]).argmax()]]["mat"]
+    for n, b in S.get("gone", []):  # a maker's mark the import took out by hand
+        for j, m in have.items():
+            if P[j]["name"].startswith(n): k = ~((m["p"] > b[:3]) & (m["p"] < b[3:])).all((1, 2)); m.update(p=m["p"][k], n=m["n"][k] if m["n"] is not None else None, uv=m["uv"][k])
     for j, m in have.items():
         if not m["mat"][2] and _base(P[j]["name"]) in pics: m["mat"] = pics[_base(P[j]["name"])]
     out = dict(model=model, parts=[]); A = dict(P=[], N=[], U=[]); at = 0

@@ -29,3 +29,28 @@ About 12 m away, 1 m high, long lens (field of view 24 to 30), background out of
 
 ## How to look for the glass fault on a new import
 `GB.scan()` in Edit, then `GB.say()`: every new car model must say "without glass 0".
+
+## Real or game: the test, four rounds (all failed)
+Judges who did not build it get real photos and our pictures mixed and say real or game. The project's rules load into every judge and mention a car game, so they are not fully blind.
+
+| Round | Result | What gave it away |
+|---|---|---|
+| 1 | all of ours spotted (90 to 99% sure) | no glass, flat light, plain wheels |
+| 2 | 6 of 6 | brown-pink evening, grey shadows, plastic inside |
+| 3 | 6 of 6 | soft paint without a horizon, repeated background, plain hands and dash |
+| 4 | 6 of 6 (88 to 99% sure); all real photos called real | road made of one even, too big pebble pattern, windows like solid black, plain black tyres, whitish palm leaves, no daylight falling into the cabin. "The car's shape alone nearly passes" |
+
+## Changed after the rounds
+- **Skies:** own pictures for noon, evening and night with a street under the horizon, because our paint mirrors only the sky picture. Tool `tools/sky/sky_real.py`. The evening's brown came from the air settings (haze, glare, decay colour), not from the sun.
+- **Road:** stones 5 studs a tile instead of 16, worn lanes, patches and cracks (`RoadWear.lua`). Light films on the road lie lower and move with the camera's angle, so tyres keep dark feet at night.
+- **Shadow under the car:** two flat unlit beams (`CarFinish.footShadow`).
+- **Photo mode (key O):** real lens blur 0.24, empty car, time steps, best picture on every device.
+- **Inside:** eye like a real head camera (12 degrees down, view 60), seven cabin materials, roughness pictures so nothing mirrors the sky, windscreen glass with a thin daylight veil (0.86), smooth steering hub, mirrors that show our own street, dash no brighter than 0.7. Block hands stay: the owner's choice.
+- **Wheels:** drawn from photos, with real tyre letters, tread, discs and calipers (`tools/wheels/README_v3.md`).
+- **Start point:** eight blob bushes replaced, palm leaves without the normal picture that made them flash white, road signs with grey backs.
+
+## Best photo spots and angles
+Start corner by the Sedona, car's nose along the road. Outside: noon front 28 degrees, 17 m, view 34; noon side -62; evening front -35. Inside: 16:00, car turned 65 degrees from the sun, exposure +0.9. Never against a plain dark wall.
+
+## Still open
+A last round after the new wheel, plate and road wear. Seen: ragged dark line at the door's foot, flat facets close up on the nose, windscreen film visible from outside behind the glass.

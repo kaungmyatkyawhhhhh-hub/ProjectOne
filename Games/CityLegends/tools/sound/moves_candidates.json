@@ -1,0 +1,416 @@
+{
+ "_": "27 Dec 2026: sounds for the moving parts of the cars. NOTHING here is measured or heard: names and lengths only, all by ProSoundEffects, read from the Creator Store before Roblox work was stopped for the day (the owner's account is blocked, Studio closed). The calls are in the game and stay silent until an event is in bank_events.json AND switched on. Do not put an event in the bank before its recordings are in measured.json: an event without a take makes Audio use its name as an id. loud = a first guess: measure a car at idle too, nothing may be louder. When the account is back: search what 'search' says, measure (README), choose, write measured.json, names.json, bank_events.json ('on': true, nothing existed before; the owner has not heard them), make_bank.py write, test_soundplay.py.",
+ "events": {
+  "CarUnlock": {
+   "clips": 2,
+   "seconds": "0.3 to 0.6: two chirps; clunk 0.15",
+   "search": [
+    "Car Alarm Chirp 1 (SFX)",
+    "Car Alarm Chirp 2 (SFX)",
+    "1988 Lincoln Town Car 1 (SFX)",
+    "1986 Cadillac De Ville Sedan Car 1 (SFX)",
+    "Vehicle Door Lock 1 (SFX)",
+    "Car Door Lock 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -9,
+   "tune": true,
+   "ear": 60,
+   "near": 10,
+   "call": "LampLife.show, volume 0.4 own car, 0.25 others, at the car",
+   "want": "two short chirps, and the door-lock clunk as a second layer",
+   "chirp": [
+    {
+     "id": 9113718962,
+     "name": "Car Alarm Chirp 1",
+     "sec": 1.2
+    },
+    {
+     "id": 9113719083,
+     "name": "Car Alarm Chirp 2",
+     "sec": 1.4
+    },
+    {
+     "id": 9113719264,
+     "name": "Car Alarm Chirp 3",
+     "sec": 1.2
+    },
+    {
+     "id": 9113719092,
+     "name": "Car Alarm Chirp 4",
+     "sec": 2.0
+    },
+    {
+     "id": 9113719080,
+     "name": "Car Alarm Chirp 1 (second set)",
+     "sec": 1.1
+    },
+    {
+     "id": 9113718970,
+     "name": "Car Alarm Chirp 2 (second set)",
+     "sec": 1.8
+    },
+    {
+     "id": 9113718959,
+     "name": "Car Alarm Chirp 3 (second set)",
+     "sec": 1.1
+    }
+   ]
+  },
+  "CarLock": {
+   "clips": 2,
+   "seconds": "0.15 to 0.3: one chirp; clunk 0.15",
+   "search": [
+    "Car Alarm Chirp 3 (SFX)",
+    "Car Alarm Chirp 4 (SFX)",
+    "Vehicle Door Lock 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -9,
+   "tune": true,
+   "ear": 60,
+   "near": 10,
+   "call": "LampLife.show, volume 0.4 own car, 0.25 others, at the car",
+   "want": "one chirp and the clunk",
+   "chirp": "the same seven: measuring shows which hold one chirp and which two"
+  },
+  "WiperSweep": {
+   "clips": 5,
+   "seconds": "0.8 to 1.3, one stroke",
+   "search": [
+    "1998 Ford Expedition SUV Interior 4 (SFX)",
+    "1998 Ford Expedition SUV Interior 1 (SFX)",
+    "Windshield Wipers 1 (SFX)",
+    "Volkswagen Rabbit 1 (SFX)"
+   ],
+   "level": "Bed",
+   "loud": -20,
+   "max": 2,
+   "call": "CarMoves.wipers, volume 0.22, only from the driver's seat, once a stroke (there and back: 0.85 s in a downpour, 1.3 rain, 1.6 drizzle)",
+   "want": "4 to 5 cuts, one stroke each",
+   "ids": [
+    {
+     "id": 9113012473,
+     "name": "1998 Ford Expedition SUV Interior 4: wipers constant, whirring slides, light grit, muted clunks",
+     "sec": 25.1
+    },
+    {
+     "id": 9112906343,
+     "name": "Windshield Wipers 1: Honda Civic inside, with rain on the roof (the game has its own rain)",
+     "sec": 27.0
+    },
+    {
+     "id": 9112906346,
+     "name": "Windshield Wipers 2: the same",
+     "sec": 28.0
+    }
+   ]
+  },
+  "WingUp": {
+   "clips": 2,
+   "seconds": "1.0 to 1.1",
+   "search": [
+    "1988 Lincoln Town Car 5 (SFX)",
+    "1988 Lincoln Town Car 1 (SFX)",
+    "Electric Windows 1 (SFX)",
+    "Robot Servo 5 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -10,
+   "call": "CarMoves.wings, volume 0.35, own car only; up takes 1.1 s, the air brake 0.4 s (played at speed 1.4)",
+   "want": "a small electric motor, about 1 s",
+   "ids": [
+    {
+     "id": 9112995224,
+     "name": "1988 Lincoln Town Car 5: electric windows up and down, from outside (a real car motor)",
+     "sec": 4.6
+    },
+    {
+     "id": 9118382351,
+     "name": "Robot Servo 5: whine, clunk, medium sized, subtle",
+     "sec": 1.7
+    },
+    {
+     "id": 9118382151,
+     "name": "Robot Servo 1: whine, clunk, medium sized, subtle",
+     "sec": 1.5
+    }
+   ]
+  },
+  "WingDown": {
+   "clips": 2,
+   "seconds": "1.4 to 1.6",
+   "search": [
+    "1988 Lincoln Town Car 5 (SFX)",
+    "1988 Lincoln Town Car 6 (SFX)",
+    "Electric Windows 2 (SFX)",
+    "Robot Servo 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -10,
+   "call": "CarMoves.wings, volume 0.35, own car only; takes 1.6 s",
+   "ids": "as WingUp, the window going down"
+  },
+  "LampPop": {
+   "clips": 3,
+   "seconds": "0.7 to 0.9, clack at the end",
+   "search": [
+    "Robot Servo 1 (SFX)",
+    "Robot Servo 2 (SFX)",
+    "Robot Servo 6 (SFX)",
+    "Headlight Motor 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -9,
+   "ear": 60,
+   "near": 8,
+   "call": "CarMoves.pops, own car 0.4, others 0.25 from the car; 0.9 s; down at speed 0.94",
+   "want": "motor and clack",
+   "ids": [
+    {
+     "id": 9118329008,
+     "name": "Robot Servo 1: lower pitch raspy whine, clunk, switches",
+     "sec": 2.2
+    },
+    {
+     "id": 9118329020,
+     "name": "Robot Servo 2: the same",
+     "sec": 2.4
+    },
+    {
+     "id": 9118329245,
+     "name": "Robot Servo 6: the same",
+     "sec": 2.1
+    },
+    {
+     "id": 9118365107,
+     "name": "Robot Servo 2: clunk, click, raspy whine, grind",
+     "sec": 2.9
+    }
+   ],
+   "note": "no recording of a real pop-up headlamp found with one search"
+  },
+  "PaddleClick": {
+   "clips": 4,
+   "seconds": "0.05 to 0.12",
+   "search": [
+    "1988 Mercedes- Benz 560 Sl Car Panel Switches 5 (SFX)",
+    "1988 Mercedes- Benz 560 Sl Car Panel Switches 1 (SFX)",
+    "Toggle Switch Metal Industrial Equipment 26 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -12,
+   "gap": 0.08,
+   "call": "CarMoves.controls, volume 0.3, own car, only when shifting by hand",
+   "ids": [
+    {
+     "id": 9125347764,
+     "name": "1988 Mercedes-Benz 560 Sl Car Panel Switches 5 (a real car switch)",
+     "sec": 0.6
+    },
+    {
+     "id": 9120103801,
+     "name": "Toggle Switch Metal Industrial Equipment 32",
+     "sec": 0.7
+    },
+    {
+     "id": 9120103316,
+     "name": "Toggle Switch Metal Industrial Equipment 26",
+     "sec": 0.7
+    },
+    {
+     "id": 9120103827,
+     "name": "Toggle Switch Metal Industrial Equipment 30",
+     "sec": 0.7
+    }
+   ]
+  },
+  "LeverShift": {
+   "clips": 5,
+   "seconds": "0.15 to 0.3",
+   "search": [
+    "1963 Porsche 1 (SFX)",
+    "1963 Porsche 3 (SFX)",
+    "1965 Jaguar E- Type Car Gear Shift 1 (SFX)",
+    "2007 Dodge Charger Gear Shift 1 (SFX)",
+    "Volkswagen Rabbit 2 (SFX)",
+    "Gear Shift 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -12,
+   "gap": 0.15,
+   "call": "CarMoves.controls, volume 0.3, own car, only when the lever really moves",
+   "want": "3 to 5 clips",
+   "ids": [],
+   "note": "two searches (gear shift lever car, stick shift) found none"
+  },
+  "HandbrakeUp": {
+   "clips": 3,
+   "seconds": "0.4 to 0.8, ratchet",
+   "search": [
+    "1965 Jaguar E- Type Car Parking Brake Pull 5 (SFX)",
+    "1965 Jaguar E- Type Car Parking Brake Pull 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -10,
+   "call": "CarMoves.controls, volume 0.4, own car",
+   "want": "ratchet",
+   "ids": [
+    {
+     "id": 9112957218,
+     "name": "1965 Jaguar E- Type Car Parking Brake Pull 5: metal ratchet",
+     "sec": 2.4
+    },
+    {
+     "id": 9112957093,
+     "name": "1965 Jaguar E- Type Car Parking Brake Pull 2",
+     "sec": 3.2
+    },
+    {
+     "id": 9112957083,
+     "name": "1965 Jaguar E- Type Car Parking Brake Pull 3",
+     "sec": 2.8
+    },
+    {
+     "id": 9112957103,
+     "name": "1965 Jaguar E- Type Car Parking Brake Pull 4",
+     "sec": 2.8
+    },
+    {
+     "id": 9112957223,
+     "name": "1965 Jaguar E- Type Car Parking Brake Pull 6",
+     "sec": 3.3
+    },
+    {
+     "id": 9112957280,
+     "name": "1965 Jaguar E- Type Car Parking Brake Pull 7",
+     "sec": 3.4
+    }
+   ]
+  },
+  "HandbrakeDown": {
+   "clips": 2,
+   "seconds": "0.2 to 0.4, the release",
+   "search": [
+    "2007 Dodge Charger Parking Brake 10 (SFX)",
+    "1965 Jaguar E- Type Car Parking Brake Pull 1 (SFX)",
+    "Parking Brake Release 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -10,
+   "call": "CarMoves.controls, volume 0.4, own car",
+   "want": "the release: look for it at the end of the Jaguar files, or one of these",
+   "ids": [
+    {
+     "id": 9113020708,
+     "name": "2007 Dodge Charger Parking Brake 10",
+     "sec": 1.2
+    },
+    {
+     "id": 9113020519,
+     "name": "2007 Dodge Charger Parking Brake 6",
+     "sec": 1.7
+    },
+    {
+     "id": 9113020259,
+     "name": "2007 Dodge Charger Parking Brake 2",
+     "sec": 1.8
+    },
+    {
+     "id": 9113020634,
+     "name": "2007 Dodge Charger Parking Brake 9",
+     "sec": 1.8
+    }
+   ]
+  },
+  "LowFuel": {
+   "clips": 1,
+   "seconds": "0.8 to 1.2, one ding with its ring",
+   "search": [
+    "Volvo 740GLE 1 (SFX)",
+    "Volvo 740GLE 2 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -8,
+   "tune": true,
+   "call": "DialNeedles.chimes, volume 0.35, once under 12% fuel",
+   "want": "one soft ding",
+   "ids": [
+    {
+     "id": 9120453897,
+     "name": "Volvo 740GLE 1: 'keys in lock' reminder bell (a real dashboard chime)",
+     "sec": 6.8
+    }
+   ],
+   "note": "already measured on this PC, if the Volvo is no good: Door Chime Single Dings 3, 5, 6 (9114133893, 9114133866, 9114134078)"
+  },
+  "HandbrakeChime": {
+   "clips": 1,
+   "seconds": "1.0 to 1.6, two dings",
+   "search": [
+    "Volvo 740GLE 1 (SFX)",
+    "Volvo 740GLE 2 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -8,
+   "tune": true,
+   "call": "DialNeedles.chimes, volume 0.4, once after 0.6 s of driving with it on",
+   "ids": "another ding, or two dings, of the Volvo"
+  },
+  "ScreenWake": {
+   "clips": 1,
+   "seconds": "0.3 to 0.6, very soft",
+   "search": [
+    "Computer Start Up 1 (SFX)",
+    "Monitor Turn On 1 (SFX)",
+    "Power Up 1 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -16,
+   "tune": true,
+   "call": "CarScreens.step, volume 0.25, when the middle screen starts up (cars with a real screen only)",
+   "ids": [],
+   "note": "not searched yet"
+  },
+  "ParkBeep": {
+   "clips": 1,
+   "seconds": "0.2, a clean tone, the same id twice in the layer",
+   "search": [
+    "Scanner Beeps 12 (SFX)",
+    "Scanner Beeps 9 (SFX)",
+    "Scanner Beeps 10 (SFX)",
+    "Scanner Beeps 16 (SFX)"
+   ],
+   "level": "Feedback",
+   "loud": -12,
+   "tune": true,
+   "near": 12,
+   "max": 3,
+   "call": "CarScreens.readBehind, volume 0.35, in reverse, from the driver's seat, cars with a real screen: every 0.86 s at 1.8 m, about every 0.12 s right at the wall",
+   "want": "a clean tone of about 0.2 s. Put the same id TWICE in the layer: the two overlap, so at the wall it is one steady tone",
+   "ids": [
+    {
+     "id": 9118777639,
+     "name": "Scanner Beeps 12: short clean tone, digital",
+     "sec": 0.7
+    },
+    {
+     "id": 9118777437,
+     "name": "Scanner Beeps 10",
+     "sec": 0.8
+    },
+    {
+     "id": 9118777454,
+     "name": "Scanner Beeps 9",
+     "sec": 0.9
+    },
+    {
+     "id": 9118777856,
+     "name": "Scanner Beeps 16",
+     "sec": 0.9
+    }
+   ]
+  }
+ },
+ "_search": "search = the words to type, written as the library writes its names; the first ones are names it really has, the ones that end in 1 for a car or thing with no candidate id are guesses. ids and chirp = found already, no search needed: measure these first. Audio, creator_store, verifiedCreatorsOnly, and only creatorName ProSoundEffects. Heard often (pitch 0.92 to 1.08, so no tune): WiperSweep, PaddleClick, LeverShift, Handbrake*, Wing*, LampPop. The tones (tune: true) keep their pitch."
+}

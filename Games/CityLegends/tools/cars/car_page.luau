@@ -38,38 +38,31 @@ return function(G)
 		local box = Instance.new("Model")
 		box.Name = "WheelPage"
 		G.wheelBox = box
-		local names = {}
-		for i, id in ids do
-			local far = CFrame.new(O + Vector3.new(0, 60, 0))
-			lab.put(id, far)
-			task.wait(0.3)
-			for _, m in workspace.CurrentCamera:GetDescendants() do
-				local src = m:IsA("BasePart") and tostring(m:GetAttribute("SrcName"))
-				local w = src and (src:match("^(FL)_") or src:match("^(RL)_"))
-				if w and not m:IsDescendantOf(box) and (m.Position - far.Position).Magnitude < 14 then
-					local tyre = nil
-					for _, o in m.Parent:GetChildren() do
-						if tostring(o:GetAttribute("SrcName")):find("^" .. w .. "_Tyre") then
-							tyre = o
+		local n = 0
+		for _, id in ids do
+			local car = lab.put(id, CFrame.new(O + Vector3.new(0, 60, 0)))
+			task.wait(0.5)
+			for _, w in { "WheelFL", "WheelRL" } do
+				local hub = car:FindFirstChild(w, true) -- (the skin names its wheel pieces SkinWheel1..8: go by the hub they sit on)
+				if hub then
+					local at = O + Vector3.new(0, 6.2 - (n // 6) * 3.1, (n % 6 - 2.5) * 3.1)
+					for _, m in car:GetDescendants() do
+						if m:IsA("BasePart") and m.Name:find("^SkinWheel") and (m.Position - hub.Position).Magnitude < 1.6 then
+							local c = m:Clone()
+							c.Anchored = true
+							c.CFrame = m.CFrame - hub.Position + at
+							c.Parent = box
 						end
 					end
-					if tyre then
-						local n = (i - 1) * 2 + (if w == "FL" then 0 else 1)
-						local at = O + Vector3.new(0, 6.2 - (n // 6) * 3.1, (n % 6 - 2.5) * 3.1)
-						local c = m:Clone()
-						c.Anchored = true
-						c.CFrame = (m.CFrame - tyre.Position) + at
-						c.Parent = box
-					end
 				end
+				n += 1
 			end
 			lab.clear()
-			table.insert(names, id)
 		end
 		box.Parent = workspace.CurrentCamera
-		local mid = O + Vector3.new(0, 6.2 - 3.1 * ((math.ceil(#ids / 3) - 1) / 2), 0)
-		G.eyeAt = { CFrame.lookAt(mid + Vector3.new(-22, 0, 0), mid), 30 }
-		return table.concat(names, " ")
+		local mid = O + Vector3.new(0, 4.65, 0)
+		G.eyeAt = { CFrame.lookAt(mid + Vector3.new(-22, 0, 0), mid), 34 }
+		return #box:GetChildren()
 	end
 	return "car page ready"
 end

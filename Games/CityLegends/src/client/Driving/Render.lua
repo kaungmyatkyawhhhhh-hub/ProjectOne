@@ -287,7 +287,7 @@ return function(E: any)
 			CarLamps.drive(s.model, beam, s.blinker, s.blinker ~= "" and (s.blinkT % 0.8) < 0.4, reversing)
 			CarLamps.wet = Driving.wet
 		end
-		CarMoves.drive(s, dt, Driving.wet)
+		CarMoves.drive(s, dt, Driving.wet, Driving.cameraMode == "Interior")
 
 		-- (owner, 2026-11-21: headlights and taillights without bugs, like the real cars): brake and reverse lamps told to
 		-- everyone when they change, towing or not (2026-11-07: the trailer's lamps show them too)

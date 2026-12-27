@@ -123,8 +123,8 @@ local function wings(r: Rig, kmh: number, brake: number, dt: number, mine: boole
 	end
 	local want = MoveState.wing(g.row.at, r.wing, kmh, brake)
 	if want ~= r.wing then
-		if mine or want == "brake" then
-			LampLife.sound(if want == "rest" then "WingDown" else "WingUp", if mine then 0.35 else 0.2, 1, r.root)
+		if mine then -- (the air brake is up in 0.4 s: its motor runs faster)
+			LampLife.sound(if want == "rest" then "WingDown" else "WingUp", 0.35, if want == "brake" then 1.4 else 1)
 		end
 		r.wing, r.k, r.time = want, 0, MoveState.WING_TIME[want]
 		for _, name in { "Wing", "WingStrut" } do
@@ -149,30 +149,33 @@ local function wings(r: Rig, kmh: number, brake: number, dt: number, mine: boole
 	end
 end
 
-local function pops(r: Rig, lit: boolean, dt: number)
+local function pops(r: Rig, lit: boolean, dt: number, mine: boolean)
+	if r.groups.PopL then
+		local want, was = if lit then 1 else 0, r.val.popWant
+		if was and was ~= want then -- (not when a car with its lamps up is first seen)
+			LampLife.sound("LampPop", if mine then 0.4 else 0.25, if lit then 1 else 0.94, if mine then nil else r.root)
+		end
+		r.val.popWant = want
+	end
 	for _, name in { "PopL", "PopR" } do
 		local g = r.groups[name]
 		if g then
-			local was = r.val[name] or 0
 			local k, moved = go(r, name, if lit then 1 else 0, dt, 0.9)
 			if moved then
-				if name == "PopL" and (was == 0 or was == 1) then
-					LampLife.sound("LampPop", 0.4, if lit then 1 else 0.94, r.root)
-				end
 				pose(r, g, CFrame.Angles(math.rad(g.row.deg * soft(k)), 0, 0))
 			end
 		end
 	end
 end
 
-local function wipers(r: Rig, wet: number, dt: number)
+local function wipers(r: Rig, wet: number, dt: number, inside: boolean?)
 	if not r.groups.Wiper1 or (r.wipe.p == 0 and wet <= 0.04) then
 		return
 	end
 	local was = r.wipe.f or 0
 	local f, stroke = MoveState.wiper(r.wipe, wet, dt)
-	if stroke then
-		LampLife.sound("WiperSweep", 0.22, 1, r.root)
+	if stroke and inside then
+		LampLife.sound("WiperSweep", 0.22, 1)
 	end
 	if f ~= was then
 		r.wipe.f = f
@@ -209,7 +212,7 @@ local function controls(r: Rig, s: any, dt: number)
 		local was = r.val.Handbrake or 0
 		if want ~= r.val.hand then
 			if r.val.hand then
-				LampLife.sound(if want == 1 then "HandbrakeUp" else "HandbrakeDown", 0.4, 1, r.root)
+				LampLife.sound(if want == 1 then "HandbrakeUp" else "HandbrakeDown", 0.4, 1)
 			end
 			r.val.hand = want
 		end
@@ -224,10 +227,7 @@ local function controls(r: Rig, s: any, dt: number)
 		if r.gear and s.manual and G.PaddleR then
 			local side = if b > a then "PaddleR" else "PaddleL"
 			paddleUntil[side] = now + 0.14
-			LampLife.sound("PaddleClick", 0.3, if b > a then 1.03 else 0.97, r.root)
-		end
-		if r.gear and G.Lever then
-			LampLife.sound("LeverShift", 0.3, 1, r.root)
+			LampLife.sound("PaddleClick", 0.3, if b > a then 1.03 else 0.97)
 		end
 		r.gear = gear
 	end
@@ -245,6 +245,11 @@ local function controls(r: Rig, s: any, dt: number)
 			-- (P is where the model has it: R, N and D lie one after the other towards you)
 			side, way = 0, if not s.engineOn or s.parkBrake then 0 elseif gear == "R" then -0.35 elseif gear == "N" then -0.6 else -0.9
 		end
+		local place = side * 10 + way -- (an automatic's lever stays in D while the gears change: no sound then)
+		if r.val.leverPlace and r.val.leverPlace ~= place then
+			LampLife.sound("LeverShift", 0.3, 1)
+		end
+		r.val.leverPlace = place
 		local a, m1 = go(r, "leverSide", side, dt, 0.09)
 		local b, m2 = go(r, "leverWay", way, dt, 0.09)
 		if m1 or m2 then
@@ -271,7 +276,7 @@ end
 local mine: Model? = nil
 local mineAt = 0
 
-local function drive(s: any, dt: number, wet: number)
+local function drive(s: any, dt: number, wet: number, inside: boolean?)
 	LampLife.brake(s.model, s.tailBrake == true)
 	local r = rigOf(s.model, s.localSteer)
 	if not r then
@@ -282,17 +287,18 @@ local function drive(s: any, dt: number, wet: number)
 	end
 	r.val.wet = wet
 	wings(r, kmhOf(r.root), s.brakeIn or 0, dt, true)
-	pops(r, s.beam == "low" or s.beam == "high", dt)
-	wipers(r, wet, dt)
+	pops(r, s.beam == "low" or s.beam == "high", dt, true)
+	wipers(r, wet, dt, inside)
 	controls(r, s, dt)
 end
 
--- every frame from Driving.render: the car you drive. wet = Driving.wet. A fault here is said once and never stops the car
+-- every frame from Driving.render: the car you drive. wet = Driving.wet, inside = the camera sits in the driver's seat (the wipers
+-- are heard only there). A fault here is said once and never stops the car
 local broken: Model? = nil
-function CarMoves.drive(s: any, dt: number, wet: number?)
+function CarMoves.drive(s: any, dt: number, wet: number?, inside: boolean?)
 	mine, mineAt = s.model, os.clock()
 	if broken ~= s.model then
-		local ok, why = pcall(drive, s, dt, wet or 0)
+		local ok, why = pcall(drive, s, dt, wet or 0, inside)
 		if not ok then
 			broken = s.model
 			warn("[CarMoves] " .. tostring(why))
@@ -325,7 +331,7 @@ local function others(dt: number)
 		if r.model ~= own and r.skin.Parent then
 			wings(r, kmhOf(r.root), if r.model:GetAttribute("Brake") then 1 else 0, dt, false)
 			local beam = r.model:GetAttribute("Beam")
-			pops(r, beam == "low" or beam == "high", dt)
+			pops(r, beam == "low" or beam == "high", dt, false)
 		end
 	end
 end

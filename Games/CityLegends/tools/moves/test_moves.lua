@@ -262,7 +262,7 @@ for id, d in pairs(CUT) do
 		check(by[what] or NEWCABIN[id] and what:match("^Paddle") or NEWCABIN[id] and what:match("^Stalk") or NEWCABIN[id] and what:match("^Pedal") or NEWCABIN[id] and (what == "Lever" or what == "Handbrake"), id .. " " .. what .. " is in CarMovesData but is never cut")
 	end
 	local s = { model = model, localSteer = steer, throttleIn = 0, brakeIn = 0, gear = "1", manual = true, blinker = "", beam = "off", engineOn = true, tailBrake = false }
-	local function run(sec, wet) for _ = 1, math.ceil(sec * 60) do tick(1 / 60) CarMoves.drive(s, 1 / 60, wet or 0) end end
+	local function run(sec, wet) for _ = 1, math.ceil(sec * 60) do tick(1 / 60) CarMoves.drive(s, 1 / 60, wet or 0, true) end end
 	run(1)
 	for _, k in ipairs(skin:GetChildren()) do
 		if k:GetAttribute("Move") ~= "Lever" then check(not k:FindFirstChildOfClass("Motor6D"), id .. " " .. k:GetAttribute("Move") .. " moves in a standing car") end
@@ -362,6 +362,61 @@ for id, d in pairs(CUT) do
 	end
 	tested = tested + 1
 	model.Parent = nil
+end
+
+------------------------------------------------ 2b. the sounds: when, how often, and from where (nil = your own car, everywhere)
+do
+	local has, play, log = mods.SoundPlay.has, mods.Audio.play, {}
+	mods.SoundPlay.has = function() return true end
+	mods.Audio.play = function(k, v, sp, at) log[#log + 1] = { k = k, v = v, sp = sp, at = at } end
+	local function said(k) local n, last = 0, nil for _, e in ipairs(log) do if e.k == k then n, last = n + 1, e end end return n, last end
+	local wiper = nil
+	for _, rows in pairs(Data) do if type(rows) == "table" and rows.Wiper1 then wiper = rows.Wiper1 break end end
+	Data.soundcar = { Lever = { drv = "select" }, Handbrake = { deg = 20 }, PopL = { deg = -50 }, PopR = { deg = -50 }, Wiper1 = wiper, Wing = { at = { up = 95, down = 60, brake = 95 }, pose = { rest = { 0, 0, 0 }, up = { 0, 0.2, 0 }, brake = { 30, 0.2, 0 } } } }
+	local function sounder()
+		local model = make("Model", "soundcar", cars)
+		model:SetAttribute("CarId", "soundcar")
+		local root = make("Part", "Root", model, { CFrame = CFrame.new(0, 2, 0), AssemblyLinearVelocity = V() })
+		model.PrimaryPart = root
+		local skin = make("Model", "Skin", model)
+		for what in pairs(Data.soundcar) do pieceFor({ what = what, piv = { 0, 0, 0 } }, skin, root) end
+		return model, root
+	end
+	local model, root = sounder()
+	local s = { model = model, localSteer = {}, gear = "N", manual = false, blinker = "", beam = "low", engineOn = true, parkBrake = true }
+	local function run(sec, wet, inside) for _ = 1, math.ceil(sec * 60) do tick(1 / 60) CarMoves.drive(s, 1 / 60, wet or 0, inside) end end
+	run(2)
+	check(#log == 0, "getting in makes a moving-part sound: " .. (log[1] and log[1].k or ""))
+	s.beam = "off" run(1.2) s.beam = "low" run(1.2)
+	check(said("LampPop") == 2 and select(2, said("LampPop")).at == nil, "pop-up lamps: once down, once up: " .. said("LampPop"))
+	s.parkBrake = false run(0.5)
+	check(said("HandbrakeDown") == 1 and said("HandbrakeUp") == 0 and said("LeverShift") == 1, "handbrake off, lever out of P")
+	s.gear = "1" run(0.3)
+	local n = said("LeverShift")
+	for _, g in ipairs({ "2", "3", "4", "3" }) do s.gear = g run(0.3) end
+	check(n == 2 and said("LeverShift") == n, "an automatic's lever clicks while it stays in D")
+	run(3, 0.9, false)
+	check(said("WiperSweep") == 0, "wipers heard from outside")
+	run(3, 0.9, true)
+	check(said("WiperSweep") >= 3 and said("WiperSweep") <= 4 and select(2, said("WiperSweep")).at == nil, "one sound a stroke: " .. said("WiperSweep"))
+	root.AssemblyLinearVelocity = V(0, 0, -120) run(2) root.AssemblyLinearVelocity = V() run(3)
+	check(said("WingUp") == 1 and said("WingDown") == 1 and select(2, said("WingUp")).at == nil, "wing: once up, once down")
+	model.Parent = nil
+	-- somebody else's car: its lamps are heard from the car, softer; its wing not; nothing when it is first seen with its lamps up
+	log = {}
+	now = now + 5
+	model, root = sounder()
+	model:SetAttribute("Beam", "low") model:SetAttribute("Brake", true)
+	root.AssemblyLinearVelocity = V(0, 0, -120)
+	for _ = 1, 120 do tick(1 / 60) end
+	check(#log == 0, "a car that comes into view makes a sound: " .. (log[1] and log[1].k or ""))
+	model:SetAttribute("Beam", "off")
+	for _ = 1, 90 do tick(1 / 60) end
+	local k, e = said("LampPop")
+	check(k == 1 and #log == 1 and e.at == root and e.v < 0.4, "somebody else's lamps: once, from the car, softer")
+	model.Parent = nil
+	Data.soundcar = nil
+	mods.SoundPlay.has, mods.Audio.play = has, play
 end
 
 ------------------------------------------------ 3. the arc on the glass lies where the blade goes

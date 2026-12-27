@@ -3,7 +3,7 @@ shapes (version 4), but far from the middle of the map Roblox can only place a c
 z: every curve made of corners looked chewed. So the mesh is a few big flat pieces now, and all that is fine or round is in the pictures
 (paint.py). Each letter is ONE flat tile, lying flush in an opening of the sheet's face, with a floor of plain paint under every seam.
 
-    python tools/plates/kit/build.py [folder] [mesh]   -> PlatePieces5.glb (+ the AT and SET lines in PlatePlace.luau), plate5_*.png (paint.py;
+    python tools/plates/kit/build.py [folder] [mesh]   -> PlatePieces5.glb (+ the AT and SET lines in PlatePlace.luau), plate5b_*.png (paint.py;
                                                           "mesh" = leave the pictures as they are), PlateKit5.glb (whole plates with pictures, for
                                                           look.py) and PlateKit5_snapped.glb (the same as the engine draws it at the car's place)
 Units: mm; x right as you read it, y up, z towards the reader. 1 mm = 0.003 studs. Where the colour picture is see-through the
@@ -165,7 +165,7 @@ def scene(D, out, plates, turn=None):
     from trimesh.visual import TextureVisuals
     from trimesh.visual.material import PBRMaterial
     from PIL import Image
-    pic = lambda n, i: Image.open(f'{out}/plate5_{n}{i + 1}.png'); MAT = {}; sc = trimesh.Scene()
+    pic = lambda n, i: Image.open(f'{out}/plate5b_{n}{i + 1}.png'); MAT = {}; sc = trimesh.Scene()
     def mat(kind, i):
         if (kind, i) not in MAT:
             c = pic('color', i); base = Image.new('RGB', (N, N), PAINT[kind]); base.paste(c, (0, 0), c); zero = Image.new('L', (N, N))

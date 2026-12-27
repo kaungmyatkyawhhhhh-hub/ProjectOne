@@ -20,7 +20,8 @@ local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) :: any
 local LampLife = {}
 
 -- a sound that isn't in the bank yet stays silent (Audio would take its name for an id)
-function LampLife.sound(key: string, volume: number, speed: number, parent: BasePart)
+-- parent nil = your own car while you drive: a sound with a place stays where it began, at speed the car would leave it behind
+function LampLife.sound(key: string, volume: number, speed: number, parent: BasePart?)
 	if SoundPlay.has(key) or Audio.pickCustom(key) then
 		Audio.play(key, volume, speed, parent)
 	end
@@ -254,7 +255,7 @@ local function tailLevel(c: Lamps, s: Show, k: number)
 end
 
 -- true while the show has this parked car's lamps (CarLamps leaves them alone then)
--- core: the strips' lit colour; front = this car has daytime strips. The two sounds only for your own car
+-- core: the strips' lit colour; front = this car has daytime strips. The two sounds come from the car, softer from somebody else's
 function LampLife.show(c: Lamps, dt: number, core: Color3, front: boolean): boolean
 	if LampLife.NO_SHOW[c.id] then
 		return false
@@ -285,9 +286,7 @@ function LampLife.show(c: Lamps, dt: number, core: Color3, front: boolean): bool
 	end
 	if now ~= s.state then
 		s.state, s.kind, s.t = now, if now == "open" then "unlock" else "lock", 0
-		if owner == Players.LocalPlayer then
-			LampLife.sound(if now == "open" then "CarUnlock" else "CarLock", 0.4, 1, c.root)
-		end
+		LampLife.sound(if now == "open" then "CarUnlock" else "CarLock", if owner == Players.LocalPlayer then 0.4 else 0.25, 1, c.root)
 	end
 	if not s.kind then
 		if s.lit > 0 then
