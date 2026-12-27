@@ -1,57 +1,63 @@
 --[[
-	NightLeftovers (Studio, Edit; 27 Dec 2026): lit windows that hang in the air. The lit windows of the ordinary houses are one
-	mesh per map square (Yangon1to1.Buildings.Night.Cell_*.NWH). Where a house was taken away for a real building, its windows
-	stayed: white boxes in front of The Central at night. This finds them all: a pane with nothing solid within REACH studs
-	before or behind it.
-	Reads only. local F = loadstring(...)()  F.start()  (works in the background)  F.say() -> what it found so far
-	Cutting them out: F.cut(cellName) makes a new mesh, uploads it to the group and swaps it (hair-thin corner triangles keep the
-	box, so size and place stay). F.back(cellName) = the old mesh again.
+	NightLeftovers (Studio, Edit; 27 Dec 2026): lit windows of houses that are gone. The lit windows of the ordinary houses are
+	one mesh per map square (Yangon1to1.Buildings.Night.Cell_*.NWH). Where a house made room for a real building, its windows
+	stayed: white boxes in front of The Central at night. ReplicatedStorage.YgnKit.KeepOut holds a box for every such lot; a
+	window inside one belongs to nobody.
+	Bigger search (every window against every wall) was tried: 314 squares, minutes each. This one takes about 4 minutes.
+
+	F.start()             counts in the background, reads only.   F.say() -> per lot: how many, where
+	F.cut(cell, boxes)    cell = "Cell_19x13", boxes = names of KeepOut boxes (nil = all): new mesh without those windows, uploaded to
+	                      the group, swapped in. Returns the new id. Hair-thin triangles at two corners keep the mesh's box, so
+	                      size and place stay the same.
+	F.back(cell)          the mesh from before (attribute OldNWH)
 ]]
 local AS = game:GetService("AssetService")
-local REACH = 2.5
-local map = workspace.Yangon1to1
-local night = map.Buildings.Night
-local F = { rows = {}, done = false, i = 0, bad = {}, t0 = os.clock() }
+local night = workspace.Yangon1to1.Buildings.Night
+local F = { rows = {}, bad = {}, i = 0, faces = 0, done = false }
 _G.NIGHT = F
 
-local params = RaycastParams.new()
-params.FilterType = Enum.RaycastFilterType.Exclude
-params.FilterDescendantsInstances = { night, workspace.Terrain, workspace.CurrentCamera }
-
-local function solid(c: Vector3, n: Vector3): boolean
-	local a = workspace:Raycast(c + n * REACH, n * -2 * REACH, params) or workspace:Raycast(c - n * REACH, n * 2 * REACH, params)
-	if a then
-		return true
+local boxes = {}
+for _, b in game:GetService("ReplicatedStorage").YgnKit.KeepOut:GetChildren() do
+	if b:IsA("BasePart") then
+		table.insert(boxes, { cf = b.CFrame, h = b.Size / 2, n = b.Name })
 	end
-	-- (inside a closed box no ray starts: ask for a part that holds the point)
-	local op = OverlapParams.new()
-	op.FilterType, op.FilterDescendantsInstances = params.FilterType, params.FilterDescendantsInstances
-	return #workspace:GetPartBoundsInRadius(c, 0.6, op) > 0
 end
 
-function F.cell(folder: Instance)
-	local part = folder:FindFirstChild("NWH")
-	if not (part and part:IsA("MeshPart")) then
-		return nil
-	end
-	local em = AS:CreateEditableMeshAsync(Content.fromUri(part.MeshId))
-	local s, cf = part.Size / part.MeshSize, part.CFrame
-	local faces = em:GetFaces()
-	local loose, where = {}, {}
-	for k, f in faces do
-		local v = em:GetFaceVertices(f)
-		local a, b, c = cf * (em:GetPosition(v[1]) * s), cf * (em:GetPosition(v[2]) * s), cf * (em:GetPosition(v[3]) * s)
-		local n = (b - a):Cross(c - a)
-		if n.Magnitude > 1e-4 and not solid((a + b + c) / 3, n.Unit) then
-			table.insert(loose, f)
-			where[#where + 1] = (a + b + c) / 3
+local function near(p: BasePart)
+	local lo, hi = p.Position - p.Size / 2, p.Position + p.Size / 2
+	local out = {}
+	for _, b in boxes do
+		local r, q = math.max(b.h.X, b.h.Z) * 1.42, b.cf.Position
+		if q.X + r > lo.X and q.X - r < hi.X and q.Z + r > lo.Z and q.Z - r < hi.Z then
+			table.insert(out, b)
 		end
-		if k % 400 == 0 then
+	end
+	return out
+end
+
+local function boxAt(list, c: Vector3, only)
+	for _, b in list do
+		if not only or table.find(only, b.n) then
+			local q = b.cf:PointToObjectSpace(c)
+			if math.abs(q.X) < b.h.X and math.abs(q.Z) < b.h.Z then
+				return b.n
+			end
+		end
+	end
+	return nil
+end
+
+-- calls fn(face, name of the lot it stands in or nil)
+local function walk(em, p: MeshPart, only, fn)
+	local list, s, cf, t = near(p), p.Size / p.MeshSize, p.CFrame, os.clock()
+	for _, f in em:GetFaces() do
+		local at = cf * (em:GetPosition(em:GetFaceVertices(f)[1]) * s)
+		fn(f, boxAt(list, at, only), at)
+		if os.clock() - t > 0.02 then
 			task.wait()
+			t = os.clock()
 		end
 	end
-	em:Destroy()
-	return { name = folder.Name, faces = #faces, loose = loose, where = where }
 end
 
 function F.start()
@@ -59,55 +65,99 @@ function F.start()
 		local cells = night:GetChildren()
 		F.of = #cells
 		for i, c in cells do
-			local ok, r = pcall(F.cell, c)
-			if not ok then
-				table.insert(F.bad, c.Name .. " " .. tostring(r))
-			elseif r then
-				table.insert(F.rows, r)
+			local p = c:FindFirstChild("NWH")
+			if p and p:IsA("MeshPart") and #near(p) > 0 then
+				local ok, e = pcall(function()
+					local em = AS:CreateEditableMeshAsync(Content.fromUri(p.MeshId))
+					local n = {}
+					walk(em, p, nil, function(_, lot, at)
+						F.faces += 1
+						if lot then
+							n[lot] = n[lot] or { n = 0, sum = Vector3.zero }
+							n[lot].n += 1
+							n[lot].sum += at
+						end
+					end)
+					em:Destroy()
+					for lot, x in n do
+						table.insert(F.rows, { cell = c.Name, box = lot, n = x.n, at = x.sum / x.n })
+					end
+				end)
+				if not ok then
+					table.insert(F.bad, c.Name .. " " .. tostring(e))
+				end
+				task.wait()
 			end
 			F.i = i
-			task.wait()
 		end
 		F.done = true
 	end)
-	return "going, " .. #night:GetChildren() .. " cells"
+	return "going"
 end
 
--- loose panes in groups of 40 studs: one line per group
-function F.groups(r)
-	local g = {}
-	for _, p in r.where do
-		local mine
-		for _, o in g do
-			if (o.at - p).Magnitude < 40 then
-				mine = o
-				break
-			end
-		end
-		if mine then
-			mine.n += 1
-		else
-			table.insert(g, { at = p, n = 1 })
-		end
-	end
-	return g
-end
-
-function F.say(least: number?)
-	local out, all, sum = {}, 0, 0
+function F.say()
+	local out = { string.format("%d of %d squares%s, %d triangles, %d failed %s", F.i, F.of or 0, if F.done then " DONE" else "", F.faces, #F.bad, F.bad[1] or "") }
+	table.sort(F.rows, function(a, b)
+		return a.n > b.n
+	end)
 	for _, r in F.rows do
-		all += r.faces
-		sum += #r.loose
-		if #r.loose >= (least or 1) then
-			local s = {}
-			for _, o in F.groups(r) do
-				table.insert(s, string.format("%d at (%.0f, %.0f, %.0f)", o.n, o.at.X, o.at.Y, o.at.Z))
-			end
-			table.insert(out, string.format("%s: %d of %d loose: %s", r.name, #r.loose, r.faces, table.concat(s, "; ", 1, math.min(#s, 6))))
-		end
+		table.insert(out, string.format("%s %s: %d triangles round (%.0f, %.0f, %.0f)", r.cell, r.box, r.n, r.at.X, r.at.Y, r.at.Z))
 	end
-	return string.format("%d of %d cells%s, %d of %d triangles loose, %d failed %s\n", F.i, F.of or 0, if F.done then " DONE" else "", sum, all, #F.bad,
-		F.bad[1] or "") .. table.concat(out, "\n")
+	return table.concat(out, "\n")
+end
+
+local function swap(p: MeshPart, id: string)
+	local cf, size = p.CFrame, p.Size
+	local new = AS:CreateMeshPartAsync(Content.fromUri(id), { CollisionFidelity = p.CollisionFidelity, RenderFidelity = p.RenderFidelity })
+	p:ApplyMesh(new)
+	p.Size, p.CFrame = size, cf
+end
+
+function F.cut(cell: string, only)
+	local p = night[cell].NWH
+	local em = AS:CreateEditableMeshAsync(Content.fromUri(p.MeshId))
+	local before = p.MeshSize
+	local gone, lo, hi = {}, Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, v in em:GetVertices() do
+		local q = em:GetPosition(v)
+		lo, hi = lo:Min(q), hi:Max(q)
+	end
+	walk(em, p, only, function(f, lot)
+		if lot then
+			table.insert(gone, f)
+		end
+	end)
+	if #gone == 0 then
+		em:Destroy()
+		return "nothing to cut in " .. cell
+	end
+	for _, f in gone do
+		em:RemoveFace(f)
+	end
+	em:RemoveUnused()
+	for _, c in { lo, hi } do
+		local d = if c == lo then 1 else -1
+		em:AddTriangle(em:AddVertex(c), em:AddVertex(c + Vector3.new(0.002 * d, 0, 0)), em:AddVertex(c + Vector3.new(0, 0.002 * d, 0)))
+	end
+	local res, id = AS:CreateAssetAsync(em, Enum.AssetType.Mesh, {
+		Name = "Night windows " .. cell, Description = "Lit windows of ordinary houses", CreatorId = 33151111, CreatorType = Enum.AssetCreatorType.Group,
+	})
+	em:Destroy()
+	assert(res == Enum.CreateAssetResult.Success, "upload: " .. tostring(res))
+	if not p:GetAttribute("OldNWH") then
+		p:SetAttribute("OldNWH", p.MeshId)
+	end
+	swap(p, "rbxassetid://" .. id)
+	return string.format("%s: %d triangles out, new mesh %d, box %s -> %s", cell, #gone, id, tostring(before), tostring(p.MeshSize))
+end
+
+function F.back(cell: string)
+	local p = night[cell].NWH
+	local old = p:GetAttribute("OldNWH")
+	assert(old, "never cut")
+	swap(p, old)
+	p:SetAttribute("OldNWH", nil)
+	return cell .. " is back"
 end
 
 return F
