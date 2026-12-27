@@ -51,14 +51,14 @@ A.grid([c(SK_R1 - .1, ZHEM, .05, -.12), c(SK_R1, ZHEM, .05, -.12), c(SK_R0, SK_Z
 # two ribbons that twist opposite ways, so from every side at least one shows broad
 def ribbon(k):
     rows = []; SEG = 7
-    for i in range(SEG + 1):
-        t = i / SEG; an = k * math.radians(58 * t ** 1.2); x = RIB_X + .55 * math.sin(2.6 * t); y = .75 * math.sin(3.6 * t) * t; z = ZBAR - RIB_L * t; ca, sa = math.cos(an), math.sin(an)
-        w = RIB_W / 2; e = .07; up = 1.6 if i == SEG else 0.; dip = .16 * math.sin(math.pi * t * 2.2)
-        sec = [(-w, -e, 0), (0, -e - dip, up), (w, -e, 0), (w, e, 0), (0, e - dip, up), (-w, e, 0)]
-        rows.append([(k * (x + a * ca - b * sa), k * (y + a * sa + b * ca), z + c_) for a, b, c_ in sec])
+    def sec(t):                                                          # the six points across the ribbon at t (0 pole .. 1 end)
+        an = k * math.radians(58 * t ** 1.2); x = RIB_X + .55 * math.sin(2.6 * t); y = .75 * math.sin(3.6 * t) * t; ca, sa = math.cos(an), math.sin(an); w = RIB_W / 2; e = .07; dip = .16 * math.sin(math.pi * t * 2.2)
+        return [(k * (x + a * ca - b * sa), k * (y + a * sa + b * ca), ZBAR - RIB_L * t) for a, b in ((-w, -e), (0, -e - dip), (w, -e), (w, e), (0, e - dip), (-w, e))]
+    for i in range(SEG + 1): rows.append(sec(i / SEG))
+    cut = sec(1 - 1.3 / RIB_L); rows[-1][1], rows[-1][4] = cut[1], cut[4]     # the swallow tail
     m = 'ribA' if k < 0 else 'ribB'; U = (0, .5, 1, 1, .5, 0)
     def uv(y, x):
-        t = y / SEG; b = 1 - t + (1.6 / RIB_L if y == SEG and x % 6 in (1, 4) else 0); return T(m, U[x % 6], b)
+        t = y / SEG; b = 1 - t + (1.3 / RIB_L if y == SEG and x % 6 in (1, 4) else 0); return T(m, U[x % 6], b)
     n = 6; i0 = A.add([p for r in rows for p in r]); tri = lambda *c: A.face([i0 + a * n + b % n for a, b in c], [uv(a, b) for a, b in c], 'ribbon')
     for a in range(SEG):                                                 # both skins are cut along the same diagonal, or a twisted ribbon pokes through itself
         for b in range(n):

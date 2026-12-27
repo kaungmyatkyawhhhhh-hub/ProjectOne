@@ -42,7 +42,7 @@ function R.one(id: string)
 				math.abs(r.RightVector.Z) * s.X + math.abs(r.UpVector.Z) * s.Y + math.abs(r.LookVector.Z) * s.Z
 			)
 			local c = rel.Position
-			if c.Y + h.Y > eye.Y + 0.35 and math.abs(c.X - eye.X) < h.X + 0.4 and eye.Z + 0.75 > c.Z - h.Z and eye.Z - 0.35 < c.Z + h.Z then
+			if c.Y + h.Y > eye.Y - 0.1 and math.abs(c.X - eye.X) < h.X + 0.4 and eye.Z + 0.75 > c.Z - h.Z and eye.Z - 0.35 < c.Z + h.Z then
 				local ok, em = pcall(function()
 					return AS:CreateEditableMeshAsync(Content.fromUri(p.MeshId))
 				end)
@@ -51,7 +51,7 @@ function R.one(id: string)
 					local k = p.MeshSize / p.Size
 					for i, at in R.SPOTS do
 						local from = rel:PointToObjectSpace(Vector3.new(eye.X + at.X, 6, eye.Z + at.Z)) * k
-						local to = rel:PointToObjectSpace(Vector3.new(eye.X + at.X, eye.Y + 0.35, eye.Z + at.Z)) * k
+						local to = rel:PointToObjectSpace(Vector3.new(eye.X + at.X, eye.Y - 0.1, eye.Z + at.Z)) * k
 						local _, hit = em:RaycastLocal(from, to - from)
 						if hit then
 							local y = (rel * (hit / k)).Y
