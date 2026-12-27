@@ -38,6 +38,13 @@ do -- C: shooting stars fall slanted behind the player
  for _,x in X do add(t,{k="s",from={x[1]+2,15.5,2},to={x[1]-6.5,4.5,2},len=5.2,period=x[2],phase=x[3],w=2.6,c={W,Y,G,x[4]},br=4}) end
  add(t,{k="p",pos={0,8,.6},box={16,9,2},rate=5})
 end
+do -- the ABSOLUTE ZERO wings of 27 Dec, only to measure against: the cover check must FAIL on them
+ local t={} L.wings=t local ICE,WH,DP,TP={120,205,255},{235,248,255},{40,110,255},{165,95,255}
+ local F={{{.8,6.4,2.2},{2,12.4,2.6},{7,17,2.6},{12.6,12.6,2}},{{.8,6.2,2.2},{2.4,11,2.6},{7.4,14,2.6},{11.6,8.6,2}},{{.8,6,2.2},{2.6,9.6,2.6},{7,11,2.6},{9.8,5.2,2}},{{.8,5.8,2.2},{2.6,8,2.6},{5.8,8.2,2.6},{7.2,2.8,2}}}
+ for _,s in {-1,1} do for i,f in F do local q={} for k=1,4 do q[k]={s*f[k][1],f[k][2],f[k][3]} end
+  if i<4 then add(t,{k="b",tex="127491416628606",pts=q,w={1.2,4.2},c={ICE,ICE,DP,TP},a={{0,1},{.2,.55},{.45,.1},{.75,.25},{1,1}},tile=10,sp=.4,br=3.2}) end
+  add(t,{k="b",tex=SPIN,pts=q,w={4.5,4.5},c={WH,WH,ICE,TP},a={{0,.5},{.3,0},{1,0}},tile=0,sp=0,br=3.5}) end end
+end
 -- CALM looks (owner, 27 Dec: "will be annoying for the player"): light that hugs the body. Each limb gives off its own light, drawn behind it,
 -- so only a thin edge shows round the outline, it follows every lift, and the view ahead stays free. Nothing starts on the head.
 local LIMBS={"UpperTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm","LeftUpperLeg","RightUpperLeg"}
@@ -73,7 +80,7 @@ local function build(ch,def)
  for _,p in ch:GetChildren() do if p:IsA("BasePart") and p~=root then local q=root.CFrame:PointToObjectSpace(p.Position)
   if p.Name:find("Foot") then low=math.min(low,q.Y-p.Size.Y/2) end if p.Name=="Head" then high=math.max(high,q.Y+p.Size.Y/2) end if p.Name:find("UpperArm") then wide=math.max(wide,math.abs(q.X)+p.Size.X/2) end end end
  local sy=(high-low)/8 local sx=math.max(math.max(wide*2,2)/8.3,sy*.8) local sz=(sx+sy)/2
- local m=Instance.new("Model") m.Name="NSLight" local step={} local extra={}
+ local m=Instance.new("Model") m.Name="NSLight" local step={} local extra={} local burst={}
  local behind=-(ch.UpperTorso.Size.Z/2+2.2*sx)
  local function at(p) return Vector3.new(p[1]*sx,low+p[2]*sy,p[3]*sx*.35) end
  local function part(cf,size) local b=Instance.new("Part") b.Transparency=1 b.Size=size b.CanCollide=false b.CanQuery=false b.CanTouch=false b.CastShadow=false b.Massless=true b.CFrame=root.CFrame*cf local w=Instance.new("Weld") w.Part0=root w.Part1=b w.C0=cf w.Parent=b b.Parent=m return b,w end
@@ -104,7 +111,7 @@ local function build(ch,def)
     e.Shape=Enum.ParticleEmitterShape.Box e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume e.SpreadAngle=Vector2.new(8,8) e.Speed=NumberRange.new(.01)
     e.Acceleration=Vector3.new(0,L.up*sy*2,0) e.Lifetime=NumberRange.new(L.life*.7,L.life) e.Rate=L.rate*(n=="UpperTorso" and 1.6 or 1)
     e.Size=nseq({{0,L.size*.45},{.35,L.size},{1,L.size*.35}},sz) e.Transparency=nseq({{0,1},{.25,L.a},{.7,L.a+.2},{1,1}}) e.ZOffset=behind+.6-i*.1 e.Parent=limb
-    add(extra,e) end end
+    add(extra,e) add(burst,{e,L.rate}) end end
   else
    local pt=L.k=="p" local a=pt and part(CFrame.new(at(L.pos)),Vector3.new(L.box[1]*sx,L.box[2]*sy,L.box[3]*sx)) or part(CFrame.new(at(L.pos)),Vector3.one*.1)
    local e=Instance.new("ParticleEmitter") e.LightInfluence=0 e.LightEmission=1 e.ZOffset=behind-.6
@@ -114,7 +121,8 @@ local function build(ch,def)
   end
  end
  m.Parent=workspace local t0=os.clock() local c=RS.RenderStepped:Connect(function() for _,f in step do f(os.clock()-t0) end end)
- return function() c:Disconnect() m:Destroy() for _,e in extra do e:Destroy() end end
+ local b=workspace:GetAttributeChangedSignal("NSBurst"):Connect(function() for _,x in burst do x[1]:Emit(math.ceil(x[2]*.8)) end end)
+ return function() b:Disconnect() c:Disconnect() m:Destroy() for _,e in extra do e:Destroy() end end
 end
 local off
 workspace:GetAttributeChangedSignal("NSLook"):Connect(function() if off then off() off=nil end local n=workspace:GetAttribute("NSLook") if L[n] then local ok,r=pcall(build,me.Character,L[n]) if ok then off=r else workspace:SetAttribute("NSErr",tostring(r)) end end end)
