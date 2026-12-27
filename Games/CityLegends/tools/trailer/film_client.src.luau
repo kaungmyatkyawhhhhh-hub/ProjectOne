@@ -257,7 +257,15 @@ local function cameraOf(shot, t, hero)
 		t = shot.from + long * (0.5 - 0.5 * math.cos(math.pi * (t - shot.from) / long))
 	end
 	local pos, look, fov, up = nil, nil, 60, UP
-	if shot.rig then -- inside the car: beside the driver's eyes, towards the other seat, at the steering wheel
+	if shot.rig and shot.rig.look then -- fixed to the car's outside: where it is and what it looks at, both in the car's own studs
+		u = (t - shot.from) / long
+		local function mid(k)
+			local a, b = k[1], k[2]
+			return hero.cf * V3(a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u, a[4] + (b[4] - a[4]) * u)
+		end
+		pos, look, up = mid(shot.rig.eye), mid(shot.rig.look), hero.cf.UpVector
+		fov = shot.rig.fov[1][2] + (shot.rig.fov[2][2] - shot.rig.fov[1][2]) * u
+	elseif shot.rig then -- inside the car: beside the driver's eyes, towards the other seat, at the steering wheel
 		u = 0.5 - 0.5 * math.cos(math.pi * (t - shot.from) / long)
 		local a, b = shot.rig.eye[1], shot.rig.eye[2]
 		local eye = hero.model:GetAttribute("Eye") or V3(-1.3, 1, 0)
