@@ -2,9 +2,11 @@
 	PhotoMode (owner, 2026-10-30, from the research: Driving Empire's photo mode, Midnight Racing's
 	car meets): O (or Settings > Photo mode) hides every screen and lets you frame your car.
 	  * drag to turn round the car (or you), scroll / + - to come closer or go back
-	  * TIME: hold the time of day; FOV; BLUR: depth of field on the car; HIDE: the bar too (tap
+	  * TIME: morning, noon, evening or night (Config.Look.Times, owner 27 Dec); FOV; BLUR: depth of field on the car; HIDE: the bar too (tap
 	    anywhere to bring it back); EXIT
 	It's all on your own screen: nobody else sees the time or the camera change.
+	(27 Dec, owner: "if i posted on social media ... they think its real life") It opens the way a car photographer stands:
+	low, some way off, a long lens, three quarters from the front; the street behind is soft, the car is sharp all over.
 ]]
 
 local Players = game:GetService("Players")
@@ -17,8 +19,10 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))
 
 local PhotoMode = {}
+local TIMES = { "Morning", "Noon", "Evening", "Night" }
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -30,11 +34,15 @@ local hidden: { [ScreenGui]: boolean } = {}
 local conns: { RBXScriptConnection } = {}
 local dof: DepthOfFieldEffect? = nil
 local yaw, pitch, dist = 0, 0.25, 22
-local fov = 50
+local fov = 30
 local blur = true
-local hour = 0
+local timeAt = 0 -- which of TIMES; 0 = the game's own time
 local oldFov = 70
 local closedAt = 0
+local Studio = RunService:IsStudio()
+local ground = RaycastParams.new()
+ground.FilterType = Enum.RaycastFilterType.Include
+ground.IgnoreWater = true
 
 local function target(): BasePart?
 	local root = Driving.getRoot()
@@ -79,6 +87,7 @@ function PhotoMode.close()
 	DayCycle.override = nil
 	camera.FieldOfView = oldFov
 	Driving.cameraHold = false
+	Driving.photoOpen = false
 	camera.CameraType = Enum.CameraType.Custom
 end
 
@@ -88,6 +97,7 @@ function PhotoMode.open()
 		return
 	end
 	open = true
+	ground.FilterDescendantsInstances = { workspace.Terrain, Config.mapRoot() }
 	oldFov = camera.FieldOfView
 	-- every screen away (kept to put back as they were)
 	for _, g in player.PlayerGui:GetChildren() do
@@ -100,16 +110,17 @@ function PhotoMode.open()
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
 	end)
 	Driving.cameraHold = true
+	Driving.photoOpen = true -- (a standing car is photographed empty: Driving/Render photoEmpty)
 	camera.CameraType = Enum.CameraType.Scriptable
-	local look = camera.CFrame.LookVector
-	yaw = math.atan2(-look.X, -look.Z)
-	pitch, dist, fov, blur = 0.22, 22, 50, true
-	hour = DayCycle.hour()
+	local look = t.CFrame.LookVector -- (three quarters from the front, 28 degrees off the nose)
+	yaw = math.atan2(look.X, look.Z) + 0.5
+	pitch, dist, fov, blur = 0.07, 21, 30, true
+	timeAt = 0
 	local d = Instance.new("DepthOfFieldEffect")
 	d.Name = "PhotoDof"
 	d.InFocusRadius = 12
-	d.NearIntensity = 0.3
-	d.FarIntensity = 0.55
+	d.NearIntensity = 0 -- (blur in front made the nose soft)
+	d.FarIntensity = 0.3
 	d.Parent = Lighting
 	dof = d
 
@@ -152,22 +163,26 @@ function PhotoMode.open()
 		p.Activated:Connect(plus)
 		return l
 	end
-	local function showTime()
-		local h = math.floor(hour) % 24
-		local m = math.floor((hour % 1) * 60)
-		timeLabel.Text = string.format("TIME %02d:%02d", h, m)
+	local function setTime(step: number)
+		if step ~= 0 then
+			if timeAt == 0 then -- (from the game's own time: the next one that comes, or the one before)
+				local now = DayCycle.hour()
+				timeAt = if now < 8 or now >= 22 then 4 elseif now < 13 then 1 elseif now < 17.3 then 2 else 3
+				if step < 0 then
+					timeAt += 1
+				end
+			end
+			timeAt = (timeAt - 1 + step) % #TIMES + 1
+			DayCycle.override = Config.Look.Times[TIMES[timeAt]]
+		end
+		timeLabel.Text = if timeAt == 0 then "TIME" else TIMES[timeAt]:upper()
 	end
 	timeLabel = group("TIME", function()
-		hour = (hour - 1) % 24
-		DayCycle.override = hour
-		showTime()
+		setTime(-1)
 	end, function()
-		hour = (hour + 1) % 24
-		DayCycle.override = hour
-		showTime()
+		setTime(1)
 	end)
-	DayCycle.override = hour
-	showTime()
+	setTime(0)
 	fovLabel = group("FOV", function()
 		fov = math.clamp(fov - 5, 15, 100)
 		fovLabel.Text = "FOV " .. fov
@@ -252,15 +267,28 @@ function PhotoMode.open()
 			PhotoMode.close()
 			return
 		end
-		local focus = part.Position + Vector3.new(0, 1.6, 0)
+		if Studio and typeof(player:GetAttribute("TestPhoto")) == "string" then -- "yaw,pitch,dist,fov", yaw 0 = the nose
+			local v = string.split(player:GetAttribute("TestPhoto") :: string, ",")
+			local l = part.CFrame.LookVector
+			yaw = math.atan2(l.X, l.Z) + math.rad(tonumber(v[1]) or 0)
+			pitch, dist, fov = math.rad(tonumber(v[2]) or 4), tonumber(v[3]) or dist, tonumber(v[4]) or fov
+		end
+		local inCar = Driving.getRoot() ~= nil
+		local focus = part.Position + Vector3.new(0, if inCar then 0 else 0.6, 0)
 		local offset = CFrame.Angles(0, yaw, 0) * CFrame.Angles(-pitch, 0, 0) * Vector3.new(0, 0, dist)
 		camera.CameraType = Enum.CameraType.Scriptable
-		camera.CFrame = CFrame.lookAt(focus + offset, focus)
+		local from = focus + offset
+		-- (never under the road: with a long lens a low drag went through it)
+		local floor = if from.Y < part.Position.Y + 2 then workspace:Raycast(Vector3.new(from.X, part.Position.Y + 3, from.Z), Vector3.new(0, -9, 0), ground) else nil
+		if floor and from.Y < floor.Position.Y + 0.7 then
+			from = Vector3.new(from.X, floor.Position.Y + 0.7, from.Z)
+		end
+		camera.CFrame = CFrame.lookAt(from, focus)
 		camera.Focus = CFrame.new(focus)
 		camera.FieldOfView = fov
 		if dof then
 			dof.FocusDistance = dist
-			dof.InFocusRadius = math.max(6, dist * 0.35)
+			dof.InFocusRadius = if inCar then 9 else 5 -- (the whole car is sharp, whatever the lens)
 		end
 	end))
 end

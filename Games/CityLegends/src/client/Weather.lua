@@ -413,7 +413,7 @@ end
 -- Public API
 ---------------------------------------------------------------------
 -- the clear-weather light the rain mood starts from (DayCycle moves it through the day)
-function Weather.setBaseLighting(t: { density: number, haze: number, atmoColor: Color3, decay: Color3, exposure: number, outdoor: Color3, cloudColor: Color3?, cover: number? })
+function Weather.setBaseLighting(t: { density: number, haze: number, atmoColor: Color3, decay: Color3, exposure: number, outdoor: Color3, cloudColor: Color3?, cover: number?, mirror: number? })
 	local b = base
 	if not b then
 		return
@@ -424,7 +424,7 @@ function Weather.setBaseLighting(t: { density: number, haze: number, atmoColor: 
 	b.decay = t.decay
 	b.exposure = t.exposure
 	b.outdoor = t.outdoor
-	b.specular = LookFx.specular()
+	b.specular = LookFx.specular() * (t.mirror or 1)
 	if t.cloudColor then
 		b.cloudColor = t.cloudColor
 	end

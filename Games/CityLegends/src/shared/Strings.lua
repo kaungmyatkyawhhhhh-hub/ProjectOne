@@ -1002,7 +1002,7 @@ local T: { [string]: { any } } = {
 	["act.duelTimeout"] = { "The duel timed out", "Duel အချိန်ကုန်ပြီ" },
 
 	-- photo mode, minimap labels
-	["photo.time"] = { "TIME %02d:%02d", "အချိန် %02d:%02d" },
+	["photo.time"] = { "TIME", "အချိန်" },
 	["photo.fov"] = { "FOV %d", "FOV %d" },
 	["photo.blurOn"] = { "BLUR ON", "BLUR ဖွင့်" },
 	["photo.blurOff"] = { "BLUR OFF", "BLUR ပိတ်" },

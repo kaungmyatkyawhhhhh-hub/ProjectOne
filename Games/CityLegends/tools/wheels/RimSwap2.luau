@@ -27,6 +27,7 @@ RimSwap2.FINISH = {
 	silver = { Color3.fromRGB(184, 186, 190), 0.85, 0.28 },
 	polished = { Color3.fromRGB(214, 216, 220), 1, 0.12 },
 }
+RimSwap2.CENTRE_LOCK = { Centro6 = true, Rete10 = true }
 RimSwap2.CALIPER = {
 	black = Color3.fromRGB(28, 28, 30),
 	silver = Color3.fromRGB(170, 172, 176),
@@ -45,6 +46,8 @@ local function id(IDS, name: string): string
 	assert(v, "no image id for " .. name)
 	return "rbxassetid://" .. tostring(v)
 end
+
+local id_of = id -- (restyle has a car id of its own)
 
 local function metalId(IDS, v: number): string
 	-- the nearest one-value picture
@@ -73,16 +76,28 @@ local function sa(part: MeshPart, maps: { [string]: any })
 end
 
 -- the kit: one MeshPart per mesh with its role and its fixed pictures (finish-dependent ones are set by apply)
-function RimSwap2.buildKit(IDS)
-	local src = game.ServerStorage.WheelsV2Holding:FindFirstChildWhichIsA("Model") :: Model
+-- extra = the loaded model of one new design (27 Dec): its pieces join the kit, the rest of the kit stays
+function RimSwap2.buildKit(IDS, extra: Instance?)
+	local src = extra or game.ServerStorage.WheelsV2Holding:FindFirstChildWhichIsA("Model") :: Model
 	local kit = game.ServerStorage:FindFirstChild("RimKit2") or Instance.new("Folder")
 	kit.Name = "RimKit2"
-	kit:ClearAllChildren()
+	if not extra then
+		kit:ClearAllChildren()
+	end
 	kit.Parent = game.ServerStorage
 	local n = 0
 	for _, d in src:GetDescendants() do
 		if not d:IsA("MeshPart") then
 			continue
+		end
+		if extra then
+			if not string.match(d.Name, "^R2_%w+_%a+$") or string.match(d.Name, "^R2_Tyre") then
+				continue
+			end
+			local was = kit:FindFirstChild(d.Name)
+			if was then
+				was:Destroy()
+			end
 		end
 		local p = d:Clone()
 		for _, c in p:GetChildren() do
@@ -125,6 +140,7 @@ function RimSwap2.buildKit(IDS)
 			elseif base == "Blur" then
 				local s = sa(p, { ColorMap = id(IDS, "blur_" .. design .. (if deep then "D" else "")), NormalMap = id(IDS, "nrm_flat"), MetalnessMap = metalId(IDS, 0.4), RoughnessMap = metalId(IDS, 0.45) })
 				s.AlphaMode = Enum.AlphaMode.Transparency
+				p.DoubleSided = true -- (27 Dec: the deep blur discs of the first eight designs face backwards)
 			end
 		end
 		p:SetAttribute("WheelRole", role or "?")
@@ -293,7 +309,7 @@ local function applyModel(model: Model, backupId: string, cfg, IDS): string
 			put("R2_" .. cfg.design .. "_Cap" .. suf, "_RimCap", rs, { ColorMap = id(IDS, "v100"), NormalMap = id(IDS, "nrm_flat"), MetalnessMap = metalId(IDS, fin[2]), RoughnessMap = metalId(IDS, fin[3]) }, fin[1])
 		end
 		local nuts = put("R2_" .. cfg.design .. "_Nuts" .. suf, "_RimNuts", rs)
-		if cfg.design == "Centro6" then
+		if RimSwap2.CENTRE_LOCK[cfg.design] then
 			-- the centre-lock nut: dark anodised
 			local s = nuts:FindFirstChildOfClass("SurfaceAppearance") :: SurfaceAppearance
 			s.Color = Color3.fromRGB(60, 62, 66)
@@ -343,6 +359,68 @@ function RimSwap2.apply(id: string, cfg, IDS): string
 	end
 	assert(#out > 0, "no model " .. id)
 	return table.concat(out, "\n")
+end
+
+-- 27 Dec: another design on a car that already wears kit v2: same size, place, tyre and brakes, only the look changes.
+-- cfg: design, finish, lip (a finish, default polished), nuts (Color3?), caliper (Color3?), deepRear
+function RimSwap2.restyle(id: string, cfg, IDS): string
+	local kit = game.ServerStorage.RimKit2
+	local fin = RimSwap2.FINISH[cfg.finish]
+	local lip = RimSwap2.FINISH[cfg.lip or "polished"]
+	assert(fin and lip, "no such finish")
+	local flat = id_of(IDS, "nrm_flat")
+	local out = {}
+	for _, name in { id, id .. "@doors" } do
+		local m = game.ReplicatedStorage.CarModels:FindFirstChild(name)
+		if not m then
+			continue
+		end
+		local wheels = m:FindFirstChild("Wheels", true) :: Instance
+		for _, corner in CORNERS do
+			local g = wheels:FindFirstChild(corner) :: Instance
+			local face = g:FindFirstChild(corner .. "_RimFace") :: BasePart
+			assert(face, name .. " " .. corner .. ": not a kit v2 wheel")
+			local suf = if cfg.deepRear and corner:sub(1, 1) == "R" then "D" else ""
+			for _, part in { "Face", "Cap", "Nuts", "Blur" } do
+				local old = g:FindFirstChild(corner .. "_Rim" .. part) :: BasePart?
+				local src = kit:FindFirstChild("R2_" .. cfg.design .. "_" .. part .. suf)
+				if src then
+					local p = src:Clone() :: MeshPart
+					p.Name = corner .. "_Rim" .. part
+					p.Size, p.CFrame, p.Anchored = face.Size, face.CFrame, true
+					if part == "Face" or part == "Cap" then
+						sa(p, { ColorMap = if part == "Face" then id_of(IDS, "ao_" .. cfg.design .. "_face" .. suf) else id_of(IDS, "v100"), NormalMap = flat, MetalnessMap = metalId(IDS, fin[2]), RoughnessMap = metalId(IDS, fin[3]) }).Color = fin[1]
+					elseif part == "Nuts" then
+						local s = p:FindFirstChildOfClass("SurfaceAppearance") :: SurfaceAppearance
+						s.Color = cfg.nuts or (if RimSwap2.CENTRE_LOCK[cfg.design] then Color3.fromRGB(60, 62, 66) else Color3.new(1, 1, 1))
+					else
+						local s = p:FindFirstChildOfClass("SurfaceAppearance") :: SurfaceAppearance
+						s.Color = fin[1]
+						p.Transparency = 0.95
+					end
+					p.Parent = g
+				end
+				if old then
+					old:Destroy() -- (the design's own meshes stay in RimKit2: restyle back at any time)
+				end
+			end
+			local ring = g:FindFirstChild(corner .. "_RimLip")
+			if ring then
+				sa(ring, { ColorMap = id_of(IDS, "v100"), NormalMap = flat, MetalnessMap = metalId(IDS, lip[2]), RoughnessMap = if cfg.lip and cfg.lip ~= "polished" then metalId(IDS, lip[3]) else id_of(IDS, "lip_machined_rgh") }).Color = lip[1]
+			end
+			local barrel = g:FindFirstChild(corner .. "_RimBarrel")
+			if barrel then
+				sa(barrel, { ColorMap = id_of(IDS, "ao_" .. cfg.design .. "_barrel" .. suf), NormalMap = flat, MetalnessMap = metalId(IDS, 0.5), RoughnessMap = metalId(IDS, 0.5) }).Color = Color3.fromRGB(70, 72, 76)
+			end
+			local cal = g:FindFirstChild(corner .. "_static_Caliper")
+			if cal and cfg.caliper then
+				(cal:FindFirstChildOfClass("SurfaceAppearance") :: SurfaceAppearance).Color = cfg.caliper
+			end
+		end
+		m:SetAttribute("WheelDesign", cfg.design .. " " .. cfg.finish)
+		table.insert(out, name .. " " .. cfg.design)
+	end
+	return table.concat(out, ", ")
 end
 
 function RimSwap2.undo(id: string)

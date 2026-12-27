@@ -303,42 +303,34 @@ end
 
 -- (owner, 2026-12-08: "the headlights looks so bad", the glow on the car) the lit lamp used to be the whole cover as one flat
 -- white Neon slab (a sticker, its cut edge showing). Now the cover stays nearly clear, the inner lamp glows a little
--- softer, and a soft bloom (the street lamps' glow picture) sits just in front of each headlight, facing forward: from the
--- front it reads as a real lit lamp, from the side it thins out, from behind it can't be seen
+-- softer, and a soft bloom (the street lamps' glow picture) lies over each headlight: from the front it reads as a real lit
+-- lamp, from the side it thins out, from behind it can't be seen (haloFacing)
+-- (27 Dec: it was a flat plate in front of the lamp, and the bonnet and the lens cut through it with a hard black edge. Now
+-- it faces you and lies HaloAhead studs nearer to you than the lamp)
 local function makeHalos(c: Car)
 	local halos = {}
 	c.halos = halos
-	local fwd = c.root.CFrame.LookVector
 	for _, side in { "L", "R" } do
 		local ref = c.parts["HeadGlass" .. side] or c.parts["HeadCore" .. side]
 		if ref then
 			local s = ref.Size
 			local d = math.clamp(math.max(s.X, s.Y, s.Z) * L.HaloScale, L.HaloMin, L.HaloMax)
-			local plate = Instance.new("Part")
-			plate.Name = "LampHalo"
-			plate.Transparency = 1
-			plate.CanCollide, plate.CanQuery, plate.CanTouch, plate.CastShadow = false, false, false, false
-			plate.Massless = true
-			plate.Size = Vector3.new(d, d, 0.05)
-			plate.CFrame = CFrame.lookAt(ref.Position + fwd * L.HaloAhead, ref.Position + fwd * 10)
-			local w = Instance.new("WeldConstraint")
-			w.Part0, w.Part1 = plate, ref
-			w.Parent = plate
-			local g = Instance.new("SurfaceGui")
-			g.Face = Enum.NormalId.Front
+			local g = Instance.new("BillboardGui")
+			g.Name = "LampHalo"
+			g.Adornee = ref
+			g.Size = UDim2.fromScale(d, d) -- (studs)
+			g.StudsOffset = Vector3.new(0, 0, L.HaloAhead)
 			g.LightInfluence = 0
 			g.Brightness = L.HaloBrightness
-			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-			g.PixelsPerStud = 40
+			g.MaxDistance = L.HaloDistance
 			g.Enabled = false
-			g.Parent = plate
 			local i = Instance.new("ImageLabel")
 			i.BackgroundTransparency = 1
 			i.Size = UDim2.fromScale(1, 1)
 			i.Image = L.HaloImage
 			i.ImageTransparency = 1
 			i.Parent = g
-			plate.Parent = ref.Parent
+			g.Parent = ref
 			table.insert(halos, i)
 		end
 	end
@@ -377,9 +369,8 @@ local function applyBeam(c: Car, beam: string)
 	end
 	local halos: { ImageLabel } = c.halos or {}
 	for _, i in halos do
-		i.ImageTransparency = if beam == "high" then L.HaloHigh elseif lit then L.HaloLow else 1
 		i.ImageColor3 = colour
-		local g = i.Parent :: SurfaceGui
+		local g = i.Parent :: BillboardGui
 		g.Enabled = lit
 	end
 	-- (tail and brake lamps, yours and other players': Driving, 2026-11-21)
@@ -408,8 +399,21 @@ local function applyRev(c: Car, on: boolean)
 	end
 end
 
+-- the bloom is as strong as the lamp points at you: full from the front, a breath of it from the side, none from behind
+local function haloFacing(c: Car, cam: Vector3)
+	local to = cam - c.root.Position
+	local facing = if to.Magnitude > 1 then c.root.CFrame.LookVector:Dot(to.Unit) else 0
+	local strength = math.clamp((facing - 0.05) / 0.6, 0, 1) * (1 - (if c.beam == "high" then L.HaloHigh else L.HaloLow))
+	for _, i in c.halos or {} do
+		i.ImageTransparency = 1 - strength
+	end
+end
+
 local function lightsFor(c: Car, cam: Vector3)
 	local beam = c.beam
+	if c.halos and (beam == "low" or beam == "high") then
+		haloFacing(c, cam)
+	end
 	local on = c.near and (beam == "low" or beam == "high")
 	if on and not c.spots then
 		makeSpots(c)

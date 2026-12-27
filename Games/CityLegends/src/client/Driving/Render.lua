@@ -36,6 +36,11 @@ return function(E: any)
 	local setVignette = E.setVignette
 
 	local lookModel: Instance?, lookChar: Instance? = nil, nil
+	-- (27 Dec) photo mode leaves the driver out of a standing car: a parked car is empty, and a block driver behind the glass
+	-- gives the game away
+	local function photoEmpty(speed: number): boolean
+		return Driving.photoOpen == true and math.abs(speed) < 2
+	end
 	function Driving.render(dt: number)
 		local s = E.get_state()
 		if not s or not s.root.Parent then
@@ -198,17 +203,18 @@ return function(E: any)
 					end
 					-- jointed arms: in first person the upper arm (next to the camera) hides, the
 					-- forearm and glove stay on the wheel
-					arm.upper.LocalTransparencyModifier = if fore and Driving.cameraMode == "Interior" then 1 else 0
+					local empty = photoEmpty(fwdSpeed)
+					arm.upper.LocalTransparencyModifier = if empty or (fore and Driving.cameraMode == "Interior") then 1 else 0
 					if fore then
-						fore.LocalTransparencyModifier = 0
+						fore.LocalTransparencyModifier = if empty then 1 else 0
 					end
 					if arm.glove then
-						(arm.glove :: BasePart).LocalTransparencyModifier = 0
+						(arm.glove :: BasePart).LocalTransparencyModifier = if empty then 1 else 0
 					end
 				end
 			end
 			if s.body then
-				DriverBody.place(s.body, root.CFrame, Driving.cameraMode == "Interior")
+				DriverBody.place(s.body, root.CFrame, Driving.cameraMode == "Interior" or photoEmpty(fwdSpeed))
 			end
 		end)
 		if s.steerMount then

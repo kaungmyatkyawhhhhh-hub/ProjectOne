@@ -98,6 +98,7 @@ Driving.escMode = 2
 Driving.abs = true
 Driving.help = 1
 Driving.loadHold = false -- the map round the car is still loading (Main.client's waitForMap): held too
+Driving.photoOpen = false -- photo mode is on (PhotoMode)
 Driving.cameraHold = false -- another screen (Optima Werkz) moves the camera for now
 Driving.workshopOpen = false -- the workshop has the camera (over Optima Werkz too)
 Driving.timeK = 1 -- (25 Dec) slow motion of your own car: 1 = normal (client/Guide, a new player's big moment)

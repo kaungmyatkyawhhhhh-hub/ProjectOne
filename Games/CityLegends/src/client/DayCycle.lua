@@ -556,6 +556,9 @@ function DayCycle.start()
 			decay = k.decay,
 			exposure = k.exposure + look.Brightness,
 			outdoor = k.outdoor,
+			-- (27 Dec) the Sunset pictures are red: mirrored at full strength they turned asphalt, tyres and black trim
+			-- brown (road red/blue 1.6). At half strength asphalt is asphalt again
+			mirror = 1 - 0.5 * math.clamp((hour - 16.6) / 0.3, 0, 1) * math.clamp((19.5 - hour) / 0.3, 0, 1),
 		})
 	end)
 end

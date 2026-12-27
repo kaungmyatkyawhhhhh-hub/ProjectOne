@@ -55,7 +55,7 @@ local FADE_TIME = 0.8 -- s from nothing to MAIN
 local OVERLAP = 1.35 -- pool length / distance to the next lamp (lamp_pool.py: the darkest spot is then ~63 %)
 local LEN_MIN, LEN_MAX, LEN_DEFAULT = 110, 305, 142 -- (26 Dec: MAX was 215)
 local ROW = 235 -- the next lamp of the row is looked for this far (26 Dec: was 200; the gap by the start is 226: a black bar)
-local LIFT = 0.16 -- over the road (its paint is at 0.08); over the pavement 0.1
+local LIFT = 0.16 -- over the road (its paint is at 0.08)
 local PLANNED_FROM, PLANNED_FROM_LOW = 250, 150 -- a lamp that is only planned shows from this far (low-end builds them later)
 local KEEP_SHAPE = 300 -- a pool nearer than this keeps its shape (a change would be seen)
 local CELL = 256
@@ -186,7 +186,7 @@ local function across(lamp: Lamp): any
 		return nil
 	end
 	local n = lamp.u:Cross(Vector3.yAxis)
-	local deck, top = kind0 == "D", 0 -- top = the highest pavement over the road beside it
+	local deck = kind0 == "D"
 	local onRoad: { { off: number, y: number } } = {}
 	if kind0 == "R" or deck then
 		table.insert(onRoad, { off = 0, y = y0 })
@@ -194,8 +194,6 @@ local function across(lamp: Lamp): any
 	local ends = {}
 	for _, way in { 1, -1 } do
 		local seen = kind0 == "R" or kind0 == "D"
-		local roadY: number? = if seen then y0 else nil
-		local paveY: number? = if kind0 == "P" then y0 else nil
 		local last, y, walk = 0, y0, 0
 		for off = 4, 60, 4 do
 			local h, kind = ground(lamp.at + n * (off * way), y, 3, 4)
@@ -206,12 +204,9 @@ local function across(lamp: Lamp): any
 				if seen and walk > 0 then
 					break -- (another road past the pavement)
 				end
-				seen, walk, roadY = true, 0, h
+				seen, walk = true, 0
 				deck = deck or kind == "D"
 				table.insert(onRoad, { off = off * way, y = h })
-				if paveY then
-					top = math.max(top, paveY - h)
-				end
 			elseif kind == "M" then
 				if seen then
 					break
@@ -220,12 +215,6 @@ local function across(lamp: Lamp): any
 				walk += 4
 				if walk > 12 then
 					break
-				end
-				if kind == "P" then
-					paveY = h
-					if roadY then
-						top = math.max(top, h - roadY)
-					end
 				end
 			else
 				break
@@ -254,7 +243,9 @@ local function across(lamp: Lamp): any
 		b = b,
 		-- (the picture is soft at its edges: a little wider than the road; on a deck nothing may hang over its edge)
 		width = if deck then math.max(a - b, 24) else math.clamp((a - b) * 1.15, 34, 100),
-		lift = if top > 0.05 and top < 0.9 then top + 0.1 else LIFT,
+		-- (27 Dec: it used to lie over the pavement, 0.6 over the road, and every tyre stood in a grey film at night. The
+		-- pavement has the lamp's real light close by)
+		lift = LIFT,
 	}
 end
 
