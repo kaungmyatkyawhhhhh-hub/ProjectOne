@@ -40,6 +40,23 @@ Do the steps from top to bottom. Only you do these.
 
 30 or more on all of them = done. Less = the green lines on the card tell us what to take next.
 
+## 2b. No cheap phone at hand? Your players' phones tell us (28 Dec)
+Roblox measures every player. **Creator Hub > GYM ARC > Monitoring > Performance > tab Client.** The charts only show up with 100 or more players a day.
+1. [ ] **Just before you publish:** set the dates to the last 7 days and take a screenshot of the four charts below. That is our "before".
+2. [ ] **24 hours after Restart Servers**, and again **after 3 days** (weekend against weekend, so same days of the week): the same four charts, with **Breakdown by: Place Version**.
+
+| Chart | Look at | Good sign |
+|---|---|---|
+| Client frame rate | Android and iPhone lines, Filter By **P50**, then **P10** (the slowest tenth) | both higher than before |
+| Client memory usage percentage | Android | lower; close to 100% = phones about to crash |
+| Unexpected out-of-memory exits | Android and iPhone | fewer |
+| Client crash rate | all devices; a dashed line = too few players to trust | not higher |
+
+Also the tab **Server > Server frame rate**: it should stay at 60. Lower makes people in the game walk in jumps for everybody.
+3. [ ] Send us the screenshots. A sudden rise of crashes in the first hours: tell a session at once.
+
+We only say "60 fps on phones" when these charts or the SPEED TEST card show it.
+
 ## Known, not a fault to report
 - The benches are the heaviest spot on a phone: just at our limit. First idea for the next version: lighter people there.
 - **The black floor from your picture** is the dark rubber just inside the VIP room's door. On low graphics it turns pure black; on high graphics it is dark grey. Nothing is missing there. A lighter floor comes in a next version.
