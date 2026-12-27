@@ -29,6 +29,28 @@ local MENU_BUTTONS = 4 -- Shop, Body, Items, More
 -- Doctor checks that may say SKIP: nothing to measure at that moment, by design
 local MAY_REST = { CENTRE = true, GUIDE = true, TIER = true, RESTARM = true, NPCSTAGE = true, TRAINER = true, CHEST = true, BODYDRAWN = true }
 
+-- drawn height in inches, sole to top of head without hair (5'0" = 5.16 studs, Config/Body). Added up from joint to joint, so a
+-- pose, a lying body or a model that never stood in the world measures the same
+local CHAIN = { { "LeftLowerLeg", "LeftAnkle", "LeftKnee" }, { "LeftUpperLeg", "LeftKnee", "LeftHip" }, { "LowerTorso", "LeftHip", "Waist" }, { "UpperTorso", "Waist", "Neck" } }
+function Check.Inches(model: Instance): number?
+	local function at(part: string, joint: string): (number?, BasePart?)
+		local p = model:FindFirstChild(part)
+		local a = p and p:FindFirstChild(joint .. "RigAttachment")
+		if not (a and a:IsA("Attachment")) then return nil, nil end
+		return a.Position.Y, p :: BasePart
+	end
+	local ankle, foot = at("LeftFoot", "LeftAnkle")
+	local neck, head = at("Head", "Neck")
+	if not (ankle and foot and neck and head) then return nil end
+	local studs = foot.Size.Y / 2 + ankle + head.Size.Y / 2 - neck
+	for _, c in ipairs(CHAIN) do
+		local low, high = at(c[1], c[2]), at(c[1], c[3])
+		if not (low and high) then return nil end
+		studs += high - low
+	end
+	return studs / 5.16 * 60
+end
+
 -- faults of the live version that were looked at and are no fault for a player: counted as "known", never a FAIL
 -- { Doctor check, words that must be in the line, why }
 Check.Known = {
@@ -601,7 +623,79 @@ function Check.ServerMain(holder)
 		assert(not PlayerData.IsPersistent(player), "this is a REAL save: stopped")
 		must(ask(25, "play"))
 		b.want(player.Character ~= nil and root() ~= nil, "no character after PLAY")
+		-- (28 Dec) a new player's first look: from above, down at the first bench. It never ran, the menu still held the camera
+		if inTutorial() and reps() == 0 and (data().onboarding.tutorialStep or 0) <= 1 and not player:GetAttribute("FirstMinute") then
+			local look = must(ask(5, "firstLook"))
+			b.want(look.down < -0.6, string.format("the first camera doesn't look down at the first bench: look y %.2f | want under -0.60", look.down))
+			-- (28 Dec) the first arrow pointed left, beside the bench: from the spawn and three more spots it leads to the bench or is not there
+			local home, bad = root().CFrame, {}
+			-- (the last five are far away, east and west: there the strip may go round things, but it must end at the bench)
+			local spots = { { 0, 0 }, { 0, 6 }, { 6, 5 }, { -7, 4 }, { 48, -21 }, { 38, 5 }, { -27, 4 }, { -32, -21 }, { 27, -2 } }
+			for i, d in ipairs(spots) do
+				if i > 1 then player.Character:PivotTo(home + Vector3.new(d[1], 0, d[2])) task.wait(1.6) end
+				local a = must(ask(12, "trail"))
+				if not a.outline then table.insert(bad, i .. ": no bench is outlined")
+				elseif a.through ~= "" then table.insert(bad, i .. ": it runs through the " .. a.through)
+				elseif i > 4 and (a.pieces == 0 or a.gap > 5) then table.insert(bad, string.format("%d: %d pieces, ends %.1f studs from the bench", i, a.pieces, a.gap))
+				elseif i <= 4 and a.pieces > 0 and a.angle > 35 then table.insert(bad, string.format("%d: %d degrees off", i, a.angle)) end
+			end
+			player.Character:PivotTo(home)
+			task.wait(1)
+			b.want(#bad == 0, "the first floor arrow doesn't lead to the bench (spot " .. table.concat(bad, ", ") .. ") | want 35 degrees or less or no arrow, from far away an end within 5 studs")
+		end
 		b.note("in the gym " .. math.floor(workspace.DistributedGameTime) .. " s after Play started")
+	end })
+	-- (28 Dec) graphics level 1: four painted light layers on each other made the floor white
+	table.insert(B, { "phonefloor", 40, false, function(b)
+		local before = workspace:GetAttribute("TestLowEnd")
+		set("TestLowEnd", true)
+		task.wait(9)
+		local got = ask(6, "floorLayers")
+		set("TestLowEnd", before)
+		must(got)
+		b.want(got.phone and got.tiles > 50, string.format("phone look %s, floor light tiles showing %d | want true, over 50", tostring(got.phone), got.tiles))
+		b.want(got.pools == 0, got.pools .. " Pool_ pictures lie on top of the floor light | want 0")
+		b.want(got.wash >= 0.7, string.format("BayWash / AisleWash too strong: transparency %.2f | want 0.70 or more", got.wash))
+		b.want(got.warm >= 0.75, string.format("WarmLight floor too strong: transparency %.2f (%s) | want 0.75 or more", got.warm, got.warmName))
+		-- (28 Dec) from graphics 5 up the real lamps shone on top of the painted light: floor brightness 31 -> 120
+		b.want(got.lamps > 100 and got.lampLight <= 0.08, string.format("%d hall lamps still shine at %.2f on average over the painted floor | want over 100 lamps, 0.08 or less", got.lamps, got.lampLight))
+		b.note(string.format("%d tiles, %d pools, wash %.2f, warm %.2f, lamps %.2f", got.tiles, got.pools, got.wash, got.warm, got.lampLight))
+		task.wait(5)
+	end })
+	-- (28 Dec, owner: "i think npcs max height should be 6'6 too") sole to top of head; statues left out
+	table.insert(B, { "heights", 40, true, function(b)
+		local Server = game:GetService("ServerScriptService").Server
+		local Npc, Trainers = require(Server.NpcService), require(ReplicatedStorage.Shared.Config.Trainers)
+		local cap = require(ReplicatedStorage.Shared.Config.GrowthSpurts).MaxHeightInches
+		local seen, tallest, who = 0, 0, "nobody"
+		local function look(name: string, model: Instance, times: number?)
+			local inches = Check.Inches(model)
+			if not inches then return end
+			inches *= times or 1
+			seen += 1
+			if inches > tallest then tallest, who = inches, name end
+			b.want(inches <= cap + 0.5, string.format("%s stands %.1f inches tall | want %d or less", name, inches, cap))
+		end
+		for _, h in ipairs(workspace:GetDescendants()) do
+			local m = h:IsA("Humanoid") and h.Parent
+			if m and m:IsA("Model") and not Players:GetPlayerFromCharacter(m) and m.Name ~= "FrostTitanStatue" then look(m.Name, m) end
+		end
+		local shown = ReplicatedStorage:WaitForChild("TrainerModels", 20)
+		waitFor(20, function() return shown ~= nil and #shown:GetChildren() >= #Trainers.List end)
+		b.want(shown ~= nil and #shown:GetChildren() >= #Trainers.List, "not every trainer has a model to measure")
+		for _, m in ipairs(if shown then shown:GetChildren() else {}) do
+			local last = #Trainers.Stages
+			look(m.Name .. " fully evolved", m, if Trainers.StageScale then Trainers.StageScale(m.Name, last) else 1 + Trainers.FollowerScalePerStage * (last - 1))
+		end
+		-- a list that asks for a giant still gets 6'6": both ways an NPC gets a size
+		local made = Npc.Build({ name = "HeightTest", scale = { height = 1.9, width = 1, depth = 1, head = 1 } }, CFrame.new(0, -300, 0))
+		made.Parent = workspace
+		look("an NPC built at 9'6\"", made)
+		Npc.ApplyBody(made, 1.9, 1)
+		look("an NPC resized to 9'6\"", made)
+		made:Destroy()
+		b.want(seen >= 20, "only " .. seen .. " people measured | want 20 or more")
+		b.note(string.format("%d people, tallest %s %.1f inches", seen, who, tallest))
 	end })
 	-- the new first minute (26 Dec). Workspace.TestStart = "new" before Play: played to its end with the real LIFT / GROW! code. Else: nothing of it may show
 	table.insert(B, { "newstart", 110, true, function(b)
@@ -1380,6 +1474,58 @@ function Check.ClientMain(holder)
 		assert(waitFor(9, function() return player:GetAttribute("MenuPlayed") == true end), "not in the game 9 s after PLAY")
 		task.wait(2)
 		return true
+	end
+	function do_.firstLook() return { down = camera.CFrame.LookVector.Y } end
+	-- the gold trail on the floor: how far its nearest piece points away from the outlined machine (degrees)
+	function do_.trail()
+		local mark, folder = camera:FindFirstChild("GuideOutline"), camera:FindFirstChild("GuidePath")
+		local machine = mark and mark.Enabled and mark.Adornee
+		local got = { outline = machine ~= nil, pieces = 0, angle = 0, gap = 99, through = "" }
+		local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if not (machine and folder and me) then return got end
+		local best, flat = math.huge, Vector3.new(1, 0, 1)
+		local goal = machine:GetBoundingBox().Position
+		local solid = {} -- the solid parts of the other machines (not of one you stand at)
+		for _, m in ipairs(game:GetService("CollectionService"):GetTagged("Machine")) do
+			if m == machine or not m:IsDescendantOf(workspace) or ((m:GetPivot().Position - me.Position) * flat).Magnitude < 4 then continue end
+			for _, p in ipairs(m:GetDescendants()) do if p:IsA("BasePart") and p.CanCollide then table.insert(solid, { p, m }) end end
+		end
+		for _, d in ipairs(folder.Ribbon:GetChildren()) do
+			if not (d:IsA("Beam") and d.Enabled) then continue end
+			got.pieces += 1
+			local from, to = d.Attachment0.WorldPosition, d.Attachment1.WorldPosition
+			if got.gap == 99 then got.gap = ((to - goal) * flat).Magnitude end -- (the first piece is the end of the strip: they are laid from the machine back)
+			for _, x in ipairs(solid) do
+				if ((x[1].Position - to) * flat).Magnitude > 9 then continue end
+				for k = 0, 8 do
+					local q = from:Lerp(to, k / 8)
+					local at = x[1].CFrame:PointToObjectSpace(Vector3.new(q.X, x[1].Position.Y, q.Z))
+					if math.abs(at.X) < x[1].Size.X / 2 and math.abs(at.Z) < x[1].Size.Z / 2 and math.abs(at.Y) < x[1].Size.Y / 2 then got.through = tostring(x[2]:GetAttribute("MachineId")) end
+				end
+			end
+			local way, want, near = (to - from) * flat, (goal - from) * flat, ((from - me.Position) * flat).Magnitude
+			if near < best and way.Magnitude > 0.05 then best, got.angle = near, math.floor(math.deg(way:Angle(want)) + 0.5) end
+		end
+		return got
+	end
+	function do_.floorLayers()
+		local got = { phone = game:GetService("Lighting"):GetAttribute("PhoneGrade") == true, tiles = 0, pools = 0, wash = 1, warm = 1, warmName = "", lamps = 0, lampLight = 0 }
+		for _, name in ipairs({ "Gym", "ProGym" }) do
+			for _, l in ipairs(workspace[name]:GetDescendants()) do
+				if l:IsA("Light") and l.Enabled and not l:FindFirstAncestor("ArmRoom") and not l:FindFirstAncestor("Xmas") then got.lamps += 1 got.lampLight += l.Brightness end
+			end
+		end
+		got.lampLight /= math.max(got.lamps, 1)
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if not d:IsA("Decal") then continue end
+			local p = d.Parent
+			local group = p and p.Parent and p.Parent.Name
+			if group == "FloorLight" and d.Transparency < 1 then got.tiles += 1
+			elseif group == "StationPools" and d.Name == "Bake" and d.Transparency < 1 then got.pools += 1
+			elseif group == "BayWash" or group == "AisleWash" then got.wash = math.min(got.wash, d.Transparency)
+			elseif group == "WarmLight" and string.sub(p.Name, 1, 6) == "Floor_" and p.Name ~= "Floor_goal" and d.Transparency < got.warm then got.warm, got.warmName = d.Transparency, p.Name end
+		end
+		return got
 	end
 	function do_.calm()
 		return workspace.CurrentCamera.CameraType == Enum.CameraType.Custom and not UIBus.MomentOn()
