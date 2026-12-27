@@ -191,12 +191,16 @@ local function collect(car: Model, rec: Rec, rootCF: CFrame)
 		local tyre = list[1].Size.Y
 		local n = 0
 		-- (2026-11-08) wheel kit v2: the rash goes on the polished lip (every piece of that wheel has the same box)
-		local lip: BasePart? = nil
+		local lip: BasePart?, face: BasePart? = nil, nil
 		for _, p in list do
-			if p:GetAttribute("WheelRole") == "Lip" then
+			local role = p:GetAttribute("WheelRole")
+			if role == "Lip" then
 				lip = p
+			elseif role == "Face" then
+				face = p
 			end
 		end
+		lip = lip or face -- (27 Dec: the wheels drawn from photos have no lip of their own)
 		if lip then
 			lip:SetAttribute("RimCorner", key)
 			table.insert(rec.rims, lip)

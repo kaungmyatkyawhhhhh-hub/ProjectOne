@@ -9,6 +9,16 @@
 	build() returns an update(mph, gear, rpm) function; rpm is 0..1.
 ]]
 
+local Lighting = game:GetService("Lighting")
+local Live = require(script:WaitForChild("Live"))
+
+-- how bright a dash shines (SurfaceGui.Brightness; 27 Dec 2026, compared in a Play in the LP750: 1.1 looked like paper lit
+-- from behind, 0.55 like a real screen). Live.glow mixes them by the hour; every dash goes through it
+Live.BRIGHT.day = 0.7
+Live.BRIGHT.night = 0.6
+Live.BRIGHT.start = 0.85 -- while the start-up show runs
+Live.BRIGHT.pale = 0.55 -- faces with a white, yellow or pale background (Live.PALE), at any hour
+
 local DashGauges = {}
 
 type Update = (mph: number, gear: string, rpm: number) -> ()
@@ -132,8 +142,9 @@ local function bar(parent: Instance, pos: UDim2, color: Color3, label: string, v
 end
 
 local function clock(): string
-	local t = os.date("*t")
-	return string.format("%02d:%02d", t.hour, t.min)
+	-- (27 Dec 2026: the game's own clock, not the player's: the sun outside and the dash agree)
+	local h = Lighting.ClockTime % 24
+	return string.format("%02d:%02d", math.floor(h), math.floor(h % 1 * 60))
 end
 
 -- a round bezel (chrome or coloured ring) to sit a dial in
@@ -1708,6 +1719,19 @@ local STYLES: { [string]: (SurfaceGui) -> Update } = {
 	LiveEvo6 = function(gui)
 		return liveCluster(gui, "evo6")
 	end,
+	-- (27 Dec 2026) the CP9A's blue faces on the same drawing, and the CZ4A, GDB and ZC6
+	LiveEvo6B = function(gui)
+		return liveCluster(gui, "evo6b")
+	end,
+	LiveEvoX = function(gui)
+		return liveCluster(gui, "evox")
+	end,
+	LiveGDB = function(gui)
+		return liveCluster(gui, "gdb")
+	end,
+	LiveBRZ = function(gui)
+		return liveCluster(gui, "brz")
+	end,
 	LiveGC8 = function(gui)
 		return liveCluster(gui, "gc8")
 	end,
@@ -1771,21 +1795,30 @@ local STYLES: { [string]: (SurfaceGui) -> Update } = {
 	GallardoSL = gallardoSL,
 }
 
--- screens lit but below the bloom, so the numbers stay sharp in first person (owner, 2026-10-17)
-local BRIGHT = 1.1
+-- the ignition of the car you sit in: needles drop and lights go out when it is off, the start-up show plays when it comes on.
+-- quiet = without the show (the dash is only built again because the speed units changed)
+DashGauges.switch = Live.switch
 
-function DashGauges.build(panel: BasePart): Update
+function DashGauges.build(panel: BasePart, quiet: boolean?): Update
+	if not quiet then
+		Live.switch(true) -- (you just sat down: the engine starts by itself)
+	end
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Gauges"
 	gui.Face = Enum.NormalId.Back
 	gui.CanvasSize = Vector2.new(math.floor(panel.Size.X / panel.Size.Y * 300), 300)
 	gui.LightInfluence = 0
-	gui.Brightness = BRIGHT
+	gui.Brightness = Live.glow("")
 	gui.MaxDistance = 60
 	gui.Parent = panel
 	local style = panel:GetAttribute("Style")
 	local own = if type(style) == "string" then STYLES[style] else nil
+	if not own and type(style) == "string" and string.sub(style, 1, 4) == "Live" then
+		warn("[CityLegends] no dashboard called " .. style .. ": the plain strip is shown")
+	end
 	local update = if own then own(gui) elseif style == "BMWLive" then bmwLive(gui) elseif style == "BMWClassic" then bmwClassic(gui) elseif style == "BMWClassicGrey" then bmwClassic(gui, true) elseif style == "AMG" then amg(gui) elseif style == "AMGBiturbo" then amg(gui, true) elseif style == "G63" then g63(gui) elseif style == "AMGSls" then amg(gui, false, 220) elseif style == "Aston" then aston(gui) elseif style == "Urus" then urus(gui) elseif style == "Murcielago" then twinWithSmalls(gui, true, 9, 8, Color3.fromRGB(255, 90, 20), Color3.fromRGB(176, 182, 192), { { "OIL °C", "50", "150" }, { "OIL bar", "0", "10" }, { "FUEL", "0", "1" }, { "°C", "50", "130" } }) elseif style == "C6" then twinWithSmalls(gui, false, 7, 6.5, Color3.fromRGB(255, 110, 30), Color3.fromRGB(150, 156, 166), { { "FUEL", "E", "F" }, { "OIL", "0", "80" }, { "TEMP", "100", "280" }, { "VOLTS", "8", "18" } }) elseif style == "C7" then c7(gui) elseif style == "W212" then w212(gui) elseif style == "W213" then w213(gui) elseif style == "Gallardo" then gallardo(gui) elseif style == "SupraTRD" then supraTrd(gui) elseif style == "Toyota" then toyota(gui) elseif style == "Aventador" then aventador(gui, true) elseif style == "Lambo" then lambo(gui) elseif style == "Ferrari" then ferrari(gui) elseif style == "Ferrari599" then ferrari599(gui) else modern(gui)
+	-- (27 Dec 2026) the redrawn dashboards do their own start-up, lamps and switching off
+	local alive = type(style) == "string" and (string.sub(style, 1, 4) == "Live" or style == "AventadorSVJ")
 	-- (2026-11-07) the numbers printed on a screen as an odometer ("52918 mi", "TOTAL 51063 mi", "ODO 99137km"):
 	-- the car's real miles from now on
 	local odos: { { l: TextLabel, pre: string, unit: string, wide: number } } = {}
@@ -1823,20 +1856,26 @@ function DashGauges.build(panel: BasePart): Update
 	-- start-up: the screens fade up and the needles sweep to the end and back, like a real car
 	local started = os.clock()
 	local SWEEP = 1.6
+	local glowT = 0
 	return function(mph: number, g: string, rpm: number)
 		local t = os.clock() - started
-		if t < SWEEP then
-			gui.Brightness = BRIGHT * math.clamp(t / 0.5, 0, 1)
+		if alive then
+			update(mph, g, rpm)
+		elseif t < SWEEP then
+			gui.Brightness = Live.BRIGHT.start * math.clamp(t / 0.5, 0, 1)
 			local sweep = math.sin(math.clamp(t / SWEEP, 0, 1) * math.pi)
 			update(math.max(mph, sweep * 180), g, math.max(rpm, sweep))
 		else
-			gui.Brightness = BRIGHT
+			if t > glowT then
+				glowT = t + 1 -- (the hour goes by slowly: once a second)
+				gui.Brightness = Live.glow("")
+			end
 			update(mph, g, rpm)
 		end
 		local level = DashGauges.checkEngine
-		check.Visible = level == 1 or (level == 2 and os.clock() % 0.7 < 0.35)
+		check.Visible = not gui:GetAttribute("Lamps") and (level == 1 or (level == 2 and os.clock() % 0.7 < 0.35))
 		local set = DashGauges.cruiseMph
-		cruise.Visible = set ~= nil
+		cruise.Visible = set ~= nil and Live.power.on
 		if set then
 			cruise.Text = "CRUISE " .. math.floor((if KMH then set * 1.609 else set) + 0.5)
 		end

@@ -271,18 +271,22 @@ end
 
 ---------------------------------------------------------------------
 -- The real plate (27 Dec 2026, owner: "it look like its just a flat paper with license plate numbers instead of a license
--- plate", then "the license plate looks abit fake"): pressed metal, two screws in slots, seals, a holder behind it, and a raised
--- piece for every letter. The pieces lie in ReplicatedStorage.PlateKit (tools/plates/kit); attribute At = the piece's middle on
--- the plate in studs (x right as you read, y up, z towards you), Turn = how it is turned. Middles below: measured on eight real
--- plates (vault "2026-12-27 Number plate - real one against ours.md"), the same numbers as in tools/plates/kit/layout.py.
+-- plate", then "the license plate looks abit fake"): pressed metal, two screws in slots, seals, a holder behind it, and a piece for
+-- every letter. Version 5: a letter is ONE flat tile with its picture, flush in an opening of the sheet, because this far from the
+-- middle of the map the engine moves every corner of a mesh by up to 1/512 stud and chews a letter that is made of corners.
+-- The pieces lie in ReplicatedStorage.PlateKit (tools/plates/kit); attribute At = the piece's middle on the plate in studs (x right
+-- as you read, y up, z towards you), Turn = how it is turned. Middles below: measured on eight real plates (vault "2026-12-27 Number
+-- plate - real one against ours.md"), the same numbers as in tools/plates/kit/layout.py (tools/plates/test_plates.py compares them).
 -- A piece with a SurfaceAppearance: its picture is see-through where the sheet's paint shows, so its Color makes it black or red.
 ---------------------------------------------------------------------
 Plates.SIZE = Vector2.new(1.074, 0.486) -- 358 x 162 mm at 3 studs a metre
 Plates.DEEP = 0.039 -- from the sheet to the back of its holder: this much in front of the bodywork
 local MM = 0.003
-local BIG_X, BIG_Y = { -133.5 * MM, -86 * MM, -11 * MM, 35.5 * MM, 82 * MM, 129.5 * MM }, -4.5 * MM
+local BIG_X, BIG_Y = { -133.5 * MM, -86.5 * MM, -11 * MM, 36 * MM, 83 * MM, 130 * MM }, -4.5 * MM
 local SMALL_X, SMALL_Y = { 36 * MM, 65 * MM }, 54.5 * MM
-local PAINT = { private = Color3.fromRGB(24, 25, 28), taxi = Color3.fromRGB(184, 18, 28) }
+local TILE, SMALL_TILE, SMALL_DOWN = Vector2.new(47 * MM, 81 * MM), Vector2.new(29 * MM, 33 * MM), 2 * MM -- a digit's tile; line one's sits 2 mm lower than its digit
+local ROW = 314 * MM -- the open row of an event's plate
+local PAINT = { private = Color3.fromRGB(40, 41, 45), taxi = Color3.fromRGB(184, 18, 28) }
 
 -- the third line's letters in one picture (tools/plates/kit/paint.py, plate_names.png 1024 x 512, 12 in a row): pressed letters
 -- with their light and shade. "" = not uploaded yet, then the words are drawn with a font
@@ -351,7 +355,7 @@ function Plates.mount(o: Where): BasePart?
 	local size = o.size or Plates.SIZE
 	local k = Vector3.new(size.X / Plates.SIZE.X, size.Y / Plates.SIZE.Y, size.Y / Plates.SIZE.Y)
 	local real = Plates.valid(o.text) or string.match(o.text, "^(%u)%1%-[1-9]%d%d%d$") ~= nil
-	local function put(name: string, x: number, y: number, narrow: number, into: Instance): BasePart?
+	local function put(name: string, x: number, y: number, narrow: number, into: Instance, tall: number?): BasePart?
 		local piece = kit:FindFirstChild(name)
 		if not piece then
 			return nil
@@ -360,7 +364,7 @@ function Plates.mount(o: Where): BasePart?
 		local p = piece:Clone()
 		p:SetAttribute("At", nil)
 		p:SetAttribute("Turn", nil)
-		p.Size = piece.Size * k * Vector3.new(narrow, 1, 1)
+		p.Size = piece.Size * k * Vector3.new(narrow, tall or 1, 1)
 		if p:FindFirstChildOfClass("SurfaceAppearance") then
 			p.Color = PAINT[if o.kind == "taxi" then "taxi" else "private"]
 		end
@@ -372,10 +376,11 @@ function Plates.mount(o: Where): BasePart?
 		w.Parent = p
 		return p
 	end
-	-- Body = today's three lines; Blank = no words (an event's plate); Plain = the cheap one that street cars' numbers are drawn on
+	-- Body = today's three lines (Body2 = the same with other screws: they differ from car to car); Blank = no words (an event's
+	-- plate); Plain = the cheap one that street cars' numbers are drawn on
 	local tail = if o.kind == "taxi" then "Taxi" else ""
 	local body = if o.drawn or (not real and not kit:FindFirstChild("Blank")) then put("Plain" .. tail, 0, 0, 1, o.parent)
-		elseif real then put("Body" .. tail, 0, 0, 1, o.parent)
+		elseif real then (Plates.township(o.text) % 2 == 1 and put("Body2", 0, 0, 1, o.parent)) or put("Body" .. tail, 0, 0, 1, o.parent)
 		else put("Blank", 0, 0, 1, o.parent)
 	if not body then
 		return nil
@@ -393,22 +398,31 @@ function Plates.mount(o: Where): BasePart?
 		Plates.draw(sg, o.text, o.kind, true, o.car)
 		return body
 	end
-	put("Bolts" .. (if Plates.township(o.text) % 2 == 0 then 1 else 2), 0, 0, 1, body) -- (screws differ from car to car)
 	if real then
 		for i = 1, 6 do -- (two before the dash, four after it)
 			put("Big_" .. o.text:sub(if i > 2 then i + 1 else i, if i > 2 then i + 1 else i), BIG_X[i], BIG_Y, 1, body)
 		end
 		local town = tostring(Plates.township(o.text))
-		for i = 1, #town do
-			put("Small_" .. town:sub(i, i), SMALL_X[i], SMALL_Y, 1, body)
+		for i = 1, 2 do -- (a township of one digit: plain paint in the second opening)
+			if i <= #town then
+				put("Small_" .. town:sub(i, i), SMALL_X[i], SMALL_Y, 1, body)
+			else
+				put("Fill", SMALL_X[i], SMALL_Y - SMALL_DOWN, SMALL_TILE.X / TILE.X, body, SMALL_TILE.Y / TILE.Y)
+			end
 		end
 		if o.car and o.car ~= "" then
 			words(body, k, o.car, COLORS[if o.kind == "taxi" then "taxi" else "private"].fg)
 		end
-	else -- an event's plate or "LAUNCH 37": one line, as narrow as it must be
-		local step = math.min(0.141, 0.97 / #o.text)
+	else -- an event's plate or "LAUNCH 37": one line, as narrow as it must be, plain paint left and right of it
+		local step = math.min(TILE.X, ROW / #o.text)
 		for i = 1, #o.text do
-			put("Big_" .. o.text:sub(i, i), (i - (#o.text + 1) / 2) * step, BIG_Y, step / 0.141, body)
+			local c = o.text:sub(i, i):gsub("O", "0")
+			put(if kit:FindFirstChild("Big_" .. c) then "Big_" .. c else "Fill", (i - (#o.text + 1) / 2) * step, BIG_Y, step / TILE.X, body)
+		end
+		local rest = (ROW - step * #o.text) / 2
+		if rest > 0.0005 then
+			put("Fill", -(ROW - rest) / 2, BIG_Y, rest / TILE.X, body)
+			put("Fill", (ROW - rest) / 2, BIG_Y, rest / TILE.X, body)
 		end
 	end
 	return body

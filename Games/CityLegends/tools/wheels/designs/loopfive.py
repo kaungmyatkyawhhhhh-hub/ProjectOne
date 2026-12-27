@@ -16,11 +16,11 @@ INFO = dict(
     tyre_front=(0.235, 0.647, 0.83),
     tyre_rear=(0.305, 0.691, 0.82),
     deep=0.05,
-    paint=((64, 64, 68), 0.6, 0.36),
+    paint=((86, 86, 91), 0.6, 0.36),
     bright=((200, 201, 206), 0.85, 0.28),
     cap_rgb=(20, 20, 22),
     bolt_rgb=(38, 38, 41),
-    barrel_rgb=(60, 60, 64),
+    barrel_rgb=(74, 74, 78),
     caliper_rgb=(150, 152, 155),
     photo="Loopfive",
 )
@@ -31,6 +31,11 @@ def both(p):
     return p + [(u, -s) for u, s in reversed(p) if s != 0]
 
 
+def rear(w, p):
+    """a layer's own depths plus the wide rear wheel's extra depth (the maker adds `deep` to the main bowl only)"""
+    return [(r, d + w.deep * min(1.0, (1 - r) / 0.8) ** 1.2) for r, d in p]
+
+
 def build(w):
     w.bowl([(0.10, 0.108), (0.20, 0.096), (0.42, 0.052), (0.65, 0.027), (0.98, 0.002), (1.0, 0.0)])
     outer = w.area(both([(0.117, 0.018), (0.124, 0.046), (0.146, 0.074), (0.178, 0.092), (0.225, 0.0965), (0.30, 0.0945), (0.45, 0.0855), (0.56, 0.079), (0.655, 0.0755), (0.705, 0.081), (0.75, 0.104), (0.93, 0.2405), (1.05, 0.33)]), round=0.02)
@@ -39,11 +44,11 @@ def build(w):
     face = ((outer & disc(1.0)) | ring(0.979, 1.0)) - pocket
     w.layer(face.grow(0.006), top=face, flank=0.012, edge=0.005, wall=lambda r: 0.20 - 0.10 * r, draft=0.22)
     # the sloping inner wall behind the thin rim edge
-    w.layer(ring(0.874, 0.992), bowl=[(0.874, 0.155), (0.898, 0.112), (0.962, 0.030), (0.985, 0.014), (0.992, 0.014)], edge=0.004, wall=0.05, draft=0.1)
+    w.layer(ring(0.874, 0.992), bowl=rear(w, [(0.874, 0.155), (0.898, 0.112), (0.962, 0.030), (0.985, 0.014), (0.992, 0.014)]), edge=0.004, wall=0.05, draft=0.1)
     # the hub plate: it flares out between the loops, then slants down to two corners; below it the seats of the bolts
     half = w.turn + 36
     wedge = w.area([(0.05, 0.10), (0.15, 0.052), (0.225, 0.046), (0.332, 0.060), (0.305, 0.0), (0.332, -0.060), (0.225, -0.046), (0.15, -0.052), (0.05, -0.10)], round=0.012, turn=half)
-    w.layer((wedge | disc(0.135)) - disc(0.09), bowl=[(0.09, 0.112), (0.175, 0.116), (0.215, 0.128), (0.355, 0.200)], edge=0.012, wall=0.10, draft=0.12)
+    w.layer((wedge | disc(0.135)) - disc(0.09), bowl=rear(w, [(0.09, 0.112), (0.175, 0.116), (0.215, 0.128), (0.355, 0.200)]), edge=0.012, wall=0.10, draft=0.12)
     seat = w.hole(0.217, 0, 0.047)
     w.layer(seat | w.area([(0.23, 0.020), (0.33, 0.034), (0.33, -0.034), (0.23, -0.020)], round=0.01), level=0.150, edge=0.010, wall=0.06, draft=0.1, relief=[sink(w.hole(0.217, 0, 0.040), 0.020, 0.006)])
     w.machined(face)

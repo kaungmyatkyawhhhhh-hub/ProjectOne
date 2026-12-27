@@ -26,13 +26,18 @@ INFO = dict(
 )
 
 
+def rear(w, p):
+    """a layer's own depths plus the wide rear wheel's extra depth (the maker adds `deep` to the main bowl only)"""
+    return [(r, d + w.deep * min(1.0, (1 - r) / 0.8) ** 1.2) for r, d in p]
+
+
 def build(w):
     w.bowl([(0.12, 0.095), (0.18, 0.088), (0.245, 0.050), (0.45, 0.032), (0.7, 0.014), (1.0, 0.0)])
     # the nut: a smooth outer ring, inside it 18 teeth that grip between 18 others
     nut = disc(0.178)
     slot = w.area([(0.154, 0.0125), (0.119, 0.0195), (0.119, -0.0195), (0.154, -0.0125)], round=0.0, n=18, turn=272)
     tooth = w.area([(0.138, 0.003), (0.110, 0.0155), (0.110, -0.0155), (0.138, -0.003)], round=0.0, n=18, turn=272)
-    w.layer(nut, bowl=[(0.10, 0.052), (0.135, 0.040), (0.16, 0.036), (0.178, 0.042)], edge=0.006, wall=0.10, draft=0.0, relief=[sink(slot - tooth, 0.020, 0.003)])
+    w.layer(nut, bowl=rear(w, [(0.10, 0.052), (0.135, 0.040), (0.16, 0.036), (0.178, 0.042)]), edge=0.006, wall=0.10, draft=0.0, relief=[sink(slot - tooth, 0.020, 0.003)])
     # the stem: two ridges that run on as the arms, a rib between them that stops before the fork
     stem = w.bar([(0.10, 0, 0.086), (0.25, 0, 0.080), (0.43, 0, 0.070)])
     inner = w.bar([(0.42, 0.0215, 0.028), (0.452, 0.030, 0.028), (0.603, 0.174, 0.026)], mirror=True, soft=0.02)

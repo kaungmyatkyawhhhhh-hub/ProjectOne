@@ -29,5 +29,47 @@ return function(G)
 		G.eyeAt = { CFrame.lookAt(O + Vector3.new(0, 4, 38), O + Vector3.new(0, 0, 6)), 34 }
 		return table.concat(names, " ")
 	end
+	-- _G.wheels({ ids }) = only the wheels: front left and rear left of up to 12 cars, two of them a car, seen from the side
+	G.wheels = function(ids)
+		lab.clear()
+		if G.wheelBox then
+			G.wheelBox:Destroy()
+		end
+		local box = Instance.new("Model")
+		box.Name = "WheelPage"
+		G.wheelBox = box
+		local names = {}
+		for i, id in ids do
+			local far = CFrame.new(O + Vector3.new(0, 60, 0))
+			lab.put(id, far)
+			task.wait(0.3)
+			for _, m in workspace.CurrentCamera:GetDescendants() do
+				local src = m:IsA("BasePart") and tostring(m:GetAttribute("SrcName"))
+				local w = src and (src:match("^(FL)_") or src:match("^(RL)_"))
+				if w and not m:IsDescendantOf(box) and (m.Position - far.Position).Magnitude < 14 then
+					local tyre = nil
+					for _, o in m.Parent:GetChildren() do
+						if tostring(o:GetAttribute("SrcName")):find("^" .. w .. "_Tyre") then
+							tyre = o
+						end
+					end
+					if tyre then
+						local n = (i - 1) * 2 + (if w == "FL" then 0 else 1)
+						local at = O + Vector3.new(0, 6.2 - (n // 6) * 3.1, (n % 6 - 2.5) * 3.1)
+						local c = m:Clone()
+						c.Anchored = true
+						c.CFrame = (m.CFrame - tyre.Position) + at
+						c.Parent = box
+					end
+				end
+			end
+			lab.clear()
+			table.insert(names, id)
+		end
+		box.Parent = workspace.CurrentCamera
+		local mid = O + Vector3.new(0, 6.2 - 3.1 * ((math.ceil(#ids / 3) - 1) / 2), 0)
+		G.eyeAt = { CFrame.lookAt(mid + Vector3.new(-22, 0, 0), mid), 30 }
+		return table.concat(names, " ")
+	end
 	return "car page ready"
 end

@@ -66,6 +66,9 @@ def arc_pts(c, r, a0, a1, n=40):
     return [polar(c, r, a0 + (a1 - a0) * i / n) for i in range(n + 1)]
 
 
+import live_dials as LD  # noqa: E402
+
+
 def lfa_thermo(A, x, y, col):
     A.round_rect(x - 1.1, y - 11, x + 1.1, y + 3, 1, col)
     for i in range(4):
@@ -158,8 +161,10 @@ def lfa(Spec, needle_sprite, add_needle):
     # left: water temperature, outside temperature, fuel
     W_ = [(101, 66), (84, 66), (62, 90), (46, 112), (34, 127)]
     A.line([(84, 66)] + arc_pts((236, 188), 207, 303, 283, 18)[0:] + [(30, 130)], (58, 66, 80), 0.9)
-    A.poly([(33.5, 128), (43, 128), (36, 160), (26, 160)], FILL)
-    A.line([(33.5, 128), (26, 160), (36, 160)], (222, 232, 244), 0.7)
+    if not LD.on:
+        A.poly([(33.5, 128), (43, 128), (36, 160), (26, 160)], FILL)
+    if not LD.on:
+        A.line([(33.5, 128), (26, 160), (36, 160)], (222, 232, 244), 0.7)
     A.text(102, 66.5, "130℃".replace("℃", ""), ROBO_B, 11, BLU, anchor="mm")
     A.text(118, 66.5, "℃".replace("℃", "°C"), REG, 9, BLU)
     A.line([(82, 66.5), (88, 66.5)], BLU, 0.8)
@@ -172,7 +177,8 @@ def lfa(Spec, needle_sprite, add_needle):
     A.text(44, 185, "22", ROBO_B, 13, BLU)
     A.text(69, 185.5, "°C", REG, 10, BLU)
     A.line([(34, 216)] + arc_pts((236, 188), 207, 262, 233, 22) + [(78, 300)], (58, 66, 80), 0.9)
-    A.poly([(62, 283), (71, 278), (86, 298), (75, 301)], FILL)
+    if not LD.on:
+        A.poly([(62, 283), (71, 278), (86, 298), (75, 301)], FILL)
     A.line([(46, 212), (51, 212)], DIM, 0.7) if False else None
     A.text(50, 212, "1/1", ROBO_B, 9.5, BLU)
     lfa_fuel(A, 80, 245, BLU)
@@ -180,8 +186,10 @@ def lfa(Spec, needle_sprite, add_needle):
 
     # right: oil temperature, clock (live), oil pressure
     A.line([(397, 66)] + arc_pts((245, 188), 207, 57, 77, 18) + [(450, 130)], (58, 66, 80), 0.9)
-    A.poly([(437, 128), (447, 128), (454, 160), (444, 160)], FILL)
-    A.line([(447, 128), (454, 160), (444, 160)], (222, 232, 244), 0.7)
+    if not LD.on:
+        A.poly([(437, 128), (447, 128), (454, 160), (444, 160)], FILL)
+    if not LD.on:
+        A.line([(447, 128), (454, 160), (444, 160)], (222, 232, 244), 0.7)
     A.text(373, 66.5, "160", ROBO_B, 11, BLU)
     A.text(391, 66.5, "°C", REG, 9, BLU)
     A.line([(397, 66.5), (402, 66.5)], BLU, 0.8)
@@ -203,12 +211,26 @@ def lfa(Spec, needle_sprite, add_needle):
     A.final = A.finish(A.S, blur=1.2, strength=0.25)
     sp.bg = A.final.resize((round(sp.W * sp.bg_scale), round(sp.H * sp.bg_scale)), Image.LANCZOS)
 
+    if LD.on:  # water 40-130, oil 40-160, fuel, oil pressure 0-8: curved bars along the thin lines, filling upwards
+        B = Art(REF, box, S=6, bg=(0, 0, 0))
+        up = [(26, 160), (29.5, 145), (33.5, 128), (47, 98), (62, 76), (84, 67), (84, 77), (69, 84), (56, 104), (43, 128), (39, 145), (36, 160)]
+        B.poly(up, FILL)
+        B.poly([(480 - x, y) for x, y in up], FILL)
+        lo = [polar((236, 188), 206, a) for a in range(262, 237, -2)] + [(75, 301), (86, 298)] + [polar((236, 188), 195, a) for a in range(240, 263, 2)]
+        B.poly(lo, FILL)
+        B.poly([(481 - x, y) for x, y in lo], FILL)
+        B.final = B.finish(B.S, blur=1, strength=0)
+        LD.bar(sp, B, (24, 66, 86, 160), "waterC", "up", [(40, 0), (70, 0.165), (100, 0.61), (130, 1)], black=True)
+        LD.bar(sp, B, (394, 66, 456, 160), "oilC", "up", [(40, 0), (100, 0.585), (160, 1)], black=True)
+        LD.bar(sp, B, (28, 214, 88, 302), "fuel", "up", [(0, 0), (1, 1)], black=True)
+        LD.bar(sp, B, (393, 214, 453, 302), "oilBar", "up", [(0, 0), (4, 0.52), (8, 1)], black=True)
     # the oil pressure bar rises with the revs; it fills left to right, as it climbs that way
     O = Art(REF, box, S=6, bg=(0, 0, 0))
     O.poly([(400, 300), (410, 300), (433, 266), (424, 263)], FILL)
     O.final = O.finish(O.S, blur=1, strength=0)
     im, left, top_ = sp.box(O, (398, 260, 436, 302), black=True)
-    sp.fills.append({"im": im, "left": left, "top": top_, "pts": [(0, 0.12), (1, 0.34), (5, 0.8), (9, 1.0)]})
+    if not LD.on:
+        sp.fills.append({"im": im, "left": left, "top": top_, "pts": [(0, 0.12), (1, 0.34), (5, 0.8), (9, 1.0)]})
     # the water bar creeps up a little when worked hard
     for v, k in ((6.5, 0), (8.0, 1)):
         W = Art(REF, box, S=6, bg=(0, 0, 0))
@@ -216,7 +238,8 @@ def lfa(Spec, needle_sprite, add_needle):
         W.poly([(35 + 1.4 * k + 1.4, y0), (45 + 1.4 * k, y0), (43.6, y1), (33.8, y1)], FILL)
         W.final = W.finish(W.S, blur=1, strength=0)
         im, left, top_ = sp.box(W, (28, 108, 50, 128), black=True)
-        sp.blocks.append({"im": im, "left": left, "top": top_, "v": v})
+        if not LD.on:
+            sp.blocks.append({"im": im, "left": left, "top": top_, "v": v})
 
     # the needle, over the marks, under the digits
     RED = (232, 40, 26)
@@ -352,14 +375,23 @@ def maybach(Spec, needle_sprite, add_needle, glyph):
     A.poly([(96, 220), (100, 222), (96, 224)], WHT)
     for i, (a0, a1, c0) in enumerate(((201, 190, (150, 190, 236)), (189, 179, (240, 240, 246)), (178, 168, (106, 116, 170)), (167, 156, (106, 116, 170)))):
         pts = arc_pts(L, 88, a0, a1, 8)
-        A.line(pts, c0, 1.9)
+        A.line(pts, (38, 42, 66) if LD.on else c0, 1.9)
     A.text(453, 224, "50", ARIAL_BI, 7, WHT)
     A.text(490, 233, "90", ARIAL_BI, 6.6, WHT)
     A.text(524, 224, "130", ARIAL_BI, 7, WHT)
     A.line([(491, 213), (491, 222)], (46, 110, 236), 2.2)
     A.line([(484, 224), (498, 224)], (46, 110, 236), 1.6)
     for i, (a0, a1, c0) in enumerate(((201, 190, (106, 116, 170)), (189, 179, (106, 116, 170)), (178, 168, (106, 116, 170)), (167, 156, (232, 90, 130)))):
-        A.line(arc_pts(Rc, 88, a0, a1, 8), c0, 1.9)
+        A.line(arc_pts(Rc, 88, a0, a1, 8), (tuple(c // 3 for c in c0) if i == 3 else (38, 42, 66)) if LD.on else c0, 1.9)
+    if LD.on:
+        B = Art(A.name, (int(A.ox), int(A.oy), int(A.ox + A.W), int(A.oy + A.H)), S=S, bg=(0, 0, 0))
+        for i, (a0, a1) in enumerate(((201, 190), (189, 179), (178, 168), (167, 156))):
+            B.line(arc_pts(L, 88, a0, a1, 8), (150, 190, 236) if i == 0 else (240, 240, 246), 1.9)
+            B.line(arc_pts(Rc, 88, a0, a1, 8), (150, 190, 236) if i == 0 else ((232, 90, 130) if i == 3 else (240, 240, 246)), 1.9)
+        B.final = B.finish(B.S, blur=1, strength=0)
+        for c, bind, pts in ((L, "fuel", [(0, 0), (1, 1)]), (Rc, "waterC", [(50, 0.03), (90, 0.5), (130, 1)])):
+            x0, x1 = polar(c, 89, 201)[0], polar(c, 89, 156)[0]
+            LD.bar(sp, B, (x0, c[1] + 78, x1, c[1] + 90), bind, "right", pts, black=True)
 
     # the middle: lines, assist icons, the media tile
     A.line([(207, 99), (282, 99)], (222, 226, 240), 1.0)

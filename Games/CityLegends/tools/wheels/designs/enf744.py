@@ -52,7 +52,7 @@ def build(w):
     w.layer(boss.join(disc(0.16), 0.03), bowl=[(0.1, 0.150), (0.3, 0.150)], edge=0.012, wall=0.10, draft=0.12, relief=[sink(w.hole(0.205, 0, 0.056, turn=boss_at), 0.045, 0.006)])
     # the shelf on the rim's inner slope, one piece in every window
     wide = w.area([(0.70, 0.245), (0.90, 0.300), (0.90, -0.300), (0.70, -0.245)], round=0.012)
-    slim = w.area([(0.70, 0.075), (0.90, 0.100), (0.90, -0.100), (0.70, -0.075)], round=0.012, turn=boss_at)
+    slim = w.area([(0.70, 0.100), (0.90, 0.128), (0.90, -0.128), (0.70, -0.100)], round=0.012, turn=boss_at)
     w.layer((wide | slim) & ring(0.822, 0.884), bowl=[(1.0, 0.125), (0.8, 0.140)], edge=0.010, wall=0.04, draft=0.1)
     w.bolts(r=0.205, n=5, turn=boss_at, level=0.092, size=0.034, style="round")
     w.cap(r=0.101, height=0.002, dome=0.006)

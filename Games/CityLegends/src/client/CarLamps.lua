@@ -19,6 +19,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Cars = require(Shared:WaitForChild("Cars"))
 local Config = require(Shared:WaitForChild("Config"))
 
+local LampLife = require(script.Parent:WaitForChild("LampLife")) -- (27 Dec 2026) bulbs fade, LEDs snap, unlock show, extra lamps
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 
@@ -159,7 +160,7 @@ local function build(model: Model): Car?
 		if d:IsA("BasePart") then
 			local src = d:GetAttribute("SrcName")
 			if type(src) == "string" and src:sub(1, 7) == "LampFx_" then
-				parts[src:sub(8)] = d
+				LampLife.add(parts, src:sub(8), d)
 			end
 		elseif d:IsA("SpotLight") and d.Name ~= "LampBeam" and d.Name ~= "TailRoadGlow" then -- (24 Dec: the tail lamps' red road light was taken for the headlight: red headlights)
 			d.Enabled = false
@@ -187,10 +188,7 @@ local function set(c: Car, name: string, transparency: number, colour: Color3?)
 	for _, side in { "L", "R" } do
 		local p = c.parts[name .. side]
 		if p then
-			p.Transparency = transparency
-			if colour then
-				p.Color = colour
-			end
+			LampLife.paint(c, name .. side, p, transparency, colour)
 		end
 	end
 end
@@ -387,12 +385,8 @@ local function applyTurn(c: Car, left: boolean, right: boolean)
 	end
 	c.left, c.right = left, right
 	for side, on in { L = left, R = right } do
-		for _, name in { "TurnF", "TurnR" } do
-			local p = c.parts[name .. side]
-			if p then
-				p.Transparency = if on then 0 else 1
-				p.Color = AMBER
-			end
+		for _, name in { "TurnF", "TurnR", "MirrorTurn" } do
+			LampLife.turn(c, name .. side, on, AMBER)
 		end
 	end
 end
@@ -521,7 +515,7 @@ local function step(dt: number)
 					local b = own.blinker
 					applyTurn(c, own.phase and (b == "L" or b == "H"), own.phase and (b == "R" or b == "H"))
 					applyRev(c, own.rev)
-				else
+				elseif not LampLife.show(c, 1 / 12, colourNow(c):Lerp(Color3.new(), 1 - L.DrlCoreLit), CarLamps.shown(c.id, "drl") == "drl") then
 					local b = (model:GetAttribute("Blinker") :: string?) or ""
 					applyBeam(c, (model:GetAttribute("Beam") :: string?) or "off")
 					applyTurn(c, phase and (b == "L" or b == "H"), phase and (b == "R" or b == "H"))
@@ -541,6 +535,7 @@ local function step(dt: number)
 				c.near = true
 			end
 			lightsFor(c, cam)
+			LampLife.step(c, cam, c.near, CarLamps.night(), CarLamps.wet)
 		end
 	end
 end

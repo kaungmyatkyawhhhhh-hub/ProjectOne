@@ -96,6 +96,34 @@ local LENS = {
 	Clear = { color = Color3.fromRGB(14, 16, 20), transparency = 0.72 }, -- (a smoked cover: the models' own is dark glass)
 } :: { [string]: { color: Color3, transparency: number } }
 
+-- (27 Dec) tail lamps that had no red in them with the lights off: seen on the tour of all 58 cars, against real photos.
+-- RED_PART: the red lens is in the model, under another name. RED_SHELL: the lamp is part of one big lamp picture; its own shell
+-- (LampFx_Tail) is a smoked red cover while the lights are off. (The DBX707's lamps really have no red: left alone.)
+CarFinish.RED_PART = {
+	lambrini_lp670 = "SeeThrough_Window2",
+	lambrini_lp700 = "SeeThrough_Lens_Orange",
+	ferrara_458spider = "SeeThrough_Window",
+	bugotti_veyron = "Body_detail_glass_red",
+	bugotti_veyron_sport = "SeeThrough_RED_L",
+	bugotti_veyron_top = "SeeThrough_RED_BLASS",
+	bugotti_chiron = "SeeThrough_Chironred_glass",
+	bugotti_chiron_pursport = "SeeThrough_RED_GLASS",
+	bugotti_chiron_supersport = "SeeThrough_red_glass",
+} :: { [string]: string }
+CarFinish.RED_SHELL = { lambrini_sto = true, lambrini_performante = true, lambrini_urusp = true, lambrini_revuelto = true } :: { [string]: boolean }
+
+-- a tail lamp's shell with the lights off (Driving and LampLife call it too)
+function CarFinish.shellOff(t: BasePart)
+	if t:GetAttribute("RedOff") then
+		t.Material = Enum.Material.SmoothPlastic
+		t.MaterialVariant = GLASS
+		t.Color = Color3.fromRGB(96, 6, 10)
+		t.Transparency = 0.42
+	else
+		t.Transparency = 1
+	end
+end
+
 local function bare(p: BasePart)
 	local sa = p:FindFirstChildOfClass("SurfaceAppearance")
 	if sa then
@@ -277,7 +305,7 @@ function CarFinish.apply(id: string, skin: Instance)
 		if PLAIN_PAINT[src] then
 			gloss(d)
 		end
-		if not full then
+		if not full and src:sub(1, 19) ~= "SeeThrough_Lens_Red" then
 			continue
 		end
 		if src:sub(1, 10) == "Body_Paint" then

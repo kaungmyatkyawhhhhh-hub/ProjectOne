@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from cluster_art import ARIAL, ARIAL_B, ARIAL_BI, REG, ROBO_B, TECH, Art, font  # noqa: F401
+import live_dials as LD
 from cluster_lfa_maybach import band_mask, blend, field, polar, smooth  # noqa: F401
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -217,7 +218,10 @@ def brz(Spec, needle_sprite, add_needle, glyph, solid_gear):
     add_needle(sp, blade(FR - 1.0, 6.0, 2.4, 1.4, 8.5), HF[0], HF[1], "fuel", [(0, FA1), (1, FA0)])
     # the water needle (still, at running heat: the middle of its arc) as a piece that is always shown
     wim = blade(WR - 1.0, 6.0, 2.4, 1.4, 8.5).rotate(-(WA0 + WA1) / 2, resample=Image.BICUBIC, expand=True)
-    sp.shows.append({"im": wim, "left": HW[0] - wim.width / sp.A / 2 - sp.ox, "top": HW[1] - wim.height / sp.A / 2 - sp.oy, "when": None})
+    if LD.on:
+        add_needle(sp, blade(WR - 1.0, 6.0, 2.4, 1.4, 8.5), HW[0], HW[1], "waterCH", [(0, WA1), (0.5, (WA0 + WA1) / 2), (1, WA0)])
+    else:
+        sp.shows.append({"im": wim, "left": HW[0] - wim.width / sp.A / 2 - sp.ox, "top": HW[1] - wim.height / sp.A / 2 - sp.oy, "when": None})
 
     # ---- the screens: the digital speed + unit (right), the odometer + unit (low)
     def seg_font(name, h, w, t, gap, adv, chars, slant=0.0):

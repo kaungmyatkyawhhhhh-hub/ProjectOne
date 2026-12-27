@@ -2,80 +2,17 @@
 -- The Horizon BNR34's multi-function display (2026-11-21): the small screen on top of the dash (CarSkin.MFD_RECT
 -- places the "DashMfd" part; Driving builds and feeds it). Like the real car's: three round gauges (BOOST with the
 -- peak held, OIL TEMP, WATER TEMP) and a row of read-outs (THROTTLE %, INTAKE and EXHAUST temperature, VOLTS).
--- The game has no turbo, oil or exhaust model, so the numbers are made from the car's own revs, throttle, speed and
--- the time since the engine started (R34Mfd.step: boost that spools with the revs and lags, temperatures that warm
--- up over a few minutes and climb under load); the water temperature also moves the cluster's TEMP needle
--- (DashGauges.waterShare). Cheap on phones: the screen is redrawn 20 times a second and only while the camera is
--- in the car or close to it; the numbers keep running either way.
+-- The readings come from the engine model (EngineSim.now: boost that spools with the revs and lags, temperatures that
+-- warm up and climb under load; until 27 Dec 2026 that model lived here). Cheap on phones: the screen is redrawn 20 times
+-- a second and only while the camera is in the car or close to it.
 
-local DashGauges = require(script.Parent:WaitForChild("DashGauges"))
+local EngineSim = require(script.Parent:WaitForChild("EngineSim"))
+local Live = require(script.Parent:WaitForChild("DashGauges"):WaitForChild("Live"))
 
 local R34Mfd = {}
 
-R34Mfd.REDLINE = 8000 -- (CarStats: the RB26's 8,000)
 R34Mfd.HZ = 20
 R34Mfd.NEAR = 14 -- studs from the screen: redrawn only this close (or in the interior view)
-
-export type Sim = {
-	boost: number, -- x100 kPa (bar): -0.7 vacuum .. ~1.0 on full boost
-	peak: number,
-	peakT: number, -- seconds the peak has been held
-	water: number, -- deg C
-	oil: number,
-	intake: number,
-	exhaust: number,
-	volt: number,
-	thr: number, -- 0..1, eased
-	run: number, -- seconds since the engine started
-}
-
-function R34Mfd.newSim(): Sim
-	return { boost = 0, peak = 0, peakT = 0, water = 30, oil = 30, intake = 30, exhaust = 60, volt = 12.4, thr = 0, run = 0 }
-end
-
-local function ease(v: number, target: number, rate: number, dt: number): number
-	return v + (target - v) * (1 - math.exp(-rate * dt))
-end
-
--- one step of the made-up engine readings. rpmShare 0..1 of the redline, throttle 0..1
-function R34Mfd.step(s: Sim, dt: number, rpmShare: number, throttle: number, on: boolean, mph: number)
-	dt = math.clamp(dt, 0, 0.5)
-	local rpm = math.clamp(rpmShare, 0, 1.05) * R34Mfd.REDLINE
-	if not on then
-		s.run = 0
-		s.boost = ease(s.boost, 0, 3, dt)
-		s.thr = ease(s.thr, 0, 10, dt)
-		s.volt = ease(s.volt, 12.4, 2, dt)
-		s.water = ease(s.water, 30, 0.004, dt)
-		s.oil = ease(s.oil, 30, 0.004, dt)
-		s.exhaust = ease(s.exhaust, 60, 0.05, dt)
-		s.intake = ease(s.intake, 30, 0.05, dt)
-		return
-	end
-	s.run += dt
-	s.thr = ease(s.thr, math.clamp(throttle, 0, 1), 12, dt)
-	-- boost: vacuum off the throttle; the twin turbos come in from ~3,000 and are full by ~4,500
-	local spool = math.clamp((rpm - 2600) / 2000, 0, 1)
-	local target = -0.7 + s.thr * (0.7 + 1.0 * spool) -- (1.0 bar: a stock car's full boost)
-	local rate = if target > s.boost then 0.8 + 3.2 * spool else 7 -- lag up, the blow-off down
-	s.boost = ease(s.boost, target, rate, dt)
-	if s.boost >= s.peak then
-		s.peak, s.peakT = s.boost, 0
-	else
-		s.peakT += dt
-		if s.peakT > 4 then -- (held 4 s, then it falls back to the needle)
-			s.peak = ease(s.peak, s.boost, 1.5, dt)
-		end
-	end
-	-- temperatures: warm up over a few minutes (sped up for the game), then climb a little under load
-	local load = s.thr * (0.4 + 0.6 * rpm / R34Mfd.REDLINE)
-	local cool = math.clamp(mph / 60, 0, 1) -- air through the radiator
-	s.water = ease(s.water, 84 + 10 * load - 4 * cool, 0.03, dt)
-	s.oil = ease(s.oil, s.water + 6 + 18 * load, 0.02, dt)
-	s.intake = ease(s.intake, 32 + 22 * math.max(s.boost, 0) - 4 * cool, 0.4, dt)
-	s.exhaust = ease(s.exhaust, 320 + 560 * load + 120 * rpm / R34Mfd.REDLINE, 0.6, dt)
-	s.volt = ease(s.volt, 14.2 - 0.25 * math.clamp(1 - rpm / 1500, 0, 1), 2, dt)
-end
 
 -- ------------------------------------------------------------------ the screen
 local AMBER = Color3.fromRGB(255, 176, 48)
@@ -175,7 +112,7 @@ function R34Mfd.build(model: Instance): ((dt: number, mph: number, rpmShare: num
 	gui.Face = Enum.NormalId.Back -- (CarSkin: the back face looks at the driver)
 	gui.CanvasSize = Vector2.new(math.floor(panel.Size.X / panel.Size.Y * 200), 200)
 	gui.LightInfluence = 0 -- lit by day and night, like the real screen
-	gui.Brightness = 1.1
+	gui.Brightness = Live.glow("")
 	gui.MaxDistance = 40
 	gui.Parent = panel
 	local back = Instance.new("Frame")
@@ -190,16 +127,9 @@ function R34Mfd.build(model: Instance): ((dt: number, mph: number, rpmShare: num
 	for i, name in { "THR", "INT", "EXH", "VOLT" } do
 		row[i] = label(back, name, (i - 1) * 0.25, 0.8, 0.25, 0.17, nil, Enum.TextXAlignment.Center)
 	end
-	local sim = R34Mfd.newSim()
 	local acc = 0
-	local wasOn = false
-	return function(dt: number, mph: number, rpmShare: number, throttle: number, on: boolean)
-		if on and not wasOn then
-			sim.peak, sim.peakT = -1, 0 -- (a fresh start clears the peak)
-		end
-		wasOn = on
-		R34Mfd.step(sim, dt, rpmShare, throttle, on, mph)
-		DashGauges.waterShare = math.clamp((sim.water - 50) / 80, 0, 1) -- (the cluster's TEMP: C at 50, H at 130)
+	-- (the middle three aren't read any more: EngineSim knows them; Driving/Render still hands them over)
+	return function(dt: number, _mph: number, _rpmShare: number, _throttle: number, on: boolean)
 		acc += dt
 		if acc < 1 / R34Mfd.HZ then
 			return
@@ -212,10 +142,15 @@ function R34Mfd.build(model: Instance): ((dt: number, mph: number, rpmShare: num
 			return
 		end
 		back.Visible = on -- (dark with the engine off)
+		local glow = Live.glow("", Live.since() < Live.SWEEP_TIME)
+		if math.abs(gui.Brightness - glow) > 0.01 then
+			gui.Brightness = glow
+		end
+		local sim = EngineSim.now
 		boost(sim.boost, sim.peak, string.format("%+.2f", sim.boost))
 		oil(sim.oil, nil, string.format("%d", math.floor(sim.oil + 0.5)))
 		water(sim.water, nil, string.format("%d", math.floor(sim.water + 0.5)))
-		row[1].Text = string.format("THR %3d%%", math.floor(sim.thr * 100 + 0.5))
+		row[1].Text = string.format("THR %3d%%", math.floor(sim.throttle * 100 + 0.5))
 		row[2].Text = string.format("INT %d°", math.floor(sim.intake + 0.5))
 		row[3].Text = string.format("EXH %d°", math.floor(sim.exhaust + 0.5))
 		row[4].Text = string.format("%.1fV", sim.volt)

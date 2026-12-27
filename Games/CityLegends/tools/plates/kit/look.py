@@ -1,5 +1,5 @@
 """look.py: pictures of the plate in real daylight (Blender 3.6, Cycles). Two uses:
-  blender -b --factory-startup --python tools/plates/kit/look.py -- gate <folder>            front, side, back, three-quarter of PlateKit3.glb
+  blender -b --factory-startup --python tools/plates/kit/look.py -- gate <folder>            front, side, back, three-quarter of PlateKit5.glb
   blender -b --factory-startup --python tools/plates/kit/look.py -- job <folder> <job.json>  one picture as in a real photo (camera, light)"""
 import bpy, json, math, os, sys
 from mathutils import Vector as Vec, Matrix
@@ -35,9 +35,10 @@ def car(color, back=.0135, rough=.25, bump=True):
 
 if mode == 'gate':
     sc = scene('city.exr', 1.0, 40, (2.2, (.5, -.8, 1.)))
-    bpy.ops.import_scene.gltf(filepath=D + '/PlateKit3.glb')
-    for n, eye, at, fov, size in (('front', (0, -.95, -.1), (0, 0, -.1), 26, (1200, 1140)), ('side', (.7, -.12, 0), (.1, .02, 0), 20, (900, 500)), ('threequarter', (.30, -.27, .07), (.03, 0, -.006), 40, (1400, 800)), ('back', (-.4, .6, .2), (0, 0, -.1), 36, (900, 700))):
-        camera(sc, eye, at, fov, size); shoot(sc, f'{D}/PlateKit3_{n}.png')
+    sc.cycles.samples = 24                             # (evidence pictures; the PC is shared: start Blender with -t 2, below normal)
+    bpy.ops.import_scene.gltf(filepath=D + '/PlateKit5.glb')
+    for n, eye, at, fov, size in (('front', (0, -.95, -.1), (0, 0, -.1), 26, (900, 855)), ('side', (.7, -.12, 0), (.1, .02, 0), 20, (630, 350)), ('threequarter', (.30, -.27, .07), (.03, 0, -.006), 40, (1050, 600)), ('back', (-.4, .6, .2), (0, 0, -.1), 36, (630, 490))):
+        camera(sc, eye, at, fov, size); shoot(sc, f'{D}/PlateKit5_{n}.png')
 else:
     j = json.load(open(A[2])); sc = scene(j['hdr'], j.get('strength', 1), j.get('turn', 0), j.get('sun'))
     if j.get('car'): car(j['car'], rough=j.get('car_rough', .25))

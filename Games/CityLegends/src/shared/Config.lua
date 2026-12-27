@@ -122,6 +122,7 @@ Config.CarJobs = { On = false } -- (off: the owner, 26 Dec: "Not fun")
 -- (26 Dec 2026) guns and the robberies' new parts; each can be switched off here. Numbers: shared/GunData.lua, RobData.lua
 Config.KnockPoles = true -- (27 Dec) cars knock over street lamps, poles, signs and trees, only a picture (client/Knock, shared/KnockData)
 Config.LivingMap = true -- (26 Dec) birds, leaves, wind, night sound; false = off, the old wind sound plays
+Config.RoadWear = true -- (27 Dec) patches, cracks, wheel bands on main roads
 Config.Guns = { On = game:GetService("RunService"):IsStudio() } -- (in Studio only until the rating form is answered; then true)
 Config.Punch = true -- F on foot (shared/PunchData, server/Punch, client/Punch); false: F only gets you in a car
 Config.Robberies = {

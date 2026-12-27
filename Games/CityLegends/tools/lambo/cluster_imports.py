@@ -8,6 +8,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import live_dials as LD
 from cluster_art import ARIAL, ARIAL_B, ARIAL_BI, REG, ROBO_B, TECH, Art, font
 from cluster_lfa_maybach import band_mask, blend, field, polar, smooth
 
@@ -121,7 +122,8 @@ def mc12c(Spec, needle_sprite, add_needle, glyph):
         A.text(745 if word == "OIL" else 756 if word == "WATER" else 750, y - 3, word, ARIAL_B, 7.6, ORG)
         A.rect(738, y + 3, 826, y + 13, (6, 6, 7))
         A.line([(737, y + 3), (827, y + 3), (827, y + 13), (737, y + 13), (737, y + 3)], (168, 170, 176), 0.9)
-    A.rect(738.6, 428, 744, 436, (150, 150, 186))  # water, warm
+    if not LD.on:
+        A.rect(738.6, 428, 744, 436, (150, 150, 186))  # water, warm
     A.final = A.finish(A.S, blur=1.2, strength=0.25)
     sp.bg = A.final.resize((round(sp.W * sp.bg_scale), round(sp.H * sp.bg_scale)), Image.LANCZOS)
 
@@ -132,7 +134,14 @@ def mc12c(Spec, needle_sprite, add_needle, glyph):
     O.rect(738.6, 406, 826, 414, (150, 150, 186))
     O.final = O.finish(O.S, blur=1, strength=0)
     im, left, top = sp.box(O, (738.6, 406, 826, 414), black=True)
-    sp.fills.append({"im": im, "left": left, "top": top, "pts": [(0, 0.2), (2, 0.34), (5, 0.62), (8.5, 0.86)]})
+    if LD.on:
+        LD.bar(sp, O, (738.6, 406, 826, 414), "oilC", "right", [(40, 0.02), (150, 1)], black=True)
+        O2 = Art(REF, box, S=4, bg=(0, 0, 0))
+        O2.rect(738.6, 428, 826, 436, (150, 150, 186))
+        O2.final = O2.finish(O2.S, blur=1, strength=0)
+        LD.bar(sp, O2, (738.6, 428, 826, 436), "waterC", "right", [(40, 0.02), (130, 1)], black=True)
+    else:
+        sp.fills.append({"im": im, "left": left, "top": top, "pts": [(0, 0.2), (2, 0.34), (5, 0.62), (8.5, 0.86)]})
 
     # warning lamps: lit parked, as in the photo; the beams when the lights are on
     L = Art(REF, box, S=4, bg=(0, 0, 0))
@@ -303,7 +312,10 @@ def sls(Spec, needle_sprite, add_needle, twin=False):
     A.text(570 + dx, 258, "50", ARIAL_B, 8, NUM)
     A.text(598 + dx, 243, "100", ARIAL_B, 8, NUM)
     A.text(607 + dx, 226, "140", ARIAL_B, 8, NUM)
-    A.line([polar(C2, 54, 140), polar(C2, 78, 140)], RED, 1.8)
+    if not LD.on:
+        A.line([polar(C2, 54, 140), polar(C2, 78, 140)], RED, 1.8)
+    else:
+        LD.needle(sp, C2, 78, 0, 1.9, RED, "oilC", [(40, 160.5), (50, 156), (100, 134), (140, 112)], w_end=1.5, r0=54)
     px_x = (C2[0] - 21, C2[0] - 7, C2[0] + 7, C2[0] + 21)
     if twin:
         # the small windows, low in the silver middles
@@ -467,7 +479,8 @@ def f599(Spec, needle_sprite, add_needle, glyph):
         T(c[0] / K + 30, c[1] / K + 34, high, ARIAL, 18, (24, 24, 26))
         T(c[0] / K - 5, c[1] / K - 26, "°C", ARIAL, 14, (24, 24, 26))
         A.circle(c[0], c[1], 12 * K, None, outline=(150, 150, 154), w=3 * K)
-        A.line([polar(c, 12 * K, -98), polar(c, 60 * K, -98)], (226, 40, 30), 2.2 * K)
+        if not LD.on:
+            A.line([polar(c, 12 * K, -98), polar(c, 60 * K, -98)], (226, 40, 30), 2.2 * K)
 
     gauge(P(165, 456), "60", "100", "140")
     gauge(P(335, 456), "50", "110", "170")
@@ -495,6 +508,9 @@ def f599(Spec, needle_sprite, add_needle, glyph):
     B.final = B.finish(B.S, blur=1, strength=0)
     sp.add_show(sp.box(B, (820 * K, 232 * K, 990 * K, 620 * K), black=True), "parked")
 
+    if LD.on:  # water 60-100-140, oil 50-110-170
+        for c, bind, lo, mid, hi in ((P(165, 456), "waterC", 60, 100, 140), (P(335, 456), "oilC", 50, 110, 170)):
+            LD.needle(sp, c, 60 * K, 0, 3.6 * K, (226, 40, 30), bind, [(lo - 12, -140), (lo, -135), (mid, 0), (hi, 135)], r0=13 * K)
     # needles
     parts = [(-46, 0, 4.4, 4.4, RED), (0, 190, 5.0, 1.4, RED)]
     add_needle(sp, needle_sprite(sp, 190, 46, parts, hub=34, hub_col=(204, 206, 210), hub_line=(120, 122, 126)), C1[0], C1[1], "rpm", [(0, rev(0)), (10.5, rev(10.5))])
@@ -618,7 +634,11 @@ def dbx(Spec, needle_sprite, add_needle, glyph):
     for k in range(0, 8):
         y = 395 + k * 15
         col = (64, 150, 230) if k > 4 else (214, 214, 218)
+        if LD.on:
+            col = tuple(int(c * 0.2) for c in col)
         A.rect(1238 * K, y * K, 1245 * K, (y + 12) * K, col)
+        if LD.on:  # (the fuel stands on the other side, the same bar)
+            A.rect(134 * K, (y - 34) * K, 141 * K, (y - 22) * K, (43, 43, 44) if k < 7 else (60, 20, 16))
     A.round_rect(132 * K, 484 * K, 143 * K, 500 * K, 1, WHT)
     # the top line
     T(928, 250, "P", ARIAL_B, 20, WHT)
@@ -632,6 +652,15 @@ def dbx(Spec, needle_sprite, add_needle, glyph):
     B.text(925 * K, 647 * K, "PARK", ARIAL_B, 11 * K, (226, 44, 30))
     B.final = B.finish(B.S, blur=1, strength=0)
     sp.add_show(sp.box(B, (795 * K, 630 * K, 955 * K, 660 * K), black=True), "parked")
+    if LD.on:
+        L = Art(REF, box, S=4, bg=(0, 0, 0))
+        for k in range(0, 8):
+            y = 395 + k * 15
+            L.rect(1238 * K, y * K, 1245 * K, (y + 12) * K, (64, 150, 230) if k > 4 else (214, 214, 218))
+            L.rect(134 * K, (y - 34) * K, 141 * K, (y - 22) * K, (214, 214, 218) if k < 7 else (238, 84, 52))
+        L.final = L.im
+        LD.bar(sp, L, (1238 * K, 395 * K, 1245 * K, 515 * K), "waterCH", "up", [(0, 0.125), (0.5, 0.625), (1, 1)], steps=8, black=True)
+        LD.bar(sp, L, (134 * K, 361 * K, 141 * K, 481 * K), "fuel", "up", [(0, 0), (1, 1)], steps=8, black=True)
 
     parts = [(60, 118, 2.0, 1.2, (250, 240, 240)), (118, 170, 1.2, 0.6, (250, 90, 60))]
     add_needle(sp, needle_sprite(sp, 172 * K + 4, 2, [(a * K, b * K, c, d, e) for a, b, c, d, e in parts]), C1[0], C1[1], "mph", MPH)
@@ -678,6 +707,27 @@ def pods(Spec, needle_sprite, add_needle, glyph, name, W, H, items, windows, box
         ring = it.get("ring", 1.0)
         blend(A, np.stack([s * ring, s * ring, s * ring * 0.98], axis=-1), band_mask(r, R * 0.96, R, 0.5))
         num, tick = it["num"], it["tick"]
+        if LD.on and it.get("twin"):
+            for sg, lo, hi in ((-1, "E", "F"), (1, "C", "H")):
+                for i in range(0, 5):
+                    d_ = sg * (148 - 29 * i)
+                    end = (sg < 0 and i == 0) or (sg > 0 and i == 4)
+                    A.line([polar(C, R * (0.76 if i % 2 == 0 else 0.83), d_), polar(C, R * 0.92, d_)], (214, 40, 30) if end else tick, 2.6 if i % 2 == 0 else 1.6)
+                A.line([polar(C, R * 0.92, sg * (148 - 4 * q)) for q in range(0, 30)], tick, 1.6)
+                for s_, d_ in ((lo, 148), (hi, 32)):
+                    p = polar(C, R * 0.6, sg * d_)
+                    A.text(p[0], p[1], s_, ARIAL_B, R * 0.17, num)
+            x, y = C[0] - R * 0.5, C[1]
+            A.round_rect(x - 6, y - 8, x + 3, y + 8, 1.2, tick)
+            A.rect(x - 4, y - 6, x + 1, y - 1, (8, 8, 10))
+            A.line([(x + 3, y - 4), (x + 6.5, y - 1.5), (x + 6.5, y + 5)], tick, 1.3)
+            x = C[0] + R * 0.5
+            A.line([(x, y - 9), (x, y + 2)], tick, 2.4)
+            for q in range(3):
+                A.line([(x + 1, y - 8 + q * 3), (x + 5, y - 8 + q * 3)], tick, 1.0)
+            for y_ in (y + 5, y + 8.5):
+                A.line([(x - 9 + q * 1.8, y_ + (0.8 if q % 2 else -0.6)) for q in range(11)], tick, 1.1)
+            continue
         minor = it.get("minor", 5)
         n = round(vmax / it["step"]) * minor
         for i in range(0, n + 1):
@@ -703,6 +753,11 @@ def pods(Spec, needle_sprite, add_needle, glyph, name, W, H, items, windows, box
         C, R, kind = it["c"], it["r"], it["kind"]
         a0, a1, vmax = it["a0"], it["a1"], it["vmax"]
         red = it.get("needle", (232, 44, 28))
+        if LD.on and it.get("twin"):
+            for sg, bind in ((-1, "fuel"), (1, "waterCH")):
+                LD.needle(sp, (C[0] + sg * R * 0.17, C[1]), R * 0.72, R * 0.12, 4.2, (250, 250, 250), bind, [(0, sg * 143), (0.5, sg * 90), (1, sg * 37)],
+                          cap=R * 0.085, cap_col=(30, 30, 34), cap_line=(120, 120, 124), w_end=1.6)
+            continue
         parts = [(-R * 0.16, 0, 1.6, 2.0, red), (0, R * 0.88, 2.6, 0.9, red)]
         im = needle_sprite(sp, R * 0.9, R * 0.17, parts, hub=R * 0.09, hub_col=(30, 30, 34), hub_line=(120, 120, 124))
         add_needle(sp, im, C[0], C[1], kind, [(0, a0), (vmax, a1)])
@@ -744,7 +799,7 @@ def sovereign(Spec, needle_sprite, add_needle, glyph):
 def z33(Spec, needle_sprite, add_needle, glyph):
     ORG = (248, 150, 40)
     items = [
-        {"c": (136, 136), "r": 110, "kind": "fuel", "a0": -100, "a1": 100, "vmax": 1, "step": 0.5, "minor": 2, "num": ORG, "tick": ORG, "fs": 0.18, "labels": {0: "E", 1: "", 2: "F"}, "word": "FUEL", "needle": (240, 240, 244)},
+        {"twin": True, "c": (136, 136), "r": 110, "kind": "fuel", "a0": -100, "a1": 100, "vmax": 1, "step": 0.5, "minor": 2, "num": ORG, "tick": ORG, "fs": 0.18, "labels": {0: "E", 1: "", 2: "F"}, "word": "FUEL", "needle": (240, 240, 244)},
         {"c": (384, 88), "r": 112, "kind": "rpm", "a0": -150, "a1": 120, "vmax": 8, "step": 1, "red": 6.5, "num": ORG, "tick": ORG, "word": "x1000 rpm"},
         {"c": (632, 136), "r": 110, "kind": "mph", "a0": -130, "a1": 130, "vmax": 160, "step": 20, "num": ORG, "tick": ORG, "word": "mph", "fs": 0.17, "skip0": True},
     ]
@@ -911,7 +966,10 @@ def g20(Spec, needle_sprite, add_needle, glyph):
             A.line([polar(c, 58, a), polar(c, 68, a)], (200, 200, 204), 1.0)
         if right:
             A.line([polar(c, 58, 162), polar(c, 68, 162)], (60, 130, 240), 3.0)
-            A.line([polar(c, 52, 120), polar(c, 70, 120)], WHT, 1.6)  # the engine is warm
+            if LD.on:
+                LD.needle(sp, c, 70, 0, 1.8, WHT, "waterC", [(40, 172), (50, 168), (90, 122), (130, 78)], r0=52)
+            else:
+                A.line([polar(c, 52, 120), polar(c, 70, 120)], WHT, 1.6)  # the engine is warm
         else:
             A.line([polar(c, 58, 197), polar(c, 68, 197)], (230, 40, 30), 3.0)
             for a, s in ((198, "0"), (238, "1/2"), (279, "1")):
@@ -1125,7 +1183,10 @@ def r8g1(Spec, needle_sprite, add_needle, glyph, solid_gear, gt=False):
     A.line([(313, 139), (313, 146)], INK, 1.0)
     A.line([(309, 147), (317, 147)], INK, 1.0)
     # the water needle stays at 90 (the engine is always warm here)
-    A.line([T1, polar(T1, 27, 2)], NEEDLE, 1.6)
+    if LD.on:
+        LD.needle(sp, T1, 27, 0, 1.8, NEEDLE, "waterC", [(40, -60), (50, -55), (90, 0), (130, 57)], cap=9.0, cap_col=(34, 34, 36), cap_line=(196, 198, 202))
+    else:
+        A.line([T1, polar(T1, 27, 2)], NEEDLE, 1.6)
     A.circle(T1[0], T1[1], 9.0, (34, 34, 36), outline=(196, 198, 202), w=1.4)
 
     # the screen in the middle
@@ -1144,7 +1205,11 @@ def r8g1(Spec, needle_sprite, add_needle, glyph, solid_gear, gt=False):
         for j, deg in enumerate((40, 70, 100, 130)):
             tick(C, 19, 26, deg * s, 1.4 if j % 3 == 0 else 1.0, INK)
         A.text(C[0] - 4 * s, C[1] - 21, word, ARIAL_B, 6.2, INK)
-        A.line([C, polar(C, 23, 85 * s)], NEEDLE, 1.6)
+        if LD.on:
+            LD.needle(sp, C, 23, 0, 1.8, NEEDLE, "oilC" if s > 0 else "volt", [(40, 134), (50, 130), (150, 40)] if s > 0 else [(7.5, -134), (8, -130), (12, -85), (16, -40)],
+                      cap=7.5, cap_col=(34, 34, 36), cap_line=(196, 198, 202))
+        else:
+            A.line([C, polar(C, 23, 85 * s)], NEEDLE, 1.6)
         A.circle(C[0], C[1], 7.5, (34, 34, 36), outline=(196, 198, 202), w=1.2)
     A.text(O1[0] + 18, O1[1] - 13, "150", ARIAL_B, 5.4, INK)
     A.text(O1[0] + 18, O1[1] + 14, "50", ARIAL_B, 5.4, INK)
@@ -1340,7 +1405,7 @@ def r8g2(Spec, needle_sprite, add_needle, glyph, solid_gear):
             A.line([(x0, y0), (x1, y1)], col_on if k >= n - lit else col_off, 2.0)
 
     ys = [200 + 4.8 * k for k in range(12)]
-    bar([70.5 - 0.11 * (y - 200) for y in ys], ys, 6, (226, 226, 230), (44, 44, 48))
+    bar([70.5 - 0.11 * (y - 200) for y in ys], ys, 0 if LD.on else 6, (226, 226, 230), (44, 44, 48))
     A.line([(63.5, 200.5), (66.5, 200.5)], (200, 36, 40), 1.2)
     A.text(52, 214, "°C", TXT, 6.2, (196, 198, 202))
     A.text(58.5, 229, "90", TXT, 6.2, (196, 198, 202))
@@ -1348,7 +1413,16 @@ def r8g2(Spec, needle_sprite, add_needle, glyph, solid_gear):
     A.line([(47, 238.5), (47, 245)], (170, 172, 176), 0.8)  # the thermometer
     A.circle(47, 246.2, 1.4, (170, 172, 176))
     A.line([(44, 247.5), (50, 247.5)], (170, 172, 176), 0.6)
-    bar([586.0 + 0.11 * (y - 200) for y in ys], ys, 7, (226, 226, 230), (44, 44, 48))
+    bar([586.0 + 0.11 * (y - 200) for y in ys], ys, 0 if LD.on else 7, (226, 226, 230), (44, 44, 48))
+    if LD.on:
+        for sx, bind, pts in ((-1, "waterC", [(50, 0), (90, 0.55), (130, 1)]), (1, "fuel", [(0, 0), (1, 1)])):
+            B = Art(REF, box, S=A.S, bg=(0, 0, 0))
+            for k in range(11):
+                y0, y1 = ys[k] + 0.9, ys[k + 1] - 0.9
+                x = [(70.5 - 0.11 * (y - 200)) if sx < 0 else (586.0 + 0.11 * (y - 200)) for y in (y0, y1)]
+                B.line([(x[0], y0), (x[1], y1)], (226, 226, 230), 2.0)
+            B.final = B.finish(B.S, blur=1, strength=0)
+            LD.bar(sp, B, (62, 200, 74, 252.8) if sx < 0 else (583, 200, 595, 252.8), bind, "up", pts, steps=11, black=True)
     A.line([(591.5, 254.5), (595.0, 254.5)], (200, 36, 40), 1.2)
     A.text(589, 200.5, "1/1", TXT, 6.0, (196, 198, 202))
     A.text(595.5, 227.5, "1/2", TXT, 6.0, (196, 198, 202))
@@ -1356,7 +1430,12 @@ def r8g2(Spec, needle_sprite, add_needle, glyph, solid_gear):
 
     # ---- the bottom line: oil temperature, a small key, (the clock, live), the outside temperature, a ---
     A.line([(116, 265.5), (124, 265.5)], (220, 220, 224), 1.0)
-    A.text(171, 273.5, "62°C", TXT_B, 7.4, (214, 216, 220), anchor="rm")
+    if LD.on:
+        A.text(171, 273.5, "°C", TXT_B, 7.4, (214, 216, 220), anchor="rm")
+        sp.font("oilt", TXT_B, 7.4, "0123456789", shear=0)
+        sp.readout("oilt", 161.5, 273.5, "r", 3, "oilC", (214, 216, 220))
+    else:
+        A.text(171, 273.5, "62°C", TXT_B, 7.4, (214, 216, 220), anchor="rm")
     A.line([(189.5, 272.5), (196, 276), (189.5, 278.5)], (150, 152, 156), 0.7)  # oil can (simple)
     A.round_rect(186, 274, 193, 279, 0.8, None, outline=(150, 152, 156), w=0.7)
     A.round_rect(269.5, 268.5, 274.5, 277.5, 1.2, None, outline=(170, 172, 176), w=0.7)  # the key
@@ -1495,8 +1574,11 @@ def e60(Spec, needle_sprite, add_needle, glyph, solid_gear):
         A.poly(pts, (40, 26, 18))
 
     # the oil gauge's needle (drawn: the engine is always warm here) and the small caps
-    A.line([OIL, polar(OIL, 104, 176.7)], RED, 3.4)
-    A.line([OIL, polar(OIL, -14, 176.7)], RED, 3.4)
+    if LD.on:
+        LD.needle(sp, OIL, 104, 14, 5.0, RED, "oilC", [(40, 238), (49, 232), (99, 179), (149, 126)], cap=21, cap_col=(16, 16, 17), cap_line=(62, 62, 66))
+    else:
+        A.line([OIL, polar(OIL, 104, 176.7)], RED, 3.4)
+        A.line([OIL, polar(OIL, -14, 176.7)], RED, 3.4)
     A.circle(OIL[0], OIL[1], 21, (16, 16, 17), outline=(62, 62, 66), w=1.5)
 
     # the two segment screens between the dials (dark red glass)
@@ -1729,8 +1811,11 @@ def bentayga(Spec, needle_sprite, add_needle, glyph, solid_gear):
     A.line([(tx + 1, ty - 11), (tx + 6, ty - 11)], WHT, 1.2)
     A.line([(tx + 1, ty - 6), (tx + 6, ty - 6)], WHT, 1.2)
     # its needle (the engine is always warm here): orange with a white edge, the hub over it
-    A.line([polar(T1, -12, coolant(88)), polar(T1, 76, coolant(88))], (250, 236, 226), 4.0)
-    A.line([polar(T1, -10, coolant(88)), polar(T1, 74, coolant(88))], ORG, 2.2)
+    if LD.on:
+        LD.needle(sp, T1, 76, 12, 4.6, (250, 236, 226), "waterC", [(30, coolant(30)), (150, coolant(150))], core=ORG, cap=14, cap_col=(36, 36, 38), cap_line=(120, 122, 126), w_end=4.0)
+    else:
+        A.line([polar(T1, -12, coolant(88)), polar(T1, 76, coolant(88))], (250, 236, 226), 4.0)
+        A.line([polar(T1, -10, coolant(88)), polar(T1, 74, coolant(88))], ORG, 2.2)
     A.circle(T1[0], T1[1], 14, (36, 36, 38), outline=(120, 122, 126), w=1.6)
 
     # ---- the fuel gauge (inside the speedometer, low): 0, 1/4, 1/2, 3/4, 1, the orange low end, the pump
@@ -1890,7 +1975,7 @@ def gtr(Spec, needle_sprite, add_needle, glyph, solid_gear, nismo=False, ref=Non
     clean = np.asarray(src).astype(float).copy()
     ny, nx = np.mgrid[0:H, 0:W]
     nx, ny = nx + BX0, ny + BY0
-    for c, deg, r0, r1, hw in ((SC, 324.27, -22, 103, 6.0), (TC, 22.53, -22, 126, 6.0), (FC, 277.98, -20, 60, 5.6)):
+    for c, deg, r0, r1, hw in ((SC, 324.27, -22, 103, 6.0), (TC, 22.53, -22, 126, 6.0), (FC, 277.98, -20, 60, 5.6)) + (((WC, 265.4, -20, 62, 7.0),) if LD.on else ()):
         t = math.radians(deg)
         ux, uy = math.sin(t), -math.cos(t)
         al = (nx + 0.5 - c[0]) * ux + (ny + 0.5 - c[1]) * uy
@@ -1919,7 +2004,7 @@ def gtr(Spec, needle_sprite, add_needle, glyph, solid_gear, nismo=False, ref=Non
         return (along >= r0) & (along <= r1) & (across <= hw)
 
     # (the hubs back on top)
-    for c in (SC, TC, FC):
+    for c in (SC, TC, FC) + ((WC,) if LD.on else ()):
         cover(None, HUB, soft=np.clip((16.2 - np.hypot(px - c[0], py - c[1])) * K / 2, 0, 1))
 
     # 2. what they covered, put back: copies of the model's own glyphs (upright, same print) and plain bars / dots
@@ -1960,6 +2045,19 @@ def gtr(Spec, needle_sprite, add_needle, glyph, solid_gear, nismo=False, ref=Non
     bar(TACH_C, rev(6), 108.0, 125.0, 4.1, WHITE)
     # fuel: the half tick and the pump sign by the hub
     bar(FC, 270.7, 52.5, 66.5, 3.2, WHITE)
+    if LD.on:  # (the water needle is live: its half mark and the thermometer it covered, drawn again)
+        bar(WC, 270.7, 52.5, 66.5, 3.2, WHITE)
+        cover((px > 601) & (px < 630) & (py > 148) & (py < 172), FACE)
+        t = Image.new("L", (W * K, H * K), 0)
+        td = ImageDraw.Draw(t)
+        tq = lambda x, y: ((x - BX0) * K, (y - BY0) * K)  # noqa: E731
+        td.line([tq(616.0, 150.5), tq(616.0, 161.5)], fill=255, width=round(2.4 * K))
+        td.ellipse([*tq(613.8, 160.0), *tq(618.2, 164.4)], fill=255)
+        for k_ in range(3):
+            td.line([tq(617.0, 152.0 + k_ * 3.0), tq(620.6, 152.0 + k_ * 3.0)], fill=255, width=round(1.2 * K))
+        for y_ in (165.4, 168.6):
+            td.line([tq(607.5 + i_ * 1.7, y_ + (0.8 if i_ % 2 else -0.6)) for i_ in range(11)], fill=255, width=round(1.1 * K))
+        cover(None, WHITE, soft=np.asarray(t.filter(ImageFilter.GaussianBlur(K * 0.3))).astype(float) / 255)
     d = Image.new("L", (W * K, H * K), 0)
     dr = ImageDraw.Draw(d)
     q = lambda x, y: (x * K, y * K)  # noqa: E731
@@ -1999,6 +2097,8 @@ def gtr(Spec, needle_sprite, add_needle, glyph, solid_gear, nismo=False, ref=Non
     add_needle(sp, needle(99.5, 17.0, 2.3, 1.6), SC[0], SC[1], "mph", SPD)
     add_needle(sp, needle(124.0, 17.0, 2.4, 1.6), TC[0], TC[1], "rpm", [(0, rev(0)), (8.6, rev(8.6))])
     add_needle(sp, needle(56.0, 15.0, 2.3, 1.7), FC[0], FC[1], "fuel", [(0, 238.5), (0.5, 270.7), (1, 306.8)])
+    if LD.on:
+        add_needle(sp, needle(56.0, 15.0, 2.3, 1.75), WC[0], WC[1], "waterCH", [(0, 236.0), (0.5, 270.7), (1, 306.8)])
     solid_gear(sp, TIT_B, 34, AMBER, 409.0, 207.0, stroke=0.2)
     sp.font("speed", TIT_B, 27, "0123456789", shear=0, track=0.3)
     sp.readout("speed", TOP_C[0], TOP_C[1] - 5.0, "m", 3, "speed", AMBER)
@@ -2210,8 +2310,11 @@ def f82(Spec, needle_sprite, add_needle, glyph, solid_gear):
         A.line([(594.0, y), (596.5, y)], (226, 224, 222), 0.6)
     a_oil = oang(105.0)
     A.circle(HO[0], HO[1], 10.2, (2, 2, 3), outline=(80, 80, 86), w=0.5)
-    A.line([polar(HO, -13.0, a_oil), polar(HO, 36.0, a_oil)], RED, 2.0)
-    A.line([polar(HO, -10.0, a_oil), polar(HO, 33.0, a_oil)], (252, 150, 80), 0.6)
+    if LD.on:
+        LD.needle(sp, HO, 36.0, 13.0, 2.2, RED, "oilC", [(58, -56), (70, -45), (120, 0), (170, 45)], core=(252, 150, 80), w_end=1.8)
+    else:
+        A.line([polar(HO, -13.0, a_oil), polar(HO, 36.0, a_oil)], RED, 2.0)
+        A.line([polar(HO, -10.0, a_oil), polar(HO, 33.0, a_oil)], (252, 150, 80), 0.6)
 
     # ---- the two amber marks between the dials (lit on the photo)
     for s in (-1, 1):
@@ -2518,6 +2621,10 @@ def gt3rs(Spec, needle_sprite, add_needle, glyph, solid_gear):
     # the oil needles, still: temperature at 60, pressure at 0 (the photo's cold engine)
     for H, a, L in ((HT, -89.5, 96.0), (HP, -113.2, 98.0)):
         A.circle(H[0], H[1], 11.0, (12, 12, 13))
+        if LD.on:
+            LD.needle(sp, H, L, 0, 4.8, NEEDLE, "oilC" if H is HT else "oilBar", [(50, -96), (60, -89.5), (150, 11.3)] if H is HT else [(0, -113.2), (5, -238.7)],
+                      core=(252, 226, 150), w_end=4.2, r0=24.0)
+            continue
         A.line([polar(H, 26.0, a), polar(H, L, a)], NEEDLE, 4.6)
         A.line([polar(H, 28.0, a), polar(H, L - 4, a)], (252, 226, 150), 1.2)
 
@@ -2549,8 +2656,11 @@ def gt3rs(Spec, needle_sprite, add_needle, glyph, solid_gear):
     # the water needle, still at 60 (cold, as on the photo); its hub; the fuel hub (its needle is live)
     for H in (HW, HF):
         A.circle(H[0], H[1], 11.0, (12, 12, 13))
-    A.line([polar(HW, 24.0, 93.3), polar(HW, 88.0, 93.3)], NEEDLE, 4.6)
-    A.line([polar(HW, 26.0, 93.3), polar(HW, 84.0, 93.3)], (252, 226, 150), 1.2)
+    if LD.on:
+        LD.needle(sp, HW, 88.0, 0, 4.8, NEEDLE, "waterC", [(52, 99), (60, 93.3), (120, -3.9)], core=(252, 226, 150), w_end=4.2, r0=24.0)
+    else:
+        A.line([polar(HW, 24.0, 93.3), polar(HW, 88.0, 93.3)], NEEDLE, 4.6)
+        A.line([polar(HW, 26.0, 93.3), polar(HW, 84.0, 93.3)], (252, 226, 150), 1.2)
     pull()
 
     # ---- the speedometer and the round screen over them
@@ -3096,6 +3206,9 @@ def e92(Spec, needle_sprite, add_needle, glyph, solid_gear):
     oil = needle_im(152, 6.6, 4.6, RED, (240, 74, 40), 34.0, (36, 36, 36))
     rot = oil.rotate(-229.5, resample=Image.BICUBIC, expand=True)
     big = rot.resize((rot.width * S, rot.height * S), Image.LANCZOS)
+    if LD.on:
+        add_needle(sp, oil, HO[0], HO[1], "oilC", [(40, 235), (50, 229.5), (100, 180), (150, 130.5)])
+        big = big.crop((0, 0, 1, 1))
     A.im.paste(big, (int(round((HO[0] - A.ox) * S - big.width / 2)), int(round((HO[1] - A.oy) * S - big.height / 2))), big)
 
     A.final = A.finish(A.S, blur=2.0, strength=0.35)
@@ -3313,7 +3426,10 @@ def chaser(Spec, needle_sprite, add_needle, glyph, solid_gear):
     for dy in (5.5, 10.0):
         A.line([(TX - 12.0 + i * 2.4, TY + dy + (1.0 if i % 2 else -0.8)) for i in range(11)], WHT, 1.6, glow=GLOW, gw=3.0)
     # its needle at running heat, then the dark cover over the pivot
-    A.line([polar(PW, 40.0, -96.0), polar(PW, 124.0, -96.0)], NEEDLE, 3.6, glow=(90, 10, 10), gw=7.0)
+    if LD.on:
+        LD.needle(sp, PW, 124.0, 0, 3.8, NEEDLE, "waterCH", [(0, -124), (0.5, -96), (1, -62)], core=(255, 150, 140), w_end=3.2, r0=62.0)
+    else:
+        A.line([polar(PW, 40.0, -96.0), polar(PW, 124.0, -96.0)], NEEDLE, 3.6, glow=(90, 10, 10), gw=7.0)
     m = Image.new("L", A.im.size, 0)
     ImageDraw.Draw(m).ellipse([*A.q(PW[0] - 60.0, PW[1] - 66.0), *A.q(PW[0] + 60.0, PW[1] + 66.0)], fill=255)
     face = Image.new("L", A.im.size, 0)
@@ -3651,8 +3767,12 @@ def supra(Spec, needle_sprite, add_needle, glyph, solid_gear):
         A.line([polar(C, -tail, deg), polar(C, length, deg)], NEEDLE, w, glow=(90, 36, 14), gw=w * 2.4)
         A.circle(C[0], C[1], 6.0, (12, 12, 13), outline=(36, 36, 38), w=0.8)
 
-    still_needle(CB, -116.0, 64.0, 24.0, 3.0)
-    still_needle(CW, -84.0, 64.0, 24.0, 3.0)
+    if LD.on:
+        LD.needle(sp, CB, 64.0, 24.0, 4.0, (232, 92, 52), "boostBar", [(-0.8, -122), (0, -103), (1.3, -58)], core=(255, 190, 140), cap=6.0, cap_col=(12, 12, 13), cap_line=(36, 36, 38))
+        LD.needle(sp, CW, 64.0, 24.0, 4.0, (232, 92, 52), "waterCH", [(0, -119), (0.5, -84), (1, -50)], core=(255, 190, 140), cap=6.0, cap_col=(12, 12, 13), cap_line=(36, 36, 38))
+    else:
+        still_needle(CB, -116.0, 64.0, 24.0, 3.0)
+        still_needle(CW, -84.0, 64.0, 24.0, 3.0)
 
     A.final = A.finish(A.S, blur=1.6, strength=0.5)
     # (one colour all round the edge: Roblox's small copies blend the top row with the bottom one)
@@ -3832,6 +3952,10 @@ def ae86(Spec, needle_sprite, add_needle, glyph, solid_gear):
         for s, x in labels:
             A.text(x, 300.5, s, ARIAL_B, 10.5, WHT)
     for (xb, yb), (xt, yt) in (((865.0, 311.5), (871.5, 293.5)), ((961.5, 313.0), (959.5, 294.0))):
+        if LD.on:
+            oil = xb < 900
+            LD.slide(sp, 19.5, 1.5, ORG, "oilBar" if oil else "waterCH", [(0, 820.0, 302.5, -14), (6, 893.0, 302.5, 14)] if oil else [(0, 926.0, 303.5, -14), (0.5, 961.0, 303.5, -2), (1, 1002.0, 303.5, 13)])
+            continue
         A.line([(xb, yb), (xt, yt)], ORG, 2.6)
     # the oil can
     A.poly([(816.0, 332.0), (821.0, 332.0), (823.0, 334.5), (832.0, 334.5), (838.0, 331.0), (838.6, 332.0), (833.0, 339.5), (821.0, 339.5), (821.0, 336.0), (816.0, 334.0)], WHT)
@@ -4096,10 +4220,15 @@ def evo6c(Spec, needle_sprite, add_needle, glyph, solid_gear):
     arrow(852.0, 78.5, -1)
 
     # ---- the still water needle (running heat)
-    A.line([polar(CW, 18.0, -90.0), polar(CW, 104.0, -90.0)], (255, 92, 64), 3.6, glow=(110, 30, 14), gw=8.0)
+    if LD.on:
+        LD.needle(sp, CW, 104.0, 0, 4.6, (255, 92, 64), "waterCH", [(0, -139), (0.5, -90), (1, -42)], core=(255, 200, 180), w_end=3.4, r0=18.0)
+    else:
+        A.line([polar(CW, 18.0, -90.0), polar(CW, 104.0, -90.0)], (255, 92, 64), 3.6, glow=(110, 30, 14), gw=8.0)
 
     A.final = A.finish(A.S, blur=1.5, strength=0.5)
     sp.bg = A.final.resize((round(sp.W * sp.bg_scale), round(sp.H * sp.bg_scale)), Image.LANCZOS)
+    if LD.on:  # (near-black faces, orange-red print: the notes' real one)
+        sp.bg = LD.dark_faces(sp, ((CT, 184.0), (CS, 228.0), ((1144.0, 250.0), 97.0), ((1102.0, 446.0), 97.0)), 462.0)
 
     # ---- needles: a red blade with a hot core, a short tail, the black cap
     def blade(length, tail, w0, w1, cap):
@@ -4389,12 +4518,17 @@ def evo6(Spec, needle_sprite, add_needle, glyph, solid_gear):
     A.circle(350.0, 202.0, 3.0, (36, 38, 42), outline=(8, 8, 10), w=0.4)
     # the still water needle (no engine heat in the game): at running heat
     a_w = -94.0
-    A.line([polar(HW, 4.0, a_w), polar(HW, 37.0, a_w)], NEEDLE, 1.7, glow=RGLOW, gw=3.4)
+    if LD.on:
+        LD.needle(sp, HW, 37.0, 0, 2.0, NEEDLE, "waterCH", [(0, -133), (0.5, -94), (1, -58)], cap=8.2, cap_col=(60, 66, 76), cap_line=(26, 28, 32), w_end=1.5)
+    else:
+        A.line([polar(HW, 4.0, a_w), polar(HW, 37.0, a_w)], NEEDLE, 1.7, glow=RGLOW, gw=3.4)
     A.circle(HW[0], HW[1], 8.2, (60, 66, 76), outline=(26, 28, 32), w=0.6)
     A.circle(HW[0] - 1.2, HW[1] - 1.4, 4.5, (72, 78, 88))
 
     A.final = A.finish(A.S, blur=1.1, strength=0.55)
     sp.bg = A.final.resize((round(sp.W * sp.bg_scale), round(sp.H * sp.bg_scale)), Image.LANCZOS)
+    if LD.look == "blue":  # (the blue-faced one: white print, the red band stays red)
+        sp.bg = LD.blue_faces(sp, ((CT, 73.0), (CS, 88.0), ((463.0, 131.0), 39.0), ((451.0, 205.0), 39.5)), 213.5, (CT, rev(6.93), rev(9.1), 60.0))
 
     # ---- the belt lamp in the warning window (lit standing, as on the photo)
     def lamp(draw, bx, when, blur=0.8):
@@ -4509,6 +4643,8 @@ def gc8(Spec, needle_sprite, add_needle, glyph, solid_gear):
     GRN = (210, 244, 192)  # (the picture's 224, 251, 209 under its dark green rims: a touch greener so the glow keeps it)
     PINK = (248, 120, 128)
     FACE = (109, 109, 109)
+    if LD.on:
+        GRN, FACE = (240, 242, 238), (13, 13, 14)
 
     def rev(v):
         return -142.4 + v * 30.25
@@ -4520,7 +4656,7 @@ def gc8(Spec, needle_sprite, add_needle, glyph, solid_gear):
     for C, R in ((CT, RT), (CS, RS), (CF, RSM), (CW, RSM)):
         A.circle(C[0], C[1], R, FACE)
 
-    GLOW = (44, 58, 38)
+    GLOW = (26, 27, 26) if LD.on else (44, 58, 38)
 
     def tick(C, r0, r1, deg, w, col=GRN, glow=GLOW):
         A.line([polar(C, r0, deg), polar(C, r1, deg)], col, w, glow=glow, gw=w * 1.8)
@@ -4552,7 +4688,7 @@ def gc8(Spec, needle_sprite, add_needle, glyph, solid_gear):
     cm = Image.new("L", A.im.size, 0)
     ImageDraw.Draw(cm).ellipse([*A.q(CT[0] - RT + 8, CT[1] - RT + 8), *A.q(CT[0] + RT - 8, CT[1] + RT - 8)], fill=255)
     pm = Image.fromarray(np.minimum(np.asarray(pm), np.asarray(cm))).filter(ImageFilter.GaussianBlur(1.2))
-    A.im.paste(Image.new("RGB", A.im.size, (50, 50, 51)), (0, 0), pm)
+    A.im.paste(Image.new("RGB", A.im.size, (24, 24, 25) if LD.on else (50, 50, 51)), (0, 0), pm)
     DIM = (74, 74, 76)
     # the door-open car, BRAKE, ABS ring; the oil can, the belted driver, the battery
     A.round_rect(655.0, 362.0, 683.0, 392.0, 6.0, None, outline=DIM, w=2.6)
@@ -4619,7 +4755,10 @@ def gc8(Spec, needle_sprite, add_needle, glyph, solid_gear):
     side(CW, -113.0, 16.0, (("C", (261.7, 263.3)), ("H", (335.0, 173.3))), thermo)
 
     # ---- the still water needle (running heat)
-    A.line([polar(CW, -12.0, -48.5), polar(CW, 74.0, -48.5)], PINK, 4.0, glow=(70, 30, 30), gw=8.0)
+    if LD.on:
+        LD.needle(sp, CW, 74.0, 12.0, 4.6, PINK, "waterCH", [(0, -115), (0.5, -48.5), (1, 16)], core=(255, 196, 196), cap=7.0, cap_col=(99, 99, 99), cap_line=(80, 80, 82))
+    else:
+        A.line([polar(CW, -12.0, -48.5), polar(CW, 74.0, -48.5)], PINK, 4.0, glow=(70, 30, 30), gw=8.0)
     A.circle(CW[0], CW[1], 7.0, (99, 99, 99), outline=(80, 80, 82), w=1.0)
 
     A.final = A.finish(A.S, blur=1.5, strength=0.5)
@@ -4838,6 +4977,9 @@ def r34(Spec, needle_sprite, add_needle, glyph, solid_gear):
     drum_font("trip", 13.0, (TRIP[2] - TRIP[0]) / 5, "0123456789.")
     sp.readout("trip", TRIP[2], (TRIP[1] + TRIP[3]) / 2, "r", 5, "trip", WHT)
     sp.gear = {"x": 0, "y": 0, "sprites": {ch: {"im": Image.new("RGBA", (4, 4), (0, 0, 0, 0))} for ch in "RNP1234567"}}
+    return sp
+
+
 def gdb(Spec, needle_sprite, add_needle, glyph, solid_gear):
     """the Pleiad GDB (`pleiad_gdb`), redrawn 1:1 from the owner's photo of the 2006 GD cluster
     (imports/refs/impreza_gdb_sti_cluster_owner.png), drawn as seen straight on, lit, at night and clean (the photo is taken
@@ -5125,7 +5267,10 @@ def gdb(Spec, needle_sprite, add_needle, glyph, solid_gear):
     add_needle(sp, blade(272.0, 40.0, 12.0, 6.5, 62.0), CR[0], CR[1], "mph", [(0, mph(0)), (165, mph(165))])
     add_needle(sp, blade(108.0, 30.0, 9.0, 5.5, 27.0), HF[0], HF[1], "fuel", [(0, -146.0), (1, -34.0)])
     wim = blade(108.0, 30.0, 9.0, 5.5, 27.0).rotate(-90.0, resample=Image.BICUBIC, expand=True)  # water: still, at running heat
-    sp.shows.append({"im": wim, "left": HW[0] - wim.width / sp.A / 2 - sp.ox, "top": HW[1] - wim.height / sp.A / 2 - sp.oy, "when": None})
+    if LD.on:
+        add_needle(sp, blade(108.0, 30.0, 9.0, 5.5, 27.0), HW[0], HW[1], "waterCH", [(0, 146.0), (0.5, 90.0), (1, 34.0)])
+    else:
+        sp.shows.append({"im": wim, "left": HW[0] - wim.width / sp.A / 2 - sp.ox, "top": HW[1] - wim.height / sp.A / 2 - sp.oy, "when": None})
 
     # ---- the red window: the trip (A, tenths) over the odometer, segment digits as on the photo
     def seg_font(name, h, w, t, gap, adv, chars, slant=0.0, dot=(0.0, 0.0)):

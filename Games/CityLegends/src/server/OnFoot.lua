@@ -33,11 +33,17 @@ local function carRoot(car: Model): BasePart?
 	return car.PrimaryPart
 end
 
--- beside the driver's door (left side), feet on whatever is below; `x` / `z` pick another door
+-- (27 Dec 2026) the driver's side: -1 left, 1 right (cars from Japan)
+local function driverSide(car: Model): number
+	local eye = car:GetAttribute("Eye")
+	return if typeof(eye) == "Vector3" and eye.X > 0 then 1 else -1
+end
+
+-- beside the driver's door, feet on whatever is below; `x` / `z` pick another door
 -- (sx: -1 left, 1 right; z: studs back from the front doors)
 local function doorSpot(car: Model, sx: number?, z: number?): CFrame
 	local cf, size = car:GetBoundingBox()
-	local side = cf * CFrame.new((sx or -1) * (size.X / 2 + 2.6), 0, -size.Z * 0.08 + (z or 0))
+	local side = cf * CFrame.new((sx or driverSide(car)) * (size.X / 2 + 2.6), 0, -size.Z * 0.08 + (z or 0))
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { car }
@@ -277,7 +283,7 @@ function OnFoot.init(c: Ctx)
 		park(car)
 		-- (2026-11-08) a car with scissor doors: the driver's door goes up, then you step out
 		if Doors.has(car) then
-			Doors.open(car, "L", 1.6)
+			Doors.open(car, if driverSide(car) > 0 then "R" else "L", 1.6)
 			task.wait(0.45)
 			if not car.Parent or player.Character then
 				return false
@@ -300,7 +306,7 @@ function OnFoot.init(c: Ctx)
 		end
 		-- (2026-11-08) a car with scissor doors: the driver's door goes up, you get in, it comes down
 		if Doors.has(car) then
-			Doors.open(car, "L", 1.1)
+			Doors.open(car, if driverSide(car) > 0 then "R" else "L", 1.1)
 			task.wait(0.5)
 			if not car.Parent or player.Character ~= character or player:GetAttribute("Cuffed") then
 				return false

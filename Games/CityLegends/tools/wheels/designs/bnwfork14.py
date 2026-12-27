@@ -45,9 +45,9 @@ def build(w):
     holes = w.hole(0.205, 0, 0.064, n=5, turn=t5)
     small = w.hole(0.228, 0, 0.021, n=5, turn=t5 + 36)
     pads = w.area([(0.128, 0.026), (0.178, 0.026), (0.178, -0.026), (0.128, -0.026)], round=0.004, n=5, turn=t5 + 36)
-    w.layer(front, edge=0.006, wall=lambda r: 0.17 - 0.08 * r, draft=0.12, relief=[sink(slot, 0.02, 0.004)])
-    w.layer(hub, level=0.020, edge=0.012, wall=0.13, draft=0.15, relief=[sink(holes, 0.10, 0.008), sink(small, 0.05, 0.005), sink(pads, 0.006, 0.003)])
+    w.layer(front, edge=0.008, wall=lambda r: 0.17 - 0.08 * r, draft=0.12, relief=[sink(slot, 0.024, 0.004)])
+    w.layer(hub, level=0.027, edge=0.012, wall=0.13, draft=0.15, relief=[sink(holes, 0.125, 0.008), sink(small, 0.05, 0.005), sink(pads, 0.006, 0.003)])
     # the shelf between the arms, just inside the rim's edge
-    w.layer(ring(0.895, 0.970), level=0.034, edge=0.010, wall=0.05, draft=0.1)
-    w.bolts(r=0.205, n=5, turn=t5, level=0.105, size=0.040)
+    w.layer(ring(0.895, 0.970), level=0.042, edge=0.010, wall=0.05, draft=0.1)
+    w.bolts(r=0.205, n=5, turn=t5, level=0.140, size=0.038)
     w.cap(r=0.108, height=0.012, dome=0.008)

@@ -129,7 +129,7 @@ function PhotoMode.open()
 	d.Name = "PhotoDof"
 	d.InFocusRadius = 12
 	d.NearIntensity = 0 -- (blur in front made the nose soft)
-	d.FarIntensity = 0.1 -- (0.3 smeared the whole street and drew a halo round the roof: three judges, 27 Dec)
+	d.FarIntensity = 0.24 -- (27 Dec: 0.3 drew a halo round the roof, 0.1 showed every repeated tree; this looks like a real lens)
 	d.Parent = Lighting
 	dof = d
 
@@ -297,7 +297,7 @@ function PhotoMode.open()
 		camera.FieldOfView = fov
 		if dof then
 			dof.FocusDistance = dist
-			dof.InFocusRadius = if inCar then 9 else 5 -- (the whole car is sharp, whatever the lens)
+			dof.InFocusRadius = if inCar then 12 else 5 -- (the whole car is sharp, whatever the lens)
 		end
 	end))
 end

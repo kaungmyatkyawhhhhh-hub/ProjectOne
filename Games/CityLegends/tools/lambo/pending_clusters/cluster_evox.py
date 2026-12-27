@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from cluster_art import ARIAL, ARIAL_B, ARIAL_BI, REG, ROBO_B, TECH, Art, font  # noqa: F401
+import live_dials as LD
 from cluster_lfa_maybach import band_mask, blend, field, polar, smooth  # noqa: F401
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -220,6 +221,15 @@ def evox(Spec, needle_sprite, add_needle, glyph, solid_gear):
     A.line([(826.5, 727.0), (833.0, 727.0)], (230, 60, 50), 3.2)
 
     def bar(x0, x1, y_top):
+        if LD.on:
+            B = Art(REF, (int(x0), 727, int(x1) + 1, 841), S=4, bg=(140, 172, 232))
+            for q in range(B.W * B.S):  # the same shine across the bar, left to right
+                f = q / (B.W * B.S)
+                B.d.line([(q, 0), (q, B.H * B.S)], fill=(int(176 - 72 * f), int(206 - 72 * f), int(238 - 40 * f)))
+            B.final = B.im
+            left = x0 < 960
+            LD.bar(sp, B, (int(x0), 727, int(x1) + 1, 841), "waterCH" if left else "fuel", "up", [(0, 0.04), (1, 1)] if left else [(0, 0), (1, 1)])
+            return
         K = Image.new("RGB", (int((x1 - x0) * S), int((841.0 - y_top) * S)))
         a = np.linspace(0, 1, K.width)[None, :, None]
         col = np.array([176, 206, 238], float) * (1 - a) + np.array([104, 134, 198], float) * a

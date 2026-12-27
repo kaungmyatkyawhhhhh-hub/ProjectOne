@@ -529,7 +529,7 @@ function DayCycle.start()
 		end
 		-- (27 Dec) from the driver's seat a real camera opens up: the street nearly white, the roof nearly black
 		seat += ((if Players.LocalPlayer:GetAttribute("DriverView") and not LookFx.photo then 1 else 0) - seat) * 0.5
-		k.exposure += Config.Camera.InteriorLight * seat * sunUp
+		k.exposure += Config.Camera.InteriorLight * seat * math.max(sunUp, 0.8 * (1 - DayCycle.night(hour))) -- (evening too: it stayed gloomy at 17:00)
 		if LookFx.photo then
 			-- (27 Dec, three judges: "the car is lit evenly in front of a black street") a photo at night lives from the lamps
 			local n = 0.5 * DayCycle.night(hour)

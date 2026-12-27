@@ -737,6 +737,9 @@ end)
 startStep("LivingMap", function()
 	require(script.Parent:WaitForChild("LivingMap")).start(WorldFx.qualityScale) -- (26 Dec) birds, leaves, wind, night sound
 end)
+startStep("RoadWear", function()
+	require(script.Parent:WaitForChild("RoadWear")).start()
+end)
 startStep("Knock", function()
 	require(script.Parent:WaitForChild("Knock")).init() -- (27 Dec) cars knock lamps, poles, signs and trees over, only to look at
 end)

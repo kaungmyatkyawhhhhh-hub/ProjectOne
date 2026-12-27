@@ -4,7 +4,7 @@ Photos: https://i.ebayimg.com/images/g/b6EAAeSw4QFpJApG/s-l1600.jpg (a set lying
 https://commons.wikimedia.org/wiki/File:Chicago_Auto_Show_2011_(5456053233).jpg (on the car: the colours)"""
 
 import numpy as np
-from wheelkit import disc, ring, sink
+from wheelkit import Shape, disc, ring, sink
 
 INFO = dict(
     name="Nisun35",
@@ -18,11 +18,11 @@ INFO = dict(
     tyre_front=(0.255, 0.712, 0.763),  # 255/40 R20
     tyre_rear=(0.285, 0.7075, 0.767),  # 285/35 R20
     deep=0.02,
-    paint=((66, 68, 73), 0.75, 0.24),
+    paint=((104, 107, 114), 0.8, 0.24),
     bright=((196, 197, 200), 0.9, 0.2),
-    cap_rgb=(84, 86, 91),
-    cap_metal=0.7,
-    bolt_rgb=(120, 121, 124),
+    cap_rgb=(104, 107, 114),
+    cap_metal=0.8,
+    bolt_rgb=(135, 136, 139),
     barrel_rgb=(38, 39, 42),
     caliper_rgb=(215, 125, 20),
     photo="Nisun35",
@@ -30,6 +30,17 @@ INFO = dict(
     tol=0.0024,
 )
 BOLTS = 21.3  # the five bolts do not follow the six spokes
+
+
+def whole(shape, slack=0.001):
+    """the maker leaves out a thin triangle whose middle lies a hair outside the drawing, which tears a slit along an edge:
+    let those count as metal (only where it asks point by point; the drawing's own line stays)"""
+
+    def f(y, z):
+        s = shape(y, z)
+        return np.where((s > 0) & (s < slack), 0.0, s) if np.ndim(s) == 1 else s
+
+    return Shape(f)
 
 
 def build(w):
@@ -42,16 +53,17 @@ def build(w):
 
     # the bright rim edge with one fine groove, and the dark wall behind it
     lip = ring(0.930, 1.0)
-    w.layer(lip, bowl=[(0.92, 0.034), (0.930, 0.031), (0.965, 0.010), (0.99, 0.0), (1.0, 0.002)], edge=0.006, wall=0.23, draft=0.06, relief=[sink(ring(0.968, 0.975), 0.007, 0.003)])
+    w.layer(whole(lip), bowl=[(0.92, 0.034), (0.930, 0.031), (0.965, 0.010), (0.99, 0.0), (1.0, 0.002)], edge=0.006, wall=0.23, draft=0.06)
     w.machined(ring(0.932, 0.999))
     # the spokes, open in the middle
-    w.layer((star & disc(0.922)) - disc(0.310), edge=0.008, wall=lambda r: np.where(r < 0.335, 0.165, 0.125), draft=0.15, relief=[sink(slots, 0.011, 0.006)])
+    w.layer(whole((star & disc(0.922)) - disc(0.310)), edge=0.008, wall=lambda r: np.where(r < 0.335, 0.165, 0.125), draft=0.15, relief=[sink(slots, 0.011, 0.006)])
     # five ribs with a fluted groove that widens outwards, the bolt pockets lower between them
     k = dict(n=5, turn=BOLTS + 36)
-    ribs = w.area([(0.08, 0.056), (0.15, 0.061), (0.29, 0.088), (0.29, -0.088), (0.15, -0.061), (0.08, -0.056)], round=0.006, **k)
-    flute = w.area([(0.148, 0.013), (0.279, 0.031), (0.279, -0.031), (0.148, -0.013)], round=0.012, **k)
-    w.layer(ribs & disc(0.292), edge=0.006, wall=0.03, draft=0.25, relief=[sink(flute, 0.013, 0.007)])
-    w.layer(disc(0.292) - w.hole(0.2105, 0, 0.060, n=5, turn=BOLTS), level=0.018, edge=0.006, wall=0.07, draft=0.1)
+    ribs = w.area([(0.08, 0.056), (0.15, 0.061), (0.31, 0.092), (0.31, -0.092), (0.15, -0.061), (0.08, -0.056)], round=0.006, **k)
+    flute = w.area([(0.148, 0.013), (0.274, 0.031), (0.274, -0.031), (0.148, -0.013)], round=0.012, **k)
+    floor = [(0.08, 0.178), (0.32, 0.178)]
+    w.layer(ribs & disc(0.300), bowl=floor, edge=0.006, wall=0.03, draft=0.25, relief=[sink(flute, 0.013, 0.007)])
+    w.layer(disc(0.300) - w.hole(0.2105, 0, 0.060, n=5, turn=BOLTS), bowl=[(r, d + 0.018) for r, d in floor], edge=0.006, wall=0.07, draft=0.1)
     # the ring in the barrel on which the spokes stand
     w.layer(ring(0.845, 0.94), bowl=[(0.84, 0.250), (0.94, 0.244)], edge=0.007, wall=0.06, draft=0.1)
     w.bolts(r=0.2105, n=5, turn=BOLTS, level=0.075, size=0.036)

@@ -1,0 +1,16 @@
+# Brief for one car's new inside (27 Dec 2026)
+
+Owner's words: "interior must be identical too btw from a human eye's view, its not identical yet and i can tell that is from a game"; "u have to study them"; "all the things that are able to move in real life should move in game too". The bar: a stranger takes a picture from the driver's seat for a photo of the real car.
+
+1. Read `README.md` (the kit), `designs/chaser.py` (the example that passed in the game), your car's part of `City Legends/Cars against the real ones/`, and `build/repair/parts/<id>.txt` (every part of the car in the game today).
+2. **Study the real car first**: five or more real photos of that exact model and year from the driver's eye, centre console, dials close, door, seats, wheel, gear lever, pedals, roof. Looking and screenshots only (own browser tab in Claude in Chrome or the built-in browser; close it at the end), no downloads. Write the ten things a fan would recognise it by, with measures. The most common trim that fits the car in the game (outside, wheels, colour).
+3. Write `designs/<id>.py`. Everything real is there and in the right place and size: dash shape, vents, dials with our own drawing (scales as real), console, switches, lever or paddles, hand brake, pedals, seats with the right pattern and folds, door cards, handles, window switches, belts, visors, lamp, inside mirror, seals round the glass.
+4. **Steering side = the real car sold most in the game's look:** Japanese home cars right (`rhd_hooks.py`, `CarBuilder.RIGHT_HAND`: do not edit these files, say it in your report). The new wheel sits at the old wheel's height and depth.
+5. **Everything that moves stays a part of its own:** wheel, needles, pedals, lever, hand brake, stalks (turn, wipe), paddles, door handles. Living screens, clocks and mirrors: use the kit's calls for them (`README.md` gets that part today: `c.screen`, inside mirror); paint those screens as dark glass, the game draws the picture.
+6. Black plastic is near black (5-8 % reflectance), but never one even tone: grain, soft shine, slight wear where hands go. No light grey dash unless the real one is.
+7. No maker's names, badges or logos, not in pictures either. Never "badge", "logo", "emblem", "lettering" in part names.
+8. The body around it: no body paint, bare black or white window frame, splinter or hole may show from any seat; cover with trim and seals. Look from outside through the windows too.
+9. Limits: 45,000 triangles, 22 parts (`Cover` extra), gaps so nothing flickers, `build.py --check` quiet, then `model_gate.py`. At most 2 threads, no Blender needed.
+10. Compare at the same angle with the real photos (`pics.py`), biggest difference first, three rounds. Pictures with others' photos stay in `build/`.
+11. You never touch: `kit.py`, `build.py`, `place.py`, `CabinPlace27.luau`, the game's scripts, Studio, git. A missing kit piece: write it in your own design file. No deletes in shared folders.
+12. Report (under 250 words): files, triangles, gate, side of the wheel, what still tells it is a game, what isn't checked, path of the comparison picture, sources (links) in a short note `City Legends/Cars against the real ones/inside <id>.md` (no pictures of others in the vault).

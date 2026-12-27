@@ -4,7 +4,7 @@ Photos: https://www.jdmgarage.com.au/wp-content/uploads/2025/06/img_0009.jpeg (f
 https://i.ebayimg.com/images/g/WwoAAOSwtxdm7Y4K/s-l1600.jpg (from above, for the depth)"""
 
 import numpy as np
-from wheelkit import Shape, disc, ring
+from wheelkit import Shape, disc, ring, sink
 
 INFO = dict(
     name="Nisun34",
@@ -18,14 +18,30 @@ INFO = dict(
     tyre_front=(0.245, 0.653, 0.753),  # 245/40 R18
     tyre_rear=(0.245, 0.653, 0.753),
     deep=0.0,  # the same wheel front and rear
-    paint=((168, 163, 154), 0.5, 0.38),
+    paint=((173, 170, 163), 0.5, 0.36),
     cap_rgb=(24, 24, 26),
     bolt_rgb=(168, 163, 154),
     barrel_rgb=(74, 71, 67),
     caliper_rgb=(195, 135, 35),
     photo="Nisun34",
-    tol=0.0032,
+    tol=0.0018,
 )
+
+
+def whole(shape, slack=0.0014):
+    """the maker leaves out a thin triangle whose middle lies a hair outside the drawing, which tears a slit along an edge:
+    let those count as metal (only where it asks point by point; the drawing's own line stays)"""
+
+    def f(y, z):
+        s = shape(y, z)
+        return np.where((s > 0) & (s < slack), 0.0, s) if np.ndim(s) == 1 else s
+
+    return Shape(f)
+
+
+def press(depth):
+    """push the metal back by a depth that changes from place to place (a `sink` whose slope is the drawing itself)"""
+    return sink(Shape(lambda y, z: 1e-6 - depth(y, z)), 0.5, 0.5)
 
 
 def build(w):
@@ -47,7 +63,16 @@ def build(w):
     w.layer(six(0.128), level=-0.058, edge=0.014, wall=0.075, draft=0.12)
     w.layer(disc(0.170), level=-0.012, edge=0.016, wall=0.03, draft=0.5)
     w.layer(disc(0.290), edge=0.005, wall=0.04)
-    w.layer((spokes | ring(0.905, 1.0)) - disc(0.2965), top=spokes | ring(0.975, 1.0), flank=0.055, curve=2, edge=0.008, wall=0.13, draft=0.12)
+    # (between the spokes the rim falls back in a hollow curve from its outer band to the windows)
+    face = (spokes | ring(0.905, 1.0)) - disc(0.2965)
+    crown = spokes.grow(0.004) | ring(0.975, 1.0)
+
+    def hollow(y, z):
+        m = np.maximum(crown(y, z), 0)
+        return 0.055 * (m / (m + np.maximum(-face(y, z), 0) + 1e-6)) ** 2
+
+    half = Shape(lambda y, z: 0.014 - hollow(y, z))
+    w.layer(whole(face), edge=0.008, wall=0.13, draft=0.12, relief=[press(hollow), sink(half, 0.0, 9.0)])
     # the shelf behind the step
     w.layer(ring(0.822, 0.93), bowl=[(0.80, 0.191), (0.822, 0.178), (0.93, 0.114)], edge=0.006, wall=0.10, draft=0.1)
     w.bolts(style="none")

@@ -37,6 +37,9 @@ def rgba_from_black(im):
     return Image.fromarray(np.dstack([rgb, alpha]).astype("uint8"), "RGBA")
 
 
+import live_dials as LD  # noqa: E402  (the second pass: live small gauges)
+
+
 class Spec:
     def __init__(self, name, W, H, A, bg_scale, ox, oy):
         self.name, self.W, self.H, self.A, self.bg_scale = name, W, H, A, bg_scale
@@ -407,7 +410,8 @@ def revuelto():
     A.line([(1298, 403), (1320, 425), (1527, 486), (1560, 474)], PINK, 2.0, glow=GL, gw=5)
 
     # coolant
-    A.poly([(486, 474), (590, 441), (593, 451), (490, 486)], (226, 232, 240))
+    if not LD.on:
+        A.poly([(486, 474), (590, 441), (593, 451), (490, 486)], (226, 232, 240))
     A.line([(592, 448), (652, 430), (697, 418)], (90, 94, 100), 1.3)
     A.line([(652, 416), (654, 431), (695, 421), (690, 408)], (240, 44, 60), 1.8)
     A.text(473, 464, "50", REG, 18, WHITE)
@@ -418,9 +422,11 @@ def revuelto():
     A.line([(1325, 402), (1327, 418)], (240, 44, 60), 1.8)
     A.line([(1340, 404), (1337, 420), (1326, 417)], (240, 44, 60), 1.8)
     A.line([(1372, 412), (1369, 427)], (110, 114, 120), 1.3)
-    A.poly([(1373, 416), (1418, 429), (1415, 442), (1370, 429)], (214, 224, 236))
+    if not LD.on:
+        A.poly([(1373, 416), (1418, 429), (1415, 442), (1370, 429)], (214, 224, 236))
     A.line([(1443, 432), (1440, 446), (1454, 449), (1457, 436)], (240, 44, 60), 1.8)
-    A.poly([(1490, 455), (1534, 467), (1531, 479), (1487, 467)], (214, 224, 236))
+    if not LD.on:
+        A.poly([(1490, 455), (1534, 467), (1531, 479), (1487, 467)], (214, 224, 236))
     A.text(1326, 391, "170", REG, 18, (244, 52, 66))
     A.icon((1345, 386, 1405, 416), floor=38, gain=1.5)
     A.text(1422, 414, "50", REG, 18, WHITE)
@@ -433,7 +439,8 @@ def revuelto():
     A.line([(382, 507), (376, 540), (371, 590), (367, 640), (366, 668)], (92, 96, 102), 1.4)
     for y in (507, 557):
         A.line([(354, y), (376 - (y - 507) * 0.1, y)], (70, 74, 80), 1.2)
-    A.rect(353, 580, 364, 708, (224, 228, 236))
+    if not LD.on:
+        A.rect(353, 580, 364, 708, (224, 228, 236))
     A.line([(347, 709), (367, 709)], (240, 44, 60), 1.8)
     A.line([(347, 659), (367, 659)], (150, 44, 60), 1.2)
     A.text(363, 721, "0", REG, 17, (244, 52, 66))
@@ -443,7 +450,25 @@ def revuelto():
     A.line([(1640, 492), (1651, 540), (1661, 600), (1668, 640)], (92, 96, 102), 1.4)
     for y in (492, 544):
         A.line([(1641 + (y - 492) * 0.13, y), (1668, y)], (70, 74, 80), 1.2)
-    A.rect(1657, 595, 1669, 693, (224, 228, 236))
+    if LD.on:
+        B = Art(A.name, box, S=A.S, bg=(0, 0, 0))
+        for poly, bx, bind, grow, pts in (
+                ([(486, 474), (694, 408), (697, 418), (490, 486)], (484, 406, 698, 488), "waterC", "right", [(50, 0.02), (130, 1)]),
+                ([(1328, 403), (1418, 429), (1415, 442), (1325, 416)], (1323, 401, 1420, 444), "oilC", "left", [(50, 0.03), (170, 1)]),
+                ([(1443, 442), (1534, 467), (1531, 479), (1440, 454)], (1438, 440, 1536, 481), "oilBar", "left", [(0, 0), (10, 1)]),
+                ([(353, 507), (364, 507), (364, 708), (353, 708)], (353, 507, 364, 708), "charge", "up", [(0, 0), (1, 1)]),
+                ([(1657, 492), (1669, 492), (1669, 693), (1657, 693)], (1657, 492, 1669, 693), "fuel", "up", [(0, 0), (1, 1)])):
+            B.poly(poly, (224, 230, 238))
+        B.final = B.finish(B.S, blur=1, strength=0)
+        for poly, bx, bind, grow, pts in (
+                (0, (484, 406, 698, 488), "waterC", "right", [(50, 0.02), (130, 1)]),
+                (0, (1323, 401, 1420, 444), "oilC", "left", [(50, 0.03), (170, 1)]),
+                (0, (1438, 440, 1536, 481), "oilBar", "left", [(0, 0), (10, 1)]),
+                (0, (352, 507, 365, 708), "charge", "up", [(0, 0), (1, 1)]),
+                (0, (1656, 492, 1670, 693), "fuel", "up", [(0, 0), (1, 1)])):
+            LD.bar(sp, B, bx, bind, grow, pts, black=True)
+    else:
+        A.rect(1657, 595, 1669, 693, (224, 228, 236))
     A.line([(1655, 635), (1677, 635)], (240, 44, 60), 1.8)
     A.text(1659, 706, "0", REG, 17, (244, 52, 66))
     A.text(1635, 706, "%", REG, 15, (190, 194, 200))
@@ -641,10 +666,27 @@ def sv():
         A.line([(x0, y0), (x0, y1)], (176, 178, 180), 0.55)
         A.line([(x1, y0), (x1, y1)], (176, 178, 180), 0.55)
 
-    column(71.5, 84, 287, 353, 299, 322)
-    A.line([(61, 320), (90, 320)], (238, 66, 54), 1.7)
-    column(96, 111, 288, 353, 288, 288, red_bottom=337)
-    A.line([(90, 285.5), (118, 285.5)], (238, 66, 54), 1.7)
+    if LD.on:
+        # (water 50-130, fuel 0-100 %, oil 50-170, oil pressure 0-10: dark columns, the lit cells and the red lines are live)
+        cols = ((71.5, 84, 287, 353, 299, None, "waterC", 50, 130, 75.5), (96, 111, 288, 353, 288, 337, "fuel", 0, 1, 104),
+                (652, 666, 294, 359, 310, None, "oilC", 50, 170, 654), (678, 691, 294, 359, 306, None, "oilBar", 0, 10, 680))
+        for x0, x1, y0, y1, red, low, bind, a, b, mx in cols:
+            column(x0, x1, y0, y1, red, y1, red_bottom=low)
+        lit = Art(A.name, box, S=6, bg=(0, 0, 0))
+        dark, A = A, lit
+        for x0, x1, y0, y1, red, low, bind, a, b, mx in cols:
+            column(x0, x1, y0, y1, red, red, red_bottom=low)
+        A = dark
+        lit.final = lit.finish(lit.S, blur=1.2, strength=0.3)
+        for x0, x1, y0, y1, red, low, bind, a, b, mx in cols:
+            mid = {"waterC": 90, "fuel": 0.5, "oilC": 130, "oilBar": 4}[bind]
+            LD.bar(sp, lit, (x0, y0, x1, y1), bind, "up", [(a, 0), (mid, 0.5), (b, 1)])
+            LD.slide(sp, 28.5, 0.9, (238, 66, 54), bind, [(a, mx, y1, 90), (mid, mx, (y0 + y1) / 2, 90), (b, mx, y0, 90)])
+    else:
+        column(71.5, 84, 287, 353, 299, 322)
+        A.line([(61, 320), (90, 320)], (238, 66, 54), 1.7)
+        column(96, 111, 288, 353, 288, 288, red_bottom=337)
+        A.line([(90, 285.5), (118, 285.5)], (238, 66, 54), 1.7)
     A.icon((66, 268, 116, 286), floor=26, gain=1.3)
     for x, y, t, c in [(57, 289, "130", (238, 66, 54)), (63, 319, "90", (230, 232, 236)), (65, 350, "50", (230, 232, 236)), (118, 290, "100", (230, 232, 236)), (122, 320, "50", (230, 232, 236)), (126, 351, "0", (238, 66, 54)), (640, 296, "170", (238, 66, 54)), (637, 327, "130", (230, 232, 236)), (638, 357, "50", (230, 232, 236)), (699, 296, "10", (238, 66, 54)), (697, 327, "4", (230, 232, 236)), (696, 357, "0", (230, 232, 236))]:
         A.text(x, y, t, TECH, 8.8, c, shear=0.24)
@@ -653,10 +695,11 @@ def sv():
     A.text(637, 310, "°C", ROBO_B, 8.5, (220, 222, 226))
     A.text(703, 310, "Bar", ROBO_B, 7.6, (220, 222, 226))
     A.cutout((634, 238, 656, 264), t=90)
-    column(652, 666, 294, 359, 310, 339)
-    A.line([(640, 335.5), (668, 335.5)], (238, 66, 54), 1.7)
-    column(678, 691, 294, 359, 306, 350)
-    A.line([(666, 348.5), (694, 348.5)], (238, 66, 54), 1.7)
+    if not LD.on:
+        column(652, 666, 294, 359, 310, 339)
+        A.line([(640, 335.5), (668, 335.5)], (238, 66, 54), 1.7)
+        column(678, 691, 294, 359, 306, 350)
+        A.line([(666, 348.5), (694, 348.5)], (238, 66, 54), 1.7)
     A.icon((645, 274, 702, 292), floor=26, gain=1.3)
     A.text(586, 361, "PARK", ROBO_B, 6.2, (240, 54, 58))
     A.final = A.finish(A.S, blur=1.2, strength=0.7)
@@ -883,6 +926,17 @@ def lp700():
         a = math.radians(-180.0 + v * 30.0)
         return CX + r * math.sin(a) - sp.ox, CY - r * math.cos(a) - sp.oy
 
+    if LD.on:
+        lit = Image.open(os.path.join(tmp, "lp700_lit.png")).convert("RGB")
+        L = type("Lit", (), {"S": lit.width / sp.W, "ox": box[0], "oy": box[1], "final": lit})
+        RD = (228, 34, 40)
+        for bx, bind, a, b, rows in (
+                ((406, 262, 453, 397), "fuel", 0, 1, [(0, 446, 396, 90), (0.5, 449, 336, 96), (1, 473.5, 272, 111)]),
+                ((406, 431, 462, 563), "waterC", 50, 130, [(50, 482, 549, 66), (90, 448, 495, 73), (130, 446, 433, 84)]),
+                ((1045, 260, 1098, 394), "oilBar", 0, 10, [(0, 1063.5, 392, 86), (5, 1055, 340, 82), (10, 1029, 266, 73)]),
+                ((1040, 430, 1095, 560), "oilC", 50, 170, [(50, 1034.5, 550, 117), (130, 1046, 488, 112), (170, 1058, 432, 98)])):
+            LD.bar(sp, L, bx, bind, "up", [(r[0], (bx[3] - r[2]) / (bx[3] - bx[1])) for r in rows], black=True)
+            LD.slide(sp, 50, 1.2, RD, bind, rows)
     sp.marker = {"color": (238, 30, 40), "w": 3.4, "glow": 0, "pts": [(v / 4, *pol(v / 4, 27), *pol(v / 4, 224)) for v in range(0, 39)]}
     K = sp.A
     Q = 4
@@ -1082,14 +1136,16 @@ def huracan():
     A.line([(150, 444), (236, 454)], (120, 118, 122), 1.0)
     hatch(148, 168, 438, 445, GREY)
     hatch(215, 240, 438, 453, (232, 30, 34), 2.4, 3)
-    A.line([(167, 455), (187, 428)], (236, 40, 34), 2.0)
+    if not LD.on:
+        A.line([(167, 455), (187, 428)], (236, 40, 34), 2.0)
     A.line([(123, 473), (218, 472)], (220, 218, 222), 1.1)
     for x in (123, 150, 174, 197, 218):
         A.line([(x, 473), (x, 469)], (220, 218, 222), 1.0)
     A.line([(118, 484), (206, 493)], (120, 118, 122), 1.0)
     hatch(117, 168, 478, 487, GREY)
     hatch(183, 212, 478, 492, (232, 30, 34), 2.4, 3)
-    A.line([(160, 495), (180, 467)], (236, 40, 34), 2.0)
+    if not LD.on:
+        A.line([(160, 495), (180, 467)], (236, 40, 34), 2.0)
     A.text(131, 509, "Press.", ARIAL, 8.4, GREY)
     A.text(131, 519, "Olio", ARIAL, 8.4, GREY)
     A.icon((145, 505, 176, 524), floor=70, gain=1.4)
@@ -1105,15 +1161,23 @@ def huracan():
     A.line([(803, 442), (892, 429)], (120, 118, 122), 1.0)
     hatch(797, 825, 427, 441, (232, 30, 34), 2.4, -3)
     hatch(826, 886, 425, 439, GREY, 2.8, -3)
-    A.line([(865, 415), (887, 441)], (236, 40, 34), 2.0)
+    if not LD.on:
+        A.line([(865, 415), (887, 441)], (236, 40, 34), 2.0)
     A.line([(820, 460), (917, 458)], (220, 218, 222), 1.1)
     for x in (820, 867, 917):
         A.line([(x, 460), (x, 456)], (220, 218, 222), 1.0)
     A.line([(840, 480), (922, 468)], (120, 118, 122), 1.0)
     hatch(827, 857, 464, 480, (232, 30, 34), 2.4, -3)
     hatch(876, 922, 463, 475, GREY, 2.8, -3)
-    A.line([(863, 455), (885, 480)], (236, 40, 34), 2.0)
+    if not LD.on:
+        A.line([(863, 455), (885, 480)], (236, 40, 34), 2.0)
     A.icon((870, 485, 892, 508), floor=70, gain=1.4)
+    if LD.on:
+        RD = (236, 40, 34)
+        LD.slide(sp, 33.6, 1.0, RD, "oilC", [(40, 144, 440, 36.5), (50, 146.5, 440, 36.5), (130, 179.5, 441.8, 36.5), (170, 241.5, 444, 36.5)])
+        LD.slide(sp, 34.4, 1.0, RD, "oilBar", [(0, 116.5, 478.5, 35.5), (5, 167.5, 481, 35.5), (10, 211.5, 483.5, 35.5)])
+        LD.slide(sp, 34.1, 1.0, RD, "fuel", [(0, 793, 432, -40.2), (0.5, 840, 430, -40.2), (1, 890, 427, -40.2)])
+        LD.slide(sp, 33.3, 1.0, RD, "waterC", [(50, 924.5, 465, -41.3), (90, 874.5, 467.5, -41.3), (130, 827.5, 470, -41.3)])
     A.text(908, 492, "Temp.", ARIAL, 8.4, GREY)
     A.text(910, 502, "Acqua", ARIAL, 8.4, GREY)
     A.final = A.finish(A.S, blur=1.5, strength=0.6)
@@ -1266,9 +1330,19 @@ def urus():
     A.line([(245, 341), (247, 340), (249, 341), (251, 340)], (120, 122, 128), 0.7)
     A.line([(233, 343.5), (235, 342.5), (237, 343.5), (239, 342.5)], (120, 122, 128), 0.7)
     A.text(280.8, 342.8, "130", ROBO_B, 6.8, RED)
-    A.round_rect(202.5, 348.6, 244, 351.0, 1.0, (232, 234, 238))
-    A.line([(242.6, 348.6), (244.2, 351)], RED, 1.2)
-    A.line([(244, 349.7), (276, 349.8)], (112, 114, 120), 0.9)
+    if LD.on:
+        A.line([(203, 349.7), (276, 349.8)], (112, 114, 120), 0.9)
+        B = Art(A.name, box, S=A.S, bg=(0, 0, 0))
+        for x0, x1, bind, a, b in ((202.5, 286, "waterC", 50, 130), (459, 496.4, "oilC", 50, 170), (501.5, 540, "oilBar", 0, 10)):
+            B.round_rect(x0, 348.6, x1, 351.0, 1.0, (232, 234, 238))
+        B.final = B.finish(B.S, blur=1, strength=0)
+        for x0, x1, bind, a, b in ((202.5, 286, "waterC", 50, 130), (459, 496.4, "oilC", 50, 170), (501.5, 540, "oilBar", 0, 10)):
+            LD.bar(sp, B, (x0, 347.6, x1, 352), bind, "right", [(a, 0.02), (b, 1)], black=True)
+            LD.slide(sp, 4.4, 0.7, RED, bind, [(a, x0 + 0.8, 349.4, -34), (b, x1, 349.4, -34)])
+    else:
+        A.round_rect(202.5, 348.6, 244, 351.0, 1.0, (232, 234, 238))
+        A.line([(242.6, 348.6), (244.2, 351)], RED, 1.2)
+        A.line([(244, 349.7), (276, 349.8)], (112, 114, 120), 0.9)
     A.line([(277, 349.8), (286, 349.8), (286.6, 346.6)], RED, 1.1)
     A.line([(192.5, 355.5), (285, 356.3), (306, 345.7)], REDL, 0.9, glow=(70, 14, 22), gw=2.6)
     # oil, right: temperature, pressure
@@ -1277,14 +1351,16 @@ def urus():
     A.line([(473.2, 341.4), (474.6, 337.6), (476.8, 337.6)], (190, 192, 198), 0.8)
     A.text(492.2, 342.4, "170", ROBO_B, 6.8, RED)
     A.line([(459.4, 349.6), (488, 349.6)], (112, 114, 120), 0.9)
-    A.line([(458, 350), (461, 347.2)], RED, 1.2)
+    if not LD.on:
+        A.line([(458, 350), (461, 347.2)], RED, 1.2)
     A.line([(488, 349.6), (496.4, 349.6), (497.4, 346.6)], RED, 1.1)
     A.text(509.4, 342.4, "0 bar", ROBO_B, 6.4, (226, 228, 232))
     A.line([(517, 340), (522, 340), (524, 337.6)], (190, 192, 198), 0.8)
     A.line([(515.4, 341.4), (516.8, 337.6), (519, 337.6)], (190, 192, 198), 0.8)
     A.text(537.8, 342.4, "10", ROBO_B, 6.8, RED)
     A.line([(502, 349.6), (529, 349.6)], (112, 114, 120), 0.9)
-    A.line([(500.5, 350), (503.5, 347.2)], RED, 1.2)
+    if not LD.on:
+        A.line([(500.5, 350), (503.5, 347.2)], RED, 1.2)
     A.line([(529, 349.6), (540, 349.6), (541, 346.6)], RED, 1.1)
     A.line([(434.5, 345.9), (455, 356.2), (548, 356.2)], REDL, 0.9, glow=(70, 14, 22), gw=2.6)
 
@@ -1311,6 +1387,16 @@ def urus():
         A.text(x(137), 349.4, "R", ROBO_B, 7.6, RED)
         n = 9 if side < 0 else 25
         pts = [(133.5 + (k / 8) ** 1.8 * 10.5, 324.5 + k * 2.9) for k in range(0, 9)] if side < 0 else [(131.2 + ((k + 8) / 32 * 2) ** 2.2 * 2.75, 285 + k * 2.42) for k in range(0, 25)]
+        if LD.on:  # (the dots run from R to full on both sides; as many as there is charge / fuel are lit)
+            pts = [(131.2 + ((k + 8) / 32 * 2) ** 2.2 * 2.75, 285 + k * 2.42) for k in range(0, 25)]
+            B = Art(A.name, box, S=A.S, bg=(0, 0, 0))
+            for i in range(0, 24, 2):
+                for art, col in ((A, (44, 45, 50)), (B, WHITE)):
+                    art.line([(x(pts[i][0]), pts[i][1]), (x(pts[i + 1][0]), pts[i + 1][1])], col, 1.5)
+            B.final = B.finish(B.S, blur=1, strength=0)
+            x0, x1 = sorted((x(129), x(146)))
+            LD.bar(sp, B, (x0, 284.6, x1, 343.1), "charge" if side < 0 else "fuel", "up", [(0, 0), (1, 1)], black=True)
+            n = 0
         for i in range(n - 1):
             if i % 2 == 0:
                 A.line([(x(pts[i][0]), pts[i][1]), (x(pts[i + 1][0]), pts[i + 1][1])], WHITE, 1.5)
@@ -1571,11 +1657,17 @@ def f458():
     A.line([Z(112, 840), Z(126, 858), Z(124, 882), Z(116, 884)], (226, 234, 232), 1.5)
     for i in range(9):
         x0 = 131 + i * 39
-        if i < 5:
+        if i < 5 and not LD.on:
             A.rect(*Z(x0, 822), *Z(x0 + 36, 887), (232, 138, 44))
         else:
             A.rect(*Z(x0, 824), *Z(x0 + 33, 885), (24, 36, 46))
             A.line([Z(x0, 824), Z(x0 + 33, 824), Z(x0 + 33, 885), Z(x0, 885), Z(x0, 824)], (206, 216, 214), 1.2)
+    if LD.on:
+        B = Art(A.name, box, S=A.S, bg=(0, 0, 0))
+        for i in range(9):
+            B.rect(*Z(131 + i * 39, 822), *Z(131 + i * 39 + 36, 887), (232, 138, 44))
+        B.final = B.finish(B.S, blur=1, strength=0)
+        LD.bar(sp, B, (*Z(131, 821), *Z(131 + 9 * 39, 888)), "fuel", "right", [(0, 0), (1, 1)], steps=9, black=True)
     for s, x in (("0", 148), ("1/2", 308), ("1", 468)):
         A.text(*Z(x, 913), s, ROBO_B, 19, (226, 234, 232))
     A.text(*Z(922, 833), "km/h", ROBO_B, 15, (226, 234, 232))
@@ -1737,18 +1829,28 @@ def california():
             A.line([polar(c, 33, t), polar(c, 38, t)], WHT, 1.2)
         for s, x, y in nums:
             A.text(*L_(x, y), s, ROBO_B, 7.8, WHT)
-    A.line([L_(725, 680), L_(672, 752)], WHT, 1.8)
-    A.line([L_(725, 680), L_(745, 668)], (150, 170, 210), 1.8)
+    if LD.on:  # (degrees F on the dials: 140-210-230-260 and 140-240-300-360)
+        for cy, bind, pts in ((495, "waterC", [(56, -146), (60, -140), (98.9, 0), (110, 73), (126.7, 140)]), (680, "oilC", [(56, -146), (60, -140), (115.6, 0), (148.9, 108), (182, 140)])):
+            LD.needle(sp, L_(725, cy), 33, 9, 2.4, WHT, bind, pts, cap=3.2, cap_col=(150, 170, 210), w_end=1.6)
+    else:
+        A.line([L_(725, 680), L_(672, 752)], WHT, 1.8)
+        A.line([L_(725, 680), L_(745, 668)], (150, 170, 210), 1.8)
     # fuel, odometer
     A.round_rect(*L_(66, 858), *L_(106, 932), 2, WHT)
     A.rect(*L_(76, 866), *L_(96, 884), (42, 46, 98))
     A.line([L_(106, 868), L_(128, 900), L_(122, 924), L_(112, 926)], WHT, 1.4)
     for i in range(10):
         x0 = 136 + i * 24.6
-        if i < 5:
+        if i < 5 and not LD.on:
             A.rect(*L_(x0, 860), *L_(x0 + 22, 903), (246, 232, 190))
         else:
             A.line([L_(x0, 860), L_(x0 + 20, 860), L_(x0 + 20, 903), L_(x0, 903), L_(x0, 860)], (214, 214, 220), 1.0)
+    if LD.on:
+        B = Art(A.name, box, S=A.S, bg=(0, 0, 0))
+        for i in range(10):
+            B.rect(*L_(136 + i * 24.6, 860), *L_(136 + i * 24.6 + 22, 903), (246, 232, 190))
+        B.final = B.finish(B.S, blur=1, strength=0)
+        LD.bar(sp, B, (*L_(136, 859), *L_(136 + 246, 904)), "fuel", "right", [(0, 0), (1, 1)], steps=10, black=True)
     for s, x in (("0", 150), ("1/2", 257), ("1", 373)):
         A.text(*L_(x, 930), s, ROBO_B, 14, WHT)
 
@@ -1884,6 +1986,10 @@ def murcielago():
 
     for c, rr, nt in (((360, 411), False, 0), ((283, 483), True, 0), ((1041, 411), True, -14), ((1116, 480), True, -24)):
         small(c, rr)
+        if LD.on:
+            bind, a, b = {360: ("fuel", 0, 1), 283: ("waterC", 50, 130), 1041: ("oilBar", 0, 10), 1116: ("oilC", 50, 150)}[c[0]]
+            LD.needle(sp, c, 44, 22, 4.0, GOLD, bind, [(a, -72), (b, 72)], cap=15, cap_col=(6, 6, 8), w_end=3.0)
+            continue
         A.line([polar(c, -22, nt), polar(c, 44, nt)], GOLD, 3.6)
     for s, x, y in (("benzina", 295, 378), ("100 %", 395, 398), ("temperatura motore", 362, 450), ("130 °C", 318, 462), ("pressione olio", 1120, 379), ("10 bar", 1078, 426), ("temperatura olio", 1040, 448), ("150 °C", 1150, 462)):
         A.text(x, y, s, REG, 7.4, SOFT)
@@ -2075,6 +2181,22 @@ def gdb():
     return m.gdb(Spec, needle_sprite, add_needle, glyph, solid_gear)
 
 
+def _pending(name):
+    sys.path.insert(0, os.path.join(HERE, "pending_clusters"))
+    import importlib
+
+    return getattr(importlib.import_module("cluster_" + name), name)(Spec, needle_sprite, add_needle, glyph, solid_gear)
+
+
+def _blue():
+    LD.look = "blue"
+    sp = evo6()
+    LD.look, sp.name = None, "evo6b"
+    return sp
+
+
+# (27 Dec: the CZ4A and the ZC6, drawn since 14 Nov; tools/moves/dash_live.py packs them, not `lua` here)
+LATE = {"evox": lambda: _pending("evox"), "brz": lambda: _pending("brz"), "evo6b": lambda: _blue()}
 BUILDERS = {"r34": r34, "gdb": gdb, "gc8": gc8, "evo6": evo6, "evo6c": evo6c, "ae86": ae86, "supra": supra, "chaser": chaser, "e92": e92, "gt3rs": gt3rs, "f82": f82, "gtr": gtr, "gtrte": gtrte, "bentayga": bentayga, "e60": e60, "r8g1": r8g1, "r8gt": r8gt, "r8g2": r8g2, "mc12c": mc12c, "sls": sls, "sl65": sl65, "f599": f599, "dbx": dbx, "sovereign": sovereign, "z33": z33, "g20": g20, "revuelto": revuelto, "sv": sv, "huracan": huracan, "lp700": lp700, "urus": urus, "f458": f458, "california": california, "murcielago": murcielago, "lfa": lfa, "maybach": maybach}
 PREVIEW = {
     "r34": ("nisun_r34_cluster_blank.png", (0, 0, 1080, 480), None, dict(v=3.0, gear="N", mph=30, manual=True, clock="10:57", odo="041234", distUnit="km", kmh=True, trip="12.3", fuel=0.6, water=0.5, start=True)),

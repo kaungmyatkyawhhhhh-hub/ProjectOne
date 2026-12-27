@@ -253,6 +253,7 @@ return function(E: any)
 			setTails(s)
 		end
 		handbrake = handbrake or s.parkBrake
+		s.handHeld = handbrake
 		-- clutch (manual gearbox): dropping it at high revs from a standstill launches the car
 		local clutchWas = s.clutch
 		s.clutch = clutch and s.manual

@@ -254,6 +254,9 @@ end
 ---------------------------------------------------------------------
 -- Builder
 ---------------------------------------------------------------------
+-- (27 Dec 2026) cars with the steering wheel on the right, like the real ones from Japan
+CarBuilder.RIGHT_HAND = { toyoka_chaser = true } :: { [string]: boolean }
+
 function CarBuilder.build(spec: Cars.CarSpec, options: BuildOptions?): Model
 	local opts: BuildOptions = options or {}
 	local d = CarBuilder.getDims(spec.Class, spec.Id)
@@ -622,7 +625,7 @@ function CarBuilder.build(spec: Cars.CarSpec, options: BuildOptions?): Model
 	-- Driver / interior
 	-----------------------------------------------------------------
 	exterior = false
-	local driverX = -W * 0.21
+	local driverX = (if CarBuilder.RIGHT_HAND[spec.Id] then W else -W) * 0.21
 	local eyeY = math.min(H - 0.7, belt + 0.95)
 	local eyeZ = zWsTop + 0.75
 	local seatY = math.max(clr + 0.4, eyeY - 2.25)

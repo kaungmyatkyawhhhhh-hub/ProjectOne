@@ -18,7 +18,7 @@ INFO = dict(
     tyre_front=(0.275, 0.675, 0.77),
     tyre_rear=(0.325, 0.703, 0.77),
     deep=0.0,  # traced from the rear wheel
-    paint=((27, 27, 30), 0.3, 0.40),
+    paint=((19, 19, 21), 0.3, 0.36),
     bright=((178, 179, 182), 0.85, 0.30),
     cap_rgb=(18, 18, 20),
     bolt_rgb=(38, 38, 40),
@@ -42,14 +42,14 @@ def build(w):
     crest = arm.join(foot, 0.02)
     wide = w.bar([(0.29, 0.082, 0.086), (0.40, 0.138, 0.076), (0.50, 0.176, 0.070), (0.70, 0.253, 0.062), (0.93, 0.329, 0.056), (1.0, 0.352, 0.056)], mirror=True)
     vee = wide.join(w.area(both([(0.10, 0.045), (0.172, 0.052), (0.27, 0.110), (0.30, 0.04)]), round=0.02), 0.02)
-    web = w.area(both([(0.10, 0.07), (0.25, 0.125), (0.325, 0.090)]), round=0.02, turn=w.turn + 36)
     t2 = w.turn + 36
+    web = w.area(both([(0.10, 0.07), (0.25, 0.135), (0.40, 0.130)]), round=0.0, turn=t2).cut(w.hole(0.458, 0, 0.112, turn=t2), 0.015)
     seats = w.hole(0.215, 0, 0.052, turn=t2)
     small = w.hole(0.225, 0, 0.018)
     w.layer(vee & disc(0.978), top=crest, flank=0.035, edge=0.006, wall=lambda r: 0.18 - 0.09 * r, draft=0.12, relief=[sink(small, 0.05, 0.005)])
     w.layer(ring(0.962, 1.0), edge=0.006, wall=0.08, draft=0.1)
     # the hub between the Vs' feet, lower, with the bolts
-    w.layer(disc(0.215) | web, level=0.036, edge=0.010, wall=0.13, draft=0.12, relief=[sink(seats, 0.05, 0.010)])
+    w.layer(disc(0.215) | web, level=0.020, edge=0.014, wall=0.13, draft=0.12, relief=[sink(seats, 0.05, 0.010)])
     w.machined(ring(0.975, 0.995))
-    w.bolts(r=0.215, n=5, turn=t2, level=0.070, size=0.040)
+    w.bolts(r=0.215, n=5, turn=t2, level=0.058, size=0.040)
     w.cap(r=0.126, height=0.020, dome=0.010)

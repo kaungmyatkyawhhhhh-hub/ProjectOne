@@ -31,16 +31,16 @@ Photos (links only, not ours to copy): [photo 1, official](https://www.gnlm.com.
 - One set of pieces and pictures for black and red: the picture is see-through where the sheet's paint shows, so the part's Color decides.
 - New pieces: `Blank` (event plates), `Bolts1`, `Bolts2` (picked by the number). `Plain` and `PlainTaxi` (street cars, number drawn) stay cheap. Piece names, plate size and depth are as before.
 - `src/shared/Plates.lua`: new places, Color per kind, screws, line three from a picture of pressed letters (`Plates.NAME_ART`; empty = the old font).
-- Triangles: usual plate 2,600 to 2,900, worst (8S-8888) 3,401, street car 190 (was 476). One part more than before (the screws).
+- Triangles (version 4): usual plate 3,900 to 4,400, worst (8S-8888) 5,214, street car 190 (was 476). One part more than before (the screws).
 
-## Load it in Studio
-Files in `imports/sync/plates/` (not in git; `python tools/plates/kit/build.py` makes them again in `build/plate3/`).
-1. Upload `PlatePieces3.glb` as a Model, then `plate_color3.png`, `plate_normal3.png`, `plate_rough3.png`, `plate_names3.png` as Images (image ids, not decal ids).
-2. Put the first four ids at the top of `tools/plates/kit/PlatePlace.luau` (ASSET, COLOR, NORMAL, ROUGH).
-3. `Plates.NAME_ART = "rbxassetid://<names id>"` in `src/shared/Plates.lua`, and that script into Studio.
-4. Run `PlatePlace.luau` in Edit. It must answer `50 pieces + BodyTaxi`, nothing after "missing", Body 1.074, 0.486, 0.190. Then look at a black and a red plate close up, at noon and at night.
-5. Script and kit go live together: the old script on the new kit gives red plates black letter edges.
-Going back: `PlatePlace.luau` of commit 3635bec1b (asset 74118793676050) and `Plates.lua` of the same commit.
+## Load it in Studio (version 5)
+Files in `imports/sync/plates/` (not in git; `python tools/plates/kit/build.py` makes them again in `build/plate5/`).
+1. Upload `PlatePieces5.glb` as a Model: its id into ASSET at the top of `tools/plates/kit/PlatePlace.luau`.
+2. Upload `plate5_pics.glb` (nine pictures in one file, each comes out as an image asset): the ids into PICS there, set 1, 2, 3, each colour, normal, rough. The names say which is which.
+3. `Plates.NAME_ART` (third line) stays as it is.
+4. Run `PlatePlace.luau` in Edit. It must answer `50 pieces + BodyTaxi`, nothing after "missing", Body 1.074, 0.486, 0.193. It stops by itself while ASSET is still version 4 or an id is 0.
+5. Script and kit go live together (`src/shared/Plates.lua`). Then look at a black, a red and an event's plate close up, at noon and at night, far from the middle of the map.
+Going back to version 4: ASSET 111246853701972, pictures 139559405349115, 84374062699983, 96991371849048, scripts in `build/plate3/v4_scripts/` (this PC only).
 
 ## Compared, three rounds
 Same camera as the photo (solved from the plate's corners), similar light (a real plate, a real plate, a real plate and the plate in the owner's clip; the side by sides with photos that are not ours stay in `build/plate3/cmp_*.png`). Repaired: white too bright, RTAD marks too strong, slots looked painted on, rust runs too strong, right seal had holes instead of letters, holder showed as a thick black frame from the side, paint too dull, name line too thin, a box visible round RTA.
@@ -49,5 +49,26 @@ Still different, biggest first:
 1. The real gloss mirrors real surroundings, so its black runs from blue to brown across one plate. Ours is more even; in the game it depends on the sky picture.
 2. Real screws are bare metal with rust and a deep cup washer; ours are painted grey, no metal picture.
 3. Real plates have small dents and chips, each its own. Ours all carry the same dust and scratches.
-4. Letters are cut from straight pieces (0.14 to 0.17 mm off the true curve): it should only show closer than about 20 cm.
-5. Not seen in Roblox yet: the game's light, the see-through colour picture and the normal picture's direction must be looked at in Studio.
+4. In the game's shade our black has no sheen of its own: see below.
+
+## Version 4: round curves (27 Dec, evening)
+Seen in Roblox from 25 cm, version 3 showed corners in 8, 0, 3, 5, G, 2 and the small 4 and 3. Blender had hidden it: my pictures were too small and I had allowed 0.14 to 0.17 mm. **Lesson: judge a letter's edge in a crop at the size the player's screen shows, not in a picture of the whole plate.**
+- `build.py` `even()`: points at even steps that change slowly with the bend, measured 0.04 to 0.06 mm off the true curve (0.10 at a few sharp inner corners of 4, K and M), never more than about 30 degrees from side to side (37 in the smallest corners). The slope uses the same points, and where two slopes meet its foot now stops exactly on the meeting line; it used to stop in steps, which made the waist of the 8 and the hooks of the 3 jagged.
+- Sheet corners 10 sides each (was 6), screws and washers 24 (was 16 and 12). The small 6 and 9 had almost closed; they are open now.
+- Finer steps first gave the small G a spike that closed it. Found in a close-up of line one, not by a number. Every outline is now compared with the version before it, so a change like that shows.
+- Same pictures as version 3, same names and plate size. A letter's box moved by up to 0.14 mm, so `build.py` wrote AT again.
+- Black: the paint's roughness is 0.21 already, so gloss is not the reason it looks dead. Real black in shade reads RGB 25 to 50, with sky on it 85 to 125. Suggested Color (40, 41, 45) instead of (24, 25, 28).
+
+## Version 5: letters are pictures (27 Dec, night)
+Version 4 was right in Blender and chewed in the game: points of a curve jumped 0.002 to 0.004 stud sideways. The engine keeps a corner's place in the world as a 32 bit number. At x 34,700 that has steps of 1/256 stud (1.3 mm on the plate), at z 26,900 steps of 1/512. A bigger upload does not help. **Lesson: far from the middle of the map, nothing smaller than about 1 cm may be shaped by mesh corners. Put it in a picture: picture coordinates are not rounded like that.**
+- Each letter is one flat tile (2 triangles), 47 x 81 mm for a big one, 29 x 33 mm for a digit of line one, flush in an opening of the sheet. No tile lies in the same plane over another piece, so nothing can flicker. A floor of plain paint 3.6 mm (0.011 stud) under the face shows through any crack.
+- Screws, slots, seals, sticker, dashes, YGN, RTA, white band and rolled rim are in the pictures. Still real 3D: the sheet, its thickness and round corners (3 steps each, the true curve is in the picture), the holder.
+- `Body2` = the same sheet with other screws, `Fill` = plain paint, stretched beside a short number or behind a township of one digit.
+- Three sets of 1024 pictures, a big letter 308 pixels high (4.11 for 1 mm). A 1080p screen shows about 3.1 for 1 mm from 25 cm. 340 pixels would have needed a fourth set.
+- Every tile's border is the same plain paint (dust 3.5 %, roughness 0.21, flat), so seams do not show. First try had a wide soft dent per tile: it drew a faint box round every letter.
+- Slopes are measured to the letter's outline, not from pixel to pixel: that gave ribs.
+- `build.py` also writes `PlateKit5_snapped0/33/90.glb`: the whole plate with every corner rounded as the engine does at the car's place. **Look at that one, not at the clean one, before an upload.** `test_plates.py` checks that game, mesh and pictures use the same numbers and that the tiles fill the sheet without a gap or an overlap.
+- Proof that the check is the right one: version 4 run through it comes out chewed exactly as in the game, version 5 stays clean (`build/plate5/snapped_v4_above_v5_below.png`).
+- Blender shows thin dark lines between the tiles there. They are shadows of steps up to 0.65 mm; the plate's parts cast no shadow in the game (`CastShadow` off in `PlatePlace.luau`: keep it off).
+- A whole plate: 154 to 157 triangles instead of up to 5,214.
+- Not seen in Studio yet.

@@ -135,12 +135,28 @@ def suv(p): pass  # (kept free)
 @icon
 def fade(p):  # soft bar: full in the middle, gone at both ends (lane light, line glow)
     p.im = Image.linear_gradient('L').resize((p.n, p.n)).point(lambda v: int(255 * math.sin(math.pi * v / 255) ** 1.5))
+def front():
+    """cell 43: a car seen from the front, for the inside mirror: 92 of the 100 units wide = 6 studs, lamps at y 55, ground at y 86"""
+    n = 128 * Q; k = n / 100; im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    def layer(col, pts=None, box=None, r=0, soft=0):
+        m = Image.new('L', (n, n), 0); d = ImageDraw.Draw(m)
+        if pts: d.polygon([(x * k, y * k) for x, y in pts], fill=col[3] if len(col) > 3 else 255)
+        else: d.rounded_rectangle([v * k for v in box], r * k, fill=col[3] if len(col) > 3 else 255)
+        im.alpha_composite(Image.merge('RGBA', [Image.new('L', (n, n), c) for c in col[:3]] + [m.filter(ImageFilter.GaussianBlur((soft or .7) * k))]))
+    layer((8, 9, 10, 190), box=(5, 82, 95, 91), r=4, soft=2.4)                                       # shadow on the road
+    for x in (8, 78): layer((18, 18, 20), box=(x, 66, x + 14, 88), r=3)                              # wheels
+    layer((170, 170, 172), pts=[(24, 22), (76, 22), (87, 47), (13, 47)])                             # roof and pillars
+    layer((48, 54, 62), pts=[(28, 26), (72, 26), (81, 45), (19, 45)]); layer((96, 106, 118, 150), pts=[(30, 27), (52, 27), (40, 44), (22, 44)])
+    layer((226, 226, 228), box=(5, 43, 95, 80), r=9); layer((250, 250, 252), box=(12, 44, 88, 52), r=4, soft=1.6)
+    layer((40, 41, 44), box=(30, 56, 70, 66), r=3); layer((58, 59, 62), box=(14, 71, 86, 78), r=3)     # grille, lower bumper
+    for x in (9, 75): layer((110, 114, 120), box=(x, 51, x + 16, 59), r=3)                           # lamps, unlit
+    return im.resize((128, 128), Image.LANCZOS)
 def icons():
     im = Image.new('L', (1024, 1024), 0); idx = {}
     for i, (n, f) in enumerate(I.items()):
         p = Pen(120 if n not in ('corner', 'hexfill', 'hexline', 'glow', 'fade', 'ring') else 124); f(p); c = p.im.resize((p.n // Q,) * 2, Image.LANCZOS); o = (128 - c.width) // 2
         im.paste(c, (i % 8 * 128 + o, i // 8 * 128 + o)); idx[n] = i
-    a = Image.new('RGBA', im.size, (255, 255, 255, 0)); a.putalpha(im); a.save(OUT + '/screens_icons.png'); return idx
+    a = Image.new('RGBA', im.size, (255, 255, 255, 0)); a.putalpha(im); a.paste(front(), (3 * 128, 5 * 128)); a.save(OUT + '/screens_icons.png'); return idx
 
 # ---------------------------------------------------------------- dial faces (256 px cells)
 N = 256 * Q

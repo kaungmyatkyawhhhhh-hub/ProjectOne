@@ -45,6 +45,17 @@ def slope(shape, crest, window, curve):
     return Shape(f)
 
 
+def whole(shape, slack=0.0008):
+    """the maker leaves out a thin triangle whose middle lies a hair outside the drawing, which tears a slit along an edge:
+    let those count as metal (only where it asks point by point; the drawing's own line stays)"""
+
+    def f(y, z):
+        s = shape(y, z)
+        return np.where((s > 0) & (s < slack), 0.0, s) if np.ndim(s) == 1 else s
+
+    return Shape(f)
+
+
 def build(w):
     w.bowl([(0.10, 0.085), (0.20, 0.075), (0.34, 0.020), (0.44, 0.0), (1.0, 0.0)])
     flat = w.area([(0.442, 0.045), (0.49, 0.074), (0.60, 0.083), (0.965, 0.106), (1.04, 0.110), (1.04, -0.110), (0.965, -0.106), (0.60, -0.083), (0.49, -0.074), (0.442, -0.045)], round=0.03)
@@ -62,6 +73,6 @@ def build(w):
     valley = Shape(lambda y, z: flat(y, z) - rim(y, z))
     wells = w.hole(0.245, 0, 0.074)
     top = slope(face, flat | rim, w.area(out, round=0.05, turn=middle, soft=0.12), 1.2)
-    w.layer(face, top=top, flank=0.17, edge=0.010, wall=0.13, draft=0.15, relief=[sink(wells, 0.13, 0.016), sink(valley, 0.0, 0.03)])
+    w.layer(whole(face), top=top, flank=0.17, edge=0.010, wall=0.13, draft=0.15, relief=[sink(wells, 0.13, 0.016), sink(valley, 0.0, 0.03)])
     w.bolts(r=0.245, n=5, level=0.205, size=0.036)
     w.cap(r=0.118, height=-0.068, dome=0.008)  # (the hub lies lower than the bowl here)

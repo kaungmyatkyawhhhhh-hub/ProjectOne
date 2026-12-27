@@ -20,7 +20,7 @@ INFO = dict(
     tyre_front=(0.285, 0.784, 0.82),
     tyre_rear=(0.325, 0.779, 0.82),
     deep=0.05,
-    paint=((62, 64, 70), 0.45, 0.42),
+    paint=((70, 72, 78), 0.45, 0.42),
     cap_rgb=(40, 41, 45),
     bolt_rgb=(22, 22, 24),
     barrel_rgb=(46, 47, 51),
@@ -39,7 +39,7 @@ def both(half):
 
 
 def build(w):
-    w.bowl([(0.12, 0.083), (0.35, 0.061), (0.6, 0.038), (0.8, 0.019), (1.0, 0.0)])
+    w.bowl([(0.12, 0.095), (0.35, 0.073), (0.6, 0.050), (0.8, 0.031), (1.0, 0.012)])  # (0.012 back: the broad arms stand proud)
     between = w.turn + 36
 
     def windows(r1, k):
@@ -54,6 +54,6 @@ def build(w):
     # the broad arms: a flat top that stands a little proud and runs over the rim's edge
     broad = w.area([(0.30, 0.097), (0.40, 0.099), (0.90, 0.126), (1.03, 0.132), (1.03, 0.180), (0.90, 0.172), (0.53, 0.155), (0.42, 0.140)], round=0.01, mirror=True)
     seat = w.hole(0.205, 0, 0.053, turn=between)
-    w.layer(disc(1.0).cut(hole, 0.004), edge=0.008, wall=lambda r: 0.24 - 0.10 * r, draft=0.14, relief=[sink(slope, 0.045, 0.043), lift(broad, 0.010, 0.010), sink(seat, 0.09, 0.008)])
+    w.layer(disc(1.0).cut(hole, 0.004), edge=0.008, wall=lambda r: 0.24 - 0.10 * r, draft=0.14, relief=[sink(slope, 0.045, 0.043), lift(broad, 0.012, 0.007), sink(seat, 0.09, 0.008)])
     w.bolts(r=0.205, n=5, turn=between, level=0.085, size=0.030)
     w.cap(r=0.106, height=0.010, dome=0.010)

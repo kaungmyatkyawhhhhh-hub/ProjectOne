@@ -140,8 +140,6 @@ function RimSwap3.buildKit(IDS, src: Instance?): string
 		local role
 		if name == "R2_Barrel3" then
 			role = "Barrel"
-		elseif name == "R2_Shield3" then
-			role = "Shield"
 		elseif string.match(name, "^R2_Tyre%d+$") then
 			role = "Tyre"
 		elseif string.match(name, "^R2_Disc3%u$") then
@@ -385,7 +383,7 @@ local function brakePieces(cfg, IDS, front: boolean, hand: string, rs: Vector3):
 	else
 		table.insert(out, { src = need("R2_Caliper" .. hand), name = "_static_Caliper", size = size, shift = shift, tint = tint, maps = { ColorMap = pic(IDS, "ao_caliper" .. hand), NormalMap = pic(IDS, "nrm_flat"), RoughnessMap = flatPic(IDS, 0.3), MetalnessMap = flatPic(IDS, 0.1) } })
 	end
-	table.insert(out, { src = mesh("R2_Shield3") or need("R2_Shield"), name = "_static_Shield", size = rs, shift = shift, color = Color3.fromRGB(18, 18, 20) })
+	table.insert(out, { src = need("R2_Shield"), name = "_static_Shield", size = rs, shift = shift, color = Color3.fromRGB(18, 18, 20) })
 	return out
 end
 
@@ -677,7 +675,8 @@ local function applyModel(model: Model, name: string, cfg, IDS): string
 						if paint.how == "tint" and s then
 							s.Color = rgb(paint.rgb) -- (times its own picture: it can only get darker)
 						else
-							dress(p :: MeshPart, { ColorMap = pic(IDS, "v100"), NormalMap = pic(IDS, "nrm_flat"), MetalnessMap = flatPic(IDS, paint.metal), RoughnessMap = flatPic(IDS, paint.rough) }, rgb(paint.rgb))
+							local bumps = if s and s.NormalMap ~= "" then s.NormalMap else pic(IDS, "nrm_flat") -- (its own bumps stay)
+							dress(p :: MeshPart, { ColorMap = pic(IDS, "v100"), NormalMap = bumps, MetalnessMap = flatPic(IDS, paint.metal), RoughnessMap = flatPic(IDS, paint.rough) }, rgb(paint.rgb))
 						end
 					end
 				elseif kind == "Caliper" then
@@ -730,9 +729,10 @@ function RimSwap3.apply(id: string, cfg, IDS): string
 end
 
 ---------------------------------------------------------------------- looking at the result
--- does a piece behind come through the face? rays from outside, along the axle, on the real meshes
+-- does a piece behind come through the face? rays from outside, along the axle, on the real meshes. still = the piece does
+-- not turn with the wheel (caliper): then at every radius the deepest metal of all spokes counts, they all pass it
 local poked: { [string]: string } = {}
-local function pokes(face: MeshPart, behind: MeshPart): string
+local function pokes(face: MeshPart, behind: MeshPart, still: boolean): string
 	local key = face.MeshId .. behind.MeshId .. string.format("%.3f %.3f %.3f", behind.Size.Y / face.Size.Y, behind.Size.X / face.Size.X, face.CFrame:ToObjectSpace(behind.CFrame).X / face.Size.X)
 	if poked[key] then
 		return poked[key]
@@ -756,23 +756,29 @@ local function pokes(face: MeshPart, behind: MeshPart): string
 		end
 		local worst, n = 0, 0
 		for r = 0.2, 0.95, 0.03 do
+			local deepest: number?, nearest: number? = nil, nil
 			for i = 0, 71 do
 				local t = i / 72 * math.pi * 2
 				local y, z = r * math.cos(t), r * math.sin(t)
 				local f = depth(a, sa, ca, y, z)
 				local q = depth(b, sb, cb, y / ratio.Y, z / ratio.Z)
-				if f and q then
-					local through = f - (q * ratio.X + shift)
-					if through > 0.004 then
-						n += 1
-						worst = math.max(worst, through)
-					end
+				q = q and q * ratio.X + shift
+				if still then
+					deepest = if f then math.max(f, deepest or f) else deepest
+					nearest = if q then math.min(q, nearest or q) else nearest
+				elseif f and q and f - q > 0.004 then
+					n += 1
+					worst = math.max(worst, f - q)
 				end
+			end
+			if deepest and nearest and deepest - nearest > 0.004 then
+				n += 1
+				worst = math.max(worst, deepest - nearest)
 			end
 		end
 		a:Destroy()
 		b:Destroy()
-		return if n == 0 then "ok" else string.format("COMES THROUGH at %d of 1872 spots, %.1f%% of the rim's width", n, worst * 100)
+		return if n == 0 then "ok" else string.format("COMES THROUGH at %d of %d places, %.1f%% of the rim's width", n, if still then 26 else 1872, worst * 100)
 	end)
 	local out = if ok then res :: string else "not measured (" .. string.sub(tostring(res), 1, 60) .. ")"
 	poked[key] = out
@@ -792,7 +798,7 @@ function RimSwap3.check(id: string, cfg): string
 			table.insert(out, (if good then "    ok   " else "    BAD  ") .. text)
 		end
 		local function through(what: string, face: MeshPart, p: MeshPart)
-			local res = pokes(face, p)
+			local res = pokes(face, p, what == "caliper")
 			if string.sub(res, 1, 3) == "not" then
 				table.insert(out, "    ?    " .. what .. " behind the face: " .. res)
 			else
@@ -872,7 +878,7 @@ function RimSwap3.check(id: string, cfg): string
 				local is, want = if ahead > 0 then "ahead" else "behind", sides[if front then 1 else 2]
 				say(is == want, string.format("caliper %s the axle%s", if ahead > 0 then "ahead of" else "behind", if is == want then "" else ", should be " .. want))
 				if rim and cal:GetAttribute("Hand") then
-					local r = 0.782 * cal.Size.Y / dia(rim)
+					local r = 0.788 * cal.Size.Y / dia(rim)
 					say(r < BARREL_IN, string.format("caliper reaches %.2f of the rim, the barrel starts at %.2f", r, BARREL_IN))
 				end
 			else

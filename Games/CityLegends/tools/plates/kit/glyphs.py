@@ -62,7 +62,7 @@ def strokes(c, A, B, t):
     if c == 'D': q = min(A * 1.1, B); return [('o', [(-A, -B), (-A, B), (A - q, B)] + arc(A - q, B - q, q, q, 90, 0) + arc(A - q, -B + q, q, q, 0, -90))]
     if c == 'E': return [('xx', [(A, B), (-A, B), (-A, -B), (A, -B)]), ('..', [(-A, B * .05), (A * .72, B * .05)])]
     if c == 'F': return [('xx', [(A, B), (-A, B), (-A, -B)]), ('..', [(-A, B * .02), (A * .72, B * .02)])]
-    if c == 'G': return [('..', arc(0, T, A, r, 8 if B > A * 1.4 else 40, 180) + arc(0, L, A, r, 180, 360) + [(A, -B * .08), (A * .05, -B * .08)])]
+    if c == 'G': return [('..', arc(0, T, A, r, 8 if B > A * 1.4 else 40, 180) + arc(0, L, A, r, 180, 360) + [(A, max(L, -B * .08)), (A * .05, max(L, -B * .08))])]      # (never back down from the bowl's end: that made a spike)
     if c == 'H': return [('xx', [(-A, -B), (-A, B)]), ('xx', [(A, -B), (A, B)]), ('..', [(-A, 0), (A, 0)])]
     if c == 'I': return [('xx', [(0, -B), (0, B)])] + [('..', [(-A * .85, y), (A * .85, y)]) for y in (B, -B)]
     if c == 'J': return [('x.', [(A * .92, B), (A * .92, L)] + arc(-A * .04, L, A * .96, r, 0, -172))]
@@ -102,7 +102,7 @@ def poly(c, w, h, t, soft=None):
         t *= {'W': .8, 'M': .86, '&': .8, 'Q': .92}.get(c, 1.) if h > 30 or w < 15 else {'3': .92, '6': .88, '8': .88, '9': .88, 'M': .86, 'W': .8}.get(c, 1.)
         out = []
         for ends, P in strokes(c, (w - t) / 2, (h - t) / 2, t):
-            P = [p for i, p in enumerate(P) if i == 0 or math.dist(p, P[i - 1]) > .02]
+            P = [p for i, p in enumerate(P) if i == 0 or math.dist(p, P[i - 1]) > .001]
             if ends == 'o': out.append(LineString(P + P[:2]).buffer(t / 2, cap_style='flat', join_style='mitre', mitre_limit=2.4)); continue
             for k, i, j in ((0, 0, 1), (1, -1, -2)):
                 if ends[k] == 'x':

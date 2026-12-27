@@ -4,7 +4,9 @@ SVJ 63 Roadster no. 3: seven stems, same fork, same nut). Only the colours diffe
 import importlib.util
 import os
 
-_s = importlib.util.spec_from_file_location("enf834x_drawing", os.path.join(os.path.dirname(os.path.abspath(__file__)), "enf834x.py"))
+import wheelkit
+
+_s = importlib.util.spec_from_file_location("enf834x_drawing", os.path.join(os.path.dirname(os.path.abspath(wheelkit.__file__)), "designs", "enf834x.py"))
 _m = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(_m)
 

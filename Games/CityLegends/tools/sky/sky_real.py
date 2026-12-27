@@ -131,8 +131,28 @@ def face(name):
             im = im + (np.clip(q * 1.6, 0, 1) + g)[..., None] * np.array([255, 244, 224.] if i % 4 else [255, 196, 120.])
     return im
 
+def picture(name):
+    d = dirs(name)
+    return street(face(name), np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1))), (np.degrees(np.arctan2(d[..., 0], -d[..., 2])) + 360) % 360)
+
+def street(im, el, az):
+    """Under the horizon (nobody looks at it, paint mirrors it): a dark strip of hedge and parked cars, a bright kerb, sunlit road
+    with lane lines, darker under the car. Four judges in a row: "the doors mirror no road and no horizon" (27 Dec)."""
+    if KIND == 'night': return im
+    day = KIND == 'day'; a = np.radians(az)
+    low = -8.2 + 1.5 * np.sin(a * 5 + 2) + .8 * np.sin(a * 17) + .5 * np.sin(a * 41 + 1)                 # lower edge of the hedge
+    road = ramp(el, [(-90, (40, 40, 41)), (-62, (52, 52, 52)), (-38, (92, 91, 89)), (-11, (122, 120, 115))] if day else [(-90, (32, 30, 31)), (-62, (40, 37, 37)), (-38, (70, 63, 60)), (-11, (98, 86, 78))])
+    band = np.array((34, 40, 33.) if day else (32, 29, 27.)) * (.8 + .4 * (np.sin(a * 29) * np.sin(a * 11 + 1) * .5 + .5))[..., None]
+    def mix(x, y, m): m = np.clip(m, 0, 1)[..., None]; return x * (1 - m) + y * m
+    out = mix(road, band, (el - low) * 2.2)
+    kerb = np.array((206, 203, 194.) if day else (188, 160, 134.)); white = np.array((226, 225, 218.) if day else (196, 170, 146.))
+    out = mix(out, kerb, 1.4 - np.abs(el + 11.2) * 2.4)
+    out = mix(out, white, (1.5 - np.abs(el + 18.5) * 2.2) * ((az % 24) < 13))
+    out = mix(out, white, 1.7 - np.abs(el + 33) * 1.6)
+    return mix(im, out, (-.6 - el) * 2.5)
+
 def make(f):
-    im = face(f) + rng.uniform(-.5, .5, (N, N, 1)); im = Image.fromarray(np.clip(np.round(im), 0, 255).astype('uint8')); im.save(os.path.join(OUT, '%s_%s.png' % (NAME, f))); return f, im.resize((400, 400), Image.LANCZOS)
+    im = picture(f) + rng.uniform(-.5, .5, (N, N, 1)); im = Image.fromarray(np.clip(np.round(im), 0, 255).astype('uint8')); im.save(os.path.join(OUT, '%s_%s.png' % (NAME, f))); return f, im.resize((400, 400), Image.LANCZOS)
 
 if __name__ == '__main__':
     from multiprocessing import Pool

@@ -53,6 +53,8 @@ local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local RoadFx = require(script.Parent:WaitForChild("RoadFx"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local GlassFilm = require(script.Parent:WaitForChild("GlassFilm"))
+local LampLife = require(script.Parent:WaitForChild("LampLife"))
+local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 local CameraLook = require(script.Parent:WaitForChild("CameraLook"))
 local DriverBody = require(script.Parent:WaitForChild("DriverBody"))
 local lookRay = RaycastParams.new() -- (the outside camera swung round must not go through a wall)
@@ -1564,33 +1566,7 @@ end
 -- the live cluster on the dashboard: built again (needle sweep and all) when switched on or when
 -- the speed units change
 local function setClusterPower(s: State, on: boolean)
-	-- the car's own dials: the needles glow and sweep when it starts, and go unlit when it stops
-	for _, n in s.dialNeedles do
-		local sg = n.gui:FindFirstAncestorWhichIsA("SurfaceGui")
-		if sg then
-			sg.LightInfluence = if on then 0 else 1
-			sg.Brightness = if on then 0.8 else 1 -- lit, but below the bloom: a crisp needle, no halo
-			local light = sg.Parent and sg.Parent:FindFirstChild("DialLight")
-			if light and light:IsA("Light") then
-				light.Enabled = on
-			end
-		end
-	end
-	s.dialSweep = if on then os.clock() else nil
-	local panel = s.dashPanel
-	if not panel then
-		return
-	end
-	local old = panel:FindFirstChild("Gauges")
-	if old then
-		old:Destroy()
-	end
-	s.dashUpdate = nil
-	if on then
-		DashGauges.setUnits(Driving.units)
-		local ok, upd = pcall(DashGauges.build, panel)
-		s.dashUpdate = if ok then upd else nil
-	end
+	require(script.Parent:WaitForChild("DialNeedles")).power(s, on, Driving.units)
 end
 
 local function indicatorState(s: State): { [string]: any }
@@ -1694,8 +1670,13 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 			-- on (it read as a flat red sticker), the bloom carries the glow
 			local solid = t:GetAttribute("Solid") == true
 			t.Color = if braking then TAIL_BRAKE elseif solid then TAIL_DIM_SOLID else TAIL_DIM
-			t.Transparency = if not lightsOn and not braking or t:GetAttribute("Bloom") then 1 elseif solid then 0 elseif braking then off * 0.3 else math.max(off, 0.5)
+			t.Transparency = if t:GetAttribute("Bloom") then 1 elseif solid then 0 elseif braking then off * 0.3 else math.max(off, 0.5)
 			local lit = lightsOn or braking
+			if not lit then
+				CarFinish.shellOff(t)
+			elseif t:GetAttribute("RedOff") then
+				t.Material = Enum.Material.Neon
+			end
 			local h = if lit or tailHalo[t] then haloFor(t) else nil
 			if h then
 				h.ImageTransparency = if braking then 0.2 elseif lit then 0.72 else 1
@@ -1715,7 +1696,7 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 	end
 end
 local function setTails(s: State)
-	tailsLook(s.tails, s.rearGlow, s.lightsOn, s.tailBrake == true)
+	LampLife.tails(tailsLook, s.tails, s.rearGlow, s.lightsOn, s.tailBrake == true)
 end
 
 local function setLights(s: State, on: boolean)
@@ -2016,7 +1997,7 @@ local function updateOthers(dt: number?)
 		local tailOn, tailBrake = lights == true, model:GetAttribute("Brake") == true
 		if tailOn ~= o.tailOn or tailBrake ~= o.tailBrake then
 			o.tailOn, o.tailBrake = tailOn, tailBrake
-			tailsLook(tails, {}, tailOn, tailBrake)
+			LampLife.tails(tailsLook, tails, {}, tailOn, tailBrake)
 		end
 		if skin and #skin:GetChildren() ~= o.skinN then
 			o.skinN = #skin:GetChildren()
@@ -3001,6 +2982,7 @@ function Driving.attach(model: Model)
 			s.engine:setRunning(s.engineOn and not s.electric)
 		end
 		s.engine:setRedline(CarStats.redlineOf(id, parts) * 1000)
+		s.dialRedline = CarStats.redlineOf(id, parts) * 1000
 		s.engine:setMods(tune)
 		-- (2026-11-07) a trailer on: slower off the line, longer stops, wider turns, a top speed
 		s.towTop = nil

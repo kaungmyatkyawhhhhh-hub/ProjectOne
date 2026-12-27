@@ -74,7 +74,11 @@ CarSkin.CLUSTER_STYLE = {
 	nisun_r34 = "LiveR34", -- the ARjun.JS model (2026-11-21): drawn from the real BNR34 layout (the model's hood has a plain face), with the start-up bulb check and the 7,500 shift lamp
 	toyoka_ae86 = "LiveAE86", -- a new car (2026-11-14): the model's own two dials redrawn sharp and live (no owner photo; tools/lambo/window_ae86.png)
 	ronin_cp9a_champ = "LiveEvo6c", -- a new car (2026-11-14): the model's own dials redrawn sharp and live (no owner photo; tools/lambo/window_evo6c.png)
-	ronin_cp9a = "LiveEvo6", -- a new car (2026-11-14): redrawn sharp and live from the owner's photo (tools/lambo/window_evo6.png; the Ronin CT9A will share the drawing)
+	ronin_ct9a = "LiveEvo6", -- (27 Dec 2026) black faces, orange-red numbers: the same drawing the CP9A had
+	ronin_cz4a = "LiveEvoX", -- (27 Dec 2026) all new, tools/lambo/pending_clusters
+	pleiad_gdb = "LiveGDB", -- (27 Dec 2026) red on black, every needle sweeps at the start
+	pleiad_zc6 = "LiveBRZ", -- (27 Dec 2026) all new: the rev counter in the middle
+	ronin_cp9a = "LiveEvo6B", -- (blue faces, white numbers since 27 Dec 2026) a new car (2026-11-14): redrawn sharp and live from the owner's photo (tools/lambo/window_evo6.png; the Ronin CT9A will share the drawing)
 	pleiad_gc8 = "LiveGC8", -- a new car (2026-11-15): the model's own four dials redrawn sharp and live (no owner photo; no window: the model's front plate with four round holes frames them)
 	toyoka_camri = "Toyota",
 	toyoka_crown = "Toyota",
@@ -142,6 +146,10 @@ CarSkin.CLUSTER_RECT = {
 	nisun_r34 = { at = Vector3.new(-0.001, 0.0613, -0.1736), face = Vector3.new(0, 0.330, 0.944), w = 0.360, h = 0.160 }, -- the model's plain hood face (ray-cast from the driver's eye on build/r34/nisun_r34_lamps.blend), 2026-11-21
 	toyoka_ae86 = { at = Vector3.new(-0.0012, 0.0328, -0.2576), face = Vector3.new(0.0066, 0.6233, 0.7819), w = 0.346, h = 0.116 }, -- the model's hood over its two dials (tools/lambo/window_ae86.png), 2026-11-14
 	ronin_cp9a_champ = { at = Vector3.new(0.0001, -0.0038, -0.3014), face = Vector3.new(-0.0004, 0.3746, 0.9272), w = 0.312, h = 0.128 }, -- the model's hood over its dials (tools/lambo/window_evo6c.png), 2026-11-14
+	ronin_ct9a = { at = Vector3.new(-0.004, 0.017, -0.298), face = Vector3.new(0, 0.364, 0.931), w = 0.315, h = 0.125 }, -- (these four: measured on the models, 27 Dec 2026)
+	ronin_cz4a = { at = Vector3.new(0.0005, 0.0106, -0.2965), face = Vector3.new(0, 0.255, 0.967), w = 0.322, h = 0.145 },
+	pleiad_gdb = { at = Vector3.new(0.0015, 0.032, -0.265), face = Vector3.new(0, 0.473, 0.881), w = 0.319, h = 0.147 },
+	pleiad_zc6 = { at = Vector3.new(-0.0095, 0.034, -0.259), face = Vector3.new(0.008, 0.233, 0.972), w = 0.261, h = 0.115 },
 	ronin_cp9a = { at = Vector3.new(-0.0026, -0.0039, -0.3183), face = Vector3.new(-0.0000, 0.4475, 0.8943), w = 0.298, h = 0.118 }, -- the model's hood (tools/lambo/window_evo6.png), 2026-11-14
 	pleiad_gc8 = { at = Vector3.new(0.0026, 0.0199, -0.2916), face = Vector3.new(0.0076, 0.2978, 0.9546), w = 0.288, h = 0.102 }, -- the model's four dials behind its front plate's holes (2026-11-15)
 	-- the Land Cruzer 200 and the Alfard: over their models' own dial panels (owner, 2026-10-22: the
@@ -345,6 +353,12 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	toyoka_chaser = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0590, 0.0548, -0.2532), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0360, scale = "0:-135,180:135", rest = -135 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0770, 0.0548, -0.2532), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0360, scale = "0:-135,8000:135", rest = -135 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1230, 0.0529, -0.2525), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0190, scale = "0:-145,1:-35", rest = -52 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1590, 0.0529, -0.2525), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0190, scale = "0:-145,1:-35", rest = -145 },
+	},
 	bugotti_veyron = {
 		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0010, 0.0546, -0.2309), face = Vector3.new(-0.0006, 0.3105, 0.9506), length = 0.0511, scale = "0:-123.9,1000:-93.5,2000:-62.7,3000:-32.0,4000:0.0,5000:33.4,6000:63.4,7000:93.5,8000:124.1", rest = 125.8 },
 		{ kind = "speed", unit = "mph", at = Vector3.new(0.0950, 0.0147, -0.2081), face = Vector3.new(-0.0127, 0.3023, 0.9531), length = 0.0359, scale = "0:-132.7,20:-116.3,40:-98.2,60:-79.1,80:-58.3,100:-38.4,120:-16.4,140:4.9,160:25.1,180:45.8,200:62.0,220:80.2,240:97.2,260:113.4,280:129.6", rest = 127.8 },
@@ -1748,6 +1762,10 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 		elseif out.steer then
 			y = out.steer.mount.Position.Y + 0.8
 		end
+		if y and out.steer then
+			-- (27 Dec, all 58 measured: 0.8 to 1.0 over the wheel's middle, 30 cm like a real driver; one sat on the roof at 1.5)
+			y = math.min(y :: number, out.steer.mount.Position.Y + 1.0)
+		end
 		if y then
 			out.eye = Vector3.new(eye.X, y + lift, eye.Z)
 		end
@@ -1980,12 +1998,14 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 	end
 
 	local k = 0
+	local baseId = src.Name:match("^[^@]+") or src.Name
+	local redPart, redShell = CarFinish.RED_PART[baseId], CarFinish.RED_SHELL[baseId]
 	local redParts: { { d: BasePart, t: Template } } = {}
 	for _, d in visible do
 		if not inWheel[d] and not (out.steer and inSteer(d)) and not gaugeOf[d] then
 			k += 1
 			local t = tmpl(d, Vector3.zero)
-			t.part:SetAttribute("SrcName", d.Name) -- on-screen gauges are found by these names
+			t.part:SetAttribute("SrcName", if redPart == d.Name then "SeeThrough_Lens_Red" else d.Name) -- on-screen gauges are found by these names
 			local doorSide = doorOf[d]
 			if doorSide then
 				t.part:SetAttribute("DoorSide", doorSide)
@@ -1997,6 +2017,7 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 				if d.Name:sub(8, 11) == "Tail" then
 					tailShell(t.part, 1, 0.3)
 					t.part:SetAttribute("Solid", true) -- (24 Dec: lit = opaque, Driving.tailsLook)
+					t.part:SetAttribute("RedOff", redShell)
 					if d:FindFirstChild("LampOn") then -- (27 Dec, the R34) a drawn lit lens in place of a glowing disc
 						t.part.Material = Enum.Material.SmoothPlastic
 						t.part.Transparency = 1
@@ -3329,7 +3350,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 			continue
 		end
 		if d:GetAttribute("TailOff") then
-			d.Transparency = 1
+			CarFinish.shellOff(d)
 			local pic = d:FindFirstChild("LampOn") :: SurfaceGui?
 			if pic then
 				pic.Enabled = false

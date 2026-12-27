@@ -2,6 +2,7 @@
 rim's outer edge, x -0.48..0.48, +x = the outer face; every piece fills that box, so in Studio it takes the rim's CFrame
 and Size (Y and Z times discSize / 0.74, see RimSwap3).
   python tools/wheels/brakes3.py            build, bake (waits for build/swarm/heavy.lock), look, 3D gate files
+  python tools/wheels/brakes3.py files      the same files for the game, only three small looks: light, takes no lock
   python tools/wheels/brakes3.py quick      build and one quick look, no lock, nothing written for the game
   python tools/wheels/brakes3.py fit        every finished design against barrel, disc and calipers (no Blender needed)
 
@@ -109,9 +110,9 @@ def smooth(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-KINDS = {  # half its length in degrees, how far up its middle sits, piston lobes, bridge blocks (from, to in -1..1), rings
-    "6": dict(half=35, up=8, lobes=(-0.6, 0.0, 0.6), wide=0.30, bridge=((-0.97, -0.72), (-0.12, 0.12), (0.72, 0.97)), n=24),
-    "4": dict(half=27, up=8, lobes=(-0.42, 0.42), wide=0.40, bridge=((-0.96, -0.68), (-0.11, 0.11), (0.68, 0.96)), n=20),
+KINDS = {  # half its length in degrees, how far up its middle sits, piston lobes, half of the raised field, bridge blocks, rings (all along the caliper, 0 = its middle, 1 = its end)
+    "6": dict(half=38, up=8, lobes=(-0.58, 0.0, 0.58), wide=0.27, flat=0.50, bridge=((-0.97, -0.74), (-0.11, 0.11), (0.74, 0.97)), cols=(0, 0.13, 0.22, 0.29, 0.36, 0.44, 0.50, 0.58, 0.66, 0.74, 0.84, 0.92, 1)),
+    "4": dict(half=28, up=8, lobes=(-0.38, 0.38), wide=0.35, flat=0.46, bridge=((-0.96, -0.70), (-0.11, 0.11), (0.70, 0.96)), cols=(0, 0.06, 0.18, 0.38, 0.46, 0.54, 0.62, 0.70, 0.84, 0.92, 1)),
 }
 
 
@@ -152,12 +153,12 @@ def fixed_section(c):
     def sec(e):
         lobe = max(math.sqrt(max(0.0, 1 - ((e - q) / c["wide"]) ** 2)) for q in c["lobes"])
         end = smooth(0.84, 1.0, abs(e))
-        ri = 0.558 - 0.034 * lobe + 0.045 * end
-        ro = 0.788 - 0.016 * smooth(0.55, 0.75, abs(e)) - 0.03 * end
-        flat = 1 - smooth(0.50, 0.62, abs(e))  # the plain raised field in the middle
+        ri = 0.568 - 0.046 * lobe + 0.040 * end
+        ro = 0.788 - 0.017 * smooth(0.52, 0.66, abs(e)) - 0.03 * end
+        flat = 1 - smooth(c["flat"], c["flat"] + 0.08, abs(e))  # the plain raised field in the middle
         x = 0.086 - 0.03 * end
         at = lambda f: ri + (ro - ri) * f
-        return [(-0.018, at(0)), (x - 0.03, at(0)), (x, at(0.08)), (x + 0.008 * lobe, at(0.30)), (x + 0.034 * flat + 0.004, at(0.38)), (x + 0.034 * flat + 0.004, at(0.74)), (x, at(0.82)), (x - 0.008, at(0.95)), (x - 0.036, at(1)), (-0.018, at(1))]
+        return [(-0.018, at(0)), (x - 0.03, at(0)), (x, at(0.08)), (x + 0.010 * lobe, at(0.31)), (x + 0.034 * flat + 0.004, at(0.38)), (x + 0.034 * flat + 0.004, at(0.74)), (x, at(0.82)), (x - 0.008, at(0.95)), (x - 0.036, at(1)), (-0.018, at(1))]
 
     return sec
 
@@ -168,8 +169,8 @@ def fixed_caliper(kind):
     up, half = c["up"], c["half"]
     ang = lambda e: math.radians(up + half * e)
     sec = fixed_section(c)
-    n = c["n"]
-    front_strip(m, kind, [-1 + 2 * i / n for i in range(n + 1)], sec, up, half)
+    cols = c["cols"]
+    front_strip(m, kind, [-q for q in cols[:0:-1]] + list(cols), sec, up, half)
     # the inner half behind the disc, the blocks that bridge it, the pad between them
     arc(m, [(-0.172, 0.60), (-0.203, 0.60), (-0.203, 0.752), (-0.172, 0.772)], ang(-0.95), ang(0.95), 6, swatch("paintdark"))
     for a, b in c["bridge"]:
@@ -179,8 +180,8 @@ def fixed_caliper(kind):
     arc(m, [(-0.014, 0.505), (-0.027, 0.505), (-0.027, 0.725), (-0.014, 0.725)], ang(-pad + 0.04), ang(pad - 0.04), 4, swatch("friction"))
     # bolts that hold the halves together, pad pins through the windows, the bleed screw at the upper end
     x = 0.06
-    for e, r in ((-0.86, 0.735), (0.86, 0.735), (-0.86, 0.622), (0.86, 0.622)):
-        bolt(m, x, x + 0.034, r, ang(e), 0.0165, swatch("steel"))
+    for e, r in ((-0.86, 0.728), (0.86, 0.728), (-0.83, 0.625), (0.83, 0.625)):
+        bolt(m, x, x + 0.036, r, ang(e), 0.0185, swatch("steel"))
     for e in (-0.42, 0.42):
         y, a = 0.006, ang(e)
         arc(m, [(-0.018, 0.757), (-0.172, 0.757), (-0.172, 0.769), (-0.018, 0.769)], a - y, a + y, 1, swatch("steel"), ends=False)
@@ -324,6 +325,23 @@ def noise(h, w, sy, sx, seed):
     return (a - a.mean()) / a.std()
 
 
+def flakes(n):
+    """chopped fibres: each spot shows the bundle that happens to lie on top there, in its own direction and grey"""
+    a = [noise(n, n, 1.1, 1.1, 60 + i) for i in range(1)][0]
+    top = np.stack([noise(n, n, 7, 7, 70 + i) for i in range(6)])
+    pick = top.argmax(0)
+    out = np.zeros((n, n))
+    for i in range(6):
+        t = math.pi * i / 6
+        # a stripe pattern along the bundle (whole numbers of waves, so the picture goes on over its edge)
+        kx, ky = round(95 * math.cos(t)), round(95 * math.sin(t))
+        y, x = np.mgrid[0:n, 0:n] / n
+        g = np.sin(math.tau * (kx * x + ky * y) + 1.3 * noise(n, n, 5, 5, 80 + i))
+        out += (pick == i) * (0.55 * g + (-1.1, 0.7, -0.4, 1.2, 0.1, -0.6)[i])
+    out = out + 0.45 * a
+    return (out - out.mean()) / out.std()
+
+
 def disc_pictures(n=1024):
     """col, nrm, rgh, mtl, glow; row 0 = the bottom (v = 0), one turn = three times the picture"""
     col = np.full((n, n, 3), 60.0)
@@ -338,8 +356,8 @@ def disc_pictures(n=1024):
         lines = noise(n, 1, 0.8, 0, 3 + ord(kind))[a:b] * 0.6 + noise(n, 1, 5, 0, 5 + ord(kind))[a:b] * 0.5
         cloud = noise(n, n, 14, 60, 7 + ord(kind))[a:b]
         if kind == "C":  # carbon-ceramic: dark grey, short fibres in all directions, hardly a mirror
-            flake = noise(n, n, 1.6, 7, 11)[a:b] + noise(n, n, 6, 1.8, 12)[a:b]
-            base = 84 + 7.5 * flake + 3 * cloud + 1.5 * lines
+            flake = flakes(n)[a:b]
+            base = 82 + 9 * flake + 3 * cloud + 1.5 * lines
             c = np.stack([base, base * 1.0, base * 1.02], 2)
             ro, me = 0.42 + 0.05 * flake, np.full((h, n), 0.25)
         else:
@@ -412,7 +430,7 @@ COLOURS = {  # colour, how much of the part's own colour it covers, metal, rough
 def caliper_pictures(ao, n=1024):
     """ao: the baked shade (n, n). col = RGBA"""
     col, mtl, rgh = np.zeros((n, n, 4)), np.full((n, n), 0.05), np.full((n, n), 0.34)
-    dark = 1 - np.clip(0.30 + 0.72 * ao, 0, 1)
+    dark = 1 - np.clip(0.10 + 0.93 * np.clip(ao, 0, 1) ** 2.0, 0, 1)
     top = int(0.895 * n)
     col[:top, :, 3] = dark[:top]
     rgh[:top] += noise(n, n, 1.5, 1.5, 41)[:top] * 0.025 + noise(n, n, 9, 9, 42)[:top] * 0.02
@@ -429,7 +447,7 @@ def inside():
     import bpy
     from mathutils import Matrix, Vector
 
-    quick = "quick" in sys.argv
+    quick, light = "quick" in sys.argv, "files" in sys.argv
     T0 = time.time()
     say = lambda *a: print("[%5.1fs]" % (time.time() - T0), *a, flush=True)
     for o in list(bpy.data.objects):
@@ -519,8 +537,8 @@ def inside():
         bpy.ops.object.select_all(action="DESELECT")
         t.select_set(True)
         bpy.context.view_layer.objects.active = t
-        w.light_settings.distance = 0.12
-        sc.cycles.samples = 16 if quick else 128
+        w.light_settings.distance = 0.10
+        sc.cycles.samples = 16 if quick else 64 if light else 128
         sc.render.bake.margin = 6
         bpy.ops.object.bake(type="AO")
         a = np.empty(size * size * 4, np.float32)
@@ -620,7 +638,7 @@ def inside():
     def shoot(name, px, loc, view, show, look=(0, 0, 0)):
         for o in bpy.data.objects:
             o.hide_render = o not in show and o is not so and o is not CAM
-        sc.cycles.samples = 24 if quick else 64
+        sc.cycles.samples = 24 if quick or light else 64
         sc.render.resolution_x = sc.render.resolution_y = px
         d, at = Vector(loc), Vector(look)
         z = d.normalized()
@@ -654,13 +672,16 @@ def inside():
         return o
 
     sets = [("6C", "R2_Disc3C", "R2_Cal6A", 3), ("4D", "R2_Disc3D", "R2_Cal4A", 0), ("1P", "R2_Disc3P", "R2_Cal1A", 1)]
-    for tag, d, c, i in sets:
+    for tag, d, c, i in [] if light else sets:
         show = stage + [objs[d], paint(objs[c], i)]
         shoot("look_%s_front" % tag, 560 if quick else 900, (40, 0, 0), 1.02, show)
         shoot("look_%s_near" % tag, 560 if quick else 900, (7, -5, 1.6), 0.42, show, look=(0, 0.62, 0.08))
     if quick:
         say("quick look done")
         return
+    a, b_ = objs["R2_Disc3C"], paint(objs["R2_Cal6A"], 3)
+    for tag, loc in (("front", (40, 0, 0)), ("back", (-14, 5, 2)), ("side", (0.0, -14, 0.0)), ("threequarter", (9, -7, 2.5))):
+        shoot("brakes3_" + tag, 420, loc, 0.9, [a, b_])
     # behind real spokes (a finished design, only to look)
     g = os.path.join(ROOT, "build", "wheels3", "Bnw791", "Bnw791_look.glb")
     if os.path.exists(g):
@@ -673,7 +694,7 @@ def inside():
         face = [o for o in new if o.type == "MESH" and o.name.split("_")[-1].split(".")[0] in ("Face", "Cap", "Nuts")]
         for tag, d, c, i in sets:
             show = stage + face + [objs[d], paint(objs[c], i)]
-            shoot("wheel_%s" % tag, 900, (9, -5, 1.8), 1.02, show)
+            shoot("wheel_%s" % tag, 640 if light else 900, (9, -5, 1.8), 1.02, show)
         for o in new:
             bpy.data.objects.remove(o)
     say("looked at")
@@ -738,26 +759,45 @@ def inside():
     say("done:", {k: len(o.data.polygons) for k, o in objs.items()})
 
 
+def sheet():
+    """ours under the real ones (photos of other helpers' wheel studies, they stay in build/)"""
+    from PIL import Image
+
+    ref = os.path.join(ROOT, "build", "wheels3", "ref")
+    real = [f for f in ("Artiglio5_shot.jpg", "BnwFork14_a.jpg", "Tasca10_shot.jpg", "BnwTwin10_a.jpg") if os.path.exists(os.path.join(ref, f))]
+    ours = ["wheel_6C.jpg", "look_6C_near.jpg", "look_4D_near.jpg", "look_1P_near.jpg"]
+    out = Image.new("RGB", (2000, 1000), (40, 40, 40))
+    for row, names in enumerate(([os.path.join(ref, f) for f in real], [os.path.join(OUT, f) for f in ours])):
+        for i, f in enumerate(names):
+            if os.path.exists(f):
+                im = Image.open(f).convert("RGB")
+                im.thumbnail((500, 500))
+                out.paste(im, (i * 500, row * 500))
+    out.save(os.path.join(OUT, "brakes3_sheet.jpg"), quality=90)
+
+
 def main():
     if "fit" in sys.argv:
         return fit()
-    quick = "quick" in sys.argv
+    how = [q for q in ("quick", "files") if q in sys.argv]
     lock = os.path.join(ROOT, "build", "swarm", "heavy.lock")
-    if not quick:
+    if not how:
         while True:
             try:
                 os.mkdir(lock)
                 break
             except FileExistsError:
-                time.sleep(5)
+                time.sleep(0.5)
     try:
         blender = "C:/Program Files/Blender Foundation/Blender 3.6/blender.exe"
-        cmd = [blender, "-b", "--factory-startup", "-t", "2", "--python-exit-code", "1", "--python", os.path.abspath(__file__), "--", "inside"] + (["quick"] if quick else [])
+        cmd = [blender, "-b", "--factory-startup", "-t", "2", "--python-exit-code", "1", "--python", os.path.abspath(__file__), "--", "inside"] + how
         p = subprocess.run(cmd, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS, capture_output=True, text=True, errors="replace")
+        if not p.returncode:
+            sheet()
         print("\n".join(l for l in (p.stdout + p.stderr).splitlines() if l.startswith("[") or "Error" in l or "  File" in l or "error" in l)[-5000:])
         return p.returncode
     finally:
-        if not quick:
+        if not how:
             os.rmdir(lock)
 
 

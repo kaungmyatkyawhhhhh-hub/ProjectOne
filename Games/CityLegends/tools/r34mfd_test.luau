@@ -1,34 +1,37 @@
--- Lune test for src/client/R34Mfd.lua (2026-11-21): the BNR34 MFD's made-up readings behave like the real car's.
+-- Lune test: the BNR34's readings (2026-11-21, client/R34Mfd's own model) behave like the real car's. Since 27 Dec 2026
+-- they come from src/client/EngineSim.lua (all 58 cars: python tools/moves/dials_test.py).
 --   lune run tools/r34mfd_test.luau <path to Games/CityLegends>
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
 
 local root = process.args[1] or "."
-local src = fs.readFile(root .. "/src/client/R34Mfd.lua")
+local src = fs.readFile(root .. "/src/client/EngineSim.lua")
+local folder = {}
+folder.WaitForChild = function() return folder end
 local env = setmetatable({
-	script = { Parent = { WaitForChild = function(_, n) return {} end } },
-	require = function(x) return x end,
-	Color3 = { fromRGB = function(r, g, b) return { r, g, b } end },
+	game = { GetService = function() return folder end },
+	script = { Parent = folder },
+	require = function() return { redline = function() return 8 end } end, -- (CarStats: the RB26's 8,000)
 }, { __index = _G })
-local M = luau.load(src, { debugName = "R34Mfd", environment = env })()
+local M = luau.load(src, { debugName = "EngineSim", environment = env })()
 
 local function run(s, secs, share, thr, on, mph)
 	for _ = 1, math.floor(secs * 30) do
-		M.step(s, 1 / 30, share, thr, on, mph)
+		M.step(s, 1 / 30, (share - 0.12) / 0.88, thr, on, mph, 0.8) -- (share: the game's revs, 0.12 at idle)
 	end
 end
 
-local s = M.newSim()
+local s = M.new("nisun_r34")
 run(s, 2, 0.11, 0, true, 0)
 assert(s.boost < -0.5, "idle off the throttle is vacuum: " .. s.boost)
 assert(s.volt > 13.8, "charging at idle: " .. s.volt)
 
 -- full throttle low in the revs: little boost; high in the revs: full boost, but not at once (lag)
-local low = M.newSim()
+local low = M.new("nisun_r34")
 run(low, 3, 0.3, 1, true, 30)
 assert(low.boost < 0.3, "no full boost at 2,400: " .. low.boost)
-local hi = M.newSim()
+local hi = M.new("nisun_r34")
 run(hi, 0.15, 0.8, 1, true, 60)
 local early = hi.boost
 run(hi, 3, 0.8, 1, true, 60)
@@ -44,7 +47,7 @@ run(hi, 8, 0.5, 0, true, 60)
 assert(hi.peak < peak - 0.3, "peak falls back after the hold: " .. hi.peak)
 
 -- warm-up and load
-local w = M.newSim()
+local w = M.new("nisun_r34")
 run(w, 5, 0.11, 0, true, 0)
 assert(w.water < 50, "cold for the first seconds: " .. w.water)
 run(w, 240, 0.11, 0, true, 0)

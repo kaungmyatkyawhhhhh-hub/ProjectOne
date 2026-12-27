@@ -5,12 +5,15 @@
 	through getters, so this sees their live values exactly as before.
 ]]
 
+local CarScreens = require(script.Parent.Parent:WaitForChild("CarScreens")) -- the screens, dash clocks and mirrors of your own car
+
 return function(E: any)
 	local Audio = E.Audio
 	local CameraLook = E.CameraLook
 	local CarBuilder = E.CarBuilder
 	local CarLamps = E.CarLamps
-	local CarStats = E.CarStats
+	local CarMoves = require(script.Parent.Parent:WaitForChild("CarMoves")) :: any -- (27 Dec 2026) the parts of a car that move
+	local DialNeedles = require(script.Parent.Parent:WaitForChild("DialNeedles")) -- (27 Dec 2026) every instrument of your own car
 	local Config = E.Config
 	local DriverBody = E.DriverBody
 	local Driving = E.Driving
@@ -238,93 +241,11 @@ return function(E: any)
 		if s.gaugeBar then
 			s.gaugeBar.Size = UDim2.fromScale(s.rpm, 1)
 		end
-		if s.dashUpdate then
-			-- (the clusters read 0..1 as idle to the limiter; the engine idles at 0.12: they all stood at twice the real idle)
-			pcall(s.dashUpdate, mph, s.gear, math.clamp((s.rpm - 0.12) / 0.88, 0, 1))
-		end
+		DialNeedles.frame(s, dt, mph, Driving.units)
 		if s.mfdUpdate then
 			pcall(s.mfdUpdate, dt, mph, s.rpm, s.throttle, s.engineOn == true)
 		end
-		pcall(function()
-			if #s.partNeedles > 0 or #s.guiNeedles > 0 or #s.guiTexts > 0 or #s.dialNeedles > 0 then
-				local k = 1 - math.exp(-dt * 10) -- needles swing, they don't snap
-				s.speedShown += (math.clamp(mph / 160, 0, 1) - s.speedShown) * k
-				s.mphShown += (mph - s.mphShown) * k
-				s.rpmShown += (math.clamp(s.rpm, 0, 1) - s.rpmShown) * k
-				local sweep = 0
-				if s.dialSweep then
-					local t = (os.clock() - s.dialSweep) / 1.6
-					if t < 1 then
-						sweep = math.sin(t * math.pi)
-					else
-						s.dialSweep = nil
-					end
-				end
-				for _, n in s.dialNeedles do
-					local pts = n.scale
-					local top = pts[#pts][1]
-					-- the rev counter reads 8000 at our limiter (as the cars' own read-outs do)
-					local v = if n.kind == "speed" then (if n.unit == "kmh" then s.mphShown * 1.609 else s.mphShown) else s.rpmShown * 8000
-					v = math.max(v, sweep * top)
-					local ang = pts[#pts][2]
-					for i = 1, #pts - 1 do
-						local a, b = pts[i], pts[i + 1]
-						if v <= b[1] then
-							ang = a[2] + (b[2] - a[2]) * math.clamp((v - a[1]) / (b[1] - a[1]), 0, 1)
-							break
-						end
-					end
-					n.gui.Rotation = ang
-				end
-				s.powerShown += ((if s.engineOn then s.throttle * s.rpm else 0) - s.powerShown) * k
-				for _, n in s.partNeedles do
-					local turn: number
-					local pts = n.scale
-					if pts then
-						-- the dial's own scale (OWN_NEEDLES), from where the model's needle points
-						local first, top = pts[1][1], pts[#pts][1]
-						local v: number
-						if n.kind == "speed" then
-							v = if n.unit == "kmh" then s.mphShown * 1.609 else s.mphShown
-						elseif n.kind == "rpm" then
-							v = s.rpmShown * (if n.unit == "redline" then CarStats.redline(s.spec.Id) * 1000 else 8000) -- (redline is in thousands)
-						elseif n.kind == "power" then
-							v = s.powerShown * top
-						elseif n.kind == "fuel" then
-							v = first + (top - first) * 0.85 -- nearly full
-						elseif n.kind == "oil" then
-							-- warms up over the first minute to its normal reading
-							local warm = if s.warmT then math.clamp((os.clock() - s.warmT) / 60, 0, 1) else 0
-							v = first + (top - first) * 0.6 * warm
-						else
-							v = first
-						end
-						if n.kind == "speed" or n.kind == "rpm" or n.kind == "power" then
-							v = math.max(v, sweep * top)
-						end
-						local ang = pts[#pts][2]
-						for i = 1, #pts - 1 do
-							local a, b = pts[i], pts[i + 1]
-							if v <= b[1] then
-								ang = a[2] + (b[2] - a[2]) * math.clamp((v - a[1]) / (b[1] - a[1]), 0, 1)
-								break
-							end
-						end
-						turn = ang - n.rest
-					else
-						turn = (if n.kind == "speed" then s.speedShown else s.rpmShown) * 240
-					end
-					-- the pivot's +Z looks at the driver: a negative turn is clockwise as the driver sees it
-					n.part.CFrame = root.CFrame * n.pivot * CFrame.Angles(0, 0, -math.rad(turn)) * n.offset
-				end
-				for _, tl in s.guiTexts do
-					tl.label.Text = if tl.kind == "Speed" then tostring(math.floor((if (tl.unit or Driving.units) == "kmh" then mph * 1.609 else mph) + 0.5)) elseif tl.kind == "RPM" then tostring(math.floor(s.rpm * 80) * 100) else s.gear
-				end
-				for _, n in s.guiNeedles do
-					n.gui.Rotation = n.base + (if n.kind == "speed" then s.speedShown else s.rpmShown) * 240
-				end
-			end
-		end)
+		CarScreens.update(dt, s, mph, Driving.cameraMode == "Interior")
 		UI.setSpeed(mph, speedFrac, s.gear, s.rpm, s.launchReady, s.manual)
 		UI.showLaunchButton(s.engineOn and mph < 2 and not (s.manual and s.mgear < 1))
 
@@ -366,6 +287,7 @@ return function(E: any)
 			CarLamps.drive(s.model, beam, s.blinker, s.blinker ~= "" and (s.blinkT % 0.8) < 0.4, reversing)
 			CarLamps.wet = Driving.wet
 		end
+		CarMoves.drive(s, dt, Driving.wet)
 
 		-- (owner, 2026-11-21: headlights and taillights without bugs, like the real cars): brake and reverse lamps told to
 		-- everyone when they change, towing or not (2026-11-07: the trailer's lamps show them too)

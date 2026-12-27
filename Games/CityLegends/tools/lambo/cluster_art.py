@@ -18,6 +18,8 @@ import sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+import live_dials as LD
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 REFS = os.path.join(ROOT, "imports", "refs")
 FONTDIR = sorted(glob.glob(os.path.expanduser("~").replace("\\", "/") + "/AppData/Local/Roblox/Versions/*/content/fonts/"))[-1]  # (any PC: was C:/Users/USER only)
@@ -43,6 +45,7 @@ def font(path, size):
 
 class Art:
     def __init__(self, photo, box, S=4, bg=(9, 10, 13)):
+        self.name = photo
         self.photo = Image.open(os.path.join(REFS, photo)).convert("RGB")
         self.box = box
         self.ox, self.oy = box[0], box[1]
@@ -717,6 +720,7 @@ def lp700(outdir, live=False):
     # the gauges: traced outlines, cells inside
     YEL = (232, 186, 24)
     DARK = (46, 46, 50)
+    lit = Art(A.name, A.box, S=A.S, bg=(0, 0, 0)) if LD.on else None
     REDC = (224, 28, 36)
     OUTL = (232, 234, 238)
 
@@ -727,30 +731,38 @@ def lp700(outdir, live=False):
         for c0, c1, col in cells:
             a = (p0[0] + dx * c0, p0[1] + dy * c0)
             b = (p0[0] + dx * c1, p0[1] + dy * c1)
-            A.poly([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], col)
+            q = [(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)]
+            if LD.on:  # (the second pass: every cell dark here, lit in a picture of its own)
+                lit.poly(q, REDC if col == REDC else YEL)
+                col = (84, 18, 22) if col == REDC else DARK
+            A.poly(q, col)
 
     # fuel
     along((445, 262), (425, 326), [(0.02, 0.32, YEL), (0.35, 0.64, YEL), (0.67, 0.98, YEL)], 13)
     along((418, 335), (417, 396), [(0.02, 0.32, YEL), (0.35, 0.68, YEL), (0.71, 0.98, REDC)], 15)
     A.line([(438, 259), (451, 264), (433, 325), (426, 332), (426, 397), (408, 397), (408, 342), (417, 327), (438, 259)], OUTL, 1.4)
-    A.line([(449, 266), (499, 285)], RED, 2.2)
+    if not LD.on:
+        A.line([(449, 266), (499, 285)], RED, 2.2)
     # water
     along((417, 431), (424, 472), [(0.02, 0.5, REDC), (0.53, 0.98, DARK)], 15)
     along((424, 472), (428, 494), [(0.05, 0.95, DARK)], 13)
     along((427, 500), (454, 561), [(0.02, 0.46, YEL), (0.5, 0.98, YEL)], 14)
     A.line([(408, 430), (425, 431), (427, 469), (428, 496), (460, 558), (447, 564), (425, 502), (414, 474), (408, 430)], OUTL, 1.4)
-    A.line([(427, 498), (468, 486)], RED, 2.2)
+    if not LD.on:
+        A.line([(427, 498), (468, 486)], RED, 2.2)
     # oil pressure
     along((1054, 260), (1076, 332), [(0.02, 0.3, REDC), (0.33, 0.64, DARK), (0.67, 0.98, DARK)], 13)
     along((1086, 345), (1085, 393), [(0.02, 0.48, DARK), (0.52, 0.98, DARK)], 17)
     A.line([(1047, 260), (1061, 257), (1082, 326), (1096, 344), (1094, 394), (1076, 394), (1076, 347), (1065, 330), (1047, 260)], OUTL, 1.4)
-    A.line([(1034, 394), (1093, 390)], RED, 2.4)
+    if not LD.on:
+        A.line([(1034, 394), (1093, 390)], RED, 2.4)
     # oil temperature
     along((1085, 430), (1079, 472), [(0.02, 0.62, REDC), (0.65, 0.98, DARK)], 15)
     along((1077, 478), (1066, 505), [(0.05, 0.95, DARK)], 13)
     along((1064, 508), (1050, 558), [(0.02, 0.46, DARK), (0.5, 0.86, DARK), (0.88, 1.0, YEL)], 15)
     A.line([(1077, 429), (1093, 429), (1091, 463), (1076, 499), (1058, 563), (1042, 553), (1066, 497), (1072, 474), (1077, 429)], OUTL, 1.4)
-    A.line([(1015, 538), (1054, 558)], RED, 2.4)
+    if not LD.on:
+        A.line([(1015, 538), (1054, 558)], RED, 2.4)
 
     for x, y, t in [(470, 276, "100"), (449, 329, "50"), (437, 392, "0"), (444, 438, "130"), (476, 547, "50"), (1032, 276, "10"), (1052, 331, "5"), (1057, 436, "170"), (1046, 490, "130")]:
         A.text(x, y, t, TECH, 17, WHITE, shear=0.2)
@@ -764,6 +776,8 @@ def lp700(outdir, live=False):
     A.icon((1088, 394, 1136, 416), floor=60, gain=1.5)
     A.icon((1082, 512, 1126, 540), floor=46, gain=1.4)
 
+    if LD.on:
+        lit.finish(lit.S, blur=1, strength=0).save(os.path.join(outdir, "lp700_lit.png"))
     # the left screen
     for y, x0 in ((485, 129), (520, 110), (583, 118), (641, 138)):
         A.line([(x0, y), (300, y)], (190, 120, 40), 1.1)

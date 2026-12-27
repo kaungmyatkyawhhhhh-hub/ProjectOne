@@ -6,11 +6,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 local Cars = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Cars")) :: any
+local CarMoves = require(script.Parent:WaitForChild("CarMoves")) :: any
 local Windscreens = require(script.Parent:WaitForChild("Windscreens")) :: any
 
 local GlassFilm = {}
 GlassFilm.IMAGE = "rbxassetid://135160251192028"
 local TAG = "GlassFilm"
+local VEIL = "GlassVeil" -- a thin white light over the whole glass, strongest at the top: what makes the street a little brighter than the cabin
+local VEIL_DAY = 0.86 -- (its transparency by day; 0.62 looked even more like a camera but hid the road)
 local dim = 0
 
 -- the middle between the wheels and the wheelbase, both in the root's own space
@@ -73,6 +76,20 @@ function GlassFilm.new(car: Model): SurfaceGui?
 	im.ImageTransparency = dim
 	im.Parent = g
 	im:AddTag(TAG)
+	im.ZIndex = 2
+	local v = Instance.new("Frame")
+	v.Name = "Veil"
+	v.Size = UDim2.fromScale(1, 1)
+	v.BorderSizePixel = 0
+	v.BackgroundColor3 = Color3.fromRGB(255, 252, 246)
+	v.BackgroundTransparency = VEIL_DAY + (1 - VEIL_DAY) * math.min(dim / 0.82, 1)
+	local fall = Instance.new("UIGradient")
+	fall.Rotation = 90
+	fall.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.55, 0.25), NumberSequenceKeypoint.new(1, 0.65) })
+	fall.Parent = v
+	v:AddTag(VEIL)
+	v.Parent = g
+	g.Brightness = 1.5
 	g.Parent = p
 	local w = Instance.new("Weld")
 	w.Part0 = root
@@ -80,6 +97,7 @@ function GlassFilm.new(car: Model): SurfaceGui?
 	w.C0 = at
 	w.Parent = p
 	p.Parent = car:FindFirstChild("Skin") or car -- (CarSkin switches off every picture outside the skin)
+	pcall(CarMoves.film, car, p, g, im)
 	return g
 end
 
@@ -90,6 +108,9 @@ function GlassFilm.night(k: number)
 		dim = want
 		for _, im: any in CollectionService:GetTagged(TAG) do
 			im.ImageTransparency = want
+		end
+		for _, v: any in CollectionService:GetTagged(VEIL) do
+			v.BackgroundTransparency = VEIL_DAY + (1 - VEIL_DAY) * math.min(want / 0.82, 1)
 		end
 	end
 end

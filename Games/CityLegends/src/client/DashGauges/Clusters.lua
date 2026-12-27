@@ -5,6 +5,10 @@
 	The parent's KMH changes later, so it is read through a getter (its live value).
 ]]
 
+local EngineSim = require(script.Parent.Parent:WaitForChild("EngineSim"))
+local Live = require(script.Parent:WaitForChild("Live"))
+local LiveCluster = require(script.Parent:WaitForChild("LiveCluster"))
+
 type Update = (mph: number, gear: string, rpm: number) -> ()
 
 return function(E: any)
@@ -1577,8 +1581,29 @@ return function(E: any)
 		back.BackgroundTransparency = 1
 		local SOFT = Color3.fromRGB(170, 190, 215)
 		local split = Art.split / W
-		new("ImageLabel", { BackgroundTransparency = 1, Image = Art.bg[1], Size = UDim2.fromScale(split, 1), ZIndex = 1 }, area)
-		new("ImageLabel", { BackgroundTransparency = 1, Image = Art.bg[2], Position = UDim2.fromScale(split, 0), Size = UDim2.fromScale(1 - split, 1), ZIndex = 1 }, area)
+		local bg1 = new("ImageLabel", { BackgroundTransparency = 1, Image = Art.bg[1], Size = UDim2.fromScale(split, 1), ZIndex = 1 }, area)
+		local bg2 = new("ImageLabel", { BackgroundTransparency = 1, Image = Art.bg[2], Position = UDim2.fromScale(split, 0), Size = UDim2.fromScale(1 - split, 1), ZIndex = 1 }, area)
+		-- (27 Dec 2026) the second picture (LiveArt.svj): the five ladders at the sides follow the oil, the volts, the water and
+		-- the fuel (each covered from the top by its unlit self), and the screen's lines for the start-up
+		local X = (require(script.Parent:WaitForChild("LiveArt")) :: any).svj
+		local second = Live.id("dash_svj")
+		local ladders: { { set: (number) -> (), bind: string, pts: { number } } } = {}
+		local outline: ImageLabel? = nil
+		if X and second then
+			for _, e in X.bars do
+				local l = new("ImageLabel", { BackgroundTransparency = 1, Image = second, ZIndex = 2, Visible = false }, area)
+				table.insert(ladders, { set = LiveCluster.bar(l, e, W, H, Art.A), bind = e[7], pts = e[10] })
+			end
+			local o = X.outline
+			outline = new("ImageLabel", { BackgroundTransparency = 1, Image = second, ImageRectOffset = Vector2.new(o[1], o[2]), ImageRectSize = Vector2.new(o[3], o[4]), Size = UDim2.fromScale(1, 1) }, area)
+		end
+		local wake = LiveCluster.wake(area, "svj", { bg1, bg2 }, outline)
+		local light = LiveCluster.light(gui, "svj", true)
+		local lamps = LiveCluster.lamps(area, "svj", 11)
+		if lamps then
+			gui:SetAttribute("Lamps", true)
+		end
+		local miles = LiveCluster.miles(DashGauges)
 		local function place(l: ImageLabel, e: { number }, x: number, y: number, k: number)
 			l.Image = Art.sheets[e[1]]
 			l.ImageRectOffset = Vector2.new(e[2], e[3])
@@ -1663,21 +1688,54 @@ return function(E: any)
 		local range = readout("small", 1000, 146, 19, "l", 4)
 		local ORDER = { "R", "N", "1", "2", "3", "4", "5", "6", "7" }
 
-		local shown, last = 0, -10
-		local fuelLeft = 0.8
+		local shown, lastT, quick, seen = 0, os.clock(), 1, -1
 		return function(mph: number, g: string, rpm: number)
-			shown += (math.clamp(rpm, 0, 1) - shown) * 0.35
-			local v = 0.9 + shown * 7.9 -- 900 at idle up to the 8,800 limiter
-			local flash = shown > 0.97 and (os.clock() * 8) % 2 < 1
+			local now = os.clock()
+			local dt = now - lastT
+			if LiveCluster.rest(gui, dt) then
+				return
+			end
+			lastT = now
+			dt = math.min(dt, 0.25)
+			local on, t = Live.power.on, Live.since()
+			light(on, dt)
+			if on then
+				wake(t)
+			elseif gui.Brightness == 0 then
+				return -- (a dark screen)
+			end
+			local sim = EngineSim.now
+			-- (the engine model's revs; without it 900 at idle up to the 8,800 limiter)
+			shown += ((if sim.id ~= "" then sim.rpm / 1000 else 0.9 + math.clamp(rpm, 0, 1) * 7.9) - shown) * (1 - math.exp(-dt * 16))
+			local v = shown
+			local flash = v > sim.redline / 1000 * 0.985 and (now * 8) % 2 < 1
 			for _, b in blocks do
 				b.s.Visible = b.v < v and not flash
 			end
+			quick += dt
+			local tick = quick >= 0.05
+			if tick then
+				quick = 0
+				if lamps then
+					lamps(t, on)
+				end
+				for _, b in ladders do
+					b.set(EngineSim.at(b.pts, LiveCluster.reading(DashGauges, b.bind)))
+				end
+			end
+			if math.abs(v - seen) < 0.004 and not tick then
+				return
+			end
+			seen = v
 			local x0, y0 = at(v, 0.805 + 0.055 * (math.abs(v - 5) / 5) ^ 2 - 0.01)
 			local x1, y1 = at(v, 1.035)
 			local dx, dy = x1 - x0, y1 - y0
 			marker.Position = UDim2.fromScale((x0 + x1) / 2 / W, (y0 + y1) / 2 / H)
 			marker.Size = UDim2.fromScale(2.6 / W, math.sqrt(dx * dx + dy * dy) / H)
 			marker.Rotation = math.deg(math.atan2(dx, -dy))
+			if not tick then
+				return
+			end
 			gear(g)
 			local i = table.find(ORDER, g) or 2
 			stripLeft(table.concat(ORDER, "", 1, i - 1))
@@ -1685,15 +1743,11 @@ return function(E: any)
 			mode(if DashGauges.gearbox == "Manual" then "CORSA" else "STRADA")
 			speed(spd(mph))
 			unitWord(unit())
-			if os.clock() - last > 5 then
-				last = os.clock()
-				clockText(clock())
-				dateText(os.date("%d.%m.%Y") :: string)
-				local miles = DashGauges.odoMiles or 426
-				odo(if E.get_KMH() then string.format("%06d km", math.floor(miles * 1.609)) else string.format("%06d mi", math.floor(miles)))
-				fuelLeft = DashGauges.fuelShare
-				range(tostring(math.floor((if E.get_KMH() then 560 else 348) * fuelLeft)))
-			end
+			clockText(clock())
+			dateText(os.date("%d.%m.%Y") :: string)
+			local far = miles()
+			odo(if E.get_KMH() then string.format("%06d km", math.floor(far * 1.609)) else string.format("%06d mi", math.floor(far)))
+			range(tostring(math.floor((if E.get_KMH() then 560 else 348) * (DashGauges.fuelShare or 0.8))))
 		end
 	end
 
@@ -1703,287 +1757,12 @@ return function(E: any)
 	-- (2026-11-07) CareClient sets these: the real odometer and fuel, the check engine light; Driving the cruise speed
 	DashGauges.odoMiles = nil :: number?
 	DashGauges.fuelShare = 0.8
-	DashGauges.waterShare = nil :: number? -- the water temperature, C 0 .. H 1 (client/R34Mfd sets it; 0.5 when nil)
 	DashGauges.checkEngine = 0
 	DashGauges.cruiseMph = nil :: number?
 
-	-- the Revuelto, Aventador SV and Huracan screens (owner, 2026-11-04: redrawn 1:1 from the owner's
-	-- photos and made to work). tools/lambo/cluster_live.py draws the picture and the pieces over it
-	-- and writes LamboClusterArt: lit rev blocks, a rev tape that fills, the rev marker, the gear, the
-	-- readouts as glyph sprites, signs that show when something is true.
-	local function pointOn(pts: { number }, v: number): number
-		local n = #pts
-		if v <= pts[1] then
-			return pts[2]
-		end
-		for i = 1, n - 3, 2 do
-			if v <= pts[i + 2] then
-				local a, b = pts[i], pts[i + 2]
-				return pts[i + 1] + (pts[i + 3] - pts[i + 1]) * (if b > a then (v - a) / (b - a) else 1)
-			end
-		end
-		return pts[n]
-	end
-
-	local function liveCluster(gui: SurfaceGui, name: string, flag: string?): Update
-		local Art = (require(script.Parent.Parent:WaitForChild("LamboClusterArt")) :: any)[name]
-		gui.CanvasSize = Vector2.new(gui.CanvasSize.X * 2, 600) -- twice the usual: the pictures are sharp
-		local W, H, A = Art.W, Art.H, Art.A
-		local D = design(gui, W, H, Color3.new(0, 0, 0))
-		local area = D.area
-		local ratio = area:FindFirstChildOfClass("UIAspectRatioConstraint")
-		if ratio then
-			ratio:Destroy() -- (fills the panel, which is fitted to the car's screen)
-		end
-		if Art.clear then
-			(area.Parent :: Frame).BackgroundTransparency = 1 -- (behind the car's frame: the cut-away corners stay see-through)
-		end
-		local split = Art.split / W
-		local bg1 = new("ImageLabel", { BackgroundTransparency = 1, Image = Art.bg[1], Size = UDim2.fromScale(split, 1), ZIndex = 1 }, area)
-		local bg2 = new("ImageLabel", { BackgroundTransparency = 1, Image = Art.bg[2], Position = UDim2.fromScale(split, 0), Size = UDim2.fromScale(1 - split, 1), ZIndex = 1 }, area)
-		local function sprite(e: { any }, left: number, top: number, z: number): ImageLabel
-			return new("ImageLabel", {
-				BackgroundTransparency = 1,
-				Image = Art.sheets[e[1]],
-				ImageRectOffset = Vector2.new(e[2], e[3]),
-				ImageRectSize = Vector2.new(e[4], e[5]),
-				Position = UDim2.fromScale(left / W, top / H),
-				Size = UDim2.fromScale(e[4] / A / W, e[5] / A / H),
-				Visible = false,
-				ZIndex = z,
-			}, area)
-		end
-		local blocks: { { l: ImageLabel, v: number, mph: boolean } } = {}
-		for _, e in Art.blocks do
-			table.insert(blocks, { l = sprite(e, e[6], e[7], 2), v = e[8], mph = e[9] == "mph" }) -- (e[9] "mph": lit by the speed)
-		end
-		local fills: { any } = {}
-		for _, e in Art.fills do
-			local l = sprite(e, e[6], e[7], 2)
-			l.Visible = true
-			table.insert(fills, { l = l, e = e })
-		end
-		local fuels: { any } = {}
-		for _, e in Art.fuels or {} do
-			local l = sprite(e, e[6], e[7], 2)
-			l.Visible = true
-			table.insert(fuels, { l = l, e = e })
-		end
-		local shows: { { l: ImageLabel, when: string } } = {}
-		for _, e in Art.shows do
-			table.insert(shows, { l = sprite(e, e[6], e[7], 3), when = e[8] })
-		end
-		-- rotating needles: a picture drawn pointing up, its pivot in its middle, turned by a table of value, angle
-		local needles: { { l: ImageLabel, bind: string, pts: { number }, alt: { number }? } } = {}
-		for _, e in Art.needles or {} do
-			local l = sprite(e, e[6] - e[4] / A / 2, e[7] - e[5] / A / 2, 4)
-			l.Visible = true
-			table.insert(needles, { l = l, bind = e[8], pts = e[9], alt = e[10] })
-		end
-		local marker = Art.marker
-		local mark = if marker then D.rect(0, 0, marker.w, 1, Color3.fromRGB(marker.color[1], marker.color[2], marker.color[3]), 4) else nil
-		local halo = if marker and marker.glow > 0 then D.rect(0, 0, marker.w * marker.glow, 1, Color3.fromRGB(marker.color[1], marker.color[2], marker.color[3]), 4, 0, 0.6) else nil
-		local gears: { [string]: ImageLabel } = {}
-		for ch, e in Art.gear.sprites do
-			gears[ch] = sprite(e, Art.gear.x - e[4] / A / 2, Art.gear.y - e[5] / A / 2, 5)
-		end
-		-- a line of glyphs, its middle at y; align "l" / "r" / "m" at x
-		local readouts: { any } = {}
-		for _, r in Art.readouts do
-			local pool: { ImageLabel } = {}
-			for i = 1, r.len do
-				pool[i] = new("ImageLabel", {
-					BackgroundTransparency = 1,
-					ImageColor3 = Color3.fromRGB(r.color[1], r.color[2], r.color[3]),
-					Visible = false,
-					ZIndex = 6,
-				}, area)
-			end
-			table.insert(readouts, { r = r, pool = pool, f = Art.fonts[r.font], last = false })
-		end
-		local function setText(o: any, s: string?)
-			if s == o.last then
-				return
-			end
-			o.last = s
-			local r, f = o.r, o.f
-			local text = s or ""
-			local width = 0
-			for i = 1, math.min(#text, r.len) do
-				local g = f[text:sub(i, i)]
-				width += if g then g[8] else 0
-			end
-			local pen = if r.align == "r" then r.x - width elseif r.align == "m" then r.x - width / 2 else r.x
-			for i = 1, r.len do
-				local g = if i <= #text then f[text:sub(i, i)] else nil
-				local l = o.pool[i]
-				if g then
-					l.Image = Art.sheets[g[1]]
-					l.ImageRectOffset = Vector2.new(g[2], g[3])
-					l.ImageRectSize = Vector2.new(g[4], g[5])
-					l.Position = UDim2.fromScale((pen + g[6]) / W, (r.y + g[7]) / H)
-					l.Size = UDim2.fromScale(g[4] / A / W, g[5] / A / H)
-					pen += g[8]
-				end
-				l.Visible = g ~= nil
-			end
-		end
-		local labels: { { t: TextLabel, l: any } } = {}
-		for _, l in Art.labels do
-			local t = new("TextLabel", {
-				BackgroundTransparency = 1,
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.fromScale(l.x / W, l.y / H),
-				Size = UDim2.fromScale(l.w / W, l.h / H),
-				Font = Enum.Font.Roboto,
-				TextColor3 = Color3.fromRGB(l.color[1], l.color[2], l.color[3]),
-				TextScaled = true,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Text = "",
-				ZIndex = 6,
-			}, area)
-			table.insert(labels, { t = t, l = l })
-		end
-
-		local ORDER = { "R", "N", "1", "2", "3", "4", "5", "6", "7" }
-		local vals: { [string]: string } = { bandFM = "FM", temp = "100.5", tempUnit = "°F", gAccel = "0.0", gBrake = "0.0" }
-		local shown, slow = 0, -10
-		local lastMph, lastT, accel = 0, os.clock(), 0
-		local odo = (Art.odo or 350) + 0.0
-		local fuelLeft = 0.8
-		local tripFrom: number? = nil -- (this drive: the trip line of a screen)
-		local audio: any = nil
-		local born = os.clock() -- ("start": the bulb check of the first seconds)
-		return function(mph: number, g: string, rpm: number)
-			shown += (math.clamp(rpm, 0, 1) - shown) * 0.35
-			local v = Art.idle + shown * (Art.redline - Art.idle)
-			local now = os.clock()
-			local dt = now - lastT
-			if dt > 0.1 then
-				accel += ((mph - lastMph) * 0.447 / dt / 9.8 - accel) * 0.4
-				odo += mph * dt / 3600
-				lastMph, lastT = mph, now
-			end
-			local corsa = DashGauges.gearbox == "Manual"
-			local state: { [string]: boolean } = {
-				always = true,
-				parked = mph < 1,
-				moving = mph >= 1,
-				corsa = corsa,
-				sport = not corsa,
-				lights = DashGauges.lightsOn == true,
-				tcoff = DashGauges.tcOff == true,
-				accel = accel > 0.1,
-				kmh = E.get_KMH(),
-				mph = not E.get_KMH(),
-				gearN = g == "N",
-				gearR = g == "R",
-				gearD = tonumber(g) ~= nil,
-				start = now - born < 2.6,
-			}
-			if flag then
-				state[flag] = true -- (a car's own touch on a shared screen: the SV's mark)
-			end
-			for _, b in blocks do
-				b.l.Visible = b.v < (if b.mph then mph else v)
-			end
-			for _, f in fills do
-				local e = f.e
-				local frac = math.clamp(pointOn(e[9], v + e[8]), 0, 1)
-				f.l.ImageRectSize = Vector2.new(e[4] * frac, e[5])
-				f.l.Size = UDim2.fromScale(e[4] * frac / A / W, e[5] / A / H)
-			end
-			for _, f in fuels do
-				local e = f.e
-				local frac = math.clamp(DashGauges.fuelShare or 0.8, 0, 1)
-				f.l.ImageRectSize = Vector2.new(e[4] * frac, e[5])
-				f.l.Size = UDim2.fromScale(e[4] * frac / A / W, e[5] / A / H)
-			end
-			for _, s in shows do
-				s.l.Visible = state[s.when] == true
-			end
-			for _, n in needles do
-				-- ("dial": a speedometer whose numbers follow the player's units, with a table for each)
-				local value = if n.bind == "rpm" then v elseif n.bind == "fuel" then (DashGauges.fuelShare or 0.8) elseif n.bind == "water" then (DashGauges.waterShare or 0.5) elseif n.bind == "kmh" or (n.bind == "dial" and E.get_KMH()) then mph * 1.609 else mph
-				n.l.Rotation = pointOn(if n.bind == "dial" and not E.get_KMH() then n.alt else n.pts, value)
-			end
-			if mark and marker then
-				local p = marker.pts
-				local xs: { { number } } = { {}, {}, {}, {} }
-				for i = 1, #p, 5 do
-					for k = 1, 4 do
-						table.insert(xs[k], p[i])
-						table.insert(xs[k], p[i + k])
-					end
-				end
-				local x0, y0, x1, y1 = pointOn(xs[1], v), pointOn(xs[2], v), pointOn(xs[3], v), pointOn(xs[4], v)
-				local dx, dy = x1 - x0, y1 - y0
-				local pos = UDim2.fromScale((x0 + x1) / 2 / W, (y0 + y1) / 2 / H)
-				local size = math.sqrt(dx * dx + dy * dy) / H
-				local rot = math.deg(math.atan2(dx, -dy))
-				mark.Position, mark.Size, mark.Rotation = pos, UDim2.fromScale(marker.w / W, size), rot
-				if halo then
-					halo.Position, halo.Size, halo.Rotation = pos, UDim2.fromScale(marker.w * marker.glow / W, size), rot
-				end
-			end
-			for ch, l in gears do
-				l.Visible = ch == g
-			end
-			local i = table.find(ORDER, g) or 2
-			vals.speed = spd(mph)
-			vals.alt = alt(mph)
-			vals.rpm = tostring(math.floor(v * 100) * 10)
-			vals.unit, vals.altUnit, vals.distUnit = unit(), altUnit(), if E.get_KMH() then "km" else "mi"
-			vals.mode = if corsa then "CORSA" else "SPORT"
-			vals.driveMode = if corsa then "SPORT" else "NORMAL"
-			vals.gearLeft = table.concat(ORDER, "", 1, i - 1)
-			vals.gearRight = table.concat(ORDER, "", i + 1, #ORDER) .. (if corsa then "" else "A")
-			vals.gearLeft4 = table.concat(ORDER, "", math.max(i - 4, 1), i - 1)
-			vals.gearRight4 = table.concat(ORDER, "", i + 1, math.min(i + 4, #ORDER))
-			vals.gearPrev = if i >= 4 then ORDER[i - 1] else ""
-			vals.gearNext = if i >= 3 and i < #ORDER then ORDER[i + 1] else ""
-			vals.gAccel = string.format("%.1f", math.max(accel, 0))
-			vals.gBrake = string.format("%.1f", math.max(-accel, 0))
-			if now - slow > 5 then
-				slow = now
-				vals.clock = clock()
-				vals.date = os.date("%d.%m.%Y") :: string
-				local miles = DashGauges.odoMiles or odo
-				vals.odo = string.format("%06d", math.floor(if E.get_KMH() then miles * 1.609 else miles))
-				vals.odoTrim = tostring(math.floor(if E.get_KMH() then miles * 1.609 else miles))
-				tripFrom = tripFrom or miles
-				vals.trip = string.format("%.1f", (miles - tripFrom) * (if E.get_KMH() then 1.609 else 1))
-				fuelLeft = DashGauges.fuelShare
-				vals.range = tostring(math.floor((if E.get_KMH() then 500 else 310) * fuelLeft))
-				if not audio then
-					local ok, m = pcall(function()
-						return require(script.Parent.Parent:WaitForChild("Audio")) :: any
-					end)
-					audio = if ok then m else false
-				end
-				if audio then
-					local ok, st = pcall(audio.stationName)
-					vals.station = if ok then st else ""
-					vals.stationShort = vals.station
-				end
-				for _, l in labels do
-					l.t.Text = vals[l.l.bind] or ""
-				end
-			end
-			for _, o in readouts do
-				local r = o.r
-				setText(o, if not r.when or state[r.when] then vals[r.bind] else nil)
-			end
-			for _, l in labels do
-				l.t.Visible = not l.l.when or state[l.l.when] == true
-			end
-			local tint = Art.tint
-			if tint then
-				local c = if state[tint[1]] then Color3.fromRGB(tint[2], tint[3], tint[4]) else Color3.new(1, 1, 1)
-				bg1.ImageColor3, bg2.ImageColor3 = c, c
-			end
-		end
-	end
+	-- the redrawn dashboards (Revuelto, Aventador SV, Huracan ... 38 of them; owner, 2026-11-04: redrawn 1:1 from the owner's
+	-- photos and made to work): LiveCluster.lua (27 Dec 2026: out of this file, needles with weight, lamps, start-up)
+	local liveCluster = LiveCluster.make(E)
 
 	return { aventadorLP700 = aventadorLP700, aventadorSV = aventadorSV, aventadorSVJ = aventadorSVJ, bmwF80 = bmwF80, bmwLiveCockpit = bmwLiveCockpit, f430 = f430, ferrari458 = ferrari458, ferrariCalifornia = ferrariCalifornia, gallardoSL = gallardoSL, lexusLX700 = lexusLX700, liveCluster = liveCluster, mp412c = mp412c, murcielagoLP640 = murcielagoLP640, porsche991gt3 = porsche991gt3, r8 = r8, veyron = veyron }
 end

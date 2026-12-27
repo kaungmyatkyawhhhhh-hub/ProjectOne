@@ -1,0 +1,98 @@
+"""LFA: the factory 20 inch forged wheel. Five V-shaped pairs = ten arms, each a small roof: a sharp ridge near the inside of the V, a
+narrow bevel down into the V and a broad one outwards that gets steeper towards the sunk hub. Dark polished grey, no separate lip.
+Photos: https://commons.wikimedia.org/wiki/File:Lexus_LF-A_Wheels_(6176730207).jpg (front)
+https://commons.wikimedia.org/wiki/File:2011_Lexus_LFA_Low.jpg (from the side, for the depth)"""
+
+import numpy as np
+from wheelkit import RX, Shape, Wheel, disc, ring, sink, smooth_line
+
+INFO = dict(
+    name="Lexis20",
+    cars=["lexis_lfa"],
+    repeats=5,
+    spokes=10,
+    bolts=5,
+    machined=False,
+    lip="none",
+    turn=90,
+    tyre_front=(0.265, 0.6935, 0.783),  # 265/35 R20
+    tyre_rear=(0.305, 0.691, 0.786),  # 305/30 R20
+    deep=0.0,
+    paint=((112, 113, 116), 0.8, 0.27),
+    cap_rgb=(22, 22, 24),
+    bolt_rgb=(205, 206, 210),
+    barrel_rgb=(58, 59, 61),
+    caliper_rgb=(200, 20, 30),
+    photo="Lexis20",
+    valve=125,
+    tol=0.0030,
+)
+
+
+def both(half):
+    """a closed outline from its upper half"""
+    return half + [(u, -s) for u, s in half[::-1] if s > 0]
+
+
+def polar(pts):
+    """(radius, degrees off the V's middle line) -> (u, s)"""
+    return [(r * np.cos(np.radians(a)), r * np.sin(np.radians(a))) for r, a in pts]
+
+
+def soft(pts, start=0):
+    """a soft line through the points (from number `start` on): no kinks in the light along an arm"""
+    p = [(u, s, 0.0) for u, s in pts]
+    return pts[:start] + [(float(u), float(s)) for u, s, _ in smooth_line(p[start:])]
+
+
+def press(depth):
+    """push the metal back by a depth that changes from place to place (a `sink` whose slope is the drawing itself)"""
+    return sink(Shape(lambda y, z: -depth(y, z)), 0.5, 0.5)
+
+
+def whole(shape, slack=0.0014):
+    """the maker leaves out a thin triangle whose middle lies a hair outside the drawing, which tears a slit along an edge:
+    let those count as metal (only where it asks point by point; the drawing's own line stays)"""
+
+    def f(y, z):
+        s = shape(y, z)
+        return np.where((s > 0) & (s < slack), 0.0, s) if np.ndim(s) == 1 else s
+
+    return Shape(f)
+
+
+def build(w):
+    w.bowl([(0.10, 0.192), (0.18, 0.186), (0.265, 0.098), (0.33, 0.075), (0.37, 0.064), (0.45, 0.053), (0.60, 0.048), (0.93, 0.046), (0.975, 0.034), (1.0, 0.0)])
+    # the opening inside a V
+    inside = w.area(both([(0.449, 0.0)] + soft([(0.455, 0.040), (0.53, 0.097), (0.615, 0.158), (0.73, 0.232), (0.845, 0.297), (0.90, 0.327), (1.04, 0.40)])), round=0.012)
+    # everything on the V's inner side of the ridge; the ridge runs as one line from the hub to the rim
+    line = [(0.0, 0.050), (0.15, 0.052), (0.22, 0.054)] + polar([(0.30, 10.6), (0.35, 12.6), (0.40, 13.9), (0.45, 14.9), (0.50, 15.9), (0.56, 17.0), (0.653, 18.7), (0.782, 20.8), (0.916, 22.8), (0.985, 23.4), (1.08, 23.8)])
+    ridge = w.area(both(soft(line)), round=0.006)
+    # the arms' outer edge
+    outside = w.area(both(soft([(0.0, 0.080), (0.17, 0.085), (0.25, 0.092), (0.30, 0.102), (0.35, 0.116), (0.40, 0.138), (0.45, 0.165), (0.51, 0.202), (0.571, 0.234), (0.666, 0.306), (0.759, 0.372), (0.826, 0.424), (0.88, 0.468), (1.0, 0.57)])), round=0.012)
+    star = (outside - inside) & disc(0.96) - disc(0.12)
+    face = star | ring(0.930, 1.0)
+
+    falls = [(0.0, 0.0), (0.18, 0.015), (0.265, 0.085), (0.33, 0.115), (0.40, 0.125), (0.45, 0.10), (0.523, 0.066), (0.617, 0.052), (0.733, 0.038), (0.845, 0.029), (0.93, 0.018), (0.975, 0.0), (2.0, 0.0)]
+    aux = Wheel(5)  # (only for the kit's kink-free line through depth points)
+    aux.bowl([(r, d) for r, d in falls if 0 < r < 1])
+
+    def roof(y, z):
+        """how far the metal lies under the ridge"""
+        r = np.hypot(y, z)
+        a = ridge(y, z)  # + = beyond the ridge, outwards
+        fade = np.clip((0.975 - r) / 0.045, 0, 1)
+        out = np.maximum((RX - aux.bowl_x(r)) * aux.sx, 0) * np.clip(a / (np.maximum(a, 0) + np.maximum(-outside(y, z), 0) + 1e-6), 0, 1)
+        inn = 0.030 * fade * np.clip(-a / (np.maximum(-a, 0) + np.maximum(inside(y, z), 0) + 1e-6), 0, 1)
+        return np.maximum(out, inn)
+
+    # lines without depth, only so that the mesh has an edge where the metal bends
+    lines = [Shape(lambda y, z: np.maximum(ridge(y, z), np.hypot(y, z) - 0.975)), disc(0.18), disc(0.265), disc(0.33), ring(0.975, 2.0)]
+    w.layer(whole(face), edge=0.009, wall=0.13, draft=0.10, relief=[press(roof)] + [sink(s, 0.0, 9.0) for s in lines])
+    # the sunk hub: a round floor with a raised collar round every bolt
+    k = dict(turn=w.turn + 36)
+    w.layer(disc(0.392), bowl=[(0.08, 0.196), (0.20, 0.202), (0.30, 0.196), (0.392, 0.186)], edge=0.016, wall=0.09, draft=0.2, relief=[sink(w.hole(0.2105, 0, 0.078, **k), -0.014, 0.012), sink(w.hole(0.2105, 0, 0.056, **k), 0.062, 0.010)])
+    # the second, sloping ring behind the rim's face
+    w.layer(ring(0.835, 0.945), bowl=[(0.82, 0.232), (0.835, 0.224), (0.897, 0.180), (0.945, 0.172)], edge=0.008, wall=0.06, draft=0.1)
+    w.bolts(r=0.2105, n=5, turn=w.turn + 36, level=0.115, size=0.037, style="round")
+    w.cap(r=0.108, height=0.004, dome=0.006, ring=True)
