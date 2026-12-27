@@ -19,7 +19,7 @@ local function fresh()
 	W = w -- (the loops of the player before keep their own)
 	workspace.CurrentCamera.p.CFrame = setmetatable({}, { __index = function(_, k) return k == "Position" and w.at or nil end })
 	mods = {
-		UI = { isTouch = true, modalOpen = false, firstDrive = false, screen = function() return R.gui end, fade = function(on) w.black = on end, toast = function(s) table.insert(w.toasts, s) end, popup = function() end, formatCash = tostring, showHud = function(on) w.hud = on end, setNewDriver = function(on) w.quiet = on w.quiets = (w.quiets or 0) + 1 end },
+		UI = { isTouch = true, modalOpen = false, firstDrive = false, screen = function() return R.gui end, fade = function(on) w.black = on end, toast = function(s) table.insert(w.toasts, s) end, popup = function() end, formatCash = tostring, showHud = function(on) w.hud = on end, showLoading = function() w.loading = true end, hideLoading = function() w.loading = false end, setNewDriver = function(on) w.quiet = on w.quiets = (w.quiets or 0) + 1 end },
 		Audio = { play = function(k) table.insert(w.sounds, k) return Instance.new("Sound") end, ui = function(k) table.insert(w.sounds, "UI" .. k) end },
 		SoundPlay = { has = function() return false end, play = function() end },
 		PackKit = { isUp = function() return false end, new = function() end, text = function() end, band = function(_, words, small) table.insert(w.bands, { words, small, R.now }) end, WHITE = Color3.new(1, 1, 1) },
@@ -275,8 +275,17 @@ R.run(0.5)
 check(W.hud and W.menus == 0 and select(2, state()) and #W.sent == 1, "first visit: on his feet, the screen with the walking thumb is up")
 game({ ok = true, go = "cell" })
 task.spawn(api.side, "first")
-R.run(20)
-check(W.menus == 1 and not W.black, "first visit, but no cell comes: the start menu again, never black for good")
+R.run(2)
+check(not W.loading, "first visit: 2 s of black, no loading screen yet")
+R.run(18)
+check(W.loading and W.menus == 0, "first visit on a slow line: the loading screen after 3 s, not the start menu")
+mods.OnFoot.active = true
+R.run(0.5)
+check(not W.loading and W.hud and W.menus == 0, "the avatar came after 20 s: the loading screen goes, he is in his cell")
+game({ ok = true, go = "cell" })
+task.spawn(api.side, "first")
+R.run(45)
+check(W.menus == 1 and not W.black and not W.loading, "first visit, but no cell comes: the start menu again, never black for good")
 game({ ok = true, go = "drive" }, false)
 task.spawn(api.side, "first")
 R.run(2)

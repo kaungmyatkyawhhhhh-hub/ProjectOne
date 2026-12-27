@@ -105,6 +105,10 @@ local function putIn(player: Player, m: Inmate)
 		OnFoot.standUp(player, standIn(m))
 	end
 	if inmates[player] == m and player.Parent then -- (standUp waits for the character)
+		if m.start then -- (his time runs from here: on a slow line the avatar took half a minute)
+			m.free = workspace:GetServerTimeNow() + (JD.StartSeconds or 300)
+			player:SetAttribute("Lockup", m.free)
+		end
 		player:SetAttribute("CellOpen", workspace:GetServerTimeNow() + (if m.start then JD.StartDoor or 2 else JD.DoorAfter))
 	end
 	m.moving = false

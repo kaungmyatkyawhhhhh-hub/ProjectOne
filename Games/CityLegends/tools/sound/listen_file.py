@@ -1,5 +1,8 @@
 """One file for the owner's ear (27 Dec 2026): a voice says the moment, then the new sound, as loud as in the game.
   python tools/sound/listen_file.py <out.mp3> <recording folder>[:Event,Event] ...      (folders of blind.py, after `cut`)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import json, os, subprocess, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +13,7 @@ for a in sys.argv[2:]:
     d, _, only = a.rpartition(":") if ":" in a[2:] else (a, "", "") # (the first colon is the drive's)
     says = json.load(open(d + "/clips/says.json"))
     for n in only.split(",") if only else says: rows.append((says[n], "%s/clips/%s_new.wav" % (d, n)))
-tmp = tempfile.mkdtemp()
+tmp = own_tmp()
 json.dump([s for s, _ in rows], open(tmp + "/t.json", "w"))
 subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", """
 Add-Type -AssemblyName System.Speech

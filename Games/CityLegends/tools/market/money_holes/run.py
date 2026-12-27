@@ -5,6 +5,9 @@ under plain Lua 5.4 (converted by tools/ui_pack/luau.py), and next to each an ho
   python tools/market/money_holes/run.py --server DIR    with DIR's copies of server modules first (an older version):
                                                          its "cheat" lines should FAIL, its "honest" lines pass
 Needs lua 5.4: on the PATH, or LUA=path."""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +29,7 @@ if not lua:
     sys.exit("no lua 5.4 found: set LUA=path")
 
 t0 = time.time()
-mods = tempfile.mkdtemp()
+mods = own_tmp()
 
 
 def put(name, text):

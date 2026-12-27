@@ -17,7 +17,7 @@ def grime(part, tag, p, n, q, d):
     elif tag in ('floor', 'roof'): k *= 1 + .10 * noise.noise(V((p.x * .06, 1.7, p.z * .06))) + .05 * noise.noise(V((p.x * .21, 4.7, p.z * .21)))
     elif tag in ('in', 'end'): k *= 1 - .07 * math.exp(-max(p.y - .4, 0) / .9) + .04 * noise.noise(V((p.x * .11, p.y * .11, p.z * .11)))
     return tuple(x * k for x in q)
-for w in [x for x in a if x in ('cells', 'walls', 'rooms', 'yard', 'bits')]:
+for w in [x for x in a if x in ('cells', 'walls', 'rooms', 'yard', 'bits', 'sign')]:
     b = importlib.import_module('build_' + ('prison_' if w == 'bits' else '') + w); base.P.clear(); base.COL.clear(); base.MARK.clear(); b.build()
     glow = getattr(b, 'GLOW', ()); off = getattr(b, 'OFF', None); parts = [m for m in base.P.values() if m.T]
     json.dump(dict(solid=base.COL, mark=base.MARK), open(os.path.join(D, 'plan_%s.json' % w), 'w'), indent=0)

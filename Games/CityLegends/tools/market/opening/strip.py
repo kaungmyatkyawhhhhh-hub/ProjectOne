@@ -1,5 +1,8 @@
 """strip.py: runs the crate opening (src/client/CrateOpening.lua) under plain Lua with a stand-in for Roblox (roblox.lua, a copy of tools/ui_pack with
 the 3D stage added). runtest.py = the checks (strip_test.lua), mutate.py = copies broken on purpose, each must fail."""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob,json,os,subprocess,sys,tempfile
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.path.insert(0,HERE+'/../../ui_pack')
 import luau
@@ -9,7 +12,7 @@ CH="C:/Program Files/Google/Chrome/Application/chrome.exe"
 SZ={'phone':(812,375,58,1),'pc':(1600,900,58,0)}
 url=lambda p:"file:///"+os.path.abspath(p).replace("\\","/")
 def mods():
-    d=tempfile.mkdtemp()
+    d=own_tmp()
     for sub in ("shared","client","client/Driving"):
         for f in glob.glob(f"{G}/src/{sub}/*.lua"):
             n=os.path.basename(f)[:-4]

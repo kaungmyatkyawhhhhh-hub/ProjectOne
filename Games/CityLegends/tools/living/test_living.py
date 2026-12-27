@@ -3,6 +3,9 @@ driving, walking, rain, night, menus, respawn, another car and a jump at 60 fram
 Checks the limits every frame, that the birds, leaves and drops stay out of the way, and that everything is back in its place at the end.
 It can't see or hear anything, and it does not know Roblox's own times: LivingMap.stats() in Studio does.
   python tools/living/test_living.py          (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, json, os, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,7 +15,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, UI)
 import luau
 
-mods = tempfile.mkdtemp()
+mods = own_tmp()
 SRC = os.environ.get("LIVING_SRC") or os.path.join(ROOT, "src", "client")  # (another folder: does the test fail on an old version?)
 for path in [(SRC if n.startswith("Living") else "src/client") + "/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
     name = os.path.basename(path)[:-4]

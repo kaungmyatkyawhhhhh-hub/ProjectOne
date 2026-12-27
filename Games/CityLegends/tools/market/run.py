@@ -3,6 +3,9 @@ Makes a car / part list out of src/shared (Cars, CarMeta, PartData), then test.l
 NightRules, server/Crates and server/NightMarket under plain Lua 5.4 with a small stand-in for Roblox: 1,000,000
 Premium crates, the pity, duplicates, double taps, two players for the last one, a plate store that is slow or down.
 Usage: python tools/market/run.py [crates]      (about 10 s; needs lua 5.4: on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,7 +53,7 @@ if not lua:
 
 
 def data():
-    path = os.path.join(tempfile.mkdtemp(), "data.lua")
+    path = os.path.join(own_tmp(), "data.lua")
     open(path, "w", encoding="utf-8").write("\n".join(out))
     return path
 

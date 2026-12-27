@@ -23,6 +23,16 @@ local WorldFx = {}
 -- lamp heads (tag "LampGlow") stop glowing
 WorldFx.daylight = 0
 local lampsLit = true
+-- (27 Dec) glass seen from inside (attribute NightColor: the prison's skylight) must not glow like noon at night
+local function setLamp(p: BasePart)
+	p.Material = if lampsLit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	local night = p:GetAttribute("NightColor")
+	if night then
+		local day = p:GetAttribute("DayColor") or p.Color
+		p:SetAttribute("DayColor", day)
+		p.Color = if lampsLit then night else day
+	end
+end
 function WorldFx.setDaylight(d: number)
 	WorldFx.daylight = d
 	local lit = d < 0.55
@@ -33,7 +43,7 @@ function WorldFx.setDaylight(d: number)
 	task.spawn(function()
 		for i, p in CollectionService:GetTagged("LampGlow") do
 			if p:IsA("BasePart") then
-				p.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+				setLamp(p)
 			end
 			if i % 400 == 0 then
 				task.wait()
@@ -73,7 +83,8 @@ end
 -- (tag "NightGold", tools/yangon/ShwedagonNight.luau): at night a part wears a copy of the glossy emissive gold
 -- SurfaceAppearance ReplicatedStorage.NightGold[<attribute NightSA>] (glows from across the city with no real light),
 -- by day it is taken off (the part's own gold variant shows); tagged ParticleEmitters (the hti sparkle) run at night only
-local nightGold: { [SurfaceAppearance]: { part: BasePart, glow: number, far: number } } = {}
+local nightGold: { [SurfaceAppearance]: { part: BasePart, glow: number, far: number, tint: Color3 } } = {}
+local DEEP_GOLD = Color3.fromRGB(255, 176, 74) -- (27 Dec: the photos' gold; the pale far tint made a flat lemon cone of the pagoda from People's Park)
 local nightHalo: { [BillboardGui]: true } = {}
 function WorldFx.setNightGold(p: Instance)
 	if p:IsA("ParticleEmitter") then
@@ -96,7 +107,7 @@ function WorldFx.setNightGold(p: Instance)
 			local c = sa:Clone()
 			c.Name = "NightGoldSA"
 			c.Parent = p
-			nightGold[c] = { part = p, glow = c.EmissiveStrength, far = sa:GetAttribute("FarGlow") or c.EmissiveStrength }
+			nightGold[c] = { part = p, glow = c.EmissiveStrength, far = sa:GetAttribute("FarGlow") or c.EmissiveStrength, tint = c.EmissiveTint }
 		end
 	elseif not lampsLit and cur then
 		nightGold[cur] = nil
@@ -271,8 +282,9 @@ do
 				nightGold[sa] = nil
 				continue
 			end
-			local k = math.clamp(((g.part.Position - cam).Magnitude - NEAR) / (FAR - NEAR), 0, 1)
+			local k = math.clamp(((g.part.Position - cam).Magnitude - NEAR) / (FAR - NEAR), 0, 1) ^ 1.6 -- (a straight line gave 2 at 1,300 studs: no tiers left)
 			sa.EmissiveStrength = g.glow + (g.far - g.glow) * k
+			sa.EmissiveTint = DEEP_GOLD:Lerp(g.tint, k)
 		end
 		local reflected = false
 		for gui in nightHalo do
@@ -363,7 +375,7 @@ CollectionService:GetInstanceAddedSignal("NightTexture"):Connect(WorldFx.setNigh
 -- (a lamp that streams in or is built by day must not glow: only a change of the light used to set it)
 CollectionService:GetInstanceAddedSignal("LampGlow"):Connect(function(p)
 	if p:IsA("BasePart") then
-		p.Material = if lampsLit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		setLamp(p)
 	end
 end)
 -- (27 Nov) the lamp heads' glow sprites (tag LampHalo: YangonStreetKit / YangonRoadside lamps) show at night only

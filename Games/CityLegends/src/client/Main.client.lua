@@ -182,6 +182,7 @@ end
 task.spawn(loadFirst, "people", { ReplicatedStorage:FindFirstChild("PedKit") })
 
 local pendingAttach = false
+local toCell = false -- on the way to the first cell (menuApi.side)
 -- (27 Nov, owner: terrain "in like the roblox optimizing state" when lagging) the terrain's own MaterialVariants
 -- (MaterialService base overrides: road beds Asphalt / Concrete, Slate, Limestone) load behind the loading screen,
 -- so the ground never waits on them later and shows plain stand-in colours
@@ -222,7 +223,7 @@ task.spawn(function()
 		local action = Guard.watch({
 			startup = UI.loadingHeld(),
 			loading = UI.loadingVisible(),
-			busy = pendingAttach or attaching,
+			busy = pendingAttach or attaching or toCell,
 			gui = (hud ~= nil and hud.Visible) or (MainMenu ~= nil and MainMenu.isOpen()) or UI.isGarageOpen() or not UI.screen().Enabled or UI.screen():FindFirstChild("HandGame") ~= nil,
 			inGame = Driving.isDriving() or (OnFoot.active and player.Character ~= nil),
 		})
@@ -1342,9 +1343,20 @@ local menuApi = {
 			-- (client/JailClient puts you on your feet in there and takes the black away)
 			arrivedYet = true
 			stopOrbit()
-			local deadline = os.clock() + 15
-			while not OnFoot.active and os.clock() < deadline do
+			-- (27 Dec, seen in a Play on a slow line: his avatar took half a minute, and after 6 s the watchdog put the start menu
+			-- over the cell) up to 40 s, and after 3 s the loading screen instead of plain black
+			toCell = true
+			local since, shown = os.clock(), false
+			while not OnFoot.active and os.clock() - since < 40 do
+				if not shown and os.clock() - since > 3 then
+					shown = true
+					UI.showLoading("Loading the streets...")
+				end
 				task.wait(0.1)
+			end
+			toCell = false
+			if shown then
+				UI.hideLoading()
 			end
 			if OnFoot.active then
 				UI.showHud(true)

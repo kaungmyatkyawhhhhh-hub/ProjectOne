@@ -1,5 +1,8 @@
 """test_trailer.py: the film player without Studio: compiles both texts, plays the 14 shots on a fake clock (test_trailer.lua), measures what
 came out and draws top_view.png and poses.png.   python tools/trailer/test_trailer.py   (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, json, os, re, shutil, subprocess, sys, tempfile
 from collections import defaultdict
 
@@ -23,7 +26,7 @@ def read(path):
     return open(path, encoding="utf-8").read()
 
 
-tmp = tempfile.mkdtemp()
+tmp = own_tmp()
 make_trailer.main()
 for name in ("film_client", "stage_server"):
     text = read(f"{HERE}/{name}.luau")

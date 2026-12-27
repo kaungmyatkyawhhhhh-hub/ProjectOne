@@ -2,6 +2,9 @@
 and how it lies on slopes, crests, kerbs, studs, road joints and jumps (test_slopes.lua).
   python tools/perf/test_steering.py              PASS / FAIL on every point (its parts run at once, about 15 s)
   python tools/perf/test_steering.py <folder>     the same slopes with the older Step.lua, init.lua, ConfigFeel.lua, CarPhysics.lua in that folder"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import concurrent.futures, glob, os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +21,7 @@ if not lua:
 
 def build(old=None):
     """the modules as plain Lua in a new folder; old = a folder with older Step / init / ConfigFeel / CarPhysics files"""
-    mods = tempfile.mkdtemp()
+    mods = own_tmp()
 
     def src(path):
         o = os.path.join(old, os.path.basename(path)) if old else ""

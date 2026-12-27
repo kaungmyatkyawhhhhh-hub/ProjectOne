@@ -1,6 +1,9 @@
 """test_soundplay.py (26 Dec 2026): the sound engine without Studio: SoundPlay with fake Sounds, and Audio's car part against the version
 before it (owner: "do not replace the custom car sounds"). It can't hear anything, and it does not know if an id still loads.
   python tools/sound/test_soundplay.py          (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,7 +15,7 @@ import luau
 
 BEFORE = "021023b42f34bb1e2e6cf4ae4fbdabe2ed17bb9f"  # the last Audio.lua before SoundPlay
 
-mods = tempfile.mkdtemp()
+mods = own_tmp()
 
 
 def put(name, text):

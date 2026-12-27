@@ -1,6 +1,9 @@
 """test_round.py: the start of a visit without Studio (vault "City Legends/2026-12-27 Start of the round - flow.md"): compiles every file it
 touches, then plays the server's part, the client's part and the menu's pages on a fake clock (test_server.lua, test_client.lua, test_menu.lua).
 python tools/round/test_round.py   (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +39,7 @@ def risky(text):  # a line that starts with ( is read as a call of the line befo
 
 KNOWN = {"server/Jobs": 1, "server/Rob": 1, "client/JailClient": 2}  # (names undeclared.py doesn't know, there before this work)
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
-tmp = tempfile.mkdtemp()
+tmp = own_tmp()
 wrong = []
 for f in FILES:
     path = f"{ROOT}/src/{f}.lua"

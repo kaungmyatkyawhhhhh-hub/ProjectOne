@@ -1,5 +1,8 @@
 """strings_touch_test.py: runs the real src/shared/Strings.lua (as Lua 5.4) as a PC, a phone and the server, in English
 and Burmese. A phone must never read a keyboard key; the PC's words and the server must stay as they were."""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import os
 import re
 import subprocess
@@ -50,7 +53,7 @@ def run(tmp, who, lang):
     return out
 
 
-tmp = tempfile.mkdtemp().replace("\\", "/")
+tmp = own_tmp().replace("\\", "/")
 src = open(os.path.join(HERE, "..", "src", "shared", "Strings.lua"), encoding="utf-8").read()
 more = open(os.path.join(HERE, "..", "src", "shared", "StringsMore.lua"), encoding="utf-8").read()
 open(tmp + "/More.lua", "w", encoding="utf-8", newline="\n").write(luau.convert(more, "StringsMore")[0])

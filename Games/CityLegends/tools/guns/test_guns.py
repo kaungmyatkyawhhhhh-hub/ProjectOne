@@ -1,6 +1,9 @@
 """test_guns.py: the guns without Studio. Compiles every file they touch, plays the player's side on a phone and a PC (test_client.lua),
 then the server's side (tools/market/money_holes: t5 arrests, t11 robberies and guns, t12 the ladder and the police's tools). About 20 s.
 python tools/guns/test_guns.py   (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +16,7 @@ import luau
 t0, bad = time.time(), 0
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 FILES = "server/Guns server/Crime client/GunsClient client/GunBar client/GunShop client/ToolFx client/Sprint shared/GunData shared/ConfigSounds shared/StringsMore".split()
-tmp = tempfile.mkdtemp()
+tmp = own_tmp()
 for f in FILES:
     text = open(f"{ROOT}/src/{f}.lua", encoding="utf-8").read()
     out, p = luau.convert(text, f)

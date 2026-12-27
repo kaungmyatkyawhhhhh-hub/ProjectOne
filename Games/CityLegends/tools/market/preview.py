@@ -1,6 +1,9 @@
 """preview.py: pictures of the Night Market and crate screens without Studio: the real client and server modules under
 plain Lua (preview.lua), each screen as a page, photographed with headless Chrome.
 Usage: python tools/market/preview.py outfolder [name part]     (needs lua 5.4 and Chrome; 3D cars and part pictures are blank)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import run
@@ -10,7 +13,7 @@ only = sys.argv[2] if len(sys.argv) > 2 else ""
 os.makedirs(out, exist_ok=True)
 strings = run.read("Strings")
 row = re.compile(r'^\s*\["([^"]+)"\]\s*=\s*\{\s*("(?:[^"\\]|\\.)*"),\s*("(?:[^"\\]|\\.)*")', re.M)
-words = os.path.join(tempfile.mkdtemp(), "strings.lua")
+words = os.path.join(own_tmp(), "strings.lua")
 open(words, "w", encoding="utf-8").write("return {\n" + "\n".join('["%s"] = { %s, %s },' % r for r in row.findall(strings)) + "\n}")
 r = subprocess.run([run.lua, os.path.join(run.HERE, "preview.lua"), run.SRC, run.data(), words, out], capture_output=True, text=True, encoding="utf-8")
 print(r.stdout, r.stderr)
@@ -41,7 +44,7 @@ def shoot(f):
     body = open(f, encoding="utf-8").read()
     open(f, "w", encoding="utf-8").write(HEAD + body + TAIL)
     size = {"phone": "812,354", "small": "667,375", "pc": "1600,900"}[name.split("_")[0]]
-    subprocess.run([chrome, "--headless=new", "--user-data-dir=" + tempfile.mkdtemp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=" + size, "--force-device-scale-factor=" + ("1" if name[0] == "p" and name[1] == "c" else "2"), "--virtual-time-budget=1500", "--screenshot=" + out + "/" + name + ".png", "file:///" + f.replace("\\", "/")], capture_output=True)
+    subprocess.run([chrome, "--headless=new", "--user-data-dir=" + own_tmp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=" + size, "--force-device-scale-factor=" + ("1" if name[0] == "p" and name[1] == "c" else "2"), "--virtual-time-budget=1500", "--screenshot=" + out + "/" + name + ".png", "file:///" + f.replace("\\", "/")], capture_output=True)
 
 
 with ThreadPoolExecutor(6) as pool:

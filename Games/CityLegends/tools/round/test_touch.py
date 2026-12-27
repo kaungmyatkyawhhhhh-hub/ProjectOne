@@ -4,6 +4,9 @@
   python tools/round/test_touch.py --prove         plants faults in a copy of the code: each one has to be caught
   python tools/round/test_touch.py --pics folder [small,notch,...] [en,my]    a picture of every state
 (needs lua 5.4 on the PATH, or LUA=path, and Chrome)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -89,7 +92,7 @@ def chrome(folder, name, pages, size, shot):
     html = f"{folder}/{name}.html"
     pics = PICS if shot else {}
     open(html, "w", encoding="utf-8").write(VIEW % (FACE, w, h, BACK, w, h, json.dumps(pics), url(KIT + "/view.js"), json.dumps(pages), TOP, 1 if shot else 0))
-    args = [CHROME, "--headless=new", "--user-data-dir=" + tempfile.mkdtemp(dir=folder), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--virtual-time-budget=6000"]
+    args = [CHROME, "--headless=new", "--user-data-dir=" + own_tmp(dir=folder), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--virtual-time-budget=6000"]
     if shot:
         args += ["--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=2", "--screenshot=" + shot]
     dom = subprocess.run(args + ["--dump-dom", url(html)], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
@@ -202,7 +205,7 @@ def judge(out, sizes, lang="en"):
 if not lua:
     sys.exit("no lua 5.4 found: set LUA=path")
 t0 = time.time()
-tmp = tempfile.mkdtemp().replace("\\", "/")
+tmp = own_tmp().replace("\\", "/")
 bad = 0
 if "--prove" in sys.argv:
     def prove(i):

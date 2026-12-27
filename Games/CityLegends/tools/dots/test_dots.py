@@ -1,6 +1,9 @@
 """test_dots.py: the players on the maps without Studio: compiles the files, then plays the real server/PlayerDots, client/PlayerDots,
 client/Minimap and client/PackKit together on a fake clock (test_dots.lua) and prints the bytes a second.
 python tools/dots/test_dots.py   (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +29,7 @@ def read(path):
 
 FILES = "shared/DotData server/PlayerDots client/PlayerDots client/Minimap shared/Config shared/StringsMore".split()
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
-tmp = tempfile.mkdtemp()
+tmp = own_tmp()
 wrong = []
 for f in FILES:
     text = read(f"{ROOT}/src/{f}.lua")

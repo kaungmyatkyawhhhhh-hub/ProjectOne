@@ -1,6 +1,9 @@
 """test_punch.py: the punch (F on foot) without Studio: compiles every file it touches, then plays the server's rules with the real arrest
 code and the client's keys, move, push and button on a fake clock (test_punch.lua).
 python tools/round/test_punch.py   (needs lua 5.4 on the PATH, or LUA=path)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +42,7 @@ check({k: len(set(re.findall(r"rbxassetid://\d+", v))) for k, v in ids} == {"Swi
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 if not lua:
     sys.exit("no lua 5.4 found: set LUA=path")
-tmp = tempfile.mkdtemp()
+tmp = own_tmp()
 # real CFrame math: the block of tools/trailer/test_trailer.lua
 t = read(f"{ROOT}/tools/trailer/test_trailer.lua")
 a = t.index("local V = Vector3.new\n")

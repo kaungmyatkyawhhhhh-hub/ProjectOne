@@ -1,5 +1,8 @@
 """lua_run.py: turns the prison's scripts (src/) into plain Lua 5.4 with tools/ui_pack/luau.py and runs a test under fake.lua.
 run(test.lua, {"PrisonData": "src/shared/PrisonData.lua", ...}, extra text files) -> (exit code, what it printed)"""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob, os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -20,7 +23,7 @@ def lua(o):
 
 
 def run(test, scripts, files=None, args=()):
-    tmp = tempfile.mkdtemp()
+    tmp = own_tmp()
     try:
         for name, path in scripts.items():
             text, p = luau.convert(open(os.path.join(ROOT, path), encoding="utf-8").read(), name)

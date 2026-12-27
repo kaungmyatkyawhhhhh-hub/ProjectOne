@@ -2,6 +2,9 @@
 Dec"). Nothing here comes from the bought packs. Shapes are our own SVG / CSS, photographed by headless Chrome.
 Usage: python tools/ui_pack/art.py      writes imports/ui_pack/*.png and src/client/PackArt.lua's piece table to the screen
 Sheets: ui_pack.png (stretchable pieces), ui_icons.png, ui_icons2.png and ui_icons3.png (icons), ui_window.png, ui_dial_face / _gold / _red.png, ui_dots.png (tiled)."""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import math
 import os
 import subprocess
@@ -20,7 +23,7 @@ WHITES = "#ffffff,#f0f0f0 50%,#e0e0e0"
 
 
 def shoot(name, w, h, body, white=False):
-    d = tempfile.mkdtemp()
+    d = own_tmp()
     page = os.path.join(d, "p.html")
     open(page, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;margin:0}body{width:%dpx;height:%dpx;overflow:hidden;position:relative}.a{position:absolute}</style>%s" % (w, h, body))
     out = os.path.join(OUT, name)

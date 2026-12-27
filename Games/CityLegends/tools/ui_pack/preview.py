@@ -2,6 +2,9 @@
 into it, roblox.lua stands in for Roblox), view.js lays the result out like Roblox and headless Chrome photographs it.
 Usage: python tools/ui_pack/preview.py outfolder [screen name part] [phone|small|pc] [en|my]
 It is a drawing of what the code builds, not the game: fonts, strokes and slices are Roblox's own only in Studio."""
+import atexit, shutil, tempfile
+def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
+    d = tempfile.mkdtemp(**k); atexit.register(shutil.rmtree, d, True); return d
 import glob
 import json
 import os
@@ -30,7 +33,7 @@ os.makedirs(out, exist_ok=True)
 for f in glob.glob(out + "/*.json") + glob.glob(out + "/*.html"):
     os.remove(f)
 
-mods = tempfile.mkdtemp()
+mods = own_tmp()
 for d in ("shared", "client", "client/Driving"):
     for f in glob.glob(os.path.join(SRC, d, "*.lua")):
         n = os.path.basename(f)[:-4]
@@ -89,7 +92,7 @@ def shoot(f):
     w, h, inset, phone = sizes[name.split("_")[0]]
     html = out + "/" + name + ".html"
     open(html, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><style>%s body{margin:0;width:%dpx;height:%dpx;overflow:hidden;background:#567 url('%s') center/cover}</style><body><script>SW=%d;SH=%d;INSET=%d;PHONE=%d;PICS=%s;TREE=%s</script><script src='%s'></script>" % (face, w, h, back, w, h, inset, phone, json.dumps(pics), open(f, encoding="utf-8").read(), url(HERE + "/view.js")))
-    args = [CHROME, "--headless=new", "--user-data-dir=" + tempfile.mkdtemp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=" + ("2" if phone else "1"), "--virtual-time-budget=4000"]
+    args = [CHROME, "--headless=new", "--user-data-dir=" + own_tmp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=" + ("2" if phone else "1"), "--virtual-time-budget=4000"]
     dom = subprocess.run(args + ["--dump-dom", "--screenshot=" + out + "/" + name + ".png", url(html)], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
     a = dom.find('id="checks"')
     from PIL import Image
