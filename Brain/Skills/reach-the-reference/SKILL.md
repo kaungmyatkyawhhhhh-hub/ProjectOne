@@ -70,6 +70,10 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 27 Dec 2026, Creature TD, first run of the test without a tutorial: write the right answers down before asking. Besides "where next?", ask how to reach the next goal ("your fighter should get stronger, what do you do?"): the agents found every button in front of them, and only that question showed what was missing.
+- Same run: "how sure are you" finds weak spots that a right answer hides (all three right, but 4 of 10 sure).
+- Same run: hide hints on the player's screen only, every frame (the game sets them back), wait until everything has loaded, and keep the test tool's own cursor out of the pictures.
+- Same run: read the error log of the run too. A live fault was found there, not by the agents.
 - 27 Dec, rounds of ten (GYM ARC, icon and thumbnail, 4 rounds each, 3 judges): action (something flies, breaks, smashes) beats a big calm face, and one joke beats two. From 12th to about 3rd of 13, from 9th to 2nd of 10. Compute every place from the judges' lists by program; I counted wrong by eye.
 - 27 Dec, a winner can tell the wrong story: a flying fist led narrowly, but a judge read it as a fighting game. Ask what the game is; in a close vote take the picture of something really in the game.
 - 27 Dec, many look-alikes of ours on one judge sheet blur together and lose places. Last vote: three of ours at most.

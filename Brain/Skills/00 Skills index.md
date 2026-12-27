@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 27 Dec 2026: reach-the-reference: first run of the test without a tutorial (Creature TD): answers first, ask for the next goal, ask how sure, read the error log
 - 27 Dec 2026: roblox-vfx-reveal: swapping an effect: search every way in, test with a really owned item and real reps
 - 27 Dec 2026: roblox-vfx-reveal: compare old and new only with the same extras in the picture (white player outline)
 - 27 Dec 2026: roblox-vfx-reveal: calm auras (lock the light to the body, walking picture, calm is not enough)
