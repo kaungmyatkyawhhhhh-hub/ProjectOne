@@ -52,6 +52,7 @@ local R34Mfd = require(script.Parent:WaitForChild("R34Mfd"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local RoadFx = require(script.Parent:WaitForChild("RoadFx"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
+local GlassFilm = require(script.Parent:WaitForChild("GlassFilm"))
 local CameraLook = require(script.Parent:WaitForChild("CameraLook"))
 local DriverBody = require(script.Parent:WaitForChild("DriverBody"))
 local lookRay = RaycastParams.new() -- (the outside camera swung round must not go through a wall)
@@ -280,6 +281,7 @@ type State = {
 	gear: string,
 	rpm: number,
 	cabinLight: PointLight?,
+	film: SurfaceGui?,
 	engine: Audio.Engine,
 	throttle: number,
 	slip: number,
@@ -1288,6 +1290,10 @@ function Driving.park()
 	if s.cabinLight then
 		s.cabinLight.Enabled = false
 	end
+	if s.film then
+		s.film.Enabled = false
+	end
+	player:SetAttribute("DriverView", nil)
 	Driving.detach()
 end
 
@@ -1334,7 +1340,15 @@ applyCamera = function()
 		end
 		if s.cabinLight then
 			s.cabinLight.Enabled = interior
+			s.cabinLight.Brightness = 0.3 * CarLamps.night() -- (27 Dec) by day it lit the whole cabin evenly, like no real one
 		end
+		if interior and not s.film then
+			s.film = GlassFilm.new(s.model) -- (the windscreen seen from inside: reflection, dust, wiper arcs)
+		end
+		if s.film then
+			s.film.Enabled = interior
+		end
+		player:SetAttribute("DriverView", interior or nil) -- (DayCycle opens the camera up inside)
 	end
 end
 
@@ -1697,7 +1711,7 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 	local dark = 0.12 + 0.88 * CarLamps.night()
 	for _, g in rearGlow do
 		g.Enabled = lightsOn or braking
-		g.Brightness = (if braking then 2.2 else 0.6) * dark
+		g.Brightness = (if braking then 2.2 else 0.35) * dark -- (27 Dec: 0.6 drew a red disc on the road)
 	end
 end
 local function setTails(s: State)

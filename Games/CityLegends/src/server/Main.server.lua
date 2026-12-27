@@ -429,8 +429,16 @@ local ctx = {
 -- reported and the rest still start, so the remotes and handlers made after it (SpawnCar,
 -- ClaimStarter, FastTravel, MenuFocus) always exist and no client waits on them forever
 local guardTimes: { string } = {} -- (21 Nov) each system's start time, printed once the server is up
+local breath = os.clock() -- (27 Dec) the whole start is one long run: on a slow machine Roblox stopped it half way ("Script timeout") and
+-- no save ever loaded. A start that takes long pauses for one frame now and then; a quick one never does.
 local function guard(name: string, fn: () -> ())
 	local t0 = os.clock()
+	if t0 - breath > 2.5 then
+		warn(string.format("[CityLegends] slow server start: %.1f s before %s", t0 - breath, name))
+		task.wait()
+		breath = os.clock()
+		t0 = breath
+	end
 	local ok, err = pcall(fn)
 	if not ok then
 		warn(string.format("[CityLegends] server start: %s failed: %s", name, tostring(err)))

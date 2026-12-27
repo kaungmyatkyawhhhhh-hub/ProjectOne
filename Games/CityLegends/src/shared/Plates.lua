@@ -271,37 +271,63 @@ end
 
 ---------------------------------------------------------------------
 -- The real plate (27 Dec 2026, owner: "it look like its just a flat paper with license plate numbers instead of a license
--- plate"): pressed metal with a raised rim, bolts, seals, a tray and a bracket behind it, and a raised piece for every letter.
--- The pieces lie in ReplicatedStorage.PlateKit (tools/plates/kit); attribute At = the piece's middle on the plate in studs
--- (x right as you read, y up, z towards you), Turn = how it is turned. Middles below: read off the real photos.
+-- plate", then "the license plate looks abit fake"): pressed metal, two screws in slots, seals, a holder behind it, and a raised
+-- piece for every letter. The pieces lie in ReplicatedStorage.PlateKit (tools/plates/kit); attribute At = the piece's middle on
+-- the plate in studs (x right as you read, y up, z towards you), Turn = how it is turned. Middles below: measured on eight real
+-- plates (vault "2026-12-27 Number plate - real one against ours.md"), the same numbers as in tools/plates/kit/layout.py.
+-- A piece with a SurfaceAppearance: its picture is see-through where the sheet's paint shows, so its Color makes it black or red.
 ---------------------------------------------------------------------
 Plates.SIZE = Vector2.new(1.074, 0.486) -- 358 x 162 mm at 3 studs a metre
-Plates.DEEP = 0.039 -- from the sheet to the back of its tray: this much in front of the bodywork
-local BIG_X, BIG_Y = { -0.381, -0.24, -0.033, 0.0975, 0.228, 0.3585 }, -0.0165 -- (tools/plates/kit/build.py, x 0.003)
-local SMALL_X, SMALL_Y = { 0.099, 0.1755 }, 0.153
+Plates.DEEP = 0.039 -- from the sheet to the back of its holder: this much in front of the bodywork
+local MM = 0.003
+local BIG_X, BIG_Y = { -133.5 * MM, -86 * MM, -11 * MM, 35.5 * MM, 82 * MM, 129.5 * MM }, -4.5 * MM
+local SMALL_X, SMALL_Y = { 36 * MM, 65 * MM }, 54.5 * MM
+local PAINT = { private = Color3.fromRGB(24, 25, 28), taxi = Color3.fromRGB(184, 18, 28) }
 
--- the car's name at the bottom and RTA under the dash, drawn on the pressed plate (20 letters more in metal would be 20 more parts)
+-- the third line's letters in one picture (tools/plates/kit/paint.py, plate_names.png 1024 x 512, 12 in a row): pressed letters
+-- with their light and shade. "" = not uploaded yet, then the words are drawn with a font
+Plates.NAME_ART = "rbxassetid://127580516217174"
+local CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.&()/"
+local CELL = Vector2.new(84, 128) -- pixels for 17.06 x 26 mm
+local NAME_Y, NAME_STEP, NAME_MAX = -58, 12.8, 318 -- mm: middle of the line, from letter to letter, the longest line
+
+-- the car's name at the bottom, drawn on the pressed plate (20 letters more in metal would be 20 more parts)
 local function words(body: BasePart, k: Vector3, car: string, fg: Color3)
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Front
 	sg.CanvasSize = Vector2.new(436, 200)
 	sg.LightInfluence = 1
 	sg.MaxDistance = 45
-	local w, h = body.Size.X / k.X / 0.003, body.Size.Y / k.Y / 0.003 -- mm
-	local function word(t: string, x: number, y: number, wide: number, caps: number)
+	local w, h = body.Size.X / k.X / MM, body.Size.Y / k.Y / MM -- mm
+	car = car:gsub("\195[\136\137\168\169]", "E"):gsub("[\128-\255]", "") -- (a plate has no accents)
+	if Plates.NAME_ART ~= "" then
+		local step = math.min(NAME_STEP, NAME_MAX / #car)
+		for i = 1, #car do
+			local at = string.find(CHARS, car:sub(i, i), 1, true)
+			if at then
+				local l = Instance.new("ImageLabel")
+				l.BackgroundTransparency = 1
+				l.AnchorPoint = Vector2.new(0.5, 0.5)
+				l.Position = UDim2.fromScale(0.5 + (i - (#car + 1) / 2) * step / w, 0.5 - NAME_Y / h)
+				l.Size = UDim2.fromScale(CELL.X / CELL.Y * 26 * step / NAME_STEP / w, 26 / h)
+				l.Image = Plates.NAME_ART
+				l.ImageRectSize = CELL
+				l.ImageRectOffset = Vector2.new((at - 1) % 12 * CELL.X, (at - 1) // 12 * CELL.Y)
+				l.Parent = sg
+			end
+		end
+	else
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
 		l.AnchorPoint = Vector2.new(0.5, 0.5)
-		l.Position = UDim2.fromScale(0.5 + x / w, 0.5 - y / h)
-		l.Size = UDim2.fromScale(wide / w, caps / 0.78 / h)
+		l.Position = UDim2.fromScale(0.5, 0.5 - NAME_Y / h)
+		l.Size = UDim2.fromScale(300 / w, 20 / 0.78 / h)
 		l.FontFace = FONT
 		l.TextScaled = true
 		l.TextColor3 = fg
-		l.Text = t
+		l.Text = car
 		l.Parent = sg
 	end
-	word("RTA", -46, -24, 26, 7)
-	word(car, 0, -58, 300, 19)
 	sg.Name = "Words"
 	sg.Parent = body
 end
@@ -335,6 +361,9 @@ function Plates.mount(o: Where): BasePart?
 		p:SetAttribute("At", nil)
 		p:SetAttribute("Turn", nil)
 		p.Size = piece.Size * k * Vector3.new(narrow, 1, 1)
+		if p:FindFirstChildOfClass("SurfaceAppearance") then
+			p.Color = PAINT[if o.kind == "taxi" then "taxi" else "private"]
+		end
 		p.CFrame = o.cf * CFrame.new(-at.X * k.X, at.Y * k.Y, -at.Z * k.Z) * piece:GetAttribute("Turn")
 		p.Parent = into
 		local w = Instance.new("WeldConstraint")
@@ -343,8 +372,11 @@ function Plates.mount(o: Where): BasePart?
 		w.Parent = p
 		return p
 	end
-	local blank = o.drawn or not real
-	local body = put((if blank then "Plain" else "Body") .. (if o.kind == "taxi" then "Taxi" else ""), 0, 0, 1, o.parent)
+	-- Body = today's three lines; Blank = no words (an event's plate); Plain = the cheap one that street cars' numbers are drawn on
+	local tail = if o.kind == "taxi" then "Taxi" else ""
+	local body = if o.drawn or (not real and not kit:FindFirstChild("Blank")) then put("Plain" .. tail, 0, 0, 1, o.parent)
+		elseif real then put("Body" .. tail, 0, 0, 1, o.parent)
+		else put("Blank", 0, 0, 1, o.parent)
 	if not body then
 		return nil
 	end
@@ -359,7 +391,10 @@ function Plates.mount(o: Where): BasePart?
 		sg.MaxDistance = 70
 		sg.Parent = body
 		Plates.draw(sg, o.text, o.kind, true, o.car)
-	elseif real then
+		return body
+	end
+	put("Bolts" .. (if Plates.township(o.text) % 2 == 0 then 1 else 2), 0, 0, 1, body) -- (screws differ from car to car)
+	if real then
 		for i = 1, 6 do -- (two before the dash, four after it)
 			put("Big_" .. o.text:sub(if i > 2 then i + 1 else i, if i > 2 then i + 1 else i), BIG_X[i], BIG_Y, 1, body)
 		end
@@ -371,9 +406,9 @@ function Plates.mount(o: Where): BasePart?
 			words(body, k, o.car, COLORS[if o.kind == "taxi" then "taxi" else "private"].fg)
 		end
 	else -- an event's plate or "LAUNCH 37": one line, as narrow as it must be
-		local step = math.min(0.1305, 0.954 / #o.text)
+		local step = math.min(0.141, 0.97 / #o.text)
 		for i = 1, #o.text do
-			put("Big_" .. o.text:sub(i, i), (i - (#o.text + 1) / 2) * step, -0.012, step / 0.1305, body)
+			put("Big_" .. o.text:sub(i, i), (i - (#o.text + 1) / 2) * step, BIG_Y, step / 0.141, body)
 		end
 	end
 	return body

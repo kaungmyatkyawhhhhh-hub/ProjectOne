@@ -56,6 +56,9 @@ local OVERLAP = 1.35 -- pool length / distance to the next lamp (lamp_pool.py: t
 local LEN_MIN, LEN_MAX, LEN_DEFAULT = 110, 305, 142 -- (26 Dec: MAX was 215)
 local ROW = 235 -- the next lamp of the row is looked for this far (26 Dec: was 200; the gap by the start is 226: a black bar)
 local LIFT = 0.16 -- over the road (its paint is at 0.08)
+-- a camera near the ground saw the light film in front of the tyres' feet: there it is pushed back; from above it would
+-- sink into the road, so the push is gone at PUSH_NONE (degrees between the level and the lower edge of the picture)
+local PUSH, PUSH_ALL, PUSH_NONE = 0.75, 20, 35
 local PLANNED_FROM, PLANNED_FROM_LOW = 250, 150 -- a lamp that is only planned shows from this far (low-end builds them later)
 local KEEP_SHAPE = 300 -- a pool nearer than this keeps its shape (a change would be seen)
 local CELL = 256
@@ -427,6 +430,17 @@ local function show(slot: Slot, strength: number, shares: { number }?)
 end
 -- what is left of a pool at each of its PARTS places: less near the camera, less where the lamp's real light is on
 local shares = table.create(PARTS, 1)
+local pushed = 0
+local function push(slots: { Slot }, cam: Camera)
+	local down = math.deg(math.asin(math.clamp(-cam.CFrame.LookVector.Y, -1, 1))) + cam.FieldOfView / 2
+	local z = -PUSH * math.clamp((PUSH_NONE - down) / (PUSH_NONE - PUSH_ALL), 0, 1)
+	if math.abs(z - pushed) > 0.02 or (z == 0 and pushed ~= 0) then
+		pushed = z
+		for _, s in slots do
+			s.beam.ZOffset = z
+		end
+	end
+end
 local function sharesOf(slot: Slot, lamp: Lamp, at: Vector3): { number }
 	local p0, p1 = slot.a0.WorldPosition, slot.a1.WorldPosition
 	local near = if lamp.side then NEAR_SIDE else NEAR
@@ -752,6 +766,7 @@ function LampPools.start()
 
 			-- strengths: towards what each should be, never a jump
 			local step = MAIN / FADE_TIME * dt
+			push(slots, cam)
 			for _, s in slots do
 				local lamp = s.lamp
 				if lamp then

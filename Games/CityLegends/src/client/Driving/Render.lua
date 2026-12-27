@@ -239,7 +239,8 @@ return function(E: any)
 			s.gaugeBar.Size = UDim2.fromScale(s.rpm, 1)
 		end
 		if s.dashUpdate then
-			pcall(s.dashUpdate, mph, s.gear, s.rpm)
+			-- (the clusters read 0..1 as idle to the limiter; the engine idles at 0.12: they all stood at twice the real idle)
+			pcall(s.dashUpdate, mph, s.gear, math.clamp((s.rpm - 0.12) / 0.88, 0, 1))
 		end
 		if s.mfdUpdate then
 			pcall(s.mfdUpdate, dt, mph, s.rpm, s.throttle, s.engineOn == true)
@@ -626,7 +627,7 @@ return function(E: any)
 				mouseLook = -((mp.X / vp.X) - 0.5) * math.rad(160)
 			end
 			local lookInto = -s.steer * math.rad(H.LookInto) * hk
-			local eyeCF = rootCF * CFrame.new(s.eye) * CFrame.Angles(0, lookInto + mouseLook, 0) * CFrame.Angles(math.rad(-4), 0, 0)
+			local eyeCF = rootCF * CFrame.new(s.eye) * CFrame.Angles(0, lookInto + mouseLook, 0) * CFrame.Angles(-math.rad(C.InteriorDown), 0, 0)
 			-- the driver's head on a spring, from the real g: slides to the outside of a turn and tilts
 			-- the horizon, dips forward and down braking, is pushed back pulling away; a crash jolts it
 			local brakeK = math.clamp(-lonG / 0.8, 0, 1)

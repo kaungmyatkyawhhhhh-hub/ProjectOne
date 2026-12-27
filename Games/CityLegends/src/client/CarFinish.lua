@@ -130,6 +130,13 @@ local function cabinLight(skin: Instance)
 	light.Range = 3.2 -- (2026-11-06: 7 reached the road under the car and lit a patch there)
 	light.Shadows = false
 	light.Parent = at
+	task.spawn(function() -- (27 Dec) at night only: by day it lit the cabin evenly, where a real one is dark with hard sun shapes
+		while at.Parent do
+			local h = Lighting.ClockTime
+			light.Brightness = 0.55 * math.clamp(math.max(h - 17.2, 6.8 - h), 0, 1)
+			task.wait(3)
+		end
+	end)
 end
 
 -- (26 Dec 2026) paint can only mirror the sky and real lamps, and the night sky gives it nothing: a dark car was a black
@@ -161,43 +168,60 @@ local function nightShine(skin: Instance)
 			local h = Lighting.ClockTime
 			for _, l in lamps do
 				l.Enabled = h > 18.4 or h < 5.8
+				l.Brightness = if Players.LocalPlayer:GetAttribute("PhotoOpen") then 0.35 else 1.1 -- (a photo: the street's lamps light it)
 			end
 			task.wait(3)
 		end
 	end)
 end
 
--- a soft dark shadow right under the car, on top of the real one, so it never looks like it floats
+-- a soft dark shadow right under the car, on top of the real one, so it never looks like it floats: a wide soft patch and a
+-- tight dark one. (27 Dec: "it must look identical ... they think its real life") it was a lit picture on a part: it mirrored
+-- the sky, so it was grey instead of black and drew a grey film over the tyres' feet. A flat Beam takes no light at all.
+-- at = the car's bottom centre as the root sees it, size = the car's width, height and length.
+function CarFinish.footShadow(root: BasePart, at: Vector3, size: Vector3)
+	if root:FindFirstChild("FootShadow") then
+		return
+	end
+	for _, row in { { 1.16, 1.1, 0.06, 0.55 }, { 1.04, 1.02, 0.09, 0.12 } } do
+		local long = size.Z * row[2]
+		local ends = {}
+		for i, s in { -1, 1 } do
+			local a = Instance.new("Attachment")
+			a.Name = "FootShadow"
+			a.CFrame = CFrame.fromMatrix(at + Vector3.new(0, row[3], s * long / 2), Vector3.zAxis, Vector3.xAxis)
+			a.Parent = root
+			ends[i] = a
+		end
+		local b = Instance.new("Beam")
+		b.Name = "FootShadow"
+		b.Attachment0 = ends[1]
+		b.Attachment1 = ends[2]
+		b.Width0 = size.X * row[1]
+		b.Width1 = b.Width0
+		b.Texture = Config.Look.ShadowImage
+		b.TextureMode = Enum.TextureMode.Stretch
+		b.TextureLength = 1
+		b.TextureSpeed = 0
+		b.FaceCamera = false
+		b.Segments = 1
+		b.Color = ColorSequence.new(Color3.new(0, 0, 0))
+		b.Transparency = NumberSequence.new(row[4])
+		b.LightEmission = 0
+		b.LightInfluence = 0
+		b.Parent = root
+	end
+end
+
 local function contactShadow(skin: Instance)
 	local model = skin.Parent
 	local root = if model and model:IsA("Model") then model.PrimaryPart else nil
-	if not (model and root) or model:FindFirstChild("ContactShadow") then
+	if not (model and root) then
 		return
 	end
 	local box, size = (model :: Model):GetBoundingBox()
-	local bottom = root.CFrame:ToObjectSpace(box).Position.Y - size.Y / 2 + 0.12
-	local p = Instance.new("Part")
-	p.Name = "ContactShadow"
-	p.Size = Vector3.new(size.X * 1.3, 0.05, size.Z * 1.2)
-	p.CFrame = root.CFrame * CFrame.new(0, bottom, 0)
-	p.Transparency = 1
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Massless = true
-	p.Anchored = root.Anchored
-	local d = Instance.new("Decal")
-	d.Face = Enum.NormalId.Top
-	d.Texture = Config.Look.ShadowImage
-	d.Parent = p
-	if not root.Anchored then
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = root
-		w.Part1 = p
-		w.Parent = p
-	end
-	p.Parent = model
+	local mid = root.CFrame:ToObjectSpace(box).Position
+	CarFinish.footShadow(root, mid - Vector3.new(0, size.Y / 2, 0), size)
 end
 
 -- (27 Dec, owner: "in our game, our lamborghini doesnt have those so it looks fake") read off photos of the real car from the
@@ -268,6 +292,11 @@ function CarFinish.apply(id: string, skin: Instance)
 				d.Transparency = lens.transparency
 				d.Reflectance = 0
 				d.CastShadow = false
+				if d:GetAttribute("OwnLens") then -- (27 Dec) with the lamps off Driving puts these back: this look, not the raw grey part
+					d:SetAttribute("OwnLens", lens.transparency)
+					d:SetAttribute("LensColour", lens.color)
+					d:SetAttribute("LensMaterial", "SmoothPlastic")
+				end
 			end
 		elseif src:sub(1, 17) == "SeeThrough_Window" then
 			d.MaterialVariant = GLASS

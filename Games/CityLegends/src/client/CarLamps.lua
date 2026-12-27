@@ -330,6 +330,11 @@ local function makeHalos(c: Car)
 			i.Image = L.HaloImage
 			i.ImageTransparency = 1
 			i.Parent = g
+			-- (27 Dec, three judges: "a white glow laid over the picture, no burnt-out core") the lamp's own hot spot
+			local core = i:Clone()
+			core.Name = "Core"
+			core.AnchorPoint, core.Position, core.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.34, 0.34)
+			core.Parent = i
 			g.Parent = ref
 			table.insert(halos, i)
 		end
@@ -405,7 +410,8 @@ local function haloFacing(c: Car, cam: Vector3)
 	local facing = if to.Magnitude > 1 then c.root.CFrame.LookVector:Dot(to.Unit) else 0
 	local strength = math.clamp((facing - 0.05) / 0.6, 0, 1) * (1 - (if c.beam == "high" then L.HaloHigh else L.HaloLow))
 	for _, i in c.halos or {} do
-		i.ImageTransparency = 1 - strength
+		i.ImageTransparency = 1 - strength * 0.6
+		;(i :: any).Core.ImageTransparency = 1 - math.min(1, strength * 1.5)
 	end
 end
 

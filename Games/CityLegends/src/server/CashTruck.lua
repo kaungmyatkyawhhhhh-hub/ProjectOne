@@ -147,7 +147,7 @@ end
 
 function CashTruck.init(_ctx: any, police: any)
 	Police = police
-	if not Rob.on("Truck") or not Guns.on() or Config.activeMap() ~= "Yangon" or not TruckPath.way(1) then
+	if not Rob.on("Truck") or not Guns.on() or Config.activeMap() ~= "Yangon" then
 		return
 	end
 	push = _ctx.remote("RemoteEvent", "TruckPush")
@@ -174,6 +174,12 @@ function CashTruck.init(_ctx: any, police: any)
 	local nextAt = now() + T.First
 	workspace:SetAttribute("TruckNext", nextAt)
 	task.spawn(function()
+		-- (27 Dec: its road comes out of the whole city's lanes, 5 s of work on a busy machine: not inside the server's start)
+		task.wait(3)
+		if not TruckPath.way(1) then
+			workspace:SetAttribute("TruckNext", nil)
+			return
+		end
 		while true do
 			task.wait(0.15)
 			local t = now()

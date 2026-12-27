@@ -15,7 +15,12 @@ return function(Config)
 		ChaseFov = 70, -- the far chase camera (the Settings FOV slider sets this and Immersive.Fov)
 		FovMin = 60, -- the Settings slider's range (outside cameras only)
 		FovMax = 90,
-		InteriorFov = 64, -- from the driver's seat: 74 + the speed boost made the cabin look stretched (fish-eye)
+		-- (27 Dec, owner: "interior must be identical too from a human eye's view") matched to four frames of real head-camera
+		-- drives (City Legends/2026-12-27 Real SV inside against ours - study.md): was 64 degrees and 4 down, and the roof filled 40%
+		InteriorFov = 60, -- from the driver's seat: 74 + the speed boost made the cabin look stretched (fish-eye)
+		InteriorDown = 12, -- degrees the driver looks down
+		EyeReach = 1.52, -- studs from the wheel to the eyes (51 cm); at 1.4 the rim hid the dial
+		InteriorLight = 0.8, -- by day a camera in a dark cabin opens up: the street gets bright, the roof stays black
 		InteriorFovBoost = 0, -- owner: the same view in every car at every speed
 		MaxFovBoost = 12, -- the far chase camera at top speed (was 32: too fish-eyed)
 		ChaseDistance = 17,

@@ -1,0 +1,52 @@
+"""bentlee_contgt (the 2010 Supersports body): the black 20 inch wheel. Ten straight spokes in five pairs; every pair is a
+frame round a window, with a lower step along its inside; between the pairs the opening runs to the rim's edge.
+Photo: https://cdn.dealeraccelerate.com/gaa/49/28812/310117/1920x1440/2010-bentley-continental-supersports"""
+
+import math
+
+from wheelkit import disc, lift, ring, sink, smooth_line
+
+INFO = dict(
+    name="Bentlee10",
+    cars=["bentlee_contgt"],
+    repeats=5,
+    spokes=10,
+    bolts=5,
+    machined=False,
+    lip="none",
+    turn=103.5,
+    tyre_front=(0.275, 0.701, 0.79),
+    tyre_rear=(0.275, 0.701, 0.79),
+    deep=0.0,
+    paint=((27, 27, 29), 0.35, 0.22),
+    cap_rgb=(18, 18, 20),
+    bolt_rgb=(40, 40, 43),
+    barrel_rgb=(24, 24, 26),
+    caliper_rgb=(22, 22, 24),
+    photo="Bentlee10",
+)
+
+
+def both(half):
+    """a closed outline from its upper half (from the middle line out and back to it)"""
+    return half + [(u, -s) for u, s in reversed(half) if s > 0]
+
+
+def arc(r, a0, a1, k=5):
+    return [(r * math.cos(math.radians(a0 + (a1 - a0) * i / k)), r * math.sin(math.radians(a0 + (a1 - a0) * i / k))) for i in range(k + 1)]
+
+
+def build(w):
+    w.bowl([(0.12, 0.181), (0.35, 0.134), (0.6, 0.082), (0.8, 0.041), (1.0, 0.0)])
+    # the opening between two pairs, a sharp-cornered fan up to the rim's edge
+    fan = w.area(both([(0.235, 0.012), (0.30, 0.036), (0.40, 0.066), (0.50, 0.107), (0.70, 0.193), *arc(0.963, 17.6, 0)]), round=0.012, turn=w.turn + 36)
+    # the window inside a pair, soft corners
+    side = [tuple(q) for q in smooth_line([(0.330, 0.054), (0.42, 0.088), (0.55, 0.115), (0.80, 0.149)], 3)]
+    win = w.area(both([(0.312, 0.030), *side, (0.832, 0.147), (0.856, 0.120), *arc(0.866, 5, 0, 2)]), round=0.02)
+    face = disc(1.0).cut(fan, 0.006).cut(win, 0.004)
+    # the step: the ground inside a pair lies lower than the frame's front
+    step = w.area(both([(0.11, 0.050), (0.25, 0.092), (0.50, 0.153), (0.70, 0.206), (0.86, 0.244), (0.895, 0.243), (0.915, 0.215), *arc(0.95, 11, 0, 3)]), round=0.02).join(ring(0.08, 0.196), 0.02)
+    well = w.hole(0.207, 0, 0.062)
+    w.layer(face, edge=0.011, wall=lambda r: 0.24 - 0.12 * r, draft=0.16, relief=[sink(step, 0.03, 0.022), lift(disc(0.155), 0.012, 0.02), sink(well, 0.07, 0.012)])
+    w.bolts(r=0.207, n=5, turn=w.turn, level=0.092, size=0.042)
+    w.cap(r=0.125, height=0.014, dome=0.010)

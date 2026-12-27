@@ -28,13 +28,16 @@ end
 local dof: DepthOfFieldEffect? = nil
 
 -- the lighting properties a setting changes at once (the rest are read by DayCycle and Weather)
+-- (27 Dec) photo mode shows the best picture on every phone while it is open (one still scene, not a drive)
+LookFx.photo = false
 function LookFx.apply()
 	local s = LookFx.state
-	Lighting.GlobalShadows = s.Shadows
-	Lighting.EnvironmentDiffuseScale = if s.Ambient == "High" then 1 else L.AmbientLow
+	local best = LookFx.photo
+	Lighting.GlobalShadows = s.Shadows or best
+	Lighting.EnvironmentDiffuseScale = if s.Ambient == "High" or best then 1 else L.AmbientLow
 	for _, e in Lighting:GetChildren() do
 		if e:IsA("BloomEffect") then
-			e.Enabled = s.Glow
+			e.Enabled = s.Glow or best
 		elseif e:IsA("SunRaysEffect") then
 			e.Enabled = s.Rays
 		end
@@ -117,7 +120,7 @@ function LookFx.set(key: string, value: any)
 end
 
 function LookFx.specular(): number
-	return if LookFx.state.Reflections == "High" then 1 else L.ReflectionsLow
+	return if LookFx.state.Reflections == "High" or LookFx.photo then 1 else L.ReflectionsLow
 end
 
 ---------------------------------------------------------------------

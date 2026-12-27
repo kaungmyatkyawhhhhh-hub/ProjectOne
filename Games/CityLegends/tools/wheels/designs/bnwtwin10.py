@@ -1,0 +1,58 @@
+"""BMW M4 (F82): 19 inch style 437M. Five pairs of straight arms with a long slot in every pair. The arms' outer half and the
+rim's edge are cut bright; at half the radius the bright face stops with a slanted step and gloss black goes on to the hub.
+Bolts between the pairs. Photo (a rear wheel, nearly straight on):
+https://commons.wikimedia.org/wiki/File:The_rear_tire_wheel_of_BMW_M4_Coup%C3%A9_(F82).JPG"""
+
+from wheelkit import disc, ring, sink
+
+INFO = dict(
+    name="BnwTwin10",
+    cars=["bnw_m4_f82"],
+    repeats=5,
+    spokes=10,
+    bolts=5,
+    machined=True,
+    lip="none",
+    turn=100.3,
+    tyre_front=(0.255, 0.661, 0.78),
+    tyre_rear=(0.275, 0.675, 0.77),
+    deep=0.0,  # front 9J ET29 and rear 10J ET40 lie equally deep
+    paint=((13, 13, 15), 0.35, 0.13),
+    bright=((158, 159, 163), 0.85, 0.3),
+    cap_rgb=(20, 20, 22),
+    bolt_rgb=(110, 111, 115),
+    barrel_rgb=(26, 26, 28),
+    caliper_rgb=(26, 46, 130),
+    valve=139,
+    photo="BnwTwin10",
+)
+
+
+def both(pts):
+    """a half outline from the inner to the outer end -> the whole one, without a corner on the middle line"""
+    return pts + [(u, -s) for u, s in reversed(pts) if s > 0]
+
+
+def build(w):
+    w.bowl([(0.12, 0.262), (0.35, 0.180), (0.6, 0.066), (0.8, 0.010), (1.0, 0.0)])
+    # the bright half of one arm: its slanted inner end, the outer edge, the slot's edge
+    face = w.area(
+        [(0.462, 0.127), (0.55, 0.139), (0.70, 0.150), (0.99, 0.160), (0.99, 0.050), (0.93, 0.059), (0.80, 0.076), (0.65, 0.085), (0.503, 0.086)],
+        round=0.006, mirror=True,
+    )
+    front = (face & disc(0.975)).join(ring(0.957, 1.0), 0.016)
+    # gloss black: the whole pair from the hub to the rim, with the opening in the slot
+    # (beside the bright faces it stays well inside their edge: two outlines on top of each other cost thousands of triangles)
+    pair = w.area(both([(0.10, 0.10), (0.255, 0.225), (0.30, 0.213), (0.35, 0.168), (0.41, 0.137), (0.465, 0.126), (0.51, 0.118), (0.70, 0.128), (0.98, 0.138)]), round=0.02)
+    body = disc(0.27).join(pair, 0.03) & disc(0.975)
+    opening = w.area(both([(0.33, 0.026), (0.50, 0.034), (0.932, 0.040)]), round=0.02)
+    pocket = w.area(both([(0.255, 0.030), (0.495, 0.083), (0.53, 0.105), (0.97, 0.105)]), round=0.02)
+    t2 = w.turn + 36
+    seats = w.hole(0.212, 0, 0.060, turn=t2)
+    small = w.hole(0.222, 0, 0.015)
+    w.layer(front, edge=0.005, wall=lambda r: 0.18 - 0.08 * r, draft=0.12)
+    w.layer(body.cut(opening, 0), level=0.020, top=disc(2.0) - pocket, flank=0.075, edge=0.008,
+            wall=lambda r: 0.17 - 0.08 * r, draft=0.15, relief=[sink(seats, 0.05, 0.010), sink(small, 0.04, 0.005)])
+    w.machined(front.grow(-0.003) & disc(0.994))
+    w.bolts(r=0.212, n=5, turn=t2, level=0.055, size=0.043)
+    w.cap(r=0.128, height=0.02, dome=0.012)

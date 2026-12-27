@@ -394,6 +394,7 @@ local function applyMood(w: number)
 	local clouds = b.clouds
 	if clouds and clouds.Parent then
 		clouds.Cover = lerp(b.cover, math.max(b.cover, 0.85), w)
+		clouds.Enabled = clouds.Cover > 0.02 -- (none drawn under the painted day sky: DayCycle)
 		clouds.Density = lerp(b.cloudDensity, math.max(b.cloudDensity, 0.7), w)
 		clouds.Color = b.cloudColor:Lerp(RAIN_CLOUD_COLOR, 0.5 * w)
 	end

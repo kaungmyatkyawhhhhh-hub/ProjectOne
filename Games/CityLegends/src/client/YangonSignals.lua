@@ -156,7 +156,7 @@ local function build(a, folder: Instance): Model
 	local pw = lanes * 2.3
 	if reach >= 14 and reach * 0.5 + pw / 2 < reach - 1 then
 		local pc = armStart - a.right * (reach * 0.5) - Vector3.new(0, 0.31 + 1.3, 0)
-		local panel = part(m, Vector3.new(pw, 2.6, 0.15), CFrame.lookAt(pc, pc - a.dir), Color3.fromRGB(16, 84, 168), Enum.Material.SmoothPlastic)
+		local panel = part(m, Vector3.new(pw, 2.6, 0.15), CFrame.lookAt(pc, pc - a.dir), Color3.fromRGB(150, 153, 156), Enum.Material.Metal) -- (bare metal: from behind every sign was a blank blue box, 27 Dec)
 		panel.Name = "LaneArrows"
 		local sg = Instance.new("SurfaceGui")
 		sg.Face = Enum.NormalId.Front
@@ -170,7 +170,8 @@ local function build(a, folder: Instance): Model
 		list.Parent = sg
 		for k = 1, lanes do
 			local t = Instance.new("TextLabel")
-			t.BackgroundTransparency = 1
+			t.BackgroundColor3 = Color3.fromRGB(16, 84, 168)
+			t.BorderSizePixel = 0
 			t.Size = UDim2.new(1 / lanes, 0, 1, 0)
 			t.Font = Enum.Font.SourceSansBold
 			t.TextScaled = true

@@ -18,6 +18,7 @@ local TrafficMix = require(Shared:WaitForChild("TrafficMix"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local PlateSpots = require(Shared:WaitForChild("PlateSpots"))
 local Cars = require(Shared:WaitForChild("Cars"))
+local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 -- the number plate's third line for the street cars nobody can buy
 local PLATE_NAMES = { probox = "Apex Proline", hiace = "Apex Longvan", carry = "Sompact Carrier", ybs = "Kingline City Bus" }
 
@@ -246,22 +247,7 @@ local function prepare(template: Model): Model
 		end
 	end
 	-- (26 Dec) the soft dark patch under the car, the same as under your own: phones draw no real shadows
-	local patch = Instance.new("Part")
-	patch.Name = "ContactShadow"
-	patch.Size = Vector3.new(box.X * 1.3, 0.05, box.Z * 1.16)
-	patch.CFrame = cf * CFrame.new(0, 0.12 - box.Y / 2, 0)
-	patch.Transparency = 1
-	patch.CanCollide = false
-	patch.CanQuery = false
-	patch.CanTouch = false
-	patch.CastShadow = false
-	patch.Massless = true
-	patch.Parent = m
-	local soft = Instance.new("Decal")
-	soft.Face = Enum.NormalId.Top
-	soft.Texture = Config.Look.ShadowImage
-	soft.Parent = patch
-	weld(root, patch)
+	CarFinish.footShadow(root, root.CFrame:PointToObjectSpace((cf * CFrame.new(0, -box.Y / 2, 0)).Position), box)
 	-- (26 Dec) every Probox is a Yangon taxi: yellow band and black door plate (tools/taxi_band.py). One see-through
 	-- piece as wide as the car, a picture on each side
 	if entry and entry.id == "probox" then

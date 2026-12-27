@@ -1725,9 +1725,9 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 	if out.steer and out.eye then
 		local wz = out.steer.mount.Position.Z
 		local eye = out.eye :: Vector3
-		if eye.Z - wz < 1.4 then
-			out.eye = Vector3.new(eye.X, eye.Y, math.min(wz + 1.4, eye.Z + 0.3))
-		end
+		-- (27 Dec) and not further back either: some seats put it 12 cm too far, so the roof filled the picture
+		local reach = Config.Camera.EyeReach
+		out.eye = Vector3.new(eye.X, eye.Y, math.clamp(wz + reach, eye.Z - 0.6, eye.Z + 0.3))
 	end
 	-- every car the same view (owner, 2026-10-23): the eye sits where a driver's eyes are in a real
 	-- car, under the roof line above the seat by a sixth of the roof's height (~16 cm in a
@@ -2797,7 +2797,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local r = steer.radius
 				model:SetAttribute("SteerRadius", r)
 				-- (owner's rule: hands at 9 and 3, never over the cluster: these cars' arms sit lower)
-				local low = CarSkin.LOW_ARMS[id] == true
+				local low = true -- (27 Dec: every car; it was only for CarSkin.LOW_ARMS)
 				for side, ang in { L = math.rad(if low then 186 else 160), R = math.rad(if low then -6 else 20) } do
 					local sx = if side == "L" then -1 else 1
 					model:SetAttribute("Grip" .. side, Vector3.new(r * 0.9 * math.cos(ang), r * 0.9 * math.sin(ang), 0.24))

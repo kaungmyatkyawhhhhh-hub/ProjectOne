@@ -18,6 +18,7 @@ local Weather = require(script.Parent:WaitForChild("Weather"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local BuildingSkin = require(script.Parent:WaitForChild("BuildingSkin"))
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
+local GlassFilm = require(script.Parent:WaitForChild("GlassFilm"))
 
 local DayCycle = {}
 
@@ -96,32 +97,36 @@ local RIVIERA_KEYS: { Key } = {
 	{ hour = 6, brightness = 2.2, ambient = rgb(122, 120, 132), outdoor = rgb(158, 154, 166), shiftTop = rgb(255, 214, 190), exposure = 0.3, density = 0.3, haze = 1.8, glare = 0.3, atmo = rgb(226, 214, 216), decay = rgb(170, 160, 176), bloom = 0.3, rays = 0.04, tint = rgb(252, 244, 244), water = rgb(32, 44, 46), sat = 0.04, con = -0.05, soft = 0.4, cover = 0.62, fog = 0.6 },
 	-- the cold misty morning (overnight step 4, owner 2026-11-05): cool blue-grey light, a pale soft sun, a low mist,
 	-- soft shadows and a lower contrast; the mist thins by midday (density, haze), it never gets thick enough to hide the road
-	{ hour = 7.2, brightness = 2.5, ambient = rgb(150, 158, 174), outdoor = rgb(174, 186, 206), shiftTop = rgb(232, 236, 248), exposure = 0.2, density = 0.33, haze = 2.3, glare = 0.1, atmo = rgb(220, 224, 230), decay = rgb(186, 192, 204), bloom = 0.2, rays = 0.02, tint = rgb(244, 247, 255), water = rgb(30, 46, 46), sat = 0.01, con = -0.09, soft = 0.5, cover = 0.74, fog = 0.85 },
+	{ hour = 7.2, brightness = 2.5, ambient = rgb(150, 158, 174), outdoor = rgb(174, 186, 206), shiftTop = rgb(232, 236, 248), exposure = 0.2, density = 0.33, haze = 1.4, glare = 0.1, atmo = rgb(220, 224, 230), decay = rgb(186, 192, 204), bloom = 0.2, rays = 0.02, tint = rgb(244, 247, 255), water = rgb(30, 46, 46), sat = 0.01, con = -0.09, soft = 0.5, cover = 0.74, fog = 0.85 },
 	-- morning: still cold, the mist lifting
-	{ hour = 8.5, brightness = 2.83, ambient = rgb(156, 163, 178), outdoor = rgb(179, 191, 209), shiftTop = rgb(238, 240, 248), exposure = 0.12, density = 0.3, haze = 2, glare = 0.1, atmo = rgb(222, 224, 226), decay = rgb(196, 198, 204), bloom = 0.2, rays = 0.02, tint = rgb(246, 248, 255), water = rgb(28, 46, 43), sat = 0.02, con = -0.09, soft = 0.45, cover = 0.72, fog = 0.55 },
+	{ hour = 8.5, brightness = 2.83, ambient = rgb(156, 163, 178), outdoor = rgb(179, 191, 209), shiftTop = rgb(238, 240, 248), exposure = 0.12, density = 0.3, haze = 0.8, glare = 0.1, atmo = rgb(222, 224, 226), decay = rgb(196, 198, 204), bloom = 0.2, rays = 0.02, tint = rgb(246, 248, 255), water = rgb(28, 46, 43), sat = 0.02, con = -0.09, soft = 0.45, cover = 0.72, fog = 0.55 },
 	-- day: a light haze left over the far towers
 	-- (27 Nov, owner: "the game still dont look like the tiktok video car game", TorqX midday: muted, warm-neutral,
 	-- a pale hazy sky, crisp shadows against darker shade; was ambient 154,161,176, outdoor 177,188,206, atmo 222,228,236,
 	-- decay 170,186,208, haze 1.5 (2.3 tuned live: 2.8 read as fog), sat 0.06, soft 0.35, cover 0.6: a bright blue, shadowless, cartoon-clear noon)
-	{ hour = 13, brightness = 3.3, ambient = rgb(136, 134, 136), outdoor = rgb(160, 158, 158), shiftTop = rgb(255, 246, 230), exposure = 0.06, density = 0.27, haze = 2.3, glare = 0.3, atmo = rgb(226, 222, 214), decay = rgb(178, 176, 174), bloom = 0.25, rays = 0.04, tint = rgb(255, 251, 244), water = rgb(24, 44, 40), sat = -0.02, con = 0.02, soft = 0.22, cover = 0.45, fog = 0.2 },
+	{ hour = 13, brightness = 3.3, ambient = rgb(136, 134, 136), outdoor = rgb(160, 158, 158), shiftTop = rgb(255, 246, 230), exposure = 0.06, density = 0.27, haze = 0.55, glare = 0.3, atmo = rgb(226, 222, 214), decay = rgb(168, 176, 188), bloom = 0.25, rays = 0.04, tint = rgb(255, 251, 244), water = rgb(24, 44, 40), sat = -0.02, con = 0.02, soft = 0.22, cover = 0.45, fog = 0.2 },
 	-- afternoon, warming
 	-- (27 Nov, owner: "get close to that game reference", TorqX: a strong low sun against darker shade, glow toward the
 	-- sun) the sun is stronger and the shade fill lower from here on, so lit and shaded sides read apart
-	{ hour = 16.5, brightness = 3.2, ambient = rgb(138, 132, 136), outdoor = rgb(162, 152, 150), shiftTop = rgb(255, 230, 196), exposure = 0.03, density = 0.22, haze = 1.1, glare = 0.6, atmo = rgb(236, 214, 192), decay = rgb(160, 146, 160), bloom = 0.3, rays = 0.14, tint = rgb(255, 246, 232), water = rgb(26, 44, 41), sat = 0.08, con = 0.02, soft = 0.22, cover = 0.52, fog = 0.35, offset = 0.15 },
+	{ hour = 16.5, brightness = 2.7, ambient = rgb(134, 137, 146), outdoor = rgb(156, 160, 172), shiftTop = rgb(255, 230, 196), exposure = 0.03, density = 0.22, haze = 0.5, glare = 0.3, atmo = rgb(234, 218, 200), decay = rgb(156, 164, 176), bloom = 0.3, rays = 0.14, tint = rgb(255, 246, 232), water = rgb(26, 44, 41), sat = 0.08, con = 0.02, soft = 0.22, cover = 0.52, fog = 0.35, offset = 0.15 },
 	-- the sunset look (owner, 2026-11-06, the Ghost Driver videos): a warm pink haze the far city fades
 	-- into, the road ahead clear, a soft filmic grade (with REAL: contrast +0.16, saturation -0.07), dark
 	-- contact shadows, few clouds so the sky's own show
 	-- (27 Nov, TorqX reference, tuned live facing the sun on Thitsar Road: was brightness 2.55, ambient 207,195,207,
 	-- outdoor 252,238,240, glare 0.25: the shade fill was near white, so walls blew out and everything looked flat)
-	{ hour = 17.3, brightness = 3.26, ambient = rgb(183, 161, 166), outdoor = rgb(224, 197, 193), shiftTop = rgb(255, 200, 165), exposure = 0.22, density = 0.09, haze = 1.5, glare = 1.3, atmo = rgb(248, 204, 170), decay = rgb(186, 140, 140), bloom = 0.56, rays = 0.26, tint = rgb(255, 246, 238), water = rgb(40, 47, 50), sat = 0.09, con = 0.08, soft = 0.12, cover = 0.3, offset = 0.18, fog = 1, cloud = rgb(255, 200, 175) },
+	-- (27 Dec, owner: "they think its real life"; measured in a Play) the pink cast on asphalt, tyres and grey walls came from the
+	-- AIR: haze, glare and the decay colour are mirrored by every surface. Real evenings: the sun warm, the shade cool from the
+	-- blue sky. Was ambient 183,161,166, outdoor 224,197,193, haze 1.5, glare 1.3, atmo 248,204,170, decay 186,140,140, con 0.08
+	-- (27 Dec: 3.26 -> 2.05: a low sun shines straight onto walls, white ones (Myanmar Plaza, the menu city) burnt out)
+	{ hour = 17.3, brightness = 2.05, ambient = rgb(148, 155, 172), outdoor = rgb(184, 194, 215), shiftTop = rgb(255, 200, 165), exposure = 0.22, density = 0.09, haze = 0.4, glare = 0.2, atmo = rgb(236, 216, 196), decay = rgb(150, 158, 172), bloom = 0.56, rays = 0.26, tint = rgb(255, 249, 241), water = rgb(40, 47, 50), sat = 0.09, con = 0.03, soft = 0.12, cover = 0.3, offset = 0.18, fog = 0.4, cloud = rgb(255, 200, 175) },
 	-- golden hour / sunset: warm, long shadows (the sun just above the sea: see sunClock)
-	{ hour = 18.3, brightness = 3.0, ambient = rgb(186, 150, 152), outdoor = rgb(232, 192, 176), shiftTop = rgb(255, 170, 120), exposure = 0.45, density = 0.1, haze = 1.5, glare = 1.2, atmo = rgb(250, 190, 156), decay = rgb(170, 110, 120), bloom = 0.5, rays = 0.24, tint = rgb(255, 238, 220), water = rgb(36, 45, 54), sat = 0.11, con = 0.08, soft = 0.12, cover = 0.3, offset = 0.2, fog = 0.9, cloud = rgb(255, 176, 150) },
+	{ hour = 18.3, brightness = 1.9, ambient = rgb(148, 146, 166), outdoor = rgb(186, 182, 200), shiftTop = rgb(255, 170, 120), exposure = 0.45, density = 0.1, haze = 0.5, glare = 0.3, atmo = rgb(244, 206, 178), decay = rgb(142, 144, 164), bloom = 0.5, rays = 0.24, tint = rgb(255, 244, 232), water = rgb(36, 45, 54), sat = 0.11, con = 0.03, soft = 0.12, cover = 0.3, offset = 0.2, fog = 0.4, cloud = rgb(255, 176, 150) },
 	-- blue hour: a navy sky, buildings still readable, the lamps and windows coming on
 	{ hour = 19.6, brightness = 1.7, ambient = rgb(96, 108, 148), outdoor = rgb(116, 132, 182), shiftTop = rgb(120, 140, 210), exposure = 0.72, density = 0.22, haze = 0.5, glare = 0.2, atmo = rgb(62, 86, 152), decay = rgb(36, 52, 112), bloom = 0.35, rays = 0, tint = rgb(246, 244, 255), water = rgb(14, 28, 44), sat = 0.08, con = 0.05, fog = 0.3 },
 	table.freeze(with(R_NIGHT, 21)),
 }
 -- the realistic grade laid over RIVIERA_KEYS (see DayCycle.start)
-local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.7, bloom = 0.75, brightness = 0.92, shade = 0.18 })
+local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.4, bloom = 0.75, brightness = 0.92, shade = 0.18 })
 
 -- On the Riviera the sun follows a stretched evening clock, so the golden hour and the blue hour
 -- last (in Roblox the sun sets at 18:00 and it is dark by 18:40): game hour -> sun clock
@@ -141,6 +146,24 @@ end
 -- (the clear blue Day sky also makes the navy blue hour and night once the sun is down: the
 -- Night box is near black, kept for later)
 local NIGHT_SKY_FROM, NIGHT_SKY_TO = 20.75, 4.6 -- (from: the sun clock is past the purple hours)
+-- What a car's mirrors show: the street behind, photographed in our own city (27 Dec; a real reflection of the street is not
+-- possible). Parts with the tag MirrorFace carry the picture, mirrored by their own faces (tools/lambo/CabinPlace)
+local CollectionService = game:GetService("CollectionService")
+local MIRROR = { Day = 128016283553022, Sunset = 88147812289212, Dusk = 88147812289212, Night = 126257679177826 }
+local mirrorNow = "rbxassetid://" .. MIRROR.Day
+local function mirrorLook(name: string)
+	local id = "rbxassetid://" .. (MIRROR[name] or MIRROR.Day)
+	if id ~= mirrorNow then
+		mirrorNow = id
+		for _, p: any in CollectionService:GetTagged("MirrorFace") do
+			p.TextureID = id
+		end
+	end
+end
+CollectionService:GetInstanceAddedSignal("MirrorFace"):Connect(function(p: any)
+	p.TextureID = mirrorNow
+end)
+
 local function rivieraSky(hour: number): string
 	if hour >= 16.9 and hour < 19.2 then
 		return "Sunset" -- (2026-11-06: big clouds lit from below, Creator Store model 135758030102263, only its 6 pictures kept)
@@ -376,6 +399,7 @@ function DayCycle.start()
 	local acc = math.huge
 	local lastNight = -1
 	local w = 0
+	local seat = 0 -- 1 in the driver's seat
 	local indoors = 0 -- 0 outside .. 1 under a roof (no shadows only)
 	local lit = 0 -- 0 .. 1 in a lit room at night
 	-- the place's own sky (the old map) and the Riviera's three
@@ -430,6 +454,10 @@ function DayCycle.start()
 			skyName = "YangonDay"
 		end
 		setSky(skyName)
+		mirrorLook(skyName)
+		GlassFilm.night(DayCycle.night(hour))
+		local picture = skies and skies:FindFirstChild(skyName)
+		local painted = picture ~= nil and picture:GetAttribute("Painted") == true
 		if sky then
 			sky.CelestialBodiesShown = true
 		end
@@ -499,7 +527,16 @@ function DayCycle.start()
 				k.brightness *= 1 - 0.85 * lit
 			end
 		end
-		local diffuse = if look.Ambient == "High" then 1 else Config.Look.AmbientLow
+		-- (27 Dec) from the driver's seat a real camera opens up: the street nearly white, the roof nearly black
+		seat += ((if Players.LocalPlayer:GetAttribute("DriverView") and not LookFx.photo then 1 else 0) - seat) * 0.5
+		k.exposure += Config.Camera.InteriorLight * seat * sunUp
+		if LookFx.photo then
+			-- (27 Dec, three judges: "the car is lit evenly in front of a black street") a photo at night lives from the lamps
+			local n = 0.5 * DayCycle.night(hour)
+			k.ambient = k.ambient:Lerp(Color3.new(0, 0, 0), n)
+			k.outdoor = k.outdoor:Lerp(Color3.new(0, 0, 0), n)
+		end
+		local diffuse = if look.Ambient == "High" or LookFx.photo then 1 else Config.Look.AmbientLow
 		diffuse += (1 - diffuse) * DayCycle.night(hour) -- (26 Dec) it dims the sky picture too: a phone's night sky was pure black
 		Lighting.EnvironmentDiffuseScale = diffuse * (1 - (1 - YANGON_SKY_FILL) * mid) * (1 - SUN_PUNCH.skyFill * sunUp)
 		-- from high up (the menu's circle over the plaza, photo mode) the street haze lay over the whole city like blue fog
@@ -549,16 +586,14 @@ function DayCycle.start()
 		-- are white and lighter by day, dark and fuller at night
 		Weather.setBaseLighting({
 			cloudColor = (k.cloud or BASE_CLOUD):Lerp(Color3.fromRGB(38, 40, 48), n),
-			cover = (k.cover or BASE_COVER) + 0.06 * n,
+			-- (27 Dec) the day sky picture has its own clouds (tools/sky/sky_real.py): Roblox's moving ones only come with rain
+			cover = if painted then 0 else (k.cover or BASE_COVER) + 0.06 * n,
 			density = k.density,
 			haze = k.haze,
 			atmoColor = k.atmo,
 			decay = k.decay,
 			exposure = k.exposure + look.Brightness,
 			outdoor = k.outdoor,
-			-- (27 Dec) the Sunset pictures are red: mirrored at full strength they turned asphalt, tyres and black trim
-			-- brown (road red/blue 1.6). At half strength asphalt is asphalt again
-			mirror = 1 - 0.5 * math.clamp((hour - 16.6) / 0.3, 0, 1) * math.clamp((19.5 - hour) / 0.3, 0, 1),
 		})
 	end)
 end

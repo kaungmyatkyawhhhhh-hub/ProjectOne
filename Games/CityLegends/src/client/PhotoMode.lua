@@ -19,6 +19,8 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
+local LookFx = require(script.Parent:WaitForChild("LookFx"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))
 
 local PhotoMode = {}
@@ -85,6 +87,10 @@ function PhotoMode.close()
 		dof = nil
 	end
 	DayCycle.override = nil
+	LookFx.photo = false
+	player:SetAttribute("PhotoOpen", nil)
+	LookFx.apply()
+	LowEnd.applyWorld()
 	camera.FieldOfView = oldFov
 	Driving.cameraHold = false
 	Driving.photoOpen = false
@@ -111,6 +117,9 @@ function PhotoMode.open()
 	end)
 	Driving.cameraHold = true
 	Driving.photoOpen = true -- (a standing car is photographed empty: Driving/Render photoEmpty)
+	player:SetAttribute("PhotoOpen", true) -- (CarFinish: its night lamps over the car go down)
+	LookFx.photo = true -- (sun shadows, glow and full reflections, in low-end mode too)
+	LookFx.apply()
 	camera.CameraType = Enum.CameraType.Scriptable
 	local look = t.CFrame.LookVector -- (three quarters from the front, 28 degrees off the nose)
 	yaw = math.atan2(look.X, look.Z) + 0.5
@@ -120,7 +129,7 @@ function PhotoMode.open()
 	d.Name = "PhotoDof"
 	d.InFocusRadius = 12
 	d.NearIntensity = 0 -- (blur in front made the nose soft)
-	d.FarIntensity = 0.3
+	d.FarIntensity = 0.1 -- (0.3 smeared the whole street and drew a halo round the roof: three judges, 27 Dec)
 	d.Parent = Lighting
 	dof = d
 

@@ -1,128 +1,116 @@
-"""glyphs.py: the pressed letters of a Myanmar plate, drawn as strokes (27 Dec 2026, owner: "it look like its just a flat
-paper with license plate numbers instead of a license plate"). Sizes read off the real photos in sheet/ (private_black.jpg,
-hire_red.jpg; Jan CZ, CC BY-SA 4.0): 2.59 pixels per mm, big letters 80.5 x 41 mm with a 9.8 mm stroke. Our own drawing, no
-font file. u, v = 0..1 over the middle line of the strokes (v up); a stroke's ends reach the letter's edge.
+"""glyphs.py: the letters of a Myanmar plate, drawn as strokes in mm (second version, 27 Dec 2026, owner: "the license plate looks abit
+fake"). Measured on 8 real plates laid flat (vault note "2026-12-27 Number plate - real one against ours.md"). Our own drawing, no font
+file. What the first version had wrong: the measured letter was the white top PLUS its slope, all painted white, so every stroke looked
+12 mm wide and puffy. On the real plate only the flat top is white (9 mm), the slope round it has the colour of the sheet.
 
-    poly(ch, w, h, t) -> shapely polygon in mm, middle of the letter at 0,0        python glyphs.py -> the gate against the photos"""
+    poly(ch, w, h, t) -> shapely polygon in mm (the white top), middle of the letter at 0,0, curves in steps of 0.75 degrees"""
 import math
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
-from shapely import affinity
 
-SEG = 5      # straight pieces in a quarter turn
+BIG, SMALL, NAME = (40., 75., 9.2), (22.5, 24., 4.9), (10., 20., 3.2)     # width, height, stroke
+STEP = .75                                    # degrees; build.py lays its own even steps over this
 
 
 def arc(cx, cy, rx, ry, a0, a1):
-    n = max(2, round(abs(a1 - a0) / 90 * SEG))
+    n = max(2, round(abs(a1 - a0) / STEP))
     return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 
-S = .205     # height of a round end as a share of the letter's height (a half circle as wide as the letter)
-X = 'x'      # this end runs on to the letter's edge
-G = {
-    '0': [('o', arc(.5, 1 - S, .5, S, 0, 180) + arc(.5, S, .5, S, 180, 360))],
-    '1': [((X, X), [(.62, 0), (.62, 1)]), (('', ''), [(.10, .775), (.42, .90), (.62, 1.0)])],
-    '2': [(('', X), arc(.5, 1 - S, .5, S, 200, -8) + [(.96, .69), (.84, .59), (.62, .46), (.36, .325), (.15, .20), (.04, .10), (.0, .0), (1.0, .0)])],
-    '3': [(('', ''), arc(.47, .775, .47, .225, 180, -90)), (('', ''), [(.22, .55), (.47, .55)]), (('', ''), arc(.5, .275, .5, .275, 90, -178))],
-    '4': [((X, X), [(.80, 1), (.80, 0)]), (('', ''), [(.80, 1.045), (.0, .205), (.5, .205)]), (('', X), [(.0, .205), (1.0, .205)])],
-    '5': [(('', ''), [(.93, 1), (.12, 1), (.06, .50)]), (('', ''), arc(.49, .30, .51, .30, 146, -164))],
-    '6': [(('', ''), arc(.5, 1 - S, .5, S, -4, 180) + [(.0, S)]), ('o', arc(.5, .60 - S, .5, S, 0, 180) + arc(.5, S, .5, S, 180, 360))],
-    '7': [((X, X), [(0, 1), (.98, 1), (.34, 0)])],
-    '8': [('o', arc(.5, 1 - .20, .44, .20, 0, 180) + arc(.5, .555 + .17, .44, .17, 180, 360)), ('o', arc(.5, .555 - .19, .5, .19, 0, 180) + arc(.5, S, .5, S, 180, 360))],
-    'A': [((X, X), [(0, 0), (.5, 1.06), (1, 0)]), (('', ''), [(.12, .27), (.88, .27)])],
-    'B': [('o', [(.02, 0), (.02, 1), (.5, 1)] + arc(.5, .775, .43, .225, 90, -90) + [(.02, .55)] ), ('o', [(.02, .55), (.5, .55)] + arc(.5, .275, .5, .275, 90, -90) + [(.02, 0)])],
-    'C': [(('', ''), arc(.5, 1 - S, .5, S, 0, 180) + arc(.5, S, .5, S, 180, 360))],
-    'D': [('o', [(.02, 0), (.02, 1), (.4, 1)] + arc(.45, .74, .55, .26, 90, 0) + arc(.45, .26, .55, .26, 0, -90) + [(.4, 0)])],
-    'E': [((X, X), [(.98, 1), (.03, 1), (.03, 0), (.98, 0)]), (('', ''), [(.03, .53), (.88, .53)])],
-    'F': [((X, X), [(1, 1), (.03, 1), (.03, 0)]), (('', ''), [(.03, .51), (.86, .51)])],
-    'G': [(('', ''), arc(.5, 1 - S, .5, S, 4, 180) + arc(.5, S, .5, S, 180, 360) + [(1, .46), (.52, .46)])],
-    'H': [((X, X), [(.03, 0), (.03, 1)]), ((X, X), [(.97, 0), (.97, 1)]), (('', ''), [(.03, .52), (.97, .52)])],
-    'J': [((X, ''), [(.93, 1), (.93, S)] + arc(.45, S, .48, S, 0, -172))],
-    'K': [((X, X), [(.03, 0), (.03, 1)]), ((X, X), [(.97, 1), (.10, .40)]), ((X, X), [(.34, .565), (1.0, 0)])],
-    'L': [((X, X), [(.05, 1), (.05, 0), (1, 0)])],
-    'M': [((X, X), [(0, 0), (0, 1)]), ((X, X), [(1, 0), (1, 1)]), ((X, X), [(.03, 1), (.5, .20), (.97, 1)])],
-    'N': [((X, X), [(.02, 0), (.02, 1)]), ((X, X), [(.98, 0), (.98, 1)]), ((X, X), [(.05, 1), (.95, 0)])],
-    'P': [((X, ''), [(.03, 0), (.03, 1), (.5, 1)] + arc(.5, .74, .5, .26, 90, -90) + [(.03, .48)])],
-    'Q': [('o', arc(.5, 1 - S, .5, S, 0, 180) + arc(.5, S, .5, S, 180, 360)), (('', X), [(.56, .27), (1.0, -.02)])],
-    'R': [((X, ''), [(.03, 0), (.03, 1), (.5, 1)] + arc(.5, .755, .47, .245, 90, -90) + [(.03, .51)]), ((X, X), [(.48, .53), (1.0, 0)])],
-    'S': [(('', ''), arc(.5, .765, .47, .235, 12, 270)), (('', ''), arc(.5, .265, .5, .265, 90, -168))],
-    'T': [((X, X), [(0, 1), (1, 1)]), ((X, X), [(.5, 1), (.5, 0)])],
-    'U': [((X, X), [(0, 1)] + arc(.5, S, .5, S, 180, 360) + [(1, 1)])],
-    'V': [((X, X), [(0, 1), (.5, -.05), (1, 1)])],
-    'W': [((X, X), [(-.03, 1), (.22, -.03), (.5, .72), (.78, -.03), (1.03, 1)])],
-    'X': [((X, X), [(0, 0), (1, 1)]), ((X, X), [(0, 1), (1, 0)])],
-    'Y': [((X, X), [(0, 1), (.5, .47), (1, 1)]), (('', X), [(.5, .50), (.5, 0)])],
-    'Z': [((X, X), [(0, 1), (.97, 1), (.03, 0), (1, 0)])],
-}
-G['9'] = [(k, [(1 - u, 1 - v) for u, v in p]) for k, p in G['6']]
-G['-'] = 'dash'
-
-
-def poly(ch, w, h, t):
-    if ch == '-':
-        return box(-w * .27, -t * .52, w * .27, t * .52).buffer(-1).buffer(1, quad_segs=2)
-    a, b = w - t, h - t
+def bez(*P, n=120):
     out = []
-    for ends, pts in G[ch]:
-        P = [((u - .5) * a, (v - .5) * b) for u, v in pts]
-        P = [p for i, p in enumerate(P) if i == 0 or math.dist(p, P[i - 1]) > .05]
-        if ends == 'o':
-            out.append(LineString(P + P[:1] + P[1:2]).buffer(t / 2, cap_style='flat', join_style='mitre', mitre_limit=2.2))
-            continue
-        for k, i, j in ((0, 0, 1), (1, -1, -2)):
-            if ends[k] == X:
-                d = math.dist(P[i], P[j])
-                P[i] = tuple(p + (p - q) / d * t for p, q in zip(P[i], P[j]))
-        out.append(LineString(P).buffer(t / 2, cap_style='flat', join_style='mitre', mitre_limit=2.2))
-    g = unary_union(out).intersection(box(-w / 2, -h / 2, w / 2, h / 2))
-    # (corners stay corners: the pressed edge itself is the soft part, build.py)
-    g = g.simplify(t * .03)
-    if g.geom_type != 'Polygon':
-        g = max(g.geoms, key=lambda q: q.area)
-    return Polygon(g.exterior, [i for i in g.interiors if Polygon(i).area > t * t * .15])
+    for i in range(n + 1):
+        Q, u = list(P), i / n
+        while len(Q) > 1: Q = [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u) for a, b in zip(Q, Q[1:])]
+        out.append(Q[0])
+    return out
 
 
-BIG, SMALL = (41., 80.5, 9.8), (23.5, 36., 6.4)     # width, height, stroke in mm
+def strokes(c, A, B, t):
+    """middle lines of the strokes: x -A..A, y -B..B. Each: (kind, points); kind 'o' = closed, else how the two ends run on:
+    '.' stops there, 'x' runs on to the letter's edge"""
+    r = min(A, B * .94)                       # a round end is a half circle as wide as the letter (0, 6, 8, 9, U ...)
+    T, L = B - r, -B + r                      # where the straight sides stop
+    ring = arc(0, T, A, r, 0, 180) + arc(0, L, A, r, 180, 360)
+    if c == '0' or c == 'O': return [('o', ring)]
+    if c == '1': s = A * .42; return [('xx', [(s, -B), (s, B)]), ('..', bez((s, B + t * .32), (s - A * .55, B - t * .75), (s - A * 1.16, B - t * 1.28)))]
+    if c == '2':
+        q = r * .98
+        return [('.x', arc(0, B - q, A, q, 188, -4) + bez((A * .985, B - q * 1.12), (A * .86, B * .02), (-A * .30, -B * .32), (-A * .93, -B * .66), (-A, -B)) + [(A, -B)])]
+    if c == '3':
+        y = B * .115; u, d = (B - y) / 2, (B + y) / 2
+        return [('..', arc(-A * .02, B - u, A * .93, u, 176, -90)), ('..', [(-A * .42, y), (0, y)]), ('..', arc(0, y - d, A, d, 90, -176))]
+    if c == '4':
+        s, y = A * .56, -B * .50
+        return [('xx', [(s, B), (s, -B)]), ('..', [(s - t * .02, B + t * .32), (-A, y), (0, y)]), ('.x', [(-A, y), (A, y)])]
+    if c == '5':
+        d = B * .645; cy = -B + d
+        return [('x.', [(A, B), (-A * .70, B), (-A * .99, -B * .10)]), ('..', arc(0, cy, A, d, 158, -170))]
+    if c in '69':
+        d = B * (.685 if B > A * 1.4 else .60); cy = -B + d                                     # the closed bowl: two thirds of the height
+        P = [('o', arc(0, cy, A, d, 0, 360)[:-1]), ('..', arc(0, T, A, r, 4 if B > A * 1.4 else 44, 180) + [(-A, cy)])]
+        return P if c == '6' else [(k, [(-x, -y) for x, y in p]) for k, p in P]
+    if c == '7': return [('xx', [(-A, B), (A * .97, B)]), ('xx', bez((A * .97, B), (A * .22, B * .30), (-A * .72, -B * .30), (-A * .93, -B)))]
+    if c == '8':
+        y = B * .10; u, d = (B - y) / 2, (B + y) / 2
+        return [('o', arc(0, B - u, A * .90, u, 0, 360)[:-1]), ('o', arc(0, y - d, A, d, 0, 360)[:-1])]
+    if c == 'A': return [('xx', [(-A * 1.04, -B), (0, B * 1.06), (A * 1.04, -B)]), ('..', [(-A * .72, -B * .42), (A * .72, -B * .42)])]
+    if c == 'B':
+        y = B * .06; u, d = (B - y) / 2, (B + y) / 2; q = min(A, u); e = min(A, d)
+        return [('o', [(-A, y), (-A, B)] + [(A * .92 - q, B)] + arc(A * .92 - q, B - u, q, u, 90, -90)), ('o', [(-A, -B), (-A, y)] + [(A - e, y)] + arc(A - e, y - d, e, d, 90, -90))]
+    if c == 'C': return [('..', arc(0, T, A, r, 4, 180) + arc(0, L, A, r, 180, 356))]
+    if c == 'D': q = min(A * 1.1, B); return [('o', [(-A, -B), (-A, B), (A - q, B)] + arc(A - q, B - q, q, q, 90, 0) + arc(A - q, -B + q, q, q, 0, -90))]
+    if c == 'E': return [('xx', [(A, B), (-A, B), (-A, -B), (A, -B)]), ('..', [(-A, B * .05), (A * .72, B * .05)])]
+    if c == 'F': return [('xx', [(A, B), (-A, B), (-A, -B)]), ('..', [(-A, B * .02), (A * .72, B * .02)])]
+    if c == 'G': return [('..', arc(0, T, A, r, 8 if B > A * 1.4 else 40, 180) + arc(0, L, A, r, 180, 360) + [(A, -B * .08), (A * .05, -B * .08)])]
+    if c == 'H': return [('xx', [(-A, -B), (-A, B)]), ('xx', [(A, -B), (A, B)]), ('..', [(-A, 0), (A, 0)])]
+    if c == 'I': return [('xx', [(0, -B), (0, B)])] + [('..', [(-A * .85, y), (A * .85, y)]) for y in (B, -B)]
+    if c == 'J': return [('x.', [(A * .92, B), (A * .92, L)] + arc(-A * .04, L, A * .96, r, 0, -172))]
+    if c == 'K': return [('xx', [(-A, -B), (-A, B)]), ('xx', [(A * .97, B), (-A * .92, -B * .36)]), ('.x', [(-A * .25, B * .12), (A, -B)])]
+    if c == 'L': return [('xx', [(-A, B), (-A, -B), (A, -B)])]
+    if c == 'M': return [('xx', [(-A, -B), (-A, B)]), ('xx', [(A, -B), (A, B)]), ('xx', [(-A * .98, B), (0, -B * .45), (A * .98, B)])]
+    if c == 'N': return [('xx', [(-A, -B), (-A, B)]), ('xx', [(A, -B), (A, B)]), ('xx', [(-A * .94, B), (A * .94, -B)])]
+    if c == 'P': u = B * .53; q = min(A, u); return [('xx', [(-A, -B), (-A, B)]), ('..', [(-A, B), (A - q, B)] + arc(A - q, B - u, q, u, 90, -90) + [(-A, B - 2 * u)])]
+    if c == 'Q': return [('o', ring), ('.x', [(A * .22, -B * .56), (A * 1.02, -B * 1.04)])]
+    if c == 'R':
+        u = B * .505; q = min(A * .97, u); y = B - 2 * u
+        return [('xx', [(-A, -B), (-A, B)]), ('..', [(-A, B), (A * .95 - q, B)] + arc(A * .95 - q, B - u, q, u, 90, -90) + [(-A, y)]), ('.x', bez((A * .02, y), (A * .55, -B * .10), (A * .74, -B * .52), (A, -B)))]
+    if c == 'S':
+        y = B * .06; u, d = (B - y) / 2, (B + y) / 2
+        return [('..', arc(0, B - u, A * .95, u, 10, 180) + bez((-A * .95, B - u), (-A * .92, y * 1.2), (0, y * 1.6), (A, -y * 1.2), (A, y - d))[1:-1] + arc(0, y - d, A, d, 0, -172))]
+    if c == 'T': return [('xx', [(-A, B), (A, B)]), ('xx', [(0, B), (0, -B)])]
+    if c == 'U': return [('xx', [(-A, B)] + arc(0, L, A, r, 180, 360) + [(A, B)])]
+    if c == 'V': return [('xx', [(-A * 1.04, B), (0, -B * 1.06), (A * 1.04, B)])]
+    if c == 'W': return [('xx', [(-A * 1.05, B), (-A * .56, -B * 1.02), (0, B * .62), (A * .56, -B * 1.02), (A * 1.05, B)])]
+    if c == 'X': return [('xx', [(-A, -B), (A, B)]), ('xx', [(-A, B), (A, -B)])]
+    if c == 'Y': return [('x.', [(-A, B), (0, -B * .06)]), ('x.', [(A, B), (0, -B * .06)]), ('.x', [(0, 0), (0, -B)])]
+    if c == 'Z': return [('xx', [(-A, B), (A * .97, B), (-A * .97, -B), (A, -B)])]
+    if c == '&': return [('..', [(A, -B)] + bez((A * .6, -B * .55), (-A * .9, B * .45), (-A * .75, B), (0, B)) + bez((0, B), (A * .8, B), (A * .7, B * .35), (-A * .2, B * .1)) + bez((-A * .2, B * .1), (-A * 1.2, -B * .3), (-A * .9, -B), (-A * .1, -B)) + bez((-A * .1, -B), (A * .6, -B), (A * .9, -B * .5), (A, -B * .1)))]
+    if c in '()': P = bez((A * .5, B), (-A * .7, B * .5), (-A * .7, -B * .5), (A * .5, -B)); return [('..', P if c == '(' else [(-x, y) for x, y in P])]
+    if c == '/': return [('xx', [(-A, -B), (A, B)])]
+    raise KeyError(c)
 
 
-def gate():
-    """Each letter of the two photos against ours: overlap of the shapes, moved at most 3 mm, never scaled."""
-    import numpy as np
-    from PIL import Image, ImageDraw
-    from scipy import ndimage as nd
-    K, res, sheet = 2.59, {}, Image.new('RGB', (0, 0))
-    tiles = []
-    for f, ly, chars in (('private_black', 288, {'9': 151, 'F': 278, '2': 468, '4': 590, '8': 707, '6': 833}), ('hire_red', 292, {'8': 148, 'L': 273, '1': 463, '4': 578, '9': 698, '3': 814})):
-        im = np.asarray(Image.open(f'{HERE}/sheet/{f}.jpg').convert('RGB')).astype(float)
-        light = im.min(axis=2) > (105 if f == 'private_black' else 120)
-        light = nd.binary_closing(nd.binary_opening(light, iterations=1), iterations=3)
-        for c, x in chars.items():
-            cut = light[ly - 125:ly + 125, x - 62:x + 62]
-            lab, n = nd.label(cut)
-            sz = nd.sum(cut, lab, range(1, n + 1))
-            real = nd.binary_fill_holes(lab == 1 + int(np.argmax(sz))) if c in 'FL1234' and c != '4' else lab == 1 + int(np.argmax(sz))
-            m = Image.new('L', (124, 250)); d = ImageDraw.Draw(m); g = poly(c, *BIG)
-            T = lambda R: [(62 + p[0] * K, 125 - p[1] * K) for p in R.coords]
-            d.polygon(T(g.exterior), fill=255)
-            for h in g.interiors: d.polygon(T(h), fill=0)
-            ours = np.asarray(m) > 128
-            best = max(((lambda o: (np.logical_and(o, real).sum() / np.logical_or(o, real).sum(), dx, dy, o))(nd.shift(ours, (dy, dx), order=0)) for dx in range(-8, 9, 2) for dy in range(-8, 9, 2)), key=lambda q: q[0])
-            res[f'{f[:3]} {c}'] = round(float(best[0]), 3)
-            t = np.zeros((250, 124, 3), np.uint8); t[..., 0] = real * 255; t[..., 1] = best[3] * 255; t[..., 2] = (real & best[3]) * 255
-            tiles.append(Image.fromarray(t))
-    s = Image.new('RGB', (124 * 6, 500))
-    for i, t in enumerate(tiles): s.paste(t, (i % 6 * 124, i // 6 * 250))
-    s.save(f'{HERE}/gate_letters.png')
-    print(res, 'mean', round(sum(res.values()) / len(res), 3), '| red = only the photo, green = only ours')
-    A = Image.new('RGB', (70 * 18, 2 * 150), (12, 12, 13)); d = ImageDraw.Draw(A)
-    for i, c in enumerate('0123456789ABCDEFGHJKLMNPQRSTUVWXYZ-'):
-        g = poly(c, *BIG); ox, oy = 35 + i % 18 * 70, 75 + i // 18 * 150
-        d.polygon([(ox + p[0] * 1.5, oy - p[1] * 1.5) for p in g.exterior.coords], fill=(230, 230, 228))
-        for h in g.interiors: d.polygon([(ox + p[0] * 1.5, oy - p[1] * 1.5) for p in h.coords], fill=(12, 12, 13))
-    A.save(f'{HERE}/letters.png')
-
-
-import os
-HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
-if __name__ == '__main__':
-    gate()
+def poly(c, w, h, t, soft=None):
+    """soft = how round the press leaves the corners (mm)"""
+    if c == '-':      # (the dash of the big line: 21 x 10.5 mm)
+        g = box(-w * .26, -t * .57, w * .26, t * .57)
+    elif c == '.':
+        g = box(-t * .6, -h / 2, t * .6, -h / 2 + t * 1.15)
+    else:
+        if c == '1' and w < 30: w *= .62      # (BGO-11: the small one is narrow)
+        t *= {'W': .8, 'M': .86, '&': .8, 'Q': .92}.get(c, 1.) if h > 30 or w < 15 else {'3': .92, '6': .88, '8': .88, '9': .88, 'M': .86, 'W': .8}.get(c, 1.)
+        out = []
+        for ends, P in strokes(c, (w - t) / 2, (h - t) / 2, t):
+            P = [p for i, p in enumerate(P) if i == 0 or math.dist(p, P[i - 1]) > .02]
+            if ends == 'o': out.append(LineString(P + P[:2]).buffer(t / 2, cap_style='flat', join_style='mitre', mitre_limit=2.4)); continue
+            for k, i, j in ((0, 0, 1), (1, -1, -2)):
+                if ends[k] == 'x':
+                    d = math.dist(P[i], P[j]); P[i] = tuple(p + (p - q) / d * t * 1.2 for p, q in zip(P[i], P[j]))
+            out.append(LineString(P).buffer(t / 2, cap_style='flat', join_style='mitre', mitre_limit=5))
+        g = unary_union(out).intersection(box(-w / 2, -h / 2, w / 2, h / 2))
+    s = t * .15 if soft is None else soft
+    g = g.buffer(.02).buffer(-.02)
+    g = g.buffer(-s, quad_segs=24).buffer(2 * s, quad_segs=24).buffer(-s, quad_segs=24)       # (no sharp corner outside, none inside)
+    if g.geom_type != 'Polygon': g = max(g.geoms, key=lambda q: q.area)
+    return Polygon(g.exterior, [i for i in g.interiors if Polygon(i).area > t * t * .12])

@@ -491,7 +491,6 @@ return {
 			RL = { r = 0.033, surface = 0.1441, color = Color3.fromRGB(214, 56, 49) },
 			RR = { r = 0.033, surface = 0.1441, color = Color3.fromRGB(214, 56, 49) },
 		},
-		hub = { at = Vector3.new(0.0015, -0.0404, 0.0593), face = Vector3.new(-0.1044, 0.3507, 0.9306), r = 0.03, color = Color3.fromRGB(49, 48, 49) },
 	},
 	lambrini_urus = {
 		wb = 3.003,

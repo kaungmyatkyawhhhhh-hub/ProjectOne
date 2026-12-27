@@ -1,0 +1,72 @@
+"""bugotti_veyron: the polished twelve-spoke wheel. Straight spokes that stay flat to half radius and then roll down to the
+hub; every second one flows into the hub, the ones between start under the hub's edge. Over the hub a round cover with a dome,
+a bar across and six small screws (blank).
+Photo: https://commons.wikimedia.org/wiki/File:2008_Bugatti_Veyron_16.4_in_Blue_and_Silver,_front_left_(New_Canaan).jpg"""
+
+import math
+
+import numpy as np
+from wheelkit import Shape, disc, lift, ring, sink
+
+INFO = dict(
+    name="BugottiV12",
+    cars=["bugotti_veyron"],
+    repeats=6,
+    spokes=12,
+    bolts=0,
+    machined=False,
+    lip="none",
+    turn=4.25,
+    tyre_front=(0.265, 0.680, 0.78),
+    tyre_rear=(0.365, 0.710, 0.80),
+    deep=0.04,
+    paint=((192, 193, 196), 0.9, 0.24),
+    cap_rgb=(190, 191, 194),
+    bolt_rgb=(60, 60, 62),
+    barrel_rgb=(150, 151, 154),
+    caliper_rgb=(25, 25, 28),
+    photo="BugottiV12",
+)
+
+
+def arc(r, a0, a1, k=3):
+    a = [math.radians(a0 + (a1 - a0) * i / k) for i in range(k + 1)]
+    return [(r * math.cos(q), r * math.sin(q)) for q in a]
+
+
+def both(half):
+    return half + [(u, -s) for u, s in reversed(half) if s > 0]
+
+
+def from_spoke(pts):
+    """points along a spoke's edge, seen from the middle of the window beside it"""
+    out = []
+    for u, s in pts:
+        r, a = math.hypot(u, s), math.radians(15) - math.atan2(s, u)
+        out.append((r * math.cos(a), max(r * math.sin(a), 0.0)))
+    return out
+
+
+def build(w):
+    w.bowl([(0.0, 0.19), (0.34, 0.19), (0.365, 0.165), (0.42, 0.108), (0.47, 0.062), (0.51, 0.042), (0.56, 0.031), (0.90, 0.020), (0.945, 0.016), (0.955, 0.003), (1.0, 0.0)])
+    window = w.area(both(from_spoke([(0.393, 0.104), (0.42, 0.094), (0.46, 0.080), (0.52, 0.073), (0.87, 0.072)]) + arc(0.898, 10.3, 0, 2)), round=0.022, n=12, turn=w.turn + 15)
+    step = math.tau / 6
+
+    def low(y, z):
+        """from the hub's edge outward, over the spokes that start under it"""
+        r = np.hypot(y, z)
+        a = (np.arctan2(z, y) - math.radians(w.turn + 30) + step / 2) % step - step / 2
+        u, s = r * np.cos(a), r * np.sin(a)
+        return np.where(np.abs(a) < math.radians(16), 0.365 + 1.9 * s * s - u, 0.1)
+
+    root, ramp = Shape(low), Shape(lambda y, z: low(y, z) + 0.006)
+    # the cover over the hub
+    a45 = 0.275 * math.sqrt(0.5)
+    screws = w.hole(0, 0.275, 0.020, n=2) | w.hole(a45, a45, 0.020, n=2) | w.hole(-a45, a45, 0.020, n=2)
+    bar = w.area([(0.0, -0.095), (0.305, -0.095), (0.305, 0.095), (0.0, 0.095)], round=0.004, n=2) - disc(0.19)
+    w.layer(disc(0.335), bowl=[(0.0, 0.172), (0.225, 0.176), (0.292, 0.168), (0.300, 0.157), (0.325, 0.155), (0.335, 0.160)], edge=0.006, wall=0.05, relief=[lift(bar, 0.016, 0.004), sink(screws, 0.014, 0.004)])
+
+    # the twelve spokes
+    w.layer(disc(1.0).cut(window, 0.004), edge=0.014, wall=lambda r: 0.23 - 0.09 * r, draft=0.13, relief=[sink(root, 0.034, 0.007), lift(ramp, 0.034, 0.17)])
+    w.bolts(style="none")
+    w.cap(r=0.205, height=0.022, dome=0.034, ring=False)
