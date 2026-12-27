@@ -11,7 +11,7 @@
 	Only this client sees it. One character while the first drive is on, moved only while the camera is within FAR of it.
 
 	FirstCustomer.start(drop, way)   way = where the lane goes there. Called by client/Guide when the drive begins
-	FirstCustomer.happy()            delivered; it goes away by itself when nobody looks or after 25 s
+	FirstCustomer.happy()            delivered; customer and balloon go when the player is 160 studs away and looks elsewhere
 	FirstCustomer.stop()             the drive was left
 ]]
 
@@ -239,6 +239,21 @@ local function stop()
 end
 FirstCustomer.stop = stop
 
+-- the balloon is seen from far away: it must never vanish before somebody's eyes
+local function inView(cam: Camera): boolean
+	local b = balloon
+	if not b then
+		return false
+	end
+	for _, up in { 0, 30, 77 } do
+		local at, inside = cam:WorldToViewportPoint(b.foot.Position + Vector3.new(0, up, 0))
+		if inside and at.Z > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 local function step()
 	local w = who
 	local cam = workspace.CurrentCamera
@@ -247,7 +262,7 @@ local function step()
 	end
 	local now = os.clock()
 	local gap = (cam.CFrame.Position - w.foot.Position).Magnitude
-	if w.glad and (now - w.glad > 25 or (now - w.glad > 4 and gap > 160)) then
+	if w.glad and now - w.glad > 4 and gap > 160 and (gap > 1200 or not inView(cam)) then
 		stop()
 		return
 	end
