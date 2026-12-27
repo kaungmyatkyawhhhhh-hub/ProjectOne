@@ -12,9 +12,16 @@ Owner: hide every popup, arrow and instruction, let three judges look at the spa
 | Round | What was there | Direction | Where they would stop |
 |---|---|---|---|
 | 1 (27 Dec, day, three new Sonnet judges) | nothing added | "straight" three times, but only 20, 25 and 10 sure (15, 20, 10 further on) | all three the SAME kerb: the paved opening with the round kerb and the tall white lamp, before the yellow shops. "Nothing really tells me." The real drop was 87 studs past it |
+| 2 (27 Dec, six new Sonnet judges, three by day, three by night) | the waving customer with the red umbrella + the opening balloon over them | "straight" six times, 25 to 40 sure at the start, **70 to 80 further on** | all the SAME: under the balloon, by the red umbrella on the right kerb |
 
 **Changed after round 1:** the drop goes to the kerb they chose (the place was right, our point was wrong); somebody in the one yellow shirt of the street stands there, waves and whistles (`client/FirstCustomer`, whistle = Pro Sound Effects 9120687117) and hops when the parcel comes; the show cars stand closer together so the brakes keep their room (115, 240, 365, 525 instead of 135, 275, 415, 610). Not seen in Studio yet.
 Picture 5 (driver's seat) of round 1 was useless: the camera was inside the driver's head.
+
+**Passed on 27 Dec.** What did it: one landmark that is higher than the trees and brighter than the sky, red and cream like the umbrella under it (26 studs wide, 62 up; `tools/yangon/opening_balloon`, in the game `ReplicatedStorage.PedKit.OpeningBalloon`, raised by `client/FirstCustomer`). Only the new player sees it, only in the first drive; it goes when nobody looks at it. The customer alone (umbrella, waving) was only found from 200 studs on, at night not at all.
+Still said by the judges: nothing tells WHAT waits there. In the real game the parcel card does (it was hidden for this test). Pulls to the side: the Sedona wall.
+Picture 5 must be taken with the game's own key V (`_G.LOOK.free()` first), else the camera sits in the driver's hair.
+
+![[2026-12-27 Opening balloon over the first drop (start and 150 studs before, day and night).jpg]]
 
 **Expected:** "straight" is easy, the car points that way. The hard part is **where to stop**: today only the blue column says it. So all three must also name the same stopping place in picture 9.
 

@@ -39,3 +39,8 @@ The calls are in the game since 27 Dec (`SoundPlay.play(name, 1)`: silent while 
 | `GunHitLight`, `GunHitHeavy` | a shot hits something |
 
 **Is the judge listening at all? (27 Dec)** Ask part_1 and swap_1 first, each in a new chat. The same two sounds change places, so his letters must change too. ChatGPT in "Instant" kept the letter in 4 of 5 pairs and told the same story about A and B both times: he guessed. He only hears in Thinking (Plus has a limit on it, the button beside the text box says when it is back). Such answers go in the bin, whole.
+
+## Learned on 27 Dec
+- **Hearing test first, for every judge:** the same file twice, the second time with A and B swapped, each in a new chat. Its letters must swap too. ChatGPT (web, Thinking, medium) described "A" with the same words both times: it does not hear the file, it guesses from the question. Thrown away. Gemini does listen.
+- **A silent side is a broken test, not a loss.** A fresh copy of `Audio` in a test knows none of our own sound ids until `A.preload()` has run.
+- `blind.py` finds its cuts by a marker tone. Check that both sides of each pair can be heard before anybody judges.

@@ -1,6 +1,6 @@
 # Real materials on the famous places (26 Dec 2026)
 
-Follows [[2026-12-26 PBR textures - where we have them, where not]]. **Prepared, nothing changed in the place yet.** Tool: `tools/yangon/city/LandmarkMaterials27.luau`. All data, sources and reasons: `build/swarm27/materials.json`.
+Follows [[2026-12-26 PBR textures - where we have them, where not]]. **Done on 27 Dec, in the place since version 3040:** all "sure" parts on 21 places (403), Bogyoke's roofs in real clay tiles, painted brick at the High Court (3) and the Secretariat (4). Seen by day in Studio before and after: clearly better at Bogyoke, no place got worse. **Open:** the other "look first" rows, roofs of the High Court and Secretariat (need a photo: tile or sheet?), the owner's white walls, a look at night and on a phone. Tool: `tools/yangon/city/LandmarkMaterials27.luau`. All data, sources and reasons: `build/swarm27/materials.json`.
 
 ## What the count really says
 - 6,404 plain parts on 43 places (without cars, lamps, signs and facade pictures).

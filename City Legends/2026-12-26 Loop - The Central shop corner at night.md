@@ -4,6 +4,15 @@ Reference: `refs_2026-11-27/IMG_0797_photo.jpg` (owner's photo, 20 Nov 2026, 19:
 Ours, same camera and size (720 x 960), in the lead's scratch folder `loop_corner`: `a.jpg` and `b.jpg` (round 1), `a2.jpg` (version A after the repairs of round 2). They are Blender renders, not the game.
 Blind here: sound, driving, fun, frame rate, daytime.
 
+**In the game since 27 Dec (version 3047)**, `TheCentral.Corner27`; the 36 old parts wait in `ServerStorage.TheCentral_old.Corner27`. Tool: `tools/yangon/central_corner/Place.luau` ("undo" puts all back).
+
+![[2026-12-27 The Central, shop corner in the game (day, night).jpg]]
+
+Learned while placing it:
+- **Night colours need day colours too.** One rule turned the night picture into the day picture: the hedge became mint, the dark block violet. Unlit pieces now have their own day colour.
+- **White boxes floating at a new building at night = the lit windows of the ordinary house that stood there before.** They are one mesh per map square (`Buildings.Night.Cell_*.NWH`). Cut them out, keep a hair-thin triangle at the old edge so the mesh keeps its size. Same suspicion: the white squares beside the Novotel.
+- Judge in a Play: in Edit the camera holds a preview of ordinary houses that hides the front.
+
 ## Which place in the game
 North block of The Central Boulevard, its north-west corner on Kabar Aye Pagoda Road. In `TheCentralData.units`: units 1 and 2 are the CB BANK glass building (its north wall runs on over units 8 and 9 behind), units 3 and 4 are the dark block with two shops.
 How we know: the camera was solved from the photo (error about 2 px). The tower outlines from OpenStreetMap, seen through that camera, land where the towers stand in the photo. The south block does not fit.
