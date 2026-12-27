@@ -179,51 +179,46 @@
   {
    "from": 3.75,
    "to": 5.625,
-   "title": "Taxi",
-   "place": "pavement by Myanmar Plaza, Kabar Aye Pagoda Road",
-   "hour": 17.4,
+   "title": "Breakout",
+   "frame": "prison",
+   "place": "the prison's cell house, cell 4 (where a player alone starts). All points of this shot are in the prison's own plan (PrisonData.Frame)",
+   "hour": 21,
    "rain": false,
-   "action": "A friend waves. Our yellow taxi comes past the lens and stops right beside them.",
-   "one_thing": "the waving arm, then the taxi",
-   "car": {
-    "id": "toyoka_chaser",
-    "paint": [236, 186, 34],
-    "accent": [24, 24, 26],
-    "plate": "TAXI"
-   },
-   "car_path": [
-    {"t": 3.75, "pos": [34611.4, 40.1, 27601.4]},
-    {"t": 4.21875, "pos": [34616.2, 40.4, 27564.8]},
-    {"t": 4.6875, "pos": [34619.2, 40.6, 27541.8]},
-    {"t": 5.15625, "pos": [34620.5, 40.7, 27532.3]},
-    {"t": 5.625, "pos": [34620.5, 40.7, 27532.0]}
-   ],
-   "speed_studs_s": "93 to 0, quadratic ease out, stands still at 5.25",
+   "action": "He holds the bars of his cell. On the second beat the door slides open, on the third he runs out into the hall, towards us, between the galleries.",
+   "one_thing": "the door that opens, then him",
    "people": [
     {
-     "who": "a friend: a second player, own avatar (R15)",
-     "pos": [34628.8, 41.2, 27532.1],
-     "face": "south, towards the camera and the coming taxi"
+     "who": "the player, own avatar (R15)",
+     "path": [
+      {"t": 4.6, "pos": [-358.5, 0.4, 139.75]},
+      {"t": 4.74, "pos": [-358.4, 0.4, 140.2]},
+      {"t": 4.86, "pos": [-357.9, 0.4, 141.9]},
+      {"t": 5.0, "pos": [-356.2, 0.4, 144.1]},
+      {"t": 5.15625, "pos": [-353.0, 0.4, 146.0]},
+      {"t": 5.39, "pos": [-347.8, 0.4, 148.0]},
+      {"t": 5.625, "pos": [-342.4, 0.4, 149.3]}
+     ]
     }
    ],
    "camera": [
-    {"t": 3.75, "pos": [34624.6, 43.5, 27551.7], "look": [34627.2, 44.1, 27531.9], "fov": 50.0},
-    {"t": 4.21875, "pos": [34624.7, 43.5, 27550.9], "look": [34626.6, 44.1, 27531.8], "fov": 49.2},
-    {"t": 4.6875, "pos": [34624.8, 43.5, 27550.0], "look": [34626.1, 44.1, 27531.7], "fov": 48.5},
-    {"t": 5.15625, "pos": [34624.9, 43.5, 27549.2], "look": [34625.5, 44.1, 27531.7], "fov": 47.8},
-    {"t": 5.625, "pos": [34625.0, 43.5, 27548.4], "look": [34625.0, 44.1, 27531.6], "fov": 47.0}
+    {"t": 3.75, "pos": [-352.3, 4.6, 150.2], "look": [-358.4, 4.5, 140.0], "fov": 48},
+    {"t": 4.21875, "pos": [-352.0, 4.5, 150.4], "look": [-358.3, 4.5, 140.2], "fov": 48},
+    {"t": 4.6875, "pos": [-350.3, 4.3, 150.9], "look": [-357.9, 4.5, 141.0], "fov": 50},
+    {"t": 5.15625, "pos": [-343.0, 3.9, 150.8], "look": [-353.6, 4.9, 146.0], "fov": 56},
+    {"t": 5.625, "pos": [-334.5, 3.5, 149.8], "look": [-343.8, 5.2, 149.1], "fov": 62}
    ],
-   "ease": "sine in and out",
-   "animation": "wave_down_taxi",
+   "ease": "Catmull-Rom through the keys",
+   "animation": "grip_the_bars, run_out (film.json)",
    "sound": [
-    "4.219 short horn",
-    "5.063 soft brakes, a door handle"
+    "4.219 PrisonDoor (9117908810, 9117915383 or 9117909316), the slam at 4.775",
+    "4.688 PrisonSiren (9125718896), far away, -16 dB, out at 5.625"
    ],
-   "shows": "jobs and friends riding along",
-   "live_now": true,
-   "staged": "the wave is acted; in the job there is only a label at the pick-up",
+   "shows": "the round starts in prison and you break out",
+   "live_now": false,
+   "needs": "a version with the big prison (Config.BigPrison, ReplicatedStorage.PrisonKit)",
+   "staged": "his hands on the bars are acted; door, cell and hall are the game's",
    "page_cut": false,
-   "page_note": "use a real taxi pick-up instead",
+   "page_note": "film a real breakout instead",
    "n": 3,
    "beats": 4.0
   },
@@ -633,49 +628,43 @@
   {
    "from": 22.5,
    "to": 25.3125,
-   "title": "Downtown",
-   "place": "Sule Pagoda Road, driving away from Sule",
+   "title": "Over the wall",
+   "frame": "prison",
+   "place": "the prison's west wall, the power cable. All points of this shot are in the prison's own plan (PrisonData.Frame)",
    "hour": 21,
    "rain": false,
-   "action": "Second drop. The camera flies low over the lanes of lights, over the calm yellow car, and on into the city.",
-   "one_thing": "the yellow car in the river of lights",
+   "action": "Second drop. He hangs on the handle and rides the power cable off the roof. The search lamp comes to the spot he has just left. On the third beat he is over the wall, legs pulled up. Outside his car waits with its lights on.",
+   "one_thing": "him, hanging over the wall",
    "car": {
     "id": "lambrini_lp750",
     "name": "Enfurecido LB834 ZV",
     "paint": [222, 180, 0],
     "note": "its own default paint, Legendary, crate only"
    },
-   "car_path": [
-    {"t": 22.5, "pos": [36044.6, 27.1, 44110.2]},
-    {"t": 22.96875, "pos": [36045.8, 27.8, 44082.1]},
-    {"t": 23.4375, "pos": [36046.9, 28.4, 44054.1]},
-    {"t": 23.90625, "pos": [36048.0, 29.1, 44026.0]},
-    {"t": 24.375, "pos": [36049.2, 29.6, 43997.9]},
-    {"t": 24.84375, "pos": [36051.2, 30.1, 43969.8]},
-    {"t": 25.3125, "pos": [36053.6, 30.6, 43941.8]}
-   ],
-   "speed_studs_s": 60,
+   "car_path": [{"t": 22.5, "pos": [-476, 0, 176]}],
+   "people": [{"who": "the player, own avatar (R15), on the cable: JD.cableAt", "pos": [-450, 0, 156]}],
    "camera": [
-    {"t": 22.5, "pos": [36041.6, 56.7, 44300.2], "look": [36041.8, 32.3, 44220.1], "fov": 62},
-    {"t": 22.96875, "pos": [36045.0, 48.6, 44199.4], "look": [36044.1, 36.5, 44119.4], "fov": 62},
-    {"t": 23.4375, "pos": [36047.7, 44.2, 44098.8], "look": [36048.3, 40.5, 44018.8], "fov": 62},
-    {"t": 23.90625, "pos": [36051.2, 44.7, 43998.1], "look": [36055.2, 43.9, 43918.3], "fov": 62},
-    {"t": 24.375, "pos": [36057.3, 50.3, 43897.5], "look": [36058.2, 46.7, 43817.5], "fov": 62},
-    {"t": 24.84375, "pos": [36059.6, 60.2, 43796.8], "look": [36061.7, 49.0, 43716.8], "fov": 62},
-    {"t": 25.3125, "pos": [36064.5, 68.8, 43696.2], "look": [36084.9, 51.2, 43619.0], "fov": 62}
+    {"t": 22.5, "pos": [-438, 32, 182], "look": [-411, 35.5, 153.5], "fov": 45},
+    {"t": 22.96875, "pos": [-443, 30, 176], "look": [-418, 33.2, 154.5], "fov": 46},
+    {"t": 23.4375, "pos": [-451, 25.5, 166], "look": [-430, 29.2, 155.5], "fov": 48},
+    {"t": 23.90625, "pos": [-465, 17.5, 157], "look": [-445.3, 23.8, 156], "fov": 50},
+    {"t": 24.375, "pos": [-479.5, 11.5, 149.5], "look": [-461.3, 17.9, 156], "fov": 52},
+    {"t": 24.84375, "pos": [-489.5, 8.5, 144.5], "look": [-474.3, 12.6, 157], "fov": 52},
+    {"t": 25.3125, "pos": [-495.5, 6.5, 141.5], "look": [-484.1, 8.6, 157.8], "fov": 52}
    ],
-   "ease": "Catmull-Rom, constant speed 215 studs a second",
-   "animation": null,
+   "ease": "Catmull-Rom, before him all the way down",
+   "animation": "the game's own pose on the cable (client/PrisonBits)",
    "sound": [
-    "22.500 second drop",
-    "traffic hum, no racing engine here"
+    "22.266 CableGrab (9117185720 with 9113814467), alone in the silence before the drop",
+    "22.500 second drop, CableZip (9118722583 with 9114451373)",
+    "23.438 PrisonBreakout (9113085114), the bell, as he is over the wall"
    ],
-   "shows": "a big living city",
+   "shows": "one of the four ways out, and your own car outside",
    "live_now": false,
-   "needs": "version 2987 or later (rebuilt roads)",
+   "needs": "a version with the big prison (Config.BigPrison, ReplicatedStorage.PrisonKit)",
    "staged": null,
-   "page_cut": true,
-   "rule": "starts 599 studs outside the Sule circle and looks away from it",
+   "page_cut": false,
+   "page_note": "film a real ride instead",
    "n": 12,
    "beats": 6.0
   },

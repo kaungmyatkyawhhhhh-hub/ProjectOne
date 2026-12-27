@@ -37,6 +37,8 @@ C.__add = function(a, v) return frame(a.Position + v, a.XVector, a.YVector, a.ZV
 C.__sub = function(a, v) return a + v * -1 end
 C.__eq = function(a, b) return a.Position == b.Position and a.XVector == b.XVector and a.YVector == b.YVector end
 function C:PointToObjectSpace(p) local d = p - self.Position return V(d:Dot(self.XVector), d:Dot(self.YVector), d:Dot(self.ZVector)) end
+function C:PointToWorldSpace(p) return self * p end
+function C:VectorToWorldSpace(p) return turn(self, p) end
 function C:Inverse()
 	local x, y, z = self.XVector, self.YVector, self.ZVector
 	local o = frame(V(), V(x.X, y.X, z.X), V(x.Y, y.Y, z.Y), V(x.Z, y.Z, z.Z))
@@ -57,6 +59,7 @@ CFrame.fromAxisAngle = function(k, a)
 	return frame(V(), r(X), r(Y), r(Z))
 end
 CFrame.Angles = function(x, y, z) return CFrame.fromAxisAngle(X, x) * CFrame.fromAxisAngle(Y, y) * CFrame.fromAxisAngle(Z, z) end
+CFrame.fromMatrix = function(p, x, y, z) return frame(p, x, y, z or x:Cross(y)) end
 CFrame.lookAt = function(p, to, up) local z = (p - to).Unit local x = (up or Y):Cross(z).Unit return frame(p, x, z:Cross(x), z) end
 local kindOf = typeof
 typeof = function(v) if type(v) == "table" and getmetatable(v) == C then return "CFrame" end return kindOf(v) end
@@ -78,6 +81,8 @@ local HAS = {
 	Humanoid = { DisplayDistanceType = "Viewer", PlatformStand = false, EvaluateStateMachine = true },
 	HumanoidDescription = { HeadColor = NONE, LeftArmColor = NONE, RightArmColor = NONE, TorsoColor = NONE, LeftLegColor = NONE, RightLegColor = NONE, HatAccessory = "", BackAccessory = "", ShouldersAccessory = "", FrontAccessory = "", WaistAccessory = "", NeckAccessory = "", Shirt = 0, Pants = 0 },
 	SpotLight = { Brightness = 1, Range = 16, Angle = 90, Color = NONE, Face = "Front", Shadows = false, Enabled = true },
+	PointLight = { Brightness = 1, Range = 8, Color = NONE, Shadows = false, Enabled = true }, SurfaceGui = { Enabled = true },
+	Beam = { Attachment0 = NONE, Attachment1 = NONE, Enabled = true, Width0 = 1, Width1 = 1 },
 	RemoteFunction = { OnServerInvoke = NONE }, BillboardGui = { Enabled = true },
 	Atmosphere = { Density = 0.3, Haze = 2, Glare = 0.1 },
 	Lighting = { Brightness = 2, Ambient = 1, OutdoorAmbient = 1, EnvironmentDiffuseScale = 0.3, EnvironmentSpecularScale = 1, ExposureCompensation = 0.4, ClockTime = 14 },
@@ -87,7 +92,7 @@ local HAS = {
 HAS.MeshPart = HAS.Part
 HAS.PlayerObject = {}
 local COMMON = { Name = true, Parent = true, ClassName = true, DescendantAdded = true, ChildAdded = true }
-local ISA = { SpotLight = "Light", MeshPart = "BasePart", Part = "BasePart", LocalScript = "LuaSourceContainer", ScreenGui = "LayerCollector" }
+local ISA = { SpotLight = "Light", PointLight = "Light", MeshPart = "BasePart", Part = "BasePart", LocalScript = "LuaSourceContainer", ScreenGui = "LayerCollector" }
 local isa = M.IsA
 function M:IsA(c) return self.p.ClassName == c or ISA[self.p.ClassName] == c or isa(self, c) end
 function M:FindFirstChildWhichIsA(c, deep) for _, k in ipairs(deep and self:GetDescendants() or self:GetChildren()) do if k:IsA(c) then return k end end end
@@ -105,7 +110,7 @@ function M:InvokeServer(...) local r = table.pack(self.OnServerInvoke(R.player, 
 function M:GetAppliedDescription() return Instance.new("HumanoidDescription") end
 mt.__index = function(o, k)
 	local h = HAS[o.p.ClassName]
-	if h == HAS.Part and k == "Position" then return o.CFrame.Position end
+	if (h == HAS.Part or h == HAS.Attachment) and k == "Position" then return o.CFrame.Position end
 	if h and h[k] ~= nil and M[k] == nil then
 		local v = o.p[k]
 		if v == nil then v = h[k] end
@@ -357,6 +362,74 @@ if HOW ~= "bare" then
 	make("MeshPart", "Bag", bag, { Size = V(2.4, 1.5, 1.1) })
 	make("MeshPart", "Hair", make("Folder", "Hair", make("Folder", "PedKit", repl)))
 end
+-- the big prison: the game's own numbers, its moving pieces, the cell house that hangs in the scene only near the camera (WorldFx:
+-- a few pieces a picture, then the lamps), the rig that follows the server's clock (JailClient)
+local F, JD, InsideCells, home = nil, nil, nil, nil
+local GAME = {} -- the pieces of the game's rig that ours stand in for
+if HOW ~= "bare" then
+	script = { Parent = { WaitForChild = function(_, n) return n end } }
+	mods.JailData = dofile(DIR .. "/JailData.lua")
+	JD = dofile(DIR .. "/PrisonData.lua")
+	F = JD.Frame
+	mod(shared, "PrisonData", JD)
+	local kit = make("Folder", "PrisonKit", repl)
+	for name, o in pairs(plan.kit) do make("MeshPart", name, kit, { Anchored = true, CanCollide = false }):SetAttribute("Off", CFrame.new(o[1], o[2], o[3])) end
+	home = make("Model", "Prison", make("Folder", "Yangon", workspace))
+	make("Part", "Wall", make("Folder", "Shell", home))
+	InsideCells = make("Folder", "InsideCells", nil)
+	InsideCells:SetAttribute("Pieces", 60)
+	local pieces = {}
+	for i = 1, 60 do pieces[i] = make("MeshPart", "Piece", nil) end
+	for i = 1, 4 do
+		pieces[i].Name = "Hall" .. i
+		make("PointLight", "Light", pieces[i], { Enabled = false })
+	end
+	local rig, lampsAt = nil, 0
+	local function put(name, at) local p = kit[name]:Clone() p.Parent = rig p.CFrame = F * at * kit[name]:GetAttribute("Off") return p end
+	run.Heartbeat:Connect(function()
+		local eye = F:PointToObjectSpace(cam.CFrame.Position)
+		if (eye - V(-350, 10, 156)).Magnitude > 330 then
+			if InsideCells.Parent then
+				InsideCells.Parent = nil
+				for i, p in ipairs(pieces) do p.Parent = nil if i <= 4 then p.Light.Enabled = false end end
+			end
+		elseif #InsideCells:GetChildren() < 60 then
+			if not InsideCells.Parent then InsideCells.Parent = home end
+			pieces[#InsideCells:GetChildren() + 1].Parent = InsideCells
+			lampsAt = R.now + 0.5
+		elseif R.now > lampsAt then
+			for i = 1, 4 do pieces[i].Light.Enabled = (eye - V(-350, 20, 156)).Magnitude < 150 end
+		end
+		if (cam.CFrame.Position - JD.Center).Magnitude > JD.Build then
+			if rig then rig:Destroy() rig = nil GAME = {} end
+			return
+		end
+		if not rig then
+			rig = make("Folder", "JailRig", nil)
+			local base = make("Part", "Base", rig, { CFrame = F, Transparency = 1 })
+			for i, c in ipairs(JD.Cells) do
+				local d = put("CellDoor", CFrame.new(c.door))
+				make("Part", "CellDoor", rig, { CFrame = F * CFrame.new(c.door + V(0, 4.5, 0)), Transparency = 1 })
+				if i == 4 then GAME.door = d elseif i == 5 then GAME.door5 = d end
+			end
+			for i, l in ipairs(JD.Lamps) do
+				local disc = make("Part", "LampCircle", rig, { Transparency = 1 })
+				make("ImageLabel", "Image", make("SurfaceGui", "SurfaceGui", disc))
+				make("SpotLight", "Light", make("Attachment", "Over", disc))
+				local ray = make("Beam", "Beam", base, { Attachment0 = make("Attachment", "Top", base, { CFrame = CFrame.new(l.Head) }), Attachment1 = make("Attachment", "Foot", base) })
+				local g = { l = l, head = put("LampHead", CFrame.new(l.Head)), glass = put("LampGlass", CFrame.new(l.Head)), disc = disc, ray = ray }
+				GAME["lamp" .. i] = g
+			end
+			GAME.handle = put("CableHandle", CFrame.new(JD.Cable.From))
+			rig.Parent = workspace
+		end
+		for i = 1, 3 do -- (they go on by the server's clock)
+			local g = GAME["lamp" .. i]
+			local at = g.l.at(R.now + 5000) + V(0, g.l.floor, 0)
+			g.disc.CFrame, g.ray.Attachment1.CFrame = F * CFrame.new(at), CFrame.new(at)
+		end
+	end)
+end
 local atms = make("Folder", "StreetAtms", workspace)
 make("Part", "Box", thing("atm1", atms, V(34614.1, 40.4, 27660.7)), { CFrame = CFrame.new(34614.1, 43.6, 27660.7) })
 -- the crate scene: its own clock, its own light, its own camera (the times of CrateOpening's Legendary)
@@ -461,8 +534,7 @@ if HOW ~= "" then -- only: it does not hang, it says what is missing, it gives e
 	check(wait(function() return I.S.mode == "end" and I.S.i > 14 end, 400), HOW .. ": the film did not come to its end, it stands at shot " .. tostring(I.S.shot and I.S.shot.n) .. " " .. I.S.mode)
 	print((FILM.log():gsub("[^\n]+", "      %0")))
 	if HOW == "high" then
-		local c = shots[12].cars[1]
-		check(math.abs(c.way.at(0).Y - 27.1 - 0.3) < 0.02, "the car did not come to the higher road")
+		check(math.abs(shots[12].cars[1].way.at(0).Y - 35.9 - 0.3) < 0.02, "the car did not come to the higher road")
 	end
 	FILM.stop()
 	pictures(8)
@@ -488,6 +560,45 @@ for n, s in ipairs(shots) do
 end
 
 -- 2. the whole film, picture by picture
+-- (a piece of the film's own: where its pivot is; nil: it waits far away)
+local function own(name)
+	for _, c in ipairs(workspace.FilmStage:GetChildren()) do
+		if c.Name == name and c.CFrame.Y < 15000 then return c.CFrame * repl.PrisonKit[name]:GetAttribute("Off"):Inverse(), c end
+	end
+end
+local function jailRows(n, t)
+	local door, handle, head = own("CellDoor"), own("CableHandle"), own("LampHead")
+	check((door ~= nil) == (n == 3) and (handle ~= nil) == (n == 12) and (head ~= nil) == (n == 12), "shot " .. n .. ": the wrong pieces of the prison are in the picture")
+	local g = GAME
+	if g.door then
+		check(g.door.LocalTransparencyModifier == (n == 3 and 1 or 0) and g.door5.LocalTransparencyModifier == 0, "shot " .. n .. ": the game's own cell door")
+		check(g.handle.LocalTransparencyModifier == (n == 12 and 1 or 0), "shot " .. n .. ": the game's own handle")
+		local l, on = g.lamp3, n ~= 12
+		check(l.head.LocalTransparencyModifier == (on and 0 or 1) and l.disc.SurfaceGui.Enabled == on and l.disc.Over.Light.Enabled == on and l.ray.Enabled == on, "shot " .. n .. ": the game's own search lamp")
+		check(g.lamp1.ray.Enabled and g.lamp1.disc.SurfaceGui.Enabled, "shot " .. n .. ": the other lamps stay on")
+	end
+	if n == 3 then
+		put("jail", n, t, "door", door.X, door.Y, door.Z)
+		check(InsideCells.Parent and #InsideCells:GetChildren() == 60 and InsideCells.Hall1.Light.Enabled, "shot 3: the room or its light is not there")
+	elseif n == 12 then
+		check(g.door, "shot 12: no rig")
+		put("jail", n, t, "handle", handle.X, handle.Y, handle.Z)
+		local bar = handle * V(0, -2.6, 0)
+		put("jail", n, t, "bar", bar.X, bar.Y, bar.Z)
+		local c = JD.cableAt(t - 21.817)
+		c = F * c
+		put("jail", n, t, "cable", c.X, c.Y, c.Z)
+		local disc = workspace.FilmStage:FindFirstChild("LampCircle")
+		local base = workspace.FilmStage:FindFirstChild("Base")
+		if check(disc and base and base.Beam.Enabled and disc.SurfaceGui.Enabled, "shot 12: no light of our search lamp") then
+			local foot, top = base.CFrame * base.Beam.Attachment1.CFrame.Position, base.CFrame * base.Beam.Attachment0.CFrame.Position
+			check((foot - disc.CFrame.Position).Magnitude < 0.3 and (top - F * JD.Lamps[3].Head).Magnitude < 0.01, "shot 12: beam and circle apart")
+			put("jail", n, t, "pool", foot.X, foot.Y, foot.Z)
+			local look = (foot - top).Unit
+			check(head.LookVector:Dot(look) > 0.999, "shot 12: the lamp looks beside its light")
+		end
+	end
+end
 local last = nil
 seen = function()
 	local S = I.S
@@ -569,6 +680,7 @@ seen = function()
 		local d = I.cars.hero.doors
 		put("door", n, t, math.deg(math.asin(d.L.Transform.YVector.Z)), math.deg(math.asin(d.R.Transform.YVector.Z)))
 	end
+	jailRows(n, t)
 	put("city", n, t, npcNear.Chassis.LocalTransparencyModifier, npcFar.Chassis.LocalTransparencyModifier, parkedHere.Chassis.LocalTransparencyModifier, parkedFar.Chassis.LocalTransparencyModifier, (npcNear.Chassis.CFrame.Position - cf.Position).Magnitude)
 end
 local clock0 = R.now
@@ -588,7 +700,7 @@ check(next(focusParts) == nil, "a focus part stays")
 
 -- 3. stills, orders that cut into each other, slow filming
 local function answer(f, most) local done, said = false, nil task.spawn(function() said = f() done = true end) check(wait(function() return done end, most or 60), "no answer") return said end
-for _, q in ipairs({ { 5, 10.3 }, { 9, 17.6 }, { 12, 23.4 }, { 4, 7.6 }, { 6, 11.9 }, { 7, 13.9 }, { 2, 2.8 }, { 14, 29 } }) do
+for _, q in ipairs({ { 5, 10.3 }, { 9, 17.6 }, { 3, 4.5 }, { 12, 23.4 }, { 4, 7.6 }, { 6, 11.9 }, { 7, 13.9 }, { 2, 2.8 }, { 14, 29 } }) do
 	answer(function() return FILM.still(q[1], q[2]) end)
 	local a, t = cam.CFrame, I.S.t
 	pictures(0.5)

@@ -1,8 +1,8 @@
 """make_trailer.py: writes the two Studio texts of the 30 s trailer (README.md beside it).
   python tools/trailer/make_trailer.py          trailer.json + film.json + *.src.luau -> stage_server.luau, film_client.luau
-  python tools/trailer/make_trailer.py --copy   takes the newest build/swarm27/trailer.json first
-trailer.json is the storyboard as it was planned (don't edit it here), film.json is what the builder added."""
-import json, os, re, shutil, sys
+trailer.json is the storyboard as it was planned (don't edit it here), film.json is what the builder added.
+(27 Dec: shots 3 and 12 of trailer.json were written anew for the big prison, build/swarm27/trailer.json is older: never copy it over)"""
+import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -32,6 +32,14 @@ def path(keys):
     return [[k["t"], *k["pos"]] for k in keys]
 
 
+def prison():
+    """the prison's own plan -> the world: PrisonData.Frame, which is JailData's"""
+    text = open(ROOT + "/src/shared/JailData.lua", encoding="utf-8").read()
+    n = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.search(r"Frame = CFrame\.fromMatrix\(v\((.*)\)\),", text)[1].replace("Vector3.yAxis", "0, 1, 0"))]
+    at, axes = n[:3], (n[3:6], n[6:9], n[9:12])
+    return lambda p, way=False: [round((0 if way else at[i]) + sum(p[k] * axes[k][i] for k in range(3)), 4) for i in range(3)]
+
+
 def car_def(c):
     out = {"id": c["id"]}
     if "accent" in c:  # (the hero drives in its own paint: nothing to set)
@@ -42,11 +50,18 @@ def car_def(c):
 
 def data():
     plan, film = json.loads(read("trailer.json")), json.loads(read("film.json"))
-    cars, shots = {}, []
+    cars, shots, world = {}, [], prison()
     for s in plan["shots"]:
         x = film["shots"][str(s["n"])]
+        if s.get("frame") == "prison":  # (its points are in the prison's own plan)
+            for k in [k for part in (s.get("car_path"), s.get("camera"), *(p.get("path") or [p] for p in s.get("people") or [])) for k in part or []]:
+                k.update({c: world(k[c]) for c in ("pos", "look") if c in k})
+            for c in [x.get("hero"), *(x.get("people") or [])]:
+                if c and "face" in c:
+                    f = world([c["face"][0], 0, c["face"][1]], True)
+                    c["face"] = [f[0], f[2]]
         o = {"n": s["n"], "from": s["from"], "to": s["to"], "hour": s["hour"], "kind": x.get("kind"), "place": x.get("place"),
-             "traffic": x.get("traffic"), "lamp": x.get("lamp"), "expo": x.get("expo"), "glare": x.get("glare"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "cars": [], "props": [], "people": []}
+             "traffic": x.get("traffic"), "lamp": x.get("lamp"), "expo": x.get("expo"), "glare": x.get("glare"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "prison": x.get("prison"), "cars": [], "props": [], "people": []}
         if s.get("camera"):
             o["cam"] = [[k["t"], *k["pos"], *k["look"], k["fov"]] for k in s["camera"]]
         o["cam"] = x.get("cam") or o.get("cam")
@@ -84,8 +99,6 @@ def data():
 
 
 def main():
-    if "--copy" in sys.argv:
-        shutil.copyfile(os.path.join(ROOT, "build", "swarm27", "trailer.json"), os.path.join(HERE, "trailer.json"))
     d = data()
     for name, part in (("film_client", d), ("stage_server", {"cars": d["cars"], "places": d["places"]})):
         src = read(name + ".src.luau")

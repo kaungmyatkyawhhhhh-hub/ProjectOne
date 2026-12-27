@@ -1,6 +1,6 @@
 --[[
 	SidePage (client, 27 Dec 2026; owner: "i want the game to be like jailbreak"): CHOOSE YOUR SIDE. Two big photo cards,
-	BREAK OUT and POLICE, and a low one under them, JUST DRIVE. The whole card is the button: one tap = you are in the game.
+	CIVILIAN and POLICE. The whole card is the button: one tap = you are in the game. (Criminal is what you become: server/Round)
 	  * a new player gets it after the language page (no way round it); DRIVE on the start screen opens it for everybody else;
 	    in the game it is Menu > More > Change side (your side now: outline and glow)
 	  * what a tap does: MainMenu's M.side -> Main.client's menuApi.side -> server/Round.lua. Off switch: Config.SideStart
@@ -16,19 +16,16 @@ local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Items = require(script.Parent:WaitForChild("ShopItems"))
 
 local SidePage = {}
-SidePage.onOpen = nil :: (() -> ())?
-SidePage.shown = false
 local player = Players.LocalPlayer
 local new, text = Pack.new, Pack.text
 local SOFT = Color3.fromRGB(214, 218, 224)
 
 -- our own in-game photos. "" = not taken yet: STAND_IN, a cut-out picture we already have
 SidePage.SidePics = {
-	out = "", -- wide 3:2, fills the card: what counts in the middle, the words lie over the lowest third
+	drive = "", -- wide 3:2, fills the card: what counts in the middle, the words lie over the lowest third
 	police = "", -- the same
-	drive = "", -- wide 2:1, the left end of the low card
 }
-local STAND_IN = { out = Items.ART.cash3, police = Items.ART.job_police, drive = Items.ART.menu_garage }
+local STAND_IN = { police = Items.ART.job_police, drive = Items.ART.menu_garage }
 
 local function q(pc: number, ph: number): number
 	return if Pack.phone then ph else pc
@@ -43,11 +40,6 @@ function SidePage.sound(key: string, volume: number, instead: () -> ())
 	end
 end
 local SOUND: { [string]: () -> () } = {
-	out = function()
-		SidePage.sound("SideOut", 0.8, function()
-			Audio.play("RobBolt", 0.7, 0.7)
-		end)
-	end,
 	police = function()
 		SidePage.sound("SidePolice", 0.7, function()
 			local s = Audio.play("Siren", 0.22)
@@ -87,15 +79,11 @@ local function chosen(card: any)
 end
 
 function SidePage.current(): string
-	return if player:GetAttribute("Officer") then "police" elseif player:GetAttribute("Side") == "out" then "out" else "drive"
+	return if player:GetAttribute("Officer") then "police" else "drive"
 end
 
 -- how: "new" = no way round it; "more" = in the game, from the MORE page; nil = DRIVE on the start screen
 function SidePage.open(M: any, how: string?)
-	SidePage.shown = true
-	if SidePage.onOpen then
-		SidePage.onOpen() -- (client/RoundClient: the prison comes in meanwhile)
-	end
 	local back = nil
 	if how == "new" then
 		back = function() end
@@ -107,7 +95,7 @@ function SidePage.open(M: any, how: string?)
 		win.x.Visible = false
 	end
 	local now = if how == "more" and not M.starting() then SidePage.current() else nil
-	local gap, foot = q(24, 12), q(132, 66)
+	local gap = q(24, 12)
 	local done = false
 	local function button(id: string, card: any)
 		card.Name = id
@@ -130,8 +118,8 @@ function SidePage.open(M: any, how: string?)
 			task.delay(0.22, M.side, id)
 		end)
 	end
-	for i, c in { { "out", "BREAK OUT", "Get out, rob, get away", "go" }, { "police", "POLICE", "Catch robbers, get paid", "blue" } } do
-		local card = Pack.card(Pack.LOOK.grey, { Position = UDim2.new((i - 1) / 2, (i - 1) * gap / 2, 0, 0), Size = UDim2.new(0.5, -gap / 2, 1, -foot - gap) }, "TextButton")
+	for i, c in { { "drive", "CIVILIAN", "Jobs, your car, the whole city", "go" }, { "police", "POLICE", "Catch criminals, get paid", "blue" } } do
+		local card = Pack.card(Pack.LOOK.grey, { Position = UDim2.new((i - 1) / 2, (i - 1) * gap / 2, 0, 0), Size = UDim2.new(0.5, -gap / 2, 1, 0) }, "TextButton")
 		photo(card, c[1], UDim2.new(1, -2, 1, -2), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, q(16, 6)), Size = UDim2.new(0.9, 0, 1, -q(200, 98)) })
 		local dark = new("Frame", { Name = "Shade", BackgroundColor3 = Pack.INK, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 1, 1, -1), Size = UDim2.new(1, -2, 0.6, 0), Parent = card })
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.2), Parent = dark })
@@ -141,12 +129,6 @@ function SidePage.open(M: any, how: string?)
 		text(c[2], q(52, 27), q(9, 5), { Name = "Title", ZIndex = 5, Parent = plate })
 		button(c[1], card)
 	end
-	local low = Pack.card(Pack.LOOK.grey, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, foot) }, "TextButton")
-	photo(low, "drive", UDim2.new(0, q(264, 132), 1, -2), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, q(30, 16), 0.5, 0), Size = UDim2.new(0, q(230, 116), 1, -q(12, 6)) })
-	local x = q(290, 146)
-	text("JUST DRIVE", q(42, 22), q(8, 4.4), { Name = "Title", TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0.5, -q(46, 23)), Size = UDim2.new(1, -x - q(20, 10), 0, q(52, 27)), ZIndex = 4, Parent = low })
-	text("Your car, the whole city", q(25, 13), q(5, 3.2), { Name = "Line", TextColor3 = SOFT, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, x, 0.5, q(8, 4)), Size = UDim2.new(1, -x - q(20, 10), 0, q(34, 18)), ZIndex = 4, Parent = low })
-	button("drive", low)
 	M.enterCards(win.page)
 end
 

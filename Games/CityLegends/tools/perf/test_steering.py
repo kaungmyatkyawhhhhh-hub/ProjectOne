@@ -68,7 +68,7 @@ if __name__ == "__main__":
     t0 = time.time()
     old = sys.argv[1] if len(sys.argv) > 1 else None
     steer, slopes = os.path.join(HERE, "test_steering_checks.lua"), os.path.join(HERE, "test_slopes.lua")
-    jobs = [(slopes, p) for p in ("1", "2", "3", "4", "more")]
+    jobs = [(slopes, c + p) for c in "1234" for p in "abc"] + [(slopes, "more")]
     if not old:
         jobs = [(steer, p) for p in "lane4 130,lane2 130,lane3 130,lane1 130,lane4 80,lane2 80,lane3 80,lane1 80,4,2,3,1,ways,launch1,launch2,launch3,launch4,launch5,launch6".split(",")] + jobs
     with concurrent.futures.ProcessPoolExecutor() as pool:

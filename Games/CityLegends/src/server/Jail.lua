@@ -190,9 +190,11 @@ local function release(player: Player, how: string, way: string?)
 		character:PivotTo(spot + Vector3.new(0, 3.1, 0))
 	end
 	if how == "breakout" and player.Parent then
-		Police.setWanted(player, JD.BreakoutStars, "breakout")
 		ctx.note(player, "breakouts", 1)
-		if JD.CarsBy then -- (the big prison: its ways end in different places)
+		if JD.BreakoutStars > 0 then -- (27 Dec: 0 = out is out, a civilian again)
+			Police.setWanted(player, JD.BreakoutStars, "breakout")
+		end
+		if JD.CarsBy and JD.BreakoutStars > 0 then -- (the big prison: its ways end in different places)
 			tellPolice(player, way or how, spot.Position)
 		end
 	end

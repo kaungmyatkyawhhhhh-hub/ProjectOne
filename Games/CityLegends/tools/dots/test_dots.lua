@@ -363,7 +363,7 @@ local function press(x, y) moved(Vector2.new(x, y), true) stop() R.run(0.2) end
 local at = shown(layer)[1].Position
 press(at.X.Offset + 12, at.Y.Offset + 10)
 local card = pane:FindFirstChild("Who")
-check(card and card.Visible and card:FindFirstChild("PlayerName").Text == "Aung" and card:FindFirstChild("Side").Text == "Player", "a tap beside the dot: his name and side")
+check(card and card.Visible and card:FindFirstChild("PlayerName").Text == "Aung" and card:FindFirstChild("Side").Text == "Civilian", "a tap beside the dot: his name and side")
 if card then
 	check(card:FindFirstChild("Follow").Visible, "...and FOLLOW")
 	card:FindFirstChild("Follow").Activated:Fire()
@@ -387,7 +387,7 @@ at = shown(layer)[1].Position
 press(at.X.Offset, at.Y.Offset)
 local stars = 0
 for _, k in ipairs(card:GetChildren()) do if k.Name == "Star" and k.Visible then stars = stars + 1 end end
-check(card.Visible and stars == 3 and card:FindFirstChild("Side").Text == "Wanted", "a wanted player: his stars on the card, got " .. stars)
+check(card.Visible and stars == 3 and card:FindFirstChild("Side").Text == "Criminal", "a wanted player: his stars on the card, got " .. stars)
 card:FindFirstChild("Follow").Activated:Fire()
 R.run(0.5)
 check(S.map.getWaypoint() and S.map.getWaypoint().X > 40000, "following again")

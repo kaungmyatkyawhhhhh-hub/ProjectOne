@@ -142,7 +142,20 @@ function RobClient.paid(cash: number, lines: any)
 			go = function()
 				goTo(place.pos, "Rob_" .. place.id)
 				if jump then
-					(RobClient.travel :: any)("rob:" .. jump.id) -- (refused: the arrow shows the way, as before)
+					task.spawn(UI.fade, true, 0.25)
+					local r = (RobClient.travel :: any)("rob:" .. jump.id)
+					local root = Driving.getRoot()
+					-- (refused, or no ground there yet: the way to the nearest one, as before)
+					if not (r and r.ok and root and flat(root.Position, place.pos) < RD.JumpFar) then
+						UI.fade(false, 0.3)
+						if r and not r.ok then
+							UI.toast(tostring(r.message), Config.Theme.Warning)
+						end
+						local other = nextPlace()
+						if other and other.id ~= place.id then
+							goTo(other.pos, "Rob_" .. other.id)
+						end
+					end
 				end
 			end,
 		}

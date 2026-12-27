@@ -111,6 +111,10 @@ return function(E: any)
 		local open = math.clamp((mid - tapT) / (full - tapT), 0, 1) ^ K.Curve
 		return want * (tap + (1 - tap) * open)
 	end
+	-- how much higher a slope (its normal n) is, v further on
+	local function along(v: Vector3, n: Vector3): number
+		return -(n.X * v.X + n.Z * v.Z) / n.Y
+	end
 	function Driving.step(dt: number)
 		local s = E.get_state()
 		if not s or not s.root.Parent then
@@ -462,9 +466,6 @@ return function(E: any)
 		local actual = root.AssemblyLinearVelocity
 		local actualFlat = Vector3.new(actual.X, 0, actual.Z)
 		local plane = s.groundUp
-		local function along(v: Vector3, n: Vector3): number -- how much higher the slope n is, v further on
-			return -(n.X * v.X + n.Z * v.Z) / n.Y
-		end
 		-- (the body answers a moment later, half a frame and a little, so the wheels look that moment ahead)
 		local rolling = actualFlat / math.max(timeK, 0.05)
 		local ahead = rolling * (RD.Ahead + dt / 2)

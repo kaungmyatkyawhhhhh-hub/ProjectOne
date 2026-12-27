@@ -1,7 +1,12 @@
 -- test_slopes_checks.lua: what the car must do on ground that is not flat (run by test_slopes.lua)
--- arg[5] = the part to run: 1 to 4 = that car on every slope, more = edges, gaps, standing still, jumps
+-- arg[5] = the part to run: 1a 1b 1c to 4c = that car on a third of the slopes, more = edges, gaps, standing still, jumps
 local PART = arg[5]
-local ONE = tonumber(PART) and { CARS[tonumber(PART)] } or {}
+local ONE, THIRD = { CARS[tonumber(PART:sub(1, 1)) or 0] }, PART:sub(2)
+local SLOPES = {
+	a = { "foot 15%", "crest 15%", "dip 15%", "over the top 12%" },
+	b = { "garage up 30%", "garage down 30%", "ramp at an angle", "real flyover 10%", "real lip 26%" },
+	c = {},
+}
 local bad = 0
 local function check(ok, ...)
 	if not ok then bad = bad + 1 end
@@ -24,15 +29,16 @@ end
 local by = {}
 for _, l in ipairs({ PROFILES, EXTRA, REAL }) do for _, p in ipairs(l) do by[p[1]] = p end end
 
-if ONE[1] then
+if PART == "1a" then
 print("\nslopes at 10, 40 and 100 mph, 60 and 30 frames a second: how far the body is off the road's angle, for how long over 3 degrees,")
 print("the biggest gap under a wheel at the end of its spring, how deep in the road, time with no wheel on it")
 end
 for _, c in ipairs(ONE) do
-	for _, n in ipairs({ "foot 15%", "crest 15%", "dip 15%", "over the top 12%", "garage up 30%", "garage down 30%", "ramp at an angle", "real flyover 10%", "real lip 26%" }) do
+	for _, n in ipairs(SLOPES[THIRD]) do
 		local w = worst(c[1], by[n])
 		check(w.ang <= 5 and w.late <= 0.12 and w.air <= 0.35 and w.dig <= 0.35 and w.off == 0, "%s, %s: %.1f degrees at most (%s), %.2f s over 3; gap %.2f, dig %.2f, off the ground %.2f s", c[2], n, w.ang, w.at or "-", w.late, w.air, w.dig, w.off)
 	end
+	if THIRD ~= "c" then break end
 	local k = worst(c[1], by.kerb)
 	check(k.late <= 0.12 and k.high < 0.12 and k.off == 0 and k.dig < 0.6, "%s, kerb of 0.6: %.2f s until the nose is up, never higher than %.2f over it", c[2], k.late, k.high)
 	local t = worst(c[1], by["stud, left wheels"])

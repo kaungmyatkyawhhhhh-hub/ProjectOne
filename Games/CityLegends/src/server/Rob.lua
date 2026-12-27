@@ -4,7 +4,8 @@
 	           judges every movement the player's game sends
 	  bag      what is in it (attribute Loot) and what the way back costs: a crash, a police hit, and after a loud robbery
 	           every second you are late. Attribute LootMelt = server time from which it loses value
-	  shutter  a clock on a building (attribute Shutter_<id> = server time it is down). Still inside = the bag is gone
+	  shutter  a clock on a building (attribute Shutter_<id> = server time it is down). Still inside = the bag is gone, and who is
+	           wanted goes to the prison (27 Dec: with one player on the server nobody else could catch him)
 	  payout   the streak (one bag after the other without being caught) and the hour's limit
 	Each part has its switch in Config.Robberies; all of it is decided here.
 	Remotes: RobPush (to the client), RobCall ("hand", "letgo").
@@ -434,9 +435,17 @@ local function shut(id: string, s: Shutter)
 	for _, player in Players:GetPlayers() do
 		local root = footRoot(player)
 		if root and Rob.inside(id, root.Position) then
-			caught(player)
-			within[player] = nil;
-			(player.Character :: Model):PivotTo(s.out)
+			within[player] = nil
+			if Police.getWanted(player) > 0 and Police.lock then
+				Rob.letgo(player)
+				Rob.empty(player)
+				Rob.breakStreak(player)
+				Police.bust(player, nil, "shutter")
+			else
+				caught(player)
+				local character = player.Character :: Model
+				character:PivotTo(s.out)
+			end
 		end
 	end
 	if s.onShut then
@@ -456,7 +465,7 @@ end
 -- The streak and the pay
 ---------------------------------------------------------------------
 local streaks: { [Player]: { n: number, ends: number } } = {}
-local paidAt: { [Player]: number } = {}
+local jumps: { [Player]: { at: number, near: boolean } } = {} -- paid a moment ago: NEXT may bring him on (Rob.jump)
 local hours: { [number]: { at: number, paid: number } } = {} -- (by UserId: coming back doesn't start the hour again)
 
 function Rob.breakStreak(player: Player)
@@ -494,25 +503,39 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		limit = worth - cash,
 	}
 	Rob.empty(player)
-	paidAt[player] = os.clock()
+	jumps[player] = { at = os.clock(), near = false }
 	return cash, lines
 end
 
--- (27 Dec, Config.Robberies.Jump) NEXT on the pay card: where he and his car come out, or nil. Main.server's FastTravel does it.
--- Once after each pay; stars don't stop it (they stay on him), a police player close by does
+-- (27 Dec, Config.Robberies.Jump) NEXT on the pay card: where he and his car come out { place, way it looks }, or nil.
+-- Main.server's FastTravel does it. Once after each pay (and once "the card is up": go = false). His stars stay on him; with a
+-- police player anywhere near him or near the place he drives there himself. Somebody came out there just now: a car further back
+local cameOut: { [string]: { at: number, n: number } } = {}
 function Rob.jump(player: Player, id: string, go: boolean): { Vector3 }?
-	local at = (D.Jump :: any)[id]
-	local paid = paidAt[player]
-	if not at or not Rob.on("Jump") or not paid or os.clock() - paid > D.JumpTime then
+	local spot = (D.Jump :: any)[id]
+	local j = jumps[player]
+	if not spot or not Rob.on("Jump") or not j or os.clock() - j.at > D.JumpTime or (j.near and not go) then
 		return nil
 	end
 	if player:GetAttribute("CopNear") or workspace:GetAttribute("Rob_" .. id) then
 		return nil
 	end
-	if go then
-		paidAt[player] = nil
+	local root = Rob.rootOf(player)
+	for _, o in Players:GetPlayers() do
+		local r = if o:GetAttribute("Officer") then Rob.rootOf(o) else nil
+		if r and (flat(r.Position, spot[1]) < D.JumpCop or (root and flat(r.Position, root.Position) < D.JumpCop)) then
+			return nil
+		end
 	end
-	return at
+	if not go then
+		j.near = true
+		return spot
+	end
+	jumps[player] = nil
+	local c = cameOut[id]
+	c = { at = os.clock(), n = if c and os.clock() - c.at < 20 then (c.n + 1) % 4 else 0 }
+	cameOut[id] = c
+	return { spot[1] - spot[2] * (24 * c.n), spot[2] }
 end
 
 ---------------------------------------------------------------------
@@ -574,7 +597,7 @@ function Rob.init(c: any, police: any)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local l = locks[player]
-		locks[player], bags[player], streaks[player], within[player], paidAt[player] = nil, nil, nil, nil, nil
+		locks[player], bags[player], streaks[player], within[player], jumps[player] = nil, nil, nil, nil, nil
 		if l and l.letgo then
 			l.letgo(l.n)
 		end

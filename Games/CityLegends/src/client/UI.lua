@@ -356,8 +356,14 @@ UI.onCarKey = nil :: ((Enum.KeyCode) -> ())? -- a driving key from the phone's b
 UI.onNitroTouch = nil :: ((boolean) -> ())? -- the N2O button held / let go (Driving sets it)
 UI.showNitroButton = function(_on: boolean) end
 UI.showLaunchButton = function(_on: boolean) end -- (set when the touch controls are built)
-UI.onSprintTouch = nil :: (() -> ())? -- (2026-11-26) the on-foot SPRINT button tapped (client/Sprint)
-UI.setSprintButton = function(_show: boolean, _on: boolean) end -- (set when the touch controls are built)
+-- (27 Dec, owner: "most of the mobile players play pubg") a phone on foot, places as in PUBG Mobile (vault "2026-12-27 Phone controls -
+-- like PUBG.md"): the main button's middle, drawing px from the safe corner at the bottom right (PUNCH and FIRE share it), its size
+UI.MAIN = { x = 118, y = 78, size = 80 }
+UI.footPad = nil :: any -- everything of ours on foot, over the whole safe area (client/Sprint, GunsClient)
+UI.setSprintButton = function(_show: boolean, _on: boolean) end -- (client/Sprint: may he walk now. The main button comes and goes with it)
+UI.footAction = nil :: ((string?) -> ())? -- GET IN / RIDE / GET OUT by the thumb (setAction)
+UI.runSpot = nil :: ((Vector2) -> (Vector2, number))? -- (client/Sprint) where the run lock stands for a thumb that came down here
+UI.runMark = function(_at: Vector2?, _lit: boolean?) end
 UI.closeCarMenu = function() end
 -- (the dial: away on foot, in a PC's cockpit view, and behind the car menu on a narrow phone)
 local speedoOnFoot, speedoInterior, speedoAside = false, false, false
@@ -374,6 +380,189 @@ local speedoVisible: () -> ()
 --                  TC, cruise, engine, reset, photo, doors, put the car away)
 -- (24 Dec, owner: the approved drawing) black outlines, square tiles, drawn for a 390-high phone (Pack.scaled).
 -- Roblox's own thumbstick and jump button are off in a car (touchVisible).
+
+-- (27 Dec) the on-foot buttons are round, as the map is: its ring (our own picture), the tiles' colours and light. `b` is an empty
+-- ImageButton; the finger has its whole square. Returns its face: paint(kind), press(down), show(on)
+local ROUND: { [string]: { Color3 } } = {
+	tile = { Color3.fromRGB(64, 77, 101), Color3.fromRGB(41, 51, 69), Color3.fromRGB(20, 25, 36) },
+	red = { Color3.fromRGB(247, 88, 79), Color3.fromRGB(221, 41, 41), Color3.fromRGB(150, 20, 24) },
+	pick = { Color3.fromRGB(82, 171, 253), Color3.fromRGB(35, 121, 235), Color3.fromRGB(18, 73, 165) },
+}
+function UI.round(b: any, kind: string): any
+	local glow = Pack.piece("shadow", nil, { Name = "Glow", ImageColor3 = Color3.fromRGB(96, 178, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.5, 1.5), Visible = false, ZIndex = 0, Parent = b })
+	local disc = new("Frame", { Name = "Disc", BackgroundColor3 = WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = b })
+	new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = disc })
+	local fade = new("UIGradient", { Rotation = 90, Parent = disc })
+	local light = Pack.piece("gloss", nil, { Name = "Light", Size = UDim2.fromScale(1, 1), Parent = disc })
+	new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = light })
+	Pack.piece("rim", nil, { Name = "Rim", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 3, 1, 3), Parent = disc })
+	local face = {}
+	local now = ""
+	function face.paint(name: string)
+		if name ~= now then
+			now = name
+			local c = ROUND[name]
+			fade.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c[1]), ColorSequenceKeypoint.new(0.5, c[2]), ColorSequenceKeypoint.new(1, c[3]) })
+			light.ImageTransparency = if name == "tile" then 0.62 else 0.3
+			glow.Visible = name == "pick"
+		end
+	end
+	function face.press(down: boolean)
+		disc.BackgroundColor3 = if down then Color3.fromRGB(150, 150, 150) else WHITE -- (pressed: darker, as the tiles)
+	end
+	function face.show(on: boolean)
+		disc.Visible = on
+	end
+	face.paint(kind)
+	return face
+end
+
+-- a finger's drag turns the walking camera: also one that started on PUNCH or FIRE (d = screen px)
+function UI.turnCamera(d: Vector2)
+	local cam = workspace.CurrentCamera
+	if cam.CameraType ~= Enum.CameraType.Custom then
+		return
+	end
+	local focus, look = cam.Focus.Position, cam.CFrame.LookVector
+	local yaw = math.atan2(-look.X, -look.Z) - d.X * 0.0075
+	local pitch = math.clamp(math.asin(math.clamp(look.Y, -1, 1)) - d.Y * 0.0075, -1.2, 1.2)
+	cam.CFrame = CFrame.new(focus) * CFrame.fromEulerAnglesYXZ(pitch, yaw, 0) * CFrame.new(0, 0, (cam.CFrame.Position - focus).Magnitude)
+end
+
+-- on foot, as in PUBG Mobile: the main button under the right thumb, jump right over it, reload left under it, GET IN left over it; the
+-- weapon bar at the bottom middle is client/GunBar's. The run lock over the stick: client/Sprint
+local footOk = true -- (he may walk: no menu, no other camera)
+local footVisible = function() end
+local function buildFoot(sg: any, pills: any)
+	local foot = new("Frame", { Name = "Foot", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = sg })
+	UI.footPad = foot
+	local function spot(name: string, x: number, y: number, size: number): any
+		return Pack.scaled({ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -x, 1, -y), Size = UDim2.fromOffset(size, size), Parent = foot })
+	end
+	local main = spot("Holder", UI.MAIN.x, UI.MAIN.y, UI.MAIN.size) -- (client/Punch puts PUNCH in it; FIRE stands in the same place)
+	spot("Reload", 189, 31, 50) -- (client/GunsClient)
+	footVisible = function()
+		foot.Visible = hud.Visible and touchOnFoot and pills.Visible -- (a hand game and the lock card put the pills away)
+		main.Visible = footOk
+	end
+	pills:GetPropertyChangedSignal("Visible"):Connect(function()
+		footVisible()
+	end)
+	UI.setSprintButton = function(show: boolean)
+		if show ~= footOk then
+			footOk = show
+			footVisible()
+		end
+	end
+
+	-- GET IN, only at a car (words: client/OnFoot)
+	local getIn = spot("GetInSpot", 196, 112, 62)
+	getIn.Visible = false
+	local b = new("ImageButton", { Name = "GetIn", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = getIn })
+	local face = UI.round(b, "tile")
+	local pic = Pack.icon("cars", 28, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.35), ZIndex = 2, Parent = b })
+	local word = Pack.text("", 12, 3.4, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.69), Size = UDim2.new(1, 0, 0, 20), ZIndex = 2, Parent = b })
+	b.InputBegan:Connect(function()
+		face.press(true)
+	end)
+	b.InputEnded:Connect(function()
+		face.press(false)
+	end)
+	b.Activated:Connect(function()
+		Audio.click()
+		if UI.onAction then
+			UI.onAction()
+		end
+	end)
+	local says: string? = nil
+	UI.footAction = function(text: string?)
+		if text ~= says then -- (OnFoot asks every frame)
+			says = text
+			getIn.Visible = text ~= nil
+			face.press(false)
+			if text then
+				word.Text = text
+				Pack.setIcon(pic, if text == "GET OUT" then "out" else "cars")
+			end
+		end
+	end
+
+	-- JUMP is Roblox's own button (its rules, its key), in our look and beside the main button. Roblox makes it anew and puts it back
+	-- whenever it likes: we follow
+	local JUMP = { x = 41, y = 95, size = 62 }
+	local function dress(j: any)
+		if j.Name ~= "JumpButton" or not j:IsA("ImageButton") or j:FindFirstChild("Disc") then
+			return
+		end
+		local own = UI.round(j, "tile")
+		Pack.icon("up", 34, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.47), Size = UDim2.fromScale(0.72, 0.72), ZIndex = 2, Parent = j })
+		local function sit()
+			local k = Pack.scaleNow()
+			local at, size = UDim2.new(1, math.round(-(JUMP.x + JUMP.size / 2) * k), 1, math.round(-(JUMP.y + JUMP.size / 2) * k)), math.round(JUMP.size * k)
+			if j.Position ~= at then
+				j.Size = UDim2.fromOffset(size, size)
+				j.Position = at
+			end
+			j.ImageTransparency = 1
+		end
+		sit()
+		local links = {
+			workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(sit),
+			j:GetPropertyChangedSignal("Position"):Connect(sit),
+			j:GetPropertyChangedSignal("ImageRectOffset"):Connect(function() -- (Roblox changes its picture while it is pressed)
+				own.press(j.ImageRectOffset.X > 100)
+			end),
+		}
+		j.Destroying:Connect(function()
+			for _, l in links do
+				l:Disconnect()
+			end
+		end)
+	end
+	local function look(pad: any)
+		if pad.Name == "TouchGui" then
+			for _, d in pad:GetDescendants() do
+				dress(d)
+			end
+			pad.DescendantAdded:Connect(function(d: any)
+				task.defer(dress, d) -- (named and placed first)
+			end)
+		end
+	end
+	for _, pad in player.PlayerGui:GetChildren() do
+		look(pad)
+	end
+	player.PlayerGui.ChildAdded:Connect(look)
+
+	-- the run lock: over the thumb, but under the money and the level (they end 149 down); a thumb that came down too high has it on
+	-- their right. Also returns how far up it is, drawing px
+	local MARK = 44
+	UI.runSpot = function(from: Vector2): (Vector2, number)
+		local k = Pack.scaleNow()
+		local top = (149 + MARK / 2 + 3) * k
+		local up = math.clamp((from.Y - top) / k, 74, 100)
+		local y = from.Y - up * k
+		return Vector2.new(math.max(from.X, (if y < top - 1 then 168 + MARK / 2 else MARK / 2 + 3) * k), y), up
+	end
+	local mark: any, markFace: any = nil, nil
+	UI.runMark = function(at: Vector2?, lit: boolean?)
+		if not at then
+			if mark then
+				mark.Visible = false
+			end
+			return
+		end
+		if not mark then
+			mark = Pack.scaled({ Name = "RunLock", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(MARK, MARK), ZIndex = 5, Parent = foot })
+			markFace = UI.round(mark, "tile")
+			Pack.icon("lock", 24, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), ZIndex = 2, Parent = mark })
+		end
+		mark.Position = UDim2.fromOffset(at.X, at.Y)
+		markFace.paint(if lit then "pick" else "tile")
+		mark.Visible = true
+	end
+end
+
 function UI.buildTouchControls()
 	local sg = new("ScreenGui", {
 		Name = "TouchDrive",
@@ -442,28 +631,7 @@ function UI.buildTouchControls()
 		end
 		return b, word
 	end
-	-- (2026-11-26) on foot: the SPRINT button left of Roblox's jump button (a tap toggles it;
-	-- client/Sprint switches it off when you stop walking), gold while on
-	local sprintHolder = cluster(sg, Vector2.new(1, 1), UDim2.new(1, -104, 1, -24), 66, 66)
-	sprintHolder.Visible = false
-	local sprintBtn, sprintWord = touchButton(sprintHolder, "SPRINT", UDim2.new(0, 0, 1, 0), UDim2.fromOffset(66, 66), "tile", function()
-		if UI.onSprintTouch then
-			UI.onSprintTouch()
-		end
-	end, function() end)
-	sprintBtn.Name = "SprintButton"
-	local sprintShown, sprintLit = false, false
-	UI.setSprintButton = function(show: boolean, on: boolean)
-		show = show and hud.Visible and touchOnFoot
-		if show ~= sprintShown then
-			sprintShown = show
-			sprintHolder.Visible = show
-		end
-		if on ~= sprintLit then
-			sprintLit = on
-			Pack.paint(sprintBtn, if on then "pick" else "tile")
-		end
-	end
+	buildFoot(sg, pills)
 	-- (24 Dec, owner: "our gui looks super plain") the pedals say what they do: a glow and a line of light at the foot, GAS green,
 	-- BRAKE red
 	local glows = {}
@@ -794,6 +962,7 @@ local function touchVisible()
 		if not touchHolder.Visible then
 			UI.closeCarMenu()
 		end
+		footVisible()
 	end
 	if UI.isTouch then
 		pcall(function()
@@ -2670,7 +2839,11 @@ function UI.setAction(text: string?, key: string?)
 			end
 		end)
 	end
-	showPill(actionPill :: Pill, text, key)
+	local foot = if touchOnFoot then UI.footAction else nil -- (27 Dec: a phone on foot has it by the thumb)
+	showPill(actionPill :: Pill, if foot then nil else text, key)
+	if UI.footAction then
+		UI.footAction(if foot then text else nil)
+	end
 end
 
 function UI.setTowAction(text: string?, key: string?)
@@ -3003,7 +3176,7 @@ showLevel = function(level: number, reward: number)
 	Audio.ui("LevelUp") -- (26 Nov: the night-drive stinger; the music steps back under it)
 end
 
--- (27 Dec) the police banner (YOU ARE WANTED, CAUGHT) stood on top of the LEVEL band: news waits while it is up, and a level
+-- (27 Dec) the police banner (YOU ARE A CRIMINAL, BUSTED) stood on top of the LEVEL band: news waits while it is up, and a level
 -- that nobody had time to read comes back after it
 function UI.setBigWords(on: boolean)
 	UI.bigWords = on

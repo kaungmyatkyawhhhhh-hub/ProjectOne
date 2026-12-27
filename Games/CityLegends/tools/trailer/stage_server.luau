@@ -3,7 +3,7 @@
 -- Server of a Studio test Play, pasted into execute_luau BEFORE film_client.luau. MODE = "off" takes everything away again.
 -- It puts three cars far up in the air (the client moves them) and keeps the places loaded where the camera is, not the player.
 local MODE = "on"
-local DATA = {cars={hero={id="lambrini_lp750"},taxi={id="toyoka_chaser",look={paint={236,186,34},accent={24,24,26},finish="gloss",plate="TAXI"},job="taxi"},patrol={id="toyoka_chaser",look={paint={244,246,250},accent={28,56,138},finish="gloss",plate="POLICE"},job="police"}},places={avenue={34690,60,26900},park={32700,200,37700},downtown={36050,60,44000}}}
+local DATA = {cars={hero={id="lambrini_lp750"},patrol={id="toyoka_chaser",look={paint={244,246,250},accent={28,56,138},finish="gloss",plate="POLICE"},job="police"}},places={avenue={34690,60,26900},park={32700,200,37700},prison={35136,60,27667}}}
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")

@@ -375,9 +375,9 @@ local function toeOf(o, P, side)
 	local half = o.parts[side .. "Foot"].Size / 2
 	return (piecesOf(o, jointsOf(P))[side .. "Foot"] * V3(0, -half.Y, -half.Z)).Z
 end
-local function gaitOf(o, long)
-	local a = DATA.anims.run_bag_look_back
-	local keys, g = a.keys, { T = {}, line = {}, per = a.length / long, long = a.length }
+local function gaitOf(o, long, name)
+	local a = DATA.anims[name]
+	local keys, g = a.keys, { T = {}, line = {}, per = a.length / long, long = a.length, keys = a.keys }
 	local half = keys[4].t - keys[2].t
 	-- a foot stays down as long as the ground needs to pass under its swing
 	local stay = clamp((toeOf(o, keys[3], "Left") - toeOf(o, keys[2], "Left")) * g.per, 0.05, half * 0.6)
@@ -406,7 +406,7 @@ local function runPose(o, g, t)
 	if i % 2 == 0 then -- a foot is down: its hip turns so that the toes stay on their spot
 		local side = if i % 4 == 2 then "Left" else "Right"
 		local hip = "hip" .. string.sub(side, 1, 1)
-		local want = toeOf(o, DATA.anims.run_bag_look_back.keys[i], side) + (t - T[i]) / g.per
+		local want = toeOf(o, g.keys[i], side) + (t - T[i]) / g.per
 		for _ = 1, 3 do
 			local z = toeOf(o, P, side)
 			P[hip] += 1
@@ -423,7 +423,7 @@ local function getaway(p, o, t, car)
 	local way, slide = p.way, DATA.anims.slide_into_seat
 	local eye = car.model:GetAttribute("Eye") or V3(-1.3, 1, 0)
 	if not o.gait then
-		o.gait, o.slide = gaitOf(o, way.long), {}
+		o.gait, o.slide = gaitOf(o, way.long, "run_bag_look_back"), {}
 		local T, last = { slide.length }, { [2] = eye.X, [3] = -1.1, [4] = eye.Z - 0.5, [5] = 0 }
 		for c = 2, 5 do
 			local v = {}
@@ -453,6 +453,22 @@ local function getaway(p, o, t, car)
 	P.sit, P.sitK = eye.Y + car.h / 2, smooth((u - 0.4) / 0.28)
 	local want = groundOf(p.car, t) * CF(o.slide[2](u), 0, o.slide[4](u)) * ANG(0, rad(o.slide[5](u)), 0)
 	return heading.Rotation:Lerp(want.Rotation, smooth(u / 0.2)) + want.Position, P
+end
+
+-- he waits behind his door (the pose p.wait), then runs his way (p.run)
+local function breakout(p, o, t)
+	local way = p.way
+	o.out = o.out or gaitOf(o, way.long, p.run)
+	local s = clamp(way.run(t), 0, way.long)
+	local P, Q = runPose(o, o.out, o.out.long * s / way.long), poseOf(DATA.anims[p.wait], t - p.at)
+	Q.ankleL, Q.ankleR = Q.kneeL - Q.hipL - Q.pelPitch, Q.kneeR - Q.hipR - Q.pelPitch -- (standing: the soles flat on the ground)
+	local k = smooth((t - p.path[1][1]) / 0.2)
+	for ch, v in Q do
+		P[ch] = v + (P[ch] - v) * k
+	end
+	P.fly = P.fly and P.fly * k
+	local from, f = way.at(s), way.at(s + 1) - way.at(s - 1)
+	return CFrame.lookAt(from, from + V3(f.X, 0, f.Z)), P
 end
 
 ---------------------------------------------------------------------
@@ -831,8 +847,203 @@ local function newProp(p)
 	model.Parent = stage
 	return o
 end
+---------------------------------------------------------------------
+-- the prison (shots 3 and 12): copies of a cell door, the cable's handle and a search lamp that go by the film's clock. The
+-- game's own go by the server's: they are unseen while ours are in the picture
+---------------------------------------------------------------------
+local jail, held = nil, {}
+local function hold(o, key, value)
+	local h = held[o]
+	if not h or o[key] ~= value then -- (the game may write it again: the last thing it wanted is given back)
+		h = { key = key, was = o[key] }
+		held[o] = h
+		o[key] = value
+	end
+end
+local function letGo()
+	for o, h in held do
+		o[h.key] = h.was
+	end
+	table.clear(held)
+end
+local function kitPiece(kit, name)
+	local from = find(kit, name)
+	if not from then
+		return nil
+	end
+	local c = from:Clone()
+	c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CFrame = true, false, false, false, AWAY
+	c.Parent = stage
+	return { part = c, off = from:GetAttribute("Off") or CFrame.identity }
+end
+local function jailCast()
+	if jail ~= nil then
+		return
+	end
+	local kit, data = ReplicatedStorage:FindFirstChild("PrisonKit"), ReplicatedStorage:FindFirstChild("Shared")
+	data = kit and data and data:FindFirstChild("PrisonData")
+	local JD = data and try("loading PrisonData", require, data)
+	if not JD then
+		jail = false
+		say("the big prison is not in this version: shots 3 and 12 have no door, no cable, no search lamp", true)
+		return
+	end
+	jail = { JD = JD, F = JD.Frame, game = {}, door = kitPiece(kit, "CellDoor"), handle = kitPiece(kit, "CableHandle"), head = kitPiece(kit, "LampHead"), glass = kitPiece(kit, "LampGlass") }
+end
+local function hang(piece, where) -- (where: in the prison's own plan)
+	if piece then
+		piece.part.CFrame = jail.F * where * piece.off
+	end
+end
+local function jailAway()
+	letGo()
+	if jail then
+		for _, name in { "door", "handle", "head", "glass" } do
+			if jail[name] then
+				jail[name].part.CFrame = AWAY
+			end
+		end
+		if jail.ray then
+			jail.disc.CFrame, jail.ray.Enabled = AWAY, false
+		end
+		jail.rig, jail.game = nil, {}
+	end
+end
+-- the pieces of the game's own rig (client/JailClient: only there near the prison) that ours stand in for; its lamp's circle
+-- and beam are copied
+local function jailRig(shot)
+	local rig, p = workspace:FindFirstChild("JailRig"), shot.prison
+	if rig == jail.rig then
+		return
+	end
+	jail.rig, jail.game = rig, {}
+	local count = {}
+	local function off(o, key, value)
+		table.insert(jail.game, { o, key, value })
+	end
+	for _, o in rig and rig:GetChildren() or {} do
+		local name = o.Name
+		count[name] = (count[name] or 0) + 1
+		local lamp = p.lamp and count[name] == p.lamp.i
+		if name == "CableHandle" and p.cable or lamp and (name == "LampHead" or name == "LampGlass") then
+			off(o, "LocalTransparencyModifier", 1)
+		elseif name == "CellDoor" and p.door and (jail.F:PointToObjectSpace(o.Position) - jail.JD.Cells[p.door.cell].door).Magnitude < 7 then
+			off(o, "LocalTransparencyModifier", 1)
+		elseif name == "LampCircle" and lamp then
+			if not jail.disc then
+				jail.disc = o:Clone()
+				jail.disc.Parent = stage
+			end
+			for _, d in o:GetDescendants() do
+				if d:IsA("Light") or d:IsA("SurfaceGui") then
+					off(d, "Enabled", false)
+				end
+			end
+		end
+	end
+	local base = p.lamp and rig and rig:FindFirstChild("Base")
+	local head = base and jail.JD.Lamps[p.lamp.i].Head
+	for _, b in base and base:GetChildren() or {} do
+		if b:IsA("Beam") and b.Attachment0 and (b.Attachment0.Position - head).Magnitude < 0.5 then
+			off(b, "Enabled", false)
+			if not jail.ray and jail.disc then
+				local own = kitPiece(rig, "Base")
+				own.part:ClearAllChildren()
+				own.part.CFrame = jail.F
+				local top, foot = Instance.new("Attachment"), Instance.new("Attachment")
+				top.CFrame, top.Parent, foot.Parent = CF(head), own.part, own.part
+				jail.foot, jail.ray = foot, b:Clone()
+				jail.ray.Attachment0, jail.ray.Attachment1 = top, foot
+				jail.ray.Parent = own.part
+			end
+		end
+	end
+	if rig and p.lamp and not jail.ray then
+		say("shot " .. shot.n .. ": the search lamp's beam was not found in JailRig", true)
+	end
+end
+local function drawJail(shot, t)
+	local p = shot.prison
+	if not p or not jail then
+		return
+	end
+	local JD = jail.JD
+	jailRig(shot)
+	for _, g in jail.game do
+		hold(g[1], g[2], g[3])
+	end
+	if p.door then
+		hang(jail.door, CF(JD.Cells[p.door.cell].door + JD.DoorWay * (JD.DoorSlide * at(p.door.keys, t))))
+	end
+	if p.lamp then
+		local L = JD.Lamps[p.lamp.i]
+		local spot = L.at(p.lamp.from + t - shot.from) + V3(0, L.floor, 0)
+		local head = CFrame.lookAt(L.Head, spot)
+		hang(jail.head, head)
+		hang(jail.glass, head)
+		if jail.ray then
+			jail.disc.CFrame, jail.foot.CFrame, jail.ray.Enabled = jail.F * CF(spot + V3(0, 0.13, 0)), CF(spot + V3(0, 0.3, 0)), true
+			for _, d in jail.disc:GetDescendants() do
+				if d:IsA("Light") or d:IsA("SurfaceGui") then
+					d.Enabled = true
+				end
+			end
+		end
+	end
+end
+-- what of the prison is not there yet: its rooms hang in the scene only near the camera and come back piece by piece, its
+-- lamps go on a few at a time (client/WorldFx), its moving pieces are built near it (client/JailClient)
+local function jailMissing(shot)
+	local p = shot.prison
+	if not p or not jail then
+		return nil
+	end
+	local map = workspace:FindFirstChild("Yangon") or workspace:FindFirstChild("Yangon1to1")
+	local home = map and map:FindFirstChild(jail.JD.Model)
+	for _, name in p.rooms do
+		local room = home and home:FindFirstChild(name)
+		if not room or #room:GetChildren() < (room:GetAttribute("Pieces") or 1) then
+			return "the prison's " .. name
+		end
+		for _, d in p.lights and room:GetDescendants() or {} do
+			if d:IsA("Light") and not d.Enabled then
+				return "the light of " .. d.Parent.Name
+			end
+		end
+	end
+	return if workspace:FindFirstChild("JailRig") then nil else "the prison's gates and lamps (JailRig)"
+end
+-- the ride on the cable: the handle where the game has it s seconds after he took it (PrisonData.cableAt), the pose of
+-- client/PrisonBits, both hands on its bar
+local BAR, WALL = V3(0, -2.6, 0), -429 -- (the bar under the cable; over the wall he pulls his legs up)
+local function ride(p, o, t)
+	local JD, F, s = jail.JD, jail.F, t - p.start
+	local h, C = JD.cableAt(s), JD.Cable
+	local along = (C.To - C.From).Unit
+	local grip = CFrame.lookAt(h, h + along)
+	hang(jail.handle, grip)
+	local tuck, P = smooth(1 - abs(h.X - WALL) / 13), {}
+	for ch, v in DATA.rest do
+		P[ch] = v
+	end
+	local hip = 14 + math.sin(s * 5) * 5 + 76 * tuck
+	P.shL, P.shR, P.sabL, P.sabR, P.elL, P.elR = 172, 172, -16, -16, 0, 0
+	P.hipL, P.hipR, P.kneeL, P.kneeR = hip, hip, 18 + 82 * tuck, 18 + 82 * tuck
+	P.nkPitch = -14 -- (he looks where he goes)
+	local X = jointsOf(P)
+	local all = piecesOf(o, X)
+	-- he hangs behind his hands while it gets faster, in front of them while it slows down
+	local lean = clamp((JD.cableAt(s + 0.1) - h * 2 + JD.cableAt(s - 0.1)):Dot(along) * 40, -16, 16)
+	local turn = (F * CFrame.lookAt(h, h + V3(along.X, 0, along.Z)) * ANG(-rad(lean), 0, 0)).Rotation
+	o.root.CFrame = turn + (F * (grip * BAR) - turn * ((all.LeftHand.Position + all.RightHand.Position) / 2))
+	return X
+end
+
 -- everything a shot needs, made once
 local function cast(shot)
+	if shot.prison then
+		jailCast()
+	end
 	for _, c in shot.cars do
 		if cars[c.who] == nil then
 			cars[c.who] = newCar(c.who) or false
@@ -952,8 +1163,21 @@ local function drawPerson(p, t)
 	if not o then
 		return
 	end
+	if p.act == "cable" then
+		if not jail then
+			o.root.CFrame = AWAY
+			return
+		end
+		local X = ride(p, o, t)
+		for j, m in o.m do
+			m.Transform = X[j]
+		end
+		return
+	end
 	local ground, P
-	if p.act == "getaway" then
+	if p.act == "breakout" then
+		ground, P = breakout(p, o, t)
+	elseif p.act == "getaway" then
 		if t >= p.swap then
 			o.root.CFrame = AWAY
 			return
@@ -1250,6 +1474,7 @@ local function enter(shot)
 			o.root.CFrame = AWAY
 		end
 	end
+	jailAway()
 	if shot.kind ~= "crate" then
 		crateStop()
 	elseif S.expoOurs then
@@ -1271,6 +1496,7 @@ local function draw(moving)
 	for _, p in shot.props do
 		drawProp(p, t)
 	end
+	drawJail(shot, t)
 	if shot.kind == "logo" then
 		local k = shot.scale
 		local u = clamp((t - k[1][1]) / (k[2][1] - k[1][1]), 0, 1)
@@ -1409,10 +1635,20 @@ local function interest(shot, t)
 	local c = shot.cars[1]
 	return if c then c.way.at(c.way.run(t)) else (if shot.cam then shot.camLook(t) else shot.place and V3(table.unpack(DATA.places[shot.place])) or AWAY.Position)
 end
+-- what the camera follows
+local function subject(shot, t)
+	local p = shot.prison and shot.people[1]
+	if not p then
+		return interest(shot, t)
+	elseif p.act == "cable" then
+		return if jail then jail.F * (jail.JD.cableAt(t - p.start) - V3(0, 6, 0)) else p.way.at(0)
+	end
+	return p.way.at(clamp(p.way.run(t), 0, p.way.long))
+end
 -- the parts round what is filmed and the building kit's tiles: the same number four times in a row
 local function settle(shot, t, most, least)
 	S.t = t
-	local began, same, last, parts, tiles, open = os.clock(), 0, -1, 0, 0, 0
+	local began, same, last, parts, tiles, open, gone = os.clock(), 0, -1, 0, 0, 0, nil
 	repeat
 		task.wait(0.2)
 		parts, tiles, open = #workspace:GetPartBoundsInRadius(interest(shot, t), 250), 0, 0
@@ -1421,10 +1657,11 @@ local function settle(shot, t, most, least)
 			tiles += 1
 			open += if f:GetAttribute("Built") then 0 else 1
 		end
-		same = if parts + tiles * 1e5 == last and open == 0 then same + 1 else 0
+		gone = jailMissing(shot)
+		same = if parts + tiles * 1e5 == last and open == 0 and not gone then same + 1 else 0
 		last = parts + tiles * 1e5
 	until (same >= 4 and os.clock() - began >= least) or os.clock() - began > most
-	say(string.format("shot %d at %.2f: %d parts within 250 studs, %d of %d kit tiles built, %.1f s%s", shot.n, t, parts, tiles - open, tiles, os.clock() - began, if same < 4 then " (STILL LOADING)" elseif parts < 20 then " (EMPTY? look before you film)" else ""))
+	say(string.format("shot %d at %.2f: %d parts within 250 studs, %d of %d kit tiles built, %.1f s%s", shot.n, t, parts, tiles - open, tiles, os.clock() - began, if same < 4 then " (STILL LOADING" .. (if gone then ", NOT THERE: " .. gone else "") .. ")" elseif parts < 20 then " (EMPTY? look before you film)" else ""))
 end
 -- the heights in the storyboard were measured in the road data: here every way comes down on the road that is really there
 local function snap(shot)
@@ -1445,6 +1682,9 @@ local function snap(shot)
 	local worst, none = 0, 0
 	for _, list in { shot.cars, shot.props, shot.people } do
 		for _, c in list do
+			if c.act == "cable" then
+				continue -- (he hangs in the air)
+			end
 			local off, sorted = {}, {}
 			for i, k in c.path do
 				local hit = workspace:Raycast(V3(k[2], k[3] + 4, k[4]), V3(0, -9, 0), rp)
@@ -1471,16 +1711,16 @@ local function snap(shot)
 	if worst ~= 0 or none > 0 then
 		say(string.format("shot %d: moved to the real road, at most %.2f studs%s", shot.n, worst, if none > 0 then ", NO GROUND under " .. none .. " points" else ""))
 	end
-	-- what stands between the camera and the car (only what rays can see; look for wires yourself)
+	-- what stands between the camera and the car or the man (only what rays can see; look for wires yourself)
 	local seen = {}
 	for i = 0, 8 do
 		local t = shot.from + (shot.to - shot.from) * i / 8
-		if shot.cam and shot.cars[1] and shot.n ~= 9 then
-			local from, to = shot.camPos(t), interest(shot, t) + V3(0, 2, 0)
+		if shot.cam and (shot.cars[1] or shot.prison) and shot.n ~= 9 then
+			local from, to = shot.camPos(t), subject(shot, t) + V3(0, 2, 0)
 			local hit = workspace:Raycast(from, (to - from) * 0.9, rp)
 			if hit and not seen[hit.Instance] then
 				seen[hit.Instance] = true
-				say(string.format("shot %d at %.2f: %s stands between the camera and the car", shot.n, t, hit.Instance.Name))
+				say(string.format("shot %d at %.2f: %s stands between the camera and what it films", shot.n, t, hit.Instance.Name))
 			end
 		end
 	end
@@ -1727,6 +1967,7 @@ function FILM.stop()
 	try("the crate", crateStop)
 	try("the hand game", handStop)
 	try("the traffic", cityBack)
+	try("the prison", jailAway)
 	for _, c in cars do
 		if c then
 			c.root.CFrame, c.root.AssemblyLinearVelocity = AWAY, Vector3.zero
@@ -1752,6 +1993,7 @@ function FILM.stop()
 	table.clear(cars)
 	table.clear(props)
 	table.clear(people)
+	jail = nil
 	S.shot, S.list, S.until_ = nil, nil, nil
 	task.spawn(server, "back", nil, 5)
 	return "everything is back"
@@ -1763,6 +2005,6 @@ function FILM.done()
 	return "everything is back and the stage is gone"
 end
 -- for the test without Studio (test_trailer.py)
-FILM.inside = { S = S, cameraOf = cameraOf, bodyOf = bodyOf, shots = shots, cars = cars, props = props, people = people, groundOf = groundOf, piecesOf = piecesOf, posed = posed, poseOf = poseOf, getaway = getaway, anims = DATA.anims }
+FILM.inside = { S = S, cameraOf = cameraOf, bodyOf = bodyOf, shots = shots, cars = cars, props = props, people = people, groundOf = groundOf, piecesOf = piecesOf, posed = posed, poseOf = poseOf, getaway = getaway, subject = subject, anims = DATA.anims }
 _G.FILM = FILM
 return "film player ready: " .. #shots .. " shots. First _G.FILM.still(5, 10.5)"

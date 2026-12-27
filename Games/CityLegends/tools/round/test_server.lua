@@ -10,6 +10,10 @@ warn = function(...) warned[#warned + 1] = table.concat({ ... }, " ") end
 local list, logs = {}, {}
 local Players -- (a server's own: the loops of the one before see nobody)
 R.services.TeleportService = {}
+R.services.Teams = {}
+BrickColor = BrickColor or { new = function(n) return n end }
+local make = Instance.new
+Instance.new = function(class) return class == "Team" and {} or make(class) end
 local guid = 0
 R.services.HttpService = { GenerateGUID = function() guid = guid + 1 return "try" .. guid end }
 R.services.RunService.IsServer = function() return true end
@@ -55,7 +59,7 @@ local function server(o)
 	local flat = { PointToObjectSpace = function(_, v) return v end, PointToWorldSpace = function(_, v) return v end }
 	S.at = "cell"
 	mods.PrisonData = { On = true, Cells = { 1, 2 }, standAt = function() return Vector3.new(0, 3, 0) end, Exits = { Vector3.new(0, 0, 900) }, CarsBy = {}, Frame = flat, Seconds = 90, StartSeconds = 300, StartDoor = 2, DoorAfter = 6, DoorAgain = 3,
-		BailFrac = 0.1, BailMost = 5000, BreakoutStars = 2, SeenSeconds = 0.5, Model = "Prison", Truck = { Out = 10, Back = 20 }, Cable = { Seconds = 4, Reach = 9, Stand = Vector3.new(0, 3, 0) }, Grate = {},
+		BailFrac = 0.1, BailMost = 5000, BreakoutStars = 0, SeenSeconds = 0.5, Model = "Prison", Truck = { Out = 10, Back = 20 }, Cable = { Seconds = 4, Reach = 9, Stand = Vector3.new(0, 3, 0) }, Grate = {},
 		zone = function() return S.at end, wayOut = function() return S.way end, blocked = function() return false end, lit = function() return nil end,
 		truck = function() return { riding = false, round = S.at == "truck" and 15 or 0, z = 0 } end, inTruck = function() return S.at == "truck" end }
 	local names = { [900] = "the street" }
@@ -85,7 +89,6 @@ local function server(o)
 			ctx.setSpawnAt(p, "outside: " .. way)
 			ctx.spawnCar(p, S.saves[p].Selected)
 		end
-		if way ~= "time" and way ~= "bail" and S.prison ~= "nocar" then S.police.setWanted(p, 2, "breakout") end
 		if S.prison ~= "old" and Jail.onOut then Jail.onOut(p, way) end
 	end
 	function S.out(p, way)
@@ -193,51 +196,83 @@ local function old(job) return { Claimed = true, Owned = { nisun_gtr = true }, S
 local function rest(p, S) -- arrested, and out again
 	task.spawn(require("Jail").lock, p)
 	R.run(4)
-	check(p.Character and p:GetAttribute("Lockup"), p.Name .. ": arrested, on his feet in the cell")
+	check(p.Character and p:GetAttribute("Lockup") and p.Team.Name == "Prisoners", p.Name .. ": arrested, a prisoner on his feet in the cell")
 	S.out(p, "truck")
 	R.run(2)
-	check(S.car(p) == S.saves[p].Selected and p:GetAttribute("Wanted") == 2, p.Name .. ": out again, in his own car with 2 stars")
+	check(S.car(p) == S.saves[p].Selected and not p:GetAttribute("Wanted") and p.Team.Name == "Civilians", p.Name .. ": out again, a civilian in his own car")
 end
 
 ---------------------------------------------------------------------
--- a new player breaks out, by every way
+-- a new civilian robs, is caught and gets out, by every way: civilian, criminal, prisoner, civilian
 ---------------------------------------------------------------------
 for _, kind in ipairs({ "real", "new", "old" }) do
 	for _, way in ipairs(kind == "real" and { "drain", "cable", "truck", "gate", "time" } or { "drain", "cable", "truck", "blackout", "time", "bail" }) do
 		local S = server({ prison = kind })
 		local p = S.join("New " .. way, fresh())
-		local who = "new player, " .. way .. (kind == "old" and " (a prison that never calls onOut)" or kind == "real" and " (the real Jail.lua)" or "")
-		check(p:GetAttribute("Guide") == 1, who .. ": the first drive would start")
-		local t0 = R.now
-		local r = S.side(p, "out")
-		check(r.ok and r.go == "cell" and (p.how == "start" or kind == "real"), who .. ": goes to a cell, how = start")
-		while not p.Character and R.now - t0 < 9 do R.run(0.1) end
-		check(R.now - t0 <= 5, who .. ": on his feet " .. string.format("%.1f", R.now - t0) .. " s after the tap (5 at most)")
-		check(p:GetAttribute("Guide") == nil and S.saves[p].Activities.guide == 1, who .. ": the first drive waits and stays saved")
-		check(p:GetAttribute("RoundNew") and p:GetAttribute("Side") == "out" and not p:GetAttribute("Bail"), who .. ": no shop cards, no bail")
-		R.run(5)
-		S.out(p, way)
-		R.run(12)
-		local free = way == "time" or way == "bail"
-		check(p:GetAttribute("PickCar") and not S.car(p) and p.Character, who .. ": outside on foot, he picks a car now")
-		check(kind ~= "real" or way ~= "time" or p.moved, who .. ": the prison put him outside its walls")
-		check((p:GetAttribute("Wanted") or 0) == (free and 0 or 2), who .. ": " .. (free and "no stars" or "2 stars"))
+		local who = "new civilian, " .. way .. (kind == "old" and " (a prison that never calls onOut)" or kind == "real" and " (the real Jail.lua)" or "")
+		check(p.Team.Name == "Civilians", who .. ": a civilian before he picks")
+		local r = S.side(p, "drive")
+		check(r.ok and r.go == "drive" and p:GetAttribute("Guide") == 1, who .. ": the first drive starts")
 		S.claim(p, "toyoka_ae86")
-		local id, at = S.car(p)
-		check(id == "toyoka_ae86" and at == (kind == "real" and way == "time" and "the street" or "outside: " .. way) and not p:GetAttribute("PickCar"), who .. ": in the car he picked, outside that way out")
-		R.run(2)
+		R.run(1)
 		require("Rob").onOpen(p)
+		p:SetAttribute("Wanted", 2)
 		p:SetAttribute("Loot", 1500)
+		check(p.Team.Name == "Criminals", who .. ": a robbery makes him a criminal")
+		check(S.side(p, "police").ok == false, who .. ": no hiding with the police now")
+		R.run(2)
 		p:SetAttribute("Loot", nil)
+		p:SetAttribute("Wanted", nil) -- (Police.bust)
+		local t0 = R.now
+		task.spawn(require("Jail").lock, p)
+		while not p.Character and R.now - t0 < 9 do R.run(0.1) end
+		check(R.now - t0 <= 5 and p.Team.Name == "Prisoners", who .. ": a prisoner on his feet " .. string.format("%.1f", R.now - t0) .. " s after the arrest (5 at most)")
+		check(not S.car(p), who .. ": his car does not wait inside")
+		R.run(10)
+		if way == "time" and kind == "real" then R.run(90) else S.out(p, way) end
+		R.run(12)
+		check(p.Team.Name == "Civilians" and not p:GetAttribute("Wanted"), who .. ": out = a civilian again, no stars")
+		local id, at = S.car(p)
+		check(id == "toyoka_ae86" and at == (kind == "real" and (way == "time" or way == "bail") and "the street" or "outside: " .. way), who .. ": his car waits outside that way out, got " .. tostring(at))
 		S.ctx.note(p, "heists", 1)
 		local steps, tries = S.steps(p)
-		check(steps == "1 2 3 4 5 6" and tries == 1, who .. ": the funnel counts 1 to 6, got " .. steps)
-		check(not p:GetAttribute("RoundNew"), who .. ": paid, no longer new")
-		p:SetAttribute("Wanted", nil)
+		check(steps == "1 2 3 4 5" and tries == 1, who .. ": the funnel counts 1 to 5, got " .. steps)
 		rest(p, S)
 		check(select(2, S.steps(p)) == 1, who .. ": an arrest is not a new start")
-		check(S.saves[p].Activities.guide == 1, who .. ": the first drive is still saved")
 	end
+end
+
+---------------------------------------------------------------------
+-- a police player does something bad (the real Police.lua)
+---------------------------------------------------------------------
+do
+	local S = server({})
+	local P = require("Police")
+	local said = {}
+	local remote = S.ctx.remote
+	S.ctx.remote = function(kind, name) if name == "PoliceEvent" then return { FireClient = function(_, _, m) said[#said + 1] = m.kind end, FireAllClients = function() end } end return remote(kind, name) end
+	S.ctx.jobs = S.jobs
+	P.init(S.ctx)
+	local p = S.join("Bad cop", old("police"))
+	S.side(p, "police")
+	R.run(3)
+	check(p.Team.Name == "Police", "on duty: the police")
+	P.setWanted(p, 2, "atm")
+	check(not p:GetAttribute("Wanted"), "police: no stars while he does his job")
+	check(P.mayRob(p) == false and P.mayRob(p) == false and said[1] == "norob" and #said == 1 and p:GetAttribute("Officer"), "police: the first try only warns him, once")
+	R.run(30)
+	check(P.mayRob(p) == false and #said == 2 and p:GetAttribute("Officer"), "police: half a minute later it is a first try again")
+	R.run(3)
+	check(P.mayRob(p) == true and said[3] == "turned" and not p:GetAttribute("Officer") and p.Team.Name == "Civilians", "police: he does it again = the job is gone")
+	P.setWanted(p, 2, "atm")
+	check(p.Team.Name == "Criminals" and P.mayRob(p), "...and he is a criminal like everybody")
+	check(S.side(p, "police").ok == false, "...with no way back while they look for him")
+	check(S.saves[p].Activities.jobs.xp.police >= 700, "...his police rank stays saved, got " .. tostring(S.saves[p].Activities.jobs.xp.police))
+	local locked
+	P.lock = function(x) locked = x end
+	P.bust(p, nil, "shutter")
+	R.run(0.2)
+	check(locked == p and P.getWanted(p) == 0 and said[#said] == "busted", "the shutter: off to the prison without a police player")
 end
 
 ---------------------------------------------------------------------
@@ -261,7 +296,7 @@ do
 	check(S.job(p, "quit").ok and p:GetAttribute("PickCar"), "new police quits: now he picks his first car")
 	S.claim(p, "toyoka_ae86")
 	check(S.car(p) == "toyoka_ae86" and not p:GetAttribute("Officer"), "new police quits: in his own car")
-	check(S.steps(p) == "1", "police: one funnel step")
+	check(S.steps(p) == "1 2", "police: picked and in a car")
 
 	p = S.join("New drive", fresh())
 	r = S.side(p, "drive")
@@ -269,45 +304,42 @@ do
 	S.claim(p, "nisun_350z")
 	check(S.car(p) == "nisun_350z" and not p:GetAttribute("PickCar") and not p:GetAttribute("RoundNew"), "new, just drive: picks, then drives")
 
-	p = S.join("Old out", old("police"))
+	p = S.join("Old civilian", old("police"))
 	check(p:GetAttribute("Officer"), "returning police: on the job from the save")
-	r = S.side(p, "out")
-	R.run(3)
-	check(r.go == "cell" and not p:GetAttribute("Officer") and S.saves[p].Activities.jobs.xp.police == 700, "returning, break out: off the police job, the rank stays")
-	S.out(p, "cable")
-	R.run(3)
-	check(S.car(p) == "nisun_gtr" and p:GetAttribute("Wanted") == 2 and not p:GetAttribute("PickCar"), "returning, break out: his own car, 2 stars, no pick")
-	check(S.jobs.firstDrive(p, "nisun_gtr") == false, "returning, break out: the next car is not sent to a job's base")
-	check(not p:GetAttribute("RoundNew"), "returning: not new")
+	r = S.side(p, "drive")
+	R.run(1)
+	S.drive(p)
 	local s = S.saves[p]
 	check(s.Goals.Done.mile1 and s.Goals.Streak.Day == 4 and s.Goals.Streak.Last == 77 and s.Rewards.Gifts == 3 and s.Activities.guide == 99 and s.Cash == 90000, "returning: goals, streak, gifts and cash untouched")
-	p:SetAttribute("Wanted", nil)
-	rest(p, S)
+	check(not p:GetAttribute("RoundNew"), "returning: not new")
 
 	p = S.join("Old police", old(nil))
 	r = S.side(p, "police")
 	R.run(2)
 	check(r.go == "car" and select(3, S.car(p)) == "police" and p:GetAttribute("Officer") >= 2, "returning, police: his rank is back")
 
-	-- in the game: police -> break out -> just drive, police -> just drive
-	r = S.side(p, "out")
-	R.run(3)
-	check(r.go == "cell" and not S.car(p) and p.Character, "in the game: police to the prison")
+	-- in the game: police -> prison -> police -> civilian
+	check(S.side(p, "out").ok == false, "nobody picks criminal")
+	R.run(1)
+	S.jobs.leave(p)
+	task.spawn(require("Jail").lock, p)
+	R.run(4)
 	check(S.side(p, "police").ok == false, "in the cell nobody changes side")
 	S.out(p, "drain")
 	R.run(3)
+	p:SetAttribute("Wanted", 2)
 	check(S.side(p, "police").ok == false, "with stars nobody changes side")
 	p:SetAttribute("Wanted", nil)
 	p:SetAttribute("Loot", 900)
 	check(S.side(p, "police").ok == false, "with a bag nobody changes side")
 	p:SetAttribute("Loot", nil)
 	p.busy = true
-	check(S.side(p, "out").ok == false, "in the middle of a race nobody changes side")
+	check(S.side(p, "drive").ok == false, "in the middle of a race nobody changes side")
 	p.busy = nil
 	R.run(1)
 	r = S.side(p, "police")
 	R.run(2)
-	check(r.ok and select(3, S.car(p)) == "police", "in the game: robber to police")
+	check(r.ok and select(3, S.car(p)) == "police", "in the game: civilian to police")
 	r = S.side(p, "drive")
 	R.run(2)
 	check(r.ok and not p:GetAttribute("Officer") and S.car(p) == "nisun_gtr", "in the game: just drive ends the police job, own car")
@@ -324,30 +356,28 @@ do
 end
 
 ---------------------------------------------------------------------
--- leaving in the middle, a prison that isn't there or forgets things, the switch off
+-- leaving in the middle, a prison that forgets the car, the switch off
 ---------------------------------------------------------------------
 do
 	local S = server({})
 	for _, when in ipairs({ 0.2, 2, 5 }) do
-		local p = S.join("Leaver " .. when, fresh())
-		task.spawn(function() S.remotes.RoundCall.OnServerInvoke(p, "out") end)
+		local p = S.join("Leaver " .. when, old(nil))
+		task.spawn(function() require("Jail").lock(p) end)
 		R.run(when)
 		if when == 5 then S.out(p, "drain") R.run(0.2) end
 		S.leave(p)
 		R.run(20)
-		check(not S.cars[p] and S.saves[p].Claimed == false and S.saves[p].Activities.guide == 1, "leaves " .. when .. " s after the tap: the save starts fresh next time")
+		check(not S.cars[p], "leaves " .. when .. " s after the arrest: nothing comes after him")
 	end
-	S = server({ prison = "none" })
-	local p = S.join("No prison", fresh())
-	local r = S.side(p, "out")
-	check(r.ok and r.go == "drive" and p:GetAttribute("Guide") == 1 and p:GetAttribute("Side") == "drive", "no prison in the place: the old start")
 	S = server({ prison = "nocar" })
-	p = S.join("Forgotten", old(nil))
-	S.side(p, "out")
+	local p = S.join("Forgotten", old(nil))
+	S.side(p, "drive")
+	S.drive(p)
+	task.spawn(require("Jail").lock, p)
 	R.run(3)
 	S.out(p, "drain")
 	R.run(12)
-	check(S.car(p) == "nisun_gtr" and p:GetAttribute("Wanted") == 2, "a prison that brings no car and no stars: they come anyway")
+	check(S.car(p) == "nisun_gtr" and not p:GetAttribute("Wanted"), "a prison that brings no car: it comes anyway")
 
 	S = server({ on = false })
 	p = S.join("Switch off", fresh())
@@ -364,6 +394,6 @@ do
 	R.run(2)
 	check(S.car(p) == "nisun_gtr", "switch off: out of the prison as before")
 end
-for i, w in ipairs(warned) do if not w:find("no cell for No prison") then check(false, "a warning: " .. w) end end
+for _, w in ipairs(warned) do check(false, "a warning: " .. w) end
 print(string.format("server: %d checks, %d wrong", checks, bad))
 os.exit(bad == 0 and 0 or 1)

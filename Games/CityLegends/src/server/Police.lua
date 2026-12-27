@@ -25,7 +25,7 @@ local Police = {}
 export type Camera = { pos: Vector3, face: Vector3, id: number }
 Police.cameras = {} :: { Camera }
 
-type Track = { left: number, saw: number, chased: boolean, lastFlash: { [number]: number } }
+type Track = { left: number, saw: number, chased: boolean, lastFlash: { [number]: number }, warned: number }
 local tracks: { [Player]: Track } = {}
 local ctx: any
 local PoliceEvent: RemoteEvent
@@ -35,10 +35,11 @@ Police.onBusted = {} :: { (player: Player) -> () }
 Police.lock = nil :: ((player: Player) -> ())?
 Police.robbed = function(_id: string, _who: Player) end
 
+local WARN_SECONDS = 20
 local function track(player: Player): Track
 	local t = tracks[player]
 	if not t then
-		t = { left = 0, saw = -math.huge, chased = false, lastFlash = {} }
+		t = { left = 0, saw = -math.huge, chased = false, lastFlash = {}, warned = -math.huge }
 		tracks[player] = t
 	end
 	return t
@@ -72,11 +73,21 @@ function Police.setWanted(player: Player, level: number, reason: string?)
 	PoliceEvent:FireClient(player, { kind = "wanted", level = level, old = old, reason = reason })
 end
 
--- police players and people in the lockup can't rob (the bank, the gems, ATMs, parked cars)
+-- somebody tries a robbery or a parked car. Not from the lockup. A police player is only warned the first time; doing it
+-- again costs him the job (27 Dec, owner: "criminal is later when civilians or police do something bad")
 function Police.mayRob(player: Player): boolean
 	if player:GetAttribute("Officer") then
-		PoliceEvent:FireClient(player, { kind = "norob" })
-		return false
+		local t = track(player)
+		local since = os.clock() - t.warned
+		if since > WARN_SECONDS then
+			t.warned = os.clock()
+			PoliceEvent:FireClient(player, { kind = "norob" })
+			return false
+		elseif since < 1 then
+			return false -- (the same press)
+		end
+		ctx.jobs.leave(player)
+		PoliceEvent:FireClient(player, { kind = "turned" })
 	end
 	return player:GetAttribute("Lockup") == nil
 end
@@ -226,7 +237,8 @@ end
 ---------------------------------------------------------------------
 -- Busted / escaped
 ---------------------------------------------------------------------
-function Police.bust(player: Player, officer: Player?)
+-- why = "shutter": nobody caught him, the robbed building closed on him (server/Rob)
+function Police.bust(player: Player, officer: Player?, why: string?)
 	if Police.getWanted(player) <= 0 then
 		return
 	end
@@ -242,7 +254,7 @@ function Police.bust(player: Player, officer: Player?)
 	for _, f in Police.onBusted do
 		task.spawn(f, player)
 	end
-	PoliceEvent:FireClient(player, { kind = "busted", fine = fine, by = officer and officer.DisplayName })
+	PoliceEvent:FireClient(player, { kind = "busted", fine = fine, by = officer and officer.DisplayName, why = why })
 	if Police.lock then
 		task.spawn(Police.lock, player)
 	end

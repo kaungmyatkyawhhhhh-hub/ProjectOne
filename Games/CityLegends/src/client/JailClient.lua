@@ -651,6 +651,25 @@ local function complete(root: BasePart): boolean
 	return workspace:Raycast(root.Position, v(0, -8, 0), ray) ~= nil
 end
 
+-- its meshes and the pictures of its materials
+local function things(room: Instance): { Instance }
+	local list, seen = {}, {}
+	for _, d in room:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(list, d)
+			local name = d.MaterialVariant
+			if name ~= "" and not seen[name] then
+				seen[name] = true
+				local variant = MaterialService:FindFirstChild(name, true)
+				if variant then
+					table.insert(list, variant)
+				end
+			end
+		end
+	end
+	return list
+end
+
 -- arrested: the BUSTED banner over the street, then black, then on your feet in the cell
 local entering = 0
 local function enter()
@@ -684,10 +703,10 @@ local function enter()
 	local map = Config.mapRoot()
 	local s = map and map:FindFirstChild(JD.Model)
 	local room = s and s:FindFirstChild(JD.Room)
-	if room then -- (the meshes themselves, at most 3 s)
+	if room then -- (its meshes and materials, at most 3 s)
 		local loaded = false
 		task.spawn(function()
-			pcall(ContentProvider.PreloadAsync, ContentProvider, room:GetChildren())
+			pcall(ContentProvider.PreloadAsync, ContentProvider, things(room))
 			loaded = true
 		end)
 		local till = os.clock() + 3
@@ -710,36 +729,6 @@ local function enter()
 	UI.fade(false, 0.4)
 end
 
--- (27 Dec) while he still chooses his side: the cells, their pictures and materials come in, so the first look is the finished cell
-local asked = false
-function JailClient.getReady()
-	if asked or not JD.On or not JD.Grate then
-		return
-	end
-	asked = true
-	task.spawn(function()
-		pcall(player.RequestStreamAroundAsync, player, F:PointToWorldSpace(JD.Cells[1].stand), 8)
-		local map = Config.mapRoot()
-		local s = map and map:FindFirstChild(JD.Model)
-		if not s then
-			asked = false
-			return
-		end
-		local list, seen = {}, {}
-		for _, d in s:GetDescendants() do
-			if d:IsA("MeshPart") then
-				table.insert(list, d)
-			end
-			local name = if d:IsA("BasePart") then d.MaterialVariant else ""
-			if name ~= "" and not seen[name] then
-				seen[name] = true
-				table.insert(list, MaterialService:FindFirstChild(name, true))
-			end
-		end
-		pcall(ContentProvider.PreloadAsync, ContentProvider, list)
-	end)
-end
-
 local function onEvent(info: any)
 	if type(info) ~= "table" then
 		return
@@ -754,7 +743,7 @@ local function onEvent(info: any)
 		redEdges(false)
 		hot = false
 		if info.how == "breakout" then
-			UI.popup("YOU GOT OUT", 0, Theme.Money)
+			UI.popup("YOU ARE A CIVILIAN AGAIN", 0, Theme.Money)
 			Audio.play(JD.OutSound, if JD.Grate then 1 else 0.6)
 		end
 		-- (Main.client's tryAttach puts you in the car and fades back in; this is only for when no car comes)

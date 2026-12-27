@@ -213,7 +213,7 @@ if MODE == "old" then
 		forget(a)
 		lock(a) run(3)
 		putAt(a, w[2], w[3], w[4]) run(0.4)
-		want(outs[a] == "breakout" and stars[a] == 2 and notes[a].breakouts == 1 and spawnAt[a] == J.Exits[1], "old: out " .. w[1], J.zone(Vector3.new(w[2], w[3], w[4])))
+		want(outs[a] == "breakout" and not stars[a] and notes[a].breakouts == 1 and spawnAt[a] == J.Exits[1], "old: out " .. w[1], J.zone(Vector3.new(w[2], w[3], w[4])))
 		want(said(cop, "breakout") == nil, "old: no message to the police, as before")
 	end
 	forget(a)
@@ -226,7 +226,7 @@ if MODE == "old" then
 		if truck.moving or truck.riding or truck.round < T.Leave then putAt(a, T.X, 5, truck.z) end
 		run(1 / 60)
 	end
-	want(outs[a] == "truck" and stars[a] == 2, "old: out in the truck", tostring(outs[a]))
+	want(outs[a] == "truck" and not stars[a], "old: out in the truck", tostring(outs[a]))
 	forget(a)
 	lock(a) run(3)
 	for _, h in ipairs({ "pull", "fuse", "cable", "x", 5 }) do want(Jail.call(a, h, 1).ok == false, "old: no hands") end
@@ -372,9 +372,9 @@ if BIG then
 					local info, news = said(a, "free"), said(cop, "breakout")
 					local spot = false
 					for _, cf in ipairs(J.CarsBy[way]) do spot = spot or cf == spawnAt[a] end
-					want(info.how == "breakout" and info.way == way and stars[a] == 2 and notes[a].breakouts == 1 and clean(a), way .. ": 2 stars, noted once")
+					want(info.how == "breakout" and info.way == way and not stars[a] and notes[a].breakouts == 1 and clean(a), way .. ": no stars, noted once")
 					want(spot and getCar(a) ~= nil and J.zone(J.Frame:PointToObjectSpace(spawnAt[a].Position)) == "out", way .. ": his car waits outside that way")
-					want(news and news.way == way and news.name == "Aung" and news.pos == spawnAt[a].Position and #told[cop] == 1 and not told[bystander], way .. ": every officer hears where, nobody else")
+					want(not news and not told[bystander], way .. ": out is out, nobody is sent after him")
 				else
 					ctx.despawn(a)
 					outs[a] = nil

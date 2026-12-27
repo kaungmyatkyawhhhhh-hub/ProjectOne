@@ -376,6 +376,8 @@ end
 -- firing
 ---------------------------------------------------------------------
 local fireHolder: any, fireButton: any, fireWord: any = nil, nil, nil
+local fireFace: any = nil -- (a phone on foot: round, UI.round; in the car the tile it was)
+local loadButton: any, loadFace: any = nil, nil -- (a phone on foot: RELOAD)
 local barOn = false
 
 local function bullets(id: string): number
@@ -572,12 +574,20 @@ local function run(on: boolean)
 	end
 end
 
--- FIRE sits over Roblox's own jump button, wherever that is on this screen (in the car: over the steering arrows, under the car's level)
+-- on a phone FIRE is the main button, where PUNCH stands without a gun (UI.MAIN); in the car over the steering arrows, under the car's level
+local fireRound = false
 local function placeFire()
-	local gui = player.PlayerGui:FindFirstChild("TouchGui")
-	local jump = gui and gui:FindFirstChild("JumpButton", true)
 	local k = Pack.scaleNow()
-	if Driving.isDriving() then
+	local inCar = Driving.isDriving()
+	if touch and fireRound == inCar then
+		fireRound = not inCar
+		fireFace.show(fireRound)
+		if fireRound then
+			fireButton.Image = ""
+			fireButton:FindFirstChild("Mat"):Destroy() -- (paint puts it back for the car)
+		end
+	end
+	if inCar then
 		if touch then
 			fireHolder.AnchorPoint = Vector2.new(0, 1)
 			fireHolder.Position = UDim2.new(0, 16 * k, 1, -95 * k)
@@ -585,21 +595,61 @@ local function placeFire()
 			fireHolder.AnchorPoint = Vector2.new(0.5, 1)
 			fireHolder.Position = UDim2.new(1, -430 * k, 1, -176 * k)
 		end
-	elseif jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
-		fireHolder.AnchorPoint = Vector2.new(0.5, 1)
-		local screen = UI.screen().AbsoluteSize
-		local at = jump.AbsolutePosition + Vector2.new(jump.AbsoluteSize.X / 2, 0) - UI.screen().AbsolutePosition
-		fireHolder.Position = UDim2.fromOffset(math.min(at.X, screen.X - 56 * k), at.Y - 10 * k)
 	else
-		fireHolder.AnchorPoint = Vector2.new(1, 1)
-		fireHolder.Position = UDim2.new(1, -16 * k, 1, -104 * k)
+		fireHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+		fireHolder.Position = UDim2.new(1, -UI.MAIN.x * k, 1, -UI.MAIN.y * k)
 	end
+end
+
+-- RELOAD (a phone on foot, with a gun out): a full magazine before it is empty. The server counts the bullets too: it is asked first, and
+-- the button is there only when it knows the question (attribute Reload on the remote, server/Guns)
+local loading = false
+local function reload()
+	local id = gunOut()
+	if not id or loading or os.clock() < (readyAt[id] or 0) or bullets(id) >= G.Guns[id].mag then
+		return
+	end
+	loading, firing = true, false
+	local yes = ask("reload", id)
+	loading = false
+	if yes == true then
+		ammo[id] = G.Guns[id].mag
+		readyAt[id] = os.clock() + G.Guns[id].reload
+		Audio.play(G.Guns[id].load, 0.4)
+		task.delay(G.Guns[id].reload, paintBar)
+	end
+	paintBar()
+end
+local function buildReload()
+	local spot = UI.footPad and UI.footPad:FindFirstChild("Reload")
+	if not spot or loadButton then
+		return
+	end
+	loadButton = Pack.new("ImageButton", { Name = "ReloadButton", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = spot })
+	loadFace = UI.round(loadButton, "tile")
+	Pack.text("RELOAD", 11.5, 3.4, { Name = "Word", ZIndex = 2, Parent = loadButton })
+	loadButton.InputBegan:Connect(function()
+		loadFace.press(true)
+	end)
+	loadButton.InputEnded:Connect(function()
+		loadFace.press(false)
+	end)
+	loadButton.Activated:Connect(function()
+		Audio.ui("Tab")
+		reload()
+	end)
 end
 
 local function build()
 	local size = q(96, 60)
 	fireHolder = Pack.scaled({ Name = "Fire", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -104), Size = UDim2.fromOffset(q(size, 80), q(size, 80)), Visible = false, Parent = UI.screen() })
 	fireButton = Pack.piece("red", nil, { Name = "FireButton", Size = UDim2.fromScale(1, 1), Parent = fireHolder }, "ImageButton")
+	if touch then
+		fireFace = UI.round(fireButton, "red")
+		fireFace.show(false)
+		fireRound = false
+		buildReload()
+	end
 	fireWord = Pack.text("FIRE", q(26, 19), q(6, 4.5), { Name = "Word", ZIndex = 2, Parent = fireButton })
 	local held: InputObject? = nil
 	local last = Vector2.zero
@@ -618,6 +668,9 @@ local function build()
 	fireButton.InputBegan:Connect(function(input: InputObject)
 		if not held and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
 			held, last = input, Vector2.new(input.Position.X, input.Position.Y)
+			if fireFace then
+				fireFace.press(true)
+			end
 			down()
 		end
 	end)
@@ -625,20 +678,16 @@ local function build()
 	UserInputService.InputChanged:Connect(function(input)
 		if held and input == held and not Driving.isDriving() then
 			local p = Vector2.new(input.Position.X, input.Position.Y)
-			local d = (p - last) * 0.0075
+			UI.turnCamera(p - last)
 			last = p
-			local cam = camera()
-			if cam.CameraType == Enum.CameraType.Custom then
-				local focus, look = cam.Focus.Position, cam.CFrame.LookVector
-				local yaw = math.atan2(-look.X, -look.Z) - d.X
-				local pitch = math.clamp(math.asin(math.clamp(look.Y, -1, 1)) - d.Y, -1.2, 1.2)
-				cam.CFrame = CFrame.new(focus) * CFrame.fromEulerAnglesYXZ(pitch, yaw, 0) * CFrame.new(0, 0, (cam.CFrame.Position - focus).Magnitude)
-			end
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if held and (input == held or (input.UserInputType == Enum.UserInputType.MouseButton1 and held.UserInputType == Enum.UserInputType.MouseButton1)) then
 			held = nil
+			if fireFace then
+				fireFace.press(false)
+			end
 			up()
 		end
 	end)
@@ -722,11 +771,16 @@ local function refresh()
 		UI.fireOnFoot = fireHolder.Visible and not inCar -- (the gift rows end under it: Activities)
 		UI.fireInCar = fireHolder.Visible and inCar -- (the chat opens there: Main.client)
 	end
+	local gun = if id then G.Guns[id] else nil
 	if fireHolder.Visible then
 		placeFire()
-		Pack.paint(fireButton, if inCar and firing then "pick" else "red")
-		local gun = if id then G.Guns[id] else nil
-		fireWord.Text = if gun and gun.cuffs then "CUFF" elseif gun and gun.stun then "STUN" else "FIRE"
+		if not fireRound then
+			Pack.paint(fireButton, if inCar and firing then "pick" else "red")
+		end
+		fireWord.Text = if gun and gun.cuffs then "CUFF" elseif gun and gun.stun then "ZAP" else "FIRE"
+	end
+	if loadButton then
+		loadButton.Visible = fireHolder.Visible and not inCar and gun ~= nil and not gun.cuffs and not gun.stun and call:GetAttribute("Reload") == true
 	end
 	if inCar and not target then
 		firing = false

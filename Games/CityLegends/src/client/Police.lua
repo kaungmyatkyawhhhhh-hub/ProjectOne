@@ -383,7 +383,7 @@ local function onEvent(info: any)
 				elseif info.reason == "gems" then "GEM ROBBERY"
 				elseif info.reason == "car theft" then "CAR STOLEN"
 				else ""
-			showBanner("YOU ARE WANTED", why, STAR_ON, 2.5) -- (how many stars: they are at the top)
+			showBanner("YOU ARE A CRIMINAL", why, STAR_ON, 2.5) -- (how many stars: they are at the top)
 		end
 	elseif info.kind == "camera" then
 		flashFrame.BackgroundTransparency = 0.05
@@ -407,17 +407,19 @@ local function onEvent(info: any)
 	elseif info.kind == "busted" then
 		wanted = 0
 		local fine = tonumber(info.fine) or 0
-		showBanner("BUSTED", if fine > 0 then `Fine {formatCash(fine)}` elseif info.by then "Caught by " .. tostring(info.by) else "Off to the lockup", STAR_ON, 3)
+		showBanner("BUSTED", if fine > 0 then `Fine {formatCash(fine)}` elseif info.by then "Caught by " .. tostring(info.by) elseif info.why == "shutter" then "The shutter locked you in" else "Off to the lockup", STAR_ON, 3)
 		Audio.play("RobCaught", 0.9)
 	elseif info.kind == "escaped" then
 		wanted = 0
 		local reward = tonumber(info.reward) or 0
-		showBanner("ESCAPED", if reward > 0 then `Bounty +{formatCash(reward)}` else "", Theme.Money, 4)
+		showBanner("ESCAPED", if reward > 0 then `Bounty +{formatCash(reward)}` else "You are a civilian again", Theme.Money, 4)
 		if not SoundPlay.play("Escaped", 1) then
 			Audio.cutUp(3, "ESCAPED")
 		end
 	elseif info.kind == "norob" then
-		UI.toast("Police can't rob: quit the job first", Theme.Warning)
+		UI.toast("Do it again and you lose your police job", Theme.Warning)
+	elseif info.kind == "turned" then
+		UI.toast("You are not police any more", Theme.Danger)
 	end
 end
 

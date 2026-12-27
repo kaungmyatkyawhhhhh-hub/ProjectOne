@@ -116,7 +116,7 @@ local function collect(player: Player)
 	local before = lastPos[player] or here
 	lastPos[player] = here
 	for _, b in bags do
-		if not b.got[player] and math.abs(b.pos.Y - here.Y) < 14 and passed(before, here, b.pos) < T.BagR and Police.mayRob(player) then
+		if not b.got[player] and math.abs(b.pos.Y - here.Y) < 14 and passed(before, here, b.pos) < T.BagR and not player:GetAttribute("Officer") and Police.mayRob(player) then
 			if ((player:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
 				b.got[player] = true -- (said once a bag)
 				Luxe.fire(player, { kind = "full" })

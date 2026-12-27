@@ -39,7 +39,7 @@ local function scenes(R)
 		Main.open(true)
 		R.run(1)
 	end
-	local function sides() return has("police") and has("out") and has("drive") end
+	local function sides() return has("police") and has("drive") and not has("out") end
 
 	begin(false, nil, true)
 	check(has("en") and not sides(), "new: the language first")
@@ -47,27 +47,26 @@ local function scenes(R)
 	check(sides() and not has("en"), "new: then the sides")
 	key(Enum.KeyCode.Backspace) key(Enum.KeyCode.Escape)
 	check(sides(), "new: no way round it")
-	for _, b in ipairs({ "out", "police" }) do
+	for _, b in ipairs({ "drive", "police" }) do
 		local c = has(b)
 		check(c.AbsoluteSize.X > 200 and c.AbsoluteSize.Y > 150, b .. ": a big card on a small phone, " .. math.floor(c.AbsoluteSize.X) .. " x " .. math.floor(c.AbsoluteSize.Y))
 	end
-	check(has("drive").AbsoluteSize.Y >= 44, "just drive: high enough for a thumb, " .. math.floor(has("drive").AbsoluteSize.Y))
 	local big = 0
 	for _, d in ipairs(gui():GetDescendants()) do if d:IsA("TextLabel") and d.TextSize > big then big = d.TextSize end end
 	check(big <= 60, "no words over 60 px, got " .. big)
-	local out = has("out")
-	out.Activated:Fire() out.Activated:Fire() has("police").Activated:Fire()
+	local cop = has("police")
+	cop.Activated:Fire() cop.Activated:Fire() has("drive").Activated:Fire()
 	R.run(1)
-	check(#did == 1 and did[1] == "side out" and #heard == 1, "new, break out: one tap counts once, one sound, no car pick: " .. table.concat(did, ", "))
+	check(#did == 1 and did[1] == "side police" and #heard == 1, "new, police: one tap counts once, one sound, no car pick: " .. table.concat(did, ", "))
 
 	begin(false, "en", true)
 	push("police")
 	check(#did == 1 and did[1] == "side police", "new, police: " .. table.concat(did, ", "))
 	begin(false, "en", true)
 	push("drive")
-	check(did[1] == "side drive (told)" and has("nisun_350z"), "new, just drive: told the server, then the pick of three")
+	check(did[1] == "side drive (told)" and has("nisun_350z"), "new, civilian: told the server, then the pick of three")
 	push("nisun_350z")
-	check(did[2] == "claim nisun_350z" and did[3] == "drive nisun_350z" and not Main.isOpen(), "new, just drive: one tap and he drives")
+	check(did[2] == "claim nisun_350z" and did[3] == "drive nisun_350z" and not Main.isOpen(), "new, civilian: one tap and he drives")
 
 	begin(true, "en", true)
 	check(has("DRIVE") and not sides(), "returning: the menu he knows")
@@ -76,10 +75,10 @@ local function scenes(R)
 	push("Close")
 	check(not sides() and has("DRIVE"), "returning: the X goes back to the menu")
 	push("DRIVE") push("drive")
-	check(did[1] == "side drive (told)" and did[2] == "drive nisun_gtr" and not Main.isOpen(), "returning, just drive: his car as before")
+	check(did[1] == "side drive (told)" and did[2] == "drive nisun_gtr" and not Main.isOpen(), "returning, civilian: his car as before")
 	begin(true, "en", true)
-	push("DRIVE") push("out")
-	check(#did == 1 and did[1] == "side out", "returning, break out")
+	push("DRIVE") push("police")
+	check(#did == 1 and did[1] == "side police", "returning, police")
 
 	-- in the game: Menu > More > Change side; DRIVE goes back to driving
 	R.driving = true

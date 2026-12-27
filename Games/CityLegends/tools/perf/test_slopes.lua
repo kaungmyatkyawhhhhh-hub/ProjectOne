@@ -184,7 +184,8 @@ local function noseUp() local l = s.root.CFrame.LookVector return math.deg(math.
 -- the nose's angle in a frame's worth of 1/60 s against the road's own (jitter), how far the body jumped over its ride height
 function R.over(id, speed, prof, fps, log)
 	ground = prof[2]
-	start(id, speed, prof.back and prof[4] + 25 or prof[3] - 35)
+	local lead = speed <= 10 and 14 or 35 -- (studs of flat road before and after)
+	start(id, speed, prof.back and prof[4] + lead or prof[3] - lead)
 	hull = 0
 	local dt = 1 / fps
 	local ideal = prof[5] or prof[2] -- (the road without its cracks)
@@ -193,7 +194,7 @@ function R.over(id, speed, prof, fps, log)
 	local last, lastRoad
 	local v0 = s.vel.Magnitude
 	if prof.back then s.vel = -s.vel s.lastCommand, s.root.AssemblyLinearVelocity = s.vel, s.vel end
-	for i = 1, math.ceil((prof[4] - prof[3] + 70) / v0 / dt) do
+	for i = 1, math.ceil((prof[4] - prof[3] + 2 * lead) / v0 / dt) do
 		s.vel = s.vel * (v0 / math.max(s.vel.Magnitude, 1))
 		R.want.throttle = prof.back and 0 or 0.3
 		frame(dt)

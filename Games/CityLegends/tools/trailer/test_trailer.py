@@ -1,6 +1,6 @@
 """test_trailer.py: the film player without Studio: compiles both texts, plays the 14 shots on a fake clock (test_trailer.lua), measures what
 came out and draws top_view.png and poses.png.   python tools/trailer/test_trailer.py   (needs lua 5.4 on the PATH, or LUA=path)"""
-import glob, math, os, re, shutil, subprocess, sys, tempfile
+import glob, json, os, re, shutil, subprocess, sys, tempfile
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,8 +34,12 @@ for name in ("film_client", "stage_server"):
     check(r.strip().endswith("undeclared names: 0"), f"{name}: every name is declared")
 open(f"{tmp}/DriverBody.lua", "w", encoding="utf-8").write(luau.convert(read(f"{ROOT}/src/client/DriverBody.lua"), "DriverBody")[0])
 D = make_trailer.data()
+for name in ("JailData", "PrisonData"):  # (the game's own numbers: the frame, the cable, the lamps)
+    open(f"{tmp}/{name}.lua", "w", encoding="utf-8").write(luau.convert(read(f"{ROOT}/src/shared/{name}.lua"), name)[0])
 ground = [k[1:4] for s in D["shots"] for part in ("cars", "props", "people") for c in s[part] for k in c["path"]]
-open(f"{tmp}/plan.lua", "w").write("return " + make_trailer.lua({"ground": ground}))
+off, info = (json.loads(read(f"{ROOT}/tools/prison_kit/{n}.json")) for n in ("off", "PrisonBits.info"))
+kit = {n: [a - b for a, b in zip(info[n]["centre"], off[n])] for n in ("CellDoor", "CableHandle", "LampHead", "LampGlass")}
+open(f"{tmp}/plan.lua", "w").write("return " + make_trailer.lua({"ground": ground, "kit": kit}))
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 for how in ("", "bare", "high"):
     r = subprocess.run([lua, f"{HERE}/test_trailer.lua", tmp, f"{ROOT}/tools/ui_pack/roblox.lua", f"{tmp}/run{how}.txt", how], capture_output=True, text=True, encoding="utf-8", errors="replace")

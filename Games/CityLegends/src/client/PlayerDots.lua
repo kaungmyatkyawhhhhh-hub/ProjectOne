@@ -33,9 +33,9 @@ local rgb = Color3.fromRGB
 -- side -> the kit's sign, its colour, its word
 local LOOK: { [number]: { icon: string, color: Color3, word: string } } = {
 	[DotData.POLICE] = { icon = "shield", color = rgb(84, 150, 255), word = "Police" },
-	[DotData.WANTED] = { icon = "star", color = rgb(255, 72, 64), word = "Wanted" },
-	[DotData.PRISON] = { icon = "lock", color = rgb(255, 150, 50), word = "In prison" },
-	[DotData.FREE] = { icon = "player", color = Pack.WHITE, word = "Player" },
+	[DotData.WANTED] = { icon = "star", color = rgb(255, 72, 64), word = "Criminal" },
+	[DotData.PRISON] = { icon = "lock", color = rgb(255, 150, 50), word = "Prisoner" },
+	[DotData.FREE] = { icon = "player", color = Pack.WHITE, word = "Civilian" },
 }
 local ORDER = { DotData.POLICE, DotData.WANTED, DotData.PRISON, DotData.FREE }
 local FRIEND, EDGE = rgb(255, 204, 60), 1.28 -- (the gold edge: the same sign, this much bigger, behind it)

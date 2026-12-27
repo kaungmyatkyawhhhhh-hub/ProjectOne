@@ -36,7 +36,7 @@ local FUNNELS: { [string]: { string } } = {
 	Shop = { "Shop opened", "Prices seen", "Buy window opened", "Bought" },
 	Offer = { "Offer shown", "Buy window opened", "Bought" },
 	ShortCash = { "Short of cash", "Offer shown", "Buy window opened", "Bought" },
-	Round = { "Side picked", "In the cell", "Out of the prison", "In the car", "First robbery started", "Paid" }, -- (27 Dec: server/Round; steps 2 to 6 only for Break out)
+	Round = { "Side picked", "In the car", "First robbery started", "Something in the bag", "Paid" }, -- (27 Dec: server/Round)
 }
 local LEVELS = { 1, 2, 3, 5, 8, 12, 20, 35, 50 }
 local EVENTS: { [string]: boolean } = {

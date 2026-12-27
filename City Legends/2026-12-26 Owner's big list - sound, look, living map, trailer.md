@@ -12,15 +12,15 @@ Four messages in one evening. The words are kept whole; the table says where eac
 
 > "Find high quality github repos and professional techniques related to whatever workflow we're trying to build, then have it combine the best methods into a custom workflow then one project and one reference to test that workflow and good feedback everytime a output falls short. the first session might take a while but we're training a reuseable workflow that improves the quality of every future project."
 
-| Part | Note | Stands at (27 Dec, early) |
+| Part | Note | Stands at (27 Dec, 09:45) |
 |---|---|---|
-| Sound: audit, real recordings, layers, pitch, blind test | [[2026-12-26 Sound - the plan]], `tools/sound/README.md` | 39 events from real recordings, repaired after two checks, **all still switched off** until heard. Blind test tool ready (`tools/sound/blind.py`, 25 pairs, tested with a made-up recording). Next: Studio |
-| Map feels alive | [[2026-12-26 Living map - study and build list]] | code, crow and leaf models done and checked by somebody else outside Studio (a hiccup now costs 0.2 s, was 3.7 s). Not seen in Studio |
-| Colour that guides the eye | [[2026-12-26 Colour that guides the eye - Pixar study]] | changes built and tested outside Studio: one green for the goal, one green button per page, quieter city lights. Pictures old and new to come |
-| Light, reflections, post effects | [[2026-12-26 Rendering - what Roblox can do and what we do]] | `Look27` built and switched by one attribute, not seen in Studio yet. Two real skies need the owner's yes |
-| Real materials on the famous places | [[2026-12-26 Real materials on the famous places]] | tool ready for 405 sure pieces; Bogyoke Market first |
-| Invisible tutorial test | [[2026-12-26 Invisible tutorial - test]] | ready, waits for a Studio turn |
-| Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]], `tools/trailer/README.md` | filming tool done: 14 shots, 5 own animations, tested outside Studio. Shots 6 and 7 need a version newer than 2987. Music: "Night drive", chosen by Claude on autopilot, 27 Dec; the song for the advert needs Suno's paid plan (the owner's step) |
+| Sound: audit, real recordings, layers, pitch, blind test | [[2026-12-26 Sound - the plan]], `tools/sound/README.md` | **27 Dec: done and switched on in Studio**, 59 moments with real recordings, blind test read ([[2026-12-27 Owner's play test - what was wrong and what we did]]). Not live yet; the owner has not listened yet |
+| Map feels alive | [[2026-12-26 Living map - study and build list]] | in the game since 3040: birds, crows, leaves, wind, puddles, night sounds. Puddle splash and shutter not seen close up |
+| Colour that guides the eye | [[2026-12-26 Colour that guides the eye - Pixar study]] | in the game since 3040. Old and new pictures side by side still to come |
+| Light, reflections, post effects | [[2026-12-26 Rendering - what Roblox can do and what we do]] | `Look27` in the game. Roblox has no temporal anti-aliasing and no motion blur per object: those two can't be done. Two real skies need the owner's yes |
+| Real materials on the famous places | [[2026-12-26 Real materials on the famous places]] | 403 pieces on 21 places, in 3040 |
+| Invisible tutorial test | [[2026-12-26 Invisible tutorial - test]] | passed (six judges, second round), balloon over the first drop. **To be judged again for the new start in the prison** |
+| Trailer, 30 seconds | [[2026-12-26 Trailer - storyboard 30 seconds]], `tools/trailer/README.md` | filming tool done, 7 of 14 shots looked at. Two shots change to the prison break. Not recorded yet. Music "Night drive" (Suno draft; the final song needs the owner's paid plan) |
 | Reusable workflow: reference, judge, feedback, lesson | skill `Brain/Skills/reach-the-reference` | tested on The Central's shop corner, three rounds: the colours now match the photo, round 3 against 2 was a tie. Four new lessons in the skill. The model is uploaded, not in the game yet |
 
 Fixed rules out of this: handpicked car sounds are never touched; real things get real recordings; pitch of hits, footsteps and pickups 0.92 to 1.08, never the same twice.

@@ -24,7 +24,7 @@ def read(path):
     return open(path, encoding="utf-8").read()
 
 
-FILES = """server/Round server/Guide server/Jobs server/Rob server/Main.server server/Track server/Offers client/SidePage client/RoundClient
+FILES = """server/Round server/Police server/CashTruck server/Guide server/Jobs server/Rob server/Main.server server/Track server/Offers client/SidePage client/Police client/JailClient client/RoundClient
 client/RobClient client/MainMenu client/MenuPages client/PackKit client/Main.client client/OffersClient client/RewardsClient client/ShortCash
 shared/Config shared/Strings shared/StringsMore""".split()
 
@@ -34,7 +34,7 @@ def risky(text):  # a line that starts with ( is read as a call of the line befo
     return [b.strip() for a, b in zip(code, code[1:]) if b.strip().startswith("(") and not re.search(r"\b(then|do|else|repeat)$|;$|\bfunction\b.*\)$", re.sub(r"--.*", "", a).strip())]
 
 
-KNOWN = {"server/Jobs": 1, "server/Rob": 1}  # (names undeclared.py doesn't know, there before this work)
+KNOWN = {"server/Jobs": 1, "server/Rob": 1, "client/JailClient": 2}  # (names undeclared.py doesn't know, there before this work)
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 tmp = tempfile.mkdtemp()
 wrong = []
@@ -69,7 +69,7 @@ for d in ("shared", "client", "client/Driving"):
         if "." not in n and os.path.getsize(f) <= 260000:
             open(f"{tmp}/client/{n}.lua", "w", encoding="utf-8").write(luau.convert(read(f), n)[0])
 os.makedirs(f"{tmp}/server", exist_ok=True)
-for n in ("Round", "Guide", "Jobs", "Track", "Jail"):
+for n in ("Round", "Guide", "Jobs", "Track", "Jail", "Police"):
     open(f"{tmp}/server/{n}.lua", "w", encoding="utf-8").write(luau.convert(read(f"{ROOT}/src/server/{n}.lua"), n)[0])
 for f in glob.glob(f"{ROOT}/src/shared/*.lua"):
     shutil.copy(f"{tmp}/client/{os.path.basename(f)}", f"{tmp}/server/")

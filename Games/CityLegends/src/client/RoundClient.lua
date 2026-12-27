@@ -2,8 +2,9 @@
 	RoundClient (27 Dec 2026): always a next thing to do (server/Round.lua; vault "City Legends/2026-12-27 Start of the
 	round - flow.md").
 	  * out of the prison without a first car (attribute PickCar): the pick of three opens by itself
-	  * out of the prison in your car, or a bag paid and its NEXT not tapped: the way to the next open robbery and one band
-	    of words. A new player gets the nearest cash machine; for the others the bank and the museum count double their way
+	  * a new civilian's first drive is over, out of the prison in your car, or a bag paid and its NEXT not tapped: the way
+	    to the next open robbery and one band of words (he can take a job instead: it comes once). A new player gets the
+	    nearest cash machine; for the others the bank and the museum count double their way
 	  * the police side picked: one band and the big arrow to the first patrol point (the point itself: server/Jobs.lua)
 	  * quiet: with a bag, on a delivery or in a race, with a window open, for the police, and when you set your own pin
 ]]
@@ -21,7 +22,6 @@ local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local RobClient = require(script.Parent:WaitForChild("RobClient"))
 local SidePage = require(script.Parent:WaitForChild("SidePage"))
-local JailClient = require(script.Parent:WaitForChild("JailClient"))
 
 local RoundClient = {}
 local player = Players.LocalPlayer
@@ -36,6 +36,7 @@ local due, notBefore = false, 0
 local inCar, pickAt = 0, 0 -- seconds in the car; seconds the car pick is wanted
 local picking = false
 local patrol = false -- the police side was picked, its first word is due
+local newHere = false -- his first drive was in this visit
 
 local function again(seconds: number)
 	due, notBefore = true, os.clock() + seconds
@@ -62,7 +63,7 @@ local function goal()
 		due = false -- (NEXT was tapped, or he has a pin of his own)
 		return
 	end
-	local place = RobClient.next(if player:GetAttribute("RoundNew") then math.huge else BIG, function(why: string)
+	local place = RobClient.next(if newHere then math.huge else BIG, function(why: string)
 		if why == "there" then
 			again(AGAIN)
 		end
@@ -121,10 +122,15 @@ function RoundClient.init()
 		return
 	end
 	local MainMenu = require(script.Parent:WaitForChild("MainMenu")) :: any
-	SidePage.onOpen = JailClient.getReady
-	if SidePage.shown then
-		JailClient.getReady()
+	local function guide()
+		if player:GetAttribute("Guide") then
+			newHere = true
+		elseif newHere then
+			again(CARD) -- (the first pay's card goes first)
+		end
 	end
+	player:GetAttributeChangedSignal("Guide"):Connect(guide)
+	guide()
 	player:GetAttributeChangedSignal("Lockup"):Connect(function()
 		if not player:GetAttribute("Lockup") then
 			again(0)
@@ -134,9 +140,7 @@ function RoundClient.init()
 		patrol = player:GetAttribute("Side") == "police"
 	end)
 	RobClient.onPaid = function()
-		if player:GetAttribute("Side") == "out" then
-			again(CARD)
-		end
+		again(CARD)
 	end
 	task.spawn(function()
 		while true do

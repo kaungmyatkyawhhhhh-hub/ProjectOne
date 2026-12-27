@@ -1,5 +1,5 @@
 --[[
-	Punch (client, 27 Dec 2026): F on foot, the right trigger, or the phone's PUNCH button left of SPRINT (server/Punch decides
+	Punch (client, 27 Dec 2026): F on foot, the right trigger, or the phone's main button (server/Punch decides
 	who is hit; numbers: shared/PunchData). F still gets you in a car while its GET IN / RIDE shows (client/OnFoot).
 	  * the move is drawn on top of whatever the body does (walk, run, stand), left and right in turn, R15 and R6, for everybody
 	    near; no animation file
@@ -419,29 +419,44 @@ local function pushed()
 end
 
 ---------------------------------------------------------------------
--- the phone's button: beside SPRINT, in its holder (so it comes, goes and grows with it)
+-- the phone's main button while nothing is in the hand (its place: UI's buildFoot; with a gun out FIRE stands there)
 ---------------------------------------------------------------------
 local function button()
 	local pads = player.PlayerGui:WaitForChild("TouchDrive", 30)
-	local sprint: any = pads and pads:FindFirstChild("SprintButton", true)
-	if not sprint then
+	local spot: any = pads and pads:FindFirstChild("Holder", true)
+	if not spot then
 		return
 	end
-	local b: any = Pack.piece("tile", nil, nil, "ImageButton")
-	Pack.new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = P.Art, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.fromOffset(38, 38), ZIndex = 2, Parent = b })
-	Pack.text("PUNCH", 13, 3.6, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.new(1, 0, 0, 20), ZIndex = 2, Parent = b })
-	b.Name = "PunchButton"
-	b.AnchorPoint = Vector2.new(1, 0)
-	b.Position = UDim2.fromOffset(-8, 0)
-	b.Size = UDim2.fromScale(1, 1)
-	b.Parent = sprint.Parent
+	local b: any = Pack.new("ImageButton", { Name = "PunchButton", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = spot })
+	local face = UI.round and UI.round(b, "tile") -- (tools/round/test_punch.lua has no drawings)
+	Pack.new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = P.Art, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(42, 42), ZIndex = 2, Parent = b })
+	Pack.text("PUNCH", 14, 4, { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -11), Size = UDim2.new(1, 0, 0, 20), ZIndex = 2, Parent = b })
+	-- (it hits as the finger comes down; the same finger, dragged on, turns the camera)
+	local held: InputObject?, last: Vector2? = nil, nil
 	b.InputBegan:Connect(function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			b.ImageColor3 = Color3.fromRGB(170, 170, 170) -- (pressed: darker)
+			held, last = input, nil
+			if face then
+				face.press(true)
+			end
 			Punch.go()
-			task.delay(0.12, function()
-				b.ImageColor3 = Pack.WHITE
-			end)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if held and input == held then
+			local p = Vector2.new(input.Position.X, input.Position.Y)
+			if last then
+				UI.turnCamera(p - last)
+			end
+			last = p
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if held and (input == held or (input.UserInputType == Enum.UserInputType.MouseButton1 and held.UserInputType == Enum.UserInputType.MouseButton1)) then
+			held = nil
+			if face then
+				face.press(false)
+			end
 		end
 	end)
 	-- Studio hook, as the other buttons': attribute TestPress = a finger down

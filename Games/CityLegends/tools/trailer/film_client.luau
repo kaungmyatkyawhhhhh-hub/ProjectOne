@@ -6,7 +6,7 @@
 --   _G.FILM.all(wait)     1 to 14 on one clock. Where the place or the hour changes the clock stands still behind black
 --   _G.FILM.stop()        everything back as it was      _G.FILM.done()  the same, and the stage cars go too
 --   _G.FILM.log()         what it said since the last call       _G.FILM.speed = 0.25  slow filming
-local DATA = {cars={hero={id="lambrini_lp750"},taxi={id="toyoka_chaser",look={paint={236,186,34},accent={24,24,26},finish="gloss",plate="TAXI"},job="taxi"},patrol={id="toyoka_chaser",look={paint={244,246,250},accent={28,56,138},finish="gloss",plate="POLICE"},job="police"}},rest={by=0,bx=0,bz=0,pelPitch=0,pelYaw=0,pelRoll=0,chPitch=0,chYaw=0,chRoll=0,nkPitch=0,nkYaw=0,nkRoll=0,hipL=0,hipR=0,abL=3,abR=3,kneeL=0,kneeR=0,ankleL=0,ankleR=0,shL=0,shR=0,shYawL=0,shYawR=0,sabL=6,sabR=6,elL=8,elR=8,wrL=0,wrR=0},anims={lean_crossed_arms={length=1.875,keys={{t=0,pelPitch=7,chPitch=2,nkPitch=-6,nkYaw=0,hipL=4,hipR=20,abL=6,abR=4,kneeL=3,kneeR=30,shL=-14,sabL=16,elL=18,shR=6,sabR=14,elR=20},{t=0.45,pelPitch=8,chPitch=3,chYaw=-4,nkPitch=0,nkYaw=-10,hipL=4,hipR=22,abL=6,abR=4,kneeL=3,kneeR=32,shL=-20,sabL=22,elL=14,shR=-33,shYawR=44,sabR=38,elR=78},{t=1.1,pelPitch=8,chPitch=4,chYaw=4,nkPitch=6,nkYaw=24,hipL=4,hipR=22,abL=6,abR=4,kneeL=3,kneeR=32,shL=-20,sabL=22,elL=14,shR=-35,shYawR=45,sabR=40,elR=80},{t=1.875,pelPitch=8,chPitch=3,chYaw=0,nkPitch=-2,nkYaw=2,hipL=4,hipR=22,abL=6,abR=4,kneeL=3,kneeR=32,shL=-20,sabL=22,elL=14,shR=-35,shYawR=45,sabR=40,elR=80}}},run_bag_look_back={length=0.94,keys={{t=0,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.117,by=-0.12,pelPitch=-6,chPitch=-10,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.234,by=0.05,pelPitch=-6,chPitch=-10,chYaw=12,nkYaw=30,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.352,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=22,nkYaw=62,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.469,by=0.05,pelPitch=-6,chPitch=-10,chYaw=24,nkYaw=68,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.586,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=20,nkYaw=60,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.703,by=0.05,pelPitch=-6,chPitch=-10,chYaw=6,nkYaw=16,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.82,by=-0.12,pelPitch=-6,chPitch=-10,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.94,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70}}},slide_into_seat={length=0.7,keys={{t=0,pelPitch=-6,chPitch=-10,hipL=10,hipR=-14,kneeL=14,kneeR=20,shL=30,shR=45,sabR=22,elL=30,elR=20},{t=0.18,by=-0.5,pelPitch=-8,chPitch=-24,nkPitch=12,hipL=36,hipR=80,abR=20,kneeL=52,kneeR=62,ankleL=8,shL=60,shR=62,sabL=18,sabR=24,elL=20,elR=25},{t=0.38,by=-1.1,pelPitch=4,chPitch=-16,nkPitch=8,hipL=60,hipR=86,abR=8,kneeL=80,kneeR=50,ankleL=4,shL=70,shR=70,sabL=10,elL=25,elR=20},{t=0.55,by=-1.4,pelPitch=12,chPitch=-2,hipL=78,hipR=82,kneeL=46,kneeR=40,shL=66,shR=66,elL=18,elR=18},{t=0.7,by=-1.4,pelPitch=14,hipL=82,hipR=82,kneeL=32,kneeR=32,shL=60,shR=60,elL=16,elR=16}},root={{0,-6.2,0,3.2,-15},{0.18,-5.2,0,1.2,-60},{0.38,-3.6,-0.3,0.4,-45},{0.55,-2.4,-0.9,0.1,-12}}},wave_down_taxi={length=1.875,keys={{t=0,shR=20,elR=20},{t=0.24,chPitch=-4,chYaw=-8,nkYaw=-18,hipL=-6,hipR=16,kneeR=8,shL=12,shR=110,sabR=24,elL=20,elR=40},{t=0.47,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=22,elL=20,elR=14},{t=0.7,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=0.94,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.17,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=1.41,by=0.05,chPitch=2,chYaw=-10,nkYaw=-20,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.875,chPitch=-3,chYaw=-4,nkYaw=-12,hipL=-2,hipR=6,kneeR=4,shL=4,shR=60,sabR=10,elL=14,elR=30}}},hand_on_wheel={length=1.875,steer={{0,0},{0.3,0.06},{0.47,-0.12},{0.94,-0.85},{1.25,-1},{1.55,-0.75},{1.875,-0.35}}}},places={avenue={34690,60,26900},park={32700,200,37700},downtown={36050,60,44000}},shots={{n=1,from=0,to=1.875,hour=21,place="avenue",traffic="far",glare=0.6,shake=0.03,roll={{0,0},{1.40625,-3},{1.875,0}},cars={{who="hero",path={{0,34716.4,49.4,26690},{0.23438,34720.8,49.7,26655.1},{0.46875,34725.1,50,26620.2},{0.70312,34729.5,50.3,26585.3},{0.9375,34733.7,50.5,26550.4},{1.17188,34737.8,50.7,26515.5},{1.40625,34742,50.9,26480.6},{1.64062,34746.1,51,26445.7},{1.875,34750.3,51.1,26410.8}},beam="low",driver=true,eng={{0,0.9,1,4},{1.875,1,1,4}}}},props={{who="Traffic_D_ybs",path={{0,34718.7,50.2,26590.7},{0.23438,34720.5,50.3,26576.7},{0.46875,34722.2,50.4,26562.8},{0.70312,34723.8,50.5,26548.8},{0.9375,34725.5,50.6,26534.8},{1.17188,34727.1,50.7,26520.9},{1.40625,34728.8,50.7,26506.9},{1.64062,34730.4,50.8,26492.9},{1.875,34732.1,50.9,26479}}},{who="Traffic_E_toyoka_chaser",white=true,path={{0,34735.8,50,26615.1},{0.23438,34737.6,50.2,26601.1},{0.46875,34739.3,50.3,26587.1},{0.70312,34741,50.4,26573.2},{0.9375,34742.7,50.5,26559.2},{1.17188,34744.4,50.5,26545.3},{1.40625,34746,50.6,26531.3},{1.64062,34747.7,50.7,26517.3},{1.875,34749.3,50.8,26503.4}}}},people={},cam={{0,34724.1,51.6,26668.6,34716.6,51.4,26688,45},{0.23438,34728.4,51.9,26633.9,34721,51.7,26653.1,45},{0.46875,34732.7,52.2,26599.9,34725.4,52,26618.2,45},{0.70312,34736.8,52.4,26566.7,34729.7,52.3,26583.4,45},{0.9375,34740.6,52.6,26534.6,34733.9,52.5,26548.5,47},{1.17188,34744.3,52.8,26503.7,34738.1,52.7,26513.5,52},{1.40625,34747.8,52.9,26474.1,34743.8,53.3,26461.2,57},{1.64062,34750.6,53,26450.3,34749.4,53.5,26409.9,60},{1.875,34753.5,53.1,26426.6,34753.4,53.5,26374.9,60}}},{n=2,from=1.875,to=3.75,hour=21,place="avenue",traffic="far",glare=0.6,shake=0.012,cars={{who="hero",path={{1.875,34753.9,51.1,26380},{2.34375,34758.9,51.2,26335.8},{2.8125,34763.9,51.2,26291.5},{3.28125,34771.7,51.1,26247.7},{3.75,34779,51,26203.8}},beam="low",driver=true,side={{2.34375,0},{3.28125,-10}},steer="hand_on_wheel",eng={{1.875,0.62,0.5,4},{3.75,0.72,0.6,4}}}},props={},people={},rig={eye={{1.875,-4.9,-0.8,3},{3.75,-4.7,-0.6,1.4}},look={{1.875,-2.2,-0.75,-5.2},{3.75,-2.3,-0.7,-5.4}},fov={{1.875,60},{3.75,55}}}},{n=3,from=3.75,to=5.625,hour=17.4,place="avenue",traffic="far",expo=-0.4,sine=true,cars={{who="taxi",path={{3.75,34611.4,40.1,27601.4},{4.21875,34616.2,40.4,27564.8},{4.6875,34619.2,40.6,27541.8},{5.15625,34620.5,40.7,27532.3},{5.625,34620.5,40.7,27532}},beam="drl",driver=true,stop=5.25,eng={{3.75,0.5,0.1,3},{5.25,0.14,0,1}}}},props={},people={{who="friend",act="wave_down_taxi",at=3.75,face={-0.12,0.99},path={{3.75,34628.8,41.2,27532.1}}}},cam={{3.75,34624.6,43.5,27551.7,34627.2,44.1,27531.9,50},{4.21875,34624.7,43.5,27550.9,34626.6,44.1,27531.8,49.2},{4.6875,34624.8,43.5,27550,34626.1,44.1,27531.7,48.5},{5.15625,34624.9,43.5,27549.2,34625.5,44.1,27531.7,47.8},{5.625,34625,43.5,27548.4,34625,44.1,27531.6,47}}},{n=4,from=5.625,to=8.90625,kind="crate",cars={},props={},people={},start=5.02,reveal=7.5,crate="Premium",rarity="Legendary",car="lambrini_lp750"},{n=5,from=8.90625,to=11.25,hour=17.8,place="avenue",traffic="far",expo=-0.35,cars={{who="hero",path={{8.90625,34735,46.8,26983.5},{9.375,34684.4,46.8,26979.8},{9.84375,34650.7,46.6,27009.2},{10.3125,34636.2,46.4,27050.7},{10.7812,34629.6,46,27093.1},{11.25,34626,45.6,27135}},beam="low",driver=true,drift={{8.90625,4},{9.35,11},{9.9,11},{10.5,2},{10.9,0}},smoke={{8.90625,1},{10.1,0}},eng={{8.90625,0.8,0.7,2},{9.8,1,1,2},{9.81,0.7,1,3},{10.7,1,1,3},{10.71,0.74,1,4},{11.25,0.86,1,4}}}},props={},people={},cam={{8.90625,34676,49.5,26932,34692,48,26980,52},{9.375,34672,52,26936,34684,49,26992,52},{9.84375,34667,57,26944,34664,53,27040,53},{10.3125,34662,63,26956,34656,58,27100,54},{10.7812,34657,70,26970,34652,64,27180,55},{11.25,34653,76,26984,34652,70,27260,56}}},{n=6,from=11.25,to=12.6562,hour=20.4,kind="atm",place="avenue",traffic="far",sine=true,cars={},props={},people={},cam={{11.25,34609.2,44.6,27658,34614.1,43.8,27660.7,52},{12.6562,34610.1,44.4,27658.7,34614.1,43.7,27660.7,48}},atm="atm1",lead=1,catch={11.25,11.719,12.188}},{n=7,from=12.6562,to=15,hour=20.4,place="avenue",traffic="far",lamp={at={-2.5,1.5,0},bright=2.2,range=34,angle=60,color={255,226,190}},sine=true,cars={{who="hero",path={{12.6562,34606.6,40,27638},{15,34606.6,40,27638}},beam="drl",face={0.132,-0.991},driver={14.29,99},doors={L={{0,1},{14.3,0}}},eng={{12.6562,0,0,0},{14.9,0.3,0.3,1}},off=14.9}},props={},people={{who="player",act="getaway",bag=true,swap=14.29,path={{12.6562,34604.9,39.9,27654.9},{13.106,34599.7,39.9,27647.2},{13.596,34600,40,27640.4}}}},cam={{12.6562,34598.9,42.6,27623.9,34600.8,42.7,27646.3,50},{13.125,34599.1,42.6,27624.5,34601.5,42.7,27644.7,49.1},{13.5938,34599.3,42.6,27625.1,34602.1,42.6,27643.1,48.1},{14.0625,34599.5,42.6,27625.7,34602.8,42.5,27641.5,47.2},{14.5312,34599.7,42.6,27626.2,34603.2,42.4,27640.5,46.2},{15,34599.9,42.6,27626.8,34603.2,42.3,27640.5,45.3}}},{n=8,from=15,to=16.875,hour=21,place="avenue",traffic="far",glare=0.5,shake=0.03,cars={{who="hero",path={{15,34606.7,40.4,27560},{15.4688,34615.7,41.1,27492.6},{15.9375,34624.6,41.9,27425.3},{16.4062,34633.5,42.9,27357.9},{16.875,34642.2,43.9,27290.5}},beam="low",driver=true,eng={{15,0.82,1,4},{16.875,0.95,1,4}}},{who="patrol",path={{15,34606.7,40.1,27606.4},{15.4688,34614.5,40.6,27535.8},{15.9375,34622.4,41.4,27465.3},{16.4062,34630.2,42.4,27394.8},{16.875,34637.8,43.4,27324.2}},beam="high",driver=true,siren=true,eng={{15,0.85,1,3},{16.875,0.95,1,3}}}},props={},people={},cam={{15,34605.4,43.2,27542.7,34606.7,43.3,27568.1,44},{15.4688,34614.3,43.9,27476.2,34615.7,43.9,27500.7,44},{15.9375,34623,44.7,27409.8,34624.6,44.7,27433.3,44},{16.4062,34631.7,45.7,27343.3,34633.4,45.7,27365.9,44},{16.875,34640.2,46.7,27276.9,34642.1,46.7,27298.5,44}}},{n=9,from=16.875,to=18.75,hour=21,place="avenue",traffic="far",cars={{who="hero",path={{16.875,34642.2,43.9,27290.5},{17.3438,34650.6,44.7,27223},{17.8125,34658.9,45.4,27155.6},{18.2812,34667.2,46,27088.1},{18.75,34675.2,46.6,27020.6}},beam="low",driver=true,eng={{16.875,0.95,1,4},{18.75,1,1,4}}},{who="patrol",path={{16.875,34637.8,43.4,27324.2},{17.3438,34646.4,44.3,27256.8},{17.8125,34654.5,45.1,27191},{18.2812,34660.4,45.5,27143},{18.75,34663.6,45.8,27117}},beam="high",driver=true,siren=true,eng={{16.875,0.95,1,3},{17.8,0.9,0,3},{18.75,0.45,0,3}}}},props={{who="Traffic_D_ybs",path={{16.875,34647.2,45.3,27168.3},{17.8125,34652.1,45.7,27129.2},{18.75,34656.9,46,27090.1}},side={{18.32,0},{18.95,4.6}}},{who="Traffic_H_carry",path={{16.875,34665.4,45.1,27183.8},{17.3438,34667.9,45.4,27164.2},{17.8125,34670.3,45.6,27144.7},{18.2812,34672.8,45.7,27125.2},{18.75,34675.2,45.9,27105.6}}}},people={},cam={{16.875,34638.9,107.5,27316.3,34644.2,44.1,27274.6,50},{17.3438,34646.2,108.3,27258.3,34651.4,44.8,27216.6,50},{17.8125,34653.4,108.9,27200.3,34658.5,45.4,27158.6,50},{18.2812,34660.6,109.6,27142.3,34665.7,45.9,27100.6,50},{18.75,34667.6,110.1,27084.2,34672.6,46.4,27042.5,50}}},{n=10,from=18.75,to=20.625,hour=19.4,place="park",traffic="off",cars={},props={},people={},cam={{18.75,32300,260,38250,33107,350,37198,22},{20.625,32309.4,260,38253.8,33107,350,37198,21.4}}},{n=11,from=20.625,to=22.5,hour=19.6,place="avenue",traffic="far",lamp={at={-3,1.5,0},bright=2.4,range=30,angle=70,color={255,226,190}},sine=true,cars={{who="hero",path={{20.625,34593.5,43.8,27289.7},{22.5,34593.5,43.8,27289.7}},beam="drl",face={-0.128,0.992},doors={L={{0,0},{21.094,1}},R={{0,0},{21.094,1}}},off=99}},props={},people={{who="player",act="lean_crossed_arms",at=20.625,face={0.96,0.28},path={{20.625,34596.8,43.7,27294.6}}}},cam={{20.625,34609.5,46.6,27301.5,34594.6,46.6,27288.8,46},{22.5,34606.6,46.4,27299.3,34594.6,46.6,27288.8,44}}},{n=12,from=22.5,to=25.3125,hour=21,place="downtown",traffic="on",cars={{who="hero",path={{22.5,36044.6,27.1,44110.2},{22.9688,36045.8,27.8,44082.1},{23.4375,36046.9,28.4,44054.1},{23.9062,36048,29.1,44026},{24.375,36049.2,29.6,43997.9},{24.8438,36051.2,30.1,43969.8},{25.3125,36053.6,30.6,43941.8}},beam="low",driver=true,eng={{22.5,0.35,0.3,4},{25.3125,0.38,0.3,4}}}},props={},people={},cam={{22.5,36041.6,56.7,44300.2,36041.8,32.3,44220.1,62},{22.9688,36045,48.6,44199.4,36044.1,36.5,44119.4,62},{23.4375,36047.7,44.2,44098.8,36048.3,40.5,44018.8,62},{23.9062,36051.2,44.7,43998.1,36055.2,43.9,43918.3,62},{24.375,36057.3,50.3,43897.5,36058.2,46.7,43817.5,62},{24.8438,36059.6,60.2,43796.8,36061.7,49,43716.8,62},{25.3125,36064.5,68.8,43696.2,36084.9,51.2,43619,62}}},{n=13,from=25.3125,to=28.125,hour=21,place="avenue",traffic="far",glare=0.35,shake=0.03,cars={{who="hero",path={{25.3125,34732.6,50.4,26560},{25.7812,34740.8,50.8,26490.2},{26.25,34749.2,51.1,26420.4},{26.7188,34757.2,51.2,26350.5},{27.1875,34765.3,51.2,26280.7},{27.6562,34777.9,51.1,26211.5},{28.125,34788,50.8,26141.9}},beam="low",driver=true,eng={{25.3125,0.75,1,4},{28.125,1.1,1,4}}}},props={},people={},cam={{25.3125,34739.1,53.8,26504.8,34732.6,52.3,26560,40},{25.7812,34747.3,53.8,26436.3,34740.8,52.7,26490.2,40},{26.25,34755,53.8,26370.4,34749.2,53,26420.4,40},{26.7188,34762,53.6,26307.2,34757.2,53.1,26350.5,40},{27.1875,34771.8,53.3,26247,34765.3,53.1,26280.7,40},{27.6562,34781.1,53,26189.5,34777.9,53,26211.5,40},{28.125,34789.1,52.6,26134.4,34788,52.7,26141.9,40}}},{n=14,from=28.125,to=30,kind="logo",cars={},props={},people={},wide=0.56,scale={{28.125,1.06},{28.4,1},{30,1.02}},image="rbxassetid://99124446834448"}}}
+local DATA = {cars={hero={id="lambrini_lp750"},patrol={id="toyoka_chaser",look={paint={244,246,250},accent={28,56,138},finish="gloss",plate="POLICE"},job="police"}},rest={by=0,bx=0,bz=0,pelPitch=0,pelYaw=0,pelRoll=0,chPitch=0,chYaw=0,chRoll=0,nkPitch=0,nkYaw=0,nkRoll=0,hipL=0,hipR=0,abL=3,abR=3,kneeL=0,kneeR=0,ankleL=0,ankleR=0,shL=0,shR=0,shYawL=0,shYawR=0,sabL=6,sabR=6,elL=8,elR=8,wrL=0,wrR=0},anims={lean_crossed_arms={length=1.875,keys={{t=0,pelPitch=7,chPitch=2,nkPitch=-6,nkYaw=0,hipL=4,hipR=20,abL=6,abR=4,kneeL=3,kneeR=30,shL=-14,sabL=16,elL=18,shR=6,sabR=14,elR=20},{t=0.45,pelPitch=8,chPitch=3,chYaw=-4,nkPitch=0,nkYaw=-10,hipL=4,hipR=22,abL=6,abR=4,kneeL=3,kneeR=32,shL=-20,sabL=22,elL=14,shR=-33,shYawR=44,sabR=38,elR=78},{t=1.1,pelPitch=8,chPitch=4,chYaw=4,nkPitch=6,nkYaw=24,hipL=4,hipR=22,abL=6,abR=4,kneeL=3,kneeR=32,shL=-20,sabL=22,elL=14,shR=-35,shYawR=45,sabR=40,elR=80},{t=1.875,pelPitch=8,chPitch=3,chYaw=0,nkPitch=-2,nkYaw=2,hipL=4,hipR=22,abL=6,abR=4,kneeL=3,kneeR=32,shL=-20,sabL=22,elL=14,shR=-35,shYawR=45,sabR=40,elR=80}}},run_bag_look_back={length=0.94,keys={{t=0,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.117,by=-0.12,pelPitch=-6,chPitch=-10,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.234,by=0.05,pelPitch=-6,chPitch=-10,chYaw=12,nkYaw=30,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.352,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=22,nkYaw=62,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.469,by=0.05,pelPitch=-6,chPitch=-10,chYaw=24,nkYaw=68,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70},{t=0.586,by=-0.12,pelPitch=-6,chPitch=-10,chYaw=20,nkYaw=60,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=6,sabL=12,sabR=16,elL=85,elR=70},{t=0.703,by=0.05,pelPitch=-6,chPitch=-10,chYaw=6,nkYaw=16,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=10,sabL=12,sabR=16,elL=95,elR=70},{t=0.82,by=-0.12,pelPitch=-6,chPitch=-10,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=14,sabL=12,sabR=16,elL=90,elR=70},{t=0.94,by=0.05,pelPitch=-6,chPitch=-10,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=22,sabL=12,sabR=16,elL=85,elR=70}}},slide_into_seat={length=0.7,keys={{t=0,pelPitch=-6,chPitch=-10,hipL=10,hipR=-14,kneeL=14,kneeR=20,shL=30,shR=45,sabR=22,elL=30,elR=20},{t=0.18,by=-0.5,pelPitch=-8,chPitch=-24,nkPitch=12,hipL=36,hipR=80,abR=20,kneeL=52,kneeR=62,ankleL=8,shL=60,shR=62,sabL=18,sabR=24,elL=20,elR=25},{t=0.38,by=-1.1,pelPitch=4,chPitch=-16,nkPitch=8,hipL=60,hipR=86,abR=8,kneeL=80,kneeR=50,ankleL=4,shL=70,shR=70,sabL=10,elL=25,elR=20},{t=0.55,by=-1.4,pelPitch=12,chPitch=-2,hipL=78,hipR=82,kneeL=46,kneeR=40,shL=66,shR=66,elL=18,elR=18},{t=0.7,by=-1.4,pelPitch=14,hipL=82,hipR=82,kneeL=32,kneeR=32,shL=60,shR=60,elL=16,elR=16}},root={{0,-6.2,0,3.2,-15},{0.18,-5.2,0,1.2,-60},{0.38,-3.6,-0.3,0.4,-45},{0.55,-2.4,-0.9,0.1,-12}}},wave_down_taxi={length=1.875,keys={{t=0,shR=20,elR=20},{t=0.24,chPitch=-4,chYaw=-8,nkYaw=-18,hipL=-6,hipR=16,kneeR=8,shL=12,shR=110,sabR=24,elL=20,elR=40},{t=0.47,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=22,elL=20,elR=14},{t=0.7,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=0.94,by=0.05,chPitch=2,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.17,chYaw=-10,nkYaw=-22,hipL=-8,hipR=14,kneeR=6,shL=-6,shR=160,sabR=2,elL=20,elR=36,wrR=-10},{t=1.41,by=0.05,chPitch=2,chYaw=-10,nkYaw=-20,hipL=-8,hipR=14,kneeR=6,shL=-10,shR=168,sabR=26,elL=20,elR=12,wrR=10},{t=1.875,chPitch=-3,chYaw=-4,nkYaw=-12,hipL=-2,hipR=6,kneeR=4,shL=4,shR=60,sabR=10,elL=14,elR=30}}},hand_on_wheel={length=1.875,steer={{0,0},{0.3,0.06},{0.47,-0.12},{0.94,-0.85},{1.25,-1},{1.55,-0.75},{1.875,-0.35}}},grip_the_bars={length=1.875,keys={{t=0,chPitch=-4,nkYaw=16,kneeL=4,kneeR=4,hipL=4,hipR=4,shL=60,shR=60,sabL=2,sabR=2,elL=50,elR=50},{t=0.3,chPitch=-9,nkPitch=3,nkYaw=20,kneeL=6,kneeR=6,hipL=6,hipR=6,shL=54,shR=54,sabL=2,sabR=2,elL=64,elR=64},{t=0.469,chPitch=-4,nkYaw=0,kneeL=4,kneeR=4,hipL=4,hipR=4,shL=60,shR=60,sabL=2,sabR=2,elL=50,elR=50},{t=0.62,chPitch=1,nkYaw=-24,kneeL=12,kneeR=12,hipL=10,hipR=10,shL=38,shR=38,sabL=4,sabR=4,elL=70,elR=70},{t=0.82,pelPitch=-6,chPitch=-13,nkPitch=10,nkYaw=8,hipL=38,hipR=10,kneeL=46,kneeR=34,shL=-22,shR=28,sabL=8,sabR=8,elL=75,elR=85},{t=1.875,pelPitch=-6,chPitch=-13,nkPitch=10,nkYaw=8,hipL=38,hipR=10,kneeL=46,kneeR=34,shL=-22,shR=28,sabL=8,sabR=8,elL=75,elR=85}}},run_out={length=0.94,keys={{t=0,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=42,sabL=8,sabR=8,elL=85,elR=95},{t=0.117,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=10,sabL=8,sabR=8,elL=85,elR=90},{t=0.234,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=-38,sabL=8,sabR=8,elL=95,elR=85},{t=0.352,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=-8,sabL=8,sabR=8,elL=90,elR=85},{t=0.469,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=42,sabL=8,sabR=8,elL=85,elR=95},{t=0.586,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=26,hipR=-10,kneeL=18,kneeR=88,ankleL=6,ankleR=-10,shL=-8,shR=10,sabL=8,sabR=8,elL=85,elR=90},{t=0.703,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=-28,hipR=48,kneeL=22,kneeR=70,ankleL=-22,ankleR=5,shL=42,shR=-38,sabL=8,sabR=8,elL=95,elR=85},{t=0.82,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=-10,hipR=26,kneeL=88,kneeR=18,ankleL=-10,ankleR=6,shL=10,shR=-8,sabL=8,sabR=8,elL=90,elR=85},{t=0.94,pelPitch=-7,chPitch=-12,nkPitch=12,hipL=48,hipR=-28,kneeL=70,kneeR=22,ankleL=5,ankleR=-22,shL=-38,shR=42,sabL=8,sabR=8,elL=85,elR=95}}}},places={avenue={34690,60,26900},park={32700,200,37700},prison={35136,60,27667}},shots={{n=1,from=0,to=1.875,hour=21,place="avenue",traffic="far",glare=0.6,shake=0.03,roll={{0,0},{1.40625,-3},{1.875,0}},cars={{who="hero",path={{0,34716.4,49.4,26690},{0.23438,34720.8,49.7,26655.1},{0.46875,34725.1,50,26620.2},{0.70312,34729.5,50.3,26585.3},{0.9375,34733.7,50.5,26550.4},{1.17188,34737.8,50.7,26515.5},{1.40625,34742,50.9,26480.6},{1.64062,34746.1,51,26445.7},{1.875,34750.3,51.1,26410.8}},beam="low",driver=true,eng={{0,0.9,1,4},{1.875,1,1,4}}}},props={{who="Traffic_D_ybs",path={{0,34718.7,50.2,26590.7},{0.23438,34720.5,50.3,26576.7},{0.46875,34722.2,50.4,26562.8},{0.70312,34723.8,50.5,26548.8},{0.9375,34725.5,50.6,26534.8},{1.17188,34727.1,50.7,26520.9},{1.40625,34728.8,50.7,26506.9},{1.64062,34730.4,50.8,26492.9},{1.875,34732.1,50.9,26479}}},{who="Traffic_E_toyoka_chaser",white=true,path={{0,34735.8,50,26615.1},{0.23438,34737.6,50.2,26601.1},{0.46875,34739.3,50.3,26587.1},{0.70312,34741,50.4,26573.2},{0.9375,34742.7,50.5,26559.2},{1.17188,34744.4,50.5,26545.3},{1.40625,34746,50.6,26531.3},{1.64062,34747.7,50.7,26517.3},{1.875,34749.3,50.8,26503.4}}}},people={},cam={{0,34724.1,51.6,26668.6,34716.6,51.4,26688,45},{0.23438,34728.4,51.9,26633.9,34721,51.7,26653.1,45},{0.46875,34732.7,52.2,26599.9,34725.4,52,26618.2,45},{0.70312,34736.8,52.4,26566.7,34729.7,52.3,26583.4,45},{0.9375,34740.6,52.6,26534.6,34733.9,52.5,26548.5,47},{1.17188,34744.3,52.8,26503.7,34738.1,52.7,26513.5,52},{1.40625,34747.8,52.9,26474.1,34743.8,53.3,26461.2,57},{1.64062,34750.6,53,26450.3,34749.4,53.5,26409.9,60},{1.875,34753.5,53.1,26426.6,34753.4,53.5,26374.9,60}}},{n=2,from=1.875,to=3.75,hour=21,place="avenue",traffic="far",glare=0.6,shake=0.012,cars={{who="hero",path={{1.875,34753.9,51.1,26380},{2.34375,34758.9,51.2,26335.8},{2.8125,34763.9,51.2,26291.5},{3.28125,34771.7,51.1,26247.7},{3.75,34779,51,26203.8}},beam="low",driver=true,side={{2.34375,0},{3.28125,-10}},steer="hand_on_wheel",eng={{1.875,0.62,0.5,4},{3.75,0.72,0.6,4}}}},props={},people={},rig={eye={{1.875,-4.9,-0.8,3},{3.75,-4.7,-0.6,1.4}},look={{1.875,-2.2,-0.75,-5.2},{3.75,-2.3,-0.7,-5.4}},fov={{1.875,60},{3.75,55}}}},{n=3,from=3.75,to=5.625,hour=21,place="prison",traffic="off",lamp={at={-2,1.5,0},bright=1.4,range=32,angle=75,color={255,226,190}},prison={rooms={"InsideCells"},lights=true,door={cell=4,keys={{4.21875,0},{4.775,1}}}},cars={},props={},people={{who="player",act="breakout",wait="grip_the_bars",run="run_out",at=3.75,path={{4.6,35178.92,36.3,27679.85},{4.74,35178.72,36.3,27680.27},{4.86,35178.06,36.3,27681.91},{5,35178.03,36.3,27684.69},{5.15625,35179.36,36.3,27688.17},{5.39,35182.2,36.3,27692.96},{5.625,35185.63,36.3,27697.33}}}},cam={{3.75,35177.3,40.5,27691.9,35178.84,40.4,27680.11,48},{4.21875,35177.41,40.4,27692.24,35178.8,40.4,27680.33,48},{4.6875,35178.44,40.2,27693.69,35178.61,40.4,27681.21,50},{5.15625,35184.22,39.8,27698.13,35178.89,40.8,27687.79,56},{5.625,35191.51,39.4,27702.62,35184.65,41.1,27696.3,62}}},{n=4,from=5.625,to=8.90625,kind="crate",cars={},props={},people={},start=5.02,reveal=7.5,crate="Premium",rarity="Legendary",car="lambrini_lp750"},{n=5,from=8.90625,to=11.25,hour=17.8,place="avenue",traffic="far",expo=-0.35,cars={{who="hero",path={{8.90625,34735,46.8,26983.5},{9.375,34684.4,46.8,26979.8},{9.84375,34650.7,46.6,27009.2},{10.3125,34636.2,46.4,27050.7},{10.7812,34629.6,46,27093.1},{11.25,34626,45.6,27135}},beam="low",driver=true,drift={{8.90625,4},{9.35,11},{9.9,11},{10.5,2},{10.9,0}},smoke={{8.90625,1},{10.1,0}},eng={{8.90625,0.8,0.7,2},{9.8,1,1,2},{9.81,0.7,1,3},{10.7,1,1,3},{10.71,0.74,1,4},{11.25,0.86,1,4}}}},props={},people={},cam={{8.90625,34676,49.5,26932,34692,48,26980,52},{9.375,34672,52,26936,34684,49,26992,52},{9.84375,34667,57,26944,34664,53,27040,53},{10.3125,34662,63,26956,34656,58,27100,54},{10.7812,34657,70,26970,34652,64,27180,55},{11.25,34653,76,26984,34652,70,27260,56}}},{n=6,from=11.25,to=12.6562,hour=20.4,kind="atm",place="avenue",traffic="far",sine=true,cars={},props={},people={},cam={{11.25,34609.2,44.6,27658,34614.1,43.8,27660.7,52},{12.6562,34610.1,44.4,27658.7,34614.1,43.7,27660.7,48}},atm="atm1",lead=1,catch={11.25,11.719,12.188}},{n=7,from=12.6562,to=15,hour=20.4,place="avenue",traffic="far",lamp={at={-2.5,1.5,0},bright=2.2,range=34,angle=60,color={255,226,190}},sine=true,cars={{who="hero",path={{12.6562,34606.6,40,27638},{15,34606.6,40,27638}},beam="drl",face={0.132,-0.991},driver={14.29,99},doors={L={{0,1},{14.3,0}}},eng={{12.6562,0,0,0},{14.9,0.3,0.3,1}},off=14.9}},props={},people={{who="player",act="getaway",bag=true,swap=14.29,path={{12.6562,34604.9,39.9,27654.9},{13.106,34599.7,39.9,27647.2},{13.596,34600,40,27640.4}}}},cam={{12.6562,34598.9,42.6,27623.9,34600.8,42.7,27646.3,50},{13.125,34599.1,42.6,27624.5,34601.5,42.7,27644.7,49.1},{13.5938,34599.3,42.6,27625.1,34602.1,42.6,27643.1,48.1},{14.0625,34599.5,42.6,27625.7,34602.8,42.5,27641.5,47.2},{14.5312,34599.7,42.6,27626.2,34603.2,42.4,27640.5,46.2},{15,34599.9,42.6,27626.8,34603.2,42.3,27640.5,45.3}}},{n=8,from=15,to=16.875,hour=21,place="avenue",traffic="far",glare=0.5,shake=0.03,cars={{who="hero",path={{15,34606.7,40.4,27560},{15.4688,34615.7,41.1,27492.6},{15.9375,34624.6,41.9,27425.3},{16.4062,34633.5,42.9,27357.9},{16.875,34642.2,43.9,27290.5}},beam="low",driver=true,eng={{15,0.82,1,4},{16.875,0.95,1,4}}},{who="patrol",path={{15,34606.7,40.1,27606.4},{15.4688,34614.5,40.6,27535.8},{15.9375,34622.4,41.4,27465.3},{16.4062,34630.2,42.4,27394.8},{16.875,34637.8,43.4,27324.2}},beam="high",driver=true,siren=true,eng={{15,0.85,1,3},{16.875,0.95,1,3}}}},props={},people={},cam={{15,34605.4,43.2,27542.7,34606.7,43.3,27568.1,44},{15.4688,34614.3,43.9,27476.2,34615.7,43.9,27500.7,44},{15.9375,34623,44.7,27409.8,34624.6,44.7,27433.3,44},{16.4062,34631.7,45.7,27343.3,34633.4,45.7,27365.9,44},{16.875,34640.2,46.7,27276.9,34642.1,46.7,27298.5,44}}},{n=9,from=16.875,to=18.75,hour=21,place="avenue",traffic="far",cars={{who="hero",path={{16.875,34642.2,43.9,27290.5},{17.3438,34650.6,44.7,27223},{17.8125,34658.9,45.4,27155.6},{18.2812,34667.2,46,27088.1},{18.75,34675.2,46.6,27020.6}},beam="low",driver=true,eng={{16.875,0.95,1,4},{18.75,1,1,4}}},{who="patrol",path={{16.875,34637.8,43.4,27324.2},{17.3438,34646.4,44.3,27256.8},{17.8125,34654.5,45.1,27191},{18.2812,34660.4,45.5,27143},{18.75,34663.6,45.8,27117}},beam="high",driver=true,siren=true,eng={{16.875,0.95,1,3},{17.8,0.9,0,3},{18.75,0.45,0,3}}}},props={{who="Traffic_D_ybs",path={{16.875,34647.2,45.3,27168.3},{17.8125,34652.1,45.7,27129.2},{18.75,34656.9,46,27090.1}},side={{18.32,0},{18.95,4.6}}},{who="Traffic_H_carry",path={{16.875,34665.4,45.1,27183.8},{17.3438,34667.9,45.4,27164.2},{17.8125,34670.3,45.6,27144.7},{18.2812,34672.8,45.7,27125.2},{18.75,34675.2,45.9,27105.6}}}},people={},cam={{16.875,34638.9,107.5,27316.3,34644.2,44.1,27274.6,50},{17.3438,34646.2,108.3,27258.3,34651.4,44.8,27216.6,50},{17.8125,34653.4,108.9,27200.3,34658.5,45.4,27158.6,50},{18.2812,34660.6,109.6,27142.3,34665.7,45.9,27100.6,50},{18.75,34667.6,110.1,27084.2,34672.6,46.4,27042.5,50}}},{n=10,from=18.75,to=20.625,hour=19.4,place="park",traffic="off",cars={},props={},people={},cam={{18.75,32300,260,38250,33107,350,37198,22},{20.625,32309.4,260,38253.8,33107,350,37198,21.4}}},{n=11,from=20.625,to=22.5,hour=19.6,place="avenue",traffic="far",lamp={at={-3,1.5,0},bright=2.4,range=30,angle=70,color={255,226,190}},sine=true,cars={{who="hero",path={{20.625,34593.5,43.8,27289.7},{22.5,34593.5,43.8,27289.7}},beam="drl",face={-0.128,0.992},doors={L={{0,0},{21.094,1}},R={{0,0},{21.094,1}}},off=99}},props={},people={{who="player",act="lean_crossed_arms",at=20.625,face={0.96,0.28},path={{20.625,34596.8,43.7,27294.6}}}},cam={{20.625,34609.5,46.6,27301.5,34594.6,46.6,27288.8,46},{22.5,34606.6,46.4,27299.3,34594.6,46.6,27288.8,44}}},{n=12,from=22.5,to=25.3125,hour=21,place="prison",traffic="off",lamp={at={-3,2,0},bright=2.4,range=55,angle=60,color={255,226,190}},prison={rooms={"Shell"},cable=true,lamp={i=3,from=4.8}},cars={{who="hero",path={{22.5,35064.27,35.9,27635.41}},beam="low",face={0.6202,-0.7844}}},props={},people={{who="player",act="cable",start=21.817,path={{22.5,35097.07,35.9,27635.85}}}},cam={{22.5,35090.35,67.9,27663.69,35129.21,71.4,27658.08,45},{22.9688,35090.15,65.9,27655.88,35123.1,69.1,27654.52,46},{23.4375,35090.08,61.4,27643.07,35113.06,65.1,27647.86,48},{23.9062,35084.68,53.4,27627.33,35100.75,59.7,27638.77,50},{24.375,35077.96,47.4,27612.45,35088.2,53.8,27628.84,52},{24.8438,35073.21,44.4,27602.33,35077.38,48.5,27621.56,52},{25.3125,35070.37,42.4,27596.26,35069.2,44.5,27616.11,52}}},{n=13,from=25.3125,to=28.125,hour=21,place="avenue",traffic="far",glare=0.35,shake=0.03,cars={{who="hero",path={{25.3125,34732.6,50.4,26560},{25.7812,34740.8,50.8,26490.2},{26.25,34749.2,51.1,26420.4},{26.7188,34757.2,51.2,26350.5},{27.1875,34765.3,51.2,26280.7},{27.6562,34777.9,51.1,26211.5},{28.125,34788,50.8,26141.9}},beam="low",driver=true,eng={{25.3125,0.75,1,4},{28.125,1.1,1,4}}}},props={},people={},cam={{25.3125,34739.1,53.8,26504.8,34732.6,52.3,26560,40},{25.7812,34747.3,53.8,26436.3,34740.8,52.7,26490.2,40},{26.25,34755,53.8,26370.4,34749.2,53,26420.4,40},{26.7188,34762,53.6,26307.2,34757.2,53.1,26350.5,40},{27.1875,34771.8,53.3,26247,34765.3,53.1,26280.7,40},{27.6562,34781.1,53,26189.5,34777.9,53,26211.5,40},{28.125,34789.1,52.6,26134.4,34788,52.7,26141.9,40}}},{n=14,from=28.125,to=30,kind="logo",cars={},props={},people={},wide=0.56,scale={{28.125,1.06},{28.4,1},{30,1.02}},image="rbxassetid://99124446834448"}}}
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -337,9 +337,9 @@ local function toeOf(o, P, side)
 local half = o.parts[side .. "Foot"].Size / 2
 return (piecesOf(o, jointsOf(P))[side .. "Foot"] * V3(0, -half.Y, -half.Z)).Z
 end
-local function gaitOf(o, long)
-local a = DATA.anims.run_bag_look_back
-local keys, g = a.keys, { T = {}, line = {}, per = a.length / long, long = a.length }
+local function gaitOf(o, long, name)
+local a = DATA.anims[name]
+local keys, g = a.keys, { T = {}, line = {}, per = a.length / long, long = a.length, keys = a.keys }
 local half = keys[4].t - keys[2].t
 local stay = clamp((toeOf(o, keys[3], "Left") - toeOf(o, keys[2], "Left")) * g.per, 0.05, half * 0.6)
 for i = 1, #keys + 1 do
@@ -367,7 +367,7 @@ end
 if i % 2 == 0 then
 local side = if i % 4 == 2 then "Left" else "Right"
 local hip = "hip" .. string.sub(side, 1, 1)
-local want = toeOf(o, DATA.anims.run_bag_look_back.keys[i], side) + (t - T[i]) / g.per
+local want = toeOf(o, g.keys[i], side) + (t - T[i]) / g.per
 for _ = 1, 3 do
 local z = toeOf(o, P, side)
 P[hip] += 1
@@ -383,7 +383,7 @@ local function getaway(p, o, t, car)
 local way, slide = p.way, DATA.anims.slide_into_seat
 local eye = car.model:GetAttribute("Eye") or V3(-1.3, 1, 0)
 if not o.gait then
-o.gait, o.slide = gaitOf(o, way.long), {}
+o.gait, o.slide = gaitOf(o, way.long, "run_bag_look_back"), {}
 local T, last = { slide.length }, { [2] = eye.X, [3] = -1.1, [4] = eye.Z - 0.5, [5] = 0 }
 for c = 2, 5 do
 local v = {}
@@ -413,6 +413,20 @@ P.fly = (P.fly or 0) * (1 - k) + o.slide[3](u) * k
 P.sit, P.sitK = eye.Y + car.h / 2, smooth((u - 0.4) / 0.28)
 local want = groundOf(p.car, t) * CF(o.slide[2](u), 0, o.slide[4](u)) * ANG(0, rad(o.slide[5](u)), 0)
 return heading.Rotation:Lerp(want.Rotation, smooth(u / 0.2)) + want.Position, P
+end
+local function breakout(p, o, t)
+local way = p.way
+o.out = o.out or gaitOf(o, way.long, p.run)
+local s = clamp(way.run(t), 0, way.long)
+local P, Q = runPose(o, o.out, o.out.long * s / way.long), poseOf(DATA.anims[p.wait], t - p.at)
+Q.ankleL, Q.ankleR = Q.kneeL - Q.hipL - Q.pelPitch, Q.kneeR - Q.hipR - Q.pelPitch
+local k = smooth((t - p.path[1][1]) / 0.2)
+for ch, v in Q do
+P[ch] = v + (P[ch] - v) * k
+end
+P.fly = P.fly and P.fly * k
+local from, f = way.at(s), way.at(s + 1) - way.at(s - 1)
+return CFrame.lookAt(from, from + V3(f.X, 0, f.Z)), P
 end
 local undo = {}
 local function later(f)
@@ -768,7 +782,190 @@ o.root.CFrame = AWAY
 model.Parent = stage
 return o
 end
+local jail, held = nil, {}
+local function hold(o, key, value)
+local h = held[o]
+if not h or o[key] ~= value then
+h = { key = key, was = o[key] }
+held[o] = h
+o[key] = value
+end
+end
+local function letGo()
+for o, h in held do
+o[h.key] = h.was
+end
+table.clear(held)
+end
+local function kitPiece(kit, name)
+local from = find(kit, name)
+if not from then
+return nil
+end
+local c = from:Clone()
+c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CFrame = true, false, false, false, AWAY
+c.Parent = stage
+return { part = c, off = from:GetAttribute("Off") or CFrame.identity }
+end
+local function jailCast()
+if jail ~= nil then
+return
+end
+local kit, data = ReplicatedStorage:FindFirstChild("PrisonKit"), ReplicatedStorage:FindFirstChild("Shared")
+data = kit and data and data:FindFirstChild("PrisonData")
+local JD = data and try("loading PrisonData", require, data)
+if not JD then
+jail = false
+say("the big prison is not in this version: shots 3 and 12 have no door, no cable, no search lamp", true)
+return
+end
+jail = { JD = JD, F = JD.Frame, game = {}, door = kitPiece(kit, "CellDoor"), handle = kitPiece(kit, "CableHandle"), head = kitPiece(kit, "LampHead"), glass = kitPiece(kit, "LampGlass") }
+end
+local function hang(piece, where)
+if piece then
+piece.part.CFrame = jail.F * where * piece.off
+end
+end
+local function jailAway()
+letGo()
+if jail then
+for _, name in { "door", "handle", "head", "glass" } do
+if jail[name] then
+jail[name].part.CFrame = AWAY
+end
+end
+if jail.ray then
+jail.disc.CFrame, jail.ray.Enabled = AWAY, false
+end
+jail.rig, jail.game = nil, {}
+end
+end
+local function jailRig(shot)
+local rig, p = workspace:FindFirstChild("JailRig"), shot.prison
+if rig == jail.rig then
+return
+end
+jail.rig, jail.game = rig, {}
+local count = {}
+local function off(o, key, value)
+table.insert(jail.game, { o, key, value })
+end
+for _, o in rig and rig:GetChildren() or {} do
+local name = o.Name
+count[name] = (count[name] or 0) + 1
+local lamp = p.lamp and count[name] == p.lamp.i
+if name == "CableHandle" and p.cable or lamp and (name == "LampHead" or name == "LampGlass") then
+off(o, "LocalTransparencyModifier", 1)
+elseif name == "CellDoor" and p.door and (jail.F:PointToObjectSpace(o.Position) - jail.JD.Cells[p.door.cell].door).Magnitude < 7 then
+off(o, "LocalTransparencyModifier", 1)
+elseif name == "LampCircle" and lamp then
+if not jail.disc then
+jail.disc = o:Clone()
+jail.disc.Parent = stage
+end
+for _, d in o:GetDescendants() do
+if d:IsA("Light") or d:IsA("SurfaceGui") then
+off(d, "Enabled", false)
+end
+end
+end
+end
+local base = p.lamp and rig and rig:FindFirstChild("Base")
+local head = base and jail.JD.Lamps[p.lamp.i].Head
+for _, b in base and base:GetChildren() or {} do
+if b:IsA("Beam") and b.Attachment0 and (b.Attachment0.Position - head).Magnitude < 0.5 then
+off(b, "Enabled", false)
+if not jail.ray and jail.disc then
+local own = kitPiece(rig, "Base")
+own.part:ClearAllChildren()
+own.part.CFrame = jail.F
+local top, foot = Instance.new("Attachment"), Instance.new("Attachment")
+top.CFrame, top.Parent, foot.Parent = CF(head), own.part, own.part
+jail.foot, jail.ray = foot, b:Clone()
+jail.ray.Attachment0, jail.ray.Attachment1 = top, foot
+jail.ray.Parent = own.part
+end
+end
+end
+if rig and p.lamp and not jail.ray then
+say("shot " .. shot.n .. ": the search lamp's beam was not found in JailRig", true)
+end
+end
+local function drawJail(shot, t)
+local p = shot.prison
+if not p or not jail then
+return
+end
+local JD = jail.JD
+jailRig(shot)
+for _, g in jail.game do
+hold(g[1], g[2], g[3])
+end
+if p.door then
+hang(jail.door, CF(JD.Cells[p.door.cell].door + JD.DoorWay * (JD.DoorSlide * at(p.door.keys, t))))
+end
+if p.lamp then
+local L = JD.Lamps[p.lamp.i]
+local spot = L.at(p.lamp.from + t - shot.from) + V3(0, L.floor, 0)
+local head = CFrame.lookAt(L.Head, spot)
+hang(jail.head, head)
+hang(jail.glass, head)
+if jail.ray then
+jail.disc.CFrame, jail.foot.CFrame, jail.ray.Enabled = jail.F * CF(spot + V3(0, 0.13, 0)), CF(spot + V3(0, 0.3, 0)), true
+for _, d in jail.disc:GetDescendants() do
+if d:IsA("Light") or d:IsA("SurfaceGui") then
+d.Enabled = true
+end
+end
+end
+end
+end
+local function jailMissing(shot)
+local p = shot.prison
+if not p or not jail then
+return nil
+end
+local map = workspace:FindFirstChild("Yangon") or workspace:FindFirstChild("Yangon1to1")
+local home = map and map:FindFirstChild(jail.JD.Model)
+for _, name in p.rooms do
+local room = home and home:FindFirstChild(name)
+if not room or #room:GetChildren() < (room:GetAttribute("Pieces") or 1) then
+return "the prison's " .. name
+end
+for _, d in p.lights and room:GetDescendants() or {} do
+if d:IsA("Light") and not d.Enabled then
+return "the light of " .. d.Parent.Name
+end
+end
+end
+return if workspace:FindFirstChild("JailRig") then nil else "the prison's gates and lamps (JailRig)"
+end
+local BAR, WALL = V3(0, -2.6, 0), -429
+local function ride(p, o, t)
+local JD, F, s = jail.JD, jail.F, t - p.start
+local h, C = JD.cableAt(s), JD.Cable
+local along = (C.To - C.From).Unit
+local grip = CFrame.lookAt(h, h + along)
+hang(jail.handle, grip)
+local tuck, P = smooth(1 - abs(h.X - WALL) / 13), {}
+for ch, v in DATA.rest do
+P[ch] = v
+end
+local hip = 14 + math.sin(s * 5) * 5 + 76 * tuck
+P.shL, P.shR, P.sabL, P.sabR, P.elL, P.elR = 172, 172, -16, -16, 0, 0
+P.hipL, P.hipR, P.kneeL, P.kneeR = hip, hip, 18 + 82 * tuck, 18 + 82 * tuck
+P.nkPitch = -14
+local X = jointsOf(P)
+local all = piecesOf(o, X)
+local lean = clamp((JD.cableAt(s + 0.1) - h * 2 + JD.cableAt(s - 0.1)):Dot(along) * 40, -16, 16)
+local turn = (F * CFrame.lookAt(h, h + V3(along.X, 0, along.Z)) * ANG(-rad(lean), 0, 0)).Rotation
+o.root.CFrame = turn + (F * (grip * BAR) - turn * ((all.LeftHand.Position + all.RightHand.Position) / 2))
+return X
+end
 local function cast(shot)
+if shot.prison then
+jailCast()
+end
 for _, c in shot.cars do
 if cars[c.who] == nil then
 cars[c.who] = newCar(c.who) or false
@@ -882,8 +1079,21 @@ local o = people[p.who]
 if not o then
 return
 end
+if p.act == "cable" then
+if not jail then
+o.root.CFrame = AWAY
+return
+end
+local X = ride(p, o, t)
+for j, m in o.m do
+m.Transform = X[j]
+end
+return
+end
 local ground, P
-if p.act == "getaway" then
+if p.act == "breakout" then
+ground, P = breakout(p, o, t)
+elseif p.act == "getaway" then
 if t >= p.swap then
 o.root.CFrame = AWAY
 return
@@ -1159,6 +1369,7 @@ if o and not on[who] then
 o.root.CFrame = AWAY
 end
 end
+jailAway()
 if shot.kind ~= "crate" then
 crateStop()
 elseif S.expoOurs then
@@ -1180,6 +1391,7 @@ end
 for _, p in shot.props do
 drawProp(p, t)
 end
+drawJail(shot, t)
 if shot.kind == "logo" then
 local k = shot.scale
 local u = clamp((t - k[1][1]) / (k[2][1] - k[1][1]), 0, 1)
@@ -1310,9 +1522,18 @@ local function interest(shot, t)
 local c = shot.cars[1]
 return if c then c.way.at(c.way.run(t)) else (if shot.cam then shot.camLook(t) else shot.place and V3(table.unpack(DATA.places[shot.place])) or AWAY.Position)
 end
+local function subject(shot, t)
+local p = shot.prison and shot.people[1]
+if not p then
+return interest(shot, t)
+elseif p.act == "cable" then
+return if jail then jail.F * (jail.JD.cableAt(t - p.start) - V3(0, 6, 0)) else p.way.at(0)
+end
+return p.way.at(clamp(p.way.run(t), 0, p.way.long))
+end
 local function settle(shot, t, most, least)
 S.t = t
-local began, same, last, parts, tiles, open = os.clock(), 0, -1, 0, 0, 0
+local began, same, last, parts, tiles, open, gone = os.clock(), 0, -1, 0, 0, 0, nil
 repeat
 task.wait(0.2)
 parts, tiles, open = #workspace:GetPartBoundsInRadius(interest(shot, t), 250), 0, 0
@@ -1321,10 +1542,11 @@ for _, f in if kit then kit:GetChildren() else {} do
 tiles += 1
 open += if f:GetAttribute("Built") then 0 else 1
 end
-same = if parts + tiles * 1e5 == last and open == 0 then same + 1 else 0
+gone = jailMissing(shot)
+same = if parts + tiles * 1e5 == last and open == 0 and not gone then same + 1 else 0
 last = parts + tiles * 1e5
 until (same >= 4 and os.clock() - began >= least) or os.clock() - began > most
-say(string.format("shot %d at %.2f: %d parts within 250 studs, %d of %d kit tiles built, %.1f s%s", shot.n, t, parts, tiles - open, tiles, os.clock() - began, if same < 4 then " (STILL LOADING)" elseif parts < 20 then " (EMPTY? look before you film)" else ""))
+say(string.format("shot %d at %.2f: %d parts within 250 studs, %d of %d kit tiles built, %.1f s%s", shot.n, t, parts, tiles - open, tiles, os.clock() - began, if same < 4 then " (STILL LOADING" .. (if gone then ", NOT THERE: " .. gone else "") .. ")" elseif parts < 20 then " (EMPTY? look before you film)" else ""))
 end
 local function snap(shot)
 if shot.snapped or shot.kind then
@@ -1344,6 +1566,9 @@ rp.FilterDescendantsInstances = skip
 local worst, none = 0, 0
 for _, list in { shot.cars, shot.props, shot.people } do
 for _, c in list do
+if c.act == "cable" then
+continue
+end
 local off, sorted = {}, {}
 for i, k in c.path do
 local hit = workspace:Raycast(V3(k[2], k[3] + 4, k[4]), V3(0, -9, 0), rp)
@@ -1373,12 +1598,12 @@ end
 local seen = {}
 for i = 0, 8 do
 local t = shot.from + (shot.to - shot.from) * i / 8
-if shot.cam and shot.cars[1] and shot.n ~= 9 then
-local from, to = shot.camPos(t), interest(shot, t) + V3(0, 2, 0)
+if shot.cam and (shot.cars[1] or shot.prison) and shot.n ~= 9 then
+local from, to = shot.camPos(t), subject(shot, t) + V3(0, 2, 0)
 local hit = workspace:Raycast(from, (to - from) * 0.9, rp)
 if hit and not seen[hit.Instance] then
 seen[hit.Instance] = true
-say(string.format("shot %d at %.2f: %s stands between the camera and the car", shot.n, t, hit.Instance.Name))
+say(string.format("shot %d at %.2f: %s stands between the camera and what it films", shot.n, t, hit.Instance.Name))
 end
 end
 end
@@ -1616,6 +1841,7 @@ S.mode = "off"
 try("the crate", crateStop)
 try("the hand game", handStop)
 try("the traffic", cityBack)
+try("the prison", jailAway)
 for _, c in cars do
 if c then
 c.root.CFrame, c.root.AssemblyLinearVelocity = AWAY, Vector3.zero
@@ -1641,6 +1867,7 @@ end
 table.clear(cars)
 table.clear(props)
 table.clear(people)
+jail = nil
 S.shot, S.list, S.until_ = nil, nil, nil
 task.spawn(server, "back", nil, 5)
 return "everything is back"
@@ -1651,6 +1878,6 @@ server("clean", nil, 5)
 _G.FILM = nil
 return "everything is back and the stage is gone"
 end
-FILM.inside = { S = S, cameraOf = cameraOf, bodyOf = bodyOf, shots = shots, cars = cars, props = props, people = people, groundOf = groundOf, piecesOf = piecesOf, posed = posed, poseOf = poseOf, getaway = getaway, anims = DATA.anims }
+FILM.inside = { S = S, cameraOf = cameraOf, bodyOf = bodyOf, shots = shots, cars = cars, props = props, people = people, groundOf = groundOf, piecesOf = piecesOf, posed = posed, poseOf = poseOf, getaway = getaway, subject = subject, anims = DATA.anims }
 _G.FILM = FILM
 return "film player ready: " .. #shots .. " shots. First _G.FILM.still(5, 10.5)"

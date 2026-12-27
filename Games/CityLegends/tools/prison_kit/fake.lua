@@ -153,7 +153,7 @@ local PARTS = { Part = true, MeshPart = true, Seat = true }
 local I = {}
 local function inst(class, name, parent)
 	local o = setmetatable({ _i = true, _p = { ClassName = class, Name = name or class }, _a = {}, _kids = {}, _s = {} }, I)
-	if PARTS[class] then o._p.CFrame, o._p.Size, o._p.Transparency, o._p.CanCollide, o._p.LocalTransparencyModifier = CFrame.identity, vec(1, 1, 1), 0, true, 0 end
+	if PARTS[class] then o._p.CFrame, o._p.Size, o._p.Transparency, o._p.CanCollide, o._p.LocalTransparencyModifier, o._p.MaterialVariant = CFrame.identity, vec(1, 1, 1), 0, true, 0, "" end
 	if class == "Attachment" then o._p.CFrame = CFrame.identity end
 	if parent then o.Parent = parent end
 	return o

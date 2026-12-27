@@ -852,7 +852,7 @@ guard("CarJobs", function() CarJobs.init(ctx, Police) end)
 guard("Guns", function() require(script.Parent:WaitForChild("Guns")).init(ctx, Police) end) -- (26 Dec 2026) the two guns, Config.Guns
 guard("Punch", function() require(script.Parent:WaitForChild("Punch")).init(ctx) end) -- (27 Dec 2026) the fist, Config.Punch
 guard("CashTruck", function() require(script.Parent:WaitForChild("CashTruck")).init(ctx, Police) end) -- (26 Dec 2026) Config.Robberies.Truck
-guard("Round", function() require(script.Parent:WaitForChild("Round")).init(ctx, Police) end) -- (27 Dec 2026) the side picked at the start, Config.SideStart
+guard("Round", function() require(script.Parent:WaitForChild("Round")).init(ctx) end) -- (27 Dec 2026) the side picked at the start, Config.SideStart
 guard("PlayerDots", function() require(script.Parent:WaitForChild("PlayerDots")).init(ctx) end) -- (27 Dec 2026) every player on both maps, Config.PlayerDots
 guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket")).init(ctx) end) -- (24 Dec) the dealer's Night Market: 4 things, new every 3 hours
 guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up
@@ -1067,9 +1067,9 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	end
 	-- (27 Dec) NEXT on a robbery's pay card: "rob:bank"; "near:bank" = the card is up, the ground there may start to come
 	local how, robId = string.match(spotId, "^(%l+):(%w+)$")
-	local rob = if how then Rob.jump(player, robId :: string, false) else nil
+	local rob = if how then Rob.jump(player, robId :: string, how == "rob") else nil
 	if how and not rob then
-		return { ok = false, message = "Drive there" }
+		return { ok = false, message = "Drive there this time" }
 	end
 	if rob and how == "near" then
 		RoomsNear.ready(rob[1])
@@ -1104,7 +1104,6 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 		if not inCar then
 			return { ok = false, message = "Get in your car first" }
 		end
-		Rob.jump(player, robId :: string, true)
 		cf = CFrame.lookAt(rob[1], rob[1] + rob[2])
 	elseif spotId == "home" then
 		local drive, door = Houses.homeSpot(player)
@@ -1127,6 +1126,9 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	pcall(function()
 		player:RequestStreamAroundAsync(cf.Position, 8)
 	end)
+	if rob and (player.Character or player:GetAttribute("Lockup") or player:GetAttribute("Loot")) then
+		return { ok = false, message = "Drive there this time" } -- (he got out, or was caught, while the streets came)
+	end
 	-- no car and not on foot (the start screen): their car comes out there
 	local spawn = not inCar and player.Character == nil
 	if spawn then

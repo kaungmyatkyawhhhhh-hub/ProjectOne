@@ -283,7 +283,7 @@ function MenuPages.more(M: any)
 	-- (27 Dec) the side you play is the first one, two cards wide: ten places in two rows
 	local sides = M.sides()
 	if sides then
-		table.insert(items, 1, { icon = "swap", look = "blue", name = "Change side", line = "Break out, police or just drive", go = function()
+		table.insert(items, 1, { icon = "swap", look = "blue", name = "Change side", line = "Civilian or police", go = function()
 			M.openSide("more")
 		end })
 	end

@@ -50,9 +50,14 @@ CD = require("CrimeData")
 start()
 W.driving = true
 R.run(5)
-check(#W.bands == 0, "just driving: nobody tells him to rob")
-me:SetAttribute("Side", "out")
-me:SetAttribute("RoundNew", true)
+check(#W.bands == 0, "a civilian: nobody tells him to rob")
+me:SetAttribute("Side", "drive")
+me:SetAttribute("Guide", 1)
+R.run(5)
+check(#W.bands == 0, "his first drive: quiet")
+me:SetAttribute("Guide", nil)
+R.run(8)
+check(#W.bands == 0, "his first pay: its card stands alone")
 me:SetAttribute("Lockup", 5)
 W.driving, mods.OnFoot.active = false, true
 R.run(5)
@@ -96,7 +101,6 @@ local n = #W.bands
 R.run(60)
 check(#W.bands == n, "with a bag: no new goal")
 me:SetAttribute("Loot", nil)
-me:SetAttribute("RoundNew", nil)
 local lines = { bag = 1500, crash = 0, shot = 0, late = 0, extra = 0, streak = 1, ends = 5 }
 mods.RobClient.paid(1500, lines)
 R.run(8)
@@ -120,7 +124,7 @@ check(#W.bands == n, "his own pin: we stay quiet")
 for _, c in ipairs({ { 300, "bank", "ROB THE BANK" }, { 0, "atm", "ROB THE ATM", CD.Atms[1].pos + V(500, 0, 0) } }) do
 	fresh()
 	start()
-	me:SetAttribute("Side", "out")
+	me:SetAttribute("Side", "drive")
 	me:SetAttribute("Lockup", 5)
 	R.run(1)
 	W.at = c[4] or CD.Places[1].pos + V(c[1], 0, 0)
@@ -145,7 +149,7 @@ end
 for _, c in ipairs({ { "a bag", function(on) me:SetAttribute("Loot", on and 900 or nil) end }, { "a delivery", function(on) W.target = on and {} or nil end }, { "a window open", function(on) mods.UI.modalOpen = on end } }) do
 	fresh()
 	start()
-	me:SetAttribute("Side", "out")
+	me:SetAttribute("Side", "drive")
 	me:SetAttribute("Lockup", 5)
 	R.run(1)
 	W.driving = true
@@ -178,7 +182,7 @@ check(#W.bands == 1 and mods.Activities.guideTo == nil, "police: the next points
 -- all robbed a moment ago
 fresh()
 start()
-me:SetAttribute("Side", "out")
+me:SetAttribute("Side", "drive")
 for _, l in ipairs({ CD.Atms, CD.Places }) do for _, p in ipairs(l) do workspace:SetAttribute("Rob_" .. p.id, 99) end end
 W.driving = true
 me:SetAttribute("Lockup", 5) me:SetAttribute("Lockup", nil)
@@ -191,7 +195,7 @@ check(placeOf(W.pin) == "atm5", "...until one is open again")
 fresh()
 require("Config").SideStart = false
 start()
-me:SetAttribute("Side", "out") me:SetAttribute("PickCar", true) me:SetAttribute("Lockup", 5) me:SetAttribute("Lockup", nil)
+me:SetAttribute("Side", "drive") me:SetAttribute("PickCar", true) me:SetAttribute("Lockup", 5) me:SetAttribute("Lockup", nil)
 W.driving = true
 R.run(20)
 check(#W.bands == 0 and #W.opens == 0 and mods.RobClient.onPaid == nil, "switch off: nothing")
@@ -216,19 +220,6 @@ local function game(answer, claimed)
 end
 local function car(job) local c = Instance.new("Model") c.Name = me.Name c:SetAttribute("JobCar", job) c.Parent = cars return c end
 
-game({ ok = true, go = "cell" })
-task.spawn(api.side, "out")
-R.run(1)
-check(not W.menu and W.black and not W.orbit and not W.hud, "break out: the menu goes, black, the menu's camera stops")
-R.run(2)
-mods.OnFoot.active, W.black = true, false -- (JailClient)
-R.run(0.5)
-check(W.hud and W.menus == 0 and select(2, state()) and #W.sent == 1, "break out: on his feet, the screen with the walking thumb is up")
-game({ ok = true, go = "cell" })
-task.spawn(api.side, "out")
-R.run(20)
-check(W.menus == 1 and not W.black, "break out, but no cell comes: the start menu again, never black for good")
-
 game({ ok = true, go = "car" })
 task.spawn(api.side, "police")
 R.run(1)
@@ -248,30 +239,21 @@ check(not W.black and W.menus == 1 and #W.toasts == 1, "police, but no car comes
 
 game({ ok = false, message = "Not while the police want you" })
 W.driving = true
-task.spawn(api.side, "out")
+task.spawn(api.side, "police")
 R.run(1)
 check(W.toasts[1] == "Not while the police want you" and not W.black and W.menus == 0, "refused in the game: he is told and drives on")
 game(function() error("no answer") end)
-task.spawn(pcall, api.side, "out")
+task.spawn(pcall, api.side, "police")
 R.run(12)
 
 game({ ok = true, go = "drive" })
 api.side("drive", true)
 R.run(1)
-check(W.sent[1] == "drive" and #W.sent == 1 and W.menu and not W.black, "just drive on the start screen: only told, the old start does the rest")
+check(W.sent[1] == "drive" and #W.sent == 1 and W.menu and not W.black, "civilian on the start screen: only told, the old start does the rest")
 game({ ok = true, go = "drive" })
 W.driving = true
 task.spawn(api.side, "drive")
 R.run(1)
-check(not W.black and #W.sent == 1, "just drive in the game: on he goes")
-game({ ok = true, go = "drive" }, true)
-task.spawn(api.side, "out")
-R.run(1)
-check(W.sent[2] == "car nisun_gtr", "no prison: his own car, the old start")
-game({ ok = true, go = "drive" }, false)
-task.spawn(api.side, "out")
-R.run(1)
-check(W.menus == 1 and W.opens[#W.opens] == "CLAIM" and not W.black, "no prison, a new player: the pick of three")
-
+check(not W.black and #W.sent == 1, "civilian in the game: on he goes")
 print(string.format("client: %d checks, %d wrong", checks, bad))
 os.exit(bad == 0 and 0 or 1)

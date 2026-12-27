@@ -3,27 +3,34 @@
 	Sprint (client; owner, 2026-11-26: "make it so that we can sprint and add some fov changing while
 	sprinting too and find ways to increase their dopamine"). On foot only, free for everyone.
 
-	  * PC: hold Shift. Gamepad: L3 (toggle). Phone: the round SPRINT button left of Roblox's jump
-	    button (UI.buildTouchControls; a tap toggles it, it switches off when you stop walking).
+	  * PC: hold Shift. Gamepad: L3 (toggle).
+	  * Phone (27 Dec, as in PUBG Mobile; there was a SPRINT tile): push Roblox's stick to its end and keep going = he runs.
+	    Straight up a small lock comes over the stick; slide onto it (it lights up) and let go: he keeps running where the camera
+	    looks, until the stick is touched again or he may not run any more (a car, a menu, the stun gun, handcuffs, a hand game).
+	    Only the touches are listened to; a render step runs only while the lock is on.
 	  * Only while walking on the ground, never in a car, a menu (UI.modalOpen) or a frozen screen
 	    (WalkSpeed 0: dealer, workshop).
 	  * Walk speed eases from StarterPlayer.CharacterWalkSpeed up to x SPEED_MULT; the FOV widens by
 	    FOV_ADD (added on top of whatever the camera has, so it never fights another camera's FOV);
 	    a whoosh on start, faster footsteps, soft edge streaks (UI.setSpeedLines), a light head bob
 	    (Humanoid.CameraOffset) and a dust puff per stride (not in low-end mode).
-	OnFoot.init calls Sprint.init(OnFoot). Studio test hook: player attribute TestSprint = true holds it on.
+	OnFoot.init calls Sprint.init(OnFoot). Studio test hooks: player attribute TestSprint = true holds it on; TestStick = a
+	thumb on the stick, pushed that far up (drawing px, 60 = runs, 100 = on the lock), nil = let go.
+	Test: tools/round/test_touch.py.
 ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Frame = require(script.Parent:WaitForChild("Frame"))
 local PunchData = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("PunchData"))
 
@@ -37,12 +44,15 @@ local FOV_RATE_UP = 5 -- (~0.6 s)
 local FOV_RATE_DOWN = 6 -- (~0.5 s)
 local STEP_SPEED = 1.35 -- footstep sound playback while sprinting
 local STRIDE = 0.27 -- seconds between dust puffs
+local RUN_AT, RUN_LESS = 52, 40 -- (phone, drawing px from where the thumb came down: PUBG's stick ends at 45. He runs; back this near he walks)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local keyHeld = false -- Shift
-local toggled = false -- phone button / L3
+local toggled = false -- L3
+local pushed = false -- phone: the stick is pushed past its end
+local locked = false -- phone: let go on the lock, he runs by himself
 local movedOn = false -- walked since it was toggled on (only then does stopping switch it off)
 Sprint.k = 0 -- 0 = walking .. 1 = full sprint (eased)
 local fovAdded = 0 -- what we've added to camera.FieldOfView right now
@@ -118,6 +128,69 @@ local function puff(h: Humanoid)
 	e:Emit(2)
 end
 
+---------------------------------------------------------------------
+-- the phone's stick
+---------------------------------------------------------------------
+local stick: any = nil -- the touch that walks (true = the test hook's)
+local from = Vector2.zero
+local onLock = false
+local lockSpot, lockUp = Vector2.zero, 100
+
+local function unlock()
+	if locked then
+		locked = false
+		RunService:UnbindFromRenderStep("RunLock")
+		UI.runMark(nil)
+	end
+end
+local function thumbDown(input: any, at: Vector2) -- at = px in UI.footPad
+	unlock()
+	stick, from, pushed, onLock = input, at, false, false
+	lockSpot, lockUp = (UI :: any).runSpot(at)
+end
+local function thumbMoved(at: Vector2)
+	local d = (at - from) / Pack.scaleNow()
+	local far, up = d.Magnitude, -d.Y
+	pushed = far >= (if pushed then RUN_LESS else RUN_AT)
+	local ahead = pushed and up > 0 and math.abs(d.X) < up * 0.7
+	onLock = ahead and up >= lockUp - 10 -- (its lower half counts)
+	UI.runMark(if ahead then lockSpot else nil, onLock)
+end
+local function thumbUp()
+	local keep = onLock and allowed(humanoid()) and player:GetAttribute("Slow") == nil and UI.footPad.Visible
+	stick, pushed, onLock = nil, false, false
+	if not keep then
+		UI.runMark(nil)
+		return
+	end
+	locked = true
+	Audio.ui("Tab")
+	-- (after Roblox's own controls, which say "stand still" in every frame without a thumb)
+	RunService:BindToRenderStep("RunLock", Enum.RenderPriority.Input.Value + 1, function()
+		player:Move(Vector3.new(0, 0, -1), true)
+	end)
+end
+
+-- a new finger: on Roblox's stick (its field: the left 40%, the lower two thirds) and not on a button of ours?
+local function touched(input: InputObject)
+	local pad = UI.footPad
+	if not pad or not pad.Visible or (stick and stick ~= true and stick.UserInputState ~= Enum.UserInputState.End and stick.UserInputState ~= Enum.UserInputState.Cancel) then
+		return
+	end
+	local at = Vector2.new(input.Position.X, input.Position.Y)
+	local p, size = at - pad.AbsolutePosition, pad.AbsoluteSize
+	if p.X > size.X * 0.4 or p.Y < size.Y / 3 then
+		return
+	end
+	local own = player.PlayerGui:FindFirstChild("TouchGui")
+	for _, o in player.PlayerGui:GetGuiObjectsAtPosition(at.X, at.Y) do
+		if o:IsA("GuiButton") and not (own and o:IsDescendantOf(own)) then
+			return
+		end
+	end
+	thumbDown(input, p)
+end
+
 local function step(dt: number)
 	local h = humanoid()
 	local ok = allowed(h)
@@ -125,10 +198,13 @@ local function step(dt: number)
 	if toggled and h and h.MoveDirection.Magnitude > 0.1 then
 		movedOn = true
 	elseif toggled and movedOn and h and h.MoveDirection.Magnitude < 0.05 then
-		toggled, movedOn = false, false -- (phone / pad: stopping switches it off; a tap while standing waits)
+		toggled, movedOn = false, false -- (stopping switches it off; L3 while standing waits)
 	end
 	local slow = player:GetAttribute("Slow") :: number? -- (27 Dec: the stun gun or the handcuffs, server/Guns)
-	local want = ok and h ~= nil and slow == nil and (keyHeld or toggled or tester) and (onGround(h) or (wasOn and h.FloorMaterial == Enum.Material.Air))
+	if locked and (not ok or slow ~= nil or GuiService.MenuIsOpen or not UI.footPad.Visible) then
+		unlock()
+	end
+	local want = ok and h ~= nil and slow == nil and (keyHeld or toggled or pushed or locked or tester) and (onGround(h) or (wasOn and h.FloorMaterial == Enum.Material.Air))
 	-- (a jump mid-sprint keeps the speed; a sprint only starts on the ground)
 	local target = if want then 1 else 0
 	local rate = if target > Sprint.k then RATE_UP else RATE_DOWN
@@ -181,7 +257,7 @@ local function step(dt: number)
 		UI.setSpeedLines(k * 0.55) -- (one last 0 clears them; in a car Driving draws its own)
 		linesOn = k > 0
 	end
-	UI.setSprintButton(ok, toggled or keyHeld)
+	UI.setSprintButton(ok, want) -- (the phone's main button is there while he may walk)
 end
 
 function Sprint.init(owner: { active: boolean })
@@ -191,17 +267,40 @@ function Sprint.init(owner: { active: boolean })
 			keyHeld = true -- (Shift is only a modifier elsewhere on foot: Shift + F doors, Shift + P photo)
 		elseif input.KeyCode == Enum.KeyCode.ButtonL3 and not processed then
 			toggled, movedOn = not toggled, false
+		elseif UI.isTouch and input.UserInputType == Enum.UserInputType.Touch then
+			touched(input)
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
 			keyHeld = false
+		elseif stick and input == stick then
+			thumbUp()
 		end
 	end)
-	UI.onSprintTouch = function()
-		toggled, movedOn = not toggled, false
+	if UI.isTouch then
+		UserInputService.InputChanged:Connect(function(input)
+			if stick and input == stick then
+				thumbMoved(Vector2.new(input.Position.X, input.Position.Y) - UI.footPad.AbsolutePosition)
+			end
+		end)
+		if RunService:IsStudio() then
+			player:GetAttributeChangedSignal("TestStick"):Connect(function()
+				local up = player:GetAttribute("TestStick")
+				local size = UI.footPad.AbsoluteSize
+				if type(up) ~= "number" then
+					thumbUp()
+					return
+				elseif not stick then
+					thumbDown(true, Vector2.new(size.X * 0.16, size.Y * 0.72))
+				end
+				thumbMoved(from - Vector2.new(0, up * Pack.scaleNow()))
+			end)
+		end
 	end
 	player.CharacterAdded:Connect(function()
+		unlock()
+		stick, pushed, onLock = nil, false, false
 		Sprint.k, fovAdded, wasOn, toggled, movedOn, dust = 0, 0, false, false, false, nil
 	end)
 	Frame.Connect(step)

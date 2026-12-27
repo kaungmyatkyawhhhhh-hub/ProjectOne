@@ -1,7 +1,7 @@
 --[[
 	GunBar (client, 27 Dec 2026): the weapon bar, on foot only (client/GunsClient says what is in it and what a press does).
 	  * one thing: the one tile there always was, with the bullets left (Q on a keyboard)
-	  * more: at most 4 small slots, one press each. A phone: two by two beside FIRE, where the thumb is. A keyboard: a row at the
+	  * more: at most 4 small slots in a row, one press each. A phone: at the bottom middle, as in PUBG Mobile. A keyboard: at the
 	    bottom right, keys 1 to 4
 	  * the one that is out has the outline and the glow, and only it shows its bullets. The stun gun counts its seconds down in
 	    its slot, out or not
@@ -27,15 +27,11 @@ local slots: { Slot } = {}
 local shown = "" -- (the ids the slots were made for)
 GunBar.onPress = nil :: ((id: string, alone: boolean) -> ())?
 
-local W, H, GAP = q(108, 62), q(66, 47), q(8, 4)
+local W, H, GAP = q(108, 56), q(66, 47), q(8, 4) -- (four on a 667 px phone: clear of RELOAD, 44 px and more for the finger)
 
 local function make(i: number, id: string, alone: boolean): Slot
 	local w, h = if alone then q(150, 76) else W, if alone then q(84, 50) else H
-	-- (a phone's grid fills from the corner by the thumb: the first two below, the others over them)
-	local at = if alone
-		then UDim2.fromOffset(0, 0)
-		elseif touch then UDim2.fromOffset((i - 1) % 2 * (W + GAP), if i <= 2 then H + GAP else 0)
-		else UDim2.fromOffset((i - 1) * (W + GAP), 0)
+	local at = if alone then UDim2.fromOffset(0, 0) else UDim2.fromOffset((i - 1) * (W + GAP), 0)
 	local b: any = Pack.piece("tile", nil, { Name = "Slot" .. i, Position = at, Size = UDim2.fromOffset(w, h), Parent = holder }, "ImageButton")
 	local s: Slot = { b = b, id = id } :: any
 	-- (square with air above and below the gun)
@@ -66,7 +62,13 @@ function GunBar.show(list: { string }, visible: boolean, out: string?, words: (i
 		return
 	end
 	if not holder then
-		holder = Pack.scaled({ Name = "GunBar", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(28, 112), 1, -q(28, 98)), Size = UDim2.fromOffset(10, 10), Parent = UI.screen() })
+		holder = Pack.scaled({
+			Name = "GunBar",
+			AnchorPoint = Vector2.new(q(1, 0.5), 1),
+			Position = if touch then UDim2.new(0.5, 0, 1, -8) else UDim2.new(1, -28, 1, -28),
+			Size = UDim2.fromOffset(10, 10),
+			Parent = UI.screen(),
+		})
 	end
 	local all = table.concat(list, ",")
 	local alone = #list == 1
@@ -78,7 +80,6 @@ function GunBar.show(list: { string }, visible: boolean, out: string?, words: (i
 		slots = {}
 		holder.Size = if alone
 			then UDim2.fromOffset(q(150, 76), q(84, 50))
-			elseif touch then UDim2.fromOffset(2 * W + GAP, 2 * H + GAP)
 			else UDim2.fromOffset(#list * (W + GAP) - GAP, H)
 		for i, id in list do
 			slots[i] = make(i, id, alone)
