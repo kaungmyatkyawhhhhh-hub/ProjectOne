@@ -12,8 +12,9 @@
 local Crows = { id = "crows", ready = false }
 
 local BIRDS, BIRDS_LOW = 8, 4
-local AHEAD_MIN, AHEAD_MAX, FOOT_MIN, FOOT_MAX = 120, 210, 55, 140 -- studs: where a flock is put, driving (and as many studs
-	-- more as you do in a second: finding their place takes about that long) and on foot
+local AHEAD_MIN, AHEAD_MAX, FOOT_MIN, FOOT_MAX = 120, 230, 55, 170 -- studs: where a flock is put, driving (and as many studs
+	-- more as you do in a second: finding their place takes about that long) and on foot (lamps stand 105 apart: a
+	-- shorter stretch can fall between two of them, and who stands still would never see a crow)
 local SEEN = 70 -- never put down nearer than this
 local FAR, GONE, BEHIND = 330, 270, 90 -- taken away past this (sitting, flying), and this far behind the camera
 local REST, REST_DUSK = 40, 25 -- s between two flocks; they gather at dusk
