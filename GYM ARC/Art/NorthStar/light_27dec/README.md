@@ -22,3 +22,14 @@ Stays: perks, name, sounds, who owns it. The gauntlets are gear and stay.
 
 ## Calm looks (owner, 27 Dec: "Another one, because the one rn will be annoying for the player")
 He meant the ABSOLUTE ZERO wings; the same rule counts for North Star. Light that hugs the outline of each limb, drawn behind it, nothing on the head: `smallstar`, `stardust` (North Star), `coldfire`, `frozen` (ABSOLUTE ZERO). The big ones above stay only as a comparison.
+
+## Measured in the player's own view (27 Dec, first Play, biggest body, standing, PC)
+`cover.py`, free view = middle half above the head line. Empty against empty: 1.8 and 2.2%.
+| Look | Free view covered | Whole picture |
+|---|---|---|
+| ABSOLUTE ZERO wings (rejected) | **16.4%** FAIL | 5.2% |
+| North Star today | 2.2% (it hides the player's back instead) | 2.5% |
+| coldfire / smallstar / stardust | 2.0 / 2.2 / 0.2% | 1.7 / 1.9 / 1.1% |
+
+Limit: at most 5% of the free view. Not measured yet: `frozen`, walking, bench, 844x390.
+Seen: the light licks lay flat like dashes (now upright), the wisps were too few. Round 2 looks `frost2`, `rim2` (ice; everything stops for a moment on a big rep) and `gold2`, `dust2` (gold; a star of light only on a big rep) are written, not run yet.
