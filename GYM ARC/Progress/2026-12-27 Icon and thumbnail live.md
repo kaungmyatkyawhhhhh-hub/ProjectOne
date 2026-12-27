@@ -3,7 +3,7 @@ tags: [gymarc, icon, thumbnail, numbers]
 created: 2026-12-27
 ---
 # New icon and thumbnail are live (27 Dec 2026)
-Owner: "Yes, use both". Live since about 23:00 UTC, Roblox's check passed for both.
+Owner: "Yes, use both". Live since about 09:35 UTC, Roblox's check passed for both.
 
 - **Icon:** the kid arm wrestles his own giant shadow. Old one: Santa hat lifter, 500 LB (`GYM ARC/Assets/icon_2026-11-27`).
 - **Thumbnail:** id 96137058736931, first on the game's page and one of the 5 active ones on Home. Only 5 can be active, so the red gift one (171 views, 1 play) went off; it stays in the list.
