@@ -1,0 +1,9 @@
+{ "id": "lexis_lfa",
+  "pictures": [
+    {"part": "Body_Cabin_p1", "all": true, "png": "lexis_lfa_cabin_n.png", "kind": "normal", "why": "bump map: number plate without the three letters, the number stays; one picture for two cars, also on lexis_lfa_circuit (instead of 86203294476011)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "lexis_lfa_cabin_n.png", "kind": "normal", "why": "bump map: number plate without the three letters, the number stays; one picture for two cars, also on lexis_lfa_circuit (instead of 86203294476011)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "lexis_lfa_cabin_n.png", "kind": "normal", "why": "bump map: number plate without the three letters, the number stays; one picture for two cars, also on lexis_lfa_circuit (instead of 86203294476011)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "lexis_lfa_cabin_n.png", "kind": "normal", "why": "bump map: number plate without the three letters, the number stays; one picture for two cars, also on lexis_lfa_circuit (instead of 86203294476011)"},
+    {"part": "SteeringWheel_t20", "at": [-1.16, 0.26, -0.34], "png": "lexis_lfa_cabin_n.png", "kind": "normal", "why": "bump map: number plate without the three letters, the number stays; one picture for two cars, also on lexis_lfa_circuit (instead of 86203294476011)"},
+    {"part": "Body_CabinStalk", "all": true, "png": "lexis_lfa_cabin_n.png", "kind": "normal", "why": "bump map: number plate without the three letters, the number stays; one picture for two cars, also on lexis_lfa_circuit (instead of 86203294476011)"}
+  ] }

@@ -1,0 +1,4 @@
+{ "id": "astin_dbx",
+  "pictures": [
+    {"part": "Body_Plate", "at": [0.0, -0.62, 7.26], "png": "ronin_cz4a_plate.png", "kind": "colour", "why": "a real model name on the plate behind ours: plain now, light grey"}
+  ] }

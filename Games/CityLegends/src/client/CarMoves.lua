@@ -88,7 +88,7 @@ local function pose(r: Rig, g: Group, cf: CFrame)
 			-- the first time it moves: a joint in place of the weld the skin gave it
 			local rel = r.root.CFrame:ToObjectSpace(e.part.CFrame)
 			for _, w in e.part:GetChildren() do
-				if w:IsA("WeldConstraint") then
+				if w:IsA("WeldConstraint") or w:IsA("Weld") then
 					w:Destroy()
 				end
 			end

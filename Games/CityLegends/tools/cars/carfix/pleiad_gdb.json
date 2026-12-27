@@ -1,6 +1,6 @@
 {
  "id": "pleiad_gdb",
- "paint": [30, 84, 165],
+ "paint": [30, 74, 165],
  "paint_why": "lighter rally blue, less violet: bumper of the real 2006 car in even shade is 32, 79, 152, ours came out 20, 40, 160 with 30, 56, 140 set",
  "looks": [
   {"part": "Body_Exhaust", "look": "rubber", "colour": [10, 10, 11], "why": "this part is the inside of the big tip: a black hole on the real car, round 1 had made it bright"},

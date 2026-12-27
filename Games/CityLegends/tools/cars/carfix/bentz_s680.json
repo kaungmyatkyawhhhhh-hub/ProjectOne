@@ -1,5 +1,5 @@
 { "id": "bentz_s680",
-  "paint": [84, 16, 22], "paint_why": "lower colour is a dark metallic maroon (maker's photos 68,13,12 to 88,15,13 on the side, 73,45,42 with sky on it), ours was a bright crimson; the upper colour is set by its own row",
+  "paint": [64, 16, 12], "paint_why": "lower colour is a dark metallic maroon (maker's photos 68,13,12 to 88,15,13 on the side, 73,45,42 with sky on it), ours was a bright crimson; the upper colour is set by its own row",
   "looks": [
     { "part": "Body_Paint2", "look": "paint", "paint": true, "colour": [150, 143, 126], "why": "upper colour is a muted metallic gold beige (photo 149,142,126 in half shade), ours was ivory 215,200,170" },
     { "part": ["Body_Chrome_p1", "Body_Chrome_p2"], "tint": [178, 180, 185], "why": "bright trim mirrors its surroundings (photo 126,126,124 with 179,175,173 lights), ours was flat white" },

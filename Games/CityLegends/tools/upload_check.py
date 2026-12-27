@@ -6,7 +6,7 @@ Roblox reads any QR-like square as an off-site link and takes the picture down, 
   python tools/upload_check.py --ok "<reason>" --false-alarm <file>     the same for a FAIL: only after looking at that spot, enlarged
 
 PASS  nothing found
-LOOK  readable text, a real company's name or 'maybe a tiny code': a person looks at that spot, enlarged, then --ok, or redraws it
+LOOK  readable text, a real company's name or 'maybe a tiny code' (from 8 pixels, seen as a mottled grey square): a person looks at that spot, enlarged, then --ok, or redraws it
 FAIL  a code square (QR, data matrix, dot field), a printed label full of fine dots (PDF417), a barcode, a web address, @name, social site or phone number: redraw it
 Exit code: 0 = no FAIL, 1 = a FAIL, 2 = something could not be checked (that is never a pass).
 Test: python tools/upload_check_test.py. The words are read with rapidocr-onnxruntime (pip, 12 MB; with --no-deps, and pyclipper)."""
@@ -94,14 +94,14 @@ def _ideal(*edge):
 IDEAL = (_ideal(8, 16), _ideal(6, 12))                                      # 1:1:3:1:1 and, for the thin rings of tiny ones, 1:1:5:1:1
 
 
-def marks(g, good=.5, most=400):
+def marks(g, good=.5, most=400, turns=(0, 22.5, 45, 67.5)):
     """places that look like a corner mark: rows of x, y, field size, angle, how good, dark (1) or light (-1)"""
     rows = []; g = np.clip(g + .5, 0, 255).astype(np.uint8); h, w = g.shape
     for octave in range(9):                                                 # half the size every round: marks from 9 pixels to the whole picture
         s = .5 ** octave
         if min(h, w) * s < 24: break
         src = g if octave == 0 else cv2.resize(g, (max(1, int(w * s)), max(1, int(h * s))), interpolation=cv2.INTER_AREA); sh, sw = src.shape
-        for ang in (0, 22.5, 45, 67.5):
+        for ang in turns:
             c, d = np.cos(np.radians(ang)), np.sin(np.radians(ang)); W, H = (sw, sh) if ang == 0 else (int(sw * c + sh * d) + 1, int(sw * d + sh * c) + 1)
             M = np.array([[c, d, (W - 1 - (sw - 1) * c - (sh - 1) * d) / 2], [-d, c, (H - 1 + (sw - 1) * d - (sh - 1) * c) / 2]]); r = src if ang == 0 else cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             I, Q = cv2.integral2(r, sdepth=cv2.CV_32S, sqdepth=cv2.CV_64F); back = cv2.invertAffineTransform(M)
@@ -157,9 +157,9 @@ def _threes(A):
     return out[:c]
 
 
-def code_squares(g, tries=160):
+def code_squares(g, tries=160, turns=(0, 22.5, 45, 67.5)):
     """three equal marks on the corners of a square, and a busy field between them"""
-    A = marks(g); found, done = [], []
+    A = marks(g, turns=turns); found, done = [], []
     if len(A) < 3: return found
     XY, m, pol = A[:, :2], A[:, 2], A[:, 5]; T = _threes(A)
     for i, j, k in T[np.argsort(-T[:, 3])][:tries, :3].astype(int):
@@ -183,10 +183,19 @@ def code_squares(g, tries=160):
 
 # ---------------------------------------------------------------- dot fields (data matrix, small codes) and barcodes
 
+@njit(cache=True)
+def _split(v):
+    v = np.sort(v); n = len(v); m = v.sum() / n; t = 0.; top = -1.; c = 0.; i = 0; a = b = m
+    for z in v: t += (z - m) ** 2
+    for k in range(1, n):
+        c += v[k - 1]; p, q = c / k, (m * n - c) / (n - k); s = k * (n - k) * (p - q) ** 2
+        if s > top: top = s; i = k - 1; a = p; b = q
+    return (top / (n * t) if n * t > 1e-6 else 0.), (v[i] + v[i + 1]) / 2, a, b
+
+
 def _halves(x):
     """the best split in two tones: how much of the variance it explains (noise .64, two clean tones 1), the threshold, the two tones"""
-    v = np.sort(x.ravel().astype(np.float64)); n = len(v); c = np.cumsum(v); k = np.arange(1, n); a, b = c[:-1] / k, (c[-1] - c[:-1]) / (n - k); s = k * (n - k) * (a - b) ** 2; i = int(np.argmax(s)); t = n * n * v.var()
-    return (s[i] / t if t > 1e-6 else 0.), (v[i] + v[i + 1]) / 2, a[i], b[i]
+    return _split(x.ravel().astype(np.float64))
 
 
 _waves = {}
@@ -230,11 +239,11 @@ def _windows(S, w, st):
     return out[:n]
 
 
-def fields(g, probe=None):
+def fields(g, probe=None, most=670):
     """dot fields and barcodes: windows of many sizes, then a close look at the clearest of each size"""
     found = []; H, W = g.shape; S = _edges(g.astype(np.float32))
     for w in (18, 26, 38, 54, 78, 112, 160, 230, 330, 470, 670):
-        if w > min(H, W): break
+        if w > min(H, W, most): break
         A = _windows(S, w, max(2, w // 5))
         for kind, name in enumerate(('dots', 'bars')):
             P = A[A[:, 0] == kind]; P = P[np.argsort(-P[:, 4])[:300]]; close = 0
@@ -336,9 +345,66 @@ def _again(z):
     return best
 
 
-def _fine(g, x, y, part=.38):
-    """a small field of fine dots around x, y: (its middle, its size, its measures)"""
+@njit(cache=True)
+def _long(e):
+    """_block for _area"""
+    m = np.median(e); t = .33 * np.median(e[e >= m]); best = 0; at = 0; n = 0
+    for i in range(len(e)):
+        n = n + 1 if e[i] > t else 0
+        if n > best: best = n; at = i + 1 - n
+    return at, at + best
+
+
+@njit(cache=True)
+def _area(g, x, y, part):
+    """the first half of _fine: the place, and 0 = nothing there, 1 = cannot be a code (the quick measures against the limits of _is_code, with a little room), 2 = look closer"""
     H, W = g.shape; x0, y0, x1, y1, ok = _grow(g, x, y, 110, part)
+    for i in range(3 if ok else 0):
+        e = np.zeros(y1 - y0)
+        for r in range(y0, y1):
+            for c in range(x0, x1): e[r - y0] += abs(g[r, c] - g[r, c - 1])
+        a, b = _long(e)
+        if b - a < 13: break
+        y0, y1 = y0 + a, y0 + b; e = np.zeros(x1 - x0)
+        for r in range(y0, y1):
+            for c in range(x0, x1): e[c - x0] += abs(g[r, c] - g[r - 1, c])
+        a, b = _long(e)
+        if b - a < 13: break
+        x0, x1 = x0 + a, x0 + b
+    h, w = y1 - y0, x1 - x0; box = (x0, y0, x1, y1)
+    if not ok or min(h, w) < 13 or max(h, w) > 7 * min(h, w) or y1 >= H or x1 >= W: return 0, box
+    lo = hi = g[y0, x0]; dx = 0.; dy = 0.
+    for r in range(y0, y1):
+        for c in range(x0, x1):
+            v = g[r, c]; lo = min(lo, v); hi = max(hi, v)
+            if c > x0: dx += abs(v - g[r, c - 1])
+            if r > y0: dy += abs(v - g[r - 1, c])
+    if hi - lo < 14: return 0, box
+    N = np.zeros(1025, np.int64); k = 1024 / (hi - lo); q = 0; a = -1; b = -1
+    for r in range(y0, y1):
+        for c in range(x0, x1): N[int((g[r, c] - lo) * k)] += 1
+    for i in range(1025):
+        q += N[i]
+        if a < 0 and q > .08 * (h * w - 1): a = i
+        if b < 0 and q > .92 * (h * w - 1): b = i; break
+    t = (b - a) / k; low = lo + a / k
+    if t < 13: return 0, box
+    dx /= t; dy /= t; a_, b_ = dx / (h * (w - 1)), dy / (w * (h - 1))
+    if min(dx / h, dy / w) <= 2.9 or max(a_, b_) <= .184 or min(a_, b_) <= .077: return 1, box
+    plain = 0
+    for z in (g[y0 - 1, x0:x1].copy(), g[y1, x0:x1].copy(), g[y0:y1, x0 - 1].copy(), g[y0:y1, x1].copy()):
+        m = (np.median(z) - low) / t; plain += m > .76 or m < .24
+        if z.std() / t >= .375 or m - 1 >= .52 or -m >= .52: return 1, box
+    return 1 if plain < 2 else 2, box
+
+
+def _fine(g, x, y, part=.38, quick=True):
+    """a small field of fine dots around x, y: (its middle, its size, its measures)"""
+    H, W = g.shape
+    if quick:
+        k, box = _area(g, x, y, part)
+        if k < 2: return (None, False)[k], box
+    x0, y0, x1, y1, ok = _grow(g, x, y, 110, part)
     for i in range(3 if ok else 0):                                         # a calm line inside: text above the code, a bar beside it
         a, b = _block(np.abs(np.diff(g[y0:y1, x0 - 1:x1], axis=1)).mean(1))
         if b - a < 13: break
@@ -367,15 +433,37 @@ def _is_code(v):
     s = sum(k * v[n] for n, k in SCORE.items()) - 19.244 * abs(v['dark'] - .5) + 4.79 * np.log(v['turns']) - 29.119; return 2 if s > .7 and min(v['w'], v['h']) > 14 else int(s > -.5)       # smaller than 15 pixels: letters look the same, so only a LOOK
 
 
-def _strip(p, wide, probe=None):
-    """a small barcode through the middle of a patch, bars upright, no gap wider than `wide`: (from, to, rows, how many, sure?) or None"""
-    n = p.shape[1]; x0, x1, y0, y1 = n // 2 - 9, n // 2 + 10, len(p) // 2 - 3, len(p) // 2 + 4
+@njit(cache=True)
+def _stripes(p, wide):
+    """the first half of _strip: how far the same bars go, or zeros"""
+    H, n = p.shape; x0, x1, y0, y1 = n // 2 - 9, n // 2 + 10, H // 2 - 3, H // 2 + 4; m = np.zeros(n); e = np.zeros(n - 1)
     for _ in range(3):
-        m = p[y0:y1].mean(0); e = np.abs(np.diff(m)); big = .3 * float(np.sort(e[x0:x1])[-(x1 - x0) // 3:].mean())
+        for x in range(n):
+            m[x] = 0.
+            for y in range(y0, y1): m[x] += p[y, x]
+            m[x] /= y1 - y0
+        for x in range(n - 1): e[x] = abs(m[x + 1] - m[x])
+        big = .3 * np.sort(e[x0:x1])[-((x1 - x0 + 2) // 3):].mean()
         while x0 > 8 and e[x0 - wide:x0].max() > big: x0 -= 1
         while x1 < n - 8 and e[x1:x1 + wide].max() > big: x1 += 1
-        far = np.flatnonzero(e[x0:x1] > big); x0, x1 = x0 + int(far[0]), x0 + int(far[-1]) + 2
-        q = p[:, x0:x1]; z = m[x0:x1] - m[x0:x1].mean(); q = q - q.mean(1, keepdims=True); far = np.flatnonzero(q @ z <= .72 * np.sqrt((q * q).sum(1) * (z @ z)) + 1e-6); a, b = far[far < y0], far[far >= y1]; y0, y1 = max(int(a[-1]) + 1 if len(a) else 0, 1), min(int(b[0]) if len(b) else len(p), len(p) - 1)       # as far as every row is the same row
+        far = np.flatnonzero(e[x0:x1] > big)
+        if len(far) == 0: return 0, 0, 0, 0
+        x0, x1 = x0 + far[0], x0 + far[-1] + 2; z = m[x0:x1] - m[x0:x1].mean(); zz = (z * z).sum(); a, b = y0, y1
+        def same(y):
+            q = 0.; u = 0.; v = 0.
+            for x in range(x0, x1): q += p[y, x]
+            q /= x1 - x0
+            for x in range(x0, x1): k = p[y, x] - q; u += k * z[x - x0]; v += k * k
+            return u > .72 * np.sqrt(v * zz) + 1e-6
+        while a > 0 and same(a - 1): a -= 1
+        while b < H and same(b): b += 1
+        y0, y1 = max(a, 1), min(b, H - 1)
+    return x0, x1, y0, y1
+
+
+def _strip(p, wide, probe=None):
+    """a small barcode through the middle of a patch, bars upright, no gap wider than `wide`: (from, to, rows, how many, sure?) or None"""
+    n = p.shape[1]; x0, x1, y0, y1 = _stripes(p, wide)
     q = p[y0:y1, x0:x1]
     if y1 - y0 < 9 or x1 - x0 < 30 or x0 < 7 or x1 > n - 7 or y0 <= 1 or y1 >= len(p) - 1: return
     m = q.mean(0); lo, hi = np.percentile(m, (8, 92)); t = float(hi - lo)
@@ -413,10 +501,13 @@ def labels(g, probe=None):
             if n > 800: break                                                # only the slow looks count
             if any(abs(x - X) + abs(y - Y) < w * .8 for X, Y, w, _, t in out if t[0] != 'm'): continue
             if kind == 'bars':
-                n += 1; t = float(np.arctan2(X2[y, x], D2[y, x]) / 2); M, p = turned(x, y, t, 230, 70); v = _strip(p, 7, probe) or _strip(p, 4, probe)
+                n += 1; t = float(np.arctan2(X2[y, x], D2[y, x]) / 2); _, p = turned(x, y, t, 230, 10); q = [_stripes(p, k) for k in (7, 4)]
+                if not any(b - a >= 9 and d - c >= 30 and c >= 7 and d <= 454 for c, d, a, b in q): seen[max(y - 4, 0):y + 5, max(x - 4, 0):x + 5] = True; continue       # less than 9 rows, or too short
+                M, p = turned(x, y, t, 230, 70); v = _strip(p, 7, probe) or _strip(p, 4, probe)
+                if not v: seen[max(y - 4, 0):y + 5, max(x - 4, 0):x + 5] = True      # the same bars a few pixels on: the same answer
                 if v: q = M @ np.array([(v[0] + v[1]) / 2, (v[2] + v[3]) / 2, 1]); out.append((float(q[0]), float(q[1]), v[1] - v[0], 'bars', ('small barcode (%d bars and gaps)' if v[5] else 'maybe a tiny barcode (%d bars and gaps)') % v[4])); 
                 continue
-            v, (x0, y0, x1, y1) = _fine(g, x, y); mid = (x0 + x1) / 2, (y0 + y1) / 2
+            v, (x0, y0, x1, y1) = _fine(g, x, y, quick=probe is None); mid = (x0 + x1) / 2, (y0 + y1) / 2
             if v and _is_code(v) > 1: seen[y0:y1, x0:x1] = True
             n += v is not None
             if not v or _is_code(v) < 2:
@@ -424,7 +515,7 @@ def labels(g, probe=None):
                 if probe is not None and v: probe.append((mid, v))
                 if first: out.append((*mid, max(v['w'], v['h']), 'dots', 'maybe a tiny code (%d x %d pixels)' % (v['w'], v['h'])))
                 if np.hypot(C, D) < .2 * float(M4[y, x]) or abs(np.degrees(t)) < 1.2: continue
-                n += 1; M, p = turned(x, y, t); v, (x0, y0, x1, y1) = _fine(p, 80, 80, .42); mid = tuple(float(z) for z in M @ np.array([(x0 + x1) / 2, (y0 + y1) / 2, 1]))
+                n += 1; M, p = turned(x, y, t); v, (x0, y0, x1, y1) = _fine(p, 80, 80, .42, probe is None); mid = tuple(float(z) for z in M @ np.array([(x0 + x1) / 2, (y0 + y1) / 2, 1]))
                 if not (v and _is_code(v)): continue
             if probe is not None: probe.append((mid, v))
             out.append((*mid, max(v['w'], v['h']), 'dots', ('small label full of fine dots, like a printed code (%d x %d pixels)' if _is_code(v) > 1 else 'maybe a tiny code (%d x %d pixels)') % (v['w'], v['h'])))
@@ -434,12 +525,50 @@ def labels(g, probe=None):
     return keep
 
 
+def tiny(g, probe=None):
+    """the smallest codes, 8 to 24 pixels: the dots have run together to a mottled square of middle grey, alone on a calm ground: [(x, y, width, what)]"""
+    out = []; G = np.clip(g, 0, 255).astype(np.uint8); H, W = G.shape
+    for z in (G, 255 - G):                                                  # lighter than its ground, darker than its ground
+        for t in range(24, 232, 16):
+            n, _, st, _ = cv2.connectedComponentsWithStats((z > t).astype(np.uint8), connectivity=4); x, y, w, h, a = st[1:].T
+            for x, y, w, h, a in st[1:][(np.minimum(w, h) >= 8) & (np.maximum(w, h) <= 24) & (np.maximum(w, h) <= 1.35 * np.minimum(w, h)) & (a >= .88 * w * h) & (x > 2) & (y > 2) & (x + w < W - 2) & (y + h < H - 2)].tolist():
+                if any(abs(x + w / 2 - o[0]) + abs(y + h / 2 - o[1]) < 6 for o in out): continue
+                q = z[y + 1:y + h - 1, x + 1:x + w - 1].astype(np.float32); r = z[y - 3:y + h + 3, x - 3:x + w + 3].astype(np.float32); r = np.r_[r[0], r[-1], r[1:-1, 0], r[1:-1, -1]]; lo = float(np.median(r)); up = float(np.median(q)) - lo
+                if up < 40 or q.min() < lo + .1 * up: continue
+                dx, dy = np.diff(q, axis=1), np.diff(q, axis=0); v = dict(w=w, h=h, up=up, calm=float((np.abs(r - lo) < 14).mean()), dx=float(np.abs(dx).mean()), dy=float(np.abs(dy).mean()), tx=float((dx[:, 1:] * dx[:, :-1] < 0).mean()), ty=float((dy[1:] * dy[:-1] < 0).mean()), top=float(np.percentile(q, 95) - lo) / up, x=x, y=y)
+                if probe is not None: probe.append(v)
+                v['one'] = float((np.abs(q - np.median(q)) < 9).mean())           # one tone nearly everywhere: a button
+                if v['calm'] > .6 and v['one'] < .7 and min(v['dx'], v['dy']) > 5 and min(v['tx'], v['ty']) > .2: out.append((x + w / 2, y + h / 2, max(w, h), 'maybe a tiny code (%d x %d pixels)' % (w, h)))
+    return out
+
+
+def spots(g):
+    """small busy places, 5 to 90 pixels, with calm around them: only these are worth a look at 2x (a code under 15 pixels, a small barcode)"""
+    H, W = g.shape; e = np.zeros_like(g); e[:, 1:] += np.abs(np.diff(g, axis=1)); e[1:] += np.abs(np.diff(g, axis=0)); out = []
+    for t in (8, 16, 32):                                                   # on a grainy ground only the stronger edges stand out
+        m = cv2.morphologyEx((cv2.blur(e, (3, 3)) > t).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)); _, _, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+        for x, y, w, h, a in st[1:][(st[1:, 2:4].min(1) >= 6) & (st[1:, 2:4].min(1) <= 34) & (st[1:, 2:4].max(1) <= 100) & (st[1:, 4] >= .6 * st[1:, 2] * st[1:, 3])].tolist():
+            if not any(abs(x - a) + abs(y - b) + abs(w - c) + abs(h - d) < 12 for a, b, c, d in out): out.append((x, y, w, h))
+    return sorted(out, key=lambda o: -o[2] * o[3])[:120]
+
+
+def twice(g):
+    """those places at double size: [(what, x, y, width)]"""
+    out = []
+    for x, y, w, h in spots(g):
+        a, b = max(x - 12, 0), max(y - 12, 0); q = np.ascontiguousarray(cv2.resize(g[b:y + h + 12, a:x + w + 12], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC))
+        for X, Y, z, kind, what in labels(q) + fields(q, most=112): out.append([what + ', at double size', a + X / 2, b + Y / 2, z / 2])
+        for s, o, d1, d2, n, what in code_squares(q, turns=(0,)): c = o + (d1 + d2) / 2; out.append([what, a + c[0] / 2, b + c[1] / 2, np.hypot(*d1) * n / (n - 7) / 2])
+    return out
+
+
 def codes(img):
     """[(what, x, y, width)] of everything that looks like a code, in every layer"""
     out = []
     for name, g in layers(img):
         for s, p, d1, d2, n, what in code_squares(g): c = p + (d1 + d2) / 2; out.append((what, *c, np.hypot(*d1) * n / (n - 7), name))
         for x, y, w, kind, what in fields(g): out.append((what, x, y, w, name))
+        if name in ('picture', 'see-through part'): out += [(what, x, y, w, name) for x, y, w, what in tiny(g)] + ([(*o, name) for o in twice(g)] if max(g.shape) < 1100 else [])
         for f in (1, .5):                                                   # as it is, and at half size; a label is never printed in one colour channel only
             if name in ('picture', 'see-through part'): out += [(what, x / f, y / f, w / f, name) for x, y, w, kind, what in labels(g if f == 1 else cv2.resize(g, None, fx=f, fy=f, interpolation=cv2.INTER_AREA))]
     keep = []

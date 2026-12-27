@@ -1,0 +1,8 @@
+{ "id": "ferrara_458spider",
+  "pictures": [
+    {"part": "Body_Cabin", "all": true, "png": "ferrara_458spider_cabin.png", "kind": "colour", "why": "dash, dials and engine cover without the horse, the type name and the maker name (instead of 80079220283639)"},
+    {"part": "Body_Cabin", "all": true, "png": "ferrara_458spider_cabin_n.png", "kind": "normal", "why": "the same names and the horse were also pressed into the bump map (instead of 91311541802311)"},
+    {"part": "SteeringWheel_t21", "at": [-1.03, 0.48, -1.18], "png": "ferrara_458_cabin.png", "kind": "colour", "why": "steering wheel picture without the horse and the type name; one picture for two cars, also on ferrara_458speciale (instead of 97676425122856)"},
+    {"part": "SteeringWheel_t21", "at": [-1.03, 0.48, -1.18], "png": "ferrara_458_cabin_n.png", "kind": "normal", "why": "its bump map without the horse and the type name; one picture for two cars, also on ferrara_458speciale (instead of 106452569406923)"},
+    {"part": "SteeringWheel_t21", "at": [-1.03, 0.47, -1.09], "png": "ferrara_458_cabin_n.png", "kind": "normal", "why": "its bump map without the horse and the type name; one picture for two cars, also on ferrara_458speciale (instead of 106452569406923)"}
+  ] }

@@ -1,0 +1,4 @@
+{ "id": "pleiad_gdb",
+  "pictures": [
+    {"part": "Body_Engine", "all": true, "png": "pleiad_gdb_engine_n.png", "kind": "normal", "why": "bump map: oil cap without the writing (instead of 116648495915126)"}
+  ] }

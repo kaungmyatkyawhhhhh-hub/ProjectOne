@@ -470,5 +470,134 @@
   ],
   "reason": "looked at full size: plain words on switches (TV/AUX, SEEK, A/C, TRIP), dials, symbols, start button, sewing lines and colour swatches; no code, link, handle, number to call or maker's name",
   "date": "2026-12-28"
+ },
+ "1d76a55f61bfaf9e09b9d6695344960be17e1080e1c96c8224a9b00355064979": {
+  "file": "lexis_lfa_circuit_wheel.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AUTO | TURN | DISP | ENGINE | START | MENU AMV CH-DISC ^ LOAD | SPORT | NORM | L R DISC 10 ·VSEEK-TRACK^ AUX-USB | VOICE) | + FM",
+   "text: AOICE | OTUA | TAT2 | ENCIME"
+  ],
+  "reason": "button words and symbols of the steering wheel, looked at at full size, no code, no brand",
+  "date": "2026-12-28"
+ },
+ "9bff6edec31330cab5f14fa5afce40ac198269ef2808fab94cf577ef9b8f3bda": {
+  "file": "lambrini_svj63_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: RETUR | AUTO | IIII P P 兴  SET MODED  | STRADA SPORT CORSA AC ON M P R | NAME | CARTEL | AIRBAG | INFO | SURROUND | RADIO | SETUP",
+   "text: OTUA | MAUT3A"
+  ],
+  "reason": "button words and symbols, empty shield, looked at at full size, no code, no brand",
+  "date": "2026-12-28"
+ },
+ "e7314fa41904f8fe1b6dd97f889ab957b405a4b63520e46c20eb508a6b935929": {
+  "file": "tyre3_cup_col.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | CORSAR"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "e4691f1b64b9b03e01d29fe1a2a76c6abd6b625323c80857f07311acc2fa7ae8": {
+  "file": "tyre3_cup_nrm.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | CORSA R | CORSAR"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "6d8e6cbcf6208373883cdda86757528f099daa12c17b7fc63782f38738c94d94": {
+  "file": "tyre3_cup_rgh.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | CORSA R | TUBELESS RADIALXL"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "58322c5eca6058a54a28fd7000723e2864a84f9ecda66c4bdca9cc02099b5690": {
+  "file": "tyre3_sport_col.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | STRADA SPORT"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "0e5df70d6dd6132c23b163fcd68eecfaa5d21033bc248550b463f8030aed4a4d": {
+  "file": "tyre3_sport_nrm.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | STRADA SPORT"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "54fce34284d29888379ea68ec297020a44930b872823c480a802fb9a2cf96c31": {
+  "file": "tyre3_sport_rgh.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | STRADA SPORT | TUBELESS RADIALXL"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "66aa899b621d3f0bd48fa4380c352babf4abc7bbadaf0c892dd7097ef3626f75": {
+  "file": "tyre3_touring_col.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | GRAN TURISMO"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "9c5313dad52f16466244131d6b94c60ff021ac3437ebdc6c2d8c0030975ec91b": {
+  "file": "tyre3_touring_nrm.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | GRAN TURISMO | GRAN TURISNO"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "21836ba78ff6e5944399bca6573b8b48d2e97d27a4dcb951607cf1c85bbdd0fa": {
+  "file": "tyre3_touring_rgh.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | GRAN TURISMO | TUBELESS RADIALXL"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "df1ced2600e0d8bdb63a47bc21b388622bf266153ea4292bbbc027cebd6beeb5": {
+  "file": "tyre3_terrain_col.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | TERRAINAT"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "4cdc89cd22464fab67449235dfd91fac59081a93ac9045f7ad81c00150df2929": {
+  "file": "tyre3_terrain_nrm.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AETODBOWE | TA WIARAST | AEFODBOME | TAVIAFFET",
+   "text: VELODROME | TERRAIN AT | TERRAINAT"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
+ },
+ "607ae0932f5f15e1c5bdaced22d0b013e119217a273fd1e29573d5b1827e8535": {
+  "file": "tyre3_terrain_rgh.png",
+  "was": "LOOK",
+  "found": [
+   "text: VELODROME | TERRAIN AT"
+  ],
+  "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
+  "date": "2026-12-28"
  }
 }

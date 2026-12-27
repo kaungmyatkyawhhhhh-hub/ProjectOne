@@ -1,5 +1,5 @@
 { "id": "dearb_focus_rs",
-  "paint": [0, 114, 206], "paint_why": "the real blue has no red in it (photo: 1,112,196 in soft light), ours was greyer (60,120,200)",
+  "paint": [0, 98, 206], "paint_why": "the real blue has no red in it (photo: 1,112,196 in soft light), ours was greyer (60,120,200)",
   "looks": [
     { "part": ["Body_Trim6", "Body_Trim7"], "hide": true, "why": "our own two black end plates stand crosswise: one cuts through the left wing end, one pokes out past the right one; the real wing ends are plain blue" },
     { "part": ["Body_Trim8", "Body_Trim9", "Body_Trim10", "Body_Trim11"], "hide": true, "why": "our own four fins lie crosswise as loose black tiles under the diffuser; the real one has nothing there" },

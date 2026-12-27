@@ -1,0 +1,10 @@
+{ "id": "ferrara_458speciale",
+  "pictures": [
+    {"part": "Body_Cabin_p1", "all": true, "png": "ferrara_458_cabin.png", "kind": "colour", "why": "dial and dash plate without the horse and the type name; one picture for two cars, also on ferrara_458spider (instead of 117398244793220)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "ferrara_458_cabin.png", "kind": "colour", "why": "dial and dash plate without the horse and the type name; one picture for two cars, also on ferrara_458spider (instead of 117398244793220)"},
+    {"part": "SteeringWheel_t18", "at": [-1.03, 0.48, -1.23], "png": "ferrara_458_cabin.png", "kind": "colour", "why": "dial and dash plate without the horse and the type name; one picture for two cars, also on ferrara_458spider (instead of 117398244793220)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "ferrara_458_cabin_n.png", "kind": "normal", "why": "the horse and the type name were also pressed into the bump map; one picture for two cars, also on ferrara_458spider (instead of 112671090500254)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "ferrara_458_cabin_n.png", "kind": "normal", "why": "the horse and the type name were also pressed into the bump map; one picture for two cars, also on ferrara_458spider (instead of 112671090500254)"},
+    {"part": "SteeringWheel_t18", "at": [-1.03, 0.48, -1.23], "png": "ferrara_458_cabin_n.png", "kind": "normal", "why": "the horse and the type name were also pressed into the bump map; one picture for two cars, also on ferrara_458spider (instead of 112671090500254)"},
+    {"part": "Body_Engine", "all": true, "png": "ferrara_458speciale_engine_n.png", "kind": "normal", "why": "bump map: engine plate without the horse and the type name (instead of 127553705058197)"}
+  ] }

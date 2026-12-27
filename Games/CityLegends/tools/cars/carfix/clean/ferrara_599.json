@@ -1,0 +1,5 @@
+{ "id": "ferrara_599",
+  "pictures": [
+    {"part": "Body_Cabin", "all": true, "png": "ferrara_599_cabin_n.png", "kind": "normal", "why": "bump map: dash without the three letters, wheel hub without the horse, pedal without the letter (instead of 104652661281124)"},
+    {"part": "SteeringWheel_t14.001", "all": true, "png": "ferrara_599_cabin_n.png", "kind": "normal", "why": "bump map: dash without the three letters, wheel hub without the horse, pedal without the letter (instead of 104652661281124)"}
+  ] }

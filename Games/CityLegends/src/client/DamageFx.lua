@@ -258,7 +258,7 @@ local function tiltMirror(car: Model, rec: Rec, sign: number)
 		if piece.hi.X - piece.lo.X < width * 0.4 and mid * sign > 0 then
 			local part = piece.p
 			for _, j in part:GetChildren() do
-				if j:IsA("WeldConstraint") and (j.Part0 == part or j.Part1 == part) then
+				if (j:IsA("WeldConstraint") or j:IsA("Weld")) and (j.Part0 == part or j.Part1 == part) then -- (Weld: a mirror on a door)
 					local other = if j.Part0 == part then j.Part1 else j.Part0
 					if other then
 						local weld = Instance.new("Weld")

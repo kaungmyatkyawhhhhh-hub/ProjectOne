@@ -1,0 +1,6 @@
+{ "id": "bentz_s680",
+  "pictures": [
+    {"part": "Body_Cabin_p1", "all": true, "png": "bentz_s680_cabin_n.png", "kind": "normal", "why": "bump map: door sill without the maker name, its grooves run on (instead of 120880998787435)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "bentz_s680_cabin_n.png", "kind": "normal", "why": "bump map: door sill without the maker name, its grooves run on (instead of 120880998787435)"},
+    {"part": "SteeringWheel_t22", "all": true, "png": "bentz_s680_cabin_n.png", "kind": "normal", "why": "bump map: door sill without the maker name, its grooves run on (instead of 120880998787435)"}
+  ] }

@@ -1,0 +1,13 @@
+{ "id": "lambrini_sto",
+  "pictures": [
+    {"part": "Body_Cabin_p1", "all": true, "png": "lambrini_sto_cabin.png", "kind": "colour", "why": "both type names are gone (instead of 82275535561582)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "lambrini_sto_cabin.png", "kind": "colour", "why": "both type names are gone (instead of 82275535561582)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "lambrini_sto_cabin.png", "kind": "colour", "why": "both type names are gone (instead of 82275535561582)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "lambrini_sto_cabin.png", "kind": "colour", "why": "both type names are gone (instead of 82275535561582)"},
+    {"part": "SteeringWheel_t14", "at": [-1.08, 0.39, -1.08], "png": "lambrini_sto_cabin.png", "kind": "colour", "why": "both type names are gone (instead of 82275535561582)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "lambrini_sto_cabin_n.png", "kind": "normal", "why": "the shield with the bull and the maker name was pressed into the bump map (instead of 85429822338659)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "lambrini_sto_cabin_n.png", "kind": "normal", "why": "the shield with the bull and the maker name was pressed into the bump map (instead of 85429822338659)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "lambrini_sto_cabin_n.png", "kind": "normal", "why": "the shield with the bull and the maker name was pressed into the bump map (instead of 85429822338659)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "lambrini_sto_cabin_n.png", "kind": "normal", "why": "the shield with the bull and the maker name was pressed into the bump map (instead of 85429822338659)"},
+    {"part": "SteeringWheel_t14", "at": [-1.08, 0.39, -1.08], "png": "lambrini_sto_cabin_n.png", "kind": "normal", "why": "the shield with the bull and the maker name was pressed into the bump map (instead of 85429822338659)"}
+  ] }

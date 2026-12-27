@@ -39,7 +39,7 @@ for _, id in ipairs(D.ids) do
 	local m = build(id, id .. "@doors", list, V(0, 0, 0))
 	CF.load(read(id .. ".json"))
 	CF.check({ id })
-	for _, l in ipairs(CF.failed) do if not D.empty[id][l:match("no part (%S+)") or ""] then wrong = wrong + 1 end print("  ! " .. l) end
+	for _, l in ipairs(CF.failed) do if not D.empty[id][l:match("no part ([%w_%.]+)") or ""] then wrong = wrong + 1 end print("  ! " .. l) end
 	if #CF.failed == 0 then print(CF.log[1]) end
 	m:Destroy()
 	for k in pairs(store) do store[k] = nil end

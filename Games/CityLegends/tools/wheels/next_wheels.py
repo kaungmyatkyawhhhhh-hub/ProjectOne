@@ -19,6 +19,11 @@ pics = [os.path.join(W, f) for x in new for f in mine(x) if f.endswith('.png')] 
 S = os.path.join(R, 'imports', 'sync')
 for k in range(0, len(new), 4):  # (four designs a file: Roblox refused 72 shapes / 4 MB in one upload on 27 Dec)
     subprocess.run([sys.executable, os.path.join(R, 'tools', 'glb_join.py'), os.path.join(S, 'wheels3_m%s%s.glb' % (n, 'abcdefghijkl'[k // 4]))] + [os.path.join(W, x + '.glb') for x in new[k:k + 4]], check=True)
-subprocess.run([sys.executable, os.path.join(R, 'tools', 'pics_glb.py'), os.path.join(S, 'wheels3_p%s.glb' % n)] + pics, check=True)
+packs, size = [[]], 0  # (the pictures in files of at most 4.5 MB: one file of 163 came to 19.97 MB, Roblox takes 20)
+for p in pics:
+    if packs[-1] and size + os.path.getsize(p) > 4.5e6: packs.append([]); size = 0
+    packs[-1].append(p); size += os.path.getsize(p)
+for k, q in enumerate(packs):
+    subprocess.run([sys.executable, os.path.join(R, 'tools', 'pics_glb.py'), os.path.join(S, 'wheels3_p%s%s.glb' % (n, 'abcdefghijkl'[k]))] + q, check=True)
 json.dump(now, open(P, 'w'), indent=1)
 print(len(new), 'designs,', len(pics), 'pictures')

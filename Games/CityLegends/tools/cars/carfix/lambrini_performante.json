@@ -1,5 +1,5 @@
 { "id": "lambrini_performante",
-  "paint": [196, 10, 14], "paint_why": "clean red of the real red Spyder (219, 1, 3 lit, 160, 11, 10 in the shade), was pinkish",
+  "paint": [200, 36, 10], "paint_why": "clean red of the real red Spyder (219, 1, 3 lit, 160, 11, 10 in the shade), was pinkish",
   "looks": [
     { "part": "Body_Trim3", "all": true, "look": "gloss", "colour": [0, 122, 62], "why": "low door stripe, top line: flag green (0, 130, 70)" },
     { "part": "Body_Trim4", "all": true, "look": "gloss", "colour": [232, 232, 230], "why": "middle line of the door stripe is white, was purple" },

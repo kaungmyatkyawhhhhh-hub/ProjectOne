@@ -1,0 +1,15 @@
+{ "id": "bnw_330i_g20",
+  "pictures": [
+    {"part": "Body_Leather_p2", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Cabin2", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Leather_p4", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Leather_p1", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Leather_p3", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "SteeringWheel_t22", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "SteeringWheel_t22.001", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"},
+    {"part": "SteeringWheel_t22.002", "all": true, "png": "bnw_330i_g20_cabin_n.png", "kind": "normal", "why": "bump map: speakers without the sound maker name, the M sign is gone; all button signs stay (instead of 81985168128304)"}
+  ] }

@@ -1,6 +1,6 @@
 {
  "id": "ronin_cp9a_champ",
- "paint": [218, 14, 24],
+ "paint": [217, 28, 13],
  "paint_why": "purer red: bonnet and bumper of the real car are 199, 0, 20 and 199, 1, 12, ours came out 174, 6, 45 with 196, 18, 28 set",
  "looks": [
   {"part": "Body_CabinFabric", "all": true, "look": "suede", "colour": [33, 33, 36], "why": "seat sides, door inserts and floor carpet are black on the real car (seat sides 46, 47, 47 in full light), ours were pale blue-grey"},

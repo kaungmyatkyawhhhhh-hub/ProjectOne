@@ -1,0 +1,4 @@
+{ "id": "audy_r8_4s",
+  "pictures": [
+    {"part": "Body_Plate", "at": [0.0, -0.1, 6.34], "png": "ronin_cz4a_plate.png", "kind": "colour", "why": "a real model name on the plate behind ours: plain now, light grey"}
+  ] }

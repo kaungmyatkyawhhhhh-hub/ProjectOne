@@ -22,7 +22,8 @@
     { "part": "Body_Cabin_p1", "mode": "split", "about": true, "boxes": [[-2.2, -0.7, -1.7, -0.25, 1.9, 0.9, 6250], [0.25, -0.7, -1.7, 2.27, 1.9, 0.9, 6363]], "look": "leather", "colour": [92, 42, 38], "why": "front seats: mahogany, the doors in the same part stay cream" },
     { "part": "Body_Cabin_p2", "mode": "split", "about": true, "boxes": [[-2.0, -1.05, 0.6, -0.2, 1.9, 4.3, 6998], [0.2, -1.05, 0.6, 2.0, 1.9, 4.3, 6998]], "look": "leather", "colour": [92, 42, 38], "why": "rear seats: mahogany" },
     { "part": "Body_Trim4", "mode": "split", "boxes": [[-2.38, 0.88, -2.6, -2.19, 1.21, -2.29, 184], [2.19, 0.88, -2.6, 2.38, 1.21, -2.29, 184]], "look": "alu", "colour": [168, 170, 175], "why": "the speakers at the pillar feet have a bright silver mesh (photo), 128 still looked black in the corner" },
-    { "part": "Body_Trim4", "mode": "split", "boxes": [[-2.25, 0.48, -2.38, -2.15, 0.81, -1.89, 119], [2.15, 0.48, -2.38, 2.25, 0.81, -1.89, 119]], "look": "alu", "colour": [128, 130, 134], "why": "the door speakers have a silver mesh, were flat dark grey" } ],
+    { "part": "Body_Trim4", "mode": "split", "boxes": [[-2.25, 0.48, -2.38, -2.15, 0.81, -1.89, 119], [2.15, 0.48, -2.38, 2.25, 0.81, -1.89, 119]], "look": "alu", "colour": [128, 130, 134], "why": "the door speakers have a silver mesh, were flat dark grey" },
+    { "part": "Body_Chrome2_p1", "mode": "split", "boxes": [[-2.96, -1.96, 5.76, -2.37, -1.39, 6.24, 96], [2.38, -1.96, 5.76, 2.97, -1.39, 6.24, 96]], "look": "chrome", "why": "the two end pieces of the lower rear bumper behind the wheels: mirror chrome like the bumper they belong to, else a hard edge stays" } ],
   "left": [
     "the screen's right half is black: the game draws that screen itself (dials and screens, not a part)",
     "vent frames are three times too thick and the vents have no slats: needs new shapes",

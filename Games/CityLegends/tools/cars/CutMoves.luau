@@ -50,7 +50,7 @@ local function frameOf(model, refs)
 			table.insert(by[d.Name], d)
 		end
 	end
-	local best, bestN = nil, 0
+	local best, bestN, bestOff, pairs_ = nil, 0, math.huge, nil
 	for yaw = 0, 3 do
 		local turn = CFrame.Angles(0, yaw * math.pi / 2, 0)
 		local put = {}
@@ -63,12 +63,28 @@ local function frameOf(model, refs)
 		for _, a in put do
 			local s = a.r[7] / a.size.Z
 			local move = V(a.r[2], a.r[3], a.r[4]) - a.mid * s
-			local n = 0
+			local n, off, seen = 0, 0, {}
 			for _, b in put do
-				if (b.mid * s + move - V(b.r[2], b.r[3], b.r[4])).Magnitude < 0.03 and (b.size * s - V(b.r[5], b.r[6], b.r[7])).Magnitude < 0.06 then n += 1 end
+				local d, e = (b.mid * s + move - V(b.r[2], b.r[3], b.r[4])).Magnitude, (b.size * s - V(b.r[5], b.r[6], b.r[7])).Magnitude
+				if d < 0.03 and e < 0.06 then
+					n += 1
+					off += d + e
+					table.insert(seen, b)
+				end
 			end
-			if n > bestN then best, bestN = { turn = turn, s = s, move = move }, n end
+			if n > bestN or n == bestN and off < bestOff then best, bestN, bestOff, pairs_ = { turn = turn, s = s, move = move }, n, off, seen end
 		end
+	end
+	if best then -- one part alone can sit a few hundredths off: scale and place from all that fit (28 Dec, as in CarFix27)
+		local up, down, sum = 0, 0, V(0, 0, 0)
+		for _, b in pairs_ do
+			local z = b.size
+			up += b.r[5] * z.X + b.r[6] * z.Y + b.r[7] * z.Z
+			down += z.X * z.X + z.Y * z.Y + z.Z * z.Z
+		end
+		best.s = up / down
+		for _, b in pairs_ do sum += V(b.r[2], b.r[3], b.r[4]) - b.mid * best.s end
+		best.move = sum / bestN
 	end
 	return best, bestN
 end

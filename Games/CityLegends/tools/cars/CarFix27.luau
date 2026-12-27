@@ -177,7 +177,7 @@ local function frameOf(model, refs)
 			table.insert(by[d.Name], d)
 		end
 	end
-	local best, bestN = nil, 0
+	local best, bestN, bestOff, pairs_ = nil, 0, math.huge, nil
 	for yaw = 0, 3 do
 		local turn = CFrame.Angles(0, yaw * math.pi / 2, 0)
 		local put = {}
@@ -191,15 +191,28 @@ local function frameOf(model, refs)
 			if a.want.Z < 0.5 then continue end
 			local s = a.want.Z / a.size.Z
 			local move = a.at - a.mid * s
-			local n, seen = 0, {}
+			local n, off, seen = 0, 0, {} -- (seen: the closest part for every line of the list)
 			for _, b in put do
-				if not seen[b.i] and (b.mid * s + move - b.at).Magnitude < 0.05 and (b.size * s - b.want).Magnitude < 0.06 then
-					seen[b.i] = true
-					n += 1
+				local d, e = (b.mid * s + move - b.at).Magnitude, (b.size * s - b.want).Magnitude
+				if d < 0.05 and e < 0.06 and (not seen[b.i] or d + e < seen[b.i].far) then
+					if seen[b.i] then off -= seen[b.i].far else n += 1 end
+					seen[b.i] = { far = d + e, b = b }
+					off += d + e
 				end
 			end
-			if n > bestN then best, bestN = { turn = turn, s = s, move = move }, n end
+			if n > bestN or n == bestN and off < bestOff then best, bestN, bestOff, pairs_ = { turn = turn, s = s, move = move }, n, off, seen end
 		end
+	end
+	if best then -- one part alone can sit a few hundredths off: scale and place from all that fit (28 Dec: tight boxes missed their faces)
+		local up, down, sum = 0, 0, V(0, 0, 0)
+		for _, x in pairs_ do
+			local w, z = x.b.want, x.b.size
+			up += w.X * z.X + w.Y * z.Y + w.Z * z.Z
+			down += z.X * z.X + z.Y * z.Y + z.Z * z.Z
+		end
+		best.s = up / down
+		for _, x in pairs_ do sum += x.b.at - x.b.mid * best.s end
+		best.move = sum / bestN
 	end
 	return best, bestN
 end

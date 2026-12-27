@@ -1,0 +1,13 @@
+{ "id": "ferrara_california",
+  "pictures": [
+    {"part": "Body_Cabin_p1", "all": true, "png": "ferrara_california_cabin.png", "kind": "colour", "why": "rev counter without the horse (instead of 104983472438832)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "ferrara_california_cabin.png", "kind": "colour", "why": "rev counter without the horse (instead of 104983472438832)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "ferrara_california_cabin.png", "kind": "colour", "why": "rev counter without the horse (instead of 104983472438832)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "ferrara_california_cabin.png", "kind": "colour", "why": "rev counter without the horse (instead of 104983472438832)"},
+    {"part": "SteeringWheel_t15", "at": [-1.14, 0.64, -0.13], "png": "ferrara_california_cabin.png", "kind": "colour", "why": "rev counter without the horse (instead of 104983472438832)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "ferrara_california_cabin_n.png", "kind": "normal", "why": "the horse was also pressed into the bump map (instead of 130252671198939)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "ferrara_california_cabin_n.png", "kind": "normal", "why": "the horse was also pressed into the bump map (instead of 130252671198939)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "ferrara_california_cabin_n.png", "kind": "normal", "why": "the horse was also pressed into the bump map (instead of 130252671198939)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "ferrara_california_cabin_n.png", "kind": "normal", "why": "the horse was also pressed into the bump map (instead of 130252671198939)"},
+    {"part": "SteeringWheel_t15", "at": [-1.14, 0.64, -0.13], "png": "ferrara_california_cabin_n.png", "kind": "normal", "why": "the horse was also pressed into the bump map (instead of 130252671198939)"}
+  ] }

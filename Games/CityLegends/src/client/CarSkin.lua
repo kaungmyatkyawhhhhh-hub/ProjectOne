@@ -2731,7 +2731,9 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 			motor.Name = "SkinDoor" .. side
 			motor.Part0 = root
 			motor.Part1 = holder
-			motor.C0 = root.CFrame:Inverse() * hingeCF
+			-- (28 Dec: measured from the model alone, never from where the parts happen to be: on the car tour two cars drove
+			-- round with their left door a hand's width off)
+			motor.C0 = CFrame.new(0, -height / 2, 0) * door.hinge
 			motor:SetAttribute("Open", door.open)
 			motor.Parent = root
 			for i, t in door.parts do
@@ -2743,7 +2745,8 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				p.Massless = true
 				p.CFrame = hingeCF * t.offset
 				p.Parent = skin
-				local w = Instance.new("WeldConstraint")
+				local w = Instance.new("Weld")
+				w.C0 = t.offset
 				w.Part0 = holder
 				w.Part1 = p
 				w.Parent = p

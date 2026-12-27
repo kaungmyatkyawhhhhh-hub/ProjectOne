@@ -1,5 +1,8 @@
 {
  "id": "lexis_lfa",
+  "looks": [
+    {"part": "SteeringWheel_t20", "at": [-1.16, 0.204, -0.14], "look": "leather", "colour": [34, 34, 36], "why": "the maker's oval ring on the wheel's hub, bright since the double wheel is gone: leather like the hub"},
+    {"part": "SteeringWheel_t20", "at": [-1.16, 0.322, -0.14], "look": "leather", "colour": [34, 34, 36], "why": "the maker's oval ring on the wheel's hub, bright since the double wheel is gone: leather like the hub"} ],
  "cuts": [
   {"part": "Body_Cabin_p2", "at": [-1.39, 0.14, -1.43], "mode": "drop", "about": true, "boxes": [[-1.688, -0.087, -0.689, -0.703, 0.386, -0.438, 242]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},
   {"part": "Body_Cabin_p2", "at": [-1.39, 0.14, -1.43], "mode": "drop", "single": true, "about": true, "boxes": [[-1.512, -0.135, -0.677, -0.682, 0.367, -0.326, 220], [-1.611, 0.625, -0.677, -0.714, 0.676, -0.669, 30]], "why": "a second, fixed copy of the steering wheel lies exactly in the one that turns: flickers and stays behind when you steer"},

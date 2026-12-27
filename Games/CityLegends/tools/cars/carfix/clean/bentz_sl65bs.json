@@ -1,0 +1,8 @@
+{ "id": "bentz_sl65bs",
+  "pictures": [
+    {"part": "Body_Cabin_p3", "all": true, "png": "bentz_sl65bs_cabin_n.png", "kind": "normal", "why": "bump map: door plate without the three letters and the stripes (instead of 115932550146092)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "bentz_sl65bs_cabin_n.png", "kind": "normal", "why": "bump map: door plate without the three letters and the stripes (instead of 115932550146092)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "bentz_sl65bs_cabin_n.png", "kind": "normal", "why": "bump map: door plate without the three letters and the stripes (instead of 115932550146092)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "bentz_sl65bs_cabin_n.png", "kind": "normal", "why": "bump map: door plate without the three letters and the stripes (instead of 115932550146092)"},
+    {"part": "SteeringWheel_t18", "all": true, "png": "bentz_sl65bs_cabin_n.png", "kind": "normal", "why": "bump map: door plate without the three letters and the stripes (instead of 115932550146092)"}
+  ] }

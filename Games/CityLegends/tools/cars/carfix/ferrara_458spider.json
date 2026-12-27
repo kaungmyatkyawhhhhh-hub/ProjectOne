@@ -1,5 +1,5 @@
 { "id": "ferrara_458spider",
-  "paint": [255, 192, 8], "paint_why": "real yellow is 255,228,0 in the sun (front photo) and 203,166,40 in shade; ours was mustard, the game adds about 20 to green and blue",
+  "paint": [255, 182, 8], "paint_why": "real yellow is 255,228,0 in the sun (front photo) and 203,166,40 in shade; ours was mustard, the game adds about 20 to green and blue",
   "looks": [
     {"part": "Body_Carbon", "all": true, "look": "carbon", "why": "sill, rear diffuser and cabin carbon are black weave; the sill mirrored the road as a white stripe"},
     {"part": "Body_Trim", "all": true, "look": "keep", "tint": [120, 120, 124], "rough": "soft", "why": "inside of the front intake is black (front photo), had beige and white patches from reflections"},

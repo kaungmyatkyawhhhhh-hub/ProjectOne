@@ -1,6 +1,6 @@
 {
  "id": "pleiad_zc6",
- "paint": [214, 28, 33],
+ "paint": [214, 40, 28],
  "paint_why": "red a little lighter: rear bumper of the real car is 194, 31, 47, ours came out 161, 29, 49 with 200, 30, 36 set",
  "looks": [
   {"part": "Body_Exhaust", "look": "chrome", "why": "round tips are bright chrome on the real car, ours were tan"},

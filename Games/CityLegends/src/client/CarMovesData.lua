@@ -100,8 +100,8 @@ return {
 	ronin_cz4a = {
 		Wiper1 = { drv = "wiper", axis = { -0.0471, 0.8217, -0.568 }, sweep = -88, rock = { 0, -0.98, -0.95, -0.78, -0.71, -0.67, -0.77, -0.9, -1.05 }, rockAxis = { -0.227, 0.545, 0.8071 }, tip = { 2.697, 0.233, 0.765 } },
 		Wiper2 = { drv = "wiper", axis = { -0.1418, 0.8296, -0.54 }, sweep = -88, rock = { 0, -1.2, -1.25, -1.21, -1.15, -1.14, -1.07, -1.08, -0.77 }, rockAxis = { -0.0636, 0.5367, 0.8413 }, tip = { 2.632, 0.115, -0.071 } },
-		StalkTurn = { drv = "stalk", axis = { 0, -0.342, -0.9397 }, axis2 = { 0, 0.9397, -0.342 } },
-		StalkWipe = { drv = "wipestalk", axis = { 0, -0.342, -0.9397 }, axis2 = { 0, -0.9397, 0.342 } },
+		StalkTurn = { drv = "stalk", axis = { 0, -0.342, -0.9397 }, axis2 = { 0, -0.9397, 0.342 } },
+		StalkWipe = { drv = "wipestalk", axis = { 0, 0.342, 0.9397 }, axis2 = { 0, 0.9397, -0.342 } },
 		PedalGas = { drv = "gas", deg = 13 },
 		PedalBrake = { drv = "brake", deg = 9 },
 		PedalClutch = { drv = "clutch", deg = 15 },
@@ -135,10 +135,13 @@ return {
 		Wing = { drv = "wing", pose = { up = { -20, 0.09, 0 }, brake = { -76, 0.09, 0.05 } }, at = { up = 220, down = 170, brake = 200 } },
 	},
 	toyoka_chaser = {
+		StalkTurn = { drv = "stalk", axis = { 0, -0.309, -0.9511 }, axis2 = { 0, -0.9511, 0.309 } },
+		StalkWipe = { drv = "wipestalk", axis = { 0, 0.309, 0.9511 }, axis2 = { 0, 0.9511, -0.309 } },
 		PedalGas = { drv = "gas", deg = 13 },
 		PedalBrake = { drv = "brake", deg = 9 },
 		PedalClutch = { drv = "clutch", deg = 15 },
 		Lever = { drv = "shift" },
+		Handbrake = { drv = "park", deg = 20 },
 	},
 	bugotti_veyron_sport = {
 		Wiper1 = { drv = "wiper", axis = { 0.038, 0.8447, -0.5338 }, sweep = -88, rock = { 0, 0.94, 1.14, 0.96, 0.6, 0.26, 0.08, 0.08, 0.25 }, rockAxis = { -0.5031, 0.4777, 0.7202 }, tip = { 1.844, 0.165, 1.371 } },

@@ -1,5 +1,5 @@
 { "id": "lambrini_lp640",
-  "paint": [82, 90, 100], "paint_why": "dark blue-grey of the car photographed in the studio and in the street (64, 68, 77 on the flank, 75, 83, 92 in brighter light), was a neutral primer grey",
+  "paint": [64, 71, 82], "paint_why": "dark blue-grey of the car photographed in the studio and in the street (64, 68, 77 on the flank, 75, 83, 92 in brighter light), was a neutral primer grey",
   "looks": [
     {"part": "Body_Trim6", "look": "paint", "why": "flat dark slanted patches with a name and an arrow (a maker's code) on the flanks and behind the doors: they fill holes in the paint, so they become plain paint"},
     {"part": "Body_Paint2", "all": true, "look": "gloss", "colour": [246, 134, 8], "paint": true, "why": "lip, sills and tail edge stay orange (254, 141, 0 on the photo) when the grey changes"},

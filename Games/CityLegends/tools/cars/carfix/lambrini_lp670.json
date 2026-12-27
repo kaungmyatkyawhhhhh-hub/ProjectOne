@@ -1,5 +1,5 @@
 { "id": "lambrini_lp670",
-  "paint": [238, 104, 16], "paint_why": "pearl orange of the car photographed in daylight (bonnet 235, 98, 28 and 246, 116, 2, door 216, 96, 20), was red-orange",
+  "paint": [238, 98, 16], "paint_why": "pearl orange of the car photographed in daylight (bonnet 235, 98, 28 and 246, 116, 2, door 216, 96, 20), was red-orange",
   "looks": [
     { "part": "Body_Trim2", "all": true, "look": "paint", "why": "the letters low on the door are the maker's own sign: they become body colour and fill the cut in the door" },
     { "part": "SteeringWheel_t23", "at": [-1.09, 0.53, -1.46], "look": "suede", "colour": [44, 44, 48], "why": "rim and spokes are charcoal suede on the photo (42 to 54), were flat black" },

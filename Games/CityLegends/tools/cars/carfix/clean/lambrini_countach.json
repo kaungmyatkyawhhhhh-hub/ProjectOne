@@ -1,0 +1,15 @@
+{ "id": "lambrini_countach",
+  "pictures": [
+    {"part": "Body_Cabin2", "all": true, "png": "lambrini_countach_cabin.png", "kind": "colour", "why": "dials, radio and plates without the makers names and the shield; numbers and scales stay (instead of 77923760086092)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "lambrini_countach_cabin.png", "kind": "colour", "why": "dials, radio and plates without the makers names and the shield; numbers and scales stay (instead of 77923760086092)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "lambrini_countach_cabin.png", "kind": "colour", "why": "dials, radio and plates without the makers names and the shield; numbers and scales stay (instead of 77923760086092)"},
+    {"part": "SteeringWheel_t16", "at": [-1.04, 0.37, -1.46], "png": "lambrini_countach_cabin.png", "kind": "colour", "why": "dials, radio and plates without the makers names and the shield; numbers and scales stay (instead of 77923760086092)"},
+    {"part": "Body_Cabin2", "all": true, "png": "lambrini_countach_cabin_n.png", "kind": "normal", "why": "the wheel maker name was pressed into the bump map (instead of 106190154042550)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "lambrini_countach_cabin_n.png", "kind": "normal", "why": "the wheel maker name was pressed into the bump map (instead of 106190154042550)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "lambrini_countach_cabin_n.png", "kind": "normal", "why": "the wheel maker name was pressed into the bump map (instead of 106190154042550)"},
+    {"part": "SteeringWheel_t16", "at": [-1.04, 0.37, -1.46], "png": "lambrini_countach_cabin_n.png", "kind": "normal", "why": "the wheel maker name was pressed into the bump map (instead of 106190154042550)"},
+    {"part": "Body_Engine3", "all": true, "png": "lambrini_countach_spare.png", "kind": "colour", "why": "spare wheel without the wheel maker, the bull and the tyre name (instead of 133708885019013)"},
+    {"part": "Body_Engine3", "all": true, "png": "lambrini_countach_spare_n.png", "kind": "normal", "why": "the maker, the wheel and the tyre names were also pressed into the bump map (instead of 136602291722283)"},
+    {"part": "Body_Engine2_p1", "all": true, "png": "lambrini_countach_engine_n.png", "kind": "normal", "why": "bump map: filler cap without the cap maker and its town; the open and close words stay (instead of 80669695672131)"},
+    {"part": "Body_Engine2_p2", "all": true, "png": "lambrini_countach_engine_n.png", "kind": "normal", "why": "bump map: filler cap without the cap maker and its town; the open and close words stay (instead of 80669695672131)"}
+  ] }

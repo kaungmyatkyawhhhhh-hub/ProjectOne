@@ -116,7 +116,7 @@
     [
      0.0725,
      -0.04939,
-     0.18741
+     0.1874
     ]
    ],
    "Cabin_PaddleL": [
@@ -241,7 +241,7 @@
    }
   },
   "say": [],
-  "stamp": "baede8263f6749fb4c641b6d5287f1d7"
+  "stamp": "61416648ea979dc6caca884749370422"
  },
  "nisun_r34": {
   "hinge": {
@@ -686,7 +686,7 @@
   "say": [
    "PedalGas only 8 degrees (floor or wall behind it)"
   ],
-  "stamp": "17d0f1bdd0799e08fe95de5ac0d6fdee"
+  "stamp": "70567c550e126f8c1a7fbf90d708883e"
  },
  "ronin_cz4a": {
   "hinge": {
@@ -796,7 +796,7 @@
    }
   },
   "say": [],
-  "stamp": "37f214701f81dd42d4c9c8fecec12674"
+  "stamp": "031eee5c81d81679dcbbd0424d74c0e1"
  },
  "toyoka_chaser": {
   "hinge": {

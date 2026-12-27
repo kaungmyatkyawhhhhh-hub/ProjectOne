@@ -1,0 +1,4 @@
+{ "id": "ronin_ct9a",
+  "pictures": [
+    {"part": "Body_Engine", "all": true, "png": "ronin_ct9a_engine_n.png", "kind": "normal", "why": "bump map: engine cover without the engine name and the three diamonds (instead of 96370047937022)"}
+  ] }

@@ -1,5 +1,5 @@
 { "id": "ferrara_599",
-  "paint": [212, 40, 28], "paint_why": "real red is 217,52,46 in daylight (study note, wheel photo), ours looked crimson 190,15,35",
+  "paint": [212, 52, 28], "paint_why": "real red is 217,52,46 in daylight (study note, wheel photo), ours looked crimson 190,15,35",
   "looks": [
     {"part": "Body_Cabin", "all": true, "look": "keep", "rough": "soft", "why": "dash, door tops and console are matt black leather (cabin photo); the darker leather is in the new picture now, so rings and knobs stay silver"} ],
   "cuts": [

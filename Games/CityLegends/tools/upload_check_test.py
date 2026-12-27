@@ -48,6 +48,12 @@ def stick(img, r, kind):
     out = cv2.imdecode(cv2.imencode('.jpg', np.clip(out, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, int(r.integers(70, 96))])[1], 1); return out, (*at, 2 * R[0], 2 * R[1]), 'dots of %.1f px, %d x %d, %d degrees, contrast %d%s%s' % (m, 2 * R[0], 2 * R[1], ang, gap, ', mirrored' if back else '', ', light on dark' if neg else '')
 
 
+def speck(img, r):
+    """a code of 9 to 14 pixels, as on the warning labels of a dashboard: its dots have run together to a mottled grey square on a calm dark or light ground"""
+    w = int(r.integers(9, 15)); h = w + int(r.integers(-1, 2)) * (w > 9); H, W = img.shape[:2]; x, y = int(r.integers(30, W - 50)), int(r.integers(30, H - 50)); out = img.copy(); dark = r.random() < .6; out[y - 20:y + h + 20, x - 26:x + w + 20] = 9 if dark else 242
+    out[y:y + h, x:x + w] = np.clip(r.uniform(105, 145) + cv2.GaussianBlur(r.uniform(-75, 75, (h, w)).astype(np.float32), (0, 0), .5), 0, 255)[..., None]; out = cv2.imdecode(cv2.imencode('.jpg', out, [cv2.IMWRITE_JPEG_QUALITY, 92])[1], 1); return out, (x + w / 2, y + h / 2), '%d x %d pixels on a %s ground' % (w, h, 'dark' if dark else 'light')
+
+
 def sure(img): return [o for o in u.codes(img) if not o[0].startswith('maybe')]     # a 'maybe' is only a LOOK: here it counts as missed
 
 
@@ -63,6 +69,9 @@ def main(n=20, show=None):
     for i in range(n):
         img = cv2.imread(files[r2.integers(len(files))])[..., :3]; e = min(1, 512 / max(img.shape)); kind = ('pdf', 'matrix', 'bars')[i % 3]; img, (x, y, w, h), say = stick(cv2.resize(img, None, fx=e, fy=e, interpolation=cv2.INTER_AREA), r2, kind); c = [o for o in sure(img) if abs(o[1] - x) < w / 2 + 4 and abs(o[2] - y) < h / 2 + 4]; tiny = not c and kind == 'matrix' and min(w, h) < 28 and any(abs(o[1] - x) < w / 2 + 4 and abs(o[2] - y) < h / 2 + 4 for o in u.codes(img)); bad += not c and not tiny; print('found ' if c else 'LOOK  ' if tiny else 'MISSED', 'small %-6s' % kind, say, '|', c[0][0] if c else 'under 15 pixels: only a maybe' if tiny else '', flush=True)
         if show: s = int(max(w, h) * 1.3); P = cv2.copyMakeBorder(img, s, s, s, s, cv2.BORDER_CONSTANT); t = cv2.resize(P[int(y + s / 2):int(y + s * 1.5), int(x + s / 2):int(x + s * 1.5)], (200, 200), interpolation=cv2.INTER_AREA if s > 200 else cv2.INTER_NEAREST); cv2.rectangle(t, (0, 0), (199, 199), (0, 220, 0) if c else (0, 0, 255), 3); tiles.append(t)
+    r3 = np.random.default_rng(29)
+    for i in range(12):                                                     # too small to be sure of: a 'maybe', so a person looks
+        img, (x, y), say = speck(cv2.resize(cv2.imread(files[r3.integers(len(files))])[..., :3], (400, 400), interpolation=cv2.INTER_AREA), r3); c = [o for o in u.codes(img) if abs(o[1] - x) + abs(o[2] - y) < 8]; bad += not c; print('found ' if c else 'MISSED', 'speck', say, '|', c[0][0] if c else '', flush=True)
     for i in range(n):
         img = cv2.imread(files[r.integers(len(files))]); kind = ('qr', 'qr', 'qr', 'matrix', 'bars')[i % 5]; img, (x, y, w), say = plant(img, r, kind); c = [o for o in sure(img) if abs(o[1] - x) < w and abs(o[2] - y) < w]; bad += not c; print('found ' if c else 'MISSED', '%-6s' % kind, say, '|', c[0][0] if c else '', flush=True)
         if show: s = int(max(w * 1.6, 60)); P = cv2.copyMakeBorder(img, s, s, s, s, cv2.BORDER_CONSTANT); t = cv2.resize(P[int(y + s / 2):int(y + s * 1.5), int(x + s / 2):int(x + s * 1.5)], (200, 200), interpolation=cv2.INTER_AREA if s > 200 else cv2.INTER_NEAREST); cv2.rectangle(t, (0, 0), (199, 199), (0, 220, 0) if c else (0, 0, 255), 3); tiles.append(t)

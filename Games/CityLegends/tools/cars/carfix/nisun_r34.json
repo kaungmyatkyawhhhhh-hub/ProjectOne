@@ -1,6 +1,6 @@
 {
  "id": "nisun_r34",
- "paint": [23, 83, 169],
+ "paint": [23, 76, 169],
  "paint_why": "the maker's bright metallic blue on the real 2002 car (door 44, 89, 160 at the front, 23, 83, 169 at the back, 9, 66, 145 in half shade), was a violet blue (40, 60, 150)",
  "looks": [
   {"part": "Body_Carbon_p1", "at": [-2.47, 0.88, -1.62], "look": "paint", "why": "mirror shell and its foot are body colour on the real car, were black"},

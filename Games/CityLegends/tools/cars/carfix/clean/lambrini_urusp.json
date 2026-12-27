@@ -1,0 +1,11 @@
+{ "id": "lambrini_urusp",
+  "pictures": [
+    {"part": "Body_Engine_p1", "all": true, "png": "lambrini_urusp_engine_n.png", "kind": "normal", "why": "bump map: both caps under the lid without the bull (instead of 82904615141531)"},
+    {"part": "Body_Engine_p2", "all": true, "png": "lambrini_urusp_engine_n.png", "kind": "normal", "why": "bump map: both caps under the lid without the bull (instead of 82904615141531)"},
+    {"part": "Body_Grille2", "all": true, "png": "lambrini_urusp_key_n.png", "kind": "normal", "why": "bump map: without the small bull (instead of 99077337260992)"},
+    {"part": "Body_Cabin_p3", "all": true, "png": "lambrini_urusp_cabin_n.png", "kind": "normal", "why": "bump map: without the shield, the bull and the maker name (instead of 72513781896406)"},
+    {"part": "Body_Cabin_p4", "all": true, "png": "lambrini_urusp_cabin_n.png", "kind": "normal", "why": "bump map: without the shield, the bull and the maker name (instead of 72513781896406)"},
+    {"part": "Body_Cabin_p2", "all": true, "png": "lambrini_urusp_cabin_n.png", "kind": "normal", "why": "bump map: without the shield, the bull and the maker name (instead of 72513781896406)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "lambrini_urusp_cabin_n.png", "kind": "normal", "why": "bump map: without the shield, the bull and the maker name (instead of 72513781896406)"},
+    {"part": "SteeringWheel_t10", "at": [-1.18, 0.76, -1.36], "png": "lambrini_urusp_cabin_n.png", "kind": "normal", "why": "bump map: without the shield, the bull and the maker name (instead of 72513781896406)"}
+  ] }

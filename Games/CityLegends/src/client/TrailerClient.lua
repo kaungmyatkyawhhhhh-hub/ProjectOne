@@ -48,6 +48,7 @@ type Rec = {
 	hitch: Vector3?,
 	hitchFor: Model?,
 	hitchParts: { BasePart },
+	ownBar: BasePart?, -- the car's own tow bar while we show it
 }
 
 local recs: { [Instance]: Rec } = {}
@@ -138,6 +139,10 @@ local function showHitch(r: Rec, car: Model?)
 		p:Destroy()
 	end
 	table.clear(r.hitchParts)
+	if r.ownBar then
+		r.ownBar.Transparency = 1
+		r.ownBar = nil
+	end
 	r.hitchFor = car
 	r.hitch = nil
 	if not car then
@@ -156,6 +161,10 @@ local function showHitch(r: Rec, car: Model?)
 	if skin then
 		for _, d in skin:GetDescendants() do
 			if d:IsA("BasePart") and d:GetAttribute("SrcName") == "Body_TowHitch" then
+				if d.Transparency >= 1 then -- (hidden while nothing hangs on it: a real one is taken off, 28 Dec)
+					d.Transparency = 0
+					r.ownBar = d
+				end
 				return
 			end
 		end

@@ -1,5 +1,5 @@
 { "id": "ferrara_california",
-  "paint": [212, 40, 28], "paint_why": "real red is warm (front photo, lit bonnet 204,45,41; same red as the 599), ours looked crimson 185,28,59",
+  "paint": [212, 54, 28], "paint_why": "real red is warm (front photo, lit bonnet 204,45,41; same red as the 599), ours looked crimson 185,28,59",
   "looks": [
     {"part": "Body_Paint_Cover", "at": [0, -0.41, -6.62], "hide": true, "paint": true, "why": "our own cover stuck out as a red square on the nose and a red tongue behind the grille; the shell under it is whole and has no mark"},
     {"part": "Body_CabinTile", "all": true, "look": "leather", "colour": [158, 84, 38], "why": "doors, seats and lower dash are tan leather (cabin photo 143,67,10 in shade, 166,92,48 in light); all was dark grey (seat middles, door pocket)"},

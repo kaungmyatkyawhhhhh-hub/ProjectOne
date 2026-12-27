@@ -1,6 +1,6 @@
 {
  "id": "nisun_350z",
- "paint": [212, 96, 22],
+ "paint": [212, 90, 22],
  "paint_why": "deep copper orange metallic: door of the real 2009 car in the sun is 187, 88, 36, ours came out pastel orange at 202, 137, 47 with 235, 120, 30 set",
  "cuts": [
   {"part": "Body_Trim", "at": [0, 0.11, -0.02], "mode": "split", "about": true, "boxes": [[-2.1, -1.2, -5.8, -1.92, -0.57, -5.64, 10], [1.92, -1.2, -5.8, 2.1, -0.57, -5.64, 10]], "look": "gloss", "colour": [184, 62, 12], "why": "side marker in the front bumper is one plain deep amber piece on the real car (190, 80, 20), ours was a streaky dark photo"},

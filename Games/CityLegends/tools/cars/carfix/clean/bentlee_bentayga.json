@@ -1,0 +1,5 @@
+{ "id": "bentlee_bentayga",
+  "pictures": [
+    {"part": "Body_Engine_p1", "all": true, "png": "bentlee_bentayga_engine.png", "kind": "colour", "why": "the engine picture without the printed dot codes, the maker name and the oil brand (instead of 127835808929904)"},
+    {"part": "Body_Engine_p2", "all": true, "png": "bentlee_bentayga_engine.png", "kind": "colour", "why": "the engine picture without the printed dot codes, the maker name and the oil brand (instead of 127835808929904)"}
+  ] }

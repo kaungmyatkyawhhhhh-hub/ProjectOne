@@ -1,0 +1,6 @@
+{ "id": "lambrini_lp640",
+  "pictures": [
+    {"part": "Body_Cabin_p2", "all": true, "png": "lambrini_lp670_cabin_n.png", "kind": "normal", "why": "bump map: dash and doors without the bull and the two letters; one picture for two cars, also on lambrini_lp670 (instead of 116250090181449)"},
+    {"part": "Body_Cabin_p1", "all": true, "png": "lambrini_lp670_cabin_n.png", "kind": "normal", "why": "bump map: dash and doors without the bull and the two letters; one picture for two cars, also on lambrini_lp670 (instead of 116250090181449)"},
+    {"part": "SteeringWheel_t23", "at": [-1.07, 0.55, -1.44], "png": "lambrini_lp670_cabin_n.png", "kind": "normal", "why": "bump map: dash and doors without the bull and the two letters; one picture for two cars, also on lambrini_lp670 (instead of 116250090181449)"}
+  ] }

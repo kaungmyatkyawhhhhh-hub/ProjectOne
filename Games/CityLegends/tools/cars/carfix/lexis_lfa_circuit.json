@@ -1,5 +1,8 @@
 {
  "id": "lexis_lfa_circuit",
+  "looks": [
+    {"part": "SteeringWheel_t20", "at": [-1.16, 0.212, -0.12], "look": "leather", "colour": [34, 34, 36], "why": "the maker's oval ring on the wheel's hub, bright since the double wheel is gone: leather like the hub"},
+    {"part": "SteeringWheel_t20", "at": [-1.16, 0.33, -0.12], "look": "leather", "colour": [34, 34, 36], "why": "the maker's oval ring on the wheel's hub, bright since the double wheel is gone: leather like the hub"} ],
  "paint": [246, 144, 24],
  "paint_why": "yellower, brighter orange: sunlit door in the photos of car 349 is 243, 173, 45, ours 200, 122, 41 with 240, 110, 20 set",
  "cuts": [

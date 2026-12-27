@@ -588,6 +588,12 @@ def lean(c, seen=False):
         old = l['tag'] == 'old'; e = LEAN.get(k, .0008)*(3. if old else 1.); p, k_ = thin(np.asarray(l['p'], float), np.asarray(l['c'], float), e); tot[0] += len(l['p']); tot[1] += len(p)
         if len(p) < len(l['p'])*.97: V = p.reshape(-1, 3); _, i = np.unique((V*20000).round().astype(np.int64), axis=0, return_inverse=True); l.update(p=p, c=k_, uv=np.broadcast_to(u[0], (len(p), 3, 2)).copy(), n=normals(V, np.arange(len(V)).reshape(-1, 3), 28 if (l['c'] == 255).all() and '.' in l['part'] else 50))
     print('  fewer triangles: plain pieces %d -> %d' % tuple(tot))
+def cowl(c):
+    """Seen from outside through the windscreen's foot: the slot between the dash's front edge and the wiper trim was open (street and red paint below). One dark apron, 12 mm under both sides."""
+    r = A((0, -1.205, .118, -1.085, .147), (.2, -1.200, .118, -1.078, .147), (.3, -1.180, .118, -1.066, .147), (.4, -1.175, .116, -1.042, .149), (.5, -1.145, .118, -1.012, .153), (.55, -1.120, .122, -.996, .153), (.6, -1.095, .127, -.972, .155),
+          (.64, -1.070, .131, -.945, .152), (.67, -1.050, .136, -.925, .148), (.69, -1.035, .141, -.908, .142), (.712, -1.005, .150, -.845, .156), (.736, -.985, .152, -.800, .160))
+    x = np.r_[-r[:0:-1, 0], r[:, 0]]; q = np.r_[r[:0:-1, 1:], r[:, 1:]]; f, b = np.stack([x, q[:, 1], q[:, 0]], 1), np.stack([x, q[:, 3], q[:, 2]], 1)
+    t = np.concatenate([np.stack([f[:-1], b[:-1], b[1:]], 1), np.stack([f[:-1], b[1:], f[1:]], 1)]); n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])[:, 1] < 0; t[n] = t[n][:, ::-1]; c.raw('Hard', t, (17, 17, 19), 40, 'cowl')
 def flange(c, car):
     """The painted edges of the door openings: whole black rubber strips, as wide as the strip itself. Left to the kit's seal they get teeth (black and paint in turn). Whatever anybody sees from outside with the doors shut keeps its paint."""
     from peek import _cast
@@ -616,7 +622,7 @@ def flange(c, car):
         c.raw('Hard', w[left < .35], (17, 17, 19), 40, 'flange'); print('  door openings: %d faces, %.0f cm2, still close to something %.0f cm2, left as paint %.0f cm2' % (len(w), ar.sum(), (ar*left)[left < .35].sum(), ar[left >= .35].sum()))
 def build(car, side=1):
     car.P.pop('SeeThrough_Window3', None)                                                    # the mesh glass in the bonnet's scoop is no window of the cabin: the paint under it stays paint, no rubber skin
-    c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; flange(c, car); lean(c)
+    c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; cowl(c); flange(c, car); lean(c)
     eye = [.3500, .3550, .0450]; hide = ['Paint', 'Trim', 'old', 'Cover', 'Window']
     c.info.update(cover=['Body_JambCover', 'Body_JambCover2'], room=((-.80, -.41, -1.02), (.80, .62, 1.45), .70), merge=dict(Carpet='Suede'), tilt=20, eye=eye, wheel=c.wh.o.round(5).tolist(), needles=c.needles, dial=c.D, scales=dict(speed=('kmh', '0:-180,300:90'), rpm=('redline', '0:-180,9000:90'), fuel=('share', '0:75.1,1:104.9')),
         ref=['Body_Base', 'Body_Engine_p1', 'Body_Grille', 'Body_Lamp', 'Body_Plate', 'SeeThrough_Lens_Clear', 'SeeThrough_Lens_Red', 'Body_Chrome'], old=['Body_Cabin_p1', 'Body_Cabin_p2', 'Body_Cabin_p3', 'Body_Cabin_p4', 'Body_CabinTile', 'Body_CabinCarbonTrim', 'Body_Screen', 'SteeringWheel_t20'],

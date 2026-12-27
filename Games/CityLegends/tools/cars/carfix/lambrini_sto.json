@@ -1,5 +1,5 @@
 { "id": "lambrini_sto",
-  "paint": [170, 22, 24], "paint_why": "dark red of the maker's own red car (130, 25, 34 in the shade), was a little too pure",
+  "paint": [172, 30, 16], "paint_why": "dark red of the maker's own red car (130, 25, 34 in the shade), was a little too pure",
   "looks": [
     { "part": "Body_Paint2", "at": [0, 0.12, -0.07], "look": "gloss", "colour": [206, 207, 211], "paint": true, "why": "lip, sills, tail frame, wing ends and edges are silver white (177, 172, 178 in the shade, 221, 216, 220 lit) on the maker's red car, were mint" },
     { "part": "Body_Paint2", "at": [-2.76, -0.08, -0.71], "look": "paint", "paint": true, "why": "frame of the model name on the left door, a real mark; it fills a hole in the skin, so it becomes body colour" },

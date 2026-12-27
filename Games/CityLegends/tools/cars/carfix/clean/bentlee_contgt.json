@@ -1,0 +1,6 @@
+{ "id": "bentlee_contgt",
+  "pictures": [
+    {"part": "Body_Cabin", "all": true, "png": "bentlee_contgt_dials.png", "kind": "colour", "why": "dials and clock without the watch maker, the year, the wings and the three letters; all numbers and hands stay (instead of 139354659829850)"},
+    {"part": "SteeringWheel_t16", "at": [-1.22, 0.49, -1.49], "png": "bentlee_contgt_dials.png", "kind": "colour", "why": "dials and clock without the watch maker, the year, the wings and the three letters; all numbers and hands stay (instead of 139354659829850)"},
+    {"part": "Body_Cabin3", "all": true, "png": "bentlee_contgt_gear.png", "kind": "colour", "why": "gear knob without the letter, seat without the red name (instead of 81466322377002)"}
+  ] }

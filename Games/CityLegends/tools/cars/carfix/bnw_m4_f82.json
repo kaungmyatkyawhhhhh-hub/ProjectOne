@@ -1,5 +1,5 @@
 { "id": "bnw_m4_f82",
-  "paint": [36, 54, 165], "paint_why": "the deep violet-blue of the real late car (photo 39,56,165 in sun, 51,55,125 in shade); ours was a sky blue between two real colours (30,80,170)",
+  "paint": [36, 68, 165], "paint_why": "the deep violet-blue of the real late car (photo 39,56,165 in sun, 51,55,125 in shade); ours was a sky blue between two real colours (30,80,170)",
   "looks": [
     { "part": "Body_Trim2", "all": true, "tint": [130, 130, 134], "why": "lower lips, sills and wipers are black plastic, were mid grey (50,50,50)" },
     { "part": "Body_Grille", "tint": [100, 100, 106], "why": "mesh in the front bumper is black (photo), was grey" },

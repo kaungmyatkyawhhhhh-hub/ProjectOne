@@ -1,5 +1,5 @@
 { "id": "lambrini_urusp",
-  "paint": [250, 190, 8], "paint_why": "clean warm yellow of the car photographed in daylight (door 255, 202, 0, in shade 183, 128, 1), was mustard",
+  "paint": [250, 165, 6], "paint_why": "clean warm yellow of the car photographed in daylight (door 255, 202, 0, in shade 183, 128, 1), was mustard",
   "looks": [
     { "part": "Body_Trim_p1", "at": [0, -0.54, -5.61], "look": "satin_black", "colour": [10, 10, 11], "why": "grille frames and splitter are black on the photo (3, 3, 3); satin, because gloss mirrored the sky in torn pale flakes" },
     { "part": "SteeringWheel_t10", "at": [-1.18, 0.73, -1.235], "look": "satin_black", "why": "the six-sided pad on the hub is dark, was a bright silver frame" },

@@ -1,5 +1,5 @@
 { "id": "lambrini_lp560",
-  "paint": [244, 184, 10], "paint_why": "clean warm yellow of the maker's yellow car (240, 185, 20 in the study), was greenish mustard",
+  "paint": [240, 162, 0], "paint_why": "clean warm yellow of the maker's yellow car (240, 185, 20 in the study), was greenish mustard",
   "looks": [
     { "part": "Body_Paint2", "look": "gloss_black", "paint": true, "why": "windscreen frame stays black when the yellow changes" },
     { "part": "Body_Trim_p1", "at": [0, 0.1, -3.08], "look": "keep", "tint": [164, 166, 178], "rough": "soft", "why": "dash is near black leather (50, 52, 58), was lighter and greenish" },
