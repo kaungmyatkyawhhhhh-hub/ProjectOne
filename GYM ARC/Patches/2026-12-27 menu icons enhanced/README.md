@@ -21,7 +21,7 @@ Still yellow: the 30 minute tub held in the hand (3D model). With the look off n
 The patch was run offline on the exact text of v5124: every piece fits, 109 ids land right, the code equals the tested one. A fresh checker looked at all 109 twice before the upload (first list of drifted colours fixed: gold, Regular, Graveborn, Hollow King, Bloodiron, belt, Mass Gainer, Shake). Left, only seen enlarged: a thin pink line on the leaves of Leviathan and Unkillable, a dark red dot under the tree's star. The unreadable side numbers on the plates (45 LB) and the meal's tiny line are gone.
 
 ## In the place: v5133
-Put in on top of v5129 (all old texts fitted). All 109 pictures load; every window looked at in Play, PC and 844x390.
+Put in on top of v5129 (all old texts fitted). All 109 pictures load; looked at in Play on PC: main screen, Bag, Bars, Ranks, Shop (Best, Boosts, Packs), Daily (workout), More, Settings; in the 844x390 layout: main screen, Shop (Best, Packs), Ranks, Daily (workout), Settings. Not looked at by eye: Shop > Auras, Daily > Gifts, and Bag, Bars, Boosts and More in the phone layout (all their pictures load, no screenshot taken).
 
 Fixed on the way (all only with `IconLookA` on, except the last two):
 - **Settings:** half of the rows had coloured 3D art (bell, heart, bolt). Now `SettingsClient` has `rowIcon`: the gold line icon of the same name (`Config/UI.Icons`).
