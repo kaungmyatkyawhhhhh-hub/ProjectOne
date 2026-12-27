@@ -10,20 +10,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.abspath(os.pat
 OUT = os.path.join(GAME, 'imports', 'sync', 'opening_balloon'); PIC = os.path.join(GAME, 'build', 'swarm27', 'balloon')
 RED, CREAM = (214, 38, 32), (244, 232, 208)
 GORES, RMAX, ZTOP, ZEQ, ZLOW, ZHEM = 12, 13., 76.5, 63.2, 48.8, 47.5     # widest at ZEQ; the skirt's hem at ZHEM
-ZG, ZBAR, RIB_W, RIB_L, RIB_X = 39.6, 38.75, 2.7, 12., 2.75              # knot of the lines, the pole, the two ribbons
+ZG, ZBAR, RIB_W, RIB_L, RIB_X = 39.6, 39.2, 2.7, 12., 2.75              # knot of the lines, the pole, the two ribbons
 SK_R0, SK_R1, SK_Z = 2.6, 3.15, 50.6                                     # skirt: radius where it leaves the balloon, at the hem, top (hidden inside)
 
 # ---------------------------------------------------------------- shape: s = 0 bottom .. 1 top, by length along the gore
 def _r(z):
     t = (z - ZEQ) / (ZTOP - ZEQ) if z > ZEQ else (ZEQ - z) / (ZEQ - ZLOW); t = min(max(t, 0), 1)
-    return RMAX * math.sqrt(1 - t * t) if z > ZEQ else RMAX * (.35 * math.sqrt(1 - t * t) + .65 * math.cos(math.pi * t / 2))   # below: a little pear
+    return RMAX * math.sqrt(1 - t * t) if z > ZEQ else RMAX * (.68 * math.sqrt(1 - t * t) + .32 * math.cos(math.pi * t / 2))   # below: a little pear
 _a = np.linspace(0, math.pi, 4001); _z = np.where(_a < math.pi / 2, ZEQ - (ZEQ - ZLOW) * np.cos(_a), ZEQ - (ZTOP - ZEQ) * np.cos(_a)); _R = np.array([_r(z) for z in _z])
 _S = np.concatenate([[0], np.cumsum(np.hypot(np.diff(_z), np.diff(_R)))]); LEN = _S[-1]; _S = _S / LEN
 def ring(s): return np.interp(s, _S, _R), np.interp(s, _S, _z)           # radius, height
 def sink(s):                                                             # how deep the seams lie under the middle of the gore
     d = np.interp(s, [0, .06, .16, .28, .42, .55, .8, 1], [0, .25, .72, .95, .72, .5, .36, 0]); return np.minimum(d, ring(s)[0] * .16)
 def gore(s, p):                                                          # p = -1 .. 1 across the gore -> radius, height
-    R, z = ring(s); return R - sink(s) * np.abs(p) ** 2.1, z + .35 * sink(s) * np.abs(p) ** 2.1 * (s < .5)
+    R, z = ring(s); return R - sink(s) * np.abs(p) ** 2.1, z + .35 * sink(s) * np.abs(p) ** 2.1 * np.interp(s, [.3, .56], [1, 0])
 def patch():                                                             # where the lines pull: just under the point where a straight line from the knot touches
     s = np.linspace(.02, .6, 1200); R, z = ring(s); return float(s[np.argmax(np.arctan2(R, z - ZG))]) - 1.7 / LEN
 SP = patch()
@@ -45,7 +45,7 @@ def paint():
     ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
     def put(w, c, k, h, sx, sy, g):                                      # colour, tone, height in studs with studs per pixel, glow
         c = np.broadcast_to(np.asarray(c, float), k.shape + (3,)) if np.ndim(c) == 1 else c
-        lo = c / 255 * np.array([.80, .62, .60]) * 255                   # shadows in the cloth's own darker colour, never grey
+        lo = c * np.where(c[..., 1:2] > 100, [.82, .74, .64], [.80, .62, .60])      # shadows in the cloth's own darker colour, never grey
         col[w] = np.where(k[..., None] < 1, lo + (c - lo) * np.clip((k[..., None] - .5) * 2, 0, 1), np.minimum(255, c * k[..., None]))
         hx[w] = np.gradient(h, axis=1) / np.maximum(sx, .02); hy[w] = -np.gradient(h, axis=0) / sy; glo[w] = np.clip(g, 0, 1)
     # ---- the two gores
@@ -96,15 +96,16 @@ def sheet():
     im = Image.new('RGB', (1600, 1080), (238, 238, 236)); d = ImageDraw.Draw(im); f, fb = ImageFont.truetype('arial.ttf', 19), ImageFont.truetype('arialbd.ttf', 22); ink = (40, 42, 48)
     q = 12.6; X = lambda x: 260 + x * q; Y = lambda z: 1040 - z * q; s = np.linspace(0, 1, 160)
     def body(cx, sc, cy0, rot=0.):
+        r, z = ring(s); r = gore(s, np.zeros(160))[0]; edge = list(zip(cx + r * sc, cy0 - z * sc)) + list(zip(cx - r[::-1] * sc, cy0 - z[::-1] * sc)); d.polygon(edge, fill=CREAM)
         for i in range(GORES):
             t0 = math.radians(30 * i + rot)
-            if math.sin(t0) > .3: continue
+            if math.sin(t0) > -.3: continue
             L = [], []
             for e, p in ((0, -1), (1, 1)):
                 r, z = gore(s, np.full(160, p)); t = t0 + p * math.pi / GORES; L[e].extend(zip(cx + r * math.cos(t) * sc, cy0 - z * sc))
             d.polygon(L[0] + L[1][::-1], fill=RED if i % 2 else CREAM)
             for l in L: d.line(l, fill=(150, 60, 50), width=1)
-        r, z = ring(s); r = gore(s, np.zeros(160))[0]; d.line(list(zip(cx + r * sc, cy0 - z * sc)) + list(zip(cx - r[::-1] * sc, cy0 - z[::-1] * sc)), fill=ink, width=2)
+        d.line(edge + edge[:1], fill=ink, width=2)
     d.text((40, 18), 'A  Front, assembled (1 stud = 0.28 m)', font=fb, fill=ink)
     d.line([X(-19), Y(0), X(19), Y(0)], fill=(120, 120, 120), width=2)
     rp, zp = ring(SP)
@@ -115,7 +116,7 @@ def sheet():
     for k, c, e in ((-1, RED, CREAM), (1, CREAM, RED)):
         x = k * RIB_X; d.polygon([(X(a), Y(z)) for a, z in ((x - RIB_W / 2, ZBAR), (x + RIB_W / 2, ZBAR), (x + RIB_W / 2, ZBAR - RIB_L), (x, ZBAR - RIB_L + 1.6), (x - RIB_W / 2, ZBAR - RIB_L))], fill=c, outline=ink)
     d.ellipse([X(-1.5), Y(1.5), X(1.5), Y(-.2)], fill=(178, 156, 118), outline=ink)
-    for z, t in ((ZTOP, 'top 76.5'), (ZEQ, 'widest 63.2, 26 wide'), (ZHEM, 'hem 47.5'), (ZG, 'knot 39.6'), (ZBAR - RIB_L, 'ribbon end 26.8')): d.line([X(14), Y(z), X(18), Y(z)], fill=ink); d.text((X(18.4), Y(z) - 11), t, font=f, fill=ink)
+    for z, t in ((ZTOP, 'top 76.5'), (ZEQ, 'widest 63.2, 26 wide'), (ZHEM, 'hem 47.5'), (ZG, 'knot 39.6'), (ZBAR - RIB_L, 'ribbon end 27.2')): d.line([X(14), Y(z), X(18), Y(z)], fill=ink); d.text((X(18.4), Y(z) - 11), t, font=f, fill=ink)
     x0 = 700; d.text((x0, 18), 'B  Parts, pulled apart along the rope', font=fb, fill=ink); sc = 7.
     body(x0 + 110, sc, 60 + ZTOP * sc)
     d.text((x0 + 225, 130), '1 Balloon: 12 gores, red / cream,\n   seams sunk 0.36 (top) to 0.95 (low)', font=f, fill=ink); yy = 290
@@ -124,7 +125,7 @@ def sheet():
     d.text((x0 + 225, yy + 20), '3 Six lines from cream load patches\n   to one knot', font=f, fill=ink); yy += 110
     d.line([x0 + 80, yy, x0 + 140, yy], fill=(120, 90, 50), width=5); d.text((x0 + 225, yy - 10), '4 Pole 8.4 long', font=f, fill=ink); yy += 24
     for k, c in ((0, RED), (1, CREAM)): d.polygon([(x0 + 70 + 50 * k, yy), (x0 + 100 + 50 * k, yy), (x0 + 100 + 50 * k, yy + 130), (x0 + 85 + 50 * k, yy + 112), (x0 + 70 + 50 * k, yy + 130)], fill=c, outline=ink)
-    d.text((x0 + 225, yy + 40), '5 Two ribbons 2.7 x 12, half a turn of twist\n   shared, so one is always seen broad. No text.', font=f, fill=ink); yy += 160
+    d.text((x0 + 225, yy + 40), '5 Two ribbons 2.7 x 12, twisting a\n   quarter turn. No text.', font=f, fill=ink); yy += 160
     d.line([x0 + 110, yy, x0 + 110, yy + 80], fill=(150, 130, 90), width=5); d.text((x0 + 225, yy + 25), '6 Rope 0.35, straight', font=f, fill=ink); yy += 100
     d.ellipse([x0 + 85, yy, x0 + 135, yy + 34], fill=(178, 156, 118), outline=ink); d.text((x0 + 225, yy + 4), '7 Sandbag 3 x 2 x 3, tied neck', font=f, fill=ink)
     d.text((1230, 18), 'C  One gore, flat', font=fb, fill=ink); R, z = ring(s); w = R * math.pi / GORES
