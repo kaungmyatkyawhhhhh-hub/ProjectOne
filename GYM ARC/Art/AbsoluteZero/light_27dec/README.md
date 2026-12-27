@@ -1,4 +1,6 @@
 # ABSOLUTE ZERO as light only (27 Dec 2026, in work)
+
+**27 Dec: the wings are REJECTED, do not build them.** Owner: "Another one, because the one rn will be annoying for the player". They fill the player's own view. The calm looks are in `GYM ARC/Art/NorthStar/light_27dec`.
 Next limited set after North Star. No ice wings, no halo, no floor light: only light. Nothing is in the game yet; the owner has not seen it yet.
 
 - `looks.py` = the two looks that worked, as numbers. `module.luau` + `make_luau.py` -> `AbsoluteZeroLight.luau`. `sim.py` = rough drawing over a capture: it flattered every look, only good to throw ideas out early.

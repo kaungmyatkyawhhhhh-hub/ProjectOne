@@ -7655,3 +7655,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 
 ## 27 Dec 2026: North Star becomes light only
 - **Owner (second time):** "Btw change north star aura, i already told u that the props look annoying". Wreath, star shape, dragon, bow, candies and floor ring go; perks, sounds and ownership stay. Every other aura with something solid gets listed and cleaned too. One picture and his yes, then it is built.
+
+## 27 Dec 2026: ABSOLUTE ZERO, the wings are out
+- **Owner:** "Another one, because the one rn will be annoying for the player", asked which: "ABSOLUTE ZERO wings". This is newer than the "Yes, build it" of the same morning, so nothing of the wings goes into the place.
+- **Rule for every aura from now on:** the player sees their own aura from behind all day. Light stays close to the body, nothing wide or high behind the head, quiet while lifting, strong for a moment on a rep. Measured from the player's own camera (`Art/NorthStar/light_27dec/cover.py`).
+- **Next:** a calm ABSOLUTE ZERO and a calm North Star, one picture with the player's own view big, then the owner's yes.

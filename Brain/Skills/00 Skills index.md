@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-27: roblox-vfx-reveal: owner rejected the light wings as annoying for the player; own camera first, light close to the body, measure how much view it covers.
 - 2026-12-27: roblox-vfx-reveal: light auras in the game (GYM ARC ABSOLUTE ZERO): a shape with a name wins, feather = flowing beam + bright core, look at the small body.
 - 2026-12-27: reach-the-reference + roblox-icon-thumbnail: rounds of ten on GYM ARC; pure Blender render loses the blind vote, ChatGPT from the rough wins; action beats a calm face; small logo (installed icon plugin: re-upload).
 - 2026-12-27: roblox-icon-thumbnail + roblox-chatgpt-art-pipeline: owner picked lettering drawn for the one character; keep the story words when the lettering changes; ask judges what the object is (installed plugin copies: re-upload).
