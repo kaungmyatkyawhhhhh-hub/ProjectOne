@@ -6,7 +6,7 @@ import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-LIMIT = 60000
+LIMIT = 150000  # (it travels in the tool pack now, not by paste; Studio refuses 200,000)
 
 
 def read(name):
@@ -46,12 +46,13 @@ def data():
     for s in plan["shots"]:
         x = film["shots"][str(s["n"])]
         o = {"n": s["n"], "from": s["from"], "to": s["to"], "hour": s["hour"], "kind": x.get("kind"), "place": x.get("place"),
-             "traffic": x.get("traffic"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "cars": [], "props": [], "people": []}
+             "traffic": x.get("traffic"), "lamp": x.get("lamp"), "expo": x.get("expo"), "glare": x.get("glare"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "cars": [], "props": [], "people": []}
         if s.get("camera"):
             o["cam"] = [[k["t"], *k["pos"], *k["look"], k["fov"]] for k in s["camera"]]
+        o["cam"] = x.get("cam") or o.get("cam")
         rig = s.get("camera_rig") or {}
         if "pos_from_eye" in rig:
-            o["rig"] = {"eye": rig["pos_from_eye"], "fov": rig["fov"]}
+            o["rig"] = x.get("rig") or {"eye": rig["pos_from_eye"], "fov": rig["fov"]}
         if o["kind"] != "crate" and s.get("car"):
             who = "taxi" if s["car"].get("plate") == "TAXI" else "hero"
             cars[who] = car_def(s["car"])
@@ -78,7 +79,7 @@ def data():
             o["image"] = logo
         shots.append(o)
     anims = {k: {"length": a["length"], "keys": a.get("keys"), "steer": a.get("steer"), "root": [[c if c != "seat" else None for c in r] for r in a.get("root_in_car", [])[:-1]] or None}
-             for k, a in plan["animations"].items()}
+             for k, a in {**plan["animations"], **film.get("anims", {})}.items()}
     return {"cars": cars, "rest": plan["animation_format"]["defaults"], "anims": anims, "places": film["places"], "shots": shots}
 
 

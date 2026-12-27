@@ -76,7 +76,8 @@ local HAS = {
 	Decal = { LocalTransparencyModifier = 0 },
 	Folder = {}, Model = { PrimaryPart = NONE, ModelStreamingMode = NONE }, Accessory = {}, PlayerScripts = {}, ModuleScript = {}, Attachment = { CFrame = CFrame.identity },
 	Humanoid = { DisplayDistanceType = "Viewer", PlatformStand = false, EvaluateStateMachine = true },
-	HumanoidDescription = { HeadColor = NONE, LeftArmColor = NONE, RightArmColor = NONE, TorsoColor = NONE, LeftLegColor = NONE, RightLegColor = NONE, HatAccessory = "", BackAccessory = "", ShouldersAccessory = "", FrontAccessory = "", WaistAccessory = "", NeckAccessory = "" },
+	HumanoidDescription = { HeadColor = NONE, LeftArmColor = NONE, RightArmColor = NONE, TorsoColor = NONE, LeftLegColor = NONE, RightLegColor = NONE, HatAccessory = "", BackAccessory = "", ShouldersAccessory = "", FrontAccessory = "", WaistAccessory = "", NeckAccessory = "", Shirt = 0, Pants = 0 },
+	SpotLight = { Brightness = 1, Range = 16, Angle = 90, Color = NONE, Face = "Front", Shadows = false, Enabled = true },
 	RemoteFunction = { OnServerInvoke = NONE }, BillboardGui = { Enabled = true },
 	Atmosphere = { Density = 0.3, Haze = 2, Glare = 0.1 },
 	Lighting = { Brightness = 2, Ambient = 1, OutdoorAmbient = 1, EnvironmentDiffuseScale = 0.3, EnvironmentSpecularScale = 1, ExposureCompensation = 0.4, ClockTime = 14 },
@@ -86,7 +87,7 @@ local HAS = {
 HAS.MeshPart = HAS.Part
 HAS.PlayerObject = {}
 local COMMON = { Name = true, Parent = true, ClassName = true, DescendantAdded = true, ChildAdded = true }
-local ISA = { MeshPart = "BasePart", Part = "BasePart", LocalScript = "LuaSourceContainer", ScreenGui = "LayerCollector" }
+local ISA = { SpotLight = "Light", MeshPart = "BasePart", Part = "BasePart", LocalScript = "LuaSourceContainer", ScreenGui = "LayerCollector" }
 local isa = M.IsA
 function M:IsA(c) return self.p.ClassName == c or ISA[self.p.ClassName] == c or isa(self, c) end
 function M:FindFirstChildWhichIsA(c, deep) for _, k in ipairs(deep and self:GetDescendants() or self:GetChildren()) do if k:IsA(c) then return k end end end
@@ -316,7 +317,7 @@ playerCars.ChildAdded:Connect(function(m) -- (Main.skinPlayerCar)
 	m:SetAttribute("Skinned", true)
 end)
 local TB = { buildNamed = function(name)
-	local d = ({ Traffic_D_ybs = { 33, 8.6, 10 }, Traffic_E_toyoka_belta = { 12.9, 5.2, 4.4 }, Traffic_H_carry = { 10.2, 4.4, 5.6 } })[name]
+	local d = ({ Traffic_D_ybs = { 33, 8.6, 10 }, Traffic_E_toyoka_chaser = { 14.1, 5.2, 4.2 }, Traffic_H_carry = { 10.2, 4.4, 5.6 } })[name]
 	if not d then return nil end
 	local m = make("Model", name, nil)
 	m.PrimaryPart = make("Part", "Chassis", m)

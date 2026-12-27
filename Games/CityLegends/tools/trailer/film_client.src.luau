@@ -638,6 +638,7 @@ local function lookOf(who)
 	local skin, shirt, legs = Color3.fromRGB(214, 160, 120), Color3.fromRGB(56, 108, 176), Color3.fromRGB(42, 46, 58)
 	d.HeadColor, d.LeftArmColor, d.RightArmColor = skin, skin, skin
 	d.TorsoColor, d.LeftLegColor, d.RightLegColor = shirt, legs, legs
+	d.Shirt, d.Pants = 398633584, 398633812 -- (Roblox's own free clothes: denim jacket, black jeans)
 	return d, true
 end
 
@@ -970,6 +971,7 @@ local function drawPerson(p, t)
 		m.Transform = X[j]
 	end
 	if o.bag then
+		o.bag.Transparency = if p.act == "getaway" then 0 else 1
 		-- it hangs straight down from the hand and swings a little with the steps
 		local hand = o.root.CFrame * piecesOf(o, X).RightHand
 		local f = ground.LookVector
@@ -1242,6 +1244,8 @@ local function enter(shot)
 	end
 	if shot.kind ~= "crate" then
 		crateStop()
+	elseif S.expoOurs then
+		Lighting.ExposureCompensation, S.expoOurs = S.expo, nil
 	end
 	if shot.kind ~= "atm" then
 		handStop()
@@ -1273,6 +1277,45 @@ local function aim()
 		camera.FieldOfView = S.fov
 		camera.CFrame = S.cam
 		camera.Focus = CF(S.look)
+	end
+end
+-- the film's own light: a lamp beside the lens (a face by night is black without one), the picture's brightness, the
+-- headlights' glare. The game goes on setting its own values: what we did not write is the game's
+local lamp, glared = nil, {}
+local function lightUp(shot)
+	if not lamp then
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.Transparency, p.Anchored = "FilmLamp", V3(0.2, 0.2, 0.2), 1, true
+		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
+		lamp = Instance.new("SpotLight")
+		lamp.Face, lamp.Shadows, lamp.Enabled = Enum.NormalId.Front, false, false
+		lamp.Parent, p.Parent = p, stage
+	end
+	local l = shot.lamp
+	lamp.Enabled = l ~= nil
+	if l then
+		lamp.Brightness, lamp.Range, lamp.Angle, lamp.Color = l.bright, l.range, l.angle, Color3.fromRGB(table.unpack(l.color))
+		lamp.Parent.CFrame = CFrame.lookAt((S.cam * CF(l.at[1], l.at[2], l.at[3])).Position, S.look)
+	end
+	if shot.kind ~= "crate" then
+		if not S.expoOurs or abs(Lighting.ExposureCompensation - S.expoOurs) > 0.001 then
+			S.expo = Lighting.ExposureCompensation
+		end
+		S.expoOurs = S.expo + (shot.expo or 0)
+		Lighting.ExposureCompensation = S.expoOurs
+	end
+	if cars.hero and (shot.glare or next(glared)) then
+		for _, d in cars.hero.model:GetDescendants() do
+			if d:IsA("Light") then
+				local g = glared[d]
+				if not g or abs(d.Brightness - g.ours) > 0.001 then
+					g = { base = d.Brightness }
+					glared[d] = g
+				end
+				g.ours = g.base * (shot.glare or 1)
+				d.Brightness = g.ours
+			end
+		end
 	end
 end
 local function dark(on)
@@ -1320,6 +1363,7 @@ local function step(dt)
 	cityTick()
 	draw(S.mode ~= "load")
 	aim()
+	lightUp(S.shot)
 end
 local function guard(f)
 	return function(...)
@@ -1686,6 +1730,11 @@ function FILM.stop()
 			c.driver = nil
 		end
 	end
+	if S.expoOurs then
+		Lighting.ExposureCompensation, S.expoOurs = S.expo, nil
+	end
+	lamp = nil
+	table.clear(glared)
 	while #undo > 0 do -- the last thing first
 		try("giving back", table.remove(undo))
 	end
