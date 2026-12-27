@@ -55,3 +55,5 @@ Views: seat dash wheel door other back (inside), front rear side nose tail lampF
 A second run only does rows that are not in yet; a row that was changed after a run needs `undo` first.
 
 **Not everything the preview shows is in the game (28 Dec):** thin grey slits in the paint = faces that look inwards; the game draws paint from both sides, so they are closed (`python tools/cars/turned.py`). Bigger holes on parts marked "pieced" or "from ..." can be our copy only. What a part's settings really are: `python tools/rbxl_read.py <rescue file> MeshPart <Property> <car>`. Before packing: `python tools/cars/carfix_rows.py <ids>` must say ALL ROWS FIT.
+
+**Exact sizes (28 Dec):** the lists in `build/repair/parts` are rounded to 0.01 stud, too coarse for tight boxes. `python tools/cars/exact_boxes.py [file.rbxl]` reads the exact ones out of a saved place file; `carfix_geo.load` lays every copy on them, as Studio does. Run it again when a newer place file is there. A source file whose parts fit front to back and back to front now follows the car's clearest file (eleven parts on nine cars stood the wrong way round).

@@ -1,4 +1,5 @@
 """Reads .fbx and .glb without Blender (for carfix.py): meshes as triangles in the file's own world space, with normals, uv, material name, colour and picture."""
+import time
 import json, math, os, re, struct, subprocess, sys, zlib
 import numpy as np
 
@@ -149,13 +150,20 @@ _base = lambda n: re.sub(r"[._]\d{3}$", "", re.sub(r"^D[LR]\d?__", "", n))
 _turns = [np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]).round()@b for b in (np.eye(3), np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)) for a in (0, math.pi/2, math.pi, -math.pi/2)]
 
 
-def parts(cid):
-    """build/repair/parts/<id>.txt -> model name, [dict]"""
+def parts(cid, exact=True):
+    """build/repair/parts/<id>.txt -> model name, [dict]; places and sizes exact where build/repair/exact.json (tools/cars/exact_boxes.py) knows them"""
     L = open(ROOT+"build/repair/parts/%s.txt" % cid, encoding="utf-8").read().split("\n"); out = []
     for l in L[2:]:
         f = l.split("|")
         if len(f) >= 11: out.append(dict(name=f[0], folder=f[1], at=[float(x) for x in f[2].split(",")], size=[float(x) for x in f[3].split(",")], colour=[int(x) for x in f[4].split(",")], transparency=float(f[5]), material=f[6], variant=f[7], pictures=f[8], texture=f[9], mesh=f[10]))
+    for j, b in (_exact().get(cid, {}) if exact else {}).items(): out[int(j)].update(at=b[:3], size=b[3:])
     return L[0].strip(), out
+
+
+def _exact(J={}):
+    f = ROOT+"build/repair/exact.json"
+    if not J and os.path.exists(f): J.update(json.load(open(f))["cars"])
+    return J
 
 
 def islands(p, k=1500):
@@ -166,9 +174,10 @@ def islands(p, k=1500):
     return np.unique(connected_components(coo_matrix((np.ones(len(v)*2), (np.r_[v[:, 0], v[:, 1]], np.r_[v[:, 1], v[:, 2]])), shape=(n, n)), directed=False)[1][v[:, 0]], return_inverse=True)[1]
 
 
-def _fit(lo, hi, names, P, named):
-    """turn, scale and move that put the most boxes (lo, hi in the file) on boxes of the game's parts"""
-    best = None; PN = [_base(p["name"]) for p in P]; PC = np.array([p["at"] for p in P]); PS = np.array([p["size"] for p in P]); big = PS.max(1) > .8
+def _fit(lo, hi, names, P, named, like=None):
+    """turn, scale and move that put the most boxes (lo, hi in the file) on boxes of the game's parts; like = the turn to take when several fit equally well
+    (28 Dec 2026: a file with a few symmetric parts fits front to back as well as back to front, and eleven parts stood the wrong way round)"""
+    best = None; T = []; PN = [_base(p["name"]) for p in P]; PC = np.array([p["at"] for p in P]); PS = np.array([p["size"] for p in P]); big = PS.max(1) > .8
     for R in _turns:
         a, b = lo@R.T, hi@R.T; E = np.abs(b-a); C = (a+b)/2; Q = []
         for i, n in enumerate(names):
@@ -181,7 +190,10 @@ def _fit(lo, hi, names, P, named):
         for q in A[:3000]:
             ok = (np.abs(A[:, 0]/q[0]-1) < .006) & (np.abs(A[:, 1:4]-q[1:4]) < .06).all(1); w = A[ok, 5]; s = (len(set(A[ok, 4])), w.sum())
             if best is None or s > best[0]: best = (s, R, (A[ok, 0]*w).sum()/w.sum(), (A[ok, 1:4]*w[:, None]).sum(0)/w.sum())
-    return best
+            if not T or T[-1][1] is not R: T.append((s, R, (A[ok, 0]*w).sum()/w.sum(), (A[ok, 1:4]*w[:, None]).sum(0)/w.sum()))
+            elif s > T[-1][0]: T[-1] = (s, R, (A[ok, 0]*w).sum()/w.sum(), (A[ok, 1:4]*w[:, None]).sum(0)/w.sum())
+    tie = [t for t in T if t[0][0] == best[0][0] and t[0][1] > best[0][1]*.99]
+    return next((t for t in tie if like is not None and np.allclose(t[1], like)), best)+(len(tie),) if best else None
 
 
 def _put(m, R, k, o):
@@ -209,16 +221,22 @@ def _halves(c, ix, most=17000):
 def build(cid, say=print):
     S = source(cid); model, P = parts(cid); P = [p for p in P if p["name"] != "Hinge" and not p["name"].startswith("LampFx")]; have, rest, pics = {}, {}, {}
     box = lambda p: (np.array(p["at"])-np.array(p["size"])/2, np.array(p["at"])+np.array(p["size"])/2)
+    files = []
     for f in S["fbx"]:
         own = os.path.basename(f).startswith(cid); M = fbx(ROOT+f, None if own else lambda ch: ch[-1] == cid)
         M = [m for m in M if "/Wheels" not in "/".join(m["chain"])]
-        if not M: continue
-        lo = np.array([m["p"].min((0, 1)) for m in M]); hi = np.array([m["p"].max((0, 1)) for m in M]); v = _fit(lo, hi, [_base(m["name"]) for m in M], P, True)
+        if M: files.append((f, M, *(lambda lo, hi: (lo, hi, _fit(lo, hi, [_base(m["name"]) for m in M], P, True)))(np.array([m["p"].min((0, 1)) for m in M]), np.array([m["p"].max((0, 1)) for m in M]))))
+    sure = max((x for x in files if x[4] and x[4][4] == 1), key=lambda x: x[4][0], default=None)  # the file that says most clearly which way round the car stands
+    for f, M, lo, hi, v in files:
+        if v and v[4] > 1 and sure:
+            v2 = _fit(lo, hi, [_base(m["name"]) for m in M], P, True, sure[4][1])
+            if not np.allclose(v2[1], v[1]): say("  turned like", os.path.basename(sure[0])+":", os.path.basename(f), [m["name"] for m in M][:6])
+            v = v2
         for m in M:
             if m["mats"][0][2]: pics.setdefault(_base(m["name"]), m["mats"][0])
         if not v: continue
         for m in M:
-            _put(m, *v[1:]); a, b = m["p"].min((0, 1)), m["p"].max((0, 1))
+            _put(m, *v[1:4]); a, b = m["p"].min((0, 1)), m["p"].max((0, 1))
             for j, p in enumerate(P):
                 l, h = box(p); e = max(np.abs(a-l).max(), np.abs(b-h).max()); right = _base(m["name"]) == _base(p["name"])
                 if e < (.03 if right else .012) and (j not in have or (right and not have[j]["right"])): have[j] = dict(p=m["p"], n=m["n"], uv=m["uv"], mat=m["mats"][m["mat"][0]], src=os.path.basename(f), right=right)
@@ -262,7 +280,7 @@ def build(cid, say=print):
         L = list(by.values())+G; v = _fit(np.array([m["p"].min((0, 1)) for m in L]), np.array([m["p"].max((0, 1)) for m in L]), [""]*len(L), P, False)
         say("  glb fit: parts that agree", v and v[0][0], "scale", v and round(v[2], 3))
         for m in by.values():
-            _put(m, *v[1:]); m["lo"], m["hi"] = m["p"].min(1), m["p"].max(1)
+            _put(m, *v[1:4]); m["lo"], m["hi"] = m["p"].min(1), m["p"].max(1)
         role = _roles(cid); groups = {}
         for j, p in enumerate(P): groups.setdefault((p["name"].split("__")[0] if "__" in p["name"] else "", re.sub(r"_p\d+$", "", _base(p["name"])), p["folder"]) if "_p" in p["name"] else j, []).append(j)
         used = {}
@@ -317,7 +335,12 @@ def build(cid, say=print):
         else: q.update(first=at, n=0, src=None, mat="", flat=[.6]*3, pic=None)
         out["parts"].append(q)
     os.makedirs(ROOT+"build/repair/cars", exist_ok=True)
-    np.savez(ROOT+"build/repair/cars/%s.npz" % cid, P=np.concatenate(A["P"]).astype("f4"), N=np.concatenate(A["N"]).astype("f4"), U=np.concatenate(A["U"]).astype("f4"), J=json.dumps(out))
+    d = ROOT+"build/repair/cars/%s.npz" % cid; t = d[:-4]+".%d.tmp.npz" % os.getpid()  # (written aside, then swapped in: others may be reading)
+    np.savez(t, P=np.concatenate(A["P"]).astype("f4"), N=np.concatenate(A["N"]).astype("f4"), U=np.concatenate(A["U"]).astype("f4"), J=json.dumps(out))
+    for k in range(40):
+        try: os.replace(t, d); break
+        except PermissionError: time.sleep(.5)
+    else: raise SystemExit(d+" is in use")
     say("  total", sum(1 for q in out["parts"] if q["n"]), "of", len(P), "faces", at, "| no shape offline:", [q["name"] for q in out["parts"] if not q["n"]])
 
 
@@ -325,7 +348,17 @@ def load(cid, say=print):
     """-> dict(model, parts [dict(name, at, size, ..., first, n)], P, N, U): triangles in car studs; built from the source files once"""
     f = ROOT+"build/repair/cars/%s.npz" % cid; t = ROOT+"build/repair/parts/%s.txt" % cid
     if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(t): build(cid, say)
-    Z = np.load(f); c = json.loads(str(Z["J"])); c.update(P=Z["P"], N=Z["N"], U=Z["U"]); return c
+    with np.load(f) as Z: c = json.loads(str(Z["J"])); c.update(P=Z["P"], N=Z["N"], U=Z["U"])
+    L = {}
+    for p in parts(cid)[1]: L.setdefault((p["name"], p["folder"], p["mesh"]), []).append(p)
+    for q in c["parts"]:  # Studio lays a mesh exactly on its part's box: the same here, or tight boxes count other faces there (28 Dec 2026)
+        p = min(L.get((q["name"], q["folder"], q["mesh"]), []), key=lambda p: np.abs(np.array(p["at"])-q["at"]).max(), default=None)
+        if not p or np.abs(np.array(p["at"])-q["at"]).max() > .02: continue
+        q.update(at=p["at"], size=p["size"]); r = slice(q["first"], q["first"]+q["n"])
+        if not q["n"]: continue
+        P = c["P"][r]; lo, hi = P.min((0, 1)), P.max((0, 1)); a = np.array(q["at"])-np.array(q["size"])/2; b = a+q["size"]; q["off"] = float(max(np.abs(lo-a).max(), np.abs(hi-b).max()))
+        if q["off"] < .05: c["P"][r] = a+(P-lo)*((b-a)/np.maximum(hi-lo, 1e-6))
+    return c
 
 
 if __name__ == "__main__":

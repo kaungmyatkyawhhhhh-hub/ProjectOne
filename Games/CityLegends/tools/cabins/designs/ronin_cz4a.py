@@ -509,7 +509,7 @@ def door(c, car, s):
     # leather panel under it with three slanting pairs of seams
     q = A((-.5150, .0210), (-.4700, -.0630), (-.4000, -.0710), (-.3000, -.0775), (-.1000, -.0890), (.1050, -.0960), (.1240, -.0500), (.1380, .0300), (.1450, .0880)); o = np.r_[q, [(z, yb(z)-.0160) for z in np.linspace(.135, -.500, 9)]]; o = np.array(Polygon(o).buffer(0).exterior.coords)[:-1]; o = o if Polygon(o).exterior.is_ccw else o[::-1]; on_card(c, D, X, o, .0045, .008, .0026, None, 'Hard', (30, 30, 33), nx=8, ny=3)
     for (z0, y0), (z1, y1) in (((-.352, .036), (-.268, -.066)), ((-.222, .050), (-.128, -.073)), ((-.084, .063), (.017, -.079))): e = np.linspace(0, 1, 7); z, y = z0+(z1-z0)*e, y0+(y1-y0)*e; ribbon(c, D+'.Detail', np.stack([X(z, y)-.0045, y, z], 1), np.stack([0*z-1, 0*z, 0*z], 1), .0110)
-    pull_(c, D, Fr.look((float(X(-.490, .1290))-.0040, .1290, -.490), (-1, .12, 0), (0, 1, 0)))
+    pull_(c, D, Fr.look((float(X(-.490, .1290))-.0045, .1290, -.490), (-1, .12, 0), (0, 1, 0)))
     # dark console on the arm rest: mirror control up in front, four window keys, a bowl to pull, padded elbow part
     N, S_ = ('win4', .040) if s > 0 else ('win1', .024), lambda x, y: ya(-.40-y)-ya(-.40); f = Fr.look((.6790, float(ya(-.40))+.0062, -.40), (-.10, 1, 0), (0, 0, -1)); o = poly([(-.0190, -.1900), (.0230, -.1900), (.0230, .0900), (.0140, .1400), (-.0130, .1400), (-.0190, .0800)], [.006, .006, .02, .012, .012, .02], 3); cup = rect(.0270, .0900, .009, 3, .0010, -.1250); add(D+'.Hard', plate(o, .010, .0024, [(cup, .006, .0014)], ys=np.linspace(-.17, .13, 7), bend=S_), (34, 34, 37), f); a3 = np.c_[cup, S_(0, cup[:, 1])]; add(D+'.Hard', recess(cup, .022, .003), (13, 13, 14), Fr(f([0, 0, float(S_(0, -.125))-.001]), f.x, f.y))
     n, w = N; hh = c.sheet.size_m[n][1]; yk = .0060 if s > 0 else .0150; r = np.degrees(np.arctan2(float(S_(0, yk+.03)-S_(0, yk-.03)), .06)); b = Fr(f([.0010, yk, float(S_(0, yk))+.0010]), f.x, f.y).turn('x', r); add(D+'.Detail', plate(rect(w*.96, hh*.97, .003, 2), .003, .0006, uvbox=(-w/2, -hh/2, w/2, hh/2, *c.sheet.uv[n])), fr=b.at(0, 0, .0010), keep=True)
@@ -588,22 +588,32 @@ def lean(c, seen=False):
         old = l['tag'] == 'old'; e = LEAN.get(k, .0008)*(3. if old else 1.); p, k_ = thin(np.asarray(l['p'], float), np.asarray(l['c'], float), e); tot[0] += len(l['p']); tot[1] += len(p)
         if len(p) < len(l['p'])*.97: V = p.reshape(-1, 3); _, i = np.unique((V*20000).round().astype(np.int64), axis=0, return_inverse=True); l.update(p=p, c=k_, uv=np.broadcast_to(u[0], (len(p), 3, 2)).copy(), n=normals(V, np.arange(len(V)).reshape(-1, 3), 28 if (l['c'] == 255).all() and '.' in l['part'] else 50))
     print('  fewer triangles: plain pieces %d -> %d' % tuple(tot))
-def flange(c, car, off=.0046):
+def flange(c, car):
     """The painted edges of the door openings: whole black rubber strips, as wide as the strip itself. Left to the kit's seal they get teeth (black and paint in turn). Whatever anybody sees from outside with the doors shut keeps its paint."""
     from peek import _cast
     G = np.concatenate([np.asarray(car.P[k], float) for k in car.P if not k.startswith('src/') and 'Cabin' not in k]); t = Tree(G); two = np.zeros(len(G), bool); W = A([.34, .33, .33], [.7, .15, .15], [.15, .7, .15], [.15, .15, .7])
     ring = [A(np.sin(a)*np.cos(h), np.sin(h), np.cos(a)*np.cos(h))*5+A(0, 0, .1) for h in np.radians((4, 22, 50, 78)) for a in np.radians(np.arange(0, 360, 20))]
-    for k in ('Body_Paint_p1', 'Body_Paint_p2', 'Body_Paint_p3'):
+    for k in ('Body_Paint_p1',):
         p = np.asarray(car.P[k], float); m = p.mean(1); f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); a = np.linalg.norm(f, axis=1); f = f/np.maximum(a, 1e-12)[:, None]; x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; o = f[:, 0]*np.sign(m[:, 0])
-        j = np.where((a > 1e-7) & (x > .55) & (z > -.95) & (z < 1.32) & (y < .64) & ((y > .05) & (o > .35) | (y > -.16) & (z > .93) & ((o > .3) | (f[:, 2] < -.4)) | (y > -.41) & (x > .72) & (z > .21) & (z < .37) & ((o > .3) | (np.abs(f[:, 2]) > .5))))[0]
+        j = np.where((a > 1e-7) & (x > .55) & (z > -.95) & (z < 1.32) & (y < .64) & ((y > .05) & (o > .35) | (y > -.16) & (z > .93) & ((o > .3) | (f[:, 2] < -.4))))[0]
         if not len(j): continue
         q = np.einsum('kj,njc->nkc', W, p[j]).reshape(-1, 3); n = np.repeat(f[j], len(W), 0); see = np.zeros(len(j), int)
         for e in ring:
             d = q-e; L = np.linalg.norm(d, axis=1); d = d/L[:, None]; i = np.where(-(d*n).sum(1) > 1e-3)[0]; h = np.zeros(len(q), bool)
             if len(i): h[i] = _cast(np.repeat(e[None], len(i), 0), d[i], 9., t.B, t.K, t.S, two, True)[0] > L[i]-.0015
             see += h.reshape(-1, len(W)).any(1)
-        j = j[see < 12]; q = p[j];                                                               # (12 of the 72 places: the kit's own measure for what the outside sees)
-        _, i = np.unique((q.reshape(-1, 3)*5000).round().astype(int), axis=0, return_inverse=True); i = i.ravel(); v = np.zeros((i.max()+1, 3)); np.add.at(v, i, np.repeat(f[j], 3, 0)); v = unit(v)[i]; g = np.repeat(f[j], 3, 0); c.raw('Hard', (q.reshape(-1, 3)+v*(off/np.clip((v*g).sum(1), .6, 1))[:, None]).reshape(-1, 3, 3), (17, 17, 19), 40, 'flange')
+        j = j[see < 12]; q = p[j]; _, i = np.unique((q.reshape(-1, 3)*5000).round().astype(int), axis=0, return_inverse=True); i = i.ravel(); v = np.zeros((i.max()+1, 3)); np.add.at(v, i, np.repeat(f[j], 3, 0)); v = unit(v)
+        # every corner picks its own height: at least 2.9 mm from whatever lies in front of the paint there (a shut door's trim, the black backs)
+        W2 = np.array([[a_, b_, 1-a_-b_] for a_ in (.02, .2, .4, .6, .8, .96) for b_ in (.02, .2, .4, .6, .8, .96) if a_+b_ < .99]); n2 = np.repeat(f[j], len(W2), 0); o2 = np.einsum('kj,njc->nkc', W2, q).reshape(-1, 3)+n2*.0004; base = np.full(len(o2), .0004); H_ = []
+        for _ in range(4): h = _cast(o2, n2, .0200, t.B, t.K, t.S, two, True)[0]; ok = h < .0190; base = base+np.where(ok, h, 9.); H_.append(base.copy()); o2 = o2+n2*(np.where(ok, h, 0)+.0002)[:, None]; base = base+.0002
+        H_ = np.stack(H_, 1).reshape(len(j), len(W2), 4); up = np.arange(.0032, .0125, .0003); bad = np.stack([(np.abs(H_-u) < .0029).any(2) for u in up], 2).astype(float); cost = np.zeros((len(v), len(up)))
+        for k_ in range(3): np.add.at(cost, i.reshape(-1, 3)[:, k_], np.einsum('k,nku->nu', W2[:, k_], bad))
+        off = up[(cost/np.maximum(np.bincount(i, minlength=len(v)), 1)[:, None]+np.abs(up-.0044)*12).argmin(1)]
+        zone = np.where((z[j] > .20) & (z[j] < .40), 0., np.where(z[j] < .93, .0046, np.where(y[j] > .15, .0064, .0070))); own = np.bincount(i, np.repeat(zone, 3), len(v))/np.maximum(np.bincount(i, np.repeat(zone > 0, 3), len(v)), 1)      # the pillar chooses; roof rail, rear top and rear arch have one even height each (measured)
+        off = np.where(own > 0, own, off)
+        for _ in range(2): nb = np.zeros(len(v)); m_ = np.zeros(len(v)); [(np.add.at(nb, i.reshape(-1, 3)[:, x_], off[i.reshape(-1, 3)[:, y_]]), np.add.at(m_, i.reshape(-1, 3)[:, x_], 1)) for x_ in range(3) for y_ in range(3) if x_ != y_]; off = np.where((own == 0) & (np.abs(off-nb/m_) > .0035), nb/m_, off)
+        g = np.repeat(f[j], 3, 0); w = (q.reshape(-1, 3)+v[i]*(off[i]/np.clip((v[i]*g).sum(1), .7, 1))[:, None]).reshape(-1, 3, 3); hh = np.einsum('kj,nj->nk', W2, off[i].reshape(-1, 3)); left = (np.abs(H_-hh[:, :, None]) < .0027).any(2).mean(1); ar = a[j]/2*1e4; left = np.where(zone > 0, 0, left)
+        c.raw('Hard', w[left < .35], (17, 17, 19), 40, 'flange'); print('  door openings: %d faces, %.0f cm2, still close to something %.0f cm2, left as paint %.0f cm2' % (len(w), ar.sum(), (ar*left)[left < .35].sum(), ar[left >= .35].sum()))
 def build(car, side=1):
     car.P.pop('SeeThrough_Window3', None)                                                    # the mesh glass in the bonnet's scoop is no window of the cabin: the paint under it stays paint, no rubber skin
     c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; flange(c, car); lean(c)

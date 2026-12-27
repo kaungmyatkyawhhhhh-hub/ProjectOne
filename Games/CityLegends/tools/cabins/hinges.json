@@ -248,9 +248,9 @@
    "Cabin_Handbrake": [
     "Handbrake",
     [
-     0.0617,
-     -0.12995,
-     0.07503
+     0.0594,
+     -0.12849,
+     0.0757
     ]
    ],
    "Cabin_StalkTurn": [
@@ -351,18 +351,10 @@
    }
   },
   "say": [
-   "Lever: 134 faces of Cabin_Detail 134 lie on it and would stay behind",
-   "Lever gear -1 -1: 33 of 196 corners go through something",
-   "Lever gear -1 0: 24 of 196 corners go through something",
-   "Lever gear -1 1: 35 of 196 corners go through something",
-   "Lever gear 1 -1: 32 of 196 corners go through something",
-   "Lever gear 1 0: 17 of 196 corners go through something",
-   "Lever gear 1 1: 31 of 196 corners go through something",
-   "Handbrake: 13 faces of Cabin_Leather 13 lie on it and would stay behind",
    "PedalGas only 7 degrees (floor or wall behind it)",
    "PedalClutch only 12 degrees (floor or wall behind it)"
   ],
-  "stamp": "392507dca2aacd22f8e4e9f067222094"
+  "stamp": "c3ffaa5d3448e7ed411ba45a6bc0441e"
  },
  "pleiad_gdb": {
   "hinge": {
@@ -694,7 +686,7 @@
   "say": [
    "PedalGas only 8 degrees (floor or wall behind it)"
   ],
-  "stamp": "753fc8587a1430eb45814e3ae03920bd"
+  "stamp": "165e702b178e15f5b9f35e834f28d318"
  },
  "toyoka_chaser": {
   "hinge": {

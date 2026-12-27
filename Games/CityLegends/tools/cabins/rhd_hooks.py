@@ -23,6 +23,9 @@ for c in CARS:                                                                  
     if c['needles']:
         rows = ''.join('\t\t{ kind = "%s", unit = "%s", at = %s, face = %s, length = %.4f, scale = "%s", rest = %g },\n' % (n['kind'], n['unit'], v3(n['at']), v3(n['face']), n['length'], n['scale'], n['rest']) for n in c['needles'])
         HOOKS.append((SKIN, 'CarSkin.OWN_NEEDLES = {\n', 'CarSkin.OWN_NEEDLES = {\n\t%s = { -- (27 Dec 2026) its new cabin, tools/cabins\n%s\t},\n' % (c['id'], rows), '\t%s = { -- (27 Dec 2026) its new cabin' % c['id']))
+if any(c['id'] == 'nisun_r34' for c in CARS):                                               # its small screen on the dash (client/R34Mfd): the new pod's glass, 12.8 x 7.2 cm, from the design's c.info['mfd'] and the new wheel
+    w = '\tnisun_r34 = { at = Vector3.new(%s), face = Vector3.new(0, 0.087, 0.996), w = 0.128, h = 0.072 },'
+    HOOKS.append((SKIN, '\tnisun_r34 = { at = Vector3.new(-0.335, 0.1273, -0.2081), face = Vector3.new(0, 0.087, 0.996), w = 0.150, h = 0.052 },', w % '-0.3496, 0.1309, -0.2107', w % '-0.3496, 0.1309, -0.2107'))
 check, bad, files = '--check' in sys.argv, 0, {}
 LAMPS = ROOT+'/tools/moves/own_dials_cabins.json'; had = json.load(open(LAMPS, encoding='utf8')) if os.path.exists(LAMPS) else {}; lamps = dict(had)
 for c in CARS:                                                                              # a car with its own needles leaves the drawn dials, and with them their warning lamps
@@ -37,7 +40,7 @@ for f, old, new, done in HOOKS:
         fresh = s
         if done.startswith('CarBuilder.RIGHT_HAND'):                                        # the list: the cars in it now and those built since
             m = re.search(r'CarBuilder\.RIGHT_HAND = \{ (.*?) \}', s); ids = sorted(set(re.findall(r'(\w+) = true', m.group(1))) | set(right)); fresh = s.replace(m.group(0), 'CarBuilder.RIGHT_HAND = { %s }' % ', '.join(i+' = true' for i in ids))
-        elif f == SKIN: m = re.search(re.escape(done)+r'.*?\n\t\},\r?\n', s, re.S); fresh = s.replace(m.group(0), new[len(old):])
+        elif f == SKIN and 'its new cabin' in done: m = re.search(re.escape(done)+r'.*?\n\t\},\r?\n', s, re.S); fresh = s.replace(m.group(0), new[len(old):])
         print('already in:' if fresh == s else 'brought up to date:', f, '|', done.strip()); files[p] = fresh; continue
     n = s.count(old); print('ok' if n == 1 else 'FAIL (%d times)' % n, f, '|', old.strip()[:80]); bad += n != 1
     if n == 1: files[p] = s.replace(old, new)
