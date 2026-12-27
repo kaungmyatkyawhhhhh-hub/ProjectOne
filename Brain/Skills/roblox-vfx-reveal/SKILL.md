@@ -276,8 +276,13 @@ One seamless glowing crack tile over the whole body, head included, got "These s
 
 **Light auras, what the game showed and the drawing hid (27 Dec 2026, GYM ARC ABSOLUTE ZERO):**
 - Draw offline only to throw ideas out. In the game everything was thinner and dimmer: go straight to about 1.5 times the size and twice the brightness.
-- A shape that everybody can name wins (wings). Streaks upward are "a sprinkler", two arcs beside the head are rabbit ears.
+- A shape that everybody can name wins with judges (wings), and the owner still rejected it, see below. Streaks upward are "a sprinkler", two arcs beside the head are rabbit ears.
 - A light wing = per feather one flowing strand Beam plus one bright core Beam (a spindle picture, TextureMode Stretch, so both ends are pointed), all on the same curve. White root, ice, violet tip. Fade the first fifth, or the neck becomes a white blob.
 - Draw it behind with ZOffset on the Beam: one curve then works from the front and the back.
 - Look at the smallest body too: wings scaled by body width turn into a fountain.
 - Send the look as JSON in an attribute to one test script: a new version costs one call and no new Play.
+
+**The player looks at their own aura all day (27 Dec 2026, owner on the wings four judges had put first: "Another one, because the one rn will be annoying for the player").**
+- The first picture to make and to show is the player's own camera from behind, not the front view. Judges never asked "would this be in your way for an hour?". Ask them.
+- A worn aura stays close to the body: nothing wide or high behind the head, nothing between camera and body, slow, quiet while lifting, strong for a moment on a big rep.
+- Measure it: same spot, own camera, without and with the aura, share of the picture that changed, and the same for the free view ahead (`GYM ARC/Art/NorthStar/light_27dec/cover.py`). A rejected aura is the limit it must stay well under.

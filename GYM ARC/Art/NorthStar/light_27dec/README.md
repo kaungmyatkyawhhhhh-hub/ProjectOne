@@ -21,4 +21,4 @@ Stays: perks, name, sounds, who owns it. The gauntlets are gear and stay.
 - **shower:** shooting stars fall slanted behind the player.
 
 ## Calm looks (owner, 27 Dec: "Another one, because the one rn will be annoying for the player")
-Not clear yet which aura was meant. Light that hugs the outline of each limb, drawn behind it, nothing on the head: `smallstar`, `stardust` (North Star), `coldfire`, `frozen` (ABSOLUTE ZERO). The big ones above stay only as a comparison.
+He meant the ABSOLUTE ZERO wings; the same rule counts for North Star. Light that hugs the outline of each limb, drawn behind it, nothing on the head: `smallstar`, `stardust` (North Star), `coldfire`, `frozen` (ABSOLUTE ZERO). The big ones above stay only as a comparison.
