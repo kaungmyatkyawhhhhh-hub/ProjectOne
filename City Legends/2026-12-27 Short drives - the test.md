@@ -43,6 +43,7 @@ Five bags handed in, NEXT tapped with a real click. The bag was put in my hand a
 
 - **From the tap to driving: 7 seconds**, nearly all of it the logo while the streets load (the game's own shortest wait for a jump on a phone is 6.5 s, on a PC 4 s). Against three minutes of road.
 - No script errors, player's side or server's side.
+- **The reader looked again** after the first try: four of the six repairs whole, one half (two cars on one spot), and two new small faults. Repaired and played again: a parked car on the spot = you come out behind it (tried with two, 48 studs back; the road is clear 144 studs back at all four places), a cheater's made-up call is refused, the car is held behind the black screen (read in the code; the black was too short to see it).
 - Afterwards the money and robbery test ran again on today's newest code: ALL PASS.
 
 ## How to start it

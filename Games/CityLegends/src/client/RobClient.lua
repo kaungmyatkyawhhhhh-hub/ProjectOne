@@ -143,7 +143,9 @@ function RobClient.paid(cash: number, lines: any)
 				goTo(place.pos, "Rob_" .. place.id)
 				if jump then
 					task.spawn(UI.fade, true, 0.25)
+					Driving.loadHold = true -- (nobody drives on behind the black)
 					local r = (RobClient.travel :: any)("rob:" .. jump.id)
+					Driving.loadHold = false
 					local root = Driving.getRoot()
 					-- (refused, or no ground there yet: the way to the nearest one, as before)
 					if not (r and r.ok and root and flat(root.Position, place.pos) < RD.JumpFar) then

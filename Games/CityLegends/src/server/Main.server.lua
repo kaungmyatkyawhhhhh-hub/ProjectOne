@@ -1067,7 +1067,7 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	end
 	-- (27 Dec) NEXT on a robbery's pay card: "rob:bank"; "near:bank" = the card is up, the ground there may start to come
 	local how, robId = string.match(spotId, "^(%l+):(%w+)$")
-	local rob = if how then Rob.jump(player, robId :: string, how == "rob") else nil
+	local rob = if how == "rob" or how == "near" then Rob.jump(player, robId :: string, how == "rob") else nil
 	if how and not rob then
 		return { ok = false, message = "Drive there this time" }
 	end
@@ -1104,7 +1104,13 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 		if not inCar then
 			return { ok = false, message = "Get in your car first" }
 		end
-		cf = CFrame.lookAt(rob[1], rob[1] + rob[2])
+		local at = rob[1]
+		for _ = 1, 3 do -- (a car still stands there: 24 studs further back)
+			if carNear(at, 18) then
+				at -= rob[2] * 24
+			end
+		end
+		cf = CFrame.lookAt(at, at + rob[2])
 	elseif spotId == "home" then
 		local drive, door = Houses.homeSpot(player)
 		cf = if inCar then drive else door
