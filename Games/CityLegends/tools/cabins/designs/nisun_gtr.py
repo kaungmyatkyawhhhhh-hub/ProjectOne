@@ -247,7 +247,9 @@ def pod(c):
 def wheel(c):
     add = c.add; tilt = 18; wh = Fr.look((.370, .203, -.2200), (0, np.sin(rad(tilt)), np.cos(rad(tilt)))); R, grip, dish = .186, .0168, .028; z0 = -dish
     pad = [(-.425, .03), (-.415, .19), (-.335, .325), (-.19, .405), (0, .43), (.19, .405), (.335, .325), (.415, .19), (.425, .03), (.375, -.13), (.27, -.30), (.175, -.405), (-.175, -.405), (-.27, -.30), (-.375, -.13)]; PADC = (39, 39, 42)
-    steering(c, wh, R=R, grip=grip, dish=dish, col=(38, 38, 40), padcol=PADC, pad=pad, spokes=((180, .26, .40), (0, .26, .40), (270, .33, .40)), n=48, m=10, stitch=0, wear=.35)
+    steering(c, wh, R=R, grip=grip, dish=dish, col=(38, 38, 40), padcol=PADC, pad=pad, spokes=((270, .33, .40),), n=48, m=10, stitch=0, wear=.35)
+    for s in (-1, 1):                                                                        # the leather arms left and right: they dip under the button panel (at least 3.6 mm of air) and come up behind its edge, as in the photo; kit.steering lets them rise through it at a flat angle, which flickers
+        e = np.linspace(0, 2*pi, 16, endpoint=False); ce, se = np.cos(e), np.sin(e); add('Wheel', flip(grid(np.array([np.c_[np.full(16, s*x), s*np.sign(ce)*np.abs(ce)**.6*w*R/2, (hi+lo)/2+np.sign(se)*np.abs(se)**.75*(hi-lo)/2] for x, w, hi, lo in ((.0837, .26, -.0085, -.0345), (.1172, .26, -.0095, -.0355), (.1385, .39, -.0108, -.0262), (.1544, .464, .0069, -.0181), (.1730, .68, .0109, -.0131))]), cv=True)), (38, 38, 40), wh, 60)
     dome = lambda V: z0+.030*np.sqrt(np.clip(1-((V[:, 0]/(R*.86))**2+((V[:, 1]+.1*R)/(R*.95))**2), .02, 1))+.0028*smooth(.40*R, .30*R, np.hypot(V[:, 0], V[:, 1]))
     q = circle(.0415, 40, 0, .004); add('Wheel', tube(np.c_[q, dome(q)+.0001], .0010, 4, (0, 0, 1), closed=True), (20, 20, 22), wh)
     for i in range(84):                                                                      # the sewn seam round the inside, a cross stitch each
