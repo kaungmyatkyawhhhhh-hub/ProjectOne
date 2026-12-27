@@ -63,6 +63,7 @@ The game counts its frames per place and sends the totals to Roblox's own analyt
 2. [ ] 24 hours later: **Analytics > Explore**. Event **Fps**, aggregation **Average value**, breakdown **Custom field 1** (the place). Screenshot.
 3. [ ] The same for **Fps_Slowest1** and **Fps_Under30**. Screenshots.
 4. [ ] Once more **Fps_Under30**, breakdown **Custom field 2** (Phone, Tablet, PC, Console). Screenshot.
+5. [ ] Event **Left**, aggregation **Count**, breakdown **Custom field 1** (the last place) and once more **Custom field 3**. Screenshots. It shows where people were when they left. "silent" = no sign of life for 20 seconds: a crash, the app closed or put away, or no network. **We can't tell these apart, so don't read it as a crash number.**
 
 | Number | What it says | Good |
 |---|---|---|
