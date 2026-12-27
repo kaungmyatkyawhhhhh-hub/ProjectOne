@@ -6,6 +6,8 @@
 	A Roblox character (R15 blocky, hair of the street people's kit) in a yellow shirt under a big red umbrella: seen in Studio,
 	the umbrella is what the eye finds from 200 studs, not the person. Our own poses, set on the joints: arm up and wave, up on
 	the toes; delivered = both arms up and three hops (the umbrella rests on the shoulder).
+	High over them floats an opening-day balloon on a rope, as Yangon's new shops have: from 800 studs away (and by night, when
+	the kerb is dark) it is the one thing that says "there". Model: tools/yangon/opening_balloon, kept in PedKit.
 	Only this client sees it. One character while the first drive is on, moved only while the camera is within FAR of it.
 
 	FirstCustomer.start(drop, way)   way = where the lane goes there. Called by client/Guide when the drive begins
@@ -25,6 +27,7 @@ local FirstCustomer = {}
 local ASIDE, ALONG = -1, 7 -- studs from the drop: on the kerb side of the pavement (behind it is grass, 1.5 lower), and past
 -- the drop, so the car stops in front of them
 local BROLLY, BROLLY_COL = 1.7, Color3.fromRGB(214, 38, 32) -- the street people's umbrella, this much bigger
+local BALLOON = Vector3.new(-9, 0, 9) -- the rope's foot: x aside (kerb side), z past the drop
 local FAR = 420 -- studs: poses only from here on
 local WHISTLE = { 230, 110 } -- studs from the car: a whistle at each
 local SKIN = Color3.fromRGB(204, 142, 105)
@@ -37,6 +40,41 @@ local who: Who? = nil
 local token = 0
 local link: RBXScriptConnection? = nil
 local brolly: BasePart?, brollyHand: BasePart? = nil, nil
+local balloon: { model: Model, foot: CFrame, parts: { BasePart }, offs: { CFrame }, next: number, grounded: boolean }? = nil
+
+local function sway(now: number)
+	local b = balloon
+	if not b or now < b.next then
+		return
+	end
+	b.next = now + 1 / 20
+	-- the wind leans it over a little and lets it come back, never twice the same way
+	local x, z = math.noise(now * 0.11, 3.7) * 0.09 + 0.03, math.noise(now * 0.13, 9.1) * 0.09
+	local cf = b.foot * CFrame.Angles(x, 0, z)
+	for i, p in b.parts do
+		p.CFrame = cf * b.offs[i]
+	end
+end
+
+local function raise(drop: Vector3, dir: Vector3, right: Vector3)
+	local kit = ReplicatedStorage:FindFirstChild("PedKit")
+	local src = kit and kit:FindFirstChild("OpeningBalloon")
+	if not src then
+		return
+	end
+	local at = drop + right * BALLOON.X + dir * BALLOON.Z - Vector3.new(0, 1.5, 0)
+	local m = src:Clone() :: Model
+	local b = { model = m, foot = CFrame.new(at), parts = {}, offs = {}, next = 0, grounded = false }
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			table.insert(b.parts, p)
+			table.insert(b.offs, CFrame.new(p:GetAttribute("Offset") :: Vector3) * p.CFrame.Rotation)
+		end
+	end
+	balloon = b
+	sway(os.clock())
+	m.Parent = workspace
+end
 
 local function build(): (Model, BasePart, { [string]: Motor6D }, number)
 	local d = Instance.new("HumanoidDescription")
@@ -125,6 +163,14 @@ local function findGround(w: Who)
 		w.grounded = true
 		w.foot = w.foot.Rotation + hit.Position
 	end
+	local b = balloon
+	if hit and b and not b.grounded then -- (its rope is tied behind them, on the grass)
+		b.grounded = true
+		local low = workspace:Raycast(b.foot.Position + Vector3.new(0, 7, 0), Vector3.new(0, -16, 0), params)
+		if low then
+			b.foot = CFrame.new(low.Position)
+		end
+	end
 end
 
 local function turn(w: Who, name: string, x: number, z: number?)
@@ -186,6 +232,10 @@ local function stop()
 		who = nil
 		brolly, brollyHand = nil, nil
 	end
+	if balloon then
+		balloon.model:Destroy()
+		balloon = nil
+	end
 end
 FirstCustomer.stop = stop
 
@@ -201,6 +251,7 @@ local function step()
 		stop()
 		return
 	end
+	sway(now)
 	if gap > FAR then
 		return
 	end
@@ -240,6 +291,7 @@ function FirstCustomer.start(drop: Vector3, way: Vector3)
 		who = w
 		pose(w, os.clock())
 		m.Parent = workspace
+		raise(drop, dir, right)
 		link = RunService.PreSimulation:Connect(step)
 	end)
 end
