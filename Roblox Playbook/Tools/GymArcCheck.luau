@@ -741,7 +741,14 @@ function Check.ServerMain(holder)
 	end })
 	table.insert(B, { "christmas", 40, false, function(b)
 		ready(9)
-		windows(b, Check.Xmas)
+		-- (27 Dec) the North Star offer ends: while it runs its page must open, after its end "no" is the right answer
+		local item = require(ReplicatedStorage.Shared.Config.Limiteds).ByKey.NorthStar
+		if not (item and item.endsAt and os.time() >= item.endsAt) then return windows(b, Check.Xmas) end
+		windows(b, { Check.Xmas[1], Check.Xmas[2] })
+		b.at = "North Star"
+		b.want(waitFor(10, function() return ReplicatedStorage:GetAttribute("Limited_NorthStar_State") == "ended" end), "North Star: its time is over, but the state isn't \"ended\"")
+		if not b.want(not must(ask(4, "offerPage")).open, "North Star: the offer is over, but its page still opens") then ask(6, "reset") end
+		b.note("2 of 2 windows; the North Star offer is over and says no")
 	end })
 	table.insert(B, { "shop", 90, false, function(b)
 		ready(9)
