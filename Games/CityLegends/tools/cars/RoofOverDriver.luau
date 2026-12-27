@@ -4,8 +4,9 @@
 	Builds every car as players see it (never parented, so nothing of it can land in a save), shoots rays down on the real meshes
 	over the driver's head and says how high the roof is there, seen from the car's root (= DriverBody's space).
 
-	local R = loadstring(...)()   R.one("nisun_350z") -> row   R.all(ids, seconds) -> lines "id roof eyeY", goes on where it stopped
-	Result: src/shared/RoofLine.lua (the lowest roof over the hair, minus nothing; no roof = no row).
+	local R = loadstring(...)()   R.one("nisun_350z") -> row { roof, hits, ... }   R.say(row) -> one line
+	All cars: a task.spawn loop over the models with R.one, about 12 s each (it goes on while a Play runs).
+	Result: src/shared/RoofLine.lua = row.roof, the lowest of the 12 samples, only where at least 9 hit (no roof = no row).
 ]]
 local AS = game:GetService("AssetService")
 local RS = game:GetService("ReplicatedStorage")

@@ -62,7 +62,7 @@ def paint():
         k -= .15 * np.exp(-(d / .8) ** 2) * near + .05 * (d < .17) * near                       # the seam lies in a soft valley; the tape over it
         k -= .05 * (np.abs(d - .36) < .045) * (np.sin(2 * math.pi * y / .42) > -.2) * near     # stitches
         k -= .10 * np.exp(-((R - SK_R1 - .5) / 1.6) ** 2) * (s < .3)                           # under the skirt's edge
-        c = np.ones(k.shape + (3,)) * base; g = np.interp(s, [0, .1, .2, .34, .46, .6, .8, 1], [.42, .62, .86, 1., .9, .6, .32, .16])
+        c = np.ones(k.shape + (3,)) * base; g = np.interp(s, [0, .1, .2, .34, .46, .6, .8, 1], [.46, .66, .90, 1., .84, .50, .24, .12])
         g = g * (.66 + .34 * ss(0, 1.5, d / near.clip(.2))) * (1 - .38 * (d < .17)) * (1 + .5 * np.clip(h, -.12, .08)) * (1.0 if n == 'red' else .93)
         hub = (R < SK_R1 + .75) & (s < .5); cap = (R < 2.3) & (s > .5)
         for m, edge in ((hub, SK_R1 + .75 - R), (cap, 2.3 - R)): c[m] = RED; k = np.where(m & (edge < .22), k * .93, k); g = np.where(m, g * .7, g)      # double cloth round the skirt and on the crown
@@ -82,8 +82,8 @@ def paint():
     w, a, b = cell('skirt', (12, 9, 12, 8)); f = np.cos(2 * math.pi * a * 3 * 2); y = np.clip(b, 0, 1) * (SK_Z - ZHEM); c = np.where((y < .42)[..., None], CREAM, RED) * 1.
     put(w, c, .95 + .06 * f - .04 * (np.abs(y - .5) < .05), .06 * f, np.full(a.shape, .05), .05, .25 + .35 * ss(0, 1, b))
     w, a, b = cell('bag', (12, 8, 12, 9)); hgt, wid = a.shape; n1, n2 = noise(hgt, wid, 26, 40), noise(hgt, wid, 9, 9); weave = np.sin(np.arange(wid) * 2.1)[None] * np.sin(np.arange(hgt) * 2.1)[:, None]
-    k = 1 + .06 * n1 + .03 * n2 + .035 * weave - .30 * ss(.30, .0, b) - .28 * np.exp(-((b - .80) / .035) ** 2) + .05 * np.sin(a * 2 * math.pi * 5) * ss(.45, .75, b)
-    put(w, (178, 156, 118), k, .05 * n1 + .07 * np.sin(a * 2 * math.pi * 5) * ss(.4, .72, b), np.full(a.shape, .035), .035, a * 0)
+    k = 1 + .06 * n1 + .03 * n2 + .035 * weave - .30 * ss(.30, .0, b) - .30 * np.exp(-((b - .755) / .02) ** 2) - .22 * np.exp(-((b - .845) / .02) ** 2) + .07 * np.sin(a * 2 * math.pi * 6) * ss(.42, .72, b) - .10 * (np.abs(np.mod(a * 2 + .25, 1) - .5) < .008) * (b < .72)
+    tie = np.abs(b - .80) < .04; k = np.where(tie, .92 + .10 * np.sin(2 * math.pi * (a * 22 + b * 12)), k); put(w, np.where(tie[..., None], (206, 192, 160), (178, 156, 118)) * 1., k, .05 * n1 + .08 * np.sin(a * 2 * math.pi * 6) * ss(.4, .72, b), np.full(a.shape, .035), .035, a * 0)
     # ---- save
     rs = lambda a, m: Image.fromarray(np.clip(a, 0, 255).astype('u1'), m).resize((512, 512), Image.LANCZOS); os.makedirs(OUT, exist_ok=True); os.makedirs(PIC, exist_ok=True)
     empty = glo.sum(1) * 0; blank = col.sum(2) == 0; col[blank] = (200, 60, 50)

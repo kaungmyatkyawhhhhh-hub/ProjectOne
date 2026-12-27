@@ -29,24 +29,28 @@ TONE = [1., .965, .985, .95, 1., .975]                                   # the p
 def pt(s, g, p): r, z = gore(np.float64(s), np.float64(p)); t = math.radians(30 * g) + p * math.pi / GORES; return Vector((float(r) * math.cos(t), float(r) * math.sin(t), float(z)))
 def nrm(s, g, p):                                                        # true normal of the cloth; at a seam each side keeps most of its own
     s = min(max(s, .004), .996); q = p * .93; e, h = 1e-3, 1e-2; du = pt(s, g, q + h) - pt(s, g, q - h); dv = pt(min(s + e, .999), g, q) - pt(max(s - e, .001), g, q); return du.cross(dv).normalized()
-n = GORES * PER; P_ = [-1 + 2 * j / PER for j in range(PER + 1)]
-i0 = A.add([pt(s, j // PER, P_[j % PER]) for s in S_[1:-1] for j in range(n)]); lo, hi = A.add([(0, 0, float(ring(0.)[1]))]), A.add([(0, 0, ZTOP)])
+P_ = [-1 + 2 * j / PER for j in range(PER + 1)]
+HALF = P_[::2]; COLS = [HALF] + [P_] * (ROWS - 3) + [HALF]               # the first and last ring need only half the points
+RING = [A.add([pt(s, g, p) for g in range(GORES) for p in q[:-1]]) for s, q in zip(S_[1:-1], COLS)]; lo, hi = A.add([(0, 0, float(ring(0.)[1]))]), A.add([(0, 0, ZTOP)])
 for g in range(GORES):
-    nm = 'red' if g % 2 else 'cream'; uv = lambda s, p: T(nm, (p + 1) / 2, s)
-    for j in range(PER):
-        p0, p1 = P_[j], P_[j + 1]; a, b = g * PER + j, (g * PER + j + 1) % n
-        for r in range(ROWS):
-            s0, s1 = S_[r], S_[r + 1]; q = [(s0, p0), (s0, p1), (s1, p1), (s1, p0)]; ix = [i0 + (r - 1) * n + a, i0 + (r - 1) * n + b, i0 + r * n + b, i0 + r * n + a]
-            if r == 0: q = [(0., (p0 + p1) / 2), (s1, p1), (s1, p0)]; ix = [lo, i0 + b, i0 + a]
-            elif r == ROWS - 1: q = [(s0, p0), (s0, p1), (1., (p0 + p1) / 2)]; ix = [i0 + (r - 1) * n + a, i0 + (r - 1) * n + b, hi]
-            A.face(ix, [uv(*x) for x in q], 'balloon', TONE[g % 6], [nrm(x[0], g, x[1]) if 0 < x[0] < 1 else Vector((0, 0, 1 if x[0] else -1)) for x in q])
+    nm = 'red' if g % 2 else 'cream'; N_ = lambda s, p: nrm(s, g, p) if 0 < s < 1 else Vector((0, 0, 1 if s else -1))
+    def at_(r, j): q = COLS[r]; m = len(q) - 1; return (RING[r] + (g * m + j) % (GORES * m), S_[r + 1], q[j])      # point j of ring r in this gore
+    def put(*c): A.face([x[0] for x in c], [T(nm, (x[2] + 1) / 2, x[1]) for x in c], 'balloon', TONE[g % 6], [N_(x[1], x[2]) for x in c])
+    for j in range(len(HALF) - 1): m = (HALF[j] + HALF[j + 1]) / 2; put((lo, 0., m), at_(0, j + 1), at_(0, j)); put(at_(ROWS - 2, j), at_(ROWS - 2, j + 1), (hi, 1., m))
+    for r in range(ROWS - 2):
+        x, y = len(COLS[r]) - 1, len(COLS[r + 1]) - 1
+        if x == y: [put(at_(r, j), at_(r, j + 1), at_(r + 1, j + 1), at_(r + 1, j)) for j in range(x)]
+        else:
+            for j in range(min(x, y)):
+                if x < y: put(at_(r, j), at_(r + 1, 2 * j + 1), at_(r + 1, 2 * j)); put(at_(r, j), at_(r, j + 1), at_(r + 1, 2 * j + 1)); put(at_(r, j + 1), at_(r + 1, 2 * j + 2), at_(r + 1, 2 * j + 1))
+                else: put(at_(r, 2 * j), at_(r, 2 * j + 1), at_(r + 1, j)); put(at_(r, 2 * j + 1), at_(r + 1, j + 1), at_(r + 1, j)); put(at_(r, 2 * j + 1), at_(r, 2 * j + 2), at_(r + 1, j + 1))
 # the skirt: 6 soft waves, a wedge in section, its upper edge hidden inside the balloon
 W = 24; wave = lambda j, a: 1 + a * math.cos(pi2 * j / 4)
 c = lambda r, z, a, dz=0.: [(r * wave(j, a) * math.cos(pi2 * (j - 1) / W), r * wave(j, a) * math.sin(pi2 * (j - 1) / W), z + dz * math.cos(pi2 * j / 4)) for j in range(W)]
 A.grid([c(SK_R1 - .1, ZHEM, .05, -.12), c(SK_R1, ZHEM, .05, -.12), c(SK_R0, SK_Z, .0), c(SK_R1 - .1, ZHEM, .05, -.12)], lambda y, x: T('skirt', (x % 6) / 6 if x % 6 or not x else 1., (.04, 0., 1., .1)[y]), 'skirt', close=True)
 # two ribbons that twist opposite ways, so from every side at least one shows broad
 def ribbon(k):
-    rows = []; SEG = 6
+    rows = []; SEG = 7
     for i in range(SEG + 1):
         t = i / SEG; an = k * math.radians(58 * t ** 1.2); x = RIB_X + .55 * math.sin(2.6 * t); y = .75 * math.sin(3.6 * t) * t; z = ZBAR - RIB_L * t; ca, sa = math.cos(an), math.sin(an)
         w = RIB_W / 2; e = .07; up = 1.6 if i == SEG else 0.; dip = .16 * math.sin(math.pi * t * 2.2)
@@ -55,7 +59,12 @@ def ribbon(k):
     m = 'ribA' if k < 0 else 'ribB'; U = (0, .5, 1, 1, .5, 0)
     def uv(y, x):
         t = y / SEG; b = 1 - t + (1.6 / RIB_L if y == SEG and x % 6 in (1, 4) else 0); return T(m, U[x % 6], b)
-    i0, n = A.grid(rows, uv, 'ribbon', close=True, flip=True)
+    n = 6; i0 = A.add([p for r in rows for p in r]); tri = lambda *c: A.face([i0 + a * n + b % n for a, b in c], [uv(a, b) for a, b in c], 'ribbon')
+    for a in range(SEG):                                                 # both skins are cut along the same diagonal, or a twisted ribbon pokes through itself
+        for b in range(n):
+            p, q, r, s = (a, b), (a + 1, b), (a + 1, b + 1), (a, b + 1)
+            if b in (0, 3): tri(p, q, r); tri(p, r, s)
+            else: tri(p, q, s); tri(q, r, s)
     for r, fl in ((0, False), (SEG, True)):                              # closed ends
         for q in ((0, 1, 4, 5), (1, 2, 3, 4)): q = q[::-1] if fl else q; A.face([i0 + r * n + x for x in q], [uv(r, x) for x in q], 'ribbon')
 ribbon(-1); ribbon(1)
@@ -83,7 +92,7 @@ def lathe(pr, sides, nm, part, uvf, lump=lambda j, z: 1., k=1.):         # close
 lathe([(0, ZG - .95), (.36, ZG - .7), (.44, ZG - .25), (.34, ZG + .25), (0, ZG + .5)], 6, 'line', 'knot', lambda i, j: T('line', j / 6, .4 + .03 * i))
 tube((-4.2, 0, ZBAR), (4.2, 0, ZBAR), .16, 5, 'pole', 'pole')
 prof = [(0, -.2), (1.22, -.2), (1.47, .22), (1.46, .78), (1.12, 1.26), (.36, 1.56), (.5, 1.93), (0, 1.8)]; bv = [0, .02, .2, .42, .62, .80, .96, .9]
-lathe(prof, 8, 'bag', 'bag', lambda i, j: T('bag', j / 8, bv[i]), lambda j, z: 1 + (.035 * math.cos(pi2 * j / 4 + .6) + .03 * math.cos(math.pi * j + .4)) * (0 < z < 1.5) + .16 * math.cos(math.pi * j) * (z > 1.9))
+lathe(prof, 12, 'bag', 'bag', lambda i, j: T('bag', j / 12, bv[i]), lambda j, z: 1 + (.035 * math.cos(pi2 * j / 6 + .6) + .025 * math.cos(pi2 * j / 3 + 1.9)) * (0 < z < 1.5) + .16 * math.cos(math.pi * j) * (z > 1.9))
 
 # ================================================================ normals, baked soft shadow (rays), Blender meshes
 MESH = [A, B]; tv, tf = [], []
@@ -189,6 +198,6 @@ if any(a in ARGS for a in ('day', 'night', 'close')):                    # a pla
         if 'close' in ARGS: shoot(f'{PIC}/day_ribbons.png', eye(26, 24), (0, 0, 34), 44, 700, 700, 48); shoot(f'{PIC}/day_bag.png', eye(9, 4.5), (0, 0, 1.2), 40, 700, 700, 48); shoot(f'{PIC}/day_close.png', eye(34, 30), (0, 0, 57), 52, 1000, 1000, 48)
         bpy.data.objects.remove(s)
     if 'night' in ARGS:
-        use(satin('n', 1.9)); world((20, 22, 34), (7, 9, 18), .9)
+        use(satin('n', 1.15)); world((20, 22, 34), (7, 9, 18), .9)
         for i in range(5): l = bpy.data.lights.new('l', 'POINT'); l.energy = 5000; l.color = (1, .72, .42); l.shadow_soft_size = .5; o = bpy.data.objects.new('l', l); o.location = (-70 + 35 * i, -8, 20); SC.collection.objects.link(o)
         for n, d, tz in (dirs[0], dirs[3]): shoot(f'{PIC}/night_{n}.png', eye(d), (0, 0, tz), 70, spp=32 if d < 200 else 64)
