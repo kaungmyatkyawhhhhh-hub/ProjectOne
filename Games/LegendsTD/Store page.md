@@ -90,6 +90,7 @@ Same page and judges as below, average place of 12, 1 is best, 12 judges each. O
 - Proposal: on 2 Jan add LEGENDARY 5%! to the Home test as the fourth picture and let Roblox's own numbers decide. AI judges are not kids.
 
 ## Quality bar, 27 Dec 2026 (owner: "i liked that icons quality")
+**Overruled the same evening, owner: "for thumbnails, i dont think the realistic ones look good because it dont fit our art style".** Pictures now look like the game itself: its real models, flat solid colours, plain toy plastic, thin dark outline (`art/store/gpt/in18/cast_ads.jpg`). The fine surfaces below no longer count.
 The slingshot picture `art/store/gpt/in10/owner_pick.png` is the finish every icon and thumbnail must reach: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. It is NOT the icon; the three heroes below stay. Next: redraw the three heroes icon and the thumbnails in that quality (ChatGPT).
 **LIVE since 27 Dec 2026, afternoon (owner: "Now"): the new icon and three thumbnails, letters with the studs pack's gradients.** Icon `F icon.png`. Home page test (new; the old one had 0 views): boss 95497781139122, fight 82624400572724, LVL 1 to MAX 87414099957558; the five old ones are switched off, not deleted. Game page, in order: LVL 1 to MAX 128383101296706, fight 133146144534283, boss 122666127063708. The three old ones (132983237632426, 75416846164248, 109950891234983) were deleted there on 27 Dec (owner: "Yes, delete them"); files kept in `final/` and `final/idea/`. All approved; Roblox's public pictures match our files. Leave the Home set until 3 January 2027; under 1,000 daily players its numbers mean little (5 visits so far). Going back: tick the old ones on Home, upload `final/idea/icon_boss_kappa.png`.
 
@@ -146,6 +147,26 @@ Proposal: change the icon to `icon_storm.png` and thumbnail 2 to `smack.jpg`; ke
 - **Live match, 27 Dec 2026: the owner says it worked** (asked: one full match from the Roblox page on your phone; answer: "It worked"). Not confirmed by numbers: Roblox showed 5 visits just before and just after, the counter may lag. Still open before ads: a match with a friend, one real purchase by the friend, the 8 screen fixes in `next/` put in and published.
 - (older, 26 Dec) Live match not tested yet. The match the owner played on 26 Dec was in Studio (their words). Roblox shows 0 visits and no sessions. Needed before ads: join from the Roblox page, pick a map, land in Match, finish, come back to the lobby.
 - **Opening the game to under 16** (Publish settings > Manage audience). Done: identity check, 2-Step Verification, game details. Open: (1) content rating questionnaire (the owner answers it), (2) 100 highly engaged players (0 now), (3) the Kids and Select fee, 1,000 Robux, refundable (the owner pays).
+
+## Ad pictures, 27 Dec 2026 (owner: "and also we need ad creatives"): 8 finished, NOT UPLOADED
+In `art/store/final/ads/` (all on one page: `All ads.jpg`), 1920x1080. The look is the game's own: real models, flat toy plastic, no realistic materials (owner's rule, same day). Made with the home page test (nebula.blx method): 24 roughs, 2 rounds, then finals. Place of 12 on a real Roblox home page among 11 rivals, 1 is best; judges are Claude, a filter and no proof.
+
+| Ad | Idea, colour | Mean place | Judges | In the top 3 |
+|---|---|---|---|---|
+| 2 capybara level 1 to MAX | calm giant, burning oranges; orange | 2.8 | 10 | 5 |
+| 1 chupacabra level 1 to MAX | giant claws; red | 3.1 | 10 | 6 |
+| 3 cowboy level 1 to MAX | lightning slingshot; blue | 3.3 | 10 | 5 |
+| 4 rooster level 1 to MAX | scream; gold | 3.9 | 10 | 4 |
+| (live) level 1 to MAX, realistic look | same idea as 3 | 3.9 | 10 | 4 |
+| 7 clash with the Kappa | red against ice blue | 5.4 | 5 | 0 |
+| 5 cowboy and chupacabra | blue and red | 5.5 | 8 | 0 |
+| 6 chest | creature jumps out; the Chupacabra really comes from the gold chest (5%) | 5.9 | 8 | 0 |
+| 8 Kappa boss | green and orange | 6.2 (before his feet were fixed) | 4 | 0 |
+
+- One batch of 5 differs from the next by up to 2.6 places (rooster 2.6, then 5.2), so under about one place is luck: 1, 2 and 3 are a tie, and none is proven better than the live one.
+- Checked by a fresh Claude against the model sheets: no realistic materials, no blockers. Small faults left in: 1 the MAX has bare feet and simpler gold shoulders; 3 both bands sit on the right prong; 4 the wheat fan can read as wings; 7 crown tips cut by the edge; 8 no hand pulls the slingshot.
+- Plan: start the campaign with 1 to 4, then swap the weakest each week for 5 to 8. Real clicks decide.
+- 3, 5 and 8 could also replace the three live thumbnails (same ideas, the game's look): needs the owner's yes.
 
 ## Ads: what Roblox says (docs read 25 Dec 2026, pages updated 18 Dec 2026)
 - The game reaches **16+ and trusted friends only**. Under 16 needs: ID-checked group owner, 2-Step Verification, the whole content questionnaire, a refundable fee or 2 months of Plus/Premium, and **100 plays by highly engaged 16+ players within 60 days** (then a safety review). Progress: Creator Hub > game > Publish Settings > Manage Audience.

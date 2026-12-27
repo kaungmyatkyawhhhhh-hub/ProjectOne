@@ -9,6 +9,7 @@
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
 <!-- log -->
+- **27 Dec, v5135 = READY, not published** = v5133 + name tags never disappear, players move with their own avatar animations, trainers keep their spot, cloth on the shoulders of everyone in the white tank. Full test 23 of 25, no script errors: [[Patches/2026-12-27 trainers, tags, own animations/README]]
 - **27 Dec, v5133 = READY, not published** = v5127 + the owner's enhanced icons (107) + Settings in gold line icons + candy cane inside its tile + no GO TRAIN button over windows. Hud, windows and christmas pass; open: [[Patches/2026-12-27 menu icons enhanced/README]].
 - **27 Dec, v5127 = READY, not published** (owner: "I wont pubklish yet") = v5124 + shirt one colour from above + North Star offer over. Full test 20 of 25, 4 small things: [[Progress/2026-12-27 Icon and thumbnail live]]. New icon + thumbnail are live on Roblox.
 - **27 Dec, the owner on v5106: "I wont pubklish yet".** It stays ready; live is still v5059. Who saves on top gives the publish sheet a new number.
@@ -16,4 +17,3 @@
 - **26 Dec 21:55 UTC, v5106 = READY TO PUBLISH, not published** (gym-arc-speed) = v5102 + curl bar as wide as the new hands + phones keep people's shadows. October body, owner's bug list, faster on cheap phones, SPEED TEST. `FreshPlayer` OFF. A phone's fps is not proven until the owner's test. Way back: v5059. [[2026-12-26 Publish sheet, speed]], [[2026-12-26 Phone speed]]
 - **27 Dec, place v5102, NOT published:** skins come off, no skating indoors, NPCs walk properly, October body with North Star set, belts and shirt fitted, offer ends cleanly (27 Dec 08:00 UTC). `FreshPlayer` still ON. Next: gym-arc-speed (FULL, one checker, publish sheet). [[2026-12-26 Owner bug fixes]]
 - 26 Dec, **v5088** (gym-arc-october-body) = v5061 and later saves + the October body (own body full, others and weak phones light; v19 parked in ServerStorage). Saved, not published, FreshPlayer ON. SHORT 13 of 13 twice. Open: hard torso point under arms held straight up; not on a real phone yet.
-- 26 Dec, **v5061** (gym-arc-first-minute) = v5059 + FreshPlayer ON + one comment in GymArcCheck, for testing. Never publish it. **v5059 = PUBLISHED 26 Dec by the owner.**
