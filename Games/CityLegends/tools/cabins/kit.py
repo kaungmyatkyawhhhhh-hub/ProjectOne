@@ -36,7 +36,9 @@ class Cabin:
         pillar trim. glass = the triangles of that one window (car.P['SeeThrough_Window'], one loose piece), side = another width along the pillars."""
         from scipy.interpolate import griddata
         from shapely.ops import unary_union
-        p = np.asarray(glass, float); n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]).sum(0)); m = p.reshape(-1, 3).mean(0); n = n if n@(m-A(0, .1, .1)) > 0 else -n
+        p = np.asarray(glass, float); f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])
+        if np.linalg.norm(f.sum(0)) < .5*np.linalg.norm(f, axis=1).sum(): p = p[f@(p.reshape(-1, 3).mean(0)-A(0, .1, .1)) > 0]      # glass with an inner and an outer side: the outer one counts, together they have no direction
+        n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]).sum(0)); m = p.reshape(-1, 3).mean(0); n = n if n@(m-A(0, .1, .1)) > 0 else -n
         x = unit(np.cross(A(0, 1, 0), n)); y = np.cross(n, x); T = lambda q: np.stack([(q-m)@x, (q-m)@y, (q-m)@n], -1); q = T(p.reshape(-1, 3)); o = unary_union([Polygon(t[:, :2]).buffer(1e-4) for t in q.reshape(-1, 3, 3)]); o = max(getattr(o, 'geoms', [o]), key=lambda g: g.area).exterior
         N = int(o.length/step); O = np.array([o.interpolate(i/N, normalized=True).coords[0] for i in range(N)]); C = np.array(o.simplify(.004).coords)[:-1]; O = np.array(sorted([tuple(v) for v in np.r_[O, C]], key=lambda v: o.project(shapely.Point(v)))); O = O[np.linalg.norm(O-np.roll(O, 1, 0), axis=1) > .012]
         d = unit(np.roll(O, -1, 0)-O); e = np.roll(d, 1, 0); sg = 1 if o.is_ccw else -1; a, b = [np.stack([-v[:, 1], v[:, 0]], 1)*sg for v in (d, e)]; w = np.array([side if side and abs(v[0]) > .6 else width for v in a]); wb = np.roll(w, 1); 
@@ -194,8 +196,8 @@ def pedal(c, part, fr, w, h, ribs=5, arm=None, col=(30, 30, 32), across=True):
     c.add(part, plate(rect(w, h, .006, 2), .012, .002, bend=lambda x, y: -(y/h)**2*.012), col, fr, 50)
     for i in range(ribs):
         k = (i+.5)/ribs-.5
-        if across: c.add(part, bar(w*.84, h/ribs*.42, .005, faces='FUDLR'), (22, 22, 24), fr.at(0, k*h*.9, .0042-(k*.9)**2*.012))
-        else: c.add(part, bar(w/ribs*.42, h*.84, .005, faces='FUDLR'), (22, 22, 24), fr.at(k*w*.9, 0, .0042))
+        if across: c.add(part, bar(w*.84, h/ribs*.42, .005, faces='FUDLR'), (22, 22, 24), fr.at(0, k*h*.9, .0060-(k*.9)**2*.012))
+        else: c.add(part, bar(w/ribs*.42, h*.84, .005, faces='FUDLR'), (22, 22, 24), fr.at(k*w*.9, 0, .0060))
     if arm is not None: a = fr([0, 0, -.012]); b = A(*arm); m = (a+b)/2+A(0, -.0, -.02); c.add(part, tube([a, m, b], (np.array([[.005, .010]]*3)), 6, (0, 0, 1)), (34, 34, 36))
 
 # ---------------------------------------------------------------- seats

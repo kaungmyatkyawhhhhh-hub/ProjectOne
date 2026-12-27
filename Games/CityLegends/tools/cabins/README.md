@@ -24,7 +24,7 @@ The old inside had living parts, measured from its steering wheel. A new inside 
 - **Warning lamps:** `c.lamps(D, W, H, left=(x, y, size), right=..., high=..., ...)` in mm from the dial picture's upper left corner. A car with its own needles has no lamps without it; `build.py` says so and `rhd_hooks.py` refuses. Names: `left right high low hand brake tc tcoff fuel engine battery oil abs airbag belt temp`. Only the lamps the real car has (its old row in `src/client/DashGauges/Live.lua`, `Live.LAMPS`, is a good start). Paint nothing there: a lamp that is off is not seen.
 
 ## Pictures: never
-No QR, bar or dot codes, web addresses, handles, phone numbers, makers' names or badges, however small: also not on stickers, warning labels, number plates under the glass, radio screens or sun visors. A label is a few plain lines. Before every upload: look at `_c.png` at full size, then `python tools/upload_check.py <pictures>`.
+No QR, bar or dot codes, web addresses, handles, phone numbers, makers' names or badges, however small: also not on stickers, warning labels, number plates under the glass, radio screens or sun visors. A label is a few plain lines, six at most: ten lines or more side by side count as a barcode, in a cloth pattern too (let neighbouring bundles run different ways). Before every upload: look at `_c.png` at full size, then `python tools/upload_check.py <pictures>`.
 
 ## The pieces (kit.py)
 | Piece | Call |
@@ -44,9 +44,9 @@ No QR, bar or dot codes, web addresses, handles, phone numbers, makers' names or
 
 ## Rules the checks watch
 - **pokes out**: a corner that no point inside the empty car can see lies behind the body. Move it in.
-- **flicker**: two faces that look the same way must be at least 3.6 mm apart (`GAP`), or one of them goes: far out on the map corners snap to steps of 1.3 mm, and what is closer than 2.7 mm flickers. `--check` lists each pair with the line of your design file and says FAIL above 25 cm2 in all or 5 cm2 (a stamp) between two pieces: that much stays where two pieces cross. Two level tops crossing at a flat angle flicker over their whole width: let one end inside the other.
+- **flicker**: two faces that look the same way must be at least 3.6 mm apart (`GAP`), or one of them goes: far out on the map corners snap to steps of 1.3 mm, and what is closer than 2.7 mm flickers. `--check` lists each pair with the line of your design file and says FAIL above 25 cm2 in all or 5 cm2 (a stamp) in one spot, where everything within 3 cm counts together: that much stays where two pieces cross. Two level tops crossing at a flat angle flicker over their whole width: let one end inside the other.
 - **never seen**: the build leaves out what nobody can see, doors shut or open (behind the dash, under the carpet). You need not trim by hand.
-- **rubber seal** (by itself): paint that the seats see, or that one sees through the glass, gets a black skin 3.6 mm in front of it; trim that peeps out through a door gap turns black. `c.info['seal'] = False` switches it off.
+- **rubber seal** (by itself): paint that the seats see, or that one sees through the glass, gets a black skin 3.6 mm in front of it; trim that peeps out through a door gap turns black. A flat strip of a window frame is all rubber or all paint, so look at one picture from outside (`outR`) as well. `c.info['seal'] = False` switches it off.
 - **bare body seen**: paint or black backs in view from the four seats, with the seal in place. Pink in the test pictures = black backs (black in the game).
 - **the old backs in the way**: the body's black backs are cut out of the space where you sit. Lower floor or wider car: `info['room'] = ((x, y, z), (x, y, z), side)` (see `designs/ct9a.py`). Take over from the old inside only what faces the seats: the underside of an old dash lies across the pedals.
 - **sight lines to glass**: only head rests, mirror and visors may stand in them.

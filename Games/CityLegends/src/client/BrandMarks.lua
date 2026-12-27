@@ -392,10 +392,7 @@ return {
 	bugotti_veyron = {
 		wb = 2.7124,
 		hide = { { name = "Body_badge" }, { name = "Body_badge_cp" }, { name = "SeeThrough_badge" } },
-		covers = {
-			{ emblem = false, disc = false, at = Vector3.new(0, 0.1098, -2.1856), face = Vector3.new(0.014, 0.3239, -0.946), w = 0.1161, h = 0.0547, color = Color3.fromRGB(0, 0, 0) },
-			{ emblem = false, disc = false, at = Vector3.new(0, 0.4303, 2.1538), face = Vector3.new(0.0037, -0.257, 0.9664), w = 0.1748, h = 0.121, color = Color3.fromRGB(0, 0, 0) },
-		},
+		covers = {}, -- (28 Dec 2026: two black plates lay on the grille and the tail; the new pictures of tools/cars/carfix have plain paint there)
 		caps = {
 			FL = { r = 0.053, surface = 0.0552, color = Color3.fromRGB(76, 78, 76) },
 			FR = { r = 0.053, surface = 0.0552, color = Color3.fromRGB(172, 174, 172) },

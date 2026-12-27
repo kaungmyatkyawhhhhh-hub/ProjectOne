@@ -257,18 +257,18 @@ CarSkin.DIAL_NEEDLES = {
 	},
 	-- the Chiron family (owner, 2026-11-03): the 2016 Chiron's own screen (its painted needle taken out)
 	-- in all three, with a live needle on the 500 km/h dial, the speed and the gear in its box
-	-- (tools/needle_specs.py)
+	-- (tools/needle_specs.py; the box has the dark slate of the new dial picture, 28 Dec 2026)
 	bugotti_chiron = {
 		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0000, 0.0263, -0.2540), face = Vector3.new(0.0132, 0.2962, 0.9550), length = 0.0300, scale = "0:-135.5,50:-108.4,100:-81.8,150:-55.3,200:-27.6,250:3.4,300:31.8,350:61.3,400:87.8,450:113.2,500:141.5" },
-		{ kind = "digits", unit = "kmh", at = Vector3.new(-0.0019, -0.0113, -0.2419), face = Vector3.new(0.0184, 0.3036, 0.9526), length = 0.0177, scale = "", bg = Color3.fromRGB(24, 60, 150), fg = Color3.fromRGB(255, 255, 255), grow = 1.55, withGear = true },
+		{ kind = "digits", unit = "kmh", at = Vector3.new(-0.0019, -0.0113, -0.2419), face = Vector3.new(0.0184, 0.3036, 0.9526), length = 0.0177, scale = "", bg = Color3.fromRGB(32, 45, 67), fg = Color3.fromRGB(255, 255, 255), grow = 1.55, withGear = true },
 	},
 	bugotti_chiron_pursport = {
 		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0001, 0.0259, -0.2424), face = Vector3.new(0.0233, 0.3082, 0.9510), length = 0.0365, scale = "0:-135.3,50:-108.2,100:-81.6,150:-55.1,200:-27.4,250:3.6,300:32.0,350:61.5,400:88.0,450:113.4,500:141.7" },
-		{ kind = "digits", unit = "kmh", at = Vector3.new(-0.0021, -0.0168, -0.2271), face = Vector3.new(0.0285, 0.3156, 0.9485), length = 0.0215, scale = "", bg = Color3.fromRGB(24, 60, 150), fg = Color3.fromRGB(255, 255, 255), grow = 1.55, withGear = true },
+		{ kind = "digits", unit = "kmh", at = Vector3.new(-0.0021, -0.0168, -0.2271), face = Vector3.new(0.0285, 0.3156, 0.9485), length = 0.0215, scale = "", bg = Color3.fromRGB(32, 45, 67), fg = Color3.fromRGB(255, 255, 255), grow = 1.55, withGear = true },
 	},
 	bugotti_chiron_supersport = {
 		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0001, 0.0257, -0.2500), face = Vector3.new(0.0242, 0.3042, 0.9523), length = 0.0361, scale = "0:-135.3,50:-108.2,100:-81.6,150:-55.1,200:-27.4,250:3.6,300:32.0,350:61.5,400:88.0,450:113.4,500:141.7" },
-		{ kind = "digits", unit = "kmh", at = Vector3.new(-0.0021, -0.0166, -0.2351), face = Vector3.new(0.0294, 0.3116, 0.9498), length = 0.0213, scale = "", bg = Color3.fromRGB(24, 60, 150), fg = Color3.fromRGB(255, 255, 255), grow = 1.55, withGear = true },
+		{ kind = "digits", unit = "kmh", at = Vector3.new(-0.0021, -0.0166, -0.2351), face = Vector3.new(0.0294, 0.3116, 0.9498), length = 0.0213, scale = "", bg = Color3.fromRGB(32, 45, 67), fg = Color3.fromRGB(255, 255, 255), grow = 1.55, withGear = true },
 	},
 
 	lambrini_countach = { -- the 5000's own two big dials, redrawn sharp (tools/lambo/countach_art.py)

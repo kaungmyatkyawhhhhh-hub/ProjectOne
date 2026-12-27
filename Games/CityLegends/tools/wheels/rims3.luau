@@ -56,7 +56,7 @@ local ROWS: { [string]: any } = {
 	lambrini_huracan = { ratio = { 0.83, 0.8 }, tyre = "sport", realF = { 0.245, 0.655 }, realR = { 0.305, 0.691 }, wb = 2.62, disc = "ceramic", discSize = { 0.68, 0.65 }, cal = { "6", "4" }, calRGB = { 10, 10, 10 } },
 	lambrini_performante = { ratio = { 0.83, 0.8 }, tyre = "sport", realF = { 0.245, 0.655 }, realR = { 0.305, 0.691 }, wb = 2.62, disc = "ceramic", discSize = { 0.7, 0.65 }, cal = { "6", "4" }, calRGB = { 240, 180, 0 }, lock = true, hide = { "auto" } },
 	lambrini_sto = { ratio = { 0.81, 0.79 }, tyre = "cup", realF = { 0.245, 0.655 }, realR = { 0.305, 0.691 }, wb = 2.62, disc = "ceramic", discSize = { 0.67, 0.65 }, cal = { "6", "4" }, calRGB = { 235, 95, 20 }, lock = true },
-	lambrini_sterrato = { ratio = { 0.79, 0.78 }, tyre = "touring", realF = { 0.235, 0.671 }, realR = { 0.285, 0.711 }, wb = 2.63, disc = "ceramic", discSize = { 0.72, 0.68 }, cal = { "6", "4" }, calRGB = { 235, 120, 20 } },
+	lambrini_sterrato = { ratio = { 0.79, 0.78 }, tyre = "terrain", realF = { 0.235, 0.671 }, realR = { 0.285, 0.711 }, wb = 2.63, disc = "ceramic", discSize = { 0.72, 0.68 }, cal = { "6", "4" }, calRGB = { 235, 120, 20 } },
 	lambrini_urusp = { ratio = { 0.8, 0.81 }, tyre = "sport", realF = { 0.285, 0.787 }, realR = { 0.325, 0.786 }, wb = 3.003, disc = "ceramic", discSize = { 0.68, 0.63 }, cal = { "6", "6" }, calRGB = { 235, 185, 10 } }, -- 23 inch
 	-- McLaren, Porsche, Ferrari, Bentley, Aston
 	mclaran_12c = { ratio = { 0.83, 0.82 }, tyre = "sport", realF = { 0.235, 0.647 }, realR = { 0.305, 0.691 }, wb = 2.67, disc = "drilled", discSize = { 0.68, 0.6 }, cal = { "4", "4" }, calRGB = { 150, 152, 155 } },

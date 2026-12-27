@@ -38,7 +38,8 @@ local PIC = {
 CarScreens.PIC = PIC
 -- cars whose model still has its old round displays floating beside the knobs: ours stay away until those four discs
 -- are out of the part Body_ChironMI_Dashboard1, then take the car's line out
-CarScreens.WAIT = { bugotti_chiron_pursport = true, bugotti_chiron_supersport = true } :: { [string]: boolean? }
+-- (28 Dec: both Chirons are out: their rows in tools/cars/carfix take the discs away. Put the rows in the models first)
+CarScreens.WAIT = {} :: { [string]: boolean? }
 
 local HZ, HZ_LOW, NEAR = 20, 8, 14
 local STUDS = 3 -- studs per metre (CarBuilder.STUDS_PER_METRE)

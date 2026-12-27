@@ -3,7 +3,8 @@ Checks what a file can prove. FAIL = a rule was skipped, LOOK = a person must ju
   Sheet    a design sheet picture is in the model's own folder or its sheet/ folder (one level up only from mesh/, glb/, out/)
   Shade    (solid parts only; glowing parts are skipped) baked shadows exist: corner colours (COLOR_0) that vary inside one material, or a colour/AO texture
   Tris     triangle count, against --max-tris when given
-  Views    front, back, side and three-quarter pictures exist next to it"""
+  Views    front, back, side and three-quarter pictures exist next to it
+Several models in one folder: only pictures that start with the model's own name are a PASS, a neighbour's is LOOK. Views older than the model are LOOK too."""
 import sys,json,struct,os,re,array
 def load(p):
     b=open(p,'rb').read();assert b[:4]==b'glTF','not a glb';o=12;J=B=None
@@ -35,9 +36,12 @@ def gate(p,mx):
     d=os.path.dirname(os.path.abspath(p));P=[d]+([os.path.dirname(d)] if os.path.basename(d).lower() in('mesh','meshes','glb','out','export','models') else []);base=len(P);P+=[os.path.join(x,f) for x in P for f in os.listdir(x) if 'sheet' in f.lower() and os.path.isdir(os.path.join(x,f))]
     F=[('sheet/' if x not in P[:base] else '')+f.lower() for x in P for f in os.listdir(x) if re.search(r'\.(png|jpe?g|webp)$',f.lower())]
     s=[f for f in F if 'sheet' in f and not f.startswith('prev')]
-    R.append(('PASS' if s else 'FAIL','Sheet',s[0] if s else 'no design sheet picture found'))
-    here=[f.lower() for f in os.listdir(d)];miss=[k for k,w in dict(front='front',back='_back.(png|jpg)|back34',side='side',threequarter='three|_34').items() if not any(re.search(w,f) and re.search(r'\.(png|jpe?g)$',f) for f in here)]
-    R.append(('PASS' if not miss else 'FAIL','Views','all four' if not miss else 'missing: '+', '.join(miss)))
+    stem=os.path.splitext(os.path.basename(p))[0].lower();many=sum(f.lower().endswith('.glb') for f in os.listdir(d))>1;own=[f for f in s if os.path.basename(f).startswith(stem)]
+    R.append(('FAIL','Sheet','no design sheet picture found') if not s else ('LOOK','Sheet',f'{s[0]} is not named after this model: is it really its sheet?') if many and not own else ('PASS','Sheet',(own or s)[0]))
+    W=dict(front='front',back='_back.(png|jpg)|back34',side='side',threequarter='three|_34');here=[f for f in os.listdir(d) if re.search(r'\.(png|jpe?g)$',f.lower())]
+    hit={k:[f for f in here if re.search(w,f.lower())] for k,w in W.items()};mine={k:[f for f in v if f.lower().startswith(stem)] for k,v in hit.items()};miss=[k for k,v in hit.items() if not v]
+    other=[k for k,v in mine.items() if not v] if many else [];t=os.path.getmtime(p)-60;old=[k for k,v in hit.items() if v and max(os.path.getmtime(os.path.join(d,f)) for f in (mine[k] or v))<t]
+    R.append(('FAIL','Views','missing: '+', '.join(miss)) if miss else ('LOOK','Views',"another model's pictures: "+', '.join(other)) if other else ('LOOK','Views','older than the model, make them again: '+', '.join(old)) if old else ('PASS','Views','all four'))
     R.append(('FAIL' if mx and tris>mx else 'PASS' if mx else 'LOOK','Tris',f'{tris:,}'+(f' (limit {mx:,})' if mx else ' (no limit given)')))
     print(f'\n{p}');[print(f'  {a:4} {b:6} {c}') for a,b,c in R];return any(r[0]=='FAIL' for r in R)
 if __name__=='__main__':

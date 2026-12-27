@@ -78,10 +78,11 @@ def build(car, side=1):
         s = np.array([f(x) for x in xs]); P = np.stack([np.repeat(xs[:, None], s.shape[1], 1), s[..., 1], s[..., 0]], -1); g = grid(np.swapaxes(P, 0, 1)); add('Hard', g, tone(g[0], DASH, .13, .16), crease=50); q = c.L[-1]['p']; q[..., 0] = np.clip(q[..., 0], -wide(q), wide(q))
     # the passenger's airbag lid (a fine line), the de-mist slots at the windscreen
     o = cuts(rect(.36, .15, .018, 3, -.40, -.915), xs=np.linspace(-.56, -.24, 6), ys=(-.96, -.87)); add('Hard', tube(np.stack([o[:, 0], TOP(o[:, 1])+.0002, o[:, 1]], 1), .0013, 3, closed=True), (18, 18, 20))
-    for x0, x1 in ((-.50, -.08), (.08, .50)): xm = np.linspace(x0, x1, 9); [add('Hard', sweep(np.stack([xm, TOP(ZW(np.abs(xm))+.040+d)-.0012+h_, ZW(np.abs(xm))+.040+d], 1), rect(.0105 if h_ else .003, .0014), (0, 1, 0)), col) for d, h_, col in ((0, .0026, (12, 12, 13)),)]
+    for x0, x1 in ((-.50, -.08), (.08, .50)): xm = np.linspace(x0, x1, 9); [add('Hard', sweep(np.stack([xm, TOP(ZW(np.abs(xm))+.040+d)-.0012+h_, ZW(np.abs(xm))+.040+d], 1), rect(.0105 if h_ else .003, .0014), (0, 1, 0)), col) for d, h_, col in ((0, .0046, (12, 12, 13)),)]
     # ---- 2. the graphite strip with the middle vents, the clock, the hazard button and the passenger's round vent
     hv = [rect(.082, .058, .006, 2, s*.079, -.001) for s in (-1, 1)]; hc, hh = rect(.0525, .0205, .002, 1, 0, .0165), rect(.0345, .0195, .002, 1, 0, -.0150); ho = circle(.0345, 28, -.640, .0)
     out = poly([(-.692, -.0445), (.176, -.0445), (.176, .0445), (-.692, .0445)], [.030, .003, .003, .030], 4); add('Gloss', plate(out, .014, .0028, [(h, .003, .0012) for h in hv+[ho]]+[(h, .004, .0008) for h in (hc, hh)], seg=2), CARBON, V)          # the Japanese car has the carbon look here (abroad: plain graphite)
+    add('Hard', bar(.856, .036, .002, faces='F'), (12, 12, 13), Fr.look((-.247, .037, -.7085), (0, 0, 1))); add('Hard', bar(.060, .110, .002, faces='F'), (12, 12, 13), Fr.look((.182, .000, -.7125), (0, 0, 1)))      # behind the slit between the dash's lip and the strip: else one looks into the engine bay
     for h in hv: q, s = (h.min(0)+h.max(0))/2, np.ptp(h, axis=0); vent(c, V.at(*q, 0), *s, 5, .026, vanes=3)
     round_vent(c, V.at(-.640, 0, .0005), .0345)
     for h, n, z in ((hc, 'clock', -.0030), (hh, 'hazard', .0025)): q, s = (h.min(0)+h.max(0))/2, np.ptp(h, axis=0)-.0012; add('Detail', plate(rect(*s, .0015, 1), .007, .001, uvbox=(-s[0]/2, -s[1]/2, s[0]/2, s[1]/2, *c.sheet.uv[n])), fr=V.at(*q, z), keep=True)

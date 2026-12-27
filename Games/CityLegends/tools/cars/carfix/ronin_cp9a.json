@@ -1,0 +1,226 @@
+{
+ "id": "ronin_cp9a",
+ "paint": [
+  10,
+  27,
+  98
+ ],
+ "paint_why": "deep navy pearl: real 1999 car is 0, 25, 98 in the light, 10, 15, 71 on the bumper and 17, 19, 52 in the shade, ours came out 21, 56, 152 with 26, 60, 150 set",
+ "looks": [
+  {
+   "part": "SteeringWheel_t26.001",
+   "look": "alu",
+   "colour": [
+    222,
+    222,
+    224
+   ],
+   "why": "ring in the middle of the steering wheel is bright silver on the real car, ours was black"
+  },
+  {
+   "part": "Body_Cabin_p1",
+   "at": [
+    0,
+    0.01,
+    -2.19
+   ],
+   "look": "keep",
+   "tint": [
+    205,
+    214,
+    236
+   ],
+   "rough": "soft",
+   "why": "dash is neutral charcoal (53, 56, 64) on the real car, ours looked brown-grey (107, 104, 100)"
+  }
+ ],
+ "cuts": [
+  {
+   "part": "SteeringWheel_t26.001",
+   "about": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    18,
+    18,
+    19
+   ],
+   "boxes": [
+    [
+     0.95,
+     0.32,
+     -1.04,
+     1.09,
+     0.44,
+     -0.97,
+     118
+    ],
+    [
+     0.92,
+     0.32,
+     -1.0,
+     0.97,
+     0.36,
+     -0.97,
+     58
+    ],
+    [
+     0.92,
+     0.4,
+     -1.04,
+     0.97,
+     0.45,
+     -1.01,
+     58
+    ],
+    [
+     1.0,
+     0.28,
+     -0.98,
+     1.05,
+     0.32,
+     -0.95,
+     58
+    ],
+    [
+     1.0,
+     0.44,
+     -1.06,
+     1.05,
+     0.49,
+     -1.03,
+     58
+    ],
+    [
+     1.08,
+     0.4,
+     -1.04,
+     1.12,
+     0.45,
+     -1.01,
+     58
+    ],
+    [
+     1.08,
+     0.32,
+     -1.0,
+     1.12,
+     0.36,
+     -0.97,
+     58
+    ]
+   ],
+   "why": "six bolts and the button in the silver ring are black on the real car"
+  },
+  {
+   "part": "Body_CabinCloth",
+   "at": [
+    0,
+    0.27,
+    1.12
+   ],
+   "about": true,
+   "single": true,
+   "mode": "split",
+   "look": "suede",
+   "colour": [
+    66,
+    80,
+    126
+   ],
+   "boxes": [
+    [
+     1.42,
+     -1.0,
+     -0.8,
+     1.86,
+     1.05,
+     1.25,
+     339
+    ],
+    [
+     0.2,
+     -1.0,
+     -0.8,
+     0.64,
+     1.05,
+     1.25,
+     322
+    ],
+    [
+     -1.86,
+     -1.0,
+     -0.8,
+     -1.42,
+     1.05,
+     1.25,
+     339
+    ],
+    [
+     -0.64,
+     -1.0,
+     -0.8,
+     -0.2,
+     1.05,
+     1.25,
+     321
+    ]
+   ],
+   "why": "side bolsters of both front seats are blue cloth (79, 97, 137) round a black middle on the real car, ours were all black"
+  },
+  {
+   "part": "Body_Paint_p3",
+   "at": [
+    0,
+    0.11,
+    0.07
+   ],
+   "paint": true,
+   "about": true,
+   "single": true,
+   "mode": "split",
+   "look": "carpet",
+   "colour": [
+    26,
+    26,
+    28
+   ],
+   "boxes": [
+    [
+     -2.52,
+     -1.67,
+     -2.95,
+     -1.54,
+     -0.6,
+     -1.88,
+     69
+    ],
+    [
+     1.54,
+     -1.67,
+     -2.95,
+     2.52,
+     -0.6,
+     -1.88,
+     82
+    ]
+   ],
+   "why": "lower front corner of the door shuts reached into both footwells as a body-colour wedge; carpet there on the real car. With this row the doors (off in Config because of the wedges) can be switched on"
+  }
+ ],
+ "pictures": [
+  {
+   "part": "Body_Lamp",
+   "png": "ronin_cp9a_lamp.png",
+   "kind": "colour",
+   "why": "front corner lamps are clear ribbed glass (194, 199, 199) on the real car, ours had a dark red-orange triangle. Only that place in the picture is changed. Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."
+  }
+ ],
+ "left": [
+  "tail lamps: tail lamp helper; they share ronin_cp9a_lamp.png",
+  "number plate: on the real car it sits on the body-colour panel beside the intercooler mouth (about -1.2, -1.07, -6.45), ours covers the mouth: PlateSpots front, number plate helper. The panel is part of the closed bumper and must stay",
+  "dials: live and blue since 27 Dec (CarSkin)",
+  "exhaust: no photo of the factory tip",
+  "tyres with corners, orange ring in the wheel cap, black calipers and discs: wheel helper"
+ ]
+}

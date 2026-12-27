@@ -2,8 +2,8 @@
 Studied 27 Dec 2026 from photos of the real car (links in the vault note "inside pleiad_zc6"). All numbers in metres."""
 from kit import *
 ID = 'pleiad_zc6'
-DASH, LOW, FACE, HIDE, ALC, ROOF, PILLAR, FLOOR, HOLE = (37, 37, 40), (30, 30, 32), (33, 33, 35), (47, 48, 53), (19, 18, 20), (34, 34, 37), (38, 38, 42), (15, 15, 17), (9, 9, 10)
-RED, SILVER, SCALE, GLOW = (200, 30, 40), (203, 206, 210), (240, 226, 228), (255, 58, 40)
+DASH, LOW, FACE, HIDE, ALC, ROOF, PILLAR, FLOOR, HOLE = (37, 37, 40), (30, 30, 32), (33, 33, 35), (47, 48, 53), (13, 12, 14), (34, 34, 37), (38, 38, 42), (15, 15, 17), (9, 9, 10)
+RED, SILVER, SCALE, GLOW, WARM = (200, 30, 40), (203, 206, 210), (240, 226, 228), (255, 58, 40), (222, 72, 62)
 
 # ---------------------------------------------------------------- the one picture (no maker's marks, no codes, no long numbers)
 def pictures(s):
@@ -14,14 +14,14 @@ def pictures(s):
         cx, cy, f = X-86.6, Y+15, lambda k: 138+.943*k
         for k in range(0, 261, 2): big = k % 20 == 0; tick(cx, cy, f(k), 40, 35.2 if big else 37.4 if k % 10 == 0 else 38, .95 if big else .42, SCALE)
         p.arc(cx, cy, 40, f(0), f(260), .5, SCALE)
-        for k in range(0, 261, 20): a = np.radians(f(k)); p.text(cx+np.sin(a)*30.6, cy-np.cos(a)*30.6, str(k), 3.5, SCALE, 'din')
+        for k in range(0, 261, 20): a = np.radians(f(k)); p.text(cx+np.sin(a)*30.6, cy-np.cos(a)*30.6, str(k), 3.3, SCALE, 'plain')
         p.text(cx+2, cy-22.5, 'km/h', 2.7, SCALE, 'din'); f = lambda r: -137.5+22.85*r
-        for k in range(0, 91): big = k % 10 == 0; tick(X, Y, f(k/10), 48, 42 if big else 44.6 if k % 5 == 0 else 45.4, 1.3 if big else .5, SCALE if k < 74 else (214, 30, 30))
-        p.arc(X, Y, 48, f(0), f(7.4), .55, SCALE); [p.arc(X, Y, 45, f(a), f(b), 5.4, (206, 22, 26)) for a, b in ((7.44, 7.94), (8.06, 8.46), (8.54, 8.95))]; p.arc(X, Y, 48, f(7.4), f(9), .8, (206, 22, 26))
-        for k in range(10): a = np.radians(f(k)); p.text(X+np.sin(a)*37.2, Y-np.cos(a)*37.2, str(k), 6, SCALE, 'din')
+        for k in range(0, 91): big = k % 10 == 0; tick(X, Y, f(k/10), 48, 42 if big else 44.6 if k % 5 == 0 else 45.4, 1.3 if big else .5, SCALE if k < 74 else (190, 24, 26))
+        p.arc(X, Y, 48, f(0), f(7.4), .55, SCALE); [p.arc(X, Y, 45.8, f(a), f(b), 3.8, (172, 20, 22)) for a, b in ((7.44, 7.94), (8.06, 8.46), (8.54, 8.95))]; p.arc(X, Y, 48, f(7.4), f(9), .8, (190, 24, 26))
+        for k in range(10): a = np.radians(f(k)); p.text(X+np.sin(a)*37.2, Y-np.cos(a)*37.2, str(k), 5.8, SCALE, 'plain')
         p.text(X, Y-30, 'x1000r/min', 2.5, SCALE, 'din'); p.box(X+15.2, Y-1.8, X+44.8, Y+16.4, (24, 7, 8), .14); p.box(X-13.4, Y+26.6, X+34.2, Y+46, (24, 7, 8), .14); p.text(X-9, Y+42.6, 'ODO', 2.3, (150, 40, 36), 'narrow')
-        cx, cy = X+99.4, Y+3.8; p.arc(cx, cy, 22, 0, 90, .45, SCALE); [tick(cx, cy, a, 22, 18 if i in (0, 4) else 19.6, 1.1 if i in (0, 4) else .6, (226, 34, 32) if i == 4 else SCALE) for i, a in enumerate((0, 22.5, 45, 67.5, 90))]; p.text(cx, cy-27.4, 'F', 4.4, SCALE, 'din'); p.text(cx+27, cy, 'E', 4.4, SCALE, 'din'); icon(p, 'pump', cx+19.4, cy-18, 5.4, SCALE)
-        cx, cy = X+98.6, Y+31.4; p.arc(cx, cy, 20.6, 90, 180, .45, SCALE); [tick(cx, cy, a, 20.6, 17 if a in (90, 180) else 18.6, 1.1 if a in (90, 180) else .6, SCALE) for a in (112, 135, 158, 180)]; p.arc(cx, cy, 19, 86, 97, 3, (206, 22, 26)); p.text(cx+27.4, cy, 'H', 4.4, SCALE, 'din'); p.text(cx, cy+25.6, 'C', 4.4, SCALE, 'din'); icon(p, 'temp', cx+18, cy+17, 5.4, SCALE)
+        cx, cy = X+99.4, Y+3.8; p.arc(cx, cy, 22, 0, 90, .45, SCALE); [tick(cx, cy, a, 22, 18 if i in (0, 4) else 19.6, 1.1 if i in (0, 4) else .6, (226, 34, 32) if i == 4 else SCALE) for i, a in enumerate((0, 22.5, 45, 67.5, 90))]; p.text(cx, cy-27.4, 'F', 4.4, SCALE, 'din'); p.text(cx+27, cy, 'E', 4.4, WARM, 'din'); icon(p, 'pump', cx+19.4, cy-18, 5.4, WARM)
+        cx, cy = X+98.6, Y+31.4; p.arc(cx, cy, 20.6, 90, 180, .45, SCALE); [tick(cx, cy, a, 20.6, 17 if a in (90, 180) else 18.6, 1.1 if a in (90, 180) else .6, SCALE) for a in (112, 135, 158, 180)]; [tick(cx, cy, a, 20.6, 16.4, 1.1, (206, 22, 26)) for a in (89, 96)]; p.text(cx+27.4, cy, 'H', 4.4, WARM, 'din'); p.text(cx, cy+25.6, 'C', 4.4, WARM, 'din'); icon(p, 'temp', cx+18, cy+17, 5.4, WARM)
     s.put('dials', 280, 122, dials, 2.5)
     def noise(p, a, seed=4, lo=0.):                                                      # a little life in an even colour
         g = np.random.default_rng(seed); W, H = p.I[0].size; q = np.asarray(p.I[0]).astype(float); n = np.asarray(Image.fromarray(g.normal(0, 1, (max(2, H//5), max(2, W//5))).astype(np.float32)).resize((W, H), Image.BICUBIC)); m = np.asarray(Image.fromarray(g.normal(0, 1, (H//90+2, W//90+2)).astype(np.float32)).resize((W, H), Image.BICUBIC)); p.I[0] = Image.fromarray(np.clip(q*(1+a*n+lo*m)[..., None], 0, 255).astype(np.uint8)); p.D[0] = ImageDraw.Draw(p.I[0])
@@ -181,10 +181,10 @@ def cluster(c):
     add = c.add; rim = poly([(.206, .0235), (.480, .0235), (.498, .062), (.492, .112), (.460, .160), (.404, .189), (.343, .1985), (.282, .189), (.226, .160), (.194, .112), (.188, .062)], [.016, .016, .02, .04, .05, .06, .06, .06, .05, .04, .02], 3)
     D = Fr.look((.343, .0990, -.4760), (0, np.sin(rad(15)), np.cos(rad(15)))); r2 = inset(rim, -.0013); a3 = np.c_[r2, ZF(rim[:, 0], rim[:, 1])-.0045]; q = rim-[.343, .1125]; flo = np.stack([q[:, 0]*.915, q[:, 1]*.735+.0015], 1); b3 = D(np.c_[flo, np.zeros(len(flo))]); add('Hard', flip(grid(np.array([a3, a3+(b3-a3)*.5, b3]), cv=True)), (20, 20, 22), crease=60)
     u = c.sheet.uv['dials']; W, H = c.sheet.size_m['dials']; V, F = fill(flo); add('Dials', (np.c_[V, np.zeros(len(V))], F, np.stack([u[0]+np.clip(V[:, 0]/W+.5, 0, 1)*(u[2]-u[0]), u[1]+np.clip(V[:, 1]/H+.5, 0, 1)*(u[3]-u[1])], 1)), fr=D, keep=True)
-    add('Detail', lathe([(.0532, .0012), (.0535, .0085), (.0550, .0105), (.0572, .0098), (.0582, .0065), (.0584, .0010)], 50), fr=D, sw='chrome', crease=50)
-    for i in range(10): a = rad(-137.5+22.85*i); add('Hard', bar(.0026, .0052, .003, faces='FLR'), (12, 12, 13), Fr(D([np.sin(a)*.0560, np.cos(a)*.0560, .0118]), D.x*np.cos(a)-D.y*np.sin(a), D.x*np.sin(a)+D.y*np.cos(a)))
+    add('Detail', lathe([(.0547, .0012), (.0550, .0085), (.0558, .0102), (.0569, .0098), (.0576, .0065), (.0578, .0010)], 50), fr=D, sw='chrome', crease=50)
+    for i in range(10): a = rad(-137.5+22.85*i); add('Hard', bar(.0024, .0022, .003, faces='FLR'), (12, 12, 13), Fr(D([np.sin(a)*.0568, np.cos(a)*.0568, .0116]), D.x*np.cos(a)-D.y*np.sin(a), D.x*np.sin(a)+D.y*np.cos(a)))
     for cx, cy, R in ((-.0866, -.015, .0450), (.100, -.010, .0420)):                          # the two side cups run behind the middle ring
-        t = np.linspace(0, 2*pi, 181); on = np.hypot(cx+np.cos(t)*R, cy+np.sin(t)*R) > .0595; t0 = pi if cx < 0 else 0; w = [k for k in range(1, 180) if all(np.hypot(cx+np.cos(t0+j*pi/90)*R, cy+np.sin(t0+j*pi/90)*R) > .0597 for j in (k, -k))]; n = next((k for k in range(1, 91) if k not in w), 90)-1
+        t = np.linspace(0, 2*pi, 181); on = np.hypot(cx+np.cos(t)*R, cy+np.sin(t)*R) > .0588; t0 = pi if cx < 0 else 0; w = [k for k in range(1, 180) if all(np.hypot(cx+np.cos(t0+j*pi/90)*R, cy+np.sin(t0+j*pi/90)*R) > .0590 for j in (k, -k))]; n = next((k for k in range(1, 91) if k not in w), 90)-1
         # stays inside the hollow's floor
         P_ = Polygon(inset(flo, .0012)); keep = [k for k in range(-n, n+1) if P_.contains(shapely.Point(cx+np.cos(t0+k*pi/90)*(R+.0022), cy+np.sin(t0+k*pi/90)*(R+.0022)))]
         runs = np.split(np.array(keep), np.where(np.diff(keep) > 1)[0]+1) if len(keep) else []
@@ -201,7 +201,7 @@ def cluster(c):
 TH = 8.; KZ = lambda y: -.3245-(y+.09)*np.tan(rad(TH)); ky = lambda y: (y+.09)/np.cos(rad(TH))
 def stack(c):
     add = c.add; K = Fr.look((0, -.09, -.3245), (0, np.sin(rad(TH)), np.cos(rad(TH)))); xw, yw = (-.0615, 0, .0615), ky(-.0555)
-    o = poly([(-.1035, ky(-.200)), (.1035, ky(-.200)), (.1295, ky(.0125)), (-.1295, ky(.0125))], .003, 1); tray, but = rect(.104, .038, .005, 2, -.028, ky(-.1475)), circle(.0262, 28, .0585, ky(-.1475)); slot = rect(.2155, .0310, .004, 2, 0, ky(-.1055))
+    o = poly([(-.1035, ky(-.200)), (.1035, ky(-.200)), (.1295, ky(.0125)), (.1140, ky(.0125)), (.1140, ky(-.0170)), (-.1140, ky(-.0170)), (-.1140, ky(.0125)), (-.1295, ky(.0125))], .003, 1); tray, but = rect(.104, .038, .005, 2, -.028, ky(-.1475)), circle(.0262, 28, .0585, ky(-.1475)); slot = rect(.2155, .0310, .004, 2, 0, ky(-.1055))
     add('Detail', plate(o, .010, .002, [(circle(.0285, 32, x, yw), .008, .0022) for x in xw]+[(slot, .006, .0015), (tray, .006, .002), (but, .006, .0015)], uvbox=(-.131, -.1085, .131, .1055, *c.sheet.uv['leaf'])), fr=K)
     add('Hard', bar(.232, .066, .001, faces='F'), HOLE, K.at(0, yw, -.0130))
     for i, x in enumerate(xw):                                                               # climate: red figures over a knob with an eight-sided silver rim
@@ -235,8 +235,8 @@ def console(c):
     for y in (-.262, -.183): add('Hard', lathe([(.0345, -.030), (.0350, .012), (.0362, .0140), (.0376, .0120), (.0380, -.030)], 22), (32, 32, 35), T.at(-.014, y, -.205))
     H = T.at(-.014, -.0060, float(YC(.006))); add('Hard', recess(rect(.0766, .0486, .006, 2), .010, .001), (12, 12, 13), H.at(0, 0, -.0042)); [picture(c, 'heat', H.at(x, 0, -.0005), .0240, .0370, .002, .010, .0015) for x in (-.0165, .0165)]
     # the silver ring round the boot, one piece with the plate of the drive keys
-    B = Fr.look((0, -.1828, -.1950), (0, 1, .030), (0, 0, -1)); add('Detail', lathe([(.0655, .0010), (.0666, .0088), (.0688, .0114), (.0728, .0112), (.0800, .0082), (.0852, .0044), (.0868, -.0020)], 52), fr=B, sw='sil', crease=50)
-    e_ = np.radians(np.linspace(-24, -156, 13)); o = np.r_[poly([(-.0470, -.1470), (.0470, -.1470), (.0520, -.1060), (.0640, -.0740), (.0800, -.0420), (.0815, -.0300), (0, -.0300), (-.0815, -.0300), (-.0800, -.0420), (-.0640, -.0740), (-.0520, -.1060)], [.008, .008, .05, .03, .01, 0, 0, 0, .01, .03, .05], 4)]; k_ = [i for i, q in enumerate(o) if abs(q[0]) < 1e-6 and q[1] > -.031][0]; o = np.r_[o[:k_], np.stack([np.cos(e_)*.0745, np.sin(e_)*.0745], 1), o[k_+1:]]; add('Detail', plate(o, .010, .0030, [(rect(.0790, .0268, .003, 2, 0, -.1205), .003, .0012)], seg=2), fr=B.at(0, 0, .0052), sw='sil', crease=50)
+    B = Fr.look((0, -.1828, -.1950), (0, 1, .030), (0, 0, -1)); add('Detail', lathe([(.0655, .0010), (.0666, .0088), (.0688, .0114), (.0728, .0113), (.0790, .0098), (.0835, .0070), (.0850, .0040), (.0852, -.0020)], 52), fr=B, sw='sil', crease=50)
+    e_ = np.radians(np.linspace(-27, -153, 13)); o = np.r_[poly([(-.0470, -.1470), (.0470, -.1470), (.0520, -.1060), (.0640, -.0740), (.0808, -.0460), (.0815, -.0360), (0, -.0300), (-.0815, -.0360), (-.0808, -.0460), (-.0640, -.0740), (-.0520, -.1060)], [.008, .008, .05, .03, .01, 0, 0, 0, .01, .03, .05], 4)]; k_ = [i for i, q in enumerate(o) if abs(q[0]) < 1e-6 and q[1] > -.031][0]; o = np.r_[o[:k_], np.stack([np.cos(e_)*.0825, np.sin(e_)*.0825], 1), o[k_+1:]]; add('Detail', plate(o, .010, .0020, [(rect(.0790, .0268, .003, 2, 0, -.1205), .003, .0012)], seg=1), fr=B.at(0, 0, .0052), sw='sil', crease=50)
     q = B.at(0, -.1205, .0052); add('Hard', disc(rect(.0790, .0268, .003, 2), -.0030), (13, 13, 14), q)
     for x0, y0, x1, y1 in ((0, 0, 25, 24), (26, 0, 50, 11.6), (26, 12.4, 50, 24), (51, 0, 76, 24)): w, h = (x1-x0-.6)/1000, (y1-y0-.6)/1000; add('Detail', key(w, h, .005, .0010, cut(c, 'tsw', x0+.4, y0+.4, x1-.4, y1-.4)), fr=q.at((x0+x1)/2000-.038, .012-(y0+y1)/2000, .0012), keep=True)
     add('Hard', disc(circle(.0672, 32), .0022), (14, 14, 15), B); h = .066; add('Hard', boot(circle(.0600, 26), (0, .002, .0138), h, folds=3, rings=9, n=26, wave=.0050), HIDE, B.at(0, 0, .0026), 75)
@@ -266,7 +266,7 @@ def wheel(c):
         for q, ww, th, z in ((.40, .32, .013, -.0200), (.60, .33, .013, -.0195), (.72, .34, .0125, -.0135), (.83, .40, .0125, -.0055), (.93, .56, .0120, -.0010)): rg.append(np.c_[np.full(16, g*q*R), -.012*(1 if q < .7 else .8)+np.sign(ce)*np.abs(ce)**.6*ww*R/2, z+np.sign(se)*np.abs(se)**.75*th])
         a = grid(np.array(rg), cv=True); add('Wheel', flip(a) if g > 0 else a, (43, 43, 46), w, 60)
     t = np.linspace(0, 2*pi, 97); ri = R-2*.0158*.96; L = np.stack([ri*np.cos(t), ri*np.sin(t), 0*t+.004], 1); n = np.stack([-np.cos(t), -np.sin(t), 0*t+.8], 1)
-    for a0, a1 in ((18, 162), (198, 252), (288, 342)): m = (np.degrees(t) >= a0) & (np.degrees(t) <= a1); stitch(c, 'Wheel', w(L[m]), w(n[m])-w.o, step=.0050, L=.0068, w=.0016, lift=.0016, turn=52)
+    for a0, a1 in ((18, 162), (198, 252), (288, 342)): m = (np.degrees(t) >= a0) & (np.degrees(t) <= a1); stitch(c, 'Wheel', w(L[m]), w(n[m])-w.o, step=.0036, L=.0054, w=.0013, lift=.0016, turn=36)
     for a0 in (57, 123, 222, 318):                                                           # where the four pieces of leather meet
         e = np.linspace(0, 2*pi, 11); u_ = A(np.cos(rad(a0)), np.sin(rad(a0)), 0); v_ = A(-u_[1], u_[0], 0); g = grid(np.array([[u_*(R-.0158+(.0158*.94+.0007)*np.cos(x))+A(0, 0, (.0158*1.06+.0007)*np.sin(x))+v_*y for x in e] for y in (-.0007, .0007)])); m = g[0][g[1]]; q = np.cross(m[:, 1]-m[:, 0], m[:, 2]-m[:, 0]); g = g if (q*(m.mean(1)-u_*(R-.0158))).sum() > 0 else flip(g); add('Wheel', g, (13, 13, 14), w)
     dome = lambda x, y: -.026+.030*np.sqrt(np.clip(1-((x/(R*.82))**2+((y+.09*R)/(R*.80))**2), .02, 1))+.0028*smooth(.41*R, .32*R, np.hypot(x, y+.010)); a = np.linspace(0, 2*pi, 40, endpoint=False); rg = np.stack([np.cos(a)*.0560, np.sin(a)*.0560-.010], 1); add('Wheel', tube(np.c_[rg, dome(rg[:, 0], rg[:, 1])+.0004], .0013, 5, (0, 0, 1), closed=True), (62, 62, 66), w)
@@ -342,7 +342,7 @@ def door(c, car, s):
     ins = poly([(.010, -.120), (.020, -.040), (.060, .004), (.405, .018), (.440, -.010), (.430, -.122)], [.02, .04, .04, .03, .03, .01], 3); on_card(c, D, X, ins, .0030, .005, .0015, 'fabric', nx=5, ny=3); add(D+'.Hard', tube(np.stack([X(ins[:, 0], ins[:, 1])-.0005, ins[:, 1], ins[:, 0]], 1), .0032, 5, (1, 0, 0), closed=True), (22, 22, 24))
     zs = np.linspace(-.33, .43, 60); L = np.stack([xu(zs)-(xu(zs)-.6500)*arm(zs)+.0085, YA(zs)+.0002, zs], 1); stitch(c, D+'.Hard', L, (-.45, 1, 0), step=.0090, L=.0072, w=.0020, lift=.0016)
     # speaker: cloth in a thin satin ring
-    sp = Fr.look((float(min(X(-.405, -.245), X(-.35, -.245)-.001, X(-.34, -.2), X(-.34, -.3)))-.0030, -.245, -.405), (-1, 0, .0), (0, 1, 0)); u = c.sheet.uv['grille']; V, F = disc(circle(.070, 32), 0); add(D+'.Detail', (V, F, np.stack([u[0]+(V[:, 0]/.15+.5)*(u[2]-u[0]), u[1]+(V[:, 1]/.15+.5)*(u[3]-u[1])], 1)), fr=sp.at(0, 0, -.0010)); add(D+'.Detail', lathe([(.0692, -.0010), (.0705, .0028), (.0730, .0036), (.0752, .0014), (.0758, -.022)], 36), fr=sp, sw='grey')
+    sp = Fr.look((float(min(X(-.405, -.245), X(-.35, -.245)-.001, X(-.34, -.2), X(-.34, -.3)))-.0058, -.245, -.405), (-1, 0, .0), (0, 1, 0)); u = c.sheet.uv['grille']; V, F = disc(circle(.070, 32), 0); add(D+'.Detail', (V, F, np.stack([u[0]+(V[:, 0]/.15+.5)*(u[2]-u[0]), u[1]+(V[:, 1]/.15+.5)*(u[3]-u[1])], 1)), fr=sp.at(0, 0, -.0010)); add(D+'.Detail', lathe([(.0692, -.0010), (.0705, .0028), (.0730, .0036), (.0752, .0014), (.0758, -.022)], 36), fr=sp, sw='grey')
     # the release: a cup high up at the front, its chrome lever is a part of its own
     h = Fr.look((float(X(-.185, .078))-.0006, .078, -.185), (-1, .03, 0), (0, 1, 0)); o = rect(.122, .046, .016, 3); bezel(c, D+'.Hard', h, o, .006, .0036, .0030, col=(33, 33, 36), inside=(12, 12, 13), taper=.001); t = np.linspace(-1, 1, 6); add(D+'.Pedal_Handle', sweep(h(np.stack([.006+t*.043, -.001+.004*t, .0075+.0045*np.cos(t*1.5)], 1)), rect(.0040, .0165, .0018, 2), h.y, scale=np.array([(1, q) for q in (.62, .94, 1, 1, .92, .7)])), (206, 209, 213), None, 50)
     add(D+'.Detail', key(.013, .018, .005, .0015), sw='key', fr=h.at(-.050, .001, .0030)); add(D+'.Detail', bar(.006, .004, .0004, faces='F'), sw='red', fr=h.at(-.050, .004, .0042))
@@ -352,11 +352,11 @@ def door(c, car, s):
     # the switches on the sloping front end of the arm rest
     z0 = -.222; y0 = float(YA(z0)); u0 = float(UP(z0)); a, b = A(float(xu(z0))-.005, y0+u0+.0005, z0), A(.6680, y0+u0*.35+.0005, z0); dy = float(YA(z0+.03)+UP(z0+.03)*.7-YA(z0-.03)-UP(z0-.03)*.7)/.06; along = unit(A(0, -dy, -1)); n = np.cross(along, unit(b-a)); n = n if n[1] > 0 else -n; f = Fr.look((a+b)/2+n*.0065, n, along)
     if s > 0:
-        add(D+'.Hard', plate(poly([(-.021, -.062), (.021, -.062), (.021, .030), (.006, .064), (-.016, .064), (-.021, .050)], [.004, .004, .03, .012, .012, .008], 4), .010, .0020), (46, 46, 49), f)
+        add(D+'.Hard', plate(poly([(-.021, -.062), (.021, -.062), (.021, .030), (.006, .064), (-.016, .064), (-.021, .050)], [.004, .004, .03, .012, .012, .008], 4), .010, .0020), (62, 62, 66), f)
         for n_, x, y, w, h_ in (('auto', -.0098, -.044, .0175, .0195), ('auto', .0098, -.044, .0175, .0195), ('lock', -.0095, -.012, .0180, .0145), ('win', .0100, -.016, .0145, .0145), ('fold', -.0110, .012, .0135, .0135)): add(D+'.Detail', key(w, h_, .006, .0012, c.sheet.uv['k_'+n_]), fr=f.at(x, y, .0034), keep=True)
         add(D+'.Hard', lathe([(0, .0105), (.0058, .0103), (.0074, .0088), (.0080, .0010)], 18), (20, 20, 22), f.at(.0065, .036, .0004)); add(D+'.Hard', bar(.0010, .0045, .0005, faces='F'), (190, 190, 190), f.at(.0065, .0385, .0116))
     else:
-        add(D+'.Hard', plate(poly([(-.021, -.040), (.021, -.040), (.021, .020), (.006, .050), (-.016, .050), (-.021, .036)], [.004, .004, .03, .012, .012, .008], 4), .010, .0020), (46, 46, 49), f); [add(D+'.Detail', key(w, h_, .006, .0012, c.sheet.uv['k_'+n_]), fr=f.at(0, y, .0034), keep=True) for n_, y, w, h_ in (('auto', -.022, .0175, .0195), ('lock', .012, .0180, .0145))]
+        add(D+'.Hard', plate(poly([(-.021, -.040), (.021, -.040), (.021, .020), (.006, .050), (-.016, .050), (-.021, .036)], [.004, .004, .03, .012, .012, .008], 4), .010, .0020), (62, 62, 66), f); [add(D+'.Detail', key(w, h_, .006, .0012, c.sheet.uv['k_'+n_]), fr=f.at(0, y, .0034), keep=True) for n_, y, w, h_ in (('auto', -.022, .0175, .0195), ('lock', .012, .0180, .0145))]
     c.m = 1
 
 # ---------------------------------------------------------------- roof, back, belts, and what stays of the old model

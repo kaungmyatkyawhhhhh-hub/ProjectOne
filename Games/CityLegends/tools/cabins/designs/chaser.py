@@ -57,7 +57,7 @@ def pictures(s):
         p.box(0, 0, p.w, p.h, (30, 31, 34), .85)
         for i, y in enumerate(np.arange(1.2, p.h, 2.5)): [p.dot(x, y, .72, (10, 10, 11)) for x in np.arange(1.2+(i % 2)*1.4, p.w, 2.8)]
     s.put('mesh', 110, 90, mesh, 1.2)
-    def note(p): p.box(0, 0, p.w, p.h, (196, 194, 186), .7, rad=2); p.box(0, 0, p.w, 9, (222, 122, 48), .7); [p.box(6, 14+i*4, p.w-6-(i*17 % 23), 15.6+i*4, (120, 118, 112)) for i in range(9)]
+    def note(p): p.box(0, 0, p.w, p.h, (196, 194, 186), .7, rad=2); p.box(0, 0, p.w, 9, (222, 122, 48), .7); [p.box(6, 15+i*6, p.w-6-(i*17 % 23), 17+i*6, (150, 148, 141)) for i in range(6)]
     s.put('note', 120, 54, note, .8); return s.pack()
 
 def build(car, side=1):

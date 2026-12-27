@@ -10,7 +10,7 @@ SYNC = ROOT+'/imports/sync/cabins27/'; TEX = ROOT+'/imports/sync/cabin/'
 # part kind -> (variant in Studio, name of our material pictures, metres per tile, metal)
 KINDS = dict(Hard=('CL_CabinHard', 'hard', .2), Suede=('CL_CabinSuede', 'suede', .4), Leather=('CL_CabinLeather', 'leather', .3), Carpet=('CL_CabinCarpet', 'carpet', .2), Gloss=('CL_CabinCarbon', 'carbon', .128), Metal=('CL_CabinMetal', 'metal', .2), Piano=('CL_CabinPiano', 'piano', .2),
     Detail=('', None, 0), Dials=('', None, 0), Cover=('', None, 0), Mirror_In=('', None, 0), Wheel=('CL_CabinLeather', 'leather', .3), Pad=('CL_CabinHard', 'hard', .2), GearLever=('CL_CabinLeather', 'leather', .3), Pedal=('CL_CabinHard', 'hard', .2), Needle=('', None, 0))
-FLICKER, SPOT, SIZE = 25, 5, 45000                                                           # cm2 of flicker that may stay in the whole car and between two pieces (5 = a postage stamp: what is left are places where two pieces cross, they must come close there), triangles of the whole file
+FLICKER, SPOT, SIZE = 25, 5, 45000                                                           # cm2 of flicker that may stay in the whole car and in one spot (5 = a postage stamp, all within 3 cm counts together: what is left are places where two pieces cross, they must come close there), triangles of the whole file
 def say(ok, text): print('CHECK', 'PASS' if ok else 'FAIL', text)
 def kind(part): k = part.split('.')[-1]; return 'Pedal' if k.startswith('Pedal_') else 'Needle' if k.startswith('Needle_') else k
 lit = lambda s: np.sqrt(np.clip(s, 0, 1)**(2/2.2)+.35**2)/np.sqrt(1+.35**2)
@@ -39,6 +39,35 @@ def past_glass(up, ix, q, own, B, fn, glass, off, most=.0105):
         if r.max() < 2e-4: break
         tri = np.zeros(len(q)); np.maximum.at(tri, own, r); c = np.repeat(tri, 3); d = unit(up); need = c/np.clip((d*np.repeat(fn, 3, 0)).sum(1), .5, 1); l = np.linalg.norm(up, axis=1); v = np.zeros((ix.max()+1)); np.maximum.at(v, ix, need); up = up+d*np.minimum(v[ix], np.maximum(most-l, 0))[:, None]
     return up
+def strips(p, fn, ln, own, B, q, see, sight, outside, share=.08, most=.3):
+    """One flat strip of a window frame is all rubber or keeps its paint: decided piece by piece it gets teeth, black and paint in turn. What the outside really sees (without glass, from 12 of the 72 places round the car) keeps its paint."""
+    j = np.unique(own)
+    if not len(j) or not see.any(): return see
+    key = np.unique(np.round(p[j].reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1, 3); e = np.sort(np.stack([key, np.roll(key, -1, 1)], 2).reshape(-1, 2), 1); f = np.repeat(np.arange(len(j)), 3); o = np.lexsort((e[:, 1], e[:, 0])); same = np.where((e[o[1:]] == e[o[:-1]]).all(1))[0]; a, b = f[o[same]], f[o[same+1]]; k = (fn[j][a]*fn[j][b]).sum(1) > .94
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    g = connected_components(coo_matrix((np.ones(k.sum()), (a[k], b[k])), (len(j), len(j))), False)[1]; at = np.full(len(p), -1); at[j] = g; at = at[own]; i = np.where(at >= 0)[0]
+    i = i[np.isin(at[i], np.unique(at[i][see[i]]))]
+    if not len(i): return see
+    i = i[sight(i) | see[i]]; w = np.linalg.norm(np.cross(q[i, 1]-q[i, 0], q[i, 2]-q[i, 0]), axis=1); n = g.max()+1; part = np.bincount(at[i], w*see[i], n)/np.maximum(np.bincount(at[i], w, n), 1e-12); i, w = i[part[at[i]] >= share], w[part[at[i]] >= share]
+    if not len(i): return see
+    o = outside(i); out = np.bincount(at[i], w*o, n)/np.maximum(np.bincount(at[i], w, n), 1e-12); see = see.copy(); see[i] |= ~o & (out[at[i]] <= most); return see
+def edges(c, skins, T0, G, eyes, ray, col):
+    """Closes the skin's open edges down to the paint, but only where somebody looks in underneath."""
+    from peek import _cast
+    Q, who, face = [], [], []
+    for k, (part, g, base, f) in enumerate(skins):
+        key = np.unique(np.round(g.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1, 3); e = np.stack([key, np.roll(key, -1, 1)], 2).reshape(-1, 2); e.sort(1); _, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True); i, j = np.where((cnt[inv.ravel()] == 1).reshape(-1, 3)); a, b, a0, b0 = g[i, j], g[i, (j+1) % 3], base[i, j], base[i, (j+1) % 3]
+        t = np.concatenate([np.stack([a, a0, b0], 1), np.stack([a, b0, b], 1)]); out = np.tile(np.cross(b-a, f[i]), (2, 1)); w = (np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])*out).sum(1) < 0; t[w] = t[w][:, ::-1]; Q.append(t); who.append(np.full(len(t), k)); face.append(np.tile(f[i], (2, 1)))
+    if not Q: return 0
+    Q, who = np.concatenate(Q), np.concatenate(who); F = np.concatenate(face); R = np.concatenate([s[1] for s in skins]); X = np.concatenate([T0, R, Q, G]); two = np.zeros(len(X), bool); two[-len(G):] = True; t = Tree(X); two = two[t.i]; o = len(T0)+len(R); hit = np.zeros(len(Q), int); back = hit.copy()
+    for e in eyes: h = _cast(np.repeat(e[None], len(ray), 0), ray, 3., t.B, t.K, t.S, two, True)[1]; w = np.where(h >= 0)[0]; h = t.i[h[w]]-o; m = (h >= 0) & (h < len(Q)); w, h = w[m], h[m]; m = (ray[w]*F[h]).sum(1) < 0; np.add.at(hit, h[m], 1); np.add.at(back, h[~m], 1)
+    hit[back*2 >= hit] = 0                                                                   # looked at from behind the skin such an edge is a thin line in the air
+    for k, s in enumerate(skins):
+        i = (who == k) & (hit > 0)
+        if not i.any(): continue
+        hard = s[0].endswith('Hard'); c.raw(s[0], Q[i], col if hard else (255, 255, 255), 40, 'seal')
+        if not hard: c.L[-1]['uv'][:] = c.sheet.sw('rubber')
+    print('  rubber edges closed where one looks in underneath: %d triangles' % (hit > 0).sum()); return int((hit > 0).sum())
 def seal(c, car, col=(17, 17, 19), off=GAP):
     """The car's painted window frames, pillar edges and flanges as the seats see them: each painted face that a head inside can see before the glass gets a black rubber skin 3.6 mm in front of it (one-sided).
     So does a painted flange that stands inside the car and is seen from outside through the glass. What the outside shows without glass in between stays paint."""
@@ -57,6 +86,16 @@ def seal(c, car, col=(17, 17, 19), off=GAP):
             if through: x = np.where(~ok)[0]; y = np.zeros(len(ok), bool); y[x] = _cast(O_[x], d[x], 9., t0.B, t0.K, t0.S, none, True)[0] > L[x]-.0012; ok = y
             np.add.at(r, i, ok.reshape(-1, len(w)).any(1))
         return r >= need
+    i = np.arange(60000)+.5; y = 1-2*i/60000; a = np.pi*(1+5**.5)*i; ray = np.c_[np.cos(a)*np.sqrt(1-y*y), y, np.sin(a)*np.sqrt(1-y*y)]; ray = ray[np.abs(y) < .85]; hit_, at_ = [], []      # a dense look round from every head too: thin slivers beside the trim fall between the few spots of seen()
+    for e in eyes: _, h, uv = _cast(np.repeat(e[None], len(ray), 0), ray, 3., t.B, t.K, t.S, two, True); m = h >= 0; hit_.append(t.i[h[m]]); at_.append(np.c_[1-uv[m].sum(1), uv[m]])
+    hit_, at_ = np.concatenate(hit_), np.concatenate(at_); skins = []; first = dict(zip(keys, sum(len(o) for o in O)+np.r_[0, np.cumsum([len(car.P[k]) for k in keys])][:-1]))
+    def slivers(k, own, B):
+        r = np.zeros(len(own), bool); m = (hit_ >= first[k]) & (hit_ < first[k]+len(car.P[k])); tri, b = hit_[m]-first[k], at_[m]; o = np.argsort(own, kind='stable'); lo_, hi_ = np.searchsorted(own[o], tri), np.searchsorted(own[o], tri, 'right')
+        for x in np.where(hi_ > lo_)[0]:
+            s_ = o[lo_[x]:hi_[x]]
+            if len(s_) == 1: r[s_] = True
+            elif not r[s_].all(): r[s_] |= (np.einsum('j,njk->nk', b[x], np.linalg.inv(B[s_])) > -1e-6).all(1)
+        return r
     for k in keys:
         p = car.P[k]; fn = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ln = np.linalg.norm(fn, axis=1); fn = fn/np.maximum(ln, 1e-12)[:, None]; j = np.where((p.max(1) > lo).all(1) & (p.min(1) < hi).all(1) & (ln > 1e-9))[0]
         own, B = j, np.repeat(np.eye(3)[None], len(j), 0)
@@ -65,12 +104,13 @@ def seal(c, car, col=(17, 17, 19), off=GAP):
             if not len(i): break
             c0 = l[i].argmax(1); a_, b_, d_ = (B[i, (c0+x) % 3] for x in (0, 1, 2)); h = (a_+b_)/2; B = np.concatenate([np.delete(B, i, 0), np.stack([a_, h, d_], 1), np.stack([h, b_, d_], 1)]); own = np.concatenate([np.delete(own, i), own[i], own[i]])
         if not len(own): continue
-        q = np.einsum('nkj,njc->nkc', B, p[own]); see = seen(q, fn[own], eyes) | seen(q, fn[own], ring, 3, True); see[see] = ~seen(q[see], fn[own][see], ring, 4); own_, B_ = own[see], B[see]
+        q = np.einsum('nkj,njc->nkc', B, p[own]); see = seen(q, fn[own], eyes) | slivers(k, own, B) | seen(q, fn[own], ring, 3, True); see[see] = ~seen(q[see], fn[own][see], ring, 4); see = strips(p, fn, ln, own, B, q, see, lambda i: seen(q[i], fn[own][i], ring+eyes) | seen(q[i], fn[own][i], ring, 1, True), lambda i: seen(q[i], fn[own][i], ring, 12)); own_, B_ = own[see], B[see]
         if not len(own_): continue
         full = np.bincount(own_, minlength=len(p)) == np.maximum(np.bincount(own, minlength=len(p)), 1); f = full[own_]; one = np.unique(own_[f]); own_ = np.concatenate([own_[~f], one]); B_ = np.concatenate([B_[~f], np.repeat(np.eye(3)[None], len(one), 0)])
         j = np.unique(own_); q = p[j]; _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); vn = np.zeros((ix.max()+1, 3)); np.add.at(vn, ix, np.repeat(fn[j]*ln[j][:, None], 3, 0)); up = lift(ix, np.repeat(fn[j], 3, 0), unit(vn), off); full_ = np.zeros_like(p); full_[j] = q+past_glass(up, ix, q, np.searchsorted(j, own_), B_, fn[j], glass, off).reshape(-1, 3, 3); g = np.einsum('nkj,njc->nkc', B_, full_[own_])
-        D = k.split('__')[0]+'.' if '__' in k else ''; D = {'DR.': 'Door_R.', 'DL.': 'Door_L.', 'DR2.': 'Door_R2.', 'DL2.': 'Door_L2.'}.get(D, D); hard = not D or any(l['part'] == D+'Hard' for l in c.L); c.raw(D+('Hard' if hard else 'Detail'), g, col if hard else (255, 255, 255), 40, 'seal'); n += len(g)
+        D = k.split('__')[0]+'.' if '__' in k else ''; D = {'DR.': 'Door_R.', 'DL.': 'Door_L.', 'DR2.': 'Door_R2.', 'DL2.': 'Door_L2.'}.get(D, D); hard = not D or any(l['part'] == D+'Hard' for l in c.L); c.raw(D+('Hard' if hard else 'Detail'), g, col if hard else (255, 255, 255), 40, 'seal'); n += len(g); skins.append((D+('Hard' if hard else 'Detail'), g, np.einsum('nkj,njc->nkc', B_, p[own_]), fn[own_]))
         if not hard: c.L[-1]['uv'][:] = c.sheet.sw('rubber')
+    n += edges(c, skins, T0, G, eyes, ray, col)
     near = [A(s*np.sin(z)*np.cos(h), np.sin(h), -np.cos(z)*np.cos(h))*2.6+A(0, 0, -.2) for s in (-1, 1) for h in np.radians((6, 16, 28)) for z in np.radians((35, 55, 75, 95, 115, 135))]; dark = 0
     for l in c.L:                                                                            # trim that peeps out through a door gap is black there, not beige
         if l['tag'] in ('seal', 'band') or l['part'].split('.')[-1] not in ('Hard', 'Suede', 'Carpet'): continue
@@ -123,7 +163,7 @@ def checks(c, car, M):
     for i in np.where(b)[0]: q = M['piece'][k][h[i]]; who[c.L[q]['part']+' '+str(mid[h[i]].round(2).tolist())] = who.get(c.L[q]['part']+' '+str(mid[h[i]].round(2).tolist()), 0)+1
     out['glass_by'] = sorted(who.items(), key=lambda x: -x[1])[:12]
     # 3. two faces that look the same way, closer than 2.7 mm, and somebody can see the place: they flicker far out on the map
-    src = lambda i: '' if i < 0 else ' '.join(x for x in (c.L[i].get('src', ''), c.L[i]['tag'], 'piece %d' % i) if x); f = hidden.pairs(P, part, M['piece'][k], M['tag'][k], hidden.body_left(car, c.info), c.eye_()); out['flicker_cm2'] = sum(q[0] for q in f); out['flicker_raw'] = f
+    src = lambda i: '' if i < 0 else ' '.join(x for x in (c.L[i].get('src', ''), c.L[i]['tag'], 'piece %d' % i) if x); f = hidden.pairs(P, part, M['piece'][k], M['tag'][k], hidden.body_left(car, c.info), c.eye_()); out['flicker_cm2'] = sum(q[0] for q in f); out['flicker_raw'] = f; out['spot'] = hidden.pairs.spot
     out['flicker_by'] = ['%.1f cm2, %.2f mm apart: %s (%s) over %s (%s) at %s' % (q[0], q[1], q[2], src(q[3]), q[4], src(q[5]), q[6]) for q in f]
     # 4. from the four seats, all round: the bare body or its black backs must not show
     sk = {'new': P}; sk['glass'] = W; sk['body'] = car.tris(lambda k: ('Paint' in k or 'JambCover' in k) and not k.startswith('src/') and not (k in c.info.get('cover', []))); nm = list(sk); T4 = Tree(np.concatenate([sk[k2] for k2 in nm])); edge = np.cumsum([len(sk[k2]) for k2 in nm]); cv = part == 'Cover'; g = np.radians(np.arange(-60, 45, 1.5)); w = np.radians(np.arange(0, 360, 1.5)); GX, WX = np.meshgrid(g, w); d = np.stack([np.cos(GX)*np.sin(WX), np.sin(GX), -np.cos(GX)*np.cos(WX)], -1).reshape(-1, 3); leak = {}
@@ -194,7 +234,7 @@ if __name__ == '__main__':
     if '--pieces' in a: print('  by piece:', ', '.join('%s %d' % x for x in sorted(by.items(), key=lambda x: -x[1])))
     scene(c, car, R, out, pics)
     if '--check' in a or '--export' in a:
-        K = checks(c, car, M); print('CHECK pokes out:', sum(x[0] for x in K['poke'])); [print('   ', *x) for x in K['poke'][:25]]; print('CHECK', K['glass'], K['glass_by']); [print('   ', x) for x in K['flicker_by'][:40]]; one = max([x[0] for x in K['flicker_raw']], default=0); say(K['flicker_cm2'] <= FLICKER and one <= SPOT, 'flicker: %.1f cm2 of faces closer than 2.7 mm that somebody can see, limit %d; biggest pair %.1f cm2, limit %d' % (K['flicker_cm2'], FLICKER, one, SPOT)); full = sum(n.values()); say(full <= SIZE, 'size: %d triangles with the Cover, limit %d' % (full, SIZE)); print('CHECK bare body seen from the seats:', sum(x[0] for x in K['leak'])); [print('   ', *x) for x in K['leak'][:30]]
+        K = checks(c, car, M); print('CHECK pokes out:', sum(x[0] for x in K['poke'])); [print('   ', *x) for x in K['poke'][:25]]; print('CHECK', K['glass'], K['glass_by']); [print('   ', x) for x in K['flicker_by'][:40]]; one, at1 = K['spot']; say(K['flicker_cm2'] <= FLICKER and one <= SPOT, 'flicker: %.1f cm2 of faces closer than 2.7 mm that somebody can see, limit %d; biggest single spot %.1f cm2 at %s, limit %d' % (K['flicker_cm2'], FLICKER, one, at1, SPOT)); full = sum(n.values()); say(full <= SIZE, 'size: %d triangles with the Cover, limit %d' % (full, SIZE)); print('CHECK bare body seen from the seats:', sum(x[0] for x in K['leak'])); [print('   ', *x) for x in K['leak'][:30]]
     if '--peek' in a: import peek; peek.run(cid, a[a.index('--peek')+1].split(','), *(map(int, a[a.index('--size')+1].split('x')) if '--size' in a else (1100, 660)))
     if '--look' in a: import blender; blender.run(HERE+'/look.py', [out+'scene.npz', out+'new', a[a.index('--look')+1], *(a[a.index('--size')+1].split('x') if '--size' in a else ())])
     if '--export' in a:

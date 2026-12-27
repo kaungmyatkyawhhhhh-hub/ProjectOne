@@ -6,7 +6,7 @@
 	cover), TurnF, TurnR, Rev, and Tail where the model's own lens isn't a part of its own. Every other
 	car keeps the old lights exactly: nothing here touches them.
 
-	Beams: DRL (the strips glow with the engine on), low, high, off; Auto follows DayCycle and tunnels.
+	Beams: DRL (the strips glow with the engine on, DAY_STRIP), low, high, off; Auto follows DayCycle and tunnels.
 	A SpotLight stops at 60 studs, so high beam adds one more light further up the road.
 	Real lights only on the player's car and the nearest few (Config.Lamps.NearCars); the rest glow.
 	The driver's game sends the beam to the others through the "Beam" attribute (CarSignals).
@@ -63,13 +63,15 @@ CarLamps.CARS = {
 	bentz_sls = true, ferrara_599 = true, mclaran_12c = true, nisun_350z = true, -- (the same, 2026-11-21)
 } :: { [string]: boolean }
 
--- (owner, 2026-11-21: headlights and taillights without bugs, like the real cars): no daytime running lamps on
--- the cars whose real model never had them (dark by day, low beam at night as before)
-CarLamps.NO_DRL = {
-	toyoka_ae86 = true, toyoka_chaser = true, toyoka_supra_mk4 = true, ronin_cp9a = true, ronin_cp9a_champ = true,
-	pleiad_gc8 = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_gdb = true, -- (2026-12-07: none of these had DRLs)
-	lambrini_countach = true, lambrini_lp640 = true, lambrini_lp670 = true,
-	bentlee_contgt = true, bentz_sl65bs = true, nisun_350z = true, ferrara_599 = true, nisun_r34 = true,
+-- (28 Dec 2026) the cars whose inner lamp (LampFx_HeadCore) is only the daytime strip, looked at one by one against real
+-- photos: these glow by day with the engine on. On every other car the inner lamp is the whole bowl with its lenses, and by
+-- day it showed as a flat white plate (S680, Bentayga, R8, every BMW, the Chirons ...): there the lamp stays as the model has
+-- it, chrome and dark glass, until low beam. It was a list of cars that must NOT glow, so every new car came in with white
+-- lamps; now a car glows only when somebody has put it here (tools/cars/test_lamps.py).
+CarLamps.DAY_STRIP = {
+	lambrini_huracan = true, lambrini_performante = true, lambrini_sto = true, lambrini_sterrato = true,
+	lambrini_lp700 = true, lambrini_lp750 = true, lambrini_svj = true, lambrini_svj63 = true, lambrini_revuelto = true,
+	bentz_gls = true,
 } :: { [string]: boolean }
 
 -- the real car's lamps by model and year: warm halogen, cool xenon, white LED (shells and beams)
@@ -98,7 +100,12 @@ local STOCK = { Color3.fromRGB(232, 240, 255), Color3.fromRGB(table.unpack(Confi
 
 -- the beam a model shows for the beam its driver has (id: the model's, Cars.modelOf)
 function CarLamps.shown(id: string, beam: string): string
-	return if beam == "drl" and CarLamps.NO_DRL[id] then "off" else beam
+	return if beam == "drl" and not CarLamps.DAY_STRIP[id] then "off" else beam
+end
+
+-- do the headlamps join in when the owner unlocks the car? The day strips always, a whole lamp (LampLife.WAKE) only in the dark
+function CarLamps.greets(id: string): boolean
+	return CarLamps.DAY_STRIP[id] == true or (LampLife.WAKE[id] == true and CarLamps.night() > L.AutoOn)
 end
 
 -- a model's lamp colour: its real one, unless the player bought a Customs colour (src: the box car's light)
@@ -128,7 +135,7 @@ type Car = {
 	model: Model,
 	root: BasePart,
 	parts: Lamp,
-	id: string, -- the model's id (Cars.modelOf): NO_DRL and TINT go by it
+	id: string, -- the model's id (Cars.modelOf): DAY_STRIP and TINT go by it
 	beam: string?,
 	left: boolean?,
 	right: boolean?,
@@ -515,7 +522,7 @@ local function step(dt: number)
 					local b = own.blinker
 					applyTurn(c, own.phase and (b == "L" or b == "H"), own.phase and (b == "R" or b == "H"))
 					applyRev(c, own.rev)
-				elseif not LampLife.show(c, 1 / 12, colourNow(c):Lerp(Color3.new(), 1 - L.DrlCoreLit), CarLamps.shown(c.id, "drl") == "drl") then
+				elseif not LampLife.show(c, 1 / 12, colourNow(c):Lerp(Color3.new(), 1 - L.DrlCoreLit), CarLamps.greets(c.id)) then
 					local b = (model:GetAttribute("Blinker") :: string?) or ""
 					applyBeam(c, (model:GetAttribute("Beam") :: string?) or "off")
 					applyTurn(c, phase and (b == "L" or b == "H"), phase and (b == "R" or b == "H"))

@@ -6,8 +6,8 @@ Roblox reads any QR-like square as an off-site link and takes the picture down, 
   python tools/upload_check.py --ok "<reason>" --false-alarm <file>     the same for a FAIL: only after looking at that spot, enlarged
 
 PASS  nothing found
-LOOK  readable text or a real company's name: a person looks, then --ok, or redraws it
-FAIL  a code square (QR, data matrix, dot field), a barcode, a web address, @name, social site or phone number: redraw it
+LOOK  readable text, a real company's name or 'maybe a tiny code': a person looks at that spot, enlarged, then --ok, or redraws it
+FAIL  a code square (QR, data matrix, dot field), a printed label full of fine dots (PDF417), a barcode, a web address, @name, social site or phone number: redraw it
 Exit code: 0 = no FAIL, 1 = a FAIL, 2 = something could not be checked (that is never a pass).
 Test: python tools/upload_check_test.py. The words are read with rapidocr-onnxruntime (pip, 12 MB; with --no-deps, and pyclipper)."""
 import argparse, ctypes, datetime, hashlib, json, multiprocessing, os, re, struct, sys, threading, warnings
@@ -285,14 +285,163 @@ def _bars(q, k, probe=None):
     return 'barcode (%d bars and gaps)' % len(runs)
 
 
+# ---- small printed labels: dots of 1 to 2 pixels, too fine for a grid (a parts label in a car's engine picture, 28 Dec 2026)
+
+@njit(cache=True)
+def _line(g, s, a, p, q):
+    """changes along a row (s < 2) or a column, and from it to the one before"""
+    u = 0.; v = 0.
+    if s < 2:
+        for x in range(p, q): u += abs(g[a, x] - g[a, x - 1]); v += abs(g[a, x] - g[a - 1, x])
+    else:
+        for y in range(p, q): u += abs(g[y, a] - g[y - 1, a]); v += abs(g[y, a] - g[y, a - 1])
+    return u, v
+
+
+@njit(cache=True)
+def _grow(g, cx, cy, most, part):
+    """from a busy place outwards until all four sides are calm: x0, y0, x1, y1, all calm?"""
+    H, W = g.shape; x0, x1, y0, y1 = max(cx - 5, 1), min(cx + 6, W - 1), max(cy - 5, 1), min(cy + 6, H - 1); done = [False] * 4; r = 0.; c = 0.
+    for y in range(y0, y1): u, v = _line(g, 0, y, x0, x1); r += u; c += v
+    while True:
+        end = True
+        for s in range(4):
+            if done[s]: continue
+            a = (y0 - 1, y1, x0 - 1, x1)[s]; n = (y1 - y0) * (x1 - x0)
+            if a < 1 or a >= (H if s < 2 else W) - 1 or y1 - y0 > most or x1 - x0 > most: return x0, y0, x1, y1, False
+            u, v = _line(g, s, a, x0, x1) if s < 2 else _line(g, s, a, y0, y1)
+            if u / (x1 - x0 if s < 2 else y1 - y0) < part * (r if s < 2 else c) / n: done[s] = True; continue
+            end = False
+            if s < 2: r += u; c += v
+            else: c += u; r += v
+            if s == 0: y0 -= 1
+            elif s == 1: y1 += 1
+            elif s == 2: x0 -= 1
+            else: x1 += 1
+        if end: return x0, y0, x1, y1, True
+
+
+def _block(e):
+    """the longest piece without a calm line in it"""
+    r = np.flatnonzero(np.diff(np.r_[0, (e > .33 * np.median(e[e >= np.median(e)])).astype(int), 0])); i = int(np.argmax(r[1::2] - r[::2])); return r[2 * i], r[2 * i + 1]
+
+
+def _again(z):
+    """does it come back after its first change? 1 = tiles, a weave, a grille"""
+    z = (z - z.mean()) / (z.std() + 1e-6); best = 0.
+    for Z in (z, z.T) if z.ndim > 1 else (z,):
+        c = [float(np.mean(Z[d:] * Z[:-d])) for d in range(1, len(Z) * 2 // 3)]; i = next((k for k, v in enumerate(c) if v < .25), None)
+        if i is None: return 1.
+        best = max([best] + c[i:])
+    return best
+
+
+def _fine(g, x, y, part=.38):
+    """a small field of fine dots around x, y: (its middle, its size, its measures)"""
+    H, W = g.shape; x0, y0, x1, y1, ok = _grow(g, x, y, 110, part)
+    for i in range(3 if ok else 0):                                         # a calm line inside: text above the code, a bar beside it
+        a, b = _block(np.abs(np.diff(g[y0:y1, x0 - 1:x1], axis=1)).mean(1))
+        if b - a < 13: break
+        y0, y1 = y0 + a, y0 + b; c, d = _block(np.abs(np.diff(g[y0 - 1:y1, x0:x1], axis=0)).mean(0))
+        if d - c < 13: break
+        x0, x1 = x0 + c, x0 + d
+    box = x0, y0, x1, y1; h, w = y1 - y0, x1 - x0
+    if not ok or min(h, w) < 13 or max(h, w) > 7 * min(h, w) or y1 >= H or x1 >= W: return None, box
+    q = g[y0:y1, x0:x1]; lo, hi = np.percentile(q, (8, 92)); t = float(hi - lo)
+    if t < 14: return None, box
+    dx, dy = np.abs(np.diff(q, axis=1)) / t, np.abs(np.diff(q, axis=0)) / t; rows, cols = dx.mean(1), dy.mean(0); side = [g[y0 - 1, x0:x1], g[y1, x0:x1], g[y0:y1, x0 - 1], g[y0:y1, x1]]; tone = [(float(np.median(s)) - lo) / t for s in side]
+    m = cv2.blur(q, (5, 5)); s = np.sqrt(np.maximum(cv2.blur(q * q, (5, 5)) - m * m, 0))[2:-2, 2:-2] / (q.std() + 1e-6)
+    if min(np.median(rows), np.median(cols)) <= 0: return None, box
+    A = dx[1:] + dy[:, 1:]; a, b = max(4, int(.28 * h)), max(4, int(.28 * w)); corner = float(min(A[i][:, j].mean() for i in (np.s_[:a], np.s_[-a:]) for j in (np.s_[:b], np.s_[-b:])) / A.mean()); z = np.where(q > (lo + hi) / 2, 1., -1.); dark = float((z < 0).mean()); far = [[float((Z[d:] * Z[:-d]).mean() - Z.mean() ** 2) / max(1 - Z.mean() ** 2, .05) for d in (2, 3, 4, 5)] for Z in (z, z.T)]
+    return dict(corner=corner, dark=dark, near=max(far[0][1], far[1][1]), near2=min(far[0][1], far[1][1]), low5=min(far[0] + far[1]), mid=float(((q > lo + .3 * t) & (q < hi - .3 * t)).mean()), w=w, h=h, tone=t, turns=min(float(dx.sum(1).mean()), float(dy.sum(0).mean())), more=max(float(dx.mean()), float(dy.mean())), less=min(float(dx.mean()), float(dy.mean())), gap=float(min(np.percentile(rows, 8) / np.median(rows), np.percentile(cols, 8) / np.median(cols))),
+                calm=max(float(s_.std()) for s_ in side) / t, plain=sum(a > .78 or a < .22 for a in tone), out=max(max(tone) - 1, -min(tone)), low=float(np.percentile(s, 5)), flat=float((s < .35).mean()), spread=float(m[2:-2, 2:-2].std() / (q.std() + 1e-6)), same=_again(np.where(q > np.median(q), 1., -1.))), box
+
+
+# one score out of all measures, fitted on 216 made-up labels against 250 of our own pictures, tried on the part it had not seen: 96 of 100 labels are over .7, and 6 of the 250 pictures; the real label has 3.2
+SCORE = dict(gap=9.908, calm=-15.455, more=8.524, less=1.941, corner=3.801, same=-8.767, spread=10.487, low=12.459, near2=-8.108, near=8.639, mid=10.789, plain=-.174)
+
+
+def _is_code(v):
+    """2 = a code, 1 = maybe one (small letters, nets and icons come close), 0 = no"""
+    if not (v['corner'] > .45 and v['same'] < .5 and v['gap'] > .42 and v['calm'] < .36 and v['plain'] > 1 and v['out'] < .5 and v['turns'] > 3 and v['more'] > .19 and v['less'] > .08 and v['flat'] < .03 and v['low'] > .4 and v['spread'] < .6): return 0
+    s = sum(k * v[n] for n, k in SCORE.items()) - 19.244 * abs(v['dark'] - .5) + 4.79 * np.log(v['turns']) - 29.119; return 2 if s > .7 and min(v['w'], v['h']) > 14 else int(s > -.5)       # smaller than 15 pixels: letters look the same, so only a LOOK
+
+
+def _strip(p, wide, probe=None):
+    """a small barcode through the middle of a patch, bars upright, no gap wider than `wide`: (from, to, rows, how many, sure?) or None"""
+    n = p.shape[1]; x0, x1, y0, y1 = n // 2 - 9, n // 2 + 10, len(p) // 2 - 3, len(p) // 2 + 4
+    for _ in range(3):
+        m = p[y0:y1].mean(0); e = np.abs(np.diff(m)); big = .3 * float(np.sort(e[x0:x1])[-(x1 - x0) // 3:].mean())
+        while x0 > 8 and e[x0 - wide:x0].max() > big: x0 -= 1
+        while x1 < n - 8 and e[x1:x1 + wide].max() > big: x1 += 1
+        far = np.flatnonzero(e[x0:x1] > big); x0, x1 = x0 + int(far[0]), x0 + int(far[-1]) + 2
+        q = p[:, x0:x1]; z = m[x0:x1] - m[x0:x1].mean(); q = q - q.mean(1, keepdims=True); far = np.flatnonzero(q @ z <= .72 * np.sqrt((q * q).sum(1) * (z @ z)) + 1e-6); a, b = far[far < y0], far[far >= y1]; y0, y1 = max(int(a[-1]) + 1 if len(a) else 0, 1), min(int(b[0]) if len(b) else len(p), len(p) - 1)       # as far as every row is the same row
+    q = p[y0:y1, x0:x1]
+    if y1 - y0 < 9 or x1 - x0 < 30 or x0 < 7 or x1 > n - 7 or y0 <= 1 or y1 >= len(p) - 1: return
+    m = q.mean(0); lo, hi = np.percentile(m, (8, 92)); t = float(hi - lo)
+    if t < 14: return
+    up = m > (lo + hi) / 2; runs = np.diff(np.flatnonzero(np.r_[True, up[1:] != up[:-1], True])); left, right = p[y0 + 1:y1 - 1, x0 - 4:x0 - 1], p[y0 + 1:y1 - 1, x1 + 1:x1 + 4]
+    z = [k - k.mean() for k in np.array_split(q[1:-1], 4)]; z = [k.mean(0) - k.mean() for k in z]; z = [k / (np.linalg.norm(k) + 1e-6) for k in z]; ends = min(float(z[i] @ z[j]) for i, j in ((0, 3), (0, 2), (1, 3)))        # are the upper and the lower rows the same bars? letters are not
+    v = dict(ends=ends, w=x1 - x0, h=y1 - y0, tone=t, runs=len(runs), uneven=float(runs.std() / runs.mean()), top=float(runs.max() / np.median(runs)), same=_again(np.where(up, 1., -1.)), rows=float(q.std(0).mean() / t), quiet=max(float(left.std()), float(right.std())) / t, sides=abs(float(left.mean() - right.mean())) / t); 
+    if probe is not None: probe.append(v)
+    if 24 <= v['runs'] <= 110 and .4 < v['uneven'] < .85 and v['top'] < 6 and v['same'] < .55 and v['rows'] < .16 and v['quiet'] < .16 and v['w'] / v['runs'] < 6 and v['ends'] > .8: return x0, x1, y0, y1, len(runs), v['ends'] > .92
+
+
+def labels(g, probe=None):
+    """small rectangles full of fine dots, and small barcodes: [(x, y, width, kind, what)]"""
+    out = []; H, W = g.shape
+    if min(H, W) < 40: return out
+    g = np.ascontiguousarray(g, np.float32); dx, dy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=1) / 2, cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=1) / 2; blur = lambda x: cv2.blur(x, (7, 7)); a, c, d, m = blur(dx * dx), blur(dy * dy), blur(dx * dy), blur(g); sd = np.sqrt(np.maximum(blur(g * g) - m * m, 0)) + 1e-6
+    r = np.sqrt((a - c) ** 2 / 4 + d * d); l1, l2 = (a + c) / 2 + r, np.maximum((a + c) / 2 - r, 0); m2 = np.maximum(dx * dx + dy * dy, 1e-3); c4, s4 = ((dx * dx - dy * dy) ** 2 - 4 * (dx * dy) ** 2) / m2, 4 * (dx * dx - dy * dy) * dx * dy / m2
+    wide = lambda x: cv2.blur(x, (13, 13)); M_ = wide(g); S_ = 2.4 * np.sqrt(np.maximum(wide(g * g) - M_ * M_, 0)) + 1e-6; ax, ay = wide(np.abs(np.diff(g, axis=1, prepend=g[:, :1]))) / S_, wide(np.abs(np.diff(g, axis=0, prepend=g[:1]))) / S_     # changes per pixel: a code has far more than a photo
+    C4, S4, M4 = (cv2.blur(z, (29, 29)) for z in (c4, s4, m2)); D2, X2 = cv2.blur(dx * dx - dy * dy, (13, 13)), cv2.blur(2 * dx * dy, (13, 13)); lively = np.hypot(ax, ay); s5 = cv2.blur(g, (5, 5)); s5 = np.sqrt(np.maximum(cv2.blur(g * g, (5, 5)) - s5 * s5, 0)); even = cv2.erode(s5, np.ones((7, 7), np.uint8)) * 2.4 / S_       # no calm spot inside
+    def turned(x, y, t, h=80, v=80):
+        co, si = np.cos(t), np.sin(t); M = np.array([[co, -si, x - h * co + v * si], [si, co, y - h * si - v * co]]); return M, cv2.warpAffine(g, M, (2 * h + 1, 2 * v + 1), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    for kind, mask, part, k in (('dots', np.sqrt(l2) > .33 * sd, .93, 9), ('bars', (l2 < .12 * l1) & (np.sqrt(l1) > .3 * sd), .95, 4)):
+        good = (lively > .28) & (np.minimum(ax, ay) > .09) & (even > .5) if kind == 'dots' else lively > .15       # measured on 240 made-up labels: every one is above this
+        ys, xs = np.nonzero((cv2.blur((mask & (sd > 5)).astype(np.float32), (k, k)) > part) & good); o = np.argsort(-(lively * even if kind == 'dots' else l1 / sd ** 2)[ys, xs], kind='stable'); xs, ys = xs[o], ys[o]; o = np.sort(np.unique(ys // 3 * W + xs // 3, return_index=True)[1])[:30000]; xs, ys = xs[o], ys[o]       # one of each 3 x 3 pixels, the clearest first
+        if kind == 'bars' and len(xs):                                      # three short lines across each place: many changes, and the same on all three
+            t = np.arctan2(X2[ys, xs], D2[ys, xs])[:, None] / 2; u = np.arange(-28, 29)[None]; L = [cv2.remap(g, (xs[:, None] + u * np.cos(t) - v * np.sin(t)).astype(np.float32), (ys[:, None] + u * np.sin(t) + v * np.cos(t)).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for v in (-3, 0, 3)]
+            z = [l - l.mean(1, keepdims=True) for l in L]; z = [l / (np.sqrt((l * l).sum(1, keepdims=True)) + 1e-6) for l in z]; m = L[0] + L[1] + L[2]; up = m > (np.percentile(m, 15, axis=1) + np.percentile(m, 85, axis=1))[:, None] / 2
+            o = ((z[0] * z[1]).sum(1) > .7) & ((z[2] * z[1]).sum(1) > .7) & ((up[:, 1:] != up[:, :-1]).sum(1) >= 6); xs, ys = xs[o], ys[o]
+        seen = np.zeros((H, W), bool); n = 0
+        for x, y in zip(xs.tolist(), ys.tolist()):
+            if seen[y, x]: continue
+            seen[max(y - 2, 0):y + 3, max(x - 2, 0):x + 3] = True
+            if n > 800: break                                                # only the slow looks count
+            if any(abs(x - X) + abs(y - Y) < w * .8 for X, Y, w, _, t in out if t[0] != 'm'): continue
+            if kind == 'bars':
+                n += 1; t = float(np.arctan2(X2[y, x], D2[y, x]) / 2); M, p = turned(x, y, t, 230, 70); v = _strip(p, 7, probe) or _strip(p, 4, probe)
+                if v: q = M @ np.array([(v[0] + v[1]) / 2, (v[2] + v[3]) / 2, 1]); out.append((float(q[0]), float(q[1]), v[1] - v[0], 'bars', ('small barcode (%d bars and gaps)' if v[5] else 'maybe a tiny barcode (%d bars and gaps)') % v[4])); 
+                continue
+            v, (x0, y0, x1, y1) = _fine(g, x, y); mid = (x0 + x1) / 2, (y0 + y1) / 2
+            if v and _is_code(v) > 1: seen[y0:y1, x0:x1] = True
+            n += v is not None
+            if not v or _is_code(v) < 2:
+                first = v and _is_code(v); C, D = float(C4[y, x]), float(S4[y, x]); t = np.arctan2(D, C) / 4
+                if probe is not None and v: probe.append((mid, v))
+                if first: out.append((*mid, max(v['w'], v['h']), 'dots', 'maybe a tiny code (%d x %d pixels)' % (v['w'], v['h'])))
+                if np.hypot(C, D) < .2 * float(M4[y, x]) or abs(np.degrees(t)) < 1.2: continue
+                n += 1; M, p = turned(x, y, t); v, (x0, y0, x1, y1) = _fine(p, 80, 80, .42); mid = tuple(float(z) for z in M @ np.array([(x0 + x1) / 2, (y0 + y1) / 2, 1]))
+                if not (v and _is_code(v)): continue
+            if probe is not None: probe.append((mid, v))
+            out.append((*mid, max(v['w'], v['h']), 'dots', ('small label full of fine dots, like a printed code (%d x %d pixels)' if _is_code(v) > 1 else 'maybe a tiny code (%d x %d pixels)') % (v['w'], v['h'])))
+    keep = []
+    for o in sorted(out, key=lambda o: (o[4][0] == 'm', -o[2])):              # the sure ones first, each place once
+        if not any(abs(o[0] - k[0]) + abs(o[1] - k[1]) < max(o[2], k[2]) for k in keep): keep.append(o)
+    return keep
+
+
 def codes(img):
     """[(what, x, y, width)] of everything that looks like a code, in every layer"""
     out = []
     for name, g in layers(img):
         for s, p, d1, d2, n, what in code_squares(g): c = p + (d1 + d2) / 2; out.append((what, *c, np.hypot(*d1) * n / (n - 7), name))
         for x, y, w, kind, what in fields(g): out.append((what, x, y, w, name))
+        for f in (1, .5):                                                   # as it is, and at half size; a label is never printed in one colour channel only
+            if name in ('picture', 'see-through part'): out += [(what, x / f, y / f, w / f, name) for x, y, w, kind, what in labels(g if f == 1 else cv2.resize(g, None, fx=f, fy=f, interpolation=cv2.INTER_AREA))]
     keep = []
-    for o in out:
+    for o in sorted(out, key=lambda o: o[0][0] == 'm'):                     # 'maybe' last
         if not any(abs(o[1] - k[1]) + abs(o[2] - k[2]) < max(o[3], k[3]) for k in keep): keep.append(o)
     return keep
 
@@ -394,13 +543,16 @@ def check(data):
     if img is None: return 'CANNOT', ['this picture cannot be opened'], []
     if min(img.shape[:2]) < 8: return 'PASS', [], []
     if max(img.shape[:2]) > 4096: k = 4096 / max(img.shape[:2]); img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-    say, spots, verdict = [], [], 'PASS'
-    for what, x, y, w, layer in codes(img): say.append(('LOOK' if 'without dots' in what else 'FAIL', '%s at pixel %d, %d, %d wide%s' % (what, x - w / 2, y - w / 2, w, '' if layer == 'picture' else ' (%s)' % layer))); spots.append((float(x), float(y), float(w)))
+    say, spots, verdict, H = [], [], 'PASS', img.shape[0]
     lines = read(img) if img[..., :3].std() > .5 or img.ndim == 3 and img.shape[2] == 4 and img[..., 3].std() > .5 else []
-    sure = [l[:2] for l in lines if l[1] > .6]
+    sure = [l[:2] for l in lines if l[1] > .6]; letters = [(l[1], np.array(l[2])) for l in lines]; over = []
     if len(sure) * 2 < len(lines):        # mostly unreadable: car pictures are often stored upside down or mirrored, so read it turned over too (no phone numbers there: rows of keys look like one)
-        over = [l[:2] for l in read(cv2.flip(img, 0)) if l[1] > .45]
-        say += [(v, 'upside down, ' + w) for v, w in words(over) if not w.startswith('a phone') and (sum(o[1] > .6 for o in over) > len(sure) or not w.startswith('text'))]
+        over = [l for l in read(cv2.flip(img, 0)) if l[1] > .45]; letters += [(l[1], np.array(l[2]) * [1, -1] + [0, H]) for l in over]; over = [l[:2] for l in over]
+    for what, x, y, w, layer in codes(img):
+        tiny = what.startswith(('small label', 'maybe'))
+        if tiny and any(p > (.9 if what[0] == 's' else .7) and b[:, 0].min() - 2 < x < b[:, 0].max() + 2 and b[:, 1].min() - 2 < y < b[:, 1].max() + 2 for p, b in letters): continue        # it reads as letters
+        say.append(('LOOK' if 'without dots' in what or what.startswith('maybe') else 'FAIL', '%s at pixel %d, %d, %d wide%s' % (what, x - w / 2, y - w / 2, w, '' if layer == 'picture' else ' (%s)' % layer))); spots.append((float(x), float(y), float(w)))
+    say += [(v, 'upside down, ' + w) for v, w in words(over) if not w.startswith('a phone') and (sum(o[1] > .6 for o in over) > len(sure) or not w.startswith('text'))]
     lines = [l for l in lines if l[1] >= .3]; say += words([l[:2] for l in lines])
     for t, s, b in lines:
         if s > .6: b = np.array(b); spots.append((*b.mean(0).tolist(), float(np.ptp(b, 0).max())))
@@ -474,12 +626,12 @@ def sheet(rows, path, size=300, cols=6):
     for n, v, what, spots, b in rows:
         i = cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_UNCHANGED)
         if i is None: continue
-        i = i if i.ndim == 3 else i[..., None]; a = i[..., 3:] / 255. if i.shape[2] == 4 else 1.; i = (i[..., :3] * a + 90 * (1 - a)).astype(np.uint8); i = i if i.shape[2] == 3 else np.repeat(i, 3, 2); k = size / max(i.shape[:2]); i = cv2.resize(i, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); t = np.full((size + 34, size + 6, 3), 30, np.uint8); t[:i.shape[0], :i.shape[1]] = i
+        i = (i / 257).astype(np.uint8) if i.dtype == np.uint16 else i; i = i if i.ndim == 3 else i[..., None]; a = i[..., 3:] / 255. if i.shape[2] == 4 else 1.; i = (i[..., :3] * a + 90 * (1 - a)).astype(np.uint8); i = i if i.shape[2] == 3 else np.repeat(i, 3, 2); k = size / max(i.shape[:2]); i = cv2.resize(i, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); t = np.full((size + 34, size + 6, 3), 30, np.uint8); t[:i.shape[0], :i.shape[1]] = i
         for x, y, w in spots: cv2.rectangle(t, (int((x - w / 2) * k), int((y - w / 2) * k)), (int((x + w / 2) * k), int((y + w / 2) * k)), (0, 0, 255), 1)
-        cv2.putText(t, '%d %s %s' % (len(tiles) + 1, v, os.path.basename(n)[-34:]), (3, size + 13), 0, .38, (255, 255, 255), 1, cv2.LINE_AA); cv2.putText(t, '; '.join(what).encode('ascii', '?').decode()[:52], (3, size + 28), 0, .34, (120, 220, 255), 1, cv2.LINE_AA); tiles.append(t)
+        cv2.putText(t, '%d %s %s' % (len(tiles) + 1, v, os.path.basename(n)[-34:]), (3, size + 13), 0, .38, (255, 255, 255), 1, cv2.LINE_AA); cv2.putText(t, '; '.join(what).encode('ascii', 'replace').decode()[:52], (3, size + 28), 0, .34, (120, 220, 255), 1, cv2.LINE_AA); tiles.append(t)
     if not tiles: return print('nothing to show')
     while len(tiles) % cols: tiles.append(np.zeros_like(tiles[0]))
-    cv2.imwrite(path, np.vstack([np.hstack(tiles[k:k + cols]) for k in range(0, len(tiles), cols)])); print('sheet:', path)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True); print('sheet:' if cv2.imwrite(path, np.vstack([np.hstack(tiles[k:k + cols]) for k in range(0, len(tiles), cols)])) else 'COULD NOT WRITE the sheet:', path)
 
 
 def main():

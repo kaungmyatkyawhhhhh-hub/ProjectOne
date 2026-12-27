@@ -1,0 +1,51 @@
+{
+ "id": "pleiad_gdb",
+ "paint": [
+  30,
+  84,
+  165
+ ],
+ "paint_why": "lighter rally blue, less violet: bumper of the real 2006 car in even shade is 32, 79, 152, ours came out 20, 40, 160 with 30, 56, 140 set",
+ "looks": [
+  {
+   "part": "Body_Exhaust",
+   "look": "alu",
+   "colour": [
+    166,
+    165,
+    162
+   ],
+   "why": "big single tip is bright steel on the real car, was brownish"
+  },
+  {
+   "part": "Body_Chrome",
+   "look": "metal",
+   "colour": [
+    104,
+    102,
+    99
+   ],
+   "why": "silencer behind it: dull steel, a bit darker than the tip"
+  }
+ ],
+ "pictures": [
+  {
+   "part": "Body_Lamp",
+   "png": "pleiad_gdb_lamp.png",
+   "kind": "colour",
+   "why": "headlamp on the real car: light chrome bowl, bright ring round a dark projector eye, grey housing; ours was one flat grey. Only the front lamps' places are changed"
+  },
+  {
+   "part": "Body_Engine",
+   "png": "pleiad_gdb_engine.png",
+   "kind": "colour",
+   "why": "real sports badge on the engine and a small red one beside it: plain grey now"
+  }
+ ],
+ "left": [
+  "tail lamps (red upper half, clear lower half with two chrome ringed lenses): tail lamp helper; they share pleiad_gdb_lamp.png",
+  "black window frames, wipers, grille and vent frames: already done by JdmSkins27 after the game pictures were taken, agree with the photos in the preview",
+  "wheels (satin gold): wheel helper",
+  "REAL MARK, inside: sports badge on SteeringWheel_t22 hub, in the dials (Body_CabinDetail) and on the seat backs (Body_CabinCloth, Body_CabinMetal near 0.51..0.67, z 1.0); goes with the new inside"
+ ]
+}

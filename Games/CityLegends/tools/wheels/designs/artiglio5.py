@@ -25,6 +25,7 @@ INFO = dict(
     barrel_rgb=(24, 24, 26),
     caliper_rgb=(222, 92, 24),
     photo="Artiglio5",
+    tol=0.0011,
 )
 
 
@@ -34,23 +35,24 @@ def build(w):
     arm = w.area(
         [(0.10, 0.10), (0.225, 0.150), (0.262, 0.140), (0.30, 0.135), (0.40, 0.128), (0.50, 0.124), (0.60, 0.120), (0.70, 0.117), (0.80, 0.115), (0.925, 0.113),
          (0.955, 0.0), (0.930, -0.190), (0.903, -0.156), (0.880, -0.121), (0.850, -0.087), (0.812, -0.053), (0.770, -0.022), (0.720, 0.002), (0.670, 0.022), (0.620, 0.036),
-         (0.570, 0.045), (0.520, 0.048), (0.470, 0.046), (0.420, 0.037), (0.380, 0.021), (0.352, 0.001), (0.330, -0.024), (0.300, -0.055), (0.270, -0.090), (0.246, -0.130), (0.230, -0.162), (0.214, -0.192), (0.10, -0.12)],
-        round=0.009,
+         (0.570, 0.045), (0.520, 0.048), (0.470, 0.046), (0.420, 0.037), (0.380, 0.021), (0.352, 0.001), (0.330, -0.024), (0.300, -0.055), (0.272, -0.092), (0.248, -0.130), (0.231, -0.163), (0.210, -0.194), (0.10, -0.12)],
+        round=0.009, soft=0.03,  # (soft: a fillet where the window ends between two arms)
     )
     front = arm.join(disc(0.270), 0.035).join(ring(0.915, 1.0), 0.007)
-    # the bolt wells: wide scoops that run out into the arm and open sideways into the big window; between them the middle stands up
-    well = w.bar([(0.232, 0.050, 0.150), (0.268, 0.056, 0.130)]).join(w.bar([(0.236, 0.05, 0.10), (0.225, 0.20, 0.13)]), 0.02)
-    w.layer(Tuck(front), edge=0.009, wall=lambda r: 0.13 - 0.03 * r, draft=0.2, relief=[lift(disc(0.172), 0.020, 0.014), sink(well, 0.080, 0.016)])
+    # the bolt wells: clean deep tubes, a little longer than wide; between them the round plate in the middle stands up
+    well = w.bar([(0.230, 0.049, 0.128), (0.252, 0.053, 0.126)])
+    plate = disc(0.206) | well.grow(-0.009)  # (its step crosses a well only on the well's floor)
+    w.layer(Tuck(front), edge=0.009, wall=lambda r: 0.13 - 0.03 * r, draft=0.2, relief=[lift(plate, 0.012, 0.006), sink(well, 0.080, 0.007)])
     # the second arm, deeper, from under the boss to the rim's inner wall
     low = w.area(
-        [(0.18, 0.015), (0.330, 0.0), (0.350, -0.018), (0.375, -0.034), (0.410, -0.044), (0.45, -0.047), (0.55, -0.052), (0.65, -0.056), (0.738, -0.057), (0.765, -0.049), (0.80, -0.026), (0.95, 0.0),
-         (0.95, -0.200), (0.80, -0.190), (0.75, -0.185), (0.65, -0.177), (0.55, -0.171), (0.45, -0.166), (0.35, -0.163), (0.20, -0.158), (0.16, -0.10)],
-        round=0.006,
+        [(0.18, 0.015), (0.330, 0.0), (0.352, -0.028), (0.392, -0.0435), (0.745, -0.0575), (0.775, -0.047), (0.80, -0.026), (0.95, 0.0),
+         (0.95, -0.1965), (0.16, -0.152), (0.16, -0.10)],  # (both long edges dead straight)
+        round=0.016,
     )
     under = [(0.12, 0.125), (0.25, 0.108), (0.32, 0.092), (0.45, 0.074), (0.60, 0.060), (0.75, 0.046), (0.90, 0.038), (1.0, 0.036)]
     if w.deep:  # (the wide rear wheel: the same extra depth as the main arm gets)
         under = [(r, d + w.deep * min(1.0, (1 - r) / 0.8) ** 1.2) for r, d in under]
     w.layer(low, bowl=under, edge=0.009, wall=0.085, draft=0.15)
-    w.bolts(r=0.240, n=5, turn=w.turn + 12, level=0.066, size=0.046, style="hex")
-    w.cap(r=0.112, height=0.026, dome=0.008, ring=True)
+    w.bolts(r=0.240, n=5, turn=w.turn + 12, level=0.062, size=0.044, style="hex")
+    w.cap(r=0.112, height=0.022, dome=0.006, ring=True)
     finish(w)

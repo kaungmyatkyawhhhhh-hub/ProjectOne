@@ -1,0 +1,11 @@
+{ "id": "pleiad_gc8",
+  "paint": [24, 70, 160], "paint_why": "mica blue, less violet and lighter: door of the real 1998 car in the sun is 40, 76, 153, ours came out 33, 43, 125 with 28, 50, 140 set",
+  "looks": [
+    {"part": "Body_Grille", "look": "keep", "tint": [255, 112, 92], "why": "mesh of grille and lower intake is black on the real car, ours had teal blue wires (16, 102, 140); the wires become dark grey"} ],
+  "left": [
+    "tail lamps: tail lamp helper",
+    "white window frames, headlamps, amber corner and wing lamps, wheel arch liners, exhaust: already done by JdmSkins27 after the game pictures were taken, agree with the photos in the preview",
+    "wipers are dark grey, black on the real car: they are cut out as moving parts (tools/cars/cut_moves.json)",
+    "small white triangle at the front of the bonnet and white scraps at the front of the sill: seen in the game, not in the offline model",
+    "light-blue door panel: inside, another helper",
+    "wheels (satin gold) and bright red calipers: wheel helper" ] }

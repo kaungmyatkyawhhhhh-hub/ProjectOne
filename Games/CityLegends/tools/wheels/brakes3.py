@@ -3,6 +3,7 @@ rim's outer edge, x -0.48..0.48, +x = the outer face; every piece fills that box
 and Size (Y and Z times discSize / 0.74, see RimSwap3).
   python tools/wheels/brakes3.py            build, bake (waits for build/swarm/heavy.lock), look, 3D gate files
   python tools/wheels/brakes3.py files      the same files for the game, only three small looks: light, takes no lock
+  python tools/wheels/brakes3.py cal1       only the sliding caliper anew (brakes3_cal1.glb), the pictures stay as uploaded
   python tools/wheels/brakes3.py quick      build and one quick look, no lock, nothing written for the game
   python tools/wheels/brakes3.py fit        every finished design against barrel, disc and calipers (no Blender needed)
 
@@ -138,13 +139,16 @@ def front_strip(m, kind, columns, section, up, half):
     for a, b in zip(mid, mid[1:] + mid[:1]):
         ln.append(ln[-1] + math.hypot((a[0] - b[0]) * 0.85, a[1] - b[1]))
     vs = [v0 + (v1 - v0) * q / ln[-1] for q in ln]
+    # (28 Dec 2026: the sliding caliper lost its spring wire: no photo we have shows one across the gap; the picture that is already
+    # uploaded has the wire's shadow at 0.15 to 0.21 of the strip: the edge ends below it, the front starts above it)
+    first, last = ({2: v0 + (v1 - v0) * 0.225}, {1: v0 + (v1 - v0) * 0.13}) if kind == "1" else ({}, {})
     ang = [math.radians(up + half * e) for e in columns]
     us = [0.02 + 0.96 * (e + 1) / 2 for e in columns]
     k = len(mid)
     for j in range(len(columns) - 1):
         for i in range(k):
             h = (i + 1) % k
-            m.quad([polar(*rings[j][i], ang[j]), polar(*rings[j][h], ang[j]), polar(*rings[j + 1][h], ang[j + 1]), polar(*rings[j + 1][i], ang[j + 1])], [(us[j], vs[i]), (us[j], vs[i + 1]), (us[j + 1], vs[i + 1]), (us[j + 1], vs[i])])
+            m.quad([polar(*rings[j][i], ang[j]), polar(*rings[j][h], ang[j]), polar(*rings[j + 1][h], ang[j + 1]), polar(*rings[j + 1][i], ang[j + 1])], [(us[j], first.get(i, vs[i])), (us[j], last.get(i, vs[i + 1])), (us[j + 1], last.get(i, vs[i + 1])), (us[j + 1], first.get(i, vs[i]))])
     m.quad([polar(*p, ang[0]) for p in rings[0]][::-1], [swatch("paintdark")] * k)
     m.quad([polar(*p, ang[-1]) for p in rings[-1]], [swatch("paintdark")] * k)
 
@@ -216,10 +220,6 @@ def sliding_caliper():
     arc(m, [(-0.004, 0.532), (0.02, 0.532), (0.02, 0.566), (-0.004, 0.566)], ang(-1.5), ang(1.5), 6, swatch("iron"))
     arc(m, [(-0.006, 0.545), (-0.015, 0.545), (-0.015, 0.745), (-0.006, 0.745)], ang(-1.0), ang(1.0), 4, swatch("back"))
     arc(m, [(-0.015, 0.52), (-0.027, 0.52), (-0.027, 0.725), (-0.015, 0.725)], ang(-0.98), ang(0.98), 4, swatch("friction"))
-    # the spring clip over the fingers
-    clip = [(-1.02, 0.66, 0.05), (-0.86, 0.60, 0.098), (-0.5, 0.592, 0.104), (0, 0.604, 0.107), (0.5, 0.592, 0.104), (0.86, 0.60, 0.098), (1.02, 0.66, 0.05)]
-    for (e0, r0, x0), (e1, r1, x1) in zip(clip, clip[1:]):
-        m.quad([polar(x0, r0 - 0.007, ang(e0)), polar(x0, r0 + 0.007, ang(e0)), polar(x1, r1 + 0.007, ang(e1)), polar(x1, r1 - 0.007, ang(e1))], [swatch("steel")] * 4)
     return m
 
 
@@ -264,7 +264,7 @@ def read_glb(p):
 def by_radius(tri, bins, pick):
     """the smallest (or biggest) x of the triangles in every radius bin, sampled inside them"""
     rng = np.random.default_rng(1)
-    tri = tri[np.abs(tri[:, :, 0]).max(1) < RX - 0.012]  # (without the slivers that fill the box)
+    tri = tri[np.hypot(tri[:, :, 1], tri[:, :, 2]).max(1) < 1.03]  # (without the slivers in the box's corners)
     w = np.vstack([np.eye(3), rng.dirichlet((0.7, 0.7, 0.7), 24)])
     s = np.einsum("kj,tjc->tkc", w, tri).reshape(-1, 3)
     i = np.digitize(np.hypot(s[:, 1], s[:, 2]), bins) - 1
@@ -447,7 +447,8 @@ def inside():
     import bpy
     from mathutils import Matrix, Vector
 
-    quick, light = "quick" in sys.argv, "files" in sys.argv
+    quick, one = "quick" in sys.argv, "cal1" in sys.argv
+    light = one or "files" in sys.argv
     T0 = time.time()
     say = lambda *a: print("[%5.1fs]" % (time.time() - T0), *a, flush=True)
     for o in list(bpy.data.objects):
@@ -522,7 +523,7 @@ def inside():
     # ---- shade of the calipers: baked with a disc in place
     size = 512
     ao = np.zeros((size, size), np.float32)
-    for k in "641":
+    for k in "" if one else "641":
         t = objs["R2_Cal%sA" % k]
         for o in objs.values():
             o.hide_render = o is not t and o.name != "R2_Disc3P"
@@ -547,22 +548,27 @@ def inside():
         v0, v1 = int((STRIP[k][0] - 0.009) * size), int((STRIP[k][1] + 0.009) * size)
         ao[v0:v1] = a[v0:v1]
         t.data.materials.clear()
-    ao = np.repeat(np.repeat(ao, 2, 0), 2, 1)
-    for _ in range(3):
-        ao = (ao + np.roll(ao, 1, 0) + np.roll(ao, -1, 0) + np.roll(ao, 1, 1) + np.roll(ao, -1, 1)) / 5
-    say("shade baked, %.2f to %.2f" % (np.percentile(ao[: int(0.88 * 1024)], 5), ao.max()))
-    D, C = disc_pictures(), caliper_pictures(ao)
-    img = {
-        "disc3_col": png("disc3_col", D["col"]),
-        "disc3_nrm": png("disc3_nrm", D["nrm"]),
-        "disc3_rgh": png("disc3_rgh", half(D["rgh"])),
-        "disc3_mtl": png("disc3_mtl", half(D["mtl"])),
-        "disc3_glow": png("disc3_glow", half(half(D["glow"]))),
-        "cal3_col": png("cal3_col", C["col"]),
-        "cal3_rgh": png("cal3_rgh", half(C["rgh"])),
-        "cal3_mtl": png("cal3_mtl", half(C["mtl"])),
-    }
-    say("pictures written")
+    if one:
+        names = ["disc3_" + q for q in ("col", "nrm", "rgh", "mtl", "glow")] + ["cal3_" + q for q in ("col", "rgh", "mtl")]
+        img = {q: bpy.data.images.load(os.path.join(SYNC, q + ".png")) for q in names}
+        img["cal3_col"].alpha_mode = "CHANNEL_PACKED"
+    else:
+        ao = np.repeat(np.repeat(ao, 2, 0), 2, 1)
+        for _ in range(3):
+            ao = (ao + np.roll(ao, 1, 0) + np.roll(ao, -1, 0) + np.roll(ao, 1, 1) + np.roll(ao, -1, 1)) / 5
+        say("shade baked, %.2f to %.2f" % (np.percentile(ao[: int(0.88 * 1024)], 5), ao.max()))
+        D, C = disc_pictures(), caliper_pictures(ao)
+        img = {
+            "disc3_col": png("disc3_col", D["col"]),
+            "disc3_nrm": png("disc3_nrm", D["nrm"]),
+            "disc3_rgh": png("disc3_rgh", half(D["rgh"])),
+            "disc3_mtl": png("disc3_mtl", half(D["mtl"])),
+            "disc3_glow": png("disc3_glow", half(half(D["glow"]))),
+            "cal3_col": png("cal3_col", C["col"]),
+            "cal3_rgh": png("cal3_rgh", half(C["rgh"])),
+            "cal3_mtl": png("cal3_mtl", half(C["mtl"])),
+        }
+        say("pictures written")
 
     # ---- materials to look at it
     def material(name, col, nrm=None, rgh=None, mtl=None, tint=None, flat=None):
@@ -672,19 +678,21 @@ def inside():
         return o
 
     sets = [("6C", "R2_Disc3C", "R2_Cal6A", 3), ("4D", "R2_Disc3D", "R2_Cal4A", 0), ("1P", "R2_Disc3P", "R2_Cal1A", 1)]
-    for tag, d, c, i in [] if light else sets:
+    for tag, d, c, i in sets[2:] if one else [] if light else sets:
         show = stage + [objs[d], paint(objs[c], i)]
-        shoot("look_%s_front" % tag, 560 if quick else 900, (40, 0, 0), 1.02, show)
-        shoot("look_%s_near" % tag, 560 if quick else 900, (7, -5, 1.6), 0.42, show, look=(0, 0.62, 0.08))
+        shoot("look_%s_front" % tag, 560 if quick or one else 900, (40, 0, 0), 1.02, show)
+        shoot("look_%s_near" % tag, 560 if quick or one else 900, (7, -5, 1.6), 0.42, show, look=(0, 0.62, 0.08))
     if quick:
         say("quick look done")
         return
     a, b_ = objs["R2_Disc3C"], paint(objs["R2_Cal6A"], 3)
-    for tag, loc in (("front", (40, 0, 0)), ("back", (-14, 5, 2)), ("side", (0.0, -14, 0.0)), ("threequarter", (9, -7, 2.5))):
+    for tag, loc in () if one else (("front", (40, 0, 0)), ("back", (-14, 5, 2)), ("side", (0.0, -14, 0.0)), ("threequarter", (9, -7, 2.5))):
         shoot("brakes3_" + tag, 420, loc, 0.9, [a, b_])
     # behind real spokes (a finished design, only to look)
-    g = os.path.join(ROOT, "build", "wheels3", "Bnw791", "Bnw791_look.glb")
-    if os.path.exists(g):
+    for wheel in ("BnwFlare10", "Toyoka16") if one else ("Bnw791",):
+        g = os.path.join(ROOT, "build", "wheels3", wheel, wheel + "_look.glb")
+        if not os.path.exists(g):
+            continue
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=g)
         new = [o for o in bpy.data.objects if o not in before]
@@ -692,9 +700,9 @@ def inside():
             if o.parent is None:
                 o.scale = tuple(a * b for a, b in zip(o.scale, (sx, 1, 1)))
         face = [o for o in new if o.type == "MESH" and o.name.split("_")[-1].split(".")[0] in ("Face", "Cap", "Nuts")]
-        for tag, d, c, i in sets:
-            show = stage + face + [objs[d], paint(objs[c], i)]
-            shoot("wheel_%s" % tag, 640 if light else 900, (9, -5, 1.8), 1.02, show)
+        for tag, d, c, i in sets[2:] if one else sets:
+            show = stage + face + [objs[d], paint(objs[c], 2 if one else i)]
+            shoot("wheel_%s" % tag + (wheel if one else ""), 640 if light else 900, (9, -5, 1.8), 1.02, show)
         for o in new:
             bpy.data.objects.remove(o)
     say("looked at")
@@ -732,10 +740,11 @@ def inside():
         want = np.array([RX, 1, 1])
         assert np.abs(co.max(0) - want).max() < 1e-4 and np.abs(co.min(0) + want).max() < 1e-4, "box of " + o.name
 
-    def export(path, keep):
-        old = {o: list(o.data.materials) for o in objs.values()}
+    def export(path, keep, only=""):
+        some = {k: o for k, o in objs.items() if only in k}
+        old = {o: list(o.data.materials) for o in some.values()}
         bpy.ops.object.select_all(action="DESELECT")
-        for k, o in objs.items():
+        for k, o in some.items():
             if not keep:
                 o.data.materials.clear()
                 o.data.materials.append(material("m_" + k, None, flat=((204, 204, 204), 0, 0.5)))
@@ -754,7 +763,9 @@ def inside():
     import shutil
 
     os.makedirs(SYNC, exist_ok=True)
-    for f in ["brakes3.glb"] + [k + ".png" for k in img]:
+    if one:
+        export(os.path.join(OUT, "brakes3_cal1.glb"), False, "R2_Cal1")
+    for f in ["brakes3.glb", "brakes3_cal1.glb"] if one else ["brakes3.glb"] + [k + ".png" for k in img]:
         shutil.copy(os.path.join(OUT, f), os.path.join(SYNC, f))
     say("done:", {k: len(o.data.polygons) for k, o in objs.items()})
 
@@ -779,7 +790,7 @@ def sheet():
 def main():
     if "fit" in sys.argv:
         return fit()
-    how = [q for q in ("quick", "files") if q in sys.argv]
+    how = [q for q in ("quick", "files", "cal1") if q in sys.argv]
     lock = os.path.join(ROOT, "build", "swarm", "heavy.lock")
     if not how:
         while True:

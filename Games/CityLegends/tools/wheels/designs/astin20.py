@@ -5,7 +5,7 @@ https://assets.autobuzz.my/wp-content/uploads/2022/09/01115857/2022-aston-martin
 
 import math
 
-from wheelkit import disc, lift, sink
+from wheelkit import disc, lift, ring, sink
 
 INFO = dict(
     name="Astin20",
@@ -20,10 +20,10 @@ INFO = dict(
     tyre_front=(0.285, 0.784, 0.82),
     tyre_rear=(0.325, 0.779, 0.82),
     deep=0.05,
-    paint=((70, 72, 78), 0.45, 0.42),
+    paint=((93, 95, 102), 0.5, 0.36),
     cap_rgb=(40, 41, 45),
     bolt_rgb=(22, 22, 24),
-    barrel_rgb=(46, 47, 51),
+    barrel_rgb=(58, 60, 65),
     caliper_rgb=(235, 205, 30),
     photo="Astin20",
 )
@@ -49,11 +49,11 @@ def build(w):
         small = [(0.486, 0.188), (0.497, 0.168), (0.53, 0.164), (0.90, 0.180), *arc(r1, 11.35, 26.3), (0.79, 0.397), (0.60, 0.276), (0.505, 0.212)]
         return mid | thin | w.area(small, round=k) | w.area([(u, -s) for u, s in small], round=k)
 
-    hole = windows(0.92, 0.014)
-    slope = windows(0.963, 0.014) - disc(0.88)
-    # the broad arms: a flat top that stands a little proud and runs over the rim's edge
+    hole = windows(0.938, 0.030)
+    # the broad arms: a flat top a little proud of the thin arms; the rim lies as high, so they run out flush
     broad = w.area([(0.30, 0.097), (0.40, 0.099), (0.90, 0.126), (1.03, 0.132), (1.03, 0.180), (0.90, 0.172), (0.53, 0.155), (0.42, 0.140)], round=0.01, mirror=True)
     seat = w.hole(0.205, 0, 0.053, turn=between)
-    w.layer(disc(1.0).cut(hole, 0.004), edge=0.008, wall=lambda r: 0.24 - 0.10 * r, draft=0.14, relief=[sink(slope, 0.045, 0.043), lift(broad, 0.012, 0.007), sink(seat, 0.09, 0.008)])
+    w.layer(disc(1.0).cut(hole, 0.004), edge=0.008, wall=lambda r: 0.24 - 0.10 * r, draft=0.14, relief=[lift(broad | ring(0.944, 1.2), 0.012, 0.007), sink(seat, 0.09, 0.008)])
+    w.layer(ring(0.868, 0.955), bowl=[(0.0, 0.088), (0.868, 0.088), (0.955, 0.072), (1.05, 0.072)], edge=0.008, wall=0.035, draft=0.05)  # the second ledge
     w.bolts(r=0.205, n=5, turn=between, level=0.085, size=0.030)
     w.cap(r=0.106, height=0.010, dome=0.010)

@@ -1,0 +1,117 @@
+{
+ "id": "pleiad_zc6",
+ "paint": [
+  214,
+  28,
+  33
+ ],
+ "paint_why": "red a little lighter: rear bumper of the real car is 194, 31, 47, ours came out 161, 29, 49 with 200, 30, 36 set",
+ "looks": [
+  {
+   "part": "Body_Exhaust",
+   "look": "chrome",
+   "why": "round tips are bright chrome on the real car, ours were tan"
+  }
+ ],
+ "cuts": [
+  {
+   "part": "Body_Exhaust",
+   "at": [
+    0,
+    -1.27,
+    5.84
+   ],
+   "about": true,
+   "single": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    14,
+    14,
+    15
+   ],
+   "boxes": [
+    [
+     1.17,
+     -1.43,
+     5.98,
+     1.51,
+     -1.11,
+     6.03,
+     61
+    ],
+    [
+     -1.51,
+     -1.43,
+     5.98,
+     -1.17,
+     -1.11,
+     6.03,
+     61
+    ],
+    [
+     1.22,
+     -1.36,
+     5.5,
+     1.46,
+     -1.18,
+     6.08,
+     137
+    ],
+    [
+     -1.46,
+     -1.36,
+     5.5,
+     -1.22,
+     -1.18,
+     6.08,
+     137
+    ]
+   ],
+   "why": "inside of the tips is sooty black"
+  },
+  {
+   "part": "Body_Lamp",
+   "at": [
+    0,
+    -0.13,
+    0.18
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "gloss",
+   "colour": [
+    205,
+    100,
+    14
+   ],
+   "boxes": [
+    [
+     -2.67,
+     -0.51,
+     -4.84,
+     -2.6,
+     -0.26,
+     -4.4,
+     12
+    ],
+    [
+     2.6,
+     -0.51,
+     -4.84,
+     2.67,
+     -0.26,
+     -4.4,
+     12
+    ]
+   ],
+   "why": "plate behind the front wing marker: the marker is clear amber on the real car, ours looked flat tan because this plate was light grey"
+  }
+ ],
+ "left": [
+  "tail lamps, black window frames, mirror foot, grille, fog corners, headlamp housing: already done by JdmSkins27 after the game pictures were taken, agree with the photos in the preview",
+  "red centre lamp in the lower rear panel: tail lamp helper",
+  "wheels: wheel helper",
+  "REAL MARK, inside: maker's sign on the hub of SteeringWheel_t17; goes with the new inside"
+ ]
+}

@@ -5,7 +5,7 @@ traced, rear wheel compared; that car's wheel is copper, the blue car's black)""
 
 import math
 
-from wheelkit import disc
+from wheelkit import disc, ring, sink
 
 INFO = dict(
     name="BugottiP10",
@@ -19,10 +19,10 @@ INFO = dict(
     tyre_front=(0.285, 0.679, 0.82),
     tyre_rear=(0.355, 0.711, 0.82),
     deep=0.04,
-    paint=((14, 14, 15), 0.1, 0.24),
+    paint=((40, 41, 45), 0.55, 0.16),
     cap_rgb=(12, 12, 13),
     bolt_rgb=(26, 26, 28),
-    barrel_rgb=(16, 16, 17),
+    barrel_rgb=(30, 31, 34),
     caliper_rgb=(20, 110, 190),
     photo="BugottiP10",
     tol=0.0010,
@@ -47,6 +47,11 @@ def from_spoke(pts):
     return out
 
 
+def rings(*rr):
+    """circles in the mesh without changing the shape, so a hollow hub mirrors one clean curve"""
+    return [sink(disc(b), 0.0, b - a) for a, b in zip(rr[::2], rr[1::2])]
+
+
 def build(w):
     w.bowl([(0.0, 0.162), (0.125, 0.162), (0.148, 0.157), (0.170, 0.143), (0.20, 0.110), (0.235, 0.068), (0.265, 0.040), (0.30, 0.021), (0.35, 0.013), (0.45, 0.010), (0.70, 0.005), (0.95, 0.0), (1.0, 0.0)])
     window = w.area(both([(0.372, 0.0), (0.377, 0.052), *from_spoke([(0.44, 0.046), (0.55, 0.037), (0.70, 0.028), (0.85, 0.021), (0.905, 0.018)]), *arc(0.925, 16.7, 0, 5)]), round=0.024, n=10, turn=w.turn + 18)
@@ -54,9 +59,12 @@ def build(w):
     w.layer(
         disc(1.0).cut(window, 0.004).cut(holes, 0.003),
         edge=0.012,
-        wall=lambda r: 0.25 - 0.08 * r,
-        draft=0.17,
+        wall=lambda r: 0.30 - 0.09 * r,
+        draft=0.24,
+        relief=rings(0.142, 0.156, 0.172, 0.188, 0.205, 0.222, 0.240, 0.260, 0.282, 0.310, 0.345, 0.40),
     )
+    # a second ledge inside the rim, as wide as the lip
+    w.layer(ring(0.848, 0.94), bowl=[(0.0, 0.118), (0.848, 0.118), (0.94, 0.100), (1.05, 0.100)], edge=0.008, wall=0.04, draft=0.05)
     # the wells' floor is flat, not a copy of the funnel above it
     w.layer(disc(0.312), bowl=[(0.0, 0.200 + w.deep), (0.312, 0.200 + w.deep)], edge=0.010, wall=0.03)
     w.bolts(r=0.222, n=5, turn=w.turn, level=0.117, size=0.040)

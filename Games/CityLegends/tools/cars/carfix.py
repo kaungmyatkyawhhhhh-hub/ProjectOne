@@ -19,7 +19,7 @@ CLOTH = dict(suede=("CL_CabinSuede", "suede", .4, 0, (32, 32, 33)), leather=("CL
 SMOOTH = dict(gloss=(.06, 0, None), gloss_black=(.06, 0, (12, 12, 13)), satin_black=(.45, 0, (26, 26, 28)), chrome=(.05, 1, (200, 202, 205)), alu=(.55, 1, (150, 152, 156)), paint=(.12, 0, None), lens_clear=(.05, 0, (14, 16, 20)), lens_red=(.05, 0, (150, 12, 14)), lens_orange=(.05, 0, (226, 110, 18)), glass=(.04, 0, (6, 8, 9)))  # (the last four: see-through, client/CarFinish)
 LOOKS = [*CLOTH, *SMOOTH, "keep"]; ROUGH = dict(soft=.9, mid=.78, hard=.62)
 PAINT = re.compile(r"^(Body_Paint|Body_A_CAR_PAINT|Body_MAIN_PAINT)"); GLASS = re.compile("^SeeThrough"); BAD = re.compile("badge|logo|emblem|lettering", re.I)
-KEYS = dict(looks={"part", "at", "all", "look", "colour", "tint", "rough", "hide", "transparency", "paint", "glass", "why"}, cuts={"part", "at", "boxes", "single", "mode", "look", "colour", "move", "about", "paint", "glass", "why"}, pictures={"part", "at", "all", "png", "kind", "paint", "glass", "why"})
+KEYS = dict(looks={"part", "at", "all", "look", "colour", "tint", "rough", "hide", "transparency", "paint", "glass", "why"}, cuts={"part", "at", "boxes", "single", "mode", "look", "colour", "rough", "move", "about", "paint", "glass", "why"}, pictures={"part", "at", "all", "png", "kind", "paint", "glass", "why"})
 
 
 def files(cid):
@@ -112,7 +112,8 @@ def check_car(cid, c=None):
                 if "tint" in r and any(not q["pictures"].strip() and not q["texture"].strip() for q in m): say("no picture to tint: use colour")
             if kind == "cuts":
                 if r.get("mode") not in ("drop", "split"): say("mode must be drop or split")
-                if r.get("mode") == "drop" and set(r) & {"look", "colour", "move"}: say("look, colour and move only go with split")
+                if r.get("mode") == "drop" and set(r) & {"look", "colour", "move", "rough"}: say("look, colour, rough and move only go with split")
+                if "rough" in r and r.get("look", "keep") != "keep": say("rough only goes with look keep (a full look takes the picture away)")
                 if r.get("mode") == "split" and not set(r) & {"look", "colour", "move"}: say("a split piece needs a look, colour or move")
                 if not r.get("boxes") or any(len(b) != 7 for b in r["boxes"]): say("boxes: [x0, y0, z0, x1, y1, z1, faces]"); continue
                 q = m[0]

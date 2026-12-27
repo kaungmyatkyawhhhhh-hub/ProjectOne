@@ -61,10 +61,11 @@ def cloth(base=(41, 44, 58), line=(74, 80, 104), dark=(30, 32, 44), cell=52, see
         g = np.random.default_rng(seed); W, H = p.w, p.h
         p.box(0, 0, W, H, base)
         if style == 'angles':
-            sp = cell*.105                                                                   # bundles of dark lines in three directions, each lying over the one before, some bent round a corner
-            for gx, gy in g.permutation([(x+(i % 2)*cell*.35, y) for i, y in enumerate(np.arange(-cell*.5, H+cell*.5, cell*.52)) for x in np.arange(-cell*.5, W+cell*.5, cell*.70)]):
-                a = np.radians(g.choice([0, 57, -57])); n = g.integers(4, 7); L = cell*g.uniform(1., 1.9); u, v = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)]); o = np.array([gx, gy])+g.uniform(-.12, .12, 2)*cell; bend = np.radians(g.choice([-57, 57, 114, -114])); w = np.array([np.cos(a+bend), np.sin(a+bend)]); q = L*g.uniform(.3, .6)*(g.random() < .6)
-                p.poly([o-u*L/2-v*sp*.6, o+u*L/2-v*sp*.6, o+u*L/2+v*(n-.4)*sp, o-u*L/2+v*(n-.4)*sp], np.array(base)*g.uniform(.90, 1.08))
+            sp = cell*.115                                                                   # bundles of dark lines in three directions, each lying over the one before, some bent round a corner
+            for gx, gy, way in g.permutation([(x+(i % 2)*cell*.35, y, (i+j+i//2) % 3) for i, y in enumerate(np.arange(-cell*.5, H+cell*.5, cell*.52)) for j, x in enumerate(np.arange(-cell*.5, W+cell*.5, cell*.70))]):      # neighbours never run the same way: many lines side by side look like a barcode to the picture check
+                a = np.radians((0, 57, -57)[int(way)]); n = g.integers(3, 6); L = cell*g.uniform(.9, 1.45); u, v = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)]); o = np.array([gx, gy])+g.uniform(-.12, .12, 2)*cell; bend = np.radians(g.choice([-57, 57, 114, -114])); w = np.array([np.cos(a+bend), np.sin(a+bend)]); q = L*g.uniform(.3, .6)*(g.random() < .6); bg = np.array(base)*g.uniform(.92, 1.06)
+                p.poly([o-u*L/2-v*sp*.6, o+u*L/2-v*sp*.6, o+u*L/2+v*(n-.4)*sp, o-u*L/2+v*(n-.4)*sp], bg)
+                if q: k = o+u*L/2; p.poly([k-v*sp*.6, k-v*sp*.6+w*q, k+v*(n-.4)*sp-u*(n-.4)*sp*.9+w*(q-(n-.4)*sp), k+v*(n-.4)*sp-u*(n-.4)*sp*.9], bg)      # the bent leg covers what lies under it too: crossing lines turn into dots
                 for i in range(n):
                     f = .72+.28*g.random(); col = np.array(base)*(1-f)+np.array(line)*f; c = o+v*sp*i; e = c+u*(L/2-i*sp*.9); p.line([c-u*L/2, e]+([e+w*(q-i*sp)] if q > i*sp*1.5 else []), sp*.44, col)
         elif style == 'ribs':

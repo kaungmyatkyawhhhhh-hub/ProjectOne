@@ -25,7 +25,7 @@ INFO = dict(
     caliper_rgb=(200, 20, 30),
     photo="Lexis20",
     valve=125,
-    tol=0.0030,
+    tol=0.0028,
 )
 
 
@@ -48,6 +48,18 @@ def soft(pts, start=0):
 def press(depth):
     """push the metal back by a depth that changes from place to place (a `sink` whose slope is the drawing itself)"""
     return sink(Shape(lambda y, z: -depth(y, z)), 0.5, 0.5)
+
+
+def even(r, m, turn):
+    """a circle as `m` even straight pieces, their corners ON the circle and at the same angles for every radius: the mesh keeps exactly
+    these points, so the bands between two such lines are clean strips and their light does not break"""
+    a = 2 * np.pi / m
+
+    def f(y, z):
+        t = np.mod(np.arctan2(z, y) - np.radians(turn), a) - a / 2
+        return np.hypot(y, z) * np.cos(t) - r * np.cos(a / 2)
+
+    return Shape(f)
 
 
 def whole(shape, slack=0.0014):
@@ -97,11 +109,11 @@ def build(w):
     line = [(0.0, 0.050), (0.15, 0.052), (0.22, 0.054)] + polar([(0.30, 10.6), (0.35, 12.6), (0.40, 13.9), (0.45, 14.9), (0.50, 15.9), (0.56, 17.0), (0.653, 18.7), (0.782, 20.8), (0.916, 22.8), (0.985, 23.4), (1.08, 23.8)])
     ridge = w.area(both(soft(line)), round=0.006)
     # the arms' outer edge
-    outside = w.area(both(soft([(0.0, 0.080), (0.17, 0.085), (0.25, 0.092), (0.30, 0.102), (0.35, 0.116), (0.40, 0.138), (0.45, 0.165), (0.51, 0.202), (0.571, 0.234), (0.666, 0.306), (0.759, 0.372), (0.826, 0.424), (0.88, 0.468), (1.0, 0.57)])), round=0.012)
+    outside = w.area(both(soft([(0.0, 0.080), (0.17, 0.085), (0.25, 0.092), (0.30, 0.102), (0.35, 0.116), (0.40, 0.138), (0.45, 0.165), (0.51, 0.202), (0.571, 0.239), (0.666, 0.307), (0.759, 0.3745), (0.826, 0.4245), (0.88, 0.468), (1.0, 0.57)])), round=0.012)
     # (round every bolt a well is cut into the arms, so that the whole bolt shows)
     k = dict(turn=w.turn + 36)
     star = (((outside | disc(0.165)) - inside) & disc(0.96)).cut(w.hole(0.2105, 0, 0.061, **k), 0.025) - disc(0.12)
-    face = star | ring(0.930, 1.0)
+    face = star | (even(0.9985, 70, w.turn) - disc(0.930))
 
     falls = [(0.0, 0.0), (0.18, 0.015), (0.265, 0.085), (0.33, 0.115), (0.40, 0.125), (0.45, 0.10), (0.523, 0.066), (0.617, 0.052), (0.733, 0.038), (0.845, 0.029), (0.93, 0.018), (0.975, 0.0), (2.0, 0.0)]
     aux = Wheel(5)  # (only for the kit's kink-free line through depth points)
@@ -112,17 +124,21 @@ def build(w):
         r = np.hypot(y, z)
         a = ridge(y, z)  # + = beyond the ridge, outwards
         fade = np.clip((0.975 - r) / 0.045, 0, 1)
-        out = np.maximum((RX - aux.bowl_x(r)) * aux.sx, 0) * np.clip(a / (np.maximum(a, 0) + np.maximum(-outside(y, z), 0) + 1e-6), 0, 1)
-        inn = 0.030 * fade * np.clip(-a / (np.maximum(-a, 0) + np.maximum(inside(y, z), 0) + 1e-6), 0, 1)
+        # (hollow flanks: steep right beside the ridge, level at the arm's edge; that makes the ridge sharp)
+        hollow = lambda t: 1 - (1 - np.clip(t, 0, 1)) ** 2  # noqa: E731
+        out = np.maximum((RX - aux.bowl_x(r)) * aux.sx, 0) * hollow(a / (np.maximum(a, 0) + np.maximum(-outside(y, z), 0) + 1e-6))
+        inn = 0.034 * fade * hollow(-a / (np.maximum(-a, 0) + np.maximum(inside(y, z), 0) + 1e-6))
         return np.maximum(out, inn)
 
     # lines without depth, only so that the mesh has an edge where the metal bends
-    lines = [Shape(lambda y, z: np.maximum(ridge(y, z), np.hypot(y, z) - 0.975)), disc(0.18), disc(0.265), disc(0.33), ring(0.975, 2.0)]
-    w.layer(whole(face), edge=0.009, wall=0.13, draft=0.10, relief=[press(roof)] + [sink(s, 0.0, 9.0) for s in lines])
-    # the sunk hub: a round floor with the bolts' seats
-    w.layer(disc(0.392), bowl=[(0.08, 0.196), (0.20, 0.202), (0.30, 0.196), (0.392, 0.186)], edge=0.016, wall=0.09, draft=0.2, relief=[sink(w.hole(0.2105, 0, 0.060, **k), 0.058, 0.009)])
+    lines = [Shape(lambda y, z: np.maximum(ridge(y, z), np.hypot(y, z) - 0.975)), disc(0.18), disc(0.265), disc(0.33), even(0.975, 70, w.turn)]
+    # (the arms' sides end on one level behind; the maker's own limit for the brake would leave a step in them)
+    side = lambda r: float(np.interp(r, [0.25, 0.33, 0.40, 0.45, 0.50, 0.60], [0.067, 0.060, 0.071, 0.097, 0.124, 0.130]))  # noqa: E731
+    w.layer(whole(face), edge=0.009, wall=side, draft=0.10, relief=[press(roof)] + [sink(s, 0.0, 9.0) for s in lines])
+    # the bolts' seats: a sunk collar round each, between them one sees the dark brake behind (no plate)
+    w.layer(disc(0.170) | w.hole(0.2105, 0, 0.078, **k), bowl=[(0.08, 0.215), (0.30, 0.215)], edge=0.007, wall=0.07, draft=0.1, relief=[sink(w.hole(0.2105, 0, 0.060, **k), 0.039, 0.008)])
     # the second, sloping ring behind the rim's face
-    w.layer(ring(0.835, 0.945), bowl=[(0.82, 0.232), (0.835, 0.224), (0.897, 0.180), (0.945, 0.172)], edge=0.008, wall=0.06, draft=0.1)
+    w.layer(disc(0.945) - even(0.835, 70, w.turn), bowl=[(0.82, 0.232), (0.835, 0.224), (0.897, 0.180), (0.945, 0.172)], edge=0.008, wall=0.06, draft=0.1)
     w.bolts(r=0.2105, n=5, turn=w.turn + 36, level=0.100, size=0.047, style="round")
     # round chrome bolts, a six-pointed key in a deep dark ring
     c, h = 0.047, 0.060

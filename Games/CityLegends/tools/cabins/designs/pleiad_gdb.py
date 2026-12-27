@@ -6,7 +6,7 @@ from car import comps
 from scipy.interpolate import griddata
 ID = 'pleiad_gdb'
 DASH, LOW, DARK, HOLE = (46, 46, 49), (40, 40, 43), (25, 25, 27), (11, 11, 12)
-BLACK, SKIRT, LINER, POST = (31, 31, 34), (27, 27, 29), (144, 142, 143), (140, 138, 139)
+BLACK, SKIRT, LINER, POST = (31, 31, 34), (27, 27, 29), (182, 180, 179), (178, 176, 175)
 NAVY, MAT, VINYL, STITCH, GREY = (15, 32, 64), (22, 22, 24), (36, 36, 39), (176, 26, 32), (92, 92, 97)
 RED, BLUE, PERF = (255, 52, 40), (32, 77, 138), (34, 84, 152)
 _B = sys.modules.get('__main__')                                                            # moving pieces the kit has no kind for yet: they borrow a material
@@ -61,7 +61,7 @@ def pictures(s):
             if k == 0: [icon(p, i, x, y, 6.4, w, .55) for i, x, y in (('face', 10, 17), ('face', 17, 9.5), ('front', 25.5, 9.5), ('front', 32, 17))]; p.text(10, 25, 'AUTO', 3, w, 'narrow'); icon(p, 'rear', 21, 20, 6.4, w, .5)
             if k == 1: icon(p, 'recirc', 21, 15, 9, w, .6); p.text(9.5, 22, 'OFF', 3, w, 'narrow'); icon(p, 'fan', 33, 22, 5.5, w); p.arc(21, 21, 16.4, 60, 150, .9, w)
             if k == 2: p.text(21, 7, '25', 4, w, 'narrow'); p.text(7.5, 28, '18', 4, w, 'narrow'); p.text(34.5, 28, '32', 4, w, 'narrow'); p.arc(21, 21, 15.6, -92, -22, .6, w); p.arc(21, 21, 15.6, 22, 92, .6, w); p.text(21, 19, 'A/C', 4.4, w, 'narrow')
-            p.box(15, 27, 27, 28.6, (70, 72, 76), .4); [p.dot(17+i*4, 33+j*3, .75, (12, 12, 13)) for i in range(3) for j in range(2)]
+            p.box(15, 27, 27, 28.6, (70, 72, 76), .4); [p.dot(17+i*4, 33.5, .75, (12, 12, 13)) for i in range(3)]
         return f
     for k in range(3): s.put('clim%d' % k, 42, 42, clim(k), 2.3)
     s.put('hazard', 27, 70, lambda p: (p.box(0, 0, 27, 70, (92, 93, 97), .45, .3, rad=2), p.dot(13.5, 40, 9.5, (74, 75, 79)), icon(p, 'hazard', 13.5, 39.6, 10, (214, 40, 30), .95)), 1.8)
@@ -94,7 +94,7 @@ def pictures(s):
     s.put('mesh', 150, 150, mesh, .9); return s.pack()
 
 # ---------------------------------------------------------------- small helpers
-def few(P, tol=.0008):
+def few(P, tol=.0009):
     """The points a line needs: what lies within tol of the straight way is left out."""
     if len(P) < 3: return P
     a, b = P[0], P[-1]; d = b-a; l = float(np.linalg.norm(d)); q = np.linalg.norm(np.cross(P-a, d), axis=1)/l if l > 1e-6 else np.linalg.norm(P-a, axis=1); i = int(q.argmax()); return np.r_[few(P[:i+1], tol)[:-1], few(P[i:], tol)] if q[i] > tol and 0 < i < len(P)-1 else P[[0, -1]]
@@ -133,7 +133,7 @@ def TOP(x, z):
     return out/5
 YB = curve([.150, .168, .172, .180, .192, .21, .24, .28, .32, .35, .38, .42, .455, .48, .497, .509, .518, .524, .546], [.110, .152, .136, .120, .110, .103, .100, .112, .127, .130, .127, .112, .100, .100, .107, .119, .134, .150, .110])   # lower lip of the dials' opening, with the bump over the column
 YU = curve([.168, .172, .180, .192, .21, .24, .46, .48, .497, .509, .518, .524], [.160, .178, .200, .222, .250, .40, .40, .250, .222, .200, .178, .160])
-COLS = [-.685, -.678, -.668, -.654, -.60, -.546, -.52, -.46, -.40, -.34, -.28, -.23, -.19, -.17, -.155, -.136, -.07, 0, .07, .136, .150, .160, .168, .172, .180, .192, .21, .24, .28, .32, .35, .38, .42, .455, .48, .497, .509, .518, .524, .532, .546, .60, .654, .668, .678, .685]
+COLS = [-.674, -.670, -.663, -.652, -.60, -.546, -.52, -.46, -.40, -.34, -.28, -.23, -.19, -.17, -.155, -.136, -.07, 0, .07, .136, .150, .160, .168, .172, .180, .192, .21, .24, .28, .32, .35, .38, .42, .455, .48, .497, .509, .518, .524, .532, .546, .60, .652, .663, .670, .674]
 LIDX = (-.6135, -.6105, -.6085, -.6055)
 OPEN = [x for x in COLS if .167 < x < .525]
 def face(x):
@@ -155,7 +155,7 @@ def dash(c):
     for s in (-1, 1):
         q = sorted([i(s*x) for x in (.546, .60, .654)]); yy = P[q[0], 6:1:-1, 1]; f = RG((xs[q], yy), np.array([P[j, 6:1:-1, 2] for j in q]), bounds_error=False, fill_value=None); G.append(plate(rect(.108, yy[-1]-yy[0], 0, 1, s*.60, (yy[0]+yy[-1])/2), .0003, 0, [(circle(.0425, 28, s*.60, .107), 0, 0)], xs=xs[q], ys=yy, bend=lambda x, y: f(np.stack([x, y], -1))))
     # the top, drawn from above: x, y = to the front, z = up
-    U = Fr((0, 0, 0), (1, 0, 0), (0, 0, -1)); fx = xs[(xs > -.685) & (xs < .685)]; line = np.r_[[(x, -float(ZL(x))) for x in xs], [(x, -float(ZW(abs(x)))) for x in xs[::-1]]]
+    U = Fr((0, 0, 0), (1, 0, 0), (0, 0, -1)); fx = xs[abs(xs) < .673]; line = np.r_[[(x, -float(ZL(x))) for x in xs], [(x, -float(ZW(abs(x)))) for x in xs[::-1]]]
     t = np.linspace(0, 1, 9); near = np.stack([-.093+.186*t, -(-.735+.080*np.sin(pi*t)**.8)], 1); far = np.stack([np.linspace(.090, -.090, 7), np.full(7, .747)+.004*np.cos(np.linspace(-1.4, 1.4, 7))], 1); lens = np.r_[near, far]
     G.append(move(plate(line, .0003, 0, [(lens, 0, .003)], xs=fx[::1], ys=(.50, .525, .555, .60, .67, .85), bend=lambda x, y: TOP(x, -y)), U)); g = join(*G); add('Hard', g, tone(g[0], DASH, .12, .16), crease=50)
     # the clock's hollow: the floor falls away from you to an upright dark pane
@@ -165,7 +165,7 @@ def dash(c):
     o = poly([(-.545, .610), (-.200, .600), (-.170, .776), (-.520, .776)], [.035, .02, .02, .05], 5); q = cuts(o, xs=np.linspace(-.5, -.2, 6), ys=(.65, .70)); seam(c, np.c_[q[:, 0], TOP(q[:, 0], -q[:, 1])+.0002, -q[:, 1]], closed=True)
     # both ends closed, the oval outlets for the side windows, the round vents
     for s in (-1, 1):
-        q = np.r_[[(z, float(TOP(.685, z))) for z in np.linspace(float(ZW(.685)), float(ZL(.685)), 8)], face(s*.685)[1:]]; V2, F2 = fill(poly(np.stack([-q[:, 0], q[:, 1]], 1))); V3 = np.stack([np.full(len(V2), s*.685), V2[:, 1], -V2[:, 0]], 1); add('Hard', (V3, F2 if s > 0 else F2[:, ::-1]), DASH)
+        q = np.r_[[(z, float(TOP(.674, z))) for z in np.linspace(float(ZW(.674)), float(ZL(.674)), 8)], face(s*.674)[1:]]; V2, F2 = fill(poly(np.stack([-q[:, 0], q[:, 1]], 1))); V3 = np.stack([np.full(len(V2), s*.674), V2[:, 1], -V2[:, 0]], 1); add('Hard', (V3, F2 if s > 0 else F2[:, ::-1]), DASH)
         x, z = s*.60, -.700; f = Fr.look((x, float(TOP(x, z))+.0036, z), (s*.12, 1, .10), (0, 0, -1)); o = circle(.049, 24, ry=.0165); add('Hard', plate(inset(o, -.006), .009, .003, [(o, .004, .001)]), LOW, f); add('Hard', recess(o, .0050, 0), HOLE, f.at(0, 0, -.0005)); add('Hard', bar(.092, .0022, .004, faces='FUD'), LOW, [f.at(0, y, -.0010) for y in (-.0065, .0005, .0075)])
         zf = float(np.interp(.107, face(s*.60)[6:1:-1, 1], face(s*.60)[6:1:-1, 0])); f = Fr.look((s*.60, .107, zf+.003), (-s*.10, .05, 1)); met(c, 'sil', lathe([(.0395, -.004), (.0402, .0040), (.0420, .0062), (.0470, .0052), (.0508, .0010), (.0512, -.024)], 32), f, 40)
         add('Hard', lathe([(0, -.030), (.0397, -.030), (.0397, -.002)], 28), HOLE, f)
@@ -184,7 +184,7 @@ def dials(c):
     add('Hard', disc(flo, 0) if Polygon(flo).exterior.is_ccw else disc(flo[::-1], 0), (15, 15, 17), D)
     k = [(0, MY, RM, 'rev', .0050), (SX, DY, RS, 'spd', .0015), (-SX, DY, RS, 'fue', .0015)]
     for x, y, R, n, z in k:
-        met(c, 'alu', lathe([(R-.0075, z-.0005), (R-.0070, z+.0060), (R-.0045, z+.0085), (R-.0010, z+.0060), (R, -.001)], 36), D.at(x, y), 40); g = pdisc(c, n, R-.0070, 36, .99); add('Dials', g, fr=D.at(x, y, z+.0008), keep=True)
+        met(c, 'alu', lathe([(R-.0075, z-.0005), (R-.0070, z+.0060), (R-.0045, z+.0085), (R-.0010, z+.0060), (R, -.001)], 30), D.at(x, y), 40); g = pdisc(c, n, R-.0070, 36, .99); add('Dials', g, fr=D.at(x, y, z+.0008), keep=True)
     for s, r in ((-1, (-.10, .044)), (1, (.10, .044))): add('Hard', disc(circle(.0075, 14, ry=.0036), .0008), (6, 6, 7), D.at(s*.075, .066, .0006))   # two little holes high up
     # the grey plate under the middle ring with its dark strip and the two stalks
     o = poly([(-.0560, -.0590), (.0560, -.0590), (.0500, -.0385), (-.0500, -.0385)], .003, 2); met(c, 'sil', plate(o, .0035, .0008), D.at(0, 0, .0036)); add('Detail', plate(rect(.092, .0100, .002, 2, 0, -.0520), .0012, .0003), fr=D.at(0, 0, .0052), sw='glass')
@@ -204,7 +204,7 @@ WI = curve([0, .064, .128, .192, .243, .292, .332, .367, .423, .505], [.1330, .1
 def stack(c):
     add = c.add; VA = Fr.look((0, .124, -.5230), (0, .536, .844)); kx, ky = .94, .89; q = lambda x, y: (x*kx, (y+.0605)*ky-.0605); o = poly([q(-.150, -.0605), q(.150, -.0605), q(.148, .0605), q(-.148, .0605)], [.004, .004, .040, .040], 5)   # 28 x 11 cm
     rv = lambda s: poly([q(s*.0215, -.0345), q(s*.1290, -.0345), q(s*.1290, .0445), q(s*.0215, .0445)][::s], [.006, .006, .030, .008] if s > 0 else [.008, .030, .006, .006], 4); hz = rect(.0275, .0800*ky, .004, 2, 0, q(0, .0050)[1])
-    g = plate(o, .016, .004, [(rv(1), .006, .0025), (rv(-1), .006, .0025), (hz, .005, .0008)], seg=2); met(c, 'sil', g, VA); add('Hard', disc(rect(.270, .046, 0)), (13, 13, 14), VA.at(0, -.0640, -.0250))   # dark behind the joint
+    g = plate(o, .016, .004, [(rv(1), .006, .0025), (rv(-1), .006, .0025), (hz, .005, .0008)], seg=2); met(c, 'sil', g, VA); add('Hard', disc(rect(.285, .050, 0)), (13, 13, 14), VA.at(0, -.0640, -.0250))   # dark behind the joint
     for s in (-1, 1):
         f = VA.at(*q(s*.07525, .0050), -.0045); add('Hard', recess(rect(.1085*kx, .0800*ky, .006, 2), .032, 0), (13, 13, 15), f)
         for i in range(5): add('Hard', bar(.107*kx, .0032, .017, faces='FUD'), (33, 33, 36), f.at(0, (-.0395+.0158*(i+.5))*ky, -.0015).turn('x', -14))
@@ -216,18 +216,18 @@ def stack(c):
     P = A(*[(-x, y) for x, y in edge], *edge[::-1]); g = plate(P, .010, .0015, [(ro, .007, .0012)], ys=-ss[1:-1]); met(c, 'gun', LINE.put(g), None, 50)
     # radio
     m = LINE([0, -.0660, 0]); u, v = LINE([0, -.0150, 0]), LINE([0, -.1170, 0]); up = unit(u-v); N = Fr(m, (1, 0, 0), up); b = rect(.1760, .0980, .003, 2); add('Hard', LINE.put(shift(recess(ro, .010, 0, back=False), 0, 0, -.0060)), (14, 14, 16))
-    met(c, 'sil', loft([ring3(inset(ro-[0, -.0660], .0006), -.004), ring3(inset(ro-[0, -.0660], .0010), .0030), ring3(inset(ro-[0, -.0660], .0034), .0036), ring3(b, .0015)]), N, 40)
+    met(c, 'sil', loft([ring3(inset(ro-[0, -.0660], .0006), -.004), ring3(inset(ro-[0, -.0660], .0010), .0060), ring3(inset(ro-[0, -.0660], .0034), .0067), ring3(b, .0063), ring3(b, -.0010)]), N, 40)
     add('Hard', disc(rect(.1860, .1080, 0)), HOLE, N.at(0, 0, -.0140)); din(c, N, 'radio', w=.1750, h=.0972, keys=[(8*.972, (21+i*12)*.953, 21.4, 8.6) for i in range(3)]+[(150*.972, (21+i*12)*.953, 21.4, 8.6) for i in range(3)]+[((42+i*16.2)*.972, 78*.953, 14.6, 11.4) for i in range(6)], lip=.0018)
     for s in (-1, 1): f = N.at(s*.0700, -.0290, .0018); met(c, 'alu', lathe([(0, .0150), (.0085, .0150), (.0098, .0138), (.0105, .0020), (.0118, 0), (.0118, -.001)], 24), f); add('Detail', bar(.0014, .0060, .0008, faces='F'), fr=f.at(0, .0050, .0156), sw='dark')
     c.screen('line', 'gdbLine', *on_pic(N.at(0, 0, .0018), .1750, .0972, 43, 20, 132, 51), glass=False, push=.0016)
     # climate: ribbed rims, printed caps, an orange mark at the top
     for k, (x, y) in enumerate(((-.0770, -.0790), (0, -.0815), (.0770, -.0790))):
-        s = LINE.where(y); p = LINE.at(s); n = LINE.out(s); f = Fr.look((x, p[1], p[0]), (0, n[1], n[0])); R = .0262; pr = [(R*.80, .0165), (R*.84, .0178), (R*.92, .0172), (R*.965, .0140), (R*1.0, -.001)]; g = lathe(pr, 36); a = np.round(np.arctan2(g[0][:, 1], g[0][:, 0])/(2*pi/36)); q = (g[0][:, 2] > .002) & (g[0][:, 2] < .0150); g[0][q, :2] *= (1-.035*(a[q] % 2))[:, None]; met(c, 'sil', g, f, 35)
+        s = LINE.where(y); p = LINE.at(s); n = LINE.out(s); f = Fr.look((x, p[1], p[0]), (0, n[1], n[0])); R = .0262; pr = [(R*.80, .0165), (R*.86, .0178), (R*.965, .0140), (R*1.0, -.001)]; g = lathe(pr, 36); a = np.round(np.arctan2(g[0][:, 1], g[0][:, 0])/(2*pi/36)); q = (g[0][:, 2] > .002) & (g[0][:, 2] < .0150); g[0][q, :2] *= (1-.035*(a[q] % 2))[:, None]; met(c, 'sil', g, f, 35)
         add('Hard', lathe([(R*1.02, .0008), (R*1.13, .0014), (R*1.19, -.001)], 32), (34, 35, 38), f); g = pdisc(c, 'clim%d' % k, R*.80, 28, .97); add('Detail', g, fr=f.at(0, 0, .0162), keep=True); add('Detail', bar(.0022, .0058, .0010, faces='FLRU'), fr=f.at(0, R*.885, .0186), sw='orange')
     s = LINE.where(-.1060); p, n = LINE.at(s), LINE.out(s); f = Fr.look((.0330, p[1], p[0]), (0, n[1], n[0])); [add('Hard', bar(.0110*np.sqrt(1-(y/.0068)**2), .0011, .0005, faces='F'), HOLE, f.at(0, y, .0012)) for y in np.linspace(-.0056, .0056, 5)]
     # silver below, with the curved lid and its small dent
     s0, s1 = SB+.0012, SE; ss = np.linspace(s0, s1, 10); P = A(*[(-float(WI(s)), -s) for s in ss], *[(float(WI(s)), -s) for s in ss[::-1]]); a, b = s0+.0110, s0+.1010; lid = poly([(-.0800, -b), (.0800, -b), (.0880, -a), (-.0880, -a)], [.010, .010, .006, .006], 3)
-    met(c, 'sil', LINE.put(plate(P, .010, .0015, [(lid, .004, .0010)], ys=-ss[1:-1])), None, 50); add('Hard', LINE.put(shift(recess(cuts(lid, ys=-ss[1:-1]), .0035, -.0010, back=False), 0, 0, -.0010)), (12, 12, 13))
+    met(c, 'sil', LINE.put(plate(P, .010, .0015, [(lid, .004, .0010)], ys=-ss[1:-1])), None, 50); add('Hard', LINE.put(shift(recess(cuts(lid, ys=-ss[1:-1]), .0035, -.0010, back=False), 0, 0, -.0010)), (12, 12, 13)); bk = fill(cuts(lid, ys=-ss[1:-1]), (), (), -ss[1:-1]); add('Hard', to(LINE.put((np.c_[bk[0], np.full(len(bk[0]), -.0095)], bk[1])), (0, .6, 1)), (12, 12, 13))   # dark behind the groove
     q = inset(lid, .0014); dent = circle(.0125, 18, 0, -(a+.0150), ry=.0040); crown = lambda x, y: .0030*np.clip(1-(x/.088)**2, 0, 1); met(c, 'sil', LINE.put(plate(q, .006, .0016, [(dent, .0015, .0008)], xs=(-.05, 0, .05), ys=np.linspace(-b, -a, 7)[1:-1], bend=crown)), None, 50); met(c, 'sil', LINE.put(shift(disc(dent, 0), 0, 0, .0014)))
 def console(c):
     add = c.add; add_ = lambda g, s, col, cr=55: add('Hard', g if s > 0 else flip(g), col, crease=cr); ks = np.r_[.0005, .03, .064, .10, .128, .16, .192, .22, .243, .268, .292, .313, .332, .35, .367, .395, .423, .46, LINE.L-.0005]
@@ -274,7 +274,7 @@ def wheel(c):
     add = c.add; tilt = 22; R = .1875; wh = Fr.look((.350, .1170, -.3020), (0, np.sin(rad(tilt)), np.cos(rad(tilt)))); G = .0158
     pad = [(-.60, .02), (-.585, .20), (-.42, .325), (-.21, .395), (0, .415), (.21, .395), (.42, .325), (.585, .20), (.60, .02), (.50, -.14), (.36, -.30), (.285, -.47), (.250, -.62), (-.250, -.62), (-.285, -.47), (-.36, -.30), (-.50, -.14)]
     steering(c, wh, R=R, grip=G, pad=pad, dish=.030, col=(34, 34, 37), padcol=(35, 35, 38), stitch=0, wear=.7, spokes=((180, .27, .29), (0, .27, .29), (270, .52, .50)))
-    add('Wheel', lathe([(0, .0090), (.0205, .0088), (.0222, .0078), (.0228, .0042)], 24), (9, 9, 10), wh, 40); add('Wheel', lathe([(.0236, .0046), (.0400, .0050), (.0505, .0038), (.0532, .0015), (.0538, -.0030)], 28), (33, 33, 36), wh, 50); add('Wheel', lathe([(.0545, -.0002), (.0560, .0012), (.0590, -.0040)], 28), (28, 28, 31), wh, 60)
+    add('Wheel', lathe([(0, .0090), (.0205, .0088), (.0222, .0078), (.0228, .0042)], 24), (9, 9, 10), wh, 40); add('Wheel', lathe([(.0236, .0062), (.0400, .0066), (.0505, .0056), (.0532, .0032), (.0538, -.0030)], 28), (33, 33, 36), wh, 50); add('Wheel', lathe([(.0545, .0010), (.0560, .0020), (.0590, -.0040)], 28), (28, 28, 31), wh, 60)
     for q in np.r_[np.arange(19, 162, 4.6), np.arange(199, 252, 4.6), np.arange(289, 342, 4.6)]:                                                                             # red crossed seams along the inner edge, open where the arms are
         a = rad(q); ri = R-2*G*.97-.0006; o = wh([ri*np.cos(a), ri*np.sin(a), .0010]); z = -(np.cos(a)*wh.x+np.sin(a)*wh.y); t = -np.sin(a)*wh.x+np.cos(a)*wh.y
         for k in (34, -34): add('Wheel', bar(.0100, .0013, .0009, faces='F'), STITCH, Fr(o, wh.z, np.cross(z, wh.z)).at(0, 0, .0010).turn('z', 90+k).turn('z', 90))
@@ -299,7 +299,7 @@ def pedals(c):
     def pad(part, x, y, z, up, w, h, studs, arm):
         f = Fr.look((x, y, z), (0, np.sin(rad(up)), np.cos(rad(up)))); o = poly([(-w*.42, -h/2), (w*.42, -h/2), (w/2, h*.18), (w*.46, h/2), (-w*.46, h/2), (-w/2, h*.18)], .011, 3); bend = lambda x, y: -(y/h)**2*.010
         c.add(part, plate(o, .005, .0015, bend=bend), (168, 170, 174), f, 50)
-        for sx, sy, r in studs: c.add(part, lathe([(0, .0040), (r*.82, .0036), (r*1.08, -.0005)], 7), (17, 17, 18), f.at(sx*w, sy*h, float(bend(0, sy*h))+.0004))
+        for sx, sy, r in studs: c.add(part, lathe([(0, .0040), (r*.82, .0036), (r*1.08, -.0005)], 6), (17, 17, 18), f.at(sx*w, sy*h, float(bend(0, sy*h))+.0004))
         if arm: a, b = f([0, .010, -.0125]), A(*arm); c.add(part, tube([a, (a+b)/2+A(0, -.012, -.028), b], A(*[[.0050, .0100]]*3), 6, (0, 0, 1)), (30, 30, 32))
     seven = [(0, .20, .0088), (0, -.18, .0088), (-.30, .36, .0062), (.30, .36, .0062), (-.33, .02, .0062), (.33, .02, .0062), (-.24, -.38, .0062), (.24, -.38, .0062)]; long = [(0, y, .0076) for y in (-.26, 0, .26)]+[(s*.29, y, .0052) for s in (-1, 1) for y in (-.42, -.13, .13, .42)]
     pad('Pedal_Clutch', .238, -.2850, -.6550, 24, .064, .074, seven, (.238, -.105, -.735)); pad('Pedal_Brake', .335, -.2800, -.6500, 24, .066, .074, seven, (.335, -.105, -.735)); pad('Pedal_Gas', .432, -.3150, -.6850, 30, .046, .142, long, (.432, -.130, -.745)); pad('Hard', .172, -.3550, -.6900, 38, .052, .160, long, None)
@@ -316,26 +316,26 @@ def smap(u, y):
     k = np.interp(a, [0, .30, .45, .60, .70, .80, .90, .96, 1.], [0, 0, .10, .42, .82, 1., .86, .52, .10]); puff = .0050*np.cos(np.clip(a/UB, 0, 1)*pi/2); return np.stack([np.sign(u)*x, y, I(SZ)-I(SB_)*k-puff], -1)
 def oneseat(c, s):
     n0 = len(c.L); add = c.add; M = Fr((s*.350, 0, 0)); u_ = c.sheet.uv['perf']; S = c.sheet.size_m['perf']
-    hole = poly([(-.079, .264), (.079, .264), (.070, .318), (.040, .331), (-.040, .331), (-.070, .318)], [.018, .018, .02, .04, .04, .02], 4); hu = np.stack([hole[:, 0]/np.interp(hole[:, 1], SY, SH)*UB, hole[:, 1]], 1); hu[:, 0] = np.clip(hu[:, 0], -.52, .52)
+    hole = poly([(-.097, .266), (.097, .266), (.088, .330), (.055, .350), (-.055, .350), (-.088, .330)], [.022, .022, .02, .05, .05, .02], 4); hu = np.stack([hole[:, 0]/np.interp(hole[:, 1], SY, SH)*UB, hole[:, 1]], 1); hu[:, 0] = np.clip(hu[:, 0], -.52, .52)
     for y0, y1, v0 in ((SY[0], .06, 0.), (.06, SY[-1], 0.)):                              # below and above the cross seam: two pieces of cloth
-        o = A((-UB, y0), (UB, y0), (UB, y1), (-UB, y1)); yy = SY[(SY > y0+1e-6) & (SY < y1-1e-6)]; V, F = fill(cuts(o, ys=yy), [hu] if y1 > .3 else (), np.linspace(-.48, .48, 7), yy); P = smap(V[:, 0], V[:, 1]); add('Detail', (P, F[:, ::-1], np.stack([u_[0]+(.5+P[:, 0]/S[0])*(u_[2]-u_[0]), u_[1]+(P[:, 1]-y0)/S[1]*.98*(u_[3]-u_[1])], 1)), fr=M, crease=70)
+        o = A((-UB, y0), (UB, y0), (UB, y1), (-UB, y1)); yy = SY[(SY > y0+1e-6) & (SY < y1-1e-6)]; ux = (-.575, -.42, -.15, .15, .42, .575); V, F = fill(cuts(o, ux, yy), [hu] if y1 > .3 else (), ux, yy); P = smap(V[:, 0], V[:, 1]); add('Detail', (P, F[:, ::-1], np.stack([u_[0]+(.5+P[:, 0]/S[0])*(u_[2]-u_[0]), u_[1]+(P[:, 1]-y0)/S[1]*.98*(u_[3]-u_[1])], 1)), fr=M, crease=70)
     UU = A(.6, .68, .76, .85, .93, .98, 1.)
     for q in (-1, 1): add('Suede', to(grid(np.array([[smap(q*u, y) for u in UU] for y in SY])), (0, 0, -1)), BLACK, M, 70)
     # round the edge to the back, the back itself, the hole's tunnel
     edge = np.r_[[(-1, y) for y in SY], [(u, SY[-1]) for u in np.linspace(-1, 1, 9)[1:-1]], [(1, y) for y in SY[::-1]]]; e = smap(edge[:, 0], edge[:, 1]); zr = np.interp(e[:, 1], SY, SR); cx = lambda k: e*[k, 1, 1]
     up = np.where(np.abs(edge[:, 0]) < 1, .004, 0)+np.where(e[:, 1] > .53, .002, 0); r1, r2, r3 = cx(1.012), cx(1.012), cx(.955); r1[:, 2] += (zr-e[:, 2])*.22; r2[:, 2] += (zr-e[:, 2])*.72; r1[:, 1] += up; r2[:, 1] += up*.8; r3[:, 2] = zr-.004; r3[:, 1] -= up; g = grid(np.array([e, r1, r2, r3])); f = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]]); m = g[0][g[1]].mean(1); add('Suede', g if (f*(m-A(0, .15, .33)))[:, :2].sum() > 0 else flip(g), SKIRT, M, 70)
-    V, F = fill(cuts(np.stack([r3[:, 0], r3[:, 1]], 1)[::-1], ys=SY[2:-1:2]), [hole], (-.1, 0, .1), SY[2:-1:2]); add('Suede', (np.c_[V, np.interp(V[:, 1], SY, SR)-.004+.012*(1-np.clip(np.abs(V[:, 0])/.2, 0, 1)**2)], F), SKIRT, M, 60)
+    V, F = fill(cuts(np.stack([r3[:, 0], r3[:, 1]], 1)[::-1], ys=SY[2:-1:2]), [hole], (-.13, 0, .13), SY[2:-1:2]); add('Suede', (np.c_[V, np.interp(V[:, 1], SY, SR)-.004+.012*(1-np.clip(np.abs(V[:, 0])/.2, 0, 1)**2)], F), SKIRT, M, 60)
     a = smap(hu[:, 0], hu[:, 1]); b = np.c_[hole, np.interp(hole[:, 1], SY, SR)+.006]; ctr = a.mean(0); rim = a+(a-ctr)*[.07, .10, 0]-[0, 0, .0032]; g = grid(np.array([a+(a-ctr)*[.10, .15, 0]+[0, 0, .001], rim, a+[0, 0, .004], a*.5+b*.5, b]), cv=True); f = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]]); m = g[0][g[1]].mean(1); add('Suede', flip(g) if (f*(m-ctr))[:, :2].sum() > 0 else g, (15, 15, 16), M, 60)
     # seams: across under the shoulders, up to the hole, grey thread along the blue
-    off = [0, 0, -.0006]; seam(c, M(smap(np.linspace(-.6, .6, 13), np.full(13, .06))+off), 'Suede', (17, 34, 66), .0013)
+    off = [0, 0, -.0006]; seam(c, M(smap(np.linspace(-.6, .6, 13), np.full(13, .0485))+off), 'Suede', (17, 34, 66), .0013)
     for q in (-1, 1):
-        t = np.linspace(.062, .262, 7); seam(c, M(smap(np.interp(t, [.06, .26], [q*.46, q*.255]), t)+off), 'Suede', (17, 34, 66), .0012); y = np.linspace(SY[0], SY[-2], 22); seam(c, M(smap(np.full(22, q*.602), y)+[0, 0, -.0002]), 'Suede', (15, 15, 16), .0016, (1, 0, 0)); seam(c, M(smap(np.full(22, q*.635), y)+[0, 0, -.0003]), 'Suede', GREY, .0008, (1, 0, 0))
+        t = np.linspace(.0495, .262, 7); seam(c, M(smap(np.interp(t, [.06, .26], [q*.46, q*.305]), t)+off), 'Suede', (17, 34, 66), .0012); y = np.linspace(SY[0], SY[-2], 22); seam(c, M(smap(np.full(22, q*.602), y)+[0, 0, -.0002]), 'Suede', (15, 15, 16), .0016, (1, 0, 0)); seam(c, M(smap(np.full(22, q*.635), y)+[0, 0, -.0003]), 'Suede', GREY, .0008, (1, 0, 0))
     # the cushion: along the line from the back to under its front edge
     Q = Wrap([(.195, -.300), (.150, -.2940), (.070, -.2820), (-.020, -.2700), (-.110, -.2610), (-.190, -.2580), (-.240, -.2640), (-.266, -.2840), (-.272, -.3120), (-.262, -.3400), (-.245, -.3620)]); K = np.r_[np.linspace(0, .36, 9), .395, .425, .445, .462, .480, .500, .520, Q.L-.001]; I = lambda k, a, b: np.interp(k, a, b)
     w = lambda k: I(k, [0, .08, .30, .42, .47, Q.L], [.200, .222, .226, .216, .205, .196]); hb = lambda k: I(k, [0, .20, .36, .46, Q.L], [.120, .127, .143, .152, .152]); bo = lambda k: I(k, [0, .05, .15, .27, .37, .44, .48, Q.L], [.022, .045, .056, .054, .036, .014, .003, 0])
     def qmap(u, k):
         u, k = np.asarray(u, float), np.asarray(k, float); a = np.abs(u); x = np.where(a <= UB, a/UB*hb(k), hb(k)+(a-UB)/(1-UB)*(w(k)-hb(k))); h = bo(k)*np.interp(a, [0, .35, .5, .6, .7, .8, .9, .96, 1.], [0, 0, .12, .40, .80, 1., .88, .55, .10])+.006*np.cos(np.clip(a/UB, 0, 1)*pi/2)*np.sin(np.clip(k/Q.L, 0, 1)*pi)-.010*np.clip((a-.9)/.1, 0, 1)**2*(k > .44); return Q(np.stack([np.sign(u)*x, -k, h], -1))
-    kk = K[1:-1]; V, F = fill(cuts(A((-UB, -K[-1]), (UB, -K[-1]), (UB, 0), (-UB, 0)), ys=-kk), (), np.linspace(-.48, .48, 5), -kk); P = qmap(V[:, 0], -V[:, 1]); add('Detail', to((P, F, np.stack([u_[0]+(.5+P[:, 0]/S[0])*(u_[2]-u_[0]), u_[1]+np.clip((K[-1]+V[:, 1])/(K[-1]*1.0), 0, 1)*.98*(u_[3]-u_[1])*min(1, K[-1]/S[1])], 1)), (0, 1, 0)), fr=M, crease=70)
+    kk = K[1:-1]; ux = (-.575, -.45, -.2, .2, .45, .575); V, F = fill(cuts(A((-UB, -K[-1]), (UB, -K[-1]), (UB, 0), (-UB, 0)), ux, -kk), (), ux, -kk); P = qmap(V[:, 0], -V[:, 1]); add('Detail', to((P, F, np.stack([u_[0]+(.5+P[:, 0]/S[0])*(u_[2]-u_[0]), u_[1]+np.clip((K[-1]+V[:, 1])/(K[-1]*1.0), 0, 1)*.98*(u_[3]-u_[1])*min(1, K[-1]/S[1])], 1)), (0, 1, 0)), fr=M, crease=70)
     for q in (-1, 1): add('Suede', to(grid(np.array([[qmap(q*u, k) for u in UU] for k in K])), (0, 1, 0)), BLACK, M, 70)
     for q in (-1, 1):
         e = np.array([qmap(q, k) for k in K]); dn = [e+[0, -d, 0]+[q*x, 0, 0] for d, x in ((0, 0), (.020, .004), (.060, .005), (.095, 0))]; dn[-1][:, 1] = np.minimum(dn[-1][:, 1], -.352); dn[-1][:, 1] = np.maximum(dn[-1][:, 1], -.372); dn[2][:, 1] = np.maximum(dn[2][:, 1], -.360); dn[1][:, 1] = np.maximum(dn[1][:, 1], -.358); add('Suede', to(grid(np.array(dn)), (q, 0, 0)), SKIRT, M, 60)
@@ -351,13 +351,13 @@ def rear(c):
     """The bench: two blue places with round tops, black in between with the armrest, three belts."""
     add = c.add; u_ = c.sheet.uv['blue']; S = c.sheet.size_m['blue']; B = Wrap([(.905, -.262), (.945, -.200), (1.000, -.085), (1.060, .100), (1.110, .262), (1.140, .350), (1.166, .392), (1.196, .4060), (1.235, .398), (1.280, .372)]); kk = np.linspace(0, B.L, 17)[1:-1]; tp = B.where(.385)
     uv = lambda V: np.stack([u_[0]+(.04+(V[:, 1]-V[:, 1].min())/S[0])*(u_[2]-u_[0]), u_[1]+(.04+(V[:, 0]-V[:, 0].min())/S[1]*.62)*(u_[3]-u_[1])], 1)
-    puff = lambda x, k: .016*np.sqrt(np.clip(1-((np.abs(x)-.300)/.190)**2, 0, 1))*np.sin(np.clip(k/(tp+.10), 0, 1)*pi)**.5+.004*(np.abs(x) < .096)
-    out = A((-.618, -B.L), (.618, -B.L), (.618, 0), (-.618, 0)); xs = (-.52, -.39, -.300, -.21, -.095, 0, .095, .21, .300, .39, .52); m = [poly([(s*.300-.177, -tp), (s*.300+.177, -tp), (s*.300+.177, -.004), (s*.300-.177, -.004)], [.120, .120, .004, .004], 7) for s in (-1, 1)]
+    puff = lambda x, k: .016*np.sqrt(np.clip(1-((np.abs(x)-.300)/.190)**2, 0, 1))*np.sin(np.clip(k/(tp+.10), 0, 1)*pi)**.5+.016*np.clip((.100-np.abs(x))/.018, 0, 1)*np.clip((.235-np.abs(k-B.where(.125)))/.03, 0, 1)
+    out = A((-.618, -B.L), (.618, -B.L), (.618, 0), (-.618, 0)); xs = (-.52, -.39, -.300, -.21, -.100, -.082, 0, .082, .100, .21, .300, .39, .52); m = [poly([(s*.300-.177, -tp), (s*.300+.177, -tp), (s*.300+.177, -.004), (s*.300-.177, -.004)], [.120, .120, .004, .004], 7) for s in (-1, 1)]
     V, F = fill(cuts(out, xs, -kk), m, xs, -kk); nar = lambda V: np.c_[np.clip(V[:, 0], -np.interp(-V[:, 1], [0, .20, .36], [.560, .585, .618]), np.interp(-V[:, 1], [0, .20, .36], [.560, .585, .618])), V[:, 1]]; V = nar(V); P = B(np.c_[V, puff(V[:, 0], -V[:, 1])]); f = np.cross(P[F[:, 1]]-P[F[:, 0]], P[F[:, 2]]-P[F[:, 0]]); fl = f[:, 2].sum() > 0; add('Suede', (P, F[:, ::-1] if fl else F), BLACK, None, 60)
     for o in m:
         V, F = fill(cuts(o, xs, -kk), (), xs, -kk); P = B(np.c_[V, puff(V[:, 0], -V[:, 1])]); add('Detail', (P, F[:, ::-1] if fl else F, uv(V)), crease=60); q = cuts(o, xs, -kk); seam(c, B(np.c_[q, puff(q[:, 0], -q[:, 1])+.0006]), 'Suede', (15, 15, 16), .0016, (1, 0, 0), True)
         a = np.linspace(o[:, 0].min(), o[:, 0].max(), 9); seam(c, B(np.stack([a, np.full(9, -B.where(.135)), puff(a, B.where(.135))+.0006], 1)), 'Suede', (17, 34, 66), .0013)
-    q = cuts(rect(.176, .440, .024, 3, 0, -B.where(.125)), (0,), -kk); seam(c, B(np.c_[q, np.full(len(q), .0046)]), 'Suede', (14, 14, 15), .0022, (1, 0, 0), True)
+    q = cuts(rect(.164, .410, .020, 3, 0, -B.where(.125)), (0,), -kk); seam(c, B(np.c_[q, puff(q[:, 0], -q[:, 1])+.0006]), 'Suede', (14, 14, 15), .0022, (1, 0, 0), True)
     D = Wrap([(.930, -.2560), (.850, -.2510), (.740, -.2440), (.640, -.2410), (.575, -.2450), (.540, -.2600), (.524, -.2900), (.524, -.3300), (.532, -.4200)]); kd = np.linspace(0, D.L, 13)[1:-1]; out = A((-.612, -D.L), (.612, -D.L), (.612, 0), (-.612, 0)); m = [A((s*.300-.177, -D.L+.002), (s*.300+.177, -D.L+.002), (s*.300+.177, -.004), (s*.300-.177, -.004)) for s in (-1, 1)]
     pf = lambda x, k: .014*np.sqrt(np.clip(1-((np.abs(x)-.300)/.190)**2, 0, 1))*np.sin(np.clip(k/D.L*1.15, 0, 1)*pi)**.5; nw = lambda V: np.c_[np.clip(V[:, 0], -np.interp(-V[:, 1], [0, .10, .20], [.555, .575, .612]), np.interp(-V[:, 1], [0, .10, .20], [.555, .575, .612])), V[:, 1]]
     V, F = fill(cuts(out, xs, -kd), m, xs, -kd); V = nw(V); P = D(np.c_[V, pf(V[:, 0], -V[:, 1])]); f = np.cross(P[F[:, 1]]-P[F[:, 0]], P[F[:, 2]]-P[F[:, 0]]); fl = f[:, 1].sum() < 0; add('Suede', (P, F[:, ::-1] if fl else F), BLACK, None, 60)
@@ -369,7 +369,7 @@ def rear(c):
 # ---------------------------------------------------------------- 6. roof, pillars, shelf, floor: laid inside the body as rays from the car's middle line find it
 AX = .30                                                                                    # the line x = 0, y = .30; a = degrees up from the side
 HALF = [(-.80, -9), (-.53, -12), (-.515, 2), (-.41, 8.8), (-.30, 15.4), (-.20, 20.8), (-.10, 25.2), (0, 27.8), (.10, 29.6), (.322, 30.2), (.312, 15), (.272, -6), (.268, -14), (.328, -14), (.332, 0), (.346, 15), (.362, 30.2), (.70, 30.2), (.80, 26.5), (.90, 21.5), (.98, 13.5), (1.045, 4), (1.06, -8), (1.53, -8), (1.53, 3), (1.50, 6.5), (1.28, 19.5), (1.045, 34), (1.055, 45), (1.07, 60), (1.085, 90), (-.36, 90), (-.355, 70), (-.345, 57), (-.285, 53), (-.265, 42), (-.24, 28), (-.50, 12.3), (-.76, -4.5)]
-FIX = [(-.36, 90, .281), (-.345, 60, .322), (-.285, 53, .392), (-.265, 42, .470), (-.24, 28, .582), (-.50, 12.3, .630), (-.65, 3, .655), (-.76, -4.5, .672), (-.80, -9, .675), (-.515, 2, .685), (-.53, -12, .690), (-.41, 8.8, .655), (-.30, 15.4, .636), (-.20, 20.8, .626), (-.10, 25.2, .622), (0, 27.8, .620), (.10, 29.6, .622), (.32, 30.2, .624), (.52, 30.2, .624), (.70, 30.2, .622), (.80, 26.5, .624), (.90, 21.5, .628), (.98, 13.5, .638), (1.045, 4, .658), (1.06, -8, .672),
+FIX = [(-.36, 90, .281), (-.345, 60, .322), (-.285, 53, .392), (-.265, 42, .470), (-.24, 28, .582), (-.50, 12.3, .630), (-.65, 3, .655), (-.76, -4.5, .672), (-.80, -9, .675), (-.515, 2.5, .677), (-.53, -12, .690), (-.41, 8.8, .655), (-.30, 15.4, .636), (-.20, 20.8, .626), (-.10, 25.2, .622), (0, 27.8, .620), (.10, 29.6, .622), (.32, 30.2, .624), (.52, 30.2, .624), (.70, 30.2, .622), (.80, 26.5, .624), (.90, 21.5, .628), (.98, 13.5, .638), (1.045, 4, .658), (1.06, -8, .672),
        (.30, 0, .660), (.31, 15, .642), (.30, -14, .690), (1.28, 19.5, .546), (1.50, 6.5, .580), (1.045, 34, .558), (1.055, 45, .456), (1.07, 60, .386), (1.085, 90, .334), (1.20, 10, .600), (1.30, 3, .612), (1.53, -8, .592), (1.30, -8, .622)]
 def shell(car):
     """R(z, a): how far the lining stands from the middle line."""
@@ -383,10 +383,11 @@ def shell(car):
 def body(c, car):
     add = c.add; R = shell(car); at = lambda q, dr=0: (lambda r, k: np.stack([r*np.cos(k), AX+r*np.sin(k), q[:, 0]], 1))(R(q[:, 0], q[:, 1])+dr, rad(q[:, 1])); full = poly(HALF); V, F = fill(full*[1, .05], (), np.arange(-.7, 1.5, .1), .05*A(-2, 6, 14, 22, 36, 45, 55, 66, 78)); V = V*[1, 20.]; P = at(V)   # (the kit fills within 9 units: angles go in as a twentieth)
     P[V[:, 1] > 89.9, 0] = 0; f = np.cross(P[F[:, 1]]-P[F[:, 0]], P[F[:, 2]]-P[F[:, 0]]); m = P[F].mean(1); F = F[:, ::-1] if (f*(A(0, AX, 0)-m))[:, :2].sum() < 0 else F; Q = P*[-1, 1, 1]; g = join((P, F), (Q, F[:, ::-1])); k = smooth(24, 40, np.r_[V[:, 1], V[:, 1]])[:, None]; add('Suede', g, A(*POST)*(1-k)+A(*LINER)*k, None, 60, tag='lining')
-    e = cuts(full, np.arange(-.7, 1.5, .1), (-2, 6, 14, 22, 36, 45, 55, 66, 78)); e2 = np.roll(e, -1, 0); ok = ~((e[:, 1] > 89.9) & (e2[:, 1] > 89.9)) & ~((e[:, 1] < -5.9) & (e2[:, 1] < -5.9) & (abs(e[:, 1]-e2[:, 1]) < 4)); w = np.stack([at(e), at(e2), at(e2, .024), at(e, .024)], 1)[ok]; w[:, 2:, 1] = np.minimum(w[:, 2:, 1], np.interp(w[:, 2:, 2], [-.36, -.25, 0, .4, .9, 1.09], [.590, .620, .672, .700, .684, .640]))
+    e = cuts(full, np.arange(-.7, 1.5, .1), (-2, 6, 14, 22, 36, 45, 55, 66, 78)); e2 = np.roll(e, -1, 0); ok = ~((e[:, 1] > 89.9) & (e2[:, 1] > 89.9)) & ~((e[:, 1] < -5.9) & (e2[:, 1] < -5.9) & (abs(e[:, 1]-e2[:, 1]) < 4)); w = np.stack([at(e), at(e2), at(e2, .016), at(e, .016)], 1)[ok]; w[:, 2:, 1] = np.minimum(w[:, 2:, 1], np.interp(w[:, 2:, 2], [-.36, -.25, 0, .4, .9, 1.09], [.590, .620, .672, .700, .684, .640]))
+    q = w[:, 2:].reshape(-1, 3); o = q*[0, 0, 1]+[0, AX, 0]; L_ = np.linalg.norm(q-o, axis=1); h = Tree(car.tris(lambda k: any(x in k for x in ('Paint', 'Trim', 'Window')) and not k.startswith('src/'))).hit(o, (q-o)/L_[:, None], 3)[0]; w[:, 2:] = (o+(q-o)*np.where(np.isfinite(h), np.clip((h-.003)/L_, .97, 1), 1)[:, None]).reshape(-1, 2, 3)   # not behind the body
     mid = (e+e2)/2; q = e2-e; ln = np.hypot(q[:, 0], q[:, 1]/70)+1e-9; o2 = np.stack([q[:, 1]/70/ln*.004, -q[:, 0]/ln*.004*70], 1); area = (e[:, 0]*e2[:, 1]-e2[:, 0]*e[:, 1]).sum(); o2 = o2*np.sign(area); away = (at(mid+o2)-at(mid))[ok]; nw = np.cross(w[:, 1]-w[:, 0], w[:, 2]-w[:, 0]); bad = (nw*away).sum(1) < 0; w[bad] = w[bad][:, ::-1]
     for s in (-1, 1): t = np.concatenate([w[:, [0, 1, 2]], w[:, [0, 2, 3]]]).reshape(-1, 3)*[s, 1, 1]; n = np.arange(len(t)).reshape(-1, 3); add('Suede', (t, n if s > 0 else n[:, ::-1]), (24, 24, 26), None, 30, tag='lining')   # the lining's edge, back to the glass
-    G = car.P['SeeThrough_Window']; l = comps(G); mz = [np.linalg.norm(G[l == i].reshape(-1, 3).mean(0)-A(0, .1, .1)) for i in range(4)]; [c.glass_band(G[l == min(q, key=lambda i: mz[i])], .014, side=.022) for q in ((0, 1), (2, 3))]   # the inner sheet of each
+    G = car.P['SeeThrough_Window']; l = comps(G); mz = [np.linalg.norm(G[l == i].reshape(-1, 3).mean(0)-A(0, .1, .1)) for i in range(4)]; [c.glass_band(G[l == min(q, key=lambda i: mz[i])], .014, side=.022, off=.006) for q in ((0, 1), (2, 3))]   # the inner sheet of each
     def ceil(x, z):
         x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float)); y = np.full(x.shape, .60)
         for _ in range(12): a = np.degrees(np.arctan2(y-AX, np.abs(x)+1e-9)); y = AX+R(z, a)*np.sin(rad(a))
@@ -423,21 +424,28 @@ def inside(car, D, s, prof, ya, hold, top, gap=.0050):
     """The door's black backs stay in the game and keep the old card's shape: the new card stands `gap` in front of them. Not behind the armrest (ya = its height), above it never further in than `top`; behind z = hold the depth stays."""
     from scipy.ndimage import minimum_filter, gaussian_filter
     from scipy.interpolate import RegularGridInterpolator
-    zz, yy = np.arange(-.78, 1.22, .012), np.arange(-.42, .224, .010); O = np.array([(s*.45, y, z) for z in zz for y in yy]); t = Tree(car.P[D+'__Body_JambCover']).hit(O, np.tile([float(s), 0, 0], (len(O), 1)), 1.)[0]
+    zz, yy = np.arange(-.78, 1.22, .012), np.arange(-.42, .304, .010); O = np.array([(s*.45, y, z) for z in zz for y in yy]); t = Tree(car.P[D+'__Body_JambCover']).hit(O, np.tile([float(s), 0, 0], (len(O), 1)), 1.)[0]
     tab = np.where(t < 1, .45+np.where(np.isfinite(t), t, 0), .90).reshape(len(zz), len(yy)); tab = minimum_filter(tab, (7, 3)); k = int(np.argmin(abs(zz-hold))); tab[k:] = np.minimum(tab[k:], tab[k]); h = yy[None]-A(*[float(ya(z)) for z in np.clip(zz, -.66, 1.12)])[:, None]; tab = np.where(h > -.004, np.maximum(tab, top+gap), tab)
     tab = np.where((h <= -.004) & (h > -.060), .69, tab); I = RegularGridInterpolator((zz, yy), gaussian_filter(np.minimum(tab, .72), (2.4, .7)), bounds_error=False, fill_value=.90)
-    def new(z): q = A(*prof(z)).reshape(-1, 2); q[:, 0] = np.where(q[:, 1] < .222, np.minimum(q[:, 0], I(np.c_[np.full(len(q), float(z)), q[:, 1]])-gap), q[:, 0]); return [tuple(v) for v in q]
+    def new(z): q = A(*prof(z)).reshape(-1, 2); q[:, 0] = np.where(np.arange(len(q)) > 1, np.minimum(q[:, 0], I(np.c_[np.full(len(q), float(z)), q[:, 1]])-gap), q[:, 0]); return [tuple(v) for v in q]
     return new
-def frame(c, car, D, part, **k):
-    """Black trim on the window frame and the triangle behind the outside mirror: the frame's own backs, 4 mm further in."""
-    p = np.asarray(car.P[D+'__Body_JambCover'], float); s = 1 if D[1] == 'R' else -1; f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); n = unit(f); q = (p[..., 1].min(1) > .19) & (-n[:, 0]*s > .15); p, f = p[q], f[q]
-    _, i = np.unique((p.reshape(-1, 3)*2000).round().astype(int), axis=0, return_inverse=True); i = i.ravel(); v = np.zeros((i.max()+1, 3)); np.add.at(v, i, np.repeat(f, 3, 0)); c.raw(part, p+(unit(v)[i]*.0042).reshape(-1, 3, 3), k.get('col', (20, 20, 22)), 40, 'frame')
-    if 'sw' in k: c.L[-1]['uv'][:] = c.sheet.sw(k['sw'])
+def frames(c, car):
+    """Black trim on the window frames and the triangles behind the outside mirrors: those of the frame's own backs that somebody sees from a seat (and their neighbours), 4 mm further in."""
+    J = {D: np.asarray(car.P[D+'__Body_JambCover'], float) for D in ('DR', 'DL', 'DR2', 'DL2')}; rest = np.concatenate([np.asarray(l['p'], float) for l in c.L]+[car.tris(lambda k: ('Window' in k or 'Paint' in k) and not k.startswith('src/'))]); T = Tree(np.concatenate([rest]+list(J.values())))
+    a, b = np.meshgrid(np.radians(np.arange(-55, 60, 1.4)), np.radians(np.arange(0, 360, 1.4))); d = np.stack([np.cos(a)*np.sin(b), np.sin(a), -np.cos(a)*np.cos(b)], -1).reshape(-1, 3); see = set()
+    for x, y, z in ((.35, .42, .06), (.35, .46, -.06), (.24, .43, .02), (.40, .38, .10), (.36, .40, .86), (.30, .44, .80)):
+        for m in (-1, 1): see.update(np.unique(T.hit(np.tile([x*m, y, z], (len(d), 1)), d, 9.)[1]).tolist())
+    n0 = len(rest)
+    for D, p in J.items():
+        s = 1 if D[1] == 'R' else -1; f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ok = (p[..., 1].min(1) > .19) & (-unit(f)[:, 0]*s > .15); hit = np.array([n0+i in see for i in range(len(p))]) & ok; n0 += len(p)
+        _, i = np.unique((p.reshape(-1, 3)*2000).round().astype(int), axis=0, return_inverse=True); i = i.reshape(-1, 3); near = np.zeros(i.max()+1, bool); near[i[hit]] = True; q = ok & (near[i].sum(1) > 1); v = np.zeros((i.max()+1, 3)); np.add.at(v, i[q].ravel(), np.repeat(f[q], 3, 0))
+        back = '2' in D; c.raw({'DR': 'Door_R.Hard', 'DL': 'Door_L.Hard', 'DR2': 'Door_R2.Detail', 'DL2': 'Door_L2.Detail'}[D], p[q]+(unit(v[i[q].ravel()])*.0042).reshape(-1, 3, 3), (255, 255, 255) if back else (20, 20, 22), 40, 'frame')
+        if back: c.L[-1]['uv'][:] = c.sheet.sw('black')
 def armrest(c, D, X, ya, z0, z1, xi, Z, name='blue', dip=(9, 9)):
     """The blue pad: rises out of the card at the front, ends round at the back."""
-    u = c.sheet.uv[name]; S = c.sheet.size_m[name]; sec = A((0, .0040), (.42, .0042), (.74, .0020), (.93, -.0060), (1., -.0200), (1., -.0420), (.93, -.0590), (.74, -.0690), (0, -.0740)); G, U = [], []
+    u = c.sheet.uv[name]; S = c.sheet.size_m[name]; sec = A((0, .0040), (.42, .0042), (.775, .0020), (.795, .0016), (.93, -.0060), (1., -.0200), (1., -.0420), (.93, -.0590), (.74, -.0690), (0, -.0740)); G, U = [], []
     for z in Z:
-        k = float(np.sin(np.clip((z-z0)/.105, 0, 1)*pi/2)**.8*np.sin(np.clip((z1-z)/.030, 0, 1)*pi/2)**.7); y = float(ya(z)); q = sec*[1, .55+.45*k]; x0 = float(X(z, y-.01))+.003; q[1:3, 1] -= .060*(dip[0] < z < dip[1]); G.append([[x0-(x0-xi)*k*a, y+b, z] for a, b in q]); U.append([[u[0]+(z-z0+.01)/S[0]*(u[2]-u[0]), u[1]+(.10+.13*i/8)/S[1]*(u[3]-u[1])] for i in range(9)])
+        k = float(np.sin(np.clip((z-z0)/.105, 0, 1)*pi/2)**.8*np.sin(np.clip((z1-z)/.030, 0, 1)*pi/2)**.7); y = float(ya(z)); q = sec*[1, .55+.45*k]; x0 = float(X(z, y-.01))+.003; q[1:3, 1] -= .060*(dip[0] < z < dip[1]); G.append([[x0-(x0-xi)*k*a, y+b, z] for a, b in q]); U.append([[u[0]+(z-z0+.01)/S[0]*(u[2]-u[0]), u[1]+(.10+.13*i/9)/S[1]*(u[3]-u[1])] for i in range(10)])
     g = grid(np.array(G), uv=np.array(U)); f = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]])[:, 0].sum(); c.add(D+'.Detail', g if f < 0 else flip(g), crease=60)
 def plank(c, D, f, L0, L1, w, slope, holes=(), part=None, sw=None, col=(30, 30, 33), z=0.):
     """The dark plate on top of the pad: pointed in front (y up = forwards)."""
@@ -452,16 +460,16 @@ def door(c, car, s):
     n0 = len(c.L); c.m = s; D = 'Door_R' if s*c.side > 0 else 'Door_L'; dy = lambda z: np.interp(z, [-.76, -.5, -.2, 0, .29], [-.022, -.008, .006, .014, .036]); ya = curve([-.66, -.50, -.35, -.20, 0, .21], [.012, .005, -.003, -.011, -.026, -.040])
     z0 = curve([-.39, -.34, -.24, -.14, .16, .24, .29], [-.690, -.728, -.750, -.754, -.752, -.735, -.700]); z1 = curve([-.39, -.34, -.27, -.18, -.05, .12, .20, .29], [-.010, .080, .150, .186, .200, .206, .236, .284])
     def prof(z):
-        d = float(dy(z)); k = float(smooth(-.488, -.470, z)*smooth(-.165, -.190, z)); return [(.750, .226+d), (.727, .2275+d), (.707, .220+d), (.6945, .200+d), (.6875, .172+d*.8), (.685, .10), (.684, .03), (.683, -.045), (.680, -.075), (.674, -.098), (.670+.033*k, -.112), (.662+.040*k, -.182), (.656+.002*k, -.190), (.651, -.230), (.645, -.280), (.643, -.320), (.649, -.348), (.668, -.368), (.716, -.384)]
+        d = float(dy(z)); k = float(smooth(-.488, -.470, z)*smooth(-.165, -.190, z)); return [(.744, .226+d), (.727, .2275+d), (.707, .220+d), (.6945, .200+d), (.6875, .172+d*.8), (.685, .10), (.684, .03), (.683, -.045), (.680, -.075), (.674, -.098), (.670+.033*k, -.112), (.662+.040*k, -.182), (.656+.002*k, -.190), (.651, -.230), (.645, -.280), (.643, -.320), (.649, -.348), (.668, -.368), (.716, -.384)]
     prof = inside(car, 'DR' if s*c.side > 0 else 'DL', s*c.side, prof, ya, .07, .664)
     T = np.r_[0, .015, .05, .13, .21, .275, .295, .42, .53, .595, .628, .74, .85, .94, .985, 1.]; Zs = np.linspace(-.75, .28, len(T)); rows = len(prof(0)); G = np.zeros((len(T), rows, 3))
     for i in range(rows):
         y = prof(-.3)[i][1]; za, zb = float(z0(y)), float(z1(y))
         for j, t in enumerate(T): z = za+(zb-za)*t; q = prof(z)[i]; e = max(0, 1-t/.03, (t-.975)/.025); G[j, i] = [q[0]+(.730-q[0])*min(e, 1)**2*(q[0] < .73)+(-.50 < z < -.32)*{.10: .028, .03: .018}.get(q[1], 0), q[1], z]   # (room behind the handle's bowl)
     g = grid(G); f = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]])[:, 0].sum(); g = g if f < 0 else flip(g); c.add(D+'.Hard', g, tone(g[0], DASH, .10, .15), None, 55); X = field(prof, np.linspace(-.76, .29, 60), np.linspace(-.36, .22, 90))
-    ins = poly([(-.618, .032), (-.590, .098), (-.525, .142), (-.400, .158), (.200, .188), (.196, -.030), (-.300, .000), (-.560, .012)][::-1], [.02, .0, .0, .0, .0, .02, .012, .02][::-1], 4); h = Fr.look((float(X(-.398, .090))-.0040, .090, -.398), (-1, 0, 0)); hb = rect(.151, .074, .016, 2, -.398, .090)
+    ins = poly([(-.618, .032), (-.590, .098), (-.525, .142), (-.400, .158), (.200, .188), (.196, -.030), (-.300, .000), (-.560, .012)][::-1], [.02, .0, .0, .0, .0, .02, .012, .02][::-1], 4); h = Fr.look((float(X(-.398, .090))-.0060, .090, -.398), (-1, 0, 0)); hb = rect(.151, .074, .016, 2, -.398, .090)
     on_card(c, D, X, ins, .0050, .009, .002, 'blue', nx=8, ny=3, holes=[(hb, .001, 0)]); q = np.r_[ins, ins[:1]]; seam(c, np.stack([X(ins[:, 0], ins[:, 1])-.0060, ins[:, 1], ins[:, 0]], 1), D+'.Hard', (13, 13, 14), .0030, (1, 0, 0), True)
-    handle(c, D, h.at(0, 0, .0010), 1.18); tail = poly([(-.474, .056), (-.472, .127), (-.525, .119), (-.573, .092), (-.597, .064), (-.592, .056)], [.004, .004, .03, .03, .008, .008], 3); on_card(c, D, X, tail, .0060, .004, .0012, 'mesh', nx=2, ny=2)
+    handle(c, D, h.at(0, 0, .0010), 1.18); tail = poly([(-.474, .056), (-.472, .127), (-.525, .119), (-.573, .092), (-.597, .064), (-.592, .056)], [.004, .004, .03, .03, .008, .008], 3); on_card(c, D, X, tail, .0092, .007, .0012, 'mesh', nx=2, ny=2)
     armrest(c, D, X, ya, -.642, .206, .589, np.r_[-.641, -.632, -.617, -.595, -.57, -.54, -.48, -.40, -.322, -.302, -.196, -.184, -.10, 0, .10, .16, .185, .198, .2055], dip=(-.31, -.19))
     zm = -.360; f = Fr.look((.629, float(ya(zm))+.0068, zm), (0, 1, 0), (0, 0, -1)); slope = lambda x, y: ya(zm-y)-ya(zm); o = pull(c, D, f, slope, -.112, .038, .100); plank(c, D, f, .258, .178, .054, slope, [(o, .004, .002)])
     n, w, L, y0 = ('win4', .050, .140, .118) if s > 0 else ('win1', .040, .046, .105); u = c.sheet.uv[n]; k = np.degrees(np.arctan2(float(slope(0, y0+.05)-slope(0, y0-.05)), .1)); b = Fr(f([0, y0, float(slope(0, y0))+.0008]), f.x, f.y).turn('x', k); W, H = w*1000, L*1000; c.add(D+'.Detail', plate(rect(w*.94, L, .004, 2), .002, .0006, uvbox=(-w/2, -L/2, w/2, L/2, *u)), fr=b, keep=True)
@@ -469,20 +477,20 @@ def door(c, car, s):
         q = (u[0]+(x-a/2)/W*(u[2]-u[0]), u[3]-(y+h2/2)/H*(u[3]-u[1]), u[0]+(x+a/2)/W*(u[2]-u[0]), u[3]-(y-h2/2)/H*(u[3]-u[1])); g = key(a/1000, h2/1000, .006, .0016, q); V = g[0].copy(); V[:, 2] += np.where(V[:, 2] > -.004, V[:, 1]/h2*1000*.0040*(h2 > 25), 0); c.add(D+'.Detail', shift((V, g[1], g[2]), (x-W/2)/1000, (H/2-y)/1000, .0040), fr=b, keep=True)
     edge(c, D+'.Hard', [-.385, -.34, -.27, -.18, -.05, .12, .215], z1, .736, .290)
     # speaker low in front, the pocket's lip, the lamp at the back
-    sp = Fr.look((float(X(-.595+.055*np.cos(np.arange(8)*pi/4), -.225+.055*np.sin(np.arange(8)*pi/4)).min())-.0065, -.225, -.595), (-1, 0, .04)); c.add(D+'.Hard', lathe([(.0640, .0005), (.0660, .0060), (.0720, .0085), (.0800, .0055), (.0860, -.020)], 28), (36, 36, 39), sp, 50); c.add(D+'.Detail', pdisc(c, 'mesh', .0645, 28, .98), fr=sp.at(0, 0, .0010)); c.add(D+'.Hard', tube(sp(np.c_[circle(.0460, 20), np.full(20, .0012)]), .0008, 3, sp.z, closed=True, caps=False), (20, 20, 22))
+    sp = Fr.look((float(X(-.595+.055*np.cos(np.arange(8)*pi/4), -.225+.055*np.sin(np.arange(8)*pi/4)).min())-.0065, -.225, -.595), (-1, 0, .04)); c.add(D+'.Hard', lathe([(.0640, .0005), (.0660, .0060), (.0720, .0085), (.0800, .0055), (.0860, -.020)], 28), (36, 36, 39), sp, 50); c.add(D+'.Detail', pdisc(c, 'mesh', .0645, 28, .98), fr=sp.at(0, 0, .0010))
     lip = poly([(-.505, -.262), (-.170, -.262), (-.156, -.205), (-.170, -.180), (-.505, -.172)], [.02, .03, .02, .015, .01], 3); on_card(c, D, lambda z, y: X(z, y)-.002-.010*np.clip((y+.262)/.09, 0, 1)-.004*np.sin(pi*np.clip((z+.505)/.35, 0, 1)), lip, .0040, .026, .004, None, 'Hard', LOW, 6, 2)
-    D2 = 'DR' if s*c.side > 0 else 'DL'; keep_old(c, car, D2, .728); frame(c, car, D2, D+'.Hard'); c.m = 1
+    D2 = 'DR' if s*c.side > 0 else 'DL'; keep_old(c, car, D2, .728); c.m = 1
 def edge(c, part, ys, z1, x, zb=None, **k):
     """The black back edge of a door behind its card: no light between the card and the pillar."""
     c.add(part, to(grid(np.array([[[x, y, float(z1(y))-.018], [x, y, zb or float(z1(y))+.092]] for y in ys])), (-1, 0, 0)), **(k or dict(col=(16, 16, 17))))
 def keep_old(c, car, D, x0):
     """What the old doors have outside the new card (their edge, seen when the door is open) stays, in black."""
     for k in [k for k in car.P if k.startswith(D+'__Body_Cabin')]:
-        p = car.P[k]; ax = np.abs(p[..., 0]); q = (ax.min(1) > x0) & (p[..., 1].max(1) < .24)
+        p = car.P[k]; ax = np.abs(p[..., 0]); q = (ax.min(1) > x0) & (p[..., 1].max(1) < .24); f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); q |= (p[..., 1].min(1) > .195) & (p[..., 1].max(1) > .235) & (f[:, 0]*np.sign(p[:, 0, 0]) < 0) & ((p[..., 2].max(1) < -.38) | ('2' in D))   # with the triangle behind the outside mirror
         if q.any(): c.raw({'DR': 'Door_R', 'DL': 'Door_L', 'DR2': 'Door_R2', 'DL2': 'Door_L2'}[D]+('.Hard' if '2' not in D else '.Detail'), p[q], (30, 30, 33) if '2' not in D else (255, 255, 255), 40, 'old'); c.L[-1]['uv'][:] = c.sheet.sw('key')
 def reardoor(c, car, s):
-    n0 = len(c.L); c.m = s; D = 'Door_R2' if s*c.side > 0 else 'Door_L2'; ya = curve([.36, .50, .70, .95, 1.12], [.050, .042, .031, .013, .001]); dy = lambda z: np.interp(z, [.27, .4, .7, 1.0, 1.19], [.005, .012, .027, .042, .050]); z0 = lambda y: .272+.022*smooth(.10, .26, y); z1 = curve([-.40, -.30, -.20, -.10, -.04, .02, .10, .27, .30], [.868, .888, .918, .995, 1.075, 1.140, 1.165, 1.180, 1.180])
-    def prof(z): d = float(dy(z)); k = float(smooth(.30, .36, z)*smooth(.66, .58, z)); return [(.744, .249+d), (.731, .2505+d), (.713, .243+d), (.7010, .222+d), (.6980, .185+d*.6), (.6985, .08), (.6975, .02), (.6950, -.060), (.690, -.090), (.680+.014*k, -.140), (.668+.022*k, -.200), (.660, -.260), (.656, -.310), (.658, -.350), (.680, -.385), (.740, -.405)]
+    n0 = len(c.L); c.m = s; D = 'Door_R2' if s*c.side > 0 else 'Door_L2'; ya = curve([.36, .50, .70, .95, 1.12], [.067, .061, .051, .035, .023]); dy = lambda z: np.interp(z, [.27, .4, .7, 1.0, 1.19], [.005, .012, .027, .042, .050]); z0 = lambda y: .272+.022*smooth(.10, .26, y); z1 = curve([-.40, -.30, -.20, -.10, -.04, .02, .10, .27, .30], [.876, .900, .942, 1.022, 1.092, 1.146, 1.167, 1.180, 1.180])
+    def prof(z): d = float(dy(z)); k = float(smooth(.30, .36, z)*smooth(.66, .58, z)); return [(.741, .249+d), (.729, .2505+d), (.713, .243+d), (.7010, .222+d), (.6980, .185+d*.6), (.6985, .08), (.6975, .02), (.6950, -.060), (.690, -.090), (.680+.014*k, -.140), (.668+.022*k, -.200), (.660, -.260), (.656, -.310), (.658, -.350), (.680, -.385), (.740, -.405)]
     prof = inside(car, 'DR2' if s*c.side > 0 else 'DL2', s*c.side, prof, ya, .92, .690)
     T = np.r_[0, .02, .07, .15, .28, .42, .56, .70, .82, .92, .98, 1.]; rows = len(prof(.5)); G = np.zeros((len(T), rows, 3))
     for i in range(rows):
@@ -490,15 +498,15 @@ def reardoor(c, car, s):
         for j, t in enumerate(T): z = za+(zb-za)*t; q = prof(z)[i]; e = max(0, 1-t/.03, (t-.96)/.04); G[j, i] = [q[0]+(.738-q[0])*min(e, 1)**2*(q[0] < .738)+(.385 < z < .66)*(.6 if z < .45 else 1)*{.08: .026, .02: .014}.get(q[1], 0), q[1], z]
     g = grid(G); f = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]])[:, 0].sum(); c.add(D+'.Detail', g if f < 0 else flip(g), sw='vinyl', crease=55); X = field(prof, np.linspace(.26, 1.19, 50), np.linspace(-.38, .24, 80))
     ins = poly([(.372, .020), (.380, .118), (.425, .158), (.560, .172), (1.075, .200), (1.120, .120), (1.060, .000), (.700, .008)], [.02, .03, .04, 0, .02, .06, .02, 0], 4); hb = rect(.130, .064, .014, 2, .492, .104); on_card(c, D, X, ins, .0050, .009, .002, 'blue', nx=6, ny=3, holes=[(hb, .001, 0)]); seam(c, np.stack([X(ins[:, 0], ins[:, 1])-.0060, ins[:, 1], ins[:, 0]], 1), D+'.Detail', r=.0030, up=(1, 0, 0), closed=True); c.L[-1]['uv'][:] = c.sheet.sw('dark'); c.L[-1]['c'][:] = 255
-    edge(c, D+'.Detail', [-.39, -.30, -.20, -.10, -.04, .02, .10, .26], z1, .7425, sw='black'); h = Fr.look((float(X(.492, .104))-.0030, .104, .492), (-1, 0, 0)); handle(c, D, h)
+    edge(c, D+'.Detail', [-.39, -.30, -.20, -.10, -.04, .02, .10, .26], z1, .7425, sw='black'); h = Fr.look((float(X(.492, .104))-.0068, .104, .492), (-1, 0, 0)); handle(c, D, h)
     armrest(c, D, X, ya, .350, 1.105, .620, np.r_[.351, .360, .375, .400, .43, .47, .55, .65, .75, .85, .95, 1.03, 1.075, 1.095, 1.1045])
     zm = .560; f = Fr.look((.650, float(ya(zm))+.0068, zm), (0, 1, 0), (0, 0, -1)); slope = lambda x, y: ya(zm-y)-ya(zm); plank(c, D, f, .150, .140, .044, slope, part=D+'.Detail', sw='key'); o = rect(.030, .090, .010, 3, 0, -.078); c.add(D+'.Detail', move(disc(o), Fr(f([0, 0, float(slope(0, -.078))+.0010]), f.x, f.y).turn('x', 0)), sw='black')
     u = c.sheet.uv['win1']; b = Fr(f([0, .040, float(slope(0, .040))+.0010]), f.x, f.y).turn('x', 3); c.add(D+'.Detail', plate(rect(.034, .044, .004, 2), .002, .0006, uvbox=(-.020, -.023, .020, .023, *u)), fr=b, keep=True)
-    sp = Fr.look((float(X(.420+.048*np.cos(np.arange(8)*pi/4), -.255+.048*np.sin(np.arange(8)*pi/4)).min())-.0065, -.255, .420), (-1, 0, .02)); c.add(D+'.Detail', lathe([(.0560, .0005), (.0580, .0055), (.0630, .0075), (.0695, .0045), (.0745, -.018)], 26), sw='vinyl', fr=sp, crease=50); c.add(D+'.Detail', pdisc(c, 'mesh', .0565, 26, .86), fr=sp.at(0, 0, .0010)); D2 = 'DR2' if s*c.side > 0 else 'DL2'; keep_old(c, car, D2, .745); frame(c, car, D2, D+'.Detail', col=(255, 255, 255), sw='black'); c.m = 1
+    sp = Fr.look((float(X(.420+.048*np.cos(np.arange(8)*pi/4), -.255+.048*np.sin(np.arange(8)*pi/4)).min())-.0065, -.255, .420), (-1, 0, .02)); c.add(D+'.Detail', lathe([(.0560, .0005), (.0580, .0055), (.0630, .0075), (.0695, .0045), (.0745, -.018)], 26), sw='vinyl', fr=sp, crease=50); c.add(D+'.Detail', pdisc(c, 'mesh', .0565, 26, .86), fr=sp.at(0, 0, .0010)); D2 = 'DR2' if s*c.side > 0 else 'DL2'; keep_old(c, car, D2, .745); c.m = 1
 
 # ---------------------------------------------------------------- all together
 def build(car, side=1):
-    c = Cabin(ID, side, pictures(Sheet())); c.taken = {}; dash(c); dials(c); stack(c); console(c); wheel(c); pedals(c); [oneseat(c, s) for s in (1, -1)]; rear(c); body(c, car); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]
+    c = Cabin(ID, side, pictures(Sheet())); c.taken = {}; dash(c); dials(c); stack(c); console(c); wheel(c); pedals(c); [oneseat(c, s) for s in (1, -1)]; rear(c); body(c, car); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; frames(c, car)
     eye = [.350, .420, .060]; hide = ['Paint', 'Trim', 'lining']
     c.info.update(cover=['Body_JambCover'], room=((-.80, -.41, -1.02), (.80, .75, 1.45), .70), merge=dict(Leather='Hard', Carpet='Suede'), eye=eye, ref=['Body_Chrome', 'Body_Base', 'Body_Engine', 'Body_Exhaust', 'Body_Grille', 'Body_Lamp', 'SeeThrough_Lens_Clear', 'SeeThrough_Lens_Red', 'SeeThrough_Lens_Orange'],
         old=['Body_CabinCloth', 'Body_CabinDash', 'Body_CabinDetail', 'Body_CabinLeather', 'Body_CabinMetal', 'Body_CabinPillar', 'Body_CabinRoof', 'Body_CabinSuede', 'Body_CabinTrim', 'Body_Carpet', 'SteeringWheel_t22', 'SteeringWheel_t22.001'],

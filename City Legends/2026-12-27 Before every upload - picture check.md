@@ -1,11 +1,13 @@
-# Before every upload: the picture check (27 Dec 2026)
+# Before every upload: the picture check (27 Dec 2026, better eyes 28 Dec)
 
 **What happened:** a number plate picture of ours had a tiny made-up code square on it: three corner squares with random dots, as small print. Roblox reads any QR-like square as an off-site link and takes the picture down, also when there is nothing in it.
+
+**28 Dec:** the check had missed a real printed label in the engine picture of the Focus: dots of one pixel, 34 x 26 pixels in all. It now finds small labels too (dot squares, dot rows between bars, barcodes), also upside down, mirrored and on their side.
 
 ## The rule
 1. No picture goes to Roblox before `upload_check.py` has seen it **and** a person has looked at it at full size.
 2. **FAIL** = never upload. Redraw it: code squares, barcodes, dot fields, web addresses, @names, social sites, phone numbers.
-3. **LOOK** = there is writing on it. Read it. Our own words are fine; then `--ok`.
+3. **LOOK** = there is writing on it, or "maybe a tiny code". Read it, and look at that spot enlarged. Our own words are fine; then `--ok`.
 4. On cars: no real maker's name or logo anywhere, also not in dials, seats, lamps and wheels. On buildings: a plain shop or venue name is fine; real logos only for CB Bank, Melia and Sedona. No adverts for real products or schools.
 5. Never draw a "real looking" code, barcode or address as decoration, however small. Use plain lines or our own pattern.
 
@@ -14,12 +16,13 @@
 - `python tools/upload_check.py --ok "<reason>" <file>`: I looked at it. Remembered by checksum in `tools/upload_check_ok.json`: a changed picture is asked again.
 - A FAIL that is wrong: look at that spot enlarged, then the same with `--false-alarm`.
 - `tools/pics_glb.py` (wheels and plates pack through it) and `tools/cabins/build.py --export` run the check by themselves and stop at a FAIL.
-- Test after every change to the check: `python tools/upload_check_test.py`. It hides made-up codes in real pictures, in memory only.
+- Test after every change to the check: `python tools/upload_check_test.py`. It hides made-up codes, big and small, in real pictures (in memory only), tries the real label in four positions, and runs `--sheet` once.
 
 ## What it can't do
 - It can't see logos without letters (a badge, a ring, a horse), and it can't read Burmese. That is what the look at full size is for.
 - It reads pictures upside down and mirrored too, because car pictures are often stored that way. Very small or slanted letters can still be missed.
-- Nets, tartan and stone speckle sometimes give a false FAIL.
+- A code under about 15 pixels only gives "maybe" (LOOK): tiny letters look the same. A very faint, slanted barcode on rough ground can be missed. A tiny label in one colour only (red on black, say) too.
+- Nets, tartan, stone speckle, lamp nets and balcony bars sometimes give a false FAIL.
 - PASS means "nothing found", not "Roblox will accept it".
 
 ## What was found
@@ -31,10 +34,11 @@ Worst first:
 |---|---|---|---|
 | `plate_color3.png` (old plate) | 139559405349115 | code square | uploaded: archive it. No script uses it; the old `PlateKit` in place version 3146 still has it |
 | `plate5_color3.png` | probably 114364006119420 (not confirmed) | the same square | archive it if it still exists. The clean ones are `plate5b_*` |
-| `build/plate5/cmp_5j.glb`, `cmp_bgo.glb` | none | hold the same old plate picture | our own comparisons: never upload |
+| `build/plate5/cmp_5j.glb`, `cmp_bgo.glb` | none | hold the same old plate picture | our own comparisons, now in `build/plate5/never_upload/` |
 | `ribbon1.png`, old version | 135864269253665 | advert for a real phone brand | uploaded: replace with the redrawn one (checked by eye, clean), id in `MCInteriors2026.luau` |
 | `ribbon3.png`, old version | 101245642633104 | advert for a real school | the same |
-| `carfix/bentz_sl65bs_seat.png` | none yet | AMG logo upside down on the dial | repaint before upload. The car in the game probably shows it too: the picture comes from the imported model |
+| Focus engine picture (inside the car file) | in the game | real printed parts label with a dot code, and a maker's name | swap for the repaired one (first on the Studio list) |
+| `carfix/bentz_sl65bs_seat.png` | none yet | AMG logo upside down on the dial | repainted, checked again: gone. The car in the game keeps the old one until the new car goes in |
 
 Fine: `signs1.png` and `signs2.png` (122672224223330, 75834413282515), plain shop names inside Myanmar Plaza (decided 27 Dec: they stay).
 

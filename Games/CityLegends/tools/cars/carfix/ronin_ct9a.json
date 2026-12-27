@@ -1,0 +1,122 @@
+{
+ "id": "ronin_ct9a",
+ "looks": [
+  {
+   "part": "Body_Bolts",
+   "look": "gloss",
+   "colour": [
+    176,
+    24,
+    28
+   ],
+   "why": "plate of the rear side marker: on the real US car the marker is one plain red reflector, ours was a white plate with two screws"
+  },
+  {
+   "part": "Body_Exhaust",
+   "look": "alu",
+   "colour": [
+    150,
+    148,
+    145
+   ],
+   "why": "round tip is dark bright steel on the real car, ours was yellow-brown"
+  },
+  {
+   "part": "Body_Exhaust2",
+   "look": "satin_black",
+   "colour": [
+    16,
+    16,
+    17
+   ],
+   "why": "inside of the tip is sooty black"
+  }
+ ],
+ "cuts": [
+  {
+   "part": "Body_Lamp",
+   "at": [
+    0,
+    -0.14,
+    0.2
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "gloss",
+   "colour": [
+    176,
+    24,
+    28
+   ],
+   "boxes": [
+    [
+     -2.6,
+     -1.06,
+     5.39,
+     -2.47,
+     -0.9,
+     5.95,
+     12
+    ],
+    [
+     2.47,
+     -1.06,
+     5.39,
+     2.6,
+     -0.9,
+     5.95,
+     12
+    ]
+   ],
+   "why": "bowl of the same rear side marker: red instead of white"
+  },
+  {
+   "part": "Body_Base",
+   "at": [
+    0,
+    -0.98,
+    0.07
+   ],
+   "about": true,
+   "single": true,
+   "mode": "drop",
+   "boxes": [
+    [
+     -2.17,
+     -0.66,
+     6.07,
+     -1.27,
+     -0.48,
+     6.45,
+     5
+    ],
+    [
+     1.27,
+     -0.66,
+     6.07,
+     2.17,
+     -0.48,
+     6.45,
+     5
+    ]
+   ],
+   "why": "edge of the wall behind the rear bumper stuck out through the paint as a small black splinter under the tail lamp"
+  }
+ ],
+ "left": [
+  "tail lamps (two round dark red lamps in a smoked housing): tail lamp helper",
+  "black window frames, bonnet vent, grille, lower mouths, headlamp inside with amber corner, arch liners, wipers: already done by JdmSkins27 after the game pictures were taken, agree with the photos in the preview",
+  "silver intercooler behind the lower mouth: not in the model, the mesh there is closed",
+  "satin grey wheels, pale discs, red calipers: wheel helper",
+  "paint: right",
+  "REAL MARK, inside: model name and seat maker's name on Body_Cabin (dash z -2.35..-2.08, console z -1.9..-0.96) and Body_CabinCarbon; goes with the new inside"
+ ],
+ "pictures": [
+  {
+   "part": "Body_Engine",
+   "png": "ronin_ct9a_engine.png",
+   "kind": "colour",
+   "why": "real maker's sign and engine name on the engine cover: plain now"
+  }
+ ]
+}

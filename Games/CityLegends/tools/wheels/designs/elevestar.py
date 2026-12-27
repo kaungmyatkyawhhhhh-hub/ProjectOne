@@ -1,6 +1,6 @@
 """Huracan STO: 20 inch, centre lock. Eleven slim stems with a rib between two ridges; every stem forks into two arms, two
-neighbours' arms meet in a knot at 0.61 and fork again to the rim: a star mesh. Satin black all over, black ribbed nut (as on
-the blue and orange press car). Traced from the front photo; depth from a side view of the bare forging.
+neighbours' arms meet in a knot at 0.61 and fork again to the rim: a star mesh. Black all over, the nut red with a thin black lip
+(as in the photo). Traced from the front photo; depth from a side view of the bare forging.
 Photo: ogaraboutique.com/cdn/shop/files/Lamborghini_Huracan_STO_Center_Lock_Rim_Badge.jpg"""
 
 from wheelkit import disc, ring, sink
@@ -11,13 +11,14 @@ INFO = dict(
     repeats=11,
     spokes=11,
     bolts=0,  # centre lock
-    machined=False,
+    machined=True,  # (two colours in one picture: here black and the red nut, no cut metal)
     lip="none",
     turn=270,
     tyre_front=(0.245, 0.655, 0.81),
     tyre_rear=(0.305, 0.691, 0.79),
     deep=0.05,
     paint=((27, 27, 30), 0.5, 0.18),
+    bright=((205, 26, 34), 0.5, 0.18),
     cap_rgb=(18, 18, 20),
     bolt_rgb=(34, 34, 37),
     barrel_rgb=(30, 30, 33),
@@ -38,6 +39,7 @@ def build(w):
     slot = w.area([(0.154, 0.0125), (0.119, 0.0195), (0.119, -0.0195), (0.154, -0.0125)], round=0.0, n=18, turn=272)
     tooth = w.area([(0.138, 0.003), (0.110, 0.0155), (0.110, -0.0155), (0.138, -0.003)], round=0.0, n=18, turn=272)
     w.layer(nut, bowl=rear(w, [(0.10, 0.052), (0.135, 0.040), (0.16, 0.036), (0.178, 0.042)]), edge=0.006, wall=0.10, draft=0.0, relief=[sink(slot - tooth, 0.020, 0.003)])
+    w.machined(disc(0.1745))
     # the stem: two ridges that run on as the arms, a rib between them that stops before the fork
     stem = w.bar([(0.10, 0, 0.086), (0.25, 0, 0.080), (0.43, 0, 0.070)])
     inner = w.bar([(0.42, 0.0215, 0.028), (0.452, 0.030, 0.028), (0.603, 0.174, 0.026)], mirror=True, soft=0.02)

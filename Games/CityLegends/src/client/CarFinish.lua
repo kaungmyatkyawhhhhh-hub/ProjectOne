@@ -93,7 +93,7 @@ local GLASS = "CL_GlassGloss"
 local LENS = {
 	Red = { color = Color3.fromRGB(150, 12, 14), transparency = 0.32 },
 	Orange = { color = Color3.fromRGB(226, 110, 18), transparency = 0.4 },
-	Clear = { color = Color3.fromRGB(14, 16, 20), transparency = 0.72 }, -- (a smoked cover: the models' own is dark glass)
+	Clear = { color = Color3.fromRGB(14, 16, 20), transparency = 0.9 }, -- (28 Dec: 0.72 was a smoked cover, and chrome bowls became black holes; real ones are clear glass. The same as every window)
 } :: { [string]: { color: Color3, transparency: number } }
 
 -- (27 Dec) tail lamps that had no red in them with the lights off: seen on the tour of all 58 cars, against real photos.
@@ -103,9 +103,10 @@ CarFinish.RED_PART = {
 	lambrini_lp670 = "SeeThrough_Window2",
 	lambrini_lp700 = "SeeThrough_Lens_Orange",
 	ferrara_458spider = "SeeThrough_Window",
-	bugotti_veyron = "Body_detail_glass_red",
-	bugotti_veyron_sport = "SeeThrough_RED_L",
-	bugotti_veyron_top = "SeeThrough_RED_BLASS",
+	lambrini_svj63 = "SeeThrough_RED_GLASS",
+	bugotti_veyron = "Body_detail_glass_red", -- (red rings round clear glass)
+	-- (28 Dec: the Veyron Sport is not here: its lamps are clear by day on the real car and light red through TailLights)
+	bugotti_veyron_top = "SeeThrough_RED_BLASS", -- (only the two reflectors low in the grille: the round lamps are clear, as they should be)
 	bugotti_chiron = "SeeThrough_Chironred_glass",
 	bugotti_chiron_pursport = "SeeThrough_RED_GLASS",
 	bugotti_chiron_supersport = "SeeThrough_red_glass",

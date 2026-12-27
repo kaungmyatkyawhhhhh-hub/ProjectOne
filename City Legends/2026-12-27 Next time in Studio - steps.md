@@ -12,11 +12,11 @@
 ## Then, in this order
 1. Pack t99 (scripts of today), swap, one Play.
 2. Plate version 5 with the clean pictures: upload, ids into `PlatePlace.luau`, place, look at 25 cm, day and night.
-3. Wheels set 4: `imports/sync/wheels3_m4*.glb` (split: at most 2 MB a file) and `wheels3_p4.glb`, then `add_ids.py`, `RimSwap3`.
+3. Wheels set 4: first `python tools/wheels/next_wheels.py 4 list` (it also finds repaired designs: 13 of the first sets), then without `list`; upload `wheels3_m4a…` and `wheels3_p4.glb`, `add_ids.py`. In `ServerStorage.WheelsV3Holding` the old shapes of a repaired design go out before the new ones come in; then `RimSwap3`. The Sterrato wears the new tyre kind `terrain`. Slim caliper without its wire: `imports/sync/wheels3/brakes3_cal1.glb` takes the place of `R2_Cal1A` and `R2_Cal1B`, then `buildKit` and apply again on cars with caliper "1".
 4. Roof repair and roof colours, Urus glow: the one-look tests in their notes.
 5. Insides that are finished: pictures, model, `ids.json`, `CabinPlace27`.
 6. `CM.near()` list for the moving parts, then cut the cars again (audy_r8 first undone).
-7. CarFix27 rows, car tour, look at the sheets.
+7. CarFix27 rows (59 cars on 28 Dec; upload `imports/sync/carfix/*.png` first, ids into `ids.json`), car tour, look at the sheets. 29 cars get a new factory colour, already in `shared/Cars.lua`, so rows and script go in together. Compare the yellow ones (lp560 244,184,10, Urus 250,190,8) with lp750 (230,166,0, judged good in the game) and take the one that looks right there. Shop and crate photos no longer fit where the colour changed a lot: M3 E92 (white, now orange), SVJ63 (dark, now light grey), CP9A, 350Z, Sterrato: new photos.
 8. Sounds for the moving parts: search list from `tools/sound`.
 9. Full check, cloud check, save, then the owner publishes.
 
@@ -39,3 +39,8 @@
 ## Myanmar Plaza inside: no adverts of real products or schools
 - Shop signs stay (plain names, no logos, that is our rule). The LED ribbon on 1F and the magenta ribbon on 3F advertised a real phone and a real school, the two red banners two real schools. Redrawn with the mall's own words: upload `imports/interior_2026/ribbon1.png` and `ribbon3.png`, put the new ids into `PICTURES.RB1` / `RB3` in `tools/yangon/MCInteriors2026.luau`, swap them on the map, run `M.banners()`.
 - SL65: the seat picture (`imports/sync/carfix/bentz_sl65bs_seat.png`) has a real maker's logo on a dial: repaint before upload, look at the car in the game too.
+
+## New insides: what each needs beside `place.py`
+The scripts `rhd_hooks.py` and `screens.py <id>` run only when that car's new inside is placed in the same turn (else the driver sits right in an old left-hand inside).
+- nisun_gtr (right, 44,967 triangles, gate PASS): the drawn `LiveGTR` dials go off through `OWN_NEEDLES` (`CarSkin.lua` 64 and 182); `CarMovesData.lua` 321; gear letter in the blue disc of the dials, middle (216, 45) mm; look at the nismo version too, it shares the car. Seats: cushions look flat, judge them in the game's light first.
+- nisun_350z (right, 35,291 triangles, 40,452 with Cover, gate PASS): the drawn `LiveZ33` dials go off through `OWN_NEEDLES` (`CarSkin.lua` 128 and 175); new rows for the old ones at `CarScreensData.lua` 607; new pivots at `CarMovesData.lua` 166 (lever, pedals, hand brake, stalks, door handles). Look: old glowing numbers of `Body_Lamp` on the left, radio and wheel centre too plain, dash corner from outside through the glass.

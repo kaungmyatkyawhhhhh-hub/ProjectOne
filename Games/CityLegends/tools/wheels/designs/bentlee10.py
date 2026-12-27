@@ -7,6 +7,7 @@ import math
 from wheelkit import RX, disc, lift, ring, sink, smooth_line
 
 INFO = dict(
+    tol=0.0020,
     name="Bentlee10",
     cars=["bentlee_contgt"],
     repeats=5,
@@ -18,10 +19,10 @@ INFO = dict(
     tyre_front=(0.275, 0.701, 0.79),
     tyre_rear=(0.275, 0.701, 0.79),
     deep=0.0,
-    paint=((27, 27, 29), 0.35, 0.22),
-    cap_rgb=(18, 18, 20),
+    paint=((98, 99, 104), 0.95, 0.14),
+    cap_rgb=(40, 40, 43),
     bolt_rgb=(40, 40, 43),
-    barrel_rgb=(24, 24, 26),
+    barrel_rgb=(40, 40, 43),
     caliper_rgb=(22, 22, 24),
     photo="Bentlee10",
 )
@@ -54,7 +55,9 @@ def build(w):
     # the step: the ground inside a pair lies lower than the frame's front
     step = w.area(both([(0.11, 0.052), (0.86, 0.245), (0.895, 0.243), (0.915, 0.215), *arc(0.95, 11, 0, 3)]), round=0.02).join(ring(0.08, 0.196), 0.02)
     well = w.hole(0.207, 0, 0.062)
+    # a fine raised line along the groove's outer edge and round the rim: there the light catches
+    beads = ((step.grow(0.013) - step.grow(0.001)) - disc(0.27)) | ring(0.978, 0.996)
     domes(w, 0.207, w.turn, 0.092, 0.042)
-    w.layer(face, edge=0.011, wall=lambda r: 0.24 - 0.12 * r, draft=0.16, relief=[sink(step, 0.03, 0.022), lift(disc(0.155), 0.012, 0.02), sink(well, 0.07, 0.012)])
+    w.layer(face, edge=0.011, wall=lambda r: 0.24 - 0.12 * r, draft=0.16, relief=[sink(step, 0.03, 0.022), lift(disc(0.155), 0.012, 0.02), sink(well, 0.07, 0.012), lift(beads, 0.006, 0.004)])
     w.bolts(r=0.207, n=5, turn=w.turn, level=0.092, size=0.042)
     w.cap(r=0.125, height=0.014, dome=0.010)

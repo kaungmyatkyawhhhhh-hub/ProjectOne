@@ -143,9 +143,27 @@ def make(name, fill, split=40, uv=None):
     return o
 
 
+def split_by_normal(m):
+    """a corner per point AND direction of light: Blender mixes the directions round a point where a crease ends, and that glints"""
+    n = np.array(m.n).reshape(-1, 3)
+    seen, verts, faces, i = {}, [], [], 0
+    for f in m.f:
+        g = []
+        for v in f:
+            key = (v, round(float(n[i][0]), 3), round(float(n[i][1]), 3), round(float(n[i][2]), 3))
+            if key not in seen:
+                seen[key] = len(verts)
+                verts.append(tuple(m.v[v]))
+            g.append(seen[key])
+            i += 1
+        faces.append(g)
+    return verts, faces
+
+
 def face_object(name, m):
     me = bpy.data.meshes.new(name)
-    me.from_pydata([tuple(v) for v in m.v], [], [tuple(f) for f in m.f])
+    verts, faces = split_by_normal(m)
+    me.from_pydata(verts, [], faces)
     uv = me.uv_layers.new(name="UVMap")
     flat = np.array(m.uv).reshape(-1, 2)
     uv.data.foreach_set("uv", flat.ravel())

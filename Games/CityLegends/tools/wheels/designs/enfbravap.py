@@ -1,5 +1,6 @@
 """Urus Performante: 23 inch forged, seven straight Y spokes, their flat strips parted by thin grooves, five bolts between
-bent ridges on a round hub; gloss black (yellow cars wear it black; the same wheel is also sold with cut faces).
+bent ridges on a round hub; gloss black: our yellow car wears it all
+black (monzaexotics.com Lamborgini-Urus-1, amberdrive.de), the cut faces of the traced photo belong to a grey car.
 Photos: forzaaa.com OEM-STYLE-23-INCH-FORGED-WHEELS...URUS-PERFORMANTE-2022_1 (traced), pegasusautos.com IMG_7061 (hub),
 forzaaa.com forged-wheels-urus-perfomante_5 (all black: hub, bolts), caricos.com 2023_lamborghini_urus_performante_30 (depth), amberdrive.de Urus-Performante-Yellow-Side (colours)."""
 
@@ -25,22 +26,22 @@ INFO = dict(
     barrel_rgb=(20, 20, 22),
     caliper_rgb=(235, 185, 10),
     photo="Enfbravap",
-    tol=0.0023,
+    tol=0.0021,
 )
 
 
 def build(w):
     w.bowl([(0.12, 0.25), (0.255, 0.236), (0.31, 0.2), (0.715, 0.036), (0.9, 0.008), (1.0, 0.0)])
     # the flat strips: stem, two arms, a long piece of rim inside the fork, a short one between two forks
-    stem = w.area([(0.312, 0.0265), (0.697, 0.0265), (0.697, -0.0265), (0.312, -0.0265)], round=0.018)
-    arm = w.area([(0.713, 0.028), (0.738, 0.014), (0.757, 0.022), (0.945, 0.338), (0.932, 0.366), (0.914, 0.358), (0.716, 0.050)], round=0.012, mirror=True)
-    near = arm.grow(0.013)  # the groove round an arm
+    stem = w.area([(0.312, 0.0265), (0.703, 0.0250), (0.703, -0.0250), (0.312, -0.0265)], round=0.014)
+    arm = w.area([(0.711, 0.0285), (0.7345, 0.0065), (0.7475, 0.0065), (0.945, 0.338), (0.932, 0.366), (0.914, 0.358), (0.713, 0.046)], round=0.010, mirror=True)
+    near = arm.grow(0.009)  # the groove round an arm
     band = ring(0.957, 0.9985)
     # inside the fork the band gets wider where it meets the arms
     corner = w.area([(0.905, 0.265), (0.955, 0.205), (1.0, 0.25), (0.97, 0.36), (0.93, 0.33)], round=0.015, mirror=True)
     strips = (stem | arm | (band.join(corner, 0.02)).cut(near, 0.004))
-    # the metal under them, with soft corners
-    spokes = (stem.grow(0.017) | arm.grow(0.013)).join(ring(0.945, 1.0), 0.02)
+    # one body under them, wider than the strips, with soft corners
+    spokes = stem.grow(0.024).join(arm.grow(0.015), 0.035).join(ring(0.945, 1.0), 0.02)
     hub = disc(0.288)
     body = spokes.join(hub, 0.05)
     bolt = w.turn - 360 / 7  # one bolt stands in line with a spoke
@@ -49,9 +50,8 @@ def build(w):
     pocket = w.hole(0.2, 0, 0.053, n=5, turn=bolt)
     w.layer(body, top=strips | disc(0.305), flank=0.022, edge=0.008, wall=lambda r: 0.17 - 0.09 * r, draft=0.22,
             relief=[lift(ridge, 0.020, 0.0065), sink(pocket, 0.055, 0.008)])
-    # behind: the rim's inner slope, and between two forks a wider shelf
-    shelf = w.area([(0.80, -0.075), (0.80, 0.075), (0.99, 0.12), (0.99, -0.12)], round=0.01, turn=w.turn + 180 / 7)
-    w.layer(ring(0.905, 0.99) | (shelf & ring(0.845, 0.99)), bowl=[(1.0, 0.02), (0.955, 0.03), (0.84, 0.13)], edge=0.006, wall=0.05, draft=0.1)
+    # behind: the rim's inner slope, all the way round (the small shelves between two forks are left out: they flashed white)
+    w.layer(ring(0.905, 0.99), bowl=[(1.0, 0.02), (0.955, 0.03), (0.905, 0.066)], edge=0.006, wall=0.05, draft=0.1)
     w.bolts(r=0.2, n=5, turn=bolt, level=0.060, size=0.037, style="round")
     w.cap(r=0.1, height=0.0, dome=0.006, ring=False)
     own_bolts(w, 0.2, 5, bolt, 0.060, 0.037)

@@ -1,6 +1,6 @@
 """Revuelto: 21 / 22 inch forged. Five straight Y spokes with flat faces, a tapered slot in every stem, wide flat feet on the rim,
-a thin groove in the rim's band; behind the flat faces wide flanks, on the arms' outer side with a rib; five deep nuts in
-six-sided bosses. Gloss black (caricos.com 2024 Revuelto no. 18, tractionlife.com Lamborghini-Revuelto-wheel.jpg).
+a thin groove in the rim's band; behind the flat faces wide flanks; five deep nuts in six-sided bosses. Satin dark faces on gloss
+black (caricos.com 2024 Revuelto no. 18, tractionlife.com Lamborghini-Revuelto-wheel.jpg).
 Traced from alamy.com 2XFTCMT (front wheel, two-tone: shows where the flat faces end); flanks, bosses and the inner shelf from
 or24.de 44389-original-lamborghini-revuelto-felgen-21-22-zoll (straight on)."""
 
@@ -14,20 +14,20 @@ INFO = dict(
     repeats=5,
     spokes=5,
     bolts=5,
-    machined=True,  # (only the thin light line along the flat faces)
+    machined=True,  # (the flat faces: satin dark grey, everything beside them gloss black)
     lip="none",
     turn=2.4,
     tyre_front=(0.265, 0.692, 0.81),
     tyre_rear=(0.355, 0.736, 0.81),
     deep=0.05,
     paint=((20, 20, 22), 0.2, 0.13),
-    bright=((100, 101, 104), 0.7, 0.23),
+    bright=((74, 74, 77), 0.7, 0.28),
     cap_rgb=(14, 14, 16),
     bolt_rgb=(38, 38, 40),
     barrel_rgb=(22, 22, 24),
     caliper_rgb=(16, 16, 16),
     photo="Enf744",
-    tol=0.0023,
+    tol=0.0020,
 )
 
 
@@ -48,12 +48,11 @@ def build(w):
     body = under.join(ring(0.945, 1.0), 0.006).join(boss, 0.035).join(disc(0.15), 0.02)
     slot = w.area([(0.340, 0.0095), (0.527, 0.0195), (0.527, -0.0195), (0.340, -0.0095)], round=0.0085)
     groove = ring(0.9655, 0.9785) - arm.grow(0.008)
-    rib = w.area([(0.568, 0.160), (0.585, 0.153), (0.785, 0.384), (0.772, 0.396)], round=0.006, mirror=True)
     w.layer(body.cut(groove, 0.0), top=flat, flank=0.050, curve=1.0, edge=0.0055, wall=lambda r: 0.15 - 0.07 * r, draft=0.12,
-            relief=[sink(slot, 0.015, 0.0035), lift(rib, 0.012, 0.005), lift(collar, 0.012, 0.006), sink(seat, 0.055, 0.006)])
+            relief=[sink(slot, 0.015, 0.0035), lift(collar, 0.012, 0.006), sink(seat, 0.055, 0.006)])
     # the floor of the thin groove round the rim (a slit with a floor: pressed in, its narrow strips came out as dashes)
     w.layer(ring(0.958, 0.986), level=0.012, edge=0.003, wall=0.02, draft=0.0)
-    w.machined(flat - flat.grow(-0.006) - ring(0.95, 1.0))
+    w.machined(flat - slot.grow(0.001) - groove)
     # the shelf on the rim's inner slope, one piece in every window
     wide = w.area([(0.70, 0.245), (0.90, 0.300), (0.90, -0.300), (0.70, -0.245)], round=0.012)
     slim = w.area([(0.70, 0.100), (0.90, 0.128), (0.90, -0.128), (0.70, -0.100)], round=0.012, turn=boss_at)

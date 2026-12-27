@@ -43,12 +43,16 @@ def close(P, part, piece, tag, body, eye, near=NEAR):
         see = reach(heads(eye)+around(), p, n[b], T[solid]); same = (door[a] == door[b]) & ~see
         for D in set(door[a[same]]): j = np.where(same & (door[a] == D))[0]; m = p[j].mean(0); see[j] = reach(ball(3, (-25, 15, 45), 12, m)+ball(1., (-25, 10, 40), 12, m), p[j], n[b[j]], T[solid & (door == D)])
     return a[see], b[see], p[see], d[i][see], n[b][see], nm, no, ar/len(w)
+def spot_(p, w, r=.03):
+    """The biggest single spot: (cm2, where). What lies within 3 cm counts together, whichever pieces it belongs to."""
+    if not len(p): return 0., [0, 0, 0]
+    from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree; t = cKDTree(p); g = connected_components(t.sparse_distance_matrix(t, r)+__import__('scipy.sparse').sparse.identity(len(p)), False)[1]; s = np.bincount(g, w); k = s.argmax(); return round(float(s[k]), 1), p[g == k].mean(0).round(3).tolist()
 def pairs(P, part, piece, tag, body, eye, near=NEAR):
     """[(cm2 seen, mm apart, front part, front piece, rear part, rear piece, middle)], biggest first. A piece number < 0 is the car's own body."""
-    a, b, p, d, _, nm, no, ar = close(P, part, piece, tag, body, eye, near); r = {}
+    a, b, p, d, _, nm, no, ar = close(P, part, piece, tag, body, eye, near); r = {}; pairs.spot = spot_(p, ar[a]*1e4)
     for x in range(len(a)): q = r.setdefault((int(no[a[x]]), int(no[b[x]])), [0., [], [], a[x], b[x]]); q[0] += ar[a[x]]*1e4; q[1].append(d[x]*1000); q[2].append(p[x])
     return sorted([(round(v[0], 1), round(float(np.median(v[1])), 2), nm[v[4]], y, nm[v[3]], x, np.mean(v[2], 0).round(3).tolist()) for (x, y), v in r.items()], key=lambda q: -q[0])
-def settle(c, car, gap, moves, rounds=5, small=.05, most=.008):
+def settle(c, car, gap, moves, rounds=9, small=.05, most=.008):
     """Moves such faces apart by itself: a small loose piece (under 500 cm2) goes forward as a whole, of a big one only the corners behind the other face give way. The car's own body, dials, needles, moving parts and the glass of the living displays stay where they are."""
     from car import comps
     body = body_left(car, c.info); n = [len(l['p']) for l in c.L]; at = np.r_[0, np.cumsum(n)]; P = np.concatenate([l['p'] for l in c.L]).copy(); P0 = P.copy(); part = np.repeat(np.array([c.info.get('merge', {}).get(l['part'], l['part']) for l in c.L], object), n); tag = np.repeat(np.array([l['tag'] for l in c.L], object), n); piece = np.repeat(np.arange(len(n)), n)

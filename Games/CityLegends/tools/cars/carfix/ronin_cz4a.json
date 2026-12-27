@@ -1,0 +1,226 @@
+{
+ "id": "ronin_cz4a",
+ "cuts": [
+  {
+   "part": "Body_Lamp",
+   "at": [
+    0,
+    -0.31,
+    0.13
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "gloss",
+   "colour": [
+    150,
+    20,
+    30
+   ],
+   "boxes": [
+    [
+     -2.07,
+     -0.68,
+     6.36,
+     -1.46,
+     -0.5,
+     6.59,
+     55
+    ],
+    [
+     1.46,
+     -0.68,
+     6.36,
+     2.07,
+     -0.5,
+     6.59,
+     55
+    ]
+   ],
+   "why": "long reflectors in the rear bumper: deep red on the real 2015 car (150 to 200, 20, 40), ours were blank grey"
+  },
+  {
+   "part": "Body_Trim_p1",
+   "at": [
+    0.15,
+    -0.27,
+    0
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    20,
+    20,
+    21
+   ],
+   "boxes": [
+    [
+     -1.38,
+     -1.53,
+     6.22,
+     -1.12,
+     -1.29,
+     6.58,
+     228
+    ],
+    [
+     1.31,
+     -1.54,
+     6.39,
+     1.41,
+     -1.3,
+     6.52,
+     104
+    ]
+   ],
+   "why": "inner pipe and its holders in the exhaust tip: dark inside on the real car, was light grey"
+  },
+  {
+   "part": "Body_Trim_p1",
+   "at": [
+    0.15,
+    -0.27,
+    0
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "chrome",
+   "boxes": [
+    [
+     -1.45,
+     -1.58,
+     6.09,
+     -1.06,
+     -1.26,
+     6.64,
+     706
+    ]
+   ],
+   "why": "left exhaust tip: polished steel on the real car, was matt white"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    -0.16,
+    -0.05,
+    0.08
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    20,
+    20,
+    21
+   ],
+   "boxes": [
+    [
+     1.12,
+     -1.53,
+     6.22,
+     1.37,
+     -1.29,
+     6.58,
+     246
+    ]
+   ],
+   "why": "same inner pipe on the right"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    -0.16,
+    -0.05,
+    0.08
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "chrome",
+   "boxes": [
+    [
+     1.06,
+     -1.58,
+     6.09,
+     1.44,
+     -1.26,
+     6.64,
+     706
+    ]
+   ],
+   "why": "right exhaust tip: polished steel"
+  },
+  {
+   "part": "Body_Trim_p3",
+   "at": [
+    0,
+    0.24,
+    -0.09
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    20,
+    20,
+    21
+   ],
+   "boxes": [
+    [
+     -1.19,
+     -1.54,
+     6.39,
+     -1.09,
+     -1.29,
+     6.52,
+     104
+    ]
+   ],
+   "why": "holder inside the left tip"
+  },
+  {
+   "part": "Body_Trim_p4",
+   "at": [
+    -0.07,
+    0.17,
+    0.07
+   ],
+   "about": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    20,
+    20,
+    21
+   ],
+   "boxes": [
+    [
+     1.09,
+     -1.54,
+     6.39,
+     1.19,
+     -1.3,
+     6.52,
+     104
+    ]
+   ],
+   "why": "holder inside the right tip"
+  }
+ ],
+ "left": [
+  "tail lamps: tail lamp helper",
+  "black window frames, grille bar and frame, diffuser, fog lamp corners, dark headlamp inside, arch liners: already done by JdmSkins27 after the game pictures were taken, agree with the photos in the preview",
+  "black jagged cracks at the rear door bottom and arch corner: seen in the game, not in the offline model",
+  "silver intercooler behind the lower mesh: not in the model, the mesh there is closed",
+  "wheels (slimmer spokes, dark chrome) and pale discs: wheel helper",
+  "paint: right",
+  "REAL MARK, inside: maker's sign and name on Body_Screen (0, 0.32, -1.7), radio maker, type and brand names on Body_Cabin_p2, _p3, _p4 (y 0.22, z -1.6); goes with the new inside"
+ ],
+ "pictures": [
+  {
+   "part": "Body_Plate",
+   "png": "ronin_cz4a_plate.png",
+   "kind": "colour",
+   "why": "real maker's name and sign on the plate behind ours: plain now, same light grey (232, 232, 232). Our own plate pieces in front are not touched"
+  }
+ ]
+}

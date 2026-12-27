@@ -5,7 +5,8 @@ Photos: lus.so/images/vehicles/2024-lamborghini-huracan-ec0029-07.webp, media.ze
 
 import math
 
-from wheelkit import disc, ring, sink
+import numpy as np
+from wheelkit import Shape, disc, ring, sink
 
 INFO = dict(
     name="Dunaseven",
@@ -19,13 +20,13 @@ INFO = dict(
     tyre_front=(0.235, 0.671, 0.79),
     tyre_rear=(0.285, 0.711, 0.78),
     deep=0.05,
-    paint=((29, 29, 31), 0.45, 0.27),
+    paint=((28, 28, 30), 0.5, 0.17),
     cap_rgb=(17, 17, 19),
     bolt_rgb=(40, 40, 43),
     barrel_rgb=(32, 32, 34),
     caliper_rgb=(235, 120, 20),
     photo="Dunaseven",
-    tol=0.0019,
+    tol=0.0021,
     tyre_kind="terrain",  # tyre3_terrain_*: made by build/wheels3/Dunaseven/terrain_tyre.py
 )
 
@@ -46,6 +47,26 @@ def beside(p):
     return [(r * math.cos(a), r * math.sin(a)) for r, a in q]
 
 
+def line(shape):
+    """a line of points in the mesh along the shape's edge, no change in height"""
+    return sink(Shape(lambda y, z: 0.5 + shape(y, z)), 0.0, -0.5)
+
+
+def bordered(body, open_, profile):
+    """the arms' flat tops, and beside them, towards every window, a cross-section of our own: profile = [(distance from the
+    flat top, depth as a part of `flank`)]. The kit reckons m / (m + e), e = the way to the window: this is that, solved for m"""
+    u, v = zip(*profile)
+    first = v[1] / u[1]
+
+    def f(y, z):
+        d = -open_(y, z)
+        e = np.maximum(-body(y, z), 0)
+        g = np.interp(d, u, v)
+        return np.where(d > 0, e * g / (1 - g), d * first * 0.021)
+
+    return Shape(f)
+
+
 def build(w):
     w.bowl([(0.12, 0.165), (0.20, 0.155), (0.28, 0.110), (0.37, 0.058), (0.461, 0.022), (0.6, 0.004), (0.8, 0.002), (1.0, 0.0)])
     half = w.turn + 180 / 7
@@ -57,7 +78,9 @@ def build(w):
     body = (disc(1.0) - open_.grow(-0.021)) - slot
     turn5 = w.turn + 61.7  # (one bolt stands on a stem line, the 5 and the 7 share it)
     seats = w.hole(0.204, 0, 0.056, n=5, turn=turn5)
-    w.layer(body, edge=0.012, wall=lambda r: 0.17 - 0.06 * r, draft=0.12, relief=[sink(open_, 0.017, 0.009), sink(disc(0.186), 0.007, 0.006), sink(seats, 0.055, 0.007)])
+    # from the flat top down into a narrow channel, up again onto a thin raised border, over it into the window
+    top = bordered(body, open_, [(0, 0), (0.0075, 0.97), (0.0135, 0.22), (1, 0.22)])
+    w.layer(body, top=top, flank=0.016, edge=0.0075, wall=lambda r: 0.17 - 0.06 * r, draft=0.12, relief=[line(open_.grow(-0.0075)), sink(disc(0.186), 0.007, 0.006), sink(seats, 0.055, 0.007)])
     # inside the rim: a light slope, a dark step, a light ledge
     w.layer(ring(0.906, 0.955), bowl=rear(w, [(0.906, 0.052), (0.955, 0.020)]), edge=0.005, wall=0.05, draft=0.05)
     w.layer(ring(0.838, 0.915), bowl=rear(w, [(0.838, 0.122), (0.915, 0.104)]), edge=0.006, wall=0.05, draft=0.1)
