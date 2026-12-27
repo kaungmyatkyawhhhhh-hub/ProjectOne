@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 27 Dec 2026: roblox-vfx-reveal: calm auras (lock the light to the body, walking picture, calm is not enough)
 - 2026-12-27: roblox-icon-thumbnail: toy-look redraw of a live icon; 16 judges in one batch, two kinds of test, letters stay almost white, ChatGPT send button by label (installed plugin copy: re-upload).
 - 2026-12-27: roblox-vfx-reveal: owner rejected the light wings as annoying for the player; own camera first, light close to the body, measure how much view it covers.
 - 2026-12-27: roblox-vfx-reveal: light auras in the game (GYM ARC ABSOLUTE ZERO): a shape with a name wins, feather = flowing beam + bright core, look at the small body.

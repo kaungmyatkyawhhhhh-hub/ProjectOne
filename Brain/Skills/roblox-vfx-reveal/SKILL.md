@@ -286,3 +286,9 @@ One seamless glowing crack tile over the whole body, head included, got "These s
 - The first picture to make and to show is the player's own camera from behind, not the front view. Judges never asked "would this be in your way for an hour?". Ask them.
 - A worn aura stays close to the body: nothing wide or high behind the head, nothing between camera and body, slow, quiet while lifting, strong for a moment on a big rep.
 - Measure it: same spot, own camera, without and with the aura, share of the picture that changed, and the same for the free view ahead (`GYM ARC/Art/NorthStar/light_27dec/cover.py`). A rejected aura is the limit it must stay well under.
+
+**Calm auras for the player's own camera (27 Dec 2026, GYM ARC).**
+- Light that isn't locked to the body (`LockedToPart = true`) trails behind and blows into the camera while walking. Standing pictures don't show it: take a walking picture too.
+- Upright licks look like loose spears on the bench: turn them off while lying.
+- Calm is not enough. A pale fringe that hugs the body got "free starter glow" from both blind judges. It needs one clear idea (what does the light DO?) and one strong solid colour under a thin bright core; pure additive light washes out over a lit floor, and red into green turns muddy.
+- Measure the free view against an empty picture from the same Play, and measure empty against empty too.
