@@ -1,0 +1,84 @@
+-- North Star as light alone (27 Dec 2026): test rig. Play, CLIENT Script (RunContext Client). Attributes on workspace: NSLook = "rays" | "tail" | "shower" | "" ; NSErr = error text
+-- Space: feet 0, head top 8, body 8.3 wide (the biggest body); scaled to the real body. Everything is drawn behind the body, nothing solid, nothing on the floor.
+local RS=game:GetService("RunService") local me=game.Players.LocalPlayer
+local GOLDFALL,SPIN,FLARE,GLINT="115535465048627","11200374925","73381503218353","13768810492"
+local W,Y,G,R,E={255,250,235},{255,225,140},{255,180,50},{255,70,60},{70,225,120}
+local C={0,7,1.6}
+local L={}
+local function add(t,x) t[#t+1]=x end
+local function ray(t,g,a,r0,r1,wf,wc,tip,br)
+ local d={math.sin(math.rad(a)),math.cos(math.rad(a))}
+ local function p(r) return {C[1]+d[1]*r,C[2]+d[2]*r,C[3]} end
+ local q={p(r0),p(r0+(r1-r0)/3),p(r0+(r1-r0)*2/3),p(r1)}
+ if wf>0 then add(t,{k="b",g=g,tex=GOLDFALL,pts=q,w={wf,.25},c={W,Y,G,tip},a={{0,1},{.18,.35},{.6,.1},{1,1}},tile=9,sp=.55,br=br}) end
+ add(t,{k="b",g=g,tex=SPIN,pts=q,w={wc,wc},c={W,W,Y,tip},a={{0,.7},{.25,0},{1,0}},tile=0,sp=0,br=br})
+end
+do -- A: a north star of long rays that breathes and slowly turns behind the shoulders
+ local t={} L.rays=t
+ ray(t,"cross",0,1.2,8.4,3,3.6,R,3.4) ray(t,"cross",90,1.4,8.2,3,3.4,E,3.4) ray(t,"cross",-90,1.4,8.2,3,3.4,E,3.4) ray(t,"cross",180,1.2,6,2,2.6,R,3)
+ for _,a in {45,135,225,315} do ray(t,"cross",a,1.4,6,2,2.4,G,3) end
+ for i=0,7 do ray(t,"turn",22.5+45*i,1.6,i%2==0 and 6.8 or 5,0,1.3,i%2==0 and R or E,3) end
+ add(t,{k="f",pos=C,size=10,c=Y,a=.45,br=2})
+ add(t,{k="p",pos={0,8,.6},box={16,8,2},rate=4})
+end
+do -- B: one star high over the head, its light pours down behind the shoulders
+ local t={} L.tail=t local S={0,12.6,1.8}
+ local F={{-7.6,4.4,R},{-5.6,2.8,Y},{-3.4,2,E},{3.4,2,E},{5.6,2.8,Y},{7.6,4.4,R}}
+ for i,f in F do local x=f[1]
+  local q={{S[1]+x*.03,S[2]-.4,S[3]},{x*.12,10.4,2},{x*.95,9.4,2.2},{x,f[2],2}}
+  add(t,{k="b",tex=GOLDFALL,pts=q,w={.5,3.6},c={W,Y,G,f[3]},a={{0,.6},{.2,.15},{.7,.2},{1,1}},tile=10,sp=.4+i%3*.05,br=3.6,sway={.3,.2,6+i*.6}})
+  add(t,{k="b",tex=SPIN,pts=q,w={2.4,2.4},c={W,W,Y,f[3]},a={{0,.3},{.4,0},{1,.1}},tile=0,sp=0,br=3.2,sway={.3,.2,6+i*.6}})
+ end
+ add(t,{k="f",pos=S,size=8,c=W,a=.05,br=3}) add(t,{k="f",pos=S,size=4,c=Y,a=.2,br=3})
+ add(t,{k="p",pos={0,8,.6},box={14,8,2},rate=5})
+end
+do -- C: shooting stars fall slanted behind the player
+ local t={} L.shower=t
+ local X={{-3,1.9,0,R},{1,1.6,.45,Y},{4.5,2.1,.2,E},{8,1.7,.75,Y},{11,2,.55,R},{-6,1.8,.85,Y},{6.5,1.9,.95,W}}
+ for _,x in X do add(t,{k="s",from={x[1]+2,15.5,2},to={x[1]-6.5,4.5,2},len=5.2,period=x[2],phase=x[3],w=2.6,c={W,Y,G,x[4]},br=4}) end
+ add(t,{k="p",pos={0,8,.6},box={16,9,2},rate=5})
+end
+local function nseq(l,s) local k={} for _,p in l do add(k,NumberSequenceKeypoint.new(p[1],p[2]*(s or 1))) end return NumberSequence.new(k) end
+local function rgb(c) if type(c[1])~="table" then return ColorSequence.new(Color3.fromRGB(c[1],c[2],c[3])) end local k={} for i,q in c do add(k,ColorSequenceKeypoint.new((i-1)/(#c-1),Color3.fromRGB(q[1],q[2],q[3]))) end return ColorSequence.new(k) end
+local function build(ch,def)
+ local root=ch.HumanoidRootPart local low,high,wide=math.huge,-math.huge,0
+ for _,p in ch:GetChildren() do if p:IsA("BasePart") and p~=root then local q=root.CFrame:PointToObjectSpace(p.Position)
+  if p.Name:find("Foot") then low=math.min(low,q.Y-p.Size.Y/2) end if p.Name=="Head" then high=math.max(high,q.Y+p.Size.Y/2) end if p.Name:find("UpperArm") then wide=math.max(wide,math.abs(q.X)+p.Size.X/2) end end end
+ local sy=(high-low)/8 local sx=math.max(math.max(wide*2,2)/8.3,sy*.8) local sz=(sx+sy)/2
+ local m=Instance.new("Model") m.Name="NSLight" local step={}
+ local behind=-(ch.UpperTorso.Size.Z/2+2.2*sx)
+ local function at(p) return Vector3.new(p[1]*sx,low+p[2]*sy,p[3]*sx*.35) end
+ local function part(cf,size) local b=Instance.new("Part") b.Transparency=1 b.Size=size b.CanCollide=false b.CanQuery=false b.CanTouch=false b.CastShadow=false b.Massless=true b.CFrame=root.CFrame*cf local w=Instance.new("Weld") w.Part0=root w.Part1=b w.C0=cf w.Parent=b b.Parent=m return b,w end
+ local core=part(CFrame.new(),Vector3.one) local mid=CFrame.new(at(C)) local groups={}
+ for g,f in {cross=function(t) return 5*math.sin(t*.6) end,turn=function(t) return t*7 end} do local b,w=part(mid,Vector3.one) groups[g]=b add(step,function(t) w.C0=mid*CFrame.Angles(0,0,math.rad(f(t))) end) end
+ local function beam(L,par) local a0,a1=Instance.new("Attachment"),Instance.new("Attachment") a0.Parent=par a1.Parent=par
+  local b=Instance.new("Beam") b.Texture="rbxassetid://"..(L.tex or SPIN) b.Attachment0=a0 b.Attachment1=a1 b.Width0=L.w[1]*sz b.Width1=L.w[2]*sz b.Segments=20 b.FaceCamera=true
+  if (L.tile or 0)==0 then b.TextureMode=Enum.TextureMode.Stretch b.TextureLength=1 b.TextureSpeed=0 else b.TextureMode=Enum.TextureMode.Wrap b.TextureLength=L.tile*sz b.TextureSpeed=L.sp end
+  b.LightInfluence=0 b.LightEmission=1 b.Brightness=L.br b.Color=rgb(L.c) b.ZOffset=behind b.Parent=par return b,a0,a1 end
+ for i,L in def do
+  if L.k=="b" then
+   local par=L.g and groups[L.g] or core
+   local function P(p) if L.g then return Vector3.new((p[1]-C[1])*sz,(p[2]-C[2])*sz,0) end return at(p) end
+   local b,a0,a1=beam(L,par) local p0,p1,p2,p3=P(L.pts[1]),P(L.pts[2]),P(L.pts[3]),P(L.pts[4])
+   local function aim(f,t,w) local x=(t-f).Unit local z=x:Cross(Vector3.yAxis) z=if z.Magnitude<.05 then Vector3.zAxis else z.Unit return CFrame.fromMatrix(w,x,z:Cross(x),z) end
+   a0.CFrame=aim(p0,p1,p0) a1.CFrame=aim(p2,p3,p3) b.CurveSize0=(p1-p0).Magnitude b.CurveSize1=(p3-p2).Magnitude b.Transparency=nseq(L.a) b.ZOffset=behind-i*.03
+   if L.sway then local c=a1.CFrame add(step,function(t) local s=math.sin(t*math.pi*2/L.sway[3]) a1.CFrame=c+Vector3.new(L.sway[1]*sx*s,L.sway[2]*sy*s,0) end) end
+  elseif L.k=="s" then
+   local b,a0,a1=beam({w={L.w,.2},c=L.c,br=L.br},core) b.CurveSize0=0 b.CurveSize1=0
+   local A,B=at(L.from),at(L.to) local d=(B-A).Unit
+   local e=Instance.new("ParticleEmitter") e.Texture="rbxassetid://"..FLARE e.LightInfluence=0 e.LightEmission=1 e.Brightness=3 e.Color=rgb(W) e.Size=NumberSequence.new(2.4*sz) e.Speed=NumberRange.new(0) e.Lifetime=NumberRange.new(.12) e.Rate=14 e.LockedToPart=true e.ZOffset=behind e.Parent=a0
+   add(step,function(t) local u=(t/L.period+L.phase)%1 local h=A+(B-A)*u a0.Position=h a1.Position=h-d*L.len*sz local f=math.clamp(math.min(u,1-u)*5,0,1) b.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1-f),NumberSequenceKeypoint.new(1,1)}) e.Transparency=NumberSequence.new(1-f) end)
+  else
+   local pt=L.k=="p" local a=pt and part(CFrame.new(at(L.pos)),Vector3.new(L.box[1]*sx,L.box[2]*sy,L.box[3]*sx)) or part(CFrame.new(at(L.pos)),Vector3.one*.1)
+   local e=Instance.new("ParticleEmitter") e.LightInfluence=0 e.LightEmission=1 e.ZOffset=behind-.6
+   if pt then e.Texture="rbxassetid://"..GLINT e.Brightness=3 e.Color=ColorSequence.new(Color3.fromRGB(255,248,225),Color3.fromRGB(255,205,90)) e.Shape=Enum.ParticleEmitterShape.Box e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume e.EmissionDirection=Enum.NormalId.Bottom e.Speed=NumberRange.new(.5*sy,1.1*sy) e.Lifetime=NumberRange.new(2.4,3.6) e.Rate=L.rate e.Size=nseq({{0,0},{.15,.8},{.5,.4},{.85,.7},{1,0}},sz) e.Transparency=nseq({{0,1},{.1,0},{.85,.05},{1,1}})
+   else e.Texture="rbxassetid://"..FLARE e.Brightness=L.br e.Color=rgb(L.c) e.LockedToPart=true e.Speed=NumberRange.new(0) e.Lifetime=NumberRange.new(2) e.Rate=1 e.Size=nseq({{0,L.size*.92},{.5,L.size*1.06},{1,L.size*.92}},sz) e.Transparency=nseq({{0,1},{.5,L.a},{1,1}}) end
+   e.Parent=a
+  end
+ end
+ m.Parent=workspace local t0=os.clock() local c=RS.RenderStepped:Connect(function() for _,f in step do f(os.clock()-t0) end end)
+ return function() c:Disconnect() m:Destroy() end
+end
+local off
+workspace:GetAttributeChangedSignal("NSLook"):Connect(function() if off then off() off=nil end local n=workspace:GetAttribute("NSLook") if L[n] then local ok,r=pcall(build,me.Character,L[n]) if ok then off=r else workspace:SetAttribute("NSErr",tostring(r)) end end end)
+workspace:SetAttribute("NSReady",true)
