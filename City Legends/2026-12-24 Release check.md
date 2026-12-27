@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 2954**, since 26 Dec, 16:07 UTC. NOT good: an unfinished save from the middle of the road work, car jobs still on. Nobody's progress is in danger (live save store). Replace it with the READY one.
-- **READY: version 3029**, saved 27 Dec, 05:33. FULL 34 of 35 (the one red row is five new scripts that were only on disk, not in the version), SHORT 14 of 14, cloud check GOOD: live store, nothing left over, guns off, car jobs off. New since 3016: police station repairs, living map (crows, leaves, wind, puddles), clearer light, the light that leads the eye, new sounds built in but switched OFF until a person has listened. Not 3012, 3013, 3015, 3017-3024, 3026-3028: automatic saves and tests. Before it: 3025, 3016 (GOOD).
+- **READY: version 3029**, saved 27 Dec, 05:33. FULL 34 of 35 (the one red row is five new scripts that were only on disk, not in the version), SHORT 14 of 14, cloud check GOOD: live store, nothing left over, guns off, car jobs off. New since 3016: police station repairs, living map (crows, leaves, wind, puddles), clearer light, the light that leads the eye, new sounds built in but switched OFF until a person has listened. Not 3012, 3013, 3015, 3017-3024, 3026-3028: automatic saves and tests. Before it: 3025, 3016 (GOOD). **Newer save: 3042** (27 Dec, 06:36) = study's work up to 06:32 + softer search lamp in the jail yard; SHORT 13 of 14 (names: false alarm), cloud check GOOD, FULL not run on it.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

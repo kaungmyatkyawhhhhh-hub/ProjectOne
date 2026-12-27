@@ -106,4 +106,7 @@ Played after it, no errors: taxi job starts at the rank; from the bay over the l
 - Neon is far brighter than the colour you give it: judge it by day and by night.
 - The depot's pick-up ring starts a delivery when any car stands still in it for a second, also a taxi. Same rule as the other pick-up points.
 - Not tested: two real players at once (two arrests, two officers), a real phone.
-- **Second judge (27 Dec):** jail sign, windows and taxi rank repaired; search lamp only partly: the circle had a knife-sharp edge and the beam faded before it. On disk since then: one soft round picture (the street lamps' own) instead of two layers, and a beam that is still there where it meets the ground. Not in 3025 yet.
+- **Second judge (27 Dec):** jail sign, windows and taxi rank repaired; search lamp only partly: the circle had a knife-sharp edge and the beam faded before it. On disk since then: one soft round picture (the street lamps' own) instead of two layers, and a beam that is still there where it meets the ground. In the game since version 3042, looked at by night from two sides:
+
+![[2026-12-27 Police station - search lamp 3042.jpg]]
+
