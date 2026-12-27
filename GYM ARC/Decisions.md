@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 28 Dec 2026: a lighter real plate on phones
+- **Owner:** asked "Should I upload the lighter plate and use it on phones only?" with the picture of both: "yes".
+- **Decision:** the rule "no plate LOD" (14 Dec) now reads: real plates always; phones wear one lighter REAL plate (1,008 instead of 5,163 triangles) for the 45, 35, 25 and 10; never discs, never swapped by distance or in view. PCs keep today's plates.
+- **Reason:** most players have cheap phones; same size, rings, colours and print, only the raised letters are printed.
+- **Where:** `Art/Plates/light` (3D gate 4 of 4). NOT in the game yet: first checked at phone size; if it looks worse there, today's plates stay.
+- **Don't:** use it on PC, or for the 5 LB or the forged plates, without a new yes.
+
 ## 28 Dec 2026: no NPC over 6'6"
 - **Owner:** "i think npcs max height should be 6'6 too".
 - **Decision:** one cap for players and NPCs, `GrowthSpurts.MaxHeightInches` (78), also for evolved trainers and parked NPCs that come back. Statues are not people and stay big. Bosses stay under 6'0", Coach Dex 6'0", heads keep their size.
