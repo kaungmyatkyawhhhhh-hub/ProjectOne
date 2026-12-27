@@ -67,7 +67,7 @@ function M.Bar(parent: Instance, go: boolean?, x: number, y: number, w: number, 
 	end
 	local track = New("Frame", { Name = "Bar", Position = UDim2.fromOffset(x, y - 2), Size = UDim2.fromOffset(w, h + 4) }, parent)
 	local r, e = Paint.Look.Corner, if h < 12 then 2 else 3
-	plate(track, "Ink", r, 0, 0, 0, 0, INK)
+	plate(track, "Ink", r, 0, 0, 0, 0, if M.A then Color3.fromHex((Paint.Look :: any).Track) else INK)
 	plate(track, "Well", 1.5, e, e, e, e, hex(Paint.Look.Well[1], Paint.Look.Well[2]))
 	local room = New("Frame", { Name = "Room", Position = UDim2.fromOffset(e, e), Size = UDim2.new(1, -2 * e, 1, -2 * e) }, track)
 	local part = New("Frame", { Name = "Share", Size = UDim2.fromScale(0, 1) }, room)
@@ -89,9 +89,9 @@ function M.Hint(stage: Instance, text: string, from: number)
 	x = from + 6
 	if M.A then -- (big enough for a phone: one line, or two short ones)
 		local one = #text < 16
-		return M.Text(stage, text, if one then 20 else 16, x, if one then 18 else 5, 780 - x, M.OnBar, nil, if one then nil else { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 48) })
+		return M.Text(stage, text, if one then 20 else 16, x, if one then 18 else 5, 780 - x, if M.A then nil else M.OnBar, nil, if one then nil else { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 48) })
 	end
-	return M.Text(stage, text, 14, x, 10, 780 - x, M.OnBar, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
+	return M.Text(stage, text, 14, x, 10, 780 - x, if M.A then nil else M.OnBar, nil, { TextWrapped = true, Size = UDim2.fromOffset(780 - x, 38) })
 end
 -- buttons answer: under the mouse they come 4 % nearer and get a white edge, pressed they go in and get darker, let go they spring back
 local function press(button: GuiButton, face: GuiObject, w: number)
@@ -260,6 +260,7 @@ function M.Pill(icon, button: GuiObject, label: TextLabel?)
 	icon:modifyTheme({ "IconImageScale", "Value", 0.8 })
 	if label then
 		icon:modifyTheme({ "IconLabel", "FontFace", Paint.Font })
+		if Paint.A then icon:modifyTheme({ "IconLabel", "TextSize", 27 }) end -- (narrow letters: taller, as easy to read as the old ones)
 		if not label:FindFirstChild("Lower") then New("UIPadding", { Name = "Lower", PaddingTop = UDim.new(0, if Paint.A then 0 else 4) }, label) end -- (this font has its empty room below)
 	end
 	if label and (icon.name == "Coins" or icon.name == "Level") then icon:modifyTheme({ "IconLabel", "TextColor3", Color3.fromHex(if icon.name == "Coins" then "#FFE14F" else "#9FD8FF") }) end

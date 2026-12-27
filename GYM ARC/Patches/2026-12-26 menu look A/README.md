@@ -1,6 +1,6 @@
 # Menu look A (owner 26 Dec: "Use A"), session gym-arc-older-look
 
-**State 27 Dec: offline only. NOT in the game, no picture uploaded.** The owner said yes to the pictures ("YES, those are so good") and NO to the flat colours: "These colourings are bad. The 2nd pic's colouring and gradients & textures are better" (2nd = the live game). So this is now **the live metal + real pictures + strong letters**. **27 Dec, on the picture of Items and Shop: "Yes, use row 3".** The look is now in every window. The upload of the 109 pictures still needs his yes, the rest a turn in Studio.
+**State 27 Dec: IN THE GAME and switched on, v5124 (saved, not published).** The owner chose "Yes, use row 3" (live brushed gold + dark steel, real pictures, strong letters) and "Yes, upload them" for exactly the 109 pictures in `Art/UIKit/look_a_26dec/ready` (all uploaded, no refusal, ids in `ids.json`). He had said NO to the flat colours of the first draft.
 
 One switch: `Config.GlowUI.Switch.IconLookA` (Studio: Workspace attribute `TestIconLookA`). Off = exactly the look before. Everything central: `Shared/UI/IconMenus/LookA` (letters, how calm), `Paint` (the metal, unchanged), `Config/IconArt` (`Real` = the pictures, `As` / `Thing` = which thing has which).
 
@@ -12,12 +12,16 @@ Stays from the live game: brushed gold bar, dark brushed steel with its gradient
 
 **Name AUTO MIX** (shown text only, id `MonsterMix` stays), all with the switch on: Boosts.name (bag, tool, messages), Monetization name, PumpShopClient short name, Items short name, the bottle label. By hand, only the owner: the product's own name in the Robux window (Creator Dashboard, "Monster Mix").
 
-## Put it in
-1. Take the lock. Check that the live scripts still fit: `patch.luau` says so itself (131 exact pieces; if one does not fit, nothing is written). Compared on 27 Dec with everything written on disk for v5102 and gym-arc-speed's later changes: none of them touches a script of this patch, except the bag pictures of three-fixes (tank tops, shorts and headbands ask for `gymbag`: that is the gym bag now, not the tubs). A tab (`TabTick`) and a picked card (`Select`) have their own sound; the sounds are in the game already.
-2. Upload `Art/UIKit/look_a_26dec/ready/*.png` (109, plain objects only, seen by fresh eyes). One refusal or warning = stop everything, tell the coordinator.
-3. Ids into `ids.json`, `python put_ids.py ids.json`, run `ids.luau`.
-4. `TestIconLookA` = true, Play, run `look_check.luau` on the client. It must FAIL without the look and PASS with it.
-5. Picture every window (list below) on phone and PC size, fresh viewer, GymArcCheck FULL, then set `IconLookA = true`, save as its own version. Remove Test attributes.
+## Put it in again (only if it is ever lost)
+1. Take the lock. `patch.luau` (130 exact pieces; if one does not fit, nothing is written), then `ids.luau`, then `after_install.luau` by hand (rank badges, Robux gap). `modules/` = exactly what is in the place.
+2. Put `look_check.luau` in as `ReplicatedStorage.Tools.LookCheckTemp`, Play with FreshPlayer ON, close Coach Dex's card, `Run()` on the client. It must FAIL with `TestIconLookA` = false and PASS with the look. Take it out before a save.
+3. Way back: `IconLookA = false` in `Config.GlowUI`.
+
+## Fixed after the install (27 Dec)
+- Lifting screen, Ranks, belts and the blue dumbbells still had old pictures: `IconArt.Old2New` now holds them too. Left on purpose: plain white symbols, aura pictures, worn hats and skins, trainer portraits (not in his upload yes).
+- Main screen words taller than the old ones on PC and phone (first try was smaller). On phones 426 words did not grow with their window (Roblox leaves `MaxTextSize` alone under a UIScale): fixed once in `Paint.Write`.
+- Dumbbell of Body bigger and steeper, soft light behind every main button. Empty bars have a steel edge. Even gap at the Robux price. Lighter blue and purple words. TOTAL line of Trainers off the window's edge.
+- VIP gym floor `Workspace.Town.VipGym.Shell.Floor.Base` #757D89 (was #3D434D).
 
 ## Tested offline
 | Check | Result |

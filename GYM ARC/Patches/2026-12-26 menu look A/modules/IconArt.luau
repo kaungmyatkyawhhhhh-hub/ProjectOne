@@ -111,6 +111,14 @@ function IconArt.Old2New(): { [string]: string } -- { [digits of the old id] = n
 		for name, tile in pairs(Hud.Tiles) do add(tile.image, NAMES[name]) end
 		add(Hud.Menu.image, "more")
 	end)
+	pcall(function() -- (the lifting screen's own icons)
+		local Art = require(script.Parent.GlowUI).Art
+		for name, new in pairs({ i_flame = "pulse", i_zap = "bolt", i_timer = "clock", i_coin = "coin", i_gift = "gifts", i_items = "bag", i_shop = "shop", i_more = "more", i_body = "dumbred" }) do add(Art[name], new) end
+	end)
+	-- (the Lifts list, and the first ten rank badges)
+	for id, new in pairs({ ["126157947517117"] = "belt", ["139769332184137"] = "dumb1", ["110847343712085"] = "rank_Tiny", ["87349525199353"] = "rank_Rookie", ["102262532029968"] = "rank_GymRat",
+		["140701586151967"] = "rank_HeavyHitter", ["134310025179179"] = "rank_Powerhouse", ["128021755012369"] = "rank_Juggernaut", ["73841841498072"] = "rank_BarBender",
+		["105276784911379"] = "rank_Goliath", ["136809919080111"] = "rank_WorldBreaker", ["123559362343194"] = "rank_GymGod" }) do add(id, new) end
 	for _, set in ipairs({ IconArt.Pack, IconArt.Own }) do for name, id in pairs(set) do add(id, IconArt.As[name] or name) end end
 	pcall(function()
 		for _, item in pairs(require(script.Parent.Boosts).ById) do for _, value in pairs(item) do if type(value) == "string" and string.find(value, "rbxassetid://", 1, true) then add(value, IconArt.Thing[item.id]) end end end

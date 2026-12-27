@@ -6,7 +6,7 @@ from sheets import SETS
 S=256
 def key(im):
     a=np.asarray(im.convert('RGB')).astype(float);e=np.concatenate([a[:6].reshape(-1,3),a[-6:].reshape(-1,3),a[:,:6].reshape(-1,3),a[:,-6:].reshape(-1,3)]);k=np.median(e,0)
-    d=np.sqrt(((a-k)**2).sum(-1));bg=d<60;L,n=label(bg);size=np.bincount(L.ravel());big=size>=60;big[0]=False;bg=big[L] # (the holes in a handle or a plate count too)
+    d=np.sqrt(((a-k)**2).sum(-1));bg=d<60;L,n=label(bg);size=np.bincount(L.ravel());big=size>=6;big[0]=False;bg=big[L] # (the holes in a handle or a plate count too)
     near=binary_dilation(bg,iterations=3);al=np.where(near,np.clip((d-35)/150,0,1),1.0);al[bg]=0
     rgb=np.where(al[...,None]>.02,(a-(1-al[...,None])*k)/np.maximum(al[...,None],.02),0)
     # what is left of the key colour in the edge: pull it down to the other channels

@@ -292,6 +292,7 @@ function M.Write(label: any)
 	local base, mine = nil, nil -- the size asked for (in these letters), the size it has now
 	local pad, top = nil, 0
 	local seen, asked = nil, nil -- (asked: the size a script wrote last)
+	local own, grown = nil, nil -- (look A: the cap a script gave this word, and the cap it has now)
 	if label:IsA("TextLabel") and not label:FindFirstChildWhichIsA("GuiObject") and label.TextYAlignment ~= Enum.TextYAlignment.Bottom then
 		pad = label:FindFirstChildOfClass("UIPadding")
 		if pad then top = pad.PaddingTop.Offset else pad = New("UIPadding", { Name = "Chunky" }, label) end
@@ -320,6 +321,12 @@ function M.Write(label: any)
 				label.TextScaled = false
 			else
 				if limit and limit.MinTextSize > 8 then limit.MinTextSize = 8 end
+				if A and limit then
+					-- (these letters are narrow: there is room. And Roblox does not grow a cap with its window: on a phone 426 words stayed small in big boxes)
+					if limit.MaxTextSize ~= grown then own = limit.MaxTextSize end
+					grown = math.floor(math.max(own, math.min(17, math.floor(high * 0.92))) * math.max(k, 1) + 0.01)
+					if limit.MaxTextSize ~= grown then limit.MaxTextSize = grown end
+				end
 				if pad and auto == Enum.AutomaticSize.None then
 					pad.PaddingTop = UDim.new(PAD * 2 / 3, top)
 					-- (two lines need all the room)

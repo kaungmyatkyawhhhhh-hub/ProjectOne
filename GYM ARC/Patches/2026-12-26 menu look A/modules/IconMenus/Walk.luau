@@ -26,8 +26,13 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	local button = Glow.New("TextButton", { Name = id, Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent)
 	local face = Glow.New("Frame", { Name = "Face", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, button)
 	local ring = M.Tint(face, look[3], s / 92, s, s)
-	local art = M.Icon(face, look[1], s * 0.04, -s * 0.24, s * 0.92) -- (it ends above the word)
-	local label = M.Text(face, look[2], s * (if M.Skin() then 0.27 else 0.25), -10, s * (if M.Skin() then 0.68 else 0.71), s + 20, nil, nil, { Name = "Label" })
+	local big = if M.A and id == "Muscles" then 1.24 else 1 -- (look A: the long thin dumbbell stands steeper and bigger, so it fills its button like the bag)
+	if M.A then -- a soft light behind every picture: dark things stand out from the dark steel
+		Glow.New("ImageLabel", { Name = "Light", Image = Glow.Art.soft, ImageTransparency = 0.25, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.fromScale(0.96, 0.96) }, face)
+	end
+	local art = M.Icon(face, look[1], s * (0.5 - 0.46 * big), s * (0.22 - 0.46 * big), s * 0.92 * big) -- (it ends above the word)
+	if big > 1 then art.Rotation = -20 end
+	local label = M.Text(face, look[2], s * (if M.A then 0.35 elseif M.Skin() then 0.27 else 0.25), -10, s * (if M.A then 0.61 elseif M.Skin() then 0.68 else 0.71), s + 20, nil, nil, { Name = "Label" })
 	label:SetAttribute("AllowSmall", true)
 	-- (an old script writes some words in capitals: XMAS)
 	if not M.A then label:GetPropertyChangedSignal("Text"):Connect(function() if label.Text ~= look[2] and string.upper(look[2]) == label.Text then label.Text = look[2] end end) end
@@ -43,7 +48,8 @@ function Walk.Tile(id: string, cfg, parent: Instance, size: number)
 	end
 	-- (calm screen, phone) smaller and in one column: the picture stays inside its tile, so the next word is never covered
 	function entry.small(tiny: boolean)
-		art.Position, art.Size = UDim2.fromOffset(s * (if tiny then 0.13 else 0.04), s * (if tiny then -0.06 else -0.24)), UDim2.fromOffset(s * (if tiny then 0.74 else 0.92), s * (if tiny then 0.74 else 0.92))
+		local wide, middle = (if tiny then 0.74 else 0.92) * big, if tiny then 0.31 else 0.22
+		art.Position, art.Size = UDim2.fromOffset(s * (0.5 - wide / 2), s * (middle - wide / 2)), UDim2.fromOffset(s * wide, s * wide)
 	end
 	function entry.paintLock()
 		art.ImageTransparency = if entry.locked then 0.6 else 0
@@ -119,8 +125,12 @@ function Walk.Slot(face: GuiObject, boostId: string?, count: TextLabel)
 	end
 	count.TextSize, count.Size, count.Position = 16, UDim2.fromOffset(36, 18), UDim2.new(1, -2, 1, -1)
 	count.FontFace = if M.Skin() then require(script.Parent.Paint).Font else Glow.Black
-	if M.Skin() then count.TextSize, count.Position = if M.A then 20 else 15, UDim2.new(1, -2, 1, if M.A then -1 else 2) end
-	if M.A then count.Size = UDim2.fromOffset(40, 21) end
+	if M.Skin() then count.TextSize, count.Position = if M.A then 22 else 15, UDim2.new(1, -2, 1, if M.A then -1 else 2) end
+	if M.A then
+		count.Size = UDim2.fromOffset(44, 23)
+		local key = face:FindFirstChild("Key")
+		if key then key.ZIndex = 30001 end -- (the number of the key stood half behind the meal box)
+	end
 	count:SetAttribute("KeepFont", true)
 end
 return Walk
