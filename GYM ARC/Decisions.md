@@ -7693,3 +7693,11 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner**, on Items > Auras: "These look like they belong in different games". Found: glass balls, anime people and December portraits side by side.
 - **Decision:** every aura picture = its real light from the game, no person, no object, same size and place in the card. First one page as a picture, then the owner's yes, then the whole set and the upload.
 - **Don't:** give a new item a picture from another set because the id is at hand.
+
+## 28 Dec 2026: Items window built, only 9 real skins (v5238)
+- **Owner:** "Yes, build it" (27 Dec) and "Why is there so many skins, there is suppose to be only the robux paid and limited and exclusive skins" (28 Dec).
+- **Skins that exist:** Inferno, Frostbite, Black Marble, Patina, Rose Gold (Robux), Zombie (Halloween), Gingerbread, Frost Titan (Christmas), Olympian (Top 3). The 25 old looks are hidden and can't be worn. Saves are not changed: an old save wearing Gold shows the normal body.
+- **Tank tops:** off sale, bought ones paid back in coins once.
+- **For cheap phones:** a page is made when it opens and removed when it closes; on a phone only the tapped skin loads.
+  - **Don't:** build a window at join, show a price on something the player owns, or leave a tried skin on after the window closes.
+- Patch, numbers, known limits: `Patches/2026-12-28 items window nine skins/README.md`.

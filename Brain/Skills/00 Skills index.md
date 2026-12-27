@@ -37,6 +37,9 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 28 Dec 2026: verify-gymarc: Items window: where it hangs on PC and phone, how to photograph it, cards number their own ZIndex, what needs real clicks. Installed and vault copy are equal.
+- 28 Dec 2026: roblox-3d-model-from-sheet: change only the muscle the owner names, prove the rest moved 0, show old and new from the changed side (GYM ARC back). Vault copy only: re-upload by the owner.
+- 28 Dec 2026: roblox-3d-model-from-sheet: 3D-printed toys need something kids already know plus a rare version to flex, before any modelling. Vault copy only: re-upload by the owner.
 - 28 Dec 2026: verify-gymarc: heights in SHORT, measure with and without a safeguard, floor at graphics 1, 7, 10 and 21, path finder checks in two Plays
 - 28 Dec 2026: reach-the-reference: whole living map for weak phones (Creature TD): a fixed budget instead of a share of the map, measure before believing the obvious cause, start the rescue just under the goal
 - 28 Dec 2026: roblox-3d-model-from-sheet: 3D-printed toys (Kraken Grab), owner "This doesnt look good": look approved before strength, face visible from above, no outlined CAD pictures. Vault copy only: re-upload by the owner.
