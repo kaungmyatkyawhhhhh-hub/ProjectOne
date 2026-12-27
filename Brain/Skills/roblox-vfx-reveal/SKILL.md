@@ -292,3 +292,4 @@ One seamless glowing crack tile over the whole body, head included, got "These s
 - Upright licks look like loose spears on the bench: turn them off while lying.
 - Calm is not enough. A pale fringe that hugs the body got "free starter glow" from both blind judges. It needs one clear idea (what does the light DO?) and one strong solid colour under a thin bright core; pure additive light washes out over a lit floor, and red into green turns muddy.
 - Measure the free view against an empty picture from the same Play, and measure empty against empty too.
+- Before comparing old and new, check that both pictures have the same extras (outline, floor light, HUD). GYM ARC's own white player outline showed only in the new pictures, and every viewer blamed the new aura for it.

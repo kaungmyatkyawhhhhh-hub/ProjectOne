@@ -7659,7 +7659,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 ## 27 Dec 2026: ABSOLUTE ZERO, the wings are out
 - **Owner:** "Another one, because the one rn will be annoying for the player", asked which: "ABSOLUTE ZERO wings". This is newer than the "Yes, build it" of the same morning, so nothing of the wings goes into the place.
 - **Rule for every aura from now on:** the player sees their own aura from behind all day. Light stays close to the body, nothing wide or high behind the head, quiet while lifting, strong for a moment on a rep. Measured from the player's own camera (`Art/NorthStar/light_27dec/cover.py`).
-- **Next:** a calm ABSOLUTE ZERO and a calm North Star, one picture with the player's own view big, then the owner's yes.
+- **Made, waits for the owner's yes, not built:** ABSOLUTE ZERO as falling blue ice mist, North Star as gold light with small stars, WHITEOUT as white mist. Covers 0.2% of the free view (wings 18.7%). Fresh viewers: not in the way, but the blue doesn't look like 799 to them. Recipe and numbers: `Art/NorthStar/light_27dec/README.md`.
+- **When building:** the game's own white player outline goes off while an aura is worn.
 
 ## 27 Dec 2026: tags stay, players move with their own animations, trainers stand still
 - **Owner:** "stop making the overhead tags and titles disappear". Names, ranks and signs no longer step aside for each other, for big boards, the screen edge, a window, a near camera or a machine. They still hide in the main menu, in full-screen scenes and in an arm wrestling match, and end at 40 studs (players) and 25 (others), his rule of 16 Dec. A tag right by the lens stops growing (`DistanceLowerLimit`).

@@ -46,8 +46,16 @@ On the bench the body itself is in the "free view", so that number says little t
 Not tested: the phone layout, first person, another player's view.
 **Two blind judges (trap pair found by both):** never in the way, but "a free starter glow", "muddy red and green", not worth a high price; the wings and today's star look more expensive. So: not good enough yet.
 
-## Round 3 (`round3_rig.luau`, written, not seen yet: internet was down)
-ABSOLUTE ZERO = freezing mist that FALLS off shoulders and arms, deep blue, small ice lightning on the arms. North Star = pure deep gold, a few crisp stars at the edge of the body. Strong solid colour under a thin bright core (LightEmission 0.35 under 1), because a purely additive glow washes out over a lit floor.
+## Round 3, the ones shown to the owner (`final_looks.luau`: AZ, NS, WO = WHITEOUT)
+ABSOLUTE ZERO = freezing mist that falls off shoulders and arms, deep blue, small ice lightning on the arms, a few ice glints. North Star = pure gold, slow, a few crisp stars at the edge of the body. Strong solid colour (LightEmission .35) under a thin bright core (LightEmission 1).
+| Own view, biggest body | Free view (limit 5%) | Whole picture |
+|---|---|---|
+| az / ns standing | 0.2 / 0.2% | 2.7 / 2.8% |
+| az big rep | 0.2% | 3.2% |
+Seen in Play: standing, walking (stays on the body), big rep, bench at half strength, smallest and biggest body. Speed 40 (az) and 34.5 (ns) against 38 without, in Studio with other work running: too noisy to prove "free"; measure again when it is built. North Star's big rep was only seen before the white line was taken off.
+**The white line round the body is the game's own** (`PlayerOutlineClient`, white at 75% strength while no muscle colour is reached). It was missing in the older pictures, there in the new ones, and both blind viewers named it as the main fault, so the pictures were taken again without it. When building: line off (or 80% clear) while an aura is worn.
+Not tested: phone layout, first person, another player's view, middle body, other lying lifts.
+**Two fresh blind viewers on the final pictures (both found the trap pair):** the wings are in the way, the new blue is not, but both still find the wings worth more and the blue "a free / cheap starter glow", "flat halo, no shape". North Star: both say today's star hides the player's back; from the front the new gold wins clearly with both; from behind one picks new, one picks today's, both narrowly. The gold may tire the eyes over an hour. So: calm is reached, "looks like 799" is NOT proven. Three rounds are used up; the owner decides on the pictures.
 
 ## Other auras with things in them (looked at in Play, nothing changed)
 Elemental (rock and ice ring, floor light), Living Legend (gold ring, floor light), Blizzard (3 ice pieces, ring), Candy Cane (2 canes, 1 candy), Fairy Lights (4 bulbs), Golden (coins), Gemstone and Diamond Star (small cubes, ring). With the solid parts hidden, Elemental and Living Legend stay rich, only too bright behind the head.
