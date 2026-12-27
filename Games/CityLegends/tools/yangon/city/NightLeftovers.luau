@@ -9,6 +9,7 @@
 	F.cut(cell, boxes)    cell = "Cell_19x13", boxes = names of KeepOut boxes (nil = all): new mesh without those windows, uploaded to
 	                      the group, swapped in. Returns the new id. Hair-thin triangles at two corners keep the mesh's box, so
 	                      size and place stay the same.
+	F.cutAll(8)           all squares with 8 or more, in the background; F.log, F.cutDone
 	F.back(cell)          the mesh from before (attribute OldNWH)
 ]]
 local AS = game:GetService("AssetService")
@@ -53,7 +54,7 @@ local function walk(em, p: MeshPart, only, fn)
 	for _, f in em:GetFaces() do
 		local at = cf * (em:GetPosition(em:GetFaceVertices(f)[1]) * s)
 		fn(f, boxAt(list, at, only), at)
-		if os.clock() - t > 0.02 then
+		if os.clock() - t > 0.05 then
 			task.wait()
 			t = os.clock()
 		end
@@ -149,6 +150,26 @@ function F.cut(cell: string, only)
 	end
 	swap(p, "rbxassetid://" .. id)
 	return string.format("%s: %d triangles out, new mesh %d, box %s -> %s", cell, #gone, id, tostring(before), tostring(p.MeshSize))
+end
+
+-- every square with at least `least` such triangles, one after the other in the background; F.log = what happened
+function F.cutAll(least: number)
+	F.log, F.cutDone = {}, false
+	local n = {}
+	for _, r in F.rows do
+		n[r.cell] = (n[r.cell] or 0) + r.n
+	end
+	task.spawn(function()
+		for cell, k in n do
+			if k >= least then
+				local ok, e = pcall(F.cut, cell)
+				table.insert(F.log, (if ok then "" else "FAILED ") .. cell .. ": " .. tostring(e))
+				task.wait(0.3)
+			end
+		end
+		F.cutDone = true
+	end)
+	return "cutting"
 end
 
 function F.back(cell: string)
