@@ -15,9 +15,14 @@
     {"part": "Body_Paint", "at": [2.54, -0.04, -0.48], "mode": "split", "about": true, "boxes": [[1.823, 0.625, -2.023, 2.054, 0.868, -1.809, 48]], "look": "satin_black", "paint": true, "why": "air vents are black inside with a bright ring and bar (cabin photo), were pale"},
     {"part": "Body_Paint", "at": [-2.54, -0.04, -0.48], "mode": "split", "about": true, "boxes": [[-2.054, 0.625, -2.023, -1.823, 0.868, -1.809, 48]], "look": "satin_black", "paint": true, "why": "air vents are black inside with a bright ring and bar (cabin photo), were pale"},
     {"part": "Body_Trim", "at": [0, 0.17, 0.03], "mode": "split", "about": true, "boxes": [[-2.798, -1.133, -3.062, -2.772, -1.074, -2.605, 2], [2.773, -1.133, -3.062, 2.799, -1.074, -2.605, 2]], "look": "satin_black", "why": "front end of the black sill strip showed bits of other pictures; the real strip is plain black (side photo; its lettering is left off)"},
-    {"part": "Body_Lamp", "at": [0, 0.81, 0.08], "mode": "split", "about": true, "boxes": [[-1.732, 1.74, 2.977, 1.733, 1.919, 3.192, 48]], "look": "gloss_black", "why": "strip above the rear window is black (rear photo), was red"} ],
+    {"part": "Body_Lamp", "at": [0, 0.81, 0.08], "mode": "split", "about": true, "boxes": [[-1.732, 1.74, 2.977, 1.733, 1.919, 3.192, 48]], "look": "gloss_black", "why": "strip above the rear window is black (rear photo), was red"},
+    {"part": "Body_LampGlow", "at": [0, 1.16, 4.73], "mode": "drop", "about": true, "boxes": [[-1.735, 1.738, 2.985, 1.736, 1.925, 3.2, 26]], "why": "red chips at the upper corners of the rear window: a second, red skin lay in the black strip; the real strip is plain black (rear photo)"} ],
+  "pictures": [
+    {"part": "SteeringWheel_t16.001", "at": [-1.16, 0.63, -1.18], "png": "bentlee_contgt_wheel.png", "kind": "colour", "why": "the wheel's own picture without the winged mark: leather goes on over the hub, buttons and grain untouched; the flat dark rectangle that covered the mark is gone with it"},
+    {"part": "Body_Cabin5", "at": [-1.16, 0.12, -0.93], "png": "bentlee_contgt_wheel.png", "kind": "colour", "why": "the wheel's own picture without the winged mark: leather goes on over the hub, buttons and grain untouched; the flat dark rectangle that covered the mark is gone with it"},
+    {"part": "Body_Trim", "at": [2.65, 0.16, -0.51], "png": "bentlee_contgt_trim.png", "kind": "colour", "why": "the maker's name is off the front caliper, its frame stays; the marks on the engine cover are gone too"},
+    {"part": "Body_Trim", "at": [-2.65, 0.16, -0.51], "png": "bentlee_contgt_trim.png", "kind": "colour", "why": "the maker's name is off the front caliper, its frame stays; the marks on the engine cover are gone too"},
+    {"part": "Body_Trim", "at": [0, 0.17, 0.03], "png": "bentlee_contgt_trim.png", "kind": "colour", "why": "the maker's name is off the front caliper, its frame stays; the marks on the engine cover are gone too"} ],
   "left": [
-    "strip above the rear window: the glow part of the third brake light can still show red (lamp helper)",
     "headlamps are dark holes, real ones chrome bowls: client lamp script",
-    "tail lamps, plate place, dial numbers, screen: not rows",
-    "front brake: the real maker's name is readable on the caliper (picture of Body_Base): brakes are not mine, must be painted out" ] }
+    "tail lamps, plate place, dial numbers and the letter B on both dials, screen: not rows (drawn by scripts)" ] }

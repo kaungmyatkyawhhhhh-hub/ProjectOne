@@ -8,10 +8,12 @@
     { "part": "Body_Exhaust", "look": "satin_black", "why": "inside of the four pipes is sooty black (photo), was brass yellow (119,111,81)" } ],
   "cuts": [
     { "part": "Body_Chrome", "mode": "split", "boxes": [[-1.28, -0.7, -6.97, -0.03, -0.18, -6.54, 438], [0.03, -0.7, -6.97, 1.28, -0.18, -6.54, 438]], "look": "gloss_black", "why": "frames of the two grilles are gloss black (photo), were grey metal" },
-    { "part": "Body_Chrome", "mode": "split", "boxes": [[-2.71, -0.27, -3.54, -2.61, -0.14, -2.84, 73], [2.61, -0.27, -3.54, 2.71, -0.14, -2.84, 73]], "look": "gloss_black", "why": "bars in the side gills are black too (front and rear photo)" } ],
+    { "part": "Body_Chrome", "mode": "split", "boxes": [[-2.71, -0.27, -3.54, -2.61, -0.14, -2.84, 73], [2.61, -0.27, -3.54, 2.71, -0.14, -2.84, 73]], "look": "gloss_black", "why": "bars in the side gills are black too (front and rear photo)" },
+    { "part": "Body_Trim", "at": [0.0, 0.72, -1.46], "mode": "split", "boxes": [[-1.13, -0.66, -6.95, -0.08, -0.2, -6.62, 888], [0.08, -0.66, -6.95, 1.13, -0.2, -6.62, 888]], "look": "satin_black", "why": "the upright slats of the two grilles are plain black (photo); smooth plastic made silver flecks on them. Satin, not gloss: gloss would glint again" } ],
   "pictures": [
     { "part": ["Body_Cabin", "Body_CabinCarbon", "SteeringWheel_t21"], "all": true, "png": "bnw_m4_f82_cabin.png", "kind": "colour", "why": "radio and climate rows drawn after the real cabin: slim black rows with white print, silver-ringed knobs, no orange radio text; vents with level slats and a chrome tab; dash, doors and wheel leather a third darker (they were 102,101,97 in the game)" } ],
   "left": [
+    "the small white bar low in each tail lamp is no lettering: the photo shows the same clear reflector strip there (SeeThrough_Lens_Clear), so it stays",
     "white rear lamps and bumper strips: tail lamps, not mine",
     "white blobs in the headlamps by day are the game's own lamp light: client code",
     "grille slats are bent in the shape itself, and the wheel rim has corners: need new shapes",

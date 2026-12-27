@@ -6,10 +6,11 @@
     { "part": "SteeringWheel_t19", "at": [-1.27, 0.4, 0.36], "tint": [165, 172, 182], "rough": "soft", "why": "the same, second part of the wheel" } ],
   "cuts": [
     { "part": "Body_Cabin", "mode": "split", "single": true, "boxes": [[-2.4, 0.85, 2.75, -1.5, 1.8, 4.96, 105], [1.5, 0.85, 2.75, 2.4, 1.8, 4.96, 105], [-1.5, 1.55, 2.6, 1.5, 1.8, 3.7, 468]], "look": "gloss_black", "why": "the frame round the rear window is shiny black glass edge (photo 11,17,20), was matt grey 70,70,65" },
-    { "part": "Body_Trim2", "mode": "split", "boxes": [[1.35, -0.78, 6.39, 2.05, -0.71, 6.63, 4], [-2.05, -0.78, 6.39, -1.35, -0.71, 6.63, 4]], "look": "alu", "colour": [112, 113, 117], "why": "the upper edge of the four exhaust tips: dark chrome like the rest of them" } ],
+    { "part": "Body_Trim2", "mode": "split", "boxes": [[1.35, -0.78, 6.39, 2.05, -0.71, 6.63, 4], [-2.05, -0.78, 6.39, -1.35, -0.71, 6.63, 4]], "look": "alu", "colour": [112, 113, 117], "why": "the upper edge of the four exhaust tips: dark chrome like the rest of them" },
+    { "part": "Body_Trim", "at": [0.0, 0.06, -0.02], "mode": "split", "boxes": [[-2.346, 0.209, 0.392, -2.243, 0.406, 0.831, 87], [2.243, 0.209, 0.392, 2.346, 0.406, 0.831, 87]], "look": "alu", "colour": [150, 152, 156], "why": "the three-cornered door pulls are satin silver (photo), were white" } ],
   "pictures": [
     { "part": "Body_Trim", "png": "bentz_sls_tips.png", "kind": "colour", "why": "four square exhaust tips are dark chrome (photo: edges 106 to 120, inside black), were white; only the pixels of the tips changed" },
-    {"part": "Body_Trim2", "png": "bentz_sls_boot.png", "kind": "colour", "why": "white dots under the tail were the tops of a real maker's lettering: painted out"} ],
+    { "part": "Body_Trim2", "png": "bentz_sls_boot.png", "kind": "colour", "why": "white dots under the tail were the tops of a real maker's lettering: painted out" } ],
   "left": [
     "wheels and gold brake calipers: not mine",
     "doors stay as they are (parked for later): dashed seam and torn dots near the handle come from the cut in the body skin; the handle outline itself is right, the real car has it",

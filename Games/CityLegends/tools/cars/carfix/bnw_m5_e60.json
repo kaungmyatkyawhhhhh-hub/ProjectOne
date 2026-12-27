@@ -14,9 +14,12 @@
     { "part": "Body_Trim2", "at": [0.0, 0.26, -0.81], "mode": "split", "boxes": [[0.02, -0.57, -7.17, 1.02, -0.05, -6.73, 801], [-1.02, -0.57, -7.17, -0.02, -0.05, -6.73, 801]], "look": "chrome", "why": "the two grille frames are chrome, were black" },
     { "part": "Body_Alu", "at": [0.0, 0.23, 0.03], "mode": "split", "boxes": [[1.51, -0.4, -6.75, 2.5, 0.2, -5.55, 508], [-2.5, -0.4, -6.75, -1.51, 0.2, -5.55, 418]], "look": "chrome", "why": "headlamps: the strip on top and the lamp cups stay mirror bright, only the cabin gets brushed metal" },
     { "part": "Body_Leather2", "at": [0.09, 0.44, 1.08], "mode": "split", "boxes": [[-2.2, 0.55, -2.92, 2.2, 1.97, 5.08, 2271]], "look": "suede", "colour": [44, 45, 48], "why": "pillars and roof lining: dark grey cloth, looked like wet plastic" },
-    {"part": "Body_Cabin4", "at": [0.0, 0.35, -1.0], "mode": "drop", "boxes": [[0.21, -0.03, -1.84, 0.24, -0.01, -1.83, 2], [0.22, 0.05, -1.8, 0.26, 0.06, -1.79, 2]], "why": "two small prints of a real disc logo on the radio"} ],
+    { "part": "Body_Cabin4", "at": [0.0, 0.35, -1.0], "mode": "drop", "boxes": [[0.21, -0.03, -1.84, 0.24, -0.01, -1.83, 2], [0.22, 0.05, -1.8, 0.26, 0.06, -1.79, 2]], "why": "two small prints of a real disc logo on the radio" } ],
   "left": [
+    "the small dark mark low in the tail lamp is no lettering: it is the little reflector window (SeeThrough_Window) that the photo shows too, so it stays",
     "side repeaters are amber, the photographed cars have clear ones: glass, not mine (SeeThrough_Lens_Orange)",
     "door gaps are uneven where the skin was cut into pieces: needs a new import",
     "chrome bars inside the grille and the badge places (ring on bonnet and boot) need new shapes",
-    "climate knobs are right in shape but small: dials, not a part" ] }
+    "climate knobs are right in shape but small: dials, not a part" ],
+  "pictures": [
+    { "part": "Body_Screen", "at": [-1.11, 0.61, -2.26], "png": "bnw_m5_e60_dials.png", "kind": "colour", "why": "a real maker's three stripes and letter in the right dial: plain dial face, nothing else changed" } ] }

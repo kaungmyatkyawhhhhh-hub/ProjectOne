@@ -89,3 +89,14 @@ def settle(c, car, gap, moves, rounds=9, small=.05, most=.008):
     for i, l in enumerate(c.L):
         l['p'] = P[at[i]:at[i+1]]
     print('  faces too close: %.0f cm2 before, %.0f after moving them apart (%d triangles, at most %.1f mm)' % (first, s, (np.abs(P-P0).max((1, 2)) > 1e-6).sum(), np.linalg.norm(P-P0, axis=2).max()*1000), flush=True)
+
+def inside_out(L, small=.003):
+    """Pieces whose faces look inwards, so that you see through them: [(cm2, part, tag, line of the design), ...], biggest first. A bore or a bowl that is meant to be seen from inside is listed too: judge it."""
+    import numpy as np
+    out = []
+    for q in L:
+        p = np.asarray(q['p'], float)
+        if q['tag'] in ('old', 'roof', 'seal') or len(p) < 12 or np.ptp(p.reshape(-1, 3), 0).min() < small: continue
+        n = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])/2; a = np.linalg.norm(n, axis=1); mid = p.mean(1); d = mid-(mid*a[:, None]).sum(0)/max(a.sum(), 1e-12); w = np.einsum('ij,ij->i', n, d)
+        if w.sum() < -.6*np.abs(w).sum() and np.linalg.norm(n.sum(0)) < .5*a.sum(): out.append((round(a.sum()*1e4, 1), q['part'], q['tag'], q.get('src', '')))
+    return sorted(out, key=lambda x: -x[0])

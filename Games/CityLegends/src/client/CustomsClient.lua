@@ -339,6 +339,7 @@ local function paintCar(model: Model, look: Look)
 		end
 		local id = model:GetAttribute("CarId")
 		local car = if type(id) == "string" then ROOFS[Cars.modelOf(id)] else nil
+		local factory = if type(id) == "string" then CarFinish.FACTORY[Cars.modelOf(id)] else nil
 		local roofs = roofParts(skin, car)
 		for _, d in skin:GetDescendants() do
 			if not d:IsA("BasePart") then
@@ -355,7 +356,7 @@ local function paintCar(model: Model, look: Look)
 				solid(d, coat)
 				if kind == "paint" or not (car and car.soft) then
 					d.Material = Enum.Material.SmoothPlastic
-					d.MaterialVariant = CarFinish.VARIANT[look.finish or "gloss"] or CarFinish.VARIANT.gloss
+					d.MaterialVariant = CarFinish.VARIANT[look.finish or factory or "gloss"] or CarFinish.VARIANT.gloss
 					d.Reflectance = 0
 				end
 			elseif kind == "paint" then

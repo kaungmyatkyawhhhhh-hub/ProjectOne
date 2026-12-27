@@ -7,7 +7,7 @@ import math
 from wheelkit import RX, disc, lift, ring, sink, smooth_line
 
 INFO = dict(
-    tol=0.0020,
+    tol=0.0023,
     name="Bentlee10",
     cars=["bentlee_contgt"],
     repeats=5,

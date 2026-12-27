@@ -25,7 +25,7 @@ INFO = dict(
     caliper_rgb=(200, 20, 30),
     photo="Lexis20",
     valve=125,
-    tol=0.0028,
+    tol=0.0027,
 )
 
 
@@ -50,16 +50,23 @@ def press(depth):
     return sink(Shape(lambda y, z: -depth(y, z)), 0.5, 0.5)
 
 
-def even(r, m, turn):
-    """a circle as `m` even straight pieces, their corners ON the circle and at the same angles for every radius: the mesh keeps exactly
-    these points, so the bands between two such lines are clean strips and their light does not break"""
-    a = 2 * np.pi / m
+def flat_r(y, z, turn, m):
+    """the radius of a circle made of 5 x `m` straight pieces, their corners ON the circle: the same along each piece. A rim drawn with it
+    has all its mesh corners at the same angles, so its bands are clean strips and their light does not break (the light itself stays
+    round, the maker blends it over the corners). The pieces are a hair uneven: with even ones the maker's thinning cannot tell a corner
+    from the middle of a piece"""
+    step = np.radians(72 / m)
+    at = step * (np.arange(m) + 0.09 * np.sin(np.arange(m) * 2.4))  # where the corners are, in one fifth of the wheel
+    at = np.append(at, at[0] + np.radians(72))
+    t = np.mod(np.arctan2(z, y) - np.radians(turn) - at[0], np.radians(72)) + at[0]
+    i = np.clip(np.searchsorted(at, t, side="right") - 1, 0, m - 1)
+    half = (at[i + 1] - at[i]) / 2
+    return np.hypot(y, z) * np.cos(t - at[i] - half) / np.cos(half)
 
-    def f(y, z):
-        t = np.mod(np.arctan2(z, y) - np.radians(turn), a) - a / 2
-        return np.hypot(y, z) * np.cos(t) - r * np.cos(a / 2)
 
-    return Shape(f)
+def even(r, turn, m):
+    """a disc with that outline"""
+    return Shape(lambda y, z: flat_r(y, z, turn, m) - r)
 
 
 def whole(shape, slack=0.0014):
@@ -113,7 +120,7 @@ def build(w):
     # (round every bolt a well is cut into the arms, so that the whole bolt shows)
     k = dict(turn=w.turn + 36)
     star = (((outside | disc(0.165)) - inside) & disc(0.96)).cut(w.hole(0.2105, 0, 0.061, **k), 0.025) - disc(0.12)
-    face = star | (even(0.9985, 70, w.turn) - disc(0.930))
+    face = star | (even(0.9985, w.turn, 14) - disc(0.930))
 
     falls = [(0.0, 0.0), (0.18, 0.015), (0.265, 0.085), (0.33, 0.115), (0.40, 0.125), (0.45, 0.10), (0.523, 0.066), (0.617, 0.052), (0.733, 0.038), (0.845, 0.029), (0.93, 0.018), (0.975, 0.0), (2.0, 0.0)]
     aux = Wheel(5)  # (only for the kit's kink-free line through depth points)
@@ -130,15 +137,21 @@ def build(w):
         inn = 0.034 * fade * hollow(-a / (np.maximum(-a, 0) + np.maximum(inside(y, z), 0) + 1e-6))
         return np.maximum(out, inn)
 
+    def skin(y, z):
+        """the whole depth behind the rim's edge: the bowl and the roofs on it"""
+        r = np.hypot(y, z)
+        r = r + (flat_r(y, z, w.turn, 14) - r) * np.clip((r - 0.90) / 0.03, 0, 1)
+        return (RX - w.bowl_x(r)) * w.sx + roof(y, z)
+
     # lines without depth, only so that the mesh has an edge where the metal bends
-    lines = [Shape(lambda y, z: np.maximum(ridge(y, z), np.hypot(y, z) - 0.975)), disc(0.18), disc(0.265), disc(0.33), even(0.975, 70, w.turn)]
+    lines = [Shape(lambda y, z: np.maximum(ridge(y, z), np.hypot(y, z) - 0.975)), disc(0.18), disc(0.265), disc(0.33), even(0.975, w.turn, 14)]
     # (the arms' sides end on one level behind; the maker's own limit for the brake would leave a step in them)
     side = lambda r: float(np.interp(r, [0.25, 0.33, 0.40, 0.45, 0.50, 0.60], [0.067, 0.060, 0.071, 0.097, 0.124, 0.130]))  # noqa: E731
-    w.layer(whole(face), edge=0.009, wall=side, draft=0.10, relief=[press(roof)] + [sink(s, 0.0, 9.0) for s in lines])
+    w.layer(whole(face), edge=0.009, bowl=[(0.0, 0.0), (1.0, 0.0)], wall=side, draft=0.10, relief=[press(skin)] + [sink(s, 0.0, 9.0) for s in lines])
     # the bolts' seats: a sunk collar round each, between them one sees the dark brake behind (no plate)
     w.layer(disc(0.170) | w.hole(0.2105, 0, 0.078, **k), bowl=[(0.08, 0.215), (0.30, 0.215)], edge=0.007, wall=0.07, draft=0.1, relief=[sink(w.hole(0.2105, 0, 0.060, **k), 0.039, 0.008)])
     # the second, sloping ring behind the rim's face
-    w.layer(disc(0.945) - even(0.835, 70, w.turn), bowl=[(0.82, 0.232), (0.835, 0.224), (0.897, 0.180), (0.945, 0.172)], edge=0.008, wall=0.06, draft=0.1)
+    w.layer(disc(0.945) - even(0.835, w.turn, 14), bowl=[(0.82, 0.232), (0.835, 0.224), (0.897, 0.180), (0.945, 0.172)], edge=0.008, wall=0.06, draft=0.1)
     w.bolts(r=0.2105, n=5, turn=w.turn + 36, level=0.100, size=0.047, style="round")
     # round chrome bolts, a six-pointed key in a deep dark ring
     c, h = 0.047, 0.060

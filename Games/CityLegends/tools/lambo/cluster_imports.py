@@ -2474,8 +2474,8 @@ def gt3rs(Spec, needle_sprite, add_needle, glyph, solid_gear):
     8,000, every 100 to 9,000, the lit pale band 9-10 with its red-orange glow), white numbers in a square font, the
     warning lamps unlit (the belt lamp lights standing, the stability-off car with traction control off), the P R N D / M
     strip (the lit square follows the gear; in a gear the box shows its number), the digital speed and unit (live, the
-    player's unit) and "Lift"; the round screen (a plain car outline of our own, "991.2 TRACK" where the photo names the
-    car, the clock live); water 60-120 (drawn cold, as on the photo) over fuel 0 - 2/4 - 4/4 (live) on the far right.
+    player's unit) and "Lift"; the round screen (a plain car outline of our own, nothing where the photo names
+    the car (28 Dec 2026: it said a real type number), the clock live); water 60-120 (drawn cold, as on the photo) over fuel 0 - 2/4 - 4/4 (live) on the far right.
     Orange-yellow needles. No logo: the rev counter's model script is left out (blank). Coordinates are pixels of the
     photo; the box is laid on the photo so the photo's five dial centres sit on the 2019 model's five tubes (2026-11-13;
     the panel is cut to the tubes by tools/lambo/window_gt3rs.png)."""
@@ -2707,7 +2707,6 @@ def gt3rs(Spec, needle_sprite, add_needle, glyph, solid_gear):
     A.line([(1322.0, 671.0), (1336.0, 662.0), (1350.0, 660.0), (1362.0, 661.0), (1378.0, 666.0), (1372.0, 670.0), (1322.0, 671.0)], (190, 196, 214), 1.0)
     A.line([(1420.0, 670.0), (1424.0, 660.0), (1446.0, 657.5), (1444.0, 662.0), (1426.0, 664.0)], WHT, 1.4)  # the wing
     A.line([(1430.0, 663.0), (1430.0, 671.0)], WHT, 1.2)
-    sq(1349.0, 702.0, "991.2 TRACK", 15.0, sx=0.80, stroke=0.45, shear=0.22)
     A.line([(1205.0, 773.8), (1445.0, 773.8)], (200, 204, 214), 1.0)
     pull()
 

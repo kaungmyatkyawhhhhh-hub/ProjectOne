@@ -27,7 +27,7 @@ INFO = dict(
     barrel_rgb=(150, 151, 154),
     caliper_rgb=(25, 25, 28),
     photo="BugottiV12",
-    tol=0.0018,
+    tol=0.0030,
 )
 
 
@@ -55,7 +55,7 @@ def rings(*rr):
 
 
 def build(w):
-    w.bowl([(0.0, 0.160), (0.345, 0.160), (0.362, 0.156), (0.383, 0.145), (0.412, 0.124), (0.445, 0.097), (0.470, 0.078), (0.495, 0.064), (0.525, 0.053), (0.565, 0.045), (0.90, 0.020), (1.0, 0.013)])
+    w.bowl([(0.0, 0.160), (0.345, 0.160), (0.362, 0.156), (0.383, 0.145), (0.412, 0.124), (0.445, 0.097), (0.480, 0.072), (0.530, 0.052), (0.60, 0.042), (0.90, 0.020), (1.0, 0.013)])
     window = w.area(both(from_spoke([(0.393, 0.104), (0.42, 0.094), (0.46, 0.080), (0.52, 0.073), (0.87, 0.072)]) + arc(0.898, 10.3, 0, 2)), round=0.022, n=12, turn=w.turn + 15)
     # the cover over the hub
     a45 = 0.275 * math.sqrt(0.5)
@@ -73,8 +73,8 @@ def build(w):
 
     # the rim's raised edge, and behind it the twelve spokes
     w.layer(ring(0.946, 1.0), level=-0.013, edge=0.006, wall=0.03, draft=0.3)
-    w.layer(disc(1.0).cut(window, 0.004), edge=0.014, wall=lambda r: 0.23 - 0.09 * r, draft=0.13, relief=rings(0.352, 0.361, 0.370, 0.383, 0.397, 0.412, 0.428, 0.445, 0.462, 0.478, 0.495, 0.512, 0.535, 0.565, 0.62, 0.70))
+    w.layer(disc(1.0).cut(window, 0.004), edge=0.014, wall=lambda r: 0.23 - 0.09 * r, draft=0.13, relief=rings(0.362, 0.383, 0.412, 0.445, 0.480, 0.530))
     # (polished, not turned: the maker draws fine turning lines on everything `machined`, so only a spot under the cap is)
     w.machined(disc(0.05))
     w.bolts(style="none")
-    w.cap(r=0.108, height=0.0962, dome=0.0058, ring=False)
+    w.cap(r=0.108, height=0.0530, dome=0.0062, ring=False)

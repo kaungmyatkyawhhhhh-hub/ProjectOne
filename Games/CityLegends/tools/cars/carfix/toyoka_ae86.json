@@ -1,198 +1,15 @@
 {
  "id": "toyoka_ae86",
  "cuts": [
-  {
-   "part": "Body_Paint_p4",
-   "at": [
-    -0.01,
-    0.37,
-    0.01
-   ],
-   "paint": true,
-   "mode": "split",
-   "about": true,
-   "boxes": [
-    [
-     -1.13,
-     -0.44,
-     -5.73,
-     -0.99,
-     0.16,
-     -5.35,
-     1044
-    ],
-    [
-     -1.07,
-     -0.36,
-     -5.98,
-     -0.98,
-     0.04,
-     -5.64,
-     776
-    ]
-   ],
-   "look": "satin_black",
-   "why": "the bracket between left pop-up lamp and grille reads as a broken white piece; that gap is black on the real car"
-  },
-  {
-   "part": "Body_Paint_p3",
-   "at": [
-    -0.05,
-    0.39,
-    -0.15
-   ],
-   "paint": true,
-   "mode": "split",
-   "about": true,
-   "boxes": [
-    [
-     0.99,
-     -0.44,
-     -5.73,
-     1.13,
-     0.16,
-     -5.35,
-     1044
-    ],
-    [
-     0.98,
-     -0.36,
-     -5.98,
-     1.07,
-     0.04,
-     -5.64,
-     776
-    ],
-    [
-     0.84,
-     0.03,
-     -5.95,
-     0.95,
-     0.2,
-     -5.42,
-     131
-    ]
-   ],
-   "look": "satin_black",
-   "why": "the same bracket on the right side"
-  },
-  {
-   "part": "Body_Paint_p2",
-   "at": [
-    0.01,
-    0.42,
-    -0.06
-   ],
-   "paint": true,
-   "mode": "split",
-   "about": true,
-   "boxes": [
-    [
-     -0.99,
-     0.04,
-     -5.94,
-     -0.91,
-     0.15,
-     -5.62,
-     88
-    ],
-    [
-     -0.7,
-     -0.2,
-     -5.59,
-     -0.27,
-     0.02,
-     -5.42,
-     138
-    ],
-    [
-     -0.26,
-     0.04,
-     -5.67,
-     0.11,
-     0.12,
-     -5.5,
-     259
-    ]
-   ],
-   "look": "satin_black",
-   "why": "small holders right behind the bars shone white through the black grille; dark on the real car"
-  },
-  {
-   "part": "Body_Chrome_p1",
-   "at": [
-    0,
-    0.22,
-    -0.07
-   ],
-   "mode": "split",
-   "about": true,
-   "boxes": [
-    [
-     -1.6,
-     -1.31,
-     4.49,
-     -0.83,
-     -0.96,
-     5.69,
-     379
-    ],
-    [
-     -1.4,
-     -1.22,
-     5.61,
-     -1.18,
-     -1.01,
-     6.06,
-     414
-    ]
-   ],
-   "look": "metal",
-   "colour": [
-    62,
-    60,
-    58
-   ],
-   "why": "silencer and exhaust tip are dark steel on the real car, were nearly white"
-  }
+  {"part": "Body_Paint_p4", "at": [-0.01, 0.37, 0.01], "paint": true, "mode": "split", "about": true, "boxes": [[-1.13, -0.44, -5.73, -0.99, 0.16, -5.35, 1044], [-1.07, -0.36, -5.98, -0.98, 0.04, -5.64, 776]], "look": "satin_black", "why": "the bracket between left pop-up lamp and grille reads as a broken white piece; that gap is black on the real car"},
+  {"part": "Body_Paint_p3", "at": [-0.05, 0.39, -0.15], "paint": true, "mode": "split", "about": true, "boxes": [[0.99, -0.44, -5.73, 1.13, 0.16, -5.35, 1044], [0.98, -0.36, -5.98, 1.07, 0.04, -5.64, 776], [0.84, 0.03, -5.95, 0.95, 0.2, -5.42, 131]], "look": "satin_black", "why": "the same bracket on the right side"},
+  {"part": "Body_Paint_p2", "at": [0.01, 0.42, -0.06], "paint": true, "mode": "split", "about": true, "boxes": [[-0.99, 0.04, -5.94, -0.91, 0.15, -5.62, 88], [-0.7, -0.2, -5.59, -0.27, 0.02, -5.42, 138], [-0.26, 0.04, -5.67, 0.11, 0.12, -5.5, 259]], "look": "satin_black", "why": "small holders right behind the bars shone white through the black grille; dark on the real car"},
+  {"part": "Body_Chrome_p1", "at": [0, 0.22, -0.07], "mode": "split", "about": true, "boxes": [[-1.6, -1.31, 4.49, -0.83, -0.96, 5.69, 379], [-1.4, -1.22, 5.61, -1.18, -1.01, 6.06, 414]], "look": "metal", "colour": [62, 60, 58], "why": "silencer and exhaust tip are dark steel on the real car, were nearly white"}
  ],
  "pictures": [
-  {
-   "part": "Body_Lamp",
-   "png": "toyoka_ae86_lamp.png",
-   "kind": "colour",
-   "why": "all four front indicators are amber on the 1983-87 car (182, 93, 36 in the photo), ours came out dark red (97, 26, 19). Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."
-  },
-  {
-   "part": [
-    "Body_CabinCloth",
-    "Body_Cabin_p1",
-    "Body_Cabin_p2",
-    "Body_Cabin_p3",
-    "Body_Cabin_p4",
-    "Body_Leather2",
-    "Body_Leather3",
-    "Body_Leather4",
-    "Body_Leather_p1",
-    "Body_Leather_p2",
-    "Body_Leather_p3",
-    "Body_Leather_p4",
-    "Body_Suede",
-    "SteeringWheel_t22",
-    "SteeringWheel_t22.001"
-   ],
-   "all": true,
-   "png": "toyoka_ae86_cabin.png",
-   "kind": "colour",
-   "why": "two flat colour patches: dash, pillars and door top dull grey brown (90, 75, 72 in daylight) instead of pink brown; door middle and glovebox darker red (132, 38, 44 in the photo) instead of bright red. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."
-  },
-  {
-   "part": "Body_CabinLabel",
-   "all": true,
-   "png": "toyoka_ae86_label.png",
-   "kind": "colour",
-   "why": "real radio maker's logo and two type numbers on the radio: see-through now, all other lettering as before. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."
-  }
+  {"part": "Body_Lamp", "png": "toyoka_ae86_lamp.png", "kind": "colour", "why": "all four front indicators are amber on the 1983-87 car (182, 93, 36 in the photo), ours came out dark red (97, 26, 19). Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."},
+  {"part": ["Body_CabinCloth", "Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_Leather2", "Body_Leather3", "Body_Leather4", "Body_Leather_p1", "Body_Leather_p2", "Body_Leather_p3", "Body_Leather_p4", "Body_Suede", "SteeringWheel_t22", "SteeringWheel_t22.001"], "all": true, "png": "toyoka_ae86_cabin.png", "kind": "colour", "why": "two flat colour patches: dash, pillars and door top dull grey brown (90, 75, 72 in daylight) instead of pink brown; door middle and glovebox darker red (132, 38, 44 in the photo) instead of bright red. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."},
+  {"part": "Body_CabinLabel", "all": true, "png": "toyoka_ae86_label.png", "kind": "colour", "why": "real radio maker's logo and two type numbers on the radio: see-through now, all other lettering as before. Small printed warning label removed, it looked like a code; radio maker's logo and type numbers gone."}
  ],
  "left": [
   "tail lamps (outer third amber, inner red brighter): tail lamp helper; they share toyoka_ae86_lamp.png",
@@ -201,6 +18,7 @@
   "white splinter at the top of the left front arch: seen in the game, not in the offline model",
   "grille: no name on it, the bar in the middle is blank. Body_Grille is the mesh under the windscreen",
   "clock digits and climate lettering: needs the game's screen tool",
-  "dash and pillars share one colour patch, on the real car the pillars are a little darker"
+  "dash and pillars share one colour patch, on the real car the pillars are a little darker",
+  "seat backs stay rust brown velour (175, 85, 59): the photos of the real 1983 trim show exactly that, with a grey base and a black top"
  ]
 }

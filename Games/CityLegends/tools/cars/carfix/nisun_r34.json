@@ -1,24 +1,32 @@
-{ "id": "nisun_r34",
-  "paint": [23, 83, 169], "paint_why": "the maker's bright metallic blue on the real 2002 car (door 44, 89, 160 at the front, 23, 83, 169 at the back, 9, 66, 145 in half shade), was a violet blue (40, 60, 150)",
-  "looks": [
-    {"part": "Body_Carbon_p1", "at": [-2.47, 0.88, -1.62], "look": "paint", "why": "mirror shell and its foot are body colour on the real car, were black"},
-    {"part": "Body_Carbon_p1", "at": [2.47, 0.88, -1.62], "look": "paint", "why": "the same, right mirror"},
-    {"part": "Body_Lamp", "look": "chrome", "why": "back walls of the three lamp chambers are chrome reflectors on the real car, were dull grey"},
-    {"part": ["Body_JambCover", "Body_JambCover2", "Body_JambCover3", "Body_JambCover4", "Body_JambCover5"], "all": true, "look": "rubber", "colour": [12, 12, 13], "why": "black skins behind the paint: smooth ones mirrored the sky as white lines along the wheel arches and door gaps, the real gaps are dull black"} ],
-  "cuts": [
-    {"part": "Body_Carbon_p1", "at": [0, -0.44, -4.65], "mode": "split", "boxes": [[-2.25, -0.05, -6.66, 2.25, 0.79, -2.48, 2239]], "look": "paint", "why": "bonnet is body colour on the real car (43, 77, 149), was matt black; the lower lip stays black as on the photo"},
-    {"part": "Body_Carbon_p2", "at": [-2.57, 0.72, 0.2], "mode": "split", "boxes": [[-2.51, 0.37, 0.7, -2.42, 0.5, 1.39, 843]], "look": "paint", "why": "door handle is body colour on the real car, was black"},
-    {"part": "Body_Carbon_p2", "at": [2.57, 0.72, 0.2], "mode": "split", "boxes": [[2.42, 0.37, 0.7, 2.51, 0.5, 1.39, 843]], "look": "paint", "why": "the same, right handle"},
-    {"part": "Body_Carbon_p2", "at": [0, 0.39, 3.95], "mode": "split", "boxes": [[-2.0, 1.3, 5.63, 2.0, 1.62, 6.47, 2726], [-1.36, 0.89, 5.58, -1.05, 1.39, 6.33, 270], [1.05, 0.89, 5.58, 1.36, 1.39, 6.33, 270]], "look": "paint", "why": "rear wing, its ends and both legs are body colour on the real car, were black; the thin blade at its back stays dark"},
-    {"part": "Body_Trim", "at": [-0.13, -0.37, -0.03], "mode": "split", "boxes": [[-1.64, -0.34, -6.36, -1.17, -0.02, -6.05, 624], [-2.29, -0.33, -5.87, -1.81, 0.04, -5.6, 749], [-2.12, -0.34, -6.05, -1.47, 0.02, -5.83, 716], [1.17, -0.34, -6.36, 1.64, -0.02, -6.05, 602], [1.81, -0.33, -5.87, 2.29, 0.04, -5.6, 772], [1.47, -0.34, -6.05, 2.12, 0.02, -5.83, 714]], "look": "chrome", "why": "lamp chambers and projector rims are chrome in a black housing on the real car (whole lamp was a black hole)"},
-    {"part": "Body_Paint_p1", "at": [0, -0.5, -4.83], "mode": "split", "paint": true, "boxes": [[-2.71, -1.28, -5.39, 2.71, 0.05, -3.02, 100]], "look": "rubber", "why": "inside of the front wheel arches is a black liner on the real car, body blue showed through the spokes"},
-    {"part": "Body_Paint_p4", "at": [-0.38, 0.19, 3.92], "mode": "split", "paint": true, "boxes": [[-2.67, -1.11, 2.61, -0.67, 0.05, 5.08, 65]], "look": "rubber", "why": "the same, rear left arch"},
-    {"part": "Body_Paint_p3", "at": [1.09, 0.2, 3.92], "mode": "split", "paint": true, "boxes": [[0.67, -1.11, 2.61, 2.67, 0.05, 5.08, 65]], "look": "rubber", "why": "the same, rear right arch"},
-    {"part": "Body_Paint_p2", "at": [0, 0.2, -0.3], "mode": "split", "paint": true, "boxes": [[-2.62, -1.35, -3.0, 2.62, -0.74, 1.74, 68]], "look": "rubber", "why": "the floor under the car is black on the real car, was shiny body blue"},
-    {"part": "Body_CabinDoor_p1", "at": [0, 0.23, -0.19], "mode": "split", "boxes": [[-2.61, -1.31, -3.04, -2.34, -0.92, 2.73, 197], [2.34, -1.31, -3.04, 2.61, -0.92, 2.73, 204]], "look": "rubber", "why": "the gap under the doors is dark on the real car, was a pale shiny line"},
-    {"part": "Body_Exhaust", "mode": "split", "boxes": [[-1.49, -1.09, 6.1, -1.21, -0.81, 6.77, 614], [-1.17, -1.09, 6.1, -0.9, -0.81, 6.77, 614]], "look": "chrome", "why": "two polished steel tips on the real car, were chalk white"} ],
-  "left": [
-    "small tail lamp: black centre, real one is amber in a red ring; left small lamp in the rear bumper is clear on the real car: tail lamp helper",
-    "number plate sits on the boot lid, real one hangs in the bumper between the two small lamps: plate helper",
-    "wheels (real: six slim spokes), gold calipers: wheel helper",
-    "bonnet has no air duct at its back right, the 2002 car has one: new shape" ] }
+{
+ "id": "nisun_r34",
+ "paint": [23, 83, 169],
+ "paint_why": "the maker's bright metallic blue on the real 2002 car (door 44, 89, 160 at the front, 23, 83, 169 at the back, 9, 66, 145 in half shade), was a violet blue (40, 60, 150)",
+ "looks": [
+  {"part": "Body_Carbon_p1", "at": [-2.47, 0.88, -1.62], "look": "paint", "why": "mirror shell and its foot are body colour on the real car, were black"},
+  {"part": "Body_Carbon_p1", "at": [2.47, 0.88, -1.62], "look": "paint", "why": "the same, right mirror"},
+  {"part": "Body_Lamp", "look": "chrome", "why": "back walls of the three lamp chambers are chrome reflectors on the real car, were dull grey"},
+  {"part": ["Body_JambCover", "Body_JambCover2", "Body_JambCover3", "Body_JambCover4", "Body_JambCover5"], "all": true, "look": "rubber", "colour": [12, 12, 13], "why": "black skins behind the paint: smooth ones mirrored the sky as white lines along the wheel arches and door gaps, the real gaps are dull black"}
+ ],
+ "cuts": [
+  {"part": "Body_Carbon_p1", "at": [0, -0.44, -4.65], "mode": "split", "boxes": [[-2.25, -0.05, -6.66, 2.25, 0.79, -2.48, 2239]], "look": "paint", "why": "bonnet is body colour on the real car (43, 77, 149), was matt black; the lower lip stays black as on the photo"},
+  {"part": "Body_Carbon_p2", "at": [-2.57, 0.72, 0.2], "mode": "split", "boxes": [[-2.51, 0.37, 0.7, -2.42, 0.5, 1.39, 843]], "look": "paint", "why": "door handle is body colour on the real car, was black"},
+  {"part": "Body_Carbon_p2", "at": [2.57, 0.72, 0.2], "mode": "split", "boxes": [[2.42, 0.37, 0.7, 2.51, 0.5, 1.39, 843]], "look": "paint", "why": "the same, right handle"},
+  {"part": "Body_Carbon_p2", "at": [0, 0.39, 3.95], "mode": "split", "boxes": [[-2.0, 1.3, 5.63, 2.0, 1.62, 6.47, 2726], [-1.36, 0.89, 5.58, -1.05, 1.39, 6.33, 270], [1.05, 0.89, 5.58, 1.36, 1.39, 6.33, 270]], "look": "paint", "why": "rear wing, its ends and both legs are body colour on the real car, were black; the thin blade at its back stays dark"},
+  {"part": "Body_Trim", "at": [-0.13, -0.37, -0.03], "mode": "split", "boxes": [[-1.64, -0.34, -6.36, -1.17, -0.02, -6.05, 624], [-2.29, -0.33, -5.87, -1.81, 0.04, -5.6, 749], [-2.12, -0.34, -6.05, -1.47, 0.02, -5.83, 716], [1.17, -0.34, -6.36, 1.64, -0.02, -6.05, 602], [1.81, -0.33, -5.87, 2.29, 0.04, -5.6, 772], [1.47, -0.34, -6.05, 2.12, 0.02, -5.83, 714]], "look": "chrome", "why": "lamp chambers and projector rims are chrome in a black housing on the real car (whole lamp was a black hole)"},
+  {"part": "Body_Paint_p1", "at": [0, -0.5, -4.83], "mode": "split", "paint": true, "boxes": [[-2.71, -1.28, -5.39, 2.71, 0.05, -3.02, 100]], "look": "rubber", "why": "inside of the front wheel arches is a black liner on the real car, body blue showed through the spokes"},
+  {"part": "Body_Paint_p4", "at": [-0.38, 0.19, 3.92], "mode": "split", "paint": true, "boxes": [[-2.67, -1.11, 2.61, -0.67, 0.05, 5.08, 65]], "look": "rubber", "why": "the same, rear left arch"},
+  {"part": "Body_Paint_p3", "at": [1.09, 0.2, 3.92], "mode": "split", "paint": true, "boxes": [[0.67, -1.11, 2.61, 2.67, 0.05, 5.08, 65]], "look": "rubber", "why": "the same, rear right arch"},
+  {"part": "Body_Paint_p2", "at": [0, 0.2, -0.3], "mode": "split", "paint": true, "boxes": [[-2.62, -1.35, -3.0, 2.62, -0.74, 1.74, 68]], "look": "rubber", "why": "the floor under the car is black on the real car, was shiny body blue"},
+  {"part": "Body_CabinDoor_p1", "at": [0, 0.23, -0.19], "mode": "split", "boxes": [[-2.61, -1.31, -3.04, -2.34, -0.92, 2.73, 197], [2.34, -1.31, -3.04, 2.61, -0.92, 2.73, 204]], "look": "rubber", "why": "the gap under the doors is dark on the real car, was a pale shiny line"},
+  {"part": "Body_Exhaust", "mode": "split", "boxes": [[-1.49, -1.09, 6.1, -1.21, -0.81, 6.77, 614], [-1.17, -1.09, 6.1, -0.9, -0.81, 6.77, 614]], "look": "chrome", "why": "two polished steel tips on the real car, were chalk white"},
+  {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "mode": "split", "about": true, "boxes": [[-2.09, -0.78, -6.47, -1.7, -0.52, -6.17, 72], [1.7, -0.78, -6.47, 2.09, -0.52, -6.17, 72], [-2.63, -0.04, -2.83, -2.57, 0.07, -2.61, 66], [2.57, -0.04, -2.83, 2.63, 0.07, -2.61, 66]], "look": "gloss", "colour": [205, 208, 212], "why": "small lamps in the front bumper and the markers in the front wings are clear on the photo, ours were red. See-through would show the blue paint right behind them"},
+  {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "mode": "drop", "about": true, "boxes": [[-2.62, -0.78, -2.6, -2.61, -0.7, -2.54, 8]], "why": "stray orange scrap at the lower rear corner of the left front wing, only on one side"}
+ ],
+ "left": [
+  "small tail lamp: black centre, real one is amber in a red ring; left small lamp in the rear bumper is clear on the real car: tail lamp helper",
+  "number plate sits on the boot lid, real one hangs in the bumper between the two small lamps: plate helper",
+  "wheels (real: six slim spokes), gold calipers: wheel helper",
+  "bonnet has no air duct at its back right, the 2002 car has one: new shape"
+ ]
+}

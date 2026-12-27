@@ -1,209 +1,22 @@
 {
  "id": "lexis_lfa_circuit",
- "paint": [
-  246,
-  144,
-  24
- ],
+ "paint": [246, 144, 24],
  "paint_why": "yellower, brighter orange: sunlit door in the photos of car 349 is 243, 173, 45, ours 200, 122, 41 with 240, 110, 20 set",
  "cuts": [
-  {
-   "part": "Body_Cabin_p1",
-   "at": [
-    0.8,
-    0.14,
-    -1.41
-   ],
-   "mode": "split",
-   "single": true,
-   "about": true,
-   "boxes": [
-    [
-     -0.28,
-     -0.03,
-     -1.25,
-     0.28,
-     0.23,
-     -0.96,
-     8
-    ]
-   ],
-   "look": "gloss_black",
-   "why": "the middle screen is dark glass, was an empty grey hole"
-  },
-  {
-   "part": "Body_Carbon",
-   "mode": "split",
-   "about": true,
-   "boxes": [
-    [
-     -2.33,
-     0.12,
-     -1.02,
-     -2.05,
-     0.7,
-     0.79,
-     458
-    ],
-    [
-     2.05,
-     0.12,
-     -1.02,
-     2.33,
-     0.7,
-     0.79,
-     458
-    ],
-    [
-     -2.26,
-     0.06,
-     -1.61,
-     -0.45,
-     0.64,
-     -0.72,
-     469
-    ],
-    [
-     0.45,
-     0.08,
-     -1.63,
-     2.27,
-     0.63,
-     -0.72,
-     476
-    ]
-   ],
-   "look": "carbon",
-   "why": "fine weave on the upper door panel and along the dash in the photos, ours was stretched to finger-wide stripes"
-  },
-  {
-   "part": "Body_Trim2",
-   "mode": "split",
-   "single": true,
-   "about": true,
-   "boxes": [
-    [
-     0.07,
-     -0.96,
-     6.62,
-     0.34,
-     -0.69,
-     6.71,
-     248
-    ],
-    [
-     -0.34,
-     -0.96,
-     6.62,
-     -0.07,
-     -0.69,
-     6.71,
-     248
-    ],
-    [
-     -0.14,
-     -1.21,
-     6.59,
-     0.14,
-     -0.94,
-     6.68,
-     254
-    ]
-   ],
-   "look": "alu",
-   "colour": [
-    160,
-    148,
-    134
-   ],
-   "why": "the mouths of the three exhaust pipes are bright bronze rings around a dark hole on the real car, were as dark as the frame"
-  },
-  {
-   "part": "Body_Trim_p3",
-   "mode": "split",
-   "single": true,
-   "about": true,
-   "boxes": [
-    [
-     0.07,
-     -0.96,
-     6.62,
-     0.34,
-     -0.69,
-     6.71,
-     248
-    ],
-    [
-     -0.03,
-     -1.21,
-     6.59,
-     0.14,
-     -0.94,
-     6.68,
-     135
-    ]
-   ],
-   "look": "alu",
-   "colour": [
-    160,
-    148,
-    134
-   ],
-   "why": "the pipes are in the model twice, exactly on each other: the second copy gets the same ring, so nothing flickers"
-  },
-  {
-   "part": "Body_Trim_p4",
-   "mode": "split",
-   "single": true,
-   "about": true,
-   "boxes": [
-    [
-     -0.34,
-     -0.96,
-     6.62,
-     -0.07,
-     -0.69,
-     6.71,
-     248
-    ],
-    [
-     -0.14,
-     -1.21,
-     6.59,
-     0.01,
-     -0.94,
-     6.68,
-     119
-    ]
-   ],
-   "look": "alu",
-   "colour": [
-    160,
-    148,
-    134
-   ],
-   "why": "the same second copy, left side"
-  }
+  {"part": "Body_Cabin_p1", "at": [0.8, 0.14, -1.41], "mode": "split", "single": true, "about": true, "boxes": [[-0.28, -0.03, -1.25, 0.28, 0.23, -0.96, 8]], "look": "gloss_black", "why": "the middle screen is dark glass, was an empty grey hole"},
+  {"part": "Body_Carbon", "mode": "split", "about": true, "boxes": [[-2.33, 0.12, -1.02, -2.05, 0.7, 0.79, 458], [2.05, 0.12, -1.02, 2.33, 0.7, 0.79, 458], [-2.26, 0.06, -1.61, -0.45, 0.64, -0.72, 469], [0.45, 0.08, -1.63, 2.27, 0.63, -0.72, 476]], "look": "carbon", "why": "fine weave on the upper door panel and along the dash in the photos, ours was stretched to finger-wide stripes"},
+  {"part": "Body_Trim2", "mode": "split", "single": true, "about": true, "boxes": [[-0.306, -1.186, 6.298, 0.307, -0.741, 6.622, 516], [-0.315, -0.908, 6.418, 0.315, -0.715, 6.657, 192], [-0.107, -1.181, 6.265, 0.108, -0.968, 6.388, 36], [-0.258, -0.823, 6.298, 0.258, -0.716, 6.421, 12]], "look": "satin_black", "colour": [12, 12, 13], "why": "deep inside the exhaust pipes it is black on the real car, ours were grey tubes"},
+  {"part": "Body_Trim2", "mode": "split", "about": true, "boxes": [[-0.333, -0.952, 6.295, -0.075, -0.697, 6.702, 72], [-0.129, -1.204, 6.261, 0.129, -0.95, 6.675, 72], [0.075, -0.952, 6.295, 0.333, -0.697, 6.702, 72]], "look": "alu", "colour": [160, 148, 134], "why": "only the lip of the pipe is a thin bright bronze ring on the real car; the plate between the pipes stays dark, round 1 had put brown spikes on it"},
+  {"part": "Body_Trim_p3", "mode": "split", "single": true, "about": true, "boxes": [[-0.02, -1.186, 6.298, 0.307, -0.741, 6.622, 270], [0.097, -0.908, 6.298, 0.315, -0.715, 6.657, 102], [-0.019, -1.181, 6.265, 0.108, -0.968, 6.388, 20]], "look": "satin_black", "colour": [12, 12, 13], "why": "deep inside the exhaust pipes it is black on the real car, ours were grey tubes (this copy lies exactly on the other one: same colours, so nothing flickers)"},
+  {"part": "Body_Trim_p3", "mode": "split", "about": true, "boxes": [[-0.026, -1.204, 6.261, 0.129, -0.95, 6.675, 38], [0.075, -0.952, 6.295, 0.333, -0.697, 6.702, 72]], "look": "alu", "colour": [160, 148, 134], "why": "only the lip of the pipe is a thin bright bronze ring on the real car; the plate between the pipes stays dark, round 1 had put brown spikes on it (this copy lies exactly on the other one: same colours, so nothing flickers)"},
+  {"part": "Body_Trim_p4", "mode": "split", "single": true, "about": true, "boxes": [[-0.315, -0.934, 6.298, -0.097, -0.716, 6.655, 252], [-0.111, -1.184, 6.265, 0.001, -0.97, 6.622, 112]], "look": "satin_black", "colour": [12, 12, 13], "why": "deep inside the exhaust pipes it is black on the real car, ours were grey tubes (this copy lies exactly on the other one: same colours, so nothing flickers)"},
+  {"part": "Body_Trim_p4", "mode": "split", "about": true, "boxes": [[-0.333, -0.952, 6.295, -0.075, -0.697, 6.702, 72], [-0.129, -1.204, 6.261, 0.004, -0.952, 6.674, 34]], "look": "alu", "colour": [160, 148, 134], "why": "only the lip of the pipe is a thin bright bronze ring on the real car; the plate between the pipes stays dark, round 1 had put brown spikes on it (this copy lies exactly on the other one: same colours, so nothing flickers)"},
+  {"part": "SteeringWheel_t20", "at": [-1.16, 0.27, -0.32], "mode": "split", "about": true, "boxes": [[-1.629, 0.127, -0.456, -1.338, 0.532, -0.285, 484], [-0.986, 0.127, -0.456, -0.695, 0.532, -0.285, 484]], "look": "alu", "colour": [172, 170, 166], "why": "shift paddles are bright metal on the photo, were as dark as the wheel; the wheel frame stays black"}
  ],
  "pictures": [
-  {
-   "part": [
-    "Body_Cabin_p1",
-    "Body_Cabin_p2",
-    "Body_Cabin_p3",
-    "Body_Cabin_p4"
-   ],
-   "all": true,
-   "png": "lexis_lfa_circuit_cabin.png",
-   "kind": "colour",
-   "why": "seats are black suede on every orange car found (46, 44, 43), were red; the dark grey patches of dash and doors a little blacker. Two flat colour patches changed, nothing else"
-  },
-  {
-   "part": "Body_Lamp",
-   "png": "lexis_lfa_circuit_lamp.png",
-   "kind": "colour",
-   "why": "strip along the outer edge of the headlamp is clear grey glass on the real car, was the brightest white spot of the front; half as bright now. The tail lamps' places are as before. Lamp maker's lettering on the ribbed strip painted out. Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."
-  }
+  {"part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "png": "lexis_lfa_circuit_cabin.png", "kind": "colour", "why": "seats are black suede on every orange car found (46, 44, 43), were red; the dark grey patches of dash and doors a little blacker; console rails, vent frames and slats and the dial ring are bright satin metal on the photo (172, 170, 166), were dark. Three flat colour patches changed, nothing else"},
+  {"part": "Body_Lamp", "png": "lexis_lfa_circuit_lamp.png", "kind": "colour", "why": "strip along the outer edge of the headlamp is clear grey glass on the real car, was the brightest white spot of the front; half as bright now. The tail lamps' places are as before. Lamp maker's lettering on the ribbed strip painted out. Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."},
+  {"part": "Body_Plate", "at": [0, 0.17, 6.51], "png": "ronin_cz4a_plate.png", "kind": "colour", "why": "real type name on the plate behind ours: plain now, light grey"}
  ],
  "left": [
   "exhaust pipes exist twice (Body_Trim2 and Body_Trim_p3/p4, 324 faces each, same place): one copy can go in the next Blender pass",
@@ -212,6 +25,6 @@
   "wheels (20 thin forked spokes, bronze grey, no silver ring): wheel helper",
   "middle screen is dark glass now, a map picture needs the game's screen tool",
   "red-orange stitching on dash and console: no piece or picture place of its own",
-  "steering wheel, console rails, front lip, wings: agree with the photos (black leather, dark metal, carbon), nothing changed"
+  "steering wheel: black frame, carbon rim, agrees with the photo"
  ]
 }

@@ -89,5 +89,68 @@
   ],
   "reason": "the mall's own words, looked at full size, no real product or school",
   "date": "2026-12-27"
+ },
+ "010dae500b364d320718c7e49aea634b104b869c3db4573bc00dea8ccb8ce7fc": {
+  "file": "toyoka_chaser_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: DEST | MENU | AUDIO | 80100 | 160- | km/h | x1000r/mir | 086421 | START | LOCK | SWING | 1 MIRROR > | MODE | AUTO ... 17 lines"
+  ],
+  "reason": "28 Dec: dial numbers, switch words and plain label lines, looked at full size: no codes, links or real names",
+  "date": "2026-12-28"
+ },
+ "9e9aeb4cba6121e133078c94a20d9e0b2e354eff499bc83e4dc17b4d3d5e44d9": {
+  "file": "ronin_ct9a_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: 160- | X1000 | 08642 1 | r/min | km/h | TAPE | START |  INT LO HI | LOCK | OFF ON | INT LO HI | OFF ONED"
+  ],
+  "reason": "28 Dec: dial numbers, switch words and plain label lines, looked at full size: no codes, links or real names",
+  "date": "2026-12-28"
+ },
+ "5f406e95022ccc8e32cdecc99aee6ef1d4594014a19e8feff8728775c79b6d1b": {
+  "file": "pleiad_zc6_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: x1000r/min | km/h | 6040 | 25.0 | 22.5 | HOME | X33S | ENGINE | START | STOP | AUDIO | DISP | BACK | MENU ... 23 lines"
+  ],
+  "reason": "dial figures and button words only, seen at full size by the lead",
+  "date": "2026-12-28"
+ },
+ "1c011717404ca289f8a51620c5315fc8f19ed1dc1397e6c4f0fc71004b9abd4f": {
+  "file": "ferrara_458_dial_right.png",
+  "was": "LOOK",
+  "found": [
+   "text: 7500 | 8500 | 9500 | x 1000 | km/h"
+  ],
+  "reason": "looked at full size 28 Dec: only gauge numbers and km/h, no words, no codes",
+  "date": "2026-12-28"
+ },
+ "fe0eb7beb4c1ca7dae7d99be6c9dea0c36e6fc2bfd6eb8638a7d04a0fc1e3108": {
+  "file": "lambrini_lp560_dial_rpm.png",
+  "was": "LOOK",
+  "found": [
+   "text: giri x1000 | 5.24.2010"
+  ],
+  "reason": "looked at full size 28 Dec: gauge numbers, units and a clock line only, no names, no codes",
+  "date": "2026-12-28"
+ },
+ "cfe0658f6a82a9c3b95b4296a7124a57b784c89feb436c1a9e57882516d2078e": {
+  "file": "lambrini_lp560_dial_kmh.png",
+  "was": "LOOK",
+  "found": [
+   "text: 160 190 | km/h"
+  ],
+  "reason": "looked at full size 28 Dec: gauge numbers, units and a clock line only, no names, no codes",
+  "date": "2026-12-28"
+ },
+ "3b508240051d2a005e6cfc77e5cbb52188e0497ffdfbbcaf313fab02e7709902": {
+  "file": "own_lp560.png",
+  "was": "LOOK",
+  "found": [
+   "text: botterio | press.olio | temp.olio | benzino | ocquo | ESC-SPORT"
+  ],
+  "reason": "looked at full size 28 Dec: gauge numbers, units and a clock line only, no names, no codes",
+  "date": "2026-12-28"
  }
 }

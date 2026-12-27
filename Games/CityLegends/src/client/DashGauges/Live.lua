@@ -67,6 +67,8 @@ Live.IDS = {
 	own_countach = "rbxassetid://88376739498695",
 	own_focus = "rbxassetid://102772522228433",
 	own_gallardo = "rbxassetid://124209838158837",
+	-- the LP560's black dials (28 Dec): add all three lines at once after the upload, until then it wears the light set
+	-- own_lp560 = imports/sync/moves/own_lp560.png; lp560_rpm, lp560_kmh = imports/sync/carfix/lambrini_lp560_dial_rpm.png, _kmh.png
 } :: { [string]: string }
 
 -- a picture's id, or nil while it isn't uploaded

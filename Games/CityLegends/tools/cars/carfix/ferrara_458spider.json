@@ -4,17 +4,18 @@
     {"part": "Body_Carbon", "all": true, "look": "carbon", "why": "sill, rear diffuser and cabin carbon are black weave; the sill mirrored the road as a white stripe"},
     {"part": "Body_Trim", "all": true, "look": "keep", "tint": [120, 120, 124], "rough": "soft", "why": "inside of the front intake is black (front photo), had beige and white patches from reflections"},
     {"part": "Body_Trim5", "all": true, "look": "keep", "tint": [120, 120, 124], "rough": "soft", "why": "mesh of the intakes is black, was grey"},
-    {"part": "Body_Cabin", "all": true, "look": "keep", "tint": [130, 130, 134], "rough": "soft", "why": "dash and door tops are black leather, were brown-grey"} ],
+    {"part": "Body_Cabin", "all": true, "look": "keep", "tint": [130, 130, 134], "rough": "soft", "why": "dash and door tops are black leather, were brown-grey"},
+    {"part": "Body_Lamp2", "at": [0, 0.38, 0.11], "look": "keep", "tint": [64, 64, 66], "why": "panels beside the round tail lamps are black fine mesh (rear photo), were flat grey; same number as on the hard 458"} ],
   "cuts": [
-    {"part": "Body_Engine", "at": [0, 0.02, 6.29], "mode": "split", "about": true, "boxes": [[-1.967, -0.798, 6.391, -1.625, -0.539, 6.484, 21], [1.625, -0.798, 6.391, 1.967, -0.539, 6.484, 21]], "look": "lens_red", "why": "lamps in the lower rear corners are red (rear photo), were white"},
-    {"part": "Body_Lamp", "at": [0, 0.31, 0.28], "mode": "split", "about": true, "boxes": [[-0.539, 0.796, 6.36, 0.54, 0.847, 6.482, 56]], "look": "lens_red", "why": "third brake light is dark red, was blue-grey"},
+    {"part": "Body_Engine", "at": [0, 0.02, 6.29], "mode": "split", "about": true, "boxes": [[-1.967, -0.798, 6.391, -1.625, -0.539, 6.484, 21], [1.625, -0.798, 6.391, 1.967, -0.539, 6.484, 21]], "look": "lens_red", "why": "lamps in the lower rear corners are red (rear photo), were white", "colour": [165, 10, 14]},
+    {"part": "Body_Lamp", "at": [0, 0.31, 0.28], "mode": "split", "about": true, "boxes": [[-0.539, 0.796, 6.36, 0.54, 0.847, 6.482, 56]], "look": "lens_red", "why": "third brake light is dark red, was blue-grey", "colour": [130, 15, 25]},
     {"part": "Body_Carbon", "at": [2.09, 0.49, -0.15], "mode": "split", "about": true, "boxes": [[1.808, 0.808, 1.351, 2.333, 1.44, 1.825, 189]], "look": "satin_black", "why": "panel behind the side window is plain black (side photo), mirrored the sky white"},
     {"part": "Body_Carbon", "at": [-2.09, 0.49, -0.05], "mode": "split", "about": true, "boxes": [[-2.333, 0.808, 1.351, -1.808, 1.44, 1.825, 187]], "look": "satin_black", "why": "panel behind the side window is plain black (side photo), mirrored the sky white"},
     {"part": "Body_Cabin", "at": [0, 0.21, -0.2], "mode": "split", "about": true, "boxes": [[1.353, 0.48, -1.818, 1.606, 0.542, -1.753, 4]], "look": "leather", "colour": [25, 25, 26], "why": "real type name on the dash: plain leather in the dash colour"},
-    {"part": "Body_Cabin", "at": [2.33, 0.13, -0.15], "mode": "split", "about": true, "boxes": [[1.805, 0.036, -1.668, 1.988, 0.147, -1.628, 2]], "look": "leather", "colour": [14, 14, 15], "why": "blurred orange label on the glovebox: plain leather"} ],
+    {"part": "Body_Cabin", "at": [2.33, 0.13, -0.15], "mode": "split", "about": true, "boxes": [[1.805, 0.036, -1.668, 1.988, 0.147, -1.628, 2]], "look": "leather", "colour": [14, 14, 15], "why": "blurred orange label on the glovebox: plain leather"},
+    {"part": "SeeThrough_Window", "at": [0, 0.03, 5.99], "mode": "split", "about": true, "boxes": [[-1.972, -0.804, 6.386, -1.624, -0.535, 6.494, 122], [1.624, -0.804, 6.386, 1.972, -0.535, 6.494, 122]], "look": "lens_red", "colour": [165, 10, 14], "glass": true, "why": "lamps in the lower rear corners are red (rear photo); dark window glass lay over the red lamp"},
+    {"part": "SeeThrough_Window", "at": [0, 0.03, 5.99], "mode": "split", "about": true, "boxes": [[-0.546, 0.79, 6.355, 0.547, 0.858, 6.488, 144]], "look": "lens_red", "colour": [130, 15, 25], "glass": true, "why": "third brake light is dark red (rear photo); dark window glass lay over it"} ],
   "left": [
     "round tail lamps, white patch in the headlamp, purple right dial: client scripts or the lamp helper",
     "broken black bits in the door gaps and at the parking sensors: neat in the source file, so Roblox's rough far version of the mesh: set RenderFidelity to Precise on the outside parts",
-    "silver frames of the air vents: drawn in the shared cabin picture, only darker now",
-    "hub badge: we never show a real one",
-    "no cabin photo of the Spider on this PC: colours follow the study note" ] }
+    "hub badge: we never show a real one" ] }

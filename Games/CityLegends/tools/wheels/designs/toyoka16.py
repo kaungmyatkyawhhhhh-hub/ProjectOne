@@ -28,7 +28,7 @@ INFO = dict(
     caliper_rgb=(120, 118, 115),
     photo="Toyoka16",
     valve=81,
-    tol=0.0022,
+    tol=0.0023,
 )
 
 
@@ -37,16 +37,23 @@ def press(depth):
     return sink(Shape(lambda y, z: -depth(y, z)), 0.5, 0.5)
 
 
-def even(r, m, turn):
-    """a circle as `m` even straight pieces, their corners ON the circle and at the same angles for every radius: the mesh keeps exactly
-    these points, so the bands between two such lines are clean strips and their light does not break"""
-    a = 2 * np.pi / m
+def flat_r(y, z, turn, m):
+    """the radius of a circle made of 5 x `m` straight pieces, their corners ON the circle: the same along each piece. A rim drawn with it
+    has all its mesh corners at the same angles, so its bands are clean strips and their light does not break (the light itself stays
+    round, the maker blends it over the corners). The pieces are a hair uneven: with even ones the maker's thinning cannot tell a corner
+    from the middle of a piece"""
+    step = np.radians(72 / m)
+    at = step * (np.arange(m) + 0.09 * np.sin(np.arange(m) * 2.4))  # where the corners are, in one fifth of the wheel
+    at = np.append(at, at[0] + np.radians(72))
+    t = np.mod(np.arctan2(z, y) - np.radians(turn) - at[0], np.radians(72)) + at[0]
+    i = np.clip(np.searchsorted(at, t, side="right") - 1, 0, m - 1)
+    half = (at[i + 1] - at[i]) / 2
+    return np.hypot(y, z) * np.cos(t - at[i] - half) / np.cos(half)
 
-    def f(y, z):
-        t = np.mod(np.arctan2(z, y) - np.radians(turn), a) - a / 2
-        return np.hypot(y, z) * np.cos(t) - r * np.cos(a / 2)
 
-    return Shape(f)
+def even(r, turn, m):
+    """a disc with that outline"""
+    return Shape(lambda y, z: flat_r(y, z, turn, m) - r)
 
 
 def whole(shape, slack=0.002):
@@ -98,18 +105,19 @@ def build(w):
     w.bowl(list(zip(*crown)))
     half = np.radians(180 / w.n)
     # the spoke's side as (radius, degrees off its middle line), read off the unrolled photos; the window is what lies between two of them
-    edge = [(0.440, 34.0), (0.446, 28.0), (0.464, 23.5), (0.50, 19.6), (0.55, 17.0), (0.60, 15.2), (0.70, 13.7), (0.77, 13.5), (0.815, 15.0), (0.840, 18.5), (0.849, 24.0), (0.850, 34.0)]
+    edge = [(0.440, 34.0), (0.446, 28.0), (0.464, 23.5), (0.50, 19.6), (0.55, 17.0), (0.60, 15.2), (0.70, 13.7), (0.745, 13.5), (0.778, 15.2), (0.798, 18.5), (0.806, 23.5), (0.807, 34.0)]
     side = [(r * np.cos(half - np.radians(a)), r * np.sin(half - np.radians(a)), 0.0) for r, a in edge]
     side = [(u, s) for u, s, _ in smooth_line([(u, -s, 0.0) for u, s, _ in side[:1]] + side, 4)[4:]]  # (a soft line, level at the middle)
     window = w.area(side + [(u, -s) for u, s in side[::-1]], round=0.004, turn=w.turn + 36)
     # the spoke itself runs on under the rim: the same sides, never closing
-    free = [(u, s) for u, s in side if np.hypot(u, s) < 0.77] + [(r * np.cos(half - np.radians(a)), r * np.sin(half - np.radians(a))) for r, a in ((0.85, 12.4), (0.95, 11.2), (1.15, 9.5))]
+    free = [(u, s) for u, s in side if np.hypot(u, s) < 0.745] + [(r * np.cos(half - np.radians(a)), r * np.sin(half - np.radians(a))) for r, a in ((0.80, 13.0), (0.85, 12.4), (0.95, 11.2), (1.15, 9.5))]
     body = disc(1.2).cut(w.area(free + [(u, -s) for u, s in free[::-1]], round=0.004, turn=w.turn + 36), 0.05)
     k = dict(n=5, turn=w.turn + 36)
-    face = even(0.9985, 80, w.turn) - window - w.hole(0.259, 0, 0.084, **k) - disc(0.157)
-    # rim and dish in one line from the outer edge inwards: flat edge, one fine groove, the band, the slope down to the windows
-    rim = ([0.70, 0.80, 0.845, 0.880, 0.896, 0.906, 0.956, 0.966, 0.976, 1.0], [0.42, 0.190, 0.106, 0.056, 0.035, 0.024, 0.0045, 0.0105, 0.001, 0.0])
-    wide, drop, soft = ([0.55, 0.65, 0.71, 0.77, 0.85], [0.060, 0.067, 0.084, 0.115, 0.160]), ([0.60, 0.72, 0.85], [0.068, 0.070, 0.082]), 0.034
+    face = even(0.9985, w.turn, 15) - window - w.hole(0.259, 0, 0.084, **k) - disc(0.157)
+    # rim and dish in one line from the outer edge inwards: flat edge, one fine groove, the band, the dish's slope and, from 0.85 on,
+    # the steep silver inner wall that closes the windows
+    rim = ([0.70, 0.807, 0.848, 0.880, 0.896, 0.906, 0.956, 0.966, 0.976, 1.0], [0.50, 0.228, 0.107, 0.056, 0.035, 0.024, 0.0045, 0.009, 0.001, 0.0])
+    wide, drop, soft = ([0.55, 0.65, 0.71, 0.77, 0.85], [0.060, 0.067, 0.084, 0.115, 0.160]), ([0.60, 0.72, 0.85], [0.068, 0.070, 0.082]), ([0.82, 0.91], [0.080, 0.034])
 
     def parts(y, z):
         """depths behind the rim's edge: the spokes (their sides roll over; towards the rim wider and softer), the rim with its dish"""
@@ -120,20 +128,21 @@ def build(w):
         t = t * t * (3 - 2 * t)
         # (a quarter circle ends in a cliff; near the rim an open curve, that runs on beyond the side, flows into the dish)
         curve = (1 - np.sqrt(1 - q * q) + 2 * (p - q)) * (1 - t) + (q * q + 2 * (p - q)) * t
-        return (RX - w.bowl_x(r)) * w.sx + np.interp(r, *drop) * curve, np.interp(r, *rim), p
+        return (RX - w.bowl_x(r)) * w.sx + np.interp(r, *drop) * curve, np.interp(flat_r(y, z, w.turn, 15), *rim), p
 
     def depth(y, z):
         """one skin: whichever lies in front, with a soft hollow where they meet (so no line, no step)"""
         spoke, dish, _ = parts(y, z)
-        h = np.clip(0.5 + 0.5 * (dish - spoke) / soft, 0, 1)
-        return np.maximum(dish * (1 - h) + spoke * h - soft * h * (1 - h), 0)
+        k = np.interp(np.hypot(y, z), *soft)
+        h = np.clip(0.5 + 0.5 * (dish - spoke) / k, 0, 1)
+        return np.maximum(dish * (1 - h) + spoke * h - k * h * (1 - h), 0)
 
     def foot(q):
         """a line along the foot of the spoke's end"""
 
         def f(y, z):
             spoke, dish, _ = parts(y, z)
-            return np.maximum.reduce([spoke - dish - q, 0.72 - np.hypot(y, z), 0.014 - window(y, z)])
+            return np.maximum.reduce([spoke - dish - q * np.interp(np.hypot(y, z), *soft), 0.72 - np.hypot(y, z), 0.014 - window(y, z)])
 
         return Shape(f)
 
@@ -147,8 +156,8 @@ def build(w):
         return Shape(f)
 
     # lines without depth, only so that the mesh has an edge where the metal bends
-    lines = [foot(-0.020), foot(0.020)] + [along(q) for q in (0.08, 0.45, 0.8)] + [even(r, 80, w.turn) for r in (0.896, 0.906, 0.956, 0.966, 0.976)]
-    # (the windows' sides go deep: that is the silver inner wall one sees between the spokes)
+    lines = [foot(-0.6), foot(0.6)] + [along(q) for q in (0.08, 0.45, 0.8)] + [even(r, w.turn, 15) for r in (0.848, 0.906, 0.956, 0.966, 0.976)]
+    # (the spokes' sides go down to the level where the inner wall ends)
     w.layer(whole(face), bowl=[(0.0, 0.0), (1.0, 0.0)], edge=0.014, wall=0.14, draft=0.12, relief=[press(depth)] + [sink(s, 0.0, 9.0) for s in lines])
     # the bottom of the bolt wells
     w.layer(disc(0.40), bowl=[(0.08, 0.172), (0.42, 0.172)], edge=0.004, wall=0.05, draft=0.1)

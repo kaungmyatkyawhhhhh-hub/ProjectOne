@@ -1,6 +1,7 @@
--- Lune test for src/client/CarLamps.lua (2026-11-21): no DRL on the old cars, lamp colour by model,
+-- Lune test for src/client/CarLamps.lua (2026-11-21): a day light only on the DAY_STRIP cars, lamp colour by model,
 -- other players' reverse lamps, and every lamp set afresh when the driver gets in or out.
 --   lune run tools/lamps_test.luau <path to Games/CityLegends>
+-- (28 Dec 2026) OUT OF DATE: it knows nothing of LampLife and the opaque inner lamp (24 and 27 Dec). Use python tools/cars/test_lamps.py
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
@@ -52,7 +53,8 @@ end
 -- the pure lookups
 check("ae86 drl -> off", CarLamps.shown("toyoka_ae86", "drl") == "off")
 check("ae86 low stays", CarLamps.shown("toyoka_ae86", "low") == "low")
-check("r8 drl stays", CarLamps.shown("audy_r8", "drl") == "drl")
+check("r8 drl -> off (its inner lamp is the whole bowl)", CarLamps.shown("audy_r8", "drl") == "off")
+check("huracan drl stays", CarLamps.shown("lambrini_huracan", "drl") == "drl")
 local C = env.Color3.fromRGB
 local function rgb(c)
 	return math.round(c.R * 255) .. "," .. math.round(c.G * 255) .. "," .. math.round(c.B * 255)
@@ -66,8 +68,8 @@ check("no tint, no light: white", rgb(CarLamps.colourOf("pleiad_gc8", nil)) == "
 for id in CarLamps.TINT do
 	check("tint only on a lamp car: " .. id, CarLamps.CARS[id] == true)
 end
-for id in CarLamps.NO_DRL do
-	check("no-DRL only on a lamp car: " .. id, CarLamps.CARS[id] == true)
+for id in CarLamps.DAY_STRIP do
+	check("day strip only on a lamp car: " .. id, CarLamps.CARS[id] == true)
 end
 check("pleiad_gc8 kept", CarLamps.CARS.pleiad_gc8 == true)
 

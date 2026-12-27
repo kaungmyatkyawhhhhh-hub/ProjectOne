@@ -363,7 +363,7 @@ SCORE = dict(gap=9.908, calm=-15.455, more=8.524, less=1.941, corner=3.801, same
 
 def _is_code(v):
     """2 = a code, 1 = maybe one (small letters, nets and icons come close), 0 = no"""
-    if not (v['corner'] > .45 and v['same'] < .5 and v['gap'] > .42 and v['calm'] < .36 and v['plain'] > 1 and v['out'] < .5 and v['turns'] > 3 and v['more'] > .19 and v['less'] > .08 and v['flat'] < .03 and v['low'] > .4 and v['spread'] < .6): return 0
+    if not (v['corner'] > .45 and v['same'] < .5 and v['gap'] > .42 and v['calm'] < .36 and v['plain'] > 1 and v['out'] < .5 and v['turns'] > 3 and v['more'] > .19 and v['less'] > .08 and v['flat'] < .05 and v['low'] > .4 and v['spread'] < .6): return 0
     s = sum(k * v[n] for n, k in SCORE.items()) - 19.244 * abs(v['dark'] - .5) + 4.79 * np.log(v['turns']) - 29.119; return 2 if s > .7 and min(v['w'], v['h']) > 14 else int(s > -.5)       # smaller than 15 pixels: letters look the same, so only a LOOK
 
 
@@ -395,11 +395,13 @@ def labels(g, probe=None):
     r = np.sqrt((a - c) ** 2 / 4 + d * d); l1, l2 = (a + c) / 2 + r, np.maximum((a + c) / 2 - r, 0); m2 = np.maximum(dx * dx + dy * dy, 1e-3); c4, s4 = ((dx * dx - dy * dy) ** 2 - 4 * (dx * dy) ** 2) / m2, 4 * (dx * dx - dy * dy) * dx * dy / m2
     wide = lambda x: cv2.blur(x, (13, 13)); M_ = wide(g); S_ = 2.4 * np.sqrt(np.maximum(wide(g * g) - M_ * M_, 0)) + 1e-6; ax, ay = wide(np.abs(np.diff(g, axis=1, prepend=g[:, :1]))) / S_, wide(np.abs(np.diff(g, axis=0, prepend=g[:1]))) / S_     # changes per pixel: a code has far more than a photo
     C4, S4, M4 = (cv2.blur(z, (29, 29)) for z in (c4, s4, m2)); D2, X2 = cv2.blur(dx * dx - dy * dy, (13, 13)), cv2.blur(2 * dx * dy, (13, 13)); lively = np.hypot(ax, ay); s5 = cv2.blur(g, (5, 5)); s5 = np.sqrt(np.maximum(cv2.blur(g * g, (5, 5)) - s5 * s5, 0)); even = cv2.erode(s5, np.ones((7, 7), np.uint8)) * 2.4 / S_       # no calm spot inside
+    near = cv2.erode(sd, np.ones((45, 45), np.uint8))
     def turned(x, y, t, h=80, v=80):
         co, si = np.cos(t), np.sin(t); M = np.array([[co, -si, x - h * co + v * si], [si, co, y - h * si - v * co]]); return M, cv2.warpAffine(g, M, (2 * h + 1, 2 * v + 1), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
     for kind, mask, part, k in (('dots', np.sqrt(l2) > .33 * sd, .93, 9), ('bars', (l2 < .12 * l1) & (np.sqrt(l1) > .3 * sd), .95, 4)):
         good = (lively > .28) & (np.minimum(ax, ay) > .09) & (even > .5) if kind == 'dots' else lively > .15       # measured on 240 made-up labels: every one is above this
-        ys, xs = np.nonzero((cv2.blur((mask & (sd > 5)).astype(np.float32), (k, k)) > part) & good); o = np.argsort(-(lively * even if kind == 'dots' else l1 / sd ** 2)[ys, xs], kind='stable'); xs, ys = xs[o], ys[o]; o = np.sort(np.unique(ys // 3 * W + xs // 3, return_index=True)[1])[:30000]; xs, ys = xs[o], ys[o]       # one of each 3 x 3 pixels, the clearest first
+        ys, xs = np.nonzero((cv2.blur((mask & (sd > 5)).astype(np.float32), (k, k)) > part) & good); k = (lively * even if kind == 'dots' else l1 / sd ** 2)[ys, xs]; t = sd[ys, xs]; o = np.stack([np.argsort(-z, kind='stable') for z in (k, k * t, k * (1 - near[ys, xs] / t))], 1).ravel();        # the liveliest, the strongest, and those with a calm edge near them: on a grainy ground every pixel looks like a code
+        xs, ys = xs[o], ys[o]; o = np.sort(np.unique(ys // 3 * W + xs // 3, return_index=True)[1])[:30000]; xs, ys = xs[o], ys[o]       # one of each 3 x 3 pixels, the clearest first
         if kind == 'bars' and len(xs):                                      # three short lines across each place: many changes, and the same on all three
             t = np.arctan2(X2[ys, xs], D2[ys, xs])[:, None] / 2; u = np.arange(-28, 29)[None]; L = [cv2.remap(g, (xs[:, None] + u * np.cos(t) - v * np.sin(t)).astype(np.float32), (ys[:, None] + u * np.sin(t) + v * np.cos(t)).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for v in (-3, 0, 3)]
             z = [l - l.mean(1, keepdims=True) for l in L]; z = [l / (np.sqrt((l * l).sum(1, keepdims=True)) + 1e-6) for l in z]; m = L[0] + L[1] + L[2]; up = m > (np.percentile(m, 15, axis=1) + np.percentile(m, 85, axis=1))[:, None] / 2

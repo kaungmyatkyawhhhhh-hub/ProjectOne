@@ -26,7 +26,7 @@ INFO = dict(
     bolt_rgb=(26, 26, 28),
     barrel_rgb=(58, 58, 60),
     caliper_rgb=(25, 25, 27),
-    tol=0.0026,
+    tol=0.0031,
     photo="Bentlee5",
 )
 
@@ -89,22 +89,25 @@ def build(w):
     w.bowl([(0.12, 0.262), (0.21, 0.242), (0.45, 0.14), (0.75, 0.0), (1.0, 0.0)])  # (only the bolts and the cap ask for it)
     flat = [(0.0, 0.0), (1.05, 0.0)]
     deep = Field(w)
-    level = lambda a, b: sink(Shape(lambda y, z: a - deep(y, z)), 0.0, b - a)  # noqa: E731  (sinks of 0 only draw lines, so the mesh bends there)
-    step = math.tau / w.n
-
-    def over(y, z):
-        r, a = np.hypot(y, z), (np.arctan2(z, y) - math.radians(w.turn) + step / 2) % step - step / 2
-        return np.maximum(crest(r * np.cos(a), r * np.sin(a)), r - 0.95)
-
-    line = Shape(over)
     blade = w.area([*BACK, *FRONT], round=0.012)
     # the slim lower strip behind the back edge; its far end runs into the rim
     strip = w.area([(0.08, -0.05), (0.90, -0.10), (0.90, -0.33), (0.80, -0.392), (0.745, -0.346), (0.69, -0.298), (0.55, -0.245), (0.40, -0.207), (0.26, -0.186), (0.16, -0.20)], round=0.030)
     slot = w.area([(0.35, -0.151), (0.722, -0.148), (0.772, -0.186), (0.735, -0.212), (0.70, -0.230), (0.35, -0.177)], round=0.010)
     pocket = w.area([(0.29, -0.138), (0.728, -0.137), (0.832, -0.230), (0.70, -0.252), (0.29, -0.178)], round=0.014)
     well = w.hole(0.2, 0.065, 0.057)
-    # the foot of the step in front of a blade: a line there, or the rim's light breaks into spikes
-    foot = w.area([(0.5, 0.0), (0.80, 0.0), (0.80, 0.1530), (0.83, 0.1557), (0.955, 0.1642), (1.03, 0.1770), (1.03, 0.0)])
+    # lines only, so the mesh bends where the surface bends. The rim's flat band between two blades: from the foot of the
+    # step in front of a blade to the ridge where the next blade's chamfer comes up out of it
+    ridge = []
+    for r in (1.03, 0.98, 0.93, 0.88, 0.835, 0.79):
+        a = np.radians(np.linspace(30, 62, 321)) + math.radians(w.turn)
+        m = deep.ridge(r * np.cos(a), r * np.sin(a))
+        t = (a[np.argmax(m < -0.015)] - math.radians(w.turn)) if m.min() < -0.015 else math.radians(57.6)
+        ridge.append((r * math.cos(t), r * math.sin(t)))
+    band = w.area([(0.79, 0.1520), (0.83, 0.1557), (0.955, 0.1642), (1.03, 0.1770), (0.95, 0.45), *ridge, (0.72, 0.325)])
+    # up to the crest that runs slanting over the blade
+    below = w.area([(0.664, -0.45), (0.893, 0.17), (0.70, 0.32), (0.45, 0.20), (0.36, -0.05), (0.30, -0.25)])
+    # the blade's own edges, but not along the window: there the outline is the edge already
+    edges = w.area([*BACK, (1.03, 0.175), (0.945, 0.160), (0.80, 0.1312), (0.79, 0.20), (0.08, 0.06)])
     solid = blade.join(strip, 0.02).join(disc(0.285), 0.04).join(ring(0.832, 1.0), 0.025).cut(slot, 0.003)
     w.layer(
         solid,
@@ -113,15 +116,12 @@ def build(w):
         wall=lambda r: 0.24 - 0.10 * r,
         draft=0.1,
         relief=[
-            sink(Shape(lambda y, z: -deep(y, z) / 0.30), 0.30, 1.0),
-            sink(blade, 0.0, 0.006),
-            sink(foot, 0.0, 0.004),
-            sink(Shape(lambda y, z: deep.ridge(y, z) - 0.015), 0.0, 0.03),
-            sink(line.grow(0.04), 0.0, 0.08),
-            level(0.05, 0.09),
-            level(0.14, 0.19),
+            sink(Shape(lambda y, z: -deep(y, z) / 0.30 - 0.01), 0.30, 1.0),  # (- 0.01: no line on the flat rim edge)
+            sink(edges, 0.0, 0.02),
+            sink(band, 0.0, 0.02),
+            sink(below, 0.0, 0.08),
             sink(disc(0.30), 0.0, 0.10),
-            sink(disc(0.985), 0.0, 0.03),
+            sink(disc(0.970), 0.0, 0.015),
             sink(pocket, 0.016, 0.010),
             sink(well, 0.012, 0.007),
         ],

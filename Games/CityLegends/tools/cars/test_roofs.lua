@@ -149,7 +149,7 @@ for _, id in ipairs(ids) do
 	check(same(look(rest), stock[rest]), id .. ": seats, wing, diffuser or sills still take the second colour after the cut")
 	for d in pairs(stock) do if (d:GetAttribute("SrcName") or ""):find("Stripe_Red") then check(same(look(d), stock[d]), id .. ": the red lines change with the roof") end end
 	local soft = car.roof.roof == "soft top"
-	check(top.MaterialVariant == (soft and "CL_CabinCarbon" or Finish.VARIANT.gloss), id .. ": the painted roof has the wrong shine")
+	check(top.MaterialVariant == (soft and "CL_CabinCarbon" or Finish.VARIANT[Finish.FACTORY[id] or "gloss"]), id .. ": the painted roof has the wrong shine")
 	Customs.paintCar(model, { accent = GOLD, finish = "matte" })
 	check(soft or top.MaterialVariant == Finish.VARIANT.matte, id .. ": the painted roof does not take the matt finish")
 	Customs.paintCar(model, { paint = BLUE })

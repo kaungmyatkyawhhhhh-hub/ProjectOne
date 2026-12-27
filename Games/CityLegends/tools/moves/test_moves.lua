@@ -495,7 +495,7 @@ me.Character = char
 local seq = {}
 for i = 1, 6 do seq[i] = { "LampFx_SeqRL" .. i, V(-1 - i * 0.15, 2, 6) } seq[i + 6] = { "LampFx_SeqRR" .. i, V(1 + i * 0.15, 2, 6) } end
 seq[13], seq[14] = { "LampFx_Stop", V(0, 3, 5) }, { "LampFx_MirrorTurnL", V(-3, 2.6, -1) }
-for _, id in ipairs({ "audy_r8_4s", "ronin_cp9a", "toyoka_ae86" }) do
+for _, id in ipairs({ "audy_r8_4s", "lambrini_huracan", "ronin_cp9a", "toyoka_ae86" }) do
 	local model, P = lampCar(id, seq)
 	local function wait(s, f) for _ = 1, math.ceil(s * 60) do tick(1 / 60) if f then f() end end end
 	hrp.CFrame = CFrame.new(60, 2, 0)
@@ -515,7 +515,7 @@ for _, id in ipairs({ "audy_r8_4s", "ronin_cp9a", "toyoka_ae86" }) do
 		check(blinks == 0 and not heard.CarUnlock, "the AE86 has no remote key")
 	else
 		check(blinks == 2 and heard.CarUnlock == 1, id .. " unlock blinks: " .. blinks)
-		check((strips > 0.3) == (id == "audy_r8_4s"), id .. " daytime strips in the show: " .. strips)
+		check((strips > 0.3) == (id == "lambrini_huracan"), id .. " daytime strips in the show: " .. strips)
 		check(P.LampFx_TailL.Transparency == 0, id .. " tail follows the unlock")
 		wait(13)
 		check(P.LampFx_TailL.Transparency == 1 and P.LampFx_HeadCoreL.Transparency == 1, id .. " lamps stay on for ever after an unlock")

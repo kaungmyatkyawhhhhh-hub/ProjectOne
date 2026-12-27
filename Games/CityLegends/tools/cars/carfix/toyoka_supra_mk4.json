@@ -1,19 +1,27 @@
-{ "id": "toyoka_supra_mk4",
-  "looks": [
-    {"part": "Body_CabinCarbon", "all": true, "look": "hard", "colour": [31, 32, 34], "why": "centre panel and switch panels are plain grained charcoal on the real 1995 car, ours were coarse carbon weave"},
-    {"part": "Body_Grille4", "look": "keep", "tint": [80, 80, 84], "why": "cooler behind the front opening is nearly black on the photo (17, 17, 18), was bright metal"} ],
-  "cuts": [
-    {"part": "Body_Lamp", "mode": "split", "about": true, "boxes": [[-2.06, -0.66, -6.15, -1.66, -0.46, -6.06, 259], [1.66, -0.66, -6.15, 2.06, -0.46, -6.06, 259], [-2.61, -0.52, -5.35, -2.46, -0.4, -4.99, 180], [2.46, -0.52, -5.35, 2.61, -0.4, -4.99, 180]], "look": "gloss", "colour": [228, 104, 14], "why": "front indicators and front side markers are strong amber on the photo (235, 100, 15), were washed out peach over a grey picture"},
-    {"part": "Body_Lamp", "mode": "split", "about": true, "boxes": [[-2.5, -0.36, 5.34, -2.29, -0.22, 5.82, 200], [2.29, -0.36, 5.34, 2.5, -0.22, 5.82, 200]], "look": "gloss", "colour": [165, 18, 20], "why": "rear side markers are red lenses on the car sold abroad, ours showed a grey checker pattern"},
-    {"part": "SeeThrough_Lens_Orange", "mode": "split", "glass": true, "about": true, "boxes": [[-2.5, -0.36, 5.34, -2.29, -0.21, 5.82, 212], [2.29, -0.36, 5.34, 2.5, -0.21, 5.82, 212]], "look": "lens_red", "why": "the glass over the rear side markers is red as well, was orange"},
-    {"part": "Body_Trim_p2", "at": [0, 0.12, -0.01], "mode": "split", "about": true, "boxes": [[-1.73, -1.11, 6.15, -1.45, -0.83, 6.68, 684]], "look": "chrome", "why": "exhaust tip is polished steel on the photo, was chalk grey"} ],
-  "pictures": [
-    {"part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "png": "toyoka_supra_mk4_cabin.png", "kind": "colour", "why": "doors are black vinyl and seats dark grey cloth (24, 35, 36 on the photo), were bright blue; dash is charcoal, was a lighter grey. Same picture otherwise, body and both doors"} ],
-  "left": [
-    "tail lamps: the two middle ones red (185, 15, 25), high brake lamp clear and ribbed: tail lamp helper",
-    "wheels bright silver: wheel helper",
-    "body-colour inner side of the hatch frame, seen through the rear glass: hangs together with the outer skin, needs a new mesh",
-    "dial faces, their white rings and brown plate: drawn by the game's dials, not a car part",
-    "steering wheel is a flat racing pad, factory one has a big round pad: new shape",
-    "left-hand drive with km/h: a Japanese car sits on the right, needs a mirrored cabin",
-    "small dark hook at the lower front corner of the doors and a tear under the rear side window: not in the offline model, look in Studio" ] }
+{
+ "id": "toyoka_supra_mk4",
+ "looks": [
+  {"part": "Body_CabinCarbon", "all": true, "look": "hard", "colour": [31, 32, 34], "why": "centre panel and switch panels are plain grained charcoal on the real 1995 car, ours were coarse carbon weave"},
+  {"part": "Body_Grille4", "look": "keep", "tint": [80, 80, 84], "why": "cooler behind the front opening is nearly black on the photo (17, 17, 18), was bright metal"}
+ ],
+ "cuts": [
+  {"part": "Body_Lamp", "mode": "split", "about": true, "boxes": [[-2.5, -0.36, 5.34, -2.29, -0.22, 5.82, 200], [2.29, -0.36, 5.34, 2.5, -0.22, 5.82, 200]], "look": "gloss", "colour": [165, 18, 20], "why": "rear side markers are red lenses on the car sold abroad, ours showed a grey checker pattern"},
+  {"part": "SeeThrough_Lens_Orange", "mode": "split", "glass": true, "about": true, "boxes": [[-2.5, -0.36, 5.34, -2.29, -0.21, 5.82, 212], [2.29, -0.36, 5.34, 2.5, -0.21, 5.82, 212]], "look": "lens_red", "why": "the glass over the rear side markers is red as well, was orange"},
+  {"part": "Body_Trim_p2", "at": [0, 0.12, -0.01], "mode": "split", "single": true, "about": true, "boxes": [[-1.702, -1.044, 6.157, -1.483, -0.891, 6.565, 242], [-1.671, -1.075, 6.157, -1.515, -0.861, 6.567, 70], [-1.649, -0.876, 6.565, -1.536, -0.861, 6.673, 8], [-1.705, -0.996, 6.558, -1.48, -0.967, 6.662, 4], [-1.701, -1.023, 6.557, -1.484, -0.995, 6.659, 4], [-1.69, -1.045, 6.556, -1.495, -1.02, 6.656, 4], [-1.683, -1.057, 6.157, -1.642, -1.013, 6.168, 0], [-1.672, -0.893, 6.564, -1.513, -0.873, 6.672, 4]], "look": "satin_black", "colour": [14, 14, 15], "why": "the mouth of the tip is a sooty black hole on the real car, was a bright closed disc"},
+  {"part": "Body_Trim_p2", "at": [0, 0.12, -0.01], "mode": "split", "about": true, "boxes": [[-1.73, -1.11, 6.15, -1.45, -0.83, 6.68, 348]], "look": "chrome", "why": "outside and lip of the exhaust tip are polished steel on the photo, were chalk grey"}
+ ],
+ "pictures": [
+  {"part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "png": "toyoka_supra_mk4_cabin.png", "kind": "colour", "why": "doors are black vinyl and seats dark grey cloth (24, 35, 36 on the photo), were bright blue; dash is charcoal, was a lighter grey. Same picture otherwise, body and both doors"},
+  {"part": "Body_Lamp", "png": "toyoka_supra_mk4_lamp.png", "kind": "colour", "why": "front indicators and front side markers are a deep red-amber with ribs on the photo (215, 75, 20), clearly darker than the orange paint; ours were washed out, and one flat orange vanished in the paint. Only their places in the picture are changed, the tail lamps' places are as before"},
+  {"part": "Body_Plate", "at": [0, -0.09, 6.62], "png": "ronin_cz4a_plate.png", "kind": "colour", "why": "real maker's name on the plate behind ours: plain now, light grey"}
+ ],
+ "left": [
+  "tail lamps: the two middle ones red (185, 15, 25), high brake lamp clear and ribbed: tail lamp helper",
+  "wheels bright silver: wheel helper",
+  "body-colour inner side of the hatch frame, seen through the rear glass: hangs together with the outer skin, needs a new mesh",
+  "dial faces, their white rings and brown plate: drawn by the game's dials, not a car part",
+  "steering wheel is a flat racing pad, factory one has a big round pad: new shape",
+  "left-hand drive with km/h: a Japanese car sits on the right, needs a mirrored cabin",
+  "small dark hook at the lower front corner of the doors and a tear under the rear side window: not in the offline model, look in Studio"
+ ]
+}

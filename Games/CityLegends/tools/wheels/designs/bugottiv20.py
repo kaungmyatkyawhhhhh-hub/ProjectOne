@@ -27,7 +27,7 @@ INFO = dict(
     barrel_rgb=(228, 80, 8),
     caliper_rgb=(22, 22, 24),
     photo="BugottiV20",
-    tol=0.0019,
+    tol=0.0028,
 )
 
 
@@ -50,18 +50,18 @@ def build(w):
     holes = wide | long | w.area(small, round=0.022) | w.area([(u, -s) for u, s in small], round=0.022)
 
     inside_u = w.area(both([(0.153, 0.0), (0.162, 0.042), (0.200, 0.086), (0.270, 0.116), (0.360, 0.134), (0.50, 0.148), (0.70, 0.160)]), round=0.02)
-    # the raised U's: everything outside them (the thin arms, the hub between) lies a step lower
+    # the raised U's: everything outside them (the hub between, the roots of the thin arms) lies a step lower
     u_shape = w.area(both([(0.110, 0.0), (0.118, 0.052), (0.160, 0.114), (0.230, 0.150), (0.340, 0.177), (0.572, 0.208), (0.90, 0.243), (0.96, 0.249)]), round=0.02)
-    lower = Shape(lambda y, z: np.maximum(-u_shape(y, z), np.hypot(y, z) - 0.940))
-    well = w.hole(0.252, 0, 0.066)
+    # (it comes up to the U's height before the arms fork, so no step runs over a fork)
+    lower = Shape(lambda y, z: np.maximum(-u_shape(y, z), (np.hypot(y, z) - 0.545) * 0.2))
     w.layer(
         disc(1.0).cut(holes, 0.004),
         edge=0.018,
         wall=lambda r: 0.24 - 0.10 * r,
         draft=0.16,
-        relief=[sink(inside_u, 0.032, 0.036, soft=True), sink(lower, 0.022, 0.032, soft=True), sink(well, 0.02, 0.012)],
+        relief=[sink(inside_u, 0.032, 0.036, soft=True), sink(lower, 0.022, 0.026)],
     )
     # inside every window the rim goes on as a broad orange ledge
-    w.layer(ring(0.872, 0.955), bowl=[(0.0, 0.100), (0.872, 0.100), (0.955, 0.080), (1.05, 0.080)], edge=0.010, wall=0.035, draft=0.05)
-    w.bolts(r=0.252, n=5, turn=w.turn, level=0.012, size=0.050)
+    w.layer(ring(0.872, 0.955), bowl=[(0.0, 0.100), (0.872, 0.100), (0.955, 0.080), (1.05, 0.080)], edge=0.006, wall=0.035, draft=0.05)
+    w.bolts(r=0.252, n=5, turn=w.turn, level=0.030, size=0.050)
     w.cap(r=0.106, height=0.004, dome=0.004, ring=False)

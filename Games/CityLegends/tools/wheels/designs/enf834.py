@@ -31,7 +31,8 @@ INFO = dict(
 
 
 def build(w):
-    w.bowl([(0.12, 0.215), (0.14, 0.12), (0.21, 0.098), (0.3, 0.078), (0.5, 0.026), (0.72, 0.0), (1.0, 0.0)])
+    # (0.010 behind the frame everywhere: the lip stands that much in front)
+    w.bowl([(0.12, 0.215), (0.14, 0.13), (0.21, 0.108), (0.3, 0.088), (0.5, 0.036), (0.72, 0.010), (1.0, 0.010)])
     mid = w.turn + 36  # the middle of a spoke's channel
     window = w.area([(0.305, 0.05), (0.655, 0.315), (0.932, 0.222), (0.948, 0.11), (0.953, 0.0), (0.948, -0.11), (0.932, -0.222), (0.655, -0.315), (0.305, -0.05)], round=0.012)
 
@@ -58,9 +59,9 @@ def build(w):
     w.layer(star, bowl=[(0.12, 0.215), (0.3, 0.165)], edge=0.01, wall=0.05, draft=0.2)
     # between the bars the wheel is open, only round the nuts there is a floor
     w.layer(disc(0.29) - window.grow(0.004), bowl=[(0.12, 0.245), (0.3, 0.2), (0.7, 0.115)], edge=0.012, wall=0.07, draft=0.15)
-    w.bolts(r=0.212, n=5, turn=w.turn, level=0.125, size=0.036, style="round")
+    w.bolts(r=0.212, n=5, turn=w.turn, level=0.115, size=0.036, style="round")
     w.cap(r=0.108, height=0.004, dome=0.008)
-    own_bolts(w, 0.212, 5, w.turn, 0.125, 0.036)
+    own_bolts(w, 0.212, 5, w.turn, 0.115, 0.036)
 
 
 def own_bolts(w, r, n, turn, level, size):

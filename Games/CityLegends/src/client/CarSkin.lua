@@ -31,6 +31,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local PlateSpots = require(Shared:WaitForChild("PlateSpots"))
 local DialLooks = require(script.Parent:WaitForChild("DialLooks"))
+local DashLive = require(script.Parent:WaitForChild("DashGauges"):WaitForChild("Live")) :: any
 local BrandMarks = require(script.Parent:WaitForChild("BrandMarks"))
 local TailLights = require(script.Parent:WaitForChild("TailLights"))
 local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
@@ -330,13 +331,23 @@ local GALLARDO_DIALS = {
 	{ faceless = true, image = "rbxassetid://79007040683644", faceR = 120, needle = Color3.fromRGB(232, 56, 24), needleW = 6, hubRing = Color3.fromRGB(46, 48, 54), hubR = 18 },
 	{ faceless = true, image = "rbxassetid://108838218351791", faceR = 120, needle = Color3.fromRGB(232, 56, 24), needleW = 6, hubRing = Color3.fromRGB(46, 48, 54), hubR = 18 },
 }
+-- (28 Dec 2026) the light faces are the Superleggera's (silver grey on the photos); the LP560 has black ones with grey-white
+-- print. Its pictures' ids: DashGauges/Live.lua (all three, or it keeps the light set)
+local LP560_DIALS = GALLARDO_DIALS
+if DashLive.id("own_lp560") and DashLive.id("lp560_rpm") and DashLive.id("lp560_kmh") then
+	LP560_DIALS = table.clone(GALLARDO_DIALS)
+	for i, name in { "lp560_rpm", "lp560_kmh" } do
+		LP560_DIALS[i] = table.clone(GALLARDO_DIALS[i])
+		LP560_DIALS[i].image = DashLive.id(name)
+	end
+end
 CarSkin.FACELESS_DIALS = {
 	-- (the Gallardos' big dials redrawn sharp: tools/lambo/gallardo_art.py; faceR: the dial's rim, 100 = one needle length)
 	lambrini_lp570 = GALLARDO_DIALS,
-	lambrini_lp560 = GALLARDO_DIALS,
-	lambrini_countach = {
-		{ faceless = true, image = "rbxassetid://90634108999362", faceR = 124, needle = Color3.fromRGB(240, 160, 30), needleW = 6, hubRing = Color3.fromRGB(46, 48, 54), hubR = 16 },
-		{ faceless = true, image = "rbxassetid://81321173656948", faceR = 124, needle = Color3.fromRGB(240, 160, 30), needleW = 6, hubRing = Color3.fromRGB(46, 48, 54), hubR = 16 },
+	lambrini_lp560 = LP560_DIALS,
+	lambrini_countach = { -- (28 Dec: the two big needles are orange on the real car, the small ones amber as drawn)
+		{ faceless = true, image = "rbxassetid://90634108999362", faceR = 124, needle = Color3.fromRGB(238, 124, 52), needleW = 6, hubRing = Color3.fromRGB(46, 48, 54), hubR = 16 },
+		{ faceless = true, image = "rbxassetid://81321173656948", faceR = 124, needle = Color3.fromRGB(238, 124, 52), needleW = 6, hubRing = Color3.fromRGB(46, 48, 54), hubR = 16 },
 	},
 	bugotti_chiron = { { faceless = true, needle = Color3.fromRGB(225, 240, 255), needleW = 5 } },
 	bugotti_chiron_pursport = { { faceless = true, needle = Color3.fromRGB(225, 240, 255), needleW = 5 } },
@@ -977,32 +988,17 @@ local function coverParts(cf: CFrame, w: number, h: number, color: Color3, disc:
 	return out
 end
 
--- a plate of ours over the moulded badge on a hub (metres from the wheel's centre at wheelbase wb, +Z
--- towards the driver): for models whose badge is part of the shape, not only its picture
-local HUB_PLATES: { [string]: { at: Vector3, w: number, h: number, text: string, wb: number } } = {
-	dearb_focus_rs = { at = Vector3.new(0, -0.0084, 0.071), w = 0.09, h = 0.042, text = "", wb = 2.65 },
+-- a round leather cap over a maker's mark that is pressed into the hub's own shape (metres from the wheel's centre at
+-- wheelbase wb, +Z towards the driver; w = across). It fills the round pad, so it reads as the pad itself. No words on it.
+-- (28 Dec 2026: the Focus's square plate is gone, its hub has a blank oval of its own; measured with tools/cars/carfix_geo.py)
+local HUB_PLATES: { [string]: { at: Vector3, w: number, wb: number } } = {
+	bentlee_bentayga = { at = Vector3.new(0.001, -0.0277, 0.0567), w = 0.0873, wb = 2.995 },
 }
 
-local function hubPlateParts(plate: { at: Vector3, w: number, h: number, text: string, wb: number }, spm: number): { Template }
+local function hubPlateParts(plate: { at: Vector3, w: number, wb: number }, spm: number): { Template }
 	local pos = plate.at * spm
-	local out = coverParts(CFrame.lookAt(pos, pos + Vector3.zAxis), plate.w * spm, plate.h * spm, Color3.fromRGB(20, 21, 24), false, nil)
-	local base = out[1].part
-	local gui = Instance.new("SurfaceGui")
-	gui.Name = "HubPlate"
-	gui.Face = Enum.NormalId.Front
-	gui.CanvasSize = Vector2.new(270, 126)
-	gui.LightInfluence = 1
-	gui.Parent = base
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.AnchorPoint = Vector2.new(0.5, 0.5)
-	l.Position = UDim2.fromScale(0.5, 0.5)
-	l.Size = UDim2.fromScale(0.8, 0.6)
-	l.Font = Enum.Font.GothamBlack
-	l.Text = plate.text
-	l.TextScaled = true
-	l.TextColor3 = EMBLEM_SILVER
-	l.Parent = gui
+	local out = coverParts(CFrame.lookAt(pos, pos + Vector3.zAxis), plate.w * spm, plate.w * spm, Color3.fromRGB(49, 50, 52), true, nil)
+	out[1].part.MaterialVariant = "CL_CabinLeather"
 	return out
 end
 

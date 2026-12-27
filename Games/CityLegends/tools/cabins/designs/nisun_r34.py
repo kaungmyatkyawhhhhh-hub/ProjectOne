@@ -154,7 +154,7 @@ def dash(c):
     add = c.add; F = A(*FACE); L_ = A(*LIDS); XS = np.r_[-.715, -.706, -.690, -.6885, -.628, -.6265, -.56, -.46, -.36, -.27, -.21, -.17, -.125]
     def top(x): w = float(ZW(abs(x))); return A((w-.020, .2300), (w+.004, .2330), (w+.030, .2335), (min(w+.10, -.70), .2320)) if w < -.80 else A((w-.012, .2290), (w-.006, .2300), (w, .2310), (max(w+.02, -.70), .2300))
     def prof(x):                                                                             # the outer end rounds off towards the door
-        e = np.clip((abs(x)-.690)/.025, 0, 1)**2; q = np.r_[top(x), F]; q = q.copy(); q[4:, 0] -= .030*e; q[:, 1] -= .012*e*(q[:, 1] > .15)+.0045*float(smooth(-.175, -.150, x))*(x < 0); q[:4, 0] += .022*float(smooth(.655, .690, abs(x)))*np.array([1, 1, .8, .3]); return q
+        e = np.clip((abs(x)-.690)/.025, 0, 1)**2; q = np.r_[top(x), F]; q = q.copy(); q[4:, 0] -= .030*e; q[:, 1] -= .012*e*(q[:, 1] > .15)+.0130*float(smooth(-.190, -.163, x))*(x < 0); q[:4, 0] += .022*float(smooth(.655, .690, abs(x)))*np.array([1, 1, .8, .3]); return q
     vent_ = (lambda s: lambda Q: np.all((np.abs(Q[..., 0]-s*.6575) < .0316) & (Q[..., 1] < .187) & (Q[..., 1] > .079), 1))
     for s, xs in ((-1, XS), (1, np.r_[.505, .54, .58, .6265, .628, .6885, .690, .706, .715])):
         P = np.array([[(x, y, z) for z, y in prof(x)] for x in xs]); g = skin(P, [vent_(s)]); g = facing(g, (0, .5, 1)); add('Hard', g, tone(g[0], DASH, .10, .12, 4), crease=60)
@@ -200,11 +200,11 @@ def middle(c):
         g = facing(grid(np.array(G)), (0, .3, 1)); add('Hard', g, tone(g[0], DASH, .10, .10, 6), crease=60)
         # below: the flank of the tunnel, from the leg down to the carpet
         k = np.where(C_[:, 1] < .07)[0]; R = []
-        for i in k: x = float(LEGX(C_[i, 1])); z, y = C_[i]; R.append([(s*(x+.0270), y-.004, z-.006), (s*(x+.0330), y-.022, z-.022), (s*(x+.0390), min(y-.10, -.12), z-.05), (s*(x+.0480), -.30, min(z-.05, -.30)), (s*(x+.0560), -.410, min(z-.05, -.30))])
+        for i in k: x = float(LEGX(C_[i, 1])); z, y = C_[i]; R.append([(s*(x+.0295), y-.0110, z-.0130), (s*(x+.0330), y-.022, z-.022), (s*(x+.0390), min(y-.10, -.12), z-.05), (s*(x+.0480), -.30, min(z-.05, -.30)), (s*(x+.0560), -.410, min(z-.05, -.30))])
         g = facing(grid(np.array(R)), (s, 0, 0)); add('Hard', g, tone(g[0], HARD, .10, .10, 8), crease=60)
         P = np.array([[(s*.150, y, z) for z in (-.80, -.62, -.46)] for y in (.05, -.12, -.28, -.4050)]); add('Carpet', facing(grid(P), (s, 0, 0)), FLOOR)
     # shelf in front of the pod, its fold, the band over the vents
-    S = [(-.660, .2275), (-.600, .2140), (-.566, .2030), (-.546, .1970), (-.531, .1910), (-.5215, .1835), (-.5180, .1790), (-.5172, .1762), (-.5130, .1755), (-.5080, .1700), (-.5040, .1640)]
+    S = [(-.650, .2185), (-.600, .2140), (-.566, .2030), (-.546, .1970), (-.531, .1910), (-.5215, .1835), (-.5180, .1790), (-.5172, .1762), (-.5130, .1755), (-.5080, .1700), (-.5040, .1640)]
     P = np.array([[(x, y, z) for z, y in S] for x in (-.1330, -.05, .05, .1330)]); g = facing(grid(P), (0, 1, .5)); add('Hard', g, tone(g[0], DASH, .08, .10, 6), crease=38)
     pod(c); vents(c); clima(c); radio(c); ash(c)
 def pod(c):
@@ -236,7 +236,7 @@ def clima(c):
     for x, w in ((18, 24), (50, 27), (78, 35), (114, 29), (151, 28)):
         for y in (31.5, 44.6): h = 11.6; q = (u[0]+x/236*(u[2]-u[0]), u[3]-(y+h)/63*(u[3]-u[1]), u[0]+(x+w)/236*(u[2]-u[0]), u[3]-y/63*(u[3]-u[1])); c.add('Detail', shift(key(w/1000, h/1000, .0045, .0012, q), X(x+w/2), Y(y+h/2), .0040), fr=f, keep=True)
     c.look('r34Lcd', font='Arimo', bg=(134, 139, 114), fg=(32, 35, 28), dim=(104, 108, 88), acc=(32, 35, 28), lcd=True); c.screen('climate', 'r34Lcd', *on_pic(f, W, H, 62, 8.6, 176, 22.2), glass=False)
-    k = f.at(X(212), Y(34), 0); add('Detail', dye(c, lathe([(.0160, .0066), (.0170, .0050), (.0172, 0)], 28), 'disc'), fr=k); pr = [(0, .0190), (.0112, .0190), (.0132, .0176), (.0142, .0150), (.0150, .0040), (.0152, 0)]; g = lathe(pr, 24); V = g[0].copy(); a = np.arctan2(V[:, 1], V[:, 0]); s = (V[:, 2] > .001) & (V[:, 2] < .018); V[s, :2] *= (1-.05*(np.round(a[s]/(2*pi/24)) % 2))[:, None]; add('Detail', dye(c, (V, g[1]), 'steel'), fr=k, crease=40)
+    k = f.at(X(212), Y(34), 0); add('Detail', dye(c, lathe([(.0158, .0030), (.0172, .0022), (.0176, 0)], 28), 'disc'), fr=k); pr = [(0, .0190), (.0112, .0190), (.0132, .0176), (.0142, .0150), (.0150, .0040), (.0152, 0)]; g = lathe(pr, 24); V = g[0].copy(); a = np.arctan2(V[:, 1], V[:, 0]); s = (V[:, 2] > .001) & (V[:, 2] < .018); V[s, :2] *= (1-.05*(np.round(a[s]/(2*pi/24)) % 2))[:, None]; add('Detail', dye(c, (V, g[1]), 'steel'), fr=k, crease=40)
 def silver(c, g, box, name='silver'): return pics(c, name, g, box)
 def radio(c):
     """The brushed silver plate, two units of one height in it, the round volume knob."""
@@ -272,7 +272,7 @@ def brow(c):
     g = facing(grid(np.array(R)), (0, 1, .2)); add = c.add; col = tone(g[0], DASH, .10, .11, 4); dark = np.repeat(np.array([.52, .62, .80, .95, 1, 1, 1, 1]+[1]*6), len(E))[:, None]; add('Hard', g, col*dark, crease=60)
 def cluster(c):
     add = c.add; D = Small(D_, SC); W, H = PLW/1000, PLH/1000
-    add('Hard', facing(grid(np.array([[D((x*w, y, -.0078)) for x in (-1, 0, 1)] for y, w in ((-.085, .205), (.010, .205), (.050, .178), (.082, .125))])), D.z), (15, 15, 17)); add('Hard', facing(grid(np.array([[(x, y, z) for x in (.200, CX, .474)] for y, z in ((.264, -.549), (.258, -.600))])), (0, -1, 0)), (14, 14, 16))
+    add('Hard', facing(grid(np.array([[D((x*w, y, -.0078)) for x in (-1, 0, 1)] for y, w in ((-.085, .205), (.010, .205), (.050, .178), (.082, .125))])), D.z), (15, 15, 17)); add('Hard', facing(grid(np.array([[(x, y, z) for x in (.200, CX, .474)] for y, z in ((.2575, -.549), (.2500, -.600))])), (0, -1, 0)), (14, 14, 16))
     o = pm([(1, 123), (1, 66), (3.5, 63.5), (53, 62.5), (59, 58), (74, 18), (79, 13), (134, 1), (138, 2.5), (146, 14), (150, 15.5), (193, 15.5), (197, 14), (205, 2.5), (209, 1), (264, 13), (269, 18), (284, 58), (290, 62.5), (339.5, 63.5), (342, 66), (342, 123), (250, 119.5), (171.5, 118), (93, 119.5)])
     o = poly(o, [.003, .001, .001, .006, .004, .006, .006, .003, .002, .003, .003, .003, .003, .002, .003, .006, .006, .004, .006, .001, .001, .003, .02, .05, .02], 2); face = (((113, 57), .0500), ((231, 57), .0500), ((32, 92.5), .0268), ((311, 92.5), .0268))
     holes = [(circle(R, 44 if R > .04 else 28, *pm([q])[0]), .0042, .0010) for q, R in face]
@@ -336,11 +336,11 @@ def console(c):
     hole = lambda Q: np.all((np.abs(Q[..., 0]) < .115) & (Q[..., 1] > -.166) & (Q[..., 2] < -.140) & (Q[..., 2] > -.310), 1); g = facing(skin(P, [hole]), (0, 1, 0)); add('Hard', g, tone(g[0], HARD, .10, .10, 7), crease=55)
     # silver frame round the sewn boot; its right side makes room for the hand brake
     G = Fr.look((LEV[0], -.1505, LEV[2]), (0, 1, .045), (0, 0, -1)); o = poly([(-.0980, -.1150), (.0420, -.1150), (.0470, -.0600), (.0860, .0180), (.1020, .0900), (.1010, .1130), (-.0950, .1130), (-.1010, .0600)], [.012, .010, .03, .05, .02, .004, .004, .06], 4); h = poly([(-.0520, -.0780), (.0360, -.0780), (.0600, .0780), (-.0640, .0780)], [.024, .020, .024, .024], 5)
-    c.add('Detail', silver(c, plate(o, .010, .0020, [(h, .0060, .0030)], seg=2), (-.112, -.116, .112, .114)), fr=G.at(0, 0, .0026)); add('Hard', plate(rect(.2080, .2400, .004, 2), .012, .001, [(inset(h, .0035), .006, .0010)]), (30, 31, 34), G.at(0, 0, -.0022))
+    c.add('Detail', silver(c, plate(o, .010, .0020, [(h, .0060, .0030)], seg=2), (-.112, -.116, .112, .114)), fr=G.at(0, 0, .0026)); add('Hard', plate(rect(.2080, .1700, .003, 2), .012, .001, [(inset(h, .0035), .006, .0010)]), (30, 31, 34), G.at(0, 0, -.0022))
     # boot: leather with a sewn seam in front and soft folds
     B = G.at(0, 0, -.0064); g = boot(inset(h, .0015), (0, .004, .0150), .0760, folds=4, rings=10, n=30, wave=.0062, seed=5); add('Leather', g, LEA, B, 80); ribbon(c, 'Detail', *Seam(c, B([(0, -.066, .012), (.0010, -.044, .036), (0, -.014, .070)]), (0, -.55, -1)), 'dark', .0050)
     # the lever: silver face with the gear picture, black leather cheeks
-    b = LEV+A(0, .058, -.004); tip = LEV+A(.0010, .1360, .0100); ax = unit(tip-b); k = Fr.look(b, ax, (0, 0, -1)); add('GearLever', lathe([(.0170, .0040), (.0190, .0070), (.0190, .0120), (.0160, .0150)], 20), (30, 30, 32), k); add('GearLever', tube([k([0, 0, -.030]), k([0, 0, .020])], .0070, 10, k.y, caps=False), (110, 111, 114))
+    b = LEV+A(0, .058, -.004); tip = LEV+A(.0010, .1360, .0100); ax = unit(tip-b); k = Fr.look(b, ax, (0, 0, -1)); add('GearLever', lathe([(.0160, .0150), (.0190, .0120), (.0190, .0070), (.0170, .0040)], 20), (30, 30, 32), k); add('GearLever', tube([k([0, 0, -.030]), k([0, 0, .020])], .0070, 10, k.y, caps=False), (110, 111, 114))
     rg = [(.0130, .0125, .0125, 0), (.0200, .0150, .0150, 0), (.0290, .0162, .0164, .001), (.0380, .0192, .0200, .003), (.0480, .0218, .0234, .004), (.0580, .0226, .0248, .005), (.0670, .0212, .0236, .005), (.0735, .0178, .0202, .0045), (.0775, .0124, .0144, .004)]; n = 28; R = np.array([k(np.c_[circle(a, n, 0, dy, ry=e), np.full(n, z)]) for z, a, e, dy in rg]); g = loft(R, cap1=True)
     q_ = g[1]; a_ = q_ % n; j_ = np.where(a_.max(1)-a_.min(1) > n/2, n-1, a_.min(1)); r_ = q_.min(1)//n; an = (j_+.5)/n*360; chk = ((np.minimum(an, 360-an) < 52) | (np.abs(an-180) < 52)) & (r_ >= 1) & (r_ <= 6) & (q_.max(1) < n*len(rg)); add('GearLever', (g[0], g[1][chk]), (30, 30, 33), None, 60)
     f = Fr.look(k([0, -.0110, .0742]), k.z*.90-k.y*.42, k.y); u = c.sheet.uv['knob']; w, h_ = .0215, .0336; t = f.inv(g[0]); u_, v_ = np.clip(t[:, 0]/w+.5, .02, .98), np.clip(t[:, 1]/h_+.5, .02, .98)   # the silver face carries the gear picture; past its edge the plain rim colour runs on
@@ -442,7 +442,7 @@ def seatbase(c, x0, out):
         if s == out: add('Hard', disc(hl, -.0110), (22, 22, 24), h); add('Hard', plate(poly([(-.018, -.010), (.018, -.010), (.014, .010), (-.014, .010)], .004, 2), .008, .0025), (52, 53, 57), h.at(-s*.250, -.2380, .0010)); e = h.at(-s*.1000, -.3300, .0010); add('Hard', lathe([(0, .0200), (.0210, .0195), (.0320, .0155), (.0350, .0070), (.0355, 0)], 24), (44, 45, 49), e, 50); add('Hard', lathe([(.0365, .0010), (.0440, .0050), (.0480, 0)], 24), (40, 41, 45), e, 50)
     for s in (-1, 1): add('Hard', bar(.034, .52, .040, faces='FLRUD'), (22, 22, 24), Fr(A(x0+s*.17, -.352, .090), (1, 0, 0), (0, 0, -1)))
     add('Hard', facing(grid(np.array([[[x0+x, y, z] for x in (-.215, .215)] for y, z in ((-.318, -.1700), (-.372, -.1500), (-.385, -.08))])), (0, 0, -1)), (24, 24, 26))
-    q = A(x0-out*.2700, -.2050, .1750); f3 = Fr(q, (0, .22, -1), (0, 1, 0)) if out < 0 else Fr(q, (0, -.22, 1), (0, 1, 0)); add('Hard', rbox(.028, .110, .019, .005), (20, 20, 22), f3); add('Detail', dye(c, rbox(.0215, .022, .0130, .003), 'buckle'), fr=f3.at(0, .0540, 0))
+    q = A(x0-out*.2700, -.2050, .1750); f3 = Fr(q, (0, .22, -1), (0, 1, 0)) if out < 0 else Fr(q, (0, -.22, 1), (0, 1, 0)); add('Hard', rbox(.028, .110, .019, .005), (20, 20, 22), f3); add('Detail', dye(c, rbox(.0215, .018, .0130, .003), 'buckle'), fr=f3.at(0, .0620, 0))
 
 # ---------------------------------------------------------------- 7. the rear seat, side cards, shelf edge
 def rear(c):
@@ -455,13 +455,13 @@ def rear(c):
     P = np.zeros((len(H), len(X), 3))
     for i, h in enumerate(H):
         d = min([abs(h-s) for s in (.10, .175, .25, .325, .40)]); inm = (ax > .20) & (ax < .46); pf = (.0060*(1-np.exp(-(d/.013)**2))-(.0045 if d < 1e-4 else 0))*np.sqrt(np.clip(1-((ax-.33)/.135)**2, 0, 1))*inm; hd = .020*smooth(.40, .44, h)*np.sqrt(np.clip(1-((ax-.33)/.128)**4, 0, 1))*inm
-        e = np.sqrt(np.clip(1-((h-.500)/.072), 0, 1)) if h > .50 else 1.; e = min(1., e*1.05); z = (side(ax)*np.interp(h, [0, .15, .40, .572], [1., 1, .8, .55])+pf+hd-.0045*gro+.030)*(.15+.85*e); lo = .012*smooth(.05, .0, h); P[i] = base+up_*h+fw*(z-lo)[:, None]; P[i, :, 0] = X
+        e = np.sqrt(np.clip(1-((h-.500)/.072), 0, 1)) if h > .50 else 1.; e = min(1., e*1.05); z = (side(ax)*np.interp(h, [0, .15, .40, .572], [1., 1, .8, .55])+pf+hd-.0045*gro+.0345+.009*smooth(.17, .10, ax)*smooth(.24, .08, h))*(.15+.85*e); lo = .012*smooth(.05, .0, h); P[i] = base+up_*h+fw*(z-lo)[:, None]; P[i, :, 0] = X
     T = np.ones((len(H)-1, len(X)-1), int); a = (np.abs(X[:-1])+np.abs(X[1:]))/2; hm = (H[:-1]+H[1:])/2; T[:, a < .060] = 0; T[(hm[:, None] < .40) & (a[None] > .20) & (a[None] < .46)] = 0; T[(hm[:, None] >= .40) & (a[None] > .20) & (a[None] < .46)] = 2
     quilt(c, P, T, A(0, .3, -1), {0: ('Suede', SUE), 1: ('', None), 2: ('Suede', (45, 47, 52))})
     top = P[-1]; g = grid(np.array([top, top+A(0, .004, .020), top+A(0, .004, .10), top*[1, 0, 0]+A(0, .3420, 1.1600)])); add('Suede', facing(g, (0, 1, 0)), (45, 47, 52), None, 60)
     # the cushion
     Xc = X*1.; Zs = np.array([.885, .800, .730, .660, .600, .550, .512, .486, .470, .464, .468]); Yc = np.array([-.1800, -.1780, -.1700, -.1600, -.1520, -.1490, -.1530, -.1660, -.1900, -.2400, -.3500]); P = np.zeros((len(Zs), len(Xc), 3))
-    for i, (z, y) in enumerate(zip(Zs, Yc)): b = np.interp(ax, [0, .055, .085, .130, .20, .46, .52, .58, .612, .62], [.030, .030, .026, .012, 0, 0, .008, .020, .012, -.010])*np.interp(z, [.464, .49, .60, .88], [.2, .8, 1, 1]); mid_ = (ax < .085); P[i] = np.stack([Xc, y+b-.0040*gro*(z > .50)-(.004*np.cos((z-.55)*60)*((ax > .2) & (ax < .46)) if .55 < z < .85 else 0), np.full(len(Xc), z)+.012*smooth(.40, .62, ax)*(z < .5)-.010*smooth(.10, .0, ax)*(z < .56)], 1)
+    for i, (z, y) in enumerate(zip(Zs, Yc)): b = np.interp(ax, [0, .055, .085, .130, .20, .46, .52, .58, .612, .62], [.030, .030, .026, .012, 0, 0, .008, .020, .012, -.010])*np.interp(z, [.464, .49, .60, .80, .885], [.2, .8, 1, .9, -.3]); mid_ = (ax < .085); P[i] = np.stack([Xc, y+b-.0040*gro*(z > .50)-(.004*np.cos((z-.55)*60)*((ax > .2) & (ax < .46)) if .55 < z < .85 else 0), np.full(len(Xc), z)+.012*smooth(.40, .62, ax)*(z < .5)-.010*smooth(.10, .0, ax)*(z < .56)], 1)
     T = np.ones((len(Zs)-1, len(Xc)-1), int); zm = (Zs[:-1]+Zs[1:])/2; T[(zm[:, None] > .60) & (a[None] > .20) & (a[None] < .46)] = 0; T[:, a < .060] = 0; T[zm < .478] = 2; quilt(c, P, T, A(0, 1, -.3), {0: ('Suede', SUE), 1: ('', None), 2: ('Suede', (40, 42, 47))})
     for s in (-1, 1):                                                                        # belts over the shoulders, tongue, buckle
         q = [base*[0, 1, 1]+A(s*x, 0, 0)+up_*h+fw*d for x, h, d in ((.480, .585, .020), (.484, .560, .050), (.492, .45, .068), (.505, .30, .074), (.516, .12, .074), (.522, .02, .070))]; belt(c, q, nrm=(1, 0, 0), col=(33, 34, 37)); add('Hard', rbox(.080, .020, .050, .006), (30, 30, 33), Fr((s*.480, .3790, 1.0600))); f = Fr.look(q[3]+fw*.004, fw, up_); add('Detail', plate(rect(.052, .030, .004, 2), .003, .0008), fr=f, sw='satin'); add('Hard', bar(.050, .018, .010, .002), (24, 24, 26), f.at(0, .020, .006))
@@ -530,22 +530,31 @@ def old(c, car):
         else:
             pil = (x > .45) & (y > .212) & ~((z > .37) & (z < .56) & (y < .572)) & ~((x < .625) & (y < .42) & (z > -.55) & (z < .50)); sil = (x > .70) & (y <= .212) & ((z < .455) | (ax > .775)) & ~((z > -.80) & (z < .45) & (y > -.30) & (ax < .74)); keep = pil | sil | (z < -.985) | (y > .5); c.raw('Hard', thin(p[keep & (pil | (y > .5))], .0015), PILL, 45, 'old'); c.raw('Hard', thin(p[keep & ~(pil | (y > .5))], .0020), (26, 26, 28), 45, 'old')
         c.taken[k] = keep
+def under(c, far=.012):
+    """Old pieces that lie right behind the shape added last, all of the triangle, go: nobody sees them and they would flicker."""
+    T = Tree(c.L[-1]['p']); w = np.array([[.34, .33, .33], [.96, .02, .02], [.02, .96, .02], [.02, .02, .96]])
+    for l in c.L[:-1]:
+        if l['tag'] != 'old' or not len(l['p']): continue
+        p = l['p']; n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])); hid = np.ones(len(p), bool)
+        for q in w: hid &= T.hit(np.einsum('j,njc->nc', q, p), n, far)[1] >= 0
+        l.update({q: l[q][~hid] for q in ('p', 'n', 'uv', 'c')})
 def roof(c, car):
     add = c.add; Yp = [.236, .28, .32, .36, .40, .44, .48, .52, .56, .588]; Xp = [.662, .6475, .6335, .6185, .6005, .5805, .5585, .5345, .5075, .4800]; Zp = [.5180, .5030, .4950, .4850, .4760, .4650, .4540, .4410, .4230, .4080]
     for s in (-1, 1):                                                                       # the pillar behind the door: one smooth black panel with round edges
         G = np.array([[(s*(x+a), y, z+d) for d, a in ((-.052, .064), (-.043, .030), (-.034, .0085), (-.022, .0010), (0, 0), (.022, .0010), (.034, .0085), (.042, .030), (.050, .064))] for x, y, z in zip(Xp, Yp, Zp)]); add('Hard', facing(grid(G), (-s, 0, 0)), PILL, crease=70)
     F_ = [(.225, .701, -.798, .675, -.741, .677, -.668, .716, -.660), (.26, .683, -.742, .657, -.687, .658, -.622, .700, -.614), (.32, .648, -.645, .628, -.593, .628, -.535, .672, -.527), (.38, .620, -.549, .592, -.500, .592, -.447, .636, -.435), (.44, .584, -.451, .562, -.408, .562, -.353, .606, -.342), (.48, .557, -.383, .535, -.340, .539, -.285, .580, -.275), (.52, .529, -.317, .507, -.270, .512, -.206, .550, -.195), (.541, .5125, -.277, .4910, -.226, .5005, -.181, .539, -.168)]
     for s in (-1, 1):                                                                       # the windscreen pillar: smooth, round edges, its top end tucked under the roof lining
-        G = np.array([[(s*x, y, z) for x, z in ((f+.003, g-.003), (f-.0040, g+.0040), ((f+i)/2-.0060, (g+j)/2+.0010), (i-.0050, j-.0100), (i-.0062, j+.0040), (r-.0062, k-.0140), (r-.0035, k-.0010), (r+.0080, k+.0050), (o, l+.0050))] for y, f, g, i, j, r, k, o, l in F_]); e = G[-1].copy(); e[:, 0] += s*.012; e[:, 1] -= .006; add('Hard', facing(grid(np.r_[G, e[None]]), (-s, 0, 1)), PILL, crease=70)
+        G = np.array([[(s*x, y, z) for x, z in ((f+.003, g-.003), (f-.0040, g+.0040), ((f+i)/2-.0085, (g+j)/2+.0015), (i-.0075, j-.0100), (i-.0088, j+.0040), (r-.0088, k-.0140), (r-.0055, k-.0005), (r+.0080, k+.0050), (o, l+.0050))] for y, f, g, i, j, r, k, o, l in F_]); e = G[-1].copy(); e[:, 0] += s*.012; e[:, 1] -= .006; add('Hard', facing(grid(np.r_[G, e[None]]), (-s, 0, 1)), PILL, crease=70); under(c)
     for s in (-1, 1):
-        add('Suede', rbox(.400, .150, .013, .0060, 1), ROOF, Fr((s*.300, .5710, -.1960), (1, -s*.06, 0), (0, -.24, -1)), 60); add('Hard', bar(.050, .009, .006, .002), (100, 100, 99), Fr.look((s*.300, .5740, -.1230), (0, -1, .1), (0, 0, -1)))
+        add('Suede', rbox(.400, .150, .013, .0060, 1), ROOF, Fr((s*.300, .5678, -.1960), (1, -s*.06, 0), (0, -.24, -1)), 60); add('Hard', bar(.050, .009, .006, .002), (100, 100, 99), Fr.look((s*.300, .5740, -.1230), (0, -1, .1), (0, 0, -1)))
     f = Fr.look((0, .5870, -.1550), (0, -1, -.17), (0, 0, -1)); add('Hard', plate(rect(.115, .090, .014, 3), .020, .005, seg=2), (112, 112, 111), f.at(0, 0, .0060), 50); add('Detail', plate(rect(.036, .046, .006, 2), .004, .0014), fr=[f.at(a*.030, .010, .0090) for a in (-1, 1)], sw='lamp'); add('Hard', key(.016, .009, .004, .001), (52, 52, 55), [f.at(x, -.030, .0085) for x in (-.020, .020)])
-    G = car.P['SeeThrough_Window']; l = comps(G); [c.glass_band(w, .036, side=.016, off=.006, step=.10) for w in (G[l == i] for i in np.unique(l)) if np.ptp(w[..., 0]) > 1 and w[..., 2].mean() < 0]      # windscreen: black edge
+    G = car.P['SeeThrough_Window']; l = comps(G); [c.glass_band(w, .036, side=.016, off=.008, step=.07) for w in (G[l == i] for i in np.unique(l)) if np.ptp(w[..., 0]) > 1 and w[..., 2].mean() < 0]; b = c.L[-1]; k = ~((b['p'][..., 1].max(1) > .53) & (np.abs(b['p'][..., 0]).max(1) < .52)); [b.update({q: b[q][k]}) for q in ('p', 'n', 'uv', 'c') if len(b[q]) == len(k)]      # windscreen: black edge, not along the roof (the lining closes it there)
     c.mirror(Fr.look((0, .4980, -.3480), (.36, -.03, 1)), w=.236, h=.062, d=.034, stem=(0, .5740, -.3230), part='Detail')
     for s in (-1, 1):                                                                       # belts from the pillar to the sill
         belt(c, [(s*.6100, .358, .4640), (s*.630, .250, .4550), (s*.652, .040, .440), (s*.662, -.200, .420), (s*.668, -.370, .400)], nrm=(.15*s, 0, 1), col=(33, 34, 37)); add('Hard', rbox(.022, .062, .046, .006), (30, 30, 32), Fr((s*.6120, .372, .4720))); add('Detail', bar(.052, .034, .003, faces='FUDLR'), fr=Fr.look((s*.6530, .040, .4340), (-s*.35, 0, -1)), sw='satin')
 def floor(c):
     add = c.add; Zf = [(-.690, .060), (-.725, -.100), (-.738, -.290), (-.700, -.372), (-.620, -.4040), (-.20, -.4050), (.20, -.4055), (.490, -.4060)]; [add('Carpet', facing(grid(np.array([[[s*x, y, z] for x in (.1175, .40, .745)] for z, y in Zf])), (0, 1, .4)), FLOOR, crease=60) for s in (-1, 1)]
+    [add('Carpet', facing(grid(np.array([[[s*x, y, z] for x, y in ((.7450, -.4052), (.7710, -.4040), (.7755, -.3885), (.7870, -.3870))] for z in (-.625, -.20, .20, .490)])), (0, 1, 0)), (24, 24, 27), crease=50) for s in (-1, 1)]                      # over the edge of the sill, under the shut door
     add('Carpet', facing(grid(np.array([[[x, y, z] for x, y in ((-.1160, -.4200), (-.1130, -.350), (-.074, -.2640), (-.050, -.2580), (.050, -.2580), (.074, -.2640), (.1130, -.350), (.1160, -.4200))] for z in (.325, .478)])), (0, 1, 0)), FLOOR, crease=60)
     for s in (1, -1): o = poly([(.190, .620), (.200, .650), (.600, .650), (.655, .560), (.655, .060), (.190, .060)], .03, 3)*[s, 1]; o = o if Polygon(o).exterior.is_ccw else o[::-1]; add('Carpet', plate(o, .006, .003), (21, 21, 24), Fr.look((0, -.3990, 0), (0, 1, 0), (0, 0, -1)))
     for s in (-1, 1): add('Carpet', facing(grid(np.array([[[s*x, y, z] for z in (-.76, -.66, -.575)] for x, y in ((.7400, -.4040), (.7380, -.25), (.7250, -.08), (.7180, .04))])), (-s, 0, 0)), (25, 25, 28), crease=60)
@@ -579,7 +588,7 @@ def door(c, car, s):
     n, w, L = ('win4', .0440, .0990) if s > 0 else ('win1', .0330, .0520); z0 = -.4300; y0 = float(ya(z0)); xx = float(X(z0, y0-.012)); f = Fr.look((xx+.0175, y0+.0030, z0), (-.36, .93, -.02), (0, .02, -1)); u = c.sheet.uv[n]; c.add(D+'.Hard', plate(rect(w+.010, L+.014, .006, 3), .016, .003), (34, 35, 38), f.at(0, 0, .0010), 50); f = f.at(0, 0, .0048); c.add(det, plate(rect(w, L, .004, 2), .005, .0010, uvbox=(-w/2, -L/2, w/2, L/2, *u)), fr=f, keep=True); W_, H_ = (40, 90) if s > 0 else (28, 44)
     for x, y, a, b in ([(4, 40, 14, 15), (22, 40, 14, 15), (3, 62, 15.6, 24), (21.4, 62, 15.6, 24)] if s > 0 else [(5, 8, 18, 26)]): b4 = (u[0]+x/W_*(u[2]-u[0]), u[3]-(y+b)/H_*(u[3]-u[1]), u[0]+(x+a)/W_*(u[2]-u[0]), u[3]-y/H_*(u[3]-u[1])); kx, ky = w/W_, L/H_; g = key(a*kx, b*ky, .005, .0014, b4); V = g[0].copy(); V[:, 2] += np.where(V[:, 2] > -.004, -V[:, 1]/(b*ky)*.0030, 0); c.add(det, shift((V, g[1], g[2]), (x+a/2)*kx-w/2, L/2-(y+b/2)*ky, .0046), fr=f, keep=True)
     if s > 0: c.add(det, pics(c, n, shift(lathe([(0, .0052), (.0070, .0046), (.0092, .0010)], 16), 0, L/2-19*L/90, 0), (-w/2, -L/2, w/2, L/2)), fr=f, keep=True)
-    zs = np.array([-.250, -.10]); o = np.array([(z, ya(z)+d) for z, d in ((-.262, -.034), (-.105, -.034), (-.098, -.014), (-.255, -.014))]); on(poly(o, .007, 3), .0040, .006, .0020, 'Hard', (42, 43, 47), holes=[(inset(poly(o, .007, 3), .0050), .004, .001)], nx=2, ny=1); on(inset(poly(o, .007, 3), .0046), .0008, .001, 0, 'Hard', (9, 9, 10), nx=2, ny=1)
+    zs = np.array([-.250, -.10]); o = np.array([(z, ya(z)+d) for z, d in ((-.262, -.034), (-.105, -.034), (-.098, -.014), (-.255, -.014))]); on(poly(o, .007, 3), .0080, .009, .0024, 'Hard', (42, 43, 47), holes=[(inset(poly(o, .007, 3), .0050), .006, .001)], nx=2, ny=1); on(inset(poly(o, .007, 3), .0046), .0038, .001, 0, 'Hard', (9, 9, 10), nx=2, ny=1)
     # pocket with its raised lip, speaker mesh, the red lamp at the back
     x0 = float(X(-.36, -.216)); f = Fr.look((x0-.0008, -.2160, -.3600), out, (0, 1, 0)); o = poly([(-.1610, -.0470), (.1610, -.0470), (.1610, .0470), (-.1610, .0470)], .014, 4); bezel(c, D+'.Hard', f, o, .0120, .0060, .0180, (46, 47, 51), (17, 17, 19), .006); q_ = [f((a, -.0080+.002*np.sin(a*20), .0070)) for a in np.linspace(-.154, .156, 5)]; c.add(D+'.Hard', facing(grid(np.array([q_, [f((a, -.0490, .0085)) for a in np.linspace(-.151, .156, 5)]])), out), (47, 48, 52)); c.add(D+'.Hard', tube(np.array(q_), .0048, 7, (0, 1, 0)), (50, 51, 55))
     o = poly([(-.722, -.150), (-.590, -.150), (-.545, -.180), (-.545, -.320), (-.660, -.320), (-.722, -.255)], [.02, .02, .03, .02, .05, .04], 4); on(o, .0044, .006, .0024, 'Detail', pic='mesh', nx=2, ny=2)

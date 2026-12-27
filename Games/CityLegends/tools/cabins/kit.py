@@ -148,7 +148,7 @@ def steering(c, fr, R=.1875, grip=.0155, part='Wheel', spokes=3, pad=None, col=(
         q = rad(ang); u, v = A(np.cos(q), np.sin(q)), A(-np.sin(q), np.cos(q)); off = (.10 if spokes == 3 and ang in (0, 180) else 0)*R; rg = []
         for k, w, th, z in ((.45, w0, .013, z0+.0065), (.63, w0, .013, z0+.0055), (.73, w1*.97, .0125, z0*.5), (.83, w1*1.16, .0125, z0*.2), (.93, w1*1.7, .012, z0*.04)):
             e = np.linspace(0, 2*pi, 16, endpoint=False); ce, se = np.cos(e), np.sin(e); wx = np.sign(ce)*np.abs(ce)**.6*w*R/2; wz = np.sign(se)*np.abs(se)**.75*th; mid = u*k*R+A(0, off*(1 if k < .7 else .8)); rg.append(np.c_[mid+wx[:, None]*v, z+wz])
-        c.add(part, grid(np.array(rg), cv=True), col, fr, 60)
+        c.add(part, flip(grid(np.array(rg), cv=True)), col, fr, 60)                          # (without flip the arms look inwards: you see through them)
     for x, y, w, h, pic in buttons: c.add('Wheel', key(w, h, .004), (28, 28, 30), fr.at(x, y, z0+.02))
     c.add(part, lathe([(.034, z0-.012), (.042, z0-.03), (.044, z0-.05)], 18), (22, 22, 24), fr)
 def column(c, fr, L=.2, w=.105, h=.095, col=(38, 39, 43), left=None, right=None, stalk=.135, reach=-.055):

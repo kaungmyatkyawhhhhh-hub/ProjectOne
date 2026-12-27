@@ -4,6 +4,9 @@ as the model, numbers bigger and darker, drawn at 800 px. No needle: the game tu
 Angles are the ones the needle uses (degrees clockwise from 12, CarSkin.DIAL_NEEDLES).
 
     python tools/lambo/gallardo_art.py outdir
+
+Two sets (28 Dec 2026, looked at on real photos): gallardo_rpm / gallardo_kmh, light faces with orange figures = the Superleggera
+(lambrini_lp570); lp560_rpm / lp560_kmh, black faces with grey-white figures = every other Gallardo (lambrini_lp560).
 """
 
 import math
@@ -24,6 +27,13 @@ ORANGE = (214, 92, 0)
 EDGE = (92, 44, 6)
 RED = (206, 22, 34)
 FACE = (240, 238, 232)
+SMALLPRINT = (70, 70, 74)
+
+
+def black():
+    """the LP560's colours (imports/refs/gallardo_lp560_cockpit.jpg, gallardo_cluster.jpg): black face, grey-white print, red from 8,500"""
+    global ORANGE, EDGE, FACE, SMALLPRINT, RED
+    ORANGE, EDGE, FACE, SMALLPRINT, RED = (222, 224, 226), (90, 92, 96), (13, 13, 15), (150, 152, 156), (214, 34, 30)
 
 
 def angle(table, v):
@@ -87,7 +97,7 @@ def rpm():
     for v in range(1, 11):
         a = angle(RPM, v)
         num(im, str(v), pol(a, 0.66), 92 if v < 10 else 86, RED if v >= 9 else ORANGE)
-    d.text((R, R - 0.42 * R), "giri x1000", font=font(ARIAL_B, 27 * Q), fill=(70, 70, 74), anchor="mm")
+    d.text((R, R - 0.42 * R), "giri x1000", font=font(ARIAL_B, 27 * Q), fill=SMALLPRINT, anchor="mm")
     lcd(im, (262, 590, 538, 690), [("5.24.2010", 262, 32, 36), ("9:28", 262, 72, 44)])
     return im
 
@@ -99,7 +109,7 @@ def kmh():
     for v in [20, 40, 70, 100, 130, 160, 190, 220, 250, 280, 310, 340]:
         a = angle(KMH, v)
         num(im, str(v), pol(a, 0.69), 50, ORANGE)
-    d.text((R, R - 0.42 * R), "km/h", font=font(ARIAL_B, 27 * Q), fill=(70, 70, 74), anchor="mm")
+    d.text((R, R - 0.42 * R), "km/h", font=font(ARIAL_B, 27 * Q), fill=SMALLPRINT, anchor="mm")
     lcd(im, (262, 590, 538, 690), [("0", 262, 32, 36), ("0.0", 262, 72, 44)])
     return im
 
@@ -107,7 +117,9 @@ def kmh():
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    for name, fn in (("gallardo_rpm", rpm), ("gallardo_kmh", kmh)):
+    for name, fn in (("gallardo_rpm", rpm), ("gallardo_kmh", kmh), ("lp560_rpm", rpm), ("lp560_kmh", kmh)):
+        if name == "lp560_rpm":
+            black()
         im = fn().resize((S, S), Image.LANCZOS)
         im.save(os.path.join(out, name + ".png"))
     print("ok")

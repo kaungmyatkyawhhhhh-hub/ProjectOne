@@ -27,7 +27,7 @@ INFO = dict(
     barrel_rgb=(214, 66, 22),
     caliper_rgb=(22, 22, 24),
     photo="BugottiV10",
-    tol=0.0022,
+    tol=0.0027,
 )
 
 
@@ -64,7 +64,7 @@ def build(w):
         edge=0.014,
         wall=lambda r: 0.26 - 0.10 * r if r < 0.862 else 0.03,
         draft=0.12,
-        relief=[sink(hub, 0.030, 0.085, soft=True), sink(w.hole(0.25, 0, 0.066), 0.012, 0.010), sink(ring(0.110, 0.117), 0.006, 0.003)],
+        relief=[sink(hub, 0.030, 0.085, soft=True), sink(w.hole(0.25, 0, 0.062), 0.012, 0.010)],
     )
     w.machined(w.hole(0.25, 0, 0.052))
     w.bolts(r=0.25, n=5, turn=w.turn, level=0.064, size=0.034)

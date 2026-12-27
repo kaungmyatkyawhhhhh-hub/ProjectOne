@@ -314,7 +314,7 @@ if MODE == "real" then
 		else
 			local own = small[car]
 			check(own ~= nil, "no dashboard and no small instruments")
-			check(own == nil or own.pic == nil or known(Live.IDS[own.pic]), "its small instruments have no picture")
+			check(own == nil or own.pic == nil or known(Live.IDS[own.pic]) or (own.was ~= nil and known(Live.IDS[own.was])), "its small instruments have no picture")
 		end
 		totals.needles += #seen
 		gone(d)

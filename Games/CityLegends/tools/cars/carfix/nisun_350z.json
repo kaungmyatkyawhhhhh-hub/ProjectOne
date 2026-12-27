@@ -1,61 +1,17 @@
 {
  "id": "nisun_350z",
- "paint": [
-  212,
-  96,
-  22
- ],
+ "paint": [212, 96, 22],
  "paint_why": "deep copper orange metallic: door of the real 2009 car in the sun is 187, 88, 36, ours came out pastel orange at 202, 137, 47 with 235, 120, 30 set",
  "cuts": [
-  {
-   "part": "Body_Trim",
-   "at": [
-    0,
-    0.11,
-    -0.02
-   ],
-   "mode": "split",
-   "about": true,
-   "boxes": [
-    [
-     -2.1,
-     -1.2,
-     -5.8,
-     -1.92,
-     -0.57,
-     -5.64,
-     10
-    ],
-    [
-     1.92,
-     -1.2,
-     -5.8,
-     2.1,
-     -0.57,
-     -5.64,
-     10
-    ]
-   ],
-   "look": "gloss",
-   "colour": [
-    184,
-    62,
-    12
-   ],
-   "why": "side marker in the front bumper is one plain deep amber piece on the real car (190, 80, 20), ours was a streaky dark photo"
-  }
+  {"part": "Body_Trim", "at": [0, 0.11, -0.02], "mode": "split", "about": true, "boxes": [[-2.1, -1.2, -5.8, -1.92, -0.57, -5.64, 10], [1.92, -1.2, -5.8, 2.1, -0.57, -5.64, 10]], "look": "gloss", "colour": [184, 62, 12], "why": "side marker in the front bumper is one plain deep amber piece on the real car (190, 80, 20), ours was a streaky dark photo"},
+  {"part": "Body_Trim", "at": [0, 0.11, -0.02], "mode": "split", "about": true, "boxes": [[-2.33, -1.1, 3.31, -2.2, -0.46, 3.72, 45], [-2.32, -1.1, -4.64, -2.19, -0.46, -4.23, 45], [2.19, -1.1, -4.64, 2.32, -0.46, -4.23, 45], [2.2, -1.1, 3.31, 2.33, -0.46, 3.72, 45]], "look": "gloss", "colour": [176, 138, 62], "why": "brake calipers are plain gold on the real car; ours wore a photo with a real brake maker's name and sign"},
+  {"part": "Body_Trim", "at": [0, 0.11, -0.02], "mode": "split", "about": true, "boxes": [[-1.37, -1.22, -6.37, 1.37, -0.71, -5.98, 274]], "look": "satin_black", "colour": [18, 18, 20], "why": "bars in the lower grille are black on the real car, ours were light grey"}
  ],
  "pictures": [
-  {
-   "part": "Body_Lamp",
-   "png": "nisun_350z_lamp.png",
-   "kind": "colour",
-   "why": "headlamp has a grey housing, dark ribs, and one bright ringed projector on the real car; ours was white all over with a scrap of a label in the outer corner. Only the front lamps' places are changed"
-  }
+  {"part": "Body_Lamp", "png": "nisun_350z_lamp.png", "kind": "colour", "why": "headlamp has a light grey housing, dark ribs, and one bright ringed projector on the real car; ours was white all over with a scrap of a label in the outer corner. Only the front lamps' places are changed"}
  ],
  "left": [
   "door handles (upright brushed aluminium, 17 cm, at the rear edge of the door): not in the model at all, needs Blender",
-  "BRAKES: the caliper pieces in Body_Trim (front -4.63..-4.24, rear 3.32..3.71) wear a photo with a real brake maker's name and logo: must go, wheel helper",
   "tail lamps and the strips in the rear bumper (clear grey, half of one red): tail lamp helper; they share nisun_350z_lamp.png",
   "wheels (broad spokes, silver): wheel helper",
   "empty round badge places on nose, boot and wing: free for our own made-up badge",

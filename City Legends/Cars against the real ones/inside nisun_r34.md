@@ -20,3 +20,14 @@ Our design: `Games/CityLegends/tools/cabins/designs/nisun_r34.py`. No pictures o
 - https://toprankglobal.jp/stockdetail/121987 (a second car: roof, pedals)
 - https://www.youtube.com/watch?v=5igjrTAMzbY (about 7:00, driver's eye)
 - the links in `03 JDM c.md`, part nisun_r34
+
+## Still to do, by whoever wires it into the game
+- The live small-screen page (`src/client/R34Mfd.lua`) keeps its place on top of the dash. `MFD_RECT.nisun_r34` in `src/client/CarSkin.lua` needs the new middle, direction and size (12.8 x 7.2 cm): they are in the design as `c.info['mfd']`, measured from the car's root. Our glass is dark there on purpose, or everything shows twice.
+- The old drawn dials (`CLUSTER_RECT`, LiveR34) must go: the new inside has its own four needles.
+- `tools/moves/screens_data.py` and `screens_test.py` still say this car has no inside mirror. It has one now.
+- The driver sits on the right: `rhd_hooks.py` and `CarBuilder.RIGHT_HAND` were not touched.
+- The doors' own black backs still carry crumbs of the old inside (an old seat knob, strips of the old vent). Shut, our dash ends and hinge covers hide them. With a door open they are small black bits on black. Only a change of the door parts takes them away.
+
+## What we learned
+- A body copy that was already thinned can lie in the same place as the piece in front of it. Thin both by the same small amount, or leave out what is hidden.
+- A windscreen pillar taken from an old model shows its joints from the driver's seat. Eight rows of nine points, rounded, look right and cost 250 triangles.

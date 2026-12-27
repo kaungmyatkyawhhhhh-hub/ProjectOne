@@ -24,7 +24,7 @@ INFO = dict(
     barrel_rgb=(15, 15, 16),
     caliper_rgb=(20, 20, 22),
     photo="BugottiC5",
-    tol=0.0011,
+    tol=0.0016,
 )
 
 
@@ -46,7 +46,7 @@ def build(w):
     arm = w.area([(0.095, 0.137), (0.985, 0.000), (0.985, -0.152), (0.530, -0.076), (0.203, -0.262), (0.120, -0.080)], round=0.010)
     pocket = w.area([(0.162, 0.064), (0.500, 0.010), (0.940, -0.058), (0.940, -0.108), (0.545, -0.042), (0.224, -0.224), (0.197, -0.205), (0.170, -0.050)], round=0.012)
     deep = w.area([(0.378, 0.020), (0.490, 0.000), (0.515, -0.036), (0.325, -0.146)], round=0.012)
-    domes(w, 0.237, w.turn - 4.6, 0.070, 0.054)
+    domes(w, 0.237, w.turn - 4.6, 0.062, 0.054)
     # a plain round collar round the cap, so the five arms end on a clean circle
     w.layer(disc(0.153), bowl=[(0.0, 0.148 + w.deep), (1.05, 0.148 + w.deep)], edge=0.007, wall=0.04)
     w.layer(
@@ -54,10 +54,10 @@ def build(w):
         edge=0.022,
         wall=lambda r: 0.24 - 0.06 * r,
         draft=0.12,
-        relief=[sink(pocket, 0.056, 0.010), sink(pocket & disc(0.45), 0.014, 0.020), sink(deep, 0.040, 0.010), *rings(0.18, 0.205, 0.24, 0.29, 0.36, 0.44, 0.56, 0.76)],
+        relief=[sink(pocket, 0.062, 0.010), sink(deep, 0.040, 0.012), *rings(0.18, 0.205, 0.25, 0.30)],
     )
     # the rim's face between the arms: two broad flat steps, together a fifth of the radius
     w.layer(ring(0.892, 0.975), bowl=[(0.0, 0.056), (1.05, 0.056)], edge=0.007, wall=0.06, draft=0.05)
     w.layer(ring(0.802, 0.900), bowl=[(0.0, 0.112), (1.05, 0.112)], edge=0.007, wall=0.05, draft=0.05)
-    w.bolts(r=0.237, n=5, turn=w.turn - 4.6, level=0.070, size=0.054)
+    w.bolts(r=0.237, n=5, turn=w.turn - 4.6, level=0.062, size=0.054)
     w.cap(r=0.125, height=0.006, dome=0.006, ring=False)

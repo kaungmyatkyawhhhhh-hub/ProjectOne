@@ -74,6 +74,12 @@ CarFinish.VARIANT = {
 	metallic = "CL_PaintMetal",
 	satin = "CL_PaintSatin",
 } :: { [string]: string }
+-- (28 Dec) the shine a car comes with, where the real one of our photos is not glossy. Customs' STOCK gives it back
+CarFinish.FACTORY = {
+	lambrini_svj = "matte",
+	lambrini_svj63 = "matte",
+	bnw_m5_f90 = "satin",
+} :: { [string]: string }
 
 -- (2026-11-06, the Ghost Driver look: new models only, never the older ones) the new models that came
 -- before the list above: they get the contact shadow and the carbon too, and the two SVJs the paint
@@ -111,6 +117,10 @@ CarFinish.RED_PART = {
 	bugotti_chiron_pursport = "SeeThrough_RED_GLASS",
 	bugotti_chiron_supersport = "SeeThrough_red_glass",
 } :: { [string]: string }
+-- (28 Dec) the other way round: the model's red lens is clear by day on the real car (the 12C's thin LED strips between black
+-- slats, white with the lamps off). It still lights red: Driving puts this look back only when the lamps are off.
+CarFinish.CLEAR_TAIL = { mclaran_12c = true } :: { [string]: boolean }
+local STRIP = { color = Color3.fromRGB(178, 182, 188), transparency = 0.2 }
 CarFinish.RED_SHELL = { lambrini_sto = true, lambrini_performante = true, lambrini_urusp = true, lambrini_revuelto = true } :: { [string]: boolean }
 
 -- a tail lamp's shell with the lights off (Driving and LampLife call it too)
@@ -141,7 +151,8 @@ end
 -- the very same place as Body_Lamp, with the picture of the LIT lamps, and that picture shines by itself day and night. On the
 -- Urus it won: orange strips on both mirrors, pale panels at the corners, red bars at the back, all with the lamps off. The shells
 -- (LampFx) light the lamps, so the second skin is not drawn (CarSkin). Its piece on a mirror is that mirror's indicator.
-CarFinish.GLOW_SKIN = { lambrini_urusp = true, lambrini_sto = true, lambrini_performante = true } :: { [string]: boolean }
+-- (28 Dec) The Continental's 66 faces are twins too: they drew the strip over its rear window red through the black one.
+CarFinish.GLOW_SKIN = { lambrini_urusp = true, lambrini_sto = true, lambrini_performante = true, bentlee_contgt = true } :: { [string]: boolean }
 function CarFinish.isGlowSkin(id: string, name: string): boolean
 	return CarFinish.GLOW_SKIN[id] == true and name:sub(1, 13) == "Body_LampGlow"
 end
@@ -292,9 +303,9 @@ local function dress(look: { lamp: number, trim: number }, d: BasePart, src: str
 	end
 end
 
-local function gloss(d: BasePart)
+local function coat(d: BasePart, id: string)
 	d.Material = Enum.Material.SmoothPlastic
-	d.MaterialVariant = CarFinish.VARIANT.gloss
+	d.MaterialVariant = CarFinish.VARIANT[CarFinish.FACTORY[id] or "gloss"]
 	d.Reflectance = 0
 	d:SetAttribute("PbrPaint", true)
 end
@@ -323,15 +334,16 @@ function CarFinish.apply(id: string, skin: Instance)
 			d.Reflectance = 0
 		end
 		if PLAIN_PAINT[src] then
-			gloss(d)
+			coat(d, id)
 		end
 		if not full and src:sub(1, 19) ~= "SeeThrough_Lens_Red" then
 			continue
 		end
 		if src:sub(1, 10) == "Body_Paint" then
-			gloss(d)
+			coat(d, id)
 		elseif src:sub(1, 16) == "SeeThrough_Lens_" then
-			local lens = LENS[src:sub(17):match("^%a+") or ""]
+			local kind = src:sub(17):match("^%a+") or ""
+			local lens = if kind == "Red" and CarFinish.CLEAR_TAIL[id] then STRIP else LENS[kind]
 			if lens then
 				bare(d)
 				d.Color = lens.color

@@ -108,10 +108,12 @@ SMALL = {
 }
 
 
-def gallardo_small(key):
+def gallardo_small(key, black=False):
+    """black: the LP560's (28 Dec 2026, real photos: black faces, grey-white print); the light ones are the Superleggera's"""
+    ORANGE, EDGE, DRED = ((222, 224, 226), (90, 92, 96), (214, 34, 30)) if black else (globals()["ORANGE"], globals()["EDGE"], globals()["DRED"])
     pts, marks, name, unit, icon, r0, r1 = SMALL[key]
     p = Pad(200, 200)
-    p.disc(100, 100, 99, (240, 238, 232, 255))
+    p.disc(100, 100, 99, (13, 13, 15, 255) if black else (240, 238, 232, 255))
     hx, hy, r = 100, 135, 93
     p.arc(hx, hy, r, -51, 51, 3.2, ORANGE)
     for i in range(9):  # (four steps to the middle, four after it)
@@ -521,6 +523,11 @@ def make(mask):
     cap = s.put(needle(1, 1, 1, 1, (0, 0, 0, 0), 22, (40, 43, 50, 255), (66, 70, 78, 255)))
     lcd = s.put(plate(138, 50))
     bar = s.put(strip(400, 34, (6, 6, 8, 255)))
+    # the LP560's own sheet: the same places, other colours, so the light one can stand in for it until it is uploaded
+    k = sheets["own_lp560"] = Sheet("own_lp560", 1024, 512)
+    same = [k.put(gallardo_small(q, True)) for q in SMALL] + [k.put(gallardo_screen()), k.put(needle(82, 26, 6.4, 4.4, (226, 48, 30, 255), 0, None)), k.put(needle(1, 1, 1, 1, (0, 0, 0, 0), 22, (30, 31, 34, 255), (74, 78, 86, 255))),
+                                                              k.put(plate(138, 50)), k.put(strip(400, 34, (6, 6, 8, 255)))]
+    assert same == list(face.values()) + [scr, ndl, cap, lcd, bar]
     bind = {"oilp": "oilBar", "oilt": "oilC", "volt": "volt", "fuel": "fuel", "water": "waterC"}
 
     def small(k, at_, f, roll, w):
@@ -538,7 +545,7 @@ def make(mask):
                        "texts": [(14, 115, 172, 34, "outside", TXT, "SourceSansBold", "r"), (44, 196, 142, 34, "range", TXT, "SourceSansBold", "r"), (6, 255, 188, 34, "gears", TXT, "SourceSansBold", "m")]})
         panels.append({"at": (0, 0.0649 - 0.0172 * (0 if car.endswith("560") else -1), -0.2781 + 0.0257 * (0 if car.endswith("560") else 1)), "face": (0, 0.4002, 0.9164), "roll": 0, "w": 0.152, "h": 0.0129, "gap": 1.5, "src": bar, "screen": True,
                        "lamps": {k: (90 + 82 * i, 500, 820) for i, k in enumerate(["left", "tc", "engine", "high", "low", "hand", "abs", "oil", "battery", "airbag", "right"])}})
-        cars[car] = {"pic": "own_gallardo", "hide": [3], "pale": True, "panels": panels, "dials": [
+        cars[car] = {**({"pic": "own_lp560", "was": "own_gallardo"} if car.endswith("560") else {"pic": "own_gallardo"}), "hide": [3], "pale": True, "panels": panels, "dials": [
             {"n": 1, "src": lcd, "x": 0.5, "y": 0.8, "w": 0.35, "h": 0.128, "color": (255, 186, 110), "top": "clock", "low": "date"},
             {"n": 2, "src": lcd, "x": 0.5, "y": 0.8, "w": 0.35, "h": 0.128, "color": (255, 186, 110), "top": "trip", "low": "odo"}]}
     # Countach

@@ -100,6 +100,10 @@ function OwnDials.build(model: Model, root: BasePart, id: string, DashGauges: an
 		return nil
 	end
 	local picture = if car.pic then Live.id(car.pic) else nil
+	local pale = car.pale == true and not (car.was and picture) -- (was: the light set this car wore before its own dark one)
+	if not picture and car.was then
+		picture = Live.id(car.was)
+	end
 	if car.pic and not picture then
 		return nil
 	end
@@ -111,7 +115,7 @@ function OwnDials.build(model: Model, root: BasePart, id: string, DashGauges: an
 	local lights: { (boolean, number) -> () } = {}
 	local wakes: { { g: UIGradient, from: Vector2, to: Vector2, done: boolean } } = {}
 	local hidden: { [Instance]: boolean } = {}
-	local tone = if car.pale then "gallardo" else "own" -- (Live.glow: how bright, by the hour)
+	local tone = if pale then "gallardo" else "own" -- (Live.glow: how bright, by the hour)
 
 	local function piece(src: { number }, parent: Instance, z: number): ImageLabel
 		return new("ImageLabel", { BackgroundTransparency = 1, Image = picture, ImageRectOffset = Vector2.new(src[1], src[2]), ImageRectSize = Vector2.new(src[3], src[4]), ZIndex = z }, parent)
@@ -234,6 +238,7 @@ function OwnDials.build(model: Model, root: BasePart, id: string, DashGauges: an
 			plate.Position = UDim2.fromScale(d.x, d.y)
 			plate.Size = UDim2.fromScale(d.w, d.h)
 			table.insert(made, plate)
+			table.insert(lights, LiveCluster.light(gui, tone, false)) -- (28 Dec: as bright as the small ones beside it; it burned white by day)
 			write(plate, 0.05, 0.31, 0.9, 0.52, d.top, d.color, "Sarpanch", "r", 4)
 			write(plate, 0.05, 0.76, 0.9, 0.4, d.low, d.color, "Sarpanch", "r", 4)
 		end

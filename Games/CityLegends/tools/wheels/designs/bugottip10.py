@@ -25,7 +25,7 @@ INFO = dict(
     barrel_rgb=(30, 31, 34),
     caliper_rgb=(20, 110, 190),
     photo="BugottiP10",
-    tol=0.0010,
+    tol=0.0026,
 )
 
 

@@ -21,7 +21,8 @@ return {
 		},
 	},
 	lambrini_lp560 = {
-		pic = "own_gallardo",
+		pic = "own_lp560",
+		was = "own_gallardo",
 		hide = { 3 },
 		pale = true,
 		panels = {

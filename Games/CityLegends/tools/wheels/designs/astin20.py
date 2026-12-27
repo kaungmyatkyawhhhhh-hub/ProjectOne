@@ -25,6 +25,7 @@ INFO = dict(
     bolt_rgb=(22, 22, 24),
     barrel_rgb=(58, 60, 65),
     caliper_rgb=(235, 205, 30),
+    tol=0.0014,
     photo="Astin20",
 )
 

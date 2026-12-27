@@ -234,6 +234,7 @@ if __name__ == '__main__':
     if '--pieces' in a: print('  by piece:', ', '.join('%s %d' % x for x in sorted(by.items(), key=lambda x: -x[1])))
     scene(c, car, R, out, pics)
     if '--check' in a or '--export' in a:
+        for x in hidden.inside_out(c.L): print('    looks inwards (right for vents, cups and hollows, wrong for anything solid): %s cm2 %s %s %s' % x)
         K = checks(c, car, M); print('CHECK pokes out:', sum(x[0] for x in K['poke'])); [print('   ', *x) for x in K['poke'][:25]]; print('CHECK', K['glass'], K['glass_by']); [print('   ', x) for x in K['flicker_by'][:40]]; one, at1 = K['spot']; say(K['flicker_cm2'] <= FLICKER and one <= SPOT, 'flicker: %.1f cm2 of faces closer than 2.7 mm that somebody can see, limit %d; biggest single spot %.1f cm2 at %s, limit %d' % (K['flicker_cm2'], FLICKER, one, at1, SPOT)); full = sum(n.values()); say(full <= SIZE, 'size: %d triangles with the Cover, limit %d' % (full, SIZE)); print('CHECK bare body seen from the seats:', sum(x[0] for x in K['leak'])); [print('   ', *x) for x in K['leak'][:30]]
     if '--peek' in a: import peek; peek.run(cid, a[a.index('--peek')+1].split(','), *(map(int, a[a.index('--size')+1].split('x')) if '--size' in a else (1100, 660)))
     if '--look' in a: import blender; blender.run(HERE+'/look.py', [out+'scene.npz', out+'new', a[a.index('--look')+1], *(a[a.index('--size')+1].split('x') if '--size' in a else ())])

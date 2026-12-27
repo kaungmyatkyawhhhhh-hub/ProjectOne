@@ -21,7 +21,8 @@
 ## What it can't do
 - It can't see logos without letters (a badge, a ring, a horse), and it can't read Burmese. That is what the look at full size is for.
 - It reads pictures upside down and mirrored too, because car pictures are often stored that way. Very small or slanted letters can still be missed.
-- A code under about 15 pixels only gives "maybe" (LOOK): tiny letters look the same. A very faint, slanted barcode on rough ground can be missed. A tiny label in one colour only (red on black, say) too.
+- A code under about 15 pixels gives "maybe" (LOOK) at best: tiny letters look the same. The three on the Bentayga labels (11 to 14 pixels) were found by eye, the tool did not see them. So enlarge every picture with printed labels.
+- Last test (28 Dec, 03:00): 40 of 40 big codes found; of 40 small labels 38 sure, 1 "maybe", 1 missed. A very faint, slanted barcode on rough ground can be missed. A tiny label in one colour only (red on black, say) too.
 - Nets, tartan, stone speckle, lamp nets and balcony bars sometimes give a false FAIL.
 - PASS means "nothing found", not "Roblox will accept it".
 
@@ -37,8 +38,15 @@ Worst first:
 | `build/plate5/cmp_5j.glb`, `cmp_bgo.glb` | none | hold the same old plate picture | our own comparisons, now in `build/plate5/never_upload/` |
 | `ribbon1.png`, old version | 135864269253665 | advert for a real phone brand | uploaded: replace with the redrawn one (checked by eye, clean), id in `MCInteriors2026.luau` |
 | `ribbon3.png`, old version | 101245642633104 | advert for a real school | the same |
-| Focus engine picture (inside the car file) | in the game | real printed parts label with a dot code, and a maker's name | swap for the repaired one (first on the Studio list) |
+| Bentayga engine picture, #20 in the car file | not looked up | **three printed dot codes, 11 to 14 pixels**, on the small black engine labels | open: cover the three spots (positions in the car list below) |
+| Focus engine picture, #11 and #13 in the car file | in the game | real printed parts label with a dot code, and a maker's name | swap for `carfix/dearb_focus_rs_engine.png` (first on the Studio list) |
 | `carfix/bentz_sl65bs_seat.png` | none yet | AMG logo upside down on the dial | repainted, checked again: gone. The car in the game keeps the old one until the new car goes in |
+
+**Inside the car files (28 Dec):** all pictures in the 58 files of `imports/importing cars` big enough to carry a label were looked at by eye. The list with picture numbers and positions is `Games/CityLegends/build/upload_check_proof/car_pictures.md` (on the PC only), with two enlarged sheets next to it.
+- Printed codes or web addresses sit in 9 game cars' files. In 7 the paint plan covers them or their part is taken out (Countach, M5 F90, R8 4S, both LFAs, M4 F82, M5 E60). The Focus has its repair ready. **Only the Bentayga was still open.**
+- Makers' names are still open in 17 game cars, most of them small (for the SL65 and the 330i the repair lies ready): horses on the Ferrari dials, the B on the Bentley wheel, Brembo and STI on the Pleiad GDB, Motegi, Recaro and Mitsubishi on the CT9A and CZ4A.
+- This was worked out from the car files and the paint plans, not seen in Studio.
+- The West Yokohama Gallardo is full of codes, web addresses and adverts, one for tequila. It stays out (decided 4 Nov).
 
 Fine: `signs1.png` and `signs2.png` (122672224223330, 75834413282515), plain shop names inside Myanmar Plaza (decided 27 Dec: they stay).
 
@@ -47,5 +55,5 @@ False alarms, looked at enlarged: `atlas_pants.png` (83307406615981, tartan), `g
 ## Still to do
 - Run the check, in short pieces, on `imports/sync/` (`jdm_skins`, `cabin`, `moves`, `atlas`, `traffic_cars`, `taxi`, `signs`, `night26`, `landmarks`, `shell_facades`, `wheels3`, `minimap_1to1`) and `imports/ui_pack/`.
 - 208 plain ones (paint masks, blur discs, sky gradients) were only looked at. 130 are renders, drawings or not in the game yet: left out, they go through the check when they are uploaded.
-- Not looked at: `imports/new_cars` (769 pictures of imported cars) and the pictures inside car models that are already in the game. Real makers' names are most likely there.
+- `imports/new_cars` (both Chirons, the Veyrons, SVJ, SVJ 63, R34) is not looked at yet. The tool still has to go over the car files' pictures as a second pair of eyes.
 

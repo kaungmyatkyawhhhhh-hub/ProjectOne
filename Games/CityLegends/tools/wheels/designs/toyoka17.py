@@ -35,16 +35,23 @@ def press(depth):
     return sink(Shape(lambda y, z: -depth(y, z)), 0.5, 0.5)
 
 
-def even(r, m, turn):
-    """a circle as `m` even straight pieces, their corners ON the circle and at the same angles for every radius: the mesh keeps exactly
-    these points, so the bands between two such lines are clean strips and their light does not break"""
-    a = 2 * np.pi / m
+def flat_r(y, z, turn, m):
+    """the radius of a circle made of 5 x `m` straight pieces, their corners ON the circle: the same along each piece. A rim drawn with it
+    has all its mesh corners at the same angles, so its bands are clean strips and their light does not break (the light itself stays
+    round, the maker blends it over the corners). The pieces are a hair uneven: with even ones the maker's thinning cannot tell a corner
+    from the middle of a piece"""
+    step = np.radians(72 / m)
+    at = step * (np.arange(m) + 0.09 * np.sin(np.arange(m) * 2.4))  # where the corners are, in one fifth of the wheel
+    at = np.append(at, at[0] + np.radians(72))
+    t = np.mod(np.arctan2(z, y) - np.radians(turn) - at[0], np.radians(72)) + at[0]
+    i = np.clip(np.searchsorted(at, t, side="right") - 1, 0, m - 1)
+    half = (at[i + 1] - at[i]) / 2
+    return np.hypot(y, z) * np.cos(t - at[i] - half) / np.cos(half)
 
-    def f(y, z):
-        t = np.mod(np.arctan2(z, y) - np.radians(turn), a) - a / 2
-        return np.hypot(y, z) * np.cos(t) - r * np.cos(a / 2)
 
-    return Shape(f)
+def even(r, turn, m):
+    """a disc with that outline"""
+    return Shape(lambda y, z: flat_r(y, z, turn, m) - r)
 
 
 def whole(shape, slack=0.002):
@@ -71,7 +78,7 @@ def build(w):
     free = [(u, s) for u, s in side if u < 0.60 or np.hypot(u, s) < 0.74] + [(r * np.cos(np.radians(a)), r * np.sin(np.radians(a))) for r, a in ((0.80, 24.0), (0.86, 23.0), (0.95, 21.0), (1.15, 18.0))]
     free = [p for p in free if np.hypot(*p) < 0.74 or p[1] > 0.3]
     body = disc(1.2).cut(w.area([(0.497, 0.0)] + free + [(u, -s) for u, s in free[::-1]], round=0.001, turn=w.turn + 36), 0.06)
-    face = even(0.9985, 80, w.turn) - window - disc(0.384)
+    face = even(0.9985, w.turn, 16) - window - disc(0.384)
     # rim and dish in one line from the outer edge inwards: a narrow flat edge with one groove, then the band that already slopes into the dish
     rim = ([0.70, 0.80, 0.840, 0.870, 0.895, 0.912, 0.942, 0.951, 0.960, 0.970, 0.980, 1.0], [0.55, 0.290, 0.185, 0.125, 0.079, 0.054, 0.024, 0.005, 0.002, 0.0085, 0.001, 0.0])
     wide, drop, soft = ([0.60, 0.68, 0.74, 0.80, 0.87], [0.085, 0.089, 0.101, 0.122, 0.145]), ([0.60, 0.85], [0.095, 0.098]), 0.050
@@ -85,7 +92,7 @@ def build(w):
         t = t * t * (3 - 2 * t)
         # (a quarter circle ends in a cliff; near the rim an open curve, that runs on beyond the side, flows into the dish)
         curve = (1 - np.sqrt(1 - q * q) + 2 * (p - q)) * (1 - t) + (q * q + 2 * (p - q)) * t
-        return (RX - w.bowl_x(r)) * w.sx + np.interp(r, *drop) * curve, np.interp(r, *rim), p
+        return (RX - w.bowl_x(r)) * w.sx + np.interp(r, *drop) * curve, np.interp(flat_r(y, z, w.turn, 16), *rim), p
 
     def depth(y, z):
         """one skin: whichever lies in front, with a soft hollow where they meet (so no line, no step)"""
@@ -112,7 +119,7 @@ def build(w):
         return Shape(f)
 
     # lines without depth, only so that the mesh has an edge where the metal bends
-    lines = [foot(-0.020), foot(0.020)] + [along(q) for q in (0.06, 0.4, 0.75)] + [even(r, 80, w.turn) for r in (0.912, 0.942, 0.951, 0.960, 0.970, 0.980)]
+    lines = [foot(-0.020), foot(0.020)] + [along(q) for q in (0.06, 0.4, 0.75)] + [even(r, w.turn, 16) for r in (0.912, 0.942, 0.951, 0.960, 0.970, 0.980)]
     w.layer(whole(face), bowl=[(0.0, 0.0), (1.0, 0.0)], edge=0.013, wall=0.12, draft=0.12, relief=[press(depth)] + [sink(s, 0.0, 9.0) for s in lines])
     w.layer(disc(0.40), bowl=[(0.0, 0.085), (0.42, 0.085)], edge=0.004, wall=0.05, draft=0.1)
     w.bolts(r=0.245, n=5, turn=w.turn + 36, style="none")
