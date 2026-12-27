@@ -108,4 +108,14 @@ Draws: ground 783, solid things 644, screens 142, see-through 26, decals 6, clou
 ## Measure again
 Lag test in the check kit: in a Play, Server: `require(LoadAsset(75536435379607).…WhatIf).server()`, Client: `require(ReplicatedStorage._WhatIf).go / .drive / .hiccup / .stay`. How: `Games/CityLegends/tools/perf/what_if.luau`, top of the file. Compare only fresh Plays: people are built once and then reused.
 
-**A real phone was not tested.** This PC tells which version is faster, not how many FPS an iPhone 9 gets.
+## Measure on real phones (built 27 Dec, tested in Studio, counts from the next publish on)
+Owner: "Yes, prepare it" (measure the freezes in the real Roblox app). Nobody has to do anything special: **every player's own phone counts** (`client/FreezeCount`, a small script of its own) and the server puts it into Roblox's statistics (`server/Track`, event **Freezes**).
+- A freeze = a tenth of a second or more without a new picture, only while driving over 60 studs a second. First report after 1 minute of fast driving, then every 3 minutes, 6 a visit at most.
+- **Where to read it:** create.roblox.com > Myanmar City > Analytics > Explore > custom event `Freezes`, show the average of the value = freezes a minute. Split it by operating system (iPhone, Android, Windows), by field 1 (version), field 2 (pictures a second) or field 3.
+- **Field 3 says where to look:** "When the map arrives" = freezes come more than twice as often with new map pieces as without: send less of the map, or slower. "Not with the map" = look at scripts and drawing. "No freezes" = leave it.
+- **When to act (a guess until there are numbers):** under 1 a minute on phones: stop working on freezes, take the next problem. Over 3 a minute: that is the next job.
+- **Read one phone at once:** drive fast for a minute, type `/console` in the chat (F9 on a PC), look for the line that begins with `[Freezes]`, take a screenshot.
+- Tested in a Play (27 Dec, 09:46): one minute of fast driving, 5 freezes reported, 5 counted by a second counter beside it, 3 of them made on purpose. Wrong reports are thrown away, a seventh in one visit too. Not tested: a real phone, and that the line arrives in the dashboard (Studio sends nothing).
+- Off switch: `FREEZE_COUNT = false` at the top of the script.
+
+**How many FPS an iPhone 9 gets is still not known.** This PC only tells which version is faster.
