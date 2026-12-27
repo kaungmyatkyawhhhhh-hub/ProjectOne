@@ -230,7 +230,15 @@ Every hit had been judged alone, in a close-up, and made "better than TDS". Sixt
 - Dust in the road's own colour disappears on the road: make it clearly lighter. Chips in dark brown look like sticks: use stone grey. Rough stone = Slate, not smooth plastic.
 - Death puffs must match too, or bubbles give the old look away.
 - Still calm: about 0.6 s at most, a light version for fast shooters, no screen flash. Models and pictures stay toy-like; only the effects are real.
-- One weapon first, a clip to the owner, then the rest. (The owner has not judged the clip yet.)
+- One weapon first, a clip to the owner, then the rest. (Done the same day: the owner said "Yes, all towers".)
+- **All eight weapons, what each one does:** slipper = a small clap of light, dust beaten out of the target, and the slipper jumps off him; fruit = juice in one splash, drops, peel; crow or whistle = moving air (a wind film), dust running off over the ground, no notes and no rings; claws = thin pale cuts with a dark brown mark under them, torn bits; a heavy pestle = broken ground, big dust, the pestle stands in the ground for a moment; water = one solid splash, drops, wet ground.
+- **Pale on pale disappears.** White claw cuts were nearly invisible on white sacks: put a dark mark under them. Dark brown, never red: red marks look like blood in a kids' game.
+- **Dust has the colour of the map's ground,** not of the boss (ours was snow-white on a brown road). Read the map, and make it a check.
+- **Drawn streaks to the target look like grey spikes.** Send two soft fast puffs instead. Snowflake pictures look like stickers: use small ice specks.
+- Seen on film, not in the code: feathers and rocks twice too big, water like fog. Film every weapon close, 8 frames at 15 a second from just before the hit, old and new at the same moment; then all weapons at once from the player's distance.
+- **An outline (Highlight) is drawn on top of particles,** so solid rocks look see-through in front of an enemy. That isn't a fault of the rock.
+- Judging: two fresh Claude agents, neutral names, order swapped, one secret same pair. Round 2: new 46 to old 30, and 47 to 23. What they still missed was the strength of the hit (claws, slipper); the last small changes for that were not judged again.
+- **Old checks that demand the old look** (rings, notes, bolts) fail after a new look: rewrite them to test the same purpose, don't delete them.
 
 ## 5. Verify in Studio (the loop)
 1. Start Play. In the Client datamodel, put the kit in ReplicatedStorage, `require` it, and call each effect on the local character.
