@@ -91,7 +91,9 @@ Same page and judges as below, average place of 12, 1 is best, 12 judges each. O
 
 ## Quality bar, 27 Dec 2026 (owner: "i liked that icons quality")
 The slingshot picture `art/store/gpt/in10/owner_pick.png` is the finish every icon and thumbnail must reach: soft rounded edges, a fine surface on every material (felt hat, wood grain, cloth), light from the glowing thing falling on hands and face, a coloured rim light, clean toy plastic, few things in the picture, sharp. It is NOT the icon; the three heroes below stay. Next: redraw the three heroes icon and the thumbnails in that quality (ChatGPT).
-Thumbnails so far: `E level 1 to MAX lightning.jpg` (4.9 of 12, 10 judges; live one 6.5) and `E fight lightning.jpg` (6.0). Numbers: `art/store/gpt/rounds of ten, thumbnails.md`.
+**27 Dec, 7:00: icon and three thumbnails are finished in that quality: `art/store/final/look/F icon.png`, `F level 1 to MAX.jpg`, `F fight.jpg`, `F boss.jpg` (page: `F all four.jpg`). NOT UPLOADED: the owner's yes, and not before the Home test ends on 2 January 2027.** All four beat the live ones with judges (5.3, 5.6, 6.0, 6.3 against 6.7, 6.9, 7.3, 6.9).
+
+Older: thumbnails so far: `E level 1 to MAX lightning.jpg` (4.9 of 12, 10 judges; live one 6.5) and `E fight lightning.jpg` (6.0). Numbers: `art/store/gpt/rounds of ten, thumbnails.md`.
 
 ## New icon, 27 Dec 2026: three heroes. FINISHED, NOT UPLOADED (needs the owner's yes, not before 2 Jan 2027)
 File: `art/store/final/look/D three heroes icon.png`, page for the owner: `art/store/final/look/icon rounds.jpg`. Cowboy, Chupacabra and Kappa charge at you, CREATURE TD in steel. It replaces `C kappa ice icon.png` as the icon of the new set.
