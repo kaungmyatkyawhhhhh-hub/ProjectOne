@@ -156,8 +156,8 @@ local function build()
 	light.Parent = over
 	local top = point()
 	top.CFrame = CFrame.new(JD.Lamp.Head)
-	-- soft at its sides, as wide as its circle and still there where it meets it
-	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(0.85, 0.87), NumberSequenceKeypoint.new(1, 0.94) }))
+	-- soft at its sides, as wide as its circle; quite gone at its very end, or the cut shows on the ground
+	r.lampRay = beam(top, r.lampEnd, false, WARM, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.25, 0.79), NumberSequenceKeypoint.new(0.8, 0.85), NumberSequenceKeypoint.new(1, 1) }))
 	r.lampRay.Texture, r.lampRay.TextureMode = "rbxassetid://127605629658602", Enum.TextureMode.Stretch -- (tools/jail_kit/ray_art.py)
 	r.lampRay.Width0, r.lampRay.Width1 = 2.4, JD.Lamp.Radius * 2.3
 	folder.Parent = workspace
