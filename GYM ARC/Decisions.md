@@ -6,6 +6,23 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 28 Dec 2026: a lighter real plate on phones
+- **Owner:** asked "Should I upload the lighter plate and use it on phones only?" with the picture of both: "yes".
+- **Decision:** the rule "no plate LOD" (14 Dec) now reads: real plates always; phones wear one lighter REAL plate (1,008 instead of 5,163 triangles) for the 45, 35, 25 and 10; never discs, never swapped by distance or in view. PCs keep today's plates.
+- **Reason:** most players have cheap phones; same size, rings, colours and print, only the raised letters are printed.
+- **Where:** `Art/Plates/light` (3D gate 4 of 4). NOT in the game yet: first checked at phone size; if it looks worse there, today's plates stay.
+- **Don't:** use it on PC, or for the 5 LB or the forged plates, without a new yes.
+
+## 28 Dec 2026: no NPC over 6'6"
+- **Owner:** "i think npcs max height should be 6'6 too".
+- **Decision:** one cap for players and NPCs, `GrowthSpurts.MaxHeightInches` (78), also for evolved trainers and parked NPCs that come back. Statues are not people and stay big. Bosses stay under 6'0", Coach Dex 6'0", heads keep their size.
+- **Where:** `NpcService`, `Config/Trainers.StageScale`; [[Patches/2026-12-28 npc height cap and first arrow/README]].
+- **How it was checked:** `GymArcCheck` block `heights`, and a row of evolved trainers next to a full-grown player.
+- **Don't:** make an NPC or a rarer trainer stand out by height; use physique, light and clothes.
+
+## 28 Dec 2026: first bench view and dark phone floor
+- **Owner:** "Yes, build both" (asked: "Build the bench view and the dark phone floor into the game?"). Built in v5187: [[Patches/2026-12-28 first bench and phone floor/README]].
+
 ## 27 Dec 2026, evening: menu icons enhanced by ChatGPT
 - **Owner:** "2, enhanced" (1 = ours, 2 = the same pictures enhanced by ChatGPT). Told before the choice: the other 97 get the same treatment and all are uploaded.
 - **Covers:** the enhanced versions of the same 109 object pictures, nothing else. A picture that gets worse keeps version 1.

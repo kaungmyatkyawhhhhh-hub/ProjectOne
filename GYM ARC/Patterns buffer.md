@@ -2,6 +2,10 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 28 Dec | legends td | spent time on cheaper shadows for weak phones, which have their shadows switched off anyway | before saving a cost, ask if the target device pays it at all
+- 28 Dec | gym-arc-three-fixes | phone floor measured on graphics level 1 only (white from 5 up); arrow check passed on a planted fault; path costs obeyed in one Play and ignored in the next | measure at several levels, plant the fault, repeat engine-dependent checks in two Plays
+- 28 Dec | legends td | two savings multiplied (every 3rd and every 2nd frame = every 6th), a fresh code reader saw it | when two savings meet, test both on at once
+- 28 Dec | legends td | blamed 18 songs for 65 MB of memory; they cost nothing, 92 short unit sounds were the 27 MB | load the suspect alone and measure before cutting it
 - 28 Dec | legends td | the birds were to fly when the boss came close, but he dies long before he gets there; three birds 0.17 s apart looked like one red blob | tie a reaction to what always happens in view, and film it from the player's own camera
 - 28 Dec | legends td | my limit of 14 sounds was only tested with one unit kind: with four players 27 of 100 shots made no sound | simulate the fullest match with every kind before setting a limit
 - 28 Dec | legends td | half of the spare sound copies were never used, so quick shots cut each other off; and my limit check still passed with the counting taken out | count reuse of each copy; break the thing once and see the check fail
@@ -38,7 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | car-jobs (Myanmar City) | the code reused the normal way into a car, and its loading logo ate 8 s of a 2-minute job; two code reads missed it, the first Play showed it at once | reused a step without timing it inside the new thing
 - 26 Dec: a menu look counts as one look only if older windows (Dress) and new ones (IconMenus) are compared side by side: title picture and title size differed though both used the same colours. Check: Patches/2026-12-26 menu look A/look_check.luau
 - 26 Dec | icon + thumbnails | pictures were rebuilt while judges loaded them (one run lost), and 7 judges at once left 0.08 GB of memory; judge a frozen copy, one job at a time | changing the thing while it is being tested
-- 26 Dec | gym-arc-first-minute | two checks passed on a real fault: the runner hammered LIFT 3x a second (hid 3.6 s of dead button), my offline test imitated the card I had guessed instead of the real one | a check copies the child and the real game part; let it FAIL on the real fault first -> newstart taps at 0.9 s
-- 26 Dec | gym-arc-first-minute | proved the first minute step by step and never looked at the 15 seconds after it: no LIFT, a full old screen, then no goal at all; a fresh reviewer saw it at once | a finished feature is checked until the player's next action -> check newstart (tap the bar)
-- 26 Dec | gym-arc-first-minute | 3D heads came out faceless, then bald: the copier only knew Motor6D and Weld, bodies now hang on AnimationConstraint and hair on RigidConstraint | code that copies a character follows every joint kind
-- 26 Dec | gym-arc-first-minute | my scene set its camera once, before the server had laid the child down, so it ended at once | a scene that needs the other side's state starts on that state, not on its own clock

@@ -16,7 +16,7 @@ Take the lock first (`GYM ARC/CLAUDE.md`, "Studio lock"). `FreshPlayer` must be 
 - **Not in the place yet** ("GymArcCheck is not a valid member"): the next session that saves the place anyway adds `Roblox Playbook/Tools/GymArcCheck.luau` as a ModuleScript in `ReplicatedStorage.Tools` with `multi_edit`, and refreshes the Doctor modules there. Before that: make the module in the Play's Server datamodel, in two pastes.
 - One block again, same Play: `Go("SHORT", { only = { "hud" } })`. Changed the module in that Play? `require(module:Clone())`.
 - **The new first minute:** block `newstart`. In Edit `workspace.TestStart = "new"`, then a new Play and `Go("SHORT", { only = { "newstart" } })`: bench, 10 reps, growth, Ned, coins, POWER BAR; looks for Robux, a second thing to tap, people in the picture, a far camera. Without it the block checks that nothing of it is there. `TestFirst = "10,0,0,0"` (reps, growths, Ned, bar; `,old` = an old save) comes back mid-way. All Test* back to nil before a save.
-- SHORT: start, newstart, firstmin, machines, people, prompts, hud, windows, skins, skate, bag, place, errors. FULL adds christmas, shop, growth, reps, bosses, armwrestle, lighting, oldsave, apart.
+- SHORT: start, heights, newstart, firstmin, machines, people, prompts, hud, windows, skins, skate, bag, icons, speech, place, errors. FULL adds christmas, shop, growth, reps, bosses, armwrestle, lighting, oldsave, apart, phonefloor.
 - `firstmin` needs a new Play. After `oldsave`, `bosses` does too. They say SKIP, and the total says NOT COMPLETE.
 - Under the total: LOOK (pictures, at most 8) and CLICK (real clicks only). Take only the ones your change touches.
 - Before a publish also, in Edit with FreshPlayer off: `GymArcDoctor.TestFlags()` must PASS.
@@ -45,7 +45,7 @@ Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bod
 - An empty screen passes every overlap check: first prove that the thing you measure is there. A silent SKIP is not a PASS. A sheet says what it measured, not what sounds good ("pay" was only EXP). The author caught 9 of 9 of his own planted faults; a second checker's first 5 all got through. So let somebody else plant the faults.
 - Never hide a game screen by force: blur and hidden HUD stay behind. Keep it from coming, or close it the game's own way.
 - A line counts only when three looks, 2.5 s apart, all show it (a key, a hand, a swinging arm pass by). "2nd look needed" twice on the same thing = a real fault to report.
-- Which script runs? The game has old and new halves behind `Config/GlowUI`; ask the switch before you read code.
+- Which script runs? The game has old and new halves behind `Config/GlowUI`; ask the switch before you read code. 28 Dec: skipped this, repaired `TutorialClient.Round2` (switched off) and only the check showed it; `TutorialClient` itself is live. Before a repair, search the place for a second copy of the same lines and repair both.
 - Tags and bosses read as broken while the camera is Scriptable. Never run a Client `execute_luau` across a camera change.
 - Size and transparency pass on a body whose mesh has not downloaded: pictures 2 s and 4 s after PLAY.
 - **Different lines FAIL each run? Look at the PC first** (26 Dec: 100 % CPU from other sessions, 15 fps, bodies dressed late, `skate` 24 s instead of 7). Repeat when it is quiet.
@@ -54,3 +54,6 @@ Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bod
 - Spurt walk 0 to 25: muscles to 0 first, else a grown save wears a bigger body.
 - **Walkers:** `roam` (FULL) watches every NPC for 100 s with a player stepping in his way: walking legs on the spot, gliding, no headway, ways through machines. More detail: `Check.Watch(player, seconds, places, true)` + `Check.WatchText` in a server Script.
 - A safeguard can be there and do nothing: the machine boxes for NPC ways stood in the place for 9 days without any effect. Measure WITH and WITHOUT it; the same number twice = it doesn't work.
+- Light and floor: look at graphics levels 1, 7, 10 and 21 in the phone look, not only 1. v5187 was right on level 1 and white from level 5 up (28 Dec).
+- Bodies have AnimationConstraints and RigAttachments, no Motor6D. Measure heights from joint to joint (`Check.Inches`); a lying body or a pose spoils a measurement by position.
+- One green Play proves little when Roblox's path finder is involved: the same script gave a clean floor strip in one Play and one through a bench in the next (28 Dec). Run such a check in at least two fresh Plays.

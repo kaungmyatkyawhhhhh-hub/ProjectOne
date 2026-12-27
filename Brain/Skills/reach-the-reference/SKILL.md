@@ -70,6 +70,9 @@ Hide every popup, arrow, hint and instruction for a moment. Show the same few pi
 Possible: materials with normal and roughness maps, depth in the air, subtle bloom. Partly: light from sky pictures, painted contact shadows, reflections without mirrors, Roblox's own tone mapping. Not possible: temporal anti-aliasing and real motion blur. Shadows can cost several times the picture itself: small and glass parts cast none.
 
 ## Lessons
+- 28 Dec 2026, Creature TD, whole living map for weak phones (owner: "they want to play on 60 fps"): give the living things a fixed budget (so many may move at once) instead of a share of the map, and let what is at rest cost nothing. The whole map then cost less than the first spot had.
+- Same run: measure before you believe the obvious cause. The songs looked like 65 MB of memory; loading them alone added nothing (long sounds are streamed). The 92 short unit sounds were the 27 MB.
+- Same run: a rescue that starts at 28 fps doesn't help a goal of 60. Start it just under the goal, and prove it by slowing the game down on purpose.
 - 28 Dec 2026, Creature TD, first living spot (lagoon on the Plains): tie a reaction to something that always happens in view. "When the boss comes close" would never have been seen, he dies earlier; his whistle always happens.
 - Same run: film it from the player's own camera. Three birds 0.17 s apart were one red blob; about a second apart, wings always moving and little tilt, they read as birds. Measure it: the gap in wing spans as the camera sees it.
 - Same run: whatever is stored for "next time" (a whistle, a timer) must be cleared when the thing is switched off.

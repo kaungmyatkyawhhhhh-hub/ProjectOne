@@ -40,6 +40,40 @@ Do the steps from top to bottom. Only you do these.
 
 30 or more on all of them = done. Less = the green lines on the card tell us what to take next.
 
+## 2b. No cheap phone at hand? Your players' phones tell us (28 Dec)
+Roblox measures every player. **Creator Hub > GYM ARC > Monitoring > Performance > tab Client.** The charts only show up with 100 or more players a day.
+1. [ ] **Just before you publish:** set the dates to the last 7 days and take a screenshot of the four charts below. That is our "before".
+2. [ ] **24 hours after Restart Servers**, and again **after 3 days** (weekend against weekend, so same days of the week): the same four charts, with **Breakdown by: Place Version**.
+
+| Chart | Look at | Good sign |
+|---|---|---|
+| Client frame rate | Android and iPhone lines, Filter By **P50**, then **P10** (the slowest tenth) | both higher than before |
+| Client memory usage percentage | Android | lower; close to 100% = phones about to crash |
+| Unexpected out-of-memory exits | Android and iPhone | fewer |
+| Client crash rate | all devices; a dashed line = too few players to trust | not higher |
+
+Also the tab **Server > Server frame rate**: it should stay at 60. Lower makes people in the game walk in jumps for everybody.
+3. [ ] Send us the screenshots. A sudden rise of crashes in the first hours: tell a session at once.
+
+We only say "60 fps on phones" when these charts or the SPEED TEST card show it.
+
+## 2c. Where in our game it stutters: our own fps report (28 Dec; only in a version that has it, ask the session)
+The game counts its frames per place and sends the totals to Roblox's own analytics. No names, no ids, nothing a player sees. **Look about 24 hours after publishing.**
+1. [ ] **Creator Hub > GYM ARC > Analytics > Custom**, button **View Events**: names that start with `Fps` must be in the list (this works within minutes).
+2. [ ] 24 hours later: **Analytics > Explore**. Event **Fps**, aggregation **Average value**, breakdown **Custom field 1** (the place). Screenshot.
+3. [ ] The same for **Fps_Slowest1** and **Fps_Under30**. Screenshots.
+4. [ ] Once more **Fps_Under30**, breakdown **Custom field 2** (Phone, Tablet, PC, Console). Screenshot.
+
+| Number | What it says | Good |
+|---|---|---|
+| Fps | pictures a second at that place | 55 or more |
+| Fps_Slowest1 | the hitches: the slowest 1 in 100 pictures | 30 or more |
+| Fps_Under30 | percent of the time slower than 30 | under 5 |
+| Fps_Under55 | percent of the time that isn't 60 | the lower the better |
+
+Places: Loading, Title, Menu (a window is open), Lifting, Benches, Gym, Street, Beach, Other. Each player visit counts once per place (long visits once per 10 minutes).
+A place with few players says little: look at **Count** first, 50 or more.
+
 ## Known, not a fault to report
 - The benches are the heaviest spot on a phone: just at our limit. First idea for the next version: lighter people there.
 - **The black floor from your picture** is the dark rubber just inside the VIP room's door. On low graphics it turns pure black; on high graphics it is dark grey. Nothing is missing there. A lighter floor comes in a next version.
