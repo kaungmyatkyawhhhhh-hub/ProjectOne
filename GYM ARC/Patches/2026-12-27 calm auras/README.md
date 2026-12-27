@@ -25,7 +25,8 @@ The pack has its own switch, `AbsoluteZeroPackOn`. Leave it off: product 3741462
 ## Tested (v5168)
 FULL 26 of 28, no script errors. `roam` fails: 8 of 662 points of the trainers' ways lie in a machine (PLBlockPull, on the way to dumbbell spots 3, 5, 6), again in a second run; not from this change. `icons` failed once on the gift picture of Settings > Codes, passed the second time: that row is meant to have it. With the offer switched on in Edit: stand, page and perks pass.
 Seen by eye: growth 0, 12, 25; incline bench, leg press, crunch bench; 844x390; weak device; big rep. Speed the same with and without (Studio, noisy). A fresh checker found the floor light of the lift kit and two smaller things, all repaired.
-Not tested: a second real player, a real phone, a real purchase.
+The checker again on the saved v5168, North Star really owned: 41 real reps, 0 plates on the floor (103 in about 20 reps before), profile card 26. SHORT 14 of 15: `speech` failed once (a rival's line not in the speech box), passed alone; cause unknown.
+Not tested: a receipt while the offer is off (only the code is there), a second real player, a real phone, a real purchase.
 
 ## Also changed
 - The profile card counts only auras you can get (it said 28 with the two hidden ones).

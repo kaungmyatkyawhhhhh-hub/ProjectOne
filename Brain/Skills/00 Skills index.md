@@ -464,3 +464,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-27: roblox-icon-thumbnail: eight ads in the game's look: keep the strong two-colour light, huge head, whole-body model of every character attached, 10 judges. Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-icon-thumbnail: a Home upload can be there although the list doesn't show it: check before repeating. Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-vfx-reveal: owner "the tower attack vfx should be reworked to a realistic one": section 4h, real hits for physical weapons (dust, falling chips, sparks, no drawn bursts). Installed and vault copy are equal.
+- 2026-12-27: roblox-vfx-reveal: section 4h, real hits for all eight weapons (owner "Yes, all towers"): pale on pale disappears, dust in the map's colour, no drawn streaks, rewrite old checks by purpose. Installed and vault copy are equal.
