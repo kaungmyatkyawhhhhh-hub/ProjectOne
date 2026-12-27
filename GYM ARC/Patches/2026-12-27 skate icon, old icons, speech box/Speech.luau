@@ -35,6 +35,35 @@ function Speech.Lines(text: string, most: number): ({ string }, number)
 	return best, width
 end
 
+-- every name tag, rank and sign over a head that is on the screen now: { left, top, right, bottom } in the gui's own px. (owner, 27 Dec: a tag never hides or steps aside, so the box does)
+local function tags(speaker: Model?): { { number } }
+	local camera, out = workspace.CurrentCamera, {}
+	local top = game:GetService("GuiService"):GetGuiInset().Y
+	local px = camera.ViewportSize.Y / (2 * math.tan(math.rad(camera.FieldOfView) / 2))
+	local function of(model: Instance?, far: number)
+		local head = model and model:FindFirstChild("Head")
+		if not (head and head:IsA("BasePart")) then return end
+		local away = (head.Position - camera.CFrame.Position).Magnitude
+		if away > far then return end
+		for _, gui in ipairs(head:GetChildren()) do
+			if not (gui:IsA("BillboardGui") and gui.Enabled and away <= gui.MaxDistance and gui.Size.X.Scale > 0) then continue end
+			local at = camera:WorldToViewportPoint(head.Position + camera.CFrame:VectorToWorldSpace(gui.StudsOffset) + gui.StudsOffsetWorldSpace)
+			if at.Z <= 1 then continue end
+			local w, h, words = gui.Size.X.Scale * px / at.Z, gui.Size.Y.Scale * px / at.Z, 0
+			for _, d in ipairs(gui:GetDescendants()) do if d:IsA("TextLabel") and d.Visible then words = math.max(words, d.TextBounds.X) end end
+			if words > 0 then w = math.min(w, words) end
+			table.insert(out, { at.X - w / 2, at.Y - h / 2 - top, at.X + w / 2, at.Y + h / 2 - top })
+		end
+	end
+	of(speaker, 150)
+	for _, p in ipairs(game:GetService("Players"):GetPlayers()) do of(p.Character, 45) end
+	for _, name in ipairs({ "NPCs", "LocalTrainers" }) do
+		local folder = workspace:FindFirstChild(name)
+		if folder then for _, model in ipairs(folder:GetChildren()) do if model ~= speaker then of(model, 45) end end end
+	end
+	return out
+end
+
 -- the box in `host` (an empty frame; it gets the box's size). say(name, text, model or nil, most?) draws one line; the tail follows the speaker while the host shows
 function Speech.New(host: Frame)
 	local box = { width = 0 }
@@ -52,7 +81,49 @@ function Speech.New(host: Frame)
 		if made then (made :: ViewportFrame).Parent = well end
 		return made ~= false
 	end
+	-- the nearest place on the top of the screen where the box covers no tag: beside where it was asked to be, or a little lower
+	local base, moved, looked = nil :: UDim2?, Vector2.zero, 0
+	local function aside(first: boolean)
+		local root = host.Parent
+		if not (base and root and root:IsA("GuiObject")) or host.AnchorPoint ~= Vector2.new(0.5, 0) then return end -- (beside TAP! in the arm fight it has its own corner)
+		looked = os.clock()
+		local scale = root:FindFirstChildOfClass("UIScale")
+		local k = if scale and scale.Scale > 0 then scale.Scale else 1
+		local w, h = box.width * k, (host.Size.Y.Offset + 9) * k
+		local x = root.AbsolutePosition.X + root.AbsoluteSize.X * base.X.Scale + base.X.Offset * k - w / 2
+		local y = root.AbsolutePosition.Y + root.AbsoluteSize.Y * base.Y.Scale + base.Y.Offset * k
+		local from, to = root.AbsolutePosition.X + 84 * k, root.AbsolutePosition.X + root.AbsoluteSize.X - 78 * k - w -- (the buttons left and right)
+		local list = tags(speaker)
+		local function covered(dx: number, dy: number): number
+			local sum, l, t = 0, x + dx * k - 3 * k, y + dy * k - 3 * k
+			for _, r in ipairs(list) do
+				sum += math.max(math.min(l + w + 6 * k, r[3]) - math.max(l, r[1]), 0) * math.max(math.min(t + h + 6 * k, r[4]) - math.max(t, r[2]), 0)
+			end
+			return sum / (k * k)
+		end
+		if not first and covered(moved.X, moved.Y) == 0 then return end
+		-- (of two free places the one on his side)
+		local head, side = speaker and speaker:FindFirstChild("Head"), 0
+		if head and head:IsA("BasePart") then
+			local at = workspace.CurrentCamera:WorldToViewportPoint(head.Position)
+			if at.Z > 0 then side = math.sign(at.X - (x + w / 2)) end
+		end
+		local best, cost = moved, math.huge
+		for _, dy in ipairs({ 0, 24, 48 }) do
+			for step = -24, 24 do
+				local dx = step * 14
+				if x + dx * k < from and step ~= 0 or x + dx * k > to and step ~= 0 then continue end
+				local c = covered(dx, dy) * 50 + math.abs(dx) + dy * 3 + (if dx * side < 0 then 120 else 0)
+				if c < cost then best, cost = Vector2.new(dx, dy), c end
+			end
+		end
+		if best == moved and not first then return end
+		moved = best
+		local goal = base + UDim2.fromOffset(best.X, best.Y)
+		if first then host.Position = goal else game:GetService("TweenService"):Create(host, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Position = goal }):Play() end
+	end
 	local function follow()
+		if os.clock() - looked > 0.3 then aside(false) end
 		if #tail == 0 then return end
 		local head = speaker and speaker.Parent and speaker:FindFirstChild("Head")
 		local camera, x = workspace.CurrentCamera, nil
@@ -98,6 +169,8 @@ function Speech.New(host: Frame)
 		box.width = math.ceil(left + math.max(w, nameWide) + PAD + 7)
 		host.Size = UDim2.fromOffset(box.width, tall)
 		Paint.SteelPlate(plate, { STEEL[1], STEEL[2], STEEL[3], rim = Color3.fromHex("#E0AC34") }, box.width, tall, { line = 1.2, r = 5, down = 1.5, brushed = 0.55, rim = 1, rimK = 0.17 })
+		base, moved = host.Position, Vector2.zero
+		aside(true)
 		local y = (tall - words) / 2 - 1
 		local function word(what: string, text2: string, size: number, at: number, color: Color3)
 			local label = New("TextLabel", { Name = what, Text = text2, FontFace = Paint.Font, TextSize = size, TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(left, at), Size = UDim2.fromOffset(box.width - left, size) }, host)
