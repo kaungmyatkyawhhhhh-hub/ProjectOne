@@ -89,3 +89,6 @@ Side streets are already dim (0.4): leave them.
 
 ## Not checked
 Nothing has run in Studio. Both tools compile and pass 15 checks in a mock. Heights, free ground and draw calls of the six ideas are unmeasured.
+
+## Result, 27 Dec: the prison hall
+Three judges, all hints taken away, "where would you go?". Round 1: all said left, but only 40, 35 and 40% sure. A green exit lamp over the stairs was added (`ExitSign1`). Round 2: all left, 75, 85 and 85% sure. **PASS.** Still pulling the other way: the lit doorway left of the stairs, the notice board and the pots on the right; in the first picture nothing tells the direction yet.

@@ -143,7 +143,8 @@ def glb(path, picdir):
 
 # ------------------------------------------------------------------ a car as it is in the game, from its source files
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))+"/"
-SOURCES = ROOT+"tools/cars/carfix/sources.json"  # car id -> its .fbx files and .glb
+SOURCES = ROOT+"tools/cars/carfix/sources.json"  # car id -> its .fbx files and .glb; changed = parts with another mesh since build/repair/parts was written (27 Dec 19:29)
+source = lambda cid: json.load(open(SOURCES, encoding="utf-8"))[cid]
 _base = lambda n: re.sub(r"[._]\d{3}$", "", re.sub(r"^D[LR]\d?__", "", n))
 _turns = [np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]).round()@b for b in (np.eye(3), np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)) for a in (0, math.pi/2, math.pi, -math.pi/2)]
 
@@ -206,7 +207,7 @@ def _halves(c, ix, most=17000):
 
 
 def build(cid, say=print):
-    S = json.load(open(SOURCES, encoding="utf-8"))[cid]; model, P = parts(cid); P = [p for p in P if p["name"] != "Hinge" and not p["name"].startswith("LampFx")]; have, rest, pics = {}, {}, {}
+    S = source(cid); model, P = parts(cid); P = [p for p in P if p["name"] != "Hinge" and not p["name"].startswith("LampFx")]; have, rest, pics = {}, {}, {}
     box = lambda p: (np.array(p["at"])-np.array(p["size"])/2, np.array(p["at"])+np.array(p["size"])/2)
     for f in S["fbx"]:
         own = os.path.basename(f).startswith(cid); M = fbx(ROOT+f, None if own else lambda ch: ch[-1] == cid)

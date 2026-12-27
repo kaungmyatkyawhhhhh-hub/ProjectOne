@@ -7,7 +7,7 @@ from sheet import *
 A = lambda *x: np.array(x, float)
 
 class Cabin:
-    def __init__(s, cid, side=1, sheet=None): s.id, s.side, s.sheet, s.L = cid, side, sheet or Sheet(), []; s.info = {}; s.screens, s.looks, s.glass = [], {}, None; s.m = 1   # m = -1: what is added now goes to the other side of the car (left doors)
+    def __init__(s, cid, side=1, sheet=None): s.id, s.side, s.sheet, s.L = cid, side, sheet or Sheet(), []; s.info = {}; s.screens, s.looks, s.glass, s.warn = [], {}, None, None; s.m = 1   # m = -1: what is added now goes to the other side of the car (left doors)
     def add(s, part, g, col=(255, 255, 255), fr=None, crease=42, keep=False, sw=None, tag=''):
         """fr: a frame or a list of frames (the same piece several times)."""
         if g is None or not len(g[1]): return s
@@ -24,6 +24,19 @@ class Cabin:
         """Triangles that are already in the car (taken over from the old model): no mirroring."""
         p = np.asarray(p, float); V = p.reshape(-1, 3); F = np.arange(len(V)).reshape(-1, 3); s.L.append(dict(part=part, p=p, n=normals(V, F, crease) if n is None else n, uv=np.zeros(p.shape[:2]+(2,)), c=np.broadcast_to(A(*col), p.shape).copy(), tag=tag)); return s
 
+    def glass_band(s, glass, width=.012, out=.035, off=.004, side=None, step=.07):
+        """The black band along the edge of a windscreen or rear window, 4 mm inside the glass: `width` inwards on the glass, `out` outwards behind the body's edge (there it dives 14 mm deeper), so no sky shows between the glass and the
+        pillar trim. glass = the triangles of that one window (car.P['SeeThrough_Window'], one loose piece), side = another width along the pillars."""
+        from scipy.interpolate import griddata
+        from shapely.ops import unary_union
+        p = np.asarray(glass, float); n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]).sum(0)); m = p.reshape(-1, 3).mean(0); n = n if n@(m-A(0, .1, .1)) > 0 else -n
+        x = unit(np.cross(A(0, 1, 0), n)); y = np.cross(n, x); T = lambda q: np.stack([(q-m)@x, (q-m)@y, (q-m)@n], -1); q = T(p.reshape(-1, 3)); o = unary_union([Polygon(t[:, :2]).buffer(1e-4) for t in q.reshape(-1, 3, 3)]); o = max(getattr(o, 'geoms', [o]), key=lambda g: g.area).exterior
+        N = int(o.length/step); O = np.array([o.interpolate(i/N, normalized=True).coords[0] for i in range(N)]); C = np.array(o.simplify(.004).coords)[:-1]; O = np.array(sorted([tuple(v) for v in np.r_[O, C]], key=lambda v: o.project(shapely.Point(v)))); O = O[np.linalg.norm(O-np.roll(O, 1, 0), axis=1) > .012]
+        d = unit(np.roll(O, -1, 0)-O); e = np.roll(d, 1, 0); sg = 1 if o.is_ccw else -1; a, b = [np.stack([-v[:, 1], v[:, 0]], 1)*sg for v in (d, e)]; w = np.array([side if side and abs(v[0]) > .6 else width for v in a]); wb = np.roll(w, 1); 
+        def shift_(w, wb): return np.array([O[i]+(np.linalg.solve(np.array([a[i], b[i]]), [w[i], wb[i]]) if abs(np.linalg.det(np.array([a[i], b[i]]))) > .15 else a[i]*w[i]) for i in range(len(O))])
+        I, X = shift_(w, wb), shift_(0*w-out, 0*w-out)
+        def up(v): z = griddata(q[:, :2], q[:, 2], v); z = np.where(np.isnan(z), griddata(q[:, :2], q[:, 2], v, 'nearest'), z); return m+v[:, :1]*x+v[:, 1:]*y+(z-off)[:, None]*n
+        U, V = up(O), up(I); Y = U+(X-O)[:, :1]*x+(X-O)[:, 1:]*y-.014*n; r = lambda v: np.roll(v, -1, 0); t = np.concatenate([np.stack(q, 1) for q in ((U, r(U), r(V)), (U, r(V), V), (Y, r(Y), r(U)), (Y, r(U), U))]); s.raw('Hard', np.concatenate([t, t[:, ::-1]]), (14, 14, 16), 30, 'band'); return s
     def screen(s, kind, look, fr, w, h, id=None, glass=True, **x):
         """A living display: the game draws it (client/CarScreens), the cabin only has dark sleeping glass there. fr = middle of the glass, z towards the driver, w x h metres.
         kind: screen (map, radio), seg (digital clock), needle (clock with hands), line (thin radio display), climate, dial, round, knob. look = a name from tools/moves/screens_data.py or one made with c.look().
@@ -32,7 +45,14 @@ class Cabin:
         if glass: s.add('Detail', plate(rect(w+.003, h+.003, .001, 1), .003, .0006), fr=fr, sw='glass')
         return s
     def look(s, name, **k): s.looks[name] = k; return s                                       # a display's colours, fields as in screens_data.py; give it a name no other car uses
+    def lamps(s, fr, w, h, gap=1.8, **at):
+        """The warning lamps on the car's own dial face (the game lights them: starter test, handbrake, low fuel ...). fr, w, h = the dial picture as placed (metres), name=(x mm, y mm, size mm) from the picture's upper left corner,
+        gap = mm in front of the face. Only lamps the real car has. Paint nothing there: a lamp that is off is not seen. Every car whose needles are its own needs this, or it has no warning lamps at all."""
+        bad = [k for k in at if k not in LAMPS]; assert not bad, 'no such lamp: %s (there are: %s)' % (bad, ', '.join(LAMPS)); assert len(at) >= 3, 'a dial has at least 3 lamps'
+        for k, (x, y, z) in at.items(): assert z/2 <= x <= w*1000-z/2 and z/2 <= y <= h*1000-z/2, 'lamp %s lies outside the dial picture' % k
+        s.warn = dict(fr=fr, w=w, h=h, gap=gap, at=at, m=s.side*s.m); return s
     def mirror(s, fr, **k): mirror_in(s, fr, **k); return s                                   # the inside mirror; its living picture comes with it
+LAMPS = ['left', 'right', 'high', 'low', 'hand', 'brake', 'tc', 'tcoff', 'fuel', 'engine', 'battery', 'oil', 'abs', 'airbag', 'belt', 'temp']      # (Live.LAMP in client/DashGauges/Live.lua)
 def on_pic(fr, w, h, x0, y0, x1, y1, z=0): """A piece of a w x h (metres) picture in fr, corners in mm from its upper left: (frame, width, height) for c.screen(kind, look, *on_pic(..)).""" ; return fr.at((x0+x1)/2000-w/2, h/2-(y0+y1)/2000, z), (x1-x0)/1000, (y1-y0)/1000
 def tone(V, col, much=.10, size=.10, seed=3):
     """One colour that is not dead even: soft lighter and darker clouds (size in metres), for big plain surfaces. Give the result to add() as the colour, for the same corners."""

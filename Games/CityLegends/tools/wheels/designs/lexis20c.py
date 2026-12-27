@@ -4,7 +4,7 @@ Photos: https://images.hgmsites.net/hug/2012-lexus-lfa_100341517_h.jpg (front)
 https://cdn.dealeraccelerate.com/bagauction/1/341/11962/1920x1440/2012-lexus-lfa-nurburgring-package (from the side, for the depth)"""
 
 import numpy as np
-from wheelkit import Shape, disc, ring, sink
+from wheelkit import RX, Shape, disc, ring, sink
 
 INFO = dict(
     name="Lexis20C",
@@ -46,6 +46,34 @@ def whole(shape, slack=0.0014):
     return Shape(f)
 
 
+def own_bolts(w, r, turn, seat, prof, n=5):
+    """bolts of the real size and shape (the kit's are a flat hexagon). prof: (height over the seat, radius at the corners, radius
+    between them). Only this wheel gets them; the valve and every other wheel stay the kit's"""
+    import math
+    import sys
+
+    lib = sys.modules.get("__main__")
+    if not hasattr(lib, "nuts_piece"):
+        return  # (only the drawing is wanted)
+    if not hasattr(lib, "kit_nuts_piece"):
+        lib.kit_nuts_piece = lib.nuts_piece
+        lib.nuts_piece = lambda w, info: w.own_nut(info) if hasattr(w, "own_nut") else lib.kit_nuts_piece(w, info)
+
+    def nut(info):
+        def fill(bm):
+            x, an = RX - seat / w.sx, [i / 12 * math.tau for i in range(12)]
+            for i in range(n):
+                a = math.radians(turn) + i / n * math.tau
+                at = lib.Matrix.Translation((x, r * math.cos(a), r * math.sin(a))) @ lib.Matrix.Rotation(a, 4, "X")
+                lib.sub_mesh(bm, lambda b: lib.lathe(b, [(p[0] / w.sx, p[1]) for p in prof], 0, angles=an, radius=lambda k, j, q: prof[k][1 + j % 2]), at)
+            w.lug = None  # (the kit then only draws the valve)
+            lib.kit_nuts_piece(w, info)(bm)
+
+        return fill
+
+    w.own_nut = nut
+
+
 def build(w):
     w.bowl([(0.10, 0.243), (0.245, 0.243), (0.28, 0.086), (0.312, 0.076), (0.345, 0.069), (0.407, 0.050), (0.485, 0.031), (0.593, 0.024), (0.70, 0.025), (0.76, 0.033), (0.818, 0.045), (0.87, 0.054), (0.937, 0.049), (0.96, 0.030), (0.982, 0.009), (1.0, 0.0)])
     # the two windows, read off the photo unrolled to (radius, degrees)
@@ -55,12 +83,14 @@ def build(w):
     outside = w.area(polar([(0.311, 0.0)] + [(r, 18 - a) for r, a in u[::-1] + v] + [(0.937, 0.0)]), round=0.004, turn=w.turn + 18)
     # (three rings without depth, only so that the mesh has an edge where the rim bends)
     w.layer(whole(disc(1.0) - inside - outside - disc(0.280)), edge=0.011, wall=0.15, draft=0.16, relief=[sink(ring(r, 2.0), 0.0, 9.0) for r in (0.960, 0.982)])
-    # the floor of the cup: a collar round every bolt, a raised arc between two collars
+    # the floor of the cup: a collar round every bolt, a raised ring that runs from collar to collar
     k = dict(n=5, turn=w.turn)
-    collar = w.hole(0.2105, 0, 0.062, **k)
-    w.layer(collar | (ring(0.142, 0.238) - w.hole(0.2105, 0, 0.076, **k)), bowl=[(0.08, 0.243), (0.32, 0.243)], edge=0.009, wall=0.03, draft=0.3, relief=[sink(w.hole(0.2105, 0, 0.044, **k), 0.05, 0.008)])
-    w.layer(disc(0.300), bowl=[(0.08, 0.266), (0.32, 0.266)], edge=0.004, wall=0.05, draft=0.1)
+    w.layer(w.hole(0.2105, 0, 0.062, **k), bowl=[(0.08, 0.236), (0.32, 0.236)], edge=0.006, wall=0.03, draft=0.1, relief=[sink(w.hole(0.2105, 0, 0.049, **k), 0.050, 0.006)])
+    w.layer(ring(0.142, 0.238), bowl=[(0.08, 0.247), (0.32, 0.247)], edge=0.009, wall=0.03, draft=0.3)
+    w.layer(disc(0.300), bowl=[(0.08, 0.268), (0.32, 0.268)], edge=0.004, wall=0.04, draft=0.1)
     # the second, sloping ring behind the rim's face
     w.layer(ring(0.840, 0.950), bowl=[(0.82, 0.200), (0.847, 0.195), (0.901, 0.147), (0.95, 0.140)], edge=0.008, wall=0.06, draft=0.1)
-    w.bolts(r=0.2105, n=5, level=0.022, size=0.030)
+    w.bolts(r=0.2105, n=5, level=0.040, size=0.030)
+    # dark bolts: a wide washer, a six-sided head
+    own_bolts(w, 0.2105, w.turn, 0.283, [(-0.01, 0.045, 0.045), (0.006, 0.045, 0.045), (0.010, 0.041, 0.041), (0.010, 0.0285, 0.0247), (0.036, 0.0285, 0.0247), (0.042, 0.024, 0.0232), (0.042, 0.001, 0.001)])
     w.cap(r=0.118, height=0.010, dome=0.005, ring=True)

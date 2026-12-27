@@ -18,7 +18,7 @@ for car in sorted(need):
 print(f'{len(need)} cars, {len(rows)} with rows')
 
 # the plate itself (tools/plates/kit): the game, the mesh and the pictures use the same numbers; nothing overlaps, nothing is left open
-sys.path.insert(0, 'tools/plates/kit')
+sys.path[:0] = ['tools/plates/kit', 'tools/plates']
 import layout as L
 lua = open('src/shared/Plates.lua', encoding='utf-8').read(); place = open('tools/plates/kit/PlatePlace.luau', encoding='utf-8').read()
 def same(what, a, b):
@@ -50,4 +50,20 @@ if names('AT') != {'Body', 'Body2', 'Blank', 'Plain', 'PlainTaxi', 'Fill', *L.CE
 if names('SET') != set(L.CELLS): bad.append('PlatePlace.luau: SET does not list every letter, run build.py')
 letters = re.search(r'^(?:local LETTERS|Plates\.LETTERS) = "(\w+)"', lua, re.M)
 if letters and any('Big_' + c not in L.CELLS for c in letters[1] + '0123456789'): bad.append('a letter of Plates.LETTERS has no tile')
+
+# no code square in any picture of the plate (tools/plates/no_code.py). The search has to find the made-up one and the old pictures first
+import no_code
+SYNC = 'imports/sync/plates/'                                   # (not in git: on another PC only the made-up one is searched)
+if not no_code.codes(no_code.fake()): bad.append('the search does not find a made-up code: it proves nothing')
+for n in ('plate_color3.png', 'plate5_color3.png'):
+    if os.path.exists(SYNC + n) and not no_code.codes(no_code.pictures(SYNC + n)[0][1]): bad.append(f'the search does not find the square in the old {n}')
+new = []
+for f in ('plate5_pics.glb', 'PlatePieces5.glb', 'plate_names3.png'):
+    if os.path.exists(SYNC + f): new += no_code.pictures(SYNC + f)
+for n, img in new:
+    if no_code.codes(img): bad.append(f'{n}: a code square, never upload it')
+if new and sorted(n.split(' > ')[1] for n, _ in new if ' > ' in n) != sorted(f'plate5b_{k}{i}' for k in ('color', 'normal', 'rough') for i in (1, 2, 3)): bad.append('plate5_pics.glb does not hold the nine plate5b pictures')
+draw = open('tools/plates/kit/paint.py', encoding='utf-8').read() + open('tools/plates/kit/layout.py', encoding='utf-8').read()
+if re.search(r"'RTAD?'|^QR\b|default_rng\(\d+\)\.integers", draw, re.M): bad.append('paint.py or layout.py draws a code or small lettering again')
+print(f'{len(new)} pictures searched for a code square')
 print('\n'.join(bad) if bad else 'ALL GOOD'); sys.exit(bool(bad))

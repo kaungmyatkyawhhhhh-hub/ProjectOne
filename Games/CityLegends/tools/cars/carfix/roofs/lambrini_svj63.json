@@ -1,0 +1,6 @@
+{ "id": "lambrini_svj63",
+  "looks": [
+    {"part": "Body_Carbon1M_Mat", "at": [0, 0.14, 0.16], "look": "satin_black", "colour": [32, 36, 39], "why": "roof, windscreen frame, wing, sills, splitter and diffuser: matt black carbon on the real SVJ 63 Roadster, were plain white (their picture was lost)"},
+    {"part": "Body_Carbon1M_Ma", "at": [0, 1.2, 3.82], "look": "satin_black", "colour": [32, 36, 39], "why": "engine cover: the same matt black, was plain white"} ],
+  "cuts": [
+    {"part": "Body_Carbon1M_Mat", "at": [0, 0.14, 0.16], "mode": "split", "boxes": [[-1.89, 1.35, -0.92, 1.89, 1.69, 1.49, 430], [-2.55, 0.55, -3.67, 2.55, 1.61, -0.7, 419]], "look": "satin_black", "colour": [32, 36, 39], "why": "ROOF: panel and windscreen frame, so the second colour paints only them"} ] }

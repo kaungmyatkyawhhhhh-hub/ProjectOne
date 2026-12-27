@@ -18,8 +18,8 @@ INFO = dict(
     tyre_front=(0.245, 0.679, 0.80),
     tyre_rear=(0.285, 0.708, 0.78),
     deep=0.05,
-    paint=((146, 146, 150), 0.6, 0.36),
-    bright=((196, 197, 201), 0.85, 0.28),
+    paint=((124, 124, 128), 0.6, 0.34),
+    bright=((238, 239, 242), 0.72, 0.24),
     cap_rgb=(240, 190, 8),
     bolt_rgb=(170, 171, 174),
     barrel_rgb=(104, 104, 107),
@@ -55,10 +55,10 @@ def build(w):
     w2 = w.area(wide([(0.2450, 0.1800), (0.2580, 0.1690), (0.2850, 0.1600), (0.33, 0.1555), (0.38, 0.1570), (0.45, 0.1660), (0.55, 0.1930), (0.65, 0.2210), (0.75, 0.2520), (0.84, 0.2760), (0.90, 0.2880), (0.914, 0.2960), (0.911, 0.3080), (0.8850, 0.3760), (0.8350, 0.4760), (0.7860, 0.5480)]), round=0.012, turn=half)
     face = disc(1.02) - n1 - w1
     well = w.area(both([(0.1370, 0.010), (0.1410, 0.030), (0.1580, 0.056), (0.1850, 0.0715), (0.2150, 0.0745), (0.2480, 0.0650), (0.2820, 0.0430), (0.3040, 0.0190), (0.3150, 0.0030)]), round=0.008)
-    w.layer(disc(1.0) - n2 - w2, top=face, flank=0.215, edge=0.006, wall=0.08, draft=0.15, relief=[sink(well, 0.095, 0.012)])
+    w.layer(disc(1.0) - n2 - w2, top=face, flank=0.215, edge=0.006, wall=0.08, draft=0.15, relief=[sink(well, 0.135, 0.010)])
     # the rim's inside: one smooth light slope, then a steep dark end
     w.layer(ring(0.858, 0.985), bowl=rear(w, [(0.858, 0.104), (0.965, 0.022), (0.985, 0.020)]), edge=0.010, wall=0.04, draft=0.05)
     w.layer(ring(0.829, 0.868), bowl=rear(w, [(0.829, 0.190), (0.858, 0.122), (0.868, 0.116)]), edge=0.006, wall=0.05, draft=0.1)
     w.machined((face & disc(1.0)) - well.grow(0.002))
-    w.bolts(r=0.2078, n=5, turn=w.turn, level=0.054, size=0.041, style="round")
+    w.bolts(r=0.2078, n=5, turn=w.turn, level=0.072, size=0.041, style="round")
     w.cap(r=0.100, height=0.006, dome=0.006)

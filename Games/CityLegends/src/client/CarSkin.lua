@@ -2003,10 +2003,14 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 	local redParts: { { d: BasePart, t: Template } } = {}
 	for _, d in visible do
 		if not inWheel[d] and not (out.steer and inSteer(d)) and not gaugeOf[d] then
+			local doorSide = doorOf[d]
+			local glowSkin = CarFinish.isGlowSkin(baseId, d.Name)
+			if glowSkin and doorSide ~= "L" and doorSide ~= "R" then
+				continue -- (27 Dec: the lit picture of the lamps, lying in the lamps themselves: CarFinish.GLOW_SKIN)
+			end
 			k += 1
 			local t = tmpl(d, Vector3.zero)
 			t.part:SetAttribute("SrcName", if redPart == d.Name then "SeeThrough_Lens_Red" else d.Name) -- on-screen gauges are found by these names
-			local doorSide = doorOf[d]
 			if doorSide then
 				t.part:SetAttribute("DoorSide", doorSide)
 				doorParts[doorSide] = doorParts[doorSide] or {}
@@ -2029,6 +2033,9 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 			cabinMaterial(d, t.part)
 			if isWindow(d) then
 				clearGlass(t.part)
+			end
+			if glowSkin then
+				CarFinish.mirrorLamp(t.part, doorSide :: string)
 			end
 			out.body["Part" .. k] = t
 			if isTail(d) then

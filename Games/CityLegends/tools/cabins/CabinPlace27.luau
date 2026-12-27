@@ -27,7 +27,7 @@ local CARS = {
 			{ "SeeThrough_Lens_Red", v(0.00000, 0.09000, 2.19667), v(1.54000, 0.17333, 0.16000) },
 		},
 		parts = { -- file, name in the game, door ("" = the body), middle from the root, size, colour, variant, kind
-			{ "Cabin_Hard", "Body_Cabin_Hard", "", v(-0.00224, 0.07212, 0.08090), v(1.70456, 1.12653, 3.30029), { 120, 117, 113 }, "CL_CabinHard", "Hard" },
+			{ "Cabin_Hard", "Body_Cabin_Hard", "", v(0.00306, 0.10277, 0.16154), v(1.69397, 1.06523, 3.12994), { 120, 117, 113 }, "CL_CabinHard", "Hard" },
 			{ "Cabin_Detail", "Body_Cabin_Detail", "", v(-0.00205, 0.16351, 0.10621), v(1.34810, 0.91832, 1.80684), { 255, 255, 255 }, "", "Detail" },
 			{ "Cabin_Dials", "Body_Cabin_Dials", "", v(0.39000, 0.18297, -0.85027), v(0.39486, 0.09871, 0.03399), { 255, 255, 255 }, "", "Dials" },
 			{ "Needle_speed", "Needle_speed", "", v(0.31035, 0.17871, -0.84626), v(0.03246, 0.03108, 0.01170), { 255, 255, 255 }, "", "Needle" },

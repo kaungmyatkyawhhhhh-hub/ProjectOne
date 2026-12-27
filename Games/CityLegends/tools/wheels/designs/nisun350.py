@@ -5,7 +5,7 @@ Photos: https://assets.suredone.com/2525/media-photos/unq22860-nissan-350z-06-08
 https://commons.wikimedia.org/wiki/File:Nissan_350Z_2007_(14491187976).jpg (from the side, for the depth)"""
 
 import numpy as np
-from wheelkit import Shape, disc, ring, sink
+from wheelkit import RX, Shape, disc, ring, sink
 
 INFO = dict(
     name="Nisun350",
@@ -27,6 +27,7 @@ INFO = dict(
     caliper_rgb=(190, 120, 40),
     photo="Nisun350",
     valve=109,
+    tol=0.00095,
 )
 
 
@@ -56,6 +57,39 @@ def whole(shape, slack=0.0008):
     return Shape(f)
 
 
+def acorn(c, high):
+    """a closed six-sided wheel nut with a round top; c = its corners' radius"""
+    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.026, c, c * 0.866), (high - 0.018, c * 0.88, c * 0.85), (high - 0.007, c * 0.66, c * 0.66), (high, c * 0.3, c * 0.3), (high, 0.001, 0.001)]
+
+
+def own_bolts(w, r, turn, seat, prof, n=5):
+    """bolts of the real size and shape (the kit's are a flat hexagon). prof: (height over the seat, radius at the corners, radius
+    between them). Only this wheel gets them; the valve and every other wheel stay the kit's"""
+    import math
+    import sys
+
+    lib = sys.modules.get("__main__")
+    if not hasattr(lib, "nuts_piece"):
+        return  # (only the drawing is wanted)
+    if not hasattr(lib, "kit_nuts_piece"):
+        lib.kit_nuts_piece = lib.nuts_piece
+        lib.nuts_piece = lambda w, info: w.own_nut(info) if hasattr(w, "own_nut") else lib.kit_nuts_piece(w, info)
+
+    def nut(info):
+        def fill(bm):
+            x, an = RX - seat / w.sx, [i / 12 * math.tau for i in range(12)]
+            for i in range(n):
+                a = math.radians(turn) + i / n * math.tau
+                at = lib.Matrix.Translation((x, r * math.cos(a), r * math.sin(a))) @ lib.Matrix.Rotation(a, 4, "X")
+                lib.sub_mesh(bm, lambda b: lib.lathe(b, [(p[0] / w.sx, p[1]) for p in prof], 0, angles=an, radius=lambda k, j, q: prof[k][1 + j % 2]), at)
+            w.lug = None  # (the kit then only draws the valve)
+            lib.kit_nuts_piece(w, info)(bm)
+
+        return fill
+
+    w.own_nut = nut
+
+
 def build(w):
     w.bowl([(0.10, 0.085), (0.20, 0.075), (0.34, 0.020), (0.44, 0.0), (1.0, 0.0)])
     flat = w.area([(0.442, 0.045), (0.49, 0.074), (0.60, 0.083), (0.965, 0.106), (1.04, 0.110), (1.04, -0.110), (0.965, -0.106), (0.60, -0.083), (0.49, -0.074), (0.442, -0.045)], round=0.03)
@@ -71,8 +105,10 @@ def build(w):
     rim = ring(0.968, 1.2)
     # the valley where a spoke's flank meets the band between the spokes: no depth, it only puts mesh edges there
     valley = Shape(lambda y, z: flat(y, z) - rim(y, z))
-    wells = w.hole(0.245, 0, 0.074)
+    # a bolt well: a steep wide bore, a narrower one at its bottom that the nut nearly fills
+    wells, bore = w.hole(0.245, 0, 0.074), w.hole(0.245, 0, 0.060)
     top = slope(face, flat | rim, w.area(out, round=0.05, turn=middle, soft=0.12), 1.2)
-    w.layer(whole(face), top=top, flank=0.17, edge=0.010, wall=0.13, draft=0.15, relief=[sink(wells, 0.13, 0.016), sink(valley, 0.0, 0.03)])
-    w.bolts(r=0.245, n=5, level=0.205, size=0.036)
+    w.layer(whole(face), top=top, flank=0.17, edge=0.010, wall=0.13, draft=0.15, relief=[sink(wells, 0.112, 0.009), sink(bore, 0.028, 0.004), sink(valley, 0.0, 0.03)])
+    w.bolts(r=0.245, n=5, level=0.222, size=0.0493)
+    own_bolts(w, 0.245, w.turn, 0.285, acorn(0.0493, 0.085))  # (21 mm)
     w.cap(r=0.118, height=-0.068, dome=0.008)  # (the hub lies lower than the bowl here)

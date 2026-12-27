@@ -2,8 +2,8 @@
 part's own colour shows: black or red), plate5b_normal1..3.png (OpenGL), plate5b_rough1..3.png, and plate_names.png (third line).
 Letters, band, seals, slots and screws are heights in mm first; light, shade and the normal picture come from those heights.
 A picture of the plate holds only letters and digits of the plate, dash, band, slots, screws, plain rings, dust and scratches. NEVER a code
-square, a barcode, a sticker, small lettering, a web address, a handle or a phone number, not even a made-up one: Roblox reads such
-a thing as a link that leads off the site (28 Dec 2026). tools/plates/test_plates.py looks for it.
+square, a barcode, a sticker, small lettering, a web address, a handle or a phone number, not even a made-up one.
+Roblox reads any QR-like square as an off-site link and takes the picture down. tools/plates/test_plates.py looks for one.
     python paint.py <folder>"""
 import math, sys
 import cv2, numpy as np, shapely

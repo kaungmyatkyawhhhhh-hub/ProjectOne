@@ -3,7 +3,7 @@ the hub by one deep scooped pocket with slanted walls, the windows between the p
 collar round a black nut with teeth. Satin black all over.
 Photos: elferspot chp_4972 (front wheel, outline), brwheel 20 inch 991 II (depth), chicagomotorcars 2019 (same wheel on the car)."""
 
-from wheelkit import disc, ring, sink
+from wheelkit import disc, lift, ring, sink
 
 INFO = dict(
     name="Zentra10",
@@ -48,7 +48,7 @@ def build(w):
     rim = ring(0.963, 1.0)
     top = pair.join(disc(0.248), 0.035) | rim  # (it reaches past the outer outline: a shared line would tremble)
     body = (pair.join(disc(0.310), 0.03) | rim) - hole
-    w.layer(body - disc(0.1815), top=top.grow(0.015) - pocket, flank=0.130, edge=0.006, wall=lambda r: 0.17 - 0.07 * r, draft=0.12, relief=[sink(ring(0.170, 0.214), 0.016, 0.016)])
+    w.layer(body - disc(0.1815), top=top.grow(0.015) - pocket, flank=0.130, edge=0.006, wall=lambda r: 0.17 - 0.07 * r, draft=0.12, relief=[lift(ring(0.176, 0.246), 0.020, 0.030, soft=True)])
     # the inner band behind the windows: slope, groove, ledge
     free = pocket.grow(0.012)
     w.layer(ring(0.905, 0.99) - free, bowl=rear(w, [(0.905, 0.090), (0.964, 0.014), (0.99, 0.010)]), edge=0.004, wall=0.05, draft=0.05)

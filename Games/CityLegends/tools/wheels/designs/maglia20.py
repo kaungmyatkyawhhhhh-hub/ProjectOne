@@ -4,6 +4,7 @@ a black hub cover with five black bolts.
 Traced from commons.wikimedia.org File:Lamborghini_Gallardo_LP560-4_1230264.jpg (straight on), depth from
 File:Lamborghini_Gallardo_LP560-4_1230267.jpg: the same yellow car with yellow calipers as ours."""
 
+from designs.rete15 import Tuck, finish
 from wheelkit import disc, ring, sink
 
 INFO = dict(
@@ -18,12 +19,13 @@ INFO = dict(
     tyre_front=(0.235, 0.647, 0.80),  # 235/35 R19
     tyre_rear=(0.295, 0.660, 0.785),  # 295/30 R19
     deep=0.04,
-    paint=((128, 130, 136), 0.6, 0.33),
+    paint=((154, 156, 163), 0.6, 0.30),
     cap_rgb=(22, 22, 24),  # the black cover over the hub
     bolt_rgb=(38, 38, 41),
-    barrel_rgb=(108, 111, 117),
+    barrel_rgb=(124, 127, 133),
     caliper_rgb=(235, 178, 14),
     photo="Maglia20",
+    tol=0.0013,
 )
 
 
@@ -37,14 +39,15 @@ def build(w):
     t18, t5 = w.turn + 18, w.turn + 18
     wide = w.area(both([(0.563, 0.014), (0.588, 0.032), (0.855, 0.179), (0.884, 0.187), (0.905, 0.172), (0.916, 0.120), (0.923, 0.05), (0.924, 0.0)]), round=0.010)
     kite = w.area(both([(0.351, 0.0), (0.362, 0.016), (0.430, 0.092), (0.466, 0.116), (0.515, 0.130), (0.569, 0.127), (0.892, 0.060), (0.917, 0.040), (0.928, 0.0)]), round=0.010, turn=t18)
-    tri = w.area(both([(0.284, 0.018), (0.303, 0.055), (0.324, 0.064), (0.346, 0.054), (0.412, 0.018), (0.424, 0.0)]), round=0.008)
+    tri = w.area(both([(0.284, 0.018), (0.303, 0.055), (0.324, 0.064), (0.346, 0.054), (0.412, 0.018), (0.424, 0.0)]), round=0.004)
     # the hub's opening, wider round the five bolts
     hub = disc(0.250).join(w.hole(0.222, 0, 0.058, n=5, turn=t5), 0.02)
-    net = disc(1.0) - wide - kite - tri - hub
-    w.layer(net, edge=0.009, wall=lambda r: 0.17 - 0.09 * r, draft=0.12, relief=[sink(ring(0.974, 0.984), 0.006, 0.003)])
+    net = disc(1.0) - wide.grow(-0.003) - kite.grow(-0.003) - tri - hub  # (the arms a touch wider than the line traced)
+    w.layer(net, edge=0.0045, wall=lambda r: 0.17 - 0.09 * r, draft=0.12, relief=[sink(ring(0.974, 0.984), 0.006, 0.003)])
     w.bolts(r=0.222, n=5, turn=t5, level=0.030, size=0.036, style="round")
     w.cap(r=0.276, height=0.012, dome=0.004, ring=False)
     middle(w)
+    finish(w)
 
 
 def middle(w):

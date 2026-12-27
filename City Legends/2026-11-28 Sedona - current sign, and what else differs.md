@@ -97,3 +97,4 @@ Copies are only on this PC: `Games/CityLegends/build/landmarks/sedona/refs/` (no
 - **The outside and the interiors are not rebuilt.** The Sedona model is made by `tools/yangon/city/sedona3d.py` from `build/landmarks/refs/sedona/sedona_model.json`, and that input is not on this PC (only `site_1to1.json` is). The rebuild has to run on the PC that has it.
 - On this PC, Play runs out of memory (16 GB), so nothing could be walked through.
 - To do there: roof tiers, ribbon windows, the three interiors above from these photos, side-by-side sheets.
+- **27 Dec:** the fence was cut free of the wall sign (two meshes, old ids in attribute `OldMesh27`), and the eight blob bushes at the corner became real ones (`tools/yangon/city/Bushes27.luau`). The board on the gate roof is still blank white.

@@ -84,6 +84,8 @@ These runs were with versions 5 to 10. **Version 16 (sound row, new load time, t
 - **`save` in SHORT: goals `car2` and `house1` "not there, after the rejoin true", cash + $6,125, level 4 to 6 is not a fault** (26 Dec, twice, version 3001): `fill()` gives cars and a house, `Goals` looks every 5 s and pays in the middle of the row. Adds up to the dollar: 2,000 + 3,750 for the goals, 375 for two levels. To repair in the check: wait 6 s between `fill()` and `snapshot()`.
 - A FAIL you did not expect: first read the measured value. Correct the game, or, if no player would see a fault, add it to `Check.KNOWN` with the reason.
 
+- **v17 (27 Dec, packed, not uploaded, not run):** sets `FirstCellOff` so a new player drives instead of starting in the cell, and takes it out again. `few_values.py` no longer mistakes a parameter or another script's table with the same name for a wrong call (four false alarms gone, a planted one still found). `heard` lists new silent sounds until they get a recording: ParkBeep, ScreenWake and the other moving parts.
+
 ## What it can't see
 A real finger (it calls the button's own code after checking that a finger could reach it), a real phone, two real players, a real purchase, how good something looks or sounds, a button without a sound.
 

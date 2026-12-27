@@ -1,0 +1,28 @@
+{ "id": "bentz_gls",
+  "looks": [
+    { "part": ["Body_Leather2", "Body_Leather3"], "look": "leather", "colour": [92, 42, 38], "why": "dash top and door tops: mahogany leather, were salmon pink" },
+    { "part": "Body_Leather", "look": "suede", "colour": [190, 180, 167], "why": "pillars, roof lining and visors: cream cloth, were red-brown" },
+    { "part": ["Body_Cabin4", "Body_Cabin_p1", "Body_Cabin_p2"], "look": "leather", "colour": [190, 178, 164], "why": "lower dash, wheel hub, doors and console: cream leather, were dark taupe" },
+    { "part": "Body_Cabin2", "look": "leather", "colour": [92, 42, 38], "why": "seat faces: mahogany like the dash, were cream" },
+    { "part": "Body_Cabin3", "look": "hard", "why": "screen frame and vent insides: black, were brown-grey" },
+    { "part": ["Body_Trim3", "Body_Trim11"], "look": "gloss", "colour": [58, 27, 20], "why": "band under the vents, doors and console: dark walnut, was light brown" },
+    { "part": ["Body_Trim12", "SteeringWheel_t24"], "look": "gloss", "colour": [50, 22, 17], "why": "steering wheel rim: dark wood, was black" },
+    { "part": "Body_Leather4", "look": "carpet", "colour": [104, 92, 80], "why": "floor: beige-brown carpet" },
+    { "part": ["Body_LampGlow2", "Body_LampGlow3"], "look": "alu", "why": "light strips are off by day: a thin silver line, were purple" },
+    { "part": ["Body_Lamp4", "Body_Lamp5"], "look": "gloss", "colour": [206, 209, 213], "why": "mirror indicators are clear when off, were yellow" },
+    { "part": "Body_Chrome2_p2", "look": "chrome", "why": "lower rear bumper is mirror chrome, was matt grey" } ],
+  "cuts": [
+    { "part": "Body_Cabin_p1", "mode": "split", "about": true, "boxes": [[-2.2, -0.7, -1.7, -0.25, 1.9, 0.9, 6250], [0.25, -0.7, -1.7, 2.27, 1.9, 0.9, 6363]], "look": "leather", "colour": [92, 42, 38], "why": "front seats: mahogany, the doors in the same part stay cream" },
+    { "part": "Body_Cabin_p2", "mode": "split", "about": true, "boxes": [[-2.0, -1.05, 0.6, -0.2, 1.9, 4.3, 6998], [0.2, -1.05, 0.6, 2.0, 1.9, 4.3, 6998]], "look": "leather", "colour": [92, 42, 38], "why": "rear seats: mahogany" },
+    { "part": "Body_Leather4", "mode": "split", "boxes": [[-1.77, 0.44, -2.08, -1.49, 1.17, -1.63, 493], [-0.88, 0.44, -2.08, -0.59, 1.17, -1.63, 491]], "look": "leather", "colour": [190, 178, 164], "why": "the grips at 9 and 3 o'clock are cream leather, the floor in the same part is carpet" },
+    { "part": "SteeringWheel_t24", "mode": "split", "about": true, "boxes": [[-1.8, 0.2, -2.42, -0.56, 0.95, -1.57, 468]], "look": "satin_black", "why": "buttons, paddles and the piece behind the hub are black: every loose piece of the wheel but the rim" },
+    { "part": "SteeringWheel_t24", "mode": "split", "single": true, "about": true, "boxes": [[-1.78, 0.44, -2.2, -1.52, 1.07, -1.6, 508], [-0.84, 0.44, -2.2, -0.58, 1.07, -1.6, 511]], "look": "leather", "colour": [190, 178, 164], "why": "the inner side of the grips at 9 and 3 o'clock is cream too" },
+    { "part": "SteeringWheel_t24", "mode": "split", "single": true, "about": true, "boxes": [[-1.6, 0.56, -2.2, -0.76, 0.85, -1.6, 578]], "look": "satin_black", "why": "the button fields left and right of the hub are black" },
+    { "part": "SteeringWheel_t24", "mode": "split", "single": true, "about": true, "boxes": [[-1.44, 0.3, -2.2, -0.93, 0.85, -1.6, 369], [-1.37, 0.15, -1.76, -0.99, 0.45, -1.55, 264]], "look": "alu", "why": "the lower spokes are silver" },
+    { "part": "Body_Trim4", "mode": "split", "boxes": [[-2.38, 0.88, -2.6, -2.19, 1.21, -2.29, 184], [2.19, 0.88, -2.6, 2.38, 1.21, -2.29, 184], [-2.25, 0.48, -2.38, -2.15, 0.81, -1.89, 119], [2.15, 0.48, -2.38, 2.25, 0.81, -1.89, 119]], "look": "alu", "colour": [128, 130, 134], "why": "the door speakers have a silver mesh, were flat dark grey" } ],
+  "left": [
+    "the screen's right half is black: the game draws that screen itself (dials and screens, not a part)",
+    "vent frames are three times too thick and the vents have no slats: needs new shapes",
+    "the wood has no grain and the seats no diamond stitching: needs pictures",
+    "wheel arches are straight facets, the chrome line on the sill is torn: needs new shapes",
+    "hub, grips and gloss parts of the steering wheel are parts of the dash: they do not turn with it" ] }

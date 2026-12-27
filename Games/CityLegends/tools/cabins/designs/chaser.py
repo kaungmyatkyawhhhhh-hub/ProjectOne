@@ -105,6 +105,7 @@ def build(car, side=1):
     # the hollow with the dials: its floor is a part of its own, leaning like the real one
     D = Fr.look((.388, .188, -.852), (0, np.sin(rad(19)), np.cos(rad(19)))); a3 = V(np.c_[inset(clu, -.0), np.full(len(clu), -.004)]); flo = D.inv(a3)[:, :2]; flo = flo*[.985, .93]; b3 = D(np.c_[flo, np.zeros(len(flo))]); add('Hard', flip(grid(np.array([a3, a3+(b3-a3)*.5, b3]), cv=True)), (25, 25, 27), crease=60)
     u = c.sheet.uv['dials']; W, H = c.sheet.size_m['dials']; F2 = fill(flo); add('Dials', (np.c_[F2[0], np.zeros(len(F2[0]))], F2[1], np.stack([u[0]+(F2[0][:, 0]/W+.5)*(u[2]-u[0]), u[1]+(F2[0][:, 1]/H+.5)*(u[3]-u[1])], 1)), fr=D, keep=True)
+    x, y = 193, 51; c.lamps(D, W, H, left=(x-17, 17, 9), high=(x, 17, 7.5), right=(x+17, 17, 9), engine=(x-13, 45, 7), oil=(x, 45, 7), battery=(x+13, 45, 7), hand=(x-13, 56, 7), abs=(x, 56, 7), tc=(x+13, 56, 7), fuel=(x-132+7, y+15, 7))      # the ten lamps of the old drawn cluster (made from a photo of the real one), here between the two big dials
     needles = dict(speed=(-.068, -.001, .036, -135, 0), rpm=(.068, -.001, .036, -135, 0), fuel=(-.132, -.003, .019, -52, 0), waterCH=(.150, -.003, .019, -145, 0))
     for n, (x, y, L, a, _) in needles.items():                                               # pointing where it rests; at = middle of its dial
         q = Fr((0, 0, 0)); g = np.array([[-.0013, -.008, 0], [.0013, -.008, 0], [.0006, L, 0], [-.0006, L, 0]]); bl = (np.r_[g+[0, 0, .003], g+[0, 0, .0018]], np.array([[0, 1, 2], [0, 2, 3], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]])); r = rad(-a); R = np.array([[np.cos(r), np.sin(r), 0], [-np.sin(r), np.cos(r), 0], [0, 0, 1]]); c.add('Needle_'+n, (bl[0]@R+[x, y, 0], bl[1]), fr=D, sw='needle', keep=True); k = .0075 if L > .03 else .0045; c.add('Hard', shift(lathe([(0, .0052), (k*.8, .005), (k, .004), (k, 0)], 16), x, y, 0), (12, 12, 13), D, keep=True)
@@ -168,6 +169,9 @@ def build(car, side=1):
     picture(c, 'note', Fr.look((.335, .6015, -.287), (.055, -1, .2), (0, -.2, -1)), .115, .05, .003, .002, .0006)
     roomlamp(c, Fr.look((0, .619, -.29), (0, -1, -.12), (0, 0, -1))); mirror_in(c, Fr.look((0, .523, -.372), (.28, -.06, 1)), w=.235, h=.062, stem=(0, .618, -.375), part='Detail')
     for x, z0, z1 in ((-.40, -.93, -.32), (.405, -.90, -.32), (-.36, .02, .42), (.36, .02, .42)): add('Carpet', plate(rect(.40, z1-z0, .05, 3), .010, .004), (40, 43, 46), Fr.look((x, -.411, (z0+z1)/2), (0, 1, 0), (0, 0, -1)))
+    # ---- 8b. the black band along the windscreen and the rear window, and the filler beside the dash's ends (one looked into the front wing there)
+    g = car.P['SeeThrough_Window']; l = comps(g); [c.glass_band(g[l == i]) for i in range(l.max()+1)]
+    for s in (-1, 1): q = grid(np.array([[[s*x, y, -.893] for x in (.64, .70, .768)] for y in (.18, .212, .242)])); c.add('Hard', q if s < 0 else flip(q), (17, 17, 19), keep=True)
     # ---- 9. doors
     door(c, car, 1); door(c, car, -1)
     for s in (-1, 1): reardoor(c, car, s)

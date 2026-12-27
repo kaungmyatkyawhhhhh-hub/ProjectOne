@@ -40,7 +40,8 @@ def inside_crest(w):
         r = np.hypot(y, z)
         a = (np.arctan2(z, y) - math.radians(w.turn) + step / 2) % step - step / 2
         d = 0.938 * r * np.cos(a) - 0.347 * r * np.sin(a) - 0.738
-        return np.where(r > 0.9, np.maximum(d, 0.01), d)
+        d = d + 2.5 * np.maximum(r - 0.84, 0)
+        return -0.022 * np.logaddexp(0, -d / 0.022)  # (a rounded crest, not a fold)
 
     return Shape(f)
 
@@ -49,25 +50,27 @@ def build(w):
     w.bowl([(0.12, 0.262), (0.21, 0.242), (0.45, 0.14), (0.75, 0.0), (1.0, 0.0)])
     flat = [(0.0, 0.0), (1.05, 0.0)]
     fall = sink(inside_crest(w), 0.267, 0.6)
-    well = sink(w.hole(0.2, 0.065, 0.057), 0.04, 0.007)
+    well = sink(w.hole(0.2, 0.065, 0.057), 0.012, 0.007)  # (shallow: the brake disc's hat stands right behind)
     # the blade's front, with the rim's edge
     blade = w.area([(0.08, -0.012), (0.945, 0.160), (1.03, 0.175), (1.03, -0.28), (0.935, -0.252), (0.87, -0.200), (0.747, -0.113), (0.50, -0.107), (0.08, -0.102)], round=0.012)
     front = blade.join(ring(0.962, 1.0), 0.012)
     # behind its back edge a face that tilts away to the side, with the narrow slot in it
     strip = w.area(
         [(0.08, -0.05), (0.70, -0.05), (0.93, -0.19), (0.955, -0.262), (0.77, -0.364), (0.747, -0.350), (0.69, -0.298), (0.55, -0.245), (0.40, -0.207), (0.26, -0.186), (0.16, -0.20)],
-        round=0.014,
+        round=0.030,
     )
+    # its far end sinks into the rim's slope instead of standing on it like an arrowhead
+    tip = sink(Shape(lambda y, z: np.maximum(np.maximum(-strip(y, z) - 0.045, 0.74 - np.hypot(y, z)), np.hypot(y, z) - 0.93)), 0.030, 0.045, soft=True)
     tilt = sink(Shape(lambda y, z: -blade(y, z)), 0.53 * 0.25, 0.25)
     slot = w.area([(0.35, -0.151), (0.722, -0.148), (0.772, -0.186), (0.735, -0.212), (0.70, -0.230), (0.35, -0.177)], round=0.006)
     pocket = w.area([(0.29, -0.138), (0.728, -0.137), (0.832, -0.230), (0.70, -0.252), (0.29, -0.178)], round=0.01)
     # the hub between the blades, with the bolt seats
-    hub = w.area([(0.05, 0.0), (0.285, 0.0), (0.281, 0.05), (0.279, 0.12), (0.262, 0.185), (0.20, 0.24), (0.05, 0.10)], round=0.02)
+    hub = disc(0.28)
 
     side = lambda r: 0.24 - 0.10 * r  # noqa: E731
     w.layer(front, bowl=flat, edge=0.007, wall=side, draft=0.1, relief=[fall, well])
-    w.layer(strip.cut(slot, 0.003), bowl=flat, edge=0.006, wall=side, draft=0.1, relief=[fall, tilt, well, sink(pocket, 0.018, 0.008)])
-    w.layer(hub.join(disc(0.2), 0.02), level=0.014, edge=0.012, wall=0.12, relief=[well])
+    w.layer(strip.cut(slot, 0.003), bowl=flat, edge=0.006, wall=side, draft=0.1, relief=[fall, tilt, tip, well, sink(pocket, 0.018, 0.008)])
+    w.layer(hub, level=0.014, edge=0.012, wall=0.12, relief=[well])
     w.layer(ring(0.83, 0.975), bowl=[(0.0, 0.118), (0.83, 0.118), (0.955, 0.010), (0.975, 0.004), (1.05, 0.004)], edge=0.010, wall=0.05)
-    w.bolts(r=0.21, n=5, turn=w.turn + 18, level=0.034, size=0.042)
+    w.bolts(r=0.21, n=5, turn=w.turn + 18, level=0.022, size=0.042)
     w.cap(r=0.103, height=0.012, dome=0.008)

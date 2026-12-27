@@ -29,10 +29,13 @@ def seal(c, car, col=(17, 17, 19), off=.0022):
     lo, hi = G.reshape(-1, 3).min(0)-A(.02, .75, .12), G.reshape(-1, 3).max(0)+A(.02, .06, .12); T = np.concatenate(O+[car.P[k] for k in keys]+[G]); two = np.zeros(len(T), bool); two[-len(G):] = True; t = Tree(T); two = two[t.i]; T0 = T[:-len(G)]; t0 = Tree(T0); none = np.zeros(len(T0), bool); far = np.array([.33, .33, .34]); W = np.array([[.34, .33, .33], [.8, .1, .1], [.1, .8, .1], [.1, .1, .8], [.45, .45, .1], [.1, .45, .45], [.45, .1, .45]]); e0 = A(*c.info['eye']); eyes = [A(s*(e0[0]+dx), e0[1]+dy, z) for s in (-1, 1) for dx, dy, z in ((0, 0, e0[2]), (-.10, .05, e0[2]-.16), (.10, .03, e0[2]-.05), (-.05, -.10, e0[2]-.10), (0, .04, e0[2]+.12), (-.02, -.04, min(e0[2]+.90, hi[2]-.55)), (-.05, .02, min(e0[2]+.98, hi[2]-.5)))]+[A(x, e0[1]+.02, e0[2]-.40) for x in (-.2, .2)]; n = 0
     ring = [A(np.sin(z)*np.cos(h), np.sin(h), np.cos(z)*np.cos(h))*5+A(0, 0, .1) for h in np.radians((4, 22, 50, 78)) for z in np.radians(np.arange(0, 360, 20))]
     def seen(q, nq, E_, need=1, through=False):                                              # which of the pieces q can be seen from at least `need` of the points E_: not through glass, or only what one sees through glass
-        r = np.zeros(len(q), int); m = q.mean(1); pts = np.einsum('kj,njc->nkc', W, q)
-        for e in E_:
-            i = np.where((r < need) & (((e-m)*nq).sum(1) > 1e-4))[0]
-            if len(i): d = pts[i].reshape(-1, 3)-e; L = np.linalg.norm(d, axis=1); O_, d = np.repeat(e[None], len(d), 0), d/L[:, None]; ok = _cast(O_, d, 9., t.B, t.K, t.S, two, True)[0] > L-.0012; ok = ~ok & (_cast(O_, d, 9., t0.B, t0.K, t0.S, none, True)[0] > L-.0012) if through else ok; r[i] += ok.reshape(-1, len(W)).any(1)
+        r = np.zeros(len(q), int); m = q.mean(1); w = W if len(E_) < 30 else W[[0, 4, 5]]; pts = np.einsum('kj,njc->nkc', w, q); E_ = np.asarray(E_)
+        for o in range(0, len(E_), 12):                                                      # twelve points at a time in one go: thousands of tiny calls crawl on a busy PC
+            e = E_[o:o+12]; i, j = np.where((r < need)[:, None] & (((e[None]-m[:, None])*nq[:, None]).sum(2) > 1e-4))
+            if not len(i): continue
+            O_ = np.repeat(e[j], len(w), 0); d = pts[i].reshape(-1, 3)-O_; L = np.linalg.norm(d, axis=1); d = d/L[:, None]; ok = _cast(O_, d, 9., t.B, t.K, t.S, two, True)[0] > L-.0012
+            if through: x = np.where(~ok)[0]; y = np.zeros(len(ok), bool); y[x] = _cast(O_[x], d[x], 9., t0.B, t0.K, t0.S, none, True)[0] > L[x]-.0012; ok = y
+            np.add.at(r, i, ok.reshape(-1, len(w)).any(1))
         return r >= need
     for k in keys:
         p = car.P[k]; fn = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ln = np.linalg.norm(fn, axis=1); fn = fn/np.maximum(ln, 1e-12)[:, None]; j = np.where((p.max(1) > lo).all(1) & (p.min(1) < hi).all(1) & (ln > 1e-9))[0]
@@ -50,7 +53,7 @@ def seal(c, car, col=(17, 17, 19), off=.0022):
         if not hard: c.L[-1]['uv'][:] = c.sheet.sw('rubber')
     near = [A(s*np.sin(z)*np.cos(h), np.sin(h), -np.cos(z)*np.cos(h))*2.6+A(0, 0, -.2) for s in (-1, 1) for h in np.radians((6, 16, 28)) for z in np.radians((35, 55, 75, 95, 115, 135))]; dark = 0
     for l in c.L:                                                                            # trim that peeps out through a door gap is black there, not beige
-        if l['tag'] == 'seal' or l['part'].split('.')[-1] not in ('Hard', 'Suede', 'Carpet'): continue
+        if l['tag'] in ('seal', 'band') or l['part'].split('.')[-1] not in ('Hard', 'Suede', 'Carpet'): continue
         q = l['p']; f = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); a = np.linalg.norm(f, axis=1); f = f/np.maximum(a, 1e-12)[:, None]; i = np.where((a > 1e-9) & (np.abs(q[..., 0]).max(1) > .5))[0]
         if len(i): i = i[seen(q[i], f[i], ring+near)]
         if len(i): i = i[~seen(q[i], f[i], eyes)]
@@ -69,7 +72,12 @@ def living(c, car, hub):
         g = c.glass; m = A(g['m'], 1, 1); o = np.asarray(g['o'])*[g['m'], 1]; a, b = o.min(0), o.max(0); s = LineString(np.r_[o, o[:1]]); t = ''
         for i in range(12): y = b[1]-(.5-.5*np.cos(pi*(i+.5)/12))*(b[1]-a[1]); xs = np.array([c_ for h in getattr(s.intersection(LineString([(a[0]-1, y), (b[0]+1, y)])), 'geoms', []) for c_ in h.coords])[:, 0]; t += '%02d%02d' % tuple(np.round((np.array([xs.min(), xs.max()])-a[0])/(b[0]-a[0])*99).astype(int))
         mid = (a+b)/2; I = dict(at=r4(g['fr']([mid[0]*g['m'], mid[1], 0])*m-hub), f=r4(unit(g['fr'].z*m)), w=round(float(b[0]-a[0]), 4), h=round(float(b[1]-a[1]), 4), push=0, o=t)
-    old = c.info.get('old_wheel'); old = A(*old) if old is not None else wheel_before(car); return dict(panels=P, inside=I, looks=c.looks, hub=r4(hub), old_wheel=None if old is None else r4(old), eye=r4(A(*c.info['eye'])*A(c.side, 1, 1)-hub))
+    lamp = None
+    if c.warn:                                                                               # a clear plate over the dial face, for client/OwnDials (tools/cabins/rhd_hooks.py hands it on)
+        q = c.warn; m = A(q['m'], 1, 1); f = q['fr']; n, y = unit(f.z*m), f.y*m; up = unit(A(0, 1, 0)-n*n[1]); W, H = q['w']*1000, q['h']*1000
+        lamp = dict(at=r4(f.o*m-hub), face=r4(n), roll=round(float(np.degrees(np.arctan2(np.cross(up, y)@n, up@y))), 2), w=round(q['w'], 4), h=round(q['h'], 4), gap=q['gap'], size=[round(W*2), round(H*2)], screen=True, lamps={k: [round(x/W*1000), round(v/H*1000), round(z/H*1000)] for k, (x, v, z) in q['at'].items()})
+    elif c.info.get('needles'): print('CHECK no warning lamps: the car has its own needles but no c.lamps(...) in its design (tools/cabins/README.md)')
+    old = c.info.get('old_wheel'); old = A(*old) if old is not None else wheel_before(car); return dict(panels=P, lamps=lamp, inside=I, looks=c.looks, hub=r4(hub), old_wheel=None if old is None else r4(old), eye=r4(A(*c.info['eye'])*A(c.side, 1, 1)-hub))
 
 def assemble(c, car, fast=False):
     """Every part as one set of triangles, unseen ones out, shade in the corner colours."""
@@ -90,7 +98,7 @@ def checks(c, car, M):
         j = np.where(best > 0)[0]; d = V[j]-e; l = np.maximum(np.linalg.norm(d, axis=1), 1e-6); t, _ = B.hit(np.repeat(e[None], len(j), 0), d/l[:, None], 9); best[j] = np.minimum(best[j], np.where(l-t > .0015, l-t, 0))
     out['poke'] = sorted([(int((best[own1 == i] > 0).sum()), c.L[i]['part'], 'piece %d' % i, 'up to %.3f' % best[own1 == i].max(), 'around', np.median(V[(own1 == i) & (best > 0)], 0).round(3).tolist(), 'size', np.ptp(V[(own1 == i) & (best > 0)], axis=0).round(2).tolist()) for i in np.unique(own1[best > 0])], key=lambda x: -x[0])
     # 2. windows: a line from the driver's eye to every bit of glass must be free of new things (belt, mirror and visor excepted by the design's list)
-    W = car.tris(lambda k: k in ('SeeThrough_Window', 'DR__SeeThrough_Window', 'DL__SeeThrough_Window')); eye = A(*c.info['eye'])*A(c.side, 1, 1); wm = np.concatenate([np.einsum('j,njc->nc', q, W) for q in ([.33, .33, .34], [.6, .2, .2], [.2, .6, .2], [.2, .2, .6])]); d = wm-eye; L = np.linalg.norm(d, axis=1); T2 = Tree(P); Tb = car.tree(lambda k: 'Paint' in k and not k.startswith('src/')); t, h = T2.hit(np.repeat(eye[None], len(d), 0), d/L[:, None], 9); tb, _ = Tb.hit(np.repeat(eye[None], len(d), 0), d/L[:, None], 9); b = (t < L-.012) & (tb > L-.02); out['glass'] = '%d of %d sight lines to glass covered' % (b.sum(), len(d)); who = {}
+    W = car.tris(lambda k: k in ('SeeThrough_Window', 'DR__SeeThrough_Window', 'DL__SeeThrough_Window')); eye = A(*c.info['eye'])*A(c.side, 1, 1); wm = np.concatenate([np.einsum('j,njc->nc', q, W) for q in ([.33, .33, .34], [.6, .2, .2], [.2, .6, .2], [.2, .2, .6])]); d = wm-eye; L = np.linalg.norm(d, axis=1); T2 = Tree(P); Tb = car.tree(lambda k: 'Paint' in k and not k.startswith('src/')); t, h = T2.hit(np.repeat(eye[None], len(d), 0), d/L[:, None], 9); tb, _ = Tb.hit(np.repeat(eye[None], len(d), 0), d/L[:, None], 9); b = (t < L-.012) & (tb > L-.02) & (M['tag'][k][h] != 'band'); out['glass'] = '%d of %d sight lines to glass covered' % (b.sum(), len(d)); who = {}
     for i in np.where(b)[0]: q = M['piece'][k][h[i]]; who[c.L[q]['part']+' '+str(mid[h[i]].round(2).tolist())] = who.get(c.L[q]['part']+' '+str(mid[h[i]].round(2).tolist()), 0)+1
     out['glass_by'] = sorted(who.items(), key=lambda x: -x[1])[:12]
     # 3. two faces looking the same way closer than 0.8 mm where both can be seen (they would flicker)
@@ -156,9 +164,10 @@ def write_glb(path, parts):
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28+len(js)+len(buf))+struct.pack('<I4s', len(js), b'JSON')+js+struct.pack('<I4s', len(buf), b'BIN\0')+bytes(buf)); return info
 
 if __name__ == '__main__':
+    from numba import set_num_threads; set_num_threads(max(2, min(6, os.cpu_count()//3)))   # (the PC is shared)
     a = sys.argv[1:]; design = importlib.import_module(a[0]); cid = design.ID; t0 = time.time(); side = -1 if '--side' in a and a[a.index('--side')+1] == 'left' else 1; car = Car(cid); c = design.build(car, side); out = WORK+cid+'/'
     if c.info.get('cover'): cover(c, car)
-    if c.info.get('seal', True): print('  rubber over painted frames: %d triangles' % seal(c, car))
+    if c.info.get('seal', True) and '--fast' not in a: print('  rubber over painted frames: %d triangles' % seal(c, car))
     M = assemble(c, car, '--fast' in a); R = finish(c, M); pics = c.sheet.save(out+cid+'_cabin'); n = {k: len(v['p']) for k, v in R.items()}
     print('%d triangles in %d parts, %d unseen ones left out, picture %.0f%% used, %.0f s' % (sum(v for k, v in n.items() if k != 'Cover'), len([k for k in n if k != 'Cover']), M['gone'].sum(), c.sheet.used*100, time.time()-t0)); print('  '+', '.join('%s %d' % x for x in n.items()))
     by = {}

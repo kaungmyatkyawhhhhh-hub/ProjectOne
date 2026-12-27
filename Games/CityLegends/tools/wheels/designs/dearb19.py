@@ -4,7 +4,7 @@ Photos: picclickimg.com Genuine-Ford-Focus-RS-Mk3-19-Forged-Alloy.webp (front, p
 M-1096-RS-3-1024x1024.jpg (on the car, 42 degrees from the side; 235/35 ZR19 can be read on its tyre)"""
 
 import numpy as np
-from wheelkit import Shape, disc, ring, sink
+from wheelkit import RX, Shape, disc, ring, sink
 
 INFO = dict(
     name="Dearb19",
@@ -51,6 +51,39 @@ def whole(shape, slack=0.0012):
     return Shape(f)
 
 
+def acorn(c, high):
+    """a closed six-sided wheel nut with a round top; c = its corners' radius"""
+    return [(-0.02, c * 1.1, c * 1.1), (0.004, c * 1.1, c * 1.1), (0.009, c, c * 0.866), (high - 0.026, c, c * 0.866), (high - 0.018, c * 0.88, c * 0.85), (high - 0.007, c * 0.66, c * 0.66), (high, c * 0.3, c * 0.3), (high, 0.001, 0.001)]
+
+
+def own_bolts(w, r, turn, seat, prof, n=5):
+    """bolts of the real size and shape (the kit's are a flat hexagon). prof: (height over the seat, radius at the corners, radius
+    between them). Only this wheel gets them; the valve and every other wheel stay the kit's"""
+    import math
+    import sys
+
+    lib = sys.modules.get("__main__")
+    if not hasattr(lib, "nuts_piece"):
+        return  # (only the drawing is wanted)
+    if not hasattr(lib, "kit_nuts_piece"):
+        lib.kit_nuts_piece = lib.nuts_piece
+        lib.nuts_piece = lambda w, info: w.own_nut(info) if hasattr(w, "own_nut") else lib.kit_nuts_piece(w, info)
+
+    def nut(info):
+        def fill(bm):
+            x, an = RX - seat / w.sx, [i / 12 * math.tau for i in range(12)]
+            for i in range(n):
+                a = math.radians(turn) + i / n * math.tau
+                at = lib.Matrix.Translation((x, r * math.cos(a), r * math.sin(a))) @ lib.Matrix.Rotation(a, 4, "X")
+                lib.sub_mesh(bm, lambda b: lib.lathe(b, [(p[0] / w.sx, p[1]) for p in prof], 0, angles=an, radius=lambda k, j, q: prof[k][1 + j % 2]), at)
+            w.lug = None  # (the kit then only draws the valve)
+            lib.kit_nuts_piece(w, info)(bm)
+
+        return fill
+
+    w.own_nut = nut
+
+
 def build(w):
     w.bowl([(0.10, 0.103), (0.21, 0.103), (0.35, 0.085), (0.49, 0.062), (0.75, 0.034), (0.96, 0.014), (0.985, 0.002), (1.0, 0.0)])
     bolt = dict(n=5, turn=w.turn + 36)
@@ -85,5 +118,6 @@ def build(w):
     w.layer(ring(0.962, 0.986), bowl=[(0.955, 0.030), (0.962, 0.0265), (0.968, 0.0185), (0.99, 0.012)], edge=0.004, wall=0.02, draft=0.0)
     # the bottom of the bolt wells
     w.layer(disc(0.32), bowl=[(0.05, 0.180), (0.33, 0.180)], edge=0.004, wall=0.04, draft=0.1)
-    w.bolts(r=0.2085, level=0.075, size=0.041, **bolt)
+    w.bolts(r=0.2085, level=0.075, size=0.0424, **bolt)
+    own_bolts(w, 0.2085, w.turn + 36, 0.178, acorn(0.0424, 0.072))  # (19 mm)
     w.cap(r=0.108, height=-0.006, dome=0.004, ring=False)

@@ -48,7 +48,7 @@ for f,s in src.items():
         name=m.group(2)
         seen[(f,name)]+=1
         if m.group(1): local[(f,name)]=n
-        elif '.' in name: need[(side(f),name)]=(f,n)
+        elif '.' in name: need[(side(f),name)]=need[(f,name)]=(f,n) # (two scripts may both call their table J: its own file goes first)
 for f,s in src.items():
     for m in re.finditer(r'(\w+) = (\w+),',s):
         if (f,m.group(2)) in local and 'ctx' in s: need.setdefault((side(f),'ctx.'+m.group(1)),(f,local[(f,m.group(2))]))
@@ -60,8 +60,9 @@ for f,s in src.items():
         name=m.group(1)
         pre=s[max(0,m.start()-9):m.start()]
         if pre.endswith('function '): continue
-        n=(need.get((side(f),name)) or need.get(('shared',name)) or (0,None))[1] if '.' in name else local.get((f,name))
+        n=(need.get((f,name)) or need.get((side(f),name)) or need.get(('shared',name)) or (0,None))[1] if '.' in name else local.get((f,name))
         if not n or ('.' not in name and seen[(f,name)]!=1): continue
+        if '.' not in name and re.search(r'\b'+name+r'\s*:\s*\(',s): continue # (also the name of a parameter that is a function)
         a=split(args(s,m.end()-1))
         if a and (a[-1].endswith('...') or a[-1].endswith(')')): continue
         if len(a)<n: print(f"{f}:{s.count(chr(10),0,m.start())+1}: {name}({', '.join(a)[:60]}) gives {len(a)}, needs {n}"); bad+=1

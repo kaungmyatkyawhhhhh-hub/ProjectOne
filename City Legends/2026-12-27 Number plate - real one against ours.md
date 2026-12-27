@@ -36,11 +36,11 @@ Photos (links only, not ours to copy): [photo 1, official](https://www.gnlm.com.
 ## Load it in Studio (version 5)
 Files in `imports/sync/plates/` (not in git; `python tools/plates/kit/build.py` makes them again in `build/plate5/`).
 1. Upload `PlatePieces5.glb` as a Model: its id into ASSET at the top of `tools/plates/kit/PlatePlace.luau`.
-2. Upload `plate5_pics.glb` (nine pictures in one file, each comes out as an image asset): the ids into PICS there, set 1, 2, 3, each colour, normal, rough. The names say which is which.
+2. Upload `plate5_pics.glb` (nine pictures `plate5b_...` in one file, each comes out as an image asset): the ids into PICS there, set 1, 2, 3, each colour, normal, rough. The names say which is which.
 3. `Plates.NAME_ART` (third line) stays as it is.
 4. Run `PlatePlace.luau` in Edit. It must answer `50 pieces + BodyTaxi`, nothing after "missing", Body 1.074, 0.486, 0.193. It stops by itself while ASSET is still version 4 or an id is 0.
 5. Script and kit go live together (`src/shared/Plates.lua`). Then look at a black, a red and an event's plate close up, at noon and at night, far from the middle of the map.
-Going back to version 4: ASSET 111246853701972, pictures 139559405349115, 84374062699983, 96991371849048, scripts in `build/plate3/v4_scripts/` (this PC only).
+No going back to the pictures of version 3 or 4, or to a `plate5_*.png` without the "b": they hold the code square, see "No code square" below.
 
 ## Compared, three rounds
 Same camera as the photo (solved from the plate's corners), similar light (a real plate, a real plate, a real plate and the plate in the owner's clip; the side by sides with photos that are not ours stay in `build/plate3/cmp_*.png`). Repaired: white too bright, RTAD marks too strong, slots looked painted on, rust runs too strong, right seal had holes instead of letters, holder showed as a thick black frame from the side, paint too dull, name line too thin, a box visible round RTA.
@@ -62,7 +62,7 @@ Seen in Roblox from 25 cm, version 3 showed corners in 8, 0, 3, 5, G, 2 and the 
 ## Version 5: letters are pictures (27 Dec, night)
 Version 4 was right in Blender and chewed in the game: points of a curve jumped 0.002 to 0.004 stud sideways. The engine keeps a corner's place in the world as a 32 bit number. At x 34,700 that has steps of 1/256 stud (1.3 mm on the plate), at z 26,900 steps of 1/512. A bigger upload does not help. **Lesson: far from the middle of the map, nothing smaller than about 1 cm may be shaped by mesh corners. Put it in a picture: picture coordinates are not rounded like that.**
 - Each letter is one flat tile (2 triangles), 47 x 81 mm for a big one, 29 x 33 mm for a digit of line one, flush in an opening of the sheet. No tile lies in the same plane over another piece, so nothing can flicker. A floor of plain paint 3.6 mm (0.011 stud) under the face shows through any crack.
-- Screws, slots, seals, sticker, dashes, YGN, RTA, white band and rolled rim are in the pictures. Still real 3D: the sheet, its thickness and round corners (3 steps each, the true curve is in the picture), the holder.
+- Screws, slots, seals, dashes, YGN, white band and rolled rim are in the pictures. Still real 3D: the sheet, its thickness and round corners (3 steps each, the true curve is in the picture), the holder.
 - `Body2` = the same sheet with other screws, `Fill` = plain paint, stretched beside a short number or behind a township of one digit.
 - Three sets of 1024 pictures, a big letter 308 pixels high (4.11 for 1 mm). A 1080p screen shows about 3.1 for 1 mm from 25 cm. 340 pixels would have needed a fourth set.
 - Every tile's border is the same plain paint (dust 3.5 %, roughness 0.21, flat), so seams do not show. First try had a wide soft dent per tile: it drew a faint box round every letter.
@@ -72,3 +72,6 @@ Version 4 was right in Blender and chewed in the game: points of a curve jumped 
 - Blender shows thin dark lines between the tiles there. They are shadows of steps up to 0.65 mm; the plate's parts cast no shadow in the game (`CastShadow` off in `PlatePlace.luau`: keep it off).
 - A whole plate: 154 to 157 triangles instead of up to 5,214.
 - Not seen in Studio yet.
+
+## No code square, no small lettering (28 Dec)
+Our plate had a small made-up code square like the sticker on a real one. **Roblox reads any QR-like square as an off-site link and takes the picture down.** So a picture of ours never holds a code square, a barcode, a web address, a handle or a phone number, not even a made-up one. The square is gone from the plate with nothing in its place. Also gone: the small RTA under the dash, the repeated RTAD in the white (now a faint plain weave) and the signs in the two round seals (now plain rings). `tools/plates/no_code.py <picture or glb>` searches for such a square, for any picture; `test_plates.py` runs it on everything that goes up. It must find the square in the old pictures and none in the new ones.

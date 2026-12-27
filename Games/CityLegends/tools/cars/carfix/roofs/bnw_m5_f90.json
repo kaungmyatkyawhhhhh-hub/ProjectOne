@@ -1,0 +1,3 @@
+{ "id": "bnw_m5_f90",
+  "cuts": [
+    {"part": "Body_Carbon", "at": [0, 0.2, 0], "mode": "split", "boxes": [[-1.78, 1.78, -0.96, 1.78, 2.23, 3.77, 514]], "look": "keep", "why": "ROOF: carbon roof, away from bonnet vents, lip, seats and diffuser"} ] }

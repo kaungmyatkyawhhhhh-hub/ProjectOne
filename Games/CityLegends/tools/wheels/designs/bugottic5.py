@@ -4,7 +4,7 @@ Seen from the side the arms rise steeply from the hub, stand proud of the rim at
 Photos: https://stimg.cardekho.com/images/carexteriorimages/630x420/Bugatti/Chiron/8451/1633582433934/wheel-42.jpg (traced,
 brightened), https://commons.wikimedia.org/wiki/File:Chiron_SS_Black.jpg (bright-cut one from the side, for the depth)"""
 
-from wheelkit import disc, ring, sink
+from wheelkit import RX, disc, ring, sink
 
 INFO = dict(
     name="BugottiC5",
@@ -20,12 +20,19 @@ INFO = dict(
     deep=0.04,
     paint=((13, 13, 14), 0.1, 0.15),
     cap_rgb=(12, 12, 13),
-    bolt_rgb=(24, 24, 26),
+    bolt_rgb=(15, 15, 16),
     barrel_rgb=(15, 15, 16),
     caliper_rgb=(20, 20, 22),
     photo="BugottiC5",
     tol=0.0005,
 )
+
+
+def domes(w, r, turn, level, size):
+    """closed round caps on the maker's six-sided bolts (its bolts end flat). Listed before every other layer"""
+    top = float(RX - w.bowl_x(r)) * w.sx + level - 0.031
+    k = size * 0.80
+    w.layer(w.hole(r, 0, k, n=5, turn=turn), bowl=[(0.0, top - 0.020), (1.05, top - 0.020)], edge=k, wall=0.02)
 
 
 def build(w):
@@ -34,12 +41,13 @@ def build(w):
     arm = w.area([(0.095, 0.137), (0.985, 0.000), (0.985, -0.152), (0.530, -0.076), (0.203, -0.262), (0.120, -0.080)], round=0.010)
     pocket = w.area([(0.162, 0.064), (0.500, 0.010), (0.940, -0.058), (0.940, -0.108), (0.545, -0.042), (0.224, -0.224), (0.197, -0.205), (0.170, -0.050)], round=0.012)
     deep = w.area([(0.378, 0.020), (0.490, 0.000), (0.515, -0.036), (0.325, -0.146)], round=0.012)
+    domes(w, 0.237, w.turn - 4.6, 0.070, 0.054)
     w.layer(
         (arm | disc(0.158)).join(ring(0.968, 1.0), 0.03),
-        edge=0.011,
+        edge=0.022,
         wall=lambda r: 0.24 - 0.06 * r,
         draft=0.12,
-        relief=[sink(pocket, 0.028, 0.008), sink(pocket & disc(0.45), 0.028, 0.020), sink(deep, 0.040, 0.010)],
+        relief=[sink(pocket, 0.056, 0.010), sink(pocket & disc(0.45), 0.014, 0.020), sink(deep, 0.040, 0.010)],
     )
-    w.bolts(r=0.237, n=5, turn=w.turn - 4.6, level=0.056, size=0.043)
+    w.bolts(r=0.237, n=5, turn=w.turn - 4.6, level=0.070, size=0.054)
     w.cap(r=0.125, height=0.006, dome=0.006, ring=False)

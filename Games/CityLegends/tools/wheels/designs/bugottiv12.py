@@ -20,10 +20,10 @@ INFO = dict(
     tyre_front=(0.265, 0.680, 0.78),
     tyre_rear=(0.365, 0.710, 0.80),
     deep=0.04,
-    paint=((192, 193, 196), 0.9, 0.24),
-    bright=((200, 201, 204), 0.95, 0.2),
+    paint=((200, 201, 204), 0.95, 0.12),
+    bright=((200, 201, 204), 0.95, 0.12),
     cap_metal=0.95,
-    cap_rgb=(190, 191, 194),
+    cap_rgb=(200, 201, 204),
     bolt_rgb=(60, 60, 62),
     barrel_rgb=(150, 151, 154),
     caliper_rgb=(25, 25, 28),
@@ -51,7 +51,7 @@ def from_spoke(pts):
 
 
 def build(w):
-    w.bowl([(0.0, 0.203), (0.34, 0.203), (0.365, 0.178), (0.42, 0.121), (0.47, 0.075), (0.51, 0.055), (0.56, 0.044), (0.90, 0.020), (1.0, 0.013)])
+    w.bowl([(0.0, 0.180), (0.345, 0.180), (0.365, 0.163), (0.42, 0.119), (0.47, 0.075), (0.51, 0.055), (0.56, 0.044), (0.90, 0.020), (1.0, 0.013)])
     window = w.area(both(from_spoke([(0.393, 0.104), (0.42, 0.094), (0.46, 0.080), (0.52, 0.073), (0.87, 0.072)]) + arc(0.898, 10.3, 0, 2)), round=0.022, n=12, turn=w.turn + 15)
     step = math.tau / 6
 
@@ -73,13 +73,14 @@ def build(w):
         return w.deep * min(1.0, (1 - r) / 0.8) ** 1.2
 
     dome = [(0.205 * k / 14, 0.147 - 0.046 * math.sqrt(1 - (k / 14.5) ** 2) + w.deep) for k in range(15)]
-    plate = [(0.0, 0.157 + w.deep), (0.2, 0.157 + w.deep), (0.27, 0.157 + back(0.27)), (0.34, 0.157 + back(0.34))]
+    plate = [(0.0, 0.157 + w.deep), (0.2, 0.157 + w.deep), (0.27, 0.157 + back(0.27)), (0.345, 0.157 + back(0.345))]
     w.layer(disc(0.205), bowl=dome, edge=0.008, wall=0.05)
-    w.layer(disc(0.335), bowl=plate, edge=0.010, wall=0.05, relief=[sink(disc(0.300) - bar, 0.015, 0.007), sink(screws, 0.012, 0.004)])
+    w.layer(disc(0.342), bowl=plate, edge=0.010, wall=0.05, relief=[sink(disc(0.300) - bar, 0.015, 0.007), sink(screws, 0.012, 0.004)])
 
     # the rim's raised edge, and behind it the twelve spokes
     w.layer(ring(0.946, 1.0), level=-0.013, edge=0.006, wall=0.03, draft=0.3)
-    w.layer(disc(1.0).cut(window, 0.004), edge=0.014, wall=lambda r: 0.23 - 0.09 * r, draft=0.13, relief=[sink(root, 0.034, 0.007), lift(ramp, 0.034, 0.17)])
-    w.machined(disc(1.0))
+    w.layer(disc(1.0).cut(window, 0.004), edge=0.014, wall=lambda r: 0.23 - 0.09 * r, draft=0.13, relief=[sink(root, 0.018, 0.007), lift(ramp, 0.018, 0.17)])
+    # (polished, not turned: the maker draws fine turning lines on everything `machined`, so only a spot under the cap is)
+    w.machined(disc(0.05))
     w.bolts(style="none")
     w.cap(r=0.108, height=0.0962, dome=0.0058, ring=False)

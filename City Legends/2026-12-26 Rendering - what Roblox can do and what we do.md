@@ -56,3 +56,10 @@ Fog, grain (soft shadow edges, distance blur), blurry textures, neon glow, dark 
 - That smoothing and corner shading depend on the quality level is what players report on the forum. Roblox does not say it.
 - Roblox's release notes 727 to 748 were not read one by one.
 - People who are not street walkers (staff in venues) get no patch.
+
+## Learned on 27 Dec
+- Our car paint (metal 0.45, roughness 0.03) mirrors sharply, but only the sky picture, never the street. So the sky picture needs a street under its horizon.
+- The colour of the air (haze, glare, decay) is mirrored by every surface: that was the brown evening.
+- A SurfaceAppearance ignores corner colours, a MaterialVariant shows them. A see-through part multiplies the corner alpha in: alpha 0 = never drawn.
+- Far from the map's middle a mesh corner snaps to steps of 1/256 stud: fine shapes belong in pictures.
+- A shadow patch must be unlit (a flat Beam), a Decal turns grey in the shade.

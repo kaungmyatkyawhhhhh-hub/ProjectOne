@@ -1,0 +1,3 @@
+{ "id": "bugotti_chiron_pursport",
+  "cuts": [
+    {"part": "Body_Bugatti_ChironRMS_2020Te", "at": [0, 0.14, -0.01], "mode": "split", "boxes": [[-1.65, 0.31, -1.38, 1.65, 1.8, 6.76, 3650]], "look": "keep", "why": "ROOF: the carbon middle of roof and engine cover, away from lip, sills, diffuser and wing"} ] }

@@ -136,6 +136,25 @@ local function bare(p: BasePart)
 	end
 end
 
+-- (27 Dec, owner: "side of the urus have some auras") these models carry their lamps twice: Body_LampGlow is the very same mesh in
+-- the very same place as Body_Lamp, with the picture of the LIT lamps, and that picture shines by itself day and night. On the
+-- Urus it won: orange strips on both mirrors, pale panels at the corners, red bars at the back, all with the lamps off. The shells
+-- (LampFx) light the lamps, so the second skin is not drawn (CarSkin). Its piece on a mirror is that mirror's indicator.
+CarFinish.GLOW_SKIN = { lambrini_urusp = true, lambrini_sto = true, lambrini_performante = true } :: { [string]: boolean }
+function CarFinish.isGlowSkin(id: string, name: string): boolean
+	return CarFinish.GLOW_SKIN[id] == true and name:sub(1, 13) == "Body_LampGlow"
+end
+-- side = the front door it hangs on: dark until CarLamps blinks it; a hair bigger, so it lies over the lens and not in it
+function CarFinish.mirrorLamp(p: BasePart, side: string)
+	bare(p)
+	p.Size *= 1.08
+	p.Material = Enum.Material.Neon
+	p.Transparency = 1
+	p.CastShadow = false
+	p:SetAttribute("Trim", nil)
+	p:SetAttribute("SrcName", "LampFx_MirrorTurn" .. side)
+end
+
 -- the game's shade is blue and a cabin is all shade: a soft warm light inside your own car, so black
 -- leather reads black and not navy (only yours: one light, and only where you sit)
 local function cabinLight(skin: Instance)

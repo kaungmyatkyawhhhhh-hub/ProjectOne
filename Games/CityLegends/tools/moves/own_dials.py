@@ -7,6 +7,7 @@ sits in the car (measured on the models: metres from the middle of the steering 
 
 No maker names: the words on the real small dials (the instrument maker's) are left out.
 """
+import json
 import math
 import os
 import sys
@@ -617,6 +618,10 @@ def make(mask):
         cars[car] = {"panels": [{"at": a, "face": f, "roll": 0, "w": 0.044, "h": 0.03, "gap": 2.5, "size": (220, 150), "screen": True,
                                  "texts": [(70, 78, 80, 66, "gear", ice, "SourceSansSemibold", "m"), (30, 133, 160, 24, "odo", ice, "SourceSansSemibold", "m")],
                                  "lamps": {"left": (90, 130, 190), "high": (254, 130, 170), "low": (418, 130, 170), "hand": (582, 130, 170), "abs": (746, 130, 170), "right": (910, 130, 190), "engine": (90, 430, 170), "tc": (235, 430, 170), "oil": (90, 690, 170), "airbag": (765, 430, 170), "battery": (910, 430, 170), "fuel": (910, 690, 170)}}]}
+    # cars with a new inside and needles of their own (tools/cabins): only their warning lamps; written by tools/cabins/rhd_hooks.py
+    new = os.path.join(HERE, "own_dials_cabins.json")
+    if os.path.exists(new):
+        cars.update(json.load(open(new, encoding="utf-8")))
     for name, s in sheets.items():
         im = s.im
         used = s.y + s.row

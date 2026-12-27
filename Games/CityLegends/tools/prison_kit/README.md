@@ -8,6 +8,8 @@ What it is and why: `City Legends/2026-12-27 The big prison and the start of the
 | `build_walls/cells/rooms/yard.py`, `build_prison_bits.py` | the five models (Blender 3.6 in the background) -> `Prison*.glb`, `plan_*.json` (their solid boxes) |
 | `ids.json` | the uploaded models on Roblox (PATCH the same ids for a new version) |
 | `PrisonPlace.src.luau` + `make_place.py` | -> `PrisonPlace.luau`: puts everything on the map in Studio's Edit |
+| `PrisonLane.luau` | the square where the cable lands: old road piece out, ground lower, floodlights on the west wall |
+| `PrisonSign.luau`, `build_sign.py`, `exit_sign.py` | the green exit lamps (stay lit in the blackout) |
 | `ways_out.py`, `test_prison.py` | all four ways out walked on paper; every gate, lamp, camera, the truck |
 
 **Put it on the map again** (Studio, Edit, with your turn): insert the five models from `ids.json` into ServerStorage as `PrisonHold_Yard`, `_Bits`, `_Walls`, `_Cells`, `_Rooms`, run `PrisonPlace.luau`, look, then **delete the five `PrisonHold_*` folders** (the place is at Roblox's size limit).

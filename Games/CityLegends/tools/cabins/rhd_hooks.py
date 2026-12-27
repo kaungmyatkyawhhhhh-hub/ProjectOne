@@ -1,10 +1,11 @@
-"""Puts a car's driver on the right (as in Japan) and lets its own needles move. Two shared files and one list: src/shared/CarBuilder.lua, src/server/OnFoot.lua, src/client/CarSkin.lua.
+"""Puts a car's driver on the right (as in Japan), lets its own needles move and lights its warning lamps. Shared files: src/shared/CarBuilder.lua, src/server/OnFoot.lua, src/client/CarSkin.lua, src/client/OwnDialsArt.lua.
+  (the lamps go into tools/moves/own_dials_cabins.json; tools/moves/own_dials.py puts them into OwnDialsArt.lua, at every later run too)
   no car id = every car that has a model id in ids.json (uploaded); or name them: rhd_hooks.py ronin_ct9a
   python tools/cabins/rhd_hooks.py --check   changes nothing, says whether every old text is there exactly once
   python tools/cabins/rhd_hooks.py           puts them in (a second run says "already in"; a car added since, or new numbers, are brought up to date)
 Run it when the car's new cabin is placed, not before: without it the seat of a passenger and the driver's door are on the wrong side, with it and the old cabin too.
 The camera needs nothing: CarSkin takes the driver's eye from the steering wheel part. The lines for CarSkin come from imports/sync/cabins27/<id>.json (build.py --export)."""
-import os, sys, json, re
+import os, sys, json, re, subprocess
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); BUILD, FOOT, SKIN = 'src/shared/CarBuilder.lua', 'src/server/OnFoot.lua', 'src/client/CarSkin.lua'
 ids = [a for a in sys.argv[1:] if not a.startswith('--')] or [k for k, v in json.load(open(ROOT+'/tools/cabins/ids.json')).items() if isinstance(v, dict) and v.get('model')]
 CARS = [json.load(open(ROOT+'/imports/sync/cabins27/%s.json' % i)) for i in sorted(ids)]; right = [c['id'] for c in CARS if c['side'] == 'right']; v3 = lambda q: 'Vector3.new(%s)' % ', '.join('%.4f' % x for x in q)
@@ -23,6 +24,12 @@ for c in CARS:                                                                  
         rows = ''.join('\t\t{ kind = "%s", unit = "%s", at = %s, face = %s, length = %.4f, scale = "%s", rest = %g },\n' % (n['kind'], n['unit'], v3(n['at']), v3(n['face']), n['length'], n['scale'], n['rest']) for n in c['needles'])
         HOOKS.append((SKIN, 'CarSkin.OWN_NEEDLES = {\n', 'CarSkin.OWN_NEEDLES = {\n\t%s = { -- (27 Dec 2026) its new cabin, tools/cabins\n%s\t},\n' % (c['id'], rows), '\t%s = { -- (27 Dec 2026) its new cabin' % c['id']))
 check, bad, files = '--check' in sys.argv, 0, {}
+LAMPS = ROOT+'/tools/moves/own_dials_cabins.json'; had = json.load(open(LAMPS, encoding='utf8')) if os.path.exists(LAMPS) else {}; lamps = dict(had)
+for c in CARS:                                                                              # a car with its own needles leaves the drawn dials, and with them their warning lamps
+    if c['needles']:
+        row = c.get('living', {}).get('lamps')
+        if not row: print('FAIL', c['id'], 'has its own needles but no warning lamps: c.lamps(...) in its design, then build.py --export'); bad += 1; continue
+        lamps[c['id']] = dict(panels=[row]); print('already in:' if had.get(c['id']) == lamps[c['id']] else 'ok', 'warning lamps |', c['id'], '|', ' '.join(row['lamps']))
 for f, old, new, done in HOOKS:
     p = os.path.join(ROOT, f); s = files.setdefault(p, open(p, encoding='utf-8', newline='').read())
     nl = '\r\n' if '\r\n' in s else '\n'; old, new = old.replace('\n', nl), new.replace('\n', nl)
@@ -37,4 +44,6 @@ for f, old, new, done in HOOKS:
 assert not bad, 'nothing was written'
 if not check:
     for p, s in files.items(): open(p, 'w', encoding='utf-8', newline='').write(s)
+    if lamps != had or any(i not in open(ROOT+'/src/client/OwnDialsArt.lua', encoding='utf8').read() for i in lamps):
+        open(LAMPS, 'w', encoding='utf8', newline='\n').write(json.dumps(lamps, indent=1, sort_keys=True)+'\n'); subprocess.run([sys.executable, ROOT+'/tools/moves/own_dials.py'], check=True, stdout=subprocess.DEVNULL)
     print('written')

@@ -1,0 +1,4 @@
+{ "id": "bugotti_veyron_sport",
+  "looks": [
+    {"part": "Body_Bugatti_VeyronSuperSport", "at": [0, 0.0523, -0.044], "look": "gloss", "colour": [235, 90, 25], "why": "roof ducts, lower body, splitter, grille ring and engine opening (one part): orange on the real car, were red. Its middle is 0, 0.1095, 0; this place is moved so that its neighbours at 0, 0.115, 0 and 0, 0.068, 0.02 are out of reach"} ],
+  "left": [ "the wing's underside was cut out of this part before (CutMoves), so it stays red: needs the same orange in Studio" ] }

@@ -1,5 +1,6 @@
-"""Aventador SVJ 63: the SVJ's own wheel (same drawing, compared on uncrate.com .../lamborghini-svj-63-4.jpg and caricos.com 2020
-SVJ 63 Roadster no. 3: seven stems, same fork, same nut). Only the colours differ: satin titanium grey, red nut, black cap."""
+"""Aventador SVJ 63 Roadster (matt grey with red lines, the car we have): the SVJ's own wheel in satin titanium grey with a red
+nut. Proof: commons.wikimedia.org File:Lamborghini_Aventador_SVJ63_Roadster.jpg (build/wheels3/ref/Enf834x63_car.jpg). The black
+wheel with the black nut belongs to the white SVJ 63 coupe."""
 
 import importlib.util
 import os
@@ -14,8 +15,10 @@ INFO = dict(
     _m.INFO,
     name="Enf834x63",
     cars=["lambrini_svj63"],
-    paint=((74, 74, 77), 0.45, 0.32),
-    bolt_rgb=(178, 24, 18),
+    turn=10.5,
+    photo="Enf834x63",
+    paint=((82, 83, 87), 0.5, 0.33),
+    bolt_rgb=(196, 20, 26),
     cap_rgb=(18, 18, 20),
 )
-build = _m.build
+build = _m.build  # (it takes the angle from the wheel, so the other turn is enough)

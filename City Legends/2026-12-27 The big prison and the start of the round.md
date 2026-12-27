@@ -9,13 +9,9 @@ Owner, 27 Dec: *"the jail looks so small, it should be like jailbreak. i want th
 So a bigger building alone is not enough: **the round starts there.**
 
 ## The round
-| Side | Start | Then |
-|---|---|---|
-| **BREAK OUT** (robber) | on foot in your cell, the door slides open | 4 ways out, your own car waits outside that way, rob, get away |
-| **POLICE** | in the station in front of the prison, patrol car in the garage | catch robbers; breakouts are reported with the place |
-| Just drive | your car on the road | taxi, parcels, tea: as before, one tap away |
+Players choose CIVILIAN or POLICE; a crime makes a criminal, an arrest a prisoner, an escape a civilian again. The very first visit begins in the cell. Second by second: [[2026-12-27 Start of the round - flow]].
 
-All of it works with one player alone: cameras, search lamps, gates on a clock and a truck are the danger. **No computer guards.** Off switches: `Config.BigPrison`, `Config.SideStart`.
+All of it works with one player alone: cameras, search lamps, gates on a clock and a truck are the danger. **No computer guards.** Off switches: `Config.BigPrison`, `Config.SideStart`, `Config.FirstCell`.
 
 ## The place
 330 x 222 studs right behind the City Police station (the empty building plot by No.1 Industrial Road), about 7 times the old jail. All numbers: `tools/prison_kit/plan.py` (one plan for the models, the code and the paper test).

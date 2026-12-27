@@ -27,6 +27,7 @@ local WHEEL_IMAGE = "rbxassetid://122969265570789"
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Cars = require(Shared:WaitForChild("Cars"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local Strings = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
@@ -111,6 +112,31 @@ local function kindOf(p: BasePart): string?
 	end
 	return nil
 end
+
+-- (27 Dec 2026, owner: "some of the cars top color cant be changed") the roofs no name gives away. roof = follows the
+-- second colour, paint = follows the paint (the Bugottis' bodies). A part is named by its mesh or picture id, as in
+-- build/repair/parts/<car>.txt (tools/cars/test_roofs.py checks them). soft = a fabric top: colour only, no paint shine.
+-- A roof cut out of a bigger mesh (tools/cars/carfix/roofs, CarFix27) carries the attribute RoofSkin and is then the
+-- only one: SVJ 63, Urus, GT3, M4, M5 F90 and Pur Sport stand here without a roof, because before the cut their seats,
+-- wing or diffuser would change too. stripes = the car's own red lines stay as they are
+type Roof = { roof: { string }?, paint: { string }?, soft: boolean?, stripes: boolean? }
+local ROOFS: { [string]: Roof } = {
+	bnw_m3_e92 = { roof = { "110386647397352" } },
+	ferrara_599 = { roof = { "105569073655463" } },
+	lambrini_lp560 = { roof = { "92124535587175" }, soft = true },
+	lambrini_performante = { roof = { "101945992323100" }, soft = true },
+	lambrini_sto = { roof = { "101693589371272" } },
+	lambrini_svj = { roof = { "128429250482173" } },
+	lambrini_svj63 = { stripes = true },
+	bugotti_chiron = { paint = { "133441260787337" } },
+	bugotti_chiron_pursport = { paint = { "109059792773632" } },
+	bugotti_chiron_supersport = { paint = { "85164287842373" } },
+	bugotti_veyron = { paint = { "73526342982230" } },
+	-- (black upper body and doors over a coloured lower one)
+	bugotti_veyron_sport = { paint = { "77836550115118" }, roof = { "106574091592216", "80623903607137", "76644739263419" } },
+	-- (body and doors; its roof is glass in a frame)
+	bugotti_veyron_top = { paint = { "106574091592216", "112992805662204", "98028664080939" }, roof = { "97793706988377" } },
+}
 
 -- what each part looked like before any look was put on (to go back)
 type Orig = { color: Color3, material: Enum.Material, variant: string, reflectance: number, transparency: number, texture: string?, sa: Instance? }
@@ -216,6 +242,44 @@ local function rimParts(skin: Instance): { BasePart }
 	return out
 end
 
+-- the parts ROOFS names on this car: "roof" or "paint"
+local function roofParts(skin: Instance, car: Roof?): { [BasePart]: string }
+	local out: { [BasePart]: string } = {}
+	local cut = false
+	for _, d in skin:GetDescendants() do
+		if d:IsA("MeshPart") and d:GetAttribute("RoofSkin") then
+			out[d] = "roof"
+			cut = true
+		end
+	end
+	if not car then
+		return out
+	end
+	for _, d in skin:GetDescendants() do
+		local move = d:GetAttribute("Move") -- (a wiper cut out of the body isn't body colour, the wing is)
+		if not d:IsA("MeshPart") or out[d] or (move and move ~= "Wing") then
+			continue
+		end
+		local o = originals[d]
+		-- (CutMoves and CarFix27 give new meshes and take pictures off: the old ids stand in attributes)
+		for _, v in {
+			d.MeshId,
+			d:GetAttribute("MeshBeforeMove") or "",
+			d:GetAttribute("MeshFix27") or "",
+			d:GetAttribute("TexFix27") or "",
+			if o then o.texture or "" else d.TextureID,
+		} do
+			local id = tostring(v):match("%d+") or ""
+			if car.paint and table.find(car.paint, id) then
+				out[d] = "paint"
+			elseif car.roof and not cut and table.find(car.roof, id) then
+				out[d] = "roof"
+			end
+		end
+	end
+	return out
+end
+
 local function underglow(model: Model, color: Color3?)
 	local root = model.PrimaryPart
 	local glow = model:FindFirstChild("CustomGlow") :: BasePart?
@@ -273,16 +337,28 @@ local function paintCar(model: Model, look: Look)
 		for _, p in rimParts(skin) do
 			rims[p] = true
 		end
+		local id = model:GetAttribute("CarId")
+		local car = if type(id) == "string" then ROOFS[Cars.modelOf(id)] else nil
+		local roofs = roofParts(skin, car)
 		for _, d in skin:GetDescendants() do
 			if not d:IsA("BasePart") then
 				continue
 			end
-			local kind = if rims[d] then "rim" else kindOf(d)
-			if kind == nil or (kind == "rim" and not rims[d]) then
+			local kind = if rims[d] then "rim" else roofs[d] or kindOf(d)
+			if kind == nil or (kind == "rim" and not rims[d]) or (kind == "accent" and car and car.stripes) then
 				continue
 			end
 			restore(d)
-			if kind == "paint" then
+			local coat = if kind == "roof" then accent else paint
+			if roofs[d] and coat then
+				-- (its picture, carbon weave or black comes off; STOCK puts it back)
+				solid(d, coat)
+				if kind == "paint" or not (car and car.soft) then
+					d.Material = Enum.Material.SmoothPlastic
+					d.MaterialVariant = CarFinish.VARIANT[look.finish or "gloss"] or CarFinish.VARIANT.gloss
+					d.Reflectance = 0
+				end
+			elseif kind == "paint" then
 				if paint then
 					solid(d, paint)
 				end

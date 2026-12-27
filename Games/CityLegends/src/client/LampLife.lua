@@ -95,8 +95,25 @@ end
 ---------------------------------------------------------------------
 type Lamps = { model: Model, root: BasePart, parts: { [string]: BasePart }, id: string, own: boolean, beam: string?, left: boolean?, right: boolean?, rev: boolean? }
 
--- the same lamp twice on a car (the wing mirror's indicator, a pop-up lamp cut from the low one)
+-- a car with pop-up lamps: how far they are up (0 shut, 1 up; CarMoves says it). Shut they stay dark
+LampLife.raised = setmetatable({}, { __mode = "k" }) :: any
+function LampLife.popBeam(c: { model: Model }, beam: string): string
+	return if (beam == "low" or beam == "high") and (LampLife.raised[c.model] or 1) < 0.75 then "off" else beam
+end
+
+-- the same lamp twice on a car (the wing mirror's indicator)
 function LampLife.add(parts: { [string]: BasePart }, key: string, p: BasePart)
+	-- (LampFx_PopCoreL, LampFx_PopGlassL: the lamps in the pop-up are the headlamps, they shine and carry the glow; what is left
+	-- of that shell in the bumper stays dark)
+	local pop, head = key:match("^Pop(%a+)$"), key:match("^Head(%a+)$")
+	if pop then
+		parts["Low" .. pop] = parts["Head" .. pop]
+		parts["Head" .. pop], parts[key] = p, p
+		return
+	elseif head and parts["Pop" .. head] then
+		parts["Low" .. head] = p
+		return
+	end
 	local k, n = key, 1
 	while parts[k] do
 		n += 1
@@ -108,10 +125,6 @@ local function twins(c: Lamps, key: string): { BasePart }
 	local list = {}
 	for n = 2, 3 do
 		table.insert(list, c.parts[key .. "_" .. n])
-	end
-	local pop = key:match("^Head(%a+)$")
-	if pop then
-		table.insert(list, c.parts["Pop" .. pop])
 	end
 	return list
 end

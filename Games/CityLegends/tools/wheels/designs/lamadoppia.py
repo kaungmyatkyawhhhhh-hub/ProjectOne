@@ -3,7 +3,7 @@ spokes stand level from 0.45 outwards and drop steeply to a deep hub; the bolts 
 Photos: tomhartleyjnr Ferrari-458-Speciale-055 (almost straight on: outline), theombersleycollection IMG_2770 (at an angle:
 depth and the grey paint; both camera solves give 4.5 rim radii distance)."""
 
-from wheelkit import disc, ring
+from wheelkit import disc, ring, sink
 
 INFO = dict(
     name="Lamadoppia",
@@ -40,16 +40,15 @@ def build(w):
     w.bowl([(0.10, 0.096), (0.17, 0.104), (0.24, 0.112), (0.30, 0.086), (0.36, 0.044), (0.42, 0.014), (0.48, 0.002), (0.97, 0.0), (1.0, 0.0)])
     half = w.turn + 36
     blade = w.area(both([(0.05, 0.075), (0.15, 0.066), (0.21, 0.0630), (0.25, 0.0645), (0.30, 0.0690), (0.35, 0.0750), (0.40, 0.0795), (0.45, 0.0810), (0.50, 0.0805), (0.60, 0.0775), (0.70, 0.0730), (0.80, 0.0675), (0.90, 0.0615), (0.95, 0.0560), (0.984, 0.0490)]), round=0.006)
-    slot = w.area(both([(0.412, 0.0185), (0.44, 0.0250), (0.50, 0.0305), (0.60, 0.0325), (0.70, 0.0310), (0.80, 0.0280), (0.90, 0.0220), (0.945, 0.0165), (0.966, 0.0070)]), round=0.006)
-    well = w.hole(0.2087, 0, 0.0625, turn=half)
+    slot = w.area(both([(0.398, 0.0040), (0.414, 0.0170), (0.440, 0.0245), (0.470, 0.0275), (0.52, 0.0290), (0.62, 0.0290), (0.70, 0.0280), (0.80, 0.0255), (0.90, 0.0215), (0.945, 0.0165), (0.966, 0.0070)]), round=0.006)
+    well = w.hole(0.2105, 0, 0.066, turn=half)
     front = (blade.join(disc(0.155), 0.03) | ring(0.982, 1.0)) - well
     w.layer(front - slot, edge=0.008, wall=lambda r: 0.27 - 0.13 * r, draft=0.10)
-    # the hollow at the start of the slot, and the plate behind the bolts
-    w.layer(w.area(both([(0.395, 0.040), (0.580, 0.040), (0.566, 0.018)]), round=0.012), bowl=rear(w, [(0.395, 0.024), (0.43, 0.026), (0.50, 0.066), (0.58, 0.150)]), edge=0.008, wall=0.05, draft=0.1)
-    w.layer(disc(0.296), bowl=rear(w, [(0.10, 0.150), (0.21, 0.164), (0.296, 0.200)]), edge=0.014, wall=0.08, draft=0.12)
-    # the rim rolls inwards: a broad light slope, a steep dark one, a light ledge
-    w.layer(ring(0.940, 0.992), bowl=rear(w, [(0.940, 0.030), (0.985, 0.006), (0.992, 0.006)]), edge=0.004, wall=0.04, draft=0.05)
-    w.layer(ring(0.902, 0.948), bowl=rear(w, [(0.902, 0.120), (0.940, 0.036), (0.948, 0.030)]), edge=0.006, wall=0.04, draft=0.05)
-    w.layer(ring(0.834, 0.910), bowl=rear(w, [(0.834, 0.146), (0.902, 0.124), (0.910, 0.122)]), edge=0.008, wall=0.05, draft=0.1)
-    w.bolts(r=0.2087, n=5, turn=half, level=0.056, size=0.040, style="round")
+    # the scoop: its floor leaves the blade's front without a step and falls away until the slot opens
+    w.layer(w.area(both([(0.380, 0.040), (0.610, 0.040), (0.590, 0.024), (0.576, 0.0)]), round=0.008), bowl=rear(w, [(0.380, 0.034), (0.412, 0.022), (0.45, 0.034), (0.50, 0.060), (0.55, 0.098), (0.61, 0.150)]), edge=0.006, wall=0.05, draft=0.1)
+    # the plate behind the bolts
+    w.layer(disc(0.300), bowl=rear(w, [(0.10, 0.150), (0.21, 0.160), (0.300, 0.190)]), edge=0.014, wall=0.08, draft=0.12)
+    # the rim rolls inwards in one smooth curve
+    w.layer(ring(0.834, 0.992), bowl=rear(w, [(0.834, 0.030), (0.955, 0.018), (0.992, 0.006)]), edge=0.006, wall=0.05, draft=0.1, relief=[sink(disc(0.966), 0.112, 0.096, soft=True)])
+    w.bolts(r=0.2105, n=5, turn=half, level=0.036, size=0.052, style="round")
     w.cap(r=0.101, height=0.008, dome=0.006)

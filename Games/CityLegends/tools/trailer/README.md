@@ -55,6 +55,12 @@ Test > Device emulator > a 1920x1080 screen at 100 %, or the view in a window of
 - No red beacons in shot 12: in the game they only turn in the blackout, and then the search lamps are out.
 - Sounds with their ids: `sound` of shots 3 and 12 in `trailer.json`.
 
+## From the shots to the film (27 Dec)
+- Picture pass: Studio's own recorder (`video_capture`, keeps the last 30 s, about 22 pictures a second), the shot at speed 0.4, player on foot. Shots 4 and 6: start the recorder before `_G.ready`.
+- Sound pass: the same shots at speed 1, the clip holds the game's own sound: `build/trailer/snd/`.
+- `cut.py`: 14 clips + `build/trailer/cuts.json` -> `film.mp4` (30.000 s, 1280 x 720, 60 a second, silent). `mix.py`: film + game sound + song -> `trailer_draft.mp4`.
+- Still to do: shots with the hero car again (new wheels, plate, glass), a mix without music, eyes that did not make it. The Suno draft may not be published from a free account.
+
 ## Not as in the plan, on purpose
 - Shot 9: the bus starts to move over at 18.32, not 17.81, and the patrol car brakes harder. As planned the bus hit the hero's tail and the patrol car ended in the bus. Its horn stays at 17.813.
 - Shot 7: he changes into the game's seated driver at 14.29, when he is in the seat, not at 14.15.

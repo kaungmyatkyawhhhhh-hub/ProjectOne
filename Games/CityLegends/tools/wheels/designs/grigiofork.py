@@ -16,10 +16,10 @@ INFO = dict(
     tyre_front=(0.285, 0.679, 0.82),
     tyre_rear=(0.315, 0.729, 0.78),
     deep=0.05,
-    paint=((124, 125, 128), 0.6, 0.32),
+    paint=((149, 150, 154), 0.6, 0.32),
     cap_rgb=(236, 190, 10),
     bolt_rgb=(150, 149, 147),
-    barrel_rgb=(104, 105, 107),
+    barrel_rgb=(122, 123, 126),
     caliper_rgb=(175, 25, 30),
     photo="Grigiofork",
 )
@@ -45,10 +45,9 @@ def build(w):
     w.layer(face, edge=0.007, wall=lambda r: 0.17 - 0.07 * r, draft=0.10, relief=[sink(ring(0.962, 0.977), 0.012, 0.0078)])
     # behind the windows: a wall, then a light shelf
     w.layer(ring(0.826, 0.940), bowl=rear(w, [(0.826, 0.036), (0.895, 0.018), (0.940, 0.012)]), edge=0.008, wall=0.05, draft=0.1, relief=[sink(disc(0.943), 0.112, 0.046)])
-    # the seats of the bolts: a collar round each one, from there the metal falls away and runs into the stems
+    # the round pads of the bolts: one flange behind the stems, raised round every bolt
     half = w.turn + 36
-    pad = w.area(both([(0.06, 0.12), (0.20, 0.175), (0.338, 0.175), (0.322, 0.125), (0.303, 0.075), (0.292, 0.035), (0.289, 0.01)]), round=0.02, turn=half)
     seat = w.hole(0.205, 0, 0.0655, turn=half)
-    w.layer(pad, top=w.hole(0.205, 0, 0.074, turn=half), level=0.034, flank=0.095, edge=0.008, wall=0.05, draft=0.1, relief=[sink(seat, 0.040, 0.005)])
+    w.layer(disc(0.302), top=w.hole(0.205, 0, 0.076, turn=half), level=0.034, flank=0.050, edge=0.010, wall=0.09, draft=0.12, relief=[sink(seat, 0.040, 0.005)])
     w.bolts(r=0.205, n=5, turn=half, level=0.062, size=0.044, style="round")
     w.cap(r=0.1015, height=0.012, dome=0.008)

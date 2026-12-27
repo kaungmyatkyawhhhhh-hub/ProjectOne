@@ -24,7 +24,7 @@ INFO = dict(
     barrel_rgb=(74, 71, 67),
     caliper_rgb=(195, 135, 35),
     photo="Nisun34",
-    tol=0.0018,
+    tol=0.00118,
 )
 
 
@@ -62,7 +62,14 @@ def build(w):
     # the boss: six sides, the dark cap lies in it; a round step under it; the cover over the bolts; a fine gap round the cover
     w.layer(six(0.128), level=-0.058, edge=0.014, wall=0.075, draft=0.12)
     w.layer(disc(0.170), level=-0.012, edge=0.016, wall=0.03, draft=0.5)
-    w.layer(disc(0.290), edge=0.005, wall=0.04)
+    # (the hub is no flat plate: the spokes run on over the cover as soft ridges, between them it lies lower)
+    def wave(y, z):
+        r, t = np.hypot(y, z), 0.5 - 0.5 * np.cos(6 * (np.arctan2(z, y) - np.radians(w.turn)))
+        a, b = np.clip((r - 0.165) / 0.115, 0, 1), np.clip((r - 0.36) / 0.18, 0, 1)
+        return 0.040 * t * a * a * (3 - 2 * a) * (1 - b * b * (3 - 2 * b))
+
+    steps = [sink(Shape(lambda y, z, q=q: q - wave(y, z)), 0.0, 9.0) for q in (0.010, 0.030)]
+    w.layer(disc(0.290), edge=0.005, wall=0.04, relief=[press(wave)] + steps)
     # (between the spokes the rim falls back in a hollow curve from its outer band to the windows)
     face = (spokes | ring(0.905, 1.0)) - disc(0.2965)
     crown = spokes.grow(0.004) | ring(0.975, 1.0)
@@ -72,7 +79,7 @@ def build(w):
         return 0.055 * (m / (m + np.maximum(-face(y, z), 0) + 1e-6)) ** 2
 
     half = Shape(lambda y, z: 0.014 - hollow(y, z))
-    w.layer(whole(face), edge=0.008, wall=0.13, draft=0.12, relief=[press(hollow), sink(half, 0.0, 9.0)])
+    w.layer(whole(face), edge=0.008, wall=0.13, draft=0.12, relief=[press(lambda y, z: hollow(y, z) + wave(y, z)), sink(half, 0.0, 9.0)] + steps)
     # the shelf behind the step
     w.layer(ring(0.822, 0.93), bowl=[(0.80, 0.191), (0.822, 0.178), (0.93, 0.114)], edge=0.006, wall=0.10, draft=0.1)
     w.bolts(style="none")

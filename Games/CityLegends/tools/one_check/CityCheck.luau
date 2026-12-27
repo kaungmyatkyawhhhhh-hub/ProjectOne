@@ -27,7 +27,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "16"
+Check.VERSION = "17"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -187,7 +187,7 @@ function Check.Off(): (number, { string })
 		SSS:FindFirstChild("_CityCheckServer") or false, SP.StarterPlayerScripts:FindFirstChild("_CityCheckClient") or false } do
 		if o then o:Destroy() end
 	end
-	for _, k in { "FlatUi", "PreviewPhone", "TestLowEnd", "PreviewRain", "TestCop", "CityGo" } do workspace:SetAttribute(k, nil) end
+	for _, k in { "FlatUi", "PreviewPhone", "TestLowEnd", "PreviewRain", "TestCop", "CityGo", "FirstCellOff" } do workspace:SetAttribute(k, nil) end
 	return back, left
 end
 
@@ -302,6 +302,7 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolea
 		task.wait(0.5)
 		return got
 	end
+	workspace:SetAttribute("FirstCellOff", true) -- (27 Dec: a first visit starts in the prison cell; this check drives. The cell has its own test, tools/round)
 	local first = play(1, {})
 	if first and mode == "FULL" then
 		local second = play(2, { want = first.want })

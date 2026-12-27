@@ -1,6 +1,7 @@
 """The one picture of a cabin (1024): dials, radio, climate, clock, switches, cloth, chrome. Drawn four times too big in millimetres, then made small.
 Three pictures come out: colour, roughness, metalness. s.put('radio', 178, 100, draw) reserves room; s.uv['radio'] = (u0, v0, u1, v1), v up.
-Plain colours are swatches: s.sw('chrome') = one point of the picture. No maker's marks, no app pictures."""
+Plain colours are swatches: s.sw('chrome') = one point of the picture. No maker's marks, no app pictures, no QR, bar or dot codes, links, handles or phone numbers, not even tiny
+(house rule): a label is a few plain lines. The swatches are one plain strip from dark to light at the lower right, so that they never look like a code."""
 import numpy as np, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SS = 4; WF = 'C:/Windows/Fonts/'
@@ -33,12 +34,13 @@ class Sheet:
     def pack(s):
         """Shelves, tallest first, two pixels of its own edge around every piece."""
         s.out = [Image.new('RGB', (s.n,)*2, (20, 20, 22)), Image.new('L', (s.n,)*2, 128), Image.new('L', (s.n,)*2, 0)]; x = y = 0; row = 0; E = 2
-        for i, (k, (c, r, m)) in enumerate(SWATCH.items()):
-            X, Y = s.n-(i % 2+1)*12, s.n-(i//2+1)*12
+        SW = sorted(SWATCH.items(), key=lambda q: (q[1][2], sum(q[1][0]))); free = s.n-12*len(SW)
+        for i, (k, (c, r, m)) in enumerate(SW):
+            X, Y = s.n-12, s.n-(i+1)*12
             for o, v in zip(s.out, (c, int(r*255), int(m*255))): o.paste(v, (X, Y, X+12, Y+12))
             s.sws[k] = ((X+6)/s.n, 1-(Y+6)/s.n)
         for name, w, h, I in sorted(s.items, key=lambda i: -i[2]):
-            if x+w+2*E > s.n: x, y, row = 0, y+row, 0
+            if x+w+2*E > s.n-(14 if y+h+2*E > free else 0): x, y, row = 0, y+row, 0
             if y+h+2*E > s.n: raise SystemExit('the picture is full at '+name)
             for o, im in zip(s.out, I):
                 im = im.resize((w, h), Image.LANCZOS if o is s.out[0] else Image.BOX)

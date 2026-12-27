@@ -1,0 +1,3 @@
+{ "id": "lambrini_performante",
+  "cuts": [
+    {"part": "Body_Trim_p2", "at": [0, 0.25, 1.85], "mode": "split", "boxes": [[-2.23, 0.78, -0.83, 2.23, 1.84, 2.83, 3442]], "look": "keep", "why": "ROOF: the soft top, away from sills and vents"} ] }

@@ -45,12 +45,11 @@ def build(w):
     w.layer(face.grow(0.006), top=face, flank=0.012, edge=0.005, wall=lambda r: 0.20 - 0.10 * r, draft=0.22)
     # the sloping inner wall behind the thin rim edge
     w.layer(ring(0.874, 0.992), bowl=rear(w, [(0.874, 0.155), (0.898, 0.112), (0.962, 0.030), (0.985, 0.014), (0.992, 0.014)]), edge=0.004, wall=0.05, draft=0.1)
-    # the hub plate: it flares out between the loops, then slants down to two corners; below it the seats of the bolts
+    # the hub plate: it flares out between the loops and ends in one hollow curve; below it the round seats of the bolts
     half = w.turn + 36
-    wedge = w.area([(0.05, 0.10), (0.15, 0.052), (0.225, 0.046), (0.332, 0.060), (0.305, 0.0), (0.332, -0.060), (0.225, -0.046), (0.15, -0.052), (0.05, -0.10)], round=0.012, turn=half)
+    wedge = w.area(both([(0.05, 0.10), (0.15, 0.080), (0.24, 0.085), (0.372, 0.150), (0.338, 0.100), (0.316, 0.050), (0.309, 0.0)]), round=0.012, turn=half)
     w.layer((wedge | disc(0.135)) - disc(0.09), bowl=rear(w, [(0.09, 0.112), (0.175, 0.116), (0.215, 0.128), (0.355, 0.200)]), edge=0.012, wall=0.10, draft=0.12)
-    seat = w.hole(0.217, 0, 0.047)
-    w.layer(seat | w.area([(0.23, 0.020), (0.33, 0.034), (0.33, -0.034), (0.23, -0.020)], round=0.01), level=0.150, edge=0.010, wall=0.06, draft=0.1, relief=[sink(w.hole(0.217, 0, 0.040), 0.020, 0.006)])
+    w.layer(w.hole(0.212, 0, 0.072), level=0.150, edge=0.010, wall=0.06, draft=0.1, relief=[sink(w.hole(0.217, 0, 0.040), 0.020, 0.006)])
     w.machined(face)
     w.bolts(r=0.217, n=5, turn=w.turn, level=0.165, size=0.036)
     w.cap(r=0.101, height=-0.046, dome=0.008)

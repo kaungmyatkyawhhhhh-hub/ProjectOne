@@ -55,10 +55,6 @@ return {
 	},
 	lambrini_lp670 = {
 		Wiper1 = { drv = "wiper", axis = { -0.0546, 0.9056, -0.4205 }, sweep = -88, rock = { 0, -0.22, -0.17, -0.26, -0.31, -0.37, -0.35, -0.28, -0.28 }, rockAxis = { -0.2154, 0.4005, 0.8906 }, tip = { 2.874, 0.101, 0.527 } },
-		PaddleL = { drv = "paddle", axis = { 0, 0.9205, -0.3907 }, deg = 7 },
-		PaddleR = { drv = "paddle", axis = { 0, 0.9205, -0.3907 }, deg = -7 },
-		StalkTurn = { drv = "stalk", axis = { 0, -0.3907, -0.9205 }, axis2 = { 0, 0.9205, -0.3907 } },
-		StalkWipe = { drv = "wipestalk", axis = { 0, -0.3907, -0.9205 }, axis2 = { 0, -0.9205, 0.3907 } },
 		PedalGas = { drv = "gas", deg = 13 },
 		PedalBrake = { drv = "brake", deg = 9 },
 	},
@@ -165,10 +161,6 @@ return {
 	},
 	lambrini_lp640 = {
 		Wiper1 = { drv = "wiper", axis = { -0.0675, 0.9093, -0.4107 }, sweep = -88, rock = { 0, 1.18, 1.27, 1.12, 1.01, 1.07, 1.08, 1.09, 0.87 }, rockAxis = { -0.222, 0.3877, 0.8947 }, tip = { 2.841, 0.063, 0.575 } },
-		PaddleL = { drv = "paddle", axis = { 0, 0.9205, -0.3907 }, deg = 7 },
-		PaddleR = { drv = "paddle", axis = { 0, 0.9205, -0.3907 }, deg = -7 },
-		StalkTurn = { drv = "stalk", axis = { 0, -0.3907, -0.9205 }, axis2 = { 0, 0.9205, -0.3907 } },
-		StalkWipe = { drv = "wipestalk", axis = { 0, -0.3907, -0.9205 }, axis2 = { 0, -0.9205, 0.3907 } },
 		Wing = { drv = "wing", pose = { up = { -50, 0, 0 }, max = { -70, 0, 0 } }, at = { up = 130, down = 100, max = 220 } },
 	},
 	nisun_350z = {
@@ -203,8 +195,6 @@ return {
 	ferrara_458spider = {
 		Wiper1 = { drv = "wiper", axis = { 0.0048, 0.788, -0.6157 }, sweep = -88, rock = { 0, -1.07, -1, -1.03, -1, -0.99, -1.02, -1.14, -1.25 }, rockAxis = { -0.3701, 0.5734, 0.7309 }, tip = { 2.184, 0.087, 1.134 } },
 		Wiper2 = { drv = "wiper", axis = { -0.1816, 0.8574, -0.4816 }, sweep = -88, rock = { 0, -0.03, -0.61, -0.91, -0.95, -0.66, -0.33, -0.41, -1.06 }, rockAxis = { -0.005, 0.489, 0.8723 }, tip = { 2.556, 0.209, -0.123 } },
-		PaddleL = { drv = "paddle", axis = { 0, 0.9336, -0.3584 }, deg = 7 },
-		PaddleR = { drv = "paddle", axis = { 0, 0.9336, -0.3584 }, deg = -7 },
 	},
 	nisun_r34 = {
 		Wiper1 = { drv = "wiper", axis = { 0.2472, 0.8118, -0.529 }, sweep = 82, rock = { 0, -0.33, -0.68, -0.92, -0.98, -0.82, -0.5, -0.67, -1.2 }, rockAxis = { 0.1203, -0.5674, -0.8146 }, tip = { -2.296, 0.087, -0.432 } },

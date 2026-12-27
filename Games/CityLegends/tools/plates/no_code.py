@@ -1,5 +1,5 @@
-"""no_code.py: does a picture hold a code square (a square with three corner boxes)? Roblox reads one, even a made-up one, as a link that
-leads off the site (28 Dec 2026).   python tools/plates/no_code.py <picture or .glb> ...
+"""no_code.py: does a picture hold a code square (a square with three corner boxes)? Roblox reads any QR-like square as an off-site link and takes the picture down.
+    python tools/plates/no_code.py <picture or .glb> ...
 A corner box is a dark ring round a light ring round a dark middle, 7 fields wide. It is searched in every size from 1.2 to 14 pixels a
 field, dark on light and light on dark; three of the same size on the corners of a square = a code."""
 import json, os, struct, sys
@@ -8,7 +8,7 @@ import cv2, numpy as np
 
 def layers(img):
     """the picture as it can be seen: on black, on white, its see-through part, every colour alone"""
-    img = img if img.ndim == 3 else img[..., None]; a = img[..., 3:].astype(np.float32) / 255 if img.shape[2] == 4 else None; c = img[..., :3].astype(np.float32); g = c.mean(2); out = [g] + ([c[..., i] for i in range(c.shape[2])] if c.shape[2] == 3 else [])
+    img = img if img.ndim == 3 else img[..., None]; a = img[..., 3:].astype(np.float32) / 255 if img.shape[2] == 4 else None; c = img[..., :3].astype(np.float32); g = c.mean(2); out = [c[..., i] for i in range(3)] if c.shape[2] == 3 and np.abs(c - g[..., None]).max() > 40 and a is None else [g]
     return out + ([g * a[..., 0] + b * (1 - a[..., 0]) for b in (0, 255)] + [a[..., 0] * 255] if a is not None else [])
 
 

@@ -18,3 +18,8 @@
 7. CarFix27 rows, car tour, look at the sheets.
 8. Sounds for the moving parts: search list from `tools/sound`.
 9. Full check, cloud check, save, then the owner publishes.
+
+## Seen in Studio's Edit, 27 Dec 21:15 (only looked, nothing changed)
+- Place version number 3146. It still holds `PlateKit` with the old picture, `_T27`, `WheelsV3Holding`, `OldCabin27` and `FirstCellOff` = true. So **no version from 3060 up to the next clean save may be published.**
+- `RimKit3` is not directly under ReplicatedStorage: look where the wheels stand, and compare with the rescue file before the first change.
+- `CustomsClient`, `CarFinish`, `CarSkin`, `GlassFilm`, `CarMoves` on the PC are newer than in Studio (roofs, Urus lamps, film, sound calls).

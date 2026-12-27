@@ -61,6 +61,34 @@ def whole(shape, slack=0.0014):
     return Shape(f)
 
 
+def own_bolts(w, r, turn, seat, prof, n=5):
+    """bolts of the real size and shape (the kit's are a flat hexagon). prof: (height over the seat, radius at the corners, radius
+    between them). Only this wheel gets them; the valve and every other wheel stay the kit's"""
+    import math
+    import sys
+
+    lib = sys.modules.get("__main__")
+    if not hasattr(lib, "nuts_piece"):
+        return  # (only the drawing is wanted)
+    if not hasattr(lib, "kit_nuts_piece"):
+        lib.kit_nuts_piece = lib.nuts_piece
+        lib.nuts_piece = lambda w, info: w.own_nut(info) if hasattr(w, "own_nut") else lib.kit_nuts_piece(w, info)
+
+    def nut(info):
+        def fill(bm):
+            x, an = RX - seat / w.sx, [i / 12 * math.tau for i in range(12)]
+            for i in range(n):
+                a = math.radians(turn) + i / n * math.tau
+                at = lib.Matrix.Translation((x, r * math.cos(a), r * math.sin(a))) @ lib.Matrix.Rotation(a, 4, "X")
+                lib.sub_mesh(bm, lambda b: lib.lathe(b, [(p[0] / w.sx, p[1]) for p in prof], 0, angles=an, radius=lambda k, j, q: prof[k][1 + j % 2]), at)
+            w.lug = None  # (the kit then only draws the valve)
+            lib.kit_nuts_piece(w, info)(bm)
+
+        return fill
+
+    w.own_nut = nut
+
+
 def build(w):
     w.bowl([(0.10, 0.192), (0.18, 0.186), (0.265, 0.098), (0.33, 0.075), (0.37, 0.064), (0.45, 0.053), (0.60, 0.048), (0.93, 0.046), (0.975, 0.034), (1.0, 0.0)])
     # the opening inside a V
@@ -70,7 +98,9 @@ def build(w):
     ridge = w.area(both(soft(line)), round=0.006)
     # the arms' outer edge
     outside = w.area(both(soft([(0.0, 0.080), (0.17, 0.085), (0.25, 0.092), (0.30, 0.102), (0.35, 0.116), (0.40, 0.138), (0.45, 0.165), (0.51, 0.202), (0.571, 0.234), (0.666, 0.306), (0.759, 0.372), (0.826, 0.424), (0.88, 0.468), (1.0, 0.57)])), round=0.012)
-    star = (outside - inside) & disc(0.96) - disc(0.12)
+    # (round every bolt a well is cut into the arms, so that the whole bolt shows)
+    k = dict(turn=w.turn + 36)
+    star = (((outside | disc(0.165)) - inside) & disc(0.96)).cut(w.hole(0.2105, 0, 0.061, **k), 0.025) - disc(0.12)
     face = star | ring(0.930, 1.0)
 
     falls = [(0.0, 0.0), (0.18, 0.015), (0.265, 0.085), (0.33, 0.115), (0.40, 0.125), (0.45, 0.10), (0.523, 0.066), (0.617, 0.052), (0.733, 0.038), (0.845, 0.029), (0.93, 0.018), (0.975, 0.0), (2.0, 0.0)]
@@ -89,10 +119,12 @@ def build(w):
     # lines without depth, only so that the mesh has an edge where the metal bends
     lines = [Shape(lambda y, z: np.maximum(ridge(y, z), np.hypot(y, z) - 0.975)), disc(0.18), disc(0.265), disc(0.33), ring(0.975, 2.0)]
     w.layer(whole(face), edge=0.009, wall=0.13, draft=0.10, relief=[press(roof)] + [sink(s, 0.0, 9.0) for s in lines])
-    # the sunk hub: a round floor with a raised collar round every bolt
-    k = dict(turn=w.turn + 36)
-    w.layer(disc(0.392), bowl=[(0.08, 0.196), (0.20, 0.202), (0.30, 0.196), (0.392, 0.186)], edge=0.016, wall=0.09, draft=0.2, relief=[sink(w.hole(0.2105, 0, 0.078, **k), -0.014, 0.012), sink(w.hole(0.2105, 0, 0.056, **k), 0.062, 0.010)])
+    # the sunk hub: a round floor with the bolts' seats
+    w.layer(disc(0.392), bowl=[(0.08, 0.196), (0.20, 0.202), (0.30, 0.196), (0.392, 0.186)], edge=0.016, wall=0.09, draft=0.2, relief=[sink(w.hole(0.2105, 0, 0.060, **k), 0.058, 0.009)])
     # the second, sloping ring behind the rim's face
     w.layer(ring(0.835, 0.945), bowl=[(0.82, 0.232), (0.835, 0.224), (0.897, 0.180), (0.945, 0.172)], edge=0.008, wall=0.06, draft=0.1)
-    w.bolts(r=0.2105, n=5, turn=w.turn + 36, level=0.115, size=0.037, style="round")
+    w.bolts(r=0.2105, n=5, turn=w.turn + 36, level=0.100, size=0.047, style="round")
+    # round chrome bolts, a six-pointed key in a deep dark ring
+    c, h = 0.047, 0.060
+    own_bolts(w, 0.2105, w.turn + 36, 0.258, [(-0.02, c, c), (h - 0.006, c, c), (h, c * 0.93, c * 0.93), (h, c * 0.70, c * 0.70), (h - 0.034, c * 0.66, c * 0.66), (h - 0.034, c * 0.46, c * 0.37), (h - 0.010, c * 0.46, c * 0.37), (h - 0.006, c * 0.38, c * 0.30), (h - 0.006, 0.001, 0.001)])
     w.cap(r=0.108, height=0.004, dome=0.006, ring=True)

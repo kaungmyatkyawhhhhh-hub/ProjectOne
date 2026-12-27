@@ -51,3 +51,4 @@ Review of round 1: up close "one flat blown-out yellow blob" (the tiers' banding
 - Not tested on a phone or in low-end mode (SurfaceAppearance emissive on the lowest graphics level not checked).
 - The 3 high masts of the blueprint are not built (no real positions found).
 - The reflection only shows where terrain Water lies within 220 studs of the camera toward the stupa (Kandawgyi's shores; Inya too if in line).
+- **27 Dec:** from afar the gold had gone flat pale. The glow now rises with distance (900 to 3,500 studs, `WorldFx`, templates in `ReplicatedStorage.NightGold`) and the tint goes from deep gold to pale. Not yet looked at from Kandawgyi and from the platform.

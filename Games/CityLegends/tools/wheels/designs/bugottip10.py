@@ -5,7 +5,7 @@ traced, rear wheel compared; that car's wheel is copper, the blue car's black)""
 
 import math
 
-from wheelkit import disc, sink
+from wheelkit import disc
 
 INFO = dict(
     name="BugottiP10",
@@ -25,6 +25,7 @@ INFO = dict(
     barrel_rgb=(16, 16, 17),
     caliper_rgb=(20, 110, 190),
     photo="BugottiP10",
+    tol=0.0010,
 )
 
 
@@ -48,14 +49,15 @@ def from_spoke(pts):
 
 def build(w):
     w.bowl([(0.0, 0.162), (0.125, 0.162), (0.148, 0.157), (0.170, 0.143), (0.20, 0.110), (0.235, 0.068), (0.265, 0.040), (0.30, 0.021), (0.35, 0.013), (0.45, 0.010), (0.70, 0.005), (0.95, 0.0), (1.0, 0.0)])
-    window = w.area(both([(0.372, 0.0), (0.377, 0.052), *from_spoke([(0.44, 0.046), (0.55, 0.037), (0.70, 0.028), (0.85, 0.020), (0.93, 0.016)]), *arc(0.957, 17.0, 0, 2)]), round=0.024, n=10, turn=w.turn + 18)
+    window = w.area(both([(0.372, 0.0), (0.377, 0.052), *from_spoke([(0.44, 0.046), (0.55, 0.037), (0.70, 0.028), (0.85, 0.021), (0.905, 0.018)]), *arc(0.925, 16.7, 0, 5)]), round=0.024, n=10, turn=w.turn + 18)
     holes = w.area(both([(0.152, 0.0), (0.156, 0.040), (0.210, 0.066), (0.280, 0.073), (0.298, 0.0)]), round=0.030)
     w.layer(
-        disc(1.0).cut(window, 0.004),
+        disc(1.0).cut(window, 0.004).cut(holes, 0.003),
         edge=0.012,
         wall=lambda r: 0.25 - 0.08 * r,
         draft=0.17,
-        relief=[sink(holes, 0.085, 0.012)],
     )
-    w.bolts(r=0.222, n=5, turn=w.turn, level=0.085, size=0.040)
+    # the wells' floor is flat, not a copy of the funnel above it
+    w.layer(disc(0.312), bowl=[(0.0, 0.200 + w.deep), (0.312, 0.200 + w.deep)], edge=0.010, wall=0.03)
+    w.bolts(r=0.222, n=5, turn=w.turn, level=0.117, size=0.040)
     w.cap(r=0.118, height=0.004, dome=0.004, ring=False)

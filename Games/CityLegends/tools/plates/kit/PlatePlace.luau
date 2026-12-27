@@ -4,7 +4,7 @@
 --   1. upload PlatePieces5.glb (a Model) and put its id into ASSET; 2. upload plate5_pics.glb and put the nine picture ids into PICS;
 --   3. run this once in Edit. Plates.mount (shared/Plates.lua) puts the pieces on a car; Plates.NAME_ART (third line) stays as it is.
 -- NEVER put back the pictures of version 3 or 4 (139559405349115) or a plate5_*.png without the "b": they hold a small made-up code
--- square and lettering, and Roblox reads that as a link that leads off the site. The version 4 pieces need such a picture too.
+-- square. Roblox reads any QR-like square as an off-site link and takes the picture down. The version 4 pieces need such a picture too.
 local ASSET = 111246853701972 -- STILL VERSION 4 (PlatePieces4.glb): put the id of PlatePieces5.glb here
 local PICS = { -- 0 = NOT UPLOADED YET. COLOR is see-through where the sheet's paint shows
 	{ COLOR = 0, NORMAL = 0, ROUGH = 0 }, -- plate5b_color1.png, plate5b_normal1.png, plate5b_rough1.png

@@ -182,17 +182,25 @@ local function look(cache, f, parts, b, row)
 	end
 	table.sort(list, function(x, y) return (if x.first then 0 else 1) < (if y.first then 0 else 1) end)
 	local all, n, best = {}, 0, nil
-	for _, x in list do
-		local m = mesh(cache, f, x.e.p)
-		local got = facesIn(m, b, row.kind == "faces")
-		if #got > 0 and math.abs(#got - want) <= math.max(2, want * 0.05) then return { [m] = got }, #got end
-		if #got > 0 then
+	local function off(k) return math.abs(k - want) end
+	local fits = math.max(2, want * 0.05)
+	for _, first in { true, false } do -- (the parts of the row's own name, then the others too)
+		local one = nil
+		for _, x in list do
+			if x.first ~= first then continue end
+			local m = mesh(cache, f, x.e.p)
+			local got = facesIn(m, b, row.kind == "faces")
+			if #got == 0 then continue end
 			all[m] = got
 			n += #got
-			if not best or math.abs(#got - want) < math.abs(#best.got - want) then best = { m = m, got = got } end
+			local e = { m = m, got = got }
+			if off(#got) <= fits and (not one or off(#got) < off(#one.got)) then one = e end
+			if not best or off(#got) < off(#best.got) then best = e end
 		end
+		-- (Name_p1, Name_p2 ... are one mesh in pieces: together they can be nearer than one of them)
+		if one and (not first or off(#one.got) <= off(n)) then return { [one.m] = one.got }, #one.got end
+		if n > 0 and off(n) <= fits then return all, n end
 	end
-	if n > 0 and math.abs(n - want) <= math.max(2, want * 0.05) then return all, n end
 	if best and math.abs(#best.got - want) <= want * 0.25 then return { [best.m] = best.got }, #best.got end
 	return nil, n
 end
@@ -400,6 +408,7 @@ local function car(id, only)
 		if not by then
 			fail(string.format("%s %s: %d of %d faces, %d boxes empty: left alone", id, name, got, want, miss))
 		else
+			if miss > 0 then fail(string.format("%s %s: cut, but %d of its %d boxes hold nothing that fits: look for pieces left behind", id, name, miss, #row.boxes)) end
 			for m, faces in by do
 				if not jobs[m] then
 					jobs[m] = {}

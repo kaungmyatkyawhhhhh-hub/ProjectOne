@@ -7,10 +7,23 @@ One car = one file `designs/<car>.py`. Example: `designs/chaser.py`. Everything 
 2. **The body.** `blender.py dump_car.py <doors.fbx> <source.glb> <build/cabins27/<id>/car.npz>`. The car must be in `build/moves/parts_in_studio.txt`.
 3. **Measure** with `Car('<id>')` from `car.py`: where the glass starts, how far the doors' black backs come in (often a few millimetres different left and right), where the wheel houses are, the middle of the old steering wheel. The new wheel goes to the same height and depth, or the camera moves.
 4. **Copy `designs/chaser.py`**, change `ID`, `pictures()` (dials, radio, climate panel, cloth, our own drawing, no maker's marks) and `build()`. Pieces that exist already: see below.
-5. `python build.py <car> --fast --check --peek eye,console,doorR,seats` (no Blender, no lock). Repair until the checks are quiet, then compare with the photos at the same angle: `python pics.py out.jpg 2 900 real=.. ours=..`. Biggest difference first, three rounds at most.
+5. `python build.py <car> --fast --check --peek eye,console,doorR,seats` (no Blender, no lock). `--fast` leaves out the soft shadows and the rubber seal (2 minutes). Repair until the checks are quiet, then compare with the photos at the same angle: `python pics.py out.jpg 2 900 real=.. ours=..`. Biggest difference first, three rounds at most.
 6. `python build.py <car> --check --export` writes the glb, the pictures and the numbers (plain Python, no lock). `python sheetpics.py <id>` draws the pictures the gate wants, then the vault's `model_gate.py <glb> --max-tris 45000`. Add `--look eye,console,doorR` for a Blender picture (it waits for `build/swarm/heavy.lock` itself).
 7. Upload `imports/sync/cabins27/<id>_cabin.glb` and the pictures `_c`, `_r`, `_m`; write the ids into a new file `ids.json` here: `{"white": 0, "<id>": {"model": 0, "c": 0, "r": 0, "m": 0}}` (`white` = an all-white picture, it makes the dials glow); `python place.py`; run `CabinPlace27.luau` in Studio with `CAR` set (`MODE = "check"` first).
-8. `python rhd_hooks.py --check`, then without `--check`: driver on the right, living needles.
+8. In one go with the new inside, never before it:
+   - `python rhd_hooks.py --check`, then without `--check`: driver on the right, living needles, warning lamps. Test: `python tools/moves/dials_test.py` (last line PASS).
+   - `python screens.py --check`, then without `--check`: living screens, clocks and mirrors. Test: `python tools/moves/screens_test.py` (bad 0).
+   - Both take every car that has a model id in `ids.json`, or the ids you name.
+
+## What the game draws itself (every car needs these four)
+The old inside had living parts, measured from its steering wheel. A new inside must say where its own ones sit, or they float in the air or go missing.
+- **Screens, clock, climate, radio line:** `c.screen(kind, look, *on_pic(frame, w, h, x0, y0, x1, y1), glass=False)`. `on_pic` = a rectangle in mm of a picture you placed. Kinds: `screen`, `seg` (digits), `climate`, `line`, `needle`, `dial`, `round`, `knob`. Paint that place as dark sleeping glass, no numbers and no map, or everything shows twice.
+- **Colours:** a look from `tools/moves/screens_data.py`, or your own: `c.look('gdbClock', bg=, fg=, dim=, acc=, lcd=True)`. The name must be new, no other car's.
+- **Inside mirror:** comes by itself with `mirror_in(...)` (or `c.mirror(...)`). `part='Detail'` saves one part. The door mirrors follow by themselves.
+- **Warning lamps:** `c.lamps(D, W, H, left=(x, y, size), right=..., high=..., ...)` in mm from the dial picture's upper left corner. A car with its own needles has no lamps without it; `build.py` says so and `rhd_hooks.py` refuses. Names: `left right high low hand brake tc tcoff fuel engine battery oil abs airbag belt temp`. Only the lamps the real car has (its old row in `src/client/DashGauges/Live.lua`, `Live.LAMPS`, is a good start). Paint nothing there: a lamp that is off is not seen.
+
+## Pictures: never
+No QR, bar or dot codes, web addresses, handles, phone numbers, makers' names or badges, however small: also not on stickers, warning labels, number plates under the glass, radio screens or sun visors. A label is a few plain lines. Before every upload: look at `_c.png` at full size, then `python tools/upload_check.py <pictures>`.
 
 ## The pieces (kit.py)
 | Piece | Call |
@@ -18,7 +31,9 @@ One car = one file `designs/<car>.py`. Example: `designs/chaser.py`. Everything 
 | surfaces from section curves | `grid`, `skin` (with holes), `loft`, `plate(outline, depth, bevel, holes)`, `soft` (rounds a line's corners) |
 | vents, knobs, lighter | `vent`, `knob`, `lathe_x`, `lighter` |
 | radio, climate panel | `din(c, frame, picture, keys=[(x, y, w, h) in mm])`: buttons are cut out of the picture and stand forward |
-| wheel, column, key | `steering(R, grip, spokes=3/4, pad)`: grip .0155 = normal, .011 = thin; `column`, `ignition` |
+| wheel, column, key | `steering(R, grip, spokes=3/4, pad)`: grip .0155 = normal, .011 = thin; `lid=True` = seam round the airbag and two horn marks, `wear=.9` = rim rubbed at 10 and 2, `padpart='Pad'` = grained middle (one part more); `column`, `ignition` |
+| big plain surfaces | `tone(points, colour, much, size)` instead of one colour: soft clouds, not dead even |
+| windscreen edge | `c.glass_band(glass triangles, width=.012, out=.035)`: black band along the edge, reaches out behind the body so no sky shows beside the pillar trim |
 | gears, hand brake, pedals | `gear_manual`, `gear_auto`, `handbrake`, `pedal` |
 | seats, bench, belts | `seat(style='normal' / 'sporty' / 'bucket')`, `bench`, `belt` |
 | doors | `card` (section from ledge to sill), `on_card`, `door_handle`, `tweeter`, `bezel` |
@@ -29,7 +44,8 @@ One car = one file `designs/<car>.py`. Example: `designs/chaser.py`. Everything 
 ## Rules the checks watch
 - **pokes out**: a corner that no point inside the empty car can see lies behind the body. Move it in.
 - **faces in one place**: closer than 0.8 mm, same direction = flicker. Move one by 1.5 mm or more.
-- **bare body seen**: paint or black backs in view from the four seats. Pink in the test pictures = black backs (black in the game).
+- **rubber seal** (by itself): paint that the seats see, or that one sees through the glass, gets a black skin 2 mm in front of it; trim that peeps out through a door gap turns black. `c.info['seal'] = False` switches it off.
+- **bare body seen**: paint or black backs in view from the four seats, with the seal in place. Pink in the test pictures = black backs (black in the game).
 - **sight lines to glass**: only head rests, mirror and visors may stand in them.
 - At most 45,000 triangles and 22 parts. The part `Cover` (the car's own black backs, cut down) is counted apart and comes on top: the Chaser is 41,096 in 22 parts, with `Cover` 48,099 in 23, so the gate says FAIL on size for the whole file. Little pieces that stay together go into the same part (`info['merge']`).
 - Wheel, `Needle_*`, `Pedal_*`, `GearLever` and the door parts stay parts of their own: the game moves them.

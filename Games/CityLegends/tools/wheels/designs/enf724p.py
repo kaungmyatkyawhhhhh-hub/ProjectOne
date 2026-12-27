@@ -42,10 +42,9 @@ def build(w):
     w.layer(body, top=top, flank=0.068, curve=1.0, edge=0.0055, wall=lambda r: 0.15 - 0.06 * r, draft=0.12)
     # the rim's band: a cone behind the blades, from the edge down to 0.905
     w.layer(ring(0.905, 0.99), bowl=[(1.0, 0.0), (0.985, 0.006), (0.905, 0.046)], edge=0.005, wall=0.05, draft=0.1)
-    # the shelf on the rim's inner slope, one piece in every window
-    wide = w.area([(0.74, 0.150), (0.90, 0.255), (0.90, -0.255), (0.74, -0.150)], round=0.012)
-    side = w.area([(0.70, 0.215), (0.90, 0.215), (0.90, -0.215), (0.70, -0.215)], round=0.012, turn=w.turn + 36)
-    w.layer((wide | side) & ring(0.814, 0.889), bowl=[(1.0, 0.095), (0.8, 0.118)], edge=0.010, wall=0.04, draft=0.1)
+    # behind the band the rim goes down in two steps, all the way round
+    w.layer(ring(0.856, 0.915), bowl=[(1.0, 0.070), (0.8, 0.086)], edge=0.006, wall=0.05, draft=0.1)
+    w.layer(ring(0.812, 0.866), bowl=[(1.0, 0.112), (0.8, 0.126)], edge=0.006, wall=0.05, draft=0.1)
     w.centre_lock(r=0.18, teeth=20, height=0.085)  # (sets where the cap lies; the nut itself is drawn below, the kit's has no flange)
     w.cap(r=0.092, height=0.0, dome=0.006, ring=True)
     own_nut(w)
@@ -67,7 +66,7 @@ def own_nut(w):
         prof = [(-0.02, 0.182, 0.182), (0.012, 0.182, 0.182), (0.016, 0.178, 0.178), (0.016, 0.156, 0.156), (0.012, 0.152, 0.116), (0.036, 0.143, 0.113), (0.047, 0.127, 0.1105), (0.053, 0.112, 0.1095), (0.053, 0.098, 0.098), (0.044, 0.093, 0.093)]
         lib.lathe(bm, [(x0 + x * X, r) for x, r, _ in prof], 0, angles=an, radius=lambda k, i, r: prof[k][1 if i % 4 < 2 else 2])
 
-    w.own_nut = fill
+    w.own_nut = lambda info: fill
     if not hasattr(lib, "kit_nuts_piece"):
         lib.kit_nuts_piece = lib.nuts_piece
-        lib.nuts_piece = lambda w, info: w.own_nut if hasattr(w, "own_nut") else lib.kit_nuts_piece(w, info)
+        lib.nuts_piece = lambda w, info: w.own_nut(info) if hasattr(w, "own_nut") else lib.kit_nuts_piece(w, info)

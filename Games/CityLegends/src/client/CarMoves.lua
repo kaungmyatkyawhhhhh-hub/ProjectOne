@@ -3,8 +3,8 @@
 -- The pieces come cut from the car's own model (tools/cars/CutMoves.luau); each knows what it is and where its hinge sits by its
 -- attributes Move, MovePivot, MoveAxes. How far it goes stands in CarMovesData, one row a part; when it goes in MoveState.
 -- A car whose pieces aren't cut has nothing here and stays as it was.
--- Cost: your own car sets a joint only when its value changes; other cars only their wing and pop-up lamps, only within NEAR
--- studs, looked at four times a second; with nobody in a car nothing runs but that look.
+-- Cost: your own car sets a joint only when its value changes; other cars only their wing (within NEAR studs) and pop-up lamps
+-- (within POP), looked at four times a second; with nobody in a car nothing runs but that look.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cars = require(Shared:WaitForChild("Cars")) :: any
@@ -17,7 +17,8 @@ local MoveState = require(script.Parent:WaitForChild("MoveState")) :: any
 local CarMoves = {}
 -- the glass picture without wiper arcs, and one wiper's arc (tools/moves/arc_art.py). 0 = not there yet: the old picture stays
 CarMoves.IMAGES = { Film = "rbxassetid://109247390303017", Arc = "rbxassetid://107530853454775" }
-local NEAR = 80 -- studs: other cars' wings and pop-up lamps
+local NEAR = 80 -- studs: other cars' wings
+local POP = 400 -- pop-up lamps: a car with its lamps on under a shut lid would be dark at night (two models have them)
 
 type Piece = { part: BasePart, h: CFrame, motor: Motor6D?, steer: any?, base: CFrame? }
 type Group = { row: any, list: { Piece }, at: { number } }
@@ -164,6 +165,7 @@ local function pops(r: Rig, lit: boolean, dt: number, mine: boolean)
 			if moved then
 				pose(r, g, CFrame.Angles(math.rad(g.row.deg * soft(k)), 0, 0))
 			end
+			LampLife.raised[r.model] = k -- (its lamps light when it is nearly up)
 		end
 	end
 end
@@ -318,9 +320,10 @@ local function others(dt: number)
 		if folder and cam then
 			for _, model in folder:GetChildren() do
 				local root = if model:IsA("Model") and model ~= own then model.PrimaryPart else nil
-				if root and (root.Position - cam.CFrame.Position).Magnitude < NEAR then
+				local far = if root then (root.Position - cam.CFrame.Position).Magnitude else math.huge
+				if far < POP then
 					local r = rigOf(model)
-					if r and (r.groups.Wing or r.groups.PopL) then
+					if r and (r.groups.Wing and far < NEAR or r.groups.PopL) then
 						table.insert(near, r)
 					end
 				end
