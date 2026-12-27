@@ -186,7 +186,7 @@ def dash(c, O):
     for s in (-1, 1):                                                                        # the ends, seen with a door open
         q = P[0 if s < 0 else -1][1:, [2, 1]]; q = np.r_[q, [[-.93, -.20], [-.66, -.20], [-.575, -.05]]]; V, F = fill(q if Polygon(q).exterior.is_ccw else q[::-1]); V = np.c_[np.full(len(V), s*.6925), V[:, 1], V[:, 0]]; k = np.cross(*(V[F[0]][1:]-V[F[0]][0]))[0]; add('Hard', (V, F if k*s > 0 else F[:, ::-1]), LOW)
     e_ = curve([-.27, -.24, -.10, 0, .06, .12, .165], [-.738, -.742, -.712, -.702, -.712, -.742, -.776])
-    for s in (-1, 1): add('Hard', to_(grid(np.array([[[s*x, y, float(e_(y))-k] for x, k in ((.6900, -.022), (.7060, -.004), (.7300, .004), (.7900, .012))] for y in (-.27, -.20, -.13, -.06, 0, .06, .11, .165)])), (0, 0, 1)), (17, 17, 19), crease=60)
+    for s in (-1, 1): add('Hard', to_(grid(np.array([[[s*x, y, float(e_(y))-k] for x, k in ((.6900, -.022), (.7060, -.004), (.7300, .001), (.7620, .001), (.7900, .009))] for y in (-.27, -.20, -.13, -.06, 0, .06, .11, .165)])), (0, 0, 1)), (17, 17, 19), crease=60)
     TOPF = field(O.pick(1002), 'y', (-.69, .69), (-1.10, -.66), .40, -1, 1.2); c.up, c.top = ZUP, TOPF
     # the end panels with their wide vents
     for s in (-1, 1):
@@ -203,9 +203,9 @@ def dash(c, O):
 def low(c, O):
     """The gloss strip across the car, the glove box and knee side below it, the round-ended pod with three knobs."""
     add = c.add; ST = field(O.pick(1025, 1008), 'z', (-.68, .68), (-.04, .08), -.30, -1, .8, .005, hide=[(.215, .47, -.04, .08), (-.115, .080, .010, .038)]); LO = field(O.pick(1060, 1066, 1005, 1059, 1026), 'z', (-.70, .70), (-.24, .03), -.30, -1, 1.2, .01, hide=[(-.385, -.265, -.13, -.05), (-.16, .13, -.24, .03), (.42, .70, -.075, .03)]); c.low = LO
-    xs = np.r_[-.672, -.664, -.645, np.linspace(-.61, .61, 21), .645, .664, .672]; P = []
+    xs = np.r_[-.6915, -.672, -.664, -.645, np.linspace(-.61, .61, 21), .645, .664, .672, .6915]; P = []
     for x in xs:
-        a, b = float(Y_T(x)), float(Y_B(x)); e = smooth(.660, .672, abs(x))*.016; v = a+(b-a)*np.array([0, .035, .13, .36, .62, .85, .965, 1.]); z = ST(np.full(8, x), np.clip(v, b+.004, a-.004)); z = z+.0012-np.array([.013, .0022, 0, 0, 0, 0, .0022, .016])-e; P.append(np.stack([np.full(8, x), v, z], 1))
+        a, b = float(Y_T(x)), float(Y_B(x)); e = smooth(.660, .672, abs(x))*.016+smooth(.672, .6915, abs(x))*.012; v = a+(b-a)*np.array([0, .035, .13, .36, .62, .85, .965, 1.]); z = ST(np.full(8, np.clip(x, -.672, .672)), np.clip(v, b+.004, a-.004)); z = z+.0012-np.array([.013, .0022, 0, 0, 0, 0, .0022, .016])-e; P.append(np.stack([np.full(8, x), v, z], 1))
     add('Detail', to_(grid(np.array(P)), (0, 0, 1)), sw='gloss', crease=70); mid = (-.0190, .0240)            # (one skin, polished black)
     o = rect(.182, .0290, .0100, 2, *mid); lay(c, 'Hard', ST, o, .0042, .007, .0020, [(rect(.1765, .0240, .008, 2, *mid), .003, .0006)], 4, 1, col=(20, 20, 22)); u = c.sheet.uv['strip3']; k = rect(.1757, .0232, .0075, 2, *mid); lo, hi = k.min(0), k.max(0)
     lay(c, 'Detail', ST, k, .0050, .005, .0012, (), 4, 1, uvbox=(*lo, *hi, *u))
@@ -323,7 +323,7 @@ def tunnel(c):
     TF = lambda x, y: YT(np.asarray(y, float)); o = rect(.1520, .1860, .010, 3, X0, .3540); hole = rect(.1180, .1220, .022, 5, X0, .3310); lay(c, 'Detail', TF, o, .0040, .010, .0024, [(hole, .006, .0012)], 2, 5, fr=up_fr(), sw='gloss')
     B = Fr.look((X0, float(YT(-.331))+.0040, -.331), (0, 1, .035), (0, 0, -1)); o = rect(.1230, .1270, .0245, 5); add('Detail', loft([ring3(inset(o, -.0016), -.0010), ring3(inset(o, -.0010), .0032), ring3(inset(o, .0003), .0040), ring3(inset(o, .0014), .0032), ring3(inset(o, .0020), -.0060)]), fr=B, sw='chrome'); add('Hard', disc(rect(.112, .116, .02, 4), -.0110), (10, 10, 11), B)
     n0 = len(c.L); bs = rect(.1100, .1140, .021, 4); lean = (0, .0060); add('Leather', boot(bs, (*lean, .0135), .0820, folds=5, rings=8, n=22, wave=.0060, seed=3), (27, 27, 30), B.at(0, 0, -.0060), 75); f = B.at(*lean, 0); add('GearLever', tube([f([0, 0, .055]), f([0, 0, .096])], .0066, 10, f.y, caps=False), (150, 152, 156)); add('GearLever', lathe([(.0150, .0760), (.0158, .0720), (.0150, .0660)], 18), (24, 24, 26), f)
-    pr = [(0, .1492), (.0110, .1488), (.0170, .1455), (.0212, .1385), (.0224, .1300), (.0216, .1210), (.0186, .1110), (.0150, .1010), (.0128, .0930), (.0118, .0900)]; add('GearLever', lathe(pr, 20), (30, 30, 33), f, 60); add('GearLever', lathe([(.0122, .0935), (.0135, .0925), (.0135, .0880), (.0122, .0870)], 20), SILVER, f)
+    pr = [(0, .1470), (.0110, .1468), (.0172, .1452), (.0212, .1385), (.0224, .1300), (.0216, .1210), (.0186, .1110), (.0150, .1010), (.0128, .0930), (.0118, .0900)]; add('GearLever', lathe(pr, 20), (30, 30, 33), f, 60); add('GearLever', lathe([(.0122, .0935), (.0135, .0925), (.0135, .0880), (.0122, .0870)], 20), SILVER, f)
     for a in (rad(45), rad(135), rad(225), rad(315)): ln = [(r+.0002, z) for r, z in pr[2:9]]; add('GearLever', tube(f([[r*np.cos(a), r*np.sin(a), z] for r, z in ln]), .0007, 3, f.z, caps=False), (12, 12, 13)); [threads(c, 'GearLever', f([[r*np.cos(a+k/r*.0026), r*np.sin(a+k/r*.0026), z] for r, z in ln]), f.x*np.cos(a)+f.y*np.sin(a), .0050, .0032, .0009, .0006) for k in (-1, 1)]
     gate_(c, f.at(0, 0, .1500)); add('GearLever', lathe([(.0116, .1516), (.0130, .1512), (.0146, .1470)], 22), (30, 30, 33), f)
     add('Detail', key(.0460, .0110, .0040, .0010), fr=UP(.0350, float(YT(-.4270))+.0068, -.4270), sw='satin')                                                                                                             # the small brushed plate, left without letters
@@ -383,7 +383,7 @@ def seat_(c, O=None):
             Q = P[a:b+1] if part == 'Leather' else P[a:b+1, :7]; add(part, *(lambda g: (g, tone(g[0], col, .08, .14, 13)))(to_(grid(Q*[s, 1, 1]), (0, 0, -1) if part != 'Leather' else (s*.6, 0, -1))), f0, 60)
         add('Leather', *(lambda g: (g, tone(g[0], SEAT, .08, .14, 13)))(to_(grid(P[8:, 6:]*[s, 1, 1]), (s, 0, 0))), f0, 60)
     # (the leather part ends where the suede begins: the row between them is shared)
-    wb = lambda y: min(float(W_(min(y, .148)))-.0400, np.interp(y, [.148, .170, .200], [.240, .205, .160])); bk = np.array([[[x*wb(y), y, float(zb(y))-.8*(x*wb(y))**2-.0030*(y > .15)] for x in np.linspace(-1, 1, 5)] for y in np.r_[Y[:11][::2], .172, .198]]); g = to_(grid(bk), (0, 0, 1)); add('Leather', g, tone(g[0], (31, 31, 34), .08, .16, 15), f0, 60)
+    wb = lambda y: min(float(W_(min(y, .148)))-.0400, np.interp(y, [.148, .170, .200], [.240, .205, .160])); bk = np.array([[[x*wb(y)+np.sign(e)*.0110, y, float(zb(y))-.8*(x*wb(y))**2-.0030*(y > .15)-.0170*abs(e)] for x, e in ((-1, -1), (-1, 0), (-.5, 0), (0, 0), (.5, 0), (1, 0), (1, 1))] for y in np.r_[Y[:11][::2], .172, .198]]); g = to_(grid(bk), (0, 0, 1)); add('Leather', g, tone(g[0], (31, 31, 34), .08, .16, 15), f0, 60)
     lay_ = lambda part, q, **k: pad_(T, part, lambda x, y: -FS(-np.asarray(x), y), q, fr=None, **k); arc = [(x, .1310-.0250*(x/.1440)**2) for x in np.linspace(.1440, -.1440, 7)]
     lay_('Detail', np.r_[[(-.1480, -.0535), (.1480, -.0535)], arc], puff=.0070, nx=4, ny=4, pic='cloth'); lay_('Detail', A((-.1510, -.3300), (.1510, -.3300), (.1480, -.0580), (-.1480, -.0580)), puff=.0070, nx=4, ny=5, pic='cloth'); lay_('Leather', np.r_[[(x, .1335-.0250*(x/.1440)**2) for x in np.linspace(-.1440, .1440, 7)], [(.1450, .1700), (.1300, .1860), (-.1300, .1860), (-.1450, .1700)]], puff=.0070, nx=4, ny=2)
     # head and neck: pad, two frames with an opening for a belt, sides, back
@@ -433,7 +433,7 @@ def shell(c, car, O):
     """Roof lining, pillars, floor, sills and rear shelf stay the old ones, in the Japanese car's black; everything else of the old inside goes."""
     c.taken = {}; KEEP = dict(Body_Cabin_p1=((12, 'Suede', ROOF), (63, 'Suede', (32, 32, 34)), (0, 'Suede', (32, 32, 34)), (3, 'Hard', (18, 18, 20)), (10, 'Suede', CARPET), (1, 'Hard', (30, 30, 33)), (67, 'Hard', (30, 30, 33)), (30, 'Suede', CARPET), (28, 'Suede', CARPET), (55, 'Suede', CARPET), (56, 'Suede', CARPET), (68, 'Hard', (24, 24, 26))),
         Body_Cabin_p2=((18, 'Suede', ROOF), (22, 'Hard', (20, 20, 22)), (11, 'Suede', CARPET), (3, 'Hard', (31, 31, 34)), (150, 'Hard', (31, 31, 34)), (2, 'Suede', (33, 33, 35)), (136, 'Suede', (33, 33, 35)), (9, 'Suede', (32, 32, 34)), (128, 'Suede', (32, 32, 34)), (108, 'Suede', (35, 35, 37)), (13, 'Hard', (24, 24, 26)), (144, 'Hard', (24, 24, 26)),
-            *[(i, 'Hard', (27, 27, 29)) for i in (0, 149, 1, 141)], *[(i, 'Leather', SEAT) for i in (5, 148, 7, 135, 6, 113)]), Body_Cabin_p4=((37, 'Suede', (35, 35, 37)),))
+            *[(i, 'Hard', (27, 27, 29)) for i in (1, 141)], *[(i, 'Leather', SEAT) for i in (5, 148, 7, 135, 6, 113)], *[(i, 'Hard', (22, 22, 24)) for i in (15, 147, 20, 143)]), Body_Cabin_p3=((9, 'Hard', (22, 22, 24)),), Body_Cabin_p4=((37, 'Suede', (35, 35, 37)), (176, 'Hard', (22, 22, 24))))      # (15 147 20 143 9 176: the belts' guides on the pillars)
     for k, rows in KEEP.items():
         l = islands(car.P[k], car.UV[k]); t = c.bench.copy() if k == 'Body_Cabin_p2' else np.zeros(len(l), bool)
         for i, part, col in rows: q = l == i; c.raw(part, car.P[k][q], col, 45, 'old'); t |= q
@@ -470,6 +470,7 @@ def sheet_(rows, za, zb, T, x_edge, J, more=(.030, .036)):
         y = rows((float(za(0))+float(zb(0)))/2)[i][1]; a, b = float(za(y)), float(zb(y))
         for j, t in enumerate(T):
             z = a-more[0] if t < 0 else b+more[1] if t > 1 else a+(b-a)*t; x, y_ = rows(min(max(z, a), b))[i]; e = 1. if t < 0 or t > 1 else min(1., max(0, 1-t/.030, (t-.970)/.030)); x = x+(x_edge-x)*e**2*(x < x_edge); G[j, i] = [min(x, float(J(z, y_))-.0050), y_, z]
+    G[:3, 1:, 1] = np.minimum.accumulate(G[:3, 1:, 1], 1)                                     # rows never cross at the front edge
     return to_(grid(G), (-1, 0, 0))
 def old_door(c, car, D, part, sw=None):
     """The window frame and the door's outer edge stay the old ones, in black."""
@@ -527,10 +528,11 @@ def xs_(z, f): return np.vectorize(f)(np.asarray(z, float))+.0035
 def reardoor(c, car, s):
     """The back doors, all of one part: gloss line, leather field, arm rest with one window key, speaker, pocket."""
     add = c.add; c.m = s; D = 'Door_R2' if s*c.side > 0 else 'Door_L2'; O2 = 'DR2' if s*c.side > 0 else 'DL2'; Zk = [.36, .50, .65, .80, .95, 1.10]; ip = lambda *v: (lambda z: float(np.interp(z, Zk, v)))
-    yl = ip(.2280, .2360, .2440, .2520, .2600, .2660); ys_ = lambda z: .1245+.0750*(z-.33); u, xr, xa, xl = ip(.6960, .6890, .6790, .6800, .6890, .6960), ip(.7120, .7170, .7190, .7170, .7060, .7200), ip(.7000, .6620, .6610, .6510, .6700, .7200), ip(.7000, .6750, .6790, .6790, .7000, .7300); ya = curve([.33, .40, .47, .55, .65, .80, .95, 1.0], [.0060, -.0060, -.0170, -.0225, -.0290, -.0340, -.0420, -.0440])
+    yl = ip(.2280, .2360, .2440, .2510, .2545, .2555); ys_ = lambda z: .1245+.0750*(z-.33); u, xr, xa, xl = ip(.6960, .6890, .6790, .6800, .6890, .6960), ip(.7120, .7170, .7190, .7170, .7060, .7200), ip(.7000, .6620, .6610, .6510, .6700, .7200), ip(.7000, .6750, .6790, .6790, .7000, .7300); ya = curve([.33, .40, .47, .55, .65, .80, .95, 1.0], [.0060, -.0060, -.0170, -.0225, -.0290, -.0340, -.0420, -.0440])
     def rows(z):
         a, h, t = float(ya(z)), yl(z), ys_(z); k = float(smooth(.360, .450, z)*smooth(.960, .900, z)); r = xr(z); p = r+(xa(z)-r)*k; L = xl(z); return [(.7700, h-.0060), (.7560, h), (.7250, h-.0015), (u(z)+.0140, h-.0090), (u(z)+.0030, h-.0260), (u(z), h-.0500), (u(z)+.0020, t+.0080), (u(z)+.0040, t), (r-.0090, t-.0200), (r, t-.0550), (r, a+.0050), (p+.0090, a-.0005), (p+.0010, a-.0060), (p+.0005, a-.0250), (p+(L-p)*.6, a-.0750), (L, a-.1100), (L+.0050, -.2800), (L+.0090, -.3400), (L+.0140, -.3850), (L+.0220, -.4000), (.7300, -.4120), (.7520, -.4220), (.7560, -.4400)]
     za = curve([-.43, -.38, -.30, -.10, 0, .10, .24], [.420, .372, .338, .330, .334, .345, .352]); zb = curve([-.43, -.38, -.30, -.20, -.10, 0, .10, .17, .24, .27], [.700, .742, .800, .855, .905, .955, 1.010, 1.060, 1.150, 1.180]); T = np.r_[0, .02, .06, .13, .20, .28, .40, .54, .68, .79, .87, .94, 1.]
+    q = car.P['Body_Cabin_p2']; c.raw(D+'.Detail', q[islands(q, car.UV['Body_Cabin_p2']) == (149 if s*c.side > 0 else 0)], (255, 255, 255), 40, 'old'); c.L[-1]['uv'][:] = c.sheet.sw('rubber')      # the window divider's inner cover: it stood on the body and stayed in the air when the door opened
     J = backing(car, O2, s*c.side); rows = held(rows, J); g = sheet_(rows, za, zb, T, .7520, J, (.020, .030)); add(D+'.Detail', g, sw='vinyl', crease=52); X = table(rows, .33, 1.18, y1=.28); G = lambda o, l, d, b, sw, **k: (on_card(c, D, X, o, l, d, b, **k), c.L[-1]['uv'].__setitem__(slice(None), c.sheet.sw(sw)))
     o = np.r_[[(z, ys_(z)-.0025) for z in np.linspace(.352, 1.0050, 9)], [(z, ys_(z)+.0095) for z in np.linspace(1.0150, .352, 9)]]; zz = np.linspace(.34, 1.02, 10); SX = curve(zz, gaussian_filter([min(float(X(z, ys_(z)+k)) for k in (0, .008)) for z in zz], .8, mode='nearest')); on_card(c, D, lambda z, y: SX(np.asarray(z)), o, .0060, .012, .0022, nx=8, ny=1); crisp(c); c.L[-1]['uv'][:] = c.sheet.sw('gloss')
     q = np.r_[[(z, float(ya(z))+.0130) for z in np.linspace(.460, .895, 7)], [(.930, .0200), (.985, .0900), (1.000, .1300)], [(z, ys_(z)-.0190) for z in np.linspace(.980, .420, 8)], [(.405, .0900), (.412, .0350)]]; q = q if Polygon(q).exterior.is_ccw else q[::-1]; on_card(c, D, X, q, .0068, .010, .0030, 'hide', nx=6, ny=3)
@@ -586,9 +588,23 @@ def lean(c, seen=False):
         old = l['tag'] == 'old'; e = LEAN.get(k, .0008)*(3. if old else 1.); p, k_ = thin(np.asarray(l['p'], float), np.asarray(l['c'], float), e); tot[0] += len(l['p']); tot[1] += len(p)
         if len(p) < len(l['p'])*.97: V = p.reshape(-1, 3); _, i = np.unique((V*20000).round().astype(np.int64), axis=0, return_inverse=True); l.update(p=p, c=k_, uv=np.broadcast_to(u[0], (len(p), 3, 2)).copy(), n=normals(V, np.arange(len(V)).reshape(-1, 3), 28 if (l['c'] == 255).all() and '.' in l['part'] else 50))
     print('  fewer triangles: plain pieces %d -> %d' % tuple(tot))
+def flange(c, car, off=.0046):
+    """The painted edges of the door openings: whole black rubber strips, as wide as the strip itself. Left to the kit's seal they get teeth (black and paint in turn). Whatever anybody sees from outside with the doors shut keeps its paint."""
+    from peek import _cast
+    G = np.concatenate([np.asarray(car.P[k], float) for k in car.P if not k.startswith('src/') and 'Cabin' not in k]); t = Tree(G); two = np.zeros(len(G), bool); W = A([.34, .33, .33], [.7, .15, .15], [.15, .7, .15], [.15, .15, .7])
+    ring = [A(np.sin(a)*np.cos(h), np.sin(h), np.cos(a)*np.cos(h))*5+A(0, 0, .1) for h in np.radians((4, 22, 50, 78)) for a in np.radians(np.arange(0, 360, 20))]
+    for k in ('Body_Paint_p1', 'Body_Paint_p2', 'Body_Paint_p3'):
+        p = np.asarray(car.P[k], float); m = p.mean(1); f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); a = np.linalg.norm(f, axis=1); f = f/np.maximum(a, 1e-12)[:, None]; x, y, z = np.abs(m[:, 0]), m[:, 1], m[:, 2]; o = f[:, 0]*np.sign(m[:, 0])
+        j = np.where((a > 1e-7) & (x > .55) & (z > -.95) & (z < 1.32) & (y < .64) & ((y > .05) & (o > .35) | (y > -.16) & (z > .93) & ((o > .3) | (f[:, 2] < -.4)) | (y > -.41) & (x > .72) & (z > .21) & (z < .37) & ((o > .3) | (np.abs(f[:, 2]) > .5))))[0]
+        if not len(j): continue
+        q = np.einsum('kj,njc->nkc', W, p[j]).reshape(-1, 3); n = np.repeat(f[j], len(W), 0); see = np.zeros(len(q), bool)
+        for e in ring:
+            d = q-e; L = np.linalg.norm(d, axis=1); d = d/L[:, None]; i = np.where((-(d*n).sum(1) > 1e-3) & ~see)[0]
+            if len(i): see[i] = _cast(np.repeat(e[None], len(i), 0), d[i], 9., t.B, t.K, t.S, two, True)[0] > L[i]-.0015
+        j = j[~see.reshape(-1, len(W)).any(1)]; q = p[j]; _, i = np.unique((q.reshape(-1, 3)*5000).round().astype(int), axis=0, return_inverse=True); i = i.ravel(); v = np.zeros((i.max()+1, 3)); np.add.at(v, i, np.repeat(f[j], 3, 0)); v = unit(v)[i]; g = np.repeat(f[j], 3, 0); c.raw('Hard', (q.reshape(-1, 3)+v*(off/np.clip((v*g).sum(1), .6, 1))[:, None]).reshape(-1, 3, 3), (17, 17, 19), 40, 'flange')
 def build(car, side=1):
     car.P.pop('SeeThrough_Window3', None)                                                    # the mesh glass in the bonnet's scoop is no window of the cabin: the paint under it stays paint, no rubber skin
-    c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; lean(c)
+    c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; flange(c, car); lean(c)
     eye = [.3500, .3550, .0450]; hide = ['Paint', 'Trim', 'old', 'Cover', 'Window']
     c.info.update(cover=['Body_JambCover', 'Body_JambCover2'], room=((-.80, -.41, -1.02), (.80, .62, 1.45), .70), merge=dict(Carpet='Suede'), tilt=20, eye=eye, wheel=c.wh.o.round(5).tolist(), needles=c.needles, dial=c.D, scales=dict(speed=('kmh', '0:-180,300:90'), rpm=('redline', '0:-180,9000:90'), fuel=('share', '0:75.1,1:104.9')),
         ref=['Body_Base', 'Body_Engine_p1', 'Body_Grille', 'Body_Lamp', 'Body_Plate', 'SeeThrough_Lens_Clear', 'SeeThrough_Lens_Red', 'Body_Chrome'], old=['Body_Cabin_p1', 'Body_Cabin_p2', 'Body_Cabin_p3', 'Body_Cabin_p4', 'Body_CabinTile', 'Body_CabinCarbonTrim', 'Body_Screen', 'SteeringWheel_t20'],

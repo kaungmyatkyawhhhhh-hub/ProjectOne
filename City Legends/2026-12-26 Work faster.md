@@ -56,6 +56,7 @@ One session is in Studio. The others read, model and write until it is their tur
 - **A check can pass for the wrong reason.** The 3D gate accepted another model's pictures and old pictures. Try every check once with something that must fail.
 - **More helpers than places make nothing faster.** Four places, more than ten waiting: then start work that needs no computer time (lists, scripts, notes), not another build.
 - One file, one owner: two helpers never write the same list. What crosses over goes through the lead.
+- **28 Dec, ask the saved place instead of Studio:** `python Games/CityLegends/tools/rbxl_read.py <file.rbxl> <Class> <Property> [text in the path]` reads names, sizes, places, mesh ids and settings of all 130,700 meshes in about ten seconds. First use: are all car paints drawn from both sides (yes), do our part lists still match the game (yes, but for 24 parts on six cars that are known). Checks on our own copies can show faults the game doesn't have: before calling something broken, look at the game's own picture or at the saved place.
 
 ## Studied and not done
 A second place for building, live switches and Roblox's test servers in the cloud: good, but not before there are players. More checkers, scores and lists: they add steps and catch little.

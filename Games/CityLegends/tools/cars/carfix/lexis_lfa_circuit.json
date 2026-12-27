@@ -19,6 +19,7 @@
  ],
  "pictures": [
   {"part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "png": "lexis_lfa_circuit_cabin.png", "kind": "colour", "why": "seats are black suede on every orange car found (46, 44, 43), were red; the dark grey patches of dash and doors a little blacker; console rails, vent frames and slats and the dial ring are bright satin metal on the photo (172, 170, 166), were dark. Three flat colour patches changed, nothing else"},
+  {"part": "SteeringWheel_t20", "at": [-1.16, 0.27, -0.32], "png": "lexis_lfa_circuit_wheel.png", "kind": "colour", "why": "frame of the steering wheel is black on the photo; it shared one colour patch (brown grey, 104, 97, 79) with the console rails, so the wheel gets its own copy of the small 512 picture with that patch black"},
   {"part": "Body_Lamp", "png": "lexis_lfa_circuit_lamp.png", "kind": "colour", "why": "strip along the outer edge of the headlamp is clear grey glass on the real car, was the brightest white spot of the front; half as bright now. The tail lamps' places are as before. Lamp maker's lettering on the ribbed strip painted out. Fine ribs and dots that looked like a printed code to the upload check are softer (some of them in the tail lamps' places)."},
   {"part": "Body_Plate", "at": [0, 0.17, 6.51], "png": "ronin_cz4a_plate.png", "kind": "colour", "why": "real type name on the plate behind ours: plain now, light grey"}
  ],

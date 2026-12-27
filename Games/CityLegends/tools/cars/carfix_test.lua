@@ -72,15 +72,15 @@ function EM:GetFaceUVs() return { 2, 2, 2 } end
 function EM:GetFaceColors() return {} end
 function EM:GetNormal() return V(0, 1, 0) end
 function EM:GetUV() return { X = 0, Y = 0 } end
-function EM:AddNormal() return self:id() end
+function EM:AddNormal(n) assert(n.X == n.X, "nan") local i = self:id() self.nn = self.nn or {} self.nn[i] = n return i end
 function EM:AddUV() return self:id() end
-function EM:SetFaceNormals(i) assert(self.f[i]) end
+function EM:SetFaceNormals(i, t) assert(self.f[i]) self.fn = self.fn or {} self.fn[i] = t end
 function EM:SetFaceUVs(i) assert(self.f[i]) end
 function EM:RemoveFace(i) assert(self.f[i], "removed twice") self.f[i] = nil self.faces = self.faces - 1 end
 function EM:RemoveUnused() local used = {} for _, t in pairs(self.f) do used[t[1]], used[t[2]], used[t[3]] = 1, 1, 1 end for i in pairs(self.v) do if not used[i] then self.v[i] = nil end end end
 function EM:Destroy() end
 local store, source, uploads, broken, during, waits = {}, {}, 0, nil, nil, 0 -- broken: uploads with this in their name fail; during: called at every upload; waits: every call that waits
-local function copy(m) local o = newMesh() o.n, o.faces = m.n, m.faces for i, p in pairs(m.v) do o.v[i] = p end for i, t in pairs(m.f) do o.f[i] = { t[1], t[2], t[3] } end return o end
+local function copy(m) local o = newMesh() o.n, o.faces = m.n, m.faces for i, p in pairs(m.v) do o.v[i] = p end for i, t in pairs(m.f) do o.f[i] = { t[1], t[2], t[3] } end o.nn, o.fn = m.nn, m.fn return o end
 local function meshOf(id)
 	if not store[id] then
 		local s = assert(source[id], "no mesh " .. tostring(id))
@@ -321,6 +321,26 @@ check(wiper:FindFirstChildOfClass("SurfaceAppearance").RoughnessMap == "rbxasset
 CF.undo()
 same(one, (shape(m):gsub("CollisionFidelity=Box", "CollisionFidelity=Hull")), "undo with doors")
 same(two, (shape(plain):gsub("CollisionFidelity=Box", "CollisionFidelity=Hull")), "undo without doors")
+
+------------------------------------------------ 3. new shading (mode smooth): the same directions as carfix.py, no face lost, undo
+local r = build("nisun_r34", "nisun_r34", D.r34, V(-60, 2, 11))
+CF.load(read("r34.json"))
+first = shape(r)
+local n3 = faces(r)
+CF.run({ "nisun_r34" })
+check(#CF.failed == 0, "smooth: " .. table.concat(CF.failed, "; "))
+local lit
+for _, p in ipairs(r:GetDescendants()) do if p.Name == D.lit.part and store[p.MeshId] and store[p.MeshId].fn then lit = store[p.MeshId] end end
+local got_, off = 0, 0
+for i, t in pairs(lit and lit.fn or {}) do
+	got_ = got_ + 1
+	local w = D.lit.want[tostring(math.floor(i / 4))] -- (three points and the face: number 4, 8, 12 ...)
+	if w then for j = 1, 3 do if (lit.nn[t[j]] - V(w[j * 3 - 2], w[j * 3 - 1], w[j * 3])).Magnitude > 0.02 then off = off + 1 end end end
+end
+check(math.abs(got_ - D.lit.n) <= math.max(2, 0.05 * D.lit.n) and off <= D.lit.n * 3 * 0.005, "smooth: " .. got_ .. " faces of " .. D.lit.n .. ", " .. off .. " corners other than carfix.py")
+check(faces(r) == n3, "smooth: no face is lost")
+CF.undo()
+same(first, (shape(r):gsub("CollisionFidelity=Box", "CollisionFidelity=Hull")), "smooth: undo")
 
 print(bad == 0 and "ALL PASS (" .. checks .. " checks)" or "FAILED: " .. bad .. " of " .. checks)
 os.exit(bad == 0 and 0 or 1)

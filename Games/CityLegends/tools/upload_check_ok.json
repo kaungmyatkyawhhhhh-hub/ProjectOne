@@ -313,5 +313,144 @@
   ],
   "reason": "seen at full size: only dial numbers and plain switch words (AM, FM, TUNE, AUTO, A/C, OFF), own drawing, no code, link or maker's name",
   "date": "2026-12-28"
+ },
+ "db303efebdc367aa008190f700edb498b1084438f3603f1585e33436a32070c6": {
+  "file": "lambrini_countach_engine_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: CMUDERE | PRIRE | APRIRE"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "9b38456e8412d3e89df68f0ffa4cffeb1a49c1a6abc26347972ce1fc25b38d01": {
+  "file": "bentz_s680_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (73 x 14 pixels) at pixel 804, 668, 73 wide",
+   "maybe a tiny code (98 x 41 pixels) at pixel 816, 356, 196 wide",
+   "maybe a tiny code (27 x 22 pixels) at pixel 48, 493, 54 wide",
+   "upside down, text: IRBAS | ARBAG"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "9b99896dba6ea5c6a3e0a75249218604a6e45812ef99f4bc527ebca4e8a82c84": {
+  "file": "bentz_sl65bs_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: UP DOWN | UPDOWN | AREAE"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "dd9bb501804b28a64ccdb89897a19f45f463ab26222284560955e5bc11e7324b": {
+  "file": "bnw_330i_g20_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, close to a real name, chanel: \"CANEL\"",
+   "upside down, text: AIRBAG | ECO PRO AUTO H | D BACK | COM AUTO | 二MENU | REAR | LM QOFFSOFF | AUTO | EXONE | SETOPTIONG | MODE | ECO PRO AUTO H MEDIA |  COMFORT SPORT HOME",
+   "text:  COWEOBI 2bOBI HOWE | VIBBTC | COWEOB 2bOBI HOWE | ECO bBONIOH WEDIN | WODE | OTUA | DAAAIA | OTUA MO0"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "744079c0220f472ece16041747403606fa582bc3f2a13aa9553a5673848ed945": {
+  "file": "dearb_focus_rs_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: ARBAG | AIRBAG | R135",
+   "text: BJ32 | VBBVC"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "dcc9a576134afe4aa4e2aeb3845728fbc1612a3ded516ea76eb3d7e414786a2e": {
+  "file": "ferrara_599_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AIRBAG"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "bb18566db5ab89926d5a6e859a0fbbddca305313d084814c328bafe4b026a1f2": {
+  "file": "lexis_lfa_cabin_n.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: LOCK ACC ON | SRS-AIREAG | LOCKACCON | SRS-AIRBAC",
+   "text: TOOKVCC DW"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "6399cfcef5950d23588f2f5bf52b983b34bbb55d92d741cab07c56017f8c652a": {
+  "file": "ronin_ct9a_rim_n.png",
+  "was": "LOOK",
+  "found": [
+   "text: LOBCED"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "02a592cff429e60c6f181cc36d71a8ddb7747b533c89b5480ff75723e94c68f4": {
+  "file": "bentlee_contgt_gear.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (17 x 17 pixels) at pixel 449, 18, 17 wide"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "0b165c430ab5ef671a5a2adcf49858ea0ef65d10d29917a2e81f9bb00284e510": {
+  "file": "ferrara_599_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: ENGINE | RADIO | MEDIA | NAMI | NAME | START | km/h | RACE | SPORT | DISP | MOOI | AUTO | L.C. | ATTENZIONE ... 17 lines",
+   "text: 19092 | BVCE | T9AT2 | BVDIO | WEDIV"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "e165cff97f37998d2461f8a186a2e5931d592f640ed4d2c0a7e29bae5bbc3881": {
+  "file": "bentlee_contgt_trim.png",
+  "was": "LOOK",
+  "found": [
+   "text: 6.0Litre"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "6dbc4f6562aa4128255106d97ba78c4ba6f7cf77997cb2637557c6b124e9f442": {
+  "file": "audy_r8_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: 100 120 | 7,140 | /mln x 1000 | Voft | CHEF | CANCEL | SPEED | RESUME | CD/SD | NAME | RETURN | SETUP | INFO | AUTO",
+   "text: OTUA | WODE | 3MAW | CD12D | 2bEED | CHEE | 180150"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "1e8cc6b1679d8b9d5a2f6eb9feffd5aef01b84050b155a9edb3f3d585774adcc": {
+  "file": "audy_r8_lw_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (18 x 26 pixels) at pixel 319, 41, 26 wide",
+   "maybe a tiny code (38 x 13 pixels) at pixel 300, 154, 38 wide (see-through part)",
+   "upside down, text: mnx1000 | Volt | 1120 | CHEF | CANCEL | SPEEO | RESUME | EMODE | CD /SD | NAME | 000/333 | RETURN | A R -N- | SPORT ... 22 lines",
+   "text: BVCE WODE | OTUA | WODE | 000.333 | 3MAW | CD12D | 2EEO | CHEE | 1000"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
+ },
+ "2e512a25ff6b78b3c5fa30c772809d9ed4e352c22719d84737b229fc06e43833": {
+  "file": "bentz_s680_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: RES/PSET+ | CANCEL | STARTISHOP | AUTO | SET+ | RES/P",
+   "text: CVHCET | 2EL+"
+  ],
+  "reason": "lead looked at full size 28 Dec: only button words, symbols, dials, vents and a clock, no code, no maker's mark",
+  "date": "2026-12-28"
  }
 }

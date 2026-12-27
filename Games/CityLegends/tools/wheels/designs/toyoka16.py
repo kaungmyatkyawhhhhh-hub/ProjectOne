@@ -28,7 +28,7 @@ INFO = dict(
     caliper_rgb=(120, 118, 115),
     photo="Toyoka16",
     valve=81,
-    tol=0.0024,
+    tol=0.0027,
 )
 
 
@@ -113,7 +113,7 @@ def build(w):
     free = [(u, s) for u, s in side if np.hypot(u, s) < 0.745] + [(r * np.cos(half - np.radians(a)), r * np.sin(half - np.radians(a))) for r, a in ((0.80, 13.0), (0.85, 12.4), (0.95, 11.2), (1.15, 9.5))]
     body = disc(1.2).cut(w.area(free + [(u, -s) for u, s in free[::-1]], round=0.004, turn=w.turn + 36), 0.05)
     k = dict(n=5, turn=w.turn + 36)
-    face = even(0.9985, w.turn, 15) - window - w.hole(0.259, 0, 0.084, **k) - disc(0.157)
+    face = even(0.9985, w.turn, 14) - window - w.hole(0.259, 0, 0.084, **k) - disc(0.157)
     # rim and dish in one line from the outer edge inwards: flat edge, one fine groove, the band, the dish's slope and, from 0.85 on,
     # the steep silver inner wall that closes the windows
     rim = ([0.70, 0.807, 0.848, 0.880, 0.896, 0.906, 0.956, 0.966, 0.976, 1.0], [0.50, 0.228, 0.107, 0.056, 0.035, 0.024, 0.0045, 0.009, 0.001, 0.0])
@@ -128,7 +128,7 @@ def build(w):
         t = t * t * (3 - 2 * t)
         # (a quarter circle ends in a cliff; near the rim an open curve, that runs on beyond the side, flows into the dish)
         curve = (1 - np.sqrt(1 - q * q) + 2 * (p - q)) * (1 - t) + (q * q + 2 * (p - q)) * t
-        return (RX - w.bowl_x(r)) * w.sx + np.interp(r, *drop) * curve, np.interp(flat_r(y, z, w.turn, 15), *rim), p
+        return (RX - w.bowl_x(r)) * w.sx + np.interp(r, *drop) * curve, np.interp(flat_r(y, z, w.turn, 14), *rim), p
 
     def depth(y, z):
         """one skin: whichever lies in front, with a soft hollow where they meet (so no line, no step)"""
@@ -156,7 +156,7 @@ def build(w):
         return Shape(f)
 
     # lines without depth, only so that the mesh has an edge where the metal bends
-    lines = [foot(-0.6), foot(0.6)] + [along(q) for q in (0.08, 0.45, 0.8)] + [even(r, w.turn, 15) for r in (0.906, 0.956, 0.966, 0.976)]
+    lines = [foot(-0.6), foot(0.6)] + [along(q) for q in (0.08, 0.45, 0.8)] + [even(r, w.turn, 14) for r in (0.906, 0.956, 0.966, 0.976)]
     # (the spokes' sides go down to the level where the inner wall ends)
     w.layer(whole(face), bowl=[(0.0, 0.0), (1.0, 0.0)], edge=0.014, wall=0.14, draft=0.12, relief=[press(depth)] + [sink(s, 0.0, 9.0) for s in lines])
     # the bottom of the bolt wells

@@ -23,7 +23,7 @@ def ink(f, ch):
     im = Image.new('L', (900, 900)); ImageDraw.Draw(im).text((200, 600), ch, fill=255, font=f, anchor='ls'); return A(*im.getbbox())-[200, 600, 200, 600]
 def words(t, x, y, h, font):
     """The same words at the same place as sheet.text draws them, every letter from a few strokes (mm, y down)."""
-    f = ImageFont.truetype(WF+FONT[font], 400); k = h*1.38/400; x0 = x-f.getlength(t)*k/2; up, dn = f.getmetrics(); I = ink(f, 'I'); base = y+(up-(up+dn)/2)*k; top = base+I[1]*k; w = (I[2]-I[0])*k*.86; R = []
+    f = ImageFont.truetype(WF+FONT[font], 400); k = h*1.38/400; x0 = x-f.getlength(t)*k/2; up, dn = f.getmetrics(); I = ink(f, 'I'); base = y+(up-(up+dn)/2)*k; top = base+I[1]*k; w = (I[2]-I[0])*k*1.08; R = []
     for n, ch in enumerate(t):
         if ch == ' ': continue
         b = ink(f, ch)*k; l = x0+f.getlength(t[:n])*k+b[0]+w/2; wide = max(b[2]-b[0]-w, 0); H = base-top

@@ -295,7 +295,54 @@ local function facesOf(m, row)
 			return nil, string.format("%d faces, not %d, in box %.2f %.2f %.2f", n, b[7], b[1], b[2], b[3])
 		end
 	end
+	if row.mode == "smooth" then
+		for _, fc in list do m.used[fc] = nil end -- (new shading takes no faces away from later rows)
+	end
 	return list
+end
+
+-- new shading for these faces: each corner gets the mean direction of the faces that meet there and stand less than `angle` degrees off its own (as smoothed() in carfix.py)
+local function smooth(m, faces, angle)
+	local em, at, lim = m.em, {}, math.cos(math.rad(angle))
+	local function key(v)
+		local c = m.pos[v]
+		return string.format("%.0f %.0f %.0f", c.X * 1500, c.Y * 1500, c.Z * 1500)
+	end
+	for _, fc in faces do
+		for _, v in em:GetFaceVertices(fc) do at[key(v)] = {} end
+	end
+	local flat = {}
+	for i, fc in m.faces do
+		local t, p, near = em:GetFaceVertices(fc), {}, {}
+		for j, v in t do
+			p[j], near[j] = em:GetPosition(v), at[key(v)] or false
+		end
+		if near[1] or near[2] or near[3] then
+			local n = (p[2] - p[1]):Cross(p[3] - p[1])
+			n = if n.Magnitude > 1e-12 then n.Unit else V(0, 0, 0)
+			flat[fc] = n
+			for j = 1, 3 do
+				if near[j] then
+					local a, b = p[j % 3 + 1] - p[j], p[(j + 1) % 3 + 1] - p[j]
+					local wide = if a.Magnitude * b.Magnitude > 1e-12 then math.acos(math.clamp(a:Dot(b) / (a.Magnitude * b.Magnitude), -1, 1)) else 0
+					table.insert(near[j], { n, wide })
+				end
+			end
+		end
+		if i % 3000 == 0 then task.wait() end
+	end
+	for i, fc in faces do
+		local own, ids = flat[fc], {}
+		for j, v in em:GetFaceVertices(fc) do
+			local sum = V(0, 0, 0)
+			for _, e in at[key(v)] do
+				if e[1]:Dot(own) > lim then sum += e[1] * e[2] end
+			end
+			ids[j] = em:AddNormal(if sum.Magnitude > 1e-9 then sum.Unit else own)
+		end
+		em:SetFaceNormals(fc, ids)
+		if i % 1000 == 0 then task.wait() end
+	end
 end
 
 -- the given faces as a mesh of their own round its own middle
@@ -430,9 +477,19 @@ end
 -- the cuts of one part, meshes made and loaded, nothing in the car changed yet
 local function cutPart(id, p, m, jobs)
 	local rec = { was = p.MeshId, rows = {}, pieces = {}, rest = nil }
-	local gone = {}
+	local gone, lit = {}, false
 	for _, j in jobs do
 		local row, piece = j.row, nil
+		if row.mode == "smooth" then
+			local ok, why = pcall(smooth, m, j.faces, row.angle or 40)
+			if ok then
+				lit = true
+				table.insert(rec.rows, row)
+			else
+				fail(string.format("%s cut %d in %s: %s, the shading stays", id, j.nr, p.Name, tostring(why)))
+			end
+			continue
+		end
 		local ok, why = pcall(function()
 			if row.mode ~= "split" then return end
 			local em, mid, size = pieceOf(m, j.faces)
@@ -448,7 +505,7 @@ local function cutPart(id, p, m, jobs)
 			fail(string.format("%s cut %d in %s: %s, its faces stay", id, j.nr, p.Name, tostring(why)))
 		end
 	end
-	if #gone == 0 then return nil end
+	if #gone == 0 and not lit then return nil end
 	local ok, why = pcall(function()
 		local em = m.em
 		for i, fc in gone do

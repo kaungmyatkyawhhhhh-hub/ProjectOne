@@ -7,8 +7,8 @@
     { "part": "Body_JambCover", "at": [-2.43, -0.07, -0.46], "look": "paint", "why": "black back of the door skin: it is body colour" },
     { "part": "Body_JambCover", "at": [2.43, -0.07, -0.46], "look": "paint", "why": "the same, right door" } ],
   "cuts": [
-    { "part": "Body_Cage", "mode": "drop", "about": true, "boxes": [[-1.65, 0.05, -1.1, -0.51, 0.78, -0.79, 224]], "why": "a second, fixed copy of the wheel's hub and lower rim sits in the cage part, inside the wheel that turns: flickers and stays behind when you steer" },
-    { "part": "SeeThrough_Lens_Clear", "at": [0.0, 0.7, 0.14], "glass": true, "mode": "split", "boxes": [[-2.621, -0.092, -3.024, -2.582, -0.019, -2.558, 25], [2.582, -0.092, -3.024, 2.621, -0.019, -2.558, 25]], "look": "glass", "why": "the slim lamp in each side gill is dark smoked glass and reads black (photo), was a white mark" } ],
+    { "part": "Body_Cage", "mode": "drop", "about": true, "boxes": [[-1.708, -0.027, -1.152, -0.447, 0.834, -0.713, 224]], "why": "a second, fixed copy of the wheel's hub and lower rim sits in the cage part, inside the wheel that turns: flickers and stays behind when you steer" },
+    { "part": "SeeThrough_Lens_Clear", "at": [0.0, 0.7, 0.14], "glass": true, "mode": "split", "about": true, "boxes": [[-2.683, -0.154, -3.086, -2.52, 0.043, -2.496, 25], [2.52, -0.154, -3.086, 2.683, 0.043, -2.496, 25]], "look": "glass", "why": "the slim lamp in each side gill is dark smoked glass and reads black (photo), was a white mark" } ],
   "pictures": [
     { "part": ["SteeringWheel_t20", "SteeringWheel_t20.001", "SteeringWheel_t20.002"], "png": "bnw_m3_e92_wheel.png", "kind": "colour", "why": "wheel rim is dark grey suede with a nap (photo), was smooth blue-black plastic" },
     { "part": "Body_Lamp", "png": "bnw_m3_e92_lamp.png", "kind": "colour", "why": "headlamp rings and tubes: smoked silver behind the glass, were pale grey; the rear lamps' cells are untouched" },

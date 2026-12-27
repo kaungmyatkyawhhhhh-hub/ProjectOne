@@ -19,7 +19,7 @@ CLOTH = dict(suede=("CL_CabinSuede", "suede", .4, 0, (32, 32, 33)), leather=("CL
 SMOOTH = dict(gloss=(.06, 0, None), gloss_black=(.06, 0, (12, 12, 13)), satin_black=(.45, 0, (26, 26, 28)), chrome=(.05, 1, (200, 202, 205)), alu=(.55, 1, (150, 152, 156)), paint=(.12, 0, None), lens_clear=(.05, 0, (14, 16, 20)), lens_red=(.05, 0, (150, 12, 14)), lens_orange=(.05, 0, (226, 110, 18)), glass=(.04, 0, (6, 8, 9)))  # (the last four: see-through, client/CarFinish)
 LOOKS = [*CLOTH, *SMOOTH, "keep"]; ROUGH = dict(soft=.9, mid=.78, hard=.62)
 PAINT = re.compile(r"^(Body_Paint|Body_A_CAR_PAINT|Body_MAIN_PAINT)"); GLASS = re.compile("^SeeThrough"); BAD = re.compile("badge|logo|emblem|lettering", re.I)
-KEYS = dict(looks={"part", "at", "all", "look", "colour", "tint", "rough", "hide", "transparency", "paint", "glass", "why"}, cuts={"part", "at", "boxes", "single", "mode", "look", "colour", "rough", "move", "about", "paint", "glass", "why"}, pictures={"part", "at", "all", "png", "kind", "paint", "glass", "why"})
+KEYS = dict(looks={"part", "at", "all", "look", "colour", "tint", "rough", "hide", "transparency", "paint", "glass", "why"}, cuts={"part", "at", "boxes", "single", "mode", "look", "colour", "rough", "move", "about", "angle", "paint", "glass", "why"}, pictures={"part", "at", "all", "png", "kind", "paint", "glass", "why"})
 
 
 def files(cid):
@@ -65,7 +65,7 @@ def wanted(c, row, one):
 
 def in_boxes(c, q, row, used):
     """-> face mask of the row's boxes in this part, count per box. A face goes to the first box that has it: `used` = faces of earlier rows (this row's are added)"""
-    p = tri(c, q); m = np.zeros(len(p), bool); n = []
+    p = tri(c, q); m = np.zeros(len(p), bool); n = []; used = used.copy() if row.get("mode") == "smooth" else used  # (new shading takes no faces away from later rows)
     if not len(p): return m, [0]*len(row["boxes"])
     for b in row["boxes"]:
         lo, hi = np.array(b[:3])-.012, np.array(b[3:6])+.012
@@ -73,6 +73,16 @@ def in_boxes(c, q, row, used):
         else: i, a, z, _ = pieces(c, q); k = ((a > lo) & (z < hi)).all(1)[i]
         k = k & ~used; n.append(int(k.sum())); m |= k; used |= k
     return m, n
+
+
+def smoothed(c, q, k, angle):
+    """new shading for the faces k of a part: each corner gets the mean direction of the faces that meet there and stand less than `angle` degrees off its own (CarFix27.luau does the same)"""
+    p = tri(c, q); f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); f /= np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-12)
+    e = np.roll(p, -1, 1)-p; e /= np.maximum(np.linalg.norm(e, axis=2, keepdims=True), 1e-12); w = np.arccos(np.clip(-(e*np.roll(e, 1, 1)).sum(2), -1, 1)); v = np.unique(np.round(p.reshape(-1, 3)*1500).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1, 3)
+    o = np.argsort(v.ravel(), kind="stable"); start = np.searchsorted(v.ravel()[o], np.arange(v.max()+2)); out = np.zeros((k.sum(), 3, 3)); lim = math.cos(math.radians(angle))
+    for a, i in enumerate(np.where(k)[0]):
+        for j in range(3): z = o[start[v[i, j]]:start[v[i, j]+1]]; g = z//3; ok = f[g]@f[i] > lim; n = (f[g[ok]]*w.ravel()[z[ok], None]).sum(0); out[a, j] = n/max(np.linalg.norm(n), 1e-12) if ok.any() else f[i]
+    return out
 
 
 def check_car(cid, c=None):
@@ -111,8 +121,9 @@ def check_car(cid, c=None):
                 if "colour" in r and r.get("look", "keep") == "keep" and any(q["pictures"].strip() for q in m): say("the part wears a picture that hides its colour: give a look, or tint")
                 if "tint" in r and any(not q["pictures"].strip() and not q["texture"].strip() for q in m): say("no picture to tint: use colour")
             if kind == "cuts":
-                if r.get("mode") not in ("drop", "split"): say("mode must be drop or split")
-                if r.get("mode") == "drop" and set(r) & {"look", "colour", "move", "rough"}: say("look, colour, rough and move only go with split")
+                if r.get("mode") not in ("drop", "split", "smooth"): say("mode must be drop, split or smooth")
+                if r.get("mode") != "split" and set(r) & {"look", "colour", "move", "rough"}: say("look, colour, rough and move only go with split")
+                if "angle" in r and not (r.get("mode") == "smooth" and isinstance(r["angle"], (int, float)) and 5 <= r["angle"] <= 90): say("angle (5 to 90 degrees) only goes with smooth")
                 if "rough" in r and r.get("look", "keep") != "keep": say("rough only goes with look keep (a full look takes the picture away)")
                 if r.get("mode") == "split" and not set(r) & {"look", "colour", "move"}: say("a split piece needs a look, colour or move")
                 if not r.get("boxes") or any(len(b) != 7 for b in r["boxes"]): say("boxes: [x0, y0, z0, x1, y1, z1, faces]"); continue
@@ -170,7 +181,11 @@ def scene(cid, c, after):
     for r in R.get("cuts", []):
         m = wanted(c, r, True)
         if isinstance(m, str): continue
-        q = m[0]; gone = ~mask[id(q)]; k = in_boxes(c, q, r, gone)[0]; mask[id(q)] = ~gone
+        q = m[0]; gone = ~mask[id(q)]; k = in_boxes(c, q, r, gone)[0]
+        if r["mode"] == "smooth":
+            if q["n"] and k.any(): c["N"] = c["N"].copy(); c["N"][np.where(k)[0]+q["first"]] = smoothed(c, q, k, r.get("angle", 40))
+            continue
+        mask[id(q)] = ~gone
         if r["mode"] == "split" and k.any(): extra.append((q, k, r))
     for r in R.get("pictures", []):
         m = wanted(c, r, False)

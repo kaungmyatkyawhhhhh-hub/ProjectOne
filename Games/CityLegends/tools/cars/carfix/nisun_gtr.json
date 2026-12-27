@@ -5,7 +5,8 @@
  ],
  "cuts": [
   {"part": "Body_Trim2", "at": [0, -0.74, -0.13], "mode": "split", "about": true, "boxes": [[-1.91, -1.26, 6.22, -1.49, -0.84, 6.75, 228], [-2.34, -1.23, 6.1, -1.92, -0.81, 6.63, 228], [1.49, -1.26, 6.22, 1.91, -0.84, 6.75, 228], [1.92, -1.23, 6.1, 2.34, -0.81, 6.63, 228]], "look": "chrome", "why": "four exhaust tips are bright polished steel on the real car, were black"},
-  {"part": "Body_Trim2", "at": [0, -0.74, -0.13], "mode": "split", "about": true, "boxes": [[-2.7, -0.94, -2.7, -2.6, 0.14, -1.92, 267], [2.6, -0.94, -2.7, 2.7, 0.14, -1.92, 265]], "look": "alu", "colour": [104, 104, 110], "why": "long blade in the front wing's vent is dark satin silver on the photo (100, 98, 105), was a black hole"}
+  {"part": "Body_Trim2", "at": [0, -0.74, -0.13], "mode": "split", "about": true, "boxes": [[-2.7, -0.94, -2.7, -2.6, 0.14, -1.92, 267], [2.6, -0.94, -2.7, 2.7, 0.14, -1.92, 265]], "look": "alu", "colour": [104, 104, 110], "why": "long blade in the front wing's vent is dark satin silver on the photo (100, 98, 105), was a black hole"},
+  {"part": "Body_Paint", "at": [0, 0.36, 0.01], "mode": "smooth", "single": true, "angle": 40, "paint": true, "boxes": [[-3.2, -2, -7.5, 3.2, 2.5, 7.5, 13410]], "why": "soft smears round the lamps, wheel arches, nose and doors: the shading there points the wrong way (tools/cars/shading.py: 671 faces, 6.3 square studs)"}
  ],
  "pictures": [
   {"part": "Body_Lamp", "png": "nisun_gtr_lamp.png", "kind": "colour", "why": "headlamp: black housing (25, 25, 28), chrome barrels, bright rings, as on the real car; was one white blob. Only the front half of the picture is changed, the tail lamps' places are as before"}
