@@ -7647,3 +7647,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner:** "Yes, this body" (look), "no test the body, just put in the game", "Yes, upload them" (25 body files). In the place since v5088; he publishes.
 - **How:** the new set carries the old name `BodyStagesV19`, so no other script changed; full shapes for yourself, light ones for other people and weak phones. Body v19 is kept in ServerStorage.
 - **Open:** each single muscle growing alone on your own body, live. Today it is per body part.
+
+## 27 Dec 2026: new icon and thumbnail live; ABSOLUTE ZERO comes now
+- **Owner:** "Yes, use both" to the new game icon (arm wrestling your own shadow) and thumbnail (boss flies over a breaking table). Both on Roblox since 27 Dec, about 23:00 UTC. Numbers to beat: [[2026-12-27 Icon and thumbnail live]].
+- **Owner:** "because north star is gone , we need the next one". ABSOLUTE ZERO moves from about 9 Jan to now: light only, no ice wings, no ice ring, no offline coins (rules of 26 Dec). One picture and the owner's yes first.
+- **Owner on publishing:** "I wont pubklish yet".

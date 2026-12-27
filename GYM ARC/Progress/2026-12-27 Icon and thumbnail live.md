@@ -1,0 +1,32 @@
+---
+tags: [gymarc, icon, thumbnail, numbers]
+created: 2026-12-27
+---
+# New icon and thumbnail are live (27 Dec 2026)
+Owner: "Yes, use both". Live since about 23:00 UTC, Roblox's check passed for both.
+
+- **Icon:** the kid arm wrestles his own giant shadow. Old one: Santa hat lifter, 500 LB (`GYM ARC/Assets/icon_2026-11-27`).
+- **Thumbnail:** id 96137058736931, first on the game's page and one of the 5 active ones on Home. Only 5 can be active, so the red gift one (171 views, 1 play) went off; it stays in the list.
+
+## Look again on 3 Jan (7 days, Roblox's own advice)
+| Number (Creator Hub) | Before |
+|---|---|
+| Home play-through rate, 56 days | 3.42 % (about 3.2 % lately) |
+| Qualified play-through, 7 days, all thumbnails | 1.60 % (28,865 views, 461 plays) |
+| Best old thumbnail (7'0", 19,715 views) | 1.67 % |
+| The other three old ones | 1.41 / 1.52 / 1.42 % |
+| First visit under 60 s | 16.13 % (others: about 13 %) |
+| Likes | 251 up, 121 down |
+
+New thumbnail over 1.67 % after 1,000 views = it stays. Under 1.4 % = off. The icon counts in the home play-through rate.
+
+**How to upload there with a tool:** press "Upload thumbnails" first, then give the file. Without the press the page ignores the file.
+
+## Shirt colour from above (v5127)
+Owner: "The colourings arent the same from the top view". The shoulders were 82,82,86 (darker, bluish), the shirt 84 to 92 grey. Now `DarkOutfit.Trunk` = 88,88,89.
+
+## Full test of v5127: 20 passed, 4 failed, 1 skipped
+- **Top bar:** a small candy cane by XMAS sticks out over the Boosts button for a moment.
+- **North Star page doesn't open:** right, the offer is over. The check must learn that.
+- **North Star's star** hangs 1.46 behind the back on the smallest body (limit 1.1).
+- **Gym walkers:** 9 of 636 points on their ways go through a machine; nobody got stuck.
