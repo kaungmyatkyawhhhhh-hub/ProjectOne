@@ -120,12 +120,12 @@ def sheet():
     x0 = 700; d.text((x0, 18), 'B  Parts, pulled apart along the rope', font=fb, fill=ink); sc = 7.
     body(x0 + 110, sc, 60 + ZTOP * sc)
     d.text((x0 + 225, 130), '1 Balloon: 12 gores, red / cream,\n   seams sunk 0.36 (top) to 0.95 (low)', font=f, fill=ink); yy = 290
-    d.polygon([(x0 + 85, yy), (x0 + 135, yy), (x0 + 141, yy + 26), (x0 + 79, yy + 26)], fill=RED, outline=ink); d.text((x0 + 225, yy), '2 Skirt: red, cream hem, 12 waves', font=f, fill=ink); yy += 60
+    d.polygon([(x0 + 85, yy), (x0 + 135, yy), (x0 + 141, yy + 26), (x0 + 79, yy + 26)], fill=RED, outline=ink); d.text((x0 + 225, yy), '2 Skirt: red, cream hem, 6 soft waves', font=f, fill=ink); yy += 60
     for t in range(6): d.line([x0 + 110 + 80 * math.cos(math.radians(30 + 60 * t)), yy, x0 + 110, yy + 80], fill=ink, width=2)
     d.text((x0 + 225, yy + 20), '3 Six lines from cream load patches\n   to one knot', font=f, fill=ink); yy += 110
     d.line([x0 + 80, yy, x0 + 140, yy], fill=(120, 90, 50), width=5); d.text((x0 + 225, yy - 10), '4 Pole 8.4 long', font=f, fill=ink); yy += 24
     for k, c in ((0, RED), (1, CREAM)): d.polygon([(x0 + 70 + 50 * k, yy), (x0 + 100 + 50 * k, yy), (x0 + 100 + 50 * k, yy + 130), (x0 + 85 + 50 * k, yy + 112), (x0 + 70 + 50 * k, yy + 130)], fill=c, outline=ink)
-    d.text((x0 + 225, yy + 40), '5 Two ribbons 2.7 x 12, twisting a\n   quarter turn. No text.', font=f, fill=ink); yy += 160
+    d.text((x0 + 225, yy + 40), '5 Two ribbons 2.7 x 12, twisting\n   opposite ways. No text.', font=f, fill=ink); yy += 160
     d.line([x0 + 110, yy, x0 + 110, yy + 80], fill=(150, 130, 90), width=5); d.text((x0 + 225, yy + 25), '6 Rope 0.35, straight', font=f, fill=ink); yy += 100
     d.ellipse([x0 + 85, yy, x0 + 135, yy + 34], fill=(178, 156, 118), outline=ink); d.text((x0 + 225, yy + 4), '7 Sandbag 3 x 2 x 3, tied neck', font=f, fill=ink)
     d.text((1230, 18), 'C  One gore, flat', font=fb, fill=ink); R, z = ring(s); w = R * math.pi / GORES

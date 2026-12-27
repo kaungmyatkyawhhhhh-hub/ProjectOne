@@ -40,15 +40,15 @@ for g in range(GORES):
             if r == 0: q = [(0., (p0 + p1) / 2), (s1, p1), (s1, p0)]; ix = [lo, i0 + b, i0 + a]
             elif r == ROWS - 1: q = [(s0, p0), (s0, p1), (1., (p0 + p1) / 2)]; ix = [i0 + (r - 1) * n + a, i0 + (r - 1) * n + b, hi]
             A.face(ix, [uv(*x) for x in q], 'balloon', TONE[g % 6], [nrm(x[0], g, x[1]) if 0 < x[0] < 1 else Vector((0, 0, 1 if x[0] else -1)) for x in q])
-# the skirt: 12 waves, a wedge in section, its upper edge hidden inside the balloon
-W = 24; wave = lambda j, a: 1 + a * math.cos(pi2 * j / 2)                # out at the middle of a gore, in at a seam
-c = lambda r, z, a, dz=0.: [(r * wave(j, a) * math.cos(pi2 * (j - 1) / W), r * wave(j, a) * math.sin(pi2 * (j - 1) / W), z + dz * math.cos(pi2 * j / 2)) for j in range(W)]
+# the skirt: 6 soft waves, a wedge in section, its upper edge hidden inside the balloon
+W = 24; wave = lambda j, a: 1 + a * math.cos(pi2 * j / 4)
+c = lambda r, z, a, dz=0.: [(r * wave(j, a) * math.cos(pi2 * (j - 1) / W), r * wave(j, a) * math.sin(pi2 * (j - 1) / W), z + dz * math.cos(pi2 * j / 4)) for j in range(W)]
 A.grid([c(SK_R1 - .1, ZHEM, .05, -.12), c(SK_R1, ZHEM, .05, -.12), c(SK_R0, SK_Z, .0), c(SK_R1 - .1, ZHEM, .05, -.12)], lambda y, x: T('skirt', (x % 6) / 6 if x % 6 or not x else 1., (.04, 0., 1., .1)[y]), 'skirt', close=True)
-# two ribbons, each the other turned half round the rope
+# two ribbons that twist opposite ways, so from every side at least one shows broad
 def ribbon(k):
     rows = []; SEG = 6
     for i in range(SEG + 1):
-        t = i / SEG; an = math.radians(64 * t ** 1.2); x = RIB_X + .55 * math.sin(2.6 * t); y = .75 * math.sin(3.6 * t) * t; z = ZBAR - RIB_L * t; ca, sa = math.cos(an), math.sin(an)
+        t = i / SEG; an = k * math.radians(58 * t ** 1.2); x = RIB_X + .55 * math.sin(2.6 * t); y = .75 * math.sin(3.6 * t) * t; z = ZBAR - RIB_L * t; ca, sa = math.cos(an), math.sin(an)
         w = RIB_W / 2; e = .07; up = 1.6 if i == SEG else 0.; dip = .16 * math.sin(math.pi * t * 2.2)
         sec = [(-w, -e, 0), (0, -e - dip, up), (w, -e, 0), (w, e, 0), (0, e - dip, up), (-w, e, 0)]
         rows.append([(k * (x + a * ca - b * sa), k * (y + a * sa + b * ca), z + c_) for a, b, c_ in sec])
@@ -186,7 +186,7 @@ if any(a in ARGS for a in ('day', 'night', 'close')):                    # a pla
         use(satin('d')); world((206, 220, 232), (104, 152, 210), .85); s = sun(2.7, math.radians(-150), math.radians(50))
         for n, d, tz in dirs[:3]:
             if 'only' not in ARGS or n in ARGS: shoot(f'{PIC}/day_{n}.png', eye(d), (0, 0, tz), 70, spp=24 if d < 200 else 48)
-        if 'close' in ARGS: shoot(f'{PIC}/day_close.png', eye(34, 30), (0, 0, 57), 52, 1000, 1000, 48)
+        if 'close' in ARGS: shoot(f'{PIC}/day_ribbons.png', eye(26, 24), (0, 0, 34), 44, 700, 700, 48); shoot(f'{PIC}/day_bag.png', eye(9, 4.5), (0, 0, 1.2), 40, 700, 700, 48); shoot(f'{PIC}/day_close.png', eye(34, 30), (0, 0, 57), 52, 1000, 1000, 48)
         bpy.data.objects.remove(s)
     if 'night' in ARGS:
         use(satin('n', 1.9)); world((20, 22, 34), (7, 9, 18), .9)
