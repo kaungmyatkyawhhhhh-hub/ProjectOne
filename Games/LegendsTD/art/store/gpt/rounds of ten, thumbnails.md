@@ -74,3 +74,7 @@ Now the pack's own yellow: white straight down to #FFF947, set in code (`gpt/pac
 CREATURE TD: brushed steel replaced by the pack's white to grey, straight down in every letter (`gpt/pack_letters_icon.py`). 8 judges each, same batch, place of 12: white to #B0B0B0 4.8 (1.2 of 8 own-character games), white to #888888 5.4 (1.5), old steel 5.9 (2.2). Kept #B0B0B0: brighter and easier to read. About one place = could still be luck. Not uploaded. Old steel: `gpt/out17/icon_steel.png` on this PC.
 
 **Uploaded 27 Dec 2026, afternoon (owner: "Now"). Details: `Store page.md`.**
+
+## 27 Dec, evening: ads in the game's own look (`in18`, `out18`, finals `final/ads/`)
+Table and plan: `Store page.md`, "Ad pictures". Round 1 (4 judges): chupacabra level 1 to MAX 5.0, chest 6.0, four units 6.2, capybara, rooster, El Silbon 6.5, house 6.8, scream, claw, wave 7.0, bored capybara 8.2, Kappa 8.5. Round 2 (5 judges): cowboy level 1 to MAX 2.8, chupacabra 4.0, chest 4.2, clash and boss 6.0, steps 6.2, slingshot and fight 6.4, four 6.6, El Silbon MAX 6.8, foot 7.0, road 9.2.
+Finals, first try to last: cowboy 5.8 to 3.3 (light back), rooster 7.0 to 3.9 (huge head), chupacabra 3.8 to 3.1 (right small body), clash 6.2 to 5.4 and boss 5.8 to 6.2 (Kappa's real green hands: truer, not stronger). Tools: `join18.py`, `flat_letters.py` (pack gradient on flat yellow letters).
