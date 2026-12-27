@@ -7659,7 +7659,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 ## 27 Dec 2026: ABSOLUTE ZERO, the wings are out
 - **Owner:** "Another one, because the one rn will be annoying for the player", asked which: "ABSOLUTE ZERO wings". This is newer than the "Yes, build it" of the same morning, so nothing of the wings goes into the place.
 - **Rule for every aura from now on:** the player sees their own aura from behind all day. Light stays close to the body, nothing wide or high behind the head, quiet while lifting, strong for a moment on a rep. Measured from the player's own camera (`Art/NorthStar/light_27dec/cover.py`).
-- **Made, waits for the owner's yes, not built:** ABSOLUTE ZERO as falling blue ice mist, North Star as gold light with small stars, WHITEOUT as white mist. Covers 0.2% of the free view (wings 18.7%). Fresh viewers: not in the way, but the blue doesn't look like 799 to them. Recipe and numbers: `Art/NorthStar/light_27dec/README.md`.
+- **Owner on the pictures, 27 Dec:** "Yes, build them". Built the same day: `Patches/2026-12-27 calm auras/README.md`. The offer is OFF until `AbsoluteZeroStart` is set; pack off; no price, upload or Hub change was part of the yes.
+- **Made:** ABSOLUTE ZERO as falling blue ice mist, North Star as gold light with small stars, WHITEOUT as white mist. Covers 0.2% of the free view (wings 18.7%). Fresh viewers: not in the way, but the blue doesn't look like 799 to them. Recipe and numbers: `Art/NorthStar/light_27dec/README.md`.
 - **When building:** the game's own white player outline goes off while an aura is worn.
 
 ## 27 Dec 2026: tags stay, players move with their own animations, trainers stand still
@@ -7670,3 +7671,8 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **Owner:** "stop making trainers move when ur camera move". A resting trainer keeps his spot until you walk.
 - **Owner:** "the trainers view from top look like he have no shirt there". Everyone in the white tank has cloth on the shoulders (`DarkOutfit.Tank`).
 - Patch, probe and numbers: `Patches/2026-12-27 trainers, tags, own animations/`.
+
+## 27 Dec 2026: one picture style for every aura
+- **Owner**, on Items > Auras: "These look like they belong in different games". Found: glass balls, anime people and December portraits side by side.
+- **Decision:** every aura picture = its real light from the game, no person, no object, same size and place in the card. First one page as a picture, then the owner's yes, then the whole set and the upload.
+- **Don't:** give a new item a picture from another set because the id is at hand.
