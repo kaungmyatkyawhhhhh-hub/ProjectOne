@@ -31,7 +31,7 @@ def box(a):return a.crop(a.getchannel('A').point(lambda v:255*(v>8)).getbbox())
 LIFT={'bag':.5,'shop':.5,'rank_HollowKing':.95,'rank_Bloodiron':.95}
 # colours ChatGPT drifted away from (a fresh checker's list, 27 Dec): name -> (hue from, to, new hue, saturation x, brightness x)
 TONE={'rank_Regular':[(.04,.089,.096,.98,.9)],'f_MassGainer':[(.09,.16,.104,.84,.95)],'f_Shake':[(.7,.84,.727,.95,1.03)],'belt':[(.03,.12,.055,1,.95)]}
-YELLOW=('f_','fire','supps','stamina','belt','exp2','expclock','crewstar','bar6','sleigh') # (their yellow is a paint or a light, not gold)
+YELLOW=('f_','fire','supps','stamina','belt','exp2','expclock','crewstar','bar','dna','rank_Powerhouse','sleigh') # (their yellow is a paint or a light, not gold)
 def tone(a,name):
     from matplotlib.colors import rgb_to_hsv,hsv_to_rgb
     A=np.asarray(a).astype(float)/255;h=rgb_to_hsv(A[...,:3]);H,W=h.shape[:2];y,x=np.mgrid[:H,:W]
