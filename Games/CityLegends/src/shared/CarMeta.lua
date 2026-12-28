@@ -27,12 +27,13 @@ return {
 	bentlee_bentayga_top = { p = 1200000, s = "L", r = "Epic" },
 	bentlee_contgt = { p = 880000, s = "L", r = "Rare" },
 	bentz_190e = { p = 180000, s = "I", r = "Uncommon" },
-	bentz_cls63s = { p = 520000, s = "I", r = "Rare" },
+	bentz_cla45 = { p = 290000, s = "L", r = "Uncommon" }, -- (2026-12-28: new model; model.py today x 1.107 = the frozen run's scale, as the CP9A)
+	bentz_cls63s = { p = 430000, s = "L", r = "Rare" }, -- (2026-12-28: new model; model.py today x 1.107 = the frozen run's scale, as the CP9A)
 	bentz_cls63s_sport = { p = 730000, s = "I", r = "Rare" },
 	bentz_cls63s_top = { p = 960000, s = "I", r = "Epic" },
 	bentz_e400 = { p = 170000, s = "L", r = "Uncommon" },
 	bentz_e63s = { p = 660000, s = "I", r = "Rare" },
-	bentz_g63 = { p = 460000, s = "L", r = "Rare" },
+	bentz_g63 = { p = 460000, s = "L", r = "Rare" }, -- (2026-12-28: new model; model.py today x 1.107 = the frozen run's scale, as the CP9A)
 	bentz_gle53 = { p = 140000, s = "L", r = "Uncommon" },
 	bentz_gle53_sport = { p = 180000, s = "L", r = "Uncommon" },
 	bentz_gle53_top = { p = 230000, s = "L", r = "Uncommon" },
@@ -124,6 +125,7 @@ return {
 	lexis_lc500 = { p = 330000, s = "L", r = "Rare" },
 	lexis_lfa = { p = 3300000, s = "I", r = "Legendary" },
 	lexis_lfa_circuit = { p = 4300000, s = "I", r = "Legendary" },
+	lexis_lx570 = { p = 85000, s = "L", r = "Common" }, -- (2026-12-28: new model; model.py today x 1.107 = the frozen run's scale, as the CP9A)
 	lexis_lx700 = { p = 94000, s = "L", r = "Common" },
 	lexis_lx700_sport = { p = 110000, s = "L", r = "Common" },
 	lexis_lx700_top = { p = 130000, s = "L", r = "Uncommon" },

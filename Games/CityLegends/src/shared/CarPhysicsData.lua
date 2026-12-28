@@ -66,7 +66,7 @@ local Data: { [string]: Phys } = {
 	-- BMW M3 (E92, 4.0 V8, 6-speed manual)
 	bnw_m3_e92 = { front = 0.52, drive = "RWD", gears = 7, box = "dct", shift = 0.1, tyreF = 255, tyreR = 285, aspectF = 35, aspectR = 30, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "grey", lugs = 5, stop = 34, z60 = 4.4, top = 165, hp = 444, nm = 440, redline = 8.3, cg = 0.47, downforce = 0 },
 	-- BMW M3 (F80, 3.0 twin-turbo, 7-speed M-DCT, M Driver's Package)
-	bnw_m3_f80 = { front = 0.52, drive = "RWD", gears = 7, box = "dct", shift = 0.1, tyreF = 255, tyreR = 275, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "blue", lugs = 5, stop = 33, z60 = 3.9, top = 174, hp = 425, nm = 550, redline = 7.6, cg = 0.47, downforce = 0 },
+	bnw_m3_f80 = { front = 0.52, drive = "RWD", gears = 6, box = "manual", shift = 0.35, tyreF = 255, tyreR = 275, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "blue", lugs = 5, stop = 33, z60 = 4.1, top = 174, hp = 425, nm = 550, redline = 7.6, cg = 0.47, downforce = 0 },
 	-- BMW M4 (F82, 3.0 twin-turbo, 6-speed manual like its new inside, 28 Dec 2026, M Driver's Package)
 	bnw_m4_f82 = { front = 0.52, drive = "RWD", gears = 6, box = "manual", shift = 0.35, tyreF = 255, tyreR = 275, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "blue", lugs = 5, stop = 33, z60 = 4.1, top = 174, hp = 425, nm = 550, redline = 7.6, cg = 0.46, downforce = 0 },
 	-- BMW M5 (E60, 5.0 V10, 7-speed SMG III, M Driver's Package)
@@ -75,10 +75,10 @@ local Data: { [string]: Phys } = {
 	bnw_m6_v10 = { front = 0.52, drive = "RWD", gears = 7, box = "amt", shift = 0.1, tyreF = 255, tyreR = 285, aspectF = 40, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 2, caliper = "grey", lugs = 5, stop = 35, z60 = 4.5, top = 190, hp = 500, nm = 520, redline = 8.25, cg = 0.48, downforce = 0 },
 	-- BMW M8 Competition Gran Coupe (F93, 4.4 V8 twin-turbo, 8-speed auto, M xDrive, M Driver's Package)
 	bnw_m8gc = { front = 0.54, drive = "AWD", rear = 0.7, gears = 8, box = "auto", shift = 0.2, tyreF = 275, tyreR = 285, aspectF = 35, aspectR = 35, rimF = 20, rimR = 20, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "blue", lugs = 5, stop = 33, z60 = 3, top = 190, hp = 617, nm = 750, redline = 7.2, cg = 0.48, downforce = 0 },
-	-- Mercedes-AMG CLA 45 4MATIC+ (C118, 2.0 turbo, 8-speed DCT)
-	bentz_cla45 = { front = 0.6, drive = "AWD", rear = 0.3, gears = 8, box = "dct", shift = 0.1, tyreF = 255, tyreR = 255, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "grey", lugs = 5, stop = 34, z60 = 4, top = 155, hp = 382, nm = 480, redline = 7.2, cg = 0.48, downforce = 0 },
-	-- Mercedes-AMG CLS 63 S 4MATIC (C218, 5.5 V8 biturbo, 7-speed MCT, Driver's Package)
-	bentz_cls63s = { front = 0.55, drive = "AWD", rear = 0.67, gears = 7, box = "auto", shift = 0.15, tyreF = 255, tyreR = 285, aspectF = 35, aspectR = 30, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "red", lugs = 5, stop = 34, z60 = 3.6, top = 186, hp = 577, nm = 800, redline = 6.5, cg = 0.5, downforce = 0 },
+	-- Mercedes-AMG CLA 45 4MATIC (C117, 2015, 2.0 turbo, 7-speed DCT)
+	bentz_cla45 = { front = 0.6, drive = "AWD", rear = 0.3, gears = 7, box = "dct", shift = 0.1, tyreF = 235, tyreR = 235, aspectF = 40, aspectR = 40, rimF = 18, rimR = 18, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "red", lugs = 5, stop = 34, z60 = 4.5, top = 155, hp = 355, nm = 450, redline = 7.2, cg = 0.48, downforce = 0 },
+	-- Mercedes-AMG CLS 63 S 4MATIC (C218, 5.5 V8 biturbo, 7-speed MCT, 2014)
+	bentz_cls63s = { front = 0.55, drive = "AWD", rear = 0.67, gears = 7, box = "auto", shift = 0.15, tyreF = 255, tyreR = 285, aspectF = 35, aspectR = 30, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "red", lugs = 5, stop = 34, z60 = 3.5, top = 155, hp = 577, nm = 800, redline = 6.5, cg = 0.5, downforce = 0 },
 	-- Toyota Supra Turbo (JZA80, 3.0 2JZ-GTE twin-turbo, 6-speed manual, US spec)
 	toyoka_supra_mk4 = { front = 0.53, drive = "RWD", gears = 6, box = "manual", shift = 0.45, tyreF = 235, tyreR = 255, aspectF = 45, aspectR = 40, rimF = 17, rimR = 17, tyre = "sport", brakes = "steel", pistons = 4, caliper = "grey", lugs = 5, stop = 34, z60 = 4.6, top = 155, hp = 320, nm = 427, redline = 6.8, cg = 0.46, downforce = 0 },
 	-- Nissan Skyline GT-R V-Spec (BNR34, 2.6 RB26DETT twin-turbo, 6-speed manual, UK-quoted top speed)
@@ -93,12 +93,14 @@ local Data: { [string]: Phys } = {
 	bnw_x7 = { front = 0.5, drive = "AWD", rear = 0.6, gears = 8, box = "auto", shift = 0.25, tyreF = 275, tyreR = 315, aspectF = 40, aspectR = 35, rimF = 21, rimR = 21, tyre = "sport", brakes = "steel", pistons = 4, caliper = "blue", lugs = 5, stop = 37, z60 = 4.5, top = 155, hp = 523, nm = 750, redline = 6.5, cg = 0.7, downforce = 0 },
 	-- Toyota Land Cruiser 300 (3.4 V6 twin-turbo, 10-speed auto)
 	toyoka_lc300 = { front = 0.53, drive = "AWD", rear = 0.6, gears = 10, box = "auto", shift = 0.3, tyreF = 265, tyreR = 265, aspectF = 55, aspectR = 55, rimF = 20, rimR = 20, tyre = "allseason", brakes = "steel", pistons = 4, caliper = "grey", lugs = 6, stop = 42, z60 = 6.6, top = 130, hp = 409, nm = 650, redline = 5.8, cg = 0.75, downforce = 0 },
+	-- Lexus LX 570 (J200, 2016, 5.7 V8, 8-speed auto; stop: Edmunds 60-0 mph 119 ft, scaled)
+	lexis_lx570 = { front = 0.53, drive = "AWD", rear = 0.6, gears = 8, box = "auto", shift = 0.35, tyreF = 275, tyreR = 275, aspectF = 50, aspectR = 50, rimF = 21, rimR = 21, tyre = "allseason", brakes = "steel", pistons = 4, caliper = "grey", lugs = 5, stop = 39, z60 = 7.3, top = 137, hp = 383, nm = 546, redline = 6, cg = 0.78, downforce = 0 },
 	-- Lexus LX 700h (J310, 3.4 V6 twin-turbo hybrid, 10-speed auto)
 	lexis_lx700 = { front = 0.53, drive = "AWD", rear = 0.6, gears = 10, box = "auto", shift = 0.3, tyreF = 265, tyreR = 265, aspectF = 50, aspectR = 50, rimF = 22, rimR = 22, tyre = "allseason", brakes = "steel", pistons = 4, caliper = "grey", lugs = 6, stop = 42, z60 = 6.3, top = 130, hp = 457, nm = 790, redline = 5.8, cg = 0.78, downforce = 0 },
 	-- Mercedes-AMG GLE 53 4MATIC+ Coupe (C167, 3.0 turbo + EQ Boost, 9-speed auto)
 	bentz_gle53 = { front = 0.53, drive = "AWD", rear = 0.6, gears = 9, box = "auto", shift = 0.25, tyreF = 275, tyreR = 315, aspectF = 45, aspectR = 40, rimF = 21, rimR = 21, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "silver", lugs = 5, stop = 36, z60 = 5.2, top = 155, hp = 429, nm = 520, redline = 6.5, cg = 0.65, downforce = 0 },
-	-- Mercedes-AMG G 63 (W463A, 4.0 V8 biturbo, 9-speed auto, Driver's Package)
-	bentz_g63 = { front = 0.52, drive = "AWD", rear = 0.6, gears = 9, box = "auto", shift = 0.25, tyreF = 295, tyreR = 295, aspectF = 40, aspectR = 40, rimF = 21, rimR = 21, tyre = "allseason", brakes = "drilled", pistons = 6, caliper = "silver", lugs = 5, stop = 39, z60 = 4.4, top = 149, hp = 577, nm = 850, redline = 6.5, cg = 0.8, downforce = 0 },
+	-- Mercedes G 63 AMG (W463, the old body, 2015, 5.5 V8 biturbo, 7-speed auto)
+	bentz_g63 = { front = 0.52, drive = "AWD", rear = 0.6, gears = 7, box = "auto", shift = 0.25, tyreF = 275, tyreR = 275, aspectF = 50, aspectR = 50, rimF = 20, rimR = 20, tyre = "allseason", brakes = "drilled", pistons = 6, caliper = "red", lugs = 5, stop = 39, z60 = 5.3, top = 130, hp = 536, nm = 760, redline = 6.5, cg = 0.8, downforce = 0 },
 	-- Yangwang U8 (four motors, range extender)
 	byt_u8 = { front = 0.5, drive = "AWD", rear = 0.5, gears = 1, box = "ev", shift = 0, tyreF = 275, tyreR = 275, aspectF = 55, aspectR = 55, rimF = 22, rimR = 22, tyre = "allseason", brakes = "steel", pistons = 6, caliper = "black", lugs = 6, stop = 40, z60 = 3.5, top = 124, hp = 1180, nm = 1280, redline = 20, cg = 0.8, downforce = 0 },
 	-- Porsche Panamera Turbo S (971.2, 4.0 V8 twin-turbo, 8-speed PDK, PCCB)

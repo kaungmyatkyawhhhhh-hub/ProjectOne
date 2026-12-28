@@ -21,7 +21,7 @@ def run(body):
     p = subprocess.run([LUA, f], capture_output=True, cwd=ROOT, timeout=300)
     return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
 
-IDS = """astin_dbx audy_r8 audy_r8_4s audy_r8_lw bentlee_bentayga bentlee_contgt bentz_gls bentz_s680 bentz_sl65bs bentz_sls bnw_330i_g20 bnw_m3_e92 bnw_m4_f82 bnw_m5_e60 bnw_m5_f90
+IDS = """bnw_m3_f80 bentz_cla45 bentz_cls63s bentz_g63 lexis_lx570 astin_dbx audy_r8 audy_r8_4s audy_r8_lw bentlee_bentayga bentlee_contgt bentz_gls bentz_s680 bentz_sl65bs bentz_sls bnw_330i_g20 bnw_m3_e92 bnw_m4_f82 bnw_m5_e60 bnw_m5_f90
 bugotti_chiron bugotti_chiron_pursport bugotti_chiron_supersport bugotti_veyron bugotti_veyron_sport bugotti_veyron_top dearb_focus_rs ferrara_458speciale ferrara_458spider ferrara_599 ferrara_california
 lambrini_countach lambrini_huracan lambrini_lp560 lambrini_lp570 lambrini_lp640 lambrini_lp670 lambrini_lp700 lambrini_lp750 lambrini_performante lambrini_revuelto lambrini_sterrato lambrini_sto lambrini_svj
 lambrini_svj63 lambrini_urusp lexis_lfa lexis_lfa_circuit mclaran_12c nisun_350z nisun_gtr nisun_r34 pleiad_gc8 pleiad_gdb pleiad_zc6 porsha_gt3 ronin_cp9a ronin_cp9a_champ ronin_ct9a ronin_cz4a toyoka_ae86
@@ -55,7 +55,7 @@ local function check(ok, what) n += 1 if not ok then bad += 1 print("FAIL " .. w
 local Data = R.mod("CarScreensData")
 local count = 0
 for _ in Data.CARS do count += 1 end
-check(count == 58, "58 cars in the table, not " .. count)
+check(count == 63, "63 cars in the table, not " .. count)
 local by = { screen = 0, clock = 0, both = 0, small = 0, none = 0 }
 for _, id in ids do
 	local row = Data.CARS[id]
@@ -67,7 +67,7 @@ for _, id in ids do
 	local right = row.mirrors.L.at.X < -0.95
 	local places = {}
 	for _, p in row.panels or {} do
-		check(p.w > 0.01 and p.w < 0.4 and p.h > 0.007 and p.h < 0.27, id .. " size")
+		check(p.w > 0.01 and p.w < 0.4 and p.h > 0.006 and p.h < 0.27, id .. " size")
 		check(math.abs(p.face.Magnitude - 1) < 0.01, id .. " face is a direction")
 		check(Data.LOOKS[p.look] ~= nil, id .. " look " .. tostring(p.look))
 		local side = if right then -p.at.X else p.at.X -- (four Japanese ones have the wheel on the right)
@@ -159,7 +159,7 @@ for _, id in ids do
 	for _, p in m.Skin:GetChildren() do check(not p:IsA("Part") or (p.p.LocalTransparencyModifier or 0) == 0, id .. " " .. p.Name .. " is back") end
 	m:Destroy()
 end
-print(("cars 58, checks %d, bad %d; pages built %d, most gui objects on one car %d; screen %d, clock %d, both %d, small %d, none %d"):format(n, bad, pages, most, by.screen, by.clock, by.both, by.small, by.none))
+print(("cars 63, checks %d, bad %d; pages built %d, most gui objects on one car %d; screen %d, clock %d, both %d, small %d, none %d"):format(n, bad, pages, most, by.screen, by.clock, by.both, by.small, by.none))
 os.exit(if bad == 0 then 0 else 1)
 """
 

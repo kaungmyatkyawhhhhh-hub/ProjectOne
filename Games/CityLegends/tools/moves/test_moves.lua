@@ -233,7 +233,7 @@ local function where(root, p, point) -- point: in the car, with the piece at res
 	return new * (rest:Inverse() * point)
 end
 -- (their insides are built anew: the new kit brings the pieces, with the attributes Move, MovePivot and MoveAxes)
-local NEWCABIN = { lexis_lfa = true, lexis_lfa_circuit = true, toyoka_chaser = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_zc6 = true, pleiad_gdb = true, pleiad_gc8 = true, nisun_350z = true, nisun_gtr = true, nisun_r34 = true, nisun_gtr_nismo = true, toyoka_ae86 = true, toyoka_supra_mk4 = true, ronin_cp9a = true, ronin_cp9a_champ = true, bnw_m4_f82 = true }
+local NEWCABIN = { bentz_cla45 = true, bentz_cls63s = true, bentz_g63 = true, lexis_lx570 = true, bnw_m3_f80 = true, lexis_lfa = true, lexis_lfa_circuit = true, toyoka_chaser = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_zc6 = true, pleiad_gdb = true, pleiad_gc8 = true, nisun_350z = true, nisun_gtr = true, nisun_r34 = true, nisun_gtr_nismo = true, toyoka_ae86 = true, toyoka_supra_mk4 = true, ronin_cp9a = true, ronin_cp9a_champ = true, bnw_m4_f82 = true }
 Data.nisun_gtr_nismo = {} for k, x in pairs(Data.nisun_gtr) do if not k:match("^Wiper") then Data.nisun_gtr_nismo[k] = x end end -- (a trim on the R35's body: the wipers are cut there)
 local tested, moved = 0, {}
 for id, d in pairs(CUT) do
@@ -469,7 +469,8 @@ do
 			model.PrimaryPart = root
 			local skin = make("Model", "Skin", model)
 			local pivs = {}
-			for _, row in ipairs(d.rows) do if row.what:sub(1, 5) == "Wiper" then local _, v = pieceFor(row, skin, root) pivs[#pivs + 1] = { what = row.what, v = v } end end
+			local had = {} -- (a wiper can be cut in two rows: one arc)
+			for _, row in ipairs(d.rows) do if row.what:sub(1, 5) == "Wiper" then local _, v = pieceFor(row, skin, root) if not had[row.what] then had[row.what] = true pivs[#pivs + 1] = { what = row.what, v = v } end end end
 			table.sort(pivs, function(a, b) return a.what < b.what end) -- (the arcs come Wiper1, Wiper2, whichever is cut first)
 			local n = V(row1.axis[1] * 0, row1.axis[2], row1.axis[3]).Unit
 			local c = pivs[1].v + V(-pivs[1].v.X, 0.9, 1.2)

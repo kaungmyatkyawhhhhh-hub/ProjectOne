@@ -1702,7 +1702,7 @@ Config.Towing = {
 	-- the real braked tow rating of each car with a hitch, in kg. A trim tows what its base car tows.
 	-- Trailer + the car on it must be within this.
 	Cars = {
-		toyoka_lc200 = 3500, toyoka_lc300 = 3500, lexis_lx700 = 3600,
+		toyoka_lc200 = 3500, toyoka_lc300 = 3500, lexis_lx700 = 3600, lexis_lx570 = 3500,
 		bentz_g63 = 3500, brabos_g63 = 3500, bentz_gle53 = 3500, bentz_gls = 3500,
 		bnw_x6 = 3200, bnw_x7 = 3400,
 		bentlee_bentayga = 3500, lambrini_urusp = 3500,
@@ -1879,6 +1879,12 @@ Config.Doors = {
 	lambrini_lp640 = true, -- scissor
 	lambrini_lp670 = true, -- scissor
 	lambrini_revuelto = true, -- scissor
+	-- (28 Dec 2026) the four new models, four doors each
+	bentz_cls63s = true,
+	bentz_cla45 = true,
+	bentz_g63 = true,
+	lexis_lx570 = true,
+	bnw_m3_f80 = true, -- four doors
 } :: { [string]: boolean }
 Config.DoorFeel = {
 	Seconds = 0.7, -- to open or close

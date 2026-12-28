@@ -36,7 +36,7 @@ local SEATS = { Sedan = 5, Coupe = 4, SUV = 5, Supercar = 2, Hypercar = 2 }
 local AWD = {
 	nisun_gtr = true, audy_r8 = true, audy_r8_lw = true, audy_r8_4s = true, lambrini_lp560 = true, lambrini_huracan = true, lambrini_performante = true, lambrini_sterrato = true, lambrini_revuelto = true, lambrini_lp640 = true, lambrini_lp700 = true, lambrini_lp750 = true, lambrini_svj = true, lambrini_svj63 = true,
 	lambrini_urus = true, lambrini_urusp = true, lambrini_lp670 = true, bugotti_veyron = true, bugotti_chiron = true, bugotti_chiron_pursport = true, bugotti_chiron_supersport = true,
-	porsha_panamera = true, bentlee_contgt = true,
+	porsha_panamera = true, bentlee_contgt = true, bentz_cls63s = true, lexis_lx570 = true,
 	bentlee_bentayga = true, bentz_gle53 = true, bentz_g63 = true, brabos_g63 = true, bentz_gls = true,
 	bentz_e63s = true, bnw_m5_f90 = true, bnw_m8gc = true, bnw_x6 = true, bnw_x7 = true, toyoka_lc200 = true,
 	toyoka_lc300 = true, lexis_lx700 = true, astin_dbx = true, maseroti_levante = true, xiaomo_su7 = true,
@@ -56,11 +56,11 @@ local MANUAL = {
 }
 local KERB: { [string]: number } = {
 	suzaki_swift = 900, toyoka_belta = 1080, kio_ev6 = 2000, byt_seal = 2150, toyoka_camri = 1550, toyoka_crown = 1800,
-	toyoka_alfard = 2200, toyoka_lc200 = 2600, toyoka_lc300 = 2500, lexis_lx700 = 2600, nisun_350z = 1450, mazdo_rx7 = 1280,
+	toyoka_alfard = 2200, toyoka_lc200 = 2600, toyoka_lc300 = 2500, lexis_lx700 = 2600, lexis_lx570 = 2680, nisun_350z = 1450, mazdo_rx7 = 1280,
 	mazdo_rx8 = 1310, bnw_530i = 1650, bnw_540i = 1750, bentz_e300 = 1700, bentz_e400 = 1800, bnw_330i_g20 = 1550,
 	bnw_m3_e92 = 1530, bnw_m3_f80 = 1550, bnw_m4_f82 = 1537, bnw_m5_e60 = 1830, bnw_m6_v10 = 1785, bnw_m8gc = 1950,
-	bentz_cla45 = 1650, bentz_cls63s = 1950, toyoka_supra_mk4 = 1570, nisun_r34 = 1560, dodger_challenger = 1950,
-	xiaomo_su7 = 2200, bnw_x6 = 2250, bnw_x7 = 2450, bentz_gle53 = 2300, bentz_g63 = 2560, byt_u8 = 3460,
+	bentz_cla45 = 1585, bentz_cls63s = 1950, toyoka_supra_mk4 = 1570, nisun_r34 = 1560, dodger_challenger = 1950,
+	xiaomo_su7 = 2200, bnw_x6 = 2250, bnw_x7 = 2450, bentz_gle53 = 2300, bentz_g63 = 2550, byt_u8 = 3460,
 	porsha_panamera = 2050, chevo_camaro = 1700, chevo_c6 = 1480, porsha_boxster = 1400, chevo_c7 = 1500,
 	bentz_s63 = 2070, bentz_gt63s = 2120, nisun_gtr = 1732, nisun_gtr_nismo = 1725, astin_db9 = 1800, astin_vantage = 1630, ferrara_f430 = 1450,
 	bentz_sl65bs = 1870, lambrini_lp570 = 1340, lambrini_lp560 = 1550, lambrini_huracan = 1422, lambrini_performante = 1507, lambrini_sto = 1339, lambrini_sterrato = 1470, lambrini_revuelto = 1772, audy_r8 = 1600, audy_r8_lw = 1525, audy_r8_4s = 1620, mclaran_12c = 1430, ferrara_599 = 1690, ferrara_458 = 1485,
@@ -79,11 +79,11 @@ local KERB: { [string]: number } = {
 -- power (hp) of the car each one is modelled on; a SPORT / TOP trim gets its base car's, scaled by its
 -- quicker 0-60. Cars not listed work it out from the 0-60 time as before.
 local POWER: { [string]: number } = {
-	toyoka_camri = 203, toyoka_alfard = 250, toyoka_lc200 = 381, toyoka_lc300 = 409, lexis_lx700 = 409,
+	toyoka_camri = 203, toyoka_alfard = 250, toyoka_lc200 = 381, toyoka_lc300 = 409, lexis_lx700 = 409, lexis_lx570 = 383,
 	kio_ev6 = 225, nisun_350z = 306, mazdo_rx7 = 276, bnw_540i = 335, bentz_e400 = 329,
 	bnw_m3_e92 = 444, bnw_m3_f80 = 425, bnw_m4_f82 = 425, bnw_m5_e60 = 500, bnw_m6_v10 = 500,
-	bnw_m8gc = 617, bentz_cls63s = 603, toyoka_supra_mk4 = 320, nisun_r34 = 330, dodger_challenger = 485,
-	xiaomo_su7 = 673, bnw_x6 = 335, bnw_x7 = 523, bentz_gle53 = 429, bentz_g63 = 577, byt_u8 = 1180,
+	bnw_m8gc = 617, bentz_cls63s = 577, toyoka_supra_mk4 = 320, nisun_r34 = 330, dodger_challenger = 485,
+	xiaomo_su7 = 673, bnw_x6 = 335, bnw_x7 = 523, bentz_gle53 = 429, bentz_g63 = 536, byt_u8 = 1180,
 	porsha_panamera = 621, chevo_camaro = 650, porsha_boxster = 394, chevo_c7 = 460, bentz_s63 = 621,
 	bentz_gt63s = 630, bnw_750li = 445, toyoka_chaser = 280, bentz_190e = 235, bentz_s65_w221 = 518,
 	maseroti_levante = 550, lexis_lc500 = 471, astin_dbx = 542, nisun_gtr = 545, nisun_gtr_nismo = 600, astin_db9 = 568,
@@ -99,10 +99,10 @@ local POWER: { [string]: number } = {
 	pleiad_gdb = 300, pleiad_zc6 = 200,
 	-- the retired cars
 	suzaki_swift = 90, toyoka_belta = 106, toyoka_crown = 226, byt_seal = 201, mazdo_rx8 = 231,
-	bentz_e300 = 255, bnw_530i = 248, bnw_330i_g20 = 255, bentz_cla45 = 416, chevo_c6 = 430,
+	bentz_e300 = 255, bnw_530i = 248, bnw_330i_g20 = 255, bentz_cla45 = 355, chevo_c6 = 430,
 }
 
-local SEAT_OVERRIDE = { toyoka_alfard = 7, toyoka_lc300 = 7, bnw_x7 = 7, bentz_gls = 4, rolls_cullinan = 4, lexis_lx700 = 7 }
+local SEAT_OVERRIDE = { toyoka_alfard = 7, toyoka_lc300 = 7, bnw_x7 = 7, bentz_gls = 4, rolls_cullinan = 4, lexis_lx700 = 7, lexis_lx570 = 7, bentz_cls63s = 4 }
 
 local LINES = {
 	Sedan = { "A comfortable four-door for every day.", "Quick and quiet, with room for the whole crew.", "A sharp sports saloon that loves the night." },
@@ -190,11 +190,11 @@ end
 local REDLINE_CLASS = { Sedan = 6.5, SUV = 6.0, Coupe = 7.0, Supercar = 8.0, Hypercar = 7.5 }
 local REDLINE_CAR: { [string]: number } = {
 	suzaki_swift = 6.5, toyoka_belta = 6.0, toyoka_camri = 6.2, toyoka_crown = 6.2, toyoka_alfard = 6.0,
-	toyoka_lc200 = 5.5, toyoka_lc300 = 5.8, lexis_lx700 = 5.8, toyoka_chaser = 7.0, toyoka_supra_mk4 = 6.8,
+	toyoka_lc200 = 5.5, toyoka_lc300 = 5.8, lexis_lx700 = 5.8, lexis_lx570 = 6.0, toyoka_chaser = 7.0, toyoka_supra_mk4 = 6.8,
 	nisun_350z = 7.0, nisun_r34 = 8.0, nisun_gtr = 7.0, mazdo_rx7 = 8.0, mazdo_rx8 = 9.0,
 	bnw_m3_e92 = 8.3, bnw_m3_f80 = 7.3, bnw_m4_f82 = 7.6, bnw_m5_e60 = 8.25, bnw_m6_v10 = 8.25,
 	bnw_m5_f10 = 7.2, bnw_m5_f90 = 7.2, bnw_m8gc = 7.2, bnw_x6 = 6.5, bnw_x7 = 6.5, bnw_750li = 6.5,
-	bentz_190e = 6.5, bentz_e63s = 7.0, bentz_cla45 = 7.2, bentz_cls63s = 7.0, bentz_sls = 8.0,
+	bentz_190e = 6.5, bentz_e63s = 7.0, bentz_cla45 = 7.2, bentz_cls63s = 6.5, bentz_sls = 8.0,
 	bentz_sl65bs = 6.0, bentz_s65_w221 = 6.0, bentz_g63 = 6.5, brabos_g63 = 6.5, bentz_gt63s = 7.0,
 	dodger_challenger = 6.4, chevo_camaro = 6.5, chevo_c6 = 7.0, chevo_c7 = 6.6,
 	porsha_boxster = 7.8, porsha_gt3 = 9.0, porsha_panamera = 6.8,

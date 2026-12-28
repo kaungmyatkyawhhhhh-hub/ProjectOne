@@ -73,7 +73,7 @@ local REAL_WB: { [string]: number } = {
 	 bnw_330i_g20 = 2.851, dearb_focus_rs = 2.65,
 	bnw_m3_e92 = 2.761, bnw_m3_f80 = 2.812, bnw_m4_f82 = 2.812, bnw_m5_e60 = 2.889, bnw_m6_v10 = 2.78, bentz_cla45 = 2.699,
 	bentz_cls63s = 2.874, toyoka_supra_mk4 = 2.55,
-	dodger_challenger = 2.946, bnw_x6 = 2.975, toyoka_lc300 = 2.85, lexis_lx700 = 2.85, bentz_gle53 = 2.915, byt_u8 = 3.05, bentz_g63 = 2.89,
+	dodger_challenger = 2.946, bnw_x6 = 2.975, toyoka_lc300 = 2.85, lexis_lx700 = 2.85, lexis_lx570 = 2.85, bentz_gle53 = 2.915, byt_u8 = 3.05, bentz_g63 = 2.85,
 	porsha_panamera = 2.95, nisun_gtr = 2.78, nisun_r34 = 2.665, bentz_sl65bs = 2.56, astin_db9 = 2.74, bnw_750li = 3.21, bentz_gls = 3.135, bentz_s680 = 3.396, lambrini_countach = 2.45, astin_vantage = 2.6, ferrara_f430 = 2.6,
 	lambrini_lp570 = 2.56, lambrini_lp560 = 2.56, lambrini_huracan = 2.62, lambrini_performante = 2.62, lambrini_sto = 2.62, lambrini_sterrato = 2.63, lambrini_revuelto = 2.78, audy_r8 = 2.65, audy_r8_lw = 2.65, audy_r8_4s = 2.65, mclaran_12c = 2.67, ferrara_599 = 2.75,
 	ferrara_458 = 2.65, ferrara_458spider = 2.65, ferrara_458speciale = 2.65, lambrini_lp670 = 2.665, lambrini_urusp = 3.003, bentz_sls = 2.68, porsha_gt3 = 2.453, bentlee_contgt = 2.746, bentlee_bentayga = 2.995,
@@ -90,7 +90,7 @@ local REAL_WB: { [string]: number } = {
 	toyoka_ae86 = 2.4, ronin_cp9a = 2.51, ronin_cp9a_champ = 2.51, ronin_ct9a = 2.625, ronin_cz4a = 2.65, pleiad_gc8 = 2.52,
 	pleiad_gdb = 2.525, pleiad_zc6 = 2.57,
 	-- cabin donors only (not in the roster): their cabins keep their own size
-	ferrara_458s = 2.65, bentz_c63c = 2.84, bnw_m3_e92_cabin = 2.761, -- (cabin donors, not cars; the last is the old E92 model, the F80's cabin)
+	ferrara_458s = 2.65, bentz_c63c = 2.84, -- (cabin donors, not cars)
 	-- trims on another car's model (owner, 2026-10-22)
 	bnw_m5_f10 = 2.964, bnw_m5_f90 = 2.982, bentz_e63s = 2.939,
 }

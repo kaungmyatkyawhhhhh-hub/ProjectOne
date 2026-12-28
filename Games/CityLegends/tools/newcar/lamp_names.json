@@ -199,6 +199,29 @@
      "new": "SeeThrough_Lens_Clear"
     }
    ]
+  },
+  "bnw_m3_f80": {
+   "keep": [
+    "all other LampFx_ names"
+   ],
+   "rename": [
+    {
+     "old": "LampFx_StopL",
+     "new": "LampFx_Stop"
+    },
+    {
+     "old": "LampFx_StopR",
+     "new": "LampFx_Stop"
+    },
+    {
+     "old": "SeeThrough_LensClear",
+     "new": "SeeThrough_Lens_Clear"
+    },
+    {
+     "old": "SeeThrough_LensRed",
+     "new": "SeeThrough_Lens_Red"
+    }
+   ]
   }
  }
 }

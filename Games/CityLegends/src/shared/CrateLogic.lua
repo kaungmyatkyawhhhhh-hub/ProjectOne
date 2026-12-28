@@ -17,14 +17,14 @@ for i, name in ipairs(CrateLogic.ORDER) do
 end
 local ORDER, RANK = CrateLogic.ORDER, CrateLogic.RANK
 
--- rarity -> the ids of its cars on sale. `list`: Cars.List
+-- rarity -> the ids of its cars on sale (not the dealership-only ones: NoCrate, 28 Dec). `list`: Cars.List
 function CrateLogic.pools(list)
 	local pools = {}
 	for _, name in ipairs(ORDER) do
 		pools[name] = {}
 	end
 	for _, spec in ipairs(list) do
-		if spec.Rarity and pools[spec.Rarity] then
+		if spec.Rarity and pools[spec.Rarity] and not spec.NoCrate then
 			table.insert(pools[spec.Rarity], spec.Id)
 		end
 	end

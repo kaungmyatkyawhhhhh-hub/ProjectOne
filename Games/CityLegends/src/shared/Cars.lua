@@ -40,6 +40,7 @@ export type CarSpec = {
 	RearBias: boolean?, -- an all-wheel-drive car that sends more to the rear and slides like a rear-drive one
 	Source: string?, -- "Local" (sold at Rider Auto for cash) or "Import" (crates only, never the dealer); CarMeta
 	Rarity: string?, -- Common / Uncommon / Rare / Epic / Legendary / Mythic / Hypercar (crate tiers); CarMeta
+	NoCrate: boolean?, -- (28 Dec 2026) a dealership car that never comes out of a crate (CrateLogic.pools)
 }
 
 local Cars = {}
@@ -100,13 +101,13 @@ local list: { CarSpec } = {
 	{ Id = "bentz_e400", Name = "Tri-Star Silber W213 3.0", Class = "Sedan", Tier = "Mid", TopSpeed = 155, ZeroToSixty = 4.9, Handling = 0.66, Price = 20000, PriceSource = "used", StatPrice = 85000, Color = Color3.fromRGB(20, 21, 24), Order = 15 },
 	{ Id = "bnw_330i_g20", Name = "Bavarica Werkz G20 Sport", Class = "Sedan", Tier = "Starter", TopSpeed = 155, ZeroToSixty = 5.3, Handling = 0.7, Price = 47500, PriceSource = "new", StatPrice = 40000, Color = Color3.fromRGB(44, 84, 170), Order = 16 },
 	{ Id = "bnw_m3_e92", Name = "Bavarica Werkz E92 V8", Class = "Coupe", Tier = "Mid", TopSpeed = 165, ZeroToSixty = 4.4, Handling = 0.76, Price = 34000, PriceSource = "used", StatPrice = 90000, Color = Color3.fromRGB(240, 97, 8), Order = 17 },
-	{ Id = "bnw_m3_f80", Name = "Bavarica Werkz F80", Class = "Sedan", Tier = "Mid", TopSpeed = 174, ZeroToSixty = 4.0, Handling = 0.78, Price = 42500, PriceSource = "used", StatPrice = 110000, Color = Color3.fromRGB(220, 170, 30), Order = 18 },
+	{ Id = "bnw_m3_f80", Name = "Bavarica Werkz F80", Class = "Sedan", Tier = "Mid", TopSpeed = 174, ZeroToSixty = 4.1, Handling = 0.78, Price = 42500, PriceSource = "used", StatPrice = 110000, NoCrate = true, Color = Color3.fromRGB(220, 170, 30), Order = 18 },
 	{ Id = "bnw_m4_f82", Name = "Bavarica Werkz F82", Class = "Coupe", Tier = "Mid", TopSpeed = 174, ZeroToSixty = 4.1, Handling = 0.8, Price = 42500, PriceSource = "used", StatPrice = 100000, Color = Color3.fromRGB(36, 68, 165), Order = 19 },
 	{ Id = "bnw_m5_e60", Name = "Bavarica Werkz E60 V10", Class = "Sedan", Tier = "Mid", TopSpeed = 190, ZeroToSixty = 4.4, Handling = 0.72, Price = 23000, PriceSource = "used", StatPrice = 125000, Color = Color3.fromRGB(165, 168, 172), Order = 20 },
 	{ Id = "bnw_m6_v10", Name = "Bavarica Werkz E63 V10", Class = "Coupe", Tier = "Mid", TopSpeed = 190, ZeroToSixty = 4.5, Handling = 0.73, Price = 25000, PriceSource = "used", StatPrice = 135000, Color = Color3.fromRGB(26, 44, 82), Order = 21 },
 	{ Id = "bnw_m8gc", Name = "Bavarica Werkz F93 Fastback", Class = "Sedan", Tier = "Mid", TopSpeed = 190, ZeroToSixty = 3.0, Handling = 0.78, Price = 140000, PriceSource = "new", StatPrice = 210000, Color = Color3.fromRGB(26, 44, 82), Order = 22 },
-	{ Id = "bentz_cla45", Name = "Tri-Star Silber C118 Turbo", Class = "Sedan", Tier = "Mid", TopSpeed = 155, ZeroToSixty = 4.0, Handling = 0.74, Price = 95000, Color = Color3.fromRGB(140, 145, 150), Order = 23 },
-	{ Id = "bentz_cls63s", Name = "Tri-Star Silber C218 V8 S", Class = "Sedan", Tier = "Mid", TopSpeed = 186, ZeroToSixty = 3.6, Handling = 0.72, Price = 42500, PriceSource = "used", StatPrice = 160000, Color = Color3.fromRGB(20, 21, 24), Order = 24 },
+	{ Id = "bentz_cla45", Name = "Tri-Star Silber C117 Turbo", Class = "Sedan", Tier = "Mid", TopSpeed = 155, ZeroToSixty = 4.5, Handling = 0.74, Price = 19000, PriceSource = "used", StatPrice = 95000, NoCrate = true, Color = Color3.fromRGB(140, 145, 150), Order = 23 },
+	{ Id = "bentz_cls63s", Name = "Tri-Star Silber C218 V8 S", Class = "Sedan", Tier = "Mid", TopSpeed = 155, ZeroToSixty = 3.5, Handling = 0.72, Price = 24000, PriceSource = "used", StatPrice = 160000, NoCrate = true, Color = Color3.fromRGB(20, 21, 24), Order = 24 },
 	{ Id = "toyoka_supra_mk4", Name = "Apex JZA80", Class = "Coupe", Tier = "Mid", TopSpeed = 180, ZeroToSixty = 4.6, Handling = 0.76, Price = 100000, PriceSource = "collector", StatPrice = 140000, Color = Color3.fromRGB(220, 100, 20), Order = 25 },
 	{ Id = "nisun_r34", Name = "Horizon BNR34", Class = "Coupe", Tier = "Mid", TopSpeed = 165, ZeroToSixty = 4.9, Handling = 0.8, Price = 165000, PriceSource = "collector", StatPrice = 180000, Color = Color3.fromRGB(23, 76, 169), Order = 26 },
 	{ Id = "dodger_challenger", Name = "Ironclad LC V8", Class = "Coupe", Tier = "Mid", TopSpeed = 175, ZeroToSixty = 4.2, Handling = 0.66, Price = 44500, PriceSource = "used", StatPrice = 115000, Color = Color3.fromRGB(176, 14, 18), Accent = Color3.fromRGB(16, 16, 18), Order = 27 },
@@ -116,7 +117,9 @@ local list: { CarSpec } = {
 	{ Id = "toyoka_lc300", Name = "Apex J300", Class = "SUV", Tier = "Mid", TopSpeed = 130, ZeroToSixty = 6.5, Handling = 0.5, Price = 79000, PriceSource = "new", StatPrice = 150000, Color = Color3.fromRGB(235, 236, 238), Order = 31 },
 	{ Id = "lexis_lx700", Name = "Stealth-Apex J310", Class = "SUV", Tier = "Mid", TopSpeed = 137, ZeroToSixty = 6.4, Handling = 0.5, Price = 117000, PriceSource = "new", StatPrice = 245000, Color = Color3.fromRGB(12, 12, 14), Order = 32 },
 	{ Id = "bentz_gle53", Name = "Tri-Star Silber C167 3.0", Class = "SUV", Tier = "Mid", TopSpeed = 155, ZeroToSixty = 5.0, Handling = 0.62, Price = 93500, PriceSource = "new", StatPrice = 250000, Color = Color3.fromRGB(165, 168, 172), Order = 33 },
-	{ Id = "bentz_g63", Name = "Tri-Star Silber W463 V8", Class = "SUV", Tier = "Mid", TopSpeed = 149, ZeroToSixty = 4.4, Handling = 0.52, Price = 197000, PriceSource = "new", StatPrice = 260000, Color = Color3.fromRGB(20, 21, 24), Order = 34 },
+	-- J200: 2016 LX 570, 5.7 V8 (383 hp, 2,680 kg)
+	{ Id = "lexis_lx570", Name = "Stealth-Apex J200", Class = "SUV", Tier = "Mid", TopSpeed = 137, ZeroToSixty = 7.3, Handling = 0.48, Price = 47000, PriceSource = "used", NoCrate = true, Color = Color3.fromRGB(12, 12, 14), Order = 32.5 },
+	{ Id = "bentz_g63", Name = "Tri-Star Silber W463 V8", Class = "SUV", Tier = "Mid", TopSpeed = 130, ZeroToSixty = 5.3, Handling = 0.52, Price = 55000, PriceSource = "used", StatPrice = 260000, NoCrate = true, Color = Color3.fromRGB(20, 21, 24), Order = 34 },
 	{ Id = "byt_u8", Name = "Dream-Build Volt Titan", Class = "SUV", Tier = "Mid", TopSpeed = 124, ZeroToSixty = 3.6, Handling = 0.55, Price = 148000, PriceSource = "new", StatPrice = 290000, Color = Color3.fromRGB(20, 21, 24), Order = 35, Electric = true },
 	{ Id = "porsha_panamera", Name = "Stuttgart 971 Turbo S", Class = "Sedan", Tier = "Mid", TopSpeed = 196, ZeroToSixty = 3.0, Handling = 0.8, Price = 245000, PriceSource = "new", StatPrice = 300000, Color = Color3.fromRGB(88, 92, 98), Order = 36 },
 	{ Id = "chevo_camaro", Name = "Golden Six Supercharged", Class = "Coupe", Tier = "Starter", TopSpeed = 184, ZeroToSixty = 3.9, Handling = 0.74, Price = 45000, PriceSource = "used", StatPrice = 36000, Color = Color3.fromRGB(230, 180, 20), Accent = Color3.fromRGB(16, 16, 18), Order = 37 },
@@ -222,7 +225,7 @@ local list: { CarSpec } = {
 -- owns one keeps it in the garage and can still drive and tune it
 Cars.RETIRED = {
 	suzaki_swift = true, toyoka_belta = true, toyoka_crown = true, byt_seal = true, mazdo_rx8 = true,
-	bentz_e300 = true, bnw_530i = true, bentz_cla45 = true, chevo_c6 = true, -- (2026-11-06: the G20 is back, a starter pick)
+	bentz_e300 = true, bnw_530i = true, chevo_c6 = true, -- (28 Dec: bentz_cla45 is back, its new C117 model) (2026-11-06: the G20 is back, a starter pick)
 	lambrini_urus = true, -- owner (2026-11-06): one Urus only, see Cars.Swapped
 } :: { [string]: boolean }
 
@@ -247,9 +250,9 @@ end
 Cars.OLD_MODELS = {
 	suzaki_swift = true, toyoka_belta = true, kio_ev6 = true, byt_seal = true, toyoka_camri = true, toyoka_crown = true,
 	toyoka_alfard = true, toyoka_lc200 = true, mazdo_rx7 = true, mazdo_rx8 = true, bnw_530i = true, bnw_540i = true,
-	bentz_e300 = true, bentz_e400 = true, bnw_m3_f80 = true, bnw_m6_v10 = true, bnw_m8gc = true, bentz_cla45 = true,
-	bentz_cls63s = true, dodger_challenger = true, xiaomo_su7 = true, bnw_x6 = true, bnw_x7 = true,
-	toyoka_lc300 = true, lexis_lx700 = true, bentz_gle53 = true, bentz_g63 = true, byt_u8 = true, porsha_panamera = true,
+	bentz_e300 = true, bentz_e400 = true, bnw_m6_v10 = true, bnw_m8gc = true,
+	dodger_challenger = true, xiaomo_su7 = true, bnw_x6 = true, bnw_x7 = true,
+	toyoka_lc300 = true, lexis_lx700 = true, bentz_gle53 = true, byt_u8 = true, porsha_panamera = true,
 	chevo_camaro = true, chevo_c6 = true, porsha_boxster = true, chevo_c7 = true, bentz_s63 = true, bentz_gt63s = true,
 	astin_db9 = true, astin_vantage = true, ferrara_f430 = true, brabos_g63 = true, rolls_wraith = true, rolls_cullinan = true,
 	bnw_750li = true, bentz_190e = true, bentz_s65_w221 = true, maseroti_levante = true, lexis_lc500 = true,
@@ -330,6 +333,7 @@ Cars.Series = {
 	{ Name = "BAVARICA WERKZ G07", Ids = { "bnw_x7" } },
 	{ Name = "TRI-STAR SILBER W201", Ids = { "bentz_190e" }, NoTrims = true },
 	{ Name = "TRI-STAR SILBER W177", Ids = { "bentz_a45s" } },
+	{ Name = "TRI-STAR SILBER C117", Ids = { "bentz_cla45" } },
 	{ Name = "TRI-STAR SILBER C218", Ids = { "bentz_cls63s" } },
 	{ Name = "TRI-STAR SILBER W213", Ids = { "bentz_e400", "bentz_e63s" } },
 	{ Name = "TRI-STAR SILBER FLAGSHIP", Ids = { "bentz_s65_w221", "bentz_s63", "bentz_s680" } },
@@ -345,6 +349,7 @@ Cars.Series = {
 	{ Name = "HYPERSPEED TECH S7", Ids = { "xiaomo_su7" }, NoTrims = true },
 	{ Name = "STEALTH-APEX Z100", Ids = { "lexis_lc500" }, NoTrims = true },
 	{ Name = "STEALTH-APEX J310", Ids = { "lexis_lx700" } },
+	{ Name = "STEALTH-APEX J200", Ids = { "lexis_lx570" }, NoTrims = true },
 	{ Name = "STEALTH-APEX V10 HALO", Ids = { "lexis_lfa", "lexis_lfa_circuit" } },
 	{ Name = "TRIDENT MOTORS MAESTRALE", Ids = { "maseroti_levante" }, NoTrims = true },
 	{ Name = "STUTTGART 982", Ids = { "porsha_boxster" } },
@@ -384,7 +389,6 @@ local RETIRED_SERIES = {
 	{ Name = "APEX REGENT", Ids = { "toyoka_crown" } },
 	{ Name = "DREAM-BUILD VOLT ORCA", Ids = { "byt_seal" } },
 	{ Name = "AHURA SE3P ROTARY", Ids = { "mazdo_rx8" } },
-	{ Name = "TRI-STAR SILBER C118", Ids = { "bentz_cla45" } },
 	{ Name = "BAVARICA WERKZ G30", Ids = { "bnw_530i" }, NoTrims = true },
 	{ Name = "TRI-STAR SILBER W213 2.0", Ids = { "bentz_e300" }, NoTrims = true },
 	{ Name = "GOLDEN STING 6", Ids = { "chevo_c6" }, NoTrims = true },

@@ -85,7 +85,7 @@ def run(job):
 def main():
     src = read("src/client/EngineSim.lua")
     ids = re.findall(r"^\t(\w+_\w+) = (?:na|tb)\(", src, re.M)
-    assert len(ids) == 58, len(ids)
+    assert len(ids) == 63, len(ids)
     global ART
     args = sys.argv[1:]
     if "--art" in args:

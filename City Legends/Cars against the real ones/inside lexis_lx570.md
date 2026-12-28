@@ -26,9 +26,11 @@ Built offline 28 Dec 2026, driver on the LEFT. Not in Studio yet. Design: `Games
 - **Lesson:** a thread that floats 3.6 mm over a corner of the mesh makes that corner black in the baked shade. Threads now carry the tag `sew` and throw no shade.
 
 ## Numbers
-43,767 triangles in 22 parts (limit 45,000). Flicker 9.5 cm2 (limit 25), biggest spot 3.2 cm2 (limit 5). Pictures: 2 PASS, 1 LOOK (readable words only), 0 FAIL. 3D gate: PASS (sheet, shade, views, size; it counts 43,791 in the exported file).
+43,941 triangles in 22 parts (limit 45,000). Flicker 9.4 cm2 (limit 25), biggest spot 3.1 cm2 (limit 5). Pictures: 1 PASS, 2 LOOK (readable words; "8008" misread in the shine picture), 0 FAIL. 3D gate: PASS (sheet, shade, views, size; it counts 43,965 in the exported file).
 
 ## Still not real
+- Behind the front seats the black shell is still too low and too small: in the photo it reaches almost to the shoulders and wraps far round the side; ours meets the red in a fairly straight line.
+- Seat seams look a bit too dark and too even. Plain leather uses the game's soft leather (roughness .34); only the holed leather has the wanted .45.
 - The leather has no folds or wrinkles, every seat is perfectly even; the photo's light, soft gloss on the crowns is weaker in ours.
 - Dash and seats share one leather material: the dash top is lighter, but not rougher than the seats (a rougher one would be a 23rd part).
 - The clock's hands stand still, and temperature, oil and battery needles are painted: moving needles would be parts 23 and 24, the limit is 22.

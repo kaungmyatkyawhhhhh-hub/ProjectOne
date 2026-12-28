@@ -100,7 +100,7 @@
    }
   },
   "say": [],
-  "stamp": "36852ee11d9894235b3566766e7f58eb"
+  "stamp": "ddb57639afdaaf9ee337d4a1d5d3c4ed"
  },
  "bentz_cls63s": {
   "hinge": {
@@ -203,7 +203,7 @@
    }
   },
   "say": [],
-  "stamp": "feba844b4767065a1cc39c2c65802046"
+  "stamp": "215f3c77d17aaf430554e44fb29ab09e"
  },
  "bentz_g63": {
   "hinge": {
@@ -319,7 +319,117 @@
   "say": [
    "PedalGas only 10 degrees (floor or wall behind it)"
   ],
-  "stamp": "b48a523886f0feeea805c37e7c3eac7e"
+  "stamp": "de964ef2c0fc80d5f9fbfac08b85c43d"
+ },
+ "bnw_m3_f80": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     -0.08744,
+     -0.08937,
+     -0.02037
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     -0.416,
+     0.13285,
+     -0.49246
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     -0.316,
+     0.13285,
+     -0.49246
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     -0.008,
+     -0.10347,
+     -0.3158
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     -0.342,
+     -0.116,
+     -0.86
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     -0.46,
+     -0.116,
+     -0.86
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     -0.222,
+     -0.136,
+     -0.88
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.3584,
+     -0.9336
+    ],
+    "axis2": [
+     0.0,
+     0.9336,
+     -0.3584
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     0.0,
+     -0.3584,
+     -0.9336
+    ],
+    "axis2": [
+     -0.0,
+     -0.9336,
+     0.3584
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [],
+  "stamp": "5221d0f5716f5c70eb06e80cc0a6d550"
  },
  "bnw_m4_f82": {
   "hinge": {
@@ -668,22 +778,22 @@
     [
      -0.48743,
      0.17765,
-     -0.44906
+     -0.44905
     ]
    ],
    "Cabin_PaddleR": [
     "PaddleR",
     [
-     -0.28257,
+     -0.28256,
      0.17765,
-     -0.44906
+     -0.44905
     ]
    ],
    "Cabin_StalkTurn": [
     "StalkTurn",
     [
      -0.437,
-     0.12112,
+     0.12111,
      -0.46971
     ]
    ],
@@ -691,7 +801,7 @@
     "StalkWipe",
     [
      -0.333,
-     0.12112,
+     0.12111,
      -0.46971
     ]
    ],
@@ -784,7 +894,7 @@
   "say": [
    "PedalGas only 6 degrees (floor or wall behind it)"
   ],
-  "stamp": "8e3566b94f4a6f40fc66525699830c43"
+  "stamp": "422c0399da6031f9de194ae51d14b40d"
  },
  "nisun_350z": {
   "hinge": {

@@ -65,6 +65,11 @@ CarFinish.CARS = {
 	ronin_cz4a = true,
 	pleiad_gdb = true,
 	pleiad_zc6 = true,
+	bentz_cls63s = true, -- (28 Dec 2026: these four)
+	bentz_cla45 = true,
+	bentz_g63 = true,
+	bnw_m3_f80 = true,
+	lexis_lx570 = true,
 } :: { [string]: boolean }
 
 -- Optima Werkz' finishes on these cars

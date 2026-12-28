@@ -1086,16 +1086,17 @@ end
 
 function HOME.wide(P, W, H, L) -- a long glass: song, big clock, map, the climate line below
 	local h = H * 0.8
+	local T = math.min(H, W / 2.6) -- letters: a squarer glass has less room beside the map (28 Dec: "15:0")
 	local a = box(P, 10, 12, W * 0.3, h - 20, col(38, 34, 54), 0, 12)
 	shade(a, 70, WHITE, col(100, 96, 116))
 	icon(P, "tower", 10 + W * 0.05, 12 + h * 0.2, H * 0.17, L.acc)
-	say(P, G.fm, W * 0.11, 12 + h * 0.1, W * 0.2, h * 0.2, H * 0.075, L.dim, "l", 500)
-	say(P, G.name, 10 + W * 0.02, h * 0.42, W * 0.28, h * 0.18, H * 0.11, L.fg, "l", 600)
+	say(P, G.fm, W * 0.11, 12 + h * 0.1, W * 0.2, h * 0.2, T * 0.075, L.dim, "l", 500)
+	say(P, G.name, 10 + W * 0.02, h * 0.42, W * 0.28, h * 0.18, T * 0.11, L.fg, "l", 600)
 	level(P, 10 + W * 0.02, h * 0.66, W * 0.26, h * 0.2, 22, L.acc, 0.55, nil, true)
 	map(P, W * 0.33, 12, W * 0.4, h - 20, 1600, L.map or WHITE, L.mark or L.acc, 0.5, 0.58, 12)
-	say(P, G.clock, W * 0.74, 10, W * 0.24, h * 0.34, H * 0.26, L.fg, "c", 300)
-	say(P, G.date, W * 0.74, h * 0.36, W * 0.24, h * 0.14, H * 0.075, L.dim, "c", 500)
-	say(P, G.temp, W * 0.74, h * 0.52, W * 0.24, h * 0.18, H * 0.12, L.fg, "c", 500)
+	say(P, G.clock, W * 0.74, 10, W * 0.24, h * 0.34, T * 0.26, L.fg, "c", 300)
+	say(P, G.date, W * 0.74, h * 0.36, W * 0.24, h * 0.14, T * 0.075, L.dim, "c", 500)
+	say(P, G.temp, W * 0.74, h * 0.52, W * 0.24, h * 0.18, T * 0.12, L.fg, "c", 500)
 	carPic(P, L.car or "sideG", W * 0.76, h * 0.7, W * 0.2, h * 0.27, WHITE)
 	box(P, 0, h, W, 1.5, L.dim, 0.6)
 	for i, k in { "seat", "defrost", "fan", "snow", "seat" } do
@@ -1525,7 +1526,9 @@ local SMALL: { [string]: (any, number, number, any, any) -> () } = {}
 
 -- a clock with hands on a drawn face
 function SMALL.needle(P, W, H, L)
-	dialFace(P, L.dial, W / 2, H / 2, W, WHITE)
+	if L.dial then -- (none: the new inside has the face in its own picture)
+		dialFace(P, L.dial, W / 2, H / 2, W, WHITE)
+	end
 	if L.dial == "gt3" then
 		-- the stopwatch: the red hand runs from the moment you drive off, the small dial below is the clock
 		local cx, cy = W / 2, H * 0.715

@@ -50,8 +50,6 @@ CarSkin.CLUSTER_STYLE = {
 	bnw_x7 = "BMWLiveCockpit",
 	bnw_m8gc = "BMWLiveCockpit",
 	bnw_m3_e92 = "LiveE92", -- the 2011 model (2026-11-13), redrawn from the owner's photo ("BMWF80" puts the old drawn one back; that one was laid out for the old model's hood)
-	bnw_m3_e92_cabin = "BMWF80", -- (not a car: the old E92 model, kept as the F80's cabin donor; its own needle parts stay hidden as before)
-	bnw_m3_f80 = "BMWF80",
 	lexis_lx700 = "LexusLX700",
 	-- supercars and hypercars: copied from the real cars (owner, 2026-10-24: "an exact 1 to 1
 	-- replica of the real one"; photos and video frames in imports/refs)
@@ -69,7 +67,6 @@ CarSkin.CLUSTER_STYLE = {
 	ferrara_599 = "LiveF141", -- from the owner's photo
 	bentz_sl65bs = "LiveSL65", -- the same dials, in the model's two bowls
 	porsha_gt3 = "LiveGT3RS", -- the 2019 model (2026-11-13), redrawn from the owner's photo ("Porsche991GT3" puts the old drawn one back; that one was laid out for the 718 cabin's hood)
-	bentz_cla45 = "AMG",
 	toyoka_supra_mk4 = "LiveSupra", -- the 1994 SZ-R model (2026-11-14), redrawn from the owner's photo ("SupraTRD" puts the old drawn one back; that one was laid out for the old model)
 	nisun_r34 = "LiveR34", -- the ARjun.JS model (2026-11-21): drawn from the real BNR34 layout (the model's hood has a plain face), with the start-up bulb check and the 7,500 shift lamp
 	toyoka_ae86 = "LiveAE86", -- a new car (2026-11-14): the model's own two dials redrawn sharp and live (no owner photo; tools/lambo/window_ae86.png)
@@ -140,7 +137,6 @@ CarSkin.CLUSTER_STYLE = {
 -- (owner, 2026-10-13: "place them right above the dashboard where it covers the old cluster")
 CarSkin.CLUSTER_RECT = {
 	bnw_m3_e92 = { at = Vector3.new(0.0055, 0.0324, -0.2623), face = Vector3.new(0, 0.3074, 0.9516), w = 0.274, h = 0.114 }, -- the 2011 model's hood opening (tools/lambo/window_e92.png); measured from the E60 wheel's box it wears (with the model's own wheel back: 0.0056, 0.0310, -0.2649)
-	bnw_m3_e92_cabin = { at = Vector3.new(0.0017, 0.03, -0.3167), face = Vector3.new(0, 0.33, 0.94), w = 0.287, h = 0.143 }, -- the old E92 cabin's cluster hood (the F80's donor)
 	toyoka_chaser = { at = Vector3.new(-0.0082, 0.0490, -0.2638), face = Vector3.new(0.0081, 0.3344, 0.9424), w = 0.386, h = 0.092 }, -- the model's dash hood (tools/lambo/window_chaser.png), 2026-11-14
 	toyoka_supra_mk4 = { at = Vector3.new(-0.0002, 0.0143, -0.2554), face = Vector3.new(-0.0019, 0.2049, 0.9788), w = 0.380, h = 0.152 }, -- the model's hood over its three dials (tools/lambo/window_supra.png), 2026-11-14
 	nisun_r34 = { at = Vector3.new(-0.001, 0.0613, -0.1736), face = Vector3.new(0, 0.330, 0.944), w = 0.360, h = 0.160 }, -- the model's plain hood face (ray-cast from the driver's eye on build/r34/nisun_r34_lamps.blend), 2026-11-21
@@ -287,14 +283,6 @@ CarSkin.DIAL_NEEDLES = {
 		{ kind = "rpm", unit = "rpm", at = Vector3.new(-0.1002, -0.0152, -0.263), face = Vector3.new(-0.012, 0.4411, 0.8974), length = 0.0394, scale = "0:-123.7,4000:6.8,7000:102.3,8000:133.7" },
 		{ kind = "speed", unit = "mph", at = Vector3.new(0.0965, -0.0163, -0.2622), face = Vector3.new(0.0126, 0.4677, 0.8838), length = 0.0474, scale = "0:-136.2,100:5.7,200:134.6" },
 	},
-	bentz_cls63s = { -- CLS 63 S
-		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0002, 0.0271, -0.2274), face = Vector3.new(0.0033, 0.3457, 0.9384), length = 0.0562, scale = "0:-118.9,240:121.8" },
-		{ kind = "rpm", unit = "rpm", at = Vector3.new(0.1286, 0.0137, -0.2229), face = Vector3.new(0.0033, 0.3457, 0.9384), length = 0.0422, scale = "0:-127.1,8000:126.5" },
-	},
-	bentz_g63 = { -- 2015 G63 (its own cluster, like the owner's photo)
-		{ kind = "speed", unit = "mph", at = Vector3.new(-0.0944, 0.0168, -0.2315), face = Vector3.new(0, 0.4173, 0.9088), length = 0.0425, scale = "0:-179.0,40:-122.1,80:-57.7,120:16.8,160:76.5" },
-		{ kind = "rpm", unit = "rpm", at = Vector3.new(0.0946, 0.0168, -0.2315), face = Vector3.new(0, 0.4173, 0.9088), length = 0.0418, scale = "0:-177.1,3000:-80.0,8000:93.6" },
-	},
 	bentz_gle53 = { -- GLE coupe (labels too blurry to read: an even 240 degree sweep)
 		{ kind = "speed", unit = "mph", at = Vector3.new(-0.0866, 0.0505, -0.2422), face = Vector3.new(0.0005, 0.1327, 0.9912), length = 0.0466, scale = "0:-120.0,200:120.0" },
 		{ kind = "rpm", unit = "rpm", at = Vector3.new(0.0682, 0.0505, -0.2422), face = Vector3.new(0.0002, 0.1326, 0.9912), length = 0.0467, scale = "0:-120.0,8000:120.0" },
@@ -322,7 +310,7 @@ CarSkin.DIAL_NEEDLES = {
 	},
 } :: { [string]: { DialSpec } }
 
-CarSkin.LOW_ARMS = { audy_r8 = true, audy_r8_lw = true, audy_r8_4s = true, bnw_m5_e60 = true, bnw_m5_f90 = true, bnw_m4_f82 = true, porsha_gt3 = true, bnw_m3_e92 = true, toyoka_chaser = true, toyoka_supra_mk4 = true, nisun_r34 = true, toyoka_ae86 = true, ronin_cp9a_champ = true, ronin_cp9a = true, pleiad_gc8 = true, bentlee_bentayga = true, nisun_gtr = true, bnw_330i_g20 = true, bentlee_contgt = true, nisun_350z = true, astin_dbx = true, ferrara_599 = true, mclaran_12c = true, bentz_sls = true, bentz_sl65bs = true, lexis_lfa = true, lexis_lfa_circuit = true, bentz_s680 = true, bentz_gls = true, lambrini_countach = true } :: { [string]: boolean }
+CarSkin.LOW_ARMS = { audy_r8 = true, audy_r8_lw = true, audy_r8_4s = true, bnw_m5_e60 = true, bnw_m5_f90 = true, bnw_m4_f82 = true, bnw_m3_f80 = true, porsha_gt3 = true, bnw_m3_e92 = true, toyoka_chaser = true, toyoka_supra_mk4 = true, nisun_r34 = true, toyoka_ae86 = true, ronin_cp9a_champ = true, ronin_cp9a = true, pleiad_gc8 = true, bentlee_bentayga = true, nisun_gtr = true, bnw_330i_g20 = true, bentlee_contgt = true, nisun_350z = true, astin_dbx = true, ferrara_599 = true, mclaran_12c = true, bentz_sls = true, bentz_sl65bs = true, lexis_lfa = true, lexis_lfa_circuit = true, bentz_s680 = true, bentz_gls = true, lambrini_countach = true } :: { [string]: boolean }
 
 -- dials drawn with no face of ours: only the needle over the model's own dial (its screen shows
 -- through), per car and dial number
@@ -363,6 +351,32 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	bnw_m3_f80 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "mph", at = Vector3.new(-0.0615, 0.0345, -0.2573), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0400, scale = "0:-120,200:120", rest = -120 },
+		{ kind = "rpm", unit = "rpm", at = Vector3.new(0.0625, 0.0345, -0.2573), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0400, scale = "0:-120,8000:120", rest = -120 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1365, 0.0091, -0.2515), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0175, scale = "0:-90,1:90", rest = -90 },
+		{ kind = "oil", unit = "f", at = Vector3.new(0.1375, 0.0091, -0.2515), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0175, scale = "160:-90,340:90", rest = -90 },
+	},
+	lexis_lx570 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0731, 0.0594, -0.2092), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0375, scale = "0:-133,260:133", rest = -133 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0787, 0.0594, -0.2092), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0300, scale = "0:-133,7000:133", rest = -133 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.1411, 0.0374, -0.2086), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0130, scale = "0:142,1:38", rest = 142 },
+	},
+	bentz_g63 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0765, 0.0437, -0.1959), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0345, scale = "0:-180,40:-130,280:90", rest = -180 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0765, 0.0437, -0.1959), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0345, scale = "0:-180,8000:90", rest = -180 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0569, 0.0246, -0.1958), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0118, scale = "0:-180,1:0", rest = -180 },
+	},
+	bentz_cls63s = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0000, 0.0268, -0.2217), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0505, scale = "0:-123.5,200:52.9,320:123.5", rest = -123.5 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.1005, 0.0156, -0.2148), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0318, scale = "0:-133,8000:134.2", rest = -133 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1090, 0.0132, -0.2142), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0245, scale = "0:-128,1:-52", rest = -128 },
+	},
+	bentz_cla45 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0900, 0.0269, -0.2253), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0415, scale = "0:-180,120:-92,320:88", rest = -180 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0900, 0.0269, -0.2253), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0415, scale = "0:-180,8000:87", rest = -180 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0665, 0.0055, -0.2244), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0118, scale = "0:-180,1:0", rest = -180 },
+	},
 	lexis_lfa_circuit = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0036, 0.0323, -0.2115), face = Vector3.new(-0.0000, 0.1409, 0.9900), length = 0.0440, scale = "0:-180,9000:90", rest = -180 },
 	},
@@ -482,18 +496,13 @@ CarSkin.OWN_NEEDLES = {
 -- driver's eye; rear: how far behind the eye the swap reaches (studs: front seats only, or rear too)
 CarSkin.INTERIOR_DONOR = {
 	-- (porsha_gt3 has its own cabin since its 2019 model, 2026-11-13; before: the 718 cockpit, owner 2026-10-16)
-	-- owner (2026-10-13): the M3 F80 and M4 F82 files' own cabins look bad; the M3 E92's goes in
-	-- (2026-11-13: the E92 got its 2011 model with a cage and bucket seats; the F80 keeps the OLD E92 cabin,
-	-- kept in CarModels as bnw_m3_e92_cabin, a cabin donor only, not a car in the roster)
-	bnw_m3_f80 = { from = "bnw_m3_e92_cabin", rear = 1.8 }, -- (bnw_m4_f82 has its own cabin since its 2018 model, 2026-11-12)
 	-- owner (2026-10-13): the Panamera's own cluster is broken; the 718 Boxster's cockpit goes in
 	porsha_panamera = { from = "porsha_boxster", rear = 1.8 },
 	-- owner (2026-10-13): the 458 Italia keeps its body and takes the 458 Speciale's cabin (a cabin
 	-- donor only, not a car in the roster); its own Ferrari cluster design stays
 	ferrara_458 = { from = "ferrara_458s", rear = 1.8 },
-	-- owner (2026-10-18): the CLA 45 and the GLE take the 2017 C63 AMG coupe's cockpit (a cabin
+	-- owner (2026-10-18): the GLE takes the 2017 C63 AMG coupe's cockpit (a cabin
 	-- donor only, not a car in the roster)
-	bentz_cla45 = { from = "bentz_c63c", rear = 1.8 },
 	bentz_gle53 = { from = "bentz_c63c", rear = 1.8 },
 } :: { [string]: { from: string, rear: number } }
 
@@ -542,11 +551,11 @@ CarSkin.STEER_MODEL = {
 	porsha_boxster = "Porsche", porsha_panamera = "Porsche", maseroti_levante = "LexusSport", -- (porsha_gt3 keeps its 2019 model's own wheel)
 	-- (nisun_gtr keeps its 2013 model's own wheel)
 	-- BMW
-	bnw_530i = "BMWM", bnw_540i = "BMWM", bnw_m3_f80 = "BMWM", -- (bnw_m4_f82 keeps its 2018 model's own wheel; bnw_m3_e92 wears the 2009 E60 model's wheel, owner 2026-11-13: parts SteeringWheel_t20 in its own model)
+	bnw_530i = "BMWM", bnw_540i = "BMWM", -- (bnw_m4_f82 keeps its 2018 model's own wheel; bnw_m3_e92 wears the 2009 E60 model's wheel, owner 2026-11-13: parts SteeringWheel_t20 in its own model)
 	bnw_m6_v10 = "BMWM", bnw_m8gc = "BMWM", bnw_x6 = "BMWM", bnw_x7 = "BMWM", bnw_750li = "BMWM",
 	bnw_m5_f10 = "BMWM", -- (bnw_m5_f90 keeps its 2022 model's own wheel)
 	-- Mercedes
-	bentz_cla45 = "AMGFlat", bentz_cls63s = "AMGFlat", bentz_gle53 = "AMGFlat", bentz_g63 = "AMGFlat", brabos_g63 = "AMGFlat",
+	bentz_gle53 = "AMGFlat", brabos_g63 = "AMGFlat", -- (28 Dec: the CLA 45, CLS 63 and G63 have their new cabins' own wheels)
 	bentz_e63s = "AMGFlat", bentz_e400 = "AMGFlat",
 	bentz_e300 = "MercLuxury", bentz_s63 = "MercLuxury", 
 	bentz_190e = "Merc90s", bentz_s65_w221 = "Merc90s",

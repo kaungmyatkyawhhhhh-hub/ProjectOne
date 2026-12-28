@@ -3,7 +3,8 @@ Doors and carbon wear tiles of the car's own picture (one part per door, 22 part
 from bnw_f8x import *
 from scipy.ndimage import gaussian_filter
 LEA, SOF, HAR, RUB, THR = (31, 30, 30), (45, 45, 48), (35, 36, 39), (19, 19, 20), (128, 128, 131)
-BASE = 218.                                                                                  # how light the grey tiles are: a corner colour of col*255/BASE gives col
+# (28 Dec: Roblox ignores corner colours on parts with our picture, the doors were white: the tiles themselves are dark now)
+BASE = 218.; DARK = dict(hide=(46, 45, 46), soft=(33, 33, 36))                                                                                  # how light the grey tiles are: a corner colour of col*255/BASE gives col
 def redraw(p, rgb, r): p.I[0] = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)); p.I[1] = Image.fromarray(np.clip(r*255, 0, 255).astype(np.uint8)); p.D[0], p.D[1] = ImageDraw.Draw(p.I[0]), ImageDraw.Draw(p.I[1])
 def grain(r, much, fine, seed, per=40):
     """A tile that repeats every `per` mm without a seam: grain, soft clouds, a few thin creases when much is big; the shine moves with it."""
@@ -18,7 +19,7 @@ TILE = dict(hide=(.170, .040), soft=(.170, .040), twill=(.072, .012))           
 def more(s):
     s.items = [i for i in s.items if i[0] not in ('perf', 'win', 'mesh')]; L = np.array([29, 28, 28])
     def perf(p):
-        p.box(0, 0, p.w, p.h, L, .56)
+        p.box(0, 0, p.w, p.h, L+17, .60)
         for i, y in enumerate(np.arange(1, p.h, 2.05)): [p.dot(x, y, .45, (9, 9, 9), .85) for x in np.arange(1+(i % 2)*1.0, p.w, 2.05)]
     s.put('perf', 196, 150, perf, 1.25); s.put('hide', 170, 170, grain(.50, .035, .55, 5), 1.); s.put('soft', 170, 170, grain(.74, .055, .75, 8), 1.); s.put('twill', 72, 72, twill, 2.2)
     def rw(p): p.box(0, 0, p.w, p.h, (12, 12, 13), .14, rad=3); p.box(5, 4, 23, 28, KEYC, .45, rad=1.5); p.box(6.5, 16, 21.5, 27, (56, 57, 61), .4, rad=1); icon(p, 'window', 14, 10, 6.4, LIT, .5)
@@ -27,7 +28,7 @@ def more(s):
         p.box(0, 0, p.w, p.h, (12, 12, 13), .14, rad=3); p.dot(21, 10.5, 7.5, KEYC, .45); [p.line([(21+np.sin(a)*4.6-np.cos(a)*1.3, 10.5-np.cos(a)*4.6-np.sin(a)*1.3), (21+np.sin(a)*6.2, 10.5-np.cos(a)*6.2), (21+np.sin(a)*4.6+np.cos(a)*1.3, 10.5-np.cos(a)*4.6+np.sin(a)*1.3)], .5, LIT) for a in np.arange(4)*pi/2]
         for x in (3, 22):
             for y in (22, 47): p.box(x, y, x+17, y+22, KEYC, .45, rad=1.5); p.box(x+1.5, y+11, x+15.5, y+21, (54, 55, 59), .4, rad=1); icon(p, 'window', x+8.5, y+6, 5.6, LIT, .5)
-    def mesh(p): p.box(0, 0, p.w, p.h, (50, 51, 54), .6); [[p.dot(x, y, .62, (10, 10, 11)) for x in np.arange(1+(i % 2)*1.15, p.w, 2.3)] for i, y in enumerate(np.arange(1, p.h, 2.0))]
+    def mesh(p): p.box(0, 0, p.w, p.h, (84, 85, 88), .5); [[p.dot(x, y, .62, (10, 10, 11)) for x in np.arange(1+(i % 2)*1.15, p.w, 2.3)] for i, y in enumerate(np.arange(1, p.h, 2.0))]
     s.put('mesh', 100, 100, mesh, 1.3); s.put('win4', 42, 72, w4, 1.9)
     def rc(p):                                                                               # the strip under the rear vents: two keys, a turning knob between them
         p.box(0, 0, p.w, p.h, PIANO, .16, rad=2)
@@ -48,6 +49,9 @@ def paint(c, want, col, part=None):
     """Another black (and material) for the pieces that want(l) picks; the soft clouds stay."""
     for l in c.L:
         if want(l): C = np.array(l['c'], float); l['c'] = C/max(C.mean(), 1)*np.mean(col)*(np.array(col)/np.mean(col)); l['part'] = part or l['part']
+def dark(path):
+    """Run on the exported colour picture: brings the two light tiles down to DARK (done for the picture in the game)."""
+    from PIL import Image as I; im = I.open(path); a = np.asarray(im).astype(float).copy(); a[295:469, 302:476, :3] *= np.array(DARK['hide'])/BASE; a[295:469, 476:650, :3] *= np.array(DARK['soft'])/BASE; I.fromarray(a.clip(0, 255).round().astype(np.uint8), im.mode).save(path)
 def dress(c, l, look, keep=True):
     """Lays the repeating tile on a piece by the side it faces most; triangles too long for the tile are halved."""
     S, q = TILE[look]; most = (S-q)*.98; p, n, col = l['p'], l['n'], np.array(l['c'], float); f = np.abs(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])).argmax(1)[:, None]; x, y, z = np.moveaxis(p, -1, 0); st = np.stack([np.where(f == 0, z, x), np.where(f == 1, z, y)], -1)

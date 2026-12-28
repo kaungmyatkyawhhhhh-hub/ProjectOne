@@ -92,7 +92,7 @@ local Lamps, Life, Finish = require("CarLamps"), require("LampLife"), require("C
 Life.show, Life.step = function() return false end, function() end -- (the unlock show and the extra lights have their own test: tools/moves/test_moves.py)
 
 local STRIP = {} -- looked at against real photos: here the inner lamp is only the day strip. A new name needs a look first
-for id in ("lambrini_huracan lambrini_performante lambrini_sto lambrini_sterrato lambrini_lp700 lambrini_lp750 lambrini_svj lambrini_svj63 lambrini_revuelto bentz_gls"):gmatch("%S+") do STRIP[id] = true end
+for id in ("lambrini_huracan lambrini_performante lambrini_sto lambrini_sterrato lambrini_lp700 lambrini_lp750 lambrini_svj lambrini_svj63 lambrini_revuelto bentz_gls bentz_cls63s bentz_cla45 bentz_g63"):gmatch("%S+") do STRIP[id] = true end
 
 ------------------------------------------------ a car as CarSkin builds it: the names, RED_PART and the shells
 local function build(id, list)

@@ -32,14 +32,6 @@ return {
 			{ at = Vector3.new(0.4846, 0.4052, 2.2687), face = Vector3.new(0.043, -0.0537, 0.9976), w = 0.4811, h = 0.1283 },
 		},
 	},
-	bentz_cls63s = {
-		shells = {},
-		wb = 2.874,
-		spots = {
-			{ at = Vector3.new(-0.5698, 0.4795, 2.5079), face = Vector3.new(-0.2151, 0.1928, 0.9574), w = 0.4295, h = 0.1288 },
-			{ at = Vector3.new(0.57, 0.4796, 2.5059), face = Vector3.new(0.2118, 0.1648, 0.9633), w = 0.4297, h = 0.1289 },
-		},
-	},
 	bentz_e400 = {
 		shells = { { name = "Body_Cube0181Mtl_37" }, { name = "Body_Mesheslights00141_diff" }, { name = "Body_Mesheslights00231_diff" }, { name = "Body_Mesheslights00331_diff" }, { name = "Body_Mesheslights00421_diff" }, { name = "Body_Mesheslights00521_diff" }, { name = "Body_Mesheslights00621_diff" }, { name = "Body_Mesheslights0081_diff" }, { name = "Body_Mesheslights00911_diff" }, { name = "Body_Mesheslights01011_diff" }, { name = "SeeThrough_Red_Glass" } },
 		spots = {},
@@ -74,10 +66,6 @@ return {
 	},
 	bnw_750li = {
 		shells = { { name = "Body_Material_167" }, { name = "SeeThrough_BackLights_Glass_Red" } },
-		spots = {},
-	},
-	bnw_m3_f80 = {
-		shells = { { name = "SeeThrough_r_glass" } },
 		spots = {},
 	},
 	bnw_m4_f82 = {

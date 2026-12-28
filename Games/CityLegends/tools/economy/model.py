@@ -339,6 +339,7 @@ LOCAL_IDS = {  # id (base car) -> reason
     "bnw_540i": "BMW 5: common", "bnw_330i_g20": "BMW 3: common", "bnw_x6": "BMW X: common with the rich", "bnw_x7": "BMW X: common with the rich",
     "bnw_750li": "BMW 7: business cars", "bentz_e400": "Mercedes E: common", "bentz_e63s": "AMG E, rare?", "bentz_s65_w221": "S-Class: common with the rich",
     "bentz_s63": "S-Class", "bentz_s680": "Maybach: a few", "bentz_gle53": "GLE: common", "bentz_g63": "G-Class: popular with the rich",
+    "bentz_cls63s": "owner: Local (28 Dec)", "bentz_cla45": "owner: Local (28 Dec)", "lexis_lx570": "owner: Local (28 Dec)",
     "bentz_gls": "GLS Maybach: a few", "bentz_190e": "old Mercedes, the Evo II is rare?", "dearb_focus_rs": "Ford: sold, the RS is rare?",
     "ronin_cp9a": "Mitsubishi: JDM used import", "ronin_ct9a": "JDM", "ronin_cz4a": "JDM", "pleiad_gc8": "Subaru: JDM", "pleiad_gdb": "JDM", "pleiad_zc6": "JDM",
     "rolls_cullinan": "a few Rolls in Yangon", "rolls_wraith": "a few Rolls in Yangon?", "bentlee_bentayga": "a few Bentleys", "lambrini_urusp": "one or two Urus in Yangon?",
@@ -352,7 +353,7 @@ for _i in ("bentz_190e", "dearb_focus_rs", "bentz_e63s"):
     LOCAL_IDS.pop(_i, None)
 IMPORT_IDS = {"bnw_m3_e92": "M cars not sold in MM", "bnw_m3_f80": "M cars not sold in MM", "bnw_m4_f82": "M cars not sold in MM",
               "bnw_m5_e60": "M cars not sold in MM", "bnw_m6_v10": "M cars not sold in MM", "bnw_m5_f10": "M cars not sold in MM",
-              "bnw_m5_f90": "M cars not sold in MM", "bnw_m8gc": "M cars not sold in MM", "bentz_cls63s": "AMG import",
+              "bnw_m5_f90": "M cars not sold in MM", "bnw_m8gc": "M cars not sold in MM",
               "bentz_gt63s": "AMG GT import", "bentz_sl65bs": "Black Series: collector", "bentz_sls": "collector supercar",
               "dodger_challenger": "US muscle, LHD import", "chevo_camaro": "US muscle", "chevo_c7": "US muscle",
               "porsha_gt3": "track car", "bentlee_contgt": "rare?", "brabos_g63": "tuner G: import", "lexis_lfa": "collector, 500 built",

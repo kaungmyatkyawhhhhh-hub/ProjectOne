@@ -37,13 +37,13 @@ end
 -- indicators by LED (all others: bulbs)
 LampLife.TURN_LED = set({ "audy_r8_4s", "lambrini_lp700", "lambrini_lp750", "lambrini_svj", "lambrini_svj63", "lambrini_huracan", "lambrini_performante", "lambrini_sto",
 	"lambrini_sterrato", "lambrini_urusp", "lambrini_revuelto", "bugotti_chiron", "bugotti_chiron_pursport", "bugotti_chiron_supersport", "bnw_m5_f90", "bnw_330i_g20",
-	"bnw_m4_f82", "bentlee_bentayga", "bentz_gls", "bentz_s680", "porsha_gt3", "astin_dbx", "ferrara_458spider", "ferrara_458speciale", "ferrara_california", "mclaran_12c", "bentz_sls", "lexis_lfa", "lexis_lfa_circuit" })
+	"bnw_m4_f82", "bentlee_bentayga", "bentz_gls", "bentz_s680", "porsha_gt3", "astin_dbx", "ferrara_458spider", "ferrara_458speciale", "ferrara_california", "mclaran_12c", "bentz_sls", "lexis_lfa", "lexis_lfa_circuit", "bentz_cls63s", "lexis_lx570", "bnw_m3_f80" })
 -- tail and brake lamps by LED (all others: bulbs)
 LampLife.TAIL_LED = set({ "audy_r8", "audy_r8_lw", "audy_r8_4s", "lambrini_lp560", "lambrini_lp570", "lambrini_lp640", "lambrini_lp670", "lambrini_lp700", "lambrini_lp750", "lambrini_svj",
 	"lambrini_svj63", "lambrini_huracan", "lambrini_performante", "lambrini_sto", "lambrini_sterrato", "lambrini_urusp", "lambrini_revuelto", "bugotti_veyron", "bugotti_veyron_sport",
 	"bugotti_veyron_top", "bugotti_chiron", "bugotti_chiron_pursport", "bugotti_chiron_supersport", "bnw_m5_e60", "bnw_m3_e92", "bnw_m5_f90", "bnw_330i_g20", "bnw_m4_f82", "bentlee_bentayga",
 	"bentz_gls", "bentz_s680", "bentz_sls", "bentz_sl65bs", "porsha_gt3", "astin_dbx", "ferrara_599", "ferrara_458spider", "ferrara_458speciale", "ferrara_california", "mclaran_12c",
-	"lexis_lfa", "lexis_lfa_circuit", "nisun_gtr", "ronin_cz4a", "pleiad_zc6", "nisun_350z" })
+	"lexis_lfa", "lexis_lfa_circuit", "nisun_gtr", "ronin_cz4a", "pleiad_zc6", "nisun_350z", "bentz_cls63s", "bentz_cla45", "lexis_lx570", "bnw_m3_f80" })
 -- halogen low beams
 LampLife.HEAD_BULB = set({ "toyoka_ae86", "toyoka_chaser", "toyoka_supra_mk4", "ronin_cp9a", "ronin_cp9a_champ", "pleiad_gc8", "lambrini_countach" })
 -- front strips that wake up with a little show when the engine starts: only where it is proven (the maker's own welcome light:

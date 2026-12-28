@@ -61,6 +61,7 @@ CarLamps.CARS = {
 	ronin_ct9a = true, ronin_cz4a = true, pleiad_gdb = true, pleiad_zc6 = true, -- (the models' own lamps, imported 2026-12-07)
 	bentlee_contgt = true, astin_dbx = true, bentz_sl65bs = true, bnw_330i_g20 = true, -- (shells cut in Studio from the models' own lamps, tools/lamps/lampfx_studio.py, 2026-11-21)
 	bentz_sls = true, ferrara_599 = true, mclaran_12c = true, nisun_350z = true, -- (the same, 2026-11-21)
+	bentz_cls63s = true, bentz_cla45 = true, bentz_g63 = true, lexis_lx570 = true, bnw_m3_f80 = true, -- (the new models' own lamps, 2026-12-28; names: tools/newcar/lamp_names.json)
 } :: { [string]: boolean }
 
 -- (28 Dec 2026) the cars whose inner lamp (LampFx_HeadCore) is only the daytime strip, looked at one by one against real
@@ -71,7 +72,7 @@ CarLamps.CARS = {
 CarLamps.DAY_STRIP = {
 	lambrini_huracan = true, lambrini_performante = true, lambrini_sto = true, lambrini_sterrato = true,
 	lambrini_lp700 = true, lambrini_lp750 = true, lambrini_svj = true, lambrini_svj63 = true, lambrini_revuelto = true,
-	bentz_gls = true,
+	bentz_gls = true, bentz_cls63s = true, bentz_cla45 = true, bentz_g63 = true,
 } :: { [string]: boolean }
 
 -- the real car's lamps by model and year: warm halogen, cool xenon, white LED (shells and beams)
@@ -85,12 +86,12 @@ CarLamps.TINT = {
 	lambrini_lp560 = XENON, lambrini_lp570 = XENON, lambrini_lp640 = XENON, lambrini_lp670 = XENON, lambrini_lp700 = XENON,
 	lambrini_lp750 = XENON, ferrara_458spider = XENON, ferrara_458speciale = XENON, ferrara_california = XENON,
 	bugotti_veyron = XENON, bugotti_veyron_sport = XENON, bugotti_veyron_top = XENON,
-	lexis_lfa = XENON, lexis_lfa_circuit = XENON, dearb_focus_rs = XENON,
-	audy_r8_4s = LED, bnw_m4_f82 = LED, bnw_m5_f90 = LED,
+	lexis_lfa = XENON, lexis_lfa_circuit = XENON, bentz_cla45 = XENON, bentz_g63 = XENON, dearb_focus_rs = XENON,
+	audy_r8_4s = LED, bnw_m4_f82 = LED, bnw_m3_f80 = LED, bnw_m5_f90 = LED,
 	bugotti_chiron = LED, bugotti_chiron_pursport = LED, bugotti_chiron_supersport = LED,
 	lambrini_huracan = LED, lambrini_performante = LED, lambrini_sto = LED, lambrini_sterrato = LED, lambrini_svj = LED,
 	lambrini_svj63 = LED, lambrini_revuelto = LED, lambrini_urusp = LED,
-	bentlee_bentayga = LED, bentz_gls = LED, bentz_s680 = LED, porsha_gt3 = LED,
+	bentlee_bentayga = LED, bentz_gls = LED, bentz_s680 = LED, bentz_cls63s = LED, lexis_lx570 = LED, porsha_gt3 = LED,
 	bentlee_contgt = XENON, bentz_sl65bs = XENON, astin_dbx = LED, bnw_330i_g20 = LED,
 	bentz_sls = XENON, ferrara_599 = XENON, mclaran_12c = XENON, nisun_350z = XENON,
 } :: { [string]: Color3 }
@@ -324,7 +325,6 @@ local function makeHalos(c: Car)
 			g.Name = "LampHalo"
 			g.Adornee = ref
 			g.Size = UDim2.fromScale(d, d) -- (studs)
-			g.StudsOffset = Vector3.new(0, 0, L.HaloAhead)
 			g.LightInfluence = 0
 			g.Brightness = L.HaloBrightness
 			g.MaxDistance = L.HaloDistance
@@ -374,6 +374,9 @@ local function applyBeam(c: Car, beam: string)
 		set(c, "HeadGlass", if coverOnly then L.CoverOnlyGlass * L.HighGlass else 1, colour)
 	end
 	local lit = beam == "low" or beam == "high"
+	-- (28 Dec) LampFx_HeadLow: the low beam's own lens on a car whose HeadCore is only the day strip (G63, CLS): dark by day
+	local k = if beam == "high" then 1 else L.LowCoreLit
+	set(c, "HeadLow", if lit then 0 else 1, Color3.new(colour.R * k, colour.G * k, colour.B * k))
 	if lit and not c.halos then
 		makeHalos(c)
 	end
@@ -411,6 +414,10 @@ local function haloFacing(c: Car, cam: Vector3)
 	local facing = if to.Magnitude > 1 then c.root.CFrame.LookVector:Dot(to.Unit) else 0
 	local strength = math.clamp((facing - 0.05) / 0.6, 0, 1) * (1 - (if c.beam == "high" then L.HaloHigh else L.HaloLow))
 	for _, i in c.halos or {} do
+		-- (28 Dec) nearer along the line from the lamp to your eye: straight ahead of the camera it slid half a metre off the lamp
+		local g = i.Parent :: BillboardGui
+		local lamp = (g.Adornee :: BasePart).Position
+		g.StudsOffsetWorldSpace = (cam - lamp) * math.min(L.HaloAhead / math.max((cam - lamp).Magnitude, 0.1), 0.3)
 		i.ImageTransparency = 1 - strength * 0.6
 		;(i :: any).Core.ImageTransparency = 1 - math.min(1, strength * 1.5)
 	end

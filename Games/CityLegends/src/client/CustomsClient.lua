@@ -122,6 +122,7 @@ end
 type Roof = { roof: { string }?, paint: { string }?, soft: boolean?, stripes: boolean? }
 local ROOFS: { [string]: Roof } = {
 	bnw_m3_e92 = { roof = { "110386647397352" } },
+	bnw_m3_f80 = { roof = { "127280853461250" } },
 	ferrara_599 = { roof = { "105569073655463" } },
 	lambrini_lp560 = { roof = { "92124535587175" }, soft = true },
 	lambrini_performante = { roof = { "101945992323100" }, soft = true },

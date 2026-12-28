@@ -25,6 +25,7 @@ return {
 	"Horizon R35 model by Ddiaz Design (CC BY-NC-SA 4.0)",
 	"Bavarica Werkz F90 model by Ddiaz Design (CC BY-NC-SA 4.0)",
 	"Bavarica Werkz F82 model by Ddiaz Design (CC BY-NC-SA 4.0)",
+	"Bavarica Werkz F80: front parts from the F82 model by Ddiaz Design (CC BY-NC-SA 4.0), the rest our own",
 	"Stuttgart 991.2 Track model by Ddiaz Design (CC BY-NC-SA 4.0)",
 	"Bavarica Werkz E92 V8 model by Ddiaz Design (CC BY-NC-SA 4.0)",
 	"Apex JZX100 Tourer model by GT Cars: Hyperspeed (CC BY 4.0)",
@@ -34,6 +35,10 @@ return {
 	"Ronin CP9A model by Ddiaz Design (CC BY-NC-SA 4.0)",
 	"Pleiad GC8 Wide model by Ddiaz Design (CC BY-NC-SA 4.0)",
 	"Horizon BNR34 model: \"GTR-r34\" by ARjun.JS (CC BY 4.0)",
+	"Tri-Star Silber C218 V8 S: body based on a model by tonielpro520 (CC BY), changed by us",
+	"Tri-Star Silber C117 Turbo: body based on a model by snowcappedandescrash (Sketchfab Free Standard), changed by us",
+	"Tri-Star Silber W463 V8: sizes and inside after models by Sxi.Sai and Lexyc16 (CC BY), changed by us",
+	"Stealth-Apex J200: body based on a model by VladGolik (CC BY), changed by us",
 	"Car trailer: \"Flatbed Baked\" by 3DE_Study (CC BY 4.0)",
 	"Map shape: © OpenStreetMap contributors (ODbL)",
 }

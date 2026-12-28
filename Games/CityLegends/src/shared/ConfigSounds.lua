@@ -1073,6 +1073,7 @@ return function(Config)
 			bnw_m5_e60 = { family = "V10_S85" },
 			bnw_m3_e92 = { family = "V8_S65" },
 			bnw_m4_f82 = { family = "I6_TWINTURBO" },
+			bnw_m3_f80 = { family = "I6_TWINTURBO" }, -- the same engine
 			bnw_m5_f90 = { family = "V8_S63" },
 			bentlee_bentayga = { family = "V8_VW40", volume = 0.8, tone = { high = -4 } }, -- quieter and softer than the tuned RS7
 			nisun_gtr = { family = "V6_TWINTURBO" },
@@ -1099,6 +1100,11 @@ return function(Config)
 			pleiad_gc8 = { family = "B4_EJ", with = RALLY, volume = 1.15, tone = { low = 1, drive = 0.08 }, bands = { shots = { Pops = 1.3 } } }, -- loud, rally bangs
 			pleiad_gdb = { family = "B4_EJ", with = GDB },
 			pleiad_zc6 = { family = "B4_FA20", volume = 0.95 },
+			-- (2026-12-28) four new cars on sets the game has (stand-ins until the owner has listened)
+			bentz_cls63s = { family = "V8_M177", volume = 1.05, tone = { low = 1, drive = 0.05 }, bands = { shots = { Pops = 1.1 } } },
+			bentz_g63 = { family = "V8_M177", volume = 1.1, tone = { low = 3, high = -1 }, bands = { shots = { Pops = 0.8 } } }, -- deeper: side pipes
+			bentz_cla45 = { family = "I4_ECOBOOST", tone = { low = 1, drive = 0.06 } }, -- raspy, pops
+			lexis_lx570 = { family = "V8_CROSSPLANE", volume = 0.55, tone = { high = -6 }, bands = { liftPops = false, coast = { mid = -5, high = -14 } } }, -- quiet, smooth, no pops
 		}
 		local PARTS = { "Start", "Idle", "Low", "Mid", "High", "Launch", "Crackle", "Redline", "Shift", "Downshift", "ShiftPop", "Pops", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2", "BlowOff", "EWhine", "Pull" }
 		local function merged(a: any, b: any): any
