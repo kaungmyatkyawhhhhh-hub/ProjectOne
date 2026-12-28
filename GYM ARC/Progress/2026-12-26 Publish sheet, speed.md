@@ -5,9 +5,9 @@ created: 2026-12-26
 # Publish sheet: October body, fixes, faster on cheap phones
 
 > # WAIT: do not publish yet
-> (28 Dec) You asked for all the frame-rate fixes before publishing. They are not in yet, so the version below is not the one to publish. This line comes off when FULL has passed on the last version and the version number here is updated.
+> (28 Dec, evening) The frame-rate fixes that passed are in **v5315**. FULL ran on v5307 (29 pass, 1 check that fails now and then); after it only the lifting screen's flame changed, checked with the short test. One thing is still open: at growth spurt 25 the hip thrust plate goes through the arm. This line comes off when the coordinator says so.
 >
-> **Never publish or restore v5275, v5276, v5278, v5279, v5290, v5291 or v5292:** automatic saves with the test switch FreshPlayer on.
+> **Never publish or restore v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314:** automatic saves made while test switches were on.
 
 > **28 Dec, v5274 (not the version to publish, see WAIT above).** It has all of v5238 plus: less memory, lighter scripts, people in the gym walking and stopping more smoothly, a fps report, and a light plate for phones that is still switched **off** (it looks darker; to be repaired). Newer numbers on top of v5274 may be another session's work: ask before publishing.
 
