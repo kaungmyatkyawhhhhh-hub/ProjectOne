@@ -20,7 +20,7 @@ def main(src,dst):
     # paint: cut, new skin, sensors
     (a,),f=front2.build([OP]); (a,),r=rear2.build([a],rear0.edge(OP)); [f.pop(k) for k in ('_S','_nose')]; pn=f.pop('paint_new'); rn=r.pop('paint_new')
     both_=cat(a,pn); cl=side.corner_low(both_); a=side.corner_low_cut(a); pn=side.corner_low_cut(pn); P=cat(a,pn,rn,cl); N=np.concatenate([smooth(a,40),smooth(pn,55),smooth(rn,40),side.low_normals(cl,both_)]); NW=weld_normals(P,N,OP,ON); NR=weld_normals(P,N,OP,ON,.003,50); NW=np.where((P[:,:,1]>1.6)[:,:,None],NR,NW); w=(P[:,:,1]>-1.6)|(P[:,:,2]>.42); N=np.where(w[:,:,None],NW,N); kv=lambda T:[r.tobytes() for r in np.round(T.reshape(len(T),9)*1e4).astype(np.int64)]; old=dict(zip(kv(OP),range(len(OP))))
-    kp=kv(P); ok=np.array([k in old for k in kp]); N[ok]=ON[[old[k] for k in kp if k in old]]; P,N,K=gaps.open_up(P,N,ok,[photo.on('intake',[(1097,223),(1120,240),(1152,261),(1210,266),(1262,250)],np.concatenate([P,P[:,::-1]*[-1,1,1]]))*[-1,1,1]]); KK=K
+    kp=kv(P); ok=np.array([k in old for k in kp]); N[ok]=ON[[old[k] for k in kp if k in old]]; P,N,K=gaps.open_up(P,N,ok,[photo.on('intake',[(1098,243),(1111,262),(1152,269),(1210,271),(1255,266),(1280,251),(1263,230)],np.concatenate([P,P[:,::-1]*[-1,1,1]]))*[-1,1,1]]); KK=K
     (P,),(N,),dark=side.sensors([P],[N]); add('Body_Paint',P,N); add('Body_Trim',dark)
     for o in (f,r,grille.build(ring)):
         for k,v in o.items():
@@ -51,7 +51,7 @@ def main(src,dst):
     for k in out: nrm.setdefault(k,smooth(out[k],40)); assert not np.isnan(out[k]).any(),k; print(f'{k:26}{len(out[k]):7}')
     print('all',sum(map(len,out.values()))); 
     # soft shading in the corners (the same recipe as the G 63's: tools/newcar/g63/pack.py)
-    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','g63')); import pack; ao=pack.ambient({k:(out[k],nrm[k]) for k in out}); plain=('SeeThrough','LampFx','Chrome','Mirror','LampStrip','LampGuide','LampWhite')
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','g63')); import pack; ao=pack.ambient({k:(out[k],nrm[k]) for k in out}); plain=('SeeThrough','LampFx','Chrome','Mirror','LampStrip','LampGuide','LampWhite','LampRed','LampBow','LampStop')
     ao={k:np.ones_like(v) if any(w in k for w in plain) else (lambda low:low+(1-low)*np.clip(v*1.25,0,1))(.62 if 'Paint' in k else .45) for k,v in ao.items()}
     np.savez(dst,**{k+'/p':out[k] for k in out},**{k+'/n':nrm[k] for k in out},**{k+'/a':ao[k] for k in out})
 if __name__=='__main__': main(*sys.argv[1:3])

@@ -120,8 +120,8 @@ def take(c, O, o):
             continue
         if i in ('2.27', '2.29', '2.21', '2.64'): s = np.where(s == 9, 10, s)
         if i[0] == 'B': put(c, O, i, 'Hard', (24, 24, 26), s != 3); put(c, O, i, 'Metal', o['trim'], s == 3); continue
-        low = (s == 4) & (mid[:, 1] < .02) & (i in ('1.0', '2.0', '3.0')) | (s == 8); put(c, O, i, 'Carpet', o['carpet'], low, .12, size=.3); s = np.where(low, -1, s); put(c, O, i, o['dash'], R.get(i, o['dashcol']), s == 6, .10)
-        if o['rail'] != 'Metal' and i in ('1.0', '3.0'): x = np.abs(mid[:, 0]); q = (s == 3) & (x > .080) & (x < .165) & (mid[:, 2] > -.42); put(c, O, i, o['rail'], (40, 40, 42), q); s = np.where(q, -1, s)      # the two long rails beside the console: carbon in the track car
+        low = (s == 4) & (mid[:, 1] < .02) & (i in ('1.0', '2.0', '3.0')) | (s == 8); put(c, O, i, 'Carpet', o['carpet'], low, .12, size=.3); s = np.where(low, -1, s); put(c, O, i, o['dash'], R.get(i, o['dashcol']), s == 6, .10 if o['dash'] == 'Leather' else .20)
+        if o['rail'] != 'Metal' and i in ('1.0', '3.0'): x = np.abs(mid[:, 0]); q = (s == 3) & (x > .080) & (x < .165) & (mid[:, 2] > -.42); put(c, O, i, o['rail'], (62, 62, 65), q); s = np.where(q, -1, s)      # the two long rails beside the console: carbon in the track car
         put(c, O, i, 'Hard', (22, 22, 24), np.isin(s, (2, 5, 12, 13)) | (s == 9) & (y >= 892), .10); put(c, O, i, 'Metal', o['tusk'] if abs(O.mid(i)[0]) > .60 and O.mid(i)[1] < .02 else o['trim'], s == 3); put(c, O, i, 'Metal', (120, 120, 122), s == 10)
         put(c, O, i, 'Suede', (40, 40, 42), s == 4, .06); put(c, O, i, 'Hard', (22, 22, 24), s == 7); put(c, O, i, 'Detail', None or (255,)*3, s == 1, sw='glass'); put(c, O, i, 'Detail', (255,)*3, np.isin(s, (0, 11)), sw='red')
         put(c, O, i, 'Detail', (255,)*3, (s == 9) & (y < 892), sw='signs')
@@ -151,12 +151,12 @@ def on(p, up=(0, 1, 0)):
     """The frame of a little flat label."""
     f = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]).sum(0); q = p.reshape(-1, 3); return Fr.look((q.min(0)+q.max(0))/2, f, up)
 def wheel(c, O, o):
-    ids = ['2.57', '2.58', '2.61', '2.81', '2.82', '2.84']+O.within('3.', (-.62, -.10, -.235), (-.17, .23, .02)); stay = lambda i: O.mid(i)[2]-o['move'][2] > -.080      # (the wheel that turns today is 3 % too flat, its carbon does not meet the grips: this is the other copy, true to size)
+    ids = ['2.57', '2.61', '2.81', '2.82', '2.84']+O.within('3.', (-.62, -.10, -.235), (-.17, .23, .02)); stay = lambda i: O.mid(i)[2]-o['move'][2] > -.080      # (the wheel that turns today is 3 % too flat, its carbon does not meet the grips: this is the other copy, true to size)
     for i in ids:
         s = O.slot[i]; m = O.p[i].mean(1); x, y, z = O.mid(i); O.used.add(i)
         if stay(i):
             r = np.hypot(m[:, 0]-CX, (m[:, 1]-.066)*1.0); lea = s == 6; put(c, O, i, 'WheelMetal', o['frame'], np.isin(s, (3, 10))); put(c, O, i, 'Wheel', o['grip'], lea & (r > .092)); put(c, O, i, 'Wheel', INKY, (lea & (r <= .092)) | np.isin(s, (2, 5, 12, 13, 0, 7, 9, 1))); continue
-        part = {'2.57': 'StalkTurn', '2.58': 'StalkTurn', '3.31': 'StalkTurn', '3.32': 'StalkTurn', '3.53': 'StalkWipe', '3.57': 'StalkWipe', '3.59': 'StalkWipe', '3.34': 'PaddleL', '3.33': 'PaddleL', '3.35': 'PaddleL', '3.36': 'PaddleL', '3.50': 'PaddleR', '3.52': 'PaddleR', '3.56': 'PaddleR'}.get(i)
+        part = {'2.57': 'StalkTurn', '3.31': 'StalkTurn', '3.32': 'StalkTurn', '3.53': 'StalkWipe', '3.57': 'StalkWipe', '3.59': 'StalkWipe', '3.34': 'PaddleL', '3.33': 'PaddleL', '3.35': 'PaddleL', '3.36': 'PaddleL', '3.50': 'PaddleR', '3.52': 'PaddleR', '3.56': 'PaddleR'}.get(i)
         if part: put(c, O, i, part, (22, 22, 24) if part[0] == 'S' else o['paddle'], None if part[0] == 'S' else s == 3); part[0] == 'P' and put(c, O, i, part, (30, 30, 31), s != 3); continue
         put(c, O, i, 'Metal', o['trim'], np.isin(s, (3, 10))); put(c, O, i, 'Detail', (255,)*3, s == 0, sw='red'); put(c, O, i, 'Hard', (22, 22, 24), ~np.isin(s, (0, 3, 10)), .06)
     for i in ('c0', 'c1'): put(c, O, i, 'Pad', (46, 46, 48)); O.used.add(i)

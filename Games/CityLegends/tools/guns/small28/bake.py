@@ -48,7 +48,10 @@ def unseen(L, moved, rays=220):
             for _ in range(min(20, int(a * 12))): u, v = sorted((rnd.random(), rnd.random())); pts.append(A * u + B * (v - u) + C * (1 - v))
             if any(d.dot(nr) > .03 and t.ray_cast(q + nr * .004, d, 60)[0] is None for q in pts for d in D): keep[n].add(i)
     for o in L:
-        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); g = [f for f in bm.faces if f.index not in keep[o.name]]; print('  unseen', o.name, len(g), 'of', len(bm.faces)); bmesh.ops.delete(bm, geom=g, context='FACES'); bm.to_mesh(o.data); bm.free()
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); k = keep[o.name]; thin = lambda f: 2 * f.calc_area() / max(1e-9, max(e.calc_length() for e in f.edges)) < .06
+        for _ in range(3):      # a hair-thin face that carries on a visible one stays, or a black crack opens
+            k |= {f.index for f in bm.faces if f.index not in k and thin(f) and any(q.index in k and q.normal.dot(f.normal) > .75 for e in f.edges for q in e.link_faces if q is not f)}
+        g = [f for f in bm.faces if f.index not in keep[o.name]]; print('  unseen', o.name, len(g), 'of', len(bm.faces)); bmesh.ops.delete(bm, geom=g, context='FACES'); bm.to_mesh(o.data); bm.free()
 
 
 def clash(L, N=2048):
@@ -65,24 +68,44 @@ def clash(L, N=2048):
     return bad
 
 
+def stretch(L):
+    """Faces whose place in the picture does not have the shape of the face: [(area, part, index)], biggest first."""
+    out = []
+    for o in L:
+        u = o.data.uv_layers[0].data; v = o.data.vertices; R = []
+        for p in o.data.polygons:
+            a, b, c = [v[i].co for i in list(p.vertices)[:3]]; q = [u[i].uv for i in list(p.loop_indices)[:3]]; e = [(b - a).length, (c - b).length, (a - c).length]; f = [(q[1] - q[0]).length, (q[2] - q[1]).length, (q[0] - q[2]).length]
+            if min(e) > .004: r = [y / x for x, y in zip(e, f)]; R.append((p.area, o.name, p.index, max(r) / max(1e-9, min(r))))
+        out += [x[:3] for x in R if x[3] > 4]
+    return sorted(out, reverse=True)
+
+
+def tidy(L):
+    """Double and broken faces out BEFORE the unwrap: Blender drops them halfway and the coordinates slip to the wrong faces."""
+    for o in L:
+        n = len(o.data.polygons); o.data.validate(verbose=False, clean_customdata=False); o.data.update()
+        if len(o.data.polygons) != n: print('  tidy', o.name, n, '->', len(o.data.polygons))
+
+
 def pack(L, margin):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin=margin, margin_method='FRACTION', shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
 
 
 def unwrap(L, small=('inner',), margin=.0024, angle=66):
+    count = lambda: [len(o.data.polygons) for o in L]; print('  faces before', count()); tidy(L); print('  faces tidy', count())
     bpy.ops.object.select_all(action='DESELECT')
     for o in L:
         o.select_set(True)
         while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
         o.data.uv_layers.new(name='UVMap')
     bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=0, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=0, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT'); print('  faces unwrapped', count(), 'stretched', len(stretch(L)), stretch(L)[:3])
     for o in L:      # what nobody looks into gets few pixels, painted dots are tiny and get more. Shifted, so they come loose from their neighbours
         k = {i: .3 if m.name in small else 3. for i, m in enumerate(o.data.materials) if m.name in small + ('dot', 'red')}; u = o.data.uv_layers[0].data
         for p in o.data.polygons:
             if p.material_index in k:
                 for i in p.loop_indices: u[i].uv = (u[i].uv.x * k[p.material_index] + 5 + 5 * p.material_index, u[i].uv.y * k[p.material_index])
-    pack(L, margin)
+    pack(L, margin); print('  packed', count(), 'stretched', len(stretch(L)))
     for go in range(6):
         bad = clash(L); print('  UV overlaps:', len(bad))
         if not bad: break
@@ -92,6 +115,7 @@ def unwrap(L, small=('inner',), margin=.0024, angle=66):
                 if (o.name, p.index) in bad:
                     for i in p.loop_indices: u[i].uv = (u[i].uv.x + 3 + go + (p.index * .618 % 1 * 40 if go > 2 else 0), u[i].uv.y)
         pack(L, margin)
+    w = stretch(L); print('  at the end', count(), 'stretched', len(w), w[:5])
     a = 0.
     for o in L:
         u = np.zeros(len(o.data.loops) * 2); o.data.uv_layers[0].data.foreach_get('uv', u); u = u.reshape(-1, 2)

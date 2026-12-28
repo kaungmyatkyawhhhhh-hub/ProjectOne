@@ -69,9 +69,11 @@ def inner_paint(B):
 
 def clean(B, H=.0035):
     """no two faces that look the same way closer than 3.5 mm: the hidden one goes, a half hidden one is cut finer and its hidden bits go"""
-    for n in [n for n in B if n.startswith("SeeThrough")]:   # the sunroof glass lay there twice
-        p = B[n][0]; c = np.round(np.c_[np.sort(p.reshape(len(p), 9), axis=1) / 1e-3, face_n(p)]).astype(int); _, i = np.unique(c, axis=0, return_index=True); i.sort()
-        if len(i) < len(p): print("CLEAN twice", n, len(p) - len(i)); B[n] = [x[i] for x in B[n]]
+    have = set()   # the very same face twice (the sunroof's lining was there in glass and in black): the solid one stays
+    for n in sorted((n for n in B if not n.startswith(("LampFx", "Body_Cabin"))), key=lambda n: (not SOLID(n), n)):
+        p = B[n][0]; c = [tuple(x) for x in np.round(np.c_[np.sort(p.reshape(len(p), 9), axis=1) / 1e-3, face_n(p)]).astype(int)]; k = np.zeros(len(p), bool)
+        for t, x in enumerate(c): k[t] = x not in have; have.add(x)
+        if not k.all(): print("CLEAN twice", n, (~k).sum()); B[n] = [x[k] for x in B[n]]
     names = [n for n in sorted(B) if SOLID(n) or n.startswith("SeeThrough_Window")]; P = np.concatenate([B[n][0] for n in names]); part = np.repeat(np.arange(len(names)), [len(B[n][0]) for n in names]); F = face_n(P)
     door = np.array([n.rsplit("_", 1)[1] if n.rsplit("_", 1)[-1] in ("DL", "DR", "DL2", "DR2") else "" for n in names]); solid = np.array([SOLID(n) for n in names]); rank = np.array([("SeeThrough", "Body_Under", "Body_Trim_Inner", "Body_Grille_Back", "Body_Trim", "Body_Paint", "Body_Trim2", "Body_Grille", "Body_Chrome", "Body_").index(max((x for x in ("SeeThrough", "Body_Under", "Body_Trim_Inner", "Body_Grille_Back", "Body_Trim", "Body_Paint", "Body_Trim2", "Body_Grille", "Body_Chrome", "Body_") if n.startswith(x)), key=len)) for n in names])
     T = tree(P); S = np.array([[1, 1, 1], [8, 1, 1], [1, 8, 1], [1, 1, 8], [1, 1, .05], [.05, 1, 1], [1, .05, 1]]); S = S / S.sum(1, keepdims=True)
@@ -150,3 +152,9 @@ def pinholes(B, names=("Body_Chrome", "Body_Grille", "Body_Paint", "Body_Trim2",
             if np.linalg.norm(g) < 1e-8 or unit(g) @ m < .6: continue
             new += list(T); nn += [np.repeat(m[None], 3, 0)] * len(T)
         if new: put(B, name, np.array(new), np.array(nn)); print("PINHOLES", name, len(new), "small faces")
+
+
+def sunroof(B):
+    """the shut sunroof was there twice, in glass and in dull black: one panel in shiny black"""
+    box = lambda n: pick(B, n, 0, -.17, 1.74, .5, .32, 1.803); ring = lambda P: [tuple(x) for x in np.round(np.sort(P.reshape(len(P), 9), axis=1) / 1e-3).astype(int)]
+    k = box("SeeThrough_Window"); have = set(ring(B["SeeThrough_Window"][0][k])); j = np.array([x in have for x in ring(B["Body_Trim"][0])]); got = take(B, "Body_Trim", j); put(B, "Body_Trim2", got[0], got[1]); print("SUNROOF", k.sum(), j.sum())

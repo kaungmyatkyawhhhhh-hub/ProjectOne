@@ -14,7 +14,7 @@ def mat(name, col, rough=.5, metal=0., coat=0., trans=0., emit=0.):
         nt.links.new(f.outputs[0], x.inputs[0]); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(g.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs[0])
     return m
 lit = os.environ.get("LIT") == "1"
-M = {"Body_Paint": mat("paint", rgb, .30, .6 if max(rgb) < .7 else 0, 1.), "SeeThrough_Window": mat("glass", (.16, .19, .19), trans=1), "SeeThrough_Lens_Red": mat("redglass", (.95, .22, .30), trans=1), "SeeThrough_Lens_Head": mat("clear", (.97, .98, .99), trans=1)}
+M = {"Body_Paint": mat("paint", rgb, .30, .6 if max(rgb) < .7 else 0, 1.), "SeeThrough_Window": mat("glass", (.16, .19, .19), trans=1), "SeeThrough_Lens_Red": mat("redglass", (.92, .17, .50), trans=1), "SeeThrough_Lens_Head": mat("clear", (.97, .98, .99), trans=1)}
 if lit: M.update({"LampFx_Head": mat("led", (1, .97, .92), emit=14), "LampFx_Tail": mat("tl", (1, .03, .02), emit=7), "LampFx_Turn": mat("tn", (1, .35, .02), emit=6)})
 for o in [o for o in sc.objects if o.type == "MESH"]:
     if o.name.startswith("LampFx") and not (lit and any(o.name.startswith(k) for k in M)): o.hide_render = True; continue

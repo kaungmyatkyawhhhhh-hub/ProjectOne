@@ -13,9 +13,13 @@ class Lamp:
         """back and sides behind the lens"""
         a=s.rim; b=a+s.v*depth; W=grid(np.array([np.vstack([a+s.v*.0025,(a+s.v*.0025)[:1]]),np.vstack([b,b[:1]])])); m=W.mean(1); c=(s.rim+s.v*depth*.5).mean(0); f=((c-m)*flat(W)).sum(1)<0; W=W.copy()
         # sides look to the inside, seen by the nearest middle of the lamp
-        W2=W[:,::-1]; q=flat(W); mid=s.rim.mean(0); r=m-mid; r-=(r@s.v)[:,None]*s.v; k=(q*r).sum(1)>0; W[k]=W2[k]; return cat(s.L+s.v*depth,W)
+        W2=W[:,::-1]; q=flat(W); mid=s.rim.mean(0); r=m-mid; r-=(r@s.v)[:,None]*s.v; W=W2 if ((q*r).sum(1)*np.linalg.norm(np.cross(W[:,1]-W[:,0],W[:,2]-W[:,0]),axis=1)).sum()>0 else W; return cat(s.L+s.v*depth,W)
     def piece(s,px,d1,d2,step=.02,bev=.0012,soft=0,hole=None):
-        px=np.array(px,float); px=round_corners(px,soft,4) if soft else px; X=s.at(px,d1); q=Polygon(flatten(X,s.F)).buffer(0); big=s.big+s.v*d1
+        px=np.array(px,float); px=round_corners(px,soft,4) if soft else px; X=s.at(px,d1); q=Polygon(flatten(X,s.F)).buffer(0)
+        for d in (d1,d2): q=q.intersection(Polygon(flatten(s.rim+s.v*d,s.F)).buffer(0).buffer(-.0012))   # nothing goes through the housing's sides
+        q=max(shapely.get_parts(q),key=lambda g:g.area) if q.geom_type!="Polygon" else q
+        if q.area<2e-6: return np.zeros((0,3,3))
+        big=s.big+s.v*d1
         sf=lambda x:(lambda p:drape(p[:,:1]*s.F[0]+p[:,1:]*s.F[1]+s.F[2]*((X@s.F[2]).min()-1),s.big+s.v*x,s.F[2],back=0)); out=[]
         for g in shapely.get_parts(q.buffer(-bev)):
             if g.area<1e-6: continue
@@ -66,9 +70,9 @@ def tail(lens):
     bow=[(292,575),(400,535),(520,495),(700,455),(850,428),(985,392),(980,470),(955,550),(905,640),(830,720),(745,778),(660,782),(560,745),(450,715),(180,697),(182,688),(450,703),(570,730),(665,764),(738,761),(810,706),(880,625),(928,540),(950,465),(954,418),(850,442),(700,470),(525,510),(405,549),(296,586)]
     bow=curve(bow); ba=[(262,622),(400,603),(560,592),(740,578),(905,556)]; bb=[(262,637),(400,634),(560,633),(740,630),(868,622)]
     ua=[(420,556),(540,518),(700,484),(850,458),(938,440)]; ub=[(430,590),(560,578),(700,566),(820,556),(912,535)]
-    o['Body_LampBow']=L.piece(bow,.014,.043,.03); o['Body_LampWhite']=cat(*[L.piece(q,.020,.043,.05) for q in between(*rev,12,.06)]); o['Body_LampStop']=cat(*[L.piece(q,.020,.043,.05,.0010) for q in between(ba,bb,16,.07)])
-    o['Body_LampRed2']=cat(*[L.piece(q,.026,.043,.05,.002) for q in between(ua,ub,7,.06)],L.piece([(1012,470),(1096,452),(1100,466),(1008,484)],.016,.043,.03),L.piece([(1002,500),(1112,482),(1085,560),(1020,640),(950,690),(985,600)],.022,.043,.03,.003))
-    o['LampFx_TailL']=L.piece(bow,.0095,.0115,.03); o['LampFx_StopL']=cat(*[L.piece(q,.0155,.0175,.05,.0010) for q in between(ba,bb,16,.07)]); o['LampFx_TurnRL']=cat(*[L.piece(q,.0215,.0235,.05,.002) for q in between(ua,ub,7,.06)]); o['LampFx_RevL']=cat(*[L.piece(q,.0155,.0175,.05) for q in between(*rev,12,.06)])
+    o['Body_LampBow']=L.piece(bow,.014,.043,.03); o['Body_LampWhite']=cat(*[L.piece(q,.020,.043,.05) for q in between(*rev,12,.03)]); o['Body_LampStop']=cat(*[L.piece(q,.020,.043,.05,.0010) for q in between(ba,bb,16,.03)])
+    o['Body_LampRed2']=cat(*[L.piece(q,.026,.043,.05,.002) for q in between(ua,ub,7,.02)],L.piece([(1012,470),(1096,452),(1100,466),(1008,484)],.016,.043,.03),L.piece([(1002,500),(1112,482),(1085,560),(1020,640),(950,690),(985,600)],.022,.043,.03,.003))
+    o['LampFx_TailL']=L.piece(bow,.0095,.0115,.03); o['LampFx_StopL']=cat(*[L.piece(q,.0155,.0175,.05,.0010) for q in between(ba,bb,16,.03)]); o['LampFx_TurnRL']=cat(*[L.piece(q,.0215,.0235,.05,.002) for q in between(ua,ub,7,.02)]); o['LampFx_RevL']=cat(*[L.piece(q,.0155,.0175,.05) for q in between(*rev,12,.03)])
     red,b=edged(lens,.0025); o['Body_LampBlack']=b
     # over the reversing lamp the glass is clear
     q=Polygon(flatten(L.at(curve(np.vstack([rev[0],np.array(rev[1])[::-1]])),0.),L.F)).buffer(.0015); o['SeeThrough_Lens_Red']=clip(red,L.F,q,False); o['SeeThrough_Lens_Head']=clip(red,L.F,q,True); return o

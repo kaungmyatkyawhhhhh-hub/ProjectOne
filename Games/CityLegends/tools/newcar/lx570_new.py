@@ -73,5 +73,5 @@ def change(B, Z):
     import lx570_steps as st
     for n, (P, N, U) in B.items():   # corners lit from the wrong side (more than 60 degrees off their face): the face's own direction
         f = np.repeat(face_n(P)[:, None], 3, 1); bad = (unit(N) * f).sum(2) < .5; N[bad] = f[bad]
-    st.pinholes(B); st.badge(B); st.covers(B); st.tail(B); st.front(B); st.inner_paint(B); st.clean(B)
+    st.sunroof(B); st.pinholes(B); st.badge(B); st.covers(B); st.tail(B); st.front(B); st.inner_paint(B); st.clean(B)
     return B

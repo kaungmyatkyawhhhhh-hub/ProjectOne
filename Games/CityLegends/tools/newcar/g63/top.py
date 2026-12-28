@@ -42,7 +42,7 @@ def roof(B):
     g = rounded([(-.009, -.006), (.009, -.006), (.011, .0075), (.006, .0115), (-.006, .0115), (-.011, .0075)], .003, 3)     # rain gutter: sides, over the screen, over the tailgate
     ys = np.linspace(-.392, 2.0, 7); sweep(B, 'Body_Rubber', [(float(XS(y, 1.857))+.001, y, 1.8590) for y in ys], g, (1, 0, .12), True, sharp=50)
     zz = np.linspace(1.215, 1.856, 6); P = [(float(XS(-.5, z))-.0005, float(YW(z))-.0005, z) for z in zz]; sweep(B, 'Body_Rubber', P, rounded([(-.010, -.006), (.010, -.006), (.009, .0080), (-.009, .0080)], .003, 3), (.80, -.60, 0), True, sharp=50)
-    n = SCREEN(np.array([0., 1.8]))[1]; sweep(B, 'Body_Rubber', [(x, float(YW(1.868))-.001, 1.868) for x in np.linspace(-.752, .752, 5)], rounded([(-.0095, -.008), (.0095, -.008), (.008, .0125), (-.008, .0125)], .003, 3), n, sharp=50)
+    n = SCREEN(np.array([0., 1.8]))[1]; sweep(B, 'Body_Rubber', [(x, float(YW(1.868))-.001, 1.868) for x in np.linspace(-.752, .752, 5)], rounded([(-.0095, -.008), (.0095, -.008), (.008, .0138), (-.008, .0138)], .003, 3), n, sharp=50)
     sweep(B, 'Body_Rubber', [(x, float(YB(1.866))+.000, 1.866) for x in np.linspace(-.742, .742, 5)], rounded([(-.010, -.008), (.010, -.008), (.009, .010), (-.009, .010)], .003, 3), (0, 1, .2), sharp=50)
     c = np.array([0, -.30, float(zroof(0, -.30))]); ax = np.array([0, .30, 1.]); ax /= np.linalg.norm(ax); lathe(B, 'Body_Trim', c-ax*.003, (0, 0, 1), [(.021, 0), (.020, .006), (.013, .011), (0, .0115)], 24); lathe(B, 'Body_Trim', c, ax, [(.0080, .006), (.0055, .022), (.0042, .064), (.0028, .068), (0, .069)], 14)
 

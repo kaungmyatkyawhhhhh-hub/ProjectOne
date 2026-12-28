@@ -7,8 +7,8 @@ gz = lambda y, d=0.: .35 + (y - 2.) * SL + d
 
 
 def materials():
-    Y = (.78, .50, .012)
-    look.make('shell', look.plastic(Y, (.36, .52), .0022, .42, (.86, .66, .16), 26, .55, .6, seam=True)); look.make('rough', look.plastic(Y, (.48, .62), .0075, .36, (.84, .62, .12), 15, .75, .3))      # smooth shell, grippy shell
+    Y = (.80, .585, .014)
+    look.make('shell', look.plastic(Y, (.30, .44), .0022, .42, (.88, .74, .20), 26, .55, .6, seam=True)); look.make('rough', look.plastic(Y, (.48, .62), .0075, .36, (.86, .71, .16), 15, .75, .3))      # smooth shell, grippy shell
     look.make('black', look.plastic((.030, .030, .032), (.42, .58), .0035, .5, (.12, .12, .12), 24, .45, .5)); look.make('rubber', look.plastic((.024, .024, .025), (.62, .78), .006, .45, (.075, .075, .075), 13, .7, .2))
     look.make('screw', look.metal((.13, .13, .135), (.5, .49, .47), (.3, .42), .62, .26, .5, seed=9)); look.make('bare', look.metal((.50, .49, .47), (.68, .67, .65), (.24, .36), .45, .2, .7, tint=(.32, .28, .23), seed=3)); look.make('brass', look.metal((.66, .43, .16), (.86, .66, .33), (.27, .42), .5, .22, .7, tint=(.32, .2, .09), seed=5))
     look.make('lens', look.flat((.05, .055, .065), .12, 0.)); look.make('lamp', look.flat((.72, .74, .74), .15, .7)); look.make('red', look.flat((.55, .02, .015), .2)); look.make('dot', look.flat((.75, .74, .68), .45)); look.make('inner', look.flat((.016, .016, .018), .6, 0.)); look.make('glow', look.flat((.62, .90, 1.), .3))
@@ -80,4 +80,4 @@ BUDGET = {}
 MOVED = dict(StunDoorTop=(0, 60, 0), StunDoorLow=(0, -60, 0))
 POINTS = dict(Grip=(0, 0, 0), OffHand=(0, 2., -2.), Muzzle=(0, 5.6, -11.73), ContactTop=(0, TOP, -11.67), ContactLow=(0, LOW, -11.67))
 PARTS = dict(StunCell=dict(pivot=(0, 5.6, -4.0), move='glows (both sides, five bars)'), StunDoorTop=dict(pivot=(0, 7.15, -11.26), move='flaps up about X when it fires', turn_deg=115), StunDoorLow=dict(pivot=(0, 4.05, -11.26), move='flaps down about X when it fires', turn_deg=-115), StunTrigger=dict(pivot=(0, 3.6, -4.7), move='turn about X, the finger end goes back (+Z)', turn_deg=12))
-VIEW = dict(side=1, roll=-56, px=(884, 1130), dist=33., lens=42, desk=(.020, .020, .023), flash=0, window=42000, room=1.1, look='None')
+VIEW = dict(side=1, roll=-56, px=(884, 1130), dist=30., lens=42, desk=(.016, .016, .019), weave=34., flash=60, window=62000, room=.55, look='Medium Contrast')
