@@ -13,3 +13,16 @@ Notes:
 - On a machine the bar is not shown (as today).
 - Boxes: 72 camera views (6 heights, 4 distances, 3 sides), 0 overlaps with the tag or among the boxes; the old place for the row would have hit the tag in 71.
 - SHORT switches off: 16 pass, 0 fail. TestFlags PASS.
+
+## Round 2: five look repairs (saved v5328, switches still off, way back v5323)
+
+All behind `IconFont` / `IconMaxBar`.
+
+- Muscle view (`StatsLabelsClient`): STRENGTH and STAMINA are a fourth box under the left and right columns; the boxes also keep clear of the E · TRAIN key (screen gui `MachineKey`).
+- Gold bar (`IconMenus.Calm`): two lines with air, "9,500 LB TO GO", thin gauge under them, bright gold on dark steel.
+- Shop tabs (`IconMenus`): same room on both sides of each word.
+- Left buttons (`IconMenus.Paint`): SHOP, BODY, ITEMS, MORE share one size, inside the button.
+
+Checks: SHORT switches off 16 pass, 0 fail, 0 skip. TestFlags PASS. Muscle view, 72 camera views at phone size with the key showing in 71: boxes on head 0, on each other 0; STRENGTH and STAMINA on the key 0; BACK or SHOULDERS corner on the key 4 (far or steep views).
+
+Lesson for checks: the E · TRAIN key hides while the camera is Scriptable. A check of it must move the camera with a render step and count the views in which the key showed.
