@@ -41,7 +41,8 @@ Studio is the slowest part of our work: come with everything ready, do it in one
 8. **Sound is part of done** (owner, 27 Dec: "sound is a crucial part of games"): rules in the vault's `CLAUDE.md`; list in `Shared.Config.Sounds`, played through `Shared.Audio`; check with `Roblox Playbook/Tools/SoundCheck.luau`.
 9. **3D shapes,** effects included: the vault's 3D skill and `Roblox Playbook/Tools/model_gate.py`.
 10. **Lean** (owner, 29 Dec: "its taking like 99% of the time"):
-   - All edits first, then one Play that shows everything; one more after repairs. No third unless players would be hurt.
+   - **Test budget per job** (owner, 29 Dec: tests waste usage): 1 Play, 6 pictures, 15 Studio commands. Used up = save, report what isn't checked, stop. More only if saved data or money could break.
+   - **No Play** for words, sizes, colours, places on screen, prices or sound ids: one picture is enough. SHORT once per save round, not per fix; FULL once before a publish.
    - A look: one picture next to the reference before building it. "Like game X" = measure X's sizes and places first.
    - Small wishes go together into one save. Measure only what players notice; studies wait until after a publish.
    - Briefs and reports short: what changed, version, what isn't checked.
