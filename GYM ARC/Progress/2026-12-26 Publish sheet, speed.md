@@ -8,9 +8,11 @@ created: 2026-12-26
 > **New: v5336** (28 Dec, night): the new font in every window and the gold rank bar at full size, plus the screen repairs. It gets looked at first; this WAIT comes off after that.
 > FULL on the finished scripts: 29 pass, 1 fail (two gym people standing in each other, it comes and goes). A separate checker opened the windows on phone and PC sizes. Test switches are off. Not proven: frame rate and looks on a real phone.
 >
-> When the WAIT is off, publish **v5336** (step 1 below).
+> **v5338** on top of it: bigger names and gene line, smaller rank word, "train together" removed. Short test 16 of 16; FULL not run again yet.
 >
-> **Never publish or restore any number from v5316 to v5335**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: automatic saves may have test switches on.
+> When the WAIT is off, publish **the newest number a session names here** (now v5338).
+>
+> **Never publish or restore any number from v5316 to v5335, or v5337**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: automatic saves may have test switches on.
 >
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
@@ -34,7 +36,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5336** (and the WAIT on top must be gone). Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5338** (and the WAIT on top must be gone). Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
