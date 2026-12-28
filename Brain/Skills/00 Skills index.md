@@ -37,6 +37,8 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2026-12-29 roblox-game-sounds: Studio recordings can drop out (check for exact zeros); mix listening files from waveforms.
+- 2026-12-29: verify-gymarc: test budget per job (1 Play, 6 pictures, 15 Studio commands), SHORT once per save round.
 - 29 Dec 2026: roblox-ui-pro: visual hierarchy and shared edges on every screen (owner). Added to both copies; the two copies still differ in older lessons, merge them.
 - 29 Dec 2026: verify-gymarc: phone pictures come from Studio's Device Simulator (owner). Installed and vault copy are equal.
 - 28 Dec 2026: verify-gymarc: Items window: where it hangs on PC and phone, how to photograph it, cards number their own ZIndex, what needs real clicks. Installed and vault copy are equal.

@@ -54,6 +54,12 @@ end
 -- faults of the live version that were looked at and are no fault for a player: counted as "known", never a FAIL
 -- { Doctor check, words that must be in the line, why }
 Check.Known = {
+	{ "CENTRE", "LiftSoul.Screen.Go.Panel covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.Remove covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.Total covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.RepsLine covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.Beat covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "SPILL", "LiftSoul.Screen.Go.AutoBox.TextLabel draws", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
 	{ "BACKUP", "", "old backup folders in ServerStorage" },
 	{ "OVERLAP", "LiftSoul.Screen.TopShade", "a dark shade behind the weight, meant to lie under things" },
 	{ "SPILL", "LiftSoul.Screen.TopShade", "the same shade" },
@@ -80,7 +86,8 @@ function Check.IsKnown(check: string, line: string): string?
 	if check == "TEXTFIT" and w and tonumber(w) <= tonumber(bw) + 1 and tonumber(h) <= tonumber(bh) + 3 then return "it fits" end
 	for _, k in ipairs(Check.Known) do
 		local all = k[1] == check
-		for _, words in ipairs(string.split(k[2], "|")) do all = all and (words == "" or string.find(line, words, 1, true) ~= nil) end
+		local said = string.gsub(line, "%s+", " ") -- (29 Dec) the Doctor writes two spaces in places: entries with one never matched
+		for _, words in ipairs(string.split(k[2], "|")) do words = string.gsub(words, "%s+", " ") all = all and (words == "" or string.find(said, words, 1, true) ~= nil) end
 		if all then return k[3] end
 	end
 	return nil
@@ -1513,7 +1520,8 @@ function Check.ClientMain(holder)
 		end
 		if up and up:IsA("ScreenGui") then -- (60: the bar on top that a full-screen gui also covers)
 			local v = camera.ViewportSize
-			return c.X >= 0 and c.X <= v.X and c.Y >= -60 and c.Y <= v.Y
+			local at, size = up.AbsolutePosition, up.AbsoluteSize -- (29 Dec) a gui with ScreenInsets None reaches past the safe area the camera size is
+			return c.X >= math.min(0, at.X) and c.X <= math.max(v.X, at.X + size.X) and c.Y >= math.min(-60, at.Y) and c.Y <= math.max(v.Y, at.Y + size.Y)
 		end
 		return true
 	end
@@ -2325,7 +2333,7 @@ function Check.ClientMain(holder)
 			if not grid then table.insert(bad, tab .. ": the page is gone again") continue end -- (28 Dec: a 3D piece is there only while its card is on the screen)
 			for y = 0, grid.AbsoluteCanvasSize.Y, math.max(60, grid.AbsoluteSize.Y * 0.5) do
 				grid.CanvasPosition = Vector2.new(0, y)
-				task.wait(0.1)
+				task.wait(0.4) -- (29 Dec) a live 3D card came after 0.1 s: the Frost Scarf read as "no picture"
 				for _, v in ipairs(grid:GetDescendants()) do
 					if v.Name == "Icon" and v:IsA("ViewportFrame") and v:FindFirstChildWhichIsA("BasePart", true) then
 						while v.Parent ~= grid do v = v.Parent :: any end

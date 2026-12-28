@@ -1,7 +1,9 @@
 ---
 name: verify-gymarc
-description: Use to verify any GYM ARC fix or version in a Studio Play before calling it done. One runner, GymArcCheck, drives the game itself and prints one PASS/FAIL sheet of at most 40 lines - SHORT (about 1 minute) after every fix, FULL (about 4 minutes) before a publish. Use it even when the user only says "test it", "prove it", "is it fixed", "run the Doctor", "is it ready to publish" or "check the queue of fixes".
+description: Use to verify any GYM ARC fix or version in a Studio Play before calling it done. One runner, GymArcCheck, drives the game itself and prints one PASS/FAIL sheet of at most 40 lines - SHORT (about 1 minute) once per save round, FULL (about 4 minutes) before a publish. Use it even when the user only says "test it", "prove it", "is it fixed", "run the Doctor", "is it ready to publish" or "check the queue of fixes".
 ---
+
+**Test budget (owner, 29 Dec 2026, beats anything below):** 1 Play, 6 pictures, 15 Studio commands per job. No Play for words, sizes, colours, places on screen, prices or sound ids. SHORT once per save round, not after every fix. FULL once, right before a publish. Budget used up: save, say what is not checked, stop.
 
 # verify-gymarc
 
