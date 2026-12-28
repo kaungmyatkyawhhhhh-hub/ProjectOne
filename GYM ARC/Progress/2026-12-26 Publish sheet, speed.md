@@ -4,11 +4,16 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # WAIT. v5376 is not cleared yet
+> # WAIT. v5381 is not cleared yet
 > (29 Dec) The coordinator looks at it first, then takes WAIT off.
-> **New in it:** the plate panel like Power Lifters' with Remove Weight always above it, lifting screen lined up, stamina and coins in one card, AUTO button.
+> **New since v5376:** the phone floor check now acts like a real phone; the pit floor is a bit lighter on phones and no longer turns white if graphics change mid-game; the lifting buttons hide while a window (like the Shop) is open.
+> **Checked:** phone floor, place and errors PASS in v5381's code (darkest floor 88, wants 80, no light pictures). SHORT on a PC-size window: 15 pass, 1 fail ("a rival: his line is not in the speech box"; it passed in the run before). Test switches off.
+> **Not proven:** that the lifting buttons come back after closing the Shop with X; a real phone.
+> **Seen in a phone-size test window, not looked into:** text spilling on the lifting screen, the Physique window's X off the screen, one Items card (Frost Scarf) without a picture.
+> **Never publish or restore v5377 to v5380** (autosaves with test switches on).
+> 
+> **Also in it, from v5376:** the plate panel like Power Lifters' with Remove Weight always above it, lifting screen lined up, stamina and coins in one card, AUTO button.
 > **Checked:** FULL 28 pass, 2 fail (the phone floor check, and my test switches, which are off in the save); separate checker on how the pieces work; then SHORT 16 of 16 and test switches off. The checker saw the layout before it was redrawn.
-> **Open:** the FULL still says the floor is too dark on a phone (value 51, wants 80) and light pictures still show. Not from the panel or card.
 > **Not proven:** a real phone and touch, the pieces on a large phone and tablet after the redraw, dumbbell and stack panels after the redraw.
 > **Never publish or restore v5372 to v5375** (autosaves with test switches on).
 > 
