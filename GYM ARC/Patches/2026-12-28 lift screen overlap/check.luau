@@ -26,7 +26,14 @@ for i, d in ipairs(me.Sweat:GetChildren()) do
 	local a = r(d) local dx, dy, h = (a.x + a.x2) / 2 - cx, (a.y + a.y2) / 2 - cy, (a.x2 - a.x) / 2 * 1.15
 	want(math.sqrt(dx * dx + dy * dy) + h <= radius - 3, "sweat drop " .. i .. " sticks out of the face circle")
 end
-want(lock.x >= auto.x and lock.y >= auto.y - 0.5 and lock.x2 <= auto.x2 + 0.5 and lock.y2 <= auto.y2, "padlock sticks out of AUTO")
+local acx, acy, reach = (auto.x + auto.x2) / 2, (auto.y + auto.y2) / 2, 0 -- AUTO is a CIRCLE: its square let the padlock poke out
+for _, part in ipairs(left.Auto.Lock:GetDescendants()) do
+	if part:IsA("GuiObject") then
+		local q = r(part) local rad = math.min(q.x2 - q.x, q.y2 - q.y) * 0.25
+		for _, px in ipairs({ q.x + rad, q.x2 - rad }) do for _, py in ipairs({ q.y + rad, q.y2 - rad }) do reach = math.max(reach, math.sqrt((px - acx) ^ 2 + (py - acy) ^ 2) + rad) end end
+	end
+end
+want(reach <= (auto.x2 - auto.x) / 2, "padlock sticks out of the AUTO circle")
 want(lock.x2 - lock.x <= 28, "padlock too big")
 want(plate.y >= face.y2 - 8 * scale, string.format("energy box covers the face (%.0f px)", face.y2 - 8 * scale - plate.y))
 want((plate.y2 + 3 * scale) * k + screen.AbsolutePosition.Y <= workspace.CurrentCamera.ViewportSize.Y + 1, "energy box off the screen")
