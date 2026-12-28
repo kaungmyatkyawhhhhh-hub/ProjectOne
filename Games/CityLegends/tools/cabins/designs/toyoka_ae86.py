@@ -207,7 +207,7 @@ def door(c, O, s):
 
 # ---------------------------------------------------------------- 7. fewer triangles where the shape does not need them
 NEAR = dict(WL=.0009, WC=.0006, B6=.0008, B22=.0008, B10=.0005, B11=.0005, B27=.0005, B28=.0005, B51=.0006, B52=.0006, B8=.0012, B0=.0009, B1=.0010, B4=.0009, B5=.0009, B3=.0012, G=.0017, C2=.0010, C3=.0012, C4=.0008, L16=.0008, L20=.0012, L21=.0012, B23=.0009, B213=.0009, B63=.0009, B7=.0009, S1=.0015, S2=.0015, T1=.0015, T2=.0015, T3=.0016, T4=.0016, T5=.0016, T6=.0016, RC=.0011, RL=.0014, RB=.0012, MC=.0014, ML=.0016, MB=.0015)
-FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0042, S3=.0042, T0=.0034, H0=.0042, C0=.0030, C1=.0030, KL=.0070, KB=.0070, F=.0060, R=.0022, H=.0026, E=.0016, L=.0036, B=.0021, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
+FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0052, S3=.0052, T0=.0034, H0=.0042, C0=.0030, C1=.0030, KL=.0095, KB=.0095, F=.0064, R=.0022, H=.0029, E=.0016, L=.0039, B=.0021, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
 def allowed(l):
     """How far (metres) a piece may move from its true shape: by how near the eye comes to it."""
     i = l['id']; g = i.rstrip('0123456789')
@@ -237,10 +237,16 @@ def tuck(car, p, off=.0038, far=1.):
     out = (best > .0004) & (np.linalg.norm(to-V, axis=1) < far); V[out] = to[out]; return V.reshape(-1, 3, 3), int(out.sum())
 def ledge(c, car):
     """The backs of the doors' black shells (and of the wing behind the back seat) that a head can see past the trim, and the last slivers of paint: each gets a black skin on the side that shows. Runs after the rubber."""
-    K = [k for k in car.P if not k.startswith('src/') and (('JambCover' in k and k != 'Body_JambCover') or 'Paint' in k or 'Trim' in k or 'Window' in k)]; G = [l['p'] for l in c.L]+[car.P[k] for k in K]; own = np.repeat(np.arange(len(G)), [len(g) for g in G])-len(c.L); P = np.concatenate(G); t = Tree(P); hit = {}
+    K = [k for k in car.P if not k.startswith('src/') and (('JambCover' in k and k != 'Body_JambCover') or 'Paint' in k or 'Trim' in k or 'Window' in k)]; G = [l['p'] for l in c.L]+[car.P[k] for k in K]; own = np.repeat(np.arange(len(G)), [len(g) for g in G])-len(c.L); P = np.concatenate(G); t = Tree(P); hit = {}; must = []; FN = unit(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0])); win = np.array([j >= 0 and 'Window' in K[j] for j in range(-len(c.L), len(K))])[own+len(c.L)]; red = np.array([j >= 0 and 'Paint' in K[j] for j in range(-len(c.L), len(K))])[own+len(c.L)]
     w, h = np.meshgrid(np.radians(np.arange(0, 360, .3)), np.radians(np.arange(-60, 45, .3))); d = np.stack([np.cos(h)*np.sin(w), np.sin(h), -np.cos(h)*np.cos(w)], -1).reshape(-1, 3)
     for e in ([.330, .424, .163], [-.330, .424, .163], [.36, .40, .86], [-.36, .40, .86]):
         x, i = t.hit(np.repeat(A(*e)[None], len(d), 0), d, 9); m = np.where((i >= 0) & (x < 9))[0]
+        q = m[(own[i[m]] >= 0) & ~win[i[m]]]; q = q[[('JambCover' in K[a] or 'Paint' in K[a]) for a in own[i[q]]]]; o = np.repeat(A(*e)[None], len(q), 0); go = np.ones(len(q), bool); open_ = np.ones(len(q), bool)
+        for _ in range(16):                                                                   # as the game draws it, backs left out: does one look at paint or right out of the car there?
+            a = np.where(go)[0]
+            if not len(a): break
+            y, k = t.hit(o[a], d[q[a]], 9); ok = (k >= 0) & (y < 9); face = ok & ((FN[k]*d[q[a]]).sum(1) < 0) & ~win[k]; open_[a[face]] = red[k[face]]; go[a[face | ~ok]] = False; o[a] += d[q[a]]*(np.where(ok, y, 0)+1e-5)[:, None]
+        must.append(A(*e)+d[q[open_]]*x[q[open_]][:, None])
         for j in m[own[i[m]] >= 0]:
             n = K[own[i[j]]]; q = P[i[j]]
             back = np.cross(q[1]-q[0], q[2]-q[0])@d[j] > 0
@@ -253,15 +259,15 @@ def ledge(c, car):
             if not (b > (-.02 if L > .044 else -.30)).all(1).any(): continue
             if L > .022: a = l.argmax(); h_ = (q[a]+q[(a+1) % 3])/2; T_ += [np.array([q[a], h_, q[(a+2) % 3]]), np.array([h_, q[(a+1) % 3], q[(a+2) % 3]])]; continue
             s = K[own[i]].split('__')[0]; R.setdefault(({'DR': 'Door_R.Hard', 'DL': 'Door_L.Hard'}.get(s, 'Hard'), .0006 if back else GAP), []).append(q[::-1] if back else q)
-    done = 0
+    done = 0; must = np.concatenate(must); from_ = __import__('scipy.spatial', fromlist=['cKDTree']).cKDTree(must); print('  places where one looks out: %d' % len(must))
     for (part, off), q in R.items():
         q = np.array(q); fn = unit(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])); _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); v = np.zeros((ix.max()+1, 3)); np.add.at(v, ix, np.repeat(fn, 3, 0)); q = tuck(car, q+(unit(v)*off)[ix].reshape(-1, 3, 3), .0024, .008)[0]
         # where trim or a card looks the same way within 3 mm the back is one-sided and what shows through it is already dark: a second skin there would only flicker
-        fn = unit(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])); FN = unit(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0])); w5 = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]], float); w5 /= w5.sum(1, keepdims=True); X = np.einsum('kj,njc->nkc', w5, q).reshape(-1, 3); N = np.repeat(fn, 4, 0); near = np.zeros(len(X), bool)
+        fn = unit(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])); w5 = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]], float); w5 /= w5.sum(1, keepdims=True); X = np.einsum('kj,njc->nkc', w5, q).reshape(-1, 3); N = np.repeat(fn, 4, 0); near = np.zeros(len(X), bool)
         for g in (-1, 1):
             o = X.copy(); left = np.full(len(X), .0031)
-            for _ in range(4): x, i = t.hit(o, N*g, .0031); ok = (i >= 0) & (x < left); near |= ok & ((FN[i]*N).sum(1) > .94); step = np.where(ok, x+2e-5, 1); o = o+N*g*step[:, None]; left = left-step
-        q = q[~near.reshape(-1, 4).any(1)]; done += len(q)
+            for _ in range(4): x, i = t.hit(o, N*g, .0031); ok = (i >= 0) & (x < left); near |= ok & ((FN[i]*N).sum(1) > .94) & ~win[i]; step = np.where(ok, x+2e-5, 1); o = o+N*g*step[:, None]; left = left-step
+        q = q[~near.reshape(-1, 4).any(1) | (from_.query(q.mean(1))[0] < .010)]; done += len(q)
         if len(q): c.raw(part, q, (17, 17, 19), 40, 'seal')
     print('  ledge closed: %d triangles' % done)
 

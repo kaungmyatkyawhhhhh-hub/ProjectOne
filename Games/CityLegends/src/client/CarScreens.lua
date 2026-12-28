@@ -1606,7 +1606,7 @@ function SMALL.dial(P, W, H, L)
 		edge(b, L.dim, 1.5, 0.3)
 		txt(P, "TRIP  km", W * 0.17, W * 0.31, W * 0.66, W * 0.13, W * 0.1, L.fg, "c", 600)
 		say(P, function()
-			return ("%05.1f"):format(C.km % 1000)
+			return ("%05.1f"):format((C.km or 0) % 1000)
 		end, W * 0.17, W * 0.42, W * 0.66, W * 0.24, W * 0.2, L.fg, "c", 700)
 		return
 	end

@@ -1,0 +1,40 @@
+"""What all pieces of the lexis_lx570 inside share: colours, middle lines, small helpers. Metres, X right, Y up, Z back. The driver sits at X < 0."""
+import sys
+from kit import *
+from car import comps
+_B = sys.modules.get('__main__')                                                             # moving pieces the kit has no kind for borrow a material; Pad = the glossy wood of the steering wheel
+if hasattr(_B, 'KINDS'):
+    _B.KINDS.update(Pad=_B.KINDS['Piano']); [_B.KINDS.setdefault(_k, _B.KINDS[_v]) for _k, _v in dict(StalkTurn='Hard', StalkWipe='Hard', PaddleL='Metal', PaddleR='Metal').items()]; _B.GAME['Pad'] = 'SteeringWheel_t%d_Rim'
+import ct9a as E
+from ct9a import facing, rays, lay, thin, line
+from nisun_gtr import ribbon, res, Lay
+ID = 'lexis_lx570'
+BLK, TOP, SOFT, LOW, HOLE = (44, 44, 46), (50, 50, 52), (36, 36, 38), (27, 27, 29), (8, 8, 9)
+RED, RED2 = (150, 47, 34), (138, 42, 31)                                                     # Cabernet leather, smooth
+ROOF, ROOF2, CARPET, WHITE_ = (172, 166, 158), (156, 150, 143), (27, 27, 30), (224, 226, 226)
+WOOD = (40, 24, 20)
+CX, SX = -.385, .395                                                                         # the driver's middle; the middle of the front seats
+E.REP.update(perf=A(.060, .060), wood=A(.120, .060), skr=.050, skb=.050)
+LOOKS = dict(R=('Leather', RED), r=('Leather', RED2), P=('Detail', 'perf'), k=('Leather', (62, 18, 14)), B=('Leather', BLK), T=('Leather', TOP), S=('Leather', SOFT), L=('Leather', LOW), W=('Detail', 'wood'), g=('Detail', ('sw', 'gloss')), s=('Detail', ('sw', 'satin')), o=('Leather', (12, 12, 13)), f=('Detail', 'skr'), b=('Detail', 'skb'), d=('Detail', ('sw', 'dark')))
+
+def on(c, name, g, box):
+    """Lays a picture on a shape by its local x, y; box = (x0, y0, x1, y1)."""
+    u = c.sheet.uv[name]; V = g[0]; return V, g[1], np.stack([u[0]+(V[:, 0]-box[0])/(box[2]-box[0])*(u[2]-u[0]), u[1]+(V[:, 1]-box[1])/(box[3]-box[1])*(u[3]-u[1])], 1)
+def sect(P, x): P = np.asarray(P, float); return np.stack([np.full(len(P), x), P[:, 1], P[:, 0]], -1)
+sq = lambda v, k: np.sign(v)*np.abs(v)**k
+def net(c, P, let, D, st=None, crease=60, part=None):
+    """A net of one material, turned so that it looks towards D. let = a letter of LOOKS or one per cell; the wood's grain runs along the first way of st."""
+    P = np.asarray(P, float); m, n = P.shape[:2]; g = grid(P); f = facing(g, D)
+    if f is not g and f[1] is not g[1]: P = P[:, ::-1]; st = None if st is None else np.asarray(st)[:, ::-1]; let = let if isinstance(let, str) else np.asarray(let)[:, ::-1]
+    mat = np.full((m-1, n-1), let) if isinstance(let, str) else np.asarray(let); L = LOOKS if part is None else {k: (part+'.'+a, b) for k, (a, b) in LOOKS.items()}
+    E.quilt(c, P, mat, L, None, crease, P[..., [0, 1]] if st is None else st)
+def rim(o, w=.005, h=.0040): return loft([ring3(inset(o, -w), -.002), ring3(inset(o, -w*.8), h*.8), ring3(inset(o, -w*.35), h), ring3(o, h*.8), ring3(o, 0)])
+def picture_keys(c, name, f, w, h, keys, lift, part='Detail', d=.0040):
+    """Keys cut out of a picture (mm from its upper left corner) that stand forward of it."""
+    u0, v0, u1, v1 = c.sheet.uv[name]; mw, mh = w*1000, h*1000
+    for x, y, a, b in keys: q = (u0+x/mw*(u1-u0), v1-(y+b)/mh*(v1-v0), u0+(x+a)/mw*(u1-u0), v1-y/mh*(v1-v0)); c.add(part, shift(key(a/1000, b/1000, d, .0008, q), (x+a/2)/1000-w/2, h/2-(y+b/2)/1000, lift), fr=f, keep=True)
+def seam(c, s, P, way, name='seamb', w=.0085, step=.03, part='Detail', gap=.0036):
+    """Thread along a line, laid on the surface s (a Lay) in direction way."""
+    Q, N = s(P, way, .02)
+    if len(Q) > 1: ribbon(c, part, Q, N, name, w, gap, step)
+    else: print('  no surface under a seam', name, np.round(P[0], 3))

@@ -379,8 +379,8 @@ return function(E: any)
 		-- nitro: blue flames out of the pipes, the view kicks wide and blurs, a whoosh as it lights
 		if s.boosting then
 			if not s.boostWas then
-				for _, e in s.flames do
-					e.Color = NITRO_FLAME
+				for i, e in s.flames do
+					e.Texture, e.Color = if i % 2 == 1 then E.FLAME_WHITE else E.FLAME_BACK, NITRO_FLAME
 				end
 				if s.flameLight then
 					s.flameLight.Color = Color3.fromRGB(90, 140, 255)
@@ -389,15 +389,22 @@ return function(E: any)
 				s.camLag += 2
 				s.shake = math.max(s.shake, 0.3)
 			end
-			for _, e in s.flames do
-				e:Emit(if q > 0.7 then 2 else 1)
+			-- (one particle is a whole flame now: a new one every 0.04 s)
+			s.nitroT = (s.nitroT or 0) - dt
+			if s.nitroT <= 0 then
+				s.nitroT = 0.05
+				for i, e in s.flames do
+					if i % 2 == 1 then -- (the tongues only)
+						e:Emit(1)
+					end
+				end
 			end
 			s.flameGlow = math.max(s.flameGlow, 3)
 			s.fovPunch = math.max(s.fovPunch, Config.DrivingFeel.NitroFov)
 			s.blurPulse = math.max(s.blurPulse, Config.DrivingFeel.NitroBlur)
 		elseif s.boostWas then
 			for i, e in s.flames do
-				e.Color = s.flameColors[i] or e.Color
+				e.Texture, e.Color = if i % 2 == 1 then E.FLAME else E.FLAME_BACK, s.flameColors[i] or e.Color
 			end
 			if s.flameLight then
 				s.flameLight.Color = Color3.fromRGB(255, 140, 50)
@@ -436,17 +443,13 @@ return function(E: any)
 			if s.flameTimer <= 0 then
 				s.flameLeft -= 1
 				s.flameTimer = 0.16 + math.random() * 0.2
-				s.flameBurn = 0.1 + 0.07 * s.flameSize
+				for _, e in s.flames do
+					e:Emit(1)
+				end
+				s.flameGlow = math.max(s.flameGlow, 3 + 2 * s.flameSize)
 				s.engine:flame(s.flameSize)
 				exhaustPop(s, s.flameSize)
 			end
-		end
-		if s.flameBurn > 0 then
-			s.flameBurn -= dt
-			for _, e in s.flames do
-				e:Emit(math.random(2, 3))
-			end
-			s.flameGlow = math.max(s.flameGlow, 3 + 2 * s.flameSize)
 		end
 		if s.flameLight then
 			-- (2026-11-26) an orange flash at the tips that also lights the road under them, ~0.12 s a pop

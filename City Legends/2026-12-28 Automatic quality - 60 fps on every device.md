@@ -37,3 +37,5 @@ created: 2026-12-28
 ## Honest: what is still open
 - The devices in the test are made up. A **very weak phone that needs 24 ms on LOW stays at 40 fps**: AUTO can't fix that, LOW itself must cost less. That is part 2.
 - "2 GB free" can't be switched on in Studio: Roblox has a function for a memory limit (`Stats:SetHarmonyMemoryTarget`), but only for its own tests. The hard test measures what the game needs on LOW (memory, triangles, draw calls, slow frames) against the limits of a weak phone. The last proof is a real cheap phone.
+
+**First Play (28 Dec):** it judged the PC during a loading freeze (0 fps) and went to Low. Now frames over half a second don't count, and a window that was mostly frozen is measured again. Still to test: a PC that isn't busy must climb back to the highest level.

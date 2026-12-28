@@ -24,7 +24,7 @@ ACTIONS = [
     ("crash", "client/Driving", "reportCrash"),
     ("scrape along a wall", "client/Driving/Step", "s.scrapeT[sd] = 0"),
     ("hard landing", "client/Driving/Step", "s.airT > 0.25"),
-    ("nitro", "client/Driving/Render", "e.Color = NITRO_FLAME"),
+    ("nitro", "client/Driving/Render", "if not s.boostWas then"),
     ("close pass", "client/Driving", 'remote("CutUp"):FireServer('),
     ("blinker", "client/Driving/Render", "if lit ~= before then"),
     ("car door", "client/CarDoors", "play"),

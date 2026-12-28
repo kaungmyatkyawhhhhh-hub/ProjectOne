@@ -72,6 +72,8 @@ def under(box, inn=.012, out=.016, dep=.014):
     Q = np.array(Q); f = facen(Q)[:, 2] < 0; Q[f] = Q[f][:, ::-1]; add("Body_JambCover", smooth(Q, 60)); print("shut line strip", len(Q))
 under([-.87, -2.26, .66, .87, -.80, 1.02])
 
+# black behind the slit between the front wing's foot and the skirt (light came through there)
+q = grid(np.array([[[.845, y, z] for y in np.linspace(-1.03, -.808, 3)] for z in (.245, .345)])); q = q if facen(q)[:, 0].sum() > 0 else q[:, ::-1]; add("Body_JambCover", both(piece(q)))
 from cls63.clean import clean
 clean(G)
 

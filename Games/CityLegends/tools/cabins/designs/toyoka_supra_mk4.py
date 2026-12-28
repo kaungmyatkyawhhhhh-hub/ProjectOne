@@ -11,8 +11,8 @@ ID = 'toyoka_supra_mk4'; PRINT = True
 _B = sys.modules.get('__main__')                                                            # moving pieces the kit has no kind for yet: they borrow a material
 for _k, _v in dict(StalkTurn='Hard', StalkWipe='Hard', Handbrake='Leather').items():
     if hasattr(_B, 'KINDS'): _B.KINDS.setdefault(_k, _B.KINDS[_v])
-if hasattr(_B, 'KINDS'): _B.KINDS['Leather'] = ('CL_CabinLeatherSoft', '../../../build/cabins27/toyoka_supra_mk4/soft', .3)      # dash, doors, bench: the kit's leather with a softer shine (roughness .44, was .60)
-PAD, FASC, HARD, LOW, LEA, WING, SEATB, CARP, ROOF, PILL = (43, 44, 48), (41, 41, 43), (40, 41, 44), (30, 31, 34), (34, 34, 37), (62, 67, 76), (44, 46, 50), (58, 61, 66), (52, 53, 57), (38, 39, 42)
+if hasattr(_B, 'KINDS'): _B.KINDS['Leather'] = ('CL_CabinLeatherSoft', '../../../build/cabins27/toyoka_supra_mk4/soft', .3)      # dash, doors, bench: the kit's leather with a softer shine (roughness .34, was .60)
+PAD, FASC, HARD, LOW, LEA, WING, SEATB, CARP, ROOF, PILL = (35, 36, 39), (36, 36, 38), (40, 41, 44), (30, 31, 34), (34, 34, 37), (62, 67, 76), (44, 46, 50), (58, 61, 66), (52, 53, 57), (38, 39, 42)
 W_, KEYC, CLO = (208, 211, 212), (30, 31, 35), (46, 46, 50)
 SPD = dict(zip(range(0, 200, 20), (-107, -88, -59, -29, 0, 30, 60, 90, 121, 150)))
 RPM = dict(zip(range(9), (-115, -90, -60, -30, 0, 30, 60, 90, 120)))
@@ -87,7 +87,7 @@ def pictures(s):
         out = np.zeros((n, n)); q = round(PER*1000/4.4)
         for i in range(m*m):
             a, b = ((int(q*.71), int(q*.71)), (int(q*.30), int(q*.95)), (-int(q*.71), int(q*.71)), (int(q*.95), int(q*.30)), (-int(q*.40), int(q*.92)))[(i*2+i//m) % 5]; w = who == i; out[w] = np.cos(2*pi*(a*X+b*Y))[w]
-        v = np.clip(.5+.62*out, 0, 1)[..., None]; T = np.array(CLO)*(.76+.44*v); big = np.tile(T, (3, 3, 1))[:p.I[0].size[1], :p.I[0].size[0]]; p.I[0] = Image.fromarray(np.clip(big, 0, 255).astype(np.uint8)); p.D[0] = ImageDraw.Draw(p.I[0]); p.I[1].paste(235, (0, 0, *p.I[1].size)); noise(p, .06, .6, .6, 9)
+        v = np.clip(.5+.62*out, 0, 1)[..., None]; T = np.array(CLO)*(.80+.34*v); big = np.tile(T, (3, 3, 1))[:p.I[0].size[1], :p.I[0].size[0]]; p.I[0] = Image.fromarray(np.clip(big, 0, 255).astype(np.uint8)); p.D[0] = ImageDraw.Draw(p.I[0]); p.I[1].paste(235, (0, 0, *p.I[1].size)); noise(p, .03, .6, .6, 9)
     s.put('weave', 174, 174, weave, 1.8)
     def stitch(bg, th):
         def draw(p): p.box(0, 0, p.w, p.h, bg, .75); [p.line([(x+.9, 2.5), (x+4.4, 2.6)], .95, th, .7) for x in np.arange(0, 100, 5.5556)]
@@ -374,7 +374,7 @@ def seatbase(c, x0, out):
     hw = curve([0, .06, .14, .24, .32, .39, .425, .461, .483, .4885], [.192, .212, .228, .236, .236, .231, .225, .214, .200, .190]); bol = curve([0, .04, .10, .20, .30, .38, .44, .4885], [.030, .056, .072, .070, .056, .034, .016, 0]); cd = curve([0, .10, .25, .36, .42, .455, .474, .483, .488, .4885], [.040, .046, .051, .057, .054, .043, .026, .008, -.018, -.055]); wm = curve([0, .10, .2025, .21, .4885], [.146, .156, .168, .166, .114])
     def row(i, v):
         g = 1.; d = min(abs(v-s) for s in SE); hw_ = float(hw(v)); r = min(.040, hw_*.42); w = min(float(wm(v)), hw_-r-.014); c0 = float(cd(v)); lo = min(-.062, c0-.03)
-        return both(section(w, hw_, c0-(.0100 if d < 1e-4 else 0), float(bol(v)), r if i < len(vs)-3 else .020, lo, g, (.0060*(1-np.exp(-(d/.016)**2))), lo-.022))
+        return both(section(w, hw_, c0, float(bol(v)), r if i < len(vs)-3 else .020, lo, g, (.0060*(1-np.exp(-(d/.016)**2)))-(.0100 if d < 1e-4 else 0), lo-.022))
     R = np.array([row(i, v) for i, v in enumerate(vs)]); n = R.shape[1]; md = n//2; j = np.abs(np.arange(n)-md); fold = np.zeros(R.shape[:2])
     for h0, a_ in (): fold += a_*np.exp(-((vs[:, None]-h0)/.014)**2)*np.sin(np.clip((j-3.5)/6.5, 0, 1)*pi)
     R[..., 1] -= fold; P = f(np.stack([R[..., 0], np.repeat(vs[:, None], n, 1), R[..., 1]], -1)); T = np.ones((len(vs)-1, n-1), int); jj = np.minimum(np.abs(np.arange(n-1)-md), np.abs(np.arange(1, n)-md)); hm = (vs[:-1]+vs[1:])/2; T[:] = 0; T[:, jj < 3] = 1; T[:, jj >= 11] = 3

@@ -743,7 +743,9 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	wind.Name = "SpeedWind"
 	local tyres = newSound(squealId or BUILTIN.wind, holder, 0, true)
 	tyres.Name = "TyreHiss"
+	local squealVol = 0.95
 	if squealId == "rbxassetid://5574755868" then
+		squealVol = 0.36 -- (measured: four times louder than the one before)
 		-- (the owner's screech, 28 Dec, is one skid of 2.7 s: only its loud part goes round, not the silence round it)
 		tyres.PlaybackRegionsEnabled = true
 		tyres.PlaybackRegion = NumberRange.new(0.35, 1.2)
@@ -972,7 +974,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 			Audio.backfire(if positional then parent else nil)
 			return
 		end
-		local vol = if kind == "burble" then 0.6 elseif kind == "pop" then 0.7 elseif kind == "antilag" then 0.95 else 0.8
+		local vol = if kind == "burble" then 0.95 elseif kind == "pop" then 0.7 elseif kind == "antilag" then 0.95 else 0.8
 		vol *= strength * (1 + 0.12 * (mods.loud or 0)) * (if mods.decat then 1.15 else 1) * shotK("Pops")
 		local snd = newSound(id, holder, vol * (1 + tunnelK) * carVol)
 		snd.PlaybackSpeed = 0.94 + math.random() * 0.12
@@ -995,7 +997,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 		if not running or not id then
 			return
 		end
-		local snd = newSound(id, holder, 0.5 * math.clamp(size, 0.4, 1.6) * (1 + tunnelK) * math.max(carVol, 0.6))
+		local snd = newSound(id, holder, 0.95 * math.clamp(size, 0.4, 1.6) * (1 + tunnelK) * math.max(carVol, 0.6))
 		snd.PlaybackSpeed = (0.92 + math.random() * 0.16) * (1.08 - 0.1 * size)
 		snd.PlaybackRegionsEnabled = true
 		snd.PlaybackRegion = NumberRange.new(0.17, 1.05)
@@ -1187,7 +1189,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 				local pullSnd = layers.Pull
 				if pullSnd then
 					local dt = math.clamp(now - riseAt, 1 / 240, 0.1)
-					rise += ((rpmNow - rpmWas) / dt - rise) * 0.2
+					rise += ((rpmNow - rpmWas) / dt - rise) * (1 - math.exp(-13 * dt)) -- (the same on a slow phone)
 					rpmWas, riseAt = rpmNow, now
 					local top = pull.curve[#pull.curve]
 					local fit = rpmNow / pullAt(pullSnd.TimePosition, 1, 2)
@@ -1197,14 +1199,14 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 						if fit < 0.78 or fit > 1.75 or rise < 120 or pullSnd.TimePosition > top[1] then
 							pullLive, pullDone = false, true
 						end
-					elseif not pullDone and rise > 350 and rpmNow > pull.curve[1][2] and rpmNow < top[2] * 0.93 and pullSnd.IsLoaded then
+					elseif rise > (if pullDone then 700 else 350) and rpmNow > pull.curve[1][2] and rpmNow < top[2] * 0.93 and pullSnd.IsLoaded then
 						-- (low gears rev faster than the recording: start a little ahead in it)
 						local at = pullAt(rpmNow * math.clamp(1 + (rise / rpmNow - 0.22) * 0.25, 1, 1.2), 2, 1)
 						pullSnd.TimePosition = at
 						fit = rpmNow / pullAt(at, 1, 2)
 						pullLive = true
 					end
-					pullK += ((if pullLive then 1 else 0) - pullK) * 0.2
+					pullK += ((if pullLive then 1 else 0) - pullK) * (1 - math.exp(-13 * dt))
 					pullSnd.Volume = 1.15 * pullK * duck * fadeIn * power * gain * pull.gain
 					pullSnd.PlaybackSpeed = math.clamp(fit, 0.6, 1.8) * tonePitch * ts
 					steady = math.sqrt(1 - 0.95 * pullK * pullK)
@@ -1403,7 +1405,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 		local squeal = math.max(math.clamp((slip - 8) / 40, 0, 1), screech or 0)
 		if squealId then
 			tyres.PlaybackSpeed = (0.95 + squeal * 0.1) * ts
-			tyres.Volume = 0.95 * squeal
+			tyres.Volume = squealVol * squeal
 		else
 			tyres.PlaybackSpeed = (2.4 + squeal * 0.4) * ts
 			tyres.Volume = 0.55 * squeal

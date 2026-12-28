@@ -1,6 +1,6 @@
 # Car sounds and flames: what the owner asked and what was done (28 Dec 2026)
 
-Only in the files so far. Not in Studio, not live, **nobody has listened yet**.
+In Studio, saved (version 3176 and later), driven in a Play. Not live, **nobody has listened yet**.
 
 | Owner said | Done |
 |---|---|
@@ -20,10 +20,16 @@ Only in the files so far. Not in Studio, not live, **nobody has listened yet**.
 - A catless pipe without the Flame Tune: a small one, 700 rpm later, half as often.
 - 59 of 65 cars can have the Flame Tune, all Japanese ones too. Not: Maybach GLS and S 680, Bentayga, the Veyrons (no real one found).
 - The numbers per car are estimates, see [[2026-12-28 Flame tunes - what real cars do]].
-- Still to do: the places of the pipes on the cars that never had flames (being measured).
+- The pipes of every car are measured on its own model (`tools/exhaust/tips_offline.py`, 44 rows new or corrected in `ExhaustTips.lua`), one flame per opening.
+- The look: our own film of 16 pictures of a real backfire, once from the side and once from behind, a white one for blue nitro (`tools/exhaust/flame_picture.py`). One particle is one flame. A picture that lies along its way needs `Rotation = -90`.
+- Seen in a Play: GT-R and SVJ, one bang and one flame at a hot launch, none in the five seconds after. Not seen: nitro, the G 63's side pipes.
 
 ## How it was measured
 Studio's `AudioPlayer:GetWaveformAsync` gives the sound wave of a store sound that can't be downloaded. Strongest line in Hz x 120 / number of cylinders = rpm (V6: x 20). Names lie: "r8_v8_4k_exh" is 2,136 rpm.
+
+Loudness was measured too: the screech recording is four times louder than the old one, so it plays at 0.36.
+
+**Lesson:** a flash of 0.2 s can't be tested by looking at a light when the PC runs at 10 fps. Listen for its sound (`DescendantAdded`), then hold the car still for the photo.
 
 ## Tests
 `python tools/sound/test_soundplay.py` (57 other cars sound exactly as before, R35's pull stays within 4% of the revs) and `python tools/exhaust/flame_test.py`.

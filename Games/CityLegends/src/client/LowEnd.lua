@@ -177,11 +177,20 @@ local function calm(): boolean
 end
 
 local function autoWatch()
+	if not game:IsLoaded() then
+		game.Loaded:Wait()
+	end
 	task.wait(10)
+	local skipped = 0
 	while true do
 		local frames, gpu, t0 = 0, 0, os.clock()
+		local froze = 0 -- s in frames over half a second: something loads. That says nothing about how fast the device draws
 		local whole = focused
-		local conn = RunService.RenderStepped:Connect(function()
+		local conn = RunService.RenderStepped:Connect(function(dt)
+			if dt > 0.5 then
+				froze += dt
+				return
+			end
 			frames += 1
 			gpu += Stats.RenderGPUFrameTime
 			whole = whole and focused
@@ -189,11 +198,18 @@ local function autoWatch()
 		task.wait(AutoQuality.Window)
 		conn:Disconnect()
 		-- (2026-11-20) a locked / minimised PC draws nothing, one behind another window little: not a slow device
-		if whole and frames > 0 and pick == nil and forced() == nil then
-			local fps = frames / (os.clock() - t0)
+		local drawn = os.clock() - t0 - froze
+		-- (28 Dec) too little of the window was drawn: look again; the fourth time in a row it counts, the device IS that slow
+		if frames == 0 or drawn < AutoQuality.Window / 2 then
+			skipped += 1
+		else
+			skipped = 0
+		end
+		if whole and (skipped == 0 or skipped >= 4) and pick == nil and forced() == nil then
+			local fps = if skipped > 0 then frames / (drawn + froze) else frames / drawn
 			local mem = Stats:GetTotalMemoryUsageMb()
-			if AutoQuality.step(auto, isPhone(), fps, mem, gpu / frames, calm()) then
-				print(string.format("[LowEnd] auto: %.0f fps, %.0f MB, gpu %.1f ms -> %s", fps, mem, gpu / frames * 1000, AutoQuality.Levels[auto.level]))
+			if AutoQuality.step(auto, isPhone(), fps, mem, gpu / math.max(frames, 1), calm()) then
+				print(string.format("[LowEnd] auto: %.0f fps, %.0f MB, gpu %.1f ms -> %s", fps, mem, gpu / math.max(frames, 1) * 1000, AutoQuality.Levels[auto.level]))
 				decide()
 			end
 		end

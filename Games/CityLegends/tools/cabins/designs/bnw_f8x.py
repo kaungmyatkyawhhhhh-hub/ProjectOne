@@ -30,7 +30,41 @@ def facing(g, to):
     """The skin turned so that it looks towards the point `to` (most of it)."""
     V, F = g[0], g[1]; t = V[F]; n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); return g if (n*(A(*to)-t.mean(1))).sum() > 0 else flip(g)
 def skin_(c, part, P, col, to=(0, .45, .1), crease=50, even=True, **k): g = facing(grid(np.asarray(P, float)), to); c.add(part, g, tone(g[0], col, .07, .16) if even and np.ndim(col) == 1 else col, crease=crease, **k); return g
-def thread(c, P, col=THREAD, r=.0010, part='Leather', up=(0, 1, 0)): c.add(part, tube(np.asarray(P, float), r, 3, up, caps=False), col, crease=80)
+def fewer(P, tol=.0007):
+    """A line of points without those that lie (nearly) on the straight between their neighbours."""
+    P = np.asarray(P, float); k = [0, len(P)-1]; st = [(0, len(P)-1)]
+    while st:
+        a, b = st.pop(); d = P[b]-P[a]; q = P[a+1:b]
+        if len(q): e = q-P[a]; t = np.clip(e@d/max(d@d, 1e-12), 0, 1); h = np.linalg.norm(e-t[:, None]*d, axis=1); i = h.argmax(); (k.append(a+1+i), st.extend([(a, a+1+i), (a+1+i, b)])) if h[i] > tol else None
+    return P[sorted(k)]
+def thread(c, P, col=THREAD, r=.0010, part='Leather', up=(0, 1, 0), sw=None): c.add(part, tube(fewer(P), r, 3, up, caps=False), col, crease=80, sw=sw)
+def thinner(l, tol, emax=.16, cmin=18):
+    """One piece with fewer triangles where its shape does not need them; colours and light stay those of the full one."""
+    from ct9a import _thin
+    p = l['p'].reshape(-1, 3); _, i, inv = np.unique(np.round(p/2e-6).astype(np.int64), axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); V = p[i]; F = inv.reshape(-1, 3).astype(np.int64); F0 = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    G = _thin(V, F0, tol, emax, float(np.cos(rad(cmin)))); G = G[(G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 0] != G[:, 2])]; o = np.argsort(inv, kind='stable'); st = np.r_[0, np.cumsum(np.bincount(inv, minlength=len(V)))]; N0, C0 = l['n'].reshape(-1, 3), l['c'].reshape(-1, 3); fn = unit(np.cross(V[G[:, 1]]-V[G[:, 0]], V[G[:, 2]]-V[G[:, 0]])); n, col = np.zeros((len(G), 3, 3)), np.zeros((len(G), 3, 3))
+    for f in range(len(G)):
+        for k in range(3): r = o[st[G[f, k]]:st[G[f, k]+1]]; j = r[np.argmax(N0[r]@fn[f])]; n[f, k] = N0[j]; col[f, k] = C0[j]
+    l.update(p=V[G], n=n, c=col, uv=np.zeros((len(G), 3, 2)))
+def slim(c, tol=.0005, least=90):
+    a = b = 0
+    for l in c.L:
+        if len(l['p']) < least or l.get('whole') or 'chaser' in l['src'] or l['tag'] == 'old' or l['part'].split('.')[-1] not in ('Leather', 'Hard', 'Suede', 'Carpet', 'Wheel', 'GearLever', 'Handbrake'): continue
+        a += len(l['p']); thinner(l, tol); b += len(l['p'])
+    print('  thinner: %d -> %d triangles' % (a, b))
+def spare(l, c, eyes, near=.035):
+    """Backs that stick out in front of our own parts go away; those that close a gap stay."""
+    T = Tree(np.concatenate([q['p'] for q in c.L if q is not l])); P = l['p']; W = [(a/7, b/7, 1-(a+b)/7) for a in range(1, 6) for b in range(1, 7-a)]; S = np.einsum('kj,njc->nkc', A(*W), P).reshape(-1, 3); see, need = np.zeros(len(S), bool), np.zeros(len(S), bool)
+    for e in eyes: d = S-A(*e); r = np.linalg.norm(d, axis=1); u = d/r[:, None]; t, h = T.hit(np.broadcast_to(A(*e), S.shape)+0., u, 6.); v = ~((h >= 0) & (t < r-1e-4)); see |= v; need |= v & ~((h >= 0) & (t < r+near))
+    k = len(W); out = see.reshape(-1, k).any(1) & ~need.reshape(-1, k).any(1); [l.__setitem__(q, l[q][~out]) for q in ('p', 'n', 'c', 'uv')]; print('  backs in front of our parts: %d gone' % out.sum())
+def thin_backs(tol=.0026, eyes=((-.366, .40, .20), (.366, .40, .20), (0, .44, .3), (.03, .345, .30), (-.36, .25, .05), (.36, .25, .05), (0, .42, -.3), (-.3, .4, .9), (.3, .4, .9), (0, .1, .2))):
+    """The car's own black backs are one-sided and only fill gaps: 3 mm there is never seen, and it saves thousands of triangles."""
+    if not hasattr(_B, 'cover') or hasattr(_B, 'cover_f8x'): return
+    _B.cover_f8x = _B.cover
+    def cover(c, car):
+        n0 = len(c.L); _B.cover_f8x(c, car)
+        for l in c.L[n0:]: n = len(l['p']); thinner(l, tol, .6, 40); spare(l, c, eyes); print('  backs: %d -> %d' % (n, len(l['p'])))
+    _B.cover = cover
 def double(c, P, side, gap=.007, col=THREAD, part='Leather', seam=True, r=.0010):
     """A sewn seam: a dark line with a thread left and right of it. side = the way across."""
     P = np.asarray(P, float); s = unit(np.broadcast_to(A(*side), P.shape)); [thread(c, P+s*gap/2*k, col, r, part) for k in (-1, 1)]
@@ -89,7 +123,7 @@ def pictures(s, more=None):
     s.put('dials', DW, DH, dials, 2.35); s.put('radio', *RADIO, radio, 1.95); s.put('climate', *CLIM, climate, 1.95); s.put('wkL', 60, 48, lambda p: wheelkeys(p), 2.6); s.put('wkR', 60, 48, lambda p: wheelkeys(p, True), 2.6)
     def perf(p):
         p.box(0, 0, p.w, p.h, (150, 33, 27), .5)
-        for i, y in enumerate(np.arange(1, p.h, 2.05)): [p.dot(x, y, .42, (62, 12, 11), .9) for x in np.arange(1+(i % 2)*1.0, p.w, 2.05)]
+        for i, y in enumerate(np.arange(1, p.h, 2.05)): [p.dot(x, y, .42, (84, 17, 14), .8) for x in np.arange(1+(i % 2)*1.0, p.w, 2.05)]
     s.put('perf', 196, 150, perf, 1.25)
     def mesh(p): p.box(0, 0, p.w, p.h, (27, 28, 30), .8); [[p.dot(x, y, .62, (7, 7, 8)) for x in np.arange(1+(i % 2)*1.15, p.w, 2.3)] for i, y in enumerate(np.arange(1, p.h, 2.0))]
     s.put('mesh', 100, 100, mesh, 1.3)

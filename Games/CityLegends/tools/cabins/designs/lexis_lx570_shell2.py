@@ -1,0 +1,22 @@
+"""Visors, mirror, roof panel; the boot of the lexis_lx570: sides over the wheel boxes, carpet, sill, tailgate."""
+from lexis_lx570_base import *
+from lexis_lx570_doors import zend
+def top(c):
+    add = c.add
+    for s in (-1, 1): visor(c, Fr((s*.345, .7560, -.3900), (1, 0, 0), (0, -.44, -.90)), .400, .160, ROOF2, t=.018)
+    f = Fr.look((0, .7920, -.3000), (0, -1, .16), (0, 0, -1)); add('Suede', plate(rect(.190, .150, .018, 3), .024, .006), ROOF2, f.at(0, 0, .010)); picture(c, 'over', f.at(0, .030, .0138), .160, .054, .008, .004, .001); lay(c, 'Suede', rect(.130, .040, .010, 2, 0, -.045), f.at(0, 0, .010), .0040, .006, .0020, ROOF)
+    mirror_in(c, Fr.look((0, .660, -.455), (-.34, -.06, 1)), w=.262, h=.072, stem=(0, .745, -.490), part='Detail'); add('Hard', rbox(.100, .080, .050, .014), LOW, Fr.look((0, .730, -.510), (0, -.5, 1)))
+    for z in (.72, 1.35): roomlamp(c, Fr.look((0, float(np.interp(z, (.60, .90, 1.2, 1.5), (.856, .864, .866, .864)))-.002, z), (0, -1, 0), (0, 0, -1)))
+def boot_side(c, s):
+    add = c.add; W = lambda y, z: np.interp(y, [-.10, .10, .25, .30], [.800, .800, .790, .775])-.05*smooth(1.95, 2.30, z)
+    def strip(rows, col, part='Leather', out=(-s, 0, 0)): add(part, facing(grid(np.array([[[s*x, y, z] for x, z in r] for y, r in rows])), out), col, crease=50)
+    strip([(y, [(float(W(y, z)), z) for z in (1.186, 1.40, 1.70, 1.95, 2.14, 2.30, 2.345)]) for y in (-.110, .05, .20, .285, .300)], SOFT); strip([(.300, [(float(W(.3, z)), z) for z in (1.186, 1.40, 1.70, 1.95, 2.14, 2.30)]), (.301, [(float(W(.3, z))+.075, z) for z in (1.186, 1.40, 1.70, 1.95, 2.14, 2.30)])], SOFT, out=(0, 1, 0)); lay(c, 'Leather', rect(.500, .220, .03, 3), Fr.look((s*.8000, .070, 1.560), (-s, 0, 0)), .0060, .008, .0030, LOW, seg=1)
+    # the wheel box in carpet, falling away towards the back into a flat side
+    zz = (.905, .95, 1.05, 1.60, 1.750, 1.830, 1.900); top_ = (-.062, -.060, -.058, -.056, -.075, -.14, -.24); G = np.array([[[s*(.590+(.0 if z < 1.75 else .10*smooth(1.72, 1.90, z))), -.472, z], [s*(.590+.10*smooth(1.72, 1.90, z)), t-.055, z], [s*(.604+.10*smooth(1.72, 1.90, z)), t-.014, z], [s*(.640+.08*smooth(1.72, 1.90, z)), t, z], [s*.806, t, z]] for z, t in zip(zz, top_)]); g = facing(grid(G), (-s*.5, 1, 0)); add('Carpet', g, tone(g[0], CARPET, .25, .08, 9), crease=50); add('Carpet', facing(grid(np.array([[[s*x, y, z] for x in (.590, .70, .800)] for y, z in ((-.472, .902), (-.066, .904))])), (0, 0, -1)), CARPET)
+    strip([(y, [(.735, float(zend(y))-.030), (.728, float(zend(y))+.010), (.728, .915)]) for y in (-.475, -.36, -.24, -.12, -.06)], CARPET, 'Carpet'); strip([(y, [(x, 1.880), (x+.02, 2.10), (x, 2.30), (x-.02, 2.345)]) for y, x in ((-.472, .700), (-.30, .760), (-.108, .790))], SOFT)
+    # rear pillar, light, with its belt
+    P = [(y, ((x+.050, z-.012), (x+.004, z-.006), (x-.014, z+.020), (x-.018, ze-.05), (x-.020, ze))) for y, x, z, ze in ((.302, .760, 1.760, 2.290), (.45, .735, 1.770, 2.215), (.60, .700, 1.780, 2.130), (.74, .660, 1.790, 2.060), (.80, .635, 1.80, 2.03))]; strip(P, ROOF, 'Suede', (-s, 0, -.2)); add('Hard', rbox(.060, .030, .024, .006), (18, 18, 20), Fr.look((s*.690, .560, 1.900), (-s, 0, 0)).at(0, 0, .010)); belt(c, [(s*.672, .56, 1.900), (s*.705, .32, 1.90), (s*.765, .10, 1.90), (s*.768, -.08, 1.90)], .046, (40, 40, 43), nrm=(-s, 0, 0))
+def boot(c):
+    add = c.add; add('Carpet', facing(grid(np.array([[[x, y, z] for x in (-.78, -.592, -.3, 0, .3, .592, .78)] for y, z in ((-.472, .900), (-.472, 1.25), (-.472, 1.70), (-.472, 2.10), (-.472, 2.330))])), (0, 1, 0)), CARPET); g = plate(rect(.70, 1.02, .04, 3), .012, .005); add('Carpet', g, tone(g[0], (52, 53, 57), .16, .1, 4), Fr.look((0, -.4720, 1.700), (0, 1, 0), (0, 0, -1)).at(0, 0, .010))
+    for x, z in ((-.18, 1.45), (.18, 1.45), (-.18, 1.72), (.18, 1.72)): f = Fr.look((x, -.4620, z), (0, 1, 0), (0, 0, -1)); lay(c, 'Hard', rect(.070, .040, .006, 2), f, .0046, .004, .0010, LOW)
+    add('Detail', bar(1.10, .070, .006, .0016), fr=Fr.look((0, -.4640, 2.290), (0, 1, 0), (0, 0, -1)), sw='satin'); T = Fr.look((0, 0, 2.3480), (0, 0, -1)); add('Leather', plate(poly([(-.690, -.340), (.690, -.340), (.700, .180), (.660, .262), (-.660, .262), (-.700, .180)], .02, 2), .010, .004), SOFT, T); lay(c, 'Carpet', rect(1.10, .36, .03, 3, 0, -.06), T, .0050, .006, .0024, (38, 38, 41), seg=1); lay(c, 'Hard', rect(.150, .040, .010, 3), T.at(-.300, .180, 0), .0060, .008, .0030, LOW)

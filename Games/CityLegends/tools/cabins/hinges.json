@@ -1081,7 +1081,7 @@
     [
      0.40349,
      -0.04359,
-     -0.88301
+     -0.883
     ]
    ],
    "Pedal_Gas": [
@@ -1131,7 +1131,7 @@
    }
   },
   "say": [],
-  "stamp": "88c04fe1cb56c5eb8239de5ee99e867d"
+  "stamp": "19be91306b828f29478f6753f011f5d6"
  },
  "toyoka_chaser": {
   "hinge": {
@@ -1242,5 +1242,115 @@
   },
   "say": [],
   "stamp": "7c0f4570928a61522e0fe9eac33a050c"
+ },
+ "toyoka_supra_mk4": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     0.0662,
+     -0.19802,
+     0.15035
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.385,
+     0.13399,
+     -0.2334
+    ]
+   ],
+   "Cabin_StalkWipe": [
+    "StalkWipe",
+    [
+     0.301,
+     0.13399,
+     -0.2334
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     -0.03032,
+     -0.18446,
+     -0.12944
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.438,
+     -0.12,
+     -0.71499
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.322,
+     -0.12,
+     -0.71499
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.56499,
+     -0.12,
+     -0.73499
+    ]
+   ]
+  },
+  "missing": [],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.2924,
+     -0.9563
+    ],
+    "axis2": [
+     -0.0,
+     -0.9563,
+     0.2924
+    ],
+    "drv": "stalk"
+   },
+   "StalkWipe": {
+    "axis": [
+     -0.0,
+     0.2924,
+     0.9563
+    ],
+    "axis2": [
+     0.0,
+     0.9563,
+     -0.2924
+    ],
+    "drv": "wipestalk"
+   }
+  },
+  "say": [],
+  "stamp": "257200c592d9f54f6a4f1eeebd8cba06"
  }
 }

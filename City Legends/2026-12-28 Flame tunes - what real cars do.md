@@ -1,6 +1,6 @@
 # Flame tunes: what real cars do (28 Dec 2026)
 
-Numbers per car: `Games/CityLegends/tools/exhaust/flame_table.lua` (65 cars). Nothing in the game is changed yet.
+Numbers per car: `Games/CityLegends/tools/exhaust/flame_table.lua` (65 cars). In the game since 28 Dec: [[2026-12-28 Car sounds - R35, R8 V8, Gallardo, burble, flames]].
 
 ## Short answer
 - You are right: a flame is **not** the same as pops and bangs. They are two settings. On a tuner forum one owner asks for exactly that, flames without bangs; the advice there is **much more fuel** when you lift, which makes softer bangs and a flame at the tip ([HP Academy](https://www.hpacademy.com/forum/general-tuning-discussion/show/flames-yes-pops-and-bangs-nono/)).

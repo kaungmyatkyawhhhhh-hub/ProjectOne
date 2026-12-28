@@ -318,6 +318,7 @@ check(not without and has(at), "a car's file that did not load is asked for agai
 -- one drive, every Sound written down at every step
 local EFFECT = { "Level", "LowGain", "MidGain", "HighGain", "Depth", "Duty", "Frequency", "Enabled", "RollOffMode", "RollOffMinDistance", "RollOffMaxDistance", "Looped", "SoundId", "Volume", "PlaybackSpeed", "TimePosition", "plays", "_dead" }
 local function write(out, o)
+	if o.p.Name == "TyreHiss" then return end -- (28 Dec: the owner's own screech)
 	out[#out + 1] = o.p.ClassName .. tostring(o.p.Name)
 	for _, k in ipairs(EFFECT) do local v = o.p[k] if v ~= nil then out[#out + 1] = k .. (type(v) == "number" and string.format("%.17g", v) or tostring(v)) end end
 	for _, child in ipairs(o.p._kids) do write(out, child) end
@@ -390,6 +391,11 @@ do
 	end
 	for _ = 1, 40 do R.now = R.now + 1 / 60 en:update(0.6, 0, 0.3, 0) end
 	check(ps.p.Volume < 0.001, "R35: off the throttle the pull is silent")
+	-- (seen in a Play: the clutch slips at 3,150 for two seconds, then the revs climb: the pull must come back)
+	for _ = 1, 120 do R.now = R.now + 1 / 60 ps.p.TimePosition = ps.p.TimePosition + ps.p.PlaybackSpeed / 60 en:update(0.45, 1, 0.1, 0) end
+	local held, back = ps.p.Volume, 0
+	for i = 1, 24 do R.now = R.now + 1 / 12 ps.p.TimePosition = ps.p.TimePosition + ps.p.PlaybackSpeed / 12 en:update(0.45 + 0.5 * i / 24, 1, 0.2, 0) if ps.p.Volume > 0.2 then back = back + 1 end end
+	check(held < 0.01 and back > 12, "R35: revs held = steady loops; when they climb the pull comes back, at 12 fps too (" .. back .. " of 24)")
 	local function kinds(pop, n) en:setMods({ pop = pop }) fired = {} for _ = 1, n do R.now = R.now + 0.06 en:pop(0.8) end return #fired, fired[1] and fired[1].p.SoundId end
 	R.now = R.now + 5 local n, id = kinds("burble", 5) check(n == 1 and (id == Config.Sounds.SharedBurble[1] or id == Config.Sounds.SharedBurble[2]), "a burble is one whole recording for a lift-off")
 	R.now = R.now + 5 n, id = kinds("crackle", 12) check(n == 1 and id == "rbxassetid://1618282056", "a crackle is the owner's recording, once")

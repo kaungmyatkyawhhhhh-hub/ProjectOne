@@ -10,7 +10,7 @@ PIN = (-2.42, 1.86)                           # the jaw's rivet, at the far end
 
 
 def materials():
-    look.make('steel', look.metal((.58, .56, .515), (.76, .74, .70), (.20, .33), .56, .17, .9, .55, .0010, tint=(.46, .43, .39), seed=2, flake=.065)); look.make('jaw', look.metal((.56, .54, .50), (.72, .71, .69), (.18, .30), .60, .16, .9, .45, .0008, brush=(12, 12, 12), tint=(.44, .41, .37), seed=6, flake=.05))
+    look.make('steel', look.metal((.58, .56, .515), (.76, .74, .70), (.15, .27), .56, .15, .9, .38, .0010, tint=(.46, .43, .39), seed=2, flake=.065)); look.make('jaw', look.metal((.56, .54, .50), (.72, .71, .69), (.14, .25), .60, .14, .9, .32, .0008, brush=(12, 12, 12), tint=(.44, .41, .37), seed=6, flake=.05))
     look.make('dark', look.metal((.27, .265, .255), (.60, .59, .57), (.28, .44), .60, .22, .6, .8, .001, tint=(.17, .12, .08), seed=8)); look.make('rivet', look.metal((.48, .475, .46), (.74, .73, .71), (.18, .3), .55, .16, .6, .3, seed=4)); look.make('inner', look.flat((.018, .016, .015), .6, .4))
 
 
@@ -37,7 +37,7 @@ def tube(path, r, mat, n=8):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new('tube'); bm.to_mesh(me); bm.free(); return finish(me, 'tube', mat)
 
 
-def link(u, long, wide, r, flat_, tilt=0., n=8, k=7):
+def link(u, long, wide, r, flat_, tilt=0., n=7, k=6):
     """One chain link round u; flat_ = it lies in the cuffs' plane, else it stands across it."""
     s = long / 2 - wide / 2; q = [(s + wide / 2 * math.sin(math.pi * i / k), wide / 2 * math.cos(math.pi * i / k)) for i in range(k + 1)]; q += [(-a, -c) for a, c in q]
     t = math.radians(tilt); return tube([((0, u + a, c) if flat_ else (c * math.cos(t), u + a, c * math.sin(t))) for a, c in q], r, 'dark', n)
@@ -101,4 +101,4 @@ def at(u, v, second=True):
 BUDGET, MOVED = {}, dict(CuffJaw=(0, 0, -60))
 POINTS = dict(Grip=(0, 0, 0), OffHand=at(3.42, -2.4), Muzzle=at(0, 0))
 PARTS = dict(CuffJaw=dict(pivot=at(*PIN), move='turn about X by shut_deg to shut; the rivet is at the far end now, as on real ones', shut_deg=OPEN))
-VIEW = dict(side=-1, roll=0, dist=33., lens=40, desk=(.17, .20, .33), weave=30., flash=0, window=9000, sun=2.9, folds=1, room=.4, look='Medium High Contrast', lies=.62)
+VIEW = dict(side=-1, roll=0, dist=33., lens=40, desk=(.17, .20, .33), weave=105., flash=0, window=26000, sun=2.5, folds=1, room=.4, look='Medium High Contrast', lies=.62)

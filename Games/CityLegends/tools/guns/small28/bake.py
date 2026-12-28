@@ -10,9 +10,20 @@ def smooth(o, deg=32):
 
 
 def clean(o):
+    """Welds loose corners and makes triangles. Checks its own work: a triangle that lands the wrong way round opens a black slit, then the next, more careful way is tried."""
     import bmesh
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0015); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.0015)
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.6), verts=bm.verts, edges=bm.edges, delimit={'MATERIAL'}); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='BEAUTY'); bm.to_mesh(o.data); bm.free(); smooth(o)
+    best = None; hard = []      # flat surfaces where joining went wrong: left as they are the next time
+    for join, how in ((.6, 'BEAUTY'), (.6, 'BEAUTY '), (.6, 'EAR_CLIP'), (0, 'BEAUTY')):
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0015); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.0015)
+        if join: bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(join), verts=bm.verts, edges=[e for e in bm.edges if not any(all(abs(v.co.dot(n) - d) < .004 for v in e.verts) for n, d in hard)] if hard else bm.edges, delimit={'MATERIAL'})
+        was = bm.faces.layers.float_vector.new('was'); bm.normal_update()
+        for f in bm.faces: f[was] = f.normal
+        bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method=how.strip()); bm.normal_update(); hard += [(f[was].copy(), f.calc_center_median().dot(f[was])) for f in bm.faces if f.normal.dot(f[was]) < .5 and f.calc_area() > .0005]; bad = sum(f.calc_area() for f in bm.faces if f.normal.dot(f[was]) < .5 and f.calc_area() > .0005)
+        if best is None or bad < best[0] - 1e-6: best and best[1].free(); best = (bad, bm, join, how)
+        else: bm.free()
+        print('  clean', o.name, join, how, 'reversed %.4f cm2' % bad)
+        if bad < .08: break
+    bad, bm, join, how = best; bm.faces.layers.float_vector.remove(bm.faces.layers.float_vector['was']); bm.to_mesh(o.data); bm.free(); smooth(o)
 
 
 def tris(L): return sum(len(p.vertices) - 2 for o in L for p in o.data.polygons)
@@ -117,6 +128,7 @@ def unwrap(L, small=('inner',), margin=.0024, angle=66):
                 if (o.name, p.index) in bad:
                     for i in p.loop_indices: u[i].uv = (u[i].uv.x + 3 + go + (p.index * .618 % 1 * 40 if go > 2 else 0), u[i].uv.y)
         pack(L, margin)
+    import weave; weave.weave(L, margin); print('  overlaps after the weave', len(clash(L)))
     w = stretch(L); print('  at the end', count(), 'stretched', len(w), w[:5])
     a = 0.
     for o in L:
@@ -146,8 +158,8 @@ def bake(L, out, samples=24, ao_mix=.55):
             t = m.node_tree; n = t.nodes.get('BAKE') or t.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'; n.image = img; t.nodes.active = n; src = t.nodes['P' if what in 'NA' else what]; t.links.new(src.outputs[0], t.nodes['OUT'].inputs[0])
         bpy.ops.object.bake(type={'N': 'NORMAL', 'A': 'AO'}.get(what, 'EMIT')); a = np.zeros(S * S * 4, np.float32); img.pixels.foreach_get(a); res[what] = a.reshape(S, S, 4)[::-1]
     for m in mats: m.node_tree.links.new(m.node_tree.nodes['P'].outputs[0], m.node_tree.nodes['OUT'].inputs[0])
-    np.savez_compressed(out + '_raw.npz', **{k: v.astype(np.float16) for k, v in res.items()}); half = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
-    c = half(res['C'][..., :3] * (1 - ao_mix * (1 - np.clip(res['A'][..., :1], 0, 1)))); c = np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, 1) ** (1 / 2.4) - .055); r = half(res['R'][..., :3]); n = half(res['N'][..., :3]) * 2 - 1; n /= np.maximum(1e-6, np.linalg.norm(n, axis=2, keepdims=True)); empty = half(res['N'])[..., 3:] < .01
+    np.savez_compressed(out + '_raw.npz', **{k: v.astype(np.float16) for k, v in res.items()}); half4 = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4; cover = (res['N'][..., 3:] > .5).astype(np.float32); half = lambda a: half4(a * cover[..., :1]) / np.maximum(half4(cover), .25)      # empty pixels do not count, else every piece gets a dark rim
+    c = half(res['C'][..., :3] * (1 - ao_mix * (1 - np.clip(res['A'][..., :1], 0, 1)))); c = np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, 1) ** (1 / 2.4) - .055); r = half(res['R'][..., :3]); n = half(res['N'][..., :3]) * 2 - 1; n /= np.maximum(1e-6, np.linalg.norm(n, axis=2, keepdims=True)); empty = half4(cover) < .01
     n = np.where(empty, (0, 0, 1), n); save(out + '_color.png', np.where(empty, .1, c)); save(out + '_normal.png', n * .5 + .5); save(out + '_rough.png', np.where(empty, .5, r[..., :1])); save(out + '_metal.png', np.where(empty, 0, r[..., 1:2]))
 
 

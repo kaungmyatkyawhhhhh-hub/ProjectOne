@@ -59,7 +59,7 @@ class G:
         a = s.ramp(s.noise(5.5, 1, (9, .09, 9), seed=seed), .70, .735); b_ = s.ramp(s.noise(5.5, 1, (8, .10, 8), turn=(.32, .1, .2), seed=seed + 5), .715, .74); c = s.ramp(s.noise(5., 1, (8, .12, 8), turn=(-.8, .2, -.4), seed=seed + 9), .72, .745)
         return s.mul(s.math('MAXIMUM', a, s.math('MAXIMUM', b_, c)), s.ramp(s.noise(.6, 3, seed=seed + 2), .66 - many * .3, .9 - many * .3))
     def smudge(s): return s.ramp(s.noise(.55, 3, seed=21), .4, .68)
-    def dust(s, dist=.35): return s.mul(s.ramp(s.ao(dist), .62, .3), s.ramp(s.noise(5, 5, seed=13), .3, .62))
+    def dust(s, dist=.35): return s.mul(s.ramp(s.ao(dist), .62, .3), s.ramp(s.noise(1.7, 3, seed=13), .2, .85))
 
 
 def make(name, fn): m = bpy.data.materials.new(name); MATS.append(m); fn(G(m)); return m
@@ -91,8 +91,8 @@ def wood(dark, light, check=0, diamond=(1.6, 1.0), rough=(.36, .55), line=None):
         a = g.ao(.35); e = g.edge(.12, .33); h = g.add(g.mul(pore, -.004), g.mul(fine, .0015)); r = g.add(g.lerp(g.smudge(), rough[0], rough[1]), g.mul(pore, .2))
         if check:
             p1 = g.add(g.mul(x[1], diamond[0]), g.mul(x[2], diamond[1])); p2 = g.math('SUBTRACT', g.mul(x[1], diamond[0]), g.mul(x[2], diamond[1])); n = (diamond[0] ** 2 + diamond[1] ** 2) ** .5 * check
-            tri = lambda p: g.math('PINGPONG', g.math('DIVIDE', p, n), .5); q = g.mul(g.math('MINIMUM', tri(p1), tri(p2)), 2.); worn = g.ramp(g.noise(.6, 2, seed=17), .42, .7); top = g.lerp(worn, .95, .62); q2 = g.math('MINIMUM', q, top)
-            h = g.add(g.mul(h, .5), g.mul(q2, check * .42)); c = g.mix(g.ramp(q, .34, .02), c, (.018, .009, .005)); c = g.mix(g.mul(g.ramp(q, .72, .9), .35), c, [min(1, w * 1.5) for w in light]); r = g.add(r, g.ramp(q, .4, .05, 0., .3)); r = g.lerp(g.mul(worn, g.ramp(q, .5, .7)), r, .3)
+            tri = lambda p: g.math('PINGPONG', g.math('DIVIDE', p, n), .5); q = g.mul(g.math('MINIMUM', tri(p1), tri(p2)), 2.); geo = g.n('ShaderNodeNewGeometry'); sep = g.n('ShaderNodeSeparateXYZ'); g.put(sep.inputs[0], geo.outputs['True Normal']); q = g.lerp(g.ramp(g.math('ABSOLUTE', sep.outputs[0]), .82, .94), 1., q); worn = g.ramp(g.noise(.6, 2, seed=17), .42, .7); top = g.lerp(worn, .95, .62); q2 = g.math('MINIMUM', q, top)
+            h = g.add(g.mul(h, .5), g.mul(q2, check * .26)); c = g.mix(g.mul(g.ramp(q, .34, .02), .34), c, (.018, .009, .005)); c = g.mix(g.mul(g.ramp(q, .72, .9), .12), c, [min(1, w * 1.5) for w in light]); r = g.add(r, g.ramp(q, .4, .05, 0., .07)); r = g.lerp(g.mul(worn, g.ramp(q, .5, .7)), r, .3)
         c = g.mix(g.mul(e, .6), c, [min(1, w * 1.55) for w in light]); c = g.mix(g.ramp(a, .75, .25, 0., .75), c, (.02, .012, .008)); d = g.mul(g.dust(), .35); c = g.mix(d, c, (.16, .12, .085)); g.done(c, g.math('MINIMUM', r, 1.), 0., h, bev=.05)
     return f
 

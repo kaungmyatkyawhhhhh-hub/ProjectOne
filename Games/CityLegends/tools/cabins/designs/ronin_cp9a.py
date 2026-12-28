@@ -15,7 +15,7 @@ CARD, FELT, LINER, PILLAR, CARPET, BELT = (43, 44, 49), (22, 28, 36), (160, 158,
 # what differs between the two sisters
 GSR = dict(id='ronin_cp9a', face=(27, 52, 128), face2=(27, 52, 128), num=(238, 240, 244), needle='needlered', tick=(238, 240, 244), small=(238, 240, 244), cloth=((82, 86, 164), (27, 27, 64), (158, 164, 224)), thread=(104, 108, 160), wheelthread=(172, 176, 198), gsr=True, name='cp9a', posts=['Body_Paint_p3'])
 PIPE = -.150                                                                                   # z of the welt across the seat cushion
-CHAMP = dict(GSR, id='ronin_cp9a_champ', face=(12, 12, 13), face2=(26, 19, 17), num=(255, 74, 42), tick=(255, 74, 42), small=(228, 224, 216), cloth=((168, 34, 40), (62, 13, 17), (222, 86, 84)), thread=(176, 32, 34), wheelthread=(214, 44, 42), gsr=False, name='cp9aT', posts=['Body_Paint_p2'], posts2=(-.355, ['Body_Paint_p1'], 400))
+CHAMP = dict(GSR, id='ronin_cp9a_champ', face=(12, 12, 13), face2=(26, 19, 17), num=(255, 74, 42), tick=(255, 74, 42), small=(228, 224, 216), cloth=((168, 34, 40), (62, 13, 17), (222, 86, 84)), thread=(176, 32, 34), wheelthread=(214, 44, 42), gsr=False, name='cp9aT', posts=['Body_Paint_p2'], posts2=(-.355, ['Body_Paint_p1'], 400), lift=.0006)
 REP.update(dots=.006); DL2_BELT, DL2_TONGUE = ('DL2.c1', 'DL2.c2', 'DL2.c4'), ('DL2.b2', 'DL2.b3')
 # the dial windows on their face, from the middle of the plate: x, y, radius (metres)
 DF = Fr.look((.3375, .1190, -.6757), (0, .4472, .8944)); RPM, KMH, TEMP, FUEL = (-.0976, -.0008, .0387), (.0011, .0050, .0484), (.1097, .0126, .0223), (.1097, -.0234, .0223)
@@ -154,12 +154,17 @@ def dash(c, S, o):
     f = F3.at(0, 0, .0020); add('Detail', plate(circle(.0100, 20), .008, .0012, uvbox=(-.012, -.012, .012, .012, *c.sheet.uv['hazard'])), fr=f, keep=True); add('Hard', lathe([(.0104, -.003), (.0106, .0012), (.0124, .0012), (.0132, -.004)], 22), (24, 24, 27), f)
     f = F2.at(-.0745, -.004, -.0010); add('Detail', lathe([(0, .0030), (.0024, .0026), (.0034, 0), (.0034, -.004)], 10), fr=f, sw='red')
     # the radio, under it an open pocket
-    f = F4.at(0, 0, .0046); bw, bh = .1745, .1020; at = -.0005; r1, r2 = rect(.1664, .0470, .002, 1, 0, .0238), rect(.1640, .0400, .004, 2, 0, -.0236); lay(c, 'Hard', rect(bw, bh, .005, 3, 0, 0), f.at(0, at, 0), .0010, .014, .0024, FACE, holes=[(r1, .003, .0008), (r2, .004, .0010)]); add("Hard", recess(inset(r2, -.0004), .024, .003), HOLE, f.at(0, at, -.0034)); g = f.at(0, at+.0238, .0006); z = .1660/178; K = [tuple(v*z*1000 for v in q) for q in c.sheet.keys]; pic = lambda *q: on_pic(g.at(0, 0, .0024), .1660, 50*z, *(v*z*1000 for v in q)); din(c, g, 'radio', .1660, 50*z, keys=K, lip=.0024)
+    f = F4.at(0, 0, .0046); bw, bh = .1745, .1020; at = -.0005; r1, r2 = rect(.1664, .0470, .002, 1, 0, .0238), rect(.1640, .0400, .004, 2, 0, -.0236); lay(c, 'Hard', rect(bw, bh, .005, 3, 0, 0), f.at(0, at, 0), .0010, .014, .0024, FACE, holes=[(r1, .003, .0008), (r2, .004, .0010)]); add("Hard", recess(inset(r2, -.0004), .024, .003), HOLE, f.at(0, at, -.0034)); g = f.at(0, at+.0238, .0006-o.get('lift', 0)); z = .1660/178; K = [tuple(v*z*1000 for v in q) for q in c.sheet.keys]; pic = lambda *q: on_pic(g.at(0, 0, .0024), .1660, 50*z, *(v*z*1000 for v in q)); din(c, g, 'radio', .1660, 50*z, keys=K, lip=.0024)
     knob(c, g.at((27-89)*z, -.001, .0024), .0094, .0130, col=(64, 65, 70), n=20); c.screen('line', o['name']+'Radio', *pic(47, 16.5, 145, 31.5), glass=False)
     lk = dict(font='RobotoMono', lcd=True); c.look(o['name']+'Clock', bg=(9, 12, 34), fg=(255, 178, 62), dim=(38, 36, 48), acc=(255, 178, 62), **lk); c.look(o['name']+'Climate', bg=(9, 12, 38), fg=(255, 170, 70), dim=(52, 46, 54), acc=(255, 170, 70), **lk); c.look(o['name']+'Radio', bg=(7, 8, 12), fg=(120, 214, 236), dim=(22, 44, 52), acc=(120, 214, 236), **lk)
     # right of the dials: a small sunk switch, below it the switch for the outside mirrors
     fa, wa, ha = S.frame('a119', (-.09, .33, .94)); fb, wb, hb = S.frame('a116', (-.08, .29, .95)); print('  switches', fa.o.round(4), round(wa, 4), round(ha, 4), fb.o.round(4), round(wb, 4), round(hb, 4))
     picture(c, 'blank', fa.at(0, 0, .0004), wa*.93, ha*.95, .004, .010, .0018); picture(c, 'mirror', fb.at(0, 0, .0004), wb*.96, hb*.98, .004, .010, .0018)
+    # the ends of the dash are hollow shells: a black end just inside each, seen only through the open door
+    e = np.array([(.15, -.90), (.15, -.70), (.10, -.62), (-.02, -.575), (-.18, -.575), (-.27, -.62), (-.36, -.70), (-.40, -.90)])
+    for s in (-1, 1):
+        q = np.c_[np.full(8, s*.640), e]; t = np.stack([np.repeat(q.mean(0)[None], 8, 0), q, np.roll(q, -1, 0)], 1); n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])
+        c.raw('Hard', t if n[0, 0]*s > 0 else t[:, ::-1], (17, 17, 19), 40, 'dash end')
 def cut(c, fr, pic, w, h, keys):
     """Real buttons cut out of a picture and set forward."""
     u0, v0, u1, v1 = c.sheet.uv[pic]
@@ -221,7 +226,7 @@ def wheel(c, S, o, at):
     g = grid(P[:-1, :-1], cu=True, cv=True); V = g[0]; an = np.degrees(np.arctan2(V[:, 1], V[:, 0])); wear = sum(np.exp(-((an-x)/20)**2) for x in (30, 150))*np.clip(.3+V[:, 2]/G_*.7, 0, 1); add(g, A(*LE)*(1+.42*wear[:, None]), cr=60)
     N = 112
     for i in range(N):                                                                       # the thread along the inner side of the rim, small and close
-        q = 2*pi*(i+.5)/N; h = G_*(1+.16*sum(np.exp(-(((q-rad(x)+pi) % (2*pi)-pi)/rad(11))**2) for x in (41, 139))-.02*np.cos(q)); w = rad(46); ri = R_-G_-h*np.cos(w)*.95; d = np.cos(q)*WH.x+np.sin(q)*WH.y; e = -np.sin(q)*WH.x+np.cos(q)*WH.y; out = unit(-d*np.cos(w)+WH.z*np.sin(w)); up = np.cross(out, e); add(bar(.0052, .0011, .0006, faces='F'), o['wheelthread'], Fr(WH([ri*np.cos(q), ri*np.sin(q), h*np.sin(w)*1.08])+out*.0004, e*.90+up*(.42 if i % 2 else -.42), np.cross(out, e*.90+up*(.42 if i % 2 else -.42))))
+        q = 2*pi*(i+.5)/N; h = G_*(1+.16*sum(np.exp(-(((q-rad(x)+pi) % (2*pi)-pi)/rad(11))**2) for x in (41, 139))-.02*np.cos(q)); w = rad(46); ri = R_-G_-h*np.cos(w)*.95; d = np.cos(q)*WH.x+np.sin(q)*WH.y; e = -np.sin(q)*WH.x+np.cos(q)*WH.y; out = unit(-d*np.cos(w)+WH.z*np.sin(w)); up = np.cross(out, e); add(bar(.0052, .0011, .0006, faces='F'), o['wheelthread'], Fr(WH([ri*np.cos(q), ri*np.sin(q), h*np.sin(w)*1.08])+out*(.0025+o.get('lift', 0)), e*.90+up*(.42 if i % 2 else -.42), np.cross(out, e*.90+up*(.42 if i % 2 else -.42))))
     # the shield
     h = A((.0265, -.1080), (.0310, -.0850), (.0450, -.0560), (.0700, -.0290), (.1010, -.0040), (.1060, .0060), (.1060, .0540), (.1000, .0585), (.0550, .0650)); O = poly(np.r_[h, [[0, .0668]], h[::-1]*[-1, 1]], [.002, .03, .05, .05, .014, .006, .003, .010, .06, .1, .06, .010, .003, .006, .014, .05, .05, .03, .002], 4)
     add(plate(O, .030, .0036, seg=3, xs=np.linspace(-.09, .09, 9), ys=np.linspace(-.09, .054, 8), bend=DOME), (45, 46, 50), cr=62)
@@ -304,7 +309,8 @@ def bands(c, car):
     g = car.P['SeeThrough_Window']; l = comps(g); big = sorted(np.unique(l), key=lambda i: -np.linalg.norm(np.cross(g[l == i][:, 1]-g[l == i][:, 0], g[l == i][:, 2]-g[l == i][:, 0]), axis=1).sum())[:2]; [c.glass_band(g[l == i], step=.13) for i in big]
 def posts(c, car, keys, low=-.44, lock=(), ring=0):
     """The body's own painted door posts (hinge side, lock side) in one even black skin: the kit would blacken them in shreds, only where a head sees them."""
-    J = Tree(np.concatenate([car.P[k] for k in car.P if ('JambCover' in k or k in list(keys)+list(lock)) and not k.startswith('src/')]))
+    J = Tree(np.concatenate([car.P[k] for k in car.P if ('JambCover' in k and not (ring and '__' in k) or k in list(keys)+list(lock)) and not k.startswith('src/')]))
+    Dc = Tree(np.concatenate([car.P[k] for k in ('DR__Body_JambCover', 'DL__Body_JambCover')])) if ring else None
     from peek import _cast
     def under(p, n):                                                                         # already behind the body's own black sheet, or the back layer of a double one
         two = np.ones(len(J.i), bool); r = np.zeros(len(p), int)
@@ -312,11 +318,14 @@ def posts(c, car, keys, low=-.44, lock=(), ring=0):
         return r >= 4
     for k in list(keys)+list(lock):
         p = car.P[k]; m = p.mean(1); a = np.abs(m[:, 0]); f = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])); q = (a > .60) & (m[:, 1] > low) & (m[:, 1] < .24) & ((k not in lock) | (m[:, 2] > 0) & ((a < .80) | (f[:, 0]*np.sign(m[:, 0]) < .5))) & ~((f[:, 1] > .6) & (m[:, 1] < -.30)) & ((m[:, 2] < -.57) & (m[:, 2] > -.93) & (m[:, 1] < .205) & (f[:, 2]*.6-f[:, 0]*np.sign(m[:, 0]) > -.3) | (m[:, 2] > .085) & (m[:, 2] < .53) & (f[:, 2] < .3))
-        if ring and k in keys: l = comps(p); n = np.bincount(l)[l]; q = (n < ring) & (a > .59) & (a < .86) & (m[:, 1] < np.where(m[:, 2] < 0, .150, .215)) & (m[:, 1] > np.where(m[:, 2] < 0, -.420, -.355)) & (m[:, 2] > -.95) & (m[:, 2] < .40)      # a door frame that is a loose piece of its own: all of it
+        if ring and k in keys: l = comps(p); n = np.bincount(l)[l]; q = (n < ring) & (a > .59) & (a < .86) & (m[:, 1] < np.where(m[:, 2] < 0, np.where(f[:, 1] > .8, .165, .150), .215)) & (m[:, 1] > np.where(m[:, 2] < 0, -.420, -.355)) & (m[:, 2] > -.95) & (m[:, 2] < .40)      # a door frame that is a loose piece of its own: all of it
         if ring and k in lock: w = np.abs(p[..., 0]); q = (w.min(1) > .640) & (w.max(1) < .850) & (p[..., 1].min(1) > -.425) & (p[..., 1].max(1) < .235) & (p[..., 2].min(1) > -.95) & (p[..., 2].max(1) < .40) & (f[:, 0]*np.sign(m[:, 0]) < .7)      # and the big faces round it
         p, f = p[q], f[q]; q = ~under(p, f); p, f = p[q], f[q]
         _, ix = np.unique(np.round(p.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); g = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ok = np.linalg.norm(g, axis=1) > 1e-8; v = np.zeros((ix.max()+1, 3)); np.add.at(v, ix, np.repeat(g, 3, 0)); v = unit(v); w = np.ones(len(v)); np.minimum.at(w, ix, (v[ix]*np.repeat(f, 3, 0)).sum(1)); v = (v*.0042/np.maximum(w, .5)[:, None])[ix].reshape(p.shape); print('  posts', k, ok.sum())
-        l = comps(p[ok]); [c.raw('Hard', (p+v)[ok][l == i], (17, 17, 19), 40, 'post') for i in np.unique(l)]
+        l = comps(p[ok])*8+np.abs(f[ok]).argmax(1)*2+(np.take_along_axis(f[ok], np.abs(f[ok]).argmax(1)[:, None], 1)[:, 0] > 0)
+        if ring: g = _cast((p.mean(1)+f*.0015)[ok], f[ok], .0055, Dc.B, Dc.K, Dc.S, np.ones(len(Dc.i), bool), False)[1] >= 0; far = {i for i in np.unique(l[g])}      # the shut door's own black sheet hangs just there: a little further out
+        else: far = ()
+        [c.raw('Hard', (p+v*(1.95 if i in far else 1))[ok][l == i], (17, 17, 19), 40, 'post') for i in np.unique(l)]
 def piping(c, o):
     """The woven welt behind the front roll of each cushion: it lies on the cushion, so it is felt for from above."""
     from peek import _cast
