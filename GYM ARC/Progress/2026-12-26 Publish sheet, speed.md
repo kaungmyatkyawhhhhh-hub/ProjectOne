@@ -11,6 +11,7 @@ created: 2026-12-26
 > **Not proven:** a real phone, touch, frame rate there, two players, a real crew, purchases, sound.
 >
 > **Never publish or restore any number from v5316 to v5348**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: older builds with the two faults above, or automatic saves that may have test switches on.
+> **Also never publish or restore v5350 and v5352 to v5355** (29 Dec): automatic saves made while test switches were on. v5356 is the clean one.
 >
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
