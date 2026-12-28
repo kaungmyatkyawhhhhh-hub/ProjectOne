@@ -97,3 +97,5 @@ Key sound events to animation frames with AnimationEvents/markers (e.g. Bite: "G
 - Win tunes: the last part of a real song, so it ends on its own last chord; the cheer lands on a strong beat found from the onsets.
 - When a script starts using another module, check that it loads it: a missing `Art` left a black screen in the boss entrance. Static check in `Games/LegendsTD/tests/order_check.luau`.
 - Claude measures sound, it does not hear it: ask the owner to listen before calling it good.
+
+**Listening files (GYM ARC, 29 Dec 2026):** recordings from Studio can drop out every few seconds: check for stretches of exact zeros before sharing or measuring one. Mix listening files from the clips' own waveforms instead (`AudioPlayer:GetWaveformAsync`, print the pieces in Edit, read them from Studio's log file, mix with the game's start, length, fade, pitch and volume).
