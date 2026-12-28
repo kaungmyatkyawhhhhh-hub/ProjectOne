@@ -9,6 +9,7 @@
 
 ## Newest changes (8 newest, `vault.sh line` keeps it short; older: [[Current State to 26 Dec 2026]])
 <!-- log -->
+- 29 Dec: v5383 is LIVE (lined-up lifting screen with plate panel, Remove Weight, AUTO, stamina and coins card; brighter phone floor; lighter scripts). Way back: v5349. Next: visual hierarchy in every window.
 - **29 Dec: v5349 is LIVE** (owner published; published tick seen on Creator Hub). New: Montserrat in every window, gold rank bar at full size, plate buttons at the side instead of CHANGE, smaller rank word, bigger name and gene line, train together removed. Way back: v5315. Not tried on a real phone.
 - **28 Dec 2026, 13:10 UTC: v5315 is LIVE** (owner: "I've published it"; the Creator Hub shows the published tick). Replaces v5060. In it: October back, pads, 9 skins, lighter plates on phones, still grass, lift-screen overlaps. Likes at publish: 251 up, 121 down (67 %). Look at the fps report and crash rate from 29 Dec, 13:00 UTC. Ads wait for that or a phone test. Way back: v5060.
 - 28 Dec | body-limbs | big bodies rest on the pads instead of sinking in (8 machines), saved as v5296, not published. Notes and way back: Patches/2026-12-28 back on the pads
@@ -16,4 +17,3 @@
 - **28 Dec, final back files ready (offline):** 25 files, only the torsos differ from today's, all closed; checked by the coordinator too. NOT uploaded: needs the owner's own yes, and uploads are stopped. After install, test in a Play: bench depth, squat bar, belts at size 25, the 9 skins from behind, North Star figure. Install steps: back_restored/README.md in the group notes.
 - **28 Dec, v5238 = READY, not published:** the new Items window with 30 boxes and an own picture for every card, only the 9 real skins (25 old looks hidden, saves untouched), tank tops paid back once, pages light on phones. Separate checker: all points pass. Next in Studio: gym-arc-speed. Patch: 2026-12-28 items window nine skins.
 - **28 Dec, back approved:** the owner said "Yes, this back" to the restored October back (waist, front, arms as in the game). Final files are being made offline. Not in the game; uploading needs the owner's own yes and uploads are stopped for now.
-- **28 Dec, skins (owner):** only Robux, limited and exclusive skins: Inferno, Frostbite, Black Marble, Patina, Rose Gold, Zombie, Gingerbread, Frost Titan, Olympian. The 25 old Body Alter looks are hidden and can't be worn; saved data stays. gym-arc-older-look does it before the save of the Items window.
