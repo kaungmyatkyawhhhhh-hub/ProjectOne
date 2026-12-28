@@ -68,3 +68,5 @@ Icon B first: it shows what really happens in the game and does best among rival
 - **New icon `Icon and thumbnails 28 Dec/ICON C 3D 1024.png`:** the boy from the live thumbnails holds up a full money bag, the police player is right behind him, purple background (most rivals are blue). Not uploaded: the owner does that.
 - Scene to use again: `Games/CityLegends/build/icon28/scene.py` (poses, money bag, notes, police car) and `post.py`. Only on this PC. One render takes about half a minute.
 - **Blind test (5 AI judges, each icon alone among 11 real games):** live icon place 3.6, new 3D icon C 1.6, drawn icon B 1.0. C clearly beats the live one. B still wins with the judges because he is running ("exciting"). If C is not enough: same 3D look, running pose.
+- **Final word (owner, after seeing icon C): "nvm old one better".** The live icon and the three live thumbnails of 25 Dec stay. A, B and C are not used. No new icon work unless he asks.
+- **Lesson:** twice in one day the AI judges chose the new picture and the owner the live one. Their votes do not decide. The live pictures are the bar.
