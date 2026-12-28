@@ -21,4 +21,10 @@ sub('    export(pre + "_look.glb", False)', '    export(pre + ".glb", False)')
 sub('    for o in objs.values():\n        o.scale = (1, 1, 1)\n        slivers_keep_normals(o)', '    looks_of_wheel(info, objs, pre, show, only)\n    for o in objs.values():\n        o.scale = (1, 1, 1)\n        slivers_keep_normals(o)')
 extra = open(os.path.join(HERE, 'wheel_library_v4_parts.py'), encoding='utf8').read()
 sub('shared_scene(os.path.join(HERE', extra + '\n\nshared_scene(os.path.join(HERE')
+# long arcs near the rim keep 1.6 times finer points (with v3's even tolerance their bevels looked like a polygon)
+import numpy as np, wheelkit as _wk
+_old = _wk.thin_out
+_ks = open(os.path.join(HERE, 'wheelkit.py'), encoding='utf8').read(); _a = _ks.index('def thin_out'); _b = _ks.index('# ----', _a)
+_t = _ks[_a:_b]; assert '        m = int(np.argmax(e))' in _t
+exec(_t.replace('        m = int(np.argmax(e))', '        e = e * np.where(np.hypot(Q[i + 1 : j, 0], Q[i + 1 : j, 1]) > 0.9, 1.6, 1.0)\n        m = int(np.argmax(e))'), _wk.__dict__)
 exec(compile(src, 'wheel_library_v3+v4', 'exec'))

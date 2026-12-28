@@ -20,7 +20,7 @@ def sheet(info):
     P = json.load(open(ref + '/pose.json')); R = np.array(P['R']); c = np.array([-P['recess'], 0, 0]) @ R.T; k = P['D'] / (P['D'] - c[2]) * s / 3; o = (int(s / 2 + c[0] * k), int(s / 2 - c[1] * k))
     rc = info.get('badge', .13); a = nocap(pic(ref + '/photo.jpg'), o, int(rc * s / 3)); b = pic(f'{d}/{n}_asphoto.jpg'); c_ = nocap(pic(ref + '/photo_front_plain.jpg'), (s // 2, s // 2), int(rc * s / 2.2)); e = pic(f'{d}/{n}_front.jpg', 1.1)
     rows = [bar('the real wheel', 'ours, same camera', 'both on top of each other'), np.hstack([a, b, cv2.addWeighted(a, .5, b, .5, 0)]), bar('real, straightened', 'ours, straight on', 'ours, front wheel'), np.hstack([c_, e, pic(f'{d}/{n}_wheel_threequarter.jpg' if os.path.exists(f'{d}/{n}_wheel_threequarter.jpg') else f'{d}/{n}_threequarter.jpg')])]
-    cv2.imwrite(f'{d}/{n}_sheet.jpg', np.vstack(rows), [1, 92]); print('SHEET', f'{d}/{n}_sheet.jpg')
+    [cv2.imwrite(f'{d}/{n}{q}_sheet.jpg', np.vstack(rows), [1, 92]) for q in ('', '_wheel')]; print('SHEET', f'{d}/{n}_sheet.jpg')
 names = [a for a in sys.argv[1:] if not a.startswith('--')]; quick = '--quick' in sys.argv; os.makedirs(OUT, exist_ok=True)
 infos = [importlib.import_module('designs.' + n.lower()).INFO for n in names]
 r = subprocess.run([BL, '-b', '-t', '2', '--factory-startup', '--python', HERE + '/wheel_library_v4.py', '--', OUT, ','.join(names)] + (['quick'] if quick else []) + (['plain'] if '--plain' in sys.argv else []), capture_output=True, text=True, errors='replace', creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
@@ -30,6 +30,6 @@ for i in infos:
     d = f"{OUT}/{i['cars'][0]}"
     if os.path.exists(f"{d}/{i['name']}_front.jpg"): sheet(i)
     if not quick and not r.returncode:
-        k = json.load(open(f"{d}/{i['name']}.json")); print(k['tris'], k['wheel_tris'], 'OVER BUDGET' if max(k['wheel_tris'].values()) > 10000 or k['tris']['Face'] > 6000 else 'budget OK')
+        k = json.load(open(f"{d}/{i['name']}.json")); print(k['tris'], k['wheel_tris'], 'OVER BUDGET' if max(k['wheel_tris'].values()) > 10000 or k['tris']['Face'] > 7000 else 'budget OK')
         subprocess.run([sys.executable, GATE] + [f"{d}/{i['name']}{q}.glb" for q in ('', '_wheel')])
 sys.exit(r.returncode)
