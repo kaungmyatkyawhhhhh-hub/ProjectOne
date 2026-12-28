@@ -36,12 +36,12 @@
     "Body_Trim2_DR",
     "Body_Trim_DL",
     "Body_Trim_DR",
-    "LampFx_MirrorTurnL_DL",
-    "LampFx_MirrorTurnR_DR",
     "SeeThrough_Lens_DL",
     "SeeThrough_Lens_DR",
     "SeeThrough_Window_DL",
-    "SeeThrough_Window_DR"
+    "SeeThrough_Window_DR",
+    "LampFx_MirrorTurnL",
+    "LampFx_MirrorTurnR"
    ],
    "box": [
     0.55,

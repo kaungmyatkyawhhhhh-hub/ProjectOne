@@ -10,18 +10,21 @@ G = dict(
  monsoon=dict(t='Monsoon, the short pump gun', own='a short pump gun with a walnut stock and grip in one piece, cut diamonds on the grip, a ribbed walnut pump, a brass bead and four red shells on the left side (as many as it holds).',
   src=['Pump gun with wooden furniture on a block outdoors: from woox (a maker of wooden stocks), through Bing pictures. Both rows; the bottom one is cut from the same photo, so it is soft.'],
   ten=['The receiver is an even satin dark grey. The light on it changes slowly from top to bottom.', 'The barrel is shinier than the receiver and carries one long thin light.', 'A clear step and a dark line where wood meets steel.', 'Walnut grain runs along the stock and bends at the grip.', 'Oiled wood shines on its round edges only.', 'The cut diamonds are a little darker, with light on their tips.', 'The rubber pad is matt, with lines, and never shines like the steel.', 'The tube under the barrel is brighter steel, because the pump rubs on it.', 'Pins are bright dots, each with its own shadow.', 'Small dirt sits in the grooves of the pump.'],
-  rep=['Round 1: a crack along the stock, black gaps at the pad and an angular receiver (new rounded body without open edges); wood was too light.', 'Round 2: less grey speckle on the steel; pad, shells and rings got more room so nothing flickers.'],
+  rep=['Round 1: a crack along the stock, black gaps at the pad and an angular receiver (new rounded body without open edges); wood was too light.', 'Round 2: less grey speckle on the steel; pad, shells and rings got more room so far less can flicker. The cut diamonds were taken out of the roughness picture: the upload check said FAIL, they looked like a printed code there.'],
+  look='the round primer of a shell',
   lim='The photo shows a longer gun in daylight; ours lies on a table indoors, so compare the materials, not the outline.'),
  cicada=dict(t='Cicada, the sub-machine gun', own='a pressed steel box with long ribs, a round barrel jacket with 24 holes, a wire stock, a ribbed walnut grip, and a straight magazine with look-in holes where brass shows.',
   src=['Old sub-machine gun on a wooden floor: from Birmingham Militaria, a shop for collectors, through Bing pictures. Both rows; the bottom one is cut from the same photo.'],
   ten=['The box is folded from one plate: soft round edges, no sharp corner.', 'Pressed ribs have the same dark colour as the plate, with only a thin light on the crest.', 'The steel is grey-green to grey-blue and a bit uneven.', 'Bare brown-grey metal shows where parts rub for years, not everywhere.', 'The parts have different blacks: box, magazine and stock never match.', 'Holes are dark, with a thin worn ring.', 'The sights stand between two ears that are rubbed at the tips.', 'The wire stock is dark, with one line of light along each rod.', 'Brass shows only as a small warm spot deep in a hole.', 'The shadow under the gun is soft and darkest where it touches the floor.'],
-  rep=['Round 1: ribs and stock were solid silver (now dark, worn on the crest only), corners at the end cap had nicks, the guard was angular.', 'Round 2: less grey speckle near the magazine, no brown on the magazine\'s top (seen at a reload), wood darker.'],
+  rep=['Round 1: ribs and stock were solid silver (now dark, worn on the crest only), corners at the end cap had nicks, the guard was angular.', 'Round 2: less grey speckle near the magazine, less brown on the magazine\'s top (seen at a reload; a few stains are left), wood darker.'],
+  look='a soft smudge of wear',
   lim='The pressed ribs are like those on some old guns; the layout is our own (magazine in front of the trigger, round jacket, wire stock).'))
 for n, g in G.items():
     o = os.path.join(R, 'build', 'guns28', n); J = json.load(open(os.path.join(o, 'points.json'))); log = open(os.path.join(o, 'log.txt'), errors='ignore').read(); tris = sum(p['tris'] for p in J['parts'].values()); far = re.search(r'FAR (\d+)', log).group(1)
     ray = [(int(a), sum(map(int, re.findall(r": \((\d+), \[", b))), sum(map(int, re.findall(r": \((\d+), \[", c)))) for a, b, c in re.findall(r'RAYS (\d+) inside (.*?) flicker (.*)', log)]
     mv = '\n'.join('- `%s`: %s%s. %s triangles.' % (k, p['move'], ', %.3f studs' % p['travel'] if 'travel' in p else ', %d degrees' % p['turn_deg'] if 'turn_deg' in p else '', format(p['tris'], ',')) for k, p in J['parts'].items() if 'move' in p)
     pt = ', '.join('%s %s' % (k, tuple(v)) for k, v in J['points'].items())
+    ck = open(os.path.join(o, 'check.txt')).read(); up = re.search(r'\d+ pictures: .*', ck).group(0).strip(); look = ' The LOOK is on the metalness picture; seen at eight times the size: ' + g.get('look', 'NOT LOOKED AT YET') + ', not a code.' if ' 0 LOOK' not in up else ''
     s = f"""# {g['t']}: against a real one (28 Dec 2026)
 
 Owner: guns so real that nobody on social media knows it is a game. **Our own design:** {g['own']} No maker's name, number or sign.
@@ -43,7 +46,7 @@ Pictures: `Games/CityLegends/build/guns28/{n}/compare.jpg` (ours left, real righ
 
 ## Checks
 - 3D gate: triangles, sheet and views PASS; shade "look by eye", looked at. The sheet is made from our own model, not from a drawing made before.
-- Upload check: 5 pictures, all PASS.
+- Upload check: {up}.{look}
 - Rays from 26 sides: {ray[0][1]} of {ray[0][0]:,} see the inside of a face, {ray[0][2]} hit two faces closer than 0.004 studs (they could flicker). With the parts moved: {ray[1][1]} and {ray[1][2]} of {ray[1][0]:,}.
 
 ## Limits

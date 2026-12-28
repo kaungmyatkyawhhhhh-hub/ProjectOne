@@ -17,7 +17,7 @@ return {
 	"Bavarica Werkz G20 Sport model by Ddiaz Design",
 	"Rosso Rampante F141 model by Ddiaz Design (CC BY)",
 	"Tri-Star Silber R230 V12 Track model by Ddiaz Design",
-	"Precision Type 42 V10 model by Ddiaz Design",
+	"Precision Type 42 V8 model by Ddiaz Design",
 	"Precision Type 42 V10 Lightweight model by Ddiaz Design",
 	"Precision 4S V10 model by Ddiaz Design",
 	"Bavarica Werkz E60 V10 model by Galaxy Car Showroom (CC BY 4.0)",

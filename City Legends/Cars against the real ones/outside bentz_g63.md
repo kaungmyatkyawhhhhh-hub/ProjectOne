@@ -18,7 +18,7 @@
 8. Flat step and pipes: now a ribbed board with two bright rails, and two slanted pipes each side in front of the rear wheels.
 9. Faceted spare wheel cover with a star: now a round steel band, body-colour face, plain black panel.
 10. Blocky rear: now small flat lamps with cells inside, a tailgate with its own two hinges and handle, bumper with step pads, wiper, high brake lamp.
-Also new: rain gutter, six roof ribs, orange turn signals on the wings, vent grilles in the wings, bonnet with its raised middle, mirrors with a light strip, aerial.
+Also new: rain gutter, six roof ribs, turn signals on the wings, vent grilles in the wings, bonnet with its raised middle, mirrors with a light strip, aerial.
 
 ## Sizes against the real car (metres)
 | | ours | real |
@@ -28,19 +28,22 @@ Also new: rain gutter, six roof ribs, orange turn signals on the wings, vent gri
 | width with mirrors | 2.06 | 2.055 |
 | height without aerial | 1.95 | 1.935 to 1.951 |
 
+## Second repair, same day
+- Turn signals on the wings: clear glass (`SeeThrough_LensClear`, was `SeeThrough_LensAmber`) over a bright dish with a small orange bulb (`LampFx_Turn_L/R`). Day light strip: five round LEDs in thin rings on a dark floor with dark walls, readable from 4 m.
+- Wheel houses and the plate behind the bumper: open edges closed. Body, doors and glass openings did not move, so an inside made for the first version fits.
+
 ## What the checks say
-- 167,179 triangles without wheels and inside (limit 230,000), 31 parts, the biggest 17,232.
+- 169,587 triangles without wheels and inside (limit 230,000), 31 parts, the biggest 17,232.
 - 3D gate: PASS with the lamp parts counted as glowing (`--glow lampfx`). Without that switch it says FAIL on "Shade", because lamps, glass and chrome have no soft corner shading on purpose.
 - Doors swung against the body, 0 to 65 degrees: rear doors free. The front doors touch the leaf of their own upper hinge from 60 on, so they open to 55 (clean there). Shut, the rear doors cross the hidden inner fold of the rear side panel in 4 triangles, not visible.
 - Flicker (faces under 3.5 mm apart that look the same way): the large ones are gone. About 25 small spots are left, most of them behind other parts or 2.2 to 3.4 mm apart; the visible ones are thin edges (gutter on the front roof lip, step end caps).
-- No light comes through the shut door gaps from the side. From low down small slits show at the wheel houses and under the tailgate.
+- No light comes through the shut door gaps from the side. From low down small slits show under the tailgate, and hairlines deep inside the wheel houses.
 - Paint lit from the wrong side: one small spot at the rear inner corner of each wing, by the windscreen (60 cm2 each). Not seen in the pictures. No turned faces.
 - `shading.py`, `turned.py` and `sides.py` read only cars that are in the game, so the same tests were done by our own `check.py`.
 - Side by side with five real photos after two repair rounds: `Games/CityLegends/build/new4/bentz_g63/compare.jpg` (stays on this PC: badges and plates in the photos).
 
 ## What is still different from the real car
 - The plate holder is short and tall for our plate size; the photo car has the long European plate.
-- The turn signals on the wings are orange as asked; many real 2012+ cars have clear glass with an orange bulb.
 - No tow hook, no camera eye in the middle intake, no washer jets, no key locks, no small vents above the rear side windows.
 - The light strip in the mirror is two lines, not a clear lens.
 - Rear lamp cells are regular; the real ones have more depth and sparkle.

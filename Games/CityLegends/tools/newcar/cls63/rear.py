@@ -16,11 +16,11 @@ def build(G, split, add, STEP):
     def rad(th, z):
         th, z = np.broadcast_arrays(np.abs(th), np.asarray(z, float)); dz = z - ZC; q = ss(-dz, 0, .03); return np.interp(th, t, r) * (1 - q) + np.interp(th, g2, rs) * q + np.interp(th, g, sl) * np.maximum(dz, -.22) + off(z - ez(th)) * ss(-dz, 0, .02)
     sk = Skin(C, True, rad); STEP["RK"] = sk; top = np.stack([t * K, p[:, 2]], 1); D = np.pi / 180 * K
-    arch = np.array([[61.6, .465], [60.75, .44], [59.75, .40], [59.25, .36], [59, .32], [58.4, .29], [58, .267]]) * [D, 1]; arch = dense(arch, .012, False)
+    arch = np.array([[61.6, .465], [60.75, .44], [59.75, .40], [59.25, .36], [59, .32], [58.4, .29], [58, .267]]) * [D, 1]; arch[:, 0] += (top[-1, 0] - .0040 - arch[0, 0]) * np.linspace(1, 0, len(arch)); arch = dense(arch, .012, False)
     ub = np.arange(arch[-1, 0], 0, -.012); bottom = np.append(ub, 0); bottom = np.stack([bottom, ez(bottom / K)], 1); arch[-1] = bottom[0]
     outer = np.concatenate([top, arch, bottom[1:], np.stack([np.zeros(8), np.linspace(float(ez(0.)), ZC, 10)[1:-1]], 1)])
     def nfix(v, P3, N3):
-        dz = ZC - v[:, 1]; i = np.flatnonzero(dz < .02); x = P3[i]; dd = x - [0, C, 0]; dd[:, 2] = 0; dd = unit(dd); _, m = cast(P, x + dd * .3 + [0, 0, .0015], -dd, N); w = (1 - ss(dz[i], 0, .02))[:, None] * ((m * N3[i]).sum(1, keepdims=True) > .75); N3 = N3.copy(); N3[i] = unit(N3[i] * (1 - w) + m * w); return N3
+        dz = ZC - v[:, 1]; i = np.flatnonzero(dz < .02); x = P3[i]; dd = x - [0, C, 0]; dd[:, 2] = 0; dd = unit(dd); _, m = cast(P, x + dd * .3 + [0, 0, .0015], -dd, N); w = (1 - ss(dz[i], 0, .02))[:, None] * ss((m * N3[i]).sum(1, keepdims=True), .95, .985); N3 = N3.copy(); N3[i] = unit(N3[i] * (1 - w) + m * w); return N3
     skin = panel(sk, outer, [], (.014, .009), nfix)
     add("Body_Paint", both(join(skin, edge(sk, bottom, False, .006, .030, flip=-1), edge(sk, np.concatenate([top[-1:], arch]), False, .004, .022, flip=-1, back=[-1, 0, 0]))))
     # diffuser

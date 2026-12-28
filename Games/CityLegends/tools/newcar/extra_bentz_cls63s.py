@@ -72,8 +72,11 @@ def under(box, inn=.012, out=.016, dep=.014):
     Q = np.array(Q); f = facen(Q)[:, 2] < 0; Q[f] = Q[f][:, ::-1]; add("Body_JambCover", smooth(Q, 60)); print("shut line strip", len(Q))
 under([-.87, -2.26, .66, .87, -.80, 1.02])
 
+from cls63.clean import clean
+clean(G)
+
 # --- 3 write ------------------------------------------------------------------------------------------------------------------
-COL = {"Body_Trim2": (14, 14, 15, .15, 0), "Body_Net": (9, 9, 10, .45, 0), "Body_Dark": (5, 5, 6, .9, 0), "LampFx_Head": (240, 243, 248, .1, 0), "LampFx_Drl": (240, 243, 248, .1, 0), "LampFx_Turn_L": (230, 120, 20, .2, 0), "LampFx_Turn_R": (230, 120, 20, .2, 0),
+COL = {"Body_Trim2": (14, 14, 15, .15, 0), "Body_Net": (9, 9, 10, .45, 0), "Body_Dark": (5, 5, 6, .9, 0), "LampFx_Head": (240, 243, 248, .1, 0), "LampFx_Drl": (240, 243, 248, .1, 0), "LampFx_Turn_L": (176, 88, 36, .2, 0), "LampFx_Turn_R": (176, 88, 36, .2, 0),
        "LampFx_Tail": (205, 18, 14, .2, 0), "LampFx_Stop": (200, 16, 12, .2, 0), "SeeThrough_Lens_Red": (196, 22, 18, .08, 0), "Body_JambCover": (5, 5, 6, .9, 0), "LampFx_Reverse": (232, 234, 238, .2, 0), "Body_Pipe": (190, 192, 196, .12, 1)}
 def write(path, bag):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)

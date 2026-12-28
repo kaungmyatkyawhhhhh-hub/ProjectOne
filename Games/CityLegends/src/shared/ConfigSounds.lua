@@ -21,14 +21,18 @@ return function(Config)
 		-- (2026-11-06) parts' sounds, all already in the game: pops and crackles for a car with none of its
 		-- own (the SVJ's), a turbo's whine and a blow-off (the Bugattis')
 		SharedPops = "rbxassetid://125121319222420",
-		SharedCrackle = "rbxassetid://128716617727916",
+		SharedCrackle = "rbxassetid://1618282056", -- (owner, 28 Dec) "Exhaust Pops/Crackles", 1.4 s: one lift-off, played once (was 128716617727916)
+		-- (28 Dec, owner: "fix the burble sound") real overrun burbles, 1.7 s each (xVlbez); it was a pop played slowly
+		SharedBurble = { "rbxassetid://101402971694881", "rbxassetid://95465698621487" },
+		-- the one big pop of a flame: "Exhaust Backfire" (Zephyred), one bang and its echo
+		FlamePop = "rbxassetid://224565223",
 		SharedTurbo = "rbxassetid://72711797703242",
 		SharedBlowOff = "rbxassetid://95497630494219",
 		-- per-car engines (verified creators); a car without one uses Engine above
 		Engine_ferrara_458 = "rbxassetid://130398079560929", -- "Ferrari Engine", Roblox Sim Racing League
 		-- ProSoundEffects (Roblox's official SFX partner, public domain)
 		Crash = { "rbxassetid://9116546593", "rbxassetid://9116546326" }, -- Metal Crash 4 / 2
-		TyreSqueal = "rbxassetid://9120399077", -- Vehicle Skids Long Heavy Tire Squeal 3
+		TyreSqueal = "rbxassetid://5574755868", -- (owner, 28 Dec) "Tire screech" (was 9120399077); Audio loops its loud part, 0.4 to 1.2 s
 		CutUp = "rbxassetid://9126229255", -- Whoosh By Fast Airy Swooshing
 		PassBy = "rbxassetid://9113003539", -- Race Car Pass By (cutscene)
 		Impact = "rbxassetid://9120769331", -- Sonic Boom Low End Impact (title hit)
@@ -681,26 +685,47 @@ return function(Config)
 			-- Nissan VR38DETT 3.8 twin-turbo V6 (R35 GT-R): firing at the 3rd order, the turbos' whoosh and flutter
 			V6_TWINTURBO = {
 				sounds = {
-					Start = id(8393134777), -- "Nissan GTR R35 (VR38DETT) Startup" (EfiniRX): catches at 0.75 s, ~1,290 at its end
-					Idle = id(119747324235535), -- "nissan gtr idle" (jeemuzujamin), 1,255 rpm
-					-- (owner, 2026-11-21: "add new exhaust sounds for the GTR r35") one recordist's exterior set (FROZENSOLlD,
-					-- "GTR_<rpm>_<ON / OFF / RED>_OUT"): on-throttle loops, the redline, and coast recordings. The rpm is the
-					-- file's own name, not measured here. Old loops: 86018842069517 / 130132947354022 / 106611475215254
-					Low = id(110671849807653), -- "GTR_2500_ON_OUT"
-					Mid = id(114724502959075), -- "GTR_5500_ONLOOP_OUT"
-					High = id(78215344919914), -- "GTR_7200_RED_OUT"
-					LowOff = id(100077226098132), -- "GTR_2500_OFF_OUT": coasting
-					MidOff = id(84339007449917), -- "GTR_5500_OFF_OUT"
+					-- (owner, 28 Dec: his own four R35 sounds; "106611475215254 this one is the usual one") engine speed measured from
+					-- each file (a V6 fires 3 times a turn: rpm = 20 x Hz). Low and Mid are the loops that played with "the usual one" before
+					Start = id(17808874091), -- "Nissan GTR R35 Startup Sound" (VeryWideSupra): catches at 0.9 s, ~1,700 as it fades
+					Idle = id(17816049630), -- "Nissan GTR R35 Idle" (VeryWideSupra), 1,200 rpm
+					Low = id(86018842069517), -- 3,320 rpm
+					Mid = id(130132947354022), -- 5,800 rpm
+					High = id(106611475215254), -- "GTR R35" (vamytran78965), 6,920 rpm: the usual one
+					Pull = id(991102089), -- "Nissan GT-R Acceleration" (Vexyls): one full-throttle pull, 1,300 to 6,900 rpm (bands.pull)
 					Turbo = Config.Sounds.SharedTurbo,
 					BlowOff = id(130283408353912), -- "VR38 Pop Off Flutter" (cezuuya)
 				},
 				bands = {
-					bands = { Idle = 1255, Low = 2500, Mid = 5500, High = 7200 },
-					gains = { Idle = 0.48, Low = 0.69, Mid = 0.74, High = 0.57 },
+					bands = { Idle = 1200, Low = 3320, Mid = 5800, High = 6920 },
+					gains = { Idle = 0.27, Low = 0.85, Mid = 0.8, High = 0.58 },
 					reachDown = { Low = 0.5 }, whine = 0.6, bov = 0.5, turbo = 0.7,
+					-- the pull's engine speed at each second of the file (measured every 0.1 s). Audio plays it while the car
+					-- really accelerates, at the place in the file and the speed that match the car's own revs
+					pull = { gain = 0.3, curve = { { 0.2, 1300 }, { 0.6, 1400 }, { 1.0, 1550 }, { 1.4, 1700 }, { 1.8, 1870 }, { 2.2, 2090 }, { 2.6, 2300 }, { 3.0, 2535 }, { 3.4, 2810 }, { 3.8, 3080 }, { 4.2, 3420 }, { 4.6, 3800 }, { 5.0, 4220 }, { 5.4, 4650 }, { 5.8, 5110 }, { 6.2, 5560 }, { 6.6, 6020 }, { 7.0, 6500 }, { 7.4, 6890 } } },
 					coast = COAST, shiftCut = 0.06, liftPops = false, shiftPops = false,
 				},
-				start = { idleAt = 1.9, fade = 0.5, out = 2.2, ends = 2.9, settleFrom = 1290, settle = 0.5, gain = 1.2 },
+				start = { idleAt = 1.7, fade = 0.6, out = 2.3, ends = 3.4, settleFrom = 1700, settle = 1.5, gain = 0.72 },
+			},
+			-- (owner, 28 Dec: "make the precision type 42 V10 to a V8 and change the sounds for it too") Audi 4.2 FSI V8, cross-plane, to
+			-- 8,250. Start, idle and low are the real R8 V8; the store has nothing of it above that, so Mid and High are the
+			-- C5 RS 6's 4.2 V8 (the same engine family), by the same recordist (hoodlum1316)
+			V8_FSI = {
+				sounds = {
+					Start = id(103991087226011), -- "V8R8Startup" (Teslaprodriv): catches at 1.0 s, ~1,200 at its end
+					Idle = id(94017560313512), -- "r8_v8_exh_idle", ~940 rpm
+					Low = id(101771577532155), -- "r8_v8_4k_exh", measured 2,136 rpm (its name says 4,000)
+					Mid = id(138141283340503), -- "c5rs6_exh_5460", measured 4,600 rpm
+					High = id(122041010607057), -- "c5rs6_exh_7541", measured 6,360 rpm
+					Pops = SVJ_POPS,
+					Crackle = SVJ_CRACKLE,
+				},
+				bands = {
+					bands = { Idle = 940, Low = 2136, Mid = 4600, High = 6360 },
+					gains = { Idle = 0.2, Low = 0.3, Mid = 0.5, High = 0.5 },
+					coast = COAST, shiftCut = 0.15, shiftPops = false, shots = { Pops = 0.7 },
+				},
+				start = { idleAt = 2.6, fade = 0.6, out = 3.2, ends = 4.1, settleFrom = 1200, settle = 1.0, gain = 0.8 },
 			},
 			-- (owner, 2026-11-13: "also insert good exhaust sounds for all of the new imports model cars": the nine
 			-- imports that still had no set; found, measured and levelled the same way as the sets above. Not
@@ -956,14 +981,6 @@ return function(Config)
 				start = { idleAt = 2.6, fade = 0.6, out = 3.0, ends = 4.2, settleFrom = 1700, settle = 1.5, gain = 0.55 },
 			},
 		}
-		local GALLARDO = {
-			sounds = {
-				Start = id(104916533556412), -- "GallardoStartup" (YaBoyZenvo), ~1,490 at its end
-				Idle = id(118435710042398), -- "GallardoEngineIdle" (YaBoyZenvo), 1,030 rpm
-			},
-			bands = { bands = { Idle = 1030 }, gains = { Idle = 0.27 }, shiftCut = 0.12 },
-			start = { idleAt = 3.9, fade = 0.6, out = 4.2, ends = 4.98, settleFrom = 1490, settle = 2.0, gain = 0.55 },
-		}
 		local R8_START = {
 			sounds = { Start = id(94856442609554) }, -- "V10R8Startup" (Teslaprodriv), ~1,400 at its end
 			start = { idleAt = 3.6, fade = 0.5, out = 3.9, ends = 4.7, settleFrom = 1400, settle = 1.5, gain = 1.08 },
@@ -1035,14 +1052,15 @@ return function(Config)
 			lambrini_lp700 = { family = "V12_AVENTADOR", volume = 0.47 },
 			lambrini_revuelto = { family = "V12_REVUELTO" },
 			lambrini_countach = { family = "V12_COUNTACH", tone = { low = 3, drive = 0.06 } }, -- the carburettors' roar
-			lambrini_lp570 = { family = "V10", with = GALLARDO, volume = 1.05, tone = { drive = 0.08, high = 1 } },
-			lambrini_lp560 = { family = "V10", with = GALLARDO, tone = { drive = 0.05 } },
+			-- (owner, 28 Dec: "make the gallardo have the same exhaust sounds as the R8 light weight")
+			lambrini_lp570 = { family = "V10_REV", with = R8_START, volume = 0.95, tone = { high = -3 }, bands = { shiftCut = 0.12, shots = { Pops = 0.7 } } },
+			lambrini_lp560 = { family = "V10_REV", with = R8_START, volume = 0.95, tone = { high = -3 }, bands = { shiftCut = 0.12, shots = { Pops = 0.7 } } },
 			lambrini_huracan = { family = "V10_REV" },
 			lambrini_performante = { family = "V10_REV", volume = 1.2, tone = { drive = 0.08, high = 1 }, bands = { shots = { Pops = 1.5 } } },
 			lambrini_sto = { family = "V10_REV", volume = 1.25, tone = { drive = 0.1, high = 1.5 }, bands = { shots = { Pops = 1.6 } } },
 			lambrini_sterrato = { family = "V10_REV", volume = 0.95, tone = { low = 1 } },
 			-- the Audis: a bit more muffled than the Lamborghinis (1st generation), the 2nd generation sharper
-			audy_r8 = { family = "V10_REV", with = R8_START, volume = 0.9, tone = { high = -4 }, bands = { shiftCut = 0.15, shots = { Pops = 0.7 } } },
+			audy_r8 = { family = "V8_FSI", volume = 0.95, tone = { high = -1 } }, -- (28 Dec: the V8 car)
 			audy_r8_lw = { family = "V10_REV", with = R8_START, volume = 0.95, tone = { high = -3 }, bands = { shiftCut = 0.12, shots = { Pops = 0.7 } } },
 			audy_r8_4s = { family = "V10_REV", with = R8_START, tone = { high = 1.5 }, bands = { shots = { Pops = 0.8 } } },
 			audy_r8_4s_rwd = { family = "V10_REV", with = R8_START, tone = { high = 1.5 }, bands = { shots = { Pops = 0.8 } } }, -- (not in the game yet)
@@ -1082,7 +1100,7 @@ return function(Config)
 			pleiad_gdb = { family = "B4_EJ", with = GDB },
 			pleiad_zc6 = { family = "B4_FA20", volume = 0.95 },
 		}
-		local PARTS = { "Start", "Idle", "Low", "Mid", "High", "Launch", "Crackle", "Redline", "Shift", "Downshift", "ShiftPop", "Pops", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2", "BlowOff", "EWhine" }
+		local PARTS = { "Start", "Idle", "Low", "Mid", "High", "Launch", "Crackle", "Redline", "Shift", "Downshift", "ShiftPop", "Pops", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2", "BlowOff", "EWhine", "Pull" }
 		local function merged(a: any, b: any): any
 			local out = table.clone(a or {})
 			for k, v in b or {} do

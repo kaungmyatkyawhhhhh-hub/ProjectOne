@@ -10,7 +10,7 @@ PIN = (-2.42, 1.86)                           # the jaw's rivet, at the far end
 
 
 def materials():
-    look.make('steel', look.metal((.56, .55, .53), (.74, .73, .71), (.20, .34), .56, .17, .9, .55, .0010, tint=(.46, .43, .39), seed=2, flake=.17)); look.make('jaw', look.metal((.53, .52, .505), (.72, .71, .69), (.18, .30), .60, .16, .9, .45, .0008, brush=(12, 12, 12), tint=(.44, .41, .37), seed=6, flake=.13))
+    look.make('steel', look.metal((.58, .56, .515), (.76, .74, .70), (.20, .33), .56, .17, .9, .55, .0010, tint=(.46, .43, .39), seed=2, flake=.065)); look.make('jaw', look.metal((.56, .54, .50), (.72, .71, .69), (.18, .30), .60, .16, .9, .45, .0008, brush=(12, 12, 12), tint=(.44, .41, .37), seed=6, flake=.05))
     look.make('dark', look.metal((.27, .265, .255), (.60, .59, .57), (.28, .44), .60, .22, .6, .8, .001, tint=(.17, .12, .08), seed=8)); look.make('rivet', look.metal((.48, .475, .46), (.74, .73, .71), (.18, .3), .55, .16, .6, .3, seed=4)); look.make('inner', look.flat((.018, .016, .015), .6, .4))
 
 
@@ -101,4 +101,4 @@ def at(u, v, second=True):
 BUDGET, MOVED = {}, dict(CuffJaw=(0, 0, -60))
 POINTS = dict(Grip=(0, 0, 0), OffHand=at(3.42, -2.4), Muzzle=at(0, 0))
 PARTS = dict(CuffJaw=dict(pivot=at(*PIN), move='turn about X by shut_deg to shut; the rivet is at the far end now, as on real ones', shut_deg=OPEN))
-VIEW = dict(side=-1, roll=0, dist=33., lens=40, desk=(.21, .235, .40), flash=0, window=60000, room=.7, look='Medium High Contrast', lies=.62)
+VIEW = dict(side=-1, roll=0, dist=33., lens=40, desk=(.17, .20, .33), weave=30., flash=0, window=9000, sun=2.9, folds=1, room=.4, look='Medium High Contrast', lies=.62)

@@ -229,16 +229,16 @@ def slim(c):
 
 # ---------------------------------------------------------------- 8. closing strips
 def heads(): return [A(x*q, y, z) for x, y, z in ((.36, .35, -.1), (.40, .05, -.65), (.40, -.20, -.70), (.45, .0, -.2), (.36, .35, .85), (.40, -.15, .55), (.12, .15, -.70)) for q in (-1, 1)]
-def tuck(car, p, off=.0038):
+def tuck(car, p, off=.0038, far=1.):
     """The kit's rubber skins stand in front of painted flanges, also of those in the gap round the hatch: a corner that no head inside can reach lies outside the body. It comes back along the line to the nearest head until it is 3.8 mm inside."""
     B = Tree(car.tris(lambda k: ('Paint' in k or 'Trim_' in k or 'Window' in k) and not k.startswith('src/'))); V = p.reshape(-1, 3).copy(); best = np.full(len(V), 9.); to = V.copy()
     for e in heads():
         d = V-e; l = np.maximum(np.linalg.norm(d, axis=1), 1e-6); t, _ = B.hit(np.repeat(e[None], len(V), 0), d/l[:, None], 9); q = np.maximum(l-t, 0); m = q < best; best[m] = q[m]; to[m] = (e+d/l[:, None]*np.minimum(l, t-off)[:, None])[m]
-    out = best > .0004; V[out] = to[out]; return V.reshape(-1, 3, 3), int(out.sum())
+    out = (best > .0004) & (np.linalg.norm(to-V, axis=1) < far); V[out] = to[out]; return V.reshape(-1, 3, 3), int(out.sum())
 def ledge(c, car):
     """The backs of the doors' black shells (and of the wing behind the back seat) that a head can see past the trim, and the last slivers of paint: each gets a black skin on the side that shows. Runs after the rubber."""
     K = [k for k in car.P if not k.startswith('src/') and (('JambCover' in k and k != 'Body_JambCover') or 'Paint' in k or 'Trim' in k or 'Window' in k)]; G = [l['p'] for l in c.L]+[car.P[k] for k in K]; own = np.repeat(np.arange(len(G)), [len(g) for g in G])-len(c.L); P = np.concatenate(G); t = Tree(P); hit = {}
-    w, h = np.meshgrid(np.radians(np.arange(0, 360, .4)), np.radians(np.arange(-60, 45, .4))); d = np.stack([np.cos(h)*np.sin(w), np.sin(h), -np.cos(h)*np.cos(w)], -1).reshape(-1, 3)
+    w, h = np.meshgrid(np.radians(np.arange(0, 360, .3)), np.radians(np.arange(-60, 45, .3))); d = np.stack([np.cos(h)*np.sin(w), np.sin(h), -np.cos(h)*np.cos(w)], -1).reshape(-1, 3)
     for e in ([.330, .424, .163], [-.330, .424, .163], [.36, .40, .86], [-.36, .40, .86]):
         x, i = t.hit(np.repeat(A(*e)[None], len(d), 0), d, 9); m = np.where((i >= 0) & (x < 9))[0]
         for j in m[own[i[m]] >= 0]:
@@ -250,12 +250,20 @@ def ledge(c, car):
         T_ = [P[i]]; at = np.array(at)
         while T_:                                                                              # big faces in pieces: only what shows
             q = T_.pop(); l = np.linalg.norm(q-np.roll(q, -1, 0), axis=1); L = l.max(); b = np.linalg.lstsq(np.r_[q.T, np.ones((1, 3))], np.c_[at, np.ones(len(at))].T, rcond=None)[0].T
-            if not (b > -.02).all(1).any(): continue
-            if L > .055: a = l.argmax(); h_ = (q[a]+q[(a+1) % 3])/2; T_ += [np.array([q[a], h_, q[(a+2) % 3]]), np.array([h_, q[(a+1) % 3], q[(a+2) % 3]])]; continue
+            if not (b > (-.02 if L > .044 else -.30)).all(1).any(): continue
+            if L > .022: a = l.argmax(); h_ = (q[a]+q[(a+1) % 3])/2; T_ += [np.array([q[a], h_, q[(a+2) % 3]]), np.array([h_, q[(a+1) % 3], q[(a+2) % 3]])]; continue
             s = K[own[i]].split('__')[0]; R.setdefault(({'DR': 'Door_R.Hard', 'DL': 'Door_L.Hard'}.get(s, 'Hard'), .0006 if back else GAP), []).append(q[::-1] if back else q)
+    done = 0
     for (part, off), q in R.items():
-        q = np.array(q); fn = unit(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])); _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); v = np.zeros((ix.max()+1, 3)); np.add.at(v, ix, np.repeat(fn, 3, 0)); c.raw(part, tuck(car, q+(unit(v)*off)[ix].reshape(-1, 3, 3), .0024)[0], (17, 17, 19), 40, 'seal')
-    print('  ledge closed: %d triangles' % sum(len(q) for q in R.values()))
+        q = np.array(q); fn = unit(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])); _, ix = np.unique(np.round(q.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); v = np.zeros((ix.max()+1, 3)); np.add.at(v, ix, np.repeat(fn, 3, 0)); q = tuck(car, q+(unit(v)*off)[ix].reshape(-1, 3, 3), .0024, .008)[0]
+        # where trim or a card looks the same way within 3 mm the back is one-sided and what shows through it is already dark: a second skin there would only flicker
+        fn = unit(np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0])); FN = unit(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0])); w5 = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]], float); w5 /= w5.sum(1, keepdims=True); X = np.einsum('kj,njc->nkc', w5, q).reshape(-1, 3); N = np.repeat(fn, 4, 0); near = np.zeros(len(X), bool)
+        for g in (-1, 1):
+            o = X.copy(); left = np.full(len(X), .0031)
+            for _ in range(4): x, i = t.hit(o, N*g, .0031); ok = (i >= 0) & (x < left); near |= ok & ((FN[i]*N).sum(1) > .94); step = np.where(ok, x+2e-5, 1); o = o+N*g*step[:, None]; left = left-step
+        q = q[~near.reshape(-1, 4).any(1)]; done += len(q)
+        if len(q): c.raw(part, q, (17, 17, 19), 40, 'seal')
+    print('  ledge closed: %d triangles' % done)
 
 def build(car, side=1):
     c = Cabin(ID, side, pictures(Sheet())); c.taken = {}; O = Old(car); dash(c, O); dials(c, O); wheel(c, O); pedals(c, O); levers(c, O); seats(c, O); [door(c, O, s) for s in (1, -1)]; body(c, car, O)
@@ -263,10 +271,12 @@ def build(car, side=1):
     for k in [k for k in car.P if 'Body_Chrome' in k and not k.startswith('src/')]:            # the door rubbers sit in the parts named Chrome: the checks and the rubber seal must know that they cover the paint behind them (else black splinters on the door posts)
         for q in (car.P, car.N, car.UV): q[k.replace('Body_Chrome', 'Body_TrimChrome')] = q.pop(k)
     raw = c.raw; import hidden; s0 = getattr(hidden.settle, 'kit', hidden.settle)
-    def after(c_, car_, *a): c_.raw = raw; ledge(c_, car_); return s0(c_, car_, *a)
-    after.kit = s0; hidden.settle = after                                                      # the last slivers are looked for when the rubber is on
+    def after(c_, car_, *a): c_.raw = raw; s0(c_, car_, *a); ledge(c_, car_)
+    after.kit = s0; hidden.settle = after                                                      # the last slivers are looked for when the rubber is on and everything stands where it stays
     def tucked(part, p, col, crease=42, tag='', n=None):
-        if tag == 'seal': p, k = tuck(car, np.asarray(p, float), .0060 if 'Door' in part else .0038); print('  rubber pulled inside the body: %d corners in %s' % (k, part))
+        if tag == 'seal':
+            p = np.asarray(p, float); z = p.mean(1); p = p[~((np.abs(z[:, 0]) > .66) & (z[:, 2] > .515) & (z[:, 2] < .56) & (np.abs(tuck(car, p)[0]-p).max((1, 2)) > 1e-6))]      # bits deep in the gap behind the door
+            p, k = tuck(car, np.asarray(p, float), .0060 if 'Door' in part else .0038); print('  rubber pulled inside the body: %d corners in %s' % (k, part))
         return raw(part, p, col, crease, tag, n)
     c.raw = tucked
     eye = [.330, .424, .163]; hide = ['Paint', 'Trim', 'lining']; no = lambda s: ['Door_%s.' % s, 'D%s__' % s, 'Paint', 'Trim', 'JambCover', 'Cover']

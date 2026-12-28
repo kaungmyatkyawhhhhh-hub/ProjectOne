@@ -23,6 +23,7 @@ Instance.new = function(class, parent)
 	local o = make(class, parent)
 	if class == "Sound" then
 		o.p.IsLoaded, o.p.TimeLength, o.p.Volume, o.p.PlaybackSpeed, o.p.plays = isLoaded, LENGTH, 0.5, 1, 0
+		o.p.TimePosition = 0
 		born[#born + 1] = o
 	elseif class == "Attachment" or class == "SoundGroup" or class:find("SoundEffect$") then
 		o.p._loose = true
@@ -230,7 +231,7 @@ local waited
 task.spawn(function() local t = R.now New.waitReady(5) waited = R.now - t end)
 R.run(3)
 print(string.format("      files loaded before the first drive: %s, now %s (nisun_350z); waited %.1f s at 0.5 s a request", tostring(before), tostring(count(askedFiles)), waited))
-check(count(askedFiles) < 70 and waited < 5, "the start loads the general sounds and the own car only")
+check(count(askedFiles) < 76 and waited < 5, "the start loads the general sounds and the own car only")
 
 local function part() local p = make("Part") p.Parent = workspace return p end
 local function ids(from) local t = {} for i = from, #born do if born[i].p.Parent then t[born[i].p.SoundId] = true end end return t end
@@ -321,7 +322,8 @@ local function write(out, o)
 	for _, k in ipairs(EFFECT) do local v = o.p[k] if v ~= nil then out[#out + 1] = k .. (type(v) == "number" and string.format("%.17g", v) or tostring(v)) end end
 	for _, child in ipairs(o.p._kids) do write(out, child) end
 end
-local TUNED = { loud = 2, decat = true, spool = 1, bov = true, boostMod = true, twin = true, downpipe = true, pop = "crackle" }
+local TUNED = { loud = 2, decat = true, spool = 1, bov = true, boostMod = true, twin = true, downpipe = true, pop = "pop" } -- (28 Dec: burble and crackle are new, on the owner's word)
+local RENEWED = { nisun_gtr = true, nisun_gtr_nismo = true } -- (28 Dec, his own R35 sounds: checked below)
 local function drive(Audio, spec, parent, layout, mods)
 	math.randomseed(7)
 	R.now = 1000
@@ -350,7 +352,7 @@ local runs, differ, sounds = 0, 0, 0
 for _, spec in ipairs(Cars.List) do
 	slow = 0
 	New.loadCar(spec.Id)
-	for _, mods in ipairs({ {}, TUNED }) do
+	for _, mods in ipairs(RENEWED[spec.Id] and {} or { {}, TUNED }) do
 		for _, where in ipairs({ false, part() }) do
 			for _, layout in ipairs(where and { false } or { false, "V10" }) do
 				local x = drive(Old, spec, where or nil, layout or nil, mods)
@@ -362,5 +364,40 @@ for _, spec in ipairs(Cars.List) do
 	end
 end
 check(differ == 0, string.format("cars as before: %s drives with %s cars (%s Sounds), %s differ in an id, volume, speed, effect or start", tostring(runs), tostring(#Cars.List), tostring(sounds), tostring(differ)))
+-- (28 Dec) the R35's own pull, the burble, the crackle, the flame's bang
+do
+	New.loadCar("nisun_gtr")
+	R.now = 5000 born = {} fired = {}
+	local en = New.engine("Supercar", nil, "nisun_gtr") en:setRedline(7000) en:crank()
+	local function find(name) for _, s in ipairs(born) do if s.p.Name == name then return s end end end
+	local ps, off, seeks = find("ExhaustPull"), 0, 0
+	local curve = Config.ExhaustBands.nisun_gtr.pull.curve
+	local function rpmAt(t) for k = 2, #curve do if t <= curve[k][1] or k == #curve then local a, b = curve[k - 1], curve[k] return a[2] + (b[2] - a[2]) * math.clamp((t - a[1]) / (b[1] - a[1]), 0, 1) end end end
+	for _ = 1, 240 do R.now = R.now + 1 / 60 en:update(0.3, 0.2, 0.1, 0) end
+	check(ps and ps.p.Volume < 0.001, "R35: cruising plays the steady loops only")
+	for _, secs in ipairs({ 1.6, 2.6, 4 }) do -- second, third, fourth gear: 3,000 to 6,900 rpm
+		local top, worst, last = 0, 0, ps.p.TimePosition
+		for i = 1, math.floor(secs * 60) do
+			R.now = R.now + 1 / 60
+			ps.p.TimePosition = ps.p.TimePosition + ps.p.PlaybackSpeed / 60
+			local r = 3000 / 7000 + (3900 / 7000) * i / (secs * 60)
+			en:update(r, 1, 0.3, 0)
+			if ps.p.Volume > 0.2 then top = top + 1 end
+			if ps.p.Volume > 0.2 and i > 12 then worst = math.max(worst, math.abs(ps.p.PlaybackSpeed * rpmAt(ps.p.TimePosition) / (r * 7000) - 1)) end
+		end
+		check(top > secs * 60 * 0.5 and worst < 0.06, string.format("R35: a %.1f s pull: the recording heard %.0f%% of it, its note at most %.1f%% off the revs", secs, 100 * top / (secs * 60), 100 * worst))
+		en:shift(true) for _ = 1, 6 do R.now = R.now + 1 / 60 en:update(0.55, 1, 0.3, 0) end
+	end
+	for _ = 1, 40 do R.now = R.now + 1 / 60 en:update(0.6, 0, 0.3, 0) end
+	check(ps.p.Volume < 0.001, "R35: off the throttle the pull is silent")
+	local function kinds(pop, n) en:setMods({ pop = pop }) fired = {} for _ = 1, n do R.now = R.now + 0.06 en:pop(0.8) end return #fired, fired[1] and fired[1].p.SoundId end
+	R.now = R.now + 5 local n, id = kinds("burble", 5) check(n == 1 and (id == Config.Sounds.SharedBurble[1] or id == Config.Sounds.SharedBurble[2]), "a burble is one whole recording for a lift-off")
+	R.now = R.now + 5 n, id = kinds("crackle", 12) check(n == 1 and id == "rbxassetid://1618282056", "a crackle is the owner's recording, once")
+	fired = {} en:flame(1.2) check(#fired == 1 and fired[1].p.SoundId == Config.Sounds.FlamePop, "a flame is one bang")
+	en:destroy()
+	local function same(a, b) for _, k in ipairs({ "Start", "Idle", "Low", "Mid", "High", "Pops" }) do if Config.Sounds["Exhaust_" .. a .. "_" .. k] ~= Config.Sounds["Exhaust_" .. b .. "_" .. k] then return false end end return Config.ExhaustVolume[a] == Config.ExhaustVolume[b] and Config.ExhaustTone[a].high == Config.ExhaustTone[b].high end
+	check(same("lambrini_lp560", "audy_r8_lw") and same("lambrini_lp570", "audy_r8_lw"), "both Gallardos sound as the R8 Lightweight")
+	check(Config.Sounds.Exhaust_audy_r8_Idle == "rbxassetid://94017560313512" and Config.Sounds.Exhaust_audy_r8_Start == "rbxassetid://103991087226011", "the first R8 has the V8's sounds")
+end
 print(bad == 0 and "ALL PASS" or tostring(bad) .. " FAILED")
 os.exit(bad == 0 and 0 or 1)

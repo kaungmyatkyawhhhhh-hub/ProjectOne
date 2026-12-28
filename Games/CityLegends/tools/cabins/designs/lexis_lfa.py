@@ -174,7 +174,7 @@ def sew(c, P, up, col, part='Leather', step=.0075, w=.0011):
     P = np.asarray(P, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; at = lambda t: np.stack([np.interp(t, s, P[:, i]) for i in range(3)], -1)
     for t in np.arange(step/2, s[-1], step): a, b = at(t-.0026), at(t+.0026); c.add(part, bar(.0052, w, .0008, faces='F'), col, Fr((a+b)/2, b-a, np.cross(up, b-a)))
 def more(c, O, o):
-    mv = A(*o['move']); put(c, O, '2.73', 'Pedal_Gas', (150, 151, 154)); [put(c, O, i, 'Pedal_Brake', (150, 151, 154)) for i in ('2.71', '2.70', '2.69')]; O.used |= {'2.73', '2.71', '2.70', '2.69'}
+    mv = A(*o['move']); O.p['2.73'] = O.p['2.73']+A(0, .003, .014); put(c, O, '2.73', 'Pedal_Gas', (150, 151, 154)); [put(c, O, i, 'Pedal_Brake', (150, 151, 154)) for i in ('2.71', '2.70', '2.69')]; O.used |= {'2.73', '2.71', '2.70', '2.69'}
     mirror_in(c, Fr.look(A(-.004, .431, -.108)+mv, (-.23, -.10, 1)), w=.222, h=.058, d=.030, r=.020)
     G = c.glasses; c.glass_band(G[comps(G) == 8], .012, off=.006)                            # no line of sky between the windscreen and the roof
     c.screen('screen', o['look'], Fr.look(A(0, .0290, -.4100)+mv, (0, .229, .973)), .184, .0850, glass=False)

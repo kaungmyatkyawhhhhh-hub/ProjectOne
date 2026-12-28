@@ -49,7 +49,10 @@ def roof(B):
 def signals(B):
     y = -1.868; x = .655; w = lambda q, r: float(wing(np.array(r), np.array(1.13+.2*(I(q, [XH(r), XS(r, 1.0)-RT], [1, 0]))))[2]); z = w(x, y)
     tilt = (w(x, y+.05)-w(x, y-.05))/.1; T = Bag(); frustum(T, 'Body_Trim', (0, 0, -.012), (.092, .118), (.086, .112), .021, .016, .014, mirror=False, e=.003)
-    frustum(T, 'SeeThrough_LensAmber', (0, 0, .0085), (.080, .106), (.040, .040), .050, .014, .010, (.0, .018), mirror=False, e=.006); frustum(T, 'LampFx_Turn_L', (0, 0, .0090), (.062, .082), (.030, .030), .040, .010, .008, (0, .013), mirror=False, e=.004)
+    frustum(T, 'SeeThrough_LensClear', (0, 0, .0085), (.080, .106), (.040, .040), .050, .014, .010, (.0, .018), mirror=False, e=.006)
+    frustum(T, 'Body_LampBowl', (0, 0, .0085), (.064, .090), (.058, .082), .0060, .010, .009, (0, 0), mirror=False, e=.002)      # bright floor, a dish and a small orange bulb
+    b = (0, .012, .0140); lathe(T, 'Body_LampBowl', b, (0, 0, 1), [(.0230, .0120), (.0150, .0040), (.0090, .0010)], 24); lathe(T, 'Body_LampBowl', b, (0, 0, 1), [(.0245, .0), (.0245, .0120), (.0230, .0120)], 24)
+    lathe(T, 'LampFx_Turn_L', b, (0, 0, 1), [(.0085, .0005), (.0085, .0130), (.0074, .0185), (.0045, .0222), (0, .0235)], 20, sharp=60)
     R = np.array([[1, 0, 0], [0, 1, tilt], [0, 0, 1]])
     for k, v in T.d.items():
         for P, N in v: B.add(k, P@R+np.array([x, y, z]), N, True)

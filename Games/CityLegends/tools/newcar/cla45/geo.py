@@ -34,6 +34,8 @@ def main(src,dst):
     for l,v_ in ((pick(True),(-.55,.83,-.02)),(pick(False),(-.55,-.83,0))):     # the black strips behind the shut lines may not reach into the lamps
         Fv=frame(v_); q=Polygon(flatten(max(loops(l),key=len),Fv)).buffer(0)
         for m_ in (1,-1): c_=(KK*[m_,1,1]).mean(1); near=(np.abs(c_-l.mean((0,1)))<.4).all(1)&(c_[:,0]>.4); KK=clip(KK*[m_,1,1] if m_==1 else (KK*[-1,1,1])[:,::-1],Fv,q,False,near); KK=KK if m_==1 else (KK*[-1,1,1])[:,::-1]
+        for m_ in (1,-1):     # nor may the turned-in edges of the paint
+            A,B=out['Body_Paint'],nrm['Body_Paint']; A,B=(A,B) if m_==1 else ((A*[-1,1,1])[:,::-1],(B*[-1,1,1])[:,::-1]); c_=A.mean(1); near=(np.abs(c_-l.mean((0,1)))<.4).all(1)&(c_[:,0]>.4); A,B=clip(A,Fv,q.buffer(-.0015),False,near,B); out['Body_Paint'],nrm['Body_Paint']=(A,B) if m_==1 else ((A*[-1,1,1])[:,::-1],(B*[-1,1,1])[:,::-1])
     add('Body_JambCover',KK)
     for o in (lamps.head(pick(True)),lamps.tail(pick(False))):
         for k,v in o.items():

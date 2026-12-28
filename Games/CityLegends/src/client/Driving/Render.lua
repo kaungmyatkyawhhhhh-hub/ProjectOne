@@ -418,7 +418,6 @@ return function(E: any)
 					s.popTimer = s.popGap + math.random() * s.popGap * 1.2
 					local k = 0.6 + math.random() * 0.4
 					s.engine:pop(k)
-					-- (burbles are soft: no flame)
 					if s.popTune ~= "burble" then
 						exhaustPop(s, k * (if s.popLoud then 1.5 else 1))
 					end
@@ -430,6 +429,24 @@ return function(E: any)
 					end
 				end
 			end
+		end
+		-- (28 Dec) the flames themselves: each a tongue of fire for about a sixth of a second and one deep bang
+		if s.flameLeft > 0 then
+			s.flameTimer -= dt
+			if s.flameTimer <= 0 then
+				s.flameLeft -= 1
+				s.flameTimer = 0.16 + math.random() * 0.2
+				s.flameBurn = 0.1 + 0.07 * s.flameSize
+				s.engine:flame(s.flameSize)
+				exhaustPop(s, s.flameSize)
+			end
+		end
+		if s.flameBurn > 0 then
+			s.flameBurn -= dt
+			for _, e in s.flames do
+				e:Emit(math.random(2, 3))
+			end
+			s.flameGlow = math.max(s.flameGlow, 3 + 2 * s.flameSize)
 		end
 		if s.flameLight then
 			-- (2026-11-26) an orange flash at the tips that also lights the road under them, ~0.12 s a pop

@@ -41,7 +41,7 @@ def build(paint):
         th = np.abs(th); z = np.asarray(z, float); dz = z - np.interp(th, t, p[:, 2]); return np.where(z > .384, look(th, np.minimum(z, .555)) + np.interp(th, t, off) * np.exp(-np.abs(dz) / .010), low(th, np.minimum(z, .47)))
     sk = Skin(C, False, rad); top = np.stack([t * K, p[:, 2]], 1)
     # outlines in x, z (metres), left side
-    arch = np.array([[56.3, .47], [55, .42], [54.25, .38], [53.75, .34], [53.3, .30], [53, .26], [52.6, .22], [52.2, .19]]); arch[:, 0] *= np.pi / 180 * K; arch = arch[arch[:, 1] < top[-1, 1] - .008]; arch = dense(arch, .012, False)
+    arch = np.array([[56.3, .47], [55, .42], [54.25, .38], [53.75, .34], [53.3, .30], [53, .26], [52.6, .22], [52.2, .19]]); arch[:, 0] *= np.pi / 180 * K; arch = arch[arch[:, 1] < top[-1, 1] - .008]; arch[:, 0] += (top[-1, 0] - .0040 - arch[0, 0]) * np.linspace(1, 0, len(arch)); arch = dense(arch, .012, False)
     bottom = dense(sk.xz([[.80, .186], [.70, .196], [.592, .204]]), .012, False); bottom[0] = arch[-1]; bottom = bottom[1:]
     side = round_poly([[.592, .204], [.482, .424], [0, .404]], [0, .035, 0], 7); cen = dense(sk.xz(side), .012, False)
     drl = np.array([[.556, .386], [.869, .4115], [.870, .390], [.562, .361]])                                    # the light strip above the side intake

@@ -10,7 +10,7 @@ for m in bpy.data.materials:
     b = node(m)
     if m.name.startswith('Body_Paint'): b.inputs['Clearcoat'].default_value = 1; b.inputs['Clearcoat Roughness'].default_value = .02
     if m.name.startswith('SeeThrough'):
-        dark = 'Window' in m.name; b.inputs['Transmission'].default_value = 0; b.inputs['Specular'].default_value = .8; b.inputs['Alpha'].default_value = .84 if dark else (.62 if 'Red' in m.name else .5 if 'Amber' in m.name else .07); m.blend_method = 'BLEND'
+        dark = 'Window' in m.name; b.inputs['Transmission'].default_value = 0; b.inputs['Specular'].default_value = .8; b.inputs['Alpha'].default_value = .84 if dark else (.62 if 'Red' in m.name else .30 if 'Clear' in m.name else .07); m.blend_method = 'BLEND'
     t = m.node_tree; 
     if not m.name.startswith(('SeeThrough', 'LampFx')):
         v = t.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'Shade'; x = t.nodes.new('ShaderNodeMixRGB'); x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; x.inputs[1].default_value = b.inputs['Base Color'].default_value; t.links.new(v.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], b.inputs['Base Color'])

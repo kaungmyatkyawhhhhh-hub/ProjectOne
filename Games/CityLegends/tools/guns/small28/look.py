@@ -73,8 +73,8 @@ def metal(base, worn, rough=(.3, .44), wear=.5, wr=.26, scr=.5, dusty=.6, grain=
         if tint: c = g.mix(g.mul(g.ramp(g.noise(.8, 4, seed=44), .52, .75), .6), c, tint)
         half = g.ramp(e, .0, .5); c = g.mix(g.mul(half, .55), c, [v * .42 + .02 for v in worn]); c = g.mix(g.ramp(e, .45, 1.), c, worn); c = g.mix(g.mul(s, .30), c, [v * .6 for v in worn]); c = g.mix(d, c, (.13, .105, .08))
         fl = g.ramp(g.add(g.noise(.75, 9, seed=51 + seed, rough=.68), g.mul(g.noise(.28, 2, seed=60 + seed), .35)), .80 - flake, .815 - flake) if flake else 0.      # plating worn through, crisp edges
-        if flake: c = g.mix(fl, c, g.mix(g.noise(5, 5, seed=70), (.13, .10, .075), (.27, .23, .185)))
-        r = g.lerp(m, rough[0], rough[1]); r = g.lerp(fl, r, .52) if flake else r; r = g.add(r, g.mul(g.math('SUBTRACT', g.noise(26, 3, seed=2), .5), .1)); r = g.lerp(e, r, wr); r = g.lerp(g.mul(s, .6), r, .3); r = g.lerp(d, r, .85)
+        if flake: c = g.mix(fl, c, g.mix(g.noise(5, 5, seed=70), (.19, .16, .13), (.34, .30, .25)))
+        r = g.lerp(m, rough[0], rough[1]); r = g.lerp(fl, r, .46) if flake else r; r = g.add(r, g.mul(g.math('SUBTRACT', g.noise(26, 3, seed=2), .5), .1)); r = g.lerp(e, r, wr); r = g.lerp(g.mul(s, .6), r, .3); r = g.lerp(d, r, .85)
         h = g.mul(g.noise(34, 3, seed=1), grain * 2); h = g.math('SUBTRACT', h, g.mul(s, .0014))
         if flake: h = g.add(h, g.mul(fl, -.0035))
         if brush: h = g.add(h, g.mul(g.noise(3., 2, brush, seed=6), .0022))

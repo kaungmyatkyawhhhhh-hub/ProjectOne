@@ -7,6 +7,7 @@
 -- (21 Nov, PC) every row checked in Studio with a marker at each tip, straight from behind: 19 right, 5 re-measured from
 -- the car's own mesh in CarModels (loose round pieces low at the rear; tools/exhaust/ExhaustCheck.luau).
 local Cars = require(script.Parent.Cars)
+local FlameRule = require(script.Parent.FlameRule)
 
 local ExhaustTips = {}
 
@@ -37,9 +38,6 @@ ExhaustTips.CARS = {
 	porsha_gt3 = { { -0.0132, 0.0662, 0.0011 }, { 0.0132, 0.0662, 0.0011 } }, -- (21 Nov, measured: was 8 cm high, 3 cm wide)
 }
 
--- the hypercars that get them (every other hypercar stays clean)
-ExhaustTips.HYPER = { lambrini_lp700 = true, lambrini_lp750 = true, lambrini_svj = true, lambrini_svj63 = true, lambrini_revuelto = true }
-
 local function base(id: string): string
 	local spec = Cars.get(id) :: any
 	return if spec and spec.BaseId then spec.BaseId else id
@@ -51,7 +49,8 @@ function ExhaustTips.allowed(id: string): boolean
 	if not spec then
 		return false
 	end
-	return spec.Class == "Supercar" or ExhaustTips.HYPER[b] == true
+	-- (owner, 28 Dec: "every jdm car can install a flame tune kit in real life") now every car that can have one in real life
+	return FlameRule.can(b, nil)
 end
 
 function ExhaustTips.tipsOf(id: string): { { number } }?

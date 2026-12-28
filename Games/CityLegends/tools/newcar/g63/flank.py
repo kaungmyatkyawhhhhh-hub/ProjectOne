@@ -27,6 +27,7 @@ def flares(B):
         l = path_of(np.array(LineString(a).offset_curve(-.012 if LineString(a).offset_curve(-.012).length > LineString(a).length else .012, quad_segs=6).coords), .08); l = l if l[0][0] < l[-1][0] else l[::-1]
         g = np.gradient(l, axis=0); g /= np.linalg.norm(g, axis=1, keepdims=True); n = np.stack([0*g[:, 0], g[:, 1], -g[:, 0]], 1); xs = (.842, .800, .60, .43)
         rows = [(np.stack([np.full(len(l), x)-(taper(l[:, 0]) if x > .7 else 0), l[:, 0], l[:, 1]], 1), n) for x in xs]; strip(B, 'Body_Under', rows, True, closed=False); strip(B, 'Body_Under', [(p-np.array(n)*.004, -np.array(n)) for p, n in rows][::-1], True, closed=False)
+        p, m = rows[0]; o = np.broadcast_to([1., 0, 0], p.shape); strip(B, 'Body_Under', [(p, o), (p-np.array(m)*.004, o)], True, closed=False)      # the open edge between the two skins
         T = np.array([np.array(t.exterior.coords)[:3] for t in shapely.constrained_delaunay_triangles(Polygon(l)).geoms]); B.add('Body_Under', np.concatenate([np.full(T.shape[:2]+(1,), .43), T], -1), np.broadcast_to([1., 0, 0], T.shape[:2]+(3,)), True)
 
 TRIM = [(0, -1.905, -.968, 'Body'), (0, -.952, -.772, 'Body'), (1, -.738, -.052, 'L|'), (2, .306, .822, 'L2|'), (3, 1.132, 2.085, 'Body')]

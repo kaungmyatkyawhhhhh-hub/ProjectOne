@@ -35,7 +35,8 @@ def build(G, split, add, STEP):
     for e, k in ((0, .0015), (.003, .0045), (.010, .0075), (.020, .0095), (.028, .0100), (.060, .0101)): q = rrect((hi[0] - lo[0]) - .020 - 2 * e, max((hi[2] - lo[2]) - .014 - 2 * e, .00002), max(.022 - e, .0008), 6); V.append(np.stack([c[0] + q[:, 0], 0 * q[:, 0] + lo[1] - k, c[2] + q[:, 1]], 1))
     add("LampFx_Head", both(loft(np.array(V), 60, closed_v=True, ref=c + [0, .05, 0])))
     # indicators: front rows, mirrors, rear cells
-    a = G.pop("Body_Lamp_Amber"); add("LampFx_Turn_L", left(a)); add("LampFx_Turn_R", right(a))
+    a = G.pop("Body_Lamp_Amber")
+    add("LampFx_Turn_L", left(a)); add("LampFx_Turn_R", right(a))
     # rear: red cells = tail, the red bands = brake, the white field = reverse, the lamp in the rear window = brake
     add("LampFx_Tail", split("Body_Lamp_Red", lambda lo, hi, n: lo[1] > 1.8 and lo[2] > .6)); add("LampFx_Stop", split("Body_Lamp_Red2", lambda lo, hi, n: lo[1] > 1.8 and n < 100)); add("LampFx_Reverse", split("Body_Lamp", lambda lo, hi, n: lo[1] > 2.1)); add("LampFx_Stop", split("Body_Lamp", lambda lo, hi, n: 1.8 < lo[1] < 2.1 and lo[2] > 1))
     print("lamp rest", {k: len(G[k][0]) for k in G if "Lamp" in k})

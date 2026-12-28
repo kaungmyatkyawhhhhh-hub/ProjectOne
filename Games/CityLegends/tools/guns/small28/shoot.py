@@ -52,7 +52,10 @@ def wipe():
         if o.type in ('LIGHT', 'CAMERA') or o.name.startswith('table'): bpy.data.objects.remove(o)
 
 
-def desk(x, kind='wood', weave=62.):
+V_SIDE = [-1]
+
+
+def desk(x, kind='wood', weave=62., folds=0):
     """A table top (or cloth) the tool lies on, at x = the side it touches."""
     import look, shape
     bpy.ops.mesh.primitive_plane_add(size=160, location=(x, 0, 0), rotation=(0, -math.pi / 2, 0)); o = bpy.context.object; o.name = 'table'; bpy.ops.object.transform_apply(location=False); m = bpy.data.materials.new('table'); g = look.G(m)
@@ -60,15 +63,20 @@ def desk(x, kind='wood', weave=62.):
         w = g.noise(.55, 5, (1, .10, 1.2), .6, seed=3); ring = g.math('PINGPONG', g.mul(w, 7.), .5); f = g.noise(6, 4, (1, .05, 1), seed=8); p = g.ramp(g.noise(9, 2, (1, .04, 1), seed=2), .62, .72); c = g.mix(g.mul(ring, 1.3), (.52, .285, .145), (.43, .222, .105)); c = g.mix(g.mul(g.ramp(f, .3, .7), .3), c, (.36, .18, .085)); c = g.mix(g.mul(p, .28), c, (.09, .045, .022)); g.done(c, g.add(.24, g.mul(f, .16)), 0., g.add(g.mul(p, -.003), g.mul(f, .0016)), bev=0)
     else:      # woven cloth
         x_ = g.xyz(); q = lambda v: g.math('ABSOLUTE', g.math('SINE', g.mul(v, weave))); h = g.math('MAXIMUM', q(x_[1]), g.mul(q(x_[2]), .92)); c = g.mix(h, [v * .35 for v in kind], kind); c = g.mix(g.ramp(g.noise(.5, 4), .35, .7, 0., .35), c, [v * .5 for v in kind]); g.done(c, .9, 0., g.add(g.mul(h, .02), g.mul(g.noise(.16, 2), 1.4)), bev=0)
+    if folds:      # worn cloth never lies flat: real wrinkles, high enough to throw a shadow
+        from mathutils import noise as N; bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.subdivide(number_cuts=99); bpy.ops.mesh.subdivide(number_cuts=3); bpy.ops.object.mode_set(mode='OBJECT')
+        for v in o.data.vertices:
+            q = V((v.co.y * .045 + 3, v.co.z * .10, 1.)); w = max(0, 1 - abs(N.noise(q + V((0, N.noise(q * 1.5) * .4, 0)))) * 1.6) ** 2.5; v.co.x += V_SIDE[0] * .75 * (w - 1) * folds + V_SIDE[0] * .12 * N.noise(q * 4.)
+        for p in o.data.polygons: p.use_smooth = True
     o.data.materials.append(m); return o
 
 
 def table(L, folder, T, file='photo.png', samples=128):
     """The phone photo from above, flash on, as the reference photo is taken."""
-    wipe(); c, d = size(L); V_ = T.VIEW; x = V_.get('lies', c.x + d.x / 2 - .05); x = x if V_.get('side', -1) < 0 else c.x - (x - c.x); desk(x, V_.get('desk', 'wood'), V_.get('weave', 62.)); world((.75, .82, 1.), V_.get('room', .25)); up = V_.get('dist', 31.)
+    wipe(); c, d = size(L); V_ = T.VIEW; V_SIDE[0] = V_.get('side', -1); x = V_.get('lies', c.x + d.x / 2 - .05); x = x if V_.get('side', -1) < 0 else c.x - (x - c.x); desk(x, V_.get('desk', 'wood'), V_.get('weave', 62.), V_.get('folds', 0)); world((.75, .82, 1.), V_.get('room', .25)); up = V_.get('dist', 31.)
     f = V_.get('side', -1); at = c + V((f * up, 0, 0)); o = cam(at, c + V((0, 0, 0)), V_.get('lens', 40)); o.matrix_world = Matrix.Translation(at) @ Matrix(((0, 0, f, 0), (f, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Matrix.Rotation(math.radians(V_.get('roll', 1.5)), 4, 'Z')
     o.data.dof.use_dof = True; o.data.dof.focus_distance = up - 1; o.data.dof.aperture_fstop = 9
-    area(at + V((0, 1.0, 4.5)), c, .9, V_.get('flash', 260), (1, .97, .92)); area(c + V((f * 60, 45, 55)), c, 45, V_.get('window', 9000), (1, .93, .84)); area(c + V((f * 45, -60, 10)), c, 25, 1600, (.8, .9, 1)); render(f'{folder}/{file}', *V_.get('px', (1240, 884)), samples, look=V_.get('look', 'Medium High Contrast')); wipe()
+    area(at + V((0, 1.0, 4.5)), c, .9, V_.get('flash', 260), (1, .97, .92)); area(c + V((f * 60, 45, 55)), c, 45, V_.get('window', 9000), (1, .93, .84)); V_.get('sun') and area(c + V((f * 90, 55, 70)), c, 1.6, V_['sun'] * 1e5, (1, .95, .86)); area(c + V((f * 45, -60, 10)), c, 25, 1600, (.8, .9, 1)); render(f'{folder}/{file}', *V_.get('px', (1240, 884)), samples, look=V_.get('look', 'Medium High Contrast')); wipe()
 
 
 def icon(L, folder, name, T):

@@ -5,7 +5,7 @@ class Lamp:
     def __init__(s,lens,v,view):
         s.L,s.v,s.view=lens,np.array(v)/np.linalg.norm(v),view; lo=max(loops(lens),key=len); s.rim=lo
         # the lens, stretched past its edge, so that a piece near the rim still finds it
-        c=lo.mean(0); o=(lo-c); o/=np.linalg.norm(o,axis=1,keepdims=True); s.big=cat(lens,grid(np.array([np.vstack([lo,lo[:1]]),np.vstack([lo+o*.06,(lo+o*.06)[:1]])])))
+        c=lo.mean(0); o=(lo-c); nn=smooth(lens,80).reshape(-1,3); vv=lens.reshape(-1,3); nn=nn[np.argmin(((lo[:,None]-vv[None])**2).sum(2),1)]; rad=o-(o*nn).sum(1)[:,None]*nn; tg=np.roll(lo,-1,0)-np.roll(lo,1,0); o=np.cross(tg,nn); o*=np.sign((o*rad).sum()); o=o if view=='taillamp' else rad; o/=np.linalg.norm(o,axis=1,keepdims=True); s.big=cat(lens,grid(np.array([np.vstack([lo,lo[:1]]),np.vstack([lo+o*.06,(lo+o*.06)[:1]])])))
         e,_=photo.rays(view,[(640,400)]); w=c-e; s.F=frame(w)
     def at(s,px,d):
         X=photo.on(s.view,px,s.big+s.v*d); return X
@@ -25,7 +25,7 @@ class Lamp:
             if g.area<1e-6: continue
             face=fill_small(g,s.F,sf(d1),step); out.append(face); r=np.array(g.exterior.segmentize(.006).coords); o=np.array([np.array(q.exterior.interpolate(q.exterior.project(shapely.Point(p))).coords[0]) for p in r]); W=grid(np.array([sf(d1)(r),sf(d1+bev)(o),sf(d2)(o)])); m=flatten(W.mean(1),s.F); c=np.array([q.exterior.interpolate(q.exterior.project(shapely.Point(p))).coords[0] for p in m]); n=flat(W); area=Polygon(o).exterior.is_ccw
             W=W if area_side(W,s.F,r) else W[:,::-1]; out.append(W)
-        return cat(*out) if out else np.zeros((0,3,3))
+        return cat(*out) if any(len(x) for x in out) else np.zeros((0,3,3))
 def curve(px,n=3):
     """soft line through the corners; sharp tips stay"""
     P=np.array(px,float); m=len(P); out=[]

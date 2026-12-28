@@ -199,7 +199,7 @@ local REDLINE_CAR: { [string]: number } = {
 	dodger_challenger = 6.4, chevo_camaro = 6.5, chevo_c6 = 7.0, chevo_c7 = 6.6,
 	porsha_boxster = 7.8, porsha_gt3 = 9.0, porsha_panamera = 6.8,
 	ferrara_f430 = 8.5, ferrara_458 = 9.0, ferrara_599 = 8.4, ferrara_california = 8.0,
-	audy_r8 = 8.7, audy_r8_lw = 8.7, audy_r8_4s = 8.7, mclaran_12c = 8.5, lexis_lfa = 9.0, lexis_lfa_circuit = 9.0, lexis_lc500 = 7.1,
+	audy_r8 = 8.25, audy_r8_lw = 8.7, audy_r8_4s = 8.7, mclaran_12c = 8.5, lexis_lfa = 9.0, lexis_lfa_circuit = 9.0, lexis_lc500 = 7.1,
 	lambrini_lp570 = 8.5, lambrini_lp560 = 8.5, lambrini_huracan = 8.5, lambrini_performante = 8.5, lambrini_sto = 8.5, lambrini_sterrato = 8.5, lambrini_revuelto = 9.5, lambrini_lp640 = 8.0, lambrini_lp700 = 8.5, lambrini_lp750 = 8.5, lambrini_svj = 8.7,
 	lambrini_svj63 = 8.7, lambrini_countach = 7.3, lambrini_urus = 6.8, lambrini_urusp = 6.8, lambrini_lp670 = 8.0, ferrara_458spider = 9.0, ferrara_458speciale = 9.0,
 	astin_db9 = 7.0, astin_vantage = 7.3, astin_dbx = 6.5, bentlee_contgt = 6.5, bentlee_bentayga = 6.0,
@@ -432,7 +432,7 @@ function CarStats.fits(id: string, partId: string, parts: Parts?): (boolean, str
 			return require(script.Parent:WaitForChild("ExhaustTips", 2))
 		end)
 		if ok and type(tips) == "table" and not tips.allowed(id) then
-			return false, "Only on supercars and the flame hypercars"
+			return false, "No flame tune exists for this car"
 		end
 	end
 	if parts and not needsMet(def, CarStats.forcedOf(parts)) then

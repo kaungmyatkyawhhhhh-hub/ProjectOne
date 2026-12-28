@@ -155,13 +155,7 @@
 0.04,
 0
 ],
-"SeeThrough_LensAmber": [
-235,
-130,
-40,
-0.04,
-0
-],
+"SeeThrough_LensClear": [ 226,230,232,0.08,0 ],
 "SeeThrough_Lens": [
 225,
 230,

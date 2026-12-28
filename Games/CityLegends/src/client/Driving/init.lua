@@ -34,6 +34,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local ExhaustTips = require(Shared:WaitForChild("ExhaustTips"))
+local FlameRule = require(Shared:WaitForChild("FlameRule"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local CrimeData = require(Shared:WaitForChild("CrimeData"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
@@ -291,6 +292,11 @@ type State = {
 	flameParts: { Instance },
 	flameLight: PointLight?,
 	flameGlow: number,
+	flameRule: any, -- (28 Dec) shared/FlameRule: when a flame may come
+	flameLeft: number,
+	flameTimer: number,
+	flameBurn: number,
+	flameSize: number,
 	throttleIn: number,
 	pops: number,
 	popTimer: number,
@@ -902,16 +908,44 @@ local function exhaustPop(s: State, strength: number, silent: boolean?)
 	if s.flameLevel <= 0 then
 		return
 	end
-	if s.flameLevel >= 2 then
-		strength *= 1.6
-	end
-	for _, e in s.flames do
-		e:Emit(math.max(2, math.floor((6 + math.random() * 5) * strength)))
-	end
 	for _, e in exhaustSmoke[s.root] or {} do
 		e:Emit(math.max(1, math.floor(2 * strength)))
 	end
-	s.flameGlow = math.max(s.flameGlow, math.min(6, 4.5 * strength)) -- (2026-11-26) capped: every flash ~0.12 s
+end
+
+-- `count` flames of this size, one after the other (Driving/Render lights them). When: shared/FlameRule
+local function flameShot(s: State, count: number, size: number)
+	if count > 0 and s.flameLevel > 0 then
+		s.flameLeft, s.flameTimer, s.flameSize = count, 0, size
+	end
+end
+
+-- the car's own flame: longer and wider with its `size`, bluer with its `blue` (FlameRule's row)
+local function flameLook(s: State)
+	local row = s.flameRule.row
+	local k = row.size * (if s.flameLevel >= 2 then 1.15 else 0.8)
+	local blue = Color3.fromRGB(110, 160, 255)
+	table.clear(s.flameColors)
+	for i, e in s.flames do
+		local tongue = i % 2 == 1 -- (buildFlames: a tongue, then its hot core, for every pipe)
+		e.Speed = if tongue then NumberRange.new(14 * k, 26 * k) else NumberRange.new(10 * k, 16 * k)
+		if tongue then
+			local w = 0.75 + 0.25 * k
+			e.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.35 * w),
+				NumberSequenceKeypoint.new(0.25, 0.8 * w, 0.15),
+				NumberSequenceKeypoint.new(0.7, 0.65 * w, 0.15),
+				NumberSequenceKeypoint.new(1, 0.15 * w),
+			})
+			e.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 190, 255)),
+				ColorSequenceKeypoint.new(0.18, Color3.fromRGB(255, 236, 170):Lerp(blue, row.blue)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 160, 50):Lerp(blue, row.blue ^ 1.5)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(230, 70, 20):Lerp(blue, row.blue ^ 2)),
+			})
+		end
+		table.insert(s.flameColors, e.Color)
+	end
 end
 
 -- a car's exhaust settings (Config.ExhaustBands; a SPORT / TOP trim has its base car's)
@@ -2699,6 +2733,11 @@ function Driving.attach(model: Model)
 		flameParts = flameParts,
 		flameLight = flameLight,
 		flameGlow = 0,
+		flameRule = FlameRule.new(FlameRule.row(spec.Id, (spec :: any).BaseId, 7000), 0, false),
+		flameLeft = 0,
+		flameTimer = 0,
+		flameBurn = 0,
+		flameSize = 1,
 		throttleIn = 0,
 		pops = 0,
 		popTimer = 0,
@@ -2807,10 +2846,7 @@ function Driving.attach(model: Model)
 						table.insert(s.flameParts, x)
 					end
 					s.flameLight = fl
-					s.flameColors = {}
-					for _, e in f do
-						table.insert(s.flameColors, e.Color)
-					end
+					flameLook(s)
 					return
 				end
 				for _, x in fp do
@@ -2961,6 +2997,10 @@ function Driving.attach(model: Model)
 		s.popTune = tune.pop
 		s.popLoud = tune.loud >= 2 or tune.decat
 		s.flameLevel = CarStats.flameLevel(tune)
+		local hot = s.flameRule.hot -- (new parts don't cool the exhaust down)
+		s.flameRule = FlameRule.new(FlameRule.row(id, (spec :: any).BaseId, CarStats.redlineOf(id, parts) * 1000), s.flameLevel, tune.pop == "antilag")
+		s.flameRule.hot = hot
+		flameLook(s)
 		s.popGap = if tune.pop == "crackle" then 0.05 elseif tune.pop == "burble" then 0.14 else 0.08
 		-- a nitrous bottle: its HUD, and how long it lasts
 		s.nitroOn = tune.nitro > 0
@@ -3125,7 +3165,7 @@ local function detectCuts(s: State, fwd: Vector3, speedMph: number)
 end
 
 -- (2026-11-26) this function lives in the child module Step (the 200,000-character limit)
-require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, Config = Config, DashGauges = DashGauges, Driving = Driving, HARD_SURFACE = HARD_SURFACE, LOOSE_SURFACE = LOOSE_SURFACE, Players = Players, RunService = RunService, UI = UI, WaterRescue = WaterRescue, buzz = buzz, cruiseOff = cruiseOff, cruisePedals = cruisePedals, detectCuts = detectCuts, evPull = evPull, exhaustPop = exhaustPop, forwardFromYaw = forwardFromYaw, gearHi = gearHi, gearMul = gearMul, gearsNow = gearsNow, hitMark = hitMark, indicatorState = indicatorState, nitroHeld = nitroHeld, noLiftPops = noLiftPops, noPops = noPops, noShiftPops = noShiftPops, rayParams = rayParams, readInput = readInput, reportCrash = reportCrash, roadOverlap = roadOverlap, roadRay = roadRay, setCarPower = setCarPower, setTails = setTails, skidMark = skidMark, sparks = sparks, torqueCurve = torqueCurve, waterState = waterState, wetAt = wetAt, yawFromLook = yawFromLook, get_state = function() return state end, get_curP = function() return curP end, get_keyThrottle = function() return keyThrottle end, get_steerFine = function() return steerFine end })
+require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, Config = Config, DashGauges = DashGauges, Driving = Driving, HARD_SURFACE = HARD_SURFACE, LOOSE_SURFACE = LOOSE_SURFACE, Players = Players, RunService = RunService, UI = UI, WaterRescue = WaterRescue, buzz = buzz, cruiseOff = cruiseOff, cruisePedals = cruisePedals, detectCuts = detectCuts, evPull = evPull, exhaustPop = exhaustPop, flameShot = flameShot, FlameRule = FlameRule, forwardFromYaw = forwardFromYaw, gearHi = gearHi, gearMul = gearMul, gearsNow = gearsNow, hitMark = hitMark, indicatorState = indicatorState, nitroHeld = nitroHeld, noLiftPops = noLiftPops, noPops = noPops, noShiftPops = noShiftPops, rayParams = rayParams, readInput = readInput, reportCrash = reportCrash, roadOverlap = roadOverlap, roadRay = roadRay, setCarPower = setCarPower, setTails = setTails, skidMark = skidMark, sparks = sparks, torqueCurve = torqueCurve, waterState = waterState, wetAt = wetAt, yawFromLook = yawFromLook, get_state = function() return state end, get_curP = function() return curP end, get_keyThrottle = function() return keyThrottle end, get_steerFine = function() return steerFine end })
 
 ---------------------------------------------------------------------
 -- Render: rig animation + camera

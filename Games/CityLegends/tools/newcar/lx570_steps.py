@@ -44,7 +44,7 @@ def front(B):
     s = B["SeeThrough_Lens"]; shell(B, "LampFx_HeadGlass", out(s, pick(B, "SeeThrough_Lens", .45, -2.4, .84, .95, -1.68, 1.13)), .0036)
     s = B["Body_Lamp_Guide"]; k = pick(B, "Body_Lamp_Guide", .45, -2.4, .85, .905, -1.96, .945) & (np.abs(s[0].mean(1)[:, 0]) < .8985); shell(B, "LampFx_TurnF", out(s, k & (face_n(s[0])[:, 1] < .3)), .0036)
     for d in "LR":
-        s = B["SeeThrough_Lens_D" + d]; shell(B, f"LampFx_MirrorTurn{d}_D{d}", [s[0], s[1]], .0036, False)
+        s = B["SeeThrough_Lens_D" + d]; shell(B, f"LampFx_MirrorTurn{d}", [s[0], s[1]], .0036, False)
     t = np.linspace(0, 2 * np.pi, 21); R = np.array([1, .7, .35, 0]); o = np.array([.863, -2.1335, .662])   # the small round lamp in the lower L
     for name, r, y in (("Body_Lamp_Led", .0125, 0), ("LampFx_Fog", .012, -.0045)):
         G = np.array([[o + [r * q * np.cos(w), y - .004 * (1 - q * q), r * q * np.sin(w)] for q in R] for w in t]); P, N = sheet(G); ok = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) > 1e-10; P, N = P[ok], N[ok]

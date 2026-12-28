@@ -14,6 +14,8 @@ def studio_parts(cid):
         l = l.strip()
         if l.startswith('#'): on = l[1:]; R[on] = []; continue
         if l and on: n, c, s = l.split('|'); R[on].append((n, np.array(c.split(), float)/3, np.array(s.split(), float)/3))
+    f = WORK+cid+'/studio.txt'                              # a car that is not in the game yet: the list made by tools/newcar/npz_for_cabin.py
+    if not (R.get(cid+'@doors') or R.get(cid)) and os.path.exists(f): return [(n, np.array(c.split(), float)/3, np.array(s.split(), float)/3) for n, c, s in (l.strip().split('|') for l in open(f, encoding='utf8') if '|' in l)]
     return R.get(cid+'@doors') or R.get(cid)
 class Car:
     def __init__(s, cid):

@@ -639,6 +639,7 @@ export type Engine = {
 	setTunnel: (self: Engine, inside: boolean) -> (), -- in a tunnel: the engine twice as loud, with an echo
 	setMods: (self: Engine, mods: any) -> (), -- the fitted parts' sound (CarStats.tuneOf)
 	setRedline: (self: Engine, rpm: number) -> (),
+	flame: (self: Engine, size: number) -> (),
 	pop: (self: Engine, strength: number) -> (), -- one pop or crackle of the ECU's map
 	-- (2026-11-09) heard from the driver's seat: softer and darker than outside
 	setCabin: (self: Engine, inside: boolean) -> (),
@@ -653,7 +654,7 @@ export type Engine = {
 -- (2026-11-03, the Bugattis: coast bands LowOff / MidOff / HighOff, the turbo whine loops Turbo and
 -- Turbo2, and BlowOff; with Config.ExhaustBands each band is pitched from its recorded rpm)
 -- (2026-11-09, the Revuelto: EWhine, the electric motors' whine pulling away)
-local EXHAUST_PARTS = { "Start", "Idle", "Low", "Mid", "High", "Launch", "Crackle", "Redline", "Shift", "Downshift", "ShiftPop", "Pops", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2", "BlowOff", "EWhine" }
+local EXHAUST_PARTS = { "Start", "Idle", "Low", "Mid", "High", "Launch", "Crackle", "Redline", "Shift", "Downshift", "ShiftPop", "Pops", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2", "BlowOff", "EWhine", "Pull" }
 local function exhaustSet(carId: string?): { [string]: string }?
 	if not carId then
 		return nil
@@ -742,6 +743,12 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	wind.Name = "SpeedWind"
 	local tyres = newSound(squealId or BUILTIN.wind, holder, 0, true)
 	tyres.Name = "TyreHiss"
+	if squealId == "rbxassetid://5574755868" then
+		-- (the owner's screech, 28 Dec, is one skid of 2.7 s: only its loud part goes round, not the silence round it)
+		tyres.PlaybackRegionsEnabled = true
+		tyres.PlaybackRegion = NumberRange.new(0.35, 1.2)
+		tyres.LoopRegion = NumberRange.new(0.35, 1.2)
+	end
 
 	local usingCustom = engineId ~= nil
 	local tremolo: TremoloSoundEffect? = nil
@@ -831,9 +838,24 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	local startedAt = -1e9
 	local launching = false
 	local crackleCool = 0
+	-- (28 Dec, the R35) a recording of one full-throttle pull (bandCfg.pull): its engine speed at each second is known, so it
+	-- plays from the place that fits the car's revs, at the speed that keeps its note exactly on them, while the car really
+	-- accelerates; cruising, lifting and the limiter stay with the steady loops. Only the player's own car
+	local pull = if positional then nil else (bandCfg and bandCfg.pull)
+	local pullK, pullLive, pullDone, rise, rpmWas, riseAt = 0, false, false, 0, 0, 0
+	local function pullAt(x: number, from: number, to: number): number
+		local c = pull.curve
+		for k = 2, #c do
+			if x <= c[k][from] or k == #c then
+				local a, b = c[k - 1], c[k]
+				return a[to] + (b[to] - a[to]) * math.clamp((x - a[from]) / (b[from] - a[from]), 0, 1)
+			end
+		end
+		return c[1][to]
+	end
 	if ex then
-		for _, k in { "Idle", "Low", "Mid", "High", "Launch", "Redline", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2" } do
-			local id = ex[k]
+		for _, k in { "Idle", "Low", "Mid", "High", "Launch", "Redline", "LowOff", "MidOff", "HighOff", "Turbo", "Turbo2", "Pull" } do
+			local id = if k == "Pull" and not pull then nil else ex[k]
 			if id then
 				local snd = newSound(id, holder, 0, true)
 				snd.Name = "Exhaust" .. k
@@ -911,24 +933,38 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	end
 	-- pops and crackles: lifting off (Pops) or a hard upshift (ShiftPop); Crackle when either is missing
 	local function crackle(volume: number, kind: string?)
-		local id = if ex then (ex[kind or "Pops"] or ex.Crackle) else nil
+		local id = if ex then (ex[kind or "Pops"] or ex.Pops or ex.Crackle) else nil
 		if not id or crackleCool > 0 then
 			return
 		end
-		crackleCool = 0.35
+		crackleCool = if id == ex.Crackle then 1.2 else 0.35 -- (the crackle is a whole lift-off, 1.4 s)
 		oneShot(id, volume)
 	end
 
 	-- the ECU's map: one pop or crackle, from the car's own set or the shared one. Louder and harder
-	-- with a loud exhaust; soft and low for a burble
+	-- with a loud exhaust. A burble and a crackle are recordings of a whole lift-off: one plays, not one for every pop
+	-- (owner, 28 Dec: "fix the burble sound"; it was one short pop played slowly, again and again)
+	local clipAt = -1e9
 	function self.pop(_, strength: number)
 		if not running then
 			return
 		end
 		local kind = mods.pop
+		local whole = kind == "burble" or kind == "crackle"
+		if whole then
+			if os.clock() - clipAt < 1.3 then
+				return
+			end
+			clipAt = os.clock()
+			strength = 0.85
+		end
 		local id: string?
-		if kind == "crackle" or kind == "antilag" then
-			id = (ex and (ex.Crackle or ex.ShiftPop or ex.Pops)) or pickCustom("SharedCrackle")
+		if kind == "burble" then
+			id = pickCustom("SharedBurble")
+		elseif kind == "crackle" then
+			id = pickCustom("SharedCrackle")
+		elseif kind == "antilag" then
+			id = pickCustom("SharedPops")
 		else
 			id = (ex and (ex.Pops or ex.Crackle)) or pickCustom("SharedPops")
 		end
@@ -936,10 +972,10 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 			Audio.backfire(if positional then parent else nil)
 			return
 		end
-		local vol = if kind == "burble" then 0.32 elseif kind == "pop" then 0.7 elseif kind == "antilag" then 0.95 else 0.8
+		local vol = if kind == "burble" then 0.6 elseif kind == "pop" then 0.7 elseif kind == "antilag" then 0.95 else 0.8
 		vol *= strength * (1 + 0.12 * (mods.loud or 0)) * (if mods.decat then 1.15 else 1) * shotK("Pops")
 		local snd = newSound(id, holder, vol * (1 + tunnelK) * carVol)
-		snd.PlaybackSpeed = (if kind == "burble" then 0.78 else 1) * (0.94 + math.random() * 0.12)
+		snd.PlaybackSpeed = 0.94 + math.random() * 0.12
 		local level = 0.1 * (mods.loud or 0) + (if mods.decat then 0.1 else 0)
 		if level > 0 then
 			effect("DistortionSoundEffect", snd, { Level = level })
@@ -951,6 +987,25 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 		end
 		snd:Play()
 		Debris:AddItem(snd, 6)
+	end
+
+	-- (28 Dec) the one deep bang of an exhaust flame (Driving/FlameRule says when), bigger flame = deeper and louder
+	function self.flame(_, size: number)
+		local id = pickCustom("FlamePop")
+		if not running or not id then
+			return
+		end
+		local snd = newSound(id, holder, 0.5 * math.clamp(size, 0.4, 1.6) * (1 + tunnelK) * math.max(carVol, 0.6))
+		snd.PlaybackSpeed = (0.92 + math.random() * 0.16) * (1.08 - 0.1 * size)
+		snd.PlaybackRegionsEnabled = true
+		snd.PlaybackRegion = NumberRange.new(0.17, 1.05)
+		if positional then
+			snd.RollOffMode = Enum.RollOffMode.InverseTapered
+			snd.RollOffMinDistance = 14
+			snd.RollOffMaxDistance = 520
+		end
+		snd:Play()
+		Debris:AddItem(snd, 4)
 	end
 
 	function self.setRedline(_, rpm: number)
@@ -1128,6 +1183,32 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 				local idleRpm = bandCfg and bandCfg.bands.Idle
 				local lift = if idleRpm then math.max(on, math.clamp((rpmNow - idleRpm * 1.15) / (idleRpm * 0.6), 0, 1)) else 1
 				local gain = (bandCfg and bandCfg.gain) or 1
+				local steady = 1
+				local pullSnd = layers.Pull
+				if pullSnd then
+					local dt = math.clamp(now - riseAt, 1 / 240, 0.1)
+					rise += ((rpmNow - rpmWas) / dt - rise) * 0.2
+					rpmWas, riseAt = rpmNow, now
+					local top = pull.curve[#pull.curve]
+					local fit = rpmNow / pullAt(pullSnd.TimePosition, 1, 2)
+					if on < 0.6 or now < cutUntil or limiter or launching then
+						pullLive, pullDone = false, false -- (a lift or a gear change: ready for the next pull)
+					elseif pullLive then
+						if fit < 0.78 or fit > 1.75 or rise < 120 or pullSnd.TimePosition > top[1] then
+							pullLive, pullDone = false, true
+						end
+					elseif not pullDone and rise > 350 and rpmNow > pull.curve[1][2] and rpmNow < top[2] * 0.93 and pullSnd.IsLoaded then
+						-- (low gears rev faster than the recording: start a little ahead in it)
+						local at = pullAt(rpmNow * math.clamp(1 + (rise / rpmNow - 0.22) * 0.25, 1, 1.2), 2, 1)
+						pullSnd.TimePosition = at
+						fit = rpmNow / pullAt(at, 1, 2)
+						pullLive = true
+					end
+					pullK += ((if pullLive then 1 else 0) - pullK) * 0.2
+					pullSnd.Volume = 1.15 * pullK * duck * fadeIn * power * gain * pull.gain
+					pullSnd.PlaybackSpeed = math.clamp(fit, 0.6, 1.8) * tonePitch * ts
+					steady = math.sqrt(1 - 0.95 * pullK * pullK)
+				end
 				for k, band in bandList do
 					local pitch = math.clamp(rpmNow / band.rpm, 0.45, if band.name == "Idle" then ((bandCfg and bandCfg.idleTop) or 1.45) else 1.8) * ts
 					if band.name == "Idle" and startCfg and startCfg.settleFrom then
@@ -1137,7 +1218,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 					end
 					local main = layers[band.name]
 					local coast = layers[band.name .. "Off"]
-					local g = 1.15 * w[k] * duck * fadeIn * power * gain * ((bandCfg and bandCfg.gains and bandCfg.gains[band.name]) or 1)
+					local g = 1.15 * steady * w[k] * duck * fadeIn * power * gain * ((bandCfg and bandCfg.gains and bandCfg.gains[band.name]) or 1)
 					if band.name ~= "Idle" then
 						g *= lift
 					end
@@ -1433,7 +1514,7 @@ end
 
 -- a car whose recordings are still on their way gets the shared engine first and its own the moment they are in
 local SETTERS = { "setRunning", "setLaunch", "setTunnel", "setMods", "setRedline", "setCabin", "setDistance" }
-local OTHERS = { "update", "shift", "crank", "pop" }
+local OTHERS = { "update", "shift", "crank", "pop", "flame" }
 function Audio.engine(class: string, parent: Instance?, carId: string?, layout: string?): Engine
 	local ownId = if layout and LAYOUT[layout] then nil else carId -- (a swapped engine plays none of the car's own)
 	if ownId and not carIn[ownId] then

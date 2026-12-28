@@ -32,5 +32,5 @@ def build(B, _):
         if z < .64: lathe(B, 'Body_Paint_BumperF', P, n, [(.0135, -.001), (.0135, .0030), (.0122, .0040), (0, .0044)], 24, True)
     gp = [(-2.165, .4300), (-2.120, .3650), (-2.040, .3180), (-1.900, .3000)]; prof = np.array([(z, y) for y, z in gp])
     S = surf(lambda x, t: (x, I(t, [0, .08, .17, .31], [g[0] for g in gp]), I(t, [0, .08, .17, .31], [g[1] for g in gp]))); panel(B, 'Body_Trim', flip(S), [(-.43, 0), (.43, 0), (.40, .31), (-.40, .31)], [rect(-.30+.21*i, .10, -.12+.21*i, .150, .010, 3) for i in range(3)], r=.004, depth=.012, gv=[.0789, .0811, .1689, .1711])
-    B.add('Body_Under', *plate((0, -1.985, .56), 1.55, .44)); q, m = plate((0, -1.980, .56), 1.55, .44); B.add('Body_Under', q, -m); block(B, 'Body_Under', (0, -2.030, .700), (1.50, .08, .012), .003)
+    block(B, 'Body_Under', (0, -1.9825, .56), (1.55, .005, .44), .001); block(B, 'Body_Under', (0, -2.030, .700), (1.50, .08, .012), .003)
 def plate(c, w, h): x, y, z = c; a = np.array([(-w/2, -h/2), (w/2, -h/2), (w/2, h/2), (-w/2, h/2)]); P = np.stack([x+a[:, 0], np.full(4, y), z+a[:, 1]], 1); return P[[0, 1, 2, 0, 2, 3]].reshape(2, 3, 3), np.broadcast_to([0, -1., 0], (2, 3, 3))

@@ -260,7 +260,7 @@ add("ecumap", "Tachyon", {
 	{ "L", "ecu_antilag", "Anti-Lag Map", "antilag", 700000, { accel = 0.035, speed = 0.014, pop = "antilag" }, { needs = "turbo", perk = "The boost stays up through gear changes, with bangs and flames" } },
 	-- (owner, 2026-11-21: "only after you tune the car ... also add a flame tune"; 2026-12-07: into the ECU) a sound part, so
 	-- stock S2 / R / X cars can still fit it. Id kept (saves)
-	{ "L", "cat_flame", "Flame Tune ECU", "ecuCrackle", 250000, { accel = 0.012, decat = true, flame = true }, { sound = true, perk = "A flame map: big flames when you lift off, on upshifts and with every bang" } },
+	{ "L", "cat_flame", "Flame Tune ECU", "ecuCrackle", 250000, { accel = 0.012, decat = true, flame = true }, { sound = true, perk = "A flame map: one big flame when you lift off or change up at high revs" } },
 })
 add("oilcooler", "Kestrel Works", {
 	{ "U", "oc_cooler", "Oil Cooler", "oil", 9500, { accel = 0.002 }, { desc = "Keeps the power on long runs" } },

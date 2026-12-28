@@ -106,7 +106,7 @@ def checkered(base, inside):
     """Cut diamonds where the hand holds: inside(p) = 1 there."""
     def f(p):
         c, r, m, h = base(p); k = inside(p); w = lambda u: ((u * .30).frac() - .5).abs() * 2; g = w(p.z * .8 + p.y * .6 + 900.).max(w(p.z * -.8 + p.y * .6 + 900.)); line = step(g, .66, .92) * k
-        return gain(c, 1 - line * .60), r + line * .18 + k * .05, m, h - line * .55
+        return gain(c, 1 - line * .60), r + k * .10, m, h - line * .55
     return f
 
 def plastic(col, ro=.42):

@@ -56,11 +56,12 @@ def lamps(B):
     lathe(B, 'SeeThrough_Lens', o, ax, [(.0866*math.cos(t), -.0030+.0150*math.sin(t)) for t in np.linspace(0, np.pi/2, 7)], n, True, sharp=60)
     # the day strip: chrome tray, five round LEDs each in its own cup, clear cover
     S = inn(HOUSE, 0); tray = grow(strip_, -.0030)
-    panel(B, 'Body_Chrome', inn(HOUSE, -.0008), grow(strip_, .0012), [grow(strip_, -.0034)], r=.0012, depth=.006, hr=.0012, hdepth=.016, steps=2, **K)
-    ys = lambda x: float(yh(x, .760)); q = np.linspace(.527, .748, 8); sweep(B, 'Body_LampBowl', [(x, ys(x)+.0165, .760) for x in q], rounded([(-.0142, -.002), (.0142, -.002), (.0142, .0012), (-.0142, .0012)], .001, 2), (0, -1, 0), **K)
-    for i in range(5):
-        x = .5475+.0450*i; c = (x, ys(x)+.0150, .760); lathe(B, 'Body_LampBowl', c, ax, [(.0140, .0000), (.0140, .0060), (.0126, .0060), (.0085, .0018)], 24, True)
-        lathe(B, 'LampFx_Drl', c, ax, [(.0088, .0020), (.0080, .0050), (.0055, .0073), (0, .0083)], 20, True, sharp=60)
+    panel(B, 'Body_Chrome', inn(HOUSE, -.0008), grow(strip_, .0012), [grow(strip_, -.0034)], r=.0012, depth=.006, hr=.0012, hdepth=.0035, steps=2, **K)
+    panel(B, 'Body_LampDark', inn(HOUSE, .0022), grow(strip_, -.0030), [grow(strip_, -.0044)], r=.0004, depth=.002, hr=.0006, hdepth=.0150, steps=1, **K)      # dark walls: nothing but the five lights shines
+    ys = lambda x: float(yh(x, .760)); q = np.linspace(.527, .748, 8); sweep(B, 'Body_LampDark', [(x, ys(x)+.0165, .760) for x in q], rounded([(-.0142, -.002), (.0142, -.002), (.0142, .0012), (-.0142, .0012)], .001, 2), (0, -1, 0), **K)
+    for i in range(5):                                # five even round LEDs, each in a thin bright ring, on a dark floor
+        x = .5475+.0450*i; c = (x, ys(x)+.0135, .760); lathe(B, 'Body_LampBowl', c, ax, [(.0122, -.0010), (.0122, .0040), (.0116, .0046), (.0108, .0046), (.0104, .0036)], 24, True)
+        lathe(B, 'LampFx_Drl', c, ax, [(.0106, .0036), (.0098, .0052), (.0072, .0066), (0, .0074)], 24, True, sharp=60)
     panel(B, 'SeeThrough_Lens', inn(HOUSE, .0030), grow(strip_, -.0032), r=.0005, depth=.001, gu=np.linspace(.53, .745, 6), steps=1, **K)
 def closers(B): block(B, 'Body_Under', (.459, -2.004, .885), (.10, .010, .31), .002, mirror=True); block(B, 'Body_Under', (0, -.790, 1.05), (1.52, .010, .24), .002)
 def on2(x, z, d): return (x, float(yh(x, z))+d, z)

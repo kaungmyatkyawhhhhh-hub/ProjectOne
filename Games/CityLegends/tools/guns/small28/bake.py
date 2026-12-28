@@ -31,7 +31,7 @@ def unseen(L, moved, rays=220):
     from shape import b
     rnd = random.Random(5); D = []
     for i in range(rays): z = 1 - 2 * (i + .5) / rays; r = (1 - z * z) ** .5; D.append(V((r * math.cos(i * 2.39996), r * math.sin(i * 2.39996), z)))
-    keep = {o.name: set() for o in L}
+    keep = {o.name: set() for o in L}; back = {}
     for pose in ({}, moved):
         vs, fs, own = [], [], []; off = {o.name: b(*(pose.get(o.name) or (0, 0, 0))) for o in L}; here = [o for o in L if o.name not in pose or pose[o.name] is not None]
         for o in here:
@@ -47,10 +47,12 @@ def unseen(L, moved, rays=220):
                 pts += [q + (pts[0] - q).normalized() * min(.022, (pts[0] - q).length * .3) for q in (P.lerp(Q, (k + .5) / 6) for k in range(6))]
             for _ in range(min(20, int(a * 12))): u, v = sorted((rnd.random(), rnd.random())); pts.append(A * u + B * (v - u) + C * (1 - v))
             if any(d.dot(nr) > .03 and t.ray_cast(q + nr * .004, d, 60)[0] is None for q in pts for d in D): keep[n].add(i)
+            elif sum(d.dot(nr) < -.03 and t.ray_cast(q - nr * .004, d, 60)[0] is None for q in pts[:4] for d in D) > 12: keep[n].add(i); back.setdefault(n, {})[i] = round(a, 3)      # seen, but only from behind: a weld turned it inside out
     for o in L:
         bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); k = keep[o.name]; thin = lambda f: 2 * f.calc_area() / max(1e-9, max(e.calc_length() for e in f.edges)) < .06
         for _ in range(3):      # a hair-thin face that carries on a visible one stays, or a black crack opens
             k |= {f.index for f in bm.faces if f.index not in k and thin(f) and any(q.index in k and q.normal.dot(f.normal) > .75 for e in f.edges for q in e.link_faces if q is not f)}
+        turn = [f for f in bm.faces if f.index in back.get(o.name, {})]; turn and print('  inside out', o.name, len(turn), sorted(back[o.name].values())[-4:]); bmesh.ops.reverse_faces(bm, faces=turn)
         g = [f for f in bm.faces if f.index not in keep[o.name]]; print('  unseen', o.name, len(g), 'of', len(bm.faces)); bmesh.ops.delete(bm, geom=g, context='FACES'); bm.to_mesh(o.data); bm.free()
 
 

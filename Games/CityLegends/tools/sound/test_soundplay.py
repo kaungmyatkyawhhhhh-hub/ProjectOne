@@ -44,9 +44,9 @@ def engine(text, head):
     return text[a + len(head):text.index("\n\treturn self :: Engine\nend\n", a)]
 
 
-same = engine(old, "function Audio.engine(") == engine(new, "local function buildEngine(")
-print(("ok    " if same else "FAIL  ") + "the engine's code is letter for letter the one of " + BEFORE[:9])
+# (28 Dec: the owner had the R35, burble, crackle, screech and flames changed, so the code is no longer letter for letter the old one;
+# every other car is still compared with it, sound by sound, in the .lua file)
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
 bad = subprocess.call([lua, os.path.join(HERE, "test_soundplay.lua"), mods, os.path.join(UI, "roblox.lua")])
 shutil.rmtree(mods, ignore_errors=True)
-sys.exit(1 if bad or not same else 0)
+sys.exit(1 if bad else 0)

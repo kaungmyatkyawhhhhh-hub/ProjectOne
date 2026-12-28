@@ -23,6 +23,8 @@ return function(E: any)
 	local detectCuts = E.detectCuts
 	local evPull = E.evPull
 	local exhaustPop = E.exhaustPop
+	local flameShot = E.flameShot
+	local FlameRule = E.FlameRule
 	local forwardFromYaw = E.forwardFromYaw
 	local gearHi = E.gearHi
 	local gearMul = E.gearMul
@@ -320,13 +322,22 @@ return function(E: any)
 			s.camLag += 2.5
 			s.shake = math.max(s.shake, 0.35)
 			-- (2026-11-26) a launch cracks two or three pops out of the pipes (once per launch: no spam)
-			if not s.electric and s.pops == 0 and (s.popTune or s.flameLevel >= 2 or not noPops(s)) then
+			flameShot(s, FlameRule.launch(s.flameRule))
+			if not s.electric and s.pops == 0 and (s.popTune or (s.flameLevel < 2 and not noPops(s))) then
 				s.pops = math.random(2, 3)
 				s.popTimer = 0.06
 			end
 		end
 		s.throttle += (throttle - s.throttle) * math.min(1, dt * 10)
-		-- lifting off at high revs: a short crackle of pops + flames
+		-- (28 Dec) the flames have their own rule: a hot exhaust, high revs, the right gear, then a pause (shared/FlameRule)
+		if s.flameLevel > 0 and not s.electric then
+			local real = s.rpm * s.dialRedline
+			local load = FlameRule.step(s.flameRule, dt, real, s.dialRedline, throttle)
+			if load then
+				flameShot(s, FlameRule.lift(s.flameRule, real, if s.manual then s.mgear else s.agear, load))
+			end
+		end
+		-- lifting off at high revs: a short crackle of pops
 		if s.throttleIn > 0.7 and throttle < 0.2 and not s.electric then
 			local liftMph = Config.spsToMph(s.vel.Magnitude)
 			local map = s.popTune
@@ -345,16 +356,9 @@ return function(E: any)
 					s.pops = math.random(3, 5)
 					s.popTimer = 0.08
 				end
-			elseif s.flameLevel >= 2 and s.rpm > 0.4 then
-				-- (2026-11-21) the Flame Tune with no ECU map (S2 / R / X cars can't fit one): a burst of bangs + flames
-				s.pops = math.random(6, 9)
-				s.popTimer = 0.04
-			elseif s.rpm > 0.55 and liftMph > 30 and not noPops(s) and not noLiftPops(s) then
+			elseif s.flameLevel < 2 and s.rpm > 0.55 and liftMph > 30 and not noPops(s) and not noLiftPops(s) then
 				s.pops = math.random(3, 5) -- (2026-11-26: was rpm 0.6, 2-4 pops)
 				s.popTimer = 0.04
-			elseif s.rpm > 0.7 and liftMph > 40 and #s.flames > 0 then
-				-- (2026-11-21) a silent flame + smoke lifting off high revs on the flame cars that have no pop sound
-				exhaustPop(s, 0.6, true)
 			end
 		end
 		s.throttleIn = throttle
@@ -1387,11 +1391,11 @@ return function(E: any)
 		if effGear and s.soundGear and effGear ~= s.soundGear and math.abs(fs) > 2 and s.engineOn then
 			local isUp = effGear > s.soundGear
 			s.engine:shift(isUp, math.clamp(0.12 + 0.88 * frac / gearHi(effGear), 0.12, 1.02))
-			if isUp and throttle > 0.5 and (s.popTune or s.flameLevel >= 2 or (not noPops(s) and not noShiftPops(s))) then
+			if isUp and throttle > 0.5 and (s.popTune or (not noPops(s) and not noShiftPops(s))) then
 				exhaustPop(s, if s.popLoud then 1.4 else 1)
-			elseif isUp and throttle > 0.8 and s.rpm > 0.7 and #s.flames > 0 then
-				-- (2026-11-21) a flame + smoke on a hard, high-rev upshift for the flame cars with no pop sound
-				exhaustPop(s, 0.8, true)
+			end
+			if isUp and throttle > 0.8 and s.flameLevel > 0 then
+				flameShot(s, FlameRule.shift(s.flameRule, s.soundGear))
 			end
 			-- the crackle map also crackles on the way down the gears
 			if not isUp and (s.popTune == "crackle" or s.popTune == "antilag") then

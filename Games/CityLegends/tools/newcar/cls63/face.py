@@ -28,7 +28,7 @@ def build(G, split, add, STEP):
     fg = lambda x, z, l: np.stack([x, yg(x, z) + .030 - l, np.asarray(z) + 0 * x], -1); half = round_poly(np.array(FRAME), [0, 0, .01, .01, .03, .03, 0, 0]); full = np.concatenate([half, (half * [-1, 1])[::-1][1:-1]]); full = dense(full, .02)
     front_side = lambda P: P if facen(P)[:, 1].sum() < 0 else P[:, ::-1]
     add("Body_Net", net(fg, full)); add("Body_Dark", smooth(front_side(sheet(fg, full, lift=-.045)), 80))
-    g0, g1 = full + unit(full - [0, .615]) * .010, full + unit(full - [0, .615]) * .010; add("Body_Dark", loft(np.array([fg(g0[:, 0], g0[:, 1], .012), fg(g1[:, 0], g1[:, 1], -.050)]), 60, closed_v=True, flip=False))
+    g0, g1 = full + unit(full - [0, .615]) * .012, full + unit(full - [0, .615]) * .008; add("Body_Dark", loft(np.array([fg(g0[:, 0], g0[:, 1], .030), fg(g1[:, 0], g1[:, 1], -.050)]), 60, closed_v=True, flip=False))
     # the double blade: two thin wings, one over the other
     x = np.linspace(.090, .487, 22)
     for z in (.6225, .6040):
