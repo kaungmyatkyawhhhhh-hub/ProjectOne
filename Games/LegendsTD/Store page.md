@@ -190,3 +190,18 @@ In `art/store/final/ads/` (all on one page: `All ads.jpg`), 1920x1080. The look 
 - **Budget suggested to the owner, 27 Dec 2026 (their decision, nothing spent):** 0 until the friend match, the real purchase and the 8 screen fixes are done. Then 50 USD: goal Qualify for Kids and Select, 10 a day, 5 days, all three thumbnails, auto-reload off. No progress towards the 100 after 3 to 5 days: stop and fix the first minutes. After under 16 is open: 30 a day for 3 days on All plays. More only if players come back.
 - Docs read again 27 Dec: no cost per play and no minimum budget are given; no change of goal, audience, budget type or payment after publishing, but amount, dates and pictures can change; card needs 18+, otherwise ad credits from Robux (13+), which can't be turned back.
 - Sources: https://create.roblox.com/docs/production/promotion/ads-manager and https://create.roblox.com/docs/production/publishing/kids-and-select
+
+## Icon changed, 28 Dec 2026 (owner: "if u need to put better icons and thumbnails, do it rn")
+File: `art/store/final/look/H big heads icon.png`. Same three heroes, much bigger heads, no boot in front. Old one to go back to: `G toy icon.png`.
+
+| Icon | Place of 12 (strong judge, each row = one batch) |
+|---|---|
+| **new, bigger heads** | **3.3 (10 judges), 3.1 (12, letters cleaned)**; no rival with its own characters stayed above it on average (1.0 of 8) |
+| old `G toy icon.png` in the same two batches | 4.0, 4.8 |
+| the new one redrawn "tidier" with free space all round | 6.2 against 4.5 for the old one (16) |
+| the tidy one cropped tight | 5.0 against 4.8 (12) |
+| cowboy + Chupacabra / cowboy before Kappa / Chupacabra with rider | 4.0 / 4.2 / 4.4 (10) |
+| our ads cut square: rooster, capybara, chupacabra, cowboy | 7.5, 8.2, 9.7, 9.8 (6): MAX says nothing without LVL 1 |
+
+Side by side at 200 and 60 px: new first with 8 of 8 judges. Lesson: size of the faces beats a tidy layout; test the finished redraw again, it can lose what won. AI judges are not kids: Roblox's own numbers decide.
+Thumbnails stay: ads 1 to 3 rank 2.8, 2.8 and 3.8 of 12, and the Home test runs until 3 January 2027.
