@@ -505,7 +505,7 @@ else
 			check(s.pts ~= nil, "a needle that never reads anything")
 			if s.pts then
 				check(dark or math.abs(s.n.x - s.pts[2]) < wide * 0.02, "a needle still stands at %.1f (rest %.1f)", s.n.x, s.pts[2])
-				check(s.max - s.min > wide * 0.08, "a needle hardly moved: %.1f of %.1f", s.max - s.min, wide)
+				check(s.max - s.min > wide * (if s.pts[1] >= 150 then 0.02 else 0.08), --[[ (an oil dial that starts at 160 F stands still until the oil is warm, as in the real one) ]] "a needle hardly moved: %.1f of %.1f", s.max - s.min, wide)
 			end
 		end
 		local _, burning = lamps(d)

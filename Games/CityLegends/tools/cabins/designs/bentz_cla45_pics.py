@@ -32,7 +32,7 @@ def dials(p):
             p.arc(x, y, r, *( (-165, 60) if s < 0 else (30, 172)), w, col, .3, .85)
         for v in (np.arange(0, 321, 10) if s < 0 else np.arange(0, 8.01, .5)): big = v % 20 == 0 if s < 0 else v == int(v); p.line([dv(v, DR-.6), dv(v, DR-(4.6 if big else 3.))], .9 if big else .55, WHITE_)
         if s > 0: p.arc(x, y, DR-1.6, ang(6.3, T), 87, 2.2, RED_)
-        for v in (range(0, 321, 20) if s < 0 else range(9)): q = dv(v, DR-(9.4 if s < 0 else 8.8)); p.text(*q, str(v), 3.9 if s < 0 else 5.8, WHITE_, 'din')
+        for v in (range(0, 321, 20) if s < 0 else range(9)): q = dv(v, DR-(9.4 if s < 0 else 8.8)); p.text(*q, str(v), 3.2 if s < 0 else 5.8, WHITE_, 'din')
         p.text(*((x+33, y+7.6, 'km/h', 2.5) if s < 0 else (x+33.5, y+6.6, 'x1000', 2.1)), WHITE_, 'din')
         p.dot(x, y, 23.2, (150, 152, 156), .3, .9); p.dot(x, y, 22.3, (17, 18, 20), .28)
         for i in np.arange(-22, 22, 4.4):                                                    # woven carbon, as in the real dials: short slanting strokes, broad and soft

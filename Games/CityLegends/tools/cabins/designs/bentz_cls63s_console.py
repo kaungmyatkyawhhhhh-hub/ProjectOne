@@ -1,8 +1,8 @@
 """bentz_cls63s: climate panel, cup holders, black lacquer plate with lever and knobs, two-winged arm rest; the console between the rear seats."""
 from bentz_cls63s_wheel import *
-CP = Fr.look((0, -.1330, -.4960), (0, .60, .80)); W0 = .1170                                  # climate panel; half the console's width in front
-PL = Fr.look((0, -.1690, -.2850), (0, 1, .10), (0, .10, -1))                                  # the lacquer plate: y forward, z up
-RZ = A(-.560, -.520, -.480, -.440, -.400, -.340, -.260, -.180, -.120, 0, .120, .235); RY = A(-.080, -.098, -.118, -.138, -.150, -.156, -.162, -.166, -.168, -.168, -.170, -.172)
+CP = Fr.look((0, -.1410, -.4960), (0, .60, .80)); W0 = .1170                                  # climate panel; half the console's width in front
+PL = Fr.look((0, -.1510, -.2900), (0, 1, -.086), (0, -.086, -1))                                  # the lacquer plate: y forward, z up
+RZ = A(-.560, -.520, -.480, -.440, -.400, -.340, -.260, -.180, -.120, 0, .120, .235); RY = A(-.092, -.110, -.130, -.146, -.155, -.151, -.144, -.138, -.136, -.136, -.139, -.144)
 def rail(z): return np.interp(z, RZ, RY)
 def console(c):
     # the leather sides: a soft rail on top, sewn twice, running up beside the climate panel
@@ -16,7 +16,7 @@ def console(c):
     # lacquer around the two cup holders and the plate behind them: one flat piece with holes
     o = poly([(-.0995, -.128), (.0995, -.128), (.0995, .172), (-.0995, .172)], .004, 2); cups = [circle(.0390, 30, s*.0425, .1230) for s in (-1, 1)]; c.add('Detail', plate(o, .016, .0020, [(q, .004, .0016) for q in cups]), fr=PL, sw='gloss')
     for s in (-1, 1):
-        q = PL.at(s*.0425, .1230, 0); c.add('Hard', flip(loft([ring3(circle(.0390, 30), -.002), ring3(circle(.0360, 30), -.030), ring3(circle(.0350, 30), -.055)])), (22, 22, 24), q, 60); c.add('Hard', disc(circle(.0350, 24), -.055), (30, 30, 32), q); [c.add('Detail', rbox(.0100, .0150, .0060, .0016), fr=q.turn('z', a).at(0, .0350, -.0120), sw='grey') for a in (40, 150, 270)]
+        q = PL.at(s*.0425, .1230, 0); c.add('Hard', flip(loft([ring3(circle(.0390, 30), -.002), ring3(circle(.0360, 30), -.030), ring3(circle(.0350, 30), -.055)])), (46, 46, 49), q, 60); c.add('Hard', disc(circle(.0350, 24), -.055), (17, 17, 18), q); [c.add('Detail', rbox(.0110, .0190, .0070, .0018), fr=q.turn('z', a).at(0, .0345, -.0120), sw='satin') for a in (40, 150, 270)]
     c.add('Detail', tube(PL(np.stack([np.linspace(-.096, .096, 13), .1690+.003*np.cos(np.linspace(-1.4, 1.4, 13)), 0*np.linspace(0, 1, 13)+.0016], 1)), .0016, 5, PL.z, caps=False), sw='chrome')
     f = PL.at(.0060, -.0290, .0042); c.add('Detail', plate(rect(.112, .150, .003, 2), .003, .0008, uvbox=(-.056, -.075, .056, .075, *c.sheet.uv['shift'])), fr=f, keep=True)
     for y0, h in ((.012, .066), (-.062, .062)): c.add('Detail', plate(rect(.0270, h, .003, 2, .0810, y0), .004, .0010), fr=PL.at(0, 0, .0042), sw='gloss')
@@ -42,12 +42,12 @@ def armrest(c):
         for y, sg in ((ys[-1], 1), (ys[0], -1)): q = A0(G[-1 if sg > 0 else 0]); m = q.mean(0); t = np.array([[q[i], q[(i+1) % len(q)], m] for i in range(len(q))]); nn = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]).sum(0); t = t if nn@A(0, 0, -sg) > 0 else t[:, ::-1]; c.add('Leather', (t.reshape(-1, 3), np.arange(len(t)*3).reshape(-1, 3)), RED)
         q, m = K([(s*.2, -.0760, z) for z in np.linspace(.185, -.128, 10)], (-s, 0, 0), 0); ribbon(c, 'Detail', q, m, 'seamr', .0085, .0038, .03)
     f = A0.at(0, L/2+.010, .036); G = np.array([ring3(rect(w, l, r, 4)+[0, dy], z) for w, l, z, r, dy in ((.074, .070, -.020, .014, 0), (.078, .078, -.004, .016, 0), (.078, .080, .012, .018, 0), (.072, .074, .024, .018, -.001), (.056, .058, .0305, .016, -.002), (.030, .034, .0330, .012, -.002))]); c.add('Leather', loft(G, cap1=True), tone(G.reshape(-1, 3), RED, .03, .1).max(0), f, 60); c.add('Detail', rbox(.040, .010, .012, .004), fr=f.at(0, .0390, .004), sw='chrome')
-    c.add('Leather', facing(grid(np.array([[[x, y, z] for x in (-.120, 0, .120)] for y, z in ((-.158, -.150), (-.158, .240))])), (0, 1, 0)), LOW); c.add('Leather', bar(.236, .060, .004, faces='F'), LOW, Fr.look((0, -.140, -.1380), (0, 0, -1)))
+    c.add('Leather', facing(grid(np.array([[[x, y, z] for x in (-.120, 0, .120)] for y, z in ((-.1545, -.140), (-.1575, .240))])), (0, 1, 0)), LOW); c.add('Leather', bar(.236, .060, .004, faces='F'), LOW, Fr.look((0, -.126, -.1380), (0, 0, -1)))
 def rear(c):
     # its back: two vents side by side, a flap, then the long low console between the rear seats
-    f = Fr.look((0, -.215, .2405), (0, .10, 1)); o = poly([(-.123, -.150), (.123, -.150), (.117, .0850), (-.117, .0850)], .012, 3); c.add('Leather', plate(o, .014, .0040, [(rect(.088, .076, .006, 3, k*.0560, .030), .008, .0014) for k in (-1, 1)]), SOFT, f)
+    f = Fr.look((0, -.215, .2405), (0, .10, 1)); o = poly([(-.123, -.150), (.123, -.150), (.117, .0850), (-.117, .0850)], .012, 3); c.add('Leather', plate(o, .014, .0040, [(rect(.084, .076, .006, 3, k*.0535, .030), .008, .0014) for k in (-1, 1)]), SOFT, f)
     for k in (-1, 1):
-        q = f.at(k*.0560, .030, 0); c.add('Hard', recess(rect(.088, .076, .006, 3), .030, .001), (10, 10, 11), q); [c.add('Hard', bar(.0870, .0048, .012, faces='FUD'), (30, 30, 32), q.at(0, y, -.002).turn('x', -12)) for y in np.linspace(-.030, .030, 5)]; [c.add('Hard', bar(.0022, .076, .008, faces='FLR'), (20, 20, 22), q.at(x, 0, -.016)) for x in np.linspace(-.032, .032, 5)]; c.add('Detail', rbox(.034, .0052, .008, .002), fr=q.at(0, 0, .003), sw='satin')
+        q = f.at(k*.0535, .030, 0); c.add('Hard', recess(rect(.084, .076, .006, 3), .030, .001), (10, 10, 11), q); [c.add('Hard', bar(.0830, .0048, .012, faces='FUD'), (30, 30, 32), q.at(0, y, -.002).turn('x', -12)) for y in np.linspace(-.030, .030, 5)]; [c.add('Hard', bar(.0022, .076, .008, faces='FLR'), (20, 20, 22), q.at(x, 0, -.016)) for x in np.linspace(-.032, .032, 5)]; c.add('Detail', rbox(.034, .0052, .008, .002), fr=q.at(0, 0, .003), sw='satin')
     c.add('Hard', disc(rect(.0100, .060, .0045, 3), .0036), HOLE, f.at(0, .030, 0)); g = lathe_x(.022, .0070, 20); c.add('Hard', g, (48, 49, 52), f.at(0, .030, -.0145)); lay(c, 'Leather', rect(.200, .098, .012, 3), f.at(0, -.070, 0), .0044, .008, .0026, BLK)
     z = A(.232, .262, .300, .44, .62, .80, .880, .915); y = A(-.340, -.318, -.300, -.282, -.268, -.258, -.252, -.250); W = np.interp(z, [.232, .32, .50, .9], [.128, .120, .112, .112]); G = np.array([[[-w-.018, -.515, a], [-w-.004, b-.10, a], [-w, b-.016, a], [-w+.004, b-.004, a], [-w+.014, b, a], [0, b, a], [w-.014, b, a], [w-.004, b-.004, a], [w, b-.016, a], [w+.004, b-.10, a], [w+.018, -.515, a]] for a, b, w in zip(z, y, W)]); n0 = len(c.L); g = facing(grid(G), (0, 1, 0)); c.add('Leather', g, tone(g[0], BLK, .07, .12, 3), crease=50); L = Lay(c, n0)
     for s in (-1, 1): q, n = L([(s*.103, 0, a) for a in np.linspace(.32, .86, 10)], (0, -1, 0), 0); ribbon(c, 'Detail', q, n, 'seamb', .0085, .0038, .03)

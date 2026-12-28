@@ -4,7 +4,7 @@ import numpy as np
 import ronin_cp9a as T
 ID = 'ronin_cp9a_champ'
 def move(p): return np.stack([p[..., 0]*1.018, p[..., 1]+.006, p[..., 2]+.012], -1)
-O = dict(T.CHAMP, fits=lambda p, part: fits(p, part), ref=['Body_Paint_p1', 'Body_Paint_p2', 'Body_Trim', 'Body_TrimMisc', 'SeeThrough_Window'], old=['Body_Cabin', 'Body_CabinFabric', 'Body_CabinGrille', 'Body_CabinRear', 'Body_CabinTrim', 'SteeringWheel_t29', 'SteeringWheel_t29.001', 'SteeringWheel_t29.002'])
+O = dict(T.CHAMP, fits=lambda p, part: fits(p, part), ref=['Body_Paint_p1', 'Body_Paint_p2', 'Body_Trim', 'Body_TrimMisc', 'SeeThrough_Window'], old=['Body_Cabin', 'Body_CabinFabric', 'Body_CabinGrille', 'Body_CabinRear', 'Body_CabinTrim', 'SteeringWheel_t29', 'SteeringWheel_t29.001', 'SteeringWheel_t29.002', 'Body_CabinCloth', 'Body_CabinDetail'])
 def fits(p, part):
     """The front half of the door card comes in towards the driver: this body keeps a black sheet inside each door, and the sister's card would lie behind it there."""
     s, (y, z) = np.sign(p[..., 0]), (p[..., 1], p[..., 2])

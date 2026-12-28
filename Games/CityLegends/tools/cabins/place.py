@@ -7,7 +7,9 @@ def run():
     ids = json.load(open(HERE+'/ids.json')) if os.path.exists(HERE+'/ids.json') else {}; o = ['local CARS = {']
     import moves; turn = moves.hinges()  # {car: {'hinge': {file: [what, place]}}}: which pieces move, and where their hinge is
     for p in sorted(glob.glob(SYNC+'/*.json')):
-        j = json.load(open(p)); i = ids.get(j['id'], {}); mirror = j.get('mirror') or next((q['centre'] for q in j['parts'] if q['kind'] == 'Mirror_In'), [0, 0, 0])
+        j = json.load(open(p)); i = ids.get(j['id'], {})
+        if not i.get('model'): continue  # not uploaded yet
+        mirror = j.get('mirror') or next((q['centre'] for q in j['parts'] if q['kind'] == 'Mirror_In'), [0, 0, 0])
         o += ['\t%s = {' % j['id'], '\t\tmodel = %d,' % i.get('model', 0), '\t\tpic = { c = %d, r = %d, m = %d },' % tuple(i.get(x, 0) for x in 'crm'), '\t\told = { %s },' % ', '.join('"%s"' % x for x in j['old']), '\t\tcover = { %s },' % ', '.join('%s = true' % x for x in j['cover']), '\t\tmirror = %s,' % vec(j['mirror'] or mirror), '\t\tref = { -- parts that stay: name, middle from the root, size']
         o += ['\t\t\t{ "%s", %s, %s },' % (n, vec(c), vec(s)) for n, c, s in j['ref']]; o += ['\t\t},', '\t\tparts = { -- file, name in the game, door ("" = the body), middle from the root, size, colour, variant, kind, what it is when it moves, its hinge']; hinge = turn.get(j['id'], {}).get('hinge', {})
         o += ['\t\t\t{ "%s", "%s", "%s", %s, %s, { %d, %d, %d }, "%s", "%s"%s },' % (q['file'], q['name'], q['place'], vec(q['centre']), vec(q['size']), *q['color'], q['variant'], q['kind'], ', "%s", %s' % (hinge[q['file']][0], vec(hinge[q['file']][1])) if q['file'] in hinge else '') for q in j['parts']]; o += ['\t\t},', '\t},']

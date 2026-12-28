@@ -61,6 +61,8 @@ def lua(o):
 # the new insides (28 Dec): their pieces come with CabinPlace27, hinges measured by tools/cabins/moves.py; in studs here
 sys.path.insert(0, os.path.join(ROOT, "tools", "cabins")); import moves
 for id, h in moves.hinges(write=False).items():
+    if not re.search(r"^\t%s = \{" % id, read("src/client/CarMovesData.lua"), re.M) and id != "nisun_gtr_nismo": print("not in the game yet:", id); continue
+    if id in cut: gone_ = {w for w, _ in h["hinge"].values()}; cut[id]["rows"] = [r for r in cut[id]["rows"] if r["what"] not in gone_] # (the old inside's pieces are gone)
     size = {q["file"]: (q["centre"], q["size"]) for q in json.loads(read("imports/sync/cabins27/%s.json" % id))["parts"]}
     for f, (what, piv) in h["hinge"].items():
         c, z = size[f]; box = [3 * (c[i] - z[i] / 2) for i in range(3)] + [3 * (c[i] + z[i] / 2) for i in range(3)]

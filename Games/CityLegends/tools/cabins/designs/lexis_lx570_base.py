@@ -10,7 +10,7 @@ from ct9a import facing, rays, lay, thin, line
 from nisun_gtr import ribbon, res, Lay
 ID = 'lexis_lx570'
 BLK, TOP, SOFT, LOW, HOLE = (44, 44, 46), (50, 50, 52), (36, 36, 38), (27, 27, 29), (8, 8, 9)
-RED, RED2 = (150, 47, 34), (138, 42, 31)                                                     # Cabernet leather, smooth
+RED, RED2 = (160, 49, 35), (138, 42, 31)                                                     # Cabernet leather, smooth
 ROOF, ROOF2, CARPET, WHITE_ = (208, 201, 191), (194, 187, 177), (27, 27, 30), (224, 226, 226)
 WOOD = (40, 24, 20)
 CX, SX = -.385, .395                                                                         # the driver's middle; the middle of the front seats

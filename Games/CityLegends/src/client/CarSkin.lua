@@ -64,7 +64,6 @@ CarSkin.CLUSTER_STYLE = {
 	bentlee_bentayga = "LiveBentayga", -- the 2018 V8 model (2026-11-10), from the owner's photo
 	nisun_gtr = "LiveGTR", -- the 2013 model's own cluster, live (2026-11-10)
 	bnw_m5_f90 = "LiveG20", -- the 2022 model has no cluster picture: the G20 Sport's live cluster (owner, 2026-11-10)
-	bnw_m4_f82 = "LiveF82", -- the 2018 model (2026-11-12), redrawn from the owner's photo ("BMWF80" puts the old drawn one back, on the same rect)
 	mclaran_12c = "Live12C", -- from the owner's photo
 	bentz_sls = "LiveSLS", -- from the owner's photo
 	ferrara_599 = "LiveF141", -- from the owner's photo
@@ -181,7 +180,6 @@ CarSkin.CLUSTER_RECT = {
 	bentlee_bentayga = { at = Vector3.new(-0.0001, -0.0091, -0.2632), face = Vector3.new(0, 0.4672, 0.8841), w = 0.3168, h = 0.1327 }, -- in the model's wood hood, over both dials (tools/lambo/window_bentayga.png)
 	bnw_m5_f90 = { at = Vector3.new(0.0006, 0.0059, -0.2445), face = Vector3.new(0, 0.349, 0.9371), w = 0.3409, h = 0.1267 }, -- on the 2022 model's own screen (341 x 132 mm, the hood hides the corners; the G20 picture's shape, 4 mm up)
 	nisun_gtr = { at = Vector3.new(0.0017, 0.0253, -0.2084), face = Vector3.new(-0.002, 0.2507, 0.9681), w = 0.2597, h = 0.1202 }, -- on the model's own cluster quad (the 2013 model, 2026-11-10)
-	bnw_m4_f82 = { at = Vector3.new(0.0045, 0.0392, -0.2566), face = Vector3.new(0, 0.2396, 0.9709), w = 0.3546, h = 0.1343 }, -- the 2018 model's own cluster face (the hood's walls hide its corners)
 	audy_r8_lw = { at = Vector3.new(-0.0053, 0.0373, -0.2128), face = Vector3.new(0, 0.32, 0.9474), w = 0.3921, h = 0.1456 }, -- the same pods (its steering pieces' box sits 2 cm deeper: dials found by their picture in both models)
 	bentz_sl65bs = { at = Vector3.new(0.022, 0.0715, -0.2433), face = Vector3.new(0, 0.2, 0.98), w = 0.234, h = 0.106 }, -- in the two bowls
 	bentz_sls = { at = Vector3.new(0.0021, 0.0377, -0.2165), face = Vector3.new(0, 0.2, 0.98), w = 0.3163, h = 0.1342 }, -- in the model's hood, in front of its dials
@@ -365,6 +363,24 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	ronin_cp9a_champ = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0011, -0.0033, -0.3179), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0385, scale = "0:-124,180:99.2", rest = -124 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0998, -0.0084, -0.3153), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0310, scale = "0:-132,9000:130", rest = -132 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.1208, -0.0287, -0.3052), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0195, scale = "0:-119,1:-60", rest = -119 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1223, 0.0035, -0.3213), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0195, scale = "0:-119,1:-60", rest = -119 },
+	},
+	ronin_cp9a = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0011, -0.0033, -0.3179), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0385, scale = "0:-124,180:99.2", rest = -124 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0998, -0.0084, -0.3153), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0310, scale = "0:-132,9000:130", rest = -132 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.1208, -0.0287, -0.3052), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0195, scale = "0:-119,1:-60", rest = -119 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1223, 0.0035, -0.3213), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0195, scale = "0:-119,1:-60", rest = -119 },
+	},
+	bnw_m4_f82 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "mph", at = Vector3.new(-0.0615, 0.0345, -0.2573), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0400, scale = "0:-120,200:120", rest = -120 },
+		{ kind = "rpm", unit = "rpm", at = Vector3.new(0.0625, 0.0345, -0.2573), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0400, scale = "0:-120,8000:120", rest = -120 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1365, 0.0091, -0.2515), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0175, scale = "0:-90,1:90", rest = -90 },
+		{ kind = "oil", unit = "f", at = Vector3.new(0.1375, 0.0091, -0.2515), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0175, scale = "160:-90,340:90", rest = -90 },
+	},
 	toyoka_supra_mk4 = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.1215, 0.0074, -0.2342), face = Vector3.new(0.0001, 0.1565, 0.9877), length = 0.0412, scale = "0:-107,20:-88,40:-59,60:-29,80:0,100:30,120:60,140:90,160:121,180:150", rest = -107 },
 		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0013, 0.0338, -0.2426), face = Vector3.new(0.0001, 0.1565, 0.9877), length = 0.0386, scale = "0:-115,1000:-90,2000:-60,3000:-30,4000:0,5000:30,6000:60,7000:90,8000:120", rest = -115 },

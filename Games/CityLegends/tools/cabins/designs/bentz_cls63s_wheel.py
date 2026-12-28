@@ -1,6 +1,6 @@
 """bentz_cls63s: the five dials in three tubes, column with its one stalk, the wheel, pedals."""
 from bentz_cls63s_dash import *
-DW, DH = .336, .136; D = Fr.look((CX, .1580, -.6620), (0, np.sin(rad(14)), np.cos(rad(14))))
+DW, DH = .336, .136; D = Fr.look((CX, .1650, -.6600), (0, np.sin(rad(14)), np.cos(rad(14))))
 dp = lambda x, y: (x/1000-DW/2, DH/2-y/1000)
 def needle(c, part, x, y, a, r0, r1, z, w):
     """A silver blade with a red heart, from r0 to r1 of its hub, a degrees clockwise from the top."""
@@ -17,7 +17,7 @@ def cluster(c):
     c.info.update(dial=D, needles=N, scales=dict(speed=('kmh', '0:-123.5,200:52.9,320:123.5'), rpm=('redline', '0:-133,8000:134.2'), fuel=('share', '0:-128,1:-52')))
     c.look('cls63Dash', bg=(24, 25, 27), fg=(236, 236, 230), dim=(90, 90, 92), acc=(236, 236, 230)); c.screen('seg', 'cls63Dash', *on_pic(D, DW, DH, 155, 51, 181, 61), glass=False)
     c.lamps(D, DW, DH, left=(144, 43, 5), right=(192, 43, 5), high=(48, 61, 5), low=(60, 58, 5), hand=(168, 109, 5.5), brake=(156, 107.5, 5), abs=(255, 95, 5), tc=(262, 99, 5), tcoff=(270, 100.5, 5), engine=(278, 98, 5), airbag=(255, 72, 4.5), belt=(262, 66, 4.5), battery=(74, 62, 5), oil=(180, 107.5, 5), fuel=(62, 99, 4))
-TILT = 24; WH = Fr.look((CX, .1150, -.4350), (0, np.sin(rad(TILT)), np.cos(rad(TILT)))); GW = .0170; R0, YB = .1890, -.1600
+TILT = 24; WH = Fr.look((CX, .1340, -.4350), (0, np.sin(rad(TILT)), np.cos(rad(TILT)))); GW = .0170; R0, YB = .1890, -.1600
 px = lambda *P: np.array([((x-699)*.0005, (452-y)*.0005) for x, y in P])
 def rimr(q):
     s_ = np.sin(q); return np.where(s_ < 0, 1/((1/(R0-GW))**12+(np.maximum(-s_, 1e-6)/-YB)**12)**(1/12), R0-GW)
@@ -35,11 +35,11 @@ def wheel(c):
         b = rad(3.75*i+1.9); rb = float(rimr(np.array([b]))[0]); o = WH([(rb-GW*.955)*np.cos(b), (rb-GW*.955)*np.sin(b), .0005]); z = -(np.cos(b)*WH.x+np.sin(b)*WH.y); add(bar(.0068, .0013, .0008, faces='F'), (12, 12, 13), part='Wheel', fr=Fr(o, WH.z, np.cross(z, WH.z)).at(0, 0, .0016).turn('z', 58 if i % 2 else 122))
     # the airbag lid: a shield with a wide shoulder, plain round field in the middle
     o = px((548, 352), (600, 341), (699, 337), (798, 341), (850, 352), (876, 440), (868, 492), (792, 596), (766, 606), (632, 606), (606, 596), (530, 492), (522, 440)); o = poly(o, [.014, .03, .2, .03, .014, .03, .03, .03, .010, .010, .03, .03, .03], 3); dome = lambda x, y: -.0010-.0150*(np.abs(x)/.088)**2.2-.0130*(np.abs(y+.008)/.070)**2.2
-    add(plate(o, .032, .0080, seg=3, xs=(-.066, -.044, -.022, 0, .022, .044, .066), ys=(-.055, -.030, -.01, .01, .030, .045), bend=dome), (44, 45, 48), 60); f = WH.at(0, 0, -.0004); add(lathe([(0, .0026), (.0150, .0024), (.0238, .0014), (.0246, .0002)], 34), (38, 39, 42), 60, fr=f); add(lathe([(.0246, .0008), (.0254, .0030), (.0268, .0030), (.0276, -.001)], 38), (196, 197, 200), 60, 'Pad', f)
+    add(plate(o, .024, .0080, seg=3, xs=(-.066, -.044, -.022, 0, .022, .044, .066), ys=(-.055, -.030, -.01, .01, .030, .045), bend=dome), (44, 45, 48), 60); f = WH.at(0, 0, -.0004); add(lathe([(0, .0026), (.0150, .0024), (.0238, .0014), (.0246, .0002)], 34), (38, 39, 42), 60, fr=f); add(lathe([(.0246, .0008), (.0254, .0030), (.0268, .0030), (.0276, -.001)], 38), (196, 197, 200), 60, 'Pad', f)
     # silver: key panels and the V of the lower spoke in one piece
     half = A((553, 366), (497, 380), (443, 391), (424, 430), (400, 488), (512, 491), (566, 560), (606, 660), (628, 778), (636, 806), (699, 807), (699, 768), (652, 764), (645, 700), (636, 612), (606, 594), (530, 490), (524, 440)); half = px(*half); leg = np.r_[half, (half[[k for k in range(len(half)) if k not in (10, 11)]]*[-1, 1])[::-1]]
     lb = lambda x, y: -.0165+.0125*smooth(.095, .150, np.hypot(x, y)); add(plate(poly(leg, .005, 2), .011, .0034, seg=2, xs=(-.13, -.11, -.09, .09, .11, .13), ys=(-.16, -.13, -.10, -.07), bend=lb), SIL, 50, 'Pad')
-    add(plate(poly(px((655, 712), (743, 712), (746, 764), (652, 764)), .004, 3), .010, .0040, seg=2, bend=lambda x, y: lb(x, y)+.0045), (28, 28, 30)); add(plate(poly(px((634, 600), (764, 600), (752, 715), (646, 715)), .004, 2), .006, .001, bend=lambda x, y: 0*x-.028), (12, 12, 13))
+    add(plate(poly(px((655, 712), (743, 712), (746, 764), (652, 764)), .004, 3), .010, .0040, seg=2, bend=lambda x, y: lb(x, y)+.0045), (28, 28, 30))
     for s in (-1, 1):
         h = px((436, 402), (520, 402), (500, 474), (418, 474))*[-s, 1]; h = poly(h if s < 0 else h[::-1], .003, 2); add(plate(h, .004, .0010, bend=lambda x, y: lb(x, y)+.0040), (13, 13, 14)); o = px((456, 386), (492, 379), (488, 396), (450, 400))*[-s, 1]; o2 = px((497, 378), (532, 371), (530, 393), (493, 396))*[-s, 1]; [add(plate(poly(z_ if s < 0 else z_[::-1], .001, 1), .004, .0008, bend=lambda x, y: lb(x, y)+.0044), (206, 207, 210), part='Pad') for z_ in (o, o2)]; keys(c, s, lb)
     add(lathe([(.036, -.020), (.050, -.036), (.054, -.056)], 20), (22, 22, 24)); add(plate(poly(px((540, 370), (858, 370), (870, 480), (780, 600), (620, 600), (528, 480)), .02, 2), .024, .004), (22, 22, 24), fr=WH.at(0, 0, -.0340))
@@ -60,7 +60,7 @@ def feet(c):
     def pad(part, x, y, z, up, w, h, nx, ny, arm, r):
         f = Fr.look((x, y, z), (0, np.sin(rad(up)), np.cos(rad(up)))); bend = lambda u, v: -(v/h)**2*.010; c.add(part, plate(poly([(-w/2, -h/2), (w/2, -h/2), (w*.48, h/2), (-w*.48, h/2)], r, 3), .008, .0020, ys=(-h/4, 0, h/4), bend=bend), (186, 187, 190), f, 50)
         for j in range(ny):
-            for i in range(nx+j % 2): u, v = (i-(nx-1+j % 2)/2)/(nx+.45)*w, ((j+.5)/ny-.5)*h*.92; c.add(part, lathe([(0, .0054), (.0040, .0050), (.0052, -.001)], 7), (20, 20, 22), f.at(u, v, bend(0, v)))
+            for i in range(nx+j % 2): u, v = (i-(nx-1+j % 2)/2)/(nx+.45)*w, ((j+.5)/ny-.5)*h*.92; c.add(part, lathe([(0, .0066), (.0040, .0062), (.0052, -.001)], 7), (20, 20, 22), f.at(u, v, bend(0, v)))
         b = f([0, 0, -.010]); q = A(*arm); c.add(part, tube([b, (b+q)/2+A(0, 0, -.020), q], np.array([[.006, .012]]*3), 6, (0, 0, 1)), (32, 32, 34))
-    pad('Pedal_Brake', CX+.010, -.345, -.780, 26, .112, .066, 5, 4, (CX+.010, -.12, -.900), .012); pad('Pedal_Gas', CX+.150, -.360, -.800, 30, .046, .160, 2, 11, (CX+.150, -.16, -.910), .010); pad('Detail_', CX-.150, -.300, -.800, 26, .052, .046, 2, 3, (CX-.150, -.12, -.900), .010) if False else None
+    pad('Pedal_Brake', CX+.010, -.315, -.780, 26, .112, .066, 5, 4, (CX+.010, -.12, -.900), .012); pad('Pedal_Gas', CX+.150, -.335, -.800, 30, .046, .160, 2, 11, (CX+.150, -.16, -.910), .010); pad('Detail_', CX-.150, -.300, -.800, 26, .052, .046, 2, 3, (CX-.150, -.12, -.900), .010) if False else None
     f = Fr.look((CX-.190, -.415, -.840), (0, .62, .78)); lay(c, 'Hard', rect(.085, .180, .010, 3), f, .0060, .012, .0030, (24, 24, 26)); [c.add('Hard', bar(.066, .008, .004, faces='FUD'), (15, 15, 16), f.at(0, y, .0100)) for y in np.linspace(-.07, .07, 6)]

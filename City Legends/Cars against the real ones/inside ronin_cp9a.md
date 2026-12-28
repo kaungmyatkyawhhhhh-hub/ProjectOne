@@ -31,3 +31,6 @@ Our design: `Games/CityLegends/tools/cabins/designs/ronin_cp9a.py`, shared with 
 - Round 1: too many triangles (57,000), holes beside the back seats, the radio pocket flickered. Thinned to 44,000 by dropping only corners that change the shape by less than 1.1 mm.
 - Round 2: the leather boot stood like a stick; it now falls wide like a tent. The welt on the cushion and brighter cloth came from the seat photo.
 - Round 3: stitches on the wheel could not be seen from the seat; they moved from the inner edge to the front. The painted door posts got one even black skin.
+
+## In the game (28 Dec, version 3189)
+Placed and looked at from the seat at 15:00. The old steering wheel (four pieces) and the old cloth stayed on top of the new inside, because their names were missing from the `old` list: added, and CabinPlace27 now names such leftovers itself. Black copy of the mirror shell stuck out through both mirror glasses: cut (CarFix), the cut itself is not yet looked at in a Play. The gas pedal moves only a little.

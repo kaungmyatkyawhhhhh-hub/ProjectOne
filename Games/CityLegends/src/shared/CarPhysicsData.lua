@@ -67,8 +67,8 @@ local Data: { [string]: Phys } = {
 	bnw_m3_e92 = { front = 0.52, drive = "RWD", gears = 7, box = "dct", shift = 0.1, tyreF = 255, tyreR = 285, aspectF = 35, aspectR = 30, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "grey", lugs = 5, stop = 34, z60 = 4.4, top = 165, hp = 444, nm = 440, redline = 8.3, cg = 0.47, downforce = 0 },
 	-- BMW M3 (F80, 3.0 twin-turbo, 7-speed M-DCT, M Driver's Package)
 	bnw_m3_f80 = { front = 0.52, drive = "RWD", gears = 7, box = "dct", shift = 0.1, tyreF = 255, tyreR = 275, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "blue", lugs = 5, stop = 33, z60 = 3.9, top = 174, hp = 425, nm = 550, redline = 7.6, cg = 0.47, downforce = 0 },
-	-- BMW M4 (F82, 3.0 twin-turbo, 7-speed M-DCT, M Driver's Package)
-	bnw_m4_f82 = { front = 0.52, drive = "RWD", gears = 7, box = "dct", shift = 0.1, tyreF = 255, tyreR = 275, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "blue", lugs = 5, stop = 33, z60 = 3.9, top = 174, hp = 425, nm = 550, redline = 7.6, cg = 0.46, downforce = 0 },
+	-- BMW M4 (F82, 3.0 twin-turbo, 6-speed manual like its new inside, 28 Dec 2026, M Driver's Package)
+	bnw_m4_f82 = { front = 0.52, drive = "RWD", gears = 6, box = "manual", shift = 0.35, tyreF = 255, tyreR = 275, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 4, caliper = "blue", lugs = 5, stop = 33, z60 = 4.1, top = 174, hp = 425, nm = 550, redline = 7.6, cg = 0.46, downforce = 0 },
 	-- BMW M5 (E60, 5.0 V10, 7-speed SMG III, M Driver's Package)
 	bnw_m5_e60 = { front = 0.52, drive = "RWD", gears = 7, box = "amt", shift = 0.1, tyreF = 255, tyreR = 285, aspectF = 40, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 2, caliper = "grey", lugs = 5, stop = 35, z60 = 4.4, top = 190, hp = 500, nm = 520, redline = 8.25, cg = 0.5, downforce = 0 },
 	-- BMW M6 (E63, 5.0 V10, 7-speed SMG III, M Driver's Package)

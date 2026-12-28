@@ -2,9 +2,10 @@
 Black suede on the dash and the spine, orange-red thread, carbon rails beside the console, darker bronze-grey metal, black grips, black carpet, and its own seats: one-piece carbon buckets (bucket() below)."""
 import lexis_lfa as L
 from kit import *
+from car import comps
 ID = 'lexis_lfa_circuit'
 INK, THREAD = (47, 47, 50), (188, 50, 26)
-OLD = ['1.81', '3.111', '3.17', '3.29', '3.49', '4.10', '4.43', '3.119', '3.120', '4.55', '4.53', '4.54', '4.44', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5']                                  # the normal car's seats with their sill boxes, silver belt loops and belts
+OLD = ['1.81', '3.111', '3.17', '3.29', '3.49', '4.10', '4.43', '3.119', '3.120', '4.55', '4.53', '4.54', '4.44', '3.19', '3.22', '3.24', '3.25', '3.26', '3.27', '3.28', '3.121', '3.122', '3.123', '3.124', '3.125', '4.9', '4.12', '4.13', '3.61', '3.62', '3.63', '3.114', '3.115', '3.116', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5']                                  # the normal car's seats with their sill boxes, silver belt loops and belts
 
 # ---------------------------------------------------------------- the bucket: one shell from the thighs to over the head
 LINE = A([-.318, -.128], [-.292, -.152], [-.258, -.148], [-.238, -.115], [-.232, -.05], [-.238, .04], [-.256, .13], [-.284, .22], [-.300, .29], [-.292, .345], [-.258, .388], [-.20, .422], [-.12, .458], [-.03, .493], [.06, .523], [.15, .545], [.24, .560], [.33, .574], [.41, .590], [.452, .606], [.470, .628])      # the middle of the seat, (y, z), measured on the old cushion and back
@@ -53,5 +54,11 @@ def seats(c, O, o):
     for s, dz in ((1, 0.), (-1, .036)):
         on = bucket(c, s*.3875, dz, mv); belt(c, on, s, dz, mv)
 def build(car, side=1):
-    c = L.build(car, side, id=ID, move=(0, .0026, .0064), seat=INK, grip=(27, 27, 29), pull=(30, 30, 32), carpet=(22, 22, 24), dash='Suede', dashcol=(42, 42, 45), trim=(130, 121, 113), tusk=(136, 132, 128), frame=(114, 104, 96), paddle=(196, 194, 190), rail='Gloss', thread=THREAD, night=(20, 62, 126), look='lfaCircuit', seats=seats, keep=OLD)
+    for k in ('Body_Trim2', 'Body_Trim_p2'):                                                  # the passenger's old belt and its tongue sit in the car's own trim, twice: they go with the old seat (row in the vault note)
+        P = car.P[k]; l = comps(P); g = np.ones(len(P), bool)
+        for i in np.unique(l):
+            q = P[l == i].reshape(-1, 3); a, b = q.min(0), q.max(0)
+            if a[0] > .50 and b[0] < .64 and a[1] > -.30 and b[1] < .34 and a[2] > .27 and b[2] < .94 and a[2] < .33: g[l == i] = False
+        for t in (car.P, car.N, car.UV): t[k] = t[k][g]
+    c = L.build(car, side, id=ID, move=(0, .0026, .0064), seat=INK, grip=(27, 27, 29), pull=(30, 30, 32), carpet=(22, 22, 24), dash='Suede', dashcol=(42, 42, 45), trim=(130, 121, 113), tusk=(136, 132, 128), frame=(114, 104, 96), paddle=(196, 194, 190), rail='Gloss', thread=THREAD, night=(20, 62, 126), look='lfaCircuit', gas=(0, .015, .054), seats=seats, keep=OLD)
     e = c.info['eye']; c.info['views'].update(bucket=dict(eye=[-.35, .42, -.30], at=[.36, -.02, .40], fov=62), shell=dict(eye=[.36, .40, 1.75], at=[.36, .02, .40], fov=44, hide=['Paint', 'Trim', 'Suede_roof']), shellside=dict(eye=[1.55, .38, .75], at=[.36, -.02, .28], fov=44, hide=['Paint', 'Trim'])); return c

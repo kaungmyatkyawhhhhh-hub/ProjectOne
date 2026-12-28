@@ -27,7 +27,7 @@ def letters(ys, half, lo, hi, at):
     n = len(ys)-1; M = np.full((n, 2*half), 'B')
     for i in range(n):
         y = (ys[i]+ys[i+1])/2; mid = lo < y < hi; seam = any(abs(y-s) < .0010 for s in at); q = 'k' if seam else 'Q' if mid else 'R'
-        r = [q]*2+['k' if mid else q]+['R']*4+['t', 'R']+['n']+['B']*30; r = r[:half]; M[i] = r[::-1]+r
+        r = [q]*2+['k' if mid else q]+['R']*4+['t', 'n']+['n']+['B']*30; r = r[:half]; M[i] = r[::-1]+r
     return M
 def backrest(c, k, kw, H, at, lift=0., back=True, bz=-.064):
     """k: frame at the hip, y up the back, z to the front; kw = its width against the front chair's; H = its height."""
@@ -64,7 +64,7 @@ def frontseat(c, s):
         g = Fr.look(b+A(sd*.2440, -.120, -.190), (sd, 0, 0)); o = poly([(-.255, -.085), (.250, -.085), (.285, .000), (.265, .030), (.120, .034), (-.060, .000), (-.265, -.020)], [.02, .02, .02, .02, .06, .10, .02], 3); add('Hard', plate(o if sd > 0 else (o*[-1, 1])[::-1], .018, .0060, seg=2), (30, 30, 32), g, 50)
         g2 = g.at(-sd*.02, 0, 0); o = poly([(-.180, -.066), (.180, -.066), (.215, .000), (.110, .010), (-.040, -.022), (-.190, -.040)], [.02, .02, .02, .05, .08, .02], 3); add('Hard', plate(o if sd > 0 else (o*[-1, 1])[::-1], .008, .0030, seg=1), (24, 24, 26), g2.at(0, 0, .0046), 50)
     q = b+A(-s*.2420, .0050, -.0200); g = Fr(q, (0, .2, -1), (0, 1, 0)) if s < 0 else Fr(q, (0, -.2, 1), (0, 1, 0)); add('Hard', rbox(.0270, .0750, .0130, .0045), (16, 16, 18), g); add('Detail', key(.0110, .0190, .0030, .0008), fr=Fr(q+A(0, .0395, 0), (1, 0, 0), (0, 0, -1)), sw='red')
-RB = A(.366, -.205, 1.035)
+RB = A(.384, -.205, 1.035)
 def rearseats(c):
     add = c.add
     for s in (-1, 1):
@@ -73,5 +73,5 @@ def rearseats(c):
         # buckles standing in the gap, red press key
         for x, tw in ((-s*.150, 8*s), (s*.150, -8*s)): g = Fr.look(k([-x, .060, .0950]), k.y*.55+k.z*.85, k.x).turn('z', tw); add('Hard', shift(rbox(.0300, .0190, .0600, .0045), 0, 0, -.0180), (17, 17, 19), g); add('Detail', key(.0190, .0110, .0030, .0010), fr=g.at(0, 0, .0145), sw='red')
     # the black strip between the two backs, softly padded, and its foot behind the console
-    k = Fr(A(0, -.205-.05, 1.030), (-1, 0, 0), (0, np.cos(rad(25)), np.sin(rad(25)))).at(0, 0, -.085); X = A(-.130, -.122, -.104, 0, .104, .122, .130); Z = A(.020, .058, .070, .076, .070, .058, .020); ys = A(-.02, .10, .20, .30, .42, .52, .565, .592, .600); d = A(0, 0, 0, 0, 0, -.002, -.012, -.040, -.090); G = np.array([[[x, y, max(z+e, -.02)] for x, z in zip(X[::-1], Z[::-1])] for y, e in zip(ys, d)]); g = facing(grid(G), (0, 0, 1)); add('Leather', g, tone(k(g[0]), BLK, .06, .1, 5), k, 55)
-    [lay(c, 'Leather', rect(.180, .215, .02, 3, 0, y), k.at(0, 0, .0712), .0046, .008, .0030, (38, 39, 42), seg=1) for y in (.140, .385)]
+    k = Fr(A(0, -.205-.05, 1.030), (-1, 0, 0), (0, np.cos(rad(25)), np.sin(rad(25)))).at(0, 0, -.085); X = A(-.146, -.138, -.116, 0, .116, .138, .146); Z = A(.020, .058, .070, .076, .070, .058, .020); ys = A(-.02, .10, .20, .30, .42, .52, .565, .592, .600); d = A(0, 0, 0, 0, 0, -.002, -.012, -.040, -.090); G = np.array([[[x, y, max(z+e, -.02)] for x, z in zip(X[::-1], Z[::-1])] for y, e in zip(ys, d)]); g = facing(grid(G), (0, 0, 1)); add('Leather', g, tone(k(g[0]), BLK, .06, .1, 5), k, 55)
+    [lay(c, 'Leather', rect(.196, .215, .02, 3, 0, y), k.at(0, 0, .0712), .0046, .008, .0030, (38, 39, 42), seg=1) for y in (.140, .385)]

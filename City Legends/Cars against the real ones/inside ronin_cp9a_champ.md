@@ -25,3 +25,6 @@ Our design: `Games/CityLegends/tools/cabins/designs/ronin_cp9a_champ.py`: the in
 - Each door keeps a black sheet inside. The sister's door card would lie behind it, so the front half of the card comes up to 4 cm further in.
 - The painted door posts are covered by a black skin. Thin red seams and one red wedge low at the rear post stay visible with a door open.
 - The left hinge post had a crumpled flap of paint sticking into the open door; the right post is smooth. It is the second cut in the same repair row. Look through BOTH open doors: it was only found from the left.
+
+## In the game (28 Dec, version 3189)
+Placed and looked at from the seat at 15:00: clean. Two old pieces (Body_CabinCloth, Body_CabinDetail) were missing from the `old` list and are out now. Its root was not found at first: three more known body parts in `ref`.

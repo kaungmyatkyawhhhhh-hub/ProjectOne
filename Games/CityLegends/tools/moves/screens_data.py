@@ -130,7 +130,7 @@ C = {
  "toyoka_supra_mk4": dict(radio=("line", "supraLine")),
  "lambrini_lp750": dict(main=("screen", "sv")),
 }
-HIDE = {"bnw_m4_f82": "ScreenLit", "bnw_m5_f90": "ScreenLit", "porsha_gt3": "ScreenLit", "nisun_gtr": "ScreenLit", "bentlee_bentayga": "ScreenLit", "bnw_m5_e60": "Screen3", "lambrini_lp750": "Cabin_Screen"}
+HIDE = {"bnw_m5_f90": "ScreenLit", "porsha_gt3": "ScreenLit", "nisun_gtr": "ScreenLit", "bentlee_bentayga": "ScreenLit", "bnw_m5_e60": "Screen3", "lambrini_lp750": "Cabin_Screen"}
 WHY = {
  "nisun_r34": "its screen is R34Mfd (stays as it is)", "pleiad_gc8": "the real one has no display and no dash clock in this model",
  "ferrara_458speciale": "the real one shows everything beside the rev counter (the clusters' part)", "ferrara_458spider": "the real one shows everything beside the rev counter (the clusters' part)",

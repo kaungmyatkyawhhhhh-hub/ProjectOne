@@ -21,5 +21,11 @@ def build(car, side=1):
     for s in (-1, 1): frontseat(c, s)
     rearbench(c); folded(c); shell(c, car)
     for s in (-1, 1): door(c, car, s); reardoor(c, car, s)
+    raw = c.raw
+    def posts(part, p, col, crease=42, tag='', n=None):
+        """The black rubber skin stays off the painted door posts below the windows: it came out in splinters there, and the real posts are painted too."""
+        if tag == 'seal' and not part.startswith('Door'): p = np.asarray(p, float); p = p[~((p[..., 1].max(1) < .275) & (np.abs(p[..., 0]).min(1) > .60))]
+        return raw(part, p, col, crease, tag, n) if len(p) else c
+    c.raw = posts
     thin(c); mg = dict(Hard='Leather', Suede='Carpet'); mg.update({'Door_%s.%s' % (d, a): 'Door_%s.%s' % (d, 'Leather' if '2' not in d else 'Detail') for d in ('L', 'R') for a in ('Hard',)})
     c.info.update(eye=[CX, .585, .050], old=[], old_wheel=None, merge=mg, ref=[k for k in ('Body_Grille', 'Body_Paint_p1', 'Body_Paint_p2', 'Body_Paint_p3', 'Body_Trim_p1', 'Body_Trim_p2', 'Body_Trim_p3', 'SeeThrough_Lens') if k in {q[0] for q in car.studio}], views=views()); return c

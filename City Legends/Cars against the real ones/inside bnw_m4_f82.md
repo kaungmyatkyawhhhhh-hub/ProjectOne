@@ -45,3 +45,12 @@ Sizes in studs from the car's root.
 - `Body_Carbon` in the car's shell still holds two strips of the old inside. They must go (`tools/cars/carfix/bnw_m4_f82.json`), or they show through: `[-0.7, 0.5, -2.36, 1.92, 0.78, -1.93, 19]` and `[-0.06, -0.46, -1.71, 0.53, -0.31, -0.22, 18]`.
 - Old parts that go: `old` in the json. The export did not run `place.py`: `CabinPlace27.luau` has no row for this car yet.
 - `CarSkin.lua` 453 and 510: when `bnw_m3_f80` gets its own inside from the shared files, these two rows go.
+
+## Result (28 Dec, offline)
+- 44,026 triangles with the black backs (limit 45,000), 22 parts and the Cover, 3.8 cm2 of faces too close (limit 25), model gate PASS.
+- Compare picture: `Games/CityLegends/build/cabins27/bnw_m4_f82/compare.jpg` (left real, right ours, first row before and after). Purple there = the car's black backs, black in the game.
+- Still weaker than the photos: leather and carbon look flat without the game's light, the rear seat's middle is plainer, the door pocket is shallow, the floor mats have no ribs, the head part of the front seats is a little wide.
+- Not checked: in Studio, on a phone, hands on the wheel, needles and pedals moving, opening doors.
+
+## In the game (28 Dec, version 3189)
+Placed and looked at from the seat at 15:00. The M4 is now a six-speed manual (0 to 60 in 4.1 s), because the new inside has a clutch and a real lever. A darker red leather was tried: the perforated patches in the seat then stand out, so the first red stays. Weak: the red is a little bright in full sun, carbon and leather a bit flat.

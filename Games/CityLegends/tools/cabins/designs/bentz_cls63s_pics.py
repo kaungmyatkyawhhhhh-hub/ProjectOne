@@ -82,7 +82,7 @@ def clima(p):
         p.dot(x, y, 13.4, (36, 37, 40), .45); p.box(x-3, y-9.8, x+3, y-8.6, (246, 66, 44) if s < 0 else (90, 88, 88)); (p.text(x, y+1.5, 'AUTO', 4.6, W_, 'narrow') if s < 0 else icon(p, 'recirc', x, y+1.5, 12, W_, .8))
 def clockpic(p):
     """44 x 44 mm: the square clock, its hands come from the game."""
-    p.box(0, 0, 44, 44, (10, 10, 11), .12, rad=4); p.box(3, 3, 41, 41, (190, 192, 196), .2, 1, rad=5); p.box(4.6, 4.6, 39.4, 39.4, (30, 31, 34), .3, rad=4.4); p.box(12, 12, 32, 32, (128, 130, 134), .34, .7, rad=.6)
+    p.box(0, 0, 44, 44, (10, 10, 11), .12, rad=4); p.box(3, 3, 41, 41, (190, 192, 196), .2, 1, rad=5); p.box(4.6, 4.6, 39.4, 39.4, (30, 31, 34), .3, rad=4.4); p.box(12, 12, 32, 32, (206, 208, 211), .34, .3, rad=.6)
     for h_ in range(12):
         a = rad(h_*30); d = A(np.sin(a), -np.cos(a)); d = d/max(abs(d)); o = A(22, 22)
         if h_ % 2: p.line([o+d*11.2, o+d*16.4], 1.5, (226, 228, 230)); p.line([o+d*11.2, o+d*16.4], .5, (60, 61, 64))
@@ -116,12 +116,12 @@ def winpic(n):
         if n == 4: [W(x, y) for x in (19, 41) for y in (62, 92)]; p.dot(30, 32, 12.4, (120, 121, 125), .34, 1); p.dot(30, 32, 11.4, (12, 12, 13), .2); [icon(p, i, 30+a, 32+b, 3, W_) for i, a, b in (('up', 0, -7), ('down', 0, 7), ('left', -7, 0), ('right', 7, 0))]; btn(p, 6, 4, 14, 11, None, 3, 'window'); btn(p, 40, 4, 14, 11, None, 3, 'window'); btn(p, 5, 110, 24, 10, None, 3, 'lock')
         else: W(p.w/2, p.h/2)
     return d
-def doorkeys(p):
-    """78 x 44 mm of the driver's door panel: seat drawn as switches, memory keys, lock keys (first = towards the windscreen)."""
-    weave(p); k, m = (32, 33, 36), (46, 47, 50)
-    for i, t in enumerate('M123'): btn(p, 72-i*10.6-3.4-9.6+3, 6, 9.6, 8, None); p.text(72-i*10.6-3.4-9.6+7.8, 10, t, 4.4, W_, 'din')
-    p.poly([(24, 9), (33, 9), (36, 24), (60, 28), (62, 32), (52, 39), (30, 36), (25, 30)], (16, 16, 18), .4); p.box(26, 10.6, 32, 14.6, m, .4, rad=1); p.poly([(26.6, 17), (32, 16.4), (33.6, 25.4), (28, 25.6)], m, .4); p.poly([(28, 28), (46, 28.6), (58, 30), (51, 36.6), (31, 34)], m, .4)
-    for y in (5, 22): btn(p, 4, y, 14, 15.6, None, 3, 'lock')
+def doorkeys(p, left=True):
+    """78 x 44 mm of the driver's door panel: seat drawn as switches, memory keys, lock keys (left door: lock keys first, by the handle; right door: the other way round, the words stay readable)."""
+    weave(p); k, m = (32, 33, 36), (46, 47, 50); X = (lambda q: q) if left else (lambda q: [(78-x, y) for x, y in q][::-1])
+    for i, t in enumerate('M123'): x = (30.2 if left else 6.4)+i*10.6; btn(p, x, 6, 9.6, 8, None); p.text(x+4.8, 10, t, 4.4, W_, 'din')
+    p.poly(X([(21, 9), (28.6, 9), (32, 24), (60, 28), (62, 32), (52, 39), (28, 36), (22, 30)]), (16, 16, 18), .4); p.poly(X([(22.6, 10.6), (27.8, 10.6), (27.8, 14.6), (22.6, 14.6)]), m, .4); p.poly(X([(23.2, 17), (28.4, 16.4), (30.4, 25.4), (24.8, 25.6)]), m, .4); p.poly(X([(25, 28), (44, 28.6), (58, 30), (51, 36.6), (28, 34)]), m, .4)
+    for y in (5, 22): btn(p, 4 if left else 60, y, 14, 15.6, None, 3, 'lock')
 def overhead(p):
     """128 x 176 mm: two milky lamps, the dark middle with its keys."""
     p.box(0, 0, p.w, p.h, (22, 22, 24), .5, rad=10); [p.box(x, 8, x+30, 168, (208, 208, 202), .4, rad=9) for x in (5, 93)]; [p.line([(x+6*k, 14), (x+6*k, 162)], .5, (186, 186, 180)) for x in (5, 93) for k in range(1, 5)]
@@ -136,7 +136,7 @@ def grille(p):
 def pictures(s):
     P = s.put; P('dials', 336, 136, dials, 2.08); P('unit', 222, 110, unitpic, 2.1); P('clima', 196, 62, clima, 2.1); P('clock', 44, 44, clockpic, 3.2); P('shift', 112, 150, shiftpic, 1.25)
     for k, w, z in (('mode', 30, 3), ('esp', 25, 2.6), ('damp', 25, 2.6), ('user', 25, 2.6), ('start', 34, 2.6), ('light', 52, 2.5)): P(k, w, w, face(k), z)
-    P('padL', 50, 34, padpic('L'), 2.4); P('padR', 50, 34, padpic('R'), 2.4); P('win4', 60, 124, winpic(4), 1.5); P('win1', 32, 40, winpic(1), 1.7); P('dkeys', 78, 44, doorkeys, 2.6); P('over', 128, 176, overhead, .9); P('sitk', 20, 92, sitkeys, 1.6)
+    P('padL', 50, 34, padpic('L'), 2.4); P('padR', 50, 34, padpic('R'), 2.4); P('win4', 60, 124, winpic(4), 1.5); P('win1', 32, 40, winpic(1), 1.7); P('dkeys', 78, 44, doorkeys, 2.6); P('dkeysR', 78, 44, lambda p: doorkeys(p, False), 2.6); P('over', 128, 176, overhead, .9); P('sitk', 20, 92, sitkeys, 1.6)
     P('perf', 60, 60, perf, 3.4, r=.5); P('redl', 90, 90, lambda p: grain(p, RED, .05, 7), 1.5, r=.5); P('blkl', 90, 90, lambda p: grain(p, (41, 42, 45), .07, 9), 1.5, r=.52); P('weave', 60, 60, weave, 2.6, r=.16); P('mesh', 60, 60, grille, 2.2)
     P('seamr', 100, 9.4, stitch(RED, (226, 196, 198)), 2.6, r=.5); P('seamb', 100, 9.4, stitch((41, 42, 45), (20, 20, 22)), 2.6, r=.5); P('seamw', 100, 9.4, stitch((38, 39, 42), (196, 186, 190)), 2.6, r=.5)
     return s.pack()

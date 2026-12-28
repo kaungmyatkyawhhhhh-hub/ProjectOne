@@ -136,7 +136,8 @@ def table(all_, write=True):
     s = open(DATA, encoding='utf-8', newline='').read(); nl = '\r\n' if '\r\n' in s else '\n'; was = s
     for cid, d in all_.items():
         if cid == 'nisun_gtr_nismo': continue      # (a trim on the R35's body: it uses the rows of nisun_gtr)
-        k = s.find('\t%s = {%s' % (cid, nl)); assert k >= 0, cid + ' has no block in CarMovesData.lua'
+        k = s.find('\t%s = {%s' % (cid, nl))
+        if k < 0: print('NOT YET', cid, 'has no block in CarMovesData.lua (a car not in the game yet)'); continue
         e = s.index(nl + '\t},', k); head, body = s[k:s.index(nl, k)], s[s.index(nl, k):e].split(nl)[1:]
         keep = [l for l in body if not re.match(r'\t\t(%s) = ' % '|'.join(ORDER), l)]
         rows = ['\t\t%s = { %s },' % (w, ', '.join('%s = %s' % (a, lua(d['rows'][w][a])) for a in ('drv', 'axis', 'axis2', 'deg') if a in d['rows'][w])) for w in ORDER if w in d['rows']]
