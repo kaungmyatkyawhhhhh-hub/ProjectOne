@@ -4,13 +4,11 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # WAIT: don't publish yet
-> **Newest: v5349** (29 Dec). It gets looked at first; this WAIT comes off after that.
+> # Ready: publish v5349
+> (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off.
 > **New in it:** the new font in every window, gold rank bar at full size, screen repairs, bigger names and gene line, smaller rank word, "train together" removed, and plate buttons at the side of the lifting screen instead of CHANGE.
 > **Checked:** one FULL and a separate checker on v5345 (29 pass, 1 fail that passed when run again). The checker found two faults: with Auto Rep on the plate buttons did nothing, and the new-player guide still said "Tap Change Weight". Both repaired in v5349; short test 16 of 16. FULL not run again after the repair. Test switches are off.
 > **Not proven:** a real phone, touch, frame rate there, two players, a real crew, purchases, sound.
->
-> When the WAIT is off, publish **the newest number a session names here** (now v5349).
 >
 > **Never publish or restore any number from v5316 to v5348**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: older builds with the two faults above, or automatic saves that may have test switches on.
 >
@@ -36,7 +34,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5338** (and the WAIT on top must be gone). Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5349**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
