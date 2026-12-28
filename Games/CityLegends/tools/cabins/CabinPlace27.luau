@@ -106,6 +106,49 @@ local CARS = {
 			{ "Cover", "Body_JambCover", "", v(0.00000, 0.05583, 0.11801), v(1.88805, 1.26541, 3.33708), { 5, 5, 5 }, "", "Cover" },
 		},
 	},
+	nisun_gtr_nismo = {
+		model = 0,
+		pic = { c = 0, r = 0, m = 0 },
+		old = { "Body_Cabin", "Body_ScreenLit", "SteeringWheel_t18", "SteeringWheel_t18.001" },
+		cover = { Body_JambCover = true },
+		mirror = v(0.00000, 0.54000, -0.28400),
+		ref = { -- parts that stay: name, middle from the root, size
+			{ "Body_Base", v(0.83000, -0.08000, -0.14667), v(0.11333, 0.69333, 1.04333) },
+			{ "Body_Base", v(-0.83000, -0.08000, -0.14667), v(0.11333, 0.69333, 1.04333) },
+			{ "Body_Base", v(0.00000, -0.12667, -0.04000), v(1.87667, 0.89667, 4.49667) },
+			{ "Body_Carbon", v(0.00000, 0.00000, 2.04000), v(1.41667, 0.91000, 0.51000) },
+			{ "Body_Grille", v(0.04000, -0.08000, 0.01333), v(0.93000, 0.67333, 4.49333) },
+			{ "Body_Lamp", v(0.00000, 0.06000, 0.06000), v(1.83000, 0.75333, 4.47333) },
+			{ "Body_Plate", v(0.00000, -0.16000, -0.00333), v(0.30333, 0.34333, 4.62000) },
+			{ "SeeThrough_Lens_Clear", v(0.00000, -0.04333, 0.06000), v(1.85000, 0.54667, 4.47333) },
+			{ "SeeThrough_Lens_Red", v(0.00000, 0.26333, 2.12667), v(1.56000, 0.34667, 0.18667) },
+		},
+		parts = { -- file, name in the game, door ("" = the body), middle from the root, size, colour, variant, kind, what it is when it moves, its hinge
+			{ "Cabin_Leather", "Body_Cabin_Leather", "", v(0.00000, 0.09473, 0.26431), v(1.48705, 0.89655, 2.31138), { 44, 44, 47 }, "CL_CabinLeather", "Leather" },
+			{ "Cabin_Detail", "Body_Cabin_Detail", "", v(0.00000, 0.13897, 0.22640), v(1.31906, 0.90505, 1.79077), { 255, 255, 255 }, "", "Detail" },
+			{ "Cabin_Hard", "Body_Cabin_Hard", "", v(0.02830, 0.14018, -0.25126), v(1.62268, 0.98746, 3.79288), { 96, 66, 62 }, "CL_CabinHard", "Hard" },
+			{ "Cabin_Dials", "Body_Cabin_Dials", "", v(0.37200, 0.22877, -0.46203), v(0.26642, 0.10957, 0.03773), { 255, 255, 255 }, "", "Dials" },
+			{ "Needle_speed", "Needle_speed", "", v(0.29846, 0.21983, -0.45620), v(0.03454, 0.02603, 0.00996), { 255, 255, 255 }, "", "Needle" },
+			{ "Needle_rpm", "Needle_rpm", "", v(0.35969, 0.22531, -0.45555), v(0.04054, 0.03631, 0.01350), { 255, 255, 255 }, "", "Needle" },
+			{ "Needle_fuel", "Needle_fuel", "", v(0.44311, 0.21438, -0.45432), v(0.02539, 0.00936, 0.00422), { 255, 255, 255 }, "", "Needle" },
+			{ "Needle_waterCH", "Needle_waterCH", "", v(0.47852, 0.23298, -0.46073), v(0.02505, 0.00259, 0.00189), { 255, 255, 255 }, "", "Needle" },
+			{ "Cabin_Suede", "Body_Cabin_Suede", "", v(0.00000, 0.15050, 0.46536), v(1.45000, 1.00000, 2.38672), { 179, 67, 68 }, "CL_CabinSuede", "Suede" },
+			{ "Cabin_Wheel", "SteeringWheel_t18_Leather", "", v(0.37000, 0.20300, -0.22889), v(0.36998, 0.35193, 0.15737), { 193, 152, 154 }, "CL_CabinSuede", "Wheel" },
+			{ "Cabin_StalkTurn", "Body_Cabin_StalkTurn", "", v(0.49085, 0.21473, -0.31222), v(0.15688, 0.05493, 0.02611), { 196, 198, 198 }, "CL_CabinHard", "StalkTurn", "StalkTurn", v(0.41400, 0.19297, -0.31558) },
+			{ "Cabin_StalkWipe", "Body_Cabin_StalkWipe", "", v(0.24915, 0.21473, -0.31222), v(0.15688, 0.05493, 0.02611), { 196, 198, 198 }, "CL_CabinHard", "StalkWipe", "StalkWipe", v(0.32600, 0.19297, -0.31558) },
+			{ "Cabin_PaddleR", "Body_Cabin_PaddleR", "", v(0.46591, 0.21517, -0.27829), v(0.09582, 0.15864, 0.04622), { 98, 98, 102 }, "CL_CabinMetal", "PaddleR", "PaddleR", v(0.41950, 0.19603, -0.27933) },
+			{ "Cabin_PaddleL", "Body_Cabin_PaddleL", "", v(0.27409, 0.21517, -0.27829), v(0.09582, 0.15864, 0.04622), { 98, 98, 102 }, "CL_CabinMetal", "PaddleL", "PaddleL", v(0.32050, 0.19603, -0.27933) },
+			{ "Cabin_Handbrake", "Body_Cabin_Handbrake", "", v(0.07226, -0.03834, 0.05579), v(0.06435, 0.11030, 0.27415), { 150, 152, 156 }, "CL_CabinLeather", "Handbrake", "Handbrake", v(0.07250, -0.04939, 0.18741) },
+			{ "GearLever", "GearLever", "", v(-0.00600, -0.02666, -0.13740), v(0.05540, 0.12688, 0.05154), { 164, 93, 97 }, "CL_CabinLeather", "GearLever", "Lever", v(-0.00600, -0.12010, -0.13507) },
+			{ "Pedal_Gas", "Pedal_Gas", "", v(0.47800, -0.19015, -0.59267), v(0.05600, 0.20154, 0.15368), { 172, 174, 178 }, "CL_CabinHard", "Pedal", "PedalGas", v(0.47800, -0.09000, -0.66000) },
+			{ "Pedal_Brake", "Pedal_Brake", "", v(0.36200, -0.13039, -0.60004), v(0.09200, 0.18403, 0.13869), { 172, 174, 178 }, "CL_CabinHard", "Pedal", "PedalBrake", v(0.36200, -0.04000, -0.66000) },
+			{ "Door_R_Leather", "Body_Cabin_Leather", "Door_R", v(0.76418, -0.01173, -0.00762), v(0.30802, 0.87659, 1.34410), { 164, 43, 46 }, "CL_CabinLeather", "Leather" },
+			{ "Door_R_Detail", "Body_Cabin_Detail", "Door_R", v(0.66060, 0.01222, -0.02346), v(0.10939, 0.54040, 0.95708), { 255, 255, 255 }, "", "Detail" },
+			{ "Door_L_Leather", "Body_Cabin_Leather", "Door_L", v(-0.76418, -0.02442, -0.01787), v(0.30802, 0.85122, 1.32361), { 164, 43, 46 }, "CL_CabinLeather", "Leather" },
+			{ "Door_L_Detail", "Body_Cabin_Detail", "Door_L", v(-0.66060, 0.01207, -0.02346), v(0.10939, 0.54010, 0.95707), { 255, 255, 255 }, "", "Detail" },
+			{ "Cover", "Body_JambCover", "", v(0.00000, 0.05583, 0.11801), v(1.88805, 1.26541, 3.33708), { 5, 5, 5 }, "", "Cover" },
+		},
+	},
 	nisun_r34 = {
 		model = 139316606826406,
 		pic = { c = 115925120403374, r = 137409289524823, m = 134452546114325 },
@@ -479,6 +522,13 @@ local car = CARS[CAR]
 assert(car, "no numbers for " .. CAR .. ": run tools/cabins/place.py")
 local cars = RS:FindFirstChild("CarModels", true) or SS:FindFirstChild("CarModels", true)
 assert(cars, "no CarModels")
+-- a trim on another car's body (28 Dec, the R35 Zenith): it gets its own copy of that body, CarModels.<trim>@doors (client/CarSkin insideOf)
+local BODY = { nisun_gtr_nismo = "nisun_gtr" }
+if BODY[CAR] and not cars:FindFirstChild(CAR .. "@doors") and MODE ~= "undo" then
+	local copy = cars[BODY[CAR] .. "@doors"]:Clone()
+	copy.Name = CAR .. "@doors"
+	copy.Parent = cars
+end
 local IDS = {}
 for _, id in { CAR, CAR .. "@doors" } do
 	if cars:FindFirstChild(id) then

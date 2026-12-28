@@ -2353,6 +2353,17 @@ local function exteriorOf(id: string, out: Imported, wb: number): { [string]: Te
 	return body
 end
 
+-- (28 Dec) a trim may have a copy of its body with its own inside: CarModels.<trim>@doors (the R35 Zenith); else it is
+-- the car it borrows. Everything else (lamps, dials, screens, plates) stays under the body's name
+local function insideOf(trim: string): string
+	local model = Cars.modelOf(trim)
+	if model == trim then
+		return trim
+	end
+	local folder = ReplicatedStorage:FindFirstChild("CarModels", true)
+	return if folder and folder:FindFirstChild(trim .. "@doors") then trim else model
+end
+
 local function importedFor(id: string): Imported?
 	local cached = importCache[id]
 	if cached ~= nil then
@@ -2363,11 +2374,11 @@ local function importedFor(id: string): Imported?
 	local src = if folder then folder:FindFirstChild(id, true) or (if alias then folder:FindFirstChild(alias, true) else nil) else nil
 	-- (2026-11-08) scissor doors: with the car's switch on, its model with doors (CarModels.<id>@doors), read under
 	-- the car's own name (every table here is keyed by it); with it off, the old model, exactly as before
-	local doorsOn = (Config :: any).Doors and (Config :: any).Doors[id] == true
+	local doorsOn = (Config :: any).Doors and (Config :: any).Doors[Cars.modelOf(id)] == true
 	local withDoors = if doorsOn and folder then folder:FindFirstChild(id .. "@doors", true) else nil
 	if withDoors then
 		local copy = withDoors:Clone()
-		copy.Name = id
+		copy.Name = Cars.modelOf(id)
 		src = copy
 	end
 	local result: Imported? = nil
@@ -2394,7 +2405,7 @@ function CarSkin.preload(fullIds: { string }?)
 	-- read every imported model in the background, so opening one in the garage doesn't hitch
 	task.spawn(function()
 		for _, spec in Cars.List do
-			importedFor(spec.Id)
+			importedFor(insideOf(spec.Id))
 			task.wait(0.05)
 		end
 	end)
@@ -2710,7 +2721,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 	local liteMode = lite == true
 	-- the real model always first, lite = without its cabin (24 Dec: lite cars, i.e. parked ones and the dealer's and
 	-- market's pictures, still tried the old hand-made meshes first and ate the EditableMesh memory)
-	local imported = importedFor(id)
+	local imported = importedFor(insideOf(rawId))
 	local body = if not imported then bodyFor(id, class, liteMode)
 		elseif liteMode then exteriorOf(id, imported, CarBuilder.getDims(class, id).wb)
 		else imported.body

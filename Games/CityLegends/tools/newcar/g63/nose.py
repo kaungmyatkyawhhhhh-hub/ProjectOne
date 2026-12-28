@@ -1,7 +1,7 @@
 """The AMG bumper: three net intakes, two chrome guards, the lower guard plate and the plain number plate holder."""
 from front import *
 PLAN = catmull([(-.02, -2.196), (.20, -2.194), (.40, -2.186)], 6)
-PLAN = np.vstack([PLAN[1:], [(.50, -2.178)], rounded([(.55, -2.172, 0), (.788, -2.118, .055), (.852, -2.030, .16), (.878, -1.880, 0)], n=8)[:]])
+PLAN = np.vstack([PLAN[1:], [(.50, -2.178)], rounded([(.55, -2.172, 0), (.788, -2.118, .078), (.852, -2.030, .16), (.878, -1.880, 0)], n=8)[:]])
 PLAN = np.vstack([[(0, -2.1962), (.03, -2.1961)], PLAN[PLAN[:, 0] > .05]]); _s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(PLAN, axis=0), axis=1))]
 def U(x): return float(np.interp(x, PLAN[:, 0], _s))
 RB = .016
@@ -9,7 +9,7 @@ def bump(u, v):
     u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float)); s = np.sign(u)+(u == 0); a = np.abs(u); pt = lambda q: np.stack([np.interp(q, _s, PLAN[:, 0]), np.interp(q, _s, PLAN[:, 1])], -1)
     p, d = pt(a), pt(np.minimum(a+.006, _s[-1]))-pt(np.maximum(a-.006, 0)); d /= np.linalg.norm(d, axis=-1, keepdims=True); n = np.stack([-d[..., 1], d[..., 0]], -1)*-1
     n = np.where(n[..., 1:] > 0, -n, n) if False else np.stack([d[..., 1], -d[..., 0]], -1)
-    zt = I(a, [0, .8, _s[-1]], [.6560, .6560, .6620]); t = np.clip((v-.65)/.03, 0, 1)*math.radians(66); sh = np.clip(v-.68, 0, None)*I(a, [.60, .77, _s[-1]], [1, .40, .36])
+    zt = I(a, [0, .8, _s[-1]], [.6560, .6560, .6620]); t = np.clip((v-.65)/.03, 0, 1)*math.radians(66); sh = np.clip(v-.68, 0, None)*I(a, [.60, .77, _s[-1]], [1, .28, .30])
     low = np.clip(.46-v, 0, None)*.22+np.clip(v-.56, 0, .09)*.10
     off = np.where(v <= .65, low, .009+RB-RB*np.cos(t)+sh*math.cos(math.radians(24))); z = np.where(v <= .65, v/.65*(zt-RB) if False else np.minimum(v, .65)-(.65-(zt-RB))*np.clip((v-.60)/.05, 0, 1), zt-RB+RB*np.sin(t)+sh*math.sin(math.radians(24)))
     return s*(p[..., 0]-n[..., 0]*off), p[..., 1]-n[..., 1]*off, z

@@ -74,7 +74,7 @@ def black(tone=(.052, .052, .054), wear=1.1, ro=.38, bare=(.40, .39, .37), brown
     def f(p):
         big = noise(p.v(.018, .03), 3); fine = noise(p.v(.5, .7), 3, .65); s = scratches(p, wear)
         c = gain(tone, .82 + big * .38 + (fine - .5) * .35); c = mix(c, (.085, .056, .036), step(noise(p.v(.03, .05, o=5.), 4, .62), .52, .74) * .55 * brown)
-        n = noise(p.v(.10, .13, o=2.), 4, .68); thin = step(p.wide, .10, .50) * step(n * .5 + fine * .5, .46, .62) * (.14 * wear)
+        n = noise(p.v(.10, .13, o=2.), 4, .68); thin = step(p.wide, .10, .50) * step(n * .5 + fine * .5, .46, .62) * (.09 * wear)
         e = step(p.edge + (n - .5) * .62 * wear, .30, .52) * step(p.tight, .35, .75) * (.80 * min(1, wear)); w = e.max(thin).max(s * (.42 * wear))
         c = mix(c, bare, w); r = ro + (smudge(p) - .5) * .12 + (fine - .5) * .20; r = r * (1 - w) + w * .33; col, r, m = dirt(p, c, r, S(node('ShaderNodeValue').outputs[0]) * 0 + 1.)
         return col, r, m, (fine - .5) * .005 - s * .006 - e * .02
@@ -126,7 +126,7 @@ def rubber(p):
 def hole(p): z = S(node('ShaderNodeValue').outputs[0]) * 0; return gain((.010, .010, .011), z + 1.), z + .75, z + .3, z
 
 PADAUK = ((.022, .0060, .0048), (.098, .0170, .0085), (.235, .0480, .0175)); WALNUT = ((.020, .0095, .0055), (.078, .032, .0145), (.170, .078, .034))
-ALL = dict(rib=black(wear=.42, bare=(.24, .235, .225)), blued=black(), cover=black((.062, .061, .062), 1.25, .37, brown=.75), mag=black((.052, .053, .057), 1.3, .36, brown=.55), park=black((.054, .054, .054), .8, .52, brown=.4), steel=steel(), padauk=wood(*PADAUK), padauk_v=wood(*PADAUK, axis='y'),
+ALL = dict(rib=black(wear=.42, bare=(.24, .235, .225)), blued=black(), cover=black((.062, .061, .062), 1.25, .37, brown=.75), mag=black((.052, .053, .057), 1.3, .36, brown=.2), park=black((.054, .054, .054), .8, .52, brown=.4), steel=steel(), padauk=wood(*PADAUK), padauk_v=wood(*PADAUK, axis='y'),
            walnut=wood(*WALNUT, ring=.8), walnut_v=wood(*WALNUT, axis='y', ring=.8), brass=brass, rubber=rubber, hole=hole, hull=plastic((.30, .018, .014)), poly=plastic((.022, .022, .023), .55), walnut_c=checkered(wood(*WALNUT, ring=.8), grip_spot))
 
 def material(name):

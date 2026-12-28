@@ -44,4 +44,17 @@ for k in a[3].split(','):
     for m in bpy.data.materials:
         if m.name.startswith('Body_Paint'):
             x = next(n for n in m.node_tree.nodes if n.type == 'MIX_RGB'); x.inputs[1].default_value = [(v/255)**2.2 for v in q['paint']]+[1]; node(m).inputs['Metallic'].default_value = q.get('metal', .5); node(m).inputs['Roughness'].default_value = .32 if q.get('metal', .5) else .2
+    if k == 'open':                                 # the doors swung out, from the doors file: is there anything to see through?
+        Z = json.load(open(OUT+'hinges.json')); D = np.load(OUT+'car_parts.npz')
+        for o in list(sc.objects):
+            if o.name+'/p' not in D.files: continue
+            P, N_, A_, dn = (D[o.name+'/'+c] for c in 'pnad')
+            if not (dn > 0).any(): continue
+            for t_, an in ((0, 0), (1, -60), (2, 0), (3, -45), (4, 0)):
+                m_ = dn == t_
+                if not m_.any(): continue
+                p_, n_ = P[m_].reshape(-1, 3).astype(float), N_[m_].reshape(-1, 3).astype(float); an = math.radians(an); R_ = np.array([[math.cos(an), -math.sin(an), 0], [math.sin(an), math.cos(an), 0], [0, 0, 1]]); h = np.array(Z[{0: 'L', 1: 'L', 2: 'R', 3: 'L2', 4: 'R2'}[t_]]['hinge']); p_ = (p_-h)@R_.T+h; n_ = n_@R_.T
+                me = bpy.data.meshes.new('o'); me.from_pydata(p_.tolist(), [], [(3*q, 3*q+1, 3*q+2) for q in range(len(p_)//3)]); me.polygons.foreach_set('use_smooth', [True]*(len(p_)//3)); me.use_auto_smooth = True; me.normals_split_custom_set(n_.tolist())
+                c_ = me.color_attributes.new('Shade', 'BYTE_COLOR', 'CORNER'); q_ = np.repeat(A_[m_].reshape(-1, 1), 4, 1); q_[:, 3] = 1; c_.data.foreach_set('color', q_.reshape(-1)); me.materials.append(o.data.materials[0]); sc.collection.objects.link(bpy.data.objects.new('o', me))
+            bpy.data.objects.remove(o)
     sc.render.filepath = a[0]+k+'.png'; bpy.ops.render.render(write_still=True)
