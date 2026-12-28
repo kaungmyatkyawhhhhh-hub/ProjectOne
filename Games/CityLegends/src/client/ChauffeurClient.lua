@@ -1290,7 +1290,7 @@ function ChauffeurClient.init()
 	lookHolder.Name = "ChauffeurDrivers"
 	lookHolder.Parent = workspace
 	buildGui()
-	task.spawn(ChauffeurRoute.graph) -- the parallel-lane table, ready before the first call
+	-- (28 Dec) the parallel-lane table: Traffic starts it; asking here too would count as somebody waiting
 
 	-- the server's car folder: waited for in the background, so loading never hangs on it
 	task.spawn(function()

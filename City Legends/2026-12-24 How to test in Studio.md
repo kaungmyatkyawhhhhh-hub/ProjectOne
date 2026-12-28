@@ -76,3 +76,6 @@ A normal `git merge` with uncommitted files made a hidden stash, failed halfway 
 - before taking a helper's files compare checksums.
 
 The same evening two pictures drawn from the free icon pack were in this public vault for a short while. They were taken out and are ignored now, but they stay in the git history. **Rule: write a pack's pictures to an ignored folder from the start.**
+
+## A weak phone (28 Dec)
+Studio's Performance Simulator limits the memory for the map: steps, results and how to put it back are in [[2026-12-28 Automatic quality - 60 fps on every device]], Part 3.

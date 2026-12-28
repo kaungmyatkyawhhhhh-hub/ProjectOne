@@ -45,6 +45,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
 local Config = require(Shared:WaitForChild("Config"))
 local LampPools = require(script.Parent:WaitForChild("LampPools"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 
 local YangonRoadside = {}
 
@@ -1029,6 +1030,7 @@ local LIGHT_R = 220
 local LOOK_AHEAD = 2.5 -- s: build and light for where the camera will be (top speed ~ see Config / vault note)
 local SHADOW_N = 3 -- street lamps that cast shadows at once (the nearest ahead; 26 Dec: was 8, each one is 4 shadow passes a frame)
 local BUILD_MS, BUILD_MS_FAST = 4, 9 -- chunk building a beat (beats are 0.05 s apart while building)
+local BUILD_MS_LOW = 3 -- (28 Dec) at speed in low-end mode: 9 ms was over half a phone's frame
 local AD_R = 320
 -- (27 Nov, owner: "match the streetlights lighting with the ones in the video clips") a SpotLight in the head facing down,
 -- wide (Config.NightLamps.Angle) so the pools are soft and meet the next lamp's; (28 Nov, owner: "in the small roads u
@@ -2241,7 +2243,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 			end)
 			local made, t0 = 0, os.clock()
 			for _, key in order do
-				if (os.clock() - t0) * 1000 > (if fast then BUILD_MS_FAST else BUILD_MS) then
+				if (os.clock() - t0) * 1000 > (if not fast then BUILD_MS elseif LowEnd.on then BUILD_MS_LOW else BUILD_MS_FAST) then
 					break
 				end
 				local r = buildChunk(ctx, key, chunks[key], folder, full)

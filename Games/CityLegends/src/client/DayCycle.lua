@@ -8,6 +8,7 @@
 ]]
 
 local Lighting = game:GetService("Lighting")
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -430,6 +431,33 @@ function DayCycle.start()
 		sky.MoonAngularSize = if src then 7 else baseSky.MoonAngularSize
 		sky.StarCount = if name == "Night" then 0 elseif src then 2000 else baseSky.StarCount -- (27 Nov: no stars over Yangon)
 		sky.SunAngularSize = if name == "Sunset" then 9 else baseSky.SunAngularSize
+		-- (28 Dec) one side that failed to download (seen: HTTP 502) left Roblox's own blue sky for the whole visit: ask again
+		if src then
+			task.spawn(function()
+				for try = 1, 6 do
+					task.wait(8 * try)
+					local bad = {}
+					for _, f in SKY_FACES do
+						if ContentProvider:GetAssetFetchStatus((src :: any)[f]) == Enum.AssetFetchStatus.Failure then
+							table.insert(bad, f)
+						end
+					end
+					if skyNow ~= name or #bad == 0 then
+						return
+					end
+					for _, f in bad do
+						(sky :: any)[f] = ""
+					end
+					task.wait(0.5)
+					if skyNow ~= name then
+						return
+					end
+					for _, f in bad do
+						(sky :: any)[f] = (src :: any)[f]
+					end
+				end
+			end)
+		end
 	end
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt

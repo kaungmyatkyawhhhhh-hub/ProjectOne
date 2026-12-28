@@ -29,7 +29,7 @@ SKY = [(-90, (40, 41, 43)), (-30, (50, 51, 52)), (-6, (58, 61, 61)), (-1.2, (74,
 DARK = [(-90, (26, 25, 26)), (-30, (32, 31, 31)), (-6, (38, 36, 35)), (-1.2, (52, 46, 42))]
 WARM = DARK + [(0, (255, 214, 156)), (4, (255, 212, 158)), (10, (244, 206, 168)), (20, (206, 192, 184)), (35, (146, 162, 186)), (55, (98, 128, 172)), (90, (66, 98, 150))]
 COOL = DARK + [(0, (204, 186, 184)), (4, (196, 182, 188)), (10, (172, 172, 190)), (20, (134, 150, 184)), (35, (100, 126, 172)), (55, (78, 108, 160)), (90, (66, 98, 150))]
-BLACK = [(-90, (10, 10, 11)), (-6, (15, 14, 14)), (-1.2, (24, 20, 17)), (0, (44, 36, 30)), (6, (33, 29, 28)), (18, (20, 20, 24)), (45, (11, 13, 19)), (90, (7, 9, 15))]
+BLACK = [(-90, (10, 10, 11)), (-6, (15, 14, 14)), (-1.2, (24, 20, 17)), (0, (104, 86, 70)), (6, (80, 69, 61)), (18, (42, 40, 42)), (45, (16, 17, 22)), (90, (7, 9, 15))] # (28 Dec: the glow of the city over the horizon, twice as strong; Roblox shows a night picture much darker)
 def sky(el, d):
     if KIND == 'day': return ramp(el, SKY)
     if KIND == 'night': return ramp(el, BLACK)
@@ -63,11 +63,12 @@ def density(p, k):
     n = fbm(p * np.array([23., 25., 23.]), k)
     return np.clip((big * .75 + n * .42 + (COVER - .5) * 4 - .62) * shape, 0, 1)
 
-def clouds(d):
+SOFT = 8
+def clouds(d, walk=0):
     H, W = d.shape[:2]; col = np.zeros((H, W, 3)); T = np.ones((H, W))
     up = d[..., 1]; use = up > np.sin(np.radians(5.5)); D = d[use]; trans = np.ones(len(D)); light = np.zeros(len(D))
     steps = 14 if KIND == 'night' else 34; t0 = LO / D[:, 1]; t1 = HI / D[:, 1]; dt = (t1 - t0) / steps
-    jit = rng.random(len(D))
+    jit = (rng.random(len(D)) + walk) / SOFT
     for i in range(steps):
         live = trans > .02
         if not live.any(): break
@@ -94,10 +95,10 @@ def blocks(seed, step, lo, hi, p):
 def face(name):
     d = dirs(name); el = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1))); az = (np.degrees(np.arctan2(d[..., 0], -d[..., 2])) + 360) % 360
     im = sky(el, d)
-    c, T = clouds(d)
+    c, T = (np.mean(x, 0) for x in zip(*[clouds(d, j) for j in range(SOFT)]))   # (28 Dec: one walk with a random start left speckled cloud edges)
     haze = np.clip((el - 5) / 16, 0, 1) ** .8                    # low clouds sink into the haze
     if KIND == 'day': white = np.stack([c * 252, c * 252 + 2, c * 250 + 8], -1)
-    elif KIND == 'night': white = np.stack([c * 34, c * 30, c * 30], -1)
+    elif KIND == 'night': white = np.stack([c * 34, c * 30, c * 30], -1) * (1 + 1.1 * np.clip(1 - el / 40, 0, 1))[..., None]
     else:                                                        # shade dusky blue-grey, the side to the sun warm
         a = 1 - T; lit = np.clip((c / np.maximum(a, 1e-3) - .60) / .42, 0, 1)[..., None]
         white = a[..., None] * (np.array([148, 142, 158.]) * (1 - lit) + np.array([255, 224, 184.]) * lit)

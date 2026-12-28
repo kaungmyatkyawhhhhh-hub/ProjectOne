@@ -24,6 +24,7 @@ local LOAD = 1000
 local UNLOAD = 1150
 local FINE = 450 -- (26 Dec 2026, FPS) window frames and bars only on tiles this near (keys "F<i>_<j>", see KD.job's `half`)
 local FRAME_MS = 3.0 -- building time a frame
+local LOW_MS = 1.8 -- ...while driving in low-end mode (28 Dec): it is clock time, so 6 ms at speed was a third of a phone's frame
 local STEP_PARTS = 60
 
 local root = ReplicatedStorage:WaitForChild("YgnKit", 60)
@@ -306,7 +307,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 	-- start the nearest waiting tile, then keep building until the frame's budget is spent (twice the budget at speed)
-	local budget = if vel.Magnitude > 60 then FRAME_MS * 2 else FRAME_MS
+	local budget = if vel.Magnitude < 20 then FRAME_MS elseif LowEnd.on then LOW_MS elseif vel.Magnitude > 60 then FRAME_MS * 2 else FRAME_MS
 	while (os.clock() - t0) * 1000 < budget do
 		local key = next(jobs)
 		if not key then

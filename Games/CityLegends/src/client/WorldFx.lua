@@ -505,7 +505,7 @@ end
 function WorldFx.qualityScale(): number
 	-- (2026-11-19) low-end mode (cheap phones) caps every count / range that follows this
 	local s = normalScale()
-	return if LowEnd.on then math.min(s, LowEnd.SCALE) else s
+	return if LowEnd.on then math.min(s, LowEnd.cap()) else s
 end
 
 ---------------------------------------------------------------------
@@ -684,7 +684,9 @@ local function startLod(scale: number)
 		-- ~1/16 of the groups per frame -> a full sweep about four times a second (owner, 2026-11-04: "optimize,
 		-- a little glitchy"; driving hitched when many groups came in on one frame, up to 113 ms): at most
 		-- 3 groups go in or out per frame, the rest on the next ones
-		local budget = math.max(60, math.ceil(#entries / 16))
+		-- (28 Dec: half as many a frame in low-end mode, a sweep every half second)
+		local lazy = if LowEnd.on then 2 else 1
+		local budget = math.max(60 / lazy, math.ceil(#entries / 16 / lazy))
 		local flips, came = 0, 0
 		for _ = 1, math.min(budget, #entries) do
 			if cursor > #entries then
@@ -721,7 +723,7 @@ local function startLod(scale: number)
 		local lightRangeNow = 560 * s
 		local rivieraLightRangeNow = 300 * s
 		local shadowRangeNow = if s >= 0.85 then 170 else 0
-		local lbudget = math.max(40, math.ceil(#lights / 20))
+		local lbudget = math.max(40 / lazy, math.ceil(#lights / 20 / lazy))
 		for _ = 1, math.min(lbudget, #lights) do
 			if #lights == 0 then
 				break
@@ -945,6 +947,8 @@ function WorldFx.start()
 		end
 	end)
 	local lampCache: { [Instance]: boolean } = {}
+	-- (28 Dec) a lamp's place in the plan never changes: read once, not five times a second
+	local lampFacts: { [Instance]: { any } } = setmetatable({}, { __mode = "k" }) :: any
 	task.spawn(trimShadows)
 	-- (24 Dec) a low-end phone loads the map with the Low look already (no shadows, glow or rays), not from when its
 	-- save arrives
@@ -961,11 +965,15 @@ function WorldFx.start()
 			local now = workspace:GetServerTimeNow()
 			for _, lamp in CollectionService:GetTagged("TrafficLamp") do
 				if lamp:IsA("BasePart") then
-					local i = lamp:GetAttribute("I") :: number
-					local j = lamp:GetAttribute("J") :: number
-					local axis = lamp:GetAttribute("Axis") :: string
-					local mine = lamp:GetAttribute("State") :: string
-					local on = CityLayout.lightState(i, j, axis, now) == mine
+					local f = lampFacts[lamp]
+					if not f then
+						f = { lamp:GetAttribute("I"), lamp:GetAttribute("J"), lamp:GetAttribute("Axis"), lamp:GetAttribute("State") }
+						if f[1] and f[2] and f[3] and f[4] then
+							lampFacts[lamp] = f
+						end
+					end
+					local mine = f[4] :: string
+					local on = CityLayout.lightState(f[1], f[2], f[3], now) == mine
 					if lampCache[lamp] ~= on then
 						lampCache[lamp] = on
 						lamp.Color = if on then LAMP_ON[mine] else LAMP_OFF[mine] or LAMP_OFF.R

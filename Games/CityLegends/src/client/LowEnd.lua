@@ -27,6 +27,7 @@ local AutoQuality = require(game:GetService("ReplicatedStorage"):WaitForChild("S
 local LowEnd = {}
 LowEnd.on = false
 LowEnd.SCALE = 0.5 -- the WorldFx.qualityScale() cap while on
+LowEnd.STRAINED = 0.3 -- ...when even Low does not hold 60 (AUTO's level 0): fewer cars and people
 
 local player = Players.LocalPlayer
 local listeners: { (boolean) -> () } = {}
@@ -152,11 +153,17 @@ function LowEnd.picked(): string
 end
 
 local last: string? = nil
+local lastCap = LowEnd.SCALE
+-- the cap on every count while in low-end mode
+function LowEnd.cap(): number
+	return if pick == nil and forced() == nil and auto.level == 0 then LowEnd.STRAINED else LowEnd.SCALE
+end
 local function decide()
 	local now = LowEnd.level()
 	set(now == "Low")
-	if last ~= now then
-		last = now
+	local cap = LowEnd.cap()
+	if last ~= now or lastCap ~= cap then
+		last, lastCap = now, cap
 		for _, f in levelListeners do
 			task.spawn(f)
 		end
@@ -209,7 +216,7 @@ local function autoWatch()
 			local fps = if skipped > 0 then frames / (drawn + froze) else frames / drawn
 			local mem = Stats:GetTotalMemoryUsageMb()
 			if AutoQuality.step(auto, isPhone(), fps, mem, gpu / math.max(frames, 1), calm()) then
-				print(string.format("[LowEnd] auto: %.0f fps, %.0f MB, gpu %.1f ms -> %s", fps, mem, gpu / math.max(frames, 1) * 1000, AutoQuality.Levels[auto.level]))
+				print(string.format("[LowEnd] auto: %.0f fps, %.0f MB, gpu %.1f ms -> %s", fps, mem, gpu / math.max(frames, 1) * 1000, AutoQuality.Levels[auto.level] .. (if auto.level == 0 then " (fewer cars and people)" else "")))
 				decide()
 			end
 		end

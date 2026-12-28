@@ -721,9 +721,31 @@ function Traffic.start(count: number?, focus: (() -> Vector3?)?)
 end
 
 -- fewer cars once a phone is found to be low-end after the start: the farthest go first (same removal as a far racer)
--- shortcut: never adds cars back if the phone leaves low-end; add a grow step if players ask
+-- (28 Dec) and back again when AUTO climbs, one a second, somewhere in the city: they come to you like every other car
+local growTo, growing = 0, false
+local function grow()
+	if growing then
+		return
+	end
+	growing = true
+	task.spawn(function()
+		while running and #Traffic.cars < growTo do
+			spawnNpc(nil, false)
+			task.wait(1)
+		end
+		growing = false
+	end)
+end
 function Traffic.trim(count: number)
 	local keep = count + (if Config.monacoOnly() then 0 else math.floor(T.HighwayCars * count / T.CarCount + 0.5))
+	if startArgs then
+		startArgs[1] = count
+	end
+	growTo = keep
+	if running and #Traffic.cars < keep then
+		grow()
+		return
+	end
 	while #Traffic.cars > keep do
 		local far, fd = 1, -1
 		for i, npc in Traffic.cars do
@@ -1968,6 +1990,7 @@ function Traffic.update(dt: number)
 	local camCF = if workspace.CurrentCamera then workspace.CurrentCamera.CFrame else CFrame.identity
 	local camPos, camLook = camCF.Position, camCF.LookVector
 
+	local thinkFar = if LowEnd.on then 130 else 380 -- (28 Dec: in low-end mode every 3rd frame from 130 studs on)
 	for _idx, npc in Traffic.cars do
 		-- (2026-11-06, FPS: a car far from the camera thinks every 3rd frame, with the time saved up)
 		local dt = dt0
@@ -1984,13 +2007,13 @@ function Traffic.update(dt: number)
 			moveCar(npc, CFrame.lookAt(npc.pos + up, npc.pos + up + npc.fwd))
 			continue
 		end
-		if not npc.racer and ((npc :: any).camDist or 0) > 380 then
+		if not npc.racer and ((npc :: any).camDist or 0) > thinkFar then
 			(npc :: any).bank = ((npc :: any).bank or 0) + dt0
 			if (frameCount + _idx) % 3 ~= 0 then
 				-- (27 Nov, owner: "the npcs from far away are laggy") the think waits, but a car in view still slides
 				-- along at its speed every frame (corrected on its next think), instead of jumping every 3rd frame
 				local p = npc.pos + npc.fwd * (npc.speed * (npc :: any).bank)
-				if (p - camPos):Dot(camLook) > 0 then
+				if (p - camPos):Dot(camLook) > 0 and not (LowEnd.on and (npc :: any).camDist > 380) then
 					local up = Vector3.new(0, npc.height / 2, 0)
 					moveCar(npc, CFrame.lookAt(p + up, p + up + npc.fwd))
 				end

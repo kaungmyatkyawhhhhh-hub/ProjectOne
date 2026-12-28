@@ -2673,7 +2673,7 @@ function YangonStreetLife.start(qualityScale: (() -> number)?)
 		local camera = workspace.CurrentCamera
 		local function caps(): (number, number)
 			local q = if qualityScale then qualityScale() else 1
-			local k = if q <= cfg.LowScale then 0.5 else math.min(q, 1)
+			local k = if q < 0.4 then 0.3 elseif q <= cfg.LowScale then 0.5 else math.min(q, 1)
 			pedShadowOk = q > cfg.LowScale and workspace:GetAttribute("TestPedShadows") ~= false
 			return math.floor(cfg.CarMax * k), math.floor(cfg.PedMax * k)
 		end

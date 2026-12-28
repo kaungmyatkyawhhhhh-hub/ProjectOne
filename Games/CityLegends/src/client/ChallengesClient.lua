@@ -169,6 +169,7 @@ local function endRun(lost: boolean)
 	driftFrame.Visible = false
 end
 
+local rayT = 0
 local function step(dt: number)
 	if not Driving.isDriving() then
 		if runOn then
@@ -251,7 +252,13 @@ local function step(dt: number)
 		rayModel, rayChar = model, char
 		rayParams.FilterDescendantsInstances = { model, char :: Instance }
 	end
-	local hit = workspace:Raycast(pos, Vector3.new(0, -9, 0), rayParams)
+	-- (28 Dec) 20 times a second while the wheels are down, every frame in the air
+	rayT += dt
+	local look20 = airT > 0 or rayT >= 0.05
+	local hit = not look20 or workspace:Raycast(pos, Vector3.new(0, -9, 0), rayParams)
+	if look20 then
+		rayT = 0
+	end
 	if not hit then
 		if airT == 0 then
 			takeoff = pos

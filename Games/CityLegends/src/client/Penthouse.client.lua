@@ -532,11 +532,32 @@ end
 
 local skinned: { [Model]: boolean } = {}
 local partyBase: { [Instance]: Color3 } = {}
+-- (28 Dec) cars and TVs near enough, looked up twice a second: every TV of the city was asked 60 times a second
+local nearCars: { Model }, nearTvs: { BasePart }, nearWait = {}, {}, 0
+local function findNear(camPos: Vector3)
+	table.clear(nearCars)
+	table.clear(nearTvs)
+	for _, car in CollectionService:GetTagged("TowerShowcase") do
+		if car:IsA("Model") and (car:GetPivot().Position - camPos).Magnitude < 550 then
+			table.insert(nearCars, car)
+		end
+	end
+	for _, part in CollectionService:GetTagged("TowerTV") do
+		if part:IsA("BasePart") and (part.Position - camPos).Magnitude < 260 then
+			table.insert(nearTvs, part)
+		end
+	end
+end
 local partyWait, partyLit = 0, false -- (FPS, 2026-11-07: looks for a party twice a second, not every frame)
 
 RunService.RenderStepped:Connect(function(dt: number)
 	local camPos = camera.CFrame.Position
 	local now = os.clock()
+	nearWait -= dt
+	if nearWait <= 0 then
+		nearWait = 0.5
+		findNear(camPos)
+	end
 	-- party mode: which towers are partying (and close enough to see)
 	local partying: { [string]: boolean } = {}
 	partyWait -= dt
@@ -577,7 +598,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 	end
 	partyLit = next(partying) ~= nil
 	-- showcase cars: skinned when you come close, turning slowly while you're near
-	for _, car in CollectionService:GetTagged("TowerShowcase") do
+	for _, car in nearCars do
 		if not car:IsA("Model") or not car.Parent then
 			continue
 		end
@@ -596,7 +617,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 		end
 	end
 	-- TVs
-	for _, part in CollectionService:GetTagged("TowerTV") do
+	for _, part in nearTvs do
 		if part:IsA("BasePart") and (part.Position - camPos).Magnitude < 160 then
 			local tv = tvs[part]
 			if not tv then

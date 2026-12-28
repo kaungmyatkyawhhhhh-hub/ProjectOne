@@ -1275,7 +1275,16 @@ fillSettings = function(w: any, cat: string): Frame
 	if cat == "GENERAL" then
 		order += 1
 		-- (its height is set: AutomaticSize under the window's UIScale cut the last third, the map's credit too)
-		text(table.concat(Config.Credits, "\n"), q(17, 11.5), 0, { Name = "Credits", TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(rowW, #Config.Credits * q(23, 15.5)), LayoutOrder = order, Parent = list })
+		-- (28 Dec: measured, long lines fold and how often depends on the phone; a little room because the scaled letters round up)
+		local credits = text(table.concat(Config.Credits, "\n"), q(17, 11.5), 0, { Name = "Credits", TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(rowW, #Config.Credits * q(40, 28)), LayoutOrder = order, Parent = list })
+		local ask = Instance.new("GetTextBoundsParams")
+		ask.Text, ask.Font, ask.Size, ask.Width = credits.Text, credits.FontFace, credits.TextSize, rowW * 0.94
+		task.spawn(function() -- (the font may still be on its way: until then the tall guess above)
+			local ok, box = pcall(game:GetService("TextService").GetTextBoundsAsync, game:GetService("TextService"), ask)
+			if ok and credits.Parent then
+				credits.Size = UDim2.fromOffset(rowW, math.ceil(box.Y * 1.08) + 8)
+			end
+		end)
 	end
 	return list
 end

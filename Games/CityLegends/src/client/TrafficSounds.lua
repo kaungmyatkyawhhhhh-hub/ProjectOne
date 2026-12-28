@@ -291,7 +291,15 @@ local function honks(dt: number, cars: { any }, camPos: Vector3, peds: { any }?)
 	end
 end
 
+local held = 0
 function TrafficSounds.step(dt: number, cars: { any }, running: boolean, peds: { any }?)
+	-- (28 Dec) 20 times a second in low-end mode
+	held += dt
+	if LowEnd.on and running and dt > 0 and held < 0.05 then
+		return
+	end
+	dt = if running and dt > 0 then held else dt
+	held = 0
 	local cam = Workspace.CurrentCamera
 	if not cam then
 		return

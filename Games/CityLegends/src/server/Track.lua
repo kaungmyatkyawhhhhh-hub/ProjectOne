@@ -41,7 +41,7 @@ local FUNNELS: { [string]: { string } } = {
 local LEVELS = { 1, 2, 3, 5, 8, 12, 20, 35, 50 }
 local EVENTS: { [string]: boolean } = {
 	LoadTime = true, GuideSkipped = true, JobTaken = true, Tried = true, Visit = true, ShortOfCash = true,
-	OfferPrompted = true, OfferBought = true, Freezes = true,
+	OfferPrompted = true, OfferBought = true, Freezes = true, Memory = true,
 }
 
 -- Goals.note's stats that say what a player is doing
@@ -436,6 +436,24 @@ pushes.freezes = function(player, perMinute, fps, why)
 	if s.freezes <= 6 then
 		local rate = if fps < 20 then "Under 20 FPS" elseif fps < 30 then "20 to 29 FPS" elseif fps < 45 then "30 to 44 FPS" else "45 FPS and more"
 		Track.event(player, "Freezes", math.floor(perMinute * 10 + 0.5) / 10, VERSION, rate, word)
+	end
+end
+
+-- (28 Dec) the memory the game takes on a real device, by version, picture quality and pictures a second (goal: 60)
+local QUALITY: { [string]: boolean } = { Low = true, Medium = true, High = true, Ultra = true }
+local memorySent: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+pushes.memory = function(player, memory, fps, level)
+	if not (type(memory) == "number" and type(fps) == "number" and type(level) == "string" and QUALITY[level]) then
+		return
+	end
+	if not (memory > 50 and memory < 64000 and fps > 0 and fps <= 1000) then
+		return
+	end
+	local n = (memorySent[player] or 0) + 1
+	memorySent[player] = n
+	if n <= 6 then
+		local rate = if fps < 30 then "Under 30 FPS" elseif fps < 45 then "30 to 44 FPS" elseif fps < 57 then "45 to 56 FPS" else "57 FPS and more"
+		Track.event(player, "Memory", math.floor(memory + 0.5), VERSION, level, rate)
 	end
 end
 

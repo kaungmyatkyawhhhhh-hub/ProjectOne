@@ -62,6 +62,7 @@ type Graph = {
 local cached: Graph? = nil
 
 local building = false
+local hurry = false -- somebody stands waiting for it (a VIP ride)
 local function graph(): Graph
 	if cached then
 		return cached
@@ -70,6 +71,7 @@ local function graph(): Graph
 	-- (4-5 s with the 1:1 lanes) counted against the server Main's own run and Studio's script timeout killed Main
 	-- (no spawn, no GUI); one build at a time, later callers wait for it
 	if building then
+		hurry = true
 		local t = os.clock()
 		repeat
 			task.wait()
@@ -103,7 +105,12 @@ local function graph(): Graph
 	-- (26 Dec, FPS) each lane's middle is worked out once (it was up to nine times), and a player's screen gives this 5 ms
 	-- a frame: 30 ms a frame held a phone under 30 FPS for its first seconds in the game
 	local mids: { [Segment]: Vector3 }, dirs: { [Segment]: Vector3 } = {}, {}
-	local SLICE = if game:GetService("RunService"):IsServer() then 0.03 else 0.005
+	-- (28 Dec) 1.6 s of work on a PC, about 8 on a cheap phone: there 1.5 ms a frame, until a ride waits for it
+	local me = game:GetService("Players").LocalPlayer
+	local function slice(): number
+		return if me == nil then 0.03 elseif hurry then 0.012 elseif not me:GetAttribute("LowEnd") then 0.005 else 0.0015
+	end
+	local SLICE = slice()
 	-- (2026-11-18: with the P1-P3 1:1 lanes this ran past the script timeout inside Chauffeur.init's task.spawn,
 	-- which killed the server's Main before players spawned: yield now and then)
 	local n = 0
@@ -113,6 +120,7 @@ local function graph(): Graph
 		n += 1
 		if os.clock() - t0 > SLICE then
 			task.wait()
+			SLICE = slice()
 			t0 = os.clock()
 		end
 		if seg.kind ~= "turn" then
@@ -133,6 +141,7 @@ local function graph(): Graph
 		n += 1
 		if os.clock() - t0 > SLICE then
 			task.wait()
+			SLICE = slice()
 			t0 = os.clock()
 		end
 		if seg.kind == "turn" then

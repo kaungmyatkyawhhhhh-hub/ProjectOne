@@ -516,13 +516,16 @@ function GoalsClient.init()
 	end)
 	-- a race / delivery / duel card takes the tracker's spot under the minimap while it shows
 	task.spawn(function()
+		local hud: Instance? = nil -- (28 Dec) found once: the search through every screen 2.5 times a second cost more than the minimap
 		while true do
 			task.wait(0.4)
 			local t = tracker
 			local hudGui = player.PlayerGui:FindFirstChild("ActivitiesHUD")
 			local card = hudGui and hudGui:FindFirstChild("RunCard", true)
 			-- (24 Dec) the Starter Pack card lies there on a small phone: one thing at a time
-			local hud = UI.isTouch and UI.screen():FindFirstChild("HUD", true)
+			if UI.isTouch and not (hud and hud:IsDescendantOf(player)) then
+				hud = UI.screen():FindFirstChild("HUD", true)
+			end
 			local offer = hud and hud:FindFirstChild("StarterOffer")
 			if t then
 				-- (24 Dec) in the car on a phone too: it is only words now, right under the map

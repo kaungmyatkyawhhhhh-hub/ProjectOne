@@ -9,7 +9,7 @@
 ]]
 local A = {}
 
-A.Levels = { "Low", "Medium", "High", "Ultra" } -- (Low = low-end mode, client/LowEnd)
+A.Levels = { [0] = "Low", "Low", "Medium", "High", "Ultra" } -- (Low = low-end mode, client/LowEnd; 0 = Low with fewer cars and people, only AUTO goes there)
 A.Window = 5 -- s per measurement
 A.Good = 57 -- fps that count as 60 (a frame is lost now and then)
 A.Bad = 45 -- under this one window is enough to step down...
@@ -44,7 +44,9 @@ function A.step(s: State, phone: boolean, fps: number, mem: number, gpu: number,
 	elseif fps < A.Good and not capped then
 		s.bad += 1
 		s.good = 0
-		if fps < A.Awful then
+		if s.level == 1 then
+			down = if s.bad >= 2 then 1 else 0 -- (one busy moment does not send cars away)
+		elseif fps < A.Awful then
 			down = 2
 		elseif fps < A.Bad or s.bad >= 2 then
 			down = 1
@@ -53,13 +55,14 @@ function A.step(s: State, phone: boolean, fps: number, mem: number, gpu: number,
 		s.bad = 0
 		s.good += 1
 	end
-	if down > 0 and s.level > 1 then
+	if down > 0 and s.level > 0 then
 		if s.n <= s.tryUntil or full then
 			local times = (s.failed[s.level] or 0) + 1
 			s.failed[s.level] = times
 			s.blocked[s.level] = if times >= 2 then math.huge else s.n + A.Again
 		end
-		s.level = math.max(1, s.level - down)
+		local least = if s.level > 1 then 1 else 0 -- (0 only after a look at 1)
+		s.level = math.max(least, s.level - down)
 		s.good, s.bad, s.tryUntil = 0, 0, 0
 		return s.level
 	end
