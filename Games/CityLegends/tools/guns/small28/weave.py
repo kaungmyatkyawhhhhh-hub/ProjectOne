@@ -38,11 +38,11 @@ def weave(L, margin, most=8, thin=.017):
         if h < thin and w > 1.8 * h: T.append((w, h, I, r))
     T.sort(key=lambda t: -t[0]); gap = margin * 1.3; glue = []; at = 4.; k = 0
     while k < len(T):
-        x = top = 0.
-        for turn in (0, 1, 0, 1):      # one block lying, one standing, twice
+        x = top = 0.; long = T[k][0] > .09
+        for turn in ((len(glue) % 2,) if long else (0, 1, 0, 1)):      # one block lying, one standing, twice; very long strips: four at a time, lying and standing in turn
             if k >= len(T): break
             l = T[k][0]; y = 0.; n = 0
-            while k < len(T) and n < most and (n == 0 or y + T[k][1] <= l * 1.05):
+            while k < len(T) and n < (4 if long else most) and (n == 0 or y + T[k][1] <= l * 1.05):
                 w, h, I, r = T[k]; r = r + (0, y)
                 if turn: r = np.stack([r[:, 1], l - r[:, 0]], 1)
                 for (o, i), v in zip(I, r): o.data.uv_layers[0].data[i].uv = (at + x + v[0], 4 + v[1])

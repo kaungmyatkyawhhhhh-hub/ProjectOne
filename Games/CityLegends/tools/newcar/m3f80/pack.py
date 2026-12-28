@@ -17,6 +17,10 @@ if __name__ == '__main__':
         tag, name = k.split('|') if '|' in k else ('', k); name = JOIN.get(name, name)
         low = .62 if 'Paint' in name else .40; a = low+(1-low)*np.clip(AO[k]*1.25, 0, 1)
         if any(w in name for w in ('SeeThrough', 'LampFx', 'Chrome', 'Steel', 'Bowl', 'Mirror')) and 'Paint' not in name: a = np.ones_like(a)
+        if name in ('Body_Paint_Door', 'Body_Paint_Side', 'Body_Paint_Front'):          # inside a panel gap it is dark: the walls of the gaps are shaded down, so the lines read like on a photo
+            from flank import F; q = p.reshape(-1, 3); y, z = q[:, 1], q[:, 2]; ok = (y > -.90)&(y < 1.55)&(z > .24)&(z < 1.02)|(y > 1.8)&(y < 2.24)&(z > .93)&(z < 1.08); d = np.where(ok, F(y, z)-abs(q[:, 0]), 0); d = np.where(d < .06, d, 0); a = a*(1-.78*np.clip((d.reshape(-1, 3)-.004)/.012, 0, 1))
+        if k == 'Body_Paint_Boot':
+            from boot import SB; from scipy.interpolate import LinearNDInterpolator; gx, gv = np.meshgrid(np.linspace(-.66, .66, 90), np.linspace(.03, .47, 80)); b = SB(np.stack([gx.ravel(), gv.ravel()], 1))[0]; Yb = LinearNDInterpolator(b[:, [0, 2]], b[:, 1]); q = p.reshape(-1, 3); d = np.nan_to_num(Yb(q[:, 0], np.maximum(q[:, 2], .642))-q[:, 1]); d = np.where((q[:, 2] < 1.0)&(d < .06), d, 0); a = a*(1-.8*np.clip((d.reshape(-1, 3)-.004)/.012, 0, 1))
         G.setdefault(name, []).append((p, n, a, np.full(len(p), {'': 0, 'L': 1, 'R': 2, 'L2': 3, 'R2': 4}[tag])))
     for k in [k for k, g in G.items() if sum(len(v[0]) for v in g) > 17500]:          # too big for one part: the doors' pieces apart from the body's, then left and right / front and back
         g = G.pop(k); H_ = [[v for v in g if v[3][0] == 0], [v for v in g if v[3][0] > 0]]; n = 0

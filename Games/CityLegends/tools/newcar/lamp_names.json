@@ -1,0 +1,204 @@
+{
+ "read_me": [
+  "Old lamp part name -> the name src/client/CarLamps.lua, LampLife.lua and CarFinish.lua read. The name goes in the part's Name in CarModels (the game copies it to SrcName).",
+  "Door pieces (DL__ / DR__ in front) follow the same rules; the prefix stays as it is. A rule with 'only' counts for that prefix alone and comes first: take the first rule that fits.",
+  "split: the part holds two lamps and must be cut in two in the MESH, each triangle by the middle of its three corners. File axes in metres: x+ = the car's left, y- = the front, z up. 'plus' = name for the triangles above 0, 'minus' = below 0. In Studio left is -X and the front -Z.",
+  "The same new name twice on one car is fine (the lamp code lights up to three of one name).",
+  "LampFx_HeadLowL/R is read only after tools/newcar/into_game.py ran (low and high beam lens; dark by day)."
+ ],
+ "cars": {
+  "bentz_cla45": {
+   "keep": [
+    "LampFx_HeadCoreL",
+    "LampFx_HeadCoreR",
+    "LampFx_TurnFL",
+    "LampFx_TurnFR",
+    "LampFx_TurnRL",
+    "LampFx_TurnRR",
+    "LampFx_MirrorTurnL",
+    "LampFx_MirrorTurnR",
+    "LampFx_RevL",
+    "LampFx_RevR",
+    "LampFx_TailL",
+    "LampFx_TailR",
+    "LampFx_Stop",
+    "SeeThrough_Lens_Red"
+   ],
+   "rename": [
+    {
+     "old": "LampFx_StopL",
+     "new": "LampFx_Stop"
+    },
+    {
+     "old": "LampFx_StopR",
+     "new": "LampFx_Stop"
+    },
+    {
+     "old": "SeeThrough_Lens_Head",
+     "new": "SeeThrough_Lens_Clear"
+    }
+   ]
+  },
+  "bentz_cls63s": {
+   "keep": [
+    "LampFx_Stop",
+    "SeeThrough_Lens_Red"
+   ],
+   "rename": [
+    {
+     "old": "LampFx_Turn_L",
+     "new": "LampFx_MirrorTurnL",
+     "only": "DL__"
+    },
+    {
+     "old": "LampFx_Turn_R",
+     "new": "LampFx_MirrorTurnR",
+     "only": "DR__"
+    },
+    {
+     "old": "LampFx_Drl",
+     "split": "x",
+     "plus": "LampFx_HeadCoreL",
+     "minus": "LampFx_HeadCoreR"
+    },
+    {
+     "old": "LampFx_Head",
+     "split": "x",
+     "plus": "LampFx_HeadLowL",
+     "minus": "LampFx_HeadLowR"
+    },
+    {
+     "old": "LampFx_Tail",
+     "split": "x",
+     "plus": "LampFx_TailL",
+     "minus": "LampFx_TailR"
+    },
+    {
+     "old": "LampFx_Reverse",
+     "split": "x",
+     "plus": "LampFx_RevL",
+     "minus": "LampFx_RevR"
+    },
+    {
+     "old": "LampFx_Turn_L",
+     "split": "y",
+     "minus": "LampFx_TurnFL",
+     "plus": "LampFx_TurnRL"
+    },
+    {
+     "old": "LampFx_Turn_R",
+     "split": "y",
+     "minus": "LampFx_TurnFR",
+     "plus": "LampFx_TurnRR"
+    },
+    {
+     "old": "SeeThrough_Lens",
+     "new": "SeeThrough_Lens_Clear"
+    }
+   ]
+  },
+  "bentz_g63": {
+   "keep": [
+    "LampFx_Stop"
+   ],
+   "rename": [
+    {
+     "old": "LampFx_TurnSide_L",
+     "new": "LampFx_MirrorTurnL"
+    },
+    {
+     "old": "LampFx_TurnSide_R",
+     "new": "LampFx_MirrorTurnR"
+    },
+    {
+     "old": "LampFx_Drl",
+     "split": "x",
+     "plus": "LampFx_HeadCoreL",
+     "minus": "LampFx_HeadCoreR"
+    },
+    {
+     "old": "LampFx_Head",
+     "split": "x",
+     "plus": "LampFx_HeadLowL",
+     "minus": "LampFx_HeadLowR"
+    },
+    {
+     "old": "LampFx_Tail",
+     "split": "x",
+     "plus": "LampFx_TailL",
+     "minus": "LampFx_TailR"
+    },
+    {
+     "old": "LampFx_Reverse",
+     "split": "x",
+     "plus": "LampFx_RevL",
+     "minus": "LampFx_RevR"
+    },
+    {
+     "old": "LampFx_Turn_L",
+     "split": "y",
+     "minus": "LampFx_TurnFL",
+     "plus": "LampFx_TurnRL"
+    },
+    {
+     "old": "LampFx_Turn_R",
+     "split": "y",
+     "minus": "LampFx_TurnFR",
+     "plus": "LampFx_TurnRR"
+    },
+    {
+     "old": "LampFx_Fog",
+     "new": "LampFx_RearFog",
+     "why": "red REAR fog lamp; the code would light \"Fog\" warm white. RearFog is not read, it stays dark"
+    },
+    {
+     "old": "SeeThrough_Lens",
+     "new": "SeeThrough_Lens_Clear"
+    },
+    {
+     "old": "SeeThrough_LensClear",
+     "new": "SeeThrough_Lens_Clear"
+    },
+    {
+     "old": "SeeThrough_LensRed",
+     "new": "SeeThrough_Lens_Red"
+    }
+   ]
+  },
+  "lexis_lx570": {
+   "keep": [
+    "LampFx_HeadCoreL",
+    "LampFx_HeadCoreR",
+    "LampFx_TurnFL",
+    "LampFx_TurnFR",
+    "LampFx_TurnRL",
+    "LampFx_TurnRR",
+    "LampFx_MirrorTurnL",
+    "LampFx_MirrorTurnR",
+    "LampFx_RevL",
+    "LampFx_RevR",
+    "LampFx_TailL",
+    "LampFx_TailR",
+    "LampFx_Stop",
+    "LampFx_HeadGlassL",
+    "LampFx_HeadGlassR",
+    "LampFx_Fog",
+    "SeeThrough_Lens_Red"
+   ],
+   "rename": [
+    {
+     "old": "SeeThrough_Lens",
+     "new": "SeeThrough_Lens_Clear"
+    },
+    {
+     "old": "SeeThrough_Lens_DL",
+     "new": "SeeThrough_Lens_Clear"
+    },
+    {
+     "old": "SeeThrough_Lens_DR",
+     "new": "SeeThrough_Lens_Clear"
+    }
+   ]
+  }
+ }
+}

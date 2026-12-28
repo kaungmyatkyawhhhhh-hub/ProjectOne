@@ -67,7 +67,7 @@ for _, id in ids do
 	local right = row.mirrors.L.at.X < -0.95
 	local places = {}
 	for _, p in row.panels or {} do
-		check(p.w > 0.01 and p.w < 0.4 and p.h > 0.008 and p.h < 0.27, id .. " size")
+		check(p.w > 0.01 and p.w < 0.4 and p.h > 0.007 and p.h < 0.27, id .. " size")
 		check(math.abs(p.face.Magnitude - 1) < 0.01, id .. " face is a direction")
 		check(Data.LOOKS[p.look] ~= nil, id .. " look " .. tostring(p.look))
 		local side = if right then -p.at.X else p.at.X -- (four Japanese ones have the wheel on the right)

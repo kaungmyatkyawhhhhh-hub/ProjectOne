@@ -36,8 +36,8 @@ def bucket(c, x0, dz, move):
         if e: c.add('Suede', flip(g3) if f@A(0, 1, 0) > 0 else g3, INK)
     at = lambda yy, xx, lift: (lambda i: Fr.look(A(x0+xx, 0, 0)+A(0, *(q[i]+up[i]*(np.interp(abs(xx)/w[i], SEC[:, 0], SEC[:, 1])*h[i]+lift)))+A(0, 0, dz)+move, A(0, *up[i])+A(-np.sign(xx)*.12, 0, 0)))(int(np.abs(np.where(t > .4, y, 9)-yy).argmin()))
     for s in (-1, 1):                                                                                                       # two belt slots beside the neck: a rounded black lip and the dark behind it, seen on the shell's back too
-        f = at(.262, s*.078, .0045); E = circle(.0310, 20, ry=.0175)@A([.94, -s*.34], [s*.34, .94]); c.add('Detail', disc(E, 0), fr=f, sw='black'); c.add('Hard', tube(np.c_[E*1.08, np.zeros(20)], .0052, 6, (0, 0, 1), closed=True), (20, 20, 21), f)
-        i = int(np.abs(y-.262).argmin()); b = Fr.look(A(x0+s*.078, 0, dz)+A(0, *(q[i]-up[i]*.0625))+move, A(0, *-up[i])); c.add('Detail', disc(E, 0), fr=b, sw='black'); c.add('Hard', tube(np.c_[E*1.08, np.zeros(20)], .0052, 6, (0, 0, 1), closed=True), (20, 20, 21), b)
+        f = at(.262, s*.078, .0045); E = circle(.0310, 20, ry=.0175)@A([.94, -s*.34], [s*.34, .94]); hu = c.sheet.uv['hole']; dV, dF = disc(E, 0); hole = (dV, dF, np.full((len(dV), 2), [(hu[0]+hu[2])/2, (hu[1]+hu[3])/2])); c.add('Detail', hole, fr=f); c.add('Hard', tube(np.c_[E*1.08, np.zeros(20)], .0052, 6, (0, 0, 1), closed=True), (20, 20, 21), f)
+        i = int(np.abs(y-.262).argmin()); b = Fr.look(A(x0+s*.078, 0, dz)+A(0, *(q[i]-up[i]*.0625))+move, A(0, *-up[i])); c.add('Detail', hole, fr=b); c.add('Hard', tube(np.c_[E*1.08, np.zeros(20)], .0052, 6, (0, 0, 1), closed=True), (20, 20, 21), b)
     for s in (-1, 1): c.add('Hard', bar(.026, .040, .36, 0), (18, 18, 19), Fr(A(x0+s*.150, -.392, .325+dz)+move, (1, 0, 0), (0, 1, 0))); c.add('Hard', bar(.022, .070, .030, 0), (18, 18, 19), [Fr(A(x0+s*.150, -.350, z+dz)+move, (1, 0, 0), (0, 1, 0)) for z in (.00, .27)])      # rails and feet
     return lambda yy, xx, lift: at(yy, xx, lift).o
 def orient(g, m, inside):
@@ -45,7 +45,7 @@ def orient(g, m, inside):
     V, F = np.asarray(g[0]), np.asarray(g[1]); f = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); e = ((m-V[F].mean(1))*f).sum() > 0; return g if e == inside else flip(g)
 def belt(c, on, s, dz, move):
     """The strap comes from the shelf over the outer shoulder and hangs down between seat and sill, with its silver tongue; the red buckle sits on the inner side."""
-    P = A([.548, .336, .900], [.566, .330, .80], [.600, .305, .70], [.640, .235, .60], [.652, .10, .525], [.654, -.08, .455], [.652, -.270, .385])*A(s, 1, 1)+A(0, 0, 0)+move; Q = spline(P, 30); u = np.gradient(Q, axis=0); u /= np.linalg.norm(u, axis=1)[:, None]; k = smooth(.05, .45, np.linspace(0, 1, 30))[:, None]; w = A(1, 0, 0)*(1-k)+A(0, .35, .94)*k; w = unit(w-u*(w*u).sum(1)[:, None]); g = grid(np.stack([Q-w*.023, Q+w*.023], 1)); c.add('Hard', g, (24, 24, 26)); c.add('Hard', flip(g), (24, 24, 26))
+    P = A([.548, .336, .900], [.560, .325, .80], [.580, .280, .70], [.614, .212, .605], [.638, .10, .535], [.641, -.08, .460], [.640, -.268, .388])*A(s, 1, 1)+A(0, 0, 0)+move; Q = spline(P, 30); u = np.gradient(Q, axis=0); u /= np.linalg.norm(u, axis=1)[:, None]; k = smooth(.05, .45, np.linspace(0, 1, 30))[:, None]; w = A(1, 0, 0)*(1-k)+A(0, .35, .94)*k; w = unit(w-u*(w*u).sum(1)[:, None]); g = grid(np.stack([Q-w*.023, Q+w*.023], 1)); c.add('Hard', g, (24, 24, 26)); c.add('Hard', flip(g), (24, 24, 26))
     i = 19; f = Fr.look(Q[i]-A(s*.0030, 0, 0), A(-s, 0, 0), -u[i]); c.add('Detail', key(.048, .040, .006, .002), fr=f, sw='key'); c.add('Detail', bar(.032, .034, .0025), fr=f.at(0, .034, 0), sw='satin')
     o = on(-.085, -s*.178, .016); f = Fr.look(o, A(s*.55, .45, -.70)); c.add('Hard', key(.030, .058, .020, .004), (20, 20, 21), f); c.add('Detail', key(.022, .017, .004, .0015), fr=f.at(0, .017, .0035), sw='red')
 def seats(c, O, o):

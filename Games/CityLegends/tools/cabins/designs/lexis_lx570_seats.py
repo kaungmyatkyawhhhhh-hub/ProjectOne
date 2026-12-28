@@ -7,6 +7,10 @@ def fine(c, P, mat, fr, most=.050):
         new.append(float(i)); w = np.linalg.norm(P[..., i+1, :]-P[..., i, :], axis=-1).max()
         if (mat[:, i] == 'P').any() and w > most: new += [i+t for t in np.linspace(0, 1, int(np.ceil(w/most))+1)[1:-1]]
     new = np.array(new+[P.shape[1]-1.]); lo = np.minimum(new.astype(int), P.shape[1]-2); t = (new-lo)[None, :, None]; Q = P[:, lo]*(1-t)+P[:, lo+1]*t; n0 = len(c.L); E.quilt(c, Q, mat[:, lo[:-1]], LOOKS, fr, 62, Q[..., :2]); return Lay(c, n0, len(c.L))
+def crease_(c, s, P, way):
+    """The dark fold of a seam between two panels."""
+    Q, N = s(P, way, .05)
+    if len(Q) > 1: c.add('Leather', tube(Q+N*.0004, .0013, 3, way, caps=False), (58, 15, 11), None, 80)
 def frontseat(c, s):
     add = c.add; b = A(s*SX, -.105, .115); RK = 18; k = Fr(b+A(0, -.05, -.005), (-1, 0, 0), (0, np.cos(rad(RK)), np.sin(rad(RK)))).at(0, 0, -.085); BZ = lambda y: np.interp(y, [0, .3, .55, .625], [-.050, -.052, -.040, -.028])
     W = curve([0, .06, .16, .28, .38, .46, .52, .565, .598, .620, .628], [.214, .224, .238, .243, .238, .226, .214, .204, .190, .166, .145]); HB = curve([0, .08, .2, .3, .42, .50, .60, .628], [.016, .034, .042, .040, .026, .010, .003, 0]); ZC = curve([0, .08, .2, .35, .5, .575, .605, .621, .628], [.064, .078, .086, .080, .078, .076, .064, .040, .010]); BS = curve([0, .15, .40, .47, .56, .628], [.100, .100, .118, .134, .142, .118]); BC = curve([0, .2, .42, .55, .628], [.040, .046, .044, .034, .018])
@@ -17,6 +21,8 @@ def frontseat(c, s):
         y = (yy[i]+yy[i+1])/2; sm = .4299 < y < .4323; row = (['k' if sm else 'P' if .0 < y < .60 else 'R']*3+['P' if .0 < y < .60 else 'R']*2+['R']*7+['R', 'S']+['S']*9)[:h2]; mat[i] = row[::-1]+row
     L = fine(c, P, mat, k)
     for sd in (-1, 1): seam(c, L, [k([sd*(float(W(y))-float(BC(y))-.002), y, 0]) for y in (.040, .14, .24, .34, .42, .50, .56)], -k.z, 'seamrr', step=.04); seam(c, L, [k([sd*(float(W(y))-.050-.036*smooth(.10, .33, y)*smooth(.46, .38, y)*0-.030), y, 0]) for y in (.10, .20, .30, .38)], -k.z, 'seamr', step=.04) if False else None
+    for sd in (-1, 1): crease_(c, L, [k([sd*float(BS(y)), y, 0]) for y in (.030, .10, .17, .24, .31, .38, .43, .48, .53, .575, .60)], -k.z)
+    crease_(c, L, [k([x, .4311, 0]) for x in np.linspace(-.122, .122, 5)], -k.z)
     # the back seen from behind: a black shell with a pocket, red above
     q = Fr(k([0, .270, -.0560]), -k.x, k.y); o = poly([(-.205, -.200), (.205, -.200), (.222, .020), (.205, .150), (.120, .182), (-.120, .182), (-.205, .150), (-.222, .020)], [.03, .03, .1, .06, .08, .08, .06, .1], 3); lay(c, 'Leather', o, q, .0080, .020, .0060, LOW, seg=2); lay(c, 'Leather', poly([(-.180, -.185), (.180, -.185), (.186, -.030), (.150, -.012), (-.150, -.012), (-.186, -.030)], [.03, .03, .02, .03, .03, .02], 3), q, .0130, .008, .0030, SOFT, seg=1)
     # head rest
@@ -26,13 +32,14 @@ def frontseat(c, s):
     for x in (-.110, .110): seam(c, L, [h([x, v, 0]) for v in (-.080, -.03, .03, .078)], -h.z, 'seamr', step=.04)
     [add('Detail', tube([k([x, .600, .020]), h([x, -.085, 0])], .0060, 10, k.z, caps=False), sw='chrome') for x in (-.066, .066)]
     # the screen on its back: black glass in a satin edge, on a black arm
-    f = Fr(h([0, -.020, -.0800]), -h.x, h.y); o = rect(.2860, .1860, .008, 3); add('Detail', loft([ring3(inset(o, .008), -.024), ring3(inset(o, .001), -.018), ring3(o, -.0120), ring3(o, -.0014), ring3(inset(o, .0014), 0), ring3(inset(o, .0034), 0)], cap0=True), fr=f, sw='satin', crease=50); add('Detail', plate(inset(o, .0034), .004, .0010), fr=f.at(0, 0, .0004), sw='gloss'); add('Detail', plate(rect(.2480, .1400, .001, 1), .003, .0004), fr=f.at(0, .0090, .0041), sw='glass'); add('Hard', rbox(.200, .110, .034, .010), LOW, f.at(0, 0, -.036))
+    f = Fr(h([0, -.020, -.0800]), -h.x, h.y); o = rect(.2860, .1860, .008, 3); add('Detail', loft([ring3(inset(o, .008), -.024), ring3(inset(o, .001), -.018), ring3(o, -.0120), ring3(o, -.0042)], cap0=True), fr=f, sw='dark', crease=50); add('Detail', loft([ring3(o, -.0042), ring3(o, -.0014), ring3(inset(o, .0014), 0), ring3(inset(o, .0034), 0)]), fr=f, sw='satin', crease=50); add('Detail', plate(inset(o, .0034), .004, .0010), fr=f.at(0, 0, .0004), sw='gloss'); add('Detail', plate(rect(.2480, .1400, .001, 1), .003, .0004), fr=f.at(0, .0090, .0041), sw='glass'); add('Hard', rbox(.200, .110, .034, .010), LOW, f.at(0, 0, -.036))
     # cushion
     f = Fr(b+A(0, -.075, .03), (1, 0, 0), (0, np.sin(rad(8)), -np.cos(rad(8)))); W = curve([0, .08, .22, .36, .45, .490, .512, .522], [.214, .226, .238, .242, .238, .224, .206, .192]); HB = curve([0, .06, .16, .30, .40, .47, .505, .522], [.010, .022, .028, .026, .018, .010, .003, .001]); ZC = curve([0, .10, .20, .34, .44, .485, .508, .519, .522], [.074, .068, .069, .074, .072, .062, .042, .016, -.060]); BC = curve([0, .2, .4, .522], [.034, .042, .040, .028]); BS = curve([0, .3, .44, .522], [.104, .122, .132, .130])
     ys = A(0, .040, .085, .130, .175, .215, .255, .300, .345, .385, .425, .460, .485, .503, .514, .519, .522); rows = [E.halves(float(BS(y)), float(W(y)-BC(y)), float(W(y)), float(ZC(y)), float(HB(y)), [(float(W(y))+.002, min(.018, float(ZC(y))-.02)), (float(W(y))-.020, -.080)]) for y in ys]; P = E.full(rows, ys, None); P[-1, :, 2] = np.minimum(P[-1, :, 2], -.060); n = len(ys)-1; h2 = (P.shape[1]-1)//2; mat = np.full((n, 2*h2), 'R')
     for i in range(n): row = (['P' if ys[i] < .50 else 'R']*5+['R']*7+['S']*9)[:h2]; mat[i] = row[::-1]+row
     L = fine(c, P, mat, f)
     for sd in (-1, 1): seam(c, L, [f([sd*(float(W(y))-float(BC(y))-.002), y, 0]) for y in (.060, .16, .26, .36, .44, .488)], -f.z, 'seamrr', step=.04)
+    for sd in (-1, 1): crease_(c, L, [f([sd*float(BS(y)), y, 0]) for y in (.050, .13, .21, .29, .37, .44, .485)], -f.z); crease_(c, L, [f([sd*(.036+.018*y/.4), y, 0]) for y in (.090, .16, .23, .30, .37, .43)], -f.z)
     # under it
     rails(c, b, (-.18, .18), 8, .150, (20, 20, 22)); add('Hard', bar(.42, .44, .050, .010), LOW, Fr(A(b[0], b[1]-.156, b[2]-.215), (1, 0, 0), (0, np.sin(rad(8)), -np.cos(rad(8)))))
     sd = s; g = Fr.look(b+A(sd*.2360, -.1150, -.2000), (sd, 0, 0)); o = poly([(-.250, -.058), (.250, -.058), (.262, .020), (.10, .030), (-.245, -.004)], [.02, .02, .02, .06, .014], 3); add('Hard', plate(o if sd > 0 else (o*[-1, 1])[::-1], .016, .0050, seg=2), (26, 26, 28), g, 50); [add('Detail', rbox(w, .013, .010, .003), fr=g.at(-sd*x, -.012, .0050), sw='dark') for w, x in ((.070, .02), (.022, -.05))]
@@ -66,7 +73,7 @@ def rearbench(c):
 def folded(c):
     """The two seats of the third row, folded up against the sides of the boot: a black board towards the middle, red leather behind it."""
     for s in (-1, 1):
-        f = Fr.look((s*.4300, .010, 1.660), (-s, .06, 0)); o = poly([(-.215, -.290), (.215, -.290), (.225, .240), (.180, .290), (-.180, .290), (-.225, .240)], [.03, .03, .05, .04, .04, .05], 3); c.add('Leather', plate(o, .045, .010, seg=2, back=True), LOW, f, 55)
-        for i in range(2): lay(c, 'Leather', rect(.150, .130, .015, 3, (i*2-1)*.088, .165), f, .0044, .008, .0022, SOFT, seg=1)
-        lay(c, 'Leather', rect(.330, .230, .020, 3, 0, -.060), f, .0044, .008, .0026, SOFT, seg=1); g = rbox(.400, .560, .075, .028, 2); c.add('Leather', g, tone(f(g[0]), RED, .05, .09, 4), f.at(0, 0, -.084), 60)
+        f = Fr.look((s*.4300, .010, 1.660), (-s, .06, 0)); o = poly([(-.215, -.290), (.215, -.290), (.225, .240), (.180, .290), (-.180, .290), (-.225, .240)], [.03, .03, .05, .04, .04, .05], 2); c.add('Leather', plate(o, .045, .010, seg=2, back=True), LOW, f, 55)
+        for i in range(2): lay(c, 'Leather', rect(.150, .130, .015, 2, (i*2-1)*.088, .165), f, .0044, .008, .0022, SOFT, seg=1)
+        lay(c, 'Leather', rect(.330, .230, .020, 2, 0, -.060), f, .0044, .008, .0026, SOFT, seg=1); g = rbox(.400, .560, .075, .028, 1); c.add('Leather', g, tone(f(g[0]), RED, .05, .09, 4), f.at(0, 0, -.084), 60)
         c.add('Hard', loft([ring3(rect(.300, .090, .02, 2), 0), ring3(rect(.200, .060, .02, 2), .070)], cap1=True), LOW, Fr.look((s*.500, -.4700, 1.660), (0, 1, 0), (-s, 0, 0)), 50); c.add('Hard', tube([f([-.15, -.24, -.12]), f([-.15, .33, -.10])], .012, 6, (1, 0, 0)), LOW) if False else None

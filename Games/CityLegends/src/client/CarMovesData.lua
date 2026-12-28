@@ -369,6 +369,8 @@ return {
 	toyoka_supra_mk4 = {
 		Wiper1 = { drv = "wiper", axis = { -0.0171, 0.808, -0.5889 }, sweep = -88, rock = { 0, -0.72, -1.03, -1.13, -1.28, -1.3, -1.18, -1.02, -0.81 }, rockAxis = { -0.3272, 0.552, 0.7669 }, tip = { 2.038, -0.013, 0.807 } },
 		Wiper2 = { drv = "wiper", axis = { -0.1228, 0.8402, -0.5282 }, sweep = -88, rock = { 0, -0.97, -1.38, -1.5, -1.61, -1.43, -1.32, -1.21, -1.42 }, rockAxis = { -0.2074, 0.4987, 0.8416 }, tip = { 2.046, 0.08, 0.322 } },
+		StalkTurn = { drv = "stalk", axis = { 0, -0.2924, -0.9563 }, axis2 = { 0, -0.9563, 0.2924 } },
+		StalkWipe = { drv = "wipestalk", axis = { 0, 0.2924, 0.9563 }, axis2 = { 0, 0.9563, -0.2924 } },
 		PedalGas = { drv = "gas", deg = 13 },
 		PedalBrake = { drv = "brake", deg = 9 },
 		PedalClutch = { drv = "clutch", deg = 15 },
@@ -479,14 +481,14 @@ return {
 	toyoka_ae86 = {
 		Wiper1 = { drv = "wiper", axis = { 0.12, 0.8298, -0.545 }, sweep = 88, rock = { 0, 6, 6, 6, 6, 6, 6, 6, 6 }, rockAxis = { -0.4353, -0.4494, -0.7801 }, tip = { -1.686, -0.636, 0.936 } },
 		Wiper2 = { drv = "wiper", axis = { -0.0236, 0.8199, -0.5721 }, sweep = 88, rock = { 0, 0.13, 0.12, 0.01, 0.15, 0.18, 0.21, 0.22, 0.24 }, rockAxis = { -0.2012, -0.5644, -0.8006 }, tip = { -1.661, -0.055, 0.446 } },
+		PopL = { drv = "pop", deg = 74 },
+		PopR = { drv = "pop", deg = 74 },
 		StalkTurn = { drv = "stalk", axis = { 0, -0.3746, -0.9272 }, axis2 = { 0, -0.9272, 0.3746 } },
 		PedalGas = { drv = "gas", deg = 13 },
 		PedalBrake = { drv = "brake", deg = 9 },
 		PedalClutch = { drv = "clutch", deg = 15 },
 		Lever = { drv = "shift" },
 		Handbrake = { drv = "park", deg = 20 },
-		PopL = { drv = "pop", deg = 74 },
-		PopR = { drv = "pop", deg = 74 },
 	},
 	bnw_m4_f82 = {
 		Wiper1 = { drv = "wiper", axis = { 0.0423, 0.7843, -0.6189 }, sweep = -88, rock = { 0, -0.16, -0.47, -0.61, -0.52, -0.61, -0.49, -0.62, -0.44 }, rockAxis = { -0.2949, 0.6017, 0.7423 }, tip = { 1.631, 0.036, 0.665 } },

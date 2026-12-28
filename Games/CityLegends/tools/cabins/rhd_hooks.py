@@ -7,7 +7,7 @@ Run it when the car's new cabin is placed, not before: without it the seat of a 
 The camera needs nothing: CarSkin takes the driver's eye from the steering wheel part. The lines for CarSkin come from imports/sync/cabins27/<id>.json (build.py --export)."""
 import os, sys, json, re, subprocess
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); BUILD, FOOT, SKIN = 'src/shared/CarBuilder.lua', 'src/server/OnFoot.lua', 'src/client/CarSkin.lua'
-ids = [a for a in sys.argv[1:] if not a.startswith('--')] or [k for k, v in json.load(open(ROOT+'/tools/cabins/ids.json')).items() if isinstance(v, dict) and v.get('model')]
+ids = [a for a in sys.argv[1:] if not a.startswith('--')] or [k for k, v in json.load(open(ROOT+'/tools/cabins/ids.json')).items() if isinstance(v, dict) and v.get('model') and k != 'nisun_gtr_nismo']
 CARS = [json.load(open(ROOT+'/imports/sync/cabins27/%s.json' % i)) for i in sorted(ids)]; right = [c['id'] for c in CARS if c['side'] == 'right']; v3 = lambda q: 'Vector3.new(%s)' % ', '.join('%.4f' % x for x in q)
 HOOKS = [
     # the list, and the sign: the passenger's seat, the chauffeur and the damage view follow the driver's eye by themselves

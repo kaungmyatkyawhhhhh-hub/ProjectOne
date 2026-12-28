@@ -107,8 +107,8 @@ local CARS = {
 		},
 	},
 	nisun_gtr_nismo = {
-		model = 0,
-		pic = { c = 0, r = 0, m = 0 },
+		model = 116881406544435,
+		pic = { c = 103529321503497, r = 107974843514696, m = 85328202104582 },
 		old = { "Body_Cabin", "Body_ScreenLit", "SteeringWheel_t18", "SteeringWheel_t18.001" },
 		cover = { Body_JambCover = true },
 		mirror = v(0.00000, 0.54000, -0.28400),
@@ -430,8 +430,8 @@ local CARS = {
 		},
 	},
 	toyoka_ae86 = {
-		model = 0,
-		pic = { c = 0, r = 0, m = 0 },
+		model = 111392591530051,
+		pic = { c = 102649791318488, r = 86672457560249, m = 136802984434151 },
 		old = { "Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_CabinCloth", "Body_CabinLabel", "Body_Leather2", "Body_Leather3", "Body_Leather4", "Body_Leather_p1", "Body_Leather_p2", "Body_Leather_p3", "Body_Leather_p4", "Body_Screen", "Body_Suede", "SteeringWheel_t22", "SteeringWheel_t22.001", "SteeringWheel_t22.002" },
 		cover = { Body_JambCover = true },
 		mirror = v(0.00315, 0.50864, -0.22986),
@@ -515,8 +515,8 @@ local CARS = {
 		},
 	},
 	toyoka_supra_mk4 = {
-		model = 0,
-		pic = { c = 0, r = 0, m = 0 },
+		model = 124834324792682,
+		pic = { c = 80882716511723, r = 93460090112709, m = 74218919731437 },
 		old = { "Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4", "Body_CabinCarbon", "Body_Grille", "SteeringWheel_t17" },
 		cover = { Body_JambCover = true, Body_JambCover2 = true, Body_JambCover3 = true, Body_JambCover4 = true, Body_JambCover5 = true, Body_JambCover6 = true },
 		mirror = v(-0.00627, 0.44693, -0.10089),

@@ -3,7 +3,7 @@ from flank import *
 from keep import comps, take
 def top_field():
     d = []; r = resample(C['rail'], 160)
-    for s in (1, -1): d += [(s*(x-.012), y, z-.0055, 6. if y < 1.70 else .4) for x, y, z in r]
+    for s in (1, -1): d += [(s*(x-.012), y, z-.0055, 6. if y < 1.66 else .03) for x, y, z in r]+[(s*x, y, z, 1.) for x, y, z in ((.35, 1.935, 1.0835), (.50, 1.897, 1.0812), (.60, 1.864, 1.0785))]
     mids = [(-.198, 1.3285), (-.10, 1.363), (0, 1.386), (.2, 1.4075), (.4, 1.4185), (.55, 1.4205), (.75, 1.4155), (.95, 1.401), (1.1, 1.378), (1.234, 1.3455), (1.40, 1.292), (1.60, 1.219), (1.80, 1.1435), (1.969, 1.0805)]; m = np.array(mids); ys = np.linspace(-.198, 1.969, 60); from scipy.interpolate import PchipInterpolator
     d += [(0, y, float(z), 4.) for y, z in zip(ys, PchipInterpolator(m[:, 0], m[:, 1])(ys))]
     P, N = take('SeeThrough_Window_B'); k = (N[:, :, 2].mean(1) > .3)&(P[:, :, 1].max(1) < -.15); q = P[k].reshape(-1, 3)
@@ -30,7 +30,7 @@ def build(B):
     for p, h in ((ws, h1), (rw, h2)):
         panel(B, 'SeeThrough_Window_Screen', FT, p, r=.0012, depth=.0042, gu=XG, gv=YG, seg=.05, steps=2)
         panel(B, 'Body_TrimGloss', down(.0046), grow(p, -.0015), [ring_(big(h))], r=.0005, depth=.001, hdepth=.0008, gu=XG, gv=YG, seg=.05, steps=1); panel(B, 'Body_JambCover', flip(down(.0075)), grow(p, .012), [ring_(big(h))], r=.0004, depth=0, gu=XG[::2], gv=YG[::2], seg=.08, steps=1)
-        P, n = down(.0045)(densify(grow(p, .0035, 3), .07)); tube(B, 'Body_Rubber', P, .0032, 6, closed=True, up=(0, 0, 1))
+        P, n = down(.0085)(densify(grow(p, .0015, 3), .07)); tube(B, 'Body_Rubber', P, .0032, 6, closed=True, up=(0, 0, 1))
     # the fin on the roof: the M4's own, set on this roof
     P, N = take('Body_Trim_B'); l = comps(P); g = [i for i in range(l.max()+1) if (P[l == i][..., 1].min() > .9) and P[l == i][..., 2].min() > 1.25 and abs(P[l == i][..., 0]).max() < .1]
     from keep import rounder

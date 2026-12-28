@@ -107,7 +107,7 @@
    }
   },
   "say": [],
-  "stamp": "2f780bc5c1e9b56a49297b8e866b3077"
+  "stamp": "56e7c82da4b5fd63d0f0712a65ace673"
  },
  "nisun_gtr": {
   "hinge": {
@@ -241,7 +241,7 @@
    }
   },
   "say": [],
-  "stamp": "61416648ea979dc6caca884749370422"
+  "stamp": "e1274589f540a6311eccdffc060f596f"
  },
  "nisun_gtr_nismo": {
   "hinge": {
@@ -375,7 +375,7 @@
    }
   },
   "say": [],
-  "stamp": "0bfb4691ac4be8d8b1f70ad8406d8825"
+  "stamp": "0c460adb8feaf12ef1b12a87c88b01a5"
  },
  "nisun_r34": {
   "hinge": {
@@ -488,7 +488,7 @@
    "PedalGas only 7 degrees (floor or wall behind it)",
    "PedalClutch only 12 degrees (floor or wall behind it)"
   ],
-  "stamp": "c3ffaa5d3448e7ed411ba45a6bc0441e"
+  "stamp": "2aa06332304389e2e06c33861fa3b3a0"
  },
  "pleiad_gc8": {
   "hinge": {
@@ -598,7 +598,7 @@
    }
   },
   "say": [],
-  "stamp": "a20b736277b65fc57da66173d19bb80e"
+  "stamp": "599424b4592fb9f87d92b73f9447e6ee"
  },
  "pleiad_gdb": {
   "hinge": {
@@ -708,7 +708,7 @@
    }
   },
   "say": [],
-  "stamp": "9b4f770875ff8d11a9a81da7b23624d0"
+  "stamp": "51c1c676752660a61800af861bcae17e"
  },
  "pleiad_zc6": {
   "hinge": {
@@ -818,7 +818,7 @@
    }
   },
   "say": [],
-  "stamp": "cda465b547f956403419315162e501aa"
+  "stamp": "d60c62c3b91dec9c3a264780e71017c0"
  },
  "ronin_ct9a": {
   "hinge": {
@@ -930,7 +930,7 @@
   "say": [
    "PedalGas only 8 degrees (floor or wall behind it)"
   ],
-  "stamp": "70567c550e126f8c1a7fbf90d708883e"
+  "stamp": "6c4dc0d73fdca3dfb517f697e2460155"
  },
  "ronin_cz4a": {
   "hinge": {
@@ -1040,7 +1040,7 @@
    }
   },
   "say": [],
-  "stamp": "0c27d2fe5e37b3c4371bad72e0588795"
+  "stamp": "bdcb8d0f8732318c0449cb87ce78da1f"
  },
  "toyoka_ae86": {
   "hinge": {
@@ -1131,7 +1131,7 @@
    }
   },
   "say": [],
-  "stamp": "19be91306b828f29478f6753f011f5d6"
+  "stamp": "ee030550a5e16298987527c1a207af6a"
  },
  "toyoka_chaser": {
   "hinge": {
@@ -1241,7 +1241,7 @@
    }
   },
   "say": [],
-  "stamp": "7c0f4570928a61522e0fe9eac33a050c"
+  "stamp": "e70d7e5f6c1af300bc77bb9be40b7b15"
  },
  "toyoka_supra_mk4": {
   "hinge": {
@@ -1351,6 +1351,6 @@
    }
   },
   "say": [],
-  "stamp": "257200c592d9f54f6a4f1eeebd8cba06"
+  "stamp": "f29c7108847778bf2e3802638ea06045"
  }
 }

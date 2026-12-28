@@ -1,20 +1,780 @@
 {
  "id": "toyoka_supra_mk4",
  "looks": [
-  {"part": "Body_CabinCarbon", "all": true, "look": "hard", "colour": [31, 32, 34], "why": "centre panel and switch panels are plain grained charcoal on the real 1995 car, ours were coarse carbon weave"},
-  {"part": "Body_Grille4", "look": "keep", "tint": [80, 80, 84], "why": "cooler behind the front opening is nearly black on the photo (17, 17, 18), was bright metal"}
+  {
+   "part": "Body_CabinCarbon",
+   "all": true,
+   "look": "hard",
+   "colour": [
+    31,
+    32,
+    34
+   ],
+   "why": "centre panel and switch panels are plain grained charcoal on the real 1995 car, ours were coarse carbon weave"
+  },
+  {
+   "part": "Body_Grille4",
+   "look": "keep",
+   "tint": [
+    80,
+    80,
+    84
+   ],
+   "why": "cooler behind the front opening is nearly black on the photo (17, 17, 18), was bright metal"
+  }
  ],
  "cuts": [
-  {"part": "Body_Lamp", "mode": "split", "about": true, "boxes": [[-2.5, -0.36, 5.34, -2.29, -0.22, 5.82, 200], [2.29, -0.36, 5.34, 2.5, -0.22, 5.82, 200]], "look": "gloss", "colour": [165, 18, 20], "why": "rear side markers are red lenses on the car sold abroad, ours showed a grey checker pattern"},
-  {"part": "SeeThrough_Lens_Orange", "mode": "split", "glass": true, "about": true, "boxes": [[-2.5, -0.36, 5.34, -2.29, -0.21, 5.82, 212], [2.29, -0.36, 5.34, 2.5, -0.21, 5.82, 212]], "look": "lens_red", "why": "the glass over the rear side markers is red as well, was orange"},
-  {"part": "Body_Trim_p2", "at": [0, 0.12, -0.01], "mode": "split", "single": true, "about": true, "boxes": [[-1.721, -1.093, 6.637, -1.464, -0.842, 6.674, 96]], "look": "chrome", "why": "lip of the exhaust tip: a thin bright steel ring on the photo"},
-  {"part": "Body_Trim_p2", "at": [0, 0.12, -0.01], "mode": "split", "single": true, "about": true, "boxes": [[-1.705, -1.045, 6.157, -1.48, -0.89, 6.67, 268], [-1.672, -1.077, 6.157, -1.513, -0.858, 6.674, 92]], "look": "rubber", "colour": [10, 10, 11], "why": "the mouth of the tip is a sooty black hole on the real car, was a bright closed disc"},
-  {"part": "Body_Trim_p2", "at": [0, 0.12, -0.01], "mode": "split", "about": true, "boxes": [[-1.73, -1.11, 6.15, -1.45, -0.83, 6.68, 228]], "look": "chrome", "why": "outside of the exhaust tip is polished steel on the photo, were chalk grey"}
+  {
+   "part": "Body_Lamp",
+   "mode": "split",
+   "about": true,
+   "boxes": [
+    [
+     -2.5,
+     -0.36,
+     5.34,
+     -2.29,
+     -0.22,
+     5.82,
+     200
+    ],
+    [
+     2.29,
+     -0.36,
+     5.34,
+     2.5,
+     -0.22,
+     5.82,
+     200
+    ]
+   ],
+   "look": "gloss",
+   "colour": [
+    165,
+    18,
+    20
+   ],
+   "why": "rear side markers are red lenses on the car sold abroad, ours showed a grey checker pattern"
+  },
+  {
+   "part": "SeeThrough_Lens_Orange",
+   "mode": "split",
+   "glass": true,
+   "about": true,
+   "boxes": [
+    [
+     -2.5,
+     -0.36,
+     5.34,
+     -2.29,
+     -0.21,
+     5.82,
+     212
+    ],
+    [
+     2.29,
+     -0.36,
+     5.34,
+     2.5,
+     -0.21,
+     5.82,
+     212
+    ]
+   ],
+   "look": "lens_red",
+   "why": "the glass over the rear side markers is red as well, was orange"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    0,
+    0.12,
+    -0.01
+   ],
+   "mode": "split",
+   "single": true,
+   "about": true,
+   "boxes": [
+    [
+     -1.721,
+     -1.093,
+     6.637,
+     -1.464,
+     -0.842,
+     6.674,
+     96
+    ]
+   ],
+   "look": "chrome",
+   "why": "lip of the exhaust tip: a thin bright steel ring on the photo"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    0,
+    0.12,
+    -0.01
+   ],
+   "mode": "split",
+   "single": true,
+   "about": true,
+   "boxes": [
+    [
+     -1.705,
+     -1.045,
+     6.157,
+     -1.48,
+     -0.89,
+     6.67,
+     268
+    ],
+    [
+     -1.672,
+     -1.077,
+     6.157,
+     -1.513,
+     -0.858,
+     6.674,
+     92
+    ]
+   ],
+   "look": "rubber",
+   "colour": [
+    10,
+    10,
+    11
+   ],
+   "why": "the mouth of the tip is a sooty black hole on the real car, was a bright closed disc"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    0,
+    0.12,
+    -0.01
+   ],
+   "mode": "split",
+   "about": true,
+   "boxes": [
+    [
+     -1.73,
+     -1.11,
+     6.15,
+     -1.45,
+     -0.83,
+     6.68,
+     228
+    ]
+   ],
+   "look": "chrome",
+   "why": "outside of the exhaust tip is polished steel on the photo, were chalk grey"
+  },
+  {
+   "part": "Body_Trim_p1",
+   "at": [
+    0,
+    0.09,
+    -0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     0.838,
+     -0.865,
+     0.427,
+     1.325,
+     0.025,
+     1.144,
+     104
+    ],
+    [
+     -1.213,
+     -0.804,
+     0.566,
+     -0.778,
+     0.008,
+     1.23,
+     122
+    ],
+    [
+     1.035,
+     0.009,
+     1.154,
+     1.303,
+     0.756,
+     2.059,
+     348
+    ],
+    [
+     -1.215,
+     0.0,
+     1.237,
+     -0.946,
+     0.774,
+     2.059,
+     348
+    ],
+    [
+     -1.718,
+     -0.853,
+     0.408,
+     -1.027,
+     -0.651,
+     0.62,
+     126
+    ],
+    [
+     -1.242,
+     -0.159,
+     1.108,
+     -1.051,
+     0.061,
+     1.288,
+     144
+    ],
+    [
+     0.865,
+     -0.143,
+     1.016,
+     1.043,
+     0.064,
+     1.203,
+     144
+    ],
+    [
+     1.613,
+     -0.753,
+     0.328,
+     1.884,
+     -0.648,
+     0.52,
+     148
+    ],
+    [
+     -1.796,
+     -0.753,
+     0.449,
+     -1.524,
+     -0.648,
+     0.64,
+     148
+    ],
+    [
+     0.351,
+     -1.138,
+     0.333,
+     0.4,
+     -0.669,
+     0.496,
+     38
+    ],
+    [
+     -1.099,
+     -0.853,
+     0.407,
+     -0.941,
+     -0.794,
+     0.563,
+     108
+    ],
+    [
+     -0.985,
+     0.318,
+     1.955,
+     -0.819,
+     0.404,
+     2.005,
+     184
+    ],
+    [
+     0.808,
+     -0.869,
+     0.39,
+     0.944,
+     -0.828,
+     0.51,
+     166
+    ],
+    [
+     -0.855,
+     -0.869,
+     0.51,
+     -0.719,
+     -0.828,
+     0.63,
+     166
+    ],
+    [
+     0.45,
+     -0.717,
+     0.337,
+     0.474,
+     -0.647,
+     0.527,
+     20
+    ],
+    [
+     -0.386,
+     -0.717,
+     0.457,
+     -0.361,
+     -0.647,
+     0.647,
+     20
+    ],
+    [
+     1.08,
+     -0.795,
+     0.337,
+     1.137,
+     -0.792,
+     0.393,
+     40
+    ]
+   ],
+   "why": "belts, buckles and rails of the old racing seats: stand behind and under the new seats"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    0,
+    0.12,
+    -0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -1.236,
+     -0.865,
+     0.547,
+     -0.749,
+     0.013,
+     1.228,
+     144
+    ],
+    [
+     0.866,
+     -0.804,
+     0.446,
+     1.302,
+     0.02,
+     1.142,
+     142
+    ],
+    [
+     0.885,
+     0.027,
+     1.161,
+     1.188,
+     0.745,
+     2.061,
+     348
+    ],
+    [
+     -1.1,
+     0.019,
+     1.242,
+     -0.797,
+     0.758,
+     2.061,
+     164
+    ],
+    [
+     1.116,
+     -0.853,
+     0.288,
+     1.807,
+     -0.651,
+     0.5,
+     292
+    ],
+    [
+     0.442,
+     -0.854,
+     0.288,
+     1.101,
+     -0.652,
+     0.5,
+     128
+    ],
+    [
+     -1.013,
+     -0.854,
+     0.408,
+     -0.354,
+     -0.652,
+     0.621,
+     128
+    ],
+    [
+     1.14,
+     -0.142,
+     1.015,
+     1.33,
+     0.069,
+     1.207,
+     164
+    ],
+    [
+     -0.955,
+     -0.161,
+     1.109,
+     -0.777,
+     0.057,
+     1.285,
+     144
+    ],
+    [
+     0.366,
+     -0.75,
+     0.336,
+     0.629,
+     -0.643,
+     0.523,
+     128
+    ],
+    [
+     -0.541,
+     -0.75,
+     0.456,
+     -0.277,
+     -0.643,
+     0.643,
+     128
+    ],
+    [
+     -0.312,
+     -1.138,
+     0.453,
+     -0.262,
+     -0.669,
+     0.617,
+     38
+    ],
+    [
+     1.029,
+     -0.853,
+     0.286,
+     1.188,
+     -0.794,
+     0.442,
+     108
+    ],
+    [
+     -1.248,
+     -0.807,
+     0.52,
+     -1.093,
+     -0.766,
+     0.63,
+     166
+    ],
+    [
+     -1.063,
+     -0.797,
+     0.443,
+     -0.976,
+     -0.793,
+     0.528,
+     40
+    ]
+   ],
+   "why": "the other half of the old racing belts, buckles and rails"
+  },
+  {
+   "part": "Body_Trim_p1",
+   "at": [
+    0,
+    0.09,
+    -0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -0.34,
+     1.266,
+     -0.569,
+     0.288,
+     1.426,
+     -0.328,
+     24
+    ]
+   ],
+   "why": "old inside mirror of the left-hand car: the new mirror stands there"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    -2.31,
+    0.12,
+    0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -1.995,
+     0.253,
+     -1.222,
+     -1.777,
+     0.469,
+     -1.087,
+     427
+    ],
+    [
+     -1.995,
+     0.646,
+     -1.475,
+     -1.838,
+     0.76,
+     -1.237,
+     204
+    ],
+    [
+     -2.039,
+     0.103,
+     -1.087,
+     -1.916,
+     0.226,
+     -1.009,
+     202
+    ],
+    [
+     -2.093,
+     0.448,
+     -1.071,
+     -2.052,
+     0.61,
+     -0.913,
+     183
+    ],
+    [
+     -2.001,
+     0.688,
+     -1.717,
+     -1.871,
+     0.75,
+     -1.599,
+     124
+    ]
+   ],
+   "why": "black copy of the left-hand car's vent ring, knob and corner slot: stands in front of the new dash end"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    -2.31,
+    0.12,
+    0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -2.024,
+     -0.467,
+     -0.389,
+     -1.948,
+     -0.369,
+     -0.077,
+     126
+    ],
+    [
+     -2.046,
+     -0.375,
+     -0.233,
+     -1.949,
+     -0.284,
+     -0.102,
+     36
+    ]
+   ],
+   "why": "black copy of the old handle and switch: pokes into the new handle hollow"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    2.34,
+    0.12,
+    0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     2.052,
+     0.448,
+     -1.071,
+     2.093,
+     0.61,
+     -0.913,
+     183
+    ],
+    [
+     1.871,
+     0.688,
+     -1.717,
+     2.002,
+     0.75,
+     -1.599,
+     124
+    ]
+   ],
+   "why": "the same copies, right door"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    2.34,
+    0.12,
+    0.01
+   ],
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     1.948,
+     -0.467,
+     -0.389,
+     2.024,
+     -0.369,
+     -0.077,
+     126
+    ],
+    [
+     1.949,
+     -0.375,
+     -0.233,
+     2.046,
+     -0.284,
+     -0.102,
+     36
+    ]
+   ],
+   "why": "the same, right door"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    2.34,
+    0.12,
+    0.01
+   ],
+   "mode": "drop",
+   "boxes": [
+    [
+     2.295,
+     0.571,
+     -1.245,
+     2.848,
+     1.053,
+     -0.599,
+     1029
+    ]
+   ],
+   "about": true,
+   "why": "black copy of the mirror shell peeks out round it"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    2.37,
+    0.66,
+    0.02
+   ],
+   "mode": "drop",
+   "boxes": [
+    [
+     2.413,
+     0.752,
+     -0.921,
+     2.827,
+     1.021,
+     -0.645,
+     97
+    ]
+   ],
+   "about": true,
+   "why": "bits inside the door mirror poke through its glass and shell"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    -2.31,
+    0.12,
+    0.01
+   ],
+   "mode": "drop",
+   "boxes": [
+    [
+     -2.848,
+     0.571,
+     -1.245,
+     -2.295,
+     1.053,
+     -0.599,
+     1029
+    ]
+   ],
+   "about": true,
+   "why": "black copy of the mirror shell peeks out round it"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "at": [
+    -2.37,
+    0.66,
+    0.02
+   ],
+   "mode": "drop",
+   "boxes": [
+    [
+     -2.827,
+     0.752,
+     -0.921,
+     -2.413,
+     1.021,
+     -0.645,
+     97
+    ]
+   ],
+   "about": true,
+   "why": "bits inside the door mirror poke through its glass and shell"
+  }
  ],
  "pictures": [
-  {"part": ["Body_Cabin_p1", "Body_Cabin_p2", "Body_Cabin_p3", "Body_Cabin_p4"], "all": true, "png": "toyoka_supra_mk4_cabin.png", "kind": "colour", "why": "doors are black vinyl and seats dark grey cloth (24, 35, 36 on the photo), were bright blue; dash is charcoal, was a lighter grey. Same picture otherwise, body and both doors"},
-  {"part": "Body_Lamp", "png": "toyoka_supra_mk4_lamp.png", "kind": "colour", "why": "front indicators and front side markers are a deep red-amber with ribs on the photo (215, 75, 20), clearly darker than the orange paint; ours were washed out, and one flat orange vanished in the paint. Only their places in the picture are changed, the tail lamps' places are as before"},
-  {"part": "Body_Plate", "at": [0, -0.09, 6.62], "png": "ronin_cz4a_plate.png", "kind": "colour", "why": "real maker's name on the plate behind ours: plain now, light grey"}
+  {
+   "part": [
+    "Body_Cabin_p1",
+    "Body_Cabin_p2",
+    "Body_Cabin_p3",
+    "Body_Cabin_p4"
+   ],
+   "all": true,
+   "png": "toyoka_supra_mk4_cabin.png",
+   "kind": "colour",
+   "why": "doors are black vinyl and seats dark grey cloth (24, 35, 36 on the photo), were bright blue; dash is charcoal, was a lighter grey. Same picture otherwise, body and both doors"
+  },
+  {
+   "part": "Body_Lamp",
+   "png": "toyoka_supra_mk4_lamp.png",
+   "kind": "colour",
+   "why": "front indicators and front side markers are a deep red-amber with ribs on the photo (215, 75, 20), clearly darker than the orange paint; ours were washed out, and one flat orange vanished in the paint. Only their places in the picture are changed, the tail lamps' places are as before"
+  },
+  {
+   "part": "Body_Plate",
+   "at": [
+    0,
+    -0.09,
+    6.62
+   ],
+   "png": "ronin_cz4a_plate.png",
+   "kind": "colour",
+   "why": "real maker's name on the plate behind ours: plain now, light grey"
+  }
  ],
  "left": [
   "tail lamps: the two middle ones red (185, 15, 25), high brake lamp clear and ribbed: tail lamp helper",

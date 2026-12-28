@@ -4,7 +4,7 @@ import ct9a as E
 from ct9a import facing, rays, lay
 from nisun_gtr import ribbon, res, Lay
 BLK, TOP, SOFT, LOW, HOLE = (43, 44, 47), (45, 46, 49), (36, 37, 39), (26, 26, 28), (8, 8, 9)
-CARB = (62, 63, 67); CX = -.370
+CARB = (104, 105, 110); CX = -.370
 def on(c, name, g, box):
     """Lays a picture on a shape by its local x, y; box = (x0, y0, x1, y1)."""
     u = c.sheet.uv[name]; V = g[0]; return V, g[1], np.stack([u[0]+(V[:, 0]-box[0])/(box[2]-box[0])*(u[2]-u[0]), u[1]+(V[:, 1]-box[1])/(box[3]-box[1])*(u[3]-u[1])], 1)
@@ -45,7 +45,7 @@ def louvre(c, f, w, h, n=4):
     """A vent of this car: thin satin bars in front, dark blades behind, a bright grip in the middle."""
     c.add('Hard', recess(rect(w, h, .004, 2), .034, .001), (10, 10, 11), f)
     for x in np.linspace(-w/2, w/2, 7)[1:-1]: c.add('Hard', bar(.0018, h, .008, faces='FLR'), (17, 17, 19), f.at(x, 0, -.016))
-    for i in range(n): y = -h/2+h*(i+.5)/n; c.add('Hard', bar(w-.001, .0050, .012, faces='FUD'), (22, 22, 24), f.at(0, y, -.0030).turn('x', -14)); c.add('Detail', bar(w-.0012, .0030, .0040, .0009), fr=f.at(0, y, .0008), sw='satin')
+    for i in range(n): y = -h/2+h*(i+.5)/n; c.add('Hard', bar(w-.001, .0050, .012, faces='FUD'), (22, 22, 24), f.at(0, y, -.0030).turn('x', -14)); c.add('Detail', bar(w-.0012, .0030, .0040, .0009), fr=f.at(0, y, .0008), sw='chrome')
     c.add('Detail', rbox(.030, .0066, .0090, .0026), fr=f.at(0, -h/2+h*(1.5 if n < 5 else 2.5)/n, .0044), sw='chrome')
 def thumb(c, f):
     """The little ribbed wheel in its slot."""
@@ -54,11 +54,11 @@ def band(c):
     xs = np.r_[np.linspace(-.70, -.50, 6), np.linspace(-.16, .16, 5), np.linspace(.22, .70, 9)]; ys = (.06, .085, .11, .14, .17)
     f = Fr((0, 0, 0)); c.add('Gloss', plate(BR, .016, .0050, [(SH, .016, .0022)], seg=2, xs=xs, ys=ys, bend=zb), CARB, f, 60); c.add('Gloss', plate(BL, .016, .0050, seg=2, xs=xs, ys=ys, bend=zb), CARB, f, 60)
     # vents in one silver frame, the square clock between them
-    V = Fr.look((0, .0860, zb(0, .086)+.0085), (0, .20, 1)); hs = [(rect(.100, .0500, .005, 3, s*.0765, 0), .008, .0016) for s in (-1, 1)]; c.add('Detail', plate(UO, .012, .0034, hs, seg=2), fr=V, sw='satin', crease=50)
+    V = Fr.look((0, .0860, zb(0, .086)+.0108), (0, .20, 1)); hs = [(rect(.100, .0500, .005, 3, s*.0765, 0), .008, .0016) for s in (-1, 1)]; c.add('Detail', plate(UO, .012, .0034, hs, seg=2), fr=V, sw='satin', crease=50)
     for s in (-1, 1): louvre(c, V.at(s*.0765, 0, 0), .100, .0500, 4); thumb(c, V.at(s*.1365, 0, 0))
     K = V.at(0, -.0005, .0060); c.add('Detail', plate(rect(.0440, .0520, .004, 3), .008, .0016), fr=K, sw='gloss'); picture(c, 'clock', K.at(0, 0, .0042), .0400, .0400, .004, .004, .0008); c.look('cls63Clock', fg=(228, 230, 232), cap=(180, 182, 186), painted=True); c.screen('needle', 'cls63Clock', K.at(0, 0, .0042), .0360, .0360, glass=False)
     for s in (-1, 1):
-        x = s*.6300; f = Fr.look((x, .1080, float(zb(x, .108))+.0070), (-s*.10, .20, 1)); o = rect(.150, .0700, .012, 4); c.add('Detail', plate(o, .012, .0034, [(rect(.106, .0500, .005, 3, s*.0120, 0), .008, .0016)], seg=2), fr=f, sw='satin', crease=50); louvre(c, f.at(s*.0120, 0, 0), .106, .0500, 4); thumb(c, f.at(-s*.0580, 0, 0))
+        x = s*.6300; f = Fr.look((x, .1080, float(zb(x, .108))+.0094), (-s*.10, .20, 1)); o = rect(.150, .0700, .012, 4); c.add('Detail', plate(o, .012, .0034, [(rect(.106, .0500, .005, 3, s*.0120, 0), .008, .0016)], seg=2), fr=f, sw='satin', crease=50); louvre(c, f.at(s*.0120, 0, 0), .106, .0500, 4); thumb(c, f.at(-s*.0580, 0, 0))
     # the screen: a hood of dark mesh, wider on the passenger's side
     S = Fr.look((0, .1640, -.6000), (0, .16, 1)); q = S.inv(np.c_[SH, zb(SH[:, 0], SH[:, 1])-.014]); c.add('Detail', facing(grid(np.array([S(q), S(np.c_[inset(q[:, :2], .004), 0*q[:, 0]+.001])]), cv=True), (0, 0, 1)), sw='dark'); i = inset(q[:, :2], .004); m = plate(i, .003, .0004, uvbox=(-.14, -.05, -.14+.06*5, -.05+.06*5, 0, 0, 1, 1)); st = m[0][:, :2]*1.; T = st[m[1]]; u = c.sheet.uv['mesh']; k = T-np.floor(T.min(1)/.06)[:, None]*.06
     tri = m[0][m[1]]; tri, w = split(tri, .05); T = tri[..., :2]; k = np.clip((T-np.floor(T.min(1)/.06)[:, None]*.06)/.0601, .01, .99) if False else np.clip((T-T.min(1)[:, None])/.0601, .01, .99); c.add('Detail', (tri.reshape(-1, 3), np.arange(len(tri)*3).reshape(-1, 3), (A(u[0], u[1])+k*A(u[2]-u[0], u[3]-u[1])).reshape(-1, 2)), fr=S)

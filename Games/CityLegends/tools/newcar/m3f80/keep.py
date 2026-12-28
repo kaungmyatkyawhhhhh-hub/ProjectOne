@@ -38,7 +38,7 @@ WING = L([(.20, -.760), (.265, -.752), (.35, -.772), (.5, -.796), (.65, -.803), 
 SILL = L([(-.80, .2635), (-.77, .2650), (-.40, .2830), (.45, .309), (1.04, .347)]); SEAM = L([(1.5, .605), (1.627, .637), (2.05, .745), (2.075, .760), (2.088, .782), (2.0885, .800), (2.098, .797), (2.118, .787), (2.144, .780), (2.18, .777), (2.6, .777)])
 FY = L([(z, y+.0015) for x, y, z in C['frame'] if y < -.4])                       # the window frame's front line: the wing runs up to it, as far as the short joint with the A-pillar
 def f_front(p):
-    from flank import FRONT, GAP; i = np.argsort(FRONT[:, 1]); WING = lambda z: np.where(z > .272, np.minimum(np.interp(z, FRONT[i, 1], FRONT[i, 0])-GAP, globals()['WING'](z)), globals()['WING'](z))
+    from flank import FRONT, GAP; i = np.argsort(FRONT[:, 1]); WING = lambda z: np.where(z > .2645, np.minimum(np.interp(z, FRONT[i, 1], FRONT[i, 0])-GAP, globals()['WING'](z)), globals()['WING'](z))
     y, z = p[:, 1], p[:, 2]; w = np.where(z > .8935, np.maximum(FY(z), WING(.8935)), WING(np.minimum(z, .8935))); a, b = np.array([-.6035, .9635]), np.array([-.640, 1.0005]); t = b-a; n = np.array([-t[1], t[0]])/np.hypot(*t)
     return np.maximum(np.maximum(y-w, np.where(z > .93, (y-a[0])*-n[0]+(z-a[1])*-n[1], -1)), y+.55)
 def f_sill(p): return np.maximum(np.maximum(p[:, 2]-SILL(p[:, 1]), -(p[:, 1]-WING(np.minimum(p[:, 2], .27)))), p[:, 1]-1.2)
@@ -78,10 +78,15 @@ def build():
     P, N = take('Body_Paint_B'); l = comps(P); lo = np.array([P[l == i].reshape(-1, 3).min(0) for i in range(l.max()+1)]); hi = np.array([P[l == i].reshape(-1, 3).max(0) for i in range(l.max()+1)]); body = l == np.bincount(l).argmax()
     small = ~body&(hi[l][:, 1] < -.7)|(~body&(lo[l][:, 1] > 2.2)&(hi[l][:, 2] < .65)&~((lo[l][:, 0] > -.47)&(hi[l][:, 0] < -.38)))
     for n, f in (('Body_Paint_Front', f_front), ('Body_Paint_BumperR', f_rear)): add(n, *rounder(*clip(P[body], N[body], f), 2, 4.5))
-    m = small&(hi[l][:, 1] < 0); add('Body_Paint_Front', *rounder(P[m], N[m], 2, 4.5)); m = small&(hi[l][:, 1] > 0); add('Body_Paint_BumperR', P[m], N[m])
+    from bonnet import smooth; m = small&(hi[l][:, 1] < 0); add('Body_Paint_Front', *smooth(*rounder(P[m], N[m], 2, 4.5))); m = small&(hi[l][:, 1] > 0); add('Body_Paint_BumperR', P[m], N[m])
     others(add)
     for k in ('Body_JambCover', 'Body_Under', 'Body_Trim'):     # slivers of the M4's inner wing that would show through the skin next to the bonnet line
-        for v in range(len(D[k])): P, N = D[k][v]; q = P.copy(); q[..., 0] = abs(q[..., 0]); m = ~((q[..., 0] > .74)&(q[..., 0] < .81)&(q[..., 1] > -.92)&(q[..., 1] < -.70)&(q[..., 2] > .855)).all(1); D[k][v] = (P[m], N[m])
+        for v in range(len(D[k])): P, N = D[k][v]; q = P.copy(); q[..., 0] = abs(q[..., 0]); q = q.mean(1)[:, None]; m = ~((q[..., 0] > .735)&(q[..., 0] < .82)&(q[..., 1] > -.93)&(q[..., 1] < -.70)&(q[..., 2] > .85)).all(1); D[k][v] = (P[m], N[m])
+    for v in range(len(D['Body_JambCover'])):                  # the M4's seat shells go: the inside is another job
+        P, N = D['Body_JambCover'][v]; l = comps(P); lo, hi = (np.array([f(P[l == i].reshape(-1, 3)) for i in range(l.max()+1)]) for f in (lambda q: q.min(0), lambda q: q.max(0))); seat = (lo[:, 2] > .36)&(hi[:, 2] < .62)&(lo[:, 1] > -.4)&(hi[:, 1] < .35)|((lo[:, 2] > .22)&(hi[:, 2] < .6)&(lo[:, 1] > .45)&(hi[:, 1] < 1.12)); D['Body_JambCover'][v] = (P[~seat[l]], N[~seat[l]]); print('seats off', int(seat[l].sum()))
+    for k in ('L|Body_Mirror', 'R|Body_Mirror'):
+        for v in range(len(D[k])): D[k][v] = (D[k][v][0]+[0, .0028, 0], D[k][v][1])
+    for k, d in (('Body_LampRed', .0008), ('SeeThrough_LensRed', .0027)): D[k] = [(P+[0, d*1., 0], N) for P, N in D[k]]        # reflectors: 3.7 mm between paint, red plate and lens
     from flank import F
     for P, N in D['Body_Paint_Front']:                          # the wing's foot meets the A-pillar's own sheet at the short joint
         q = P.reshape(-1, 3); s = np.sign(q[:, 0]); y, z = q[:, 1], q[:, 2]; a, b = np.array([-.6035, .9635]), np.array([-.640, 1.0005]); t = np.clip(((y-a[0])*(b-a)[0]+(z-a[1])*(b-a)[1])/((b-a)@(b-a)), 0, 1); d = np.hypot(y-a[0]-t*(b-a)[0], z-a[1]-t*(b-a)[1]); w = np.clip(1-d/.09, 0, 1)**1.5*((abs(q[:, 0]) > .69)&(z > .93)); q[:, 0] += s*w*np.clip(F(y, z)-abs(q[:, 0]), -.02, .02)

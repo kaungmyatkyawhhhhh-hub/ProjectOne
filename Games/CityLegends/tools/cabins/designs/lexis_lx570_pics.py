@@ -6,12 +6,12 @@ def fft_noise(n, m, fx, fy, seed):
     w = np.random.default_rng(seed).normal(size=(n, m)); X = np.fft.fftfreq(m)*m; Y = (np.fft.fftfreq(n)*n)[:, None]; q = np.real(np.fft.ifft2(np.fft.fft2(w)*np.exp(-(X/fx)**2-(Y/fy)**2))); return q/q.std()
 def paint(p, a): p.I[0] = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); p.D[0] = ImageDraw.Draw(p.I[0])
 def woodpic(p):
-    """Ebony: dark, with fine red-brown stripes along x that wander and fade; 120 x 60 mm, repeats."""
-    w, h = p.I[0].size; W, H = w//4, h//4; wob = fft_noise(H, W, 1.6, 2.2, 3)*1.1; yy = np.arange(H)[:, None]+wob*H/60; line_ = fft_noise(1, 256, 44, 1, 11)[0]; s = np.interp(yy % H, np.linspace(0, H, 257), np.r_[line_, line_[0]]); s = s*(.70+.30*fft_noise(H, W, 3, 9, 7)); fine = fft_noise(H, W, 7, 60, 5)
-    t = np.clip(.5+.42*s+.07*fine, 0, 1)[..., None]; a = A(17, 11, 10)*(1-t)+A(70, 40, 31)*t; paint(p, np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(float))
+    """Ebony: dark, with fine red-brown stripes along x that wander and fade; a piece of 100 x 40 mm, twice each way."""
+    w, h = p.I[0].size; W, H = w//8, h//8; wob = fft_noise(H, W, 1.6, 2.2, 3)*.9; yy = np.arange(H)[:, None]+wob*H/40; line_ = fft_noise(1, 256, 24, 1, 11)[0]; s = np.interp(yy % H, np.linspace(0, H, 257), np.r_[line_, line_[0]]); s = s*(.70+.30*fft_noise(H, W, 3, 6, 7)); fine = fft_noise(H, W, 5, 40, 5)
+    t = np.clip(.42+.42*s+.07*fine, 0, 1)[..., None]; a = np.tile(A(16, 11, 10)*(1-t)+A(68, 41, 32)*t, (2, 2, 1)); paint(p, np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(float))
 def perfpic(p):
     """Cabernet leather with small holes in shifted rows, 4 mm apart, and the soft grain of the skin; 60 x 60 mm, repeats."""
-    w, h = p.I[0].size; g = np.asarray(Image.fromarray((fft_noise(h//4, w//4, 30, 30, 2)).astype(np.float32)).resize((w, h), Image.BICUBIC)); c = np.asarray(Image.fromarray((fft_noise(h//4, w//4, 3, 3, 9)).astype(np.float32)).resize((w, h), Image.BICUBIC)); a = A(151, 50, 36)*(1+.035*g+.030*c)[..., None]
+    w, h = p.I[0].size; g = np.asarray(Image.fromarray((fft_noise(h//4, w//4, 30, 30, 2)).astype(np.float32)).resize((w, h), Image.BICUBIC)); c = np.asarray(Image.fromarray((fft_noise(h//4, w//4, 3, 3, 9)).astype(np.float32)).resize((w, h), Image.BICUBIC)); a = A(151, 50, 36)*(1+.035*g)[..., None]
     x, y = np.meshgrid((np.arange(w)+.5)/w*60, (np.arange(h)+.5)/h*60); d = np.minimum(np.hypot((x+2) % 4-2, (y+2) % 4-2), np.hypot(x % 4-2, y % 4-2)); a = a*(1-.50*np.clip((.80-d)/.45, 0, 1))[..., None]; paint(p, a)
 def stitch(base, th, two=False):
     """A sewn joint: a dark fold and thread beside it, 100 x 9.4 mm."""

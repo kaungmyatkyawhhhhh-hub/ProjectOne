@@ -48,21 +48,21 @@ def build(B, right_only=None):
             T = Bag(); fl = FLAP if right else None; panel(T, 'Body_Paint_Side', FS, o, h+([fl] if right else []), r=.0035, depth=.030, dirn=wall(.12), hdepth=.010, gu=GY, gv=GZ, seg=.018)
             if right: panel(T, 'Body_Paint_Side', FS, grow(fl, -.0022), r=.002, depth=.010, gu=GY, gv=GZ); panel(T, 'Body_JambCover', innx(.010), grow(fl, .003), r=.0004, depth=.0006, gu=GY, gv=GZ)
             put(B, T, right)
-    yy = np.linspace(-.764, 1.034, 50); bot = lambda y: np.interp(y, [-.77, -.5, 1.04], [.1695, .1775, .200]); sl = np.vstack([np.stack([yy, bot(yy)], 1), np.stack([yy, SILL(yy)-.0008], 1)[::-1]])
+    yy = np.linspace(-.758, 1.034, 50); bot = lambda y: np.interp(y, [-.77, -.5, 1.04], [.1695, .1775, .200]); sl = np.vstack([np.stack([yy, bot(yy)], 1), np.stack([yy, SILL(yy)-.0008], 1)[::-1]])
     panel(B, 'Body_Paint_Sill', FSILL, sl, r=.004, depth=.030, gu=np.arange(-.8, 1.1, .1), gv=np.arange(.16, .36, .011), seg=.05, **K)
     trim = big(W.difference(inner.buffer(.0015)).difference(below.buffer(.0055))); o = pieces(trim.buffer(-.0008), 1e-5)[0]; panel(B, 'Body_TrimGloss', innx(.0025), o[0], o[1], r=.002, depth=.024, gu=GY[::2], gv=GZ[::2], seg=.035, steps=1, **K)
-    panel(B, 'Body_TrimGloss', innx(.0065), [(-.722, .884), (-.69, .889), (-.655, .905), (-.632, .940), (-.640, .945), (-.700, .908)], r=.001, depth=.012, seg=.03, steps=1, **K)      # black corner where wing, door and window frame meet
+    panel(B, 'Body_TrimGloss', innx(.0065), ring_(big(Polygon([(-.722, .884), (-.69, .889), (-.655, .905), (-.632, .940), (-.640, .945), (-.700, .908)]).difference(unary_union(DOOR).buffer(.003)))), r=.001, depth=.012, seg=.03, steps=1, **K)      # black corner where wing, door and window frame meet
     for tag, s, f, d, gl in (('L|', SKIN[0], FRAME[0], DOOR[0], [G1]), ('L2|', SKIN[1], FRAME[1], DOOR[1], [G2, G3])):
         panel(B, tag+'Body_Paint_Door', dished, cutgap(s), r=.0035, depth=.040, dirn=wall(.30), gu=gy, gv=gz, seg=.018, **K)
         panel(B, tag+'Body_TrimGloss', innx(.0032), cutgap(f, .0018), gl, r=.0025, depth=.026, dirn=wall(.30), hr=.002, hdepth=.010, gu=GY, gv=GZ, seg=.03, steps=2, **K)
-        panel(B, tag+'Body_JambCover', flip(innx(.0385)), cutgap(s.buffer(.0), .013), r=.0004, depth=-.0, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.05, **K); panel(B, tag+'Body_JambCover', flip(innx(.0285)), cutgap(f, .009), [grow(g, .004) for g in gl], r=.0004, depth=0, hdepth=-.012, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.05, **K)
+        panel(B, tag+'Body_JambCover', flip(innx(.0385)), cutgap(s.buffer(.0), .021), r=.0004, depth=-.0, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.05, **K); panel(B, tag+'Body_JambCover', flip(innx(.0285)), cutgap(f, .009), [grow(g, .004) for g in gl], r=.0004, depth=0, hdepth=-.012, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.05, **K)
         for g in gl:
             panel(B, tag+'Body_Rubber', innx(.0085), grow(g, .002), [grow(g, -.0055)], r=.0015, depth=.004, hr=.0015, hdepth=.005, gu=GY, gv=GZ, seg=.04, steps=1, **K); panel(B, tag+'SeeThrough_Window', innx(.0125), grow(g, .001), r=.0004, depth=.0008, gu=GY, gv=GZ, seg=.06, steps=1, **K)
     hole = [big(d.buffer(-.026)) for d in DOOR]; r = big(unary_union([d.buffer(.013) for d in DOOR]).difference(unary_union(hole)))
     strips = [Polygon(np.vstack([l-[.016, 0], (l+[.095, 0])[::-1]])).buffer(0).intersection(d.buffer(.013)) for l, d in ((FRONT, DOOR[0]), (MID, DOOR[1]))]; dz = unary_union(strips).intersection(below.buffer(-.02))   # ahead of each door's front edge the shut face lies deeper: the edge swings in there
     R_ = r.difference(dz).simplify(.0012)            # above the belt the shut face is black, so the line between the door frames reads black
     for name, zone in (('Body_Paint_Jamb', R_.intersection(below)), ('Body_TrimGloss', R_.difference(below))):
-        for o, h in pieces(zone, .0005): panel(B, name, innx(.0465 if 'Paint' in name else .0365), o, h, r=.0006, depth=.060, hr=.004, hdepth=.050, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.07, steps=1, **K)
+        for o, h in pieces(zone, .0005): panel(B, name, innx(.0465), o, h, r=.0006, depth=.060, hr=.004, hdepth=.050, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.07, steps=1, **K)
     for o, h in pieces(dz.simplify(.001), .0005): panel(B, 'Body_Paint_Jamb', innx(.1020), grow(o, .006), h, r=.0006, depth=.010, gu=np.arange(-1, 2.4, .13), gv=np.arange(.25, 1.46, .075), seg=.07, steps=1, **K)
     for d in DOOR: P, n = innx(.0465)(densify(ring_(big(d.buffer(-.018))), .08)); P, n = P, n; tube(B, 'Body_Seal', P-n*np.where(shapely.contains_xy(dz.buffer(.004), P[:, 1], P[:, 2]), .0555, 0)[:, None], .0032, 6, closed=True, up=(1, 0, 0), **K)
     for tag, y0, y1, z0, z1 in (('L|', .034, .279, .8109, .8206), ('L2|', .990, .1+1.139, .8693, .8797)): handle(B, tag, y0, y1, z0, z1)
@@ -88,7 +88,8 @@ for t_, l_ in (('L', FRONT), ('L2', MID)):          # the door axis lies in the 
 def clear_doors(P):                                # what is left of the M4 behind the door openings goes back behind the shut faces
     from shapely import contains_xy; g = unary_union([d.buffer(.014) for d in DOOR]).intersection(below.buffer(.01)); p = P.reshape(-1, 3).copy()
     for _ in range(1): X = F(p[:, 1], p[:, 2]); k = contains_xy(g, p[:, 1], p[:, 2])&(X-abs(p[:, 0]) < .105)&(X-abs(p[:, 0]) > -.02); p[k, 0] = np.sign(p[k, 0])*(X[k]-.105)
-    print('cleared', int(k.sum())); return p.reshape(-1, 3, 3)
+    t = p.reshape(-1, 3, 3); w = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1/3, 1/3, 1/3], [.7, .15, .15], [.15, .7, .15], [.15, .15, .7]]); q = np.einsum('kb,tbc->tkc', w, t); d = F(q[..., 1], q[..., 2])-abs(q[..., 0]); bad = (contains_xy(g, q[..., 1], q[..., 2])&(d < .085)&(d > -.05)).any(1)
+    print('cleared', int(k.sum()), 'gone', int(bad.sum())); t[bad] = t[bad][:, :1]; return t        # a triangle that still crosses a door opening shrinks to nothing (pack.py drops it)
 def flap():
     global FLAP; from over import View; v = View('a02'); q = []
     for x, y in ((654, 311), (748, 309), (752, 369), (668, 371)):

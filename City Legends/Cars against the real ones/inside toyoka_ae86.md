@@ -39,9 +39,13 @@ Wheel, five needles, three pedals, gear lever, hand brake, the one stalk on the 
 - Picture search for Japanese auctions of early red door cards and back seats
 
 ## Result and weak points
-- 44,809 triangles with the cover (limit 45,000), 21 parts. Flicker 10.5 cm2, biggest spot 2.6 cm2: both pass. Three compare rounds done offline.
+- 44,844 triangles with the cover (limit 45,000), 22 parts. Flicker 19.3 cm2, biggest spot 3.1 cm2: both pass. Four compare rounds done offline.
 - Changed after round 1: dials larger and darker, brighter red, readable climate signs with the blue and green keys. After round 2: finer vents, white line on the two big knobs.
-- Middle vents still look a little like a net from close by; the roof looks dark; carpet has soft blotches, no pile; rear roof edges have closing strips that stand out up to 28 mm in one place.
-- 60 thin sight lines still reach bare body, mostly at the door ledge.
+- **Repair round (28 Dec):** rubber strips pulled inside the body (`tuck`: 95 points outside before, 0 now), door ledges closed with thin black skins (`ledge`), six real blades in each middle vent, even carpet in the carpet material.
+- `build.py` still counts 42 sight lines on bare body. It also counts black backs that the game does not draw; drawn as in the game, the door ledge shows no paint or daylight. Left over: a sliver low beside the left back seat, and paint in the shut door's rear gap. The roof looks dark, and the maroon edge of the dash is a little jagged by the clock.
 - Not seen in the game yet: light at night, moving needles, dial lamps, the clock, edges that exist only in Studio.
 - For the main session: add `toyoka_ae86` to the right-hand lists (`rhd_hooks.py`, `CarBuilder.RIGHT_HAND`) if it is not there.
+
+## In the game (28 Dec, version 3184)
+Seen in a Play from the driver's seat: right-hand wheel, red panels, orange numbers past 100, clock and needles live.
+Not checked: doors open, night, a phone, a judge who did not build it.

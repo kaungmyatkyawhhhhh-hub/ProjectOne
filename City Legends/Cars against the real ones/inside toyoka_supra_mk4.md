@@ -35,3 +35,7 @@ Our design: `Games/CityLegends/tools/cabins/designs/toyoka_supra_mk4.py`. No pic
 - The old inside of this car was a very exact copy, only left-handed and full of racing parts. Mirrored, cut free of the racing parts, sorted by stuff and thinned to less than half it became the big skins; everything one looks at closely is new.
 - build.py paints cloth black where it is seen through a door gap. Seats that reach past 50 cm from the middle get the tag `band`, or they come out in patches.
 - The black backs behind the windscreen pillars must stay: the paint in front has thin cracks.
+
+## In the game (28 Dec, version 3184)
+Seen in a Play. Two faults found and repaired: loose trim pieces poked through both door mirrors, and a black copy of the mirror shell peeked out round them (four more CarFix cuts). Leather made duller (soft_leather_r2). The carfix rows and right-hand drive named above are in.
+Not checked: doors open, night, a phone, a judge who did not build it.

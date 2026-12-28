@@ -11,10 +11,15 @@ from nisun_gtr import ribbon, res, Lay
 ID = 'lexis_lx570'
 BLK, TOP, SOFT, LOW, HOLE = (44, 44, 46), (50, 50, 52), (36, 36, 38), (27, 27, 29), (8, 8, 9)
 RED, RED2 = (150, 47, 34), (138, 42, 31)                                                     # Cabernet leather, smooth
-ROOF, ROOF2, CARPET, WHITE_ = (172, 166, 158), (156, 150, 143), (27, 27, 30), (224, 226, 226)
+ROOF, ROOF2, CARPET, WHITE_ = (208, 201, 191), (194, 187, 177), (27, 27, 30), (224, 226, 226)
 WOOD = (40, 24, 20)
 CX, SX = -.385, .395                                                                         # the driver's middle; the middle of the front seats
-E.REP.update(perf=A(.060, .060), wood=A(.120, .060), skr=.050, skb=.050)
+PQ = dict(perf=A(.004, .004), wood=A(.100, .040), skr=A(.010, .010), skb=A(.010, .010))              # how often a picture repeats; each picture is longer than that by a whole cell of the net
+_tiled = E.tiled
+def tiled(c, look, st):
+    if look not in PQ: return _tiled(c, look, st)
+    u, S = c.sheet.uv[look], A(*c.sheet.size_m[look]); st = st-np.floor(st.min(1)/PQ[look]+1e-6)[:, None]*PQ[look]; return A(u[0], u[1])+np.clip(st/S, .002, .998)*A(u[2]-u[0], u[3]-u[1])
+E.tiled = tiled
 LOOKS = dict(R=('Leather', RED), r=('Leather', RED2), P=('Detail', 'perf'), k=('Leather', (62, 18, 14)), B=('Leather', BLK), T=('Leather', TOP), S=('Leather', SOFT), L=('Leather', LOW), W=('Detail', 'wood'), g=('Detail', ('sw', 'gloss')), s=('Detail', ('sw', 'satin')), o=('Leather', (12, 12, 13)), f=('Detail', 'skr'), b=('Detail', 'skb'), d=('Detail', ('sw', 'dark')))
 
 def on(c, name, g, box):

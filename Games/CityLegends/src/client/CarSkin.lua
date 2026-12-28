@@ -365,6 +365,19 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	toyoka_supra_mk4 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.1215, 0.0074, -0.2342), face = Vector3.new(0.0001, 0.1565, 0.9877), length = 0.0412, scale = "0:-107,20:-88,40:-59,60:-29,80:0,100:30,120:60,140:90,160:121,180:150", rest = -107 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0013, 0.0338, -0.2426), face = Vector3.new(0.0001, 0.1565, 0.9877), length = 0.0386, scale = "0:-115,1000:-90,2000:-60,3000:-30,4000:0,5000:30,6000:60,7000:90,8000:120", rest = -115 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.1072, 0.0122, -0.2389), face = Vector3.new(0.0001, 0.1565, 0.9877), length = 0.0291, scale = "0:-90,1:0", rest = -90 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1383, -0.0250, -0.2298), face = Vector3.new(0.0001, 0.1565, 0.9877), length = 0.0382, scale = "0:-88,1:-24", rest = -96 },
+	},
+	toyoka_ae86 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0663, 0.0240, -0.2380), face = Vector3.new(-0.0000, 0.6281, 0.7781), length = 0.0455, scale = "0:-115,180:97", rest = -115 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0522, 0.0240, -0.2380), face = Vector3.new(-0.0000, 0.6281, 0.7781), length = 0.0455, scale = "0:-115,8000:91", rest = -115 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1448, 0.0019, -0.2224), face = Vector3.new(-0.0000, 0.6281, 0.7781), length = 0.0170, scale = "0:-40,1:40", rest = -40 },
+		{ kind = "oilBar", unit = "bar", at = Vector3.new(0.1002, 0.0019, -0.2224), face = Vector3.new(-0.0000, 0.6281, 0.7781), length = 0.0170, scale = "0:-40,8:40", rest = -40 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1402, 0.0019, -0.2224), face = Vector3.new(-0.0000, 0.6281, 0.7781), length = 0.0170, scale = "0:-40,1:40", rest = -40 },
+	},
 	pleiad_gc8 = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0082, 0.0267, -0.2810), face = Vector3.new(-0.0000, 0.3060, 0.9520), length = 0.0370, scale = "0:-137,9000:128", rest = -137 },
 		{ kind = "speed", unit = "kmh", at = Vector3.new(0.1092, 0.0200, -0.2789), face = Vector3.new(-0.0000, 0.3060, 0.9520), length = 0.0320, scale = "0:-134,180:124", rest = -134 },

@@ -2002,8 +2002,8 @@ local function mirror(car: any, side: string, row: any)
 	local M: any = { side = side, W = W, H = H, gui = gui, part = p, strips = {}, o = {} }
 	local v = VIEW[side]
 	local rw = v[1]
-	local rh = rw * H / W
-	M.rw, M.rh, M.x0, M.y0 = rw, rh, v[2] + rw / 2, clamp(v[3] - rh / 2, 0, PHOTO.H - rh)
+	local rh = floor(rw * H / W + 0.5) -- (whole photo pixels everywhere: Roblox rounds a cut, and strips rounded apart look torn)
+	M.rw, M.rh, M.x0, M.y0 = rw, rh, v[2] + rw / 2, clamp(floor(v[3] - rh / 2), 0, PHOTO.H - rh)
 	-- the outline between its twelve measured rows
 	local at, l12, r12 = {}, {}, {}
 	for i = 1, ROWS do
@@ -2019,25 +2019,27 @@ local function mirror(car: any, side: string, row: any)
 		local l, r = l12[i] + (l12[i + 1] - l12[i]) * k, r12[i] + (r12[i + 1] - r12[i]) * k
 		return clamp(l, 0, 1), clamp(r, 0, 1)
 	end
-	local n = if LowEnd and LowEnd.on then 14 else 30
-	local last = 0
+	local n = if LowEnd and LowEnd.on then 20 else 30
+	local last, vlast = 0, 0
 	for i = 1, n do
-		local y1 = math.max(last + 1, floor(H / 2 - H / 2 * cos(math.pi * i / n) + 0.5))
+		local v1 = math.min(rh, math.max(vlast + 1, floor(rh / 2 - rh / 2 * cos(math.pi * i / n) + 0.5)))
 		if i == n then
-			y1 = H
+			v1 = rh
 		end
+		local y1 = floor(v1 * H / rh + 0.5)
 		local mid = (last + y1) / 2 / H
 		local l, r = width(mid)
 		table.insert(M.o, { last / H, y1 / H, l, r })
 		if y1 > last and r - l > 0.02 and not car.photos then
-			local x0, x1 = floor(l * W + 0.5), floor(r * W + 0.5)
+			local u0, u1 = floor(l * rw + 0.5), floor(r * rw + 0.5)
+			local x0, x1 = floor(u0 * W / rw + 0.5), floor(u1 * W / rw + 0.5)
 			local s = Instance.new("ImageLabel")
 			s.BorderSizePixel = 0
 			s.BackgroundColor3 = col(20, 23, 26)
 			s.BackgroundTransparency = 0
 			s.Position = off(x0, last)
 			s.Size = off(x1 - x0, y1 - last)
-			s.ImageRectSize = v2(-rw * (x1 - x0) / W, rh * (y1 - last) / H)
+			s.ImageRectSize = v2(u0 - u1, v1 - vlast)
 			-- the glass is a touch darker than the world, and darker still where it goes under the frame
 			local rim = 0.34 + 0.66 * clamp(math.min(mid, 1 - mid) / 0.085, 0, 1)
 			s.ImageColor3 = col(floor(236 * rim), floor(246 * rim), floor(250 * rim))
@@ -2064,9 +2066,9 @@ local function mirror(car: any, side: string, row: any)
 				q.Parent = f
 				table.insert(car.flanks, f)
 			end
-			table.insert(M.strips, { s, x0, last, x1, y1 })
+			table.insert(M.strips, { s, u0, vlast, u1 })
 		end
-		last = y1
+		last, vlast = y1, v1
 	end
 	if side == "I" then
 		M.lamps, M.cars = {}, {}
@@ -2124,8 +2126,8 @@ local function setPhoto(car: any, image: string, shift: number)
 				if new then
 					s[1].Image = image
 				end
-				local x = M.x0 - s[2] / M.W * M.rw + shift
-				s[1].ImageRectOffset = v2(clamp(x, M.rw * (s[4] - s[2]) / M.W, PHOTO.W), M.y0 + s[3] / M.H * M.rh)
+				local x = M.x0 - s[2] + floor(shift + 0.5)
+				s[1].ImageRectOffset = v2(clamp(x, s[4] - s[2], PHOTO.W), M.y0 + s[3])
 			end
 		end
 	end
@@ -2230,7 +2232,7 @@ end
 
 -- ------------------------------------------------------------------ the car
 local cur: any = nil
-local Audio: any, Config: any, DayCycle: any, Weather: any, EngineSim: any, SoundBank: any = nil, nil, nil, nil, nil, nil
+local Audio: any, Config: any, DayCycle: any, Weather: any, EngineSim: any, SoundBank: any, Cars: any = nil, nil, nil, nil, nil, nil, nil
 local loaded = false
 -- (on first use: some of these modules load Driving, which loads this one)
 local function load()
@@ -2243,7 +2245,7 @@ local function load()
 		return if ok then r else nil
 	end
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
-	Config, SoundBank = get(shared, "Config"), get(shared, "SoundBank")
+	Config, SoundBank, Cars = get(shared, "Config"), get(shared, "SoundBank"), get(shared, "Cars")
 	Audio, DayCycle, Weather, EngineSim, LowEnd, Traffic = get(script.Parent, "Audio"), get(script.Parent, "DayCycle"), get(script.Parent, "Weather"), get(script.Parent, "EngineSim"), get(script.Parent, "LowEnd"), get(script.Parent, "Traffic")
 end
 
@@ -2291,6 +2293,9 @@ end
 
 local function build(model: Model): any
 	local id = model:GetAttribute("CarId")
+	if id and not Data.CARS[id] and Cars then
+		id = Cars.modelOf(id) -- (a trim on another car's body: the Zenith shows the R35's screens)
+	end
 	local row = id and Data.CARS[id]
 	local car: any = { model = model, id = id, panels = {}, mirrors = {}, old = {}, flanks = {}, last = os.clock(), t = 0, slow = 0, lampT = 0 }
 	if not row then

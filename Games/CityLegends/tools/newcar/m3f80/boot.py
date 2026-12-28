@@ -34,7 +34,7 @@ def build(B):
     panel(B, 'Body_Paint_Boot', SB, ow[0], ow[1], r=.0032, depth=.028, gu=GU, gv=GV, seg=.02); panel(B, 'Body_JambCover', deep(.026), grow(outline(), .016), r=.0005, depth=.001, gu=GU[::2], gv=GV[::3], seg=.05)
 
     x = np.linspace(-.60, .60, 25); from top import FT, rb          # dark shelf between the rear window's foot and the lid: nobody looks through there
-    rows = [(lambda P, n: P-n*.013)(*FT(np.stack([x, rb(x)-.045], 1))), (lambda P, n: P-n*.020)(*FT(np.stack([x, rb(x)-.004], 1))), (lambda P, n: P-n*.022)(*SB(np.stack([x, [v_of_y(a, rb(a)+.016) for a in x]], 1))), (lambda P, n: P-n*.026)(*SB(np.stack([x, [v_of_y(a, rb(a)+.06) for a in x]], 1)))]
+    rows = [(lambda P, n: P-n*.013)(*FT(np.stack([x, rb(x)-.045], 1))), (lambda P, n: P-n*.020)(*FT(np.stack([x, rb(x)-.004], 1))), (lambda P, n: P-n*.022)(*SB(np.stack([x, [v_of_y(a, rb(a)+.016) for a in x]], 1))), (lambda P, n: P-n*.038)(*SB(np.stack([x, [v_of_y(a, rb(a)+.06) for a in x]], 1)))]
     for a, b in zip(rows, rows[1:]):
         t = np.concatenate([np.stack([a[:-1], a[1:], b[1:]], 1), np.stack([a[:-1], b[1:], b[:-1]], 1)]); n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True)
         if n[:, 2].mean() < 0: t, n = t[:, ::-1], -n

@@ -30,3 +30,7 @@ From memory I had the seats the wrong way round (red sides, black middle) and th
 - The Zenith borrows the R35's body, so it always showed the R35's inside. Now a trim may have its own copy: `CarModels.<trim>@doors`. `CarSkin.insideOf` picks it; lamps, needles, screens and plates stay under the body's name (their places are the same in both cars, compared).
 - `CabinPlace27.luau` (table `BODY`) makes that copy from `nisun_gtr@doors` by itself. `rhd_hooks.py` and `screens.py` are not needed for it.
 - Undo: `_G.run("CabinPlace27","nisun_gtr_nismo","undo")`, then delete `CarModels.nisun_gtr_nismo@doors`.
+
+## In the game (28 Dec, version 3184)
+Seen in a Play. Its screen and mirrors were dead: the screens looked for rows under the trim's own id. CarScreens now takes the rows of the body it sits on (Cars.modelOf), so the Zenith shows the R35's six gauges.
+Not checked: doors open, night, a phone, a judge who did not build it.

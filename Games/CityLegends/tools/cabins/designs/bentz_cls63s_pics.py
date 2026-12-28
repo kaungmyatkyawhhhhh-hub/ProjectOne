@@ -13,8 +13,8 @@ def perf(p):
         for x in np.arange(1.5+(j % 2)*2.5, p.w, 5.): q = g.uniform(.45, .62); p.dot(x, y, .72, tuple(int(i*q) for i in RED))
 def weave(p):
     """Carbon under clear lacquer: slanted bands, lighter and darker, never squares."""
-    p.box(0, 0, p.w, p.h, (30, 31, 34), .16)
-    for k, x in enumerate(np.arange(-p.h, p.w, 2.5)): p.line([(x, p.h), (x+p.h, 0)], 1.15, (74, 76, 81) if k % 2 else (52, 53, 57))
+    p.box(0, 0, p.w, p.h, (38, 39, 43), .16)
+    for k, x in enumerate(np.arange(-p.h, p.w, 2.5)): p.line([(x, p.h), (x+p.h, 0)], 1.15, (112, 114, 120) if k % 2 else (70, 71, 76))
 def stitch(base, th):
     def d(p):
         grain(p, base, .04); p.box(0, 4.2, p.w, 5.2, tuple(int(i*.42) for i in base), .75)

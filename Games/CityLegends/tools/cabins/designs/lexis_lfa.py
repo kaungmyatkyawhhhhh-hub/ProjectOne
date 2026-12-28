@@ -98,7 +98,7 @@ def sides(p, o):
     for yy in (50, 92): p.poly([(150, yy), (158, yy), (161.5, yy-2.2), (162.4, yy-1.2), (158, yy+3.4), (150.6, yy+3.4)], W); p.line([(150.4, yy+.8), (147.6, yy-1.4)], .7, W)
 def pictures(s, o):
     s.put('face', 107, 107, lambda p: face(p, o), 3.); s.put('sides', 190, 140, lambda p: sides(p, o), 2.05); signs(s, o['pic'])
-    s.put('weave', *(1000*x for x in TILE['weave'][0]), weave, 2.6667, r=.07); s.put('brush', *(1000*x for x in TILE['brush'][0]), brush, 2., r=.36, m=.85); return s.pack()
+    s.put('weave', *(1000*x for x in TILE['weave'][0]), weave, 2.6667, r=.07); s.put('brush', *(1000*x for x in TILE['brush'][0]), brush, 2., r=.36, m=.85); s.put('hole', 6, 6, lambda p: None, 2, (2, 2, 2), r=1.); return s.pack()
 TILE = dict(weave=((.090, .120), (.012, .012)), brush=((.240, .140), (.060, .035)))          # size of the tile, how often it repeats (metres)
 def weave(p):
     """Carbon under clear lacquer: 2 x 2 twill, bundles of 3 mm, true size. The lacquer's shine is in the roughness picture."""

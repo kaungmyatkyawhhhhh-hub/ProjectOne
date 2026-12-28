@@ -45,7 +45,7 @@ def armrest(c):
     c.add('Leather', facing(grid(np.array([[[x, y, z] for x in (-.120, 0, .120)] for y, z in ((-.158, -.150), (-.158, .240))])), (0, 1, 0)), LOW); c.add('Leather', bar(.236, .060, .004, faces='F'), LOW, Fr.look((0, -.140, -.1380), (0, 0, -1)))
 def rear(c):
     # its back: two vents side by side, a flap, then the long low console between the rear seats
-    f = Fr.look((0, -.215, .2370), (0, .10, 1)); o = poly([(-.123, -.150), (.123, -.150), (.117, .0850), (-.117, .0850)], .012, 3); c.add('Leather', plate(o, .014, .0040, [(rect(.088, .076, .006, 3, k*.0560, .030), .008, .0014) for k in (-1, 1)]), SOFT, f)
+    f = Fr.look((0, -.215, .2405), (0, .10, 1)); o = poly([(-.123, -.150), (.123, -.150), (.117, .0850), (-.117, .0850)], .012, 3); c.add('Leather', plate(o, .014, .0040, [(rect(.088, .076, .006, 3, k*.0560, .030), .008, .0014) for k in (-1, 1)]), SOFT, f)
     for k in (-1, 1):
         q = f.at(k*.0560, .030, 0); c.add('Hard', recess(rect(.088, .076, .006, 3), .030, .001), (10, 10, 11), q); [c.add('Hard', bar(.0870, .0048, .012, faces='FUD'), (30, 30, 32), q.at(0, y, -.002).turn('x', -12)) for y in np.linspace(-.030, .030, 5)]; [c.add('Hard', bar(.0022, .076, .008, faces='FLR'), (20, 20, 22), q.at(x, 0, -.016)) for x in np.linspace(-.032, .032, 5)]; c.add('Detail', rbox(.034, .0052, .008, .002), fr=q.at(0, 0, .003), sw='satin')
     c.add('Hard', disc(rect(.0100, .060, .0045, 3), .0036), HOLE, f.at(0, .030, 0)); g = lathe_x(.022, .0070, 20); c.add('Hard', g, (48, 49, 52), f.at(0, .030, -.0145)); lay(c, 'Leather', rect(.200, .098, .012, 3), f.at(0, -.070, 0), .0044, .008, .0026, BLK)

@@ -10,7 +10,7 @@ for m in bpy.data.materials:
     b = node(m)
     if m.name.startswith('Body_Paint'): b.inputs['Clearcoat'].default_value = 1; b.inputs['Clearcoat Roughness'].default_value = .02
     if m.name.startswith('SeeThrough'):
-        dark = 'Window' in m.name; b.inputs['Transmission'].default_value = 0; b.inputs['Specular'].default_value = .8; b.inputs['Alpha'].default_value = .84 if dark else (.40 if 'Red' in m.name else .12 if 'Clear' in m.name else .07); m.blend_method = 'BLEND'
+        dark = 'Window' in m.name; b.inputs['Transmission'].default_value = 0; b.inputs['Specular'].default_value = .8; b.inputs['Alpha'].default_value = .84 if dark else (.28 if 'Red' in m.name else .12 if 'Clear' in m.name else .07); m.blend_method = 'BLEND'
     t = m.node_tree; 
     if not m.name.startswith(('SeeThrough', 'LampFx')):
         v = t.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'Shade'; x = t.nodes.new('ShaderNodeMixRGB'); x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; x.inputs[1].default_value = b.inputs['Base Color'].default_value; t.links.new(v.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], b.inputs['Base Color'])
@@ -47,7 +47,7 @@ cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.object
 for k in a[3].split(','):
     q = S[k]; e, l = Vector(q.get('eye', (5, -5, 1.5))), Vector(q.get('look', (0, 0, .7))); cam.location = e; cam.rotation_euler = (l-e).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = q.get('lens', 50); W = int(a[2]); sc.render.resolution_x, sc.render.resolution_y = W, int(W*q.get('ratio', .68)); cam.data.shift_x = cam.data.shift_y = 0
     if 'photo' in q:                                # the photo's own camera, cut to the same window
-        J = json.load(open(HERE+'/cams_solved.json'))[q['photo']]; c0 = J['q']; e, l = Vector(c0[:3])-Vector((0, 0, J['up'])), Vector(c0[3:6])-Vector((0, 0, J['up'])); cam.location = e; M = (l-e).to_track_quat('-Z', 'Y').to_matrix().to_4x4()@__import__('mathutils').Matrix.Rotation(-c0[6], 4, 'Z'); cam.rotation_euler = M.to_euler(); PW, PH = q['size']; x0, y0, x1, y1 = q['crop']; cw, ch = x1-x0, y1-y0
+        J = json.load(open(HERE+'/cams_solved.json'))[q['photo']]; c0 = J['q']; e, l = Vector(c0[:3])-Vector((0, 0, J['up'])), Vector(c0[3:6])-Vector((0, 0, J['up'])); cam.location = e; M = (l-e).to_track_quat('-Z', 'Y').to_matrix().to_4x4()@__import__('mathutils').Matrix.Rotation(c0[6], 4, 'Z'); cam.rotation_euler = M.to_euler(); PW, PH = q['size']; x0, y0, x1, y1 = q['crop']; cw, ch = x1-x0, y1-y0
         cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36; cam.data.lens = c0[7]*36/cw; sc.render.resolution_y = int(W*ch/cw); cam.data.shift_x = ((x0+x1)/2-PW/2-J['shift'][0])/cw; cam.data.shift_y = -((y0+y1)/2-PH/2-J['shift'][1])/cw
     for o in sc.objects:                            # nothing of the street between camera and car
         if o.name.startswith('street'): c_ = o.location.xy; v_ = cam.location.xy; o.hide_render = c_.dot(v_)/v_.length > .4*c_.length and c_.length < v_.length*1.25

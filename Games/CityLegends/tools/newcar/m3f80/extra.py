@@ -13,7 +13,8 @@ def valance(B):
         x, z = q[..., 0], q[..., 1]; f = lambda x, z: (x, 2.427-.10*x*x-.55*np.clip(.36-z, 0, 1)**1.35-.012*np.clip((z-.385)/.02, 0, 1)**2, z)
         return surf(f)(q)
     T = lambda q: (S(q)[0], S(q)[1]*np.where(S(q)[1][..., 1:2] < 0, -1, 1))
-    o = np.vstack([[(-.205, low), (.205, low)], rounded([(.205, low, 0), (.200, .33, .03), (.196, .372, .03), (.235, .392, .02), (.31, .404, 0)], n=5)[1:], rounded([(.205, low, 0), (.200, .33, .03), (.196, .372, .03), (.235, .392, .02), (.31, .404, 0)], n=5)[1:][::-1]*[-1, 1]])
+    h_ = rounded([(.205, low, 0), (.200, .33, .03), (.196, .3705, .022), (.225, .3895, .02), (.31, .3935, .05), (.383, .3855, .04), (.419, .3585, .04), (.443, .3275, 0), (.4595, .331, 0), (.4345, .3665, .04), (.397, .3950, .04), (.31, .404, 0)], n=5)      # the painted lip runs on over the pipes and down to the bumper's corner
+    o = np.vstack([h_, h_[::-1]*[-1, 1]])
     panel(B, 'Body_Paint_BumperR', T, o, r=.005, depth=.03, gu=np.linspace(-.3, .3, 13), gv=np.linspace(low, top, 8), seg=.03, steps=3)
     panel(B, 'Body_Under', flat((0, 2.395, 0), (-1, 0, 0), (0, 0, 1)), rect(-.43, .285, .43, .42, .03), r=.003, depth=.02)
 def build(B): pipes(B); valance(B)
@@ -44,4 +45,7 @@ def liners(B):
         P = np.concatenate([np.stack([a[i], b[j], a[j]], 1), np.stack([a[i], b[i], b[j]], 1)]); N = np.concatenate([np.stack([n[i], n[j], n[j]], 1), np.stack([n[i], n[i], n[j]], 1)]); g = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); k = (g*N[:, 0]).sum(1) < 0; P[k] = P[k][:, ::-1]; N[k] = N[k][:, ::-1]
         B.add('Body_Under', P, N, True); c = np.array([xi, yc, .335]); W = np.stack([np.broadcast_to(c, b[i].shape), b[i], b[j]], 1); m = np.cross(W[:, 1]-W[:, 0], W[:, 2]-W[:, 0])[:, 0] < 0; W[m] = W[m][:, ::-1]; B.add('Body_Under', W, np.broadcast_to([1., 0, 0], W.shape).copy(), True)
 _b = build
-def build(B): _b(B); liners(B)
+def build(B):
+    _b(B); liners(B); out = []
+    for P, N in B.d['Body_Mesh']: P, N = np.asarray(P, float).copy(), np.asarray(N, float); g = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); m = (g*N.mean(1)).sum(1) < 0; P[m] = P[m][:, ::-1]; g[m] *= -1; g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-12); out.append((P, np.repeat(g[:, None], 3, 1)))
+    B.d['Body_Mesh'] = out

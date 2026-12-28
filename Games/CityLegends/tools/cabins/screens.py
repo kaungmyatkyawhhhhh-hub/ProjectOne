@@ -18,7 +18,7 @@ def main(a):
     check, out = '--check' in a, '--out' in a; ids = [x for x in a if not x.startswith('--')]; old = load(MOVES+'screens_measured.json'); now = load(F, {}); up = load(HERE+'/ids.json', {}); new = dict(now)
     if out: [new.pop(i, None) for i in ids]
     else:
-        for i in ids or [k for k, v in up.items() if isinstance(v, dict) and v.get('model')]:
+        for i in ids or [k for k, v in up.items() if isinstance(v, dict) and v.get('model') and k != 'nisun_gtr_nismo']:
             j = load(ROOT+'/imports/sync/cabins27/%s.json' % i); assert j and j.get('living'), i+': build it again with --export (no living rows in its json yet)'; assert i in old['M'], i+' has no row in screens_measured.json'; assert j['living']['old_wheel'], i+": the old steering wheel is not in the Studio list, give c.info['old_wheel']"; new[i] = row(j, old)
             print(i, '| displays:', ', '.join('%s %s at %s' % (p['id'], p['look'], p['at']) for p in new[i]['panels']) or 'none', '| mirrors:', ' '.join('%s %s' % (s, m['at']) for s, m in sorted(new[i]['mirrors'].items())))
     if check: return print('checked only, nothing written')
